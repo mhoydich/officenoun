@@ -164,7 +164,52 @@ def parts_list():
     img.save(os.path.join(OUT, "poster-parts.png"), optimize=True)
 
 
+def card(slug, tear=False, size=1200):
+    # A square card for one Noun: the picture, its name, the part it shows and one plain line.
+    W = H = size
+    k = size / 1200
+    img = Image.new("RGB", (W, H), PAPER)
+    d = ImageDraw.Draw(img)
+    rules(d, int(70 * k), int(90 * k), W - int(90 * k))
+    kicker(d, int(90 * k), int(96 * k), "OFFICE NOUN ADDENDUM  ·  VOLUME 1  ·  CC0", size=max(12, int(17 * k)))
+    n = next(n for n in M["nouns"] if n["slug"] == slug)
+    t = next(t for t in M["traits"] if t["filename"] == n["features"])
+    no = [x["slug"] for x in M["nouns"]].index(slug) + 1
+    px = int(704 * k)
+    pic = noun(slug, px)
+    img.paste(glitch(pic) if tear else pic, ((W - px) // 2, int(150 * k)))
+    x0 = (W - px) // 2
+    y = int(150 * k) + px + int(34 * k)
+    d.text((x0, y), f"No. {no:02d}  ·  {t['label'].upper()}", font=SANS_SEMI(max(12, int(16 * k))), fill=GOLD)
+    d.text((x0, y + int(28 * k)), n["name"] + ".", font=SERIF_BOLD(int(52 * k)), fill=INK)
+    yy = y + int(96 * k)
+    for line in wrap(d, t["line"], SERIF(int(25 * k)), px)[:2]:
+        d.text((x0, yy), line, font=SERIF(int(25 * k)), fill=SOFT)
+        yy += int(34 * k)
+    rules(d, H - int(96 * k), int(90 * k), W - int(90 * k))
+    mark, tag = SANS_BLACK(int(26 * k)), SANS_SEMI(max(11, int(14 * k)))
+    d.text((W - int(90 * k) - d.textlength("Office Noun", font=mark), H - int(70 * k)), "Office Noun", font=mark, fill=INK)
+    d.text((int(90 * k), H - int(62 * k)), "officenoun.xyz/addendum", font=tag, fill=SOFT)
+    return img
+
+
+def reel(out, size=1080):
+    # Twelve cards in turn, each held a moment, with a two-frame tear between them.
+    frames, durations = [], []
+    slugs = [n["slug"] for n in M["nouns"]]
+    for i, slug in enumerate(slugs):
+        clean = card(slug, size=size)
+        frames.append(clean); durations.append(1100)
+        torn = card(slugs[(i + 1) % len(slugs)], tear=True, size=size)
+        frames.append(torn); durations.append(90)
+    pal = [f.convert("P", palette=Image.ADAPTIVE, colors=128) for f in frames]
+    pal[0].save(out, save_all=True, append_images=pal[1:], duration=durations, loop=0, optimize=True, disposal=1)
+
+
 if __name__ == "__main__":
     hero()
     parts_list()
-    print("wrote poster-hero.png and poster-parts.png")
+    card("the-chairman").save(os.path.join(OUT, "card-the-chairman.png"), optimize=True)
+    card("the-hotfix", tear=True).save(os.path.join(OUT, "card-the-hotfix.png"), optimize=True)
+    reel(os.path.join(OUT, "reel.gif"))
+    print("wrote poster-hero.png, poster-parts.png, two cards and reel.gif")
