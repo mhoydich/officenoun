@@ -74,12 +74,18 @@ function transport(...responses) {
 }
 
 test('live quote shape uses an unsigned credential-free GET and preserves exact wire terms', async () => {
-  const [response, encoded] = quoteResponse(quoteFixture());
+  const wire = quoteFixture();
+  const [response, encoded] = quoteResponse(wire);
   const client = transport(response);
   const signal = new AbortController().signal;
-  assert.deepEqual(await getLiveQuote({ fetchImpl: client.fetchImpl, signal }), {
+  const quotedAt = Date.UTC(2026, 11, 1);
+  const quote = await getLiveQuote({ fetchImpl: client.fetchImpl, signal, now: () => quotedAt });
+  assert.deepEqual(quote, {
     amount: '0.01', amountUnits: '10000', network, asset, payTo, timeout: 60, profile, encoded,
+    accepted: wire.accepts[0], resource: wire.resource, extensions: wire.extensions,
+    quotedAt, expiresAt: quotedAt + 60_000,
   });
+  assert.ok(Object.isFrozen(quote) && Object.isFrozen(quote.accepted.extra));
   assert.deepEqual(client.calls, [{
     url: RECEIPT_ENDPOINT,
     options: { method: 'GET', credentials: 'omit', redirect: 'error', cache: 'no-store', signal },
