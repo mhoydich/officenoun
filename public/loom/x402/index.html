@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f3f0e9">
+  <meta name="description" content="See a live PointCast x402 quote, try a free practice checkout, or verify a signed receipt.">
+  <title>The Receipt Desk · Office Noun</title>
+  <link rel="icon" href="../../noun.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./desk.css">
+  <script type="module" src="./desk.mjs"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="shell masthead-inner">
+      <a class="brand" href="../../"><img src="../../noun.svg" alt="" width="30" height="30"> Office Noun</a>
+      <nav aria-label="Desk navigation">
+        <a href="../">Loom board</a>
+        <a href="#verify">Verify a receipt</a>
+      </nav>
+    </div>
+  </header>
+  <main class="shell">
+    <section class="hero" aria-labelledby="title">
+      <div class="hero-copy">
+        <p class="eyebrow">PointCast <span aria-hidden="true">/</span> x402</p>
+        <h1 id="title">The Receipt <em>Desk</em></h1>
+        <p class="lede">See what your agent would pay. Try the checkout for free. Verify a PointCast receipt by transaction hash.</p>
+        <div class="hero-actions">
+          <a class="button primary" href="#practice">Try a practice checkout</a>
+          <a class="line-link" href="#verify">Look up a receipt</a>
+        </div>
+      </div>
+      <div class="ticket-stage">
+        <div class="stage-grid" aria-hidden="true"></div>
+        <article class="quote-ticket" aria-labelledby="quote-title">
+          <div class="ticket-top">
+            <span class="ticket-brand">POINTCAST</span>
+            <span id="quote-status" class="ticket-status" role="status" data-state="loading">Connecting</span>
+          </div>
+          <h2 id="quote-title">Price for a signed receipt</h2>
+          <p class="quote-amount"><span id="quote-amount">—</span> <span id="quote-currency"></span></p>
+          <dl class="ticket-terms">
+            <div><dt>Network</dt><dd id="quote-network">—</dd></div>
+            <div><dt>Payment method</dt><dd id="quote-method">—</dd></div>
+          </dl>
+          <div class="ticket-bottom">
+            <p id="quote-note">Reading the live x402 quote…</p>
+            <button id="refresh-quote" type="button" class="plain-button" disabled>Refresh quote</button>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <div class="workbench">
+      <section class="desk-panel practice" id="practice" aria-labelledby="practice-title">
+        <h2 id="practice-title">Practice checkout</h2>
+        <p>Walk through the payment exchange without connecting a wallet.</p>
+        <ol class="steps" id="practice-steps" aria-label="Checkout steps">
+          <li aria-current="step"><span class="step-dot" aria-hidden="true"></span>Quote</li>
+          <li><span class="step-dot" aria-hidden="true"></span>Approval</li>
+          <li><span class="step-dot" aria-hidden="true"></span>Receipt</li>
+        </ol>
+        <div id="practice-content" class="practice-content" aria-live="polite">
+          <h3>Start with the price</h3>
+          <p>Your agent asks for a receipt. PointCast replies with <code>402 Payment Required</code> and the terms.</p>
+        </div>
+        <button id="practice-next" type="button" class="button primary">Start practice</button>
+      </section>
+
+      <section class="desk-panel verify" id="verify" aria-labelledby="verify-title">
+        <h2 id="verify-title">Verify a real receipt</h2>
+        <p>Enter the Etherlink transaction hash from a PointCast x402 payment to check its receipt signature.</p>
+        <form id="receipt-form" novalidate>
+          <label for="tx">Transaction hash</label>
+          <input id="tx" name="transaction" type="text" inputmode="text" maxlength="66" placeholder="0x…" spellcheck="false" autocomplete="off" aria-describedby="receipt-status">
+          <button id="look-up" type="submit" class="button secondary">Verify receipt</button>
+        </form>
+        <p id="receipt-status" class="receipt-status" role="status"></p>
+        <div id="receipt-result" hidden>
+          <h3 id="receipt-heading"></h3>
+          <dl id="receipt-facts" class="receipt-facts"></dl>
+          <a id="receipt-json" class="line-link" href="https://pointcast.xyz/x402">View receipt JSON</a>
+        </div>
+      </section>
+    </div>
+
+    <details class="agent-panel">
+      <summary>Inspect the quote or hand it to an agent</summary>
+      <div class="agent-content">
+        <section>
+          <h2>Request the quote</h2>
+          <p>This GET asks PointCast for terms. It carries no payment authorization.</p>
+          <pre><code id="quote-command">curl -i https://pointcast.xyz/api/x402/receipt</code></pre>
+          <button id="copy-command" type="button" class="button secondary">Copy request</button>
+          <span id="copy-status" class="copy-status" role="status"></span>
+          <p><a href="https://pointcast.xyz/x402" class="line-link">PointCast signing and receipt guide</a></p>
+        </section>
+        <section>
+          <h2>Live terms</h2>
+          <p id="details-status">The exact terms appear here once the quote arrives.</p>
+          <dl id="quote-facts" class="receipt-facts" hidden></dl>
+          <button id="copy-header" type="button" class="button secondary" hidden>Copy Payment-Required</button>
+          <span id="header-status" class="copy-status" role="status"></span>
+        </section>
+      </div>
+    </details>
+    <noscript><p>Enable JavaScript for the live quote and practice checkout. <a href="https://pointcast.xyz/x402">Read the PointCast guide</a>.</p></noscript>
+  </main>
+  <footer class="shell footer">
+    <a href="../">Back to the Loom board</a>
+    <a href="https://pointcast.xyz/x402.json">PointCast x402 discovery</a>
+  </footer>
+</body>
+</html>
