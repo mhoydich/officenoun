@@ -218,24 +218,51 @@ async function verifyReceipt(receipt, tx, fetchImpl, signal, expected) {
   return expected ? { ...summary, receipt } : summary;
 }
 
+function normalizeExpectedPayment(payment) {
+  const payer = address(payment?.payer);
+  const payTo = address(payment?.payTo);
+  const amountUnits = payment?.amountUnits;
+  if (!payer || !payTo || !usdcAmount(amountUnits)) throw new Error('Invalid expected payment terms');
+  return { payer, payTo, amountUnits };
+}
+
+async function readReceipt(response, tx, fetchImpl, signal, expected) {
+  const result = await readJson(response);
+  if (result?.ok !== true) throw new Error('Unexpected PointCast receipt');
+  return verifyReceipt(result.receipt, tx, fetchImpl, signal, expected);
+}
+
 export async function lookupReceipt(hash, { expectedPayment, fetchImpl = fetch, signal } = {}) {
   const tx = normalizeTxHash(hash);
   if (!tx) throw new Error('Invalid transaction hash');
-  let expected;
-  if (expectedPayment !== undefined) {
-    const payer = address(expectedPayment?.payer);
-    const payTo = address(expectedPayment?.payTo);
-    const amountUnits = expectedPayment?.amountUnits;
-    if (!payer || !payTo || !usdcAmount(amountUnits)) throw new Error('Invalid expected payment terms');
-    expected = { payer, payTo, amountUnits };
-  }
-
+  const expected = expectedPayment === undefined ? undefined : normalizeExpectedPayment(expectedPayment);
   const lookup = await requestPointcast(fetchImpl, RECEIPT_ENDPOINT + '/' + tx, signal);
   if (lookup.status === 404) return { status: 'not-found' };
   if (!lookup.ok) throw new Error('PointCast receipt lookup unavailable');
-  const result = await readJson(lookup);
-  if (result?.ok !== true) throw new Error('Unexpected PointCast receipt');
-  return verifyReceipt(result.receipt, tx, fetchImpl, signal, expected);
+  return readReceipt(lookup, tx, fetchImpl, signal, expected);
+}
+
+export async function recoverReceipt(hash, { expectedPayment, fetchImpl = fetch, signal } = {}) {
+  const tx = normalizeTxHash(hash);
+  if (!tx) throw new Error('Invalid transaction hash');
+  const expected = normalizeExpectedPayment(expectedPayment);
+  const existing = await lookupReceipt(tx, { expectedPayment: expected, fetchImpl, signal });
+  if (existing.status !== 'not-found') return existing;
+
+  // Recover the receipt for this transaction without resending the payment authorization.
+  const recovery = await requestPointcast(fetchImpl, RECEIPT_ENDPOINT + '/' + tx, signal, { method: 'POST' });
+  if (recovery.status === 404) return { status: 'not-found' };
+  if (recovery.status === 202) {
+    const pending = await readJson(recovery);
+    if (pending?.ok !== false || pending.settlement !== 'pending' || pending.transaction !== tx) {
+      throw new Error('Unexpected PointCast recovery state');
+    }
+    const retryAfter = recovery.headers.get('Retry-After') ?? '';
+    const seconds = /^[1-9]\d?$/.test(retryAfter) ? Math.min(Number(retryAfter), 60) : 15;
+    return { status: 'pending', tx, retryAfter: seconds };
+  }
+  if (recovery.status !== 200) throw new Error('PointCast receipt recovery unavailable');
+  return readReceipt(recovery, tx, fetchImpl, signal, expected);
 }
 
 function paymentTerms(paymentSignature, quote, payer, now) {

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import test from 'node:test';
-import { lookupReceipt, PaymentPreflightError, RECEIPT_ENDPOINT, submitPayment } from '../public/loom/x402/pointcast.mjs';
+import { lookupReceipt, PaymentPreflightError, RECEIPT_ENDPOINT, recoverReceipt, submitPayment } from '../public/loom/x402/pointcast.mjs';
 
 const nowMillis = Date.UTC(2026, 11, 1);
 const now = () => nowMillis;
@@ -238,4 +238,70 @@ test('retrying a receipt lookup is read-only and can recover only the original l
   const mismatch = transport(Response.json({ ok: true, receipt }));
   await assert.rejects(lookupReceipt(tx, { ...mismatch, expectedPayment: { ...expectedPayment, amountUnits: '10001' } }), /authorized payment/);
   assert.equal(mismatch.calls.length, 1);
+});
+
+test('pending recovery posts only the known transaction without payment credentials and honors the cooldown', async () => {
+  const client = transport(
+    Response.json({ error: 'receipt-not-found' }, { status: 404 }),
+    Response.json({ ok: false, settlement: 'pending', transaction: tx }, {
+      status: 202, headers: { 'Retry-After': '23' },
+    }),
+  );
+  const signal = new AbortController().signal;
+  assert.deepEqual(await recoverReceipt(tx, { expectedPayment, signal, ...client }),
+    { status: 'pending', tx, retryAfter: 23 });
+  const unsigned = { credentials: 'omit', redirect: 'error', cache: 'no-store', signal };
+  assert.deepEqual(client.calls, [
+    { url: RECEIPT_ENDPOINT + '/' + tx, options: { method: 'GET', ...unsigned } },
+    { url: RECEIPT_ENDPOINT + '/' + tx, options: { method: 'POST', ...unsigned } },
+  ]);
+});
+
+test('recovery verifies and returns the exact signed receipt without repeating settlement', async () => {
+  const receipt = receiptFixture();
+  const recoveryResponse = () => Response.json({ ok: true, receipt });
+  const client = transport(new Response(null, { status: 404 }), recoveryResponse(), Response.json(proofFixture()));
+  const result = await recoverReceipt(tx, { expectedPayment, ...client });
+  assert.equal(result.status, 'verified');
+  assert.deepEqual(result.receipt, receipt);
+  assert.deepEqual(client.calls.map(({ url, options }) => [url, options.method]), [
+    [RECEIPT_ENDPOINT + '/' + tx, 'GET'],
+    [RECEIPT_ENDPOINT + '/' + tx, 'POST'],
+    [verifyEndpoint, 'POST'],
+  ]);
+  assert.equal(client.calls[2].options.body, JSON.stringify({ receipt }));
+
+  const retained = transport(recoveryResponse(), Response.json(proofFixture()));
+  assert.equal((await recoverReceipt(tx, { expectedPayment, ...retained })).status, 'verified');
+  assert.deepEqual(retained.calls.map(({ url }) => url), [RECEIPT_ENDPOINT + '/' + tx, verifyEndpoint]);
+});
+
+test('unknown, malformed, and mismatched recovery cannot verify or retry a payment', async (t) => {
+  const unavailable = () => new Response(null, { status: 404 });
+  const makePending = (transaction = tx) => Response.json(
+    { ok: false, settlement: 'pending', transaction }, { status: 202 },
+  );
+
+  for (const [name, response, check] of [
+    ['unrecorded', unavailable(), (result) => assert.deepEqual(result, { status: 'not-found' })],
+    ['pending without a cooldown header', makePending(),
+      (result) => assert.deepEqual(result, { status: 'pending', tx, retryAfter: 15 })],
+    ['pending for another transaction', makePending(otherTx), /Unexpected PointCast recovery state/],
+    ['backend not deployed', new Response(null, { status: 405 }), /PointCast receipt recovery unavailable/],
+    ['receipt for another payer',
+      Response.json({ ok: true, receipt: { ...receiptFixture(), settlement: { ...receiptFixture().settlement, payer: payTo } } }),
+      /did not match the authorized payment/],
+  ]) {
+    await t.test(name, async () => {
+      const client = transport(unavailable(), response);
+      const recovery = recoverReceipt(tx, { expectedPayment, ...client });
+      if (check instanceof RegExp) await assert.rejects(recovery, check);
+      else check(await recovery);
+      assert.equal(client.calls.length, 2);
+    });
+  }
+
+  const client = transport();
+  await assert.rejects(recoverReceipt(tx, client), /Invalid expected payment terms/);
+  assert.equal(client.calls.length, 0);
 });
