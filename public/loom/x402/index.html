@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f3f0e9">
-  <meta name="description" content="Buy a signed PointCast receipt on Etherlink, try a free practice checkout, or verify a receipt by transaction hash.">
+  <meta name="description" content="See a live PointCast quote, explore x402 checkout for free, or verify a receipt by transaction hash.">
   <title>The Receipt Desk · Office Noun</title>
   <link rel="icon" href="../../noun.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./desk.css">
@@ -25,10 +25,11 @@
       <div class="hero-copy">
         <p class="eyebrow">PointCast <span aria-hidden="true">/</span> x402</p>
         <h1 id="title">The Receipt <em>Desk</em></h1>
-        <p class="lede">Buy a signed PointCast receipt with USDC on Etherlink, or run through the same steps in practice.</p>
+        <p class="lede">Try x402 checkout with a live PointCast quote. Follow the HTTP exchange from price to receipt.</p>
         <div class="hero-actions">
-          <a class="button primary" href="#checkout">Buy a receipt</a>
-          <a class="line-link" href="#practice">Try it for free</a>
+          <a id="hero-checkout" class="button primary" href="#checkout" hidden>Buy a receipt</a>
+          <a id="hero-practice" class="button primary" href="#practice">Try it for free</a>
+          <a class="line-link" href="#verify">Look up a receipt</a>
         </div>
       </div>
       <div class="ticket-stage">
@@ -52,7 +53,7 @@
       </div>
     </section>
 
-    <section class="desk-panel checkout" id="checkout" aria-labelledby="checkout-title">
+    <section class="desk-panel checkout" id="checkout" aria-labelledby="checkout-title" hidden>
       <div class="checkout-summary">
         <h2 id="checkout-title">Wallet checkout</h2>
         <p>Review the live price, then approve one x402 payment from your Etherlink wallet.</p>
@@ -83,6 +84,7 @@
           <div class="checkout-actions">
             <a id="checkout-explorer" class="line-link" href="https://explorer.etherlink.com/">View on Etherlink</a>
             <a id="checkout-receipt-json" class="line-link" href="https://pointcast.xyz/x402" hidden>View receipt JSON</a>
+            <button id="checkout-download" type="button" class="plain-button" hidden>Download signed receipt</button>
             <button id="checkout-track" type="button" class="plain-button">Check receipt</button>
             <button id="checkout-new" type="button" class="plain-button" hidden>Start another checkout</button>
           </div>
@@ -105,6 +107,13 @@
           <p>Your agent asks for a receipt. PointCast replies with <code>402 Payment Required</code> and the terms.</p>
         </div>
         <button id="practice-next" type="button" class="button primary">Start practice</button>
+        <details id="practice-transcript" class="practice-transcript" hidden>
+          <summary id="practice-exchange-title">HTTP exchange</summary>
+          <p id="practice-exchange-caption"></p>
+          <pre tabindex="0" aria-label="HTTP exchange"><code id="practice-exchange-code"></code></pre>
+          <button id="practice-copy" type="button" class="button secondary">Copy exchange</button>
+          <span id="practice-copy-status" class="copy-status" role="status"></span>
+        </details>
       </section>
 
       <section class="desk-panel verify" id="verify" aria-labelledby="verify-title">

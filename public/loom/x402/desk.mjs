@@ -1,5 +1,7 @@
 import { RECEIPT_ENDPOINT, quoteCommand, getLiveQuote, lookupReceipt, normalizeTxHash } from './pointcast.mjs';
 import { createCheckoutDesk } from './checkout.mjs';
+import { paidCheckoutAvailable } from './checkout-release.mjs';
+import { practiceExchange } from './practice-protocol.mjs';
 
 const find = (id) => document.getElementById(id);
 const quoteStatus = find('quote-status');
@@ -16,6 +18,9 @@ const headerStatus = find('header-status');
 const practiceContent = find('practice-content');
 const practiceSteps = [...find('practice-steps').children];
 const practiceNext = find('practice-next');
+const practiceTranscript = find('practice-transcript');
+const practiceExchangeCode = find('practice-exchange-code');
+const practiceCopyStatus = find('practice-copy-status');
 const receiptForm = find('receipt-form');
 const txInput = find('tx');
 const findReceipt = find('look-up');
@@ -26,6 +31,7 @@ const receiptFacts = find('receipt-facts');
 let liveQuote;
 let practiceStep = 0;
 let practiceTerms;
+let practiceQuote;
 let currentLookup;
 
 function element(tag, text) {
@@ -44,6 +50,10 @@ function setFacts(list, entries) {
 }
 
 const updateCheckoutQuote = createCheckoutDesk({ setFacts, refreshQuote: refresh });
+if (paidCheckoutAvailable()) {
+  find('hero-checkout').hidden = false;
+  find('hero-practice').className = 'line-link';
+}
 
 function setQuoteStatus(state, label, note) {
   quoteStatus.dataset.state = state;
@@ -117,17 +127,40 @@ function renderPractice() {
     practiceContent.append(total);
   }
   practiceNext.textContent = action;
+  const exchange = practiceExchange(practiceStep, practiceQuote);
+  practiceTranscript.hidden = !exchange;
+  practiceCopyStatus.textContent = '';
+  if (exchange) {
+    find('practice-exchange-title').textContent = exchange.title;
+    find('practice-exchange-caption').textContent = exchange.caption;
+    practiceExchangeCode.textContent = exchange.code;
+  } else {
+    practiceTranscript.open = false;
+  }
 }
 
 practiceNext.addEventListener('click', () => {
   if (practiceStep === 3) {
     practiceStep = 0;
     practiceTerms = undefined;
+    practiceQuote = undefined;
   } else {
-    if (practiceStep === 0) practiceTerms = { amount: liveQuote?.amount ?? '0.01', live: Boolean(liveQuote) };
+    if (practiceStep === 0) {
+      practiceQuote = liveQuote;
+      practiceTerms = { amount: practiceQuote?.amount ?? '0.01', live: Boolean(practiceQuote) };
+    }
     practiceStep += 1;
   }
   renderPractice();
+});
+
+find('practice-copy').addEventListener('click', async () => {
+  try {
+    await navigator.clipboard.writeText(practiceExchangeCode.textContent);
+    practiceCopyStatus.textContent = 'Exchange copied.';
+  } catch {
+    practiceCopyStatus.textContent = 'Select the exchange text to copy it.';
+  }
 });
 
 function clearLookup() {

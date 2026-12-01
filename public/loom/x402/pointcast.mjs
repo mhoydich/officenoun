@@ -214,7 +214,8 @@ async function verifyReceipt(receipt, tx, fetchImpl, signal, expected) {
   if (expected && !isStandaloneReceipt(proof.contract, tx)) throw new Error('PointCast receipt resource was not verified');
   const mode = ['test', 'live'].includes(receipt.spend.mode) ? receipt.spend.mode : null;
   if (expected && mode !== 'live') return { status: 'unverified' };
-  return { status: 'verified', id, tx, ...signed, network: NETWORK, mode };
+  const summary = { status: 'verified', id, tx, ...signed, network: NETWORK, mode };
+  return expected ? { ...summary, receipt } : summary;
 }
 
 export async function lookupReceipt(hash, { expectedPayment, fetchImpl = fetch, signal } = {}) {

@@ -1,7 +1,8 @@
-import { RECEIPT_ENDPOINT, getLiveQuote, lookupReceipt, normalizeTxHash, PaymentPreflightError, submitPayment } from './pointcast.mjs';
+import { RECEIPT_ENDPOINT, getLiveQuote, lookupReceipt, PaymentPreflightError, submitPayment } from './pointcast.mjs';
 import { createWalletDiscovery, watchBuyerWallet, connectBuyerWallet, checkBuyerWallet, signBuyerPayment } from './wallet.mjs';
+import { paidCheckoutAvailable } from './checkout-release.mjs';
+import { createPaymentState } from './payment-state.mjs';
 
-const STORAGE_KEY = 'office-noun.receipt-desk.checkout';
 const EXPLORER = 'https://explorer.etherlink.com/tx/';
 const WALLET_MESSAGES = {
   'select-a-wallet': 'Select a wallet before connecting.',
@@ -18,33 +19,17 @@ const WALLET_MESSAGES = {
   'payment-terms-mismatch': 'PointCast payment terms changed. Review the latest quote before continuing.',
   'unsupported-wallet-signature': 'This wallet returned an unsupported signature. Try a different browser wallet.',
   'purchase-cancelled': 'The wallet changed before the payment was sent. Check it again to continue.',
-  'checkout-storage-unavailable': 'Checkout needs browser session storage to recover an interrupted payment.',
+  'checkout-storage-unavailable': 'Checkout needs browser storage to recover an interrupted payment.',
+  'checkout-storage-invalid': 'Payment recovery data could not be read. Check past wallet activity before paying again.',
+  'checkout-storage-conflict': 'Different payment records were found. Check past wallet activity before paying again.',
+  'checkout-lock-unavailable': 'Use a browser that can coordinate checkout across tabs.',
+  'checkout-tab-busy': 'Checkout is already open in another tab. Finish it there first.',
   'wallet-request-failed': 'The wallet could not complete your request. Check it again to continue.',
 };
 
-function loadCheckout() {
-  try {
-    const saved = JSON.parse(sessionStorage.getItem(STORAGE_KEY));
-    if (['unknown', 'pending', 'verified'].includes(saved?.status)) {
-      return { ...saved, tx: normalizeTxHash(saved.tx) };
-    }
-  } catch {
-    // Storage access is checked again before any payment can be submitted.
-  }
-  return null;
-}
-
-function saveCheckout(saved) {
-  try {
-    if (saved) sessionStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
-    else sessionStorage.removeItem(STORAGE_KEY);
-  } catch {
-    throw new Error('checkout-storage-unavailable');
-  }
-}
-
 export function createCheckoutDesk({ setFacts, refreshQuote }) {
   const find = (id) => document.getElementById('checkout-' + id);
+  const checkout = document.getElementById('checkout');
   const terms = find('terms');
   const chooser = find('choice');
   const select = find('wallets');
@@ -59,6 +44,7 @@ export function createCheckoutDesk({ setFacts, refreshQuote }) {
   const resultFacts = find('result-facts');
   const explorer = find('explorer');
   const receiptJson = find('receipt-json');
+  const download = find('download');
   const track = find('track');
   const startAnother = find('new');
 
@@ -73,30 +59,47 @@ export function createCheckoutDesk({ setFacts, refreshQuote }) {
   let signing;
   let activity = '';
   let notice = '';
-  let saved = loadCheckout();
+  let saved;
+  let storageError = '';
+  let writtenOnlyInMemory = false;
+  let signedReceipt;
+  const paymentState = createPaymentState(window);
+
+  function syncSaved() {
+    if (writtenOnlyInMemory) return;
+    try {
+      saved = paymentState.read();
+      storageError = '';
+      if (signedReceipt?.id !== saved?.id) signedReceipt = undefined;
+    } catch (error) {
+      storageError = WALLET_MESSAGES[error?.message] || WALLET_MESSAGES['checkout-storage-unavailable'];
+    }
+  }
 
   function render() {
+    const paymentsEnabled = paidCheckoutAvailable();
+    checkout.hidden = !paymentsEnabled && !saved;
     terms.hidden = !quote;
     if (quote) {
       find('total').textContent = quote.amount + ' USDC';
       find('recipient').textContent = quote.payTo;
     }
 
-    chooser.hidden = Boolean(wallet || saved || !select.options.length);
+    chooser.hidden = !paymentsEnabled || Boolean(wallet || saved || !select.options.length);
     select.disabled = busy;
-    account.hidden = !wallet || Boolean(saved);
+    account.hidden = !paymentsEnabled || !wallet || Boolean(saved);
     change.disabled = busy;
     if (wallet) {
       find('wallet-name').textContent = wallet.name;
       find('payer').textContent = payer || 'Account not connected';
     }
 
-    connect.hidden = Boolean(saved || payer);
-    connect.disabled = !quote || busy || !select.value;
-    recheck.hidden = !payer || ready || Boolean(saved);
+    connect.hidden = !paymentsEnabled || Boolean(saved || payer);
+    connect.disabled = !quote || busy || !select.value || Boolean(storageError);
+    recheck.hidden = !paymentsEnabled || !payer || ready || Boolean(saved);
     recheck.disabled = !quote || busy;
-    pay.hidden = !payer || Boolean(saved);
-    pay.disabled = !ready || !quote || busy;
+    pay.hidden = !paymentsEnabled || !payer || Boolean(saved);
+    pay.disabled = !ready || !quote || busy || Boolean(storageError);
     pay.textContent = quote ? 'Pay ' + quote.amount + ' USDC' : 'Pay';
 
     const verified = saved?.status === 'verified';
@@ -114,14 +117,15 @@ export function createCheckoutDesk({ setFacts, refreshQuote }) {
       if (saved.tx) explorer.href = EXPLORER + saved.tx;
       receiptJson.hidden = !verified || !saved.tx;
       if (verified && saved.tx) receiptJson.href = RECEIPT_ENDPOINT + '/' + saved.tx;
+      download.hidden = !verified || signedReceipt?.id !== saved.id;
       track.hidden = !saved.tx || verified;
       track.disabled = busy;
-      startAnother.hidden = !verified;
+      startAnother.hidden = !verified || !paymentsEnabled;
       startAnother.disabled = busy;
     }
 
-    if (activity || notice) {
-      status.textContent = activity || notice;
+    if (activity || notice || storageError) {
+      status.textContent = activity || notice || storageError;
     } else if (saved) {
       status.textContent = verified ? 'PointCast verified the receipt signature.'
         : saved.tx ? 'Check this transaction before making another payment.'
@@ -180,6 +184,7 @@ export function createCheckoutDesk({ setFacts, refreshQuote }) {
   function finish() {
     busy = false;
     activity = '';
+    syncSaved();
     render();
   }
 
@@ -192,8 +197,22 @@ export function createCheckoutDesk({ setFacts, refreshQuote }) {
     ready = !controller.signal.aborted && quote === reviewed;
   }
 
-  const discovery = createWalletDiscovery(window, showWallets);
-  showWallets(discovery.wallets());
+  syncSaved();
+  if (saved) {
+    // Move a prior preview's tab-local attempt into shared recovery on first visit.
+    void paymentState.runExclusive(() => {}).then(() => {
+      syncSaved();
+      render();
+    }, () => {});
+  }
+  paymentState.subscribe(() => {
+    if (!busy) {
+      syncSaved();
+      render();
+    }
+  });
+  const discovery = paidCheckoutAvailable() ? createWalletDiscovery(window, showWallets) : null;
+  showWallets(discovery?.wallets() ?? []);
 
   select.addEventListener('change', () => {
     selectedWallet = select.value;
@@ -202,14 +221,17 @@ export function createCheckoutDesk({ setFacts, refreshQuote }) {
   });
 
   connect.addEventListener('click', async () => {
-    if (busy || saved || !quote || !select.value) return;
+    if (!paidCheckoutAvailable() || busy || saved || storageError || !quote || !select.value) return;
     start('Connecting to your wallet…');
     try {
-      setWallet(discovery.select(select.value));
-      ({ payer } = await connectBuyerWallet(wallet));
-      activity = 'Checking balance and Permit2 allowance…';
-      render();
-      await inspect();
+      await paymentState.runExclusive(async (lockedState) => {
+        if (lockedState.read()) return;
+        setWallet(discovery.select(select.value));
+        ({ payer } = await connectBuyerWallet(wallet));
+        activity = 'Checking balance and Permit2 allowance…';
+        render();
+        await inspect();
+      });
     } catch (error) {
       if (!payer) setWallet(undefined);
       showError(error);
@@ -228,10 +250,12 @@ export function createCheckoutDesk({ setFacts, refreshQuote }) {
   });
 
   recheck.addEventListener('click', async () => {
-    if (busy || saved || !quote || !payer) return;
+    if (!paidCheckoutAvailable() || busy || saved || !quote || !payer) return;
     start('Checking balance and Permit2 allowance…');
     try {
-      await inspect();
+      await paymentState.runExclusive(async (lockedState) => {
+        if (!lockedState.read()) await inspect();
+      });
     } catch (error) {
       if (error?.message === 'wallet-changed') setWallet(undefined);
       showError(error);
@@ -241,62 +265,71 @@ export function createCheckoutDesk({ setFacts, refreshQuote }) {
     }
   });
 
-  function updateSaved(next) {
-    saveCheckout(next);
-    saved = next;
-  }
-
-  function rememberResult(next) {
-    saved = next;
-    saveCheckout(next);
+  function rememberResult(lockedState, original, payment) {
+    const { receipt, ...summary } = payment;
+    signedReceipt = receipt;
+    saved = { ...original, ...summary };
+    try {
+      lockedState.write(saved);
+    } catch (error) {
+      // Keep the result visible here. The attempt marker still blocks fresh payments.
+      writtenOnlyInMemory = true;
+      showError(error);
+    }
   }
 
   pay.addEventListener('click', async () => {
-    if (busy || saved || !quote || !ready) return;
+    if (!paidCheckoutAvailable() || busy || saved || storageError || !quote || !ready) return;
     const reviewed = quote;
     const controller = new AbortController();
     signing = controller;
     start('Checking that the price is still current…');
     try {
-      const current = await getLiveQuote({ signal: AbortSignal.timeout(12_000) });
-      if (current.encoded !== reviewed.encoded || quote !== reviewed) {
-        ready = false;
-        if (quote === reviewed) void refreshQuote();
-        throw new Error('payment-terms-mismatch');
-      }
-      if (controller.signal.aborted) throw new Error('purchase-cancelled');
-      updateQuote(current);
-      activity = 'Approve the amount in your wallet…';
-      render();
-      const authorization = await signBuyerPayment({
-        wallet, quote: current, expectedAccount: payer, signal: controller.signal,
+      await paymentState.runExclusive(async (lockedState) => {
+        if (lockedState.read() || !paidCheckoutAvailable()) return;
+        const current = await getLiveQuote({ signal: AbortSignal.timeout(12_000) });
+        if (current.encoded !== reviewed.encoded || quote !== reviewed) {
+          if (quote === reviewed) void refreshQuote();
+          throw new Error('payment-terms-mismatch');
+        }
+        if (controller.signal.aborted) throw new Error('purchase-cancelled');
+        updateQuote(current);
+        activity = 'Approve the amount in your wallet…';
+        render();
+        const authorization = await signBuyerPayment({
+          wallet, quote: current, expectedAccount: payer, signal: controller.signal,
+        });
+        if (controller.signal.aborted || quote !== current || !paidCheckoutAvailable()) throw new Error('purchase-cancelled');
+        const expected = { payer: authorization.payer, payTo: current.payTo, amountUnits: current.amountUnits };
+        const recovery = { status: 'unknown', tx: null, expected };
+        lockedState.write(recovery);
+        saved = recovery;
+        signing = undefined;
+        activity = 'Submitting payment and checking the receipt…';
+        render();
+
+        try {
+          const payment = await submitPayment({
+            paymentSignature: authorization.paymentSignature, quote: current, payer: authorization.payer,
+            signal: AbortSignal.timeout(25_000),
+          });
+          if (payment.status === 'not-submitted') {
+            lockedState.clear();
+            saved = null;
+            notice = 'PointCast declined the request before submitting a transaction. You can try again.';
+          } else {
+            rememberResult(lockedState, recovery, payment);
+          }
+        } catch (error) {
+          if (error instanceof PaymentPreflightError) {
+            lockedState.clear();
+            saved = null;
+          }
+          throw error;
+        }
       });
-      if (controller.signal.aborted || quote !== current) throw new Error('purchase-cancelled');
-      const expected = { payer: authorization.payer, payTo: current.payTo, amountUnits: current.amountUnits };
-      const recovery = { status: 'unknown', tx: null, expected };
-      updateSaved(recovery);
-      signing = undefined;
-      activity = 'Submitting payment and checking the receipt…';
-      render();
-      const payment = await submitPayment({
-        paymentSignature: authorization.paymentSignature, quote: current, payer: authorization.payer,
-        signal: AbortSignal.timeout(25_000),
-      });
-      if (payment.status === 'not-submitted') {
-        updateSaved(null);
-        notice = 'PointCast declined the request before submitting a transaction. You can try again.';
-      } else {
-        rememberResult({ ...recovery, ...payment });
-      }
     } catch (error) {
       ready = false;
-      if (error instanceof PaymentPreflightError) {
-        try {
-          updateSaved(null);
-        } catch (storageError) {
-          showError(storageError);
-        }
-      }
       if (!saved) showError(error);
     } finally {
       signing = undefined;
@@ -306,29 +339,54 @@ export function createCheckoutDesk({ setFacts, refreshQuote }) {
 
   track.addEventListener('click', async () => {
     if (busy || !saved?.tx || saved.status === 'verified') return;
+    const tx = saved.tx;
     start('Checking this transaction for a verified receipt…');
     try {
-      const payment = await lookupReceipt(saved.tx, {
-        expectedPayment: saved.expected, signal: AbortSignal.timeout(15_000),
+      await paymentState.runExclusive(async (lockedState) => {
+        const current = lockedState.read();
+        if (current?.tx !== tx || current.status === 'verified') return;
+        const payment = await lookupReceipt(tx, {
+          expectedPayment: current.expected, signal: AbortSignal.timeout(15_000),
+        });
+        if (payment.status === 'verified') rememberResult(lockedState, current, payment);
+        else notice = 'No matching verified receipt yet. Check the transaction on Etherlink.';
       });
-      if (payment.status === 'verified') rememberResult({ ...saved, ...payment });
-      else notice = 'No matching verified receipt yet. Check the transaction on Etherlink.';
-    } catch {
-      notice = 'Could not verify this receipt yet. Check the transaction on Etherlink.';
+    } catch (error) {
+      notice = WALLET_MESSAGES[error?.message] ?? 'Could not verify this receipt yet. Check the transaction on Etherlink.';
     } finally {
       finish();
     }
   });
 
-  startAnother.addEventListener('click', () => {
+  startAnother.addEventListener('click', async () => {
+    if (!paidCheckoutAvailable() || busy || saved?.status !== 'verified' || writtenOnlyInMemory) return;
+    const tx = saved.tx;
+    start('Getting ready for another checkout…');
     try {
-      updateSaved(null);
-      ready = false;
-      notice = '';
+      await paymentState.runExclusive((lockedState) => {
+        const current = lockedState.read();
+        if (current?.tx !== tx || current.status !== 'verified') return;
+        lockedState.clear();
+        saved = null;
+        signedReceipt = undefined;
+        ready = false;
+      });
     } catch (error) {
       showError(error);
+    } finally {
+      finish();
     }
-    render();
+  });
+
+  download.addEventListener('click', () => {
+    if (saved?.status !== 'verified' || signedReceipt?.id !== saved.id) return;
+    const blob = new Blob([JSON.stringify(signedReceipt, null, 2) + '\n'], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'pointcast-' + saved.id + '.json';
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 30_000);
   });
 
   function updateQuote(next) {

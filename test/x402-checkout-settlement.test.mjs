@@ -55,6 +55,7 @@ function receiptFixture() {
     spend: { status: 'settled', payee_agent_id: treasury, mode: 'live' },
     settlement: { rail: 'x402', x402_version: 2, scheme: 'exact', network, chain_id: 42793, asset,
       amount_units: amountUnits, payer, pay_to: payTo, tx },
+    receipt_payload: 'Canonical signed fixture payload\n',
     receipt_signature: { kid: treasury, alg: 'EdDSA', value: 'mock-signature' },
   };
 }
@@ -94,7 +95,7 @@ test('checkout sends the signed authorization only to the fixed resource and ver
   const client = transport(settleResponse(receipt), Response.json(proofFixture()));
   const signal = new AbortController().signal;
   assert.deepEqual(await submit(client, { signal }), {
-    status: 'verified', tx, id: receiptId, payer, payTo, amount: '0.01', amountUnits, network, mode: 'live',
+    status: 'verified', tx, id: receiptId, payer, payTo, amount: '0.01', amountUnits, network, mode: 'live', receipt,
   });
   const common = { credentials: 'omit', redirect: 'error', cache: 'no-store', signal };
   assert.deepEqual(client.calls, [
@@ -225,6 +226,7 @@ test('retrying a receipt lookup is read-only and can recover only the original l
   const recovered = await lookupReceipt(tx, { ...client, expectedPayment });
   assert.equal(recovered.status, 'verified');
   assert.equal(recovered.mode, 'live');
+  assert.deepEqual(recovered.receipt, receipt);
   assert.equal(client.calls[0].url, RECEIPT_ENDPOINT + '/' + tx);
   assert.equal(client.calls[1].url, verifyEndpoint);
   assert.ok(client.calls.every(({ options }) => !options.headers?.['Payment-Signature']));
