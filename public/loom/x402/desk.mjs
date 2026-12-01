@@ -1,4 +1,5 @@
 import { RECEIPT_ENDPOINT, quoteCommand, getLiveQuote, lookupReceipt, normalizeTxHash } from './pointcast.mjs';
+import { createCheckoutDesk } from './checkout.mjs';
 
 const find = (id) => document.getElementById(id);
 const quoteStatus = find('quote-status');
@@ -42,6 +43,8 @@ function setFacts(list, entries) {
   list.replaceChildren(...rows);
 }
 
+const updateCheckoutQuote = createCheckoutDesk({ setFacts, refreshQuote: refresh });
+
 function setQuoteStatus(state, label, note) {
   quoteStatus.dataset.state = state;
   quoteStatus.textContent = label;
@@ -51,6 +54,7 @@ function setQuoteStatus(state, label, note) {
 async function refresh() {
   refreshQuote.disabled = true;
   liveQuote = undefined;
+  updateCheckoutQuote(undefined);
   quoteAmount.textContent = '—';
   quoteCurrency.textContent = '';
   quoteNetwork.textContent = '—';
@@ -64,6 +68,7 @@ async function refresh() {
   try {
     const quote = await getLiveQuote({ signal: AbortSignal.timeout(12_000) });
     liveQuote = quote;
+    updateCheckoutQuote(quote);
     quoteAmount.textContent = quote.amount;
     quoteCurrency.textContent = 'USDC';
     quoteNetwork.textContent = 'Etherlink';

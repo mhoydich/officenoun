@@ -12,9 +12,20 @@ const WITNESS = 'Witness(address to,uint256 validAfter,bytes extra)';
 const TREASURY = 'pointcast-treasury-x402';
 const LEGACY_SCHEMA = 'pointcast.agent-payments/v1';
 const RECEIPT_SCHEMA = 'pointcast.x402-receipt/v2';
-const MAX_QUOTE_LENGTH = 16_384;
+const OBSERVATION_SCHEMA = 'pointcast.x402-settlement-observation/v1';
+// SHA-256 of the standalone receipt's method, path, and empty body, joined by newlines.
+const RECEIPT_REQUEST_HASH = 'dc3c9935dc13cc4cce44833bc66b71b3cd8e936b5fe6ffd33d21b9a4de7e08d2';
+const MAX_HEADER_LENGTH = 16_384;
 const MAX_RECEIPT_BYTES = 131_072;
 const MAX_UINT256 = 2n ** 256n - 1n;
+const MIN_SETTLEMENT_SECONDS = 15;
+
+export class PaymentPreflightError extends Error {
+  constructor(code) {
+    super(code);
+    this.name = 'PaymentPreflightError';
+  }
+}
 
 function record(value) {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -57,15 +68,13 @@ async function requestPointcast(fetchImpl, url, signal, options = {}) {
   return response;
 }
 
-function decodeQuote(encoded) {
-  if (!encoded || encoded.length > MAX_QUOTE_LENGTH || !/^[A-Za-z0-9+/]+={0,2}$/.test(encoded)) {
-    throw new Error('Missing or invalid Payment-Required header');
-  }
+function decodeHeader(encoded) {
+  if (typeof encoded !== 'string' || encoded.length > MAX_HEADER_LENGTH || !/^[A-Za-z0-9+/]+={0,2}$/.test(encoded)) return null;
   try {
     const bytes = Uint8Array.from(atob(encoded), (character) => character.charCodeAt(0));
     return JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes));
   } catch {
-    throw new Error('Invalid Payment-Required header');
+    return null;
   }
 }
 
@@ -79,13 +88,22 @@ function hasSupportedProfile(quote) {
     && info.witnessType === WITNESS;
 }
 
-export async function getLiveQuote({ fetchImpl = fetch, signal } = {}) {
+function freezeJson(value) {
+  if (value !== null && typeof value === 'object') {
+    for (const child of Object.values(value)) freezeJson(child);
+    Object.freeze(value);
+  }
+  return value;
+}
+
+export async function getLiveQuote({ fetchImpl = fetch, signal, now = Date.now } = {}) {
   const response = await requestPointcast(fetchImpl, RECEIPT_ENDPOINT, signal);
   if (response.status !== 402) throw new Error('PointCast quote unavailable');
 
   const encoded = response.headers.get('Payment-Required');
-  const quote = decodeQuote(encoded);
-  if (!record(quote) || quote.x402Version !== 2 || quote.resource?.url !== RECEIPT_ENDPOINT
+  const quote = decodeHeader(encoded);
+  if (!record(quote)) throw new Error('Missing or invalid Payment-Required header');
+  if (quote.x402Version !== 2 || quote.resource?.url !== RECEIPT_ENDPOINT
     || !Array.isArray(quote.accepts) || !hasSupportedProfile(quote)) {
     throw new Error('Unsupported PointCast quote');
   }
@@ -99,15 +117,18 @@ export async function getLiveQuote({ fetchImpl = fetch, signal } = {}) {
 
   const terms = supported[0];
   const amount = usdcAmount(terms.amount);
+  const quotedAt = now();
+  const expiresAt = quotedAt + terms.maxTimeoutSeconds * 1000;
   if (!amount || !address(terms.payTo) || !Number.isSafeInteger(terms.maxTimeoutSeconds)
-    || terms.maxTimeoutSeconds <= 0) {
+    || terms.maxTimeoutSeconds <= 0 || !Number.isSafeInteger(quotedAt) || !Number.isSafeInteger(expiresAt)) {
     throw new Error('Invalid PointCast quote terms');
   }
 
-  return {
+  return freezeJson({
     amount, amountUnits: terms.amount, network: NETWORK, asset: terms.asset,
     payTo: terms.payTo, timeout: terms.maxTimeoutSeconds, profile: PROFILE, encoded,
-  };
+    accepted: terms, resource: quote.resource, extensions: quote.extensions, quotedAt, expiresAt,
+  });
 }
 
 async function readJson(response) {
@@ -152,17 +173,14 @@ function settlementTerms(settlement, tx) {
   return { payer, payTo, amount, amountUnits: settlement.amount_units };
 }
 
-export async function lookupReceipt(hash, { fetchImpl = fetch, signal } = {}) {
-  const tx = normalizeTxHash(hash);
-  if (!tx) throw new Error('Invalid transaction hash');
+function isStandaloneReceipt(contract, tx) {
+  return contract?.request_hash === RECEIPT_REQUEST_HASH && contract.resource_id === tx
+    && contract.action_result?.status === 'settled';
+}
 
-  const lookup = await requestPointcast(fetchImpl, RECEIPT_ENDPOINT + '/' + tx, signal);
-  if (lookup.status === 404) return { status: 'not-found' };
-  if (!lookup.ok) throw new Error('PointCast receipt lookup unavailable');
-  const result = await readJson(lookup);
-  const receipt = result?.receipt;
+async function verifyReceipt(receipt, tx, fetchImpl, signal, expected) {
   const id = 'x402-' + tx.slice(2, 14);
-  if (result?.ok !== true || !record(receipt) || receipt.id !== id || receipt.type !== 'RECEIPT'
+  if (!record(receipt) || receipt.id !== id || receipt.type !== 'RECEIPT'
     || receipt.spend?.status !== 'settled' || receipt.spend?.payee_agent_id !== TREASURY) {
     throw new Error('Unexpected PointCast receipt');
   }
@@ -170,6 +188,10 @@ export async function lookupReceipt(hash, { fetchImpl = fetch, signal } = {}) {
   if (schema !== RECEIPT_SCHEMA && schema !== LEGACY_SCHEMA) throw new Error('Unsupported PointCast receipt schema');
 
   const terms = settlementTerms(receipt.settlement, tx);
+  if (expected && (schema !== RECEIPT_SCHEMA || !isStandaloneReceipt(receipt, tx)
+    || terms.payer !== expected.payer || terms.payTo !== expected.payTo || terms.amountUnits !== expected.amountUnits)) {
+    throw new Error('PointCast receipt did not match the authorized payment');
+  }
   const body = JSON.stringify({ receipt });
   if (new TextEncoder().encode(body).byteLength > MAX_RECEIPT_BYTES) throw new Error('PointCast receipt is too large');
 
@@ -189,6 +211,103 @@ export async function lookupReceipt(hash, { fetchImpl = fetch, signal } = {}) {
   if (terms.payer !== signed.payer || terms.payTo !== signed.payTo || terms.amountUnits !== signed.amountUnits) {
     throw new Error('PointCast verification returned different receipt terms');
   }
+  if (expected && !isStandaloneReceipt(proof.contract, tx)) throw new Error('PointCast receipt resource was not verified');
   const mode = ['test', 'live'].includes(receipt.spend.mode) ? receipt.spend.mode : null;
+  if (expected && mode !== 'live') return { status: 'unverified' };
   return { status: 'verified', id, tx, ...signed, network: NETWORK, mode };
+}
+
+export async function lookupReceipt(hash, { expectedPayment, fetchImpl = fetch, signal } = {}) {
+  const tx = normalizeTxHash(hash);
+  if (!tx) throw new Error('Invalid transaction hash');
+  let expected;
+  if (expectedPayment !== undefined) {
+    const payer = address(expectedPayment?.payer);
+    const payTo = address(expectedPayment?.payTo);
+    const amountUnits = expectedPayment?.amountUnits;
+    if (!payer || !payTo || !usdcAmount(amountUnits)) throw new Error('Invalid expected payment terms');
+    expected = { payer, payTo, amountUnits };
+  }
+
+  const lookup = await requestPointcast(fetchImpl, RECEIPT_ENDPOINT + '/' + tx, signal);
+  if (lookup.status === 404) return { status: 'not-found' };
+  if (!lookup.ok) throw new Error('PointCast receipt lookup unavailable');
+  const result = await readJson(lookup);
+  if (result?.ok !== true) throw new Error('Unexpected PointCast receipt');
+  return verifyReceipt(result.receipt, tx, fetchImpl, signal, expected);
+}
+
+function paymentTerms(paymentSignature, quote, payer, now) {
+  const envelope = decodeHeader(paymentSignature);
+  const permit = envelope?.payload?.permit2Authorization;
+  const payTo = address(quote?.accepted?.payTo);
+  const signature = envelope?.payload?.signature;
+  if (!payer || !payTo || envelope?.x402Version !== 2 || envelope.resource?.url !== RECEIPT_ENDPOINT
+    || quote.resource?.url !== RECEIPT_ENDPOINT || quote.accepted.scheme !== 'exact' || quote.accepted.network !== NETWORK
+    || address(quote.accepted.asset) !== USDC || !usdcAmount(quote.accepted.amount)
+    || JSON.stringify(envelope.accepted) !== JSON.stringify(quote.accepted)
+    || JSON.stringify(envelope.resource) !== JSON.stringify(quote.resource)
+    || JSON.stringify(envelope.extensions) !== JSON.stringify(quote.extensions)
+    || typeof signature !== 'string' || !/^0x[0-9a-f]{128}(00|01|1b|1c)$/i.test(signature)
+    || address(permit?.from) !== payer || address(permit.spender) !== SPENDER
+    || address(permit.permitted?.token) !== USDC || permit.permitted.amount !== quote.accepted.amount
+    || address(permit.witness?.to) !== payTo || permit.witness.extra !== '0x') {
+    throw new PaymentPreflightError('payment-terms-mismatch');
+  }
+  const deadline = typeof permit.deadline === 'string' && /^\d+$/.test(permit.deadline) ? Number(permit.deadline) : NaN;
+  if (!Number.isSafeInteger(deadline) || !Number.isSafeInteger(quote.expiresAt)
+    || deadline > Math.floor(quote.expiresAt / 1000) || deadline <= Math.floor(now() / 1000) + MIN_SETTLEMENT_SECONDS) {
+    throw new PaymentPreflightError('payment-window-too-short');
+  }
+  return { payer, payTo, amountUnits: quote.accepted.amount };
+}
+
+function responseHash(response, expected) {
+  if (response?.network !== NETWORK || address(response.payer) !== expected.payer
+    || (response.amount !== undefined && response.amount !== expected.amountUnits)) return null;
+  const tx = normalizeTxHash(response.transaction);
+  return tx && (response.txHash === undefined || normalizeTxHash(response.txHash) === tx) ? tx : null;
+}
+
+function pendingHash(result, expected) {
+  const observation = result?.settlementObservation;
+  const tx = responseHash(result, expected);
+  if (result?.settlement !== 'pending' || observation?.schema !== OBSERVATION_SCHEMA || observation.outcome !== 'pending'
+    || observation.errorReason !== 'settlement_pending' || observation.amount !== expected.amountUnits) return null;
+  return tx === responseHash(observation, expected) ? tx : null;
+}
+
+export async function submitPayment({ paymentSignature, quote, payer, fetchImpl = fetch, signal, now = Date.now }) {
+  if (signal?.aborted) throw new PaymentPreflightError('purchase-cancelled');
+  const expected = paymentTerms(paymentSignature, quote, address(payer), now);
+  let tx = null;
+  try {
+    const response = await requestPointcast(fetchImpl, RECEIPT_ENDPOINT, signal, {
+      headers: { 'Payment-Signature': paymentSignature },
+    });
+    const paymentResponse = decodeHeader(response.headers.get('Payment-Response'));
+    const headerTx = responseHash(paymentResponse, expected);
+    tx = headerTx;
+    const result = await readJson(response);
+
+    if (response.status === 200) {
+      if (!headerTx || paymentResponse.success !== true || paymentResponse.receipt_id !== result?.id) {
+        return { status: 'unknown', tx };
+      }
+      const receipt = await verifyReceipt(result, tx, fetchImpl, signal, expected);
+      return receipt.status === 'verified' ? receipt : { status: 'unknown', tx };
+    }
+
+    const bodyTx = responseHash(result, expected);
+    tx = headerTx && bodyTx && headerTx !== bodyTx ? null : headerTx ?? bodyTx;
+    if (response.status === 202 && tx && pendingHash(result, expected) === tx) return { status: 'pending', tx };
+    if ((response.status === 402 || response.status === 503) && result?.settlement === 'not-submitted'
+      && !response.headers.has('Payment-Response') && !response.headers.has('X-Payment-Response')
+      && result.transaction === undefined && result.settlementObservation === undefined) {
+      return { status: 'not-submitted' };
+    }
+  } catch {
+    // A transport or verification failure can occur after the request was accepted.
+  }
+  return { status: 'unknown', tx };
 }
