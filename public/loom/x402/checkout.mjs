@@ -1,4 +1,4 @@
-import { RECEIPT_ENDPOINT, getLiveQuote, lookupReceipt, PaymentPreflightError, submitPayment } from './pointcast.mjs';
+import { RECEIPT_ENDPOINT, getLiveQuote, recoverReceipt, PaymentPreflightError, submitPayment } from './pointcast.mjs';
 import { createWalletDiscovery, watchBuyerWallet, connectBuyerWallet, checkBuyerWallet, signBuyerPayment } from './wallet.mjs';
 import { paidCheckoutAvailable } from './checkout-release.mjs';
 import { createPaymentState } from './payment-state.mjs';
@@ -63,6 +63,7 @@ export function createCheckoutDesk({ setFacts, refreshQuote }) {
   let storageError = '';
   let writtenOnlyInMemory = false;
   let signedReceipt;
+  let receiptCooldown = null;
   const paymentState = createPaymentState(window);
 
   function syncSaved() {
@@ -119,7 +120,7 @@ export function createCheckoutDesk({ setFacts, refreshQuote }) {
       if (verified && saved.tx) receiptJson.href = RECEIPT_ENDPOINT + '/' + saved.tx;
       download.hidden = !verified || signedReceipt?.id !== saved.id;
       track.hidden = !saved.tx || verified;
-      track.disabled = busy;
+      track.disabled = busy || receiptCooldown?.tx === saved.tx;
       startAnother.hidden = !verified || !paymentsEnabled;
       startAnother.disabled = busy;
     }
@@ -338,18 +339,32 @@ export function createCheckoutDesk({ setFacts, refreshQuote }) {
   });
 
   track.addEventListener('click', async () => {
-    if (busy || !saved?.tx || saved.status === 'verified') return;
+    if (busy || !saved?.tx || saved.status === 'verified' || receiptCooldown?.tx === saved.tx) return;
     const tx = saved.tx;
     start('Checking this transaction for a verified receipt…');
     try {
       await paymentState.runExclusive(async (lockedState) => {
         const current = lockedState.read();
         if (current?.tx !== tx || current.status === 'verified') return;
-        const payment = await lookupReceipt(tx, {
+        const payment = await recoverReceipt(tx, {
           expectedPayment: current.expected, signal: AbortSignal.timeout(15_000),
         });
-        if (payment.status === 'verified') rememberResult(lockedState, current, payment);
-        else notice = 'No matching verified receipt yet. Check the transaction on Etherlink.';
+        if (payment.status === 'verified') {
+          rememberResult(lockedState, current, payment);
+        } else if (payment.status === 'pending') {
+          const cooldown = { tx };
+          receiptCooldown = cooldown;
+          setTimeout(() => {
+            if (receiptCooldown === cooldown) {
+              receiptCooldown = null;
+              render();
+            }
+          }, payment.retryAfter * 1_000);
+          notice = 'PointCast is waiting for Etherlink confirmation. Check the receipt again shortly.';
+          if (current.status !== 'pending') rememberResult(lockedState, current, { status: 'pending', tx });
+        } else {
+          notice = 'No matching verified receipt yet. Check the transaction on Etherlink.';
+        }
       });
     } catch (error) {
       notice = WALLET_MESSAGES[error?.message] ?? 'Could not verify this receipt yet. Check the transaction on Etherlink.';
