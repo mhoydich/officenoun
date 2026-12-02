@@ -95,13 +95,14 @@ def signoff(d, W, y):
     d.text((W - 90 - d.textlength(tag, font=small), y + 52), tag, font=small, fill=SOFT)
 
 
-def hero():
+def hero(tear=True, name="poster-hero.png"):
     W, H = 1200, 1500
     img = Image.new("RGB", (W, H), PAPER)
     d = ImageDraw.Draw(img)
     rules(d, 64, 90, W - 90)
     kicker(d, 90, 92, "OFFICE NOUN ADDENDUM  ·  VOLUME 1  ·  2027")
-    pic = glitch(noun("the-copywriter", 576))
+    pic = noun("the-copywriter", 576)
+    pic = glitch(pic) if tear else pic
     img.paste(pic, ((W - 576) // 2, 150))
     hf = SERIF_BOLD(76)
     d.text((90, 770), "Twelve new parts.", font=hf, fill=INK)
@@ -130,7 +131,7 @@ def hero():
     rules(d, 1340, 90, W - 90)
     d.text((90, 1372), "Unofficial addendum to the Nouns. Not endorsed by Nouns DAO.", font=SERIF_ITALIC(18), fill=SOFT)
     signoff(d, W, 1366)
-    img.save(os.path.join(OUT, "poster-hero.png"), optimize=True)
+    img.save(os.path.join(OUT, name), optimize=True)
 
 
 def parts_list():
@@ -193,15 +194,16 @@ def card(slug, tear=False, size=1200):
     return img
 
 
-def reel(out, size=1080):
+def reel(out, size=1080, tear=True):
     # Twelve cards in turn, each held a moment, with a two-frame tear between them.
     frames, durations = [], []
     slugs = [n["slug"] for n in M["nouns"]]
     for i, slug in enumerate(slugs):
         clean = card(slug, size=size)
         frames.append(clean); durations.append(1100)
-        torn = card(slugs[(i + 1) % len(slugs)], tear=True, size=size)
-        frames.append(torn); durations.append(90)
+        if tear:
+            torn = card(slugs[(i + 1) % len(slugs)], tear=True, size=size)
+            frames.append(torn); durations.append(90)
     pal = [f.convert("P", palette=Image.ADAPTIVE, colors=128) for f in frames]
     pal[0].save(out, save_all=True, append_images=pal[1:], duration=durations, loop=0, optimize=True, disposal=1)
 
@@ -212,4 +214,7 @@ if __name__ == "__main__":
     card("the-chairman").save(os.path.join(OUT, "card-the-chairman.png"), optimize=True)
     card("the-hotfix", tear=True).save(os.path.join(OUT, "card-the-hotfix.png"), optimize=True)
     reel(os.path.join(OUT, "reel.gif"))
-    print("wrote poster-hero.png, poster-parts.png, two cards and reel.gif")
+    # Plain versions with no torn rows, for a launch without the glitch.
+    hero(tear=False, name="poster-hero-plain.png")
+    reel(os.path.join(OUT, "reel-plain.gif"), tear=False)
+    print("wrote posters, two cards, reel.gif and the plain versions")
