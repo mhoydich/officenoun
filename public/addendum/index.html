@@ -7,7 +7,7 @@
 <meta name="description" content="Twelve original CC0 parts for the Nouns: five heads, three noggles, three accessories and a body, in the Nouns grid, palette and format.">
 <meta property="og:title" content="Office Noun Addendum, Volume 1">
 <meta property="og:description" content="Twelve new parts. No rights reserved.">
-<meta property="og:image" content="https://officenoun.xyz/addendum/v1/poster-hero.png">
+<meta property="og:image" content="https://officenoun.xyz/addendum/v1/poster-hero-plain.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="alternate" type="application/json" href="v1/addendum.json">
 <style>
@@ -29,10 +29,6 @@
   .hero { display: grid; gap: 32px; margin-top: 36px; }
   .art { position: relative; width: min(560px, 100%); margin: 0 auto; aspect-ratio: 1; }
   .art img { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
-  /* the 2027 tear: a thin slice of the same picture, slid sideways with a cyan and magenta edge */
-  .art .tear { position: absolute; inset: 0; clip-path: inset(41% 0 56% 0); transform: translateX(3%);
-    filter: drop-shadow(-4px 0 0 #45faff) drop-shadow(3px 0 0 #f938d8); }
-  .art .tear.low { clip-path: inset(78% 0 20% 0); transform: translateX(-2%); filter: drop-shadow(3px 0 0 #f938d8); }
   h1 { font: 700 clamp(40px, 7vw, 76px)/1.04 var(--serif); letter-spacing: -.01em; margin: 0; }
   h2 { font: 700 clamp(30px, 4.6vw, 48px)/1.1 var(--serif); margin: 0 0 8px; }
   .lede { color: var(--soft); margin: 0 0 28px; }
@@ -67,8 +63,6 @@
   <div class="hero">
     <div class="art">
       <img src="v1/nouns/the-copywriter.svg" alt="The Copywriter: a Noun with the addendum's typewriter head, scanline noggles, ad man bow tie and navy pinstripe body" width="320" height="320">
-      <img class="tear" src="v1/nouns/the-copywriter.svg" alt="" aria-hidden="true">
-      <img class="tear low" src="v1/nouns/the-copywriter.svg" alt="" aria-hidden="true">
     </div>
     <h1>Twelve new parts.<br>No rights reserved.</h1>
     <div class="cols">
@@ -151,7 +145,7 @@ paint(grid, images.heads.find((part) =&gt; part.filename === "head-typewriter"))
   </section>
 
   <footer>
-    <p class="fine">Posters: <a href="v1/poster-hero.png">the ad</a>, <a href="v1/poster-parts.png">the parts list</a> and <a href="v1/reel.gif">the reel</a>. Unofficial addendum to the Nouns, not endorsed by Nouns DAO. Drawn at the Office, November 2026.</p>
+    <p class="fine">Posters: <a href="v1/poster-hero-plain.png">the ad</a>, <a href="v1/poster-parts.png">the parts list</a> and <a href="v1/reel-plain.gif">the reel</a>. Unofficial addendum to the Nouns, not endorsed by Nouns DAO. Drawn at the Office, November 2026.</p>
     <div class="mark">Office Noun<small><a href="https://officenoun.xyz/">officenoun.xyz</a></small></div>
   </footer>
   <hr class="rule">
