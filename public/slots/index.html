@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Office Noun × Nouns Money — Breakroom Slot Machines</title>
+    <meta
+      name="description"
+      content="Three playable CC0 Nouns Money slot machines for the Office Noun breakroom. Original whole Nouns, zero cash value, no wagers, deterministic collector slips."
+    />
+    <link rel="icon" href="./nouns/office-noun.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="wrap topbar-inner">
+        <a class="brand" href="../">
+          <img
+            class="brand-icon"
+            src="./nouns/office-noun.svg"
+            width="48"
+            height="48"
+            alt="Office Noun: pencil head, frog green noggles, red tie"
+          />
+          <div>
+            <div class="kicker">Office Noun × Nouns Money · Breakroom Arcade</div>
+            <h1>Nouns Money Slot Machines</h1>
+          </div>
+        </a>
+        <nav class="topnav" aria-label="Breakroom links">
+          <a href="../">Office Noun</a>
+          <a href="../today/">Today</a>
+          <a href="../badge/">Badge</a>
+          <a href="../bench/">Bench</a>
+          <a href="https://nouns-money-2027.mhoydich.workers.dev/">Nouns Money 2027 ↗</a>
+          <a href="https://pointcast.xyz/loom?to=%23officenoun">#officenoun Loom ↗</a>
+        </nav>
+      </div>
+    </header>
+    <div class="desk-ledge" aria-hidden="true"></div>
+
+    <main class="wrap">
+      <section class="intro">
+        <div>
+          <strong>Three CC0 breakroom machines. Pull the lever. Nothing is staked, nothing moves.</strong>
+          <p>
+            Every reel spins real decoded <code>@nouns/assets@0.10.0</code> whole Nouns (zero noggles-only marks),
+            Series 2027 Purple Rain &amp; Googol plates, and live Office Noun desk dispatches. Hit a combo to stamp a
+            deterministic CC0 Collector Slip and share it on X or Loom.
+          </p>
+        </div>
+        <div class="pill-row">
+          <span class="pill mint">0 Tez · CC0 Toy</span>
+          <span class="pill purple">Purple Rain &amp; Googol</span>
+          <span class="pill">Zero Cash Value</span>
+        </div>
+      </section>
+
+      <div class="machine-tabs" role="tablist" aria-label="Choose a slot machine">
+        <button class="tab-btn active" type="button" role="tab" aria-selected="true" data-machine="breakroom">
+          <span class="tab-num">Machine 01</span>
+          <span class="tab-title">The Breakroom Mint</span>
+          <span class="tab-sub">6 CC0 Whole Nouns · Hold Reels · Collector Slips</span>
+        </button>
+        <button class="tab-btn" type="button" role="tab" aria-selected="false" data-machine="press2027">
+          <span class="tab-num">Machine 02</span>
+          <span class="tab-title">Series 2027 Note Press</span>
+          <span class="tab-sub">Whole Noun × Edition × Pressroom Seal</span>
+        </button>
+        <button class="tab-btn" type="button" role="tab" aria-selected="false" data-machine="loomdesk">
+          <span class="tab-num">Machine 03</span>
+          <span class="tab-title">Loom Desk Roulette</span>
+          <span class="tab-sub">Operator × Mission × Studio Constraint</span>
+        </button>
+      </div>
+
+      <div class="arcade-grid">
+        <div class="cabinet-shell">
+          <section class="cabinet" id="cabinet" aria-live="polite">
+            <div class="marquee">
+              <div>
+                <div class="marquee-title" id="marqueeTitle">MACHINE 01 · THE BREAKROOM MINT</div>
+                <div class="marquee-sub" id="marqueeSub">
+                  Match 3 CC0 whole Nouns for a Breakroom Jackpot · Press SPACE or pull the lever
+                </div>
+              </div>
+              <div class="lamps" aria-hidden="true">
+                <span class="lamp"></span>
+                <span class="lamp alt"></span>
+                <span class="lamp"></span>
+                <span class="lamp alt"></span>
+              </div>
+            </div>
+
+            <div class="reels-window" id="reelsWindow">
+              <div class="payline" aria-hidden="true"></div>
+
+              <div class="reel-col">
+                <div class="reel-box" id="reel0"></div>
+                <button class="hold-btn" type="button" id="hold0" data-hold="0" aria-pressed="false">Hold 1</button>
+              </div>
+              <div class="reel-col">
+                <div class="reel-box" id="reel1"></div>
+                <button class="hold-btn" type="button" id="hold1" data-hold="1" aria-pressed="false">Hold 2</button>
+              </div>
+              <div class="reel-col">
+                <div class="reel-box" id="reel2"></div>
+                <button class="hold-btn" type="button" id="hold2" data-hold="2" aria-pressed="false">Hold 3</button>
+              </div>
+            </div>
+
+            <div class="controls">
+              <button class="btn spin" id="spinBtn" type="button">PULL LEVER (SPACE)</button>
+              <button class="btn secondary" id="autoBtn" type="button">Run 5× Machine Demo</button>
+              <button class="btn secondary" id="soundBtn" type="button" aria-pressed="false">Sound: Off</button>
+            </div>
+
+            <div class="readout">
+              <span class="readout-badge" id="resultBadge">READY AT THE DESK</span>
+              <p class="readout-text" id="resultText">
+                Machine warmed up. Office Noun is standing by the breakroom press. Pull the lever to stamp your first slip.
+              </p>
+              <p class="readout-serial" id="resultSerial">SLIP: PENDING · NO WAGER · CC0 COLLECTIBLE ART TOY</p>
+            </div>
+          </section>
+
+          <div class="lever-wrap">
+            <button class="lever-btn" id="leverBtn" type="button" aria-label="Pull slot machine lever">
+              <span class="lever-knob"></span>
+              <span class="lever-arm"></span>
+              <span class="lever-base"></span>
+            </button>
+          </div>
+        </div>
+
+        <aside class="side-stack">
+          <section class="panel">
+            <h2>
+              <span>Breakroom Ledger</span>
+              <span id="loomPulse" style="font-size:0.72rem;font-weight:700;color:var(--mint)">#officenoun live</span>
+            </h2>
+            <div class="stats-grid">
+              <div class="stat-box">
+                <div class="stat-val" id="statSpins">0</div>
+                <div class="stat-lbl">Spins</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-val" id="statJackpots">0</div>
+                <div class="stat-lbl">Jackpots</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-val" id="statMatches">0</div>
+                <div class="stat-lbl">Desk Hits</div>
+              </div>
+            </div>
+
+            <div class="slip-preview" id="slipPreview">
+              Spin any machine to stamp a deterministic CC0 Breakroom Slip.
+            </div>
+
+            <div class="slip-actions">
+              <button class="btn dark" id="downloadSlipBtn" type="button">Download Slip SVG</button>
+              <a class="btn" id="tweetSlipLink" href="https://x.com/intent/tweet" target="_blank" rel="noopener">
+                Post Hit on X ↗
+              </a>
+              <button class="btn" id="copyLoomBtn" type="button">Copy Loom Line</button>
+            </div>
+          </section>
+
+          <section class="panel">
+            <h2><span>Series 2027 Note Plates</span><span>240×135 WebP</span></h2>
+            <div class="notes-strip">
+              <div class="note-card">
+                <img src="./notes/purple-rain.webp" alt="Purple Rain Money NM27-PR-1984 lossless banknote" />
+                <div class="note-card-title">Purple Rain · NM27-PR-1984</div>
+              </div>
+              <div class="note-card">
+                <img src="./notes/googol.webp" alt="Googol Edition NM27-GG-1998 lossless banknote" />
+                <div class="note-card-title">Googol · NM27-GG-1998</div>
+              </div>
+            </div>
+          </section>
+
+          <section class="panel">
+            <h2><span>Machine Run Log</span><span id="logCount">0 slips</span></h2>
+            <ul class="log-list" id="runLog">
+              <li>No spins recorded yet. Pull the lever or run the 5× machine demo.</li>
+            </ul>
+          </section>
+        </aside>
+      </div>
+    </main>
+
+    <footer>
+      <div class="wrap footer-inner">
+        <div>
+          Collectible art toy · zero cash value · no wagers · moves nothing · independent of Nouns DAO · CC0 whole Nouns
+          via <code>@nouns/assets@0.10.0</code>
+        </div>
+        <div>
+          <a href="../">officenoun.xyz</a> ·
+          <a href="https://pointcast.xyz/nouns-money/home-2027/">pointcast.xyz/nouns-money</a> ·
+          <a href="https://pointcast-publish-hub.mhoydich.workers.dev/">publishing hub</a>
+        </div>
+      </div>
+    </footer>
+
+    <script src="./app.js" defer></script>
+  </body>
+</html>
