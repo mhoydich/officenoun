@@ -2,7 +2,7 @@
   "use strict";
 
   const NOUN_SYMBOLS = [
-    { id: "office", label: "Office Noun", serial: "DAY-110", img: "./nouns/office-noun.svg", note: "pencil head · frog green noggles · red tie" },
+    { id: "office", label: "Office Noun", serial: "DAY-110", img: "./nouns/office-noun.svg", note: "laptop head · pink and purple noggles · purple tie" },
     { id: "mint", label: "The Mint", serial: "NM27-00-001", img: "./nouns/mint-noun.svg", note: "goldcoin · dollar-bling · green" },
     { id: "purple", label: "Purple Rain", serial: "NM27-PR-1984", img: "./nouns/purple-rain-noun.svg", note: "cloud · rain · purple" },
     { id: "googol", label: "Googol 10^100", serial: "NM27-GG-1998", img: "./nouns/googol-noun.svg", note: "earth · checker-RGB · computerblue" },
@@ -125,6 +125,9 @@
   const runLogEl = $("runLog");
   const logCountEl = $("logCount");
   const loomPulseEl = $("loomPulse");
+  const pendingSerial = resultSerial.textContent;
+  const pendingPreview = slipPreview.textContent;
+  const emptyTweet = tweetSlipLink.href;
 
   function loadStats() {
     try {
@@ -426,6 +429,8 @@
           state.current = finalPicks;
           state.spins += 1;
           const slip = evaluateSpin(state.machine, finalPicks);
+          // Render the stopped reels with the same released state as the hold buttons.
+          state.held = [false, false, false];
           finalPicks.forEach((item, i) => renderReel(i, item, slip.hitReels[i]));
 
           resultBadge.textContent = slip.tierLabel;
@@ -442,8 +447,6 @@
 
           state.log.unshift(slip);
           state.log = state.log.slice(0, 18);
-          // Clear holds after spin so players can re-pick deliberately
-          state.held = [false, false, false];
           holdBtns.forEach((btn, i) => {
             btn.classList.remove("active");
             btn.setAttribute("aria-pressed", "false");
@@ -492,6 +495,15 @@
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;");
 
+    // The summary has room for two lines of 13px monospace type.
+    const lines = [""];
+    for (const word of slip.summary.split(/\s+/)) {
+      const line = lines.length - 1;
+      const next = lines[line] ? lines[line] + " " + word : word;
+      if (next.length > 68) lines.push(word);
+      else lines[line] = next;
+    }
+
     const svg = [
       '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 320" width="640" height="320">',
       '<rect width="640" height="320" fill="#f7f3e9" stroke="#17171b" stroke-width="6"/>',
@@ -500,8 +512,10 @@
       '<text x="42" y="54" fill="#ffe89e" font-family="monospace" font-size="18" font-weight="700">OFFICE NOUN × NOUNS MONEY · BREAKROOM SLIP</text>',
       `<text x="34" y="106" fill="#157a4e" font-family="monospace" font-size="16" font-weight="700">${escXml(slip.tierLabel)}</text>`,
       `<text x="34" y="138" fill="#17171b" font-family="monospace" font-size="22" font-weight="700">${escXml(slip.serial)}</text>`,
-      `<text x="34" y="182" fill="#17171b" font-family="monospace" font-size="16">${escXml(slip.combo.slice(0, 56))}</text>`,
-      `<text x="34" y="218" fill="#575965" font-family="monospace" font-size="13">${escXml(slip.summary.slice(0, 72))}</text>`,
+      `<text x="34" y="182" fill="#17171b" font-family="monospace" font-size="15">${escXml(slip.combo)}</text>`,
+      ...lines.map((line, i) =>
+        `<text x="34" y="${210 + i * 18}" fill="#575965" font-family="monospace" font-size="13">${escXml(line)}</text>`
+      ),
       '<line x1="34" y1="252" x2="606" y2="252" stroke="#17171b" stroke-width="1"/>',
       '<text x="34" y="280" fill="#575965" font-family="monospace" font-size="12">CC0 COLLECTIBLE ART TOY · ZERO CASH VALUE · NO WAGERS · OFFICENOUN.XYZ</text>',
       "</svg>"
@@ -521,6 +535,12 @@
   function switchMachine(key) {
     if (!MACHINES[key] || state.spinning) return;
     state.machine = key;
+    state.lastSlip = null;
+    resultSerial.textContent = pendingSerial;
+    slipPreview.textContent = pendingPreview;
+    tweetSlipLink.href = emptyTweet;
+    copyLoomBtn.textContent = "Copy Loom Line";
+    cabinetEl.classList.remove("jackpot-flash");
     state.held = [false, false, false];
     const m = MACHINES[key];
     marqueeTitleEl.textContent = m.title;

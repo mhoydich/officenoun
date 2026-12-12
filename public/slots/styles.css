@@ -345,6 +345,8 @@ main {
 }
 
 .reel-box {
+  flex: 1;
+  overflow-wrap: anywhere;
   background: var(--paper);
   color: var(--ink);
   border: 2px solid var(--ink);
@@ -378,7 +380,8 @@ main {
 
 .reel-img {
   width: 96px;
-  height: 96px;
+  max-width: 100%;
+  height: auto;
   image-rendering: pixelated;
   border: 1.5px solid var(--ink);
   background: var(--cool);
@@ -443,6 +446,25 @@ main {
 }
 
 @media (max-width: 560px) {
+  .cabinet {
+    padding: 8px;
+  }
+
+  .reels-window {
+    padding: 6px;
+    gap: 6px;
+  }
+
+  .reel-box {
+    padding: 8px 4px;
+    z-index: 2;
+  }
+
+  .reel-text-big {
+    font-size: 0.82rem;
+    padding: 8px 2px;
+  }
+
   .lever-wrap {
     display: none;
   }
