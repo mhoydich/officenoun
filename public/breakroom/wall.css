@@ -57,7 +57,7 @@ article div, article footer { grid-column: 1/-1; font: 13px Ledger, monospace }
 article div { border-bottom: 1px dashed #152f2980; padding-bottom: 12px }
 article strong { text-transform: uppercase; letter-spacing: .06em }
 article h2 { font-size: clamp(18px, 1.63vw, 23px); line-height: 1.16; letter-spacing: -.03em; margin: 0; overflow-wrap: anywhere }
-article img { width: 100%; border: 2px solid; image-rendering: pixelated }
+article img { width: 100%; aspect-ratio: 1; background: #fff9ea80; border: 2px solid; image-rendering: pixelated }
 article footer a { padding-block: 12px; margin-block: -12px }
 article footer span { opacity: .74 }
 .foot { text-align: center; margin: 38px 0 8px }
@@ -90,7 +90,7 @@ textarea, select { padding: 10px; font: 16px Plex, sans-serif; width: 100%; bord
   article { grid-template-columns: 27% 1fr; gap: 16px }
   article h2 { font-size: 21px }
   .row { margin-top: 18px; position: relative; padding-bottom: 12px }
-  #status { font-size: 12px; margin: 14px 0 32px }
+  #status { font-size: 12px; margin: 14px 48px 32px 0 }
   #refresh { position: absolute; right: 0; top: 100%; font-size: 0 }
   #refresh span { font-size: 24px }
   #expand { padding: 8px }
