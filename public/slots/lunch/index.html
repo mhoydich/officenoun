@@ -1,0 +1,655 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>LUNCH_WINNERS.EXE — Office Noun × Nouns Money Big Screen</title>
+  <meta name="description" content="Very office game style big screen breakroom lunch winner machine. Non-stop CC0 whole-Noun office wins, zero cash value, no wagers." />
+  <link rel="icon" href="../nouns/office-noun.svg" type="image/svg+xml" />
+  <style>
+    :root {
+      --wall: #d5d7e1;
+      --beige: #e6e2d8;
+      --paper: #f7f3e9;
+      --win-hi: #ffffff;
+      --win-lo: #7a7d8a;
+      --ink: #17171b;
+      --muted: #545663;
+      --titlebar: #1e429f;
+      --titlebar2: #3b82f6;
+      --desk-top: #b5663f;
+      --desk-edge: #7e3e29;
+      --lcd-bg: #111814;
+      --lcd-green: #4ade80;
+      --lcd-amber: #fbbf24;
+      --sticky: #fff394;
+      --sticky-edge: #e2cb38;
+      --stamp: #d92d4b;
+      --mint: #15803d;
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; background: var(--wall); color: var(--ink); font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; overflow-x: hidden; }
+    body { display: flex; flex-direction: column; min-height: 100vh; }
+
+    /* Classic Office OS Title Bar */
+    .os-bar {
+      background: linear-gradient(90deg, var(--titlebar) 0%, var(--titlebar2) 100%);
+      color: #fff;
+      padding: 8px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 2px solid var(--ink);
+      font-weight: 800;
+      font-size: 14px;
+      letter-spacing: .04em;
+    }
+    .os-left { display: flex; align-items: center; gap: 10px; }
+    .os-left img { width: 28px; height: 28px; image-rendering: pixelated; border: 1.5px solid #fff; background: var(--wall); }
+    .os-btns { display: flex; gap: 6px; }
+    .os-box {
+      width: 24px; height: 22px; background: var(--beige); color: var(--ink);
+      border: 2px solid; border-color: var(--win-hi) var(--win-lo) var(--win-lo) var(--win-hi);
+      display: grid; place-items: center; font-size: 12px; font-weight: 900; line-height: 1;
+    }
+
+    /* Beveled Office Menu / Status Ribbon */
+    .ribbon {
+      background: var(--beige);
+      border-bottom: 2px solid var(--win-lo);
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .ribbon-title {
+      font-size: clamp(18px, 2.4vw, 28px);
+      font-weight: 900;
+      letter-spacing: .02em;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .badge-stamp {
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      padding: 3px 8px;
+      border: 2px solid var(--stamp);
+      color: var(--stamp);
+      background: #fff5f7;
+      transform: rotate(-2deg);
+    }
+    .lcd-row { display: flex; gap: 12px; flex-wrap: wrap; }
+    .lcd {
+      background: var(--lcd-bg);
+      border: 3px solid;
+      border-color: var(--win-lo) var(--win-hi) var(--win-hi) var(--win-lo);
+      padding: 6px 14px;
+      min-width: 118px;
+      text-align: center;
+    }
+    .lcd-val { font-size: 24px; font-weight: 900; color: var(--lcd-green); line-height: 1; letter-spacing: .06em; }
+    .lcd-val.amber { color: var(--lcd-amber); }
+    .lcd-lbl { font-size: 10px; color: #9ca3af; letter-spacing: .12em; text-transform: uppercase; margin-top: 3px; }
+
+    /* Giant Breakroom Game Stage */
+    .stage {
+      flex: 1;
+      max-width: 1380px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 18px 22px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 16px;
+    }
+
+    .bevel-window {
+      background: var(--beige);
+      border: 3px solid;
+      border-color: var(--win-hi) var(--win-lo) var(--win-lo) var(--win-hi);
+      box-shadow: 6px 6px 0 rgba(23, 23, 27, .18);
+      padding: 18px;
+      position: relative;
+    }
+    .bevel-window.mega {
+      box-shadow: 0 0 0 4px var(--sticky-edge), 8px 8px 0 rgba(23, 23, 27, .25);
+    }
+
+    .reel-bay {
+      background: #c8cbd8;
+      border: 3px solid;
+      border-color: var(--win-lo) var(--win-hi) var(--win-hi) var(--win-lo);
+      padding: 16px;
+      position: relative;
+    }
+
+    .payline {
+      position: absolute;
+      left: 8px;
+      right: 8px;
+      top: 50%;
+      height: 3px;
+      background: rgba(217, 45, 75, .5);
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    .reels {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .reel {
+      background: var(--paper);
+      border: 3px solid;
+      border-color: var(--win-hi) var(--win-lo) var(--win-lo) var(--win-hi);
+      min-height: clamp(220px, 34vh, 320px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 14px 10px;
+      text-align: center;
+      transition: transform .1s ease, background .15s ease;
+    }
+    .reel.spinning { transform: translateY(-3px); filter: blur(.4px); }
+    .reel.mega-hit { background: #fffce0; outline: 4px solid var(--sticky-edge); outline-offset: -4px; }
+    .reel.desk-hit { background: #eefcf2; outline: 4px solid var(--mint); outline-offset: -4px; }
+    .reel img {
+      width: clamp(120px, 15.5vw, 180px);
+      height: clamp(120px, 15.5vw, 180px);
+      image-rendering: pixelated;
+      border: 2px solid var(--ink);
+      background: var(--wall);
+      margin-bottom: 10px;
+    }
+    .reel-name { font-size: clamp(15px, 1.9vw, 22px); font-weight: 900; text-transform: uppercase; line-height: 1.1; }
+    .reel-sub { font-size: 12px; color: var(--muted); font-weight: 700; margin-top: 3px; }
+
+    @media (max-width: 560px) {
+      .stage { padding: 12px; gap: 12px; }
+      .bevel-window, .reel-bay { padding: 8px; }
+      .reels { gap: 6px; }
+      .reel { min-height: 0; padding: 8px 3px; justify-content: flex-start; }
+      .reel img { width: 100%; max-width: 120px; height: auto; aspect-ratio: 1; }
+      .reel-name, .reel-sub { max-width: 100%; overflow-wrap: anywhere; }
+      .reel-name { font-size: 13px; }
+      .reel-sub { font-size: 10px; }
+    }
+
+    /* Sticky-Note Style Big Win Display */
+    .win-deck {
+      display: grid;
+      grid-template-columns: 1.6fr 1fr;
+      gap: 16px;
+      align-items: stretch;
+    }
+    @media (max-width: 860px) { .win-deck { grid-template-columns: 1fr; } }
+
+    .sticky-win {
+      background: var(--sticky);
+      border: 2px solid var(--ink);
+      box-shadow: 5px 5px 0 rgba(23, 23, 27, .2);
+      padding: 16px 20px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .sticky-win.mint { background: #dcfce7; }
+    .sticky-win.blue { background: #e0f2fe; }
+    .win-kicker {
+      display: inline-block;
+      align-self: flex-start;
+      background: var(--ink);
+      color: var(--sticky);
+      padding: 3px 10px;
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+    .win-headline {
+      margin: 0;
+      font-size: clamp(20px, 2.7vw, 34px);
+      font-weight: 900;
+      line-height: 1.12;
+      color: var(--ink);
+    }
+    .win-meta {
+      margin: 8px 0 0;
+      font-size: 13px;
+      color: #374151;
+      font-weight: 700;
+    }
+
+    /* Classic Tactile Office Game Control Pad */
+    .control-pad {
+      background: var(--beige);
+      border: 3px solid;
+      border-color: var(--win-hi) var(--win-lo) var(--win-lo) var(--win-hi);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn {
+      cursor: pointer;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 900;
+      text-transform: uppercase;
+      padding: 10px 14px;
+      background: var(--beige);
+      color: var(--ink);
+      border: 3px solid;
+      border-color: var(--win-hi) var(--win-lo) var(--win-lo) var(--win-hi);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn:active { border-color: var(--win-lo) var(--win-hi) var(--win-hi) var(--win-lo); transform: translateY(1px); }
+    .btn.primary {
+      width: 100%;
+      background: #16a34a;
+      color: #fff;
+      border-color: #86efac #14532d #14532d #86efac;
+      font-size: 17px;
+      padding: 13px 18px;
+      letter-spacing: .06em;
+    }
+    .btn.primary:hover { filter: brightness(1.06); }
+    .btn.on { background: #1e429f; color: #fff; border-color: #93c5fd #1e3a8a #1e3a8a #93c5fd; }
+
+    /* Wooden Office Desk + Recent Wins Taskbar */
+    .desk-edge {
+      height: 14px;
+      background: linear-gradient(180deg, var(--desk-top) 0%, var(--desk-top) 62%, var(--desk-edge) 62%, var(--desk-edge) 100%);
+      border-top: 2px solid var(--ink);
+      border-bottom: 2px solid var(--ink);
+    }
+    .taskbar {
+      background: var(--beige);
+      padding: 8px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .ticker-items { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .chip {
+      background: var(--paper);
+      border: 2px solid;
+      border-color: var(--win-lo) var(--win-hi) var(--win-hi) var(--win-lo);
+      padding: 3px 9px;
+    }
+    .links { display: flex; gap: 12px; color: var(--muted); flex-wrap: wrap; }
+    .links a { color: var(--ink); font-weight: 800; }
+
+    #confetti { position: fixed; inset: 0; pointer-events: none; z-index: 30; }
+  </style>
+</head>
+<body>
+  <canvas id="confetti" aria-hidden="true"></canvas>
+
+  <div class="os-bar">
+    <div class="os-left">
+      <img src="../nouns/office-noun.svg" alt="Office Noun icon" />
+      <span>LUNCH_WINNERS.EXE — OFFICE NOUN × NOUNS MONEY BREAKROOM GAME</span>
+    </div>
+    <div class="os-btns" aria-hidden="true">
+      <span class="os-box">_</span>
+      <span class="os-box">□</span>
+      <span class="os-box">×</span>
+    </div>
+  </div>
+
+  <header class="ribbon">
+    <div class="ribbon-title">
+      <span>NOON BREAKROOM · BIG SCREEN WINNER FEED</span>
+      <span class="badge-stamp">100% WINS · 0 TEZ</span>
+    </div>
+    <div class="lcd-row">
+      <div class="lcd">
+        <div class="lcd-val" id="winsCount">000</div>
+        <div class="lcd-lbl">Wins Doled</div>
+      </div>
+      <div class="lcd">
+        <div class="lcd-val amber" id="megaCount">000</div>
+        <div class="lcd-lbl">Lunch Jackpots</div>
+      </div>
+      <div class="lcd">
+        <div class="lcd-val" id="clockNow">12:00</div>
+        <div class="lcd-lbl">Desk Clock</div>
+      </div>
+    </div>
+  </header>
+
+  <main class="stage">
+    <section class="bevel-window mega" id="gameWindow" aria-live="polite">
+      <div class="reel-bay">
+        <div class="payline" aria-hidden="true"></div>
+        <div class="reels">
+          <div class="reel" id="reel0"></div>
+          <div class="reel" id="reel1"></div>
+          <div class="reel" id="reel2"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="win-deck">
+      <div class="sticky-win" id="stickyWin">
+        <span class="win-kicker" id="winKicker">BREAKROOM MONITOR · READY</span>
+        <h1 class="win-headline" id="winHeadline">BOOTING LUNCH_WINNERS.EXE...</h1>
+        <p class="win-meta" id="winMeta">Auto-Dole ON (new office win every 4.5s) · CC0 whole Nouns · zero cash value · no wagers</p>
+      </div>
+
+      <div class="control-pad">
+        <button class="btn primary" id="spinNowBtn" type="button">▶ DOLE A WIN NOW (SPACE)</button>
+        <div class="btn-row">
+          <button class="btn on" id="autoToggleBtn" type="button" aria-pressed="true">Auto-Dole: ON</button>
+          <button class="btn" id="soundBtn" type="button" aria-pressed="false">Beeps: Off</button>
+          <a class="btn" id="tweetWinBtn" href="https://x.com/intent/tweet" target="_blank" rel="noopener">Post Win ↗</a>
+          <button class="btn" id="fsBtn" type="button">Full TV</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="desk-edge" aria-hidden="true"></div>
+  <footer class="taskbar">
+    <div class="ticker-items" id="tickerFeed">
+      <span class="chip">STATUS: LUNCH BREAK ACTIVE · DOLING OUT WINS</span>
+    </div>
+    <div class="links">
+      <span>CC0 whole Nouns · zero cash value · moves nothing</span>
+      <a href="../">3-Cabinet Arcade</a>
+      <a href="../../">officenoun.xyz</a>
+      <a href="https://nouns-money-2027.mhoydich.workers.dev/">Nouns Money 2027</a>
+    </div>
+  </footer>
+
+  <script>
+  (() => {
+    "use strict";
+    const NOUNS = [
+      { id: "office", name: "Office Noun", code: "DAY-110", img: "../nouns/office-noun.svg" },
+      { id: "mint", name: "The Mint", code: "NM27-00-001", img: "../nouns/mint-noun.svg" },
+      { id: "purple", name: "Purple Rain", code: "NM27-PR-1984", img: "../nouns/purple-rain-noun.svg" },
+      { id: "googol", name: "Googol 10^100", code: "NM27-GG-1998", img: "../nouns/googol-noun.svg" },
+      { id: "bloom", name: "Pacific Bloom", code: "NM27-01-001", img: "../nouns/pacific-bloom-noun.svg" },
+      { id: "gift07", name: "Gift 07", code: "NM-GO-12182026", img: "../nouns/gift-07-noun.svg" }
+    ];
+
+    const MEGA_WINS = [
+      "2:00 PM SYNC CANCELLED — BECAME A 2-LINE EMAIL",
+      "UNCONTESTED MICROWAVE SLOT AT 12:15 PM",
+      "FREE EVERYTHING BAGELS LEFT IN CONF ROOM B",
+      "BOTH HALVES OF YOUR SANDWICH ARE THE GOOD HALF",
+      "FRESH POT OF COFFEE — ZERO PEOPLE TOUCHED IT",
+      "EXTRA AVOCADO APPROVED BY FACILITIES",
+      "FRIDAY OFFICIALLY ENDED AT 11:48 AM"
+    ];
+
+    const DOUBLE_WINS = [
+      "PRINTER JAM CLEARED BY SOMEONE ELSE",
+      "STAPLED 28 PAGES CLEANLY ON THE FIRST TRY",
+      "REPLY-ALL CRISIS AVERTED WITH 1 SECOND TO SPARE",
+      "GARY TOOK THE STAIRS — HALLWAY WIDE OPEN",
+      "UNOPENED PACK OF YELLOW STICKY NOTES UNLOCKED",
+      "EXTRA 12 MINUTES ADDED TO LUNCH BREAK",
+      "BEST WINDOW SEAT IN THE BREAKROOM IS FREE"
+    ];
+
+    const BONUS_WINS = [
+      "EMPLOYEE OF THE LUNCH HOUR TROPHY AWARDED",
+      "GOOGOL-SIZED AFTERNOON FOCUS STREAK UNLOCKED",
+      "PURPLE RAIN PRESS PROOF VIBES ALL AFTERNOON",
+      "LOOM LOG STAYED CLEAN ON THE VERY FIRST POST"
+    ];
+
+    let wins = 0;
+    let megas = 0;
+    let spinning = false;
+    let autoOn = true;
+    let soundOn = false;
+    let audioCtx = null;
+    const recent = [];
+
+    const $ = (id) => document.getElementById(id);
+    const winBox = $("gameWindow");
+    const stickyEl = $("stickyWin");
+    const reelEls = [$("reel0"), $("reel1"), $("reel2")];
+    const winsEl = $("winsCount");
+    const megaEl = $("megaCount");
+    const clockEl = $("clockNow");
+    const kickerEl = $("winKicker");
+    const headEl = $("winHeadline");
+    const metaEl = $("winMeta");
+    const spinBtn = $("spinNowBtn");
+    const autoBtn = $("autoToggleBtn");
+    const soundBtn = $("soundBtn");
+    const tweetBtn = $("tweetWinBtn");
+    const fsBtn = $("fsBtn");
+    const tickerEl = $("tickerFeed");
+    const canvas = $("confetti");
+    const ctx = canvas.getContext("2d");
+
+    let bits = [];
+    function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+    window.addEventListener("resize", resize);
+    resize();
+
+    function popConfetti(n) {
+      const palette = ["#fff394", "#16a34a", "#1e429f", "#d92d4b", "#b5663f", "#8b5cf6"];
+      for (let i = 0; i < n; i++) {
+        bits.push({
+          x: window.innerWidth * (0.18 + Math.random() * 0.64),
+          y: window.innerHeight * 0.34,
+          vx: (Math.random() - 0.5) * 13,
+          vy: -4 - Math.random() * 10,
+          s: 7 + Math.floor(Math.random() * 7),
+          c: palette[i % palette.length],
+          life: 58 + Math.floor(Math.random() * 34)
+        });
+      }
+    }
+
+    function drawConfetti() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      bits = bits.filter((b) => b.life > 0);
+      for (const b of bits) {
+        b.x += b.vx; b.y += b.vy; b.vy += 0.36; b.life -= 1;
+        ctx.fillStyle = b.c;
+        ctx.fillRect(Math.round(b.x), Math.round(b.y), b.s, b.s);
+      }
+      requestAnimationFrame(drawConfetti);
+    }
+    drawConfetti();
+
+    function beepSeq(freqs) {
+      if (!soundOn) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        freqs.forEach((f, idx) => {
+          const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+          osc.type = "square"; osc.frequency.value = f; g.gain.value = 0.035;
+          osc.connect(g); g.connect(audioCtx.destination);
+          const t = audioCtx.currentTime + idx * 0.08;
+          osc.start(t); osc.stop(t + 0.095);
+        });
+      } catch {}
+    }
+
+    function renderReel(idx, noun, cls) {
+      const el = reelEls[idx];
+      el.replaceChildren();
+      el.classList.remove("mega-hit", "desk-hit");
+      if (cls) el.classList.add(cls);
+      const img = document.createElement("img");
+      img.src = noun.img; img.alt = noun.name + " CC0 whole Noun";
+      const nm = document.createElement("div"); nm.className = "reel-name"; nm.textContent = noun.name;
+      const sb = document.createElement("div"); sb.className = "reel-sub"; sb.textContent = noun.code;
+      el.append(img, nm, sb);
+    }
+
+    function nextWin() {
+      const r = Math.random();
+      if (r < 0.45) {
+        const n = NOUNS[Math.floor(Math.random() * NOUNS.length)];
+        return {
+          tier: "mega",
+          stickyClass: "",
+          picks: [n, n, n],
+          kicker: "★ TRIPLE LUNCH JACKPOT",
+          headline: MEGA_WINS[wins % MEGA_WINS.length],
+          meta: "TRIPLE " + n.name.toUpperCase() + " (" + n.code + ") · EMPLOYEE OF THE LUNCH HOUR"
+        };
+      }
+      if (r < 0.82) {
+        const n1 = NOUNS[Math.floor(Math.random() * NOUNS.length)];
+        let n2 = NOUNS[Math.floor(Math.random() * NOUNS.length)];
+        if (n2.id === n1.id) n2 = NOUNS[(NOUNS.indexOf(n1) + 1) % NOUNS.length];
+        const picks = Math.random() < 0.5 ? [n1, n1, n2] : [n2, n1, n1];
+        return {
+          tier: "double",
+          stickyClass: "mint",
+          picks,
+          kicker: "✓ DOUBLE BREAKROOM WIN",
+          headline: DOUBLE_WINS[wins % DOUBLE_WINS.length],
+          meta: "DOUBLE " + n1.name.toUpperCase() + " + " + n2.name.toUpperCase() + " DESK BONUS"
+        };
+      }
+      const sh = NOUNS.slice().sort(() => Math.random() - 0.5).slice(0, 3);
+      return {
+        tier: "bonus",
+        stickyClass: "blue",
+        picks: sh,
+        kicker: "◆ OFFICE ALL-STAR WIN",
+        headline: BONUS_WINS[wins % BONUS_WINS.length],
+        meta: sh.map((x) => x.name.toUpperCase()).join(" × ") + " · ZERO CASH VALUE"
+      };
+    }
+
+    function pushTicker(serial, headline) {
+      recent.unshift(serial + " · " + headline);
+      if (recent.length > 2) recent.pop();
+      tickerEl.replaceChildren();
+      recent.forEach((txt) => {
+        const s = document.createElement("span");
+        s.className = "chip";
+        s.textContent = txt;
+        tickerEl.append(s);
+      });
+    }
+
+    function doleWin() {
+      if (spinning) return;
+      spinning = true;
+      spinBtn.disabled = true;
+      const out = nextWin();
+      const stops = [320, 540, 760];
+      const t0 = performance.now();
+      reelEls.forEach((el) => el.classList.add("spinning"));
+
+      const iv = setInterval(() => {
+        const dt = performance.now() - t0;
+        let done = true;
+        for (let i = 0; i < 3; i++) {
+          if (dt >= stops[i]) {
+            if (reelEls[i].classList.contains("spinning")) {
+              reelEls[i].classList.remove("spinning");
+              renderReel(i, out.picks[i], "");
+            }
+          } else {
+            done = false;
+            renderReel(i, NOUNS[Math.floor(Math.random() * NOUNS.length)], "");
+          }
+        }
+        if (done) {
+          clearInterval(iv);
+          wins += 1;
+          if (out.tier === "mega") megas += 1;
+          const serial = "LUNCH-" + String(wins).padStart(3, "0");
+
+          winBox.className = "bevel-window" + (out.tier === "mega" ? " mega" : "");
+          stickyEl.className = "sticky-win" + (out.stickyClass ? " " + out.stickyClass : "");
+          const rCls = out.tier === "mega" ? "mega-hit" : "desk-hit";
+          out.picks.forEach((n, i) => renderReel(i, n, rCls));
+
+          winsEl.textContent = String(wins).padStart(3, "0");
+          megaEl.textContent = String(megas).padStart(3, "0");
+          kickerEl.textContent = out.kicker + " · " + serial;
+          headEl.textContent = out.headline;
+          metaEl.textContent = out.meta + " · CC0 office game · no wagers";
+
+          const tweet = "LUNCH_WINNERS.EXE just doled out a win [" + serial + "]:\n" + out.headline + "\n" + out.meta + "\nleave it running on the big screen: " + window.location.href + " @officenoun @NounsMoney";
+          tweetBtn.href = "https://x.com/intent/tweet?text=" + encodeURIComponent(tweet);
+
+          pushTicker(serial, out.headline);
+          popConfetti(out.tier === "mega" ? 56 : 26);
+          beepSeq(out.tier === "mega" ? [523, 659, 784, 1046] : [440, 587, 659]);
+
+          spinning = false;
+          spinBtn.disabled = false;
+        }
+      }, 60);
+    }
+
+    function updateClock() {
+      const d = new Date();
+      clockEl.textContent = d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    }
+    updateClock();
+    setInterval(updateClock, 15000);
+
+    spinBtn.addEventListener("click", doleWin);
+    autoBtn.addEventListener("click", () => {
+      autoOn = !autoOn;
+      autoBtn.classList.toggle("on", autoOn);
+      autoBtn.setAttribute("aria-pressed", autoOn ? "true" : "false");
+      autoBtn.textContent = autoOn ? "Auto-Dole: ON" : "Auto-Dole: OFF";
+    });
+    soundBtn.addEventListener("click", () => {
+      soundOn = !soundOn;
+      soundBtn.classList.toggle("on", soundOn);
+      soundBtn.setAttribute("aria-pressed", soundOn ? "true" : "false");
+      soundBtn.textContent = soundOn ? "Beeps: ON" : "Beeps: Off";
+      if (soundOn) beepSeq([523, 659]);
+    });
+    fsBtn.addEventListener("click", () => {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
+      else document.exitFullscreen?.().catch(() => {});
+    });
+    window.addEventListener("keydown", (e) => {
+      if (e.code === "Space" && !e.repeat && document.activeElement?.tagName !== "BUTTON" && document.activeElement?.tagName !== "A") {
+        e.preventDefault();
+        doleWin();
+      }
+    });
+
+    renderReel(0, NOUNS[0], "mega-hit");
+    renderReel(1, NOUNS[1], "mega-hit");
+    renderReel(2, NOUNS[2], "mega-hit");
+    setTimeout(doleWin, 450);
+    setInterval(() => { if (autoOn && !spinning) doleWin(); }, 4500);
+  })();
+  </script>
+</body>
+</html>
