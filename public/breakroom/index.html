@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Breakroom Wall · Office Noun</title>
+  <meta name="description" content="The office bulletin board for small victories. Play a machine, pick a slip and pin it through the Loom.">
+  <link rel="icon" href="../nouns/mug.svg">
+  <link rel="stylesheet" href="wall.css">
+  <script type="module" src="wall.mjs"></script>
+</head>
+<body>
+  <header>
+    <nav aria-label="Office Noun">
+      <a class="brand" href="../" aria-label="Office Noun home"><img width="40" height="40" src="../nouns/laptop.svg" alt=""> Office Noun</a>
+      <button id="play">Play a machine <span aria-hidden="true">↗</span></button>
+      <button id="add" class="primary"><span aria-hidden="true">＋</span> Pin a win</button>
+    </nav>
+  </header>
+  <main>
+    <div class="heading">
+      <h1>Breakroom Wall</h1>
+      <button id="expand" aria-label="Full screen" hidden><i aria-hidden="true"></i> <span>Full screen</span></button>
+    </div>
+    <div class="row">
+      <div id="filters" role="group" aria-label="Filter by machine"></div>
+      <button id="refresh" aria-label="Refresh board"><span aria-hidden="true">↻</span> Refresh</button>
+    </div>
+    <p id="status" role="status">Checking the Loom…</p>
+    <section id="pins" aria-label="Win slips"></section>
+    <p class="foot">Only slips marked “WALL OK” appear here. <a href="https://pointcast.xyz/loom/classic?to=%23officenoun">Visit #officenoun ↗</a></p>
+    <noscript>Enable JavaScript to load the slips and play the machines.</noscript>
+  </main>
+  <dialog id="machines" aria-labelledby="play-title">
+    <form method="dialog"><button aria-label="Close">×</button></form>
+    <h2 id="play-title">Pick a machine</h2>
+    <p>Turn Auto off to hold a win. Tap “Dole a Win Now” and bring the slip back here.</p>
+    <div id="choices"></div>
+  </dialog>
+  <dialog id="editor" aria-labelledby="pin-title">
+    <form method="dialog"><button aria-label="Close">×</button></form>
+    <h2 id="pin-title">Pin a win</h2>
+    <p>Paste the machine’s share text, or type the serial and select your win.</p>
+    <label for="slip">Slip or serial</label>
+    <textarea rows="2" id="slip" placeholder="LUNCH-002" maxlength="1200" spellcheck="false"></textarea>
+    <label for="win">Printed win</label>
+    <select id="win" disabled><option>Enter a serial first</option></select>
+    <p id="help" role="status"></p>
+    <p>Copy the two lines below and post them in <a href="https://pointcast.xyz/loom/classic?to=%23officenoun" target="_blank" rel="noopener">#officenoun ↗</a> to opt in. The Loom post and your profile are public.</p>
+    <textarea id="output" rows="3" readonly aria-label="Public post"></textarea>
+    <button id="copy" class="primary" disabled>Copy for the Loom</button>
+    <span id="copied" role="status"></span>
+  </dialog>
+</body>
+</html>
