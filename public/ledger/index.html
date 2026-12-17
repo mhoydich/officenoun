@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Office Ledger · Office Noun</title>
+<meta name="claude:search" content="The Office Noun signing desk's books: how much tez came into the signing wallet, what each project cost on chain, and where every office wallet stands. Bars show spending by project, a table lists each wallet with its balance and who can sign for it, and every transfer links to the chain explorer. A datasheet-style ledger.">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#0b0d14,#eef2ff);--zone:light-dark(#eef2ff,#141a2e);--line:light-dark(#c9d3f5,#26305a);--mute:light-dark(#4a5278,#a7b2dc);--co:#1240e0;--acc:#e0412a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.num{font-family:"Space Grotesk",Inter,sans-serif}
+a{color:inherit}a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:1240px;margin:auto;padding:0 20px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.strip{background:var(--co);color:#fff;padding:12px 0;font-weight:600}
+.strip .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.head{padding-block:28px 8px}
+.head h1{font-size:clamp(32px,5vw,50px);line-height:1.05;margin:0 0 10px;max-width:22ch}
+.head p{margin:0;color:var(--mute);max-width:66ch}
+.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:22px 0}
+.figs div{background:var(--zone);border:1px solid var(--line);padding:14px 16px}
+.figs .num{font-size:36px;line-height:1.1;display:block}
+.figs small{color:var(--mute);font-size:14px}
+.figs .hot .num{color:var(--acc)}
+@media(max-width:700px){.figs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<div class="strip"><div class="wrap"><span>THE OFFICE LEDGER · SIGNING DESK</span><span id="snap">reading the chain…</span></div></div>
+<header class="wrap head">
+  <h1 id="h1">67 tez came in. Most of it turned into free art.</h1>
+  <p>The signing wallet's whole life so far, from its first 20 tez on Dec 13 through today. Balances below are read live from the chain; project costs come from the wallet's balance history; nothing is priced and nothing is for sale.</p>
+  <div class="figs">
+    <div><span class="num">67.00</span><small>tez received</small></div>
+    <div><span class="num" id="spent">35.47</span><small>tez spent on chain</small></div>
+    <div class="hot"><span class="num" id="onhand">31.53</span><small>tez on hand</small></div>
+    <div><span class="num">219</span><small>tokens minted, 70 of them baker cards</small></div>
+  </div>
+</header>
+
+<style>
+.sec{padding-block:18px 26px;border-top:1px solid var(--line)}
+.sec h2{font-size:26px;line-height:1.15;margin:0 0 4px}
+.sec>p{margin:0 0 16px;color:var(--mute)}
+.bars{display:grid;gap:10px}
+.row{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr) 5em;gap:12px;align-items:center}
+.row b{font-weight:600}.row small{display:block;color:var(--mute);font-size:13px;font-weight:400}
+.track{background:var(--zone);height:26px;border:1px solid var(--line)}
+.track i{display:block;height:100%;background:var(--co)}
+.row:first-child .track i{background:var(--acc)}
+.row .num{text-align:end;font-size:18px}
+@media(max-width:640px){.row{grid-template-columns:minmax(0,1fr) 4.5em}.row .track{grid-column:1/-1;grid-row:2}}
+</style>
+<section class="wrap sec">
+  <h2>The posters were the big job; the bakers caught up</h2>
+  <p>Tez spent by project, fees and storage included. The 4 tez in bids is held, not gone: it comes back if no Froggo or Tez Dozen fills before the offers lapse.</p>
+  <div class="bars" id="bars"></div>
+</section>
+
+<style>
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:start;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:500}
+td.r,th.r{text-align:end;font-variant-numeric:tabular-nums}
+code{font-size:13px;overflow-wrap:anywhere}
+.tag{display:inline-block;padding:2px 8px;border:1px solid var(--line);background:var(--zone);font-size:13px;white-space:nowrap}
+.tag.ok{border-color:var(--co);color:var(--co)}.tag.no{border-color:var(--acc);color:var(--acc)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<section class="wrap sec">
+  <h2>Seven wallets, one that spends</h2>
+  <p>The office's Tezos wallets as of the snapshot. Only the signing desk spends on tickets; the others top it up or sit still.</p>
+  <table class="stack"><thead><tr><th>Wallet</th><th>Address</th><th class="r">Tez</th><th>Who can sign</th></tr></thead><tbody id="wal"></tbody></table>
+</section>
+<section class="wrap sec">
+  <h2>Money in</h2>
+  <p>Every transfer into the signing wallet, linked to the chain.</p>
+  <table class="stack"><thead><tr><th>Date</th><th>From</th><th class="r">Tez</th><th>Operation</th></tr></thead><tbody id="inf"></tbody></table>
+</section>
+<footer class="wrap" style="padding:10px 20px 40px;color:var(--mute);font-size:14px">Balances live from TzKT; project costs from the signing walletBalances from TzKT at the snapshot time. Free, CC0, no cash value: the ledger tracks costs, not prices.rsquo;s balance history. Free, CC0, no cash value: the ledger tracks costs, not prices.</footer>
+<script>const L={"snap": "2026-12-17 18:16 UTC", "inflow": [{"d": "Dec 13", "f": "Mike", "a": 20, "h": "onsYMD7ve3vyxGC2k1BhYwWCEW4LWtNW54o9mgpztEDgo29jTWZ"}, {"d": "Dec 17", "f": "cc agent wallet", "a": 20, "h": "opGfp9PoTMQKXJeQuLG63Tce16N8jAp4ygh6YtndfwadrrahYGy"}, {"d": "Dec 17", "f": "tez-experiments deploy key", "a": 15, "h": "ooL6swJadToATEaFy6UQQKQ3XiGg4JHGVLokVmWGFtxUnGoA4MB"}, {"d": "Dec 17", "f": "seals claim wallet", "a": 12, "h": "oocuqhCvoZ4kj1DNuXjibEGVqJPjUmDRakgY3mvsBborTE4KPx4"}], "spend": [{"n": "Nouns Money · Posters", "w": "the posters collection on objkt, plus free listings", "v": 11.92, "d": "Dec 13"}, {"n": "Bakers' Directory", "w": "70 cards in three shelves on akaSwap, one gifted to each baker", "v": 8.58, "d": "Dec 17"}, {"n": "Froggos and Tez Dozen bids", "w": "two 2 tez collection offers, held until they fill", "v": 4.1, "d": "Dec 13"}, {"n": "Free objkt listings", "w": "Pool Frogs, Office Teams and all three baker shelves made claimable", "v": 3.69, "d": "Dec 17"}, {"n": "Second Printing", "w": "Noun School 023 and Noun Town 030–033, new collection 116200", "v": 1.76, "d": "Dec 17"}, {"n": "Pool Frogs", "w": "16 cards in three sets, akaSwap", "v": 1.72, "d": "Dec 13–14"}, {"n": "The Headless Office", "w": "three cards, new collection 116199, listed free", "v": 1.43, "d": "Dec 17"}, {"n": "NEON NOIR", "w": "four cards, new collection 116198, #1 of each to Mike", "v": 1.42, "d": "Dec 17"}, {"n": "Office Teams", "w": "eight department cards, akaSwap", "v": 0.85, "d": "Dec 14"}], "wallets": [{"n": "Signing desk (wallet 2)", "a": "tz1QUMmgeZiPqULEiWDzoW6nB3P58HPy5UoH", "b": 36.96, "s": "Spends on tickets"}, {"n": "Old office, officenoun.tez (frozen)", "a": "tz1UWibBbQXvuSkThsLUGAaL4R5j7X3PSCKj", "b": 55.45, "s": "Key lost Dec 11"}, {"n": "cc agent, seals issuer", "a": "tz1PTUzbDzkddTh2uXMuxrGtRL6ty8aoeysY", "b": 5.78, "s": "Key on Mike's Mac"}, {"n": "Seals claim wallet", "a": "tz1UvNjifVKhP6Hm3ytVfWtmTiCxKozcYsSG", "b": 4.47, "s": "Key on Mike's Mac"}, {"n": "Tez-experiments deploy key", "a": "tz1XgXN2aTxcwiGvUqMrqU7vuBtRZnGCPcUZ", "b": 5.83, "s": "Key on Mike's Mac"}, {"n": "Mike, artist wallet", "a": "tz2FjJhB1gb9Xc2qNB7QgFkdBZkGCCRMxdFw", "b": 177.98, "s": "Mike signs"}, {"n": "Project multisig", "a": "KT19Xcb8UuUUUaYTJ2Z7cdqYAhRaFi7UThwG", "b": 5.0, "s": "Multisig"}]};</script>
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const max=Math.max(...L.spend.map(s=>s.v));
+
+$('bars').innerHTML=L.spend.map(s=>`<div class="row"><b>${esc(s.n)}<small>${esc(s.w)} · ${esc(s.d)}</small></b><div class="track"><i style="width:${(100*s.v/max).toFixed(1)}%"></i></div><span class="num">${s.v.toFixed(2)}</span></div>`).join('');
+const cls=s=>/Spends/.test(s)?'ok':/lost/.test(s)?'no':'';
+$('wal').innerHTML=L.wallets.map(w=>`<tr><td>${esc(w.n)}</td><td><a href="https://tzkt.io/${esc(w.a)}"><code>${esc(w.a)}</code></a></td><td class="r">${w.b.toFixed(2)}</td><td><span class="tag ${cls(w.s)}">${esc(w.s)}</span></td></tr>`).join('');
+$('inf').innerHTML=L.inflow.map(x=>`<tr><td>${esc(x.d)}</td><td>${esc(x.f)}</td><td class="r">${x.a.toFixed(2)}</td><td><a href="https://tzkt.io/${esc(x.h)}"><code>${esc(x.h.slice(0,14))}…</code></a></td></tr>`).join('');
+const W='tz1QUMmgeZiPqULEiWDzoW6nB3P58HPy5UoH';
+Promise.all(L.wallets.map(w=>fetch(`https://api.tzkt.io/v1/accounts/${w.a}/balance`).then(r=>r.json()).then(b=>{w.b=b/1e6}).catch(()=>{}))).then(()=>{
+  $('wal').innerHTML=L.wallets.map(w=>`<tr><td>${esc(w.n)}</td><td><a href="https://tzkt.io/${esc(w.a)}"><code>${esc(w.a)}</code></a></td><td class="r">${w.b.toFixed(2)}</td><td><span class="tag ${cls(w.s)}">${esc(w.s)}</span></td></tr>`).join('');
+  const me=L.wallets.find(w=>w.a===W); const got=L.inflow.reduce((a,x)=>a+x.a,0);
+  $('onhand').textContent=me.b.toFixed(2); $('spent').textContent=(got-me.b).toFixed(2);
+  $('snap').textContent='live · '+new Date().toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});
+});
+}
+</script>
+</body>
+</html>
