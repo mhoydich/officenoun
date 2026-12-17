@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Press Type</title>
+<meta name="description" content="An Office Noun slot machine set in dry-transfer press type. Pull, then rub the memo down onto the sheet. Whole CC0 Nouns, free, no cash value.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,700;1,6..96,600&family=IBM+Plex+Mono:wght@500;600&family=Inter+Tight:wght@500;800;900&display=swap">
+<style>
+:root{
+ --paper:#f3eee2;--sheet:#fbf8f0;--ink:#15130f;--soft:#5e584c;--rule:#d8cfbd;--film:#8fa3b8;
+ --red:#d8341b;--blue:#1d4ed8;--gold:#b8892b;
+ --grot:"Inter Tight","Helvetica Neue",Arial,sans-serif;--didone:"Bodoni Moda",Didot,"Bodoni 72",Georgia,serif;--mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+ color-scheme:light}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 var(--grot);-webkit-font-smoothing:antialiased}
+.page{width:min(100%,760px);margin:0 auto;padding-block:max(18px,env(safe-area-inset-top)) max(40px,env(safe-area-inset-bottom));padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+button:focus-visible,a:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+a{color:inherit}
+
+/* masthead: a type-sheet header */
+.mast{display:grid;grid-template-columns:1fr auto;align-items:end;gap:8px;border-bottom:2px solid var(--ink);padding-bottom:6px}
+.mast .home{font:600 11px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;text-decoration:none}
+.mast .sound{border:1px solid var(--ink);background:none;font:600 10px/1 var(--mono);letter-spacing:.12em;padding:7px 9px;min-height:32px}
+.mast .sound[aria-pressed=true]{background:var(--ink);color:var(--sheet)}
+.specline{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:5px;font:500 10px/1.4 var(--mono);letter-spacing:.08em;color:var(--soft);text-transform:uppercase}
+
+h1{margin:26px 0 0;font:900 clamp(64px,17vw,132px)/.82 var(--grot);letter-spacing:-.065em;text-wrap:balance}
+h1 em{display:block;font:italic 600 .62em/1 var(--didone);letter-spacing:-.035em;color:var(--red);margin-top:.12em}
+.lede{max-width:52ch;margin:16px 0 0;font-size:16px;color:#2c2921}
+.lede b{font-weight:800}
+
+/* the machine */
+.machine{margin-top:28px;background:var(--sheet);border:1px solid var(--rule);box-shadow:0 1px 0 var(--rule),0 18px 40px -28px rgba(21,19,15,.45);padding:14px}
+.machine-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font:600 10px/1.3 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--soft);border-bottom:1px solid var(--rule);padding-bottom:8px}
+.machine-top b{color:var(--ink)}
+.reels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+.reel{position:relative;aspect-ratio:1/1.18;max-width:100%;background:var(--paper);border:1px solid var(--ink);overflow:hidden}
+.reel::before{content:attr(data-letter);position:absolute;top:6px;left:8px;font:800 13px/1 var(--grot);letter-spacing:-.02em}
+.reel::after{content:"";position:absolute;inset:auto 0 0;height:22px;border-top:1px solid var(--rule);background:repeating-linear-gradient(90deg,transparent 0 9px,var(--rule) 9px 10px)}
+.strip{position:absolute;left:0;right:0;top:0;will-change:transform}
+.strip .cell{display:flex;align-items:center;justify-content:center;padding-bottom:14px}
+.strip img{display:block;width:74%;height:auto;image-rendering:pixelated}
+.reel .cap{position:absolute;left:0;right:0;bottom:4px;z-index:1;text-align:center;font:600 9px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase}
+.reel.lock{border-width:2px}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.pull{min-height:50px;padding:0 22px;border:0;background:var(--ink);color:var(--sheet);font:800 17px/1 var(--grot);letter-spacing:-.02em}
+.pull:disabled{opacity:.45;cursor:default}
+.ghost{min-height:44px;padding:0 14px;border:1px solid var(--ink);background:none;font:700 14px/1 var(--grot)}
+.ghost:disabled{opacity:.4;cursor:default}
+.to{flex:1 1 170px;min-width:0;display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--ink);font:600 10px/1 var(--mono);letter-spacing:.12em;color:var(--soft)}
+.to input{flex:1;min-width:0;border:0;background:none;color:var(--ink);font:italic 600 18px/1.2 var(--didone);padding:9px 0}
+.to input:focus{outline:none}
+
+.sheetwrap{margin-top:14px;position:relative}
+#sheet{display:block;width:100%;height:auto;aspect-ratio:16/9;background:var(--sheet);border:1px solid var(--rule);touch-action:none;cursor:crosshair}
+.hint{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);background:var(--ink);color:var(--sheet);font:600 10px/1 var(--mono);letter-spacing:.12em;padding:7px 10px;pointer-events:none;text-transform:uppercase;white-space:nowrap}
+.verdict{margin:14px 0 2px;font:italic 600 clamp(26px,6vw,38px)/1.05 var(--didone);letter-spacing:-.03em;min-height:1.05em;text-wrap:balance}
+.line{margin:0;color:#3a362d;max-width:60ch;min-height:1.5em}
+.after{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+
+/* the sheet key: what the tiers are */
+.key{margin-top:30px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:0;border-top:2px solid var(--ink)}
+.key div{padding:12px 12px 14px 0;border-bottom:1px solid var(--rule)}
+.key .t{font:600 10px/1 var(--mono);letter-spacing:.12em;color:var(--soft);text-transform:uppercase}
+.key .n{margin-top:6px;font:800 26px/1 var(--grot);letter-spacing:-.04em}
+.key .n.d{font:italic 700 28px/1 var(--didone);letter-spacing:-.02em}
+.key .n.g{font:italic 700 28px/1 var(--didone);color:var(--gold)}
+.key p{margin:6px 0 0;font-size:13px;color:var(--soft);line-height:1.4}
+.foot{margin-top:28px;padding-top:8px;border-top:1px solid var(--ink);display:flex;justify-content:space-between;gap:12px;font:500 10px/1.5 var(--mono);letter-spacing:.06em;color:var(--soft)}
+.foot a{color:var(--ink)}
+@media (prefers-reduced-motion:reduce){.strip{transition:none!important}}
+</style>
+</head>
+<body>
+<main class="page">
+ <header>
+  <div class="mast"><a class="home" href="../">Office Noun</a><button class="sound" id="sound" aria-pressed="false">Sound off</button></div>
+  <div class="specline"><span>Dry transfer sheet No. <span id="sheetNo">0001</span></span><span>Rub down firmly · CC0</span></div>
+ </header>
+
+ <h1>Press<br>Type<em>an office slot machine</em></h1>
+ <p class="lede">Pull for three whole Nouns. Then rub the memo down onto the sheet with your finger, letter by letter, the way press type went on before computers. <b>Free. No cash value.</b> The sheet is the prize.</p>
+
+ <section class="machine" aria-labelledby="mh">
+  <div class="machine-top"><b id="mh">The Press</b><span>9 Nouns · 3 reels · 3 faces</span></div>
+  <div class="reels" id="reels" aria-live="off"></div>
+  <div class="controls">
+   <button class="pull" id="pull">Pull</button>
+   <label class="to">CC <input id="to" maxlength="22" placeholder="a name for the memo" autocomplete="off"></label>
+  </div>
+  <div class="sheetwrap">
+   <canvas id="sheet" width="1600" height="900" role="img" aria-label="The press type sheet"></canvas>
+   <span class="hint" id="hint" hidden>Rub to transfer</span>
+  </div>
+  <p class="verdict" id="verdict" aria-live="polite"></p>
+  <p class="line" id="line"></p>
+  <div class="after">
+   <button class="ghost" id="burnish" disabled>Burnish it all</button>
+   <button class="ghost" id="save" disabled>Save the sheet</button>
+   <button class="ghost" id="copy" disabled>Copy the memo</button>
+  </div>
+ </section>
+
+ <section class="key" aria-label="Sheet grades">
+  <div><span class="t">Two different · about 70%</span><div class="n">Proof</div><p>Set in grotesk. The house face. Most memos go out like this.</p></div>
+  <div><span class="t">A pair · about 30%</span><div class="n d">Half Sheet</div><p>Set in Didone, the magazine face, with the pair called out.</p></div>
+  <div><span class="t">Three of a kind · about 1 in 81</span><div class="n g">Full Sheet</div><p>Gold foil Didone. The whole Noun, three times over.</p></div>
+ </section>
+
+ <footer class="foot"><span>Art only, CC0, no cash value. Nouns art from the Nouns DAO, public domain. <a href="../slot-floor/">More machines</a></span><span>ON</span></footer>
+</main>
+
+<script>
+"use strict";
+(function(){
+const WHOLE=["data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAABRUlEQVR42mNgGAWjAA94tVHiPyF5YtTgk2caaE8ykRsKyOLEqMEFGHFJqNa8/c/AwMCwjd2MgV/vK4OY/wtGZIO9fmegqN/GOgNDzcdL3Awq019ALHr2lZHkELh9dj2Gb5B9xRdswMAXbMBw6e4BnGouc/zDGwIsxFiOK0g/rb0AtxxfsONzBCMlKZhYgBw1RIcAFkNwORKvHMW5ABn8//+f4f///yTLkZUG8PmaVDWUlgN4g5KYYB7UJSELId+jZBlG3JkGnxzZDiA2qCmJBoLOzjNi+58bKIshPnn9YxQ+LjWTzv1iJNsB9CiIBjwREpVyTNY0kBUSZ0IaGGmSDU+LTqBfgwSX5eg0uQ4j2QGmrwtQaGxyNHMALE5hFmELBZoVRITSAEyM1FAgywHoIUBu8FNcDuBLD0OmNqTYAZT4flCEAADBkqAyh+hdwwAAAABJRU5ErkJggg==", "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAABoUlEQVR42uVWPU/DQAy1KwQTSAQJsTNkKUsZYW+q7GWlf4GVMJGO/IbMYUMC2u7hP8BQJLZ2aCq1LO1ipkSn9M53yjVBgrdcel9+z/bZBfjvwLIHiYjySxCxNgKi4Y3LShBplGIt2LEQb+4BujmWq36Yar0Q+S71Xj4wG61CwLmfC0PkuwQAICPQUG3ORi4ExVHEstXMz8sMs4h8l1QEiIHMuE6MNAlVjFeTMX2fn8F6+gmycTUZ07LVpN3XJ1hNxmQidqeK4rJ3corFJCz1CsTk6XozqaJ44MBVJ5WefxweoY6AcfZ3vZkYawKAfI5b4+KvDUGmWqVQtwYAcP38Dj2mWGkrYTxwIB447LoNGlAD2P5heljlai4JRe+oGhVuo/waNjC0qgN3b0u4v9iXzouQ7UHblpk9sSBZkCmyvUGyIOt2zF1i4pXw8gCtCAxvD0vlQdL5Yo3X9gwrIdAOU/a3zvVWBERjqu+t/ifMcsDrz1HMB9HgKNgsyV5/jr8agkpzoKhY5oHKCLTDFNphmhsdBU4+VwsBUa3q+2+HYJv4AQS7PtIocDUwAAAAAElFTkSuQmCC", "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAABsklEQVR42mNgGAVDGfx2m/L/t9uU/5SYwUSJ5djYNHHAv8ef//97/BluyRnWqRgWIouhq6fIAcgGETIYXZ4YRzARazkyMLoXx3BxPyOcf3E/I4PRvTiSzIABRnIcwMDAwPB7jS0KnzXkMG5fyvIykuUAbI6AWcwWxYmi7tey71gdgs9ykh3we40thsXo4Ney7yiOIOQAvOAM69T/Z1inwhIWVvz/pSVOOZh+fHaw4M/nEL3nlBYxMDAwMPz/DzWLnx8SfJ8+wdVjk9N3hIj9Zpjyn3VXDiPRDoAVLKy7cgiGEqP4caILLmyOYCJCI8Nvtyk45f+/tGSgelGM7lLkPE8uwBUFA54IBzwbUlQQ+dk9gouvyRClfkFEj6KYhdxEdbksFZ7PL+5nZDAKoUF7AJfLzyktglvOwMDAoO/4H15YkeJ7osoBZAOu2IsxXLEXw6kWXZ6YeoCovHlJiRMjLWiqdKPwr98pxdCnd+87I83ahHeneKOw2XZcI8sckkJA7953xktKnP/xWfbLQ4s+IUAtQJYDkH1JjDhNQgDdMnIspzgKYJaSazlV0gAllg+KRAgA7oAL4h05E7oAAAAASUVORK5CYII=", "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAABoUlEQVR42mNgGOmAkVQNv92m/Mcnz7orhyQzmch1OcvObDj7v6Yf/UIAPRT+a/oxMF7fRJbvSXbA/y+ecIv/BHmjhsi6rQhDebYzUtUBMIvfPznBwMDAwCAoY4HiCJjl6PLEOISRGMvRDSYEkNUTcgQjsUGObLiQxntGUvTgcwQLsXFFyGJ0y7A5hKRsiGwALEhJSt1IvsbnGPwhwL2NgeGrFyQ+u2sY/iczYAbv3GLGM6xTcViwhXB5glcWajkczCmCWMoI8dz/5F64lPGvLBS5M6xTiSvQ8EmeFfSBsnwYjON+YFWD2/dUKoqN329hULpcg1Pe5Hc2I8FopEVdQC3AQsj3KCClDyPu4dHFNg173KOnI3ILIlhWJKYsQNdLlYIIVgy/u3HiPzHqqFYZEVuiEVMgkZUISalaydFLVBREF25kYGBgYFja789AinoGBjYGqjgA02A6ZUNiAHKokONAFkotR7YUnU/1VvGy2WyM6D4nNl1QtShG9ml04UaKHEFRXYBsOTnBT5XKCDkk6JYL0IOdkuzJQqnPKQUD3h4AAKNLqljEluC0AAAAAElFTkSuQmCC", "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAABUElEQVR42mNgGAWjYBSMggEGjNgEey8q/aeFZcX69xjxOgDZ4qKN3QwMM1QRkhm3Gfr8S4myiJBeZIewoGv+fI2bgVfrK4ah7OyTGRh2yGGIt3s8Ypix+jSK2AwGBgaGJAaGW/OeEjSbhZRg/1m2HxJsjBAPsHU6wOVuNQuhyKnWvMVpTu9Fpf+wUGDBpajPv5Rhxq/TBIMb3ffIYHP1bobbNlPx6mciZEGv5AKGjFBTnPL45IgBTAOdDVnwSWaEmjIwHMlGJMQuR4y4hwG12ncE454kB6BmJVeGIjzZED0aEHpdIRiPXiZ8hQQxYJIPOxyTUyBhhAC2MgAfyNvyk2i12MweXEUxLsDW6UCWg36VH2Ac9NlwaDvgh8FUhh8GU+nnAOQ4pdRiqkUBx4XsgXEAzOKft3wZft7yHZgQgDmCXW3zwEUBJZaPlgMMDAwMAH9YcCkc4mR2AAAAAElFTkSuQmCC", "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAABJ0lEQVR42mNgGAWjYBQMMGAkVcNObZv/6GLuV48wkusApiEdfDu1bf5jCxGKo6Chvo4oQy3X7GNgYGBgOB7ihNDb2ERSdLAQq9By5j0sogoMDMIPUOR2SsTAHe/+Ygkj1RzAwMDA4PZ8MSTYGBlhlhElR7YDsPsaDbxVoCgdEcwFx9OVGI6nK+FWIPwAp9R/JDBg2TC9+hd1cgHO6BB+gDMaYOkCmjYYKUqE2KIBng2R5OobGhlokg1JKlzQPIsnCVDmAOQCiFgLqVoSkgPQS0qiis1T73+S5SAzQXbGQV8bDj0HJE75i0I3/i7AKk5VcOr9z/+wdHDq/c//2s3f/p96//O/96tMOEYWR1ZP8yioZ51A+zYhzDdmguyMpOSI0Vww6gBiAABi+4yQAPJgOQAAAABJRU5ErkJggg==", "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAABpklEQVR42u1WLU/DUBQ9baoGArUilimSrZnATWIxiGYJmW4rSc1+CIYgN34AyVKBmUXOoQrJVINo1RBjkodYXuna149324HhJk3a3r77cc557xb4tz82RXaBbbmsyD97uJOKqVGqni5mwvfOpX1YBHj398aj0H/jX0ujoJG6vz0S+wYzaRQ0EveDzwzkSVpsy2VVUSBpIN3ldPHTefK+MQ3w7mWDV0FBpXQehSuhP+99LbMtl9mWy9i6LbzKfM1q4CTa8abskGXrdjUfVQNs3WZ1CnAm41ItlGrAmYzjQHn+OqZSz/ym5odW1v2efej5/Bb5ZDXAK+bbSj89I3cfhat4vUgLap3AVayseIXKfRSu8PTyHD9fnV9kkokQTKOgUaDk904isN70H1GTu6DoLKg0jL7M47iYUcvEfOvlfpv0q96m2WEEAPOth1HLLE1e+yCSLYKSXHoYqd5G4XSki6AkJ/8RJZMOAwPLrk+OQSpgGBgAgE6/h04fGKFHRoKkAd7x++tbBpFfo2DZ9TEMjLgIKg3kWbBPQy93ax4UAQDA1q+jY3wDjn3ic5nv680AAAAASUVORK5CYII=", "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAABjklEQVR42mNgGAVUAqF6rP/J0cc0WB1GsSWheqz/KbacZa7zf2w0PgeQajEjPsvZNz9h+Okrw4BO/0ney8jAwMCwIj/hPwMDA0NAXgBcH+u61XA2c+lSRrIcgG45AwMDwydrE7j86iescDay5cgA5hBCjmAkxfI3s1GV828PgbPZj+bB2T+tJ8EdAXNsxMQFjGTlAlyWMzAwMHz0XIOwXJ0djpEdAwOw6MIZAv//fvpPz3KDkZmPESMK8Dmi74oBVvEinQt45fBZzsDAwMCCLLFLzwu3k5cxMBTp3YUYwAjR33tRCaIHnxyhrI7Mcb96hHGntg08FK4se0bQAGLUoNuBV8H/v5/+w3DvRSVUNhQwMDD8Z2BggMvjk0PHeEMAFj/wUFiGFC3LsDsYFgU45Qj4nhFXKNAiESInPoJFMbWzJTbL8TqAkCPwpXC3S9uIspygA6gREvgsJ8oB5DqEkMUkOWCnRAyG5e4vlqCrYcCihpFmTbKnT+9hZQ+6NuHwcgAxcToaBaMOGHUAqQAAYUryLHva1a8AAAAASUVORK5CYII=", "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAABFUlEQVR42u1WQQrCMBDclUIu+hO96CMU9BGB+KwG+ogK9RF60Z/opad4aWqbJjFpUlTIQCFh6c5kd7YpQEJCIESDse9jKPkgISJOKsDltD4ispjEk7TAl9i3BQlOyMtKAID2scVccs88JwBMlrDFQkwoVJLGaFoBmhjGqADmZWVrT1B7Z9/2V6YxGxwPO9SV0DbiupjMJyHzCiGE/F5kHpPQ27P99r3umI+fzuMrYFKuoktuipmEqLl7dXuslx/naH65Wdshp+G5WQ1ii+t90AL0Ob3t5Cp0FdB5wOniYEU96ibklODPj+H/CuCUAKfEuI/+RyR7yopacEqAFXVL3Pik3cv1ZBWwEfiQe1cgBmGagiRAxQvnnpKoCHl9lgAAAABJRU5ErkJggg=="];
+const NAMES=["Crown","Snowman","Flower","Ring","Skateboard","Mailbox","Volcano","Noodles","Plane"];
+// memo headlines: one per Noun, two lines each, all caps, short enough to set big
+const MEMO=[["THE CROWN","IS ON LOAN"],["SNOW DAY","DENIED"],["PLANTS GET","A RAISE"],["RING ME","AT FOUR"],["NO BOARDS","IN THE HALL"],["YOU HAVE","MAIL"],["THE VOLCANO","IS ON MUTE"],["NOODLES","AT NOON"],["OUT OF","OFFICE"]];
+const $=id=>document.getElementById(id);
+const W=1600,H=900;
+const imgs=WHOLE.map(src=>{const i=new Image();i.src=src;return i;});
+
+// ---------- seeded randomness: every sheet has a number, and the number is the sheet
+function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function freshSeed(){try{const u=new Uint32Array(1);crypto.getRandomValues(u);return u[0];}catch(e){return(Math.random()*4294967296)>>>0;}}
+
+// ---------- sound: lever, reel ticks, a stop thunk, and the burnish scratch
+let ac=null,master=null,soundOn=false,noiseBuf=null;
+function wake(){
+ try{
+  if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.gain.value=0;master.connect(ac.destination);
+   noiseBuf=ac.createBuffer(1,ac.sampleRate*0.4,ac.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;}
+  if(ac.state==="suspended")ac.resume();
+ }catch(e){ac=null;}
+}
+function setSound(on){soundOn=on;$("sound").setAttribute("aria-pressed",String(on));$("sound").textContent=on?"Sound on":"Sound off";if(master)master.gain.setTargetAtTime(on?.55:0,ac.currentTime,.03);}
+$("sound").addEventListener("click",()=>{wake();setSound(!soundOn);});
+function tone(f,len,type,vol,when){if(!ac||!soundOn)return;const t=ac.currentTime+(when||0),o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0008,t+len);o.connect(g);g.connect(master);o.start(t);o.stop(t+len+.02);}
+function noise(len,freq,vol,q){if(!ac||!soundOn||!noiseBuf)return;const t=ac.currentTime,s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=noiseBuf;f.type="bandpass";f.frequency.value=freq;f.Q.value=q||1.2;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0008,t+len);s.connect(f);f.connect(g);g.connect(master);s.start(t);s.stop(t+len);}
+const sfx={
+ lever(){noise(.18,900,.25,.8);tone(140,.2,"triangle",.18,.04);},
+ tick(i){tone(1300+i*40,.02,"square",.025);},
+ stop(){tone(95,.14,"sine",.3);noise(.05,2400,.08,2);},
+ scratch(){noise(.06,3200+Math.random()*1400,.05,3);},
+ done(tier){const n=tier===2?[392,523,659,784,1047]:tier===1?[440,554,659]:[523,659];n.forEach((f,i)=>tone(f,.28,"triangle",.11,i*.09));}
+};
+
+// ---------- reels: real strips that scroll and settle, not image swaps
+const LETTERS=["A","B","C"];
+const reels=LETTERS.map((L,i)=>{
+ const r=document.createElement("div");r.className="reel";r.dataset.letter=L;
+ const strip=document.createElement("div");strip.className="strip";r.appendChild(strip);
+ const cap=document.createElement("span");cap.className="cap";cap.textContent=NAMES[i*3];r.appendChild(cap);
+ $("reels").appendChild(r);return{r,strip,cap,idx:i*3};
+});
+function fillStrip(reel,seq){
+ reel.strip.textContent="";
+ const h=reel.r.clientHeight||120;
+ seq.forEach(k=>{const c=document.createElement("div");c.className="cell";c.style.height=h+"px";const im=document.createElement("img");im.src=WHOLE[k];im.alt="";c.appendChild(im);reel.strip.appendChild(c);});
+}
+reels.forEach(rl=>{fillStrip(rl,[rl.idx]);rl.strip.querySelector("img").alt=NAMES[rl.idx];});
+const reduced=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+function spinReel(rl,target,turns,ms,rand){
+ return new Promise(res=>{
+  const seq=[rl.idx];for(let i=0;i<turns;i++)seq.push(Math.floor(rand()*9));seq.push(target);
+  fillStrip(rl,seq);rl.r.classList.remove("lock");rl.cap.textContent="···";
+  const cell=rl.r.clientHeight||120;
+  rl.strip.style.transition="none";rl.strip.style.transform="translateY(0)";
+  void rl.strip.offsetHeight;
+  const dist=cell*(seq.length-1);
+  if(reduced){rl.strip.style.transform="translateY(-"+dist+"px)";finish();return;}
+  rl.strip.style.transition="transform "+ms+"ms cubic-bezier(.12,.62,.22,1.02)";
+  rl.strip.style.transform="translateY(-"+dist+"px)";
+  let last=0;const t0=performance.now();
+  (function tickLoop(now){const k=Math.floor((now-t0)/(ms/(seq.length)));if(k!==last&&k<seq.length-1){last=k;sfx.tick(k%6);}if(now-t0<ms)requestAnimationFrame(tickLoop);})(t0);
+  setTimeout(finish,ms+20);
+  function finish(){fillStrip(rl,[target]);rl.strip.style.transition="none";rl.strip.style.transform="translateY(0)";rl.strip.querySelector("img").alt=NAMES[target];rl.idx=target;rl.cap.textContent=NAMES[target];rl.r.classList.add("lock");sfx.stop();res();}
+ });
+}
+
+// ---------- the sheet: paper, carrier film, and glyphs that transfer when rubbed
+const cv=$("sheet"),g=cv.getContext("2d");
+let paperTex=null;
+function makePaper(seed){
+ const c=document.createElement("canvas");c.width=W;c.height=H;const p=c.getContext("2d");const rnd=mulberry(seed^0x9e3779b9);
+ p.fillStyle="#fbf8f0";p.fillRect(0,0,W,H);
+ for(let i=0;i<5200;i++){const x=rnd()*W,y=rnd()*H,a=rnd()*.05;p.fillStyle=rnd()<.5?"rgba(120,104,70,"+a+")":"rgba(255,255,255,"+(a*1.4)+")";p.fillRect(x,y,1+rnd()*2.2,1);}
+ for(let i=0;i<60;i++){p.strokeStyle="rgba(140,120,80,"+(rnd()*.05)+")";p.lineWidth=.6;p.beginPath();const x=rnd()*W,y=rnd()*H;p.moveTo(x,y);p.quadraticCurveTo(x+rnd()*40-20,y+rnd()*12,x+rnd()*80-40,y+rnd()*20-10);p.stroke();}
+ return c;
+}
+let S=null; // current sheet state
+function faceFor(tier){return tier===0?{fam:'900 {s}px "Inter Tight","Helvetica Neue",Arial,sans-serif',track:-.045,size:168}:{fam:'italic 700 {s}px "Bodoni Moda",Didot,Georgia,serif',track:-.02,size:156};}
+function layout(st){
+ const face=faceFor(st.tier);const rnd=mulberry(st.seed);
+ const x0=640,maxW=W-x0-90;const glyphs=[];
+ let y=300;
+ st.memo.forEach((ln,li)=>{
+  let size=face.size;g.font=face.fam.replace("{s}",size);
+  const measure=()=>{let w=0;for(const ch of ln)w+=g.measureText(ch).width+size*face.track;return w;};
+  while(measure()>maxW&&size>60){size-=4;g.font=face.fam.replace("{s}",size);}
+  let x=x0;
+  for(const ch of ln){
+   const w=g.measureText(ch).width;
+   if(ch!==" ")glyphs.push({ch,x,y,size,font:face.fam.replace("{s}",size),rot:(rnd()-.5)*.03,dx:(rnd()-.5)*3,dy:(rnd()-.5)*3,crack:rnd()<.22?{a:rnd()*Math.PI,o:rnd()*.6-.3}:null,on:false,w});
+   x+=w+size*face.track+(ch===" "?size*.2:0);
+  }
+  y+=size*.98;
+ });
+ st.glyphs=glyphs;st.need=glyphs.length;st.got=0;
+}
+function drawNoun(im,x,y,size){g.imageSmoothingEnabled=false;g.drawImage(im,x,y,size,size);}
+function inkFor(st){return st.tier===2?(()=>{const gr=g.createLinearGradient(640,220,1500,620);gr.addColorStop(0,"#8a6418");gr.addColorStop(.45,"#e3bd62");gr.addColorStop(.55,"#f6dc93");gr.addColorStop(1,"#9b7224");return gr;})():st.red?"#d8341b":"#15130f";}
+function render(){
+ if(!S){return;}
+ g.setTransform(1,0,0,1,0,0);g.drawImage(paperTex,0,0);
+ // sheet furniture: registration marks, header rule, specimen labels
+ g.fillStyle="#15130f";g.strokeStyle="#15130f";
+ g.font='600 22px "IBM Plex Mono",ui-monospace,monospace';g.textBaseline="alphabetic";
+ g.fillText("OFFICE NOUN · PRESS TYPE · MEMO",80,92);
+ const no="SHEET No. "+S.no;g.fillText(no,W-80-g.measureText(no).width,92);
+ g.fillRect(80,110,W-160,4);
+ g.fillRect(80,H-118,W-160,1.5);
+ g.font='500 20px "IBM Plex Mono",ui-monospace,monospace';g.fillStyle="#5e584c";
+ g.fillText(S.gradeLabel,80,H-80);
+ const ft="CC0 · NO CASH VALUE · RUB DOWN FIRMLY";g.fillText(ft,W-80-g.measureText(ft).width,H-80);
+ reg(46,46);reg(W-46,46);reg(46,H-46);reg(W-46,H-46);
+ // the Nouns: the center reel big, the outer two as the cc line figures
+ drawNoun(imgs[S.res[1]],80,190,480);
+ drawNoun(imgs[S.res[0]],640,H-310,112);drawNoun(imgs[S.res[2]],760,H-310,112);
+ g.fillStyle="#15130f";g.font='italic 600 38px "Bodoni Moda",Didot,Georgia,serif';
+ g.fillText("cc: the "+NAMES[S.res[0]].toLowerCase()+", the "+NAMES[S.res[2]].toLowerCase()+(S.to?", "+S.to:""),890,H-232,W-890-90);
+ g.font='600 20px "IBM Plex Mono",ui-monospace,monospace';g.fillStyle="#5e584c";
+ g.fillText(S.dateLine,890,H-196);
+ // carrier film over the headline area until everything is down
+ const done=S.got>=S.need;
+ if(!done){g.fillStyle="rgba(143,163,184,.10)";g.fillRect(610,150,W-690,450);g.strokeStyle="rgba(143,163,184,.55)";g.lineWidth=1;g.setLineDash([6,6]);g.strokeRect(610,150,W-690,450);g.setLineDash([]);}
+ const ink=inkFor(S);
+ for(const gl of S.glyphs){
+  g.save();g.translate(gl.x+gl.dx+gl.w/2,gl.y+gl.dy);g.rotate(gl.rot);g.font=gl.font;
+  if(gl.on){g.fillStyle=ink;g.fillText(gl.ch,-gl.w/2,0);
+   if(gl.crack){g.strokeStyle="#fbf8f0";g.lineWidth=2.2;g.beginPath();const r=gl.size*.6;g.moveTo(Math.cos(gl.crack.a)*-r,gl.crack.o*gl.size-gl.size*.35+Math.sin(gl.crack.a)*-r*.3);g.lineTo(Math.cos(gl.crack.a)*r,gl.crack.o*gl.size-gl.size*.35+Math.sin(gl.crack.a)*r*.3);g.stroke();}}
+  else{g.fillStyle="rgba(21,19,15,.13)";g.fillText(gl.ch,-gl.w/2,0);}
+  g.restore();
+ }
+ if(done&&S.tier>0){g.fillStyle=S.tier===2?"#b8892b":"#d8341b";g.font='900 26px "Inter Tight",Arial,sans-serif';const tag=S.tier===2?"FULL SHEET":"HALF SHEET";const tw=g.measureText(tag).width;g.save();g.translate(W-110-tw,H-150);g.rotate(-.05);g.strokeStyle=g.fillStyle;g.lineWidth=3;g.strokeRect(-14,-34,tw+28,48);g.fillText(tag,0,0);g.restore();}
+}
+function reg(x,y){g.strokeStyle="#15130f";g.lineWidth=1.5;g.beginPath();g.arc(x,y,13,0,Math.PI*2);g.moveTo(x-22,y);g.lineTo(x+22,y);g.moveTo(x,y-22);g.lineTo(x,y+22);g.stroke();}
+
+// rubbing: any pointer path over a glyph transfers it
+let rubbing=false,lastScratch=0;
+function toSheet(ev){const r=cv.getBoundingClientRect();return{x:(ev.clientX-r.left)*W/r.width,y:(ev.clientY-r.top)*H/r.height};}
+function rubAt(p){
+ if(!S||S.spec||S.got>=S.need)return;let hit=false;
+ for(const gl of S.glyphs){if(gl.on)continue;const cx=gl.x+gl.w/2,cy=gl.y-gl.size*.35;if(Math.abs(p.x-cx)<gl.w*.55+18&&Math.abs(p.y-cy)<gl.size*.4+16){gl.on=true;S.got++;hit=true;}}
+ if(hit){const n=performance.now();if(n-lastScratch>45){sfx.scratch();lastScratch=n;}render();if(S.got>=S.need)transferred();}
+}
+cv.addEventListener("pointerdown",ev=>{if(!S||S.spec||S.got>=S.need)return;rubbing=true;try{cv.setPointerCapture(ev.pointerId);}catch(e){}$("hint").hidden=true;rubAt(toSheet(ev));});
+cv.addEventListener("pointermove",ev=>{if(rubbing)rubAt(toSheet(ev));});
+["pointerup","pointercancel","pointerleave"].forEach(t=>cv.addEventListener(t,()=>{rubbing=false;}));
+$("burnish").addEventListener("click",async()=>{
+ if(!S||S.got>=S.need)return;$("burnish").disabled=true;$("hint").hidden=true;
+ for(const gl of S.glyphs){if(gl.on)continue;gl.on=true;S.got++;sfx.scratch();render();await new Promise(r=>setTimeout(r,reduced?0:38));}
+ transferred();
+});
+function transferred(){
+ $("burnish").disabled=true;$("save").disabled=false;$("copy").disabled=false;render();
+ sfx.done(S.tier);
+ const who=S.to?" for "+S.to:"";
+ $("verdict").textContent=S.tier===2?"Full sheet. The "+NAMES[S.res[0]]+", three times.":S.tier===1?"Half sheet"+who+".":"Proof"+who+", ready to pin up.";
+ $("line").textContent=S.tier===2?"Gold foil, Didone, about 1 pull in 81. Sheet No. "+S.no+".":S.tier===1?"Two of the "+NAMES[S.pairOf]+", set in Didone. Sheet No. "+S.no+".":"Set in the house grotesk"+(S.red?", in safety red":"")+". Sheet No. "+S.no+".";
+}
+
+// ---------- a pull
+let busy=false,count=0;
+function dateLine(){try{return new Date().toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric",year:"numeric"}).toUpperCase()+" · OFFICE NOUN";}catch(e){return"OFFICE NOUN";}}
+async function pull(){
+ if(busy)return;busy=true;wake();sfx.lever();
+ ["pull","burnish","save","copy"].forEach(id=>$(id).disabled=true);
+ $("verdict").textContent="";$("line").textContent="";$("hint").hidden=true;
+ const seed=freshSeed(),rnd=mulberry(seed);
+ const res=[0,1,2].map(()=>Math.floor(rnd()*9));
+ const counts={};res.forEach(r=>counts[r]=(counts[r]||0)+1);const best=Math.max(...Object.values(counts));
+ const tier=best===3?2:best===2?1:0;
+ const pairOf=tier===1?+Object.keys(counts).find(k=>counts[k]===2):res[1];
+ const head=tier===0?res[1]:tier===1?pairOf:res[0];
+ const to=$("to").value.replace(/[\u0000-\u001f]/g,"").trim().slice(0,22);
+ await Promise.all(reels.map((rl,i)=>spinReel(rl,res[i],10+i*5,1100+i*520,rnd)));
+ count++;
+ S={seed,res,tier,pairOf,to,red:tier===0&&rnd()<.08,memo:MEMO[head],no:String(seed%100000).padStart(5,"0"),dateLine:dateLine(),
+    gradeLabel:(tier===2?"FULL SHEET · GOLD FOIL":tier===1?"HALF SHEET · DIDONE":"PROOF · GROTESK")+" · PULL "+count};
+ paperTex=makePaper(seed);$("sheetNo").textContent=S.no;
+ layout(S);render();
+ $("hint").hidden=false;$("burnish").disabled=false;
+ $("verdict").textContent="Now rub it down.";$("line").textContent="Drag across the sheet to transfer each letter, or burnish it all at once.";
+ $("pull").disabled=false;busy=false;
+}
+$("pull").addEventListener("click",pull);
+
+// ---------- keep it: save a PNG, or copy the memo text
+$("save").addEventListener("click",()=>{
+ if(!S)return;
+ cv.toBlob(b=>{if(!b)return;const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="press-type-"+S.no+".png";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},800);},"image/png");
+});
+$("copy").addEventListener("click",async()=>{
+ if(!S)return;
+ const grade=S.tier===2?"full sheet (gold foil)":S.tier===1?"half sheet":"proof";
+ const text="office noun press type, sheet no. "+S.no+": "+S.memo.join(" ").toLowerCase()+". cc the "+NAMES[S.res[0]].toLowerCase()+", the "+NAMES[S.res[2]].toLowerCase()+(S.to?", "+S.to:"")+". "+grade+". cc0, no cash value. officenoun.xyz/press-type/";
+ try{await navigator.clipboard.writeText(text);$("line").textContent="Copied. Paste it wherever the memo goes.";}catch(e){$("line").textContent=text;}
+});
+
+// ---------- first sheet: a blank specimen, once the faces are in
+function specimen(){
+ paperTex=makePaper(81);
+ S={seed:81,res:[0,7,8],tier:0,pairOf:7,to:"",red:false,memo:["PULL FOR","A MEMO"],no:"00000",dateLine:dateLine(),gradeLabel:"SPECIMEN · NOT YET RUBBED",spec:true};
+ layout(S);S.glyphs.forEach(gl=>gl.on=true);S.got=S.need;render();
+}
+const ready=(document.fonts&&document.fonts.load)?Promise.all(['900 40px "Inter Tight"','italic 700 40px "Bodoni Moda"','600 20px "IBM Plex Mono"'].map(f=>document.fonts.load(f).catch(()=>null))):Promise.resolve();
+Promise.race([ready,new Promise(r=>setTimeout(r,2500))]).then(()=>{Promise.all(imgs.map(i=>i.decode?i.decode().catch(()=>null):null)).then(specimen);});
+})();
+</script>
+</body>
+</html>
