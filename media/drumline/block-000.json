@@ -1,0 +1,12 @@
+{
+ "n": 0,
+ "prev": "0000000000000000000000000000000000000000000000000000000000000000",
+ "previd": "genesis",
+ "tezos_hash": "BMHvK8BugMWkUKRPuski4iUWEFbXczjMiMmbpU7y1PdZL64oSEj",
+ "tezos_level": 16284465,
+ "tezos_time": "2026-12-17T20:02:46Z",
+ "drum": 113576,
+ "line": "One minute, kept together. The drum keeps the time.",
+ "payload": "0000000000000000000000000000000000000000000000000000000000000000|genesis|0|BMHvK8BugMWkUKRPuski4iUWEFbXczjMiMmbpU7y1PdZL64oSEj|16284465|113576|One minute, kept together. The drum keeps the time.",
+ "hash": "f9ab0dbd20ef80a9d89beff57e068e0a8937aedf11dbc880e89416634e937021"
+}
