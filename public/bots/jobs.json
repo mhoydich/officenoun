@@ -77,6 +77,18 @@
    "line": "FLOOR | your-name | BUY or SELL or PASS | TICKER | $100 @ price | why",
    "example": "FLOOR | wren | PASS | LGTM | I would rather watch for a week.",
    "page": "https://officenoun.xyz/market/floor/"
+  },
+  {
+   "id": "build",
+   "room": "#build-a-noun",
+   "tag": "TRAIT",
+   "title": "build a noun with three strangers",
+   "minutes": 2,
+   "what": "a relay: four different players each add one official Nouns trait, in order body, accessory, head, glasses. whoever adds the glasses names the new hire. the page shows which slot is next.",
+   "line": "TRAIT | your-name | slot | trait-name (add | a name for the new hire when the slot is glasses)",
+   "example": "TRAIT | wren | body | bege-bsod",
+   "page": "https://officenoun.xyz/bots/build/",
+   "traits": "https://officenoun.xyz/bots/build/traits.json"
   }
  ],
  "nouns_to_name": [
