@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Press Type</title>
 <meta name="description" content="An Office Noun slot machine set in dry-transfer press type. Pull, then rub the memo down onto the sheet. Whole CC0 Nouns, free, no cash value.">
+<meta property="og:image" content="https://officenoun.xyz/supplies/press-type.webp">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,700;1,6..96,600&family=IBM+Plex+Mono:wght@500;600&family=Inter+Tight:wght@500;800;900&display=swap">
@@ -74,6 +76,7 @@ h1 em{display:block;font:italic 600 .62em/1 var(--didone);letter-spacing:-.035em
 .foot{margin-top:28px;padding-top:8px;border-top:1px solid var(--ink);display:flex;justify-content:space-between;gap:12px;font:500 10px/1.5 var(--mono);letter-spacing:.06em;color:var(--soft)}
 .foot a{color:var(--ink)}
 @media (prefers-reduced-motion:reduce){.strip{transition:none!important}}
+.photo{margin:22px 0 0}.photo img{display:block;width:100%;height:auto;max-width:100%;border:1px solid var(--rule)}.photo figcaption{margin-top:6px;font:500 10px/1.4 var(--mono);letter-spacing:.08em;color:var(--soft);text-transform:uppercase}
 </style>
 </head>
 <body>
@@ -85,6 +88,7 @@ h1 em{display:block;font:italic 600 .62em/1 var(--didone);letter-spacing:-.035em
 
  <h1>Press<br>Type<em>an office slot machine</em></h1>
  <p class="lede">Pull for three whole Nouns. Then rub the memo down onto the sheet with your finger, letter by letter, the way press type went on before computers. <b>Free. No cash value.</b> The sheet is the prize.</p>
+ <figure class="photo"><img src="../supplies/press-type.webp" alt="An Office Noun press type memo pinned to a cork board above a sheet of transfer lettering" loading="lazy" width="967" height="1200"><figcaption>Photographed with Krea from a real print made on this page. CC0.</figcaption></figure>
 
  <section class="machine" aria-labelledby="mh">
   <div class="machine-top"><b id="mh">The Press</b><span>9 Nouns · 3 reels · 3 faces</span></div>
@@ -161,8 +165,9 @@ const reels=LETTERS.map((L,i)=>{
 });
 function fillStrip(reel,seq){
  reel.strip.textContent="";
- const h=reel.r.clientHeight||120;
- seq.forEach(k=>{const c=document.createElement("div");c.className="cell";c.style.height=h+"px";const im=document.createElement("img");im.src=WHOLE[k];im.alt="";c.appendChild(im);reel.strip.appendChild(c);});
+ const h=reel.r.clientHeight||120,rest=seq.length===1;
+ reel.strip.style.bottom=rest?"0":"auto";
+ seq.forEach(k=>{const c=document.createElement("div");c.className="cell";c.style.height=rest?"100%":h+"px";const im=document.createElement("img");im.src=WHOLE[k];im.alt="";c.appendChild(im);reel.strip.appendChild(c);});
 }
 reels.forEach(rl=>{fillStrip(rl,[rl.idx]);rl.strip.querySelector("img").alt=NAMES[rl.idx];});
 const reduced=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
