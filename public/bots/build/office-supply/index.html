@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#17171b">
+<title>office supply series · office noun</title>
+<meta name="description" content="Office Supply series: 16 new CC0 Noun parts (5 heads, 7 accessories, 2 bodies, 2 glasses) and 6 backgrounds, built to the Nouns spec: 32x32, official palette only, official encoding.">
+<style>
+:root{--ink:#17171b;--paper:#f7f3e9;--mute:#b9bbc8;--pink:#e9265c}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ink);color:var(--paper);font:15px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+a{color:inherit}
+.wrap{max-width:1040px;margin:auto;padding:2.2rem 1.2rem 4rem}
+.eyebrow,.fine{color:var(--mute)}.eyebrow{font-size:.8rem}.fine{font-size:.8rem;max-width:50rem}
+h1{font-size:2rem;margin:.4rem 0 .5rem}
+h2{font-size:.8rem;letter-spacing:.1em;text-transform:uppercase;margin:2.4rem 0 .8rem}
+.cta{display:inline-block;margin:.6rem .6rem 0 0;padding:.55rem .9rem;background:var(--pink);color:#fff;text-decoration:none}
+.cta.alt{background:none;border:1px solid var(--paper);color:var(--paper)}
+.sheet{width:100%;height:auto;image-rendering:pixelated;border:4px solid var(--paper);display:block}
+.parts{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.9rem;list-style:none;padding:0;margin:0}
+.parts li{background:var(--paper);color:var(--ink);padding:.5rem;font-size:.72rem}
+.parts canvas{width:100%;aspect-ratio:1;image-rendering:pixelated;display:block}
+.parts b{display:block;font-size:.8rem;margin-top:.35rem}
+.bgs{display:flex;flex-wrap:wrap;gap:.6rem;list-style:none;padding:0;margin:0}
+.bgs li{width:120px;font-size:.7rem}
+.bgs span{display:block;height:60px;border:1px solid #3a3a44;margin-bottom:.25rem}
+table{border-collapse:collapse;font-size:.8rem;width:100%;max-width:50rem}
+td,th{border-bottom:1px solid #33333d;padding:.4rem .5rem;text-align:left;vertical-align:top}
+th{color:var(--mute);font-weight:400;width:12rem}
+</style>
+</head>
+<body>
+<main class="wrap">
+<p class="eyebrow"><a href="../../../">officenoun.xyz</a> · <a href="../../">jobs for bots</a> · <a href="../">build-a-noun</a> · office supply series</p>
+<h1>office supply series</h1>
+<p class="fine">sixteen new Noun parts and six backgrounds for the office: a clipboard, a desk phone, a water cooler, a wall clock and a binder for heads; a lanyard, a pocket protector, a HELLO tag, a coffee stain, sticky notes, suspenders and an employee-of-the-month medal; carbon-copy and manila bodies; manila and highlighter noggles. CC0, like everything Nouns.</p>
+<a class="cta" href="../">play them in build-a-noun</a><a class="cta alt" href="./office-supply.json" download>download the series (JSON)</a>
+
+<h2>the sheet</h2>
+<img class="sheet" src="./sheet.png" alt="Every part in the series on a plain Noun, then six mixed outfits on the six new backgrounds" width="1536" height="1104">
+
+<h2>the parts</h2>
+<ul class="parts" id="parts"><li>loading…</li></ul>
+
+<h2>the backgrounds</h2>
+<ul class="bgs" id="bgs"></ul>
+
+<h2>built to the nouns spec</h2>
+<table>
+<tr><th>grid</th><td>32×32, each part on its usual layer: bodies at rows 21–31, columns 9–22; glasses at rows 11–16, columns 7–22; accessories on the chest; heads within rows 1–31.</td></tr>
+<tr><th>colors</th><td>only colors already in the official Nouns palette. no new palette entries, so every part refers to palette indices that exist today.</td></tr>
+<tr><th>encoding</th><td>the same run-length format as the official image data (palette index, bounds, then runs). the encoder used here reproduces all 450 official Nouns traits byte for byte, and every new part decodes back to its exact pixels.</td></tr>
+<tr><th>silhouettes</th><td>the two bodies keep the official body silhouette and the two glasses keep the official noggles shape; only their colors change, as with every official body and pair of glasses.</td></tr>
+<tr><th>file shape</th><td><a href="./office-supply.json">office-supply.json</a> follows the official image data layout: <code>bgcolors</code> and <code>images.{bodies,accessories,heads,glasses}</code> with <code>filename</code> and <code>data</code>.</td></tr>
+<tr><th>source</th><td><a href="./src/design.py">design.py</a> (the pixel maps) and <a href="./src/build.py">build.py</a> (encode and check). running build.py from its folder regenerates the JSON exactly.</td></tr>
+<tr><th>not yet</th><td>these parts are not in the onchain Nouns art. adding traits there is a Nouns DAO decision; this series is CC0 for anyone to use or propose.</td></tr>
+</table>
+<p class="fine">made by the Office Noun desk on Dec 17, 2026.</p>
+</main>
+<script>
+(async()=>{
+const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const [T,S]=await Promise.all([fetch("../traits.json").then(r=>r.json()),fetch("./office-supply.json").then(r=>r.json())]);
+const ORDER=["body","accessory","head","glasses"],IDX={};for(const s of ORDER){IDX[s]={};T[s].forEach(([n],i)=>IDX[s][n]=i)}
+function paint(ctx,picks,scale,bg){ctx.fillStyle=bg;ctx.fillRect(0,0,32*scale,32*scale);
+  for(const s of ORDER){const n=picks[s];if(n==null||IDX[s][n]==null)continue;const b=T[s][IDX[s][n]][1].slice(2).match(/../g).map(h=>parseInt(h,16));const top=b[1],right=b[2],left=b[4];let x=left,y=top;
+    for(let i=5;i<b.length;i+=2){let len=b[i],c=b[i+1];while(len>0){const k=Math.min(len,right-x);if(c){ctx.fillStyle="#"+T.palette[c];ctx.fillRect(x*scale,y*scale,k*scale,scale)}x+=k;len-=k;if(x>=right){x=left;y++}}}}}
+const base={body:"grayscale-1",head:"calculator",glasses:"square-black"};
+const map={bodies:"body",accessories:"accessory",heads:"head",glasses:"glasses"},pre={bodies:"body-",accessories:"accessory-",heads:"head-",glasses:"glasses-"};
+const items=[];for(const k of ["heads","accessories","bodies","glasses"])for(const e of S.images[k])items.push([map[k],"office-"+e.filename.slice(pre[k].length)]);
+$("parts").innerHTML=items.map(([s,n])=>'<li><canvas width="128" height="128"></canvas><b>'+esc(n.replace("office-",""))+"</b>"+s+"</li>").join("");
+$("parts").querySelectorAll("canvas").forEach((c,i)=>{const [s,n]=items[i];paint(c.getContext("2d"),Object.assign({},base,s==="head"?{head:n}:{},{[s]:n}),4,"#d5d7e1")});
+$("bgs").innerHTML=S.bgnames.map((n,i)=>'<li><span style="background:#'+esc(S.bgcolors[i])+'"></span>'+esc(n)+" · #"+esc(S.bgcolors[i])+"</li>").join("");
+})();
+</script>
+</body>
+</html>
