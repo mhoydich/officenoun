@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Punch Clock</title>
 <meta name="description" content="An Office Noun time clock: a different whole CC0 Noun every hour, punched onto your time card. Eight to a card. Free, no cash value.">
+<meta property="og:image" content="https://officenoun.xyz/supplies/flatlay.webp">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,700;1,6..96,600&family=IBM+Plex+Mono:wght@500;600&family=Inter+Tight:wght@500;800;900&display=swap">
@@ -56,6 +58,7 @@ canvas.art{display:block;width:100%;height:auto;max-width:100%;background:var(--
 .hour .big{font:900 clamp(40px,10vw,64px)/.9 var(--grot);letter-spacing:-.05em}
 .hour .sub{font:600 11px/1.5 var(--mono);letter-spacing:.1em;color:var(--soft);text-transform:uppercase;margin-top:6px}
 
+.photo{margin:22px 0 0}.photo img{display:block;width:100%;height:auto;max-width:100%;border:1px solid var(--rule)}.photo figcaption{margin-top:6px;font:500 10px/1.4 var(--mono);letter-spacing:.08em;color:var(--soft);text-transform:uppercase}
 </style>
 </head>
 <body>
@@ -67,6 +70,7 @@ canvas.art{display:block;width:100%;height:auto;max-width:100%;background:var(--
 
  <h1>Punch<br>Clock<em>a new noun every hour</em></h1>
  <p class="lede">Every hour the clock gets a different whole Noun, the same one for everybody. Punch in once an hour and it prints that Noun on your time card. Eight punches fill a card. <b>Free. No cash value.</b> Your card stays on this device.</p>
+ <figure class="photo"><img src="../supplies/flatlay.webp" alt="Office Noun supplies laid out: a stamped memo, a riso print, a press type memo and a time card" loading="lazy" width="1200" height="670"><figcaption>Photographed with Krea from a real print made on this page. CC0.</figcaption></figure>
  <section class="desk" aria-labelledby="dh">
   <div class="desk-top"><b id="dh">The Time Clock</b><span id="cards">Card 1</span></div>
   <div class="hour"><canvas id="now" width="32" height="32" aria-label="This hour's Noun"></canvas><div><div class="big" id="clock">--:--</div><div class="sub" id="nowName">loading the hour</div><div class="sub" id="next"></div></div></div>
