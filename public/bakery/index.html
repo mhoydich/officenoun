@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Bakers' Directory · Office Noun</title>
+<meta name="claude:search" content="A directory of Tezos bakers drawn as pixel Noun cards, one card per baker, each gifted to the baker's own wallet. Browse the shelves, search by name, open a card to see live stats and a free claim link, and see how many of the network's bakers are still waiting for a card. Looks like a warm bakery menu board.">
+<meta name="description" content="Every Tezos baker gets a whole CC0 Noun with a bakery head. Free, CC0, no cash value.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3d9a8,#24170e);--ink:light-dark(#2a1d12,#f7ead2);--card:light-dark(#fbf4e4,#33221a);--crust:#2a1d12;--rule:light-dark(#2a1d12,#f7ead2);--mute:light-dark(#7a6650,#c9b393);--hot:#d9541e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Jost,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{background:var(--crust);color:#fbf4e4;padding:18px 20px}
+.top div{max-width:1240px;margin:auto;display:flex;flex-wrap:wrap;gap:8px 24px;align-items:baseline;justify-content:space-between}
+.top b{font-size:18px;letter-spacing:.04em}
+.hero{max-width:1240px;margin:auto;padding:28px 20px 8px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:center}
+.hero h1{font-size:clamp(34px,6vw,52px);line-height:1.05;margin:0 0 12px;font-weight:700}
+.hero p{margin:0 0 14px;max-width:60ch}
+.meter{height:18px;border:3px solid var(--rule);border-radius:10px;overflow:hidden;background:var(--card)}
+.meter i{display:block;height:100%;background:var(--hot)}
+.big{font-size:44px;font-weight:700;line-height:1}
+.fan{position:relative;height:330px}
+.fan img{position:absolute;width:190px;border:3px solid var(--rule);border-radius:12px;box-shadow:0 8px 24px #0003}
+@media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}.fan{height:250px}.fan img{width:140px}}
+</style>
+<header class="top"><div><b>THE BAKERS' DIRECTORY</b><span>office noun · tezos · cc0 · no cash value</span></div></header>
+<section class="hero">
+  <div>
+    <h1>The office keeps a list of who bakes the bread.</h1>
+    <p>Every Tezos baker gets a whole CC0 Noun with a bakery head, worked out from their address, and one card lands in their own wallet. Shelves are minted on akaSwap; spare copies are free to claim.</p>
+    <div class="meter" aria-hidden="true"><i id="bar" style="width:0"></i></div>
+    <p style="margin-top:10px"><span class="big" id="done">70</span> of <span id="total">188</span> active bakers have a card. <span id="left"></span></p>
+  </div>
+  <div class="fan" id="fan"></div>
+</section>
+
+<style>
+.tools{max-width:1240px;margin:auto;padding:16px 20px;display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.tools input{font:inherit;font-size:16px;padding:10px 14px;border:3px solid var(--rule);border-radius:10px;background:var(--card);color:var(--ink);flex:1 1 260px;min-height:44px}
+.tools button{font:inherit;font-weight:500;padding:10px 14px;border:3px solid var(--rule);border-radius:10px;background:var(--card);color:var(--ink);min-height:44px;cursor:pointer}
+.tools button[aria-pressed=true]{background:var(--crust);color:#fbf4e4}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.shelf{max-width:1240px;margin:auto;padding:0 20px 28px;display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:16px}
+.shelf button{all:unset;cursor:pointer;display:block;background:var(--card);border:3px solid var(--rule);border-radius:12px;overflow:hidden}
+.shelf button:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.shelf img{display:block;width:100%;height:auto;aspect-ratio:4/5}
+.shelf span{display:block;padding:6px 10px 8px;font-size:14px;line-height:1.3}
+.shelf small{color:var(--mute)}
+</style>
+<div class="tools">
+  <input id="q" type="search" placeholder="Find a baker" aria-label="Find a baker">
+  <button data-s="1" aria-pressed="false">Shelf one</button><button data-s="2" aria-pressed="false">Shelf two</button><button data-s="3" aria-pressed="false">Shelf three</button><button data-s="all" aria-pressed="true">All</button>
+</div>
+<main class="shelf" id="shelf"></main>
+
+<style>
+.wait{background:var(--crust);color:#fbf4e4;padding:28px 20px 36px}
+.wait div{max-width:1240px;margin:auto}
+.wait h2{font-size:30px;line-height:1.1;margin:0 0 6px}
+.wait p{margin:0 0 16px;color:#d9c7a8}
+.wait ol{columns:4 200px;gap:24px;margin:0;padding-left:1.4em;font-size:15px}
+.wait li{break-inside:avoid;padding:2px 0}
+.wait li small{color:#b8a283}
+footer{max-width:1240px;margin:auto;padding:18px 20px 40px;color:var(--mute);font-size:14px}
+dialog{border:3px solid var(--rule);border-radius:16px;padding:0;background:var(--card);color:var(--ink);max-width:min(560px,94vw);width:100%}
+dialog::backdrop{background:#0008}
+.dlg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;padding:18px}
+.dlg img{width:100%;border-radius:8px;border:2px solid var(--rule)}
+.dlg h3{margin:0 0 6px;font-size:24px;line-height:1.1}
+.dlg dl{margin:0;font-size:15px}.dlg dt{color:var(--mute);font-size:13px;margin-top:8px}.dlg dd{margin:0;overflow-wrap:anywhere}
+.dlg a.btn{display:inline-block;margin-top:14px;padding:10px 14px;border-radius:10px;background:var(--hot);color:#fff;text-decoration:none;font-weight:500}
+.x{position:absolute;right:10px;top:8px;font:inherit;font-size:22px;background:none;border:0;color:var(--ink);cursor:pointer;min-width:44px;min-height:44px}
+@media(max-width:520px){.dlg{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="wait"><div>
+  <h2>Still proving: the bakers on the next shelves</h2>
+  <p>Active bakers without a card yet, by number of stakers. Each shelf costs the office about 0.11 tez a card.</p>
+  <ol id="rest"></ol>
+</div></section>
+<footer id="foot">Chain data snapshot loading…</footer>
+
+<dialog id="dlg"><div style="position:relative"><button class="x" id="close" aria-label="Close">×</button><div class="dlg" id="dbody"></div></div></dialog>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const AKA='KT1AFq5XorPduoYyWxs5gEyrFK6fVjJVbtCj';
+const img=n=>`cards/${String(n).padStart(3,'0')}.jpg`;
+const shelf=n=>n<=10?'1':n<=40?'2':n<=70?'3':'4';
+let C=[],R=[],filter='all',live=false;
+function draw(){
+  const q=$('q').value.trim().toLowerCase();
+  const list=C.filter(c=>(filter==='all'||shelf(c.no)===filter)&&(!q||c.alias.toLowerCase().includes(q)));
+  $('shelf').innerHTML=list.map(c=>`<button data-no="${c.no}" aria-label="${esc(c.alias)}, card ${c.no}"><img src="${img(c.no)}" alt="Bakers' Directory card ${c.no}: ${esc(c.alias)}" loading="lazy" width="320" height="400"><span>${esc(c.alias)}<br><small>No. ${String(c.no).padStart(3,'0')} · ${c.stakers} stakers</small></span></button>`).join('')||'<p>No baker by that name on the shelf yet.</p>';
+}
+function head(){
+  const done=C.length,total=done+R.length;
+  $('done').textContent=done; $('total').textContent=total; $('left').textContent=`${R.length} to go.`;
+  $('bar').style.width=(100*done/total).toFixed(1)+'%';
+  $('rest').innerHTML=R.map(r=>`<li>${esc(r.alias||'Anon Bakery')} <small>${r.stakersCount??0}</small></li>`).join('');
+}
+function open(no){
+  const c=C.find(x=>x.no==no); if(!c)return;
+  $('dbody').innerHTML=`<img src="${img(c.no)}" alt="${esc(c.alias)}"><div><h3>${esc(c.alias)}</h3><dl><dt>Card</dt><dd>No. ${String(c.no).padStart(3,'0')} · akaOBJ ${c.token}</dd><dt>Stakers</dt><dd>${c.stakers}</dd><dt>Delegators</dt><dd>${Number(c.delegators).toLocaleString()}</dd><dt>On chain since</dt><dd>${esc(c.since)}</dd><dt>Baker address</dt><dd><a href="https://tzkt.io/${esc(c.address)}">${esc(c.address)}</a></dd></dl><a class="btn" href="https://objkt.com/tokens/${AKA}/${c.token}">Claim a copy on objkt</a></div>`;
+  const d=$('dlg'); if(d.showModal)d.showModal(); else d.setAttribute('open','');
+}
+fetch('bakers.json').then(r=>r.json()).then(d=>{
+  C=d; R=[]; head(); draw();
+  const pick=[C[1],C[10],C[3]];
+  $('fan').innerHTML=pick.map((c,i)=>`<img src="${img(c.no)}" alt="${esc(c.alias)} card" style="left:${6+i*26}%;top:${[30,0,40][i]}px;transform:rotate(${[-8,2,9][i]}deg)">`).join('');
+  $('foot').textContent='Cards are minted on akaSwap and listed free on objkt. Free, CC0, no cash value.';
+  return fetch('https://api.tzkt.io/v1/delegates?active=true&limit=10000&select=address,alias,stakersCount,numDelegators&sort.desc=stakersCount');
+}).then(r=>r.json()).then(D=>{
+  const by=new Map(D.map(x=>[x.address,x]));
+  for(const c of C){const x=by.get(c.address); if(x){c.stakers=x.stakersCount; c.delegators=x.numDelegators;}}
+  const carded=new Set(C.map(c=>c.address)); R=D.filter(x=>!carded.has(x.address));
+  live=true; head(); draw();
+  $('foot').textContent=`Live from TzKT as of ${new Date().toLocaleString()}. Cards are minted on akaSwap (${AKA}) and listed free on objkt. Free, CC0, no cash value.`;
+}).catch(()=>{ if(!C.length) $('foot').textContent='The directory did not load. Try reloading the page.'; else if(!live) $('rest').innerHTML='<li>The chain did not answer just now; reload to see who is next.</li>'; });
+$('q').addEventListener('input',draw);
+document.querySelector('.tools').addEventListener('click',e=>{const b=e.target.closest('button[data-s]');if(!b)return;filter=b.dataset.s;for(const x of document.querySelectorAll('.tools button'))x.setAttribute('aria-pressed',x===b);draw();});
+$('shelf').addEventListener('click',e=>{const b=e.target.closest('button[data-no]');if(b)open(b.dataset.no);});
+$('close').addEventListener('click',()=>$('dlg').close());
+$('dlg').addEventListener('click',e=>{if(e.target===$('dlg'))$('dlg').close();});
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Proof of Bake · Office Noun</title>
+<meta name="claude:search" content="A live oven clock for Tezos: a round dial fills as the current cycle bakes, with the block height read from the chain and a countdown to the next cycle. Below it, the oven window shows which baker made the latest block, with their Bakers' Directory card if the office has drawn one. Warm bakery colours.">
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbf4e4,#1d130c);--ink:light-dark(#2a1d12,#f7ead2);--panel:light-dark(#f3d9a8,#2e2016);--rule:light-dark(#2a1d12,#f7ead2);--mute:light-dark(#7a6650,#c9b393);--hot:#d9541e;--glow:#ffb347}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Jost,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}a:focus-visible,button:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.wrap{max-width:1120px;margin:auto;padding:0 20px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{background:#2a1d12;color:#fbf4e4;padding:16px 0}
+.top .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;align-items:baseline}
+.top b{letter-spacing:.06em}
+.oven{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;align-items:center;padding:28px 20px}
+.oven h1{font-size:clamp(34px,6vw,54px);line-height:1.02;margin:0 0 12px}
+.oven p{margin:0 0 12px;max-width:52ch}
+.dial{position:relative;width:min(100%,420px);aspect-ratio:1;margin:auto}
+.dial svg{width:100%;height:100%;display:block}
+.dial .mid{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.mid .pct{font-size:clamp(44px,9vw,72px);font-weight:700;line-height:1}
+.mid small{color:var(--mute);font-size:15px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:18px}
+.stats div{background:var(--panel);border:3px solid var(--rule);border-radius:12px;padding:10px 12px}
+.stats b{display:block;font-size:22px;line-height:1.2;font-variant-numeric:tabular-nums}
+.stats small{color:var(--mute);font-size:13px}
+@media(max-width:780px){.oven{grid-template-columns:minmax(0,1fr)}.stats{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+</style>
+<header class="top"><div class="wrap"><b>PROOF OF BAKE</b><span>office noun bakery · tezos mainnet</span></div></header>
+<section class="wrap oven">
+  <div>
+    <h1>The oven is on. Cycle <span id="cyc">1446</span> is baking.</h1>
+    <p>Tezos makes a block about every six seconds, and every 14,400 blocks closes a cycle, roughly a day. Bakers take turns: each block goes to whichever baker the protocol drew for that slot, in proportion to stake.</p>
+    <p>The clock reads the chain every few seconds and counts forward in between.</p>
+    <div class="stats">
+      <div><b id="lvl">…</b><small>block height</small></div>
+      <div><b id="inc">…</b><small>blocks into this cycle</small></div>
+      <div><b id="left">…</b><small>until the next cycle</small></div>
+    </div>
+  </div>
+  <div class="dial" role="img" aria-label="Cycle progress dial" id="dialbox">
+    <svg viewBox="0 0 200 200" aria-hidden="true">
+      <circle cx="100" cy="100" r="88" fill="var(--panel)" stroke="var(--rule)" stroke-width="5"/>
+      <g id="ticks"></g>
+      <circle cx="100" cy="100" r="74" fill="none" stroke="color-mix(in srgb,var(--rule) 15%,transparent)" stroke-width="12"/>
+      <circle id="arc" cx="100" cy="100" r="74" fill="none" stroke="var(--hot)" stroke-width="12" stroke-linecap="round" transform="rotate(-90 100 100)" stroke-dasharray="0 465"/>
+      <circle id="pulse" cx="100" cy="26" r="7" fill="var(--glow)" stroke="var(--rule)" stroke-width="2"/>
+    </svg>
+    <div class="mid"><span class="pct" id="pct">0%</span><small>of the cycle baked</small></div>
+  </div>
+</section>
+
+<style>
+.window{background:#2a1d12;color:#fbf4e4;padding:28px 0 32px}
+.window .wrap{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:28px;align-items:center}
+.window h2{font-size:30px;line-height:1.1;margin:0 0 8px}
+.window p{margin:0 0 12px;color:#e3d2b4;max-width:56ch}
+.glass{border:6px solid #5a3a22;border-radius:18px;padding:10px;background:radial-gradient(circle at 50% 60%,#ff8a3d55,#1b110a 75%)}
+.glass img{display:block;width:100%;height:auto;aspect-ratio:4/5;border-radius:8px}
+.glass .none{aspect-ratio:4/5;display:grid;place-content:center;text-align:center;color:#f3d9a8;font-size:20px;padding:16px;border-radius:8px;border:2px dashed #8a6a4a}
+.now{font-size:22px;font-weight:700;color:#fff}
+.btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+.btns button,.btns a{font:inherit;font-weight:500;padding:10px 14px;border:3px solid #fbf4e4;border-radius:10px;background:transparent;color:#fbf4e4;min-height:44px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+@media(max-width:640px){.window .wrap{grid-template-columns:minmax(0,1fr)}.glass{max-width:260px}}
+.how{padding:28px 20px 12px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.how div{border-top:4px solid var(--rule);padding-top:10px}
+.how b{font-size:19px}
+.how p{margin:6px 0 0;color:var(--mute)}
+@media(max-width:780px){.how{grid-template-columns:minmax(0,1fr)}}
+footer{color:var(--mute);font-size:14px;padding:16px 20px 40px}
+</style>
+<section class="window"><div class="wrap">
+  <div class="glass" id="glass"><div class="none">warming up…</div></div>
+  <div>
+    <h2>In the oven window</h2>
+    <p>The baker who made the latest block on Tezos mainnet. If the office has drawn their card, it shows here with a free claim link.</p>
+    <div class="now" id="who">…</div>
+    <p id="whostat" style="margin-top:4px"></p>
+    <div class="btns"><button id="pause" aria-pressed="false">Hold the door</button><a id="claim" href="/bakery/">Claim this card</a></div>
+    <p id="tally" style="margin-top:14px"></p>
+  </div>
+</div></section>
+<section class="wrap how">
+  <div><b>Stake</b><p>A baker locks tez as a security deposit; stakers and delegators add theirs. More stake, more turns.</p></div>
+  <div><b>Rights</b><p>Each cycle the protocol draws who bakes each block and who attests it, about two days ahead.</p></div>
+  <div><b>Rewards</b><p>Bakers and attesters earn new tez for blocks they make and sign; missing a slot just forfeits that reward.</p></div>
+</section>
+<footer class="wrap" id="foot"></footer>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const C=465, AKA='KT1AFq5XorPduoYyWxs5gEyrFK6fVjJVbtCj', API='https://api.tzkt.io/v1';
+const S={bt:6,bpc:14400,level:16283407,time:Date.parse('2026-12-17T18:16:04Z'),cycle:1446,first:16277089};
+let held=false, shown=0, cards=new Map(), seen=0, hits=0;
+const t=$('ticks');
+for(let i=0;i<24;i++){const a=i/24*2*Math.PI;const x1=100+82*Math.sin(a),y1=100-82*Math.cos(a),x2=100+(i%6?78:74)*Math.sin(a),y2=100-(i%6?78:74)*Math.cos(a);t.insertAdjacentHTML('beforeend',`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(--rule)" stroke-width="${i%6?1.5:3}"/>`);}
+const dur=ms=>{const s=Math.max(0,Math.round(ms/1000)),h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?`${h}h ${String(m).padStart(2,'0')}m`:`${m}m ${String(s%60).padStart(2,'0')}s`;};
+function tick(){
+  let lvl=S.level+Math.max(0,Math.floor((Date.now()-S.time)/(S.bt*1000)));
+  let cyc=S.cycle, first=S.first;
+  while(lvl>=first+S.bpc){first+=S.bpc;cyc++;}
+  const done=lvl-first+1, frac=Math.min(1,done/S.bpc);
+  $('cyc').textContent=cyc; $('lvl').textContent=lvl.toLocaleString();
+  $('inc').textContent=`${done.toLocaleString()} / ${S.bpc.toLocaleString()}`;
+  $('left').textContent=dur((S.bpc-done)*S.bt*1000);
+  $('pct').textContent=(frac*100).toFixed(1)+'%';
+  $('arc').setAttribute('stroke-dasharray',`${(frac*C).toFixed(1)} ${C}`);
+  const a=frac*2*Math.PI; $('pulse').setAttribute('cx',(100+74*Math.sin(a)).toFixed(1)); $('pulse').setAttribute('cy',(100-74*Math.cos(a)).toFixed(1));
+  $('dialbox').setAttribute('aria-label',`Cycle ${cyc} is ${(frac*100).toFixed(1)} percent baked`);
+}
+function show(b){
+  const p=b.proposer||{}, c=cards.get(p.address);
+  const name=p.alias||c?.alias||(p.address?p.address.slice(0,8)+'…':'a baker');
+  $('who').textContent=`Block ${b.level.toLocaleString()}: ${name}`;
+  if(c){
+    $('glass').innerHTML=`<img src="/bakery/cards/${String(c.no).padStart(3,'0')}.jpg" alt="Bakers' Directory card: ${esc(c.alias)}" width="320" height="400">`;
+    $('whostat').textContent=`On the shelf: card No. ${String(c.no).padStart(3,'0')}.`;
+    $('claim').textContent='Claim this card'; $('claim').href=`https://objkt.com/tokens/${AKA}/${c.token}`;
+  } else {
+    $('glass').innerHTML=`<div class="none">${esc(name)}<br><small>not on the shelf yet</small></div>`;
+    $('whostat').textContent='The office has not drawn this baker yet.';
+    $('claim').textContent='See the shelf'; $('claim').href='/bakery/';
+  }
+}
+async function poll(){
+  try{
+    const [b]=await (await fetch(`${API}/blocks?sort.desc=level&limit=1&select=level,timestamp,cycle,proposer`)).json();
+    if(b&&b.level!==shown){
+      if(b.cycle!==S.cycle){const cy=await (await fetch(`${API}/cycles/${b.cycle}`)).json();S.first=cy.firstLevel;S.bpc=cy.lastLevel-cy.firstLevel+1;}
+      S.level=b.level;S.time=Date.parse(b.timestamp);S.cycle=b.cycle;
+      if(shown){seen++; if(cards.has(b.proposer?.address))hits++;}
+      shown=b.level; if(!held)show(b);
+      if(seen) $('tally').textContent=`Since you opened the oven: ${seen} block${seen===1?'':'s'}, ${hits} by bakers on the shelf.`;
+      $('foot').textContent=`Live from TzKT. Last block ${b.level.toLocaleString()} at ${new Date(b.timestamp).toLocaleTimeString()}. Baker cards are free, CC0, no cash value.`;
+    }
+  }catch(e){ $('foot').textContent='The chain did not answer just now; the clock keeps estimating at one block every six seconds.'; }
+}
+fetch('/bakery/bakers.json').then(r=>r.json()).then(d=>{for(const c of d)cards.set(c.address,c);}).catch(()=>{}).finally(()=>{poll();setInterval(poll,4000);});
+tick();setInterval(tick,1000);
+$('pause').addEventListener('click',()=>{held=!held;$('pause').setAttribute('aria-pressed',held);$('pause').textContent=held?'Let it bake':'Hold the door';});
+}
+</script>
+</body>
+</html>
