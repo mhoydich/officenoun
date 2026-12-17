@@ -84,7 +84,7 @@ export async function buildDiscovery(dist, siteUrl) {
   await writeFile(path.join(dist, "llms.txt"), [
     "# Office Noun", "> " + description, guidance, "## Start here",
     list([["Daybook", absolute("")], ["Today", absolute("today/")], ["Gallery", absolute("gallery/")],
-      ["Org chart", absolute("org/")], ["Agent bench", absolute("bench/")], ["Drum Break", absolute("drum/")],
+      ["Org chart", absolute("org/")], ["Jobs for bots (one line each on the Loom)", absolute("bots/")], ["Agent bench", absolute("bench/")], ["Drum Break", absolute("drum/")],
       ["All public pages", absolute("sitemap.xml")], ["Machine-readable directory", absolute("agents.json")]]),
     "## Feeds and tools", list(feeds), "## Related projects", list(related)
   ].join("\n\n") + "\n");
