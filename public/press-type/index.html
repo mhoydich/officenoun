@@ -161,8 +161,9 @@ const reels=LETTERS.map((L,i)=>{
 });
 function fillStrip(reel,seq){
  reel.strip.textContent="";
- const h=reel.r.clientHeight||120;
- seq.forEach(k=>{const c=document.createElement("div");c.className="cell";c.style.height=h+"px";const im=document.createElement("img");im.src=WHOLE[k];im.alt="";c.appendChild(im);reel.strip.appendChild(c);});
+ const h=reel.r.clientHeight||120,rest=seq.length===1;
+ reel.strip.style.bottom=rest?"0":"auto";
+ seq.forEach(k=>{const c=document.createElement("div");c.className="cell";c.style.height=rest?"100%":h+"px";const im=document.createElement("img");im.src=WHOLE[k];im.alt="";c.appendChild(im);reel.strip.appendChild(c);});
 }
 reels.forEach(rl=>{fillStrip(rl,[rl.idx]);rl.strip.querySelector("img").alt=NAMES[rl.idx];});
 const reduced=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
