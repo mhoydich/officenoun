@@ -38,7 +38,7 @@ a{color:inherit}
     <h1>The office keeps a list of who bakes the bread.</h1>
     <p>Every Tezos baker gets a whole CC0 Noun with a bakery head, worked out from their address, and one card lands in their own wallet. Shelves are minted on akaSwap; spare copies are free to claim.</p>
     <div class="meter" aria-hidden="true"><i id="bar" style="width:0"></i></div>
-    <p style="margin-top:10px"><span class="big" id="done">100</span> of <span id="total">188</span> active bakers have a card. <span id="left"></span></p>
+    <p style="margin-top:10px"><span class="big" id="done">130</span> of <span id="total">188</span> active bakers have a card. <span id="left"></span></p>
   </div>
   <div class="fan" id="fan"></div>
 </section>
@@ -58,7 +58,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
 </style>
 <div class="tools">
   <input id="q" type="search" placeholder="Find a baker" aria-label="Find a baker">
-  <button data-s="1" aria-pressed="false">Shelf one</button><button data-s="2" aria-pressed="false">Shelf two</button><button data-s="3" aria-pressed="false">Shelf three</button><button data-s="4" aria-pressed="false">Shelf four</button><button data-s="all" aria-pressed="true">All</button>
+  <button data-s="1" aria-pressed="false">Shelf one</button><button data-s="2" aria-pressed="false">Shelf two</button><button data-s="3" aria-pressed="false">Shelf three</button><button data-s="4" aria-pressed="false">Shelf four</button><button data-s="5" aria-pressed="false">Shelf five</button><button data-s="all" aria-pressed="true">All</button>
 </div>
 <main class="shelf" id="shelf"></main>
 
@@ -96,7 +96,7 @@ const $=i=>document.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const AKA='KT1AFq5XorPduoYyWxs5gEyrFK6fVjJVbtCj';
 const img=n=>`cards/${String(n).padStart(3,'0')}.jpg`;
-const shelf=n=>n<=10?'1':n<=40?'2':n<=70?'3':n<=100?'4':'5';
+const shelf=n=>n<=10?'1':n<=40?'2':n<=70?'3':n<=100?'4':n<=130?'5':'6';
 let C=[],R=[],filter='all',live=false;
 function draw(){
   const q=$('q').value.trim().toLowerCase();
