@@ -97,10 +97,12 @@ details.move textarea{width:100%;min-height:76px;margin-top:8px;font:500 11px/1.
    <button class="go" id="water">Adopt a plant</button>
    <button class="ghost" id="save" disabled>Save the card</button>
    <button class="ghost" id="copy" disabled>Copy the record</button>
+   <button class="ghost" id="cut" disabled>Give a cutting</button>
   </div>
   <p class="verdict" id="verdict"></p>
   <p class="line" id="line">Each leaf is stamped with the block it grew from, so anyone can check its age on chain.</p>
   <div class="ledger" id="ledgerWrap" hidden><table><thead><tr><th>Day</th><th>Leaf</th><th>Tezos block</th><th>Hash</th></tr></thead><tbody id="ledger"></tbody></table></div>
+  <p class="line fine-cut">A cutting is a link. Whoever opens it starts a plant whose first leaf is your latest leaf, from the same block. Each plant keeps its family line: cutting of which plant, and which generation.</p>
   <details class="move"><summary>Move your plant to another device</summary>
    <p class="line">The plant lives in this browser. Copy its code, paste it on the other device, and the whole history comes with it.</p>
    <textarea id="code" aria-label="Plant code" spellcheck="false"></textarea>
@@ -220,6 +222,7 @@ function footer(st){
  const cells=[["LEAVES",st.leaves],["STREAK",st.streak],["BLOOMS",st.blooms],["POT",st.pot.toUpperCase()]];
  cells.forEach((c,i)=>{const x=80+i*((W-160)/4);g.fillStyle="#5e584c";g.font='600 20px "IBM Plex Mono",monospace';g.fillText(c[0],x,H-218);g.fillStyle=c[0]==="POT"&&st.pot==="Gold"?"#b8892b":"#15130f";g.font='900 64px "Inter Tight",Arial,sans-serif';g.fillText(String(c[1]),x,H-150);});
  g.fillStyle="#5e584c";g.font='500 20px "IBM Plex Mono",monospace';
+ if(P){g.fillText((P.from?"CUTTING OF No. "+P.from+" · ":"")+"GENERATION "+(P.gen||1),80,H-58);}
  const l1=P?("PLANTED "+P.born+(P.w.length?" · LAST BLOCK "+P.w[P.w.length-1].l.toLocaleString("en-US"):"")):"ADOPT ONE AT OFFICENOUN.XYZ/PLANT";
  g.fillText(l1,80,H-90);const ft="CC0 · NO CASH VALUE";g.fillText(ft,W-80-g.measureText(ft).width,H-90);
 }
@@ -228,15 +231,20 @@ function ledger(){
  $("ledgerWrap").hidden=false;
  P.w.slice().reverse().forEach((x,j)=>{const i=P.w.length-1-j;const l=leafFrom(x.h);const tr=document.createElement("tr");
   const cell=(t,cls)=>{const td=document.createElement("td");if(cls)td.className=cls;td.textContent=t;tr.appendChild(td);return td;};
-  cell(x.d);cell(l.gold?"gold leaf":l.bloom?"bloom":"leaf "+(i+1),l.gold?"g":l.bloom?"r":"");
+  cell(x.d);cell((x.cut?"cutting · ":"")+(l.gold?"gold leaf":l.bloom?"bloom":"leaf "+(i+1)),l.gold?"g":l.bloom?"r":"");
   const td=document.createElement("td");if(x.off){td.textContent="offline";}else{const a=document.createElement("a");a.href="https://tzkt.io/"+x.l;a.target="_blank";a.rel="noopener";a.textContent=x.l.toLocaleString("en-US");td.appendChild(a);}tr.appendChild(td);
   cell(x.off?"—":x.h.slice(0,10)+"…");tb.appendChild(tr);});
 }
+let CUT=null;
+try{const q=new URLSearchParams(location.search).get("cutting");if(q){const c=JSON.parse(atob(q.replace(/-/g,"+").replace(/_/g,"/")));
+ if(c&&/^\d{1,5}$/.test(String(c.f))&&Number.isInteger(c.g)&&c.g>=1&&c.g<999&&Number.isInteger(c.l)&&c.l>0&&typeof c.h==="string"&&/^[A-Za-z0-9]{20,80}$/.test(c.h))CUT={f:String(c.f).padStart(5,"0"),g:c.g,l:c.l,h:c.h};}}catch(e){}
+function sfx_plant(){tone(392,.2,"triangle",.1);tone(523,.25,"triangle",.1,.12);tone(659,.35,"triangle",.1,.24);}
 function refresh(){
  const st=stats();$("sLeaves").textContent=st.leaves;$("sStreak").textContent=st.streak;$("sBlooms").textContent=st.blooms+(st.gold?" + "+st.gold+" gold":"");$("sPot").textContent=P?st.pot:"—";
- $("who").textContent=P?("Plant No. "+P.no+" · with the "+NAMES[P.noun[0]].toLowerCase()):"No plant yet";
+ $("who").textContent=P?("Plant No. "+P.no+" · gen "+(P.gen||1)+(P.from?" · from No. "+P.from:"")):(CUT?"A cutting is waiting":"No plant yet");
+ $("cut").disabled=!(P&&P.w.some(x=>!x.off));
  const today=dayKey(),done=P&&P.w.length&&P.w[P.w.length-1].d===today;
- $("water").textContent=!P?"Adopt a plant":done?"Watered today":"Water it";$("water").disabled=!!done;
+ $("water").textContent=!P?(CUT?"Plant the cutting":"Adopt a plant"):done?"Watered today":"Water it";$("water").disabled=!!done;
  $("save").disabled=!P;$("copy").disabled=!P;$("code").value=P?btoa(JSON.stringify(P)):"";
  ledger();draw();
 }
@@ -245,7 +253,9 @@ async function head(){const ctl=new AbortController();const t=setTimeout(()=>ctl
 function pour(){if(!soundOn)return;noise(.9,700,.18,.6);[0,.18,.34,.52].forEach((w,i)=>tone(900+i*140,.12,"sine",.09,.25+w));}
 $("water").addEventListener("click",async()=>{
  wake();
- if(!P){const s=freshSeed(),r=mulberry(s);P={no:String(s%100000).padStart(5,"0"),born:dayKey(),noun:[Math.floor(r()*10),Math.floor(r()*10),Math.floor(r()*10),Math.floor(r()*10)],w:[]};store(KEY,P);
+ if(!P){const s=freshSeed(),r=mulberry(s);P={no:String(s%100000).padStart(5,"0"),born:dayKey(),noun:[Math.floor(r()*10),Math.floor(r()*10),Math.floor(r()*10),Math.floor(r()*10)],w:[],gen:1};
+  if(CUT){P.from=CUT.f;P.gen=CUT.g+1;P.w.push({d:dayKey(),l:CUT.l,h:CUT.h,cut:1});store(KEY,P);sfx_plant();$("verdict").textContent="The cutting took.";$("line").textContent="Plant No. "+P.no+", generation "+P.gen+", from No. "+CUT.f+". Its first leaf grew from block "+CUT.l.toLocaleString("en-US")+". Water it tomorrow.";CUT=null;try{history.replaceState(null,"",location.pathname);}catch(e){}refresh();return;}
+  store(KEY,P);
   tone(523,.2,"triangle",.1);tone(784,.3,"triangle",.1,.12);
   $("verdict").textContent="Plant No. "+P.no+" is on your desk.";$("line").textContent="The "+NAMES[P.noun[0]].toLowerCase()+" is keeping an eye on it. Water it to grow the first leaf.";refresh();return;}
  const today=dayKey();if(P.w.length&&P.w[P.w.length-1].d===today)return;
@@ -258,13 +268,16 @@ $("water").addEventListener("click",async()=>{
  refresh();
 });
 $("save").addEventListener("click",()=>{if(P)savePNG(cv,"desk-plant-"+P.no+"-day-"+P.w.length+".png");});
+$("cut").addEventListener("click",()=>{if(!P)return;const last=[...P.w].reverse().find(x=>!x.off);if(!last)return;
+ const c={f:P.no,g:(P.gen||1),l:last.l,h:last.h};const enc=btoa(JSON.stringify(c)).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+ copyText("a cutting from my desk plant no. "+P.no+". plant it: https://officenoun.xyz/plant/?cutting="+enc,$("line"));$("verdict").textContent="Cutting taken.";});
 $("copy").addEventListener("click",()=>{if(!P)return;const st=stats();copyText("office noun desk plant no. "+P.no+": "+st.leaves+" leaves, "+st.blooms+" blooms, "+st.streak+"-day streak, "+st.pot.toLowerCase()+" pot. planted "+P.born+(P.w.length&&!P.w[P.w.length-1].off?", last leaf from tezos block "+P.w[P.w.length-1].l:"")+". cc0, no cash value. officenoun.xyz/plant/",$("line"));});
 $("copyCode").addEventListener("click",()=>copyText($("code").value,$("line")));
 $("loadCode").addEventListener("click",()=>{try{const q=JSON.parse(atob($("code").value.trim()));if(!q||!q.no||!Array.isArray(q.w)||!Array.isArray(q.noun))throw 0;
- q.w=q.w.filter(x=>x&&typeof x.d==="string"&&typeof x.h==="string").map(x=>({d:x.d.slice(0,10),l:Number(x.l)||0,h:x.h.slice(0,80),off:x.off?1:undefined}));
- q.noun=q.noun.slice(0,4).map(v=>Math.max(0,Math.min(9,v|0)));q.no=String(q.no).replace(/\D/g,"").slice(0,5);q.born=String(q.born).slice(0,10);
+ q.w=q.w.filter(x=>x&&typeof x.d==="string"&&typeof x.h==="string").map(x=>({d:x.d.slice(0,10),l:Number(x.l)||0,h:x.h.slice(0,80),off:x.off?1:undefined,cut:x.cut?1:undefined}));
+ q.noun=q.noun.slice(0,4).map(v=>Math.max(0,Math.min(9,v|0)));q.no=String(q.no).replace(/\D/g,"").slice(0,5);q.gen=Math.max(1,Math.min(998,q.gen|0||1));if(q.from)q.from=String(q.from).replace(/\D/g,"").slice(0,5);q.born=String(q.born).slice(0,10);
  P=q;store(KEY,P);$("verdict").textContent="Plant No. "+P.no+" moved in.";refresh();}catch(e){$("line").textContent="That code didn't read as a plant.";}});
-Promise.all([allLoaded(),fontsReady()]).then(refresh);
+Promise.all([allLoaded(),fontsReady()]).then(()=>{refresh();if(CUT){if(P){$("verdict").textContent="You already have a plant.";$("line").textContent="Cuttings go to an empty desk. Pass this link to a friend instead.";}else{$("verdict").textContent="A cutting from Plant No. "+CUT.f+".";$("line").textContent="Generation "+(CUT.g+1)+". Its first leaf comes from Tezos block "+CUT.l.toLocaleString("en-US")+". Plant it to start your own.";}}});
 
 })();
 </script>
