@@ -38,7 +38,7 @@ a{color:inherit}
     <h1>The office keeps a list of who bakes the bread.</h1>
     <p>Every Tezos baker gets a whole CC0 Noun with a bakery head, worked out from their address, and one card lands in their own wallet. Shelves are minted on akaSwap; spare copies are free to claim.</p>
     <div class="meter" aria-hidden="true"><i id="bar" style="width:0"></i></div>
-    <p style="margin-top:10px"><span class="big" id="done">160</span> of <span id="total">188</span> active bakers have a card. <span id="left"></span></p>
+    <p style="margin-top:10px"><span class="big" id="done">188</span> of <span id="total">188</span> active bakers have a card. <span id="left"></span></p>
   </div>
   <div class="fan" id="fan"></div>
 </section>
@@ -58,7 +58,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
 </style>
 <div class="tools">
   <input id="q" type="search" placeholder="Find a baker" aria-label="Find a baker">
-  <button data-s="1" aria-pressed="false">Shelf one</button><button data-s="2" aria-pressed="false">Shelf two</button><button data-s="3" aria-pressed="false">Shelf three</button><button data-s="4" aria-pressed="false">Shelf four</button><button data-s="5" aria-pressed="false">Shelf five</button><button data-s="6" aria-pressed="false">Shelf six</button><button data-s="all" aria-pressed="true">All</button>
+  <button data-s="1" aria-pressed="false">Shelf one</button><button data-s="2" aria-pressed="false">Shelf two</button><button data-s="3" aria-pressed="false">Shelf three</button><button data-s="4" aria-pressed="false">Shelf four</button><button data-s="5" aria-pressed="false">Shelf five</button><button data-s="6" aria-pressed="false">Shelf six</button><button data-s="7" aria-pressed="false">Shelf seven</button><button data-s="all" aria-pressed="true">All</button>
 </div>
 <main class="shelf" id="shelf"></main>
 
@@ -82,7 +82,7 @@ dialog::backdrop{background:#0008}
 @media(max-width:520px){.dlg{grid-template-columns:minmax(0,1fr)}}
 </style>
 <section class="wait"><div>
-  <h2>Still proving: the bakers on the next shelves</h2>
+  <h2>Still proving: bakers who joined after the last shelf</h2>
   <p>Active bakers without a card yet, by number of stakers. Each shelf costs the office about 0.11 tez a card.</p>
   <ol id="rest"></ol>
 </div></section>
