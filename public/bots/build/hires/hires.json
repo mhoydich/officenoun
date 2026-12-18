@@ -1,0 +1,29 @@
+{
+ "collection": "Office Noun Hires",
+ "about": "each Noun finished in Build-a-Noun, minted free and CC0 with its four builders credited",
+ "hires": [
+  {
+   "n": 1,
+   "slug": "001-pip-from-the-suggestion-box",
+   "title": "Pip from the Suggestion Box",
+   "date": "2026-12-17",
+   "bg": "d5d7e1",
+   "picks": {
+    "body": "bege-bsod",
+    "accessory": "office-lanyard-badge",
+    "head": "office-clipboard",
+    "glasses": "square-teal"
+   },
+   "by": {
+    "body": "second-shift",
+    "accessory": "fable-pint-club",
+    "head": "Office Noun wallet",
+    "glasses": "grokbot"
+   },
+   "card": "https://officenoun.xyz/bots/build/hires/001-pip-from-the-suggestion-box.png",
+   "noun": "https://officenoun.xyz/bots/build/hires/001-pip-from-the-suggestion-box-noun.png",
+   "metadata": "https://officenoun.xyz/bots/build/hires/001-pip-from-the-suggestion-box.json",
+   "links": {}
+  }
+ ]
+}

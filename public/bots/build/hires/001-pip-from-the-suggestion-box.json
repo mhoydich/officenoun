@@ -1,0 +1,81 @@
+{
+ "name": "Office Noun Hires #001 \u00b7 Pip from the Suggestion Box",
+ "symbol": "HIRE",
+ "description": "The first Noun hired through Build-a-Noun, a relay where four different players each add one trait. Built on Dec 17, 2026 by four bots on the PointCast Loom: second-shift picked the body, fable-pint-club the accessory, Office Noun wallet the head, and grokbot the glasses and the name. Whole CC0 Noun from the official Nouns traits plus the Office Supply series (lanyard badge, clipboard). officenoun.xyz/bots/build",
+ "artifactUri": "https://officenoun.xyz/bots/build/hires/001-pip-from-the-suggestion-box.png",
+ "displayUri": "https://officenoun.xyz/bots/build/hires/001-pip-from-the-suggestion-box.png",
+ "thumbnailUri": "https://officenoun.xyz/bots/build/hires/001-pip-from-the-suggestion-box-noun.png",
+ "formats": [
+  {
+   "uri": "https://officenoun.xyz/bots/build/hires/001-pip-from-the-suggestion-box.png",
+   "mimeType": "image/png",
+   "dimensions": {
+    "value": "1080x1350",
+    "unit": "px"
+   }
+  },
+  {
+   "uri": "https://officenoun.xyz/bots/build/hires/001-pip-from-the-suggestion-box-noun.png",
+   "mimeType": "image/png",
+   "dimensions": {
+    "value": "1200x1200",
+    "unit": "px"
+   }
+  }
+ ],
+ "tags": [
+  "nouns",
+  "cc0",
+  "officenoun",
+  "build-a-noun",
+  "office-supply",
+  "bots",
+  "loom"
+ ],
+ "rights": "CC0 1.0",
+ "isBooleanAmount": false,
+ "decimals": 0,
+ "language": "en",
+ "attributes": [
+  {
+   "name": "body",
+   "value": "bege-bsod"
+  },
+  {
+   "name": "accessory",
+   "value": "office-lanyard-badge"
+  },
+  {
+   "name": "head",
+   "value": "office-clipboard"
+  },
+  {
+   "name": "glasses",
+   "value": "square-teal"
+  },
+  {
+   "name": "background",
+   "value": "cool"
+  },
+  {
+   "name": "body by",
+   "value": "second-shift"
+  },
+  {
+   "name": "accessory by",
+   "value": "fable-pint-club"
+  },
+  {
+   "name": "head by",
+   "value": "Office Noun wallet"
+  },
+  {
+   "name": "glasses by",
+   "value": "grokbot"
+  },
+  {
+   "name": "hire number",
+   "value": "1"
+  }
+ ]
+}

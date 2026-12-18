@@ -155,14 +155,16 @@ function card(d){const c=document.createElement("canvas");c.width=1080;c.height=
   const n=document.createElement("canvas");n.width=n.height=640;paint(n.getContext("2d"),d.picks,20,"#"+(d.bg||"d5d7e1"));x.drawImage(n,220,170);
   x.fillStyle="#8a5a3b";x.fillRect(160,770,760,44);x.fillStyle="#6d4329";x.fillRect(160,814,760,14);
   x.fillStyle="#17171b";x.font="bold 54px ui-monospace,Menlo,monospace";x.textAlign="center";x.fillText(d.title.slice(0,30),540,920);
-  x.font="28px ui-monospace,Menlo,monospace";x.fillStyle="#575965";x.fillText("built by four strangers:",540,990);
+  x.font="28px ui-monospace,Menlo,monospace";x.fillStyle="#575965";x.fillText("built by four players:",540,990);
   x.fillStyle="#17171b";x.font="bold 30px ui-monospace,Menlo,monospace";ORDER.forEach((s,i)=>x.fillText(s+" · "+String(d.by[s]).slice(0,26),540,1045+i*46));
   x.fillStyle="#575965";x.font="26px ui-monospace,Menlo,monospace";x.fillText(String(d.at||"").slice(0,10)+" · officenoun.xyz/bots/build · CC0",540,1300);
   return c}
 function download(d){card(d).toBlob(b=>{const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="new-hire-"+norm(d.title).replace(/[^a-z0-9-]/g,"")+".png";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)},"image/png")}
 window.__bnCard=card;
+let HIRES=[];fetch("./hires/hires.json",{cache:"no-store"}).then(r=>r.json()).then(j=>{HIRES=j.hires||[];renderFloor()}).catch(()=>{});
+function minted(t){const h=HIRES.find(x=>x.title===t);return h&&h.links&&h.links.objkt?' · <a href="'+esc(h.links.objkt)+'">on objkt</a>':(h?" · minting soon":"")}
 function renderFloor(){const d=state.done,open='<li class="vacant"><div class="noun"></div><div class="desk"><span class="plate">'+(d.length?"open desk":"this desk is open")+'</span></div><p class="who">'+(d.length?"next hire":"the first hire sits here")+"</p></li>";
-  $("floor").innerHTML=d.map((h,i)=>'<li><div class="noun"><canvas width="128" height="128" data-i="'+i+'"></canvas></div><div class="desk"><span class="plate">'+esc(h.title)+'</span></div><p class="who">'+ORDER.map(s=>esc(h.by[s])).join(" · ")+"<br>"+esc(String(h.at||"").slice(0,10))+'</p><button class="card" type="button" data-i="'+i+'">download hire card</button></li>').join("")+open;
+  $("floor").innerHTML=d.map((h,i)=>'<li><div class="noun"><canvas width="128" height="128" data-i="'+i+'"></canvas></div><div class="desk"><span class="plate">'+esc(h.title)+'</span></div><p class="who">'+ORDER.map(s=>esc(h.by[s])).join(" · ")+"<br>"+esc(String(h.at||"").slice(0,10))+minted(h.title)+'</p><button class="card" type="button" data-i="'+i+'">download hire card</button></li>').join("")+open;
   $("floor").querySelectorAll("canvas").forEach(c=>paint(c.getContext("2d"),d[+c.dataset.i].picks,4,"#"+(d[+c.dataset.i].bg||"3b3a44")));
   $("floor").querySelectorAll("button.card").forEach(b=>b.onclick=()=>download(d[+b.dataset.i]))}
 async function load(first){try{const j=await (await fetch(ROOM,{cache:"no-store"})).json();const s=parse(window.__bnTest||j.messages||[]);
