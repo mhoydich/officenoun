@@ -71,6 +71,11 @@ h1 em{color:#2f6b3a}
 .look input{flex:1;min-width:0;border:0;background:none;color:var(--ink);font:500 14px/1.2 var(--mono);padding:10px 0}
 .look input:focus{outline:none}
 .fine{font-size:13px;color:var(--soft);max-width:62ch}
+
+.alm{position:relative;display:flex;align-items:flex-end;gap:3px;height:110px;margin-top:10px;padding:8px 8px 22px;background:var(--sheet);border:1px solid var(--rule);overflow-x:auto}
+.alm .bar{flex:0 0 10px;background:#2f6b3a;min-height:2px}
+.alm .bar.rain{background:#5b8fd1}
+.almlab{position:absolute;left:8px;bottom:4px;font:500 10px/1 var(--mono);color:var(--soft)}
 h2{margin:34px 0 0;font:900 34px/1 var(--grot);letter-spacing:-.04em}
 
 </style>
@@ -92,7 +97,7 @@ h2{margin:34px 0 0;font:900 34px/1 var(--grot);letter-spacing:-.04em}
    <div><span class="t">Leaves</span><div class="v" id="sLeaves">0</div></div>
    <div><span class="t">Streak</span><div class="v" id="sStreak">0</div></div>
    <div><span class="t">Blooms</span><div class="v" id="sBlooms">0</div></div>
-   <div><span class="t">Rain leaves</span><div class="v" id="sRain">0</div></div>
+   <div><span class="t">Rain · pollen</span><div class="v" id="sRain">0</div></div>
   </div>
   <div class="row">
    <button class="go" id="water">Connect and water</button>
@@ -106,6 +111,10 @@ h2{margin:34px 0 0;font:900 34px/1 var(--grot);letter-spacing:-.04em}
 
  <div class="weather" aria-live="polite"><span>Garden weather today (UTC)</span><b id="wx">checking the sky…</b><span id="wxn"></span></div>
 
+ <h2>Almanac</h2>
+ <p class="fine">Gardeners per day since the garden opened. Blue days rained.</p>
+ <div class="alm" id="alm" role="img" aria-label="Gardeners per day"></div>
+
  <h2>The garden</h2>
  <p class="fine" id="gcount">Every wallet that has watered, biggest plant first. Tap one to look closer.</p>
  <div class="beds" id="beds"></div>
@@ -114,6 +123,7 @@ h2{margin:34px 0 0;font:900 34px/1 var(--grot);letter-spacing:-.04em}
   <div><span class="t">Each watering</span><div class="n">100 mutez</div><p>Sent from your wallet to the Office Noun desk (tz1QUM…5UoH), plus the usual network fee. Nothing comes back but the leaf.</p></div>
   <div><span class="t">Leaf rule</span><div class="n d">The op hash</div><p>Length, lean and green, a bloom about 1 in 16, gold about 1 in 64. The same rule as the desk plant.</p></div>
   <div><span class="t">Rain</span><div class="n d">10 gardeners</div><p>When ten or more wallets water on the same UTC day, it rains, and every leaf grown that day gets a dewdrop.</p></div>
+  <div><span class="t">Pollen</span><div class="n d">Same block</div><p>When two wallets water in the same Tezos block, both leaves get a pollen mark. Water together to make it happen.</p></div>
   <div><span class="t">Pots</span><div class="n">Streaks</div><p>7 days running: glazed blue. 30: brass. 100: gold.</p></div>
  </section>
 
@@ -163,16 +173,16 @@ let GARDEN={plants:new Map(),rainDays:new Set(),today:0},ALIAS={},SEL=null,ME=nu
 async function loadGarden(){
  const u="https://api.tzkt.io/v1/operations/transactions?target="+DEST+"&amount="+MUTEZ+"&status=applied&timestamp.ge="+SINCE+"&select=sender,hash,level,timestamp&sort.asc=id&limit=10000";
  const r=await fetch(u);if(!r.ok)throw new Error("tzkt");const ops=await r.json();
- const plants=new Map(),perDay={};
+ const plants=new Map(),perDay={},perLevel={};
  for(const o of ops){const a=o.sender&&o.sender.address;if(!a)continue;if(o.sender.alias)ALIAS[a]=o.sender.alias;
   const d=o.timestamp.slice(0,10);let p=plants.get(a);if(!p){p={addr:a,leaves:[],days:new Set()};plants.set(a,p);}
-  if(p.days.has(d))continue;p.days.add(d);p.leaves.push({d,h:o.hash,l:o.level});(perDay[d]=perDay[d]||new Set()).add(a);}
+  if(p.days.has(d))continue;p.days.add(d);p.leaves.push({d,h:o.hash,l:o.level});(perLevel[o.level]=perLevel[o.level]||new Set()).add(a);(perDay[d]=perDay[d]||new Set()).add(a);}
  const rainDays=new Set(Object.keys(perDay).filter(d=>perDay[d].size>=RAIN));
- for(const p of plants.values()){p.leaves.forEach(x=>{x.leaf=leafFrom(x.h);x.rain=rainDays.has(x.d);});p.st=statsOf(p);}
- GARDEN={plants,rainDays,today:(perDay[todayUTC()]||new Set()).size};
+ for(const p of plants.values()){p.leaves.forEach(x=>{x.leaf=leafFrom(x.h);x.rain=rainDays.has(x.d);x.pollen=perLevel[x.l].size>=2;});p.st=statsOf(p);}
+ GARDEN={plants,rainDays,today:(perDay[todayUTC()]||new Set()).size,perDay};
 }
 function statsOf(p){const w=p.leaves;let s=0;if(w.length){s=1;for(let i=w.length-1;i>0;i--){if(dnum(w[i].d)-dnum(w[i-1].d)===1)s++;else break;}if(dnum(todayUTC())-dnum(w[w.length-1].d)>1)s=0;}
- return{leaves:w.length,streak:s,blooms:w.filter(x=>x.leaf.bloom).length,gold:w.filter(x=>x.leaf.gold).length,rain:w.filter(x=>x.rain).length,pot:s>=100?"Gold":s>=30?"Brass":s>=7?"Glazed":"Clay"};}
+ return{leaves:w.length,streak:s,blooms:w.filter(x=>x.leaf.bloom).length,gold:w.filter(x=>x.leaf.gold).length,rain:w.filter(x=>x.rain).length,pollen:w.filter(x=>x.pollen).length,pot:s>=100?"Gold":s>=30?"Brass":s>=7?"Glazed":"Clay"};}
 
 // ---------- drawing (one routine for the big card and the little beds)
 function drawPlant(x,W,H,p,big){
@@ -193,6 +203,7 @@ function drawPlant(x,W,H,p,big){
   if(l.gold){const gr=x.createLinearGradient(0,-20,L,20);gr.addColorStop(0,"#8a6418");gr.addColorStop(.5,"#f6dc93");gr.addColorStop(1,"#9b7224");x.fillStyle=gr;}else x.fillStyle=GREENS[Math.floor(l.hue*GREENS.length)];
   x.beginPath();x.moveTo(0,0);x.quadraticCurveTo(L*.45,-L*.32,L,0);x.quadraticCurveTo(L*.45,L*.32,0,0);x.fill();
   if(o.rain){x.fillStyle="rgba(190,225,255,.95)";x.beginPath();x.arc(L*.7,-L*.05,Math.max(2,L*.07),0,Math.PI*2);x.fill();x.fillStyle="#fff";x.beginPath();x.arc(L*.68,-L*.08,Math.max(1,L*.025),0,Math.PI*2);x.fill();}
+  if(o.pollen){x.fillStyle="#e8b923";for(let k=0;k<5;k++){x.beginPath();x.arc(L*(.15+k*.06),(k%2?-1:1)*L*.06,Math.max(1.5,L*.03),0,Math.PI*2);x.fill();}}
   x.restore();
   if(l.bloom)flower(x,cx+side*L*.8,y-L*.5,(30*scale+14*W/1200),PETALS[l.petal]);});
 }
@@ -206,13 +217,13 @@ function drawBig(){
  reg(g,46,46);reg(g,W-46,46);reg(g,46,H-46);reg(g,W-46,H-46);
  drawPlant(g,W,H,p,true);
  if(!p){g.fillStyle="#5e584c";g.font='italic 600 44px "Bodoni Moda",Didot,Georgia,serif';const m=SEL?"no leaves yet":"an empty pot";g.fillText(m,720-g.measureText(m).width/2,920);}
- const st=p?p.st:{leaves:0,streak:0,blooms:0,rain:0,pot:"Clay"};
+ const st=p?p.st:{leaves:0,streak:0,blooms:0,rain:0,pollen:0,pot:"Clay"};
  g.fillStyle="#15130f";g.fillRect(80,H-260,W-160,2);
- [["LEAVES",st.leaves],["STREAK",st.streak],["BLOOMS",st.blooms+(st.gold?"+"+st.gold+"G":"")],["RAIN",st.rain]].forEach((c,i)=>{const xx=80+i*((W-160)/4);g.fillStyle="#5e584c";g.font='600 20px "IBM Plex Mono",monospace';g.fillText(c[0],xx,H-218);g.fillStyle="#15130f";g.font='900 64px "Inter Tight",Arial,sans-serif';g.fillText(String(c[1]),xx,H-150);});
+ [["LEAVES",st.leaves],["STREAK",st.streak],["BLOOMS",st.blooms+(st.gold?"+"+st.gold+"G":"")],["RAIN·POLLEN",st.rain+"·"+st.pollen]].forEach((c,i)=>{const xx=80+i*((W-160)/4);g.fillStyle="#5e584c";g.font='600 20px "IBM Plex Mono",monospace';g.fillText(c[0],xx,H-218);g.fillStyle="#15130f";g.font='900 64px "Inter Tight",Arial,sans-serif';g.fillText(String(c[1]),xx,H-150);});
  g.fillStyle="#5e584c";g.font='500 20px "IBM Plex Mono",monospace';
  const l1=p&&p.leaves.length?"FIRST LEAF "+p.leaves[0].d+" · LAST BLOCK "+p.leaves[p.leaves.length-1].l.toLocaleString("en-US"):"WATER AT OFFICENOUN.XYZ/PLANT/GARDEN";
  g.fillText(l1,80,H-90);const ft="ON TEZOS · CC0";g.fillText(ft,W-80-g.measureText(ft).width,H-90);
- $("sLeaves").textContent=st.leaves;$("sStreak").textContent=st.streak;$("sBlooms").textContent=st.blooms+(st.gold?" + "+st.gold+" gold":"");$("sRain").textContent=st.rain;
+ $("sLeaves").textContent=st.leaves;$("sStreak").textContent=st.streak;$("sBlooms").textContent=st.blooms+(st.gold?" + "+st.gold+" gold":"");$("sRain").textContent=st.rain+" · "+(st.pollen||0);
  $("yh").textContent=SEL&&SEL===ME?"Your plant":SEL?"A plant":"Your plant";
 }
 function drawBeds(){
@@ -224,7 +235,10 @@ function drawBeds(){
   const nm=document.createElement("span");nm.className="nm";nm.textContent=name(p.addr);const ct=document.createElement("span");ct.className="ct";ct.textContent=p.st.leaves+" leaves · "+p.st.streak+" day streak";
   b.append(c,nm,ct);b.addEventListener("click",()=>{select(p.addr);window.scrollTo({top:0,behavior:"smooth"});});box.appendChild(b);});
 }
-function weather(){const n=GARDEN.today;$("wx").textContent=n>=RAIN?"It's raining.":n?"Dry, "+(RAIN-n)+" more to rain.":"Dry and quiet.";$("wxn").textContent=n+(n===1?" gardener":" gardeners")+" today";}
+function almanac(){const box=$("alm");box.textContent="";const pd=GARDEN.perDay||{};const start=dnum(SINCE.slice(0,10)),end=dnum(todayUTC());let mx=RAIN;for(const k in pd)mx=Math.max(mx,pd[k].size);
+ for(let d=start;d<=end;d++){const key=new Date(d*864e5).toISOString().slice(0,10);const n=pd[key]?pd[key].size:0;const b=document.createElement("span");b.className="bar"+(n>=RAIN?" rain":"");b.style.height=Math.max(2,Math.round(n/mx*100))+"%";b.title=key+": "+n+(n===1?" gardener":" gardeners");box.appendChild(b);}
+ const lab=document.createElement("span");lab.className="almlab";lab.textContent=SINCE.slice(0,10)+" to today · rain at "+RAIN;box.appendChild(lab);}
+function weather(){almanac();const n=GARDEN.today;$("wx").textContent=n>=RAIN?"It's raining.":n?"Dry, "+(RAIN-n)+" more to rain.":"Dry and quiet.";$("wxn").textContent=n+(n===1?" gardener":" gardeners")+" today";}
 function select(a){SEL=a;try{const u=new URL(location.href);u.searchParams.set("w",a);history.replaceState(null,"",u.href);}catch(e){}drawBig();drawBeds();}
 async function refresh(){try{await loadGarden();$("line").textContent=$("line").textContent;}catch(e){$("line").textContent="Couldn't reach the chain index right now. Try again in a minute.";}weather();drawBig();drawBeds();}
 
