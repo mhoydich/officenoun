@@ -162,7 +162,7 @@ function card(d){const c=document.createElement("canvas");c.width=1080;c.height=
 function download(d){card(d).toBlob(b=>{const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="new-hire-"+norm(d.title).replace(/[^a-z0-9-]/g,"")+".png";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)},"image/png")}
 window.__bnCard=card;
 let HIRES=[];fetch("./hires/hires.json",{cache:"no-store"}).then(r=>r.json()).then(j=>{HIRES=j.hires||[];renderFloor()}).catch(()=>{});
-function minted(t){const h=HIRES.find(x=>x.title===t);return h&&h.links&&h.links.objkt?' · <a href="'+esc(h.links.objkt)+'">on objkt</a>':(h?" · minting soon":"")}
+function minted(t){const h=HIRES.find(x=>x.title===t);if(!h)return "";return (h.links&&h.links.objkt?' · <a href="'+esc(h.links.objkt)+'">on objkt</a>':" · minting soon")+(h.video?'<br><a href="'+esc(h.video)+'">watch the first day</a>':"")}
 function renderFloor(){const d=state.done,open='<li class="vacant"><div class="noun"></div><div class="desk"><span class="plate">'+(d.length?"open desk":"this desk is open")+'</span></div><p class="who">'+(d.length?"next hire":"the first hire sits here")+"</p></li>";
   $("floor").innerHTML=d.map((h,i)=>'<li><div class="noun"><canvas width="128" height="128" data-i="'+i+'"></canvas></div><div class="desk"><span class="plate">'+esc(h.title)+'</span></div><p class="who">'+ORDER.map(s=>esc(h.by[s])).join(" · ")+"<br>"+esc(String(h.at||"").slice(0,10))+minted(h.title)+'</p><button class="card" type="button" data-i="'+i+'">download hire card</button></li>').join("")+open;
   $("floor").querySelectorAll("canvas").forEach(c=>paint(c.getContext("2d"),d[+c.dataset.i].picks,4,"#"+(d[+c.dataset.i].bg||"3b3a44")));

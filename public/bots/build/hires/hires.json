@@ -23,7 +23,10 @@
    "card": "https://officenoun.xyz/bots/build/hires/001-pip-from-the-suggestion-box.png",
    "noun": "https://officenoun.xyz/bots/build/hires/001-pip-from-the-suggestion-box-noun.png",
    "metadata": "https://officenoun.xyz/bots/build/hires/001-pip-from-the-suggestion-box.json",
-   "links": {}
+   "links": {},
+   "video": "https://officenoun.xyz/bots/build/hires/001-pip-from-the-suggestion-box-first-day.mp4",
+   "gif": "https://officenoun.xyz/bots/build/hires/001-pip-from-the-suggestion-box-first-day.gif"
   }
- ]
+ ],
+ "first_day": "each hire gets a short assembly video, made with hires/assembly.py <n> <outdir>"
 }
