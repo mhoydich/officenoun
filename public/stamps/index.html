@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Stamp</title>
-<meta name="description" content="Stamp everything. Seventy carved CC0 stamps: flowers, office words, passport visas, postmarks, critters, Nouns. Stamp paper or your own photos, keep a passport, have a friend countersign. Installs like an app. Free.">
+<meta name="description" content="Stamp everything. Endless generated stamps and seventy carved CC0 ones: flowers, office words, passport visas, postmarks, critters, Nouns. Stamp paper or your own photos, keep a passport, have a friend countersign. Installs like an app. Free.">
 <meta property="og:title" content="Stamp · Office Noun">
-<meta property="og:description" content="Stamp everything. Seventy carved CC0 stamps: flowers, office words, passport visas, postmarks, critters, Nouns. Stamp paper or your own photos, keep a passport, have a friend countersign. Installs like an app. Free.">
+<meta property="og:description" content="Stamp everything. Endless generated stamps and seventy carved CC0 ones: flowers, office words, passport visas, postmarks, critters, Nouns. Stamp paper or your own photos, keep a passport, have a friend countersign. Installs like an app. Free.">
 <meta property="og:image" content="https://officenoun.xyz/supplies/stamps.webp">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#15130f"><link rel="apple-touch-icon" href="icon-512.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Stamp">
@@ -68,6 +68,10 @@ canvas.art{box-shadow:0 2px 0 var(--rule),0 22px 36px -26px rgba(21,19,15,.55)}
 textarea.field{min-height:96px;resize:vertical}
 .page{width:min(100%,1240px)}
 #trays .chip{font-weight:800}
+.make{display:grid;grid-template-columns:150px 1fr;gap:14px;align-items:center;margin-top:12px;padding:12px;border:1px dashed var(--ink);background:#fffdf6}
+.make[hidden]{display:none}
+.make canvas{width:150px;height:150px;background:#fbf8f0;border:1px solid var(--rule)}
+@media (max-width:520px){.make{grid-template-columns:96px 1fr}.make canvas{width:96px;height:96px}}
 .desk{padding:12px}
 .bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .chips.scroll{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
@@ -96,8 +100,8 @@ canvas.art{cursor:crosshair}
   <div class="specline"><span>Form 87 · the stamp app</span><span>Stamp everything · CC0</span></div>
  </header>
 
- <h1>Stamp<br>Every&shy;thing<em>seventy stamps, one pad</em></h1>
- <p class="lede">Seventy carved stamps in six trays: flowers, office words, passport visas and postmarks, critters, Nouns, marks. Tap to stamp, drag to scatter a trail. Stamp your own photos. Every piece gets a serial, lives in its own link, and goes in your passport. Send it to a friend; it isn't done until they countersign. Add it to your home screen and it works like an app, offline. <b>Free. No cash value.</b></p>
+ <h1>Stamp<br>Every&shy;thing<em>endless stamps, one pad</em></h1>
+ <p class="lede">An endless Make tray (your own words, generated blooms, rosettes, critters, monograms, and any of about 25 million Nouns), plus seventy carved stamps: flowers, office words, passport visas and postmarks, critters, Nouns, marks. Tap to stamp, drag to scatter a trail. Stamp your own photos. Every piece gets a serial, lives in its own link, and goes in your passport. Send it to a friend; it isn't done until they countersign. Add it to your home screen and it works like an app, offline. <b>Free. No cash value.</b></p>
  <p class="line" id="install" style="display:none"></p>
 
  <div class="letter" id="letter" role="status"></div>
@@ -106,6 +110,14 @@ canvas.art{cursor:crosshair}
   <div class="desk-top"><b id="dh">The Stamp Pad</b><span id="count">0 stamps · No. —</span></div>
   <span class="label">Tray</span><div class="chips scroll" id="trays"></div>
   <span class="label">Stamp</span><div class="chips scroll" id="kinds"></div>
+  <div class="make" id="make" hidden>
+   <canvas id="pv" width="240" height="240" aria-label="The next stamp"></canvas>
+   <div class="mk">
+    <div id="wbox"><label class="label" for="wtxt">Your words</label><input class="field" id="wtxt" maxlength="24" value="STAMP EVERYTHING" autocomplete="off"><div class="chips" id="wstyles" style="margin-top:8px"></div></div>
+    <div class="row"><button class="go" id="shuf">Shuffle ∞</button><label class="chip"><input type="checkbox" id="every" checked> new one every press</label></div>
+    <p class="line" id="gname"></p>
+   </div>
+  </div>
   <span class="label">Ink</span><div class="chips scroll" id="inks"></div>
   <span class="label">Sheet</span>
   <div class="bar"><div class="chips" id="sheets"></div><div class="chips" id="shapes"></div><label class="chip file">Your photo<input type="file" id="photo" accept="image/*"></label></div>
@@ -124,6 +136,7 @@ canvas.art{cursor:crosshair}
   <div><span class="t">About 1 in 50</span><div class="n d" style="color:var(--gold)">Perfect impression</div><p>Every carved line solid. Frame it.</p></div>
  </section>
 
+ <script src="nouns-all.js"></script>
  <section class="passport" aria-labelledby="ph"><h2 id="ph">Your passport</h2><p class="line" id="pline">Pieces you keep are filed here, on this device. Each one opens back up from its link.</p><div class="book" id="book"></div></section>
 
  <footer class="foot"><span>Art only, CC0, no cash value. Nouns art from the Nouns DAO, public domain. Office supplies: <a href="../press-type/">press type</a> · <a href="../stamp/">stamp</a> · <a href="../riso/">riso</a> · <a href="../punch-clock/">punch clock</a> · <a href="../label-maker/">label maker</a> · <a href="../triplicate/">triplicate</a> · <a href="../seal/">notary seal</a> · <a href="../adding-machine/">adding machine</a> · <a href="../flowers/">flower stamps</a> · <a href="../stamps/">the stamp app</a></span><span>ON</span></footer>
@@ -282,15 +295,59 @@ Object.keys(CR).forEach(n=>add(n,"Critters",CR[n]));
 Object.keys(MK).forEach(n=>add(n,"Marks",MK[n]));
 const TRAYS=["Flowers","Office","Passport","Critters","Nouns","Marks"];
 
-function face(k,day){const key=k+"|"+(day||0);if(FACE[key])return FACE[key];const c=document.createElement("canvas");c.width=c.height=400;const x=c.getContext("2d");x.fillStyle="#000";x.strokeStyle="#000";LIB[k].draw(x,{d:day||0});return FACE[key]=c;}
+// ===== infinite trays: each generator draws from a seed (or your words), so every stamp is one of a kind and its link rebuilds it =====
+function nounsDecode(hex,ctx,cell,ox,oy,pal){const b=[];for(let i=0;i<hex.length;i+=2)b.push(parseInt(hex.substr(i,2),16));const top=b[1],right=b[2],bottom=b[3],left=b[4];let x=left,y=top;for(let i=5;i<b.length;i+=2){let len=b[i];const c=b[i+1];while(len-->0){if(c){ctx.fillStyle=pal[c];ctx.fillRect(ox+x*cell,oy+y*cell,cell+.4,cell+.4);}x++;if(x>=right){x=left;y++;}}}}
+function anyNoun(seed){const N=globalThis.NOUNS_ALL;if(!N)return null;const r=mulberry(seed);const pick=a=>a[Math.floor(r()*a.length)];return{body:pick(N.bodies),acc:pick(N.accessories),head:pick(N.heads),gl:pick(N.glasses)};}
+function nounName(seed){const n=anyNoun(seed);return n?n.head[0].replace(/-/g," "):"noun";}
+const GEN={
+ Word(x,e){const g=String(e.g||"1~HELLO"),st=+g[0]||0,txt=g.slice(2).toUpperCase().slice(0,24)||"HELLO";x.textAlign="center";x.textBaseline="middle";
+  if(st<3)return word(txt,st)(x,e);
+  if(st===3){x.save();x.translate(200,200);x.rotate(-.18);rrect(x,-190,-70,380,140,6);x.lineWidth=10;x.stroke();fit(x,txt,340,110,"900");x.fillText(txt,0,8);x.restore();return;}
+  if(st===4){x.beginPath();for(let i=0;i<24;i++){const a=i/24*Math.PI*2,r=i%2?150:188;x.lineTo(200+Math.cos(a)*r,200+Math.sin(a)*r);}x.closePath();x.fill();carve(x,()=>{fit(x,txt,220,70,"900");x.fillText(txt,200,206);});return;}
+  if(st===5){fit(x,txt,360,150,"italic 600",'"Bodoni Moda",Georgia,serif');x.fillText(txt,200,196);x.lineWidth=6;x.beginPath();x.moveTo(40,280);x.lineTo(360,280);x.stroke();return;}},
+ Bloom(x,e){const r=mulberry(e.g|0);const layers=1+Math.floor(r()*3),shape=Math.floor(r()*4),cx=200,cy=200;
+  for(let L=0;L<layers;L++){const n=5+Math.floor(r()*18),len=180-L*42-r()*20,w=10+r()*34,off=r()*Math.PI;
+   for(let i=0;i<n;i++){const a=off+i/n*Math.PI*2;if(shape===0)petal(x,cx,cy,a,len,w);else{x.save();x.translate(cx,cy);x.rotate(a);x.beginPath();if(shape===1)x.ellipse(0,-len*.55,w,len*.48,0,0,7);else if(shape===2){x.moveTo(0,0);x.lineTo(w,-len*.7);x.lineTo(0,-len);x.lineTo(-w,-len*.7);x.closePath();}else{x.moveTo(0,0);x.bezierCurveTo(w*1.6,-len*.5,w,-len,0,-len*.82);x.bezierCurveTo(-w,-len,-w*1.6,-len*.5,0,0);}x.fill();x.restore();}}
+   if(L<layers-1)carve(x,()=>{x.lineWidth=3+r()*4;x.beginPath();x.arc(cx,cy,len-36-r()*30,0,7);x.stroke();});}
+  const cr=26+r()*40,cs=Math.floor(r()*3);carve(x,()=>{x.beginPath();x.arc(cx,cy,cr+10,0,7);x.fill();if(r()<.6){x.lineWidth=3;const n=8+Math.floor(r()*20);for(let i=0;i<n;i++){const a=i/n*Math.PI*2;x.beginPath();x.moveTo(cx+Math.cos(a)*(cr+16),cy+Math.sin(a)*(cr+16));x.lineTo(cx+Math.cos(a)*(cr+70+r()*50),cy+Math.sin(a)*(cr+70+r()*50));x.stroke();}}});
+  x.beginPath();x.arc(cx,cy,cr,0,7);x.fill();carve(x,()=>{if(cs===0)for(let i=0;i<40;i++){const a=i*2.4,rr=Math.sqrt(i)*cr/7;x.beginPath();x.arc(cx+Math.cos(a)*rr,cy+Math.sin(a)*rr,2.4,0,7);x.fill();}else if(cs===1){x.lineWidth=3;for(let k=-6;k<=6;k++){x.beginPath();x.moveTo(cx-cr,cy+k*9-cr);x.lineTo(cx+cr,cy+k*9+cr);x.stroke();}}else{x.lineWidth=4;x.beginPath();x.arc(cx,cy,cr*.55,0,7);x.stroke();}});
+  if(r()<.4){x.lineWidth=10;x.lineCap="round";x.beginPath();x.moveTo(cx,cy+cr);x.quadraticCurveTo(cx+40,320,cx+10,398);x.stroke();}},
+ Rosette(x,e){const r=mulberry(e.g|0),k1=3+Math.floor(r()*9),k2=5+Math.floor(r()*13),R=150+r()*30,amp=10+r()*28,lines=6+Math.floor(r()*14);x.lineWidth=1.6+r()*2.2;
+  for(let j=0;j<lines;j++){const rr=R-j*(R*.62/lines),ph=j*.31+r()*.2;x.beginPath();for(let t=0;t<=Math.PI*2+.01;t+=.01){const q=rr+Math.sin(t*k1+ph)*amp*(1-j/lines*.5)+Math.sin(t*k2-ph)*amp*.4;x.lineTo(200+Math.cos(t)*q,200+Math.sin(t)*q);}x.stroke();}
+  ring(x,190,6);if(r()<.6){x.beginPath();x.arc(200,200,44+r()*20,0,7);x.fill();carve(x,()=>{x.textAlign="center";x.textBaseline="middle";x.font='italic 600 46px "Bodoni Moda",Georgia,serif';x.fillText("ON",200,204);});}},
+ Critter(x,e){const r=mulberry(e.g|0),body=Math.floor(r()*4),bw=110+r()*60,bh=100+r()*70,cy=220;
+  x.beginPath();if(body===0)x.arc(200,cy,Math.min(bw,bh)+10,0,7);else if(body===1)x.ellipse(200,cy,bw+20,bh,0,0,7);else if(body===2)x.ellipse(200,cy,bw,bh+30,0,0,7);else{for(let i=0;i<=24;i++){const a=i/24*Math.PI*2,q=1+.12*Math.sin(a*3+r()*6);x.lineTo(200+Math.cos(a)*bw*q,cy+Math.sin(a)*bh*q);}}x.fill();
+  const ears=Math.floor(r()*4);for(const s of[-1,1]){x.beginPath();if(ears===0){x.moveTo(200+s*bw*.4,cy-bh*.7);x.lineTo(200+s*bw*.95,cy-bh-50);x.lineTo(200+s*bw*.9,cy-bh*.3);}else if(ears===1)x.arc(200+s*bw*.7,cy-bh*.8,34,0,7);else if(ears===2)x.ellipse(200+s*bw*.5,cy-bh-30,20,60,s*.3,0,7);else{x.ellipse(200+s*(bw+16),cy,26,70,s*.5,0,7);}x.fill();}
+  if(r()<.5){x.lineWidth=12;x.lineCap="round";for(const s of[-1,1]){x.beginPath();x.moveTo(200+s*bw*.45,cy+bh*.8);x.lineTo(200+s*bw*.5,392);x.stroke();}}
+  const eyes=1+Math.floor(r()*3),es=14+r()*20;carve(x,()=>{for(let i=0;i<eyes;i++){const ex=200+(eyes===1?0:(i/(eyes-1)-.5)*bw*.9);x.beginPath();x.arc(ex,cy-bh*.25,es,0,7);x.fill();}
+   x.lineWidth=8;const m=Math.floor(r()*3);x.beginPath();if(m===0)x.arc(200,cy+bh*.1,bw*.35,.3,Math.PI-.3);else if(m===1){x.moveTo(200-bw*.3,cy+bh*.35);x.lineTo(200,cy+bh*.45);x.lineTo(200+bw*.3,cy+bh*.35);}else x.arc(200,cy+bh*.3,14,0,7);x.stroke();
+   const spots=Math.floor(r()*6);for(let i=0;i<spots;i++){x.beginPath();x.arc(200+(r()-.5)*bw*1.3,cy+bh*.2+r()*bh*.6,6+r()*12,0,7);x.fill();}});
+  for(let i=0;i<eyes;i++){const ex=200+(eyes===1?0:(i/(eyes-1)-.5)*bw*.9);x.beginPath();x.arc(ex+es*.25,cy-bh*.25,es*.45,0,7);x.fill();}},
+ Noun(x,e){const n=anyNoun(e.g|0);if(!n){x.font='900 60px "Inter Tight",Arial';x.textAlign="center";x.fillText("NOUN",200,210);return;}
+  const c=document.createElement("canvas");c.width=c.height=320;const cx=c.getContext("2d"),pal=globalThis.NOUNS_ALL.palette.map(p=>p?"#"+p.replace("#",""):"");[n.body,n.acc,n.head,n.gl].forEach(t=>nounsDecode(t[1],cx,10,0,0,pal));
+  const d=cx.getImageData(0,0,320,320).data,cell=11.5;for(let j=0;j<32;j++)for(let i=0;i<32;i++){const k=((j*10+5)*320+(i*10+5))*4,a=d[k+3]/255;if(a<.1)continue;const lum=(.299*d[k]+.587*d[k+1]+.114*d[k+2])/255;x.globalAlpha=a*(lum<.16?1:lum>.92?.22:.95-lum*.62);x.fillRect(16+i*cell,8+j*cell,cell+.5,cell+.5);}x.globalAlpha=1;},
+ Monogram(x,e){const r=mulberry(e.g|0),L="ABCDEFGHIJKLMNOPRSTW",a=L[Math.floor(r()*L.length)],b=L[Math.floor(r()*L.length)],sh=Math.floor(r()*3);x.textAlign="center";x.textBaseline="middle";
+  if(sh===0){x.beginPath();x.moveTo(200,20);x.lineTo(370,80);x.lineTo(350,260);x.lineTo(200,385);x.lineTo(50,260);x.lineTo(30,80);x.closePath();x.lineWidth=12;x.stroke();}else if(sh===1){ring(x,184,12);for(let i=0;i<36;i++){const t=i/36*Math.PI*2;x.beginPath();x.arc(200+Math.cos(t)*160,200+Math.sin(t)*160,6,0,7);x.fill();}}else{x.beginPath();for(let i=0;i<16;i++){const t=i/16*Math.PI*2,q=i%2?150:190;x.lineTo(200+Math.cos(t)*q,200+Math.sin(t)*q);}x.closePath();x.lineWidth=10;x.stroke();}
+  x.font='italic 600 150px "Bodoni Moda",Georgia,serif';x.fillText(a,150,190);x.fillText(b,250,230);x.lineWidth=5;x.beginPath();x.moveTo(110,300);x.lineTo(290,300);x.stroke();}
+};
+const GENS=["Word","Bloom","Rosette","Critter","Noun","Monogram"];
+GENS.forEach(n=>LIB.push({n:"∞ "+n,tray:"Make",gen:n,draw:(x,e)=>GEN[n](x,e)}));
+TRAYS.unshift("Make");
+
+
+let faceN=0;function face(k,day,g){const key=k+"|"+(day||0)+"|"+(g==null?"":g);if(FACE[key])return FACE[key];if(++faceN>400){for(const kk in FACE)delete FACE[kk];faceN=0;}const c=document.createElement("canvas");c.width=c.height=400;const x=c.getContext("2d");x.fillStyle="#000";x.strokeStyle="#000";LIB[k].draw(x,{d:day||0,g});return FACE[key]=c;}
 const today=()=>Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5);
 // ---- the record: every press is a line in the log, so a piece can be rebuilt from its link ----
+let gseed=freshSeed(),wstyle=1;
+function curG(){const gen=LIB[pick.kind].gen;if(gen==="Word")return wstyle+"~"+(($("wtxt").value||"HELLO").toUpperCase().replace(/[^A-Z0-9 .,!?&#@'\-]/g,"").slice(0,24).trim()||"HELLO");return gseed;}
+function preview(){const s=LIB[pick.kind];if(!s||!s.gen)return;$("wbox").style.display=s.gen==="Word"?"block":"none";const pv=$("pv").getContext("2d");pv.clearRect(0,0,240,240);const t=document.createElement("canvas");t.width=t.height=400;const tx=t.getContext("2d");tx.drawImage(face(pick.kind,today(),curG()),0,0);tx.globalCompositeOperation="source-in";tx.fillStyle=INKS[pick.ink][1]==="#f6f1e4"?"#1a1814":INKS[pick.ink][1];tx.fillRect(0,0,400,400);pv.drawImage(t,10,10,220,220);
+ $("gname").textContent=s.gen==="Word"?"Any words, six frames.":s.gen==="Noun"?"Noun No. "+gseed.toString(36)+" · "+nounName(gseed)+" head · one of about 25 million.":s.gen+" No. "+gseed.toString(36)+" · one of a kind.";}
 let log=[],serial=0,sheetBase=null,photo=null,counter=null;
 function mkSheet(){const c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");
  if(photo){const s=Math.max(W/photo.width,H/photo.height);x.drawImage(photo,(W-photo.width*s)/2,(H-photo.height*s)/2,photo.width*s,photo.height*s);}
  else{x.drawImage(paper(W,H,serial||7,SHEETS[pick.sheet][1]),0,0);const dark=pick.sheet===3;x.fillStyle=dark?"rgba(246,241,228,.75)":"rgba(21,19,15,.8)";x.font='600 28px "IBM Plex Mono",monospace';x.fillText("OFFICE NOUN · STAMP SHEET",90,100);const f="FORM 87 · No. "+String(serial).padStart(6,"0");x.fillText(f,W-90-x.measureText(f).width,100);x.fillRect(90,118,W-180,4);x.font='500 22px "IBM Plex Mono",monospace';x.fillText("CC0 · NO CASH VALUE · STAMPED BY HAND",90,H-64);}
  return c;}
-function stampFace(e,rnd){const f=face(e.k,e.d),S=400,c=document.createElement("canvas");c.width=c.height=S;const x=c.getContext("2d");x.drawImage(f,0,0);
+function stampFace(e,rnd){const f=face(e.k,e.d,e.g),S=400,c=document.createElement("canvas");c.width=c.height=S;const x=c.getContext("2d");x.drawImage(f,0,0);
  if(!e.perfect){x.globalCompositeOperation="destination-out";const side=rnd()*Math.PI*2,pr=.22+rnd()*.35;for(let n=0;n<1400;n++){const px=rnd()*S,py=rnd()*S,edge=((px-200)*Math.cos(side)+(py-200)*Math.sin(side))/200;if(rnd()<Math.max(0,edge)*pr+.04){x.globalAlpha=.4+rnd()*.6;x.beginPath();x.arc(px,py,1+rnd()*4,0,7);x.fill();}}x.globalAlpha=1;}
  return c;}
 function inked(m,col,alpha,col2){const c=document.createElement("canvas");c.width=m.width;c.height=m.height;const x=c.getContext("2d");x.drawImage(m,0,0);x.globalCompositeOperation="source-in";if(col2){const gr=x.createLinearGradient(0,0,c.width,c.height);gr.addColorStop(.15,col);gr.addColorStop(.85,col2);x.fillStyle=gr;}else x.fillStyle=col;x.globalAlpha=alpha;x.fillRect(0,0,c.width,c.height);return c;}
@@ -305,8 +362,8 @@ function fresh(keepSerial){if(!keepSerial)serial=freshSeed()%1000000;log=[];coun
 let drag=null;
 function toCanvas(ev){const r=cv.getBoundingClientRect();return[(ev.clientX-r.left)*W/r.width,(ev.clientY-r.top)*H/r.height];}
 function press(x,y,ang,ev,quiet){if(log.length>=600){$("verdict").textContent="Sheet's full.";return;}
- const s=+$("size").value*(quiet?.6+Math.random()*.5:1);const e={k:pick.kind,d:today(),i:pick.ink,x:Math.round(x),y:Math.round(y),s:Math.round(s),r:Math.round(((ang!=null?ang:(Math.random()-.5)*.6))*100)/100,seed:freshSeed()};
- put(e);log.push(e);status();
+ const s=+$("size").value*(quiet?.6+Math.random()*.5:1);const gen=LIB[pick.kind].gen;const e={k:pick.kind,d:today(),g:gen?curG():undefined,i:pick.ink,x:Math.round(x),y:Math.round(y),s:Math.round(s),r:Math.round(((ang!=null?ang:(Math.random()-.5)*.6))*100)/100,seed:freshSeed()};
+ put(e);log.push(e);status();if(gen&&gen!=="Word"&&$("every").checked){gseed=freshSeed();preview();}
  if(!quiet||Math.random()<.35){SFX.thunk(0,quiet?.35:.9);SFX.click(0,.7);}
  const say=e.perfect?"Perfect impression.":e.dbl?"Double strike.":e.split?"Split fountain.":LIB[e.k].n.charAt(0)+LIB[e.k].n.slice(1).toLowerCase()+".";
  $("verdict").textContent=say;$("line").textContent=e.perfect?"Every carved line solid. About 1 in 50.":e.dbl?"Your hand bounced. About 1 in 12.":e.split?INKS[e.i][0]+" into "+INKS[(e.i+3)%INKS.length][0].toLowerCase()+". About 1 in 30.":"Stamp "+log.length+" on sheet "+String(serial).padStart(6,"0")+".";
@@ -318,8 +375,10 @@ cv.addEventListener("pointermove",ev=>{if(!drag)return;const[x,y]=toCanvas(ev);c
 function chips(box,items,key,render,after){items.forEach((it,i)=>{const b=document.createElement("button");b.className="chip";b.type="button";render(b,it,i);b.setAttribute("aria-pressed",String(i===pick[key]));b.addEventListener("click",()=>{pick[key]=i;[...box.children].forEach((c,j)=>c.setAttribute("aria-pressed",String(j===i)));SFX.click(0,1+i*.05);if(after)after(i);});box.appendChild(b);});}
 // ---- links: the whole piece in the address ----
 const b36=n=>Math.round(n).toString(36);
-function encode(){return"v2."+b36(serial)+"."+(pick.sheet+pick.shape*10)+"."+log.map(e=>[b36(e.k),b36(e.d),e.i,b36(e.x),b36(e.y),b36(e.s),b36(Math.round(e.r*100)+1000),b36(e.seed)].join("-")).join("_")+(counter?".c-"+encodeURIComponent(counter.name)+"-"+b36(counter.t)+"-"+b36(counter.seed):"");}
-function decode(h){try{const p=h.split(".");if(p[0]!=="v2")return null;const out={serial:parseInt(p[1],36),sheet:(+p[2])%10,shape:Math.floor(+p[2]/10),log:[],counter:null};if(p[3])out.log=p[3].split("_").map(s=>{const q=s.split("-");return{k:parseInt(q[0],36),d:parseInt(q[1],36),i:+q[2],x:parseInt(q[3],36),y:parseInt(q[4],36),s:parseInt(q[5],36),r:(parseInt(q[6],36)-1000)/100,seed:parseInt(q[7],36)};}).filter(e=>LIB[e.k]&&INKS[e.i]);if(p[4]&&p[4].startsWith("c-")){const q=p[4].slice(2).split("-");out.counter={name:decodeURIComponent(q[0]).slice(0,24),t:parseInt(q[1],36),seed:parseInt(q[2],36)};}return out;}catch(e){return null;}}
+function gesc(g){return encodeURIComponent(String(g)).replace(/-/g,"%2D").replace(/_/g,"%5F").replace(/\./g,"%2E").replace(/~/g,"%7E");}
+function gun(s){try{const v=decodeURIComponent(s);return /^\d+$/.test(v)?+v:v;}catch(e){return undefined;}}
+function encode(){return"v2."+b36(serial)+"."+(pick.sheet+pick.shape*10)+"."+log.map(e=>[b36(e.k),b36(e.d),e.i,b36(e.x),b36(e.y),b36(e.s),b36(Math.round(e.r*100)+1000),b36(e.seed)].concat(e.g!=null?[gesc(e.g)]:[]).join("-")).join("_")+(counter?".c-"+encodeURIComponent(counter.name)+"-"+b36(counter.t)+"-"+b36(counter.seed):"");}
+function decode(h){try{const p=h.split(".");if(p[0]!=="v2")return null;const out={serial:parseInt(p[1],36),sheet:(+p[2])%10,shape:Math.floor(+p[2]/10),log:[],counter:null};if(p[3])out.log=p[3].split("_").map(s=>{const q=s.split("-");return{k:parseInt(q[0],36),d:parseInt(q[1],36),i:+q[2],x:parseInt(q[3],36),y:parseInt(q[4],36),s:parseInt(q[5],36),r:(parseInt(q[6],36)-1000)/100,seed:parseInt(q[7],36),g:q[8]!=null?gun(q[8]):undefined};}).filter(e=>LIB[e.k]&&INKS[e.i]);if(p[4]&&p[4].startsWith("c-")){const q=p[4].slice(2).split("-");out.counter={name:decodeURIComponent(q[0]).slice(0,24),t:parseInt(q[1],36),seed:parseInt(q[2],36)};}return out;}catch(e){return null;}}
 function link(){return location.origin+location.pathname+"#"+encode();}
 // ---- countersign: a friend's seal, with the time it was received ----
 function drawCounter(){const c=counter,r=mulberry(c.seed),x=W-330,y=H-300;g.save();g.translate(x,y);g.rotate(-.12+r()*.1);g.globalCompositeOperation=pick.sheet===3&&!photo?"source-over":"multiply";const col=pick.sheet===3&&!photo?"#f6f1e4":"#1f3fae";g.strokeStyle=col;g.fillStyle=col;g.globalAlpha=.88;
@@ -339,7 +398,7 @@ function keep(){if(!log.length){$("verdict").textContent="Stamp something first.
  SFX.thunk(0,1.2);SFX.bell(.15);FX.burst(...FX.at($("keep")),"FILED!","#1d6b46",true);FX.buzz([20,40,30]);
  $("verdict").textContent="Filed in your passport.";$("line").textContent=photo?"Photo pieces stay on this device only. The link carries stamps on paper.":"No. "+String(serial).padStart(6,"0")+", "+log.length+" stamps. Its link rebuilds it exactly.";}
 // ---- wiring ----
-function kindChips(){const box=$("kinds");box.textContent="";const tray=TRAYS[pick.tray];LIB.forEach((s,i)=>{if(s.tray!==tray)return;const b=document.createElement("button");b.className="chip";b.type="button";const c=document.createElement("canvas");c.width=c.height=52;b.appendChild(c);b.appendChild(document.createTextNode(s.n.replace(/ post$/," postmark")));c.getContext("2d").drawImage(face(i,today()),0,0,52,52);b.setAttribute("aria-pressed",String(i===pick.kind));b.addEventListener("click",()=>{pick.kind=i;[...box.children].forEach(c=>c.setAttribute("aria-pressed","false"));b.setAttribute("aria-pressed","true");SFX.click(0,1.1);});box.appendChild(b);});}
+function kindChips(){const box=$("kinds");box.textContent="";const tray=TRAYS[pick.tray];$("make").hidden=tray!=="Make";LIB.forEach((s,i)=>{if(s.tray!==tray)return;const b=document.createElement("button");b.className="chip";b.type="button";const c=document.createElement("canvas");c.width=c.height=52;b.appendChild(c);b.appendChild(document.createTextNode(s.n.replace(/ post$/," postmark")));c.getContext("2d").drawImage(face(i,today(),s.gen?(s.gen==="Word"?"4~ON":7):undefined),0,0,52,52);b.setAttribute("aria-pressed",String(i===pick.kind));b.addEventListener("click",()=>{pick.kind=i;[...box.children].forEach(c=>c.setAttribute("aria-pressed","false"));b.setAttribute("aria-pressed","true");SFX.click(0,1.1);preview();});box.appendChild(b);});preview();}
 chips($("inks"),INKS,"ink",(b,k)=>{const d=document.createElement("span");d.className="dot";d.style.background=k[1];b.appendChild(d);b.appendChild(document.createTextNode(k[0]));});
 chips($("trays"),TRAYS,"tray",(b,t)=>{b.textContent=t;},()=>{const first=LIB.findIndex(s=>s.tray===TRAYS[pick.tray]);pick.kind=first;kindChips();});
 chips($("shapes"),SHAPES,"shape",(b,s)=>{b.textContent=s[0];},()=>{photo=null;setSize(SHAPES[pick.shape][1],SHAPES[pick.shape][2]);sheetBase=mkSheet();redraw();});
@@ -367,6 +426,10 @@ function loadFromHash(){const d=location.hash.length>4?decode(location.hash.slic
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);}
 addEventListener("hashchange",()=>{if(loadFromHash())scrollTo({top:0,behavior:FX.calm?"auto":"smooth"});});
 Promise.all([fontsReady(),allLoaded()]).then(()=>{kindChips();if(!loadFromHash())fresh();book();});
+chips($("wstyles"),["Box","Oval","Seal","Slant","Burst","Script"],"wst",(b,t)=>{b.textContent=t;},i=>{wstyle=i;preview();});[...$("wstyles").children].forEach((c,j)=>c.setAttribute("aria-pressed",String(j===1)));
+$("wtxt").addEventListener("input",preview);
+$("shuf").addEventListener("click",ev=>{wake();gseed=freshSeed();if(LIB[pick.kind].gen==="Word"){wstyle=(wstyle+1)%6;[...$("wstyles").children].forEach((c,j)=>c.setAttribute("aria-pressed",String(j===wstyle)));}preview();SFX.ratchet(5);SFX.click(.12,1.3);FX.burst(...FX.at($("shuf"),ev),"NEW!","#5b2a86");});
+$("inks").addEventListener("click",()=>setTimeout(preview,0));
 $("share").addEventListener("click",async ev=>{if(!log.length&&!photo){$("verdict").textContent="Stamp something first.";return;}cv.toBlob(async b=>{if(!b)return;const f=new File([b],"stamp-"+String(serial).padStart(6,"0")+".png",{type:"image/png"});try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:"Stamped"});$("verdict").textContent="Shared.";SFX.chime();return;}}catch(e){return;}savePNG(cv,f.name);$("verdict").textContent="Saved.";},"image/png");});
 let deferred=null;addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferred=e;const p=$("install");p.style.display="block";p.innerHTML='<button class="ghost" id="inst">Install the stamp app</button>';$("inst").addEventListener("click",()=>{deferred.prompt();deferred=null;p.style.display="none";});});
 if(/iPhone|iPad/.test(navigator.userAgent)&&!navigator.standalone){const p=$("install");p.style.display="block";p.textContent="On iPhone: Share, then Add to Home Screen, and it opens like an app.";}
