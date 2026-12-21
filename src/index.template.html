@@ -41,6 +41,8 @@
         <p class="trait-line" data-trait-line>{{TRAIT_LINE}}</p>
       </header>
 
+{{COIN_CALLOUT}}
+
       <section class="noun-gallery" aria-labelledby="gallery-title">
         <div class="gallery-inner">
           <h2 class="gallery-title" id="gallery-title">The office so far.</h2>
@@ -84,6 +86,8 @@
       <span aria-hidden="true">·</span>
       <a href="{{DAO_HREF}}">the office dao</a>
       <span aria-hidden="true">·</span>
+      <a href="{{DESK_HREF}}">the coin</a>
+      <span aria-hidden="true">·</span>
       <a href="{{BADGE_HREF}}">badge lookup</a>
       <span aria-hidden="true">·</span>
       <a href="{{ASSET_PREFIX}}/loom/">the board</a>
@@ -103,6 +107,36 @@
     <script src="{{ASSET_PREFIX}}/kit/tezos-desk.js"></script>
     <script>
       (() => {
+        const copyBtn = document.querySelector("[data-copy-mint]");
+        if (copyBtn) {
+          const status = document.querySelector("[data-copy-status]");
+          let timer = null;
+          copyBtn.addEventListener("click", async () => {
+            const mint = copyBtn.dataset.copyMint;
+            try {
+              await navigator.clipboard.writeText(mint);
+              copyBtn.textContent = "copied";
+              if (status) status.textContent = "CA copied to clipboard.";
+            } catch {
+              const code = document.querySelector("[data-home-mint]");
+              if (code && window.getSelection) {
+                const range = document.createRange();
+                range.selectNodeContents(code);
+                const sel = window.getSelection();
+                sel.removeAllRanges();
+                sel.addRange(range);
+              }
+              copyBtn.textContent = "selected";
+              if (status) status.textContent = "CA selected — press copy.";
+            }
+            clearTimeout(timer);
+            timer = setTimeout(() => {
+              copyBtn.textContent = "copy ca";
+              if (status) status.textContent = "";
+            }, 2200);
+          });
+        }
+
         const prefix = "{{ASSET_PREFIX}}";
         const line = document.querySelector("[data-day-count]");
         const hero = document.querySelector("[data-office-noun]");

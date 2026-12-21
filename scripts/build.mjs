@@ -2,7 +2,7 @@ import { cp, mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { createCanvas, svgToGrid } from "./png.mjs";
-import { renderCharterPage, renderDeskPage } from "./desk-pages.mjs";
+import { renderCharterPage, renderDeskPage, renderHomeDeskCallout } from "./desk-pages.mjs";
 import { buildDiscovery } from "./discovery.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -217,9 +217,11 @@ try {
 }
 const NAV_DOT = '\n      <span aria-hidden="true">·</span>\n      ';
 const navExtra = dashboardTemplate === null ? "" : `${NAV_DOT}<a href="../dashboard/index.html">dashboard</a>`;
-const renderPage = (assetPrefix, kitHref, todayHref, orgHref, daoHref, dashboardHref, badgeHref) =>
+const renderPage = (assetPrefix, kitHref, todayHref, orgHref, daoHref, dashboardHref, badgeHref, deskHref) =>
   template
     .replaceAll("{{DAO_HREF}}", daoHref)
+    .replaceAll("{{DESK_HREF}}", deskHref)
+    .replaceAll("{{COIN_CALLOUT}}", () => renderHomeDeskCallout(config.desk ?? {}, deskHref))
     .replaceAll("{{BADGE_HREF}}", badgeHref)
     .replaceAll("{{DASHBOARD_LINK}}", dashboardTemplate === null ? "" : `${NAV_DOT}<a href="${dashboardHref}">dashboard</a>`)
     .replaceAll("{{ASSET_PREFIX}}", assetPrefix)
@@ -502,8 +504,8 @@ if (dashboardTemplate !== null) {
 await rm(distDir, { force: true, recursive: true });
 await mkdir(distDir, { recursive: true });
 await cp(publicDir, distDir, { recursive: true });
-await writeFile(path.join(root, "index.html"), renderPage("./public", "./public/kit/index.html", "./public/today/index.html", "./public/org/index.html", "./public/dao/index.html", "./public/dashboard/index.html", "./public/badge/index.html"));
-await writeFile(path.join(distDir, "index.html"), renderPage(".", "./kit/", "./today/", "./org/", "./dao/", "./dashboard/", "./badge/"));
+await writeFile(path.join(root, "index.html"), renderPage("./public", "./public/kit/index.html", "./public/today/index.html", "./public/org/index.html", "./public/dao/index.html", "./public/dashboard/index.html", "./public/badge/index.html", "./public/desk/index.html"));
+await writeFile(path.join(distDir, "index.html"), renderPage(".", "./kit/", "./today/", "./org/", "./dao/", "./dashboard/", "./badge/", "./desk/"));
 await buildDiscovery(distDir, config.siteUrl);
 
 console.log(`Day ${today}: ${noun.description}.`);

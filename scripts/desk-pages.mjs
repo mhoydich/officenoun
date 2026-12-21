@@ -43,7 +43,7 @@ export function renderDeskStatus(deskInput) {
     ? [
         `        <p>issued. ${esc(desk.ticker)} on solana.</p>`,
         `        <p>address: <code data-desk-mint>${esc(desk.mint)}</code></p>`,
-        `        <p><a href="https://pump.fun/coin/${esc(desk.mint)}" rel="noopener noreferrer">${esc(desk.ticker)} on pump.fun</a></p>`,
+        `        <p><a href="https://pump.fun/coin/${esc(desk.mint)}" rel="noopener noreferrer">${esc(desk.ticker)} on pump.fun</a> · <a href="https://solscan.io/token/${esc(desk.mint)}" rel="noopener noreferrer">solscan</a> · <a href="https://dexscreener.com/solana/${esc(desk.mint)}" rel="noopener noreferrer">dexscreener</a></p>`,
         "        <p>check the address here against the one on the x account before you do anything. if they differ, it is not this coin.</p>"
       ]
     : [
@@ -51,6 +51,37 @@ export function renderDeskStatus(deskInput) {
         `        <p>nothing has been issued. any coin claiming to be ${esc(desk.ticker)} or ${esc(desk.name)} is not this one until the address appears here and on the x account.</p>`
       ];
   return { issued, html: status.join("\n") };
+}
+
+export function renderHomeDeskCallout(deskInput, deskHref = "./desk/") {
+  const desk = normalizeDesk(deskInput);
+  if (desk.mint === "") return "";
+  const mint = esc(desk.mint);
+  const ticker = esc(desk.ticker);
+  const href = esc(deskHref);
+  return [
+    '      <section class="coin-callout" aria-labelledby="coin-callout-title">',
+    '        <div class="coin-callout-card">',
+    '          <div class="coin-callout-head">',
+    '            <span class="coin-callout-badge"><span class="coin-callout-dot" aria-hidden="true"></span>official ca · solana</span>',
+    `            <span class="coin-callout-meta">graduated on pump.fun · nov 12, 2026</span>`,
+    "          </div>",
+    `          <h2 class="coin-callout-title" id="coin-callout-title">$${ticker} — the only official office noun mint.</h2>`,
+    '          <div class="coin-callout-ca">',
+    `            <code data-home-mint>${mint}</code>`,
+    `            <button type="button" class="coin-copy-btn" data-copy-mint="${mint}">copy ca</button>`,
+    '            <span class="coin-copy-status" data-copy-status role="status" aria-live="polite"></span>',
+    "          </div>",
+    '          <div class="coin-callout-actions">',
+    `            <a class="coin-btn coin-btn-primary" href="https://pump.fun/coin/${mint}" rel="noopener noreferrer">view on pump.fun</a>`,
+    `            <a class="coin-btn" href="https://dexscreener.com/solana/${mint}" rel="noopener noreferrer">dexscreener</a>`,
+    `            <a class="coin-btn" href="https://solscan.io/token/${mint}" rel="noopener noreferrer">solscan</a>`,
+    `            <a class="coin-btn" href="${href}">facts &amp; risk</a>`,
+    "          </div>",
+    `          <p class="coin-callout-note">verify this address matches <a href="https://x.com/officenoun" rel="noopener noreferrer">x.com/officenoun</a> — any other $${ticker} is a clone. memecoin, no promise of value; tezos art is separate.</p>`,
+    "        </div>",
+    "      </section>"
+  ].join("\n");
 }
 
 export function renderDeskFacts(deskInput) {
@@ -92,10 +123,14 @@ export function renderCharterCaps(charterInput) {
 
 export function renderDeskPage(template, deskInput, navExtra = "") {
   const desk = normalizeDesk(deskInput);
-  const { html } = renderDeskStatus(desk);
+  const { issued, html } = renderDeskStatus(desk);
+  const ogDesc = issued
+    ? `${desk.ticker} on solana. official mint, pump.fun link, plain facts and risk.`
+    : "another day at the office. one noun a day at a desk. a possible coin. nothing issued.";
   return template
     .replaceAll("{{DESK_NAME}}", esc(desk.name))
     .replaceAll("{{DESK_TICKER}}", esc(desk.ticker))
+    .replaceAll("{{DESK_OG_DESC}}", esc(ogDesc))
     .replaceAll("{{DESK_STATUS}}", () => html)
     .replaceAll("{{DESK_FACTS}}", () => renderDeskFacts(desk))
     .replaceAll("{{NAV_EXTRA}}", navExtra);

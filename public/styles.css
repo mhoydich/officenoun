@@ -126,6 +126,151 @@ a:focus-visible {
   text-align: center;
 }
 
+/* homepage pump.fun / official CA callout */
+.coin-callout {
+  padding: 0 1.25rem 2.8rem;
+  background: var(--cool);
+}
+
+.coin-callout-card {
+  width: min(100%, 720px);
+  margin: 0 auto;
+  padding: 1.25rem 1.35rem;
+  background: var(--paper);
+  border: 4px solid var(--ink);
+  box-shadow: 6px 6px 0 var(--ink);
+}
+
+.coin-callout-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.9rem;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.55rem;
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.coin-callout-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.coin-callout-dot {
+  width: 0.55rem;
+  height: 0.55rem;
+  background: #d23c1e;
+  border: 1px solid var(--ink);
+}
+
+.coin-callout-meta {
+  color: var(--muted-ink);
+}
+
+.coin-callout-title {
+  margin: 0 0 0.8rem;
+  font-size: clamp(0.95rem, 2.2vw, 1.08rem);
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+}
+
+.coin-callout-ca {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  margin-bottom: 0.85rem;
+  padding: 0.55rem 0.7rem;
+  background: rgba(23, 23, 27, 0.06);
+  border: 1px solid var(--paper-line);
+}
+
+.coin-callout-ca code {
+  flex: 1 1 240px;
+  font-size: 0.82rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
+.coin-copy-btn {
+  padding: 0.3rem 0.65rem;
+  color: var(--ink);
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.coin-copy-btn:hover {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.coin-copy-btn:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.coin-copy-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.coin-callout-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.coin-btn {
+  display: inline-block;
+  padding: 0.35rem 0.75rem;
+  color: var(--ink);
+  background: transparent;
+  border: 2px solid var(--ink);
+  font-size: 0.78rem;
+  font-weight: 700;
+  line-height: 1.3;
+  text-decoration: none;
+}
+
+.coin-btn:hover {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.coin-btn-primary {
+  color: var(--paper);
+  background: var(--ink);
+}
+
+.coin-btn-primary:hover {
+  background: var(--desk-edge);
+  border-color: var(--desk-edge);
+}
+
+.coin-callout-note {
+  margin: 0;
+  color: var(--muted-ink);
+  font-size: 0.76rem;
+  line-height: 1.5;
+}
+
 .noun-gallery {
   padding: 2rem 1.25rem 2.4rem;
   background: var(--paper);

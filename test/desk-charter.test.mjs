@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { renderCharterPage, renderDeskPage, normalizeDesk } from "../scripts/desk-pages.mjs";
+import { renderCharterPage, renderDeskPage, renderHomeDeskCallout, normalizeDesk } from "../scripts/desk-pages.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const deskTemplate = await readFile(path.join(root, "src/desk.template.html"), "utf8");
@@ -27,11 +27,25 @@ test("desk issued: address and pump.fun link, same plain facts", () => {
   const html = renderDeskPage(deskTemplate, { mint: MINT, fees_to: "the desk wallet", desk_sells: "never" });
   assert.match(html, new RegExp(`<code data-desk-mint>${MINT}</code>`));
   assert.match(html, new RegExp(`href="https://pump\\.fun/coin/${MINT}"`));
+  assert.match(html, new RegExp(`href="https://solscan\\.io/token/${MINT}"`));
+  assert.match(html, new RegExp(`href="https://dexscreener\\.com/solana/${MINT}"`));
   assert.doesNotMatch(html, /nothing has been issued/);
   assert.match(html, /data-desk-fees>the desk wallet</);
   assert.match(html, /data-desk-sells>never</);
   assert.match(html, /most memecoins go to zero/);
   assert.match(html, /another day at the office\. one noun a day at a desk\. cc0\. officenoun\.xyz/);
+});
+
+test("home desk callout renders CA, copy button and links when issued, empty when not", () => {
+  assert.equal(renderHomeDeskCallout({ mint: "" }), "");
+  const html = renderHomeDeskCallout({ mint: MINT, ticker: "OFFICENOUN" }, "./desk/");
+  assert.match(html, new RegExp(`<code data-home-mint>${MINT}</code>`));
+  assert.match(html, new RegExp(`data-copy-mint="${MINT}"`));
+  assert.match(html, new RegExp(`href="https://pump\\.fun/coin/${MINT}"`));
+  assert.match(html, new RegExp(`href="https://dexscreener\\.com/solana/${MINT}"`));
+  assert.match(html, new RegExp(`href="https://solscan\\.io/token/${MINT}"`));
+  assert.match(html, /href="\.\/desk\/"/);
+  assert.match(html, /clone/);
 });
 
 test("desk always has risk note and og tags", () => {
