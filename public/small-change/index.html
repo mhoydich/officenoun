@@ -1,0 +1,538 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Office Noun · Small Change (CC0 Art Series)</title>
+  <meta name="description" content="Office Noun Small Change: a CC0 paper-money play art series. View plates, inspect print-at-home desk sheets, and read source and rights notes." />
+  <style>
+    :root {
+      --ink: #1d1d1f;
+      --muted: #5c5c61;
+      --soft: #86868b;
+      --bg: #faf9f6;
+      --surface: #ffffff;
+      --surface-alt: #f2f0ea;
+      --line: #dedbd2;
+      --warm: #9e512d;
+      --warm-soft: rgba(158, 81, 45, 0.11);
+      --ok: #1d6f47;
+      --ok-soft: rgba(29, 111, 71, 0.12);
+      --radius: 20px;
+      --radius-sm: 12px;
+      --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", "Inter", "Segoe UI", Roboto, Arial, sans-serif;
+      --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+      --shadow: 0 1px 0 rgba(0, 0, 0, 0.04), 0 12px 30px rgba(29, 29, 31, 0.06);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --ink: #f5f4f0; --muted: #a6a5ac; --soft: #77767e; --bg: #111113;
+        --surface: #1a1a1e; --surface-alt: #232329; --line: #31313a;
+        --warm: #eca274; --warm-soft: rgba(236, 162, 116, 0.14);
+        --ok: #5cd094; --ok-soft: rgba(92, 208, 148, 0.14);
+        --shadow: 0 1px 0 rgba(255, 255, 255, 0.04), 0 12px 30px rgba(0, 0, 0, 0.45);
+      }
+    }
+    :root[data-theme="dark"] {
+      --ink: #f5f4f0; --muted: #a6a5ac; --soft: #77767e; --bg: #111113;
+      --surface: #1a1a1e; --surface-alt: #232329; --line: #31313a;
+      --warm: #eca274; --warm-soft: rgba(236, 162, 116, 0.14);
+      --ok: #5cd094; --ok-soft: rgba(92, 208, 148, 0.14);
+      --shadow: 0 1px 0 rgba(255, 255, 255, 0.04), 0 12px 30px rgba(0, 0, 0, 0.45);
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; background: var(--bg); color: var(--ink);
+      font-family: var(--font); font-size: 16px; line-height: 1.5;
+      letter-spacing: -0.015em; -webkit-font-smoothing: antialiased; overflow-x: hidden;
+    }
+    .wrap { max-width: 980px; margin: 0 auto; padding: 0 20px; }
+
+    .topbar {
+      position: sticky; top: 0; z-index: 20;
+      background: color-mix(in srgb, var(--bg) 86%, transparent);
+      backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--line);
+    }
+    .topbar-inner {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; min-height: 56px; flex-wrap: wrap; padding: 6px 0;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 15px; color: var(--ink); text-decoration: none; }
+    .brand-mark {
+      width: 26px; height: 26px; border-radius: 7px; background: var(--surface-alt);
+      border: 1px solid var(--line); display: grid; place-items: center;
+      font-family: var(--mono); font-size: 11px; font-weight: 700; color: var(--warm);
+    }
+    .nav { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+    .nav a { font-size: 13px; color: var(--muted); text-decoration: none; font-weight: 500; }
+    .nav a:hover { color: var(--ink); text-decoration: underline; }
+    .pill-btn {
+      min-height: 36px; padding: 0 13px; border-radius: 999px; border: 1px solid var(--line);
+      background: var(--surface); color: var(--ink); font-family: var(--mono);
+      font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .pill-btn:hover { background: var(--surface-alt); }
+    .pill-btn.primary { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+
+    .pill-tag {
+      display: inline-flex; align-items: center; padding: 2px 9px; border-radius: 999px;
+      font-family: var(--mono); font-size: 11px; font-weight: 700; letter-spacing: 0.03em; text-transform: uppercase;
+    }
+    .pill-warm { background: var(--warm-soft); color: var(--warm); }
+    .pill-ok { background: var(--ok-soft); color: var(--ok); }
+    .pill-neutral { background: var(--surface-alt); color: var(--muted); border: 1px solid var(--line); }
+
+    .hero { padding: clamp(38px, 6.5vw, 72px) 0 28px; }
+    .eyebrow { margin: 0 0 10px; color: var(--warm); font-size: 14px; font-weight: 700; }
+    h1 { margin: 0 0 14px; font-size: clamp(36px, 7vw, 64px); line-height: 1.04; letter-spacing: -0.035em; }
+    .soft { color: var(--soft); }
+    .lede { max-width: 680px; margin: 0; font-size: clamp(17px, 2vw, 20px); color: var(--muted); line-height: 1.45; }
+
+    section { padding: 26px 0; }
+    .section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+    h2 { margin: 0; font-size: clamp(22px, 3.2vw, 30px); letter-spacing: -0.025em; }
+
+    .featured-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; }
+    .featured-grid { display: grid; grid-template-columns: 1.25fr 0.95fr; }
+    @media (max-width: 780px) { .featured-grid { grid-template-columns: 1fr; } }
+
+    .art-stage {
+      background: var(--surface-alt); padding: 24px; display: flex; flex-direction: column;
+      justify-content: center; gap: 14px; border-right: 1px solid var(--line);
+    }
+    @media (max-width: 780px) { .art-stage { border-right: 0; border-bottom: 1px solid var(--line); padding: 18px; } }
+
+    .plate-frame {
+      position: relative; width: 100%; aspect-ratio: 156 / 66.3; min-height: 204px;
+      border-radius: var(--radius-sm); border: 2px dashed var(--warm);
+      background:
+        radial-gradient(circle at 78% 28%, color-mix(in srgb, var(--warm) 14%, transparent), transparent 46%),
+        repeating-linear-gradient(-45deg, color-mix(in srgb, var(--line) 32%, transparent) 0px, color-mix(in srgb, var(--line) 32%, transparent) 1px, transparent 1px, transparent 12px),
+        var(--surface);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; padding: 18px; gap: 8px; cursor: pointer;
+    }
+    .plate-corner { position: absolute; font-family: var(--mono); font-size: 10px; color: var(--muted); letter-spacing: 0.06em; text-transform: uppercase; }
+    .plate-corner.tl { top: 10px; left: 12px; } .plate-corner.tr { top: 10px; right: 12px; }
+    .plate-corner.bl { bottom: 10px; left: 12px; } .plate-corner.br { bottom: 10px; right: 12px; }
+    .placeholder-stamp {
+      display: inline-block; padding: 4px 10px; border: 1.5px solid var(--warm); border-radius: 6px;
+      font-family: var(--mono); font-size: 11px; font-weight: 700; letter-spacing: 0.08em;
+      color: var(--warm); text-transform: uppercase; background: var(--surface);
+    }
+    .plate-title { font-size: clamp(18px, 2.5vw, 24px); font-weight: 700; letter-spacing: -0.02em; margin: 2px 0 0; }
+    .plate-sub { max-width: 390px; font-size: 13px; color: var(--muted); margin: 0; }
+    .stage-caption { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; font-family: var(--mono); font-size: 12px; color: var(--muted); }
+
+    .art-meta { padding: 24px; display: flex; flex-direction: column; gap: 16px; }
+    .art-meta h3 { margin: 0; font-size: 24px; letter-spacing: -0.025em; }
+    .meta-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+    .meta-tab {
+      min-height: 36px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line);
+      background: transparent; color: var(--muted); font-family: var(--mono); font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .meta-tab[aria-selected="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+    .tab-panel { display: none; font-size: 14px; color: var(--muted); }
+    .tab-panel.active { display: block; }
+    .spec-list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; }
+    .spec-list li { display: flex; justify-content: space-between; gap: 12px; padding-bottom: 8px; border-bottom: 1px dashed var(--line); font-size: 13px; }
+    .spec-list li:last-child { border-bottom: 0; padding-bottom: 0; }
+    .spec-k { color: var(--muted); font-family: var(--mono); }
+    .spec-v { color: var(--ink); font-weight: 600; text-align: right; }
+
+    /* Series Shelf (6 plates) */
+    .shelf-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
+    .slot-card {
+      background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-sm);
+      padding: 16px; display: flex; flex-direction: column; gap: 10px; text-align: left;
+      cursor: pointer; color: inherit; font: inherit;
+    }
+    .slot-card:hover { border-color: var(--ink); }
+    .slot-card.featured-slot { border-color: var(--warm); }
+    .slot-thumb {
+      width: 100%; aspect-ratio: 156 / 66.3; border-radius: 8px; border: 1.5px dashed var(--line);
+      background: var(--surface-alt); display: grid; place-items: center; padding: 10px;
+      text-align: center; font-family: var(--mono); font-size: 11px; color: var(--muted);
+    }
+    .slot-card.featured-slot .slot-thumb { border-color: var(--warm); color: var(--warm); }
+    .slot-card h3 { margin: 0; font-size: 16px; }
+    .slot-card p { margin: 0; font-size: 13px; color: var(--muted); }
+
+    /* Print-at-home desk sheet preview */
+    .sheet-card {
+      background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+      padding: 22px; display: flex; flex-direction: column; gap: 16px;
+    }
+    .sheet-preview {
+      background: var(--surface-alt); border: 1px solid var(--line); border-radius: var(--radius-sm);
+      padding: 20px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px;
+    }
+    @media (max-width: 640px) { .sheet-preview { grid-template-columns: 1fr; } }
+    .crop-slip {
+      border: 1px dashed var(--muted); border-radius: 6px; padding: 14px;
+      aspect-ratio: 156 / 66.3; background: var(--surface);
+      display: flex; flex-direction: column; justify-content: space-between;
+      font-family: var(--mono); font-size: 11px; color: var(--muted);
+    }
+    .crop-slip strong { color: var(--ink); font-size: 13px; }
+
+    .two-col { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+    @media (max-width: 720px) { .two-col { grid-template-columns: 1fr; } }
+    .info-card {
+      background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+      padding: 22px; display: flex; flex-direction: column; gap: 10px;
+    }
+    .info-card h3 { margin: 0; font-size: 19px; letter-spacing: -0.02em; }
+    .info-card p { margin: 0; font-size: 14px; color: var(--muted); }
+    .info-card ul { margin: 4px 0 0; padding-left: 18px; font-size: 14px; color: var(--muted); display: flex; flex-direction: column; gap: 6px; }
+    .info-card strong { color: var(--ink); }
+
+    /* Lightbox */
+    .lightbox {
+      position: fixed; inset: 0; z-index: 50; background: rgba(10, 10, 14, 0.84);
+      display: none; align-items: center; justify-content: center; padding: 18px;
+    }
+    .lightbox.open { display: flex; }
+    .lb-box {
+      width: 100%; max-width: 720px; background: var(--surface); border: 1px solid var(--line);
+      border-radius: var(--radius); padding: 22px; display: flex; flex-direction: column; gap: 14px;
+    }
+    .lb-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .lb-head h3 { margin: 0; font-size: 20px; }
+    .lb-nav { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+
+    footer {
+      margin-top: 24px; padding: 24px 0 48px; border-top: 1px solid var(--line);
+      font-size: 13px; color: var(--muted);
+    }
+    code { font-family: var(--mono); font-size: 12px; background: var(--surface-alt); padding: 1px 5px; border-radius: 4px; color: var(--ink); }
+
+    @media print {
+      .topbar, .hero, #featured, #series, #distinction, #rights, footer, .no-print { display: none !important; }
+      body { background: #fff; color: #000; }
+      .sheet-card { border: 0; padding: 0; }
+      .sheet-preview { background: #fff; border: 0; padding: 0; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="/">
+        <span class="brand-mark">ON</span>
+        <span>Office Noun · Small Change</span>
+      </a>
+      <nav class="nav" aria-label="Gallery sections">
+        <a href="#featured">No. 1</a>
+        <a href="#series">Series (6)</a>
+        <a href="#print-sheet">Desk Sheet</a>
+        <a href="#distinction">Paper Play vs. Coin</a>
+        <a href="#rights">Rights</a>
+        <button id="themeToggle" class="pill-btn" type="button">Theme: Auto</button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top" class="wrap">
+    <section class="hero">
+      <p class="eyebrow">Office Noun · CC0 Art Series</p>
+      <h1>Small Change. <span class="soft">Paper-money play from the office desk.</span></h1>
+      <p class="lede">
+        A public-domain gallery for the Office Noun Small Change print series. Every cleared piece is released under CC0 — free to inspect, print on desk paper, cut along the crop marks, fold, and share. Nothing here connects a wallet, lists a price, or asks you to buy anything.
+      </p>
+    </section>
+
+    <!-- Featured Piece -->
+    <section id="featured" aria-labelledby="featured-heading">
+      <div class="section-head">
+        <h2 id="featured-heading">Featured Plate · No. 1</h2>
+        <span class="pill-tag pill-warm">Placeholder · Awaiting Cleared Asset</span>
+      </div>
+
+      <article class="featured-card">
+        <div class="featured-grid">
+          <div class="art-stage">
+            <div class="plate-frame" id="heroPlate" role="button" tabindex="0" aria-label="Open Small Change No. 1 (Bear and Moon) placeholder in specimen viewer">
+              <span class="plate-corner tl">SERIES · SC-001</span>
+              <span class="plate-corner tr">CC0 1.0</span>
+              <span class="plate-corner bl">156 × 66.3 MM RATIO</span>
+              <span class="plate-corner br">TAP TO INSPECT</span>
+
+              <span class="placeholder-stamp">Explicit Placeholder · No Cleared File Yet</span>
+              <p class="plate-title">Small Change No. 1 — Bear &amp; Moon</p>
+              <p class="plate-sub">
+                Reserved gallery plate for the Bear &amp; Moon artwork. No cleared image file for Small Change No. 1 was found in the inspected Office Noun or PointCast workspaces, so this labeled placeholder holds its frame.
+              </p>
+            </div>
+            <div class="stage-caption">
+              <span>Status: Pending cleared CC0 master file</span>
+              <span>Zero substitute or Tez Dozen imagery</span>
+            </div>
+          </div>
+
+          <div class="art-meta">
+            <div>
+              <span class="pill-tag pill-ok">CC0 Art Series</span>
+              <h3 style="margin-top:8px;">Small Change No. 1 (Bear &amp; Moon)</h3>
+            </div>
+
+            <div class="meta-tabs" role="tablist" aria-label="Plate details">
+              <button class="meta-tab" role="tab" aria-selected="true" data-tab="notes">Curator Notes</button>
+              <button class="meta-tab" role="tab" aria-selected="false" data-tab="specs">Plate Specs</button>
+              <button class="meta-tab" role="tab" aria-selected="false" data-tab="clearance">Asset Check</button>
+            </div>
+
+            <div class="tab-panel active" id="panel-notes" role="tabpanel">
+              <p style="margin:0 0 10px;">
+                <strong>Small Change No. 1</strong> opens the series with a bear and a moon — a playful paper-money artwork in the Office Noun tradition of desk-printed artifacts and small everyday objects.
+              </p>
+              <p style="margin:0;">
+                Once the cleared CC0 artwork file is added to the gallery folder, this card switches directly from the labeled placeholder to the high-resolution plate without changing the layout.
+              </p>
+            </div>
+
+            <div class="tab-panel" id="panel-specs" role="tabpanel">
+              <ul class="spec-list">
+                <li><span class="spec-k">Series</span><span class="spec-v">Office Noun · Small Change</span></li>
+                <li><span class="spec-k">Plate Number</span><span class="spec-v">No. 1 (Bear &amp; Moon)</span></li>
+                <li><span class="spec-k">Plate Ratio</span><span class="spec-v">156 × 66.3 mm (desk note)</span></li>
+                <li><span class="spec-k">Rights</span><span class="spec-v">CC0 1.0 Universal (Public Domain)</span></li>
+                <li><span class="spec-k">Wallet / Mint</span><span class="spec-v">None · View &amp; print only</span></li>
+              </ul>
+            </div>
+
+            <div class="tab-panel" id="panel-clearance" role="tabpanel">
+              <p style="margin:0 0 8px;">
+                <strong>Inspected:</strong> <code>mhoydich/officenoun</code>, <code>mhoydich/pointcast</code>, and connected Drive folders.
+              </p>
+              <p style="margin:0;">
+                <strong>Status:</strong> No cleared Small Change No. 1 (bear and moon) image file was present. An explicitly labeled placeholder is rendered and zero unrelated or Tez Dozen imagery is used.
+              </p>
+            </div>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- 6-Plate Series Index -->
+    <section id="series" aria-labelledby="series-heading">
+      <div class="section-head">
+        <h2 id="series-heading">Series Index</h2>
+        <span class="pill-tag pill-neutral">1 Featured · 5 Open Slots · Click Any Plate</span>
+      </div>
+      <div id="shelfGrid" class="shelf-grid"></div>
+    </section>
+
+    <!-- Print-at-Home Desk Sheet -->
+    <section id="print-sheet" aria-labelledby="sheet-heading">
+      <div class="section-head">
+        <h2 id="sheet-heading">Print-at-Home Desk Sheet</h2>
+        <button id="printBtn" class="pill-btn primary no-print" type="button">Print Desk Sheet</button>
+      </div>
+      <div class="sheet-card">
+        <p class="no-print" style="margin:0;font-size:14px;color:var(--muted);">
+          Paper-money play works best off the screen. This two-up crop-mark sheet previews how cleared Small Change plates lay out on ordinary office letter paper (156 × 66.3 mm note ratio).
+        </p>
+        <div class="sheet-preview">
+          <div class="crop-slip">
+            <span>SC-001 · OBVERSE · CC0 1.0</span>
+            <strong>Small Change No. 1 — Bear &amp; Moon (Placeholder)</strong>
+            <span>Cut on dashed line · Office Noun Paper-Money Play</span>
+          </div>
+          <div class="crop-slip">
+            <span>SC-001 · REVERSE · CC0 1.0</span>
+            <strong>Desk Proof Backing (Placeholder)</strong>
+            <span>Not legal tender · Separate from any on-chain token</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Paper-Money Play vs. Separate Solana Coin -->
+    <section id="distinction" aria-labelledby="distinction-heading">
+      <div class="section-head">
+        <h2 id="distinction-heading">Two Separate Things</h2>
+        <span class="pill-tag pill-ok">Clear Boundary</span>
+      </div>
+
+      <div class="two-col">
+        <article class="info-card">
+          <span class="pill-tag pill-ok" style="align-self:flex-start;">This Gallery</span>
+          <h3>Paper-Money Play (CC0 Art Series)</h3>
+          <p>
+            <strong>Office Noun Small Change</strong> is a public-domain art and printmaking project inspired by paper-money ephemera, desk slips, and playful banknote craft.
+          </p>
+          <ul>
+            <li>Made to be viewed, printed, remixed, and shared as CC0 artwork.</li>
+            <li>No prices, no trading links, no wallet connection, and no minting on this page.</li>
+            <li>Carries no redemption right, financial claim, or promise of future value.</li>
+          </ul>
+        </article>
+
+        <article class="info-card">
+          <span class="pill-tag pill-neutral" style="align-self:flex-start;">Separate On-Chain Item</span>
+          <h3>The Separate Solana Coin</h3>
+          <p>
+            Office Noun also has a separate community token on Solana (<code>OFFICENOUN</code>, noted in the Office Noun site configuration). That Solana coin is <strong>completely separate</strong> from this Small Change CC0 art gallery.
+          </p>
+          <ul>
+            <li>This gallery does not link to exchanges, display market quotes, or facilitate any activity on Solana.</li>
+            <li>Viewing, printing, or sharing Small Change art does not represent ownership of, or any promise connected to, the Solana coin.</li>
+            <li>Nothing here is financial advice, an offer, or a solicitation.</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <!-- Source & Rights Notes -->
+    <section id="rights" aria-labelledby="rights-heading">
+      <div class="section-head">
+        <h2 id="rights-heading">Source &amp; Rights Notes</h2>
+        <span class="pill-tag pill-neutral">CC0 · Provenance</span>
+      </div>
+
+      <div class="two-col">
+        <article class="info-card">
+          <h3>CC0 1.0 Public Domain Dedication</h3>
+          <p>
+            All original Office Noun Small Change artwork and gallery copy are dedicated to the public domain under <strong>CC0 1.0 Universal</strong>. You may copy, print, modify, and redistribute cleared pieces freely.
+          </p>
+          <p>
+            Office Noun builds in the open tradition of the official CC0 Nouns artwork ecosystem (<code>officenoun.xyz</code> / <code>mhoydich/officenoun</code>).
+          </p>
+        </article>
+
+        <article class="info-card">
+          <h3>Gallery Guardrails</h3>
+          <ul>
+            <li><strong>Placeholder honesty:</strong> Small Change No. 1 (Bear &amp; Moon) renders an explicit placeholder until a cleared artwork file is supplied.</li>
+            <li><strong>Strict exclusions:</strong> Zero prices, zero trading or wallet UI, zero minting controls, zero financial promises, and zero Tez Dozen imagery.</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap" style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+      <span>Office Noun · Small Change · CC0 1.0 Public Domain</span>
+      <span>Paper-money play art series · Separate from the Solana coin</span>
+    </div>
+  </footer>
+
+  <!-- Specimen Lightbox -->
+  <div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-labelledby="lbTitle">
+    <div class="lb-box">
+      <div class="lb-head">
+        <h3 id="lbTitle">Small Change No. 1</h3>
+        <button id="lbClose" class="pill-btn" type="button">Close (Esc)</button>
+      </div>
+      <div class="plate-frame" style="cursor:default;">
+        <span id="lbCode" class="plate-corner tl">SERIES · SC-001</span>
+        <span class="plate-corner tr">CC0 1.0</span>
+        <span id="lbStamp" class="placeholder-stamp">Explicit Placeholder</span>
+        <p id="lbHeading" class="plate-title">Small Change No. 1 — Bear &amp; Moon</p>
+        <p id="lbDesc" class="plate-sub"></p>
+      </div>
+      <div class="lb-nav">
+        <button id="lbPrev" class="pill-btn" type="button">← Previous</button>
+        <span id="lbPos" style="font-family:var(--mono);font-size:12px;color:var(--muted);">1 / 6</span>
+        <button id="lbNext" class="pill-btn" type="button">Next →</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const PLATES = [
+        { code: 'SC-001', title: 'Small Change No. 1 — Bear & Moon', tag: 'Awaiting Cleared Art', stamp: 'Explicit Placeholder · No Cleared File Yet', featured: true, desc: 'Opening plate of the Office Noun Small Change CC0 art series (bear and moon). Explicitly labeled placeholder until the cleared master file is supplied.' },
+        { code: 'SC-002', title: 'Small Change No. 2', tag: 'Open Slot', stamp: 'Upcoming Series Slot', featured: false, desc: 'Reserved frame for the second cleared CC0 plate in the Small Change paper-money play series.' },
+        { code: 'SC-003', title: 'Small Change No. 3', tag: 'Open Slot', stamp: 'Upcoming Series Slot', featured: false, desc: 'Reserved frame for the third cleared CC0 plate in the Small Change paper-money play series.' },
+        { code: 'SC-004', title: 'Small Change No. 4', tag: 'Open Slot', stamp: 'Upcoming Series Slot', featured: false, desc: 'Reserved frame for the fourth cleared CC0 plate in the Small Change paper-money play series.' },
+        { code: 'SC-005', title: 'Small Change No. 5', tag: 'Open Slot', stamp: 'Upcoming Series Slot', featured: false, desc: 'Reserved frame for the fifth cleared CC0 plate in the Small Change paper-money play series.' },
+        { code: 'SC-006', title: 'Small Change No. 6', tag: 'Open Slot', stamp: 'Upcoming Series Slot', featured: false, desc: 'Reserved frame for the sixth cleared CC0 plate in the Small Change paper-money play series.' }
+      ];
+
+      const shelf = document.getElementById('shelfGrid');
+      const lb = document.getElementById('lightbox');
+      let lbIdx = 0;
+
+      function openLightbox(idx) {
+        lbIdx = (idx + PLATES.length) % PLATES.length;
+        const p = PLATES[lbIdx];
+        document.getElementById('lbTitle').textContent = p.title;
+        document.getElementById('lbCode').textContent = 'SERIES · ' + p.code;
+        document.getElementById('lbStamp').textContent = p.stamp;
+        document.getElementById('lbHeading').textContent = p.title;
+        document.getElementById('lbDesc').textContent = p.desc;
+        document.getElementById('lbPos').textContent = (lbIdx + 1) + ' / ' + PLATES.length;
+        lb.classList.add('open');
+      }
+      function closeLightbox() { lb.classList.remove('open'); }
+
+      PLATES.forEach((p, idx) => {
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = 'slot-card' + (p.featured ? ' featured-slot' : '');
+        const thumb = document.createElement('div');
+        thumb.className = 'slot-thumb';
+        thumb.textContent = (p.featured ? 'PLACEHOLDER · ' : 'OPEN SLOT · ') + p.code;
+        const badge = document.createElement('span');
+        badge.className = 'pill-tag ' + (p.featured ? 'pill-warm' : 'pill-neutral');
+        badge.style.alignSelf = 'flex-start';
+        badge.textContent = p.tag;
+        const h3 = document.createElement('h3'); h3.textContent = p.title;
+        const desc = document.createElement('p'); desc.textContent = p.desc;
+        card.append(thumb, badge, h3, desc);
+        card.addEventListener('click', () => openLightbox(idx));
+        shelf.appendChild(card);
+      });
+
+      const heroPlate = document.getElementById('heroPlate');
+      heroPlate.addEventListener('click', () => openLightbox(0));
+      heroPlate.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openLightbox(0); } });
+
+      document.getElementById('lbClose').addEventListener('click', closeLightbox);
+      document.getElementById('lbPrev').addEventListener('click', () => openLightbox(lbIdx - 1));
+      document.getElementById('lbNext').addEventListener('click', () => openLightbox(lbIdx + 1));
+      lb.addEventListener('click', (e) => { if (e.target === lb) closeLightbox(); });
+      window.addEventListener('keydown', (e) => {
+        if (!lb.classList.contains('open')) return;
+        if (e.key === 'Escape') closeLightbox();
+        else if (e.key === 'ArrowLeft') openLightbox(lbIdx - 1);
+        else if (e.key === 'ArrowRight') openLightbox(lbIdx + 1);
+      });
+
+      // Tabs
+      const tabs = document.querySelectorAll('.meta-tab');
+      const panels = document.querySelectorAll('.tab-panel');
+      tabs.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const target = btn.getAttribute('data-tab');
+          tabs.forEach((b) => b.setAttribute('aria-selected', String(b === btn)));
+          panels.forEach((p) => p.classList.toggle('active', p.id === 'panel-' + target));
+        });
+      });
+
+      // Theme toggle
+      const root = document.documentElement;
+      const toggle = document.getElementById('themeToggle');
+      const modes = ['auto', 'light', 'dark'];
+      let idx = 0;
+      toggle.addEventListener('click', () => {
+        idx = (idx + 1) % modes.length;
+        const m = modes[idx];
+        if (m === 'auto') root.removeAttribute('data-theme');
+        else root.setAttribute('data-theme', m);
+        toggle.textContent = 'Theme: ' + m.charAt(0).toUpperCase() + m.slice(1);
+      });
+
+      // Print button
+      document.getElementById('printBtn').addEventListener('click', () => window.print());
+    })();
+  </script>
+</body>
+</html>
