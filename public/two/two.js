@@ -37,7 +37,7 @@
   function empty(c, col) { var g = c.getContext("2d"); g.clearRect(0, 0, 32, 32); g.fillStyle = col; g.fillRect(9, 8, 15, 13); g.fillRect(9, 21, 14, 11); }
   function draw(i) {
     var n = plain(inp[i].value); if (!n) return empty(can[i], ["#f2d9a6", "#62bda7", "#ef8b9d"][i]);
-    crypto.subtle.digest("SHA-256", new TextEncoder().encode(n.toLowerCase())).then(function (d) { if (plain(inp[i].value) !== n) return; paint(can[i], picks(new DataView(d).getUint32(0), KINDS.map(function (k) { return k.length; }))); });
+    crypto.subtle.digest("SHA-256", new TextEncoder().encode(n.toLowerCase())).then(function (d) { if (plain(inp[i].value) !== n) return; var p = picks(new DataView(d).getUint32(0), KINDS.map(function (k) { return k.length; })); if (KINDS[2][p[2]][0] === "void") p[2] = (p[2] + 1) % KINDS[2].length; /* that one is a dotted outline, and it looks like glasses on their own */ paint(can[i], p); });
   }
   function names() { return inp.map(function (e) { return clean(e.value); }); }
   function tell() {
