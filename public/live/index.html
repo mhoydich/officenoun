@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>On the air · Office Noun</title>
+<meta name="description" content="A six minute show made entirely of code, on the air around the clock. The lights, the hallway, the 13th floor, the credits.">
+<meta property="og:title" content="office noun, on the air">
+<meta property="og:description" content="a six minute show made entirely of code, around the clock. sound on.">
+<meta property="og:image" content="https://officenoun.xyz/live/card.jpg">
+<meta property="og:image:alt" content="An office tower with 343 of its 1,000 windows lit, in front of an orange sunburst">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="live.css">
+</head>
+<body>
+<header><a href="/">office noun</a><a href="/lights/">the lights</a></header>
+<main>
+  <section class="set">
+    <video id="tv" muted autoplay playsinline poster="poster.jpg" aria-label="The office channel"></video>
+  </section>
+  <section class="now" aria-live="off"><h1 id="on">On the air</h1><p id="next">a six minute show, around the clock.</p><button type="button" id="sound">turn the sound on</button></section>
+  <section class="guide"><h2>The guide</h2>
+    <ol id="guide"></ol>
+    <p>It starts on the hour and every six minutes after that, and it's the same for everybody watching. The pictures and the music are all made by code. Nothing in it was filmed.</p>
+  </section>
+  <section class="more">
+    <h2>Put it somewhere</h2>
+    <p>The show is cc0, and the channel is one web address. Paste it into any player or streaming tool that takes HLS and it will just run.</p>
+    <p class="addr"><code>https://live.officenoun.pages.dev/live/office.m3u8</code><button type="button" id="copy">copy address</button></p>
+    <h2>The small print</h2>
+    <p>It's a finished show on a loop, played on a clock, not a camera. We redraw it when the building changes. The names in the credits are accounts that follow <a href="https://x.com/officenoun">@officenoun</a>, and following is all it means. If you'd rather not be in it, tell us there and we'll take you out.</p>
+    <p>OFFICENOUN is a memecoin this office made. It entitles you to nothing, and you could lose all of what you put in. The office holds some, and on some days trades it on a timer. <a href="/desk/">Facts and risk</a>.</p>
+  </section>
+</main>
+<footer>cc0. official Nouns art, not affiliated with Nouns DAO. player: hls.js, <a href="hls-LICENSE.txt">Apache 2.0</a>.</footer>
+<script src="hls.js"></script><script src="live.js"></script>
+</body>
+</html>
