@@ -1,0 +1,108 @@
+{
+  "name": "the greenhouse",
+  "url": "https://officenoun.xyz/greenhouse/",
+  "what": "The office rewards system. One good thing a day grows a plant one stage. Seven days and it blooms into a certificate with two seeds. No points, no prices, no cash value.",
+  "join": "Any site can take part with a plain link. No script, key or account. The person still presses the button, and nothing is sent to us.",
+  "link": "https://officenoun.xyz/greenhouse/#did={id}",
+  "deeds": [
+    {
+      "id": "outside",
+      "says": "went outside",
+      "link": "https://officenoun.xyz/greenhouse/#did=outside"
+    },
+    {
+      "id": "called",
+      "says": "called someone",
+      "link": "https://officenoun.xyz/greenhouse/#did=called"
+    },
+    {
+      "id": "ate",
+      "says": "ate with someone",
+      "link": "https://officenoun.xyz/greenhouse/#did=ate"
+    },
+    {
+      "id": "kind",
+      "says": "did a kind thing",
+      "link": "https://officenoun.xyz/greenhouse/#did=kind"
+    },
+    {
+      "id": "made",
+      "says": "made something",
+      "link": "https://officenoun.xyz/greenhouse/#did=made"
+    },
+    {
+      "id": "stopped",
+      "says": "stopped work on time",
+      "link": "https://officenoun.xyz/greenhouse/#did=stopped"
+    },
+    {
+      "id": "learned",
+      "says": "learned something",
+      "link": "https://officenoun.xyz/greenhouse/#did=learned"
+    },
+    {
+      "id": "rested",
+      "says": "rested",
+      "link": "https://officenoun.xyz/greenhouse/#did=rested"
+    },
+    {
+      "id": "ping",
+      "says": "answered the town's ping",
+      "site": "el segundo",
+      "url": "https://elsegundo.xyz/ping/",
+      "link": "https://officenoun.xyz/greenhouse/#did=ping"
+    },
+    {
+      "id": "lesson",
+      "says": "took a ues lesson",
+      "site": "university of el segundo",
+      "url": "https://elsegundo.xyz/university/",
+      "link": "https://officenoun.xyz/greenhouse/#did=lesson"
+    },
+    {
+      "id": "drum",
+      "says": "played the drum",
+      "site": "pointcast",
+      "url": "https://pointcast.xyz/drum",
+      "link": "https://officenoun.xyz/greenhouse/#did=drum"
+    },
+    {
+      "id": "bloom",
+      "says": "sat with tone bloom",
+      "site": "tone bloom",
+      "url": "https://tonebloom.xyz/",
+      "link": "https://officenoun.xyz/greenhouse/#did=bloom"
+    },
+    {
+      "id": "shift",
+      "says": "worked a drum line shift",
+      "site": "office noun",
+      "url": "https://officenoun.xyz/drum-line/",
+      "link": "https://officenoun.xyz/greenhouse/#did=shift"
+    },
+    {
+      "id": "stamped",
+      "says": "stamped someone something",
+      "site": "office noun",
+      "url": "https://officenoun.xyz/stamps/",
+      "link": "https://officenoun.xyz/greenhouse/#did=stamped"
+    }
+  ],
+  "certificate": {
+    "link": "https://officenoun.xyz/greenhouse/#c={base64url JSON}",
+    "fields": {
+      "v": "1",
+      "s": "seed",
+      "k": "species",
+      "g": "generation",
+      "p": "parent serial or empty",
+      "d": "seven [day, deed id, optional ping code]",
+      "w": "countersigned by {n, sg}",
+      "sg": "signature {text, pub, sig}"
+    },
+    "signature": "Ed25519. Solana signs the text. Tezos signs the blake2b-256 hash of the text packed as a Micheline string (0x05 0x01 length text). Check that the key owns the address in the text, that site and use match, and that the text after the blank line matches the certificate.",
+    "trust": "Deeds are self-reported. A signature proves who made the certificate, not that the deeds happened. Ping codes can be checked at https://elsegundo.xyz/api/v1/ping/check/{code}?day={day}."
+  },
+  "agents": "Read only. Please do not grow plants on a person's behalf. The point is that they did the thing.",
+  "license": "CC0"
+}

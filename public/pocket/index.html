@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>The Pocket · Office Noun</title>
+<meta name="description" content="A small wallet made in your browser, with one Tezos address and one Solana address. It signs certificates and can't send money. For free keepsakes only.">
+<link rel="stylesheet" href="/greenhouse/greenhouse.css">
+</head>
+<body>
+<header class="top"><a href="/">office noun</a><a href="/greenhouse/">the greenhouse</a></header>
+<main class="pocket">
+  <div>
+    <h1>the pocket</h1>
+    <p class="lede">a small wallet for small things. it's made here, in your browser, and it stays here.</p>
+    <p class="msg" id="msg" role="status"></p>
+
+    <section class="card" id="make" hidden aria-labelledby="makeh">
+      <h2 id="makeh">make one</h2>
+      <p>you get one tezos address and one solana address. pick a passphrase, and a locked backup file downloads. the office never sees either.</p>
+      <form id="makef">
+        <label for="p1">passphrase, 12 characters or more</label><input id="p1" type="password" autocomplete="new-password" minlength="12" required>
+        <label for="p2">same again</label><input id="p2" type="password" autocomplete="new-password" minlength="12" required>
+        <p class="warn">lose the file or the passphrase and nobody can bring the pocket back. not us either.</p>
+        <button class="btn" type="submit">make my pocket</button>
+      </form>
+    </section>
+
+    <section class="card" id="have" hidden aria-labelledby="haveh">
+      <h2 id="haveh">it's in your pocket</h2>
+      <p>people can send free pieces to these. keep money somewhere built for money.</p>
+      <div class="addr"><div><b>tezos</b><code id="tz"></code></div><button class="btn two" type="button" data-copy="tz">copy</button></div>
+      <div class="addr"><div><b>solana</b><code id="sol"></code></div><button class="btn two" type="button" data-copy="sol">copy</button></div>
+      <div class="row"><a class="btn" href="/greenhouse/">sign a certificate</a><a class="btn two" id="tzl" target="_blank" rel="noopener">see the tezos side</a><a class="btn two" id="soll" target="_blank" rel="noopener">see the solana side</a></div>
+    </section>
+
+    <section class="card" aria-labelledby="filesh">
+      <h2 id="filesh">your backup file</h2>
+      <p>use it to open the same pocket on another device, or to move out.</p>
+      <form id="filef">
+        <label for="file">backup file</label><input id="file" type="file" accept=".json,application/json" required>
+        <label for="p3">its passphrase</label><input id="p3" type="password" autocomplete="off" required>
+        <div class="row"><button class="btn" type="submit" value="restore" id="restore">open it here</button><button class="btn two" type="submit" value="takeout">move out to another wallet</button></div>
+        <p>moving out downloads both secret keys, unlocked, so kukai or phantom can import them. anyone with that file has the pocket. delete it when you're done.</p>
+      </form>
+    </section>
+
+    <section class="card" id="gone" hidden aria-labelledby="goneh">
+      <h2 id="goneh">empty this browser</h2>
+      <p>takes the pocket off this device. the addresses still exist, and the backup file still opens them.</p>
+      <button class="btn two" type="button" id="forget">take it off this device</button>
+    </section>
+
+    <section class="card" aria-labelledby="knowh">
+      <h2 id="knowh">what it can and can't do</h2>
+      <details><summary>it signs sentences</summary><p>certificates and countersignatures. each one starts by saying it's a sentence and not a transaction, names this site, and carries the time.</p></details>
+      <details><summary>it can't send anything</summary><p>there's no send button and no code for one. to move something you were given, move out to a full wallet first.</p></details>
+      <details><summary>where the keys are</summary><p>in this browser's own key store, marked so pages can use them but not copy them out. clearing site data deletes them. a bad script on this site could still ask them to sign, which is one more reason it's for keepsakes.</p></details>
+      <details><summary>has it been audited?</summary><p>no. it's an experiment. its addresses and signatures were checked against the standard tezos and solana libraries.</p></details>
+    </section>
+  </div>
+</main>
+<footer><span>an experiment, cc0. no cash value.</span><a href="/kit/pocket.js">read the code</a></footer>
+<script src="/kit/pocket.js"></script>
+<script src="pocket-page.js"></script>
+</body>
+</html>

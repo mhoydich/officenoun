@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>The Greenhouse · Office Noun</title>
+<meta name="description" content="The office rewards system. One good thing a day grows a plant. Seven days and it blooms into a certificate, with a seed for you and a seed for someone else. Free, no points, no cash value.">
+<meta property="og:title" content="the greenhouse">
+<meta property="og:description" content="one good thing a day. seven days and it blooms. nothing here dies if you're busy.">
+<meta property="og:image" content="https://officenoun.xyz/greenhouse/card.png">
+<link rel="stylesheet" href="greenhouse.css">
+</head>
+<body>
+<header class="top"><a href="/">office noun</a><a href="/pocket/">your pocket</a></header>
+<main>
+  <section class="house" aria-labelledby="h">
+    <div class="glass" id="glass" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="words">
+      <h1 id="h">the greenhouse</h1>
+      <p class="lede" id="lede">do one good thing a day. the plant grows. seven days and it blooms.</p>
+      <ol class="days" id="days" aria-label="days grown"></ol>
+      <p class="status" id="status" role="status"></p>
+      <div class="acts" id="acts"></div>
+    </div>
+    <img class="plant" id="plant" width="240" height="320" alt="">
+    <div class="bench" aria-hidden="true"></div>
+  </section>
+
+  <section class="pick" id="pick" hidden aria-labelledby="pickh">
+    <h2 id="pickh">pick something to grow</h2>
+    <div class="kinds" id="kinds"></div>
+  </section>
+
+  <section class="today" id="today" hidden aria-labelledby="todayh">
+    <h2 id="todayh">what did you do today?</h2>
+    <p class="sub">pick one. nobody checks.</p>
+    <div class="deeds" id="life"></div>
+    <h3>or something around the network</h3>
+    <div class="deeds wide" id="network"></div>
+    <form class="code" id="code" hidden>
+      <label for="codein">got a code back from the ping? it goes on the certificate.</label>
+      <div><input id="codein" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="8" placeholder="KELP-417"><button class="btn" type="submit">check it and grow</button></div>
+      <p id="codemsg" role="status"></p>
+    </form>
+  </section>
+
+  <section class="cert" id="cert" hidden aria-labelledby="certh">
+    <h2 id="certh">it bloomed</h2>
+    <p class="sub" id="certsub"></p>
+    <img id="certimg" width="1200" height="1500" alt="">
+    <div class="panel" id="panel"></div>
+  </section>
+
+  <section class="shelf" id="shelf" hidden aria-labelledby="shelfh">
+    <h2 id="shelfh">your shelf</h2>
+    <div class="pots" id="pots"></div>
+  </section>
+
+  <section class="how" aria-labelledby="howh">
+    <h2 id="howh">how it works</h2>
+    <dl>
+      <div><dt>it waits</dt><dd>the seven days don't have to be in a row. miss a week and the plant is where you left it.</dd></div>
+      <div><dt>it yields</dt><dd>every bloom gives two seeds. plant one. give the other to someone, and their plant remembers yours.</dd></div>
+      <div><dt>it's a certificate</dt><dd>keep the picture, sign it with a pocket, or ask a friend to countersign. it opens from its own link.</dd></div>
+      <div><dt>it can go on a chain</dt><dd>free, one copy, on tezos. solana is being set up. you never need a wallet to grow one.</dd></div>
+      <div><dt>it stays here</dt><dd>your plant is saved in this browser and nowhere else. a certificate link shows its seven days to anyone you send it to.</dd></div>
+      <div><dt>it's worth nothing</dt><dd>no points, no prices, no leaderboard. that's the idea.</dd></div>
+    </dl>
+  </section>
+</main>
+<footer><span>original art, cc0. not affiliated with nouns dao.</span><a href="network.json">for other sites and agents</a></footer>
+<script src="/office-traits.js"></script>
+<script src="/office-noun.js"></script>
+<script src="/kit/pocket.js"></script>
+<script src="species/house.js"></script>
+<script src="garden.js"></script>
+<script src="certificate.js"></script>
+<script src="greenhouse.js"></script>
+</body>
+</html>
