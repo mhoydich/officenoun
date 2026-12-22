@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>One Billion · Office Noun</title>
+<meta name="description" content="The office has one billion employees. Pick any number from 1 to 1,000,000,000 and open the file. Nobody is paid.">
+<meta property="og:title" content="one billion">
+<meta property="og:description" content="employees, not dollars. pick any number and open the file.">
+<meta property="og:image" content="https://officenoun.xyz/billion/card.png"><meta property="og:image:alt" content="1,000,000,000 employees, not dollars, above two rows of whole Nouns">
+<link rel="stylesheet" href="billion.css">
+</head>
+<body>
+<header><a href="/">office noun</a><a href="/payroll/">the payroll</a></header>
+<main>
+  <section class="hero">
+    <h1><span>1,000,000,000</span></h1>
+    <p>employees, not dollars. every one of them has a file.</p>
+    <form id="go"><label for="n">any number, 1 to 1,000,000,000</label><div><input id="n" inputmode="numeric" autocomplete="off" maxlength="13" placeholder="527,331,209"><button>open the file</button><button type="button" id="any" class="two">surprise me</button></div><p id="msg" role="status"></p></form>
+  </section>
+  <section class="hall" aria-labelledby="hallh">
+    <div class="hallbar"><h2 id="hallh">the hallway</h2><p id="where"></p><button type="button" id="walk">stop walking</button></div>
+    <canvas id="wall" tabindex="0" role="img" aria-label="Rows of whole Nouns, one for each employee number. Tap one to open its file."></canvas>
+    <label class="slide">walk to any floor<input id="floor" type="range" min="0" max="10000" value="0"></label>
+    <p class="fine" id="pace"></p>
+  </section>
+  <section class="file" id="file" hidden aria-labelledby="fileh">
+    <h2 id="fileh"></h2>
+    <canvas id="card" width="1200" height="675" role="img"></canvas>
+    <div class="acts"><a id="post" class="b" target="_blank" rel="noopener">post this file</a><button type="button" id="save" class="two">save the card</button><button type="button" id="prev" class="two">previous</button><button type="button" id="next" class="two">next</button></div>
+  </section>
+  <section class="about">
+    <h2>how there are a billion</h2>
+    <p>nobody typed them in. your browser works each one out from its number, the same way every time, so no. 527,331,209 is the same person for everyone. there are about 25 million different whole Nouns in the parts bin, so some colleagues do look alike. they have heard the joke.</p>
+    <p>a number is not a person or a holder. OFFICENOUN is a memecoin that promises nothing, and this page has nothing to do with its price.</p>
+  </section>
+</main>
+<footer>official Nouns art, cc0. not affiliated with Nouns DAO.</footer>
+<script src="data.js"></script><script src="staff.js"></script><script src="billion.js"></script>
+</body>
+</html>
