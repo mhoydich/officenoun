@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Clubs · Office Noun</title>
+<meta name="description" content="Small clubs that grow things together. Open door or a guest list, one vote each, a leaderboard of blooms. Every join and vote is signed and public. Free, no token.">
+<meta property="og:title" content="clubs">
+<meta property="og:description" content="open door or a guest list. one vote each. the leaderboard counts flowers.">
+<meta property="og:image" content="https://officenoun.xyz/clubs/card.png">
+<link rel="stylesheet" href="/greenhouse/greenhouse.css">
+<link rel="stylesheet" href="clubs.css">
+</head>
+<body>
+<header class="top"><a href="/">office noun</a><span><a href="/greenhouse/">the greenhouse</a> &nbsp; <a href="/pocket/">your pocket</a></span></header>
+<main class="clubs">
+  <section id="all">
+    <h1>clubs</h1>
+    <p class="lede">a few people, growing things together. open door or a guest list. one vote each.</p>
+    <p class="msg" id="msg" role="status"></p>
+    <h2>the leaderboard</h2>
+    <p class="sub">it counts flowers. seven good days makes one.</p>
+    <ol class="board" id="board"></ol>
+    <h2>start one</h2>
+    <form class="start" id="start">
+      <label for="cname">club name</label><input id="cname" maxlength="24" required autocomplete="off" placeholder="sunday walkers">
+      <label for="cabout">what it's for</label><input id="cabout" maxlength="120" required autocomplete="off" placeholder="we walk on sundays">
+      <label for="cby">your name</label><input id="cby" maxlength="24" required autocomplete="off">
+      <fieldset><legend>the door</legend><label><input type="radio" name="door" value="open" checked> open. anyone can join.</label><label><input type="radio" name="door" value="list"> guest list. a member lets each person in.</label></fieldset>
+      <button class="btn" type="submit">start the club</button>
+      <p class="sub">this is public: the club name, your name and your pocket's address go on the loom.</p>
+    </form>
+  </section>
+  <section id="one" hidden></section>
+  <section class="how" aria-labelledby="howh">
+    <h2 id="howh">how it works</h2>
+    <dl>
+      <div><dt>patches</dt><dd>show the club something you made: a drawing, a post, a loaf. when two members say they've seen it, you get a patch. it's for the making, so it doesn't have to be a post anywhere.</dd></div>
+      <div><dt>x handles</dt><dd>a handle shows only when a public post from it holds the member's pocket address and the pocket signed for the handle. delete the post and the handle goes too.</dd></div>
+      <div><dt>votes</dt><dd>any member can ask the club something. one person, one vote, seven days. it passes with more yes than no and at least half the members voting.</dd></div>
+      <div><dt>what a vote can do</dt><dd>decide what the club grows, makes or does. there's no treasury and no token, so there's nothing to drain.</dd></div>
+      <div><dt>nobody holds the list</dt><dd>every join and vote is a public note signed by a pocket. this page adds them up, and so can you.</dd></div>
+      <div><dt>what it can't tell</dt><dd>one person can make several pockets. a guest list is how a club keeps that out.</dd></div>
+    </dl>
+  </section>
+</main>
+<footer><span>free, cc0, no token, no cash value.</span><a href="club.js">read the rules in code</a></footer>
+<script src="/kit/pocket.js"></script>
+<script src="/greenhouse/garden.js"></script>
+<script src="/greenhouse/species/house.js"></script>
+<script src="club.js"></script>
+<script src="clubs.js"></script>
+</body>
+</html>
