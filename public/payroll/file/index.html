@@ -1,0 +1,5 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Employee files · Office Noun</title><meta name="description" content="Pull any employee file at the office by number, 1 to 500. Each is one whole Noun."><link rel="stylesheet" href="/payroll/file/file.css"></head><body><main><a class="top" href="/payroll/">the payroll</a><h1>employee files</h1><form id="f"><label for="n">employee number, 1 to 500</label><input id="n" name="n" type="number" min="1" max="500" required><button class="b">open the file</button></form><p>Every number on the payroll has a file. Nobody in here is paid.</p></main><script>
+(function(){function go(v){var n=Number(v);if(Number.isInteger(n)&&n>=1&&n<=500)location.replace("/payroll/file/"+n+"/");}
+go(new URLSearchParams(location.search).get("n"));document.getElementById("f").addEventListener("submit",function(e){e.preventDefault();go(document.getElementById("n").value);});})();
+</script></body></html>

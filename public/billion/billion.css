@@ -1,0 +1,16 @@
+:root{--ink:#1b1030;--pink:#ff6fae;--paper:#fff7ec;--sun:#ffd12e;--blue:#2b6fe0;color-scheme:light}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--pink);color:var(--ink);font:600 18px/1.5 "Avenir Next",Avenir,"Nunito Sans","Segoe UI",system-ui,sans-serif}
+a{color:inherit;text-underline-offset:3px}header,footer{display:flex;justify-content:space-between;gap:16px;padding:16px 20px}header a{text-decoration:none;font-weight:700;padding:6px 0}
+button,input{font:inherit;color:inherit}button,.b{min-height:50px;padding:0 20px;border:0;border-radius:12px;background:var(--ink);color:var(--paper);font-weight:700;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;touch-action:manipulation}
+button:hover,.b:hover{background:var(--blue);color:#fff}.two{background:var(--sun);color:var(--ink)}:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.hero{padding:clamp(20px,5vw,56px) 20px 40px}
+h1{margin:0;font-weight:800;letter-spacing:-.055em;line-height:.86;font-size:calc((100vw - 40px)/6.75);font-variant-numeric:tabular-nums;white-space:nowrap}
+.hero>p{margin:20px 0 0;font-size:clamp(20px,2.8vw,32px);line-height:1.25;max-width:30ch}
+form{margin-top:28px}form div{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}label{font-weight:700}
+#n{width:min(100%,280px);min-height:50px;border:3px solid var(--ink);border-radius:12px;background:var(--paper);padding:0 14px;font-variant-numeric:tabular-nums}#n::placeholder{color:#6d5f78;opacity:1}#msg{margin:10px 0 0;min-height:1.5em}
+.hall{background:var(--ink);color:var(--paper);padding:24px 0 26px}.hallbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;padding:0 20px 16px}.hallbar p{margin:0;font-variant-numeric:tabular-nums;flex:1 1 200px}.hallbar button{background:var(--paper);color:var(--ink);min-height:44px}
+h2{margin:0;font-weight:800;letter-spacing:-.03em;font-size:clamp(26px,4vw,44px);line-height:1.05}
+#wall{display:block;width:100%;height:min(56vh,480px);cursor:pointer;background:var(--blue)}
+.slide{display:block;padding:18px 20px 0}.slide input{display:block;width:100%;margin-top:8px;height:32px;accent-color:var(--sun)}.fine{margin:8px 20px 0;color:#d9cfe6}
+.file,.about{width:min(1000px,calc(100% - 40px));margin:44px auto 0}.file canvas{display:block;width:100%;height:auto;margin-top:16px}.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}.about p{max-width:62ch}footer{margin-top:44px;background:var(--ink);color:var(--paper)}
