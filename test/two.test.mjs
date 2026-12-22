@@ -10,6 +10,7 @@ test("a name gets the same Noun here as in the show's credits", async () => {
   const { picks } = await load(), c = vm.createContext({}); c.window = c; vm.runInContext(await read("billion/data.js"), c); const m = c.OfficeStaffData.images, sizes = [m.bodies, m.accessories, m.heads, m.glasses].map((k) => k.length);
   const want = { mike: [5, 141, 101, 21], cupseyy: [10, 87, 20, 6], officenoun: [15, 108, 44, 13], ana: [25, 17, 181, 16] };
   for (const [name, parts] of Object.entries(want)) assert.deepEqual([...picks(createHash("sha256").update(name).digest().readUInt32BE(0), sizes)], parts, name);
+  assert.equal(m.heads.filter((h) => h[0] === "void").length, 1); assert.match(await read("two/two.js"), /\[0\] === "void"\) p\[2\] = \(p\[2\] \+ 1\)/);
 });
 test("the link carries the chain and nothing else can ride along in it", async () => {
   const t = await load(), u = t.link(4, "J. R. <b>Ewing</b>", "ana.b");
