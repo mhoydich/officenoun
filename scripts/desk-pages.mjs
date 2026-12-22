@@ -64,7 +64,7 @@ export function renderHomeDeskCallout(deskInput, deskHref = "./desk/") {
     '        <div class="coin-callout-card">',
     '          <div class="coin-callout-head">',
     '            <span class="coin-callout-badge"><span class="coin-callout-dot" aria-hidden="true"></span>official ca · solana</span>',
-    `            <span class="coin-callout-meta">graduated on pump.fun · nov 12, 2026</span>`,
+    `            <span class="coin-callout-meta">created nov 12 · graduated dec 20, 2026</span>`,
     "          </div>",
     `          <h2 class="coin-callout-title" id="coin-callout-title">$${ticker} — the only official office noun mint.</h2>`,
     '          <div class="coin-callout-ca">',
