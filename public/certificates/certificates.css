@@ -1,0 +1,16 @@
+*{box-sizing:border-box}[hidden]{display:none!important}
+@font-face{font-family:OfficeUltra;src:url(ultra.woff2) format("woff2");font-display:swap}@font-face{font-family:OfficePlex;font-weight:600;src:url(plex-mono.woff2) format("woff2");font-display:swap}
+:root{color-scheme:light}body{margin:0;background:#dfe6ee;color:#1d2433;font:400 18px/1.55 "Avenir Next",Avenir,"Nunito Sans","Segoe UI",system-ui,sans-serif}
+a{color:inherit;text-underline-offset:3px}header,footer{display:flex;justify-content:space-between;gap:16px;padding:18px clamp(20px,4vw,56px)}
+main>*{width:min(1180px,calc(100% - 40px));margin-inline:auto}
+h1,h2{font-family:OfficeUltra,Rockwell,serif;font-weight:400;line-height:1.05;margin:0;text-wrap:balance}h1{font-size:clamp(46px,9vw,112px)}h2{font-size:clamp(28px,4vw,44px)}
+.top{padding:28px 0 44px}.top p{font-size:clamp(19px,2vw,23px);max-width:56ch;margin:18px 0 0}
+article{margin-bottom:72px;background:#fff}article img{display:block;width:100%;height:auto}.brief{padding:clamp(20px,3.4vw,42px)}
+.officenoun .brief{background:#14532f;color:#f1f8ec}.floor13 .brief{background:#3b1f66;color:#f5effd}.drum .brief{background:#8a1f12;color:#fff4dc}.allow .brief{background:#0d4a63;color:#eaf7f8}
+.ca{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:14px 0 22px}code{font:600 17px/1.5 OfficePlex,ui-monospace,Menlo,monospace;overflow-wrap:anywhere}
+button{font:inherit;font-weight:600;min-height:44px;padding:0 18px;border:2px solid currentColor;background:transparent;color:inherit;cursor:pointer;border-radius:0}button:hover{background:rgba(255,255,255,.18)}:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:22px 44px;margin:0}dt{font-weight:700}dd{margin:2px 0 0;max-width:52ch}
+.links{display:flex;flex-wrap:wrap;gap:6px 24px;margin:26px 0 0}.links a{padding:8px 0}
+.check{background:#fff;padding:clamp(20px,3.4vw,42px);margin-bottom:56px}.check p{max-width:60ch}.check label{font-weight:700}.check form div{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
+#addr{flex:1 1 320px;min-width:0;min-height:48px;border:2px solid #1d2433;padding:0 14px;font:600 16px OfficePlex,ui-monospace,monospace;color:#1d2433;background:#fff}.check button:hover{background:#1d2433;color:#fff}#verdict{font-weight:700;min-height:1.6em}#drawn svg{display:block;width:100%;height:auto}
+.all ul{padding-left:1.2em;max-width:70ch}.all li{margin:12px 0}footer{margin-top:40px;font-size:16px}
