@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Nouns Beat Repeat · Office Noun Games</title>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0; padding: 14px 10px 36px; background: #0b0e17; color: #f8fafc;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      user-select: none; -webkit-user-select: none;
+    }
+    .wrap { max-width: 560px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+    header {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      border-bottom: 2px solid #262e49; padding-bottom: 10px;
+    }
+    h1 { margin: 0; font-size: clamp(20px, 5vw, 26px); color: #38bdf8; letter-spacing: 0.05em; }
+    .back {
+      min-height: 36px; padding: 6px 12px; border-radius: 8px; border: 1px solid #334155;
+      background: #161b2e; color: #f8fafc; text-decoration: none; font-size: 11px; font-weight: 700;
+      display: inline-flex; align-items: center;
+    }
+    .stats {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center;
+      background: #131829; border: 1px solid #262e49; border-radius: 10px; padding: 10px;
+    }
+    .stats .lbl { font-size: 10px; color: #94a3b8; }
+    .stats .val { font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .status {
+      text-align: center; font-size: 14px; font-weight: 700; color: #facc15;
+      min-height: 22px; letter-spacing: 0.04em;
+    }
+    .pads { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .npad {
+      min-height: 150px; border-radius: 16px; border: 2px solid var(--c);
+      background: #14192c; color: #f8fafc; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+      touch-action: manipulation; transition: transform 0.06s, background 0.08s, box-shadow 0.08s;
+    }
+    .npad.lit {
+      background: var(--c); color: #090b12; transform: scale(0.97);
+      box-shadow: 0 0 26px var(--c);
+    }
+    .npad canvas { display: block; width: 72px; height: 72px; image-rendering: pixelated; }
+    .npad .nm { font-size: 14px; font-weight: 800; letter-spacing: 0.06em; }
+    .npad .ky { font-size: 11px; opacity: 0.75; }
+    .go {
+      min-height: 48px; border-radius: 10px; border: 0; background: #38bdf8; color: #082f49;
+      font: 800 15px/1 inherit; cursor: pointer;
+    }
+    .hint { font-size: 11px; color: #94a3b8; text-align: center; margin: 0; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>NOUNS BEAT REPEAT</h1>
+      <a class="back" href="../">← ALL GAMES</a>
+    </header>
+
+    <div class="stats">
+      <div><div class="lbl">ROUND</div><div class="val" id="round">0</div></div>
+      <div><div class="lbl">PHRASE</div><div class="val" id="len">0</div></div>
+      <div><div class="lbl">BEST</div><div class="val" id="best">0</div></div>
+    </div>
+
+    <div class="status" id="status">LISTEN TO THE NOUNS BAND, THEN REPEAT THE BEAT</div>
+
+    <div class="pads" id="pads"></div>
+
+    <button class="go" id="startBtn">▶ START JAM (SPACE)</button>
+    <p class="hint">Tap a Noun drummer or press keys 1–4 · Tempo speeds up every 3 rounds</p>
+  </div>
+
+  <script>
+  (() => {
+    const HIGH_KEY = 'on_beat_repeat_high';
+    const DRUMS = [
+      { name: 'KICK',    key: '1', color: '#ef4444', head: '#ef4444', body: '#1d4ed8', noggle: '#facc15' },
+      { name: 'SNARE',   key: '2', color: '#f59e0b', head: '#f59e0b', body: '#15803d', noggle: '#ef4444' },
+      { name: 'HI TOM',  key: '3', color: '#22d3ee', head: '#22d3ee', body: '#6d28d9', noggle: '#ffffff' },
+      { name: 'COWBELL', key: '4', color: '#a855f7', head: '#ec4899', body: '#0f766e', noggle: '#facc15' },
+    ];
+
+    let seq = [], userIdx = 0, round = 0, best = 0, phase = 'idle';
+    let actx = null, noiseBuf = null;
+
+    try { best = parseInt(localStorage.getItem(HIGH_KEY) || '0', 10) || 0; } catch (_) {}
+    document.getElementById('best').textContent = best;
+
+    function wake() {
+      if (!actx) {
+        actx = new (window.AudioContext || window.webkitAudioContext)();
+        noiseBuf = actx.createBuffer(1, actx.sampleRate * 0.25, actx.sampleRate);
+        const d = noiseBuf.getChannelData(0);
+        for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      }
+      if (actx.state === 'suspended') actx.resume();
+    }
+
+    function playDrum(i) {
+      wake();
+      const t = actx.currentTime;
+      if (i === 0) {
+        const o = actx.createOscillator(), g = actx.createGain();
+        o.type = 'sine'; o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(42, t + 0.16);
+        g.gain.setValueAtTime(0.85, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.24);
+        o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t + 0.25);
+      } else if (i === 1) {
+        const s = actx.createBufferSource(), f = actx.createBiquadFilter(), g = actx.createGain();
+        s.buffer = noiseBuf; f.type = 'highpass'; f.frequency.value = 1100;
+        g.gain.setValueAtTime(0.55, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.16);
+        s.connect(f); f.connect(g); g.connect(actx.destination); s.start(t); s.stop(t + 0.17);
+      } else if (i === 2) {
+        const o = actx.createOscillator(), g = actx.createGain();
+        o.type = 'triangle'; o.frequency.setValueAtTime(280, t); o.frequency.exponentialRampToValueAtTime(135, t + 0.18);
+        g.gain.setValueAtTime(0.65, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+        o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t + 0.23);
+      } else {
+        [560, 845].forEach(fr => {
+          const o = actx.createOscillator(), g = actx.createGain();
+          o.type = 'square'; o.frequency.value = fr;
+          g.gain.setValueAtTime(0.18, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.13);
+          o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t + 0.14);
+        });
+      }
+    }
+
+    function playBuzz() {
+      wake();
+      const t = actx.currentTime, o = actx.createOscillator(), g = actx.createGain();
+      o.type = 'sawtooth'; o.frequency.setValueAtTime(110, t); o.frequency.linearRampToValueAtTime(75, t + 0.35);
+      g.gain.setValueAtTime(0.35, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.38);
+      o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t + 0.4);
+    }
+
+    const padsEl = document.getElementById('pads');
+    const padEls = DRUMS.map((d, i) => {
+      const btn = document.createElement('button');
+      btn.className = 'npad'; btn.style.setProperty('--c', d.color);
+      const cv = document.createElement('canvas'); cv.width = 16; cv.height = 16;
+      const x = cv.getContext('2d');
+      x.fillStyle = d.body; x.fillRect(3, 11, 10, 5);
+      x.fillStyle = d.head; x.fillRect(4, 2, 8, 9);
+      x.fillStyle = d.noggle;
+      x.fillRect(2, 5, 5, 4); x.fillRect(7, 6, 2, 2); x.fillRect(9, 5, 5, 4);
+      x.fillStyle = '#fff'; x.fillRect(3, 6, 3, 2); x.fillRect(10, 6, 3, 2);
+      x.fillStyle = '#090b12'; x.fillRect(5, 6, 1, 2); x.fillRect(12, 6, 1, 2);
+      const nm = document.createElement('div'); nm.className = 'nm'; nm.textContent = d.name;
+      const ky = document.createElement('div'); ky.className = 'ky'; ky.textContent = `KEY ${d.key}`;
+      btn.append(cv, nm, ky);
+      btn.addEventListener('pointerdown', (e) => { e.preventDefault(); handleTap(i); });
+      padsEl.appendChild(btn);
+      return btn;
+    });
+
+    function flash(i, ms = 220) {
+      playDrum(i);
+      padEls[i].classList.add('lit');
+      setTimeout(() => padEls[i].classList.remove('lit'), ms);
+    }
+
+    function setStatus(msg, col = '#facc15') {
+      const el = document.getElementById('status');
+      el.textContent = msg; el.style.color = col;
+    }
+
+    function nextRound() {
+      round++;
+      seq.push(Math.floor(Math.random() * 4));
+      userIdx = 0;
+      phase = 'show';
+      document.getElementById('round').textContent = round;
+      document.getElementById('len').textContent = seq.length;
+      setStatus(`ROUND ${round} · LISTEN...`, '#38bdf8');
+      const gap = Math.max(240, 520 - Math.floor(round / 3) * 45);
+      seq.forEach((pad, idx) => {
+        setTimeout(() => flash(pad, Math.min(260, gap * 0.6)), 450 + idx * gap);
+      });
+      setTimeout(() => {
+        if (phase === 'show') {
+          phase = 'play';
+          setStatus('YOUR TURN! REPEAT THE BEAT', '#4ade80');
+        }
+      }, 450 + seq.length * gap + 120);
+    }
+
+    function startGame() {
+      wake();
+      seq = []; round = 0; userIdx = 0;
+      document.getElementById('startBtn').textContent = '↻ RESTART JAM';
+      nextRound();
+    }
+
+    function handleTap(i) {
+      if (phase === 'idle') { flash(i, 160); return; }
+      if (phase !== 'play') return;
+      flash(i, 160);
+      if (seq[userIdx] === i) {
+        userIdx++;
+        if (userIdx === seq.length) {
+          phase = 'wait';
+          if (round > best) {
+            best = round;
+            document.getElementById('best').textContent = best;
+            try { localStorage.setItem(HIGH_KEY, String(best)); } catch (_) {}
+          }
+          setStatus('NAILED IT! NEXT ROUND...', '#4ade80');
+          setTimeout(nextRound, 700);
+        }
+      } else {
+        phase = 'idle';
+        playBuzz();
+        setStatus(`OOPS! REACHED ROUND ${round} · PRESS START`, '#ef4444');
+        document.getElementById('startBtn').textContent = '▶ PLAY AGAIN (SPACE)';
+      }
+    }
+
+    document.getElementById('startBtn').addEventListener('click', startGame);
+    window.addEventListener('keydown', (e) => {
+      if (e.code === 'Space') { e.preventDefault(); startGame(); return; }
+      const idx = DRUMS.findIndex(d => d.key === e.key);
+      if (idx >= 0) handleTap(idx);
+    });
+  })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Office Noun Games · Nouns Drum Room &amp; 14 Retro Arcade Cabinets</title>
+  <meta name="description" content="Play Nouns 808 Drum Lab, Nouns Drum Hero, Nouns Beat Repeat, and 14 classic retro arcade cabinets right in your browser on Office Noun. CC0, zero downloads." />
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; padding: 16px 14px 48px; background: #08090e; color: #f3f4f8;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      -webkit-font-smoothing: antialiased;
+    }
+    .wrap { max-width: 980px; margin: 0 auto; }
+    header {
+      border-bottom: 2px solid #262c44; padding-bottom: 16px; margin-bottom: 20px;
+      display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px;
+    }
+    .kicker { margin: 0 0 4px; font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: #facc15; }
+    h1 { margin: 0; font-size: clamp(24px, 5vw, 38px); letter-spacing: 0.05em; }
+    .sub { margin: 6px 0 0; font-size: 13px; color: #94a3b8; max-width: 640px; line-height: 1.5; }
+    .nav-links { display: flex; flex-wrap: wrap; gap: 8px; }
+    .back-link {
+      min-height: 38px; padding: 8px 12px; border-radius: 8px; border: 1px solid #334155;
+      background: #161a2b; color: #f3f4f8; text-decoration: none; font-size: 12px; font-weight: 700;
+      display: inline-flex; align-items: center;
+    }
+    .back-link:hover { background: #232942; }
+    .sec-head {
+      display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px;
+      margin: 26px 0 12px; padding-bottom: 8px; border-bottom: 1px solid #262c44;
+    }
+    .sec-head h2 { margin: 0; font-size: 16px; letter-spacing: 0.1em; text-transform: uppercase; color: #facc15; }
+    .sec-head span { font-size: 12px; color: #94a3b8; }
+    .grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px;
+    }
+    .cab {
+      background: #121522; border: 1px solid #262c44; border-radius: 14px; padding: 16px;
+      text-decoration: none; color: inherit; display: flex; flex-direction: column; gap: 8px;
+      transition: transform 0.12s ease, border-color 0.12s ease;
+    }
+    .cab:hover { transform: translateY(-2px); border-color: var(--accent, #38bdf8); }
+    .cab-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .badge {
+      font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+      background: rgba(255,255,255,0.06); color: var(--accent, #38bdf8); border: 1px solid var(--accent, #38bdf8);
+    }
+    .hi { font-size: 11px; color: #94a3b8; font-variant-numeric: tabular-nums; }
+    .cab h3 { margin: 0; font-size: 18px; color: var(--accent, #f3f4f8); letter-spacing: 0.04em; }
+    .cab p { margin: 0; font-size: 12px; color: #94a3b8; line-height: 1.45; }
+    .play-pill {
+      margin-top: auto; padding-top: 8px; font-size: 12px; font-weight: 700; color: #f3f4f8;
+      display: flex; align-items: center; justify-content: space-between; border-top: 1px dashed #262c44;
+    }
+    footer {
+      margin-top: 32px; padding-top: 16px; border-top: 1px solid #262c44;
+      font-size: 12px; color: #64748b; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <p class="kicker">Office Noun · 17 Browser Games + Drum Rooms</p>
+        <h1>NOUNS DRUM &amp; ARCADE</h1>
+        <p class="sub">Zero-dependency HTML5 Nouns drum machines, rhythm games, and 14 classic retro arcade cabinets. Web Audio synths, keyboard + phone touch controls, local high scores. CC0, art &amp; play only.</p>
+      </div>
+      <div class="nav-links">
+        <a class="back-link" href="../arcade/">OFFICE BREAK ROOM</a>
+        <a class="back-link" href="../">← OFFICE NOUN</a>
+      </div>
+    </header>
+
+    <div class="sec-head">
+      <h2>Nouns Drum &amp; Rhythm Room</h2>
+      <span>3 new drum games + original office rhythm rooms</span>
+    </div>
+    <section id="drumGrid" class="grid"></section>
+
+    <div class="sec-head">
+      <h2>Classic Retro Arcade · 14 Cabinets</h2>
+      <span>Same 14 cabinets live on PointCast, playable right here</span>
+    </div>
+    <section id="arcadeGrid" class="grid"></section>
+
+    <footer>
+      <span>17 playable games · Runs completely in your browser · CC0, no cash value</span>
+      <span>High scores saved locally on this device</span>
+    </footer>
+  </div>
+
+  <script>
+  (() => {
+    const DRUMS = [
+      { href: './nouns-drum-machine/', name: 'Nouns 808 Drum Lab', tag: 'NEW · 808', accent: '#ef4444', key: '', desc: '16-step Web Audio drum sequencer + 8 live pads, 5 grooves, BPM & swing knobs, and a dancing 4-Noun band.' },
+      { href: './nouns-drum-hero/', name: 'Nouns Drum Hero', tag: 'NEW · RHYTHM', accent: '#facc15', key: 'on_drum_hero_high', desc: '4-lane falling-note drum rhythm game (Kick, Snare, Hi-Hat, Cowbell) across 3 tempos with combo multipliers.' },
+      { href: './nouns-beat-simon/', name: 'Nouns Beat Repeat', tag: 'NEW · MEMORY', accent: '#38bdf8', key: 'on_beat_repeat_high', desc: 'Call-and-response pixel Nouns drum squad — listen to the beat and tap it back as the phrase grows.' },
+      { href: '../drum-line/', name: 'El Segundo Drum Line', tag: 'OFFICE ORIGINAL', accent: '#f97316', key: '', desc: 'Office Noun original: play the sunset down in El Segundo and light lamps on clean hits.' },
+      { href: '../drum/', name: 'Office Drum Kit', tag: 'OFFICE ORIGINAL', accent: '#a855f7', key: '', desc: 'Original Office Noun drum kit right in the browser.' },
+      { href: '../desk-bells/', name: 'Desk Bells', tag: 'OFFICE ORIGINAL', accent: '#4ade80', key: '', desc: 'Four front-desk office bells play a tune — ring it back, one note longer each round.' },
+    ];
+
+    const ARCADE = [
+      { slug: 'battlezone', name: 'Battlezone', tag: '1980', accent: '#4ade80', key: 'pc_battlezone_high', desc: 'First-person 3D wireframe vector tank combat with radar scope, obstacles, and enemy tanks.' },
+      { slug: 'joust', name: 'Joust', tag: '1982', accent: '#f59e0b', key: 'pc_joust_high', desc: 'Flap against gravity on floating platforms, strike buzzard riders from above, and scoop eggs.' },
+      { slug: 'qix', name: 'Qix', tag: '1981', accent: '#22d3ee', key: '', desc: 'Carve lines into the void to claim 75% of the board while dodging the neon Qix ribbon and Sparx.' },
+      { slug: 'maze-gobbler', name: 'Maze Gobbler', tag: '1980', accent: '#fde047', key: 'pc_gobbler_high', desc: 'Clear the neon maze, grab corner power orbs to turn ghosts blue, and chain 200–1,600 pt combos.' },
+      { slug: 'tempest', name: 'Tempest', tag: '1981', accent: '#d946ef', key: 'pc_tempest_high', desc: 'Ride the neon 3D vector web rim, blast Flippers and splitting Tankers, fire the Superzapper.' },
+      { slug: 'galaga', name: 'Galaga', tag: '1981', accent: '#f43f5e', key: 'pc_galaga_high', desc: 'Diving alien squadrons, 2-hit Boss Galagas, and wingman drops that unlock Dual-Fighter mode.' },
+      { slug: 'defender', name: 'Defender', tag: '1981', accent: '#f97316', key: 'pc_defender_high', desc: 'Wrap-around planet scanner, Landers abducting humanoids, mid-air rescues, and Smart Bombs.' },
+      { slug: 'lunar-lander', name: 'Lunar Lander', tag: '1979', accent: '#93c5fd', key: '', desc: 'Manage thruster fuel against lunar gravity and touch down softly on 2×, 3×, and 5× mountain pads.' },
+      { slug: 'yars-revenge', name: "Yars' Revenge", tag: '1982', accent: '#fcd83c', key: 'yars_revenge_high', desc: 'Neutral Zone static shimmer, nibble the Qotile shield, charge & fire the Zorlon Cannon.' },
+      { slug: 'breakout', name: 'Breakout', tag: '1976', accent: '#fb8c00', key: 'pc_breakout_high', desc: 'Eight rainbow brick rows, authentic speed escalation on orange and red hits, ceiling paddle shrink.' },
+      { slug: 'arkanoid', name: 'Arkanoid', tag: '1986', accent: '#38bdf8', key: 'pc_arkanoid_high', desc: 'Advanced Breakout across 6 stages: silver & gold armor, 7 falling power-up capsules, roaming enemies.' },
+      { slug: 'missile-command', name: 'Missile Command', tag: '1980', accent: '#ef4444', key: 'pc_missile_high', desc: 'Defend six cities with three ABM silos against splitting MIRVs, bombers, and smart bombs.' },
+      { slug: 'centipede', name: 'Centipede', tag: '1981', accent: '#4ade80', key: 'pc_centipede_high', desc: 'Blast the splitting centipede through a 4-hit mushroom field while dodging spider, flea, and scorpion.' },
+      { slug: 'asteroids', name: 'Asteroids', tag: '1979', accent: '#e2e8f0', key: 'pc_asteroids_high', desc: 'Glowing monochrome vectors, Newtonian thrust, Hyperspace jump, UFO saucers, accelerating bass pulse.' },
+    ];
+
+    function renderCards(list, target, isArcade) {
+      list.forEach((c) => {
+        let hi = 0;
+        if (c.key) {
+          try { hi = parseInt(localStorage.getItem(c.key) || '0', 10) || 0; } catch (_) {}
+        }
+        const a = document.createElement('a');
+        a.className = 'cab';
+        a.href = isArcade ? `./${c.slug}/` : c.href;
+        a.style.setProperty('--accent', c.accent);
+
+        const top = document.createElement('div');
+        top.className = 'cab-top';
+        const yr = document.createElement('span'); yr.className = 'badge'; yr.textContent = c.tag;
+        const hs = document.createElement('span'); hs.className = 'hi'; hs.textContent = hi > 0 ? `BEST ${hi}` : 'PLAY FREE';
+        top.append(yr, hs);
+
+        const h3 = document.createElement('h3'); h3.textContent = c.name;
+        const p = document.createElement('p'); p.textContent = c.desc;
+        const foot = document.createElement('div'); foot.className = 'play-pill';
+        const s1 = document.createElement('span'); s1.textContent = isArcade ? 'PLAY CABINET' : 'OPEN ROOM';
+        const s2 = document.createElement('span'); s2.textContent = '→';
+        foot.append(s1, s2);
+
+        a.append(top, h3, p, foot);
+        target.appendChild(a);
+      });
+    }
+
+    renderCards(DRUMS, document.getElementById('drumGrid'), false);
+    renderCards(ARCADE, document.getElementById('arcadeGrid'), true);
+  })();
+  </script>
+</body>
+</html>
