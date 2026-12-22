@@ -110,7 +110,8 @@ span=dict(nap=(0,24),lights=(24,96),hall=(96,144),thirteen=(144,228),credits=(22
 for k,(l,r) in SEC.items():
     a,b=(int(q*SR) for q in span[k]);rms=math.sqrt(((l[a:b]**2).mean()+(r[a:b]**2).mean())/2);g=10**(want[k]/20)/rms;print(k,'gain',round(g,2));MIX[0]+=l*g;MIX[1]+=r*g
 cur=MIX
-for b in(0,96,144,228,288): rumble(b-.6);ding(b+.15,.944 if b==144 else 1);rumble(b+1.5)
+for b in(0,96,144,228,288,324): rumble(b-.6);ding(b+.15,.944 if b==144 else 1);rumble(b+1.5)
+for k in range(6): bell(288+7.2+4.8*k+.9,(77,79,81,84,86,89)[k],.075,.1,2.2)
 for D,g in((.031,.18),(.047,.15),(.073,.11),(.113,.08)): k=int(D*SR);MIX[0],MIX[1]=MIX[0]+np.roll(MIX[1],k)*g,MIX[1]+np.roll(MIX[0],k)*g*.9
 y=np.stack(MIX,1);y=np.tanh(y*1.25)/1.25;pk=np.abs(y).max();y=y/pk*.84;print('peak before',round(pk,2))
 w=wave.open('loop.wav','wb');w.setnchannels(2);w.setsampwidth(2);w.setframerate(SR);w.writeframes((np.tile(y,(3,1))*32767).astype('<i2').tobytes());w.close()

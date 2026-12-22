@@ -96,6 +96,17 @@ def credits():
         if h>0:im[b0:b0+h]=strip[a0:a0+h]
         you.on(im,256,0,yy-o);return im
     print('names end at',hold/30);return f,60
+# ---- the rest of the building
+def upstairs():
+    room=[solid(f'u{i}') for i in range(7)];strip=np.vstack(room);who=[Over(f'un{i}') for i in range(7)];stops=[7.2+4.8*k for k in range(6)]
+    def f(i):
+        t=i/FPS;y=int(round(720*(6-sum(ease(max(0,min(1,(t-a)/.95))) for a in stops))));im=strip[y:y+720].copy()
+        for k in range(7):
+            if -720<k*720-y<720:
+                hop=0 if k==2 else int(round(13*abs(math.sin(math.pi*t/.6))));lay=np.zeros((0,));who[k].on(im,256,0,k*720-y-hop) if k*720-y-hop+600<=720 else who[k].on(im,256,0,k*720-y)
+        # keep the floor slabs in front of anybody mid-hop
+        return im
+    return f,36
 # ---- after hours
 def late():
     sky=solid('nightsky');fg=rgba('nightfg');mask=fg[:,:,3]>127;tow=fg[:,:,:3].copy();paint(tow,LITSET,bgr('#ffd873'),bgr('#263a80'));box=np.zeros((H,W),np.uint8)
@@ -109,18 +120,18 @@ def late():
                 for j in range(20):ev.setdefault(a+j,[]).append((k,j))
     pits=((-52,-50,34),(58,-6,24),(-20,66,27),(48,-84,13),(-92,24,12));ys,xs=np.where(mask);y0,x0=ys.min(),xs.min();mk=mask[y0:,x0:];tw=tow[y0:,x0:]
     def f(i):
-        t=i/FPS;p=ease(t/72);im=sky.copy();cx,cy=700-400*p,430-250*p;r=92;q=lambda v:int(round(v*16));cv2.circle(im,(q(cx),q(cy)),q(r),bgr(CREAM),-1,cv2.LINE_AA,4)
+        t=i/FPS;p=ease(t/36);im=sky.copy();cx,cy=700-400*p,430-250*p;r=92;q=lambda v:int(round(v*16));cv2.circle(im,(q(cx),q(cy)),q(r),bgr(CREAM),-1,cv2.LINE_AA,4)
         for a,b,c in pits:cv2.circle(im,(q(cx+a*r/150),q(cy+b*r/150)),q(c*r/150),bgr('#ecd3a0'),-1,cv2.LINE_AA,4)
         v=im[y0:,x0:];v[mk]=tw[mk]
-        for k,j in ev.get(i,[]):rect(im,k,mix((255,255,255),bgr('#ffd873'),j/20),2 if j<5 else 0)
-        s=ease(max(0,min(1,(t-66)/.8)));txt.on(im,int(256*(1-s)));bye.on(im,int(256*s));return im
-    return f,72
+        for k,j in ev.get(i+36*FPS,[]):rect(im,k,mix((255,255,255),bgr('#ffd873'),j/20),2 if j<5 else 0)
+        s=ease(max(0,min(1,(t-30)/.8)));txt.on(im,int(256*(1-s)));bye.on(im,int(256*s));return im
+    return f,36
 # ---- the lift between them
 DOOR=None
 def lift(fn,start,length):
     global DOOR
     if DOOR is None:DOOR=solid('doors')
-    b0=start in(0,96,144,228,288);b1=(start+length)%T in(0,96,144,228,288);sg=Over(f's{start}') if b0 else None
+    b0=start in(0,96,144,228,288,324);b1=(start+length)%T in(0,96,144,228,288,324);sg=Over(f's{start}') if b0 else None
     def f(i):
         t=i/FPS;p=None;s=0
         if b0 and t<2.1:p=0 if t<1.5 else ease((t-1.5)/.6);s=min(1,t/.2) if t<1.35 else max(0,1-(t-1.35)/.15)
@@ -134,10 +145,10 @@ def lift(fn,start,length):
         if s>0:sg.on(im,int(256*s))
         return im
     return f
-ALL={'nap':(nap,0),'lights':(lights,24),'hall':(hall,96),'thirteen':(thirteen,144),'credits':(credits,228),'late':(late,288)}
+ALL={'nap':(nap,0),'lights':(lights,24),'hall':(hall,96),'thirteen':(thirteen,144),'credits':(credits,228),'up':(upstairs,288),'late':(late,324)}
 if __name__=='__main__':
     if sys.argv[1]=='check':
-        shots=[('nap',(40,330,600,690)),('lights',(400,1500)),('hall',(50,500,1430)),('thirteen',(120,700,2400)),('credits',(30,300,1740)),('late',(100,1100,2100))];out=[]
+        shots=[('nap',(40,330,600,690)),('lights',(400,1500)),('hall',(50,500,1430)),('thirteen',(120,700,2400)),('credits',(30,300,1740)),('up',(150,226,500,640,800,960)),('late',(100,500,1000))];out=[]
         for k,fr in shots:
             fn,st=ALL[k];f,ln=fn();f=lift(f,st,ln);out+=[cv2.resize(f(i),(640,360),interpolation=cv2.INTER_AREA) for i in fr]
         while len(out)%4:out.append(np.zeros((360,640,3),np.uint8))

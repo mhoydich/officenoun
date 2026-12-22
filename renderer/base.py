@@ -6,8 +6,8 @@ INK,CREAM,SUN,CORAL,MINT,BLUE,LIT,NIGHT='#13204d','#ffeecb','#ffb81f','#ff5f3f',
 def bgr(h): return (int(h[5:7],16),int(h[3:5],16),int(h[1:3],16))
 N=int(open('count.txt').read())
 ORDER=json.load(open('data/perm.json'));LITSET=set(ORDER[:N])
-CHAP=[(0,'the long nap'),(24,'the lights'),(96,'the hallway'),(144,'the 13th floor'),(228,'the credits'),(288,'after hours')]
-END={0:24,24:96,96:144,144:228,228:288,288:360}
+CHAP=[(0,'the long nap'),(24,'the lights'),(96,'the hallway'),(144,'the 13th floor'),(228,'the credits'),(288,'upstairs'),(324,'after hours')]
+END={0:24,24:96,96:144,144:228,228:288,288:324,324:360}
 # the tower
 S=.655;OX=409;OY=660-930*S;BOX=[];TIER=[]
 _y=200
