@@ -36,5 +36,7 @@
   $("play").addEventListener("click", function () { var on = window.OfficeSong.toggle(win, function (k) { return rank[k] <= lit; }); this.textContent = on ? "stop" : "play the building"; this.setAttribute("aria-pressed", String(on)); });
   $("knock").addEventListener("click", function () { if (lit) win[P.order[Math.floor(Math.random() * lit)]].dispatchEvent(new MouseEvent("click", { bubbles: true })); });
   $("copy").addEventListener("click", function () { var b = this, say = function (t) { b.textContent = t; setTimeout(function () { b.textContent = "copy address"; }, 1800); }; if (!navigator.clipboard) return say("select and copy it"); navigator.clipboard.writeText(P.mint).then(function () { say("copied"); }, function () { say("select and copy it"); }); });
+  /* /lights/?stream fills the screen with the building and plays by itself, for a live stream */
+  if (new URLSearchParams(location.search).has("stream")) { document.body.classList.add("stream"); document.title = "the lights, live"; setTimeout(function () { $("play").click(); }, 400); document.addEventListener("click", function (e) { if (e.isTrusted && window.OfficeSong.wake) window.OfficeSong.wake(); }); }
   build(); set(P.last, false); sky(); share(); look(); setInterval(look, 60000); setInterval(sky, 60000); document.addEventListener("visibilitychange", look);
 })();

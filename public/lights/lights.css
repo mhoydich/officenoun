@@ -14,3 +14,6 @@ header{display:flex;justify-content:space-between;padding:16px clamp(18px,4vw,48
 button,.b{font:inherit;font-weight:700;min-height:48px;padding:0 20px;border:0;background:var(--ink);color:var(--cream);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}button:hover,.b:hover{background:var(--coral);color:var(--ink)}.fine{font-size:17px}footer{padding:18px clamp(18px,6vw,90px);background:var(--ink);color:var(--cream);font-size:16px}
 @media (max-width:560px){.room{align-items:flex-start;padding:16px}.room canvas{width:96px;height:96px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.sign{display:none}
+.stream{height:100vh;overflow:hidden;display:grid;grid-template-rows:auto 1fr auto}.stream header,.stream .knock,.stream .room,.stream .below,.stream footer{display:none!important}.stream main{display:contents}.stream .count{padding:3.2vh 0 0}.stream h1{font-size:13vh}.stream .count p{font-size:3.2vh;margin:.6vh 0 0}.stream .street{min-height:0;border:0;padding:1.5vh 0 0}.stream .street svg{height:100%;width:100%}
+.stream .sign{display:flex;justify-content:space-between;background:var(--ink);color:var(--cream);padding:1.8vh 4vw;font-weight:700;font-size:3.4vh;line-height:1.2}

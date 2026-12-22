@@ -27,7 +27,8 @@
   }
   function kick(t) { var o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.setValueAtTime(120, t); o.frequency.exponentialRampToValueAtTime(44, t + .09); g.gain.setValueAtTime(.34, t); g.gain.exponentialRampToValueAtTime(.0001, t + .2); o.connect(g); g.connect(bus); o.start(t); o.stop(t + .22); }
   function flash(e, delay) { setTimeout(function () { e.classList.add("sing"); setTimeout(function () { e.classList.remove("sing"); }, 170); }, Math.max(0, delay)); }
-  function pump(win, isLit) { while (t0 + when(step) < ctx.currentTime + .2) { var t = t0 + when(step); if (step % 8 === 0) kick(t); notes(step, isLit).forEach(function (n) { sound(n, t); flash(win[n.k], (t - ctx.currentTime) * 1000); }); step++; } }
+  function pump(win, isLit) { var late = ctx.currentTime - (t0 + when(step)); if (late > .5) t0 += late + .1; /* a slow moment moves the tune along instead of playing it all at once */ while (t0 + when(step) < ctx.currentTime + .2) { var t = t0 + when(step); if (step % 8 === 0) kick(t); notes(step, isLit).forEach(function (n) { sound(n, t); flash(win[n.k], (t - ctx.currentTime) * 1000); }); step++; } }
+  root.OfficeSong.wake = function () { if (ctx && playing) ctx.resume(); };
   root.OfficeSong.toggle = function (win, isLit) {
     if (playing) { clearInterval(timer); playing = false; ctx.suspend(); return false; }
     if (!ctx) { ctx = new (window.AudioContext || window.webkitAudioContext)(); bus = ctx.createDynamicsCompressor(); var g = ctx.createGain(); g.gain.value = .8; bus.connect(g); g.connect(ctx.destination); }
