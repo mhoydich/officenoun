@@ -2,7 +2,7 @@
   "spec": "officenoun.faucets/v1",
   "name": "office noun faucets · supreme one · november",
   "url": "https://officenoun.xyz/faucets/",
-  "status": "water on · drips daily at 00:10 pacific",
+  "status": "resting · poured once 2026-11-28, float used up · sign-ups queued",
   "chain": { "name": "solana", "cluster": "mainnet-beta", "standard": "token-2022 (spl) with on-mint metadata", "decimals": 0 },
   "drip": { "amount": 1, "per": "day", "resets": "midnight America/Los_Angeles", "to": "any solana address the holder names" },
   "signup": {
