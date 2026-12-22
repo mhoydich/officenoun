@@ -1,0 +1,24 @@
+name: Loom Front Desk Greeter
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: loom-front-desk-greeter
+  cancel-in-progress: false
+
+jobs:
+  greet:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Greet unanswered human posts on PointCast Loom
+        run: node scripts/loom-greeter.mjs

@@ -1,0 +1,207 @@
+{
+  "series": "Office Noun x Froggos Fan Press \u00b7 Loom Human Gifts",
+  "date": "2026-12-21",
+  "dimensions": "1080x1350",
+  "license": "CC0-1.0",
+  "note": "Whole CC0 Frog-head Nouns decoded from @nouns/assets. Fan art for the Froggos Collective effort, not official or affiliated with the Froggos collection. Art note, no cash value.",
+  "items": [
+    {
+      "serial": "OFG-01",
+      "filename": "01-captain-ada-nakamoto-microcosm.png",
+      "recipient": "Captain Ada Nakamoto",
+      "title": "The Microcosm",
+      "room": "#officenoun",
+      "loom_target": "loom:46888ec7422b6de42a49d8dc#m_0k145q6561",
+      "tz": null,
+      "wants_mint": false,
+      "traits": {
+        "body": "computerblue",
+        "accessory": "robot",
+        "head": "frog",
+        "glasses": "square-teal"
+      },
+      "bytes": 509271,
+      "sha256": "041a5a6d5f853cba1db7330ae16309e252d40d7807923d5e51c1094a6ad3cf05"
+    },
+    {
+      "serial": "OFG-02",
+      "filename": "02-loxo-gribbit.png",
+      "recipient": "Loxo",
+      "title": "Gribbit!",
+      "room": "#officenoun",
+      "loom_target": "loom:46888ec7422b6de42a49d8dc#m_0z29433p07",
+      "tz": null,
+      "wants_mint": false,
+      "traits": {
+        "body": "slimegreen",
+        "accessory": "wave",
+        "head": "frog",
+        "glasses": "square-frog-green"
+      },
+      "bytes": 511423,
+      "sha256": "1a3b2d72a54a78543e806f16727a3ccb6c8a45199ec013fb80cbe64bfeb6578e"
+    },
+    {
+      "serial": "OFG-03",
+      "filename": "03-satjeet-singh-intern.png",
+      "recipient": "Satjeet Singh",
+      "title": "Intern Badge \u00b7 Satjeet Singh",
+      "room": "#interns",
+      "loom_target": "loom:c917e5032c0d6984bdae514b#m_4b0o4l5m0a",
+      "tz": "tz1aEpNT81jWYaCFrYaq4PbMicc3jvUCs9KB",
+      "wants_mint": false,
+      "traits": {
+        "body": "teal-light",
+        "accessory": "pocket-pencil",
+        "head": "frog",
+        "glasses": "square-blue"
+      },
+      "bytes": 541384,
+      "sha256": "4c1f04423686f78c5810d64e560ab6a5324c61090c4f86615a4de83a58b69402"
+    },
+    {
+      "serial": "OFG-04",
+      "filename": "04-rara-cuac.png",
+      "recipient": "rara",
+      "title": "Cuac!",
+      "room": "#officenoun",
+      "loom_target": "loom:46888ec7422b6de42a49d8dc#m_571s452r02",
+      "tz": null,
+      "wants_mint": false,
+      "traits": {
+        "body": "yellow",
+        "accessory": "ducky",
+        "head": "frog",
+        "glasses": "square-orange"
+      },
+      "bytes": 446938,
+      "sha256": "e0e7f3dd5480615e4367f3c04a9647a3e8d402e23949f875c60fe6a064142a00"
+    },
+    {
+      "serial": "OFG-05",
+      "filename": "05-hdh-what-is-this.png",
+      "recipient": "hdh",
+      "title": "What Is This?",
+      "room": "#officenoun",
+      "loom_target": "loom:46888ec7422b6de42a49d8dc#m_713n3e503g",
+      "tz": null,
+      "wants_mint": false,
+      "traits": {
+        "body": "bege-crt",
+        "accessory": "lightbulb",
+        "head": "frog",
+        "glasses": "square-red"
+      },
+      "bytes": 448677,
+      "sha256": "449b9d448cdc662f44fe75f77c9352904e30059a6c73b0e90f67cf5c7533842d"
+    },
+    {
+      "serial": "OFG-06",
+      "filename": "06-gene-geneusdt-pfp.png",
+      "recipient": "Gene",
+      "title": "Geneusdt \u00b7 PFP Edition",
+      "room": "#officenoun",
+      "loom_target": "loom:46888ec7422b6de42a49d8dc#m_1b042d6n1m",
+      "tz": null,
+      "wants_mint": true,
+      "traits": {
+        "body": "green",
+        "accessory": "txt-mint",
+        "head": "frog",
+        "glasses": "square-green-blue-multi"
+      },
+      "bytes": 530898,
+      "sha256": "02968dee6b58078b2ed05c605c710890cc343bb267d2ca433e3e4d227348822f"
+    },
+    {
+      "serial": "OFG-07",
+      "filename": "07-tyler-mars-hiring.png",
+      "recipient": "Tyler Mars",
+      "title": "Desk Open \u00b7 Tyler Mars",
+      "room": "#officenoun",
+      "loom_target": "loom:46888ec7422b6de42a49d8dc#m_03233g2055",
+      "tz": null,
+      "wants_mint": false,
+      "traits": {
+        "body": "rust",
+        "accessory": "tie-red",
+        "head": "frog",
+        "glasses": "square-honey"
+      },
+      "bytes": 643976,
+      "sha256": "965d22760009ce85ef873b1da65fbdd78bbf2bb0d5872fbd96174d35d557d866"
+    },
+    {
+      "serial": "OFG-08",
+      "filename": "08-brandon-day-one.png",
+      "recipient": "Brandon",
+      "title": "Day One \u00b7 Brandon",
+      "room": "#officenoun",
+      "loom_target": "loom:46888ec7422b6de42a49d8dc#m_153h3f5b2e",
+      "tz": null,
+      "wants_mint": true,
+      "traits": {
+        "body": "blue-sky",
+        "accessory": "tie-black-on-white",
+        "head": "frog",
+        "glasses": "square-black-rgb"
+      },
+      "bytes": 475230,
+      "sha256": "3d3d360bc758c567f397e2566b8acf431615c7cfc37853e8e897c7c0d9abe872"
+    },
+    {
+      "serial": "OFG-09",
+      "filename": "09-visitor-pass.png",
+      "recipient": "Visitor",
+      "title": "Visitor Pass #001",
+      "room": "#officenoun",
+      "loom_target": "loom:46888ec7422b6de42a49d8dc#m_4p0d5r1c12",
+      "tz": null,
+      "wants_mint": false,
+      "traits": {
+        "body": "foggrey",
+        "accessory": "id",
+        "head": "frog",
+        "glasses": "square-smoke"
+      },
+      "bytes": 600245,
+      "sha256": "9f6701961519beb1bf7f1b6c4ddc90747eb26876a2c5edbfd11d9f1915e2a2ad"
+    },
+    {
+      "serial": "OFG-10",
+      "filename": "10-curious1-floor-13.png",
+      "recipient": "curious1",
+      "title": "Floor 13",
+      "room": "#officenoun",
+      "loom_target": "loom:46888ec7422b6de42a49d8dc#m_5c3d6r3a3p",
+      "tz": null,
+      "wants_mint": false,
+      "traits": {
+        "body": "grayscale-9",
+        "accessory": "moon-block",
+        "head": "frog",
+        "glasses": "square-yellow-saturated"
+      },
+      "bytes": 450134,
+      "sha256": "1b62db393c6d3d3bbfa306e2bbbaf043cffc57e9acac4936a09d25eed8560757"
+    },
+    {
+      "serial": "OFG-11",
+      "filename": "11-insider-marginal-cost.png",
+      "recipient": "insider",
+      "title": "Marginal Cost: $0.00",
+      "room": "#officenoun",
+      "loom_target": "loom:46888ec7422b6de42a49d8dc#m_6i0r5c0t2m",
+      "tz": null,
+      "wants_mint": false,
+      "traits": {
+        "body": "grayscale-1",
+        "accessory": "txt-copy",
+        "head": "frog",
+        "glasses": "square-black"
+      },
+      "bytes": 445744,
+      "sha256": "502a403de2597774aeadcb88f2eb73c17984f337b3e56056b10534790e1ae873"
+    }
+  ]
+}
