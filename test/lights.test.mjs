@@ -15,3 +15,10 @@ test("the address is the office's own, and the page owns up", async () => {
   assert.equal(P.mint, list.find((c) => c.ticker === "OFFICENOUN").mint); assert.ok(html.includes(`<code>${P.mint}</code>`));
   assert.match(html, /entitles you to nothing/); assert.match(html, /you could lose all/); assert.match(html, /trades it on a timer/); assert.match(html, /The office holds some/);
 });
+
+test("the song only ever plays lit windows, and one new light can change it", async () => {
+  const b = {}; vm.createContext(b); vm.runInContext("var window=globalThis;" + "delete globalThis.document;", b); vm.runInContext(await read("lights/song.js"), b); const Song = b.OfficeSong, rank = []; P.order.forEach((w, i) => { rank[w] = i + 1; });
+  const play = (n) => { const out = []; for (let s = 0; s < Song.STEPS * Song.FLOORS; s++) for (const x of Song.notes(s, (k) => rank[k] <= n)) { assert.ok(x.k >= 0 && x.k < 1000 && rank[x.k] <= n); out.push(s + ":" + x.k); } return out; };
+  assert.equal(play(0).length, 0); const a = play(343), z = play(1000); assert.ok(a.length > 200 && a.length < 500, String(a.length)); assert.ok(z.length > 900); assert.ok(new Set(z.map((x) => x.split(":")[1])).size === 1000);
+  assert.notDeepEqual(play(344), a);
+});
