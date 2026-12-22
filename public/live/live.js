@@ -1,8 +1,7 @@
 (function () {
   "use strict";
   var AIR = "https://live.officenoun.pages.dev/live/office.m3u8", START = Date.UTC(2026, 11, 22, 12) / 1000, T = 360, $ = function (i) { return document.getElementById(i); }, tv = $("tv"), hls = null, rows = [];
-  var SHOW = [[0, "the long nap", "38 quiet days, then somebody found the switch."], [24, "the lights", "every lit window is a note."], [96, "the hallway", "the staff walk by."], [144, "the 13th floor", "there was no button for this yesterday."], [228, "the credits", "the people who follow the office."], [288, "after hours", "the moon comes up."]];
-  function mark(s) { return Math.floor(s / 60) + ":" + String(Math.floor(s % 60)).padStart(2, "0"); }
+  var SHOW = [[0, "the long nap", "38 quiet days, then somebody found the switch."], [24, "the lights", "every lit window is a note."], [96, "the hallway", "the staff walk by."], [144, "the 13th floor", "there was no button for this yesterday."], [228, "the credits", "the people who follow the office."], [288, "upstairs", "everything else in the building."], [324, "after hours", "the moon comes up."]];  function mark(s) { return Math.floor(s / 60) + ":" + String(Math.floor(s % 60)).padStart(2, "0"); }
   SHOW.forEach(function (c) { var li = document.createElement("li"), t = document.createElement("time"), b = document.createElement("b"), s = document.createElement("span"); t.textContent = mark(c[0]); b.textContent = c[1]; s.textContent = c[2]; li.append(t, b, s); $("guide").append(li); rows.push(li); });
   /* the moment being watched, which runs a little behind the clock */
   function moment() { var d = hls ? hls.playingDate : tv.getStartDate && !isNaN(tv.getStartDate()) ? new Date(tv.getStartDate().getTime() + tv.currentTime * 1000) : null; return d ? d.getTime() / 1000 : null; }
