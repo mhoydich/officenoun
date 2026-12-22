@@ -19,7 +19,9 @@ def grid(parts):
 
 def spr(h):
     q = random.Random(int(hashlib.sha256(h.lower().encode()).hexdigest()[:8], 16))
-    g = grid([q.choice(IMGS[k]) for k in ('bodies', 'accessories', 'heads', 'glasses')]); a = np.zeros((32, 32, 4), np.uint8)
+    p = [q.choice(IMGS[k]) for k in ('bodies', 'accessories', 'heads', 'glasses')]
+    if p[2]['filename'] == 'head-void': p[2] = IMGS['heads'][(IMGS['heads'].index(p[2]) + 1) % len(IMGS['heads'])]  # the dotted head looks like glasses on their own
+    g = grid(p); a = np.zeros((32, 32, 4), np.uint8)
     for y in range(32):
         for x in range(32):
             if g[y][x]: a[y, x] = [int(g[y][x][i:i + 2], 16) for i in (4, 2, 0)] + [255]
