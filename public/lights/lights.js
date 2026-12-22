@@ -33,6 +33,7 @@
     if (picked) picked.classList.remove("pick"); picked = e.target; picked.classList.add("pick");
     c.clearRect(0, 0, 32, 32); c.putImageData(new ImageData(S.pixels(n), 32, 32), 0, 0); $("face").setAttribute("aria-label", "A whole Noun with a " + f.head + " head"); $("who").textContent = "window " + n; $("what").textContent = "desk: " + f.desk + ". known for " + f.known + "."; $("file").href = n <= 500 ? "/payroll/file/" + n + "/" : "/billion/#" + n; $("room").hidden = false; $("room").scrollIntoView({ block: "nearest" });
   });
+  $("play").addEventListener("click", function () { var on = window.OfficeSong.toggle(win, function (k) { return rank[k] <= lit; }); this.textContent = on ? "stop" : "play the building"; this.setAttribute("aria-pressed", String(on)); });
   $("knock").addEventListener("click", function () { if (lit) win[P.order[Math.floor(Math.random() * lit)]].dispatchEvent(new MouseEvent("click", { bubbles: true })); });
   $("copy").addEventListener("click", function () { var b = this, say = function (t) { b.textContent = t; setTimeout(function () { b.textContent = "copy address"; }, 1800); }; if (!navigator.clipboard) return say("select and copy it"); navigator.clipboard.writeText(P.mint).then(function () { say("copied"); }, function () { say("select and copy it"); }); });
   build(); set(P.last, false); sky(); share(); look(); setInterval(look, 60000); setInterval(sky, 60000); document.addEventListener("visibilitychange", look);
