@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Tell two · Office Noun</title>
+<meta name="description" content="Tell two people. You get a Noun, they each get a Noun, and then they tell two. Round thirty is a billion people.">
+<meta property="og:title" content="tell two people.">
+<meta property="og:description" content="you get a noun. they each get a noun. then they tell two. round thirty is a billion people.">
+<meta property="og:image" content="https://officenoun.xyz/two/card.jpg">
+<meta property="og:image:alt" content="One Noun above two Nouns above four Nouns above eight, each row half the size of the one before.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="two.css">
+</head>
+<body>
+<header><a href="/">office noun</a><a href="/upstairs/">upstairs</a></header>
+<main>
+  <h1>tell two people.</h1>
+  <p class="lead" id="lead">You get a Noun. They each get a Noun. Then they tell two.</p>
+  <form id="form" autocomplete="off">
+    <div class="tile you"><canvas id="n0" width="32" height="32" aria-hidden="true"></canvas><label for="i0">you</label><input id="i0" maxlength="24" placeholder="your name" autocapitalize="off" spellcheck="false" enterkeyhint="next"></div>
+    <div class="tile a"><canvas id="n1" width="32" height="32" aria-hidden="true"></canvas><label for="i1">the first person</label><input id="i1" maxlength="24" placeholder="a name" autocapitalize="off" spellcheck="false" enterkeyhint="next"></div>
+    <div class="tile b"><canvas id="n2" width="32" height="32" aria-hidden="true"></canvas><label for="i2">the second person</label><input id="i2" maxlength="24" placeholder="another name" autocapitalize="off" spellcheck="false" enterkeyhint="done"></div>
+  </form>
+  <section class="do" aria-live="polite">
+    <p class="round" id="round">Type three names. A name always gets the same Noun.</p>
+    <div class="btns" id="btns" hidden>
+      <button type="button" id="s1">send the first link</button><button type="button" id="s2">send the second link</button>
+      <button type="button" id="pic" class="b2">save the picture</button><button type="button" id="post" class="b2">post it</button>
+    </div>
+  </section>
+  <section class="film"><video id="film" src="tell-two.mp4" poster="poster.jpg" controls playsinline preload="none" aria-label="One Noun tells two people, who tell two people, until there are 1,073,741,824"></video>
+    <div><h2>The math</h2>
+    <p>One tells two. Two tell four. Round ten is 1,024 people, and a Noun is 32 by 32 pixels, which is also 1,024. So ten rounds of people make one Noun.</p>
+    <p>Do that three times over and it's round thirty: 1,073,741,824 people.</p></div>
+  </section>
+  <section class="small"><h2>The small print</h2>
+    <p>We don't save the names and they aren't sent to us. They live in the link you make, so whoever you send it to can read them.</p>
+    <p>There's no prize for telling people, nobody gets paid, and it has nothing to do with the coin. You get a Noun, they get a Noun, and somebody hears from you today.</p>
+    <p>If you'd like a job to go with it, <a href="https://pointcast.xyz/hired">everybody gets hired</a>.</p>
+  </section>
+</main>
+<footer>cc0. official Nouns art, not affiliated with Nouns DAO.</footer>
+<script src="../billion/data.js"></script><script src="two.js"></script>
+</body>
+</html>
