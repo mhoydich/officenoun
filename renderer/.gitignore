@@ -1,0 +1,10 @@
+followers.txt
+staff.json
+pl/
+v/
+seg/
+__pycache__/
+*.wav
+*.aac
+*.mp4
+*.jpg
