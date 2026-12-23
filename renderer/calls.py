@@ -545,6 +545,42 @@ def shrimp(n='23'):
     for k in range(3): s.append(f'<path d="M{1240+k*70} 1190q-30 -40 0 -80t0 -80" fill="none" stroke="#e3c793" stroke-width="15" stroke-linecap="round"/>')
     s += [R(0, 1630, W, 370, INK), T(60, 1768, 'delivered hot.', 124, 700, CREAM, sp=-5.4), T(60, 1862, 'it came with a noun, a moon and two cents.', 60, 500, LB, sp=-1.8), sig(1540, 1938, SUN, 46)]
     return svg(''.join(s), W, H)
+DOORS = (('knock first.', 'laptop', 'red', 'black'), ("the key's under the mat.", 'mug', 'gold', 'red'), ("the plant's yours too.", 'saguaro', 'purple', 'black'), ("there's no window. sorry.", 'lightning-bolt', 'green', 'red'), ("the last person left a sandwich.", 'sandwich', 'teal', 'black'), ("the chair squeaks. you'll like it.", 'couch', 'orange', 'black'), ('the coffee machine is to the left.', 'coffeebean', 'computerblue', 'red'), ("please don't water the cactus.", 'garlic', 'magenta', 'black'), ("the lights are on a timer.", 'cloud', 'rust', 'red'), ("somebody's already borrowed the stapler.", 'stapler', 'yellow', 'black'), ('your neighbor hums.', 'cassettetape', 'peachy-B', 'red'), ('it was a supply closet until today.', 'paperclip', 'slimegreen', 'black'))
+WALLS = (('#8fb4ff', '#6f97e8', INK, RED), ('#79d3bd', '#5bbaa3', INK, RED), ('#ff9fb0', '#ef8397', INK, '#7a2fb8'), ('#ffb81f', '#eaa30c', INK, RED), ('#b79bff', '#9f80f0', INK, RED), ('#ffeecb', '#efd9a8', INK, RED))
+
+def nameplate(name, line, k=None):
+    """everybody who's had the special gets an office. python3 calls.py nameplate:NAME:LINE out.png"""
+    line = int(line); k = line if k is None else int(k); say, hd, bd, gl = DOORS[k % len(DOORS)]; bg, bg2, c1, c2 = WALLS[k % len(WALLS)]
+    s = [R(0, 0, W, H, bg)] + [R(i * 200, 520, 100, 1080, bg2) for i in range(8)] + [T(52, 236, "your name's", 236, 700, c1, sp=-11.6), T(52, 452, 'on the door.', 236, 700, c2, sp=-11.6)]
+    x, y, w, h = 150, 560, 800, 1040
+    s += [R(x - 34, y - 34, w + 68, h + 34, '#3a1a0a'), R(x, y, w, h, '#7a3a18'), R(x + 16, y + 16, w - 32, h - 16, '#8f4a22'), R(x + 84, y + 84, w - 168, 560, '#3a1a0a'), R(x + 98, y + 98, w - 196, 532, '#e6f0ee'), f'<path d="M{x+98} {y+500}L{x+430} {y+98}H{x+560}L{x+98} {y+630}z" fill="#ffffff" fill-opacity=".6"/>', R(x + 98, y + 720, w - 196, 250, '#7a3a18'), R(x + 116, y + 738, w - 232, 214, '#96501f')]
+    s += [O(x + w - 62, y + 712, 34, '#c98a00'), O(x + w - 68, y + 704, 26, SUN)]
+    zhs = any(ord(ch) > 0x2e80 for ch in name); wide = sum(2 if ord(ch) > 0x2e80 else 1 for ch in name); fs = min(116, int(1010 / max(6, wide)) if zhs else int(960 / max(7, len(name))))
+    cx = x + w / 2
+    if zhs: s.append(zh(cx - wide * fs / 4, y + 350, name, fs, 900, INK))
+    else: s.append(T(cx, y + 350, name, fs, 700, INK, 'middle', sp=-fs * .035))
+    s += [R(cx - 60, y + 392, 120, 6, RED), T(cx, y + 470, f'line {line}', 64, 500, '#33488f', 'middle', sp=-1.8)]
+    z = 14.5; s += [im(hd, bd, gl, 1250 - 16 * z, 1600 - 32 * z, z)]
+    s += [R(0, 1600, W, 400, INK), T(60, 1744, say if len(say) < 28 else say, 124 if len(say) < 26 else 96 if len(say) < 34 else 82, 700, CREAM, sp=-5 if len(say) < 26 else -3.6), T(60, 1842, f"delivered. you're on line {line} of the phone book.", 60, 500, LB, sp=-1.8), sig(1540, 1930, SUN, 46)]
+    return svg(''.join(s), W, H)
+def floorplan():
+    """quanteligence asked what's on the 13th floor"""
+    B, L, D = '#1b3f9c', '#dbe6ff', '#ff8a73'
+    s = [R(0, 0, W, H, B)] + [f'<path d="M{i} 0V{H}" stroke="#2a50b4" stroke-width="{4 if i % 200 == 0 else 2}"/>' for i in range(0, W, 40)] + [f'<path d="M0 {i}H{W}" stroke="#2a50b4" stroke-width="{4 if i % 200 == 0 else 2}"/>' for i in range(0, H, 40)]
+    s += [T(56, 216, "what's on 13?", 226, 700, CREAM, sp=-11), T(62, 312, 'floor plan, as built. nobody remembers building it.', 62, 500, L, sp=-1.9)]
+    P = lambda d, w=13, c=L, da='': f'<path d="{d}" fill="none" stroke="{c}" stroke-width="{w}" stroke-linecap="square"{da}/>'
+    s += [P('M70 400H1530V1590H70Z', 20), P('M70 790H470M600 790H1000M1130 790H1530'), P('M560 400V790M1050 400V790'), P('M70 1190H330M460 1190H860M990 1190H1530'), P('M700 1190V1590M1150 1190V1590')]
+    s += [f'<path d="M{x} {y}A130 130 0 0 {f} {x2} {y2}" fill="none" stroke="{L}" stroke-width="5" stroke-dasharray="4 12"/>' for x, y, f, x2, y2 in ((600, 790, 1, 470, 660), (1130, 790, 1, 1000, 660), (460, 1190, 0, 330, 1320), (990, 1190, 0, 860, 1320))]
+    lab = lambda x, y, a, b: T(x, y, a, 54, 700, CREAM, sp=-1.7) + T(x, y + 52, b, 42, 500, D, sp=-1.2)
+    s += [f'<circle cx="430" cy="500" r="58" fill="none" stroke="{L}" stroke-width="9"/>', P('M430 500V460M430 500H466', 9, D), P('M150 560h150v90h-150z', 9), lab(104, 706, 'a meeting', 'it has no end time')]
+    s += [P('M690 500h190v120h-190z', 9), P('M720 500v-46h130v46', 9), P('M722 566h126', 7, D), lab(592, 706, 'the printer', 'it knows your name')]
+    s += [P('M1240 470v110h120v-110', 9), P('M1300 580v50M1250 634h100', 9), P('M1402 520h70M1450 500l22 20l-22 20', 7, D), lab(1082, 706, 'your chair', 'somebody moved it')]
+    s += [P('M180 1320h96v76a30 30 0 0 1 -30 30h-36a30 30 0 0 1 -30 -30zM276 1342h26a18 18 0 0 1 0 50h-26', 9), P('M206 1290q-12 -16 0 -32M250 1290q-12 -16 0 -32', 6, D), lab(104, 1500, 'the coffee', 'it was already warm')]
+    s += [f'<path d="M830 1250h150v180h-150z" fill="none" stroke="{D}" stroke-width="9" stroke-dasharray="20 16"/>', O(958, 1346, 9, D), lab(734, 1500, 'a door', 'that is not there')]
+    s += [P('M1262 1256h170v170h-170zM1347 1256v170', 9), T(1347, 1242, '13', 40, 700, D, 'middle'), lab(1184, 1500, 'the elevator', "it's new")]
+    z = 9.6; s += [im('cloud', 'red', 'blue', 380 - 16 * z, 1168 - 32 * z, z), im('mouse', 'gold', 'red', 800 - 16 * z, 1168 - 32 * z, z), im('mirror', 'purple', 'black', 1220 - 16 * z, 1168 - 32 * z, z)]
+    s += [R(0, 1650, W, 350, INK), T(60, 1786, 'everyone left at five.', 124, 700, CREAM, sp=-5.4), T(60, 1880, 'all thirteen pictures: officenoun.xyz/13', 60, 500, LB, sp=-1.8), sig(1540, 1940, SUN, 46)]
+    return svg(''.join(s), W, H)
 PICN = '206'
 if __name__ == '__main__':
-    shoot([(globals()[sys.argv[1]](), W, H, '/tmp/cl.png')]); Image.open('/tmp/cl.png').convert('RGB').quantize(int(sys.argv[3]) if len(sys.argv) > 3 else 230, dither=0).save(sys.argv[2])
+    a = sys.argv[1].split('|'); shoot([(globals()[a[0]](*a[1:]), W, H, '/tmp/cl.png')]); Image.open('/tmp/cl.png').convert('RGB').quantize(int(sys.argv[3]) if len(sys.argv) > 3 else 230, dither=0).save(sys.argv[2])
