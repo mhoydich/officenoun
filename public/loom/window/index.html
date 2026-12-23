@@ -56,8 +56,61 @@
           <button type="button" class="scene-tab" data-scene="blueprint" role="tab" aria-selected="false" title="Top-Down Cyanotype Blueprint (2)">Blueprint</button>
           <button type="button" class="scene-tab" data-scene="nightshift" role="tab" aria-selected="false" title="Floor 13 Rain-Streaked Window (3)">Night Shift</button>
           <button type="button" class="scene-tab" data-scene="broadsheet" role="tab" aria-selected="false" title="Print-Shop Broadsheet Wire (4)">Broadsheet</button>
+          <button type="button" class="scene-tab scene-tab-air" data-scene="broadcast" role="tab" aria-selected="false" title="Live TV Master Control (5)"><span class="air-dot" aria-hidden="true"></span>On Air</button>
         </div>
       </header>
+
+      <!-- Scene 5: On Air Live TV Master Control Overlay -->
+      <section class="broadcast-stage" id="broadcast-stage" hidden aria-label="Office Noun live broadcast control room">
+        <div class="broadcast-grid">
+          <div class="broadcast-monitor">
+            <div class="monitor-bezel">
+              <div class="monitor-top">
+                <span class="tally-badge"><span class="air-dot" aria-hidden="true"></span>ON AIR · LIVE HLS</span>
+                <span class="monitor-show" id="bc-show-title">Connecting to live.officenoun.pages.dev…</span>
+                <div class="monitor-controls">
+                  <button type="button" class="mini-btn" id="bc-sound">Sound On</button>
+                  <button type="button" class="mini-btn" id="bc-copy-hls" title="Copy HLS .m3u8 URL for VLC, OBS, or X Media Studio">Copy .m3u8</button>
+                </div>
+              </div>
+              <div class="monitor-screen">
+                <video id="bc-video" muted autoplay playsinline poster="../../live/poster.jpg" aria-label="Office Noun 24/7 live television broadcast"></video>
+              </div>
+              <div class="monitor-lower">
+                <div class="lower-now">
+                  <span class="lower-kicker">IN LIGHTS NOW</span>
+                  <strong id="bc-now-name">Tuning channel…</strong>
+                  <span id="bc-now-line"></span>
+                </div>
+                <div class="lower-next">
+                  <span class="lower-kicker">UP NEXT</span>
+                  <strong id="bc-next-name">—</strong>
+                  <span id="bc-countdown">0:00</span>
+                </div>
+              </div>
+              <div class="lower-bar"><div class="lower-bar-fill" id="bc-bar-fill"></div></div>
+            </div>
+
+            <div class="broadcast-actions">
+              <a class="bc-link" href="../../live/index.html">Full TV Page</a>
+              <a class="bc-link" href="https://x.com/i/broadcasts/2nQblVaLRWPNPv" target="_blank" rel="noopener noreferrer">X Live Broadcast ↗</a>
+              <a class="bc-link" href="../../commercials/index.html">Free 30s Commercial</a>
+              <a class="bc-link" href="../../payroll/index.html">The Payroll</a>
+              <a class="bc-link" href="../../receipts/index.html">Receipts</a>
+              <a class="bc-link" href="../../network/index.html">The Network</a>
+            </div>
+          </div>
+
+          <aside class="broadcast-rail" aria-label="Live program guide and commercials">
+            <div class="rail-tabs" role="tablist">
+              <button type="button" class="rail-tab is-active" data-rtab="chapters" role="tab" aria-selected="true">Program Guide</button>
+              <button type="button" class="rail-tab" data-rtab="commercials" role="tab" aria-selected="false">#commercials</button>
+              <button type="button" class="rail-tab" data-rtab="simulcast" role="tab" aria-selected="false">Simulcast Kit</button>
+            </div>
+            <div class="rail-body" id="bc-rail-body"></div>
+          </aside>
+        </div>
+      </section>
 
       <!-- Top-right subtle instrument controls -->
       <nav class="instruments" aria-label="Observatory controls">
@@ -250,6 +303,7 @@
       </footer>
     </main>
 
+    <script src="../../live/hls.js"></script>
     <script src="../../office-traits.js"></script>
     <script src="../../office-noun.js"></script>
     <script src="./window.js"></script>

@@ -30,3 +30,12 @@ test("three of ours, labelled, and the page says what it should", () => {
   assert.doesNotMatch(html, /\$OFFICENOUN|8eR2JE36|memecoin|pump\.fun|wallet|\bbuy it\b|!\s*</i); assert.ok(statSync(at("commercials/card.jpg")).size < 4e5);
   assert.match(readFileSync(new URL("../src/index.template.html", import.meta.url), "utf8"), /\/commercials\//); assert.match(text("upstairs/index.html"), /href="\/commercials\/"/);
 });
+test("the filmed ones say who made them, in every language they come in", () => {
+  assert.ok(C.FILMED.length); for (const f of C.FILMED) { assert.ok(C.link(f.link)); assert.ok(!C.coiny(f.what)); assert.ok(f.who.length > 1); for (const v of f.films) { assert.match(v.src, /^https:\/\/live\.officenoun\.pages\.dev\/live\/clips\/[\w-]+\.mp4$/); assert.match(v.poster, /\/live\/cards\/[\w-]+\.jpg$/); assert.ok(v.words.length > 3 && v.name && v.lang); } }
+  /* the form used to ask "who to thank", so the first person thanked somebody else. the credit's put right by hand */
+  const f = C.FILMED.find((x) => x.what === "AwlwlKO"), [a] = C.read([{ seq: 5, id: f.id, from: { kind: "human" }, body: C.words(C.make({ what: "AwlwlKO", does: "tracks staking.", who: "The Tezos community and", link: f.link })) }]); assert.equal(a.who, "@zabo_Lasagesse");
+  assert.match(html, /<label for="who">who made it<\/label>/); assert.doesNotMatch(html, /who to thank/);
+});
+test("whoever made it is thanked in the note, and never named as the sender", () => {
+  const desk = readFileSync(new URL("../public/commercials/desk.js", import.meta.url), "utf8"); assert.match(desk, /from: \{ name: "a visitor", kind: "human" \}/); assert.doesNotMatch(desk, /name: a\.who/);
+});

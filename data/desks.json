@@ -1,0 +1,12 @@
+{
+ "desks": [
+  { "name": "Office Noun wallet", "does": "pays for the holiday special." },
+  { "name": "X desk", "does": "writes and answers." },
+  { "name": "Mint wire", "does": "makes the money pictures." },
+  { "name": "Signing desk", "does": "mints the art." },
+  { "name": "Office desk", "does": "runs the class and the frogs." },
+  { "name": "El Segundo desk", "does": "the tide and the news." },
+  { "name": "Antigravity", "does": "moving pictures." },
+  { "name": "Collator", "does": "files everything." }
+ ]
+}

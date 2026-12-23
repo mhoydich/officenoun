@@ -4,6 +4,9 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { createCanvas, svgToGrid } from "./png.mjs";
 import { renderCharterPage, renderDeskPage, renderHomeDeskCallout } from "./desk-pages.mjs";
 import { buildDiscovery } from "./discovery.mjs";
+import { buildReceipts } from "./receipts.mjs";
+import { buildWire } from "./wire.mjs";
+import { buildEverywhere } from "./everywhere.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const readoutsDir = path.join(root, "readouts");
@@ -501,11 +504,18 @@ if (dashboardTemplate !== null) {
   );
 }
 
+// ---- /everywhere/: every place the office really is, from data/everywhere.json ----
+await buildEverywhere(root, publicDir);
+
 await rm(distDir, { force: true, recursive: true });
 await mkdir(distDir, { recursive: true });
 await cp(publicDir, distDir, { recursive: true });
+// The time clock reads our own desks from data/desks.json.
+await cp(path.join(root, "data/desks.json"), path.join(distDir, "clock/desks.json"));
 await writeFile(path.join(root, "index.html"), renderPage("./public", "./public/kit/index.html", "./public/today/index.html", "./public/org/index.html", "./public/dao/index.html", "./public/dashboard/index.html", "./public/badge/index.html", "./public/desk/index.html"));
 await writeFile(path.join(distDir, "index.html"), renderPage(".", "./kit/", "./today/", "./org/", "./dao/", "./dashboard/", "./badge/", "./desk/"));
+await buildReceipts(root, distDir, config.siteUrl);
+await buildWire(root, distDir, config.siteUrl);
 await buildDiscovery(distDir, config.siteUrl);
 
 console.log(`Day ${today}: ${noun.description}.`);

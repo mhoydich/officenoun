@@ -1,4 +1,4 @@
-import { HOUSE, ROOM, MAX, clean, tooPrivate, coiny, link, host, make, words, read, panels, storyboard } from "./commercials.js";
+import { HOUSE, FILMED, ROOM, MAX, clean, tooPrivate, coiny, link, host, make, words, read, panels, storyboard } from "./commercials.js";
 const $ = (i) => document.getElementById(i), D = window.OfficeStaffData, API = "https://pointcast.xyz/api/loom", el = (t, s, c) => { const e = document.createElement(t); if (s != null) e.textContent = s; if (c) e.className = c; return e; };
 const box = { get() { try { return JSON.parse(localStorage.getItem("commercials.mine")) || []; } catch { return []; } }, set(v) { try { localStorage.setItem("commercials.mine", JSON.stringify(v.slice(-20))); } catch { /* private window */ } } };
 let wall = [], busy = false;
@@ -20,6 +20,16 @@ function card(a, mine) {
   if (mine) { const b = el("button", "take it down", "b2"); b.type = "button"; b.onclick = async () => { b.disabled = true; try { await post({ action: "withdraw", to: mine.addr, token: mine.token }); box.set(box.get().filter((x) => x.id !== mine.id)); wall = wall.filter((x) => x.id !== mine.id); pin(); $("gone").textContent = "it's down."; } catch (e) { $("gone").textContent = e.message; b.disabled = false; } }; li.append(b); }
   return li;
 }
+/* the finished ones: a film, a button for each language, and the words */
+function film(a) {
+  const li = el("li", null, "film"), v = el("video"), say = el("details"), ol = el("ol"), pickers = el("div", null, "langs"), foot = el("p", null, "by"), l = el("a", host(a.link)); l.href = link(a.link); l.rel = "nofollow noopener ugc";
+  v.controls = true; v.playsInline = true; v.preload = "none"; v.width = 1280; v.height = 720; v.setAttribute("aria-label", `a thirty second commercial for ${a.what}`);
+  const show = (f, play) => { v.src = f.src; v.poster = f.poster; v.lang = ol.lang = f.lang; ol.replaceChildren(...f.words.map((w) => el("li", w))); for (const b of pickers.children) b.setAttribute("aria-pressed", String(b.dataset.lang === f.lang)); if (play) v.play().catch(() => {}); };
+  for (const f of a.films) { const b = el("button", f.name, "b2"); b.type = "button"; b.lang = b.dataset.lang = f.lang; b.onclick = () => show(f, true); pickers.append(b); }
+  show(a.films.find((f) => (navigator.language || "").toLowerCase().startsWith(f.lang)) || a.films[0]);
+  say.append(el("summary", "the words"), ol); foot.append(l, document.createTextNode(` · made by ${a.who}. filmed ${a.on}.`));
+  li.append(el("h3", a.what), v, pickers, foot, say); return li;
+}
 function pin() {
   const mine = box.get();
   $("wall").replaceChildren(...wall.slice(0, 24).map((a) => card(a, mine.find((m) => m.id === a.id))), ...HOUSE.map((a) => card({ ...a, ours: true })));
@@ -32,7 +42,7 @@ $("f").addEventListener("submit", async (e) => {
   e.preventDefault(); if (busy) return; const f = form(), a = make(f);
   if (a.what.length < 2) return no("what", "what did you make?");
   if (a.does.length < 2) return no("does", "what does it do? one sentence.");
-  if (!a.who) return no("who", "who should we thank?");
+  if (!a.who) return no("who", "who made it? a name or an @handle is fine.");
   if (f.link.trim() && !a.link) return no("link", "that link doesn't look right. it should start with https, or be left empty.");
   if (coiny(f.what, f.does, f.link, f.who)) return no("what", "we don't do commercials for coins or tokens. nothing personal. if you made something else, we'd love to hear it.");
   for (const i of ["what", "does", "who"]) { const bad = tooPrivate(f[i]); if (bad) return no(i, `that looks like ${bad === "email address" ? "an" : "a"} ${bad}, and anybody can read this wall.`); }
@@ -40,8 +50,8 @@ $("f").addEventListener("submit", async (e) => {
   if (wall.some((w) => (w.what + "\n" + w.does).toLowerCase() === (a.what + "\n" + a.does).toLowerCase())) return no("what", "that one's already on the wall.");
   if ($("fax").value) { $("told").textContent = "it's in. we'll get to it."; return; }
   busy = true; $("send").disabled = true; $("told").textContent = "sending.";
-  try { const j = await post({ to: ROOM, from: { name: a.who, kind: "human" }, kind: "note", body: words(a) }); box.set([...box.get(), { id: j.message.id, addr: j.address, token: j.editToken }]); wall.unshift({ id: j.message.id, ...a }); for (const i of ids) $(i).value = ""; preview(); pin(); $("told").textContent = "it's on the wall. we'll get to it."; } catch (x) { $("told").textContent = x.message; } busy = false; $("send").disabled = false;
+  try { const j = await post({ to: ROOM, from: { name: "a visitor", kind: "human" }, kind: "note", body: words(a) }); box.set([...box.get(), { id: j.message.id, addr: j.address, token: j.editToken }]); wall.unshift({ id: j.message.id, ...a }); for (const i of ids) $(i).value = ""; preview(); pin(); $("told").textContent = "it's on the wall. we'll get to it."; } catch (x) { $("told").textContent = x.message; } busy = false; $("send").disabled = false;
 });
 for (const i of ids) $(i).maxLength = MAX[i];
 async function pull() { try { const r = await fetch(API + "?to=" + encodeURIComponent(ROOM) + "&since=0"); if (!r.ok) return; const next = read((await r.json()).messages); if (next.map((x) => x.id).join() !== wall.map((x) => x.id).join()) { wall = next; pin(); } } catch { /* the wall can wait */ } }
-preview(); pin(); pull(); setInterval(() => { if (!document.hidden) pull(); }, 60000);
+$("reel").append(...FILMED.map(film)); preview(); pin(); pull(); setInterval(() => { if (!document.hidden) pull(); }, 60000);

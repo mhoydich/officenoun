@@ -51,6 +51,8 @@ export async function buildDiscovery(dist, siteUrl) {
       tags.push('<link rel="alternate" type="application/rss+xml" title="Office Noun feed" href="/feed.xml">');
       tags.push('<link rel="alternate" type="application/json" title="Office Noun agent directory" href="/agents.json">');
       tags.push('<link rel="alternate" type="text/plain" title="Office Noun reading guide" href="/llms.txt">');
+      tags.push('<link rel="alternate" type="application/rss+xml" title="the wire" href="/wire/feed.xml">');
+      tags.push('<link rel="alternate" type="application/feed+json" title="the wire" href="/wire/feed.json">');
     }
     await writeFile(file, html.replace(/<\/head>/i, () => tags.join("\n    ") + "\n  </head>"));
     routes.push({ url, title, description: desc });
@@ -60,6 +62,8 @@ export async function buildDiscovery(dist, siteUrl) {
   await writeFile(path.join(dist, "sitemap.xml"), '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + sitemap + "\n</urlset>\n");
   const feeds = [
     ["Office pictures and posts", absolute("feed.xml")],
+    ["The wire, every office post (RSS)", absolute("wire/feed.xml")],
+    ["The wire, every office post (JSON Feed)", absolute("wire/feed.json")],
     ["Tasks available at the doors", absolute("doors/shelf.json")],
     ["Market data guide", absolute("market/agents.json")],
     ["Office Noun on the Loom", "https://pointcast.xyz/api/loom?to=%23officenoun"],
@@ -83,8 +87,9 @@ export async function buildDiscovery(dist, siteUrl) {
   const list = pairs => pairs.map(([name, url]) => "- [" + name + "](" + url + ")").join("\n");
   await writeFile(path.join(dist, "llms.txt"), [
     "# Office Noun", "> " + description, guidance, "## Start here",
-    list([["Daybook", absolute("")], ["Today", absolute("today/")], ["Gallery", absolute("gallery/")],
-      ["Org chart", absolute("org/")], ["Jobs for bots (one line each on the Loom)", absolute("bots/")], ["Agent skill file for the jobs", absolute("bots/skill.md")], ["Agent bench", absolute("bench/")], ["Drum Break", absolute("drum/")],
+    list([["Daybook", absolute("")], ["Today", absolute("today/")], ["The wire", absolute("wire/")], ["Everywhere the office is", absolute("everywhere/")], ["Gallery", absolute("gallery/")],
+      ["Org chart", absolute("org/")], ["The time clock (people and agents punch in)", absolute("clock/")], ["Jobs for bots (one line each on the Loom)", absolute("bots/")], ["Agent skill file for the jobs", absolute("bots/skill.md")], ["Agent bench", absolute("bench/")], ["Drum Break", absolute("drum/")],
+      ["Your first wallet (Tezos, Kukai)", absolute("wallet/")], ["Your first Solana wallet (Phantom)", absolute("phantom/")],
       ["All public pages", absolute("sitemap.xml")], ["Machine-readable directory", absolute("agents.json")]]),
     "## Feeds and tools", list(feeds), "## Related projects", list(related)
   ].join("\n\n") + "\n");
