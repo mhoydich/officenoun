@@ -32,7 +32,7 @@
       g.fillStyle = INK; g.beginPath(); g.arc(M + 38, y + 44, 38, 0, 7); g.fill(); g.fillStyle = "#fbf8f0"; g.textAlign = "center"; font(g, 700, 48); g.fillText(String(k + 1), M + 38, y + 61); g.textAlign = "left"; g.fillStyle = INK; font(g, 700, s); l.forEach(function (t, j) { g.fillText(t, 172, y + 44 + s * 0.35 + j * s * 1.08); });
     });
     g.drawImage(me, W - M - 262, 978, 256, 256); g.fillStyle = INK; g.fillRect(M, 1234, W - 2 * M, 9);
-    if (addr) { font(g, 700, 47); g.fillText("$OFFICENOUN", M, 1302); g.textAlign = "right"; font(g, 600, 27, "Plex"); g.fillText(CA, W - M, 1299); g.textAlign = "left"; font(g, 500, 26); g.fillText("where the office lives on solana. a memecoin, it promises nothing. no airdrop, no claim page.", M + 2, 1348); }
+    if (addr) { font(g, 700, 47); g.fillText("$OFFICENOUN", M, 1302); g.textAlign = "right"; font(g, 600, 27, "Plex"); g.fillText(CA, W - M, 1299); g.textAlign = "left"; font(g, 500, 26); g.fillText("where the office lives on solana. a memecoin, it promises nothing. no claim page.", M + 2, 1348); }
     g.fillStyle = RED; font(g, 700, 44); g.fillText("officenoun.xyz/memo", M, addr ? 1430 : 1320); g.fillStyle = INK; g.textAlign = "right"; font(g, 500, 30); g.fillText("write your own", W - M, addr ? 1428 : 1318);
   }
   function words() { return "memo: " + val("re") + "\n\n1. " + val("a") + "\n2. " + val("b") + "\n3. " + val("c") + "\n\nofficenoun.xyz/memo"; }
