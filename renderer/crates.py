@@ -116,8 +116,8 @@ def label(n, r):
     o += [crate(130, 1130, 500, 158, kind, r.get('stencil', 'el segundo'))]
     o += [f'<image href="{N(r["head"], "body-" + r.get("body", "computerblue"), "none", "square-" + r.get("spec", "black"))}" x="{nx+12}" y="{B-32*z}" width="{32*z}" height="{32*z}" style="image-rendering:pixelated;filter:brightness(0)" opacity=".28"/>', im(r['head'], r.get('body', 'computerblue'), r.get('spec', 'black'), nx, B - 32 * z, z)]
     o += [let, ribbon(r['line'], y + (62 if len(L) > 1 else 122 if set(L[0]) & set('gjpqyf_') else 92), c)]
-    g = '   ·   '.join(goods(n)); o += [f'<text x="70" y="{B+92}" font-family="Alfa Slab One" font-size="66" fill="{c["lt"]}">lot {n}</text>']
-    zz = min(47, 1040 / (wid(g, 'Oswald') + .02 * len(g))); o += [f'<text x="{1430}" y="{B+86}" text-anchor="end" font-family="Oswald" font-weight="600" font-size="{zz:.0f}" letter-spacing="{zz*.02:.1f}" fill="{CRM}">{g}</text>']
+    g = r.get('goods') or '   ·   '.join(goods(n)); o += [f'<text x="70" y="{B+92}" font-family="Alfa Slab One" font-size="66" fill="{c["lt"]}">{r.get("lot") or f"lot {n}"}</text>']
+    zz = min(47, (1300 - 66 * wid(r.get('lot') or f'lot {n}', 'Alfa Slab One')) / (wid(g, 'Oswald') + .02 * len(g))); o += [f'<text x="{1430}" y="{B+86}" text-anchor="end" font-family="Oswald" font-weight="600" font-size="{zz:.0f}" letter-spacing="{zz*.02:.1f}" fill="{CRM}">{g}</text>']
     o += [f'<text x="72" y="{B+158}" font-family="Jost" font-weight="500" font-size="36" fill="{CRM}" letter-spacing="-.6">packed by the office, el segundo, california</text>', f'<text x="1430" y="{B+158}" text-anchor="end" font-family="Jost" font-weight="700" font-size="40" fill="{c["lt"]}" letter-spacing="-.8">@officenoun</text>']
     return svg(''.join(o), S, S)
 PAPER_ = None
