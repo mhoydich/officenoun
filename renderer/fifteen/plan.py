@@ -5,7 +5,7 @@ from people import P, line
 O = {int(k): v for k, v in json.load(open('/tmp/private/orders.json')).items()}
 PER, FIRST = 24, 12                                    # to a reel; and the first reel's number on the channel
 HOUSE = {0: 'open', 23: 'tide', 47: 'h1', 71: 'h2', 84: 'h3', 95: 'h7', 112: 'moon', 124: 'bowl', 135: 'h5', 150: 'tour'}   # 112 is 28 minutes in: 5:28 when it starts at 5
-REELS, CALL = 8, 9                                     # eight reels, and the last nine slots are the curtain call, then you
+REELS, CALL = 10, 11                                   # ten reels is an hour. the last eleven slots before "you" are everybody walking back on
 def slots():
     """nobody's slot moves when somebody new turns up: new people go on the end, and the house fills whatever's left before the curtain call"""
     N = REELS * PER; ppl = sorted(P); out = [HOUSE.get(i) for i in range(N)]; out[N - 1] = 'you'
