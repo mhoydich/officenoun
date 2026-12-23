@@ -7,13 +7,14 @@ W, H = 1600, 2000
 NIGHT, PALE, GREY, FINE = '#0b1533', '#f7f3e8', '#8a836f', '#cfc7b2'
 M = lambda x, y, s, z, c, a='start', w=600: T(x, y, s, z, w, c, a, fam='Plex', sp=-z * .02)
 esc = lambda s: s.replace('&', '&amp;').replace('<', '&lt;')
-def page(names, hi=0, date='december 22, 2026', no=1):
+def page(names, hi=0, date='december 22, 2026', no=1, pencil={}):
     """fifty lines. names only, the way the first one was"""
     word = {1: 'one', 2: 'two', 3: 'three', 4: 'four', 5: 'five'}[no]; s = [R(0, 0, W, H, PALE), T(84, 236, f'page {word}.', 214, 700, INK, sp=-10), M(1516, 128, 'the wallet directory', 38, INK, 'end'), M(1516, 182, date, 38, GREY, 'end', 500), R(88, 296, 1428, 8, INK)]
     for i in range(50):
         c, r = divmod(i, 25); x = 88 + c * 738; y = 372 + r * 49.6; k = i + 1 + (no - 1) * 50; n = names[i] if i < len(names) else None; on = k == hi
         if on: s.append(R(x - 10, y - 37, 710, 48, SUN))
         s += [M(x + 50, y, str(k), 28, INK if n else '#b5ad97', 'end', 600 if n else 500), R(x + 72, y + 11, 618, 2.4, INK if n else FINE)]
+        if not n and k in pencil: s.append(f'<text x="{x+78}" y="{y-1}" font-family="Jost" font-weight="500" font-size="36" letter-spacing="-.8" fill="#8f8772" transform="skewX(-9) translate({(y-1)*.1584:.1f} 0)">{esc(pencil[k])}</text>')
         if n: s.append(f'<text x="{x+78}" y="{y}" font-family="Jost, Noto Sans CJK SC" font-weight="700" font-size="{min(38, 600 / max(1, len(n)) / .53):.1f}" letter-spacing="-1" fill="{INK}">{esc(n)}</text>' if any(ord(q) > 0x2e80 for q in n) else T(x + 78, y, esc(n), min(38, 600 / max(1, len(n)) / .53), 700, INK, sp=-1))
     s += [R(88, 1622, 1428, 8, INK)]
     s += [T(88, 1712, 'the first phone book was a single sheet. fifty names, no numbers,', 47, 500, INK, sp=-1.2), T(88, 1768, 'new haven, 1878. this one is for wallets.', 47, 500, INK, sp=-1.2)]
