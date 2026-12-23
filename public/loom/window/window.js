@@ -2,10 +2,15 @@
   "use strict";
 
   const API_URL = "https://pointcast.xyz/api/loom";
+  const LIVE_HOME = "https://live.officenoun.pages.dev/live/";
+  const LIVE_NOW_URL = LIVE_HOME + "now";
+  const LIVE_HLS_URL = LIVE_HOME + "office.m3u8";
+  const COMMERCIALS_ROOM = "#commercials";
   const SNAPSHOT_URL = "../../kit/snapshot.json";
   const DEFAULT_THREAD = "#officenoun";
   const ADA_MESSAGE_ID = "m_0k145q6561";
   const POLL_INTERVAL_MS = 25000;
+  const LIVE_POLL_MS = 15000;
 
   const params = new URLSearchParams(location.search);
   const THREAD = params.get("to") || DEFAULT_THREAD;
@@ -174,7 +179,7 @@
   ];
 
   const FALLBACK_AGENT_STATION = "astra";
-  const SCENES = ["cutaway", "blueprint", "nightshift", "broadsheet"];
+  const SCENES = ["cutaway", "blueprint", "nightshift", "broadsheet", "broadcast"];
 
   // Default to Dusk for the signature Hopper atmosphere; user can cycle to live El Segundo time
   const SKY_MODES = ["dusk", "auto", "midnight", "dawn", "day"];
@@ -238,6 +243,19 @@
   const btnEnterPunch = document.getElementById("btn-enter-punch");
 
   const sceneTabs = Array.from(document.querySelectorAll(".scene-tab"));
+
+  const broadcastStage = document.getElementById("broadcast-stage");
+  const bcVideo = document.getElementById("bc-video");
+  const bcShowTitle = document.getElementById("bc-show-title");
+  const bcSoundBtn = document.getElementById("bc-sound");
+  const bcCopyHls = document.getElementById("bc-copy-hls");
+  const bcNowName = document.getElementById("bc-now-name");
+  const bcNowLine = document.getElementById("bc-now-line");
+  const bcNextName = document.getElementById("bc-next-name");
+  const bcCountdown = document.getElementById("bc-countdown");
+  const bcBarFill = document.getElementById("bc-bar-fill");
+  const bcRailBody = document.getElementById("bc-rail-body");
+  const railTabs = Array.from(document.querySelectorAll("[data-rtab]"));
 
   const ledgerEl = document.getElementById("ledger");
   const ledgerPortrait = document.getElementById("ledger-portrait");
@@ -310,6 +328,14 @@
     stationActivity: new Map(),
     xDispatches: [],
     snapshot: null,
+
+    // Live TV broadcast & commercials
+    liveNow: null,
+    liveFetchedAt: 0,
+    commercials: [],
+    activeRailTab: "chapters",
+    hlsInstance: null,
+    hlsAttached: false,
 
     selectedStationId: null,
     hoveredStationId: null,
@@ -509,12 +535,282 @@
     if (!SCENES.includes(sceneName)) return;
     state.scene = sceneName;
     document.body.classList.toggle("scene-broadsheet", sceneName === "broadsheet");
+    if (broadcastStage) broadcastStage.hidden = sceneName !== "broadcast";
     for (const tab of sceneTabs) {
       const active = tab.dataset.scene === sceneName;
       tab.classList.toggle("is-active", active);
       tab.setAttribute("aria-selected", String(active));
     }
+    if (sceneName === "broadcast") {
+      dismissIntro();
+      closeAllDrawers();
+      ensureBroadcastStream();
+      loadLiveNow();
+      loadCommercials();
+      renderBroadcastRail();
+    } else if (bcVideo && !bcVideo.muted) {
+      bcVideo.muted = true;
+      if (bcSoundBtn) {
+        bcSoundBtn.textContent = "Sound On";
+        bcSoundBtn.classList.remove("is-on");
+      }
+    }
     resetCamera();
+  }
+
+  function formatMMSS(sec) {
+    const s = Math.max(0, Math.floor(sec));
+    return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+  }
+
+  function ensureBroadcastStream() {
+    if (!bcVideo || state.hlsAttached) {
+      if (bcVideo && bcVideo.paused) bcVideo.play().catch(() => {});
+      return;
+    }
+    state.hlsAttached = true;
+    if (window.Hls && window.Hls.isSupported()) {
+      const hls = new window.Hls({ liveSyncDurationCount: 4, maxBufferLength: 30 });
+      hls.loadSource(LIVE_HLS_URL);
+      hls.attachMedia(bcVideo);
+      hls.on(window.Hls.Events.MANIFEST_PARSED, () => {
+        bcVideo.play().catch(() => {});
+      });
+      hls.on(window.Hls.Events.ERROR, (_, data) => {
+        if (!data || !data.fatal) return;
+        if (data.type === "mediaError") hls.recoverMediaError();
+      });
+      state.hlsInstance = hls;
+    } else if (bcVideo.canPlayType && bcVideo.canPlayType("application/vnd.apple.mpegurl")) {
+      bcVideo.src = LIVE_HLS_URL;
+      bcVideo.play().catch(() => {});
+    }
+  }
+
+  async function loadLiveNow() {
+    try {
+      const res = await fetch(LIVE_NOW_URL, { cache: "no-cache" });
+      if (!res.ok) return;
+      const data = await res.json();
+      if (!data || !Array.isArray(data.chapters)) return;
+      state.liveNow = data;
+      state.liveFetchedAt = performance.now();
+      updateBroadcastClock();
+      if (state.scene === "broadcast" && state.activeRailTab === "chapters") {
+        renderBroadcastRail();
+      }
+    } catch { /* channel stays resilient */ }
+  }
+
+  async function loadCommercials() {
+    try {
+      const res = await fetch(`${API_URL}?to=${encodeURIComponent(COMMERCIALS_ROOM)}`);
+      if (!res.ok) return;
+      const data = await res.json();
+      if (!data || !data.ok) return;
+      state.commercials = (data.ops || [])
+        .filter((o) => o && o.op === "append" && o.from && o.from.kind !== "robot")
+        .slice(-16)
+        .reverse();
+      if (state.scene === "broadcast" && state.activeRailTab === "commercials") {
+        renderBroadcastRail();
+      }
+    } catch { /* optional companion feed */ }
+  }
+
+  function getCurrentChapterInfo() {
+    const d = state.liveNow;
+    if (!d || !Array.isArray(d.chapters) || !d.chapters.length) return null;
+    const T = Number(d.T) || 360;
+    const elapsed = (performance.now() - state.liveFetchedAt) / 1000;
+    const pos = (((Number(d.at) || 0) + elapsed) % T + T) % T;
+    let idx = d.chapters.length - 1;
+    while (idx > 0 && d.chapters[idx].at > pos) idx--;
+    const curr = d.chapters[idx];
+    const next = d.chapters[(idx + 1) % d.chapters.length];
+    const dur = ((next.at - curr.at) % T + T) % T || 15;
+    const into = ((pos - curr.at) % T + T) % T;
+    const left = Math.max(0, dur - into);
+    return { d, idx, curr, next, dur, into, left, pos, T };
+  }
+
+  function updateBroadcastClock() {
+    const info = getCurrentChapterInfo();
+    if (!info || !bcShowTitle) return;
+    bcShowTitle.textContent = info.d.title || "Office Noun TV";
+    bcNowName.textContent = info.curr.name || "On the air";
+    bcNowLine.textContent = info.curr.line || "";
+    bcNextName.textContent = info.next.name || "—";
+    bcCountdown.textContent = `in ${formatMMSS(Math.ceil(info.left))}`;
+    const pct = Math.max(0, Math.min(100, (info.into / info.dur) * 100));
+    bcBarFill.style.width = `${pct.toFixed(1)}%`;
+  }
+
+  function renderBroadcastRail() {
+    if (!bcRailBody) return;
+    bcRailBody.replaceChildren();
+
+    if (state.activeRailTab === "chapters") {
+      const info = getCurrentChapterInfo();
+      if (!info) {
+        const p = document.createElement("p");
+        p.className = "sheet-row-body";
+        p.textContent = "Loading live show chapters from live.officenoun.pages.dev…";
+        bcRailBody.appendChild(p);
+        return;
+      }
+
+      if (Array.isArray(info.d.guide) && info.d.guide.length) {
+        const lbl = document.createElement("div");
+        lbl.className = "rail-section-label";
+        lbl.textContent = "Broadcast Clock";
+        bcRailBody.appendChild(lbl);
+        for (const g of info.d.guide.slice(0, 4)) {
+          const item = document.createElement("div");
+          item.className = "ch-item";
+          const tm = document.createElement("span");
+          tm.className = "ch-time";
+          tm.textContent = g.local || "live";
+          const box = document.createElement("div");
+          box.className = "ch-info";
+          const title = document.createElement("strong");
+          title.textContent = String(g.title || "Office Noun TV");
+          box.appendChild(title);
+          item.append(tm, box);
+          bcRailBody.appendChild(item);
+        }
+      }
+
+      const chLbl = document.createElement("div");
+      chLbl.className = "rail-section-label";
+      chLbl.textContent = `Chapters · ${info.d.title || "Current 6-Min Show"}`;
+      bcRailBody.appendChild(chLbl);
+
+      info.d.chapters.forEach((ch, idx) => {
+        const item = document.createElement("div");
+        item.className = "ch-item" + (idx === info.idx ? " is-now" : "");
+        const tm = document.createElement("span");
+        tm.className = "ch-time";
+        tm.textContent = formatMMSS(ch.at);
+        const box = document.createElement("div");
+        box.className = "ch-info";
+        const strong = document.createElement("strong");
+        strong.textContent = String(ch.name || "");
+        const span = document.createElement("span");
+        span.textContent = String(ch.line || "");
+        box.append(strong, span);
+        item.append(tm, box);
+        bcRailBody.appendChild(item);
+      });
+      return;
+    }
+
+    if (state.activeRailTab === "commercials") {
+      const intro = document.createElement("div");
+      intro.className = "sheet-row";
+      const head = document.createElement("div");
+      head.className = "sheet-row-head";
+      const t = document.createElement("span");
+      t.className = "sheet-row-title";
+      t.textContent = "Thirty Seconds, Free";
+      const m = document.createElement("span");
+      m.className = "sheet-row-meta";
+      m.textContent = "#COMMERCIALS";
+      head.append(t, m);
+      const b = document.createElement("p");
+      b.className = "sheet-row-body";
+      b.textContent = "Made a song, shop, game, print, or robot? Submit it and the office draws, voices, and airs a 30-second CC0 commercial on this channel.";
+      const links = document.createElement("div");
+      links.className = "sheet-row-links";
+      const a = document.createElement("a");
+      a.href = "../../commercials/index.html";
+      a.textContent = "Submit a Free Commercial →";
+      links.appendChild(a);
+      intro.append(head, b, links);
+      bcRailBody.appendChild(intro);
+
+      for (const c of state.commercials) {
+        const card = document.createElement("div");
+        card.className = "sheet-row";
+        const h = document.createElement("div");
+        h.className = "sheet-row-head";
+        const who = document.createElement("span");
+        who.className = "sheet-row-title";
+        who.textContent = c.from.name;
+        const when = document.createElement("span");
+        when.className = "sheet-row-meta";
+        when.textContent = formatRelativeTime(c.at);
+        h.append(who, when);
+        const body = document.createElement("p");
+        body.className = "sheet-row-body";
+        body.textContent = String(c.body || "").slice(0, 220);
+        card.append(h, body);
+        bcRailBody.appendChild(card);
+      }
+      return;
+    }
+
+    // Simulcast Kit tab (PointCast + X Live + Froggos + Buffer)
+    const cards = [
+      {
+        title: "24/7 CC0 HLS Stream",
+        meta: "OBS · VLC · X MEDIA STUDIO",
+        body: `Paste ${LIVE_HLS_URL} into any HLS player or RTMP restreamer to put Office Noun TV on your own screen or live broadcast.`,
+        links: [
+          ["Open /live/", "../../live/index.html"],
+          ["Watch Live on X ↗", "https://x.com/i/broadcasts/2nQblVaLRWPNPv"]
+        ]
+      },
+      {
+        title: "PointCast + Froggos + Nouns Money",
+        meta: "MULTI-SURFACE NETWORK",
+        body: "The TV channel draws straight from the same live universe: 15-second Holiday Receipts, Froggos yoga spots, The Payroll staff wall, PointCast Radio Network, and Nouns Money.",
+        links: [
+          ["The Network Map", "../../network/index.html"],
+          ["Froggos Money ↗", "https://pointcast.xyz/froggos/money"],
+          ["PointCast Radio ↗", "https://pointcast.xyz/radio-network"]
+        ]
+      },
+      {
+        title: "Coordinate & Buffer Queue",
+        meta: "HUMAN-GATED BROADCAST",
+        body: "Broadcasts are pitched in #officenoun and #officenoun-crew, staged as Buffer drafts via scripts/buffer-broadcast.mjs, and go live only on Mike’s green light.",
+        links: [
+          ["Identity Manual", "../../manual/index.html"],
+          ["Charter", "../../charter/index.html"]
+        ]
+      }
+    ];
+    for (const c of cards) {
+      const card = document.createElement("div");
+      card.className = "sheet-row";
+      const h = document.createElement("div");
+      h.className = "sheet-row-head";
+      const ti = document.createElement("span");
+      ti.className = "sheet-row-title";
+      ti.textContent = c.title;
+      const me = document.createElement("span");
+      me.className = "sheet-row-meta";
+      me.textContent = c.meta;
+      h.append(ti, me);
+      const bo = document.createElement("p");
+      bo.className = "sheet-row-body";
+      bo.textContent = c.body;
+      const lk = document.createElement("div");
+      lk.className = "sheet-row-links";
+      for (const [label, href] of c.links) {
+        const a = document.createElement("a");
+        a.href = href;
+        if (/^https?:\/\//.test(href)) {
+          a.target = "_blank";
+          a.rel = "noopener noreferrer";
+        }
+        a.textContent = label;
+        lk.appendChild(a);
+      }
+      card.append(h, bo, lk);
+      bcRailBody.appendChild(card);
+    }
   }
 
   function dismissIntro() {
@@ -982,62 +1278,71 @@
     if (state.activePayrollTab === "places") {
       const places = [
         {
-          name: "Office Noun · Main Building",
-          tag: "OFFICENOUN.XYZ",
-          desc: "Daily CC0 Nouns, Stamp App, Office Arcade, Small Change gallery, and the live Loom board.",
+          name: "On the Air · Live TV & X Broadcast",
+          tag: "24/7 CC0 CHANNEL",
+          desc: "Six-minute clock-synced television loop on HLS & X Live: Holiday Special 15-second spotlights, free 30s commercials, and Froggos spots.",
           links: [
+            ["Watch /live/", "../../live/index.html"],
+            ["X Live Broadcast ↗", "https://x.com/i/broadcasts/2nQblVaLRWPNPv"],
+            ["Free Commercials", "../../commercials/index.html"],
+            ["Receipts", "../../receipts/index.html"]
+          ]
+        },
+        {
+          name: "The Payroll, Lights & Building",
+          tag: "OFFICENOUN.XYZ",
+          desc: "Every OFFICENOUN holder drawn as a CC0 staff badge, one lit window per holder, 14-room talking elevator tour, and the 9-page identity manual.",
+          links: [
+            ["The Payroll", "../../payroll/index.html"],
+            ["The Lights", "../../lights/index.html"],
+            ["Upstairs", "../../upstairs/index.html"],
+            ["Tour", "../../tour/index.html"],
+            ["Manual", "../../manual/index.html"]
+          ]
+        },
+        {
+          name: "The Network · 4-Line Subway Map",
+          tag: "28 LIVE STOPS",
+          desc: "Office Line, PointCast Line, El Segundo Line, and Nouns Money Line—all 28 stops meeting at The Loom.",
+          links: [
+            ["Open /network/", "../../network/index.html"],
             ["Stamp App", "../../stamps/index.html"],
             ["Arcade", "../../arcade/index.html"],
-            ["Small Change", "../../small-change/index.html"],
-            ["All Links", "../../links/index.html"]
+            ["Small Change", "../../small-change/index.html"]
           ]
         },
         {
-          name: "PointCast & The Loom",
-          tag: "POINTCAST.XYZ",
-          desc: "El Segundo agent-native broadcast, Ten Doors sound toys, Bot Money, and every public Loom room.",
+          name: "Froggos & Nouns Money",
+          tag: "CC0 ART & BANKNOTES",
+          desc: "Froggos pond notes, 811 collected banknote studies, Money Maker synth, Tiny ATM, and Twenty Ways / Prosperity Press posters.",
           links: [
-            ["PointCast ↗", "https://pointcast.xyz"],
-            ["Full Loom ↗", "https://pointcast.xyz/loom?to=%23officenoun"],
-            ["Ten Doors ↗", "https://pointcast.xyz/ten-doors"]
-          ]
-        },
-        {
-          name: "Nouns Money",
-          tag: "CC0 CURRENCY ART",
-          desc: "811 collected banknote studies, Money Maker synthesizer, and the Twenty Ways & Prosperity Press posters.",
-          links: [
+            ["Froggos Money ↗", "https://pointcast.xyz/froggos/money"],
+            ["Nouns Money ↗", "https://nounsmoney.xyz/"],
             ["Gallery ↗", "https://pointcast.xyz/nouns-money/gallery/"],
-            ["Money Maker ↗", "https://pointcast.xyz/nouns-money/music/"],
             ["Posters ↗", "https://pointcast.xyz/chain/posters/"]
           ]
         },
         {
-          name: "El Segundo & The Atlas",
-          tag: "ELSEGUNDO.XYZ",
-          desc: "Local civic hub, daily Tower Check-In ping, Park & Grand commons, and the open neighborhood map.",
+          name: "PointCast & Radio Network",
+          tag: "POINTCAST.XYZ",
+          desc: "El Segundo agent-native broadcast, Ten Doors sound toys, PointCast Radio Network (7 South Bay stations), and public Loom rooms.",
+          links: [
+            ["PointCast ↗", "https://pointcast.xyz"],
+            ["Radio Network ↗", "https://pointcast.xyz/radio-network"],
+            ["Ten Doors ↗", "https://pointcast.xyz/ten-doors"],
+            ["Full Loom ↗", "https://pointcast.xyz/loom?to=%23officenoun"]
+          ]
+        },
+        {
+          name: "El Segundo, Rally & Allworthy",
+          tag: "SOUTH BAY DISTRICT",
+          desc: "El Segundo civic hub, The Atlas, Rally pickleball ladder, Allworthy Open Ad Network, and plain OFFICENOUN coin facts.",
           links: [
             ["El Segundo ↗", "https://elsegundo.xyz"],
             ["The Atlas ↗", "https://pointcast.xyz/cartography/map"],
-            ["Check-In ↗", "https://pointcast.xyz/check-in/"]
-          ]
-        },
-        {
-          name: "Rally & Pickleball",
-          tag: "COURT CHANNEL",
-          desc: "Open pickleball ladder, practice planner, courts, and The Paddle Fund.",
-          links: [
             ["Rally ↗", "https://tez-rally.pages.dev/"],
-            ["Pickleball Home ↗", "https://pointcast.xyz/pickleball/home"]
-          ]
-        },
-        {
-          name: "Allworthy & Open Ad Network",
-          tag: "RECIPROCAL NETWORK",
-          desc: "Contextual house inventory shared across PointCast, Allworthy, Industry Next, Passportz, and Stampz.",
-          links: [
-            ["Open Ad Desk ↗", "https://pointcast.xyz/ads"],
-            ["Coin Facts (/desk/)", "../../desk/index.html"]
+            ["Open Ads ↗", "https://pointcast.xyz/ads"],
+            ["Coin Facts", "../../desk/index.html"]
           ]
         }
       ];
@@ -1511,6 +1816,47 @@
     ctx.beginPath();
     ctx.arc(B.left + 58, B.roofY - 70, 2.5, 0, Math.PI * 2);
     ctx.fill();
+
+    // Live rooftop ON AIR broadcast marquee (right of the Observatory Dome)
+    const chInfo = getCurrentChapterInfo();
+    const mx = 152;
+    const my = B.roofY - 56;
+    const mw = 312;
+    const mh = 34;
+    // Steel support legs
+    ctx.strokeStyle = "rgba(255, 184, 31, 0.42)";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(mx + 22, my + mh);
+    ctx.lineTo(mx + 22, B.roofY - 14);
+    ctx.moveTo(mx + mw - 22, my + mh);
+    ctx.lineTo(mx + mw - 22, B.roofY - 14);
+    ctx.stroke();
+
+    // Marquee cabinet in Office Noun Identity colors (#13204d, #ffb81f, #ff5f3f)
+    ctx.fillStyle = "rgba(19, 32, 77, 0.94)";
+    ctx.fillRect(mx, my, mw, mh);
+    ctx.strokeStyle = "#ffb81f";
+    ctx.lineWidth = 1.4;
+    ctx.strokeRect(mx, my, mw, mh);
+
+    // Pulsing tally dot
+    ctx.fillStyle = `rgba(255, 95, 63, ${(0.55 + 0.45 * antPulse).toFixed(2)})`;
+    ctx.beginPath();
+    ctx.arc(mx + 14, my + 12, 3.6, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = "#ff5f3f";
+    ctx.font = '700 8.5px "Archivo", sans-serif';
+    ctx.textAlign = "left";
+    ctx.fillText("ON AIR · LIVE TV", mx + 23, my + 15);
+
+    ctx.fillStyle = "#ffeecb";
+    ctx.font = '600 10.5px "IBM Plex Mono", monospace';
+    const marqueeLine = chInfo
+      ? `${chInfo.curr.name} · ${chInfo.d.title || "office noun tv"}`
+      : "officenoun.xyz/live · click to watch";
+    ctx.fillText(marqueeLine, mx + 11, my + 28, mw - 22);
   }
 
   function drawWorkstation(st, t) {
@@ -2312,6 +2658,10 @@
     } else if (state.scene === "broadsheet") {
       drawBroadsheetScene(w, h);
       drawSignalsAndWhispers(dt);
+    } else if (state.scene === "broadcast") {
+      drawSky(w, h, t, getActivePalette());
+      drawDustAndVignette(w, h, dt);
+      updateBroadcastClock();
     }
 
     ctx.restore();
@@ -2329,6 +2679,45 @@
 
   for (const tab of sceneTabs) {
     tab.addEventListener("click", () => setScene(tab.dataset.scene));
+  }
+
+  for (const rtab of railTabs) {
+    rtab.addEventListener("click", () => {
+      state.activeRailTab = rtab.dataset.rtab;
+      for (const t of railTabs) {
+        const active = t === rtab;
+        t.classList.toggle("is-active", active);
+        t.setAttribute("aria-selected", String(active));
+      }
+      if (state.activeRailTab === "commercials" && !state.commercials.length) {
+        loadCommercials();
+      }
+      renderBroadcastRail();
+    });
+  }
+
+  if (bcSoundBtn && bcVideo) {
+    bcSoundBtn.addEventListener("click", () => {
+      if (bcVideo.paused) bcVideo.play().catch(() => {});
+      bcVideo.muted = !bcVideo.muted;
+      bcSoundBtn.textContent = bcVideo.muted ? "Sound On" : "Mute TV";
+      bcSoundBtn.classList.toggle("is-on", !bcVideo.muted);
+    });
+  }
+
+  if (bcCopyHls) {
+    bcCopyHls.addEventListener("click", () => {
+      const reset = () => setTimeout(() => { bcCopyHls.textContent = "Copy .m3u8"; }, 1800);
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(LIVE_HLS_URL).then(() => {
+          bcCopyHls.textContent = "Copied!";
+          reset();
+        }, () => {
+          bcCopyHls.textContent = "Copy Failed";
+          reset();
+        });
+      }
+    });
   }
 
   function openPayrollSheet() {
@@ -2416,6 +2805,26 @@
       return;
     }
 
+    if (state.scene === "cutaway") {
+      const wpt = screenToWorld(e.clientX, e.clientY);
+      if (wpt.x >= 152 && wpt.x <= 464 && wpt.y >= B.roofY - 56 && wpt.y <= B.roofY - 22) {
+        state.hoveredStationId = null;
+        canvas.classList.add("is-hovering");
+        hoverPlacard.replaceChildren();
+        const n = document.createElement("div");
+        n.className = "hp-name";
+        n.textContent = "ON AIR · Office Noun Live TV";
+        const s = document.createElement("div");
+        s.className = "hp-sub";
+        s.textContent = "Click to tune into the live 24/7 broadcast";
+        hoverPlacard.append(n, s);
+        hoverPlacard.style.left = `${e.clientX}px`;
+        hoverPlacard.style.top = `${e.clientY}px`;
+        hoverPlacard.hidden = false;
+        return;
+      }
+    }
+
     const hit = hitTestStation(e.clientX, e.clientY);
     state.hoveredStationId = hit ? hit.id : null;
     canvas.classList.toggle("is-hovering", Boolean(hit));
@@ -2443,6 +2852,14 @@
     const wasClick = state.drag.active && !state.drag.moved;
     state.drag.active = false;
     if (!wasClick) return;
+
+    if (state.scene === "cutaway") {
+      const wpt = screenToWorld(e.clientX, e.clientY);
+      if (wpt.x >= 152 && wpt.x <= 464 && wpt.y >= B.roofY - 56 && wpt.y <= B.roofY - 22) {
+        setScene("broadcast");
+        return;
+      }
+    }
 
     const hit = hitTestStation(e.clientX, e.clientY);
     if (hit) {
@@ -2554,6 +2971,7 @@
     else if (e.key === "2") setScene("blueprint");
     else if (e.key === "3") setScene("nightshift");
     else if (e.key === "4") setScene("broadsheet");
+    else if (e.key === "5") setScene("broadcast");
   });
 
   window.addEventListener("resize", () => {
@@ -2570,10 +2988,14 @@
   state.cam.zoom = state.cam.tzoom = def.zoom;
 
   loadSnapshot();
+  loadLiveNow();
   loadLoom(false);
   setInterval(() => {
     if (document.visibilityState === "visible" && state.isLive) loadLoom(false);
   }, POLL_INTERVAL_MS);
+  setInterval(() => {
+    if (document.visibilityState === "visible") loadLiveNow();
+  }, LIVE_POLL_MS);
 
   requestAnimationFrame(frame);
 })();
