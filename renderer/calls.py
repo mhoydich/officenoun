@@ -504,6 +504,23 @@ def shared(a='21', b='22'):
     z = 17; s += [im('toaster', 'red', 'black', 530 - 16 * z, 1560 - 32 * z, z), im('sandwich', 'purple', 'red', 1070 - 16 * z, 1560 - 32 * z, z)]
     s += [R(0, 1600, W, 400, INK), T(60, 1744, 'nobody said anything.', 124, 700, CREAM, sp=-5.4), T(60, 1842, 'delivered together, 1:46 a.m. lines ' + a + ' and ' + b + '.', 60, 500, LB, sp=-1.8), sig(1540, 1930, SUN, 46)]
     return svg(''.join(s), W, H)
+def plane(x, y, k, c=PAPER, r=0, w=RED):
+    """a small airliner, k is its size"""
+    return f'<g transform="translate({x} {y}) rotate({r}) scale({k})"><path d="M-150 -18H96q58 0 74 26q-16 26 -74 26H-128z" fill="{c}"/><path d="M-150 -18L-190 -84H-150L-98 -18z" fill="{w}"/><path d="M-10 16L-74 104H-30L62 16z" fill="{w}"/><path d="M4 -18L-34 -66H-4L52 -18z" fill="{w}"/>' + ''.join(f'<circle cx="{-84 + i * 30}" cy="0" r="7.5" fill="#33488f"/>' for i in range(6)) + '<path d="M118 -8h26q12 6 18 14h-44z" fill="#33488f"/></g>'
+
+def safety():
+    """einstein says it's taking off. there's a card for that"""
+    s = [R(0, 0, W, H, '#ffeecb'), R(0, 0, W, 392, INK), T(56, 200, 'safety card.', 196, 700, CREAM, sp=-9.4), zh(62, 326, '安全须知', 98, 900, SUN), T(500, 322, "it's short. please read it.", 60, 500, LB, sp=-1.8), plane(1390, 150, .92, PAPER, -14)]
+    A, B, w, h = 40, 432, 750, 620
+    cells = ((A, B, '#8fb4ff', '1', 'sit down.', '请坐好。'), (A + 770, B, '#79d3bd', '2', 'it goes up. it comes down.', '有起，也有落。'), (A, B + 640, '#ff9fb0', '3', 'nobody up front has a map.', '前面没人有地图。'), (A + 770, B + 640, '#ffb81f', '4', 'the art is free either way.', '画永远免费。'))
+    for x, y, c, n, t, z in cells:
+        s += [rr(x, y, w, h, 34, c), O(x + 74, y + 74, 44, INK), T(x + 74, y + 96, n, 64, 700, CREAM, 'middle'), T(x + 34, y + h - 96, t, 57, 700, INK, sp=-2.1), zh(x + 36, y + h - 34, z, 44, 700, '#33488f')]
+    x, y = cells[0][:2]; q = 10.6; s += [rr(x + 300, y + 96, 300, 320, 40, '#33488f'), rr(x + 262, y + 372, 376, 66, 24, '#22305f'), R(x + 300, y + 436, 22, 20, INK), R(x + 578, y + 436, 22, 20, INK), im('coffeebean', 'red', 'black', x + 450 - 16 * q, y + 374 - 32 * q, q)]
+    x, y = cells[1][:2]; s += [f'<path d="M{x+60} {y+420}Q{x+210} {y+390} {x+330} {y+220}T{x+500} {y+200}Q{x+580} {y+370} {x+700} {y+404}" fill="none" stroke="{PAPER}" stroke-width="16" stroke-dasharray="34 24" stroke-linecap="round"/>', plane(x + 372, y + 158, .8, PAPER, -20), plane(x + 598, y + 352, .52, PAPER, 17), R(x + 40, y + 440, 670, 10, '#3d9c86')]
+    x, y = cells[2][:2]; s += ['<g transform="rotate(-4 %d %d)">' % (x + 400, y + 250), R(x + 176, y + 110, 460, 320, '#d9607a'), R(x + 164, y + 96, 460, 320, PAPER)] + [f'<path d="M{x+164+k*115} {y+96}v320" stroke="#e0d9c6" stroke-width="5"/>' for k in (1, 2, 3)] + [T(x + 394, y + 350, '?', 270, 700, RED, 'middle'), '</g>']
+    x, y = cells[3][:2]; s += [R(x + 190, y + 70, 370, 376, '#5a2a12'), R(x + 212, y + 92, 326, 332, '#d5d7e1'), im('orangutan', 'green', 'red', x + 375 - 16 * 10, y + 424 - 320, 10)]
+    s += [R(0, 1716, W, 284, INK), T(56, 1838, 'a memecoin we made.', 96, 700, CREAM, sp=-3.9), T(56, 1926, "nobody can tell you where it lands, us included.", 56, 500, LB, sp=-1.7), sig(1544, 1926, SUN, 46)]
+    return svg(''.join(s), W, H)
 PICN = '206'
 if __name__ == '__main__':
     shoot([(globals()[sys.argv[1]](), W, H, '/tmp/cl.png')]); Image.open('/tmp/cl.png').convert('RGB').quantize(int(sys.argv[3]) if len(sys.argv) > 3 else 230, dither=0).save(sys.argv[2])
