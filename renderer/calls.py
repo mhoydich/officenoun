@@ -368,6 +368,25 @@ def guestchair():
     for h, b, gl, x, z in (('briefcase' if False else 'mug', 'red', 'black', 190, 11.4), ('laptop', 'gold', 'red', 1420, 11.4)): s.append(im(h, b, gl, x - 16 * z, 1538 - 32 * z, z))
     s += [zh(60, 1716, '椅子留着了，咖啡也热着。', 92, 900, CREAM), T(60, 1800, "the coffee's on either way.", 62, 500, LB, sp=-1.9), sig(1540, 1930, SUN, 46)]
     return svg(''.join(s), W, H)
+def addition():
+    """zabo, in french. the bill comes with money on it"""
+    s = [YT, R(0, 0, W, H, CREAM)]
+    c = 116
+    for i in range(0, 14, 2): s.append(f'<rect x="{i*c}" y="520" width="{c}" height="1060" fill="#ff5f3f" fill-opacity=".5"/>')
+    for j in range(0, 10, 2): s.append(f'<rect x="0" y="{520+j*c}" width="{W}" height="{c}" fill="#ff5f3f" fill-opacity=".5"/>')
+    s += [R(0, 0, W, 520, SUN), T(52, 236, 'service', 250, 700, INK, sp=-12.4), T(52, 452, 'compris.', 250, 700, RED, sp=-12.4)]
+    cx, cy = 800, 1052
+    s += [O(cx + 14, cy + 22, 478, '#8f2a18'), O(cx, cy, 478, '#6e2f14'), O(cx, cy, 466, '#dd8a50'), O(cx, cy, 440, '#bd6431'), O(cx, cy, 392, '#96471f')]
+    bx, by, bw, bh = 516, 664, 520, 740; zig = ''.join(f'L{bx + bw - (k + .5) * bw / 13:.1f} {by + bh - 22}L{bx + bw - (k + 1) * bw / 13:.1f} {by + bh}' for k in range(13))
+    path = f'M{bx} {by}H{bx + bw}V{by + bh}{zig}Z'
+    s += [f'<g transform="rotate(-5 {cx} {cy})"><path d="{path}" fill="#4a1d0b" fill-opacity=".55" transform="translate(12 16)"/><path d="{path}" fill="{PAPER}"/>']
+    s += [Y(bx + bw / 2, by + 104, "l'addition", 98, RED, 0, 'middle'), T(bx + bw / 2, by + 158, 'table 18', 36, 500, '#8a836f', 'middle', sp=-.8), R(bx + 40, by + 190, bw - 80, 4, INK)]
+    for k, (a, b) in enumerate((('1 office noun', '0,00'), ('1 team moon', '0,00'), ('2 centimes', 'pour vous'))): s += [T(bx + 40, by + 262 + k * 74, a, 46, 700, INK, sp=-1.4), T(bx + bw - 40, by + 262 + k * 74, b, 46, 500, INK if k < 2 else RED, 'end', sp=-1.4)]
+    s += [R(bx + 40, by + 446, bw - 80, 4, INK), T(bx + 40, by + 522, 'total', 58, 700, INK, sp=-1.8), T(bx + bw - 40, by + 522, 'rien', 58, 700, INK, 'end', sp=-1.8), Y(bx + bw / 2, by + 632, 'merci, zabo', 82, '#33488f', -3, 'middle'), '</g>']
+    s += [cent(1120, 1296, 108, 'fax-machine', -12), cent(1236, 1124, 108, 'moon', 14)]
+    s += [R(0, 1580, W, 420, INK), T(60, 1712, "ici, c'est la maison", 104, 700, CREAM, sp=-4.2), T(60, 1816, 'qui laisse le pourboire.', 104, 700, CREAM, sp=-4.2), T(60, 1916, '(here, the house leaves the tip.)', 58, 500, LB, sp=-1.8), sig(1540, 1930, SUN, 46)]
+    z = 8.4; s += [im('chefhat', 'red', 'black', 1262, 1862 - 32 * z - 2, z)]
+    return svg(''.join(s), W, H)
 PICN = '206'
 if __name__ == '__main__':
     shoot([(globals()[sys.argv[1]](), W, H, '/tmp/cl.png')]); Image.open('/tmp/cl.png').convert('RGB').quantize(int(sys.argv[3]) if len(sys.argv) > 3 else 230, dither=0).save(sys.argv[2])
