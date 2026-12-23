@@ -24,13 +24,14 @@ test("an @ or a pasted profile is somebody on X, and anything else is a name", a
 });
 test("the post tags both people, names one stop on the network, and carries the chain", async () => {
   const t = await load(), p = t.post(1, "mike", "@ann", "https://x.com/bob", "drum");
-  assert.equal(p, "telling two people: @ann and @bob.\n\none drum, for the whole internet. hit it and everybody hears.\n\nhttps://officenoun.xyz/two/#2.mike.ann.bob.drum");
-  assert.match(t.post(3, "", "ann", "@bob", "map"), /^telling two people: ann and @bob\./); assert.ok(t.post(3, "", "ann", "@bob", "map").endsWith("/two/#4..ann.bob.map")); assert.match(t.post(1, "", "", "", "map"), /@______ and @______/);
+  assert.equal(p, "telling two people: @ann and @bob.\n\none drum, for the whole internet. hit it and everybody hears.\n\nhttps://pointcast.xyz/two/2.mike.ann.bob.drum");
+  assert.match(t.post(3, "", "ann", "@bob", "network"), /^telling two people: ann and @bob\./); assert.ok(t.post(3, "", "ann", "@bob", "network").endsWith("pointcast.xyz/two/4..ann.bob.network")); assert.match(t.post(1, "", "", "", "network"), /@______ and @______/);
+  assert.equal(t.read("#2.mike.ann.bob.map").about, "network"); assert.ok(t.link(2, "mike", "Dr. O'Neil (ret)").endsWith("Dr%2E%20O%27Neil%20%28ret%29"));
   assert.equal(new Set(t.STOPS.map((s) => s[0])).size, t.STOPS.length);
   for (const [k, , line, href] of t.STOPS) { assert.match(k, /^[a-z]+$/); assert.match(href, /^https:\/\/(officenoun|pointcast|elsegundo|nounsmoney)\.xyz\//); assert.ok(!/coin|token|\$/.test(line), line); const n = t.post(29, "x".repeat(24), "@" + "a".repeat(15), "@" + "b".repeat(15), k); assert.ok(n.replace(/https:\S+/, "x".repeat(23)).length <= 280, k); }
 });
 test("telling people is kept apart from the coin and from any prize", async () => {
   const html = await read("two/index.html"), js = await read("two/two.js");
-  assert.match(html, /nothing to do with the coin/); assert.match(html, /no prize for telling people/); assert.match(html, /aren't sent to us/); assert.doesNotMatch(html + js, /8eR2JE36|\$OFFICENOUN|pump\.fun/); assert.doesNotMatch(js, /fetch\(|XMLHttpRequest|sendBeacon|innerHTML/);
+  assert.match(html, /nothing to do with the coin/); assert.match(html, /no prize for telling people/); assert.match(html, /our server draws that picture from the names\. We don't keep a list/); assert.doesNotMatch(html + js, /8eR2JE36|\$OFFICENOUN|pump\.fun/); assert.doesNotMatch(js, /fetch\(|XMLHttpRequest|sendBeacon|innerHTML/);
   for (const f of ["tell-two.mp4", "poster.jpg", "card.jpg", "wall.png", "two.css"]) await access(at("two/" + f));
 });
