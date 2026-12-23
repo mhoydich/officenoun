@@ -81,7 +81,7 @@ def words(s, room=1010):
     im = np.zeros((TICK - BAND, W, 3), np.uint8); im[:] = INK; p = Image.fromarray(im[:, :, ::-1]); d = ImageDraw.Draw(p); step = z * 1.1
     for i, l in enumerate(L): d.text((40, 51 + (i - (len(L) - 1) / 2) * step), l, font=f, fill='#ffeecb', anchor='lm')
     return np.array(p)[:, :, ::-1].copy()
-S = slots(); NAME = lambda q: O[q]['name'] if isinstance(q, int) else HOUSE[q][1] if q in ('piano', 'snack', 'coats', 'timer', 'under', 'rowf', 'light', 'nap', 'thanks', 'car', 'fir', 'owl', 'h6', 'h8', 'tour') else dict(you='you', moon='the moon', open='everybody', call='everybody, again').get(q, 'the house')
+S = slots(); NAME = lambda q: O[q]['name'] if isinstance(q, int) else HOUSE[q][1] if q in ('piano', 'snack', 'coats', 'timer', 'under', 'rowf', 'light', 'nap', 'thanks', 'car', 'fir', 'owl', 'front', 'h6', 'h8', 'tour') else dict(you='you', moon='the moon', open='everybody', call='everybody, again').get(q, 'the house')
 HOUSE = {  # big word on the curtain, name in lights, who's on, what's written
  'open': ('15', 'everybody gets fifteen seconds.', [('stapler', 'red', 'black'), ('mug', 'grayscale-7', 'black'), ('crown', 'teal', 'black')], "tonight, everybody gets fifteen seconds. we've counted. it's enough."),
  'h0': ('shh', 'a moment, please', [('stapler', 'red', 'black')], "that's the stapler. it cries at these."), 'h1': ('look', 'please check under your seats', [('index-card', 'gold', 'black')], "it's just the floor. but it's good that you looked."),
@@ -93,6 +93,7 @@ HOUSE = {  # big word on the curtain, name in lights, who's on, what's written
  'piano': ('plink', 'the piano', [('piano', 'grayscale-7', 'black')], "it plays itself. it's always been very modest about that."), 'snack': ('b4', 'the snacks', [('vending-machine', 'red', 'black')], "b4 is stuck. it's been stuck since november. we've named it."), 'coats': ('brr', 'the cloakroom', [('snowman', 'red', 'black')], "one of these coats is a snowman. he's been very good about it."),
  'timer': (':14', 'the timekeeper', [('watch', 'teal', 'black')], "it's fifteen seconds each. this one only got fourteen. nobody's told it."), 'under': ('just in case', 'the understudies', [('ducky', 'red', 'black'), ('ducky', 'computerblue', 'black'), ('ducky', 'green', 'black')], "they know everybody's part. nobody's been ill. they brought soup anyway."), 'rowf': ('f', 'row f', [('couch', 'purple', 'black')], "you've been lovely. row g knows what it did."),
  'light': ('ding', 'lighting, by the toaster', [('toaster', 'gold', 'black')], "that's why it's warm in here. you're nearly done."), 'nap': ('zzz', "somebody's asleep in row two", [('pillow', 'computerblue', 'black')], "we'll do the rest of this quietly. no we won't."), 'thanks': ('ta', 'the stairs', [('thumbsup', 'green', 'black')], "we'd like to thank the stairs. nobody ever does."),
+ 'front': ('hello', 'the front row', [('pickle', 'green', 'black'), ('chart-bars', 'red', 'black'), ('heart', 'teal', 'black'), ('laptop', 'purple', 'black')], "peas, stan, val and coded were here this morning. we saved their seats."),
  'car': ('beep', 'the director', [('car', 'red', 'black')], "the director's watching from the car. the director is the car."), 'fir': ('dec', 'the tree', [('fir', 'red', 'black')], "it came in for one night in december. it's got a locker now."), 'owl': ('who?', 'the critic', [('owl', 'purple', 'black')], "there's one in tonight. it's an owl. it said, who? we said, everybody."),
  'h7': ('oom', 'the band', [('tuba', 'gold', 'black'), ('cassettetape', 'red', 'black')], "there are two of them. one's a tape."), 'h8': ('exit', 'the exits', [('cone', 'orange', 'black')], "they're where you came in. nobody's used them yet."),
  'call': ('again', 'everybody', [], "everybody back on, please. all of you. mind the tuba.")}
@@ -146,7 +147,7 @@ class Slot:
             if s.moon is not None: m = ease(clip((t - A.OPEN - .2) / 5.5)); sub = im[:FLOOR - 58]; s.moon.on(sub, 475, 520 - 330 * m); s.sign[ph].on(im, SIGN[0], SIGN[1])
             cheer = t - s.end - .1; m = len(s.who)
             for j, a in enumerate(s.who):
-                k = clip((t - s.walk[0] - j * .12) / (s.walk[1] - s.walk[0])); home = 290 - 176 if m == 1 else 640 - 176 + (j - (m - 1) / 2) * 372; x = -360 + (home + 360) * k; bob = 0
+                k = clip((t - s.walk[0] - j * .12) / (s.walk[1] - s.walk[0])); home = 290 - 176 if m == 1 else 640 - 176 + (j - (m - 1) / 2) * (372 if m < 4 else 286); x = -360 + (home + 360) * k; bob = 0
                 if 0 < k < 1: bob = 24 * abs(math.sin(math.pi * (t - s.walk[0]) / (BT / 2)))
                 elif 0 < cheer < 1.7: bob = 40 * abs(math.sin(math.pi * cheer / .43 + j)) * (1 - cheer / 2.2)
                 elif cheer >= 1.7 and t < A.SHUT + .4: g = min(1, (cheer - 1.7) / .8); x += 58 * g * math.sin(2 * math.pi * (cheer - 1.7) / (4 * BT) + (0 if m == 1 else j)); bob = 22 * g * abs(math.sin(math.pi * t / BT))
