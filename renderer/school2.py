@@ -3,13 +3,13 @@ import random
 from school import *
 from school import _t
 def voyager(top):
-    ex, ey, k = 176, 1470, 54; o = [f'<clipPath id="vc"><rect y="{top + 6}" width="1600" height="1500"/></clipPath><g clip-path="url(#vc)">']
+    ex, ey, k = 176, 1508, 54; o = [f'<clipPath id="vc"><rect y="{top + 6}" width="1600" height="{1512 - top}"/></clipPath><g clip-path="url(#vc)">']
     for h in range(24, 0, -1): o.append(O(ex, ey, h * k, ['#13204d', '#182860'][h % 2] if h < 24 else '#1d2f70', S_(3, '#3b56ad') if h % 6 else S_(6, '#8fb4ff')))
-    o.append('</g>')
-    o.append(D(f'M{ex} {ey}L{ex + 24 * k * math.cos(-.86)} {ey + 24 * k * math.sin(-.86)}', 'none', f'stroke="{SUN}" stroke-width="7" stroke-dasharray="4 20" stroke-linecap="round"'))
-    vx, vy = ex + 24 * k * math.cos(-.86), ey + 24 * k * math.sin(-.86)
+    o.append('</g>' + R(0, 1508, W, 6, '#8fb4ff'))
+    o.append(D(f'M{ex} {ey}L{ex + 24 * k * math.cos(-.62)} {ey + 24 * k * math.sin(-.62)}', 'none', f'stroke="{SUN}" stroke-width="7" stroke-dasharray="4 20" stroke-linecap="round"'))
+    vx, vy = ex + 24 * k * math.cos(-.62), ey + 24 * k * math.sin(-.62)
     o.append(f'<image href="{N("satellite", "body-gold", "none", "square-red")}" x="{vx - 60}" y="{vy - 190}" width="300" height="300" {PIX}/>')
-    o.append(O(ex, ey, 40, MINT) + O(ex, ey, 40, 'none', S_(6, CREAM)) + T(64, ey + 108, 'us. the moon is 1.3 seconds away and the sun is 8 minutes.', 38, 700, CREAM))
+    o.append(D(f'M{ex - 46} 1508A46 46 0 0 1 {ex + 46} 1508Z', MINT, S_(6, CREAM)) + T(64, 1572, 'us. the moon is 1.3 seconds away and the sun is 8 minutes.', 38, 700, CREAM))
     o.append(O(ex + 4.1 * k * math.cos(-.5), ey + 4.1 * k * math.sin(-.5), 13, LIT) + T(ex + 4.1 * k * math.cos(-.5) + 26, ey + 4.1 * k * math.sin(-.5) + 12, 'neptune, 4 hours', 40, 700, LIT))
     o.append(T(ex + 12 * k * math.cos(-.28) + 20, ey + 12 * k * math.sin(-.28), '12 hours', 40, 700, '#6f8be0') + T(1484, 1330, '24 hours', 40, 700, LIT, 'end'))
     return ''.join(o)
@@ -42,11 +42,11 @@ def ox(top):
 def two(top):
     o = []; y = top + 26; heads = [x for x in ('lips', 'bubble-speech', 'cordlessphone', 'bell', 'mug', 'taco-classic', 'frog', 'moon', 'watermelon', 'owl', 'toaster', 'rainbow', 'crab', 'pineapple', 'boombox', 'snowman', 'cherry', 'whale', 'doughnut', 'bonsai', 'cat', 'pizza', 'robot', 'sunset', 'duck', 'paintbrush', 'tiger', 'mailbox', 'cloud', 'fox', 'egg')]
     bod = ['body-red', 'body-computerblue', 'body-gold', 'body-green', 'body-teal', 'body-purple', 'body-orange']; gl = ['square-red', 'square-blue', 'square-black', 'square-orange', 'square-teal']; i = 0; prev = None
-    for r, z in enumerate((196, 192, 184, 166, 90)):
+    for r, z in enumerate((184, 180, 172, 154, 84)):
         n = 2 ** r; pt = 1472 / n; xs = [64 + pt * (c + .5) for c in range(n)]
         if prev: o.append(''.join(D(f'M{prev[0][c // 2]:.0f} {prev[1]}V{y - 22}H{x:.0f}V{y + 14}', 'none', S_(7 if r < 4 else 5, INK)) for c, x in enumerate(xs)))
         for x in xs: o.append(f'<image href="{N(heads[i % 31], bod[i % 7], "none", gl[i % 5])}" x="{x - z / 2:.0f}" y="{y}" width="{z}" height="{z}" {PIX}/>'); i += 1
-        prev = (xs, y + z + 2); y += z + 48
+        prev = (xs, y + z + 2); y += z + 42
     y -= 20
     for r, rad in ((5, 15), (6, 8), (7, 4.4), (8, 2.5), (9, 1.4)):
         n = 2 ** r; pt = 1472 / n; o.append(''.join(O(round(64 + pt * (c + .5), 1), round(y + rad, 1), rad, INK) for c in range(n))); y += rad * 2 + 15
