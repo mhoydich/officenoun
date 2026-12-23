@@ -87,11 +87,11 @@ ${foot}
 
 export function wallPage(list, siteUrl, fame) {
   const timed = list.filter((r) => r.wait), quick = timed.reduce((a, b) => (b.wait < a.wait ? b : a)), slow = timed.reduce((a, b) => (b.wait > a.wait ? b : a)), n = list.length;
-  return `${head({ title: "find your receipt · Office Noun", card: "find your receipt.", desc: `${n} people had the holiday special. everybody gets a receipt, and no two are the same.`, image: `${siteUrl}/receipts/card.png`, alt: `${n} little paper receipts, each a different color, and big letters that say find your receipt.`, url: `${siteUrl}/receipts/` })}
+  return `${head({ title: "find your receipt · Office Noun", card: "find your receipt.", desc: `${n} holiday specials handed over. every one comes with a receipt, and no two are the same.`, image: `${siteUrl}/receipts/card.png`, alt: `${n} little paper receipts, each a different color, and big letters that say find your receipt.`, url: `${siteUrl}/receipts/` })}
 <body>
 <header><a href="/">office noun</a><a href="/special/">the holiday special</a></header>
 <main>
-  <div class="top"><h1>find your <span>receipt.</span></h1><p>${n} people had the holiday special. everybody gets a receipt, and no two are the same.</p>${fame ? `<p class="tonight">they get fifteen seconds each, too. it starts on <a href="/live/">the channel</a> <span id="when" data-at="${fame.shows.join(" ")}">${day(fame.shows[0])}, at ${fame.shows.map(clock).join(" and ")} pacific</span>. find your receipt and it'll say when you're on.</p>` : ""}</div>
+  <div class="top"><h1>find your <span>receipt.</span></h1><p>${n} holiday specials handed over. every one comes with a receipt, and no two are the same.</p>${fame ? `<p class="tonight">they get fifteen seconds each, too. it starts on <a href="/live/">the channel</a> <span id="when" data-at="${fame.shows.join(" ")}">${day(fame.shows[0])}, at ${fame.shows.map(clock).join(" and ")} pacific</span>. find your receipt and it'll say when you're on.</p>` : ""}</div>
   <form id="f" role="search"><label for="q">your name, or your order number</label><input id="q" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"><p id="said" role="status">the quickest was <a href="/receipts/${quick.n}/">${esc(quick.name)}</a>, ${waited(quick.wait)}. the longest was <a href="/receipts/${slow.n}/">${esc(slow.name)}</a>, ${waited(slow.wait)}. sorry about that.</p></form>
   <ol id="wall">
 ${[...list].reverse().map((r) => `    <li data-n="${r.n}" data-k="${esc(r.name.toLowerCase())}"><a href="/receipts/${r.n}/"><img src="${small(r.n)}" width="360" height="450" loading="lazy" decoding="async" alt="order ${r.n}, ${esc(r.name)}"></a></li>`).join("\n")}
