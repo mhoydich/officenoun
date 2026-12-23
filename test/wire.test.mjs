@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { carbon, short, takes, title, SHORTWAVE, SHORTWAVE_SPEC } from "../scripts/carbon.mjs";
-import { buildWire, stamps, when, wirePage, yard, CHAIN, CHAIN_NET, GENESIS } from "../scripts/wire.mjs";
+import { buildWire, stamps, when, wirePage, yard, CHAIN, CHAIN_NET, GENESIS , wireRss } from "../scripts/wire.mjs";
 
 const root = new URL("..", import.meta.url).pathname, site = "https://officenoun.xyz";
 const list = JSON.parse(readFileSync(path.join(root, "data/wire.json"), "utf8"));
@@ -166,4 +166,21 @@ test("a request that fails leaves its copy empty and isn't tried again", async (
   const { sent, failed } = await carbon(entries, { ...quiet, send: true, now: later, fetch });
   assert.deepEqual([sent.length, failed.length, asked], [0, 1, 2]);
   assert.ok(entries.every((e) => !e.copies.shortwave && !e.copies.chain));
+});
+
+test("the rss feed carries the same posts, with pictures, and nothing early", async (t) => {
+  const dir = await mkdtemp(path.join(tmpdir(), "wire-"));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  await buildWire(root, dir, site, later);
+  const xml = await readFile(path.join(dir, "wire/feed.xml"), "utf8");
+  assert.match(xml, /^<\?xml version="1\.0" encoding="UTF-8"\?>\n<rss version="2\.0"/);
+  assert.equal(xml.match(/<item>/g).length, list.length);
+  assert.equal(xml.match(/<enclosure url="https:[^"]+" length="0" type="image\/(png|jpeg|gif)"\/>/g).length, list.length);
+  assert.equal(xml.match(/medium="video"/g).length, list.filter((e) => e.film).length);
+  assert.doesNotMatch(xml, /&(?!amp;|lt;|gt;|quot;)/);
+  assert.match(await readFile(path.join(dir, "wire/index.html"), "utf8"), /type="application\/rss\+xml"[^>]*href="\/wire\/feed\.xml"/);
+  const tricky = wireRss([{ ...list[0], text: "a <b> & \"c\"" }], site, later);
+  assert.match(tricky, /<title>a &lt;b&gt; &amp; &quot;c&quot;<\/title>/);
+  assert.doesNotMatch(tricky, /<b>/);
+  assert.equal(wireRss(list, site, 0).includes("<item>"), false);
 });

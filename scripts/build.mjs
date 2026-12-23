@@ -6,6 +6,7 @@ import { renderCharterPage, renderDeskPage, renderHomeDeskCallout } from "./desk
 import { buildDiscovery } from "./discovery.mjs";
 import { buildReceipts } from "./receipts.mjs";
 import { buildWire } from "./wire.mjs";
+import { buildEverywhere } from "./everywhere.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const readoutsDir = path.join(root, "readouts");
@@ -502,6 +503,9 @@ if (dashboardTemplate !== null) {
       .replaceAll("{{NAV_EXTRA}}", "")
   );
 }
+
+// ---- /everywhere/: every place the office really is, from data/everywhere.json ----
+await buildEverywhere(root, publicDir);
 
 await rm(distDir, { force: true, recursive: true });
 await mkdir(distDir, { recursive: true });
