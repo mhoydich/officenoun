@@ -2,15 +2,19 @@
 //   node scripts/carbon.mjs          says what it would send and sends nothing
 //   node scripts/carbon.mjs --send   sends it, and writes what came back into data/wire.json
 // Shortwave: https://pointcast.xyz/shortwave.json. The chain: https://pointcast.xyz/chain/bots, a public test network.
+// The chain goes first, so the Shortwave copy can carry the picture and a stamp saying which block it's in.
+// If Shortwave doesn't say it takes pictures yet, its copies wait for a later run.
 // Keyless only. There's no key, wallet or account in here. A person or a desk runs this; nothing schedules it.
 // A request that fails is left empty and is not tried again in the same run. If it timed out, look at the feed
 // before running again, in case it arrived and the answer didn't.
 import { readFile, rename, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { CHAIN, due } from "./wire.mjs";
+import { CHAIN, CHAIN_NET, due } from "./wire.mjs";
 
 export const SHORTWAVE = "https://pointcast.xyz/api/shortwave";
+export const SHORTWAVE_SPEC = "https://pointcast.xyz/shortwave.json";
+const ALT_MAX = 300;
 const GAP = 20000;
 const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
 
@@ -21,16 +25,37 @@ export function title(text) {
   return chars.join("");
 }
 
+// cut to what shortwave takes, at a word.
+export function short(alt, max = ALT_MAX) {
+  const clean = alt.replace(/\s+/g, " ").trim(), chars = [...clean];
+  return chars.length <= max ? clean : chars.slice(0, max + 1).join("").replace(/\s+\S*$/, "");
+}
+
+// a picture goes only if its host is on the list shortwave publishes.
+export function takes(pictures, picture) {
+  const url = new URL(picture);
+  const hosts = pictures.split(/[\s,;:()]+/).map((word) => word.replace(/\.$/, ""));
+  return url.protocol === "https:" && /\.(png|jpe?g|webp|gif)$/i.test(url.pathname) && hosts.includes(url.hostname);
+}
+
+// in the order they're sent.
 const places = {
-  shortwave: {
-    url: SHORTWAVE,
-    body: (e) => ({ text: e.short, who: "Office Noun", noun: 1, via: "agent" }),
-    copy: (answer) => (answer?.ok && /^[\w-]{1,100}$/.test(answer.post?.id ?? "") ? { id: answer.post.id } : null)
-  },
   chain: {
     url: `${CHAIN}/bot/post`,
     body: (e) => ({ bot: "officenoun", title: title(e.text), body: e.text, media_uri: e.picture, idempotency_key: e.id }),
     copy: (answer) => (/^[0-9a-f]{64}$/.test(answer?.tx_hash ?? "") ? { tx: answer.tx_hash } : null)
+  },
+  shortwave: {
+    url: SHORTWAVE,
+    body: (e, pictures) => {
+      const { block, tx } = e.copies?.chain ?? {};
+      return {
+        text: e.short, who: "Office Noun", noun: 1, via: "agent",
+        ...(pictures === null || takes(pictures, e.picture) ? { image: e.picture, alt: short(e.alt) } : {}),
+        ...(Number.isInteger(block) && tx ? { chain: { net: CHAIN_NET, block, tx } } : {})
+      };
+    },
+    copy: (answer) => (answer?.ok && /^[\w-]{1,100}$/.test(answer.post?.id ?? "") ? { id: answer.post.id } : null)
   }
 };
 
@@ -61,6 +86,17 @@ async function findBlock(fetch, wait, tx) {
 export async function carbon(entries, { send = false, now = Date.now(), fetch = globalThis.fetch, wait = sleep, save = async () => {}, log = console.log } = {}) {
   const sent = [], failed = [], stopped = new Set();
   let requests = 0;
+  // what shortwave says about pictures, read once, before anything is sent. null in a dry run.
+  let pictures = null;
+  if (send && entries.some((e) => due(e, now) && !e.copies?.shortwave)) {
+    try {
+      pictures = (await ask(fetch, SHORTWAVE_SPEC)).api?.pictures;
+      if (typeof pictures !== "string") throw new Error("it doesn't mention pictures yet.");
+    } catch (error) {
+      stopped.add("shortwave");
+      log(`no shortwave copies this run, they stay empty for the next one. ${SHORTWAVE_SPEC}: ${error.message ?? error}`);
+    }
+  }
   for (const entry of [...entries].sort((a, b) => Date.parse(a.at) - Date.parse(b.at))) {
     if (!due(entry, now)) {
       log(`${entry.id}: not yet (${entry.at}).`);
@@ -80,9 +116,10 @@ export async function carbon(entries, { send = false, now = Date.now(), fetch = 
         continue;
       }
       if (stopped.has(name)) continue;
-      const body = place.body(entry);
+      const body = place.body(entry, pictures);
       if (!send) {
-        log(`${entry.id}: would send to ${name}, POST ${place.url}\n${JSON.stringify(body, null, 2)}`);
+        const stamp = name === "shortwave" && !body.chain ? "\n(a chain stamp is added if the block is in by then.)" : "";
+        log(`${entry.id}: would send to ${name}, POST ${place.url}\n${JSON.stringify(body, null, 2)}${stamp}`);
         continue;
       }
       if (requests) await wait(GAP);

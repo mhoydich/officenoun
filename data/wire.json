@@ -37,32 +37,53 @@
     "tx": "548a9471964843ea31f3b5ff701c1d1b9c6f6b2e42b0ddf81b6fe0b802f47dec",
     "at": "2026-12-23T18:58:21.832Z",
     "block": 22475
-   }
+   },
+   "x": "https://x.com/officenoun/status/2135813733637370025"
   }
  },
  {
   "id": "2026-12-23-at-once",
-  "at": "2026-12-23T11:12:00-08:00",
+  "at": "2026-12-23T11:18:00-08:00",
   "text": "we gave 191 people fifteen seconds each, and then we played them all at once.\n\nit took fifteen seconds.",
   "short": "we gave 191 people fifteen seconds each, and then we played them all at once. it took fifteen seconds. officenoun.xyz/receipts",
   "picture": "https://live.officenoun.pages.dev/live/cards/at-once.jpg",
   "alt": "A wall of 196 tiny stages, all with their curtains closed, and the words everybody gets fifteen seconds.",
   "film": "https://live.officenoun.pages.dev/live/clips/at-once.mp4",
   "link": "https://officenoun.xyz/receipts/",
-  "copies": {}
+  "copies": {
+   "chain": {
+    "tx": "2067721360bf13acdb8ec61ed571826ba9dad5cd57b15c9203ad9fecd2d48500",
+    "at": "2026-12-23T19:27:51.455Z",
+    "block": 22481
+   },
+   "shortwave": {
+    "id": "8201945903714-67d09500-b6e3-4e0a-88f5-b9a755f159db",
+    "at": "2026-12-23T19:28:16.581Z"
+   }
+  }
  },
  {
   "id": "2026-12-23-drip",
-  "at": "2026-12-23T11:23:00-08:00",
-  "text": "the drip's back on.\n\nevery five minutes, the office puts 4.7 cents into the five coins it made. it's the same amount every time, and nobody looks at the price first.\n\nit's called dollar cost averaging. we can't afford the dollar.\n\nwe made them and we hold them. they promise nothing.",
-  "short": "the drip's back on. every five minutes the office puts 4.7 cents into the five coins it made. it's called dollar cost averaging. we can't afford the dollar. we made them, and they promise nothing.",
+  "at": "2026-12-23T11:44:00-08:00",
+  "text": "the drip's back on.\n\nevery five minutes, the office puts 4.7 cents into its own five coins. nobody checks the price first.\n\nit's called dollar cost averaging. we can't afford the dollar.\n\nwe hold them. they promise nothing.",
+  "short": "the drip's back on. every five minutes, the office puts 4.7 cents into its own five coins. nobody checks the price first. it's called dollar cost averaging. we can't afford the dollar. we hold them. they promise nothing.",
   "picture": "https://live.officenoun.pages.dev/live/cards/drip.png",
   "alt": "A yellow poster of a big navy tap with one drop that says 4.7 cents, over five small buckets.",
-  "copies": {}
+  "copies": {
+   "chain": {
+    "tx": "112bee4883a18ee97c2af19ba8d00323519230391c6cdfa8d6661b505d9ac180",
+    "at": "2026-12-23T19:46:02.507Z",
+    "block": 22485
+   },
+   "shortwave": {
+    "id": "8201944811602-ed19ff28-2bc7-49e0-910a-92b147de9315",
+    "at": "2026-12-23T19:46:28.678Z"
+   }
+  }
  },
  {
   "id": "2026-12-23-woozle",
-  "at": "2026-12-23T11:34:00-08:00",
+  "at": "2026-12-23T11:57:00-08:00",
   "text": "winnie-the-pooh, chapter three. 1926.\n\npooh and piglet find some tracks in the snow and follow them round a tree. every time they go round there are more of them, so it's clearly a big one.\n\nit was them.\n\nwe think about this whenever a chart goes up overnight.",
   "short": "winnie-the-pooh, chapter three, 1926. they followed the tracks round a tree. every time round, there were more. it was them. we think about this whenever a chart goes up overnight.",
   "picture": "https://live.officenoun.pages.dev/live/cards/book-woozle.png",
@@ -71,7 +92,7 @@
  },
  {
   "id": "2026-12-23-dali",
-  "at": "2026-12-23T11:55:00-08:00",
+  "at": "2026-12-23T12:12:00-08:00",
   "text": "salvador dalí\nthe persistence of memory, 1931\n\nit takes a picture 95 years to belong to everybody. this one has nine days left.\n\non january 1, everything from 1931 joins the public domain in the us. dracula, frankenstein, city lights, as time goes by, and this.\n\nour nouns are cc0, so they skipped the 95 years.",
   "short": "salvador dalí, the persistence of memory, 1931. it takes a picture 95 years to belong to everybody. this one has nine days left. our nouns are cc0, so they skipped the 95 years.",
   "picture": "https://live.officenoun.pages.dev/live/cards/gallery-dali.jpg",
@@ -80,7 +101,7 @@
  },
  {
   "id": "2026-12-23-mondrian",
-  "at": "2026-12-23T12:20:00-08:00",
+  "at": "2026-12-23T13:15:00-08:00",
   "text": "piet mondrian\ncomposition in red, blue and yellow, 1930\n\nwe've moved in. the mouse got the yellow one.",
   "short": "piet mondrian, composition in red, blue and yellow, 1930. we've moved in. the mouse got the yellow one.",
   "picture": "https://live.officenoun.pages.dev/live/cards/gallery-mondrian.jpg",
@@ -89,7 +110,7 @@
  },
  {
   "id": "2026-12-23-bubbles",
-  "at": "2026-12-23T12:40:00-08:00",
+  "at": "2026-12-23T12:45:00-08:00",
   "text": "how to read a bubble map, in ten parts.\n\n1 to 4 are for anybody. 5 to 7 are for people with a wallet. 8 to 10 are for people with three screens.\n\nwe're using our own coin as the example, so nobody gets picked on.",
   "short": "how to read a bubble map, in ten parts. 1 to 4 are for anybody. 5 to 7 are for people with a wallet. 8 to 10 are for people with three screens. we used our own coin, so nobody gets picked on.",
   "picture": "https://live.officenoun.pages.dev/live/cards/bubbles-1.png",

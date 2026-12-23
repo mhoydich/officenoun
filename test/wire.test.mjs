@@ -4,8 +4,8 @@ import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { carbon, title, SHORTWAVE } from "../scripts/carbon.mjs";
-import { buildWire, stamps, when, wirePage, CHAIN } from "../scripts/wire.mjs";
+import { carbon, short, takes, title, SHORTWAVE, SHORTWAVE_SPEC } from "../scripts/carbon.mjs";
+import { buildWire, stamps, when, wirePage, yard, CHAIN, CHAIN_NET, GENESIS } from "../scripts/wire.mjs";
 
 const root = new URL("..", import.meta.url).pathname, site = "https://officenoun.xyz";
 const list = JSON.parse(readFileSync(path.join(root, "data/wire.json"), "utf8"));
@@ -13,17 +13,22 @@ const later = Date.parse("2027-01-01T00:00:00Z");
 const fresh = () => list.map((e) => ({ ...e, copies: {} }));
 const quiet = { log: () => {}, wait: async () => {} };
 
-function fake() {
+const PICTURES = "One picture a post, on one of these hosts exactly: pointcast.xyz, officenoun.xyz, live.officenoun.pages.dev.";
+function fake({ spec = { api: { pictures: PICTURES } }, chain, included = true } = {}) {
   const calls = [];
   let n = 0;
   const fetch = async (url, options = {}) => {
     calls.push({ url, method: options.method ?? "GET", body: options.body && JSON.parse(options.body) });
+    if (url === SHORTWAVE_SPEC) return new Response(JSON.stringify(spec));
+    if (url.startsWith(`${CHAIN}/tx/`)) return new Response(JSON.stringify(included ? { status: "included", height: 21371 } : { status: "pending" }));
     n += 1;
-    const answer = url === SHORTWAVE ? { ok: true, post: { id: `post-${n}` } } : url.startsWith(`${CHAIN}/tx/`) ? { status: "included", height: 21371 } : { tx_hash: n.toString(16).padStart(64, "0") };
-    return new Response(JSON.stringify(answer));
+    if (url !== SHORTWAVE && chain) return chain();
+    return new Response(JSON.stringify(url === SHORTWAVE ? { ok: true, post: { id: `post-${n}` } } : { tx_hash: n.toString(16).padStart(64, "0") }));
   };
   return { calls, fetch };
 }
+const posts = (calls) => calls.filter((c) => c.method === "POST");
+const waves = (calls) => calls.filter((c) => c.url === SHORTWAVE);
 
 test("every post is fit to send", () => {
   assert.ok(list.length >= 8);
@@ -70,7 +75,11 @@ test("a post whose time hasn't come is hidden and out of the feed", async (t) =>
 
 test("stamps link to the copies, and words can't turn into markup", () => {
   assert.deepEqual(stamps({}), []);
-  assert.deepEqual(stamps({ chain: { tx: "a".repeat(64), block: 21371 } }), [["block 21,371", `${CHAIN}/block/21371`]]);
+  const tx = "a".repeat(64);
+  assert.equal(yard(tx), `https://pointcast.xyz/chain/yard/?api=https://pointcast-devnet.mhoydich.workers.dev&genesis=${GENESIS}&verifier=/chain/yard/verifier&tx=${tx}`);
+  assert.deepEqual(stamps({ chain: { tx, block: 21371 } }), [["block 21,371", yard(tx)]]);
+  assert.deepEqual(stamps({ chain: { tx } }), [["on the chain", yard(tx)]]);
+  assert.deepEqual(stamps({ chain: { tx: "nope", block: 5 } }), []);
   assert.deepEqual(stamps({ x: "javascript:alert(1)" }), [["x", null]]);
   assert.equal(when("2026-12-23T10:00:25-08:00"), "december 23, 10:00 am pacific");
   assert.doesNotMatch(wirePage([{ ...list[0], text: "<script>x</script>", alt: '"><img src=x>' }], site, later), /<script>x|<img src=x/);
@@ -83,19 +92,67 @@ test("a dry run sends nothing", async () => {
   assert.ok(entries.every((e) => !Object.keys(e.copies).length));
 });
 
-test("each copy goes once, twenty seconds apart, and a second run sends nothing", async () => {
+test("each copy goes once, chain first, twenty seconds apart, and a second run sends nothing", async () => {
   const { calls, fetch } = fake(), entries = fresh(), waits = [];
   const first = await carbon(entries, { ...quiet, send: true, now: later, fetch, wait: async (ms) => waits.push(ms) });
   assert.equal(first.sent.length, list.length * 2);
-  const posts = calls.filter((c) => c.method === "POST");
-  assert.equal(posts.length, list.length * 2);
-  assert.equal(waits.filter((ms) => ms >= 20000).length, posts.length - 1);
-  assert.deepEqual(Object.keys(posts[0].body).sort(), ["noun", "text", "via", "who"]);
-  assert.deepEqual(Object.keys(posts[1].body).sort(), ["body", "bot", "idempotency_key", "media_uri", "title"]);
-  assert.equal(entries[0].copies.chain.block, 21371);
+  assert.equal(calls[0].url, SHORTWAVE_SPEC);
+  const sent = posts(calls);
+  assert.equal(sent.length, list.length * 2);
+  assert.equal(waits.filter((ms) => ms >= 20000).length, sent.length - 1);
+  sent.forEach((c, i) => assert.equal(c.url, i % 2 ? SHORTWAVE : `${CHAIN}/bot/post`));
+  assert.deepEqual(Object.keys(sent[0].body).sort(), ["body", "bot", "idempotency_key", "media_uri", "title"]);
+  assert.deepEqual(Object.keys(sent[1].body).sort(), ["alt", "chain", "image", "noun", "text", "via", "who"]);
+  assert.deepEqual(sent[1].body.chain, { net: CHAIN_NET, block: 21371, tx: "1".padStart(64, "0") });
+  assert.equal(sent[1].body.image, sent[0].body.media_uri);
+  for (const c of waves(calls)) assert.ok([...c.body.alt].length <= 300 && c.body.text.length <= 280);
   const before = calls.length;
   assert.deepEqual(await carbon(entries, { ...quiet, send: true, now: later, fetch }), { sent: [], failed: [] });
   assert.equal(calls.length, before);
+});
+
+test("no shortwave copies until it says it takes pictures, and the stamp is still there next time", async () => {
+  const before = fake({ spec: { api: { write: "text" } } }), entries = fresh().slice(0, 1);
+  const first = await carbon(entries, { ...quiet, send: true, now: later, fetch: before.fetch });
+  assert.deepEqual(first.sent.map((s) => s.name), ["chain"]);
+  assert.equal(waves(before.calls).length, 0);
+  assert.equal(entries[0].copies.shortwave, undefined);
+  const after = fake();
+  await carbon(entries, { ...quiet, send: true, now: later, fetch: after.fetch });
+  assert.equal(posts(after.calls).length, 1);
+  assert.equal(waves(after.calls)[0].body.chain.block, 21371);
+});
+
+test("without a block, shortwave goes anyway, with no stamp", async () => {
+  for (const how of [{ included: false }, { chain: () => new Response("no", { status: 500 }) }]) {
+    const { calls, fetch } = fake(how), entries = fresh().slice(0, 1);
+    await carbon(entries, { ...quiet, send: true, now: later, fetch });
+    assert.equal(waves(calls).length, 1);
+    assert.equal(waves(calls)[0].body.chain, undefined);
+    assert.ok(waves(calls)[0].body.image);
+    assert.ok(entries[0].copies.shortwave);
+  }
+});
+
+test("pictures only from listed hosts, and alt text fits", async () => {
+  assert.ok(takes(PICTURES, "https://live.officenoun.pages.dev/a.png"));
+  assert.ok(!takes(PICTURES, "https://example.com/a.png"));
+  assert.ok(!takes(PICTURES, "https://pages.dev/a.png"));
+  assert.ok(!takes(PICTURES, "https://officenoun.xyz/a.svg"));
+  assert.equal(short("a  b"), "a b");
+  assert.ok([...short("noun ".repeat(100))].length <= 300 && short("noun ".repeat(100)).endsWith("noun"));
+  const { calls, fetch } = fake();
+  await carbon([{ ...fresh()[0], picture: "https://example.com/a.png" }], { ...quiet, send: true, now: later, fetch });
+  assert.equal(waves(calls)[0].body.image, undefined);
+  assert.equal(waves(calls)[0].body.alt, undefined);
+});
+
+test("the times and the x copy match what really went out", () => {
+  const at = Object.fromEntries(list.map((e) => [e.id.slice(11), e.at.slice(11)]));
+  assert.deepEqual([at["at-once"], at.drip, at.woozle, at.dali, at.mondrian, at.bubbles], ["11:18", "11:44", "11:57", "12:12", "13:15", "12:45"].map((t) => `${t}:00-08:00`));
+  const reviews = list.find((e) => e.id === "2026-12-23-reviews");
+  assert.deepEqual(stamps(reviews.copies).find(([name]) => name === "x"), ["x", "https://x.com/officenoun/status/2135813733637370025"]);
+  assert.match(list.find((e) => e.id === "2026-12-23-drip").short, /we hold them\. they promise nothing\.$/);
 });
 
 test("posts from the future wait", async () => {
@@ -105,10 +162,10 @@ test("posts from the future wait", async () => {
 });
 
 test("a request that fails leaves its copy empty and isn't tried again", async () => {
-  let posts = 0;
+  let asked = 0;
   const entries = fresh();
-  const fetch = async () => { posts += 1; return new Response("slow down", { status: 429 }); };
+  const fetch = async () => { asked += 1; return new Response("slow down", { status: 429 }); };
   const { sent, failed } = await carbon(entries, { ...quiet, send: true, now: later, fetch });
-  assert.deepEqual([sent.length, failed.length, posts], [0, 2, 2]);
+  assert.deepEqual([sent.length, failed.length, asked], [0, 1, 2]);
   assert.ok(entries.every((e) => !e.copies.shortwave && !e.copies.chain));
 });

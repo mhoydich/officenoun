@@ -4,6 +4,10 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 
 export const CHAIN = "https://pointcast-devnet.mhoydich.workers.dev";
+export const GENESIS = "a720735b473383057ee11e885b2d32e1565470612364f13c0265c1a1c66f4280";
+export const CHAIN_NET = "pointcast-devnet-2";
+// our post, in PointCast's Block Yard.
+export const yard = (tx) => `https://pointcast.xyz/chain/yard/?api=${CHAIN}&genesis=${GENESIS}&verifier=/chain/yard/verifier&tx=${tx}`;
 export const SHORTWAVE_PAGE = "https://pointcast.xyz/shortwave";
 const DESC = "everything the office says, since december 23, 2026. you don't need an account.";
 
@@ -18,8 +22,7 @@ export function stamps(copies = {}) {
   const out = [];
   if (copies.shortwave) out.push(["shortwave", SHORTWAVE_PAGE]);
   const { block, tx } = copies.chain ?? {};
-  if (Number.isInteger(block)) out.push([`block ${block.toLocaleString("en-US")}`, `${CHAIN}/block/${block}`]);
-  else if (/^[0-9a-f]{64}$/.test(tx ?? "")) out.push(["on the chain", `${CHAIN}/tx/${tx}`]);
+  if (/^[0-9a-f]{64}$/.test(tx ?? "")) out.push([Number.isInteger(block) ? `block ${block.toLocaleString("en-US")}` : "on the chain", yard(tx)]);
   for (const name of ["x", "loom"]) {
     const url = copies[name]?.url ?? copies[name];
     if (url) out.push([name, https(url) ? url : null]);
