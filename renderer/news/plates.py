@@ -30,11 +30,18 @@ panel('coin', CREAM, ['the', 'coin.'], big(N('goldcoin', 'body-grayscale-7', 'ti
 panel('robot', '#b79bff', ['late.'], big(N('robot', 'body-gold', 'tie-black-on-white', 'square-black')), z=150)
 panel('tree', '#1c7a68', ['a', 'tree.'], big(N('fir', 'body-red', 'none', 'square-yellow-saturated')), CREAM, 138)
 panel('bye', SUN, ['write', 'in.'], big(N('mailbox', 'body-gold', 'tie-red', 'square-black')), z=138)
+HAT = P('M10 74Q100 96 190 74Q186 58 146 56L138 14Q100 0 62 14L54 56Q14 58 10 74Z', '#ff5f3f') + P('M55 52Q100 64 145 52L142 38Q100 50 58 38Z', INK)
+panel('traffic', SUN, ['traffic.'], big(N('horse-deepfried', 'body-gold', 'none', 'square-black')), z=104)
+panel('lost', MINT, ['lost and', 'found.'], '<g transform="translate(400 210) rotate(-14) scale(1.12)">' + HAT + '</g>', z=100)
+panel('history', '#c92c12', ['1882.'], ''.join(O(424 + (i % 5) * 44, 70 + (i // 5) * 58, 15, ('#fbf8f0', '#8fb4ff', '#ff9fb0')[i % 3]) for i in range(25)), CREAM, 150)
+panel('violet', '#b79bff', ['the', 'violet one.'], O(500, 120, 70, '#fff') + O(500, 120, 56, '#b79bff'), z=104)
+panel('pond', '#4bea69', ['the', 'pond.'], big(N('frog', 'body-green', 'none', 'square-red')), z=128)
 # letters, with the writer as the stamp
 def letter(name, words, who, art, z=84):
     st = 176; x, y = PW - st - 34, 30; dots = ''.join(O(x + k * st / 9, y + e * st, 8, PAPER) + O(x + e * st, y + k * st / 9, 8, PAPER) for k in range(10) for e in (0, 1)); zz = min([z] + [fit(w, z, 372 if i < 2 else 560, .47) for i, w in enumerate(words)])
     plate('p_' + name, [R(0, 0, PW, PH, PAPER), ''.join(R(34, 96 + k * 62, 372 if k < 2 else 572, 2, '#d8d0bd') for k in range(5)), R(x, y, st, st, MINT), dots, im(art, x + 16, y + 16, st - 32), P(f'M{x-120} {y+36}q30 -24 60 0t60 0t60 0M{x-120} {y+64}q30 -24 60 0t60 0t60 0M{x-120} {y+92}q30 -24 60 0t60 0t60 0', 'none', f'stroke="{INK}" stroke-width="5" opacity=".55"')] + [T(34, 206 + (i - (len(words) - 1) / 2 + .5) * zz * .98, w, zz, 700, INK, sp=-zz * .04) for i, w in enumerate(words)] + [T(34, 344, who, 34, 600, CORAL, fam='Plex', sp=-.6)], PW, PH)
 letter('kenzo', ['who', 'guessed?'], '@kmhoydich', KENZO)
+letter('ethan', ['to the', 'moon.'], '@epoppd', pic('epoppd'))
 letter('rose', ['are these', 'riddles?'], '@rcnouns', pic('rcnouns'))
 letter('island', ['i think i have', 'an idea.'], '@lewodro', pic('lewodro'), 70)
 def board(k):
@@ -45,7 +52,7 @@ for k in range(4): board(k)
 # court
 fl = 470; col = lambda x: R(x, 0, 74, fl, '#3d549f') + R(x - 14, 0, 102, 24, '#4a62b3') + R(x - 14, fl - 24, 102, 24, '#4a62b3')
 stand = lambda x, w, hh, k, d, t, tc=INK: R(x, fl - hh, w, hh, k) + R(x - 10, fl - hh, w + 20, 18, d) + T(x + w / 2, fl - hh / 2 + 26, t, 40, 700, tc, 'middle', sp=-1)
-plate('court', [R(0, 0, W, SH, '#33488f'), col(30), col(470), col(1176), stand(560, 236, 200, CORAL, '#d8482b', 'the judge', CREAM), stand(880, 320, 112, CREAM, '#e7cf9a', 'the pizza'), R(0, fl, W, SH - fl, '#22336f'), T(40, fl + 62, 'the courthouse', 52, 700, SUN, sp=-2)])
+plate('court', [R(0, 0, W, SH, '#33488f'), col(30), col(470), col(1176), stand(560, 236, 76, CORAL, '#d8482b', 'the judge', CREAM), stand(880, 320, 112, CREAM, '#e7cf9a', 'the pizza'), R(0, fl, W, SH - fl, '#22336f'), T(40, fl + 62, 'the courthouse', 52, 700, SUN, sp=-2)])
 bub = lambda lines, w, h, z: [f'<path d="M12 12H{w-12}V{h-60}H{w*.80:.0f}L{w*.82:.0f} {h-10}L{w*.62:.0f} {h-60}H12Z" fill="#fff" stroke="{INK}" stroke-width="12" stroke-linejoin="round"/>'] + [T(w / 2, 36 + z * .82 + i * z, l, z, 700, INK, 'middle', sp=-z * .04) for i, l in enumerate(lines)]
 plate('b_never', bub(["nobody's ever", 'asked me before.'], 520, 226, 60), 520, 226); plate('b_warm', bub(["i don't mind.", 'i was cold.'], 440, 226, 60), 440, 226)
 # el porto
@@ -70,6 +77,8 @@ plate('own', [R(0, 0, 790, 340, CREAM)] + [T(36, 84 + i * 72, l, 48, 700, INK, s
 box = lambda x, y, w, h, t, z: R(x, y, w, h, '#c98a4b') + R(x, y, w, 14, '#b57637') + R(x + w / 2 - 14, y, 28, h, '#dba767') + T(x + w / 2, y + h * .66, t, z, 700, INK, 'middle', sp=-1.4)
 plate('lab', [R(0, 0, W, SH, '#d9ccff'), R(400, 150, 860, 12, '#a88be8'), box(430, 46, 150, 104, 'bolts', 38), box(600, 66, 120, 84, 'arms', 34), box(742, 30, 180, 120, 'more arms', 34), box(944, 58, 130, 92, 'beeps', 34), box(1094, 40, 150, 110, 'legs?', 38), R(0, 470, W, 86, '#8f70d8'), T(40, 532, 'the back room', 52, 700, CREAM, sp=-2), R(520, 196, 660, 274, '#c98a4b'), R(520, 196, 660, 20, '#b57637'), R(560, 246, 580, 176, PAPER), T(586, 306, '1 robot, awesome', 58, 700, INK, sp=-2.6), T(588, 356, 'for: ffmec', 40, 500, INK, sp=-.8), T(588, 402, 'what it does: ______________', 36, 500, INK, sp=-.6)])
 plate('late', [f'<g transform="rotate(-9 190 78)"><rect x="24" y="24" width="332" height="108" fill="none" stroke="{RED}" stroke-width="12"/>' + T(190, 106, 'late', 84, 700, RED, 'middle', sp=0) + '</g>'], 380, 160)
+# the pond
+plate('pond', [R(0, 0, W, SH, '#10261c'), stars(50, 200, f='#b7e4a0'), O(1060, 96, 46, '#ffeecb'), R(0, 300, W, 256, '#1f6f5e'), ''.join(f'<ellipse cx="{x}" cy="{y}" rx="{r}" ry="{r*.26:.0f}" fill="{c}"/>' for x, y, r, c in ((250, 470, 210, '#4f9d57'), (640, 404, 90, '#3c8150'), (900, 500, 150, '#4f9d57'), (1140, 410, 100, '#3c8150'), (480, 520, 80, '#3c8150'))), T(40, 540, 'the pond', 52, 700, SUN, sp=-2)])
 # the tree's room
 plate('room', [R(0, 0, W, SH, '#10193f'), R(0, 470, W, 86, DEEP), T(40, 532, 'officenoun.xyz/lastchristmas', 52, 700, SUN, sp=-2)])
 if __name__ == '__main__': shoot(jobs); print(len(jobs), 'plates')

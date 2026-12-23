@@ -1,5 +1,5 @@
 """the late news, december 22. (scene, speaker, what's said, what's on the screen, the pause after)"""
-CAST = {'anchor': ('af_heart', .98), 'court': ('af_nicole', 1.06), 'surf': ('am_puck', .97), 'moon': ('bf_emma', .95), 'money': ('bm_george', 1.0), 'robot': ('am_adam', 1.0), 'tree': ('af_bella', 1.0), 'cloud': ('am_michael', 1.02)}
+CAST = {'anchor': ('af_heart', .98), 'court': ('af_nicole', 1.06), 'surf': ('am_puck', .97), 'moon': ('bf_emma', .95), 'money': ('bm_george', 1.0), 'robot': ('am_adam', 1.0), 'tree': ('af_bella', 1.0), 'cloud': ('am_michael', 1.02), 'frog': ('am_onyx', .93)}
 A = 'anchor'
 LINES = [
  ('desk:hello', A, "Good evening. This is the late news, from Office Noun.", None, .35),
@@ -27,6 +27,8 @@ LINES = [
  ('moon', 'moon', "It's the closest I've been, when I'm full, since January of twenty eighteen.", "it's the closest i've been, when i'm full, since january of 2018.", .4),
  ('moon', 'moon', "I come up in the east at four thirty, before the sun goes down. Look for me.", "i come up in the east at 4:30, before the sun goes down. look for me.", .4),
  ('moon', 'moon', "Twelve people have stood on me. I didn't mind. Call first.", None, .6),
+ ('desk:traffic', A, "In traffic, Kenzo sent a horse. It's in the lobby, asking about parking.", None, .5),
+ ('desk:lost', A, "Lost and found. A hat. It's red, and it was last seen going south.", None, .6),
  ('desk:coin', A, "In business, there's a coin.", None, .45),
  ('market', 'money', "Office Noun's coin was down forty-one percent on the day, at eight thirty-three.", "office noun's coin was down 41% on the day, at 8:33.", .4),
  ('market:goal', 'money', "The goal is a billion dollars. It's at twenty-five thousand.", "the goal is a billion dollars. it's at $25 thousand.", .45),
@@ -41,10 +43,20 @@ LINES = [
  ('tree', 'tree', "An artist called Skills Army wished somebody would organize a last Christmas on Tezzos. So the office put up a tree.", "an artist called skllzrmy wished somebody would organize a last christmas on tezos. so the office put up a tree.", .4),
  ('tree', 'tree', "It has one thousand, two hundred and forty lights. Every one is a piece of art you can have.", "it has 1,240 lights. every one is a piece of art you can have.", .4),
  ('tree', 'tree', "Take one. That's what it's for.", None, .6),
+ ('desk:violet', A, "Then, at eight twenty-six, somebody left a picture at the front desk. It was Christina, from the pineapple case.", "then, at 8:26, somebody left a picture at the front desk. it was christina, from the pineapple case.", .35),
+ ('desk:violet', A, "It's called Just Because. It's up there now. It's the violet light.", "it's called \"just because.\" it's up there now. it's the violet light.", .6),
+ ('desk:history', A, "A hundred and forty-four years ago tonight, a man named Edward Johnson put the first electric lights on a Christmas tree.", "144 years ago tonight, a man named edward johnson put the first electric lights on a christmas tree.", .35),
+ ('desk:history', A, "There were eighty of them, all wired by hand, and the tree went round and round.", "there were 80 of them, all wired by hand, and the tree went round and round.", .6),
+ ('desk:pond', A, "Now, the pond.", None, .45),
+ ('pond', 'frog', "There are eight hundred and fifty of us. An artist called Lucas drew us, in twenty twenty-two.", "there are 850 of us. an artist called lucas drew us, in 2022.", .4),
+ ('pond', 'frog', "We've been looking to the right ever since.", None, .5),
+ ('pond', 'frog', "We think something's about to happen.", None, .9),
  ('mail:kenzo', A, "Viewer mail. Kenzo writes, quote, who guessed? End quote.", "viewer mail. kenzo writes, \"who guessed?\"", .4),
  ('mail:kenzo', A, "He means the ox. A hundred and twenty years ago, seven hundred and eighty-seven people guessed its weight, and the middle guess was off by nine pounds.", "he means the ox. 120 years ago, 787 people guessed its weight, and the middle guess was off by nine pounds.", .4),
  ('mail:kenzo', A, "It was butchers, farmers, and people who just liked the ox.", None, .35),
  ('mail:kenzo', A, "Thirteen more people guessed. Nobody could read their handwriting.", None, .6),
+ ('mail:ethan', A, "Ethan writes, quote, to the moon. End quote.", "ethan writes, \"to the moon.\"", .35),
+ ('mail:ethan', A, "He's in seat one A. It leaves tomorrow at five twenty-eight. Bring a jacket.", "he's in seat 1A. it leaves tomorrow at 5:28. bring a jacket.", .6),
  ('mail:rose', A, "Rose City Nouns writes, quote, are these riddles? End quote.", "rosecity nouns writes, \"are these riddles?\"", .35),
  ('mail:rose', A, "No. But here's one. What can you tell two people, and still have?", None, .7),
  ('mail:island', A, "And Vitaliu Makinen, who's building an island, says he has an idea about some office workers.", "and vitaliu mäkinen, who's building an island, says he has an idea about some office workers.", .4),
@@ -56,5 +68,5 @@ LINES = [
  ('desk:bye', A, "That's the news. If something happens to you, write in, and we'll read it on the air.", None, .5),
  ('desk:bye', A, "Good night.", None, .8),
 ]
-BARS = {'anchor': '#ff5f3f', 'court': '#b79bff', 'surf': '#8fb4ff', 'moon': '#8a5fa8', 'money': '#c92c12', 'robot': '#ffb81f', 'tree': '#1c7a68', 'cloud': '#79d3bd'}
-TICKER = ['el porto: 4 to 7 feet, water 70, rip currents high through wednesday (national weather service)', 'the pineapple: not guilty', '1,244 lights on the tree. take one: officenoun.xyz/lastchristmas', 'everybody gets a business card: officenoun.xyz/printer', 'then drop it in the fishbowl. first drawing is wednesday at noon: officenoun.xyz/fishbowl', 'the grievance desk is open wednesday only, from 8am: officenoun.xyz/grievances', 'twelve people have stood on the moon. ours has room: officenoun.xyz/moon', 'got news? reply to @officenoun and we\'ll read it on the air', 'the voices are a computer. the news is real.']
+BARS = {'anchor': '#ff5f3f', 'court': '#b79bff', 'surf': '#8fb4ff', 'moon': '#8a5fa8', 'money': '#c92c12', 'robot': '#ffb81f', 'tree': '#1c7a68', 'cloud': '#79d3bd', 'frog': '#4f9d57'}
+TICKER = ['el porto: 4 to 7 feet, water 70, rip currents high through wednesday (national weather service)', 'the pineapple: not guilty', 'one horse in the lobby', '1,244 lights on the tree. take one: officenoun.xyz/lastchristmas', 'everybody gets a business card: officenoun.xyz/printer', 'then drop it in the fishbowl. first drawing is wednesday at noon: officenoun.xyz/fishbowl', 'the grievance desk is open wednesday only, from 8am: officenoun.xyz/grievances', 'twelve people have stood on the moon. ours has room: officenoun.xyz/moon', 'got news? reply to @officenoun and we\'ll read it on the air', 'the voices are a computer. the news is real.']
