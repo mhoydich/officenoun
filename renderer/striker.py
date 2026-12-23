@@ -1,4 +1,4 @@
-"""ninety-nine dollars a swing. a fairground poster for one ad, with other people's results on the board.   python3 striker.py out.png [our number]"""
+"""ninety-nine dollars a swing. a fairground poster for one ad, with other people's results on the board.   python3 striker.py out.png [our number, or: dollars before, dollars after, price change]"""
 import sys
 sys.path[:0] = ['/tmp/live/renderer', '/tmp/live/renderer/penny']
 from crates import *
@@ -37,6 +37,35 @@ def board(ours=None):
     o += [t(800, 1806, '51 ads like ours on 22 coins, and coins like them that didn’t buy one. the middle result of each.', 35, 'Jost', BLU, w=500, sp=-.4), t(800, 1852, 'the two are too close to call. measured december 23, 2026, from public records.', 35, 'Jost', BLU, w=500, sp=-.4)]
     o += [t(112, 1914, 'we made the coin and we hold it. it promises nothing.', 35, 'Jost', RED2, 'start', w=700, sp=-.4), t(1488, 1914, '@officenoun', 40, 'Jost', RED2, 'end', w=700, sp=-.6)]
     return svg(''.join(o), W2, H2)
+def rang(before, after, price, need=11000):
+    """the result, when the number is far too big for the machine"""
+    r = after / before; o = [R(0, 0, W2, H2, PAP), f'<rect x="38" y="38" width="{W2-76}" height="{H2-76}" fill="none" stroke="{RED2}" stroke-width="16"/>', f'<rect x="64" y="64" width="{W2-128}" height="{H2-128}" fill="none" stroke="{BLU}" stroke-width="5"/>']
+    X, T_, B_ = 345, 640, 1610; val = lambda v: B_ - 70 - v * (B_ - T_ - 90) / r
+    # rays off the bell, then the machine
+    o += [f'<g transform="translate({X} {T_-90})">' + ''.join(f'<path d="M0 0L{math.sin(a - .05) * L:.0f} {-math.cos(a - .05) * L:.0f}L{math.sin(a + .05) * L:.0f} {-math.cos(a + .05) * L:.0f}Z" fill="{YEL}"/>' for a, L in [((i - 8) * .196, 262 if i % 2 else 224) for i in range(17)]) + f'<circle r="140" fill="{PAP}"/></g>']
+    o += [f'<path d="M{X-128} {B_+44}L{X-96} {T_-20}H{X+96}L{X+128} {B_+44}Z" fill="{BLU}" transform="translate(16 14)" opacity=".28"/>', f'<path d="M{X-128} {B_+44}L{X-96} {T_-20}H{X+96}L{X+128} {B_+44}Z" fill="{RED2}" stroke="{BLU}" stroke-width="10"/>', f'<path d="M{X-34} {B_}L{X-26} {T_-20}H{X+26}L{X+34} {B_}Z" fill="#fff8e2" stroke="{BLU}" stroke-width="6"/>']
+    for i in range(12):
+        k = i / 11; y = B_ - 10 - k * (B_ - T_ - 40); hw = 128 - 32 * (B_ + 44 - y) / (B_ + 64 - T_) - 22; o += [bulb(X - hw, y), bulb(X + hw, y)]
+    # the bell, tipped, and the weight on its way out
+    o += [f'<g transform="rotate(-9 {X} {T_-34})"><path d="M{X-104} {T_-34}q0 -132 104 -132t104 132Z" fill="{YEL}" stroke="{BLU}" stroke-width="10"/>', R(X - 126, T_ - 42, 252, 26, BLU), t(X, T_ - 62, 'DING', 56, 'Alfa Slab One', BLU), '</g>']
+    o += [f'<path d="M{X+8} {T_-212}L{X+26} 262" stroke="{BLU}" stroke-width="10" stroke-dasharray="4 24" stroke-linecap="round"/>', f'<g transform="translate({X+34} 196) rotate(17)"><rect x="-58" y="-29" width="116" height="58" rx="15" fill="{YEL}" stroke="{BLU}" stroke-width="10"/></g>'] + [f'<path d="M{X+34+dx} {262+dy}v44" stroke="{BLU}" stroke-width="8" stroke-linecap="round"/>' for dx, dy in ((-46, 2), (52, 22))]
+    # what it did
+    L = 640; WW = 1490 - L
+    o += [t(L, 158, 'THE COIN BOUGHT ITS OWN AD', 58, 'Oswald', RED2, 'start', sp=5.5), t(L - 6, 372, 'it rang.', fit('it rang.', 'Ultra', WW, 236), 'Ultra', BLU, 'start'), R(L, 424, WW, 8, RED2), R(L, 440, WW, 3, BLU)]
+    o += [t(L, 510, 'trading in the hour before', 48, 'Oswald', BLU, 'start', sp=.5), t(L - 4, 654, f'${before:,.0f}', 122, 'Alfa Slab One', BLU, 'start'), t(L, 734, 'and in the hour after', 48, 'Oswald', BLU, 'start', sp=.5), t(L - 6, 938, f'${after:,.0f}', fit(f'${after:,.0f}', 'Alfa Slab One', WW, 196), 'Alfa Slab One', RED2, 'start')]
+    o += [t(L, 1016, f'{r:.1f} times as much. the price slipped {abs(price):.0f}%.', fit('3.4 times as much. the price slipped 8%.', 'Oswald', WW, 54), 'Oswald', BLU, 'start'), R(L, 1044, WW, 3, BLU)]
+    # the ones that stayed on the machine
+    for i, (v, b_, sm, c) in enumerate([(1.0, '1.0', ('the same as', 'the hour before'), BLU), (.82, '0.8', ('coins that didn’t', 'buy an ad'), BLU), (.70, '0.7', ('coins that bought', 'this same ad'), RED2)]):
+        y, ly = val(v), 1130 + 142 * i; q = f'M{X+44} {y}L{L-130} {ly}H{L-26}'
+        o += [f'<path d="{q}" fill="none" stroke="{PAP}" stroke-width="20" stroke-linejoin="round"/>', f'<path d="{q}" fill="none" stroke="{c}" stroke-width="8" stroke-linejoin="round"/>', f'<path d="M{X} {y}l46 -22v44Z" fill="{c}"/>', t(L, ly + 38, b_, 104, 'Alfa Slab One', c, 'start'), t(L + 200, ly - 6, sm[0], 44, 'Oswald', c, 'start', sp=.4), t(L + 200, ly + 46, sm[1], 44, 'Oswald', c, 'start', sp=.4)]
+    o += [f'<rect x="{X-196}" y="{B_+40}" width="392" height="58" rx="10" fill="{BLU}"/>', f'<ellipse cx="{X}" cy="{B_+38}" rx="70" ry="18" fill="{YEL}" stroke="{BLU}" stroke-width="7"/>']
+    z = 9.6; nx, ny = 1330 - 16 * z, B_ + 98 - 32 * z; o += [im('fax-machine', 'computerblue', 'red', nx, ny, z)]
+    o += [f'<g transform="translate({nx-92} {B_+98})"><g transform="rotate(16)"><rect x="-11" y="-190" width="22" height="150" rx="8" fill="#a86f34" stroke="{BLU}" stroke-width="7"/></g><g transform="rotate(16) translate(0 -52)"><rect x="-84" y="-46" width="168" height="94" rx="15" fill="{RED2}" stroke="{BLU}" stroke-width="9"/><rect x="-98" y="-36" width="26" height="74" rx="6" fill="{YEL}" stroke="{BLU}" stroke-width="7"/><rect x="72" y="-36" width="26" height="74" rx="6" fill="{YEL}" stroke="{BLU}" stroke-width="7"/></g></g>']
+    o += [R(110, 1736, 1380, 3, BLU), R(110, 1746, 1380, 8, RED2)]
+    A = f'one swing isn’t a study. the other two numbers are, from 51 ads like ours on 22 coins.'; B = f'to pay for itself it has to bring in about ${need:,} of extra trading. so far: about ${round((after - before) / 100) * 100:,.0f}.'
+    o += [t(800, 1806, A, 34.5, 'Jost', BLU, w=500), t(800, 1854, B, 34.5, 'Jost', BLU, w=500)]
+    o += [t(112, 1914, 'we made the coin and we hold it. it promises nothing.', 35, 'Jost', RED2, 'start', w=700, sp=-.4), t(1488, 1914, '@officenoun', 40, 'Jost', RED2, 'end', w=700, sp=-.6)]
+    return svg(''.join(o), W2, H2)
 def pull(src, dst, size=(1080, 1350)):
     """one pull off the letterpress: tooth, a little salt in the big type, inks a hair apart"""
     a = cv2.imread(src); h, w = a.shape[:2]; q = np.random.default_rng(11)
@@ -46,4 +75,4 @@ def pull(src, dst, size=(1080, 1350)):
     a = cv2.add(cv2.multiply(a, 255 - m3, scale=1 / 255), cv2.multiply(pap, m3, scale=1 / 255)); t8 = np.clip(128 + n * 6 + f(70, 35) * 14, 0, 255).astype(np.uint8); a = cv2.addWeighted(a, 1, cv2.merge([t8] * 3), .32, -.32 * 128)
     cv2.imwrite(dst, cv2.resize(a, size, interpolation=cv2.INTER_AREA), [cv2.IMWRITE_PNG_COMPRESSION, 6])
 if __name__ == '__main__':
-    v = float(sys.argv[2]) if len(sys.argv) > 2 else None; shoot([(board(v), W2, H2, '/tmp/crt/striker.png')]); pull('/tmp/crt/striker.png', sys.argv[1])
+    n = [float(x) for x in sys.argv[2:]]; shoot([(rang(*n) if len(n) > 1 else board(n[0] if n else None), W2, H2, '/tmp/crt/striker.png')]); pull('/tmp/crt/striker.png', sys.argv[1])
