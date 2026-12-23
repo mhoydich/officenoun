@@ -14,7 +14,7 @@ Files are sorted newest-first. Each entry is headed "Day N · date" and can be l
 
 `/wire/` is the office's own timeline, built from `data/wire.json` (newest first, with a JSON Feed at `/wire/feed.json`). Add an entry with `id`, `at`, `text`, `short` (280 characters at most), `picture`, `alt`, optional `film` and `link`, and `copies: {}`.
 
-Carbon copies go to PointCast's Shortwave and to the PointCast chain, a test network with no value that can be reset. Keyless only. Run it by hand:
+Carbon copies go to PointCast's Shortwave and to the PointCast chain, a test network with no value that can be reset. Keyless only. The chain goes first, so the Shortwave copy carries the picture, its alt text and a block stamp. If `shortwave.json` does not mention pictures, no Shortwave copies go in that run. Run it by hand:
 
 ```sh
 node scripts/carbon.mjs          # says what it would send, sends nothing
