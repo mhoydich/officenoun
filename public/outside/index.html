@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>The outside department · Office Noun</title>
+<meta name="description" content="One small thing a day that's good for outside, why it works, and who to call when something's wrong.">
+<meta property="og:title" content="new department: outside.">
+<meta property="og:description" content="one small thing a day. hours: always open. dress code: a coat.">
+<meta property="og:image" content="https://officenoun.xyz/outside/card.jpg">
+<meta property="og:image:alt" content="An office window at night. Outside it's snowing, the moon's nearly full, and a fir tree in square glasses is looking in. Beside it: new department, outside.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../printer/printer.css"><link rel="stylesheet" href="outside.css">
+</head>
+<body>
+<header><a href="/">office noun</a><a href="#wrong">if something's wrong</a></header>
+<main>
+  <div class="top"><h1>new department: <span>outside.</span></h1><p>One small thing a day. We're always open. Bring a coat.</p></div>
+  <div class="window"><canvas id="view" role="img" aria-label="The view from the office window. A fir tree in glasses, in the snow."></canvas></div>
+  <div class="sill"><p id="saw"></p><button type="button" id="sky" class="b2">change the weather</button><p id="skyis" class="sr" role="status"></p></div>
+  <section id="today" aria-labelledby="say">
+    <div id="noun"></div>
+    <div class="t"><p id="when"></p><h2 id="say"></h2><p id="why"></p><p id="src"></p>
+      <div class="btns"><button type="button" id="did">I did it</button><button type="button" id="next" class="b2">another one</button><button type="button" id="x" class="b2">post it on X</button><button type="button" id="link" class="b2">copy the link</button></div>
+      <p id="said" role="status"></p><p id="birds"></p></div>
+  </section>
+  <section class="small" id="wrong"><h2>When something's wrong</h2><p>If anybody's in danger, call the emergency number first and read this afterwards.</p><div id="help"></div></section>
+  <section class="small"><h2>All thirteen</h2><p>One comes up each day. You're welcome to work ahead.</p><nav id="all" aria-label="All thirteen small things"></nav></section>
+  <section class="small" id="yours14"><h2>The fourteenth's yours</h2><p>What do you do that's small and helps?</p>
+    <form id="f" autocomplete="off" novalidate><label for="yours">The small thing</label><input id="yours" maxlength="140" placeholder="I pick up one thing on the way to the bus"><label for="name">From</label><div class="row"><input id="name" maxlength="24" placeholder="your name, or your dog's"><button id="send">put it on the wall</button></div><p id="told" role="status"></p></form>
+    <p id="none">Nobody's been yet. You'd be first.</p><ul id="wall"></ul></section>
+  <section class="small"><h2>The small print</h2>
+    <p>It was Christina's idea. She's <a href="https://x.com/paraxenod">an artist</a>, and she's telling us what we get wrong. There's no head of department. It's outside.</p>
+    <p>We looked every one of these up before we wrote it down, and each says where. If we've got one wrong, <a href="https://x.com/officenoun">tell us</a> and we'll fix it. Most of the phone numbers are for the US, because that's where we could check them. If you know the right one for where you are, send it.</p>
+    <p>The birds live on your device and nobody counts them but you. Notes on the wall go on the <a href="https://pointcast.xyz/loom?to=%23outside">Loom</a>, our message board, where anybody can read them. You can take yours down from the same browser.</p>
+    <p>There's nothing to buy out here.</p>
+  </section>
+</main>
+<footer>cc0. official Nouns art. not affiliated with Nouns DAO.</footer>
+<script src="../billion/data.js"></script><script type="module" src="desk.js"></script>
+</body>
+</html>
