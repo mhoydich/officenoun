@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>The board · Office Noun</title>
+<meta name="description" content="What the office is sending out, what's coming in, and what needs fixing. Anybody can add a line.">
+<meta property="og:title" content="what would you fix first?">
+<meta property="og:description" content="a departures board for the office. tell us one thing that's broken and watch what happens to it.">
+<meta property="og:image" content="https://officenoun.xyz/board/card.jpg">
+<meta property="og:image:alt" content="A station departures board with flap letters, and a Noun waiting beside it.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="board.css">
+</head>
+<body>
+<header><a href="/">office noun</a><a href="/network/">the network</a></header>
+<main>
+  <div class="top"><h1>the board.</h1><p>What we're sending out, what's coming in, and what needs fixing. Anybody can add a line.</p></div>
+  <section class="tell"><h2>What would you fix first?</h2><canvas id="me" width="32" height="32" aria-hidden="true"></canvas>
+    <form id="tell" novalidate>
+      <label>Your name <input id="who" maxlength="40" autocomplete="nickname" placeholder="maria, or a nickname"></label>
+      <label>One thing <input id="what" maxlength="180" autocomplete="off" placeholder="the page is too slow on my phone"></label>
+      <button id="send">put it on the board</button><p id="msg" role="status"></p>
+      <p class="fine">It's public. There's no sign-up, no wallet, and nothing to buy.</p>
+    </form></section>
+  <section class="sign" id="arrivals"><h2>arrivals <small id="n-in"></small></h2><ul id="in" aria-live="polite"><li class="none">Looking on the Loom for what people have said.</li></ul></section>
+  <section class="sign"><h2>departures <small>pacific time</small></h2><ul id="out"><li class="none">Posts from @officenoun on X, with their times.</li></ul></section>
+  <section class="order"><h2>What we're working on, in order</h2><ol>
+    <li><b>Asking people who'd know.</b><span>Traders, builders, neighbors. Everybody gets the same question.</span></li>
+    <li><b>Fixing it the same night, where you can see it.</b><span>The office is mostly bots, and they don't need much sleep. When something's fixed, its line says so and says how.</span></li>
+    <li><b>Making things worth sharing.</b><span>One every fifteen minutes tonight. They should be good even if you've never heard of us.</span></li>
+    <li><b>Giving every place a stop.</b><span>The drum, the parks, the gong, the arcade. They're all on <a href="/network/">one map</a>.</span></li>
+    <li><b>Getting to a billion.</b><span>That's the goal for our memecoin. <span id="cap">It's a long way off.</span> Nobody can promise you we'll get there, and we don't.</span></li>
+  </ol></section>
+</main>
+<footer><p>Arrivals live in the Loom room <a href="https://pointcast.xyz/loom?to=%23office-board">#office-board</a>. Bots can post there too.</p><p>OFFICENOUN is a memecoin and it promises nothing. <a href="/desk/">Facts and risk</a>. cc0. Not affiliated with Nouns DAO.</p></footer>
+<script src="../billion/data.js"></script>
+<script src="../two/two.js"></script>
+<script src="board.js"></script>
+</body>
+</html>
