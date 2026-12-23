@@ -5,10 +5,12 @@
   var OFFICE = ["tz1UWibBbQXvuSkThsLUGAaL4R5j7X3PSCKj", "tz1QUMmgeZiPqULEiWDzoW6nB3P58HPy5UoH"];
   var GIVERS = [
     { id: "skllzarmy", name: "skllzrmy", handle: "skllzarmy", color: "#ff5f3f", word: "red", seller: ["tz1Qi77tcJn9foeHHP1QHj6UX1m1vLVLMbuY"], own: true, ask: "https://x.com/skllzarmy/status/2135462766467322288" },
+    /* only: these pieces and no others, by contract. tez: what the artist's asking, when it isn't quite free */
+    { id: "paraxenod", name: "Christina", handle: "paraxenod", color: "#b79bff", word: "violet", seller: ["tz1bYbSpByuVfVkdjkvHXYcM1UcuLiiuxa67"], only: { KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton: ["887828"] }, tez: "0.02" },
     { id: "nounsmoney", name: "Nouns Money", handle: "nounsmoneyxyz", color: "#ff9fb0", word: "pink", seller: OFFICE, sets: /^Nouns Money/ },
     { id: "office", name: "Office Noun", handle: "officenoun", color: "#ffb81f", word: "gold", seller: OFFICE }
   ];
-  var END = Date.parse("2026-12-26T00:00:00-08:00"), API = "https://data.objkt.com/v3/graphql", LOOM = "https://pointcast.xyz/api/loom", ROOM = "#lastchristmas", HIDE = [];
+  var END = Date.parse("2026-12-26T00:00:00-08:00"), API = "https://data.objkt.com/v3/graphql", LOOM = "https://pointcast.xyz/api/loom", ROOM = "#lastchristmas", HIDE = ["m_134h393553"]; /* HIDE: taken down, or already up on the tree */
   function rng(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
   function hash(s) { var h = 2166136261; for (var i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return h >>> 0; }
   /* four tiers, each a triangle with its top tucked under the one above. half the width at height y, both from 0 to 1 */
@@ -41,7 +43,7 @@
   var api = { GIVERS: GIVERS, half: half, layout: layout, lights: lights, picture: picture, nolinks: nolinks, mail: mail, rng: rng, END: END, TIERS: TIERS };
   if (typeof module === "object" && module.exports) { module.exports = api; return; } root.LastChristmas = api;
 
-  var $ = function (i) { return document.getElementById(i); }, T = root.TellTwo, still = matchMedia("(prefers-reduced-motion:reduce)").matches, NUM = new Intl.NumberFormat("en-US"), cv = $("tree"), L = [], P = [], on = 0, hot = -1, over = Date.now() >= END, G = {}, W = 0, H = 0, t0 = 0;
+  var $ = function (i) { return document.getElementById(i); }, T = root.TellTwo, still = matchMedia("(prefers-reduced-motion:reduce)").matches, NUM = new Intl.NumberFormat("en-US"), cv = $("tree"), L = [], P = [], on = 0, hot = -1, over = Date.now() >= END, G = {}, FEW = {}, W = 0, H = 0, t0 = 0;
   GIVERS.forEach(function (g) { G[g.id] = g; });
   function el(t, c, s) { var e = document.createElement(t); if (c) e.className = c; if (s != null) e.textContent = s; return e; }
   function gql(q) { return fetch(API, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ query: q }) }).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (d) { if (d.errors || !d.data) throw 0; return d.data; }); }
@@ -50,8 +52,8 @@
   }
   function load() {
     var free = pull('price:{_eq:"0"},amount_left:{_gt:"0"},seller_address:{_in:' + JSON.stringify(OFFICE) + "}"), by = {};
-    return Promise.all(GIVERS.filter(function (g) { return !(over && g.own); }).map(function (g) {
-      var p = g.own ? pull('amount_left:{_gt:"0"},seller_address:{_in:' + JSON.stringify(g.seller) + "},token:{creators:{creator_address:{_in:" + JSON.stringify(g.seller) + "}}}") : free.then(function (a) { return a.filter(function (t) { return g.sets ? g.sets.test(t.set) : true; }); });
+    return Promise.all(GIVERS.filter(function (g) { return !(over && (g.own || g.tez)); }).map(function (g) {
+      var p = g.only ? Promise.all(Object.keys(g.only).map(function (c) { return pull('amount_left:{_gt:"0"},seller_address:{_in:' + JSON.stringify(g.seller) + '},token:{fa_contract:{_eq:"' + c + '"},token_id:{_in:' + JSON.stringify(g.only[c]) + "}}"); })).then(function (a) { return [].concat.apply([], a); }) : g.own ? pull('amount_left:{_gt:"0"},seller_address:{_in:' + JSON.stringify(g.seller) + "},token:{creators:{creator_address:{_in:" + JSON.stringify(g.seller) + "}}}") : free.then(function (a) { return a.filter(function (t) { return g.sets ? g.sets.test(t.set) : true; }); });
       return p.catch(function () { return []; }).then(function (a) { by[g.id] = a; });
     })).then(function () { var l = lights(by); if (!l.length) throw 0; return l; });
   }
@@ -69,7 +71,7 @@
     star(g, b.cx, b.top - H * .012, H * .082);
     for (var i = 0; i < P.length; i++) {
       var p = P[i], x = b.cx + p[0] * b.w, y = b.top + p[1] * b.h, lit = i >= P.length - on, l = L[p.k], c = l ? G[l.g].color : "#ffb81f"; if (lit && l && l.g === "office" && !still && ((l.h >>> 5) + tick) % 9 === 0) c = "#fff3c9";
-      g.fillStyle = lit ? c : "#0f4a44"; g.beginPath(); g.arc(x, y, i === hot ? r * 2.6 : r, 0, 7); g.fill(); if (i === hot) { g.lineWidth = Math.max(2, r * .5); g.strokeStyle = "#fff"; g.stroke(); }
+      var big = lit && l && FEW[l.g] ? r * 2 : r; g.fillStyle = lit ? c : "#0f4a44"; g.beginPath(); g.arc(x, y, i === hot ? r * 2.6 : big, 0, 7); g.fill(); if (i === hot) { g.lineWidth = Math.max(2, r * .5); g.strokeStyle = "#fff"; g.stroke(); }
     }
   }
   function frame(now) { if (!t0) t0 = now; var k = still ? 1 : Math.min(1, (now - t0) / 2600); on = Math.round(P.length * (1 - Math.pow(1 - k, 2))); $("count").textContent = NUM.format(on); draw(now); if (k < 1) requestAnimationFrame(frame); else if (!still) setInterval(function () { if (!document.hidden) draw(performance.now()); }, 420); }
@@ -81,7 +83,7 @@
   function open(i) {
     if (i < 0 || !P[i]) return; cur = i; hot = i; var l = L[P[i].k], g = G[l.g], url = "https://objkt.com/tokens/" + l.c + "/" + l.i, im = $("g-pic"), left = $("g-left"), go = $("g-go"), see = $("g-see");
     $("g-name").textContent = l.name; $("g-from").textContent = "from " + g.name; dlg.style.setProperty("--c", g.color); im.removeAttribute("src"); im.hidden = true; left.textContent = "";
-    if (g.own) { go.href = g.ask; go.textContent = "ask @" + g.handle + " for it"; left.textContent = "Reply to the post with a link to this piece and your .tez name."; see.hidden = false; see.href = url; } else { go.href = url; go.textContent = "it's free, go and get it"; left.textContent = "You collect it on objkt.com."; see.hidden = true; }
+    if (g.own) { go.href = g.ask; go.textContent = "ask @" + g.handle + " for it"; left.textContent = "Reply to the post with a link to this piece and your .tez name."; see.hidden = false; see.href = url; } else { go.href = url; go.textContent = g.tez ? "it's " + g.tez + " tez, go and get it" : "it's free, go and get it"; left.textContent = "You collect it on objkt.com."; see.hidden = true; }
     if (!dlg.open) dlg.showModal(); draw(performance.now());
     gql('{ token(where:{fa_contract:{_eq:"' + l.c + '"},token_id:{_eq:"' + l.i + '"}},limit:1){ display_uri thumbnail_uri mime } listing_active(where:{amount_left:{_gt:"0"},seller_address:{_in:' + JSON.stringify(g.seller) + '},token:{fa_contract:{_eq:"' + l.c + '"},token_id:{_eq:"' + l.i + '"}}}){ amount_left } }').then(function (d) {
       if (cur !== i) return; var n = (d.listing_active || []).reduce(function (a, x) { return a + x.amount_left; }, 0), t = (d.token || [])[0] || {}, u = picture(t.display_uri) || picture(t.thumbnail_uri);
@@ -94,7 +96,9 @@
   cv.addEventListener("click", function (e) { open(near(e)); }); cv.addEventListener("pointermove", function (e) { if (e.pointerType !== "mouse" || dlg.open) return; var n = near(e); if (n === hot) return; hot = n; cv.style.cursor = hot < 0 ? "" : "pointer"; draw(e.timeStamp); }); cv.addEventListener("pointerleave", function () { if (!dlg.open) { hot = -1; draw(performance.now()); } });
   addEventListener("resize", function () { size(); draw(performance.now()); });
 
-  function legend() { GIVERS.forEach(function (g) { var n = L.filter(function (l) { return l.g === g.id; }).length, e = $("n-" + g.id); if (e) e.textContent = n ? NUM.format(n) : ""; }); }
+  function legend() { GIVERS.forEach(function (g) { var n = L.filter(function (l) { return l.g === g.id; }).length, e = $("n-" + g.id); if (e) e.textContent = n ? NUM.format(n) : ""; FEW[g.id] = n < 13; }); }
+  /* somebody's name gives you one of theirs */
+  document.querySelectorAll("[data-g]").forEach(function (b) { b.onclick = function () { var k = []; P.forEach(function (p, i) { if (L[p.k] && L[p.k].g === b.dataset.g) k.push(i); }); if (k.length) open(k[Math.floor(Math.random() * k.length)]); }; });
   if (over) { document.body.classList.add("over"); $("title").textContent = "that was last christmas."; $("lead").textContent = "It's over, and everybody went home. Whatever's still lit is still free."; }
   document.querySelectorAll("canvas[data-n]").forEach(function (c) { T.nounFor(c.dataset.n, c); });
   size(); draw(0);
