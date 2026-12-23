@@ -5,7 +5,7 @@ sys.path[:0] = ['/tmp/live/renderer', '/tmp/live/renderer/penny']
 from calls import *
 from PIL import Image
 MO = 'Liberation Mono'; GREY = '#6b7280'
-HEAD = {37:'wave',38:'oyster',39:'mug',40:'sandwich',41:'icepop-b',42:'lightning-bolt',43:'toaster',44:'panda',45:'cassettetape',46:'bonsai',47:'brain',48:'maze',49:'crown',50:'chocolate',51:'otter',52:'flamingo',53:'plane',54:'cat',55:'hardhat',56:'saw',57:'mailbox',58:'fir',59:'dog',60:'owl',61:'pyramid',62:'green-snake',63:'beluga',64:'laptop',65:'paintbrush',66:'cordlessphone',67:'road',68:'chameleon',69:'sailboat',70:'bell',71:'watch',72:'toothbrush-fresh',73:'igloo',74:'wallsafe',75:'tornado',76:'crystalball',77:'washingmachine',78:'console-handheld',79:'mountain-snowcap',80:'firehydrant',81:'duck',82:'snowman',83:'robot',84:'kangaroo',85:'cloud',86:'star-sparkles',87:'rosebud',88:'film-strip',89:'moon',90:'sunset',91:'mirror',92:'nigiri',93:'saturn',94:'thumbsup',95:'couch',96:'bear',97:'piggybank',98:'paperclip',99:'tuba',100:'cake',101:'helicopter',102:'calendar',103:'dino',104:'saguaro',105:'jellyfish',106:'pufferfish',107:'capybara',108:'pineapple',109:'calculator',110:'grouper',111:'flower',112:'skateboard',113:'ufo',114:'crab',115:'chart-bars',116:'clover',117:'noodles',118:'jupiter',119:'bagpipe',120:'mouse',121:'film-35mm',122:'cottonball',123:'zebra',124:'dictionary',125:'macaroni',126:'satellite',127:'lock',128:'cherry',129:'cookie',130:'stapler',131:'heart',132:'sponge',133:'boot',134:'bubblegum',135:'unicorn',136:'ducky',137:'cotton-candy',138:'rangefinder',139:'house',140:'rainbow',141:'bubble-speech',142:'backpack',143:'pyramid',144:'box',145:'taco-classic',146:'bell',147:'panda',148:'bonsai',149:'rock',150:'taxi',151:'chilli',152:'flower'}
+HEAD = {1:'earth',2:'ruler-triangular',3:'island',4:'milk',5:'car',6:'camcorder',7:'smile',8:'gavel',9:'lips',10:'dna',11:'blackhole',12:'egg',13:'fox',14:'beet',15:'snowglobe',16:'chefhat',17:'mustard',18:'outlet',19:'rgb',20:'hotdog',21:'shrimp-tempura',22:'fan',23:'ring',24:'capybara',25:'index-card',26:'sandwich',27:'beanie',28:'baseball-gameball',29:'whale',30:'potato',31:'bigfoot',32:'rabbit',33:'chipboard',34:'goldfish',35:'volcano',36:'bonsai',153:'aardvark',37:'wave',38:'oyster',39:'mug',40:'sandwich',41:'icepop-b',42:'lightning-bolt',43:'toaster',44:'panda',45:'cassettetape',46:'bonsai',47:'brain',48:'maze',49:'crown',50:'chocolate',51:'otter',52:'flamingo',53:'plane',54:'cat',55:'hardhat',56:'saw',57:'mailbox',58:'fir',59:'dog',60:'owl',61:'pyramid',62:'green-snake',63:'beluga',64:'laptop',65:'paintbrush',66:'cordlessphone',67:'road',68:'chameleon',69:'sailboat',70:'bell',71:'watch',72:'toothbrush-fresh',73:'igloo',74:'wallsafe',75:'tornado',76:'crystalball',77:'washingmachine',78:'console-handheld',79:'mountain-snowcap',80:'firehydrant',81:'duck',82:'snowman',83:'robot',84:'kangaroo',85:'cloud',86:'star-sparkles',87:'rosebud',88:'film-strip',89:'moon',90:'sunset',91:'mirror',92:'nigiri',93:'saturn',94:'thumbsup',95:'couch',96:'bear',97:'piggybank',98:'paperclip',99:'tuba',100:'cake',101:'helicopter',102:'calendar',103:'dino',104:'saguaro',105:'jellyfish',106:'pufferfish',107:'capybara',108:'pineapple',109:'calculator',110:'grouper',111:'flower',112:'skateboard',113:'ufo',114:'crab',115:'chart-bars',116:'clover',117:'noodles',118:'jupiter',119:'bagpipe',120:'mouse',121:'film-35mm',122:'cottonball',123:'zebra',124:'dictionary',125:'macaroni',126:'satellite',127:'lock',128:'cherry',129:'cookie',130:'stapler',131:'heart',132:'sponge',133:'boot',134:'bubblegum',135:'unicorn',136:'ducky',137:'cotton-candy',138:'rangefinder',139:'house',140:'rainbow',141:'bubble-speech',142:'backpack',143:'pyramid',144:'box',145:'taco-classic',146:'bell',147:'panda',148:'bonsai',149:'rock',150:'taxi',151:'chilli',152:'flower'}
 GROUND = (('#ffb81f', '#c98a00'), ('#79d3bd', '#3f9c86'), ('#ff9fb0', '#d96a80'), ('#8fb4ff', '#4f78cc'), ('#ff5f3f', '#c23a1e'), ('#b79bff', '#7f5fd0'))
 BODY = ('red', 'computerblue', 'green', 'gold', 'teal', 'purple'); SPEC = ('black', 'red', 'black', 'red', 'blue', 'black')
 wide = lambda s: sum(1.02 if unicodedata.east_asian_width(c) in 'WF' else (.36 if c in "iljtfrI.,'| " else .82 if c in 'mwMW@' else .62 if c.isupper() else .53) for c in s)
@@ -20,7 +20,7 @@ def bars(sig, x, y, w, h):
     return ''.join(o)
 def receipt(no, r):
     g, d = GROUND[no % 6]; X, PW, Y1 = 78, 1010, 1816; e = lambda s: html.escape(s, quote=False); MD = X + PW / 2; L, RT = X + 66, X + PW - 66
-    t = datetime.datetime.fromtimestamp(r['t'], datetime.timezone(datetime.timedelta(hours=-8))); hh = t.strftime('%-I:%M:%S am'); nm = r['name']; z = min(150, 860 / max(1, wide(nm)))
+    t = datetime.datetime.fromtimestamp(r['t'], datetime.timezone(datetime.timedelta(hours=-8))); hh = t.strftime('%-I:%M:%S ') + ('am' if t.hour < 12 else 'pm'); nm = r['name']; z = min(150, 860 / max(1, wide(nm)))
     teeth = f'M{X} 86H{X+PW}V{Y1}' + ''.join(f'L{X+PW-(i+.5)*PW/20:.1f} {Y1+34}L{X+PW-(i+1)*PW/20:.1f} {Y1}' for i in range(20)) + 'Z'
     dash = lambda y: f'<path d="M{L} {y}H{RT}" stroke="{INK}" stroke-width="5" stroke-dasharray="14 12"/>'
     s = [R(0, 0, W, H, g), R(0, 1852, W, 148, INK), f'<path d="{teeth}" transform="translate(18 20)" fill="{d}"/>', f'<path d="{teeth}" fill="#fffdf6"/>', rr(30, 40, 1106, 78, 24, INK), R(66, 84, 1034, 12, '#050a1c')]
@@ -30,19 +30,42 @@ def receipt(no, r):
     for i, (q, code) in enumerate((('1 office noun', '8eR2JE36nE1J4DDYJugm5yCE4nxEtkfkoS5eCmcg8UKu'), ('1 team moon', 'As8u7KjSeu2SismVWfz5R9bKWmSim9qWSr9o5MxHitMB'), ('2 cents', 'in solana. for your thoughts'))):
         yy = y + 92 + i * 128; s += [T(L, yy, q, 66, 700, INK, sp=-2.2), T(RT, yy, '$0.00', 60, 700, INK, 'end', fam=MO), T(L, yy + 42, code, 31, 400, GREY, fam=MO, sp=-.4)]
     y = 1196; s += [dash(y), T(L, y + 116, 'total', 116, 700, INK, sp=-4.6), T(RT, y + 112, '$0.00', 108, 700, INK, 'end', fam=MO, sp=-3)]
-    s += [T(L, y + 180, f'paid by the office, {hh}, december 23, 2026', 40, 500, INK, sp=-1.1), T(L, y + 230, f'you’re line {no+2} in the phone book', 40, 500, INK, sp=-1.1)]
+    s += [T(L, y + 180, f'paid by the office, {hh}, december {t.day}, 2026', 40, 500, INK, sp=-1.1), T(L, y + 230, f'you’re line {r["line"]} in the phone book', 40, 500, INK, sp=-1.1)]
     s += [bars(r['sig'], L, 1468, PW - 132, 150), T(L, 1662, 'this barcode is made out of your transaction', 36, 500, GREY, sp=-.8), T(MD, 1752, 'nothing to claim. nothing to sign.', 50, 700, INK, 'middle', sp=-1.6)]
     z = 14; s += [im(HEAD[no], BODY[(no // 6 + no) % 6], SPEC[(no // 6 + no) % 6], 1120, 1852 - 32 * z, z)]
     # the clock says when it was served, and under it how long that took
     cx, cy, q = 1352, 372, 176; tm = t.hour % 12 + t.minute / 60 + t.second / 3600; hand = lambda a, l, w, c: f'<path d="M{cx} {cy}L{cx+l*math.sin(math.radians(a)):.1f} {cy-l*math.cos(math.radians(a)):.1f}" stroke="{c}" stroke-width="{w}" stroke-linecap="round"/>'
     s += [f'<circle cx="{cx+12}" cy="{cy+14}" r="{q}" fill="{d}"/>', f'<circle cx="{cx}" cy="{cy}" r="{q}" fill="{INK}"/>', f'<circle cx="{cx}" cy="{cy}" r="{q-26}" fill="#fffdf6"/>'] + [f'<circle cx="{cx+118*math.sin(k*math.pi/6):.1f}" cy="{cy-118*math.cos(k*math.pi/6):.1f}" r="{9 if k%3 else 14}" fill="{INK}"/>' for k in range(12)]
     s += [hand(tm * 30, 66, 20, INK), hand(tm * 360, 100, 14, INK), hand(t.second * 6, 104, 6, '#c92c12'), f'<circle cx="{cx}" cy="{cy}" r="16" fill="#c92c12"/>']
-    hr, mi = r['wait'] // 3600, r['wait'] % 3600 // 60; pl = lambda n, w: f'{n} {w}' + ('' if n == 1 else 's')
-    s += [T(cx, 660, 'you waited', 62, 500, INK, 'middle', sp=-1.8), T(cx, 758, pl(hr, 'hour') if hr else pl(mi, 'minute'), 104 if hr else 88, 700, INK, 'middle', sp=-4), T(cx, 850, pl(mi, 'minute') if hr else pl(r['wait'] % 60, 'second'), 84, 700, INK, 'middle', sp=-3.2), T(cx, 922, 'that one’s on us.', 48, 500, INK, 'middle', sp=-1.4)]
-    s += [T(60, 1950, 'thanks for waiting.', 78, 700, CREAM, sp=-2.8), sig(1540, 1950, SUN, 50)]
+    pl = lambda n, w: f'{n} {w}' + ('' if n == 1 else 's')
+    if r['wait'] is None: s += [T(cx, 660, 'served at', 62, 500, INK, 'middle', sp=-1.8), T(cx, 768, t.strftime('%-I:%M'), 124, 700, INK, 'middle', sp=-4.6)]
+    else:
+        q = [(r['wait'] // 3600, 'hour'), (r['wait'] % 3600 // 60, 'minute'), (r['wait'] % 60, 'second')]
+        while not q[0][0]: q.pop(0)
+        a, b = pl(*q[0]), pl(*q[1]) if len(q) > 1 else ''
+        s += [T(cx, 660, 'you waited', 62, 500, INK, 'middle', sp=-1.8), T(cx, 758, a, 104 if 'hour' in a else 88, 700, INK, 'middle', sp=-4)] + ([T(cx, 850, b, 84, 700, INK, 'middle', sp=-3.2)] if b else []) + [T(cx, 922 if b else 836, 'that one’s on us.', 48, 500, INK, 'middle', sp=-1.4)]
+    s += [T(60, 1950, 'thanks for waiting.' if (r['wait'] or 9999) > 600 else 'thanks for coming.', 78, 700, CREAM, sp=-2.8), sig(1540, 1950, SUN, 50)]
     return svg(''.join(s), W, H)
+def wide_card(no, r):
+    """the same receipt, lying down, for when somebody passes the link on"""
+    g, d = GROUND[no % 6]; CW, CH = 1600, 840; e = lambda x: html.escape(x, quote=False); X, PW, Y1 = 60, 1000, 676; L, RT = X + 56, X + PW - 56; z = min(118, 850 / max(1, wide(r['name'])))
+    teeth = f'M{X} 40H{X+PW}V{Y1}' + ''.join(f'L{X+PW-(i+.5)*PW/22:.1f} {Y1+28}L{X+PW-(i+1)*PW/22:.1f} {Y1}' for i in range(22)) + 'Z'; dash = lambda y: f'<path d="M{L} {y}H{RT}" stroke="{INK}" stroke-width="5" stroke-dasharray="14 12"/>'
+    s = [R(0, 0, CW, CH, g), R(0, 712, CW, 128, INK), f'<path d="{teeth}" transform="translate(16 16)" fill="{d}"/>', f'<path d="{teeth}" fill="#fffdf6"/>', rr(16, -30, 1088, 84, 22, INK)]
+    s += [T(L - 5, 232, f'order {no}', 186, 700, '#c92c12', sp=-8.4), T(L, 280 + z * .72, e(r['name']), round(z, 1), 700, INK, sp=round(-z * .03, 2)), dash(424), T(L, 540, 'total', 112, 700, INK, sp=-4.4), T(RT, 536, '$0.00', 108, 700, INK, 'end', fam=MO, sp=-3), bars(r['sig'], L, 580, PW - 112, 74)]
+    z = 12; k = (no // 6 + no) % 6; s += [im(HEAD[no], BODY[k], SPEC[k], 1138, 712 - 32 * z, z)]; cx = 1330; pl = lambda n, w: f'{n} {w}' + ('' if n == 1 else 's')
+    if r['wait'] is not None:
+        q = [(r['wait'] // 3600, 'hour'), (r['wait'] % 3600 // 60, 'minute'), (r['wait'] % 60, 'second')]
+        while not q[0][0]: q.pop(0)
+        s += [T(cx, 122, 'you waited', 60, 500, INK, 'middle', sp=-1.8), T(cx, 208, pl(*q[0]), 88, 700, INK, 'middle', sp=-3.4)] + ([T(cx, 288, pl(*q[1]), 74, 700, INK, 'middle', sp=-2.8)] if len(q) > 1 else [])
+    s += [T(56, 796, f'officenoun.xyz/receipts/{no}', 62, 700, CREAM, sp=-2.2), sig(1546, 794, SUN, 46)]
+    return svg(''.join(s), CW, CH)
 if __name__ == '__main__':
-    O_ = {int(k): v for k, v in json.load(open('/tmp/private/orders.json')).items()}; want = [int(a) for a in sys.argv[1:]] or sorted(O_); jobs = [(receipt(n, O_[n]), W, H, f'/tmp/rc/{n}.png') for n in want]
-    import os; os.makedirs('/tmp/rc', exist_ok=True); shoot(jobs)
-    for n in want: Image.open(f'/tmp/rc/{n}.png').convert('RGB').resize((1080, 1350), Image.LANCZOS).quantize(64, dither=0).save(f'/tmp/live/public/live/cards/receipt-{n:03d}.png')
-    print(len(want), 'receipts')
+    import os
+    O_ = {int(k): v for k, v in json.load(open('/tmp/private/orders.json')).items()}; args = [a for a in sys.argv[1:] if a.isdigit()]; want = [int(a) for a in args] or sorted(O_); C = '/tmp/live/public/live/cards'; os.makedirs('/tmp/rc', exist_ok=True); os.makedirs('/tmp/live/public/live/receipts', exist_ok=True); RD = '/tmp/live/public/live/receipts'
+    tall = [n for n in want if not os.path.exists(f'{C}/receipt-{n:03d}.png') or 'again' in sys.argv]
+    shoot([(receipt(n, O_[n]), W, H, f'/tmp/rc/{n}.png') for n in tall] + [(wide_card(n, O_[n]), 1600, 840, f'/tmp/rc/w{n}.png') for n in want])
+    for n in tall: Image.open(f'/tmp/rc/{n}.png').convert('RGB').resize((1080, 1350), Image.LANCZOS).quantize(64, dither=0).save(f'{C}/receipt-{n:03d}.png')
+    for n in want:
+        Image.open(f'/tmp/rc/w{n}.png').convert('RGB').resize((1200, 630), Image.LANCZOS).quantize(64, dither=0).save(f'{RD}/{n}.png')
+        Image.open(f'{C}/receipt-{n:03d}.png').convert('RGB').resize((360, 450), Image.LANCZOS).save(f'{RD}/{n}.webp', quality=82, method=6)
+    print(len(tall), 'tall,', len(want), 'wide and small')
