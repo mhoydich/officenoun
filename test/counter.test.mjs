@@ -11,7 +11,7 @@ const root = new URL("..", import.meta.url).pathname;
 const read = (p) => readFileSync(path.join(root, p), "utf8");
 const list = Array.from({ length: 60 }, (_, i) => ({ n: i + 1, name: `p${i + 1}`, at: 1798000000 + i * 60, wait: i < 10 ? 99999 : 600 + i, tx: "x".repeat(88), note: "n", line: i + 2 }));
 
-test("the usual wait is the middle of the last 50, and twelve go up newest first", () => {
+test("the usual wait is the middle of the last 20, and twelve go up newest first", () => {
   const d = R.counterData(list, { items: [{}, {}] }, { waiting: 3, checked: "2026-12-23T22:31:00Z" });
   assert.equal(d.served, 60); assert.equal(d.next, 61); assert.equal(d.waiting, 3); assert.equal(d.replies.written, 2);
   assert.equal(d.usualWaitMin, 11); assert.equal(d.openSince, new Date(1798000000000).toISOString());

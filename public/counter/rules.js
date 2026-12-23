@@ -34,7 +34,7 @@ export const nameOf = (raw) => {
 
 export function counterData(receipts, replies, door) {
   const list = [...receipts].sort((a, b) => a.n - b.n);
-  const waits = list.map((r) => r.wait).filter((w) => Number.isFinite(w) && w > 0).slice(-50).sort((a, b) => a - b);
+  const waits = list.map((r) => r.wait).filter((w) => Number.isFinite(w) && w > 0).slice(-20).sort((a, b) => a - b);
   const mid = waits.length / 2, median = waits.length ? (waits[Math.floor(mid)] + waits[Math.ceil(mid) - 1]) / 2 : 0;
   const served = list.length ? list.at(-1).n : 0;
   return {
