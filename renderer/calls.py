@@ -349,6 +349,15 @@ def apple():
     z = 10.8; s += [R(0, 1700, W, 300, INK), im('panda', 'red', 'black', 60, 1700 - 32 * z + 4, z), im('cherry', 'green', 'black', 1600 - 60 - 32 * z, 1700 - 32 * z + 4, z)]
     s += [zh(60, 1826, '平安夜是明天，先给您留一个。', 84, 900, CREAM), T(60, 1930, "christmas eve is tomorrow. we've put one aside for you.", 50, 500, LB, sp=-1.3), sig(1540, 1930, SUN, 44)]
     return svg(''.join(s), W, H)
+def arton():
+    """the art hour, on"""
+    s = [R(0, 0, W, H, '#0b1533')]; rnd = random.Random(4); s += [O(rnd.randint(0, W), rnd.randint(0, 1100), rnd.choice((3, 4, 6)), CREAM) for _ in range(80)]
+    s += [T(52, 252, 'the art hour.', 262, 700, CREAM, sp=-13.2), T(58, 352, 'full screen, one at a time.', 84, 700, SUN, sp=-3.2)]
+    bx, by, bw, bh = 150, 620, 1300, 860; s += [f'<path d="M800 {by}L640 470M800 {by}L980 450" stroke="#8fb4ff" stroke-width="14" stroke-linecap="round"/>', O(640, 466, 20, '#ff5f3f'), O(980, 446, 20, '#ff5f3f'), f'<path d="M{bx+190} {by+bh-10}L{bx+110} 1640M{bx+bw-190} {by+bh-10}L{bx+bw-110} 1640" stroke="#5a2a12" stroke-width="34" stroke-linecap="round"/>', rr(bx, by, bw, bh, 70, '#96471f'), rr(bx + 22, by + 22, bw - 44, bh - 44, 54, '#a5532a')]
+    sx, sy, sw, sh = bx + 60, by + 60, 1180, 664; s += [rr(sx - 16, sy - 16, sw + 32, sh + 32, 44, '#0b1533'), f'<clipPath id="tv"><rect x="{sx}" y="{sy}" width="{sw}" height="{sh}" rx="32"/></clipPath><image href="{pic("/tmp/fr/A180.png")}" x="{sx}" y="{sy}" width="{sw}" height="{sh}" clip-path="url(#tv)" preserveAspectRatio="xMidYMid slice"/>']
+    s += [O(bx + 120, by + bh - 62, 30, CREAM), O(bx + 210, by + bh - 62, 30, CREAM)] + [R(bx + 300 + i * 44, by + bh - 86, 22, 48, '#5a2a12') for i in range(20)]
+    s += [R(0, 1640, W, 360, INK), R(0, 1628, W, 14, '#ffeecb'), T(60, 1770, 'on now, till four.', 116, 700, CREAM, sp=-5), T(60, 1930, 'officenoun.xyz/live', 60, 700, SUN, sp=-1.8), sig(1540, 1930, CREAM, 46)]
+    return svg(''.join(s), W, H)
 PICN = '206'
 if __name__ == '__main__':
     shoot([(globals()[sys.argv[1]](), W, H, '/tmp/cl.png')]); Image.open('/tmp/cl.png').convert('RGB').quantize(int(sys.argv[3]) if len(sys.argv) > 3 else 230, dither=0).save(sys.argv[2])
