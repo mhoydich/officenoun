@@ -432,6 +432,17 @@ def birds():
     s += [R(118, 1040, 40, 560, '#5a2a12'), R(1442, 1040, 40, 560, '#5a2a12'), R(48, 1160, 180, 26, '#7a3a18'), R(1372, 1160, 180, 26, '#7a3a18'), R(48, 1246, 180, 26, '#7a3a18'), R(1372, 1246, 180, 26, '#7a3a18')]
     s += [R(0, 1580, W, 420, '#33488f'), T(60, 1712, "et c'est un collègue.", 112, 700, CREAM, sp=-4.6), T(60, 1808, "(it's dark here. we counted one, and he works with us.)", 58, 500, '#c9d8ff', sp=-1.8), T(60, 1922, 'one small thing a day: officenoun.xyz/outside', 50, 500, SUN, sp=-1.4), sig(1540, 1922, CREAM, 46)]
     return svg(''.join(s), W, H)
+def wenmoon():
+    """people keep asking. it's on the calendar"""
+    s = [YT, R(0, 0, W, H, '#79d3bd'), T(52, 236, 'wen moon?', 250, 700, INK, sp=-12.4), T(52, 452, 'today.', 250, 700, RED, sp=-12.4)]
+    x, y, w, h = 90, 590, 940, 940
+    s += [rr(x + 16, y + 22, w, h, 26, '#3d9c86'), rr(x, y, w, h, 26, PAPER), f'<path d="M{x} {y+26}a26 26 0 0 1 26 -26h{w-52}a26 26 0 0 1 26 26v170h{-w}z" fill="{RED}"/>', T(x + w / 2, y + 144, 'december', 112, 700, CREAM, 'middle', sp=-4.4)]
+    for k in range(9): s += [f'<path d="M{x+70+k*100} {y-34}v72" stroke="{INK}" stroke-width="20" stroke-linecap="round"/>']
+    s += [T(x + w / 2, y + 590, '23', 470, 700, INK, 'middle', sp=-24), R(x + 60, y + 660, w - 120, 5, '#c9c1ad'), R(x + 60, y + 780, w - 120, 5, '#c9c1ad'), R(x + 60, y + 900, w - 120, 5, '#c9c1ad')]
+    s += [Y(x + 74, y + 762, '4:29   comes up', 92, '#33488f'), Y(x + 74, y + 882, '5:28   full', 92, RED), f'<circle cx="{x+w-150}" cy="{y+846}" r="42" fill="{SUN}"/>', O(x + w - 164, y + 834, 8, '#d9940f'), O(x + w - 138, y + 856, 11, '#d9940f')]
+    z = 15; s += [im('moon', 'red', 'black', 1110, 1560 - 32 * z, z), R(0, 1560, W, 440, INK), R(0, 1540, W, 34, '#5a2a12')]
+    s += [T(60, 1722, "it's in the calendar.", 124, 700, CREAM, sp=-5.4), T(60, 1816, 'p.m., pacific. look northeast. closest full moon since 2018.', 56, 500, LB, sp=-1.7), T(60, 1926, 'officenoun.xyz/moon', 54, 700, SUN, sp=-1.6), sig(1540, 1926, SUN, 46)]
+    return svg(''.join(s), W, H)
 PICN = '206'
 if __name__ == '__main__':
     shoot([(globals()[sys.argv[1]](), W, H, '/tmp/cl.png')]); Image.open('/tmp/cl.png').convert('RGB').quantize(int(sys.argv[3]) if len(sys.argv) > 3 else 230, dither=0).save(sys.argv[2])
