@@ -1,0 +1,75 @@
+"""the sets, the panels over her shoulder, the letters and the lettering.   python3 plates.py"""
+import os, sys, math, random
+HERE = os.path.dirname(os.path.abspath(__file__)); os.chdir(os.path.dirname(HERE)); sys.path[:0] = [os.path.dirname(HERE), HERE]
+from badge import *
+OUT = '/tmp/news/pl'; os.makedirs(OUT, exist_ok=True)
+W, H, SH = 1280, 720, 556; PURPLE = '#8a5fa8'; DEEP = '#0b1533'; SKY = '#8fb4ff'
+jobs = []
+def plate(name, body, w=W, h=SH): jobs.append((svg(''.join(body), w, h), w, h, f'{OUT}/{name}.png'))
+P = lambda d, f, more='': f'<path d="{d}" fill="{f}" {more}/>'
+im = lambda a, x, y, s: f'<image href="{a}" x="{x}" y="{y}" width="{s}" height="{s}" {PIX}/>'
+fit = lambda s, z, w, k=.485: min(z, w / (len(s) * k))
+rays = lambda cx, cy, r, n, f, o=0: ''.join(P(f'M{cx} {cy}L{cx+r*math.cos(a):.0f} {cy+r*math.sin(a):.0f}L{cx+r*math.cos(a+math.pi/n):.0f} {cy+r*math.sin(a+math.pi/n):.0f}Z', f) for a in [o + 2 * math.pi * k / n for k in range(n)])
+rnd = random.Random(5); stars = lambda n, y1, y0=0, f=CREAM: ''.join(O(rnd.randint(0, W), rnd.randint(y0, y1), rnd.choice([1.6, 2.2, 3]), f) for _ in range(n))
+# the title, and the way out
+plate('title', [R(0, 0, W, H, INK), rays(640, 900, 1500, 22, '#1b2b66'), T(640, 330, 'the late news.', 190, 700, CREAM, 'middle', sp=-9), R(300, 372, 680, 10, CORAL), T(640, 452, 'tuesday, december 22', 58, 500, SUN, 'middle', sp=-1.4)], W, H)
+plate('end', [R(0, 0, W, H, SUN), rays(980, 760, 1500, 22, '#ffc64c'), T(54, 196, 'got news?', 196, 700, INK, sp=-9.4), T(54, 372, 'write in.', 196, 700, INK, sp=-9.4), T(62, 470, "reply on x, and we'll read it on the air.", 52, 500, INK, sp=-1.2), T(62, 640, 'the voices are a computer. the news is real.', 36, 500, INK, sp=-.6)], W, H)
+# the desk
+plate('desk', [R(0, 0, W, SH, '#22336f'), O(300, 300, 262, '#2c4085'), O(300, 300, 214, '#33488f'), ''.join(R(x, 0, 5, 440, '#1d2c62') for x in range(40, 1280, 124)), R(0, 440, W, 18, CREAM), R(0, 458, W, 98, CORAL), T(40, 532, 'the late news.', 74, 700, CREAM, sp=-3.4), T(1240, 524, 'office noun, live', 40, 500, CREAM, 'end', sp=-.8)])
+PW, PH = 640, 372
+def panel(name, bg, words, pic='', col=INK, z=118, x=34, top=None):
+    n = len(words); zz = min([z] + [fit(w, z, (PW - 68) if not pic else 372) for w in words]); y0 = top or (PH / 2 - (n - 1) * zz * .47 + zz * .3); plate('p_' + name, [R(0, 0, PW, PH, bg), pic] + [T(x, y0 + i * zz * .94, w, zz, 700, col, sp=-zz * .045) for i, w in enumerate(words)], PW, PH)
+big = lambda a, s=300: im(a, PW - s - 12, PH - s, s)
+KENZO = N('wave', 'body-orange', 'sunset', 'square-blue'); pic = lambda h: uri(Image.fromarray(folk.spr(h)[:, :, [2, 1, 0, 3]]))
+panel('hello', SUN, ['most of it', 'happened.'], z=130)
+panel('free', MINT, ['not', 'guilty.'], big(N('pineapple', 'body-teal', 'tie-black-on-white', 'square-blue')))
+panel('surf', SKY, ['the', 'surf.'], big(KENZO))
+panel('weather', PINK, ['the', 'weather.'], big(N('cloud', 'body-bluegrey', 'tie-red', 'square-black'), 260), z=104)
+panel('moon', INK, ['the', 'moon.'], O(480, 186, 132, '#ffeecb') + ''.join(O(480 + a, 186 + b, c, '#ecd6a4') for a, b, c in ((-60, -46, 26), (38, -74, 16), (66, 8, 34), (-20, 36, 20), (-84, 40, 13), (28, 78, 18))), CREAM, 128)
+panel('coin', CREAM, ['the', 'coin.'], big(N('goldcoin', 'body-grayscale-7', 'tie-red', 'square-red')), z=128)
+panel('robot', '#b79bff', ['late.'], big(N('robot', 'body-gold', 'tie-black-on-white', 'square-black')), z=150)
+panel('tree', '#1c7a68', ['a', 'tree.'], big(N('fir', 'body-red', 'none', 'square-yellow-saturated')), CREAM, 138)
+panel('bye', SUN, ['write', 'in.'], big(N('mailbox', 'body-gold', 'tie-red', 'square-black')), z=138)
+# letters, with the writer as the stamp
+def letter(name, words, who, art, z=84):
+    st = 176; x, y = PW - st - 34, 30; dots = ''.join(O(x + k * st / 9, y + e * st, 8, PAPER) + O(x + e * st, y + k * st / 9, 8, PAPER) for k in range(10) for e in (0, 1)); zz = min([z] + [fit(w, z, 372 if i < 2 else 560, .47) for i, w in enumerate(words)])
+    plate('p_' + name, [R(0, 0, PW, PH, PAPER), ''.join(R(34, 96 + k * 62, 372 if k < 2 else 572, 2, '#d8d0bd') for k in range(5)), R(x, y, st, st, MINT), dots, im(art, x + 16, y + 16, st - 32), P(f'M{x-120} {y+36}q30 -24 60 0t60 0t60 0M{x-120} {y+64}q30 -24 60 0t60 0t60 0M{x-120} {y+92}q30 -24 60 0t60 0t60 0', 'none', f'stroke="{INK}" stroke-width="5" opacity=".55"')] + [T(34, 206 + (i - (len(words) - 1) / 2 + .5) * zz * .98, w, zz, 700, INK, sp=-zz * .04) for i, w in enumerate(words)] + [T(34, 344, who, 34, 600, CORAL, fam='Plex', sp=-.6)], PW, PH)
+letter('kenzo', ['who', 'guessed?'], '@kmhoydich', KENZO)
+letter('rose', ['are these', 'riddles?'], '@rcnouns', pic('rcnouns'))
+letter('island', ['i think i have', 'an idea.'], '@lewodro', pic('lewodro'), 70)
+def board(k):
+    rows = [('8:00', 'the grievance desk'), ('12:00', 'the fishbowl'), ('3:11', 'low tide'), ('5:28', 'the moon')]; o = [R(0, 0, PW, PH, DEEP)]
+    for i, (t, w) in enumerate(rows): y = 14 + i * 88; on = i == k; o += [R(14, y, PW - 28, 80, SUN if on else '#1b2b66' if i > k else '#22336f'), T(40, y + 56, t, 46, 600, INK if on else CREAM, fam='Plex', sp=-1.6), T(220, y + 57, w, 50, 700, INK if on else CREAM, sp=-1.8)]
+    plate(f'p_next{k}', o, PW, PH)
+for k in range(4): board(k)
+# court
+fl = 470; col = lambda x: R(x, 0, 74, fl, '#3d549f') + R(x - 14, 0, 102, 24, '#4a62b3') + R(x - 14, fl - 24, 102, 24, '#4a62b3')
+stand = lambda x, w, hh, k, d, t, tc=INK: R(x, fl - hh, w, hh, k) + R(x - 10, fl - hh, w + 20, 18, d) + T(x + w / 2, fl - hh / 2 + 26, t, 40, 700, tc, 'middle', sp=-1)
+plate('court', [R(0, 0, W, SH, '#33488f'), col(30), col(470), col(1176), stand(560, 236, 200, CORAL, '#d8482b', 'the judge', CREAM), stand(880, 320, 112, CREAM, '#e7cf9a', 'the pizza'), R(0, fl, W, SH - fl, '#22336f'), T(40, fl + 62, 'the courthouse', 52, 700, SUN, sp=-2)])
+bub = lambda lines, w, h, z: [f'<path d="M12 12H{w-12}V{h-60}H{w*.80:.0f}L{w*.82:.0f} {h-10}L{w*.62:.0f} {h-60}H12Z" fill="#fff" stroke="{INK}" stroke-width="12" stroke-linejoin="round"/>'] + [T(w / 2, 36 + z * .82 + i * z, l, z, 700, INK, 'middle', sp=-z * .04) for i, l in enumerate(lines)]
+plate('b_never', bub(["nobody's ever", 'asked me before.'], 520, 226, 60), 520, 226); plate('b_warm', bub(["i don't mind.", 'i was cold.'], 440, 226, 60), 440, 226)
+# el porto
+plate('beach', [R(0, 0, W, 330, INK), stars(70, 230), R(0, 236, W, 40, '#33488f'), R(0, 276, W, 26, PURPLE), R(0, 302, W, 14, PINK), ''.join(R(1034 + i * 62, 60 + i * 10, 20, 256 - i * 10, DEEP) + R(1030 + i * 62, 60 + i * 10, 28, 8, DEEP) for i in range(3)), R(990, 288, 290, 28, DEEP), R(0, 316, W, 160, '#1f3a86')])
+plate('sand', [P(f'M0 470C300 430 860 432 1280 462V{SH}H0Z', '#e9c68a'), P('M0 522C360 502 900 508 1280 526V556H0Z', '#dcb473'), T(40, 540, 'el porto', 56, 700, INK, sp=-2.4)])
+def fact(name, a, b, bg=CREAM, fg=INK): plate('f_' + name, [R(8, 10, 560, 190, DEEP), R(0, 0, 560, 190, bg), T(28, 112, a, fit(a, 110, 504, .5), 700, fg, sp=-4.6), T(30, 164, b, 38, 500, fg, sp=-.8)], 572, 202)
+fact('feet', '4 to 7 feet', 'west and south swell'); fact('water', '70 degrees', 'the water, in december', SUN); fact('tide', '7:44 and 3:11', 'high 7.2 feet, then low minus 1.8', SKY); fact('rip', 'rip currents: high', 'through wednesday. stay on the sand.', RED, CREAM)
+# the window
+plate('window', [R(0, 0, W, SH, '#2c4085'), R(440, 34, 800, 420, CREAM), R(456, 50, 768, 388, INK), P('M456 400C640 372 980 372 1224 404V438H456Z', '#22336f'), ''.join(R(500 + i * 96, 330 + (i * 37) % 50, 62, 70, '#1b2b66') + ''.join(R(508 + i * 96 + (q % 3) * 17, 342 + (i * 37) % 50 + (q // 3) * 18, 9, 9, SUN if (i * 7 + q) % 3 else '#33488f') for q in range(9)) for i in range(8)), R(0, 470, W, 86, '#22336f'), T(40, 532, 'a window on the 13th floor', 52, 700, SUN, sp=-2)])
+plate('frame', [R(832, 34, 16, 420, CREAM), R(440, 236, 800, 14, CREAM), R(440, 34, 800, 16, CREAM), R(440, 438, 800, 16, CREAM), R(440, 34, 16, 420, CREAM), R(1224, 34, 16, 420, CREAM)])
+plate('hat', [P('M10 74Q100 96 190 74Q186 58 146 56L138 14Q100 0 62 14L54 56Q14 58 10 74Z', CORAL), P('M55 52Q100 64 145 52L142 38Q100 50 58 38Z', INK)], 200, 96)
+fact('53', '53 degrees', 'wind from the north, gusts to 25')
+# the moon
+plate('sky', [R(0, 0, W, SH, INK), stars(150, SH), O(900, 292, 236, '#ffeecb'), ''.join(O(900 + a, 292 + b, c, '#ecd6a4') for a, b, c in ((-118, -88, 44), (70, -136, 27), (128, 10, 58), (-150, 76, 23), (54, 150, 31), (-70, 178, 20), (170, -84, 18)))])
+for i, (a, b) in enumerate((('5:28', 'tomorrow, pacific time'), ('2018', 'the last time it was this close'), ('4:30', 'look east'), ('12 people', 'have stood on it'))): plate(f'm{i}', [T(236, 158, a, fit(a, 150, 420, .5), 700, INK, 'middle', sp=-6), T(236, 214, b, fit(b, 40, 396, .46), 500, INK, 'middle', sp=-.8)], 472, 260)
+# the market
+plate('market', [R(0, 0, W, SH, '#0f1b45')] + [R(420, 60 + k * 78, 820, 2, '#2a3b7d') for k in range(6)] + [R(420 + k * 137, 60, 2, 392, '#1d2c62') for k in range(7)] + [R(0, 470, W, 86, DEEP), T(40, 532, 'the coin', 52, 700, SUN, sp=-2), T(1240, 526, '8eR2JE36nE1J4DDYJugm5yCE4nxEtkfkoS5eCmcg8UKu', 27, 600, CREAM, 'end', fam='Plex', sp=-.6)])
+plate('mk', [T(0, 128, '-41%', 150, 700, '#ff7354', sp=-7), T(6, 184, '$0.0000248 at 8:33pm', 40, 500, CREAM, sp=-.6)], 620, 210)
+plate('scale', [R(0, 0, 830, 410, '#0f1b45'), R(60, 14, 250, 396, SUN), T(185, 120, 'the goal', 54, 700, INK, 'middle', sp=-2), T(185, 176, '$1 billion', 50, 500, INK, 'middle', sp=-1.4), R(430, 409, 250, 1, CORAL), T(555, 270, 'us', 54, 700, CREAM, 'middle', sp=-2), T(555, 322, '$25 thousand', 46, 500, CREAM, 'middle', sp=-1.2), T(555, 386, "it's there. this is to scale.", 32, 500, '#ffb3a3', 'middle', sp=-.4)], 830, 410)
+plate('own', [R(0, 0, 790, 340, CREAM)] + [T(36, 84 + i * 72, l, 54, 700, INK, sp=-2.2) for i, l in enumerate(('the office made it.', 'the office holds some.', 'some trades are our own timers,', 'until midnight tonight.'))], 790, 340)
+# the lab
+box = lambda x, y, w, h, t, z: R(x, y, w, h, '#c98a4b') + R(x, y, w, 14, '#b57637') + R(x + w / 2 - 14, y, 28, h, '#dba767') + T(x + w / 2, y + h * .66, t, z, 700, INK, 'middle', sp=-1.4)
+plate('lab', [R(0, 0, W, SH, '#d9ccff'), R(400, 150, 860, 12, '#a88be8'), box(430, 46, 150, 104, 'bolts', 38), box(600, 66, 120, 84, 'arms', 34), box(742, 30, 180, 120, 'more arms', 34), box(944, 58, 130, 92, 'beeps', 34), box(1094, 40, 150, 110, 'legs?', 38), R(0, 470, W, 86, '#8f70d8'), T(40, 532, 'the back room', 52, 700, CREAM, sp=-2), R(520, 196, 660, 274, '#c98a4b'), R(520, 196, 660, 20, '#b57637'), R(560, 246, 580, 176, PAPER), T(586, 306, '1 robot, awesome', 58, 700, INK, sp=-2.6), T(588, 356, 'for: ffmec', 40, 500, INK, sp=-.8), T(588, 402, 'what it does: ______________', 36, 500, INK, sp=-.6)])
+plate('late', [f'<g transform="rotate(-9 190 78)"><rect x="24" y="24" width="332" height="108" fill="none" stroke="{RED}" stroke-width="12"/>' + T(190, 110, 'late', 104, 700, RED, 'middle', sp=-2) + '</g>'], 380, 160)
+# the tree's room
+plate('room', [R(0, 0, W, SH, '#10193f'), R(0, 470, W, 86, DEEP), T(40, 532, 'officenoun.xyz/lastchristmas', 52, 700, SUN, sp=-2)])
+if __name__ == '__main__': shoot(jobs); print(len(jobs), 'plates')
