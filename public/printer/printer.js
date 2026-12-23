@@ -1,4 +1,4 @@
-import { W, H, HOME, STOCKS, card, make, titleFor, extFor, keyOf, parse, nounFor, clean } from "./cards.js";
+import { W, H, STOCKS, card, make, titleFor, extFor, keyOf, parse, nounFor, clean } from "./cards.js";
 const $ = (i) => document.getElementById(i), still = matchMedia("(prefers-reduced-motion:reduce)").matches, D = window.OfficeStaffData, KINDS = [D.images.bodies, D.images.accessories, D.images.heads, D.images.glasses];
 const EX = { name: "Office Noun", title: "another day at the office", line: "officenoun.xyz", stock: "monday" }, arts = {};
 let turn = 0, own = false, done = null, art = "", ac = null;
@@ -34,7 +34,8 @@ $("f").addEventListener("submit", async (e) => {
   await run(c, true); $("whose").textContent = "That's you, " + c.name.replace(/^@/, "").replace(/\.$/, "") + ". " + (c.stock === "plain" ? "It's off-white." : "Mind the ink."); $("after").hidden = false; b.disabled = false; b.textContent = "print another"; history.replaceState(null, "", "#" + keyOf(c));
 });
 
-const link = () => HOME + "#" + keyOf(done);
+/* pointcast.xyz draws this one card for the link's picture, then sends people back here */
+const link = () => "https://pointcast.xyz/printer/" + keyOf(done);
 $("x").onclick = () => open("https://x.com/intent/post?text=" + encodeURIComponent("i have a card now.\n\n" + done.title + ", " + done.line + ".\n\n" + link()), "_blank", "noopener");
 $("link").onclick = async () => { try { await navigator.clipboard.writeText(link()); $("said").textContent = "Copied. Send it to somebody."; } catch { $("said").textContent = link(); } };
 $("sheet").onclick = () => { const a = card(done, art), b = card(done, art, "back"), page = (s) => `<div class="page">${s.repeat(10)}</div>`; $("ten").innerHTML = page(a) + page(b); print(); };
