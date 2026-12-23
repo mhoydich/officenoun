@@ -126,6 +126,27 @@
   }
  },
  {
+  "id": "2026-12-23-the-door",
+  "at": "2026-12-23T12:08:00-08:00",
+  "text": "leave your wallet at the door. just the address, you keep the wallet.\n\nsolana: one office noun, one team moon, a hundred cows, two cents in dollars and two in sol.\n\ntezos: a whole noun, and 80 more to pick from.\n\nit's free. check your pockets on the way out.",
+  "short": "leave your wallet at the door. just the address, you keep the wallet. solana: one office noun, one team moon, a hundred cows, two cents twice. tezos: a whole noun, and 80 more to pick from. it's free: officenoun.xyz/special",
+  "picture": "https://live.officenoun.pages.dev/live/cards/the-door.png",
+  "alt": "Two coats on hangers. The blue one, tagged solana, has an office noun, a moon noun, cows and two pennies in its pocket. The yellow one, tagged tezos, has six framed pictures of whole Nouns.",
+  "link": "https://officenoun.xyz/special/",
+  "copies": {
+   "x": "https://x.com/officenoun/status/2135829870655705510",
+   "chain": {
+    "tx": "8eb0b8acec3b66611723b20a90b6feb6d7b4612b92ea1abf85f477bc2bda5846",
+    "at": "2026-12-23T20:09:46.685Z",
+    "block": 22491
+   },
+   "shortwave": {
+    "id": "8201943388421-5c06969a-7c4f-4a30-9a92-a57a5a161b40",
+    "at": "2026-12-23T20:10:11.909Z"
+   }
+  }
+ },
+ {
   "id": "2026-12-23-woozle",
   "at": "2026-12-23T14:45:00-08:00",
   "text": "winnie-the-pooh, chapter three. 1926.\n\npooh and piglet find some tracks in the snow and follow them round a tree. every time they go round there are more of them, so it's clearly a big one.\n\nit was them.\n\nwe think about this whenever a chart goes up overnight.",
