@@ -19,16 +19,17 @@ export const tall = (n) => `${PICS}/cards/receipt-${pad(n)}.png`;
 export const wide = (n) => `${PICS}/receipts/${n}.png`;
 export const small = (n) => `${PICS}/receipts/${n}.webp`;
 export const film = (n) => `${PICS}/fame/${n}.mp4`;
-/* everybody gets fifteen seconds on the channel. data/fifteen.json says when the shows start and which fifteen are whose. */
-export const onAt = (fame, n) => (fame && Number.isInteger(fame.slots[n]) ? fame.shows.map((s) => new Date(Date.parse(s) + fame.slots[n] * 15000).toISOString()) : []);
+/* everybody gets fifteen seconds on the channel. data/fifteen.json says when the shows start and which fifteen are whose.
+   upto: a show that was made before some people came in, and the first slot it hasn't got. films: the newest order with a recording. */
+export const onAt = (fame, n) => (fame && Number.isInteger(fame.slots[n]) ? fame.shows.filter((s) => fame.slots[n] < (fame.upto?.[s] ?? Infinity)).map((s) => new Date(Date.parse(s) + fame.slots[n] * 15000).toISOString()) : []);
 const clock = (iso) => new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digit", second: "2-digit", timeZone: "America/Los_Angeles" }).format(new Date(iso)).toLowerCase().replaceAll("\u202f", " ");
 const day = (iso) => new Intl.DateTimeFormat("en-US", { month: "long", day: "numeric", timeZone: "America/Los_Angeles" }).format(new Date(iso)).toLowerCase();
-const fameBlock = (r, fame) => { const at = onAt(fame, r.n); return at.length ? `<section class="fame"><div>
+const fameBlock = (r, fame) => { const at = onAt(fame, r.n), shot = r.n <= (fame?.films ?? Infinity); return at.length ? `<section class="fame${shot ? "" : " soon"}"><div>
       <h2>your fifteen seconds</h2>
       <p>everybody gets them. yours are on <a href="/live/">the channel</a>, <span id="when" data-at="${at.join(" ")}">${day(at[0])}, at ${at.map(clock).join(" and ")} pacific</span>.</p>
-      <div class="btns"><a class="b" id="film" href="${film(r.n)}" data-name="order-${r.n}.mp4" target="_blank" rel="noopener">save the film</a></div>
-      <p id="saved" role="status"></p></div>
-    <video controls playsinline preload="none" width="1280" height="720" poster="${PICS}/fame/${r.n}.jpg" src="${film(r.n)}" aria-label="Fifteen seconds. A curtain opens, the name goes up in lights and somebody in square glasses walks on."></video></section>
+${shot ? `      <div class="btns"><a class="b" id="film" href="${film(r.n)}" data-name="order-${r.n}.mp4" target="_blank" rel="noopener">save the film</a></div>
+      <p id="saved" role="status"></p>` : `      <p>the recording turns up here afterwards.</p>`}</div>${shot ? `
+    <video controls playsinline preload="none" width="1280" height="720" poster="${PICS}/fame/${r.n}.jpg" src="${film(r.n)}" aria-label="Fifteen seconds. A curtain opens, the name goes up in lights and somebody in square glasses walks on."></video>` : ""}</section>
   ` : ""; };
 
 const head = ({ title, desc, card, image, alt, url }) => `<!doctype html>
