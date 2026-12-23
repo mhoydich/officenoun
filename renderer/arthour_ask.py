@@ -4,7 +4,7 @@ from badge import *
 W, H = 1600, 2000
 rr = lambda x, y, w, h, r, c, e='': f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{r}" fill="{c}" {e}/>'
 def scene(who, name):
-    s = [R(0, 0, W, H, '#b79bff'), T(56, 256, 'the art hour.', 250, 700, INK, sp=-12.4), T(60, 372, 'one artist at a time, full screen, all night.', 78, 500, INK, sp=-2.8)]
+    s = [R(0, 0, W, H, '#b79bff'), T(56, 256, 'the art hour.', 250, 700, INK, sp=-12.4), T(60, 372, 'one artist at a time, full screen, every night.', 78, 500, INK, sp=-2.8)]
     x, y, w, h = 90, 560, 900, 760
     s += [f'<path d="M{x+170} {y+h-10}L{x+96} {y+h+150}M{x+w-170} {y+h-10}L{x+w-96} {y+h+150}" stroke="#5a2a12" stroke-width="26" stroke-linecap="round"/>', f'<path d="M{x+w/2} {y+20}L{x+w/2-120} {y-100}M{x+w/2} {y+20}L{x+w/2+130} {y-110}" stroke="{INK}" stroke-width="12" stroke-linecap="round"/>', O(x + w / 2 - 120, y - 100, 16, CORAL), O(x + w / 2 + 130, y - 110, 16, CORAL)]
     s += [rr(x + 16, y + 22, w, h, 70, '#8f70d8'), rr(x, y, w, h, 70, '#96471f'), rr(x + 18, y + 18, w - 36, h - 36, 56, '#a4552f'), rr(x + 56, y + 56, w - 112, h - 190, 50, '#0b1533')]
