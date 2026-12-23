@@ -355,6 +355,9 @@ P.update({
 257: ("Lorient, dot sol", "you asked twice, in case the first one sank. it hadn't."),
 258: ("Ad wee ah, R", "the name on the account says it's a name. filed under names."),
 259: ("Wah lee doo, Ow soo", "ten minutes, door to door. the taxi waited."),
+260: ("Daniel", "you asked twice, to be sure. we're sure."),
+261: ("Rayn Jordy", "an address, and nothing else. we like somebody who travels light."),
+262: ("Boo yoong Ess pree", "you said, here. so were we."),
 })
 W.update({n: t for n, t in {
 234: "you asked at 6:19 in the morning, and nobody could see you until eleven. we sent a bat. he's used to it.",
@@ -369,7 +372,8 @@ W.update({n: t for n, t in {
 252: "you signed it with luv. we've sent our heart round.",
 253: "you wrote 'real goat'. he's asked us to say thank you.",
 255: "you said uwwu. we looked it up, and then we sent something soft.",
-256: "you wrote 'here's mine, thanks', and we lost it for half an hour. the cookie's an apology."}.items()})
+256: "you wrote 'here's mine, thanks', and we lost it for half an hour. the cookie's an apology.",
+262: "you said 'here'. so were we."}.items()})
 
 def line(n): return W.get(n) or P[n][1]
 if __name__ == '__main__':
