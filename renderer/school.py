@@ -26,7 +26,7 @@ def frame(no, bg, fg, head, cap, src, link, who, body, coin=True, tail=None, mos
     for i, l in enumerate(cap): o.append(T(64, cy + i * cz * 1.28, l, cz, 500, fg))
     foot = '#13204d' if bg not in (INK,) else DEEP
     o.append(R(0, 1812, W, 188, foot) + R(0, 1804, W, 8, ac))
-    o.append(f'<image href="{who}" x="1282" y="1548" width="256" height="256" {PIX}/>')
+    if who: o.append(f'<image href="{who}" x="1282" y="1548" width="256" height="256" {PIX}/>')
     o.append(T(64, 1890, link, 66, 700, SUN, sp=-1.8))
     o.append(T(64, 1934, '$OFFICENOUN ' + MINTA, 27, 600, CREAM, fam='Plex') + T(64, 1972, tail or 'a memecoin we made. it promises nothing.', 29, 500, CREAM) if coin else T(64, 1950, tail or 'another day at the office', 36, 500, CREAM))
     o.append(T(W - 64, 1972, src, 21, 600, '#9fb0e6', 'end', fam='Plex'))
