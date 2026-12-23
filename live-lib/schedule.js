@@ -11,12 +11,10 @@
    already happened "today". Changing or removing a time that has passed since 4 am, including the slot that is
    on now, can cause one break in the broadcast. So can removing yesterday's dated line before 4 am. */
 export default [
-  { at: "00:00", reel: 6 },
-  { at: "00:12", reel: 7, on: "2026-12-23" }, /* the boxed lunch show, in chinese */
-  { at: "03:00", reel: 9, on: "2026-12-23" }, /* the art hour */
+  { at: "00:00", reel: 9 }, /* the art hour, for any day with nothing planned */
   { at: "04:00", reel: 7, on: "2026-12-23" },
   { at: "04:20", reel: 9, on: "2026-12-23" }, /* art instead, because the show promises a special and the wallet has stopped */
   { at: "06:00", reel: 8, on: "2026-12-23" }, /* the early show */
-  { at: "00:00", reel: 7, on: "2026-12-24" },
-  { at: "06:00", reel: 8, on: "2026-12-24" },
+  { at: "06:18", reel: 10, on: "2026-12-23" }, /* the early show again, saying what happened to the special */
+  { at: "00:00", reel: 9, on: "2026-12-24" }, /* was the boxed lunch show. put 7 back once the wallet is sending again */
 ];

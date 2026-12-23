@@ -759,6 +759,25 @@ def birthday():
     s += [R(664, 1392, 272, 94, '#ff9fb0'), R(664, 1392, 272, 26, PAPER)] + [f'<path d="M{664 + i * 68} 1418q34 34 68 0" fill="{PAPER}"/>' for i in range(4)] + [R(700, 1310, 200, 84, '#fbf8f0'), R(700, 1310, 200, 20, RED), R(792, 1238, 16, 74, '#79d3bd'), f'<path d="M800 1190q28 34 0 52q-28 -18 0 -52z" fill="{SUN}"/>', R(640, 1478, 320, 14, '#d5d7e1')]
     s += [R(0, 1640, W, 360, INK), T(60, 1778, "the moon's full at 3:28 tonight.", 100, 700, CREAM, sp=-4), T(60, 1872, "it's the closest it's been since 2018. we didn't arrange it.", 56, 500, LB, sp=-1.7), sig(1540, 1942, SUN, 46)]
     return svg(''.join(s), W, H)
+def water():
+    """christina washes her vegetables, keeps the water, and gives it to the balcony"""
+    s = [R(0, 0, W, H, '#8fb4ff'), T(52, 236, 'the water has', 236, 700, INK, sp=-11.6), T(52, 452, 'two jobs.', 236, 700, RED, sp=-11.6)]
+    s += [O(1392, 700, 110, SUN), R(0, 1394, W, 246, '#ffeecb'), R(0, 1380, W, 22, '#dd8a50')]
+    # job one: the bowl
+    s += [f'<path d="M80 960H620Q604 1200 470 1230H230Q96 1200 80 960Z" fill="{PAPER}"/>', '<path d="M104 1010Q200 980 350 1010T596 1010Q576 1180 462 1204H238Q124 1180 104 1010Z" fill="#5fa8e8"/>', R(300, 1226, 100, 30, PAPER), R(220, 1250, 260, 22, '#d5d7e1')]
+    s += ['<path d="M190 990L262 800Q300 780 316 822L250 1006Z" fill="#ff8a2b"/>', '<path d="M282 806q-34 -70 -70 -78M288 800q2 -70 -10 -96M298 804q32 -58 62 -66" fill="none" stroke="#2f8f5b" stroke-width="15" stroke-linecap="round"/>', O(424, 946, 74, '#e23b26'), '<path d="M424 876l-34 18l22 6l-8 26l20 -16l20 16l-8 -26l22 -6z" fill="#2f8f5b"/>', O(536, 984, 50, '#7bb661'), '<path d="M80 960H620" stroke="#d5d7e1" stroke-width="16" stroke-linecap="round"/>']
+    s += [T(350, 1530, 'job one', 84, 700, INK, 'middle', sp=-2.4), f'<path d="M672 1090H816M770 1040l52 50l-52 50" fill="none" stroke="{INK}" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/>']
+    # job two: the balcony
+    s += [R(872, 1180, 690, 24, '#7a3a18')] + [R(890 + i * 82, 1204, 16, 180, '#7a3a18') for i in range(9)]
+    for x, k in ((900, 0), (1106, 1), (1340, 2)):
+        s += [f'<path d="M{x} 1070h150l-20 112h-110z" fill="{("#c92c12", "#dd8a50", "#c92c12")[k]}"/>', R(x - 8, 1052, 166, 28, ('#a8200b', '#bd6431', '#a8200b')[k])]
+        if k == 0: s += [f'<path d="M{x+75} 1054V900" stroke="#2f8f5b" stroke-width="14"/>', f'<path d="M{x+75} 1000q-90 -8 -96 -84q88 6 96 84zM{x+75} 960q84 -14 90 -90q-84 12 -90 90z" fill="#3fa86d"/>']
+        if k == 1: s += [f'<path d="M{x+75} 1054V840" stroke="#2f8f5b" stroke-width="14"/>'] + [O(x + 75 + 44 * math.cos(a), 820 + 44 * math.sin(a), 30, '#ff9fb0') for a in [i * math.pi / 3 for i in range(6)]] + [O(x + 75, 820, 28, SUN)]
+        if k == 2: s += [f'<path d="M{x+75} 1056q-70 -60 -56 -160M{x+75} 1056q0 -90 6 -200M{x+75} 1056q70 -60 58 -150" fill="none" stroke="#3fa86d" stroke-width="20" stroke-linecap="round"/>']
+    s += [T(1216, 1530, 'job two', 84, 700, INK, 'middle', sp=-2.4)]
+    z = 7.2; s += [im('bonsai', 'red', 'black', 668, 1382 - 32 * z, z)]
+    s += [R(0, 1640, W, 360, INK), T(60, 1778, 'it came from christina.', 116, 700, CREAM, sp=-5), T(60, 1872, 'one small thing a day: officenoun.xyz/outside', 60, 500, LB, sp=-1.8), sig(1540, 1942, SUN, 46)]
+    return svg(''.join(s), W, H)
 PICN = '206'
 if __name__ == '__main__':
     a = sys.argv[1].split('|'); shoot([(globals()[a[0]](*a[1:]), W, H, '/tmp/cl.png')]); Image.open('/tmp/cl.png').convert('RGB').quantize(int(sys.argv[3]) if len(sys.argv) > 3 else 230, dither=0).save(sys.argv[2])

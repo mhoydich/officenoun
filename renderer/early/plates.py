@@ -36,7 +36,7 @@ panel('hs', '#c92c12', tx['hs'], '', CREAM, 150)
 crowd = [('crt-bsod', 'red', 'black'), ('robot', 'gold', 'red'), ('fax-machine', 'computerblue', 'red'), ('laptop', 'teal', 'black'), ('calculator', 'purple', 'yellow-saturated'), ('boombox', 'orange', 'blue'), ('microwave', 'green', 'red'), ('cassettetape', 'magenta', 'black')]
 plate('p_who', [R(0, 0, PW, PH, SKY)] + [im(N(h, 'body-' + b, 'none', 'square-' + g), 18 + (i % 4) * 154, 18 + (i // 4) * 178, 144) for i, (h, b, g) in enumerate(crowd)] + [R(0, 162, PW, 6, INK), R(0, 340, PW, 32, INK)], PW, PH)
 crop('book', C + 'page-one-15-uni.png', 0, 40, 1600)
-crop('dinner', C + ('hefan.png' if ZH else 'holiday-special.png'), 40, 470 if ZH else 616, 1520)
+DN = tx.get('dinner') or (('hefan.png', 40, 470, 1520) if ZH else ('holiday-special.png', 40, 616, 1520)); crop('dinner', C + DN[0], *DN[1:])
 rows = tx['names']
 for hi in range(len(rows)): plate(f'p_names{hi}', [R(0, 0, PW, PH, '#f7f3e8'), R(20, 16 + hi * 58, 596, 56, SUN)] + [v for i, (a, b) in enumerate(rows) for v in (T(76, 58 + i * 58, a, 32, 600, INK, 'end', fam='Plex', sp=-1), Z(104, 58 + i * 58, b, 42, INK), R(98, 70 + i * 58, 508, 4, INK))], PW, PH)
 panel('ad', SUN, tx['ad'], big(N('film-strip', 'body-red', 'none', 'square-black')), z=128)
@@ -86,7 +86,7 @@ plate('b_fine', [f'<path d="M12 12H288V110H190L150 146L144 110H12Z" fill="#fff" 
 def scene(k): d = base64.b64encode(open(f'/tmp/news/out_{k}.png', 'rb').read()).decode(); plate('win_' + k, [R(0, 0, W, SH, '#1c7a68'), arcs(246, 280, 210, 34, ('#23907b', '#2ba58d', '#3bbaa1')), R(452, 30, 790, 408, '#0f4a40'), R(440, 18, 790, 408, CREAM), f'<image href="data:image/png;base64,{d}" x="456" y="34" width="758" height="376"/>'] + band(tx['out'], '#0f4a40', SUN, 'officenoun.xyz/outside'))
 scene('a'); scene('b')
 if 'note' in tx:
-    a = Image.open(C + 'seeds.png').convert('RGB').crop((0, 600, 1600, 1394)).resize((758, 376), Image.LANCZOS); a.save('/tmp/news/out_seeds.png'); scene('seeds')
+    a = Image.open(C + tx.get('seeds', 'seeds.png')).convert('RGB').crop((0, 600, 1600, 1394)).resize((758, 376), Image.LANCZOS); a.save('/tmp/news/out_seeds.png'); scene('seeds')
     plate('win_note', [R(0, 0, W, SH, '#1c7a68'), arcs(246, 280, 210, 34, ('#23907b', '#2ba58d', '#3bbaa1')), R(452, 30, 790, 408, '#0f4a40'), R(440, 18, 790, 408, PAPER)] + lines(486, 176, tx['note'], 84, 700, INK, 1.16) + [Z(486, 356, tx['noteby'], 50, '#c92c12')] + band(tx['out'], '#0f4a40', SUN, 'officenoun.xyz/outside'))
 if 'bday' in tx: panel('bday', PINK, tx['bday'], big(N('cake', 'body-teal', 'none', 'square-black'), 262), z=96)
 if 'comm' in tx: panel('comm', MINT, tx['comm'], big(N('film-35mm', 'body-red', 'none', 'square-black'), 270), z=92)
