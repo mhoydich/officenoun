@@ -57,4 +57,4 @@ def main():
     return im
 if __name__ == '__main__':
     im = main(); cv2.imwrite(ARGS[0], im, [cv2.IMWRITE_PNG_COMPRESSION, 7]); cv2.imwrite(ARGS[1], cv2.resize(im, (1080, 1350), interpolation=cv2.INTER_AREA), [cv2.IMWRITE_PNG_COMPRESSION, 6]); print(im.shape, FULL, REST, len(SPOT))
-    if len(ARGS) > 2: json.dump(dict(w=W, h=H, size=S, taken='2026-12-23T17:28:00-08:00', people=[dict(n=n, name=O[n]['name'], x=SPOT[n][0], y=SPOT[n][1], **(dict(big=1) if n == 10 else {})) for n in sorted(O)], chairs=[dict(name='SK', x=SPOT['sk'][0], y=SPOT['sk'][1], big=1)], next=dict(n=N + 1, x=SPOT['next'][0], y=SPOT['next'][1])), open(ARGS[2], 'w'), ensure_ascii=False, separators=(',', ':'))
+    if len(ARGS) > 2: json.dump(dict(w=W, h=H, size=S, taken='2026-12-23T17:28:00-08:00', people=[dict(n=n, name=O[n]['name'], x=SPOT[n][0], y=SPOT[n][1], **(dict(big=1) if n == 10 else {})) for n in sorted(O)], words=dict(x0=80, y0=60, x1=1700, y1=390), chairs=[dict(name='SK', x=SPOT['sk'][0], y=SPOT['sk'][1], big=1)], next=dict(n=N + 1, x=SPOT['next'][0], y=SPOT['next'][1])), open(ARGS[2], 'w'), ensure_ascii=False, separators=(',', ':'))
