@@ -226,6 +226,19 @@ def haggle():
         s += [rr(bx, by, bw, bh, 40, PAPER), f'<path d="M{tip-34} {by+bh-4}h68l-34 58z" fill="{PAPER}"/>', zh(x + w / 2, by + 104, a, 72 if len(a) > 6 else 92, 900, INK, 'middle'), T(x + w / 2, by + 164, e, 44, 500, '#5a4a3a', 'middle', sp=-1), im(h, b, g, nx, y + hh - 60 - 32 * z + 4, z), O(x + 58, y + hh - 118, 40, CREAM), T(x + 58, y + hh - 97, str(i + 1), 60, 700, INK, 'middle'), '</g>']
     s += [R(0, 1808, W, 192, INK), zh(60, 1890, '圣诞盒饭，免费，每人一份。', 72, 900, CREAM), T(60, 1958, 'the holiday special, free, one each. officenoun.xyz/special', 42, 500, LB, sp=-1), sig(1540, 1958, SUN, 44)]
     return svg(''.join(s), W, H)
+def followform(asked='12:50 a.m.', ok='12:56 a.m.', mins='six minutes'):
+    """form 12-b. request for a follow back"""
+    s = [YT, R(0, 0, W, H, '#33488f'), '<g transform="rotate(1.2 800 900)">', R(124, 104, 1400, 1580, '#1d2b61'), R(104, 80, 1400, 1580, PAPER)]
+    s += [T(164, 196, 'form 12-b', 46, 700, RED, sp=-1), T(160, 330, 'request for a', 138, 700, INK, sp=-6), T(160, 466, 'follow back.', 138, 700, INK, sp=-6), R(160, 520, 1288, 8, INK)]
+    rows = (('name', 'tom calls'), ('occupation', 'calls'), ('reason', 'he asked'), ('asked at', asked), ('decided at', ok))
+    for i, (k, v) in enumerate(rows):
+        y = 640 + i * 124; s += [T(160, y, k, 52, 500, '#6b675c', sp=-1.6), Y(520, y + 2, v, 104, '#1b3fa0'), R(510, y + 22, 938, 4, '#cfc9b8')]
+    s += [T(160, 1290, 'signed off by', 52, 500, '#6b675c', sp=-1.6)]
+    for i, (h, b, g, bg, n) in enumerate((('stapler', 'teal', 'black', '#ffb81f', 'yes'), ('mug', 'red', 'blue', '#79d3bd', 'yes'), ('fax-machine', 'computerblue', 'red', '#ff9fb0', 'jammed'))):
+        x = 160 + i * 262; z = 7; s += [R(x, 1326, 232, 232, bg), im(h, b, g, x + 116 - 16 * z, 1326 + 232 - 32 * z, z), T(x + 116, 1616, n, 44, 700, INK, 'middle', sp=-1.2)]
+    s += [f'<g transform="translate(1204 1450) rotate(-11)"><rect x="-236" y="-96" width="472" height="176" rx="20" fill="none" stroke="#1c7a68" stroke-width="14"/><rect x="-214" y="-74" width="428" height="132" rx="10" fill="none" stroke="#1c7a68" stroke-width="5"/>{T(0, 26, "approved", 106, 700, "#1c7a68", "middle", sp=-4.6)}</g>', '</g>']
+    s += [R(0, 1790, W, 210, INK), T(60, 1884, mins + ', start to finish.', 88, 700, CREAM, sp=-3.6), T(60, 1954, 'we time everything now.', 48, 500, LB, sp=-1.2), sig(1540, 1954, SUN, 44)]
+    return svg(''.join(s), W, H)
 PICN = '206'
 if __name__ == '__main__':
     shoot([(globals()[sys.argv[1]](), W, H, '/tmp/cl.png')]); Image.open('/tmp/cl.png').convert('RGB').quantize(int(sys.argv[3]) if len(sys.argv) > 3 else 230, dither=0).save(sys.argv[2])
