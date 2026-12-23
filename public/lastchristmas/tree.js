@@ -7,6 +7,8 @@
     { id: "skllzarmy", name: "skllzrmy", handle: "skllzarmy", color: "#ff5f3f", word: "red", seller: ["tz1Qi77tcJn9foeHHP1QHj6UX1m1vLVLMbuY"], own: true, ask: "https://x.com/skllzarmy/status/2135462766467322288" },
     /* own: you ask the artist, and they send it. only: these pieces and no others, by contract, listed or not, since they send them by hand. pics: the artist's fine with us showing them here */
     { id: "paraxenod", name: "Christina", handle: "paraxenod", color: "#b79bff", word: "violet", seller: ["tz1bYbSpByuVfVkdjkvHXYcM1UcuLiiuxa67", "tz1NxEjghX2ATrTeKTDGKS1pUfde7vJA3Und"], only: { KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton: ["887828", "887827", "887896"], KT1FZMoaaQvaHZERTag3uKBBrmEUi7Gu8Lnb: ["39"], KT1T1nFpCnX5aMfNcLXWmg2c1RXr3yzzDfg9: ["429"], KT1XaCf6gkjFnKg3QmPfn6gep53moMvjkj1E: ["53498", "53499", "53500", "53501", "53502"] }, own: true, pics: true, ask: "https://x.com/officenoun/status/2135602295228551453", how: "Reply to our post with the name of this piece and your .tez name, and Christina sends it to you herself. It's free that way." },
+    /* also: lights that aren't for taking. somebody asked for them, and they're just on. the giver's free listings, if there are any, light up in the same color */
+    { id: "auro", name: "AuRo", handle: "AuRo404", color: "#2b4be0", word: "dark blue", seller: ["tz2Par94ss59B1Nsyw3FrAhABYgxbVa5ygAD"], also: [{ c: "for", i: "bigodes", name: "bigodes", set: "", from: "one of the kindest cats on tezos", note: "This one isn't for taking. It's just on.", pic: "bigodes.png" }] },
     { id: "nounsmoney", name: "Nouns Money", handle: "nounsmoneyxyz", color: "#ff9fb0", word: "pink", seller: OFFICE, sets: /^Nouns Money/ },
     { id: "office", name: "Office Noun", handle: "officenoun", color: "#ffb81f", word: "gold", seller: OFFICE }
   ];
@@ -27,7 +29,7 @@
   }
   /* what objkt sends back, as lights: one per piece, no repeats, in an order that never depends on who gave it */
   function lights(byGiver) {
-    var seen = {}, out = []; GIVERS.forEach(function (g) { (byGiver[g.id] || []).forEach(function (t) { var k = t.c + "/" + t.i; if (seen[k]) return; seen[k] = 1; out.push({ g: g.id, c: t.c, i: t.i, name: t.name, set: t.set, h: hash(k) }); }); });
+    var seen = {}, out = []; GIVERS.forEach(function (g) { (byGiver[g.id] || []).forEach(function (t) { var k = t.c + "/" + t.i; if (seen[k]) return; seen[k] = 1; var o = { g: g.id, c: t.c, i: t.i, name: t.name, set: t.set, h: hash(k) }; if (t.note) { o.note = t.note; o.pic = t.pic; o.from = t.from; } out.push(o); }); });
     return out.sort(function (a, b) { return a.h - b.h || (a.c + a.i < b.c + b.i ? -1 : 1); });
   }
   function picture(u) { u = String(u || ""); return /^ipfs:\/\//.test(u) ? "https://gateway.pinata.cloud/ipfs/" + u.slice(7).replace(/^ipfs\//, "") : /^https:\/\//.test(u) ? u : ""; }
@@ -53,7 +55,7 @@
   function load() {
     var free = pull('price:{_eq:"0"},amount_left:{_gt:"0"},seller_address:{_in:' + JSON.stringify(OFFICE) + "}"), by = {};
     return Promise.all(GIVERS.filter(function (g) { return !(over && g.own); }).map(function (g) {
-      var p = g.only ? Promise.all(Object.keys(g.only).map(function (c) { return gql('{ token(where:{fa_contract:{_eq:"' + c + '"},token_id:{_in:' + JSON.stringify(g.only[c]) + "},creators:{creator_address:{_in:" + JSON.stringify(g.seller) + "}}}){ name token_id fa_contract fa{name} } }").then(function (d) { return d.token.map(function (t) { return { c: t.fa_contract, i: t.token_id, name: t.name || "untitled", set: (t.fa || {}).name || "" }; }); }); })).then(function (a) { return [].concat.apply([], a); }) : g.own ? pull('amount_left:{_gt:"0"},seller_address:{_in:' + JSON.stringify(g.seller) + "},token:{creators:{creator_address:{_in:" + JSON.stringify(g.seller) + "}}}") : free.then(function (a) { return a.filter(function (t) { return g.sets ? g.sets.test(t.set) : true; }); });
+      var p = g.only ? Promise.all(Object.keys(g.only).map(function (c) { return gql('{ token(where:{fa_contract:{_eq:"' + c + '"},token_id:{_in:' + JSON.stringify(g.only[c]) + "},creators:{creator_address:{_in:" + JSON.stringify(g.seller) + "}}}){ name token_id fa_contract fa{name} } }").then(function (d) { return d.token.map(function (t) { return { c: t.fa_contract, i: t.token_id, name: t.name || "untitled", set: (t.fa || {}).name || "" }; }); }); })).then(function (a) { return [].concat.apply([], a); }) : g.own ? pull('amount_left:{_gt:"0"},seller_address:{_in:' + JSON.stringify(g.seller) + "},token:{creators:{creator_address:{_in:" + JSON.stringify(g.seller) + "}}}") : g.also ? pull('price:{_eq:"0"},amount_left:{_gt:"0"},seller_address:{_in:' + JSON.stringify(g.seller) + "}").catch(function () { return []; }).then(function (a) { return g.also.concat(a); }) : free.then(function (a) { return a.filter(function (t) { return g.sets ? g.sets.test(t.set) : true; }); });
       return p.catch(function () { return []; }).then(function (a) { by[g.id] = a; });
     })).then(function () { var l = lights(by); if (!l.length) throw 0; return l; });
   }
@@ -82,7 +84,8 @@
   var dlg = $("gift"), cur = -1;
   function open(i) {
     if (i < 0 || !P[i]) return; cur = i; hot = i; var l = L[P[i].k], g = G[l.g], url = "https://objkt.com/tokens/" + l.c + "/" + l.i, im = $("g-pic"), left = $("g-left"), go = $("g-go"), see = $("g-see");
-    $("g-name").textContent = l.name; $("g-from").textContent = "from " + g.name; dlg.style.setProperty("--c", g.color); im.removeAttribute("src"); im.hidden = true; left.textContent = "";
+    $("g-name").textContent = l.name; $("g-from").textContent = "from " + g.name; dlg.style.setProperty("--c", g.color); im.removeAttribute("src"); im.hidden = true; left.textContent = ""; go.hidden = !!l.note;
+    if (l.note) { $("g-from").textContent = l.from; left.textContent = l.note; see.hidden = true; im.src = l.pic; im.alt = l.name; im.hidden = false; if (!dlg.open) dlg.showModal(); draw(performance.now()); return; }
     if (g.own) { go.href = g.ask; go.textContent = g.how ? "ask for it" : "ask @" + g.handle + " for it"; left.textContent = g.how || "Reply to the post with a link to this piece and your .tez name."; see.hidden = false; see.href = url; } else { go.href = url; go.textContent = "it's free, go and get it"; left.textContent = "You collect it on objkt.com."; see.hidden = true; }
     if (!dlg.open) dlg.showModal(); draw(performance.now());
     gql('{ token(where:{fa_contract:{_eq:"' + l.c + '"},token_id:{_eq:"' + l.i + '"}},limit:1){ display_uri thumbnail_uri mime } listing_active(where:{amount_left:{_gt:"0"},seller_address:{_in:' + JSON.stringify(g.seller) + '},token:{fa_contract:{_eq:"' + l.c + '"},token_id:{_eq:"' + l.i + '"}}}){ amount_left } }').then(function (d) {
