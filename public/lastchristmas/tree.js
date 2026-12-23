@@ -5,12 +5,12 @@
   var OFFICE = ["tz1UWibBbQXvuSkThsLUGAaL4R5j7X3PSCKj", "tz1QUMmgeZiPqULEiWDzoW6nB3P58HPy5UoH"];
   var GIVERS = [
     { id: "skllzarmy", name: "skllzrmy", handle: "skllzarmy", color: "#ff5f3f", word: "red", seller: ["tz1Qi77tcJn9foeHHP1QHj6UX1m1vLVLMbuY"], own: true, ask: "https://x.com/skllzarmy/status/2135462766467322288" },
-    /* only: these pieces and no others, by contract. tez: what the artist's asking, when it isn't quite free */
-    { id: "paraxenod", name: "Christina", handle: "paraxenod", color: "#b79bff", word: "violet", seller: ["tz1bYbSpByuVfVkdjkvHXYcM1UcuLiiuxa67"], only: { KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton: ["887828"] }, tez: "0.02" },
+    /* own: you ask the artist, and they send it. only: these pieces and no others, by contract. pics: the artist's fine with us showing them here */
+    { id: "paraxenod", name: "Christina", handle: "paraxenod", color: "#b79bff", word: "violet", seller: ["tz1bYbSpByuVfVkdjkvHXYcM1UcuLiiuxa67"], only: { KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton: ["887828"], KT1FZMoaaQvaHZERTag3uKBBrmEUi7Gu8Lnb: ["39"], KT1T1nFpCnX5aMfNcLXWmg2c1RXr3yzzDfg9: ["429"] }, own: true, pics: true, ask: "https://x.com/officenoun/status/2135602295228551453", how: "Reply to our post with the name of this piece and your .tez name, and Christina sends it to you herself. It's free that way." },
     { id: "nounsmoney", name: "Nouns Money", handle: "nounsmoneyxyz", color: "#ff9fb0", word: "pink", seller: OFFICE, sets: /^Nouns Money/ },
     { id: "office", name: "Office Noun", handle: "officenoun", color: "#ffb81f", word: "gold", seller: OFFICE }
   ];
-  var END = Date.parse("2026-12-26T00:00:00-08:00"), API = "https://data.objkt.com/v3/graphql", LOOM = "https://pointcast.xyz/api/loom", ROOM = "#lastchristmas", HIDE = ["m_134h393553"]; /* HIDE: taken down, or already up on the tree */
+  var END = Date.parse("2026-12-26T00:00:00-08:00"), API = "https://data.objkt.com/v3/graphql", LOOM = "https://pointcast.xyz/api/loom", ROOM = "#lastchristmas", HIDE = ["m_134h393553", "m_2m1u0g3s6l", "m_0w211n391g"]; /* HIDE: taken down, or already up on the tree */
   function rng(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
   function hash(s) { var h = 2166136261; for (var i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return h >>> 0; }
   /* four tiers, each a triangle with its top tucked under the one above. half the width at height y, both from 0 to 1 */
@@ -52,7 +52,7 @@
   }
   function load() {
     var free = pull('price:{_eq:"0"},amount_left:{_gt:"0"},seller_address:{_in:' + JSON.stringify(OFFICE) + "}"), by = {};
-    return Promise.all(GIVERS.filter(function (g) { return !(over && (g.own || g.tez)); }).map(function (g) {
+    return Promise.all(GIVERS.filter(function (g) { return !(over && g.own); }).map(function (g) {
       var p = g.only ? Promise.all(Object.keys(g.only).map(function (c) { return pull('amount_left:{_gt:"0"},seller_address:{_in:' + JSON.stringify(g.seller) + '},token:{fa_contract:{_eq:"' + c + '"},token_id:{_in:' + JSON.stringify(g.only[c]) + "}}"); })).then(function (a) { return [].concat.apply([], a); }) : g.own ? pull('amount_left:{_gt:"0"},seller_address:{_in:' + JSON.stringify(g.seller) + "},token:{creators:{creator_address:{_in:" + JSON.stringify(g.seller) + "}}}") : free.then(function (a) { return a.filter(function (t) { return g.sets ? g.sets.test(t.set) : true; }); });
       return p.catch(function () { return []; }).then(function (a) { by[g.id] = a; });
     })).then(function () { var l = lights(by); if (!l.length) throw 0; return l; });
@@ -83,11 +83,11 @@
   function open(i) {
     if (i < 0 || !P[i]) return; cur = i; hot = i; var l = L[P[i].k], g = G[l.g], url = "https://objkt.com/tokens/" + l.c + "/" + l.i, im = $("g-pic"), left = $("g-left"), go = $("g-go"), see = $("g-see");
     $("g-name").textContent = l.name; $("g-from").textContent = "from " + g.name; dlg.style.setProperty("--c", g.color); im.removeAttribute("src"); im.hidden = true; left.textContent = "";
-    if (g.own) { go.href = g.ask; go.textContent = "ask @" + g.handle + " for it"; left.textContent = "Reply to the post with a link to this piece and your .tez name."; see.hidden = false; see.href = url; } else { go.href = url; go.textContent = g.tez ? "it's " + g.tez + " tez, go and get it" : "it's free, go and get it"; left.textContent = "You collect it on objkt.com."; see.hidden = true; }
+    if (g.own) { go.href = g.ask; go.textContent = g.how ? "ask for it" : "ask @" + g.handle + " for it"; left.textContent = g.how || "Reply to the post with a link to this piece and your .tez name."; see.hidden = false; see.href = url; } else { go.href = url; go.textContent = "it's free, go and get it"; left.textContent = "You collect it on objkt.com."; see.hidden = true; }
     if (!dlg.open) dlg.showModal(); draw(performance.now());
     gql('{ token(where:{fa_contract:{_eq:"' + l.c + '"},token_id:{_eq:"' + l.i + '"}},limit:1){ display_uri thumbnail_uri mime } listing_active(where:{amount_left:{_gt:"0"},seller_address:{_in:' + JSON.stringify(g.seller) + '},token:{fa_contract:{_eq:"' + l.c + '"},token_id:{_eq:"' + l.i + '"}}}){ amount_left } }').then(function (d) {
       if (cur !== i) return; var n = (d.listing_active || []).reduce(function (a, x) { return a + x.amount_left; }, 0), t = (d.token || [])[0] || {}, u = picture(t.display_uri) || picture(t.thumbnail_uri);
-      if (!g.own) left.textContent = n ? NUM.format(n) + (n === 1 ? " copy" : " copies") + " left. You collect it on objkt.com." : "Somebody just took the last one. Try another light."; if (u && !g.own) { im.onload = function () { if (cur === i) im.hidden = false; }; im.onerror = function () { var o = u.replace("gateway.pinata.cloud", "ipfs.io"); if (im.src !== o && cur === i) im.src = o; }; im.src = u; im.alt = l.name; }
+      if (!g.own) left.textContent = n ? NUM.format(n) + (n === 1 ? " copy" : " copies") + " left. You collect it on objkt.com." : "Somebody just took the last one. Try another light."; if (u && (!g.own || g.pics)) { im.onload = function () { if (cur === i) im.hidden = false; }; im.onerror = function () { var o = u.replace("gateway.pinata.cloud", "ipfs.io"); if (im.src !== o && cur === i) im.src = o; }; im.src = u; im.alt = l.name; }
     }).catch(function () { });
   }
   function any() { if (P.length) open(Math.floor(Math.random() * P.length)); }
