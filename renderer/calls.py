@@ -616,6 +616,72 @@ def stopwatch(sec='35', n='34'):
     z = 14.5; s += [im('lightning-bolt', 'green', 'black', 1320 - 16 * z, 1640 - 32 * z, z)]
     s += [R(0, 1640, W, 360, INK), T(60, 1778, "the fastest we've timed.", 116, 700, CREAM, sp=-5), T(60, 1872, f"delivered. you're on line {n} of the phone book.", 60, 500, LB, sp=-1.8), sig(1540, 1940, SUN, 46)]
     return svg(''.join(s), W, H)
+def mug(x, y, k, c, n=None, ink=INK):
+    """one mug on a shelf, bottom left at x y"""
+    o = [f'<path d="M{x+72*k:.1f} {y-62*k:.1f}h10a{17*k:.1f} {17*k:.1f} 0 0 1 0 {34*k:.1f}h-10" fill="none" stroke="{c}" stroke-width="{10*k:.1f}"/>', rr(x, y - 84 * k, 76 * k, 84 * k, 10 * k, c)]
+    if n: o.append(T(x + 38 * k, y - 28 * k, str(n), 38 * k, 700, ink, 'middle', sp=-1 * k))
+    return ''.join(o)
+
+def mugs58():
+    """star home said we're not doing a rinse and repeat. fair's fair, we've made 58"""
+    C = ['#ff5f3f', '#ffb81f', '#79d3bd', '#8fb4ff', '#ff9fb0', '#b79bff', '#fbf8f0']
+    s = [R(0, 0, W, H, '#1c7a68'), T(52, 236, "we've made", 236, 700, CREAM, sp=-11.6), T(52, 452, '58 of these.', 236, 700, SUN, sp=-11.6)]
+    s += [R(40, 540, 1520, 1060, '#0f4a3e'), R(62, 562, 1476, 1016, '#145c4e')]
+    for r in range(6):
+        y = 712 + r * 168; s.append(R(62, y, 1476, 18, '#dd8a50')); s.append(R(62, y + 18, 1476, 8, '#96471f'))
+        for c in range(10):
+            i = r * 10 + c
+            if i < 58: s.append(mug(92 + c * 146, y, 1.12, C[(i * 3 + r) % 7], i + 1))
+    s += [R(0, 1640, W, 360, INK), T(60, 1778, "they're all on the shelf.", 116, 700, CREAM, sp=-5), T(60, 1872, 'every coin we made, with its address: officenoun.xyz/market', 54, 500, LB, sp=-1.6), sig(1540, 1942, SUN, 46)]
+    return svg(''.join(s), W, H)
+
+def flywheel():
+    """star home asked about buybacks, burns and the flywheel"""
+    s = [R(0, 0, W, H, '#ffb81f'), T(52, 236, 'the flywheel,', 236, 700, INK, sp=-11.6), T(52, 452, 'so far.', 236, 700, RED, sp=-11.6)]
+    cx, cy, r = 700, 1060, 470
+    s += [f'<path d="M{cx-260} 1600L{cx} {cy}L{cx+260} 1600" fill="none" stroke="#7a3a18" stroke-width="46" stroke-linejoin="round"/>', R(cx - 330, 1580, 660, 40, '#5a2a12'), f'<circle cx="{cx+14}" cy="{cy+20}" r="{r}" fill="none" stroke="#d9940f" stroke-width="58"/>', f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="none" stroke="{INK}" stroke-width="58"/>', f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="none" stroke="#33488f" stroke-width="22" stroke-dasharray="10 52"/>']
+    for k in range(12): a = k * math.pi / 6; s.append(f'<path d="M{cx} {cy}L{cx+(r-24)*math.cos(a):.1f} {cy+(r-24)*math.sin(a):.1f}" stroke="#d9940f" stroke-width="9"/>')
+    z = 19; s += [O(cx, cy, 34, INK), im('mouse', 'red', 'black', cx - 16 * z, cy + 416 - 32 * z, z)]
+    s += [f'<path d="M{cx+r-10} {cy-120}Q1330 {cy-160} 1352 {cy-330}" fill="none" stroke="{INK}" stroke-width="11"/>', O(1352, 690, 96, '#fff3c4'), O(1352, 690, 74, '#fffdf2'), rr(1312, 776, 80, 66, 10, '#8fb4ff'), R(1312, 796, 80, 8, INK), R(1312, 816, 80, 8, INK)]
+    for k in range(8): a = k * math.pi / 4; s.append(f'<path d="M{1352+122*math.cos(a):.0f} {690+122*math.sin(a):.0f}L{1352+168*math.cos(a):.0f} {690+168*math.sin(a):.0f}" stroke="{RED}" stroke-width="13" stroke-linecap="round"/>')
+    s += [R(0, 1640, W, 360, INK), T(60, 1778, 'it runs the hall light.', 124, 700, CREAM, sp=-5.4), T(60, 1872, 'buyback, burn, fees: not decided. nothing promised.', 58, 500, LB, sp=-1.8), sig(1540, 1942, SUN, 46)]
+    return svg(''.join(s), W, H)
+
+def tworooms(a=616, b=48, g=34):
+    """gene asked why one's at 200 and the other's at 2.8"""
+    a, b, g = int(a), int(b), int(g); s = [R(0, 0, W, H, '#ffeecb'), T(52, 236, "it's a", 236, 700, INK, sp=-11.6), T(52, 452, 'smaller room.', 236, 700, RED, sp=-11.6)]
+    s += [R(50, 556, 960, 1000, INK), R(70, 576, 920, 960, '#8fb4ff'), R(1090, 1096, 460, 460, INK), R(1110, 1116, 420, 420, '#b79bff')]
+    cols = 26; st = 33.6
+    for i in range(a): s.append(rr(96 + (i % cols) * st, 700 + (i // cols) * st, 24, 24, 5, INK))
+    for i in range(b): s.append(rr(1136 + (i % 8) * 47, 1240 + (i // 8) * 47, 34, 34, 7, SUN if i < g else INK))
+    s += [T(96, 662, f'office noun: {a} wallets', 62, 700, INK, sp=-2), T(1136, 1200, f'team moon: {b}', 52, 700, INK, sp=-1.6)]
+    z = 9.4; s += [im('moon', 'red', 'black', 1320 - 16 * z, 1096 - 32 * z, z), rr(1110, 640, 34, 34, 7, SUN), T(1164, 670, 'came for dinner', 48, 700, INK, sp=-1.4)]
+    s += [R(0, 1600, W, 400, INK), T(60, 1740, 'every square is a wallet.', 116, 700, CREAM, sp=-5), T(60, 1836, "counted 2:41 a.m. the moon itself is the same size either way.", 54, 500, LB, sp=-1.6), sig(1540, 1936, SUN, 46)]
+    return svg(''.join(s), W, H)
+
+def roundtwo():
+    """hakuna_matata asked if round two's a secret"""
+    s = [R(0, 0, W, H, '#ff9fb0'), T(52, 236, 'round two:', 236, 700, INK, sp=-11.6), T(52, 452, 'here it is.', 236, 700, RED, sp=-11.6)]
+    x, y, w, h = 130, 560, 900, 1060
+    s += [R(x + 18, y + 24, w, h, '#d9607a'), R(x, y, w, h, '#33488f'), R(x + 16, y + 16, w - 32, h - 16, '#3f57a8')]
+    for k, lab in enumerate(('round one', None)):
+        yy = y + 48; s += [rr(x + 48, yy, w - 96, 280, 12, '#33488f'), rr(x + 60, yy + 12, w - 120, 256, 8, '#4a63b8'), rr(x + w / 2 - 150, yy + 46, 300, 84, 6, PAPER), T(x + w / 2, yy + 106, 'round one', 56, 700, INK, 'middle', sp=-1.6), rr(x + w / 2 - 84, yy + 176, 168, 34, 12, '#ffeecb')] if k == 0 else []
+    yy = y + 370
+    s += [f'<path d="M{x+48} {yy+40}H{x+w-48}L{x+w+40} {yy+300}H{x-40}Z" fill="#0b1533"/>', f'<path d="M{x+84} {yy+58}H{x+w-84}L{x+w-6} {yy+282}H{x+6}Z" fill="#22305f"/>']
+    s += [f'<g transform="translate({x+w/2-60} {yy+168}) rotate(-24)" fill="none" stroke="#d5d7e1" stroke-width="13" stroke-linecap="round"><path d="M0 0h118a30 30 0 0 1 0 60h-138a44 44 0 0 1 0 -88h126"/></g>']
+    s += [rr(x - 54, yy + 296, w + 108, 330, 14, '#22305f'), rr(x - 40, yy + 310, w + 80, 302, 10, '#4a63b8'), rr(x + w / 2 - 170, yy + 350, 340, 94, 6, PAPER), T(x + w / 2, yy + 418, 'round two', 64, 700, RED, 'middle', sp=-1.9), rr(x + w / 2 - 94, yy + 506, 188, 38, 14, '#ffeecb')]
+    z = 14; s += [im('paperclip' if False else 'stapler', 'gold', 'black', 1330 - 16 * z, 1640 - 32 * z, z)]
+    s += [R(0, 1640, W, 360, INK), T(60, 1778, "it isn't a secret.", 124, 700, CREAM, sp=-5.4), T(60, 1872, "it's a drawer. there's a paperclip in it.", 60, 500, LB, sp=-1.8), sig(1540, 1942, SUN, 46)]
+    return svg(''.join(s), W, H)
+
+def mat():
+    """for anybody who says thank you"""
+    s = [R(0, 0, W, H, '#79d3bd'), T(52, 236, 'any time.', 250, 700, INK, sp=-12.4)]
+    s += [R(0, 1190, W, 470, '#96501f')] + [f'<path d="M{i} 1190L{(i-800)*1.7+800:.0f} 1660" stroke="#7a3a18" stroke-width="7"/>' for i in range(-200, 1801, 160)]
+    s += [R(330, 330, 940, 880, '#3a1a0a'), R(364, 364, 872, 846, '#c92c12'), R(384, 384, 832, 826, '#d9482c'), R(450, 450, 320, 330, '#c92c12'), R(830, 450, 320, 330, '#c92c12'), R(450, 850, 320, 290, '#c92c12'), R(830, 850, 320, 290, '#c92c12'), O(1166, 826, 34, '#c98a00'), O(1160, 818, 26, SUN), rr(720, 800, 160, 34, 8, '#c98a00')]
+    s += ['<path d="M196 1590L300 1290H1300L1404 1590Z" fill="#5a2a12"/>', '<path d="M180 1570L290 1280H1310L1420 1570Z" fill="#c9a463"/>', '<path d="M232 1540L320 1306H1280L1368 1540Z" fill="none" stroke="#7a5a20" stroke-width="10"/>', T(800, 1470, "you're welcome", 134, 700, '#43200e', 'middle', sp=-5)]
+    s += [R(0, 1660, W, 340, INK), T(60, 1796, 'wipe your feet.', 124, 700, CREAM, sp=-5.4), T(60, 1888, "the door's open all night.", 60, 500, LB, sp=-1.8), sig(1540, 1942, SUN, 46)]
+    return svg(''.join(s), W, H)
 PICN = '206'
 if __name__ == '__main__':
     a = sys.argv[1].split('|'); shoot([(globals()[a[0]](*a[1:]), W, H, '/tmp/cl.png')]); Image.open('/tmp/cl.png').convert('RGB').quantize(int(sys.argv[3]) if len(sys.argv) > 3 else 230, dither=0).save(sys.argv[2])
