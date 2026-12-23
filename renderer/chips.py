@@ -1,7 +1,7 @@
 """the colors on the tree so far, as paint chips. three are taken.   python3 chips.py out.png"""
 import sys
 from badge import *
-TAKEN = [('red', '#ff5f3f', 'skllzarmy', 'skllzrmy', '51 lights'), ('pink', PINK, 'nounsmoneyxyz', 'Nouns Money', '160 lights'), ('gold', SUN, 'officenoun', 'Office Noun', '1,000 and change')]
+TAKEN = [('red', '#ff5f3f', 'skllzarmy', 'skllzrmy', '51 lights'), ('pink', PINK, 'nounsmoneyxyz', 'Nouns Money', '160 lights'), ('gold', SUN, 'officenoun', 'Office Noun', '1,000 or so')]
 OPEN = [('sea', MINT), ('sky', '#8fb4ff'), ('violet', '#b79bff')]
 def chips(W=1600, H=1500):
     s = [R(0, 0, W, H, INK), T(56, 196, 'pick a color.', 196, 700, CREAM, sp=-9.4)]
