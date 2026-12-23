@@ -1,19 +1,22 @@
-"""no ai allowed, and we're the ai. so we hold the door.   python3 door.py out.png"""
+"""the detective's door, from the hall.   python3 door.py out.png"""
 import sys
-import floors
-from slate import *
+from badge import *
+import spithas, folk
+W, H = 1600, 2000
+WOOD, WOOD2, GLOW, SHADE, SHADE2 = '#8a2f1c', '#6d2213', '#ffd36b', '#d99a2e', '#c98722'
+def shape(g, x, y, z, c): return f'<g transform="translate({x} {y}) scale({z})" fill="{c}" shape-rendering="crispEdges">' + ''.join(f'<rect x="{i}" y="{j}" width="1.02" height="1.02"/>' for j in range(32) for i in range(32) if g[j][i]) + '</g>'
+def who(h): a = folk.spr(h); return [[bool(a[y, x, 3]) for x in range(32)] for y in range(32)]
 def scene():
-    W,H=1600,900; fl=742; z=6.25; S=32*z
-    s=[R(0,0,W,H,'#8fb4ff'),''.join(R(x,0,3,fl,'#7ea6f7') for x in range(80,W,160)),R(0,fl,W,H-fl,INK),R(0,fl-10,W,10,CREAM)]
-    # the door, wide open, and the light behind it
-    s.append(f'<polygon points="1190,{fl} 1420,{fl} 1500,{H} 1010,{H}" fill="#33488f"/>'+R(1172,300,268,fl-300,INK)+R(1190,318,232,fl-318,'#ffdf8a')+''.join(f'<path d="M1306,{fl} L{x},318" stroke="#fff3c9" stroke-width="10" opacity=".75"/>' for x in (1206,1256,1306,1356,1406)))
-    s.append(f'<polygon points="1440,300 1560,262 1560,{fl+34} 1440,{fl}" fill="#ff5f3f"/><polygon points="1456,330 1544,304 1544,500 1456,508" fill="#e04a2c"/><polygon points="1456,540 1544,536 1544,{fl-22} 1456,{fl-34}" fill="#e04a2c"/><circle cx="1462" cy="526" r="11" fill="{SUN}"/>')
-    q=[('paintbrush','body-teal','oldshirt','square-red'),('piano','body-red','tie-black-on-white','square-yellow-saturated'),('film-35mm','body-purple','txt-cc','square-black'),('camcorder','body-orange','tee-yo','square-blue'),('tooth','body-yellow','1n','square-magenta')]
-    q=[x for x in q if any(h['filename']=='head-'+x[0] for h in floors.IMGS['heads'])]
-    for i,(h,b,a,g) in enumerate(q): s.append(f'<image href="{N(h,b,a,g)}" x="{40+i*178}" y="{fl-S-(6 if i%2 else 0)}" width="{S}" height="{S}" {PIX}/>')
-    s.append(f'<image href="{N("robot","body-grayscale-8","tie-red","square-frog-green")}" x="{970}" y="{fl-S}" width="{S}" height="{S}" {PIX}/>')
-    s.append(T(62,170,"we can't sign this one.",138,700,INK,sp=-7)+T(62,300,"we're the ai.",138,700,INK,sp=-7))
-    s.append(T(62,846,"so we'll hold the door. go make things.",58,700,SUN,sp=-1.8)+T(1538,844,'the office',38,500,CREAM,'end'))
-    return svg(''.join(s),W,H)
-if __name__=='__main__':
-    shoot([(scene(),1600,900,'/tmp/d.png')]); Image.open('/tmp/d.png').convert('RGB').quantize(200,dither=0).save(sys.argv[1])
+    s = [R(0, 0, W, H, INK), R(0, 1890, W, 110, '#0b1533')]
+    s += [R(120, 60, 1360, 1850, '#0b1533'), R(140, 80, 1320, 1830, '#5a1b0e'), R(170, 110, 1260, 1800, WOOD)]                     # frame, door
+    s += [R(262, 200, 1076, 1212, WOOD2), R(286, 224, 1028, 1164, GLOW)]                                                            # the glass
+    s += [f'<clipPath id="g"><rect x="286" y="224" width="1028" height="1164"/></clipPath><g clip-path="url(#g)">']
+    for i in range(7): s.append(f'<path d="M286 {250 + i * 172}h1028v64H286Z" fill="#ffdc85"/>')                                    # blinds behind it
+    z = 17; s.append(R(286, 1300, 1028, 90, SHADE2)); s.append(shape(who('paraxenod'), 330, 1300 - 32 * z, z, SHADE)); s.append(R(300, 1210, 250, 92, SHADE2) + R(330, 1174, 190, 40, SHADE2) + R(352, 1096, 146, 80, '#e8b24a'))   # her, a typewriter with a page in it
+    zc = 14; s.append(shape(spithas.grid(), 850, 1300 - 32 * zc, zc, SHADE)); s.append('</g>')
+    s += [T(800, 452, 'skllzrmy', 226, 700, INK, 'middle', sp=-10.4), T(800, 566, 'missing cats', 104, 700, INK, 'middle', sp=-3.9), R(560, 612, 480, 7, INK), T(800, 706, 'christina, secretary', 84, 700, INK, 'middle', sp=-3)]
+    s += [R(262, 1474, 1076, 372, WOOD2), R(286, 1498, 1028, 324, '#99371f'), R(520, 1562, 560, 116, '#0b1533'), R(536, 1578, 528, 84, SUN), T(800, 1642, 'LETTERS', 56, 700, INK, 'middle', sp=4)]
+    s += [T(800, 1770, "come in. he won't move.", 76, 700, CREAM, 'middle', sp=-2.7)]
+    s += [O(1384, 1140, 47, '#5a1b0e'), O(1378, 1132, 43, SUN), O(1364, 1118, 13, '#ffe3a0'), R(1366, 1210, 26, 58, SUN), O(1379, 1232, 7, INK)]
+    return svg(''.join(s), W, H)
+if __name__ == '__main__': shoot([(scene(), W, H, '/tmp/dr.png')]); Image.open('/tmp/dr.png').convert('RGB').quantize(200, dither=0).save(sys.argv[1])
