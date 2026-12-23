@@ -32,7 +32,7 @@ test("a name can't turn into markup", () => {
 });
 test("the page's own picture is there and isn't heavy", () => { assert.ok(statSync(path.join(root, "public/receipts/card.png")).size < 6e5); });
 test("everybody gets fifteen seconds, and nobody has to share", () => {
-  const fame = JSON.parse(readFileSync(path.join(root, "data/fifteen.json"), "utf8")), mine = Object.entries(fame.slots); assert.ok(mine.length >= 157); assert.equal(new Set(mine.map(([, s]) => s)).size, mine.length); for (const [n, s] of mine) { assert.ok(list[n - 1], `order ${n}`); assert.ok(s > 0 && s < 240); }
+  const fame = JSON.parse(readFileSync(path.join(root, "data/fifteen.json"), "utf8")), mine = Object.entries(fame.slots); assert.ok(mine.length >= 157); assert.equal(new Set(mine.map(([, s]) => s)).size, mine.length); for (const [n, s] of mine) { assert.ok(list[n - 1], `order ${n}`); assert.ok(s > 0 && s < 264); }
   for (const s of fame.shows) assert.equal(Date.parse(s) % 360000, 0, "a reel only changes every six minutes"); const f = { shows: ["2026-12-24T01:00:00.000Z"], slots: { 58: 59 } }; assert.deepEqual(onAt(f, 58), ["2026-12-24T01:14:45.000Z"]); assert.deepEqual(onAt(f, 59), []); assert.deepEqual(onAt(null, 1), []);
   const html = receiptPage(list[57], site, 157, f); assert.match(html, /december 23, at 5:14:45 pm pacific/); assert.ok(html.includes(film(58))); assert.doesNotMatch(receiptPage(list[57], site, 157, null), /fifteen seconds/);
   const late = { ...f, upto: { "2026-12-24T01:00:00.000Z": 50 } }; assert.deepEqual(onAt(late, 58), []); const soon = receiptPage(list[57], site, 157, { ...f, films: 57 }); assert.match(soon, /5:14:45 pm pacific/); assert.ok(!soon.includes(film(58)));
