@@ -14,4 +14,5 @@ import r16 from "./r16.js";
 import r17 from "./r17.js";
 import r18 from "./r18.js";
 import r19 from "./r19.js";
-export default { 5: r5, 6: r6, 7: r7, 8: r8, 9: r9, 10: r10, 11: r11, 12: r12, 13: r13, 14: r14, 15: r15, 16: r16, 17: r17, 18: r18, 19: r19 };
+import r20 from "./r20.js";
+export default { 5: r5, 6: r6, 7: r7, 8: r8, 9: r9, 10: r10, 11: r11, 12: r12, 13: r13, 14: r14, 15: r15, 16: r16, 17: r17, 18: r18, 19: r19, 20: r20 };

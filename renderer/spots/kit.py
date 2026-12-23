@@ -31,7 +31,7 @@ def cast(head, body, acc, gl, z):
     return Over(cv2.resize(a, (32 * z, 32 * z), interpolation=cv2.INTER_NEAREST))
 class Spot:
     def __init__(s, name):
-        s.name, s.m = name, importlib.import_module(name); s.out = f'/tmp/spots/{name}'; os.makedirs(s.out + '/pl', exist_ok=True); s.jobs = []; s.record()
+        s.name, s.m = name, importlib.import_module(name); globals()['LEN'] = getattr(s.m, 'LENGTH', 30); s.out = f'/tmp/spots/{name}'; os.makedirs(s.out + '/pl', exist_ok=True); s.jobs = []; s.record()
         t = s.m.LEAD; s.span = []
         for shot, who, say, gap in s.m.SAY: d = sf.info(s.path(who, say)).duration; s.span.append((t, t + d)); t += d + gap
         s.shots = []

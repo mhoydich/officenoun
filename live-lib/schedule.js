@@ -42,5 +42,6 @@ export default [
   { at: "12:12", reel: 18, on: "2026-12-23" },
   { at: "12:18", reel: 19, on: "2026-12-23" },
   { at: "12:24", reel: 9, on: "2026-12-23" }, /* the art hour, until the afternoon show */
+  { at: "13:00", reel: 20, on: "2026-12-23" }, /* the one o'clock commercials: six minutes of nothing else, round and round until the evening */
   { at: "00:00", reel: 9, on: "2026-12-24" }, /* was the boxed lunch show. put 7 back once the wallet is sending again */
 ];
