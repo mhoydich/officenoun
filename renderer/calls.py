@@ -358,6 +358,16 @@ def arton():
     s += [O(bx + 120, by + bh - 62, 30, CREAM), O(bx + 210, by + bh - 62, 30, CREAM)] + [R(bx + 300 + i * 44, by + bh - 86, 22, 48, '#5a2a12') for i in range(20)]
     s += [R(0, 1640, W, 360, INK), R(0, 1628, W, 14, '#ffeecb'), T(60, 1770, 'on now, till four.', 116, 700, CREAM, sp=-5), T(60, 1930, 'officenoun.xyz/live', 60, 700, SUN, sp=-1.8), sig(1540, 1930, CREAM, 46)]
     return svg(''.join(s), W, H)
+def guestchair():
+    """NO.12 put in a word for us"""
+    s = [R(0, 0, W, H, '#b79bff'), T(52, 236, 'we kept', 250, 700, INK, sp=-12.4), T(52, 452, 'a chair.', 250, 700, RED, sp=-12.4), R(0, 1560, W, 440, INK), R(0, 1536, W, 28, '#ffeecb')]
+    cx = 800; g = '<g transform="translate(0 60)">'
+    s += [g, f'<path d="M{cx-190} 1210L{cx-226} 1486M{cx+190} 1210L{cx+226} 1486" stroke="#5a2a12" stroke-width="30" stroke-linecap="round"/>', f'<path d="M{cx-150} 1210L{cx-160} 1478M{cx+150} 1210L{cx+160} 1478" stroke="#43200e" stroke-width="22" stroke-linecap="round"/>']
+    s += [rr(cx - 214, 560, 428, 640, 60, '#7a3a18'), rr(cx - 184, 590, 368, 580, 44, '#1c7a68'), rr(cx - 236, 1164, 472, 84, 42, '#7a3a18'), rr(cx - 222, 1140, 444, 74, 37, '#79d3bd')]
+    s += [f'<g transform="rotate(-3 {cx} 830)">{R(cx-196+8, 740+10, 392, 200, "#0b3a30")}{R(cx-196, 740, 392, 200, PAPER)}{T(cx, 812, "reserved", 42, 500, "#8a836f", "middle", sp=-1)}{T(cx, 890, "NO.12's guest", 58, 700, INK, "middle", sp=-1.8)}</g>', O(cx, 746, 11, '#c92c12'), '</g>']
+    for h, b, gl, x, z in (('briefcase' if False else 'mug', 'red', 'black', 190, 11.4), ('laptop', 'gold', 'red', 1420, 11.4)): s.append(im(h, b, gl, x - 16 * z, 1538 - 32 * z, z))
+    s += [zh(60, 1716, '椅子留着了，咖啡也热着。', 92, 900, CREAM), T(60, 1800, "the coffee's on either way.", 62, 500, LB, sp=-1.9), sig(1540, 1930, SUN, 46)]
+    return svg(''.join(s), W, H)
 PICN = '206'
 if __name__ == '__main__':
     shoot([(globals()[sys.argv[1]](), W, H, '/tmp/cl.png')]); Image.open('/tmp/cl.png').convert('RGB').quantize(int(sys.argv[3]) if len(sys.argv) > 3 else 230, dither=0).save(sys.argv[2])
