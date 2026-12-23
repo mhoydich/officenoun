@@ -358,6 +358,7 @@ P.update({
 260: ("Daniel", "you asked twice, to be sure. we're sure."),
 261: ("Rayn Jordy", "an address, and nothing else. we like somebody who travels light."),
 262: ("Boo yoong Ess pree", "you said, here. so were we."),
+263: ("Now ra, Nova", "a nova, on a night with a full moon. busy sky."),
 })
 W.update({n: t for n, t in {
 234: "you asked at 6:19 in the morning, and nobody could see you until eleven. we sent a bat. he's used to it.",
