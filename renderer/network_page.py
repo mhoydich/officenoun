@@ -46,7 +46,7 @@ page = f'''<!doctype html>
 </html>
 '''
 open(f'{OUT}/index.html', 'w').write(page)
-c = f'<rect width="1200" height="630" fill="{PAPER}"/><g transform="translate(330 -362) scale(.635)">{inner()}</g><rect width="470" height="630" fill="{PAPER}"/>' + T(46, 200, 'the', 150, 700, INK, sp=-8) + T(46, 330, 'network.', 122, 700, INK, sp=-6) + T(52, 404, '4 lines, 28 stops,', 44, 500, INK) + T(52, 456, '17 riders, 1 empty seat.', 44, 500, INK) + T(50, 574, 'officenoun.xyz/network', 42, 700, RED, sp=-1)
+c = f'<rect width="1200" height="630" fill="{PAPER}"/><g transform="translate(330 -362) scale(.635)">{inner()}</g><rect width="652" height="630" fill="{PAPER}"/>' + T(44, 206, 'the', 150, 700, INK, sp=-8) + T(44, 340, 'network.', 146, 700, INK, sp=-8) + T(52, 416, '4 lines, 28 stops,', 44, 500, INK) + T(52, 468, '17 riders, 1 empty seat.', 44, 500, INK) + T(50, 574, 'officenoun.xyz/network', 42, 700, RED, sp=-1)
 shoot([(poster(), 1600, 2000, '/tmp/net.png'), (svg(c, 1200, 630), 1200, 630, '/tmp/netcard.png')])
 sheet = Image.new('RGBA', (32 * len(RIDERS), 32), (0, 0, 0, 0))
 for i, n in enumerate(RIDERS): sheet.paste(Image.fromarray(spr(n)[:, :, [2, 1, 0, 3]]), (i * 32, 0))
