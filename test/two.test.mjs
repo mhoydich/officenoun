@@ -26,6 +26,7 @@ test("the post tags both people, names one stop on the network, and carries the 
   const t = await load(), p = t.post(1, "mike", "@ann", "https://x.com/bob", "drum");
   assert.equal(p, "telling two people: @ann and @bob.\n\none drum, for the whole internet. hit it and everybody hears.\n\nhttps://pointcast.xyz/two/2.mike.ann.bob.drum");
   assert.match(t.post(3, "", "ann", "@bob", "network"), /^telling two people: ann and @bob\./); assert.ok(t.post(3, "", "ann", "@bob", "network").endsWith("pointcast.xyz/two/4..ann.bob.network")); assert.match(t.post(1, "", "", "", "network"), /@______ and @______/);
+  const one = t.post(1, "paraxenod", "", "@FFMEC2", "band"); assert.match(one, /^telling @FFMEC2\. one seat left\./); assert.ok(one.endsWith("https://officenoun.xyz/two/#2.paraxenod.FFMEC2..band"), one); assert.equal(t.read(one.split("#")[1]).name, "FFMEC2"); assert.equal(t.read(one.split("#")[1]).other, "");
   assert.equal(t.read("#2.mike.ann.bob.map").about, "network"); assert.ok(t.link(2, "mike", "Dr. O'Neil (ret)").endsWith("Dr%2E%20O%27Neil%20%28ret%29"));
   assert.equal(new Set(t.STOPS.map((s) => s[0])).size, t.STOPS.length);
   for (const [k, , line, href] of t.STOPS) { assert.match(k, /^[a-z]+$/); assert.match(href, /^https:\/\/(officenoun|pointcast|elsegundo|nounsmoney)\.xyz\//); assert.ok(!/coin|token|\$/.test(line), line); const n = t.post(29, "x".repeat(24), "@" + "a".repeat(15), "@" + "b".repeat(15), k); assert.ok(n.replace(/https:\S+/, "x".repeat(23)).length <= 280, k); }
