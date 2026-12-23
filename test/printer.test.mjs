@@ -23,7 +23,7 @@ test("a name is all it takes, and the same name always gets the same card", () =
 });
 test("a card fits in a link and comes out the same", () => {
   for (const [i, name] of NAMES.entries()) for (const x of [{}, { title: "dean of soup. and salad", line: "a.b/c?d=e#f" }]) { const c = C.make({ name, stock: C.STOCKS[i][0], ...x }), k = C.keyOf(c); assert.match(k, /^[A-Za-z0-9%_.-]+$/); assert.deepEqual(C.make(C.parse("#" + k)), c); }
-  assert.equal(C.keyOf(C.make({ name: "ana", stock: "bank" })), "ana...4"); for (const bad of ["", "#", "ana", "ana...x", "...1", "%zz...1", "a.b.c.d.e"]) assert.equal(C.parse(bad), null, bad);
+  assert.equal(C.keyOf(C.make({ name: "ana", stock: "bank" })), "ana.-.-.4"); for (const bad of ["", "#", "ana", "ana.-.-.x", "-.-.-.1", "%zz...1", "a.b.c.d.e"]) assert.equal(C.parse(bad), null, bad);
 });
 test("what somebody types can't turn into markup", async () => {
   const s = C.card(C.make({ name: '<img src=x onerror="a()">', title: "</text><script>", line: "a & b", stock: "memo" }), await art("x")); assert.doesNotMatch(s, /<img|<script|onerror="/); assert.match(s, /a &amp; b/);
