@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>The fishbowl · Office Noun</title>
+<meta name="description" content="Drop your business card in the bowl. Every day at noon we hold a drawing. The winner gets a drawing.">
+<meta property="og:title" content="drop your card in the fishbowl.">
+<meta property="og:description" content="every day at noon we hold a drawing. the winner gets a drawing.">
+<meta property="og:image" content="https://officenoun.xyz/fishbowl/card.jpg">
+<meta property="og:image:alt" content="A glass bowl full of business cards on a front desk, with a sign: drop your card, win a drawing. Beside it stands a Noun whose head is a fishbowl too.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../printer/printer.css"><link rel="stylesheet" href="fishbowl.css">
+</head>
+<body>
+<header><a href="/">office noun</a><a href="/printer/">the card printer</a></header>
+<main>
+  <div class="top"><h1>the fishbowl.</h1><p id="lead">Drop your card in. Every day at noon we hold a drawing. The winner gets a drawing.</p></div>
+  <section class="works">
+    <div class="front">
+      <div class="counter"><svg id="fish" viewBox="0 0 32 32" shape-rendering="crispEdges" role="img" aria-label="A Noun in a red tie. His head is a goldfish bowl, with the goldfish in it."></svg><div class="glass"><svg id="bowl" viewBox="0 0 800 800" role="img" aria-label="A glass bowl of business cards"></svg><div id="fall" aria-hidden="true"></div></div></div>
+      <div class="desk"></div>
+      <p class="spare">The bowl's his spare.</p>
+    </div>
+    <div class="form">
+      <p id="next" class="next" role="status"></p>
+      <form id="f" autocomplete="off" novalidate>
+        <label for="name">Your name</label><input id="name" maxlength="34" placeholder="ana, or @ana" autocapitalize="words" spellcheck="false">
+        <label for="title">What you do</label><div class="row"><input id="title" maxlength="44" spellcheck="false"><button type="button" id="again" class="b2">another one</button></div>
+        <label for="line">Your @ on X, if you'd like us to tag you</label><input id="line" maxlength="40" placeholder="@ana" autocapitalize="off" spellcheck="false">
+        <fieldset><legend>Card stock: <span id="note"></span></legend><div id="stocks"></div></fieldset>
+        <button id="go">drop it in</button><p id="msg" role="alert"></p>
+      </form>
+      <div id="mine" hidden></div>
+    </div>
+  </section>
+  <section class="small" id="out"><h2>What came out</h2><div id="pulled"></div></section>
+  <section class="small"><h2>The small print</h2>
+    <p>If your card comes out, we draw your Noun doing the job on it. The drawing goes up here and on X. If there's an @ on your card, we'll tag you.</p>
+    <p>Nobody here picks. At noon Pacific we take the first block on Tezos, turn its hash into a number, and divide by how many cards are in the bowl. What's left over is the card. <span id="sum"></span></p>
+    <p>One card each. It stays in until it comes out or you take it back. The bowl's public: your card goes on the <a href="https://pointcast.xyz/loom?to=%23fishbowl">Loom</a>, our message board, and anybody can read it there. So no phone numbers.</p>
+    <p>There's nothing to buy, and a drawing is all you can win. The last one's at noon on December 31. The twelve cards at the bottom are ours, and staff can't win.</p>
+  </section>
+</main>
+<footer>cc0. official Nouns art, not affiliated with Nouns DAO.</footer>
+<script src="../billion/data.js"></script><script type="module" src="fishbowl.js"></script>
+</body>
+</html>

@@ -37,6 +37,7 @@ $("f").addEventListener("submit", async (e) => {
 /* pointcast.xyz draws this one card for the link's picture, then sends people back here */
 const link = () => "https://pointcast.xyz/printer/" + keyOf(done);
 $("x").onclick = () => open("https://x.com/intent/post?text=" + encodeURIComponent("i have a card now.\n\n" + done.title + ", " + done.line + ".\n\n" + link()), "_blank", "noopener");
+$("bowl").onclick = () => { location.href = "../fishbowl/#" + keyOf(done); };
 $("link").onclick = async () => { try { await navigator.clipboard.writeText(link()); $("said").textContent = "Copied. Send it to somebody."; } catch { $("said").textContent = link(); } };
 $("sheet").onclick = () => { const a = card(done, art), b = card(done, art, "back"), page = (s) => `<div class="page">${s.repeat(10)}</div>`; $("ten").innerHTML = page(a) + page(b); print(); };
 
