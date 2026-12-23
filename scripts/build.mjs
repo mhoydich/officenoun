@@ -5,6 +5,7 @@ import { createCanvas, svgToGrid } from "./png.mjs";
 import { renderCharterPage, renderDeskPage, renderHomeDeskCallout } from "./desk-pages.mjs";
 import { buildDiscovery } from "./discovery.mjs";
 import { buildReceipts } from "./receipts.mjs";
+import { buildWire } from "./wire.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const readoutsDir = path.join(root, "readouts");
@@ -508,6 +509,7 @@ await cp(publicDir, distDir, { recursive: true });
 await writeFile(path.join(root, "index.html"), renderPage("./public", "./public/kit/index.html", "./public/today/index.html", "./public/org/index.html", "./public/dao/index.html", "./public/dashboard/index.html", "./public/badge/index.html", "./public/desk/index.html"));
 await writeFile(path.join(distDir, "index.html"), renderPage(".", "./kit/", "./today/", "./org/", "./dao/", "./dashboard/", "./badge/", "./desk/"));
 await buildReceipts(root, distDir, config.siteUrl);
+await buildWire(root, distDir, config.siteUrl);
 await buildDiscovery(distDir, config.siteUrl);
 
 console.log(`Day ${today}: ${noun.description}.`);

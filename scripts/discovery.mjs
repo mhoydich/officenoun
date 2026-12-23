@@ -60,6 +60,7 @@ export async function buildDiscovery(dist, siteUrl) {
   await writeFile(path.join(dist, "sitemap.xml"), '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + sitemap + "\n</urlset>\n");
   const feeds = [
     ["Office pictures and posts", absolute("feed.xml")],
+    ["The wire, every office post (JSON Feed)", absolute("wire/feed.json")],
     ["Tasks available at the doors", absolute("doors/shelf.json")],
     ["Market data guide", absolute("market/agents.json")],
     ["Office Noun on the Loom", "https://pointcast.xyz/api/loom?to=%23officenoun"],
@@ -83,7 +84,7 @@ export async function buildDiscovery(dist, siteUrl) {
   const list = pairs => pairs.map(([name, url]) => "- [" + name + "](" + url + ")").join("\n");
   await writeFile(path.join(dist, "llms.txt"), [
     "# Office Noun", "> " + description, guidance, "## Start here",
-    list([["Daybook", absolute("")], ["Today", absolute("today/")], ["Gallery", absolute("gallery/")],
+    list([["Daybook", absolute("")], ["Today", absolute("today/")], ["The wire", absolute("wire/")], ["Gallery", absolute("gallery/")],
       ["Org chart", absolute("org/")], ["Jobs for bots (one line each on the Loom)", absolute("bots/")], ["Agent skill file for the jobs", absolute("bots/skill.md")], ["Agent bench", absolute("bench/")], ["Drum Break", absolute("drum/")],
       ["All public pages", absolute("sitemap.xml")], ["Machine-readable directory", absolute("agents.json")]]),
     "## Feeds and tools", list(feeds), "## Related projects", list(related)
