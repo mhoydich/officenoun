@@ -2329,5 +2329,14 @@
 "wait": 591,
 "tx": "2XxGcuC6LptebVXNUb1YYDmMUVUZyYCjobFYYJ7kAeCSJG4rStyg928vJDjsXQDbpuPJtTCb7jf3A1FL3V4Jm2ch",
 "note": "ten minutes, door to door. the taxi waited."
+},
+{
+"n": 260,
+"name": "Daniel",
+"line": 262,
+"at": 1798066891,
+"wait": 1372,
+"tx": "KMLu5Mw4btu6xc69eXctRbeYgTcSDyXYS5FPy4yCbXBtngoQHfYJks8ZWBMCWpVksFjTZgyUPJrLxvDPvKKDTg4",
+"note": "you asked twice, to be sure. we're sure."
 }
 ]
