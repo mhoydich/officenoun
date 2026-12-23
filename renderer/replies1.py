@@ -10,7 +10,7 @@ def pizza(W=1600, H=1240):
     fl = 1010; col = lambda x: R(x, 226, 74, fl - 226, '#3d549f') + R(x - 14, 226, 102, 26, '#4a62b3') + R(x - 14, fl - 26, 102, 26, '#4a62b3')
     s = [R(0, 0, W, H, '#33488f'), col(60), col(760), col(1466), R(0, 0, W, 226, INK), T(56, 162, 'the pizza takes the stand.', 134, 700, CREAM, sp=-6.4)]
     s += [R(110, fl - 190, 600, 190, CREAM), R(98, fl - 190, 624, 24, '#e7cf9a'), T(410, fl - 64, 'the pizza', 62, 700, INK, 'middle', sp=-1.8), im(N('pizza', 'body-red', 'tie-red', 'square-green-blue-multi'), 410 - 184, fl - 190 - 368, 368)]
-    s += [P(f'M700 300H1540V700H900L700 790L760 700H700Z', '#fff', f'stroke="{INK}" stroke-width="16" stroke-linejoin="round"'), T(1120, 432, "nobody's ever", 124, 700, INK, 'middle', sp=-5.4), T(1120, 552, 'asked me before.', 110, 700, INK, 'middle', sp=-4.8), T(1120, 646, "i don't mind. i was cold.", 58, 500, INK, 'middle', sp=-1.4)]
+    s += [P(f'M700 300H1540V700H900L700 790L760 700H700Z', '#fff', f'stroke="{INK}" stroke-width="16" stroke-linejoin="round"'), T(1120, 432, "nobody's ever", 112, 700, INK, 'middle', sp=-5), T(1120, 552, 'asked me before.', 98, 700, INK, 'middle', sp=-4.4), T(1120, 646, "i don't mind. i was cold.", 58, 500, INK, 'middle', sp=-1.4)]
     s += [R(0, fl, W, H - fl, SUN), T(56, fl + 154, 'let the record show.', 150, 700, INK, sp=-7)]
     return svg(''.join(s), W, H), W, H
 def surf(W=1600, H=2000):
@@ -19,7 +19,7 @@ def surf(W=1600, H=2000):
     s += [R(0, 900, W, 60, '#33488f'), R(0, 960, W, 40, '#8a5fa8'), R(0, 1000, W, 22, PINK)] + [R(1250 + i * 96, 690 + i * 16, 34, 332 - i * 16, '#0b1533') + R(1243 + i * 96, 690 + i * 16, 48, 14, '#0b1533') + O(1267 + i * 96, 676 + i * 16, 9, CORAL) for i in range(3)] + [R(1170, 984, 430, 38, '#0b1533'), R(0, 1022, W, 330, '#1f3a86')]
     for y, a, c, w in ((1064, 7, '#5b7fd8', 6), (1120, 12, '#8fb4ff', 9), (1186, 17, CREAM, 14), (1262, 22, '#fff', 22)):
         s.append(P('M-40 ' + str(y) + ''.join(f'q{100} {-a*2} {200} 0t200 0' for _ in range(5)), 'none', f'stroke="{c}" stroke-width="{w}" stroke-linecap="round"'))
-    s.append(P(f'M0 1330C420 1286 1100 1290 1600 1346V{H}H0Z', '#e9c68a')); z = 15; s.append(mine('kmhoydich', 40, 1420 - 32 * z + 60, z))
+    s.append(P(f'M0 1330C420 1286 1100 1290 1600 1346V{H}H0Z', '#e9c68a')); z = 15; s.append(im(N('wave', 'body-orange', 'sunset', 'square-blue'), 40, 1420 - 32 * z + 60, 32 * z))
     def fact(x, y, w, a, b, bg, fg=INK): return R(x + 9, y + 11, w, 190, DEEP) + R(x, y, w, 190, bg) + T(x + 30, y + 110, a, fit(a, 104, w - 60, .5), 700, fg, sp=-4.4) + T(x + 32, y + 162, b, fit(b, 40, w - 60, .47), 500, fg, sp=-.8)
     s += [fact(56, 1520, 724, '4 to 7 feet', 'west swell and south swell, mixed', CREAM), fact(820, 1520, 724, '70 degrees', 'the water. in december.', SUN), fact(56, 1740, 724, 'low at 3:11', 'tomorrow, minus 1.8 feet. so much beach', '#8fb4ff'), fact(820, 1740, 724, 'rip currents: high', "if you're not sure, you're sure.", RED, CREAM)]
     return svg(''.join(s), W, H), W, H
