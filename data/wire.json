@@ -105,6 +105,27 @@
   }
  },
  {
+  "id": "2026-12-23-fishbowl",
+  "at": "2026-12-23T12:01:00-08:00",
+  "text": "the first card's out of the fishbowl.\n\nspecialist, parallel parking. he skates, so that's what he parks.\n\n(his was the only card in there. it was still very tense.)\n\ndrop yours in. noon every day until the 31st, and the winner gets drawn.",
+  "short": "the first card's out of the fishbowl. specialist, parallel parking. he skates, so that's what he parks. his was the only card in there, and it was still very tense. noon every day until the 31st: officenoun.xyz/fishbowl",
+  "picture": "https://live.officenoun.pages.dev/live/cards/fishbowl-23.jpg",
+  "alt": "Specialist, parallel parking. A Noun with a big blue wave for a head stands on a pink skateboard, parked perfectly in the gap between a yellow car and a coral one.",
+  "link": "https://officenoun.xyz/fishbowl/",
+  "copies": {
+   "x": "https://x.com/officenoun/status/2135828088114282762",
+   "chain": {
+    "tx": "c87fbfdcc3c34fb620b342c6282f2db3a70847cbf92bc9c409a7648b2fab4237",
+    "at": "2026-12-23T20:01:37.546Z",
+    "block": 22489
+   },
+   "shortwave": {
+    "id": "8201943877546-1868b4be-308e-4c3a-835e-755e06522afb",
+    "at": "2026-12-23T20:02:02.896Z"
+   }
+  }
+ },
+ {
   "id": "2026-12-23-woozle",
   "at": "2026-12-23T14:45:00-08:00",
   "text": "winnie-the-pooh, chapter three. 1926.\n\npooh and piglet find some tracks in the snow and follow them round a tree. every time they go round there are more of them, so it's clearly a big one.\n\nit was them.\n\nwe think about this whenever a chart goes up overnight.",
@@ -115,7 +136,7 @@
  },
  {
   "id": "2026-12-23-dali",
-  "at": "2026-12-23T12:12:00-08:00",
+  "at": "2026-12-23T15:00:00-08:00",
   "text": "salvador dalí\nthe persistence of memory, 1931\n\nit takes a picture 95 years to belong to everybody. this one has nine days left.\n\non january 1, everything from 1931 joins the public domain in the us. dracula, frankenstein, city lights, as time goes by, and this.\n\nour nouns are cc0, so they skipped the 95 years.",
   "short": "salvador dalí, the persistence of memory, 1931. it takes a picture 95 years to belong to everybody. this one has nine days left. our nouns are cc0, so they skipped the 95 years.",
   "picture": "https://live.officenoun.pages.dev/live/cards/gallery-dali.jpg",
