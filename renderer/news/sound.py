@@ -30,7 +30,13 @@ def theme(t0, full=True):
     for k, (at, ms) in enumerate(((4.5, (62, 69, 74)), (4.75, (65, 72, 77)), (5.25, (67, 74, 79)), (5.75, (62, 69, 74, 81)))): brass(t0 + at, ms, .28 if k < 3 else 1.7, .08)
     for i, m in enumerate((38, 38, 41, 43, 45, 38, 38, 38, 38, 41, 43, 38)): bass(t0 + .5 + i * .5, m, .3)
     for i in range(12): kick(t0 + .5 + i * .5, .22 if i % 2 else .3)
+# it's a holiday special, so there are sleigh bells
+def jingle(t, g=.03, p=0.): put(t, sum(tone(f, .0008, .11, k=5.5) * a for f, a in ((5230, 1), (6340, .8), (7480, .6), (8810, .4))), g, p)
 theme(0); theme(DONE + .3)
+for t0, d in ((0, 7.4), (DONE + .3, 13)):
+    for i in range(int(d / .25)): jingle(t0 + .5 + i * .25, .03 if i % 2 == 0 else .014, .3 * (-1) ** (i // 2))
+for i, l in enumerate(LINES):  # and the microwave
+    if l[0] == 'desk:dinner' and LINES[i - 1][0] != l[0]: put(SPAN[i][0] - .46, tone(2093, .002, 1.5, k=5), .11, .1); put(SPAN[i][0] - .46, tone(4186, .002, .8, k=6), .035, .1)
 t = DONE + 7
 while t < T - 3: [bell(t + i * .3, m, .05, 1.8, (-.4, .4)[i % 2]) for i, m in enumerate((74, 78, 81, 86, 81, 78))]; bass(t, 38, .16, .8); pad(t, (50, 57, 62, 66), 2.4, .02); t += 2.4
 # every room has its own quiet

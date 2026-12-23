@@ -34,7 +34,7 @@ def timeline(open_=8.0, close=14.0):
     dur = []
     for _, who, say, *_ in LINES: i = sf.info(path(who, say)); dur.append(i.frames / i.samplerate)
     gap = [l[4] for l in LINES]; cut = [.55 if i and LINES[i][0].split(':')[0] != LINES[i - 1][0].split(':')[0] else .18 if i and LINES[i][0] != LINES[i - 1][0] else 0 for i in range(len(LINES))]
-    hold = sum(-g for g in gap if g < 0); room = T - open_ - close - sum(dur) - sum(cut) - hold; free = sum(g for g in gap if g > 0); k = min(1.7, room / free); assert k > .45, ('too long by', -room + .45 * free); t, out = open_, []
+    hold = sum(-g for g in gap if g < 0); room = T - open_ - close - sum(dur) - sum(cut) - hold; free = sum(g for g in gap if g > 0); k = min(2.0, room / free); assert k > .45, ('too long by', -room + .45 * free); t, out = open_, []
     for i, l in enumerate(LINES): t += cut[i]; out.append((t, t + dur[i])); t += dur[i] + (gap[i] * k if gap[i] > 0 else -gap[i])
     return out, t, k
 SPAN, DONE, STRETCH = timeline()
@@ -121,8 +121,9 @@ def sets():
         sand.on(im, 0, 0); surf.on(im, 74, 204 - 9 * hop)
         if arg in FACT: FACT[arg].on(im, 470 + 800 * ease(clip(1 - at / .35)), 40)
         return im
-    S['beach'] = b; win = solid('window'); frame = Over('frame'); hat = png('hat')
+    S['beach'] = b; OUTW = {k: solid(v) for k, v in (('out', 'win_a'), ('birds', 'win_b')) if os.path.exists(f'/tmp/news/pl/{v}.png')}; win = solid('window'); frame = Over('frame'); hat = png('hat')
     def w(t, hop, arg, at, ln):
+        if arg in OUTW: im = OUTW[arg].copy(); cloud.on(im, 86, 182 - 9 * hop); return im
         im = win.copy()
         for q in range(9):
             x = (q * 137 + t * 620 * (1 + q % 3 * .3)) % 1100 + 380; y = 80 + (q * 83) % 270; cv2.line(im, (int(x), y), (int(x) - 90, y + 6), bgr('#4a62b3'), 3, cv2.LINE_AA)
@@ -143,10 +144,11 @@ def sets():
             k = ease(clip((at - 2.6) / 1.4)); h0 = round(330 * MK['a'][2] / MK['b'][2]); h1 = round(h0 + (330 - h0) * k); cv2.rectangle(im, (470, 452 - h0), (640, 452), bgr('#33488f'), -1); cv2.rectangle(im, (700, 452 - h1), (870, 452), CORAL, -1)
             for x, s1, s2 in ((555, MK['a'][0], MK['a'][1]), (785, MK['b'][0], MK['b'][1])): LAB[s1].on(im, x - LAB[s1].w // 2, 392); LAB[s2].on(im, x - LAB[s2].w // 2, 420)
             mk41.on(im, 900, 60, 256 * clip((at - 3.6) / .4))
+        elif arg in LBL: LBL[arg].on(im, 440, 54 + 520 * ease(clip(1 - at / .4)))
         elif arg == 'goal': scale.on(im, 420, 44)
         else: (claim if arg == 'claim' else own).on(im, 440, 70 + 520 * ease(clip(1 - at / .4)))
         return im
-    LAB = {}
+    LAB = {}; LBL = {k: Over(k) for k in ('lab1', 'lab2', 'lab3') if os.path.exists(f'/tmp/news/pl/{k}.png')}
     for s in MK['a'][:2] + MK['b'][:2]: ft = ImageFont.truetype(J7, 25); q = Image.new('RGBA', (int(ft.getlength(s)) + 6, 34)); ImageDraw.Draw(q).text((3, 17), s, font=ft, fill='#ffeecb', anchor='lm'); LAB[s] = Over(np.array(q)[:, :, [2, 1, 0, 3]])
     ft = ImageFont.truetype(J7, 98); q = Image.new('RGBA', (360, 150)); ImageDraw.Draw(q).text((4, 80), MK['pct'], font=ft, fill='#ffb81f', anchor='lm'); mk41 = Over(np.array(q)[:, :, [2, 1, 0, 3]]); S['market'] = n
     wait = solid('wait'); sign = Over('sign'); SIT = [Over(cv2.resize(fb(k), None, fx=z, fy=z, interpolation=cv2.INTER_AREA)) for k, z in ((1684, 1), (222, 1), (2222, 1))]

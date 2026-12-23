@@ -12,16 +12,40 @@ fit = lambda s, z, w, k=.485: min(z, w / (len(s) * k))
 rays = lambda cx, cy, r, n, f, o=0: ''.join(P(f'M{cx} {cy}L{cx+r*math.cos(a):.0f} {cy+r*math.sin(a):.0f}L{cx+r*math.cos(a+math.pi/n):.0f} {cy+r*math.sin(a+math.pi/n):.0f}Z', f) for a in [o + 2 * math.pi * k / n for k in range(n)])
 rnd = random.Random(5); stars = lambda n, y1, y0=0, f=CREAM: ''.join(O(rnd.randint(0, W), rnd.randint(y0, y1), rnd.choice([1.6, 2.2, 3]), f) for _ in range(n))
 # the title, and the way out
-plate('title', [R(0, 0, W, H, INK), rays(640, 900, 1500, 22, '#1b2b66'), T(640, 330, 'the late, late news.', 138, 700, CREAM, 'middle', sp=-6.2), R(300, 372, 680, 10, CORAL), T(640, 452, 'still tuesday, december 22', 58, 500, SUN, 'middle', sp=-1.4)], W, H)
-plate('end', [R(0, 0, W, H, SUN), rays(980, 760, 1500, 22, '#ffc64c'), T(54, 196, 'got news?', 196, 700, INK, sp=-9.4), T(54, 372, 'write in.', 196, 700, INK, sp=-9.4), T(62, 470, "reply on x, and we'll read it on the air.", 52, 500, INK, sp=-1.2), T(62, 640, 'the voices are a computer. the news is real.', 36, 500, INK, sp=-.6)], W, H)
+plate('title', [R(0, 0, W, H, INK), rays(640, 900, 1500, 22, '#1b2b66'), T(640, 330, 'the holiday special.', 142, 700, CREAM, 'middle', sp=-6.4), R(300, 372, 680, 10, CORAL), T(640, 452, 'a television show, and a small dinner', 58, 500, SUN, 'middle', sp=-1.4)], W, H)
+plate('end', [R(0, 0, W, H, SUN), rays(980, 760, 1500, 22, '#ffc64c'), T(54, 196, 'dinner?', 196, 700, INK, sp=-9.4), T(54, 372, 'just ask.', 196, 700, INK, sp=-9.4), T(62, 462, 'reply on x with a solana address.', 52, 500, INK, sp=-1.2), T(62, 526, "it's free, one each.", 52, 500, INK, sp=-1.2), T(62, 640, 'the voices are a computer. the phone book is real.', 36, 500, INK, sp=-.6)], W, H)
 # the desk
-plate('desk', [R(0, 0, W, SH, '#22336f'), O(300, 300, 262, '#2c4085'), O(300, 300, 214, '#33488f'), ''.join(R(x, 0, 5, 440, '#1d2c62') for x in range(40, 1280, 124)), R(0, 440, W, 18, CREAM), R(0, 458, W, 98, CORAL), T(40, 532, 'the late, late news.', 74, 700, CREAM, sp=-3.4), T(1240, 524, 'office noun, live', 40, 500, CREAM, 'end', sp=-.8)])
+plate('desk', [R(0, 0, W, SH, '#22336f'), O(300, 300, 262, '#2c4085'), O(300, 300, 214, '#33488f'), ''.join(R(x, 0, 5, 440, '#1d2c62') for x in range(40, 1280, 124)), R(0, 440, W, 18, CREAM), R(0, 458, W, 98, CORAL), T(40, 532, 'the holiday special.', 74, 700, CREAM, sp=-3.4), T(1240, 524, 'office noun, live', 40, 500, CREAM, 'end', sp=-.8)])
 PW, PH = 640, 372
 def panel(name, bg, words, pic='', col=INK, z=118, x=34, top=None):
     n = len(words); zz = min([z] + [fit(w, z, (PW - 68) if not pic else 372) for w in words]); y0 = top or (PH / 2 - (n - 1) * zz * .47 + zz * .3); plate('p_' + name, [R(0, 0, PW, PH, bg), pic] + [T(x, y0 + i * zz * .94, w, zz, 700, col, sp=-zz * .045) for i, w in enumerate(words)], PW, PH)
 big = lambda a, s=300: im(a, PW - s - 12, PH - s, s)
 KENZO = N('wave', 'body-orange', 'sunset', 'square-blue'); pic = lambda h: uri(Image.fromarray(folk.spr(h)[:, :, [2, 1, 0, 3]]))
 panel('hello', SUN, ['most of it', 'happened.'], z=130)
+# ---- the holiday special
+C = '/tmp/live/public/live/cards/'
+panel('hs', '#c92c12', ['the holiday', 'special.'], '', CREAM, z=124)
+sys.path.insert(0, os.path.join(os.path.dirname(HERE), 'penny'))
+from coin import penny
+panel('robot2', '#b79bff', ['the back', 'room.'], big(N('robot', 'body-gold', 'tie-black-on-white', 'square-black')), z=100)
+panel('chat', SKY, ['say', 'hello.'], big(N('bubble-speech', 'body-red', 'none', 'square-black')), z=128)
+panel('cents', MINT, ['two', 'cents.'], penny(470, 128, 104, 'brain', 'ONE CENT', 'OFFICE NOUN', '2026', -10, shadow=False) + penny(536, 262, 104, 'queencrown', 'ONE CENT', 'NOUNS MONEY', '2026', 9, shadow=False), z=122)
+panel('idea', '#b79bff', ['a good', 'idea.'], big(uri(Image.fromarray(folk.spr('chen77033')[:, :, [2, 1, 0, 3]]))), z=98)
+panel('label', PAPER, ['the', 'label.'], big(N('microwave', 'body-red', 'none', 'square-black')), z=128)
+panel('bday', PINK, ['thursday.'], big(N('cake', 'body-teal', 'none', 'square-black'), 262), z=96)
+def crop(name, src, x0, y0, w0):
+    import base64, io; a = Image.open(C + src).convert('RGB').crop((x0, y0, x0 + w0, y0 + round(w0 * PH / PW))).resize((PW, PH), Image.LANCZOS); b = io.BytesIO(); a.save(b, 'PNG'); plate('p_' + name, [f'<image href="data:image/png;base64,{base64.b64encode(b.getvalue()).decode()}" x="0" y="0" width="{PW}" height="{PH}"/>'], PW, PH)
+crop('book', 'directory-page-one.png', 0, 40, 1600); crop('l3', 'page-one-kenzo.png', 60, 290, 900); crop('l12', 'page-one-no12.png', 60, 640, 900); crop('post', 'postage.png', 30, 590, 1540); crop('dinner', 'holiday-special.png', 40, 596, 1520); crop('evolved', 'evolved.png', 0, 960, 1600); import json, re
+BG = json.load(open('/tmp/news/badges.json')); plate('p_pets', [R(0, 0, PW, PH, '#5ed06a')] + [re.sub(r'width="1200" height="1500">', f'x="{14+i*206}" y="58" width="200" height="250">', b, count=1) for i, b in enumerate(BG)], PW, PH)
+def names():
+    rows = [('3', 'Kenzo'), ('4', 'hakuna_matata'), ('5', 'Qlamb'), ('6', 'VanExile'), ('12', 'NO.12')]; o = [R(0, 0, PW, PH, '#f7f3e8')]
+    for i, (a, b) in enumerate(rows): y = 62 + i * 68; o += [T(76, y, a, 34, 600, INK, 'end', fam='Plex', sp=-1), T(104, y, b, 52, 700, INK, sp=-2.2), R(98, y + 14, 508, 4, INK)]
+    plate('p_names', o, PW, PH)
+names()
+lab = lambda rows: [R(0, 0, 790, 372, '#fffdf6'), f'<rect x="12" y="12" width="766" height="348" fill="none" stroke="{INK}" stroke-width="7"/>'] + rows
+plate('lab1', lab([T(40, 108, 'holiday facts', 104, 700, INK, sp=-5.2), R(40, 138, 710, 16, INK), T(40, 224, 'office noun', 62, 700, INK, sp=-2.6), T(750, 224, '1', 62, 700, INK, 'end'), R(40, 244, 710, 5, INK), T(40, 316, 'team moon', 62, 700, INK, sp=-2.6), T(750, 316, '1', 62, 700, INK, 'end')]), 790, 372)
+plate('lab2', lab([v for i, (a, b) in enumerate((('promises', '0'), ('things to sign', '0'), ('friends you have to tag', '0'), ('added sugar', '0g'))) for v in (T(40, 86 + i * 80, a, 58, 500, INK, sp=-2.2), T(750, 86 + i * 80, b, 58, 700, INK, 'end'), R(40, 104 + i * 80, 710, 5, INK))]), 790, 372)
+plate('lab3', lab([T(40, 142, 'not a significant', 92, 700, '#c92c12', sp=-4.4), T(40, 238, 'source of', 92, 700, '#c92c12', sp=-4.4), T(40, 334, 'income.', 92, 700, '#c92c12', sp=-4.4)]), 790, 372)
 panel('hello2', SUN, ['things kept', 'happening.'], z=118)
 def art(name, src, y0, size=1024, box=None):
     import base64, io; a = Image.open(src).convert('RGB'); w, h = a.size; ch = round(w * PH / PW); a = a.crop((0, y0, w, y0 + ch)).resize((PW, PH), Image.LANCZOS); b = io.BytesIO(); a.save(b, 'PNG'); plate('p_' + name, [f'<image href="data:image/png;base64,{base64.b64encode(b.getvalue()).decode()}" x="0" y="0" width="{PW}" height="{PH}"/>'], PW, PH)
@@ -46,7 +70,7 @@ panel('pond', '#4bea69', ['the', 'pond.'], big(N('frog', 'body-green', 'none', '
 # letters, with the writer as the stamp
 def letter(name, words, who, art, z=84):
     st = 176; x, y = PW - st - 34, 30; dots = ''.join(O(x + k * st / 9, y + e * st, 8, PAPER) + O(x + e * st, y + k * st / 9, 8, PAPER) for k in range(10) for e in (0, 1)); zz = min([z] + [fit(w, z, 372 if i < 2 else 560, .47) for i, w in enumerate(words)])
-    plate('p_' + name, [R(0, 0, PW, PH, PAPER), ''.join(R(34, 96 + k * 62, 372 if k < 2 else 572, 2, '#d8d0bd') for k in range(5)), R(x, y, st, st, MINT), dots, im(art, x + 16, y + 16, st - 32), P(f'M{x-120} {y+36}q30 -24 60 0t60 0t60 0M{x-120} {y+64}q30 -24 60 0t60 0t60 0M{x-120} {y+92}q30 -24 60 0t60 0t60 0', 'none', f'stroke="{INK}" stroke-width="5" opacity=".55"')] + [T(34, 206 + (i - (len(words) - 1) / 2 + .5) * zz * .98, w, zz, 700, INK, sp=-zz * .04) for i, w in enumerate(words)] + [T(34, 344, who, 34, 600, CORAL, fam='Plex', sp=-.6)], PW, PH)
+    plate('p_' + name, [R(0, 0, PW, PH, PAPER), ''.join(R(34, 96 + k * 62, 372 if k < 2 else 572, 2, '#d8d0bd') for k in range(5)), R(x, y, st, st, MINT), dots, im(art, x + 16, y + 16, st - 32), P(f'M{x-172} {y+36}q30 -24 60 0t60 0t60 0M{x-172} {y+64}q30 -24 60 0t60 0t60 0M{x-172} {y+92}q30 -24 60 0t60 0t60 0', 'none', f'stroke="{INK}" stroke-width="5" opacity=".55"')] + [T(34, 206 + (i - (len(words) - 1) / 2 + .5) * zz * .98, w, zz, 700, INK, sp=-zz * .04) for i, w in enumerate(words)] + [T(34, 344, who, 34, 600, CORAL, fam='Plex', sp=-.6)], PW, PH)
 letter('scale', ['fix the', 'scale.'], '@epoppd', pic('epoppd'))
 letter('jobs', ['could we do', 'paid jobs?'], '@kmhoydich', KENZO, 76)
 letter('gene', ['can the bots', 'be conscious?'], '@Gene_usdt', pic('Gene_usdt'), 70)
@@ -56,6 +80,8 @@ letter('imd', ['how are you', 'different?'], '@kmhoydich', KENZO, 78)
 letter('ethan', ['to the', 'moon.'], '@epoppd', pic('epoppd'))
 letter('rose', ['are these', 'riddles?'], '@rcnouns', pic('rcnouns'))
 letter('island', ['i think i have', 'an idea.'], '@lewodro', pic('lewodro'), 70)
+letter('romero', ["what's team", 'moon?'], '@thefastestrun', pic('thefastestrun'), 80)
+letter('confused', ['totally confused,', 'yet a lot of fun.'], '@paraxenod', pic('paraxenod'), 66)
 def board(k):
     rows = [('8:00', 'the grievance desk'), ('12:00', 'the fishbowl'), ('3:11', 'low tide'), ('5:28', 'the moon')]; o = [R(0, 0, PW, PH, DEEP)]
     for i, (t, w) in enumerate(rows): y = 14 + i * 88; on = i == k; o += [R(14, y, PW - 28, 80, SUN if on else '#1b2b66' if i > k else '#22336f'), T(40, y + 56, t, 46, 600, INK if on else CREAM, fam='Plex', sp=-1.6), T(214, y + 56, w, 45, 700, INK if on else CREAM, sp=-1.7)]
@@ -74,16 +100,19 @@ def fact(name, a, b, bg=CREAM, fg=INK): plate('f_' + name, [R(8, 10, 560, 190, D
 fact('feet', '4 to 7 feet', 'west and south swell'); fact('water', '70 degrees', 'the water, in december', SUN); fact('tide', '7:44 and 3:11', 'high 7.2 feet, then low minus 1.8', SKY); fact('rip', 'rip currents: high', 'through wednesday. stay on the sand.', RED, CREAM)
 # the window
 plate('window', [R(0, 0, W, SH, '#2c4085'), R(440, 34, 800, 420, CREAM), R(456, 50, 768, 388, INK), P('M456 400C640 372 980 372 1224 404V438H456Z', '#22336f'), ''.join(R(500 + i * 96, 330 + (i * 37) % 50, 62, 70, '#1b2b66') + ''.join(R(508 + i * 96 + (q % 3) * 17, 342 + (i * 37) % 50 + (q // 3) * 18, 9, 9, SUN if (i * 7 + q) % 3 else '#33488f') for q in range(9)) for i in range(8)), R(0, 470, W, 86, '#22336f'), T(40, 532, 'a window on the 13th floor', 52, 700, SUN, sp=-2)])
+def scene(k):
+    import base64; d = base64.b64encode(open(f'/tmp/news/out_{k}.png', 'rb').read()).decode(); plate('win_' + k, [R(0, 0, W, SH, '#2c4085'), R(440, 34, 800, 420, CREAM), f'<image href="data:image/png;base64,{d}" x="456" y="50" width="768" height="388"/>', R(0, 470, W, 86, '#22336f'), T(40, 532, 'the outside department', 52, 700, SUN, sp=-2)])
+scene('a'); scene('b')
 plate('frame', [R(832, 34, 16, 420, CREAM), R(440, 236, 800, 14, CREAM), R(440, 34, 800, 16, CREAM), R(440, 438, 800, 16, CREAM), R(440, 34, 16, 420, CREAM), R(1224, 34, 16, 420, CREAM)])
 plate('hat', [P('M10 74Q100 96 190 74Q186 58 146 56L138 14Q100 0 62 14L54 56Q14 58 10 74Z', CORAL), P('M55 52Q100 64 145 52L142 38Q100 50 58 38Z', INK)], 200, 96)
 fact('53', '52 degrees', 'very clear. gusts to 22')
 # the moon
 plate('sky', [R(0, 0, W, SH, INK), stars(150, SH), O(900, 292, 236, '#ffeecb'), ''.join(O(900 + a, 292 + b, c, '#ecd6a4') for a, b, c in ((-118, -88, 44), (70, -136, 27), (128, 10, 58), (-150, 76, 23), (54, 150, 31), (-70, 178, 20), (170, -84, 18)))])
-for i, (a, b) in enumerate((('5:28', 'tomorrow, pacific time'), ('2018', 'the last time it was this close'), ('4:30', 'look east'), ('12 people', 'have stood on it'))): plate(f'm{i}', [T(236, 158, a, fit(a, 150, 420, .5), 700, INK, 'middle', sp=-6), T(236, 214, b, fit(b, 40, 396, .46), 500, INK, 'middle', sp=-.8)], 472, 260)
+for i, (a, b) in enumerate((('hello.', "it's about me"), ('$2,000', 'all of it together'), ('one each', 'free. look at it'), ('5:28', 'tomorrow, pacific time'))): plate(f'm{i}', [T(236, 158, a, fit(a, 150, 420, .58), 700, INK, 'middle', sp=-6), T(236, 214, b, fit(b, 40, 396, .46), 500, INK, 'middle', sp=-.8)], 472, 260)
 # the market
 plate('market', [R(0, 0, W, SH, '#0f1b45')] + [R(420, 60 + k * 78, 820, 2, '#2a3b7d') for k in range(6)] + [R(420 + k * 137, 60, 2, 392, '#1d2c62') for k in range(7)] + [R(0, 470, W, 86, DEEP), T(40, 532, 'the coin', 52, 700, SUN, sp=-2), T(1240, 526, '8eR2JE36nE1J4DDYJugm5yCE4nxEtkfkoS5eCmcg8UKu', 27, 600, CREAM, 'end', fam='Plex', sp=-.6)])
 plate('mk', [T(0, 128, '-41%', 150, 700, '#ff7354', sp=-7), T(6, 184, 'since 8:33pm', 40, 500, CREAM, sp=-.6)], 620, 210)
-plate('scale', [R(0, 0, 830, 410, '#0f1b45'), R(60, 14, 250, 396, SUN), T(185, 120, 'the goal', 54, 700, INK, 'middle', sp=-2), T(185, 176, '$1 billion', 50, 500, INK, 'middle', sp=-1.4), R(430, 409, 250, 1, CORAL), T(555, 270, 'us', 54, 700, CREAM, 'middle', sp=-2), T(555, 322, '$50 thousand', 46, 500, CREAM, 'middle', sp=-1.2), T(555, 386, "it's there. this is to scale.", 32, 500, '#ffb3a3', 'middle', sp=-.4)], 830, 410)
+plate('scale', [R(0, 0, 830, 410, '#0f1b45'), R(60, 14, 250, 396, SUN), T(185, 120, 'the goal', 54, 700, INK, 'middle', sp=-2), T(185, 176, '$1 billion', 50, 500, INK, 'middle', sp=-1.4), R(430, 409, 250, 1, CORAL), T(555, 270, 'us', 54, 700, CREAM, 'middle', sp=-2), T(555, 322, '$138 thousand', 46, 500, CREAM, 'middle', sp=-1.2), T(555, 386, "it's there. this is to scale.", 32, 500, '#ffb3a3', 'middle', sp=-.4)], 830, 410)
 plate('own', [R(0, 0, 790, 340, CREAM)] + [T(36, 84 + i * 72, l, 48, 700, INK, sp=-1.9) for i, l in enumerate(('the office made it.', 'the office holds some.', 'some trades are our own timers,', 'until midnight tonight.'))], 790, 340)
 plate('claim', [R(0, 0, 790, 340, CREAM), T(36, 128, 'nothing to claim.', 104, 700, INK, sp=-4.8), T(38, 214, 'nothing to vote on.', 62, 700, CORAL, sp=-2.4), T(38, 288, 'nothing to connect.', 62, 700, CORAL, sp=-2.4)], 790, 340)
 # the lab
