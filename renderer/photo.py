@@ -25,16 +25,18 @@ def back():
     o += ['<rect x="1322" y="3624" width="556" height="292" fill="#0b1236" opacity=".35" transform="translate(12 14)"/><rect x="1322" y="3624" width="556" height="292" fill="#23262e" stroke="#c79a5a" stroke-width="16"/>'] + [f'<text x="1600" y="{y}" font-family="Comic Relief" font-weight="700" font-size="{z}" fill="{c}" text-anchor="middle">{s}</text>' for y, z, s, c in ((3710, 66, 'the office', '#fffdf6'), (3786, 50, 'december 23, 2026', '#fffdf6'), (3864, 52, '5:28 pm, full moon', '#ffd23f'))]
     o += [f'<text x="96" y="262" font-family="Jost" font-weight="700" font-size="236" fill="#ffeecb" letter-spacing="-9">the team photo.</text>']
     shoot([(svg(''.join(o), W, H), W, H, '/tmp/crt/photo.png')]); return cv2.imread('/tmp/crt/photo.png')[:, :, :3]
+SPOT = {}
 def main():
     im = back().copy()
     def put(n, cx, feet, room=164):
+        SPOT[n] = [int(cx), int(feet)]
         who(n).on(im, cx - S // 2, feet - S); nm = O[n]['name']; z = fit(nm, 27, room, low=13); t = text(nm, z, '#ffeecb', sp=0); t.on(im, cx - t.wd // 2 - 8, feet + 34 - t.up)
     for r in range(FULL):
         for c in range(COLS):
             n = r * COLS + c + 1; cx = M + c * CW + CW // 2; feet = TOP + r * PITCH + PITCH - 44
             if n == 10:
                 for k, s in enumerate(('down the', 'front')): t = text(s, 31, '#8fb4ff', sp=0); t.on(im, cx - t.wd // 2 - 8, feet - 84 + k * 34 - t.up)
-                t = text(O[10]['name'], 27, '#ffeecb', sp=0); t.on(im, cx - t.wd // 2 - 8, feet + 34 - t.up); continue
+                SPOT['down'] = [int(cx), int(feet)]; t = text(O[10]['name'], 27, '#ffeecb', sp=0); t.on(im, cx - t.wd // 2 - 8, feet + 34 - t.up); continue
             put(n, cx, feet)
     # the front. the newest stand, sk and gene sit, and there's one place left
     rest = list(range(FULL * COLS + 1, N + 1)); h_ = len(rest) // 2; left, right = rest[:h_], rest[h_:]
@@ -42,15 +44,17 @@ def main():
     for k, n in enumerate(left): put(n, fx(k, -1), 3850, 182)
     for k, n in enumerate(reversed(right + ['you'])):
         if n == 'you':
-            cx = fx(k, 1); a = np.full((S, S, 3), 0, np.uint8); x0, y0 = cx - 62, 3850 - S
+            cx = fx(k, 1); SPOT['next'] = [int(cx), 3850]; x0, y0 = cx - 62, 3850 - S
             for y in range(y0, 3850, 24): cv2.line(im, (x0, y), (x0, min(3850, y + 12)), (203, 238, 255), 6); cv2.line(im, (x0 + 124, y), (x0 + 124, min(3850, y + 12)), (203, 238, 255), 6)
             for x in range(x0, x0 + 124, 24): cv2.line(im, (x, y0), (min(x0 + 124, x + 12), y0), (203, 238, 255), 6)
             t = text('?', 110, '#ffb81f', sp=0); t.on(im, cx - t.wd // 2 - 8, 3850 - 44 - t.up); t = text(f'{N+1}. you', 34, '#ffb81f', sp=0); t.on(im, cx - t.wd // 2 - 8, 3850 + 42 - t.up); continue
         put(n, fx(k, 1), 3850, 182)
     for cx, a, nm in ((1108, cast('rabbit', 'computerblue', 'red', 7), 'SK'), (2092, cast(HEAD[10], BODY[(10 // 6 + 10) % 6], SPEC[(10 // 6 + 10) % 6], 7), 'Gene')):
         a.on(im, cx - 112, 3806 - 224); t = text(nm, 50, '#ffeecb'); t.on(im, cx - t.wd // 2 - 8, 3970 - t.up)
+    SPOT[10] = [2092, 3806]; SPOT['sk'] = [1108, 3806]
     t = text(f'{N} people, two chairs, and one place left. it’s in the order you came in.', 50, '#ffeecb', 5, sp=-.01); t.on(im, 92, 358 - t.up)
     t = text('@officenoun', 52, '#ffb81f'); t.on(im, 1600 - t.wd // 2 - 8, 3984 - t.up)
     return im
 if __name__ == '__main__':
-    im = main(); cv2.imwrite(ARGS[0], im, [cv2.IMWRITE_PNG_COMPRESSION, 7]); cv2.imwrite(ARGS[1], cv2.resize(im, (1080, 1350), interpolation=cv2.INTER_AREA), [cv2.IMWRITE_PNG_COMPRESSION, 6]); print(im.shape, FULL, REST)
+    im = main(); cv2.imwrite(ARGS[0], im, [cv2.IMWRITE_PNG_COMPRESSION, 7]); cv2.imwrite(ARGS[1], cv2.resize(im, (1080, 1350), interpolation=cv2.INTER_AREA), [cv2.IMWRITE_PNG_COMPRESSION, 6]); print(im.shape, FULL, REST, len(SPOT))
+    if len(ARGS) > 2: json.dump(dict(w=W, h=H, size=S, taken='2026-12-23T17:28:00-08:00', people=[dict(n=n, name=O[n]['name'], x=SPOT[n][0], y=SPOT[n][1], **(dict(big=1) if n == 10 else {})) for n in sorted(O)], chairs=[dict(name='SK', x=SPOT['sk'][0], y=SPOT['sk'][1], big=1)], next=dict(n=N + 1, x=SPOT['next'][0], y=SPOT['next'][1])), open(ARGS[2], 'w'), ensure_ascii=False, separators=(',', ':'))
