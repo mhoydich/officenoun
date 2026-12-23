@@ -12,7 +12,7 @@ def slots():
     for i in range(N - 1 - CALL, N - 1): out[i] = 'call'
     free = [i for i in range(N) if out[i] is None]; assert len(ppl) <= len(free), 'time for a ninth reel'
     for i, n in zip(free, ppl): out[i] = n
-    left = [i for i in range(N) if out[i] is None]; pool = ['h0', 'h6', 'h8', 'ball', 'ad1', 'ad2', 'ad3', 'ad4']
-    for k, i in enumerate(left): out[i] = pool[k % len(pool)]
+    left = [i for i in range(N) if out[i] is None]; pool = ['h6', 'h8', 'piano', 'snack', 'h0', 'coats', 'timer', 'under', 'rowf', 'nap', 'light', 'thanks', 'car', 'fir', 'owl']
+    for k, i in enumerate(reversed(left)): out[i] = pool[-1 - k % len(pool)]      # the best ones last, so newcomers take the seats of the worst
     return out
 if __name__ == '__main__': s = slots(); print(len(s), len(s) // PER, [(i, x) for i, x in enumerate(s) if isinstance(x, str)])

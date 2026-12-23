@@ -81,7 +81,7 @@ def words(s, room=1010):
     im = np.zeros((TICK - BAND, W, 3), np.uint8); im[:] = INK; p = Image.fromarray(im[:, :, ::-1]); d = ImageDraw.Draw(p); step = z * 1.1
     for i, l in enumerate(L): d.text((40, 51 + (i - (len(L) - 1) / 2) * step), l, font=f, fill='#ffeecb', anchor='lm')
     return np.array(p)[:, :, ::-1].copy()
-S = slots(); NAME = lambda q: O[q]['name'] if isinstance(q, int) else dict(you='you', moon='the moon', open='everybody').get(q, 'the house')
+S = slots(); NAME = lambda q: O[q]['name'] if isinstance(q, int) else HOUSE[q][1] if q in ('piano', 'snack', 'coats', 'timer', 'under', 'rowf', 'light', 'nap', 'thanks', 'car', 'fir', 'owl', 'h6', 'h8', 'tour') else dict(you='you', moon='the moon', open='everybody', call='everybody, again').get(q, 'the house')
 HOUSE = {  # big word on the curtain, name in lights, who's on, what's written
  'open': ('15', 'everybody gets fifteen seconds.', [('stapler', 'red', 'black'), ('mug', 'grayscale-7', 'black'), ('crown', 'teal', 'black')], "tonight, everybody gets fifteen seconds. we've counted. it's enough."),
  'h0': ('shh', 'a moment, please', [('stapler', 'red', 'black')], "that's the stapler. it cries at these."), 'h1': ('look', 'please check under your seats', [('index-card', 'gold', 'black')], "it's just the floor. but it's good that you looked."),
@@ -90,7 +90,12 @@ HOUSE = {  # big word on the curtain, name in lights, who's on, what's written
  'you': ('you', 'you', [], "this one's empty. it's for whoever comes next."), 'tide': ('9 ft', 'the tides', [('wave', 'computerblue', 'black')], "the ocean drops nine feet in los angeles today. it isn't broken. it comes back."), 'bowl': ('noon', 'the fishbowl', [('goldfish', 'orange', 'black')], "there's a drawing every day at noon. the winner gets a drawing."),
  'tour': ('up', 'the office tour', [('mug', 'grayscale-7', 'black')], "there's an elevator now, and it talks. it won't stop at 13. we've asked."),
  'h6': ('mine?', 'lost and found', [('sandwich', 'gold', 'black')], "somebody left a sandwich in row four. it's doing well. it's been offered a job."),
- 'h7': ('oom', 'the band', [('tuba', 'gold', 'black'), ('cassettetape', 'red', 'black')], "there are two of them. one's a tape."), 'h8': ('exit', 'the exits', [('cone', 'orange', 'black')], "they're where you came in. nobody's used them yet.")}
+ 'piano': ('plink', 'the piano', [('piano', 'grayscale-7', 'black')], "it plays itself. it's always been very modest about that."), 'snack': ('b4', 'the snacks', [('vending-machine', 'red', 'black')], "b4 is stuck. it's been stuck since november. we've named it."), 'coats': ('brr', 'the cloakroom', [('snowman', 'red', 'black')], "one of these coats is a snowman. he's been very good about it."),
+ 'timer': (':14', 'the timekeeper', [('watch', 'teal', 'black')], "it's fifteen seconds each. this one only got fourteen. nobody's told it."), 'under': ('just in case', 'the understudies', [('ducky', 'red', 'black'), ('ducky', 'computerblue', 'black'), ('ducky', 'green', 'black')], "they know everybody's part. nobody's been ill. they brought soup anyway."), 'rowf': ('f', 'row f', [('couch', 'purple', 'black')], "you've been lovely. row g knows what it did."),
+ 'light': ('ding', 'lighting, by the toaster', [('toaster', 'gold', 'black')], "that's why it's warm in here. you're nearly done."), 'nap': ('zzz', "somebody's asleep in row two", [('pillow', 'computerblue', 'black')], "we'll do the rest of this quietly. no we won't."), 'thanks': ('ta', 'the stairs', [('thumbsup', 'green', 'black')], "we'd like to thank the stairs. nobody ever does."),
+ 'car': ('beep', 'the director', [('car', 'red', 'black')], "the director's watching from the car. the director is the car."), 'fir': ('dec', 'the tree', [('fir', 'red', 'black')], "it came in for one night in december. it's got a locker now."), 'owl': ('who?', 'the critic', [('owl', 'purple', 'black')], "there's one in tonight. it's an owl. it said, who? we said, everybody."),
+ 'h7': ('oom', 'the band', [('tuba', 'gold', 'black'), ('cassettetape', 'red', 'black')], "there are two of them. one's a tape."), 'h8': ('exit', 'the exits', [('cone', 'orange', 'black')], "they're where you came in. nobody's used them yet."),
+ 'call': ('again', 'everybody', [], "everybody back on, please. all of you. mind the tuba.")}
 SAY = '/tmp/fifteen/say'; DIAL = (1210, 646)
 class Slot:
     def __init__(s, i):
@@ -104,7 +109,7 @@ class Slot:
         s.dark, s.lit = stage(s.k, big); s.sign = sign(name, s.k); s.who = [cast(*w) for w in who]; s.words = words(wr); s.bigt = text(big, fit(big, 460 if big[0].isdigit() else 370, 1040), '#ffeecb', sp=-.05, shadow='#13204d'); s.small = text('order' if ppl else dict(open='everybody gets', moon='tonight', you='and').get(q, 'the house'), 74, '#ffb81f')
         s.slip, s.cuts = slip(q) if ppl else (None, []); s.pt = [max(tb + .5, 3.4) + j * BT for j in range(len(s.cuts))]; s.steps = [A.OPEN + .25 + j * BT / 2 * 1.0 for j in range(9)] if s.who else []; s.walk = (A.OPEN + .15, A.OPEN + .25 + 8 * BT / 2)
         t = Image.fromarray(s.lit[TICK:, :, ::-1]); d = ImageDraw.Draw(t); tag = f'order {q}' if ppl else 'the office channel'; f = ImageFont.truetype(J7, 32); w = f.getlength(tag); d.rectangle((0, 6, 40 + w + 24, 60), fill='#13204d'); d.text((40, 32), tag, font=f, fill='#ffb81f', anchor='lm')
-        nx = [NAME(x) for x in S[i + 1:i + 6] if x != 'open']; x = 40 + w + 48; d.text((x, 32), 'next:', font=f, fill='#c92c12', anchor='lm'); x += f.getlength('next:') + 12
+        nx = [NAME(x) for j_, x in enumerate(S[i + 1:i + 6]) if x != 'open' and not (x == 'call' and S[i + j_] == 'call')]; x = 40 + w + 48; d.text((x, 32), 'next:', font=f, fill='#c92c12', anchor='lm'); x += f.getlength('next:') + 12
         for j, m in enumerate(nx or ["that's everybody."]):
             m2 = m; g = font(32, m2)
             if x + g.getlength(m2) + 24 > 1110: break
@@ -156,11 +161,52 @@ class Slot:
             k = clip(t / .14); z = 1 + .22 * (1 - ease(k)); j = 6 * math.sin(t * 60) * math.exp(-t * 9); b = s.bigt
             if k > 0: b.on(im, 640 - b.wd / 2 - 8 + j, 452 - b.up + (1 - ease(k)) * -140); s.small.on(im, 640 - s.small.wd / 2 - 8, 90 - s.small.up)
         x, y = DIAL; left = 15 - t; cv2.circle(im, (x, y), 63, CREAM, -1, cv2.LINE_AA); cv2.circle(im, (x, y), 57, INK, -1, cv2.LINE_AA); cv2.ellipse(im, (x, y), (47, 47), -90, 0, 360 * left / 15, SUN if left > 3 else CORAL, 9, cv2.LINE_AA); d = NUM[max(0, min(15, math.ceil(left)))]; d.on(im, x - d.wd / 2 - 8, y + 16 - d.up); return im
+CAPS = ["everybody back on, please. all of you. mind the tuba.", "if you see yourself, wave.", "if you don't, wave anyway. it's good for the shoulders.", "no running. you know who you are.", "that's half. the stage is fine. we asked it.", "somebody's crying. it's the stapler again.", "you've all been very good. we don't say that to everybody. we did this time.", "nearly there. the mug's on its third cup.", "and that's everybody. thank you. it was a pleasure having you."]
+TALK = {0: [(.32, 'call-a'), (3.0, 'call-b')], 1: [(.9, 'call-f')], 4: [(.9, 'call-c')], 7: [(.9, 'call-g')], 8: [(8.2, 'call-d'), (10.2, 'call-e')]}
+C0 = S.index('call'); CN = S.count('call'); ALL = sorted(P); Z = 9; GAP = 268; T0 = A.OPEN + 3.0; T1 = 15 * CN - 2.2; DT = (T1 - T0) / (len(ALL) - 1); V_ = GAP / DT; WALKERS = {}; SIGNS = {}
+def walker(n):
+    if n not in WALKERS:
+        c = cast(HEAD[n], BODY[(n // 6 + n) % 6], SPEC[(n // 6 + n) % 6], Z); nm = O[n]['name']; z = fit(nm, 27, 232, low=15); t = text(nm, z, '#13204d', sp=-.02); w = max(96, t.wd + 26); card = Image.new('RGBA', (w + 8, 44)); d = ImageDraw.Draw(card); d.rounded_rectangle((4, 4, w + 3, 40), 7, fill='#ffeecb'); lab = Image.fromarray(np.dstack([(t.c // np.maximum(t.a, 1)).astype(np.uint8)[:, :, ::-1], t.a.astype(np.uint8)])); card.alpha_composite(lab, (max(0, int(4 + w / 2 - t.wd / 2 - 8)), max(0, int(31 - t.up + (z < 22) * -2)))); WALKERS[n] = (c, Over(np.array(card)[:, :, [2, 1, 0, 3]]))
+        for old in [m for m in WALKERS if m < n - 14]: WALKERS.pop(old)
+    return WALKERS[n]
+class Call(Slot):
+    """the end: everybody comes back on and walks across, and their name goes up as they pass the middle"""
+    def __init__(s, i):
+        s.i, s.q, s.j = i, 'call', i - C0; s.k = i % 6; j = s.j; s.off = 15 * j; big = 'again'; s.dark, s.lit = stage(s.k, 'all'); s.words = words(CAPS[j % len(CAPS)] if CN == len(CAPS) else CAPS[min(j, len(CAPS) - 1)]); s.parts = [(t, f'{SAY}/{k}.wav') for t, k in TALK.get(j, [])]; s.bigt = text('again', fit('again', 370, 1040), '#ffeecb', sp=-.05, shadow='#13204d'); s.small = text('everybody,', 74, '#ffb81f')
+        t = Image.fromarray(s.lit[TICK:, :, ::-1]); d = ImageDraw.Draw(t); f = ImageFont.truetype(J7, 32); w = f.getlength('one more time'); d.rectangle((0, 6, 40 + w + 24, 60), fill='#13204d'); d.text((40, 32), 'one more time', font=f, fill='#ffb81f', anchor='lm'); d.text((40 + w + 48, 32), "find yours:", font=f, fill='#c92c12', anchor='lm'); d.text((40 + w + 48 + f.getlength('find yours:') + 12, 32), 'officenoun.xyz/receipts', font=f, fill='#13204d', anchor='lm'); tk = np.array(t)[:, :, ::-1]; s.dark[TICK:] = tk; s.lit[TICK:] = tk
+        s.bed = {}
+    def audio(s):
+        steps = [b * BT for b in range(3 if s.j == 0 else 0, 32) if not (s.j == CN - 1 and b * BT > 13.6)]; y, s.lv = A.score(s.i, s.parts or [], steps, (), claps=False) if s.parts else quiet(s.i, steps); r = np.random.default_rng(s.i); a = int((A.OPEN if s.j == 0 else 0) * A.SR); talk = np.interp(np.arange(A.N), np.arange(len(s.lv)) * 1600, s.lv); duck = 1 - .6 * np.clip(talk / .06, 0, 1)
+        while a < A.N - 4000: c = A.CLAP[int(r.integers(4))][:A.N - a]; y[a:a + len(c)] += c * (.13 if s.j < CN - 1 else .13 + .16 * a / A.N) * duck[a:a + len(c), None]; a += int(1.05 * A.SR)
+        return y / max(1, np.abs(y).max() / .93)
+    def frame(s, n):
+        t = n / FPS; g = s.off + t; op = clip((t - A.OPEN) / .5) if s.j == 0 else 1.; sh = clip((t - A.SHUT) / .4) if s.j == CN - 1 else 0.; c = ease(op) * (1 - ease(sh)); lit = g > A.OPEN + .5; key = lit
+        if key not in s.bed: im = (s.lit if lit else s.dark).copy(); im[BAND:TICK] = s.words; s.bed[key] = im
+        im = s.bed[key].copy(); mid = (g - T0) / DT
+        if c > 0:
+            who = int(round(clip(mid, 0, len(ALL) - 1))); m = ALL[who]; on = -.5 <= mid <= len(ALL) - .5
+            if m not in SIGNS: SIGNS[m] = sign(O[m]['name'], s.k); [SIGNS.pop(o) for o in list(SIGNS)[:-3]]
+            SIGNS[m][1 + int(t / BT) % 3 if on else 0].on(im, SIGN[0], SIGN[1])
+            for a in range(max(0, int(mid - 4)), min(len(ALL), int(mid + 4) + 1)):
+                x = 640 + (mid - a) * GAP
+                if not -160 < x < W + 160: continue
+                N_, card = walker(ALL[a]); step = abs(math.sin(math.pi * (g / BT + a * .5))); hop = 30 * max(0, 1 - abs(mid - a) * 2.4) * abs(math.sin(math.pi * clip((mid - a + .42) / .84))); y = FLOOR - 22 - 32 * Z - 9 * step - hop; N_.on(im, x - 16 * Z, y); card.on(im, x - card.w / 2, y - 26)
+        L, R_ = DR[s.k]; w = int(round(640 - 604 * c)); im[:FLOOR, :w] = L[:, 640 - w:]; im[:FLOOR, W - w:] = R_[:, :w]
+        if c == 0 and s.j == 0 and t < A.OPEN + .1:
+            k = clip(t / .14); jg = 6 * math.sin(t * 60) * math.exp(-t * 9); b = s.bigt
+            if k > 0: b.on(im, 640 - b.wd / 2 - 8 + jg, 452 - b.up + (1 - ease(k)) * -140); s.small.on(im, 640 - s.small.wd / 2 - 8, 90 - s.small.up)
+        x, y = DIAL; done = int(clip(math.floor(mid + .5) + 1, 0, len(ALL))); cv2.circle(im, (x, y), 63, CREAM, -1, cv2.LINE_AA); cv2.circle(im, (x, y), 57, INK, -1, cv2.LINE_AA); cv2.ellipse(im, (x, y), (47, 47), -90, 0, 360 * done / len(ALL), SUN, 9, cv2.LINE_AA); d = COUNT(done); d.on(im, x - d.wd / 2 - 8, y + (15 if done < 100 else 13) - d.up); return im
+def quiet(i, steps):
+    y, lv = A.score(i, [], steps, (), claps=False); return y, lv
+import functools
+@functools.lru_cache(maxsize=8)
+def COUNT(n): return text(str(n), 48 if n < 100 else 39, '#ffeecb', sp=-.04)
+make = lambda i: Call(i) if S[i] == 'call' else Slot(i)
 NUM = [text(str(i), 48, '#ffeecb', sp=-.04) for i in range(16)]
 CH = ['-vf', 'scale=out_color_matrix=bt709:out_range=tv', '-c:v', 'libx264', '-profile:v', 'high', '-level', '4.0', '-preset', 'veryfast', '-crf', '25', '-maxrate', '4M', '-bufsize', '8M', '-bf', '0', '-g', '450', '-sc_threshold', '0', '-pix_fmt', 'yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709']   # the channel's own settings, so a change of reel is seamless
 def encode(ids, out, slot=None):
     """the picture and the sound, separately, and a copy of the sound for each person"""
-    slot = slot or Slot; L_ = 15 * len(ids); keys = ','.join(str(t) for t in sorted(set(range(0, L_, 6)) | set(range(0, L_, 15)))); os.makedirs(out, exist_ok=True); ys = []
+    slot = slot or make; L_ = 15 * len(ids); keys = ','.join(str(t) for t in sorted(set(range(0, L_, 6)) | set(range(0, L_, 15)))); os.makedirs(out, exist_ok=True); ys = []
     p = subprocess.Popen(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-', *CH, '-force_key_frames', keys, f'{out}/v.tmp.mp4'], stdin=subprocess.PIPE)
     for k, i in enumerate(ids):
         s = slot(i); y = s.audio(); ys.append(y); sf.write(f'{out}/{k:02d}.wav', y, A.SR)
@@ -171,7 +217,10 @@ if __name__ == '__main__':
     if sys.argv[1] == 'check':
         fr = []
         for a in sys.argv[2:]:
-            q = int(a) if a.isdigit() else a; s = Slot(S.index(q)); print(q, NAME(q), 'talks', round(s.tb, 2), round(s.tc, 2), round(s.end, 2)); fr += [cv2.resize(s.frame(int(t * FPS)), (640, 360), interpolation=cv2.INTER_AREA) for t in (.5, 2.4, 6.4, min(s.end + .7, 13.9))]
+            q = int(a) if a.isdigit() else a
+            if a[:4] == 'call':
+                j = int(a[4:] or 0); s = Call(C0 + j); fr += [cv2.resize(s.frame(int(t * FPS)), (640, 360), interpolation=cv2.INTER_AREA) for t in (.5, 3.6, 8.4, 13.2)]; continue
+            s = Slot(S.index(q)); print(q, NAME(q), 'talks', round(s.tb, 2), round(s.tc, 2), round(s.end, 2)); fr += [cv2.resize(s.frame(int(t * FPS)), (640, 360), interpolation=cv2.INTER_AREA) for t in (.5, 2.4, 6.4, min(s.end + .7, 13.9))]
         cv2.imwrite('/tmp/fifteen/check.jpg', np.vstack([np.hstack(fr[i:i + 4]) for i in range(0, len(fr), 4)]), [1, 86])
     elif sys.argv[1] == 'one': q = sys.argv[2]; q = int(q) if q.isdigit() else q; o = f'/tmp/fifteen/one-{q}'; encode([S.index(q)], o); subprocess.run(f'ffmpeg -y -loglevel error -i {o}/v.mp4 -i {o}/sound.wav -c:v copy -c:a aac -b:a 128k -movflags +faststart {o}.mp4', shell=True, check=True)
     elif sys.argv[1] == 'reel': [encode(list(range(int(r) * PER, int(r) * PER + PER)), f'/tmp/fifteen/reel{r}') for r in sys.argv[2:]]

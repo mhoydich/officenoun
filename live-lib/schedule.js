@@ -17,5 +17,30 @@ export default [
   { at: "06:00", reel: 8, on: "2026-12-23" }, /* the early show */
   { at: "06:18", reel: 10, on: "2026-12-23" }, /* the early show again, saying what happened to the special */
   { at: "07:30", reel: 11, on: "2026-12-23" }, /* and again, because everybody has been served */
+  { at: "10:00", reel: 12, on: "2026-12-23" }, /* everybody gets fifteen seconds, the dress rehearsal */
+  { at: "10:06", reel: 13, on: "2026-12-23" },
+  { at: "10:12", reel: 14, on: "2026-12-23" },
+  { at: "10:18", reel: 15, on: "2026-12-23" },
+  { at: "10:24", reel: 16, on: "2026-12-23" },
+  { at: "10:30", reel: 17, on: "2026-12-23" },
+  { at: "10:36", reel: 18, on: "2026-12-23" },
+  { at: "10:42", reel: 19, on: "2026-12-23" },
+  { at: "10:48", reel: 12, on: "2026-12-23" }, /* everybody gets fifteen seconds, again */
+  { at: "10:54", reel: 13, on: "2026-12-23" },
+  { at: "11:00", reel: 14, on: "2026-12-23" },
+  { at: "11:06", reel: 15, on: "2026-12-23" },
+  { at: "11:12", reel: 16, on: "2026-12-23" },
+  { at: "11:18", reel: 17, on: "2026-12-23" },
+  { at: "11:24", reel: 18, on: "2026-12-23" },
+  { at: "11:30", reel: 19, on: "2026-12-23" },
+  { at: "11:36", reel: 12, on: "2026-12-23" }, /* everybody gets fifteen seconds, and once more */
+  { at: "11:42", reel: 13, on: "2026-12-23" },
+  { at: "11:48", reel: 14, on: "2026-12-23" },
+  { at: "11:54", reel: 15, on: "2026-12-23" },
+  { at: "12:00", reel: 16, on: "2026-12-23" },
+  { at: "12:06", reel: 17, on: "2026-12-23" },
+  { at: "12:12", reel: 18, on: "2026-12-23" },
+  { at: "12:18", reel: 19, on: "2026-12-23" },
+  { at: "12:24", reel: 9, on: "2026-12-23" }, /* the art hour, until the afternoon show */
   { at: "00:00", reel: 9, on: "2026-12-24" }, /* was the boxed lunch show. put 7 back once the wallet is sending again */
 ];
