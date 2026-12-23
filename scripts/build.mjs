@@ -7,6 +7,7 @@ import { buildDiscovery } from "./discovery.mjs";
 import { buildReceipts } from "./receipts.mjs";
 import { buildWire } from "./wire.mjs";
 import { buildCounter } from "./counter.mjs";
+import { buildPhoto } from "./photo.mjs";
 import { buildEverywhere } from "./everywhere.mjs";
 import { renderSwing } from "./swing.mjs";
 
@@ -525,6 +526,7 @@ await writeFile(path.join(distDir, "index.html"), renderPage(".", "./kit/", "./t
 await buildReceipts(root, distDir, config.siteUrl);
 await buildWire(root, distDir, config.siteUrl);
 await buildCounter(root, distDir);
+await buildPhoto(root, distDir);
 await buildDiscovery(distDir, config.siteUrl);
 
 console.log(`Day ${today}: ${noun.description}.`);

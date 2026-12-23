@@ -56,7 +56,7 @@ const print = `<section class="small"><h2>the small print</h2>
     <p>there's a name on each of these because somebody asked in public. if you'd like yours taken down, say so on <a href="https://pointcast.xyz/loom?to=%23officenoun">our message board</a> and it comes down.</p>
   </section>`;
 
-export function receiptPage(r, siteUrl, last, fame) {
+export function receiptPage(r, siteUrl, last, fame, inPhoto) {
   const url = `${siteUrl}/receipts/${r.n}/`, w = waited(r.wait), took = w ? `i waited ${w}, and it came to $0.00.` : "it came to $0.00.";
   const post = `https://x.com/intent/post?text=${encodeURIComponent(`order ${r.n} at @officenoun. ${took}`)}&url=${encodeURIComponent(url)}`;
   return `${head({ title: `order ${r.n} · Office Noun`, card: `order ${r.n}, for ${r.name}. total: $0.00.`, desc: w ? `it took ${w}. that one's on us.` : "that one's on us.", image: wide(r.n), alt: `A paper receipt. Order ${r.n}, ${r.name}. Total: $0.00.`, url })}
@@ -72,7 +72,7 @@ export function receiptPage(r, siteUrl, last, fame) {
       <dl>${w ? `<div><dt>you waited</dt><dd>${w}</dd></div>` : ""}<div><dt>it landed</dt><dd>${when(r.at)}</dd></div><div><dt>phone book</dt><dd>line ${r.line}</dd></div><div><dt>total</dt><dd>$0.00</dd></div></dl>
       <div class="btns"><button type="button" id="copy" data-url="${esc(url)}">copy the link</button><a class="b" href="${esc(post)}" target="_blank" rel="noopener">post it on x</a></div>
       <p id="said" role="status"></p>
-      <p class="more"><a href="https://solscan.io/tx/${esc(r.tx)}" target="_blank" rel="noopener">see it on the chain</a> <a href="${tall(r.n)}" target="_blank" rel="noopener">just the picture</a></p>
+      <p class="more"><a href="https://solscan.io/tx/${esc(r.tx)}" target="_blank" rel="noopener">see it on the chain</a> <a href="${tall(r.n)}" target="_blank" rel="noopener">just the picture</a>${inPhoto?.has(r.n) ? ` <a href="/photo/#${r.n}">you're in the team photo</a>` : ""}</p>
     </div>
   </div>
   ${fameBlock(r, fame)}<nav aria-label="other receipts">${r.n > 1 ? `<a href="/receipts/${r.n - 1}/" rel="prev">order ${r.n - 1}</a>` : "<span></span>"}${r.n < last ? `<a href="/receipts/${r.n + 1}/" rel="next">order ${r.n + 1}</a>` : "<span></span>"}</nav>
@@ -108,8 +108,10 @@ ${foot}
 export async function buildReceipts(root, dist, siteUrl) {
   const list = JSON.parse(await readFile(path.join(root, "data/receipts.json"), "utf8")).sort((a, b) => a.n - b.n);
   const fame = JSON.parse(await readFile(path.join(root, "data/fifteen.json"), "utf8").catch(() => "null"));
+  const photo = JSON.parse(await readFile(path.join(root, "public/photo/photo.json"), "utf8").catch(() => "null"));
+  const inPhoto = new Set(photo?.people.map((p) => p.n));
   const dir = path.join(dist, "receipts"), last = list.at(-1).n; await mkdir(dir, { recursive: true });
   await writeFile(path.join(dir, "index.html"), wallPage(list, siteUrl, fame));
-  for (const r of list) { await mkdir(path.join(dir, String(r.n)), { recursive: true }); await writeFile(path.join(dir, String(r.n), "index.html"), receiptPage(r, siteUrl, last, fame)); }
+  for (const r of list) { await mkdir(path.join(dir, String(r.n)), { recursive: true }); await writeFile(path.join(dir, String(r.n), "index.html"), receiptPage(r, siteUrl, last, fame, inPhoto)); }
   return list.length;
 }
