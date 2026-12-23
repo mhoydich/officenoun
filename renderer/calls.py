@@ -1,0 +1,139 @@
+"""answers for people who called the coin. one picture each.   python3 calls.py NAME out.png"""
+import sys, math, base64, random, io
+sys.path.insert(0, '/tmp/live/renderer')
+import numpy as np
+from PIL import Image, ImageFont, ImageDraw
+from badge import *
+W, H = 1600, 2000
+VIOLET, RED, COOL, WARM, LB = '#b79bff', '#c92c12', '#d5d7e1', '#e1d7d5', '#8fb4ff'
+YT = '<style>@font-face{font-family:Yellowtail;src:url(data:font/ttf;base64,' + base64.b64encode(open('/home/claude/pc-two/public/printer/type/yellowtail.ttf', 'rb').read()).decode() + ')}</style>'
+im = lambda h, b, g, x, y, z, a='none': f'<image href="{N(h, "body-" + b, "accessory-" + a if a != "none" else "none", "square-" + g)}" x="{x:.1f}" y="{y:.1f}" width="{32*z:.1f}" height="{32*z:.1f}" {PIX}/>'
+rr = lambda x, y, w, h, r, c, e='': f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{r}" fill="{c}" {e}/>'
+Y = lambda x, y, s, z, c, r=0, a='start': f'<text x="{x}" y="{y}" font-family="Yellowtail" font-size="{z}" fill="{c}" text-anchor="{a}" transform="rotate({r} {x} {y})">{s}</text>'
+
+def slip():
+    """while you were out: the first call in the log"""
+    P, I, B = '#ffc2cc', '#7a1f33', '#1b3fa0'; s = [YT, R(0, 0, W, H, SUN), '<g transform="rotate(-2.4 760 860)">', R(134, 116, 1300, 1560, '#d9940f'), R(104, 84, 1300, 1560, P)]
+    s += [R(104, 84, 1300, 178, I), T(754, 212, 'while you were out', 132, 700, P, 'middle', sp=-5)]
+    ln = lambda x, y, w: R(x, y, w, 4, I); f = lambda x, y, k: T(x, y, k, 46, 700, I, sp=-1)
+    s += [f(160, 376, 'to'), ln(240, 384, 1108), Y(262, 368, 'the office', 100, B), f(160, 516, 'date'), ln(290, 524, 420), Y(306, 508, 'dec. 20', 100, B), f(756, 516, 'time'), ln(892, 524, 456), Y(908, 508, '1:37 a.m.', 100, B), f(160, 656, 'from'), ln(300, 664, 1048), Y(318, 648, 'brann', 100, B)]
+    for i, (k, on) in enumerate((('telephoned', 1), ('came by', 0), ('urgent', 0), ('holy', 1))):
+        x, y = 160 + (i % 2) * 596, 736 + (i // 2) * 96; s += [f'<rect x="{x}" y="{y}" width="56" height="56" fill="none" stroke="{I}" stroke-width="6"/>', T(x + 84, y + 46, k, 54, 500, I, sp=-1.6)]
+        if on: s.append(f'<path d="M{x+4} {y+24}L{x+26} {y+50}L{x+74} {y-22}" fill="none" stroke="{B}" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>')
+    s += [f(160, 1010, 'message')] + [ln(160, y, 1188) for y in (1118, 1238, 1358, 1478)]
+    s += [Y(176, 1098, 'one month of work and', 104, B), Y(176, 1218, "it still hasn't bonded.", 104, B), Y(176, 1342, 'it did. 8:51 p.m., same day.', 104, RED), Y(176, 1462, '19 hours after he called.', 104, RED), f(160, 1590, 'taken by'), Y(380, 1588, 'the stapler', 92, B), '</g>']
+    z = 13.5; s += [R(0, 1790, W, 210, INK), im('cordlessphone', 'peachy-A' if False else 'red', 'black', 1090, 1790 - 32 * z + 6, z), T(60, 1880, 'first call in the log.', 92, 700, CREAM, sp=-3.8), T(60, 1956, "we were out. well, we were in the back.", 46, 500, LB, sp=-1.2), sig(1540, 1956, SUN, 44)]
+    return svg(''.join(s), W, H)
+
+# ---- the sampler
+def bm(txt, k=1):
+    f = ImageFont.load_default_imagefont() if hasattr(ImageFont, 'load_default_imagefont') else ImageFont.load_default(); w = 6 * len(txt); i = Image.new('1', (w, 11), 0); ImageDraw.Draw(i).text((0, 0), txt, 1, font=f); return np.array(i)
+def nou(h, b, a, g):
+    u = N(h, 'body-' + b, 'accessory-' + a if a != 'none' else 'none', 'square-' + g); p = np.array(Image.open(io.BytesIO(base64.b64decode(u.split(',')[1]))).convert('RGBA')); k = p.shape[0] // 32; return p[k // 2::k, k // 2::k]
+def sampler():
+    C = 12; cw, ch = 118, 146; ox, oy = (W - cw * C) // 2, 92; g = {}
+    def put(m, x, y, c):
+        for j, i in zip(*np.nonzero(m)): g[(x + i, y + j)] = c
+    red, blu, grn, gold = '#c92c12', '#33488f', '#1c7a68', '#e08a1e'
+    for q, (t, c) in enumerate((('they kept', red), ('working for a', blu), ('month without', red), ('people noticing.', blu))): m = bm(t); put(m, (cw - m.shape[1]) // 2 + 1, 15 + q * 13, c)
+    n = nou('laptop', 'red', 'none', 'black'); nx, ny = (cw - 32) // 2, 73
+    for j in range(32):
+        for i in range(32):
+            if n[j, i, 3]: g[(nx + i, ny + j)] = '#%02x%02x%02x' % tuple(int(v) for v in n[j, i, :3])
+    heart = ['01010', '11111', '11111', '01110', '00100']; tree = ['0001000', '0011100', '0111110', '0011100', '0111110', '1111111', '0001000']; clip = ['00101000', '01010000', '00101000', '00000000', '11111100', '11111111', '11111101', '11111111', '11111100', '01111000']; stap = ['000000000110', '011111111111', '111111111110', '000000000010', '111111111111', '111111111111']
+    P = lambda a: np.array([[int(v) for v in r] for r in a])
+    for x, m, c in ((14, tree, grn), (24, tree, grn), (87, tree, grn), (97, tree, grn)): put(P(m), x, 98, c)
+    for x in (12, 13, 14): pass
+    put(P(stap), 16, 82, gold); put(P(clip), 93, 78, blu)
+    for i in range(8, cw - 8): g[(i, 105)] = grn if i % 2 else gold
+    a = bm('dex sniper, 2026'); put(a, (cw - a.shape[1]) // 2 + 1, 110, blu); a = bm('@officenoun'); put(a, (cw - a.shape[1]) // 2, 122, red)
+    for i in range(3, cw - 6, 8):                                                                 # the border: hearts, corner to corner
+        put(P(heart), i, 3, red if (i // 8) % 2 == 0 else gold); put(P(heart), i, ch - 8, gold if (i // 8) % 2 == 0 else red)
+    for j in range(11, ch - 12, 8): put(P(heart), 3, j, gold if (j // 8) % 2 else red); put(P(heart), cw - 8, j, red if (j // 8) % 2 else gold)
+    s = [R(0, 0, W, H, '#1c7a68'), f'<defs><pattern id="wv" width="{C}" height="{C}" patternUnits="userSpaceOnUse" x="{ox}" y="{oy}"><rect width="{C}" height="{C}" fill="#fff6e2"/><rect x="0" y="0" width="1.6" height="{C}" fill="#e6d8b8"/><rect x="0" y="0" width="{C}" height="1.6" fill="#e6d8b8"/></pattern></defs>', rr(ox - 58 + 14, oy - 58 + 18, cw * C + 116, ch * C + 116, 10, '#0b3a30'), rr(ox - 58, oy - 58, cw * C + 116, ch * C + 116, 10, '#7a3a18'), rr(ox - 40, oy - 40, cw * C + 80, ch * C + 80, 4, '#bd6431'), R(ox - 14, oy - 14, cw * C + 28, ch * C + 28, '#5a2a12'), f'<rect x="{ox}" y="{oy}" width="{cw*C}" height="{ch*C}" fill="url(#wv)"/>']
+    by = {}
+    for (i, j), c in g.items(): by.setdefault(c, []).append((i, j))
+    for c, l in by.items():
+        d = ''.join(f'M{ox+i*C+2} {oy+j*C+2}l{C-4} {C-4}M{ox+i*C+C-2} {oy+j*C+2}l{4-C} {C-4}' for i, j in l); s.append(f'<path d="{d}" stroke="{c}" stroke-width="4.6" stroke-linecap="round" fill="none"/>')
+    s.append(f'<path d="M{ox+cw*C-150} {oy+ch*C-118}q60 60 30 130q-20 60 40 96" fill="none" stroke="{red}" stroke-width="5"/>' if False else '')
+    return svg(''.join(s), W, H)
+
+def staff():
+    """121 of them, and the one who started today"""
+    def b(n):
+        q = open(f'/tmp/calls/{n:03d}.svg').read(); q = q if 'xmlns=' in q else q.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ', 1); return 'data:image/svg+xml;base64,' + base64.b64encode(q.encode()).decode()
+    s = [R(0, 0, W, H, CREAM), T(56, 218, 'you counted 119.', 196, 700, INK, sp=-9.4)]; c = 122; x0, y0 = (W - 11 * c) // 2, 290
+    for k in range(121): s.append(f'<image href="{b(k+1)}" x="{x0 + (k % 11) * c + 3}" y="{y0 + (k // 11) * c + 3}" width="{c-6}" height="{c-6}" {PIX}/>')
+    z = 300; s += [R(0, 1680, W, 320, INK), f'<image href="{b(122)}" x="1236" y="{2000-z-20-6}" width="{z}" height="{z}" {PIX}/>', T(60, 1796, "it's 122 now.", 128, 700, SUN, sp=-5.6), T(60, 1870, 'the office hires one a day. this one', 52, 500, CREAM, sp=-1.4), T(60, 1930, 'started at midnight.', 52, 500, CREAM, sp=-1.4), sig(1180, 1956, LB, 40)]
+    return svg(''.join(s), W, H)
+
+def backcheck():
+    s = [R(0, 0, W, H, INK), T(56, 232, 'background', 214, 700, CREAM, sp=-10.4), T(56, 432, 'check.', 214, 700, SUN, sp=-10.4)]
+    L = (('mug', 'gold', 'red', COOL), ('stapler', 'teal', 'black', WARM), ('trashcan', 'red', 'blue', COOL), ('cordlessphone', 'computerblue', 'red', WARM), ('paperclip', 'green', 'black', COOL), ('mailbox', 'slimegreen', 'red', WARM))
+    for i, (h, b, g, bg) in enumerate(L):
+        x, y = 60 + (i % 3) * 500, 520 + (i // 3) * 560; z = 13.4; s += [R(x, y, 480, 480, bg), im(h, b, g, x + 240 - 16 * z, y + 480 - 32 * z, z), T(x + 6, y + 536, 'cool' if bg == COOL else 'warm', 54, 700, '#d5d7e1' if bg == COOL else '#f0cfa8', sp=-1.6)]
+    s += [T(60, 1756, 'a noun only comes in two backgrounds.', 76, 700, CREAM, sp=-3), T(60, 1842, 'the human checks out too.', 76, 700, SUN, sp=-3), T(60, 1940, 'six files pulled. nothing else in the drawer.', 44, 500, LB, sp=-1), sig(1540, 1940, SUN, 44)]
+    return svg(''.join(s), W, H)
+
+def drawer():
+    """the hidden gem, where it was"""
+    rnd = random.Random(7); s = [R(0, 0, W, H, '#1c7a68'), T(56, 226, 'found the', 206, 700, CREAM, sp=-10), T(56, 416, 'hidden gem.', 206, 700, SUN, sp=-10)]
+    dx, dy, dw, dh = 90, 520, 1420, 1010; s += [rr(dx + 16, dy + 22, dw, dh + 190, 26, '#0b3a30'), rr(dx, dy, dw, dh + 190, 26, '#96471f'), R(dx + 46, dy + 46, dw - 92, dh - 70, '#43200e'), R(dx + 46, dy + 46, dw - 92, 26, '#2c1408')]
+    s.append('<g transform="translate(800 1010)">' + ''.join(f'<path d="M0 0L{430*math.cos(t):.0f} {430*math.sin(t):.0f}L{430*math.cos(t+.13):.0f} {430*math.sin(t+.13):.0f}Z" fill="#ffb81f" opacity=".17"/>' for t in [q * math.pi / 8 for q in range(16)]) + '</g>')
+    band = lambda x, y, rx, ry, c, r: f'<ellipse cx="{x}" cy="{y}" rx="{rx}" ry="{ry}" fill="none" stroke="{c}" stroke-width="12" transform="rotate({r} {x} {y})"/>'
+    s += [band(300, 720, 92, 60, '#c92c12', 20), band(372, 760, 70, 48, '#33488f', -30), band(1290, 1370, 96, 58, '#1c7a68', -14), band(1236, 1340, 60, 60, '#ffb81f', 0)]
+    clip = lambda x, y, r, c: f'<path d="M0 0v78a22 22 0 0 0 44 0v-96a34 34 0 0 0-68 0v104a46 46 0 0 0 92 0v-80" transform="translate({x} {y}) rotate({r})" fill="none" stroke="{c}" stroke-width="9" stroke-linecap="round"/>'
+    for x, y, r, c in ((520, 660, 38, '#d5d7e1'), (610, 1330, -60, '#d5d7e1'), (1180, 660, 100, '#ff9fb0'), (240, 1130, 12, '#d5d7e1'), (1340, 960, -24, '#8fb4ff')): s.append(clip(x, y, r, c))
+    def soy(x, y, r): return f'<g transform="translate({x} {y}) rotate({r})"><path d="M0 0h210l-10 14 10 14v98l-10 14 10 14H0l10-14-10-14v-98l10-14z" fill="#fbf8f0"/><rect x="26" y="40" width="158" height="74" fill="#43200e"/>{T(105, 72, "soy", 38, 700, "#ffeecb", "middle", sp=-1)}{T(105, 104, "sauce", 34, 700, "#ffeecb", "middle", sp=-1)}</g>'
+    s += [soy(196, 860, -12), soy(420, 1180, 9), soy(1130, 1080, -20), soy(1010, 640, 7), soy(250, 1330, 16)]
+    s += [f'<g transform="translate(860 1290) rotate(-8)">{rr(0, 0, 250, 96, 12, "#ffb81f")}{R(0, 0, 66, 96, INK)}{rr(250, 28, 18, 40, 4, "#d5d7e1")}{T(160, 66, "AA", 56, 700, INK, "middle")}</g>']            # one battery, status unknown
+    s += [f'<g transform="translate(1130 830) rotate(24)"><circle cx="0" cy="0" r="50" fill="none" stroke="#dd8a50" stroke-width="22"/><path d="M50 -11h170v22h-28v34h-24V11h-24v26h-24V11H50z" fill="#dd8a50"/></g>', f'<g transform="translate(540 868) rotate(-52)"><circle cx="0" cy="0" r="40" fill="none" stroke="#d5d7e1" stroke-width="18"/><path d="M40 -9h130v18h-22v28h-20V9H40z" fill="#d5d7e1"/></g>']
+    gx, gy, k = 800, 1010, 1.0                                                                 # the gem
+    s += [f'<g transform="translate({gx} {gy})">' + '<path d="M-190 -60L-110 -150H110L190 -60L0 170Z" fill="#79d3bd"/><path d="M-190 -60H190L110 -150H-110Z" fill="#c9f3e8"/><path d="M-110 -150L-70 -60L0 -150L70 -60L110 -150Z" fill="#e9fffa"/><path d="M-70 -60L0 170L70 -60Z" fill="#a8e8d8"/><path d="M-190 -60L-70 -60L0 170Z" fill="#5bbfa8"/><path d="M212 -196v64M180 -164h64M-256 60v44M-278 82h44" stroke="#fbf8f0" stroke-width="11" stroke-linecap="round"/></g>']
+    s += [rr(dx - 24, dy + dh - 14, dw + 48, 230, 22, '#bd6431'), rr(dx - 24, dy + dh - 14, dw + 48, 26, 13, '#dd8a50'), rr(640, dy + dh + 78, 320, 58, 29, '#43200e'), rr(640, dy + dh + 70, 320, 52, 26, '#ffb81f')]
+    s += [T(60, 1874, 'it was with the soy sauce packets.', 84, 700, CREAM, sp=-3.5), f'<text x="60" y="1950" font-family="Noto Sans CJK SC" font-weight="700" font-size="50" fill="{SUN}">宝石在放酱油包的抽屉里。</text>', sig(1540, 1950, CREAM, 44)]
+    return svg(''.join(s), W, H)
+
+def copier():
+    s = [R(0, 0, W, H, LB), T(48, 470, '4x', 560, 700, INK, sp=-34), T(760, 250, 'the copier took', 104, 700, INK, sp=-4.6), T(760, 366, 'it literally.', 104, 700, RED, sp=-4.6)]
+    s += [R(0, 1846, W, 154, INK)]
+    s += [rr(140, 1140, 1320, 720, 36, '#fbf8f0'), rr(140, 1140, 1320, 150, 36, INK), R(140, 1240, 1320, 50, INK), rr(200, 1186, 420, 62, 31, '#79d3bd'), T(410, 1232, 'copies: 4', 46, 700, INK, 'middle', sp=-1), O(1370, 1215, 34, '#79d3bd'), O(1276, 1215, 34, RED), O(1182, 1215, 34, SUN)]
+    s += [rr(220, 1370, 1160, 56, 28, '#0b1533')]
+    for i, dx in enumerate((0, 1, 2, 3)):                                                       # four sheets fanned up out of the top
+        x = 130 + i * 346; y = 560 + (i % 2) * 36; r = (-7, -2.4, 2.4, 7)[i]; z = 9.4
+        s.append(f'<g transform="rotate({r} {x+150} 1180)">{R(x+8, y+10, 312, 640, "#5b7fc9")}{R(x, y, 312, 640, PAPER)}{R(x+20, y+20, 272, 380, ("#ffb81f","#ff9fb0","#79d3bd","#b79bff")[i])}{im("cash-register", "grayscale-1" if False else "red", "black", x+156-16*8.4, y+400-32*8.4, 8.4)}{T(x+156, y+486, f"{i+1} of 4", 58, 700, INK, "middle", sp=-2)}</g>')
+    s += [rr(140, 1140, 1320, 110, 36, INK), R(140, 1190, 1320, 100, INK), rr(200, 1186, 420, 62, 31, '#79d3bd'), T(410, 1232, 'copies: 4', 46, 700, INK, 'middle', sp=-1), O(1370, 1215, 34, '#79d3bd'), O(1276, 1215, 34, RED), O(1182, 1215, 34, SUN)]
+    for q in range(3): s += [rr(240, 1476 + q * 112, 1120, 84, 14, '#e4dfd0'), rr(720, 1504 + q * 112, 160, 24, 12, INK)]
+    s += [T(60, 1944, "it's out of blue now.", 68, 700, CREAM, sp=-2.4), sig(1540, 1944, SUN, 46)]
+    return svg(''.join(s), W, H)
+
+def perks():
+    s = [R(0, 0, W, H, '#b8481f'), T(56, 236, 'office', 236, 700, CREAM, sp=-11.6), T(56, 452, 'perks.', 236, 700, SUN, sp=-11.6)]
+    rows = (('for holding the coin', 'nothing', 0), ('for watching the stream', 'nothing', 0), ('for tagging a friend', 'nothing', 0), ('for being early', 'a good parking spot', 0), ('for asking', 'lunch', 1))
+    for i, (a, b, on) in enumerate(rows):
+        y = 540 + i * 252; s += [rr(60, y, 1480, 226, 30, SUN if on else '#8f3513'), T(112, y + 142, a, 86, 700, INK if on else CREAM, sp=-3.4), T(1488, y + 142, b, 86, 700, RED if on else '#f3b483', 'end', sp=-3.4)]
+    z = 12.4; s += [R(0, 1830, W, 170, INK), im('cannedham', 'green', 'black', 1090, 1830 - 32 * z if False else 1836 - 32 * z, z) if False else '', T(60, 1912, 'one each. holder or not.', 76, 700, CREAM, sp=-3), T(60, 1968, 'one office noun, one team moon, two cents.', 42, 500, LB, sp=-1), sig(1540, 1968, SUN, 44)]
+    s += [im('chefhat' if False else 'sandwich', 'green', 'black', 1140, 536 - 32 * 12.4 + 4, 12.4)]
+    return svg(''.join(s), W, H)
+
+def timed():
+    """how long between 'eyes on this one' and 'called it early'"""
+    s = [R(0, 0, W, H, '#0b1533'), T(56, 214, 'we timed', 206, 700, CREAM, sp=-10), T(56, 406, 'the calls.', 206, 700, SUN, sp=-10), T(60, 500, 'seconds between the call and the victory lap', 53, 500, LB, sp=-1.5)]
+    d = (45, 107, 41, 23, 20, 29); x0, k = 140, 4.96
+    for i, v in enumerate(d):
+        y = 568 + i * 122; s += [T(60, y + 66, 'abcdef'[i], 62, 700, LB, sp=-1), rr(x0, y, v * k, 90, 45, SUN), T(x0 + v * k + 26, y + 66, str(v), 68, 700, CREAM, sp=-2.4)]
+    y = 1322; s += [T(60, y + 50, 'a microwave dinner', 50, 700, '#79d3bd', sp=-1.4), rr(140, y + 76, 270 * k, 90, 45, '#79d3bd'), T(1430, y + 142, '270', 68, 700, '#0b1533', 'end', sp=-2.4)]
+    s += [R(0, 1540, W, 460, CREAM), T(60, 1644, 'two clocks to check', 92, 700, INK, sp=-3.8), T(60, 1722, '1. the one on the post. was the win a minute later?', 52, 500, INK, sp=-1.4), T(60, 1786, '2. the one on the chart. what was it really at?', 52, 500, INK, sp=-1.4)]
+    s += [T(60, 1862, '"$7.1K" was called when it was about $44K.', 52, 700, RED, sp=-1.6), T(60, 1922, 'six accounts, dec. 21 and 22. post times from x, price from geckoterminal.', 33, 500, '#5f6b91', sp=-.6), T(60, 1964, "maybe they said it earlier somewhere else. this is the clock on here.", 33, 500, '#5f6b91', sp=-.6), sig(1540, 1962, INK, 40)]
+    z = 17; s.append(im('microwave', 'gold', 'red', 930, 1400 - 32 * z, z))
+    return svg(''.join(s), W, H)
+def timesheet():
+    s = [R(0, 0, W, H, SUN), T(56, 226, 'timesheet.', 222, 700, INK, sp=-11), rr(76, 318, 1480, 1440, 34, '#d9940f'), rr(60, 296, 1480, 1440, 34, PAPER), rr(60, 296, 1480, 168, 34, INK), R(60, 400, 1480, 64, INK), T(112, 406, 'tuesday, december 22', 76, 700, CREAM, sp=-2.8)]
+    rows = (('pictures drawn', PICN), ('small dinners served', '12'), ('tv channels run', '1'), ('arguments with the copier', '1'), ('arguments won', '0'), ('hours', '24'), ('paid', 'nothing'))
+    for i, (a, b) in enumerate(rows):
+        y = 464 + i * 181; s += [T(112, y + 122, a, 82, 700, INK, sp=-3.2), T(1488, y + 122, b, 104 if len(b) < 5 else 82, 700, RED if b == 'nothing' else BLUE, 'end', sp=-3.4)] + ([R(112, y + 176, 1376, 5, '#dcd6c4')] if i < 6 else [])
+    z = 14; s += [R(0, 1846, W, 154, INK), im('goat', 'red', 'black', 1130, 1846 - 32 * z + 4, z) if False else '', T(60, 1942, 'signed, the goat', 70, 700, CREAM, sp=-2.6), sig(1540, 1942, SUN, 46), im('goat', 'red', 'black', 1140, 296 - 32 * 9.4 + 6, 9.4)]
+    return svg(''.join(s), W, H)
+PICN = '206'
+if __name__ == '__main__':
+    shoot([(globals()[sys.argv[1]](), W, H, '/tmp/cl.png')]); Image.open('/tmp/cl.png').convert('RGB').quantize(int(sys.argv[3]) if len(sys.argv) > 3 else 230, dither=0).save(sys.argv[2])
