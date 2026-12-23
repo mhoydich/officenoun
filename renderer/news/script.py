@@ -4,6 +4,7 @@ A = 'anchor'
 LINES = [
  ('desk:hello', A, "Good evening. This is the late news, from Office Noun.", None, .35),
  ('desk:hello', A, "Most of it happened.", None, .7),
+ ('desk:hello', A, "Tonight. A pineapple, a horse, and a hat.", "tonight: a pineapple, a horse, and a hat.", .7),
  ('desk:free', A, "Our top story. A pineapple walks free.", None, .4),
  ('desk:free', A, "Tonight a jury found it not guilty of being on a pizza.", None, .35),
  ('desk:free', A, "Christina spoke for the defense. She doesn't even like fruit on pizza. She said, why not?", "christina spoke for the defense. she doesn't even like fruit on pizza. she said, \"why not?\"", .4),
@@ -55,6 +56,9 @@ LINES = [
  ('mail:kenzo', A, "He means the ox. A hundred and twenty years ago, seven hundred and eighty-seven people guessed its weight, and the middle guess was off by nine pounds.", "he means the ox. 120 years ago, 787 people guessed its weight, and the middle guess was off by nine pounds.", .4),
  ('mail:kenzo', A, "It was butchers, farmers, and people who just liked the ox.", None, .35),
  ('mail:kenzo', A, "Thirteen more people guessed. Nobody could read their handwriting.", None, .6),
+ ('mail:imd', A, "Kenzo also asks how we're different from a coin called identity dot M D.", "kenzo also asks how we're different from a coin called identity.md.", .35),
+ ('mail:imd', A, "We looked into it. That's a company, run by agents. They do paid jobs.", None, .3),
+ ('mail:imd', A, "We're an office. We drew a horse.", None, .7),
  ('mail:ethan', A, "Ethan writes, quote, to the moon. End quote.", "ethan writes, \"to the moon.\"", .35),
  ('mail:ethan', A, "He's in seat one A. It leaves tomorrow at five twenty-eight. Bring a jacket.", "he's in seat 1A. it leaves tomorrow at 5:28. bring a jacket.", .6),
  ('mail:rose', A, "Rose City Nouns writes, quote, are these riddles? End quote.", "rosecity nouns writes, \"are these riddles?\"", .35),
@@ -69,4 +73,4 @@ LINES = [
  ('desk:bye', A, "Good night.", None, .8),
 ]
 BARS = {'anchor': '#ff5f3f', 'court': '#b79bff', 'surf': '#8fb4ff', 'moon': '#8a5fa8', 'money': '#c92c12', 'robot': '#ffb81f', 'tree': '#1c7a68', 'cloud': '#79d3bd', 'frog': '#4f9d57'}
-TICKER = ['el porto: 4 to 7 feet, water 70, rip currents high through wednesday (national weather service)', 'the pineapple: not guilty', 'one horse in the lobby', '1,244 lights on the tree. take one: officenoun.xyz/lastchristmas', 'everybody gets a business card: officenoun.xyz/printer', 'then drop it in the fishbowl. first drawing is wednesday at noon: officenoun.xyz/fishbowl', 'the grievance desk is open wednesday only, from 8am: officenoun.xyz/grievances', 'twelve people have stood on the moon. ours has room: officenoun.xyz/moon', 'got news? reply to @officenoun and we\'ll read it on the air', 'the voices are a computer. the news is real.']
+TICKER = ['el porto: 4 to 7 feet, water 70, rip currents high through wednesday (national weather service)', 'the pineapple: not guilty', 'one horse in the lobby', 'over 1,200 lights on the tree. take one: officenoun.xyz/lastchristmas', 'everybody gets a business card: officenoun.xyz/printer', 'then drop it in the fishbowl. first drawing is wednesday at noon: officenoun.xyz/fishbowl', 'the grievance desk is open wednesday only, from 8am: officenoun.xyz/grievances', 'twelve people have stood on the moon. ours has room: officenoun.xyz/moon', 'got news? reply to @officenoun and we\'ll read it on the air', 'the voices are a computer. the news is real.']

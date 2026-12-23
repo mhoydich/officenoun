@@ -87,7 +87,7 @@ def sets():
     S['desk'] = S['mail'] = S['next'] = d
     court = solid('court'); never, warm = Over('b_never'), Over('b_warm')
     def c(t, hop, arg, at, ln):
-        im = court.copy(); lips.on(im, 100, 182 - 9 * hop); gavel.on(im, 566, 46 + (0 if int(t * .7) % 5 else -7)); pizza.on(im, 928, 134 - (7 if arg == 'pizza' and at < .5 and int(at * 12) % 2 == 0 else 0))
+        im = court.copy(); lips.on(im, 100, 182 - 9 * hop); gavel.on(im, 566, 170 + (0 if int(t * .7) % 5 else -7)); pizza.on(im, 928, 134 - (7 if arg == 'pizza' and at < .5 and int(at * 12) % 2 == 0 else 0))
         if arg == 'pizza': (never if at < C1 else warm).on(im, 456 if at < C1 else 520, 6)
         return im
     i = [k for k, l in enumerate(LINES) if l[0] == 'court:pizza']; C1 = SPAN[i[1]][0] - SPAN[i[0]][0] if len(i) > 1 else 99; S['court'] = c
@@ -107,7 +107,7 @@ def sets():
         for q in range(9):
             x = (q * 137 + t * 620 * (1 + q % 3 * .3)) % 1100 + 380; y = 80 + (q * 83) % 270; cv2.line(im, (int(x), y), (int(x) - 90, y + 6), bgr('#4a62b3'), 3, cv2.LINE_AA)
         if arg == 'hat':
-            p = at / 1.25; x = 380 + p * 980; y = 120 + 70 * math.sin(p * 7) + 60 * p; m = cv2.getRotationMatrix2D((100, 48), 26 * math.sin(p * 9), 1); m[0, 2] += 30; m[1, 2] += 60; r = cv2.warpAffine(hat, m, (260, 216), flags=cv2.INTER_LINEAR); Over(r).on(im, x - 130, y - 60)
+            p = at / 2.5; x = 380 + p * 980; y = 120 + 70 * math.sin(p * 7) + 60 * p; m = cv2.getRotationMatrix2D((100, 48), 26 * math.sin(p * 9), 1); m[0, 2] += 30; m[1, 2] += 60; r = cv2.warpAffine(hat, m, (260, 216), flags=cv2.INTER_LINEAR); Over(r).on(im, x - 130, y - 60)
             im[:, :440] = win[:, :440]; im[:, 1240:] = win[:, 1240:]
         frame.on(im, 0, 0); im[454:] = win[454:]; cloud.on(im, 86, 182 - 9 * hop)
         if arg == '': FACT['53'].on(im, 560, 214 + 500 * ease(clip(1 - at / .4)))
@@ -132,9 +132,15 @@ def sets():
     lab = solid('lab'); late = png('late')
     def r(t, hop, arg, at, ln):
         im = lab.copy(); robot.on(im, 90, 182 - 9 * hop)
-        if arg == 'order' and at > 1.5: k = clip((at - 1.5) / .14); z = 1 + 1.1 * (1 - k); a = cv2.resize(late, None, fx=z, fy=z); Over(a).on(im, 990 - a.shape[1] / 2, 330 - a.shape[0] / 2 + (4 if .14 < at - 1.5 < .24 else 0), 256 * k)
+        if arg == 'order' and at > 1.5: k = clip((at - 1.5) / .14); z = 1 + 1.1 * (1 - k); a = cv2.resize(late, None, fx=z, fy=z); Over(a).on(im, 1010 - a.shape[1] / 2, 372 - a.shape[0] / 2 + (4 if .14 < at - 1.5 < .24 else 0), 256 * k)
         return im
-    S['lab'] = r; room = solid('room'); D = json.load(open('/tmp/treefilm/pts.json')); cx, top, th = 920, 66, 384; tw = th * .42
+    S['lab'] = r; pond = solid('pond'); FR = [Over(cv2.resize(cv2.imread(f'/tmp/news/frogs/{k}.png', -1), (z, z), interpolation=cv2.INTER_AREA)) for k, z in ((222, 250), (1684, 250), (2222, 250), (1710, 330))]
+    def g(t, hop, arg, at, ln):
+        im = pond.copy()
+        for q in range(7): x = (q * 211 + 40 * math.sin(t * .5 + q)) % 1200; y = 330 + (q * 67) % 170; cv2.line(im, (int(x), y), (int(x) + 70, y), bgr('#3a9a82'), 3, cv2.LINE_AA)
+        for k, (f_, x, y) in enumerate(((FR[0], 380, 162), (FR[1], 640, 190), (FR[2], 930, 150))): f_.on(im, x, y + (-6 if (int(t * 1.3) + k * 2) % 7 == 0 else 0))
+        FR[3].on(im, 40, 156 - 8 * hop); return im
+    S['pond'] = g; room = solid('room'); D = json.load(open('/tmp/treefilm/pts.json')); cx, top, th = 920, 66, 384; tw = th * .42
     for y0, y1, a, q in reversed(D['tiers']):
         for k, s in ((bgr('#1c7a68'), -1), (bgr('#155f55'), 1)): cv2.fillPoly(room, [np.round(np.array([(cx, top + y0 * th), (cx + s * a * tw, top + y0 * th), (cx + s * q * tw, top + y1 * th), (cx, top + y1 * th)]) * 16).astype(np.int32)], k, cv2.LINE_AA, 4)
     for x, ww, hh, k in ((-74, 26, 17, CORAL), (-46, 15, 22, SKY), (-29, 18, 11, SUN), (12, 20, 20, PINK), (35, 27, 13, CREAM), (64, 14, 18, bgr('#79d3bd'))): u = tw * .01; cv2.rectangle(room, (round(cx + x * u), round(470 - hh * u)), (round(cx + (x + ww) * u), 469), k, -1)
@@ -172,7 +178,7 @@ def main(mode):
         return im
     prev = [None]
     if mode == 'check':
-        want = [30, 90] + [int((SPAN[k][0] + min(2.2, (SPAN[k][1] - SPAN[k][0]) * .8)) * FPS) for k in range(len(LINES)) if k in (0, 3, 6, 8, 9, 11, 12, 15, 16, 18, 19, 22, 24, 26, 27, 29, 34, 36, 40, 44, 47, 50)] + [int((DONE + 3) * FPS)]; out = []
+        want = [30, 90] + [int((SPAN[k][0] + min(2.2, (SPAN[k][1] - SPAN[k][0]) * .8)) * FPS) for k in range(len(LINES)) if LINES[k][0] in ('court', 'court:pizza', 'beach:rip', 'window:hat', 'desk:traffic', 'desk:lost', 'market', 'lab:order', 'tree', 'desk:violet', 'desk:history', 'desk:pond', 'pond', 'mail:ethan', 'mail:island', 'next:12')] + [int((DONE + 3) * FPS)]; out = []
         for i in want: prev[0] = None; out.append(cv2.resize(frame(min(i, T * FPS - 1)), (426, 240), interpolation=cv2.INTER_AREA))
         while len(out) % 5: out.append(np.zeros((240, 426, 3), np.uint8))
         cv2.imwrite('/tmp/news/check.png', np.vstack([np.hstack(out[i:i + 5]) for i in range(0, len(out), 5)])); print('done at', round(DONE, 1), 'pauses x', round(STRETCH, 2), 'segs', len(SEGS)); return

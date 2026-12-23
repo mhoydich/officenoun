@@ -33,14 +33,15 @@ panel('bye', SUN, ['write', 'in.'], big(N('mailbox', 'body-gold', 'tie-red', 'sq
 HAT = P('M10 74Q100 96 190 74Q186 58 146 56L138 14Q100 0 62 14L54 56Q14 58 10 74Z', '#ff5f3f') + P('M55 52Q100 64 145 52L142 38Q100 50 58 38Z', INK)
 panel('traffic', SUN, ['traffic.'], big(N('horse-deepfried', 'body-gold', 'none', 'square-black')), z=104)
 panel('lost', MINT, ['lost and', 'found.'], '<g transform="translate(400 210) rotate(-14) scale(1.12)">' + HAT + '</g>', z=100)
-panel('history', '#c92c12', ['1882.'], ''.join(O(424 + (i % 5) * 44, 70 + (i // 5) * 58, 15, ('#fbf8f0', '#8fb4ff', '#ff9fb0')[i % 3]) for i in range(25)), CREAM, 150)
-panel('violet', '#b79bff', ['the', 'violet one.'], O(500, 120, 70, '#fff') + O(500, 120, 56, '#b79bff'), z=104)
+panel('history', '#c92c12', ['1882.'], ''.join(O(438 + (i % 5) * 42, 70 + (i // 5) * 58, 14, ('#fbf8f0', '#8fb4ff', '#ff9fb0')[i % 3]) for i in range(25)), CREAM, 134)
+panel('violet', INK, ['the', 'violet one.'], ''.join(P(f'M470 190L{470+300*math.cos(a):.0f} {190+300*math.sin(a):.0f}L{470+300*math.cos(a+.16):.0f} {190+300*math.sin(a+.16):.0f}Z', '#3b3a78') for a in [q * math.pi / 9 for q in range(18)]) + R(452, 74, 36, 40, '#1c7a68') + '<ellipse cx="470" cy="190" rx="74" ry="92" fill="#b79bff"/><ellipse cx="444" cy="152" rx="14" ry="27" fill="#fff" opacity=".8" transform="rotate(20 444 152)"/>', CREAM, z=96)
 panel('pond', '#4bea69', ['the', 'pond.'], big(N('frog', 'body-green', 'none', 'square-red')), z=128)
 # letters, with the writer as the stamp
 def letter(name, words, who, art, z=84):
     st = 176; x, y = PW - st - 34, 30; dots = ''.join(O(x + k * st / 9, y + e * st, 8, PAPER) + O(x + e * st, y + k * st / 9, 8, PAPER) for k in range(10) for e in (0, 1)); zz = min([z] + [fit(w, z, 372 if i < 2 else 560, .47) for i, w in enumerate(words)])
     plate('p_' + name, [R(0, 0, PW, PH, PAPER), ''.join(R(34, 96 + k * 62, 372 if k < 2 else 572, 2, '#d8d0bd') for k in range(5)), R(x, y, st, st, MINT), dots, im(art, x + 16, y + 16, st - 32), P(f'M{x-120} {y+36}q30 -24 60 0t60 0t60 0M{x-120} {y+64}q30 -24 60 0t60 0t60 0M{x-120} {y+92}q30 -24 60 0t60 0t60 0', 'none', f'stroke="{INK}" stroke-width="5" opacity=".55"')] + [T(34, 206 + (i - (len(words) - 1) / 2 + .5) * zz * .98, w, zz, 700, INK, sp=-zz * .04) for i, w in enumerate(words)] + [T(34, 344, who, 34, 600, CORAL, fam='Plex', sp=-.6)], PW, PH)
 letter('kenzo', ['who', 'guessed?'], '@kmhoydich', KENZO)
+letter('imd', ['how are you', 'different?'], '@kmhoydich', KENZO, 78)
 letter('ethan', ['to the', 'moon.'], '@epoppd', pic('epoppd'))
 letter('rose', ['are these', 'riddles?'], '@rcnouns', pic('rcnouns'))
 letter('island', ['i think i have', 'an idea.'], '@lewodro', pic('lewodro'), 70)
