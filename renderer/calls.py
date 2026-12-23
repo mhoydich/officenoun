@@ -856,6 +856,24 @@ def whileout(*msg):
     s += [T(172, 1722, 'signed', 62, 500, DK, sp=-1.8), HW(380, 1720, 'the night shift', 104, INK), '</g>']
     z = 8.4; s += [im('owl', 'rust', 'red', 1240, 1838 - 32 * z + 34, z), R(0, 1866, W, 134, '#dd8a50'), sig(60, 1956, INK, 52, 'start')]
     return svg(''.join(s), W, H)
+def nightshift(now='137', at='7:00'):
+    """the coin's night, as a mountain range. the ridge is the highest it got in each quarter hour, 10:30 pm to 7:00 am"""
+    HI = (105, 150, 137, 115, 112, 112, 102, 102, 116, 147, 127, 167, 187, 234, 222, 231, 179, 173, 155, 145, 147, 146, 144, 140, 132, 151, 152, 147, 146, 180, 169, 150, 137, 139)
+    n = len(HI); dx = W / n; Y = lambda v: 1690 - v * 3.72; X = lambda h, m: ((h * 60 + m - (22 * 60 + 30)) % 1440) / 15 * dx
+    dawn = ('#0b1533',) * 25 + ('#101d48', '#1b2b66', '#33488f', '#5b6bb8', '#8a6fb8', '#c487b5', '#ff9fb0', '#ffbfa6', '#ffd9a0'); s = [R(i * dx, 0, dx + 1.5, 1700, c) for i, c in enumerate(dawn[:n])]
+    import random; q = random.Random(12); s += [O(q.randint(10, 1140), q.randint(20, 1050), q.choice([2, 3, 4]), CREAM) for _ in range(90)]
+    s += [O(X(6, 56), 1190, 120, '#ffb81f')]
+    pts = [(0, Y(HI[0]))] + [((i + .5) * dx, Y(v)) for i, v in enumerate(HI)] + [(W, Y(HI[-1]))]
+    s += [f'<path d="M0 1700L' + 'L'.join(f'{x:.0f} {y:.0f}' for x, y in pts) + 'L1600 1700Z" fill="#060b1d"/>', '<path d="M' + 'L'.join(f'{x:.0f} {y:.0f}' for x, y in pts) + f'" fill="none" stroke="{SUN}" stroke-width="13" stroke-linejoin="round" stroke-linecap="round"/>']
+    s += [T(52, 262, 'the night', 290, 700, CREAM, sp=-14), T(52, 520, 'shift.', 290, 700, CREAM, sp=-14)]
+    # the top, with somebody on it
+    px, py = 13.5 * dx, Y(234); s += [R(px - 5, py - 300, 10, 302, CREAM), f'<path d="M{px+5:.0f} {py-300:.0f}h410l-44 57l44 57h-410z" fill="{RED}"/>', T(px + 28, py - 216, '$234,000', 76, 700, CREAM, sp=-3), im('mountain-snowcap', 'teal', 'red', 15.5 * dx - 78, Y(231) - 146, 5)]
+    # the line for dinner
+    for i, (h, b) in enumerate((('mug', 'red'), ('noodles', 'teal'), ('chefhat', 'gold'), ('pie', 'purple'), ('sandwich', 'green'), ('taco-classic', 'magenta'))): x = X(3, 16) + i * 62; k = min(n - 1, int((x + 32) / dx)); s.append(im(h, b, 'black', x, Y(HI[k]) - 62 - 6, 2))
+    L = lambda x, y0, y1, t, a, al='start': [R(x - 3, y0 + 12, 6, y1 - y0 - 34, '#33488f'), T(x + (18 if al == 'start' else -18), y1 - 20, t, 60, 700, SUN, al, sp=-2)] + [T(x + (18 if al == 'start' else -18), y1 + 38 + i * 54, l, 52, 500, CREAM, al, sp=-1.6) for i, l in enumerate(a)]
+    s += L(X(22, 58), Y(140), 1500, '10:58 pm', ('dinner is', 'free tonight')) + L(X(2, 22), Y(231), 1340, '2:22 am', ('the wallet stops.', '36 dinners out'), 'end') + L(X(3, 20), Y(145), 1340, '3:20 am', ('74 more people want', 'dinner, in 15 minutes')) + L(X(6, 39), Y(137), 1560, '6:39 am', ('gm',), 'end')
+    s += [R(0, 1700, W, 300, CREAM), T(52, 1816, f'${now},000 at {at}. it does that.', 108, 700, INK, sp=-4.4), T(54, 1890, '$OFFICENOUN. a memecoin. we made it, we hold some, it promises nothing.', 46, 500, INK, sp=-1.2), T(54, 1956, '8eR2JE36nE1J4DDYJugm5yCE4nxEtkfkoS5eCmcg8UKu', 42, 600, RED, fam='Plex', sp=-1.4), sig(1560, 1956, INK, 40)]
+    return svg(''.join(s), W, H)
 PICN = '206'
 if __name__ == '__main__':
     a = sys.argv[1].split('|'); shoot([(globals()[a[0]](*a[1:]), W, H, '/tmp/cl.png')]); Image.open('/tmp/cl.png').convert('RGB').quantize(int(sys.argv[3]) if len(sys.argv) > 3 else 230, dither=0).save(sys.argv[2])
