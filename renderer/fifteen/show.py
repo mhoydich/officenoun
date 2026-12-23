@@ -57,12 +57,12 @@ def sign(name, k):
 def clock(s): h, m = s // 3600, s % 3600 // 60; return f'{h} h {m} min' if h else f'{m} min {s % 60} s' if m else f'{s} seconds'
 def slip(n):
     """the till receipt, small enough to read on a telephone"""
-    w, rows = 392, [(f'order {n}', None), ('1 office noun', '$0.00'), ('1 team moon', '$0.00'), ('2 cents', '$0.00'), ('total', '$0.00')]; wt = O[n].get('wait'); im = Image.new('RGBA', (w, 350)); d = ImageDraw.Draw(im); d.polygon([(0, 0), (w, 0), (w, 336)] + [(w - (i + .5) * w / 14, 349) if j else (w - i * w / 14, 336) for i in range(14) for j in (0, 1)] + [(0, 336)], fill='#fffdf6'); y = 66; cuts = []
+    cows = n >= 240; w, rows = 392, [(f'order {n}', None), ('1 office noun', '$0.00'), ('1 team moon', '$0.00')] + [('100 team moo', '$0.00')] * cows + [('2 cents, twice' if n >= 248 else '2 cents', '$0.00'), ('total', '$0.00')]; last = len(rows) - 2; wt = O[n].get('wait'); im = Image.new('RGBA', (w, 350)); d = ImageDraw.Draw(im); d.polygon([(0, 0), (w, 0), (w, 336)] + [(w - (i + .5) * w / 14, 349) if j else (w - i * w / 14, 336) for i in range(14) for j in (0, 1)] + [(0, 336)], fill='#fffdf6'); y = 62 if cows else 66; cuts = []
     for i, (a, b) in enumerate(rows):
-        z = 58 if i == 0 else 40 if a == 'total' else 32; f = ImageFont.truetype(J7, z); d.text((24, y), a, font=f, fill='#c92c12' if i == 0 else '#13204d', anchor='ls')
+        z = 58 if i == 0 else 40 if a == 'total' else 30 if cows else 32; f = ImageFont.truetype(J7, z); d.text((24, y), a, font=f, fill='#c92c12' if i == 0 else '#13204d', anchor='ls')
         if b: d.text((w - 24, y), b, font=ImageFont.truetype(MO, 38 if a == 'total' else 30), fill='#13204d', anchor='rs')
-        cuts.append(y + 14); y += 54 if i == 0 else 60 if i == 3 else 44
-        if i in (0, 3): yy = y - (36 if i == 0 else 42); [d.line((x, yy, x + 9, yy), fill='#13204d', width=3) for x in range(24, w - 24, 17)]
+        cuts.append(y + (10 if cows else 14)); y += (46 if cows else 54) if i == 0 else (55 if cows else 60) if i == last else 35 if cows and i < last else 44
+        if i in (0, last): yy = y - ((31 if cows else 36) if i == 0 else 40 if cows else 42); [d.line((x, yy, x + 9, yy), fill='#13204d', width=3) for x in range(24, w - 24, 17)]
     d.text((24, y - 4), f'waited {clock(int(wt))}' if wt else 'on the house', font=ImageFont.truetype(J5, 27), fill='#6b7280', anchor='ls'); r = np.random.default_rng(n * 7 + 1); x = 24
     while x < w - 30: b = int(r.integers(2, 7)); d.rectangle((x, y + 12, min(w - 25, x + b - 1), y + 34), fill='#13204d'); x += b + int(r.integers(2, 6))
     cuts += [y + 6, 350]; return Over(np.array(im)[:, :, [2, 1, 0, 3]]), cuts

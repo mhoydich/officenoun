@@ -327,6 +327,50 @@ W.update({
     233: "you asked at 9:54 and waited 27 minutes. please don't tell the others.",
 })
 
+# 234 to 259, the afternoon crowd
+P.update({
+234: ("Austin chan", "you asked at six nineteen in the morning, and nobody could see you until eleven. we sent a bat. he's used to it."),
+235: ("Oh ex D E, dot eeth", "an hour and forty minutes, and you came back to check on us. that's the right way round."),
+236: ("Vertus", "you waited nearly an hour without a word. he did your levels while you waited."),
+237: ("Deployer, version two", "you wrote, i late? you weren't. the till was still open."),
+238: ("Zuh fine", "you're fine. the steak's medium."),
+239: ("Zheefa wares", "you were one place ahead of the cows. we've put a cone out, so it doesn't happen to anybody else."),
+240: ("Frank", "the first person ever to get the cows. that's you, frank. it'll be in the books."),
+241: ("Marcona, dot moe", "you wrote, L F G, and then your address. we've sent spaghetti. it was the closest thing."),
+242: ("Syris Agent hime", "you wrote, late? and a ghost came. he says it's early, for him."),
+243: ("K, anox, Q", "you said wish me luck, so we did. it took fifteen minutes to get there."),
+244: ("Randa", "there are three A's on the end of your name. we counted them in, and we counted them out."),
+245: ("zh:一口十斤大米饭", "ten jin of rice, in one bite. we've sent a small one, to start."),
+246: ("Shin bee", "you asked for good luck, and we'd already packed it."),
+247: (None, "eight minutes and forty two seconds. the fish hadn't even looked up."),
+248: ("Arty vello", "you said it was fun to see. we've read that one out twice."),
+249: ("Zachary", "you said thank you before it got there. that's trust. the thumb's for you."),
+250: ("Hopkins", "you asked if you could try to hold. you can. mind the leaves."),
+251: (None, "there are two X's in your handle. we've sent a crown. it seemed to go."),
+252: ("Arabella, love you", "you signed it with love. we've sent our heart round."),
+253: ("Klass", "you wrote, real goat. he's asked us to say thank you."),
+254: ("Pixel, sushi, robot", "pixel, sushi and robot. we could only send one. the robot was quickest."),
+255: ("Deckle, oo woo", "you said oo woo. we looked it up, and then we sent something soft."),
+256: ("Now teng wang", "you wrote, here's mine, thanks. and we lost it for half an hour. the cookie's an apology."),
+257: ("Lorient, dot sol", "you asked twice, in case the first one sank. it hadn't."),
+258: ("Ad wee ah, R", "the name on the account says it's a name. filed under names."),
+259: ("Wah lee doo, Ow soo", "ten minutes, door to door. the taxi waited."),
+})
+W.update({n: t for n, t in {
+234: "you asked at 6:19 in the morning, and nobody could see you until eleven. we sent a bat. he's used to it.",
+237: "you wrote 'i late?' you weren't. the till was still open.",
+241: "you wrote lfg, and then your address. we've sent spaghetti. it was the closest thing.",
+242: "you wrote 'late?' and a ghost came. he says it's early, for him.",
+243: "you said wish me luck, so we did. it took 15 minutes to get there.",
+244: "there are three a's on the end of your name. we counted them in, and we counted them out.",
+245: "ten jin of rice in one bite. we've sent a small one, to start.",
+247: "8 minutes and 42 seconds. the fish hadn't even looked up.",
+251: "there are two x's in your handle. we've sent a crown. it seemed to go.",
+252: "you signed it with luv. we've sent our heart round.",
+253: "you wrote 'real goat'. he's asked us to say thank you.",
+255: "you said uwwu. we looked it up, and then we sent something soft.",
+256: "you wrote 'here's mine, thanks', and we lost it for half an hour. the cookie's an apology."}.items()})
+
 def line(n): return W.get(n) or P[n][1]
 if __name__ == '__main__':
     assert sorted(P) == list(range(1, len(P) + 1)); print(len(P), max((len(v[1]), k) for k, v in P.items()), max((len(line(k)), k) for k in P)); assert all(k in P for k in W)
