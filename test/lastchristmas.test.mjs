@@ -13,7 +13,7 @@ test("a piece is on the tree once, whoever it came from", () => {
   assert.equal(l.length, 4); assert.equal(l.filter((x) => x.c === "KT1b")[0].g, "nounsmoney"); assert.equal(l.filter((x) => x.g === "skllzarmy").length, 1);
 });
 test("pictures only come over https", () => {
-  assert.equal(T.picture("ipfs://QmX"), "https://ipfs.io/ipfs/QmX"); assert.equal(T.picture("https://a.b/c.png"), "https://a.b/c.png"); for (const bad of ["javascript:alert(1)", "http://a.b", "data:text/html,x", "", null]) assert.equal(T.picture(bad), "");
+  assert.equal(T.picture("ipfs://QmX"), "https://gateway.pinata.cloud/ipfs/QmX"); assert.equal(T.picture("https://a.b/c.png"), "https://a.b/c.png"); for (const bad of ["javascript:alert(1)", "http://a.b", "data:text/html,x", "", null]) assert.equal(T.picture(bad), "");
 });
 test("nothing anybody writes can put a link on the page", () => {
   const m = (id, body, x = {}) => ({ id, seq: id, from: { name: "ana", kind: "human" }, body, ...x });

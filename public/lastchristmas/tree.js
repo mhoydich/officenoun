@@ -28,7 +28,7 @@
     var seen = {}, out = []; GIVERS.forEach(function (g) { (byGiver[g.id] || []).forEach(function (t) { var k = t.c + "/" + t.i; if (seen[k]) return; seen[k] = 1; out.push({ g: g.id, c: t.c, i: t.i, name: t.name, set: t.set, h: hash(k) }); }); });
     return out.sort(function (a, b) { return a.h - b.h || (a.c + a.i < b.c + b.i ? -1 : 1); });
   }
-  function picture(u) { u = String(u || ""); return /^ipfs:\/\//.test(u) ? "https://ipfs.io/ipfs/" + u.slice(7).replace(/^ipfs\//, "") : /^https:\/\//.test(u) ? u : ""; }
+  function picture(u) { u = String(u || ""); return /^ipfs:\/\//.test(u) ? "https://gateway.pinata.cloud/ipfs/" + u.slice(7).replace(/^ipfs\//, "") : /^https:\/\//.test(u) ? u : ""; }
   function squash(s, n) { s = String(s || "").replace(/\s+/g, " ").trim(); return s.length > n ? s.slice(0, n - 1).trim() + "…" : s; }
   function nolinks(s) { return squash(String(s || "").replace(/\b(?:https?:\/\/|www\.)\S+/gi, "").replace(/\b[a-z0-9-]+\.(?:com|xyz|io|net|org|app|art|gg|me|co|link|site|tez\.page)\b\/?\S*/gi, ""), 400); }
   /* the loom room holds two kinds of line: "giving: what, link" and "thanks to somebody: words". links are never shown from here */
@@ -85,7 +85,7 @@
     if (!dlg.open) dlg.showModal(); draw(performance.now());
     gql('{ token(where:{fa_contract:{_eq:"' + l.c + '"},token_id:{_eq:"' + l.i + '"}},limit:1){ display_uri thumbnail_uri mime } listing_active(where:{amount_left:{_gt:"0"},seller_address:{_in:' + JSON.stringify(g.seller) + '},token:{fa_contract:{_eq:"' + l.c + '"},token_id:{_eq:"' + l.i + '"}}}){ amount_left } }').then(function (d) {
       if (cur !== i) return; var n = (d.listing_active || []).reduce(function (a, x) { return a + x.amount_left; }, 0), t = (d.token || [])[0] || {}, u = picture(t.display_uri) || picture(t.thumbnail_uri);
-      if (!g.own) left.textContent = n ? NUM.format(n) + (n === 1 ? " copy" : " copies") + " left. You collect it on objkt.com." : "Somebody just took the last one. Try another light."; if (u && !g.own) { im.onload = function () { im.hidden = false; }; im.src = u; im.alt = l.name; }
+      if (!g.own) left.textContent = n ? NUM.format(n) + (n === 1 ? " copy" : " copies") + " left. You collect it on objkt.com." : "Somebody just took the last one. Try another light."; if (u && !g.own) { im.onload = function () { if (cur === i) im.hidden = false; }; im.onerror = function () { var o = u.replace("gateway.pinata.cloud", "ipfs.io"); if (im.src !== o && cur === i) im.src = o; }; im.src = u; im.alt = l.name; }
     }).catch(function () { });
   }
   function any() { if (P.length) open(Math.floor(Math.random() * P.length)); }
