@@ -255,6 +255,56 @@ def odometer(was='3384', now='3386'):
     z = 13; s += [R(0, 1716, W, 284, INK)] + [im(h, b, g, x - 16 * z, 1716 - 32 * z + 4, z) for h, b, g, x in (('laptop', 'red', 'black', 290), ('mouse', 'computerblue', 'red', 800), ('calculator', 'gold', 'black', 1310))]
     s += [zh(60, 1828, '中文还在学。哪里别扭，请直接说。', 78, 900, CREAM), T(60, 1916, "you counted 3,384. it's 3,386 now. still learning chinese, so tell us" if False else "it was 3,384 when you counted. we're still learning chinese, so tell us", 43, 500, LB, sp=-1.1), T(60, 1968, "if anything sounds off.", 43, 500, LB, sp=-1.1), sig(1540, 1964, SUN, 44)]
     return svg(''.join(s), W, H)
+def cent(x, y, r, h='fax-machine', rot=0):
+    """one of ours, in copper"""
+    c = ('#6e2f14', '#96471f', '#bd6431', '#dd8a50', '#f3b483'); u = N(h, 'body-red', 'none', 'square-black'); q = np.array(Image.open(io.BytesIO(base64.b64decode(u.split(',')[1]))).convert('RGBA')); k = q.shape[0] // 32; q = q[k // 2::k, k // 2::k]
+    z = r * 1.02 / 32; g = ''.join(f'<rect x="{x - 16*z + i*z:.2f}" y="{y - 17*z + j*z:.2f}" width="{z+.4:.2f}" height="{z+.4:.2f}" fill="{c[min(4, int((q[j,i,0]*.3+q[j,i,1]*.59+q[j,i,2]*.11)/52))]}"/>' for j in range(32) for i in range(32) if q[j, i, 3] and (i - 15.5) ** 2 + (j - 16) ** 2 < 300)
+    return f'<g transform="rotate({rot} {x} {y})">{O(x + r*.05, y + r*.07, r, "#0b1533")}{O(x, y, r, c[1])}{O(x, y, r*.94, c[2])}<circle cx="{x}" cy="{y}" r="{r*.86}" fill="none" stroke="{c[3]}" stroke-width="{r*.022}"/>{g}<defs><path id="cu{int(x)}{int(y)}" d="M{x-r*.69} {y}A{r*.69} {r*.69} 0 0 1 {x+r*.69} {y}"/><path id="cd{int(x)}{int(y)}" d="M{x-r*.8} {y}A{r*.8} {r*.8} 0 0 0 {x+r*.8} {y}"/></defs><text font-family="Jost" font-weight="700" font-size="{r*.17}" fill="{c[4]}" letter-spacing="{r*.02}" text-anchor="middle"><textPath href="#cu{int(x)}{int(y)}" startOffset="50%">ONE CENT</textPath></text><text font-family="Jost" font-weight="700" font-size="{r*.15}" fill="{c[4]}" letter-spacing="{r*.02}" text-anchor="middle"><textPath href="#cd{int(x)}{int(y)}" startOffset="50%">2026</textPath></text></g>'
+def budget():
+    """somebody asked if we'd like to pay for promotion"""
+    s = [R(0, 0, W, H, '#79d3bd'), T(52, 220, 'the marketing', 214, 700, INK, sp=-10.6), T(52, 420, 'budget.', 214, 700, RED, sp=-10.6)]
+    bx, by, bw, bh = 60, 520, 1480, 1080; s += [rr(bx + 16, by + 20, bw, bh, 44, '#3d9c86'), rr(bx, by, bw, bh, 44, INK), rr(bx + 26, by + 26, bw - 52, bh - 52, 30, '#22305f')]
+    for i in range(4):
+        x = bx + 54 + i * 346; s += [rr(x, by + 56, 330, 480, 18, '#0b1533'), rr(x + 20, by + 74, 290, 34, 10, '#33488f'), T(x + 165, by + 500, ('$20', '$10', '$5', '$1')[i], 56, 700, '#5b74c9', 'middle', sp=-1)]
+    for i in range(3):
+        x = bx + 54 + i * 262; s += [rr(x, by + 560, 246, 464, 18, '#0b1533'), T(x + 123, by + 990, ('25¢', '10¢', '5¢')[i], 56, 700, '#5b74c9', 'middle', sp=-1)]
+    x = bx + 54 + 3 * 262; s += [rr(x, by + 560, 586, 464, 18, '#0b1533'), cent(x + 176, by + 758, 146, 'fax-machine', -9), cent(x + 420, by + 720, 146, 'moon', 11), T(x + 293, by + 990, '1¢', 56, 700, SUN, 'middle', sp=-1)]
+    z = 9.6; s += [im('wallet' if False else 'cash-register', 'gold', 'red', 1240, 524 - 32 * z, z)]
+    s += [R(0, 1700, W, 300, INK), T(60, 1822, 'you can have half.', 122, 700, CREAM, sp=-5.4), T(60, 1930, "we don't pay for promotion", 58, 500, LB, sp=-1.8), sig(1540, 1930, SUN, 46)]
+    return svg(''.join(s), W, H)
+
+def lunch():
+    """she asked for lunch"""
+    s = [R(0, 0, W, H, '#ff9fb0'), T(52, 236, 'lunch,', 250, 700, INK, sp=-12.4), T(52, 452, 'christina.', 250, 700, '#7a2fb8', sp=-12.4)]
+    s += [R(0, 1560, W, 440, INK), R(0, 1540, W, 34, '#5a2a12')]
+    tx_, ty, tw, th = 70, 640, 1460, 830; s += [rr(tx_ + 14, ty + 20, tw, th, 70, '#d9607a'), rr(tx_, ty, tw, th, 70, '#fbf8f0'), rr(tx_ + 26, ty + 26, tw - 52, th - 52, 50, '#8fb4ff')]
+    # a big salad: tomato, cucumber, olives, onion, one slab of feta
+    cx, cy = 440, 1070; s += [O(cx, cy + 10, 322, '#33488f'), O(cx, cy, 318, PAPER), O(cx, cy, 268, '#e9f4e4')]
+    rnd = random.Random(5); pts = [(math.cos(a) * r_, math.sin(a) * r_) for a, r_ in [(k * .785 + .2, 196) for k in range(8)] + [(k * 1.05, 96) for k in range(6)]]
+    for i, (dx, dy) in enumerate(pts):
+        X, Y_, ro = cx + dx, cy + dy, rnd.randint(0, 180)
+        if i % 3 == 0: s.append(f'<g transform="translate({X:.0f} {Y_:.0f}) rotate({ro})"><path d="M-62 18A62 62 0 0 1 62 18Z" fill="#e0392b"/><path d="M-46 12A46 46 0 0 1 46 12Z" fill="#f4705f"/><ellipse cx="-18" cy="-6" rx="6" ry="10" fill="#ffd9a0"/><ellipse cx="18" cy="-6" rx="6" ry="10" fill="#ffd9a0"/></g>')
+        elif i % 3 == 1: s.append(f'<g transform="translate({X:.0f} {Y_:.0f}) rotate({ro})">{O(0, 0, 52, "#2f8f5b")}{O(0, 0, 44, "#d6f0c4")}' + ''.join(f'<ellipse cx="{22*math.cos(q*1.047):.0f}" cy="{22*math.sin(q*1.047):.0f}" rx="5" ry="9" fill="#a9d892" transform="rotate({q*60+90} {22*math.cos(q*1.047):.0f} {22*math.sin(q*1.047):.0f})"/>' for q in range(6)) + '</g>')
+        else: s.append(f'<g transform="translate({X:.0f} {Y_:.0f}) rotate({ro})"><ellipse rx="40" ry="31" fill="#3a2350"/><ellipse cx="-10" cy="-8" rx="11" ry="7" fill="#6b4a8a"/>{O(20, 0, 8, "#1f1130")}</g>')
+    s += [f'<g transform="translate({cx} {cy}) rotate(-12)">{rr(-118, -66, 244, 142, 14, "#d8d2bd")}{rr(-122, -74, 244, 142, 14, "#fffdf4")}<path d="M-90 -40l30 16M-20 -50l36 12M40 -20l40 14M-70 20l34 10M10 26l44 -8" stroke="#6a8f3c" stroke-width="7" stroke-linecap="round"/></g>']
+    # lemon soup, bread, an orange
+    sx, sy = 1010, 880; s += [O(sx, sy + 8, 184, '#33488f'), O(sx, sy, 180, '#e24a34'), O(sx, sy, 148, '#ffe48a'), O(sx - 44, sy - 26, 40, '#ffd23f'), O(sx - 44, sy - 26, 31, '#fff3bd')] + [f'<path d="M{sx-44} {sy-26}l{29*math.cos(q*.785):.0f} {29*math.sin(q*.785):.0f}" stroke="#ffd23f" stroke-width="4"/>' for q in range(8)] + [f'<path d="M{sx+a} {sy+b}q14 -16 30 -4" stroke="#6a8f3c" stroke-width="7" fill="none" stroke-linecap="round"/>' for a, b in ((20, -40), (46, 30), (-30, 56), (-80, 34))]
+    s += [f'<g transform="translate(1000 1270) rotate(-6)">' + ''.join(f'<g transform="translate({k*104-150} {k*6})"><path d="M0 -84c70 0 92 26 82 58v98q0 16 -16 16h-132q-16 0 -16 -16v-98c-10 -32 12 -58 82 -58z" fill="#96471f"/><path d="M0 -70c56 0 74 20 66 44v92q0 8 -8 8h-116q-8 0 -8 -8v-92c-8 -24 10 -44 66 -44z" fill="#ffdfae"/></g>' for k in range(3)) + '</g>']
+    s += [O(1370, 1300, 104, '#e2711d'), O(1364, 1292, 98, '#ff8f2e'), O(1336, 1262, 12, '#ffb066'), f'<path d="M1366 1196c10 -46 60 -56 92 -40c-16 34 -52 52 -92 40z" fill="#2f8f5b"/>']
+    z = 8.6; s += [im('chefhat', 'red', 'black', 1240, 645 - 32 * z, z)]
+    s += [T(60, 1700, 'greek salad, lemon soup, bread, an orange.', 70, 700, CREAM, sp=-2.6), T(60, 1790, 'nobody has to cook today.', 70, 700, SUN, sp=-2.6), T(60, 1930, 'office perks: for asking, lunch', 48, 500, LB, sp=-1.2), sig(1540, 1930, SUN, 46)]
+    return svg(''.join(s), W, H)
+
+def suggestion():
+    """the suggestion box"""
+    s = [R(0, 0, W, H, SUN), T(52, 236, 'the box', 250, 700, INK, sp=-12.4), T(52, 452, 'is open.', 250, 700, RED, sp=-12.4)]
+    s += [R(0, 1560, W, 440, INK)]
+    bx, by, bw, bh = 170, 900, 860, 664; s += [rr(bx + 16, by + 14, bw, bh, 30, '#d9940f'), rr(bx, by, bw, bh, 30, '#33488f'), rr(bx, by, bw, 84, 30, '#4a63b8'), R(bx, by + 54, bw, 30, '#4a63b8'), rr(bx + 200, by + 24, bw - 400, 36, 18, '#0b1533')]
+    s += [f'<clipPath id="slot"><rect x="0" y="0" width="{W}" height="{by+42}"/></clipPath><g clip-path="url(#slot)"><g transform="rotate(-5 600 800)">{R(424, 566, 372, 500, "#d9940f")}{R(412, 554, 372, 500, PAPER)}{T(598, 676, "more frogs", 60, 700, "#1b3fa0", "middle", sp=-2.2)}{R(462, 712, 272, 5, "#cfc9b8")}{R(462, 778, 272, 5, "#cfc9b8")}{R(462, 844, 272, 5, "#cfc9b8")}</g></g>']
+    s += [T(bx + bw / 2, by + 290, 'suggestions', 128, 700, CREAM, 'middle', sp=-5.4), T(bx + bw / 2, by + 380, 'questions, too', 62, 500, LB, 'middle', sp=-2), O(bx + bw / 2, by + 520, 34, SUN), f'<path d="M{bx+bw/2-13} {by+590}l6 -62h14l6 62z" fill="{INK}"/>', O(bx + bw / 2, by + 516, 15, INK)]
+    z = 15; s += [im('bubble-speech', 'red', 'black', 1066, 1564 - 32 * z + 2, z)]
+    s += [T(60, 1720, 'ask us right here.', 122, 700, CREAM, sp=-5.4), T(60, 1814, 'we answer out loud, so everybody gets the answer.', 56, 500, LB, sp=-1.7), sig(1540, 1930, SUN, 46), T(60, 1930, 'nobody has ever filled this box', 44, 500, '#6f86c9', sp=-1) if False else '']
+    return svg(''.join(s), W, H)
 PICN = '206'
 if __name__ == '__main__':
     shoot([(globals()[sys.argv[1]](), W, H, '/tmp/cl.png')]); Image.open('/tmp/cl.png').convert('RGB').quantize(int(sys.argv[3]) if len(sys.argv) > 3 else 230, dither=0).save(sys.argv[2])
