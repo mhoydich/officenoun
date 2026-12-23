@@ -215,6 +215,17 @@ def stampdept():
         z = 13.2; s += [R(x, y, w, hh, PAPER), pf, R(x + 46, y + 46, w - 92, hh - 92 - 84, bg), im(h, b, g, x + w / 2 - 16 * z, y + hh - 130 - 32 * z, z), T(x + 48, y + hh - 54, nm, 68, 700, INK, sp=-2.4), T(x + w - 48, y + hh - 54, no + '¢', 68, 700, RED, 'end', sp=-1)]
     s += [T(60, 1946, 'four stamp rooms, all free. it took a week.' if False else 'four stamp rooms, all free', 66, 700, CREAM, sp=-2.4), sig(1540, 1944, SUN, 46)]
     return svg(''.join(s), W, H)
+def haggle():
+    """lesson one: ask if it can be cheaper"""
+    s = [R(0, 0, W, H, SUN), zh(56, 196, '能便宜点吗？', 176, 900, RED, sp=-6), T(1180, 118, 'can you do it', 58, 700, INK, sp=-2), T(1180, 184, 'cheaper?', 58, 700, INK, sp=-2)]
+    P = (('bag', 'red', 'black', '#8fb4ff', '这个多少钱？', 'how much is this one?', 0), ('cash-register', 'computerblue', 'red', '#79d3bd', '不要钱。', "it's free.", 1), ('bag', 'red', 'black', '#ff9fb0', '能便宜点吗？', 'can you do it cheaper?', 0), ('cash-register', 'computerblue', 'red', '#ff8a5f', '行，倒贴两美分。', "fine. we'll pay you two cents.", 1))
+    for i, (h, b, g, bg, a, e, side) in enumerate(P):
+        x, y, w, hh = 60 + (i % 2) * 752, 266 + (i // 2) * 762, 728, 734; z = 13.6; nx = x + (w / 2 - 16 * z) + (70 if side else -70)
+        s += [f'<clipPath id="h{i}"><rect x="{x}" y="{y}" width="{w}" height="{hh}" rx="24"/></clipPath><g clip-path="url(#h{i})">', R(x, y, w, hh, bg), R(x, y + hh - 60, w, 60, INK)]
+        bx, by, bw, bh = x + 36, y + 34, w - 72, 196; tip = nx + 16 * z + (10 if side else -10)
+        s += [rr(bx, by, bw, bh, 40, PAPER), f'<path d="M{tip-34} {by+bh-4}h68l-34 58z" fill="{PAPER}"/>', zh(x + w / 2, by + 104, a, 80 if len(a) > 6 else 92, 900, INK, 'middle'), T(x + w / 2, by + 164, e, 44, 500, '#5a4a3a', 'middle', sp=-1), im(h, b, g, nx, y + hh - 60 - 32 * z + 4, z), O(x + 58, y + hh - 118, 40, CREAM), T(x + 58, y + hh - 97, str(i + 1), 60, 700, INK, 'middle'), '</g>']
+    s += [R(0, 1808, W, 192, INK), zh(60, 1890, '圣诞盒饭，免费，每人一份。', 72, 900, CREAM), T(60, 1958, 'the holiday special, free, one each. officenoun.xyz/special', 42, 500, LB, sp=-1), sig(1540, 1958, SUN, 44)]
+    return svg(''.join(s), W, H)
 PICN = '206'
 if __name__ == '__main__':
     shoot([(globals()[sys.argv[1]](), W, H, '/tmp/cl.png')]); Image.open('/tmp/cl.png').convert('RGB').quantize(int(sys.argv[3]) if len(sys.argv) > 3 else 230, dither=0).save(sys.argv[2])
