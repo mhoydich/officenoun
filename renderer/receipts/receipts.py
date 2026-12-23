@@ -1,0 +1,48 @@
+"""a till receipt for everybody who had the holiday special.   python3 receipts.py [order numbers]   -> cards/receipt-NNN.png
+orders.json is made on the spot from the wallet's own receipts and isn't kept in here."""
+import json, sys, datetime, unicodedata, html
+sys.path[:0] = ['/tmp/live/renderer', '/tmp/live/renderer/penny']
+from calls import *
+from PIL import Image
+MO = 'Liberation Mono'; GREY = '#6b7280'
+HEAD = {37:'wave',38:'oyster',39:'mug',40:'sandwich',41:'icepop-b',42:'lightning-bolt',43:'toaster',44:'panda',45:'cassettetape',46:'bonsai',47:'brain',48:'maze',49:'crown',50:'chocolate',51:'otter',52:'flamingo',53:'plane',54:'cat',55:'hardhat',56:'saw',57:'mailbox',58:'fir',59:'dog',60:'owl',61:'pyramid',62:'green-snake',63:'beluga',64:'laptop',65:'paintbrush',66:'cordlessphone',67:'road',68:'chameleon',69:'sailboat',70:'bell',71:'watch',72:'toothbrush-fresh',73:'igloo',74:'wallsafe',75:'tornado',76:'crystalball',77:'washingmachine',78:'console-handheld',79:'mountain-snowcap',80:'firehydrant',81:'duck',82:'snowman',83:'robot',84:'kangaroo',85:'cloud',86:'star-sparkles',87:'rosebud',88:'film-strip',89:'moon',90:'sunset',91:'mirror',92:'nigiri',93:'saturn',94:'thumbsup',95:'couch',96:'bear',97:'piggybank',98:'paperclip',99:'tuba',100:'cake',101:'helicopter',102:'calendar',103:'dino',104:'saguaro',105:'jellyfish',106:'pufferfish',107:'capybara',108:'pineapple',109:'calculator',110:'grouper',111:'flower',112:'skateboard',113:'ufo',114:'crab',115:'chart-bars',116:'clover',117:'noodles',118:'jupiter',119:'bagpipe',120:'mouse',121:'film-35mm',122:'cottonball',123:'zebra',124:'dictionary',125:'macaroni',126:'satellite',127:'lock',128:'cherry'}
+GROUND = (('#ffb81f', '#c98a00'), ('#79d3bd', '#3f9c86'), ('#ff9fb0', '#d96a80'), ('#8fb4ff', '#4f78cc'), ('#ff5f3f', '#c23a1e'), ('#b79bff', '#7f5fd0'))
+BODY = ('red', 'computerblue', 'green', 'gold', 'teal', 'purple'); SPEC = ('black', 'red', 'black', 'red', 'blue', 'black')
+wide = lambda s: sum(1.02 if unicodedata.east_asian_width(c) in 'WF' else (.36 if c in "iljtfrI.,'| " else .82 if c in 'mwMW@' else .62 if c.isupper() else .53) for c in s)
+def bars(sig, x, y, w, h):
+    """their transaction, as a barcode"""
+    al = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz'; n = 0
+    for c in sig: n = n * 58 + al.index(c)
+    b = n.to_bytes(64, 'big')[:26]; runs = [1 + (v >> (2 * k) & 3) for v in b for k in range(4)]; u = w / sum(runs); o = []; on = True
+    for r in runs:
+        if on: o.append(R(round(x, 2), y, round(r * u, 2), h, INK))
+        x += r * u; on = not on
+    return ''.join(o)
+def receipt(no, r):
+    g, d = GROUND[no % 6]; X, PW, Y1 = 78, 1010, 1816; e = lambda s: html.escape(s, quote=False); MD = X + PW / 2; L, RT = X + 66, X + PW - 66
+    t = datetime.datetime.fromtimestamp(r['t'], datetime.timezone(datetime.timedelta(hours=-8))); hh = t.strftime('%-I:%M:%S am'); nm = r['name']; z = min(150, 860 / max(1, wide(nm)))
+    teeth = f'M{X} 86H{X+PW}V{Y1}' + ''.join(f'L{X+PW-(i+.5)*PW/20:.1f} {Y1+34}L{X+PW-(i+1)*PW/20:.1f} {Y1}' for i in range(20)) + 'Z'
+    dash = lambda y: f'<path d="M{L} {y}H{RT}" stroke="{INK}" stroke-width="5" stroke-dasharray="14 12"/>'
+    s = [R(0, 0, W, H, g), R(0, 1852, W, 148, INK), f'<path d="{teeth}" transform="translate(18 20)" fill="{d}"/>', f'<path d="{teeth}" fill="#fffdf6"/>', rr(30, 40, 1106, 78, 24, INK), R(66, 84, 1034, 12, '#050a1c')]
+    s += [T(MD, 218, 'another day at the office', 74, 700, INK, 'middle', sp=-2.6), T(MD, 270, 'open late. mostly by accident.', 40, 500, GREY, 'middle', sp=-.9)]
+    s += [T(L - 6, 506, f'order {no}', 218 if no < 100 else 196, 700, '#c92c12', sp=-10), T(L, 566 + z * .62, e(nm), round(z, 1), 700, INK, sp=round(-z * .03, 2))]
+    y = 770; s.append(dash(y))
+    for i, (q, code) in enumerate((('1 office noun', '8eR2JE36nE1J4DDYJugm5yCE4nxEtkfkoS5eCmcg8UKu'), ('1 team moon', 'As8u7KjSeu2SismVWfz5R9bKWmSim9qWSr9o5MxHitMB'), ('2 cents', 'in solana. for your thoughts'))):
+        yy = y + 92 + i * 128; s += [T(L, yy, q, 66, 700, INK, sp=-2.2), T(RT, yy, '$0.00', 60, 700, INK, 'end', fam=MO), T(L, yy + 42, code, 31, 400, GREY, fam=MO, sp=-.4)]
+    y = 1196; s += [dash(y), T(L, y + 116, 'total', 116, 700, INK, sp=-4.6), T(RT, y + 112, '$0.00', 108, 700, INK, 'end', fam=MO, sp=-3)]
+    s += [T(L, y + 180, f'paid by the office, {hh}, december 23, 2026', 40, 500, INK, sp=-1.1), T(L, y + 230, f'you’re line {no+2} in the phone book', 40, 500, INK, sp=-1.1)]
+    s += [bars(r['sig'], L, 1468, PW - 132, 150), T(L, 1662, 'this barcode is made out of your transaction', 36, 500, GREY, sp=-.8), T(MD, 1752, 'nothing to claim. nothing to sign.', 50, 700, INK, 'middle', sp=-1.6)]
+    z = 14; s += [im(HEAD[no], BODY[(no // 6 + no) % 6], SPEC[(no // 6 + no) % 6], 1120, 1852 - 32 * z, z)]
+    # the clock says when it was served, and under it how long that took
+    cx, cy, q = 1352, 372, 176; tm = t.hour % 12 + t.minute / 60 + t.second / 3600; hand = lambda a, l, w, c: f'<path d="M{cx} {cy}L{cx+l*math.sin(math.radians(a)):.1f} {cy-l*math.cos(math.radians(a)):.1f}" stroke="{c}" stroke-width="{w}" stroke-linecap="round"/>'
+    s += [f'<circle cx="{cx+12}" cy="{cy+14}" r="{q}" fill="{d}"/>', f'<circle cx="{cx}" cy="{cy}" r="{q}" fill="{INK}"/>', f'<circle cx="{cx}" cy="{cy}" r="{q-26}" fill="#fffdf6"/>'] + [f'<circle cx="{cx+118*math.sin(k*math.pi/6):.1f}" cy="{cy-118*math.cos(k*math.pi/6):.1f}" r="{9 if k%3 else 14}" fill="{INK}"/>' for k in range(12)]
+    s += [hand(tm * 30, 66, 20, INK), hand(tm * 360, 100, 14, INK), hand(t.second * 6, 104, 6, '#c92c12'), f'<circle cx="{cx}" cy="{cy}" r="16" fill="#c92c12"/>']
+    hr, mi = r['wait'] // 3600, r['wait'] % 3600 // 60; pl = lambda n, w: f'{n} {w}' + ('' if n == 1 else 's')
+    s += [T(cx, 660, 'you waited', 62, 500, INK, 'middle', sp=-1.8), T(cx, 758, pl(hr, 'hour'), 104, 700, INK, 'middle', sp=-4), T(cx, 850, pl(mi, 'minute'), 84 if mi > 9 else 90, 700, INK, 'middle', sp=-3.2), T(cx, 922, 'that one’s on us.', 48, 500, INK, 'middle', sp=-1.4)]
+    s += [T(60, 1950, 'thanks for waiting.', 78, 700, CREAM, sp=-2.8), sig(1540, 1950, SUN, 50)]
+    return svg(''.join(s), W, H)
+if __name__ == '__main__':
+    O_ = {int(k): v for k, v in json.load(open('/tmp/private/orders.json')).items()}; want = [int(a) for a in sys.argv[1:]] or sorted(O_); jobs = [(receipt(n, O_[n]), W, H, f'/tmp/rc/{n}.png') for n in want]
+    import os; os.makedirs('/tmp/rc', exist_ok=True); shoot(jobs)
+    for n in want: Image.open(f'/tmp/rc/{n}.png').convert('RGB').resize((1080, 1350), Image.LANCZOS).quantize(64, dither=0).save(f'/tmp/live/public/live/cards/receipt-{n:03d}.png')
+    print(len(want), 'receipts')
