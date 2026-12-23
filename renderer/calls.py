@@ -236,7 +236,7 @@ def followform(asked='12:50 a.m.', ok='12:56 a.m.', mins='six minutes'):
     s += [T(160, 1290, 'signed off by', 52, 500, '#6b675c', sp=-1.6)]
     for i, (h, b, g, bg, n) in enumerate((('stapler', 'teal', 'black', '#ffb81f', 'yes'), ('mug', 'red', 'blue', '#79d3bd', 'yes'), ('fax-machine', 'computerblue', 'red', '#ff9fb0', 'jammed'))):
         x = 160 + i * 262; z = 7; s += [R(x, 1326, 232, 232, bg), im(h, b, g, x + 116 - 16 * z, 1326 + 232 - 32 * z, z), T(x + 116, 1616, n, 44, 700, INK, 'middle', sp=-1.2)]
-    s += [f'<g transform="translate(1204 1450) rotate(-11)"><rect x="-236" y="-96" width="472" height="176" rx="20" fill="none" stroke="#1c7a68" stroke-width="14"/><rect x="-214" y="-74" width="428" height="132" rx="10" fill="none" stroke="#1c7a68" stroke-width="5"/>{T(0, 26, "approved", 106, 700, "#1c7a68", "middle", sp=-4.6)}</g>', '</g>']
+    s += [f'<g transform="translate(1204 1450) rotate(-11)"><rect x="-236" y="-96" width="472" height="176" rx="20" fill="none" stroke="#1c7a68" stroke-width="14"/><rect x="-214" y="-74" width="428" height="132" rx="10" fill="none" stroke="#1c7a68" stroke-width="5"/>{T(0, 24, "approved", 92, 700, "#1c7a68", "middle", sp=-3.8)}</g>', '</g>']
     s += [R(0, 1790, W, 210, INK), T(60, 1884, mins + ', start to finish.', 88, 700, CREAM, sp=-3.6), T(60, 1954, 'we time everything now.', 48, 500, LB, sp=-1.2), sig(1540, 1954, SUN, 44)]
     return svg(''.join(s), W, H)
 PICN = '206'
