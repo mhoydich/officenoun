@@ -5,7 +5,7 @@ import path from "node:path";
 
 export const CHAIN = "https://pointcast-devnet.mhoydich.workers.dev";
 export const SHORTWAVE_PAGE = "https://pointcast.xyz/shortwave";
-const DESC = "everything the office has said today. it's all here first.";
+const DESC = "everything the office says, since december 23, 2026. you don't need an account.";
 
 const esc = (v) => String(v).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
 const https = (v) => typeof v === "string" && /^https:\/\/[^\s"<>]+$/.test(v);
