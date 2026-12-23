@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>$99 a swing · Office Noun</title>
+<meta name="description" content="Our coin paid $99 for its own ad. Here is every number on whether the ad paid it back, including the ones that make us look silly.">
+<link rel="canonical" href="https://officenoun.xyz/swing/">
+<meta property="og:title" content="$99 a swing.">
+<meta property="og:description" content="our coin paid for its own ad. did the ad pay it back? every number, up.">
+<meta property="og:image" content="https://officenoun.xyz/swing/card.jpg">
+<meta property="og:image:alt" content="A fairground strength tester beside the words $99 a swing, with an office Noun holding the fort by a hammer.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f3e6c4">
+<link rel="preload" href="alfa-slab.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="swing.css">
+</head>
+<body>
+<header class="bar"><a href="/">office noun</a><nav><a href="#numbers">the numbers</a><a href="#how">how we counted</a></nav></header>
+<main>
+  <section class="hero">
+    <div class="title">
+      <h1>$99 a swing.</h1>
+      <p class="lead">our coin paid for its own ad. did the ad pay it back?</p>
+    </div>
+    <div class="stage">
+      <div class="tower" id="tower" data-rang="{{RANG}}" style="--p:{{POSITION}}" role="img" aria-label="a strength tester. the bell at the top means the ad has paid for itself, $99. the weight shows how far it has got, and the figure is written beside it.">
+        <div class="bell"><span>paid for itself</span></div>
+        <div class="shaft">
+          <div class="track">
+            <span class="mark" style="--at:1">$99</span><span class="mark" style="--at:.75">$75</span><span class="mark" style="--at:.5">$50</span><span class="mark" style="--at:.25">$25</span><span class="mark" style="--at:0">$0</span>
+            <span class="slot"></span>
+            <span class="puck"></span>
+          </div>
+        </div>
+        <div class="base"></div>
+      </div>
+      <div class="read">
+        <h2 data-k="verdict">{{verdict}}</h2>
+        <p class="label" data-k="earnedLabel">{{earnedLabel}}</p>
+        <p class="big" data-k="earned" style="--n:{{LEN}}">{{earned}}</p>
+        <p class="of" data-k="earnedOf">{{earnedOf}}</p>
+        <div class="who">
+          <img src="noun.svg" width="160" height="160" alt="an office Noun with a fax machine head, red square glasses and a blue body">
+          <svg class="hammer" viewBox="0 0 60 130" aria-hidden="true"><rect x="25" y="4" width="10" height="92" rx="3" fill="#8a5a2b" stroke="#1d3557" stroke-width="4"/><rect x="5" y="88" width="50" height="34" rx="5" fill="#c8291c" stroke="#1d3557" stroke-width="4"/><path d="M13 90v30M47 90v30" stroke="#f2b632" stroke-width="7"/></svg>
+        </div>
+      </div>
+    </div>
+    <p class="asof" id="asof" role="status" data-k="asof">{{asof}}</p>
+    <p class="ours">we made the coin, we hold it, it promises nothing.</p>
+  </section>
+
+  <section class="band" id="numbers" aria-labelledby="h-extra">
+    <h2 id="h-extra">extra trading.</h2>
+    <p>since 12:40 pm, <b data-k="since">{{since}}</b> has traded, over <span data-k="hours">{{hours}}</span>. how much of that is extra depends on what you compare it with, so here are both.</p>
+    <div class="two" id="two" data-strict="{{STRICT}}">
+      <div class="card hourcard"><h3>against the hour before the ad</h3><p class="num" data-k="extraHour">{{extraHour}}</p><p data-k="rateHour">{{rateHour}}</p><p class="used" data-k="useHour">{{useHour}}</p></div>
+      <div class="card sixcard"><h3>against the six hours before</h3><p class="num" data-k="extraSix">{{extraSix}}</p><p data-k="rateSix">{{rateSix}}</p><p class="used" data-k="useSix">{{useSix}}</p></div>
+    </div>
+    <p class="plain" data-k="plain">{{plain}}</p>
+    <p>the $99 was paid by the coin itself, out of the share of trading fees that goes to whoever made it. that's about 90 cents of every $100 traded, at the size the coin is now. so the ad has to bring in about $11,000 of extra trading to pay for itself.</p>
+  </section>
+
+  <section class="band red" aria-labelledby="h-hours">
+    <h2 id="h-hours">hour by hour.</h2>
+    <p>six hours before the ad, twelve after. <span data-k="tallest">{{tallest}}</span></p>
+    <div class="paper">
+      <ul class="key"><li class="k-before">before</li><li class="k-after">after</li><li class="k-part">this hour</li><li class="k-ahead">not yet</li><li class="k-hour">the hour before</li><li class="k-six">six-hour average</li></ul>
+      <div class="chart" id="chart" role="img" aria-label="a bar for each hour of trading. the same figures are in the table below.">
+        {{BARS}}
+        <span class="line hourline" style="--h:{{LINE_HOUR}}%"></span><span class="line sixline" style="--h:{{LINE_SIX}}%"></span>
+        <span class="startline"></span>
+      </div>
+      <div class="axis" aria-hidden="true"><span>6:40 am</span><span class="mid">the ad, <span>12:38 pm</span></span><span>12:35 am</span></div>
+      <details><summary>every hour, as numbers</summary><table><thead><tr><th scope="col">hour from</th><th scope="col">traded</th></tr></thead><tbody>{{ROWS}}</tbody></table></details>
+    </div>
+  </section>
+
+  <section class="band" aria-labelledby="h-then">
+    <h2 id="h-then">before and after.</h2>
+    <dl class="pairs">
+      <div><dt>traded in the hour before</dt><dd data-k="hourBefore">{{hourBefore}}</dd></div>
+      <div><dt>traded in the hour after</dt><dd data-k="hourAfter">{{hourAfter}}</dd></div>
+      <div class="wide"><dt data-k="priceLabel">{{priceLabel}}</dt><dd data-k="price">{{price}}</dd></div>
+    </dl>
+    <p data-k="times">{{times}}</p>
+    <p>the poster we put up at 1:53 pm used DEX Screener's figures: $2,340 in the hour before, $7,929 in the hour after, 3.4 times as much, price 8% lower.</p>
+  </section>
+
+  <section class="band words" aria-labelledby="h-what">
+    <h2 id="h-what">what this is.</h2>
+    <p>DEX Screener is a website where people who trade small coins look up charts. a coin can pay it to be shown higher up, with a badge, for a while. ours is called OFFICENOUN, and it paid $99 for what's called a 10x boost: 12 hours, starting 12:38 pm Pacific on December 23, 2026. the question is whether more trading happens because of it, and enough to cover the $99.</p>
+    <p>before we did it we looked at 51 purchases of this same ad, on 22 other coins, in the past 30 days. in the hour after, the middle one traded 0.70 times what it had in the hour before. similar coins that didn't buy one, at the same moments: 0.82. the spread is wide, so the two are too close to call.</p>
+    <h3>what this can't tell you</h3>
+    <p>it's one coin, one ad, one afternoon. people may have come because of our posts about it. some of the trading is us: the office's own small recurring orders come to about 21 cents an hour of this coin. and nobody can know what would have traded with no ad.</p>
+    <details id="how">
+      <summary>how we counted</summary>
+      <h3>this page</h3>
+      <ul>
+        <li>the figures are five-minute candles from <a href="https://www.geckoterminal.com/solana/pools/Fk56jfsWWSTWuxpbdBC6aWgjdKaSAC4EMhTTPkFoeURu">GeckoTerminal</a>, for the coin's main pool. it has smaller pools, which aren't counted. the page asks again every two minutes while you're looking.</li>
+        <li>the ad showed at 12:38:05. the five minutes from 12:35 to 12:40 count as before, because most of them were. the count starts at 12:40.</li>
+        <li>the five minutes from 12:35 to 12:40 am, when the ad ends, aren't counted. so the count is 11 hours 55 minutes, and the last bar is 55 minutes long.</li>
+        <li>extra is what has traded since 12:40, minus the rate before times the hours gone. it can go down, and below zero.</li>
+        <li>we work it out against the hour before and against the average of the six hours before. the weight uses whichever gives the smaller number.</li>
+        <li>earned back is that smaller number times 0.9%. it's an estimate from trading, not a statement from anybody's account.</li>
+        <li>the price at the start is the last one at 12:40. the price now is the last one counted.</li>
+        <li>a five-minute stretch with no trades counts as zero.</li>
+      </ul>
+      <h3>the 51 other ads</h3>
+      <ul>
+        <li>measured December 23, 2026, from public data: purchases and their times from DEX Screener, minute-by-minute trading from Jupiter.</li>
+        <li>a case is a boost with no other boost on that coin in the hour before, no second purchase in the hour after, at least $1,000 traded in the hour before, and two hours of history.</li>
+        <li>each was paired with a coin that had never bought a boost, at the same clock time: hour-before trading within 2 times, market size within 2.5 times, a similar price move and trend. some comparison coins were used more than once.</li>
+        <li>the numbers are dollars per hour after, divided by the hour before. 1.00 means unchanged.</li>
+        <li>first hour: 0.70 with the ad (middle half 0.41 to 1.08), 0.82 without (0.37 to 1.38). the typical difference between a coin and its pair was 14 points against the ad, with a 95% range from 46 against to 22 for.</li>
+        <li>three hours: 0.71 and 0.80. twelve hours, 45 cases on 19 coins: 0.68 and 0.75. later purchases in those longer windows weren't removed.</li>
+        <li>a bigger pack, 30 times, did look better in its first hour, on 15 cases from 9 coins, and not clearly by three hours. it isn't what we paid for. many things were tested, so one good row can be chance.</li>
+        <li>the other coins were picked from lists as they stood that day, and market size at the time was estimated from today's supply. this is a look, not a study anybody checked.</li>
+      </ul>
+    </details>
+    <ul class="links">
+      <li><a href="https://dexscreener.com/solana/8er2je36ne1j4ddyjugm5yce4nxetkfkos5ecmcg8uku">the coin on DEX Screener</a></li>
+      <li><a href="/special/">the holiday special, free</a></li>
+    </ul>
+    <p class="addrlabel">the coin's address</p>
+    <p class="addr"><code id="addr">8eR2JE36nE1J4DDYJugm5yCE4nxEtkfkoS5eCmcg8UKu</code><button type="button" id="copy" hidden>copy</button></p>
+    <p id="copied" role="status"></p>
+  </section>
+</main>
+<footer><a href="/">the office</a><span>we made the coin, we hold it, it promises nothing. official Nouns art, CC0, not affiliated with Nouns DAO. big type is a subset of Alfa Slab One, <a href="OFL.txt">OFL</a>.</span></footer>
+<script type="application/json" id="baked">{{DATA}}</script>
+<script type="module" src="swing.js"></script>
+</body>
+</html>

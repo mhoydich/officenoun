@@ -8,6 +8,7 @@ import { buildReceipts } from "./receipts.mjs";
 import { buildWire } from "./wire.mjs";
 import { buildCounter } from "./counter.mjs";
 import { buildEverywhere } from "./everywhere.mjs";
+import { renderSwing } from "./swing.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const readoutsDir = path.join(root, "readouts");
@@ -504,6 +505,12 @@ if (dashboardTemplate !== null) {
       .replaceAll("{{NAV_EXTRA}}", "")
   );
 }
+
+// ---- /swing/: the ad scoreboard, with the last numbers from data/swing.json baked in (scripts/swing.mjs takes them) ----
+const swingTemplate = await readFile(path.join(root, "src/swing.template.html"), "utf8");
+const swingData = JSON.parse(await readFile(path.join(root, "data/swing.json"), "utf8"));
+await mkdir(path.join(publicDir, "swing"), { recursive: true });
+await writeFile(path.join(publicDir, "swing/index.html"), renderSwing(swingTemplate, swingData));
 
 // ---- /everywhere/: every place the office really is, from data/everywhere.json ----
 await buildEverywhere(root, publicDir);
