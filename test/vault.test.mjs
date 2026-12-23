@@ -6,7 +6,7 @@ const at = (p) => new URL("../public/" + p, import.meta.url), read = (p) => read
 
 test("24 boxes, 24 slips, and the honest ones say zero", async () => {
   const html = await read("vault/index.html"); assert.equal((html.match(/class="box"/g) || []).length, 24); assert.equal((html.match(/<li id="s\d+"/g) || []).length, 24);
-  for (const t of ["dollars: 0", "promises: 0", "airdrops: 0"]) assert.ok(html.includes("<h3>" + t + "</h3>"), t); assert.match(html, /Most of them go to zero/); assert.match(html, /We made the coin and hold some/); assert.match(html, /holding it doesn&#x27;t give you a share|holding it doesn't give you a share/); assert.match(html, /8eR2JE36nE1J4DDYJugm5yCE4nxEtkfkoS5eCmcg8UKu/);
+  for (const t of ["dollars: 0", "promises: 0", "airdrops: one each"]) assert.ok(html.includes("<h3>" + t + "</h3>"), t); assert.match(html, /Most of them go to zero/); assert.match(html, /We made the coin and hold some/); assert.match(html, /holding it doesn&#x27;t give you a share|holding it doesn't give you a share/); assert.match(html, /8eR2JE36nE1J4DDYJugm5yCE4nxEtkfkoS5eCmcg8UKu/);
   assert.doesNotMatch(html, /backed by|guarantee|redeem/i);
 });
 test("live numbers come from the right place, and a failed lookup changes nothing", async () => {

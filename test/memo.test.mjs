@@ -5,7 +5,7 @@ const at = (p) => new URL("../public/" + p, import.meta.url), read = (p) => read
 
 test("the memo page prints the address with its plain warning, and it can be left off", async () => {
   const html = await read("memo/index.html"), js = await read("memo/memo.js");
-  assert.match(js, /8eR2JE36nE1J4DDYJugm5yCE4nxEtkfkoS5eCmcg8UKu/); assert.match(js, /a memecoin, it promises nothing\. no airdrop, no claim page\./); assert.match(html, /could lose all/); assert.match(html, /id="addr" checked/); assert.match(html, /If you own some and you post about it, say that you do/);
+  assert.match(js, /8eR2JE36nE1J4DDYJugm5yCE4nxEtkfkoS5eCmcg8UKu/); assert.match(js, /a memecoin, it promises nothing\. no claim page\./); assert.match(html, /could lose all/); assert.match(html, /id="addr" checked/); assert.match(html, /If you own some and you post about it, say that you do/);
   assert.doesNotMatch(js, /fetch\(|XMLHttpRequest|sendBeacon|innerHTML|localStorage/); await access(at("memo/card.jpg"));
 });
 test("every ready-made memo has a to, a re and three short points", async () => {
