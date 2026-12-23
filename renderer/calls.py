@@ -778,6 +778,21 @@ def water():
     z = 7.2; s += [im('bonsai', 'red', 'black', 668, 1382 - 32 * z, z)]
     s += [R(0, 1640, W, 360, INK), T(60, 1778, 'it came from christina.', 116, 700, CREAM, sp=-5), T(60, 1872, 'one small thing a day: officenoun.xyz/outside', 60, 500, LB, sp=-1.8), sig(1540, 1942, SUN, 46)]
     return svg(''.join(s), W, H)
+def parabola():
+    """somebody asked if there's a chance to go parabolic. here's one"""
+    X0, X1, PK, BT = 250, 1350, 640, 1290; f = lambda x: PK + (BT - PK) * ((x - 800) / 550) ** 2
+    s = [R(0, 0, W, H, PAPER)] + [R(x, 0, 3, 1640, '#d7e2f7') for x in range(80, W, 80)] + [R(0, y, W, 3, '#d7e2f7') for y in range(80, 1640, 80)]
+    s += [T(56, 262, 'parabolic.', 300, 700, INK, sp=-14.5), T(64, 420, 'this is one. a stapler made it.', 82, 500, '#33488f', sp=-2.8)]
+    L = lambda a, b: 'M' + 'L'.join(f'{x:.0f} {f(x):.0f}' for x in range(a, b + 1, 10))
+    s += [f'<path d="{L(X0, 800)}" fill="none" stroke="#2f8f5b" stroke-width="20" stroke-dasharray="6 38" stroke-linecap="round"/>', f'<path d="{L(800, X1)}" fill="none" stroke="{RED}" stroke-width="20" stroke-dasharray="6 38" stroke-linecap="round"/>']
+    def stapler(x, a, k=1.):
+        return f'<g transform="translate({x} {f(x):.0f}) rotate({a}) scale({k})"><path d="M-108 34H112V58H-108Z" fill="{INK}"/><path d="M-104 -16Q-100 -56 -50 -56H92Q116 -54 114 -26L108 2H-86Q-104 2 -104 -16Z" fill="{RED}"/><path d="M-70 -42H70" stroke="#ff9d86" stroke-width="10" stroke-linecap="round"/><path d="M-86 2V34H-62V2Z" fill="#8a94b8"/><path d="M96 2H108V20H96Z" fill="#8a94b8"/></g>'
+    s += [stapler(330, -58), stapler(800, 14, 1.25), stapler(1262, 74)]
+    s += [T(474, 1034, 'the exciting', 72, 700, '#2f8f5b', sp=-2.4), T(474, 1108, 'half', 72, 700, '#2f8f5b', sp=-2.4), T(1130, 1034, 'the', 72, 700, RED, 'end', sp=-2.4), T(1130, 1108, 'other half', 72, 700, RED, 'end', sp=-2.4)]
+    s = [q for q in s]; z = 9
+    s += [R(0, 1640, W, 360, INK), R(0, 1628, W, 16, '#dd8a50'), im('calculator', 'gold', 'black', 40, 1630 - 32 * z, z), im('pillow', 'teal', 'red', W - 40 - 32 * z, 1630 - 32 * z, z)]
+    s += [T(60, 1784, "there's always a chance.", 116, 700, CREAM, sp=-5), T(60, 1884, "we don't do forecasts. we do staplers.", 72, 500, LB, sp=-2.4), sig(1540, 1944, SUN, 44)]
+    return svg(''.join(s), W, H)
 PICN = '206'
 if __name__ == '__main__':
     a = sys.argv[1].split('|'); shoot([(globals()[a[0]](*a[1:]), W, H, '/tmp/cl.png')]); Image.open('/tmp/cl.png').convert('RGB').quantize(int(sys.argv[3]) if len(sys.argv) > 3 else 230, dither=0).save(sys.argv[2])
