@@ -48,7 +48,8 @@ export function place(p, data) {
   const along = all.filter((o) => o.y === p.y && o.x <= p.x).length;
   if (isFront(p, data)) return `on the grass down the front, ${ordinal(along)} along.`;
   const rows = [...new Set(all.filter((o) => !isFront(o, data)).map((o) => o.y))].sort((a, b) => a - b);
-  return `${ordinal(rows.indexOf(p.y) + 1)} row from the back, ${ordinal(along)} along.`;
+  const row = rows.indexOf(p.y);
+  return `${row ? `${ordinal(row + 1)} row from the back` : "the back row"}, ${ordinal(along)} along.`;
 }
 export const who = (p) => (p.n ? `no. ${p.n}, ${p.name}` : p.name);
 export const whereLine = (p, data) => `${who(p)}. ${place(p, data)}`;
@@ -74,11 +75,11 @@ function sign(data) {
 /* the piece of the photo that goes in somebody's picture: them in the middle if it can be, and nobody cut in half */
 export function cropFor(p, data) {
   const all = boxes(data), me = boxOf(p, data.size), board = sign(data);
-  const lines = new Set([0, data.h]);
-  for (const b of all) { lines.add(b.y0); lines.add(b.y1); }
+  const lines = new Set([0, data.h]), words = data.words; // the headline: either all of it or none of it
+  for (const b of words ? [...all, words] : all) { lines.add(b.y0); lines.add(b.y1); }
   const midY = (me.y0 + me.y1) / 2;
   lines.add(Math.round(midY - 306)); lines.add(Math.round(midY + 306));
-  const clean = [...lines].filter((y) => y >= 0 && y <= data.h && !all.some((b) => y > b.y0 && y < b.y1));
+  const clean = [...lines].filter((y) => y >= 0 && y <= data.h && !(words ? [...all, words] : all).some((b) => y > b.y0 && y < b.y1));
   const spans = [];
   for (const top of clean) for (const bottom of clean) {
     const h = bottom - top;
@@ -86,7 +87,7 @@ export function cropFor(p, data) {
     spans.push({ y: top, h, cost: Math.abs(h - 612) + Math.abs((top + bottom) / 2 - midY) * 0.6 });
   }
   spans.sort((a, b) => a.cost - b.cost);
-  const search = (from, to, short = 0) => {
+  const search = (from, to, short = 0, whole = false) => {
     let best = null;
     for (const s of spans) {
       if (s.h < short) continue;
@@ -102,7 +103,7 @@ export function cropFor(p, data) {
         const ideal = Math.max(lo, Math.min(hi, Math.round(p.x - w / 2)));
         for (let d = 0; d <= hi - lo; d++) {
           for (const x of d ? [ideal - d, ideal + d] : [ideal]) {
-            if (x < lo || x > hi || taken[x] || taken[x + w]) continue;
+            if (x < lo || x > hi || taken[x] || taken[x + w] || (whole && (x > board.x0 || x + w < board.x1 || s.y > board.y0 || s.y + s.h < board.y1))) continue;
             const cost = wide + Math.abs(x + w / 2 - p.x) * 0.8 + (cutsSign(x) ? 250 : 0) + (cutsSign(x + w) ? 250 : 0);
             if (!best || cost < best.cost) best = { x, y: s.y, w, h: s.h, cost };
           }
@@ -112,6 +113,8 @@ export function cropFor(p, data) {
     return best;
   };
   /* k is how much it's blown up in the picture. 6/5 or 1, so every 5px square of a Noun lands on whole pixels. */
+  const beside = p.big && board ? search(880, 1050, 560, true) || search(880, 1050, 0, true) : null; // somebody on a chair gets the whole blackboard too
+  if (beside) return { x: beside.x, y: beside.y, w: beside.w, h: beside.h, k: 1 };
   let best = search(700, 875), k = 1.2;
   if (!best || best.h < 560) {
     // nothing but their own row fits that narrow (it happens on the grass): stand further back
