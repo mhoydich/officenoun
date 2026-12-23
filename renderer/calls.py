@@ -747,6 +747,18 @@ def waitingroom():
     for i, (h, b, g) in enumerate((('snail', 'green', 'red'), ('coffeebean', 'red', 'black'), ('whale', 'gold', 'black'), ('fir', 'orange', 'red'), ('pillow', 'teal', 'black'))): s.append(im(h, b, g, 90 + i * 286, 1488 - 32 * z, z)) if h != 'snail' else s.append(im('duck', b, g, 90 + i * 286, 1488 - 32 * z, z))
     s += [R(0, 1640, W, 360, INK), T(60, 1778, "it's all free.", 124, 700, CREAM, sp=-5.4), T(60, 1872, 'none of it needs a wallet, or us to be awake.', 60, 500, LB, sp=-1.8), sig(1540, 1942, SUN, 46)]
     return svg(''.join(s), W, H)
+def birthday():
+    """for christina, at midnight in athens. the moon's full at 3:28 that night"""
+    rnd = random.Random(24); s = [R(0, 0, W, H, '#0b1533')] + [O(rnd.randint(10, 1590), rnd.randint(10, 1150), rnd.choice((2.4, 3.4, 4.6)), '#8fb4ff') for _ in range(110)]
+    s += [O(1130, 820, 400, '#1c2a5e'), O(1130, 820, 340, '#ffeecb'), O(1010, 700, 58, '#ecd7a6'), O(1250, 760, 84, '#ecd7a6'), O(1060, 960, 46, '#ecd7a6'), O(1300, 980, 36, '#ecd7a6'), O(1150, 590, 28, '#ecd7a6'), O(930, 860, 30, '#ecd7a6')]
+    s += [T(52, 214, 'happy birthday,', 206, 700, CREAM, sp=-10), T(52, 408, 'christina.', 236, 700, SUN, sp=-11.6)]
+    s += ['<path d="M0 1330Q240 1190 560 1200T1080 1236Q1360 1260 1600 1180V1640H0Z" fill="#16234f"/>', '<path d="M300 1010L640 880L980 1010Z" fill="#33488f"/>', R(300, 1010, 680, 34, '#5a72c4')] + [R(326 + i * 88, 1044, 46, 180, '#5a72c4') for i in range(8)] + [R(280, 1224, 720, 26, '#5a72c4'), R(256, 1250, 768, 26, '#33488f')]
+    s += [R(0, 1500, W, 140, '#33488f'), R(0, 1484, W, 26, '#5a72c4')]
+    z = 8.6
+    for x, h, b, g in ((40, 'cat' if False else 'owl', 'red', 'black'), (346, 'pineapple', 'green', 'red'), (988, 'mug', 'red', 'black'), (1294, 'moon', 'gold', 'red')): s.append(im(h, b, g, x, 1486 - 32 * z, z))
+    s += [R(664, 1392, 272, 94, '#ff9fb0'), R(664, 1392, 272, 26, PAPER)] + [f'<path d="M{664 + i * 68} 1418q34 34 68 0" fill="{PAPER}"/>' for i in range(4)] + [R(700, 1310, 200, 84, '#fbf8f0'), R(700, 1310, 200, 20, RED), R(792, 1238, 16, 74, '#79d3bd'), f'<path d="M800 1190q28 34 0 52q-28 -18 0 -52z" fill="{SUN}"/>', R(640, 1478, 320, 14, '#d5d7e1')]
+    s += [R(0, 1640, W, 360, INK), T(60, 1778, "the moon's full at 3:28 tonight.", 100, 700, CREAM, sp=-4), T(60, 1872, "it's the closest it's been since 2018. we didn't arrange it.", 56, 500, LB, sp=-1.7), sig(1540, 1942, SUN, 46)]
+    return svg(''.join(s), W, H)
 PICN = '206'
 if __name__ == '__main__':
     a = sys.argv[1].split('|'); shoot([(globals()[a[0]](*a[1:]), W, H, '/tmp/cl.png')]); Image.open('/tmp/cl.png').convert('RGB').quantize(int(sys.argv[3]) if len(sys.argv) > 3 else 230, dither=0).save(sys.argv[2])
