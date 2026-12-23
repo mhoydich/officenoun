@@ -59,7 +59,8 @@
    "shortwave": {
     "id": "8201945903714-67d09500-b6e3-4e0a-88f5-b9a755f159db",
     "at": "2026-12-23T19:28:16.581Z"
-   }
+   },
+   "x": "https://x.com/officenoun/status/2135817214775132330"
   }
  },
  {
@@ -78,12 +79,34 @@
    "shortwave": {
     "id": "8201944811602-ed19ff28-2bc7-49e0-910a-92b147de9315",
     "at": "2026-12-23T19:46:28.678Z"
+   },
+   "x": "https://x.com/officenoun/status/2135823757793010145"
+  }
+ },
+ {
+  "id": "2026-12-23-cows",
+  "at": "2026-12-23T11:46:00-08:00",
+  "text": "we added cows to the holiday special.\n\none office noun. one team moon. two cents. and a hundred team moo in every tray.\n\nthe first eight went out at 11:41. nobody's sent one back.\n\nfree, one each.",
+  "short": "we added cows to the holiday special. one office noun, one team moon, two cents, and a hundred team moo in every tray. the first eight went out at 11:41, and nobody's sent one back. free, one each: officenoun.xyz/special",
+  "picture": "https://live.officenoun.pages.dev/live/cards/holiday-special-2.png",
+  "alt": "Now with a hundred cows. A TV dinner tray holding a fax machine Noun, a moon Noun with a small cow Noun jumping over it, two pennies, and a pasture with ninety-nine small cow Nouns.",
+  "link": "https://officenoun.xyz/special/",
+  "copies": {
+   "x": "https://x.com/officenoun/status/2135824446145613928",
+   "chain": {
+    "tx": "a6df49b48f567894b64bd14cf67d693203ee86f6df1ac5b436f95e46652e8888",
+    "at": "2026-12-23T19:49:27.483Z",
+    "block": 22486
+   },
+   "shortwave": {
+    "id": "8201944607685-103707ff-61cf-47bb-a349-4e144a2efb25",
+    "at": "2026-12-23T19:49:52.541Z"
    }
   }
  },
  {
   "id": "2026-12-23-woozle",
-  "at": "2026-12-23T11:57:00-08:00",
+  "at": "2026-12-23T14:45:00-08:00",
   "text": "winnie-the-pooh, chapter three. 1926.\n\npooh and piglet find some tracks in the snow and follow them round a tree. every time they go round there are more of them, so it's clearly a big one.\n\nit was them.\n\nwe think about this whenever a chart goes up overnight.",
   "short": "winnie-the-pooh, chapter three, 1926. they followed the tracks round a tree. every time round, there were more. it was them. we think about this whenever a chart goes up overnight.",
   "picture": "https://live.officenoun.pages.dev/live/cards/book-woozle.png",
