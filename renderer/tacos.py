@@ -1,0 +1,29 @@
+"""randall said 11:11, am or pm, and that he'd be holding tacos. we sent whoever was free.   python3 tacos.py big.png small.png"""
+import sys, random
+sys.path[:0] = ['/tmp/live/renderer', '/tmp/live/renderer/penny']
+from candycane import *
+W9, H9, PH = 1600, 2000, 943
+def taco(x, y, s, lean):
+    q = random.Random(int(x)); f = ''.join(f'<circle cx="{-84+k*21}" cy="{-64+q.uniform(-13,9)-34*(1-((k-4)/4.6)**2):.0f}" r="{q.uniform(15,21):.0f}" fill="{("#79b84a","#d8402f","#5f9f3c","#f4e2b0")[k%4]}"/>' for k in range(9))
+    return f'<g transform="translate({x} {y}) rotate({lean}) scale({s})"><path d="M-112 0A112 104 0 0 1 112 0Z" fill="#c98a2c"/>{f}<path d="M-104 14A104 92 0 0 1 104 14Q0 34 -104 14Z" fill="#f0b94f"/><path d="M-104 14A104 92 0 0 1 104 14" fill="none" stroke="#c98a2c" stroke-width="6"/>' + ''.join(f'<circle cx="{q.uniform(-66,66):.0f}" cy="{q.uniform(-34,6):.0f}" r="4.5" fill="#d79a35"/>' for _ in range(8)) + '</g>'
+def panel(y, pm):
+    q = random.Random(11); o = [f'<g transform="translate(0 {y})">']; A = lambda a, b: b if pm else a
+    o += [f'<linearGradient id="s{pm}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{A("#5fb4dc","#0b1236")}"/><stop offset="1" stop-color="{A("#ffeecb","#54508f")}"/></linearGradient><rect width="{W9}" height="600" fill="url(#s{pm})"/>']
+    if pm: o += [f'<circle cx="{q.uniform(0,W9):.0f}" cy="{q.uniform(0,470):.0f}" r="{q.choice((2,3,4))}" fill="#ffeecb" opacity=".8"/>' for _ in range(60)] + ['<circle cx="1330" cy="150" r="122" fill="#ffeecb" opacity=".13"/><circle cx="1330" cy="150" r="92" fill="#ffeecb"/><circle cx="1300" cy="126" r="20" fill="#ecdcaa"/><circle cx="1362" cy="176" r="26" fill="#ecdcaa"/>']
+    else: o += ['<circle cx="1330" cy="150" r="96" fill="#fff6d0"/>'] + [f'<g fill="#fff" opacity=".85" transform="translate({x} {yy})"><rect width="{w}" height="38" rx="19"/><rect x="{w*.24:.0f}" y="-26" width="{w*.44:.0f}" height="52" rx="26"/></g>' for x, yy, w in ((90, 210, 230), (1080, 330, 190), (1420, 400, 260))]
+    o += [R(0, 520, W9, 130, A('#2f98a6', '#1b2a68')), R(0, 520, W9, 6, A('#bfe8ea', '#5a68b8'))] + [R(int(q.uniform(0, W9)), int(q.uniform(536, 632)), int(q.uniform(50, 190)), 6, A('#7cc9cf', '#4a58a4')) for _ in range(26)]
+    if pm: o += [f'<rect x="{1330-w/2:.0f}" y="{534+k*17}" width="{w}" height="7" fill="#ffeecb" opacity="{.85-k*.09:.2f}"/>' for k, w in enumerate((170, 120, 150, 90, 120, 60))]
+    o += [R(0, 640, W9, 120, A('#f2dca6', '#4d4a80')), R(0, 748, W9, PH - 748, A('#dccbb0', '#2b2e60')), R(0, 748, W9, 8, A('#b9a583', '#5a5fa2'))] + [R(x, 756, 5, PH - 756, A('#c8b594', '#363a72')) for x in range(130, W9, 268)]
+    c = A('#7a5636', '#141a42'); g = A('#2f8a57', '#16305a')
+    for px, h, s in ((96, 520, 1.0), (1500, 610, 1.15)): o += [f'<path d="M{px} 760Q{px+26*s} {760-h/2} {px+8} {760-h}" fill="none" stroke="{c}" stroke-width="{24*s}"/>'] + [f'<path d="M{px+8} {760-h}q{dx*s} {-60*s} {ex*s} {ey*s}q{-ex*.42*s} {-34*s} {-ex*s} {-ey*s}z" fill="{g}"/>' for dx, ex, ey in ((-90, -178, 56), (-60, -150, -28), (-20, -56, -112), (40, 76, -108), (70, 158, -22), (90, 176, 66))]
+    if pm: o += ['<path d="M520 330L230 943H1370L1080 330Z" fill="#ffd97a" opacity=".13"/>']
+    o += [R(786, 300, 28, 470, A('#33488f', '#0d1230')), R(716, 762, 168, 22, A('#33488f', '#0d1230')), f'<rect x="468" y="64" width="664" height="262" rx="34" fill="{A("#33488f","#0d1230")}"/><rect x="490" y="86" width="620" height="218" rx="20" fill="#120f1c"/>', tx(732, 250, '11:11', 192, f='#ffb81f', sp=6), tx(1034, 246, A('am', 'pm'), 74, f='#ffb81f')]
+    z = 13.5; nx, fy = 300, 896; o += [f'<ellipse cx="{nx+16*z:.0f}" cy="{fy}" rx="150" ry="17" fill="#0a0e2a" opacity=".35"/>', f'<image href="{NN("taco-classic","body-computerblue","none","square-black")}" x="{nx}" y="{fy-32*z:.0f}" width="{32*z:.0f}" height="{32*z:.0f}" {PIX}/>']
+    o += [f'<path d="M596 366h164a34 34 0 0 1 34 34v66a34 34 0 0 1-34 34H662l-42 40 4-40h-28a34 34 0 0 1-34-34v-66a34 34 0 0 1 34-34z" fill="#fbf8f0" stroke="#0d1230" stroke-width="7"/>', tx(678, 458, A('oh.', 'so.'), 84, f='#13204d', sp=-1)]
+    # whoever's holding them: a sleeve and a mitten
+    o += ['<g transform="translate(0 0)"><path d="M1600 690L1330 706V836L1600 858Z" fill="#b8321f"/>'] + [f'<path d="M{x} {690+(1600-x)*.06:.0f}V{858-(1600-x)*.08:.0f}" stroke="#7d1c12" stroke-width="20" opacity=".75"/>' for x in (1392, 1466, 1540)] + ['<path d="M1330 748L1600 738M1330 798L1600 808" stroke="#7d1c12" stroke-width="16" opacity=".6"/><rect x="1302" y="694" width="42" height="154" rx="14" fill="#ffeecb"/><path d="M1312 716H1226Q1150 716 1150 772T1226 832H1312Z" fill="#33488f"/></g>']
+    o += [taco(918, 700, 1.0, -7), taco(1200, 700, 1.0, 7), taco(1060, 706, 1.08, 0)] + [f'<path d="M806 706H1312L1272 798H846Z" fill="#fbf8f0"/><clipPath id="t{pm}"><path d="M806 706H1312L1272 798H846Z"/></clipPath><g clip-path="url(#t{pm})">'] + [R(806 + 46 * i, 706 + 31 * j, 46, 31, '#d8402f') for j in range(3) for i in range(12) if (i + j) % 2] + ['</g><path d="M1246 776Q1206 762 1160 780Q1148 808 1186 816H1290" fill="#33488f"/>']
+    return ''.join(o) + '</g>'
+def art(): return svg(f'<rect width="{W9}" height="{H9}" fill="#0a0e2a"/>' + f'<clipPath id="p0"><rect width="{W9}" height="{PH}"/></clipPath><clipPath id="p1"><rect y="{PH}" width="{W9}" height="{PH}"/></clipPath><g clip-path="url(#p0)">{panel(0, 0)}</g><g clip-path="url(#p1)">{panel(PH, 1)}</g>' + R(0, PH - 7, W9, 14, '#0a0e2a') + R(0, 1886, W9, 114, '#0a0e2a') + tx(56, 1960, 'you said tacos. we sent whoever was free.', 52, f='#ffeecb', a='start', sp=-1) + tx(1544, 1958, '@officenoun', 42, f='#ffb81f', a='end', sp=-.6), W9, H9)
+if __name__ == '__main__':
+    shoot([(art(), W9, H9, '/tmp/crt/tacos.png')]); a = cv2.imread('/tmp/crt/tacos.png'); cv2.imwrite(sys.argv[1], a, [cv2.IMWRITE_PNG_COMPRESSION, 6]); cv2.imwrite(sys.argv[2], cv2.resize(a, (1080, 1350), interpolation=cv2.INTER_AREA), [cv2.IMWRITE_PNG_COMPRESSION, 6])
