@@ -15,7 +15,19 @@ test("a name gets the same Noun here as in the show's credits", async () => {
 test("the link carries the chain and nothing else can ride along in it", async () => {
   const t = await load(), u = t.link(4, "J. R. <b>Ewing</b>", "ana.b");
   assert.ok(u.startsWith("https://officenoun.xyz/two/#4.")); const back = t.read(u.slice(u.indexOf("#"))); assert.equal(back.round, 4); assert.equal(back.name, "ana.b"); assert.ok(!/[<>"]/.test(back.from)); assert.ok(back.from.startsWith("J. R."));
-  assert.deepEqual({ ...t.read("") }, { round: 1, from: "", name: "" }); assert.deepEqual({ ...t.read("#0.x.y") }, { round: 1, from: "", name: "" }); assert.deepEqual({ ...t.read("#%E0%A4%A.x") }, { round: 1, from: "", name: "" }); assert.equal(t.read("#3.%E0%A4%A.sam").from, ""); assert.equal(t.plain("@Mike "), "Mike"); assert.equal(t.clean("x".repeat(80)).length, 24);
+  const none = { round: 1, from: "", name: "", other: "", about: "" }; assert.deepEqual({ ...t.read("") }, none); assert.deepEqual({ ...t.read("#0.x.y") }, none); assert.deepEqual({ ...t.read("#%E0%A4%A.x") }, none);
+  assert.deepEqual({ ...t.read("#2.mike.ann.bob.drum") }, { round: 2, from: "mike", name: "ann", other: "bob", about: "drum" }); assert.equal(t.read("#2.mike.ann.bob.nonsense").about, ""); assert.deepEqual({ ...t.read("#2.mike.ann") }, { round: 2, from: "mike", name: "ann", other: "", about: "" }); assert.equal(t.read("#3.%E0%A4%A.sam").from, ""); assert.equal(t.plain("@Mike "), "Mike"); assert.equal(t.clean("x".repeat(80)).length, 24);
+});
+test("an @ or a pasted profile is somebody on X, and anything else is a name", async () => {
+  const t = await load(); for (const x of ["@ann_nnng", "https://x.com/ann_nnng", "x.com/ann_nnng/status/123?s=20", "https://mobile.twitter.com/@ann_nnng", " @ann_nnng "]) assert.equal(t.handle(x), "ann_nnng", x);
+  for (const x of ["ann", "", "@", "@way_too_long_for_a_handle", "ann@example.com", "https://x.com/home", "https://x.com/i/broadcasts/1", "https://evil.example/x.com/ann", "@ann bob"]) assert.equal(t.handle(x), "", x);
+});
+test("the post tags both people, names one stop on the network, and carries the chain", async () => {
+  const t = await load(), p = t.post(1, "mike", "@ann", "https://x.com/bob", "drum");
+  assert.equal(p, "telling two people: @ann and @bob.\n\none drum, for the whole internet. hit it and everybody hears.\n\nhttps://officenoun.xyz/two/#2.mike.ann.bob.drum");
+  assert.match(t.post(3, "", "ann", "@bob", "map"), /^telling two people: ann and @bob\./); assert.ok(t.post(3, "", "ann", "@bob", "map").endsWith("/two/#4..ann.bob.map")); assert.match(t.post(1, "", "", "", "map"), /@______ and @______/);
+  assert.equal(new Set(t.STOPS.map((s) => s[0])).size, t.STOPS.length);
+  for (const [k, , line, href] of t.STOPS) { assert.match(k, /^[a-z]+$/); assert.match(href, /^https:\/\/(officenoun|pointcast|elsegundo|nounsmoney)\.xyz\//); assert.ok(!/coin|token|\$/.test(line), line); const n = t.post(29, "x".repeat(24), "@" + "a".repeat(15), "@" + "b".repeat(15), k); assert.ok(n.replace(/https:\S+/, "x".repeat(23)).length <= 280, k); }
 });
 test("telling people is kept apart from the coin and from any prize", async () => {
   const html = await read("two/index.html"), js = await read("two/two.js");

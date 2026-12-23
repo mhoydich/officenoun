@@ -17,16 +17,24 @@
 <main>
   <h1>tell two people.</h1>
   <p class="lead" id="lead">You get a Noun. They each get a Noun. Then they tell two.</p>
+  <section class="told" id="told" hidden>
+    <div class="which" id="which" hidden><button type="button" id="w1"><canvas width="32" height="32" aria-hidden="true"></canvas><span></span></button><button type="button" id="w2"><canvas width="32" height="32" aria-hidden="true"></canvas><span></span></button></div>
+    <a class="go" id="go" target="_blank" rel="noopener" hidden></a>
+  </section>
   <form id="form" autocomplete="off">
-    <div class="tile you"><canvas id="n0" width="32" height="32" aria-hidden="true"></canvas><label for="i0">you</label><input id="i0" maxlength="24" placeholder="your name" autocapitalize="off" spellcheck="false" enterkeyhint="next"></div>
-    <div class="tile a"><canvas id="n1" width="32" height="32" aria-hidden="true"></canvas><label for="i1">the first person</label><input id="i1" maxlength="24" placeholder="a name" autocapitalize="off" spellcheck="false" enterkeyhint="next"></div>
-    <div class="tile b"><canvas id="n2" width="32" height="32" aria-hidden="true"></canvas><label for="i2">the second person</label><input id="i2" maxlength="24" placeholder="another name" autocapitalize="off" spellcheck="false" enterkeyhint="done"></div>
+    <div class="tile you"><canvas id="n0" width="32" height="32" aria-hidden="true"></canvas><label for="i0">you</label><input id="i0" maxlength="120" placeholder="your name" autocapitalize="off" spellcheck="false" enterkeyhint="next"></div>
+    <div class="tile a"><canvas id="n1" width="32" height="32" aria-hidden="true"></canvas><label for="i1">the first person</label><input id="i1" maxlength="120" placeholder="@somebody" autocapitalize="off" spellcheck="false" enterkeyhint="next"></div>
+    <div class="tile b"><canvas id="n2" width="32" height="32" aria-hidden="true"></canvas><label for="i2">the second person</label><input id="i2" maxlength="120" placeholder="@somebody else" autocapitalize="off" spellcheck="false" enterkeyhint="done"></div>
   </form>
-  <section class="do" aria-live="polite">
-    <p class="round" id="round">Type three names. A name always gets the same Noun.</p>
-    <div class="btns" id="btns" hidden>
-      <button type="button" id="s1">send the first link</button><button type="button" id="s2">send the second link</button>
-      <button type="button" id="pic" class="b2">save the picture</button><button type="button" id="post" class="b2">post it</button>
+  <section class="do">
+    <p class="round" id="round" aria-live="polite">Type two people. An @ tags them on X, and a plain name works too.</p>
+    <div class="pick"><p>tell them about <b id="stop" aria-live="polite">the whole map</b></p><button type="button" id="next" class="b2">something else</button></div>
+    <div class="post"><canvas id="pn" width="32" height="32" aria-hidden="true"></canvas><div><b id="pw">you</b><textarea id="words" rows="8" maxlength="1000" spellcheck="false" aria-label="The words of the post. You can change them."></textarea><button type="button" id="again" class="plain" hidden>put our words back</button></div></div>
+    <button type="button" id="post" class="main" disabled>type two people first</button>
+    <p class="hint" id="hint">It opens X with the words filled in. Nothing goes out until you press post there.</p>
+    <div class="btns" id="more" hidden>
+      <button type="button" id="s1" class="b2">send the first link</button><button type="button" id="s2" class="b2">send the second link</button>
+      <button type="button" id="pic" class="b2">save the picture</button>
     </div>
   </section>
   <section class="film"><video id="film" src="tell-two.mp4" poster="poster.jpg" controls playsinline preload="none" aria-label="One Noun tells two people, who tell two people, until there are 1,073,741,824"></video>
@@ -35,7 +43,7 @@
     <p>Do that three times over and it's round thirty: 1,073,741,824 people.</p></div>
   </section>
   <section class="small"><h2>The small print</h2>
-    <p>We don't save the names and they aren't sent to us. They live in the link you make, so whoever you send it to can read them.</p>
+    <p>We don't save the names and they aren't sent to us. They live in the link you make, so whoever you send it to can read them. If you post it, it's your post, from your account.</p>
     <p>There's no prize for telling people, nobody gets paid, and it has nothing to do with the coin. You get a Noun, they get a Noun, and somebody hears from you today.</p>
     <p>If you'd like a job to go with it, <a href="https://pointcast.xyz/hired">everybody gets hired</a>.</p>
   </section>
