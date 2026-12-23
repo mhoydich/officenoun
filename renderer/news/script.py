@@ -56,3 +56,5 @@ LINES = [
  ('desk:bye', A, "That's the news. If something happens to you, write in, and we'll read it on the air.", None, .5),
  ('desk:bye', A, "Good night.", None, .8),
 ]
+BARS = {'anchor': '#ff5f3f', 'court': '#b79bff', 'surf': '#8fb4ff', 'moon': '#8a5fa8', 'money': '#c92c12', 'robot': '#ffb81f', 'tree': '#1c7a68', 'cloud': '#79d3bd'}
+TICKER = ['el porto: 4 to 7 feet, water 70, rip currents high through wednesday (national weather service)', 'the pineapple: not guilty', '1,244 lights on the tree. take one: officenoun.xyz/lastchristmas', 'everybody gets a business card: officenoun.xyz/printer', 'then drop it in the fishbowl. first drawing is wednesday at noon: officenoun.xyz/fishbowl', 'the grievance desk is open wednesday only, from 8am: officenoun.xyz/grievances', 'twelve people have stood on the moon. ours has room: officenoun.xyz/moon', 'got news? reply to @officenoun and we\'ll read it on the air', 'the voices are a computer. the news is real.']

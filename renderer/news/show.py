@@ -1,0 +1,182 @@
+"""puts the news together: who's talking, what's behind them, and the words.   python3 show.py check | film"""
+import os, sys, math, json, subprocess, time
+import numpy as np, cv2, soundfile as sf
+from PIL import Image, ImageDraw, ImageFont
+HERE = os.path.dirname(os.path.abspath(__file__)); os.chdir(os.path.dirname(HERE)); sys.path[:0] = [os.path.dirname(HERE), HERE]
+import folk
+from script import LINES, CAST, TICKER, BARS
+from voice import path
+W, H, SH, FPS, T = 1280, 720, 556, 30, 360
+J7, J5 = '/home/claude/pc-two/public/printer/type/jost-700.ttf', '/home/claude/pc-two/public/printer/type/jost-500.ttf'
+bgr = lambda h: (int(h[5:7], 16), int(h[3:5], 16), int(h[1:3], 16)); INK, CREAM, SUN, CORAL, PINK, SKY = map(bgr, ('#13204d', '#ffeecb', '#ffb81f', '#ff5f3f', '#ff9fb0', '#8fb4ff')); DEEP = bgr('#0b1533')
+ease = lambda k: k * k * (3 - 2 * k); clip = lambda v: max(0., min(1., v))
+def png(k): a = cv2.imread(f'/tmp/news/pl/{k}.png', cv2.IMREAD_UNCHANGED); return a if a.shape[2] == 4 else np.dstack([a, np.full(a.shape[:2], 255, np.uint8)])
+class Over:
+    def __init__(s, a):
+        a = png(a) if isinstance(a, str) else a; s.h, s.w = a.shape[:2]; s.a = a[:, :, 3:].astype(np.uint16); s.c = a[:, :, :3].astype(np.uint16); s.solid = bool((a[:, :, 3] == 255).all())
+    def on(s, im, x, y, k=256):
+        x, y = int(x), int(y); x0, y0, x1, y1 = max(0, x), max(0, y), min(im.shape[1], x + s.w), min(im.shape[0], y + s.h)
+        if x1 <= x0 or y1 <= y0 or k <= 0: return
+        c = s.c[y0 - y:y1 - y, x0 - x:x1 - x]
+        if s.solid and k >= 256: im[y0:y1, x0:x1] = c.astype(np.uint8); return
+        a = s.a[y0 - y:y1 - y, x0 - x:x1 - x]; a = a if k >= 256 else (a * int(k)) >> 8; r = im[y0:y1, x0:x1]; r[:] = ((r * (255 - a) + c * a + 127) // 255).astype(np.uint8)
+PART = {k: {p['filename']: p for p in folk.IMGS[k]} for k in ('bodies', 'accessories', 'heads', 'glasses')}
+def cast(head, body, acc, gl, z):
+    ps = [PART['bodies']['body-' + body], PART['heads']['head-' + head], PART['glasses']['glasses-' + gl]]
+    if acc: ps.insert(1, PART['accessories']['accessory-' + acc])
+    g = folk.grid(ps); a = np.zeros((32, 32, 4), np.uint8)
+    for y in range(32):
+        for x in range(32):
+            if g[y][x]: a[y, x] = [int(g[y][x][i:i + 2], 16) for i in (4, 2, 0)] + [255]
+    return Over(cv2.resize(a, (32 * z, 32 * z), interpolation=cv2.INTER_NEAREST))
+# ---- when everything happens
+def timeline(open_=8.0, close=14.0):
+    dur = []
+    for _, who, say, *_ in LINES: i = sf.info(path(who, say)); dur.append(i.frames / i.samplerate)
+    gap = [l[4] for l in LINES]; cut = [.55 if i and LINES[i][0].split(':')[0] != LINES[i - 1][0].split(':')[0] else .18 if i and LINES[i][0] != LINES[i - 1][0] else 0 for i in range(len(LINES))]
+    room = T - open_ - close - sum(dur) - sum(cut); k = min(1.7, room / sum(gap)); assert k > .45, ('too long by', -room + .45 * sum(gap)); t, out = open_, []
+    for i, l in enumerate(LINES): t += cut[i]; out.append((t, t + dur[i])); t += dur[i] + gap[i] * k
+    return out, t, k
+SPAN, DONE, STRETCH = timeline()
+SEGS = []  # (start, end, scene, first line, last line)
+for i, l in enumerate(LINES):
+    b = l[0].split(':')[0]
+    if SEGS and SEGS[-1][2] == b: SEGS[-1][4] = i
+    else: SEGS.append([SPAN[i][0] - .42, 0, b, i, i])
+for a, b in zip(SEGS, SEGS[1:]): a[1] = b[0]
+SEGS[0][0] = 8.0; SEGS[-1][1] = DONE
+# ---- who's loud: a noun hops one pixel when it talks
+def loud():
+    e = np.zeros(T * FPS)
+    for (a, b), l in zip(SPAN, LINES):
+        x, sr = sf.read(path(l[1], l[2])); n = sr // FPS; m = len(x) // n; r = np.sqrt((x[:m * n].reshape(m, n) ** 2).mean(1)); r /= np.percentile(r, 92) + 1e-9; i = int(round(a * FPS)); e[i:i + m] = np.maximum(e[i:i + m], r[:len(e) - i])
+    q = np.repeat(e[:len(e) // 3 * 3].reshape(-1, 3).max(1), 3); return (q > .52).astype(int)
+# ---- the words along the bottom
+def words():
+    out = []; f = {}
+    for l in LINES:
+        s = (l[3] or l[2]).lower() if not l[3] else l[3]
+        for z in (43, 40, 37, 34):
+            ft = f.setdefault(z, ImageFont.truetype(J7, z)); L = ['']
+            for w in s.split(): t = (L[-1] + ' ' + w).strip(); L[-1:] = [t] if ft.getlength(t) <= 1186 else [L[-1], w]
+            if len(L) <= 2: break
+        if len(L) == 2:  # even the two lines out
+            ws = s.split(); L = min((((' '.join(ws[:i]), ' '.join(ws[i:]))) for i in range(1, len(ws))), key=lambda p: max(ft.getlength(p[0]), ft.getlength(p[1])))
+        im = Image.new('RGB', (W, 112), '#ffeecb'); d = ImageDraw.Draw(im); h = z * 1.08; y0 = 56 - h * (len(L) - 1) / 2
+        for k, t in enumerate(L): d.text((50, y0 + k * h), t, font=ft, fill='#13204d', anchor='lm')
+        a = np.array(im)[:, :, ::-1].copy(); a[:, :18] = bgr(BARS.get(l[1], '#ff5f3f')); out.append(a)
+    return out
+def crawl():
+    ft = ImageFont.truetype(J5, 30); parts = []; x = 0
+    for t in TICKER: parts.append((x, t)); x += int(ft.getlength(t)) + 92
+    im = Image.new('RGB', (x, 52), '#0b1533'); d = ImageDraw.Draw(im)
+    for px, t in parts: d.ellipse((px + 30, 20, px + 42, 32), fill='#ffb81f'); d.text((px + 62, 26), t, font=ft, fill='#ffeecb', anchor='lm')
+    a = np.array(im)[:, :, ::-1].copy(); return np.concatenate([a, a[:, :W]], 1), x
+# ---- the sets
+def sets():
+    S = {}; f = lambda *a: cast(*a, 9); solid = lambda k: png(k)[:, :, :3].copy()
+    anchor = f('crt-bsod', 'red', 'tie-black-on-white', 'square-black'); lips = f('lips', 'teal', 'none', 'square-black'); surf = f('wave', 'orange', 'sunset', 'square-blue'); cloud = f('cloud', 'bluegrey', 'tie-red', 'square-black'); moon = f('moon', 'purple', 'none', 'square-yellow-saturated'); bars = f('chart-bars', 'computerblue', 'tie-black-on-white', 'square-red'); robot = f('robot', 'gold', 'tie-black-on-white', 'square-black'); fir = f('fir', 'red', 'none', 'square-yellow-saturated')
+    gavel = cast('gavel', 'grayscale-7', 'bling-gold-ingot', 'square-black', 7); pizza = cast('pizza', 'red', 'tie-red', 'square-green-blue-multi', 7); mail = cast('mailbox', 'gold', 'tie-red', 'square-black', 11)
+    P = {}
+    def panel(k):
+        if k not in P: a = png('p_' + k)[:, :, :3]; q = np.zeros((a.shape[0] + 32, a.shape[1] + 32, 4), np.uint8); q[14:, 14:] = (*DEEP, 110); q[:-12, :-12] = (*CREAM, 255); q[10:10 + a.shape[0], 10:10 + a.shape[1], :3] = a; q[10:10 + a.shape[0], 10:10 + a.shape[1], 3] = 255; P[k] = Over(q)
+        return P[k]
+    desk = solid('desk'); NEXT = {'8': 'next0', '12': 'next1', '311': 'next2', '528': 'next3'}
+    def d(t, hop, arg, at, ln):
+        im = desk.copy(); anchor.on(im, 156, 152 - 9 * hop); k = NEXT.get(arg, arg); slide = 0 if arg in ('12', '311', '528') else ease(clip(1 - at / .4)); panel(k).on(im, 600 + 720 * slide, 36); return im
+    S['desk'] = S['mail'] = S['next'] = d
+    court = solid('court'); never, warm = Over('b_never'), Over('b_warm')
+    def c(t, hop, arg, at, ln):
+        im = court.copy(); lips.on(im, 100, 182 - 9 * hop); gavel.on(im, 566, 46 + (0 if int(t * .7) % 5 else -7)); pizza.on(im, 928, 134 - (7 if arg == 'pizza' and at < .5 and int(at * 12) % 2 == 0 else 0))
+        if arg == 'pizza': (never if at < C1 else warm).on(im, 456 if at < C1 else 520, 6)
+        return im
+    i = [k for k, l in enumerate(LINES) if l[0] == 'court:pizza']; C1 = SPAN[i[1]][0] - SPAN[i[0]][0] if len(i) > 1 else 99; S['court'] = c
+    beach = solid('beach'); sand = Over('sand'); FACT = {k: Over('f_' + k) for k in ('feet', 'water', 'tide', 'rip', '53')}; X = np.arange(-8, W + 9, 8)
+    def b(t, hop, arg, at, ln):
+        im = beach.copy()
+        for y, a, k, sp, wv, th in ((344, 3, bgr('#5b7fd8'), 14, 190, 3), (372, 5, SKY, -20, 230, 4), (404, 7, CREAM, 26, 280, 6), (440, 9, (255, 255, 255), -34, 330, 9)):
+            yy = y + a * np.sin((X + sp * t * 2.2) / wv * 2 * np.pi) + 5 * math.sin(t * .9 + y); cv2.polylines(im, [np.stack([X, yy], 1).round().astype(np.int32)], False, k, th, cv2.LINE_AA)
+        if int(t * 1.1) % 2 == 0:
+            for q in range(3): cv2.circle(im, (1044 + q * 62, 52 + q * 10), 6, CORAL, -1, cv2.LINE_AA)
+        sand.on(im, 0, 0); surf.on(im, 74, 204 - 9 * hop)
+        if arg in FACT: FACT[arg].on(im, 470 + 800 * ease(clip(1 - at / .35)), 40)
+        return im
+    S['beach'] = b; win = solid('window'); frame = Over('frame'); hat = png('hat')
+    def w(t, hop, arg, at, ln):
+        im = win.copy()
+        for q in range(9):
+            x = (q * 137 + t * 620 * (1 + q % 3 * .3)) % 1100 + 380; y = 80 + (q * 83) % 270; cv2.line(im, (int(x), y), (int(x) - 90, y + 6), bgr('#4a62b3'), 3, cv2.LINE_AA)
+        if arg == 'hat':
+            p = at / 1.25; x = 380 + p * 980; y = 120 + 70 * math.sin(p * 7) + 60 * p; m = cv2.getRotationMatrix2D((100, 48), 26 * math.sin(p * 9), 1); m[0, 2] += 30; m[1, 2] += 60; r = cv2.warpAffine(hat, m, (260, 216), flags=cv2.INTER_LINEAR); Over(r).on(im, x - 130, y - 60)
+            im[:, :440] = win[:, :440]; im[:, 1240:] = win[:, 1240:]
+        frame.on(im, 0, 0); im[454:] = win[454:]; cloud.on(im, 86, 182 - 9 * hop)
+        if arg == '': FACT['53'].on(im, 560, 214 + 500 * ease(clip(1 - at / .4)))
+        return im
+    S['window'] = w; sky = solid('sky'); MT = [Over(f'm{k}') for k in range(4)]
+    def m(t, hop, arg, at, ln):
+        im = sky.copy(); moon.on(im, 120, 140 + 12 * math.sin(t * 1.3) - 9 * hop); q = min(3, ln); MT[q].on(im, 900 - 236, 292 - 130 + 16, 256 * clip((at - q_at[q]) / .25)); return im
+    q0 = [k for k, l in enumerate(LINES) if l[0] == 'moon']; q_at = [SPAN[k][0] - SPAN[q0[0]][0] for k in q0]; S['moon'] = m
+    market = solid('market'); mk, scale, own = Over('mk'), Over('scale'), Over('own')
+    def n(t, hop, arg, at, ln):
+        im = market.copy(); bars.on(im, 70, 182 - 9 * hop)
+        if arg == '':
+            k = ease(clip((at - 1.2) / 1.2)); h0, h1 = 330, round(330 - 330 * .4151 * k); cv2.rectangle(im, (470, 452 - h0), (640, 452), bgr('#33488f'), -1); cv2.rectangle(im, (700, 452 - h1), (870, 452), CORAL, -1)
+            for x, s1, s2 in ((555, 'a day ago', '$0.0000424'), (785, '8:33pm', '$0.0000248')): LAB[s1].on(im, x - LAB[s1].w // 2, 392); LAB[s2].on(im, x - LAB[s2].w // 2, 420)
+            mk41.on(im, 900, 60, 256 * clip((at - 1.6) / .4))
+        elif arg == 'goal': scale.on(im, 420, 44)
+        else: own.on(im, 440, 70 + 520 * ease(clip(1 - at / .4)))
+        return im
+    LAB = {}
+    for s in ('a day ago', '$0.0000424', '8:33pm', '$0.0000248'): ft = ImageFont.truetype(J7, 26); q = Image.new('RGBA', (int(ft.getlength(s)) + 6, 34)); ImageDraw.Draw(q).text((3, 17), s, font=ft, fill='#ffeecb', anchor='lm'); LAB[s] = Over(np.array(q)[:, :, [2, 1, 0, 3]])
+    ft = ImageFont.truetype(J7, 132); q = Image.new('RGBA', (360, 150)); ImageDraw.Draw(q).text((4, 80), '-41%', font=ft, fill='#ff7354', anchor='lm'); mk41 = Over(np.array(q)[:, :, [2, 1, 0, 3]]); S['market'] = n
+    lab = solid('lab'); late = png('late')
+    def r(t, hop, arg, at, ln):
+        im = lab.copy(); robot.on(im, 90, 182 - 9 * hop)
+        if arg == 'order' and at > 1.5: k = clip((at - 1.5) / .14); z = 1 + 1.1 * (1 - k); a = cv2.resize(late, None, fx=z, fy=z); Over(a).on(im, 990 - a.shape[1] / 2, 330 - a.shape[0] / 2 + (4 if .14 < at - 1.5 < .24 else 0), 256 * k)
+        return im
+    S['lab'] = r; room = solid('room'); D = json.load(open('/tmp/treefilm/pts.json')); cx, top, th = 920, 66, 384; tw = th * .42
+    for y0, y1, a, q in reversed(D['tiers']):
+        for k, s in ((bgr('#1c7a68'), -1), (bgr('#155f55'), 1)): cv2.fillPoly(room, [np.round(np.array([(cx, top + y0 * th), (cx + s * a * tw, top + y0 * th), (cx + s * q * tw, top + y1 * th), (cx, top + y1 * th)]) * 16).astype(np.int32)], k, cv2.LINE_AA, 4)
+    for x, ww, hh, k in ((-74, 26, 17, CORAL), (-46, 15, 22, SKY), (-29, 18, 11, SUN), (12, 20, 20, PINK), (35, 27, 13, CREAM), (64, 14, 18, bgr('#79d3bd'))): u = tw * .01; cv2.rectangle(room, (round(cx + x * u), round(470 - hh * u)), (round(cx + (x + ww) * u), 469), k, -1)
+    pts = sorted(((cx + x * tw, top + y * th, [SUN, PINK, CORAL][k]) for x, y, k in D['p']), key=lambda p: -p[1]); st = [(cx + math.cos(i * math.pi / 8 - math.pi / 2) * q, top - 12 + math.sin(i * math.pi / 8 - math.pi / 2) * q) for i in range(16) for q in [44 * (.2 if i % 2 else .55 if i % 4 else 1)]]; state = {'n': 0, 'im': room.copy()}
+    num = ImageFont.truetype(J7, 120)
+    def e(t, hop, arg, at, ln):
+        n_ = round(len(pts) * clip((t - .5) / 6.5))
+        if n_ < state['n']: state.update(n=0, im=room.copy())
+        for x, y, k in pts[state['n']:n_]: cv2.circle(state['im'], (round(x * 16), round(y * 16)), 38, k, -1, cv2.LINE_AA, 4)
+        state['n'] = n_; im = state['im'].copy()
+        for i, (x, y, k) in enumerate(pts[:n_]):
+            if (i * 2654435761 >> 7) % 11 == int(t * 2.6) % 11: cv2.circle(im, (round(x * 16), round(y * 16)), 40, (226, 246, 255), -1, cv2.LINE_AA, 4)
+        cv2.fillPoly(im, [np.round(np.array(st) * 16).astype(np.int32)], CREAM, cv2.LINE_AA, 4); fir.on(im, 90, 182 - 9 * hop); q = Image.fromarray(im[40:190, 400:760]); ImageDraw.Draw(q).text((8, 70), f'{n_:,}', font=num, fill=CREAM, anchor='lm'); im[40:190, 400:760] = np.array(q); return im
+    S['tree'] = e; return S, mail
+def main(mode):
+    S, mail = sets(); hop = loud(); cap = words(); strip, SL = crawl(); title, end = (png(k)[:, :, :3] for k in ('title', 'end')); dark = np.zeros_like(title); dark[:] = INK; first = {}
+    for i, l in enumerate(LINES): first.setdefault((l[0], sum(1 for k in range(1, i + 1) if LINES[k][0] != LINES[k - 1][0])), i)
+    run = [0]; 
+    for k in range(1, len(LINES)): run.append(run[-1] + (LINES[k][0] != LINES[k - 1][0]))
+    begin = {}; [begin.setdefault(r, SPAN[i][0]) for i, r in enumerate(run)]
+    def frame(i):
+        t = i / FPS
+        if t < 8:
+            k = ease(clip((t - .5) / .7)); im = dark.copy(); x = int(W * k); im[:, :x] = title[:, :x]
+            if t < 2.6: im[380:] = np.where(np.arange(W)[None, :, None] < W * ease(clip((t - 2.0) / .5)), title[380:], dark[380:])
+        elif t >= DONE:
+            k = ease(clip((t - DONE) / .5)); im = end.copy(); mail.on(im, 890, 720 - 352 - (11 if int((t - DONE) * 2) % 4 == 0 else 0))
+            if t > T - .5: im = cv2.addWeighted(im, 1 - ease((t - T + .5) * 2), dark, ease((t - T + .5) * 2), 0)
+        else:
+            sg = next(s for s in SEGS if s[0] <= t < s[1]) if t >= SEGS[0][0] else SEGS[0]; ln = max([k for k in range(sg[3], sg[4] + 1) if SPAN[k][0] - .2 <= t] or [sg[3]]); arg = (LINES[ln][0].split(':') + [''])[1]; im = np.empty((H, W, 3), np.uint8)
+            im[:SH] = S[sg[2]](t - sg[0], int(hop[i]), arg, max(0, t - begin[run[ln]] + .2), ln - sg[3]); im[SH:668] = cap[ln]; o = int((t - 8) * 118) % SL; im[668:] = strip[:, o:o + W]
+            k = (t - sg[0]) / .24  # the cut: a cream bar goes across
+            if k < 1 and prev[0] is not None and sg is not SEGS[0]: x = int(W * ease(k)); im[:SH, x:] = prev[0][:SH, x:]; cv2.rectangle(im, (x - 14, 0), (x + 14, SH - 1), CREAM, -1)
+            elif k >= 1: prev[0] = im
+        return im
+    prev = [None]
+    if mode == 'check':
+        want = [30, 90] + [int((SPAN[k][0] + min(2.2, (SPAN[k][1] - SPAN[k][0]) * .8)) * FPS) for k in range(len(LINES)) if k in (0, 3, 6, 8, 9, 11, 12, 15, 16, 18, 19, 22, 24, 26, 27, 29, 34, 36, 40, 44, 47, 50)] + [int((DONE + 3) * FPS)]; out = []
+        for i in want: prev[0] = None; out.append(cv2.resize(frame(min(i, T * FPS - 1)), (426, 240), interpolation=cv2.INTER_AREA))
+        while len(out) % 5: out.append(np.zeros((240, 426, 3), np.uint8))
+        cv2.imwrite('/tmp/news/check.png', np.vstack([np.hstack(out[i:i + 5]) for i in range(0, len(out), 5)])); print('done at', round(DONE, 1), 'pauses x', round(STRETCH, 2), 'segs', len(SEGS)); return
+    a = time.time(); p = subprocess.Popen(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{W}x{H}', '-r', '30', '-i', '-', '-vf', 'scale=out_color_matrix=bt709:out_range=tv', '-c:v', 'libx264', '-profile:v', 'high', '-level', '4.0', '-preset', 'veryfast', '-crf', '20', '-maxrate', '4M', '-bufsize', '8M', '-bf', '0', '-g', '90', '-keyint_min', '90', '-sc_threshold', '0', '-pix_fmt', 'yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '/tmp/news/v.tmp.mp4'], stdin=subprocess.PIPE)
+    for i in range(T * FPS): p.stdin.write(frame(i).tobytes())
+    p.stdin.close(); assert p.wait() == 0; os.rename('/tmp/news/v.tmp.mp4', '/tmp/news/v.mp4'); print(T * FPS, 'frames', round(time.time() - a, 1), 's', round(os.path.getsize('/tmp/news/v.mp4') / 1e6, 1), 'MB')
+if __name__ == '__main__': main(sys.argv[1])
