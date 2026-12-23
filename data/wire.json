@@ -171,7 +171,12 @@
   "short": "piet mondrian, composition in red, blue and yellow, 1930. we've moved in. the mouse got the yellow one.",
   "picture": "https://live.officenoun.pages.dev/live/cards/gallery-mondrian.jpg",
   "alt": "Mondrian's 1930 painting with whole Nouns standing in its rooms. A tiny one with a mouse for a head has the yellow corner.",
-  "copies": {}
+  "copies": {
+   "shortwave": {
+    "id": "8201936077529-08685e3f-beb8-4294-8054-cc9d4cb510d9",
+    "at": "2026-12-23T22:12:02.776Z"
+   }
+  }
  },
  {
   "id": "2026-12-23-bubbles",
@@ -180,6 +185,83 @@
   "short": "how to read a bubble map, in ten parts. 1 to 4 are for anybody. 5 to 7 are for people with a wallet. 8 to 10 are for people with three screens. we used our own coin, so nobody gets picked on.",
   "picture": "https://live.officenoun.pages.dev/live/cards/bubbles-1.png",
   "alt": "Big colored bubbles on navy with a Noun in each one, a mug, a cat, a watch and a mouse. How to read a bubble map.",
-  "copies": {}
+  "copies": {
+   "chain": {
+    "tx": "715aa5a4c80b380eb4eac34e9516c09194d12bcc62a14443303e623af1e8133f",
+    "at": "2026-12-23T22:10:55.331Z",
+    "block": 22517
+   },
+   "shortwave": {
+    "id": "8201936118781-84b9054c-1db7-4e78-97f5-96e0f05944c9",
+    "at": "2026-12-23T22:11:21.524Z"
+   }
+  }
+ },
+ {
+  "id": "2026-12-23-meet-us",
+  "at": "2026-12-23T12:32:00-08:00",
+  "text": "you have to meet one of us tomorrow. no talking first.\n\nwhat time, and what will you be holding?\n\nwe'll draw everybody's answer and see who'd have found who.",
+  "short": "you have to meet one of us tomorrow. no talking first. what time, and what will you be holding? we'll draw everybody's answer and see who'd have found who.",
+  "picture": "https://live.officenoun.pages.dev/live/cards/meet-us.png",
+  "alt": "A railway station hall with a big clock that has no hands. Two whole Nouns stand under it, a mug and an owl, each with a question mark over its head. No talking first. What time, and what will you be holding?",
+  "x": "https://x.com/officenoun/status/2135835848092291422",
+  "copies": {
+   "chain": {
+    "tx": "bde5eb487cdbfeae9dfa1982886c46d68f3193ae2c3297d32c2bb95e80baeebc",
+    "at": "2026-12-23T22:10:09.342Z",
+    "block": 22516
+   },
+   "shortwave": {
+    "id": "8201936165439-6ad88787-2d25-449b-a533-f37f62f89ad1",
+    "at": "2026-12-23T22:10:34.821Z"
+   }
+  }
+ },
+ {
+  "id": "2026-12-23-news",
+  "at": "2026-12-23T13:34:00-08:00",
+  "text": "breaking: cows.\n\nthe office news is on until 5 pacific. it's fifteen minutes long, and then it starts again.\n\ntwo anchors, ninety-nine cows, and somebody live outside a door.",
+  "short": "breaking: cows. the office news is on until 5 pacific. two anchors, ninety-nine cows, and somebody live outside a door. officenoun.xyz/live",
+  "picture": "https://live.officenoun.pages.dev/live/cards/news.png",
+  "alt": "A television news desk with two Nouns behind it, one with a speech bubble for a head and one with a big pair of lips. Breaking: cows.",
+  "film": "https://live.officenoun.pages.dev/live/clips/news.mp4",
+  "link": "https://officenoun.xyz/live/",
+  "x": "https://x.com/officenoun/status/2135851461028241647",
+  "copies": {
+   "shortwave": {
+    "id": "8201936056924-465adde1-1ec6-4e2b-9b2f-87b42ebeed33",
+    "at": "2026-12-23T22:12:23.342Z"
+   }
+  }
+ },
+ {
+  "id": "2026-12-23-it-rang",
+  "at": "2026-12-23T13:53:39-08:00",
+  "text": "it rang.\n\nour coin spent $99 of its own money on an ad, and in the next hour people traded 3.4 times as much of it as the hour before. the price went down 8%.\n\nwe don't know what to tell you.\n\none swing isn't a study. the coins that bought this same ad, 51 of them, mostly traded a bit less an hour later. so did the coins that didn't.\n\nwe made the coin and we hold it. it promises nothing.",
+  "short": "it rang. our coin spent $99 of its own money on an ad, and in the next hour people traded 3.4 times as much of it. the price went down 8%. we don't know what to tell you. we made the coin and we hold it. it promises nothing.",
+  "picture": "https://live.officenoun.pages.dev/live/cards/striker-2.png",
+  "alt": "A fairground poster: the coin bought its own ad, and it rang. The weight's flying off past the bell. Trading was $2,340 in the hour before and $7,929 in the hour after. A Noun with a fax machine for a head stands next to a hammer.",
+  "x": "https://x.com/officenoun/status/2135856384809840674",
+  "copies": {
+   "shortwave": {
+    "id": "8201936036299-1a2ff821-9c6c-4246-8dc3-415796f38357",
+    "at": "2026-12-23T22:12:43.992Z"
+   }
+  }
+ },
+ {
+  "id": "2026-12-23-matchboxes",
+  "at": "2026-12-23T14:06:32-08:00",
+  "text": "tezos, for people who just got here.\n\nit's a blockchain. the artists moved in early, and a lot of them never left. this is a short walk round it, in seven matchboxes: skeles, froggos, tez dozen, a wallet, the shops, and us.\n\nleave a tezos address under the post and a whole noun walks over to your wallet, usually by the next morning. free, one each.",
+  "short": "tezos, for people who just got here. a short walk round it, in seven matchboxes. leave a tezos address under the post and a whole noun walks over to your wallet. free, one each.",
+  "picture": "https://live.officenoun.pages.dev/live/cards/match-walk.png",
+  "alt": "An old matchbox label in red and yellow. TEZOS, a short walk, six stops. A Noun with a fire hydrant for a head stands next to one very large lit match. Average contents, 7.",
+  "x": "https://x.com/officenoun/status/2135859617137623260",
+  "copies": {
+   "shortwave": {
+    "id": "8201936015365-c6eae536-1950-4f2e-bebc-61040db528e7",
+    "at": "2026-12-23T22:13:04.904Z"
+   }
+  }
  }
 ]
