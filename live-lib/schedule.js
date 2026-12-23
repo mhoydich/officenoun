@@ -16,5 +16,6 @@ export default [
   { at: "04:20", reel: 9, on: "2026-12-23" }, /* art instead, because the show promises a special and the wallet has stopped */
   { at: "06:00", reel: 8, on: "2026-12-23" }, /* the early show */
   { at: "06:18", reel: 10, on: "2026-12-23" }, /* the early show again, saying what happened to the special */
+  { at: "07:30", reel: 11, on: "2026-12-23" }, /* and again, because everybody has been served */
   { at: "00:00", reel: 9, on: "2026-12-24" }, /* was the boxed lunch show. put 7 back once the wallet is sending again */
 ];
