@@ -28,8 +28,17 @@ def two_cents():
     s += [penny(416, 696, 356, 'brain', 'ONE CENT FROM', 'OFFICE NOUN', turn=-7), mint(1184, 696, 356, 6)]
     s += [T(416, 1128, 'one from us', 74, 700, INK, 'middle', sp=-2.7), T(1184, 1128, 'one from the mint', 74, 700, INK, 'middle', sp=-2.7), T(50, 1386, 'our two cents.', 246, 700, INK, sp=-12.2)]
     s += [R(0, 1470, W, 530, INK)]
-    for i, (t, c) in enumerate((("say something you've been thinking about", CREAM), ('tag two people whose thoughts are worth more', CREAM), ('add a wallet, solana or tezos. just the address', CREAM))): y = 1572 + i * 104; s += [O(98, y - 24, 40, SUN), T(98, y - 1, str(i + 1), 60, 700, INK, 'middle', sp=0), T(166, y, t, 68, 700, c, sp=-2.5)]
-    return s + [R(56, 1852, 1488, 5, '#33488f'), T(56, 1938, '@officenoun and @nounsmoneyxyz', 62, 700, SUN, sp=-2.2), T(1544, 1938, 'one go each', 62, 500, CREAM, 'end', sp=-1.8)]
+    for i, (t, c) in enumerate((("say something you've been thinking about", CREAM), ('tag two people whose thoughts are worth more', CREAM), ('add a wallet. solana gets pennies, tezos gets art', CREAM))): y = 1572 + i * 104; s += [O(98, y - 24, 40, SUN), T(98, y - 1, str(i + 1), 60, 700, INK, 'middle', sp=0), T(166, y, t, min(68, 1378 / wide(t) / .955), 700, c, sp=-2.5)]
+    return s + [R(56, 1852, 1488, 5, '#33488f'), T(56, 1938, '@officenoun and @nounsmoneyxyz', 58, 700, SUN, sp=-2.1), T(1544, 1938, 'one each, per person', 58, 500, CREAM, 'end', sp=-1.7)]
+def address():
+    """what we need, and what nobody should ever send anybody"""
+    s = [R(0, 0, W, H, SKY), T(48, 236, 'just the address.', 214, 700, INK, sp=-10.2)]
+    s += [R(66, 336, 1488, 640, '#6f93dd'), R(50, 316, 1488, 640, PAPER)] + [f'<path d="M{50+i*62} 316h31l-16 22h-31Z" fill="{(CORAL, BLUE)[i%2]}"/><path d="M{50+i*62} 934h31l-16 22h-31Z" fill="{(CORAL, BLUE)[i%2]}"/>' for i in range(24)]
+    s += [T(110, 470, 'yes, please:', 74, 700, '#1f5a44', sp=-2.6), T(110, 606, '8Qf3...your solana address', 92, 700, INK, sp=-3.6), T(110, 726, 'tz1...or yourname.tez', 92, 700, INK, sp=-3.6), T(110, 852, "open your wallet, tap receive, copy.", 66, 500, INK, sp=-1.9)]
+    s += [im('mailbox', 'red', 'black', 1210, 560, 9.6)]
+    s += [R(0, 1040, W, 960, INK), T(48, 1200, 'never, to anybody:', 132, 700, CORAL, sp=-5.6)]
+    for i, t in enumerate(('your secret words', 'a password', 'anything you have to sign')): y = 1366 + i * 136; s += [f'<path d="M66 {y-58}L122 {y-2}M122 {y-58}L66 {y-2}" stroke="{CORAL}" stroke-width="18" stroke-linecap="round"/>', T(168, y, t, 96, 700, CREAM, sp=-3.8)]
+    return s + [R(56, 1754, 1488, 5, BLUE), T(56, 1862, "we'll never ask, and we won't message you first.", 71, 700, SUN, sp=-2.7), T(56, 1946, "you don't have to follow, like, repost or own a coin.", 60, 500, CREAM, sp=-1.8)]
 def machine():
     z = 33; fl = 1610; s = [R(0, 0, W, H, SUN), R(0, fl - 60, W, H, '#e09c12'), T(52, 236, 'put a thought in.', 222, 700, INK, sp=-10.4)]
     s += [f'<ellipse cx="1010" cy="{fl}" rx="450" ry="30" fill="#b97a06"/>', im('vending-machine', 'red', 'black', 1040 - 16 * z, fl - 32 * z, z)]
@@ -37,14 +46,15 @@ def machine():
     s += [f'<ellipse cx="250" cy="{fl}" rx="190" ry="16" fill="#b97a06"/>', im('brain', 'computerblue', 'black', 250 - 16 * 15, fl - 32 * 15, 15)]
     s += [penny(610, fl - 122, 122, 'brain', turn=-24, year='')] + [f'<path d="M{760+i*34} {fl-170+i*52}h{74-i*12}" stroke="{INK}" stroke-width="12" stroke-linecap="round"/>' for i in range(3)]
     return s + [R(0, 1690, W, 310, INK), T(52, 1850, 'a penny comes out.', 178, 700, CREAM, sp=-8.4), T(56, 1952, 'well, two. tag @officenoun with a thought and a wallet.', 55, 500, SUN, sp=-1.4)]
-def reply(words, who, face, asked, n, col=CORAL):
-    """somebody's own words, set as big as they'll go, and a penny taped on"""
-    dark = col in ('#33488f', INK); ink = CREAM if dark else INK; z, L = fitl(words, 330, 1490, 5, .92, 1010)
-    s = [R(0, 0, W, H, col), T(56, 128, f'we asked: {asked}', min(70, 1480 / wide(asked + 'we asked: ') / .97), 500, ink, sp=-1.9), R(56, 164, 1488, 7, ink)]
-    y0 = 214 + z * .78 + max(0, (1010 - len(L) * z * .92) / 2 * .55); s += [T(48, y0 + i * z * .92, l, z, 700, ink, sp=-z * .046) for i, l in enumerate(L)]
+def reply(words, who, face, asked='', n=1, col=CORAL):
+    """somebody's own words, set as big as they'll go, and both pennies taped on"""
+    dark = col in ('#33488f', INK, '#c92c12', '#1f5a44'); ink = CREAM if dark else INK; top = 214 if asked else 60; room = 1224 - top; z, L = fitl(words, 330, 1490, 7, .92, room)
+    s = [R(0, 0, W, H, col)] + ([T(56, 128, f'we asked: {asked}', min(70, 1480 / wide(asked + 'we asked: ') / .97), 500, ink, sp=-1.9), R(56, 164, 1488, 7, ink)] if asked else [])
+    y0 = top + z * .78 + max(0, (room - len(L) * z * .92) / 2 * .5); s += [T(48, y0 + i * z * .92, l.replace('&', '&amp;').replace('<', '&lt;'), z, 700, ink, sp=-z * .046) for i, l in enumerate(L)]
     k = 15.4; fl = 1770; s += [f'<g transform="translate({56} {fl - 32*k}) scale({k})" shape-rendering="crispEdges">{noun(face)}</g>']
-    s += [penny(1282, 1500, 232, 'brain', turn=9), f'<g transform="rotate(-38 1108 1352)"><rect x="998" y="1322" width="220" height="62" fill="#fff6d8" opacity=".86"/></g>', f'<g transform="rotate(-38 1450 1650)"><rect x="1340" y="1620" width="220" height="62" fill="#fff6d8" opacity=".86"/></g>']
-    s += [R(0, 1770, W, 230, INK), T(56, 1896, who, min(108, 900 / wide(who)), 700, CREAM, sp=-4), T(1544, 1868, f'thought no. {n}', 62, 700, SUN, 'end', sp=-1.9), T(1544, 1942, 'paid in full', 62, 500, CREAM, 'end', sp=-1.6)]
+    s += [penny(1010, 1530, 206, 'brain', 'ONE CENT FROM', 'OFFICE NOUN', turn=-9), mint(1356, 1486, 206, 8)]
+    for x, y, r in ((852, 1400, -40), (1172, 1668, -40), (1200, 1348, -42), (1512, 1626, -38)): s.append(f'<g transform="rotate({r} {x} {y})"><rect x="{x-88}" y="{y-28}" width="176" height="56" fill="#fff6d8" opacity=".86"/></g>')
+    s += [R(0, 1770, W, 230, INK), T(56, 1896, who, min(108, 880 / wide(who)), 700, CREAM, sp=-4), T(1544, 1868, f'thought no. {n}', 62, 700, SUN, 'end', sp=-1.9), T(1544, 1942, 'our two cents', 62, 500, CREAM, 'end', sp=-1.6)]
     return s
 def question(q, cast, col, n):
     z, L = fitl(q, 268, 1500, 4, .92, 830); s = [R(0, 0, W, H, col)]; dark = col == '#33488f'; ink = CREAM if dark else INK
@@ -73,7 +83,8 @@ def save(s, out): shoot([(svg(''.join(s), W, H), W, H, '/tmp/pk.png')]); Image.o
 if __name__ == '__main__':
     k, out = sys.argv[1:3]
     if k == 'two': save(two_cents(), out)
+    elif k == 'address': save(address(), out)
     elif k == 'machine': save(machine(), out)
-    elif k == 'reply': save(reply(*sys.argv[3:8], *(sys.argv[8:9])), out)
+    elif k == 'reply': save(reply(*sys.argv[3:5], sys.argv[5], '', *(sys.argv[6:8])), out)   # words, who, whose noun, number, color
     elif k == 'ledger': save(ledger('wednesday', 23, [('parking at the hospital.', 'the front desk'), ('the second half of the sandwich.', 'the fish')]), out)
     else: save(question(*Q[k][:2], Q[k][2], 1), out)
