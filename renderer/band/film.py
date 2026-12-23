@@ -59,12 +59,12 @@ def frame(f):
             if k == 'mug' and bar == 3:
                 for s in (12, 14): x = GX + s * CW; cv2.rectangle(im, (x, gy), (x + CW - 8, gy + 58), c if s != step else CREAM, -1)
     if step >= 0: x = GX + step * CW; cv2.rectangle(im, (x, GY - 20), (x + CW - 8, GY - 10), CREAM, -1)
-    beat = f // 16; d = f % 16; lx, ly = 56, BASE + 200 - S
+    beat = f // 16; d = f % 16; lx, ly = 412, BASE + 200 - S
     if f < END + 4: ly -= 16 if d < 3 else 5 if d < 4 else 0
     put(im, LEAD[:BASE + 200 - ly], lx, ly); up = d < 5 and f < END + 4; a, b = (lx + 196, ly + 196), (lx + 292, ly + (96 if up else 176)); cv2.line(im, a, b, INK, 11, cv2.LINE_AA); cv2.line(im, a, b, CREAM, 6, cv2.LINE_AA)
     im[BASE + 200:BASE + 204] = DEEP
-    if f < f0: n = beat + 1; text(im, str(n), 540, BASE + 168, 150, CREAM, anchor='m')
-    if f >= END + 24: text(im, "that's a take.", 1040, BASE + 146, 74, CREAM, anchor='r')
+    if f < f0: n = beat + 1; text(im, str(n), 880, BASE + 168, 150, CREAM, anchor='m')
+    if f >= END + 24: text(im, "that's a take.", 40, BASE + 140, 62, CREAM)
     return im
 if __name__ == '__main__':
     if sys.argv[1] == 'stills':
