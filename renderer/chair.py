@@ -11,6 +11,6 @@ def scene(name):
     s += [rr(cx - 214, 640, 428, 560, 60, '#7a3a18'), rr(cx - 184, 670, 368, 500, 44, '#1c7a68'), rr(cx - 236, 1164, 472, 84, 42, '#7a3a18'), rr(cx - 222, 1140, 444, 74, 37, '#79d3bd')]
     z = min(66, 340 / (len(name) * .56)); s += [f'<g transform="rotate(-3 {cx} 880)">{R(cx-186+8, 800+10, 372, 170, "#0b3a30")}{R(cx-186, 800, 372, 170, PAPER)}{T(cx, 866, "reserved", 40, 500, "#8a836f", "middle", sp=-1)}{T(cx, 934, name, z, 700, INK, "middle", sp=-z*.03)}</g>', O(cx, 806, 11, '#c92c12')]
     for h, b, g, x, zz in (('chicken', 'red', 'black', 150, 9.6), ('pie', 'teal', 'blue', 400, 9.6), ('wine', 'gold', 'black', 1200, 9.6), ('cannedham', 'green', 'red', 1450, 9.6)): s.append(im(h, b, g, x - 16 * zz, 1478 - 32 * zz, zz))
-    s += [T(60, 1662, 'thanksgiving was four weeks ago.', 98, 700, CREAM, sp=-4.2), T(60, 1772, "nobody's told the kitchen.", 98, 700, SUN, sp=-4.2), sig(1540, 1932, CREAM, 46), T(60, 1932, 'the holiday special, all week', 52, 500, CREAM, sp=-1.4)]
+    s += [T(60, 1662, 'thanksgiving was 26 days ago.', 98, 700, CREAM, sp=-4.2), T(60, 1772, "nobody's told the kitchen.", 98, 700, SUN, sp=-4.2), sig(1540, 1932, CREAM, 46), T(60, 1932, 'the holiday special, all week', 52, 500, CREAM, sp=-1.4)]
     return svg(''.join(s), W, H)
 if __name__ == '__main__': shoot([(scene(sys.argv[2]), W, H, '/tmp/ch.png')]); Image.open('/tmp/ch.png').convert('RGB').quantize(230, dither=0).save(sys.argv[1])
