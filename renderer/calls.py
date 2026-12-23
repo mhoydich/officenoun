@@ -603,6 +603,19 @@ def capybara():
         z = 14; s += [R(x, y + h - 60, w, 26, '#00000022' if False else INK), im('capybara', ('red', 'gold', 'green')[k], 'black', cx - 16 * z, y + h - 60 - 32 * z, z)]
     s += [R(0, 1610, W, 390, INK), T(60, 1758, 'emotionally stable.', 124, 700, CREAM, sp=-5.4), T(60, 1856, 'accounts department. same face all year.', 60, 500, LB, sp=-1.8), sig(1540, 1940, SUN, 46)]
     return svg(''.join(s), W, H)
+def stopwatch(sec='35', n='34'):
+    """thefastestrun got his in 35 seconds"""
+    s = [R(0, 0, W, H, '#ff5f3f'), T(52, 236, sec, 250, 700, INK, sp=-12.4), T(52, 452, 'seconds.', 250, 700, CREAM, sp=-12.4)]
+    cx, cy, r = 620, 1120, 450
+    s += [rr(cx - 62, cy - r - 128, 124, 110, 18, INK), rr(cx - 104, cy - r - 160, 208, 58, 20, '#22305f'), f'<g transform="rotate(42 {cx} {cy})">{rr(cx - 40, cy - r - 84, 80, 76, 14, INK)}</g>', O(cx + 14, cy + 22, r, '#c23a20'), O(cx, cy, r, INK), O(cx, cy, r - 40, PAPER)]
+    for k in range(60):
+        a = math.radians(k * 6); q0 = r - 62; q1 = q0 - (54 if k % 5 == 0 else 24); s.append(f'<path d="M{cx+q0*math.sin(a):.1f} {cy-q0*math.cos(a):.1f}L{cx+q1*math.sin(a):.1f} {cy-q1*math.cos(a):.1f}" stroke="{INK}" stroke-width="{13 if k % 5 == 0 else 5}"/>')
+    for k in (15, 30, 45, 60): a = math.radians(k * 6); s.append(T(cx + 282 * math.sin(a), cy - 282 * math.cos(a) + 28, str(k), 82, 700, INK, 'middle', sp=-3))
+    v = float(sec); a = math.radians(v * 6); A = lambda d, q: f'{cx + q*math.sin(math.radians(d)):.1f} {cy - q*math.cos(math.radians(d)):.1f}'
+    s += [f'<path d="M{cx} {cy}L{A(0, 214)}A214 214 0 {1 if v > 30 else 0} 1 {A(v*6, 214)}Z" fill="{SUN}" fill-opacity=".75"/>', f'<path d="M{A(v*6+180, 70)}L{A(v*6, 352)}" stroke="{RED}" stroke-width="20" stroke-linecap="round"/>', O(cx, cy, 34, INK), O(cx, cy, 13, CREAM)]
+    z = 14.5; s += [im('lightning-bolt', 'green', 'black', 1320 - 16 * z, 1640 - 32 * z, z)]
+    s += [R(0, 1640, W, 360, INK), T(60, 1778, "the fastest we've timed.", 116, 700, CREAM, sp=-5), T(60, 1872, f"delivered. you're on line {n} of the phone book.", 60, 500, LB, sp=-1.8), sig(1540, 1940, SUN, 46)]
+    return svg(''.join(s), W, H)
 PICN = '206'
 if __name__ == '__main__':
     a = sys.argv[1].split('|'); shoot([(globals()[a[0]](*a[1:]), W, H, '/tmp/cl.png')]); Image.open('/tmp/cl.png').convert('RGB').quantize(int(sys.argv[3]) if len(sys.argv) > 3 else 230, dither=0).save(sys.argv[2])
