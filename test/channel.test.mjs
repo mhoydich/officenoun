@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import reel from "../live-lib/reel.js";
+import r6 from "../live-lib/reels/r6.js";
 import { START, DAY, WINDOW, at, plan, playlist, onNow, shift } from "../live-lib/channel.js";
 const piece = async (i) => new Uint8Array(await readFile(new URL(`../public/live/r${reel.v}/${String(i).padStart(3, "0")}.ts`, import.meta.url)));
 const pts = (b, want) => { const out = []; for (let o = 0; o < b.length; o += 188) { const pid = ((b[o + 1] & 31) << 8) | b[o + 2]; if (pid !== want || !(b[o + 1] & 0x40)) continue; let p = o + 4; if ((b[o + 3] >> 4) & 2) p += 1 + b[p]; if (b[p + 7] >> 6) out.push(((b[p + 9] >> 1) & 7) * 2 ** 30 + ((b[p + 10] << 7) | (b[p + 11] >> 1)) * 2 ** 15 + ((b[p + 12] << 7) | (b[p + 13] >> 1))); } return out; };
@@ -23,4 +24,4 @@ test("a new office day starts clean at 4 am Pacific, and the day's last timestam
   assert.equal(new Date(START * 1000).toISOString(), "2026-12-22T12:00:00.000Z"); assert.equal(at(START + 12, reel), 2);
 });
 
-test("the guide knows what is on", () => { assert.equal(onNow(START + 360 * 5 + 100, reel).now.name, "the label"); assert.equal(onNow(START + 359, reel).next.name, "the holiday special"); assert.equal(Math.round(onNow(START + 359, reel).nextIn), 1); });
+test("the guide knows what is on", () => { assert.equal(onNow(START + 360 * 5 + 100, r6).now.name, "the label"); assert.equal(onNow(START + 359, r6).next.name, "the holiday special"); assert.equal(Math.round(onNow(START + 359, r6).nextIn), 1); });
