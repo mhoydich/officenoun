@@ -7,7 +7,8 @@ export const clock = (t) => fmt(t, { hour: "numeric", minute: "2-digit" });
 export const date = (t) => fmt(t, { month: "long", day: "numeric" });
 export const many = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
 
-export const waitingLine = (n) => (!n ? "nobody's waiting." : n === 1 ? "1 person waiting." : `${n} people waiting.`);
+const WORDS = "two three four five six seven eight nine ten eleven twelve".split(" ");
+export const waitingLine = (n) => (!n ? "nobody's waiting." : n === 1 ? "one person's waiting." : `${WORDS[n - 2] || n} people are waiting.`);
 export const usualLine = (min) => (min ? `about ${many(min, "minute")}` : "no telling yet");
 
 /* how long one person waited */
@@ -57,3 +58,34 @@ export function sentLine(status) {
   if (status.results.length >= 20) return `${day} sent in the last day.`;
   return `${Math.max(day, status.results.filter((r) => r?.state === "sent").length)} sent so far.`;
 }
+
+export const LOOM = "https://pointcast.xyz/api/loom?to=%23officenoun-crew&since=";
+const PAID = /^#(\d{1,6}) (?:.* )?(https:\/\/solscan\.io\/tx\/[1-9A-HJ-NP-Za-km-z]{80,90})$/;
+/* handles only tell who is waiting. never shown. */
+const LISTED = /^@?(\w{1,15}) +(?!tz[1-4])[1-9A-HJ-NP-Za-km-z]{32,44}$/;
+
+export const book = () => ({ seen: new Set(), paid: new Map(), line: new Map(), moved: 0, seq: 0 });
+/* only the sender's name says who spoke, never the body */
+export function read(b, feed) {
+  if (!Array.isArray(feed?.messages)) throw new Error("no messages");
+  if (Number.isInteger(feed.seq)) b.seq = feed.seq;
+  for (const m of [...feed.messages].sort((x, y) => x?.seq - y?.seq)) {
+    if (!m || m.hidden || m.via || typeof m.body !== "string" || b.seen.has(m.id)) continue;
+    b.seen.add(m.id);
+    const wallet = m.from?.name === "Office Noun wallet" && m.from.kind === "agent", at = Date.parse(m.at);
+    if (!Number.isFinite(at) || !(wallet || /^X desk\b/.test(m.from?.name))) continue;
+    for (const raw of m.body.split("\n")) {
+      const hit = (wallet ? PAID : LISTED).exec(raw.trim()), n = Number(hit?.[1]);
+      if (!hit) continue;
+      if (wallet) b.paid.set(n, { n, tx: hit[2], at: at / 1000 });
+      else b.line.set(hit[1].toLowerCase(), at);
+      b.moved = Math.max(b.moved, at);
+    }
+    /* named by the wallet, paid or not, is out of line */
+    if (wallet) for (const word of m.body.match(/\w+/g) || []) b.line.delete(word.toLowerCase());
+  }
+  return b;
+}
+/* more than 40 ahead is not believed */
+export const coming = (b, showing) => [...b.paid.values()].filter((r) => r.n > showing && r.n <= showing + 40).sort((x, y) => x.n - y.n);
+export const inLine = (b, now) => [...b.line.values()].filter((at) => now - at < 72e5).length;

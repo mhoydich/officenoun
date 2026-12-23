@@ -27,9 +27,10 @@
         <div class="digits" id="digits" aria-hidden="true">{{DIGITS}}</div>
         <p class="house">office noun delicatessen</p>
       </div>
-      <p class="waiting" id="waiting" role="status">{{WAITING}}</p>
+      <p class="waiting" id="waiting" role="status" data-checked="{{CHECKEDAT}}">{{WAITING}}</p>
       <p class="checked" id="checked">{{CHECKED}}</p>
-      <button type="button" id="bell" aria-pressed="false" hidden>bell: off</button>
+      <button type="button" id="bell" aria-pressed="false" hidden>ring when it moves</button>
+      <p class="sr" id="say" aria-live="polite"></p>
     </div>
     <div class="counter">
       <p class="menu"><span>today's special</span><b>the holiday special.</b><span>free, one each, while they last.</span></p>

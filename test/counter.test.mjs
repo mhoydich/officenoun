@@ -21,7 +21,7 @@ test("the usual wait is the middle of the last 20, and twelve go up newest first
 });
 
 test("the line at the door, for none, one and many", () => {
-  assert.equal(R.waitingLine(0), "nobody's waiting."); assert.equal(R.waitingLine(1), "1 person waiting."); assert.equal(R.waitingLine(3), "3 people waiting.");
+  assert.equal(R.waitingLine(0), "nobody's waiting."); assert.equal(R.waitingLine(1), "one person's waiting."); assert.equal(R.waitingLine(2), "two people are waiting."); assert.equal(R.waitingLine(12), "twelve people are waiting."); assert.equal(R.waitingLine(13), "13 people are waiting.");
 });
 
 test("a name with html in it stays text", () => {

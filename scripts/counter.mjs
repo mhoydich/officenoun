@@ -27,7 +27,7 @@ export const rows = (last) => last.map((r) => `<li><a href="/receipts/${r.n}/"><
 export function counterPage(template, data, clerk) {
   const top = data.last[0], checked = Date.parse(data.checked);
   const words = {
-    SERVED: data.served, NEXT: data.next, DIGITS: digits(data.served), WAITING: waitingLine(data.waiting),
+    SERVED: data.served, NEXT: data.next, DIGITS: digits(data.served), WAITING: waitingLine(data.waiting), CHECKEDAT: Number.isFinite(checked) ? new Date(checked).toISOString() : "",
     CHECKED: Number.isFinite(checked) ? `door checked ${clock(checked)} pacific, ${date(checked)}.` : "",
     USUAL: usualLine(data.usualWaitMin),
     SINCE: data.openSince ? `${clock(data.openSince)}, ${date(data.openSince)}` : "not yet",
