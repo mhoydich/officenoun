@@ -9,8 +9,8 @@ src = open('/tmp/live/renderer/receipts/receipts.py').read(); HEAD = eval(re.sea
 W, H, FPS, F = 1280, 720, 30, 450; J7, J5 = ('/home/claude/pc-two/public/printer/type/jost-%d.ttf' % k for k in (700, 500)); N7 = '/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc'; MO = '/usr/share/fonts/truetype/liberation/LiberationMono-Bold.ttf'
 bgr = lambda h: (int(h[5:7], 16), int(h[3:5], 16), int(h[1:3], 16)); INK, CREAM, SUN, CORAL, RED, PAPER, DEEP = map(bgr, ('#13204d', '#ffeecb', '#ffb81f', '#ff5f3f', '#c92c12', '#fffdf6', '#0b1533'))
 WALL = ('#ffb81f', '#79d3bd', '#ff9fb0', '#8fb4ff', '#ff5f3f', '#b79bff'); WALL2 = ('#f0a300', '#5fbfa7', '#f58498', '#7199f0', '#ea4a2b', '#9f80ef'); DRAPE = ('#c92c12', '#1c5f8a', '#a8234a', '#33488f', '#8a1c10', '#56389c')
-ease = lambda k: k * k * (3 - 2 * k); clip = lambda v, a=0., b=1.: max(a, min(b, v)); BT = A.BT; wide = lambda s: any(ord(c) > 0x2e80 for c in s)
-def font(z, s='', w=7): return ImageFont.truetype(N7, int(z * .94), index=2) if wide(s) else ImageFont.truetype(J7 if w == 7 else J5, int(z))
+ease = lambda k: k * k * (3 - 2 * k); clip = lambda v, a=0., b=1.: max(a, min(b, v)); BT = A.BT; HAS = set(__import__('fontTools.ttLib', fromlist=['TTFont']).TTFont(J7).getBestCmap()); wide = lambda s: any(ord(c) > 0x2e80 or ord(c) not in HAS for c in s)
+def font(z, s='', w=7): return ImageFont.truetype(N7, int(z * .94), index=2) if any(ord(c) > 0x2e80 for c in s) else ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', int(z * .86)) if wide(s) else ImageFont.truetype(J7 if w == 7 else J5, int(z))
 class Over:
     def __init__(s, a): s.h, s.w = a.shape[:2]; s.a = a[:, :, 3:].astype(np.uint16); s.c = a[:, :, :3].astype(np.uint16) * s.a; s.i = 255 - s.a
     def on(s, im, x, y):
