@@ -239,6 +239,22 @@ def followform(asked='12:50 a.m.', ok='12:56 a.m.', mins='six minutes'):
     s += [f'<g transform="translate(1204 1450) rotate(-11)"><rect x="-236" y="-96" width="472" height="176" rx="20" fill="none" stroke="#1c7a68" stroke-width="14"/><rect x="-214" y="-74" width="428" height="132" rx="10" fill="none" stroke="#1c7a68" stroke-width="5"/>{T(0, 24, "approved", 92, 700, "#1c7a68", "middle", sp=-3.8)}</g>', '</g>']
     s += [R(0, 1790, W, 210, INK), T(60, 1884, mins + ', start to finish.', 88, 700, CREAM, sp=-3.6), T(60, 1954, 'we time everything now.', 48, 500, LB, sp=-1.2), sig(1540, 1954, SUN, 44)]
     return svg(''.join(s), W, H)
+def odometer(was='3384', now='3386'):
+    """he counted the commits. it's moved since"""
+    s = [R(0, 0, W, H, '#ff5f3f'), zh(56, 236, f'您数的时候是 {was}。', 148, 900, CREAM, sp=-5), zh(56, 424, f'现在是 {now}。', 148, 900, INK, sp=-5)]
+    bx, by, bw, bh = 60, 540, 1480, 760; s += [rr(bx + 14, by + 18, bw, bh, 60, '#b83a20'), rr(bx, by, bw, bh, 60, INK), rr(bx + 26, by + 26, bw - 52, bh - 52, 42, 'none', 'stroke="#33488f" stroke-width="6"')]
+    dw, dh = 306, 500; x0 = bx + (bw - 4 * dw - 3 * 22) / 2; y0 = by + 80
+    s.append('<defs><linearGradient id="dl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".72"/><stop offset=".26" stop-color="#000" stop-opacity="0"/><stop offset=".74" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".72"/></linearGradient></defs>')
+    for i, c in enumerate(now):
+        x = x0 + i * (dw + 22); last = i == 3; bg, fg = (SUN, INK) if last else ('#fbf8f0', INK); roll = 0
+        s += [f'<clipPath id="od{i}"><rect x="{x}" y="{y0}" width="{dw}" height="{dh}" rx="20"/></clipPath><g clip-path="url(#od{i})">', R(x, y0, dw, dh, bg)]
+        v = int(c); off = 96 if last else 0
+        for k in (-1, 0, 1): s.append(T(x + dw / 2, y0 + dh / 2 + 132 + k * 430 + off, str((v + k) % 10), 380, 700, fg, 'middle', sp=-8))
+        s += [f'<rect x="{x}" y="{y0}" width="{dw}" height="{dh}" fill="url(#dl)"/>', '</g>']
+    s += [T(800, by + bh - 66, 'commits, pointcast', 62, 700, LB, 'middle', sp=-2)]
+    z = 13; s += [R(0, 1716, W, 284, INK)] + [im(h, b, g, x - 16 * z, 1716 - 32 * z + 4, z) for h, b, g, x in (('laptop', 'red', 'black', 290), ('mouse', 'computerblue', 'red', 800), ('calculator', 'gold', 'black', 1310))]
+    s += [zh(60, 1828, '中文还在学。哪里别扭，请直接说。', 78, 900, CREAM), T(60, 1916, "you counted 3,384. it's 3,386 now. still learning chinese, so tell us" if False else "it was 3,384 when you counted. we're still learning chinese, so tell us", 43, 500, LB, sp=-1.1), T(60, 1968, "if anything sounds off.", 43, 500, LB, sp=-1.1), sig(1540, 1964, SUN, 44)]
+    return svg(''.join(s), W, H)
 PICN = '206'
 if __name__ == '__main__':
     shoot([(globals()[sys.argv[1]](), W, H, '/tmp/cl.png')]); Image.open('/tmp/cl.png').convert('RGB').quantize(int(sys.argv[3]) if len(sys.argv) > 3 else 230, dither=0).save(sys.argv[2])
