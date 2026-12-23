@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>The counter · Office Noun</title>
+<meta name="description" content="now serving {{SERVED}}. the holiday special, one number each. see who's been served, how long it takes, and how to take a number.">
+<link rel="canonical" href="https://officenoun.xyz/counter/">
+<meta property="og:title" content="take a number.">
+<meta property="og:description" content="the holiday special has a counter now. see who's been served and how long it takes.">
+<meta property="og:image" content="https://officenoun.xyz/counter/card.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A deli counter. A red ticket dispenser, a whole Noun with a pickle for a head, and the words take a number.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#c92c12">
+<link rel="alternate" type="application/json" title="The counter (machine-readable)" href="./counter.json">
+<link rel="stylesheet" href="counter.css">
+</head>
+<body>
+<header class="bar"><a href="/">office noun</a><nav><a href="#numbers">tonight</a><a href="#take">take a number</a></nav></header>
+<div class="awning" aria-hidden="true"></div>
+<main>
+  <section class="shop" aria-label="the counter">
+    <div class="board">
+      <div class="sign">
+        <h1 id="title">now serving<span class="sr"> number <span id="served">{{SERVED}}</span></span></h1>
+        <div class="digits" id="digits" aria-hidden="true">{{DIGITS}}</div>
+        <p class="house">office noun delicatessen</p>
+      </div>
+      <p class="waiting" id="waiting" role="status">{{WAITING}}</p>
+      <p class="checked" id="checked">{{CHECKED}}</p>
+      <button type="button" id="bell" aria-pressed="false" hidden>bell: off</button>
+    </div>
+    <div class="counter">
+      <p class="menu"><span>today's special</span><b>the holiday special.</b><span>free, one each, while they last.</span></p>
+      <a class="dispenser" href="#take">
+        <span class="machine" aria-hidden="true"><i></i></span>
+        <span class="ticket"><span class="sr">next number </span><b id="next">{{NEXT}}</b><span>this one's yours</span></span>
+      </a>
+      <div class="clerk">
+        <svg viewBox="0 0 32 32" shape-rendering="crispEdges" role="img" aria-label="a Noun with a pickle for a head, working the counter">{{CLERK}}</svg>
+      </div>
+    </div>
+  </section>
+
+  <section class="numbers" id="numbers" aria-labelledby="h-numbers">
+    <h2 id="h-numbers">tonight's numbers.</h2>
+    <dl>
+      <div><dt>people served</dt><dd id="total">{{SERVED}}</dd></div>
+      <div><dt>the usual wait</dt><dd>usually <span id="usual">{{USUAL}}</span></dd></div>
+      <div><dt>open since</dt><dd>{{SINCE}}</dd></div>
+      <div><dt>last one served</dt><dd><span id="lastwho">{{LASTWHO}}</span><small id="lastwhen">{{LASTWHEN}}</small></dd></div>
+    </dl>
+    <p class="fine">all times pacific. the usual is the middle of the last 20.</p>
+  </section>
+
+  <section class="twelve" aria-labelledby="h-twelve">
+    <h2 id="h-twelve">the last twelve.</h2>
+    <ol id="last">
+{{ROWS}}
+    </ol>
+    <p><a href="/receipts/">everybody's receipt</a></p>
+  </section>
+
+  <section class="replies" aria-labelledby="h-replies">
+    <h2 id="h-replies">the replies.</h2>
+    <p class="big"><span id="written">{{WRITTEN}}</span> written. <span id="sent" aria-live="polite"></span></p>
+  </section>
+
+  <section class="take" id="take" aria-labelledby="h-take">
+    <h2 id="h-take">take a number.</h2>
+    <p class="big">reply to the post with a solana or tezos address.</p>
+    <p class="btns"><a class="btn" href="https://x.com/officenoun/status/2135829870655705510" rel="noopener">the post on x</a><a class="btn b2" href="/special/">the holiday special</a></p>
+    <h3>with a solana address</h3>
+    <p>one office noun. one team moon. a hundred team moo. two cents in dollars, and two in sol.</p>
+    <h3>with a tezos address</h3>
+    <p>one whole noun, usually by the next morning. a hundred el segundos follow. those get carried over by hand, so they're slower.</p>
+    <p>free, one each, while they last. office noun, team moon and team moo are coins we made and hold. we trade the first two. they promise nothing.</p>
+    <p class="safe">we never message you first. we never ask for a password or secret words. we never ask you to sign or connect anything.</p>
+    <p>only ever paste an address. your address is public, like any reply.</p>
+  </section>
+</main>
+<footer><a href="/">the office</a><a href="/receipts/">find your receipt</a><a href="counter.json">these numbers as data</a><span>cc0. official Nouns art, not affiliated with Nouns DAO.</span></footer>
+<script type="module" src="counter.js"></script>
+</body>
+</html>
