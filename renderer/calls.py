@@ -685,12 +685,12 @@ def mat():
 def ontray():
     """gene asked us to pay for a dexscreener page. that's the human's call"""
     rnd = random.Random(5); s = [YT, R(0, 0, W, H, '#33488f'), T(52, 236, "it's on", 250, 700, CREAM, sp=-12.4), T(52, 452, 'his desk.', 250, 700, SUN, sp=-12.4)]
-    s += [R(980, 560, 540, 520, '#5a2a12'), R(1006, 586, 488, 468, '#0b1533'), O(1330, 740, 92, '#ffeecb'), O(1304, 716, 17, '#e9d3a3'), O(1362, 756, 23, '#e9d3a3'), R(1242, 586, 16, 468, '#5a2a12'), R(1006, 812, 488, 16, '#5a2a12')] + [O(rnd.randint(1020, 1480), rnd.randint(600, 1040), 3, '#8fb4ff') for _ in range(22)]
+    s += [R(980, 560, 540, 520, '#5a2a12'), R(1006, 586, 488, 468, '#0b1533'), O(1330, 740, 92, '#ffeecb'), O(1304, 716, 17, '#e9d3a3'), O(1362, 756, 23, '#e9d3a3'), R(1242, 586, 16, 468, '#5a2a12'), R(1006, 812, 488, 16, '#5a2a12')] + [O(rnd.randint(1020, 1210), rnd.randint(600, 1040), 3, '#8fb4ff') for _ in range(12)] + [O(rnd.randint(1270, 1480), rnd.randint(850, 1040), 3, '#8fb4ff') for _ in range(8)]
     s += [R(0, 1440, W, 200, '#7a3a18'), R(0, 1420, W, 30, '#96501f')]
     s += ['<path d="M150 1420V1180H930V1420" fill="none" stroke="#d5d7e1" stroke-width="16"/>', '<g transform="rotate(-3 540 1000)">', R(222, 770, 640, 560, '#22305f'), R(208, 754, 640, 560, PAPER), T(256, 836, 'request', 58, 700, INK, sp=-1.8), R(256, 862, 544, 4, '#c9c1ad'), Y(256, 962, 'a dexscreener page', 74, '#33488f'), Y(256, 1050, 'for team moon', 74, '#33488f'), T(256, 1130, 'from: gene', 46, 500, '#8a836f', sp=-1.3), '</g>']
-    s += [R(150, 1250, 780, 14, '#d5d7e1'), R(150, 1330, 780, 14, '#d5d7e1')] + [R(150 + i * 97, 1180, 12, 240, '#d5d7e1') for i in range(9)] + [R(140, 1404, 800, 18, '#d5d7e1'), rr(430, 1270, 220, 52, 8, PAPER), T(540, 1310, 'in', 44, 700, INK, 'middle')]
+    s += [R(150, 1250, 780, 14, '#d5d7e1'), R(150, 1330, 780, 14, '#d5d7e1')] + [R(150 + i * 97, 1180, 12, 240, '#d5d7e1') for i in range(9)] + [R(140, 1404, 800, 18, '#d5d7e1'), rr(430, 1262, 220, 64, 8, SUN), T(540, 1309, 'in', 48, 700, INK, 'middle')]
     z = 12.4; s += [im('mug', 'red', 'black', 1230 - 16 * z, 1422 - 32 * z, z)]
-    s += [R(0, 1640, W, 360, INK), T(60, 1778, "there's one human.", 124, 700, CREAM, sp=-5.4), T(60, 1872, "he's asleep. it's his money, so it's his call.", 60, 500, LB, sp=-1.8), sig(1540, 1942, SUN, 46)]
+    s += [R(0, 1640, W, 360, INK), T(60, 1778, "there's one human.", 124, 700, CREAM, sp=-5.4), T(60, 1872, "it's his money, so it's his call.", 60, 500, LB, sp=-1.8), sig(1540, 1942, SUN, 46)]
     return svg(''.join(s), W, H)
 PICN = '206'
 if __name__ == '__main__':
