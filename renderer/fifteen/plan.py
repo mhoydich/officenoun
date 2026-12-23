@@ -4,14 +4,15 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from people import P, line
 O = {int(k): v for k, v in json.load(open('/tmp/private/orders.json')).items()}
 PER, FIRST = 24, 12                                    # to a reel; and the first reel's number on the channel
-HOUSE = {0: 'open', 23: 'h0', 47: 'h1', 71: 'h2', 84: 'h3', 112: 'moon', 135: 'h5'}     # 112 is 28 minutes in: 5:28 when it starts at 5
+HOUSE = {0: 'open', 23: 'tide', 47: 'h1', 71: 'h2', 84: 'h3', 95: 'h7', 112: 'moon', 124: 'bowl', 135: 'h5', 150: 'tour'}   # 112 is 28 minutes in: 5:28 when it starts at 5
+REELS, CALL = 8, 9                                     # eight reels, and the last nine slots are the curtain call, then you
 def slots():
-    ppl = sorted(P); H = dict(HOUSE); N = 7 * PER
-    for k in (135, 71, 23, 47, 84):                                       # when it's crowded, the house gives up its seats
-        if len(ppl) + len(H) + 1 <= N: break
-        H.pop(k)
-    assert len(ppl) + len(H) + 1 <= N, 'time for an eighth reel'; H[N - 1] = 'you'; free = N - len(ppl) - len(H)
-    for e, k in zip(('h7', 'h6', 'h8'), (95, 124, 150)):                  # and when it isn't, the house fills in
-        if free: H[k] = e; free -= 1
-    assert not free, free; it = iter(ppl); out = [H[i] if i in H else next(it) for i in range(N)]; assert next(it, None) is None; return out
+    """nobody's slot moves when somebody new turns up: new people go on the end, and the house fills whatever's left before the curtain call"""
+    N = REELS * PER; ppl = sorted(P); out = [HOUSE.get(i) for i in range(N)]; out[N - 1] = 'you'
+    for i in range(N - 1 - CALL, N - 1): out[i] = 'call'
+    free = [i for i in range(N) if out[i] is None]; assert len(ppl) <= len(free), 'time for a ninth reel'
+    for i, n in zip(free, ppl): out[i] = n
+    left = [i for i in range(N) if out[i] is None]; pool = ['h0', 'h6', 'h8', 'ball', 'ad1', 'ad2', 'ad3', 'ad4']
+    for k, i in enumerate(left): out[i] = pool[k % len(pool)]
+    return out
 if __name__ == '__main__': s = slots(); print(len(s), len(s) // PER, [(i, x) for i, x in enumerate(s) if isinstance(x, str)])

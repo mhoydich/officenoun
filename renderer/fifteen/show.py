@@ -87,7 +87,9 @@ HOUSE = {  # big word on the curtain, name in lights, who's on, what's written
  'h0': ('shh', 'a moment, please', [('stapler', 'red', 'black')], "that's the stapler. it cries at these."), 'h1': ('look', 'please check under your seats', [('index-card', 'gold', 'black')], "it's just the floor. but it's good that you looked."),
  'h2': ('joan', 'a word about the curtain', [('wave', 'red', 'black')], "it's one person. it's the same person every time. she's called joan, and she's a curtain."), 'h3': ('half', "we're about half way", [('mug', 'grayscale-7', 'black')], "if you'd like to stand up, now would be good. the mug's going to."),
  'moon': ('5:28', 'the moon', [], "full at 5:28, on december 23. it gets fifteen seconds, like everybody else."), 'h5': ('hush', 'a word from the judges', [('gavel', 'purple', 'black'), ('gavel', 'gold', 'black'), ('gavel', 'teal', 'black')], "there aren't any judges. everybody got the part."),
- 'you': ('you', 'you', [], "this one's empty. it's for whoever comes next."), 'h6': ('mine?', 'lost and found', [('sandwich', 'gold', 'black')], "somebody left a sandwich in row four. it's doing well. it's been offered a job."),
+ 'you': ('you', 'you', [], "this one's empty. it's for whoever comes next."), 'tide': ('9 ft', 'the tides', [('wave', 'computerblue', 'black')], "the ocean drops nine feet in los angeles today. it isn't broken. it comes back."), 'bowl': ('noon', 'the fishbowl', [('goldfish', 'orange', 'black')], "there's a drawing every day at noon. the winner gets a drawing."),
+ 'tour': ('up', 'the office tour', [('mug', 'grayscale-7', 'black')], "there's an elevator now, and it talks. it won't stop at 13. we've asked."),
+ 'h6': ('mine?', 'lost and found', [('sandwich', 'gold', 'black')], "somebody left a sandwich in row four. it's doing well. it's been offered a job."),
  'h7': ('oom', 'the band', [('tuba', 'gold', 'black'), ('cassettetape', 'red', 'black')], "there are two of them. one's a tape."), 'h8': ('exit', 'the exits', [('cone', 'orange', 'black')], "they're where you came in. nobody's used them yet.")}
 SAY = '/tmp/fifteen/say'; DIAL = (1210, 646)
 class Slot:
@@ -101,7 +103,7 @@ class Slot:
         room = 13.55 - D(c); tc = min(tc, max(tc - .3, room)); s.tb, s.tc, s.end = tb, tc, tc + D(c); s.parts = [(ta, a)] + ([(tb, b)] if b else []) + [(tc, c)]; assert s.end < 14.5, (q, round(s.end, 2))
         s.dark, s.lit = stage(s.k, big); s.sign = sign(name, s.k); s.who = [cast(*w) for w in who]; s.words = words(wr); s.bigt = text(big, fit(big, 460 if big[0].isdigit() else 370, 1040), '#ffeecb', sp=-.05, shadow='#13204d'); s.small = text('order' if ppl else dict(open='everybody gets', moon='tonight', you='and').get(q, 'the house'), 74, '#ffb81f')
         s.slip, s.cuts = slip(q) if ppl else (None, []); s.pt = [max(tb + .5, 3.4) + j * BT for j in range(len(s.cuts))]; s.steps = [A.OPEN + .25 + j * BT / 2 * 1.0 for j in range(9)] if s.who else []; s.walk = (A.OPEN + .15, A.OPEN + .25 + 8 * BT / 2)
-        t = Image.fromarray(s.lit[TICK:, :, ::-1]); d = ImageDraw.Draw(t); tag = f'order {q} of {len(P)}' if ppl else 'the office channel'; f = ImageFont.truetype(J7, 32); w = f.getlength(tag); d.rectangle((0, 6, 40 + w + 24, 60), fill='#13204d'); d.text((40, 32), tag, font=f, fill='#ffb81f', anchor='lm')
+        t = Image.fromarray(s.lit[TICK:, :, ::-1]); d = ImageDraw.Draw(t); tag = f'order {q}' if ppl else 'the office channel'; f = ImageFont.truetype(J7, 32); w = f.getlength(tag); d.rectangle((0, 6, 40 + w + 24, 60), fill='#13204d'); d.text((40, 32), tag, font=f, fill='#ffb81f', anchor='lm')
         nx = [NAME(x) for x in S[i + 1:i + 6] if x != 'open']; x = 40 + w + 48; d.text((x, 32), 'next:', font=f, fill='#c92c12', anchor='lm'); x += f.getlength('next:') + 12
         for j, m in enumerate(nx or ["that's everybody."]):
             m2 = m; g = font(32, m2)
@@ -155,18 +157,21 @@ class Slot:
             if k > 0: b.on(im, 640 - b.wd / 2 - 8 + j, 452 - b.up + (1 - ease(k)) * -140); s.small.on(im, 640 - s.small.wd / 2 - 8, 90 - s.small.up)
         x, y = DIAL; left = 15 - t; cv2.circle(im, (x, y), 63, CREAM, -1, cv2.LINE_AA); cv2.circle(im, (x, y), 57, INK, -1, cv2.LINE_AA); cv2.ellipse(im, (x, y), (47, 47), -90, 0, 360 * left / 15, SUN if left > 3 else CORAL, 9, cv2.LINE_AA); d = NUM[max(0, min(15, math.ceil(left)))]; d.on(im, x - d.wd / 2 - 8, y + 16 - d.up); return im
 NUM = [text(str(i), 48, '#ffeecb', sp=-.04) for i in range(16)]
-def encode(ids, out, crf=27):
-    L_ = 15 * len(ids); keys = ','.join(str(t) for t in sorted(set(range(0, L_, 6)) | set(range(0, L_, 15))))
-    y = np.concatenate([sl.audio() for sl in (Slot(i) for i in ids)]); sf.write(out + '.wav', y, A.SR); p = subprocess.Popen(f'ffmpeg -y -loglevel error -f rawvideo -pix_fmt bgr24 -s {W}x{H} -r {FPS} -i - -i {out}.wav -map 0:v -map 1:a -c:v libx264 -preset faster -tune animation -crf {crf} -g 450 -force_key_frames {keys} -sc_threshold 0 -pix_fmt yuv420p -profile:v high -c:a aac -b:a 96k -ar 48000 -t {15*len(ids)} -movflags +faststart {out}.tmp.mp4', shell=True, stdin=subprocess.PIPE)
-    for i in ids:
-        s = Slot(i)
+CH = ['-vf', 'scale=out_color_matrix=bt709:out_range=tv', '-c:v', 'libx264', '-profile:v', 'high', '-level', '4.0', '-preset', 'veryfast', '-crf', '25', '-maxrate', '4M', '-bufsize', '8M', '-bf', '0', '-g', '450', '-sc_threshold', '0', '-pix_fmt', 'yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709']   # the channel's own settings, so a change of reel is seamless
+def encode(ids, out, slot=None):
+    """the picture and the sound, separately, and a copy of the sound for each person"""
+    slot = slot or Slot; L_ = 15 * len(ids); keys = ','.join(str(t) for t in sorted(set(range(0, L_, 6)) | set(range(0, L_, 15)))); os.makedirs(out, exist_ok=True); ys = []
+    p = subprocess.Popen(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-', *CH, '-force_key_frames', keys, f'{out}/v.tmp.mp4'], stdin=subprocess.PIPE)
+    for k, i in enumerate(ids):
+        s = slot(i); y = s.audio(); ys.append(y); sf.write(f'{out}/{k:02d}.wav', y, A.SR)
         for n in range(F): p.stdin.write(s.frame(n).tobytes())
-    p.stdin.close(); assert p.wait() == 0; os.rename(out + '.tmp.mp4', out + '.mp4')
+        print(k, s.q, flush=True)
+    p.stdin.close(); assert p.wait() == 0; os.rename(f'{out}/v.tmp.mp4', f'{out}/v.mp4'); sf.write(f'{out}/sound.wav', np.concatenate(ys), A.SR)
 if __name__ == '__main__':
     if sys.argv[1] == 'check':
         fr = []
         for a in sys.argv[2:]:
             q = int(a) if a.isdigit() else a; s = Slot(S.index(q)); print(q, NAME(q), 'talks', round(s.tb, 2), round(s.tc, 2), round(s.end, 2)); fr += [cv2.resize(s.frame(int(t * FPS)), (640, 360), interpolation=cv2.INTER_AREA) for t in (.5, 2.4, 6.4, min(s.end + .7, 13.9))]
         cv2.imwrite('/tmp/fifteen/check.jpg', np.vstack([np.hstack(fr[i:i + 4]) for i in range(0, len(fr), 4)]), [1, 86])
-    elif sys.argv[1] == 'one': q = sys.argv[2]; q = int(q) if q.isdigit() else q; encode([S.index(q)], f'/tmp/fifteen/one-{q}')
-    elif sys.argv[1] == 'reel': r = int(sys.argv[2]); encode(list(range(r * PER, r * PER + PER)), f'/tmp/fifteen/reel{r}')
+    elif sys.argv[1] == 'one': q = sys.argv[2]; q = int(q) if q.isdigit() else q; o = f'/tmp/fifteen/one-{q}'; encode([S.index(q)], o); subprocess.run(f'ffmpeg -y -loglevel error -i {o}/v.mp4 -i {o}/sound.wav -c:v copy -c:a aac -b:a 128k -movflags +faststart {o}.mp4', shell=True, check=True)
+    elif sys.argv[1] == 'reel': [encode(list(range(int(r) * PER, int(r) * PER + PER)), f'/tmp/fifteen/reel{r}') for r in sys.argv[2:]]
