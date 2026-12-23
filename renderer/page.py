@@ -30,7 +30,7 @@ page = f'''<!doctype html>
 {chr(10).join(rows)}
   </ol></nav>
   <section class="also"><h2>Also in the building</h2>
-    <p><a href="/two/">Tell two people</a>. <a href="/live/">The show</a>, six minutes, all day. <a href="/lights/">The lights</a>, one window for every holder. <a href="/13/">The 13th floor</a>. <a href="https://pointcast.xyz/hired">Get hired</a> by typing your name. <a href="/stamps/">Stamp something</a>. <a href="/arcade/">Play something</a>.</p>
+    <p><a href="/two/">Tell two people</a>. <a href="/memo/">Write a memo</a>. <a href="/card/">Make a coin its calling card</a>. <a href="/live/">The show</a>, six minutes, all day. <a href="/lights/">The lights</a>, one window for every holder. <a href="/13/">The 13th floor</a>. <a href="https://pointcast.xyz/hired">Get hired</a> by typing your name. <a href="/stamps/">Stamp something</a>. <a href="/arcade/">Play something</a>.</p>
     <p><a href="poster.png" download="everything-else-is-upstairs.png">Save the poster</a>. It's cc0, so put it anywhere.</p>
   </section>
   <section class="coin"><h2>About the coin</h2>
