@@ -5,7 +5,7 @@ import { art, clean, tooPrivate } from "../pets/pets.js";
 export { clean, tooPrivate };
 export const HOME = "https://officenoun.xyz/commercials/", ROOM = "#commercials";
 /* taken down by the desk, by message id */
-export const HIDE = [];
+export const HIDE = ["m_230u3s554j"]; /* somebody's song, thanked to a famous person who didn't send it */
 export const MAX = { what: 40, does: 120, link: 200, who: 24 };
 
 /* ---- what we take ---- */
@@ -102,6 +102,14 @@ export const HOUSE = [
   { what: "the outside department", does: "one small thing a day that's good for outside.", link: "https://officenoun.xyz/outside/", who: "christina" }
 ];
 
+/* ---- the ones that have been filmed, newest first. `who` puts the credit right if the form got it wrong ---- */
+const REEL = "https://live.officenoun.pages.dev/live/";
+export const FILMED = [
+  { id: "m_5y3f452315", what: "AwlwlKO", who: "@zabo_Lasagesse", link: "https://awlwlko.vercel.app/", on: "december 23, 2026", films: [
+    { lang: "en", name: "in english", src: REEL + "clips/awlwlko-en.mp4", poster: REEL + "cards/awlwlko-en.jpg", words: ["and now, a word from a neighbor.", "you've got some tez, and they're working. they make a little more tez. how much is a little?", "this tells you. that's its name. we didn't want to say it wrong.", "it shows what they're making, in dollars, euros, or CFA francs.", "it's free. there's no account, and no wallet to connect.", "built by ivorians. ask for zabo.", "read very fast: rewards go up and down. the office hasn't tried it, and would like to. nobody ever needs your secret words."] },
+    { lang: "fr", name: "en français", src: REEL + "clips/awlwlko-fr.mp4", poster: REEL + "cards/awlwlko-fr.jpg", words: ["et maintenant, un mot d'un voisin.", "vous avez des tez, et ils travaillent. ils rapportent un petit peu. un petit peu, c'est combien ?", "ça vous le dit. c'est son nom. on ne voulait pas mal le prononcer.", "ça montre ce qu'ils rapportent, en francs CFA, en euros, ou en dollars.", "c'est gratuit. pas de compte, et pas de portefeuille à connecter.", "fait par des ivoiriens. demandez zabo.", "lu très vite : les récompenses montent et descendent. le bureau ne l'a pas encore essayé, et aimerait bien. personne n'a jamais besoin de vos mots secrets."] } ] }
+];
+
 /* ---- on the wall ---- */
 export const words = (a) => [`a commercial for: ${a.what}`, `it does: ${a.does}`, `thank: ${a.who}`, ...(a.link ? [`link: ${a.link}`] : []), HOME].join("\n");
 export function read(list, hide = HIDE) {
@@ -109,6 +117,7 @@ export function read(list, hide = HIDE) {
     if (!m || m.hidden || m.via || m.parent || hide.includes(m.id) || (m.from || {}).kind !== "human") continue;
     const b = String(m.body || ""), line = (k) => (new RegExp(`^${k}: (.+)$`, "m").exec(b) || [])[1] || "", a = make({ what: line("a commercial for"), does: line("it does"), who: line("thank"), link: line("link") });
     if (!a.what || !a.does || !a.who || coiny(a.what, a.does, a.who, line("link")) || [a.what, a.does, a.who].some((x) => tooPrivate(x))) continue;
+    const f = FILMED.find((x) => x.id === m.id); if (f) a.who = f.who;
     const k = (a.what + "\n" + a.does).toLowerCase(); if (seen.has(k)) continue; seen.add(k); out.push({ id: m.id, ...a });
   } return out;
 }
