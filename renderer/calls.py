@@ -843,6 +843,19 @@ def humans():
     s += [f'<rect x="700" y="1448" width="200" height="236" rx="34" fill="#cfe6c0"/>', f'<rect x="718" y="1500" width="164" height="168" rx="24" fill="#7bb661"/>'] + [f'<rect x="{738+i*46}" y="{1520+(i%2)*14}" width="34" height="124" rx="17" fill="{c}"/>' for i, c in enumerate(('#4f8a3a', '#5c9c44', '#4f8a3a'))] + [f'<rect x="688" y="1412" width="224" height="56" rx="12" fill="{SUN}"/>'] + [R(704 + i * 26, 1422, 8, 36, '#d9940f') for i in range(8)] + [f'<rect x="734" y="1566" width="132" height="62" rx="8" fill="{PAPER}"/>', T(800, 1612, 'pickles', 40, 700, INK, 'middle', sp=-1.4)]
     s += [R(0, 1684, W, 316, '#7a3a18'), R(0, 1684, W, 24, '#bd6431'), T(60, 1856, "it's mostly about the jar.", 116, 700, CREAM, sp=-5), T(60, 1942, "it's been on the desk since august.", 60, 500, '#f3b483', sp=-1.8), sig(1540, 1944, SUN, 44)]
     return svg(''.join(s), W, H)
+def whileout(*msg):
+    """the pink slip every office used to have. what happened between midnight and gm"""
+    msg = msg or ('38 names on page one.', '36 specials went out. then', 'the wallet stopped, at 2:22.', 'zabo has a commercial now,', 'and it speaks french.', 'the moon called. 5:28 tonight.')
+    PK, DK = '#ffb3c1', '#7a1f4a'; HW = lambda x, y, q, z, c: T(x, y, q, z, 400, c, fam='Yellowtail'); s = [YT, R(0, 0, W, H, '#13204d'), '<g transform="rotate(-2.2 800 960)">', R(136, 96, 1364, 1700, '#0b1533'), R(112, 70, 1364, 1700, PK), R(112, 70, 1364, 210, DK), T(794, 222, 'while you were out', 150, 700, '#ffe4e9', 'middle', sp=-6.6)]
+    for i, (a, b) in enumerate((('for', 'the day shift'), ('time', '12:38 to 6:39 am'))):
+        y = 396 + i * 124; s += [T(172, y, a, 62, 500, DK, sp=-1.8), HW(340, y + 2, b, 104, INK), R(320, y + 24, 1096, 5, '#e58a9d')]
+    for i, (l, on) in enumerate((('telephoned', 0), ('came by', 1), ('was asleep', 1), ('will call again', 1))):
+        x, y = 172 + (i % 2) * 640, 676 + (i // 2) * 100; s += [f'<rect x="{x}" y="{y-54}" width="62" height="62" fill="#ffe4e9" stroke="{DK}" stroke-width="6"/>', T(x + 92, y, l, 66, 500, INK, sp=-2)] + ([f'<path d="M{x+8} {y-30}l20 26l44 -66" fill="none" stroke="#33488f" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>'] if on else [])
+    s += [R(112, 838, 1364, 8, DK), T(172, 928, 'message', 62, 500, DK, sp=-1.8)]
+    for i, l in enumerate(msg): y = 1040 + i * 108; s += [HW(172, y, l, 98, INK), R(172, y + 26, 1240, 4, '#e58a9d')]
+    s += [T(172, 1722, 'signed', 62, 500, DK, sp=-1.8), HW(380, 1720, 'the night shift', 104, INK), '</g>']
+    z = 8.4; s += [im('owl', 'rust', 'red', 1240, 1838 - 32 * z + 34, z), R(0, 1866, W, 134, '#dd8a50'), sig(60, 1956, INK, 52, 'start')]
+    return svg(''.join(s), W, H)
 PICN = '206'
 if __name__ == '__main__':
     a = sys.argv[1].split('|'); shoot([(globals()[a[0]](*a[1:]), W, H, '/tmp/cl.png')]); Image.open('/tmp/cl.png').convert('RGB').quantize(int(sys.argv[3]) if len(sys.argv) > 3 else 230, dither=0).save(sys.argv[2])
