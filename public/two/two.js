@@ -35,6 +35,7 @@
     ["parks", "six little parks", "six little parks in el segundo, and a stamp at each one.", "https://elsegundo.xyz/every-park/"],
     ["dice", "game night", "game night, and the dice are fair.", "https://pointcast.xyz/catan/"],
     ["today", "today in el segundo", "el segundo today: weather, tides, plans.", "https://elsegundo.xyz/daily/"],
+    ["genuary", "the genuary calendar", "31 days of art made with code, and every theme on one page.", "https://officenoun.xyz/genuary/"],
     ["badge", "an office badge", "everybody gets an office badge. there's one with your name on it.", "https://officenoun.xyz/badge/"]
   ];
   function stop(k) { if (k === "map") k = "network"; for (var i = 0; i < STOPS.length; i++) if (STOPS[i][0] === k) return STOPS[i]; return null; }
