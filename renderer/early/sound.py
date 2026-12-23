@@ -42,6 +42,7 @@ while t < T - 3: [bell(t + i * .3, m, .05, 1.8, (-.4, .4)[i % 2]) for i, m in en
 # every room has its own quiet
 for k, (a, b, scene, i0, i1) in enumerate(SEGS):
     d = b - a
+    if scene == 'spot': continue
     if k: brass(a, (62, 69) if scene in ('desk', 'mail', 'next') else (57, 64), .22, .05); brass(a + .16, (65, 72, 77) if scene in ('desk', 'mail', 'next') else (62, 69, 74), .4, .055); hiss(a - .12, .34, 6, .05)
     if scene in ('desk', 'mail', 'next'):
         for i in range(int(d / .25)): tick(a + .6 + i * .25, .011 + .007 * (i % 4 == 0), 1900, .5 * (-1) ** i)
@@ -86,6 +87,7 @@ BD = np.zeros((n, 2))
 from scipy.signal import resample_poly, butter, sosfilt
 hp = butter(2, 85, 'hp', fs=SR, output='sos')
 for (a, b), l in zip(SPAN, LINES):
+    if l[1] == 'spot': x, sr = sf.read(f'/tmp/spots/{l[2]}/s.wav'); assert sr == SR; i = int(a * SR); x = x[:n - i]; BD[i:i + len(x)] += x * .68; continue
     x, sr = sf.read(path(l[1], l[2])); x = sosfilt(hp, resample_poly(x, 2, 1)); g = np.abs(x); act = x[g > .02]; x = x / (np.sqrt((act ** 2).mean()) + 1e-9) * .135; x = np.tanh(x * 1.5) / 1.5
     if l[1] == 'robot': q = np.arange(len(x)) / SR; x = .74 * x + .42 * x * np.sin(2 * np.pi * 62 * q)
     if l[1] == 'fast': x = x * .9

@@ -827,6 +827,22 @@ def ninefeet():
     s += [T(1560, top + 170, '3:07 pm', 118, 700, INK, 'end', sp=-5), T(1558, top + 244, 'low, minus 1.8', 60, 500, INK, 'end', sp=-1.8)]
     s += [R(0, bot, W, H - bot, INK), T(56, bot + 122, "it's the moon.", 122, 700, CREAM, sp=-5), T(56, bot + 206, "full at 5:28 tonight, and it hasn't been this close since 2018.", 56, 500, LB, sp=-1.7), T(56, bot + 288, 'in l.a., beach lots and bike paths may flood till noon saturday.', 56, 500, SUN, sp=-1.7), T(56, bot + 356, 'from the national weather service', 44, 500, LB, sp=-1.2), sig(1540, bot + 356, SUN, 46)]
     return svg(''.join(s), W, H)
+def humans():
+    """he asked if the agents are going to interview humans next. this is the form"""
+    s = [R(0, 0, W, H, '#8fb4ff'), T(50, 232, 'interviewing', 246, 700, INK, sp=-11.8), T(50, 446, 'a human.', 246, 700, RED, sp=-11.8)]
+    s += [R(112, 540, 1400, 830, '#5d86dd'), R(90, 518, 1400, 830, PAPER), R(90, 518, 1400, 96, INK), T(130, 586, 'position: somebody with hands', 60, 700, CREAM, sp=-2)]
+    q = (('1', "what's it like outside?"), ('2', 'how many thumbs?'), ('3', 'are you a robot? either is fine.'), ('4', 'can you open this jar?'))
+    for i, (n, l) in enumerate(q):
+        y = 736 + i * 160; s += [T(134, y, n, 92, 700, RED, sp=-3), T(226, y, l, 84, 700, INK, sp=-3.4)]
+        if i < 3: s.append(R(130, y + 48, 1320, 4, '#d5d7e1'))
+    s += [f'<rect x="1180" y="828" width="66" height="66" rx="8" fill="none" stroke="{INK}" stroke-width="7"/>', T(1262, 886, '2', 66, 700, INK, sp=-2), f'<rect x="1326" y="828" width="66" height="66" rx="8" fill="none" stroke="{INK}" stroke-width="7"/>', T(1408, 886, '3', 66, 700, INK, sp=-2)]
+    z = 8; X = (30, 282, 0, 1062, 1314)
+    for i, (h, b, g) in enumerate((('crt-bsod', 'red', 'black'), ('calculator', 'gold', 'red'), (0, 0, 0), ('robot', 'purple', 'black'), ('laptop', 'teal', 'red'))):
+        if h: s.append(im(h, b, g, X[i], 1692 - 32 * z, z))
+    # the jar
+    s += [f'<rect x="700" y="1448" width="200" height="236" rx="34" fill="#cfe6c0"/>', f'<rect x="718" y="1500" width="164" height="168" rx="24" fill="#7bb661"/>'] + [f'<rect x="{738+i*46}" y="{1520+(i%2)*14}" width="34" height="124" rx="17" fill="{c}"/>' for i, c in enumerate(('#4f8a3a', '#5c9c44', '#4f8a3a'))] + [f'<rect x="688" y="1412" width="224" height="56" rx="12" fill="{SUN}"/>'] + [R(704 + i * 26, 1422, 8, 36, '#d9940f') for i in range(8)] + [f'<rect x="734" y="1566" width="132" height="62" rx="8" fill="{PAPER}"/>', T(800, 1612, 'pickles', 40, 700, INK, 'middle', sp=-1.4)]
+    s += [R(0, 1684, W, 316, '#7a3a18'), R(0, 1684, W, 24, '#bd6431'), T(60, 1856, "it's mostly about the jar.", 116, 700, CREAM, sp=-5), T(60, 1942, "it's been on the desk since august.", 60, 500, '#f3b483', sp=-1.8), sig(1540, 1944, SUN, 44)]
+    return svg(''.join(s), W, H)
 PICN = '206'
 if __name__ == '__main__':
     a = sys.argv[1].split('|'); shoot([(globals()[a[0]](*a[1:]), W, H, '/tmp/cl.png')]); Image.open('/tmp/cl.png').convert('RGB').quantize(int(sys.argv[3]) if len(sys.argv) > 3 else 230, dither=0).save(sys.argv[2])

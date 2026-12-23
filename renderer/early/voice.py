@@ -4,7 +4,9 @@ warnings.filterwarnings('ignore'); sys.path.insert(0, os.path.dirname(os.path.ab
 SHOW = os.environ.get('SHOW', 'zh'); W_ = importlib.import_module('words_' + SHOW); LINES, CAST = W_.LINES, W_.CAST
 C = '/tmp/tts/lines'; os.makedirs(C, exist_ok=True)
 SAID = {'Office Noun': 'office noun', 'Team Moon': 'team moon', 'objkt': 'object', 'akaSwap': 'aka swap', 'Tezos': 'tezos', 'tez': 'tez', 'Lilika': 'lee leeka', 'Eye on the Birdie': 'eye on the birdie', 'knock knock': 'knock knock', 'Gene': 'jean', 'Solana': 'solana'}
-def path(who, say): v, s = CAST[who]; return f'{C}/' + hashlib.sha1(f'{v}|{s}|{say}'.encode()).hexdigest()[:16] + '.wav'
+def path(who, say):  # a finished commercial brings its own sound: ('spot:beanie', 'spot', 'beanie', None, .3)
+    if who == 'spot': return f'/tmp/spots/{say}/mono.wav'
+    v, s = CAST[who]; return f'{C}/' + hashlib.sha1(f'{v}|{s}|{say}'.encode()).hexdigest()[:16] + '.wav'
 if __name__ == '__main__':
     from kokoro_onnx import Kokoro
     if SHOW == 'zh':

@@ -154,6 +154,15 @@ def bug():
     """the channel's mark, top right, on everything"""
     s = TEXT['chan']; ft = F7(24); w = int(ft.getlength(s)) + 58; q = Image.new('RGBA', (w * 2, 88)); d = ImageDraw.Draw(q); d.rounded_rectangle((0, 0, w * 2 - 1, 87), 44, fill=(11, 21, 51, 205)); d.ellipse((26, 32, 50, 56), fill='#ff5f3f'); q = q.resize((w, 44), Image.LANCZOS); ImageDraw.Draw(q).text((36, 22), s, font=ft, fill='#ffeecb', anchor='lm'); return Over(np.array(q)[:, :, [2, 1, 0, 3]])
 NOW = [0.]; TEXT = __import__('text_' + SHOW).X
+class Clip:
+    """a finished commercial, one frame at a time. it gets the whole screen, like on television"""
+    def __init__(s, k): s.v = cv2.VideoCapture(f'/tmp/spots/{k}/v.mp4'); s.n = int(s.v.get(cv2.CAP_PROP_FRAME_COUNT)); s.i = -1; s.im = None; assert s.n == 900, (k, s.n)
+    def at(s, i):
+        i = max(0, min(s.n - 1, i))
+        if i == s.i: return s.im.copy()
+        if i != s.i + 1: s.v.set(cv2.CAP_PROP_POS_FRAMES, i)
+        ok, im = s.v.read(); assert ok, i; s.i, s.im = i, im; return im.copy()
+CLIPS = {}
 def main(mode):
     LV = level(); S, mail = sets(LV); mark = bug(); hop = loud(); cap = words(); strip, SL = crawl(); title, end = (png(k)[:, :, :3] for k in ('title', 'end')); dark = np.zeros_like(title); dark[:] = INK; first = {}
     for i, l in enumerate(LINES): first.setdefault((l[0], sum(1 for k in range(1, i + 1) if LINES[k][0] != LINES[k - 1][0])), i)
@@ -169,7 +178,11 @@ def main(mode):
             k = ease(clip((t - DONE) / .5)); im = end.copy(); mail.on(im, 900, 720 - 352 - (11 if int((t - DONE) * 2) % 4 == 0 else 0))
             if t > T - .5: im = cv2.addWeighted(im, 1 - ease((t - T + .5) * 2), dark, ease((t - T + .5) * 2), 0)
         else:
-            sg = next(s for s in SEGS if s[0] <= t < s[1]) if t >= SEGS[0][0] else SEGS[0]; ln = max([k for k in range(sg[3], sg[4] + 1) if SPAN[k][0] - .2 <= t] or [sg[3]]); arg = (LINES[ln][0].split(':') + [''])[1]; im = np.empty((H, W, 3), np.uint8)
+            sg = next(s for s in SEGS if s[0] <= t < s[1]) if t >= SEGS[0][0] else SEGS[0]; ln = max([k for k in range(sg[3], sg[4] + 1) if SPAN[k][0] - .2 <= t] or [sg[3]]); arg = (LINES[ln][0].split(':') + [''])[1]
+            if sg[2] == 'spot':
+                if arg not in CLIPS: CLIPS[arg] = Clip(arg)
+                im = CLIPS[arg].at(int(round((t - SPAN[ln][0]) * FPS))); prev[0] = im; return im
+            im = np.empty((H, W, 3), np.uint8)
             im[:SH] = S[sg[2]](t - sg[0], int(hop[i]), arg, max(0, t - begin[run[ln]] + .2), ln - sg[3]); im[SH:668] = cap[ln]; o = int((t - 8) * 118) % SL; im[668:] = strip[:, o:o + W]
             if sg[2] != 'yoga': mark.on(im, 18, 14)
             k = (t - sg[0]) / .24  # the cut: a cream bar goes across
