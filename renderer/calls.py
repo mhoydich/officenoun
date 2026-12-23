@@ -305,6 +305,26 @@ def suggestion():
     z = 15; s += [im('bubble-speech', 'red', 'black', 1066, 1564 - 32 * z + 2, z)]
     s += [T(60, 1720, 'ask us right here.', 122, 700, CREAM, sp=-5.4), T(60, 1814, 'we answer out loud, so everybody gets the answer.', 56, 500, LB, sp=-1.7), sig(1540, 1930, SUN, 46), T(60, 1930, 'nobody has ever filled this box', 44, 500, '#6f86c9', sp=-1) if False else '']
     return svg(''.join(s), W, H)
+def arrivals():
+    """somebody wants the moon to go up"""
+    fl = lambda t, x, y, w, h, z, c=CREAM: ''.join(('' if ch == ' ' else rr(x + i * (w + 6), y, w, h, 7, '#22336f') + T(x + i * (w + 6) + w / 2, y + h * .75, ch, z, 600, c, 'middle', fam='Plex')) + ('' if ch == ' ' else R(x + i * (w + 6), y + h / 2 - 2, w, 4, '#0b1533')) for i, ch in enumerate(t))
+    s = [R(0, 0, W, H, '#8fb4ff'), T(52, 232, 'the only rise', 236, 700, INK, sp=-11.8), T(52, 440, 'we can promise.', 216, 700, RED, sp=-10.6)]
+    s += [rr(76, 540, 1480, 800, 40, '#5b7fc9'), rr(60, 520, 1480, 800, 40, INK), R(60, 640, 1480, 6, '#33488f'), T(110, 610, 'arrivals', 74, 700, SUN, sp=-2.6), T(1490, 606, 'wed, dec. 23, el segundo', 46, 500, LB, 'end', sp=-1.2)]
+    s += [fl('THE MOON ', 108, 700, 84, 124, 96), fl('4:29PM', 926, 700, 84, 124, 96, SUN), T(108, 890, 'from the northeast. closest full moon since january 2018.', 44, 500, LB, sp=-1.1), T(1490, 890, 'on time', 48, 700, '#79d3bd', 'end', sp=-1.2)]
+    s += [R(108, 936, 1384, 4, '#33488f'), fl('TEAM MOON', 108, 996, 84, 124, 96), fl('      ', 926, 996, 84, 124, 96), ''.join(rr(926 + i * 90, 996, 84, 124, 7, '#22336f') + R(926 + i * 90, 1056, 84, 4, '#0b1533') for i in range(6)), T(108, 1186, 'a memecoin we made. it promises nothing.', 44, 500, LB, sp=-1.1), T(1490, 1186, 'no timetable', 48, 700, '#ff9fb0', 'end', sp=-1.2)]
+    s += [R(0, 1846, W, 154, INK)]; z = 14.6; s += [im('moon', 'gold', 'black', 180, 1846 - 32 * z + 4, z), im('suitcase' if False else 'telescope' if False else 'watch', 'computerblue', 'red', 900, 1846 - 32 * z + 4, z)]
+    s += [T(60, 1942, 'look up at 4:29.', 76, 700, CREAM, sp=-3), sig(1540, 1942, SUN, 46)]
+    return svg(''.join(s), W, H)
+def audit():
+    """mandy counted the staff"""
+    s = [YT, R(0, 0, W, H, '#1c7a68'), rr(74, 84, 1480, 1640, 10, '#0b3a30'), rr(60, 64, 1480, 1640, 10, '#fff6e2')]
+    for k in range(3): s.append(f'<rect x="{96+k*16}" y="{100+k*16}" width="{1408-k*32}" height="{1568-k*32}" fill="none" stroke="{("#1c7a68", "#e08a1e", "#1c7a68")[k]}" stroke-width="{(7, 4, 7)[k]}"/>')
+    for x, y in ((150, 154), (1450, 154), (150, 1614), (1450, 1614)): s += [O(x, y, 34, '#fff6e2'), O(x, y, 24, '#e08a1e'), O(x, y, 12, '#1c7a68')]
+    s += [T(800, 330, 'certificate of', 96, 700, '#1c7a68', 'middle', sp=-3.4), T(800, 500, 'head counting', 186, 700, INK, 'middle', sp=-8.6), T(800, 632, 'the staff was counted by', 60, 500, '#5a4a3a', 'middle', sp=-1.8), Y(800, 812, 'mandy', 210, '#1b3fa0', 0, 'middle'), R(440, 846, 720, 5, '#cfc0a0')]
+    s += [T(420, 1000, '119', 170, 700, RED, 'middle', sp=-6), T(420, 1066, 'found', 54, 500, '#5a4a3a', 'middle', sp=-1.6), T(800, 1000, '3', 170, 700, SUN if False else '#e08a1e', 'middle', sp=-6), T(800, 1066, 'hiding', 54, 500, '#5a4a3a', 'middle', sp=-1.6), T(1180, 1000, '122', 170, 700, '#1c7a68', 'middle', sp=-6), T(1180, 1066, 'staff', 54, 500, '#5a4a3a', 'middle', sp=-1.6)]
+    z = 10.4; gy = 1516; s += [im(h, b, g, x - 16 * z, gy - 32 * z, z) for h, b, g, x in (('void' if False else 'lint', 'red', 'black', 440), ('pillow', 'gold', 'red', 800), ('cloud', 'computerblue', 'black', 1160))] + [R(260, gy, 1080, 6, INK), T(800, gy + 70, 'the three who were hiding', 46, 500, '#5a4a3a', 'middle', sp=-1.2)]
+    s += [R(0, 1796, W, 204, INK), T(60, 1886, 'nobody had counted us before.', 84, 700, CREAM, sp=-3.4), T(60, 1954, "we've asked the three to come out.", 50, 500, LB, sp=-1.2), sig(1540, 1954, SUN, 44)]
+    return svg(''.join(s), W, H)
 PICN = '206'
 if __name__ == '__main__':
     shoot([(globals()[sys.argv[1]](), W, H, '/tmp/cl.png')]); Image.open('/tmp/cl.png').convert('RGB').quantize(int(sys.argv[3]) if len(sys.argv) > 3 else 230, dither=0).save(sys.argv[2])
