@@ -443,6 +443,29 @@ def wenmoon():
     z = 15; s += [im('moon', 'red', 'black', 1110, 1560 - 32 * z, z), R(0, 1560, W, 440, INK), R(0, 1540, W, 34, '#5a2a12')]
     s += [T(60, 1722, "it's in the calendar.", 124, 700, CREAM, sp=-5.4), T(60, 1816, 'p.m., pacific. look northeast. closest full moon since 2018.', 56, 500, LB, sp=-1.7), T(60, 1926, 'officenoun.xyz/moon', 54, 700, SUN, sp=-1.6), sig(1540, 1926, SUN, 46)]
     return svg(''.join(s), W, H)
+def hired():
+    """gene offered to do it for free"""
+    s = [YT, R(0, 0, W, H, '#ff9fb0'), T(52, 236, "you're", 250, 700, INK, sp=-12.4), T(52, 452, 'hired.', 250, 700, RED, sp=-12.4)]
+    s += ['<g transform="rotate(-2.2 800 1080)">', R(126, 560, 1190, 1130, '#d9607a'), R(104, 534, 1190, 1130, PAPER), T(164, 640, 'letter of employment', 62, 700, INK, sp=-2.2), T(164, 694, 'office noun, el segundo', 38, 500, '#8a836f', sp=-1)]
+    for k, (a, b, c) in enumerate((('name', 'Gene', '#33488f'), ('job', 'telling people', '#33488f'), ('pay', 'none', RED), ('hours', 'whenever you feel like it', '#33488f'), ('the one rule', 'only say what you really think', RED))):
+        y = 824 + k * 158; s += [T(164, y - 58, a, 36, 500, '#8a836f', sp=-.9), Y(164, y + 24, b, 84, c), R(164, y + 46, 1070, 4, '#c9c1ad')]
+    s += ['</g>', f'<g transform="rotate(-14 1220 700)"><circle cx="1220" cy="700" r="172" fill="none" stroke="{RED}" stroke-width="15"/><circle cx="1220" cy="700" r="140" fill="none" stroke="{RED}" stroke-width="6"/>{T(1220, 690, "start", 70, 700, RED, "middle", sp=-2.4)}{T(1220, 760, "today", 70, 700, RED, "middle", sp=-2.4)}</g>']
+    z = 11; s += [R(0, 1720, W, 280, INK), im('briefcase' if False else 'mug', 'gold', 'blue', 1240, 1720 - 32 * z, z), T(60, 1838, 'the coffee is included.', 112, 700, CREAM, sp=-4.6), T(60, 1930, 'it starts whenever you wake up.', 58, 500, LB, sp=-1.8), sig(1540, 1930, SUN, 46)]
+    return svg(''.join(s), W, H)
+
+def noreset(line='20'):
+    """res3t's order went through the first time"""
+    s = [R(0, 0, W, H, '#8fb4ff'), T(52, 236, 'no reset', 250, 700, INK, sp=-12.4), T(52, 452, 'needed.', 250, 700, RED, sp=-12.4)]
+    x, y, w, h = 130, 580, 1340, 960
+    s += [rr(x + 18, y + 24, w, h, 44, '#5b7fd0'), rr(x, y, w, h, 44, '#22305f'), rr(x + 26, y + 26, w - 52, h - 52, 30, '#33488f')]
+    for a, b in ((x + 66, y + 66), (x + w - 66, y + 66), (x + 66, y + h - 66), (x + w - 66, y + h - 66)): s += [O(a, b, 20, '#8fb4ff'), f'<path d="M{a-11} {b-6}L{a+11} {b+6}" stroke="#22305f" stroke-width="7"/>']
+    cx, cy = 560, 1076
+    s += [O(cx, cy, 318, '#0b1533'), O(cx, cy, 296, '#ffb81f'), O(cx, cy, 252, '#0b1533'), O(cx, cy + 14, 226, '#7f1a08'), O(cx, cy - 12, 226, RED), f'<ellipse cx="{cx-70}" cy="{cy-124}" rx="86" ry="34" fill="#ffffff" fill-opacity=".26" transform="rotate(-24 {cx-70} {cy-124})"/>', T(cx, cy + 16, 'RESET', 104, 700, CREAM, 'middle', sp=0)]
+    s += [T(948, 770, 'line ' + line, 104, 700, CREAM, sp=-4.2)]
+    for k, t in enumerate(('one office noun', 'one team moon', 'two cents')): s += [O(968, 880 + k * 110, 24, '#79d3bd'), O(960, 872 + k * 110, 8, '#dff7f0'), T(1016, 898 + k * 110, t, 54, 700, CREAM, sp=-1.7)]
+    s += [T(948, 1250, 'arrived on the', 50, 500, '#c9d8ff', sp=-1.4), T(948, 1310, 'first try', 50, 500, '#c9d8ff', sp=-1.4)]
+    s += [R(0, 1640, W, 360, INK), T(60, 1782, 'nobody touched the button.', 116, 700, CREAM, sp=-4.8), T(60, 1880, 'it was tempting.', 62, 500, LB, sp=-1.9), sig(1540, 1930, SUN, 46)]
+    return svg(''.join(s), W, H)
 PICN = '206'
 if __name__ == '__main__':
     shoot([(globals()[sys.argv[1]](), W, H, '/tmp/cl.png')]); Image.open('/tmp/cl.png').convert('RGB').quantize(int(sys.argv[3]) if len(sys.argv) > 3 else 230, dither=0).save(sys.argv[2])
