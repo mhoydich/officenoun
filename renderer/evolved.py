@@ -7,7 +7,7 @@ CJK = lambda x, y, s, z, c, a='start': f'<text x="{x}" y="{y}" font-family="Noto
 def scene():
     s = [R(0, 0, W, H, '#ffb81f'), T(56, 232, 'evolution,', 262, 700, INK, sp=-12.6), T(56, 462, 'one evening.', 262, 700, INK, sp=-12.6), CJK(64, 640, '一个晚上的进化史', 118, '#c92c12')]
     F = 1530; s += [R(0, F, W, H - F, '#c92c12'), R(0, F, W, 16, '#ff5f3f')]
-    B = [('egg', 'grayscale-1', 'black', 5.2, '10:31', 'a phone book'), ('goldfish', 'computerblue', 'red', 7.4, '10:39', 'two cents'), ('frog', 'purple', 'black', 10.2, '10:50', 'a good idea'), ('fax-machine', 'computerblue', 'red', 17.2, '10:56', 'a tv dinner')]
+    B = [('egg', 'grayscale-1', 'black', 5.2, '10:31', 'a phone book'), ('goldfish', 'computerblue', 'red', 7.4, '10:39', 'two cents'), ('frog', 'purple', 'black', 10.2, '10:42', "no. 12's idea"), ('fax-machine', 'computerblue', 'red', 17.2, '10:56', 'a tv dinner')]
     X = [150, 420, 746, 1262]
     for (h, b, g, z, t, w), x in zip(B, X): s += [im(h, b, g, x - 16 * z, F - 32 * z, z), T(x, F + 134, t, 84, 700, CREAM, 'middle', sp=-3.2)]
     for (h, b, g, z, t, w), x in zip(B, X): L = w.split(' '); a, c = (' '.join(L[:-1]), L[-1]); s += [T(x, F + 210, a, 62, 500, CREAM, 'middle', sp=-2), T(x, F + 276, c, 62, 500, CREAM, 'middle', sp=-2)]
