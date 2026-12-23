@@ -1,0 +1,6 @@
+:root{--blue:#ffb3bf}
+.top{max-width:none}h1{font-size:clamp(44px,8.6vw,96px);max-width:11em;text-wrap:balance}
+#ours{display:block;width:100%;height:auto;box-shadow:0 0 0 3px var(--ink)}#ours[hidden],canvas[hidden]{display:none}
+.found{font-weight:700;margin-top:-6px!important;min-height:1.5em}
+fieldset{border:0;margin:0 0 14px;padding:0;display:grid;gap:8px}legend{font:600 18px/1.4 Plex,ui-monospace,monospace;padding:0;margin-bottom:3px}
+button:disabled{opacity:.45;cursor:not-allowed}
