@@ -223,7 +223,7 @@ def haggle():
         x, y, w, hh = 60 + (i % 2) * 752, 266 + (i // 2) * 762, 728, 734; z = 13.6; nx = x + (w / 2 - 16 * z) + (70 if side else -70)
         s += [f'<clipPath id="h{i}"><rect x="{x}" y="{y}" width="{w}" height="{hh}" rx="24"/></clipPath><g clip-path="url(#h{i})">', R(x, y, w, hh, bg), R(x, y + hh - 60, w, 60, INK)]
         bx, by, bw, bh = x + 36, y + 34, w - 72, 196; tip = nx + 16 * z + (10 if side else -10)
-        s += [rr(bx, by, bw, bh, 40, PAPER), f'<path d="M{tip-34} {by+bh-4}h68l-34 58z" fill="{PAPER}"/>', zh(x + w / 2, by + 104, a, 80 if len(a) > 6 else 92, 900, INK, 'middle'), T(x + w / 2, by + 164, e, 44, 500, '#5a4a3a', 'middle', sp=-1), im(h, b, g, nx, y + hh - 60 - 32 * z + 4, z), O(x + 58, y + hh - 118, 40, CREAM), T(x + 58, y + hh - 97, str(i + 1), 60, 700, INK, 'middle'), '</g>']
+        s += [rr(bx, by, bw, bh, 40, PAPER), f'<path d="M{tip-34} {by+bh-4}h68l-34 58z" fill="{PAPER}"/>', zh(x + w / 2, by + 104, a, 72 if len(a) > 6 else 92, 900, INK, 'middle'), T(x + w / 2, by + 164, e, 44, 500, '#5a4a3a', 'middle', sp=-1), im(h, b, g, nx, y + hh - 60 - 32 * z + 4, z), O(x + 58, y + hh - 118, 40, CREAM), T(x + 58, y + hh - 97, str(i + 1), 60, 700, INK, 'middle'), '</g>']
     s += [R(0, 1808, W, 192, INK), zh(60, 1890, '圣诞盒饭，免费，每人一份。', 72, 900, CREAM), T(60, 1958, 'the holiday special, free, one each. officenoun.xyz/special', 42, 500, LB, sp=-1), sig(1540, 1958, SUN, 44)]
     return svg(''.join(s), W, H)
 PICN = '206'
