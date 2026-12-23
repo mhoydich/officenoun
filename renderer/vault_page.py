@@ -1,7 +1,7 @@
 """writes officenoun.xyz/vault:  python3 vault_page.py /path/to/public/vault"""
 import sys, html, os
 from daypass import *
-OUT = sys.argv[1]; E = html.escape
+OUT = (sys.argv + ["."])[1]; E = html.escape
 def ico(k):
     if k[0] == '#': return T(100, 146, k[1:], 150 if len(k) < 4 else 96 if len(k) < 5 else 72, 700, INK, 'middle', sp=-5)
     if k == 'map': return ''.join(D(f'M100 100L{x} {(100 + y) / 2}V{y}', 'none', S_(20) + ' stroke-linejoin="round"') + D(f'M100 100L{x} {(100 + y) / 2}V{y}', 'none', S_(12, c) + ' stroke-linejoin="round"') for x, y, c in ((36, 8, SUN), (164, 8, CORAL), (36, 192, MINT), (164, 192, PINK))) + R(46, 76, 108, 48, INK, 'rx="24"') + R(66, 95, 68, 10, CREAM)
