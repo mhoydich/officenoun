@@ -134,6 +134,42 @@ def timesheet():
         y = 464 + i * 181; s += [T(112, y + 122, a, 82, 700, INK, sp=-3.2), T(1488, y + 122, b, 104 if len(b) < 5 else 82, 700, RED if b == 'nothing' else BLUE, 'end', sp=-3.4)] + ([R(112, y + 176, 1376, 5, '#dcd6c4')] if i < 6 else [])
     z = 14; s += [R(0, 1846, W, 154, INK), im('goat', 'red', 'black', 1130, 1846 - 32 * z + 4, z) if False else '', T(60, 1942, 'signed, the goat', 70, 700, CREAM, sp=-2.6), sig(1540, 1942, SUN, 46), im('goat', 'red', 'black', 1140, 296 - 32 * 9.4 + 6, 9.4)]
     return svg(''.join(s), W, H)
+zh = lambda x, y, s, z, w=700, c=INK, a='start', sp=0: f'<text x="{x}" y="{y}" font-family="Jost, Noto Sans CJK SC" font-weight="{w}" font-size="{z}" letter-spacing="{sp}" fill="{c}" text-anchor="{a}">{s}</text>'
+def badpoints():
+    """he wrote five good points. here are the other five"""
+    s = [R(0, 0, W, H, CREAM), R(0, 0, W, 500, RED), zh(48, 352, '缺点。', 360, 900, CREAM, sp=-10), T(1010, 176, 'the good points', 62, 700, '#ffc9b8', sp=-2), T(1010, 248, 'are in his post.', 62, 700, '#ffc9b8', sp=-2), T(1010, 336, 'these are', 62, 700, SUN, sp=-2), T(1010, 408, 'the bad ones.', 62, 700, SUN, sp=-2)]
+    rows = (('什么都不承诺，可能归零。', 'it promises nothing, and it can go to zero.'), ('我们自己也拿着，也买卖。', 'we hold some ourselves, and we trade it.'), ('拿着它换不到画。画本来就免费。', "holding it doesn't get you the art. the art's free."), ('真人只有一个，他还要睡觉。', "there's only one human, and he sleeps."), ('复印机。', 'the copier.'))
+    for i, (a, b) in enumerate(rows):
+        y = 540 + i * 258; s += [O(134, y + 116, 66, INK), T(134, y + 146, str(i + 1), 88, 700, CREAM, 'middle'), zh(238, y + 112, a, 80, 900, INK), T(240, y + 186, b, 50, 500, '#5a4a3a', sp=-1.4)] + ([R(238, y + 236, 1302, 4, '#dccfae')] if i < 4 else [])
+    z = 10.5; s += [R(0, 1856, W, 144, INK), im('fax-machine', 'computerblue', 'red', 1190, 1856 - 32 * z + 4, z), zh(60, 1946, '这样才算完整。', 66, 900, CREAM), sig(1540, 1946, SUN, 46)]
+    return svg(''.join(s), W, H)
+
+def gift():
+    """nothing, as promised, wrapped"""
+    s = [R(0, 0, W, H, '#1c7a68'), T(56, 214, 'we got you', 208, 700, CREAM, sp=-10), T(56, 410, 'nothing.', 208, 700, SUN, sp=-10), T(60, 508, 'as promised.', 84, 700, CREAM, sp=-3.4)]
+    s += [R(0, 1640, W, 360, INK)]
+    bx, by, bw, bh = 300, 1050, 1000, 640
+    s += [f'<path d="M{bx+20} {by}L{bx+150} {by-190}H{bx+bw-150}L{bx+bw-20} {by}Z" fill="#0b1533"/>', f'<path d="M{bx+20} {by}L{bx+150} {by-190}H{bx+bw-150}L{bx+bw-20} {by}Z" fill="none" stroke="#7a1d10" stroke-width="16"/>']
+    s += [f'<path d="M{bx-6} {by}L{bx-150} {by-120}L{bx+4} {by-300}L{bx+150} {by-190}Z" fill="#e24a34"/>', f'<path d="M{bx+bw+6} {by}L{bx+bw+150} {by-120}L{bx+bw-4} {by-300}L{bx+bw-150} {by-190}Z" fill="#e24a34"/>']
+    s += [R(bx, by, bw, bh, RED), R(bx, by, bw, 34, '#a52310')]
+    for i in range(5):
+        for j in range(3): s.append(f'<g transform="translate({bx+110+i*196} {by+140+j*190})">' + ''.join(f'<rect x="-5" y="-34" width="10" height="68" rx="5" fill="#ffd9a0" transform="rotate({q*60})"/>' for q in range(3)) + '</g>')
+    s += [R(bx + 446, by, 108, bh, SUN)]
+    tx_, ty = 880, 1210; s += [f'<path d="M{bx+520} {by+20}C{bx+560} {by+90} {tx_-60} {ty-30} {tx_+44} {ty+58}" fill="none" stroke="{CREAM}" stroke-width="7"/>', f'<g transform="rotate(5 {tx_} {ty})">{rr(tx_+8, ty+10, 560, 330, 24, "#7a1d10")}{rr(tx_, ty, 560, 330, 24, PAPER)}{O(tx_+46, ty+58, 17, RED)}{T(tx_+92, ty+84, "to: geneusdt", 56, 700, INK, sp=-2)}{T(tx_+92, ty+158, "from: the office", 56, 700, INK, sp=-2)}{T(tx_+40, ty+240, "contents:", 46, 500, "#6b675c", sp=-1.4)}{T(tx_+40, ty+298, "nothing, as promised", 54, 700, RED, sp=-2)}</g>']
+    z = 11.5; s += [im('bonsai' if False else 'fir', 'red', 'black', 36, 1640 - 32 * z + 4, z)]
+    s += [T(60, 1846, "it's wrapped, though.", 104, 700, CREAM, sp=-4.4), T(60, 1940, 'merry christmas, two days early', 50, 500, LB, sp=-1.4), sig(1540, 1940, SUN, 46)]
+    return svg(''.join(s), W, H)
+
+def review():
+    """the first review of the first commercial"""
+    s = [R(0, 0, W, H, '#0b1533')] + [f'<path d="M800 760L{800+1700*math.cos(t):.0f} {760+1700*math.sin(t):.0f}L{800+1700*math.cos(t+.1):.0f} {760+1700*math.sin(t+.1):.0f}Z" fill="#17265c"/>' for t in [q * math.pi / 15 for q in range(30)]]
+    s += [rr(80, 90, 1440, 1330, 40, '#7a1d10'), rr(110, 120, 1380, 1270, 26, RED), rr(170, 180, 1260, 1150, 14, CREAM)]
+    for k in range(18): s += [O(140 + k * 77.6, 150, 15, SUN if k % 2 else '#fff6d8'), O(140 + k * 77.6, 1360, 15, '#fff6d8' if k % 2 else SUN)]
+    for k in range(1, 15): s += [O(140, 150 + k * 80.7, 15, '#fff6d8' if k % 2 else SUN), O(1459, 150 + k * 80.7, 15, SUN if k % 2 else '#fff6d8')]
+    s += [T(800, 300, 'now showing', 70, 700, RED, 'middle', sp=-1.6), T(800, 392, 'loose change yoga club', 98, 700, INK, 'middle', sp=-4), T(792, 850, '“cool”', 420, 700, INK, 'middle', sp=-20), T(800, 1010, 'NO.12', 120, 700, RED, 'middle', sp=-3), R(300, 1084, 1000, 6, INK), zh(800, 1190, '第一条影评，全文如上。', 78, 900, INK, 'middle'), T(800, 1272, 'the first review. that was all of it.', 56, 500, INK, 'middle', sp=-1.6)]
+    z = 12; s += [R(0, 1830, W, 170, INK)] + [im(h, b, g, x - 16 * z, 1830 - 32 * z + 4, z) for h, b, g, x in (('frog', 'gold', 'red', 260), ('film-35mm', 'red', 'black', 620), ('film-strip', 'teal', 'red', 980), ('bubblegum', 'blue-sky' if False else 'computerblue', 'black', 1340))]
+    s += [T(60, 1940, '39 seconds. no sequel planned.', 66, 700, CREAM, sp=-2.4), sig(1540, 1940, SUN, 46)]
+    return svg(''.join(s), W, H)
 PICN = '206'
 if __name__ == '__main__':
     shoot([(globals()[sys.argv[1]](), W, H, '/tmp/cl.png')]); Image.open('/tmp/cl.png').convert('RGB').quantize(int(sys.argv[3]) if len(sys.argv) > 3 else 230, dither=0).save(sys.argv[2])
