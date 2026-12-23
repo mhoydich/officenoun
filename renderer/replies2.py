@@ -5,10 +5,10 @@ DEEP = '#0b1533'
 im = lambda a, x, y, s: f'<image href="{a}" x="{x}" y="{y}" width="{s}" height="{s}" {PIX}/>'
 P = lambda d, f, more='': f'<path d="{d}" fill="{f}" {more}/>'
 def bpass(h, name, W=1600, H=1240):
-    r = random.Random(3); mx, my = 1240, 300
-    s = [R(0, 0, W, H, INK)] + [O(r.randint(0, W), r.randint(0, 560), r.choice([2.4, 3.2, 4.4]), CREAM) for _ in range(60)] + [O(mx, my, 250, '#ffeecb')] + [O(mx + a, my + b, c, '#ecd6a4') for a, b, c in ((-110, -90, 46), (70, -140, 28), (120, 20, 60), (-150, 70, 24), (40, 150, 32), (-60, 160, 20))]
+    r = random.Random(3); mx, my = 1310, 290
+    s = [R(0, 0, W, H, INK)] + [O(r.randint(0, W), r.randint(0, 560), r.choice([2.4, 3.2, 4.4]), CREAM) for _ in range(60)] + [O(mx, my, 232, '#ffeecb')] + [O(mx + a, my + b, c, '#ecd6a4') for a, b, c in ((-110, -90, 46), (70, -140, 28), (120, 20, 60), (-150, 70, 24), (40, 150, 32), (-60, 160, 20))]
     s += [T(56, 214, 'good night', 214, 700, CREAM, sp=-10.4), T(56, 414, 'for it.', 214, 700, CREAM, sp=-10.4)]
-    x, y, w, hh = 56, 560, 1488, 610; s += [R(x + 12, y + 16, w, hh, DEEP), R(x, y, w, hh, PAPER), R(x, y, w, 96, CORAL), T(x + 40, y + 66, 'boarding pass', 56, 700, CREAM, sp=-2), T(x + 1010, y + 64, 'one way', 46, 500, CREAM, sp=-1)]
+    x, y, w, hh = 56, 560, 1488, 610; s += [R(x + 12, y + 16, w, hh, DEEP), R(x, y, w, hh, PAPER), R(x, y, w, 96, CORAL), T(x + 40, y + 66, 'boarding pass', 56, 700, CREAM, sp=-2), T(x + 1110, y + 64, 'window seat', 46, 500, CREAM, sp=-1)]
     s += [''.join(R(x + 1070, y + 110 + k * 26, 5, 14, '#c9bfa8') for k in range(19)), O(x + 1072, y, 24, INK), O(x + 1072, y + hh, 24, INK)]
     lab = lambda a, b, X, Y, z=76: T(X, Y, a, 32, 500, '#6b7392', sp=-.4) + T(X, Y + z * .98, b, z, 700, INK, sp=-z * .04)
     s += [lab('passenger', name, x + 40, y + 160, 96), lab('from', 'the lobby', x + 40, y + 310, 70), lab('to', 'the moon', x + 420, y + 310, 70), lab('gate', '13', x + 40, y + 452, 84), lab('seat', '1A', x + 230, y + 452, 84), lab('leaves', '5:28 pm wed', x + 420, y + 452, 84)]
