@@ -1,0 +1,3 @@
+import fs from 'node:fs'; import vm from 'node:vm';
+const C=await import('/tmp/fauc/public/printer/cards.js?'+Date.now()); const c=vm.createContext({}); c.window=c; vm.runInContext(fs.readFileSync('/tmp/fauc/public/billion/data.js','utf8'),c); const D=c.OfficeStaffData, K=[D.images.bodies,D.images.accessories,D.images.heads,D.images.glasses];
+const who=JSON.parse(process.argv[2]), out=[]; for (const w of who) { const m=C.make(w), a=await C.nounFor(K,D.palette,m.name); out.push(C.card(m,a,w.side)); } fs.writeFileSync(process.argv[3],JSON.stringify(out)); console.log(out.map(x=>x.length).join(' '));
