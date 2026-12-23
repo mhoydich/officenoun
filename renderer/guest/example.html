@@ -1,0 +1,16 @@
+<!doctype html>
+<meta charset="utf-8"><title>a guest slot, the smallest one that works</title>
+<style>html,body{margin:0;background:#0b1533;overflow:hidden}canvas{display:block}</style>
+<canvas id="c" width="1280" height="720"></canvas>
+<script>
+// The whole contract: FRAMES, and frame(n), which draws picture n. The same n always draws the same picture.
+const g = document.getElementById("c").getContext("2d");
+window.FPS = 30; window.FRAMES = 450;
+window.CUES = [{ t: 0.5, what: "drop" }, { t: 13.2, what: "ding" }];   // optional: when things happen, so we can put sounds on them
+window.frame = (n) => {
+  const t = n / FRAMES, x = 640 + 420 * Math.cos(2 * Math.PI * t), y = 360 + 220 * Math.sin(4 * Math.PI * t);
+  g.fillStyle = "#0b1533"; g.fillRect(0, 0, 1280, 720); g.fillStyle = "#ffb81f"; g.beginPath(); g.arc(x, y, 44, 0, 7); g.fill();
+};
+// Opened by a person, it plays by itself. Filmed, somebody else turns the handle.
+if (!/film/.test(location.hash)) { const t0 = performance.now(), go = (t) => { frame(Math.floor((t - t0) / 1000 * FPS) % FRAMES); requestAnimationFrame(go); }; requestAnimationFrame(go); }
+</script>
