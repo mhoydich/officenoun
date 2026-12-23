@@ -78,6 +78,44 @@ export default [
   { at: "16:42", reel: 23, on: "2026-12-23" },
   { at: "16:48", reel: 24, on: "2026-12-23" },
   { at: "16:54", reel: 25, on: "2026-12-23" },
-  { at: "17:00", reel: 20, on: "2026-12-23" }, /* holding the space for tonight's show */
+  { at: "17:00", reel: 26, on: "2026-12-23" }, /* everybody gets fifteen seconds, all of them. twelve reels, an hour and twelve minutes */
+  { at: "17:06", reel: 27, on: "2026-12-23" },
+  { at: "17:12", reel: 28, on: "2026-12-23" },
+  { at: "17:18", reel: 29, on: "2026-12-23" },
+  { at: "17:24", reel: 30, on: "2026-12-23" },
+  { at: "17:30", reel: 31, on: "2026-12-23" },
+  { at: "17:36", reel: 32, on: "2026-12-23" },
+  { at: "17:42", reel: 33, on: "2026-12-23" },
+  { at: "17:48", reel: 34, on: "2026-12-23" },
+  { at: "17:54", reel: 35, on: "2026-12-23" },
+  { at: "18:00", reel: 36, on: "2026-12-23" },
+  { at: "18:06", reel: 37, on: "2026-12-23" },
+  { at: "18:12", reel: 9, on: "2026-12-23" }, /* the art hour, while the stage gets swept */
+  { at: "19:00", reel: 26, on: "2026-12-23" }, /* everybody, again */
+  { at: "19:06", reel: 27, on: "2026-12-23" },
+  { at: "19:12", reel: 28, on: "2026-12-23" },
+  { at: "19:18", reel: 29, on: "2026-12-23" },
+  { at: "19:24", reel: 30, on: "2026-12-23" },
+  { at: "19:30", reel: 31, on: "2026-12-23" },
+  { at: "19:36", reel: 32, on: "2026-12-23" },
+  { at: "19:42", reel: 33, on: "2026-12-23" },
+  { at: "19:48", reel: 34, on: "2026-12-23" },
+  { at: "19:54", reel: 35, on: "2026-12-23" },
+  { at: "20:00", reel: 36, on: "2026-12-23" },
+  { at: "20:06", reel: 37, on: "2026-12-23" },
+  { at: "20:12", reel: 9, on: "2026-12-23" }, /* the art hour */
+  { at: "21:00", reel: 26, on: "2026-12-23" }, /* and once more, for the late crowd */
+  { at: "21:06", reel: 27, on: "2026-12-23" },
+  { at: "21:12", reel: 28, on: "2026-12-23" },
+  { at: "21:18", reel: 29, on: "2026-12-23" },
+  { at: "21:24", reel: 30, on: "2026-12-23" },
+  { at: "21:30", reel: 31, on: "2026-12-23" },
+  { at: "21:36", reel: 32, on: "2026-12-23" },
+  { at: "21:42", reel: 33, on: "2026-12-23" },
+  { at: "21:48", reel: 34, on: "2026-12-23" },
+  { at: "21:54", reel: 35, on: "2026-12-23" },
+  { at: "22:00", reel: 36, on: "2026-12-23" },
+  { at: "22:06", reel: 37, on: "2026-12-23" },
+  { at: "22:12", reel: 9, on: "2026-12-23" }, /* the art hour, through to the morning */
   { at: "00:00", reel: 9, on: "2026-12-24" }, /* was the boxed lunch show. put 7 back once the wallet is sending again */
 ];
