@@ -325,6 +325,30 @@ def audit():
     z = 10.4; gy = 1516; s += [im(h, b, g, x - 16 * z, gy - 32 * z, z) for h, b, g, x in (('void' if False else 'lint', 'red', 'black', 440), ('pillow', 'gold', 'red', 800), ('cloud', 'computerblue', 'black', 1160))] + [R(260, gy, 1080, 6, INK), T(800, gy + 70, 'the three who were hiding', 46, 500, '#5a4a3a', 'middle', sp=-1.2)]
     s += [R(0, 1796, W, 204, INK), T(60, 1886, 'nobody had counted us before.', 84, 700, CREAM, sp=-3.4), T(60, 1954, "we've asked the three to come out.", 50, 500, LB, sp=-1.2), sig(1540, 1954, SUN, 44)]
     return svg(''.join(s), W, H)
+def check():
+    """a guest check, for lunch"""
+    G, L = '#1c7a68', '#8cc7b8'; s = [YT, R(0, 0, W, H, '#ff9fb0'), '<g transform="rotate(-2 800 900)">', R(256, 110, 1120, 1600, '#d9607a'), R(230, 84, 1120, 1600, '#eaf7ef')]
+    s += [R(230, 84, 1120, 26, G)] + [O(262 + i * 58.6, 97, 9, '#ff9fb0') for i in range(19)]
+    s += [T(790, 262, 'guest check', 132, 700, G, 'middle', sp=-5.4), R(290, 304, 1000, 5, G)]
+    for i, (k, v) in enumerate((('table', 'athens'), ('server', 'the stapler'))): s += [T(290 + i * 500, 372, k, 40, 700, G, sp=-.8), Y((410, 940)[i], 378, v, 74, '#1b3fa0'), R(290 + i * 520, 394, 480, 4, L)]
+    rows = (('1', 'greek salad'), ('1', 'lemon soup'), ('1', 'bread, still warm'), ('1', 'orange'))
+    for i in range(9): s.append(R(290, 520 + i * 102, 1000, 4, L))
+    s += [R(400, 418, 4, 920, L), R(1130, 418, 4, 920, L)]
+    for i, (n, v) in enumerate(rows): s += [Y(324, 508 + i * 102, n, 92, '#1b3fa0'), Y(440, 508 + i * 102, v, 92, '#1b3fa0'), Y(1170, 508 + i * 102, '0', 92, '#1b3fa0')]
+    s += [Y(440, 508 + 5 * 102, 'one of one', 92, RED), T(290, 1420, 'total', 64, 700, G, sp=-2), Y(1130, 1424, 'free', 120, RED), R(290, 1452, 1000, 5, G), T(790, 1540, 'the kitchen opens at 7:13 this evening,', 44, 500, G, 'middle', sp=-1.1), T(790, 1596, 'athens time. it goes to your wallet then.', 44, 500, G, 'middle', sp=-1.1), '</g>']
+    z = 9.2; s += [R(0, 1846, W, 154, INK), im('chefhat', 'red', 'black', 1262, 1846 - 32 * z + 4, z), T(60, 1944, 'thank you, come again.', 76, 700, CREAM, sp=-3), sig(1200 if False else 1540, 1944, SUN, 46)]
+    return svg(''.join(s), W, H)
+
+def apple():
+    """christmas eve apples"""
+    s = [R(0, 0, W, H, RED)] + [f'<path d="M800 1010L{800+1700*math.cos(t):.0f} {1010+1700*math.sin(t):.0f}L{800+1700*math.cos(t+.105):.0f} {1010+1700*math.sin(t+.105):.0f}Z" fill="#d63c22"/>' for t in [q * math.pi / 15 for q in range(30)]]
+    s += [zh(56, 250, '您说得对。', 226, 900, CREAM, sp=-6), T(1190, 156, "you're right.", 62, 700, SUN, sp=-2.2), T(1190, 232, 'it should be', 62, 700, SUN, sp=-2.2), T(1190, 308, 'an apple.', 62, 700, SUN, sp=-2.2)]
+    s += [f'<ellipse cx="800" cy="1580" rx="420" ry="44" fill="#8f1a08"/>']
+    s += ['<path d="M800 800C700 700 420 690 380 980C346 1230 520 1560 690 1570C740 1572 770 1546 800 1546C830 1546 860 1572 910 1570C1080 1560 1254 1230 1220 980C1180 690 900 700 800 800Z" fill="#e8b81f" opacity="0"/>', '<path d="M800 800C700 700 420 690 380 980C346 1230 520 1560 690 1570C740 1572 770 1546 800 1546C830 1546 860 1572 910 1570C1080 1560 1254 1230 1220 980C1180 690 900 700 800 800Z" fill="#ffb81f"/>', '<path d="M800 800C700 700 420 690 380 980C346 1230 520 1560 690 1570C560 1500 450 1240 480 1020C506 850 640 770 800 800Z" fill="#ffd36b"/>', '<path d="M800 812C790 740 806 660 860 600" fill="none" stroke="#5a2a12" stroke-width="30" stroke-linecap="round"/>', '<path d="M846 690C900 570 1060 540 1160 600C1110 720 960 770 846 690Z" fill="#1c7a68"/>', '<path d="M846 690C940 670 1050 630 1160 600" fill="none" stroke="#79d3bd" stroke-width="8"/>', '<ellipse cx="800" cy="812" rx="110" ry="26" fill="#d9940f"/>']
+    s += [zh(800, 1240, '平安', 300, 900, RED, 'middle', sp=-4), zh(800, 1420, '果', 0, 900, RED, 'middle') if False else '']
+    z = 10.8; s += [R(0, 1700, W, 300, INK), im('panda', 'red', 'black', 60, 1700 - 32 * z + 4, z), im('cherry', 'green', 'black', 1600 - 60 - 32 * z, 1700 - 32 * z + 4, z)]
+    s += [zh(60, 1826, '平安夜是明天，先给您留一个。', 84, 900, CREAM), T(60, 1930, "christmas eve is tomorrow. we've put one aside for you.", 50, 500, LB, sp=-1.3), sig(1540, 1930, SUN, 44)]
+    return svg(''.join(s), W, H)
 PICN = '206'
 if __name__ == '__main__':
     shoot([(globals()[sys.argv[1]](), W, H, '/tmp/cl.png')]); Image.open('/tmp/cl.png').convert('RGB').quantize(int(sys.argv[3]) if len(sys.argv) > 3 else 230, dither=0).save(sys.argv[2])
