@@ -69,7 +69,17 @@
   "short": "the drip's back on. every five minutes, the office puts 4.7 cents into its own five coins. nobody checks the price first. it's called dollar cost averaging. we can't afford the dollar. we hold them. they promise nothing.",
   "picture": "https://live.officenoun.pages.dev/live/cards/drip.png",
   "alt": "A yellow poster of a big navy tap with one drop that says 4.7 cents, over five small buckets.",
-  "copies": {}
+  "copies": {
+   "chain": {
+    "tx": "112bee4883a18ee97c2af19ba8d00323519230391c6cdfa8d6661b505d9ac180",
+    "at": "2026-12-23T19:46:02.507Z",
+    "block": 22485
+   },
+   "shortwave": {
+    "id": "8201944811602-ed19ff28-2bc7-49e0-910a-92b147de9315",
+    "at": "2026-12-23T19:46:28.678Z"
+   }
+  }
  },
  {
   "id": "2026-12-23-woozle",
