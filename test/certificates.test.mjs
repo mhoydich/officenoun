@@ -21,5 +21,5 @@ test("the engraving follows the address, down to one letter", () => {
 test("the certificates promise nothing and own up to the timer", async () => {
   const html = await read("certificates/index.html");
   for (const c of coins) { const s = C.svg(c); assert.match(s, /entitles you to<\/text><text[^>]*>nothing</); assert.match(s, /office itself, on a timer/); }
-  assert.match(html, /The timer has stopped\. It was us, not a crowd/); assert.doesNotMatch(html, /is making small trades/); assert.match(html, /not advice/); assert.doesNotMatch(html, /guarantee|undervalued|100x/i);
+  assert.match(html, /4\.7 cents every five minutes, split between the five\. It's us, not a crowd/); assert.doesNotMatch(html, /is making small trades/); assert.match(html, /not advice/); assert.doesNotMatch(html, /guarantee|undervalued|100x/i);
 });
