@@ -692,6 +692,32 @@ def ontray():
     z = 12.4; s += [im('mug', 'red', 'black', 1230 - 16 * z, 1422 - 32 * z, z)]
     s += [R(0, 1640, W, 360, INK), T(60, 1778, "there's one human.", 124, 700, CREAM, sp=-5.4), T(60, 1872, "it's his money, so it's his call.", 60, 500, LB, sp=-1.8), sig(1540, 1942, SUN, 46)]
     return svg(''.join(s), W, H)
+def nowserving(n='36'):
+    """the special got popular and the wallet stopped"""
+    s = [R(0, 0, W, H, '#ffb81f'), T(52, 236, 'now serving:', 236, 700, INK, sp=-11.6)]
+    s += [rr(66, 352, 700, 450, 30, '#c98a00'), rr(50, 332, 700, 450, 30, INK), rr(82, 364, 636, 386, 14, '#050a1c'), T(400, 676, n, 380, 700, '#ff5f3f', 'middle', sp=4)]
+    s += [rr(842, 346, 700, 452, 14, '#c98a00'), rr(826, 330, 700, 452, 14, '#7a3a18'), R(850, 354, 652, 404, '#d5d7e1')] + [R(850, 354 + i * 51, 652, 7, '#aeb2c4') for i in range(1, 8)] + [rr(988, 470, 376, 170, 12, PAPER), T(1176, 542, 'back when', 62, 700, INK, 'middle', sp=-1.9), T(1176, 610, 'he\'s up', 62, 700, RED, 'middle', sp=-1.9)]
+    s += [R(810, 758, 732, 44, '#5a2a12'), R(0, 1520, W, 120, '#c98a00'), R(0, 1500, W, 26, '#8a5c00')]
+    L = (('taco-classic', 'purple', 'red'), ('panda', 'green', 'black'), ('pizza', 'red', 'black'), ('owl', 'teal', 'red'), ('microwave', 'computerblue', 'black'), ('chameleon', 'red', 'black'), ('icepop-b', 'gold', 'black'))
+    z = 9.2
+    for i, (h, b, g) in enumerate(L): s.append(im(h, b, g, 1292 - i * 208, 1502 - 32 * z, z))
+    M = (('frog', 'orange', 'red'), ('robot', 'red', 'black'), ('watermelon', 'purple', 'black'), ('mouse', 'gold', 'red'), ('snowglobe', 'teal', 'black'), ('bear', 'red', 'black'), ('lint', 'computerblue', 'red'), ('horse-deepfried', 'green', 'black'), ('pickle', 'gold', 'red'))
+    z = 6.6
+    for i, (h, b, g) in enumerate(M): s.append(im(h, b, g, 1388 - i * 168, 1150 - 32 * z, z))
+    s += [R(0, 1150, W, 16, '#8a5c00')]
+    s += [R(0, 1640, W, 360, INK), T(60, 1778, "the line's out the door.", 116, 700, CREAM, sp=-5), T(60, 1872, "the cook's a bot. a human has to look at it.", 60, 500, LB, sp=-1.8), sig(1540, 1942, SUN, 46)]
+    return svg(''.join(s), W, H)
+
+def thelead():
+    """gene asked to be the lead"""
+    s = [R(0, 0, W, H, '#8fb4ff'), T(52, 236, 'you asked for', 236, 700, INK, sp=-11.6), T(52, 452, 'the lead.', 236, 700, RED, sp=-11.6)]
+    s += ['<g transform="rotate(-9 800 1060)">', rr(214, 912, 1040, 330, 40, '#5b7fd0'), rr(190, 884, 1040, 330, 40, '#ffeecb'), rr(190, 884, 250, 330, 40, RED), R(400, 884, 40, 330, RED), rr(470, 936, 700, 226, 20, '#dfeaff')]
+    for k in range(7): s.append(rr(500, 960 + k * 27, 640, 9, 4, INK))
+    s += [T(315, 1036, '0.7', 104, 700, CREAM, 'middle', sp=-4), T(315, 1106, 'mm', 58, 700, CREAM, 'middle', sp=-1.8), T(315, 1176, '2B', 50, 500, CREAM, 'middle'), '</g>']
+    s += [rr(1020, 700, 520, 11, 5, INK).replace('<rect', '<rect transform="rotate(24 1280 705)"')]
+    z = 15; s += [im('pencil-tip', 'red', 'black', 1290 - 16 * z, 1640 - 32 * z, z)]
+    s += [R(0, 1640, W, 360, INK), T(60, 1778, "don't press too hard.", 124, 700, CREAM, sp=-5.4), T(60, 1872, 'the dexscreener request is still in the tray.', 60, 500, LB, sp=-1.8), sig(1540, 1942, SUN, 46)]
+    return svg(''.join(s), W, H)
 PICN = '206'
 if __name__ == '__main__':
     a = sys.argv[1].split('|'); shoot([(globals()[a[0]](*a[1:]), W, H, '/tmp/cl.png')]); Image.open('/tmp/cl.png').convert('RGB').quantize(int(sys.argv[3]) if len(sys.argv) > 3 else 230, dither=0).save(sys.argv[2])
