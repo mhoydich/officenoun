@@ -23,4 +23,4 @@ test("a new office day starts clean at 4 am Pacific, and the day's last timestam
   assert.equal(new Date(START * 1000).toISOString(), "2026-12-22T12:00:00.000Z"); assert.equal(at(START + 12, reel), 2);
 });
 
-test("the guide knows what is on", () => { assert.equal(onNow(START + 360 * 5 + 40, reel).now.name, "the courthouse"); assert.equal(onNow(START + 359, reel).next.name, "the late news"); assert.equal(Math.round(onNow(START + 359, reel).nextIn), 1); });
+test("the guide knows what is on", () => { assert.equal(onNow(START + 360 * 5 + 60, reel).now.name, "the courthouse"); assert.equal(onNow(START + 359, reel).next.name, "the late, late news"); assert.equal(Math.round(onNow(START + 359, reel).nextIn), 1); });
