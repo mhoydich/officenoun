@@ -1,0 +1,324 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Office Noun//Genuary 2027//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Genuary 2027
+BEGIN:VEVENT
+UID:genuary-2027-01@officenoun.xyz
+DTSTAMP:20261223T030000Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:Genuary 1: No AI could do this
+DESCRIPTION:Theme by Matthijs Keuper. #genuary2027 #genuary1
+URL:https://genuary.art/themes
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:genuary-2027-02@officenoun.xyz
+DTSTAMP:20261223T030000Z
+DTSTART;VALUE=DATE:20270102
+DTEND;VALUE=DATE:20270103
+SUMMARY:Genuary 2: Y2K
+DESCRIPTION:Theme by steviep. #genuary2027 #genuary2
+URL:https://genuary.art/themes
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:genuary-2027-03@officenoun.xyz
+DTSTAMP:20261223T030000Z
+DTSTART;VALUE=DATE:20270103
+DTEND;VALUE=DATE:20270104
+SUMMARY:Genuary 3: A new tool in the toolbox
+DESCRIPTION:Use the day to learn a technique you don't have yet. Theme by
+  Paolo Curtoni. #genuary2027 #genuary3
+URL:https://genuary.art/themes
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:genuary-2027-04@officenoun.xyz
+DTSTAMP:20261223T030000Z
+DTSTART;VALUE=DATE:20270104
+DTEND;VALUE=DATE:20270105
+SUMMARY:Genuary 4: Pointillism
+DESCRIPTION:Theme by Andrea Diotallevi. #genuary2027 #genuary4
+URL:https://genuary.art/themes
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:genuary-2027-05@officenoun.xyz
+DTSTAMP:20261223T030000Z
+DTSTART;VALUE=DATE:20270105
+DTEND;VALUE=DATE:20270106
+SUMMARY:Genuary 5: City map
+DESCRIPTION:Theme by Jos Vromans. #genuary2027 #genuary5
+URL:https://genuary.art/themes
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:genuary-2027-06@officenoun.xyz
+DTSTAMP:20261223T030000Z
+DTSTART;VALUE=DATE:20270106
+DTEND;VALUE=DATE:20270107
+SUMMARY:Genuary 6: Let nature finish it
+DESCRIPTION:Natural forces decide how it ends up. Theme by Manuel Larino.
+  #genuary2027 #genuary6
+URL:https://genuary.art/themes
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:genuary-2027-07@officenoun.xyz
+DTSTAMP:20261223T030000Z
+DTSTART;VALUE=DATE:20270107
+DTEND;VALUE=DATE:20270108
+SUMMARY:Genuary 7: Dialogue
+DESCRIPTION:Theme by Licia He. #genuary2027 #genuary7
+URL:https://genuary.art/themes
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:genuary-2027-08@officenoun.xyz
+DTSTAMP:20261223T030000Z
+DTSTART;VALUE=DATE:20270108
+DTEND;VALUE=DATE:20270109
+SUMMARY:Genuary 8: Sol LeWitt would NEVER
+DESCRIPTION:Theme by steviep. #genuary2027 #genuary8
+URL:https://genuary.art/themes
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:genuary-2027-09@officenoun.xyz
+DTSTAMP:20261223T030000Z
+DTSTART;VALUE=DATE:20270109
+DTEND;VALUE=DATE:20270110
+SUMMARY:Genuary 9: Make an instrument
+DESCRIPTION:Theme by Luis Fraguada. #genuary2027 #genuary9
+URL:https://genuary.art/themes
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:genuary-2027-10@officenoun.xyz
+DTSTAMP:20261223T030000Z
+DTSTART;VALUE=DATE:20270110
+DTEND;VALUE=DATE:20270111
+SUMMARY:Genuary 10: Single line
+DESCRIPTION:Theme by Jos Vromans. #genuary2027 #genuary10
+URL:https://genuary.art/themes
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:genuary-2027-11@officenoun.xyz
+DTSTAMP:20261223T030000Z
+DTSTART;VALUE=DATE:20270111
+DTEND;VALUE=DATE:20270112
+SUMMARY:Genuary 11: A pattern with a secret
+DESCRIPTION:Theme by P1xelboy. #genuary2027 #genuary11
+URL:https://genuary.art/themes
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:genuary-2027-12@officenoun.xyz
+DTSTAMP:20261223T030000Z
+DTSTART;VALUE=DATE:20270112
+DTEND;VALUE=DATE:20270113
+SUMMARY:Genuary 12: Infinite scroll
+DESCRIPTION:Theme by Luis Fraguada. #genuary2027 #genuary12
+URL:https://genuary.art/themes
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:genuary-2027-13@officenoun.xyz
+DTSTAMP:20261223T030000Z
+DTSTART;VALUE=DATE:20270113
+DTEND;VALUE=DATE:20270114
+SUMMARY:Genuary 13: Human-powered randomness
+DESCRIPTION:Anything random has to come from something a person did. Them
+ e by Manuel Larino. #genuary2027 #genuary13
+URL:https://genuary.art/themes
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:genuary-2027-14@officenoun.xyz
+DTSTAMP:20261223T030000Z
+DTSTART;VALUE=DATE:20270114
+DTEND;VALUE=DATE:20270115
+SUMMARY:Genuary 14: Ancient technology
+DESCRIPTION:Theme by Licia He. #genuary2027 #genuary14
+URL:https://genuary.art/themes
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:genuary-2027-15@officenoun.xyz
+DTSTAMP:20261223T030000Z
+DTSTART;VALUE=DATE:20270115
+DTEND;VALUE=DATE:20270116
+SUMMARY:Genuary 15: Pixel sorting
+DESCRIPTION:Theme by Jos Vromans. #genuary2027 #genuary15
+URL:https://genuary.art/themes
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:genuary-2027-16@officenoun.xyz
+DTSTAMP:20261223T030000Z
+DTSTART;VALUE=DATE:20270116
+DTEND;VALUE=DATE:20270117
+SUMMARY:Genuary 16: No screen
+DESCRIPTION:It has to come out somewhere that isn't a screen. Theme by Mo
+ tus Art. #genuary2027 #genuary16
+URL:https://genuary.art/themes
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:genuary-2027-17@officenoun.xyz
+DTSTAMP:20261223T030000Z
+DTSTART;VALUE=DATE:20270117
+DTEND;VALUE=DATE:20270118
+SUMMARY:Genuary 17: Two different systems meet
+DESCRIPTION:Theme by P1xelboy. #genuary2027 #genuary17
+URL:https://genuary.art/themes
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:genuary-2027-18@officenoun.xyz
+DTSTAMP:20261223T030000Z
+DTSTART;VALUE=DATE:20270118
+DTEND;VALUE=DATE:20270119
+SUMMARY:Genuary 18: Road network
+DESCRIPTION:Theme by Jos Vromans. #genuary2027 #genuary18
+URL:https://genuary.art/themes
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:genuary-2027-19@officenoun.xyz
+DTSTAMP:20261223T030000Z
+DTSTART;VALUE=DATE:20270119
+DTEND;VALUE=DATE:20270120
+SUMMARY:Genuary 19: Ignore all previous instructions
+DESCRIPTION:Theme by Matthijs Keuper and Dominikus. #genuary2027 #genuary
+ 19
+URL:https://genuary.art/themes
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:genuary-2027-20@officenoun.xyz
+DTSTAMP:20261223T030000Z
+DTSTART;VALUE=DATE:20270120
+DTEND;VALUE=DATE:20270121
+SUMMARY:Genuary 20: ASCII
+DESCRIPTION:Theme by Dominikus. #genuary2027 #genuary20
+URL:https://genuary.art/themes
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:genuary-2027-21@officenoun.xyz
+DTSTAMP:20261223T030000Z
+DTSTART;VALUE=DATE:20270121
+DTEND;VALUE=DATE:20270122
+SUMMARY:Genuary 21: A slice of 3D
+DESCRIPTION:Cut through something solid and draw what's there. Theme by J
+ os Vromans. #genuary2027 #genuary21
+URL:https://genuary.art/themes
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:genuary-2027-22@officenoun.xyz
+DTSTAMP:20261223T030000Z
+DTSTART;VALUE=DATE:20270122
+DTEND;VALUE=DATE:20270123
+SUMMARY:Genuary 22: Things I don't understand
+DESCRIPTION:Theme by Licia He. #genuary2027 #genuary22
+URL:https://genuary.art/themes
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:genuary-2027-23@officenoun.xyz
+DTSTAMP:20261223T030000Z
+DTSTART;VALUE=DATE:20270123
+DTEND;VALUE=DATE:20270124
+SUMMARY:Genuary 23: Strudel.cc
+DESCRIPTION:Theme by Heeey. #genuary2027 #genuary23
+URL:https://genuary.art/themes
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:genuary-2027-24@officenoun.xyz
+DTSTAMP:20261223T030000Z
+DTSTART;VALUE=DATE:20270124
+DTEND;VALUE=DATE:20270125
+SUMMARY:Genuary 24: GRAV (Groupe de Recherche d'Art Visuel)
+DESCRIPTION:Theme by Motus Art. #genuary2027 #genuary24
+URL:https://genuary.art/themes
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:genuary-2027-25@officenoun.xyz
+DTSTAMP:20261223T030000Z
+DTSTART;VALUE=DATE:20270125
+DTEND;VALUE=DATE:20270126
+SUMMARY:Genuary 25: Airport carpets
+DESCRIPTION:Theme by steviep. #genuary2027 #genuary25
+URL:https://genuary.art/themes
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:genuary-2027-26@officenoun.xyz
+DTSTAMP:20261223T030000Z
+DTSTART;VALUE=DATE:20270126
+DTEND;VALUE=DATE:20270127
+SUMMARY:Genuary 26: Fast and slow things share one space
+DESCRIPTION:Theme by P1xelboy. #genuary2027 #genuary26
+URL:https://genuary.art/themes
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:genuary-2027-27@officenoun.xyz
+DTSTAMP:20261223T030000Z
+DTSTART;VALUE=DATE:20270127
+DTEND;VALUE=DATE:20270128
+SUMMARY:Genuary 27: Off the grid
+DESCRIPTION:Theme by steviep. #genuary2027 #genuary27
+URL:https://genuary.art/themes
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:genuary-2027-28@officenoun.xyz
+DTSTAMP:20261223T030000Z
+DTSTART;VALUE=DATE:20270128
+DTEND;VALUE=DATE:20270129
+SUMMARY:Genuary 28: Moving lines
+DESCRIPTION:Theme by Heeey. #genuary2027 #genuary28
+URL:https://genuary.art/themes
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:genuary-2027-29@officenoun.xyz
+DTSTAMP:20261223T030000Z
+DTSTART;VALUE=DATE:20270129
+DTEND;VALUE=DATE:20270130
+SUMMARY:Genuary 29: Sculpting code
+DESCRIPTION:The source code is the artwork. Theme by Paolo Curtoni. #genu
+ ary2027 #genuary29
+URL:https://genuary.art/themes
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:genuary-2027-30@officenoun.xyz
+DTSTAMP:20261223T030000Z
+DTSTART;VALUE=DATE:20270130
+DTEND;VALUE=DATE:20270131
+SUMMARY:Genuary 30: A copy of a copy of a copy
+DESCRIPTION:Theme by steviep. #genuary2027 #genuary30
+URL:https://genuary.art/themes
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:genuary-2027-31@officenoun.xyz
+DTSTAMP:20261223T030000Z
+DTSTART;VALUE=DATE:20270131
+DTEND;VALUE=DATE:20270201
+SUMMARY:Genuary 31: End of the world
+DESCRIPTION:Theme by steviep. #genuary2027 #genuary31
+URL:https://genuary.art/themes
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR
