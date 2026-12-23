@@ -521,6 +521,30 @@ def safety():
     x, y = cells[3][:2]; s += [R(x + 190, y + 70, 370, 376, '#5a2a12'), R(x + 212, y + 92, 326, 332, '#d5d7e1'), im('orangutan', 'green', 'red', x + 375 - 16 * 10, y + 424 - 320, 10)]
     s += [R(0, 1716, W, 284, INK), T(56, 1838, 'a memecoin we made.', 96, 700, CREAM, sp=-3.9), T(56, 1926, "nobody can tell you where it lands, us included.", 56, 500, LB, sp=-1.7), sig(1544, 1926, SUN, 46)]
     return svg(''.join(s), W, H)
+def ampcard(n='24'):
+    """amp is on line 24"""
+    s = [R(0, 0, W, H, '#79d3bd'), T(52, 236, 'this one goes', 236, 700, INK, sp=-11.6), T(52, 452, 'to ' + n + '.', 236, 700, RED, sp=-11.6)]
+    x, y, w, h = 110, 560, 1380, 1000
+    s += [rr(x + 20, y + 26, w, h, 40, '#3d9c86'), rr(x, y, w, h, 40, '#2a1409'), rr(x + 22, y + 22, w - 44, h - 44, 26, '#43200e'), rr(x + 60, y + 330, w - 120, h - 400, 16, '#e8c98d')]
+    for i in range(0, 1260, 20): s.append(f'<path d="M{x+60+i} {y+330}v{h-400}" stroke="#c9a463" stroke-width="5"/>')
+    for i in range(0, 600, 20): s.append(f'<path d="M{x+60} {y+330+i}h{w-120}" stroke="#c9a463" stroke-width="5"/>')
+    s += [rr(x + 60, y + 60, w - 120, 236, 14, '#dd8a50'), rr(x + 60, y + 60, w - 120, 236, 14, '#ffb81f')]
+    for k, lab in enumerate(('bass', 'treble', 'moon')):
+        cx = x + 190 + k * 210; s += [O(cx, y + 162, 62, INK), O(cx, y + 156, 50, '#33488f'), f'<path d="M{cx} {y+156}L{cx + 40*math.sin(-.9+k*.8):.0f} {y + 156 - 40*math.cos(-.9+k*.8):.0f}" stroke="{CREAM}" stroke-width="11" stroke-linecap="round"/>', T(cx, y + 274, lab, 40, 700, INK, 'middle', sp=-1)]
+    cx = x + 1060; s += [O(cx, y + 176, 124, INK), O(cx, y + 168, 104, RED), f'<path d="M{cx} {y+168}L{cx+70} {y+112}" stroke="{CREAM}" stroke-width="17" stroke-linecap="round"/>', T(cx + 168, y + 116, n, 78, 700, INK, 'middle', sp=-3), T(cx - 176, y + 270, '0', 50, 700, INK, 'middle')]
+    z = 15; s += [im('boombox', 'red', 'black', 800 - 16 * z, y + h - 70 - 32 * z, z)]
+    s += [R(0, 1600, W, 400, INK), T(60, 1744, "you're on line " + n + '.', 124, 700, CREAM, sp=-5.4), T(60, 1842, 'delivered. the whole floor heard it.', 60, 500, LB, sp=-1.8), sig(1540, 1930, SUN, 46)]
+    return svg(''.join(s), W, H)
+
+def shrimp(n='23'):
+    """dookie shrimp is on line 23"""
+    s = [YT, R(0, 0, W, H, '#ffeecb'), T(52, 236, 'order ' + n + ':', 236, 700, INK, sp=-11.6), T(52, 452, 'one shrimp.', 236, 700, RED, sp=-11.6)]
+    s += [R(0, 1330, W, 670, '#1c7a68')] + [R(i * 100, 1330 + (j % 3) * 0 + j * 100, 100, 100, '#176756') for j in range(3) for i in range(16) if (i + j) % 2]
+    s += [f'<ellipse cx="800" cy="1420" rx="640" ry="122" fill="#0f4a3e"/><ellipse cx="800" cy="1398" rx="640" ry="122" fill="#8fb4ff"/><ellipse cx="800" cy="1392" rx="600" ry="106" fill="{PAPER}"/><ellipse cx="800" cy="1388" rx="430" ry="68" fill="#e3e9f7"/>']
+    z = 25; s += [im('shrimp-tempura', 'gold', 'red', 800 - 16 * z, 1404 - 32 * z, z)]
+    for k in range(3): s.append(f'<path d="M{1240+k*70} 1190q-30 -40 0 -80t0 -80" fill="none" stroke="#e3c793" stroke-width="15" stroke-linecap="round"/>')
+    s += [R(0, 1630, W, 370, INK), T(60, 1768, 'delivered hot.', 124, 700, CREAM, sp=-5.4), T(60, 1862, 'it came with a noun, a moon and two cents.', 60, 500, LB, sp=-1.8), sig(1540, 1938, SUN, 46)]
+    return svg(''.join(s), W, H)
 PICN = '206'
 if __name__ == '__main__':
     shoot([(globals()[sys.argv[1]](), W, H, '/tmp/cl.png')]); Image.open('/tmp/cl.png').convert('RGB').quantize(int(sys.argv[3]) if len(sys.argv) > 3 else 230, dither=0).save(sys.argv[2])
