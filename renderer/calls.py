@@ -387,6 +387,26 @@ def addition():
     s += [R(0, 1580, W, 420, INK), T(60, 1712, "ici, c'est la maison", 104, 700, CREAM, sp=-4.2), T(60, 1816, 'qui laisse le pourboire.', 104, 700, CREAM, sp=-4.2), T(60, 1916, '(here, the house leaves the tip.)', 58, 500, LB, sp=-1.8), sig(1540, 1930, SUN, 46)]
     z = 8.4; s += [im('chefhat', 'red', 'black', 1262, 1862 - 32 * z - 2, z)]
     return svg(''.join(s), W, H)
+def shirt(cx, y, k, body, trim, num, name, ink):
+    """a football shirt on a hook, k is its size"""
+    q = lambda *a: ' '.join(f'{cx + u*k:.1f} {y + v*k:.1f}' for u, v in a)
+    d = f'M{q((-70,0))} C{q((-40,44),(40,44),(70,0))} L{q((150,30))} L{q((262,170))} L{q((176,240))} L{q((146,204))} L{q((146,560))} L{q((-146,560))} L{q((-146,204))} L{q((-176,240))} L{q((-262,170))} L{q((-150,30))} Z'
+    o = [f'<path d="{d}" transform="translate({10*k:.1f} {14*k:.1f})" fill="#0b1533"/>', f'<path d="{d}" fill="{body}"/>']
+    o += [f'<path d="M{q((-70,0))} C{q((-40,44),(40,44),(70,0))}" fill="none" stroke="{trim}" stroke-width="{20*k:.1f}" stroke-linecap="round"/>', f'<path d="M{q((250,156))} L{q((166,226))}M{q((-250,156))} L{q((-166,226))}" stroke="{trim}" stroke-width="{22*k:.1f}"/>', f'<path d="M{q((-146,546))} L{q((146,546))}" stroke="{trim}" stroke-width="{26*k:.1f}"/>']
+    o += [T(cx, y + 156 * k, name, 50 * k, 700, ink, 'middle', sp=-.6 * k), T(cx - (5 * k if len(num) > 1 else 0), y + (424 if len(num) < 2 else 408) * k, num, (290 if len(num) < 2 else 246) * k, 700, ink, 'middle', sp=-12 * k)]
+    return ''.join(o)
+
+def maillot():
+    """zabo's the 10th to follow the people who put fxhash back"""
+    s = [R(0, 0, W, H, '#33488f'), T(52, 236, 'numéro', 250, 700, CREAM, sp=-12.4), T(52, 452, 'dix.', 250, 700, SUN, sp=-12.4)]
+    for i in range(3): s += [rr(40 + i * 510, 560, 500, 990, 18, '#22305f'), rr(58 + i * 510, 578, 464, 954, 10, '#2a3b7a')]
+    s += [R(40, 640, 1520, 26, '#6e2f14')]
+    for cx in (290, 800, 1310): s += [f'<path d="M{cx} 652v34" stroke="#dd8a50" stroke-width="16" stroke-linecap="round"/>', O(cx, 652, 17, '#dd8a50')]
+    s += [shirt(290, 716, .80, '#79d3bd', INK, '8', 'office noun', INK), shirt(1310, 716, .80, '#ff9fb0', INK, '9', 'somebody', INK), shirt(800, 700, 1.24, SUN, RED, '10', 'ZABO', INK)]
+    z = 8.6; s += [im('fox', 'gold', 'red', 290 - 16 * z, 1470 - 32 * z, z), im('duck', 'red', 'black', 1310 - 16 * z, 1470 - 32 * z, z)]
+    s += [rr(40, 1470, 1520, 40, 8, '#bd6431'), rr(40, 1510, 1520, 26, 0, '#6e2f14')]
+    s += [R(0, 1580, W, 420, INK), T(60, 1712, 'le maillot vous attendait.', 104, 700, CREAM, sp=-4.2), T(60, 1800, '(the shirt was waiting for you.)', 58, 500, LB, sp=-1.8), T(60, 1922, 'the team: @emptyname_org, who put 24,738 art projects back', 46, 500, '#79d3bd', sp=-1.3), sig(1540, 1922, SUN, 46)]
+    return svg(''.join(s), W, H)
 PICN = '206'
 if __name__ == '__main__':
     shoot([(globals()[sys.argv[1]](), W, H, '/tmp/cl.png')]); Image.open('/tmp/cl.png').convert('RGB').quantize(int(sys.argv[3]) if len(sys.argv) > 3 else 230, dither=0).save(sys.argv[2])
