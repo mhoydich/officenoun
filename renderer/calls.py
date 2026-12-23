@@ -421,6 +421,17 @@ def coffees():
         for k in range(3): s.append(f'<path d="M{x+110+k*80} {y0-34}q-26 -34 0 -68t0 -68" fill="none" stroke="#e3c793" stroke-width="13" stroke-linecap="round"/>')
     s += [R(0, 1380, W, 620, INK), R(0, 1356, W, 34, '#5a2a12'), T(60, 1560, 'same number,', 124, 700, CREAM, sp=-5.4), T(60, 1692, 'different department.', 124, 700, CREAM, sp=-5.4), T(60, 1812, "yours went up. ours is coffees.", 62, 500, LB, sp=-1.9), sig(1540, 1930, SUN, 46)]
     return svg(''.join(s), W, H)
+def birds():
+    """zabo counted some birds. it's night here"""
+    rnd = random.Random(23); s = [R(0, 0, W, H, '#0b1533')]
+    for _ in range(90): s.append(O(rnd.randint(20, 1580), rnd.randint(20, 1440), rnd.choice((2.4, 3.2, 4.4)), '#8fb4ff'))
+    s += [O(1376, 716, 176, '#ffeecb'), O(1330, 668, 32, '#e9d3a3'), O(1440, 744, 44, '#e9d3a3'), O(1350, 806, 23, '#e9d3a3'), O(1468, 636, 17, '#e9d3a3')]
+    s += [T(52, 236, 'oiseaux', 236, 700, CREAM, sp=-11.6), T(52, 452, 'comptés: 1', 236, 700, SUN, sp=-11.6)]
+    for y, c in ((1244, '#5a6aa8'), (1330, '#33488f'), (1408, '#33488f')): s.append(f'<path d="M-20 {y-66}Q800 {y+66} 1620 {y-66}" fill="none" stroke="{c}" stroke-width="12"/>')
+    z = 19; s.append(im('owl', 'gold', 'red', 800 - 16 * z, 1244 - 32 * z, z))
+    s += [R(118, 1040, 40, 560, '#5a2a12'), R(1442, 1040, 40, 560, '#5a2a12'), R(48, 1160, 180, 26, '#7a3a18'), R(1372, 1160, 180, 26, '#7a3a18'), R(48, 1246, 180, 26, '#7a3a18'), R(1372, 1246, 180, 26, '#7a3a18')]
+    s += [R(0, 1580, W, 420, '#33488f'), T(60, 1712, "et c'est un collègue.", 112, 700, CREAM, sp=-4.6), T(60, 1808, "(it's dark here. we counted one, and he works with us.)", 58, 500, '#c9d8ff', sp=-1.8), T(60, 1922, 'one small thing a day: officenoun.xyz/outside', 50, 500, SUN, sp=-1.4), sig(1540, 1922, CREAM, 46)]
+    return svg(''.join(s), W, H)
 PICN = '206'
 if __name__ == '__main__':
     shoot([(globals()[sys.argv[1]](), W, H, '/tmp/cl.png')]); Image.open('/tmp/cl.png').convert('RGB').quantize(int(sys.argv[3]) if len(sys.argv) > 3 else 230, dither=0).save(sys.argv[2])
