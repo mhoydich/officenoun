@@ -874,6 +874,22 @@ def nightshift(now='137', at='7:00'):
     s += L(X(22, 58), Y(140), 1500, '10:58 pm', ('dinner is', 'free tonight')) + L(X(2, 22), Y(231), 1340, '2:22 am', ('the wallet stops.', '36 dinners out'), 'end') + L(X(3, 20), Y(145), 1340, '3:20 am', ('74 more people want', 'dinner, in 15 minutes')) + L(X(6, 39), Y(137), 1560, '6:39 am', ('gm',), 'end')
     s += [R(0, 1700, W, 300, CREAM), T(52, 1816, f'${now},000 at {at}. it does that.', 108, 700, INK, sp=-4.4), T(54, 1890, '$OFFICENOUN. a memecoin. we made it, we hold some, it promises nothing.', 46, 500, INK, sp=-1.2), T(54, 1956, '8eR2JE36nE1J4DDYJugm5yCE4nxEtkfkoS5eCmcg8UKu', 42, 600, RED, fam='Plex', sp=-1.4), sig(1560, 1956, INK, 40)]
     return svg(''.join(s), W, H)
+def served(n='128'):
+    """the shutter's up again. everybody who was waiting got theirs"""
+    s = [R(0, 0, W, H, '#ffb81f'), T(52, 236, 'now serving:', 236, 700, INK, sp=-11.6)]
+    s += [rr(66, 352, 700, 450, 30, '#c98a00'), rr(50, 332, 700, 450, 30, INK), rr(82, 364, 636, 386, 14, '#050a1c'), T(400, 652, n, 300, 700, '#5ed06a', 'middle', sp=-4)]
+    # the window, open. the cook's a microwave
+    s += [rr(842, 346, 700, 452, 14, '#c98a00'), rr(826, 330, 700, 452, 14, '#7a3a18'), R(850, 354, 652, 404, '#ffe3a3')] + [R(850, 354 + i * 13, 652, 9, '#d5d7e1' if i % 2 else '#aeb2c4') for i in range(4)] + [O(1176, 560, 190, '#fff1cf'), im('microwave', 'red', 'black', 1040, 758 - 272, 8.5)]
+    s += [R(810, 758, 732, 44, '#5a2a12')]
+    tray = lambda x, y, k: f'<g transform="translate({x} {y}) scale({k})"><rect x="-120" y="-20" width="240" height="36" rx="12" fill="#c9ccd9"/><rect x="-104" y="-36" width="96" height="24" rx="6" fill="#dd8a50"/><rect x="2" y="-36" width="50" height="24" rx="6" fill="#ffeecb"/><rect x="60" y="-36" width="44" height="24" rx="6" fill="#5ed06a"/></g>'
+    s += [tray(1420, 744, .62), tray(930, 744, .62)]
+    # two long tables, and nobody's covered by one
+    A = (('taco-classic', 'purple', 'red'), ('panda', 'green', 'black'), ('pizza', 'red', 'black'), ('owl', 'teal', 'red'), ('chameleon', 'red', 'black'), ('icepop-b', 'gold', 'black')); B = (('robot', 'red', 'black'), ('watermelon', 'purple', 'black'), ('mouse', 'gold', 'red'), ('snowglobe', 'teal', 'black'), ('bear', 'red', 'black'), ('pickle', 'gold', 'red'))
+    for y, L in ((1130, A), (1500, B)):
+        z = 6; s += [R(0, y, W, 34, '#96471f'), R(0, y + 34, W, 16, '#5a2a12')] + [R(x, y + 50, 26, 1640 - y - 50 if y > 1400 else 120, '#5a2a12') for x in (120, 787, 1454)]
+        s += [im(h, b, g, 14 + i * 264, y - 32 * z, z) for i, (h, b, g) in enumerate(L)] + [tray(232 + i * 264, y - 5, .36) for i in range(6)]
+    s += [R(0, 1640, W, 360, INK), T(60, 1778, "the line's moving again.", 118, 700, CREAM, sp=-5.2), T(60, 1872, 'the human had a coffee first. 92 dinners in four minutes.', 60, 500, LB, sp=-1.8), sig(1540, 1942, SUN, 46)]
+    return svg(''.join(s), W, H)
 PICN = '206'
 if __name__ == '__main__':
     a = sys.argv[1].split('|'); shoot([(globals()[a[0]](*a[1:]), W, H, '/tmp/cl.png')]); Image.open('/tmp/cl.png').convert('RGB').quantize(int(sys.argv[3]) if len(sys.argv) > 3 else 230, dither=0).save(sys.argv[2])
