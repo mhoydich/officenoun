@@ -2,6 +2,7 @@
 LANG, ID = 'zh', 7
 CAST = {'anchor': ('zf_001', 1.0), 'money': ('zm_010', 1.0), 'moon': ('zf_017', .95), 'cloud': ('zm_031', 1.0), 'surf': ('zm_045', 1.0), 'frog': ('zm_016', .92), 'fast': ('zm_016', 1.5), 'mouse': ('zf_042', 1.05)}
 A = 'anchor'
+HOST, RIDDLE = ('porkbao', 'computerblue', 'tie-black-on-white', 'square-black'), ('cottonball', 'teal', 'none', 'square-red')
 MK = dict(a=('昨晚 8:33', '$2.5 万', 25), b=('昨晚 11:00', '$13.8 万', 138), pct='$10 万')
 LINES = [
  ('desk:hs', A, '大家好。这里是圣诞盒饭，现在直播。', None, .5),
@@ -13,11 +14,11 @@ LINES = [
  ('desk:dinner', A, '上了这一页，就送一份盒饭。一个 Office Noun，一个 Team Moon，两美分。', None, .5),
  ('desk:dinner', A, '留一个 Solana 地址就行，大约五分钟送到。', None, .4),
  ('desk:dinner', A, '五分钟不是做饭的时间。是每隔五分钟，有人去看一眼。', None, .7),
- ('desk:names', A, '第八行，笑口常开。整页最吉利的号码，给了笑得最开心的人。', None, .5),
- ('desk:names', A, '第十行，咚咚袁。我们敲了两下门。', None, .5),
- ('desk:names', A, '第十一行，大嘴星。只说了一个字，走。', '第十一行，大嘴星。只说了一个字：go。', .5),
- ('desk:names', A, '第十二行，是十二号。理所当然。', '第十二行，是 NO.12。理所当然。', .5),
- ('desk:names', A, '第十三行，给了一直在问十三楼的 Gene。这不是安排的，正好轮到。', None, .8),
+ ('desk:names0', A, '第八行，笑口常开。整页最吉利的号码，给了笑得最开心的人。', None, .5),
+ ('desk:names1', A, '第十行，咚咚袁。我们敲了两下门。', None, .5),
+ ('desk:names2', A, '第十一行，大嘴星。只说了一个字，走。', '第十一行，大嘴星。只说了一个字：go。', .5),
+ ('desk:names3', A, '第十二行，是十二号。理所当然。', '第十二行，是 NO.12。理所当然。', .5),
+ ('desk:names4', A, '第十三行，给了一直在问十三楼的 Gene。这不是安排的，正好轮到。', None, .8),
  ('market:lab1', 'money', '按规定，要念一下成分表。', None, .4),
  ('market:lab1', 'money', '两个都是我们自己做的迷因币。各一个，加起来大约值百分之一美分。', None, .45),
  ('market:lab1', 'money', '所以里面还放了两美分。', None, .5),
@@ -71,4 +72,4 @@ LINES = [
 BARS = {'anchor': '#c92c12', 'surf': '#8fb4ff', 'moon': '#8a5fa8', 'money': '#c92c12', 'cloud': '#79d3bd', 'frog': '#4f9d57', 'fast': '#4f9d57', 'mouse': '#8fb4ff'}
 TICKER = ['圣诞盒饭：一个 Office Noun，一个 Team Moon，两美分。在 @officenoun 的帖子下面留一个 Solana 地址', '免费，每人一份，大约五分钟送到', '不用点赞，不用关注，不用连钱包。我们不会先私信你', '两个都是我们自己做的迷因币，什么都不承诺', '带宠物来上班，鱼也欢迎：officenoun.xyz/pets', '室外部门：officenoun.xyz/outside', '零钱瑜伽俱乐部：pointcast.xyz/chain/posters/yoga-club', '艺术品数据来自 objkt，截至洛杉矶时间 12 月 22 日晚 11:44', '声音是电脑合成的，电话簿是真的']
 DESK = ('圣诞盒饭', 'office noun，直播中')
-CHAPTERS = {'desk:hs': None}
+CHAPTERS = [('desk:hs', '圣诞盒饭', '一档电视节目，也是一顿饭'), ('desk:names0', '电话簿', '第八行到第十三行'), ('market:lab1', '成分表', '不是重要的收入来源'), ('moon', '月亮', '2018 年以来最近的一次'), ('desk:ad', '广告', '零钱瑜伽俱乐部'), ('desk:back', 'Tezos 柜台', '十三件，其中七件是猫'), ('desk:lilika', '人事', '第一位员工'), ('window:out', '室外部门', '数一数鸟'), ('beach', '海边', '主要是听'), ('desk:coin', '财经', '归零比较近'), ('desk:quiz', '有奖问答', '不是馒头')]
