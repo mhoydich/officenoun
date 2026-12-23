@@ -52,12 +52,13 @@ export function wirePage(list, siteUrl, now = Date.now()) {
 <meta name="description" content="${esc(DESC)}">
 <link rel="canonical" href="${esc(siteUrl)}/wire/">
 <meta name="theme-color" content="#ffb81f">
+<link rel="alternate" type="application/rss+xml" title="the wire" href="/wire/feed.xml">
 <link rel="alternate" type="application/feed+json" title="the wire" href="/wire/feed.json">
 <link rel="stylesheet" href="/wire/wire.css">
 <script src="/wire/wire.js" defer></script>
 </head>
 <body>
-<header><a href="/">office noun</a><a href="/wire/feed.json">feed</a></header>
+<header><a href="/">office noun</a><a href="/everywhere/">everywhere</a><a href="/wire/feed.xml">rss</a><a href="/wire/feed.json">json</a></header>
 <main>
   <div class="top">
     <h1>the wire.</h1>
@@ -72,6 +73,42 @@ ${newest(list).map((e) => post(e, now)).join("\n")}
 `;
 }
 
+const firstLine = (text) => [...text.split("\n")[0].trim()].slice(0, 120).join("");
+const imageType = (url) => (/\.jpe?g($|\?)/i.test(url) ? "image/jpeg" : /\.gif($|\?)/i.test(url) ? "image/gif" : "image/png");
+const icon = (siteUrl) => `${siteUrl}/everywhere/avatar.png`;
+
+// RSS 2.0. The picture is in the words, in an enclosure and in Media RSS, because readers each look in a different place.
+// The pictures live on another host and aren't measured here, so the enclosure length is 0.
+export function wireRss(list, siteUrl, now = Date.now()) {
+  const items = newest(list).filter((e) => due(e, now)).map((e) => {
+    const url = `${siteUrl}/wire/#${e.id}`;
+    const body = [`<p><img src="${esc(e.picture)}" alt="${esc(e.alt)}"></p>`, ...e.text.split(/\n{2,}/).map((p) => `<p>${esc(p).replaceAll("\n", "<br>")}</p>`),
+      e.film ? `<p><a href="${esc(e.film)}">watch the film</a></p>` : "", e.link ? `<p><a href="${esc(e.link)}">${esc(e.link)}</a></p>` : ""].join("");
+    return `    <item>
+      <title>${esc(firstLine(e.text))}</title>
+      <link>${esc(url)}</link>
+      <guid isPermaLink="true">${esc(url)}</guid>
+      <pubDate>${new Date(e.at).toUTCString()}</pubDate>
+      <description>${esc(body)}</description>
+      <enclosure url="${esc(e.picture)}" length="0" type="${imageType(e.picture)}"/>
+      <media:content url="${esc(e.picture)}" medium="image" type="${imageType(e.picture)}"><media:description type="plain">${esc(e.alt)}</media:description></media:content>${e.film ? `\n      <media:content url="${esc(e.film)}" medium="video" type="video/mp4"/>` : ""}
+    </item>`;
+  });
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:media="http://search.yahoo.com/mrss/">
+  <channel>
+    <title>the wire · Office Noun</title>
+    <link>${esc(siteUrl)}/wire/</link>
+    <description>${esc(DESC)}</description>
+    <language>en</language>
+    <atom:link href="${esc(siteUrl)}/wire/feed.xml" rel="self" type="application/rss+xml"/>
+    <image><url>${esc(icon(siteUrl))}</url><title>the wire · Office Noun</title><link>${esc(siteUrl)}/wire/</link></image>
+${items.join("\n")}
+  </channel>
+</rss>
+`;
+}
+
 export function wireFeed(list, siteUrl, now = Date.now()) {
   return {
     version: "https://jsonfeed.org/version/1.1",
@@ -80,10 +117,12 @@ export function wireFeed(list, siteUrl, now = Date.now()) {
     feed_url: `${siteUrl}/wire/feed.json`,
     description: DESC,
     language: "en",
+    icon: icon(siteUrl),
     items: newest(list).filter((e) => due(e, now)).map((e) => ({
       id: `${siteUrl}/wire/#${e.id}`,
       url: `${siteUrl}/wire/#${e.id}`,
       ...(e.link ? { external_url: e.link } : {}),
+      title: firstLine(e.text),
       content_text: e.text,
       image: e.picture,
       date_published: e.at,
@@ -98,5 +137,6 @@ export async function buildWire(root, dist, siteUrl, now = Date.now()) {
   await mkdir(dir, { recursive: true });
   await writeFile(path.join(dir, "index.html"), wirePage(list, siteUrl, now));
   await writeFile(path.join(dir, "feed.json"), JSON.stringify(wireFeed(list, siteUrl, now), null, 2) + "\n");
+  await writeFile(path.join(dir, "feed.xml"), wireRss(list, siteUrl, now));
   return list.length;
 }
