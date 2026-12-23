@@ -10,6 +10,19 @@ A one-page, CC0 daybook for [officenoun.xyz](https://officenoun.xyz). Plain HTML
 
 Files are sorted newest-first. Each entry is headed "Day N · date" and can be linked as `#d-YYYY-MM-DD`; filmstrip cards for days with an entry link there. Each source line in a paragraph ends with a line break. A leading `# YYYY-MM-DD` heading is dropped.
 
+## The wire
+
+`/wire/` is the office's own timeline, built from `data/wire.json` (newest first, with a JSON Feed at `/wire/feed.json`). Add an entry with `id`, `at`, `text`, `short` (280 characters at most), `picture`, `alt`, optional `film` and `link`, and `copies: {}`.
+
+Carbon copies go to PointCast's Shortwave and to the PointCast chain, a test network with no value that can be reset. Keyless only. Run it by hand:
+
+```sh
+node scripts/carbon.mjs          # says what it would send, sends nothing
+node scripts/carbon.mjs --send   # sends what is due and missing, writes the answers into data/wire.json
+```
+
+Commit `data/wire.json` afterwards so the stamps show and nothing goes twice. An entry whose time has not come is not sent; it sits hidden in the page and joins the feed at the next build.
+
 ## The Nouns
 
 Every office day has its own Noun. Days 1–10 are canon: the hand-made SVGs in `public/nouns/`. From Day 11 on, the head follows the same ten-day roster, and body, accessory and glasses are picked from the day number with a seeded PRNG, so a given day looks the same forever. `public/office-noun.js` does the picking and drawing in both the browser and the build. Never reorder the pools or the PRNG, or old days change.
