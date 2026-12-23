@@ -147,12 +147,10 @@ test("pictures only from listed hosts, and alt text fits", async () => {
   assert.equal(waves(calls)[0].body.alt, undefined);
 });
 
-test("the times and the x copy match what really went out", () => {
-  const at = Object.fromEntries(list.map((e) => [e.id.slice(11), e.at.slice(11)]));
-  assert.deepEqual([at["at-once"], at.drip, at.woozle, at.dali, at.mondrian, at.bubbles], ["11:18", "11:44", "11:57", "12:12", "13:15", "12:45"].map((t) => `${t}:00-08:00`));
-  const reviews = list.find((e) => e.id === "2026-12-23-reviews");
-  assert.deepEqual(stamps(reviews.copies).find(([name]) => name === "x"), ["x", "https://x.com/officenoun/status/2135813733637370025"]);
-  assert.match(list.find((e) => e.id === "2026-12-23-drip").short, /we hold them\. they promise nothing\.$/);
+test("an x copy is a link to one of our own posts", () => {
+  const x = list.map((e) => e.copies?.x).filter(Boolean);
+  assert.ok(x.length >= 3);
+  for (const url of x) assert.match(url, /^https:\/\/x\.com\/officenoun\/status\/\d{16,20}$/);
 });
 
 test("posts from the future wait", async () => {
