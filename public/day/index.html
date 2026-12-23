@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Pull a day at the office · Office Noun</title>
+<meta name="description" content="A slot machine that only pays out in days at the office. 60 Nouns, 32 places, 60 things that happened. Pull one and post it on Tumblr. Free.">
+<meta property="og:title" content="pull a day at the office.">
+<meta property="og:description" content="a slot machine that only pays out in days. there are 115,200 of them. free.">
+<meta property="og:image" content="https://officenoun.xyz/day/card.png">
+<meta property="og:image:alt" content="A yellow poster with a sunburst. A shark Noun stands on a roof next to a water tower.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#ff9fb0">
+<link rel="canonical" href="https://officenoun.xyz/day/">
+<link rel="preload" href="../lights/jost-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="modulepreload" href="core.js"><link rel="modulepreload" href="staff.js"><link rel="modulepreload" href="letters.js">
+<link rel="stylesheet" href="day.css">
+</head>
+<body>
+<header><a href="/">office noun</a><button type="button" id="sound" aria-pressed="false">sound off</button></header>
+<main>
+  <section class="play" aria-label="The machine">
+    <div class="rig">
+      <div class="sheet" id="sheet"><div class="in">
+        <div class="top"><img id="logo" width="32" height="32" alt=""><b>office noun</b><span id="no">no. 1</span></div>
+        <h1 id="day">tuesday.</h1>
+        <div class="win" aria-hidden="true"><div class="reel" id="r0"><i class="blur"></i></div><div class="reel" id="r1"><i class="blur"></i></div><span class="stamp" id="stamp">dec 22 2026</span></div>
+        <p class="who" id="who">&nbsp;</p>
+        <p class="was" id="was">&nbsp;</p>
+        <div class="reel band" id="r2"><i class="blur"></i></div>
+        <p class="foot" id="foot">&nbsp;</p>
+      </div></div>
+      <button type="button" class="lever" id="lever" aria-label="Pull the lever"><i class="base"></i><i class="stick"></i><i class="ball"></i></button>
+    </div>
+    <div class="side">
+      <p class="lede" id="lede">One pull, one day at the office. Three of a color makes it a perfect one.</p>
+      <button type="button" class="btn" id="pull">pull a day</button>
+      <div id="keep" hidden>
+        <a class="btn" id="tumblr" target="_blank" rel="noopener">post it on tumblr</a>
+        <button type="button" class="btn two" id="hang">hang it on the wall</button>
+        <p class="more"><button type="button" id="save">save picture</button><button type="button" id="copy">copy link</button><a id="x" target="_blank" rel="noopener">post on x</a></p>
+      </div>
+      <p class="said" id="said" role="status"></p>
+    </div>
+    <p class="sr" id="sr" aria-live="polite"></p>
+    <noscript><p>The machine needs JavaScript. The office has other rooms: <a href="/upstairs/">upstairs</a>.</p></noscript>
+  </section>
+
+  <section class="take">
+    <img id="gif" width="540" height="675" alt="">
+    <div>
+      <h2 id="ritual">This one lives on Tumblr.</h2>
+      <p>Close your eyes. Count to three. Open them. Whatever it says, that was your <span class="d">day</span>.</p>
+      <p>There's a different one for every day of the week, so it can go around again next <span class="d">week</span>.</p>
+      <p><a class="btn" id="gifpost" target="_blank" rel="noopener">put it on your tumblr</a> <button type="button" class="btn two" id="playgif" hidden>play it</button></p>
+    </div>
+  </section>
+
+  <section class="wall" id="wallbox">
+    <h2>On the wall</h2>
+    <p id="wallsay">Days people pulled and wanted to keep. The office hangs one up every day too.</p>
+    <ol id="wall"></ol>
+  </section>
+
+  <section class="small">
+    <h2>How it works</h2>
+    <p>Sixty Nouns, thirty-two places and sixty things that happened. That makes 115,200 days, and each one has its own number. Every pull is a fair draw. One in sixteen comes up all one color.</p>
+    <p>It's free. There's nothing to bet, nothing to win and no coin in it. You just get the day.</p>
+    <p>Tumblr opens with the picture, the words and the tags already filled in, and you press post. The wall is a public room on <a href="https://pointcast.xyz/loom?to=%23office-day">the Loom</a>, posted without your name. There's a <a href="https://pointcast.xyz/day/feed.xml">feed</a> of it too.</p>
+    <p>The office is on Tumblr as <a href="https://www.tumblr.com/nounsmoney">nounsmoney</a>. There are older machines in <a href="/slots/">the breakroom</a>.</p>
+  </section>
+</main>
+<footer>cc0. official Nouns art, not affiliated with Nouns DAO.</footer>
+<script type="module" src="day.js"></script>
+</body>
+</html>
