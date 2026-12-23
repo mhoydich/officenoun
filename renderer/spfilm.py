@@ -8,8 +8,13 @@ with sync_playwright() as p:
     b = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--force-color-profile=srgb'])
     g = b.new_page(viewport={'width': W, 'height': H}, timezone_id='America/Los_Angeles')
     now = ((2135650866619433329 >> 22) + 1288834974657)
-    g.clock.install(time=now)
-    g.route('**/*', lambda r: r.continue_() if 'localhost' in r.request.url else r.fulfill(status=200, content_type='application/json', headers={'access-control-allow-origin': '*'}, body=json.dumps({'jsonrpc': '2.0', 'id': 1, 'result': [], 'messages': []})))
+    g.clock.install(time=now / 1000)
+    real = json.load(open('/tmp/office_sigs.json'))['result']            # the office's own deliveries, off the chain
+    def ans(r):
+        if 'localhost' in r.request.url: return r.continue_()
+        mine = '4MwBgQYUL6sc1ke9' in (r.request.post_data or '')
+        r.fulfill(status=200, content_type='application/json', headers={'access-control-allow-origin': '*'}, body=json.dumps({'jsonrpc': '2.0', 'id': 1, 'result': real if mine else [], 'messages': []}))
+    g.route('**/*', ans)
     g.goto(f'http://localhost:8790/special/?lang={L}'); g.clock.run_for(600); g.evaluate('document.fonts.ready'); g.wait_for_timeout(500)
     ff = subprocess.Popen(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', str(FPS), '-c:v', 'mjpeg', '-i', '-', '-c:v', 'libx264', '-crf', '20', '-preset', 'medium', '-pix_fmt', 'yuv420p', '/tmp/spv.mp4'], stdin=subprocess.PIPE)
     g.evaluate("""() => { window.AN = new WeakMap(); window.STEP = T => { for (const a of document.getAnimations()) { if (!AN.has(a)) AN.set(a, T); a.pause(); a.currentTime = T - AN.get(a); } } }""")
