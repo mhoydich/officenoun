@@ -6,6 +6,7 @@ import { renderCharterPage, renderDeskPage, renderHomeDeskCallout } from "./desk
 import { buildDiscovery } from "./discovery.mjs";
 import { buildReceipts } from "./receipts.mjs";
 import { buildWire } from "./wire.mjs";
+import { buildCounter } from "./counter.mjs";
 import { buildEverywhere } from "./everywhere.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -516,6 +517,7 @@ await writeFile(path.join(root, "index.html"), renderPage("./public", "./public/
 await writeFile(path.join(distDir, "index.html"), renderPage(".", "./kit/", "./today/", "./org/", "./dao/", "./dashboard/", "./badge/", "./desk/"));
 await buildReceipts(root, distDir, config.siteUrl);
 await buildWire(root, distDir, config.siteUrl);
+await buildCounter(root, distDir);
 await buildDiscovery(distDir, config.siteUrl);
 
 console.log(`Day ${today}: ${noun.description}.`);
