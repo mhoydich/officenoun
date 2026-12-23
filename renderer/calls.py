@@ -407,6 +407,20 @@ def maillot():
     s += [rr(40, 1470, 1520, 40, 8, '#bd6431'), rr(40, 1510, 1520, 26, 0, '#6e2f14')]
     s += [R(0, 1580, W, 420, INK), T(60, 1712, 'le maillot vous attendait.', 104, 700, CREAM, sp=-4.2), T(60, 1800, '(the shirt was waiting for you.)', 58, 500, LB, sp=-1.8), T(60, 1922, 'the team: @emptyname_org, who put 24,738 art projects back', 46, 500, '#79d3bd', sp=-1.3), sig(1540, 1922, SUN, 46)]
     return svg(''.join(s), W, H)
+def coffees():
+    """somebody's at 2.8. so are we"""
+    s = [R(0, 0, W, H, '#ffeecb'), T(52, 236, '2.8', 250, 700, INK, sp=-12.4), T(52, 452, 'so far.', 250, 700, RED, sp=-12.4)]
+    s += [R(1010, 508, 590, 26, '#6e2f14'), im('mug', 'red', 'black', 1150, 508 - 32 * 13, 13)]
+    y0, h, w = 780, 600, 350
+    for i, (lab, f) in enumerate((('1', 1), ('2', 1), ('0.8', .8))):
+        x = 70 + i * 500; top = y0 + 26 + (h - 92) * (1 - f)
+        s += [f'<path d="M{x+w-14} {y0+130}h54a62 62 0 0 1 62 62v116a62 62 0 0 1 -62 62h-54" fill="none" stroke="#8fb4ff" stroke-width="38"/>', rr(x, y0, w, h, 54, '#8fb4ff'), rr(x + 22, y0 + 20, w - 44, h - 52, 38, '#dfeaff')]
+        s += [f'<clipPath id="g{i}"><rect x="{x+22}" y="{y0+20}" width="{w-44}" height="{h-52}" rx="38"/></clipPath><g clip-path="url(#g{i})">{R(x+22, top, w-44, h, "#6e2f14")}{R(x+22, top, w-44, 26, "#bd6431")}</g>', R(x + 46, y0 + 60, 20, h - 170, '#ffffff" fill-opacity=".45')]
+        if f < 1: s += [f'<path d="M{x+30} {y0+32}H{x+w-30}" stroke="{RED}" stroke-width="7" stroke-dasharray="18 14"/>']
+        s += [T(x + w / 2, y0 + 402, lab, 190, 700, CREAM, 'middle', sp=-8)]
+        for k in range(3): s.append(f'<path d="M{x+110+k*80} {y0-34}q-26 -34 0 -68t0 -68" fill="none" stroke="#e3c793" stroke-width="13" stroke-linecap="round"/>')
+    s += [R(0, 1380, W, 620, INK), R(0, 1356, W, 34, '#5a2a12'), T(60, 1560, 'same number,', 124, 700, CREAM, sp=-5.4), T(60, 1692, 'different department.', 124, 700, CREAM, sp=-5.4), T(60, 1812, "yours went up. ours is coffees.", 62, 500, LB, sp=-1.9), sig(1540, 1930, SUN, 46)]
+    return svg(''.join(s), W, H)
 PICN = '206'
 if __name__ == '__main__':
     shoot([(globals()[sys.argv[1]](), W, H, '/tmp/cl.png')]); Image.open('/tmp/cl.png').convert('RGB').quantize(int(sys.argv[3]) if len(sys.argv) > 3 else 230, dither=0).save(sys.argv[2])
