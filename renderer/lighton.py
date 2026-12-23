@@ -3,7 +3,7 @@ import sys
 from badge import *
 def scene(who, cap, k, W=1600, H=2000):
     s = [R(0, 0, W, H, INK), T(56, 214, who, 236, 700, CREAM, sp=-11.6), T(56, 424, 'light is on.', 236, 700, CREAM, sp=-11.6)]
-    x0, w = -40, 1680; Y = lambda x: 520 + 74 * (1 - ((x - 800) / 840) ** 2) + 10 * math.sin(x / 90)
+    x0, w = -40, 1680; Y = lambda x: 474 + 74 * (1 - ((x - 800) / 840) ** 2) + 10 * math.sin(x / 90)
     s.append('<path d="M' + 'L'.join(f'{x} {Y(x):.1f}' for x in range(-40, 1660, 20)) + '" fill="none" stroke="#0a4a40" stroke-width="12"/>')
     cols = [SUN, PINK, CORAL, SUN, SUN, k, SUN, CORAL, PINK, SUN]
     for i, c in enumerate(cols):
