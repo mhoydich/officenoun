@@ -27,3 +27,6 @@ test("no wallet, no coin, and it says whose idea it was", () => {
   for (const g of T.GIVERS) { assert.match(g.color, /^#[0-9a-f]{6}$/); assert.ok(page.includes(`id="n-${g.id}"`)); assert.ok(page.includes(g.color)); }
   statSync(at("card.jpg"));
 });
+test("a light can be there just to be on: it says so, and it isn't for taking", () => {
+  const g = T.GIVERS.find((x) => x.id === "auro"), l = T.lights({ auro: g.also }); assert.equal(l.length, 1); assert.equal(l[0].name, "bigodes"); assert.match(l[0].note, /isn't for taking/); statSync(at(l[0].pic)); assert.ok(!T.lights({ office: [{ c: "KT1a", i: "1", name: "a", set: "b" }] })[0].note);
+});
