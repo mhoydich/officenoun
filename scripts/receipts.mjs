@@ -52,7 +52,7 @@ const head = ({ title, desc, card, image, alt, url }) => `<!doctype html>
 const foot = `<footer>cc0. official Nouns art. not affiliated with Nouns DAO.</footer>`;
 const print = `<section class="small"><h2>the small print</h2>
     <p>there's nothing to claim and nothing to sign. it's in the wallet already. nobody from the office will message you first about it.</p>
-    <p>office noun and team moon are coins we made. they promise nothing. the two cents are for your thoughts.</p>
+    <p>office noun, team moon and team moo are coins we made. they promise nothing. the two cents are for your thoughts.</p>
     <p>there's a name on each of these because somebody asked in public. if you'd like yours taken down, say so on <a href="https://pointcast.xyz/loom?to=%23officenoun">our message board</a> and it comes down.</p>
   </section>`;
 
