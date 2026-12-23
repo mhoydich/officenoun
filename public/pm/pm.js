@@ -14,7 +14,7 @@
     g.fillStyle = CREAM; g.fillRect(0, 0, W, H); g.fillStyle = "#f7d896"; bars.forEach(function (b) { g.fillRect(b[0] + 4, base - b[1], 76, b[1]); }); g.fillStyle = INK; g.fillRect(0, base, W, H - base); g.imageSmoothingEnabled = false;
     if (me.complete) g.drawImage(me, 20, base - 512, 512, 512);
     if (n) g.drawImage(you, 640, base - 512, 512, 512); else { g.save(); g.strokeStyle = INK; g.lineWidth = 6; g.setLineDash([16, 14]); g.strokeRect(784, base - 384, 240, 208); g.strokeRect(784, base - 176, 224, 173); g.restore(); font(700, 84); g.textAlign = "center"; g.fillStyle = INK; g.fillText("you?", 902, base - 254); }
-    g.textAlign = "left"; g.fillStyle = INK; g.beginPath(); g.rect(40, 40, 700, 150); g.moveTo(290, 188); g.lineTo(290, 250); g.lineTo(360, 188); g.fill(); g.fillStyle = CREAM; fit(hello(n), 76, 138, 630, 74);
+    g.textAlign = "left"; font(700, 74); var say = hello(n), w = Math.min(720, g.measureText(say).width + 76); g.fillStyle = INK; g.fillRect(40, 40, w, 150); g.beginPath(); g.moveTo(270, 186); g.lineTo(270, 250); g.lineTo(344, 186); g.fill(); g.fillStyle = CREAM; fit(say, 78, 138, w - 74, 74);
     g.fillStyle = "#ffb81f"; fit("officenoun.xyz/pm", 40, 862, 460, 46); if (n) { g.fillStyle = CREAM; g.textAlign = "right"; fit(n + ", first day", 1160, 862, 600, 46); g.textAlign = "left"; } $("save").disabled = !n;
   }
   function type() { var n = tidy($("name").value), s = ++seq; if (!n) return draw(); T.nounFor(n, you, function () { return s === seq; }).then(function () { if (s === seq) draw(); }); }
