@@ -31,7 +31,7 @@
   function wrap(text, max) { var out = [""]; text.split(" ").forEach(function (w) { var t = (out[out.length - 1] + " " + w).trim(); if (t.length > max && out[out.length - 1]) out.push(w); else out[out.length - 1] = t; }); return out; }
   function svg(c) {
     var W = 1600, H = 900, cx = 400, cy = 410, ro = rosette(c.mint, cx, cy, 306, .485), show = "font-family=\"OfficeUltra,Ultra,Rockwell,serif\"", mono = "font-family=\"OfficePlex,'IBM Plex Mono',ui-monospace,Menlo,monospace\" font-weight=\"600\"";
-    var size = Math.min(118, Math.floor(1040 / Math.max(7, c.name.length))), art = "", y, o = [], z;
+    var size = Math.min(118, c.fit || 118, Math.floor(1040 / Math.max(7, c.name.length))), art = "", y, o = [], z;
     o.push('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Certificate ' + esc(c.no) + ", " + esc(c.name) + ', address ' + esc(c.mint) + '"><rect width="1600" height="900" fill="' + c.paper + '"/>');
     o.push('<path d="' + border(c.mint, W, H, 26, 44) + '" fill="none" stroke="' + c.ink + '" stroke-width="1.5"/><rect x="22" y="22" width="1556" height="856" fill="none" stroke="' + c.ink + '" stroke-width="4"/><rect x="76" y="76" width="1448" height="748" fill="none" stroke="' + c.ink + '" stroke-width="2.5"/>');
     o.push('<path d="' + ro.d + '" fill="none" stroke="' + c.ink + '" stroke-width="1.15"/><circle cx="' + cx + '" cy="' + cy + '" r="' + (ro.disc + 34).toFixed(0) + '" fill="' + c.tint + '" stroke="' + c.ink + '" stroke-width="5"/>');
@@ -44,7 +44,7 @@
     [["made", c.made], ["how many", c.supply ? c.supply + ", and no more" : "unknown"], ["held by", c.holders ? c.holders + " wallets" : "unknown"], ["entitles you to", "nothing"]].forEach(function (r) {
       o.push('<path d="M772 ' + (y - 30) + 'H1484" stroke="' + c.ink + '" stroke-width="1.5"/><text x="772" y="' + (y + 4) + '" ' + mono + ' font-size="26" fill="' + c.ink + '">' + esc(r[0]) + '</text><text x="1484" y="' + (y + 4) + '" text-anchor="end" ' + mono + ' font-size="26" fill="' + c.ink + '">' + esc(r[1]) + "</text>"); y += 50;
     });
-    o.push('<text x="772" y="' + (y + 4) + '" ' + mono + ' font-size="21" fill="' + c.ink + '">' + (c.ticker ? 'counted dec 22, 2026. on that day some of the' : 'drawn from the address below, and nothing else.') + '</text><text x="772" y="' + (y + 34) + '" ' + mono + ' font-size="21" fill="' + c.ink + '">' + (c.ticker ? 'trades were the office itself, on a timer.' : '') + '</text>');
+    o.push('<text x="772" y="' + (y + 4) + '" ' + mono + ' font-size="21" fill="' + c.ink + '">' + (!c.ticker ? 'drawn from the address below, and nothing else.' : c.counted ? 'counted ' + esc(c.counted) + '. the day before, some of the' : 'counted dec 22, 2026. on that day some of the') + '</text><text x="772" y="' + (y + 34) + '" ' + mono + ' font-size="21" fill="' + c.ink + '">' + (c.ticker ? 'trades were the office itself, on a timer.' : '') + '</text>');
     o.push('<rect x="100" y="738" width="1400" height="66" fill="' + c.ink + '"/><text x="800" y="783" text-anchor="middle" ' + mono + ' font-size="' + (c.ticker ? 34 : 38) + '" fill="' + c.paper + '">' + esc((c.ticker ? "$" + c.ticker + "  " : "") + c.mint) + "</text></svg>");
     return o.join("");
   }
