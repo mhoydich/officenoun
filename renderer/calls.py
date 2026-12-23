@@ -581,6 +581,28 @@ def floorplan():
     z = 9.6; s += [im('cloud', 'red', 'blue', 380 - 16 * z, 1168 - 32 * z, z), im('mouse', 'gold', 'red', 800 - 16 * z, 1168 - 32 * z, z), im('mirror', 'purple', 'black', 1220 - 16 * z, 1168 - 32 * z, z)]
     s += [R(0, 1650, W, 350, INK), T(60, 1786, 'everyone left at five.', 124, 700, CREAM, sp=-5.4), T(60, 1880, 'all thirteen pictures: officenoun.xyz/13', 60, 500, LB, sp=-1.8), sig(1540, 1940, SUN, 46)]
     return svg(''.join(s), W, H)
+def circleback(n='30'):
+    """flow_0042 asked us to circle back"""
+    s = [R(0, 0, W, H, '#ffb81f'), T(52, 236, 'circling', 250, 700, INK, sp=-12.4), T(52, 452, 'back.', 250, 700, RED, sp=-12.4)]
+    cx, cy, r = 860, 1080, 440; a0, a1 = -62, 250; pt = lambda d, q=r: (cx + q * math.cos(math.radians(d)), cy + q * math.sin(math.radians(d)))
+    (x0, y0), (x1, y1) = pt(a0), pt(a1)
+    for c, dx, dy in (('#d9940f', 14, 20), (INK, 0, 0)):
+        s.append(f'<g transform="translate({dx} {dy})"><path d="M{x0:.1f} {y0:.1f}A{r} {r} 0 1 1 {x1:.1f} {y1:.1f}" fill="none" stroke="{c}" stroke-width="92" stroke-linecap="butt"/><g transform="translate({x1:.1f} {y1:.1f}) rotate({a1 + 90})"><path d="M-10 -124L150 0L-10 124z" fill="{c}"/></g></g>')
+    z = 16.5; s += [R(cx - 250, cy + 250, 500, 22, '#d9940f'), im('doughnut', 'red', 'black', cx - 16 * z, cy + 250 - 32 * z, z)]
+    s += [R(0, 1640, W, 360, INK), T(60, 1778, 'as requested.', 124, 700, CREAM, sp=-5.4), T(60, 1872, f"delivered. you're on line {n} of the phone book.", 60, 500, LB, sp=-1.8), sig(1540, 1940, SUN, 46)]
+    return svg(''.join(s), W, H)
+def capybara():
+    """we said we'd draw whatever people asked for. somebody said capybara"""
+    s = [R(0, 0, W, H, '#ffeecb'), T(52, 232, 'capybara.', 250, 700, INK, sp=-12.4), zh(56, 440, '情绪稳定。', 190, 900, RED)]
+    cols = (('#79d3bd', '涨了', "it's up"), ('#8fb4ff', '跌了', "it's down"), ('#ff9fb0', '开会', "it's a meeting")); w, h, y = 486, 1010, 540
+    for k, (c, a, b) in enumerate(cols):
+        x = 40 + k * 517; cx = x + w / 2; s += [rr(x, y, w, h, 34, c), zh(cx - 110, y + 140, a, 110, 900, INK), T(cx, y + 214, b, 54, 700, '#33488f', 'middle', sp=-1.6)]
+        if k == 0: s.append(f'<path d="M{x+90} {y+470}L{x+190} {y+390}L{x+262} {y+430}L{x+390} {y+284}M{x+300} {y+280}h94v94" fill="none" stroke="{INK}" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/>')
+        if k == 1: s.append(f'<path d="M{x+90} {y+284}L{x+190} {y+366}L{x+262} {y+326}L{x+390} {y+470}M{x+300} {y+474}h94v-94" fill="none" stroke="{INK}" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/>')
+        if k == 2: s += [O(cx, y + 378, 108, INK), O(cx, y + 378, 88, PAPER), f'<path d="M{cx} {y+378}V{y+312}M{cx} {y+378}H{cx+50}" stroke="{RED}" stroke-width="15" stroke-linecap="round"/>']
+        z = 14; s += [R(x, y + h - 60, w, 26, '#00000022' if False else INK), im('capybara', ('red', 'gold', 'green')[k], 'black', cx - 16 * z, y + h - 60 - 32 * z, z)]
+    s += [R(0, 1610, W, 390, INK), T(60, 1758, 'emotionally stable.', 124, 700, CREAM, sp=-5.4), T(60, 1856, 'accounts department. same face all year.', 60, 500, LB, sp=-1.8), sig(1540, 1940, SUN, 46)]
+    return svg(''.join(s), W, H)
 PICN = '206'
 if __name__ == '__main__':
     a = sys.argv[1].split('|'); shoot([(globals()[a[0]](*a[1:]), W, H, '/tmp/cl.png')]); Image.open('/tmp/cl.png').convert('RGB').quantize(int(sys.argv[3]) if len(sys.argv) > 3 else 230, dither=0).save(sys.argv[2])
