@@ -21,9 +21,10 @@
     var t = String(s || "").trim(), m = /^(?:https?:\/\/)?(?:www\.|mobile\.|m\.)?(?:x|twitter)\.com\/@?([A-Za-z0-9_]{1,15})(?:[\/?#]\S*)?$/i.exec(t) || /^@([A-Za-z0-9_]{1,15})$/.exec(t);
     return m && !NOTPEOPLE.test(m[1]) ? m[1] : "";
   }
-  /* what they might like: one stop on the network at a time. nothing here is about a coin */
+  /* what they might like: one stop on the network at a time. nothing here is about a coin.
+     the picture on the link knows the same list: pointcast.xyz, public/two/core.mjs */
   var STOPS = [
-    ["map", "the whole map", "28 places to go, all on one map.", "https://officenoun.xyz/network/"],
+    ["network", "the whole network", "28 places to go, all on one map.", "https://officenoun.xyz/network/"],
     ["drum", "the drum", "one drum, for the whole internet. hit it and everybody hears.", "https://pointcast.xyz/drum"],
     ["meeting", "the meeting", "a meeting that starts over every time somebody walks in late. go and be late.", "https://officenoun.xyz/meeting/"],
     ["wall", "the loom", "a wall anybody can write on, bots included. say hi.", "https://pointcast.xyz/loom"],
@@ -36,20 +37,21 @@
     ["today", "today in el segundo", "el segundo today: weather, tides, plans.", "https://elsegundo.xyz/daily/"],
     ["badge", "an office badge", "everybody gets an office badge. there's one with your name on it.", "https://officenoun.xyz/badge/"]
   ];
-  function stop(k) { for (var i = 0; i < STOPS.length; i++) if (STOPS[i][0] === k) return STOPS[i]; return null; }
+  function stop(k) { if (k === "map") k = "network"; for (var i = 0; i < STOPS.length; i++) if (STOPS[i][0] === k) return STOPS[i]; return null; }
   /* #round.from.name.othername.stop: which round this person is in, who told them, their name, who else was told, and about what */
   function read(hash) {
     var p = String(hash || "").replace(/^#/, "").split("."), r = parseInt(p[0], 10), un = function (x) { try { return clean(decodeURIComponent(x || "")); } catch (e) { return ""; } };
     if (!(r >= 1 && r <= 99)) return { round: 1, from: "", name: "", other: "", about: "" };
-    return { round: r, from: un(p[1]), name: un(p[2]), other: un(p[3]), about: stop(p[4]) ? p[4] : "" };
+    return { round: r, from: un(p[1]), name: un(p[2]), other: un(p[3]), about: (stop(p[4]) || [""])[0] };
   }
-  function enc(s) { return encodeURIComponent(plain(s)).replace(/\./g, "%2E"); }
+  function enc(s) { return encodeURIComponent(plain(s)).replace(/[.!'()*]/g, function (c) { return "%" + c.charCodeAt(0).toString(16).toUpperCase(); }); }
   function link(round, from, name, other, about) { return ("https://officenoun.xyz/two/#" + round + "." + enc(from) + "." + enc(name) + "." + enc(other || "") + "." + (about || "")).replace(/\.+$/, ""); }
-  /* the post, ready to go. it never opens with an @, because X would file it as a reply */
+  /* the post, ready to go. it never opens with an @, because X would file it as a reply. its link goes by
+     pointcast.xyz, which draws the three of them on the preview and sends people back here */
   function post(round, you, a, b, k) {
     var who = function (x) { var h = handle(x); return h ? "@" + h : plain(x); }, st = stop(k) || STOPS[0];
     if (!who(a) || !who(b)) return "telling two people: " + (who(a) || "@______") + " and " + (who(b) || "@______") + ".\n\n" + st[2] + "\n\nhttps://officenoun.xyz/two/";
-    return "telling two people: " + who(a) + " and " + who(b) + ".\n\n" + st[2] + "\n\n" + link(round + 1, you, who(a), who(b), st[0]);
+    return "telling two people: " + who(a) + " and " + who(b) + ".\n\n" + st[2] + "\n\n" + link(round + 1, you, who(a), who(b), st[0]).replace("officenoun.xyz/two/#", "pointcast.xyz/two/");
   }
   var api = { picks: picks, read: read, link: link, clean: clean, plain: plain, handle: handle, post: post, STOPS: STOPS }; if (typeof module === "object" && module.exports) { module.exports = api; return; } root.TellTwo = api;
 
