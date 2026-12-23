@@ -806,6 +806,27 @@ def roundtrip():
     z = 9.4; s += [R(0, 1660, W, 340, INK), R(0, 1648, W, 16, '#dd8a50'), im('plane', 'gold', 'red', 1240, 1650 - 32 * z, z)]
     s += [T(60, 1800, 'same desk. nicer view', 118, 700, CREAM, sp=-5), T(60, 1916, 'in the middle.', 118, 700, CREAM, sp=-5), sig(1540, 1948, SUN, 44)]
     return svg(''.join(s), W, H)
+def ninefeet():
+    """the biggest tides of the year at el porto: high 7.2 feet at 7:40 am, low -1.8 at 3:07 pm. from the weather service's surf forecast, december 23"""
+    top, bot, ft = 470, 1600, 83; Y = lambda f: bot - (f + 2.4) * ft; hi, lo = Y(7.2), Y(-1.8)
+    s = [R(0, 0, W, H, '#ffeecb'), T(52, 216, 'the ocean drops', 222, 700, INK, sp=-10.6), T(52, 416, 'nine feet today.', 222, 700, RED, sp=-10.6)]
+    # morning, on the left
+    s += [R(0, top, 800, bot - top, '#ffc9a8'), O(640, top + 190, 74, '#ffeecb')] + [f'<path d="M0 {hi+i*74:.0f}q50 -26 100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0V{bot}H0Z" fill="{c}"/>' for i, c in enumerate(('#8fb4ff', '#6f97ee', '#567dd8', '#4467bd', '#33519f', '#2a4488', '#223a78', '#1c3168', '#172a5b', '#13234e', '#101e44'))]
+    # afternoon, on the right
+    s += [R(800, top, 800, bot - top, '#8fb4ff'), f'<path d="M800 {lo-330:.0f}C1000 {lo-300:.0f} 1240 {lo-150:.0f} 1600 {lo-24:.0f}V{bot}H800Z" fill="#e9c68a"/>', f'<path d="M800 {lo-120:.0f}C1060 {lo-110:.0f} 1320 {lo-60:.0f} 1600 {lo+4:.0f}V{bot}H800Z" fill="#dcb473"/>', f'<path d="M800 {lo+6:.0f}q50 -14 100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0V{bot}H800Z" fill="#6f97ee"/>']
+    # the same two posts of the pier in both, with the wet part showing in the afternoon
+    for x in (530, 690): s += [R(x, top, 46, hi - top + 20, '#7a3a18')]
+    s += [R(470, top, 700, 40, '#96471f')]
+    for x in (880, 1040): s += [R(x, top, 46, lo - top + 26, '#7a3a18'), R(x, hi, 46, lo - hi + 26, '#4a2412')] + [O(x + 8 + (i * 17) % 34, hi + 60 + i * 52, 8, '#d8c7a6') for i in range(12)]
+    # the starfish has the afternoon off
+    s += [f'<path d="M1420 {lo-150:.0f}l14 34l36 2l-28 24l10 36l-32 -20l-32 20l10 -36l-28 -24l36 -2z" fill="#ff5f3f"/>', f'<circle cx="960" cy="{lo-186:.0f}" r="24" fill="#fbf8f0"/>', f'<path d="M960 {lo-200:.0f}v28M947 {lo-190:.0f}l26 10M973 {lo-190:.0f}l-26 10" stroke="#dcb473" stroke-width="5"/>']
+    z = 8; s += [f'<path d="M110 {hi+18:.0f}q190 40 400 -8q-40 44 -210 44t-190 -36z" fill="#ffb81f"/>', im('wave', 'orange', 'blue', 170, hi + 20 - 32 * z, z), im('wave', 'orange', 'blue', 1130, lo - 118 - 32 * z + 40, z)]
+    # how far that is
+    s += [f'<path d="M800 {hi:.0f}V{lo:.0f}M756 {hi:.0f}H844M756 {lo:.0f}H844" stroke="{INK}" stroke-width="16" stroke-linecap="round" fill="none"/>', f'<rect x="686" y="{(hi+lo)/2-74:.0f}" width="228" height="148" rx="20" fill="{INK}"/>', T(800, (hi + lo) / 2 + 40, '9 ft', 116, 700, SUN, 'middle', sp=-5)]
+    s += [T(40, bot - 150, '7:40 am', 118, 700, CREAM, sp=-5), T(44, bot - 78, 'high, 7.2 feet', 60, 500, CREAM, sp=-1.8)]
+    s += [T(1560, top + 170, '3:07 pm', 118, 700, INK, 'end', sp=-5), T(1558, top + 244, 'low, minus 1.8', 60, 500, INK, 'end', sp=-1.8)]
+    s += [R(0, bot, W, H - bot, INK), T(56, bot + 122, "it's the moon.", 122, 700, CREAM, sp=-5), T(56, bot + 206, "full at 5:28 tonight, and it hasn't been this close since 2018.", 56, 500, LB, sp=-1.7), T(56, bot + 288, 'in l.a., beach lots and bike paths may flood till noon saturday.', 56, 500, SUN, sp=-1.7), T(56, bot + 356, 'from the national weather service', 44, 500, LB, sp=-1.2), sig(1540, bot + 356, SUN, 46)]
+    return svg(''.join(s), W, H)
 PICN = '206'
 if __name__ == '__main__':
     a = sys.argv[1].split('|'); shoot([(globals()[a[0]](*a[1:]), W, H, '/tmp/cl.png')]); Image.open('/tmp/cl.png').convert('RGB').quantize(int(sys.argv[3]) if len(sys.argv) > 3 else 230, dither=0).save(sys.argv[2])
