@@ -1,0 +1,54 @@
+{
+ "artist": "the art department",
+ "handle": "@officenoun",
+ "link": "officenoun.xyz",
+ "pieces": [
+  {
+   "file": "../../public/live/cards/plain-octopus.png",
+   "title": "eight arms",
+   "note": "two thirds of its neurons are in them.",
+   "look": [0.2, 0.22, 0.54, 0.34]
+  },
+  {
+   "file": "../../public/live/cards/a-surf.png",
+   "title": "el porto, tuesday night",
+   "note": "in the dark, mostly listening.",
+   "look": [0, 0.27, 1, 0.49]
+  },
+  {
+   "file": "../../public/live/cards/plain-worm.png",
+   "title": "302 neurons",
+   "note": "an entire mind, every wire.",
+   "look": [0, 0.3, 1, 0.42]
+  },
+  {
+   "file": "../../public/live/cards/firstin.png",
+   "title": "5:58 am",
+   "note": "first one in.",
+   "look": [0, 0.36, 1, 0.55]
+  },
+  {
+   "file": "../../public/live/cards/moonask.png",
+   "title": "closest moon of the year",
+   "look": [0, 0.3, 1, 0.6]
+  },
+  {
+   "file": "../../public/live/cards/round-twenty.png",
+   "title": "round twenty",
+   "note": "name two people.",
+   "look": [0.2, 0.3, 0.6, 0.42]
+  },
+  {
+   "file": "../../public/live/cards/n4-ding.png",
+   "title": "ding",
+   "note": "somebody pressed it.",
+   "look": [0.03, 0.04, 0.94, 0.76]
+  },
+  {
+   "file": "../../public/live/cards/outside-open.png",
+   "title": "it's open",
+   "look": [0, 0.22, 1, 0.62]
+  }
+ ],
+ "thanks": "thanks for looking."
+}
