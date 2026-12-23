@@ -124,11 +124,11 @@ export function cropFor(p, data) {
 /* a ring drawn by hand round one person: a squarish loop that stays outside their Noun and their name */
 export function ringPath(p, size) {
   const b = boxOf(p, size), cx = (b.x0 + b.x1) / 2, cy = (b.y0 + b.y1) / 2;
-  const rx = (b.x1 - b.x0) / 2 + 7, ry = (b.y1 - b.y0) / 2 + 6, pts = [];
+  const rx = (b.x1 - b.x0) / 2 + 7, ry = (b.y1 - b.y0) / 2, pts = []; // no taller than their own row, so it stays off the name above
   for (let i = 0; i <= 80; i++) {
     const a = -2.2 + (i / 80) * (Math.PI * 2 + 0.55), c = Math.cos(a), s = Math.sin(a);
-    const out = 1 + 0.012 * Math.sin(a * 3 + 1) + (i / 80) * 0.035;
-    pts.push(`${(cx + Math.sign(c) * Math.abs(c) ** 0.22 * rx * out).toFixed(1)} ${(cy + Math.sign(s) * Math.abs(s) ** 0.22 * ry * out).toFixed(1)}`);
+    const out = 1 + 0.012 * Math.sin(a * 3 + 1) + (i / 80) * 0.035, up = 1 + 0.008 * Math.sin(a * 3 + 1) + (i / 80) * 0.014;
+    pts.push(`${(cx + Math.sign(c) * Math.abs(c) ** 0.22 * rx * out).toFixed(1)} ${(cy + Math.sign(s) * Math.abs(s) ** 0.22 * ry * up).toFixed(1)}`);
   }
   return `M${pts.join("L")}`;
 }
