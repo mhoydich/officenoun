@@ -94,9 +94,9 @@ export const extFor = (name) => "ext. " + (100 + h32(name + "#") % 8900);
 /* what somebody typed, made whole: a name is all it takes */
 export function make(c) { const name = clean(c.name, 34); return { name, title: clean(c.title, 44) || titleFor(name), line: clean(c.line, 40) || extFor(name), stock: stock(c.stock) }; }
 const enc = (s) => encodeURIComponent(s).replace(/[.!'()*~]/g, (x) => "%" + x.charCodeAt(0).toString(16).toUpperCase());
-/* a card fits in a link: name.title.line.stock. only what they typed goes in, so the rest is worked out again at the other end */
-export function keyOf(c) { const n = clean(c.name, 34), t = clean(c.title, 44), l = clean(c.line, 40); return [enc(n), t === titleFor(n) ? "" : enc(t), l === extFor(n) ? "" : enc(l), STOCKS.findIndex((s) => s[0] === stock(c.stock))].join("."); }
-export function parse(key) { const p = String(key || "").replace(/^#/, "").split("."), d = (x) => { try { return decodeURIComponent(x || ""); } catch { return ""; } }; if (p.length !== 4 || !/^\d$/.test(p[3]) || !clean(d(p[0]), 34)) return null; return { name: clean(d(p[0]), 34), title: clean(d(p[1]), 44), line: clean(d(p[2]), 40), stock: (STOCKS[+p[3]] || STOCKS[0])[0] }; }
+/* a card fits in a link: name.title.line.stock. only what they typed goes in, and a dash means "work it out again at the other end" */
+export function keyOf(c) { const n = clean(c.name, 34), t = clean(c.title, 44), l = clean(c.line, 40); return [enc(n), !t || t === titleFor(n) ? "-" : enc(t), !l || l === extFor(n) ? "-" : enc(l), STOCKS.findIndex((s) => s[0] === stock(c.stock))].join("."); }
+export function parse(key) { const p = String(key || "").replace(/^#/, "").split("."), d = (x) => { try { return x === "-" ? "" : decodeURIComponent(x || ""); } catch { return ""; } }; if (p.length !== 4 || !/^\d$/.test(p[3]) || !clean(d(p[0]), 34)) return null; return { name: clean(d(p[0]), 34), title: clean(d(p[1]), 44), line: clean(d(p[2]), 40), stock: (STOCKS[+p[3]] || STOCKS[0])[0] }; }
 
 /* the Noun a name gets: Python's random, seeded by the name's sha-256, the same pick as everywhere else in the building */
 function twister(seed) {
