@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Write a memo · Office Noun</title>
+<meta name="description" content="Write a memo on office letterhead. Who it's to, what it's about, three points. You get a picture to post.">
+<meta property="og:title" content="write a memo. three points, then you're done.">
+<meta property="og:description" content="office letterhead for anybody. say who it's to, what it's about, and three things.">
+<meta property="og:image" content="https://officenoun.xyz/memo/card.jpg">
+<meta property="og:image:alt" content="An office memo about meetings: this could have been a memo, now it is, you're free to go.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="memo.css">
+</head>
+<body>
+<header><a href="/">office noun</a><a href="/upstairs/">upstairs</a></header>
+<main>
+  <div class="top"><h1>write a memo.</h1><p>Say who it's to, what it's about, and three things. It comes out on office letterhead.</p></div>
+  <form id="form" autocomplete="off">
+    <div class="two"><p><label for="to">to</label><input id="to" maxlength="40" placeholder="everybody"></p><p><label for="from">from</label><input id="from" maxlength="24" placeholder="your name or handle" autocapitalize="off" spellcheck="false"></p></div>
+    <p><label for="re">re</label><input id="re" maxlength="40" placeholder="meetings"></p>
+    <p><label for="a">1</label><input id="a" maxlength="90" placeholder="this could have been a memo."></p>
+    <p><label for="b">2</label><input id="b" maxlength="90" placeholder="now it is."></p>
+    <p><label for="c">3</label><input id="c" maxlength="90" placeholder="you're free to go."></p>
+    <p class="row"><button type="button" id="idea">give me one</button><span>Short is good. Links work once they're in the post.</span></p>
+  </form>
+  <section class="out">
+    <canvas id="memo" width="1200" height="1500" role="img" aria-label="Your memo on office letterhead"></canvas>
+    <div class="btns"><button type="button" id="share">share the picture</button><button type="button" id="save">save it</button><button type="button" id="copy" class="b2">copy the words</button><button type="button" id="post" class="b2">start a post</button></div>
+    <p id="said" aria-live="polite"></p>
+  </section>
+  <section class="small"><h2>How to use it</h2>
+    <ol><li>Save the picture.</li><li>Copy the words, and add one link for each point.</li><li>Post them together. One idea per line, and stop at three.</li></ol>
+    <p>The memo is yours. It's cc0, and what you type stays on your own screen.</p>
+    <h2>About that address</h2>
+    <p>The long number at the bottom is where the office's coin lives on Solana, printed the way a company prints its street address. OFFICENOUN is a memecoin. It promises nothing, you could lose all of what you put in, and there's no airdrop and no claim page. <a href="/desk/">Facts and risk</a>.</p>
+    <p>If you'd rather leave it off your memo, untick this: <label class="tick"><input type="checkbox" id="addr" checked> print the address</label></p>
+    <p>If you own some and you post about it, say that you do.</p>
+  </section>
+</main>
+<footer>cc0. official Nouns art, not affiliated with Nouns DAO.</footer>
+<script src="../billion/data.js"></script><script src="../two/two.js"></script><script src="memo.js"></script>
+</body>
+</html>
