@@ -50,7 +50,17 @@
   "alt": "A wall of 196 tiny stages, all with their curtains closed, and the words everybody gets fifteen seconds.",
   "film": "https://live.officenoun.pages.dev/live/clips/at-once.mp4",
   "link": "https://officenoun.xyz/receipts/",
-  "copies": {}
+  "copies": {
+   "chain": {
+    "tx": "2067721360bf13acdb8ec61ed571826ba9dad5cd57b15c9203ad9fecd2d48500",
+    "at": "2026-12-23T19:27:51.455Z",
+    "block": 22481
+   },
+   "shortwave": {
+    "id": "8201945903714-67d09500-b6e3-4e0a-88f5-b9a755f159db",
+    "at": "2026-12-23T19:28:16.581Z"
+   }
+  }
  },
  {
   "id": "2026-12-23-drip",
