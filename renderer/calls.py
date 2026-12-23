@@ -793,6 +793,19 @@ def parabola():
     s += [R(0, 1640, W, 360, INK), R(0, 1628, W, 16, '#dd8a50'), im('calculator', 'gold', 'black', 40, 1630 - 32 * z, z), im('pillow', 'teal', 'red', W - 40 - 32 * z, 1630 - 32 * z, z)]
     s += [T(60, 1784, "there's always a chance.", 116, 700, CREAM, sp=-5), T(60, 1884, "we don't do forecasts. we do staplers.", 72, 500, LB, sp=-2.4), sig(1540, 1944, SUN, 44)]
     return svg(''.join(s), W, H)
+def roundtrip():
+    """he said the parabola looks like a round trip. it is one"""
+    s = [R(0, 0, W, H, '#79d3bd'), T(48, 290, 'round trip.', 312, 700, INK, sp=-15)]
+    stp = lambda x, y, k: f'<g transform="translate({x} {y}) scale({k})"><path d="M-108 34H112V58H-108Z" fill="{INK}"/><path d="M-104 -16Q-100 -56 -50 -56H92Q116 -54 114 -26L108 2H-86Q-104 2 -104 -16Z" fill="{RED}"/><path d="M-70 -42H70" stroke="#ff9d86" stroke-width="10" stroke-linecap="round"/><path d="M-86 2V34H-62V2Z" fill="#8a94b8"/><path d="M96 2H108V20H96Z" fill="#8a94b8"/></g>'
+    g = [f'<rect x="16" y="22" width="1380" height="820" rx="34" fill="#3f9c86"/>', f'<rect x="0" y="0" width="1380" height="820" rx="34" fill="{CREAM}"/>', R(0, 118, 1380, 14, RED), T(56, 88, 'office air', 78, 700, RED, sp=-3), T(1324, 86, 'one stapler', 62, 500, INK, 'end', sp=-2)]
+    for i, (a, b, c) in enumerate((('from', 'desk 4', '9:00'), ('to', 'the ceiling', '9:00'), ('to', 'desk 4', '9:01'))):
+        y = 306 + i * 206; g += [T(56, y, a, 56, 500, '#33488f', sp=-1.6), T(196, y + 4, b, 118, 700, INK, sp=-5.4), T(932, y, c, 70, 600, '#33488f', 'end', fam='Plex', sp=-3)]
+        if i < 2: g.append(R(56, y + 62, 880, 5, '#e2cfa4'))
+    g += [f'<path d="M1000 150V800" stroke="#79d3bd" stroke-width="12" stroke-dasharray="4 26" stroke-linecap="round"/>', O(1000, 0, 38, '#79d3bd'), O(1000, 820, 38, '#79d3bd'), stp(1192, 330, 1.2), T(1192, 520, 'seat', 50, 500, '#33488f', 'middle', sp=-1.6), T(1192, 590, 'none', 84, 700, INK, 'middle', sp=-3.4), T(1192, 682, 'lunch', 50, 500, '#33488f', 'middle', sp=-1.6), T(1192, 752, 'at the top', 72, 700, INK, 'middle', sp=-2.8)]
+    s += [f'<g transform="translate(120 470) rotate(-3.5 690 410)">' + ''.join(g) + '</g>']
+    z = 9.4; s += [R(0, 1660, W, 340, INK), R(0, 1648, W, 16, '#dd8a50'), im('plane', 'gold', 'red', 1240, 1650 - 32 * z, z)]
+    s += [T(60, 1800, 'same desk. nicer view', 118, 700, CREAM, sp=-5), T(60, 1916, 'in the middle.', 118, 700, CREAM, sp=-5), sig(1540, 1948, SUN, 44)]
+    return svg(''.join(s), W, H)
 PICN = '206'
 if __name__ == '__main__':
     a = sys.argv[1].split('|'); shoot([(globals()[a[0]](*a[1:]), W, H, '/tmp/cl.png')]); Image.open('/tmp/cl.png').convert('RGB').quantize(int(sys.argv[3]) if len(sys.argv) > 3 else 230, dither=0).save(sys.argv[2])
