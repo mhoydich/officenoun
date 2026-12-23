@@ -6,11 +6,11 @@
   var GIVERS = [
     { id: "skllzarmy", name: "skllzrmy", handle: "skllzarmy", color: "#ff5f3f", word: "red", seller: ["tz1Qi77tcJn9foeHHP1QHj6UX1m1vLVLMbuY"], own: true, ask: "https://x.com/skllzarmy/status/2135462766467322288" },
     /* own: you ask the artist, and they send it. only: these pieces and no others, by contract. pics: the artist's fine with us showing them here */
-    { id: "paraxenod", name: "Christina", handle: "paraxenod", color: "#b79bff", word: "violet", seller: ["tz1bYbSpByuVfVkdjkvHXYcM1UcuLiiuxa67"], only: { KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton: ["887828"], KT1FZMoaaQvaHZERTag3uKBBrmEUi7Gu8Lnb: ["39"], KT1T1nFpCnX5aMfNcLXWmg2c1RXr3yzzDfg9: ["429"] }, own: true, pics: true, ask: "https://x.com/officenoun/status/2135602295228551453", how: "Reply to our post with the name of this piece and your .tez name, and Christina sends it to you herself. It's free that way." },
+    { id: "paraxenod", name: "Christina", handle: "paraxenod", color: "#b79bff", word: "violet", seller: ["tz1bYbSpByuVfVkdjkvHXYcM1UcuLiiuxa67"], only: { KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton: ["887828", "887827", "887896"], KT1FZMoaaQvaHZERTag3uKBBrmEUi7Gu8Lnb: ["39"], KT1T1nFpCnX5aMfNcLXWmg2c1RXr3yzzDfg9: ["429"] }, own: true, pics: true, ask: "https://x.com/officenoun/status/2135602295228551453", how: "Reply to our post with the name of this piece and your .tez name, and Christina sends it to you herself. It's free that way." },
     { id: "nounsmoney", name: "Nouns Money", handle: "nounsmoneyxyz", color: "#ff9fb0", word: "pink", seller: OFFICE, sets: /^Nouns Money/ },
     { id: "office", name: "Office Noun", handle: "officenoun", color: "#ffb81f", word: "gold", seller: OFFICE }
   ];
-  var END = Date.parse("2026-12-26T00:00:00-08:00"), API = "https://data.objkt.com/v3/graphql", LOOM = "https://pointcast.xyz/api/loom", ROOM = "#lastchristmas", HIDE = ["m_134h393553", "m_2m1u0g3s6l", "m_0w211n391g"]; /* HIDE: taken down, or already up on the tree */
+  var END = Date.parse("2026-12-26T00:00:00-08:00"), API = "https://data.objkt.com/v3/graphql", LOOM = "https://pointcast.xyz/api/loom", ROOM = "#lastchristmas", HIDE = ["m_134h393553", "m_2m1u0g3s6l", "m_0w211n391g", "m_3c3u00076u", "m_1u566m664e"]; /* HIDE: taken down, or already up on the tree */
   function rng(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
   function hash(s) { var h = 2166136261; for (var i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return h >>> 0; }
   /* four tiers, each a triangle with its top tucked under the one above. half the width at height y, both from 0 to 1 */
