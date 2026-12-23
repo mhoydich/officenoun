@@ -506,6 +506,8 @@ if (dashboardTemplate !== null) {
 await rm(distDir, { force: true, recursive: true });
 await mkdir(distDir, { recursive: true });
 await cp(publicDir, distDir, { recursive: true });
+// The time clock reads our own desks from data/desks.json.
+await cp(path.join(root, "data/desks.json"), path.join(distDir, "clock/desks.json"));
 await writeFile(path.join(root, "index.html"), renderPage("./public", "./public/kit/index.html", "./public/today/index.html", "./public/org/index.html", "./public/dao/index.html", "./public/dashboard/index.html", "./public/badge/index.html", "./public/desk/index.html"));
 await writeFile(path.join(distDir, "index.html"), renderPage(".", "./kit/", "./today/", "./org/", "./dao/", "./dashboard/", "./badge/", "./desk/"));
 await buildReceipts(root, distDir, config.siteUrl);
