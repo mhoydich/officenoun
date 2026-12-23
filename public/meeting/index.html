@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The meeting · Office Noun</title>
+<meta name="description" content="One office meeting that cannot end. Every time somebody walks in late, it starts over. Anybody can walk in late.">
+<link rel="canonical" href="https://officenoun.xyz/meeting/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Office Noun">
+<meta property="og:title" content="the meeting">
+<meta property="og:description" content="it has one item. every time somebody walks in late, it starts over. you can walk in late.">
+<meta property="og:url" content="https://officenoun.xyz/meeting/">
+<meta property="og:image" content="https://officenoun.xyz/meeting/card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A meeting room packed with hundreds of Nouns. The screen says: item 1 of 1, agree on the agenda. A latecomer is walking in front of everyone.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/noun.svg" type="image/svg+xml">
+<link rel="stylesheet" href="meeting.css">
+</head>
+<body>
+<header>
+  <a href="/">office noun</a>
+  <p id="since">called to order at 5:10 pm, tuesday</p>
+  <button type="button" id="sound" aria-pressed="false">turn the sound on</button>
+</header>
+<main>
+  <section class="room" id="room" aria-label="The meeting room">
+    <canvas id="stage" role="img" aria-label="A meeting room packed with whole Nouns, one for every holder. Eight sit at a long yellow table on either side of an empty chair marked ceo."></canvas>
+    <div class="slide" id="slide">
+      <p id="item">item 1 of 1</p>
+      <h1 id="topic">agree on the agenda</h1>
+      <div class="bar"><i id="fill"></i></div>
+      <p id="pct">0% agreed</p>
+    </div>
+    <div class="sign" id="sign">
+      <p>this meeting has gone</p>
+      <b id="run">0:00</b>
+      <p>without an interruption</p>
+      <p class="best">record: <span id="best">0:00</span></p>
+    </div>
+    <p class="hall" id="hall" hidden></p>
+    <div class="say" id="say" hidden aria-hidden="true"><b></b><span></span></div>
+    <button type="button" class="file" id="file" hidden></button>
+  </section>
+
+  <section class="door">
+    <form id="late" autocomplete="off">
+      <div class="who">
+        <label for="no">you're employee no.</label>
+        <input id="no" type="text" inputmode="numeric" maxlength="13" aria-describedby="nonote">
+        <canvas id="me" width="32" height="32" aria-hidden="true"></canvas>
+      </div>
+      <div class="why">
+        <p id="nonote">any number up to a billion. everyone's on file.</p>
+        <p class="excuse">"sorry i'm late. <span id="excuse"></span>"</p>
+        <button type="button" id="another">another excuse</button>
+      </div>
+      <button type="submit" id="walk">walk in late</button>
+    </form>
+    <div class="after" id="after" role="status"></div>
+  </section>
+
+  <section class="pad">
+    <div class="tally">
+      <div><b id="t-over">0</b><span>times we've started over</span></div>
+      <div><b id="t-close">0%</b><span>the closest we've got</span></div>
+      <div><b id="t-room">0</b><span>in the room</span></div>
+      <div><b id="t-hours">0</b><span>people-hours so far</span></div>
+    </div>
+    <div class="minutes">
+      <h2>the minutes</h2>
+      <ol id="log"></ol>
+    </div>
+  </section>
+
+  <section class="how">
+    <div><h2>every holder has a seat.</h2><p>One whole Noun each, the same one as on <a href="/payroll/">the payroll</a>. A new holder walks in late. One who sells out has a hard stop.</p></div>
+    <div><h2>anybody can walk in.</h2><p>You don't need the coin. Press the button and the meeting starts over<span id="scope"> on your screen</span>.</p></div>
+    <div><h2>it ends when we agree.</h2><p>There is one item. If we ever finish it, somebody will have one quick thing.</p></div>
+  </section>
+</main>
+<footer>
+  <p id="tape-note">The arrivals and exits right now are a replay: trades of a dollar or more from the afternoon of December 22, at twenty times the speed. No. 012 is one wallet that kept buying a cent's worth.</p>
+  <p id="live-note" hidden>The room is the live holder count. When it goes up, somebody walks in. When it goes down, somebody leaves.</p>
+  <p>When you walk in, two numbers go out so the other open screens can hear the door: your employee number and which excuse you picked. They aren't kept.</p>
+  <p>Holders are wallets, not people, and one person can have several. The numbers in here are made up by position, not tied to anybody's address. OFFICENOUN is a memecoin that promises nothing, and nothing on this page depends on its price. <a href="/desk/">Facts and risk</a>.</p>
+  <p>Official Nouns art, cc0. Not affiliated with Nouns DAO.</p>
+</footer>
+<script src="/billion/data.js"></script>
+<script src="/billion/staff.js"></script>
+<script src="lines.js"></script>
+<script src="bus.js"></script>
+<script src="meeting.js"></script>
+</body>
+</html>
