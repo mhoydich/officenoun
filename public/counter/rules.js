@@ -59,7 +59,7 @@ export function sentLine(status) {
   return `${Math.max(day, status.results.filter((r) => r?.state === "sent").length)} sent so far.`;
 }
 
-export const LOOM = "https://pointcast.xyz/api/loom?to=%23officenoun-crew&since=";
+export const LOOM = "https://pointcast.xyz/api/loom?to=%23officenoun-crew&only=new&since="; // since 0 is the whole room, once
 const PAID = /^#(\d{1,6}) (?:.* )?(https:\/\/solscan\.io\/tx\/[1-9A-HJ-NP-Za-km-z]{80,90})$/;
 /* handles only tell who is waiting. never shown. */
 const LISTED = /^@?(\w{1,15}) +(?!tz[1-4])[1-9A-HJ-NP-Za-km-z]{32,44}$/;
@@ -86,6 +86,6 @@ export function read(b, feed) {
   }
   return b;
 }
-/* more than 40 ahead is not believed */
-export const coming = (b, showing) => [...b.paid.values()].filter((r) => r.n > showing && r.n <= showing + 40).sort((x, y) => x.n - y.n);
+/* more than 15 ahead is not believed: anybody can write in that room */
+export const coming = (b, showing) => [...b.paid.values()].filter((r) => r.n > showing && r.n <= showing + 15).sort((x, y) => x.n - y.n);
 export const inLine = (b, now) => [...b.line.values()].filter((at) => now - at < 72e5).length;

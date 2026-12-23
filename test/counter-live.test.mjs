@@ -52,9 +52,9 @@ test("bad links and bad numbers are ignored", () => {
   assert.equal(read(null, { id: "x" }, paid(`#264 a ${link}`, { at: "soon" })).paid.size, 0);
 });
 
-test("a jump of 5,000 is not believed, and 40 is the most", () => {
-  const b = read(paid(`#5263 a ${link}\n#304 b ${link}\n#303 c ${link}\n#263 d ${link}`));
-  assert.deepEqual(numbers(b, 263), [303]);
+test("a jump of 5,000 is not believed, and 15 is the most", () => {
+  const b = read(paid(`#5263 a ${link}\n#279 b ${link}\n#278 c ${link}\n#263 d ${link}`));
+  assert.deepEqual(numbers(b, 263), [278]);
 });
 
 test("somebody waits, then gets served or turned away", () => {
