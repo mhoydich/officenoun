@@ -13,4 +13,5 @@ test("the code it sends is the contract that was read and compiled on December 2
   const code = js.match(/"bytecode":"(0x[0-9a-f]+)"/)[1]; assert.equal((code.length - 2) / 2, 24677);
   assert.equal(createHash("sha256").update(code).digest("hex"), "bce48a606c5c90578a8a785c410966085c434567b8e275ea2ffc04e057eda4b5"); assert.ok(js.includes('"address":"0x17825C0F30e7d85b4690897757ad1f8119002c0e"')); assert.ok(js.includes("TAKE='0x159090bd'"));
 });
+test("it says plainly that nobody outside has audited it", () => { assert.match(page, /No outside expert has audited it/); });
 test("nothing is loaded from anywhere else, and the picture is there", () => { assert.doesNotMatch(page, /<script[^>]+src=|<link[^>]+stylesheet|@import/); assert.ok(statSync(at("card.jpg")).size > 5e4); });
