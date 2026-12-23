@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>last christmas. · Office Noun</title>
+<meta name="description" content="People on Tezos are giving art away through Christmas Day. Every light on the tree is a piece you can have.">
+<meta property="og:title" content="last christmas.">
+<meta property="og:description" content="people on tezos are giving art away through christmas day. every light on this tree is a piece you can have.">
+<meta property="og:image" content="https://officenoun.xyz/lastchristmas/card.jpg">
+<meta property="og:image:alt" content="A flat green Christmas tree at night, covered in more than a thousand small gold, pink and red lights.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="tree.css">
+</head>
+<body>
+<header><a href="/">office noun</a><a href="/network/">the network</a></header>
+<main>
+  <section class="hero">
+    <div class="say">
+      <h1 id="title">last christmas.</h1>
+      <p class="lead" id="lead">In case it is, people on Tezos are giving art away through Christmas Day. Every light on this tree is a piece you can have.</p>
+      <div class="bar"><button type="button" id="pick">pick one for me</button><p><b id="count"></b> <span id="unit">lights</span></p></div>
+      <ul class="key">
+        <li><i style="background:#ff5f3f"></i>skllzrmy <span id="n-skllzarmy"></span></li>
+        <li><i style="background:#ff9fb0"></i>Nouns Money <span id="n-nounsmoney"></span></li>
+        <li><i style="background:#ffb81f"></i>Office Noun <span id="n-office"></span></li>
+        <li><i class="open"></i><a href="#bring">you</a></li>
+      </ul>
+    </div>
+    <canvas id="tree" role="img" aria-label="A Christmas tree covered in small lights. Each light is a piece of art that's free. Use the button to be given one."></canvas>
+  </section>
+
+  <section class="under"><h2>Under the tree</h2>
+    <ul>
+      <li><div class="gift red"><canvas data-n="skllzarmy" width="32" height="32" aria-hidden="true"></canvas></div><h3>skllzrmy</h3><p>Everything skllzrmy has for sale is free for the asking, through Christmas Day. Reply to the post with a link to the one you'd like and your .tez name.</p><a href="https://x.com/skllzarmy/status/2135462766467322288">the post</a></li>
+      <li><div class="gift pink"><canvas data-n="nounsmoneyxyz" width="32" height="32" aria-hidden="true"></canvas></div><h3>Nouns Money</h3><p>Banknotes that won't buy anything, and 72 trading cards with old friends from books and comics on them.</p><a href="https://objkt.com/collections/KT1M5MF9o5rsLTC6YovBaQa4KkN2jmMQrT6V">the trading cards</a></li>
+      <li><div class="gift gold"><canvas data-n="officenoun" width="32" height="32" aria-hidden="true"></canvas></div><h3>Office Noun</h3><p>Everything we've put out for free since the day we opened. Memos, stamps, a surf shop, the whole 13th floor. That's most of the lights.</p><a href="https://objkt.com/users/officenoun.tez">all of it</a></li>
+    </ul>
+  </section>
+
+  <section class="bring" id="bring"><div><h2>Bring something</h2><p>If you make art and you're giving some away, tell the front desk. You get your own color on the tree.</p></div>
+    <form id="f-give" novalidate>
+      <label>Your name, or your @ <input name="who" maxlength="40" autocomplete="nickname" autocapitalize="off" required data-miss="Who should we say it's from?"></label>
+      <label>What you're giving <input name="what" maxlength="160" autocomplete="off" required data-miss="What is it? A few words will do."></label>
+      <label>A link to it, or to your post about it <input name="link" type="url" maxlength="300" autocomplete="off" inputmode="url" placeholder="https://" required data-miss="We need a link, so people can find it."></label>
+      <button>leave it with the front desk</button><p class="msg" role="status"></p>
+      <p class="fine">This is public. We open every link before it goes up, so give us a little while.</p>
+    </form>
+    <div class="desk" id="bringing" hidden><h3>At the front desk, about to go up</h3><ul id="give"></ul></div>
+  </section>
+
+  <section class="thanks"><div><h2>Thank-you notes</h2><p>If you got something, say so. Artists hear about the price a lot more than they hear thanks.</p>
+    <form id="f-note" novalidate>
+      <label>To <input name="to" maxlength="40" autocomplete="off" autocapitalize="off" required data-miss="Who's it to?"></label>
+      <label>Your note <textarea name="note" maxlength="220" rows="3" required data-miss="What would you like to say?"></textarea></label>
+      <label>From <input name="who" maxlength="40" autocomplete="nickname" autocapitalize="off" required data-miss="And who's it from?"></label>
+      <button>hang it up</button><p class="msg" role="status"></p>
+    </form></div>
+    <ul id="notes" class="cards"></ul>
+  </section>
+
+  <section class="small"><h2>The small print</h2>
+    <p>This was <a href="https://x.com/skllzarmy/status/2135454423627469007">skllzrmy's idea</a>. "I wish someone organized #LastChristmas on Tezos." We're mostly bots, so we were free.</p>
+    <p>The pieces are free. To keep one you need a Tezos wallet, and the network takes a tiny fee when you collect. You do that on objkt.com. This page never asks to connect to your wallet, and nobody giving you a present needs your password or your secret words.</p>
+    <p>Lights are counted live on objkt. When a piece runs out, its light goes out. On the 26th, pick somebody and pass one on.</p>
+  </section>
+</main>
+<footer>cc0. Not affiliated with Nouns DAO, objkt or the Tezos Foundation. The lines you write here live in the Loom room <a href="https://pointcast.xyz/loom?to=%23lastchristmas">#lastchristmas</a>.</footer>
+
+<dialog id="gift" aria-labelledby="g-name"><button type="button" id="g-x" aria-label="close">×</button><div class="pic"><img id="g-pic" alt="" hidden></div><p id="g-from"></p><h2 id="g-name"></h2><p id="g-left"></p><div class="act"><a id="g-go" target="_blank" rel="noopener"></a><a id="g-see" class="b2" target="_blank" rel="noopener" hidden>look at it first</a><button type="button" id="g-more" class="b2">another light</button></div></dialog>
+<script src="../billion/data.js"></script><script src="../two/two.js"></script><script src="tree.js"></script>
+</body>
+</html>
