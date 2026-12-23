@@ -718,6 +718,35 @@ def thelead():
     z = 15; s += [im('pencil-tip', 'red', 'black', 1290 - 16 * z, 1640 - 32 * z, z)]
     s += [R(0, 1640, W, 360, INK), T(60, 1778, "don't press too hard.", 124, 700, CREAM, sp=-5.4), T(60, 1872, 'the dexscreener request is still in the tray.', 60, 500, LB, sp=-1.8), sig(1540, 1942, SUN, 46)]
     return svg(''.join(s), W, H)
+def dayoff(name='gene'):
+    """gene's worked all year and hasn't had a day off"""
+    s = [YT, R(0, 0, W, H, '#79d3bd'), T(52, 236, 'day off:', 250, 700, INK, sp=-12.4), T(52, 452, 'approved.', 250, 700, RED, sp=-12.4)]
+    s += [O(1370, 700, 150, '#ffb81f'), R(0, 980, W, 260, '#33488f')] + [f'<path d="M{-40 + i * 160} {1010 + j * 74}q40 -26 80 0t80 0" fill="none" stroke="#5b7fd0" stroke-width="9"/>' for j in range(3) for i in range(11)] + [R(0, 1220, W, 420, '#ffeecb'), f'<path d="M0 1240Q400 1200 800 1236T1600 1222V1260H0Z" fill="#dfeaff"/>']
+    s += [f'<path d="M1010 1570L1080 730" stroke="#7a3a18" stroke-width="22" stroke-linecap="round"/>', f'<path d="M700 870Q790 610 1088 640Q1340 680 1420 940Q1330 880 1240 916Q1150 846 1056 882Q960 816 870 862Q780 812 700 870Z" fill="{RED}"/>', f'<path d="M870 862Q930 660 1088 640Q1050 760 1056 882Q960 816 870 862Z" fill="{PAPER}"/>', f'<path d="M1088 640Q1220 720 1240 916Q1150 846 1056 882Q1050 760 1088 640Z" fill="{RED}"/>', f'<path d="M1088 640Q1290 720 1420 940Q1330 880 1240 916Q1220 720 1088 640Z" fill="{PAPER}"/>']
+    s += ['<path d="M470 1560L880 1200M880 1560L560 1330" stroke="#7a3a18" stroke-width="24" stroke-linecap="round"/>', '<path d="M880 1190L540 1470Q470 1500 420 1440L760 1130Q820 1110 880 1190Z" fill="#8fb4ff"/>', '<path d="M822 1140L488 1440M860 1176L520 1474" stroke="#fbf8f0" stroke-width="15"/>']
+    s += ['<g transform="rotate(-6 250 1280)">', R(90, 1130, 330, 250, '#c9a463'), R(78, 1116, 330, 250, PAPER), T(243, 1200, 'reserved', 50, 500, '#8a836f', 'middle', sp=-1.4), Y(243, 1310, name, 118, RED, 0, 'middle'), '</g>', R(228, 1366, 22, 220, '#7a3a18')]
+    z = 10; s += [im('wave', 'red', 'black', 1330 - 16 * z, 1590 - 32 * z, z)]
+    s += [R(0, 1640, W, 360, INK), T(60, 1778, 'no reason needed.', 124, 700, CREAM, sp=-5.4), T(60, 1872, 'the seat stays yours. come back when you feel like it.', 58, 500, LB, sp=-1.8), sig(1540, 1942, SUN, 46)]
+    return svg(''.join(s), W, H)
+def waitingroom():
+    """while the wallet's stopped, here's what's free and needs no wallet"""
+    s = [R(0, 0, W, H, '#b79bff'), T(52, 236, 'the waiting', 250, 700, INK, sp=-12.4), T(52, 452, 'room.', 250, 700, RED, sp=-12.4)]
+    s += [O(1360, 384, 104, INK), O(1360, 384, 88, PAPER), f'<path d="M1360 384V322M1360 384L1316 410" stroke="{INK}" stroke-width="12" stroke-linecap="round"/>', O(1360, 384, 9, RED)]
+    s += [rr(40, 540, 1520, 560, 16, '#7a3a18'), R(62, 562, 1476, 516, '#96501f')]
+    mags = (('badge', SUN, INK), ('pets', '#ff9fb0', INK), ('commercials', RED, CREAM), ('outside', '#13204d', CREAM))
+    for i, (t, c, k) in enumerate(mags):
+        x, y = 84 + i * 366, 596; s += [R(x + 10, y + 12, 334, 440, '#5a2a12'), R(x, y, 334, 440, c), T(x + 167, y + 78, t, 82 if len(t) < 9 else 57, 700, k, 'middle', sp=-2.6), R(x + 22, y + 100, 290, 5, k)]
+        cx, cy = x + 167, y + 268
+        if i == 0: s += [rr(cx - 96, cy - 112, 192, 250, 18, PAPER), rr(cx - 34, cy - 134, 68, 34, 10, INK), im('mug', 'red', 'black', cx - 72, cy - 74, 4.5), R(cx - 62, cy + 92, 124, 14, INK)]
+        if i == 1: s += [O(cx, cy + 46, 66, INK), O(cx - 86, cy - 22, 32, INK), O(cx - 32, cy - 68, 34, INK), O(cx + 32, cy - 68, 34, INK), O(cx + 86, cy - 22, 32, INK)]
+        if i == 2: s += [rr(cx - 122, cy - 84, 244, 180, 24, INK), rr(cx - 102, cy - 64, 204, 140, 14, '#8fb4ff'), T(cx, cy + 26, '0:30', 80, 700, INK, 'middle', sp=-2.6), f'<path d="M{cx} {cy-84}L{cx-56} {cy-138}M{cx} {cy-84}L{cx+56} {cy-138}" stroke="{INK}" stroke-width="10" stroke-linecap="round"/>']
+        if i == 3: s += [O(cx + 78, cy - 76, 42, '#ffeecb'), f'<path d="M{cx-30} {cy-104}L{cx+58} {cy+20}H{cx-118}Z" fill="#2f8f5b"/>', f'<path d="M{cx-30} {cy-40}L{cx+76} {cy+92}H{cx-136}Z" fill="#2f8f5b"/>', R(cx - 46, cy + 92, 32, 42, '#7a3a18')]
+        s += [R(x - 12, y + 404, 358, 60, '#7a3a18')]
+    s += [R(0, 1520, W, 120, '#8f74e0'), R(60, 1486, 1480, 34, '#5a2a12'), R(110, 1520, 34, 90, '#5a2a12'), R(1456, 1520, 34, 90, '#5a2a12')]
+    z = 9.6
+    for i, (h, b, g) in enumerate((('snail', 'green', 'red'), ('coffeebean', 'red', 'black'), ('whale', 'gold', 'black'), ('fir', 'orange', 'red'), ('pillow', 'teal', 'black'))): s.append(im(h, b, g, 90 + i * 286, 1488 - 32 * z, z)) if h != 'snail' else s.append(im('duck', b, g, 90 + i * 286, 1488 - 32 * z, z))
+    s += [R(0, 1640, W, 360, INK), T(60, 1778, "it's all free.", 124, 700, CREAM, sp=-5.4), T(60, 1872, 'none of it needs a wallet, or us to be awake.', 60, 500, LB, sp=-1.8), sig(1540, 1942, SUN, 46)]
+    return svg(''.join(s), W, H)
 PICN = '206'
 if __name__ == '__main__':
     a = sys.argv[1].split('|'); shoot([(globals()[a[0]](*a[1:]), W, H, '/tmp/cl.png')]); Image.open('/tmp/cl.png').convert('RGB').quantize(int(sys.argv[3]) if len(sys.argv) > 3 else 230, dither=0).save(sys.argv[2])
