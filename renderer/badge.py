@@ -12,5 +12,8 @@ def button(h, top, bottom, bg=SUN, face=PINK, rim=INK, W=1600):
     s.append(L('up', top, CREAM, 156, -2) + L('dn', bottom, SUN, 156, -2))
     s.append(f'<path d="M{c-712*math.cos(.95):.0f} {c-712*math.sin(.95):.0f}A712 712 0 0 1 {c-712*math.cos(1.25):.0f} {c-712*math.sin(1.25):.0f}" fill="none" stroke="#5b74c9" stroke-width="16" stroke-linecap="round"/>')
     return svg(''.join(s), W, W)
+def sig(x=1540, y=1952, c=INK, z=40, a='end', what='@officenoun'):
+    """whose it is. every picture that goes out has this on it somewhere"""
+    return T(x, y, what, z, 700, c, a, sp=-z * .02)
 if __name__ == '__main__':
     shoot([(button('paraxenod', 'i have my own noun', 'nah nah nah'), 1600, 1600, '/tmp/bd.png')]); Image.open('/tmp/bd.png').convert('RGB').quantize(128, dither=0).save(sys.argv[1])
