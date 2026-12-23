@@ -19,11 +19,17 @@ def fitl(words, maxz, w, maxlines=4, lh=.93, maxh=9999):
             q = list(map(wide, L)); C.append((min(maxz, w / (max(q) * .955), maxh / (len(L) * lh)), sum((max(q) - v) ** 2 for v in q[:-1]) / max(q) ** 2 + (.4 if len(L) > 1 and q[0] < .55 * max(q) else 0) + (.12 if q[-1] < .3 * max(q) and len(L) > 1 else 0), L))
     top = max(c[0] for c in C); z, _, L = min((c for c in C if c[0] >= .86 * top), key=lambda c: c[1] - c[0] / top * .9); return z, L
 def foot(a, b='', c=SUN): return [R(0, 1770, W, 230, INK), T(56, 1872 if b else 1912, a, 82, 700, c, sp=-3.1)] + ([T(56, 1950, b, 54, 500, CREAM, sp=-1.4)] if b else [])
+import base64
+MP = 'data:image/png;base64,' + base64.b64encode(open('/tmp/live/renderer/penny/mint-penny.png', 'rb').read()).decode()
+def mint(cx, cy, r, turn=0, shadow=True): return (O(cx + 14, cy + 20, r, '#0b1533').replace('/>', ' opacity=".22"/>') if shadow else '') + f'<image href="{MP}" x="{cx-r}" y="{cy-r}" width="{2*r}" height="{2*r}" transform="rotate({turn} {cx} {cy})"/>'
 def two_cents():
-    s = [R(0, 0, W, H, MINT), T(50, 262, 'your thoughts.', 246, 700, INK, sp=-12.2)]
-    s += [penny(420, 850, 372, 'brain', 'A PENNY FOR', 'YOUR THOUGHTS', turn=-7), penny(1180, 850, 372, 'bubble-speech', 'AND ANOTHER', 'FOR THE ROAD', turn=6)]
-    s += [T(50, 1560, 'our two cents.', 246, 700, INK, sp=-12.2)]
-    return s + foot('tag us with a thought and a wallet.', 'two cents comes back. real money, just not a lot of it.')
+    """one penny from each desk, struck two different ways"""
+    s = [R(0, 0, W, H, MINT), T(50, 240, 'your thoughts.', 246, 700, INK, sp=-12.2)]
+    s += [penny(416, 696, 356, 'brain', 'ONE CENT FROM', 'OFFICE NOUN', turn=-7), mint(1184, 696, 356, 6)]
+    s += [T(416, 1128, 'one from us', 74, 700, INK, 'middle', sp=-2.7), T(1184, 1128, 'one from the mint', 74, 700, INK, 'middle', sp=-2.7), T(50, 1386, 'our two cents.', 246, 700, INK, sp=-12.2)]
+    s += [R(0, 1470, W, 530, INK)]
+    for i, (t, c) in enumerate((("say something you've been thinking about", CREAM), ('tag two people whose thoughts are worth more', CREAM), ('add a wallet, solana or tezos. just the address', CREAM))): y = 1572 + i * 104; s += [O(98, y - 24, 40, SUN), T(98, y - 1, str(i + 1), 60, 700, INK, 'middle', sp=0), T(166, y, t, 68, 700, c, sp=-2.5)]
+    return s + [R(56, 1852, 1488, 5, '#33488f'), T(56, 1938, '@officenoun and @nounsmoneyxyz', 62, 700, SUN, sp=-2.2), T(1544, 1938, 'one go each', 62, 500, CREAM, 'end', sp=-1.8)]
 def machine():
     z = 33; fl = 1610; s = [R(0, 0, W, H, SUN), R(0, fl - 60, W, H, '#e09c12'), T(52, 236, 'put a thought in.', 222, 700, INK, sp=-10.4)]
     s += [f'<ellipse cx="1010" cy="{fl}" rx="450" ry="30" fill="#b97a06"/>', im('vending-machine', 'red', 'black', 1040 - 16 * z, fl - 32 * z, z)]

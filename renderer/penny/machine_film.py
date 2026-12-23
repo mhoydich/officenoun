@@ -4,7 +4,7 @@ sys.path[:0] = ['/tmp/live/renderer', '/tmp/live/renderer/penny']; os.chdir('/tm
 from playwright.sync_api import sync_playwright
 from badge import *
 from coin import penny
-from kit import im as nim
+from kit import im as nim, mint
 W, H = 1080, 1350; E = json.load(open('/tmp/pf/ev.json')); TOTAL = E['total']; FONTS = '/tmp/fauc/public/lights/'
 b64 = lambda p: base64.b64encode(open(p, 'rb').read()).decode()
 CSS = ''.join(f"@font-face{{font-family:Jost;font-weight:{w};src:url(data:font/woff2;base64,{b64(FONTS + f'jost-latin-{w}-normal.woff2')})}}" for w in (700, 500))
@@ -23,9 +23,10 @@ def bubble(t1, t2): return f'<path d="M8 8H392V196H262L216 256L204 196H8Z" fill=
 D = {
  'top': (1080, 230, T(34, 168, 'put a thought in.', 150, 700, INK, sp=-7)), 'top2': (1080, 230, T(34, 164, 'a penny comes out.', 123, 700, INK, sp=-5.8)), 'top3': (1080, 230, T(34, 168, 'well, two.', 176, 700, INK, sp=-8.2)),
  'mach': (32 * Z, 32 * Z, nim('vending-machine', 'red', 'black', 0, 0, Z)), 'brain': (384, 384, nim('brain', 'computerblue', 'black', 0, 0, 12)), 'bub': (420, 280, bubble('what if we', 'just napped')),
- 'pen': (2 * R1 + 24, 2 * R1 + 30, penny(R1 + 6, R1 + 6, R1, 'brain', year='', shadow=False)), 'pen2': (2 * R1 + 24, 2 * R1 + 30, penny(R1 + 6, R1 + 6, R1, 'bubble-speech', 'AND ANOTHER', 'FOR THE ROAD', year='', shadow=False)),
+ 'pen': (2 * R1 + 24, 2 * R1 + 30, penny(R1 + 6, R1 + 6, R1, 'brain', year='', shadow=False)), 'pen2': (2 * R1 + 24, 2 * R1 + 30, mint(R1 + 6, R1 + 6, R1, 0, False)),
+ 'card': (1080, 1350, R(0, 0, 1080, 1350, MINT) + T(34, 196, 'your thoughts.', 166, 700, INK, sp=-8.2) + penny(281, 560, 240, 'brain', 'ONE CENT FROM', 'OFFICE NOUN', turn=-7) + mint(799, 560, 240, 6) + T(281, 868, 'one from us', 52, 700, INK, 'middle', sp=-1.9) + T(799, 868, 'one from the mint', 52, 700, INK, 'middle', sp=-1.9) + T(34, 1066, 'our two cents.', 166, 700, INK, sp=-8.2)),
  'dots': (190, 130, ''.join(O(35 + i * 60, 60, 22, '#fff') for i in range(3))),
- 'foot': (1080, 170, R(0, 0, 1080, 170, INK) + T(34, 82, 'a penny for your thoughts.', 74, 700, SUN, sp=-2.8) + T(36, 138, 'tag @officenoun with a thought and a wallet.', 42, 500, CREAM, sp=-1))}
+ 'foot': (1080, 170, R(0, 0, 1080, 170, INK) + T(34, 78, 'say it. tag two people. add a wallet.', 61, 700, SUN, sp=-2.2) + T(36, 138, '@officenoun and @nounsmoneyxyz', 44, 500, CREAM, sp=-1.1))}
 SP = sprites(D)
 def put(im, s, x, y, a=1.):
     h, w = s.shape[:2]; x, y = int(round(x)), int(round(y)); x0, y0, x1, y1 = max(0, x), max(0, y), min(W, x + w), min(H, y + h)
@@ -47,6 +48,8 @@ def coin(im, key, f, land, stop, xa, xb, roll):
         g = f - land - roll; d = max(1, stop - land - roll); k = clip(g / d); wob = 15 * (1 - k) ** 1.4 * math.cos(g * (.55 + 1.9 * k)) if k < 1 else 0; turn = round(ang / 360) * 360; s = warp(SP[key], ang + (turn - ang) * ease(clip(g / 7)) + wob)
     cv2.ellipse(im, (int(x), FL), (R1 - 6, 9), 0, 0, 360, hx('#b97a06'), -1, cv2.LINE_AA); put(im, s, x - R1 - 6, FL - 2 * R1 - 6 - abs(wob) * .35)
 def frame(f):
+    if f >= E['end']:                                                                       # both our pennies, one from each desk
+        im = np.zeros((H, W, 3), np.uint8); c = SP['card']; k = f - E['end']; d = int(round(30 * math.exp(-k / 2.2) * math.cos(k * .9))); im[:] = c[:, :, :3]; im = np.roll(im, d, 0) if d else im; put(im, SP['foot'], 0, H - 170); return im
     im = BASE.copy(); key = 'top' if f < E['land'] else 'top2' if f < E['land2'] else 'top3'; t0 = {'top': 0, 'top2': E['land'], 'top3': E['land2']}[key]; put(im, SP[key], 0, -26 * max(0, 1 - (f - t0) / 4) if t0 else 0)
     # the machine: squashes when it swallows, trembles while it thinks, jumps when it pays
     g = f - E['gulp']; sy = 1 - .075 * math.exp(-g / 4) * math.cos(g * 1.0) if g >= 0 else 1; dx = (3 if f % 4 < 2 else -3) if E['think'][0] <= f < E['ding'] else 0; j = max(0, 1 - abs(f - E['clunk'] - 3) / 4) * 16 + max(0, 1 - abs(f - E['clunk2'] - 3) / 4) * 12
@@ -68,7 +71,7 @@ def frame(f):
     return im
 if __name__ == '__main__':
     if sys.argv[1] == 'stills':
-        fs = [4, 24, 52, 58, 66, 96, 128, 142, 164, 205, 260, 325]; t = np.zeros((450 * 3, 360 * 4, 3), np.uint8)
+        fs = [4, 24, 52, 66, 96, 128, 142, 164, 205, 260, 298, 340]; t = np.zeros((450 * 3, 360 * 4, 3), np.uint8)
         for i, f in enumerate(fs): t[(i // 4) * 450:(i // 4) * 450 + 450, (i % 4) * 360:(i % 4) * 360 + 360] = cv2.resize(frame(f), (360, 450), interpolation=cv2.INTER_AREA)
         cv2.imwrite('/tmp/pf/st.png', t)
     else:
