@@ -35,6 +35,7 @@
     ["parks", "six little parks", "six little parks in el segundo, and a stamp at each one.", "https://elsegundo.xyz/every-park/"],
     ["dice", "game night", "game night, and the dice are fair.", "https://pointcast.xyz/catan/"],
     ["today", "today in el segundo", "el segundo today: weather, tides, plans.", "https://elsegundo.xyz/daily/"],
+    ["genuary", "the genuary calendar", "31 days of art made with code, and every theme on one page.", "https://officenoun.xyz/genuary/"],
     ["badge", "an office badge", "everybody gets an office badge. there's one with your name on it.", "https://officenoun.xyz/badge/"]
   ];
   function stop(k) { if (k === "map") k = "network"; for (var i = 0; i < STOPS.length; i++) if (STOPS[i][0] === k) return STOPS[i]; return null; }
@@ -50,7 +51,9 @@
      pointcast.xyz, which draws the three of them on the preview and sends people back here */
   function post(round, you, a, b, k) {
     var who = function (x) { var h = handle(x); return h ? "@" + h : plain(x); }, st = stop(k) || STOPS[0];
-    if (!who(a) || !who(b)) return "telling two people: " + (who(a) || "@______") + " and " + (who(b) || "@______") + ".\n\n" + st[2] + "\n\nhttps://officenoun.xyz/two/";
+    if (!who(a) && !who(b)) return "telling two people: @______ and @______.\n\n" + st[2] + "\n\nhttps://officenoun.xyz/two/";
+    /* some people only have one person in mind, and that's how most things get passed on */
+    if (!who(a) || !who(b)) return "telling " + (who(a) || who(b)) + ". one seat left.\n\n" + st[2] + "\n\n" + link(round + 1, you, who(a) || who(b), "", st[0]);
     return "telling two people: " + who(a) + " and " + who(b) + ".\n\n" + st[2] + "\n\n" + link(round + 1, you, who(a), who(b), st[0]).replace("officenoun.xyz/two/#", "pointcast.xyz/two/");
   }
   var api = { picks: picks, read: read, link: link, clean: clean, plain: plain, handle: handle, post: post, STOPS: STOPS }; if (typeof module === "object" && module.exports) { module.exports = api; return; } root.TellTwo = api;
@@ -82,10 +85,11 @@
     if (n[0]) nounFor(n[0], $("pn"), function () { return names()[0] === n[0]; }); else empty($("pn"), "#f2d9a6");
   }
   function tell() {
-    var n = names(), r = me.round, both = n[1] && n[2], tags = [n[1], n[2]].filter(handle); write();
-    $("post").disabled = !both; $("more").hidden = !both;
-    $("post").textContent = !both ? "type two people first" : tags.length === 2 ? "post it, and tag them both" : tags.length ? "post it, and tag " + tags[0] : "post it on X";
-    $("hint").textContent = both && tags.length < 2 ? "Put an @ in front of a name and they'll get tagged." : "It opens X with the words filled in. Nothing goes out until you press post there.";
+    var n = names(), r = me.round, both = n[1] && n[2], one = !both && (n[1] || n[2]), tags = [n[1], n[2]].filter(handle); write();
+    $("post").disabled = !both && !one; $("more").hidden = !both;
+    $("post").textContent = !both && !one ? "type two people first" : tags.length === 2 ? "post it, and tag them both" : tags.length ? "post it, and tag " + tags[0] : "post it on X";
+    $("hint").textContent = (both && tags.length < 2) || (one && !tags.length) ? "Put an @ in front of a name and they'll get tagged." : "It opens X with the words filled in. Nothing goes out until you press post there.";
+    if (one) { $("round").textContent = "That's one. " + one + " will be round " + (r + 1) + ". There's a seat left if somebody comes to mind."; return; }
     if (!both) { $("round").textContent = n[0] ? n[0] + ", you're in round " + r + ". Who are your two?" : "Type two people. An @ tags them on X, and a plain name works too."; return; }
     $("round").textContent = "You're in round " + r + ". " + n[1] + " and " + n[2] + " will be round " + (r + 1) + ". " + (r >= 30 ? "That's everybody. Tell them anyway." : "If everybody so far told two, that round is " + NUM.format(Math.pow(2, r + 1)) + " people.");
     $("s1").textContent = "send " + n[1] + " their own link"; $("s2").textContent = "send " + n[2] + " their own link";
