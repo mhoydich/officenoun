@@ -17,7 +17,7 @@ def badge(name, k, job, col=SUN):
     z = 30; f = min(250, 1360 / max(1, len(name)) / .5); jw = job.split(); L = [job]
     if len(job) > 24: m = min(range(1, len(jw)), key=lambda i: abs(len(' '.join(jw[:i])) - len(' '.join(jw[i:])))); L = [' '.join(jw[:m]), ' '.join(jw[m:])]
     jz = min(104, 1360 / max(map(len, L)) / .485)
-    s = [R(0, 0, W, H, INK), R(700, 0, 70, 190, CORAL), R(830, 0, 70, 190, CORAL), R(116, 150, 1400, 1790, DEEP), R(100, 134, 1400, 1790, CREAM), f'<rect x="640" y="176" width="320" height="46" rx="23" fill="{INK}"/>', R(100, 262, 1400, 1000, col), pet(k, 800 - 16 * z, 1262 - 32 * z, z) if k in A else '']
+    s = [R(0, 0, W, H, INK), R(700, 0, 70, 190, CORAL), R(830, 0, 70, 190, CORAL), R(116, 150, 1400, 1790, DEEP), R(100, 134, 1400, 1790, CREAM), f'<rect x="640" y="176" width="320" height="46" rx="23" fill="{INK}"/>', R(100, 262, 1400, 1000, col), pet(k, 800 - 16 * z, 1262 - 32 * z, z) if k in A else f'<g transform="translate({800-16*z} {1262-32*z}) scale({z})" shape-rendering="crispEdges">{noun(k)}</g>']
     s += [T(170, 1262 + 60 + f * .74, name, f, 700, INK, sp=-.047 * f)] + [T(176, 1262 + 60 + f * .74 + 118 + i * jz * 1.04, l, jz, 700, CORAL if col != CORAL else BLUE, sp=-.036 * jz) for i, l in enumerate(L)]
     s += [R(170, 1822, 1260, 5, INK), T(170, 1888, 'office noun, pets department', 48, 500, INK, sp=-1.1), T(1430, 1888, 'dec 2026', 48, 500, INK, 'end', sp=-1.1)]
     return svg(''.join(s), W, H)
