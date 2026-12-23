@@ -36,3 +36,6 @@ test("the filmed ones say who made them, in every language they come in", () => 
   const f = C.FILMED.find((x) => x.what === "AwlwlKO"), [a] = C.read([{ seq: 5, id: f.id, from: { kind: "human" }, body: C.words(C.make({ what: "AwlwlKO", does: "tracks staking.", who: "The Tezos community and", link: f.link })) }]); assert.equal(a.who, "@zabo_Lasagesse");
   assert.match(html, /<label for="who">who made it<\/label>/); assert.doesNotMatch(html, /who to thank/);
 });
+test("whoever made it is thanked in the note, and never named as the sender", () => {
+  const desk = readFileSync(new URL("../public/commercials/desk.js", import.meta.url), "utf8"); assert.match(desk, /from: \{ name: "a visitor", kind: "human" \}/); assert.doesNotMatch(desk, /name: a\.who/);
+});

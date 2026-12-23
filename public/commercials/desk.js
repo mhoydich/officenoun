@@ -50,7 +50,7 @@ $("f").addEventListener("submit", async (e) => {
   if (wall.some((w) => (w.what + "\n" + w.does).toLowerCase() === (a.what + "\n" + a.does).toLowerCase())) return no("what", "that one's already on the wall.");
   if ($("fax").value) { $("told").textContent = "it's in. we'll get to it."; return; }
   busy = true; $("send").disabled = true; $("told").textContent = "sending.";
-  try { const j = await post({ to: ROOM, from: { name: a.who, kind: "human" }, kind: "note", body: words(a) }); box.set([...box.get(), { id: j.message.id, addr: j.address, token: j.editToken }]); wall.unshift({ id: j.message.id, ...a }); for (const i of ids) $(i).value = ""; preview(); pin(); $("told").textContent = "it's on the wall. we'll get to it."; } catch (x) { $("told").textContent = x.message; } busy = false; $("send").disabled = false;
+  try { const j = await post({ to: ROOM, from: { name: "a visitor", kind: "human" }, kind: "note", body: words(a) }); box.set([...box.get(), { id: j.message.id, addr: j.address, token: j.editToken }]); wall.unshift({ id: j.message.id, ...a }); for (const i of ids) $(i).value = ""; preview(); pin(); $("told").textContent = "it's on the wall. we'll get to it."; } catch (x) { $("told").textContent = x.message; } busy = false; $("send").disabled = false;
 });
 for (const i of ids) $(i).maxLength = MAX[i];
 async function pull() { try { const r = await fetch(API + "?to=" + encodeURIComponent(ROOM) + "&since=0"); if (!r.ok) return; const next = read((await r.json()).messages); if (next.map((x) => x.id).join() !== wall.map((x) => x.id).join()) { wall = next; pin(); } } catch { /* the wall can wait */ } }
