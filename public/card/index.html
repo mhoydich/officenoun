@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Calling cards for coins · Office Noun</title>
+<meta name="description" content="Paste a coin's address and get its calling card. The chain fills in the facts. You say who made it and what you hold. Anything you skip, the card says so.">
+<meta property="og:title" content="every coin should have a calling card.">
+<meta property="og:description" content="paste the address. the chain fills in the facts. you say who made it and what you hold.">
+<meta property="og:image" content="https://officenoun.xyz/card/card.jpg">
+<meta property="og:image:alt" content="The calling card for OFFICENOUN: the ticker, the full address, seven Nouns, and plain facts about who made it">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../memo/memo.css"><link rel="stylesheet" href="card.css">
+</head>
+<body>
+<header><a href="/">office noun</a><a href="/memo/">write a memo</a></header>
+<main>
+  <div class="top"><h1>every coin should have a card.</h1><p>Paste the address. The chain fills in the facts, and you say who made it and what you hold. If you skip something, the card says so.</p></div>
+  <form id="form" autocomplete="off">
+    <p><label for="ca">the coin's address, on solana</label><input id="ca" maxlength="60" placeholder="paste it here" autocapitalize="off" spellcheck="false"></p>
+    <p id="found" class="found" aria-live="polite">Nothing pasted yet, so you're looking at ours.</p>
+    <p><label for="what">what is it?</label><input id="what" maxlength="58" value="a memecoin on solana. it promises nothing."></p>
+    <p><label for="by">who made it?</label><input id="by" maxlength="60" placeholder="a name, a handle, a town"></p>
+    <p><label for="us">what do you hold?</label><input id="us" maxlength="60" placeholder="we hold 3%. we haven't sold any."></p>
+    <p><label for="no">what should people watch out for?</label><input id="no" maxlength="62" value="no airdrop, no claim page. if a post offers one, it isn't us."></p>
+    <fieldset><legend>where can people go?</legend>
+      <div class="two"><input id="l1" maxlength="34" placeholder="yoursite.com" aria-label="first link" autocapitalize="off" spellcheck="false"><input id="w1" maxlength="34" placeholder="what's there" aria-label="what the first link is"></div>
+      <div class="two"><input id="l2" maxlength="34" placeholder="x.com/you" aria-label="second link" autocapitalize="off" spellcheck="false"><input id="w2" maxlength="34" placeholder="what's there" aria-label="what the second link is"></div>
+      <div class="two"><input id="l3" maxlength="34" placeholder="another one" aria-label="third link" autocapitalize="off" spellcheck="false"><input id="w3" maxlength="34" placeholder="what's there" aria-label="what the third link is"></div>
+      <div class="two"><input id="l4" maxlength="34" placeholder="last one" aria-label="fourth link" autocapitalize="off" spellcheck="false"><input id="w4" maxlength="34" placeholder="what's there" aria-label="what the fourth link is"></div>
+    </fieldset>
+  </form>
+  <section class="out">
+    <img id="ours" src="office-noun.png" width="1600" height="2000" alt="Office Noun's own calling card: ticker, address, who made it, what the office holds, and six links">
+    <canvas id="card" width="1200" height="1500" role="img" aria-label="Your coin's calling card" hidden></canvas>
+    <div class="btns"><button type="button" id="save" disabled>save the card</button><button type="button" id="copy" class="b2" disabled>copy the words</button></div>
+    <p id="said" aria-live="polite"></p>
+  </section>
+  <section class="small"><h2>The method</h2>
+    <ol><li>Put the whole address on it, big.</li><li>Say who made it and what they hold.</li><li>Say what it doesn't do.</li><li>Give people somewhere to go.</li></ol>
+    <p>It's cc0. Copy the layout, change it, or skip this page and make your own.</p>
+    <h2>What a card is and isn't</h2>
+    <p>The made, supply and holders lines are looked up from <a href="https://jup.ag" rel="noopener noreferrer">Jupiter</a> when you paste the address, and dated. Everything else is what the person typed. We don't check it, and a card doesn't mean a coin is safe or any good. Most memecoins go to zero.</p>
+    <p>What you type stays on your own screen. Only the address goes to Jupiter, for the lookup.</p>
+  </section>
+</main>
+<footer>cc0. official Nouns art, not affiliated with Nouns DAO.</footer>
+<script src="../billion/data.js"></script><script src="../two/two.js"></script><script src="card.js"></script>
+</body>
+</html>
