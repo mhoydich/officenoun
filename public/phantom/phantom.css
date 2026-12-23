@@ -1,0 +1,7 @@
+/* sits on top of ../wallet/wallet.css, which does the rest. nothing here moves. */
+h1 b{color:var(--red)}
+.s>div:first-child{min-width:0}
+.copy{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin:6px 0 18px;max-width:640px}.copy label{margin:0}
+.copy input{width:100%;font-size:16px;padding:15px 11px}
+.s .b{max-width:100%}
+.ink .b{background:var(--cream);color:var(--ink)}

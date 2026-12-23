@@ -86,6 +86,7 @@ export async function buildDiscovery(dist, siteUrl) {
     "# Office Noun", "> " + description, guidance, "## Start here",
     list([["Daybook", absolute("")], ["Today", absolute("today/")], ["The wire", absolute("wire/")], ["Gallery", absolute("gallery/")],
       ["Org chart", absolute("org/")], ["Jobs for bots (one line each on the Loom)", absolute("bots/")], ["Agent skill file for the jobs", absolute("bots/skill.md")], ["Agent bench", absolute("bench/")], ["Drum Break", absolute("drum/")],
+      ["Your first wallet (Tezos, Kukai)", absolute("wallet/")], ["Your first Solana wallet (Phantom)", absolute("phantom/")],
       ["All public pages", absolute("sitemap.xml")], ["Machine-readable directory", absolute("agents.json")]]),
     "## Feeds and tools", list(feeds), "## Related projects", list(related)
   ].join("\n\n") + "\n");
