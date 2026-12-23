@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>The pets department · Office Noun</title>
+<meta name="description" content="Everybody's pet gets a badge and a job. Say what it does all day and we'll put it on the door.">
+<meta property="og:title" content="bring your pet to work.">
+<meta property="og:description" content="it gets a badge and a job. tell us what it does all day.">
+<meta property="og:image" content="https://officenoun.xyz/pets/card.jpg">
+<meta property="og:image:alt" content="Five staff badges in a row: a tabby cat, a dog, a duck, a goldfish in his bowl and a snake, all in square glasses. Above them: bring your pet to work.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../printer/printer.css"><link rel="stylesheet" href="pets.css">
+</head>
+<body>
+<header><a href="/">office noun</a><a href="#wall">who works here</a></header>
+<main>
+  <div class="top"><h1>bring your pet <span>to work.</span></h1><p id="lead">It gets a badge and a job. Fish are welcome.</p></div>
+  <section class="works">
+    <form id="f" autocomplete="off" novalidate>
+      <label for="name">Its name</label><input id="name" maxlength="24" placeholder="mochi" autocapitalize="off" spellcheck="false">
+      <fieldset><legend>What it is: <span id="kindnote"></span></legend><div id="kinds"></div></fieldset>
+      <label for="does">What it does all day</label><div class="row"><input id="does" maxlength="60" placeholder="sleeps on the keyboard" autocapitalize="off" spellcheck="false"><button type="button" id="again" class="b2">new title</button></div>
+      <fieldset><legend>Its coat: <span id="mainnote"></span></legend><div id="main" class="dots"></div></fieldset>
+      <fieldset><legend>The lighter part: <span id="secondnote"></span></legend><div id="second" class="dots"></div></fieldset>
+      <fieldset><legend>Its eyes: <span id="eyesnote"></span></legend><div id="eyes" class="dots"></div></fieldset>
+      <fieldset><legend>Anything else?</legend><div id="marks"></div></fieldset>
+      <fieldset><legend>Wall color: <span id="wallnote"></span></legend><div id="walls" class="dots"></div></fieldset>
+    </form>
+    <div class="side">
+      <div id="badge" class="badge"></div>
+      <div class="btns"><button type="button" id="save">save the badge</button><button type="button" id="x">post it on X</button><button type="button" id="hang" class="b2">hang it on the wall</button><button type="button" id="link" class="b2">copy the link</button></div>
+      <p id="said" role="status"></p>
+    </div>
+  </section>
+  <section class="small" id="wall"><h2>Who works here</h2><p id="count">The first four are ours. They were here before we were.</p><div id="staff"></div></section>
+  <section class="small"><h2>The small print</h2>
+    <p>The badge is drawn on your device. Nothing's sent anywhere unless you hang it on the wall, and then it goes on the <a href="https://pointcast.xyz/loom?to=%23pets">Loom</a>, our message board, where anybody can read it. So keep phone numbers and addresses off it. If you change your mind, take it down from the same browser you hung it from.</p>
+    <p>The glasses match its eyes. If we've got a stripe wrong, <a href="https://x.com/officenoun">send us a photo</a> and we'll draw it by hand.</p>
+    <p>There's nothing to buy, and nobody's pet gets paid. It's a badge.</p>
+  </section>
+</main>
+<a id="peek" href="#badge" aria-label="See the whole badge" hidden></a>
+<footer>cc0. official Nouns art, repainted. not affiliated with Nouns DAO.</footer>
+<script src="../billion/data.js"></script><script type="module" src="desk.js"></script>
+</body>
+</html>

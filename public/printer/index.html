@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>The card printer · Office Noun</title>
+<meta name="description" content="Type your name and get a business card with your own Noun on it. Nine kinds of stock. Print ten to a sheet, or save it.">
+<meta property="og:title" content="everybody gets a card.">
+<meta property="og:description" content="type your name, pick a stock, and the machine prints your business card. your noun's on it.">
+<meta property="og:image" content="https://officenoun.xyz/printer/card.jpg">
+<meta property="og:image:alt" content="Nine business cards in nine styles, from art deco to a motel sign, each with a different Noun on it.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="printer.css">
+</head>
+<body>
+<header><a href="/">office noun</a><a href="/two/">tell two</a></header>
+<main>
+  <div class="top"><h1>the card printer.</h1><p id="lead">Type your name and pick a stock. Everybody gets a card.</p></div>
+  <section class="works">
+    <form id="f" autocomplete="off" novalidate>
+      <label for="name">Your name</label><input id="name" maxlength="34" placeholder="ana, or @ana" autocapitalize="words" spellcheck="false">
+      <label for="title">What you do</label><div class="row"><input id="title" maxlength="44" spellcheck="false"><button type="button" id="again" class="b2">another one</button></div>
+      <label for="line">Where to find you</label><input id="line" maxlength="40" placeholder="a site, a handle, or leave it" autocapitalize="off" spellcheck="false">
+      <fieldset><legend>Card stock: <span id="note"></span></legend><div id="stocks"></div></fieldset>
+      <button id="go">print it</button><p id="msg" role="status"></p>
+    </form>
+    <div class="side">
+      <div class="machine" id="machine">
+        <svg viewBox="0 0 1000 372" class="box" aria-hidden="true"><path d="M70 60h860l40 312H30Z" fill="#ff5f3f"/><path d="M500 60h430l40 312H500Z" fill="#f04f2f"/><rect x="104" y="0" width="792" height="60" fill="#ffeecb"/><rect x="104" y="44" width="792" height="16" fill="#e7cf9a"/><rect x="380" y="16" width="240" height="12" fill="#13204d"/>
+          <rect x="108" y="104" width="330" height="116" fill="#13204d"/><text x="273" y="158" text-anchor="middle" font-family="Jost" font-weight="700" font-size="38" fill="#ffeecb" letter-spacing="-1">card printer</text><text x="273" y="198" text-anchor="middle" font-family="Jost" font-weight="500" font-size="27" fill="#ffb81f">office noun, no. 63</text>
+          <g id="lamp"><circle cx="512" cy="162" r="30" fill="#13204d"/><circle class="l" cx="512" cy="162" r="20" fill="#7d2a18"/></g>
+          <g class="dial"><circle cx="640" cy="162" r="58" fill="#ffeecb"/><path d="M640 118v14M640 192v14M596 162h14M670 162h14" stroke="#13204d" stroke-width="7"/><path class="hand" d="M640 162l-26-30" stroke="#c92c12" stroke-width="9" stroke-linecap="round"/><circle cx="640" cy="162" r="9" fill="#13204d"/></g>
+          <rect x="752" y="112" width="56" height="100" fill="#ffb81f"/><rect x="752" y="192" width="56" height="20" fill="#d9930a"/><rect x="826" y="112" width="56" height="100" fill="#79d3bd"/><rect x="826" y="192" width="56" height="20" fill="#4fae97"/>
+          <rect x="92" y="286" width="816" height="50" fill="#0b1533"/><rect x="92" y="286" width="816" height="9" fill="#060c20"/></svg>
+        <div class="chute"><div id="paper" class="paper"></div></div>
+      </div>
+      <div class="tray"></div>
+      <p id="whose" class="whose"></p>
+      <div class="btns" id="after" hidden><button type="button" id="x">post it on X</button><button type="button" id="bowl">drop it in the fishbowl</button><button type="button" id="sheet" class="b2">print ten on a sheet</button><button type="button" id="png" class="b2">save the front</button><button type="button" id="pngb" class="b2">save the back</button><button type="button" id="link" class="b2">copy the link</button></div>
+      <p id="said" role="status"></p>
+    </div>
+  </section>
+  <section class="small"><h2>The small print</h2>
+    <p>Your Noun comes from your name, so the same name always gets the same one. The card's made here on your device. If you copy the link or post it, the words on your card are in it, so whoever has the link can read them, and our server draws the picture from them. We don't keep a list.</p>
+    <p>A sheet is US letter with ten cards on it, 3.5 by 2 inches each. That's what perforated card paper uses. The second page is the backs. Set your printer to actual size and turn headers off.</p>
+    <p>The job titles are ours. You're welcome to them.</p>
+  </section>
+</main>
+<footer>cc0. official Nouns art, not affiliated with Nouns DAO. The lettering is open: Jost, IBM Plex Mono, Limelight, Yellowtail, Abril Fatface, Monoton, Bodoni Moda and Poiret One.</footer>
+<div id="ten" aria-hidden="true"></div>
+<script src="../billion/data.js"></script><script type="module" src="printer.js"></script>
+</body>
+</html>

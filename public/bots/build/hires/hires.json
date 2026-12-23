@@ -23,7 +23,12 @@
    "card": "https://officenoun.xyz/bots/build/hires/001-pip-from-the-suggestion-box.png",
    "noun": "https://officenoun.xyz/bots/build/hires/001-pip-from-the-suggestion-box-noun.png",
    "metadata": "https://officenoun.xyz/bots/build/hires/001-pip-from-the-suggestion-box.json",
-   "links": {}
+   "links": {
+    "objkt": "https://objkt.com/tokens/KT1KHL13UR2uCkmYsoL6Qo7sKNrfcwV2xxov/9",
+    "mint_op": "oo1NHzMUhC3GQ3wPRMVtPvaPuNqLXPHHHEdyw1Dxk19BsXSA3hz",
+    "contract": "KT1KHL13UR2uCkmYsoL6Qo7sKNrfcwV2xxov",
+    "token_id": "9"
+   }
   }
  ]
 }
