@@ -34,7 +34,7 @@ def scene():
     for i, (h, b_, g, bg) in enumerate(F):
         x = qx + 24 + (i % 3) * 150; y = py + 22 + (i // 3) * 206; s += [R(x - 5, y - 5, 146, 196, INK), R(x + 5, y + 5, 126, 176, bg), im(h, b_, g, x + 68 - 16 * 3.8, y + 181 - 32 * 3.8, 3.8)]
     # what you get
-    y = 1448; L = ['one office noun', 'one team moon', 'a hundred cows', 'two cents in dollars', 'two cents in sol']; M = ['one whole noun, sent to you', '80 more on the shelf,', 'free, take what you like']
+    y = 1448; L = ['one office noun', 'one team moon', 'a hundred cows', 'two cents in dollars', 'two cents in sol']; M = ['one whole noun, sent to you', 'a hundred el segundos', '80 more nouns, free to take']
     s += [T(64, y + i * 68, v, 62, 700, INK, sp=-2.4) for i, v in enumerate(L)] + [T(844, y + i * 68, v, 58, 700, INK, sp=-2.4) for i, v in enumerate(M)]
     s += [T(844, y + 3 * 68 + 6, 'no wallet yet? two minutes:', 48, 500, INK, sp=-1.4), T(844, y + 4 * 68, 'officenoun.xyz/wallet', 48, 700, INK, sp=-1.4)]
     s += [T(512, y + 2 * 68, 'fifty a pocket', 44, 500, INK, sp=-1.2)]
