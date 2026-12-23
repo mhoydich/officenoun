@@ -1,0 +1,296 @@
+{
+  "spec": "officenoun.addendum/v1",
+  "name": "Office Noun Addendum",
+  "volume": 1,
+  "edition": "2027",
+  "date": "2026-11-30",
+  "license": "CC0-1.0",
+  "about": "Twelve original parts for the Nouns, drawn by Office Noun on the Nouns 32 by 32 grid in the Nouns palette. Unofficial: not made or endorsed by Nouns DAO.",
+  "image_data": "https://officenoun.xyz/addendum/v1/image-data.json",
+  "format": "Nouns RLE, the same as @nouns/assets image-data.json. Palette index 0 is the official Nouns palette, unchanged.",
+  "traits": [
+    {
+      "filename": "head-typewriter",
+      "type": "heads",
+      "label": "typewriter head",
+      "line": "Paper in, words out. The oldest word processor in the building.",
+      "svg": "https://officenoun.xyz/addendum/v1/traits/head-typewriter.svg"
+    },
+    {
+      "filename": "head-punchcard",
+      "type": "heads",
+      "label": "punch card head",
+      "line": "Eighty columns, twelve rows, one red stripe. Do not fold.",
+      "svg": "https://officenoun.xyz/addendum/v1/traits/head-punchcard.svg"
+    },
+    {
+      "filename": "head-filing-cabinet",
+      "type": "heads",
+      "label": "filing cabinet head",
+      "line": "Three drawers, every receipt since 1962. The top one sticks.",
+      "svg": "https://officenoun.xyz/addendum/v1/traits/head-filing-cabinet.svg"
+    },
+    {
+      "filename": "head-water-cooler",
+      "type": "heads",
+      "label": "water cooler head",
+      "line": "Where the real meetings happen.",
+      "svg": "https://officenoun.xyz/addendum/v1/traits/head-water-cooler.svg"
+    },
+    {
+      "filename": "head-deco-tower",
+      "type": "heads",
+      "label": "deco tower head",
+      "line": "Limestone, gold caps and a corner office on every floor.",
+      "svg": "https://officenoun.xyz/addendum/v1/traits/head-deco-tower.svg"
+    },
+    {
+      "filename": "glasses-scanline",
+      "type": "glasses",
+      "label": "scanline noggles",
+      "line": "Blue frames with a little interlace, for long days at the monitor.",
+      "svg": "https://officenoun.xyz/addendum/v1/traits/glasses-scanline.svg"
+    },
+    {
+      "filename": "glasses-deco-gold",
+      "type": "glasses",
+      "label": "deco gold noggles",
+      "line": "Stepped gold brows, straight off a lobby ceiling.",
+      "svg": "https://officenoun.xyz/addendum/v1/traits/glasses-deco-gold.svg"
+    },
+    {
+      "filename": "glasses-glitch",
+      "type": "glasses",
+      "label": "glitch noggles",
+      "line": "One row out of place. Nobody is perfect, and 2027 isn't either.",
+      "svg": "https://officenoun.xyz/addendum/v1/traits/glasses-glitch.svg"
+    },
+    {
+      "filename": "accessory-bowtie-pocket-square",
+      "type": "accessories",
+      "label": "ad man bow tie",
+      "line": "The ad man's uniform: red bow, white collar, square folded twice.",
+      "svg": "https://officenoun.xyz/addendum/v1/traits/accessory-bowtie-pocket-square.svg"
+    },
+    {
+      "filename": "accessory-deco-sunrise",
+      "type": "accessories",
+      "label": "deco sunrise",
+      "line": "Gold rays over a rising sun, borrowed from the elevator doors.",
+      "svg": "https://officenoun.xyz/addendum/v1/traits/accessory-deco-sunrise.svg"
+    },
+    {
+      "filename": "accessory-glitch-band",
+      "type": "accessories",
+      "label": "glitch band",
+      "line": "A signal that almost made it.",
+      "svg": "https://officenoun.xyz/addendum/v1/traits/accessory-glitch-band.svg"
+    },
+    {
+      "filename": "body-pinstripe-navy",
+      "type": "bodies",
+      "label": "navy pinstripe body",
+      "line": "Navy wool with a chalk stripe. Board meetings, weddings, Tuesdays.",
+      "svg": "https://officenoun.xyz/addendum/v1/traits/body-pinstripe-navy.svg"
+    }
+  ],
+  "nouns": [
+    {
+      "slug": "the-copywriter",
+      "name": "The Copywriter",
+      "features": "head-typewriter",
+      "parts": [
+        "body-pinstripe-navy",
+        "accessory-bowtie-pocket-square",
+        "head-typewriter",
+        "glasses-scanline"
+      ],
+      "svg": "https://officenoun.xyz/addendum/v1/nouns/the-copywriter.svg",
+      "png": "https://officenoun.xyz/addendum/v1/nouns/the-copywriter.png"
+    },
+    {
+      "slug": "the-programmer",
+      "name": "The Programmer",
+      "features": "head-punchcard",
+      "parts": [
+        "body-grayscale-1",
+        "accessory-glitch-band",
+        "head-punchcard",
+        "glasses-square-black"
+      ],
+      "svg": "https://officenoun.xyz/addendum/v1/nouns/the-programmer.svg",
+      "png": "https://officenoun.xyz/addendum/v1/nouns/the-programmer.png"
+    },
+    {
+      "slug": "the-archivist",
+      "name": "The Archivist",
+      "features": "head-filing-cabinet",
+      "parts": [
+        "body-grayscale-7",
+        "accessory-tie-red",
+        "head-filing-cabinet",
+        "glasses-deco-gold"
+      ],
+      "svg": "https://officenoun.xyz/addendum/v1/nouns/the-archivist.svg",
+      "png": "https://officenoun.xyz/addendum/v1/nouns/the-archivist.png"
+    },
+    {
+      "slug": "the-gossip",
+      "name": "The Gossip",
+      "features": "head-water-cooler",
+      "parts": [
+        "body-computerblue",
+        "accessory-bowtie-pocket-square",
+        "head-water-cooler",
+        "glasses-square-black"
+      ],
+      "svg": "https://officenoun.xyz/addendum/v1/nouns/the-gossip.svg",
+      "png": "https://officenoun.xyz/addendum/v1/nouns/the-gossip.png"
+    },
+    {
+      "slug": "the-chairman",
+      "name": "The Chairman",
+      "features": "head-deco-tower",
+      "parts": [
+        "body-grayscale-9",
+        "accessory-deco-sunrise",
+        "head-deco-tower",
+        "glasses-deco-gold"
+      ],
+      "svg": "https://officenoun.xyz/addendum/v1/nouns/the-chairman.svg",
+      "png": "https://officenoun.xyz/addendum/v1/nouns/the-chairman.png"
+    },
+    {
+      "slug": "the-analyst",
+      "name": "The Analyst",
+      "features": "glasses-scanline",
+      "parts": [
+        "body-pinstripe-navy",
+        "accessory-glitch-band",
+        "head-calculator",
+        "glasses-scanline"
+      ],
+      "svg": "https://officenoun.xyz/addendum/v1/nouns/the-analyst.svg",
+      "png": "https://officenoun.xyz/addendum/v1/nouns/the-analyst.png"
+    },
+    {
+      "slug": "the-planner",
+      "name": "The Planner",
+      "features": "glasses-deco-gold",
+      "parts": [
+        "body-bege-crt",
+        "accessory-deco-sunrise",
+        "head-calendar",
+        "glasses-deco-gold"
+      ],
+      "svg": "https://officenoun.xyz/addendum/v1/nouns/the-planner.svg",
+      "png": "https://officenoun.xyz/addendum/v1/nouns/the-planner.png"
+    },
+    {
+      "slug": "the-hotfix",
+      "name": "The Hotfix",
+      "features": "glasses-glitch",
+      "parts": [
+        "body-bege-crt",
+        "accessory-glitch-band",
+        "head-laptop",
+        "glasses-glitch"
+      ],
+      "svg": "https://officenoun.xyz/addendum/v1/nouns/the-hotfix.svg",
+      "png": "https://officenoun.xyz/addendum/v1/nouns/the-hotfix.png"
+    },
+    {
+      "slug": "the-account-man",
+      "name": "The Account Man",
+      "features": "accessory-bowtie-pocket-square",
+      "parts": [
+        "body-grayscale-1",
+        "accessory-bowtie-pocket-square",
+        "head-cordlessphone",
+        "glasses-square-black"
+      ],
+      "svg": "https://officenoun.xyz/addendum/v1/nouns/the-account-man.svg",
+      "png": "https://officenoun.xyz/addendum/v1/nouns/the-account-man.png"
+    },
+    {
+      "slug": "the-early-shift",
+      "name": "The Early Shift",
+      "features": "accessory-deco-sunrise",
+      "parts": [
+        "body-grayscale-9",
+        "accessory-deco-sunrise",
+        "head-coffeebean",
+        "glasses-deco-gold"
+      ],
+      "svg": "https://officenoun.xyz/addendum/v1/nouns/the-early-shift.svg",
+      "png": "https://officenoun.xyz/addendum/v1/nouns/the-early-shift.png"
+    },
+    {
+      "slug": "the-double-click",
+      "name": "The Double Click",
+      "features": "accessory-glitch-band",
+      "parts": [
+        "body-foggrey",
+        "accessory-glitch-band",
+        "head-mouse",
+        "glasses-square-black-rgb"
+      ],
+      "svg": "https://officenoun.xyz/addendum/v1/nouns/the-double-click.svg",
+      "png": "https://officenoun.xyz/addendum/v1/nouns/the-double-click.png"
+    },
+    {
+      "slug": "the-partner",
+      "name": "The Partner",
+      "features": "body-pinstripe-navy",
+      "parts": [
+        "body-pinstripe-navy",
+        "accessory-tie-red",
+        "head-stapler",
+        "glasses-square-black"
+      ],
+      "svg": "https://officenoun.xyz/addendum/v1/nouns/the-partner.svg",
+      "png": "https://officenoun.xyz/addendum/v1/nouns/the-partner.png"
+    }
+  ],
+  "terms": {
+    "dedication": "To the extent possible under law, Office Noun has waived all copyright and related or neighboring rights to the Office Noun Addendum, Volume 1: the trait drawings, their encodings and these images. This work is published from the United States.",
+    "legal_code": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "plainly": [
+      "Use the parts for anything, commercial or not.",
+      "Change them, sell what you make, put them in an ad. You don't have to ask.",
+      "Credit is kind but never required: \"Office Noun Addendum, Vol. 1 (CC0)\".",
+      "The official Nouns parts these sit beside are CC0 from Nouns DAO. This addendum is unofficial and not endorsed by Nouns DAO."
+    ]
+  },
+  "pack_sketch": {
+    "status": "sketch only. nothing is for sale, and no prices are set.",
+    "principle": "The art stays CC0 for everyone, so a paid pack can't sell the art itself. It sells what the free files can't do on their own: an edition, an object, or our time.",
+    "ideas": [
+      {
+        "name": "First editions",
+        "what": "Each of the twelve showcase Nouns as a numbered first edition on Tezos, minted from the Office Noun wallet. The CC0 files stay free; the edition is the collectible."
+      },
+      {
+        "name": "Print portfolio",
+        "what": "The posters as a printed set, risograph or letterpress, in a folder. Physical, signed, small run."
+      },
+      {
+        "name": "Commission slot",
+        "what": "We draw a new head of your office object. It ships CC0 in Volume 2 with your name in the credits."
+      },
+      {
+        "name": "Ready-to-run kit",
+        "what": "Large renders, motion loops, a sticker sheet and the layered poster files, packed for someone who wants to use the parts in an ad this week."
+      },
+      {
+        "name": "Patron line",
+        "what": "Buyers fund Volume 2, and the patron list prints in the next addendum."
+      }
+    ],
+    "open_questions": [
+      "Price and supply for each idea.",
+      "Tezos, Solana or both for the editions.",
+      "Whether any paid piece should carry art that isn't CC0. Our lean is no: keep every drawing CC0 and sell the edition, the object or the time."
+    ]
+  }
+}
