@@ -46,6 +46,7 @@ def hire():
 hire(); crop('receipt', C + 'n4-tenth.png', 60, 602, 1480)
 panel('coin', CREAM, tx['coin'], big(N('goldcoin', 'body-grayscale-7', 'accessory-tie-red', 'square-red')), z=128)
 panel('quiz', PINK, tx['quiz'], big(N('bubble-speech', 'body-red', 'none', 'square-black')), z=118)
+if 'today' in tx: plate('p_today', [R(0, 0, PW, PH, DEEP)] + [v for i, (a, b) in enumerate(tx['today']) for v in (R(14, 14 + i * 88, PW - 28, 80, SUN if i == 0 else '#22336f'), T(40, 70 + i * 88, a, 46, 600, INK if i == 0 else CREAM, fam='Plex', sp=-1.6), Z(214, 70 + i * 88, b, 45, INK if i == 0 else CREAM))], PW, PH)
 panel('bye', SUN, tx['bye'], big(N('mailbox', 'body-gold', 'accessory-tie-red', 'square-black')), z=128)
 # ---- the label
 lab = lambda rows: [R(14, 16, 790, 372, '#070d22'), R(0, 0, 790, 372, '#fffdf6'), f'<rect x="12" y="12" width="766" height="348" fill="none" stroke="{INK}" stroke-width="7"/>'] + rows

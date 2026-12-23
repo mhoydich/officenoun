@@ -1,0 +1,15 @@
+X = dict(
+ title='the early show.', sub='wednesday, december 23', chan='the office channel', end=['hungry?', 'just ask.'], end2=['leave a solana address', 'under any @officenoun post. free, one each.'], voices='the voices are a computer. the phone book is real.',
+ desk='the early show', hs=['good', 'morning.'], ad=['a word', 'from the', 'frogs.'], hire=['first', 'hire.'], back=['the', 'tezos', 'desk.'], coin=['the', 'coin.'], quiz=["today's", 'question.'], bye=['bye', 'for now.'], today=[('8:00', 'the grievance desk'), ('12:00', 'the fishbowl'), ('3:11', 'low tide'), ('5:28', 'the moon')],
+ names=[('8', '笑口常开'), ('10', '咚咚袁'), ('11', '大嘴星'), ('12', 'NO.12'), ('13', 'Geneusdt')],
+ lab=['holiday facts'], lab2=[('promises', '0'), ('things to sign', '0'), ('friends you have to tag', '0'), ('added sugar', '0g')], lab3=['not a significant', 'source of income.'],
+ market='the coin', goal=['the goal', '$1 billion', 'us', '$100 thousand', "it's there. this is to scale."], own=['we made it.', 'we hold some.'],
+ moon=[('tonight', '5:28, pacific time'), ('2018', "the last time i was this close"), ('4:30', 'look east'), ('optional', 'the coin part')],
+ adtag='ad', poses=[('YC01', '#ff5f3f', '#ffeecb', ['is money', 'tight?'], 'mountain pose', '1 / 9'), ('YC02', '#7a1f4a', '#ffeecb', ['loosen', 'up.'], 'side bend', '2 / 9'), ('YC03', '#9fd62b', '#13204d', ['check your', 'balance.'], 'tree pose', '3 / 9'), ('YC04', '#3a3f9e', '#ffeecb', ['hold your', 'ground.'], 'warrior two', '4 / 9'), ('YC06', '#0f7f7a', '#ffeecb', ['stay', 'liquid.'], 'cobra', '6 / 9'), ('YC07', '#9c1717', '#ffd994', ['let it', 'all go.'], "child's pose", '7 / 9'), ('YC08', '#18247f', '#ffd994', ['rest', 'pays.'], 'easy pose', '8 / 9'), ('YC09', '#0b6f78', '#ffeecb', ['nine', 'breaths.'], 'floating', '9 / 9')],
+ club=['the loose change yoga club', 'all teachers are frogs'], fine=['all teachers are frogs. this is fan art,', 'and the original froggos belong to their artist.', 'go gently. do not lie down at work.', 'side effects may include sitting.', 'bring your own change.'],
+ tez='the tezos desk', tezr='sales for tuesday, december 22',
+ tezcards={'objkt': ('#13204d', '1,559', 'pieces sold, to 220 people', 'objkt, in 24 hours', '#ffeecb'), 'top': ('#ffb81f', '1,200', 'tez. eye on the birdie, by W74', 'about $220'), 'aka': ('#79d3bd', '13', 'pieces, all to one person', 'akaswap, in 24 hours')},
+ knock=(['knock', 'knock'], 'sean luke', 'six copies, 222 tez each'), imfine="i'm fine.", saber='saber-toothed', giraffe='giraffe',
+ out='the outside department', beach='el porto', tide=('7:44 and 3:11', 'high in the morning, low after lunch'),
+ qband="today's question", qwhere='answer in the chat, or under a post', q={'q': ["what's", 'the head?'], 'hint': ['not a', 'potato.'], 'win': ["we'll say", 'your name.']},
+)

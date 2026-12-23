@@ -12,4 +12,5 @@
    on now, can cause one break in the broadcast. So can removing yesterday's dated line before 4 am. */
 export default [
   { at: "00:00", reel: 6 },
+  { at: "00:12", reel: 7, on: "2026-12-23" },
 ];
