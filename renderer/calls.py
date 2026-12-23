@@ -170,6 +170,51 @@ def review():
     z = 12; s += [R(0, 1830, W, 170, INK)] + [im(h, b, g, x - 16 * z, 1830 - 32 * z + 4, z) for h, b, g, x in (('frog', 'gold', 'red', 260), ('film-35mm', 'red', 'black', 620), ('film-strip', 'teal', 'red', 980), ('bubblegum', 'blue-sky' if False else 'computerblue', 'black', 1340))]
     s += [T(60, 1940, '39 seconds. no sequel planned.', 66, 700, CREAM, sp=-2.4), sig(1540, 1940, SUN, 46)]
     return svg(''.join(s), W, H)
+pic = lambda f: 'data:image/png;base64,' + base64.b64encode(open(f, 'rb').read()).decode()
+def newsets():
+    """notes from the balcony, all taken"""
+    s = [R(0, 0, W, H, RED), T(52, 250, 'new sets.', 270, 700, CREAM, sp=-13.6)]
+    F = ('Z2.5', 'Z182', 'Z113', 'E236', 'Z318', 'A180')
+    for i, f in enumerate(F):
+        x, y = 60 + (i % 2) * 752, 326 + (i // 2) * 436; s += [rr(x + 8, y + 10, 728, 410, 18, '#7a1d10'), f'<clipPath id="q{i}"><rect x="{x}" y="{y}" width="728" height="410" rx="18"/></clipPath><image href="{pic("/tmp/fr/" + f + ".png")}" x="{x}" y="{y}" width="728" height="410" clip-path="url(#q{i})" preserveAspectRatio="xMidYMid slice"/>']
+    s += [R(0, 1652, W, 348, INK)]
+    for i, (a, b) in enumerate((('a frogs commercial', 'on now, in chinese'), ('tezos news', 'a mouse reads it'), ('neat designs', 'three new shows'))):
+        y = 1734 + i * 82; s += [rr(60, y - 48, 54, 54, 10, 'none', f'stroke="{SUN}" stroke-width="6"'), f'<path d="M{70} {y-24}l16 20l32 -48" fill="none" stroke="{SUN}" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>', T(148, y, a, 62, 700, CREAM, sp=-2.2), T(760, y, b, 50, 500, LB, sp=-1.4)]
+    s += [T(60, 1968, 'notes from the balcony, all taken', 40, 500, '#6f86c9', sp=-.8), sig(1540, 1964, SUN, 44)]
+    return svg(''.join(s), W, H)
+
+def neat():
+    """the drawer, after somebody said neat"""
+    s = [R(0, 0, W, H, '#79d3bd'), T(48, 366, 'neat.', 450, 700, INK, sp=-26), T(1060, 214, 'you said it,', 74, 700, '#0b5a48', sp=-2.6), T(1060, 292, 'so we tidied', 74, 700, '#0b5a48', sp=-2.6), T(1060, 370, 'the drawer.', 74, 700, '#0b5a48', sp=-2.6)]
+    s += [rr(74, 494, 1480, 1300, 26, '#3d9c86'), rr(60, 476, 1480, 1300, 26, CREAM)]
+    clip = lambda x, y, c: f'<path d="M{x} {y}v96a24 24 0 0 0 48 0v-118a37 37 0 0 0-74 0v126a50 50 0 0 0 100 0v-98" fill="none" stroke="{c}" stroke-width="10" stroke-linecap="round"/>'
+    for i, c in enumerate(('#33488f', '#ff5f3f', '#33488f', '#e08a1e', '#33488f', '#1c7a68', '#33488f', '#ff5f3f', '#33488f', '#e08a1e')): s.append(clip(150 + i * 143.6, 566, c))
+    soy = lambda x, y: f'<g transform="translate({x} {y})"><path d="M0 0h210l-10 14 10 14v98l-10 14 10 14H0l10-14-10-14v-98l10-14z" fill="#fbf8f0" stroke="#e2d3ad" stroke-width="4"/><rect x="26" y="40" width="158" height="74" fill="#43200e"/>{T(105, 72, "soy", 38, 700, "#ffeecb", "middle", sp=-1)}{T(105, 104, "sauce", 34, 700, "#ffeecb", "middle", sp=-1)}</g>'
+    for i in range(5): s.append(soy(120 + i * 288 - (0 if i < 4 else 0), 812))
+    # pencils, longest to shortest
+    for i, (w, c) in enumerate(((560, '#ffb81f'), (480, '#ff5f3f'), (400, '#33488f'), (300, '#1c7a68'))):
+        y = 1032 + i * 74; s += [R(120, y, 40, 44, PINK), R(160, y, 22, 44, '#c9ced8'), R(182, y, w - 62, 44, c), f'<path d="M{120+w} {y}l64 22l-64 22z" fill="#f3d9ad"/><path d="M{120+w+42} {y+14.5}l22 7.5l-22 7.5z" fill="{INK}"/>']
+    s += [f'<g transform="translate(1130 1170) scale(.86)"><path d="M-190 -60L-110 -150H110L190 -60L0 170Z" fill="#79d3bd"/><path d="M-190 -60H190L110 -150H-110Z" fill="#c9f3e8"/><path d="M-110 -150L-70 -60L0 -150L70 -60L110 -150Z" fill="#e9fffa"/><path d="M-70 -60L0 170L70 -60Z" fill="#a8e8d8"/><path d="M-190 -60L-70 -60L0 170Z" fill="#5bbfa8"/></g>']
+    key = lambda x, y, c, k: f'<g transform="translate({x} {y}) scale({k})"><circle cx="0" cy="0" r="50" fill="none" stroke="{c}" stroke-width="22"/><path d="M50 -11h190v22h-28v34h-24V11h-24v26h-24V11H50z" fill="{c}"/></g>'
+    s += [key(186, 1426, '#bd6431', 1), key(186, 1566, '#8d95ab', .82), key(186, 1682, '#bd6431', .64)]
+    for i in range(2): s += [f'<g transform="translate(500 {1376 + i * 130})">{rr(0, 0, 250, 92, 12, "#ffb81f")}{R(0, 0, 66, 92, INK)}{rr(250, 26, 18, 40, 4, "#8d95ab")}{T(160, 64, "AA", 54, 700, INK, "middle")}</g>']
+    for i, c in enumerate(('#c92c12', '#33488f', '#1c7a68', '#e08a1e')): s.append(f'<circle cx="634" cy="1690" r="{58 - i * 14}" fill="none" stroke="{c}" stroke-width="9"/>')
+    s += [rr(842, 1376, 78, 360, 8, '#f3b483')] + [R(842, 1392 + k * 24, 30 if k % 4 == 0 else 18, 4, INK) for k in range(15)] + [T(896, 1716, '15', 30, 700, INK, 'middle')]
+    z = 12.4; s += [im('stapler', 'red', 'black', 1000, 1776 - 32 * z, z), im('calculator', 'computerblue', 'red', 1240 - 30, 1776 - 32 * z, z)] if False else [im('stapler', 'computerblue', 'black', 1052, 1776 - 32 * z, z)]
+    s += [R(0, 1846, W, 154, INK), T(60, 1942, 'nothing is missing. we checked twice.', 66, 700, CREAM, sp=-2.4), sig(1540, 1942, SUN, 44)]
+    return svg(''.join(s), W, H)
+
+def stampdept():
+    """more stamps, he said"""
+    s = [R(0, 0, W, H, '#33488f'), T(52, 232, 'more stamps,', 236, 700, CREAM, sp=-11.8), T(52, 440, 'you said.', 236, 700, SUN, sp=-11.8)]
+    L = (('mailbox', 'red', 'black', '#ffb81f', 'rubber stamp', '1'), ('flower', 'green', 'red', '#ff9fb0', 'stamp', '2'), ('pyramid', 'gold', 'black', '#79d3bd', 'stamp merge', '3'), ('hockeypuck' if False else 'watch', 'computerblue', 'red', '#ff8a5f', 'stamp rush', '4'))
+    for i, (h, b, g, bg, nm, no) in enumerate(L):
+        x, y, w, hh = 60 + (i % 2) * 752, 520 + (i // 2) * 668, 728, 640; pf = ''
+        for k in range(15): pf += O(x + 24.3 + k * 48.5, y, 13, '#33488f') + O(x + 24.3 + k * 48.5, y + hh, 13, '#33488f')
+        for k in range(13): pf += O(x, y + 24.6 + k * 49.2, 13, '#33488f') + O(x + w, y + 24.6 + k * 49.2, 13, '#33488f')
+        z = 13.2; s += [R(x, y, w, hh, PAPER), pf, R(x + 46, y + 46, w - 92, hh - 92 - 84, bg), im(h, b, g, x + w / 2 - 16 * z, y + hh - 130 - 32 * z, z), T(x + 48, y + hh - 54, nm, 68, 700, INK, sp=-2.4), T(x + w - 48, y + hh - 54, no + '¢', 68, 700, RED, 'end', sp=-1)]
+    s += [T(60, 1946, 'four stamp rooms, all free. it took a week.' if False else 'four stamp rooms, all free', 66, 700, CREAM, sp=-2.4), sig(1540, 1944, SUN, 46)]
+    return svg(''.join(s), W, H)
 PICN = '206'
 if __name__ == '__main__':
     shoot([(globals()[sys.argv[1]](), W, H, '/tmp/cl.png')]); Image.open('/tmp/cl.png').convert('RGB').quantize(int(sys.argv[3]) if len(sys.argv) > 3 else 230, dither=0).save(sys.argv[2])
