@@ -18,7 +18,7 @@ def page(names, hi=0, date='december 22, 2026', no=1, pencil={}):
         if n: s.append(f'<text x="{x+78}" y="{y}" font-family="Jost, Noto Sans CJK SC" font-weight="700" font-size="{min(38, 600 / max(1, len(n)) / .53):.1f}" letter-spacing="-1" fill="{INK}">{esc(n)}</text>' if any(ord(q) > 0x2e80 for q in n) else T(x + 78, y, esc(n), min(38, 600 / max(1, len(n)) / .53), 700, INK, sp=-1))
     s += [R(88, 1622, 1428, 8, INK)]
     s += [T(88, 1712, 'the first phone book was a single sheet. fifty names, no numbers,', 47, 500, INK, sp=-1.2), T(88, 1768, 'new haven, 1878. this one is for wallets.', 47, 500, INK, sp=-1.2)]
-    s += [T(88, 1868, 'reply with a wallet address and tag two people.', 62, 700, INK, sp=-2.2), T(88, 1938, 'we send two cents to test the line.', 62, 700, '#c92c12', sp=-2.2), O(1440, 1880, 62, CU[1]), O(1440, 1880, 56, CU[3]), O(1440, 1880, 50, CU[2]), T(1440, 1900, '2¢', 58, 700, CU[4], 'middle', sp=-2)]
+    s += [T(88, 1868, 'leave a solana address and you’re on it.', 62, 700, INK, sp=-2.2), T(88, 1938, 'it comes with the holiday special.', 62, 700, '#c92c12', sp=-2.2), O(1440, 1880, 62, CU[1]), O(1440, 1880, 56, CU[3]), O(1440, 1880, 50, CU[2]), T(1440, 1900, '2¢', 58, 700, CU[4], 'middle', sp=-2)]
     return s
 def ring(n, cx, cy, r, N=None): N = N or n; return [(cx + r * math.sin(2 * math.pi * i / N), cy - r * math.cos(2 * math.pi * i / N)) for i in range(n)]
 def rose(n=50):
