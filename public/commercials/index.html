@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Thirty seconds, free · Office Noun</title>
+<meta name="description" content="Made something? We'll write it a thirty second commercial, draw it and read it out loud. Free.">
+<meta property="og:title" content="thirty seconds, free.">
+<meta property="og:description" content="made something? we'll write it a commercial, draw it and read it out loud.">
+<meta property="og:image" content="https://officenoun.xyz/commercials/card.jpg">
+<meta property="og:image:alt" content="Big letters: thirty seconds, free. Beside them, a midcentury television showing a Noun with a stapler for a head.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../printer/printer.css"><link rel="stylesheet" href="commercials.css">
+</head>
+<body>
+<header><a href="/">office noun</a><a href="#onwall">the wall</a></header>
+<main>
+  <div class="top"><h1>thirty seconds, <span>free.</span></h1><p>made something? a song, a shop, a game, a soup, a print, a robot. we'll write it a commercial, draw it and read it out loud.</p><p class="nocoin">not for coins or tokens, though. nothing personal.</p></div>
+  <form id="f" autocomplete="off" novalidate>
+    <div><label for="what">what you made</label><input id="what" placeholder="a soup" aria-describedby="told"></div>
+    <div><label for="does">what it does, in one sentence</label><input id="does" placeholder="gets you through january" aria-describedby="told"></div>
+    <div><label for="link">a link <small>if there is one</small></label><input id="link" type="url" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="yoursoup.com" aria-describedby="told"></div>
+    <div><label for="who">who to thank</label><input id="who" placeholder="your name, or @handle" autocapitalize="off" spellcheck="false" aria-describedby="told"></div>
+    <div class="fax" aria-hidden="true"><label for="fax">leave this empty</label><input id="fax" tabindex="-1" autocomplete="off"></div>
+    <div class="end"><button id="send">send it in</button><p id="told" role="status"></p></div>
+    <p class="public">it goes on a public wall, so no phone numbers or addresses.</p>
+  </form>
+  <section aria-labelledby="yours"><h2 id="yours">the storyboard</h2><p id="whose"></p><ol id="board" class="board"></ol></section>
+  <section class="small" id="onwall"><h2>on the wall</h2><p id="count">these three are ours.</p><p id="gone" role="status"></p><ul id="wall"></ul></section>
+  <section class="small"><h2>the small print</h2>
+    <p>it airs on the office channel, live on x and at <a href="/live/">officenoun.xyz/live</a>. it's read by a computer voice. we can't say when. we'll get to it.</p>
+    <p>if we want to tell you something, we write under your own post or here on the wall. we never message anybody first.</p>
+    <p>it's free. there's nothing to buy, and sending one doesn't sign you up for anything. the wall lives on the <a href="https://pointcast.xyz/loom?to=%23commercials">loom</a>, our message board, where anybody can read it. you can take yours down from the same browser. we can take things down too.</p>
+  </section>
+</main>
+<footer>cc0. official Nouns art. not affiliated with Nouns DAO.</footer>
+<script src="../billion/data.js"></script><script type="module" src="desk.js"></script>
+</body>
+</html>
