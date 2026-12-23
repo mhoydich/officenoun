@@ -1,7 +1,7 @@
 """the theme, the rooms, and everybody's voice.   python3 sound.py"""
 import os, sys, math, wave, subprocess, numpy as np, soundfile as sf
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [HERE]
-from show import SPAN, SEGS, DONE, LINES, path, T
+from show import SPAN, SEGS, DONE, LINES, path, T, BAND, BLEAD, CLIP
 SR = 48000; n = T * SR; rng = np.random.default_rng(7); M = [np.zeros(n), np.zeros(n)]; V = np.zeros(n); hz = lambda m: 440 * 2 ** ((m - 69) / 12)
 def put(t, x, g=1., pan=0., to=M):
     i = int(t * SR); x = x[:max(0, n - i)]; 
@@ -67,6 +67,11 @@ for k, (a, b, scene, i0, i1) in enumerate(SEGS):
         for i in range(int(d / .42)):
             if rng.random() > .35: f = rng.choice([310, 270, 360]); y = np.arange(int(SR * .16)) / SR; put(a + .4 + i * .42, np.sign(np.sin(2 * np.pi * 38 * y)) * np.sin(2 * np.pi * f * y) * np.sin(np.linspace(0, np.pi, len(y))), .018, rng.uniform(-.8, .8))
         for i in range(int(d * 7)): put(a + i / 7, tone(4300, .002, .03), .006, .7 if i % 2 else -.7)
+    if scene == 'wait':
+        for i in range(int(d)): tick(a + .5 + i, .034, 1500 if i % 2 else 1900, .6)
+if LINES[BAND][0] == 'band':  # the band itself: the count-in, then the last four bars
+    y, sr_ = sf.read('/tmp/band/snd.wav'); c0, c1 = int(64 / 30 * sr_), int(192 / 30 * sr_); f_ = 240; y = np.concatenate([y[:c0 - f_], y[c0 - f_:c0] * np.linspace(1, 0, f_)[:, None] + y[c1 - f_:c1] * np.linspace(0, 1, f_)[:, None], y[c1:]]); i = int((SPAN[BAND][0] + BLEAD) * SR); m_ = min(len(y), int(CLIP * SR)); BD = np.zeros((n, 2)); BD[i:i + m_] = y[:m_] * .62
+else: BD = np.zeros((n, 2))
 # the voices
 from scipy.signal import resample_poly, butter, sosfilt
 hp = butter(2, 85, 'hp', fs=SR, output='sos')
@@ -82,7 +87,7 @@ for (a, b), l in zip(SPAN, LINES):
     i = int(a * SR); x = x[:n - i]; V[i:i + len(x)] += x
 # duck the music under the talking, then set the level
 e = np.convolve(np.abs(V), np.ones(4800) / 4800, 'same'); duck = 1 - .45 * np.clip(e / .05, 0, 1); duck = np.convolve(duck, np.ones(7200) / 7200, 'same')
-mus = np.stack(M, 1) * duck[:, None] * .82; y = mus + V[:, None]; y = np.tanh(y * 1.15) / 1.15; pk = np.abs(y).max(); y = y / pk * .86; y[-int(.5 * SR):] *= np.linspace(1, 0, int(.5 * SR))[:, None]; y[:480] *= np.linspace(0, 1, 480)[:, None]
+mus = np.stack(M, 1) * duck[:, None] * .82; y = mus * (1 + .35 * (np.abs(V) < 1e-9))[:, None] + V[:, None] + BD; y = np.tanh(y * 1.15) / 1.15; pk = np.abs(y).max(); y = y / pk * .86; y[-int(.5 * SR):] *= np.linspace(1, 0, int(.5 * SR))[:, None]; y[:480] *= np.linspace(0, 1, 480)[:, None]
 r = lambda q: round(20 * math.log10(np.sqrt((q ** 2).mean()) + 1e-9), 1); print('peak', round(pk, 2), 'all', r(y), 'dB, music', r(mus), 'voice', r(V))
 w = wave.open('/tmp/news/loop.wav', 'wb'); w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((np.tile(y, (3, 1)) * 32767).astype('<i2').tobytes()); w.close()
 subprocess.run('ffmpeg -y -loglevel error -i /tmp/news/loop.wav -c:a aac -profile:a aac_low -b:a 128k -f adts /tmp/news/three.aac', shell=True, check=True)
