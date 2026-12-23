@@ -466,6 +466,44 @@ def noreset(line='20'):
     s += [T(948, 1250, 'arrived on the', 50, 500, '#c9d8ff', sp=-1.4), T(948, 1310, 'first try', 50, 500, '#c9d8ff', sp=-1.4)]
     s += [R(0, 1640, W, 360, INK), T(60, 1782, 'nobody touched the button.', 116, 700, CREAM, sp=-4.8), T(60, 1880, 'it was tempting.', 62, 500, LB, sp=-1.9), sig(1540, 1930, SUN, 46)]
     return svg(''.join(s), W, H)
+def teamcard(name='SK'):
+    """a player card for somebody who joined team moon"""
+    s = [R(0, 0, W, H, '#0b1533')]; cx, cy = 800, 900
+    for k in range(24):
+        a, b = k * math.pi / 12, (k + .5) * math.pi / 12; s.append(f'<path d="M{cx} {cy}L{cx+1900*math.cos(a):.0f} {cy+1900*math.sin(a):.0f}L{cx+1900*math.cos(b):.0f} {cy+1900*math.sin(b):.0f}Z" fill="#1d2b61"/>')
+    s += [rr(196, 116, 1230, 1500, 60, '#050a1c'), rr(170, 84, 1230, 1500, 60, '#ffeecb'), rr(206, 120, 1158, 1428, 40, '#79d3bd')]
+    s += [T(262, 262, 'team moon', 124, 700, INK, sp=-5), f'<path d="M206 {1178}h1158v{330}a40 40 0 0 1 -40 40h-1078a40 40 0 0 1 -40 -40z" fill="{INK}"/>']
+    s += [O(785, 760, 372, '#ffb81f'), O(785, 760, 340, '#ffeecb'), O(620, 610, 56, '#ecd7a6'), O(960, 660, 74, '#ecd7a6'), O(650, 880, 40, '#ecd7a6'), O(1000, 880, 34, '#ecd7a6')]
+    z = 20; s += [im('rabbit', 'purple', 'red', 785 - 16 * z, 1178 - 32 * z, z)]
+    s += [T(785, 1382, name, 210 if len(name) < 5 else 150, 700, SUN, 'middle', sp=-7), T(785, 1482, '今晚合照，位置留好了', 66, 700, CREAM, 'middle') if False else f'<g transform="translate(785 0)">{zh(-363, 1484, "合照快拍了，位置留好了", 66, 700, CREAM)}</g>']
+    s += [T(60, 1764, 'welcome to the team.', 124, 700, CREAM, sp=-5.4), T(60, 1856, "the photo's this evening. we saved you a spot.", 60, 500, LB, sp=-1.8), sig(1540, 1930, SUN, 46)]
+    return svg(''.join(s), W, H)
+
+def fineprint():
+    """the holiday special, the part that's usually small"""
+    s = [R(0, 0, W, H, '#ffb81f'), T(52, 236, 'the fine print,', 236, 700, INK, sp=-11.6), T(52, 452, 'large.', 236, 700, RED, sp=-11.6)]
+    s += [rr(76, 556, 1480, 1080, 40, '#c98a00'), rr(60, 536, 1480, 1080, 40, PAPER)]
+    rows = (('one each.', '每人一份。'), ('most take about five minutes.', '多数大约五分钟送到。'), ('the wallet skips some accounts that', '常在很多赠送帖下留地址的账号，'), ('leave an address under a lot of giveaways.', '钱包有时会跳过。'))
+    y = 660
+    for k, (a, b) in enumerate(rows):
+        s += [T(120, y, a, 74, 700, INK, sp=-2.6)]
+        if k == 2: y += 84; s += [T(120, y, rows[3][0], 74, 700, INK, sp=-2.6), zh(122, y + 82, b + rows[3][1], 50, 700, '#8a836f')]; break
+        s += [zh(122, y + 82, b, 50, 700, '#8a836f'), R(120, y + 130, 1360, 4, '#e0d9c6')]; y += 226
+    s += [T(120, y + 208, 'nothing to sign, nothing to connect, ever.', 62, 700, RED, sp=-2), zh(122, y + 282, '永远不用签名，也不用连接钱包。', 50, 700, '#c97a6a')]
+    z = 9.4; s += [R(0, 1680, W, 320, INK), im('microwave' if False else 'lock', 'red', 'black', 1190, 536 - 32 * z + 2, z)]
+    s += [T(60, 1812, "it's a bot, and it's careful.", 112, 700, CREAM, sp=-4.6), T(60, 1912, 'officenoun.xyz/special', 58, 500, SUN, sp=-1.8), sig(1540, 1912, SUN, 46)]
+    return svg(''.join(s), W, H)
+
+def shared(a='21', b='22'):
+    """two orders went out in one transaction"""
+    s = [R(0, 0, W, H, '#bd6431'), T(52, 236, 'two orders,', 236, 700, CREAM, sp=-11.6), T(52, 452, 'one elevator.', 236, 700, SUN, sp=-11.6)]
+    s += [rr(170, 540, 1260, 1060, 18, '#6e2f14'), rr(206, 576, 1188, 1024, 8, '#43200e'), R(250, 700, 1100, 900, '#f3e3c3'), R(250, 700, 1100, 26, '#d9c49a')]
+    for x in (470, 690, 910, 1130): s.append(R(x, 726, 5, 874, '#e0cba2'))
+    s += [R(250, 1210, 1100, 22, '#96471f'), R(250, 1560, 1100, 40, '#96471f'), rr(560, 596, 480, 86, 12, '#0b1533'), T(800, 664, f'{a}   {b}', 72, 700, '#ff5f3f', 'middle', sp=2)]
+    s += [R(206, 700, 66, 900, '#dd8a50'), R(1328, 700, 66, 900, '#dd8a50'), R(262, 700, 10, 900, '#96471f'), R(1328, 700, 10, 900, '#96471f')]
+    z = 17; s += [im('toaster', 'red', 'black', 530 - 16 * z, 1560 - 32 * z, z), im('sandwich', 'purple', 'red', 1070 - 16 * z, 1560 - 32 * z, z)]
+    s += [R(0, 1600, W, 400, INK), T(60, 1744, 'nobody said anything.', 124, 700, CREAM, sp=-5.4), T(60, 1842, 'delivered together, 1:46 a.m. lines ' + a + ' and ' + b + '.', 60, 500, LB, sp=-1.8), sig(1540, 1930, SUN, 46)]
+    return svg(''.join(s), W, H)
 PICN = '206'
 if __name__ == '__main__':
     shoot([(globals()[sys.argv[1]](), W, H, '/tmp/cl.png')]); Image.open('/tmp/cl.png').convert('RGB').quantize(int(sys.argv[3]) if len(sys.argv) > 3 else 230, dither=0).save(sys.argv[2])
