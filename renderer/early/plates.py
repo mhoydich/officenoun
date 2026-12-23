@@ -11,7 +11,7 @@ def Z(x, y, s, z, c=INK, a='start', w=900, sp=None):
     """lettering. chinese is noto, everything else is jost"""
     k = any(ord(q) > 0x2e80 for q in s); sp = (-z * .01 if k else -z * .045) if sp is None else sp
     return f'<text x="{x}" y="{y}" font-family="Jost, Noto Sans CJK SC" font-weight="{w if k else min(w, 700)}" font-size="{z:.1f}" letter-spacing="{sp:.2f}" fill="{c}" text-anchor="{a}">{s}</text>'
-wide = lambda s: sum(1.0 if ord(q) > 0x2e80 else .3 if q in " .,:;!'|iljtf" else .52 for q in s)
+wide = lambda s: sum(1.0 if ord(q) > 0x2e80 else .32 if q in " .,:;!'|iljtf" else .555 for q in s)
 fit = lambda s, z, w: min(z, w / max(.1, wide(s)))
 im = lambda a, x, y, s: f'<image href="{a}" x="{x:.1f}" y="{y:.1f}" width="{s}" height="{s}" {PIX}/>'
 P = lambda d, f, more='': f'<path d="{d}" fill="{f}" {more}/>'
@@ -85,6 +85,11 @@ plate('b_fine', [f'<path d="M12 12H288V110H190L150 146L144 110H12Z" fill="#fff" 
 # ---- outside, and the window
 def scene(k): d = base64.b64encode(open(f'/tmp/news/out_{k}.png', 'rb').read()).decode(); plate('win_' + k, [R(0, 0, W, SH, '#1c7a68'), arcs(246, 280, 210, 34, ('#23907b', '#2ba58d', '#3bbaa1')), R(452, 30, 790, 408, '#0f4a40'), R(440, 18, 790, 408, CREAM), f'<image href="data:image/png;base64,{d}" x="456" y="34" width="758" height="376"/>'] + band(tx['out'], '#0f4a40', SUN, 'officenoun.xyz/outside'))
 scene('a'); scene('b')
+if 'note' in tx:
+    a = Image.open(C + 'seeds.png').convert('RGB').crop((0, 600, 1600, 1394)).resize((758, 376), Image.LANCZOS); a.save('/tmp/news/out_seeds.png'); scene('seeds')
+    plate('win_note', [R(0, 0, W, SH, '#1c7a68'), arcs(246, 280, 210, 34, ('#23907b', '#2ba58d', '#3bbaa1')), R(452, 30, 790, 408, '#0f4a40'), R(440, 18, 790, 408, PAPER)] + lines(486, 176, tx['note'], 84, 700, INK, 1.16) + [Z(486, 356, tx['noteby'], 50, '#c92c12')] + band(tx['out'], '#0f4a40', SUN, 'officenoun.xyz/outside'))
+if 'bday' in tx: panel('bday', PINK, tx['bday'], big(N('cake', 'body-teal', 'none', 'square-black'), 262), z=96)
+if 'comm' in tx: panel('comm', MINT, tx['comm'], big(N('film-35mm', 'body-red', 'none', 'square-black'), 270), z=92)
 # ---- the beach
 plate('beach', [R(0, 0, W, 330, INK), stars(80, 230), R(0, 236, W, 40, BLUE), R(0, 276, W, 26, '#8a5fa8'), R(0, 302, W, 14, PINK), ''.join(R(1034 + i * 62, 60 + i * 10, 20, 256 - i * 10, DEEP) + R(1030 + i * 62, 60 + i * 10, 28, 8, DEEP) for i in range(3)), R(990, 288, 290, 28, DEEP), R(0, 316, W, 160, '#1f3a86')])
 plate('sand', [P(f'M0 470C300 430 860 432 1280 462V{SH}H0Z', '#e9c68a'), P('M0 522C360 502 900 508 1280 526V556H0Z', '#dcb473'), Z(40, 540, tx['beach'], 52, INK)])

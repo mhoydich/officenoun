@@ -42,6 +42,8 @@ LINES = [
  ('window:out', 'cloud', "Good morning from the outside department. There's one small thing a day, and today's is, count some birds.", None, .45),
  ('window:out', 'cloud', "People have been doing it every Christmas since nineteen hundred. You don't have to be any good at birds.", "people have been doing it every christmas since 1900. you don't have to be any good at birds.", .5),
  ('window:birds', 'cloud', "Do it, and one moves into the tree.", None, .8),
+ ('window:seeds', 'cloud', "Two people wrote on our wall overnight. Christina plants the seeds from her fruit. There are many little trees so far.", None, .5),
+ ('window:note', 'cloud', "And momrot wrote, bring more breakfast to the road cleaner. We hadn't thought of that one.", "and momrot wrote, \"bring more breakfast to the road cleaner.\" we hadn't thought of that one.", .8),
  ('beach:tide', 'surf', "Hey, from El Porto. High tide's at seven forty-four, and it's a big one. Low's at three eleven, and there'll be a lot more beach.", "hey, from el porto. high tide's at 7:44, and it's a big one. low's at 3:11, and there'll be a lot more beach.", .45),
  ('beach', 'surf', "Rip currents are high all day. So if you're not sure, you're sure. Watch from the sand.", None, .8),
  ('moon', 'moon', "Hello. I'm full tonight, at five twenty-eight.", "hello. i'm full tonight, at 5:28 pacific.", .45),
@@ -58,7 +60,8 @@ LINES = [
  ('quiz:hint', A, "Here's a hint. It isn't a potato.", None, 1.0),
  ('quiz:win', A, "Answer in the live chat, or under any of our posts. First one right, and we'll say your name on television.", None, .8),
  ('desk:today', A, "Today. The grievance desk opens at eight. Things, not people. At noon, the first card comes out of the fishbowl.", "today. the grievance desk opens at 8. things, not people. at noon, the first card comes out of the fishbowl.", .5),
- ('desk:hs', A, "And if you've made something, we'll make you a commercial. It's thirty seconds, and it's free.", None, .5),
+ ('desk:bday', A, "Tomorrow's Christina's birthday. If you see her, say happy birthday.", None, .6),
+ ('desk:comm', A, "And if you've made something, we'll make you a commercial. It's thirty seconds, and it's free.", None, .5),
  ('desk:hs', A, "That's the early show. Have a nice Wednesday.", None, .8),
 ]
 BARS = {'anchor': '#c92c12', 'surf': '#8fb4ff', 'moon': '#8a5fa8', 'money': '#c92c12', 'cloud': '#79d3bd', 'frog': '#4f9d57', 'fast': '#4f9d57', 'mouse': '#8fb4ff'}

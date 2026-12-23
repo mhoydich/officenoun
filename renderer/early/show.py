@@ -134,7 +134,7 @@ def sets(LV):
             if k >= 3: gir.on(im, 1120, 34 + 383 - 368); tag['giraffe'].on(im, 1108 - tag['giraffe'].w, 34 + 326)
         else: CARD[arg].on(im, 516 + 780 * ease(clip(1 - at / .4)), 34)
         stand(im, mouse, hop, 110 + sh); return im
-    S['tezos'] = z; OUTW = {k: solid(v) for k, v in (('out', 'win_a'), ('birds', 'win_b'))}
+    S['tezos'] = z; OUTW = {k: solid(v) for k, v in (('out', 'win_a'), ('birds', 'win_b'), ('seeds', 'win_seeds'), ('note', 'win_note')) if os.path.exists(f'{OUT}/pl/{v}.png')}
     def w(t, hop, arg, at, ln): im = OUTW[arg].copy(); stand(im, cloud, hop, 60); return im
     S['window'] = w; beach = solid('beach'); sand = Over('sand'); FACT = {'tide': Over('f_tide')}; X = np.arange(-8, W + 9, 8)
     def b(t, hop, arg, at, ln):
