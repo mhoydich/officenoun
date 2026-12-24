@@ -59,9 +59,9 @@ export const address = (p) => `${SITE}#${encodeURIComponent(keyOf(p))}`;
 export const composeUrl = (p) => `https://x.com/intent/post?text=${encodeURIComponent(tweetText(p))}&url=${encodeURIComponent(address(p))}`;
 
 /* the room one person takes up, name and all. big ones are on chairs, so the chair's legs and the name hang lower. */
-export function boxOf(p, { size, strip = 44 }) {
+export function boxOf(p, { size, strip = 44, half = size / 2 + 2 }) {
   return p.big ? { x0: p.x - 116, y0: p.y - 224, x1: p.x + 116, y1: p.y + 176 }
-    : { x0: p.x - (size / 2 + 2), y0: p.y - size, x1: p.x + (size / 2 + 2), y1: p.y + strip };
+    : { x0: p.x - half, y0: p.y - size, x1: p.x + half, y1: p.y + strip };
 }
 const boxes = (data) => [...everybody(data), ...(data.next ? [data.next] : [])].map((p) => boxOf(p, data));
 /* the blackboard stands half way between the two chairs. it isn't a person, but it's nicer whole. */
