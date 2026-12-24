@@ -64,6 +64,7 @@ h1{
   color:#8e887e;
 }
 .lead span{color:#b6aa94}
+.news{margin-top:4px;min-height:1.35em;color:#a99a80}
 
 .knobs{
   display:flex;

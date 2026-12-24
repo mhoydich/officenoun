@@ -4,10 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>The stable · Office Noun</title>
-<meta name="description" content="Twelve stalls at night for the horses from the track. Tap a door and one comes out for a quiet walk.">
+<meta name="description" content="Twelve stalls at night, for the horses from the track. Tap a door and one comes out for a walk.">
 <meta property="og:title" content="the stable">
-<meta property="og:description" content="twelve stalls at night for the horses from the track. tap a door and one comes out for a quiet walk.">
+<meta property="og:description" content="twelve stalls at night, for the horses from the track. tap a door and one comes out for a walk.">
 <meta property="og:url" content="https://officenoun.xyz/stable/">
+<meta property="og:image" content="https://officenoun.xyz/stable/card.jpg">
+<meta property="og:image:alt" content="A dark yard at night. A Noun whose head is a fox is walking a copper horse away from a barn, toward a lantern, under the moon.">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="stable.css">
 <noscript><style>canvas,.knobs,#yard,.lead-js{display:none!important}.nojs-bay,.nojs-note,.nojs-lead{display:block!important}.door{cursor:default;flex:0 0 auto!important}.nojs-note{flex:1!important}</style></noscript>
 </head>
@@ -44,6 +47,7 @@
       <div>
         <h1>The stable</h1>
         <p class="lead lead-js">Twelve stalls at night. <span>Tap a door to walk one out.</span></p>
+        <p class="lead news lead-js" id="news" hidden></p>
         <p class="lead nojs-lead" hidden>Twelve stalls at night. Walking one out needs JavaScript, so they’re staying in.</p>
       </div>
       <div class="knobs">
@@ -259,12 +263,14 @@
   <p class="sr" id="say" role="status" aria-live="polite"></p>
 
   <footer>
-    <p>The twelve horses from <a href="/track/">the track</a>, in for the night. No betting, no coin, nothing to win.</p>
+    <p>This is where the twelve horses from <a href="/track/">the track</a> live. Eight of them run every five minutes, so there’s usually somebody coming or going. No betting, no coin, nothing to win.</p>
+    <p>The moon’s tonight’s.</p>
     <p>Nouns are CC0, and so’s this. Not affiliated with Nouns DAO. <a href="/links/">All the other links</a>.</p>
   </footer>
 </main>
 
 <script src="../track/horses.js" defer></script>
+<script src="../track/race.js" defer></script>
 <script src="stable.js" defer></script>
 </body>
 </html>
