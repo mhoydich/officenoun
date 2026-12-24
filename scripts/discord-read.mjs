@@ -50,6 +50,7 @@ export async function read({ api, guildId, after = "", now = Date.now() }) {
   let total = 0;
   let empty = 0;
   let shut = 0;
+  let joined = 0;
   for (const channel of channels) {
     let cursor = since;
     for (let page = 0; page < PAGES; page += 1) {
@@ -65,7 +66,8 @@ export async function read({ api, guildId, after = "", now = Date.now() }) {
       batch.sort((a, b) => (BigInt(a.id) < BigInt(b.id) ? -1 : 1));
       for (const m of batch) {
         if (BigInt(m.id) > newest) newest = BigInt(m.id);
-        // plain messages and replies only: "somebody joined" has no words to begin with
+        // plain messages and replies only. "somebody joined" is counted, not kept.
+        if (m.type === 7) joined += 1;
         if (m.author?.bot || ![0, 19].includes(m.type ?? 0)) continue;
         total += 1;
         if (!m.content && !m.attachments?.length && !m.sticker_items?.length) empty += 1;
@@ -81,6 +83,7 @@ export async function read({ api, guildId, after = "", now = Date.now() }) {
     at: new Date(now).toISOString(),
     rooms: Object.fromEntries(rooms),
     empty,
+    joined,
     newest: newest ? String(newest) : "",
     // rooms that stopped at 200, so the reader knows newest may have jumped past some
     ...(more.length ? { more } : {}),

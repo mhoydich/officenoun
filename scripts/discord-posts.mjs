@@ -73,6 +73,8 @@ export function check(data) {
       answered.add(item.reply_to);
       return;
     }
+    // without a date it would go up again once 100 newer messages have buried it
+    if (!item.not_before) fail("a notice needs a not_before");
     if (!isWhole(item.no)) fail("no is a whole number");
     if (numbers.has(item.no)) fail(`no. ${item.no} is used twice`);
     if (item.no >= data.next) fail(`no. ${item.no} means next should be at least ${item.no + 1}`);
@@ -89,11 +91,11 @@ const nameOf = (item) => (isAnswer(item) ? "an answer" : `notice no. ${item.no}`
 
 /** The items whose time it is, oldest first. */
 export function due(data, now = Date.now()) {
-  const start = (item) => (item.not_before ? Date.parse(item.not_before) : isAnswer(item) ? timeOf(item.reply_to) : 0);
+  const start = (item) => (item.not_before ? Date.parse(item.not_before) : timeOf(item.reply_to));
   const end = (item) => {
     if (item.until) return Date.parse(item.until);
     if (isAnswer(item)) return timeOf(item.reply_to) + 72 * HOUR;
-    return item.not_before ? start(item) + 12 * HOUR : Infinity;
+    return start(item) + 12 * HOUR;
   };
   return data.items
     .filter((item) => (!item.not_before || start(item) <= now) && now <= end(item))
