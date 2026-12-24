@@ -21,6 +21,11 @@
    "key": "mh-lately",
    "query": "from:mhoydich -is:retweet",
    "max": 25
+  },
+  {
+   "key": "ours-to-mh",
+   "query": "from:officenoun to:mhoydich",
+   "max": 25
   }
  ]
 }
