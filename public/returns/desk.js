@@ -17,7 +17,7 @@ const box = {
   set(v) { if (!sends) return; try { if (v) localStorage.setItem(KEY, JSON.stringify(v)); else localStorage.removeItem(KEY); } catch { /* private window */ } }
 };
 
-let settled = false, visitors = [], days = [], mine = box.get(), choices = mine?.points || [], fussy = !!mine?.anyone, sizes = {}, shown = 60, busy = false, quiet = false;
+let settled = false, visitors = [], days = [], mine = box.get(), choices = mine?.points || [], fussy = !!mine?.anyone, sizes = {}, busy = false, quiet = false;
 if (mine && !(mine.id && mine.thing && mine.name)) mine = null;
 
 /* ---- who's on the shelf ---- */
@@ -27,18 +27,28 @@ function all() {
   return everybody(mine && !gone.has(mine.id) ? [...rest, me()] : rest);
 }
 const nounOf = (r) => r.noun || R.nounFor(POOL, r.id);
-/* yours, then our line, then the ones that aren't fussy, then everybody else with their circles side by side
-   so the string stays short. worked out once, so nothing moves under your finger. anybody new goes in front */
+/* yours, then the ones that would close a circle, smallest first, then the newest. worked out when you hand yours in,
+   not on every tap, so nothing moves under your finger. anybody new goes in with the newest */
 const OURS = ["printer", "owl", "calculator", "mug", "cactus", "laptop", "mouse", "gavel", "stapler", "toaster", "mailbox", "fan"].map((k) => "s_" + k);
-let places = null;
+let close = new Map(), arranged = null;
+function arrange() {
+  arranged = mine?.id || null;
+  close = new Map(Object.entries(sizes).filter(([, n]) => n > 0));
+}
 function order(list) {
-  if (!places) {
-    const theirs = list.filter((r) => !r.staff && r.id !== mine?.id), rings = R.circles(everybody(theirs)).circles.map((c) => c.filter((id) => !id.startsWith("s_")));
-    const rest = theirs.slice().sort((a, b) => b.at - a.at).map((r) => r.id);
-    places = new Map([...new Set([...OURS, ...rings.flat(), ...rest])].map((id, i) => [id, i]));
-  }
-  const at = (r) => r.id === mine?.id ? -2e15 : places.has(r.id) ? places.get(r.id) : -r.at;
-  return list.slice().sort((a, b) => at(a) - at(b));
+  const key = (r) => r.id === mine?.id ? [0, 0] : close.has(r.id) ? [1, close.get(r.id)] : r.staff ? [3, OURS.indexOf(r.id)] : [2, -r.at];
+  return list.map((r) => [key(r), r]).sort(([a, x], [b, y]) => a[0] - b[0] || a[1] - b[1] || y.at - x.at).map(([, r]) => r);
+}
+/* what's showing before "the rest of the shelf": the first few, and anything you've pointed at or are swapping with */
+const wide = matchMedia("(min-width:900px)");
+let whole = false, circled = false;
+function showing(list) {
+  const sorted = order(list);
+  if (whole) return sorted;
+  const few = wide.matches ? 24 : 12, need = new Set(mine ? choices : []);
+  if (mine) for (const id of R.circles(list).circles.find((c) => c.includes(mine.id)) || []) need.add(id);
+  /* before yours is in, its empty hole takes one of the places */
+  return sorted.filter((r, i) => i < (mine ? few : few - 1) || need.has(r.id));
 }
 
 /* ---- the shelf ---- */
@@ -56,13 +66,13 @@ function hole() {
 }
 let drawn = "";
 function shelf() {
-  const list = order(all()), part = list.slice(0, shown), sig = part.map((r) => r.id + r.thing + r.name).join("\n") + (mine ? "" : "+");
+  const list = all(), part = showing(list), sig = part.map((r) => r.id + r.thing + r.name).join("\n") + (mine ? "" : "+");
   if (sig !== drawn) {
     drawn = sig; const had = document.activeElement?.closest?.("#shelf li")?.dataset.id; cells.clear();
     $("shelf").replaceChildren(...(mine ? [] : [hole()]), ...part.map((r) => { const li = cell(r); li.dataset.id = r.id; return li; }));
     if (had) cells.get(had)?.c.focus({ preventScroll: true });
   }
-  $("more").hidden = list.length <= shown;
+  $("more").hidden = part.length >= list.length;
   fill(); marks();
 }
 /* empty holes to the end of the row */
@@ -80,7 +90,10 @@ function marks() {
     x.tag.querySelector(".no")?.remove(); x.c.querySelector(".hint")?.remove();
     x.c.classList.toggle("picked", n >= 0); x.c.classList.toggle("hot", size > 0); x.c.setAttribute("aria-pressed", String(n >= 0));
     if (n >= 0) { const b = el("span", "no", String(n + 1)); b.setAttribute("aria-hidden", "true"); x.tag.append(b); }
-    if (size) x.c.append(el("span", "hint", `${R.circleOf(size)}, right now`));
+    if (size) {
+      /* it only ever breaks after the comma */
+      const h = el("span", "hint"); h.append(el("span", size <= 12 ? "nb" : "", `circle of ${R.num(size)},`), " ", el("span", "nb", "right now")); x.c.append(h);
+    }
   }
 }
 
@@ -100,8 +113,9 @@ function thread(pts, closed) {
 function strings() {
   const svg = $("strings"), base = $("wall").getBoundingClientRect(), list = all(), done = R.circles(list), out = [], pins = new Map();
   const add = (ids, closed, width, dash) => {
-    const pts = ids.map((id) => pinOf(id, base)).map((p, i) => p && (pins.set(ids[i], p), p)).filter(Boolean);
-    if (pts.length < 2) return;
+    const pts = ids.map((id) => pinOf(id, base));
+    if (pts.length < 2 || pts.some((p) => !p)) return;
+    pts.forEach((p, i) => pins.set(ids[i], p));
     if (!closed) { const [x, y] = pts[pts.length - 1]; pts.push([x + 16, y + 44]); }
     const d = thread(pts, closed);
     for (const [stroke, w] of [["#fbf3df", width + 3], ["#c4301c", width]]) { const p = document.createElementNS(SVG, "path"); p.setAttribute("d", d); p.setAttribute("fill", "none"); p.setAttribute("stroke", stroke); p.setAttribute("stroke-width", w); p.setAttribute("stroke-linejoin", "round"); p.setAttribute("stroke-linecap", "round"); if (dash) p.setAttribute("stroke-dasharray", dash); out.push(p); }
@@ -122,8 +136,13 @@ function peek(id) { if (id === peeking || !mine) return; peeking = id; strings()
 let thinking = 0;
 function think() {
   clearTimeout(thinking);
-  if (!mine) { sizes = {}; marks(); return; }
-  thinking = setTimeout(() => { sizes = mine ? R.hints(all(), mine.id) : {}; marks(); strings(); }, 30);
+  if (!mine) { sizes = {}; if (arranged) { arrange(); shelf(); } marks(); strings(); return; }
+  thinking = setTimeout(() => {
+    sizes = mine ? R.hints(all(), mine.id) : {};
+    /* the first time for this parcel, the shelf is put in order */
+    if (mine && arranged !== mine.id && settled) { arrange(); shelf(); }
+    marks(); strings();
+  }, 30);
 }
 
 /* ---- where you stand ---- */
@@ -204,8 +223,9 @@ const day = (d) => new Intl.DateTimeFormat("en-US", { weekday: "long", month: "l
 let daysSig = "";
 function rings(groups) {
   const ul = el("ul", "rings");
-  for (const members of groups.slice().sort((a, b) => b.length - a.length).slice(0, 24)) {
+  for (const members of groups) {
     const li = el("li"), c = el("canvas"), n = members.length;
+    li.dataset.key = members.map((m) => `${m.name}:${m.thing}`).join("|"); li.tabIndex = -1;
     c.setAttribute("aria-hidden", "true"); ringCanvas(c, members.slice(0, 12), 210, { words: false });
     li.append(c, el("b", "", R.circleOf(n)), el("p", "", members.map((m, i) => `${m.name} gets ${trim(members[(i + 1) % n].thing)}.`).join(" "))); ul.append(li);
   }
@@ -214,11 +234,17 @@ function rings(groups) {
 function soFar() {
   const list = all(), by = new Map(list.map((r) => [r.id, r]));
   const current = R.circles(list).circles.map((c) => c.map((id) => ({ name: by.get(id).name, thing: by.get(id).thing, noun: nounOf(by.get(id)) })));
-  const sig = JSON.stringify([current, days.map((d) => d.day)]); if (sig === daysSig) return; daysSig = sig;
-  const out = [el("h3", "", "if we closed now")];
-  out.push(current.length ? rings(current) : el("p", "", "nothing's come round yet. somebody has to go first."));
-  for (const d of days.slice().reverse()) if (d.circles.length) out.push(el("h3", "", `swapped on ${day(d.day)}`), rings(d.circles));
+  const few = wide.matches ? 6 : 4, sig = JSON.stringify([current, days.map((d) => d.day), few, circled]); if (sig === daysSig) return; daysSig = sig;
+  const sections = [["if we closed now", current], ...days.slice().reverse().map((d) => [`swapped on ${day(d.day)}`, d.circles])];
+  const biggest = sections.flatMap(([, groups]) => groups).sort((a, b) => b.length - a.length), picked = new Set(circled ? biggest : biggest.slice(0, few));
+  const out = [];
+  for (const [i, [head, groups]] of sections.entries()) {
+    const some = groups.filter((g) => picked.has(g)).sort((a, b) => b.length - a.length);
+    if (some.length) out.push(el("h3", "", head), rings(some));
+    else if (!i && !groups.length) out.push(el("h3", "", head), el("p", "", "nothing's come round yet. somebody has to go first."));
+  }
   $("days").replaceChildren(...out);
+  $("every").hidden = picked.size >= biggest.length;
 }
 
 /* ---- all of it ---- */
@@ -297,7 +323,7 @@ $("f").addEventListener("submit", async (e) => {
       mine = { ...note, id: j.message.id, addr: j.address, token: j.editToken, at: Date.parse(j.message.at) || Date.now() };
       box.set(mine);
     } else mine = { ...note, id: "m_pretend" + Date.now().toString(36), at: Math.max(now(), ...visitors.map((v) => v.at + 1000)) };
-    choices = []; draw();
+    choices = []; sizes = R.hints(all(), mine.id); arrange(); draw();
     await fly(mine.id); ding(); strings(); think();
     say("it's on the shelf. now point at something.");
     cells.get(mine.id) && $("shelf-h").scrollIntoView({ block: "start", behavior: still.matches ? "auto" : "smooth" });
@@ -317,7 +343,17 @@ $("back").onclick = async () => {
   $("back").disabled = false;
 };
 $("anyone").onchange = () => { fussy = $("anyone").checked; changed(); };
-$("more").onclick = () => { shown += 60; draw(); think(); };
+$("more").onclick = () => {
+  const before = new Set(cells.keys());
+  whole = true; draw(); think();
+  [...$("shelf").children].find((li) => li.dataset.id && !before.has(li.dataset.id))?.querySelector("button")?.focus();
+};
+$("every").onclick = () => {
+  const before = new Set([...$("days").querySelectorAll("li")].map((li) => li.dataset.key));
+  circled = true; soFar();
+  [...$("days").querySelectorAll("li")].find((li) => !before.has(li.dataset.key))?.focus();
+};
+wide.addEventListener("change", () => draw());
 
 async function pull() {
   try {
@@ -325,8 +361,7 @@ async function pull() {
     else { const r = await fetch(`${R.API}?to=${encodeURIComponent(R.ROOM)}&since=0`, { signal: AbortSignal.timeout(9000) }); if (!r.ok) throw new Error("quiet"); visitors = R.read((await r.json()).messages); }
     quiet = false;
   } catch { quiet = true; }
-  /* the order is fixed once the room has answered */
-  if (!settled) { places = null; drawn = ""; settled = true; }
+  settled = true;
   draw(); think();
 }
 async function history() {

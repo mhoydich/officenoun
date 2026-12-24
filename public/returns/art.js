@@ -20,7 +20,13 @@ export function nounSvg(n) {
   const by = {}; runs(grid(n), (c, x, y, w) => { by[c] = (by[c] || "") + `M${x} ${y}h${w}v1h${-w}z`; });
   return `<svg viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true">${Object.entries(by).map(([c, d]) => `<path fill="${c}" d="${d}"/>`).join("")}</svg>`;
 }
-export function noun(ctx, n, x, y, z) { x = Math.round(x); y = Math.round(y); runs(grid(n), (c, i, j, w) => { ctx.fillStyle = c; ctx.fillRect(x + i * z, y + j * z, w * z, z); }); }
+/* drawn straight onto the screen's own pixels: a whole number of them to each of the Noun's, on whole pixels, whatever the screen */
+export function noun(ctx, n, x, y, z) {
+  const m = ctx.getTransform(), k = Math.max(1, Math.round(z * m.a)), left = Math.round(m.e + (x + 16 * z) * m.a - 16 * k), top = Math.round(m.f + y * m.d);
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
+  runs(grid(n), (c, i, j, w) => { ctx.fillStyle = c; ctx.fillRect(left + i * k, top + j * k, w * k, k); });
+  ctx.restore();
+}
 
 /* ---- a parcel on the shelf. four shapes, two browns, all from the id. 120 by 76, sitting on the bottom ---- */
 export function parcel(id) {
@@ -52,20 +58,25 @@ const cut = (ctx, text, width, most) => {
 const font = (z, w = 700) => `${w} ${z}px Jost, Futura, "Noto Sans CJK SC", sans-serif`;
 
 /* where everybody stands. members are { noun, name, thing }. `words`: put the names and things on */
-export function layout(ctx, members, { width, z, text, words = true, most = 5, minHeight = 0, maxHeight = 1e9 }) {
+export function layout(ctx, members, { width, z, text, words = true, most = 5, minHeight = 0, maxHeight = 1e9, space }) {
   const n = members.length, pad = text * .5, nw = 32 * z;
-  const boxW = words ? Math.min(Math.max(nw, text * 8.6), n === 1 ? width : n === 2 ? width * .44 : width * .37) : nw;
+  let boxW = words ? Math.min(Math.max(nw, text * 8.6), n === 1 ? width : n === 2 ? width * .44 : width * .37) : nw;
+  const angle = (i) => (n === 2 ? Math.PI : -Math.PI / 2) + i * Math.PI * 2 / n, gap = space ?? (words ? Math.max(30, text * 2.2) : Math.max(14, text));
+  /* two who stand at the same height can't be moved apart by a taller ring (the bottom pair of five), so they get narrower parcels */
+  const level = (w) => members.some((_, i) => members.some((__, j) => j > i && Math.abs(Math.sin(angle(i)) - Math.sin(angle(j))) < .01 && Math.abs(Math.cos(angle(i)) - Math.cos(angle(j))) * ((width - w) / 2 - 2) < w + gap));
+  if (words && n > 2) while (boxW > Math.max(nw, text * 6) && level(boxW)) boxW -= 2;
   const boxes = members.map((m) => {
     ctx.font = font(text, 500); const name = words ? cut(ctx, m.name, boxW - 4, 2) : [];
     ctx.font = font(text); const thing = words ? cut(ctx, m.thing, boxW - pad * 2 - 4, most) : [];
     return { m, w: boxW, name, thing, h: nw + (words ? name.length * text * 1.25 + thing.length * text * 1.2 + pad * 1.6 + 6 : 0) };
   });
-  const tall = Math.max(...boxes.map((b) => b.h)), angle = (i) => (n === 2 ? Math.PI : -Math.PI / 2) + i * Math.PI * 2 / n;
-  const rx = (width - boxW) / 2 - 2, gap = words ? Math.max(30, text * 2.2) : Math.max(14, text);
+  const tall = Math.max(...boxes.map((b) => b.h)), rx = (width - boxW) / 2 - 2;
   const place = (ry) => boxes.map((b, i) => ({ ...b, x: width / 2 + rx * Math.cos(angle(i)), y: ry * Math.sin(angle(i)) }));
   const clash = (p) => p.some((a, i) => p.some((b, j) => j > i && Math.abs(a.x - b.x) < (a.w + b.w) / 2 + gap && Math.abs(a.y - b.y) < (a.h + b.h) / 2 + gap));
   let ry = n === 2 ? tall / 2 + nw * .45 : Math.max(tall * .55, rx * .7);
-  while (n > 2 && clash(place(ry)) && ry < 4000) ry += 6;
+  /* Nouns on their own go round a plain circle: stretching it until two that are side by side come apart only makes it taller */
+  if (words) while (n > 2 && clash(place(ry)) && ry < 4000) ry += 6;
+  else if (n > 2) ry = Math.min(rx, Math.max(190, nw * n / 4));
   const extent = (p, r) => n === 2 ? [Math.min(-r - 10, -tall / 2), Math.max(r + 10, tall / 2)] : [Math.min(...p.map((b) => b.y - b.h / 2), -r - 6), Math.max(...p.map((b) => b.y + b.h / 2), r + 6)];
   let p = place(ry), [top, bottom] = extent(p, ry);
   while (bottom - top < minHeight && ry < maxHeight) { ry += 6; p = place(ry); [top, bottom] = extent(p, ry); }
@@ -76,7 +87,7 @@ export function ring(ctx, L, x0 = 0, y0 = 0) {
   const { boxes, cx, cy, rx, ry, angle, z, text, pad } = L, n = boxes.length, nw = 32 * z, line = Math.max(3, z * 1.2), head = Math.max(10, z * 4);
   ctx.save(); ctx.translate(x0, y0);
   /* the Noun and its parcel, each on their own, so an arm can reach into the corner beside a Noun without touching it */
-  const inside = (px, py, b) => { const top = b.y - b.h / 2, m = line * 2.5, near = (w, y1, y2) => Math.abs(px - b.x) < w / 2 + m && py > y1 - m && py < y2 + m; return near(nw * .8, top, top + nw) || (L.words && near(b.w, top + nw, top + b.h)); };
+  const inside = (px, py, b) => { const top = b.y - b.h / 2, m = line * (L.words ? 2.5 : 1.2), near = (w, y1, y2) => Math.abs(px - b.x) < w / 2 + m && py > y1 - m && py < y2 + m; return near(nw * .8, top, top + nw) || (L.words && near(b.w, top + nw, top + b.h)); };
   /* an arm of string from each to the next one's parcel */
   if (n > 1) boxes.forEach((a, i) => {
     const b = boxes[(i + 1) % n], from = angle(i), pts = [];
@@ -102,12 +113,17 @@ export function ring(ctx, L, x0 = 0, y0 = 0) {
   ctx.restore();
 }
 
+/* the biggest whole scale that leaves room for an arm between neighbours */
+const bare = (n, width) => { let z = 2; while (z > 1 && n > 2 && (width - 32 * z) * Math.sin(Math.PI / n) < 32 * z + 22) z--; return z; };
+
 /* a canvas the width it's shown at, sharp on any screen */
 export function ringCanvas(canvas, members, width, { words = true } = {}) {
-  const n = members.length, dpr = Math.max(1, Math.round(window.devicePixelRatio || 1)), probe = canvas.getContext("2d");
-  const small = width < 560, z = !words ? (n > 12 ? 1 : 2) : n <= 3 ? (small ? 3 : 6) : n <= 6 ? (small ? 3 : 5) : (small ? 2 : 3);
+  const n = members.length, dpr = Math.max(1, window.devicePixelRatio || 1), probe = canvas.getContext("2d");
+  const small = width < 560, z = !words ? bare(n, width) : n <= 3 ? (small ? 3 : 6) : n <= 6 ? (small ? 3 : 5) : (small ? 2 : 3);
   const L = layout(probe, members, { width, z, text: small ? 16 : 19, words });
-  canvas.width = width * dpr; canvas.height = L.height * dpr; canvas.style.width = width + "px"; canvas.style.height = L.height + "px";
+  canvas.width = Math.round(width * dpr); canvas.height = Math.round(L.height * dpr);
+  /* shown at exactly its own pixels, so nothing gets stretched */
+  canvas.style.width = canvas.width / dpr + "px"; canvas.style.height = canvas.height / dpr + "px";
   const ctx = canvas.getContext("2d"); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.imageSmoothingEnabled = false; ring(ctx, L);
 }
 
@@ -118,12 +134,14 @@ export function picture(canvas, members, size = members.length) {
   ctx.fillStyle = C.wall; ctx.fillRect(0, 0, 1080, 1350);
   /* the pigeonholes, faintly, so it's still the post */
   ctx.fillStyle = "#aed0bd"; for (let x = 0; x < 1080; x += 216) ctx.fillRect(x, 0, 6, 1010); for (let y = 0; y <= 1010; y += 202) ctx.fillRect(0, y, 1080, 6);
-  const room = 940, fits = (z, text) => layout(ctx, shown, { width: 1000, z, text, most: 5, minHeight: room - 60, maxHeight: 520 });
-  let L; for (const [z, text] of n <= 3 ? [[8, 36], [7, 34], [6, 32]] : n <= 4 ? [[6, 32], [5, 30], [4, 28]] : n <= 6 ? [[5, 28], [4, 26], [3, 24]] : [[4, 25], [3, 23], [3, 20], [2, 19]]) { L = fits(z, text); if (L.height <= room) break; }
-  const k = Math.min(1, room / L.height);
-  const top = 36 + (room - L.height * k) / 2;
-  ctx.save(); ctx.translate(540 - 500 * k, top); ctx.scale(k, k); ring(ctx, L); ctx.restore();
-  if (more > 0) { ctx.fillStyle = C.ink; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.font = font(52); ctx.fillText(`and ${num(more)} more`, 540, top + L.cy * k); }
+  /* never shrunk to fit: the Nouns get a smaller whole scale, the words get tighter, until it goes in */
+  const room = 940, fits = ([z, text, most = 5, space]) => layout(ctx, shown, { width: 1000, z, text, most, space, minHeight: room - 60, maxHeight: 520 });
+  const tries = n <= 3 ? [[8, 36], [7, 34], [6, 32]] : n <= 4 ? [[6, 32], [5, 30], [4, 28]] : n <= 6 ? [[5, 28], [4, 26], [3, 24]] : [[4, 25], [3, 23], [3, 20], [2, 19]];
+  tries.push([3, 22, 3, 14], [2, 19, 3, 12], [2, 17, 2, 8], [2, 15, 1, 4]);
+  let L; for (const t of tries) { L = fits(t); if (L.height <= room) break; }
+  const top = Math.round(36 + (room - L.height) / 2);
+  ctx.save(); ctx.translate(40, top); ring(ctx, L); ctx.restore();
+  if (more > 0) { ctx.fillStyle = C.ink; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.font = font(52); ctx.fillText(`and ${num(more)} more`, 540, top + L.cy); }
   ctx.fillStyle = C.ink; ctx.fillRect(0, 1010, 1080, 340);
   ctx.textAlign = "center"; ctx.textBaseline = "alphabetic"; ctx.fillStyle = C.label;
   const big = circleOf(size) + "."; let z = 140; for (; z > 60; z -= 4) { ctx.font = font(z); if (ctx.measureText(big).width <= 1000) break; }

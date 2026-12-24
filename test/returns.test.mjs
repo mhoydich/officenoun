@@ -190,3 +190,43 @@ test("returns: registered where the others are, and past swaps are words", async
   assert.match(bakedDays([{ day: "2026-12-26", circles: [[{ name: "<b>", gets: "a hat." }]] }]), /&lt;b&gt; got a hat\./);
   assert.ok(statSync(new URL("../public/returns/card.jpg", import.meta.url)).size < 250_000);
 });
+/* a canvas that only remembers where the Nouns' pixels went */
+function pad(dpr = 1) {
+  let m = { a: dpr, d: dpr, e: 0, f: 0 }, raw = false; const stack = [], pixels = [];
+  const ctx = new Proxy({
+    getTransform: () => ({ ...m }), save: () => stack.push([{ ...m }, raw]), restore: () => { [m, raw] = stack.pop(); },
+    setTransform: (a, b, c, d, e, f) => { m = { a, d, e, f }; raw = stack.length > 0 && a === 1 && d === 1 && !e && !f; },
+    translate: (x, y) => { m.e += x * m.a; m.f += y * m.d; }, scale: (x, y) => { m.a *= x; m.d *= y; },
+    measureText: (s) => ({ width: [...s].length * 12 }),
+    fillRect(x, y, w, h) { if (raw) pixels.push([x, y, w, h]); }
+  }, { get: (t, k) => k in t ? t[k] : () => {}, set: () => true });
+  return { ctx, pixels };
+}
+test("returns: a Noun is only ever drawn on whole pixels, at a whole scale", async () => {
+  globalThis.window = { OfficeStaffData: data, devicePixelRatio: 1 };
+  const A = await import("../public/returns/art.js"), pool = R.pools(data);
+  const whole = (pixels, what) => {
+    assert.ok(pixels.length > 100, what);
+    for (const [x, y, w, h] of pixels) assert.ok([x, y, w, h].every(Number.isInteger) && h >= 1 && w % h === 0, `${what}: ${[x, y, w, h]}`);
+  };
+  const members = (n, long) => Array.from({ length: n }, (_, i) => ({ noun: R.nounFor(pool, "m_" + i), name: long ? "bartholomew-fitzwilliam" : "kale", thing: long ? "an extremely long novelty draught excluder, sausage dog" : "a candle" }));
+  for (const n of [2, 3, 4, 5, 6, 7, 8, 9, 20]) for (const long of [false, true]) {
+    const p = pad(), canvas = { getContext: () => p.ctx };
+    A.picture(canvas, members(n, long), n);
+    whole(p.pixels, `picture of ${n}`);
+    assert.ok(p.pixels.every(([, y, , h]) => y >= 0 && y + h <= 1010), `picture of ${n} stays above the words`);
+  }
+  for (const dpr of [1, 1.5, 2, 2.625, 3]) {
+    const p = pad(dpr); window.devicePixelRatio = dpr;
+    A.ringCanvas({ getContext: () => p.ctx, style: {} }, members(5), 343);
+    whole(p.pixels, `ring at ${dpr}x`);
+  }
+  window.devicePixelRatio = 1;
+  for (const [width, most] of [[210, 12], [328, 20], [358, 20], [820, 20]]) for (let n = 2; n <= most; n++) {
+    const words = most !== 12 && n <= (width < 560 ? 6 : 8), canvas = { getContext: () => pad().ctx, style: {} };
+    A.ringCanvas(canvas, members(n, false), width, { words });
+    assert.ok(canvas.height < 1100, `ring of ${n} at ${width} is ${canvas.height} tall`);
+  }
+  delete globalThis.window;
+  assert.doesNotMatch(read("../public/returns/art.js"), /ctx\.scale\(/);
+});
