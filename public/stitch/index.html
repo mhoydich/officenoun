@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Cross-stitch a Noun · Office Noun</title>
+<meta name="description" content="Pick a Noun and print the cross-stitch pattern: a 32 by 32 chart, the colors, how much thread and how big. Stitch it, knit it, tile it or make it out of beads. CC0.">
+<link rel="canonical" href="https://officenoun.xyz/stitch/">
+<meta property="og:title" content="32 squares by 32.">
+<meta property="og:description" content="pick a noun. print the cross-stitch pattern.">
+<meta property="og:image" content="https://officenoun.xyz/stitch/card.jpg">
+<meta property="og:image:alt" content="A Noun in cross-stitch on cream cloth beside the words 32 squares by 32.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#a3240f">
+<link rel="stylesheet" href="stitch.css">
+</head>
+<body>
+<header class="bar"><a href="/">office noun</a><nav><a href="#chart">the chart</a><a href="#list">the colors</a><a href="#size">how big</a></nav></header>
+<main>
+  <section class="top">
+    <h1>32 squares by 32.</h1>
+    <p class="lead">a Noun was always a cross-stitch chart. pick one and print it: to stitch, knit, tile or make out of beads.</p>
+    <p class="chosen" data-title><!--title--></p>
+  </section>
+
+  <section class="pick" aria-label="pick a Noun">
+    <figure class="him">
+      <div id="big"><!--big--></div>
+      <canvas id="cloth" hidden role="img" aria-label="him, partly stitched"></canvas>
+    </figure>
+    <div class="rows needs-js">
+      <div class="row" role="group" aria-label="head"><button type="button" data-part="head" data-step="-1" aria-label="head, back">back</button><span><small>head</small><b id="n-head"></b></span><button type="button" data-part="head" data-step="1" aria-label="head, next">next</button></div>
+      <div class="row" role="group" aria-label="glasses"><button type="button" data-part="glasses" data-step="-1" aria-label="glasses, back">back</button><span><small>glasses</small><b id="n-glasses"></b></span><button type="button" data-part="glasses" data-step="1" aria-label="glasses, next">next</button></div>
+      <div class="row" role="group" aria-label="body"><button type="button" data-part="body" data-step="-1" aria-label="body, back">back</button><span><small>body</small><b id="n-body"></b></span><button type="button" data-part="body" data-step="1" aria-label="body, next">next</button></div>
+      <button type="button" id="surprise">surprise me</button>
+      <p><a id="link" href="https://officenoun.xyz/stitch/?head=duck&amp;glasses=square-red&amp;body=blue-sky">the link to this one</a></p>
+      <p id="said" class="sr" role="status"></p>
+    </div>
+    <noscript><p>picking another one needs script. this one is complete: chart, colors and sizes, ready to print from your browser's menu.</p></noscript>
+  </section>
+
+  <section id="chart" class="sheet">
+    <h2 class="screen">the chart</h2>
+    <p class="print-only print-title"><b>cross-stitch pattern</b> <span data-title><!--title--></span></p>
+    <p class="screen">one square, one stitch. blank squares stay blank. the heavy lines are every ten, counted from the middle, and the arrows mark the middle.</p>
+    <p class="screen choice"><label><input type="checkbox" id="bw"> symbols only, for a black and white printer</label></p>
+    <div id="grid"><!--grid--></div>
+  </section>
+
+  <section id="list" class="sheet">
+    <h2 class="screen">the colors</h2>
+    <ul id="colors"><!--colors--></ul>
+    <div class="screen">
+      <p id="near"><!--near--></p>
+      <p class="choice needs-js" id="joinrow" hidden><label><input type="checkbox" id="join"> make these one color</label></p>
+      <p id="thread"><!--thread--></p>
+      <ul id="lines" class="lines"><!--lines--></ul>
+      <details><summary>the chart in words, row by row</summary><p>left to right. row 1 is the top. "bare" means leave it.</p><ol id="rows"><!--rows--></ol></details>
+    </div>
+  </section>
+
+  <section id="size" class="screen">
+    <h2>how big will it be</h2>
+    <table id="sizes"><!--sizes--></table>
+    <p id="sizenote"><!--sizenote--></p>
+    <p id="ground"><!--ground--></p>
+    <fieldset class="needs-js">
+      <legend>knitting</legend>
+      <p>a knitted stitch isn't square: he'll come out squat unless you allow for it. give your gauge over 10 cm (4 in).</p>
+      <p class="gauge"><label>stitches <input id="kst" type="number" inputmode="decimal" min="1" max="100" step="0.5"></label> <label>rows <input id="krw" type="number" inputmode="decimal" min="1" max="100" step="0.5"></label></p>
+      <p id="knitnote" role="status"></p>
+    </fieldset>
+  </section>
+
+  <div class="print-only" id="foot"><!--foot--></div>
+
+  <section class="screen last">
+    <h2>print it</h2>
+    <p>one page, US Letter or A4.</p>
+    <p class="needs-js"><button type="button" id="print">print it</button></p>
+  </section>
+
+  <p class="screen done">finished one? post a photo and tag <a href="https://x.com/officenoun" rel="noopener">@officenoun</a>. we'd love to see it.</p>
+</main>
+<footer><a href="/">the office</a><a href="../genuary/">genuary</a><span>cc0. official Nouns art, not affiliated with Nouns DAO. nothing you pick is stored or sent.</span></footer>
+<script src="../billion/data.js"></script><script type="module" src="page.js"></script>
+</body>
+</html>
