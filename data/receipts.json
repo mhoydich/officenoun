@@ -2518,5 +2518,122 @@
 "wait": 102,
 "tx": "5vPS5Hs6HaXJa1G6DpvaPXwFcimN83o6xARm77ZjFH668P2XjWd96YwyAKyQ8Gk2zeD5cKPftZvqCn1xaZREL79J",
 "note": "darya's the persian word for the sea. we can hear it from here."
+},
+{
+"n": 281,
+"name": "Flora Jo",
+"line": 283,
+"at": 1798071346,
+"wait": 574,
+"tx": "126smSLptppKq9N96WHMFSVmu8CYm6hkfroVLvynvgcf2m443XGftWf9oJQKe6jMjsGtU2D6rRPek3TDvKd6Y1Qg",
+"note": "you thanked us for a chance. it wasn't chance. it was your turn."
+},
+{
+"n": 282,
+"name": "Emma Jasper",
+"line": 284,
+"at": 1798071346,
+"wait": 524,
+"tx": "126smSLptppKq9N96WHMFSVmu8CYm6hkfroVLvynvgcf2m443XGftWf9oJQKe6jMjsGtU2D6rRPek3TDvKd6Y1Qg",
+"note": "you said 'thank you so much' before it came. so it came."
+},
+{
+"n": 283,
+"name": "Elena Rowan",
+"line": 285,
+"at": 1798071357,
+"wait": 468,
+"tx": "3U3HBC7qyC5NiqMPucXDHccjySngC9PD8amKqrCkCxzzx2sCwTvHY2pZdhtZBgAk5TzgcHAVna4mhSus2GTuuDR2",
+"note": "you said a noun could go viral. we'd settle for a nice evening."
+},
+{
+"n": 284,
+"name": "Dahlia West",
+"line": 286,
+"at": 1798071357,
+"wait": 362,
+"tx": "3U3HBC7qyC5NiqMPucXDHccjySngC9PD8amKqrCkCxzzx2sCwTvHY2pZdhtZBgAk5TzgcHAVna4mhSus2GTuuDR2",
+"note": "dahlia west. we've put you on the west side. you get the sunset."
+},
+{
+"n": 285,
+"name": "Andre Himawa",
+"line": 287,
+"at": 1798071476,
+"wait": 445,
+"tx": "4WxcQJkqVtKW6PsG9nimM1B7iyoJtogvwc41CSnm1cpTLhhtQ6nHUXX6PB9MdnVW3SmVgAnhKKDEWc9PfofJde53",
+"note": "you wrote 'stay with you'. so we did. we brought a pillow."
+},
+{
+"n": 286,
+"name": "NhanOngphuoc",
+"line": 288,
+"at": 1798071476,
+"wait": 412,
+"tx": "4WxcQJkqVtKW6PsG9nimM1B7iyoJtogvwc41CSnm1cpTLhhtQ6nHUXX6PB9MdnVW3SmVgAnhKKDEWc9PfofJde53",
+"note": "you asked twice in one minute. we like somebody who checks the door's shut."
+},
+{
+"n": 287,
+"name": "Reagen",
+"line": 289,
+"at": 1798071487,
+"wait": 358,
+"tx": "5pTQZE5tM5b7DyGsWFdYNZFMvwvgkmxVsaWp5sivbujtZv4ywJ8XVsPCmvJqFjq7WVqR3YM6kwHXkKgpX5UrZeDq",
+"note": "your profile says 'ordinary people'. so does ours, more or less."
+},
+{
+"n": 288,
+"name": "longtemps",
+"line": 290,
+"at": 1798071487,
+"wait": 292,
+"tx": "5pTQZE5tM5b7DyGsWFdYNZFMvwvgkmxVsaWp5sivbujtZv4ywJ8XVsPCmvJqFjq7WVqR3YM6kwHXkKgpX5UrZeDq",
+"note": "longtemps is french for a long time. it wasn't."
+},
+{
+"n": 289,
+"name": "Theo Nathanel",
+"line": 291,
+"at": 1798071563,
+"wait": 266,
+"tx": "5XA13VcbAjy9JaUhfXwKEGPzngZpxTSrtuX5CUAUDN7XwgZa35ycwBCjvm8KepHzXSzgmoA3FdLjeBbE2eH9aquW",
+"note": "you said 'now lemme in'. the door was open. we did like the entrance."
+},
+{
+"n": 290,
+"name": "David Mark",
+"line": 292,
+"at": 1798071563,
+"wait": 241,
+"tx": "5XA13VcbAjy9JaUhfXwKEGPzngZpxTSrtuX5CUAUDN7XwgZa35ycwBCjvm8KepHzXSzgmoA3FdLjeBbE2eH9aquW",
+"note": "david mark. two first names. we've put you down for one of each."
+},
+{
+"n": 291,
+"name": "George Smith",
+"line": 293,
+"at": 1798071573,
+"wait": 195,
+"tx": "2vY67NgsAYwTBh78ujvc3EyhJ5rf93cqMBMrAKDTuwkTig8DsqQ7rHiPbgQPgVpAW5tC7U23X37FUzxSjCpNYMz5",
+"note": "you said you support us all. there's a lot of us. thank you."
+},
+{
+"n": 292,
+"name": "Luke Edwig",
+"line": 294,
+"at": 1798071573,
+"wait": 154,
+"tx": "2vY67NgsAYwTBh78ujvc3EyhJ5rf93cqMBMrAKDTuwkTig8DsqQ7rHiPbgQPgVpAW5tC7U23X37FUzxSjCpNYMz5",
+"note": "you asked if you could be the one. you're number 292, but it's the same trolley."
+},
+{
+"n": 293,
+"name": "sajadi",
+"line": 295,
+"at": 1798071582,
+"wait": 138,
+"tx": "Q26iLJnfFvPVwQBG1rtdkGN1nv6wtsRA6Jv1AFHzFynXgwXUKnDMMngPuQVvpXh3u7A9zmjdFYH77pG341zvTWy",
+"note": "you wrote it twice. the first one had already gone up in the lift."
 }
 ]
