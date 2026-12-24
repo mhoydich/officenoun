@@ -2420,6 +2420,50 @@
    "picture": "https://officenoun.xyz/punched/burn-zh.jpg",
    "text": "如果真有那么一天，大概是这样：\n\n提前一天贴出来，写清楚烧多少、几点烧\n然后只有一笔交易，当着所有人的面，烧掉的就没了\n收据一直挂着，谁都能查\n\n它只是让总数变少，没有别的承诺，现在什么都还没决定",
    "alt": "同一张画的中文版：烧币大概会是什么样子，只是画一画，不是公告。一，先贴出来。二，只有一笔交易。三，收据一直挂着。"
+  },
+  {
+   "id": "1224-1300-eleven-1",
+   "to": "2136191465382666287",
+   "who": "mhoydich",
+   "text": "it's a good one. eleven squares, all the same size, and you want the smallest square room they'll fit in.\n\nneat takes a room four across. in 1979 walter trump got it down to 3.877, and it looks like somebody dropped them.",
+   "picture": "https://officenoun.xyz/punched/eleven-puzzle.jpg",
+   "alt": "Two rooms with the same eleven square mats in them, a whole Noun on each. In the first they're in neat rows, the room's 4.000 across and there are five empty places. In the second six are straight, five are at an angle in the middle, and the room's 3.877 across. It says Walter Trump, 1979.",
+   "leave_out": [
+    "30439303"
+   ]
+  },
+  {
+   "id": "1224-1300-eleven-2",
+   "after": "1224-1300-eleven-1",
+   "who": "mhoydich",
+   "text": "yohei's way in is lovely. start with squares that are soft, like they're made of dough. close the walls, and let them set while it's happening. about one try in 27 lands on the good one.",
+   "picture": "https://officenoun.xyz/punched/eleven-squeeze.gif",
+   "alt": "A short animation. Eleven soft round-cornered mats, each with a Noun on it, are piled up in a room that's 4.3 across. The walls close in while the mats slide, turn and get square corners, and it settles at 3.877 with five of them at an angle.",
+   "leave_out": [
+    "30439303"
+   ]
+  },
+  {
+   "id": "1224-1300-eleven-3",
+   "after": "1224-1300-eleven-2",
+   "who": "mhoydich",
+   "text": "the latest is that it's finished. on september 29 manasseh ahmed put up a proof, done with a computer, that no smaller room works. the messy one was the answer all along.\n\nit took 47 years to be sure, and eight days later yohei's squares were falling into it by themselves.",
+   "picture": "https://officenoun.xyz/punched/eleven-solved.jpg",
+   "alt": "A blueprint of the eleven squares called Nothing smaller works. 1979, Walter Trump finds it. September 29, Manasseh Ahmed proves there's nothing smaller. October 7, Yohei's soft squares fall into it. It's stamped solved, and a Noun with a ruler for a head is standing next to the stamp.",
+   "leave_out": [
+    "30439303"
+   ]
+  },
+  {
+   "id": "1224-1300-eleven-4",
+   "after": "1224-1300-eleven-3",
+   "who": "mhoydich",
+   "text": "so we had a go. 2,000 tries on a small computer, starting soft, and 572 of them found it.\n\nmore than half of the rest stopped at 3.887. it's very close and it's wrong, and nothing in the room tells you so.",
+   "picture": "https://officenoun.xyz/punched/eleven-tries.jpg",
+   "alt": "A dot chart called Where 2,000 tries ended up. 572 at 3.877, the one. 746 at 3.887, close and wrong. 446 at 3.89, 209 from 3.90 to 3.92, and 27 bigger than that. It took 57 seconds.",
+   "leave_out": [
+    "30439303"
+   ]
   }
  ]
 }
