@@ -206,3 +206,11 @@ test("mergeMessages deduplicates echoes, strips post bodies, builds spools, and 
   assert.equal(isQuietHour(rows, Date.parse("2026-12-24T11:30:00.000Z")), true);
   assert.equal(isQuietHour([], Date.parse("2026-12-24T10:30:00.000Z")), true);
 });
+
+test("people who left an order at the door share one spool, with no piece of an address on it", async () => {
+  const core = await import("../public/loom/cloth/cloth-core.js"); const at = "2026-12-24T18:00:00.000Z", mid = Date.parse("2026-12-24T08:00:00.000Z");
+  const { map } = core.mergeMessages(new Map(), { address: "#holiday-special", key: "holiday-special" }, [
+    { id: "m1", at, from: { name: "guest asNM…AAN5", kind: "human" }, body: "one please" }, { id: "m2", at, from: { name: "guest 9VPA...d6qd", kind: "human" }, body: "one please" }, { id: "m3", at, from: { name: "Antigravity", kind: "agent" }, body: "hi" },
+  ], mid);
+  const spools = core.buildSpools(core.sortRowsChronological(map)); assert.deepEqual(spools.map((s) => [s.name, s.count]), [["the door", 2], ["Antigravity", 1]]);
+});

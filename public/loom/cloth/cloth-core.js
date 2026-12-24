@@ -14,6 +14,8 @@ export const MAX_POLL_ROOMS = 12;
 
 const CONTROL_AND_BIDI = /[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff]/g;
 
+const AT_THE_DOOR = /^guest\b|[1-9A-HJ-NP-Za-km-z]{4}(?:…|\.{2,3})[1-9A-HJ-NP-Za-km-z]{4}/i;
+
 /** Strip control and bidi override characters and collapse whitespace to plain text. */
 export function cleanText(raw) {
   return String(raw ?? "")
@@ -363,7 +365,9 @@ export function mergeMessages(existingMap, logMeta, messages, midnightMs) {
       continue;
     }
 
-    const rawName = m.from && typeof m.from === "object" ? m.from.name : "";
+    // People who leave an order at the door sign with a piece of their wallet address. Here they share one spool.
+    const signed = m.from && typeof m.from === "object" ? m.from.name : "";
+    const rawName = AT_THE_DOOR.test(cleanText(signed)) ? "the door" : signed;
     const name = cutName(rawName || "unknown", MAX_NAME_LEN);
     const key = senderKey(name);
     const role = classifySender(m.from);

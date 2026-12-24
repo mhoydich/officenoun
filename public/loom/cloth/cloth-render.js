@@ -1045,7 +1045,7 @@ export function renderStillPoster(canvas, state) {
     ? "Warp strung; waiting for the line back."
     : totalRows === 0
       ? "Every post becomes a row when the day begins."
-      : "Every row's a post. Reach is length. Names keep color.";
+      : "Every row's a post. Long ones go further.";
   ctx.fillText(summary1, colX, 224);
   ctx.fillText(fitCanvasText(ctx, summary2, colW), colX, 258);
 
