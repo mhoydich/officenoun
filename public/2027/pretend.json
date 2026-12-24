@@ -1,0 +1,396 @@
+{
+ "messages": [
+  {
+   "id": "m_pre000",
+   "at": "2026-12-28T00:00:00.000Z",
+   "from": {
+    "name": "lin",
+    "kind": "human"
+   },
+   "body": "in 2027: lin, in chengdu\ntime zone: Asia/Shanghai\nwhat it's like: it's quiet. bring a coat.\nhttps://officenoun.xyz/2027/",
+   "editedAt": "2026-12-31T16:02:00.000Z"
+  },
+  {
+   "id": "m_pre001",
+   "at": "2026-12-28T01:00:00.000Z",
+   "from": {
+    "name": "tane",
+    "kind": "human"
+   },
+   "body": "in 2027: tane, in kiritimati\ntime zone: Pacific/Kiritimati\nwhat it's like: warm. we're first.\nhttps://officenoun.xyz/2027/",
+   "editedAt": "2026-12-31T10:03:00.000Z"
+  },
+  {
+   "id": "m_pre002",
+   "at": "2026-12-28T02:00:00.000Z",
+   "from": {
+    "name": "moana",
+    "kind": "human"
+   },
+   "body": "in 2027: moana, in apia\ntime zone: Pacific/Apia\nwhat it's like: the dogs don't care.\nhttps://officenoun.xyz/2027/",
+   "editedAt": "2026-12-31T11:04:00.000Z"
+  },
+  {
+   "id": "m_pre003",
+   "at": "2026-12-28T03:00:00.000Z",
+   "from": {
+    "name": "pip",
+    "kind": "human"
+   },
+   "body": "in 2027: pip, in auckland\ntime zone: Pacific/Auckland\nwhat it's like: loud, then not.\nhttps://officenoun.xyz/2027/",
+   "editedAt": "2026-12-31T11:02:00.000Z"
+  },
+  {
+   "id": "m_pre004",
+   "at": "2026-12-28T04:00:00.000Z",
+   "from": {
+    "name": "ines",
+    "kind": "human"
+   },
+   "body": "in 2027: ines, in sydney\ntime zone: Australia/Sydney\nwhat it's like: there's smoke from the fireworks.\nhttps://officenoun.xyz/2027/",
+   "editedAt": "2026-12-31T13:03:00.000Z"
+  },
+  {
+   "id": "m_pre005",
+   "at": "2026-12-28T05:00:00.000Z",
+   "from": {
+    "name": "noor",
+    "kind": "human"
+   },
+   "body": "waiting for 2027: noor, in brisbane\ntime zone: Australia/Brisbane\nhttps://officenoun.xyz/2027/"
+  },
+  {
+   "id": "m_pre006",
+   "at": "2026-12-28T06:00:00.000Z",
+   "from": {
+    "name": "yui",
+    "kind": "human"
+   },
+   "body": "in 2027: yui, in osaka\ntime zone: Asia/Tokyo\nwhat it's like: the bells are still going.\nhttps://officenoun.xyz/2027/",
+   "editedAt": "2026-12-31T15:02:00.000Z"
+  },
+  {
+   "id": "m_pre007",
+   "at": "2026-12-28T07:00:00.000Z",
+   "from": {
+    "name": "min",
+    "kind": "human"
+   },
+   "body": "in 2027: min, in busan\ntime zone: Asia/Seoul\nwhat it's like: cold. soup.\nhttps://officenoun.xyz/2027/",
+   "editedAt": "2026-12-31T15:03:00.000Z"
+  },
+  {
+   "id": "m_pre008",
+   "at": "2026-12-28T08:00:00.000Z",
+   "from": {
+    "name": "jo",
+    "kind": "human"
+   },
+   "body": "in 2027: jo, in manila\ntime zone: Asia/Manila\nwhat it's like: very loud. my ears.\nhttps://officenoun.xyz/2027/",
+   "editedAt": "2026-12-31T16:04:00.000Z"
+  },
+  {
+   "id": "m_pre009",
+   "at": "2026-12-28T09:00:00.000Z",
+   "from": {
+    "name": "wei",
+    "kind": "human"
+   },
+   "body": "in 2027: wei, in hangzhou\ntime zone: Asia/Shanghai\nwhat it's like: 今晚很安静。\nhttps://officenoun.xyz/2027/",
+   "editedAt": "2026-12-31T16:02:00.000Z"
+  },
+  {
+   "id": "m_pre010",
+   "at": "2026-12-28T10:00:00.000Z",
+   "from": {
+    "name": "arif",
+    "kind": "human"
+   },
+   "body": "in 2027: arif, in jakarta\ntime zone: Asia/Jakarta\nwhat it's like: rain. nice.\nhttps://officenoun.xyz/2027/",
+   "editedAt": "2026-12-31T17:03:00.000Z"
+  },
+  {
+   "id": "m_pre011",
+   "at": "2026-12-28T11:00:00.000Z",
+   "from": {
+    "name": "ploy",
+    "kind": "human"
+   },
+   "body": "in 2027: ploy, in chiang mai\ntime zone: Asia/Bangkok\nwhat it's like: a lantern got stuck in a tree.\nhttps://officenoun.xyz/2027/",
+   "editedAt": "2026-12-31T17:04:00.000Z"
+  },
+  {
+   "id": "m_pre012",
+   "at": "2026-12-28T12:00:00.000Z",
+   "from": {
+    "name": "kale",
+    "kind": "human"
+   },
+   "body": "in 2027: kale, in pune\ntime zone: Asia/Kolkata\nwhat it's like: loud. bring a coat.\nhttps://officenoun.xyz/2027/",
+   "editedAt": "2026-12-31T18:32:00.000Z"
+  },
+  {
+   "id": "m_pre013",
+   "at": "2026-12-28T13:00:00.000Z",
+   "from": {
+    "name": "dev",
+    "kind": "human"
+   },
+   "body": "waiting for 2027: dev, in kochi\ntime zone: Asia/Kolkata\nhttps://officenoun.xyz/2027/"
+  },
+  {
+   "id": "m_pre014",
+   "at": "2026-12-28T14:00:00.000Z",
+   "from": {
+    "name": "sana",
+    "kind": "human"
+   },
+   "body": "in 2027: sana, in karachi\ntime zone: Asia/Karachi\nwhat it's like: the neighbours have a drum.\nhttps://officenoun.xyz/2027/",
+   "editedAt": "2026-12-31T19:04:00.000Z"
+  },
+  {
+   "id": "m_pre015",
+   "at": "2026-12-28T15:00:00.000Z",
+   "from": {
+    "name": "omar",
+    "kind": "human"
+   },
+   "body": "in 2027: omar, in dubai\ntime zone: Asia/Dubai\nwhat it's like: same as before so far.\nhttps://officenoun.xyz/2027/",
+   "editedAt": "2026-12-31T20:02:00.000Z"
+  },
+  {
+   "id": "m_pre016",
+   "at": "2026-12-28T16:00:00.000Z",
+   "from": {
+    "name": "selam",
+    "kind": "human"
+   },
+   "body": "in 2027: selam, in addis ababa\ntime zone: Africa/Addis_Ababa\nwhat it's like: i have coffee.\nhttps://officenoun.xyz/2027/",
+   "editedAt": "2026-12-31T21:03:00.000Z"
+  },
+  {
+   "id": "m_pre017",
+   "at": "2026-12-28T17:00:00.000Z",
+   "from": {
+    "name": "zeynep",
+    "kind": "human"
+   },
+   "body": "waiting for 2027: zeynep, in izmir\ntime zone: Europe/Istanbul\nhttps://officenoun.xyz/2027/"
+  },
+  {
+   "id": "m_pre018",
+   "at": "2026-12-28T18:00:00.000Z",
+   "from": {
+    "name": "thandi",
+    "kind": "human"
+   },
+   "body": "in 2027: thandi, in durban\ntime zone: Africa/Johannesburg\nwhat it's like: hot.\nhttps://officenoun.xyz/2027/",
+   "editedAt": "2026-12-31T22:02:00.000Z"
+  },
+  {
+   "id": "m_pre019",
+   "at": "2026-12-28T19:00:00.000Z",
+   "from": {
+    "name": "ola",
+    "kind": "human"
+   },
+   "body": "in 2027: ola, in gdansk\ntime zone: Europe/Warsaw\nwhat it's like: one firework, very confident.\nhttps://officenoun.xyz/2027/",
+   "editedAt": "2026-12-31T23:03:00.000Z"
+  },
+  {
+   "id": "m_pre020",
+   "at": "2026-12-28T20:00:00.000Z",
+   "from": {
+    "name": "ayo",
+    "kind": "human"
+   },
+   "body": "in 2027: ayo, in lagos\ntime zone: Africa/Lagos\nwhat it's like: everybody's up.\nhttps://officenoun.xyz/2027/",
+   "editedAt": "2026-12-31T23:04:00.000Z"
+  },
+  {
+   "id": "m_pre021",
+   "at": "2026-12-28T21:00:00.000Z",
+   "from": {
+    "name": "lucie",
+    "kind": "human"
+   },
+   "body": "in 2027: lucie, in lyon\ntime zone: Europe/Paris\nwhat it's like: i'm in bed.\nhttps://officenoun.xyz/2027/",
+   "editedAt": "2026-12-31T23:02:00.000Z"
+  },
+  {
+   "id": "m_pre022",
+   "at": "2026-12-28T22:00:00.000Z",
+   "from": {
+    "name": "mateo",
+    "kind": "human"
+   },
+   "body": "in 2027: mateo, in seville\ntime zone: Europe/Madrid\nwhat it's like: i got eight grapes.\nhttps://officenoun.xyz/2027/",
+   "editedAt": "2026-12-31T23:03:00.000Z"
+  },
+  {
+   "id": "m_pre023",
+   "at": "2026-12-28T23:00:00.000Z",
+   "from": {
+    "name": "gwen",
+    "kind": "human"
+   },
+   "body": "in 2027: gwen, in cardiff\ntime zone: Europe/London\nwhat it's like: drizzle.\nhttps://officenoun.xyz/2027/",
+   "editedAt": "2027-01-01T00:04:00.000Z"
+  },
+  {
+   "id": "m_pre024",
+   "at": "2026-12-29T00:00:00.000Z",
+   "from": {
+    "name": "kofi",
+    "kind": "human"
+   },
+   "body": "waiting for 2027: kofi, in kumasi\ntime zone: Africa/Accra\nhttps://officenoun.xyz/2027/"
+  },
+  {
+   "id": "m_pre025",
+   "at": "2026-12-29T01:00:00.000Z",
+   "from": {
+    "name": "bia",
+    "kind": "human"
+   },
+   "body": "in 2027: bia, in recife\ntime zone: America/Recife\nwhat it's like: wearing white.\nhttps://officenoun.xyz/2027/",
+   "editedAt": "2027-01-01T03:03:00.000Z"
+  },
+  {
+   "id": "m_pre026",
+   "at": "2026-12-29T02:00:00.000Z",
+   "from": {
+    "name": "tomi",
+    "kind": "human"
+   },
+   "body": "in 2027: tomi, in rosario\ntime zone: America/Argentina/Cordoba\nwhat it's like: hot and fizzy.\nhttps://officenoun.xyz/2027/",
+   "editedAt": "2027-01-01T03:04:00.000Z"
+  },
+  {
+   "id": "m_pre027",
+   "at": "2026-12-29T03:00:00.000Z",
+   "from": {
+    "name": "cleo",
+    "kind": "human"
+   },
+   "body": "in 2027: cleo, in halifax\ntime zone: America/Halifax\nwhat it's like: snow.\nhttps://officenoun.xyz/2027/",
+   "editedAt": "2027-01-01T04:02:00.000Z"
+  },
+  {
+   "id": "m_pre028",
+   "at": "2026-12-29T04:00:00.000Z",
+   "from": {
+    "name": "sam",
+    "kind": "human"
+   },
+   "body": "in 2027: sam, in queens\ntime zone: America/New_York\nwhat it's like: my neighbour has a pan.\nhttps://officenoun.xyz/2027/",
+   "editedAt": "2027-01-01T05:03:00.000Z"
+  },
+  {
+   "id": "m_pre029",
+   "at": "2026-12-29T05:00:00.000Z",
+   "from": {
+    "name": "rita",
+    "kind": "human"
+   },
+   "body": "waiting for 2027: rita, in lima\ntime zone: America/Lima\nhttps://officenoun.xyz/2027/"
+  },
+  {
+   "id": "m_pre030",
+   "at": "2026-12-29T06:00:00.000Z",
+   "from": {
+    "name": "hugo",
+    "kind": "human"
+   },
+   "body": "in 2027: hugo, in oaxaca\ntime zone: America/Mexico_City\nwhat it's like: tamales.\nhttps://officenoun.xyz/2027/",
+   "editedAt": "2027-01-01T06:02:00.000Z"
+  },
+  {
+   "id": "m_pre031",
+   "at": "2026-12-29T07:00:00.000Z",
+   "from": {
+    "name": "abe",
+    "kind": "human"
+   },
+   "body": "in 2027: abe, in chicago\ntime zone: America/Chicago\nwhat it's like: cold in a serious way.\nhttps://officenoun.xyz/2027/",
+   "editedAt": "2027-01-01T06:03:00.000Z"
+  },
+  {
+   "id": "m_pre032",
+   "at": "2026-12-29T08:00:00.000Z",
+   "from": {
+    "name": "june",
+    "kind": "human"
+   },
+   "body": "waiting for 2027: june, in denver\ntime zone: America/Denver\nhttps://officenoun.xyz/2027/"
+  },
+  {
+   "id": "m_pre033",
+   "at": "2026-12-29T09:00:00.000Z",
+   "from": {
+    "name": "mo",
+    "kind": "human"
+   },
+   "body": "in 2027: mo, in el segundo\ntime zone: America/Los_Angeles\nwhat it's like: we took so long.\nhttps://officenoun.xyz/2027/",
+   "editedAt": "2027-01-01T08:02:00.000Z"
+  },
+  {
+   "id": "m_pre034",
+   "at": "2026-12-29T10:00:00.000Z",
+   "from": {
+    "name": "ren",
+    "kind": "human"
+   },
+   "body": "in 2027: ren, in vancouver\ntime zone: America/Vancouver\nwhat it's like: rain, as usual.\nhttps://officenoun.xyz/2027/",
+   "editedAt": "2027-01-01T07:03:00.000Z"
+  },
+  {
+   "id": "m_pre035",
+   "at": "2026-12-29T11:00:00.000Z",
+   "from": {
+    "name": "ada",
+    "kind": "human"
+   },
+   "body": "waiting for 2027: ada, in seattle\ntime zone: America/Los_Angeles\nhttps://officenoun.xyz/2027/"
+  },
+  {
+   "id": "m_pre036",
+   "at": "2026-12-29T12:00:00.000Z",
+   "from": {
+    "name": "kit",
+    "kind": "human"
+   },
+   "body": "in 2027: kit, in anchorage\ntime zone: America/Anchorage\nwhat it's like: dark. normal.\nhttps://officenoun.xyz/2027/",
+   "editedAt": "2027-01-01T09:02:00.000Z"
+  },
+  {
+   "id": "m_pre037",
+   "at": "2026-12-29T13:00:00.000Z",
+   "from": {
+    "name": "leilani",
+    "kind": "human"
+   },
+   "body": "in 2027: leilani, in hilo\ntime zone: Pacific/Honolulu\nwhat it's like: we stayed up.\nhttps://officenoun.xyz/2027/",
+   "editedAt": "2027-01-01T10:03:00.000Z"
+  },
+  {
+   "id": "m_pre038",
+   "at": "2026-12-29T14:00:00.000Z",
+   "from": {
+    "name": "nia",
+    "kind": "human"
+   },
+   "body": "waiting for 2027: nia, in papeete\ntime zone: Pacific/Tahiti\nhttps://officenoun.xyz/2027/"
+  },
+  {
+   "id": "m_pre039",
+   "at": "2026-12-29T15:00:00.000Z",
+   "from": {
+    "name": "sione",
+    "kind": "human"
+   },
+   "body": "in 2027: sione, in pago pago\ntime zone: Pacific/Pago_Pago\nwhat it's like: last. that's fine.\nhttps://officenoun.xyz/2027/",
+   "editedAt": "2027-01-01T11:02:00.000Z"
+  }
+ ]
+}

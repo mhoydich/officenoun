@@ -1,11 +1,12 @@
 // /returns/. Closing time, and what the build bakes into the page.
 //   node scripts/returns.mjs --close 2026-12-26              reads the room and adds the day to data/returns.json
 //   node scripts/returns.mjs --close 2026-12-26 --from x.json [--data y.json]    for tests: reads a file instead
+//   node scripts/returns.mjs --keep                          reads the room and saves what's new to data/returns.json, so nobody's lost when it fills up
 // Safe to run twice: a day that's already written stays as it was.
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { API, ROOM, OPENS, circles, read, swapped, pools, nounFor } from "../public/returns/rules.js";
+import { API, ROOM, OPENS, circles, merge, swapped, pools, nounFor } from "../public/returns/rules.js";
 import { STAFF, CLERK, everybody } from "../public/returns/staff.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -29,7 +30,13 @@ export function close(data, day, visitors, pool) {
     const r = by.get(id);
     return { id, name: r.name, thing: r.thing, gets: by.get(c[(i + 1) % c.length]).thing, noun: r.noun || nounFor(pool, id) };
   }));
-  return { data: { days: [...data.days, { day, at: new Date(at).toISOString(), circles: done, handedIn: here.length, circlesOf: done.map((c) => c.length) }] }, added: true };
+  return { data: { ...data, days: [...data.days, { day, at: new Date(at).toISOString(), circles: done, handedIn: here.length, circlesOf: done.map((c) => c.length) }] }, added: true };
+}
+/* `room` is the loom's answer, or for tests a plain list of returns */
+export function keep(data, room) {
+  const had = data.kept || [], listed = Array.isArray(room) ? room.map((v) => ({ ...v, at: typeof v.at === "number" ? v.at : Date.parse(v.at) })) : null;
+  const kept = listed ? [...new Map([...had, ...listed].map((v) => [v.id, v])).values()].sort((a, b) => a.at - b.at) : merge(had, room);
+  return { data: { ...data, kept }, changed: JSON.stringify(kept) !== JSON.stringify(had), added: kept.filter((v) => !had.some((h) => h.id === v.id)).length };
 }
 export async function officialPools(root = ROOT) {
   const w = {}; new Function("window", await readFile(path.join(root, "public/billion/data.js"), "utf8"))(w);
@@ -55,22 +62,24 @@ export async function buildReturns(root, distDir) {
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const arg = (name) => { const i = process.argv.indexOf(name); return i < 0 ? "" : process.argv[i + 1] || ""; };
-  const day = arg("--close"), from = arg("--from"), file = arg("--data") || path.join(ROOT, "data/returns.json");
-  if (!day) { console.error("usage: node scripts/returns.mjs --close 2026-12-26 [--from room.json] [--data returns.json]"); process.exit(1); }
-  const at = closing(day);
-  if (!from && Date.now() < at) { console.error("it isn't 6pm on " + day + " yet."); process.exit(1); }
-  let visitors;
-  if (from) {
-    const j = JSON.parse(await readFile(from, "utf8"));
-    visitors = Array.isArray(j) ? j.map((v) => ({ ...v, at: typeof v.at === "number" ? v.at : Date.parse(v.at) })) : read(j.messages);
-  } else {
+  const day = arg("--close"), keeping = process.argv.includes("--keep"), from = arg("--from"), file = arg("--data") || path.join(ROOT, "data/returns.json");
+  if (!day && !keeping) { console.error("usage: node scripts/returns.mjs --keep | --close 2026-12-26  [--from room.json] [--data returns.json]"); process.exit(1); }
+  if (day && !from && Date.now() < closing(day)) { console.error("it isn't 6pm on " + day + " yet."); process.exit(1); }
+  let room;
+  if (from) room = JSON.parse(await readFile(from, "utf8"));
+  else {
     const r = await fetch(`${API}?to=${encodeURIComponent(ROOM)}&since=0`);
     if (!r.ok) throw new Error("the room isn't answering: " + r.status);
-    visitors = read((await r.json()).messages);
+    room = await r.json();
   }
-  const before = JSON.parse(await readFile(file, "utf8"));
-  const { data, added } = close(before, day, visitors, await officialPools());
-  if (added) await writeFile(file, JSON.stringify(data, null, 1) + "\n");
-  const d = data.days.find((x) => x.day === day);
-  console.log(added ? `closed ${day}: ${d.circles.length} circles.` : `${day} was already closed. nothing changed.`);
+  const kept = keep(JSON.parse(await readFile(file, "utf8")), room), write = (d) => writeFile(file, JSON.stringify(d, null, 1) + "\n");
+  if (!day) {
+    if (kept.changed) await write(kept.data);
+    console.log(kept.changed ? `kept: ${kept.added} new, ${kept.data.kept.length} in all.` : "nothing new to keep.");
+  } else {
+    const { data, added } = close(kept.data, day, kept.data.kept, await officialPools());
+    if (added || kept.changed) await write(data);
+    const d = data.days.find((x) => x.day === day);
+    console.log(added ? `closed ${day}: ${d.circles.length} circles.` : `${day} was already closed. ${kept.changed ? "the circles are as they were." : "nothing changed."}`);
+  }
 }

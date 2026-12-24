@@ -17,7 +17,7 @@ const box = {
   set(v) { if (!sends) return; try { if (v) localStorage.setItem(KEY, JSON.stringify(v)); else localStorage.removeItem(KEY); } catch { /* private window */ } }
 };
 
-let settled = false, visitors = [], days = [], mine = box.get(), choices = mine?.points || [], fussy = !!mine?.anyone, sizes = {}, busy = false, quiet = false;
+let settled = false, visitors = [], kept = [], days = [], mine = box.get(), choices = mine?.points || [], fussy = !!mine?.anyone, sizes = {}, busy = false, quiet = false;
 if (mine && !(mine.id && mine.thing && mine.name)) mine = null;
 
 /* ---- who's on the shelf ---- */
@@ -253,7 +253,7 @@ function counter() {
   $("f").hidden = !!mine; $("mine").hidden = !mine;
   if (mine) { $("mything").textContent = mine.thing; $("back").textContent = gone ? "hand in something else" : "take it back"; }
   $("send").textContent = !open() ? "opens on the 26th" : busy ? "wrapping" : "hand it over";
-  $("quiet").hidden = !quiet; $("quiet").textContent = "the room isn't answering, so it's our own things on the shelf for now.";
+  $("quiet").hidden = !quiet; $("quiet").textContent = visitors.length ? "the room isn't answering, so the shelf might be a bit behind." : "the room isn't answering, so it's our own things on the shelf for now.";
   $("anyone").checked = fussy;
 }
 function draw() { counter(); shelf(); picks(); $("where").textContent = standing(); myCircle(); soFar(); strings(); }
@@ -358,15 +358,15 @@ wide.addEventListener("change", () => draw());
 async function pull() {
   try {
     if (pretend) { const r = await fetch("pretend.json"); visitors = (await r.json()).map((v) => ({ ...v, at: Date.parse(v.at) })); }
-    else { const r = await fetch(`${R.API}?to=${encodeURIComponent(R.ROOM)}&since=0`, { signal: AbortSignal.timeout(9000) }); if (!r.ok) throw new Error("quiet"); visitors = R.read((await r.json()).messages); }
+    else { const r = await fetch(`${R.API}?to=${encodeURIComponent(R.ROOM)}&since=0`, { signal: AbortSignal.timeout(9000) }); if (!r.ok) throw new Error("quiet"); visitors = R.merge(kept, await r.json()); }
     quiet = false;
-  } catch { quiet = true; }
+  } catch { quiet = true; if (!visitors.length) visitors = R.merge(kept); }
   settled = true;
   draw(); think();
 }
 async function history() {
   if (pretend) return;
-  try { const r = await fetch("returns.json"); if (r.ok) { days = (await r.json()).days || []; draw(); think(); } } catch { /* the circles can wait */ }
+  try { const r = await fetch("returns.json"); if (r.ok) { const j = await r.json(); days = j.days || []; kept = j.kept || []; draw(); think(); } } catch { /* the circles can wait */ }
 }
 
 $("clerk").innerHTML = nounSvg(CLERK);

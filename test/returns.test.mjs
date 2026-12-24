@@ -175,6 +175,27 @@ test("returns: the command closes from a file and is safe to run twice", async (
   assert.match(go(), /closed 2026-12-26/); const once = readFileSync(file, "utf8");
   assert.match(go(), /nothing changed/); assert.equal(readFileSync(file, "utf8"), once);
 });
+test("returns: what's kept survives a full room, takes edits, and lets go of what's taken back", async () => {
+  const { keep, close, officialPools } = await import("../scripts/returns.mjs"), { execFileSync } = await import("node:child_process"), { mkdtempSync, writeFileSync } = await import("node:fs"), { tmpdir } = await import("node:os"), { fileURLToPath } = await import("node:url");
+  const line = (id, thing, at = "2026-12-26T17:00:00.000Z") => ({ id, at, from: { name: "kale", kind: "human" }, body: R.words({ thing, points: [] }) });
+  const room = (messages, hidden = []) => ({ messages, ops: hidden.map((id) => ({ op: "hide", id })) });
+  const one = keep({ days: [] }, room([line("m_aaaa1", "a candle"), line("m_bbbb1", "a hat")]));
+  assert.equal(one.added, 2); assert.ok(one.changed);
+  assert.equal(keep(one.data, room([line("m_aaaa1", "a candle"), line("m_bbbb1", "a hat")])).changed, false, "safe to run again");
+  /* the first line has dropped off the end of the room, the second was changed, and there's a new one */
+  const later = room([line("m_bbbb1", "a better hat"), line("m_cccc1", "a mug")]);
+  assert.deepEqual(keep(one.data, later).data.kept.map((v) => v.thing), ["a candle", "a better hat", "a mug"]);
+  assert.deepEqual(R.merge(one.data.kept, later).map((v) => v.id), ["m_aaaa1", "m_bbbb1", "m_cccc1"], "the page shows both, once each");
+  assert.deepEqual(keep(one.data, room([], ["m_aaaa1"])).data.kept.map((v) => v.id), ["m_bbbb1"], "taken back");
+  assert.deepEqual(R.merge(one.data.kept, {}, ["m_bbbb1"]).map((v) => v.id), ["m_aaaa1"], "taken down");
+  assert.equal(close(one.data, "2026-12-26", one.data.kept, await officialPools()).data.kept.length, 2, "closing doesn't drop them");
+  const dir = mkdtempSync(tmpdir() + "/keep-"), file = dir + "/returns.json", from = dir + "/room.json", script = fileURLToPath(new URL("../scripts/returns.mjs", import.meta.url));
+  writeFileSync(file, '{"days":[]}'); writeFileSync(from, JSON.stringify(room([line("m_aaaa1", "a candle")])));
+  const go = (...a) => execFileSync(process.execPath, [script, ...a, "--from", from, "--data", file]).toString();
+  assert.match(go("--keep"), /kept: 1 new/); assert.match(go("--keep"), /nothing new/);
+  writeFileSync(from, JSON.stringify(room([])));
+  assert.match(go("--close", "2026-12-26"), /closed/); assert.equal(JSON.parse(readFileSync(file, "utf8")).days[0].handedIn, 1, "gone from the room, still counted at closing");
+});
 test("returns: the page keeps its promises", () => {
   const html = read("../public/returns/index.html"), js = read("../public/returns/desk.js"), words = html + read("../public/returns/staff.js") + read("../public/returns/art.js");
   for (const s of ["the returns desk.", "you got something you don't want. so did everybody.", "nobody posts anything to anybody. it's pretend.", "Shapley and Scarf", "1974"]) assert.ok(html.includes(s), s);
