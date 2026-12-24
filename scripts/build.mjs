@@ -21,6 +21,7 @@ import { buildStitch } from "./stitch.mjs";
 import { buildEverywhere } from "./everywhere.mjs";
 import { buildLinkedin } from "./linkedin-page.mjs";
 import { renderSwing } from "./swing.mjs";
+import { buildDirectory } from "./directory.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const readoutsDir = path.join(root, "readouts");
@@ -548,6 +549,7 @@ await buildStraightLine(root, distDir);
 await buildCabinet(distDir);
 await buildAgree(distDir);
 await buildStitch(distDir);
+await buildDirectory(root, distDir);
 await buildLinkedin(root, distDir, config.siteUrl);
 await buildDiscovery(distDir, config.siteUrl);
 
