@@ -332,7 +332,7 @@ def stonebridge(x, deck, c, cable, lit):
 
 
 def ny_far(w, h):
-    s = 56; a = foff(s); o = blocks(0, a + 40, HZ + 4, 30, 120, 101, '#434a76', '#ffd48a', (20, 46), (0, 3), (5, 7, 11, 13)) + blocks(a + 40, a + 500, HZ + 4, 36, 170, 102, '#4a5180', '#ffd48a', (20, 40), (0, 3), (5, 7, 11, 13)) + blocks(a + 500, a + 600, HZ + 4, 16, 34, 105, '#4a5180', '#ffd48a', (18, 30), (0, 2), (5, 7, 11, 13)) + blocks(a + 600, w, HZ + 4, 36, 180, 103, '#434a76', '#ffd48a', (20, 46), (0, 3), (5, 7, 11, 13))
+    s = 56; a = foff(s); o = blocks(0, a + 40, HZ + 4, 30, 120, 101, '#434a76', '#ffd48a', (20, 46), (0, 3), (5, 7, 11, 13)) + blocks(a + 40, a + 480, HZ + 4, 36, 170, 102, '#4a5180', '#ffd48a', (20, 40), (0, 3), (5, 7, 11, 13)) + blocks(a + 480, a + 600, HZ + 4, 4, 12, 105, '#4a5180', '#ffd48a', (18, 30), (0, 2), (5, 7, 11, 13)) + blocks(a + 600, w, HZ + 4, 36, 180, 103, '#434a76', '#ffd48a', (20, 46), (0, 3), (5, 7, 11, 13))
     o += needle(a + 330, HZ - 100, 120, '#565d8c', '#ffd48a') + river(w, h, '#333f70', '#e9b49c', 104) + stonebridge(a - 220, 262, '#8a6468', '#cfc4d4', '#ffd48a')
     return o
 
@@ -458,7 +458,7 @@ WEST['lisbon'] = stop(
     crew=[MUG, NIG, ('teal-light', 'sailboat', 'square-black'), ('purple', 'boombox', 'square-honey')],
     lines=[(8, 0, 'Olha o rio.', 'look at the river.'), (16, 1, 'Isso é um rio? Parece o mar.', 'that is a river? it looks like the sea.'), (26, 0, 'É o Tejo. Ele sabe.', "it's the Tagus. it knows."), (34, 1, 'Que ponte tão vermelha.', 'that is a very red bridge.'), (52, 2, 'Boa tarde. Cabe mais um?', 'afternoon. room for one more?'), (62, 0, 'Cabe sempre.', 'there is always room.'), (72, 3, 'Eu trago a música.', "i've brought the music."), (82, 2, 'Agora não. Olha o sol.', 'not now. look at the sun.'), (99, 1, 'Foi-se.', 'gone.'),
            (165, 3, 'Isso dava uma canção.', 'that would make a song.'), (174, 2, 'Já deu várias.', "it's made several."), (194, 0, 'Lá vamos nós.', 'off we go.'), (204, 1, 'Vai haver rabanadas?', 'will there be rabanadas?'), (214, 0, 'No fim da linha há uma lareira.', 'there is a fire at the end of the line.'), (282, 3, 'Próxima paragem?', 'next stop?'), (291, 0, 'Do outro lado do mar.', 'over the sea.'), (308, 2, 'Eu sei o caminho.', 'i know the way.'), (318, 1, 'Todos dizem isso.', 'they all say that.')],
-    poem=dict(at=108, vert=0, cols=['Mudam-se os tempos, mudam-se as vontades,', 'muda-se o ser, muda-se a confiança;', 'todo o mundo é composto de mudança,', 'tomando sempre novas qualidades.'], font="'Cormorant Garamond'", size=34, y=58, lead=1.16, style='italic', who='LC', year='1595', en=['the times change, and what we want changes.', 'what we are changes, and what we trust.', 'the whole world is made of change,', 'always taking on new ways to be.'], by='luís de camões, sixteenth century'),
+    poem=dict(at=108, vert=0, cols=['Mudam-se os tempos, mudam-se as vontades,', 'muda-se o ser, muda-se a confiança;', 'todo o mundo é composto de mudança,', 'tomando sempre novas qualidades.'], font="'Cormorant Garamond'", size=32, y=50, lead=1.1, style='italic', who='LC', year='1595', en=['the times change, and what we want changes.', 'what we are changes, and what we trust.', 'the whole world is made of change,', 'always taking on new ways to be.'], by='luís de camões, sixteenth century'),
     yoga=('Oitenta e quatro posturas. Um sapo.', 'Ele mostra como lá chega.', 'De graça. Pode começar sentado.'),
     music=dict(voice='guitar', low='guitar', songvoice='one', beat=.44, bar=3, vol=.17, echo=True,
                tune=[(69, 1), (71, 1), (72, 1), (76, 3), (74, 1), (72, 1), (71, 1), (72, 3), (71, 1), (69, 1), (68, 1), (71, 3), (69, 1), (68, 1), (69, 1), (64, 3), (72, 1), (74, 1), (76, 1), (81, 3), (79, 1), (77, 1), (76, 1), (74, 3), (76, 1), (74, 1), (71, 1), (69, 6), (None, 3)],
@@ -467,13 +467,14 @@ WEST['lisbon'] = stop(
 
 WEST['newyork'] = stop(
     name='New York', en='New York', font="J", sunset='16:32', at='13:30', pt='13:33:00', zone='America/New_York', lat=40.70, lon=-73.99, sky=NY_SKY,
-    sign=('Rio', 'New York', 'Mexico City'), signen=('', '', ''), band='#ff8a2a', sun=540,
+    sign=('Rio', '', 'Mexico City'), signen=('', '', ''), band='#ff8a2a', sun=540,
+    plat='<text x="1250" y="140" font-size="56" font-weight="900" fill="#191b26" text-anchor="middle" font-family="J">New York</text>',
     led=['next stop, New York', 'heavy rain and wind in New York today. it is dry on this train', 'last night was the biggest full moon since 2018. it is still nearly round, somewhere above all that', 'the sun sets at 4:32, rain or no rain', 'christmas eve. somebody is still looking for the tape', 'stand clear of the closing doors'],
     far=ny_far, mid=ny_mid, near=ny_near,
     crew=[MUG, NIG, ('yellow', 'taxi', 'square-black'), ('red', 'firehydrant', 'square-blue')],
     lines=[(at_, who, a, '') for at_, who, a in ((8, 0, 'there’s the city.'), (16, 1, 'it’s pouring on it.'), (25, 0, 'not in here.'), (36, 1, 'every roof has a barrel on legs.'), (45, 0, 'that’s the drinking water.'),
            (68, 2, 'is this the uptown train?'), (76, 0, 'it’s the west one.'), (88, 3, 'i’ve been on a corner since june.'), (95, 1, 'sit down. please.'), (156, 3, 'he saw this?'), (163, 2, 'same river. more windows.'), (172, 1, 'here it goes.'), (184, 0, 'there.'), (194, 2, 'i know a faster way.'), (201, 0, 'that’s not the idea.'), (213, 3, 'did anyone bring tape?'), (223, 1, 'i’m sitting on it.'), (282, 0, 'mexico city next.'), (290, 2, 'long fare.'), (299, 3, 'good. i like sitting now.'))],
-    poem=dict(at=100, vert=0, cols=['Flood-tide below me! I see you face to face!', 'Clouds of the west—sun there half an hour high—', 'I see you also face to face.'], font="'Cormorant Garamond'", size=34, y=58, lead=1.25, who='WW', year='1856', en=[''], by='walt whitman, crossing brooklyn ferry'),
+    poem=dict(at=100, vert=0, cols=['Flood-tide below me! I see you face to face!', 'Clouds of the west—sun there half an hour high—', 'I see you also face to face.'], font="'Cormorant Garamond'", size=34, y=58, lead=1.25, who='WW', year='1881', en=[''], by='walt whitman, crossing brooklyn ferry'),
     yoga=('eighty-four poses. one frog.', "he'll show you how he gets there.", 'free. you can start sitting down.'),
     music=dict(voice='keys', low='guitar', songvoice='blown', beat=.56, vol=.15,
                tune=[(67, 1), (70, 1), (74, 2), (72, 1), (70, 1), (67, 2), (65, 1), (67, 1), (70, 1), (72, 1), (74, 4), (77, 2), (74, 1), (72, 1), (70, 2), (67, 2), (69, 1), (70, 1), (69, 1), (65, 1), (67, 4), (None, 4)],
