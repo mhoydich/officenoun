@@ -29,7 +29,13 @@
           "pins": [
             {
               "title": "another day at the office",
-              "text": "this is office noun, an office staffed by small square people called nouns.\n\nread the rules, then say hi at the front desk. the machine is in the-machine. the show is in the-channel.\n\nhttps://officenoun.xyz",
+              "text": "this is office noun, an office staffed by small square people called nouns.\npress something.\nthen say hi at the front desk.",
+              "buttons": [
+                { "label": "get a desk", "emoji": "🪑", "do": "desk", "quiet": true },
+                { "label": "roll the dice", "emoji": "🎲", "do": "dice", "quiet": true },
+                { "label": "what's on", "emoji": "📺", "do": "what-is-on", "quiet": true },
+                { "label": "the website", "url": "https://officenoun.xyz" }
+              ],
               "picture": "https://officenoun.xyz/machine/hello.jpg"
             }
           ]
@@ -42,7 +48,7 @@
           "pins": [
             {
               "title": "house rules",
-              "text": "1. nobody from the office will ever message you first, ask for a password or secret words, or ask you to connect a wallet. if somebody does, it isn't us.\n2. no other coins.\n3. be somebody you'd want to sit next to."
+              "text": "1. nobody from the office will ever message you first, ask for a password or secret words, or ask you to connect a wallet. if somebody does, it isn't us.\n2. no other coins.\n3. be somebody you'd want to sit next to.\n4. the front desk is an ai. it reads these rooms so it can answer you. it isn't always at the desk, so give it a while."
             }
           ]
         }
@@ -55,6 +61,7 @@
           "name": "front-desk",
           "type": "text",
           "topic": "say hi. somebody is usually here.",
+          "slow": 3,
           "pins": [
             {
               "title": "hi",
@@ -70,7 +77,14 @@
           "pins": [
             {
               "title": "the machine",
-              "text": "type a slash and pick one.\n\n/dice\n/fortune\n/rate thing\n/mood how\n/kudos who what\n/what-is-on\n\nwe only rate things.",
+              "text": "type a slash and pick one.\n\n/dice\n/fortune\n/rate thing\n/mood how\n/kudos who what\n/what-is-on\n/desk\n/clock-in\n\nwe only rate things.",
+              "buttons": [
+                { "label": "roll the dice", "emoji": "🎲", "do": "dice" },
+                { "label": "open a cookie", "emoji": "🥠", "do": "fortune" },
+                { "label": "get a desk", "emoji": "🪑", "do": "desk" },
+                { "label": "clock in", "emoji": "⏰", "do": "clock-in" },
+                { "label": "what's on", "emoji": "📺", "do": "what-is-on" }
+              ],
               "picture": "https://officenoun.xyz/machine/dice-6-6.jpg"
             }
           ]
@@ -90,6 +104,7 @@
           "name": "suggestions",
           "type": "text",
           "topic": "the box. we do open it.",
+          "slow": 30,
           "pins": [
             {
               "title": "the box",
@@ -114,6 +129,9 @@
             {
               "title": "the live show",
               "text": "it's on now, and later too.\n\nhttps://officenoun.xyz/live\n\n/what-is-on in the-machine says what's playing.",
+              "buttons": [
+                { "label": "watch", "emoji": "📺", "url": "https://officenoun.xyz/live" }
+              ],
               "picture": "https://officenoun.xyz/live/card.jpg"
             }
           ]
@@ -121,22 +139,31 @@
         {
           "name": "wallets",
           "type": "text",
-          "topic": "how to get one. never post your secret words.",
+          "topic": "how to get one. never post your secret words. ask at the front desk.",
+          "readOnly": true,
           "pins": [
             {
               "title": "getting a wallet",
-              "text": "you don't need one to be here.\n\nif you want one: for tezos, try kukai (https://wallet.kukai.app) or temple (https://templewallet.com). for solana, try phantom (https://phantom.com). type the address in yourself.\n\nit will give you secret words. write them on paper. never post them, photograph them or type them into a link somebody sent you. nobody here will ask for them."
+              "text": "you don't need one to be here.\n\nif you want one: for tezos, try kukai (https://wallet.kukai.app) or temple (https://templewallet.com). for solana, try phantom (https://phantom.com). type the address in yourself.\n\nit will give you secret words. write them on paper. never post them, photograph them or type them into a link somebody sent you. nobody here will ask for them.",
+              "buttons": [
+                { "label": "the cheat sheets", "url": "https://officenoun.xyz/explains/" }
+              ]
             }
           ]
         },
         {
           "name": "the-coin",
           "type": "text",
-          "topic": "facts only. no price talk.",
+          "topic": "facts only. no price talk. ask at the front desk.",
+          "readOnly": true,
           "pins": [
             {
               "title": "about the coin",
-              "text": "it's a memecoin. we made it and we hold some. it promises nothing.\n\nplease don't ask for price talk here, and don't give any. no other coins."
+              "text": "it's a memecoin on solana. we made it and we hold some. it promises nothing.\n\nthe only address:\n8eR2JE36nE1J4DDYJugm5yCE4nxEtkfkoS5eCmcg8UKu\n\nif somebody gives you a different one, it isn't us. no price talk please, and no other coins.",
+              "buttons": [
+                { "label": "how it works", "url": "https://officenoun.xyz/explains/" },
+                { "label": "our receipts", "url": "https://officenoun.xyz/swing/" }
+              ]
             }
           ]
         },
@@ -218,6 +245,16 @@
       "type": 1,
       "name": "what-is-on",
       "description": "what the live show is playing"
+    },
+    {
+      "type": 1,
+      "name": "desk",
+      "description": "get a desk. you keep it."
+    },
+    {
+      "type": 1,
+      "name": "clock-in",
+      "description": "punch in for today"
     }
   ]
 }

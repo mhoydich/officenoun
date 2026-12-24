@@ -14,8 +14,7 @@ Add to `items`, give it the number in `next`, then raise `next` by one. Numbers 
   "buttons": [{ "label": "roll", "emoji": "🎲", "do": "dice", "quiet": true }] }
 ```
 
-Always give it a `not_before`. It's skipped for good 12 hours after that, or at `until`. A note with neither goes up
-again once 100 newer messages have buried it. A picture has to be on officenoun.xyz or live.officenoun.pages.dev.
+It needs a `not_before`, and it's skipped for good 12 hours after that, or at `until`. A picture has to be on officenoun.xyz or live.officenoun.pages.dev.
 A button takes a `url`, or a `do`: dice, fortune, desk, clock-in, what-is-on.
 
 ## answer somebody
