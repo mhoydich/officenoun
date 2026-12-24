@@ -9,7 +9,7 @@ W, H, Z, S = 3200, 4000, 5, 160; N = max(O)
 def plan(n):
     """so many across, so many on the grass. whole rows if it works out, and a short back row in the middle if it doesn't"""
     best = None
-    for cols in (18, 17, 19, 20, 21):
+    for cols in (18, 17, 19, 20) if n < 332 else (21,):       # 21 is a squeeze: the widest Nouns touch their neighbours
         for f in range(6, 12):
             r = math.ceil((n - f) / cols); short = (n - f) % cols
             if r > 16 or 0 < short < 5: continue
@@ -66,6 +66,12 @@ def main():
     t = text('everybody so far, two chairs, and one place left. it’s in the order you came in.', 50, '#ffeecb', 5, sp=-.01); t.on(im, 92, 358 - t.up)
     t = text('@officenoun', 52, '#ffb81f'); t.on(im, 1600 - t.wd // 2 - 8, 3984 - t.up)
     return im
+def reach():
+    """how far the widest Noun in the photo goes from its own middle, in pixels"""
+    far = 0
+    for n in O:
+        a = np.full((S, S * 2, 3), 7, np.uint8); who(n).on(a, S // 2, 0); x = np.where((a != 7).any(2).any(0))[0]; far = max(far, S - int(x[0]), int(x[-1]) + 1 - S)
+    return far
 if __name__ == '__main__':
     im = main(); cv2.imwrite(ARGS[0], im, [cv2.IMWRITE_PNG_COMPRESSION, 7]); cv2.imwrite(ARGS[1], cv2.resize(im, (1080, 1350), interpolation=cv2.INTER_AREA), [cv2.IMWRITE_PNG_COMPRESSION, 6]); print(im.shape, FULL, REST, len(SPOT))
-    if len(ARGS) > 2: json.dump(dict(w=W, h=H, size=S, strip=STRIP, half=min(S // 2 + 2, CW // 2 - 1), taken='2026-12-23T17:28:00-08:00', people=[dict(n=n, name=O[n]['name'], x=SPOT[n][0], y=SPOT[n][1], **(dict(big=1) if n == 10 else {})) for n in sorted(O)], words=dict(x0=80, y0=60, x1=1700, y1=390), chairs=[dict(name='SK', x=SPOT['sk'][0], y=SPOT['sk'][1], big=1)], next=dict(n=N + 1, x=SPOT['next'][0], y=SPOT['next'][1])), open(ARGS[2], 'w'), ensure_ascii=False, separators=(',', ':'))
+    if len(ARGS) > 2: json.dump(dict(w=W, h=H, size=S, strip=STRIP, half=min(S // 2 + 2, CW // 2 - 1), reach=reach(), taken='2026-12-23T17:28:00-08:00', people=[dict(n=n, name=O[n]['name'], x=SPOT[n][0], y=SPOT[n][1], **(dict(big=1) if n == 10 else {})) for n in sorted(O)], words=dict(x0=80, y0=60, x1=1700, y1=390), chairs=[dict(name='SK', x=SPOT['sk'][0], y=SPOT['sk'][1], big=1)], next=dict(n=N + 1, x=SPOT['next'][0], y=SPOT['next'][1])), open(ARGS[2], 'w'), ensure_ascii=False, separators=(',', ':'))
