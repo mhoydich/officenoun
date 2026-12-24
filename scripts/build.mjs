@@ -555,7 +555,7 @@ await buildAgree(distDir);
 await buildStitch(distDir);
 await buildDirectory(root, distDir);
 await buildLinkedin(root, distDir, config.siteUrl);
-await buildDiscovery(distDir, config.siteUrl);
+await buildDiscovery(distDir, config.siteUrl, JSON.parse(await readFile(path.join(root, "data", "search.json"), "utf8")).pages);
 
 console.log(`Day ${today}: ${noun.description}.`);
 console.log(`Built ${files.length} daybook ${files.length === 1 ? "entry" : "entries"} into index.html and dist/index.html`);

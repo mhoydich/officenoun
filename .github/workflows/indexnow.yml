@@ -1,0 +1,50 @@
+name: Tell the search engines
+
+# After the site's gone up: which pages changed since the last time it went up? Bing, Yandex, Naver, Seznam and Yep listen for that
+# (it's an open protocol, https://www.indexnow.org). Google doesn't, it reads the sitemap when it feels like it.
+# By hand, "all" sends every page once.
+on:
+  workflow_run:
+    workflows: ["Deploy to GitHub Pages"]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      all:
+        description: send every page in the sitemap
+        type: boolean
+        default: true
+
+permissions:
+  actions: read
+  contents: read
+
+concurrency:
+  group: indexnow
+
+jobs:
+  tell:
+    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.event == 'push')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Fetch the one script it needs
+        uses: actions/checkout@v6
+        with:
+          ref: main
+          sparse-checkout: scripts/indexnow.mjs
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - name: Say which pages changed
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          HEAD: ${{ github.event.workflow_run.head_sha }}
+          RUN: ${{ github.event.workflow_run.id }}
+          ALL: ${{ inputs.all }}
+        run: |
+          if [ "$ALL" = "true" ]; then node scripts/indexnow.mjs --all; exit; fi
+          # the last time it went up before this one. some runs get cancelled by the next, so it isn't always the commit before
+          before=$(gh api "repos/$REPO/actions/workflows/pages.yml/runs?branch=main&status=success&per_page=20" --jq "[.workflow_runs[]|select(.id < $RUN)][0].head_sha")
+          case "$before" in ''|null) echo "nothing to compare with."; exit 0 ;; esac
+          gh api "repos/$REPO/compare/$before...$HEAD" --jq '.files[].filename' > changed.txt
+          xargs -d '\n' node scripts/indexnow.mjs -- < changed.txt
