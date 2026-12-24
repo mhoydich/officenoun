@@ -12,7 +12,7 @@
   const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set(k, v) { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch { /* a private window. it still works, it just forgets */ } } };
 
   // ---- words
-  const day = (s, l) => new Date(s * 1000).toLocaleDateString(l === "zh" ? "zh-CN" : "en-US", { month: "long", day: "numeric" }).toLowerCase();
+  const day = (s, l) => new Date(s * 1000).toLocaleDateString(l === "zh" ? "zh-CN" : l === "ja" ? "ja-JP" : "en-US", { month: "long", day: "numeric" }).toLowerCase();
   const W = {
     en: {
       h1: "a billion desks.", count: (n) => `${com(n)} ${n === 1 ? "light" : "lights"} on. the rest are free.`, find: "find me a desk", free: "no account, no wallet, nothing to buy.", bots: "bots can sit too.",
@@ -37,11 +37,24 @@
       edit: "改一下", leave: "离开", sure: "关灯走人？", yes: "是，离开", stay: "再坐会儿", key: "在另一部手机上用这张桌子", keyed: "已复制。在另一部手机上打开，别给别人看，这是您桌子的钥匙。", left: "左边那张", right: "右边那张", share: "复制这张桌子的链接", report: "这些字有问题？", reported: "谢谢，我们会看。",
       hint: "点一张桌子走近看，双指或滚轮放大缩小。",
       first: (f) => f === 1000 ? "您是第一个上楼顶的。" : `您是第一个来 ${com(f)} 层的。`, dark: (f) => f === 1000 ? "楼顶，没开灯。" : `${com(f)} 层，没开灯。`, lit: (f, n) => `${f === 1000 ? "楼顶" : `${com(f)} 层`}，亮着 ${com(n)} 盏灯。`,
-      snd: "声音开着", mute: "声音关了", other: "English", gone: "灯关了。谢谢您来过。", mind: "有人坐", isbot: "这里坐的是机器人。", aria: "一整层桌子。方向键走动，回车打开，加减号拉近拉远。", ariab: "一栋一千扇窗的楼，一扇窗是一层。方向键选楼层，回车进去。",
+      snd: "声音开着", mute: "声音关了", other: "日本語", gone: "灯关了。谢谢您来过。", mind: "有人坐", isbot: "这里坐的是机器人。", aria: "一整层桌子。方向键走动，回车打开，加减号拉近拉远。", ariab: "一栋一千扇窗的楼，一扇窗是一层。方向键选楼层，回车进去。",
       why: { number: "没有这张桌子。", name: "名字里要有字，最多 24 个。", line: "这句太长了，最多 60 个字。", thing: "换一样东西吧。", words: "这个不能写在桌上：不能有链接、账号、代币代码或电话号码。", taken: "刚刚有人坐下了，试试旁边那张。", kept: "这张是留给别人的。", slow: "今天换了太多椅子，明天再来。", full: "今天的灯泡用完了，明天再来。", key: "这部手机上没有这张桌子的钥匙。", off: "没找到开关，过一分钟再试。" }
+    },
+    ja: {
+      h1: "十億の机。", count: (n) => `${com(n)} 席に灯りがついています。あとは空席です。`, find: "席をさがす", free: "登録なし、ウォレットなし、売るものもなし。", bots: "ボットも座れます。",
+      no: "机の番号", go: "行く", near: "誰かの近く", any: "どこでも", mine: "自分の机", up: "外へ", where: (p) => `${com(p.f)} 階、${p.r} 列、${p.s} 番`, roof: "屋上。机はひとつだけ",
+      empty: "まだ誰も座ったことがありません。", emptyl: "この番号の名簿にいるのはこの人です。机についてきます。", yours: "あなたの机です。", of: (x) => `${x} さんの机です。`, since: (d) => `${d}から灯りがついています。`,
+      kept: "取り置きの席です。", keptl: (n) => `クリスマスの詰め合わせ No.${n} の人の席です。`, had: (n) => `クリスマスの詰め合わせ No.${n} の人。`, front: "受付です。", frontl: "ベルをどうぞ。", ring: "鳴らす",
+      name: "名前", note: "ひとこと（なくてもいいです）", thing: "机に置くもの", sit: "座る", sitting: "スイッチを探しています…", save: "保存", move: "ここに引っ越す", rules: "リンク、コインの記号、電話番号は書けません。帰ったあとも灯りはついたままです。",
+      inv: "となりの席が空いています。誰に座ってもらいますか？", full: "両どなりとも埋まっています。いい場所です。", alone: "屋上の机はこれだけです。眺めはいいです。", copy: "リンクをコピー", copied: "コピーしました", post: "X に投稿", tweet: (n) => `机 ${com(n)} にいます。となりは空いています。`,
+      edit: "書きかえる", leave: "席を空ける", sure: "灯りを消して帰りますか？", yes: "はい、帰ります", stay: "まだいます", key: "別のスマホでもこの机を使う", keyed: "コピーしました。別のスマホで開いてください。机の鍵なので、人には見せないでください。", left: "左の机", right: "右の机", share: "この机のリンクをコピー", report: "この言葉に問題がありますか？", reported: "ありがとうございます。確認します。",
+      hint: "机をタップすると近づけます。つまむかスクロールで歩けます。",
+      first: (f) => f === 1000 ? "屋上に来たのは、あなたが最初です。" : `${com(f)} 階に来たのは、あなたが最初です。`, dark: (f) => f === 1000 ? "屋上。真っ暗です。" : `${com(f)} 階。真っ暗です。`, lit: (f, n) => `${f === 1000 ? "屋上" : `${com(f)} 階`}。灯り ${com(n)} つ。`,
+      snd: "音あり", mute: "音なし", other: "English", gone: "灯りを消しました。来てくれてありがとうございました。", mind: "誰かの机", isbot: "ここに座っているのはボットです。", aria: "机がずらりと並んだ階です。矢印キーで歩き、Enter で机を開き、プラスとマイナスで近づいたり離れたりします。", ariab: "窓が千個ある暗いビル。窓ひとつが一階分です。矢印キーで階を選び、Enter で入ります。",
+      why: { number: "その番号の机はありません。", name: "名前には文字を入れてください。24 文字までです。", line: "長すぎます。60 文字までです。", thing: "机に置くものを選び直してください。", words: "それは机には書けません。リンク、アカウント名、コインの記号、電話番号は使えません。", taken: "たった今、誰かが座りました。となりはどうですか。", kept: "その席は取り置き中です。", slow: "今日はたくさん座りました。続きは明日どうぞ。", full: "今日の電球がなくなりました。また明日。", key: "このスマホには、その机の鍵がありません。", off: "スイッチが見つかりません。少ししてからもう一度どうぞ。" }
     }
   };
-  let L = store.get("desks-l") || (/^zh/i.test(navigator.language || "") ? "zh" : "en"); const t = (k, ...a) => { const v = W[L][k]; return typeof v === "function" ? v(...a) : v; };
+  let L = store.get("desks-l") || ({ zh: "zh", ja: "ja" }[(navigator.language || "").slice(0, 2).toLowerCase()] || "en"); const t = (k, ...a) => { const v = W[L][k]; return typeof v === "function" ? v(...a) : v; };
 
   // ---- sound. small, and only after somebody touches something
   let ac = null, loud = store.get("desks-s") !== false;
@@ -106,7 +119,8 @@
     R(CORAL, 252, 92, 20, 4); R(CORAL, 260, 35, 4, 59); R(CORAL, 242, 35, 22, 4); g.beginPath(); g.moveTo(231, 48); g.lineTo(237, 31); g.lineTo(249, 31); g.lineTo(255, 48); g.fill(); R(CREAM, 235, 48, 16, 4);
     g.imageSmoothingEnabled = false; if (things[d.thing]) g.drawImage(things[d.thing], 168, 48, 48, 48); const bob = d.in && !calm.matches && Math.sin(now / 420 + n) > .55 ? -4 : 0; g.drawImage(noun(n), 20, FL - 128 + bob, 128, 128); g.imageSmoothingEnabled = true; g.restore();
   }
-  const fit = (s, w, size, weight = 700) => { g.font = `${weight} ${size}px Jost, "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif`; if (g.measureText(s).width <= w) return s; let a = [...s]; while (a.length > 1 && g.measureText(a.join("") + "…").width > w) a.pop(); return a.join("") + "…"; };
+  const FACE = () => L === "ja" ? 'Jost, "Hiragino Sans", "Yu Gothic", "Noto Sans CJK JP", sans-serif' : 'Jost, "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif';
+  const fit = (s, w, size, weight = 700) => { g.font = `${weight} ${size}px ${FACE()}`; if (g.measureText(s).width <= w) return s; let a = [...s]; while (a.length > 1 && g.measureText(a.join("") + "…").width > w) a.pop(); return a.join("") + "…"; };
 
   // ---- the floor
   const cam = { x: 0, y: 0, z: 1 }, torch = { x: -999, y: -999, on: 0 }; let rowsN = 1000;
@@ -163,7 +177,7 @@
     if (me) { const f = at(me.n).f; if (f < 1000) { const p = win(f); g.strokeStyle = CORAL; g.lineWidth = 2; g.strokeRect(p.x + 1, p.y + 1, bl.gw - 2, bl.gh - 2); } }
     if (hov !== null && view === "building") {
       const p = hov === 1000 ? { x: rx - bl.gw / 2, y: bl.y - 40 } : win(hov), n = onFloor(hov), s = n ? t("lit", hov, n) : t("dark", hov); if (hov !== 1000) { g.strokeStyle = CREAM; g.lineWidth = 2.5; g.strokeRect(p.x, p.y, bl.gw, bl.gh); }
-      g.font = `700 18px Jost, "PingFang SC", "Noto Sans CJK SC", sans-serif`; const w = g.measureText(s).width + 26, X = clamp(p.x + bl.gw / 2 - w / 2, 10, CSSW - w - 10), Y = p.y > 60 ? p.y - 46 : p.y + bl.gh + 8; g.fillStyle = CREAM; g.beginPath(); g.roundRect(X, Y, w, 36, 10); g.fill(); g.fillStyle = NAVY; g.textAlign = "left"; g.fillText(s, X + 13, Y + 24);
+      g.font = `700 18px ${FACE()}`; const w = g.measureText(s).width + 26, X = clamp(p.x + bl.gw / 2 - w / 2, 10, CSSW - w - 10), Y = p.y > 60 ? p.y - 46 : p.y + bl.gh + 8; g.fillStyle = CREAM; g.beginPath(); g.roundRect(X, Y, w, 36, 10); g.fill(); g.fillStyle = NAVY; g.textAlign = "left"; g.fillText(s, X + 13, Y + 24);
     } g.restore(); g.globalAlpha = 1;
   }
 
@@ -200,7 +214,7 @@
   function act(k, fn, extra) { const b = document.createElement(extra ? "a" : "button"); if (extra) b.href = extra; else { b.type = "button"; b.addEventListener("click", fn); } b.textContent = t(k); $("acts").append(b); return b; }
   async function copy(s, b, done) { try { await navigator.clipboard.writeText(s); } catch { window.prompt(t("copy"), s); } if (b) { const was = b.textContent; b.textContent = t("copied"); setTimeout(() => { b.textContent = was; }, 1800); } if (done) say(done); }
   function paint() {
-    const n = sel; if (n === null) return; const p = at(n), d = desk(n), mine = d.state === "mine"; $("pn").textContent = com(n); $("where").textContent = (p.f === 1000 ? t("roof") : t("where", p)) + (d.kind === "bot" ? (L === "zh" ? "。" : ". ") + t("isbot") : ""); const k = $("pic").getContext("2d"); k.clearRect(0, 0, 32, 32); k.drawImage(noun(n), 0, 0); $("pic").hidden = d.state === "kept";
+    const n = sel; if (n === null) return; const p = at(n), d = desk(n), mine = d.state === "mine"; $("pn").textContent = com(n); $("where").textContent = (p.f === 1000 ? t("roof") : t("where", p)) + (d.kind === "bot" ? (L === "en" ? ". " : "。") + t("isbot") : ""); const k = $("pic").getContext("2d"); k.clearRect(0, 0, 32, 32); k.drawImage(noun(n), 0, 0); $("pic").hidden = d.state === "kept";
     $("says").textContent = d.state === "empty" ? t("empty") : d.state === "kept" ? t("kept") : d.state === "front" ? t("front") : mine ? t("yours") : t("of", d.name); $("line").textContent = d.state === "empty" ? t("emptyl") : d.state === "kept" ? t("keptl", n) : [mine ? d.name : "", d.line, d.at && !d.line ? t("since", day(d.at, L)) : ""].filter(Boolean).join(". ").replace(/\.\. /g, ". ");
     const ask = (d.state === "empty" && !me) || editing; $("sit").hidden = !ask; if (ask) { $("sitb").textContent = t(editing ? "save" : "sit"); $("sitb").disabled = false; $("err").textContent = ""; if (editing) { $("name").value = d.name; $("note").value = d.line || ""; pickThing = d.thing; } toys(); }
     $("acts").replaceChildren(); $("after").hidden = !(mine && !editing);
@@ -229,8 +243,8 @@
   $("any").addEventListener("click", () => { wake(); visit(1000 + Math.floor(Math.random() * (MAX - 1000))); }); $("mine").addEventListener("click", () => { wake(); if (me) visit(me.n); }); $("up").addEventListener("click", () => outside()); $("x").addEventListener("click", () => { shut(); cv.focus({ preventScroll: true }); });
   $("go").addEventListener("submit", (e) => { e.preventDefault(); wake(); const n = Number($("num").value.replace(/[^\d]/g, "")); if (!$("num").value.trim() || !Number.isInteger(n) || n > MAX) { say(W[L].why.number); return; } $("num").blur(); visit(n); });
   $("zin").addEventListener("click", () => view === "building" ? inside(focusF) : zoom(CSSW / 2, CSSH / 2, 1.8)); $("zout").addEventListener("click", () => zoom(CSSW / 2, CSSH / 2, 1 / 1.8));
-  $("snd").addEventListener("click", () => { loud = !loud; store.set("desks-s", loud); if (loud) { wake(); lamp(); } label(); }); $("lang").addEventListener("click", () => { L = L === "en" ? "zh" : "en"; store.set("desks-l", L); label(); });
-  function label() { document.documentElement.lang = L === "zh" ? "zh-CN" : "en"; document.title = t("h1").replace(/[.。]$/, ""); document.querySelectorAll("[data-t]").forEach((e) => { e.textContent = t(e.dataset.t); }); $("lang").textContent = t("other"); $("snd").textContent = t(loud ? "snd" : "mute"); $("snd").setAttribute("aria-pressed", String(loud)); $("count").textContent = t("count", (lights.total || 0) + keptN + 1); cv.setAttribute("aria-label", t(view === "building" ? "ariab" : "aria")); $("zout").hidden = $("up").hidden = view === "building"; $("mine").hidden = !me; if (sel !== null && !P.hidden) paint(); redraw(); }
+  $("snd").addEventListener("click", () => { loud = !loud; store.set("desks-s", loud); if (loud) { wake(); lamp(); } label(); }); $("lang").addEventListener("click", () => { L = { en: "zh", zh: "ja", ja: "en" }[L]; store.set("desks-l", L); label(); });
+  function label() { document.documentElement.lang = L === "zh" ? "zh-CN" : L; document.title = t("h1").replace(/[.。]$/, ""); document.querySelectorAll("[data-t]").forEach((e) => { e.textContent = t(e.dataset.t); }); $("lang").textContent = t("other"); $("snd").textContent = t(loud ? "snd" : "mute"); $("snd").setAttribute("aria-pressed", String(loud)); $("count").textContent = t("count", (lights.total || 0) + keptN + 1); cv.setAttribute("aria-label", t(view === "building" ? "ariab" : "aria")); $("zout").hidden = $("up").hidden = view === "building"; $("mine").hidden = !me; if (sel !== null && !P.hidden) paint(); redraw(); }
 
   // ---- hands
   const ptr = new Map(); let start = null, moved = 0, pinch = 0, last = 0, vx = 0, vy = 0;
