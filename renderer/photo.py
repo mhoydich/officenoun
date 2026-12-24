@@ -9,11 +9,11 @@ W, H, Z, S = 3200, 4000, 5, 160; N = max(O)
 def plan(n):
     """so many across, so many on the grass. whole rows if it works out, and a short back row in the middle if it doesn't"""
     best = None
-    for cols in (18, 17):
+    for cols in (18, 17, 19, 20, 21):
         for f in range(6, 12):
             r = math.ceil((n - f) / cols); short = (n - f) % cols
             if r > 16 or 0 < short < 5: continue
-            c = (r > 15) * 10 + bool(short) * 3 + abs(f - 9.5) * .5 + (cols != 18) * .4
+            c = (r > 15) * 10 + bool(short) * 3 + abs(f - 9.5) * .5 + (cols == 17) * .4 + max(0, cols - 18) * 4
             if best is None or c < best[0]: best = (c, cols, r, short or cols, f)
     return best[1:]
 COLS, FULL, R0, REST = plan(N); PITCH = 204 if FULL < 16 else 192; STRIP = PITCH - S
@@ -41,13 +41,13 @@ def main():
     im = back().copy()
     def put(n, cx, feet, room=164):
         SPOT[n] = [int(cx), int(feet)]
-        who(n).on(im, cx - S // 2, feet - S); nm = O[n]['name']; z = fit(nm, 27, room, low=13); t = text(nm, z, '#ffeecb', sp=0); t.on(im, cx - t.wd // 2 - 8, feet + STRIP - 10 - t.up)
+        who(n).on(im, cx - S // 2, feet - S); nm = O[n]['name']; z = fit(nm, 27 if STRIP > 40 else 23, min(room, CW - 6) if feet < 3600 else room, low=12); t = text(nm, z, '#ffeecb', sp=0); t.on(im, cx - t.wd // 2 - 8, feet + (34 if STRIP > 40 or feet > 3600 else 26) - t.up)
     for r in range(FULL):
         for c in range(COLS if r else R0):
             n = (r - 1) * COLS + R0 + c + 1 if r else c + 1; cx = (M if r or R0 == COLS else (W - R0 * CW) // 2) + c * CW + CW // 2; feet = TOP + r * PITCH + PITCH - STRIP
             if n == 10:
                 for k, s in enumerate(('down the', 'front')): t = text(s, 31, '#8fb4ff', sp=0); t.on(im, cx - t.wd // 2 - 8, feet - 84 + k * 34 - t.up)
-                SPOT['down'] = [int(cx), int(feet)]; t = text(O[10]['name'], 27, '#ffeecb', sp=0); t.on(im, cx - t.wd // 2 - 8, feet + STRIP - 10 - t.up); continue
+                SPOT['down'] = [int(cx), int(feet)]; t = text(O[10]['name'], 27 if STRIP > 40 else 23, '#ffeecb', sp=0); t.on(im, cx - t.wd // 2 - 8, feet + (34 if STRIP > 40 or feet > 3600 else 26) - t.up); continue
             put(n, cx, feet)
     # the front. the newest stand, sk and gene sit, and there's one place left
     rest = list(range(N - REST + 1, N + 1)); GAP = 190 if REST < 10 else 172; h_ = (len(rest) + 1) // 2; left, right = rest[:h_], rest[h_:]
@@ -68,4 +68,4 @@ def main():
     return im
 if __name__ == '__main__':
     im = main(); cv2.imwrite(ARGS[0], im, [cv2.IMWRITE_PNG_COMPRESSION, 7]); cv2.imwrite(ARGS[1], cv2.resize(im, (1080, 1350), interpolation=cv2.INTER_AREA), [cv2.IMWRITE_PNG_COMPRESSION, 6]); print(im.shape, FULL, REST, len(SPOT))
-    if len(ARGS) > 2: json.dump(dict(w=W, h=H, size=S, strip=STRIP, taken='2026-12-23T17:28:00-08:00', people=[dict(n=n, name=O[n]['name'], x=SPOT[n][0], y=SPOT[n][1], **(dict(big=1) if n == 10 else {})) for n in sorted(O)], words=dict(x0=80, y0=60, x1=1700, y1=390), chairs=[dict(name='SK', x=SPOT['sk'][0], y=SPOT['sk'][1], big=1)], next=dict(n=N + 1, x=SPOT['next'][0], y=SPOT['next'][1])), open(ARGS[2], 'w'), ensure_ascii=False, separators=(',', ':'))
+    if len(ARGS) > 2: json.dump(dict(w=W, h=H, size=S, strip=STRIP, half=min(S // 2 + 2, CW // 2 - 1), taken='2026-12-23T17:28:00-08:00', people=[dict(n=n, name=O[n]['name'], x=SPOT[n][0], y=SPOT[n][1], **(dict(big=1) if n == 10 else {})) for n in sorted(O)], words=dict(x0=80, y0=60, x1=1700, y1=390), chairs=[dict(name='SK', x=SPOT['sk'][0], y=SPOT['sk'][1], big=1)], next=dict(n=N + 1, x=SPOT['next'][0], y=SPOT['next'][1])), open(ARGS[2], 'w'), ensure_ascii=False, separators=(',', ':'))
