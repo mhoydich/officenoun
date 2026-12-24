@@ -1,5 +1,5 @@
 """the office vending machine. it takes one word.   python3 vending.py out.png"""
-import os, random, sys
+import math, os, random, sys
 os.environ['SHOTDIR'] = '/tmp/wk/vend'; sys.path[:0] = ['/tmp/live/renderer']
 import cv2, numpy as np
 from punch import FACE, HOLE, b64, noun, Shot, CA
@@ -26,8 +26,15 @@ P['key'] = lambda x, y: a(f'<g transform="translate({x} {y}) rotate(-12)"><path 
 def die(x, y, q, n, c): a(f'<g transform="translate({x} {y}) rotate({q})"><rect x="-34" y="-34" width="68" height="68" rx="13" fill="{c}" stroke="#13204d" stroke-width="4"/>' + ''.join(f'<circle cx="{px * 18}" cy="{py * 18}" r="6.5" fill="#13204d"/>' for px, py in {5: ((-1, -1), (1, -1), (0, 0), (-1, 1), (1, 1)), 2: ((-1, -1), (1, 1))}[n]) + '</g>')
 P['dice'] = lambda x, y: (die(x - 40, y + 14, -14, 5, '#fff'), die(x + 42, y + 2, 12, 2, '#79d3bd'))
 P['fortune'] = lambda x, y: a(f'<g transform="translate({x} {y})"><path d="M-82 26Q-70 -50 0 -48Q70 -50 82 26Q58 52 34 26Q18 4 0 4Q-18 4 -34 26Q-58 52 -82 26Z" fill="#e8b04a" stroke="#9a6414" stroke-width="4"/><path d="M-60 6Q-30 -34 0 -34Q30 -34 60 6" stroke="#ffd98a" stroke-width="6" fill="none"/><g transform="rotate(-6)"><rect x="-20" y="8" width="104" height="24" fill="#fff" stroke="#b9ab84" stroke-width="2"/>' + T(32, 26, 15, 'you will', '#c92c12') + '</g></g>')
-for i, (code, w) in enumerate((('A1', 'ticket'), ('A2', 'crate'), ('B1', 'door'), ('B2', 'key'), ('C1', 'dice'), ('C2', 'fortune'))):
-    x, y = (210, 460)[i % 2], 366 + (i // 2) * 246; coil(x, y - 6); P[w](x, y); a(f'<rect x="{x - 122}" y="{y + 74}" width="244" height="10" fill="#8a8f9c"/>'); tag(x, y + 90, code, w)
+P['rate'] = lambda x, y: a(f'<g transform="translate({x} {y})"><rect x="-74" y="-62" width="148" height="126" rx="8" fill="#13204d"/><rect x="-64" y="-52" width="128" height="106" fill="#fffdf6"/><rect x="-64" y="-52" width="128" height="26" fill="#ffb81f"/>' + T(0, 2, 27, 'thing', '#13204d') + ''.join(f'<path d="{STAR(-44 + k * 22, 28, 12)}" fill="{"#ffb81f" if k < 4 else "#efe8d6"}" stroke="#13204d" stroke-width="2.5"/>' for k in range(5)) + '</g>')
+P['receipt'] = lambda x, y: a(f'<g transform="translate({x} {y}) rotate(4)"><path d="M-46 -70l7 -7l7 7l7 -7l7 7l7 -7l7 7l7 -7l7 7l7 -7l7 7l7 -7l7 7V66H-46Z" fill="#fffdf6" stroke="#b9ab84" stroke-width="2"/>' + T(0, -44, 18, 'office', '#13204d') + ''.join(f'<path d="M-36 {q}H8M22 {q}H36" stroke="#13204d" stroke-width="3.5"/>' for q in (-28, -14, 0, 14)) + T(-36, 48, 27, '$0', '#c92c12', an='start') + '</g>')
+P['mood'] = lambda x, y: a(f'<g transform="translate({x} {y})"><rect x="-78" y="-60" width="156" height="122" rx="6" fill="#8a5a34"/><rect x="-68" y="-50" width="136" height="102" fill="#1f4f41"/><rect x="-62" y="-14" width="124" height="34" fill="#ffd45a"/>' + T(-54, 11, 24, 'you', '#13204d', an='start') + '<circle cx="24" cy="3" r="8" fill="#79d3bd" stroke="#0b1533" stroke-width="2"/><circle cx="46" cy="3" r="6" fill="#0b1533" opacity=".4"/>' + ''.join(f'<path d="M-54 {q}H0" stroke="#ffeecb" stroke-width="5"/><circle cx="24" cy="{q}" r="6" fill="#79d3bd"/>' for q in (-32, 38)) + '</g>')
+P['kudos'] = lambda x, y: a(f'<g transform="translate({x} {y}) rotate(-5)"><rect x="-58" y="-66" width="116" height="132" fill="#ffb3c4" stroke="#8c1a3a" stroke-width="2"/><rect x="-58" y="-66" width="116" height="13" fill="#e8748a"/>' + T(0, -26, 17, 'you were out', '#8c1a3a') + '<path d="M-44 -8H44M-44 14H44M-44 58H20" stroke="#8c1a3a" stroke-width="3"/>' + T(0, 44, 31, 'kudos!', '#22326a') + '</g>')
+STAR = lambda x, y, s: 'M' + 'L'.join(f'{x + s * (1 if k % 2 == 0 else .46) * math.sin(k * math.pi / 5):.1f} {y - s * (1 if k % 2 == 0 else .46) * math.cos(k * math.pi / 5):.1f}' for k in range(10)) + 'Z'
+W9 = ['crate', 'rate', 'dice', 'ticket', 'receipt', 'fortune', 'key', 'mood', 'kudos']
+for i, w in enumerate(W9):
+    x, y = 169 + (i % 3) * 166, 362 + (i // 3) * 246; code = 'ABC'[i // 3] + str(i % 3 + 1)
+    a(f'<g transform="translate({x} {y}) scale(.85)">'); coil(0, -6); P[w](0, 0); a('</g>'); a(f'<rect x="{x - 80}" y="{y + 74}" width="160" height="9" fill="#8a8f9c"/><rect x="{x - 78}" y="{y + 90}" width="156" height="50" rx="6" fill="#13204d"/><rect x="{x - 78}" y="{y + 90}" width="42" height="50" rx="6" fill="#ffb81f"/>' + T(x - 57, y + 122, 21, code, '#13204d', 700, fam=M) + T(x + 21, y + 125, 31, w, '#ffeecb'))
 a('<rect x="84" y="276" width="502" height="750" fill="url(#gs)"/>')
 # the panel
 a('<rect x="620" y="262" width="158" height="440" rx="12" fill="#13204d"/><rect x="636" y="280" width="126" height="92" rx="6" fill="#0a1512"/>' + T(699, 318, 22, 'say', '#6dffb0', 700, fam=M) + T(699, 350, 22, 'a word_', '#6dffb0', 700, fam=M))
