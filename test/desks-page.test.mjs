@@ -40,6 +40,17 @@ test("the first 999 desks are names only", () => {
   assert.deepEqual(Object.keys(JSON.parse(hidden)), ["hidden"]);
 });
 
+test("a desk kept for somebody who said a number has a name and a time, and nothing else", () => {
+  for (const [n, v] of Object.entries(JSON.parse(kept).held ?? {})) {
+    assert.match(n, /^[1-9]\d{3,9}$/); assert.ok(+n <= 1e9, n); assert.equal(v.length, 2, n); assert.ok(Number.isInteger(v[1]) && v[1] > 1.79e9, n);
+    assert.ok(v[0].trim() && [...v[0]].length <= 40, n); assert.doesNotMatch(v[0], /[@]|https?:|0x[0-9a-f]{40}|[1-9A-HJ-NP-Za-km-z]{32,}/, n);
+  }
+});
+
+test("the page asks how many lamps are on now and then, not all the time", () => {
+  assert.match(js, /120000 \? 30000 : 150000/); // the server behind it has a hundred thousand questions a day in it, for everything
+});
+
 test("it holds still for people who ask it to, and the picture is there", async () => {
   assert.match(css, /prefers-reduced-motion/); assert.match(js, /calm\.matches/);
   await access(new URL("../public/desks/card.jpg", import.meta.url));
