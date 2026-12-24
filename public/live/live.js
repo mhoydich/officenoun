@@ -1,16 +1,30 @@
 (function () {
   "use strict";
-  var HOME = "https://live.officenoun.pages.dev/live/", AIR = HOME + "office.m3u8", START = Date.UTC(2026, 11, 22, 12) / 1000, T = 360, $ = function (i) { return document.getElementById(i); }, tv = $("tv"), hls = null, rows = [], SHOW = [], asked = 0, sig = "";
+  var HOME = "https://live.officenoun.pages.dev/live/", AIR = HOME + "office.m3u8", START = Date.UTC(2026, 11, 22, 12) / 1000, T = 360, $ = function (i) { return document.getElementById(i); }, tv = $("tv"), hls = null, rows = [], open = false, SHOW = [], asked = 0, sig = "";
   function mark(s) { return Math.floor(s / 60) + ":" + String(Math.floor(s % 60)).padStart(2, "0"); }
   function el(t, s, lang) { var e = document.createElement(t); if (s != null) e.textContent = s; if (lang && lang !== "en") e.lang = lang; return e; }
+  /* the day, without the scenery: a train is its stops, twelve parts are one show, and a commercial that keeps coming back gets one line */
+  var BETWEEN = /^(the sea|the hills|the south sea)$/, AD = /^a commercial for /;
+  function clock(g) { return new Date(g.at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }); }
+  function timetable(L) {
+    var now = Date.now(), day = $("day"), ads = {}, out = [], prev = ""; day.textContent = ""; L = L.filter(function (g) { return !isNaN(new Date(g.at)); });
+    L.forEach(function (g, i) {
+      var cut = String(g.title).indexOf(": "), show = cut < 0 ? String(g.title).replace(/, part \d+ of \d+$/, "") : g.title.slice(0, cut), part = cut < 0 ? "" : g.title.slice(cut + 2), on = Date.parse(g.at) <= now && !(L[i + 1] && Date.parse(L[i + 1].at) <= now);
+      if (AD.test(part)) { (ads[part] = ads[part] || []).push(on ? "now" : clock(g)); if (on) out.push([g, "now", part, "", on]); }
+      else if (BETWEEN.test(part)) { if (on) { var n = L.slice(i + 1).find(function (x) { var c = x.title.indexOf(": "), p = c < 0 ? "" : x.title.slice(c + 2); return c > 0 && !BETWEEN.test(p) && !AD.test(p); }); out.push([g, "now", "on the train", n ? "next stop, " + n.title.slice(n.title.indexOf(": ") + 2) : "", on]); } }
+      else if (part) out.push([g, on ? "now" : clock(g), part, show, on]);
+      else if (show !== prev || on) { if (show === prev && on) out.pop(); out.push([g, on ? "now" : clock(g), show, "", on]); }
+      prev = show;
+    });
+    out.forEach(function (r, i) { var li = el("li"); li.append(el("time", r[1]), el("b", r[2], r[0].lang)); if (r[3] === "the last train home" || r[2] === "on the train") li.className = "stop"; if (r[3] && !(i && out[i - 1][3] === r[3])) li.append(el("span", r[3], r[0].lang)); if (r[4]) li.classList.add("on"); if (i > 13) li.hidden = !open; day.append(li); });
+    $("rest").hidden = open || out.length < 15; $("ads").textContent = Object.keys(ads).map(function (k) { var on = ads[k][0] === "now", t = on ? ads[k].slice(1) : ads[k], more = t.length - 6; return k + (on ? " is on now" + (t.length ? ", and again at " : "") : " comes round at ") + t.slice(0, 6).join(", ") + (more > 0 ? ", and " + more + (more > 1 ? " more times" : " more time") : "") + "."; }).join(" "); $("today").hidden = out.length < 2;
+  }
   /* what's on comes from the channel itself: this show, its parts, and what's on after it */
   function guide(d) {
     if (!d || !Array.isArray(d.chapters) || !d.chapters.length) return; T = d.T || T; SHOW = d.chapters.map(function (c) { return [c.at, String(c.name), String(c.line || "")]; });
     var k = JSON.stringify([d.title, d.chapters, d.guide]); if (k === sig) return; sig = k; rows = []; $("guide").textContent = ""; $("title").textContent = d.title || "the office channel"; $("title").lang = d.lang || "en";
     SHOW.forEach(function (c) { var li = el("li"); li.append(el("time", mark(c[0])), el("b", c[1], d.lang), el("span", c[2], d.lang)); $("guide").append(li); rows.push(li); });
-    var L = Array.isArray(d.guide) ? d.guide : [], now = Date.now(); $("day").textContent = "";
-    L.forEach(function (g, i) { var li = el("li"), at = new Date(g.at), on = at.getTime() <= now && !(L[i + 1] && Date.parse(L[i + 1].at) <= now); if (isNaN(at)) return; li.append(el("time", on ? "now" : at.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })), el("b", String(g.title), g.lang)); if (on) li.className = "on"; $("day").append(li); });
-    $("today").hidden = L.length < 2;
+    timetable(Array.isArray(d.guide) ? d.guide : []);
   }
   function ask() { asked = Date.now(); fetch(HOME + "now").then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(guide).catch(function () { }); }
   /* the moment being watched, which runs a little behind the clock */
@@ -29,5 +43,6 @@
   else off("this browser can't play it. try another one.");
   $("sound").addEventListener("click", function () { if (tv.paused) go(); tv.muted = !tv.muted; this.textContent = tv.muted ? "turn the sound on" : "turn the sound off"; });
   $("copy").addEventListener("click", function () { var b = this, say = function (t) { b.textContent = t; setTimeout(function () { b.textContent = "copy address"; }, 1800); }; if (!navigator.clipboard) return say("select and copy it"); navigator.clipboard.writeText(AIR).then(function () { say("copied"); }, function () { say("select and copy it"); }); });
+  $("rest").addEventListener("click", function () { open = true; this.hidden = true; $("day").querySelectorAll("li[hidden]").forEach(function (li) { li.hidden = false; }); });
   ask(); setInterval(tick, 500);
 })();
