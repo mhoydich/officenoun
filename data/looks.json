@@ -55,6 +55,12 @@
    "key": "1224-hippo",
    "query": "hippo (from:ABC OR from:GMA OR from:ABCNewsLive OR from:ABCWorldNews) -is:retweet",
    "max": 10
+  },
+  {
+   "key": "1224-yohei",
+   "ids": [
+    "2107974815701426336"
+   ]
   }
  ]
 }
