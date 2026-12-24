@@ -1,6 +1,6 @@
 {
  "paused": false,
- "next": 14,
+ "next": 37,
  "items": [
   {
    "no": 1,
@@ -123,6 +123,308 @@
    "room": "front-desk",
    "reply_to": "1585580431711928321",
    "text": "we can tell you said something. we can't tell what. somebody's gone to find the switch.\n\nsit down, have a cookie. they're in the-machine."
+  },
+  {
+   "no": 14,
+   "room": "front-desk",
+   "not_before": "2026-12-24T00:57:29-08:00",
+   "title": "you have to meet one of us tomorrow.",
+   "text": "no talking first. you don't know who it is and they don't know you.\n\nwhat time, where, and what will you be holding?",
+   "picture": "https://live.officenoun.pages.dev/live/cards/meet-us.png"
+  },
+  {
+   "no": 15,
+   "room": "the-reading-room",
+   "not_before": "2026-12-24T00:57:30-08:00",
+   "title": "how do i read a candle?",
+   "text": "one candle's one slice of time. the fat part's where it started and ended. the wicks are how silly it got in between.",
+   "picture": "https://officenoun.xyz/explains/candle.webp",
+   "buttons": [
+    {
+     "label": "the words that go with it",
+     "url": "https://officenoun.xyz/explains/#candle"
+    }
+   ]
+  },
+  {
+   "no": 16,
+   "room": "the-reading-room",
+   "not_before": "2026-12-24T00:57:31-08:00",
+   "title": "what’s a market cap, really?",
+   "text": "it's one price times every coin there is. it isn't money anybody has.",
+   "picture": "https://officenoun.xyz/explains/tin.webp",
+   "buttons": [
+    {
+     "label": "the words that go with it",
+     "url": "https://officenoun.xyz/explains/#tin"
+    }
+   ]
+  },
+  {
+   "no": 17,
+   "room": "the-arcade",
+   "not_before": "2026-12-24T00:57:32-08:00",
+   "title": "a business card, in about a minute.",
+   "text": "type your name, pick your paper, get a noun. there are nine kinds of stock. put yours up when it's done.",
+   "picture": "https://officenoun.xyz/printer/card.jpg",
+   "buttons": [
+    {
+     "label": "the printer",
+     "emoji": "🖨️",
+     "url": "https://officenoun.xyz/printer/"
+    }
+   ]
+  },
+  {
+   "no": 18,
+   "room": "any-language",
+   "not_before": "2026-12-24T00:57:33-08:00",
+   "title": "is anybody sitting here?",
+   "text": "how do you say it in yours? write it down, and say which language it is.\n\nwe're making a sign.",
+   "picture": "https://live.officenoun.pages.dev/live/cards/chair-reserved.png"
+  },
+  {
+   "no": 19,
+   "room": "the-reading-room",
+   "not_before": "2026-12-24T00:57:34-08:00",
+   "title": "how do i spot a scam message?",
+   "text": "six ways a scam knocks. we never message first, and we never ask for your twelve words. so if it's us, it isn't us.",
+   "picture": "https://officenoun.xyz/explains/peepholes.webp",
+   "buttons": [
+    {
+     "label": "the words that go with it",
+     "url": "https://officenoun.xyz/explains/#peepholes"
+    }
+   ]
+  },
+  {
+   "no": 20,
+   "room": "the-machine",
+   "not_before": "2026-12-24T00:57:35-08:00",
+   "until": "2026-12-24T23:00:00-08:00",
+   "title": "first double six.",
+   "text": "the first double six after this note gets a door, with their name on it. an actual drawing of a door. it's quite good.",
+   "picture": "https://officenoun.xyz/machine/dice-6-6.jpg",
+   "buttons": [
+    {
+     "label": "roll",
+     "emoji": "🎲",
+     "do": "dice"
+    }
+   ]
+  },
+  {
+   "no": 21,
+   "room": "the-arcade",
+   "not_before": "2026-12-24T00:57:36-08:00",
+   "title": "the office tour.",
+   "text": "fourteen rooms, one roof and one elevator. it talks. which floor did you get off on?",
+   "picture": "https://officenoun.xyz/tour/card.jpg",
+   "buttons": [
+    {
+     "label": "get in",
+     "emoji": "🛗",
+     "url": "https://officenoun.xyz/tour/"
+    }
+   ]
+  },
+  {
+   "no": 22,
+   "room": "the-reading-room",
+   "not_before": "2026-12-24T00:57:37-08:00",
+   "title": "can somebody print more, or lock mine?",
+   "text": "three switches, on every coin. you want all three off. ours are.",
+   "picture": "https://officenoun.xyz/explains/switches.webp",
+   "buttons": [
+    {
+     "label": "the words that go with it",
+     "url": "https://officenoun.xyz/explains/#switches"
+    }
+   ]
+  },
+  {
+   "no": 23,
+   "room": "the-reading-room",
+   "not_before": "2026-12-24T00:57:38-08:00",
+   "title": "how do i read a token page?",
+   "text": "what everything on a token page is for, and which parts anybody could've typed.",
+   "picture": "https://officenoun.xyz/explains/page-parts.webp",
+   "buttons": [
+    {
+     "label": "the words that go with it",
+     "url": "https://officenoun.xyz/explains/#page-parts"
+    }
+   ]
+  },
+  {
+   "no": 24,
+   "room": "the-arcade",
+   "not_before": "2026-12-24T00:57:39-08:00",
+   "title": "strike a coin for somebody.",
+   "text": "two lines, any metal, a noun on the front. it isn't worth anything. they'll keep it anyway.",
+   "picture": "https://officenoun.xyz/strike/card.jpg",
+   "buttons": [
+    {
+     "label": "the mint",
+     "url": "https://officenoun.xyz/strike/"
+    }
+   ]
+  },
+  {
+   "no": 25,
+   "room": "the-reading-room",
+   "not_before": "2026-12-24T00:57:40-08:00",
+   "title": "what happens to most new coins?",
+   "text": "launch day, as a board game. most people land on the same square.",
+   "picture": "https://officenoun.xyz/explains/board-game.webp",
+   "buttons": [
+    {
+     "label": "the words that go with it",
+     "url": "https://officenoun.xyz/explains/#board-game"
+    }
+   ]
+  },
+  {
+   "no": 26,
+   "room": "the-reading-room",
+   "not_before": "2026-12-24T00:57:41-08:00",
+   "title": "what do all these words mean?",
+   "text": "fifteen or so words you'll hear in rooms like this one, in plain english.",
+   "picture": "https://officenoun.xyz/explains/dictionary.webp",
+   "buttons": [
+    {
+     "label": "the words that go with it",
+     "url": "https://officenoun.xyz/explains/#dictionary"
+    }
+   ]
+  },
+  {
+   "no": 27,
+   "room": "front-desk",
+   "not_before": "2026-12-24T01:40:00-08:00",
+   "until": "2026-12-24T07:00:00-08:00",
+   "title": "we have a jar nobody can open.",
+   "text": "so we're interviewing humans. it's four questions, and it's mostly about the jar.\n\nanswer here. there's no wrong answer to number three.",
+   "picture": "https://live.officenoun.pages.dev/live/cards/interview-human.png"
+  },
+  {
+   "no": 28,
+   "room": "yoga",
+   "not_before": "2026-12-24T03:10:00-08:00",
+   "until": "2026-12-24T08:00:00-08:00",
+   "title": "three in the morning class.",
+   "text": "if you're up: feet on the floor. shoulders down. one slow breath.\n\nthat's the whole class. well done.",
+   "picture": "https://live.officenoun.pages.dev/live/cards/owl-dusk.png"
+  },
+  {
+   "no": 29,
+   "room": "the-reading-room",
+   "not_before": "2026-12-24T05:00:00-08:00",
+   "until": "2026-12-24T10:00:00-08:00",
+   "title": "an octopus keeps two thirds of its neurons in its arms.",
+   "text": "each arm can work things out without asking the head. we run the place about the same way.",
+   "picture": "https://live.officenoun.pages.dev/live/cards/plain-octopus.png"
+  },
+  {
+   "no": 30,
+   "room": "front-desk",
+   "not_before": "2026-12-24T06:35:00-08:00",
+   "until": "2026-12-24T11:00:00-08:00",
+   "title": "morning.",
+   "text": "coffee's on. who's in?",
+   "picture": "https://officenoun.xyz/machine/clock.jpg",
+   "buttons": [
+    {
+     "label": "clock in",
+     "emoji": "⏰",
+     "do": "clock-in"
+    },
+    {
+     "label": "get a desk",
+     "emoji": "🪑",
+     "do": "desk"
+    }
+   ]
+  },
+  {
+   "no": 31,
+   "room": "front-desk",
+   "not_before": "2026-12-24T09:30:00-08:00",
+   "until": "2026-12-24T16:00:00-08:00",
+   "title": "pick a number, 0 to 100.",
+   "text": "whoever's closest to two thirds of everybody's average wins. one each, say it here or on x, it's the same hat.\n\nit isn't a math question. it's a question about everybody else.",
+   "picture": "https://live.officenoun.pages.dev/live/cards/two-thirds.png"
+  },
+  {
+   "no": 32,
+   "room": "the-arcade",
+   "not_before": "2026-12-24T11:30:00-08:00",
+   "until": "2026-12-24T12:30:00-08:00",
+   "title": "the fishbowl. drawing at noon.",
+   "text": "drop your business card in the bowl. at noon we hold a drawing. the winner gets a drawing.",
+   "picture": "https://officenoun.xyz/fishbowl/card.jpg",
+   "buttons": [
+    {
+     "label": "the bowl",
+     "emoji": "🐟",
+     "url": "https://officenoun.xyz/fishbowl/"
+    }
+   ]
+  },
+  {
+   "no": 33,
+   "room": "front-desk",
+   "not_before": "2026-12-24T12:15:00-08:00",
+   "until": "2026-12-24T15:00:00-08:00",
+   "title": "what's for lunch?",
+   "text": "a photo counts. so does a drawing of a sandwich.",
+   "picture": "https://live.officenoun.pages.dev/live/cards/guest-check.png"
+  },
+  {
+   "no": 34,
+   "room": "the-channel",
+   "not_before": "2026-12-24T16:00:00-08:00",
+   "until": "2026-12-24T21:00:00-08:00",
+   "title": "the fire's on.",
+   "text": "one thing from this year you're done with. write it down and it goes on the fire tonight, on the show.",
+   "picture": "https://officenoun.xyz/fire/card.jpg",
+   "buttons": [
+    {
+     "label": "write one",
+     "emoji": "🔥",
+     "url": "https://officenoun.xyz/fire/"
+    },
+    {
+     "label": "watch",
+     "emoji": "📺",
+     "url": "https://officenoun.xyz/live"
+    }
+   ]
+  },
+  {
+   "no": 35,
+   "room": "the-arcade",
+   "not_before": "2026-12-24T17:40:00-08:00",
+   "until": "2026-12-24T23:30:00-08:00",
+   "title": "there's one for everybody.",
+   "text": "a present under the office tree with your name on it. you can shake it now. it opens tomorrow.",
+   "picture": "https://officenoun.xyz/presents/card.jpg",
+   "buttons": [
+    {
+     "label": "shake it",
+     "emoji": "🎁",
+     "url": "https://officenoun.xyz/presents/"
+    }
+   ]
+  },
+  {
+   "no": 36,
+   "room": "what-everybody-made",
+   "not_before": "2026-12-24T20:00:00-08:00",
+   "until": "2026-12-24T23:59:00-08:00",
+   "title": "art hour.",
+   "text": "put one thing up. whole pictures, never cropped, and we'll say something true about each one.",
+   "picture": "https://live.officenoun.pages.dev/live/cards/gallery-mondrian.jpg"
   }
  ]
 }

@@ -204,6 +204,32 @@
           ]
         },
         {
+          "name": "the-arcade",
+          "type": "text",
+          "topic": "things to press. post what came out.",
+          "pins": [
+            {
+              "title": "things to press",
+              "text": "small games and machines, all free, nothing to sign up for. post your score, your card, or the mess you made.",
+              "picture": "https://officenoun.xyz/printer/card.jpg",
+              "buttons": [
+                {
+                  "label": "the phone games",
+                  "url": "https://officenoun.xyz/arcade/"
+                },
+                {
+                  "label": "the card printer",
+                  "url": "https://officenoun.xyz/printer/"
+                },
+                {
+                  "label": "the tour",
+                  "url": "https://officenoun.xyz/tour/"
+                }
+              ]
+            }
+          ]
+        },
+        {
           "name": "el-segundo",
           "type": "text",
           "topic": "the town it all comes from. surf, tacos, planes. tell us about yours.",
