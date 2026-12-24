@@ -48,7 +48,7 @@ test("the built page reads right without javascript, and nothing private gets in
   assert.doesNotMatch(json, /@|0x[0-9a-f]{40}|[1-9A-HJ-NP-Za-km-z]{32,}|balance|wallet|"tx"|"who"/i);
   assert.equal(R.nameOf("@somehandle"), "somebody"); assert.equal(R.nameOf("8eR2JE36nE1J4DDYJugm5yCE4nxEtkfkoS5eCmcg8UKu"), "somebody");
   assert.doesNotMatch(html, /\{\{[A-Z]+\}\}/);
-  for (const s of [R.waitingLine(data.waiting), `<b id="next">${data.next}</b>`, `${data.replies.written}</span> written.`, "we never message you first", "they promise nothing", "2135829870655705510", "/special/", `/receipts/${data.served}/`]) assert.ok(html.includes(s), s);
+  for (const s of [R.waitingLine(data.waiting), `<b id="next">${data.next}</b>`, `${data.replies.written}</span> written.`, "we never message you first", "they promise nothing", "2135911134934847601", "/special/", `/receipts/${data.served}/`]) assert.ok(html.includes(s), s);
   assert.doesNotMatch(html, /[—!]\s|\bbuy\b|\binvest/i);
   assert.ok(statSync(path.join(root, "public/counter/card.jpg")).size < 250000);
   assert.match(read("src/index.template.html"), /\/counter\/">/);
