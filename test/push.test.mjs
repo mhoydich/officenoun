@@ -4,12 +4,13 @@ import { readFileSync, writeFileSync, mkdtempSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import reels from "../live-lib/window/reels.js";
+import reels from "../live-lib/window/reels-youtube.js";
+import ours from "../live-lib/window/reels.js";
 import schedule, { END } from "../live-lib/window/schedule.js";
 import { START, at } from "../live-lib/channel.js";
 import { when } from "../live-lib/programme.js";
 import { DOOR, LEAD, PER, choose, cuts, fileName, isKey, list, push } from "../live-lib/push.js";
-const unit = Object.values(reels)[0], file = (v, p) => new Uint8Array(readFileSync(new URL("../public/live/w/" + v + "/" + String(p).padStart(3, "0") + ".ts", import.meta.url)));
+const unit = Object.values(reels)[0], file = (v, p) => new Uint8Array(readFileSync(new URL("../public/live/wy/" + v + "/" + String(p).padStart(3, "0") + ".ts", import.meta.url)));
 const pid = (b, o) => ((b[o + 1] & 31) << 8) | b[o + 2];
 
 /* a pretend youtube with a pretend clock */
@@ -27,6 +28,10 @@ test("every reel can be cut into eight, each starting with its tables and a keyf
     }
     assert.equal(c.at(-1).to, b.length);
   }
+});
+test("youtube gets its own copy of every reel, the one with a link where the coin's address is", () => {
+  assert.deepEqual(Object.keys(reels).sort(), Object.keys(ours).sort()); for (const k of Object.keys(ours)) { const { cc: a, ...x } = ours[k], { cc: b, ...y } = reels[k]; assert.deepEqual(y, x); assert.deepEqual([b[0], b[17], b[4096]], [a[0], a[17], a[4096]]); }
+  const f = readFileSync(new URL("../functions/live/push.js", import.meta.url), "utf8"); assert.match(f, /window\/reels-youtube\.js/); assert.match(f, /"\/live\/wy\/" \+ v/); assert.doesNotMatch(f, /\/live\/w\/|8eR2JE/);
 });
 test("it's sent at the pace it's watched, twenty seconds early, each file and then the list with it on", async () => {
   const w = door(), n = at(when("2026-12-24", "16:48"), unit); w.clock = START + n * 30 - LEAD;
