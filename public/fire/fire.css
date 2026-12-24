@@ -1,0 +1,91 @@
+@font-face { font-family: "Jost"; font-weight: 500; font-display: swap; src: url("../lights/jost-latin-500-normal.woff2") format("woff2"); }
+@font-face { font-family: "Jost"; font-weight: 700; font-display: swap; src: url("../lights/jost-latin-700-normal.woff2") format("woff2"); }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+[hidden] { display: none !important; }
+html { background: #0b1533; color: #ffeecb; font: 500 16px/1.35 Jost, Futura, system-ui, sans-serif; }
+a { color: #ffeecb; }
+.top { display: flex; gap: 8px; }
+.top a, .top button { font: 700 16px/1.2 Jost, Futura, system-ui, sans-serif; color: #ffeecb; background: rgba(11, 21, 51, .85); border: 0; border-radius: 6px; padding: 7px 10px; min-height: 34px; text-decoration: none; cursor: pointer; }
+:focus-visible { outline: 3px solid #8fb4ff; outline-offset: 2px; }
+.unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+/* without JavaScript: the room as a picture, and when it's on */
+html:not(.js) #room, html:not(.js) #panel, html:not(.js) #sound { display: none; }
+.still img { display: block; width: 100%; height: auto; max-height: 82vh; object-fit: cover; }
+.nojs { font-size: 20px; text-align: center; padding: 18px; }
+html:not(.js) .top { justify-content: center; padding: 6px; }
+
+.js, .js body { height: 100%; overflow: hidden; }
+#room { position: fixed; top: 0; left: 0; width: 100%; height: 100vh; height: 100lvh; display: block; }
+/* held upright, these sit on the chimney, where there's nothing */
+.js .top { position: fixed; top: max(24px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); flex-direction: column; align-items: center; gap: 6px; white-space: nowrap; }
+.js body.wide .top { top: auto; bottom: 14px; left: 14px; transform: none; flex-direction: column; align-items: flex-start; }
+body[data-state="burning"] .top { visibility: hidden; }
+
+#panel { position: fixed; left: 0; right: 0; bottom: 0; max-height: 100%; overflow: auto; padding: 12px 14px max(12px, env(safe-area-inset-bottom)); background: #0b1533; border-top: 2px solid #2a355f; }
+.stack { display: grid; max-width: 640px; margin: 0 auto; }
+.stack > * { grid-area: 1 / 1; }
+form { display: grid; gap: 8px; align-content: start; position: relative; }
+h1 { font-size: 18px; line-height: 1.25; }
+#channel { color: #ffb81f; }
+.row { display: grid; gap: 8px; }
+input { width: 100%; min-width: 0; font: inherit; font-size: 18px; color: #13204d; background: #fbf8f0; border: 2px solid #fbf8f0; border-radius: 8px; padding: 8px 11px; }
+input[aria-invalid="true"] { border-color: #ff9fb0; }
+input::placeholder { color: #5d668a; }
+#told { color: #ff9fb0; font-weight: 700; }
+#told:empty { position: absolute; width: 1px; height: 1px; overflow: hidden; }
+.ways { display: grid; gap: 8px; }
+.way { display: grid; grid-template-columns: minmax(0, 10.5rem) minmax(0, 1fr); gap: 10px; align-items: center; }
+#air-why, .way p { color: #c9d2f0; }
+button { font: 700 17px/1.2 Jost, Futura, system-ui, sans-serif; min-height: 48px; border-radius: 8px; border: 2px solid #ffb81f; background: #ffb81f; color: #13204d; cursor: pointer; padding: 6px 8px; }
+
+/* gone: it takes the box's place, so nothing jumps */
+.after { display: grid; gap: 16px; align-content: center; text-align: center; visibility: hidden; position: relative; pointer-events: none; }
+.after > * { pointer-events: auto; }
+.after h2 { font-size: 44px; line-height: 1; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+body[data-state="gone"] .after { visibility: visible; }
+body[data-state="gone"] form > :not(#told) { visibility: hidden; }
+/* what's said afterwards goes in the empty space above "gone.", so the box doesn't grow over anybody */
+body[data-state="gone"] #told:not(:empty) { position: absolute; top: 0; left: 0; right: 0; width: auto; height: auto; color: #ffeecb; text-align: center; visibility: visible; }
+body[data-state="burning"] button { opacity: .55; }
+
+/* the careful one. the room dims, and nothing else happens */
+#careful { display: none; max-width: 620px; margin: 0 auto; padding: 8px 0; font-size: 19px; line-height: 1.45; }
+#careful p { margin-bottom: 14px; }
+#careful a { font-weight: 700; text-underline-offset: 3px; display: inline-block; padding: 2px 0; }
+#careful button { background: none; color: #ffeecb; border-color: #5d6ba8; font-weight: 500; font-size: 16px; padding: 6px 16px; }
+body[data-state="careful"] #careful { display: block; }
+body[data-state="careful"] .stack { display: none; }
+body[data-state="careful"] #room { filter: brightness(.45) saturate(.7); }
+body[data-state="careful"] #sound { display: none; }
+
+@media (max-width: 420px) and (max-height: 700px) {
+  h1 { font-size: 16px; }
+  form, .ways { gap: 6px; }
+  .row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px; }
+  input { font-size: 16px; padding: 7px 9px; }
+  button { min-height: 44px; font-size: 16px; }
+  .way { grid-template-columns: minmax(0, 10rem) minmax(0, 1fr); gap: 8px; }
+  #panel { padding: 8px 10px; }
+}
+@media (min-width: 800px) and (min-aspect-ratio: 21/20) {
+  #panel { left: 50%; right: auto; transform: translateX(-50%); width: min(880px, calc(100% - 28px)); bottom: 12px; border: 2px solid #2a355f; border-radius: 12px; }
+  .stack { max-width: none; }
+  .row { grid-template-columns: minmax(0, 1fr) 240px; }
+  .ways { grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); column-gap: 18px; align-items: end; }
+  #air-why { grid-column: 2; grid-row: 1; }
+  .way { grid-row: 2; }
+  .ways > .way:first-child { grid-column: 1; }
+  #air-row { grid-column: 2; }
+  .way { grid-template-columns: minmax(0, 11rem) minmax(0, 1fr); }
+  .ways:has(#air-row[hidden]) { grid-template-columns: 1fr; }
+}
+/* a short wide screen: a lower box, so the room can be drawn a size up */
+@media (min-width: 800px) and (min-aspect-ratio: 21/20) and (max-height: 780px) {
+  #panel { padding-top: 8px; padding-bottom: 8px; }
+  form, .ways { row-gap: 5px; }
+  h1 { font-size: 16px; }
+  input { font-size: 16px; padding: 4px 10px; }
+  button { min-height: 40px; font-size: 16px; }
+}

@@ -1,0 +1,11 @@
+{
+ "papers": [
+  { "words": "rounding", "name": "calculator" },
+  { "words": "quick calls", "name": "cordlessphone" },
+  { "words": "low tide", "name": "whale" },
+  { "words": "the budget, version nine", "name": "piggybank" },
+  { "words": "being on hold", "name": "microwave" },
+  { "words": "the word circle back", "name": "chain" },
+  { "words": "monday, the second one", "name": "calendar" }
+ ]
+}
