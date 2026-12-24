@@ -4,12 +4,23 @@
 # (mhoydich/pointcast, functions/_lib/x-desk.mjs): approved lines from data/replies.json on main, one a run,
 # at least 90 seconds apart, so many a day and no more, and nobody in data/replies-stop.json.
 # To stop it: set "paused": true in data/replies.json.
+#
+# GitHub's timer turned out to be a few hours late most days, so a new line in data/replies.json starts a run too,
+# and a run keeps knocking until nobody's been waiting for a quarter of an hour. By hand, "minutes" keeps it up longer,
+# for answers that are held until a certain time.
 name: One reply at a time
 
 on:
+  push:
+    branches: [main]
+    paths: [data/replies.json]
   schedule:
     - cron: "3-59/5 * * * *" # every five minutes, all night too: it's the evening for half the people who write in
   workflow_dispatch:
+    inputs:
+      minutes:
+        description: keep knocking for at least this many minutes (up to 340)
+        default: "0"
 
 permissions: {}
 
@@ -19,13 +30,18 @@ concurrency:
 jobs:
   knock:
     runs-on: ubuntu-latest
-    timeout-minutes: 6
+    timeout-minutes: 355
     steps:
-      - name: Knock twice
+      - name: Knock until nobody's waiting
+        env:
+          MINUTES: ${{ inputs.minutes || '0' }}
         run: |
-          for i in 1 2; do
-            curl -sS -m 90 https://pointcast.xyz/api/x-desk/run || true
-            echo
-            [ "$i" = 1 ] && sleep 130
+          case "$MINUTES" in ''|*[!0-9]*) MINUTES=0 ;; esac
+          until=$(( $(date +%s) + MINUTES * 60 )); quiet=0
+          for i in $(seq 1 200); do
+            said=$(curl -sS -m 90 https://pointcast.xyz/api/x-desk/run | tr -d '\n' || true); echo "$said"
+            case "$said" in *nothing_waiting*) quiet=$((quiet + 1)) ;; *) quiet=0 ;; esac
+            if [ "$quiet" -ge 10 ] && [ "$(date +%s)" -ge "$until" ]; then break; fi
+            sleep 100
           done
           exit 0
