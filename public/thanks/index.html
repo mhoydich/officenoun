@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Thank-you notes · Office Noun</title>
+<meta name="description" content="Say who it's to, what they gave you and who it's from. The office writes it, on a card you can send.">
+<link rel="canonical" href="https://officenoun.xyz/thanks/">
+<meta property="og:title" content="thank-you notes.">
+<meta property="og:description" content="you say who and what. the office writes it.">
+<meta property="og:image" content="https://officenoun.xyz/thanks/card.jpg">
+<meta property="og:image:alt" content="A card on a striped envelope lining: dear mum, thank you for the candle. Beside it: thank-you notes.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#fbf8f0">
+<link rel="stylesheet" href="thanks.css">
+</head>
+<body>
+<header class="bar"><a href="/">office noun</a><button type="button" id="lang" hidden></button></header>
+<main>
+  <div class="app">
+    <div class="stand"><canvas id="card" width="1080" height="1350" role="img" aria-label="a card: thank you for the scarf. i've told people about it."></canvas></div>
+    <div class="side">
+      <h1 id="title">thank-you notes.</h1>
+      <form id="f" novalidate>
+        <label for="to" id="l-to">who's it to?</label>
+        <input id="to" maxlength="40" placeholder="who's it to?" autocomplete="off" autocapitalize="off" spellcheck="false">
+        <label for="gift" id="l-gift">what did they give you?</label>
+        <input id="gift" maxlength="100" placeholder="what did they give you?" autocomplete="off" autocapitalize="off">
+        <label for="from" id="l-from">who's it from?</label>
+        <input id="from" maxlength="40" placeholder="who's it from?" autocomplete="off" autocapitalize="off" spellcheck="false">
+        <p class="acts"><button type="button" id="another" class="b2">say it another way</button><button type="button" id="send">send it</button></p>
+      </form>
+      <p class="kind"><button type="button" id="mood">no, the other kind</button></p>
+      <p id="told" class="told" role="status"></p>
+    </div>
+  </div>
+  <noscript>
+    <style>.app{display:none}</style>
+    <section class="still">
+      <h2>thank-you notes.</h2>
+      <p>writing one needs javascript. here are three that are finished.</p>
+      <ul>
+        <li><img src="note-1.jpg" width="720" height="900" alt="a card. dear mum, thank you for the candle. you thought about me in a shop, and that's the part i'm keeping. love, kale."></li>
+        <li><img src="note-2.jpg" width="720" height="900" alt="a card. dear uncle ray, thank you for the socks. i've put them where i can see them. from bo."></li>
+        <li><img src="note-3.jpg" width="720" height="900" alt="a card. dear grandad, thank you for all of it. i noticed. i always do. love, june."></li>
+      </ul>
+    </section>
+  </noscript>
+</main>
+<footer><p id="stays">nothing you write leaves your phone.</p><p id="more">you can send more than one.</p><p class="small"><a href="/">the office</a> <a href="../presents/">presents</a> <span>cc0. official Nouns art, not affiliated with Nouns DAO.</span></p></footer>
+<script src="../billion/data.js" defer></script><script type="module" src="desk.js"></script>
+</body>
+</html>
