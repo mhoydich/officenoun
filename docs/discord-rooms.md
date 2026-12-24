@@ -40,3 +40,8 @@ Run **Read the rooms**, with `after` set to the last reading's `newest`, or empt
 Up to 200 messages a room, no bots, no threads. What's read isn't kept: the repo stores none of it, the log holds only
 the sealed copy, and the opened one shouldn't be saved or committed. If it says to turn on message content intent, that's
 on the bot's page in Discord's developer portal, under **Bot**.
+
+## take something down
+
+Run **Tidy the rooms** with `ROOM/MESSAGE_ID`, a space between each. It's for scams, spam, and secret words somebody
+posted by mistake. Ordinary disagreement stays up.

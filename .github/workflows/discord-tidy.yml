@@ -1,0 +1,30 @@
+# Takes messages down from the office's rooms. By hand only. See docs/discord-rooms.md.
+name: Tidy the rooms
+
+on:
+  workflow_dispatch:
+    inputs:
+      down:
+        description: ROOM/MESSAGE_ID, with a space between each
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  tidy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Take them down
+        env:
+          # through the environment, never pasted into the shell line
+          DOWN: ${{ inputs.down }}
+          DISCORD_TOKEN: ${{ secrets.DISCORD_TOKEN }}
+          DISCORD_GUILD_ID: ${{ secrets.DISCORD_GUILD_ID }}
+        run: node scripts/discord-tidy.mjs
