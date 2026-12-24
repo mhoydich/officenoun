@@ -1,6 +1,6 @@
 {
  "paused": false,
- "next": 46,
+ "next": 47,
  "items": [
   {
    "no": 1,
@@ -483,6 +483,15 @@
    "room": "general",
    "reply_to": "1585711333519925291",
    "text": "happy thursday. it’s quiet in here, so we’ve been decorating. there’s a tree up now with everything from the last couple of days hanging on it, and it rings if you poke it: <https://officenoun.xyz/tree>\n\nthe sun goes down in the window at 4:49. then it’s cows."
+  },
+  {
+   "no": 46,
+   "room": "general",
+   "not_before": "2026-12-24T13:00:00-08:00",
+   "until": "2026-12-25T06:00:00-08:00",
+   "title": "there's a paper chain up",
+   "text": "say something small and it gets glued to the strip before it. if anybody changes a word later, everything after it comes loose, so nobody can.\n\nthat's a blockchain, and it's the paper kind. there's no coin in it: <https://officenoun.xyz/paper-chain>",
+   "picture": "https://officenoun.xyz/punched/paper-chain.jpg"
   }
  ]
 }
