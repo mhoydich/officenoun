@@ -118,7 +118,7 @@ test("the build puts the read ones by the page, and stops mentioning the channel
 });
 test("the page says what it should", async () => {
   const page = await readFile(new URL("../public/fire/index.html", import.meta.url), "utf8");
-  for (const s of ["one thing from this year you're done with.", ">burn it<", ">burn it on the air<", "stays here, with you.", "we read it first. then somebody walks it over, on the channel.",
-    "your name, if you put one, and those words. nothing else.", "we're not going to burn that one.", 'href="tel:988"', 'href="sms:988"', 'href="https://findahelpline.com"', "back to the fire"]) assert.ok(page.includes(s), s);
+  for (const s of ["one thing from this year you're done with.", ">burn it<", ">burn it on the air<", "stays here, with you.", "we read it first. then it goes on the channel.",
+    "anybody can see it: your name, if you put one, and those words.", "we're not going to burn that one.", 'href="tel:988"', 'href="sms:988"', 'href="https://findahelpline.com"', "back to the fire"]) assert.ok(page.includes(s), s);
   assert.doesNotMatch(page, /<input[^>]* name=/, "with no script, nothing typed can end up in an address");
 });
