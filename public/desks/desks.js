@@ -277,6 +277,7 @@
   }
   addEventListener("hashchange", route); resize(); label();
   fetch("kept.json").then((r) => r.json()).then((d) => { kept = d.kept || {}; keptN = Object.keys(kept).length; }).catch(() => {}).finally(() => { counts(); label(); route(); });
-  const beat = () => { if (me && !document.hidden) call("", { do: "in", n: me.n, key: me.key }); }; setTimeout(beat, 4000); setInterval(beat, 240000); setInterval(() => { if (document.hidden || go_ || fly) return; if (view === "floor") load(floor, true); else counts(); }, 21000);
+  const beat = () => { if (me && !document.hidden) call("", { do: "in", n: me.n, key: me.key }); }; setTimeout(beat, 4000); setInterval(beat, 240000); let last = Date.now(), due = last + 30000; for (const e of ["pointerdown", "keydown", "wheel"]) addEventListener(e, () => { if (Date.now() - last > 120000) due = 0; last = Date.now(); }, { passive: true });
+  setInterval(() => { if (document.hidden || go_ || fly || Date.now() < due) return; due = Date.now() + (Date.now() - last < 120000 ? 30000 : 150000); if (view === "floor") load(floor, true); else counts(); }, 5000); // often while somebody's looking around, now and then once they've stopped
   window.desks = { visit, inside, outside, cam, draw: redraw }; // for the film
 })();
