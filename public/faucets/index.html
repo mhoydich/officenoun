@@ -1,98 +1,137 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#d5d7e1">
-  <meta name="description" content="supreme one · november. five supreme office nouns on solana, each a faucet: one token a day to any solana address. the tap is resting. sign up with phantom or paste an address. cc0.">
-  <title>office noun faucets · supreme one</title>
-  <link rel="canonical" href="https://officenoun.xyz/faucets/">
-  <meta property="og:title" content="office noun faucets · supreme one">
-  <meta property="og:description" content="five supreme office nouns on solana. one a day, to any address. the tap is resting.">
-  <meta property="og:url" content="https://officenoun.xyz/faucets/">
-  <link rel="icon" href="./nouns/mug.svg" type="image/svg+xml">
-  <link rel="alternate" type="application/json" href="./faucets.json" title="faucets as data">
-  <link rel="stylesheet" href="./styles.css">
-  <script src="./app.js" defer></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>The faucets · Office Noun</title>
+<meta name="description" content="Three taps are running: Solana, Tezos and Ethereum. Put an address in and something small comes out. Free, one each, nothing to connect.">
+<meta property="og:title" content="the faucets.">
+<meta property="og:description" content="three of them are running. put an address in and something small comes out. free, one each, nothing to connect.">
+<meta property="og:image" content="https://officenoun.xyz/faucets/card.jpg">
+<meta property="og:image:alt" content="Three taps on a tiled wall. One drips coins, one drips a picture, one drips the word hello.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#79d3bd">
+<link rel="icon" href="plumber.png">
+<link rel="alternate" type="application/json" href="faucets.json">
+<style>
+@font-face{font-family:Jost;src:url(/lights/jost-latin-500-normal.woff2);font-weight:500;font-display:swap}
+@font-face{font-family:Jost;src:url(/lights/jost-latin-700-normal.woff2);font-weight:700;font-display:swap}
+@font-face{font-family:Plex;src:url(/certificates/plex-mono.woff2);font-display:swap}
+*{box-sizing:border-box}
+html{background:#0b1533;color:#0b1533;font:500 1.15rem/1.45 Jost,system-ui,sans-serif;-webkit-text-size-adjust:100%}
+body{margin:0}
+.w{max-width:72rem;margin:auto;padding:0 1.4rem}
+.wall{background-color:#79d3bd;background-image:linear-gradient(#6cc6b0 2px,transparent 2px),linear-gradient(90deg,#6cc6b0 2px,transparent 2px);background-size:56px 56px;padding:1.3rem 0 0}
+.top a{color:inherit;font-weight:700;text-decoration:none}
+h1{font-size:clamp(3.6rem,11vw,7.4rem);line-height:.86;letter-spacing:-.05em;margin:2rem 0 1rem}
+.lead{font-size:1.45rem;line-height:1.3;max-width:34rem;margin:0 0 1.5rem;text-wrap:pretty}
+form{display:flex;gap:.6rem;max-width:46rem;flex-wrap:wrap}
+label{flex:1 0 100%;font-weight:700}
+input{flex:1 1 18rem;min-width:0;font:500 1.1rem/1 Plex,ui-monospace,monospace;padding:1.05rem 1rem;border:3px solid #0b1533;border-radius:0;background:#fff;color:#0b1533}
+button{font:700 1.35rem/1 Jost,system-ui,sans-serif;padding:1rem 1.5rem 1.1rem;border:0;background:#0b1533;color:#ffeecb;cursor:pointer}
+button:hover{background:#c92c12}
+:focus-visible{outline:4px solid #ffb81f;outline-offset:3px}
+#msg{flex:1 0 100%;min-height:1.5em;margin:0;font-weight:700}
+.taps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 2rem;margin:0;padding:0;list-style:none}
+.tap{position:relative;padding-bottom:0}
+.wall{overflow:hidden}.wall .taps{margin-top:3.6rem}
+.tap svg{display:block;width:100%;height:auto;overflow:visible}
+.floor{background:#13204d;color:#ffeecb;border-top:10px solid #0b1533;padding:1.8rem 0 3rem}
+.floor .taps>li{padding-top:.2rem}
+h2{font-size:1.9rem;line-height:1.05;letter-spacing:-.02em;margin:0 0 .5rem}
+.floor p{margin:0 0 .7rem;text-wrap:pretty}
+.n{color:#ffb81f;font-weight:700}
+.floor a,.more a{color:inherit;text-underline-offset:.18em}
+.more{background:#ffeecb;padding:3rem 0 3.4rem}
+.two{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:2rem 4rem}
+.more p{max-width:34rem;margin:0 0 1rem;text-wrap:pretty}
+.old{list-style:none;margin:0;padding:0;border-top:3px solid #0b1533}
+.old li{display:grid;grid-template-columns:8.5rem minmax(0,1fr) auto;gap:.2rem 1rem;padding:.55rem 0;border-bottom:1px solid #d3bd8d;align-items:baseline}
+.old b{font:500 .98rem/1.3 Plex,ui-monospace,monospace}
+.old span{color:#55609a}
+.old i{font-style:normal;font-variant-numeric:tabular-nums}
+footer{color:#c9d4ff;padding:2rem 0 3rem;font-size:1rem}
+footer a{color:inherit}
+.who{display:flex;gap:1rem;align-items:center;margin-top:1.4rem}
+.who img{width:96px;height:96px;image-rendering:pixelated;flex:none}
+.d{animation:fall 2.6s cubic-bezier(.55,0,.9,.55) infinite;opacity:0}
+.d2{animation-delay:.87s}.d3{animation-delay:1.73s}
+.t2 .d{animation-duration:3.8s}.t2 .d2{animation-delay:1.9s}
+.t3 .d{animation-duration:2.2s}.t3 .d2{animation-delay:.73s}.t3 .d3{animation-delay:1.46s}
+@keyframes fall{0%{transform:translateY(0);opacity:0}8%{opacity:1}92%{opacity:1}100%{transform:translateY(212px);opacity:0}}
+.wheel{transform-box:fill-box;transform-origin:center;transition:transform .9s cubic-bezier(.3,1.4,.6,1)}
+[data-k=sol] .t1 .wheel,[data-k=tez] .t2 .wheel,[data-k=eth] .t3 .wheel{transform:rotate(270deg)}
+[data-k=sol] .t2 .d,[data-k=sol] .t3 .d,[data-k=tez] .t1 .d,[data-k=tez] .t3 .d,[data-k=eth] .t1 .d,[data-k=eth] .t2 .d{animation:none}
+[data-k=sol] .t1 .d,[data-k=eth] .t3 .d{animation-duration:1s}[data-k=tez] .t2 .d{animation-duration:1.7s}
+@media (max-width:760px){.taps{grid-template-columns:1fr;gap:0}.wall .taps{display:flex;margin:1.6rem -.6rem 0}.wall .taps>li{flex:1 1 0}.tap svg text{font-size:44px}.floor .taps{gap:1.8rem}.two{grid-template-columns:1fr}.old li{grid-template-columns:minmax(0,1fr) auto}.old span{grid-column:1/-1;grid-row:2}}
+@media (prefers-reduced-motion:reduce){.d{animation:none;opacity:1}.d1{transform:translateY(60px)}.d2{transform:translateY(120px)}.d3{transform:translateY(180px)}.wheel{transition:none}}
+</style>
 </head>
 <body>
-  <main>
-    <header class="mast">
-      <p class="eyebrow"><a href="https://officenoun.xyz">officenoun.xyz</a> · <a href="../market/">market</a> · faucets</p>
-      <p class="kicker">supreme one · november · on solana</p>
-      <h1>the water cooler<br><span>five taps. one a day each.</span></h1>
-      <p class="lede">five supreme office nouns, each a faucet. sign up and every noun you pick drips one token a day to any solana address you name. the tap is resting: it poured once, on november 28, and used up its float. you can still get in line, and your drips are queued until it's refilled. when the water is back, it pours at 00:10 pacific.</p>
-
-      <div class="cooler" aria-label="the five taps">
-        <div class="jug" aria-hidden="true"><i></i></div>
-        <ul class="taps" id="taps">
-          <!-- filled by app.js from faucets.json; a plain list stays for no-js -->
-          <li><a href="#signup">supreme stapler</a></li>
-          <li><a href="#signup">supreme mug</a></li>
-          <li><a href="#signup">supreme clip</a></li>
-          <li><a href="#signup">supreme lamp</a></li>
-          <li><a href="#signup">supreme chair</a></li>
-        </ul>
-        <div class="tray" aria-hidden="true"></div>
-      </div>
-      <p class="hint" id="tapHint">tap a noun to taste the water. (sound only plays when you tap.)</p>
-    </header>
-
-    <section class="panel" id="signup" aria-labelledby="h-signup">
-      <div class="inner">
-        <h2 id="h-signup">sign up for drips</h2>
-        <ol class="steps">
-          <li>
-            <p class="step-h">1 · where should they go</p>
-            <div class="row">
-              <button type="button" id="phantom" class="phantom"><span class="ghost" aria-hidden="true"></span><span id="phantomLabel">connect phantom</span></button>
-              <span class="or">or paste any solana address</span>
-            </div>
-            <label class="sr" for="addr">solana address</label>
-            <input id="addr" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="a solana address, like 8eR2…8UKu">
-            <p class="note" id="addrNote" role="status"></p>
-          </li>
-          <li>
-            <p class="step-h">2 · which taps</p>
-            <div class="pick" id="pick" role="group" aria-label="which nouns"></div>
-          </li>
-          <li>
-            <p class="step-h">3 · sign up</p>
-            <label class="sr" for="who">a name for the line (optional)</label>
-            <input id="who" type="text" maxlength="40" autocomplete="nickname" placeholder="a name for the line (optional)">
-            <label class="check"><input type="checkbox" id="prove"> prove the address is mine with phantom (signs a note, moves nothing)</label>
-            <div class="row"><button type="button" id="go" class="go" data-label="sign up for drips">sign up for drips</button></div>
-            <p class="note strong" id="goNote" role="status" aria-live="polite"></p>
-          </li>
-        </ol>
-        <p class="fine">signing up posts one public line to the loom at <a href="https://pointcast.xyz/loom?to=%23supreme-one#thread" target="_blank" rel="noopener noreferrer">#supreme-one</a>: your nouns, your address and the name you give. anyone can read it. the faucet reads that line to know where drips go. we never hold funds, never see your keys, and connecting phantom only shares your public address.</p>
-      </div>
-    </section>
-
-    <section class="panel alt" aria-labelledby="h-water">
-      <div class="inner">
-        <h2 id="h-water">the tap is resting</h2>
-        <ul class="facts" id="facts">
-          <li><b>one a day</b> per noun you picked, to the address you named, once it's refilled. the faucet then pours at 00:10 pacific and replies in the line with the transaction.</li>
-          <li><b>on solana</b>: one spl token per noun, whole tokens only. the faucet opens your token account on the first drip, so you don't pay anything.</li>
-          <li><b>the mints</b>: token-2022 on solana mainnet, nothing pre-minted, no freeze authority. <span id="mints">stapler 3Grr…jetK · mug 9CRa…Yzusx · clip C723…4hGA · lamp AdmX…PFyb · chair BhLb…MSHKs</span> (full addresses in <a href="./faucets.json">faucets.json</a>).</li>
-          <li><b>for fun</b>: no price, no promises, no roadmap. a drip is a hello from the desk, like everything else here.</li>
-        </ul>
-        <p class="clock">if it were on, the next drip would be in <b id="countdown">—</b></p>
-      </div>
-    </section>
-
-    <section class="panel" aria-labelledby="h-kit">
-      <div class="inner">
-        <h2 id="h-kit">take the kit · cc0</h2>
-        <p class="lede-s">five pixel nouns and the faucet list as data. use them anywhere.</p>
-        <div class="kit" id="kit"></div>
-        <p class="fine"><a href="./faucets.json">faucets.json</a> · art also at <a href="https://pointcast.xyz/supreme-one" target="_blank" rel="noopener noreferrer">pointcast.xyz/supreme-one</a> · "supreme" is the plain word for the highest kind, not a brand.</p>
-      </div>
-    </section>
-  </main>
-  <footer>
-    <a href="https://officenoun.xyz">home</a> · <a href="../market/">market</a> · <a href="../doors/">doors</a> · <a href="../pools/">pools</a> · <a href="https://pointcast.xyz/loom?to=%23supreme-one#thread" target="_blank" rel="noopener noreferrer">the line</a>
-  </footer>
+<div class="wall"><div class="w">
+<p class="top"><a href="https://officenoun.xyz/">office noun</a></p>
+<h1>the faucets.</h1>
+<p class="lead">three of them are running. put an address in and something small comes out. free, one each, and there’s nothing to connect.</p>
+<form id="f" novalidate>
+<label for="a">your address. solana, tezos or ethereum.</label>
+<input id="a" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="200" enterkeyhint="go" placeholder="in your wallet, tap receive and copy it">
+<button>turn it on</button>
+<p id="msg" role="status"></p>
+</form>
+<ul class="taps" aria-hidden="true">
+<li class="tap t1"><svg viewBox="0 0 320 400"><path d="M-900-46h3600v24H-900z" fill="#0b1533"/><g fill="#c92c12"><rect x="146" y="-40" width="28" height="94"/><rect x="134" y="44" width="52" height="60" rx="6"/><path d="M134 64H70v28h64zM70 64q-34 0-34 38v34h30v-30q0-14 14-14z"/><g class="wheel"><circle cx="160" cy="28" r="34" fill="none" stroke="#8f1d0b" stroke-width="12"/><path d="M160-6v68M126 28h68" stroke="#8f1d0b" stroke-width="10"/></g></g><rect x="30" y="132" width="42" height="12" rx="3" fill="#8f1d0b"/><g id="coins"></g><path d="M-10 356h122l-16 44H6z" fill="#0b1533"/><path d="M-10 350h122v12H-10z" fill="#33488f"/></svg></li>
+<li class="tap t2"><svg viewBox="0 0 320 400"><g fill="#33488f"><rect x="146" y="-40" width="28" height="94"/><rect x="134" y="44" width="52" height="60" rx="6"/><path d="M134 64H70v28h64zM70 64q-34 0-34 38v34h30v-30q0-14 14-14z"/><g class="wheel"><circle cx="160" cy="28" r="34" fill="none" stroke="#13204d" stroke-width="12"/><path d="M160-6v68M126 28h68" stroke="#13204d" stroke-width="10"/></g></g><rect x="30" y="132" width="42" height="12" rx="3" fill="#13204d"/><g class="d d1"><rect x="21" y="136" width="60" height="60" fill="#ffb81f"/><image href="plumber.png" x="27" y="142" width="48" height="48" style="image-rendering:pixelated;background:#fff"/></g><g class="d d2"><rect x="21" y="136" width="60" height="60" fill="#ff5f3f"/><image href="nouns/mug.svg" x="27" y="142" width="48" height="48"/></g><path d="M-10 356h122l-16 44H6z" fill="#0b1533"/><path d="M-10 350h122v12H-10z" fill="#33488f"/></svg></li>
+<li class="tap t3"><svg viewBox="0 0 320 400"><g fill="#ffb81f"><rect x="146" y="-40" width="28" height="94"/><rect x="134" y="44" width="52" height="60" rx="6"/><path d="M134 64H70v28h64zM70 64q-34 0-34 38v34h30v-30q0-14 14-14z"/><g class="wheel"><circle cx="160" cy="28" r="34" fill="none" stroke="#c98d1c" stroke-width="12"/><path d="M160-6v68M126 28h68" stroke="#c98d1c" stroke-width="10"/></g></g><rect x="30" y="132" width="42" height="12" rx="3" fill="#c98d1c"/><g font-family="Jost,sans-serif" font-weight="700" font-size="34" text-anchor="middle" fill="#0b1533"><text class="d d1" x="51" y="168">hello</text><text class="d d2" x="51" y="168">hello</text><text class="d d3" x="51" y="168">hello</text></g><path d="M-10 356h122l-16 44H6z" fill="#0b1533"/><path d="M-10 350h122v12H-10z" fill="#33488f"/></svg></li>
+</ul>
+</div></div>
+<div class="floor"><div class="w">
+<ul class="taps">
+<li><h2>solana</h2><p>the holiday special: one office noun, one team moon, a hundred team moo, two cents in dollars and two in sol. it’s usually there inside the hour.</p><p class="n" id="n1"></p></li>
+<li><h2>tezos</h2><p>one whole noun, as a picture. they all have jobs in el segundo. usually by the next morning, with a hundred el segundos after it, carried over by hand.</p><p><a href="/wallet/">there are more on the shelf</a>, free to take.</p></li>
+<li><h2>ethereum</h2><p>250 hello. it’s a coin from 2019 that says hello, and that’s the whole coin. usually inside a minute. we pay the postage.</p><p class="n" id="n3"></p></li>
+</ul>
+</div></div>
+<div class="more"><div class="w two">
+<div>
+<h2>the one rule</h2>
+<p>only ever paste an address. twelve words, a seed or a private key is a password, and nobody should have it, including us. nobody from the office messages you first.</p>
+<h2>what it’s worth</h2>
+<p>next to nothing, on purpose. they’re small things from an office. the coins are memecoins we made ourselves. we hold them, and some of the trading is ours. they promise nothing.</p>
+<h2>resting</h2>
+<p><a href="cooler/">the water cooler</a> has five more taps. it poured once in november and ran dry.</p>
+<div class="who"><img src="plumber.png" alt="A Noun with a fire hydrant for a head" width="96" height="96"><p>she says it’s the washers.</p></div>
+</div>
+<div>
+<h2>not plumbed in yet</h2>
+<p>we made these in 2019 too. each one’s in a wallet of its own, at the back of a drawer. there’s no tap on them, and no date for one.</p>
+<ul class="old">
+<li><b>HOTPOTATO</b><span>hot hot hot pass it on</span><i>22,000</i></li>
+<li><b>SONNET18</b><span>shall i compare thee to a summer’s day</span><i>100,000</i></li>
+<li><b>POTTA</b><span>one potta</span><i>1,000,000</i></li>
+<li><b>DUNKONYOU</b><span>no, no, no, not in my house</span><i>3,289,000</i></li>
+<li><b>2SWIM</b><span>the future of social</span><i>10,000,000</i></li>
+<li><b>FISHCLUB</b><span>all things fishing</span><i>10,000,000</i></li>
+<li><b>ACIDWINE</b><span>good wine, good people</span><i>10,000,000</i></li>
+<li><b>OKBOOMER</b><span>whatever you say</span><i>76,000,000</i></li>
+<li><b>HAMBURGER</b><span>tasty</span><i>1,000,000,000</i></li>
+<li><b>GRATITUDE</b><span>the quality of being thankful</span><i>7,700,000,000</i></li>
+</ul>
+</div>
+</div></div>
+<footer><div class="w">office noun. nouns are cc0. not affiliated with nouns dao. <a href="/links/">all our links</a></div></footer>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)},a=$('a'),msg=$('msg');
+function kind(s){return !s?'':/^(0x)?[0-9a-f]{64}$/i.test(s)||/^[1-9A-HJ-NP-Za-km-z]{80,96}$/.test(s)||/^(edsk|edesk|spsk)/.test(s)||s.split(/\s+/).filter(function(x){return /^[a-z]{3,8}$/i.test(x)}).length>=11?'secret':/^(tz[1-4]|KT1)[1-9A-HJ-NP-Za-km-z]{33}$/.test(s)||/^[\w-]+(\.[\w-]+)*\.tez$/i.test(s)?'tez':/^0x[0-9a-f]{40}$/i.test(s)?'eth':/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(s)?'sol':'bad'}
+var SAY={sol:'solana. that’s the red tap.',tez:'tezos. that’s the blue one.',eth:'ethereum. that’s the yellow one.'};
+function look(){var s=a.value.trim(),k=kind(s);if(k==='secret'){a.value='';document.body.dataset.k='';msg.textContent='stop there. that looks like a private key or a seed phrase, and that’s your password. we’ve cleared the box. don’t paste it anywhere, even here.';return ''}document.body.dataset.k=SAY[k]?k:'';msg.textContent=SAY[k]||'';return k}
+a.addEventListener('input',look);
+$('f').addEventListener('submit',function(e){e.preventDefault();var k=look();if(!k){a.focus();return}if(!SAY[k]){msg.textContent='that doesn’t look like an address. solana’s is 32 to 44 letters and numbers, tezos starts with tz, and ethereum starts with 0x.';a.focus();return}try{sessionStorage.setItem('address',a.value.trim())}catch(x){}location.href='/special/'});
+/* three coins off the first tap */
+var g=document.getElementById('coins'),NS='http://www.w3.org/2000/svg';[1,2,3].forEach(function(i){var q=document.createElementNS(NS,'g');q.setAttribute('class','d d'+i);q.innerHTML='<circle cx="51" cy="160" r="21" fill="#ffb81f"/><circle cx="51" cy="160" r="15" fill="none" stroke="#c98d1c" stroke-width="3"/>';g.appendChild(q)});
+fetch('/counter/counter.json').then(function(r){return r.json()}).then(function(d){if(d.served)$('n1').textContent=Number(d.served).toLocaleString('en-US')+' so far.'}).catch(function(){});
+fetch('https://pointcast.xyz/api/faucet/hello/door').then(function(r){return r.json()}).then(function(d){if(d&&d.ok)$('n3').textContent=d.sent?Number(d.sent).toLocaleString('en-US')+' so far.':'nobody’s had one yet.'}).catch(function(){});
+})();
+</script>
 </body>
 </html>
