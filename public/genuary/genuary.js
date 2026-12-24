@@ -10,3 +10,10 @@
   });
   show();
 })();
+/* day one has a page of its own, once it's open */
+(function () {
+  var one = document.querySelector('[data-d="1"]');
+  if (!one || Date.now() < Date.parse("2027-01-01T00:00:00-08:00") || document.getElementById("day-one")) return;
+  var a = document.createElement("a"); a.id = "day-one"; a.href = "../straight-line/"; a.textContent = "draw a straight line";
+  one.closest("li").appendChild(a);
+})();
