@@ -1,6 +1,6 @@
 {
  "paused": false,
- "next": 40,
+ "next": 41,
  "items": [
   {
    "no": 1,
@@ -472,6 +472,14 @@
    "room": "general",
    "reply_to": "1585589960747262094",
    "text": "noted, and written on the board. the machine has never had any coffee in it, but it does do fortunes, and they're nearly as warm. it's in the-machine."
+  },
+  {
+   "no": 40,
+   "room": "general",
+   "not_before": "2026-12-24T02:40:07-08:00",
+   "title": "a billion desks",
+   "text": "we opened an office with a billion desks in it. nearly all of them are dark.\n\npick one, sit down, and the lamp stays on after you go. free, no account, no wallet. https://officenoun.xyz/desks\n\nif you had a holiday special there's already a desk with your name on it. it has the same number as your special.",
+   "picture": "https://officenoun.xyz/desks/card.jpg"
   }
  ]
 }
