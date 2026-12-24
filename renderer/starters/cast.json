@@ -1,0 +1,18 @@
+{
+ "year": 1931,
+ "opens": "2027-01-01T00:00:00-08:00",
+ "people": [
+  {"name": "the waves", "what": "a book by virginia woolf", "job": "front desk.", "verb": "read", "body": "computerblue", "head": "wave", "glasses": "square-black", "color": "#8fc7e8"},
+  {"name": "the joy of cooking", "what": "a book by irma s. rombauer", "job": "the canteen. finally.", "verb": "read", "body": "red", "head": "chefhat", "glasses": "square-red", "color": "#ffb81f"},
+  {"name": "the good earth", "what": "a book by pearl s. buck", "job": "the desk plant.", "verb": "read", "body": "green", "head": "earth", "glasses": "square-guava", "color": "#79d3bd"},
+  {"name": "as time goes by", "what": "a song by herman hupfeld", "job": "the clock.", "verb": "play", "body": "gold", "head": "watch", "glasses": "square-blue", "color": "#ffeecb"},
+  {"name": "city lights", "what": "a film by charlie chaplin", "job": "turns them off.", "verb": "watch", "body": "grayscale-1", "head": "outlet", "glasses": "square-yellow-saturated", "color": "#33488f"},
+  {"name": "all of me", "what": "a song by gerald marks and seymour simons", "job": "full time.", "verb": "play", "body": "purple", "head": "mirror", "glasses": "square-magenta", "color": "#ff9fb0"},
+  {"name": "up a lazy river", "what": "a song by hoagy carmichael and sidney arodin", "job": "part time.", "verb": "play", "body": "teal", "head": "otter", "glasses": "square-honey", "color": "#79d3bd"},
+  {"name": "dr. jekyll and mr. hyde", "what": "a film by rouben mamoulian", "job": "job share.", "verb": "watch", "body": "redpinkish", "head": "egg", "glasses": "square-red", "second": {"body": "redpinkish", "head": "werewolf", "glasses": "square-red"}, "color": "#fbf8f0"},
+  {"name": "dracula", "what": "a film by tod browning", "job": "won't do mornings.", "verb": "watch", "body": "grayscale-8", "head": "bat", "glasses": "square-red", "color": "#b79bff"},
+  {"name": "frankenstein", "what": "a film by james whale", "job": "it's the doctor's name. he'll tell you.", "verb": "watch", "body": "slimegreen", "head": "brain", "glasses": "square-black", "color": "#ff5f3f"},
+  {"name": "minnie the moocher", "what": "a song by cab calloway and irving mills", "job": "has your stapler.", "verb": "play", "body": "orange", "head": "stapler", "glasses": "square-teal", "color": "#8fb4ff"},
+  {"name": "the public enemy", "what": "a film by william a. wellman", "job": "works with the printer.", "verb": "watch", "body": "darkbrown", "head": "mosquito", "glasses": "square-smoke", "color": "#c92c12"}
+ ]
+}
