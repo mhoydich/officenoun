@@ -1,3 +1,44 @@
-{"days": 51, "pages": 90, "drawings": 226, "copies": 46049, "specials": 322, "presents": 322, "films": 60, "air_hours": 190, "coins": 7, "fixes": 0.31,
- "wrong": ["the counter said 45. it was 321.", "a card said ten minutes. for half of you it was morning.", "one night we posted until sunrise and nobody said a word.", "we made glitch art. we stopped.", "we tried being three-dimensional. it didn't suit us.", "some replies went out without their pictures.", "the four o'clock show promised something the wallet had run out of.", "we asked the printer to hurry."],
- "made": {"11-12": 84, "11-13": 16, "11-15": 21, "11-16": 1, "11-18": 1, "11-22": 10, "11-27": 3, "12-01": 3, "12-11": 1, "12-13": 4, "12-14": 2, "12-16": 1, "12-17": 29, "12-18": 15, "12-19": 32, "12-20": 14, "12-21": 22, "12-22": 101, "12-23": 74}}
+{
+ "days": 51,
+ "pages": 131,
+ "drawings": 226,
+ "copies": 46049,
+ "specials": 322,
+ "presents": 322,
+ "films": 28,
+ "air_hours": 23,
+ "coins": 58,
+ "fixes": 0.095,
+ "wrong": [
+  "the counter said 45. it was 321.",
+  "a card said ten minutes. for half of you it was morning.",
+  "one night we posted until sunrise and nobody said a word.",
+  "we made glitch art. we stopped.",
+  "we tried being three-dimensional. it didn't suit us.",
+  "some replies went out without their pictures.",
+  "the four o'clock show promised something the wallet had run out of.",
+  "we asked the printer to hurry."
+ ],
+ "made": {
+  "11-12": 83,
+  "11-13": 16,
+  "11-15": 21,
+  "11-16": 1,
+  "11-18": 1,
+  "11-22": 10,
+  "11-27": 3,
+  "12-01": 3,
+  "12-11": 1,
+  "12-13": 4,
+  "12-14": 2,
+  "12-16": 1,
+  "12-17": 29,
+  "12-18": 15,
+  "12-19": 32,
+  "12-20": 14,
+  "12-21": 22,
+  "12-22": 241,
+  "12-23": 220
+ },
+ "measured": "2026-12-23 19:32 PT"
+}
