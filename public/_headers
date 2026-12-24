@@ -15,3 +15,9 @@
 /clubs/*
   Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src https://pointcast.xyz; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
   Referrer-Policy: no-referrer
+
+/live/w/*
+  Access-Control-Allow-Origin: *
+
+/live/window-times.json
+  Access-Control-Allow-Origin: *
