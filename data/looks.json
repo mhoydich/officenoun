@@ -50,6 +50,11 @@
    "key": "1224-mh2",
    "query": "from:mhoydich -is:retweet",
    "max": 20
+  },
+  {
+   "key": "1224-hippo",
+   "query": "hippo (from:ABC OR from:GMA OR from:ABCNewsLive OR from:ABCWorldNews) -is:retweet",
+   "max": 10
   }
  ]
 }
