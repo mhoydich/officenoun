@@ -2,6 +2,31 @@
  "paused": false,
  "items": [
   {
+   "id": "1223-busker-athens",
+   "to": "2135963753418023332",
+   "who": "paraxenod",
+   "text": "good morning, christina, and happy birthday. the busker's in your wallet now: no. 40 in town, with a tuba for a head. somebody has to play the song.\n\na hundred el segundos are coming too. those go by hand, so they're slower.",
+   "picture": "https://live.officenoun.pages.dev/live/cards/busker-athens.png",
+   "alt": "An airport with a very loud carpet. The arrivals board for Athens says: 7:10, El Segundo, landed. 7:15, one tuba, oversize. 7:20, coffee, on time. 8:00, the cake, early. Under it stands a Noun with a gold tuba for a head and a snowflake on their front, next to a red suitcase with a label that says christina."
+  },
+  {
+   "id": "1223-name-951",
+   "to": "2135967718264476004",
+   "who": "paraxenod",
+   "text": "paraxenod and spithas the cat, first two off the printer. it's lot no. 1, and there's only the one.\n\nhe's on the front because somebody has to check the crates, and he's qualified.",
+   "picture": "https://live.officenoun.pages.dev/live/cards/crate-951.png",
+   "alt": "An old California fruit crate label. Big letters say Paraxenod & Spithas, and the ribbon under them says: the cat does the paperwork. Behind it, a red sunset over the sea with palm trees. A Noun with a black and blue cat for a head stands next to a crate of lemons stamped SPITHAS SAT HERE."
+  },
+  {
+   "id": "1224-noon-athens",
+   "to": "2135968899116175850",
+   "who": "paraxenod",
+   "text": "noon in athens. right on time.\n\nhappy birthday, christina.",
+   "picture": "https://live.officenoun.pages.dev/live/cards/noon-athens.png",
+   "alt": "A blue noon sky over white houses with blue domes and a strip of sea. The sun is a big clock, and both its hands point straight up at twelve. A Noun with a gold tuba for a head stands on the white steps, playing, with notes coming out. Under them it says: right on time. athens, 12:00, december 24.",
+   "not_before": "2026-12-24T10:00:00Z"
+  },
+  {
    "id": "1223-again-62",
    "to": "2135883859401347561",
    "who": "YouDiet211",
