@@ -146,6 +146,13 @@ export function read(messages, hide = HIDE) {
   }
   return out;
 }
+/* what we've saved (data/returns.json, `kept`) and what the room says now, one of each. the room's word wins:
+   an edit replaces the saved one, and anything taken back or taken down comes out. a line the room has let go of stays */
+export function merge(kept, room, hide = HIDE) {
+  const messages = Array.isArray(room?.messages) ? room.messages : [], ops = Array.isArray(room?.ops) ? room.ops : [];
+  const down = new Set([...hide, ...ops.filter((o) => o?.op === "hide").map((o) => o.id)]), said = new Set([...down, ...messages.map((m) => m?.id)]);
+  return [...(kept || []).filter((k) => !said.has(k.id)), ...read(messages, hide).filter((r) => !down.has(r.id))].sort(earlier);
+}
 /* ids of visitors who've already swapped, so they're off the shelf. our own things are restocked */
 export const swapped = (days) => new Set((days || []).flatMap((d) => d.circles.flat().map((x) => x.id)).filter((id) => !id.startsWith("s_")));
 
