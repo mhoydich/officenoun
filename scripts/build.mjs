@@ -12,6 +12,7 @@ import { buildPresents } from "./presents.mjs";
 import { buildReturns } from "./returns.mjs";
 import { buildSoFar } from "./2027.mjs";
 import { buildAnnualReport } from "./annual-report.mjs";
+import { buildNewStarters } from "./new-starters.mjs";
 import { buildEverywhere } from "./everywhere.mjs";
 import { renderSwing } from "./swing.mjs";
 
@@ -535,6 +536,7 @@ await buildPresents(root, distDir);
 await buildReturns(root, distDir);
 await buildSoFar(root, distDir);
 await buildAnnualReport(root, distDir);
+await buildNewStarters(root, distDir);
 await buildDiscovery(distDir, config.siteUrl);
 
 console.log(`Day ${today}: ${noun.description}.`);
