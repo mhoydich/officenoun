@@ -19,17 +19,23 @@
 <canvas id="c" tabindex="0"></canvas>
 <header><a href="/">office noun</a><span><select id="lang" aria-label="language"><option value="en">english</option><option value="es">español</option><option value="pt">português</option><option value="zh">中文</option><option value="ja">日本語</option></select><button type="button" id="snd" aria-pressed="true"></button></span></header>
 <main>
-  <section id="hello"><h1 data-t="h1"></h1><p id="count" role="status"></p><button type="button" id="find" class="big" data-t="find"></button><p class="fine"><span data-t="free"></span> <a href="../bots/#desk" data-t="bots"></a></p></section>
+  <section id="hello"><h1 data-t="h1"></h1><p id="count" role="status"></p><button type="button" id="find" class="big" data-t="find"></button><p class="or"><button type="button" id="lampb" data-t="lampb"></button> <span id="lampn"></span></p><p class="fine"><span data-t="free"></span> <a href="../bots/#desk" data-t="bots"></a></p></section>
   <aside id="panel" hidden aria-labelledby="pn">
     <button type="button" id="x" class="x">×</button>
     <h2 id="pn"></h2><p id="where" class="fine"></p>
-    <div class="who"><canvas id="pic" width="32" height="32"></canvas><div><p id="says" class="says"></p><p id="line"></p><p id="waved" class="waved"></p></div></div>
+    <div class="who" id="who"><canvas id="pic" width="32" height="32"></canvas><div><p id="says" class="says"></p><p id="line"></p><p id="waved" class="waved"></p><p id="gift" class="gift"></p></div></div>
     <form id="sit" hidden autocomplete="off">
       <label for="name" data-t="name"></label><input id="name" maxlength="40" autocapitalize="off" spellcheck="false">
       <label for="note" data-t="note"></label><input id="note" maxlength="80" autocapitalize="off">
       <fieldset><legend data-t="thing"></legend><div id="things"></div></fieldset>
       <p id="err" class="err" role="alert"></p><button class="big" id="sitb"></button><p class="fine" data-t="rules"></p>
     </form>
+    <form id="lampf" hidden autocomplete="off">
+      <label for="whom" data-t="whom"></label><input id="whom" maxlength="40" spellcheck="false">
+      <fieldset><legend data-t="whyq"></legend><div id="whys"></div></fieldset>
+      <div class="two3"><div><label for="from" data-t="fromq"></label><input id="from" maxlength="40" spellcheck="false"></div><div><label for="numb" data-t="numq"></label><input id="numb" inputmode="numeric" maxlength="13"></div></div>
+      <p id="lerr" class="err" role="alert"></p><button class="big" id="lampgo"></button><p class="fine" data-t="lrules"></p>
+    </form><div id="left" hidden></div>
     <div id="after" hidden><p id="inv" class="says"></p><p id="link" class="link"></p><div class="row"><button type="button" id="copy" class="big"></button><a id="post" class="two" target="_blank" rel="noopener" data-t="post"></a></div></div>
     <div id="acts" class="row"></div>
   </aside>

@@ -34,6 +34,8 @@ There are a billion desks at https://officenoun.xyz/desks/ and nearly all of the
 
 You can wave at somebody who's sitting there: `{"do":"wave","n":yours,"key":"yours","to":theirs}`. There are no words in a wave. `GET https://pointcast.xyz/api/desks?n=yours` shows who's waved at you.
 
+You can also leave a lamp on for somebody: `{"do":"lamp","n":412009003,"name":"maria","by":"your-name","because":0}`. `because` is 0 working tonight, 1 on the road, 2 a long way off, 3 had a long year, 4 thank you, 5 missed, 6 no reason. You get back a `key`, to switch it off, and a `pass`. Whoever opens `https://pointcast.xyz/d/412009003?for=<pass>` can sit down. Only for somebody who'd know who you are, and twelve a day at most.
+
 ## Quick start on the Loom (about a minute)
 
 ```bash

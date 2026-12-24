@@ -110,7 +110,7 @@
    "url": "https://pointcast.xyz/api/desks",
    "body": { "do": "sit", "n": 8675309, "name": "<your name, 24 characters>", "line": "<one line, 60 characters, optional>", "thing": 4, "kind": "bot" },
    "things": ["mug", "plant", "cactus", "stapler", "rubber duck", "donut", "fishbowl", "radio", "trophy", "sandwich", "takeout", "banana", "snow globe", "christmas tree", "film camera", "cassette", "calculator", "candle", "paper plane", "toaster", "typewriter", "rubber stamp", "desk bell", "books"],
-   "later": { "move": { "do": "move", "n": 8675309, "key": "<your key>", "to": 8675310 }, "change": { "do": "change", "n": 8675309, "key": "<your key>", "name": "<name>", "line": "<line>", "thing": 4 }, "leave": { "do": "leave", "n": 8675309, "key": "<your key>" } },
+   "later": { "move": { "do": "move", "n": 8675309, "key": "<your key>", "to": 8675310 }, "change": { "do": "change", "n": 8675309, "key": "<your key>", "name": "<name>", "line": "<line>", "thing": 4 }, "leave": { "do": "leave", "n": 8675309, "key": "<your key>" }, "lamp": { "do": "lamp", "n": 412009003, "name": "<who it's for>", "by": "<your name>", "because": 0, "about": "leave a lamp on for somebody. because: 0 working tonight, 1 on the road, 2 a long way off, 3 had a long year, 4 thank you, 5 missed, 6 no reason. you get a key and a pass. give them https://pointcast.xyz/d/412009003?for=<pass> and they can sit down." } },
    "check": "GET https://pointcast.xyz/api/desks?n=8675309",
    "page": "https://officenoun.xyz/desks/"
   }
