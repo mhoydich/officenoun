@@ -1,6 +1,7 @@
 """the team photo. everybody who's had a special, sk and gene on chairs, and the moon behind.   python3 photo.py big.png small.png"""
 import sys, json, math, random
-ARGS = sys.argv[1:]; sys.argv = ['photo']
+ARGS = sys.argv[1:]; ZH = '--zh' in ARGS; ARGS = [x for x in ARGS if x != '--zh']; sys.argv = ['photo']      # --zh: the same photo with chinese words
+BOARD = (('办公室', 66), ('2026 年 12 月 23 日', 46), ('下午 5:28，满月', 50)) if ZH else (('the office', 66), ('december 23, 2026', 50), ('5:28 pm, full moon', 52))
 sys.path[:0] = ['/tmp/live/renderer', '/tmp/live/renderer/fifteen', '/tmp/live/renderer/receipts']
 import show
 from show import text, fit, cast, HEAD, BODY, SPEC, np, cv2, Over
@@ -33,8 +34,8 @@ def back():
     # two chairs and a board
     ch = lambda x: f'<path d="M{x-96} {3868}V3620M{x+96} {3868}V3620" stroke="#5a3a22" stroke-width="16"/><rect x="{x-112}" y="3806" width="224" height="22" fill="#8a5a34"/><path d="M{x-88} 3828V3920M{x+88} 3828V3920" stroke="#5a3a22" stroke-width="16"/>'
     o += [ch(1180), ch(2020)]
-    o += ['<rect x="1322" y="3624" width="556" height="292" fill="#0b1236" opacity=".35" transform="translate(12 14)"/><rect x="1322" y="3624" width="556" height="292" fill="#23262e" stroke="#c79a5a" stroke-width="16"/>'] + [f'<text x="1600" y="{y}" font-family="Comic Relief" font-weight="700" font-size="{z}" fill="{c}" text-anchor="middle">{s}</text>' for y, z, s, c in ((3710, 66, 'the office', '#fffdf6'), (3786, 50, 'december 23, 2026', '#fffdf6'), (3864, 52, '5:28 pm, full moon', '#ffd23f'))]
-    o += [f'<text x="96" y="262" font-family="Jost" font-weight="700" font-size="236" fill="#ffeecb" letter-spacing="-9">the team photo.</text>']
+    o += ['<rect x="1322" y="3624" width="556" height="292" fill="#0b1236" opacity=".35" transform="translate(12 14)"/><rect x="1322" y="3624" width="556" height="292" fill="#23262e" stroke="#c79a5a" stroke-width="16"/>'] + [f'<text x="1600" y="{y}" font-family="{'Noto Sans CJK SC' if ZH else 'Comic Relief'}" font-weight="700" font-size="{z}" fill="{c}" text-anchor="middle">{s}</text>' for y, (s, z), c in zip((3710, 3786, 3864), BOARD, ('#fffdf6', '#fffdf6', '#ffd23f'))]
+    o += ['<text x="84" y="262" font-family="Noto Sans CJK SC" font-weight="900" font-size="230" fill="#ffeecb">合影。</text>' if ZH else '<text x="96" y="262" font-family="Jost" font-weight="700" font-size="236" fill="#ffeecb" letter-spacing="-9">the team photo.</text>']
     shoot([(svg(''.join(o), W, H), W, H, '/tmp/crt/photo.png')]); return cv2.imread('/tmp/crt/photo.png')[:, :, :3]
 SPOT = {}
 def main():
@@ -46,7 +47,7 @@ def main():
         for c in range(COLS if r else R0):
             n = (r - 1) * COLS + R0 + c + 1 if r else c + 1; cx = (M if r or R0 == COLS else (W - R0 * CW) // 2) + c * CW + CW // 2; feet = TOP + r * PITCH + PITCH - STRIP
             if n == 10:
-                for k, s in enumerate(('down the', 'front')): t = text(s, 31, '#8fb4ff', sp=0); t.on(im, cx - t.wd // 2 - 8, feet - 84 + k * 34 - t.up)
+                for k, s in enumerate(('在前排', '坐着') if ZH else ('down the', 'front')): t = text(s, 31, '#8fb4ff', sp=0); t.on(im, cx - t.wd // 2 - 8, feet - 84 + k * 34 - t.up)
                 SPOT['down'] = [int(cx), int(feet)]; t = text(O[10]['name'], 27 if STRIP > 40 else 23, '#ffeecb', sp=0); t.on(im, cx - t.wd // 2 - 8, feet + (34 if STRIP > 40 or feet > 3600 else 26) - t.up); continue
             put(n, cx, feet)
     # the front. the newest stand, sk and gene sit, and there's one place left
@@ -58,12 +59,12 @@ def main():
             cx = fx(k, 1); SPOT['next'] = [int(cx), 3850]; x0, y0 = cx - 62, 3850 - S
             for y in range(y0, 3850, 24): cv2.line(im, (x0, y), (x0, min(3850, y + 12)), (203, 238, 255), 6); cv2.line(im, (x0 + 124, y), (x0 + 124, min(3850, y + 12)), (203, 238, 255), 6)
             for x in range(x0, x0 + 124, 24): cv2.line(im, (x, y0), (min(x0 + 124, x + 12), y0), (203, 238, 255), 6)
-            t = text('?', 110, '#ffb81f', sp=0); t.on(im, cx - t.wd // 2 - 8, 3850 - 44 - t.up); t = text(f'{N+1}. you', 34, '#ffb81f', sp=0); t.on(im, cx - t.wd // 2 - 8, 3850 + 42 - t.up); continue
+            t = text('?', 110, '#ffb81f', sp=0); t.on(im, cx - t.wd // 2 - 8, 3850 - 44 - t.up); t = text(f'{N+1}. 您' if ZH else f'{N+1}. you', 34, '#ffb81f', sp=0); t.on(im, cx - t.wd // 2 - 8, 3850 + 42 - t.up); continue
         put(n, fx(k, 1), 3850, GAP - 8)
     for cx, a, nm in ((1180, cast('rabbit', 'computerblue', 'red', 7), 'SK'), (2020, cast(HEAD[10], BODY[(10 // 6 + 10) % 6], SPEC[(10 // 6 + 10) % 6], 7), 'Gene')):
         a.on(im, cx - 112, 3806 - 224); t = text(nm, 50, '#ffeecb'); t.on(im, cx - t.wd // 2 - 8, 3970 - t.up)
     SPOT[10] = [2020, 3806]; SPOT['sk'] = [1180, 3806]
-    t = text('everybody so far, two chairs, and one place left. it’s in the order you came in.', 50, '#ffeecb', 5, sp=-.01); t.on(im, 92, 358 - t.up)
+    t = text('到现在为止来过的都在，两把椅子，还空一个位置。按先来后到排的。' if ZH else 'everybody so far, two chairs, and one place left. it’s in the order you came in.', 50, '#ffeecb', 5, sp=-.01); t.on(im, 92, 358 - t.up)
     t = text('@officenoun', 52, '#ffb81f'); t.on(im, 1600 - t.wd // 2 - 8, 3984 - t.up)
     return im
 def reach():
