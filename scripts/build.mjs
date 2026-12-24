@@ -9,6 +9,7 @@ import { buildWire } from "./wire.mjs";
 import { buildCounter } from "./counter.mjs";
 import { buildPhoto } from "./photo.mjs";
 import { buildPresents } from "./presents.mjs";
+import { buildReturns } from "./returns.mjs";
 import { buildEverywhere } from "./everywhere.mjs";
 import { renderSwing } from "./swing.mjs";
 
@@ -529,6 +530,7 @@ await buildWire(root, distDir, config.siteUrl);
 await buildCounter(root, distDir);
 await buildPhoto(root, distDir);
 await buildPresents(root, distDir);
+await buildReturns(root, distDir);
 await buildDiscovery(distDir, config.siteUrl);
 
 console.log(`Day ${today}: ${noun.description}.`);
