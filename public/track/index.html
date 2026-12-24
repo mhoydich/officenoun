@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>The track · Office Noun</title>
+<meta name="description" content="There’s a horse race every five minutes, all day and all night. Everybody sees the same one. It doesn’t close.">
+<meta property="og:title" content="the track">
+<meta property="og:description" content="there’s a horse race every five minutes, all day and all night. everybody sees the same one. it doesn’t close.">
+<meta property="og:url" content="https://officenoun.xyz/track/">
+<meta property="og:image" content="https://officenoun.xyz/track/card.jpg">
+<meta property="og:image:alt" content="Six pixel horses walking past a striped grandstand at sunset, with a whole Noun standing up on the back of each one and a few dozen more in the stand.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="track.css">
+<noscript><style>canvas,.under{display:none!important}noscript{display:block}</style></noscript>
+</head>
+<body>
+<header><a href="/">office noun</a><a href="/links/">all the other links</a></header>
+<main>
+  <section class="top">
+    <div class="say">
+      <h1>The track</h1>
+      <p class="lead">There’s a race every five minutes. <span>It doesn’t close.</span></p>
+    </div>
+    <canvas id="track" width="1280" height="720" role="img" aria-label="Eight horses on a grass track, running one lap past a small striped grandstand. There’s a Noun standing up on every horse, and a few dozen more in the stand."></canvas>
+    <div class="under">
+      <p id="call"></p>
+      <div class="knobs"><button id="sound" type="button" aria-pressed="false">Sound’s off</button><button id="still" type="button" aria-pressed="false">Hold still</button></div>
+    </div>
+    <noscript><p class="none">The races need JavaScript. You can still read about the horses.</p></noscript>
+    <div class="who" id="who" hidden>
+      <h2 id="race"></h2><p id="when"></p>
+      <ol id="runners"></ol>
+    </div>
+    <p class="sr" id="say" role="status" aria-live="polite"></p>
+  </section>
+
+  <section class="how">
+    <div>
+      <h2>How it works</h2>
+      <p>It runs on the clock. Everybody who’s got the page open sees the same race at the same moment, all day and all night.</p>
+      <p>Who’s in it comes from the race’s place in line, so the card’s up before they go. Every horse runs two races in three.</p>
+      <p>How they run comes from a number that doesn’t exist when the card goes up. It comes out about a second before the gate opens. It’s made in public, every three seconds, by drand, which isn’t us. Same number, same race, for everybody.</p>
+      <p>So nobody knows who’s first before the bell, and that includes us. All twelve have exactly the same chance.</p>
+      <p class="flat">No betting. There’s nothing to win and nothing to pay.</p>
+    </div>
+    <div class="number" id="number" hidden>
+      <h3 id="whose"></h3>
+      <p id="digits"></p>
+      <p id="look"></p>
+    </div>
+  </section>
+
+  <section class="twelve" aria-labelledby="t">
+    <h2 id="t">The twelve</h2>
+    <p>Eight run and four rest, and they take turns.</p>
+    <ul>
+      <li><canvas data-horse="0" width="64" height="60" role="img" aria-label="A copper horse, standing. The Noun on its back is a fox."></canvas><h3>true copper</h3><p class="hue">copper</p><p>First horse in, first name on the wall. Goes a little green in the rain.</p></li>
+      <li><canvas data-horse="1" width="64" height="60" role="img" aria-label="A dark brown horse, standing. The Noun on its back is a mug of coffee."></canvas><h3>second coffee</h3><p class="hue">dark roast</p><p>The first one didn’t take. This one has.</p></li>
+      <li><canvas data-horse="2" width="64" height="60" role="img" aria-label="A light blue horse, standing. The Noun on its back is a speech bubble."></canvas><h3>reply all</h3><p class="hue">inbox blue</p><p>Doesn’t like going anywhere on its own.</p></li>
+      <li><canvas data-horse="3" width="64" height="60" role="img" aria-label="A mint green horse, standing. The Noun on its back is a crocodile in a hat."></canvas><h3>casual friday</h3><p class="hue">soft mint</p><p>Owns one shirt with a collar and won’t be wearing it.</p></li>
+      <li><canvas data-horse="4" width="64" height="60" role="img" aria-label="A cream horse, standing. The Noun on its back is a small island with palm trees."></canvas><h3>out of office</h3><p class="hue">beach towel</p><p>Limited access to email. Shows up anyway.</p></li>
+      <li><canvas data-horse="5" width="64" height="60" role="img" aria-label="A white horse, standing. The Noun on its back is a fax machine."></canvas><h3>paper jam</h3><p class="hue">copier white</p><p>Runs fine until somebody’s watching.</p></li>
+      <li><canvas data-horse="6" width="64" height="60" role="img" aria-label="A violet horse, standing. The Noun on its back is a mailbox."></canvas><h3>per my last email</h3><p class="hue">polite violet</p><p>Isn’t upset. It’s said so twice.</p></li>
+      <li><canvas data-horse="7" width="64" height="60" role="img" aria-label="A nearly black horse, standing. The Noun on its back is an index card."></canvas><h3>lost badge</h3><p class="hue">bottom of the bag</p><p>Somebody had to let it in this morning.</p></li>
+      <li><canvas data-horse="8" width="64" height="60" role="img" aria-label="A coral red horse, standing. The Noun on its back is a fire hydrant."></canvas><h3>fire drill</h3><p class="hue">exit sign</p><p>Leaves in a hurry, then stands in the parking lot.</p></li>
+      <li><canvas data-horse="9" width="64" height="60" role="img" aria-label="A gray horse, standing. The Noun on its back is a wall calendar."></canvas><h3>the other monday</h3><p class="hue">overcast</p><p>No, not that one. The other one.</p></li>
+      <li><canvas data-horse="10" width="64" height="60" role="img" aria-label="A yellow horse, standing. The Noun on its back is a doughnut with sprinkles."></canvas><h3>snack drawer</h3><p class="hue">cheese cracker</p><p>Second one down. Everybody knows, nobody says.</p></li>
+      <li><canvas data-horse="11" width="64" height="60" role="img" aria-label="A pink horse, standing. The Noun on its back is a lightning bolt."></canvas><h3>quick question</h3><p class="hue">highlighter pink</p><p>It’s never quick, and there’s usually two.</p></li>
+    </ul>
+  </section>
+
+  <section class="stable"><div>
+    <div class="bring">
+      <h2>Bring a horse</h2>
+      <p>There used to be a game where people named horses and raced them around the world. It isn’t there anymore, and the horses had nowhere to run. This is somewhere.</p>
+      <p>If you had one, tell us its name. Reply to <a href="https://x.com/officenoun">@officenoun</a> on X, and the name goes on a brass plate on the stable wall. That’s all that happens.</p>
+    </div>
+    <div class="wall">
+      <h2>The stable wall</h2>
+      <ul id="plates">
+        <li><b>true copper</b><span>el segundo team racing</span></li>
+      </ul>
+      <p>There’s room.</p>
+    </div>
+  </div></section>
+
+  <footer>
+    <p>The address on the scoreboard is our memecoin’s. We made it, we hold some, and it doesn’t do anything here.</p>
+    <p>Your browser gets each race’s number straight from drand, so they can tell somebody asked. This page doesn’t keep anything about you.</p>
+    <p>Nouns are CC0, and so’s this. Not affiliated with Nouns DAO.</p>
+  </footer>
+</main>
+<script src="horses.js" defer></script>
+<script src="race.js" defer></script>
+<script src="calls.js" defer></script>
+<script src="track.js" defer></script>
+<script src="page.js" defer></script>
+</body>
+</html>
