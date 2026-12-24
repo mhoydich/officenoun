@@ -164,45 +164,45 @@ export default [
   { at: "03:12", reel: 107, on: "2026-12-24" },
   { at: "03:18", reel: 120, on: "2026-12-24" },
   { at: "03:24", reel: 112, on: "2026-12-24" }, /* kolkata: 265 seconds in */
-  { at: "03:30", reel: 101, on: "2026-12-24" },
-  { at: "03:36", reel: 101, on: "2026-12-24" },
+  { at: "03:30", reel: 121, on: "2026-12-24" }, /* the night shift: everybody who has a desk */
+  { at: "03:36", reel: 121, on: "2026-12-24" },
   { at: "03:42", reel: 9, on: "2026-12-24" }, /* the art hour, while the train is out over the bay */
-  { at: "04:24", reel: 101, on: "2026-12-24" },
+  { at: "04:24", reel: 121, on: "2026-12-24" },
   { at: "04:30", reel: 103, on: "2026-12-24" },
   { at: "04:36", reel: 113, on: "2026-12-24" }, /* mumbai: 75 seconds in */
-  { at: "04:42", reel: 101, on: "2026-12-24" },
+  { at: "04:42", reel: 121, on: "2026-12-24" },
   { at: "04:48", reel: 107, on: "2026-12-24" },
-  { at: "04:54", reel: 103, on: "2026-12-24" },
+  { at: "04:54", reel: 122, on: "2026-12-24" }, /* one ball, by antigravity, round and round */
   ...turns("05:00", 12, EVERYBODY, "2026-12-24"), /* everybody gets fifteen seconds, at nine in the evening in beijing */
   { at: "06:12", reel: 9, on: "2026-12-24" }, /* the art hour */
-  { at: "06:24", reel: 101, on: "2026-12-24" },
+  { at: "06:24", reel: 121, on: "2026-12-24" },
   { at: "06:30", reel: 103, on: "2026-12-24" },
   { at: "06:36", reel: 114, on: "2026-12-24" }, /* istanbul: 247 seconds in */
-  { at: "06:42", reel: 101, on: "2026-12-24" },
+  { at: "06:42", reel: 122, on: "2026-12-24" },
   { at: "06:48", reel: 107, on: "2026-12-24" }, /* new york is having coffee */
   { at: "06:54", reel: 103, on: "2026-12-24" },
-  { at: "07:00", reel: 101, on: "2026-12-24" },
+  { at: "07:00", reel: 121, on: "2026-12-24" },
   { at: "07:06", reel: 115, on: "2026-12-24" }, /* athens: 256 seconds in */
-  { at: "07:12", reel: 103, on: "2026-12-24" },
+  { at: "07:12", reel: 121, on: "2026-12-24" },
   { at: "07:18", reel: 107, on: "2026-12-24" },
   { at: "07:24", reel: 9, on: "2026-12-24" }, /* the art hour */
   { at: "07:42", reel: 101, on: "2026-12-24" },
-  { at: "07:48", reel: 103, on: "2026-12-24" },
+  { at: "07:48", reel: 121, on: "2026-12-24" },
   { at: "07:54", reel: 116, on: "2026-12-24" }, /* paris: 207 seconds in */
   { at: "08:00", reel: 101, on: "2026-12-24" },
-  { at: "08:06", reel: 107, on: "2026-12-24" },
+  { at: "08:06", reel: 121, on: "2026-12-24" },
   { at: "08:12", reel: 9, on: "2026-12-24" }, /* the art hour */
-  { at: "09:06", reel: 101, on: "2026-12-24" },
-  { at: "09:12", reel: 103, on: "2026-12-24" },
+  { at: "09:06", reel: 122, on: "2026-12-24" },
+  { at: "09:12", reel: 121, on: "2026-12-24" },
   { at: "09:18", reel: 117, on: "2026-12-24" }, /* lisbon: 96 seconds in */
-  { at: "09:24", reel: 107, on: "2026-12-24" },
+  { at: "09:24", reel: 121, on: "2026-12-24" },
   { at: "09:30", reel: 9, on: "2026-12-24" }, /* the art hour */
   ...turns("10:00", 12, EVERYBODY, "2026-12-24"),
   { at: "11:12", reel: 9, on: "2026-12-24" },
   ...turns("13:00", 4, EVERYBODY, "2026-12-24"),
   { at: "13:24", reel: 101, on: "2026-12-24" },
   { at: "13:30", reel: 118, on: "2026-12-24" }, /* new york: 180 seconds in, in the rain */
-  { at: "13:36", reel: 103, on: "2026-12-24" },
+  { at: "13:36", reel: 121, on: "2026-12-24" },
   { at: "13:42", reel: 107, on: "2026-12-24" },
   ...turns("13:48", 8, EVERYBODY.slice(4), "2026-12-24"),
   { at: "14:36", reel: 9, on: "2026-12-24" },

@@ -40,7 +40,7 @@ o.append(f'<g transform="translate(1322 168) rotate(-14)"><path d="M-196 6C-196 
 X0, X1, PW, PH, Y1, Y2 = 44, 814, 742, 404, 376, 806
 # ---- 1. reply with your wallet
 b = window(X0 + 44, Y1 + 34, 74, 104, moon=True) + seat(X0 + 92, Y1 + 150) + noun('plane', 'computerblue', 'red', X0 + 216, Y1 + 312, 8)
-bx, by = X0 + 366, Y1 + 72; b += rect(bx, by, 340, 146, '#fff', 22, f'stroke="{NAVY}" stroke-width="6"') + f'<path d="M{bx+4} {by+88}L{bx-20} {by+114}L{bx+4} {by+122}" fill="#fff" stroke="{NAVY}" stroke-width="6" stroke-linejoin="round"/>' + rect(bx + 2, by + 91, 12, 28, '#fff') + say(bx + 30, by + 48, 'bubble', 25, BLUE, 500) + t(bx + 29, by + 106, '7xKp4…Wq9', 45, NAVY)
+bx, by = X0 + 366, Y1 + 72; b += rect(bx, by, 340, 146, '#fff', 22, f'stroke="{NAVY}" stroke-width="6"') + rect(bx + 6, by + 6, 328, 48, '#e8edf8', 16) + ''.join(f'<circle cx="{bx+28+k*20}" cy="{by+30}" r="6" fill="{c}"/>' for k, c in enumerate((RED, SUN, MINT))) + t(bx + 92, by + 38, 'officenoun.xyz/special', 22, BLUE, 700) + rect(bx + 22, by + 68, 296, 60, '#fff', 8, f'stroke="{NAVY}" stroke-width="4"') + t(bx + 38, by + 111, '7xKp4…Wq9', 38, NAVY) + rect(bx + 282, by + 80, 4, 38, RED)
 b += rect(X0, Y1 + 312, PW, 100, '#fff') + rect(X0, Y1 + 308, PW, 7, NAVY) + say(X0 + 118, Y1 + 353, 'a1', 42) + say(X0 + 118, Y1 + 389, 'a2', 29, NAVY, 500) + badge(X0 + 62, Y1 + 358, '1')
 o.append(panel(X0, Y1, PW, PH, '#cfe0fb', 1, b))
 # ---- never these
@@ -62,20 +62,23 @@ b += f'<circle cx="{wx+176}" cy="{wy-52}" r="10" fill="#ecd9a8"/><circle cx="{wx
 b += rect(X1, Y2 + 312, PW, 100, '#fff') + rect(X1, Y2 + 308, PW, 7, NAVY) + say(X1 + 118, Y2 + 353, 'c1', 42) + say(X1 + 118, Y2 + 389, 'c2', 29, NAVY, 500) + badge(X1 + 62, Y2 + 358, '3')
 o.append(panel(X1, Y2, PW, PH, '#c9efe5', 4, b))
 # ---- what's in it
-Y3 = 1236; SW = 926
+Y3 = 1236; SW = 742
 b = say(X0 + 32, Y3 + 62, 'sol', 46)
 def item(x, art, a_, b_): return art + say(x, Y3 + 232, a_, 34, a='middle') + say(x, Y3 + 268, b_, 27, NAVY, 500, 'middle')
-xs = [X0 + 122 + k * 226 for k in range(4)]
+xs = [X0 + 100 + k * 181 for k in range(4)]
 b += item(xs[0], f'<circle cx="{xs[0]}" cy="{Y3+140}" r="56" fill="{SUN}" stroke="{NAVY}" stroke-width="6"/>' + noun('calculator', 'grayscale-1', 'black', xs[0], Y3 + 184, 3), 'i1', 'i1b')
 b += item(xs[1], f'<circle cx="{xs[1]}" cy="{Y3+140}" r="56" fill="#fff3cf" stroke="{NAVY}" stroke-width="6"/>' + ''.join(f'<circle cx="{xs[1]+x}" cy="{Y3+140+y}" r="{r_}" fill="#e4cf98"/>' for x, y, r_ in ((-20, -18, 13), (18, 6, 17), (-12, 24, 9), (22, -28, 7))), 'i2', 'i2b')
 b += item(xs[2], noun('cow', 'green', 'red', xs[2], Y3 + 196, 4), 'i3', 'i3b')
 b += item(xs[3], ''.join(f'<circle cx="{xs[3]+x}" cy="{Y3+140+y}" r="33" fill="{c}" stroke="{NAVY}" stroke-width="5"/>' + t(xs[3] + x, Y3 + 153 + y, '1¢', 34, NAVY, a='middle') for x, y, c in ((-34, -28, '#e0a15c'), (34, -28, '#e0a15c'), (-34, 30, '#9fb7ff'), (34, 30, '#9fb7ff'))), 'i4', 'i4b')
 o.append(panel(X0, Y3, SW, 300, '#fff', 5, b))
-X4 = X0 + SW + 30; TW = W - 44 - X4
-b = say(X4 + 32, Y3 + 62, 'tez', 46); x_ = X4 + 146
+X4 = X0 + SW + 22; TW = 452
+b = say(X4 + 32, Y3 + 62, 'tez', 46); x_ = X4 + 122
 b += rect(x_ - 74, Y3 + 82, 148, 118, SUN, 4, f'stroke="{NAVY}" stroke-width="6"') + noun('baseball-gameball', 'redpinkish', 'blue', x_, Y3 + 197, 3) + say(x_, Y3 + 232, 'i5', 34, a='middle') + say(x_, Y3 + 268, 'i5b', 25, NAVY, 500, 'middle')
-x_ = X4 + 412; b += ''.join(f'<ellipse cx="{x_+dx}" cy="{Y3+186-13*k}" rx="46" ry="16" fill="{CORAL if k%2 else PINK}" stroke="{NAVY}" stroke-width="5"/>' for dx, n in ((-34, 5), (38, 7)) for k in range(n)) + say(x_, Y3 + 232, 'i6', 34, a='middle') + say(x_, Y3 + 268, 'i6b', 25, NAVY, 500, 'middle')
+x_ = X4 + 338; b += ''.join(f'<ellipse cx="{x_+dx}" cy="{Y3+186-13*k}" rx="46" ry="16" fill="{CORAL if k%2 else PINK}" stroke="{NAVY}" stroke-width="5"/>' for dx, n in ((-34, 5), (38, 7)) for k in range(n)) + say(x_, Y3 + 232, 'i6', 34, a='middle') + say(x_, Y3 + 268, 'i6b', 25, NAVY, 500, 'middle')
 o.append(panel(X4, Y3, TW, 300, '#fff', 6, b))
+X6 = X4 + TW + 22; EW = W - 44 - X6; m = X6 + EW / 2
+b = say(X6 + 28, Y3 + 62, 'eth', 46) + ''.join(f'<g transform="rotate({a} {m+dx} {Y3+y})">' + rect(m + dx - 62, Y3 + y - 21, 124, 42, c, 21, f'stroke="{NAVY}" stroke-width="5"') + t(m + dx, Y3 + y + 10, 'hello', 31, NAVY, a='middle') + '</g>' for dx, y, a, c in ((-26, 104, -5, SUN), (24, 140, 4, '#fff'), (-14, 176, -3, MINT)))
+b += say(m, Y3 + 232, 'i7', 34, a='middle') + say(m, Y3 + 268, 'i7b', 25, NAVY, 500, 'middle'); o.append(panel(X6, Y3, EW, 300, '#fff', 7, b))
 # ---- the coin
 Y5 = 1568; o += [rect(0, Y5, W, 250, SUN), say(44, Y5 + 62, 'coin', 42), say(W - 44, Y5 + 62, 'copy', 32, NAVY, 500, 'end'), rect(44, Y5 + 86, W - 88, 92, '#fff', 14, f'stroke="{NAVY}" stroke-width="6"'), t(W / 2, Y5 + 149, CA, 51, NAVY, 700, 'middle', extra=f'textLength="{W-140}" lengthAdjust="spacingAndGlyphs"'), say(44, Y5 + 222, 'made', 31, NAVY, 500)]
 # ---- the bottom
