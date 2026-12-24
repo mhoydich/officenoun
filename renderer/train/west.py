@@ -1,7 +1,7 @@
 """the western half of the line: kolkata, mumbai, istanbul, athens, paris, lisbon, new york. cities.py picks WEST up.
    news checked on dec 24: weather from open-meteo, the moon from forbes (23 dec), kolkata fog from hindustan times. the poems are old enough to belong to everybody; the english is ours."""
 from art import *
-from cities import DUSK, MUG, NIG, TC
+from cities import DUSK, MUG, NIG, TC, TH
 
 MW, NW_ = 5200, 4800
 foff = lambda stop: int((stop - 11) * 7)                      # where the window is, in each strip, while we stand at this stop
@@ -635,7 +635,7 @@ def bkk_mid(w, h):
         return trees(x, x + 200, HZ + 20, r.randint(0, 999), dk, 30, 66, (24, 46))
     o = elsewhere(s, 136, thing, (260, 430))
     o += at(s, -20, lambda x: stilt(x, 270, 156, '#4a3458', '#8a4a42')) + at(s, 70, lambda x: cat(x, 196, .9, '#17101f'))
-    o += at(s, 270, lambda x: longtail(x, 291, .8, dk, 5)) + at(s, 800, lambda x: longtail(x, 296, .66, dk, 9)) + at(s, 920, lambda x: stilt(x, 276, 190, '#4a3458', '#9a5640')) + at(s, 1140, lambda x: palms(x, x + 50, 302, 12, dk, 150, 170, (60, 80)))
+    o += at(s, 270, lambda x: longtail(x, 284, .85, dk, 5)) + at(s, 800, lambda x: longtail(x, 288, .7, dk, 9)) + at(s, 920, lambda x: stilt(x, 276, 190, '#4a3458', '#9a5640')) + at(s, 1140, lambda x: palms(x, x + 50, 302, 12, dk, 150, 170, (60, 80)))
     return o
 
 
@@ -779,3 +779,91 @@ WEST['hanoi'] = stop(
                tune=[(74, 1.5), (77, .5), (79, 2), (81, 1), (79, 1), (77, 2), (74, 1), (72, 1), (74, 4), (81, 1.5), (84, .5), (86, 2), (84, 1), (81, 1), (79, 2), (77, 1), (79, 1), (81, 1), (77, 1), (74, 4), (None, 4)],
                chords=[(50, 57, 65), (43, 50, 60), (48, 55, 64), (45, 52, 60)], song=[(62, 3), (65, 2), (67, 4), (69, 2), (67, 2), (65, 5), (62, 3), (60, 2), (62, 3), (69, 4), (72, 2), (74, 5), (72, 2), (69, 3), (67, 2), (65, 2), (62, 8)],
                bell=(90., 12.), door=[(81, 0), (77, .42)], leave=[(62, .3), (67, .3), (69, .3), (74, .6), (72, .3), (69, .3), (67, .3), (69, .3), (65, .6), (67, .3), (60, .3), (62, 1.2)]))
+
+
+TH = "'Kanit'"
+WEST['bangkok'] = stop(
+    name='กรุงเทพฯ', en='Bangkok', font=TH, sunset='17:56', at='02:54', pt='02:56:46', zone='Asia/Bangkok', lat=13.75, lon=100.50,
+    sign=('รถติด', 'กรุงเทพฯ', 'ถึงบ้าน'), signen=('traffic', 'Bangkok', 'home'), band='#6b4aa0', sun=540,
+    led=['สถานีต่อไป กรุงเทพฯ   next stop, Bangkok', 'วันนี้สูงสุด 34 องศา ไม่มีฝน   34 degrees at most today, no rain', 'พระจันทร์เต็มดวงเมื่อคืนใหญ่ที่สุดตั้งแต่ปี 2018 คืนนี้ก็ยังเกือบเต็ม   last night was the biggest full moon since 2018. still nearly round', 'พระอาทิตย์ตก 17.56 น.   the sun sets at 5:56', 'แมวขึ้นฟรี ไม่ต้องถาม   cats ride free. no need to ask', 'โปรดเอื้อเฟื้อที่นั่งให้คนที่ร้อนกว่า   please give your seat to someone hotter than you'],
+    far=bkk_far, mid=bkk_mid, near=bkk_near,
+    crew=[MUG, NIG, ('teal-light', 'fan', 'square-blue'), ('peachy-a', 'cat', 'square-black')],
+    lines=[(8, 1, 'ร้อนจัง', "it's hot."), (16, 0, 'เราร้อนมาตั้งแต่โตเกียวแล้ว', "i've been hot since Tokyo."), (26, 1, 'อีกไกลไหม', 'is it far?'), (33, 0, 'อีกห้านาทีถึง', 'five minutes.'), (41, 1, 'ห้านาทีแบบไหน', 'what kind of five minutes?'),
+           (70, 2, 'ผมส่ายหน้าตลอด ไม่ได้ปฏิเสธนะครับ', "i shake my head all the time. it doesn't mean no."), (81, 1, 'เย็นดีจัง', "that's nice and cool."), (92, 3, 'เมี้ยว', 'meow.'), (99, 0, 'ตั๋วล่ะ', 'and your ticket?'), (106, 3, 'แมวขึ้นฟรี', 'cats ride free.'),
+           (212, 2, 'แน่นไปไหมครับ', 'is it too crowded?'), (219, 0, 'กำลังดี', "it's just right."), (280, 1, 'กบตัวนี้เหงื่อไม่ออกเลย', "this frog doesn't even sweat."), (289, 2, 'ผมช่วยเป่าให้เองครับ', 'i was helping.'), (300, 3, 'สถานีหน้าล่ะ', 'and the next stop?'), (310, 0, 'โกลกาตา', 'Kolkata.')],
+    poem=dict(at=116, vert=0, cols=['คับที่อยู่ได้', 'คับใจอยู่ยาก'], font="'Charmonman'", size=50, y=68, lead=1.2, who='ไทย', year='', en=['in a tight space you can live.', "with a tight heart, it's hard."], by='a thai proverb'),
+    yoga=('แปดสิบสี่ท่า กบหนึ่งตัว', 'เขาจะทำให้ดู', 'ฟรี เริ่มจากนั่งก็ได้'),
+    music=dict(voice='wood', low='guitar', songvoice='blown', beat=.42, vol=.14, echo=True,
+               tune=[(72, 1), (74, 1), (76, 1), (79, 1), (81, 2), (79, 1), (76, 1), (79, 1), (81, 1), (84, 2), (81, 1), (79, 1), (76, 2), (74, 1), (76, 1), (79, 1), (76, 1), (74, 2), (72, 1), (69, 1), (72, 1), (74, 1), (76, 2), (74, 2), (72, 4), (None, 4)],
+               chords=[(48, 55, 64), (45, 52, 60), (43, 50, 59), (48, 55, 64)], song=[(60, 3), (64, 2), (67, 4), (69, 3), (72, 5), (69, 2), (67, 3), (64, 3), (67, 2), (69, 3), (72, 4), (67, 2), (64, 3), (62, 3), (60, 7)],
+               bell=(100., 10.), door=[(84, 0), (79, .42)], leave=[(72, .3), (76, .3), (79, .3), (84, .6), (81, .3), (79, .3), (76, .3), (79, .3), (74, .6), (76, .3), (69, .3), (72, 1.2)]))
+
+
+# ---------------- between stops: the south. palms, limestone in the water, boats with lamps, houses on legs. everybody speaks their own language
+def isle(x, base, wd, hh, c, foot, seed):
+    """a limestone tooth standing in the sea, with bush on top and its shadow under it"""
+    r = random.Random(seed)
+    d = f'M{x - wd} {base}C{x - wd * 1.12:.0f} {base - hh * .45:.0f} {x - wd * .72:.0f} {base - hh * .98:.0f} {x - wd * .3:.0f} {base - hh:.0f}C{x + wd * .05:.0f} {base - hh * 1.14:.0f} {x + wd * .55:.0f} {base - hh * .9:.0f} {x + wd * .7:.0f} {base - hh * .66:.0f}C{x + wd * 1.1:.0f} {base - hh * .4:.0f} {x + wd * .8:.0f} {base - hh * .14:.0f} {x + wd} {base}Z'
+    o = f'<linearGradient id="is{seed}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{c}"/><stop offset="1" stop-color="{foot}"/></linearGradient>' + P(d, f'url(#is{seed})')
+    o += ''.join(C_(x - wd * .3 + r.uniform(-.34, .72) * wd, base - hh + r.uniform(0, .13) * hh, r.randint(5, 11), c) for _ in range(int(wd / 6)))
+    o += ''.join(L(f'M{x + r.uniform(-.7, .6) * wd:.0f} {base - r.uniform(.2, .7) * hh:.0f}v{r.uniform(.1, .28) * hh:.0f}', '#e8b9a0', 2, 'opacity=".28"') for _ in range(int(wd / 16)))
+    return o + E(x, base, wd * 1.04, 3, '#2a2a58') + ''.join(R(x + r.uniform(-.9, .5) * wd, base + 7 + i * 7, wd * r.uniform(.2, .6), 3, foot, 'opacity=".5"') for i in range(4))
+
+
+def lampboat(x, y, s, stripe, seed):
+    r = random.Random(seed); hull = '#1d1a3a'
+    o = P('M-76 -14Q0 4 70 -14Q88 -20 96 -34L82 2Q10 14 -60 2Z', hull) + L('M-68 -6Q0 8 80 -8', stripe, 3) + R(-40, -30, 34, 18, hull) + L('M24 -8V-62M24 -58H58', hull, 3.5)
+    o += C_(58, -46, 24, '#ffd97a', 'opacity=".2"') + C_(58, -46, 13, '#ffd97a', 'opacity=".4"') + C_(58, -46, 7, '#fff3c4') + L('M58 -58V-52', hull, 2)
+    o += ''.join(R(44 + r.randint(-4, 8), 10 + i * 8, r.randint(10, 24), 3, '#ffd97a', f'opacity="{.7 - .15 * i:.2f}"') for i in range(4))
+    o += C_(-58, -30, 7, hull) + L('M-58 -24V-10', hull, 6)
+    return G(x, y, s, o)
+
+
+def south_far(w, h):
+    o = water(0, w, HZ + 4, h, '#2f4c80', '#ffc492', 311, 520)
+    for i, (x, wd, hh) in enumerate(((150, 74, 150), (262, 40, 66), (800, 46, 58), (1010, 96, 176), (1150, 50, 90), (1420, 62, 112), (1760, 120, 196), (1950, 44, 70), (2280, 80, 140), (2420, 36, 52), (2750, 104, 164), (3080, 60, 96), (3330, 90, 186), (3600, 52, 74))):
+        o += isle(x, HZ + 9, wd, hh, ('#3f4f84', '#4b5590', '#565c94')[i % 3], '#8d7499', 400 + i)
+    return o
+
+
+def south_mid(w, h):
+    o = ''.join(R((i * 397) % (w - 200), 320 + (i * 53) % 62, 36 + (i * 31) % 110, 3, '#ffd2a4', 'opacity=".45" rx="1.5"') for i in range(90))
+    for x0 in (1050, 3150, 4550):                                                        # three villages, on legs
+        o += R(x0 - 18, 326, 340, 7, '#241c3e') + ''.join(L(f'M{u} 332v24', '#241c3e', 4) for u in range(x0 - 8, x0 + 320, 40))
+        o += stilt(x0, 300, 92, '#43325a', '#2c1f42') + stilt(x0 + 118, 300, 68, '#3a2d55', '#6a3440') + stilt(x0 + 214, 300, 88, '#453760', '#2c1f42')
+        o += ''.join(R(x0 + 14 + i * 64, 362 + i % 2 * 7, 22, 3, '#ffd48a', 'opacity=".5"') for i in range(5))
+    for i, (x, y, s, c) in enumerate(((170, 334, .8, '#c9553d'), (640, 322, .55, '#e0b04f'), (860, 352, 1., '#3f9c9a'), (1700, 328, .7, '#e9d3a5'), (2130, 350, .95, '#c9553d'), (2520, 320, .5, '#3f9c9a'), (2860, 340, .85, '#e0b04f'), (3760, 330, .7, '#c9553d'), (4120, 354, 1.05, '#e9d3a5'), (4960, 324, .55, '#3f9c9a'))):
+        o += lampboat(x, y - 30, s * 1.35, c, 500 + i)
+    return o
+
+
+def south_near(w, h):
+    c = '#111630'
+    o = P(f'M0 {h}V{h - 20}' + ''.join(f'Q{x + 120} {h - 34 if (x // 240) % 2 else h - 14} {x + 240} {h - 20}' for x in range(0, w, 240)) + f'V{h}Z', c)
+    o += palms(160, w - 200, h - 18, 517, c, 170, 300, (330, 900))
+    o += palms(300, w - 200, h - 10, 518, c, 60, 110, (260, 800))
+    return o
+
+
+WEST['south'] = dict(
+    name='南の海', en='the south sea', font=TH, stop=None, map=150., ad=238., aboard=4, sky=DUSK, sun=585, sunline=HZ - 8, band='#1f8a8a',
+    led=['この電車は夕日と同じ速さで西へまいります   this train goes west at the speed of the sunset',
+         'Huwag pong pakainin ang mga isla   please do not feed the islands',
+         'พระจันทร์เต็มดวงอยู่ที่หน้าต่างอีกฝั่ง   the full moon is in the other window',
+         'ヤシの葉は車内に持ち込まないでください   please leave the palm leaves outside',
+         'ลูกบอลกรุณาอย่ากลิ้งตอนเข้าโค้ง   balls are asked not to roll on the bends',
+         'Wala pong bababa dito. Puro dagat.   nobody gets off here. it is all sea',
+         '次の停車駅は時間が決めます   the clock decides the next stop'],
+    far=south_far, mid=south_mid, near=south_near,
+    crew=[MUG, NIG, ('orange', 'basketball', 'square-black'), ('teal-light', 'fan', 'square-blue')],
+    lines=[(9, 2, 'Dagat.', 'the sea.'), (15, 3, 'ภูเขายืนอยู่ในน้ำครับ', 'the mountains are standing in the water.'), (24, 0, '冷えないんでしょうか。', "don't they get cold?"), (31, 2, 'Sanay na sila.', "they're used to it."),
+           (42, 1, '私は濡れると、くずれます。', 'if i get wet, i fall apart.'), (49, 3, 'ผมโดนน้ำก็แย่เหมือนกันครับ', 'water is no good for me either.'), (62, 2, 'Ako, lumulutang lang.', 'me, i just float.'),
+           (82, 0, '舟に明かりがつきました。', 'the boats have lit their lamps.'), (89, 2, "Panghuli ng pusit 'yan. Lumalapit sila sa ilaw.", "they're for squid. squid come to the light."), (97, 1, 'わかります。', 'i understand them.'),
+           (105, 3, 'บ้านหลังนั้นมีขาครับ', 'that house has legs.'), (112, 0, '潮が来てもいいように。', 'so the tide can come in.'), (120, 2, 'May nagsasaing doon.', "somebody's cooking rice over there."), (128, 1, '……知り合いかもしれません。', '...could be somebody i know.'),
+           (191, 3, 'ให้ผมส่ายหน้าให้ไหมครับ', 'would you like a breeze?'), (198, 0, 'お願いします。', 'please.'), (207, 2, 'Ang sarap ng hangin.', "that's a nice breeze."), (216, 1, 'ご飯が、かたくなります。', 'i am going a bit hard.'), (224, 3, 'ขอโทษครับ', 'sorry.'),
+           (298, 1, 'あのカエル、足が長いですね。', 'that frog has long legs.'), (307, 2, 'Magaling siyang maglaro, siguro.', "he'd be good at basketball."), (317, 3, 'ถึงไหนแล้วครับ', 'where are we now?'), (324, 0, '西のほうです。', 'west.'), (333, 2, 'Sige.', 'all right.')],
+    yoga=('ポーズが84。カエルが一匹。', 'どうやるのか、見せてくれます。', '無料。すわったままでも。'),
+    music=dict(voice='wood', low='guitar', beat=.6, vol=.16, echo=True,
+               tune=[(72, 1), (74, 1), (76, 2), (79, 2), (76, 2), (74, 1), (72, 1), (69, 4), (None, 2), (67, 1), (69, 1), (72, 2), (74, 2), (76, 1), (74, 1), (72, 2), (74, 4), (None, 4), (79, 2), (81, 1), (79, 1), (76, 2), (72, 2), (74, 1), (76, 1), (74, 2), (72, 4), (None, 4)],
+               chords=[(48, 55, 64), (45, 52, 60), (41, 48, 57), (43, 50, 59), (48, 55, 64), (40, 47, 55), (41, 48, 57), (43, 50, 59)]),
+)
