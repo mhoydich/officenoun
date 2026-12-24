@@ -19,6 +19,7 @@ import { buildCabinet } from "./cabinet.mjs";
 import { buildAgree } from "./agree.mjs";
 import { buildStitch } from "./stitch.mjs";
 import { buildEverywhere } from "./everywhere.mjs";
+import { buildLinkedin } from "./linkedin-page.mjs";
 import { renderSwing } from "./swing.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -547,6 +548,7 @@ await buildStraightLine(root, distDir);
 await buildCabinet(distDir);
 await buildAgree(distDir);
 await buildStitch(distDir);
+await buildLinkedin(root, distDir, config.siteUrl);
 await buildDiscovery(distDir, config.siteUrl);
 
 console.log(`Day ${today}: ${noun.description}.`);
