@@ -11,11 +11,12 @@ const plain = (t) => t.normalize("NFKC").replaceAll("。", ".");
 test("every reply answers one post, once", () => {
   assert.equal(typeof q.paused, "boolean");
   assert.equal(new Set(q.items.map((r) => r.id)).size, q.items.length, "an id is used twice");
-  assert.equal(new Set(q.items.map((r) => r.to)).size, q.items.length, "a post is answered twice");
+  assert.equal(new Set(q.items.map((r) => r.to ?? "after " + r.after)).size, q.items.length, "a post is answered twice");
   assert.equal(new Set(q.items.map((r) => r.text)).size, q.items.length, "the same words twice");
   for (const r of q.items) {
     assert.match(r.id, /^[a-zA-Z0-9._:-]{1,80}$/);
-    assert.match(r.to, /^\d{15,19}$/, r.id);
+    /* a longer answer: its next part goes under the part before it, and only that */
+    if (r.after) { const first = q.items.find((x) => x.id === r.after); assert.ok(first && r.after !== r.id && r.to === undefined && first.who === r.who, r.id + " has nothing to go after"); } else assert.match(r.to, /^\d{15,19}$/, r.id);
     assert.match(r.who, /^[A-Za-z0-9_]{1,15}$/, r.id);
   }
 });
