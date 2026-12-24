@@ -79,6 +79,7 @@ test("leaving a lamp on for somebody: the short link gets there, and the word in
   assert.match(lamp, /location\.replace\("\/desks\/" \+ location\.search \+ "#lamp"\)/); await access(new URL("../public/lamp/card.jpg", import.meta.url));
   assert.match(js, /h === "lamp"/); assert.match(js, /history\.replaceState\(null, "", `\$\{location\.pathname\}#\$\{n\}`\); \} visit\(n\)/);
   assert.match(js, /encodeURIComponent\(linkto\(n\)\)/);      // what goes on x is the plain link. only the person it's for gets the one that opens the chair
+  assert.match(js, /turn = g2 && !lamps\.length/);              // somebody who's just been left one is asked who they'd leave one for
   assert.match(js, /because === 5 \? t\("sendm"\)/);          // nobody's told to send a link to somebody who's missed
   for (const id of ["lampf", "whom", "whys", "from", "numb", "lampgo", "left", "gift", "lampb", "lampn"]) assert.match(html, new RegExp(`id="${id}"`), id);
 });
