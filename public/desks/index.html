@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>a billion desks</title>
+<meta name="description" content="one office, a thousand floors, a billion desks. nearly all of them are dark. pick one, sit down, and the lamp stays on. free, no account.">
+<link rel="canonical" href="https://officenoun.xyz/desks/">
+<meta property="og:title" content="a billion desks"><meta property="og:description" content="nearly all of them are dark. pick one, sit down, and the lamp stays on.">
+<meta property="og:url" content="https://officenoun.xyz/desks/"><meta property="og:image" content="https://officenoun.xyz/desks/card.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="a tall dark building with a thousand windows. a few of them are lit.">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:site" content="@officenoun">
+<meta name="theme-color" content="#0b1533">
+<link rel="icon" href="/noun.svg" type="image/svg+xml">
+<link rel="preload" href="/lights/jost-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="desks.css">
+</head>
+<body data-view="building">
+<canvas id="c" tabindex="0"></canvas>
+<header><a href="/">office noun</a><span><button type="button" id="lang"></button><button type="button" id="snd" aria-pressed="true"></button></span></header>
+<main>
+  <section id="hello"><h1 data-t="h1"></h1><p id="count" role="status"></p><button type="button" id="find" class="big" data-t="find"></button><p class="fine" data-t="free"></p></section>
+  <aside id="panel" hidden aria-labelledby="pn">
+    <button type="button" id="x" class="x">×</button>
+    <h2 id="pn"></h2><p id="where" class="fine"></p>
+    <div class="who"><canvas id="pic" width="32" height="32"></canvas><div><p id="says" class="says"></p><p id="line"></p></div></div>
+    <form id="sit" hidden autocomplete="off">
+      <label for="name" data-t="name"></label><input id="name" maxlength="40" autocapitalize="off" spellcheck="false">
+      <label for="note" data-t="note"></label><input id="note" maxlength="80" autocapitalize="off">
+      <fieldset><legend data-t="thing"></legend><div id="things"></div></fieldset>
+      <p id="err" class="err" role="alert"></p><button class="big" id="sitb"></button><p class="fine" data-t="rules"></p>
+    </form>
+    <div id="after" hidden><p id="inv" class="says"></p><p id="link" class="link"></p><div class="row"><button type="button" id="copy" class="big"></button><a id="post" class="two" target="_blank" rel="noopener" data-t="post"></a></div></div>
+    <div id="acts" class="row"></div>
+  </aside>
+  <nav id="lift"><form id="go"><label for="num" data-t="no"></label><input id="num" inputmode="numeric" maxlength="13" autocomplete="off" placeholder="8,675,309"><button data-t="go"></button></form><div class="row"><button type="button" id="near" data-t="near"></button><button type="button" id="any" data-t="any"></button><button type="button" id="mine" data-t="mine" hidden></button><button type="button" id="up" data-t="up"></button></div><div class="zoom"><button type="button" id="zin">+</button><button type="button" id="zout">−</button></div></nav>
+  <p id="toast" role="status"></p>
+</main>
+<noscript><p style="padding:6rem 1.2rem">a billion desks needs javascript to turn the lights on.</p></noscript>
+<script src="../billion/data.js"></script><script src="../billion/staff.js"></script><script src="things.js"></script><script src="desks.js"></script>
+</body>
+</html>

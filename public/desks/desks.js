@@ -1,0 +1,267 @@
+/* a billion desks · CC0. one building, a thousand floors, a million desks on each. nearly all of them dark.
+   the lights come from pointcast.xyz/api/desks. who works at each number is worked out right here, by ../billion/staff.js */
+(() => {
+  "use strict";
+  const API = "https://pointcast.xyz/api/desks", LINK = "https://pointcast.xyz/d/", MAX = 1e9, CW = 300, CH = 210, FL = 160;
+  const NAVY = "#13204d", DEEP = "#0b1533", CREAM = "#ffeecb", SUN = "#ffb81f", CORAL = "#ff5f3f", BLUE = "#33488f", SKY = "#8fb4ff", BROWN = "#8a5a34";
+  const $ = (id) => document.getElementById(id), cv = $("c"), g = cv.getContext("2d", { alpha: false });
+  const calm = matchMedia("(prefers-reduced-motion: reduce)"), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), mix = (a, b, t) => a + (b - a) * t;
+  const com = (n) => n.toLocaleString("en-US"), ease = (t) => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  const at = (n) => n === MAX ? { f: 1000, r: 0, s: 0 } : { f: Math.floor(n / 1e6), r: Math.floor(n / 1e3) % 1000, s: n % 1000 };
+  const num = (f, r, s) => f === 1000 ? MAX : f * 1e6 + r * 1000 + s;
+  const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set(k, v) { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch { /* a private window. it still works, it just forgets */ } } };
+
+  // ---- words
+  const day = (s, l) => new Date(s * 1000).toLocaleDateString(l === "zh" ? "zh-CN" : "en-US", { month: "long", day: "numeric" }).toLowerCase();
+  const W = {
+    en: {
+      h1: "a billion desks.", count: (n) => `${com(n)} ${n === 1 ? "light" : "lights"} on. the rest are free.`, find: "find me a desk", free: "no account, no wallet, nothing to buy. bots can sit too.",
+      no: "desk no.", go: "go", near: "near somebody", any: "anywhere", mine: "my desk", up: "outside", where: (p) => `floor ${com(p.f)}, row ${p.r}, seat ${p.s}`, roof: "the roof. there’s one desk on it.",
+      empty: "nobody’s ever sat here.", emptyl: "this is who’s on file for the number. they come with the desk.", yours: "this is your desk.", of: (x) => `${x}’s desk.`, since: (d) => `the lamp’s been on since ${d}.`,
+      kept: "this one’s being kept.", keptl: (n) => `it’s for whoever has holiday special no. ${n}.`, had: (n) => `had holiday special no. ${n}.`, front: "the front desk.", frontl: "ring the bell.", ring: "ring it",
+      name: "your name", note: "one line, if you like", thing: "something for the desk", sit: "sit down", sitting: "finding the switch…", save: "save it", move: "move here", rules: "no links, no tickers, no phone numbers. the lamp stays on after you go.",
+      inv: "the desk next to you is empty. who should have it?", full: "both desks next to you are taken. good neighborhood.", copy: "copy the link", copied: "copied", post: "post it on x", tweet: (n) => `i’m at desk ${com(n)}. the one next to me is empty.`,
+      edit: "change it", leave: "leave", sure: "switch the lamp off and go?", yes: "yes, leave", stay: "stay", key: "use this desk on another phone", keyed: "copied. open it on the other phone, and don’t show it to anybody. it’s the key to your desk.", left: "the desk on the left", right: "the desk on the right", share: "copy a link to this desk", report: "something wrong with these words?", reported: "thanks. we’ll look at it.",
+      hint: "tap a desk to get closer. pinch or scroll to walk around.",
+      first: (f) => f === 1000 ? "you’re the first one on the roof." : `you’re the first one on floor ${com(f)}.`, dark: (f) => f === 1000 ? "the roof. dark." : `floor ${com(f)}. dark.`, lit: (f, n) => `${f === 1000 ? "the roof" : `floor ${com(f)}`}. ${com(n)} ${n === 1 ? "light" : "lights"} on.`,
+      snd: "sound is on", mute: "sound is off", other: "中文", gone: "the lamp’s off. thanks for coming in.", mind: "somebody’s desk", aria: "a floor full of desks. arrow keys walk, enter opens a desk, plus and minus move closer and further away.", ariab: "a dark building with a thousand windows, one for each floor. arrow keys pick a floor, enter goes in.",
+      why: { number: "that isn’t one of our desks.", name: "a name needs a letter in it, and no more than 24.", line: "that line’s too long. sixty characters.", thing: "pick something else for the desk.", words: "we can’t put that on a desk. no links, handles, tickers or numbers to call.", taken: "somebody just sat down there. try the one next to it.", kept: "that one’s being kept for somebody.", slow: "that’s a lot of chairs for one day. come back tomorrow.", full: "we’re out of light bulbs for today. come back tomorrow.", key: "this phone doesn’t have the key to that desk.", off: "couldn’t find the light switch. try again in a minute." }
+    },
+    zh: {
+      h1: "十亿张桌子。", count: (n) => `亮着 ${com(n)} 盏灯，其余都空着。`, find: "给我找个座位", free: "不用注册，不用钱包，什么都不卖。机器人也可以坐。",
+      no: "桌号", go: "去", near: "坐谁旁边", any: "随便走走", mine: "我的桌子", up: "出去看看", where: (p) => `${com(p.f)} 层，第 ${p.r} 排，第 ${p.s} 座`, roof: "楼顶，只有一张桌子。",
+      empty: "还没有人坐过这里。", emptyl: "档案里这个号码就是这位，跟桌子一起给您。", yours: "这是您的桌子。", of: (x) => `${x} 的桌子。`, since: (d) => `灯从 ${d} 一直亮着。`,
+      kept: "这张先留着。", keptl: (n) => `留给第 ${n} 份圣诞盒饭的主人。`, had: (n) => `领过第 ${n} 份圣诞盒饭。`, front: "前台。", frontl: "按一下铃。", ring: "按铃",
+      name: "您的名字", note: "想说的一句话（可以不写）", thing: "桌上放点什么", sit: "坐下", sitting: "正在找开关……", save: "保存", move: "搬到这里", rules: "不能写链接、代币代码和电话号码。您走了以后灯也一直亮着。",
+      inv: "您旁边的桌子空着，想让谁来坐？", full: "左右两边都有人了，好地段。", copy: "复制链接", copied: "已复制", post: "发到 X", tweet: (n) => `我坐在 ${com(n)} 号桌，旁边那张还空着。`,
+      edit: "改一下", leave: "离开", sure: "关灯走人？", yes: "是，离开", stay: "再坐会儿", key: "在另一部手机上用这张桌子", keyed: "已复制。在另一部手机上打开，别给别人看，这是您桌子的钥匙。", left: "左边那张", right: "右边那张", share: "复制这张桌子的链接", report: "这些字有问题？", reported: "谢谢，我们会看。",
+      hint: "点一张桌子走近看，双指或滚轮放大缩小。",
+      first: (f) => f === 1000 ? "您是第一个上楼顶的。" : `您是第一个来 ${com(f)} 层的。`, dark: (f) => f === 1000 ? "楼顶，没开灯。" : `${com(f)} 层，没开灯。`, lit: (f, n) => `${f === 1000 ? "楼顶" : `${com(f)} 层`}，亮着 ${com(n)} 盏灯。`,
+      snd: "声音开着", mute: "声音关了", other: "English", gone: "灯关了。谢谢您来过。", mind: "有人坐", aria: "一整层桌子。方向键走动，回车打开，加减号拉近拉远。", ariab: "一栋一千扇窗的楼，一扇窗是一层。方向键选楼层，回车进去。",
+      why: { number: "没有这张桌子。", name: "名字里要有字，最多 24 个。", line: "这句太长了，最多 60 个字。", thing: "换一样东西吧。", words: "这个不能写在桌上：不能有链接、账号、代币代码或电话号码。", taken: "刚刚有人坐下了，试试旁边那张。", kept: "这张是留给别人的。", slow: "今天换了太多椅子，明天再来。", full: "今天的灯泡用完了，明天再来。", key: "这部手机上没有这张桌子的钥匙。", off: "没找到开关，过一分钟再试。" }
+    }
+  };
+  let L = store.get("desks-l") || (/^zh/i.test(navigator.language || "") ? "zh" : "en"); const t = (k, ...a) => { const v = W[L][k]; return typeof v === "function" ? v(...a) : v; };
+
+  // ---- sound. small, and only after somebody touches something
+  let ac = null, loud = store.get("desks-s") !== false;
+  const wake = () => { if (loud && !ac) try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch { loud = false; } if (ac && ac.state === "suspended") ac.resume(); };
+  function tone(f, d, v, type = "sine", when = 0, to = f) { if (!ac || !loud) return; const o = ac.createOscillator(), a = ac.createGain(), s = ac.currentTime + when; o.type = type; o.frequency.setValueAtTime(f, s); o.frequency.exponentialRampToValueAtTime(to, s + d); a.gain.setValueAtTime(v, s); a.gain.exponentialRampToValueAtTime(.0001, s + d); o.connect(a).connect(ac.destination); o.start(s); o.stop(s + d + .02); }
+  const lamp = () => { tone(2100, .02, .09, "square"); tone(170, .06, .16, "triangle", .004, 90); }, bell = () => { tone(1480, 1.3, .13); tone(3520, .7, .045); }, lift = () => { tone(784, .5, .07); tone(659, .8, .07, "sine", .17); };
+
+  // ---- what's known
+  let kept = {}, keptN = 0, lights = { total: 0, floors: {}, latest: [] }, reach = null, me = store.get("desks-me"), view = "building", floor = 0, sel = null, hov = null, dirty = true, focusF = 0;
+  const floors = new Map(), pops = new Map(); if (me && !(Number.isInteger(me.n) && typeof me.key === "string")) me = null;
+  const D = window.OfficeStaffData, find = (list, name) => list.find((x) => x[0] === name) || list[0];
+  function desk(n) {
+    if (n === 0) return { state: "front", name: t("front").replace(/[.。]$/, ""), line: t("frontl"), thing: 22 };
+    const f = floors.get(at(n).f), d = f && f.map.get(n); if (d) return { state: me && me.n === n ? "mine" : "taken", ...d, name: d.name || t("mind") };
+    if (n < 1000) return kept[n] ? { state: "had", name: kept[n], line: t("had", n), thing: 10 } : { state: "kept" };
+    return { state: "empty" };
+  }
+  const lit = (s) => s !== "empty" && s !== "kept", onFloor = (f) => (lights.floors[f] || 0) + (f === 0 ? keptN + 1 : 0);
+  async function call(q, body) {
+    const c = new AbortController(), k = setTimeout(() => c.abort(), 15000);
+    try { const r = await fetch(API + q, body ? { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body), signal: c.signal } : { signal: c.signal }); reach = true; return await r.json(); } catch { reach = false; return null; } finally { clearTimeout(k); }
+  }
+  async function counts() { const d = await call(""); if (d && d.ok) { lights = d; $("count").textContent = t("count", d.total + keptN + 1); redraw(); } else if (!lights.total) $("count").textContent = t("count", keptN + 1); }
+  async function load(f, fresh) {
+    const had = floors.get(f); if (had && !fresh && Date.now() - had.when < 9000) return had;
+    const d = await call(`?floor=${f}`); if (!d || !d.ok) return had || null;
+    const map = new Map(d.desks.map(([n, name, line, thing, kind, since, here]) => [n, { name, line, thing, kind, at: since, in: here }]));
+    if (me && at(me.n).f === f && had && had.map.has(me.n) && !map.has(me.n) && Date.now() - (me.when || 0) < 60000) map.set(me.n, had.map.get(me.n));
+    if (had) for (const n of map.keys()) if (!had.map.has(n)) { pops.set(n, performance.now()); if (f === floor && view === "floor") lamp(); }
+    floors.set(f, { map, when: Date.now() }); redraw(); if (sel !== null && at(sel).f === f && !$("panel").contains(document.activeElement)) paint(); return floors.get(f);
+  }
+
+  // ---- drawing: small pictures first
+  let CSSW = 0, CSSH = 0, dpr = 1; const box = (w, h) => { const c = document.createElement("canvas"); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; };
+  const bits = new Map(), things = window.DeskThings.map(([, pal, px]) => { const c = box(16, 16), k = c.getContext("2d"); for (let i = 0; i < 256; i++) if (px[i] !== ".") { k.fillStyle = pal[parseInt(px[i], 36)]; k.fillRect(i % 16, i >> 4, 1, 1); } return c; });
+  function run(parts) { // the front desk's own Noun, put together from the same box of parts
+    const out = new Uint8ClampedArray(4096); for (const [, h] of parts) { const b = (i) => parseInt(h.slice(i * 2, i * 2 + 2), 16), right = b(2), left = b(4); let px = left, y = b(1); for (let i = 5; i + 1 < h.length / 2; i += 2) { const c = b(i + 1) ? D.palette[b(i + 1)] : null; for (let k = 0; k < b(i); k++) { if (c && px < 32 && y < 32) { const o = (y * 32 + px) * 4; out.set([0, 2, 4].map((q) => parseInt(c.slice(q, q + 2), 16)), o); out[o + 3] = 255; } if (++px >= right) { px = left; y++; } } } } return out;
+  }
+  function noun(n) {
+    let c = bits.get(n); if (c) return c; c = box(32, 32); const m = D.images;
+    c.getContext("2d").putImageData(new ImageData(n === 0 ? run([find(m.bodies, "red"), find(m.heads, "calculator"), find(m.glasses, "square black")]) : window.OfficeStaff.pixels(n), 32, 32), 0, 0);
+    if (bits.size > 900) bits.delete(bits.keys().next().value); bits.set(n, c); return c;
+  }
+  const glow = (() => { const c = box(128, 128), k = c.getContext("2d"), r = k.createRadialGradient(64, 64, 2, 64, 64, 64); r.addColorStop(0, "rgba(255,196,64,.85)"); r.addColorStop(.35, "rgba(255,184,31,.28)"); r.addColorStop(1, "rgba(255,184,31,0)"); k.fillStyle = r; k.fillRect(0, 0, 128, 128); return c; })();
+  function outline(k, color, w) { // a dark desk: chair pushed in, lamp off
+    k.strokeStyle = color; k.fillStyle = DEEP; k.lineWidth = w; k.lineJoin = "round"; const p = new Path2D("M133 96V63M150 96V63M167 96V63M130 133V160M170 133V160M197 96V35H179"); k.stroke(p);
+    k.beginPath(); k.roundRect(126, 53, 48, 12, 5); k.fill(); k.stroke(); k.strokeRect(122, 127, 56, 6); k.fillRect(85, 96, 130, 9); k.strokeRect(85, 96, 130, 9); k.strokeRect(94, 105, 9, 55); k.strokeRect(197, 105, 9, 55);
+    const s = new Path2D("M166 48L172 31H184L190 48Z"); k.fill(s); k.stroke(s);
+  }
+  const sheets = new Map();
+  function sheet(color, cell) { // that desk at one size, kept so a thousand of them cost nothing
+    const q = Math.max(8, Math.round(cell / 6) * 6), id = color + q; let c = sheets.get(id); if (c) return c; c = box(q, q * CH / CW); const k = c.getContext("2d"), z = q / CW; k.scale(z, z); outline(k, color, Math.max(4, 1.5 / z * .8)); if (sheets.size > 40) sheets.clear(); sheets.set(id, c); return c;
+  }
+  let tile = null; const dashes = () => { if (tile) return tile; const c = box(60, 42), k = c.getContext("2d"); k.scale(.2, .2); k.fillStyle = BLUE; k.fillRect(85, 96, 130, 15); k.fillRect(94, 105, 12, 55); k.fillRect(194, 105, 12, 55); return (tile = g.createPattern(c, "repeat")); };
+  function litDesk(n, d, X, Y, z, now) {
+    const pop = pops.get(n), age = pop ? (now - pop) / 420 : 1; if (pop && age >= 1) pops.delete(n); const on = pop ? clamp(age, 0, 1) : 1, flick = pop && age < .5 && Math.floor(age * 14) % 2 ? .25 : 1;
+    g.save(); g.translate(X, Y); g.scale(z, z); const base = g.globalAlpha; g.globalAlpha = base * on * flick;
+    g.globalCompositeOperation = "lighter"; g.drawImage(glow, -30, -36, 360, 250); g.globalCompositeOperation = "source-over";
+    g.fillStyle = "rgba(255,184,31,.24)"; g.beginPath(); g.ellipse(150, FL + 2, 142, 15, 0, 0, 7); g.fill(); g.fillStyle = "rgba(255,196,64,.3)"; g.beginPath(); g.moveTo(236, 51); g.lineTo(251, 51); g.lineTo(269, 96); g.lineTo(158, 96); g.fill(); g.globalAlpha = base;
+    const R = (c, x, y, w, h) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
+    R("#6b4427", 159, 105, 9, 55); R("#6b4427", 262, 105, 9, 55); R("#75492a", 230, 105, 38, 26); R(SUN, 243, 116, 12, 4); R(BROWN, 150, 96, 130, 9); R("#a97448", 150, 96, 130, 2);
+    R(CORAL, 252, 92, 20, 4); R(CORAL, 260, 35, 4, 59); R(CORAL, 242, 35, 22, 4); g.beginPath(); g.moveTo(231, 48); g.lineTo(237, 31); g.lineTo(249, 31); g.lineTo(255, 48); g.fill(); R(CREAM, 235, 48, 16, 4);
+    g.imageSmoothingEnabled = false; if (things[d.thing]) g.drawImage(things[d.thing], 168, 48, 48, 48); const bob = d.in && !calm.matches && Math.sin(now / 420 + n) > .55 ? -4 : 0; g.drawImage(noun(n), 20, FL - 128 + bob, 128, 128); g.imageSmoothingEnabled = true; g.restore();
+  }
+  const fit = (s, w, size, weight = 700) => { g.font = `${weight} ${size}px Jost, "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif`; if (g.measureText(s).width <= w) return s; let a = [...s]; while (a.length > 1 && g.measureText(a.join("") + "…").width > w) a.pop(); return a.join("") + "…"; };
+
+  // ---- the floor
+  const cam = { x: 0, y: 0, z: 1 }, torch = { x: -999, y: -999, on: 0 }; let rowsN = 1000;
+  const size = () => floor === 1000 ? { w: CW, h: CH } : { w: 1000 * CW, h: 1000 * CH }, whole = () => { const s = size(); return floor === 1000 ? Math.min(CSSW / (CW * 2.2), CSSH / (CH * 2.6)) : Math.min(CSSW * .9 / s.w, (CSSH - 190) / s.h); }, near = () => clamp(Math.min(CSSW / 330, CSSH / 250), .9, 2.4);
+  const spot = (n) => { const p = at(n); return { x: (p.s + .5) * CW, y: (p.r + .5) * CH }; };
+  function drawFloor(a, now) {
+    const z = cam.z, cw = CW * z, ch = CH * z, x0 = CSSW / 2 - cam.x * z, y0 = CSSH / 2 - cam.y * z; rowsN = floor === 1000 ? 1 : 1000;
+    const c0 = Math.max(0, Math.floor(-x0 / cw)), c1 = Math.min(rowsN - 1, Math.floor((CSSW - x0) / cw)), r0 = Math.max(0, Math.floor(-y0 / ch)), r1 = Math.min(rowsN - 1, Math.floor((CSSH - y0) / ch)); let busy = false;
+    g.globalAlpha = a; const fx = Math.max(0, x0), fw = Math.min(CSSW, x0 + rowsN * cw) - fx, fy = Math.max(0, y0), fh = Math.min(CSSH, y0 + rowsN * ch) - fy; if (fw <= 0 || fh <= 0) return false;
+    g.fillStyle = "#0d1838"; g.fillRect(fx, fy, fw, fh);
+    if (ch > 9) { g.fillStyle = NAVY; g.globalAlpha = a * clamp((ch - 9) / 14, 0, 1); for (let r = r0; r <= r1; r++) g.fillRect(fx, y0 + r * ch + FL * z, fw, (CH - FL) * z); g.globalAlpha = a; }
+    const map = (floors.get(floor) || { map: new Map() }).map, is = (n) => map.has(n) || n === 0 || (n < 1000 && kept[n]);
+    if (torch.on && cw < 300) { const r = g.createRadialGradient(torch.x, torch.y, 0, torch.x, torch.y, 250); r.addColorStop(0, "rgba(143,180,255,.13)"); r.addColorStop(1, "rgba(143,180,255,0)"); g.fillStyle = r; g.fillRect(fx, fy, fw, fh); }
+    if (cw >= 24) {
+      const dim = sheet(BLUE, cw * dpr), hot = sheet(SKY, cw * dpr), show = cw >= 128, small = clamp(22 * z, 11, 19);
+      for (let r = r0; r <= r1; r++) for (let s = c0; s <= c1; s++) {
+        const n = num(floor, r, s); if (is(n)) continue; const X = x0 + s * cw, Y = y0 + r * ch, d = torch.on ? Math.hypot(X + cw / 2 - torch.x, Y + ch / 2 - torch.y) : 1e4, k = clamp(1 - d / 250, 0, 1), me_ = n === sel;
+        g.globalAlpha = a * (cw < 60 ? .55 : .7); g.drawImage(dim, X, Y, cw, ch); if (k > .02 || me_) { g.globalAlpha = a * (me_ ? 1 : k); g.drawImage(me_ ? sheet(SUN, cw * dpr) : hot, X, Y, cw, ch); }
+        if (show) { g.globalAlpha = a * (me_ ? 1 : Math.max(.34, k)); g.fillStyle = me_ ? SUN : SKY; g.textAlign = "center"; g.font = `700 ${small}px Jost, sans-serif`; g.fillText(com(n), X + cw / 2, Y + (FL + 27) * z); }
+      }
+    } else if (cw >= 3.2) { const p = dashes(), m = new DOMMatrix().translateSelf(x0, y0).scaleSelf(cw / 60, ch / 42); p.setTransform(m); g.globalAlpha = a * clamp((cw - 3.2) / 7, 0, .7); g.fillStyle = p; g.fillRect(fx, fy, fw, fh); }
+    if (cw < 40) { g.globalAlpha = a * clamp((40 - cw) / 24, 0, .5); g.strokeStyle = BLUE; g.lineWidth = 1; g.beginPath(); for (let i = 0; i <= rowsN; i += 100) { const X = Math.round(x0 + i * cw) + .5, Y = Math.round(y0 + i * ch) + .5; if (X >= fx && X <= fx + fw + 1) { g.moveTo(X, fy); g.lineTo(X, fy + fh); } if (Y >= fy && Y <= fy + fh + 1) { g.moveTo(fx, Y); g.lineTo(fx + fw, Y); } } g.stroke(); }
+    const each = (n, d) => {
+      const p = at(n), X = x0 + p.s * cw, Y = y0 + p.r * ch; if (X < -cw * 1.2 || Y < -ch * 1.2 || X > CSSW + cw * .2 || Y > CSSH + ch * .2) return; g.globalAlpha = a; if (pops.has(n)) busy = true;
+      if (cw >= 24) {
+        if (n === sel) { g.strokeStyle = SUN; g.lineWidth = 3; g.beginPath(); g.roundRect(X + 3, Y + 6 * z, cw - 6, ch - 8 * z, 12); g.stroke(); }
+        litDesk(n, d, X, Y, z, now); if (d.in) busy = busy || "slow";
+        if (cw >= 88) { const f1 = clamp(25 * z, 11.5, 23); g.textAlign = "center"; g.fillStyle = n === sel ? SUN : CREAM; g.fillText(fit(d.name, cw * .92, f1), X + cw / 2, Y + (FL + 26) * z); if (cw >= 230 && d.line) { const f2 = clamp(17 * z, 11, 17); g.fillStyle = "#b9c8f2"; g.fillText(fit(d.line, cw * .95, f2, 500), X + cw / 2, Y + (FL + 45) * z); } }
+      } else { const w = Math.max(2.2, cw * .72), h = Math.max(2.2, ch * .6), q = Math.max(13, cw * 3.4), X2 = X + cw / 2, Y2 = Y + ch / 2; g.globalCompositeOperation = "lighter"; g.globalAlpha = a * mix(.3, .85, clamp((cw - 1) / 9, 0, 1)); g.drawImage(glow, X2 - q / 2, Y2 - q / 2, q, q); g.globalCompositeOperation = "source-over"; g.globalAlpha = a; g.fillStyle = d.state === "mine" ? CORAL : "#ffd77a"; g.fillRect(X2 - w / 2, Y2 - h / 2, w, h); }
+    };
+    if (floor === 0) { each(0, desk(0)); for (const n in kept) each(+n, desk(+n)); } for (const n of map.keys()) each(n, desk(n));
+    const shade = g.createLinearGradient(0, 0, 0, 84); shade.addColorStop(0, "rgba(11,21,51,.92)"); shade.addColorStop(1, "rgba(11,21,51,0)"); g.globalAlpha = a; g.fillStyle = shade; g.fillRect(0, 0, CSSW, 84);
+    g.globalAlpha = 1; return busy;
+  }
+
+  // ---- the building. one window for every floor
+  const bl = {}; const rnd = ((s) => () => (s = (s * 16807) % 2147483647) / 2147483647)(20261224), stars = Array.from({ length: 170 }, () => [rnd(), rnd() * .8, rnd() * 1.3 + .4, rnd()]);
+  function layout() {
+    const wide = CSSW > 900, bw = wide ? clamp(CSSW * .4, 380, 760) : CSSW - 44, top = wide ? Math.max(76, CSSH * .11) : Math.max(300, CSSH * .47), bh = CSSH - top - (wide ? 104 : 132), gw = Math.sqrt(bw * bh / 1000 / 1.12); bl.cols = clamp(Math.floor(bw / gw), 12, 50); bl.rows = Math.ceil(1000 / bl.cols); bl.gw = bw / bl.cols; bl.gh = (bh - 14) / bl.rows; bl.w = bw; bl.x = wide ? CSSW - bw - Math.max(40, CSSW * .055) : 22; bl.y = top; bl.h = bh;
+  }
+  const win = (f) => ({ x: bl.x + (f % bl.cols) * bl.gw, y: bl.y + 14 + (bl.rows - 1 - Math.floor(f / bl.cols)) * bl.gh });
+  function hit(px, py) { if (Math.hypot(px - (bl.x + bl.w * .72), py - (bl.y - 34)) < 30) return 1000; const c = Math.floor((px - bl.x) / bl.gw), r = Math.floor((py - bl.y - 14) / bl.gh); if (c < 0 || c >= bl.cols || r < 0 || r >= bl.rows) return null; const f = (bl.rows - 1 - r) * bl.cols + c; return f < 1000 ? f : null; }
+  function drawBuilding(a, k) {
+    g.save(); g.globalAlpha = a; if (k > 0) { const p = floor === 1000 ? { x: bl.x + bl.w * .72, y: bl.y - 34 } : win(floor), px = p.x + bl.gw / 2, py = p.y + bl.gh / 2, s = Math.pow(26, k); g.translate(mix(px, CSSW / 2, k), mix(py, CSSH / 2, k)); g.scale(s, s); g.translate(-px, -py); }
+    for (const [x, y, r, c] of stars) { g.fillStyle = c > .8 ? SUN : c > .5 ? CREAM : SKY; g.globalAlpha = a * (.35 + c * .5); g.beginPath(); g.arc(x * CSSW, y * CSSH, r, 0, 7); g.fill(); } g.globalAlpha = a;
+    const mx = CSSW > 900 ? bl.x - 74 : CSSW * .9, my = CSSW > 900 ? 112 : bl.y - 66, mr = CSSW > 900 ? 36 : 19; g.fillStyle = "#fff3cf"; g.beginPath(); g.arc(mx, my, mr, 0, 7); g.fill(); g.fillStyle = "#ecd9a8"; for (const [q, w, e] of [[-.3, -.25, .2], [.25, .1, .27], [-.15, .4, .14], [.32, -.42, .11]]) { g.beginPath(); g.arc(mx + q * mr, my + w * mr, e * mr, 0, 7); g.fill(); }
+    g.fillStyle = "#0e1a40"; for (const [x, w, h] of [[-.02, .1, .2], [.07, .07, .31], [.15, .13, .16], [.29, .08, .25], [.38, .1, .14], [.9, .14, .24]]) g.fillRect(x * CSSW, bl.y + bl.h - CSSH * h, w * CSSW, CSSH * h);
+    g.fillStyle = "#0a1230"; g.fillRect(-CSSW, bl.y + bl.h, CSSW * 3, CSSH); g.fillStyle = "#1a2a63"; g.fillRect(-CSSW, bl.y + bl.h, CSSW * 3, 3);
+    g.fillStyle = "#1a2a63"; g.fillRect(bl.x - 6, bl.y - 6, bl.w + 12, 14); g.fillStyle = "#111d49"; g.fillRect(bl.x, bl.y, bl.w, bl.h);
+    const rx = bl.x + bl.w * .72, top = onFloor(1000); g.strokeStyle = "#2c418a"; g.lineWidth = 3; g.beginPath(); g.moveTo(rx - 15, bl.y - 6); g.lineTo(rx - 15, bl.y - 21); g.moveTo(rx + 15, bl.y - 6); g.lineTo(rx + 15, bl.y - 21); g.moveTo(rx - 21, bl.y - 21); g.lineTo(rx + 21, bl.y - 21); g.moveTo(rx + 12, bl.y - 21); g.lineTo(rx + 12, bl.y - 41); g.lineTo(rx + 2, bl.y - 41); g.stroke(); if (top) { g.globalCompositeOperation = "lighter"; g.drawImage(glow, rx - 44, bl.y - 78, 88, 88); g.globalCompositeOperation = "source-over"; }
+    const pw = bl.gw * .66, ph = bl.gh * .64; g.fillStyle = "#1c2c68"; for (let f = 0; f < 1000; f++) { const p = win(f); g.fillRect(p.x + (bl.gw - pw) / 2, p.y + (bl.gh - ph) / 2, pw, ph); }
+    const all = new Set([0, ...Object.keys(lights.floors).map(Number)]); for (const f of all) { const n = onFloor(f); if (!n || f > 999) continue; const p = win(f), k2 = clamp(.5 + .13 * Math.log2(1 + n), 0, 1), q = bl.gw * (2.4 + k2 * 1.7); g.globalCompositeOperation = "lighter"; g.globalAlpha = a * k2; g.drawImage(glow, p.x + bl.gw / 2 - q / 2, p.y + bl.gh / 2 - q / 2, q, q); g.globalCompositeOperation = "source-over"; g.globalAlpha = a; g.fillStyle = k2 > .8 ? "#ffd77a" : SUN; g.fillRect(p.x + (bl.gw - pw) / 2, p.y + (bl.gh - ph) / 2, pw, ph); }
+    if (me) { const f = at(me.n).f; if (f < 1000) { const p = win(f); g.strokeStyle = CORAL; g.lineWidth = 2; g.strokeRect(p.x + 1, p.y + 1, bl.gw - 2, bl.gh - 2); } }
+    if (hov !== null && view === "building") {
+      const p = hov === 1000 ? { x: rx - bl.gw / 2, y: bl.y - 40 } : win(hov), n = onFloor(hov), s = n ? t("lit", hov, n) : t("dark", hov); if (hov !== 1000) { g.strokeStyle = CREAM; g.lineWidth = 2.5; g.strokeRect(p.x, p.y, bl.gw, bl.gh); }
+      g.font = `700 18px Jost, "PingFang SC", "Noto Sans CJK SC", sans-serif`; const w = g.measureText(s).width + 26, X = clamp(p.x + bl.gw / 2 - w / 2, 10, CSSW - w - 10), Y = p.y > 60 ? p.y - 46 : p.y + bl.gh + 8; g.fillStyle = CREAM; g.beginPath(); g.roundRect(X, Y, w, 36, 10); g.fill(); g.fillStyle = NAVY; g.textAlign = "left"; g.fillText(s, X + 13, Y + 24);
+    } g.restore(); g.globalAlpha = 1;
+  }
+
+  // ---- moving about
+  let through = 0, go_ = null, fly = null, glide = null, timer = 0; // through: 0 outside, 1 inside
+  function frame(now) {
+    let more = false;
+    if (go_) { const k = calm.matches ? 1 : clamp((now - go_.t) / 760, 0, 1); through = go_.to ? ease(k) : 1 - ease(k); if (k >= 1) { const f = go_.then; go_ = null; if (f) f(); } more = true; }
+    if (fly) { const k = calm.matches ? 1 : clamp((now - fly.t) / fly.ms, 0, 1), e = ease(k); cam.x = mix(fly.a.x, fly.b.x, e); cam.y = mix(fly.a.y, fly.b.y, e); cam.z = Math.exp(mix(Math.log(fly.a.z), Math.log(fly.b.z), e) - fly.dip * Math.sin(Math.PI * e)); if (k >= 1) { const f = fly.then; fly = null; if (f) f(); } more = true; }
+    if (glide) { cam.x -= glide.x / cam.z; cam.y -= glide.y / cam.z; glide.x *= .93; glide.y *= .93; hold(); if (Math.hypot(glide.x, glide.y) < .25) glide = null; more = true; }
+    if (dirty || more) {
+      dirty = false; g.setTransform(dpr, 0, 0, dpr, 0, 0); g.globalAlpha = 1; const s = g.createLinearGradient(0, 0, 0, CSSH); s.addColorStop(0, DEEP); s.addColorStop(1, "#101d49"); g.fillStyle = s; g.fillRect(0, 0, CSSW, CSSH);
+      if (through < 1) drawBuilding(1 - through * through, through); const busy = through > 0 ? drawFloor(clamp((through - .35) / .65, 0, 1), now) : false; if (busy === true) more = true; else if (busy === "slow" && !calm.matches) { clearTimeout(timer); timer = setTimeout(() => { dirty = true; kick(); }, 260); }
+    }
+    raf = more || dirty ? requestAnimationFrame(frame) : 0;
+  }
+  let raf = 0; const kick = () => { if (!raf) raf = requestAnimationFrame(frame); }, redraw = () => { dirty = true; kick(); };
+  function hold() { const s = size(), mx = CSSW / 2 / cam.z, my = CSSH / 2 / cam.z; cam.x = s.w * cam.z < CSSW ? s.w / 2 : clamp(cam.x, mx - 150 / cam.z, s.w - mx + 150 / cam.z); cam.y = s.h * cam.z < CSSH ? s.h / 2 : clamp(cam.y, my - 190 / cam.z, s.h - my + 230 / cam.z); }
+  function zoom(px, py, k) { const a = cam.z, b = clamp(a * k, whole() * .5, near() * 1.35); if (b < whole() * .74 && k < 1) return outside(); cam.x += (px - CSSW / 2) * (1 / a - 1 / b); cam.y += (py - CSSH / 2) * (1 / a - 1 / b); cam.z = b; hold(); redraw(); }
+  function travel(b, then) { const d = Math.hypot(b.x - cam.x, b.y - cam.y) * Math.min(cam.z, b.z) / Math.max(CSSW, 500), dip = clamp(Math.log(1 + d) * .62, 0, Math.log(Math.min(cam.z, b.z) / whole()) + .1); glide = null; fly = { a: { ...cam }, b, t: performance.now(), ms: clamp(520 + Math.log(1 + d) * 420 + Math.abs(Math.log(b.z / cam.z)) * 130, 420, 2300), dip: Math.max(0, dip), then }; kick(); }
+  const aim = (n) => { const p = spot(n), z = clamp(cam.z, near() * .82, near() * 1.1), wide = CSSW > 900, ax = wide ? (CSSW - 420) / 2 : CSSW / 2, ay = wide ? CSSH * .46 : CSSH * .17; return { x: p.x - (ax - CSSW / 2) / z, y: p.y - (ay - CSSH / 2) / z, z }; };
+  async function inside(f, then) {
+    if (view === "floor" && f === floor) return then && then(); wake(); lift(); shut(); const got = load(f), start = () => { floor = f; view = "floor"; document.body.dataset.view = "floor"; hov = null; const s = size(); cam.x = s.w / 2; cam.y = s.h / 2; cam.z = whole(); label(); go_ = { t: performance.now(), to: 1, then: async () => { await got; if (!onFloor(f) && !(floors.get(f) || { map: new Map() }).map.size && reach) say(t("first", f)); else if (!then && !store.get("desks-h")) { say(t("hint")); store.set("desks-h", 1); } if (then) then(); redraw(); } }; redraw(); };
+    if (view === "floor") outside(start); else start();
+  }
+  function outside(then) { if (view === "building") return then && then(); fly = glide = null; shut(); view = "building"; label(); if (location.hash && !then) history.replaceState(null, "", location.pathname); go_ = { t: performance.now(), to: 0, then: () => { if (!then) document.body.dataset.view = "building"; if (then) then(); redraw(); } }; if (!then) document.body.dataset.view = "building"; counts(); kick(); }
+  const visit = (n, quiet) => inside(at(n).f, () => { sel = n; travel(aim(n), () => { if (!quiet) open(n); }); });
+
+  // ---- the panel
+  let pickThing = 0, editing = false; const P = $("panel"), say = (s) => { const e = $("toast"); e.textContent = s; clearTimeout(say.k); say.k = setTimeout(() => { e.textContent = ""; }, 5200); };
+  function shut() { if (P.hidden) return; P.hidden = true; document.body.classList.remove("open"); editing = false; sel = null; redraw(); }
+  function open(n, keys) { sel = n; editing = false; P.hidden = false; P.scrollTop = 0; document.body.classList.add("open"); paint(); history.replaceState(null, "", `#${n}`); redraw(); if (keys) { const e = P.querySelector("input:not([hidden]),button:not(.x)"); if (e) e.focus(); } if (n > 999) call(`?n=${n}`).then((d) => { if (!d || !d.ok || sel !== n || !d.desk) return; const f = floors.get(at(n).f); if (f && !f.map.has(n)) { const q = d.desk; f.map.set(n, { name: q.name, line: q.line, thing: q.thing, kind: q.kind, at: q.at, in: q.in }); if (!editing) paint(); redraw(); } }); }
+  const beside = (n) => n === MAX || n < 1000 ? [] : [n + 1, n - 1].filter((m) => m > 999 && m < MAX && Math.floor(m / 1000) === Math.floor(n / 1000));
+  function act(k, fn, extra) { const b = document.createElement(extra ? "a" : "button"); if (extra) b.href = extra; else { b.type = "button"; b.addEventListener("click", fn); } b.textContent = t(k); $("acts").append(b); return b; }
+  async function copy(s, b, done) { try { await navigator.clipboard.writeText(s); } catch { window.prompt(t("copy"), s); } if (b) { const was = b.textContent; b.textContent = t("copied"); setTimeout(() => { b.textContent = was; }, 1800); } if (done) say(done); }
+  function paint() {
+    const n = sel; if (n === null) return; const p = at(n), d = desk(n), mine = d.state === "mine"; $("pn").textContent = com(n); $("where").textContent = p.f === 1000 ? t("roof") : t("where", p); const k = $("pic").getContext("2d"); k.clearRect(0, 0, 32, 32); k.drawImage(noun(n), 0, 0); $("pic").hidden = d.state === "kept";
+    $("says").textContent = d.state === "empty" ? t("empty") : d.state === "kept" ? t("kept") : d.state === "front" ? t("front") : mine ? t("yours") : t("of", d.name); $("line").textContent = d.state === "empty" ? t("emptyl") : d.state === "kept" ? t("keptl", n) : [mine ? d.name : "", d.line, d.at && !d.line ? t("since", day(d.at, L)) : ""].filter(Boolean).join(". ").replace(/\.\. /g, ". ");
+    const ask = (d.state === "empty" && !me) || editing; $("sit").hidden = !ask; if (ask) { $("sitb").textContent = t(editing ? "save" : "sit"); $("sitb").disabled = false; $("err").textContent = ""; if (editing) { $("name").value = d.name; $("note").value = d.line || ""; pickThing = d.thing; } toys(); }
+    $("acts").replaceChildren(); $("after").hidden = !(mine && !editing);
+    if (mine && !editing) { const m = beside(n).find((q) => desk(q).state === "empty"); $("inv").textContent = m ? t("inv") : t("full"); $("link").hidden = $("copy").parentElement.hidden = !m; if (m) { $("link").textContent = LINK + m; $("copy").textContent = t("copy"); $("copy").onclick = () => copy(LINK + m, $("copy")); $("post").href = `https://x.com/intent/post?text=${encodeURIComponent(t("tweet", n))}&url=${encodeURIComponent(LINK + m)}`; } act("edit", () => { editing = true; paint(); $("name").focus(); }); act("key", () => copy(`https://officenoun.xyz/desks/#me=${me.n}.${me.key}`, null, t("keyed"))); act("leave", leave); }
+    if (d.state === "empty" && me) { const b = act("move", () => move(n)); b.className = "big"; b.style.textDecoration = "none"; }
+    if (d.state === "front") { const b = act("ring", () => { wake(); bell(); }); b.className = "big"; b.style.textDecoration = "none"; }
+    if (d.state === "kept") act("find", findOne); if (!mine && !editing && n > 999 && n < MAX) for (const [q, w] of [[n - 1, "left"], [n + 1, "right"]]) if (beside(n).includes(q)) act(w, () => visit(q));
+    if (!editing && d.state !== "front" && !mine) act("share", (e) => copy(LINK + n, e.target)); if (d.state === "taken") act("report", async (e) => { e.target.disabled = true; await call("", { do: "report", n }); e.target.textContent = t("reported"); });
+  }
+  function toys() { const w = $("things"); if (!w.children.length) window.DeskThings.forEach(([name], i) => { const b = document.createElement("button"), c = box(16, 16); b.type = "button"; b.title = name; b.setAttribute("aria-label", name); c.getContext("2d").drawImage(things[i], 0, 0); b.append(c); b.addEventListener("click", () => { pickThing = i; toys(); }); w.append(b); }); [...w.children].forEach((b, i) => b.setAttribute("aria-pressed", String(i === pickThing))); }
+  const bad = (d) => (d && W[L].why[d.why]) || W[L].why.off, keep = (v) => { me = v; store.set("desks-me", v); $("mine").hidden = !v; };
+  $("sit").addEventListener("submit", async (e) => {
+    e.preventDefault(); wake(); const n = sel, name = $("name").value.trim(), line = $("note").value.trim(), b = $("sitb"), err = $("err"); err.textContent = ""; if (!name || [...name].length > 24) { err.textContent = W[L].why.name; $("name").focus(); return; } if ([...line].length > 60) { err.textContent = W[L].why.line; $("note").focus(); return; }
+    b.disabled = true; b.textContent = t("sitting"); const was = editing, d = await call("", was ? { do: "change", n, key: me.key, name, line, thing: pickThing } : { do: "sit", n, name, line, thing: pickThing }); if (!d || !d.ok) { b.disabled = false; b.textContent = t(was ? "save" : "sit"); err.textContent = bad(d); if (d && d.why === "taken") load(at(n).f, true); return; }
+    const f = floors.get(at(n).f) || { map: new Map(), when: Date.now() }, old = f.map.get(n) || {}; if (!was) keep({ n, key: d.key, when: Date.now() }); f.map.set(n, { name, line, thing: pickThing, kind: "person", at: old.at || Math.floor(Date.now() / 1000), in: 1 }); floors.set(at(n).f, f); editing = false; if (!was) { pops.set(n, performance.now()); lamp(); lights.total++; lights.floors[at(n).f] = (lights.floors[at(n).f] || 0) + 1; } paint(); P.scrollTop = 0; redraw();
+  });
+  async function move(to) { wake(); const from = me.n, d = await call("", { do: "move", n: from, key: me.key, to }); if (!d || !d.ok) { say(bad(d)); if (d && d.why === "key") keep(null); paint(); return; } const a = floors.get(at(from).f), row = a && a.map.get(from), f = floors.get(at(to).f) || { map: new Map(), when: Date.now() }; if (a) a.map.delete(from); f.map.set(to, { name: row ? row.name : "…", line: row ? row.line : "", thing: row ? row.thing : 0, kind: "person", at: row ? row.at : Math.floor(Date.now() / 1000), in: 1 }); floors.set(at(to).f, f); keep({ ...me, n: to, when: Date.now() }); pops.set(to, performance.now()); lamp(); paint(); redraw(); load(at(to).f, true); }
+  function leave() { const a = $("acts"); a.replaceChildren(); const p = document.createElement("p"); p.className = "says"; p.style.width = "100%"; p.textContent = t("sure"); a.append(p); act("yes", async () => { const n = me.n, d = await call("", { do: "leave", n, key: me.key }); if (!d || !d.ok) { say(bad(d)); if (d && d.why === "key") keep(null); paint(); return; } const f = floors.get(at(n).f); if (f) f.map.delete(n); keep(null); lamp(); say(t("gone")); shut(); counts(); }); act("stay", paint); }
+
+  // ---- finding somewhere to sit
+  async function empties() { // the chairs next to people who are really here, newest first
+    const c = [...(lights.latest || []).map((q) => q[0])].flatMap((n) => beside(n)); for (const n of c.sort(() => Math.random() - .5).slice(0, 6)) { const d = await call(`?n=${n}`); if (d && d.ok && !d.desk) return n; } return null;
+  }
+  async function findOne() { wake(); if (me) return visit(me.n); const b = $("find"); b.disabled = true; const n = Math.random() < .75 ? await empties() : null; b.disabled = false; visit(n || 1000 + Math.floor(Math.random() * 320)); }
+  $("find").addEventListener("click", findOne); $("near").addEventListener("click", async () => { wake(); const n = await empties(); visit(n || 1000 + Math.floor(Math.random() * 320)); });
+  $("any").addEventListener("click", () => { wake(); visit(1000 + Math.floor(Math.random() * (MAX - 1000))); }); $("mine").addEventListener("click", () => { wake(); if (me) visit(me.n); }); $("up").addEventListener("click", () => outside()); $("x").addEventListener("click", () => { shut(); cv.focus({ preventScroll: true }); });
+  $("go").addEventListener("submit", (e) => { e.preventDefault(); wake(); const n = Number($("num").value.replace(/[^\d]/g, "")); if (!$("num").value.trim() || !Number.isInteger(n) || n > MAX) { say(W[L].why.number); return; } $("num").blur(); visit(n); });
+  $("zin").addEventListener("click", () => view === "building" ? inside(focusF) : zoom(CSSW / 2, CSSH / 2, 1.8)); $("zout").addEventListener("click", () => zoom(CSSW / 2, CSSH / 2, 1 / 1.8));
+  $("snd").addEventListener("click", () => { loud = !loud; store.set("desks-s", loud); if (loud) { wake(); lamp(); } label(); }); $("lang").addEventListener("click", () => { L = L === "en" ? "zh" : "en"; store.set("desks-l", L); label(); });
+  function label() { document.documentElement.lang = L === "zh" ? "zh-CN" : "en"; document.title = t("h1").replace(/[.。]$/, ""); document.querySelectorAll("[data-t]").forEach((e) => { e.textContent = t(e.dataset.t); }); $("lang").textContent = t("other"); $("snd").textContent = t(loud ? "snd" : "mute"); $("snd").setAttribute("aria-pressed", String(loud)); $("count").textContent = t("count", (lights.total || 0) + keptN + 1); cv.setAttribute("aria-label", t(view === "building" ? "ariab" : "aria")); $("zout").hidden = $("up").hidden = view === "building"; $("mine").hidden = !me; if (sel !== null && !P.hidden) paint(); redraw(); }
+
+  // ---- hands
+  const ptr = new Map(); let start = null, moved = 0, pinch = 0, last = 0, vx = 0, vy = 0;
+  cv.addEventListener("pointerdown", (e) => { wake(); cv.setPointerCapture(e.pointerId); ptr.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (ptr.size === 1) { start = { x: e.clientX, y: e.clientY }; moved = 0; vx = vy = 0; glide = null; if (fly && !fly.then) fly = null; } if (ptr.size === 2) { const [a, b] = [...ptr.values()]; pinch = Math.hypot(a.x - b.x, a.y - b.y); moved = 99; } if (view === "building") { hov = hit(e.clientX, e.clientY); redraw(); } else { torch.x = e.clientX; torch.y = e.clientY; torch.on = 1; redraw(); } });
+  cv.addEventListener("pointermove", (e) => {
+    const p = ptr.get(e.pointerId); if (view === "building") { const h = hit(e.clientX, e.clientY); if (h !== hov) { hov = h; if (h !== null && h < 1000) focusF = h; redraw(); } cv.style.cursor = h === null ? "default" : "pointer"; if (p) { moved += Math.hypot(e.clientX - p.x, e.clientY - p.y); p.x = e.clientX; p.y = e.clientY; } return; }
+    torch.x = e.clientX; torch.y = e.clientY; torch.on = 1; cv.style.cursor = ""; if (!p) return redraw(); const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY; if (fly) return;
+    if (ptr.size === 2) { const [a, b] = [...ptr.values()], d = Math.hypot(a.x - b.x, a.y - b.y); cam.x -= dx / 2 / cam.z; cam.y -= dy / 2 / cam.z; if (pinch) zoom((a.x + b.x) / 2, (a.y + b.y) / 2, d / pinch); pinch = d; return; }
+    moved += Math.hypot(dx, dy); if (moved < 5) return; cv.classList.add("drag"); cam.x -= dx / cam.z; cam.y -= dy / cam.z; vx = mix(vx, dx, .5); vy = mix(vy, dy, .5); last = performance.now(); hold(); redraw();
+  });
+  const up = (e) => {
+    if (!ptr.delete(e.pointerId)) return; pinch = 0; cv.classList.remove("drag"); if (e.type === "pointercancel" || ptr.size) return;
+    if (moved < 8 && start) { const px = e.clientX, py = e.clientY; if (view === "building") { const f = hit(px, py); if (f !== null) inside(f); return; } if (go_ || fly) return; const cw = CW * cam.z, s = Math.floor(((px - CSSW / 2) / cam.z + cam.x) / CW), r = Math.floor(((py - CSSH / 2) / cam.z + cam.y) / CH); if (s < 0 || r < 0 || s >= rowsN || r >= rowsN) return shut(); if (cw >= 26) { const n = num(floor, r, s); sel = n; travel(aim(n)); open(n); } else travel({ x: (s + .5) * CW, y: (r + .5) * CH, z: clamp(cam.z * 9, 30 / CW * 2.4, near() * .8) }); return; }
+    if (view === "floor" && !calm.matches && performance.now() - last < 60 && Math.hypot(vx, vy) > 2) { glide = { x: vx, y: vy }; kick(); }
+  };
+  cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up); cv.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse" && !ptr.size) { torch.on = 0; if (view === "building") hov = null; redraw(); } });
+  cv.addEventListener("wheel", (e) => { e.preventDefault(); if (view === "building") { if (e.deltaY < -4 && !go_) inside(hov === null ? focusF : hov); return; } if (go_ || fly) return; zoom(e.clientX, e.clientY, Math.exp(-clamp(e.deltaY * (e.deltaMode ? 24 : 1), -160, 160) * .0026)); }, { passive: false });
+  addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && !P.hidden) { shut(); cv.focus({ preventScroll: true }); return; } if (document.activeElement !== cv || e.metaKey || e.ctrlKey || e.altKey) return; const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+    if (view === "building") { if (d) { e.preventDefault(); focusF = clamp(focusF + d[0] - d[1] * bl.cols, 0, 999); hov = focusF; redraw(); } else if (e.key === "Enter" || e.key === "+" || e.key === "=") inside(hov === null ? focusF : hov); return; }
+    if (d) { e.preventDefault(); if (fly && fly.then) return; let s, r; if (sel === null) { s = Math.floor(cam.x / CW); r = Math.floor(cam.y / CH); } else { const p = at(sel); s = p.s + d[0]; r = p.r + d[1]; } sel = num(floor, clamp(r, 0, rowsN - 1), clamp(s, 0, rowsN - 1)); travel(aim(sel)); const q = desk(sel); cv.setAttribute("aria-label", `${com(sel)}. ${lit(q.state) ? t("of", q.name) : t(q.state === "kept" ? "kept" : "empty")}`); if (!P.hidden) open(sel); } else if (e.key === "Enter" && sel !== null) open(sel, true); else if (e.key === "+" || e.key === "=") zoom(CSSW / 2, CSSH / 2, 1.5); else if (e.key === "-") zoom(CSSW / 2, CSSH / 2, 1 / 1.5);
+  });
+
+  // ---- start
+  function resize() { CSSW = innerWidth; CSSH = innerHeight; dpr = Math.min(2, devicePixelRatio || 1); cv.width = Math.round(CSSW * dpr); cv.height = Math.round(CSSH * dpr); tile = null; sheets.clear(); layout(); if (view === "floor") hold(); redraw(); }
+  addEventListener("resize", resize); if (document.fonts) document.fonts.ready.then(redraw);
+  function route() {
+    const h = location.hash.slice(1), k = /^me=(\d{1,10})\.([\w-]{20,80})$/.exec(h); if (k) { keep({ n: +k[1], key: k[2], when: 0 }); history.replaceState(null, "", `#${k[1]}`); return visit(+k[1]); }
+    const n = Number(h.replace(/,/g, "")); if (/^[\d,]{1,13}$/.test(h) && n <= MAX && n !== sel) visit(n);
+  }
+  addEventListener("hashchange", route); resize(); label();
+  fetch("kept.json").then((r) => r.json()).then((d) => { kept = d.kept || {}; keptN = Object.keys(kept).length; }).catch(() => {}).finally(() => { counts(); label(); route(); });
+  const beat = () => { if (me && !document.hidden) call("", { do: "in", n: me.n, key: me.key }); }; setTimeout(beat, 4000); setInterval(beat, 240000); setInterval(() => { if (document.hidden || go_ || fly) return; if (view === "floor") load(floor, true); else counts(); }, 21000);
+  window.desks = { visit, inside, outside, cam, draw: redraw }; // for the film
+})();

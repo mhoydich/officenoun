@@ -1,0 +1,38 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile, access } from "node:fs/promises";
+
+const read = (f) => readFile(new URL(`../public/desks/${f}`, import.meta.url), "utf8");
+const [html, js, css, kept, hidden] = await Promise.all(["index.html", "desks.js", "desks.css", "kept.json", "hidden.json"].map(read));
+
+test("a billion desks says everything in both languages", () => {
+  const words = js.slice(js.indexOf("const W = {"), js.indexOf("let L = "));
+  const W = new Function("day", "com", `${words}; return W`)(() => "", (n) => String(n));
+  assert.deepEqual(Object.keys(W.zh).sort(), Object.keys(W.en).sort());
+  assert.deepEqual(Object.keys(W.zh.why).sort(), Object.keys(W.en.why).sort());
+  for (const key of [...html.matchAll(/data-t="(\w+)"/g)].map((m) => m[1])) assert.ok(W.en[key], key);
+  assert.equal(W.en.count(1), "1 light on. the rest are free.");
+});
+
+test("what people write goes in as text, and nothing about money is on the page", () => {
+  assert.doesNotMatch(js, /innerHTML|outerHTML|insertAdjacentHTML|document\.write/);
+  assert.doesNotMatch(html + js, /8eR2JE36|officenoun coin|\$office/i);
+  assert.match(js, /nothing to buy/);
+});
+
+test("a key never goes in a web address that gets sent anywhere", () => {
+  assert.match(js, /#me=\$\{me\.n\}\.\$\{me\.key\}/);
+  assert.doesNotMatch(js, /\?[^`"']*key=/);
+});
+
+test("the first 999 desks are names only", () => {
+  const { kept: names } = JSON.parse(kept);
+  assert.ok(Object.keys(names).length > 300);
+  for (const [n, name] of Object.entries(names)) { assert.ok(+n >= 1 && +n <= 999); assert.doesNotMatch(name, /[@]|https?:|0x[0-9a-f]{40}|[1-9A-HJ-NP-Za-km-z]{32,}/); }
+  assert.deepEqual(Object.keys(JSON.parse(hidden)), ["hidden"]);
+});
+
+test("it holds still for people who ask it to, and the picture is there", async () => {
+  assert.match(css, /prefers-reduced-motion/); assert.match(js, /calm\.matches/);
+  await access(new URL("../public/desks/card.jpg", import.meta.url));
+});
