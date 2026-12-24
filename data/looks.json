@@ -1,0 +1,6 @@
+{
+ "about": "public posts the desk asks x's official api to show it. each is asked once.",
+ "asks": [
+  { "key": "advent-24", "query": "from:artontezos_ advent -is:reply", "max": 10 }
+ ]
+}
