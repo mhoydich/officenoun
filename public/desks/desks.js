@@ -129,13 +129,14 @@
       }
     } else if (cw >= 3.2) { const p = dashes(), m = new DOMMatrix().translateSelf(x0, y0).scaleSelf(cw / 60, ch / 42); p.setTransform(m); g.globalAlpha = a * clamp((cw - 3.2) / 7, 0, .7); g.fillStyle = p; g.fillRect(fx, fy, fw, fh); }
     if (cw < 40) { g.globalAlpha = a * clamp((40 - cw) / 24, 0, .5); g.strokeStyle = BLUE; g.lineWidth = 1; g.beginPath(); for (let i = 0; i <= rowsN; i += 100) { const X = Math.round(x0 + i * cw) + .5, Y = Math.round(y0 + i * ch) + .5; if (X >= fx && X <= fx + fw + 1) { g.moveTo(X, fy); g.lineTo(X, fy + fh); } if (Y >= fy && Y <= fy + fh + 1) { g.moveTo(fx, Y); g.lineTo(fx + fw, Y); } } g.stroke(); }
+    const lone = clamp(1 - Math.log10(1 + map.size + (floor ? 0 : keptN)) / 3, 0, 1); // one lamp on a dark floor has to be findable from the door
     const each = (n, d) => {
       const p = at(n), X = x0 + p.s * cw, Y = y0 + p.r * ch; if (X < -cw * 1.2 || Y < -ch * 1.2 || X > CSSW + cw * .2 || Y > CSSH + ch * .2) return; g.globalAlpha = a; if (pops.has(n)) busy = true;
       if (cw >= 24) {
         if (n === sel) { g.strokeStyle = SUN; g.lineWidth = 3; g.beginPath(); g.roundRect(X + 3, Y + 6 * z, cw - 6, ch - 8 * z, 12); g.stroke(); }
         litDesk(n, d, X, Y, z, now); if (d.in) busy = busy || "slow";
         if (cw >= 88) { const f1 = clamp(25 * z, 11.5, 23); g.textAlign = "center"; g.fillStyle = n === sel ? SUN : CREAM; g.fillText(fit(d.name, cw * .92, f1), X + cw / 2, Y + (FL + 26) * z); if (cw >= 230 && d.line) { const f2 = clamp(17 * z, 11, 17); g.fillStyle = "#b9c8f2"; g.fillText(fit(d.line, cw * .95, f2, 500), X + cw / 2, Y + (FL + 45) * z); } }
-      } else { const w = Math.max(2.2, cw * .72), h = Math.max(2.2, ch * .6), q = Math.max(13, cw * 3.4), X2 = X + cw / 2, Y2 = Y + ch / 2; g.globalCompositeOperation = "lighter"; g.globalAlpha = a * mix(.3, .85, clamp((cw - 1) / 9, 0, 1)); g.drawImage(glow, X2 - q / 2, Y2 - q / 2, q, q); g.globalCompositeOperation = "source-over"; g.globalAlpha = a; g.fillStyle = d.state === "mine" ? CORAL : "#ffd77a"; g.fillRect(X2 - w / 2, Y2 - h / 2, w, h); }
+      } else { const w = Math.max(2.2 + 2.6 * lone, cw * .72), h = Math.max(2.2 + 2.6 * lone, ch * .6), q = Math.max(13 + 66 * lone, cw * 3.4), X2 = X + cw / 2, Y2 = Y + ch / 2; g.globalCompositeOperation = "lighter"; g.globalAlpha = a * mix(.3 + .5 * lone, .85, clamp((cw - 1) / 9, 0, 1)); g.drawImage(glow, X2 - q / 2, Y2 - q / 2, q, q); g.globalCompositeOperation = "source-over"; g.globalAlpha = a; g.fillStyle = d.state === "mine" ? CORAL : "#ffd77a"; g.fillRect(X2 - w / 2, Y2 - h / 2, w, h); }
     };
     if (floor === 0) { each(0, desk(0)); for (const n in kept) each(+n, desk(+n)); } for (const n of map.keys()) each(n, desk(n));
     const shade = g.createLinearGradient(0, 0, 0, 84); shade.addColorStop(0, "rgba(11,21,51,.92)"); shade.addColorStop(1, "rgba(11,21,51,0)"); g.globalAlpha = a; g.fillStyle = shade; g.fillRect(0, 0, CSSW, 84);
