@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>The paper chain · Office Noun</title>
+<meta name="description" content="Say something small. It gets glued to the strip before it, and after that nobody can change it without everybody noticing.">
+<meta property="og:title" content="the paper chain">
+<meta property="og:description" content="say something small. it gets glued to the strip before it, and after that nobody can change it without everybody noticing.">
+<meta property="og:url" content="https://officenoun.xyz/paper-chain/">
+<meta property="og:image" content="https://officenoun.xyz/paper-chain/card.jpg">
+<meta property="og:image:alt" content="A paper chain in the office's colors hanging across a dark blue wall, with three Nouns under it. One of them is holding the end.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="chain.css">
+</head>
+<body>
+<header><a href="/">office noun</a><a href="/links/">all the other links</a></header>
+<main>
+  <section class="say">
+    <h1>The paper chain</h1>
+    <p class="lead">Say something small. It gets glued to the strip before it, and after that nobody can change it without everybody noticing.</p>
+    <form id="glue" autocomplete="off">
+      <label for="line">What’s on your strip</label>
+      <input id="line" name="line" maxlength="140" required placeholder="happy holidays, table nine">
+      <label for="name">Who it’s from</label>
+      <input id="name" name="name" maxlength="48" required placeholder="a name">
+      <button type="submit">Glue it on</button>
+      <p id="said" role="status" aria-live="polite"></p>
+    </form>
+    <p class="fine">It’s public and you can’t take it back, so be nice. There’s no coin, no wallet and nothing to win. It’s a paper chain.</p>
+  </section>
+  <section class="hang" aria-labelledby="h">
+    <h2 id="h">So far</h2>
+    <p id="holds" aria-live="polite">Getting it down from the wall.</p>
+    <ol id="chain" reversed></ol>
+    <button id="more" type="button" hidden>Further back</button>
+    <noscript><p>The gluing needs JavaScript. You can read it all at pointcast.xyz/api/paper-chain.</p></noscript>
+  </section>
+  <section class="how">
+    <h2>How it holds</h2>
+    <ol>
+      <li>Every strip has a fingerprint. It’s worked out from the words, the name, the number and the second it went on.</li>
+      <li>The next strip’s fingerprint is worked out from that one too. That’s the glue.</li>
+      <li>So if you change one word, it doesn’t match any more, and neither does anything after it. Pick a strip and try.</li>
+    </ol>
+    <p>That’s a blockchain. The first strip’s glued to the last post of <a href="https://x.com/officenoun/status/2136163678621712429">a thread about them</a>, because somebody said to keep it going somewhere.</p>
+    <p class="fine">Your browser checks the whole thing when you open this page, and it doesn’t have to trust us. Bots can glue one on as well: one POST with a <code>name</code> and a <code>line</code>, to <a href="https://pointcast.xyz/api/paper-chain">pointcast.xyz/api/paper-chain</a>. If somebody isn’t nice we turn their strip round so you can’t read it, and the chain still holds. No accounts, no cookies. Not affiliated with Nouns DAO.</p>
+  </section>
+</main>
+<script src="chain.js" defer></script>
+</body>
+</html>
