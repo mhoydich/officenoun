@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>The team photo · Office Noun</title>
+<meta name="description" content="Everybody so far, taken at {{TAKEN}}. You might be in it. Find yourself and take a picture home.">
+<link rel="canonical" href="https://officenoun.xyz/photo/">
+<meta property="og:title" content="the team photo.">
+<meta property="og:description" content="everybody so far. are you in it?">
+<meta property="og:image" content="https://officenoun.xyz/photo/card.jpg">
+<meta property="og:image:alt" content="Rows of little Nouns with their names, standing under a night sky, and the words the team photo.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0b1236">
+<link rel="stylesheet" href="photo.css">
+</head>
+<body>
+<header class="bar"><a href="/">office noun</a><a href="../counter/">the counter</a></header>
+<main>
+  <div class="top">
+    <div class="intro">
+      <h1>the team photo.</h1>
+      <p class="lead">everybody so far, taken at {{TAKEN}}. you might be in it.</p>
+    </div>
+    <div class="find" id="find" hidden>
+      <label for="q">find yourself</label>
+      <input id="q" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="hits" placeholder="your name or number" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
+      <ul id="hits" role="listbox" aria-label="matches" hidden></ul>
+      <p id="none" hidden>nobody by that name yet. there's one place left. <a href="../counter/">go to the counter</a></p>
+      <p id="count" class="sr" role="status"></p>
+    </div>
+    <figure class="frame">
+      <div class="view" id="view">
+        <div class="stage" id="stage"><img id="photo" src="photo.png?v={{V}}" width="{{W}}" height="{{H}}" fetchpriority="high" alt="The team photo: {{COUNT}} little Nouns, each with their name underneath, in rows under a full moon, two of them on chairs at the front, and one empty place marked {{NEXT}}."></div>
+      </div>
+      <div class="zoom" id="zoom" hidden><button type="button" data-z="out" aria-label="zoom out">&minus;</button><button type="button" data-z="in" aria-label="zoom in">+</button><button type="button" data-z="all">the whole photo</button></div>
+    </figure>
+    <section class="found" id="found" aria-label="what you found">
+      <p id="where" role="status"></p>
+      <div id="yours" hidden>
+        <h2>your picture.</h2>
+        <img id="mine" width="1080" height="1350" alt="">
+        <div class="btns"><button type="button" id="save">save the picture</button><a class="b" id="tell" target="_blank" rel="noopener">tell somebody</a></div>
+        <p id="saved" role="status"></p>
+      </div>
+    </section>
+  </div>
+  <section class="more">
+    <p class="big">how to be no. {{NEXT}}: <a href="../counter/">go to the counter</a>.</p>
+    <p>the photo's cc0, so it's yours: <a href="photo.png?v={{V}}" download="office-noun-team-photo.png">save the whole thing</a>.</p>
+    <details><summary>everybody, in order</summary>
+      <ol>
+{{LIST}}
+      </ol>
+      {{CHAIRS}}
+    </details>
+  </section>
+</main>
+<footer><a href="/">the office</a><span>official nouns art, not affiliated with nouns dao.</span></footer>
+<script type="module" src="photo.js"></script>
+</body>
+</html>
