@@ -1,0 +1,38 @@
+# Puts the notes and answers in data/discord-posts.json up in the office's rooms. See docs/discord-rooms.md.
+# To stop it: set "paused": true in data/discord-posts.json.
+name: Put the notes up
+
+on:
+  push:
+    branches: [main]
+    paths: [data/discord-posts.json]
+  schedule:
+    - cron: "7-59/15 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: discord-posts
+  cancel-in-progress: false
+
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      HAS_TOKEN: ${{ secrets.DISCORD_TOKEN != '' }}
+    steps:
+      - uses: actions/checkout@v6
+        if: env.HAS_TOKEN == 'true'
+      - uses: actions/setup-node@v4
+        if: env.HAS_TOKEN == 'true'
+        with:
+          node-version: 20
+      - name: Put them up
+        if: env.HAS_TOKEN == 'true'
+        env:
+          DISCORD_TOKEN: ${{ secrets.DISCORD_TOKEN }}
+          DISCORD_GUILD_ID: ${{ secrets.DISCORD_GUILD_ID }}
+        run: node scripts/discord-posts.mjs
