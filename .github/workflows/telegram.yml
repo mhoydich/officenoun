@@ -1,0 +1,26 @@
+# Sets up the office's Telegram bot. Runs only when somebody presses "Run workflow".
+# Safe to press again. See docs/telegram.md.
+name: Set up the Telegram bot
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: telegram-setup
+
+jobs:
+  setup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Set up the bot
+        env:
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+        run: node scripts/telegram-setup.mjs
