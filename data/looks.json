@@ -40,6 +40,16 @@
    "ids": [
     "2135825885525893344"
    ]
+  },
+  {
+   "key": "1224-chen",
+   "query": "from:chen77033",
+   "max": 15
+  },
+  {
+   "key": "1224-mh2",
+   "query": "from:mhoydich -is:retweet",
+   "max": 20
   }
  ]
 }
