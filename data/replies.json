@@ -2,6 +2,54 @@
  "paused": false,
  "items": [
   {
+   "id": "1224-0918-index-1",
+   "to": "2136145557601267941",
+   "who": "mhoydich",
+   "text": "we got the drawer out.\n\ncarl linnaeus named thousands of plants and animals, and his notebooks couldn’t keep up. around 1767 he cut the paper into slips, all one size, and shuffled them. that’s the index card, more or less.",
+   "picture": "https://officenoun.xyz/punched/index-card-1.jpg",
+   "alt": "The front of a wooden library card catalog with little brass labels on the drawers. In front of it there’s one big index card. It says: 570. Linnaeus, Carl. 1707-1778. Named thousands of plants and animals. His notebooks could not keep up. Around 1767 he cut the paper into slips, all one size, and shuffled them. See also: flowers, scissors. 1 of 5. A Noun with a flower for a head stands next to it."
+  },
+  {
+   "id": "1224-0918-gander",
+   "to": "2136145746231792092",
+   "who": "mhoydich",
+   "text": "good, he’s here for it too. he’s had the radio to himself since nine and nobody’s going to be the one to ask.",
+   "picture": "https://officenoun.xyz/punched/gander.jpg",
+   "alt": "A room with a big window onto the beach. A white goose with a red scarf is standing on the windowsill next to a small radio, with music notes coming out of it. It says: a gander. He’s here for the radio. A stapler, a hot dog and a cactus are on the couch."
+  },
+  {
+   "id": "1224-0918-index-2",
+   "after": "1224-0918-index-1",
+   "who": "mhoydich",
+   "text": "three by five. melvil dewey settled that for libraries in the 1870s, and it’s never come up again.\n\nimagine deciding something once.",
+   "picture": "https://officenoun.xyz/punched/index-card-2.jpg",
+   "alt": "The front of a wooden library card catalog with little brass labels on the drawers. In front of it there’s one big index card. It says: 025. Dewey, Melvil. The 1870s. Gave libraries one standard card. Three inches by five. It has been that ever since. Nobody has asked for a bigger one. See also: shoeboxes. 2 of 5. A Noun with a ruler for a head stands next to it."
+  },
+  {
+   "id": "1224-0918-index-3",
+   "after": "1224-0918-index-2",
+   "who": "mhoydich",
+   "text": "paul otlet wanted a card for every fact in the world. he and henri la fontaine started in brussels in 1895, and they got past 15 million.\n\nyou could mail in a question and they’d mail you back the cards. it was a search engine, with stamps.",
+   "picture": "https://officenoun.xyz/punched/index-card-3.jpg",
+   "alt": "The front of a wooden library card catalog with little brass labels on the drawers. In front of it there’s one big index card. It says: 030. Otlet, Paul. Brussels, 1895. One card for every fact in the world. With Henri La Fontaine. They got past 15 million. You mailed in a question. They mailed you back the cards. See also: everything. 3 of 5. A Noun with a mailbox for a head stands next to it."
+  },
+  {
+   "id": "1224-0918-index-4",
+   "after": "1224-0918-index-3",
+   "who": "mhoydich",
+   "text": "vladimir nabokov wrote novels on index cards, in pencil, and a lot of it in the back seat of the family car. he said there wasn’t anywhere else without noise or a draft.\n\nso that’s a home office.",
+   "picture": "https://officenoun.xyz/punched/index-card-4.jpg",
+   "alt": "The front of a wooden library card catalog with little brass labels on the drawers. In front of it there’s one big index card. It says: 813. Nabokov, Vladimir. 1899-1977. Wrote novels on these, in pencil. A lot of it in the back seat of a parked car. It was the only quiet place he could find. See also: home office. There’s a small black car on it. 4 of 5. A Noun with a red car for a head stands next to it."
+  },
+  {
+   "id": "1224-0918-index-5",
+   "after": "1224-0918-index-4",
+   "who": "mhoydich",
+   "text": "the fifth one’s blank, apart from the coffee. they all start like that. ☕️",
+   "picture": "https://officenoun.xyz/punched/index-card-5.jpg",
+   "alt": "The front of a wooden library card catalog with little brass labels on the drawers. In front of it there’s one big index card. There’s nothing written on it. It has a coffee ring on it, and three drops. 5 of 5. A Noun with a mug for a head stands next to it."
+  },
+  {
    "id": "1224-0908-camp",
    "to": "2136145159108886799",
    "who": "mhoydich",
