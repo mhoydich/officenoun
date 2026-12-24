@@ -1,0 +1,293 @@
+{
+ "from": "https://elsegundo.xyz/university/noun-school/lessons.json",
+ "lessons": [
+  {
+   "slug": "why-el-segundo",
+   "card": "why-el-segundo.webp",
+   "title": "How El Segundo got its name",
+   "when": "1911",
+   "short": "The name on your street signs means the second, and it refers to an oil refinery that is still running next door.",
+   "try": "Next time you say the town's name to a visitor, ask if they can guess what came first."
+  },
+  {
+   "slug": "gps",
+   "card": "gps.webp",
+   "title": "The blue dot on your map",
+   "when": "1970s",
+   "short": "Part of the story behind the dot on your phone's map runs through an Air Force office in El Segundo.",
+   "try": "Open your map app and watch the blue dot as you walk a block. It is working from signals sent from space."
+  },
+  {
+   "slug": "syncom",
+   "card": "syncom.webp",
+   "title": "The satellite that kept pace",
+   "when": "1963",
+   "short": "Calls and broadcasts bounced through satellites that seem to hang in place trace back to Syncom, a 1963 Hughes project.",
+   "try": "Find a satellite dish on a roof nearby and notice which way it faces. It is aimed at something that keeps station high above."
+  },
+  {
+   "slug": "sbd-dauntless",
+   "card": "sbd-dauntless.webp",
+   "title": "The Dauntless dive bomber",
+   "when": "1940s",
+   "short": "El Segundo's habit of building things that fly goes back to factories like Douglas, maker of the Navy's Dauntless.",
+   "try": "Watch the airport from Imperial Avenue and think about the airplanes that were once built on this side of town."
+  },
+  {
+   "slug": "blue-butterfly",
+   "card": "blue-butterfly.webp",
+   "title": "The El Segundo blue butterfly",
+   "when": "1976 to now",
+   "short": "A butterfly about an inch across lives on the dunes by the runways, and its numbers there have climbed.",
+   "try": "Look up a picture of seacliff buckwheat, then see if you can spot it on a local walk. Leave any butterfly where it is."
+  },
+  {
+   "slug": "hyperion",
+   "card": "hyperion.webp",
+   "title": "Where the water goes",
+   "when": "1925 to now",
+   "short": "What goes down a drain in much of Los Angeles ends up next door at Hyperion, where some of it gets a second life.",
+   "try": "Before pouring grease or wipes down a drain, remember where they are headed. Put them in the trash."
+  },
+  {
+   "slug": "mattel-design",
+   "card": "mattel-design.webp",
+   "title": "Where Barbie gets designed",
+   "when": "1990s to now",
+   "short": "The doll was born before Mattel put its headquarters in town, but for decades her designers have worked in El Segundo.",
+   "try": "Turn over a toy car or doll at home and read what is stamped underneath."
+  },
+  {
+   "slug": "mines-field",
+   "card": "mines-field.webp",
+   "title": "When LAX was Mines Field",
+   "when": "1928",
+   "short": "The airport you hear from your kitchen began as a leased stretch of barley fields named for a real estate agent.",
+   "try": "Watch a few landings and guess where each plane came from. Then check a flight tracker."
+  },
+  {
+   "slug": "moon-illusion",
+   "card": "moon-illusion.webp",
+   "title": "The moon that isn’t bigger",
+   "when": "December 23, 2026",
+   "short": "A rising moon looks enormous. Cover it with a fingernail and you’ll find it’s the size it always was.",
+   "try": "When it comes up, hold a finger out at arm’s length and cover the moon with your fingernail. Do it again at nine o’clock. Same nail, same moon."
+  },
+  {
+   "slug": "brass-brains",
+   "card": "brass-brains.webp",
+   "title": "Brass Brains",
+   "when": "1910 to 1965",
+   "short": "Somebody already knows how high the tide will be here next August. For fifty years the answer came out of a machine with a crank.",
+   "try": "Crank one yourself. Start with just the moon, see how far off you are, then add the sun and the rest until your line turns into NOAA’s."
+  },
+  {
+   "slug": "rudolphs-nose",
+   "card": "rudolphs-nose.webp",
+   "title": "What sees Rudolph’s nose",
+   "when": "Every Christmas Eve",
+   "short": "NORAD says its satellites can spot Rudolph’s nose by its heat. The office that buys those satellites is in El Segundo.",
+   "try": "Point a TV remote at your phone’s camera and press a button. Your eyes won’t see anything. Some phone cameras will show a little light blinking, and that’s infrared. If the back camera shows nothing, try the front one."
+  },
+  {
+   "slug": "how-a-noun-is-made",
+   "card": "how-a-noun-is-made.webp",
+   "title": "How a Noun is made",
+   "when": "",
+   "short": "A Noun is a tiny character stacked from simple parts, on a grid small enough to count by hand.",
+   "try": "Draw a face on an 8 by 8 square of graph paper. Give it one object for a head and see if a friend can name it."
+  },
+  {
+   "slug": "pythagoras-before-pythagoras",
+   "card": "pythagoras-before-pythagoras.webp",
+   "title": "The triangle rule before Pythagoras",
+   "when": "about 1900 to 1600 BC",
+   "short": "The rule about right triangles carries a Greek name, yet people in Babylon knew it about a thousand years before him.",
+   "try": "Check a doorway or a picture frame: measure 3 units along one edge and 4 along the other. If the diagonal is 5, the corner is square."
+  },
+  {
+   "slug": "turing-imitation-game",
+   "card": "turing-imitation-game.webp",
+   "title": "Turing's imitation game",
+   "when": "1950",
+   "short": "In 1950 Alan Turing swapped a slippery question about thinking machines for a game anyone could try to judge.",
+   "try": "Next time a chat window answers you, ask it something only a neighbor would know, such as where to park near your favorite spot."
+  },
+  {
+   "slug": "printing-press",
+   "card": "printing-press.webp",
+   "title": "The printing press",
+   "when": "1430s to 1455",
+   "short": "In Mainz, Johann Gutenberg worked out how to build pages from small metal letters that could be used again and again.",
+   "try": "Pick up any printed book and look closely at two copies of the same letter. Notice that they are twins."
+  },
+  {
+   "slug": "first-web-page",
+   "card": "first-web-page.webp",
+   "title": "The first web page",
+   "when": "1990 to 1991",
+   "short": "The web started at a physics laboratory as a way to link documents, and its early pages were mostly about the web itself.",
+   "try": "Open info.cern.ch and tap through the first website. Count how many links it takes to get lost."
+  },
+  {
+   "slug": "transistor",
+   "card": "transistor.webp",
+   "title": "The transistor",
+   "when": "1947",
+   "short": "Two gold contacts and a sliver of germanium at Bell Labs became the switch inside your phone, car and coffee maker.",
+   "try": "Name three things within arm's reach that switch or amplify something. Each one almost surely has transistors inside."
+  },
+  {
+   "slug": "recipe-card",
+   "card": "recipe-card.webp",
+   "title": "The recipe card",
+   "when": "",
+   "short": "A small card in a box let cooks swap, sort and keep recipes long before anyone saved one to a phone.",
+   "try": "Write one dish you make from memory on a single card. Add who taught you."
+  },
+  {
+   "slug": "the-pixel",
+   "card": "the-pixel.webp",
+   "title": "The pixel",
+   "when": "1957",
+   "short": "An early scanned picture was a baby photo 176 squares on a side, a grainy ancestor of the pictures on your phone.",
+   "try": "Zoom into a photo until you see the squares. Then zoom back out and notice the moment a face returns."
+  },
+  {
+   "slug": "fair-test",
+   "card": "fair-test.webp",
+   "title": "How to run a fair test",
+   "when": "",
+   "short": "You can test a cookie recipe the way a lab tests a medicine: compare, change one thing and watch for your own bias.",
+   "try": "Compare two coffees or two teas with the cups unlabeled. Have someone else pour."
+  },
+  {
+   "slug": "radar",
+   "card": "radar.webp",
+   "title": "Radar",
+   "when": "1935",
+   "short": "A test near Daventry showed that radio waves bouncing off a bomber could give away an airplane nobody could yet see.",
+   "try": "Watch a plane on its way into LAX and picture the radio waves bouncing off it."
+  },
+  {
+   "slug": "cathode-ray-tube",
+   "card": "cathode-ray-tube.webp",
+   "title": "The picture tube",
+   "when": "1897",
+   "short": "Before flat screens, pictures were drawn by a beam of electrons inside a glass tube, a line of work Karl Ferdinand Braun helped start.",
+   "try": "Ask an older neighbor about the sound and static of switching off a tube television."
+  },
+  {
+   "slug": "phosphor-afterglow",
+   "card": "phosphor-afterglow.webp",
+   "title": "The afterglow",
+   "when": "1669 onward",
+   "short": "Some materials keep shining after the energy stops, which is why radar blips linger and cheap watch faces glow at night.",
+   "try": "Find something that glows in the dark, charge it under a lamp, and time how long you can still see it."
+  },
+  {
+   "slug": "ledger",
+   "card": "ledger.webp",
+   "title": "The double entry ledger",
+   "when": "1494",
+   "short": "In 1494 a friar's math book put into print the bookkeeping habit of writing every transaction down twice.",
+   "try": "For one purchase today, write down both sides: what you gave up and what you got."
+  },
+  {
+   "slug": "card-catalog",
+   "card": "card-catalog.webp",
+   "title": "The card catalog",
+   "when": "1791",
+   "short": "Revolutionary France had a mountain of seized books and too little paper, so clerks cataloged them on the backs of playing cards.",
+   "try": "Visit the El Segundo Public Library and ask how a librarian finds a book's place on the shelf."
+  },
+  {
+   "slug": "punch-card",
+   "card": "punch-card.webp",
+   "title": "The punch card",
+   "when": "1890",
+   "short": "Holes in stiff paper let the 1890 census be counted by machine, and the card went on to run offices for decades.",
+   "try": "Look at your next ticket or receipt and pick out which marks are meant for you and which are meant for a machine."
+  },
+  {
+   "slug": "org-chart",
+   "card": "org-chart.webp",
+   "title": "The org chart",
+   "when": "1855",
+   "short": "A railroad manager drew who answered to whom in 1855, and his picture looks more like a tree than a stack of boxes.",
+   "try": "Sketch who you actually call when something breaks at home. Compare it with who is supposed to be in charge."
+  },
+  {
+   "slug": "filing-cabinet",
+   "card": "filing-cabinet.webp",
+   "title": "The filing cabinet",
+   "when": "1890s",
+   "short": "Offices once stuffed papers into pigeonholes, until someone stood them on edge in a drawer where each could be found.",
+   "try": "Choose one drawer or digital folder and give three items labels you would guess a year from now."
+  },
+  {
+   "slug": "railway-ticket",
+   "card": "railway-ticket.webp",
+   "title": "The printed ticket",
+   "when": "1837",
+   "short": "A station clerk tired of writing out every ticket by hand imagined a machine that would print them all one way.",
+   "try": "Look at the next ticket you are handed. Find the number and the date, and think about who checks them."
+  },
+  {
+   "slug": "altair",
+   "card": "altair.webp",
+   "title": "The Altair 8800",
+   "when": "1975",
+   "short": "A magazine cover offered a computer kit in 1975, and hobbyists finally had a machine of their own to build.",
+   "try": "Think of something you learned by building it from a kit. Tell someone what went wrong first."
+  },
+  {
+   "slug": "apple-i",
+   "card": "apple-i.webp",
+   "title": "The Apple I",
+   "when": "1976",
+   "short": "Steve Wozniak showed a single circuit board to a club of hobbyists, and an order from one store turned it into a company.",
+   "try": "Bring something half finished to a friend this week and ask what would make it usable."
+  },
+  {
+   "slug": "1977-trinity",
+   "card": "1977-trinity.webp",
+   "title": "The three computers of 1977",
+   "when": "1977",
+   "short": "In one year the Commodore PET, the Apple II and the TRS-80 offered regular people a computer they could simply switch on.",
+   "try": "Ask someone over 50 what the first computer they ever touched was, and where it sat."
+  },
+  {
+   "slug": "ibm-pc",
+   "card": "ibm-pc.webp",
+   "title": "The IBM PC",
+   "when": "1981",
+   "short": "IBM broke its own habits, built a computer from other companies' parts and published how it worked.",
+   "try": "Count the brands on your desk: screen, keyboard, mouse, computer. Notice that they work together anyway."
+  },
+  {
+   "slug": "macintosh",
+   "card": "macintosh.webp",
+   "title": "The Macintosh",
+   "when": "1984",
+   "short": "Apple asked why people should learn to think like computers, then sold one you could steer by pointing at pictures.",
+   "try": "Hand your phone to someone and watch where they tap first. Good icons need no explanation."
+  },
+  {
+   "slug": "longest-night",
+   "card": "longest-night.webp",
+   "title": "The longest night",
+   "when": "December 21 or 22",
+   "short": "Around December 21 the north gets its longest night, and the reason is that Earth leans as it circles the Sun.",
+   "try": "Note where the sun sets from a favorite spot this week. Check the same spot in a month."
+  },
+  {
+   "slug": "visicalc",
+   "card": "visicalc.webp",
+   "title": "VisiCalc, the spreadsheet",
+   "when": "1979",
+   "short": "Dan Bricklin and Bob Frankston made a grid that redid the arithmetic whenever you changed a number.",
+   "try": "Make a three line budget in any spreadsheet. Change one number and watch the total move."
+  }
+ ]
+}

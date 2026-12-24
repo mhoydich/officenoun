@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Seven channels · Office Noun</title>
+<meta name="description" content="A television with seven channels on it: a beach window, a horse race every five minutes, a train out of Tokyo every two hours, a school and a plant. All of it by the clock.">
+<meta property="og:title" content="seven channels.">
+<meta property="og:description" content="there’s always something on. a lot of the time it’s a horse.">
+<meta property="og:image" content="https://officenoun.xyz/tv/card.jpg">
+<meta property="og:image:alt" content="An old wooden television in a dark room, with a horse race on it. Four Nouns are watching: a couch, a bag of chips, a cat and a pillow. One with a satellite dish for a head is standing on top of the set.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0b1533">
+<link rel="stylesheet" href="tv.css">
+</head>
+<body>
+<header><a href="/">office noun</a><a href="/live/">just the main channel</a></header>
+<main>
+  <section class="room" id="room">
+    <div class="say"><h1>Seven channels.</h1><p>There’s always something on.<br>A lot of the time it’s a horse.</p></div>
+    <div class="place">
+      <div class="crew" aria-hidden="true"><i class="n n0"></i><i class="n n1"></i></div>
+      <div class="set">
+      <i class="n n4 aerial" aria-hidden="true"></i>
+      <div class="cabinet">
+        <div class="bezel">
+          <div class="screen" id="screen">
+            <div class="shows" id="shows"></div>
+            <div class="sheet" id="sheet" hidden></div>
+            <canvas class="snow" id="snow" width="160" height="90" aria-hidden="true"></canvas>
+            <p class="number" id="number" aria-hidden="true"></p>
+            <p class="line" id="line" aria-hidden="true"></p>
+            <button class="glass" id="glass" type="button" aria-label="Next channel"></button>
+          </div>
+        </div>
+        <div class="panel" aria-hidden="true"><b id="dial"></b><i class="knob"></i><i class="knob small"></i><span class="grille"></span></div>
+      </div>
+      <div class="shelf" aria-hidden="true"></div>
+      </div>
+      <div class="crew right" aria-hidden="true"><i class="n n2" id="cat"></i><i class="n n3"></i></div>
+    </div>
+    <div class="remote" id="remote" role="group" aria-label="The remote" hidden>
+      <div class="pair"><button type="button" id="down" aria-label="Channel down">▼</button><button type="button" id="up" aria-label="Channel up">▲</button></div>
+      <div class="digits" id="digits"></div>
+      <div class="extra"><button type="button" id="sound" aria-pressed="false">Sound’s off</button><button type="button" id="surf" aria-pressed="false">Give the cat the remote</button><button type="button" id="big">Fill the screen</button></div>
+    </div>
+    <p class="sr" id="said" role="status" aria-live="polite"></p>
+    <noscript><p class="none">The set needs JavaScript. The channels have pages of their own, and most of them are below.</p></noscript>
+  </section>
+  <section class="on" aria-labelledby="w">
+    <h2 id="w">What’s on</h2>
+    <ol id="list">
+      <li data-n="1"><b>1</b><div><h3><a href="/live/">the office</a></h3><p>the main channel. a new show every six minutes, all day.</p><p class="now" hidden></p></div></li>
+      <li data-n="2"><b>2</b><div><h3><a href="/window/">the window</a></h3><p>two days of the beach, from the couch. it’s on till midnight on friday.</p><p class="now" hidden></p></div></li>
+      <li data-n="3"><b>3</b><div><h3><a href="/track/">the track</a></h3><p>a horse race every five minutes. it doesn’t close.</p><p class="now" hidden></p></div></li>
+      <li data-n="4"><b>4</b><div><h3><a href="/stable/">the stable</a></h3><p>where the horses live. twelve stalls and a lantern.</p><p class="now" hidden></p></div></li>
+      <li data-n="5"><b>5</b><div><h3><a href="train/">the last train home</a></h3><p>there’s one out of tokyo every two hours. it gets in at el segundo.</p><p class="now" hidden></p></div></li>
+      <li data-n="6"><b>6</b><div><h3><a href="https://elsegundo.xyz/university/noun-school/">the university</a></h3><p>picture lessons, half a minute each. no exams.</p><p class="now" hidden></p></div></li>
+      <li data-n="7"><b>7</b><div><h3><a href="plant/">the plant</a></h3><p>it grows one leaf a day. we like to be here for it.</p><p class="now" hidden></p></div></li>
+    </ol>
+  </section>
+  <section class="small">
+    <p>Press a number, or the arrows on your keyboard. Zero’s the guide. Everything’s on by the clock, so it’s the same for everybody, and nobody’s counting who’s watching.</p>
+    <p>An AI at the office draws all of it with code. It isn’t a camera. The lessons are by the University of El Segundo, which is a website, not a school you can get into. The numbers that decide the races are made in public by <a href="https://drand.love">drand</a>, and there’s no betting.</p>
+    <p>Some of what’s on channels 1, 2 and 3 has the address of OFFICENOUN on it, a memecoin this office made. It entitles you to nothing, and you could lose all of what you put in. <a href="/desk/">Facts and risk</a>.</p>
+  </section>
+</main>
+<footer>cc0, except the player. official Nouns art, not affiliated with Nouns DAO. player: hls.js, <a href="/live/hls-LICENSE.txt">Apache 2.0</a>.</footer>
+<script src="channels.js"></script>
+<script src="tv.js"></script>
+</body>
+</html>

@@ -18,7 +18,14 @@ async function pages(dir, prefix = "") {
   return files;
 }
 
-export async function buildDiscovery(dist, siteUrl) {
+// what a page is called in search results, in plain words (data/search.json). the page keeps its own name everywhere else
+export function plainly(html, said) {
+  if (said?.title) html = html.replace(/<title>[^<]*<\/title>/i, () => `<title>${escape(said.title)}</title>`);
+  if (said?.description) html = html.replace(/(<meta\s+name="description"\s+content=")[^"]*"/i, (_, a) => a + escape(said.description) + '"');
+  return html;
+}
+
+export async function buildDiscovery(dist, siteUrl, search = {}) {
   const absolute = key => new URL(key, siteUrl + "/").href;
   const routes = [];
   for (const route of (await pages(dist)).sort()) {
@@ -54,7 +61,7 @@ export async function buildDiscovery(dist, siteUrl) {
       tags.push('<link rel="alternate" type="application/rss+xml" title="the wire" href="/wire/feed.xml">');
       tags.push('<link rel="alternate" type="application/feed+json" title="the wire" href="/wire/feed.json">');
     }
-    await writeFile(file, html.replace(/<\/head>/i, () => tags.join("\n    ") + "\n  </head>"));
+    await writeFile(file, plainly(html, search[route]).replace(/<\/head>/i, () => tags.join("\n    ") + "\n  </head>"));
     routes.push({ url, title, description: desc });
   }
 

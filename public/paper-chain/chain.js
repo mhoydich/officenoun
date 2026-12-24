@@ -20,8 +20,6 @@
     }
     return out;
   }
-  /** The numbers that don't match. */
-  const check = async () => (await prints()).flatMap((p, i) => (p === strips[i].print ? [] : [strips[i].n]));
   const before = (s) => { const i = strips.indexOf(s); return i > 0 ? strips[i - 1].print : start; };
 
   function strip(s) {
@@ -29,7 +27,7 @@
     li.id = "s" + s.n; li.value = s.n; li.style.setProperty("--c", c[0]); li.style.setProperty("--t", c[1]); li.style.setProperty("--r", r[0]); li.style.setProperty("--a", (s.n % 2 ? 1 : -1) * (1.2 + s.n % 3 * .7) + "deg"); li.style.setProperty("--x", (s.n % 2 ? 1 : -1) * (6 + s.n % 4 * 3) + "px");
     const band = el("button", "band"); band.type = "button"; band.setAttribute("aria-expanded", String(open === s.n));
     band.append(el("b", "", s.turned ? "(this one’s been turned round)" : s.line), el("i", "", s.turned ? "it still holds" : s.name), el("u", "", s.n === 0 ? "first" : String(s.n)));
-    band.onclick = () => { open = open === s.n ? null : s.n; if (open === null || changed && changed.n !== open) changed = null; draw(); $("s" + s.n).querySelector(".band").focus({ preventScroll: true }); };
+    band.append(holes(s.print)); band.onclick = () => { open = open === s.n ? null : s.n; if (open === null || changed && changed.n !== open) changed = null; draw(); $("s" + s.n).querySelector(".band").focus({ preventScroll: true }); };
     li.append(band); if (open === s.n) li.append(inside(s));
     li.append(el("span", "ring"), el("span", "print", short(before(s) || "00000000"))); return li;
   }
@@ -49,7 +47,8 @@
   }
 
   async function mark() {
-    const off = new Set(await check()); for (const s of strips) $("s" + s.n)?.classList.toggle("loose", off.has(s.n) && !(changed && changed.n === s.n));
+    const now = await prints(), off = new Set(now.flatMap((p, i) => (strips[i] && p !== strips[i].print ? [strips[i].n] : [])));
+    strips.forEach((s, i) => { const li = $("s" + s.n), old = li?.querySelector(".holes"); li?.classList.toggle("loose", off.has(s.n) && !(changed && changed.n === s.n)); if (old && now[i] && old.dataset.print !== now[i]) old.replaceWith(holes(now[i])); });
     const loose = off.size - (changed && off.has(changed.n) ? 1 : 0);
     holds.textContent = !strips.length ? "" : changed ? (off.size ? (loose ? many(loose) + " came loose. " : "It doesn’t match any more. ") + "On your screen, anyway. Everybody else still has the right one." : "Go on, change something.") : off.size ? "Something’s come loose at strip " + Math.min(...off) + ". Tell us, please." : many(long) + ", and your browser just checked " + (strips.length === long ? "every one" : "the last " + strips.length) + ". It holds.";
   }
@@ -96,6 +95,12 @@
     }
     return { chord: CHORDS[k], notes };
   }
+  // the same eight notes as holes in the paper, the way a music box reads them. higher up is higher
+  function holes(print) {
+    const NS = "http://www.w3.org/2000/svg", v = document.createElementNS(NS, "svg"); v.setAttribute("viewBox", "0 0 400 40"); v.setAttribute("class", "holes"); v.setAttribute("aria-hidden", "true"); v.dataset.print = print;
+    for (const x of bar(print).notes) { const c = document.createElementNS(NS, "circle"); c.setAttribute("cx", 14 + x.step * 48); c.setAttribute("cy", 35 - SCALE.indexOf(x.midi) * 2.72); c.setAttribute("r", 5); c.dataset.step = x.step; v.append(c); }
+    return v;
+  }
   function strike(a, out, midi, t, loud, long) {
     const f = 440 * 2 ** ((midi - 69) / 12);
     for (const [h, g, d] of [[1, 1, long], [2, .22, long * .5], [4.02, .1, .09]]) { const o = a.createOscillator(), v = a.createGain(); o.frequency.value = f * h; v.gain.setValueAtTime(0, t); v.gain.linearRampToValueAtTime(loud * g, t + .006); v.gain.exponentialRampToValueAtTime(.0004, t + d); o.connect(v).connect(out); o.start(t); o.stop(t + d + .02); }
@@ -106,7 +111,7 @@
     const A = window.AudioContext || window.webkitAudioContext; if (!A || !strips.length) return; const a = new A(); a.resume?.(); const me = tune = { a, timers: [] }; play.textContent = "Stop"; play.setAttribute("aria-pressed", "true");
     const now = await prints(), these = strips.map((s) => s.n); if (tune !== me) return;
     const out = a.createGain(); out.gain.value = .2; out.connect(a.destination); const t0 = a.currentTime + .12;
-    now.forEach((p, i) => { const b = bar(p), t = t0 + i * BAR; strike(a, out, b.chord[0] - 12, t, .9, 1.9); b.chord.forEach((m, j) => strike(a, out, m, t + .012 * j, .2, 1.8)); b.notes.forEach((x) => strike(a, out, x.midi + 12, t + x.step * STEP, .55 * x.loud, .8)); me.timers.push(setTimeout(() => light(these[i]), (t - a.currentTime) * 1000)); });
+    now.forEach((p, i) => { const b = bar(p), t = t0 + i * BAR; strike(a, out, b.chord[0] - 12, t, .9, 1.9); b.chord.forEach((m, j) => strike(a, out, m, t + .012 * j, .2, 1.8)); b.notes.forEach((x) => { const at = t + x.step * STEP; strike(a, out, x.midi + 12, at, .55 * x.loud, .8); me.timers.push(setTimeout(() => { const c = $("s" + these[i])?.querySelector(`[data-step="${x.step}"]`); c?.classList.add("lit"); setTimeout(() => c?.classList.remove("lit"), 230); }, (at - a.currentTime) * 1000)); }); me.timers.push(setTimeout(() => light(these[i]), (t - a.currentTime) * 1000)); });
     me.timers.push(setTimeout(stop, (t0 + now.length * BAR + 1.3 - a.currentTime) * 1000));
   }
   play.onclick = () => (tune ? stop() : begin()); document.addEventListener("visibilitychange", () => { if (document.hidden) stop(); });

@@ -28,3 +28,35 @@ test("discovery follows public pages and preserves existing metadata and exclusi
   assert.match(page, /twitter:image" content="https:\/\/officenoun.xyz\/custom.png"/);
   assert.match(page, /<body>Unchanged<\/body>/);
 });
+
+test("search engines get plain titles, and the page keeps its own name on its card", async t => {
+  const dir = await mkdtemp(path.join(tmpdir(), "office-discovery-"));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  await mkdir(path.join(dir, "memo"), { recursive: true });
+  await writeFile(path.join(dir, "memo", "index.html"), '<html><head><title>Write a memo</title><meta name="description" content="Three points."></head><body></body></html>');
+  await buildDiscovery(dir, "https://officenoun.xyz", { "memo/": { title: "Memo maker & more", description: 'Say "it".' } });
+  const page = await readFile(path.join(dir, "memo", "index.html"), "utf8");
+  assert.match(page, /<title>Memo maker &amp; more<\/title>/);
+  assert.match(page, /name="description" content="Say &quot;it&quot;\."/);
+  assert.match(page, /og:title" content="Write a memo"/);
+  assert.equal(JSON.parse(await readFile(path.join(dir, "agents.json"), "utf8")).pages[0].title, "Write a memo");
+});
+
+test("the plain titles are for pages we have, they fit, and there's nothing for sale in them", async () => {
+  const root = path.resolve(import.meta.dirname, ".."), { pages } = JSON.parse(await readFile(path.join(root, "data", "search.json"), "utf8")), said = Object.entries(pages);
+  assert.ok(said.length > 30);
+  assert.equal(new Set(said.map(([, p]) => p.title)).size, said.length, "no two the same");
+  for (const [route, p] of said) {
+    assert.match(route, /^[a-z0-9-]+(\/[a-z0-9-]+)*\/$/); assert.match(p.title, / · Office Noun$/, route); assert.ok(p.title.length <= 90, `${route} is ${p.title.length}`);
+    assert.doesNotMatch(p.title + (p.description || ""), /pump$|\bbuy\b|8eR2JE/i, route);
+    if (!["explains/", "thousand/"].includes(route)) await readFile(path.join(root, "public", route, "index.html"), "utf8").catch(() => assert.fail(`there's no page at ${route}`));      // those two are written when the site's built
+  }
+});
+
+test("only the pages a change touches get mentioned, and the key's on the site", async () => {
+  const { pagesFor, body, KEY, HOST } = await import("../scripts/indexnow.mjs"), at = r => `https://${HOST}/${r}`, urls = ["", "slots/", "slots/coffee/", "track/", "trackers/"].map(at);
+  assert.deepEqual(pagesFor(["public/track/track.js", "public/track/card.jpg", "public/slots/coffee/a.js", "public/index.html"], urls), ["", "slots/coffee/", "track/"].map(at));
+  assert.deepEqual(pagesFor(["data/replies.json", "public/punched/a.jpg", "public/feed.xml", "scripts/build.mjs", "public/tracks/a.js"], urls), []);
+  assert.equal((await readFile(path.resolve(import.meta.dirname, "..", "public", KEY + ".txt"), "utf8")).trim(), KEY);
+  assert.deepEqual(Object.keys(body([at("")])), ["host", "key", "keyLocation", "urlList"]); assert.equal(body([]).keyLocation, at(KEY + ".txt"));
+});
