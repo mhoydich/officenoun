@@ -1,7 +1,8 @@
 // the stable: twelve stalls at night, breathing, one small habit each, and an unhurried walk when you tap a door.
 // reads window.HORSES and window.HORSE_MAPS from ../track/horses.js, and the whole 32x32 riders from ../track/nouns.png. cc0.
+// ../track/race.js says who's running and when, so while there's a race on, those eight stalls are empty. nothing's asked of anybody else's computer.
 (() => {
-  const HORSES = window.HORSES, MAPS = window.HORSE_MAPS;
+  const HORSES = window.HORSES, MAPS = window.HORSE_MAPS, RACE = window.RACE;
   if (!HORSES || !MAPS) return;
 
   const $ = (id) => document.getElementById(id);
@@ -132,17 +133,64 @@
   const stillBtn = $("still");
   const backBtn = $("back");
   const sayEl = $("say");
+  const newsEl = $("news");
 
   const announce = (text) => {
     if (sayEl.textContent !== text) sayEl.textContent = text;
   };
 
+  // a horse somebody named says where it's from, here as well as on the wall at the track
+  HORSES.forEach((h, i) => {
+    const plate = stallNodes[i] && stallNodes[i].querySelector(".plate");
+    if (!h.from || !plate || plate.querySelector(".from")) return;
+    const from = document.createElement("span");
+    from.className = "from"; from.textContent = h.from;
+    plate.classList.add("plate-taken"); plate.append(from);
+  });
+
+  // ---- the track ----------------------------------------------------------------------------------------------------
+  // seconds into a race's five minutes: the first one out of the barn, the first one back, and how long they're out of breath
+  const GO = 88, HOME = 190, PUFF = 60, EXTRA = 10;
+  const card = { n: 0, runs: [] }, kept = { n: 0, id: null };
+  const wall = () => Date.now();
+  function race(ms) {
+    if (!RACE) return null;
+    const n = RACE.raceNumber(ms);
+    if (n < 1) return null;
+    if (n !== card.n) { card.n = n; card.runs = RACE.field(n).runs; }
+    return { n, runs: card.runs, s: (ms - RACE.start(n)) / 1000 };
+  }
+  // away: at the track right now. since: seconds it's been back, or null
+  function atTrack(id, ms) {
+    const r = still ? null : race(ms), k = r ? r.runs.indexOf(id) : -1;
+    if (k < 0) return { away: false, since: null };
+    const out = GO + k * 1.1, back = HOME + k * 1.3;
+    if (r.s >= out && r.s < back) {
+      if (outId === id) { kept.n = r.n; kept.id = id; }        // it's out with you, so it's missing this one
+      return { away: !(kept.n === r.n && kept.id === id), since: null };
+    }
+    const ran = !(kept.n === r.n && kept.id === id);
+    return { away: false, since: ran && r.s >= back && r.s < back + PUFF ? r.s - back : null };
+  }
+  const NUMBER = ["", "a minute", "two minutes", "three minutes", "four minutes", "five minutes"];
+  function backIn(s) { return s > 75 ? "Back in a minute and a half." : s > 35 ? "Back in a minute." : "Back any second now."; }
+  // what it says up top about the eight. { text } or { text, there: true, rest }, where "there" is the link to the track
+  function news(ms) {
+    const r = still ? null : race(ms);
+    if (!r) return null;
+    if (r.s >= GO && r.s < HOME) return { text: "Eight of them are ", there: true, rest: ". " + backIn(HOME - r.s) };
+    if (r.s >= HOME && r.s < HOME + PUFF) return { text: "The eight that ran are back. Give them a minute." };
+    const left = (r.s < GO ? 0 : RACE.EVERY / 1000) + RACE.AT.off - r.s;
+    return { text: `Eight of them run in ${left < 45 ? "less than a minute" : NUMBER[Math.min(5, Math.round(left / 60))]}.` };
+  }
+
   // ---- twelve individual habits + quiet breathing -------------------------------------------------------------------
   // returns a small descriptor of posture, ear/eye state, breath mist, and special cues for horse `id` at time `t`
-  function stallState(id, t, isStill) {
+  // since: seconds since it got back from a race, or null. it breathes ten extra times in that minute, so it comes out even at the end
+  function stallState(id, t, isStill, since = null) {
     // base breath wave (0 = exhaled, 1 = inhaled)
-    const period = BREATH_T[id];
-    const bCycle = (t + BREATH_P[id]) / period;
+    const period = BREATH_T[id], u = since === null ? 1 : clamp(since / PUFF, 0, 1);
+    const bCycle = (t + BREATH_P[id]) / period + (since === null ? 0 : EXTRA * (2 * u - u * u));
     const bPhase = bCycle - Math.floor(bCycle);
     let breath = isStill ? 0.35 : 0.5 - 0.5 * cos(bPhase * TAU);
 
@@ -150,8 +198,8 @@
     let mist = 0;
     if (!isStill) {
       const bIndex = Math.floor(bCycle);
-      if ((bIndex + id) % 2 === 0 && bPhase > 0.72) {
-        mist = sin(((bPhase - 0.72) / 0.28) * Math.PI);
+      if ((u < 0.7 || (bIndex + id) % 2 === 0) && bPhase > 0.72) {
+        mist = sin(((bPhase - 0.72) / 0.28) * Math.PI) * (u < 0.7 ? 1.6 : 1);
       }
     }
 
@@ -540,7 +588,8 @@
     const canvas = stallCanvases[id];
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
-    const isOut = outId === id;
+    const now = atTrack(id, wall());
+    const isOut = outId === id || now.away;
     const isHover = hoverId === id;
 
     // 1. deep dark stall interior (most of the picture stays dark)
@@ -612,7 +661,7 @@
     }
 
     // 3. horse leaning over the half-door
-    const st = stallState(id, t, still);
+    const st = stallState(id, t, still, now.since);
     // center head cleanly above half-door; rows 10..15 tuck behind the door rail
     const baseX = st.flip ? 58 : 62;
     const ox = baseX + st.dx;
@@ -714,6 +763,9 @@
     2 + Math.floor(rng() * 4)
   ]);
 
+  // 0 new, .5 full. counted from the new moon of january 6, 2000, which is close enough to draw one eleven dots across
+  const moonPhase = (ms) => { const x = (ms - Date.UTC(2000, 0, 6, 18, 14)) / 86400000 / 29.530588853; return x - Math.floor(x); };
+
   function drawPalm(ctx, x, y, h, lean) {
     const tx = x + lean, ty = y - h, k = h / 100;
     ctx.strokeStyle = "#050812";
@@ -797,14 +849,20 @@
       c.fillRect(Math.round(sx), Math.round(sy), sz, sz);
     }
 
-    // quiet waxing crescent moon high in the dark right sky
-    const mx = 648, my = 52;
-    c.fillStyle = "rgba(235, 224, 198, 0.055)";
+    // tonight's moon, high in the dark right sky, as much of it as there really is
+    const mx = 648, my = 52, R = 11, ph = moonPhase(wall()), k = cos(ph * TAU);
+    c.fillStyle = `rgba(235, 224, 198, ${(0.02 + 0.045 * (1 - k) / 2).toFixed(3)})`;
     c.beginPath(); c.arc(mx, my, 22, 0, TAU); c.fill();
+    c.fillStyle = "#0a0f1c";
+    c.beginPath(); c.arc(mx, my, R, 0, TAU); c.fill();
+    c.save();
+    c.translate(mx, my);
+    if (ph > 0.5) c.scale(-1, 1);
     c.fillStyle = "#e6dcc2";
-    c.beginPath(); c.arc(mx, my, 11, 0, TAU); c.fill();
-    c.fillStyle = "#040812";
-    c.beginPath(); c.arc(mx - 4.5, my - 2, 10, 0, TAU); c.fill();
+    c.beginPath(); c.arc(0, 0, R, -Math.PI / 2, Math.PI / 2);
+    c.ellipse(0, 0, Math.abs(k) * R, R, 0, Math.PI / 2, -Math.PI / 2, k > 0);
+    c.fill();
+    c.restore();
 
     // distant dark El Segundo hills & palms
     c.fillStyle = "#060a16";
@@ -1141,9 +1199,15 @@
     );
   }
 
+  let said = 0;              // until when the line up top is about one horse
   function walkOut(id) {
     if (outId === id) {
       returnToStall(true);
+      return;
+    }
+    if (atTrack(id, wall()).away) {
+      const line = `${HORSES[id].name} is at the track. ${backIn(HOME - race(wall()).s)}`;
+      said = wall() + 5000; newsEl.textContent = line; newsEl.hidden = false; announce(line);
       return;
     }
     outId = id;
@@ -1239,7 +1303,24 @@
   let rafId = 0;
   let lastPaint = 0;
 
+  // the line about the eight, and what each door says to somebody who can't see it
+  let newsWas = "";
+  function tell(ms) {
+    if (ms < said) return;
+    const x = news(ms), key = x ? x.text + (x.there ? "the track" : "") + (x.rest || "") : "";
+    if (key !== newsWas || said) {
+      newsWas = key; said = 0;
+      newsEl.textContent = x ? x.text : ""; newsEl.hidden = !x;
+      if (x && x.there) { const a = document.createElement("a"); a.href = "/track/"; a.textContent = "at the track"; newsEl.append(a, x.rest); }
+    }
+    stallButtons.forEach((b, i) => {
+      const h = HORSES[i], label = `${h.name}${h.from ? `, from ${h.from}` : ""}. ${atTrack(i, ms).away ? "At the track, back soon." : outId === i ? "Out for a walk. Tap to bring it in." : "Tap to walk out."}`;
+      if (b.getAttribute("aria-label") !== label) b.setAttribute("aria-label", label);
+    });
+  }
+
   function paintAll(t) {
+    tell(wall());
     for (let i = 0; i < 12; i++) drawStall(i, t);
     if (outId !== null && !yardEl.hidden) drawYard(t);
   }
