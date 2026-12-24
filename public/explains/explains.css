@@ -1,0 +1,52 @@
+@font-face{font-family:Jost;src:url(/lights/jost-latin-500-normal.woff2);font-weight:500;font-display:swap}
+@font-face{font-family:Jost;src:url(/lights/jost-latin-700-normal.woff2);font-weight:700;font-display:swap}
+*{box-sizing:border-box}
+/* a school corridor: pale wall up top, green paint below the rail */
+html{background:#f1e7c9;color:#13204d;font:500 1.05rem/1.45 Jost,system-ui,sans-serif;-webkit-text-size-adjust:100%}
+body{margin:0;background:linear-gradient(#f1e7c9 0 30rem,#2f6b5e 30rem 30.9rem,#3f8474 30.9rem)}
+a{color:inherit;text-underline-offset:.16em}a:hover{color:#c92c12}
+:focus-visible{outline:4px solid #ffb81f;outline-offset:3px}
+.top{padding:1rem 1.3rem;font-weight:700}.top a{text-decoration:none}.top a:hover{text-decoration:underline}
+main{max-width:76rem;margin:0 auto;padding:0 1rem 4rem}
+h1{font-size:clamp(2.8rem,9vw,6rem);line-height:.95;letter-spacing:-.03em;margin:.6rem 0 .8rem;text-wrap:balance}
+.lede{font-size:1.3rem;max-width:34rem;margin:0 0 1.8rem;text-wrap:pretty}
+h2{font-size:1.4rem;line-height:1.15;margin:0 0 .4rem;text-wrap:balance}
+p{margin:.5rem 0 0;text-wrap:pretty}
+
+/* the noticeboard */
+.how{background:#b97a45;border:.6rem solid #6f4526;padding:1.1rem;margin-bottom:3.4rem;box-shadow:0 8px 18px #0003}
+.how h2{display:inline-block;background:#fbf8f0;padding:.25rem .8rem .35rem;transform:rotate(-1.5deg);margin-bottom:.9rem}
+.how ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(17rem,100%),1fr));gap:.6rem}
+.how li a{display:flex;align-items:center;height:100%;min-height:2.9rem;background:#fbf8f0;padding:.55rem .8rem;box-shadow:0 2px 4px #0004;text-decoration:none;font-weight:700}
+.how li:nth-child(4n+2) a{background:#ffeecb}.how li:nth-child(4n+3) a{background:#dff3ec}.how li a:hover{text-decoration:underline}
+
+/* hung on the wall */
+.sheet{display:block;position:relative;background:#fff;padding:.4rem;box-shadow:0 10px 18px #0005;transition:transform .18s}
+.sheet::before,.sheet::after{content:"";position:absolute;top:-.55rem;width:1.1rem;height:1.4rem;border-radius:.2rem;background:linear-gradient(#e8ebf0,#8b93a3);box-shadow:0 2px 3px #0006}
+.sheet::before{left:12%}.sheet::after{right:12%}
+.sheet:hover,.sheet:focus-visible{transform:translateY(-4px)}
+.sheet img{display:block;width:100%;height:auto}
+.words{background:#fbf8f0;padding:.8rem 1rem 1rem;box-shadow:0 3px 8px #0004}
+h2 span{display:block;font-size:.85rem;color:#c92c12}
+article{scroll-margin-top:1rem}
+article:target .words{outline:.3rem solid #ffb81f}
+
+.strip{margin-bottom:3.4rem}
+.strip>.words{max-width:40rem;margin-bottom:1.2rem}
+.strip ol{list-style:none;margin:0;padding:.8rem .2rem 1.4rem;display:flex;gap:1.2rem;overflow-x:auto;scroll-snap-type:x mandatory;align-items:flex-start;border-top:.5rem solid #6f4526}
+.strip li{flex:0 0 min(17rem,78vw);scroll-snap-align:start}
+.strip li p{background:#fbf8f0;padding:.6rem .75rem .75rem;margin-top:.8rem;font-size:.98rem;box-shadow:0 3px 8px #0004}
+
+.wall{display:grid;gap:3rem 1.8rem;grid-template-columns:repeat(auto-fill,minmax(min(21rem,100%),1fr));align-items:start}
+.wall .words{margin-top:1rem}
+
+.fine{background:#13204d;color:#ffeecb;padding:1rem 1.2rem;margin:3.6rem 0 0;max-width:44rem;font-weight:700}
+.back a{color:#fff}.back a:hover{color:#ffb81f}
+
+dialog{border:0;padding:0;background:none;max-width:none;max-height:none;margin:auto;overflow:visible}
+dialog::backdrop{background:#0b1533ee}
+dialog img{display:block;max-width:96vw;max-height:88vh;width:auto;height:auto}
+dialog button{position:fixed;right:.8rem;top:.6rem;font:700 1rem Jost,sans-serif;background:#ffeecb;color:#13204d;border:0;padding:.5rem 1rem;cursor:pointer;z-index:1}
+
+@media (prefers-reduced-motion:no-preference){html,.strip ol{scroll-behavior:smooth}}
+@media (prefers-reduced-motion:reduce){.sheet{transition:none}}

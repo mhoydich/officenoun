@@ -1,0 +1,93 @@
+{
+ "sheets": [
+  {
+   "slug": "bubble-map",
+   "no": 1,
+   "title": "how to read a bubble map",
+   "ask": "how do i read a bubble map?",
+   "text": "Ten pictures, using our own coin as the example. Each bubble is a wallet, and a line means one sent the other something, once. The map shows who is in the room, and the pool is the door.",
+   "parts": [
+    "How to read a bubble map, in ten parts. 1 to 4 are for anybody, 5 to 7 for people with a wallet, 8 to 10 for people with three screens.",
+    "Every bubble is a wallet, and the bigger it is, the more it holds. The map shows the 250 that hold the most, so the little ones aren’t on it.",
+    "A line means one of them sent the other something, once. It could be friends, a landlord, or one person in two pairs of glasses.",
+    "The biggest bubble is often not a person. It’s the pool, where people swap, and on ours it’s about a tenth.",
+    "Add up the ten biggest after the pool. Ours came to 28% on December 23, 2026, and one number can’t tell you if that’s good.",
+    "Wallets that are joined up get the same color. One person with ten wallets looks like ten people until somebody draws the lines.",
+    "A little seedling means the wallet is new, and that isn’t bad. Forty new ones funded from the same place in the same minute is another matter.",
+    "Pick the day the coin started on the calendar at the top, and look at who was there first. Dotted bubbles hold nothing now.",
+    "On December 23, 2026 our biggest wallet’s coins said $4,600 on the map. Sold all at once they’d get about $3,200, and the price would halve.",
+    "The kit is free to look at: Bubblemaps for who knows who, RugCheck for what the coin can do, Solscan for every move, DexScreener for price and pool."
+   ]
+  },
+  {
+   "slug": "candle",
+   "no": 2,
+   "title": "how to read a candle",
+   "ask": "how do i read a candle?",
+   "text": "One candle is one slice of time, such as five minutes, an hour or a day. The fat part is where the price started and ended: green ended higher, red ended lower. The thin wicks are the highest and lowest it got in between. In Japan and China red is often up. A candle tells you what happened, not what happens next."
+  },
+  {
+   "slug": "pool",
+   "no": 3,
+   "title": "the pool",
+   "ask": "what’s liquidity?",
+   "text": "A small coin’s pool holds the coin and SOL, and a trade puts one in and takes the other out. Ours held 154.6 SOL (about $9,700) and 128 million office nouns on December 24, 2026. Before fees, $100 moved the price about 2%, $1,000 about 22%, and $10,000 to about four times. Selling does the same downwards. Check the depth before you dive."
+  },
+  {
+   "slug": "tin",
+   "no": 4,
+   "title": "what a market cap isn’t",
+   "ask": "what’s a market cap, really?",
+   "text": "Market cap is one price times every coin there is, and it isn’t money anybody has. On December 24, 2026 ours was about $79,600, with about $9,700 of SOL in the pool to pay people with. If everybody had sold at once there’d have been about $8,400 to share. That’s how all of them work."
+  },
+  {
+   "slug": "switches",
+   "no": 5,
+   "title": "three switches to look for",
+   "ask": "can somebody print more, or lock mine?",
+   "text": "If mint is on, somebody can print more of the coin. If freeze is on, somebody can lock the coins in your wallet, and if update is on, somebody can change the name and picture. Block explorers such as Solscan call these “authority”, and off reads “none”, “null” or “revoked”. All three off doesn’t mean safe, because somebody can still own most of it."
+  },
+  {
+   "slug": "boarding-pass",
+   "no": 6,
+   "title": "how to read a transaction",
+   "ask": "how do i read a transaction?",
+   "text": "A transaction reads like a boarding pass: who signed, from, to, how much, the fee, when, and whether it landed. Look at the signer first. “Failed” means it never left, and it still charges the fee. Anybody can look up any wallet or signature on solscan.io."
+  },
+  {
+   "slug": "board-game",
+   "no": 7,
+   "title": "launch day, the board game",
+   "ask": "what happens to most new coins?",
+   "text": "In the week of December 14 to 20, 2026, the maker sold inside a minute on 49 in 100 pump.fun launches (dev.to/guoqing_feng). Bitquery counted 8.98 million coins from November 2025 to October 2026: 79 in 100 stopped trading after their first day, and about 1 in 58 got its own pool. No coin launched in 2026 had reached a billion dollars as of December 22 (FinanceFeeds)."
+  },
+  {
+   "slug": "page-parts",
+   "no": 8,
+   "title": "the parts of a token page",
+   "ask": "how do i read a token page?",
+   "text": "A name and picture were typed by somebody, and anybody can type the same ones. The address is the part that can’t be faked, so check it against the one the makers posted. Liquidity is how deep the pool is, and market cap is price times every coin. Boosts, links and banners are usually paid for, and we paid for ours."
+  },
+  {
+   "slug": "dictionary",
+   "no": 9,
+   "title": "a small dictionary",
+   "ask": "what do all these words mean?",
+   "text": "Coin words in plain English: ape, bag, bundle, chart, CTO, degen, dev, FUD, gm, graduate, KOL, LP, paper hands, rug, sniper and wen. A rug is when the maker takes the money and leaves you the coin. A bundle is several wallets buying the instant a coin is born, often one person. A sniper is a program that buys in the first second."
+  },
+  {
+   "slug": "peepholes",
+   "no": 10,
+   "title": "six knocks at the door",
+   "ask": "how do i spot a scam message?",
+   "text": "Watch for “support” messaging first, a “flagged” wallet to connect, a prize to sign for, send one and get two back, and a fee to make your coin trend. Nobody ever needs your twelve words. The office never messages first, and never asks for them."
+  },
+  {
+   "slug": "ten-dollars",
+   "no": 11,
+   "title": "where ten dollars goes",
+   "ask": "where does the trading fee go?",
+   "text": "On December 24, 2026, a $10 trade of our coin paid 12 cents: 9.5 to whoever made the coin (us), 2 into the pool and half a cent to pump.fun. The network’s own fee is extra, usually under a cent. On the curve it’s 12.5 cents, and 9.5 of that is pump.fun’s. The cut shrinks as a coin grows, from 1.25% to 0.3%."
+  }
+ ]
+}
