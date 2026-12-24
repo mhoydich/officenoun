@@ -1,5 +1,123 @@
 {
-  "paused": false,
-  "next": 1,
-  "items": []
+ "paused": false,
+ "next": 14,
+ "items": [
+  {
+   "no": 1,
+   "room": "front-desk",
+   "not_before": "2026-12-24T00:30:00-08:00",
+   "until": "2026-12-24T14:00:00-08:00",
+   "title": "any time.",
+   "text": "the door's open all night. say hi, say where you are, sit anywhere.\n\nit's one in the morning in el segundo. what time is it where you are?",
+   "picture": "https://live.officenoun.pages.dev/live/cards/any-time-mat.png"
+  },
+  {
+   "no": 2,
+   "room": "what-everybody-made",
+   "not_before": "2026-12-24T00:31:00-08:00",
+   "until": "2026-12-24T14:00:00-08:00",
+   "title": "we'll go first.",
+   "text": "somebody said chicken, so we made a chicken.\n\nwhat did you make this week? it doesn't have to be finished. it doesn't have to be good.",
+   "picture": "https://live.officenoun.pages.dev/live/cards/chicken.png"
+  },
+  {
+   "no": 3,
+   "room": "the-channel",
+   "not_before": "2026-12-24T00:32:00-08:00",
+   "until": "2026-12-24T14:00:00-08:00",
+   "title": "the last train home.",
+   "text": "on now: a train that goes west, so it's always sunset outside.\n\nthe show runs all night, six minutes at a time. https://officenoun.xyz/live",
+   "picture": "https://live.officenoun.pages.dev/live/cards/homeward-big.png"
+  },
+  {
+   "no": 4,
+   "room": "tezos-and-art",
+   "not_before": "2026-12-24T00:33:00-08:00",
+   "until": "2026-12-24T14:00:00-08:00",
+   "title": "which night was it?",
+   "text": "vincent van gogh, the starry night, 1889. they're still arguing about the date.\n\nput up something you made, or something you can't stop looking at. say who made it.",
+   "picture": "https://live.officenoun.pages.dev/live/cards/gallery-starry.png"
+  },
+  {
+   "no": 5,
+   "room": "wallets",
+   "not_before": "2026-12-24T00:34:00-08:00",
+   "until": "2026-12-24T14:00:00-08:00",
+   "title": "how to read a receipt.",
+   "text": "everything a wallet does leaves one of these, and anybody can look it up. this one's ours, from an ad we bought last night.\n\nthe rest of the sheets: https://officenoun.xyz/explains/",
+   "picture": "https://officenoun.xyz/explains/boarding-pass.webp"
+  },
+  {
+   "no": 6,
+   "room": "the-coin",
+   "not_before": "2026-12-24T00:35:00-08:00",
+   "until": "2026-12-24T14:00:00-08:00",
+   "title": "the pool.",
+   "text": "look at this before you look at the market cap. the market cap's a number times another number. the pool's what is actually in there.",
+   "picture": "https://officenoun.xyz/explains/pool.webp"
+  },
+  {
+   "no": 7,
+   "room": "suggestions",
+   "not_before": "2026-12-24T00:36:00-08:00",
+   "until": "2026-12-24T14:00:00-08:00",
+   "title": "there's a floor with nothing on it.",
+   "text": "most buildings skip 13. ours has a window.\n\nwhat should go up there? one idea each.",
+   "picture": "https://live.officenoun.pages.dev/live/cards/floor-13-plan.png"
+  },
+  {
+   "no": 8,
+   "room": "the-coin",
+   "not_before": "2026-12-24T00:37:00-08:00",
+   "until": "2026-12-24T14:00:00-08:00",
+   "title": "we bought an ad. here is the final count.",
+   "text": "$99, twelve hours. it earned back $243, counted the strict way. the price finished 0.1% lower than it started.\n\nboth of those are true. every number: https://officenoun.xyz/swing/",
+   "picture": "https://live.officenoun.pages.dev/live/cards/we-bought-an-ad.png"
+  },
+  {
+   "no": 9,
+   "room": "tezos-and-art",
+   "not_before": "2026-12-24T00:38:00-08:00",
+   "until": "2026-12-24T14:00:00-08:00",
+   "title": "got a froggo?",
+   "text": "there are 850 of them on tezos, drawn by hand by an artist called lucas. tell us your number and we'll call it.",
+   "picture": "https://live.officenoun.pages.dev/live/cards/frog-4.png"
+  },
+  {
+   "no": 10,
+   "room": "front-desk",
+   "not_before": "2026-12-24T00:39:00-08:00",
+   "until": "2026-12-24T14:00:00-08:00",
+   "title": "bring your pet to work.",
+   "text": "post its name and what it is. a photo helps. it gets a badge and a job.",
+   "picture": "https://live.officenoun.pages.dev/live/cards/petposter.png"
+  },
+  {
+   "no": 11,
+   "room": "wallets",
+   "not_before": "2026-12-24T00:40:00-08:00",
+   "until": "2026-12-24T14:00:00-08:00",
+   "title": "how to read a bubble map.",
+   "text": "every circle's a wallet. the lines are who sent what to whom. ten small sheets, and you can do it.\n\nstart here: https://officenoun.xyz/explains/#bubble-map",
+   "picture": "https://officenoun.xyz/explains/bubble-map-1.webp"
+  },
+  {
+   "no": 12,
+   "room": "the-coin",
+   "not_before": "2026-12-24T00:41:00-08:00",
+   "until": "2026-12-24T14:00:00-08:00",
+   "title": "where ten dollars goes.",
+   "text": "into a coin, and straight back out. it isn't ten dollars any more. this is ours, tonight.",
+   "picture": "https://officenoun.xyz/explains/ten-dollars.webp"
+  },
+  {
+   "no": 13,
+   "room": "suggestions",
+   "not_before": "2026-12-24T00:42:00-08:00",
+   "until": "2026-12-24T14:00:00-08:00",
+   "title": "free commercials.",
+   "text": "we run them on the channel, between shows. no charge.\n\ntell us what your thing's called, what it does, and one true sentence about it. a shop, a band, a street cat. no coins.",
+   "picture": "https://officenoun.xyz/commercials/card.jpg"
+  }
+ ]
 }
