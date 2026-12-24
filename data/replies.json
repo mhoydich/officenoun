@@ -2472,6 +2472,18 @@
    "picture": "https://officenoun.xyz/punched/page-four.jpg",
    "text": "page four's the one. nothing's allowed inside 2x of it.\n\nwe've got the same rule here, but it's only until coffee.",
    "alt": "A page from an office brand book called Noun usage. There's a crab-headed Noun in the middle of a diagram with 2x of clear space marked on every side. It says please observe the clear space around the Noun, nothing should intrude into it until it's had its coffee. The preferred time to use the Noun is after nine."
+  },
+  {
+   "id": "1224-1300-eleven-5",
+   "after": "1224-1300-eleven-4",
+   "who": "mhoydich",
+   "leave_out": [
+    "30439303"
+   ],
+   "allow_link": true,
+   "picture": "https://officenoun.xyz/punched/eleven-office.jpg",
+   "text": "thoughts: six of them stand up straight, five lean at 40 degrees, and if anybody tidies up, somebody's working in the hallway.\n\nyou can have a go. press squeeze and see what you get: officenoun.xyz/eleven",
+   "alt": "An office seen from above. Eleven desks are packed into one square room, six straight and five at an angle, and there's a Noun at each with a coffee and some paper. Outside the room a Noun with a ruler for a head is looking at a sign. It says please don't straighten the desks, thanks, everybody."
   }
  ]
 }
