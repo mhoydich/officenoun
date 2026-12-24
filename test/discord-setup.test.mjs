@@ -90,7 +90,7 @@ const PNG = Buffer.from("png");
 const run = (api, { guildId, log = () => {}, pictures, readPicture = async () => PNG } = {}) => setup({ config, api, guildId, pictures, readPicture, log });
 
 test("the file has every room, role and command", () => {
-  assert.deepEqual(rooms.map((r) => r.name), ["start-here", "rules", "front-desk", "the-machine", "what-everybody-made", "suggestions", "the quiet room", "any-language", "pets", "the-reading-room", "el-segundo", "yoga", "the-channel", "wallets", "the-coin", "tezos-and-art"]);
+  assert.deepEqual(rooms.map((r) => r.name), ["start-here", "rules", "front-desk", "the-machine", "what-everybody-made", "suggestions", "the quiet room", "any-language", "pets", "the-reading-room", "the-arcade", "el-segundo", "yoga", "the-channel", "wallets", "the-coin", "tezos-and-art"]);
   assert.deepEqual(config.roles.map((r) => r.name), ["front desk", "crew", "visitor"]);
   assert.deepEqual(config.commands.map((c) => c.name), ["dice", "fortune", "rate", "mood", "kudos", "what-is-on", "desk", "clock-in"]);
   assert.equal(rooms.find((r) => r.name === "the quiet room").type, "voice");
