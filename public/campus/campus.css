@@ -1,0 +1,10 @@
+@font-face{font-family:Ys;src:url(young-serif.woff2) format("woff2");font-display:swap}
+@font-face{font-family:An;src:url(anonymous-pro.woff2) format("woff2");font-weight:400;font-display:swap}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}body{margin:0;background:#f4ead0;color:#0f0f12;font:18px/1.55 Ys,Georgia,serif}img{display:block;max-width:100%;height:auto}a{color:inherit}
+header{display:flex;justify-content:space-between;gap:16px;padding:16px 24px;font:15px/1.4 An,monospace}header a{padding:10px 0;text-decoration:none}header a:hover{text-decoration:underline}
+main{max-width:1180px;margin:0 auto;padding:0 24px 72px}h1{font-size:clamp(46px,8.4vw,104px);line-height:.98;letter-spacing:-.03em;font-weight:400;margin:20px 0 14px}.lead{font-size:clamp(20px,2.4vw,27px);line-height:1.4;max-width:27em;margin:0 0 28px}
+.rack{border-radius:6px;overflow:hidden}section{border-top:4px solid #0f0f12;margin-top:56px;padding-top:22px;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:22px 48px}h2{font-size:clamp(30px,3.8vw,44px);line-height:1.08;letter-spacing:-.02em;font-weight:400;margin:0 0 10px}section p{margin:0 0 14px;max-width:32em}
+ul{list-style:none;margin:18px 0 0;padding:0}li a{display:flex;justify-content:space-between;gap:16px;padding:12px 0;border-top:1px solid #cdbf95;text-decoration:none}li:last-child a{border-bottom:1px solid #cdbf95}li a:hover b,li a:focus-visible b{color:#cf202b;text-decoration:underline;text-underline-offset:4px}li b{font-weight:400}li small{font:15px/1.9 An,monospace;color:#5a5548;white-space:nowrap}
+.pics{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:16px;align-items:start}.pics img{width:100%;border-radius:4px}.shirts div{border-radius:4px;padding:13% 15%}.shirts .l{background:#fff}.shirts .d{background:#0f0f12}
+footer{font:15px/1.7 An,monospace;color:#5a5548;margin-top:56px;max-width:52em}:focus-visible{outline:3px solid #2456e6;outline-offset:3px}
+@media(max-width:760px){main{padding:0 18px 56px}header{padding:10px 18px}section{grid-template-columns:minmax(0,1fr);margin-top:44px}.pics{gap:10px}}
