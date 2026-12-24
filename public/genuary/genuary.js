@@ -10,10 +10,11 @@
   });
   show();
 })();
-/* day one has a page of its own, once it's open */
-(function () {
-  var one = document.querySelector('[data-d="1"]');
-  if (!one || Date.now() < Date.parse("2027-01-01T00:00:00-08:00") || document.getElementById("day-one")) return;
-  var a = document.createElement("a"); a.id = "day-one"; a.href = "../straight-line/"; a.textContent = "draw a straight line";
-  one.closest("li").appendChild(a);
-})();
+/* some days have a page of their own, once it's open */
+[[1, "2027-01-01T00:00:00-08:00", "day-one", "../straight-line/", "draw a straight line"],
+  [9, "2027-01-09T00:00:00-08:00", "day-nine", "../cabinet/", "play the cabinet"]].forEach(function (p) {
+  var box = document.querySelector('[data-d="' + p[0] + '"]');
+  if (!box || Date.now() < Date.parse(p[1]) || document.getElementById(p[2])) return;
+  var a = document.createElement("a"); a.id = p[2]; a.href = p[3]; a.textContent = p[4];
+  box.closest("li").appendChild(a);
+});

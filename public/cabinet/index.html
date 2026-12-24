@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en" class="early">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>The cabinet · Office Noun</title>
+<meta name="description" content="a filing cabinet you can play.">
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://officenoun.xyz/cabinet/">
+<meta property="og:title" content="a filing cabinet you can play.">
+<meta property="og:description" content="pull a drawer and it holds a note. pull too many and it goes over.">
+<meta property="og:image" content="https://officenoun.xyz/cabinet/card.jpg">
+<meta property="og:image:alt" content="A green filing cabinet with four drawers out, and the words a filing cabinet you can play.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#e8e1cc">
+<link rel="stylesheet" href="cabinet.css">
+<script>
+(function (d) {
+  d.classList.add("js");
+  if (Date.now() >= Date.parse("2027-01-09T00:00:00-08:00") || /[?&](early|film)=1(&|$)/.test(location.search)) d.classList.remove("early");
+  if (/[?&]film=1(&|$)/.test(location.search)) d.classList.add("film");
+  if (matchMedia("(any-hover: hover), (any-pointer: fine)").matches) d.classList.add("keys");
+})(document.documentElement);
+</script>
+</head>
+<body>
+<p class="wait">january 9. it's being oiled.</p>
+<header class="bar"><a href="/">office noun</a></header>
+<main>
+  <h1 class="unseen">the cabinet</h1>
+  <div id="stage">
+    <canvas id="c" aria-hidden="true"></canvas>
+    <div id="drawers" role="group" aria-label="twenty drawers. each holds a note while it's out."></div>
+  </div>
+  <div class="desk">
+    <p id="gift" hidden>somebody played you this. <button type="button" id="hear">play it</button></p>
+    <p class="buttons">
+      <span>play it for me:</span>
+      <button type="button" id="satie">satie</button>
+      <button type="button" id="quarter">end of the quarter</button>
+      <button type="button" id="send">send it</button>
+      <button type="button" id="close">close everything</button>
+    </p>
+    <p id="note" role="status"></p>
+    <input id="link" type="text" readonly hidden aria-label="the link">
+    <p class="why">we took out the part that stops you opening two at once. don't do this at work.</p>
+  </div>
+  <p id="status" class="unseen" role="status"></p>
+</main>
+<noscript>
+  <div class="drawing">
+    <img src="drawing.svg" width="420" height="574" alt="a green filing cabinet, four drawers across and five up, all shut.">
+    <p>a filing cabinet you can play, once javascript's on. until then it's just filing.</p>
+  </div>
+</noscript>
+<script src="../billion/data.js"></script>
+<script type="module" src="page.js"></script>
+</body>
+</html>
