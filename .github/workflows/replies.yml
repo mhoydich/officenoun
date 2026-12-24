@@ -2,7 +2,7 @@
 #
 # This only knocks on the door. What gets sent, to whom, and how far apart is decided by the sender
 # (mhoydich/pointcast, functions/_lib/x-desk.mjs): approved lines from data/replies.json on main, one a run,
-# at least 90 seconds apart, so many a day and no more, and nobody in data/replies-stop.json.
+# at least 45 seconds apart, so many a day and no more, and nobody in data/replies-stop.json.
 # To stop it: set "paused": true in data/replies.json.
 #
 # GitHub's timer turned out to be a few hours late most days, so a new line in data/replies.json starts a run too,
@@ -38,10 +38,10 @@ jobs:
         run: |
           case "$MINUTES" in ''|*[!0-9]*) MINUTES=0 ;; esac
           until=$(( $(date +%s) + MINUTES * 60 )); quiet=0
-          for i in $(seq 1 200); do
+          for i in $(seq 1 400); do
             said=$(curl -sS -m 90 https://pointcast.xyz/api/x-desk/run | tr -d '\n' || true); echo "$said"
             case "$said" in *nothing_waiting*) quiet=$((quiet + 1)) ;; *) quiet=0 ;; esac
-            if [ "$quiet" -ge 10 ] && [ "$(date +%s)" -ge "$until" ]; then break; fi
-            sleep 100
+            if [ "$quiet" -ge 18 ] && [ "$(date +%s)" -ge "$until" ]; then break; fi
+            sleep 48
           done
           exit 0
