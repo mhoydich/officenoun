@@ -1,6 +1,6 @@
 {
  "paused": false,
- "next": 44,
+ "next": 45,
  "items": [
   {
    "no": 1,
@@ -504,6 +504,22 @@
    "title": "say a number.",
    "text": "from 1,000 to a billion. say it in here and we'll walk over to that desk, turn the lamp on and write your name on it.\n\nor pick one yourself: https://officenoun.xyz/desks/",
    "picture": "https://officenoun.xyz/punched/say-a-number.jpg"
+  },
+  {
+   "no": 44,
+   "room": "general",
+   "not_before": "2026-12-24T10:12:00-08:00",
+   "until": "2026-12-25T02:00:00-08:00",
+   "title": "leave a lamp on for somebody.",
+   "text": "working tonight, on the road, a long way off, or missed. you say who it's for and why, and a window comes on in the building.\n\nyou get a link. if you send it to them, they can sit down and the desk's theirs. it's free, it takes ten seconds, and it stays on.\n\nthe first one's ours. it's for everybody on nights.",
+   "picture": "https://officenoun.xyz/lamp/card.jpg",
+   "buttons": [
+    {
+     "label": "leave one on",
+     "emoji": "💡",
+     "url": "https://officenoun.xyz/lamp/"
+    }
+   ]
   }
  ]
 }
