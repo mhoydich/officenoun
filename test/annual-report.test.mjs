@@ -32,7 +32,7 @@ test("at the printer's until december 30", () => {
   assert.equal(OUT_ON, Date.parse("2026-12-30T08:00:00Z"));
   assert.ok(before.includes('class="early"') && before.includes('content="noindex"'));
   assert.ok(!after.includes('class="early"') && !after.includes("noindex"));
-  assert.ok(before.includes("it's at the printer's. december 30."));
+  assert.ok(before.includes("it's at the printer's. <span>december 30.</span>"));
   assert.equal((after.match(/loading="eager"/g) || []).length, 1); assert.ok(!before.includes('loading="eager"'));
   assert.ok(page.includes('"2026-12-30T00:00:00-08:00"') && page.includes("proof=1"));
   const home = readFileSync(new URL("../src/index.template.html", import.meta.url), "utf8");

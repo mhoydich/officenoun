@@ -63,3 +63,5 @@ html:not(.js) .tell,html:not(.js) #astext{display:none}
 .bar{flex:none}
 @media (max-width:420px){.bar h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
 @media (prefers-reduced-motion:reduce){.js body{transition:none}}
+
+.printer span{white-space:nowrap}
