@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Side projects · Office Noun</title>
+<meta name="description" content="A machine that only does side projects. Press the heart and you get another one. There are 32,768 in it.">
+<meta property="og:title" content="side projects">
+<meta property="og:description" content="a machine that only does side projects. press the heart and you get another one. there are 32,768 in it.">
+<meta property="og:url" content="https://officenoun.xyz/side-projects/">
+<meta property="og:image" content="https://officenoun.xyz/side-projects/card.jpg">
+<meta property="og:image:alt" content="A long row of bright machines, each with a side project on its screen and a Noun on a stool pressing a big red heart button.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="side.css">
+</head>
+<body>
+<header><a href="/">office noun</a><a href="/links/">all the other links</a></header>
+<main>
+  <section class="say">
+    <h1>Side projects</h1>
+    <p class="lead">Press the heart and you get another one. It hasn’t got any other buttons.</p>
+  </section>
+  <section class="play" aria-label="The machine">
+    <div class="cab" id="cab">
+      <p class="sign" aria-hidden="true">side projects</p>
+      <div class="bulbs" aria-hidden="true"></div>
+      <div class="screen">
+        <div class="win a" aria-hidden="true"><div class="reel"></div></div>
+        <div class="win b" aria-hidden="true"><div class="reel"></div></div>
+        <div class="win c" aria-hidden="true"><div class="reel"></div></div>
+        <span class="mark" id="mark" aria-hidden="true"><svg viewBox="-34 -32 68 68"><path d="M0 30C-34 6-30-22-12-22Q-3-22 0-11Q3-22 12-22C30-22 34 6 0 30Z"/></svg></span>
+        <p class="sr" id="say" role="status" aria-live="polite"></p>
+      </div>
+      <p class="under"><span id="plate">made by next door</span><span id="no"></span></p>
+      <div class="shelf" id="shelf">
+        <button id="like" type="button" aria-label="Like it, and get another one"><svg viewBox="-34 -32 68 68" aria-hidden="true"><path d="M0 30C-34 6-30-22-12-22Q-3-22 0-11Q3-22 12-22C30-22 34 6 0 30Z"/></svg></button>
+        <img class="noun" id="noun" src="noun.png" width="32" height="32" alt="A Noun with a thumbs up for a head, watching you do it.">
+      </div>
+    </div>
+    <button id="sound" type="button" aria-pressed="false">Sound’s off</button>
+  </section>
+  <section class="kept" aria-labelledby="k">
+    <h2 id="k">The ones you liked</h2>
+    <p id="count">None yet.</p>
+    <ol id="list"></ol>
+    <noscript><p>The machine needs JavaScript.</p></noscript>
+  </section>
+  <section class="how">
+    <div>
+      <h2>What’s in it</h2>
+      <p>Three lists of 32, which makes 32,768 side projects. As far as we know nobody’s made any of them. If you make one it’s yours. The words are CC0, and so’s the machine.</p>
+      <p>Each one’s got a number, and the number’s in its link, so you can send somebody theirs.</p>
+      <p class="fine">It doesn’t take money. There’s no coin, no account and nothing to win. It pays out in hearts, and they aren’t worth anything. The ones you like are kept on this device and we can’t see them. It’s here because of <a href="https://x.com/venturetwins/status/2135825885525893344">a post by @venturetwins</a>.</p>
+    </div>
+    <figure><video id="row" src="row.mp4" poster="row.jpg" width="720" height="720" muted loop playsinline preload="none" aria-label="A row of machines that goes on for ever. There’s a Noun on a stool at each one, pressing a red heart button, and every press brings up another side project."></video><figcaption>The rest of the row. Everybody in it made the machine next door.</figcaption></figure>
+  </section>
+</main>
+<script src="words.js" defer></script>
+<script src="side.js" defer></script>
+</body>
+</html>
