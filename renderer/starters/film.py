@@ -7,7 +7,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = ['/tmp/live/re
 import numpy as np, cv2, soundfile as sf
 from show import PART, folk
 from playwright.sync_api import sync_playwright
-W, H, FPS, SR, BAR = 1080, 1350, 30, 48000, 2.7; TMP = '/tmp/wk/starters'; os.makedirs(TMP, exist_ok=True)
+W, H, FPS, SR, BAR = 1080, 1350, 30, 48000, 2.7; TMP = '/tmp/wk/stfilm'; os.makedirs(TMP, exist_ok=True)
 CAST = json.load(open(HERE + '/cast.json'))['people']; NAVY, CREAM, PAPER, SUN, RED = '#13204d', '#ffeecb', '#fbf8f0', '#ffb81f', '#c92c12'; N = len(CAST); DUR = BAR * (N + 3)
 SPLIT = {'the joy of cooking': ['the joy', 'of cooking'], 'the good earth': ['the good', 'earth'], 'as time goes by': ['as time', 'goes by'], 'up a lazy river': ['up a lazy', 'river'], 'dr. jekyll and mr. hyde': ['dr. jekyll', 'and mr. hyde'], 'minnie the moocher': ['minnie', 'the moocher'], 'the public enemy': ['the public', 'enemy']}
 def grid(p):
