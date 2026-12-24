@@ -208,6 +208,47 @@
    "alt": "A heavy chain runs across the picture and through a big cube. It ends here. It says: today, nearly 18. On the cube there’s a pink cake with 18 candles, 18 on January 3, block 981,454. A cake Noun is next to it. Along the bottom is the sha-256 of the post before this one: 150c2a099382ae17e1768299451f4eebbe458f68d810ffd7fde0405c2145ff11."
   },
   {
+   "id": "1224-1005-ues-1",
+   "to": "2136156563270435130",
+   "who": "mhoydich",
+   "text": "the spring catalog's out. 38 lessons, a minute or two each. you've been admitted. there wasn't an application.",
+   "picture": "https://officenoun.xyz/punched/ues-1.jpg",
+   "alt": "The cover of a course catalog, University of El Segundo, spring 2027. It says: 38 lessons. A minute or two each. You’re in. A Noun with an open book for a head is standing under a big arch in red, orange, yellow and blue."
+  },
+  {
+   "id": "1224-1005-ues-2",
+   "after": "1224-1005-ues-1",
+   "who": "mhoydich",
+   "text": "three for the hallway. filing cabinets, radar, and the pixel, which started with a baby picture.",
+   "picture": "https://officenoun.xyz/punched/ues-2.jpg",
+   "alt": "Three posters taped up in a school hallway. The filing cabinet: the 1890s, everything in its place. Radar is listening: 1935, it shouts once and waits. The first pixels: 1957, it was a baby picture. A raven Noun and an owl Noun are standing in front."
+  },
+  {
+   "id": "1224-1005-ues-3",
+   "after": "1224-1005-ues-2",
+   "who": "mhoydich",
+   "text": "tonight's class, on a pole. it's about the satellites norad says can spot rudolph's nose. the office that buys them is in el segundo. two of the tabs are gone already.",
+   "picture": "https://officenoun.xyz/punched/ues-3.jpg",
+   "alt": "A yellow flyer stapled to a wooden pole at sunset, between two palm trees. It says: Tonight: What sees Rudolph’s nose. One minute long. Free. Dress warm. It’s about heat. No sign-up. Nobody’s taking attendance. There are tabs along the bottom to tear off, and two are missing."
+  },
+  {
+   "id": "1224-1005-ues-4",
+   "after": "1224-1005-ues-3",
+   "who": "mhoydich",
+   "text": "some of the classes. nobody thinks they'll need WORK 110, and then one day there's a drawer.",
+   "picture": "https://officenoun.xyz/punched/ues-4.jpg",
+   "alt": "A page of classes from the catalog. TOWN 101, How El Segundo got its name. TOWN 128, When LAX was Mines Field. TOWN 170, Where the water goes. WORK 100, The office memo. WORK 110, The filing cabinet. WORK 155, The org chart. WORK 137, The printed ticket. SCI 135, Radar. SCI 157, The pixel. SCI 200, How to run a fair test. ART 032, How a Noun is made. NIGHT 001, The longest night. At the bottom: these are all real lessons."
+  },
+  {
+   "id": "1224-1005-ues-5",
+   "after": "1224-1005-ues-4",
+   "who": "mhoydich",
+   "text": "and the gear. nothing's for sale, they're files. any print shop can do the sweatshirt, and the flyer's a pdf with tabs to cut.\n\nofficenoun.xyz/campus",
+   "picture": "https://officenoun.xyz/punched/ues-5.jpg",
+   "alt": "A clothes rack. On it there’s a sweatshirt with a rainbow arch that says El Segundo, est. eventually, a blue cap and a striped scarf. A tote bag that says 38 lessons in here somewhere and a red pennant are on the wall. A Noun with a backpack for a head is standing in front.",
+   "allow_link": true
+  },
+  {
    "id": "1224-0918-index-1",
    "to": "2136145557601267941",
    "who": "mhoydich",
