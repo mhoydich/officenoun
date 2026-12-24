@@ -2398,6 +2398,28 @@
    "text": "15. an orchid you can pay with. it needs watering on sundays.\n\nthat's the hallway full. the bathroom's still free.",
    "picture": "https://officenoun.xyz/punched/hallway-15.jpg",
    "alt": "A framed picture on a wall, made by mhoydich in Midjourney. Orchid Obligation: a banknote with a big purple orchid on it and a lot of gold. A bonsai-headed Noun and a piggy bank-headed Noun are looking at it."
+  },
+  {
+   "id": "1224-1233-burn",
+   "to": "2136182036868272500",
+   "who": "mhoydich",
+   "leave_out": [
+    "1439398079359164419"
+   ],
+   "picture": "https://officenoun.xyz/punched/burn-en.jpg",
+   "text": "like this, if there ever was one.\n\nit'd go on the board the day before: how many, and what time. then it's one transaction, in front of everybody, and those are gone for good. the receipt stays up.\n\nit makes the pile smaller and that's all it does. nothing's been decided.",
+   "alt": "A drawing in three parts called What a burn would look like, and under it, A drawing, not an announcement. One: on the board first, the day before, how many and what time. Two: one transaction, in front of everybody, then those are gone. Three: the receipt stays, for good, where anybody can check it. There's a fire hydrant-headed Noun standing by the fire."
+  },
+  {
+   "id": "1224-1233-burn-zh",
+   "after": "1224-1233-burn",
+   "who": "mhoydich",
+   "leave_out": [
+    "1439398079359164419"
+   ],
+   "picture": "https://officenoun.xyz/punched/burn-zh.jpg",
+   "text": "如果真有那么一天，大概是这样：\n\n提前一天贴出来，写清楚烧多少、几点烧\n然后只有一笔交易，当着所有人的面，烧掉的就没了\n收据一直挂着，谁都能查\n\n它只是让总数变少，没有别的承诺，现在什么都还没决定",
+   "alt": "同一张画的中文版：烧币大概会是什么样子，只是画一画，不是公告。一，先贴出来。二，只有一笔交易。三，收据一直挂着。"
   }
  ]
 }
