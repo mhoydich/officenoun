@@ -101,6 +101,113 @@
    "allow_link": true
   },
   {
+   "id": "1224-0950-links-1",
+   "to": "2136156005671256404",
+   "who": "mhoydich",
+   "allow_link": true,
+   "text": "here they are, off the tree.\n\nofficenoun.xyz/window\nofficenoun.xyz/sky\nofficenoun.xyz/desks\nofficenoun.xyz/lamp\nofficenoun.xyz/special\nofficenoun.xyz/discord\nofficenoun.xyz/fire\nofficenoun.xyz/photo\nofficenoun.xyz/presents\nofficenoun.xyz/thanks",
+   "picture": "https://officenoun.xyz/punched/links-1.jpg",
+   "alt": "Ten Nouns hanging from two strings of colored lights at night, each with its name underneath: window, sky, desks, lamp, special, discord, fire, photo, presents, thanks."
+  },
+  {
+   "id": "1224-0950-links-2",
+   "after": "1224-0950-links-1",
+   "who": "mhoydich",
+   "allow_link": true,
+   "text": "the second string.\n\nofficenoun.xyz/2027\nofficenoun.xyz/returns\nofficenoun.xyz/clock\nofficenoun.xyz/fishbowl\nofficenoun.xyz/tour\nofficenoun.xyz/phantom\nofficenoun.xyz/printer\nofficenoun.xyz/commercials\nofficenoun.xyz/pets\nofficenoun.xyz/outside",
+   "picture": "https://officenoun.xyz/punched/links-2.jpg",
+   "alt": "Ten more Nouns on two strings of lights, each with its name underneath: 2027, returns, clock, fishbowl, tour, phantom, printer, commercials, pets, outside."
+  },
+  {
+   "id": "1224-0950-links-3",
+   "after": "1224-0950-links-2",
+   "who": "mhoydich",
+   "allow_link": true,
+   "text": "the last four, the frog, and nouns money, who are just down the hall.\n\nofficenoun.xyz/lastchristmas\nofficenoun.xyz/memo\nofficenoun.xyz/two\nofficenoun.xyz/thousand\npointcast.xyz/pray/films\nnounsmoney.xyz\ntumblr.com/nounsmoney",
+   "picture": "https://officenoun.xyz/punched/links-3.jpg",
+   "alt": "Four Nouns on a string of lights, named lastchristmas, memo, two, thousand. Under them are five framed stills from films of a red frog doing yoga. In the middle one he’s in tree pose in front of a big orange sun."
+  },
+  {
+   "id": "1224-1000-chain-1",
+   "to": "2136155667283279993",
+   "who": "mhoydich",
+   "text": "it starts a tad earlier than people think. berkeley, 1982, a phd called computer systems established, maintained, and trusted by mutually suspicious groups.\n\ndavid chaum had nearly every part of it, 26 years ahead. nobody’s written a better description since.",
+   "picture": "https://officenoun.xyz/punched/chain-1.jpg",
+   "alt": "A heavy chain runs across the picture and through a big cube. It starts here. It says: 1982, Berkeley. On the cube there’s a navy book for mutually suspicious groups. A fox Noun is next to it. Along the bottom is the sha-256 of the question: 1dc0aa6688bc5261497ed1eac7588ad5ab7e17972e1481864bbc61f322ba17d4."
+  },
+  {
+   "id": "1224-1000-chain-2",
+   "after": "1224-1000-chain-1",
+   "who": "mhoydich",
+   "text": "1991. stuart haber and scott stornetta want to prove when a thing was written, so nobody can backdate it. every document gets a fingerprint, and every fingerprint has the last one baked in. change an old page and everything after it stops matching.\n\nthat’s the chain.",
+   "picture": "https://officenoun.xyz/punched/chain-2.jpg",
+   "alt": "A heavy chain runs across the picture and through a big cube. It says: 1991, the chain part. On the cube there are three documents, each with a red fingerprint, and each fingerprint is joined to the next page. A Noun with an index card for a head is next to it. Along the bottom is the sha-256 of the post before this one: 8f2a264b0341335363a57104d45e3d6a5cb262abd370339ce310623529c676c5."
+  },
+  {
+   "id": "1224-1000-chain-3",
+   "after": "1224-1000-chain-2",
+   "who": "mhoydich",
+   "text": "then they started a company, and since 1995 it’s printed its fingerprint once a week in the new york times. in the classifieds, under notices and lost and found.\n\nit’s the oldest blockchain there is, and you could line a birdcage with it.",
+   "picture": "https://officenoun.xyz/punched/chain-3.jpg",
+   "alt": "A heavy chain runs across the picture and through a big cube. It says: 1995, the classifieds. On the cube there’s a newspaper page with one ad outlined in red, notices and lost and found, that’s just letters and numbers. Under it: found, one glove. A Noun with a cordless phone for a head is next to it. Along the bottom is the sha-256 of the post before this one: 3982403c033e5ae53d2d77d4691c27b8616556bf3f39470a62fc71e5d2c2438c."
+  },
+  {
+   "id": "1224-1000-chain-4",
+   "after": "1224-1000-chain-3",
+   "who": "mhoydich",
+   "text": "1997. adam back is fed up with spam. his fix: make every email do a few hard sums before it’s allowed to leave. you’d never notice. somebody sending a million would.\n\nit didn’t save email. hold on to it, though.",
+   "picture": "https://officenoun.xyz/punched/chain-4.jpg",
+   "alt": "A heavy chain runs across the picture and through a big cube. It says: 1997, the sums part. On the cube there’s an envelope, sweating a little, that has to work out 7919 times 6841. A Noun with a calculator for a head is next to it. Along the bottom is the sha-256 of the post before this one: 04220e380863efa129d427fe9d1ed37f259b2158e48724af865c14f174c34d52."
+  },
+  {
+   "id": "1224-1000-chain-5",
+   "after": "1224-1000-chain-4",
+   "who": "mhoydich",
+   "text": "halloween, 2008. somebody calling themselves satoshi nakamoto posts nine pages to a mailing list. there are eight sources at the back. three are haber and stornetta, and one’s the spam idea.\n\nthe word blockchain isn’t in it anywhere.",
+   "picture": "https://officenoun.xyz/punched/chain-5.jpg",
+   "alt": "A heavy chain runs across the picture and through a big cube. It says: 2008, Halloween. On the cube there are nine pages and a pumpkin. A pumpkin Noun is next to it. Along the bottom is the sha-256 of the post before this one: 01a9a84a5bf86b64e613cbcaa0dfae79db25b9a25e6b7439c9877f495b3ceb22."
+  },
+  {
+   "id": "1224-1000-chain-6",
+   "after": "1224-1000-chain-5",
+   "who": "mhoydich",
+   "text": "january 3, 2009, the first block. there’s a headline from that day’s times of london sealed inside it, about bailing out the banks. it came with 50 bitcoin that nobody can ever spend, and nobody knows if that was on purpose.",
+   "picture": "https://officenoun.xyz/punched/chain-6.jpg",
+   "alt": "A heavy chain runs across the picture and through a big cube. It says: 2009, block one. On the cube, behind glass, there’s a newspaper from January 3, 2009, and some gold coins. A Noun with a safe for a head is next to it. Along the bottom is the sha-256 of the post before this one: 53e0fa42d003f972f10b7e344cb9a93f6feab3af0edb91f1fbce9f94c068260d."
+  },
+  {
+   "id": "1224-1000-chain-7",
+   "after": "1224-1000-chain-6",
+   "who": "mhoydich",
+   "text": "may 22, 2010. a programmer in florida offers 10,000 bitcoin to anybody who’ll get him two pizzas, and somebody does. it’s the first thing it ever bought.\n\nthere’s a plaque.",
+   "picture": "https://officenoun.xyz/punched/chain-7.jpg",
+   "alt": "A heavy chain runs across the picture and through a big cube. It says: 2010, lunch. On the cube there are two pizzas. A pizza Noun is next to it. Along the bottom is the sha-256 of the post before this one: 9ecbd8ac625f53f27cfccc3a818d164fb0279358edb955f39e5ad798cf23a1c6."
+  },
+  {
+   "id": "1224-1000-chain-8",
+   "after": "1224-1000-chain-7",
+   "who": "mhoydich",
+   "text": "2013. vitalik buterin is 19, and he thinks a chain could run programs and not just count coins. ethereum goes live on july 30, 2015.\n\ntwo years later it’s jammed solid by a game about breeding cartoon cats. that’s when everybody knew people were using it.",
+   "picture": "https://officenoun.xyz/punched/chain-8.jpg",
+   "alt": "A heavy chain runs across the picture and through a big cube. It says: 2015, and then cats. On the cube there are eight cats and a progress bar that’s about a third of the way. A cat Noun is next to it. Along the bottom is the sha-256 of the post before this one: 0399165e3fc1fbb662b6fa728c197e5537a51068f95e2e3a1aef7003a219664c."
+  },
+  {
+   "id": "1224-1000-chain-9",
+   "after": "1224-1000-chain-8",
+   "who": "mhoydich",
+   "text": "then they learned to change while they’re running. tezos votes on its own upgrades, 21 so far. ethereum swapped out its whole engine in september 2022 without stopping, and its power use went down by 99.95%.",
+   "picture": "https://officenoun.xyz/punched/chain-9.jpg",
+   "alt": "A heavy chain runs across the picture and through a big cube. It says: 2022, still running. On the cube there’s a power meter with its needle nearly at nothing, and a plug that’s been pulled out. A Noun with an outlet for a head is next to it. Along the bottom is the sha-256 of the post before this one: a77e1529d2cec2cbf1a4723afd97d8edc5b3f542598819a84d4b9b0f9f3c5d30."
+  },
+  {
+   "id": "1224-1000-chain-10",
+   "after": "1224-1000-chain-9",
+   "who": "mhoydich",
+   "text": "and today. bitcoin’s on block 981,454, and it turns 18 on january 3. we still don’t know who the parent is.\n\none more thing. every picture in this thread has the fingerprint of the post before it, a real one. change a word and it stops matching. so this is one too.",
+   "picture": "https://officenoun.xyz/punched/chain-10.jpg",
+   "alt": "A heavy chain runs across the picture and through a big cube. It ends here. It says: today, nearly 18. On the cube there’s a pink cake with 18 candles, 18 on January 3, block 981,454. A cake Noun is next to it. Along the bottom is the sha-256 of the post before this one: 150c2a099382ae17e1768299451f4eebbe458f68d810ffd7fde0405c2145ff11."
+  },
+  {
    "id": "1224-0918-index-1",
    "to": "2136145557601267941",
    "who": "mhoydich",
