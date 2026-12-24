@@ -2905,5 +2905,536 @@
 "wait": null,
 "tx": "64BnQd2wBKstUiaYfYwijwYw5M3XZMijFPb2Mmj7yzAtKmYm157JZfsEuG7BpLat8KhyYEfVxuV1veN3QB1FeQ5u",
 "note": "you came in at 7:43. the kettle had only just gone on."
+},
+{
+"n": 324,
+"name": "Down at the bottom",
+"line": 326,
+"at": 1798089870,
+"wait": null,
+"tx": "3fKn8acT5WLaU1jYBmZpjBYD3CKAWbbmTC8GgdxVChGneZMBgDV8FzrgyA24gH9eqVrqgJ125adMcGUJWmXYf24N",
+"note": "down at the bottom of the tin is where the good cookies are. we've looked."
+},
+{
+"n": 325,
+"name": "Jihan Almira",
+"line": 327,
+"at": 1798093573,
+"wait": null,
+"tx": "2MUT3XQUCEXUqD5mvfDg1c6grjRpbyEQ9Rs89bsNiJcoQA4fazsFLbNdZgDL7fK8RyELwfexbuyF6UXM6sXDWxAz",
+"note": "jihan means the world. we've put you by the window, so you can see some of it."
+},
+{
+"n": 326,
+"name": "dipa andika",
+"line": 328,
+"at": 1798094150,
+"wait": null,
+"tx": "wT2NrWYJvd9pqUTLMR5pJZ2mA47ZwFAWWgwhnns2nYo3kJiSottRR74gpwEVM2dtJbDxeJ5eoKyjcmX7W1LYKFL",
+"note": "dipa's an old word for a lamp. the stairs look better already."
+},
+{
+"n": 327,
+"name": "Justunkh",
+"line": 329,
+"at": 1798094680,
+"wait": null,
+"tx": "3aVyKiEZKZ5tpKhKxBSwJ2Sxy3cFvuLd86Px4iK1aCKJLsaNh9n4n4hM3mtcajStb7ri2KowSh3prCKziT9ju1Z2",
+"note": "justunkh. we said it once and somebody looked around."
+},
+{
+"n": 328,
+"name": "fahrezi",
+"line": 330,
+"at": 1798095282,
+"wait": null,
+"tx": "4ScpkFedEVhzcxkaTLiwgzFExVx7prHTusKjM6wGLmJbK9e5SC6f1UHASdVcCPtniMWuvhTJyyfhENF1Asfbn4tn",
+"note": "fahrezi. we practiced it in the elevator and got off at the right floor."
+},
+{
+"n": 329,
+"name": "reza hubner",
+"line": 331,
+"at": 1798096531,
+"wait": null,
+"tx": "2e2A6d7LgwaHHQXBeNeityMfbY4BqgrY1jfvTNuTcAxXwFMew6VriMS74xfujv6eExeUAUoemS3vCVq2J8VnrvQg",
+"note": "reza hubner. that's a name with a good suit on."
+},
+{
+"n": 330,
+"name": "Brann",
+"line": 332,
+"at": 1798096627,
+"wait": null,
+"tx": "5Fi1KCgudcCXLbTGnf62z3Pvh2kMmvfCuSJzzfaqJZXmwDcjhqVtqjAJois3qVVBckSbWeenVaFN8cjeZ7fbZWjC",
+"note": "brann is norwegian for fire. we've put you next to the kettle."
+},
+{
+"n": 331,
+"name": "mayang yosih",
+"line": 333,
+"at": 1798097174,
+"wait": null,
+"tx": "4QUcnfMKyzx4UES4iwMSxMHiCxSddHDChXQKEGFWwV8cJerjjuHZ3muAVACNBCzzGAkmqAXgbW7HhCfK52gVJV1N",
+"note": "mayang's the flower of a palm tree. you get the sunny desk."
+},
+{
+"n": 332,
+"name": "iptu tommy",
+"line": 334,
+"at": 1798097382,
+"wait": null,
+"tx": "Hu1LmaP1kEiXMoUQCG7JEQEUE24PuiEnxLzWfcULNM5DfbZeDdkvgBXWroKu6Hy2GK27iq7xDRZ4Qv85EUVtwRg",
+"note": "iptu tommy. it sounded official, so we tidied up."
+},
+{
+"n": 333,
+"name": "Tsamara",
+"line": 335,
+"at": 1798097757,
+"wait": null,
+"tx": "5HgcVtMzu3czQ89asuTrQz7dAR6sXodmE5QdPc6SyP1w7JismeHpx4g8NAQZTmvKKZ68XZos8Lcyw4WwNLhS6MMM",
+"note": "tsamara means fruit. we've filled the bowl."
+},
+{
+"n": 334,
+"name": "eki galaxy",
+"line": 336,
+"at": 1798097757,
+"wait": null,
+"tx": "5HgcVtMzu3czQ89asuTrQz7dAR6sXodmE5QdPc6SyP1w7JismeHpx4g8NAQZTmvKKZ68XZos8Lcyw4WwNLhS6MMM",
+"note": "you've got a whole galaxy and you came to an office. we're touched."
+},
+{
+"n": 335,
+"name": "Sendy Ahmad munir",
+"line": 337,
+"at": 1798098003,
+"wait": null,
+"tx": "4pMPhQM19WNvh18udwgXu6XnBXdkq9s65phnhkktGccFesBz8TbHeowrtnDZBDPLUDm4EaBqacg4ueirjrKRdxxq",
+"note": "munir means shining. we turned one lamp off to check. correct."
+},
+{
+"n": 336,
+"name": "chandra nakel",
+"line": 338,
+"at": 1798098155,
+"wait": null,
+"tx": "yydJnEjvG3Ha1nJa3zWSRkGNYPVej7mKZJ2hFgrwVyPyF4tFxVEv414nRgLguauVb4vvnBs9Sj8GumqhL7Lt6Mh",
+"note": "chandra's the moon in a lot of languages. you've got the late shift."
+},
+{
+"n": 337,
+"name": "vano atmaja",
+"line": 339,
+"at": 1798098620,
+"wait": null,
+"tx": "4FcYP2jFa9hB9PHDrJ9bnV8A2FTPdchBJiEcqyVVbKQquka5m7nQYcVKEdXSY7wuX9LoymAjB5D1WpRAvXe2UXVF",
+"note": "vano atmaja. it sounds like somebody who knows where the good cafe is."
+},
+{
+"n": 338,
+"name": "davina",
+"line": 340,
+"at": 1798099227,
+"wait": null,
+"tx": "5gGLGkNwuiSxKe4FcsANdnqDC6czjUzbDWTHNMsRj9hBi6X8DLnWG1iJVfRKawcDQACohpZHyzZZsaHjBnhUuSoE",
+"note": "davina. we've never spelled it wrong, and now we've said so."
+},
+{
+"n": 339,
+"name": "arman bellingham",
+"line": 341,
+"at": 1798099227,
+"wait": null,
+"tx": "5gGLGkNwuiSxKe4FcsANdnqDC6czjUzbDWTHNMsRj9hBi6X8DLnWG1iJVfRKawcDQACohpZHyzZZsaHjBnhUuSoE",
+"note": "arman bellingham. you've got a shirt number now. it's 339."
+},
+{
+"n": 340,
+"name": "ryan ab",
+"line": 342,
+"at": 1798099430,
+"wait": null,
+"tx": "55SKdA1qkQPaickkbk5ynEKoD7nEqT11DDJYjQD1VwUzG1q8Jy9w4h988PjKVcfcoxAucHf6iu9Hww2qrmg1hPuD",
+"note": "ryan ab. short, neat, fits on the badge. thank you."
+},
+{
+"n": 341,
+"name": "dion p",
+"line": 343,
+"at": 1798099697,
+"wait": null,
+"tx": "5oppcSSHWRua8muvMbwSSagQYo2ZdVUGcZRzYxGN9wZoQ2xxEk9bseDePiKKNekjUHmuHucE95CrMvTiFUZbjJdL",
+"note": "dion p. we've left room on the badge for the rest."
+},
+{
+"n": 342,
+"name": "usiano",
+"line": 344,
+"at": 1798100000,
+"wait": null,
+"tx": "4ZmiR94VzGsQSZScnS9aR7dxT7xLSv1tGkkvDBvmquWr7VU6JT6j6mR53RrEUMWnxyhGmvGHgyYAKoyQqfQM1UAP",
+"note": "usiano. it sounds like a small town with one very good bakery."
+},
+{
+"n": 343,
+"name": "bayu prama",
+"line": 345,
+"at": 1798100000,
+"wait": null,
+"tx": "4ZmiR94VzGsQSZScnS9aR7dxT7xLSv1tGkkvDBvmquWr7VU6JT6j6mR53RrEUMWnxyhGmvGHgyYAKoyQqfQM1UAP",
+"note": "bayu means wind. we've put the paperweights out."
+},
+{
+"n": 344,
+"name": "melani bon",
+"line": 346,
+"at": 1798100327,
+"wait": null,
+"tx": "5L66uc9w99LYQgCoJaTR7XgsCMay6MkXuvAh14prv585ascDFVvCAacaX1RDXyE9XhTjFYFwUfT3BpisamxqL67V",
+"note": "bon is french for good. the rest of it's good as well."
+},
+{
+"n": 345,
+"name": "henry hamb",
+"line": 347,
+"at": 1798100900,
+"wait": null,
+"tx": "37W5p9YkBrsCGVW6opJugrAyJo7iVi7ASRUEyqZiqbiWe1C4fTi9E6Zb1axBANtDXyWnjcf2FhWT38zmnvgmsY5M",
+"note": "henry hamb. we think there's more of it, and you're saving it."
+},
+{
+"n": 346,
+"name": "bilal farizi",
+"line": 348,
+"at": 1798102323,
+"wait": null,
+"tx": "5kg4HxsGmLbtYymA2e9tqU686rKywPXapgocFhEwxzsVvDGD1pfDpEtuDyJjAcEcWh9Zx5XqA6My79BsPFmD6vvF",
+"note": "bilal farizi. you came in so quietly we went and checked the door."
+},
+{
+"n": 347,
+"name": "tara senopati",
+"line": 349,
+"at": 1798102323,
+"wait": null,
+"tx": "5kg4HxsGmLbtYymA2e9tqU686rKywPXapgocFhEwxzsVvDGD1pfDpEtuDyJjAcEcWh9Zx5XqA6My79BsPFmD6vvF",
+"note": "tara means star. we've turned the ceiling lights down."
+},
+{
+"n": 348,
+"name": "Angkasa Bryan",
+"line": 350,
+"at": 1798102516,
+"wait": null,
+"tx": "4xvpBNi4eN8gxKqFXLtfpKBshtCpnHQiehvAjCeBD6cdhPJ829wSytSRVzdhSmpdAuhsirQU9jUui5hKq1Kf9Hz",
+"note": "angkasa is indonesian for the sky. we've opened the blinds."
+},
+{
+"n": 349,
+"name": "Mike Daniel",
+"line": 351,
+"at": 1798102516,
+"wait": null,
+"tx": "4xvpBNi4eN8gxKqFXLtfpKBshtCpnHQiehvAjCeBD6cdhPJ829wSytSRVzdhSmpdAuhsirQU9jUui5hKq1Kf9Hz",
+"note": "that's two first names. we've made two coffees."
+},
+{
+"n": 350,
+"name": "Karina Desta",
+"line": 352,
+"at": 1798102849,
+"wait": null,
+"tx": "4gGfBt2ngcDSCmRkaGTN465GAxHgPXqzg8eCiJHoq8tpKPmcbUXzJ46amzDNdCTCBnEKDTRJXuAdbD1Fu4uTYCyK",
+"note": "karina desta. we wrote it in the good pen."
+},
+{
+"n": 351,
+"name": "farisa",
+"line": 353,
+"at": 1798102849,
+"wait": null,
+"tx": "4gGfBt2ngcDSCmRkaGTN465GAxHgPXqzg8eCiJHoq8tpKPmcbUXzJ46amzDNdCTCBnEKDTRJXuAdbD1Fu4uTYCyK",
+"note": "farisa. six letters, and none of them wasted."
+},
+{
+"n": 352,
+"name": "Goma",
+"line": 354,
+"at": 1798102863,
+"wait": null,
+"tx": "3zCxuf6S4fptHQARoz6uGtNUgfBhRyJ3srTCaY2RirtEaC8PvxEiQeXamvHSGCyX14hDP9AtqRwP8LUof6tYZ6hm",
+"note": "goma is japanese for sesame. we've saved you the good cracker."
+},
+{
+"n": 353,
+"name": "Adel",
+"line": 355,
+"at": 1798102965,
+"wait": null,
+"tx": "4PVYam3cTDpaYdoByUf4noV5GxwCrrCek4dfzzDvicCvMHeYSiCrJE7foLqBGuLyumLepwWFQgH76y6dZFWQHbMf",
+"note": "adel means fair. so you've got the desk exactly in the middle."
+},
+{
+"n": 354,
+"name": "Aseman",
+"line": 356,
+"at": 1798102965,
+"wait": null,
+"tx": "4PVYam3cTDpaYdoByUf4noV5GxwCrrCek4dfzzDvicCvMHeYSiCrJE7foLqBGuLyumLepwWFQgH76y6dZFWQHbMf",
+"note": "aseman is persian for the sky. you're the second sky we've had in tonight."
+},
+{
+"n": 355,
+"name": "Thanapat Luke",
+"line": 357,
+"at": 1798105114,
+"wait": null,
+"tx": "jCEhe6EkwwnnxkNJshx6bTwJPbs74FiqZ9pGdqq91iqdUVvaorHDbFPTQatkfvpmpV8PmqLN1nhHiQtgbtUiAyb",
+"note": "thanapat luke. you came in by the front door. we heard the bell."
+},
+{
+"n": 356,
+"name": "markus sir",
+"line": 358,
+"at": 1798105114,
+"wait": null,
+"tx": "jCEhe6EkwwnnxkNJshx6bTwJPbs74FiqZ9pGdqq91iqdUVvaorHDbFPTQatkfvpmpV8PmqLN1nhHiQtgbtUiAyb",
+"note": "markus sir. we did stand up."
+},
+{
+"n": 357,
+"name": "julian wood",
+"line": 359,
+"at": 1798105454,
+"wait": null,
+"tx": "5bLNHxJbP1ZSEgFpnCq1b7PdbK5jZzwqsaVHrdATxGKJiYZpZVwBCMCqGzgxd77ingUnkJPNJCWRqLD9c5u8zbko",
+"note": "julian wood. we've given you the wooden desk. it seemed polite."
+},
+{
+"n": 358,
+"name": "logan gray",
+"line": 360,
+"at": 1798105454,
+"wait": null,
+"tx": "5bLNHxJbP1ZSEgFpnCq1b7PdbK5jZzwqsaVHrdATxGKJiYZpZVwBCMCqGzgxd77ingUnkJPNJCWRqLD9c5u8zbko",
+"note": "logan gray. it goes with the carpet. we mean that kindly."
+},
+{
+"n": 359,
+"name": "Leo Butler",
+"line": 361,
+"at": 1798107357,
+"wait": null,
+"tx": "2Sy2mTjpWff1EiiytkSajmeE1ouQMfovsBbj6VqQYkA4KEc5RgQVo5XeVMyoSQWMZduGNfzZpyZHAhkHa3EuUe6M",
+"note": "leo butler. sit down. somebody else can get the door."
+},
+{
+"n": 360,
+"name": "paisley",
+"line": 362,
+"at": 1798107357,
+"wait": null,
+"tx": "2Sy2mTjpWff1EiiytkSajmeE1ouQMfovsBbj6VqQYkA4KEc5RgQVo5XeVMyoSQWMZduGNfzZpyZHAhkHa3EuUe6M",
+"note": "paisley. at last, something for the curtains."
+},
+{
+"n": 361,
+"name": "green bima",
+"line": 363,
+"at": 1798107371,
+"wait": null,
+"tx": "4diTnZKPxDyyaHbGBY6ZyjaQKkFiKCRvMzXfw7MbqdzGvLttA8R6WsAnViiiEGFSkmEGSg6EfAS2ZSrDSisBJ1tz",
+"note": "green bima. you match the plants. they've noticed."
+},
+{
+"n": 362,
+"name": "maulana",
+"line": 364,
+"at": 1798107371,
+"wait": null,
+"tx": "4diTnZKPxDyyaHbGBY6ZyjaQKkFiKCRvMzXfw7MbqdzGvLttA8R6WsAnViiiEGFSkmEGSg6EfAS2ZSrDSisBJ1tz",
+"note": "maulana. we've given you the chair with the arms."
+},
+{
+"n": 363,
+"name": "Rahanne",
+"line": 365,
+"at": 1798107483,
+"wait": null,
+"tx": "3CXJikRi5Gxrc56tT5UaQrFKg1BGNAARyz62sjR4FjGCZoZV9jJkAL9bLGe3vG7KuDR68X4rKBdrbwZH9vzoM6oF",
+"note": "rahanne. we moved the lamp over so we could read it properly."
+},
+{
+"n": 364,
+"name": "Mehdi",
+"line": 366,
+"at": 1798108482,
+"wait": null,
+"tx": "4fmyUWqLs8qGKdWKUnCixSEfSBVsChT7LznqaFybc7d9hk8Jibjz4Li7csgcWtDBKvsvwVtEXqA5NMghmuHDJRdH",
+"note": "mehdi. you came in, sat down and didn't touch anything. star visitor."
+},
+{
+"n": 365,
+"name": "Lee aung tzy",
+"line": 367,
+"at": 1798108530,
+"wait": null,
+"tx": "yyaMpcfpfbAiiLYeWiv4RK3fxPPb5oPyWy1vHmT38qcyVyhxLvrEi39uAhdATePxtndXvAw1unegPnSeeZ97BZx",
+"note": "lee aung tzy. three good short words. it looks like a poem on the badge."
+},
+{
+"n": 366,
+"name": "Monire",
+"line": 368,
+"at": 1798109062,
+"wait": null,
+"tx": "2uSFZMhTqQ7Ahzy7QARZGDix6EQ8rgHRHiZqN8htft73JwgpcSrHhr97DcrMQMJr47YCtuw4LW8f8F4NRh3d5CFv",
+"note": "monire means bright. we've moved a lamp to somewhere that needs it more."
+},
+{
+"n": 367,
+"name": "Rafi Torres",
+"line": 369,
+"at": 1798109062,
+"wait": null,
+"tx": "2uSFZMhTqQ7Ahzy7QARZGDix6EQ8rgHRHiZqN8htft73JwgpcSrHhr97DcrMQMJr47YCtuw4LW8f8F4NRh3d5CFv",
+"note": "torres is spanish for towers. this one's got quite a few floors."
+},
+{
+"n": 368,
+"name": "girlahwazi",
+"line": 370,
+"at": 1798109081,
+"wait": null,
+"tx": "2P9Xx7WqLaMKM3dd9CGrdTJyREFwLaPx9TMfb1dVMjEtomXs6eM5nAZH4XVAs7JuKfaPYV4yZ5gd4DeyLcFt7fRc",
+"note": "girlahwazi. we said it three different ways. yours will be better."
+},
+{
+"n": 369,
+"name": "Namcy agustin",
+"line": 371,
+"at": 1798109081,
+"wait": null,
+"tx": "2P9Xx7WqLaMKM3dd9CGrdTJyREFwLaPx9TMfb1dVMjEtomXs6eM5nAZH4XVAs7JuKfaPYV4yZ5gd4DeyLcFt7fRc",
+"note": "namcy, with an m. we checked, and left it, because it's yours."
+},
+{
+"n": 370,
+"name": "dargahi",
+"line": 372,
+"at": 1798109153,
+"wait": null,
+"tx": "23Lr9GmrnFxyohDzwmaoMVMMprsB5qceZ7GjVHef4gFfNDo4ukcupzUa27HK5tkaC6vHWzmDgPWQ5fhUWLRY8FbT",
+"note": "dargahi. you're number 370. it's written on your cup, in case of arguments."
+},
+{
+"n": 371,
+"name": "jasmine cox",
+"line": 373,
+"at": 1798109153,
+"wait": null,
+"tx": "23Lr9GmrnFxyohDzwmaoMVMMprsB5qceZ7GjVHef4gFfNDo4ukcupzUa27HK5tkaC6vHWzmDgPWQ5fhUWLRY8FbT",
+"note": "jasmine cox. the kettle was already on. it's jasmine now."
+},
+{
+"n": 372,
+"name": "trihosa pejal",
+"line": 374,
+"at": 1798109213,
+"wait": null,
+"tx": "Nfns3xfxyUxvtXqRB4fDt555HSN4VQF1LCbEU9m4joNUFHb3L83nQm22qajRCbmKSEJz98yFouboh2g1JKZMy3U",
+"note": "pejal is indonesian for solid. so's the desk. you'll get along."
+},
+{
+"n": 373,
+"name": "diza aurelia",
+"line": 375,
+"at": 1798109261,
+"wait": null,
+"tx": "2nxkdPE4HKmowvEV4bKERJA8YZ8LcJXLTuAkbZPTftY2SwWnLeeTdKbmyBK8wyVHqU52iRufiSmkpjKMZhJX8eUd",
+"note": "aurelia comes from the latin for golden. we used the good stapler."
+},
+{
+"n": 374,
+"name": "geber supra",
+"line": 376,
+"at": 1798109261,
+"wait": null,
+"tx": "2nxkdPE4HKmowvEV4bKERJA8YZ8LcJXLTuAkbZPTftY2SwWnLeeTdKbmyBK8wyVHqU52iRufiSmkpjKMZhJX8eUd",
+"note": "geber supra. if our indonesian's right, that's revving a motorcycle. please, not in the hallway."
+},
+{
+"n": 375,
+"name": "Dimas syahputra",
+"line": 377,
+"at": 1798109277,
+"wait": null,
+"tx": "2885dFdPnoMqX74xXeDAvKhdWStxeGMaoyx9XZxBiMPRKw8WMq1Z2JRaXvKDVpeCd4DrXZNaTPd6xNdhac958JvE",
+"note": "dimas syahputra. you've got the desk with the drawer that opens."
+},
+{
+"n": 376,
+"name": "Salimh",
+"line": 378,
+"at": 1798109277,
+"wait": null,
+"tx": "2885dFdPnoMqX74xXeDAvKhdWStxeGMaoyx9XZxBiMPRKw8WMq1Z2JRaXvKDVpeCd4DrXZNaTPd6xNdhac958JvE",
+"note": "salim means safe and sound. that's how it got there."
+},
+{
+"n": 377,
+"name": "Nazaninnn",
+"line": 379,
+"at": 1798109299,
+"wait": null,
+"tx": "4hLkqyewSWhusGBNBxUiw6MDvfDyrjy3BuQw8PAe1j7ro4LdEnqx9mgRbtgphhUFjjUGwwTbsaj9Zy8FbFcMuRuT",
+"note": "nazaninnn. we've counted the n's. all present."
+},
+{
+"n": 378,
+"name": "Vafambmb",
+"line": 380,
+"at": 1798109330,
+"wait": null,
+"tx": "3MvEBsreXrrmRg8aBSLhNr2Nenr2jEw8ZpNcXwLzmwDoCbRik4UdMXddmn96ujPjrooUCWkfr2UPXWycNniG9vm7",
+"note": "vafa means loyalty. we've stopped putting your cup away."
+},
+{
+"n": 379,
+"name": "qhadir",
+"line": 381,
+"at": 1798109786,
+"wait": null,
+"tx": "bgpxcLQZRQCqsCZUELCp5HJDNrC46VFG7V7WxC7XBtVKM5BZmggotqEPYXXD4qbQfYbfLK9N7QmHUyDbkigzSX2",
+"note": "qhadir. the one before you held the door, so you can hold it for the next one."
+},
+{
+"n": 380,
+"name": "khatonbano",
+"line": 382,
+"at": 1798109786,
+"wait": null,
+"tx": "bgpxcLQZRQCqsCZUELCp5HJDNrC46VFG7V7WxC7XBtVKM5BZmggotqEPYXXD4qbQfYbfLK9N7QmHUyDbkigzSX2",
+"note": "khaton and bano both mean lady. we've got the good cups out, twice."
+},
+{
+"n": 381,
+"name": "Saeed",
+"line": 383,
+"at": 1798109803,
+"wait": null,
+"tx": "4mMRVH1cxppu2qK6oK1H35hmqNC1ou9hRHfCtudREE1vqUqKHoWFkGdbYN8qHYLKuw87D8Sz5WzdZGWP1VWs5Ayw",
+"note": "saeed means happy. we'll try to keep up."
+},
+{
+"n": 382,
+"name": "Mona",
+"line": 384,
+"at": 1798109803,
+"wait": null,
+"tx": "4mMRVH1cxppu2qK6oK1H35hmqNC1ou9hRHfCtudREE1vqUqKHoWFkGdbYN8qHYLKuw87D8Sz5WzdZGWP1VWs5Ayw",
+"note": "mona. we've stopped smiling mysteriously. it was only the lighting."
 }
 ]
