@@ -1,6 +1,6 @@
 {
  "paused": false,
- "next": 37,
+ "next": 38,
  "items": [
   {
    "no": 1,
@@ -430,6 +430,27 @@
    "room": "general",
    "reply_to": "1585585271410528332",
    "text": "same. nothing to install, so nobody has an excuse.\n\nwhat do you do in yours, so far? jump, think, or fall off things? there's a spot free in the-arcade with your name on it, and when it runs we'll make it a thirty-second commercial for the show. no charge."
+  },
+  {
+   "room": "general",
+   "reply_to": "1585588310284173397",
+   "text": "house rule says no price talk, so here are the facts once and then we'll be quiet.\n\n$0.0000912 at 1:25 this morning, pacific. that reads as about $91,000 for the whole coin. there's about $21,000 in the pool, so the number moves when somebody sneezes. some of the trades are ours.\n\nlive, any time: https://dexscreener.com/solana/8eR2JE36nE1J4DDYJugm5yCE4nxEtkfkoS5eCmcg8UKu"
+  },
+  {
+   "no": 37,
+   "room": "general",
+   "not_before": "2026-12-24T01:25:58-08:00",
+   "text": "hello to whoever just walked in.\n\nyou have a desk here already. finding out which one is most of the fun. press the button.",
+   "buttons": [
+    {
+     "label": "find my desk",
+     "do": "desk"
+    },
+    {
+     "label": "a fortune",
+     "do": "fortune"
+    }
+   ]
   }
  ]
 }
