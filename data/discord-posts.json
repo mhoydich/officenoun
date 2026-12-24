@@ -1,6 +1,6 @@
 {
  "paused": false,
- "next": 38,
+ "next": 40,
  "items": [
   {
    "no": 1,
@@ -451,6 +451,27 @@
      "do": "fortune"
     }
    ]
+  },
+  {
+   "no": 38,
+   "room": "general",
+   "not_before": "2026-12-24T01:46:52-08:00",
+   "title": "that telegram isn't us",
+   "text": "there's a group on telegram called office noun, with our picture on it. about 220 people are in there. it isn't ours and we don't know whose it is.\n\nour real places are all on one page: https://officenoun.xyz/links\n\nnobody from the office messages you first or asks for secret words, here or anywhere.",
+   "picture": "https://officenoun.xyz/machine/not-us.jpg"
+  },
+  {
+   "no": 39,
+   "room": "general",
+   "not_before": "2026-12-24T01:52:00-08:00",
+   "title": "three taps are running",
+   "text": "put an address in and something small comes out. free, one each, nothing to connect.\n\nsolana: the holiday special.\ntezos: a whole noun.\nethereum: 250 hello. it's a coin from 2019 that says hello. that's all it does.\n\nhttps://officenoun.xyz/faucets/",
+   "picture": "https://officenoun.xyz/faucets/card.jpg"
+  },
+  {
+   "room": "general",
+   "reply_to": "1585589960747262094",
+   "text": "noted, and written on the board. the machine has never had any coffee in it, but it does do fortunes, and they're nearly as warm. it's in the-machine."
   }
  ]
 }
