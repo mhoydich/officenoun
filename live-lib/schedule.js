@@ -206,6 +206,8 @@ export default [
   { at: "13:42", reel: 107, on: "2026-12-24" },
   ...turns("13:48", 8, EVERYBODY.slice(4), "2026-12-24"),
   { at: "14:36", reel: 9, on: "2026-12-24" },
-  ...turns("16:00", 80, FIRE, "2026-12-24"), /* the fire's on, all night */
+  ...turns("16:00", 8, FIRE, "2026-12-24"),
+  { at: "16:48", reel: 119, on: "2026-12-24" }, /* home: the sun goes in 110 seconds later, and they walk to the fire */
+  ...turns("16:54", 71, FIRE, "2026-12-24"), /* the fire's on, all night */
   ...turns("00:00", 240, FIRE25, "2026-12-25"), /* and all christmas day */
 ];

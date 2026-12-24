@@ -2,7 +2,7 @@
 import json, os, shutil, subprocess, sys
 sys.path[:0] = [os.path.dirname(os.path.abspath(__file__))]
 import numpy as np, soundfile as sf, cities
-K, n = sys.argv[1], int(sys.argv[2]); cities.CITY['hypekills'] = dict(name='hype kills', en='a commercial for hype kills', blurb='a three-minute commercial about a balloon. hypekillsnyc.com', lines=[(180.5, 0, '', 'the last train home. it goes west at the speed of the sunset.')]); R = '/tmp/live/renderer'; SR, T = 48000, 360; d = f'/tmp/train/{K}'; seg = f'{R}/seg'; C = cities.CITY[K]
+K, n = sys.argv[1], int(sys.argv[2]); cities.CITY['hypekills'] = dict(name='hype kills', en='a commercial for hype kills', blurb='a three-minute commercial about a balloon. hypekillsnyc.com', lines=[(180.5, 0, '', 'the last train home. it goes west at the speed of the sunset.')]); Z = (0, 0, '', ''); cities.CITY['home'] = dict(name='home', en='el segundo, the last stop', blurb='the sun goes into the pacific at 4:49, everybody gets off, and somebody has a fire going.', lines=[(45.1, 0, '', 'el segundo. this is us.'), Z, Z, Z, (112.1, 0, '', 'and led the flock away.'), Z, Z, Z, (165.1, 0, '', 'the fire. there is room.')]); R = '/tmp/live/renderer'; SR, T = 48000, 360; d = f'/tmp/train/{K}'; seg = f'{R}/seg'; C = cities.CITY[K]
 y, sr = sf.read(f'{d}/sound.wav', dtype='float32'); assert sr == SR and len(y) == T * SR; sf.write(f'{d}/3.wav', np.concatenate([y, y, y]), SR, subtype='PCM_16')
 subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', f'{d}/3.wav', '-c:a', 'aac', '-profile:a', 'aac_low', '-b:a', '128k', '-f', 'adts', f'{d}/3.aac'], check=True); b = open(f'{d}/3.aac', 'rb').read(); fr = []; i = 0
 while i < len(b): k = ((b[i + 3] & 3) << 11) | (b[i + 4] << 3) | (b[i + 5] >> 5); fr.append(b[i:i + k]); i += k

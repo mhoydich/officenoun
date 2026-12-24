@@ -1,0 +1,33 @@
+"""first sighting of the ad in the wild, framed.   python3 framed.py "name" "line 2" "quote" out.png"""
+import os, random, sys
+os.environ['SHOTDIR'] = '/tmp/wk/frame'; sys.path[:0] = ['/tmp/live/renderer']
+import cv2, numpy as np
+from punch import FACE, b64, noun, Shot
+name, when, quote, out = sys.argv[1:5]; W, H = 1200, 1000; r = random.Random(3); G = '/tmp/wk/train/f/node_modules/@fontsource/'
+ad = b64(cv2.resize(cv2.imread('/tmp/live/public/live/cards/ad-dex-1000.png'), (500, 500), interpolation=cv2.INTER_AREA))
+T = lambda x, y, z, t, fill, w=700, an='middle', fam='J', ex='': f'<text x="{x}" y="{y}" font-size="{z}" font-weight="{w}" fill="{fill}" text-anchor="{an}" font-family="{fam}" {ex}>{t}</text>'
+o = [FACE + f"<style>@font-face{{font-family:Pf;src:url(file://{G}playfair-display/files/playfair-display-latin-700-normal.woff2);font-weight:700}}@font-face{{font-family:Pf;src:url(file://{G}playfair-display/files/playfair-display-latin-400-italic.woff2);font-weight:400;font-style:italic}}</style>"]; a = o.append
+a('''<defs><linearGradient id="gd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff0b8"/><stop offset=".28" stop-color="#d9a63c"/><stop offset=".55" stop-color="#8c5a14"/><stop offset=".8" stop-color="#e8c262"/><stop offset="1" stop-color="#a87420"/></linearGradient><linearGradient id="gi" x1="1" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ffe9a4"/><stop offset=".5" stop-color="#b07a22"/><stop offset="1" stop-color="#6e4510"/></linearGradient>
+<radialGradient id="lt" cx=".5" cy=".12" r=".75"><stop offset="0" stop-color="#fff0c8" stop-opacity=".62"/><stop offset=".55" stop-color="#ffe0a0" stop-opacity=".12"/><stop offset="1" stop-color="#04120e" stop-opacity=".5"/></radialGradient><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b4a86"/><stop offset=".4" stop-color="#d9707a"/><stop offset=".72" stop-color="#ffb566"/><stop offset="1" stop-color="#ffdc92"/></linearGradient><clipPath id="pc"><rect x="236" y="166" width="728" height="470"/></clipPath></defs><rect width="1200" height="1000" fill="#1f4a3f"/>''')
+for i in range(15):
+    for j in range(12): x, y = i * 86 + (43 if j % 2 else 0), j * 84; a(f'<path d="M{x} {y - 26}q15 12 0 26q-15 -14 0 -26zM{x} {y + 26}q15 -12 0 -26q-15 14 0 26z" fill="#28594c"/>')
+a('<rect y="930" width="1200" height="70" fill="#4a2a1c"/><rect y="922" width="1200" height="12" fill="#e8dcc0"/>')
+# the frame
+a('<rect x="150" y="92" width="920" height="640" fill="#000" opacity=".45" transform="translate(12 22)"/><rect x="140" y="70" width="920" height="662" rx="6" fill="url(#gd)"/><rect x="164" y="94" width="872" height="614" fill="url(#gi)"/><rect x="180" y="110" width="840" height="582" fill="url(#gd)"/><rect x="204" y="134" width="792" height="534" fill="url(#gi)"/><rect x="214" y="144" width="772" height="514" fill="#f4ecd8"/>')
+for x, y, sx, sy in ((140, 70, 1, 1), (1060, 70, -1, 1), (140, 732, 1, -1), (1060, 732, -1, -1)): a(f'<g transform="translate({x} {y}) scale({sx} {sy})" fill="url(#gd)" stroke="#6e4510" stroke-width="2.5"><path d="M-12 -12H92Q70 10 78 34Q50 22 40 40Q22 50 34 78Q10 70 -12 92Z"/><circle cx="28" cy="28" r="15"/><path d="M52 8q26 2 30 20M8 52q2 26 20 30" fill="none"/></g>')
+# the painting
+a('<g clip-path="url(#pc)"><rect x="236" y="166" width="728" height="470" fill="url(#sk)"/><circle cx="800" cy="452" r="66" fill="#ff7a45"/>')
+for x, y, w in ((280, 250, 300), (560, 214, 260), (420, 320, 340), (760, 296, 240)): a(f'<path d="M{x} {y}h{w}a7 7 0 0 1 0 14h{-w * .4:.0f}a6 6 0 0 0 0 12h{w * .2:.0f}a6 6 0 0 1 0 12h{-w * .55:.0f}a7 7 0 0 1 0 -14h{-w * .2:.0f}z" fill="#ffd9b8" opacity=".5"/>')
+a('<path d="M236 500L330 462L430 492L560 448L690 490L820 470L964 498V640H236Z" fill="#7a4a6a"/><path d="M236 536Q420 508 600 530T964 526V640H236Z" fill="#8a5a34"/>')
+for x, y, k in ((322, 540, 1.), (902, 536, .8)): a(f'<g transform="translate({x} {y}) scale({k})" fill="#3a2230"><path d="M-5 0Q-2 -60 -22 -96L-14 -98Q0 -66 3 -62Q8 -84 26 -104L32 -98Q12 -70 8 0Z"/><path d="M-96 -96Q-60 -132 0 -128Q70 -132 104 -100Q60 -108 0 -104Q-52 -108 -96 -96Z"/></g>')
+a('<g transform="translate(486 262)"><path d="M34 214V318M66 214V312M166 214V318M196 214V312" stroke="#2b1a20" stroke-width="11"/><path d="M226 60Q268 70 262 130" stroke="#2b1a20" stroke-width="7" fill="none"/><path d="M262 130l-9 22h18z" fill="#2b1a20"/><rect x="-6" y="-6" width="240" height="240" fill="#2b1a20"/>' + f'<image width="228" height="228" href="{ad}"/>' + '<g transform="translate(150 -6)"><path d="M0 0q2 -26 22 -26q14 0 16 10l12 3l-12 5q-2 14 -18 14l-22 6z" fill="#7a2f2a"/><circle cx="29" cy="-17" r="3" fill="#ffe9a4"/><path d="M12 0v8M20 0v8" stroke="#ffb81f" stroke-width="3"/></g></g>')
+for i in range(190): x, h = 232 + i * 3.9, r.randint(34, 104); c = r.choice(['#c98a2e', '#a86a22', '#e0a848', '#7d4c1c', '#5a3416']); a(f'<path d="M{x:.0f} 642Q{x + r.randint(-8, 8):.0f} {642 - h * .6:.0f} {x + r.randint(-18, 18):.0f} {642 - h}" stroke="{c}" stroke-width="{r.choice([3, 4, 5])}" fill="none"/>')
+a('</g><rect x="236" y="166" width="728" height="470" fill="none" stroke="#c9b88c" stroke-width="3"/>')
+# the brass, the lamp, the visitor
+a('<path d="M600 0V22" stroke="#c99a38" stroke-width="10"/><rect x="400" y="20" width="400" height="26" rx="13" fill="url(#gd)"/><rect width="1200" height="1000" fill="url(#lt)"/>')
+a('<rect x="372" y="770" width="456" height="118" rx="6" fill="#000" opacity=".4" transform="translate(5 9)"/><rect x="372" y="770" width="456" height="118" rx="6" fill="url(#gd)"/><rect x="382" y="780" width="436" height="98" rx="3" fill="none" stroke="#5a3a0c" stroke-width="2"/>' + ''.join(f'<circle cx="{x}" cy="{y}" r="4.5" fill="#5a3a0c"/>' for x in (392, 808) for y in (790, 868)))
+a(T(600, 814, 30, name, '#3a2404', 700, fam='Pf') + T(600, 843, 18.5, when, '#3a2404', 700, fam='Pf') + T(600, 868, 19, quote, '#3a2404', 400, fam='Pf', ex='font-style="italic"'))
+a(f'<ellipse cx="1040" cy="968" rx="98" ry="12" fill="#000" opacity=".45"/><image x="880" y="660" width="320" height="320" href="{b64(noun(("bluegrey", "crane", "square-red") if False else ("gold", "retainer", "square-black"), 10))}" style="image-rendering:pixelated"/>' if False else f'<ellipse cx="1040" cy="968" rx="98" ry="12" fill="#000" opacity=".45"/><image x="880" y="660" width="320" height="320" href="{b64(noun(("red", "camcorder", "square-black"), 10))}" style="image-rendering:pixelated"/>')
+a(T(24, 976, 28, '@officenoun', '#ffeecb', 700, 'start'))
+with Shot() as h: im = h.svg(W, H, ''.join(o), 'frame', False)[..., :3].astype(np.float32)
+im += np.random.default_rng(2).normal(0, 3, im.shape[:2])[..., None]; cv2.imwrite(out, np.clip(im, 0, 255).astype(np.uint8)); print(out, os.path.getsize(out))
