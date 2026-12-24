@@ -15,6 +15,7 @@ import { buildAnnualReport } from "./annual-report.mjs";
 import { buildNewStarters } from "./new-starters.mjs";
 import { buildFire } from "./fire.mjs";
 import { buildStraightLine } from "./straight-line.mjs";
+import { buildCabinet } from "./cabinet.mjs";
 import { buildEverywhere } from "./everywhere.mjs";
 import { renderSwing } from "./swing.mjs";
 
@@ -541,6 +542,7 @@ await buildAnnualReport(root, distDir);
 await buildNewStarters(root, distDir);
 await buildFire(root, distDir);
 await buildStraightLine(root, distDir);
+await buildCabinet(distDir);
 await buildDiscovery(distDir, config.siteUrl);
 
 console.log(`Day ${today}: ${noun.description}.`);
