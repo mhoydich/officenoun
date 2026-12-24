@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Check in · Office Noun</title>
+<meta name="description" content="Say where you are and you might get a badge for it. It doesn’t tell anybody.">
+<meta property="og:title" content="check in">
+<meta property="og:description" content="say where you are and you might get a badge for it. it doesn’t tell anybody.">
+<meta property="og:url" content="https://officenoun.xyz/checkin/">
+<meta property="og:image" content="https://officenoun.xyz/checkin/card.jpg">
+<meta property="og:image:alt" content="Twenty-four round stitched badges with a whole Noun on each one.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="checkin.css">
+</head>
+<body>
+<header><a href="/">office noun</a><a href="/links/">all the other links</a></header>
+<main>
+  <section class="map">
+    <div class="card">
+      <h1>Check in</h1>
+      <p class="lead">Say where you are. It doesn’t tell anybody.</p>
+      <form id="in" autocomplete="off">
+        <label for="where">Where are you?</label>
+        <input id="where" name="where" maxlength="40" required placeholder="the coffee place" enterkeyhint="go">
+        <button type="submit">Check in</button>
+      </form>
+      <p class="fine">It doesn’t look up where you are, so you could be making it up.</p>
+    </div>
+    <div class="card done" id="done" tabindex="-1" role="status" hidden>
+      <canvas id="big" width="640" height="640" role="img"></canvas>
+      <div><p class="got" id="got"></p><p class="place" id="place"></p><ul id="list"></ul></div>
+    </div>
+  </section>
+  <section class="all" aria-labelledby="h">
+    <h2 id="h">The badges</h2>
+    <p id="many"></p>
+    <ul id="sash"></ul>
+    <noscript><p>The badges need JavaScript.</p></noscript>
+  </section>
+  <section class="log" id="log" hidden>
+    <h2>Where you’ve been</h2>
+    <p id="mayor"></p>
+    <ol id="been"></ol>
+    <p id="pts"></p>
+    <button id="clear" type="button">Forget all of it</button>
+  </section>
+  <section class="how">
+    <h2>Where it goes</h2>
+    <p>Nowhere. It’s all kept on this device, and there’s no account, no coin and nothing to win. If you clear your browser it forgets, and so do the badges.</p>
+    <p>Fifteen years ago everybody had an app for this. Its <a href="https://playfoursquare.s3.amazonaws.com/press/foursquare-brandbook.pdf">2011 brand book</a> says a badge is a circle with a solid border, so ours are too. These aren’t theirs, and Foursquare’s got nothing to do with this page.</p>
+  </section>
+</main>
+<script src="badges.js" defer></script>
+<script src="checkin.js" defer></script>
+</body>
+</html>
