@@ -1,7 +1,8 @@
 // Sets up the office's Discord server from data/discord.json, and registers the slash commands.
 //
 //   node scripts/discord-setup.mjs --dry    prints what it would do. no network, no token needed.
-//   node scripts/discord-setup.mjs          does it. reads DISCORD_TOKEN and DISCORD_GUILD_ID from the environment.
+//   node scripts/discord-setup.mjs          does it. reads DISCORD_TOKEN from the environment. DISCORD_GUILD_ID is
+//                                           optional: without it, the server the bot is in is used.
 //
 // Safe to run again: it finds what's there by name and updates it. It never deletes anything.
 // Every room it makes carries a permission entry for the bot itself; a room without one is somebody
@@ -12,6 +13,8 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const API = "https://discord.com/api/v10";
+export const ENDPOINT = "https://pointcast.xyz/api/discord/interactions";
+export const inviteLink = (appId) => `https://discord.com/oauth2/authorize?client_id=${appId}&scope=bot+applications.commands&permissions=${INVITE_PERMISSIONS}`;
 
 export const PERMISSIONS = {
   "manage channels": 1n << 4n,
@@ -122,9 +125,22 @@ function overwrites(existing, { guildId, botId, readOnly }) {
   return { list, changed };
 }
 
+/** The server to set up: the one named, or the only one the bot is in, or the one called what the file says. */
+async function findGuild({ config, api, appId, guildId }) {
+  if (guildId) return guildId;
+  const guilds = await api("GET", "/users/@me/guilds");
+  if (guilds.length === 1) return guilds[0].id;
+  if (!guilds.length) throw new Error(`the bot isn't in a server yet. open this invite link, then run this again: ${inviteLink(appId)}`);
+  const named = guilds.filter((g) => same(g.name, config.name));
+  if (named.length === 1) return named[0].id;
+  throw new Error(`the bot is in ${guilds.length} servers and ${named.length ? "more than one is" : "none is"} called "${config.name}". set DISCORD_GUILD_ID to the right one.`);
+}
+
 export async function setup({ config, api, guildId, log = console.log }) {
   const me = await api("GET", "/users/@me");
   const app = await api("GET", "/applications/@me");
+  log(`application id: ${app.id}   public key: ${app.verify_key}   (neither is secret)`);
+  guildId = await findGuild({ config, api, appId: app.id, guildId });
   const guild = await api("GET", `/guilds/${guildId}`);
   if (guild.name !== config.name) log(`note: the server is called "${guild.name}". to rename it to "${config.name}", use server settings.`);
 
@@ -211,6 +227,15 @@ export async function setup({ config, api, guildId, log = console.log }) {
     await api("POST", `/applications/${app.id}/guilds/${guildId}/commands`, command);
     log(`command ready: /${command.name}`);
   }
+  if (app.interactions_endpoint_url !== ENDPOINT) {
+    // discord calls the address as it saves it, so this only works once pointcast has the public key
+    try {
+      await api("PATCH", "/applications/@me", { interactions_endpoint_url: ENDPOINT });
+      log("the commands are switched on.");
+    } catch {
+      log("the commands aren't switched on yet, the public key has to be live on pointcast first. run this again after.");
+    }
+  }
   log("done.");
 }
 
@@ -223,9 +248,9 @@ export async function main(argv = process.argv.slice(2), env = process.env, log 
   }
   const token = (env.DISCORD_TOKEN ?? "").trim();
   const guildId = (env.DISCORD_GUILD_ID ?? "").trim();
-  if (!token || !guildId) throw new Error("set DISCORD_TOKEN and DISCORD_GUILD_ID first. see docs/discord.md.");
+  if (!token) throw new Error("set DISCORD_TOKEN first. see docs/discord.md.");
   if (!/^[\x21-\x7e]+$/.test(token)) throw new Error("DISCORD_TOKEN has a space or a strange character in it. paste it again.");
-  if (!/^\d{15,22}$/.test(guildId)) throw new Error("DISCORD_GUILD_ID should be the server's long number. see docs/discord.md.");
+  if (guildId && !/^\d{15,22}$/.test(guildId)) throw new Error("DISCORD_GUILD_ID should be the server's long number. see docs/discord.md.");
   await setup({ config, api: client(token), guildId, log });
 }
 

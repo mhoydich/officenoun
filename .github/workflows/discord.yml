@@ -20,17 +20,17 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Check the two secrets are there
+      - name: Check the token is there
         env:
           HAS_TOKEN: ${{ secrets.DISCORD_TOKEN != '' }}
-          HAS_GUILD: ${{ secrets.DISCORD_GUILD_ID != '' }}
         run: |
-          if [ "$HAS_TOKEN" != "true" ] || [ "$HAS_GUILD" != "true" ]; then
-            echo "::error::add the DISCORD_TOKEN and DISCORD_GUILD_ID repository secrets first. docs/discord.md has the clicks."
+          if [ "$HAS_TOKEN" != "true" ]; then
+            echo "::error::add the DISCORD_TOKEN repository secret first. docs/discord.md has the clicks."
             exit 1
           fi
       - name: Set up the server
         env:
           DISCORD_TOKEN: ${{ secrets.DISCORD_TOKEN }}
+          # optional. leave it unset and the script finds the server the bot is in.
           DISCORD_GUILD_ID: ${{ secrets.DISCORD_GUILD_ID }}
         run: node scripts/discord-setup.mjs

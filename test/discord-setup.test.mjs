@@ -1,21 +1,26 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile, stat } from "node:fs/promises";
-import { INVITE_PERMISSIONS, client, main, plan, setup } from "../scripts/discord-setup.mjs";
+import { ENDPOINT, INVITE_PERMISSIONS, client, inviteLink, main, plan, setup } from "../scripts/discord-setup.mjs";
 
 const config = JSON.parse(await readFile(new URL("../data/discord.json", import.meta.url), "utf8"));
 const rooms = config.categories.flatMap((c) => c.channels);
 
 /** Enough of Discord to run the script against. */
-function fake(channels = []) {
+function fake(channels = [], { guilds = [{ id: "g", name: "office noun" }], refuses = false } = {}) {
   let n = 100;
-  const state = { roles: [], channels, messages: {}, pins: {}, commands: new Map(), writes: [] };
+  const state = { roles: [], channels, messages: {}, pins: {}, commands: new Map(), writes: [], app: { id: "app", verify_key: "abc123" } };
   const api = async (method, route, body) => {
     assert.notEqual(method, "DELETE");
     if (method !== "GET") state.writes.push(`${method} ${route}`);
     let m;
     if (route === "/users/@me") return { id: "bot" };
-    if (route === "/applications/@me") return { id: "app" };
+    if (route === "/users/@me/guilds") return guilds;
+    if (route === "/applications/@me") {
+      if (method === "GET") return { ...state.app };
+      if (refuses) throw Object.assign(new Error("interactions_endpoint_url could not be verified"), { status: 400 });
+      return Object.assign(state.app, body);
+    }
     if (route === "/guilds/g") return { id: "g", name: "office noun" };
     if (route === "/guilds/g/roles") {
       if (method === "GET") return state.roles;
@@ -50,7 +55,7 @@ function fake(channels = []) {
   return { state, api };
 }
 
-const run = (api) => setup({ config, api, guildId: "g", log: () => {} });
+const run = (api, { guildId, log = () => {} } = {}) => setup({ config, api, guildId, log });
 
 test("the file has every room, role and command", () => {
   assert.deepEqual(rooms.map((r) => r.name), ["start-here", "rules", "front-desk", "the-machine", "what-everybody-made", "suggestions", "the quiet room", "the-channel", "wallets", "the-coin", "tezos-and-art"]);
@@ -127,7 +132,41 @@ test("dry prints the plan with no token and no network", async () => {
     globalThis.fetch = real;
   }
   assert.deepEqual(lines.slice(1), plan(config));
-  await assert.rejects(main([], {}), /DISCORD_TOKEN and DISCORD_GUILD_ID/);
+  await assert.rejects(main([], {}), /set DISCORD_TOKEN first/);
+});
+
+test("it finds the server when it isn't told which", async () => {
+  const other = { id: "o", name: "somewhere else" };
+  const mine = { id: "g", name: "Office Noun" };
+  for (const guilds of [[{ id: "g", name: "anything" }], [other, mine]]) {
+    const { state, api } = fake([], { guilds });
+    await run(api);
+    assert.equal(state.roles.length, 3);
+  }
+  const none = fake([], { guilds: [] });
+  await assert.rejects(run(none.api), (e) => e.message.includes(inviteLink("app")));
+  const lost = fake([], { guilds: [other, { id: "p", name: "another" }] });
+  await assert.rejects(run(lost.api), /none is called "office noun"/);
+  assert.deepEqual([...none.state.writes, ...lost.state.writes], []);
+});
+
+test("it prints the public key, and switches the commands on once", async () => {
+  const lines = [];
+  const { state, api } = fake();
+  await run(api, { log: (l) => lines.push(l) });
+  assert.ok(lines.includes("application id: app   public key: abc123   (neither is secret)"));
+  assert.equal(state.app.interactions_endpoint_url, ENDPOINT);
+  state.writes.length = 0;
+  await run(api);
+  assert.ok(!state.writes.includes("PATCH /applications/@me"));
+});
+
+test("a refused address does not fail the run", async () => {
+  const lines = [];
+  const { api } = fake([], { refuses: true });
+  await run(api, { log: (l) => lines.push(l) });
+  assert.ok(lines.includes("the commands aren't switched on yet, the public key has to be live on pointcast first. run this again after."));
+  assert.equal(lines.at(-1), "done.");
 });
 
 test("the invite link in the docs carries the right number", async () => {
