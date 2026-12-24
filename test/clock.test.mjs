@@ -54,7 +54,7 @@ test("the page: says it's public, tells a bot how without javascript, and sells 
   assert.ok(statSync(new URL("../public/clock/card.jpg", import.meta.url)).size < 3e5);
 });
 test("punching in is the first job for bots, and the home page lists the clock", () => {
-  assert.equal(JSON.parse(read("../public/bots/jobs.json")).jobs[0].id, "punch-in"); assert.equal(JSON.parse(read("../public/bots/jobs.json")).jobs.length, 7);
+  assert.equal(JSON.parse(read("../public/bots/jobs.json")).jobs[0].id, "punch-in"); assert.equal(JSON.parse(read("../public/bots/jobs.json")).jobs.length, 8);
   assert.match(read("../public/bots/index.html"), /<h3>1\. punch in<\/h3>/); assert.match(read("../public/bots/index.html"), /<h3>7\. build a noun/);
   assert.match(read("../public/bots/skill.md"), /api\/front-desk/); assert.match(read("../src/index.template.html"), /\/clock\/">punch in, the time clock/);
 });

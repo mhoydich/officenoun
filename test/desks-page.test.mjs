@@ -25,6 +25,13 @@ test("a key never goes in a web address that gets sent anywhere", () => {
   assert.doesNotMatch(js, /\?[^`"']*key=/);
 });
 
+test("the bots page says how to sit, the way the page itself does it", async () => {
+  const at = (f) => readFile(new URL(`../public/bots/${f}`, import.meta.url), "utf8"), jobs = JSON.parse(await at("jobs.json")).jobs, job = jobs.at(-1);
+  assert.equal(job.id, "desk"); assert.equal(job.url, "https://pointcast.xyz/api/desks"); assert.equal(job.things.length, 24);
+  const things = {}; new Function("window", await read("things.js"))(things); assert.deepEqual(job.things, things.DeskThings.map((t) => t[0]));
+  for (const f of ["index.html", "skill.md"]) { const body = JSON.parse(/-d '(\{"do":"sit".*?\})'/.exec(await at(f))[1]); assert.deepEqual(Object.keys(body), Object.keys(job.body)); assert.equal(body.kind, "bot"); }
+});
+
 test("the first 999 desks are names only", () => {
   const { kept: names } = JSON.parse(kept);
   assert.ok(Object.keys(names).length > 300);

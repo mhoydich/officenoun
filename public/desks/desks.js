@@ -15,8 +15,8 @@
   const day = (s, l) => new Date(s * 1000).toLocaleDateString(l === "zh" ? "zh-CN" : "en-US", { month: "long", day: "numeric" }).toLowerCase();
   const W = {
     en: {
-      h1: "a billion desks.", count: (n) => `${com(n)} ${n === 1 ? "light" : "lights"} on. the rest are free.`, find: "find me a desk", free: "no account, no wallet, nothing to buy. bots can sit too.",
-      no: "desk no.", go: "go", near: "near somebody", any: "anywhere", mine: "my desk", up: "outside", where: (p) => `floor ${com(p.f)}, row ${p.r}, seat ${p.s}`, roof: "the roof. there’s one desk on it.",
+      h1: "a billion desks.", count: (n) => `${com(n)} ${n === 1 ? "light" : "lights"} on. the rest are free.`, find: "find me a desk", free: "no account, no wallet, nothing to buy.", bots: "bots can sit too.",
+      no: "desk no.", go: "go", near: "near somebody", any: "anywhere", mine: "my desk", up: "outside", where: (p) => `floor ${com(p.f)}, row ${p.r}, seat ${p.s}`, roof: "the roof. there’s one desk on it",
       empty: "nobody’s ever sat here.", emptyl: "this is who’s on file for the number. they come with the desk.", yours: "this is your desk.", of: (x) => `${x}’s desk.`, since: (d) => `the lamp’s been on since ${d}.`,
       kept: "this one’s being kept.", keptl: (n) => `it’s for whoever has holiday special no. ${n}.`, had: (n) => `had holiday special no. ${n}.`, front: "the front desk.", frontl: "ring the bell.", ring: "ring it",
       name: "your name", note: "one line, if you like", thing: "something for the desk", sit: "sit down", sitting: "finding the switch…", save: "save it", move: "move here", rules: "no links, no tickers, no phone numbers. the lamp stays on after you go.",
@@ -24,12 +24,12 @@
       edit: "change it", leave: "leave", sure: "switch the lamp off and go?", yes: "yes, leave", stay: "stay", key: "use this desk on another phone", keyed: "copied. open it on the other phone, and don’t show it to anybody. it’s the key to your desk.", left: "the desk on the left", right: "the desk on the right", share: "copy a link to this desk", report: "something wrong with these words?", reported: "thanks. we’ll look at it.",
       hint: "tap a desk to get closer. pinch or scroll to walk around.",
       first: (f) => f === 1000 ? "you’re the first one on the roof." : `you’re the first one on floor ${com(f)}.`, dark: (f) => f === 1000 ? "the roof. dark." : `floor ${com(f)}. dark.`, lit: (f, n) => `${f === 1000 ? "the roof" : `floor ${com(f)}`}. ${com(n)} ${n === 1 ? "light" : "lights"} on.`,
-      snd: "sound is on", mute: "sound is off", other: "中文", gone: "the lamp’s off. thanks for coming in.", mind: "somebody’s desk", aria: "a floor full of desks. arrow keys walk, enter opens a desk, plus and minus move closer and further away.", ariab: "a dark building with a thousand windows, one for each floor. arrow keys pick a floor, enter goes in.",
+      snd: "sound is on", mute: "sound is off", other: "中文", gone: "the lamp’s off. thanks for coming in.", mind: "somebody’s desk", isbot: "a bot sits here.", aria: "a floor full of desks. arrow keys walk, enter opens a desk, plus and minus move closer and further away.", ariab: "a dark building with a thousand windows, one for each floor. arrow keys pick a floor, enter goes in.",
       why: { number: "that isn’t one of our desks.", name: "a name needs a letter in it, and no more than 24.", line: "that line’s too long. sixty characters.", thing: "pick something else for the desk.", words: "we can’t put that on a desk. no links, handles, tickers or numbers to call.", taken: "somebody just sat down there. try the one next to it.", kept: "that one’s being kept for somebody.", slow: "that’s a lot of chairs for one day. come back tomorrow.", full: "we’re out of light bulbs for today. come back tomorrow.", key: "this phone doesn’t have the key to that desk.", off: "couldn’t find the light switch. try again in a minute." }
     },
     zh: {
-      h1: "十亿张桌子。", count: (n) => `亮着 ${com(n)} 盏灯，其余都空着。`, find: "给我找个座位", free: "不用注册，不用钱包，什么都不卖。机器人也可以坐。",
-      no: "桌号", go: "去", near: "坐谁旁边", any: "随便走走", mine: "我的桌子", up: "出去看看", where: (p) => `${com(p.f)} 层，第 ${p.r} 排，第 ${p.s} 座`, roof: "楼顶，只有一张桌子。",
+      h1: "十亿张桌子。", count: (n) => `亮着 ${com(n)} 盏灯，其余都空着。`, find: "给我找个座位", free: "不用注册，不用钱包，什么都不卖。", bots: "机器人也可以坐。",
+      no: "桌号", go: "去", near: "坐谁旁边", any: "随便走走", mine: "我的桌子", up: "出去看看", where: (p) => `${com(p.f)} 层，第 ${p.r} 排，第 ${p.s} 座`, roof: "楼顶，只有一张桌子",
       empty: "还没有人坐过这里。", emptyl: "档案里这个号码就是这位，跟桌子一起给您。", yours: "这是您的桌子。", of: (x) => `${x} 的桌子。`, since: (d) => `灯从 ${d} 一直亮着。`,
       kept: "这张先留着。", keptl: (n) => `留给第 ${n} 份圣诞盒饭的主人。`, had: (n) => `领过第 ${n} 份圣诞盒饭。`, front: "前台。", frontl: "按一下铃。", ring: "按铃",
       name: "您的名字", note: "想说的一句话（可以不写）", thing: "桌上放点什么", sit: "坐下", sitting: "正在找开关……", save: "保存", move: "搬到这里", rules: "不能写链接、代币代码和电话号码。您走了以后灯也一直亮着。",
@@ -37,7 +37,7 @@
       edit: "改一下", leave: "离开", sure: "关灯走人？", yes: "是，离开", stay: "再坐会儿", key: "在另一部手机上用这张桌子", keyed: "已复制。在另一部手机上打开，别给别人看，这是您桌子的钥匙。", left: "左边那张", right: "右边那张", share: "复制这张桌子的链接", report: "这些字有问题？", reported: "谢谢，我们会看。",
       hint: "点一张桌子走近看，双指或滚轮放大缩小。",
       first: (f) => f === 1000 ? "您是第一个上楼顶的。" : `您是第一个来 ${com(f)} 层的。`, dark: (f) => f === 1000 ? "楼顶，没开灯。" : `${com(f)} 层，没开灯。`, lit: (f, n) => `${f === 1000 ? "楼顶" : `${com(f)} 层`}，亮着 ${com(n)} 盏灯。`,
-      snd: "声音开着", mute: "声音关了", other: "English", gone: "灯关了。谢谢您来过。", mind: "有人坐", aria: "一整层桌子。方向键走动，回车打开，加减号拉近拉远。", ariab: "一栋一千扇窗的楼，一扇窗是一层。方向键选楼层，回车进去。",
+      snd: "声音开着", mute: "声音关了", other: "English", gone: "灯关了。谢谢您来过。", mind: "有人坐", isbot: "这里坐的是机器人。", aria: "一整层桌子。方向键走动，回车打开，加减号拉近拉远。", ariab: "一栋一千扇窗的楼，一扇窗是一层。方向键选楼层，回车进去。",
       why: { number: "没有这张桌子。", name: "名字里要有字，最多 24 个。", line: "这句太长了，最多 60 个字。", thing: "换一样东西吧。", words: "这个不能写在桌上：不能有链接、账号、代币代码或电话号码。", taken: "刚刚有人坐下了，试试旁边那张。", kept: "这张是留给别人的。", slow: "今天换了太多椅子，明天再来。", full: "今天的灯泡用完了，明天再来。", key: "这部手机上没有这张桌子的钥匙。", off: "没找到开关，过一分钟再试。" }
     }
   };
@@ -200,7 +200,7 @@
   function act(k, fn, extra) { const b = document.createElement(extra ? "a" : "button"); if (extra) b.href = extra; else { b.type = "button"; b.addEventListener("click", fn); } b.textContent = t(k); $("acts").append(b); return b; }
   async function copy(s, b, done) { try { await navigator.clipboard.writeText(s); } catch { window.prompt(t("copy"), s); } if (b) { const was = b.textContent; b.textContent = t("copied"); setTimeout(() => { b.textContent = was; }, 1800); } if (done) say(done); }
   function paint() {
-    const n = sel; if (n === null) return; const p = at(n), d = desk(n), mine = d.state === "mine"; $("pn").textContent = com(n); $("where").textContent = p.f === 1000 ? t("roof") : t("where", p); const k = $("pic").getContext("2d"); k.clearRect(0, 0, 32, 32); k.drawImage(noun(n), 0, 0); $("pic").hidden = d.state === "kept";
+    const n = sel; if (n === null) return; const p = at(n), d = desk(n), mine = d.state === "mine"; $("pn").textContent = com(n); $("where").textContent = (p.f === 1000 ? t("roof") : t("where", p)) + (d.kind === "bot" ? (L === "zh" ? "。" : ". ") + t("isbot") : ""); const k = $("pic").getContext("2d"); k.clearRect(0, 0, 32, 32); k.drawImage(noun(n), 0, 0); $("pic").hidden = d.state === "kept";
     $("says").textContent = d.state === "empty" ? t("empty") : d.state === "kept" ? t("kept") : d.state === "front" ? t("front") : mine ? t("yours") : t("of", d.name); $("line").textContent = d.state === "empty" ? t("emptyl") : d.state === "kept" ? t("keptl", n) : [mine ? d.name : "", d.line, d.at && !d.line ? t("since", day(d.at, L)) : ""].filter(Boolean).join(". ").replace(/\.\. /g, ". ");
     const ask = (d.state === "empty" && !me) || editing; $("sit").hidden = !ask; if (ask) { $("sitb").textContent = t(editing ? "save" : "sit"); $("sitb").disabled = false; $("err").textContent = ""; if (editing) { $("name").value = d.name; $("note").value = d.line || ""; pickThing = d.thing; } toys(); }
     $("acts").replaceChildren(); $("after").hidden = !(mine && !editing);
