@@ -1,6 +1,6 @@
 {
  "paused": false,
- "next": 45,
+ "next": 46,
  "items": [
   {
    "no": 1,
@@ -516,6 +516,22 @@
    "buttons": [
     {
      "label": "leave one on",
+     "emoji": "💡",
+     "url": "https://officenoun.xyz/lamp/"
+    }
+   ]
+  },
+  {
+   "no": 45,
+   "room": "general",
+   "not_before": "2026-12-24T15:25:00-08:00",
+   "until": "2026-12-24T23:50:00-08:00",
+   "title": "who's working tonight?",
+   "text": "a nurse, a baker, your dad, you. say who in here, and there'll be a lamp on with their name, in the office with a billion desks.\n\nsix are on already. one's for the south pole, in case they need it.",
+   "picture": "https://officenoun.xyz/punched/whos-working-tonight.jpg",
+   "buttons": [
+    {
+     "label": "or leave one yourself",
      "emoji": "💡",
      "url": "https://officenoun.xyz/lamp/"
     }
