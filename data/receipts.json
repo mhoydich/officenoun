@@ -2869,5 +2869,23 @@
 "wait": null,
 "tx": "4uYhLvMfd69FCWiGdeueqsTRswogyrzNeJ9smtGYYhUUcYkEc2VFsvXwqa8VrUVt48KxZe9NTqE8dGzS8kPm5Kcy",
 "note": "koda is a dakota word for friend. so, hello, friend."
+},
+{
+"n": 320,
+"name": "lafemme",
+"line": 322,
+"at": 1798075672,
+"wait": null,
+"tx": "sB6Khx7PqUGVGQjqGEfDZBkYsWgQyRpECwiGd15UPoow8CywAm1Rv9GSS8SKQ3d7gscfgNdLviGu6NYPGcscJiZ",
+"note": "la femme. we've written it on the card in our best handwriting."
+},
+{
+"n": 321,
+"name": "dernier",
+"line": 323,
+"at": 1798075672,
+"wait": null,
+"tx": "sB6Khx7PqUGVGQjqGEfDZBkYsWgQyRpECwiGd15UPoow8CywAm1Rv9GSS8SKQ3d7gscfgNdLviGu6NYPGcscJiZ",
+"note": "dernier is french for last. we've left the light on in case you're not."
 }
 ]
