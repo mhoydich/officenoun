@@ -39,6 +39,7 @@
   async function open(n, quiet) {
     var me = ++turn, f = await S.file(n); if (me !== turn) return; now = n; draw(f); $("file").hidden = false; $("fileh").textContent = "employee no. " + f.no; $("n").value = fmt(n); $("msg").textContent = "";
     history.replaceState(null, "", "#" + n); $("prev").disabled = n === 1; $("next").disabled = n === S.MAX;
+    $("seat").href = "/desks/#" + n;
     $("post").href = "https://x.com/intent/post?" + new URLSearchParams({ text: "employee no. " + f.no + " of one billion. known for " + f.known + ".", url: n <= 500 ? location.origin + "/payroll/file/" + n + "/" : location.origin + "/billion/#" + n });
     if (!quiet) $("file").scrollIntoView({ block: "start", behavior: still ? "auto" : "smooth" });
   }
