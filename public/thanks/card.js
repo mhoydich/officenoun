@@ -118,7 +118,9 @@ export function draw(canvas, n, staff) {
 
   /* what they stand on */
   ctx.fillStyle = lining; ctx.fillRect(L + 22, FLOOR, W - 44, 6);
-  noun(ctx, nounFor(FACE(staff), "thanks:" + n.who), 108, nounTop, Z);
+  /* nobody's signed it yet, so it's the mailbox */
+  const pool = FACE(staff), who = nounFor(pool, "thanks:" + n.who);
+  noun(ctx, n.sign ? who : { ...who, head: pool.head.find((h) => /mailbox/.test(h)) || who.head }, 108, nounTop, Z);
 
   /* the parcel, and its label on a string */
   const pin = box(ctx, n.key.split("|")[1] || "all of it", 486, FLOOR, 2.5, INK);
