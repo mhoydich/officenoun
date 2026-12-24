@@ -16,7 +16,7 @@ test("the playlist is live: ten finished pieces, moving forward, never one from 
 
 test("the seam between one trip and the next is invisible", async () => {
   const end = await piece(59), begin = await piece(0), a = plan(60 * 7 + 59, reel), b = plan(60 * 8, reel); shift(end, a.ticks, a.trip, reel); shift(begin, b.ticks, b.trip, reel);
-  for (const [pid, step] of [[256, 3000], [257, null]]) { const x = pts(end, pid), y = pts(begin, pid), gap = y[0] - x.at(-1); if (step) assert.equal(gap, step); else assert.ok(gap > 0 && gap < 90000 * .4, "audio gap " + gap); assert.equal(ccs(begin, pid)[0], (ccs(end, pid).at(-1) + 1) % 16); }
+  for (const [pid, step] of [[256, 3000], [257, null]]) { const x = pts(end, pid), y = pts(begin, pid), gap = Math.min(...y) - Math.max(...x); /* in the order they are shown, which isn't always the order they are sent */ if (step) assert.equal(gap, step); else assert.ok(gap > 0 && gap < 90000 * .4, "audio gap " + gap); assert.equal(ccs(begin, pid)[0], (ccs(end, pid).at(-1) + 1) % 16); }
 });
 
 test("a new office day starts clean at 4 am Pacific, and the day's last timestamps still fit", () => {

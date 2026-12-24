@@ -124,7 +124,27 @@ export default [
   { at: "22:00", reel: 36, on: "2026-12-23" },
   { at: "22:06", reel: 37, on: "2026-12-23" },
   { at: "22:12", reel: 9, on: "2026-12-23" }, /* the art hour, through to the morning */
-  { at: "00:00", reel: 9, on: "2026-12-24" }, /* was the boxed lunch show. put 7 back once the wallet is sending again */
+  { at: "23:30", reel: 102, on: "2026-12-23" }, /* the last train home. tokyo: the sun goes down 169 seconds in */
+  { at: "23:36", reel: 101, on: "2026-12-23" }, /* the coast */
+  { at: "23:42", reel: 103, on: "2026-12-23" }, /* the hills */
+  { at: "23:48", reel: 101, on: "2026-12-23" },
+  { at: "23:54", reel: 103, on: "2026-12-23" },
+  { at: "00:00", reel: 101, on: "2026-12-24" },
+  { at: "00:06", reel: 103, on: "2026-12-24" },
+  { at: "00:12", reel: 101, on: "2026-12-24" },
+  { at: "00:18", reel: 104, on: "2026-12-24" }, /* seoul: over the river, 26 seconds in */
+  { at: "00:24", reel: 103, on: "2026-12-24" },
+  { at: "00:30", reel: 101, on: "2026-12-24" },
+  { at: "00:36", reel: 103, on: "2026-12-24" },
+  { at: "00:42", reel: 101, on: "2026-12-24" },
+  { at: "00:48", reel: 103, on: "2026-12-24" },
+  { at: "00:54", reel: 105, on: "2026-12-24" }, /* shanghai: 178 seconds in */
+  { at: "01:00", reel: 101, on: "2026-12-24" },
+  { at: "01:06", reel: 101, on: "2026-12-24" }, /* taipei: 272 seconds in */
+  { at: "01:12", reel: 103, on: "2026-12-24" },
+  { at: "01:18", reel: 101, on: "2026-12-24" },
+  { at: "01:24", reel: 103, on: "2026-12-24" },
+  { at: "01:30", reel: 9, on: "2026-12-24" }, /* the art hour, until manila is ready */
   ...turns("05:00", 12, EVERYBODY, "2026-12-24"), /* everybody gets fifteen seconds, at nine in the evening in beijing */
   { at: "06:12", reel: 9, on: "2026-12-24" }, /* the art hour */
   ...turns("10:00", 12, EVERYBODY, "2026-12-24"),
