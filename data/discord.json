@@ -1,0 +1,223 @@
+{
+  "name": "office noun",
+  "roles": [
+    {
+      "name": "front desk",
+      "color": "#ffb81f",
+      "hoist": true
+    },
+    {
+      "name": "crew",
+      "color": "#ff5f3f",
+      "hoist": true
+    },
+    {
+      "name": "visitor",
+      "color": "#79d3bd",
+      "hoist": false
+    }
+  ],
+  "categories": [
+    {
+      "name": "reception",
+      "channels": [
+        {
+          "name": "start-here",
+          "type": "text",
+          "topic": "the door. read this, then go say hi.",
+          "readOnly": true,
+          "pins": [
+            {
+              "title": "another day at the office",
+              "text": "this is office noun, an office staffed by small square people called nouns.\n\nread the rules, then say hi at the front desk. the machine is in the-machine. the show is in the-channel.\n\nhttps://officenoun.xyz",
+              "picture": "https://officenoun.xyz/machine/hello.jpg"
+            }
+          ]
+        },
+        {
+          "name": "rules",
+          "type": "text",
+          "topic": "short list. we mean it.",
+          "readOnly": true,
+          "pins": [
+            {
+              "title": "house rules",
+              "text": "1. nobody from the office will ever message you first, ask for a password or secret words, or ask you to connect a wallet. if somebody does, it isn't us.\n2. no other coins.\n3. be somebody you'd want to sit next to."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "the floor",
+      "channels": [
+        {
+          "name": "front-desk",
+          "type": "text",
+          "topic": "say hi. somebody is usually here.",
+          "pins": [
+            {
+              "title": "hi",
+              "text": "sit anywhere. tell us what you do, or what you had for lunch.",
+              "picture": "https://officenoun.xyz/machine/kudos.jpg"
+            }
+          ]
+        },
+        {
+          "name": "the-machine",
+          "type": "text",
+          "topic": "dice, fortunes, ratings. no coins go in.",
+          "pins": [
+            {
+              "title": "the machine",
+              "text": "type a slash and pick one.\n\n/dice\n/fortune\n/rate thing\n/mood how\n/kudos who what\n/what-is-on\n\nwe only rate things.",
+              "picture": "https://officenoun.xyz/machine/dice-6-6.jpg"
+            }
+          ]
+        },
+        {
+          "name": "what-everybody-made",
+          "type": "text",
+          "topic": "drawings, photos, songs, a shelf you fixed. show it.",
+          "pins": [
+            {
+              "title": "show your work",
+              "text": "anything you made counts. finished or not. say one nice true thing about somebody else's."
+            }
+          ]
+        },
+        {
+          "name": "suggestions",
+          "type": "text",
+          "topic": "the box. we do open it.",
+          "pins": [
+            {
+              "title": "the box",
+              "text": "what should the office make, fix or stop doing. one idea a message."
+            }
+          ]
+        },
+        {
+          "name": "the quiet room",
+          "type": "voice"
+        }
+      ]
+    },
+    {
+      "name": "next door",
+      "channels": [
+        {
+          "name": "the-channel",
+          "type": "text",
+          "topic": "the live show. it goes round and round.",
+          "pins": [
+            {
+              "title": "the live show",
+              "text": "it's on now, and later too.\n\nhttps://officenoun.xyz/live\n\n/what-is-on in the-machine says what's playing.",
+              "picture": "https://officenoun.xyz/live/card.jpg"
+            }
+          ]
+        },
+        {
+          "name": "wallets",
+          "type": "text",
+          "topic": "how to get one. never post your secret words.",
+          "pins": [
+            {
+              "title": "getting a wallet",
+              "text": "you don't need one to be here.\n\nif you want one: for tezos, try kukai (https://wallet.kukai.app) or temple (https://templewallet.com). for solana, try phantom (https://phantom.com). type the address in yourself.\n\nit will give you secret words. write them on paper. never post them, photograph them or type them into a link somebody sent you. nobody here will ask for them."
+            }
+          ]
+        },
+        {
+          "name": "the-coin",
+          "type": "text",
+          "topic": "facts only. no price talk.",
+          "pins": [
+            {
+              "title": "about the coin",
+              "text": "it's a memecoin. we made it and we hold some. it promises nothing.\n\nplease don't ask for price talk here, and don't give any. no other coins."
+            }
+          ]
+        },
+        {
+          "name": "tezos-and-art",
+          "type": "text",
+          "topic": "art on tezos, ours and yours.",
+          "pins": [
+            {
+              "title": "the art wall",
+              "text": "pieces you made, pieces you like, how you did it. links are fine. sales pitches aren't."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "commands": [
+    {
+      "type": 1,
+      "name": "dice",
+      "description": "roll two dice from the office machine"
+    },
+    {
+      "type": 1,
+      "name": "fortune",
+      "description": "crack open a cookie"
+    },
+    {
+      "type": 1,
+      "name": "rate",
+      "description": "we rate things. only things.",
+      "options": [
+        {
+          "type": 3,
+          "name": "thing",
+          "description": "a chair, a mug, a sandwich",
+          "required": true,
+          "max_length": 80
+        }
+      ]
+    },
+    {
+      "type": 1,
+      "name": "mood",
+      "description": "tell the board how it's going",
+      "options": [
+        {
+          "type": 3,
+          "name": "how",
+          "description": "a word or a sentence",
+          "required": true,
+          "max_length": 80
+        }
+      ]
+    },
+    {
+      "type": 1,
+      "name": "kudos",
+      "description": "put somebody on the fridge",
+      "options": [
+        {
+          "type": 3,
+          "name": "who",
+          "description": "a name, typed out. it won't ping them",
+          "required": true,
+          "max_length": 60
+        },
+        {
+          "type": 3,
+          "name": "what",
+          "description": "what they did",
+          "required": true,
+          "max_length": 200
+        }
+      ]
+    },
+    {
+      "type": 1,
+      "name": "what-is-on",
+      "description": "what the live show is playing"
+    }
+  ]
+}

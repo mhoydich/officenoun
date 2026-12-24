@@ -1,0 +1,36 @@
+# Sets up the office's Discord server. Runs only when somebody presses "Run workflow".
+# Safe to press again. See docs/discord.md.
+name: Set up the Discord server
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: discord-setup
+
+jobs:
+  setup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Check the two secrets are there
+        env:
+          HAS_TOKEN: ${{ secrets.DISCORD_TOKEN != '' }}
+          HAS_GUILD: ${{ secrets.DISCORD_GUILD_ID != '' }}
+        run: |
+          if [ "$HAS_TOKEN" != "true" ] || [ "$HAS_GUILD" != "true" ]; then
+            echo "::error::add the DISCORD_TOKEN and DISCORD_GUILD_ID repository secrets first. docs/discord.md has the clicks."
+            exit 1
+          fi
+      - name: Set up the server
+        env:
+          DISCORD_TOKEN: ${{ secrets.DISCORD_TOKEN }}
+          DISCORD_GUILD_ID: ${{ secrets.DISCORD_GUILD_ID }}
+        run: node scripts/discord-setup.mjs
