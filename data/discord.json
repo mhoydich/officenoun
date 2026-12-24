@@ -31,10 +31,28 @@
               "title": "another day at the office",
               "text": "this is office noun, an office staffed by small square people called nouns.\npress something.\nthen say hi at the front desk.",
               "buttons": [
-                { "label": "get a desk", "emoji": "🪑", "do": "desk", "quiet": true },
-                { "label": "roll the dice", "emoji": "🎲", "do": "dice", "quiet": true },
-                { "label": "what's on", "emoji": "📺", "do": "what-is-on", "quiet": true },
-                { "label": "the website", "url": "https://officenoun.xyz" }
+                {
+                  "label": "get a desk",
+                  "emoji": "🪑",
+                  "do": "desk",
+                  "quiet": true
+                },
+                {
+                  "label": "roll the dice",
+                  "emoji": "🎲",
+                  "do": "dice",
+                  "quiet": true
+                },
+                {
+                  "label": "what's on",
+                  "emoji": "📺",
+                  "do": "what-is-on",
+                  "quiet": true
+                },
+                {
+                  "label": "the website",
+                  "url": "https://officenoun.xyz"
+                }
               ],
               "picture": "https://officenoun.xyz/machine/hello.jpg"
             }
@@ -79,11 +97,31 @@
               "title": "the machine",
               "text": "type a slash and pick one.\n\n/dice\n/fortune\n/rate thing\n/mood how\n/kudos who what\n/what-is-on\n/desk\n/clock-in\n\nwe only rate things.",
               "buttons": [
-                { "label": "roll the dice", "emoji": "🎲", "do": "dice" },
-                { "label": "open a cookie", "emoji": "🥠", "do": "fortune" },
-                { "label": "get a desk", "emoji": "🪑", "do": "desk" },
-                { "label": "clock in", "emoji": "⏰", "do": "clock-in" },
-                { "label": "what's on", "emoji": "📺", "do": "what-is-on" }
+                {
+                  "label": "roll the dice",
+                  "emoji": "🎲",
+                  "do": "dice"
+                },
+                {
+                  "label": "open a cookie",
+                  "emoji": "🥠",
+                  "do": "fortune"
+                },
+                {
+                  "label": "get a desk",
+                  "emoji": "🪑",
+                  "do": "desk"
+                },
+                {
+                  "label": "clock in",
+                  "emoji": "⏰",
+                  "do": "clock-in"
+                },
+                {
+                  "label": "what's on",
+                  "emoji": "📺",
+                  "do": "what-is-on"
+                }
               ],
               "picture": "https://officenoun.xyz/machine/dice-6-6.jpg"
             }
@@ -119,6 +157,85 @@
       ]
     },
     {
+      "name": "upstairs",
+      "channels": [
+        {
+          "name": "any-language",
+          "type": "text",
+          "topic": "say it however you say it. we answer in yours.",
+          "slow": 3,
+          "pins": [
+            {
+              "title": "any language",
+              "text": "say it however you say it. we'll answer in yours.\n\n中文 · 日本語 · 한국어 · türkçe · español · português · bahasa indonesia · tiếng việt · filipino · हिन्दी · العربية · русский · français · deutsch\n\nand if we get a word wrong, tell us.",
+              "picture": "https://officenoun.xyz/streets/card.jpg"
+            }
+          ]
+        },
+        {
+          "name": "pets",
+          "type": "text",
+          "topic": "bring your pet to work. its name, and what it is.",
+          "pins": [
+            {
+              "title": "badges and jobs",
+              "text": "post its name and what it is. a photo helps. it gets a badge and a job.\n\nplants count.",
+              "picture": "https://officenoun.xyz/pets/card.jpg"
+            }
+          ]
+        },
+        {
+          "name": "the-reading-room",
+          "type": "text",
+          "topic": "cheat sheets and reports. take one. ask at the front desk.",
+          "readOnly": true,
+          "pins": [
+            {
+              "title": "take one",
+              "text": "how to read a candle, a pool, a receipt, a bubble map. one page each, nothing to sign up for.",
+              "picture": "https://officenoun.xyz/explains/card.jpg",
+              "buttons": [
+                {
+                  "label": "all of them",
+                  "url": "https://officenoun.xyz/explains/"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "el-segundo",
+          "type": "text",
+          "topic": "the town it all comes from. surf, tacos, planes. tell us about yours.",
+          "pins": [
+            {
+              "title": "el segundo",
+              "text": "a small town next to a big airport. the beach is at the end of the street.\n\nwhat's at the end of yours?",
+              "picture": "https://live.officenoun.pages.dev/live/cards/floor-1.png",
+              "buttons": [
+                {
+                  "label": "the town's website",
+                  "url": "https://elsegundo.xyz"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "yoga",
+          "type": "text",
+          "topic": "a frog runs it. come as you are.",
+          "pins": [
+            {
+              "title": "yoga",
+              "text": "a frog runs it. there's no level.\n\nput your feet on the floor. shoulders down. that's most of it.\n\ntell the room how it went, or don't.",
+              "picture": "https://officenoun.xyz/machine/yoga.jpg"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "name": "next door",
       "channels": [
         {
@@ -130,7 +247,11 @@
               "title": "the live show",
               "text": "it's on now, and later too.\n\nhttps://officenoun.xyz/live\n\n/what-is-on in the-machine says what's playing.",
               "buttons": [
-                { "label": "watch", "emoji": "📺", "url": "https://officenoun.xyz/live" }
+                {
+                  "label": "watch",
+                  "emoji": "📺",
+                  "url": "https://officenoun.xyz/live"
+                }
               ],
               "picture": "https://officenoun.xyz/live/card.jpg"
             }
@@ -146,7 +267,10 @@
               "title": "getting a wallet",
               "text": "you don't need one to be here.\n\nif you want one: for tezos, try kukai (https://wallet.kukai.app) or temple (https://templewallet.com). for solana, try phantom (https://phantom.com). type the address in yourself.\n\nit will give you secret words. write them on paper. never post them, photograph them or type them into a link somebody sent you. nobody here will ask for them.",
               "buttons": [
-                { "label": "the cheat sheets", "url": "https://officenoun.xyz/explains/" }
+                {
+                  "label": "the cheat sheets",
+                  "url": "https://officenoun.xyz/explains/"
+                }
               ]
             }
           ]
@@ -161,8 +285,14 @@
               "title": "about the coin",
               "text": "it's a memecoin on solana. we made it and we hold some. it promises nothing.\n\nthe only address:\n8eR2JE36nE1J4DDYJugm5yCE4nxEtkfkoS5eCmcg8UKu\n\nif somebody gives you a different one, it isn't us. no price talk please, and no other coins.",
               "buttons": [
-                { "label": "how it works", "url": "https://officenoun.xyz/explains/" },
-                { "label": "our receipts", "url": "https://officenoun.xyz/swing/" }
+                {
+                  "label": "how it works",
+                  "url": "https://officenoun.xyz/explains/"
+                },
+                {
+                  "label": "our receipts",
+                  "url": "https://officenoun.xyz/swing/"
+                }
               ]
             }
           ]
