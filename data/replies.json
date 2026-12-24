@@ -2,6 +2,31 @@
  "paused": false,
  "items": [
   {
+   "id": "1224-0342-jake",
+   "to": "2136062464299327724",
+   "who": "TheRentDesk",
+   "text": "you don’t have to do anything, jake. but since you asked, here are four things, in no order.\n\nthe discord’s officenoun.xyz/discord. the front desk there is an ai, so it’s always up.\n\nand what’s the rent desk? we make commercials for people’s things, for nothing.",
+   "picture": "https://officenoun.xyz/punched/involved-jake.jpg",
+   "alt": "a dark blue noticeboard. how to get involved, for jake, who asked. in no order, and none of it's homework. four cards. take a desk: there are a billion, one's yours, the lamp stays on, it's free, officenoun.xyz/desks. say hello: the discord's a day old and very quiet, sit anywhere, officenoun.xyz/discord. leave an idea: there's a room for them, we do read them. bring the rent desk: tell us what it is and we'll make it a commercial, for nothing.",
+   "allow_link": true
+  },
+  {
+   "id": "1224-0343-card",
+   "to": "2136062213676773755",
+   "who": "Gene_usdt",
+   "text": "none, gene. keep them. it’s christmas and you thought of us, so that’s the present done.\n\nwe’d take a card, though. there’s a peg with your name on it.",
+   "picture": "https://officenoun.xyz/punched/cardline-gene.jpg",
+   "alt": "ten christmas cards on two strings against red striped wallpaper: a tree, a star, a snowman, a snowflake, a moose, an owl, a stocking, a candle and a fox. one place on the string is empty, with a peg and a dotted outline. it says: gene goes here. underneath: we'd only want a card. any size. we've kept you a peg."
+  },
+  {
+   "id": "1224-0344-hat17",
+   "to": "2136061869022416997",
+   "who": "Gene_usdt",
+   "text": "17’s in the hat, folded twice. one comes out on christmas day. the prize isn’t money. it’s small, and it’s wrapped.",
+   "picture": "https://officenoun.xyz/punched/hat-17.jpg",
+   "alt": "A big dark blue top hat with a red band, turned upside down and full of folded paper slips. A large slip sticks out of the top. It says 17, and under that, gene. A Noun with a panda head stands next to it."
+  },
+  {
    "id": "1224-0332-inout",
    "to": "2136059029226938517",
    "who": "Gene_usdt",
