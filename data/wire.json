@@ -153,7 +153,17 @@
   "short": "winnie-the-pooh, chapter three, 1926. they followed the tracks round a tree. every time round, there were more. it was them. we think about this whenever a chart goes up overnight.",
   "picture": "https://live.officenoun.pages.dev/live/cards/book-woozle.png",
   "alt": "E. H. Shepard's 1926 drawing of Pooh and Piglet looking at tracks in the snow. A Noun with a bar chart for a head has walked into the picture.",
-  "copies": {}
+  "copies": {
+   "chain": {
+    "tx": "d9800de09c53e2b3fe2f3f3c85cfa7678c6733ca406aefe77761b6bf8fc024e8",
+    "at": "2026-12-24T00:02:54.760Z",
+    "block": 22544
+   },
+   "shortwave": {
+    "id": "8201929400456-472e5550-649e-4298-8f99-1acada907f5f",
+    "at": "2026-12-24T00:03:19.826Z"
+   }
+  }
  },
  {
   "id": "2026-12-23-dali",
@@ -162,7 +172,17 @@
   "short": "salvador dalí, the persistence of memory, 1931. it takes a picture 95 years to belong to everybody. this one has nine days left. our nouns are cc0, so they skipped the 95 years.",
   "picture": "https://live.officenoun.pages.dev/live/cards/gallery-dali.jpg",
   "alt": "A museum wall with an empty gold frame. A red sign hangs in it: back in nine days. A Noun with a watch for a head is waiting.",
-  "copies": {}
+  "copies": {
+   "chain": {
+    "tx": "37235efe12f8cf441834cdda7de38c9fa158eb3b2f69cd29be4f9fc79492a3d3",
+    "at": "2026-12-24T00:03:40.459Z",
+    "block": 22545
+   },
+   "shortwave": {
+    "id": "8201929354463-2ad4e51e-4bcd-4b6f-a47c-262cd2fd5cd8",
+    "at": "2026-12-24T00:04:05.833Z"
+   }
+  }
  },
  {
   "id": "2026-12-23-mondrian",
@@ -175,6 +195,11 @@
    "shortwave": {
     "id": "8201936077529-08685e3f-beb8-4294-8054-cc9d4cb510d9",
     "at": "2026-12-23T22:12:02.776Z"
+   },
+   "chain": {
+    "tx": "b744ce88c24ccd610537151fa42537f4b54d21f8227f90e07de37e584e707a84",
+    "at": "2026-12-24T00:01:14.318Z",
+    "block": 22540
    }
   }
  },
@@ -231,6 +256,11 @@
    "shortwave": {
     "id": "8201936056924-465adde1-1ec6-4e2b-9b2f-87b42ebeed33",
     "at": "2026-12-23T22:12:23.342Z"
+   },
+   "chain": {
+    "tx": "6be12f6f19446580cc62810f2855481fd514a5e783a15b0adde01af79992b778",
+    "at": "2026-12-24T00:01:39.575Z",
+    "block": 22541
    }
   }
  },
@@ -246,6 +276,11 @@
    "shortwave": {
     "id": "8201936036299-1a2ff821-9c6c-4246-8dc3-415796f38357",
     "at": "2026-12-23T22:12:43.992Z"
+   },
+   "chain": {
+    "tx": "6497f734c797c437d862af4b4a855f62a4e0c04f78b0aec29df5f64994845643",
+    "at": "2026-12-24T00:02:04.517Z",
+    "block": 22542
    }
   }
  },
@@ -261,6 +296,31 @@
    "shortwave": {
     "id": "8201936015365-c6eae536-1950-4f2e-bebc-61040db528e7",
     "at": "2026-12-23T22:13:04.904Z"
+   },
+   "chain": {
+    "tx": "4a7eae9b828c1e57ef53c4ed7c8e39332e1134f7f5bfe832d4bc815c4f77a013",
+    "at": "2026-12-24T00:02:29.589Z",
+    "block": 22543
+   }
+  }
+ },
+ {
+  "id": "2026-12-23-now-serving",
+  "at": "2026-12-23T15:52:01-08:00",
+  "text": "now serving 263. nobody's waiting.\n\nno. 264's sticking out of the machine: one office noun, one team moon, a hundred cows and four cents. free, one each.\n\nasked already? it's in your wallet. find your receipt: officenoun.xyz/receipts",
+  "short": "now serving 263. nobody's waiting. the counter ticks by itself while you watch: officenoun.xyz/counter",
+  "picture": "https://live.officenoun.pages.dev/live/cards/deli-263.png",
+  "alt": "The office noun delicatessen. A big sign says now serving 263, and under it: nobody's waiting. Ticket 264 is sticking out of the machine, next to a Noun with a pickle for a head.",
+  "link": "https://officenoun.xyz/counter/",
+  "copies": {
+   "chain": {
+    "tx": "24a221987257ccc4e594cd33c68335edfe9a0cf323b7900a3d9cb2f37c068166",
+    "at": "2026-12-24T00:04:26.334Z",
+    "block": 22546
+   },
+   "shortwave": {
+    "id": "8201929308911-09447d4a-a42f-4724-a1df-06e94561cffc",
+    "at": "2026-12-24T00:04:51.331Z"
    }
   }
  }
