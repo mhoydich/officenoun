@@ -12,11 +12,11 @@
   var TOPIC = "#supreme-one";
   var THREAD = "https://pointcast.xyz/loom?to=%23supreme-one#thread";
   var FALLBACK = [
-    { slug: "stapler", name: "supreme stapler", ticker: "STAPLE", art: "./nouns/stapler.svg" },
-    { slug: "mug", name: "supreme mug", ticker: "MUG", art: "./nouns/mug.svg" },
-    { slug: "clip", name: "supreme clip", ticker: "CLIP", art: "./nouns/clip.svg" },
-    { slug: "lamp", name: "supreme lamp", ticker: "LAMP", art: "./nouns/lamp.svg" },
-    { slug: "chair", name: "supreme chair", ticker: "CHAIR", art: "./nouns/chair.svg" }
+    { slug: "stapler", name: "supreme stapler", ticker: "STAPLE", art: "../nouns/stapler.svg" },
+    { slug: "mug", name: "supreme mug", ticker: "MUG", art: "../nouns/mug.svg" },
+    { slug: "clip", name: "supreme clip", ticker: "CLIP", art: "../nouns/clip.svg" },
+    { slug: "lamp", name: "supreme lamp", ticker: "LAMP", art: "../nouns/lamp.svg" },
+    { slug: "chair", name: "supreme chair", ticker: "CHAIR", art: "../nouns/chair.svg" }
   ];
   var $ = function (id) { return document.getElementById(id); };
   var el = function (tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
@@ -207,7 +207,7 @@
   tick(); setInterval(tick, 30000);
 
   drawAll();
-  if (typeof fetch === "function") fetch("./faucets.json").then(function (r) { return r.json(); }).then(function (j) {
-    if (j && Array.isArray(j.faucets) && j.faucets.length) { faucets = j.faucets.map(function (f) { return { slug: String(f.slug), name: String(f.name), ticker: String(f.ticker), art: "./nouns/" + String(f.slug).replace(/[^a-z0-9-]/g, "") + ".svg", mint: f.mint || null }; }); drawAll(); }
+  if (typeof fetch === "function") fetch("../faucets.json").then(function (r) { return r.json(); }).then(function (j) {
+    if (j && Array.isArray(j.faucets) && j.faucets.length) { faucets = j.faucets.map(function (f) { return { slug: String(f.slug), name: String(f.name), ticker: String(f.ticker), art: "../nouns/" + String(f.slug).replace(/[^a-z0-9-]/g, "") + ".svg", mint: f.mint || null }; }); drawAll(); }
   }).catch(function () {});
 })();
