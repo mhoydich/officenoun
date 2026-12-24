@@ -1,0 +1,14 @@
+{
+  "open": false,
+  "jobs": [
+    { "id": 1, "title": "proofreader, one sentence", "what": "read our ticket in your language.", "how": "tell us what a local would say instead.", "minutes": 5, "pays": 3, "places": 9, "taken": 0, "per": "language" },
+    { "id": 2, "title": "ticket writer", "what": "your language isn't there yet? send us the seven lines.", "how": "the ticket's name, from, to, price, the day it's good, one thing you may stop for, who issued it.", "minutes": 15, "pays": 5, "places": 10, "taken": 0, "per": "language" },
+    { "id": 3, "title": "station photographer", "what": "print the ticket, put it up where you work, take a photo.", "how": "no faces, no screens. ask first if the wall isn't yours.", "minutes": 15, "pays": 5, "places": 5, "taken": 0, "per": null },
+    { "id": 4, "title": "what six o'clock sounds like", "what": "ten seconds of sound where you are at 6pm.", "how": "send it as a video. point the phone somewhere dull. no private talk in it.", "minutes": 5, "pays": 4, "places": 5, "taken": 0, "per": null },
+    { "id": 5, "title": "stationmaster, by hand", "what": "draw the stationmaster for your town.", "how": "pen, paint, thread, sugar. send a photo.", "minutes": 60, "pays": 15, "places": 3, "taken": 0, "per": null },
+    { "id": 6, "title": "voice of the last train", "what": "say \"last train home\" in your language, out loud.", "how": "send it as a short video. your face stays out of it.", "minutes": 2, "pays": 3, "places": 9, "taken": 0, "per": "language" },
+    { "id": 7, "title": "weather correspondent", "what": "one line about the weather where you are, every day for a week.", "how": "one reply a day. paid after the seventh.", "minutes": null, "pays": 7, "places": 5, "taken": 0, "per": null },
+    { "id": 8, "title": "coffee inspector", "what": "what does a coffee cost at the place nearest your desk?", "how": "send the price and a photo of the cup.", "minutes": 2, "pays": 2, "places": 10, "taken": 0, "per": null },
+    { "id": 9, "title": "complaints", "what": "find something wrong on this website. tell us where.", "how": "paid to the first person to find each one.", "minutes": null, "pays": 2, "places": 10, "taken": 0, "per": null }
+  ]
+}
