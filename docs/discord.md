@@ -52,6 +52,13 @@ That's all. The rest is ours.
 - A `DISCORD_PUBLIC_KEY` variable on the Pages project, if set, wins over `discord-key.mjs`.
 - The invite asks for: manage channels, manage roles, manage messages, pin messages, send messages,
   embed links, attach files, read message history, view channels, use application commands.
+- Manage Server is optional and turned on by hand in Server Settings, Roles, the bot's role. it's for the spam filters and the server's picture.
+- With it, a run raises the server's safety settings (never lowers them) and keeps five filters named `office: ...`.
+  A filter you switch off stays off, and words you add to one stay. To take one of ours out, remove it from
+  `scripts/discord-setup.mjs` and from Server Settings.
+- Each run takes mention everyone and external apps away from @everyone, and prints an invite that doesn't run out.
+- Pictures come from `public/machine/bot.png` and `server.png`, and are only set where there's none.
+  `node scripts/discord-setup.mjs --pictures` replaces them.
 - The default `general` rooms Discord made are yours to keep or remove.
 - Rename a room, a role or a pinned message's title in `data/discord.json` and you get a new one; the old one stays.
 - `node scripts/discord-setup.mjs --dry` prints the plan without touching anything.

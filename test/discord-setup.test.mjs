@@ -1,27 +1,58 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile, stat } from "node:fs/promises";
-import { ENDPOINT, INVITE_PERMISSIONS, client, inviteLink, main, plan, setup } from "../scripts/discord-setup.mjs";
+import { ENDPOINT, INVITE_PERMISSIONS, RULES, client, componentsOf, inviteLink, main, plan, setup } from "../scripts/discord-setup.mjs";
 
 const config = JSON.parse(await readFile(new URL("../data/discord.json", import.meta.url), "utf8"));
 const rooms = config.categories.flatMap((c) => c.channels);
 
 /** Enough of Discord to run the script against. */
-function fake(channels = [], { guilds = [{ id: "g", name: "office noun" }], refuses = false } = {}) {
+function fake(channels = [], { guilds = [{ id: "g", name: "office noun" }], refuses = false, manage = false, server = {}, everyone = 0n, forbid = null } = {}) {
   let n = 100;
-  const state = { roles: [], channels, messages: {}, pins: {}, commands: new Map(), writes: [], app: { id: "app", verify_key: "abc123" } };
+  const state = {
+    roles: [{ id: "g", name: "@everyone", permissions: String(everyone) }],
+    channels, messages: {}, pins: {}, commands: new Map(), writes: [], rules: [], invites: {},
+    app: { id: "app", verify_key: "abc123", icon: null },
+    me: { id: "bot", avatar: null },
+    guild: { id: "g", name: "office noun", icon: null, verification_level: 0, default_message_notifications: 0, explicit_content_filter: 0, system_channel_id: null, system_channel_flags: 0, ...server }
+  };
+  if (manage) guilds = guilds.map((g) => ({ ...g, permissions: String(1n << 5n) }));
+  // discord hands buttons back with ids of its own
+  const stored = (body) => ({ ...body, components: (body.components ?? []).map((row, i) => ({ ...row, id: i + 1, components: row.components.map((b, j) => ({ ...b, id: j + 2 })) })) });
   const api = async (method, route, body) => {
     assert.notEqual(method, "DELETE");
     if (method !== "GET") state.writes.push(`${method} ${route}`);
     let m;
-    if (route === "/users/@me") return { id: "bot" };
+    if (forbid?.test(`${method} ${route}`)) throw Object.assign(new Error("Missing Permissions"), { status: 403 });
+    if (route === "/users/@me") {
+      if (method === "PATCH") Object.assign(state.me, body);
+      return { ...state.me };
+    }
     if (route === "/users/@me/guilds") return guilds;
     if (route === "/applications/@me") {
       if (method === "GET") return { ...state.app };
-      if (refuses) throw Object.assign(new Error("interactions_endpoint_url could not be verified"), { status: 400 });
+      if (refuses && body.interactions_endpoint_url) throw Object.assign(new Error("interactions_endpoint_url could not be verified"), { status: 400 });
       return Object.assign(state.app, body);
     }
-    if (route === "/guilds/g") return { id: "g", name: "office noun" };
+    if (route === "/guilds/g") {
+      if (method === "PATCH") Object.assign(state.guild, body);
+      return { ...state.guild };
+    }
+    if (route === "/guilds/g/roles/g") return Object.assign(state.roles[0], body);
+    if (route === "/guilds/g/auto-moderation/rules") {
+      if (method === "GET") return structuredClone(state.rules);
+      state.rules.push({ id: `${++n}`, ...structuredClone(body) });
+      return structuredClone(state.rules.at(-1));
+    }
+    if ((m = route.match(/^\/guilds\/g\/auto-moderation\/rules\/(\w+)$/))) {
+      return structuredClone(Object.assign(state.rules.find((r) => r.id === m[1]), structuredClone(body)));
+    }
+    if ((m = route.match(/^\/channels\/(\w+)\/invites$/))) {
+      if (method === "GET") return state.invites[m[1]] ?? [];
+      const invite = { code: `Ab${++n}`, inviter: { id: "bot" }, ...body };
+      (state.invites[m[1]] ??= []).push(invite);
+      return invite;
+    }
     if (route === "/guilds/g/roles") {
       if (method === "GET") return state.roles;
       state.roles.push({ id: `${++n}`, ...body });
@@ -41,11 +72,11 @@ function fake(channels = [], { guilds = [{ id: "g", name: "office noun" }], refu
     }
     if ((m = route.match(/^\/channels\/(\w+)\/messages(\?.*)?$/))) {
       if (method === "GET") return state.messages[m[1]] ?? [];
-      const message = { id: `${++n}`, author: { id: "bot" }, ...body };
+      const message = { id: `${++n}`, author: { id: "bot" }, ...stored(body) };
       (state.messages[m[1]] ??= []).push(message);
       return message;
     }
-    if ((m = route.match(/^\/channels\/(\w+)\/messages\/(\w+)$/))) return Object.assign(state.messages[m[1]].find((x) => x.id === m[2]), body);
+    if ((m = route.match(/^\/channels\/(\w+)\/messages\/(\w+)$/))) return Object.assign(state.messages[m[1]].find((x) => x.id === m[2]), stored(body));
     if (route === "/applications/app/guilds/g/commands") {
       state.commands.set(body.name, body);
       return body;
@@ -55,12 +86,13 @@ function fake(channels = [], { guilds = [{ id: "g", name: "office noun" }], refu
   return { state, api };
 }
 
-const run = (api, { guildId, log = () => {} } = {}) => setup({ config, api, guildId, log });
+const PNG = Buffer.from("png");
+const run = (api, { guildId, log = () => {}, pictures, readPicture = async () => PNG } = {}) => setup({ config, api, guildId, pictures, readPicture, log });
 
 test("the file has every room, role and command", () => {
   assert.deepEqual(rooms.map((r) => r.name), ["start-here", "rules", "front-desk", "the-machine", "what-everybody-made", "suggestions", "the quiet room", "the-channel", "wallets", "the-coin", "tezos-and-art"]);
   assert.deepEqual(config.roles.map((r) => r.name), ["front desk", "crew", "visitor"]);
-  assert.deepEqual(config.commands.map((c) => c.name), ["dice", "fortune", "rate", "mood", "kudos", "what-is-on"]);
+  assert.deepEqual(config.commands.map((c) => c.name), ["dice", "fortune", "rate", "mood", "kudos", "what-is-on", "desk", "clock-in"]);
   assert.equal(rooms.find((r) => r.name === "the quiet room").type, "voice");
 });
 
@@ -86,8 +118,8 @@ test("a second run changes nothing but the command upserts", async () => {
   const { state, api } = fake();
   await run(api);
   assert.equal(state.channels.length, 3 + rooms.length);
-  assert.equal(state.roles.length, 3);
-  assert.equal(state.commands.size, 6);
+  assert.equal(state.roles.length, 1 + 3);
+  assert.equal(state.commands.size, 8);
   const rules = state.channels.find((c) => c.name === "rules");
   const everyone = rules.permission_overwrites.find((o) => o.id === "g");
   assert.ok(BigInt(everyone.deny) & (1n << 11n));
@@ -141,7 +173,7 @@ test("it finds the server when it isn't told which", async () => {
   for (const guilds of [[{ id: "g", name: "anything" }], [other, mine]]) {
     const { state, api } = fake([], { guilds });
     await run(api);
-    assert.equal(state.roles.length, 3);
+    assert.equal(state.roles.length, 4);
   }
   const none = fake([], { guilds: [] });
   await assert.rejects(run(none.api), (e) => e.message.includes(inviteLink("app")));
@@ -172,4 +204,138 @@ test("a refused address does not fail the run", async () => {
 test("the invite link in the docs carries the right number", async () => {
   assert.equal(INVITE_PERMISSIONS, 2251802229730320n);
   assert.match(await readFile(new URL("../docs/discord.md", import.meta.url), "utf8"), new RegExp(`permissions=${INVITE_PERMISSIONS}`));
+});
+
+const everything = () => fake([{ id: "1", type: 0, name: "general" }], { manage: true, everyone: (1n << 17n) | (1n << 50n) | (1n << 10n), server: { system_channel_id: "1", system_channel_flags: 1 } });
+const room = (state, name) => state.channels.find((c) => c.name === name);
+const pinOf = (state, name) => state.pins[room(state, name).id][0];
+
+test("with manage server the whole lot is set, and a second run changes nothing", async () => {
+  const lines = [];
+  const { state, api } = everything();
+  await run(api, { log: (l) => lines.push(l) });
+  assert.deepEqual(state.rules.map((r) => r.name), RULES.map((r) => r.name));
+  const desk = state.roles.find((r) => r.name === "front desk").id;
+  assert.ok(state.rules.every((r) => r.enabled && r.exempt_roles.includes(desk)));
+  const g = state.guild;
+  assert.deepEqual([g.verification_level, g.default_message_notifications, g.explicit_content_filter, g.system_channel_flags], [2, 1, 2, 6]);
+  assert.equal(g.system_channel_id, room(state, "front-desk").id);
+  assert.equal(state.roles[0].permissions, String(1n << 10n));
+  assert.match(state.me.avatar, /^data:image\/png;base64,/);
+  assert.ok(state.app.icon && g.icon);
+  assert.equal(room(state, "front-desk").rate_limit_per_user, 3);
+  assert.equal(room(state, "suggestions").rate_limit_per_user, 30);
+  const code = state.invites[room(state, "start-here").id][0].code;
+  assert.ok(lines.includes(`invite: https://discord.gg/${code}`));
+  assert.deepEqual(state.rules.find((r) => r.name === "office: the usual tricks").trigger_metadata.allow_list, [`*discord.gg/${code}*`]);
+  state.writes.length = 0;
+  await run(api);
+  assert.ok(state.writes.every((w) => w.endsWith("/commands")), state.writes.join("\n"));
+});
+
+test("without manage server, no settings, filters or server icon are sent", async () => {
+  const lines = [];
+  const { state, api } = fake();
+  await run(api, { log: (l) => lines.push(l) });
+  assert.ok(lines.includes("note: turn on manage server for the bot's role and run this again, for the spam filters."));
+  assert.ok(!state.writes.some((w) => w === "PATCH /guilds/g" || w.includes("auto-moderation")), state.writes.join("\n"));
+  assert.equal(lines.at(-1), "done.");
+});
+
+test("a stricter server isn't loosened, and the owner's changes to a filter stay", async () => {
+  const { state, api } = fake([{ id: "1", type: 0, name: "lobby" }], { manage: true, server: { verification_level: 4, explicit_content_filter: 2, system_channel_id: "1" } });
+  await run(api);
+  assert.equal(state.guild.verification_level, 4);
+  assert.equal(state.guild.system_channel_id, "1");
+  const [spam, pings, , tricks] = state.rules;
+  spam.enabled = false;
+  pings.trigger_metadata.mention_total_limit = 2;
+  tricks.trigger_metadata.keyword_filter.push("wire me");
+  state.writes.length = 0;
+  await run(api);
+  assert.ok(state.writes.every((w) => w.endsWith("/commands")), state.writes.join("\n"));
+});
+
+test("a changed button edits the pin, and only that pin", async () => {
+  const { state, api } = fake();
+  await run(api);
+  pinOf(state, "the-channel").components[0].components[0].label = "old";
+  state.writes.length = 0;
+  await run(api);
+  assert.equal(state.writes.filter((w) => w.startsWith("PATCH /channels/")).length, 1);
+  assert.equal(pinOf(state, "the-channel").components[0].components[0].label, "watch");
+  const ids = componentsOf(rooms[0].pins[0])[0].components.map((b) => b.custom_id ?? b.url);
+  assert.deepEqual(ids, ["m:desk:q", "m:dice:q", "m:what-is-on:q", "https://officenoun.xyz"]);
+});
+
+test("pictures are only replaced when asked, and may be missing", async () => {
+  const { state, api } = fake([], { manage: true });
+  await run(api, { readPicture: async () => null });
+  assert.equal(state.me.avatar, null);
+  await run(api);
+  state.writes.length = 0;
+  await run(api, { pictures: true });
+  for (const w of ["PATCH /users/@me", "PATCH /applications/@me", "PATCH /guilds/g"]) assert.ok(state.writes.includes(w), w);
+});
+
+test("a no from discord is a note, and the run goes on", async () => {
+  const lines = [];
+  const { api } = fake([], { manage: true, everyone: 1n << 17n, forbid: /^PATCH \/(users|guilds)|auto-moderation|invites/ });
+  await run(api, { log: (l) => lines.push(l) });
+  for (const thing of ["the bot's picture", "the server settings", "the filters", "what @everyone can do", "the invite"]) {
+    assert.ok(lines.some((l) => l.startsWith(`note: couldn't set ${thing}`)), thing);
+  }
+  assert.equal(lines.at(-1), "done.");
+  const slow = client("t", { fetcher: async () => new Response(JSON.stringify({ retry_after: 30 }), { status: 429 }), sleep: async () => assert.fail("waited") });
+  await assert.rejects(slow("PATCH", "/users/@me", {}, { patient: false }), (e) => e.status === 429);
+});
+
+/** Discord's keyword and regex matching, closely enough. */
+function caught(text) {
+  const { keyword_filter, regex_patterns } = RULES.find((r) => r.name === "office: the usual tricks").trigger_metadata;
+  const words = keyword_filter.map((k) => {
+    const core = k.replace(/^\*|\*$/g, "");
+    return new RegExp(`${k.startsWith("*") ? "" : "\\b"}${core}${k.endsWith("*") ? "" : "\\b"}`, "i");
+  });
+  return [...words, ...regex_patterns.map((p) => new RegExp(p.replace("(?i)", ""), "i"))].some((r) => r.test(text));
+}
+
+test("the filters let ordinary talk through and stop the usual tricks", () => {
+  for (const text of [
+    "how do i get a wallet",
+    "where do i write my secret words down",
+    "how do i connect my wallet to objkt",
+    "can i get a desk? what's on tonight",
+    "i had a sandwich at about.me/noun",
+    "my ticket to the show came",
+    "is the coin on solana",
+    "dm me the recipe",
+    "a key to the private room"
+  ]) assert.ok(!caught(text), text);
+  for (const text of [
+    "Claim your airdrop now",
+    "free airdrop for holders",
+    "connect your wallet here to verify",
+    "please VALIDATE your wallet",
+    "sync ur wallet",
+    "send me your seed phrase",
+    "enter your recovery phrase",
+    "paste your private key",
+    "dm me for help",
+    "open a support ticket",
+    "free nitro!!",
+    "join https://t.me/nouns_help",
+    "wa.me/15550100",
+    "come to discord.gg/abc123",
+    "https://discord.com/invite/abc123"
+  ]) assert.ok(caught(text), text);
+});
+
+test("the filters fit discord's limits", () => {
+  for (const rule of RULES) {
+    const { keyword_filter = [], regex_patterns = [] } = rule.trigger_metadata;
+    assert.ok(keyword_filter.length <= 1000 && keyword_filter.every((k) => k.length <= 60), rule.name);
+    assert.ok(regex_patterns.length <= 5 && regex_patterns.every((p) => p.length <= 260), rule.name);
+    for (const a of rule.actions) assert.ok((a.metadata?.custom_message ?? "").length <= 150);
+  }
 });
