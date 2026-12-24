@@ -2851,5 +2851,23 @@
 "wait": null,
 "tx": "hNHU4NsnuiWVwfCGVVNPg7eaUu2Wy33ncyGtCwWCzocywrng1ua4tUdEWThihbB3cny6XFUh1kG4gWSMqZU8jV6",
 "note": "there's a party in the name, so we brought a cake."
+},
+{
+"n": 318,
+"name": "Melo Felipee",
+"line": 320,
+"at": 1798074504,
+"wait": null,
+"tx": "4uYhLvMfd69FCWiGdeueqsTRswogyrzNeJ9smtGYYhUUcYkEc2VFsvXwqa8VrUVt48KxZe9NTqE8dGzS8kPm5Kcy",
+"note": "melo sounds relaxed, so we gave you the calm one."
+},
+{
+"n": 319,
+"name": "Koda Black",
+"line": 321,
+"at": 1798074504,
+"wait": null,
+"tx": "4uYhLvMfd69FCWiGdeueqsTRswogyrzNeJ9smtGYYhUUcYkEc2VFsvXwqa8VrUVt48KxZe9NTqE8dGzS8kPm5Kcy",
+"note": "koda is a dakota word for friend. so, hello, friend."
 }
 ]
