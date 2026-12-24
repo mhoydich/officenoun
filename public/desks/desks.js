@@ -356,8 +356,8 @@
   function leave() { const a = $("acts"); a.replaceChildren(); const p = document.createElement("p"); p.className = "says"; p.style.width = "100%"; p.textContent = t("sure"); a.append(p); act("yes", async () => { const n = me.n, d = await call("", { do: "leave", n, key: me.key }); if (!d || !d.ok) { say(bad(d)); if (d && d.why === "key") keep(null); paint(); return; } const f = floors.get(at(n).f); if (f) f.map.delete(n); keep(null); lamp(); say(t("gone")); shut(); counts(); }); act("stay", paint); }
 
   // ---- finding somewhere to sit
-  async function empties() { // the chairs next to people who are really here, newest first
-    const c = [...(lights.latest || []).map((q) => q[0])].flatMap((n) => beside(n)); for (const n of c.sort(() => Math.random() - .5).slice(0, 6)) { const d = await call(`?n=${n}`); if (d && d.ok && !d.desk) return n; } return null;
+  async function empties() { // the chairs next to people who are really here, newest first. not 90,245,xxx (el segundo's zip code): those get handed out on paper
+    const c = [...(lights.latest || []).map((q) => q[0])].flatMap((n) => beside(n)).filter((n) => Math.floor(n / 1000) !== 90245); for (const n of c.sort(() => Math.random() - .5).slice(0, 6)) { const d = await call(`?n=${n}`); if (d && d.ok && !d.desk) return n; } return null;
   }
   async function findOne() { wake(); if (me) return visit(me.n); const b = $("find"); b.disabled = true; const n = Math.random() < .75 ? await empties() : null; b.disabled = false; visit(n || 1000 + Math.floor(Math.random() * 320)); }
   $("find").addEventListener("click", findOne); $("lampb").addEventListener("click", () => { wake(); lampform(); }); $("near").addEventListener("click", async () => { wake(); const n = await empties(); visit(n || 1000 + Math.floor(Math.random() * 320)); });
