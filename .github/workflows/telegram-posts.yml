@@ -1,0 +1,41 @@
+# Sends the notes and answers in data/telegram-posts.json to the office's Telegram rooms. See docs/telegram.md.
+# To stop it: add "paused": true to data/telegram-posts.json.
+name: Put the notes up on Telegram
+
+on:
+  push:
+    branches: [main]
+    paths: [data/telegram-posts.json]
+  schedule:
+    - cron: "11-59/15 * * * *"
+  workflow_dispatch:
+
+# write, for the record on the telegram-log branch
+permissions:
+  contents: write
+
+concurrency:
+  group: telegram-posts
+  cancel-in-progress: false
+
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      HAS_TOKEN: ${{ secrets.TELEGRAM_TOKEN != '' }}
+    steps:
+      - uses: actions/checkout@v6
+        if: env.HAS_TOKEN == 'true'
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        if: env.HAS_TOKEN == 'true'
+        with:
+          node-version: 20
+      - name: Put them up
+        if: env.HAS_TOKEN == 'true'
+        env:
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node scripts/telegram-posts.mjs

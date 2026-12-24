@@ -7,7 +7,7 @@ import { pathToFileURL } from "node:url";
 import { gunzipSync } from "node:zlib";
 import { LABEL } from "./discord-read.mjs";
 
-export function open(log, pem) {
+export function open(log, pem, label = LABEL) {
   // a log may put a time, or a job and step name, in front of each line
   const found = [...log.matchAll(/\bsealed (\d+)\/(\d+) ([A-Za-z0-9+/=]+)[ \t\r]*$/gm)];
   if (!found.length) throw new Error("there are no sealed lines in that log.");
@@ -30,7 +30,7 @@ export function open(log, pem) {
     const privateKey = createPrivateKey(pem);
     const reader = createPublicKey(privateKey).export({ type: "spki", format: "der" });
     const shared = diffieHellman({ privateKey, publicKey: createPublicKey({ key: sender, type: "spki", format: "der" }) });
-    const key = Buffer.from(hkdfSync("sha256", shared, Buffer.concat([sender, reader]), LABEL, 32));
+    const key = Buffer.from(hkdfSync("sha256", shared, Buffer.concat([sender, reader]), label, 32));
     const decipher = createDecipheriv("aes-256-gcm", key, iv, { authTagLength: 16 });
     decipher.setAuthTag(tag);
     return JSON.parse(gunzipSync(Buffer.concat([decipher.update(body), decipher.final()])).toString("utf8"));
