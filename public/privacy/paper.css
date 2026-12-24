@@ -1,0 +1,19 @@
+@font-face{font-family:Jost;src:url(/lights/jost-latin-500-normal.woff2);font-weight:500;font-display:swap}
+@font-face{font-family:Jost;src:url(/lights/jost-latin-700-normal.woff2);font-weight:700;font-display:swap}
+*{box-sizing:border-box}
+html{background:#fbf8f0;color:#13204d;font:500 1.16rem/1.5 Jost,system-ui,sans-serif;-webkit-text-size-adjust:100%}
+body{margin:0}
+a{color:#c92c12;text-underline-offset:.16em}a:hover{color:#13204d}a:focus-visible{outline:3px solid #ffb81f;outline-offset:3px}
+header{display:flex;gap:1.2rem;padding:1rem 1.3rem;font-weight:700;border-bottom:3px solid #13204d}header a{color:inherit;text-decoration:none}header a:hover{text-decoration:underline}header a:first-child{margin-right:auto}
+main{max-width:46rem;margin:0 auto;padding:3rem 1.3rem 5rem}
+h1{font-size:clamp(2.7rem,9vw,5rem);line-height:.96;letter-spacing:-.03em;margin:0 0 1.1rem;text-wrap:balance}
+h2{font-size:1.7rem;line-height:1.1;letter-spacing:-.01em;margin:3.2rem 0 .7rem;text-wrap:balance}
+p,li{text-wrap:pretty}p{margin:.8rem 0}ul{margin:.6rem 0;padding:0;list-style:none}li{margin:.75rem 0;padding-left:1.5rem;position:relative}li::before{content:"";position:absolute;left:0;top:.62em;width:.72rem;height:.72rem;background:#ffb81f}
+.short{font-size:1.45rem;line-height:1.36}
+.drawers{display:grid;grid-template-columns:repeat(4,1fr);gap:.55rem;background:#33488f;padding:.55rem;margin:2.2rem 0 0;border-radius:.5rem}
+.drawers div{background:#8fb4ff;border-radius:.25rem;padding:1rem .7rem .9rem;text-align:center;min-height:11.5rem;display:flex;flex-direction:column;align-items:center;gap:.5rem}
+.drawers span{background:#fbf8f0;display:block;width:100%;padding:.35rem .3rem .4rem;font-size:1.02rem;line-height:1.2;min-height:3.2em;display:grid;place-items:center}
+.drawers i{display:block;width:3.6rem;height:.95rem;background:#13204d;border-radius:0 0 .6rem .6rem}
+.drawers b{font-size:1.65rem;line-height:1;margin-top:auto}
+.when{margin-top:3.4rem;padding-top:1rem;border-top:3px solid #13204d;font-size:1rem}
+@media (max-width:600px){.drawers{grid-template-columns:1fr 1fr}main{padding-top:2.2rem}}
