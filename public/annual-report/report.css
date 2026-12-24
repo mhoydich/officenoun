@@ -6,7 +6,7 @@ a{color:inherit}
 :focus-visible{outline:3px solid #151a2d;outline-offset:2px;box-shadow:0 0 0 6px #fff}
 .printer{display:none}
 .early body{background:#f4ecd8}
-.early .printer{display:grid;place-items:center;min-height:100vh;min-height:100dvh;margin:0;padding:24px;text-align:center;font-weight:700;font-size:clamp(24px,6vw,44px);line-height:1.2}
+.early .printer{display:grid;place-items:center;align-content:center;gap:.15em;min-height:100vh;min-height:100dvh;margin:0;padding:24px;text-align:center;font-weight:700;font-size:clamp(24px,6vw,44px);line-height:1.2}
 html.early .bar,html.early main{display:none}
 html.early.js body{display:block;overflow:auto;background:#f4ecd8;height:auto}
 
