@@ -331,6 +331,89 @@
    "alt": "Dusk. A racetrack gate with a padlock on it: closed, February 28, 2025. In front of it six horses are standing around in the grass, eating. It says: Still here."
   },
   {
+   "id": "1224-1040-checkin-1",
+   "to": "2136165897786257428",
+   "who": "mhoydich",
+   "text": "checked in. you got a point for going outside.\n\nten about foursquare, then, and the years when everybody had it on their phone.",
+   "picture": "https://officenoun.xyz/punched/checkin-1.jpg",
+   "alt": "A phone on top of a street map. Checked in: the coffee place. You’re here. Hello. Went outside, plus 1. Got a coffee, plus 2. Asked about 2009, plus 7. A Noun with a mug for a head is at the bottom.",
+   "leave_out": [
+    "16650816"
+   ]
+  },
+  {
+   "id": "1224-1040-checkin-2",
+   "after": "1224-1040-checkin-1",
+   "who": "mhoydich",
+   "text": "before the app it was a text. it was called dodgeball. you sent it the name of the place you were in, and it told your friends. google bought it in 2005 and switched it off in 2009.",
+   "picture": "https://officenoun.xyz/punched/checkin-2.jpg",
+   "alt": "A round patch with a phone-headed Noun on it: Where are you, text it in. Before it was an app: you texted it where you were, and it told your friends. Three texts: corner of 2nd and A. OK, 4 people are near. Oh no."
+  },
+  {
+   "id": "1224-1040-checkin-3",
+   "after": "1224-1040-checkin-2",
+   "who": "mhoydich",
+   "text": "so one of them built it again, with somebody new. it came out on march 11, 2009, at a conference in austin, texas, in a week when everybody was trying to find out which bar everybody else was in.",
+   "picture": "https://officenoun.xyz/punched/checkin-3.jpg",
+   "alt": "A round patch with a hot dog Noun on it: Austin, Texas, March 11, 2009. So they built it again, for a week when everybody was trying to find out which bar everybody else was in. Four map pins with question marks on them."
+  },
+  {
+   "id": "1224-1040-checkin-4",
+   "after": "1224-1040-checkin-3",
+   "who": "mhoydich",
+   "text": "if you'd checked in somewhere more than anybody else, you were the mayor of it. there wasn't a salary. people went back for a second sandwich to stay in office.",
+   "picture": "https://officenoun.xyz/punched/checkin-4.jpg",
+   "alt": "A round patch with a crown Noun on it: The mayor of one sandwich. The mayor: whoever went the most. No votes, no budget, no office. People took it seriously. A green sign says: days since the mayor was thrown out, 0."
+  },
+  {
+   "id": "1224-1040-checkin-5",
+   "after": "1224-1040-checkin-4",
+   "who": "mhoydich",
+   "text": "and there were badges. you got one for turning up, and then you'd go somewhere you'd never go, on a tuesday, to get another one.\n\nthese are ours. theirs were better.",
+   "picture": "https://officenoun.xyz/punched/checkin-5.jpg",
+   "alt": "Six round patches on a cork board, each with a Noun on it. The badges. Nobody needed one. Turned up once. Is on a boat, says so. Still out on a Tuesday. Went to the dentist. Four tacos, one night. At the airport again."
+  },
+  {
+   "id": "1224-1040-checkin-6",
+   "after": "1224-1040-checkin-5",
+   "who": "mhoydich",
+   "text": "october 22, 2010. the commander of the space station checked in from up there, 220 miles above the earth, doing 17,500 miles an hour.\n\nhe got a badge, and an offer of a free scoop of astronaut ice cream.",
+   "picture": "https://officenoun.xyz/punched/checkin-6.jpg",
+   "alt": "Space, with the Earth curving along the bottom. A round patch with a flying saucer Noun on it: Checked in, 220 miles up. October 22, 2010. 17,500 miles an hour, and he stopped to check in. An ice cream cone: one free scoop, back on Earth."
+  },
+  {
+   "id": "1224-1040-checkin-7",
+   "after": "1224-1040-checkin-6",
+   "who": "mhoydich",
+   "text": "10 million people by 2011, and one of them was the president. 45 million by january 2014, and five billion check-ins between them.\n\nthat's a lot of people saying they were at the airport.",
+   "picture": "https://officenoun.xyz/punched/checkin-7.jpg",
+   "alt": "5,000,000,000 check-ins, by January 2014. About fifteen hundred colored dots on a dark blue page, bunched together like cities seen from above at night. 45 million people, and one president."
+  },
+  {
+   "id": "1224-1040-checkin-8",
+   "after": "1224-1040-checkin-7",
+   "who": "mhoydich",
+   "text": "then in may 2014 it became two apps. one was for where to eat, one was for where you are, and the second one had a new name.\n\nthey took the mayors away too. about a year later they gave them back.",
+   "picture": "https://officenoun.xyz/punched/checkin-8.jpg",
+   "alt": "A street map torn down the middle. May 2014: now it’s two apps, and no more mayors. On the left a cheese Noun: where to eat, this one. On the right a cotton candy Noun: where you are, that one. At the bottom: The mayors were back in a year."
+  },
+  {
+   "id": "1224-1040-checkin-9",
+   "after": "1224-1040-checkin-8",
+   "who": "mhoydich",
+   "text": "the one called foursquare closed on december 15, 2024. the other one's called swarm, and it still works. there are people who never stopped.\n\nin september an ad company bought all of it.",
+   "picture": "https://officenoun.xyz/punched/checkin-9.jpg",
+   "alt": "A grey street map and a round patch with a ghost Noun on it: Closed, December 15, 2024. One closed, one didn’t. The one with the name shut. The other one’s still going. An ad company bought it all in September."
+  },
+  {
+   "id": "1224-1040-checkin-10",
+   "after": "1224-1040-checkin-9",
+   "who": "mhoydich",
+   "text": "what it got right is that a place is a bit better once you've said you're there.\n\nso you're the mayor of that table. you only have to go once more than anybody else.",
+   "picture": "https://officenoun.xyz/punched/checkin-10.jpg",
+   "alt": "A crown Noun at a round wooden table by two windows, with a cup of coffee. A small folded sign says: Mayor of this table."
+  },
+  {
    "id": "1224-0955-peets-1",
    "to": "2136151878937477487",
    "who": "mhoydich",
