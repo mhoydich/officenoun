@@ -46,6 +46,9 @@ test("the faucets page tells the three chains apart, and never keeps a key", () 
   assert.doesNotMatch(wall, /location\.href\s*=\s*[^;]*\?/, "an address never goes in a link");
 });
 
+test("anybody opening the special moves the hello line along, because the page tells people they can close it", () => {
+  assert.match(special, /you can close this/); assert.equal(special.split("fetch(DOOR)").length - 1, 1); assert.match(special, /if\(!document\.hidden\)fetch\(DOOR\)\.catch\(\(\)=>\{\}\);/);
+});
 test("the special sends ethereum to our own faucet, and says the same number the faucet does", () => {
   assert.match(special, /https:\/\/pointcast\.xyz\/api\/faucet\/hello\/door/);
   assert.match(special, /250 hello/);

@@ -159,6 +159,8 @@ $('lang').onclick=()=>{L=L==='zh'?'en':'zh';ls.s({lang:L});words()};$('snd').onc
 /* open up */
 const h=decodeURIComponent(location.hash.slice(1)),o=ls.g();if(sol(h)&&!OURS.includes(h)){who=h;t0=o.a===h&&now()-o.t<432e5?o.t:now()}else if(o.a&&o.t&&now()-o.t<432e5){who=o.a;t0=o.t}
 if(!who&&eth(o.e||''))knock(o.e).then(d=>{if(d&&d.ok&&d.state!=='none'&&!eths&&!who){eths={a:o.e,state:d.state,tx:d.tx,had:d.state==='sent'};show()}});
+/* somebody may be waiting for gas to get cheap again, with this page long closed. anybody opening it moves the line along by one */
+if(!document.hidden)fetch(DOOR).catch(()=>{});
 words();try{const c=sessionStorage.getItem('address');if(c&&!who&&!eths){sessionStorage.removeItem('address');$('a').value=c.slice(0,200);check()}}catch(e){}
 office().catch(()=>list()).then(look);
 fetch('/counter/counter.json').then(r=>r.json()).then(d=>{served=d.served|0;list()}).catch(()=>{}); /* the wallet's own history gets long; the counter keeps the real number */
