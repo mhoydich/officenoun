@@ -144,13 +144,68 @@ export default [
   { at: "01:12", reel: 103, on: "2026-12-24" },
   { at: "01:18", reel: 107, on: "2026-12-24" },
   { at: "01:24", reel: 103, on: "2026-12-24" },
-  { at: "01:30", reel: 9, on: "2026-12-24" }, /* the art hour, until manila is ready */
+  { at: "01:30", reel: 108, on: "2026-12-24" }, /* manila: 197 seconds in */
+  { at: "01:36", reel: 101, on: "2026-12-24" },
+  { at: "01:42", reel: 109, on: "2026-12-24" }, /* hong kong: 224 seconds in */
+  { at: "01:48", reel: 101, on: "2026-12-24" },
+  { at: "01:54", reel: 103, on: "2026-12-24" },
+  { at: "02:00", reel: 107, on: "2026-12-24" },
+  { at: "02:06", reel: 101, on: "2026-12-24" },
+  { at: "02:12", reel: 103, on: "2026-12-24" },
+  { at: "02:18", reel: 101, on: "2026-12-24" }, /* hanoi goes here (110) */
+  { at: "02:24", reel: 103, on: "2026-12-24" },
+  { at: "02:30", reel: 101, on: "2026-12-24" },
+  { at: "02:36", reel: 107, on: "2026-12-24" },
+  { at: "02:42", reel: 103, on: "2026-12-24" },
+  { at: "02:48", reel: 101, on: "2026-12-24" },
+  { at: "02:54", reel: 103, on: "2026-12-24" }, /* bangkok goes here (111) */
+  { at: "03:00", reel: 101, on: "2026-12-24" },
+  { at: "03:06", reel: 103, on: "2026-12-24" },
+  { at: "03:12", reel: 107, on: "2026-12-24" },
+  { at: "03:18", reel: 101, on: "2026-12-24" },
+  { at: "03:24", reel: 112, on: "2026-12-24" }, /* kolkata: 265 seconds in */
+  { at: "03:30", reel: 103, on: "2026-12-24" },
+  { at: "03:36", reel: 101, on: "2026-12-24" },
+  { at: "03:42", reel: 9, on: "2026-12-24" }, /* the art hour, while the train is out over the bay */
+  { at: "04:24", reel: 101, on: "2026-12-24" },
+  { at: "04:30", reel: 103, on: "2026-12-24" },
+  { at: "04:36", reel: 113, on: "2026-12-24" }, /* mumbai: 75 seconds in */
+  { at: "04:42", reel: 101, on: "2026-12-24" },
+  { at: "04:48", reel: 107, on: "2026-12-24" },
+  { at: "04:54", reel: 103, on: "2026-12-24" },
   ...turns("05:00", 12, EVERYBODY, "2026-12-24"), /* everybody gets fifteen seconds, at nine in the evening in beijing */
   { at: "06:12", reel: 9, on: "2026-12-24" }, /* the art hour */
+  { at: "06:24", reel: 101, on: "2026-12-24" },
+  { at: "06:30", reel: 103, on: "2026-12-24" },
+  { at: "06:36", reel: 114, on: "2026-12-24" }, /* istanbul: 247 seconds in */
+  { at: "06:42", reel: 101, on: "2026-12-24" },
+  { at: "06:48", reel: 107, on: "2026-12-24" }, /* new york is having coffee */
+  { at: "06:54", reel: 103, on: "2026-12-24" },
+  { at: "07:00", reel: 101, on: "2026-12-24" },
+  { at: "07:06", reel: 115, on: "2026-12-24" }, /* athens: 256 seconds in */
+  { at: "07:12", reel: 103, on: "2026-12-24" },
+  { at: "07:18", reel: 107, on: "2026-12-24" },
+  { at: "07:24", reel: 9, on: "2026-12-24" }, /* the art hour */
+  { at: "07:42", reel: 101, on: "2026-12-24" },
+  { at: "07:48", reel: 103, on: "2026-12-24" },
+  { at: "07:54", reel: 116, on: "2026-12-24" }, /* paris: 207 seconds in */
+  { at: "08:00", reel: 101, on: "2026-12-24" },
+  { at: "08:06", reel: 107, on: "2026-12-24" },
+  { at: "08:12", reel: 9, on: "2026-12-24" }, /* the art hour */
+  { at: "09:06", reel: 101, on: "2026-12-24" },
+  { at: "09:12", reel: 103, on: "2026-12-24" },
+  { at: "09:18", reel: 101, on: "2026-12-24" }, /* lisbon goes here (117) */
+  { at: "09:24", reel: 107, on: "2026-12-24" },
+  { at: "09:30", reel: 9, on: "2026-12-24" }, /* the art hour */
   ...turns("10:00", 12, EVERYBODY, "2026-12-24"),
   { at: "11:12", reel: 9, on: "2026-12-24" },
-  ...turns("13:00", 12, EVERYBODY, "2026-12-24"),
-  { at: "14:12", reel: 9, on: "2026-12-24" },
+  ...turns("13:00", 4, EVERYBODY, "2026-12-24"),
+  { at: "13:24", reel: 101, on: "2026-12-24" },
+  { at: "13:30", reel: 107, on: "2026-12-24" }, /* new york goes here (118) */
+  { at: "13:36", reel: 103, on: "2026-12-24" },
+  { at: "13:42", reel: 107, on: "2026-12-24" },
+  ...turns("13:48", 8, EVERYBODY.slice(4), "2026-12-24"),
+  { at: "14:36", reel: 9, on: "2026-12-24" },
   ...turns("16:00", 80, FIRE, "2026-12-24"), /* the fire's on, all night */
   ...turns("00:00", 240, FIRE25, "2026-12-25"), /* and all christmas day */
 ];

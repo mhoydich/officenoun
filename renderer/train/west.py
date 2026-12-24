@@ -1,7 +1,7 @@
 """the western half of the line: kolkata, mumbai, istanbul, athens, paris, lisbon, new york. cities.py picks WEST up.
    news checked on dec 24: weather from open-meteo, the moon from forbes (23 dec), kolkata fog from hindustan times. the poems are old enough to belong to everybody; the english is ours."""
 from art import *
-from cities import DUSK, MUG, NIG
+from cities import DUSK, MUG, NIG, TC
 
 MW, NW_ = 5200, 4800
 foff = lambda stop: int((stop - 11) * 7)                      # where the window is, in each strip, while we stand at this stop
@@ -479,3 +479,303 @@ WEST['newyork'] = stop(
                tune=[(67, 1), (70, 1), (74, 2), (72, 1), (70, 1), (67, 2), (65, 1), (67, 1), (70, 1), (72, 1), (74, 4), (77, 2), (74, 1), (72, 1), (70, 2), (67, 2), (69, 1), (70, 1), (69, 1), (65, 1), (67, 4), (None, 4)],
                chords=[(43, 53, 58), (48, 55, 64), (41, 52, 57), (46, 53, 62)], song=[(62, 3), (67, 2), (70, 4), (72, 2), (74, 5), (70, 2), (72, 2), (74, 3), (77, 4), (74, 3), (72, 2), (70, 3), (67, 2), (65, 2), (67, 8)],
                bell=(82., 13.), door=[(79, 0), (75, .42)], leave=[(67, .3), (70, .3), (74, .3), (79, .6), (77, .3), (74, .3), (75, .3), (74, .3), (72, .6), (70, .3), (65, .3), (67, 1.2)]))
+
+
+# ---------------------------------------------------------------- tonight's four: manila, hong kong, hanoi, bangkok
+def parol(x, y, r, c, core='#fff6cf', tails=True):
+    """a star lantern, lit: the glow, the ring, the five points, two paper tails"""
+    pts = ' '.join(f'{x + (r if i % 2 == 0 else r * .44) * math.sin(i * math.pi / 5):.1f},{y - (r if i % 2 == 0 else r * .44) * math.cos(i * math.pi / 5):.1f}' for i in range(10))
+    o = C_(x, y, r * 1.5, c, 'opacity=".22"') + L(f'M{x - r * 1.12:.0f} {y}a{r * 1.12:.0f} {r * 1.12:.0f} 0 1 0 {r * 2.24:.0f} 0a{r * 1.12:.0f} {r * 1.12:.0f} 0 1 0 {-r * 2.24:.0f} 0', c, max(1.5, r * .09)) + f'<polygon points="{pts}" fill="{c}"/>' + C_(x, y, r * .3, core)
+    if tails: o += ''.join(L(f'M{x + d * r * .66:.0f} {y + r * .9:.0f}q{d * r * .3:.0f} {r * .4:.0f} {d * r * .1:.0f} {r * .95:.0f}', c, max(2, r * .16)) for d in (-1, 1))
+    return o
+
+
+PC = ('#ffd34d', '#ff6f61', '#5fd0c0', '#fff2b0', '#ff9ec4')
+
+
+def garland(x0, x1, y, seed, step=92, r=12):
+    o = ''
+    for i, x in enumerate(range(x0, x1, step)): o += L(f'M{x} {y - 12}q{step / 2} 16 {step} 0', '#2a2444', 1.5) + parol(x + step / 2, y + 6, r, PC[(i + seed) % len(PC)], tails=False)
+    return o
+
+
+def jeepney(x, y, s, body, stripe):
+    o = P('M-96 -10V-50Q-96 -58 -86 -58H44V-10Z', body) + P('M44 -38H84Q96 -36 96 -24V-10H44Z', body) + P('M44 -58L58 -36H44Z', body) + R(-100, -66, 150, 9, '#e8e4da') + ''.join(R(-88 + i * 26, -50, 19, 18, '#ffe7a6') for i in range(5)) + R(-96, -28, 140, 6, stripe) + R(-96, -19, 140, 4, '#fff3d0') + R(44, -27, 50, 5, stripe) + R(88, -34, 8, 24, '#d9dde4') + C_(95, -20, 4, '#fff6cf') + C_(-62, -6, 13, '#17142a') + C_(-62, -6, 5, '#c9c4d0') + C_(62, -6, 13, '#17142a') + C_(62, -6, 5, '#c9c4d0')
+    return G(x, y, s, o)
+
+
+def bangka(x, y, s, hull, stripe):
+    o = L('M-92 8H96', '#3a2f3f', 4) + L('M-60 -6L-70 8M50 -6L60 8M-20 -6L-24 8', '#3a2f3f', 3) + P('M-96 -20Q-40 0 40 -4Q80 -8 104 -28L86 2Q20 14 -76 2Z', hull) + P('M-80 -12Q0 2 90 -16L87 -11Q0 8 -76 -7Z', stripe) + L('M8 -4V-58', hull, 3) + P('M10 -56L44 -44L10 -30Z', stripe) + R(-34, -20, 30, 14, hull) + L('M-80 18h90M20 22h60', '#ffd2a4', 3, 'opacity=".4"')
+    return G(x, y, s, o)
+
+
+def man_far(w, h):
+    s = 60; a = foff(s); o = ridge(w, HZ + 6, 34, 111, '#6a5c98', '#c08a9a', h) + river(w, h, '#46477f', '#ffbd84', 112, 560)
+    o += blocks(a + 700, a + 1250, HZ + 3, 14, 62, 113, '#4a4a80', '#ffd48a', (16, 40), chance=.45) + blocks(a + 1500, w, HZ + 3, 12, 56, 114, '#4a4a80', '#ffd48a', (16, 44), chance=.35) + blocks(0, a - 120, HZ + 3, 12, 50, 115, '#4a4a80', '#ffd48a', (16, 40), chance=.35)
+    o += P(f'M{a + 390} {HZ + 6}C{a + 470} {HZ - 2} {a + 505} {HZ - 24} {a + 540} {HZ - 22}C{a + 590} {HZ - 24} {a + 640} {HZ - 4} {a + 730} {HZ + 6}Z', '#5a4c88')                   # the mountains over the bay: the sun goes behind them
+    deck = 281; o += R(a - 90, deck, 520, 9, '#2c2650') + ''.join(R(u, deck + 8, 6, 26, '#2c2650') for u in range(a - 80, a + 430, 34)) + L(f'M{a - 90} {deck - 12}H{a + 430}', '#2c2650', 3) + ''.join(L(f'M{u} {deck}V{deck - 26}', '#2c2650', 3) + C_(u, deck - 29, 5, '#ffe2a0') + L(f'M{u} {deck - 24}h22v5', '#2c2650', 2) + parol(u + 22, deck - 9, 12, PC[((u - a) // 84) % 5]) for u in range(a - 40, a + 390, 84)) + R(a + 386, deck - 34, 40, 34, '#2c2650') + P(f'M{a + 378} {deck - 34}L{a + 406} {deck - 56}L{a + 434} {deck - 34}Z', '#2c2650') + R(a + 396, deck - 24, 20, 14, '#ffd48a')
+    return o
+
+
+def man_mid(w, h):
+    s = 60; dk = '#1f1a44'
+    def thing(x, r):
+        k = r.random()
+        if k < .35: return palms(x, x + 200, HZ + 46, r.randint(0, 999), dk, 110, 170, (80, 120)) + L(f'M{x} 150q110 40 220 0', dk, 1.5) + ''.join(parol(x + 40 + i * 70, 176 + (i == 1) * 12, 19, PC[r.randrange(5)]) for i in range(3))
+        if k < .6: return jeepney(x + 100, 332, 1.1, r.choice(['#c9473d', '#2f7fa8', '#d59a2a']), '#f2b61f')
+        if k < .8: return bangka(x + 110, 314, .9, dk, r.choice(['#e0603f', '#4fb7a8', '#f2b61f']))
+        return blocks(x, x + 180, HZ + 12, 30, 76, r.randint(0, 999), '#2d2a5e', '#ffd48a', chance=.55) + parol(x + 60, HZ - 50, 17, PC[r.randrange(5)])
+    o = elsewhere(s, 116, thing, (270, 430))
+    o += at(s, 6, lambda x: palms(x, x + 60, 302, 4, dk, 150, 175, (70, 90))) + at(s, 26, lambda x: parol(x, 196, 25, '#ffd34d'))
+    o += at(s, 90, lambda x: bangka(x, 290, .66, dk, '#4fb7a8')) + at(s, 330, lambda x: bangka(x, 291, .82, dk, '#e0603f')) + ''.join(at(s, px, lambda x: L(f'M{x} {py - 34}v16', dk, 1.5) + parol(x, py, pr, pc)) for px, py, pr, pc in ((148, 214, 17, '#ff9ec4'), (232, 238, 14, '#5fd0c0'), (430, 222, 20, '#ffd34d'), (330, 196, 12, '#fff2b0'))) + at(s, -20, lambda x: L(f'M{x} 180q130 50 240 6q110 46 230 -10', dk, 1.5))
+    o += at(s, 662, lambda x: palms(x, x + 40, 302, 7, dk, 140, 160, (60, 80))) + at(s, 668, lambda x: parol(x, 214, 27, '#ff6f61'))
+    o += at(s, 790, lambda x: jeepney(x, 290, .92, '#c9473d', '#f2b61f') + parol(x - 30, 214, 15, '#ffd34d', tails=False)) + at(s, 1000, lambda x: jeepney(x, 290, .86, '#2f7fa8', '#ff6f61') + parol(x - 30, 219, 14, '#ff9ec4', tails=False)) + at(s, 1180, lambda x: palms(x, x + 40, 302, 9, dk, 160, 180, (60, 80)))
+    return o
+
+
+def man_near(w, h): return railing(w, h, '#171336', 56, 352) + ''.join(lamppost(x, h, '#171336', top=236) + parol(x + 34, 244, 20, PC[i % 5]) + L(f'M{x} 228h34', '#171336', 4) for i, x in enumerate(range(360, w - 80, 620)))
+
+
+def tower(x, base, w, hh, c, seed, lit='#ffd48a'):
+    r = random.Random(seed); o = R(x, base - hh, w, hh, hexmix(c, '#000000', r.random() * .2))
+    for j in range(base - hh + 6, base - 6, 9):
+        for i in range(x + 3, x + w - 5, 7):
+            if r.random() < .34: o += R(i, j, 3, 4, r.choice([lit, lit, '#bfe6ff', '#fff6df']))
+    return o
+
+
+def hillcity(x0, x1, peak, base, seed, c, hill):
+    """a steep dark hill with towers standing all the way up it"""
+    r = random.Random(seed); wd = x1 - x0
+    o = P(f'M{x0 - 60} {base}C{x0 + wd * .14} {base - 40} {x0 + wd * .26} {peak + 8} {x0 + wd * .46} {peak}C{x0 + wd * .64} {peak + 4} {x0 + wd * .74} {base - 96} {x0 + wd * .86} {base - 56}L{x1} {base}Z', hill)
+    top = lambda u: peak + abs((u - x0) / wd - .46) * 300
+    for row in (.98, .74, .5, .26, 0):
+        u = x0 + r.randint(0, 14)
+        while u < x1 - 40:
+            tw = r.randint(14, 24); b = int(base - (base - top(u)) * row * .82); o += tower(u, b, tw, r.randint(20, 46) if row else r.randint(34, 96), c, r.randint(0, 9999)); u += tw + r.randint(3, 16)
+    return o
+
+
+def hk_far(w, h):
+    s = 80; a = foff(s); o = ridge(w, HZ + 4, 22, 121, '#4c5590', '#8c7398', h) + river(w, h, '#33427a', '#ffb98a', 122, 560)
+    o += hillcity(a - 90, a + 450, 118, HZ + 2, 123, '#2b3264', '#3c3f70') + hillcity(a + 640, a + 1300, 96, HZ + 2, 124, '#2b3264', '#3c3f70') + hillcity(a + 1560, a + 2400, 130, HZ + 2, 125, '#333a6c', '#454878') + hillcity(0, max(100, a - 260), 140, HZ + 2, 126, '#333a6c', '#454878')
+    return o
+
+
+def neon(x, y, kind, c):
+    g = R(x - 4, y - 4, 40, 70, c, 'opacity=".2" rx="8"') + R(x, y, 32, 62, '#141230', f'rx="5" stroke="{c}" stroke-width="3"')
+    if kind == 0: g += C_(x + 16, y + 18, 8, 'none', f'stroke="{c}" stroke-width="3"') + L(f'M{x + 8} {y + 40}h16M{x + 10} {y + 50}h12', c, 3)
+    elif kind == 1: g += L(f'M{x + 8} {y + 14}q8 -8 16 0t0 14t-16 14t16 10', c, 3)
+    else: g += P(f'M{x + 16} {y + 8}l4 10h10l-8 6l3 10l-9 -6l-9 6l3 -10l-8 -6h10Z', c) + L(f'M{x + 8} {y + 46}h16', c, 3)
+    return g
+
+
+def hk_mid(w, h):
+    s = 80; dk = '#1a1a40'; SAIL = '#c4432f'
+    star = lambda x, y, z: ferry(x, y, z, '#2c6e4c', '#efe9d6', '#ffb24a', '#2c6e4c')
+    def thing(x, r):
+        k = r.random()
+        if k < .3: return star(x + 100, 316, .85)
+        if k < .5: return junk(x + 90, 318, 1.15, dk, SAIL)
+        o = blocks(x, x + 190, HZ + 16, 50, 130, r.randint(0, 999), '#232558', '#ffd48a', chance=.55)
+        return o + ''.join(neon(x + 24 + i * 62, HZ - 70 + r.randint(-30, 14), r.randrange(3), r.choice(['#ff5fa2', '#4fe0e0', '#ffcf4d', '#7dff9a'])) for i in range(r.randint(1, 3)))
+    o = elsewhere(s, 127, thing, (260, 420))
+    o += at(s, 40, lambda x: junk(x, 298, .95, dk, SAIL)) + at(s, 250, lambda x: star(x, 296, .88)) + at(s, 430, lambda x: junk(x, 290, .45, dk, SAIL)) + at(s, 700, lambda x: junk(x, 299, .72, dk, SAIL))
+    o += at(s, 800, lambda x: blocks(x, x + 420, 306, 40, 70, 128, '#232558', '#ffd48a', (50, 90), chance=.55)) + at(s, 850, lambda x: neon(x, 232, 0, '#ff5fa2') + neon(x + 116, 224, 2, '#ffcf4d') + neon(x + 250, 236, 1, '#4fe0e0'))
+    return o
+
+
+def laundry(x, y, seed, n=5):
+    r = random.Random(seed); o = L(f'M{x - 14} {y - 4}L{x + n * 40 + 14} {y + 8}', '#b58a4a', 6) + ''.join(L(f'M{x + k} {y - 9 + k * .045:.0f}v10', '#7a5a30', 3) for k in range(20, n * 40, 66))
+    for i in range(n):
+        u = x + i * 40; v = y + i * 12 // n; c = r.choice(['#e8e2d4', '#c9554a', '#5a86b8', '#e0b04f', '#8fae8a'])
+        if r.random() < .55: o += P(f'M{u + 4} {v}h28l10 12l-8 7l-4 -5v30h-24v-30l-4 5l-8 -7Z', c)
+        else: o += R(u + 4, v, 28, r.randint(36, 54), c) + R(u + 4, v + 6, 28, 4, '#fff6e8')
+    return o
+
+
+def hk_near(w, h):
+    q = int((80 - 11) * 250) % NW_
+    o = railing(w, h, '#12102c', 48, 352)
+    for i, dx in enumerate((-110, 1280, 1900, 2560, 3300, 4050)):
+        x = (q + dx) % NW_; o += laundry(x, 66 + (i % 3) * 22, 130 + i) + L(f'M{x - 14} {62 + (i % 3) * 22}V{h}', '#12102c', 6)
+    return o
+
+
+def longtail(x, y, s, hull, seed=0):
+    r = random.Random(seed)
+    o = P('M-86 -12Q-20 4 60 -4Q86 -10 104 -46L112 -44Q100 -4 66 8H-66Z', hull) + ''.join(L(f'M{102 - i * 3} {-38 + i * 8}q14 {4 + i * 3} {6 + i * 2} {22}', c, 3.5) for i, c in enumerate(('#ff5fa2', '#ffcf4d', '#4fe0b0'))) + L('M-50 -34H40', '#e9d3a5', 5) + L('M-44 -34V-8M34 -34V-6', hull, 3) + R(-86, -24, 22, 14, hull) + L('M-78 -20L-150 6', hull, 5) + C_(-64, -34, 7, hull) + L('M-64 -28V-12', hull, 6) + L('M-150 12h-30M-100 16h130', '#ffe0b0', 3, 'opacity=".45"')
+    return G(x, y, s, o)
+
+
+def prang(x, base, hh, c, lit):
+    o = ''
+    for i in range(6): o += R(x - hh * (.26 - .03 * i), base - hh * (.1 * (i + 1)), hh * (.52 - .06 * i), hh * .1 + 1, c) + R(x - hh * (.26 - .03 * i) - 2, base - hh * (.1 * (i + 1)), hh * (.52 - .06 * i) + 4, 2.5, lit)
+    return o + P(f'M{x - hh * .09:.0f} {base - hh * .6:.0f}Q{x - hh * .08:.0f} {base - hh * .86:.0f} {x} {base - hh * .9:.0f}Q{x + hh * .08:.0f} {base - hh * .86:.0f} {x + hh * .09:.0f} {base - hh * .6:.0f}Z', c) + L(f'M{x} {base - hh * .9:.0f}V{base - hh:.0f}', c, 3)
+
+
+def bkk_far(w, h):
+    s = 56; a = foff(s); o = ridge(w, HZ + 4, 12, 131, '#6d5684', '#b07c7c', h) + river(w, h, '#6e4c58', '#ffbc6e', 132, 620)
+    o += blocks(a - 80, a + 420, HZ + 3, 10, 30, 133, '#554478', '#ffd48a', (18, 40), chance=.3) + prang(a + 150, HZ - 6, 150, '#45366a', '#ffd48a') + ''.join(prang(a + 150 + d, HZ - 4, 70, '#4b3c70', '#ffd48a') for d in (-66, 66)) + chedi(a + 340, HZ - 4, 128, '#4b3c70', '#ffd48a') + chedi(a + 34, HZ, 84, '#554478', '#ffd48a')
+    for u in (290, 392): o += P(f'M{a + u - 40} {HZ - 6}L{a + u} {HZ - 44}L{a + u + 40} {HZ - 6}Z', '#45366a') + L(f'M{a + u} {HZ - 44}q-4 -12 4 -20M{a + u - 40} {HZ - 6}l-10 -10M{a + u + 40} {HZ - 6}l10 -10', '#45366a', 3)
+    o += blocks(a + 660, a + 1400, HZ + 3, 30, 150, 134, '#4d4376', '#ffd48a', (22, 46), chance=.35) + blocks(a + 1500, w, HZ + 3, 20, 120, 135, '#4d4376', '#ffd48a', (22, 50), chance=.3) + chedi(a + 2000, HZ, 110, '#45366a', '#ffd48a')
+    return o
+
+
+def stilt(x, base, wd, wall, roof):
+    return ''.join(L(f'M{u} {base}v26', '#2a1c34', 5) for u in range(int(x + 8), int(x + wd), 28)) + R(x, base - 40, wd, 42, wall) + P(f'M{x - 14} {base - 38}L{x + wd * .3} {base - 76}H{x + wd * .7}L{x + wd + 14} {base - 38}Z', roof) + ''.join(R(x + 12 + i * 34, base - 28, 16, 20, '#ffd48a') for i in range(int((wd - 12) // 34)))
+
+
+def bkk_mid(w, h):
+    s = 56; dk = '#2a1c38'
+    def thing(x, r):
+        k = r.random()
+        if k < .4: return longtail(x + 130, 322 + r.randint(-6, 14), .9, dk, x)
+        if k < .75: return stilt(x, HZ + 12, 150, '#4a3458', '#8a4a42') + palms(x + 160, x + 220, HZ + 30, r.randint(0, 999), dk, 90, 130, (60, 80))
+        return trees(x, x + 200, HZ + 20, r.randint(0, 999), dk, 30, 66, (24, 46))
+    o = elsewhere(s, 136, thing, (260, 430))
+    o += at(s, -20, lambda x: stilt(x, 270, 156, '#4a3458', '#8a4a42')) + at(s, 70, lambda x: cat(x, 196, .9, '#17101f'))
+    o += at(s, 270, lambda x: longtail(x, 291, .8, dk, 5)) + at(s, 800, lambda x: longtail(x, 296, .66, dk, 9)) + at(s, 920, lambda x: stilt(x, 276, 190, '#4a3458', '#9a5640')) + at(s, 1140, lambda x: palms(x, x + 50, 302, 12, dk, 150, 170, (60, 80)))
+    return o
+
+
+def knot(x, h, seed, pole='#1b1228'):
+    r = random.Random(seed); o = L(f'M{x} {h}V84', pole, 9) + L(f'M{x - 22} 98h44M{x - 18} 116h36', pole, 4)
+    for _ in range(16):
+        u, v = x + r.randint(-16, 16), r.randint(100, 148); o += L(f'M{u} {v}c{r.randint(-46, 46)} {r.randint(-22, 34)} {r.randint(-46, 46)} {r.randint(-22, 34)} {r.randint(-18, 18)} {r.randint(-12, 22)}', pole, 1.6)
+    return o
+
+
+def bkk_near(w, h):
+    q = int((56 - 11) * 250) % NW_
+    o = R(0, 42, w, 15, '#3d3150') + R(0, 55, w, 3, '#1b1228')                                                                  # the skytrain's beam, keeping pace
+    o += ''.join(R((q + d) % NW_, 56, 40, h, '#3d3150') + R((q + d) % NW_ - 14, 56, 68, 12, '#3d3150') for d in (905, 2300, 3700))
+    poles = [(q + d) % NW_ for d in (18, 700, 1500, 2100, 3000, 3600, 4300)]
+    for i, x in enumerate(sorted(poles)):
+        nx = sorted(poles)[(i + 1) % len(poles)]; nx = nx if nx > x else nx + NW_
+        o += ''.join(L(f'M{x} {96 + k * 9}Q{(x + nx) / 2} {120 + k * 17} {nx} {98 + k * 8}', '#1b1228', 1.4) for k in range(4)) + knot(x, h, 140 + i)
+    return o + railing(w, h, '#1b1228', 52, 354)
+
+
+# ---------------------------------------------------------------- their entries
+SN = lambda rows: [tuple(r) for r in rows]
+
+WEST['manila'] = stop(
+    name='Maynila', en='Manila', font="J", sunset='17:33', at='01:30', pt='01:33:17', zone='Asia/Manila', lat=14.60, lon=120.98, stop=60., go=214., ad=240.,
+    sign=('', 'Maynila', 'Noche Buena'), signen=('', 'Manila', 'midnight dinner'), band='#f2b61f', sun=540,
+    plat=garland(300, 990, 50, 0, 92, 15) + '<text x="1023" y="221" font-size="15" font-weight="700" fill="#191b26">Setyembre</text><text x="1023" y="238" font-size="11" font-weight="500" fill="#191b26">september</text>',
+    led=['Susunod na istasyon: Maynila   next stop, Manila', 'Huling biyahe ng LRT-1 ngayon: alas-8 at alas-8:15, para makauwi rin sila   LRT-1 stops at 8 and 8:15 tonight, so its people can get home too', 'Libre ang sakay sa LRT-1 bukas, araw ng Pasko   LRT-1 is free to ride on christmas day', 'Hanggang 35 degrees ngayon. Pasko pa rin   up to 35 degrees today. still christmas', 'Kagabi ang pinakamalaking kabilugan ng buwan mula 2018. Bilog pa rin ngayon   last night was the biggest full moon since 2018. still nearly round', 'Ang bibingka ay mainit pa   the bibingka is still warm'],
+    far=man_far, mid=man_mid, near=man_near,
+    crew=[MUG, NIG, ('orange', 'basketball', 'square-black'), ('darkpink', 'star-sparkles', 'square-yellow-saturated')],
+    lines=[(8, 1, 'Maynila na.', 'this is Manila.'), (16, 0, 'Setyembre pa lang, Pasko na rito.', "it's been christmas here since september."), (26, 1, 'Tama lang pala ang dating natin.', "then we're right on time."),
+           (92, 2, 'Kumpleto na ba? Kulang pa kami ng isa.', "is that everybody? we're one player short."), (99, 0, 'Hindi ako tumatalon.', "i don't jump."), (106, 3, 'Pasensya na, ako yung parol.', "sorry, i'm the lantern."), (113, 1, 'Ang liwanag mo naman.', "you're very bright."), (120, 3, 'Hanggang Enero lang.', 'only until january.'), (127, 2, 'Alas-otso ang huling tren ngayon, para makauwi rin ang mga taga-tren.', "last train's at eight tonight, so the train people get home too."),
+           (218, 0, 'Lumingon ka na ba?', 'have you looked back?'), (227, 1, 'Nakaharap ako sa unahan.', "i'm sitting facing forward."),
+           (280, 2, 'Ang lambot ng katawan ng palaka.', "that frog's flexible."), (290, 3, 'Walang trapik sa kanila.', "there's no traffic where he lives."), (300, 2, 'Saan na ang sunod?', 'where next?'), (336, 0, 'Hong Kong. Sampung minuto na lang.', 'Hong Kong. ten more minutes.')],
+    poem=dict(at=140, vert=0, cols=['Ang hindi marunong lumingon', 'sa pinanggalingan', 'ay hindi makararating', 'sa paroroonan.'], font="'Cormorant Garamond'", size=36, y=66, lead=1.0, who='bayan', year='', en=["if you don't know how to look back", 'at where you came from,', "you won't get to", "where you're going."], by='a filipino proverb'),
+    yoga=('Walumpu’t apat na posisyon. Isang palaka.', 'Ipapakita niya kung paano.', 'Libre. Puwedeng magsimula nang nakaupo.'),
+    music=dict(voice='guitar', low='guitar', songvoice='one', beat=.4, bar=3, vol=.17, echo=True,
+               tune=[(74, 1), (78, 1), (81, 1), (83, 2), (81, 1), (78, 3), (76, 1), (78, 1), (79, 1), (76, 3), (73, 1), (76, 1), (79, 1), (81, 2), (79, 1), (78, 1), (74, 1), (69, 1), (74, 3), (78, 2), (81, 1), (86, 3), (85, 1), (83, 1), (81, 1), (79, 2), (76, 1), (74, 6), (None, 3)],
+               chords=[(50, 57, 66), (50, 57, 66), (45, 55, 61), (45, 55, 61), (45, 55, 61), (50, 57, 66), (43, 50, 59), (50, 57, 66)], song=[(62, 3), (66, 2), (69, 4), (71, 2), (69, 5), (67, 3), (64, 4), (66, 2), (67, 3), (69, 4), (74, 3), (71, 2), (69, 2), (64, 2), (62, 7)],
+               bell=(104., 10.), door=[(81, 0), (78, .42)], leave=[(74, .3), (78, .3), (81, .3), (86, .6), (85, .3), (83, .3), (81, .3), (79, .3), (78, .6), (76, .3), (73, .3), (74, 1.2)]))
+
+WEST['hongkong'] = stop(
+    name='香港', en='Hong Kong', font=TC, sunset='17:45', at='01:42', pt='01:45:44', zone='Asia/Hong_Kong', lat=22.30, lon=114.17, stop=80., go=238., ad=262.,
+    sign=('返工', '香港', '食飯'), signen=('work', 'Hong Kong', 'dinner'), band='#8f2f3f', sun=540,
+    led=['下一站 香港   next stop, Hong Kong', '今日最高23度，冇雨   23 degrees at most today, and no rain', '尋晚係2018年之後最大嘅滿月，今晚仲好圓   last night was the biggest full moon since 2018. still nearly round', '五點四十五分日落   the sun sets at 5:45', '蛋撻趁熱食   eat the egg tart while it is warm', '請勿靠近車門   please stand clear of the doors'],
+    far=hk_far, mid=hk_mid, near=hk_near,
+    crew=[MUG, NIG, ('yellow', 'pie', 'square-black'), ('teal', 'ducky', 'square-red')],
+    lines=[(8, 1, '香港喺邊度？', "where's Hong Kong?"), (16, 0, '喺上面。', 'up there.'), (24, 1, '啲樓好高呀。', 'the buildings are tall.'), (34, 0, '冇位坐，咪企喺度囉。', "there's no room to sit, so they stand."), (58, 0, '請企穩，緊握扶手。', 'please hold the handrail.'), (66, 1, '你都冇手。', "you don't have hands."), (73, 0, '我有耳。', 'i have an ear.'),
+           (112, 2, '唔該借借，熱㗎。', 'excuse me, coming through, hot.'), (119, 1, '啱啱出爐？', 'fresh out of the oven?'), (125, 2, '啱啱收工。', 'fresh out of work.'), (131, 3, '我其實唔使搭車。', "i don't really need a train."), (138, 0, '點解？', 'why not?'), (144, 3, '我識游水。', 'i can swim.'),
+           (206, 2, '夕陽無限好。', 'the setting sun is endlessly fine.'), (213, 1, '就嚟食得飯喇。', "and it's nearly dinner."), (243, 0, '下一站河內，三十五分鐘。', 'next, Hanoi. thirty-five minutes.'),
+           (302, 3, '隻青蛙啲筋骨好鬼軟。', 'that frog is ridiculously bendy.'), (312, 2, '佢冇樓供。', 'he has no mortgage.')],
+    poem=dict(at=150, x=330, cols=['向晚意不適', '驅車登古原', '夕陽無限好', '只是近黃昏'], font="'LXGW WenKai TC'", size=44, who='李商隱', year='800s', en=['toward evening, out of sorts,', 'i drove up to the old plain.', 'the setting sun is endlessly fine.', "it's only that it's nearly night."], by='li shangyin, 800s'),
+    yoga=('八十四個姿勢。一隻青蛙。', '佢會做俾你睇。', '免費。坐住開始都得。'),
+    music=dict(voice='box', low='guitar', songvoice='bowed', beat=.48, vol=.14, echo=True,
+               tune=[(79, 1), (81, 1), (84, 2), (86, 1), (84, 1), (81, 2), (79, 1), (76, 1), (79, 1), (81, 1), (79, 4), (76, 1), (79, 1), (81, 2), (84, 1), (88, 1), (86, 2), (84, 1), (81, 1), (79, 1), (76, 1), (72, 4), (None, 4)],
+               chords=[(48, 55, 64), (45, 52, 60), (41, 48, 57), (43, 50, 62)], song=[(64, 3), (67, 2), (69, 4), (72, 3), (74, 2), (76, 5), (74, 2), (72, 3), (69, 3), (67, 2), (69, 2), (72, 4), (69, 2), (67, 3), (64, 2), (60, 7)],
+               bell=(96., 11.), door=[(84, 0), (79, .42)], leave=[(72, .3), (76, .3), (79, .3), (84, .6), (86, .3), (84, .3), (81, .3), (79, .3), (76, .6), (79, .3), (74, .3), (72, 1.2)]))
+
+
+VN = "'Be Vietnam Pro'"
+
+
+def nhaong(x, base, hh, wd, seed):
+    """a tube house: narrow, yellow, tall, a shutter and a balcony to each floor, plants"""
+    r = random.Random(seed); wall = r.choice(['#e0a83c', '#d9973a', '#e8bc55', '#c98a3c', '#dcae5c']); o = R(x, base - hh, wd, hh + 70, wall) + R(x - 3, base - hh - 7, wd + 6, 9, '#8a4a34') + R(x + wd - 5, base - hh, 5, hh + 70, '#a4672c')
+    for j in range(int(base - hh + 14), int(base - 20), 56):
+        lit = r.random() < .65; o += R(x + wd * .2, j, wd * .6, 30, '#ffdc8a' if lit else '#3d6a5c') + ''.join(R(x + wd * .2 + k, j, 2.5, 30, '#2f5a50') for k in (wd * .02, wd * .29, wd * .56)) + R(x + wd * .1, j + 30, wd * .8, 5, '#6a3c2c') + L(f'M{x + wd * .12} {j + 18}H{x + wd * .88}', '#3a2430', 2) + ''.join(L(f'M{u:.0f} {j + 18}v13', '#3a2430', 1.5) for u in (x + wd * (.12 + .095 * k) for k in range(9)))
+        if r.random() < .7: u = x + wd * r.choice([.16, .74]); o += R(u, j + 22, 11, 9, '#b9553c') + ''.join(C_(u + dx, j + 18 + dy, 6, '#2f6a44') for dx, dy in ((1, 0), (9, -3), (6, 4))) + (L(f'M{u + 8} {j + 30}q6 14 -2 24', '#2f6a44', 2.5) if r.random() < .5 else '')
+    return o
+
+
+def street(x0, x1, base, seed, lo=130, hi=220):
+    r = random.Random(seed); o = ''; x = x0
+    while x < x1: wd = r.randint(62, 92); o += nhaong(x, base, r.randint(lo, hi), wd, r.randint(0, 9999)); x += wd + r.randint(0, 5)
+    return o
+
+
+def nonla(x, y, s): return G(x, y, s, P('M-30 8L0 -18L30 8Q0 18 -30 8Z', '#f1dfae') + L('M-30 8Q0 17 30 8M-15 -5Q0 1 15 -5', '#b99a5a', 2) + L('M-12 12q12 26 24 0', '#c0473a', 2.5) + C_(0, -18, 2.5, '#6a4a2a'))
+
+
+def dinner(x, y, s):
+    """the table a metre away: a low table, rice bowls, a pot, a lamp over it"""
+    o = L('M0 -96V-70', '#2a1c20', 2) + P('M-18 -58Q0 -84 18 -58Z', '#3c6a58') + E(0, -56, 9, 5, '#fff0b8') + P('M-48 -58H48L78 4H-78Z', '#ffe0a0', 'opacity=".18"') + L('M-42 -4V26M42 -4V26', '#5a2f22', 6) + R(-58, -12, 116, 10, '#8a4a30') + ''.join(P(f'M{u - 12} -22h24q-2 10 -12 10q-10 0 -12 -10Z', '#eef2f6') + E(u, -22, 11, 3.5, '#ffffff') for u in (-36, 34)) + P('M-16 -30h30q0 18 -15 18q-15 0 -15 -18Z', '#3a3550') + E(-1, -31, 15, 4, '#d9723a') + L('M-6 -38q-6 -8 0 -16M6 -38q6 -8 0 -16', '#fff6e8', 2, 'opacity=".7"') + L('M38 -26l22 -8M40 -22l22 -6', '#e9c98a', 2)
+    return G(x, y, s, o)
+
+
+def longbien(x0, x1, deck, c, lit):
+    """the old bridge: humps of steel, and flat stretches where humps used to be"""
+    o = R(x0, deck - 3, x1 - x0, 11, c) + ''.join(P(f'M{u - 7} {deck + 8}h14l5 34h-24Z', '#5a3a48') for u in range(x0 + 20, x1, 150))
+    x = x0 + 20; k = 0
+    while x < x1 - 100:
+        if k % 4 == 2: o += L(f'M{x} {deck - 16}H{x + 150}', c, 3) + ''.join(L(f'M{u} {deck}v-16', c, 3) for u in range(x, x + 151, 30))
+        else:
+            hh = 92 if k % 2 == 0 else 62; pts = [(x, deck), (x + 30, deck - hh * .62), (x + 75, deck - hh), (x + 120, deck - hh * .62), (x + 150, deck)]
+            o += L('M' + 'L'.join(f'{u:.0f} {v:.0f}' for u, v in pts), c, 6) + ''.join(L(f'M{u:.0f} {v:.0f}V{deck}', c, 3) for u, v in pts[1:-1]) + L(f'M{x + 30} {deck - hh * .62:.0f}L{x + 75} {deck}L{x + 120} {deck - hh * .62:.0f}M{x} {deck}L{x + 30} {deck - hh * .62:.0f}', c, 2.5)
+        x += 150; k += 1
+    return o + lamps(x0, x1, deck - 7, 12, lit, (46, 60), 2.2)
+
+
+def han_far(w, h):
+    s = 64; a = foff(s); o = ridge(w, HZ + 4, 16, 151, '#63649a', '#b0849a', h) + river(w, h, '#7a5366', '#ffc084', 152, 620) + trees(0, w, HZ + 6, 153, '#4a4c7c', 8, 22, (12, 40))
+    o += blocks(a + 1150, w, HZ + 3, 16, 70, 154, '#50507e', '#ffd48a', (18, 44), chance=.4) + longbien(a + 180, a + 1230, 272, '#4a2f4c', '#ffe2a0')
+    return o
+
+
+def han_mid(w, h):
+    s = 64
+    def thing(x, r): return street(x, x + 260, HZ + 36, r.randint(0, 9999))
+    o = elsewhere(s, 155, thing, (264, 290), (330, 720))
+    o += at(s, -190, lambda x: street(x, x + 190, 330, 3, 200, 250)) + at(s, 6, lambda x: nhaong(x, 340, 250, 84, 5)) + at(s, 92, lambda x: nhaong(x, 340, 196, 130, 9))
+    o += at(s, 92, lambda x: R(x, 278, 138, 10, '#6a3c2c') + ''.join(L(f'M{x + k} 288v22', '#3a2430', 3) for k in range(6, 140, 14)))
+    o += at(s, 158, lambda x: R(x - 44, 196, 90, 82, '#ffd98a') + R(x - 50, 190, 102, 9, '#8a4a34') + dinner(x, 270, .82)) + at(s, 50, lambda x: nonla(x, 236, .9) + L(f'M{x} 210v9', '#3a2430', 3))
+    o += at(s, 226, lambda x: nhaong(x, 340, 122, 70, 14))
+    o += at(s, 760, lambda x: street(x, x + 520, 330, 8, 100, 190))
+    o += at(s, 480, lambda x: dinghy(x, 299, .5, '#2a1c38', '#8d4a3c'))
+    return o
+
+
+def han_near(w, h):
+    q = int((64 - 11) * 250) % NW_
+    o = R(0, h - 24, w, 26, '#241626')
+    for x in range(30, w - 40, 130): o += R(x, h - 44, 26, 24, '#8a4030') + ''.join(C_(x + dx, h - 52 + dy, 13, '#1d3a30') for dx, dy in ((4, 0), (22, -8), (16, 8)))
+    for i, d in enumerate((-40, 900, 1750, 2600, 3450, 4200)):
+        x = (q + d) % NW_; o += L(f'M{x} {h}V60', '#241626', 8) + ''.join(L(f'M{x} {66 + k * 9}q{220 + i * 30} {40 + k * 7} {440 + i * 40} {4 + k * 3}', '#241626', 1.3) for k in range(3))
+    return o
+
+
+WEST['hanoi'] = stop(
+    name='Hà Nội', en='Hanoi', font=VN, sunset='17:21', at='02:18', pt='02:21:33', zone='Asia/Ho_Chi_Minh', lat=21.03, lon=105.85, stop=64., go=230., ad=254.,
+    sign=('', 'Hà Nội', 'Cơm tối'), signen=('', 'Hanoi', 'dinner'), plat='<text x="1023" y="221" font-size="14.5" font-weight="700" fill="#191b26" font-family="Be Vietnam Pro">Sáng sớm</text><text x="1023" y="238" font-size="10.5" font-weight="500" fill="#191b26">early morning</text>', band='#2c8f7a', sun=540,
+    led=['Ga tiếp theo: Hà Nội   next stop, Hanoi', 'Tối nay 16 đến 19 độ, ít khả năng mưa   16 to 19 degrees tonight, little chance of rain', 'Từ tối mai trời rét thật, 9 đến 12 độ. Nhớ mặc ấm   properly cold from tomorrow night, 9 to 12. wrap up', 'Trăng tròn đêm qua to nhất từ năm 2018, tối nay vẫn gần tròn   last night was the biggest full moon since 2018. still nearly round', 'Mặt trời lặn lúc 17:21   the sun sets at 5:21', 'Xin đừng thò đũa ra ngoài cửa sổ   please keep your chopsticks inside the window'],
+    far=han_far, mid=han_mid, near=han_near,
+    crew=[MUG, NIG, ('red', 'noodles', 'square-black'), ('darkbrown', 'coffeebean', 'square-honey')],
+    lines=[(8, 1, 'Hà Nội đây rồi.', "here's Hanoi."), (17, 0, 'Đường tàu đi sát cửa nhà người ta.', "the track goes right past people's doors."), (29, 1, 'Nhà người ta đang ăn cơm kìa.', "they're having dinner."), (38, 0, 'Mình chào một tiếng đi.', "let's say hello."), (48, 1, 'Cháu chào cả nhà ạ.', 'good evening, everybody.'),
+           (78, 2, 'Nhanh lên, không mình trương mất.', "hurry up, i'm going soggy."), (87, 1, 'Mình hiểu mà.', 'i understand.'), (99, 3, 'Cho mình hỏi, ai có nước sôi không ạ?', 'excuse me, has anybody got boiling water?'), (108, 0, 'Mình có.', 'i have.'), (116, 3, 'Vậy là đúng tàu rồi.', 'then this is the right train.'),
+           (236, 1, 'Nửa kia ở cửa sổ bên kia.', "the other half's in the other window."), (294, 2, 'Con ếch này chẳng vội gì.', "that frog isn't in a hurry."), (302, 3, 'Như cà phê phin.', 'like drip coffee.'), (312, 0, 'Ga tiếp theo: Băng Cốc.', 'next stop, Bangkok.')],
+    poem=dict(at=150, vert=0, cols=['Vầng trăng ai xẻ làm đôi,', 'Nửa in gối chiếc,', 'nửa soi dặm trường.'], font="'Cormorant Garamond'", size=42, y=70, lead=1.12, style='italic', who='阮攸', year='c. 1820', en=['who cut the moon in two?', 'half on a lonely pillow,', 'half on the long road.'], by='nguyễn du, the tale of kiều, about 1820'),
+    yoga=('Tám mươi tư tư thế. Một con ếch.', 'Nó làm mẫu cho bạn xem.', 'Miễn phí. Ngồi mà bắt đầu cũng được.'),
+    music=dict(voice='koto', low='guitar', songvoice='one', beat=.56, vol=.16, echo=True,
+               tune=[(74, 1.5), (77, .5), (79, 2), (81, 1), (79, 1), (77, 2), (74, 1), (72, 1), (74, 4), (81, 1.5), (84, .5), (86, 2), (84, 1), (81, 1), (79, 2), (77, 1), (79, 1), (81, 1), (77, 1), (74, 4), (None, 4)],
+               chords=[(50, 57, 65), (43, 50, 60), (48, 55, 64), (45, 52, 60)], song=[(62, 3), (65, 2), (67, 4), (69, 2), (67, 2), (65, 5), (62, 3), (60, 2), (62, 3), (69, 4), (72, 2), (74, 5), (72, 2), (69, 3), (67, 2), (65, 2), (62, 8)],
+               bell=(90., 12.), door=[(81, 0), (77, .42)], leave=[(62, .3), (67, .3), (69, .3), (74, .6), (72, .3), (69, .3), (67, .3), (69, .3), (65, .6), (67, .3), (60, .3), (62, 1.2)]))
