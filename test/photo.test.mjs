@@ -65,6 +65,10 @@ test("everybody's picture holds them and only whole Nouns, inside the photo", ()
     const c = R.cropFor(p, data);
     assert.ok(c, p.name);
     assert.ok(c.x >= 0 && c.y >= 0 && c.x + c.w <= data.w && c.y + c.h <= data.h, `${p.name} stays inside`);
+    const t = data.words;
+    assert.ok(c.y >= t.y1 || c.y + c.h <= t.y0 || c.x >= t.x1 || c.x + c.w <= t.x0, `${p.name}'s picture cuts the headline`);
+    const box = R.boxOf(p, data);
+    if (p.y === data.next.y) assert.ok(box.y1 - p.y >= 48, `${p.name}'s ring goes round the name, not through it`);
     assert.ok([1, 1.2].includes(c.k) && c.w * c.k <= 1050 && c.h * c.k <= 800, `${p.name} fits the card`);
     for (const n of nouns) {
       const inside = n.x0 >= c.x && n.x1 <= c.x + c.w && n.y0 >= c.y && n.y1 <= c.y + c.h;

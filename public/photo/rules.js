@@ -59,9 +59,10 @@ export const address = (p) => `${SITE}#${encodeURIComponent(keyOf(p))}`;
 export const composeUrl = (p) => `https://x.com/intent/post?text=${encodeURIComponent(tweetText(p))}&url=${encodeURIComponent(address(p))}`;
 
 /* the room one person takes up, name and all. big ones are on chairs, so the chair's legs and the name hang lower. */
-export function boxOf(p, { size, strip = 44, half = size / 2 + 2 }) {
+export function boxOf(p, { size, strip = 44, half = size / 2 + 2, next }) {
+  const low = next && p.y === next.y ? Math.max(strip, 50) : strip; // on the grass the names are bigger, so they hang lower
   return p.big ? { x0: p.x - 116, y0: p.y - 224, x1: p.x + 116, y1: p.y + 176 }
-    : { x0: p.x - half, y0: p.y - size, x1: p.x + half, y1: p.y + strip };
+    : { x0: p.x - half, y0: p.y - size, x1: p.x + half, y1: p.y + low };
 }
 const boxes = (data) => [...everybody(data), ...(data.next ? [data.next] : [])].map((p) => boxOf(p, data));
 /* the blackboard stands half way between the two chairs. it isn't a person, but it's nicer whole. */
@@ -95,6 +96,7 @@ export function cropFor(p, data) {
       const inside = all.filter((b) => b.y1 > s.y && b.y0 < s.y + s.h);
       const taken = new Uint8Array(data.w + 1);
       for (const b of inside) for (let x = Math.max(0, Math.floor(b.x0) + 1); x < Math.min(data.w + 1, b.x1); x++) taken[x] = 1;
+      const beside = words && s.y < words.y1 && s.y + s.h > words.y0; // the headline's wider than any picture, so stand to one side of it
       const cutsSign = (x) => !!board && s.y + s.h > board.y0 && s.y < board.y1 && x > board.x0 && x < board.x1;
       for (let w = from; w <= to; w++) {
         const wide = s.cost + Math.abs(w - from - 154) * (from === 700 ? 1 : 0.2);
@@ -103,6 +105,7 @@ export function cropFor(p, data) {
         const ideal = Math.max(lo, Math.min(hi, Math.round(p.x - w / 2)));
         for (let d = 0; d <= hi - lo; d++) {
           for (const x of d ? [ideal - d, ideal + d] : [ideal]) {
+            if (beside && x < words.x1 && x + w > words.x0) continue;
             if (x < lo || x > hi || taken[x] || taken[x + w] || (whole && (x > board.x0 || x + w < board.x1 || s.y > board.y0 || s.y + s.h < board.y1))) continue;
             const cost = wide + Math.abs(x + w / 2 - p.x) * 0.8 + (cutsSign(x) ? 250 : 0) + (cutsSign(x + w) ? 250 : 0);
             if (!best || cost < best.cost) best = { x, y: s.y, w, h: s.h, cost };
