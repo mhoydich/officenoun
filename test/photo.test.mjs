@@ -58,8 +58,8 @@ test("where somebody is, in words", () => {
 
 test("everybody's picture holds them and only whole Nouns, inside the photo", () => {
   const all = R.everybody(data), nouns = [...all, data.next].map((p) => {
-    const w = p.big ? 224 : data.size;
-    return { p, x0: p.x - w / 2, x1: p.x + w / 2, y0: p.y - w, y1: p.y };
+    const w = p.big ? 224 : data.size, half = p.big ? 112 : data.reach; // reach: how far the widest Noun goes from its own middle
+    return { p, x0: p.x - half, x1: p.x + half, y0: p.y - w, y1: p.y };
   });
   for (const p of all) {
     const c = R.cropFor(p, data);
