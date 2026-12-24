@@ -1,0 +1,35 @@
+# Reads what people wrote in the rooms and prints it sealed, since this log is public. See docs/discord-rooms.md.
+name: Read the rooms
+
+on:
+  workflow_dispatch:
+    inputs:
+      after:
+        description: a message id. empty means the last 24 hours
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  read:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Read them
+        env:
+          # through the environment, never pasted into the shell line
+          AFTER: ${{ inputs.after }}
+          DISCORD_TOKEN: ${{ secrets.DISCORD_TOKEN }}
+          DISCORD_GUILD_ID: ${{ secrets.DISCORD_GUILD_ID }}
+        run: |
+          if [[ ! "$AFTER" =~ ^[0-9]*$ ]]; then
+            echo "::error::after is a message id, digits only."
+            exit 1
+          fi
+          node scripts/discord-read.mjs
