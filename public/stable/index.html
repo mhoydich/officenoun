@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>The stable · Office Noun</title>
+<meta name="description" content="Twelve stalls at night for the horses from the track. Tap a door and one comes out for a quiet walk.">
+<meta property="og:title" content="the stable">
+<meta property="og:description" content="twelve stalls at night for the horses from the track. tap a door and one comes out for a quiet walk.">
+<meta property="og:url" content="https://officenoun.xyz/stable/">
+<link rel="stylesheet" href="stable.css">
+<noscript><style>canvas,.knobs,#yard,.lead-js{display:none!important}.nojs-bay,.nojs-note,.nojs-lead{display:block!important}.door{cursor:default;flex:0 0 auto!important}.nojs-note{flex:1!important}</style></noscript>
+</head>
+<body>
+<svg class="sr-defs" aria-hidden="true" focusable="false">
+  <symbol id="horse-head" viewBox="0 0 28 20" shape-rendering="crispEdges">
+    <rect x="11" y="2" width="2" height="1" fill="var(--d)"/><rect x="13" y="2" width="2" height="1" fill="var(--b)"/>
+    <rect x="10" y="3" width="4" height="1" fill="var(--d)"/><rect x="14" y="3" width="2" height="1" fill="var(--b)"/>
+    <rect x="9" y="4" width="4" height="1" fill="var(--d)"/><rect x="13" y="4" width="5" height="1" fill="var(--b)"/>
+    <rect x="8" y="5" width="4" height="1" fill="var(--d)"/><rect x="12" y="5" width="5" height="1" fill="var(--b)"/><rect x="17" y="5" width="1" height="1" fill="#14141a"/><rect x="18" y="5" width="1" height="1" fill="var(--b)"/>
+    <rect x="8" y="6" width="3" height="1" fill="var(--d)"/><rect x="11" y="6" width="9" height="1" fill="var(--b)"/>
+    <rect x="7" y="7" width="4" height="1" fill="var(--d)"/><rect x="11" y="7" width="10" height="1" fill="var(--b)"/>
+    <rect x="6" y="8" width="4" height="1" fill="var(--d)"/><rect x="10" y="8" width="10" height="1" fill="var(--b)"/><rect x="20" y="8" width="2" height="1" fill="var(--m)"/>
+    <rect x="6" y="9" width="4" height="1" fill="var(--d)"/><rect x="10" y="9" width="9" height="1" fill="var(--b)"/><rect x="19" y="9" width="4" height="1" fill="var(--m)"/>
+    <rect x="6" y="10" width="3" height="1" fill="var(--d)"/><rect x="9" y="10" width="6" height="1" fill="var(--b)"/><rect x="17" y="10" width="2" height="1" fill="var(--b)"/><rect x="19" y="10" width="4" height="1" fill="var(--m)"/>
+    <rect x="5" y="11" width="4" height="1" fill="var(--d)"/><rect x="9" y="11" width="6" height="1" fill="var(--b)"/><rect x="19" y="11" width="3" height="1" fill="var(--m)"/>
+    <rect x="5" y="12" width="3" height="1" fill="var(--d)"/><rect x="8" y="12" width="6" height="1" fill="var(--b)"/>
+    <rect x="5" y="13" width="3" height="1" fill="var(--d)"/><rect x="8" y="13" width="6" height="1" fill="var(--b)"/>
+    <rect x="5" y="14" width="2" height="1" fill="var(--d)"/><rect x="7" y="14" width="7" height="1" fill="var(--b)"/>
+    <rect x="5" y="15" width="1" height="1" fill="var(--d)"/><rect x="6" y="15" width="7" height="1" fill="var(--b)"/>
+    <rect x="6" y="16" width="7" height="1" fill="var(--b)"/>
+    <rect x="6" y="17" width="7" height="1" fill="var(--b)"/>
+  </symbol>
+</svg>
+
+<header>
+  <a href="/">office noun</a>
+  <a href="/track/">the track</a>
+</header>
+
+<main>
+  <section class="top">
+    <div class="say">
+      <div>
+        <h1>The stable</h1>
+        <p class="lead lead-js">Twelve stalls at night. <span>Tap a door to walk one out.</span></p>
+        <p class="lead nojs-lead" hidden>Twelve stalls at night. Walking one out needs JavaScript, so they’re staying in.</p>
+      </div>
+      <div class="knobs">
+        <button id="sound" type="button" aria-pressed="false">Sound’s off</button>
+        <button id="still" type="button" aria-pressed="false">Hold still</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="yard" class="yard" hidden aria-label="Night walk">
+    <div class="yard-frame">
+      <canvas id="walk" width="760" height="300" role="img" aria-label="A horse walking slowly across a dark yard at night, with its Noun beside it."></canvas>
+    </div>
+    <div class="yard-bar">
+      <div class="yard-who">
+        <div class="yard-title">
+          <h2 id="yard-name"></h2>
+          <span id="yard-from" class="yard-from" hidden></span>
+        </div>
+        <p id="yard-line" class="yard-line"></p>
+        <p id="yard-habit" class="yard-habit"></p>
+      </div>
+      <button id="back" type="button" class="back-btn">Back to stall</button>
+    </div>
+  </section>
+
+  <section class="barn" aria-labelledby="barn-heading">
+    <h2 id="barn-heading" class="sr">The twelve stalls</h2>
+    <ul class="stalls" id="stalls">
+      <li class="stall" data-id="0" style="--b:#c46a35;--d:#7a3a1c;--m:#aa592c">
+        <button type="button" class="door" data-horse="0" aria-pressed="false" aria-label="true copper, from el segundo team racing. Tap to walk out.">
+          <span class="bay">
+            <canvas class="stall-canvas" width="180" height="126" aria-hidden="true"></canvas>
+            <span class="nojs-bay" hidden aria-hidden="true"><svg class="nojs-head" viewBox="0 0 28 20"><use href="#horse-head"/></svg><span class="nojs-rail"></span></span>
+          </span>
+          <span class="lower-door">
+            <span class="plate plate-taken"><b>true copper</b><span class="from">el segundo team racing</span></span>
+          </span>
+        </button>
+        <div class="nojs-note" hidden>
+          <p class="bio">First horse in, first name on the wall. Goes a little green in the rain.</p>
+          <p class="habit">Turns an ear toward the track now and then, with a faint touch of sea mist on its crest.</p>
+        </div>
+      </li>
+      <li class="stall" data-id="1" style="--b:#6b4226;--d:#3b2214;--m:#5a3720">
+        <button type="button" class="door" data-horse="1" aria-pressed="false" aria-label="second coffee. Tap to walk out.">
+          <span class="bay">
+            <canvas class="stall-canvas" width="180" height="126" aria-hidden="true"></canvas>
+            <span class="nojs-bay" hidden aria-hidden="true"><svg class="nojs-head" viewBox="0 0 28 20"><use href="#horse-head"/></svg><span class="nojs-rail"></span></span>
+          </span>
+          <span class="lower-door">
+            <span class="plate"><b>second coffee</b></span>
+          </span>
+        </button>
+        <div class="nojs-note" hidden>
+          <p class="bio">The first one didn’t take. This one has.</p>
+          <p class="habit">Wide awake in the dark. Hardly blinks at all.</p>
+        </div>
+      </li>
+      <li class="stall" data-id="2" style="--b:#8fb4ff;--d:#33488f;--m:#6f8ed8">
+        <button type="button" class="door" data-horse="2" aria-pressed="false" aria-label="reply all. Tap to walk out.">
+          <span class="bay">
+            <canvas class="stall-canvas" width="180" height="126" aria-hidden="true"></canvas>
+            <span class="nojs-bay" hidden aria-hidden="true"><svg class="nojs-head" viewBox="0 0 28 20"><use href="#horse-head"/></svg><span class="nojs-rail"></span></span>
+          </span>
+          <span class="lower-door">
+            <span class="plate"><b>reply all</b></span>
+          </span>
+        </button>
+        <div class="nojs-note" hidden>
+          <p class="bio">Doesn’t like going anywhere on its own.</p>
+          <p class="habit">Cranes left, then right, keeping tabs on both neighbors.</p>
+        </div>
+      </li>
+      <li class="stall" data-id="3" style="--b:#79d3bd;--d:#2f7f6d;--m:#5fb6a1">
+        <button type="button" class="door" data-horse="3" aria-pressed="false" aria-label="casual friday. Tap to walk out.">
+          <span class="bay">
+            <canvas class="stall-canvas" width="180" height="126" aria-hidden="true"></canvas>
+            <span class="nojs-bay" hidden aria-hidden="true"><svg class="nojs-head" viewBox="0 0 28 20"><use href="#horse-head"/></svg><span class="nojs-rail"></span></span>
+          </span>
+          <span class="lower-door">
+            <span class="plate"><b>casual friday</b></span>
+          </span>
+        </button>
+        <div class="nojs-note" hidden>
+          <p class="bio">Owns one shirt with a collar and won’t be wearing it.</p>
+          <p class="habit">Rests its chin low on the door rail with heavy eyes and long, slow sighs.</p>
+        </div>
+      </li>
+      <li class="stall" data-id="4" style="--b:#ffeecb;--d:#c9a978;--m:#ecd6ae">
+        <button type="button" class="door" data-horse="4" aria-pressed="false" aria-label="out of office. Tap to walk out.">
+          <span class="bay">
+            <canvas class="stall-canvas" width="180" height="126" aria-hidden="true"></canvas>
+            <span class="nojs-bay" hidden aria-hidden="true"><svg class="nojs-head" viewBox="0 0 28 20"><use href="#horse-head"/></svg><span class="nojs-rail"></span></span>
+          </span>
+          <span class="lower-door">
+            <span class="plate"><b>out of office</b></span>
+          </span>
+        </button>
+        <div class="nojs-note" hidden>
+          <p class="bio">Limited access to email. Shows up anyway.</p>
+          <p class="habit">Steps back into the dark stall for a few seconds, then pokes its nose out again.</p>
+        </div>
+      </li>
+      <li class="stall" data-id="5" style="--b:#fbf8f0;--d:#9aa0ad;--m:#d9d9d9">
+        <button type="button" class="door" data-horse="5" aria-pressed="false" aria-label="paper jam. Tap to walk out.">
+          <span class="bay">
+            <canvas class="stall-canvas" width="180" height="126" aria-hidden="true"></canvas>
+            <span class="nojs-bay" hidden aria-hidden="true"><svg class="nojs-head" viewBox="0 0 28 20"><use href="#horse-head"/></svg><span class="nojs-rail"></span></span>
+          </span>
+          <span class="lower-door">
+            <span class="plate"><b>paper jam</b></span>
+          </span>
+        </button>
+        <div class="nojs-note" hidden>
+          <p class="bio">Runs fine until somebody’s watching.</p>
+          <p class="habit">Stops halfway through a nod, waits a beat, then shakes its head free.</p>
+        </div>
+      </li>
+      <li class="stall" data-id="6" style="--b:#b79bff;--d:#5c3d8f;--m:#977ad8">
+        <button type="button" class="door" data-horse="6" aria-pressed="false" aria-label="per my last email. Tap to walk out.">
+          <span class="bay">
+            <canvas class="stall-canvas" width="180" height="126" aria-hidden="true"></canvas>
+            <span class="nojs-bay" hidden aria-hidden="true"><svg class="nojs-head" viewBox="0 0 28 20"><use href="#horse-head"/></svg><span class="nojs-rail"></span></span>
+          </span>
+          <span class="lower-door">
+            <span class="plate"><b>per my last email</b></span>
+          </span>
+        </button>
+        <div class="nojs-note" hidden>
+          <p class="bio">Isn’t upset. It’s said so twice.</p>
+          <p class="habit">Pins its ears for a moment and gives two measured little nods.</p>
+        </div>
+      </li>
+      <li class="stall" data-id="7" style="--b:#2b2f45;--d:#11142a;--m:#22263c">
+        <button type="button" class="door" data-horse="7" aria-pressed="false" aria-label="lost badge. Tap to walk out.">
+          <span class="bay">
+            <canvas class="stall-canvas" width="180" height="126" aria-hidden="true"></canvas>
+            <span class="nojs-bay" hidden aria-hidden="true"><svg class="nojs-head nojs-rim" viewBox="0 0 28 20"><use href="#horse-head"/></svg><span class="nojs-rail"></span></span>
+          </span>
+          <span class="lower-door">
+            <span class="plate"><b>lost badge</b></span>
+          </span>
+        </button>
+        <div class="nojs-note" hidden>
+          <p class="bio">Somebody had to let it in this morning.</p>
+          <p class="habit">Dips down to nudge the door latch twice, then waits to see if anybody heard.</p>
+        </div>
+      </li>
+      <li class="stall" data-id="8" style="--b:#ff5f3f;--d:#8f2a18;--m:#d84c31">
+        <button type="button" class="door" data-horse="8" aria-pressed="false" aria-label="fire drill. Tap to walk out.">
+          <span class="bay">
+            <canvas class="stall-canvas" width="180" height="126" aria-hidden="true"></canvas>
+            <span class="nojs-bay" hidden aria-hidden="true"><svg class="nojs-head" viewBox="0 0 28 20"><use href="#horse-head"/></svg><span class="nojs-rail"></span></span>
+          </span>
+          <span class="lower-door">
+            <span class="plate"><b>fire drill</b></span>
+          </span>
+        </button>
+        <div class="nojs-note" hidden>
+          <p class="bio">Leaves in a hurry, then stands in the parking lot.</p>
+          <p class="habit">Snaps bolt upright all at once, then stands completely still for five seconds.</p>
+        </div>
+      </li>
+      <li class="stall" data-id="9" style="--b:#7f8ea8;--d:#46526b;--m:#6b7993">
+        <button type="button" class="door" data-horse="9" aria-pressed="false" aria-label="the other monday. Tap to walk out.">
+          <span class="bay">
+            <canvas class="stall-canvas" width="180" height="126" aria-hidden="true"></canvas>
+            <span class="nojs-bay" hidden aria-hidden="true"><svg class="nojs-head nojs-flip" viewBox="0 0 28 20"><use href="#horse-head"/></svg><span class="nojs-rail"></span></span>
+          </span>
+          <span class="lower-door">
+            <span class="plate"><b>the other monday</b></span>
+          </span>
+        </button>
+        <div class="nojs-note" hidden>
+          <p class="bio">No, not that one. The other one.</p>
+          <p class="habit">Faces the opposite way from the rest, and only glances around once in a while.</p>
+        </div>
+      </li>
+      <li class="stall" data-id="10" style="--b:#ffb81f;--d:#a86a10;--m:#e19d1a">
+        <button type="button" class="door" data-horse="10" aria-pressed="false" aria-label="snack drawer. Tap to walk out.">
+          <span class="bay">
+            <canvas class="stall-canvas" width="180" height="126" aria-hidden="true"></canvas>
+            <span class="nojs-bay" hidden aria-hidden="true"><svg class="nojs-head" viewBox="0 0 28 20"><use href="#horse-head"/></svg><span class="nojs-rail"></span></span>
+          </span>
+          <span class="lower-door">
+            <span class="plate"><b>snack drawer</b></span>
+          </span>
+        </button>
+        <div class="nojs-note" hidden>
+          <p class="bio">Second one down. Everybody knows, nobody says.</p>
+          <p class="habit">Quietly works on a stray piece of hay at the corner of its mouth.</p>
+        </div>
+      </li>
+      <li class="stall" data-id="11" style="--b:#ff9fb0;--d:#b84a63;--m:#e68195">
+        <button type="button" class="door" data-horse="11" aria-pressed="false" aria-label="quick question. Tap to walk out.">
+          <span class="bay">
+            <canvas class="stall-canvas" width="180" height="126" aria-hidden="true"></canvas>
+            <span class="nojs-bay" hidden aria-hidden="true"><svg class="nojs-head" viewBox="0 0 28 20"><use href="#horse-head"/></svg><span class="nojs-rail"></span></span>
+          </span>
+          <span class="lower-door">
+            <span class="plate"><b>quick question</b></span>
+          </span>
+        </button>
+        <div class="nojs-note" hidden>
+          <p class="bio">It’s never quick, and there’s usually two.</p>
+          <p class="habit">Leans out over the door, pauses, and leans a little further for a follow-up.</p>
+        </div>
+      </li>
+    </ul>
+  </section>
+
+  <p class="sr" id="say" role="status" aria-live="polite"></p>
+
+  <footer>
+    <p>The twelve horses from <a href="/track/">the track</a>, in for the night. No betting, no coin, nothing to win.</p>
+    <p>Nouns are CC0, and so’s this. Not affiliated with Nouns DAO. <a href="/links/">All the other links</a>.</p>
+  </footer>
+</main>
+
+<script src="../track/horses.js" defer></script>
+<script src="stable.js" defer></script>
+</body>
+</html>
