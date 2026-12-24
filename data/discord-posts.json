@@ -1,6 +1,6 @@
 {
  "paused": false,
- "next": 47,
+ "next": 48,
  "items": [
   {
    "no": 1,
@@ -469,7 +469,7 @@
    "not_before": "2026-12-24T15:25:00-08:00",
    "until": "2026-12-24T23:50:00-08:00",
    "title": "who's working tonight?",
-   "text": "a nurse, a baker, your dad, you. say who in here, and there'll be a lamp on with their name, in the office with a billion desks.\n\nsix are on already. one's for the south pole, in case they need it.",
+   "text": "a nurse, a baker, your dad, you. say who in here, and there'll be a lamp on with their name, in the office with a billion desks.\n\neight are on already. one's for the south pole, in case they need it.",
    "picture": "https://officenoun.xyz/punched/whos-working-tonight.jpg",
    "buttons": [
     {
@@ -497,6 +497,22 @@
    "room": "general",
    "reply_to": "1585722880019406951",
    "text": "that's a good wave. you're on the door for the rest of the day."
+  },
+  {
+   "no": 47,
+   "room": "general",
+   "not_before": "2026-12-24T13:28:00-08:00",
+   "until": "2026-12-24T14:10:00-08:00",
+   "title": "there's a horse race at 2",
+   "text": "it's a track, and it doesn't close. there's a race every five minutes, and everybody sees the same one. the first one goes at 2:02 pm in el segundo.\n\npick a horse out loud before they're off. you can't bet on it and there's nothing to win. it's just nicer to have one.",
+   "picture": "https://officenoun.xyz/punched/track-card.jpg",
+   "buttons": [
+    {
+     "label": "the track",
+     "emoji": "🐎",
+     "url": "https://officenoun.xyz/track/"
+    }
+   ]
   }
  ]
 }
