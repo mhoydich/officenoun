@@ -29,26 +29,8 @@
           "pins": [
             {
               "title": "another day at the office",
-              "text": "this is office noun, an office staffed by small square people called nouns.\npress something.\nthen say hi at the front desk.",
+              "text": "this is office noun, an office staffed by small square people called nouns.\n\nread the rules, then say hi at the front desk. the machine is in the-machine. the show is in the-channel.",
               "buttons": [
-                {
-                  "label": "get a desk",
-                  "emoji": "🪑",
-                  "do": "desk",
-                  "quiet": true
-                },
-                {
-                  "label": "roll the dice",
-                  "emoji": "🎲",
-                  "do": "dice",
-                  "quiet": true
-                },
-                {
-                  "label": "what's on",
-                  "emoji": "📺",
-                  "do": "what-is-on",
-                  "quiet": true
-                },
                 {
                   "label": "the website",
                   "url": "https://officenoun.xyz"
@@ -95,34 +77,7 @@
           "pins": [
             {
               "title": "the machine",
-              "text": "type a slash and pick one.\n\n/dice\n/fortune\n/rate thing\n/mood how\n/kudos who what\n/what-is-on\n/desk\n/clock-in\n\nwe only rate things.",
-              "buttons": [
-                {
-                  "label": "roll the dice",
-                  "emoji": "🎲",
-                  "do": "dice"
-                },
-                {
-                  "label": "open a cookie",
-                  "emoji": "🥠",
-                  "do": "fortune"
-                },
-                {
-                  "label": "get a desk",
-                  "emoji": "🪑",
-                  "do": "desk"
-                },
-                {
-                  "label": "clock in",
-                  "emoji": "⏰",
-                  "do": "clock-in"
-                },
-                {
-                  "label": "what's on",
-                  "emoji": "📺",
-                  "do": "what-is-on"
-                }
-              ],
+              "text": "type a slash and pick one.\n\n/dice\n/fortune\n/rate thing\n/mood how\n/kudos who what\n/what-is-on\n\nwe only rate things.",
               "picture": "https://officenoun.xyz/machine/dice-6-6.jpg"
             }
           ]
@@ -375,16 +330,6 @@
       "type": 1,
       "name": "what-is-on",
       "description": "what the live show is playing"
-    },
-    {
-      "type": 1,
-      "name": "desk",
-      "description": "get a desk. you keep it."
-    },
-    {
-      "type": 1,
-      "name": "clock-in",
-      "description": "punch in for today"
     }
   ]
 }
