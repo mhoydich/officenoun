@@ -4,10 +4,10 @@ os.environ['SHOTDIR'] = '/tmp/wk/vend/o'; sys.path[:0] = ['/tmp/live/renderer']
 import cv2, numpy as np
 from punch import FACE, b64, noun, Shot, CA
 NAME, PID, OUT = sys.argv[1], sys.argv[2], sys.argv[3]; H5 = hashlib.sha256(PID.encode()).digest(); A, B = H5[0] % 6 + 1, H5[1] % 6 + 1
-SAY = {(1, 1): 'snake eyes. the stapler saw it and won’t say anything.', (1, 2): 'three. you may leave three minutes early.', (1, 3): 'four. one for each leg of the chair.', (1, 4): 'five. there were five biscuits. there are four.', (1, 5): 'six. somebody says “good question” to you today.', (1, 6): 'seven. you get the window seat.',
-       (2, 2): 'double two. a cup in each hand. use your elbow for the door.', (2, 3): 'five. high.', (2, 4): 'six. half a dozen doughnuts, in the kitchen, unattended.', (2, 5): 'seven. the printer works first time.', (2, 6): 'eight. the wifi password’s on the fridge.',
+SAY = {(1, 1): 'snake eyes. the stapler saw it and won’t say anything.', (1, 2): 'three. you may leave three minutes early.', (1, 3): 'four. one for each leg of the chair.', (1, 4): 'five. there were five donuts. there are four.', (1, 5): 'six. somebody says “good question” to you today.', (1, 6): 'seven. you get the window seat.',
+       (2, 2): 'double two. a cup in each hand. use your elbow for the door.', (2, 3): 'five. high.', (2, 4): 'six. half a dozen donuts, in the kitchen, unattended.', (2, 5): 'seven. the printer works first time.', (2, 6): 'eight. the wifi password’s on the fridge.',
        (3, 3): 'double three. take the stairs, it’s only three.', (3, 4): 'seven. there’s still cake.', (3, 5): 'eight. you’re excused from the eight o’clock. there wasn’t one.', (3, 6): 'nine. that’s when we open. no rush.',
-       (4, 4): 'double four. your chair goes down slowly, by itself, all day.', (4, 5): 'nine. one for each life. spend one on a nap.', (4, 6): 'ten. out of ten.', (5, 5): 'double five. that’s a high ten.', (5, 6): 'eleven. elevenses. it’s a real thing, have a biscuit.', (6, 6): 'boxcars. somebody ring the bell.'}[tuple(sorted((A, B)))]
+       (4, 4): 'double four. your chair goes down slowly, by itself, all day.', (4, 5): 'nine. one for each life. spend one on a nap.', (4, 6): 'ten. out of ten.', (5, 5): 'double five. that’s a high ten.', (5, 6): 'eleven. that’s one more than you needed.', (6, 6): 'boxcars. somebody ring the bell.'}[tuple(sorted((A, B)))]
 if len(sys.argv) > 4 and sys.argv[4] == 'say': print(A, B, SAY); sys.exit()
 W, H = 1200, 900; r = random.Random(int.from_bytes(H5[2:6], 'big')); R3 = '/tmp/wk/streets3-fonts/node_modules/@fontsource/'
 FELT, DARK = r.choice([('#1f7a55', '#0f4a33'), ('#24508f', '#122c57'), ('#a5291b', '#5f120a'), ('#5b3f9a', '#321f61'), ('#c77a1c', '#7c430a')])
