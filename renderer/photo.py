@@ -19,7 +19,8 @@ def plan(n):
     return best[1:]
 COLS, FULL, R0, REST = plan(N); PITCH = 204 if FULL < 16 else 192; STRIP = PITCH - S
 CW = min(186, 3080 // COLS); M = (W - COLS * CW) // 2; BASE = 3560; TOP = BASE - FULL * PITCH          # feet of the back row are at TOP + PITCH - STRIP
-wide = lambda r: (M - 34, W - 2 * M + 68) if r or R0 == COLS else ((W - R0 * CW) // 2 - 34, R0 * CW + 68)
+LEFT = M + (COLS - R0) // 2 * CW      # a short back row stands in line with the rows in front, so anybody's own picture can be cut between people
+wide = lambda r: (M - 34, W - 2 * M + 68) if r or R0 == COLS else (LEFT - 34, R0 * CW + 68)
 who = lambda n: cast(HEAD[n], BODY[(n // 6 + n) % 6], SPEC[(n // 6 + n) % 6], Z)
 def back():
     from floors import shoot, svg
@@ -45,7 +46,7 @@ def main():
         who(n).on(im, cx - S // 2, feet - S); nm = O[n]['name']; z = fit(nm, 27 if STRIP > 40 else 23, min(room, CW - 6) if feet < 3600 else room, low=12); t = text(nm, z, '#ffeecb', sp=0); t.on(im, cx - t.wd // 2 - 8, feet + (34 if STRIP > 40 or feet > 3600 else 26) - t.up)
     for r in range(FULL):
         for c in range(COLS if r else R0):
-            n = (r - 1) * COLS + R0 + c + 1 if r else c + 1; cx = (M if r or R0 == COLS else (W - R0 * CW) // 2) + c * CW + CW // 2; feet = TOP + r * PITCH + PITCH - STRIP
+            n = (r - 1) * COLS + R0 + c + 1 if r else c + 1; cx = (M if r or R0 == COLS else LEFT) + c * CW + CW // 2; feet = TOP + r * PITCH + PITCH - STRIP
             if n == 10:
                 for k, s in enumerate(('在前排', '坐着') if ZH else ('down the', 'front')): t = text(s, 31, '#8fb4ff', sp=0); t.on(im, cx - t.wd // 2 - 8, feet - 84 + k * 34 - t.up)
                 SPOT['down'] = [int(cx), int(feet)]; t = text(O[10]['name'], 27 if STRIP > 40 else 23, '#ffeecb', sp=0); t.on(im, cx - t.wd // 2 - 8, feet + (34 if STRIP > 40 or feet > 3600 else 26) - t.up); continue

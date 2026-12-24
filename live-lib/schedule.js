@@ -15,7 +15,7 @@ const turns = (from, trips, reels, on) => Array.from({ length: trips }, (_, i) =
   const m = Number(from.slice(0, 2)) * 60 + Number(from.slice(3)) + i * 6;
   return { at: `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`, reel: reels[i % reels.length], on };
 });
-const EVERYBODY = [26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37], FIRE = [38, 39];
+const EVERYBODY = [26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37], FIRE = [38, 39], FIRE25 = [42, 43]; /* 42 and 43 have the 25th on the calendar. 40 and 41 are for the papers people send in */
 
 export default [
   { at: "00:00", reel: 9 }, /* the art hour, for any day with nothing planned */
@@ -132,5 +132,5 @@ export default [
   ...turns("13:00", 12, EVERYBODY, "2026-12-24"),
   { at: "14:12", reel: 9, on: "2026-12-24" },
   ...turns("16:00", 80, FIRE, "2026-12-24"), /* the fire's on, all night */
-  ...turns("00:00", 240, FIRE, "2026-12-25"), /* and all christmas day */
+  ...turns("00:00", 240, FIRE25, "2026-12-25"), /* and all christmas day */
 ];

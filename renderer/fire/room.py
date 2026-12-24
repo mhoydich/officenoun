@@ -1,5 +1,5 @@
 """the break room: everything that doesn't move, drawn once. flat shapes in daylight colours; the light is added afterwards."""
-import numpy as np, cv2
+import os, numpy as np, cv2
 from PIL import Image, ImageDraw, ImageFont
 import words
 from words import show
@@ -97,7 +97,7 @@ def build():
     # a calendar, open at the right day
     d.rectangle((1118, 82, 1210, 190), fill=rgb('#fbf8f0')); d.rectangle((1118, 82, 1210, 108), fill=rgb('#c92c12'))
     d.text((1164, 96), 'december', font=ImageFont.truetype(show.J7, 17), fill=rgb('#fbf8f0'), anchor='mm')
-    d.text((1164, 150), '24', font=ImageFont.truetype(show.J7, 58), fill=rgb('#13204d'), anchor='mm')
+    d.text((1164, 150), os.environ.get('FIREDAY', '24'), font=ImageFont.truetype(show.J7, 58), fill=rgb('#13204d'), anchor='mm')
     d.line((1164, 62, 1138, 82), fill=rgb('#2a2f45'), width=2); d.line((1164, 62, 1190, 82), fill=rgb('#2a2f45'), width=2)
     # the sofa
     d.rounded_rectangle((950, 424, 1300, 566), 30, fill=rgb('#3f8f86'))
