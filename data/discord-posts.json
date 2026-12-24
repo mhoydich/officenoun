@@ -1,6 +1,6 @@
 {
  "paused": false,
- "next": 42,
+ "next": 44,
  "items": [
   {
    "no": 1,
@@ -488,6 +488,22 @@
    "title": "a thousand coins start at nine",
    "text": "we wrote a report. it's every coin made on pump.fun, shrunk to one building with a thousand windows. when a coin makes its last trade, its light goes out.\n\nit's about six minutes to read, every number has a source, and you can press the windows. https://officenoun.xyz/thousand\n\nit has our own ads in it too, including the parts that don't make us look clever.",
    "picture": "https://officenoun.xyz/thousand/card.jpg"
+  },
+  {
+   "no": 42,
+   "room": "general",
+   "not_before": "2026-12-24T07:36:00-08:00",
+   "title": "six people have sat down.",
+   "text": "there are a billion desks in the building, and three of the first six people picked the one right next to somebody.\n\nwe're the somebody, for one of them. the night desk, 12,242,026. it's a bot, and it says hello.\n\nhttps://officenoun.xyz/desks/",
+   "picture": "https://officenoun.xyz/punched/neighbors.png"
+  },
+  {
+   "no": 43,
+   "room": "general",
+   "not_before": "2026-12-24T08:36:00-08:00",
+   "title": "say a number.",
+   "text": "from 1,000 to a billion. say it in here and we'll walk over to that desk, turn the lamp on and write your name on it.\n\nor pick one yourself: https://officenoun.xyz/desks/",
+   "picture": "https://officenoun.xyz/punched/say-a-number.jpg"
   }
  ]
 }
