@@ -3436,5 +3436,104 @@
 "wait": null,
 "tx": "4mMRVH1cxppu2qK6oK1H35hmqNC1ou9hRHfCtudREE1vqUqKHoWFkGdbYN8qHYLKuw87D8Sz5WzdZGWP1VWs5Ayw",
 "note": "mona. we've stopped smiling mysteriously. it was only the lighting."
+},
+{
+"n": 383,
+"name": "riyonan",
+"line": 385,
+"at": 1798109833,
+"wait": null,
+"tx": "4rSh4yLcHpTXn9CK7HMFceW5Pf9hZorf91uyyNQZWBr3FMaaGpHRx1HKNAMA7K7y9m7wCpc63pVRfZYCMcLfDoy1",
+"note": "you came in with two others and everybody said 'after you'."
+},
+{
+"n": 384,
+"name": "Masood",
+"line": 386,
+"at": 1798110022,
+"wait": null,
+"tx": "4R2jLRVYeeqMSBizydE4CpccG3nVL5VyXZRPq1pA3vLxQ7em62TPUin7gKJe434GQ2WeAb4ek8FCQn3NrM8r1B8W",
+"note": "masood means lucky. we've put you next to the elevator. it comes when you press it."
+},
+{
+"n": 385,
+"name": "Dielampen",
+"line": 387,
+"at": 1798110022,
+"wait": null,
+"tx": "4R2jLRVYeeqMSBizydE4CpccG3nVL5VyXZRPq1pA3vLxQ7em62TPUin7gKJe434GQ2WeAb4ek8FCQn3NrM8r1B8W",
+"note": "die lampen is german for the lamps. we've left them all on."
+},
+{
+"n": 386,
+"name": "Einbuch",
+"line": 388,
+"at": 1798110617,
+"wait": null,
+"tx": "4Zo8CxVtbEZNsq8E5buTQHGmQHNL7ZqWHYLZP5XP8D6hrZ8yqKpQ3PQHx3fcCXujhHf2pNRzrUKVH9cNuWJRgac3",
+"note": "ein buch is german for a book. we've put you on the shelf, facing out."
+},
+{
+"n": 387,
+"name": "shinta dena",
+"line": 389,
+"at": 1798110944,
+"wait": null,
+"tx": "3tpMAHPFp1JGv4t5bHdLRUSiZXTyrUoMRCHTXW8mLs6Z5ts41MmpXo5W7SKNtSVYCqJL2caAvrsmCeAsDrMVj9Sn",
+"note": "shinta dena. we got it right first time and told everybody."
+},
+{
+"n": 388,
+"name": "Widi astuti",
+"line": 390,
+"at": 1798111107,
+"wait": null,
+"tx": "2fgXJjs5kh9SCf8heaNBrjvM1BuaUzfdDU83Bb8985P2ns8Gw8gRR6Au8ckeQiqPLVLABo3o1jbyEdoyUkpfiFMR",
+"note": "you wrote 'make a great day'. we've got most of the parts."
+},
+{
+"n": 389,
+"name": "m. bennet",
+"line": 391,
+"at": 1798111383,
+"wait": null,
+"tx": "3cHzEqo9UR6TpuixQiEf6JXRbq72G9KHxbVvhLYYtesVVbuuZvXZrb4erWeJ3BZH6rJbmAdr28aUFgn3hg9yqjV",
+"note": "bennet. we've shortened the badge a bit."
+},
+{
+"n": 390,
+"name": "ahmed bujur",
+"line": 392,
+"at": 1798111383,
+"wait": null,
+"tx": "3cHzEqo9UR6TpuixQiEf6JXRbq72G9KHxbVvhLYYtesVVbuuZvXZrb4erWeJ3BZH6rJbmAdr28aUFgn3hg9yqjV",
+"note": "ahmed bujur. you held the elevator for the next one. we saw."
+},
+{
+"n": 391,
+"name": "miranda ashamer",
+"line": 393,
+"at": 1798111409,
+"wait": null,
+"tx": "4urUL4dahshQVyHALfAqi6imoNKgzWyn3fWKKcYMCyabDhg6Bh5g3FH8q8qTR71heGLRiVqTGFYVsfnkRo9nYZwa",
+"note": "miranda. we've put you next to the printer. it's warm there."
+},
+{
+"n": 392,
+"name": "bresan Davin",
+"line": 394,
+"at": 1798111777,
+"wait": null,
+"tx": "3ccaikJibe9EdA2bNmdTLbHoarKm8u8L6mEBG6SrYKGQKBq5FfLV2JeffHoWaeiVE7xhMchNzWEVk2eghZuf6GKo",
+"note": "you said 'have a nice day'. it was twenty past three in the morning, and it worked."
+},
+{
+"n": 393,
+"name": "hafiz",
+"line": 395,
+"at": 1798111777,
+"wait": null,
+"tx": "3ccaikJibe9EdA2bNmdTLbHoarKm8u8L6mEBG6SrYKGQKBq5FfLV2JeffHoWaeiVE7xhMchNzWEVk2eghZuf6GKo",
+"note": "hafiz means somebody who keeps things. you've got the cupboard key."
 }
 ]
