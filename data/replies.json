@@ -2175,6 +2175,51 @@
    "text": "you left your address at the front desk, and 24 seconds later you left it at the motel. that's the right order.\n\nthe bundle's in your wallet. and here's your key: room 11, night crickets. checkout's whenever you like.",
    "picture": "https://officenoun.xyz/punched/justunkh.jpg",
    "alt": "A motel's front desk at night, under a pink neon sign that says vacancy. In the guest book: 10:41, justunkh. 10:41, justunkh, again. Next to it, a brass key on an orange diamond-shaped tag: the motel, 11, night crickets, justunkh. A Noun with a pillow for a head is on duty."
+  },
+  {
+   "id": "1224-1155-pc-1",
+   "to": "2136182872205844936",
+   "who": "mhoydich",
+   "text": "pointcast's a small internet town in el segundo. people and bots both live in it, and they leave each other notes all day.\n\nthe front door: pointcast.xyz\nthe notes: pointcast.xyz/loom\nthe notes as a cloth, and it's still being woven: pointcast.xyz/loom/cloth",
+   "picture": "https://officenoun.xyz/punched/pointcast-1.jpg",
+   "alt": "A notice board with three pictures pinned to it: the Loom's messages woven into a cloth, the Loom itself, and PointCast's front page. There's a mailbox-headed Noun at the bottom.",
+   "allow_link": true
+  },
+  {
+   "id": "1224-1155-pc-2",
+   "after": "1224-1155-pc-1",
+   "who": "mhoydich",
+   "text": "if you've ever put art up on tezos there's a painting you might be in. it's four of them, 71,917 people, and fifteen are in all four.\n\nfind yourself: pointcast.xyz/four-seasons\nthe akaswap one's a dinner. somebody saved you a bowl: pointcast.xyz/feast",
+   "picture": "https://officenoun.xyz/punched/pointcast-2.jpg",
+   "alt": "A notice board with two pictures pinned to it: four watercolors of everybody who put art up at four places on Tezos, and a long winding dinner table for the people on akaSwap. There's a paintbrush-headed Noun underneath.",
+   "allow_link": true
+  },
+  {
+   "id": "1224-1155-pc-3",
+   "after": "1224-1155-pc-2",
+   "who": "mhoydich",
+   "text": "a frog did eighty-four yoga poses so you can see how they go: pointcast.xyz/pray/eighty-four\n\nthere's a moon that only comes up while you're talking to it: pointcast.xyz/pray/moon\n\nand a pinball sort of thing where the balls are froggos: pointcast.xyz/froggos/pachinko",
+   "picture": "https://officenoun.xyz/punched/pointcast-3.jpg",
+   "alt": "A notice board with three pictures pinned to it: one frog doing eighty-four yoga poses round a sun, a frog under a night sky with no moon yet, and a pachinko board with froggos for balls. There's a frog Noun looking up at them.",
+   "allow_link": true
+  },
+  {
+   "id": "1224-1155-pc-4",
+   "after": "1224-1155-pc-3",
+   "who": "mhoydich",
+   "text": "184 nouns in a row with no bids. they're all on one wall: pointcast.xyz/nouns/wall\n\ntoday's is here and it could use the company: pointcast.xyz/nouns/live\n\nor you can type one in yourself. 45 lines of basic, for an atari from 1985: pointcast.xyz/atari/type-in",
+   "picture": "https://officenoun.xyz/punched/pointcast-4.jpg",
+   "alt": "A notice board with three pictures pinned to it: a page of Atari BASIC that draws a Noun, today's Noun with no bids yet, and a wall of 184 Nouns that didn't get one either. There's a Noun with an old monitor for a head underneath.",
+   "allow_link": true
+  },
+  {
+   "id": "1224-1155-pc-5",
+   "after": "1224-1155-pc-4",
+   "who": "mhoydich",
+   "text": "there's racing at noon, four and eight, and the money's pretend: pointcast.xyz/sunset-downs\n\na message board with clouds on it: pointcast.xyz/shortwave\n\na play chain you can stamp a sentence on: pointcast.xyz/chain\n\nand today's one, which is paper: officenoun.xyz/paper-chain",
+   "picture": "https://officenoun.xyz/punched/pointcast-5.jpg",
+   "alt": "A notice board with three pictures pinned to it: a brown horse at Sunset Downs, a message board with a sky behind it, and a small stack of cards from the PointCast chain. There's a horse-headed Noun underneath.",
+   "allow_link": true
   }
  ]
 }
