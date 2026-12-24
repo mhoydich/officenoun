@@ -24,7 +24,7 @@
       edit: "change it", leave: "leave", sure: "switch the lamp off and go?", yes: "yes, leave", stay: "stay", key: "use this desk on another phone", keyed: "copied. open it on the other phone, and don’t show it to anybody. it’s the key to your desk.", left: "the desk on the left", right: "the desk on the right", share: "copy a link to this desk", report: "something wrong with these words?", reported: "thanks. we’ll look at it.",
       hint: "tap a desk to get closer. pinch or scroll to walk around.",
       first: (f) => f === 1000 ? "you’re the first one on the roof." : `you’re the first one on floor ${com(f)}.`, dark: (f) => f === 1000 ? "the roof. dark." : `floor ${com(f)}. dark.`, lit: (f, n) => `${f === 1000 ? "the roof" : `floor ${com(f)}`}. ${com(n)} ${n === 1 ? "light" : "lights"} on.`,
-      snd: "sound is on", mute: "sound is off", other: "中文", gone: "the lamp’s off. thanks for coming in.", mind: "somebody’s desk", isbot: "a bot sits here.", aria: "a floor full of desks. arrow keys walk, enter opens a desk, plus and minus move closer and further away.", ariab: "a dark building with a thousand windows, one for each floor. arrow keys pick a floor, enter goes in.",
+      snd: "sound is on", mute: "sound is off", other: "中文", gone: "the lamp’s off. thanks for coming in.", mind: "somebody’s desk", isbot: "a bot sits here.", wave: "wave", waved: (x) => `you waved at ${x}. they’ll see it when they’re back.`, waves: (n) => n === 1 ? "somebody’s waved at this desk." : `${com(n)} people have waved at this desk.`, forme: (x, n) => `${x.length > 1 && !n ? `${x.slice(0, -1).join(", ")} and ${x.at(-1)}` : x.join(", ")}${n ? ` and ${n === 1 ? "one other" : `${com(n)} others`}` : ""} waved at you.`, aria: "a floor full of desks. arrow keys walk, enter opens a desk, plus and minus move closer and further away.", ariab: "a dark building with a thousand windows, one for each floor. arrow keys pick a floor, enter goes in.",
       why: { number: "that isn’t one of our desks.", name: "a name needs a letter in it, and no more than 24.", line: "that line’s too long. sixty characters.", thing: "pick something else for the desk.", words: "we can’t put that on a desk. no links, handles, tickers or numbers to call.", taken: "somebody just sat down there. try the one next to it.", kept: "that one’s being kept for somebody.", slow: "that’s a lot of chairs for one day. come back tomorrow.", full: "we’re out of light bulbs for today. come back tomorrow.", key: "this phone doesn’t have the key to that desk.", off: "couldn’t find the light switch. try again in a minute." }
     },
     zh: {
@@ -37,7 +37,7 @@
       edit: "改一下", leave: "离开", sure: "关灯走人？", yes: "是，离开", stay: "再坐会儿", key: "在另一部手机上用这张桌子", keyed: "已复制。在另一部手机上打开，别给别人看，这是您桌子的钥匙。", left: "左边那张", right: "右边那张", share: "复制这张桌子的链接", report: "这些字有问题？", reported: "谢谢，我们会看。",
       hint: "点一张桌子走近看，双指或滚轮放大缩小。",
       first: (f) => f === 1000 ? "您是第一个上楼顶的。" : `您是第一个来 ${com(f)} 层的。`, dark: (f) => f === 1000 ? "楼顶，没开灯。" : `${com(f)} 层，没开灯。`, lit: (f, n) => `${f === 1000 ? "楼顶" : `${com(f)} 层`}，亮着 ${com(n)} 盏灯。`,
-      snd: "声音开着", mute: "声音关了", other: "日本語", gone: "灯关了。谢谢您来过。", mind: "有人坐", isbot: "这里坐的是机器人。", aria: "一整层桌子。方向键走动，回车打开，加减号拉近拉远。", ariab: "一栋一千扇窗的楼，一扇窗是一层。方向键选楼层，回车进去。",
+      snd: "声音开着", mute: "声音关了", other: "日本語", gone: "灯关了。谢谢您来过。", mind: "有人坐", isbot: "这里坐的是机器人。", wave: "挥挥手", waved: (x) => `您向 ${x} 挥了挥手，对方回来就能看到。`, waves: (n) => `有 ${com(n)} 个人向这张桌子挥过手。`, forme: (x, n) => `${x.join("、")}${n ? ` 和另外 ${com(n)} 个人` : ""} 向您挥了挥手。`, aria: "一整层桌子。方向键走动，回车打开，加减号拉近拉远。", ariab: "一栋一千扇窗的楼，一扇窗是一层。方向键选楼层，回车进去。",
       why: { number: "没有这张桌子。", name: "名字里要有字，最多 24 个。", line: "这句太长了，最多 60 个字。", thing: "换一样东西吧。", words: "这个不能写在桌上：不能有链接、账号、代币代码或电话号码。", taken: "刚刚有人坐下了，试试旁边那张。", kept: "这张是留给别人的。", slow: "今天换了太多椅子，明天再来。", full: "今天的灯泡用完了，明天再来。", key: "这部手机上没有这张桌子的钥匙。", off: "没找到开关，过一分钟再试。" }
     },
     ja: {
@@ -50,7 +50,7 @@
       edit: "書きかえる", leave: "席を空ける", sure: "灯りを消して帰りますか？", yes: "はい、帰ります", stay: "まだいます", key: "別のスマホでもこの机を使う", keyed: "コピーしました。別のスマホで開いてください。机の鍵なので、人には見せないでください。", left: "左の机", right: "右の机", share: "この机のリンクをコピー", report: "この言葉に問題がありますか？", reported: "ありがとうございます。確認します。",
       hint: "机をタップすると近づけます。つまむかスクロールで歩けます。",
       first: (f) => f === 1000 ? "屋上に来たのは、あなたが最初です。" : `${com(f)} 階に来たのは、あなたが最初です。`, dark: (f) => f === 1000 ? "屋上。真っ暗です。" : `${com(f)} 階。真っ暗です。`, lit: (f, n) => `${f === 1000 ? "屋上" : `${com(f)} 階`}。灯り ${com(n)} つ。`,
-      snd: "音あり", mute: "音なし", other: "English", gone: "灯りを消しました。来てくれてありがとうございました。", mind: "誰かの机", isbot: "ここに座っているのはボットです。", aria: "机がずらりと並んだ階です。矢印キーで歩き、Enter で机を開き、プラスとマイナスで近づいたり離れたりします。", ariab: "窓が千個ある暗いビル。窓ひとつが一階分です。矢印キーで階を選び、Enter で入ります。",
+      snd: "音あり", mute: "音なし", other: "English", gone: "灯りを消しました。来てくれてありがとうございました。", mind: "誰かの机", isbot: "ここに座っているのはボットです。", wave: "手を振る", waved: (x) => `${x} さんに手を振りました。戻ってきたら見えます。`, waves: (n) => `この机に ${com(n)} 人が手を振りました。`, forme: (x, n) => `${x.map((q) => `${q} さん`).join("、")}${n ? `、ほか ${com(n)} 人` : ""}が手を振ってくれました。`, aria: "机がずらりと並んだ階です。矢印キーで歩き、Enter で机を開き、プラスとマイナスで近づいたり離れたりします。", ariab: "窓が千個ある暗いビル。窓ひとつが一階分です。矢印キーで階を選び、Enter で入ります。",
       why: { number: "その番号の机はありません。", name: "名前には文字を入れてください。24 文字までです。", line: "長すぎます。60 文字までです。", thing: "机に置くものを選び直してください。", words: "それは机には書けません。リンク、アカウント名、コインの記号、電話番号は使えません。", taken: "たった今、誰かが座りました。となりはどうですか。", kept: "その席は取り置き中です。", slow: "今日はたくさん座りました。続きは明日どうぞ。", full: "今日の電球がなくなりました。また明日。", key: "このスマホには、その机の鍵がありません。", off: "スイッチが見つかりません。少ししてからもう一度どうぞ。" }
     }
   };
@@ -60,7 +60,7 @@
   let ac = null, loud = store.get("desks-s") !== false;
   const wake = () => { if (loud && !ac) try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch { loud = false; } if (ac && ac.state === "suspended") ac.resume(); };
   function tone(f, d, v, type = "sine", when = 0, to = f) { if (!ac || !loud) return; const o = ac.createOscillator(), a = ac.createGain(), s = ac.currentTime + when; o.type = type; o.frequency.setValueAtTime(f, s); o.frequency.exponentialRampToValueAtTime(to, s + d); a.gain.setValueAtTime(v, s); a.gain.exponentialRampToValueAtTime(.0001, s + d); o.connect(a).connect(ac.destination); o.start(s); o.stop(s + d + .02); }
-  const lamp = () => { tone(2100, .02, .09, "square"); tone(170, .06, .16, "triangle", .004, 90); }, bell = () => { tone(1480, 1.3, .13); tone(3520, .7, .045); }, lift = () => { tone(784, .5, .07); tone(659, .8, .07, "sine", .17); };
+  const lamp = () => { tone(2100, .02, .09, "square"); tone(170, .06, .16, "triangle", .004, 90); }, bell = () => { tone(1480, 1.3, .13); tone(3520, .7, .045); }, lift = () => { tone(784, .5, .07); tone(659, .8, .07, "sine", .17); }, hi = () => { tone(880, .3, .08); tone(1175, .55, .07, "sine", .12); };
 
   // ---- what's known
   let kept = {}, keptN = 0, lights = { total: 0, floors: {}, latest: [] }, reach = null, me = store.get("desks-me"), view = "building", floor = 0, sel = null, hov = null, dirty = true, focusF = 0;
@@ -209,15 +209,25 @@
   // ---- the panel
   let pickThing = 0, editing = false; const P = $("panel"), say = (s) => { const e = $("toast"); e.textContent = s; clearTimeout(say.k); say.k = setTimeout(() => { e.textContent = ""; }, 5200); };
   function shut() { if (P.hidden) return; P.hidden = true; document.body.classList.remove("open"); editing = false; sel = null; redraw(); }
-  function open(n, keys) { sel = n; editing = false; P.hidden = false; P.scrollTop = 0; document.body.classList.add("open"); paint(); history.replaceState(null, "", `#${n}`); redraw(); if (keys) { const e = P.querySelector("input:not([hidden]),button:not(.x)"); if (e) e.focus(); } if (n > 999) call(`?n=${n}`).then((d) => { if (!d || !d.ok || sel !== n || !d.desk) return; const f = floors.get(at(n).f); if (f && !f.map.has(n)) { const q = d.desk; f.map.set(n, { name: q.name, line: q.line, thing: q.thing, kind: q.kind, at: q.at, in: q.in }); if (!editing) paint(); redraw(); } }); }
+  function open(n, keys) { sel = n; editing = false; P.hidden = false; P.scrollTop = 0; document.body.classList.add("open"); paint(); history.replaceState(null, "", `#${n}`); redraw(); if (keys) { const e = P.querySelector("input:not([hidden]),button:not(.x)"); if (e) e.focus(); } if (n > 999) call(`?n=${n}`).then((d) => { if (!d || !d.ok || !d.desk) return; hear(n, d.waves); if (sel !== n) return; const f = floors.get(at(n).f); if (f && !f.map.has(n)) { const q = d.desk; f.map.set(n, { name: q.name, line: q.line, thing: q.thing, kind: q.kind, at: q.at, in: q.in }); if (!editing) paint(); redraw(); } }); }
   const beside = (n) => n === MAX || n < 1000 ? [] : [n + 1, n - 1].filter((m) => m > 999 && m < MAX && Math.floor(m / 1000) === Math.floor(n / 1000));
   function act(k, fn, extra) { const b = document.createElement(extra ? "a" : "button"); if (extra) b.href = extra; else { b.type = "button"; b.addEventListener("click", fn); } b.textContent = t(k); $("acts").append(b); return b; }
   async function copy(s, b, done) { try { await navigator.clipboard.writeText(s); } catch { window.prompt(t("copy"), s); } if (b) { const was = b.textContent; b.textContent = t("copied"); setTimeout(() => { b.textContent = was; }, 1800); } if (done) say(done); }
+  const wavesAt = new Map(); // who has waved at a desk. it's names and a count, there are no words in a wave
+  function hear(n, w) {
+    if (!w || !w.latest) return; wavesAt.set(n, w); if (sel === n && !editing) waveline();
+    if (!me || me.n !== n) return; const seen = store.get("desks-w") || 0, fresh = w.latest.filter((q) => q[2] > seen); if (!fresh.length) return;
+    store.set("desks-w", Math.max(...fresh.map((q) => q[2]))); say(t("forme", ...who(fresh, fresh.length === w.latest.length ? w.n : fresh.length))); hi();
+  }
+  const who = (list, n) => [list.slice(0, 3).map((q) => q[1]), Math.max(0, n - Math.min(3, list.length))];
+  function waveline() { const d = desk(sel), w = wavesAt.get(sel); $("waved").textContent = !w || !w.n ? "" : d.state === "mine" ? t("forme", ...who(w.latest, w.n)) : d.state === "taken" ? t("waves", w.n) : ""; }
+  async function wave(n, b) { wake(); b.disabled = true; const d = await call("", { do: "wave", n: me.n, key: me.key, to: n }); if (!d || !d.ok) { b.disabled = false; say(bad(d)); if (d && d.why === "key") { keep(null); paint(); } return; } hi(); say(t("waved", desk(n).name)); const w = await call(`?n=${n}`); if (w && w.ok) hear(n, w.waves); }
   function paint() {
     const n = sel; if (n === null) return; const p = at(n), d = desk(n), mine = d.state === "mine"; $("pn").textContent = com(n); $("where").textContent = (p.f === 1000 ? t("roof") : t("where", p)) + (d.kind === "bot" ? (L === "en" ? ". " : "。") + t("isbot") : ""); const k = $("pic").getContext("2d"); k.clearRect(0, 0, 32, 32); k.drawImage(noun(n), 0, 0); $("pic").hidden = d.state === "kept";
     $("says").textContent = d.state === "empty" ? t("empty") : d.state === "kept" ? t("kept") : d.state === "front" ? t("front") : mine ? t("yours") : t("of", d.name); $("line").textContent = d.state === "empty" ? t("emptyl") : d.state === "kept" ? t("keptl", n) : [mine ? d.name : "", d.line, d.at && !d.line ? t("since", day(d.at, L)) : ""].filter(Boolean).join(". ").replace(/\.\. /g, ". ");
     const ask = (d.state === "empty" && !me) || editing; $("sit").hidden = !ask; if (ask) { $("sitb").textContent = t(editing ? "save" : "sit"); $("sitb").disabled = false; $("err").textContent = ""; if (editing) { $("name").value = d.name; $("note").value = d.line || ""; pickThing = d.thing; } toys(); }
-    $("acts").replaceChildren(); $("after").hidden = !(mine && !editing);
+    $("acts").replaceChildren(); $("after").hidden = !(mine && !editing); waveline();
+    if (me && d.state === "taken" && n > 999) { const b = act("wave", () => wave(n, b)); b.className = "big"; }
     if (mine && !editing) { const m = beside(n).find((q) => desk(q).state === "empty"); $("inv").textContent = m ? t("inv") : t(n === MAX ? "alone" : "full"); $("link").hidden = $("copy").parentElement.hidden = !m; if (m) { $("link").textContent = LINK + m; $("copy").textContent = t("copy"); $("copy").onclick = () => copy(LINK + m, $("copy")); $("post").href = `https://x.com/intent/post?text=${encodeURIComponent(t("tweet", n))}&url=${encodeURIComponent(LINK + m)}`; } act("edit", () => { editing = true; paint(); $("name").focus(); }); act("key", () => copy(`https://officenoun.xyz/desks/#me=${me.n}.${me.key}`, null, t("keyed"))); act("leave", leave); }
     if (d.state === "empty" && me) { const b = act("move", () => move(n)); b.className = "big"; }
     if (d.state === "front") { const b = act("ring", () => { wake(); bell(); }); b.className = "big"; }
@@ -277,7 +287,7 @@
   }
   addEventListener("hashchange", route); resize(); label();
   fetch("kept.json").then((r) => r.json()).then((d) => { kept = d.kept || {}; keptN = Object.keys(kept).length; }).catch(() => {}).finally(() => { counts(); label(); route(); });
-  const beat = () => { if (me && !document.hidden) call("", { do: "in", n: me.n, key: me.key }); }; setTimeout(beat, 4000); setInterval(beat, 240000); let stir = Date.now(), due = stir + 30000; for (const e of ["pointerdown", "keydown", "wheel"]) addEventListener(e, () => { if (Date.now() - stir > 120000) due = 0; stir = Date.now(); }, { passive: true });
+  const beat = () => { if (me && !document.hidden) { const n = me.n; call("", { do: "in", n, key: me.key }).then((d) => { if (d && d.ok) hear(n, d.waves); }); } }; setTimeout(beat, 4000); setInterval(beat, 240000); let stir = Date.now(), due = stir + 30000; for (const e of ["pointerdown", "keydown", "wheel"]) addEventListener(e, () => { if (Date.now() - stir > 120000) due = 0; stir = Date.now(); }, { passive: true });
   setInterval(() => { if (document.hidden || go_ || fly || Date.now() < due) return; due = Date.now() + (Date.now() - stir < 120000 ? 30000 : 150000); if (view === "floor") load(floor, true); else counts(); }, 5000); // often while somebody's looking around, now and then once they've stopped
   window.desks = { visit, inside, outside, cam, draw: redraw }; // for the film
 })();

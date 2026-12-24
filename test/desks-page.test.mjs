@@ -60,3 +60,8 @@ test("the page's own code can be read by a browser", async () => {
   const { execFileSync } = await import("node:child_process"), { fileURLToPath } = await import("node:url");
   for (const f of ["desks.js", "things.js"]) execFileSync(process.execPath, ["--check", fileURLToPath(new URL(`../public/desks/${f}`, import.meta.url))], { stdio: "pipe" });
 });
+
+test("somebody with a desk can wave, in all three languages", () => {
+  for (const k of ["wave", "waved", "waves", "forme"]) assert.equal(js.match(new RegExp(`\\b${k}: `, "g"))?.length, 3, k);
+  assert.match(html, /id="waved"/); assert.match(js, /me && d\.state === "taken" && n > 999/); // you need a desk to wave from, and there's nobody at a kept one
+});
