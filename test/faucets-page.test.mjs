@@ -50,5 +50,5 @@ test("the special sends ethereum to our own faucet, and says the same number the
   assert.match(special, /https:\/\/pointcast\.xyz\/api\/faucet\/hello\/door/);
   assert.match(special, /250 hello/);
   assert.match(special, /0x1fda96405dd8ee22631abcf4f61282eae802012f/);
-  for (const k of ["eth", "ethway", "ethway2", "ethline", "ethline2", "ethdone", "ethdone2", "ethhad2", "ethshare", "e9", "e10", "eslow", "etoday", "edry", "ebusy", "eclosed", "q5", "a5"]) assert.equal(special.match(new RegExp(`[,{]${k}:'`, "g"))?.length, 2, `${k} in both languages`);
+  for (const k of ["eth", "ethway", "ethway2", "ethline", "ethline2", "ethdone", "ethdone2", "ethhad2", "ethshare", "e9", "e10", "eslow", "etoday", "edry", "ebusy", "eclosed", "nw", "sp1", "sp2", "q5", "a5"]) assert.equal(special.match(new RegExp(`[,{]${k}:'`, "g"))?.length, 2, `${k} in both languages`);
 });
