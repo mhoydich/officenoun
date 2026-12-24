@@ -5,11 +5,12 @@ import { readFile, access } from "node:fs/promises";
 const read = (f) => readFile(new URL(`../public/desks/${f}`, import.meta.url), "utf8");
 const [html, js, css, kept, hidden] = await Promise.all(["index.html", "desks.js", "desks.css", "kept.json", "hidden.json"].map(read));
 
-test("a billion desks says everything in both languages", () => {
+test("a billion desks says everything in all three languages", () => {
   const words = js.slice(js.indexOf("const W = {"), js.indexOf("let L = "));
   const W = new Function("day", "com", `${words}; return W`)(() => "", (n) => String(n));
-  assert.deepEqual(Object.keys(W.zh).sort(), Object.keys(W.en).sort());
-  assert.deepEqual(Object.keys(W.zh.why).sort(), Object.keys(W.en.why).sort());
+  assert.deepEqual(Object.keys(W), ["en", "zh", "ja"]);
+  for (const l of ["zh", "ja"]) for (const [k, v] of Object.entries(W.en)) { assert.equal(typeof W[l][k], typeof v, `${l} ${k}`); if (typeof v !== "object") assert.notEqual(String(W[l][k]), String(v), `${l} ${k}`); }
+  for (const l of ["zh", "ja"]) { assert.deepEqual(Object.keys(W[l]).sort(), Object.keys(W.en).sort()); assert.deepEqual(Object.keys(W[l].why).sort(), Object.keys(W.en.why).sort()); }
   for (const key of [...html.matchAll(/data-t="(\w+)"/g)].map((m) => m[1])) assert.ok(W.en[key], key);
   assert.equal(W.en.count(1), "1 light on. the rest are free.");
 });
