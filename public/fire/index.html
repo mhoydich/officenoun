@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>The fire · Office Noun</title>
+<meta name="description" content="One thing from this year you're done with. Write it down and put it on the office fire.">
+<link rel="canonical" href="https://officenoun.xyz/fire/">
+<meta property="og:title" content="the fire.">
+<meta property="og:description" content="one thing from this year you're done with.">
+<meta property="og:image" content="https://officenoun.xyz/fire/card.jpg">
+<meta property="og:image:alt" content="The office fireplace at night, and a sheet of paper that says: one thing from this year you're done with.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0b1533">
+<link rel="stylesheet" href="fire.css">
+<script>document.documentElement.className = "js";</script>
+<script src="../billion/data.js" defer></script>
+<script type="module" src="page.js"></script>
+</head>
+<body data-state="idle">
+<canvas id="room" role="img" aria-label="the office at night: a fire going in the fireplace, lights over a window on the sea, three Nouns sitting quietly. now and then one gets up and puts a paper in"></canvas>
+<header class="top"><a href="/">office noun</a><button type="button" id="sound" aria-pressed="false">sound off</button></header>
+<noscript>
+  <picture class="still">
+    <source media="(min-aspect-ratio: 1/1)" srcset="room-wide.jpg">
+    <img src="room.jpg" alt="the office at night: a fire in the fireplace, lights over a window on the sea, three Nouns sitting quietly.">
+  </picture>
+  <p class="nojs">the fire's on the channel from 4pm on december 24, pacific.</p>
+</noscript>
+<main id="panel">
+  <div class="stack">
+    <form id="f" novalidate>
+      <p id="channel" hidden></p>
+      <h1><label for="words">one thing from this year you're done with.</label></h1>
+      <div class="row">
+        <input id="words" autocomplete="off" placeholder="rounding" enterkeyhint="go" aria-describedby="told">
+        <input id="name" autocomplete="nickname" spellcheck="false" aria-label="a name, if you like" placeholder="a name, if you like" aria-describedby="told">
+      </div>
+      <p id="told" role="status"></p>
+      <div class="ways">
+        <div class="way"><button id="here" aria-describedby="here-is">burn it</button><p id="here-is">stays here, with you.</p></div>
+        <p id="air-why">anybody can see it: your name, if you put one, and those words.</p>
+        <div class="way" id="air-row"><button id="air" type="button" aria-describedby="air-why air-is">burn it on the air</button><p id="air-is">we read it first. then it goes on the channel.</p></div>
+      </div>
+    </form>
+    <div class="after">
+      <h2 aria-hidden="true">gone.</h2>
+      <div class="pair"><button type="button" id="another">another</button><button type="button" id="tell">tell somebody</button></div>
+    </div>
+  </div>
+  <section id="careful" tabindex="-1" aria-label="we're not going to burn that one">
+    <p>we're not going to burn that one.</p>
+    <p>if this year's been that heavy, please tell somebody today. in the us you can <a href="tel:988">call</a> or <a href="sms:988">text 988</a>, any time. everywhere else, <a href="https://findahelpline.com" rel="noopener">findahelpline.com</a> has the number near you.</p>
+    <button type="button" id="back">back to the fire</button>
+  </section>
+  <p id="say" class="unseen" role="status"></p>
+</main>
+</body>
+</html>
