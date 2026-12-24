@@ -219,6 +219,61 @@
    "alt": "A blue suggestion box on a wall, 意见箱 in Chinese. A note is going into the slot. It says: Buybacks and burns, 回购和销毁, NO.12. Next to it there’s a red stamp: Read. Not decided. 已读，未定. A Noun with an index card for a head is standing under it."
   },
   {
+   "id": "1224-1022-thirty-1",
+   "to": "2136160988496060642",
+   "who": "mhoydich",
+   "text": "where we are: four days in. 799 wallets have something of ours in them, 547 specials have gone out, and the building's been changed 300 times. so it's early, and it's busy.",
+   "picture": "https://officenoun.xyz/punched/thirty-where.jpg",
+   "alt": "Where we are, four days in. A snowy field with a door standing in it, and four footprints leading away from the door to a snowman Noun. A signpost says: 799 wallets have something of ours, 547 specials out the door, 300 changes to the building. Past it the snow’s untouched, and it says: the next thirty.",
+   "leave_out": [
+    "1349988116111659011",
+    "1439398079359164419"
+   ]
+  },
+  {
+   "id": "1224-1022-thirty-2",
+   "after": "1224-1022-thirty-1",
+   "who": "mhoydich",
+   "text": "the next thirty, in ink. presents tomorrow, the returns desk on saturday, the annual report on the 30th, every midnight there is on the 31st, and then one drawing a day for all of january.",
+   "picture": "https://officenoun.xyz/punched/thirty-cal.jpg",
+   "alt": "A wall calendar: Thirty days, in ink, December 24 to January 23. The 20th to the 23rd are crossed out, and the 20th says opened. Today’s circled, with a capybara Noun in it. Then: presents, returns, three hens, four birds, five rings, the report, midnights. Every day in January has its own small colorful pattern. At the bottom: January: one drawing a day, made with code, all thirty-one.",
+   "leave_out": [
+    "1349988116111659011",
+    "1439398079359164419"
+   ]
+  },
+  {
+   "id": "1224-1022-thirty-3",
+   "after": "1224-1022-thirty-2",
+   "who": "mhoydich",
+   "text": "and in pencil: the window playing in more places, other people's art on our walls, the loom woven while you watch, and a class on the 9th. none of it's promised. what would you put on the empty lines?",
+   "picture": "https://officenoun.xyz/punched/thirty-pad.jpg",
+   "alt": "A yellow legal pad with a pencil next to it. And in pencil: The window, playing in more places. Other people’s art on our walls, with their names under it. The Loom, woven while you watch. A class in El Segundo, on the 9th. Then two empty boxes, and: What would you put here? None of this is promised. That’s what the eraser’s for.",
+   "leave_out": [
+    "1349988116111659011",
+    "1439398079359164419"
+   ]
+  },
+  {
+   "id": "1224-1022-thirty-4",
+   "after": "1224-1022-thirty-3",
+   "who": "mhoydich",
+   "text": "接下来三十天，钢笔写的：明天拆礼物，周六退货柜台开门，30 号出年报，跨年把每个时区的零点都过一遍，然后整个一月每天一张画\n\n铅笔写的不算承诺，空着的那行，你会写什么？",
+   "picture": "https://officenoun.xyz/punched/thirty-padzh.jpg",
+   "alt": "The same list in Chinese on a yellow legal pad. 接下来三十天，钢笔写的：明天拆礼物，周六退货柜台开门，30 号年报，跨年每个时区的零点都过一遍，一月每天一张代码画. 铅笔写的，不算承诺：橱窗在更多地方播，别人的画挂上我们的墙，把 Loom 织成一块看得见的布. The last line is empty, for you.",
+   "leave_out": [
+    "1439398079359164419"
+   ]
+  },
+  {
+   "id": "1224-1023-eth2015",
+   "to": "2136164217086754865",
+   "who": "mhoydich",
+   "text": "you weren't alone. every explanation started with \"so imagine a computer nobody owns\" and had lost the room by the time it got to gas.\n\nthen it was cats for a few weeks, and everybody understood.",
+   "picture": "https://officenoun.xyz/punched/what-is-ethereum.jpg",
+   "alt": "A whiteboard from 2015. What is Ethereum? A coin. A coin, but it’s a computer. A computer nobody owns. A vending machine?? OK so there’s gas. Imagine a notary. Those are all crossed out. Under them, circled: Cats, 2017. A Noun with a maze for a head is looking at it, and a cat Noun is next to it."
+  },
+  {
    "id": "1224-0955-peets-1",
    "to": "2136151878937477487",
    "who": "mhoydich",
