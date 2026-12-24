@@ -48,7 +48,7 @@ o.append(panel(X1, Y1, PW, PH, '#ffd9df', 2, b))
 b = ''.join(window(X0 + 34 + k * 150, Y2 + 44, 70, 96, SKY) for k in range(5)) + noun('robot', 'gray-scale-9', 'yellow-saturated', X0 + 168, Y2 + 312, 8) if False else ''.join(window(X0 + 40 + k * 146, Y2 + 40, 66, 92, SKY) for k in range(5)) + noun('robot', 'green', 'red', X0 + 170, Y2 + 312, 8)
 cx = X0 + 290; b += rect(cx, Y2 + 148, 226, 130, '#e8ebf2', 8, f'stroke="{NAVY}" stroke-width="6"') + ''.join(rect(cx + 14 + 70 * k, Y2 + 164, 58, 98, '#c9d2e4', 5) for k in range(3)) + rect(cx - 10, Y2 + 134, 246, 18, NAVY, 6) + ''.join(f'<circle cx="{cx+x}" cy="{Y2+293}" r="17" fill="{NAVY}"/><circle cx="{cx+x}" cy="{Y2+293}" r="6" fill="#fff"/>' for x in (34, 192))
 b += rect(cx + 44, Y2 + 62, 138, 74, '#c99a5f', 4, f'stroke="{NAVY}" stroke-width="6"') + rect(cx + 104, Y2 + 62, 18, 74, RED) + f'<path d="M{cx+113} {Y2+62}c-46 -44 -66 8 0 0c46 -44 66 8 0 0" fill="none" stroke="{RED}" stroke-width="11"/>' + arrow(cx + 254, Y2 + 218, cx + 418, Y2 + 218)
-b += rect(X0, Y2 + 312, PW, 100, '#fff') + rect(X0, Y2 + 308, PW, 7, NAVY) + t(X0 + 118, Y2 + 353, 'we bring it round.', 42) + t(X0 + 118, Y2 + 389, 'about ten minutes. nothing to sign.', 29, NAVY, 500) + badge(X0 + 62, Y2 + 358, '2')
+b += rect(X0, Y2 + 312, PW, 100, '#fff') + rect(X0, Y2 + 308, PW, 7, NAVY) + t(X0 + 118, Y2 + 353, 'we bring it round.', 42) + t(X0 + 118, Y2 + 389, 'solana: ten minutes. tezos: by morning.', 29, NAVY, 500) + badge(X0 + 62, Y2 + 358, '2')
 o.append(panel(X0, Y2, PW, PH, '#ffeecb', 3, b))
 # ---- 3. look in your wallet
 b = seat(X1 + 62, Y2 + 150, c=RED) + noun('cow', 'peachy-B', 'black', X1 + 186, Y2 + 312, 8)
@@ -74,7 +74,7 @@ o.append(panel(X4, Y3, TW, 300, '#fff', 6, b))
 # ---- the coin
 Y5 = 1568; o += [rect(0, Y5, W, 250, SUN), t(44, Y5 + 62, 'the coin: office noun, on solana.', 42), t(W - 44, Y5 + 62, 'copy it at officenoun.xyz/special', 32, NAVY, 500, 'end'), rect(44, Y5 + 86, W - 88, 92, '#fff', 14, f'stroke="{NAVY}" stroke-width="6"'), t(W / 2, Y5 + 149, CA, 51, NAVY, 700, 'middle', extra=f'textLength="{W-140}" lengthAdjust="spacingAndGlyphs"'), t(44, Y5 + 222, 'we made it, we hold plenty of it, and it promises nothing. you don’t need any to get the special.', 31, NAVY, 500)]
 # ---- the bottom
-o += [rect(0, 1818, W, 182, NAVY), t(44, 1888, 'free, one each. we never message you first.', 50, CREAM), t(44, 1954, 'officenoun.xyz/special', 46, SUN), t(W - 44, 1954, '@officenoun', 46, CREAM, a='end')]
+o += [rect(0, 1818, W, 182, NAVY), t(44, 1886, 'free, one each, while they last.', 54, CREAM), t(W - 44, 1886, '@officenoun', 46, CREAM, a='end'), t(44, 1952, 'nothing to sign. we never message you first.', 36, '#8fb4ff', 500), t(W - 44, 1952, 'officenoun.xyz/special', 46, SUN, a='end')]
 svg = f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" font-family="Jost">{"".join(o)}</svg>'
 F = {w: base64.b64encode(open(f'/tmp/wk/presents/public/lights/jost-latin-{w}-normal.woff2', 'rb').read()).decode() for w in (500, 700)}
 html = '<!doctype html><meta charset=utf-8><style>' + ''.join(f'@font-face{{font-family:Jost;font-weight:{w};src:url(data:font/woff2;base64,{b_}) format("woff2")}}' for w, b_ in F.items()) + f'body{{margin:0}}</style>{svg}'
