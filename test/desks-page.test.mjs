@@ -15,6 +15,8 @@ test("a billion desks says everything in all five languages", () => {
   assert.equal(W.en.count(1), "1 light on. the rest are free.");
   assert.equal(W.es.count(2), "2 con luz. el resto está libre."); assert.equal(W.pt.count(1), "1 luz acesa. o resto está livre.");
   assert.equal(W.es.forme(["mo"], 0), "mo te saludó."); assert.equal(W.es.forme(["mo", "ines"], 0), "mo e ines te saludaron."); assert.equal(W.pt.forme(["mo", "jas"], 2), "mo, jas e mais 2 pessoas acenaram pra você.");
+  for (const l of Object.keys(W)) for (const k of ["whys", "yourswhy", "theirwhy"]) assert.equal(W[l][k].length, 7, `${l} ${k}`);      // seven reasons, in the server's order, and the last one's no reason
+  assert.equal(W.en.theirwhy[5]("maria"), "maria’s missed."); assert.equal(W.en.foryou(""), "somebody left this on for you."); assert.equal(W.ja.foryou("けん"), "けん さんが、あなたのために灯りをつけておきました。");
   assert.equal(W.en.said, "said a number, so we turned the lamp on.");      // what the server writes on a desk somebody asked for. the page says it in your language
   assert.deepEqual([...html.matchAll(/<option value="(\w+)">/g)].map((m) => m[1]), Object.keys(W));
 });
@@ -68,4 +70,17 @@ test("the page's own code can be read by a browser", async () => {
 test("somebody with a desk can wave, in all five languages", () => {
   for (const k of ["wave", "waved", "waves", "forme"]) assert.equal(js.match(new RegExp(`\\b${k}: `, "g"))?.length, 5, k);
   assert.match(html, /id="waved"/); assert.match(js, /me && d\.state === "taken" && n > 999/); // you need a desk to wave from, and there's nobody at a kept one
+});
+
+test("leaving a lamp on for somebody: the short link gets there, and the word in their link never stays in the address", async () => {
+  const lamp = await readFile(new URL("../public/lamp/index.html", import.meta.url), "utf8");
+  assert.match(lamp, /location\.replace\("\/desks\/" \+ location\.search \+ "#lamp"\)/); await access(new URL("../public/lamp/card.jpg", import.meta.url));
+  assert.match(js, /h === "lamp"/); assert.match(js, /history\.replaceState\(null, "", `\$\{location\.pathname\}#\$\{n\}`\); \} visit\(n\)/);
+  assert.match(js, /encodeURIComponent\(linkto\(n\)\)/);      // what goes on x is the plain link. only the person it's for gets the one that opens the chair
+  assert.match(js, /because === 5 \? t\("sendm"\)/);          // nobody's told to send a link to somebody who's missed
+  for (const id of ["lampf", "whom", "whys", "from", "numb", "lampgo", "left", "gift", "lampb", "lampn"]) assert.match(html, new RegExp(`id="${id}"`), id);
+});
+
+test("a lamp that's just come on keeps being drawn until it's lit", () => {
+  assert.match(js, /if \(busy === true\) dirty = true;/); // it used to stop after two frames, and stay dark until somebody touched the screen
 });
