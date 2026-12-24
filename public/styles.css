@@ -289,6 +289,20 @@ a:focus-visible {
   text-decoration: none;
 }
 
+.start-here a[hidden] {
+  display: none;
+}
+
+.start-here .now {
+  background: #13204d;
+  border-color: #13204d;
+  color: #ffeecb;
+}
+
+.start-here .now span {
+  color: #c9d2ee;
+}
+
 .start-here a:hover {
   border-color: var(--ink);
 }
