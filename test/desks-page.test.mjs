@@ -7,7 +7,9 @@ const [html, js, css, kept, hidden] = await Promise.all(["index.html", "desks.js
 
 test("a billion desks says everything in all five languages", () => {
   const words = js.slice(js.indexOf("const W = {"), js.indexOf("{ const w = [new URLSearchParams"));
-  const W = new Function("day", "com", "and", `${words}; return W`)(() => "", (n) => String(n), (x, w) => x.join(` ${w} `)), others = ["es", "pt", "zh", "ja"];
+  const san = new Function(`return ${/san = (\(x\) => .*? : `\$\{x\} さん`)/.exec(js)[1]}`)();
+  assert.deepEqual(["ゆき", "おばあちゃん", "お母さん", "けんくん", "maria"].map(san), ["ゆき さん", "おばあちゃん", "お母さん", "けんくん", "maria さん"]);
+  const W = new Function("day", "com", "and", "san", `${words}; return W`)(() => "", (n) => String(n), (x, w) => x.join(` ${w} `), san), others = ["es", "pt", "zh", "ja"];
   assert.deepEqual(Object.keys(W), ["en", ...others]);
   for (const l of others) for (const [k, v] of Object.entries(W.en)) { assert.equal(typeof W[l][k], typeof v, `${l} ${k}`); if (typeof v !== "object") assert.notEqual(String(W[l][k]), String(v), `${l} ${k}`); }
   for (const l of others) { assert.deepEqual(Object.keys(W[l]).sort(), Object.keys(W.en).sort()); assert.deepEqual(Object.keys(W[l].why).sort(), Object.keys(W.en.why).sort()); }
@@ -16,7 +18,7 @@ test("a billion desks says everything in all five languages", () => {
   assert.equal(W.es.count(2), "2 con luz. el resto está libre."); assert.equal(W.pt.count(1), "1 luz acesa. o resto está livre.");
   assert.equal(W.es.forme(["mo"], 0), "mo te saludó."); assert.equal(W.es.forme(["mo", "ines"], 0), "mo e ines te saludaron."); assert.equal(W.pt.forme(["mo", "jas"], 2), "mo, jas e mais 2 pessoas acenaram pra você.");
   for (const l of Object.keys(W)) for (const k of ["whys", "yourswhy", "theirwhy"]) assert.equal(W[l][k].length, 7, `${l} ${k}`);      // seven reasons, in the server's order, and the last one's no reason
-  assert.equal(W.en.theirwhy[5]("maria"), "maria’s missed."); assert.equal(W.en.foryou(""), "somebody left this on for you."); assert.equal(W.ja.foryou("けん"), "けん さんが、あなたのために灯りをつけておきました。");
+  assert.equal(W.en.theirwhy[5]("maria"), "maria is missed."); assert.equal(W.en.foryou(""), "somebody left this on for you."); assert.equal(W.ja.foryou("けん"), "けん さんが、あなたのために灯りをつけておきました。");
   assert.equal(W.en.said, "said a number, so we turned the lamp on.");      // what the server writes on a desk somebody asked for. the page says it in your language
   assert.deepEqual([...html.matchAll(/<option value="(\w+)">/g)].map((m) => m[1]), Object.keys(W));
 });
