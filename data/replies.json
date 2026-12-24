@@ -2,6 +2,24 @@
  "paused": false,
  "items": [
   {
+   "id": "1224-tacos-sansfomo",
+   "to": "2135880407292014901",
+   "who": "sansfomo",
+   "text": "you said 11:11, am or pm, and that you'd be holding tacos.\n\nwe did both, to be polite. we sent whoever was free.",
+   "picture": "https://live.officenoun.pages.dev/live/cards/tacos-1111.png",
+   "alt": "Two pictures of the same spot on the seafront, by a clock on a pole. At 11:11 am, in the sun, a mitten holds out a paper tray of three tacos to a Noun whose head is a taco. The Noun says: oh. At 11:11 pm, under a full moon, nobody has moved. The Noun says: so.",
+   "not_before": "2026-12-24T11:11:00-08:00"
+  },
+  {
+   "id": "1224-owl-skllzrmy",
+   "to": "2135865248263581915",
+   "who": "skllzarmy",
+   "text": "the owl, at dusk, as asked.\n\nthe field mouse was very scared. then he gave her the chair.",
+   "picture": "https://live.officenoun.pages.dev/live/cards/owl-dusk.png",
+   "alt": "Dusk over a wheat field, orange going up into purple, with the first star out. On a red checked picnic blanket by a fence there's a Noun with an owl for a head, a blue teapot, and a plate with only a bit of salad left on it. Across from him a small field mouse sits in a folding chair, holding a hot cup in both hands, with very wide eyes. Underneath it says: he'd had a big lunch.",
+   "not_before": "2026-12-24T17:12:00-08:00"
+  },
+  {
    "id": "1224-desk-111111",
    "to": "2136111566307123231",
    "who": "paraxenod",
