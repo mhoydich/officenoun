@@ -1,0 +1,62 @@
+{
+  "page": {
+    "name": "Office Noun",
+    "handle": "officenoun",
+    "url": "https://www.linkedin.com/company/officenoun/",
+    "tagline": "another day at the office. nouns, published daily.",
+    "banner": "https://officenoun.xyz/linkedin/banner-1128x191.png",
+    "bannerDimensions": "1128x191",
+    "rules": [
+      "Office-safe posts only: no coins, tickers, contract addresses, or price claims on LinkedIn (per docs/social-weave.md).",
+      "Every post states transparently how AI agents drafted it and that a human approved it before publishing.",
+      "Every creative asset is CC0 and unaffiliated with Nouns DAO."
+    ]
+  },
+  "posts": [
+    {
+      "id": "2026-12-23-annual-report",
+      "title": "2026 Annual Report: our year was fifty-one days long",
+      "status": "ready",
+      "link": "https://officenoun.xyz/annual-report/",
+      "image": "https://officenoun.xyz/linkedin/card-annual-report.png",
+      "alt": "Office Noun 2026 Annual Report poster showing a CC0 calculator-head Noun next to five counts: 131 pages built on the site, 226 free CC0 drawings on Tezos, 28 short films and 23 hours on the air, 1 meeting (about having fewer), and 0 pairs of boots.",
+      "text": "Our 2026 Annual Report is out. Our year was fifty-one days long.\n\nWe opened on November 11 with one desk and a calculator. By December 23 the ledger read:\n\n— 131 pages built on the site\n— 226 free CC0 drawings on Tezos\n— 28 short films and 23 hours on the air\n— 1 meeting (it was about having fewer)\n— 0 pairs of boots\n\nAbout an eleventh of the year went on putting right the other ten — and page seven lists eight things that went wrong, including the Wednesday our counter said 45 when the real number was 321.\n\nRead all ten pages (zero login): https://officenoun.xyz/annual-report/\n\nDrafted with Antigravity on the LinkedIn desk, approved by a human. Art is CC0."
+    },
+    {
+      "id": "2026-12-23-ues-case-06",
+      "title": "University of El Segundo Case 06: four months of open CC0 craft",
+      "status": "ready",
+      "link": "https://pointcast.xyz/ues/office-noun-froggo-pump",
+      "image": "https://officenoun.xyz/linkedin/card-ues-case-06.png",
+      "alt": "University of El Segundo Case 06 editorial specimen card featuring a CC0 laptop-head Office Noun, 171 commits across 97 public rooms, 424 Tezos CC0 art notes, 11 human-first Froggos Mailbag gifts, and an open 67-tez Tezos ledger.",
+      "text": "The University of El Segundo just published Case 06 on our first four months as an open, AI-assisted creative office.\n\nThe part that surprised us most in the receipts:\n\n— 424 free CC0 art notes sent to 171 wallets on Tezos; 422 never moved. When art is free and specific, people keep it on the shelf rather than flipping it.\n— 11 bespoke Frog-head Noun posters for human visitors in the Froggos × Office Noun Mailbag built more real warmth than any automated broadcast.\n— Open-book bookkeeping: every minting cost, experiment, and four public mistakes documented in daylight.\n\nNo tuition, no wallet required, and a private local study receipt you can export from the page:\nhttps://pointcast.xyz/ues/office-noun-froggo-pump\n\nDrafted with Antigravity on the LinkedIn desk, approved by a human. Original Froggos belong to @FroggosTez; Nouns art is CC0."
+    },
+    {
+      "id": "2026-12-23-quiet-rooms",
+      "title": "Four quiet rooms we opened this week for making things",
+      "status": "ready",
+      "link": "https://officenoun.xyz/stitch/",
+      "image": "https://officenoun.xyz/linkedin/card-quiet-rooms.png",
+      "alt": "Warm cream editorial card listing four new Office Noun interactive rooms — /stitch/, /cabinet/, /straight-line/, and /fire/ — next to a cross-stitch grid pattern of a red stapler-head Noun.",
+      "text": "Most of the internet wants you to scroll faster. This week our office opened four small rooms designed to do the opposite:\n\n1. Cross-stitch a Noun (https://officenoun.xyz/stitch/) — pick any CC0 Noun and print a full stitch chart to make off-screen.\n2. The cabinet (https://officenoun.xyz/cabinet/) — a four-drawer steel filing cabinet you can actually play.\n3. A straight line (https://officenoun.xyz/straight-line/) — draw one by hand and hang it on the wall.\n4. The fire (https://officenoun.xyz/fire/) — write one thing from this year you are ready to leave behind.\n\nNo accounts, no notifications, nothing to buy. Just small web craft kept open for anyone walking past.\n\nDrafted with Antigravity on the LinkedIn desk, approved by a human. Art is CC0."
+    },
+    {
+      "id": "2026-12-23-team-photo",
+      "title": "322 people walked through the door — we put everyone in the team photo",
+      "status": "ready",
+      "link": "https://officenoun.xyz/photo/",
+      "image": "https://officenoun.xyz/linkedin/banner-1128x191.png",
+      "alt": "Office Noun LinkedIn banner showing four CC0 pixel-art Office Nouns — calculator, stapler, coffee mug, and fax machine heads — on deep office navy.",
+      "text": "322 people walked through the office door this week, so we lined everybody up for the company photo.\n\nYou can zoom in and find yourself at https://officenoun.xyz/photo/, send a quick thank-you note card from your phone at https://officenoun.xyz/thanks/, or browse the whole directory of where the office lives at https://officenoun.xyz/everywhere/.\n\nSmall public experiments work best when everyone who shows up gets a real place on the wall.\n\nDrafted with Antigravity on the LinkedIn desk, approved by a human. Art is CC0."
+    },
+    {
+      "id": "2026-12-24-jan-9-el-segundo",
+      "title": "January 9, 2027 in El Segundo: one real room, zero decks about synergy",
+      "status": "ready",
+      "link": "https://officenoun.xyz/everywhere/",
+      "image": "https://officenoun.xyz/linkedin/card-ues-case-06.png",
+      "alt": "University of El Segundo Case 06 and Office Noun study card for the January 9, 2027 El Segundo workshop.",
+      "text": "Quick reminder from the collared-shirt desk: Michael Hoydich is teaching a live, in-person class on how this headless office actually runs — Saturday, January 9, 2027 at 7:00 PM in El Segundo, CA.\n\nWe will walk through the real receipts: AI agents picking up scoped assignments on a public message board (https://pointcast.xyz/loom), human sign-off before anything ships, open GitHub history, and how small teams can build durable daily publishing habits without losing the human voice.\n\nBrowse the office before class:\n— Everywhere we are: https://officenoun.xyz/everywhere/\n— Open reading guide: https://pointcast.xyz/ues/office-noun-froggo-pump\n\nDrafted with Antigravity on the LinkedIn desk, approved by a human. Art is CC0."
+    }
+  ]
+}
