@@ -1,0 +1,60 @@
+@font-face { font-family: "Jost"; font-weight: 500; font-display: swap; src: url("../lights/jost-latin-500-normal.woff2") format("woff2"); }
+@font-face { font-family: "Jost"; font-weight: 700; font-display: swap; src: url("../lights/jost-latin-700-normal.woff2") format("woff2"); }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+[hidden] { display: none !important; }
+html { background: #ebe6da; color: #13204d; font: 500 16px/1.4 Jost, Futura, system-ui, sans-serif; }
+a { color: #13204d; }
+:focus-visible { outline: 3px solid #33488f; outline-offset: 3px; }
+.bar { padding: 8px 14px; }
+.bar a { font-weight: 700; text-decoration: none; display: inline-block; padding: 8px 0; }
+main { padding: 0 12px 28px; max-width: 1100px; margin: 0 auto; }
+.sheet { position: relative; background: #fdfbf5; box-shadow: 0 1px 2px rgba(19, 32, 77, .18), 0 14px 34px rgba(19, 32, 77, .12); }
+canvas { display: block; width: 100%; }
+:root { --sheet: max(500px, calc(100svh - 76px)); }
+#desk .sheet { height: var(--sheet); }
+#pen { position: absolute; inset: 0; height: 100%; touch-action: none; cursor: crosshair; }
+.ask { position: absolute; left: 0; right: 0; top: 9%; text-align: center; padding: 0 20px; pointer-events: none; }
+.ask h1 { font-size: clamp(26px, 6.6vw, 44px); line-height: 1.15; text-wrap: balance; max-width: 15em; margin: 0 auto; }
+.ask p { margin-top: 12px; color: #4d5980; font-size: 17px; text-wrap: balance; }
+#told { position: absolute; left: 0; right: 0; bottom: 9%; text-align: center; padding: 0 20px; font-size: 19px; font-weight: 700; color: #a62410; pointer-events: none; }
+#after { text-align: center; }
+/* the score takes the bottom of the sheet, so the line stays where it was drawn */
+body[data-state="scored"] #desk { position: relative; }
+body[data-state="scored"] #pen { cursor: default; }
+body[data-state="scored"] #after { position: absolute; left: 0; right: 0; top: calc(var(--sheet) - 16px); transform: translateY(-100%); padding: 0 16px; }
+body[data-state="scored"] #told { display: none; }
+#score { font-size: clamp(28px, 7.4vw, 44px); font-weight: 700; line-height: 1.15; text-wrap: balance; }
+#verdict { font-size: 19px; margin: 8px 0 18px; text-wrap: balance; }
+.pair { display: flex; gap: 10px; justify-content: center; }
+button { font: 700 17px/1.2 Jost, Futura, system-ui, sans-serif; min-height: 48px; padding: 8px 22px; min-width: 148px; border: 2px solid #13204d; border-radius: 4px; background: #13204d; color: #fdfbf5; cursor: pointer; }
+#again, #back { background: #fdfbf5; color: #13204d; }
+/* the line about the arrows is only for where there's a mouse or a keyboard */
+#keys { display: none; margin: 16px auto 0; max-width: 34em; text-align: center; color: #3d4970; }
+html.keys #keys { display: block; }
+@media (any-hover: hover), (any-pointer: fine) {
+  :root { --sheet: max(500px, calc(100svh - 170px)); }
+  #keys { display: block; }
+}
+#gallery { text-align: center; }
+#gallery h2 { font-size: 34px; line-height: 1.2; margin-bottom: 4px; }
+#gallery h2:focus { outline: none; }
+#count { color: #3d4970; margin-bottom: 14px; }
+.frame { width: 100%; }
+#wall { aspect-ratio: 4 / 5; touch-action: pan-y; }
+#tally { margin-top: 10px; font-size: 16px; color: #3d4970; }
+.hall { position: relative; width: min(100%, calc((100svh - 250px) * .8)); min-width: min(100%, 320px); margin: 0 auto; }
+/* one of us, to the side, looking at it */
+.looker { width: 64px; margin: 8px auto 0 0; }
+.looker svg { display: block; width: 64px; height: 64px; }
+.hall { display: flex; flex-direction: column; }
+.looker { order: 1; }
+@media (min-width: 720px) { .looker { position: absolute; right: calc(100% + 28px); bottom: 0; margin: 0; width: 96px; } .looker svg { width: 96px; height: 96px; } }
+#which { margin: 6px 0 12px; min-height: 1.4em; font-weight: 700; }
+#said { margin-top: 12px; }
+.wait { display: none; text-align: center; font-size: clamp(30px, 8vw, 52px); font-weight: 700; padding: 30vh 20px; }
+html.early .wait { display: block; }
+html.early main { display: none; }
+html:not(.js) #desk { display: none; }
+.nojs { text-align: center; font-size: 20px; padding: 12px 0; }
+.nojs svg { display: block; width: min(100%, 560px); height: auto; margin: 0 auto 14px; box-shadow: 0 14px 34px rgba(19, 32, 77, .12); }
+.nojs small { display: block; font-size: 16px; color: #3d4970; margin-bottom: 8px; }

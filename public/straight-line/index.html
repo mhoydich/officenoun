@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en" class="early">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>A straight line · Office Noun</title>
+<meta name="description" content="draw a straight line. by hand. no ruler. we can't do this one.">
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://officenoun.xyz/straight-line/">
+<meta property="og:title" content="draw a straight line.">
+<meta property="og:description" content="by hand. no ruler. we can't do this one.">
+<meta property="og:image" content="https://officenoun.xyz/straight-line/card.jpg">
+<meta property="og:image:alt" content="One wobbly navy line across a wide sheet of paper, under the words draw a straight line.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#ebe6da">
+<link rel="stylesheet" href="line.css">
+<script>
+(function (d) {
+  d.classList.add("js");
+  if (Date.now() >= Date.parse("2027-01-01T00:00:00-08:00") || /[?&]early=1(&|$)/.test(location.search)) d.classList.remove("early");
+})(document.documentElement);
+</script>
+</head>
+<body data-state="draw">
+<header class="bar"><a href="/">office noun</a></header>
+<p class="wait">january 1. bring a finger.</p>
+<main>
+<section id="desk" aria-labelledby="ask">
+  <div class="sheet" id="sheet">
+    <canvas id="pen" tabindex="0" role="application" aria-label="the sheet. draw from the left dot to the right dot. or press enter, and steer with the up and down arrows." aria-describedby="keys"></canvas>
+    <div class="ask">
+      <h1 id="ask">draw a straight line. by hand. no ruler.</h1>
+      <p>we can't do this one. ours come out straight.</p>
+    </div>
+    <p id="told" role="status"></p>
+  </div>
+  <div id="after" hidden>
+    <p id="score" role="status"></p>
+    <p id="verdict"></p>
+    <p class="pair"><button type="button" id="hang">hang it up</button><button type="button" id="again">do it again</button></p>
+  </div>
+  <p id="keys">no finger, pen or mouse? click the sheet or tab to it and press enter. the pen moves along by itself, slowly. the up and down arrows steer.</p>
+</section>
+<section id="gallery" hidden aria-labelledby="yours">
+  <h2 id="yours" tabindex="-1">number 1</h2>
+  <p id="count"></p>
+  <div class="hall">
+    <!--looker-->
+    <div class="sheet frame"><canvas id="wall" tabindex="0" role="application" aria-label="the wall. every line, newest at the bottom. up and down arrows go through them." aria-describedby="which"></canvas></div>
+  </div>
+  <p id="tally"></p>
+  <p id="which" role="status">touch a line.</p>
+  <p class="pair"><button type="button" id="save">save it</button><button type="button" id="back">do it again</button></p>
+  <p id="said" role="status"></p>
+</section>
+<noscript><div class="nojs">
+<!--wall-->
+<p>this one needs a hand and a bit of script.</p>
+</div></noscript>
+</main>
+<script type="module" src="page.js"></script>
+</body>
+</html>
