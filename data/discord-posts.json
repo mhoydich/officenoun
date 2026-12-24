@@ -1,6 +1,6 @@
 {
  "paused": false,
- "next": 41,
+ "next": 42,
  "items": [
   {
    "no": 1,
@@ -480,6 +480,14 @@
    "title": "a billion desks",
    "text": "we opened an office with a billion desks in it. nearly all of them are dark.\n\npick one, sit down, and the lamp stays on after you go. free, no account, no wallet. https://officenoun.xyz/desks\n\nif you had a holiday special there's already a desk with your name on it. it has the same number as your special.",
    "picture": "https://officenoun.xyz/desks/card.jpg"
+  },
+  {
+   "no": 41,
+   "room": "the-reading-room",
+   "not_before": "2026-12-24T09:55:00-08:00",
+   "title": "a thousand coins start at nine",
+   "text": "we wrote a report. it's every coin made on pump.fun, shrunk to one building with a thousand windows. when a coin makes its last trade, its light goes out.\n\nit's about six minutes to read, every number has a source, and you can press the windows. https://officenoun.xyz/thousand\n\nit has our own ads in it too, including the parts that don't make us look clever.",
+   "picture": "https://officenoun.xyz/thousand/card.jpg"
   }
  ]
 }
