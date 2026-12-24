@@ -1,6 +1,7 @@
 /* 2027, so far: the map, the number, and the midnights as they happen */
 import * as R from "./rules.js";
 import { nounSvg } from "../returns/art.js";
+import { desk as front } from "./desk.js";
 
 const $ = (i) => document.getElementById(i), still = matchMedia("(prefers-reduced-motion:reduce)");
 const query = new URLSearchParams(location.search), pretend = query.get("pretend") === "1";
@@ -10,9 +11,16 @@ const clock = () => Number.isFinite(from) ? from + performance.now() - started :
 const CREAM_FOR = 10 * R.MINUTE, SETTLES = R.MINUTE, SWEEP = 1500, FLASH = 240;
 const C = { sea: "#0b1533", off: "#33488f", on: "#ffb81f", new: "#ffeecb", pick: "#fbf8f0" };
 /* lines words.json hasn't got */
-const EXTRA = { en: { map: "a map of the world. left and right go through the midnights in order.", join: ", " }, zh: { map: "世界地图。按左右键，按顺序看每一个午夜。", join: "、" } };
+const EXTRA = { en: { map: "a map of the world. left and right go through the midnights in order.", join: ", ", later: "in {time}", ago: "{time} ago", utc: "all thirty-seven midnights, in utc.", under: "under 0.1",
+    name_short: "whose is it? a first name does.", name_long: "that name's too long. twenty-four letters.", where_bad: "where are you? two to thirty letters.", note_bad: "two to eighty letters, please.",
+    handle: "that looks like a handle, and anybody can read the map.", secret: "that looks like a secret phrase. keep it to yourself.", private: "no phone numbers or email addresses. anybody can read the map.", coin: "no coins or wallet addresses here.", link: "no links, please.", other: "that won't go on the map. try other words.",
+    failed: "it didn't go. try again in a minute." },
+  zh: { map: "世界地图。按左右键，按顺序看每一个午夜。", join: "、", later: "还有{time}", ago: "{time}前", utc: "三十七个午夜，UTC时间。", under: "不到0.1",
+    name_short: "你是谁？写个名字就行。", name_long: "名字太长了。最多二十四个字。", where_bad: "你在哪里？两到三十个字。", note_bad: "请写两到八十个字。",
+    handle: "这像是一个账号名。地图是谁都能看的。", secret: "这像是一串密语。别告诉别人。", private: "请不要写电话号码或邮箱。地图是谁都能看的。", coin: "这里不收币和钱包地址。", link: "请不要放链接。", other: "这句话上不了地图。换个说法吧。",
+    failed: "没发出去。过一分钟再试试。" } };
 
-const [world, words] = await Promise.all(["world.json", "words.json"].map((f) => fetch(f).then((r) => r.json())));
+const [world, words, lines] = await Promise.all(["world.json", "words.json", "lines.json"].map((f) => fetch(f).then((r) => r.json())));
 let lang;
 try { lang = localStorage.getItem("officenoun.2027.lang"); } catch { /* private window */ }
 if (lang !== "en" && lang !== "zh") lang = /^zh/i.test(navigator.languages?.[0] || navigator.language || "") ? "zh" : "en";
@@ -25,6 +33,10 @@ const me = R.spotOf(zoneName, -new Date(2027, 0, 1).getTimezoneOffset() / 60, wo
 const home = R.spotOf("America/Los_Angeles", -8, world), usAt = R.midnight(home.offset, world);
 const cells = world.rows.map((row) => [...row].map(R.zoneOf)), order = world.zones.map((_, i) => R.sweep(world, i));
 const rows = world.rows.length;
+
+/* the parts that need scripts */
+document.querySelectorAll(".js").forEach((x) => { x.hidden = false; });
+let folk = null;
 
 /* ---- the map ---- */
 const canvas = $("world"), ctx = canvas.getContext("2d");
@@ -50,7 +62,7 @@ function paint(t = clock()) {
     const z = cells[y][x]; if (z < 0) continue;
     square(x, y, z === picked ? C.pick : sweeping && z === newest ? C.off : z === newest ? cream : z < newest ? C.on : C.off);
   }
-  if (!sweeping) return;
+  if (!sweeping) return dots();
   const list = order[newest], p = performance.now() - sweeping.start;
   list.forEach(([x, y], i) => {
     const since = p - i / list.length * SWEEP;
@@ -63,6 +75,13 @@ function paint(t = clock()) {
     for (const [x, y] of [list[0], list[list.length - 1]]) { const r = (3 + q * 22) * dpr; ctx.strokeRect(ox + x * u + u / 2 - r, y * u + u / 2 - r, r * 2, r * 2); }
     ctx.globalAlpha = 1;
   }
+  dots();
+}
+/* everybody who's left a name: a pink square where they are, mint if it's you */
+function dots() {
+  if (!folk) return;
+  const d = Math.max(Math.round(3 * dpr), Math.round(u));
+  for (const p of folk.spots()) { ctx.fillStyle = p.mine ? "#79d3bd" : "#ff9fb0"; ctx.fillRect(Math.round(ox + (p.column + .5) * u - d / 2), Math.round((p.row + .5) * u - d / 2), d, d); }
 }
 
 /* ---- the owl, the mint square and their labels ---- */
@@ -97,7 +116,7 @@ function labels(t) {
 }
 
 /* ---- the words and the number ---- */
-const percent = (s) => (s < 1 ? s.toFixed(1) : s < 99 ? String(Math.round(s)) : (Math.floor(Math.min(99.9, s) * 10) / 10).toString()) + "%";
+const percent = R.percent;
 const set = (el, text) => { if (el.textContent !== text) { el.textContent = text; return true; } return false; };
 function fit(el, most, width) {
   el.style.fontSize = "100px";
@@ -118,6 +137,7 @@ function number(t) {
   const just = state.last && say("justin", { places: places(state.last.places, 4) });
   set($("beside"), state.nobody ? say("first", { place: places(state.next.places, 1), time: R.howLong(Date.parse(state.next.at) - t, lang) })
     : state.everybody ? say("last") : word.word === "afew" ? just : say("of") + (lang === "zh" ? "" : " ") + just);
+  set($("aside"), R.aside(t, lines, lang, world)); $("aside").hidden = !$("aside").textContent;
   $("next").hidden = state.nobody || state.everybody;
   if (!$("next").hidden) set($("next"), say("next", { places: places(state.next.places, 1), time: R.howLong(Date.parse(state.next.at) - t, lang) }));
 }
@@ -143,7 +163,7 @@ function tick() {
     cream = fresh(t);
   } else if (!sweeping && fresh(t) !== cream) { cream = fresh(t); paint(t); }
   if (!sweeping) number(t);
-  labels(t);
+  labels(t); folk.tick(t);
 }
 
 /* ---- touching the map ---- */
@@ -155,14 +175,22 @@ function about(i, x, y) {
   return tip.textContent;
 }
 const hush = () => { $("tip").hidden = true; if (picked >= 0) { picked = -1; paint(); } };
+/* who's on the squares within a finger of here */
+const who = (x, y) => folk.spots().filter((p) => Math.hypot(css(p.column + .5) - x, (p.row + .5) * u / dpr - y) < 9).map((p) => p.label);
+function touch(e) {
+  const h = under(e), names = who(h.x, h.y);
+  if (names.length) { const tip = $("tip"); tip.textContent = names.slice(0, 4).join("\n"); tip.hidden = false; place(tip, Math.min(Math.max(4, h.x - tip.offsetWidth / 2), W - tip.offsetWidth - 4), h.y > tip.offsetHeight + 20 ? h.y - tip.offsetHeight - 14 : h.y + 18); return tip.textContent; }
+  if (h.best < 0) { hush(); return ""; }
+  return about(h.best, h.x, h.y);
+}
 function under(e) {
   const r = canvas.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, col = Math.floor((x * dpr - ox) / u), row = Math.floor(y * dpr / u);
   let best = -1, near = 17;
   for (let dy = -4; dy <= 4; dy++) for (let dx = -4; dx <= 4; dx++) { const z = cells[row + dy]?.[col + dx], d = dx * dx + dy * dy; if (z >= 0 && d < near) { near = d; best = z; } }
   return { best, x, y };
 }
-canvas.addEventListener("pointermove", (e) => { const h = under(e); if (h.best < 0) return hush(); about(h.best, h.x, h.y); });
-canvas.addEventListener("pointerdown", (e) => { const h = under(e); if (h.best < 0) return hush(); $("said").textContent = about(h.best, h.x, h.y); });
+canvas.addEventListener("pointermove", touch);
+canvas.addEventListener("pointerdown", (e) => { $("said").textContent = touch(e); });
 canvas.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") hush(); });
 $("map").addEventListener("keydown", (e) => {
   if (e.key === "Escape") return hush();
@@ -184,11 +212,14 @@ function draw() {
   $("map").setAttribute("aria-label", say("map"));
   $("mode").hidden = !pretend && !Number.isFinite(from); $("mode").textContent = say(pretend ? "pretend" : "looking");
   fit($("title"), desk() ? innerHeight * .17 : 200, desk() ? room($("title")) : room($("title")) - 2);
-  size(); stand(); fitted = ""; hush(); paint(); number(clock()); labels(clock());
+  $("toorder").textContent = say("order"); $("order-sub").textContent = say("ownclock");
+  size(); stand(); fitted = ""; hush(); folk.draw(); paint(); number(clock()); labels(clock());
 }
 $("lang").onclick = () => { lang = lang === "zh" ? "en" : "zh"; try { localStorage.setItem("officenoun.2027.lang", lang); } catch { /* fine */ } draw(); };
+folk = front({ $, world, lines, say, places, clock, me, mineAt, pretend, sends: !pretend && !Number.isFinite(from), lang: () => lang, zoneName, canvas: { cells, order }, repaint: () => { if (!sweeping) paint(); } });
 shown = R.now(clock(), world).happened; cream = fresh(clock());
 draw();
+folk.pull();
 let wide = `${$("map").clientWidth}x${devicePixelRatio}`;
 new ResizeObserver(() => { const w = `${$("map").clientWidth}x${devicePixelRatio}`; if (w !== wide) { wide = w; draw(); } }).observe($("map"));
 document.fonts.ready.then(draw);

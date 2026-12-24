@@ -68,3 +68,74 @@ test("2027: every line is in both languages, and the copies are the originals", 
   assert.deepEqual(Object.keys(words.en), Object.keys(words.zh));
   for (const z of world.zones) for (const p of z.places) assert.ok(words.places_zh[p], p);
 });
+
+const lines = json("../public/2027/lines.json"), pool = R.pools((() => { const w = {}; new Function("window", readFileSync(new URL("../public/billion/data.js", import.meta.url), "utf8"))(w); return w.OfficeStaffData; })());
+const line = (id, body, when, edited) => ({ id, at: when, ...(edited ? { editedAt: edited } : {}), from: { name: "kale", kind: "human" }, body });
+const kale = { name: "kale", where: "pune", zone: "Asia/Kolkata", note: "loud. bring a coat." };
+const read = (l, t = "2027-01-02T00:00:00Z") => R.read(l, at(t), world, pool);
+
+test("2027: the line, exactly", () => {
+  assert.equal(R.words(kale, false), "waiting for 2027: kale, in pune\ntime zone: Asia/Kolkata\nhttps://officenoun.xyz/2027/");
+  assert.equal(R.words(kale, true), "in 2027: kale, in pune\ntime zone: Asia/Kolkata\nwhat it's like: loud. bring a coat.\nhttps://officenoun.xyz/2027/");
+});
+test("2027: nobody writes from 2027 while they're in 2026", () => {
+  const body = R.words(kale, true);
+  const [early] = read([line("m_aaaa1", body, "2026-12-31T18:29:59Z")]);
+  assert.equal(early.note, "", "too early by a second"); assert.equal(early.offset, 5.5);
+  assert.equal(read([line("m_aaaa1", body, "2026-12-31T18:30:00Z")])[0].note, kale.note);
+  const [edit] = read([line("m_aaaa1", body, "2026-12-28T00:00:00Z", "2026-12-31T18:45:00Z")]);
+  assert.equal(edit.note, kale.note, "the edit's time counts"); assert.equal(edit.noteAt, at("2026-12-31T18:45:00Z")); assert.equal(edit.at, at("2026-12-28T00:00:00Z"));
+  assert.equal(read([line("m_aaaa1", body, "2026-12-28T00:00:00Z", "2026-12-31T18:45:00Z")], "2026-12-31T12:00:00Z")[0].note, "", "not while looking from before it");
+  assert.equal(read([line("m_aaaa1", R.words(kale, false), "2026-12-31T19:00:00Z")])[0].note, "");
+  const [odd] = read([line("m_aaaa1", body.replace("Asia/Kolkata", "Mars/Olympus"), "2027-01-01T10:59:59Z")]);
+  assert.equal(odd.offset, -11); assert.equal(odd.note, "", "a zone nobody's heard of waits for the last midnight");
+  assert.equal(read([line("m_aaaa1", body.replace("Asia/Kolkata", "Asia/Calcutta"), "2026-12-31T18:30:00Z")])[0].note, kale.note);
+  assert.equal(read([line("m_aaaa1", body.replace("Asia/Kolkata", "constructor"), "2027-01-01T11:00:00Z")])[0].offset, -11);
+});
+test("2027: what we take and what we don't", () => {
+  assert.equal(R.check("kale", "pune").why, ""); assert.equal(R.check("张伟", "成都", "很安静").why, "");
+  assert.equal(R.check("", "pune").why, "name_short"); assert.equal(R.check("x".repeat(25), "pune").why, "name_long"); assert.equal(R.check("x".repeat(24), "y".repeat(30), "z".repeat(80)).why, "");
+  for (const w of ["a", "y".repeat(31)]) assert.equal(R.check("kale", w).why, "where_bad");
+  for (const n of ["a", "z".repeat(81), ""]) assert.equal(R.check("kale", "pune", n).why, "note_bad");
+  for (const [n, why] of [["ask @somebody", "handle"], ["see evil.com", "link"], ["ring 310 555 0134", "private"], ["a@b.co", "private"]]) assert.equal(R.check("kale", "pune", n).why, why, n);
+  assert.equal(R.check("a, in b", "pune").name, "a in b");
+  const l = line("m_aaaa1", R.words(kale, true), "2027-01-01T12:00:00Z");
+  for (const o of [{ hidden: true }, { parent: "m_x" }, { from: { name: "x", kind: "robot" } }, { body: "hello" }, { id: "nope" }]) assert.equal(read([{ ...l, ...o }]).length, 0, JSON.stringify(o));
+  assert.equal(R.read([l], Infinity, world, pool, ["m_aaaa1"]).length, 0);
+  assert.ok(read([l])[0].noun.head);
+});
+test("2027: keeping what's in the room", async () => {
+  const { keep, bakedOrder } = await import("../scripts/2027.mjs"), { execFileSync } = await import("node:child_process"), { mkdtempSync, writeFileSync } = await import("node:fs"), { tmpdir } = await import("node:os"), { fileURLToPath } = await import("node:url");
+  const a = line("m_aaaa1", R.words(kale, false), "2026-12-28T00:00:00Z"), b = line("m_bbbb1", R.words({ ...kale, name: "lin" }, false), "2026-12-28T01:00:00Z"), edited = { ...b, body: R.words({ ...kale, name: "lin" }, true), editedAt: "2027-01-01T00:00:00Z" };
+  const one = keep({ kept: [] }, { messages: [a, b, line("m_cccc1", "hello", "2026-12-28T02:00:00Z")] }, world);
+  assert.equal(one.added, 2); assert.equal(keep(one.data, { messages: [a, b] }, world).changed, false);
+  const later = keep(one.data, { messages: [edited] }, world).data.kept;
+  assert.deepEqual(later.map((m) => m.id), ["m_aaaa1", "m_bbbb1"], "a line the room has let go of stays"); assert.equal(later[1].editedAt, edited.editedAt);
+  assert.deepEqual(keep(one.data, { messages: [], ops: [{ op: "hide", id: "m_aaaa1" }] }, world).data.kept.map((m) => m.id), ["m_bbbb1"]);
+  const dir = mkdtempSync(tmpdir() + "/sofar-"), file = dir + "/2027.json", from = dir + "/room.json";
+  writeFileSync(file, '{"kept":[]}'); writeFileSync(from, JSON.stringify({ messages: [a] }));
+  const go = () => execFileSync(process.execPath, [fileURLToPath(new URL("../scripts/2027.mjs", import.meta.url)), "--keep", "--from", from, "--data", file]).toString();
+  assert.match(go(), /kept: 1 new/); assert.match(go(), /nothing new/);
+  assert.equal(bakedOrder(world).match(/<li/g).length, 37);
+});
+test("2027: a line or two for every midnight", () => {
+  for (const z of world.zones) for (const lang of ["en", "zh"]) assert.ok(lines[String(z.offset)]?.[lang]?.[0], z.places[0] + lang);
+  const say = (w) => R.aside(at(w), lines, "en", world);
+  assert.equal(say("2026-12-30T00:00:00Z"), "");
+  assert.equal(say("2026-12-31T16:29:59Z"), lines["8"].en[0]); assert.equal(say("2026-12-31T16:30:00Z"), lines["8"].en[1], "the second from halfway");
+  assert.equal(say("2027-01-01T23:00:00Z"), lines["-11"].en[0]);
+});
+test("2027: the pretend forty are the fixture and all read", () => {
+  const fixture = readFileSync(new URL("./fixtures/so-far.json", import.meta.url), "utf8");
+  assert.equal(readFileSync(new URL("../public/2027/pretend.json", import.meta.url), "utf8"), fixture);
+  assert.equal(read(JSON.parse(fixture).messages).length, 40);
+});
+test("2027: the page keeps its promises and is listed", async () => {
+  const file = (p) => readFileSync(new URL(p, import.meta.url), "utf8"), { statSync } = await import("node:fs");
+  const js = file("../public/2027/desk.js") + file("../public/2027/page.js"), seen = file("../public/2027/index.html") + js + file("../public/2027/words.json") + file("../public/2027/lines.json");
+  assert.doesNotMatch(seen.replace(/coin: "[^"]*",?|k === "coin"/g, ""), /\u2014|\b(coins?|prices?|wallet|invest|buy|sell)\b/i);
+  assert.doesNotMatch(js, /insertAdjacentHTML|outerHTML|document\.write/);
+  assert.equal(js.match(/\.innerHTML = /g).length, 2, "only our own drawings go in as markup");
+  assert.match(file("../src/index.template.html"), /data-from="2026-12-27[^\n]*\/2027\/"/); assert.match(file("../scripts/discovery.mjs"), /absolute\("2027\/"\)/); assert.match(file("../scripts/build.mjs"), /await buildSoFar/);
+  assert.ok(statSync(new URL("../public/2027/card.jpg", import.meta.url)).size < 150_000);
+});

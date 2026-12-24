@@ -6,13 +6,19 @@
 <title>2027, so far. · Office Noun</title>
 <meta name="description" content="nobody yet. it starts in kiritimati.">
 <link rel="canonical" href="https://officenoun.xyz/2027/">
+<meta property="og:title" content="2027, so far.">
+<meta property="og:description" content="nobody yet. it starts in kiritimati.">
+<meta property="og:image" content="https://officenoun.xyz/2027/card.jpg">
+<meta property="og:image:alt" content="A map of the world in blue squares. 2027, so far. nobody.">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0b1533">
 <link rel="stylesheet" href="2027.css">
 </head>
 <body>
-<header class="bar"><a href="/">office noun</a><button type="button" id="lang" hidden></button></header>
+<header class="bar"><a href="/">office noun</a><nav><a href="#order" id="toorder">the order of it</a><button type="button" id="lang" hidden></button></nav></header>
 <p id="mode" class="mode" hidden></p>
 <main>
+<div class="top">
   <h1 id="title"><span id="t1">2027,</span><span id="t2">so far.</span></h1>
   <div class="map" id="map" tabindex="0" role="group">
     <canvas id="world" aria-hidden="true"></canvas>
@@ -23,12 +29,47 @@
     <p class="tip" id="tip" hidden></p>
   </div>
   <div class="count" id="count">
-    <div class="line"><p class="big" id="big"></p><p class="beside" id="beside"></p></div>
+    <div class="line"><p class="big" id="big"></p><div class="beside"><p id="beside"></p><p class="aside" id="aside"></p></div></div>
     <p class="next" id="next" hidden></p>
   </div>
+</div>
+  <noscript><img class="still" src="card-wide.png" width="1200" height="630" alt="2027, so far. a map of the world in blue squares. nobody."></noscript>
+  <p class="quiet" id="quiet" hidden></p>
+  <section class="join js" id="join" hidden>
+    <p class="ask" id="ask"></p>
+    <form id="f" novalidate>
+      <div id="box-name"><label for="name" id="l-name"></label><input id="name" maxlength="40" autocomplete="nickname" spellcheck="false" aria-describedby="told public"></div>
+      <div id="box-where"><label for="where" id="l-where"></label><input id="where" maxlength="50" autocomplete="off" spellcheck="false" aria-describedby="told public"></div>
+      <div id="box-like"><label for="like" id="l-like"></label><input id="like" maxlength="120" autocomplete="off" aria-describedby="told public"></div>
+      <button id="send"></button>
+      <p id="public"></p>
+    </form>
+    <p class="told" id="told" role="status"></p>
+    <button type="button" class="quietly" id="takeoff" hidden></button>
+    <div class="share"><button type="button" id="save"></button><a id="tell" target="_blank" rel="noopener"></a></div>
+    <canvas id="print" hidden></canvas>
+  </section>
+  <section class="notes js" hidden aria-labelledby="notes-h">
+    <h2 id="notes-h"></h2>
+    <p id="nonotes" hidden></p>
+    <ul id="notelist"></ul>
+    <button type="button" class="more" id="more-notes" hidden></button>
+  </section>
+  <section class="who js" hidden>
+    <div id="waiting"><h2 id="waiting-h"></h2><ul id="waitlist"></ul><button type="button" class="more" id="more-wait" hidden></button></div>
+    <div id="arrived"><h2 id="in-h"></h2><ul id="inlist"></ul><button type="button" class="more" id="more-in" hidden></button></div>
+  </section>
+  <section class="order" id="order" aria-labelledby="order-h">
+    <h2 id="order-h">the order of it</h2>
+    <p id="order-sub">all thirty-seven midnights, in utc.</p>
+    <ol id="orderlist"><!--order--></ol>
+  </section>
+  <section class="how js" hidden aria-labelledby="how-h">
+    <h2 id="how-h"></h2>
+    <p id="how1"></p><p id="how2"></p><p id="how3"></p>
+  </section>
   <p class="sr" id="said" aria-live="polite"></p>
 </main>
-<noscript><img class="still" src="card-wide.png" width="1200" height="630" alt="2027, so far. a map of the world in blue squares. nobody."></noscript>
 <script src="../billion/data.js" defer></script>
 <script type="module" src="page.js"></script>
 </body>

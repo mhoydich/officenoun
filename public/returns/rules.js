@@ -107,18 +107,25 @@ export const composeUrl = (size, got) => `https://x.com/intent/post?text=${encod
 /* ---- what we take ---- */
 export const tidy = (s) => String(s == null ? "" : s).replace(/[\u0000-\u001f\u007f<>]/g, " ").replace(/\s+/g, " ").trim().normalize("NFC");
 const long = (s) => [...s].length;
+/* what kind of thing we won't take, or "" */
+export function kind(raw) {
+  const s = String(raw ?? "").normalize("NFKC");
+  if (/(^|[^\p{L}\p{N}._])@[\p{L}\p{N}_]{2,}/u.test(s)) return "handle";
+  if (/\b(seed|secret|recovery) ?(phrase|words)\b|private ?key|mnemonic|\bedsk[1-9A-HJ-NP-Za-km-z]{20,}|^\s*([a-z]{3,8}\s+){11,}[a-z]{3,8}\s*$/i.test(s)) return "secret";
+  const private_ = tooPrivate(s);
+  if (private_) return private_ === "email address" ? "email" : "phone";
+  if (coiny(s)) return "coin";
+  const b = bad(s);
+  return b === "a link" ? "link" : b ? "other" : "";
+}
 /* why it can't go on the shelf, or "" */
 export function refuse(raw) {
-  const s = String(raw ?? "").normalize("NFKC"), why = (w) => `that looks like ${w}, and anybody can read the shelf.`;
-  if (/(^|[^\p{L}\p{N}._])@[\p{L}\p{N}_]{2,}/u.test(s)) return why("a handle");
-  if (/\b(seed|secret|recovery) ?(phrase|words)\b|private ?key|mnemonic|\bedsk[1-9A-HJ-NP-Za-km-z]{20,}|^\s*([a-z]{3,8}\s+){11,}[a-z]{3,8}\s*$/i.test(s)) return why("a secret phrase");
-  const private_ = tooPrivate(s);
-  if (private_) return why(private_ === "email address" ? "an email address" : "a phone number");
-  if (coiny(s)) return "no coins, tokens or wallet addresses at this counter. things only.";
-  const b = bad(s);
-  if (b === "a link") return "no links, please. say what the thing is.";
-  if (b) return "that won't go on the shelf. try other words.";
-  return "";
+  const k = kind(raw), why = (w) => `that looks like ${w}, and anybody can read the shelf.`;
+  if (!k) return "";
+  if (k === "coin") return "no coins, tokens or wallet addresses at this counter. things only.";
+  if (k === "link") return "no links, please. say what the thing is.";
+  if (k === "other") return "that won't go on the shelf. try other words.";
+  return why({ handle: "a handle", secret: "a secret phrase", email: "an email address", phone: "a phone number" }[k]);
 }
 export function check(thingRaw, nameRaw) {
   const thing = tidy(thingRaw), name = tidy(nameRaw), no = (field, why) => ({ thing, name, field, why });
