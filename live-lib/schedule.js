@@ -10,6 +10,13 @@
    (5 am in summer), so "ahead" means not yet reached since then: at 1 am, an 18:00 line without a date has
    already happened "today". Changing or removing a time that has passed since 4 am, including the slot that is
    on now, can cause one break in the broadcast. So can removing yesterday's dated line before 4 am. */
+/* reels taking turns, one six-minute trip each: turns("16:00", 80, [38, 39], "2026-12-24") is eighty trips from 4 pm */
+const turns = (from, trips, reels, on) => Array.from({ length: trips }, (_, i) => {
+  const m = Number(from.slice(0, 2)) * 60 + Number(from.slice(3)) + i * 6;
+  return { at: `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`, reel: reels[i % reels.length], on };
+});
+const EVERYBODY = [26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37], FIRE = [38, 39];
+
 export default [
   { at: "00:00", reel: 9 }, /* the art hour, for any day with nothing planned */
   { at: "04:00", reel: 7, on: "2026-12-23" },
@@ -118,4 +125,12 @@ export default [
   { at: "22:06", reel: 37, on: "2026-12-23" },
   { at: "22:12", reel: 9, on: "2026-12-23" }, /* the art hour, through to the morning */
   { at: "00:00", reel: 9, on: "2026-12-24" }, /* was the boxed lunch show. put 7 back once the wallet is sending again */
+  ...turns("05:00", 12, EVERYBODY, "2026-12-24"), /* everybody gets fifteen seconds, at nine in the evening in beijing */
+  { at: "06:12", reel: 9, on: "2026-12-24" }, /* the art hour */
+  ...turns("10:00", 12, EVERYBODY, "2026-12-24"),
+  { at: "11:12", reel: 9, on: "2026-12-24" },
+  ...turns("13:00", 12, EVERYBODY, "2026-12-24"),
+  { at: "14:12", reel: 9, on: "2026-12-24" },
+  ...turns("16:00", 80, FIRE, "2026-12-24"), /* the fire's on, all night */
+  ...turns("00:00", 240, FIRE, "2026-12-25"), /* and all christmas day */
 ];
