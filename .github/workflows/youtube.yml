@@ -30,6 +30,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           [ -n "$KEY" ] || { echo "there's no stream key yet"; exit 1; }
+          # the key on its own, or the whole address youtube shows with the key in it: either's fine
+          KEY=$(tr -d '[:space:]' <<<"$KEY" | sed -E 's/.*[?&]cid=([^&]+).*/\1/')
           [[ "$MINUTES" =~ ^[0-9]{1,3}$ && "$BASE" =~ ^[0-9]{0,9}$ ]] || { echo "numbers only"; exit 1; }
           n=""; from=""; base="$BASE"; bad=0; end=$((SECONDS + MINUTES * 60))
           get() { jq -r "$1 // \"\"" 2>/dev/null <<<"$r"; }
