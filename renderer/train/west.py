@@ -76,7 +76,7 @@ def howrah(x, w, deck, c, rail):
 
 def kol_far(w, h):
     s = 150; o = ridge(w, HZ + 4, 12, 41, '#4d5890', '#8a7ba0', h) + river(w, h, '#3a4a80', '#ffc08e', 42) + blocks(0, foff(s) - 90, HZ + 4, 14, 46, 43, '#46508a', '#ffd48a', chance=.25) + blocks(foff(s) + 740, w, HZ + 4, 14, 44, 44, '#46508a', '#ffd48a', chance=.3)
-    return o + howrah(foff(s) - 30, 600, 262, '#2e3868', '#ffd48a') + trees(foff(s) - 110, foff(s) - 20, HZ + 6, 45, '#333d70', 18, 34, (10, 22)) + trees(foff(s) + 580, foff(s) + 640, HZ + 6, 46, '#333d70', 16, 28, (10, 20))
+    return o + howrah(foff(s) - 150, 600, 262, '#2e3868', '#ffd48a') + trees(foff(s) - 230, foff(s) - 140, HZ + 6, 45, '#333d70', 18, 34, (10, 22)) + trees(foff(s) + 620, foff(s) + 690, HZ + 6, 46, '#333d70', 16, 28, (10, 20))
 
 
 def kol_mid(w, h):
@@ -86,7 +86,7 @@ def kol_mid(w, h):
         if k < .55: return blocks(x, x + 190, HZ + 8, 30, 74, r.randint(0, 999), '#2a3264', '#ffd48a', chance=.55) + trees(x, x + 200, HZ + 12, r.randint(0, 999), '#1d2450', 22, 44, (30, 60))
         return dinghy(x + 90, 320, .9, '#1b2148', '#8d4a3c') + lamps(x + 60, x + 62, 312, 1)
     o = elsewhere(s, 47, bank, (240, 420))
-    for sx, y, z, hood in ((250, 294, .72, '#b0583f'), (560, 284, .48, '#c98d46'), (860, 297, .85, '#b0583f')): o += at(s, sx, lambda x: dinghy(x, y, z, '#1b2148', hood))
+    for sx, y, z, hood in ((250, 294, .72, '#b0583f'), (420, 284, .48, '#c98d46'), (860, 297, .85, '#b0583f')): o += at(s, sx, lambda x: dinghy(x, y, z, '#1b2148', hood))
     o += at(s, 1110, lambda x: ferry(x, 292, .62, '#1b2148', '#d8cbb0', '#ffb24a', '#b9443a'))
     return o
 
@@ -166,7 +166,7 @@ def ist_mid(w, h):
         return ''.join(gull(x + i * 46, 90 + r.randint(-20, 60), .9, '#f4f0ea') for i in range(4))
     o = elsewhere(s, 65, thing, (260, 440))
     o += at(s, 270, lambda x: ferry(x, 297, .92, '#1b2148', '#e6dcc4', '#ffb24a', '#c24a3a')) + at(s, 850, lambda x: ferry(x, 292, .56, '#1b2148', '#d8cbb0', '#ffb24a', '#c24a3a')) + at(s, 1130, lambda x: ferry(x, 299, .66, '#1b2148', '#e6dcc4', '#ffb24a', '#c24a3a'))
-    for sx, y, z in ((120, 120, 1.), (170, 148, .8), (420, 196, .7), (660, 100, .9), (640, 150, .6), (520, 232, .55)): o += at(s, sx, lambda x: gull(x, y, z, '#f7f3ec'))
+    for sx, y, z in ((120, 120, 1.), (170, 148, .8), (420, 196, .7), (660, 100, .9), (640, 150, .6), (450, 232, .55)): o += at(s, sx, lambda x: gull(x, y, z, '#f7f3ec'))
     return o
 
 
@@ -209,8 +209,9 @@ def ath_mid(w, h):
         return ferry(x + 110, 318, .7, '#1d1a40', '#efe4d2', '#ffb24a', '#3f6ab0')
     o = elsewhere(s, 74, thing, (280, 470))
     o += at(s, -10, lambda x: P(f'M{x} 300V286q120 -34 260 -18q110 8 180 32Z', '#2c2858'))
-    for sx, y, z in ((96, 276, .95), (150, 270, .82), (196, 273, .9)): o += at(s, sx, lambda x: sheep(x, y, z, '#efe3e6', '#1d1a40'))
-    o += at(s, 262, lambda x: goat(x, 279, 1.05, '#1d1a40')) + at(s, 44, lambda x: cypress(x, 300, 92, dk)) + at(s, 390, lambda x: cypress(x, 298, 58, dk))
+    for sx, y, z in ((78, 272, 1.18), (146, 264, 1.05), (212, 270, 1.12)): o += at(s, sx, lambda x: sheep(x, y, z, '#f3e8ea', '#1d1a40'))
+    o += at(s, 246, lambda x: sheep(x, 272, .62, '#fff6f2', '#1d1a40'))                                                             # and the child, beside its mother
+    o += at(s, 318, lambda x: goat(x, 268, 1.35, '#1d1a40')) + at(s, 36, lambda x: cypress(x, 300, 92, dk)) + at(s, 414, lambda x: cypress(x, 298, 58, dk))
     o += at(s, 840, lambda x: ferry(x, 296, .72, '#1d1a40', '#efe4d2', '#ffb24a', '#3f6ab0')) + at(s, 1150, lambda x: cypress(x, 302, 80, dk))
     return o
 
@@ -331,8 +332,8 @@ def stonebridge(x, deck, c, cable, lit):
 
 
 def ny_far(w, h):
-    s = 56; a = foff(s); o = blocks(0, a + 40, HZ + 4, 30, 120, 101, '#434a76', '#ffd48a', (20, 46), (0, 3), (5, 7, 11, 13)) + blocks(a + 40, a + 640, HZ + 4, 36, 170, 102, '#4a5180', '#ffd48a', (20, 40), (0, 3), (5, 7, 11, 13)) + blocks(a + 640, a + 740, HZ + 4, 16, 34, 105, '#4a5180', '#ffd48a', (18, 30), (0, 2), (5, 7, 11, 13)) + blocks(a + 740, w, HZ + 4, 36, 180, 103, '#434a76', '#ffd48a', (20, 46), (0, 3), (5, 7, 11, 13))
-    o += needle(a + 330, HZ - 100, 120, '#565d8c', '#ffd48a') + river(w, h, '#333f70', '#e9b49c', 104) + stonebridge(a - 40, 262, '#8a6468', '#cfc4d4', '#ffd48a')
+    s = 56; a = foff(s); o = blocks(0, a + 40, HZ + 4, 30, 120, 101, '#434a76', '#ffd48a', (20, 46), (0, 3), (5, 7, 11, 13)) + blocks(a + 40, a + 500, HZ + 4, 36, 170, 102, '#4a5180', '#ffd48a', (20, 40), (0, 3), (5, 7, 11, 13)) + blocks(a + 500, a + 600, HZ + 4, 16, 34, 105, '#4a5180', '#ffd48a', (18, 30), (0, 2), (5, 7, 11, 13)) + blocks(a + 600, w, HZ + 4, 36, 180, 103, '#434a76', '#ffd48a', (20, 46), (0, 3), (5, 7, 11, 13))
+    o += needle(a + 330, HZ - 100, 120, '#565d8c', '#ffd48a') + river(w, h, '#333f70', '#e9b49c', 104) + stonebridge(a - 220, 262, '#8a6468', '#cfc4d4', '#ffd48a')
     return o
 
 
@@ -372,7 +373,7 @@ def stop(**k): return dict(dict(sky=DUSK, temp=None), **k)
 WEST = {}
 WEST['kolkata'] = stop(
     name='কলকাতা', en='Kolkata', font="'Tiro Bangla', J", sunset='16:58', at='03:24', pt='03:28:25', zone='Asia/Kolkata', lat=22.57, lon=88.36, stop=150., go=300., ad=306.,
-    sign=('ব্যাংকক', 'কলকাতা', 'মুম্বই'), signen=('Bangkok', 'Kolkata', 'Mumbai'), band='#c9713d', sun=735,
+    sign=('ব্যাংকক', 'কলকাতা', 'মুম্বই'), signen=('Bangkok', 'Kolkata', 'Mumbai'), band='#c9713d', sun=540,
     led=['পরের স্টেশন কলকাতা   next stop, Kolkata', 'আজ ২৫ ডিগ্রি, বৃষ্টি নেই   25 degrees today and no rain. warm, for christmas eve', 'সকালের দিকে হালকা থেকে মাঝারি কুয়াশা   light to middling fog in the mornings', 'গত রাতের পূর্ণিমা ২০১৮-র পর সবচেয়ে বড়, আজও প্রায় গোল। উল্টো দিকের জানলায়   last night was the biggest full moon since 2018. still nearly round. other window', 'সূর্য ডোবে ৪টে ৫৮-য়   the sun goes down at 4:58. we will wait for it', 'চা মাটির ভাঁড়ে   tea comes in a clay cup, and the cup is yours'],
     far=kol_far, mid=kol_mid, near=kol_near,
     crew=[MUG, NIG, ('teal', 'dictionary', 'square-honey'), ('orange-yellow', 'fan', 'square-black')],
@@ -403,7 +404,7 @@ WEST['mumbai'] = stop(
 
 WEST['istanbul'] = stop(
     name='İstanbul', en='Istanbul', font="J", sunset='17:40', at='06:36', pt='06:40:07', zone='Europe/Istanbul', lat=41.01, lon=28.98, stop=150., go=300., ad=306.,
-    sign=('Dubai', 'İstanbul', 'Atina'), signen=('Dubai', 'Istanbul', 'Athens'), band='#c24a3a', sun=735,
+    sign=('Dubai', 'İstanbul', 'Atina'), signen=('Dubai', 'Istanbul', 'Athens'), band='#c24a3a', sun=540,
     led=['Sıradaki istasyon İstanbul   next stop, Istanbul', 'Bugün 14 derece, yağmur görünmüyor   14 degrees today, no rain to speak of', 'Dün geceki dolunay 2018’den beri en büyüğüydü, bu akşam hâlâ neredeyse tam   last night was the biggest full moon since 2018. still nearly round', 'Güneş 17.40’ta batıyor. Vapur bekleyebilir   the sun sets at 17:40. the ferry can wait', 'Martılara simit serbest, trenden değil   feeding the gulls is fine, but not from the train', 'Çay taze   the tea is fresh'],
     far=ist_far, mid=ist_mid, near=ist_near,
     crew=[MUG, NIG, ('orange', 'cat', 'square-green-blue-multi'), ('gold', 'doughnut', 'square-black')],
@@ -418,15 +419,15 @@ WEST['istanbul'] = stop(
 
 WEST['athens'] = stop(
     name='Αθήνα', en='Athens', font="'GFS Didot', J", sunset='17:10', at='07:06', pt='07:10:16', zone='Europe/Athens', lat=37.98, lon=23.73, stop=140., go=300., ad=306., sky=ATH_SKY,
-    sign=('Κωνσταντινούπολη', 'Αθήνα', 'Παρίσι'), signen=('Istanbul', 'Athens', 'Paris'), band='#3f6ab0', sun=735,
+    sign=('Πόλη', 'Αθήνα', 'Παρίσι'), signen=('Istanbul', 'Athens', 'Paris'), band='#3f6ab0', sun=540,
     led=['Επόμενη στάση: Αθήνα   next stop, Athens', 'Σήμερα μπόρες, ως 14 βαθμοί. Η ομπρέλα καλά έκανε και ήρθε   showers today, 14 at most. good call on the umbrella', 'Η χθεσινή πανσέληνος ήταν η μεγαλύτερη από το 2018. Απόψε είναι ακόμα σχεδόν γεμάτη   last night was the biggest full moon since 2018. still nearly full', 'Ο ήλιος δύει στις 17:10   the sun sets at 5:10', 'Τα κάλαντα ειπώθηκαν. Τα μελομακάρονα τελειώνουν   the carols have been sung. the honey biscuits are running out', 'Αριστερά ο λόφος. Δεν χρειάζεται συστάσεις   the hill, on your left. it needs no introduction'],
     far=ath_far, mid=ath_mid, near=ath_near,
-    plat=cat(481, 303, .82, '#2b2440') + cat(523, 303, .62, '#7a4f3a') + cat(1150, 303, .7, '#d9c9b4'),
+    plat=cat(832, 303, .9, '#2b2440') + cat(868, 303, .66, '#c9804a') + cat(1125, 303, .8, '#e6d8c4'),
     crew=[MUG, NIG, ('blue-sky', 'owl', 'square-honey'), ('rust', 'goat', 'square-black')],
     lines=[(8, 0, 'Μυρίζει βρεγμένο χώμα.', 'it smells of wet earth.'), (17, 1, 'Έβρεξε.', "it's been raining."), (28, 0, 'Τώρα άνοιξε.', "it's cleared now."), (44, 1, 'Κοίτα, πρόβατα.', 'look. sheep.'), (52, 0, 'Γυρίζουν σπίτι.', "they're going home."), (72, 1, 'Και μια κατσίκα.', 'and a goat.'), (81, 0, 'Πάντα υπάρχει μια κατσίκα.', "there's always a goat."), (110, 1, 'Φτάνουμε Αθήνα.', "we're coming into Athens."),
            (153, 2, 'Καλησπέρα. Έχει θέση;', 'good evening. is there room?'), (161, 0, 'Κάτσε, κάτσε.', 'sit, sit.'), (173, 3, 'Η μαμά μου ξέρει ότι θα αργήσω.', "my mum knows i'll be late."), (184, 2, 'Δεν θα αργήσεις. Εδώ είναι πάντα απόγευμα.', "you won't be. it's always early evening here."), (199, 1, 'Κοιτάξτε δυτικά.', 'everybody, look west.'), (211, 0, 'Σσς.', 'shh.'),
            (279, 3, 'Πάω σπίτι.', "i'm going home."), (286, 2, 'Με αυτό το τρένο;', 'on this train?'), (294, 0, 'Όλοι σπίτι πάμε.', "we're all going home."), (345, 1, 'Καλό βράδυ, Αθήνα.', 'good evening, Athens.')],
-    poem=dict(at=222, vert=0, cols=['Ἔσπερε πάντα φέρων', 'ὄσα φαίνολις ἐσκέδασ᾽ Αὔως,', 'φέρεις ὄιν, φέρεις αἶγα,', 'φέρεις ἄπυ μάτερι παῖδα.'], font="'GFS Didot'", size=38, y=58, lead=1.05, who='Σαπφώ', year='c. 600 BC', en=['evening star, you bring home everything', 'the bright dawn scattered.', 'you bring the sheep, you bring the goat,', 'you bring the child back to its mother.'], by='sappho, about two thousand six hundred years ago'),
+    poem=dict(at=222, vert=0, cols=['Ἔσπερε πάντα φέρων', 'ὄσα φαίνολις ἐσκέδασ᾽ Αὔως,', 'φέρεις ὄιν, φέρεις αἶγα,', 'φέρεις ἄπυ μάτερι παῖδα.'], font="'GFS Didot'", size=36, y=66, lead=0.98, who='Σαπφώ', year='c. 600 BC', en=['evening star, you bring home everything', 'the bright dawn scattered.', 'you bring the sheep, you bring the goat,', 'you bring the child back to its mother.'], by='sappho, about two thousand six hundred years ago'),
     yoga=('Ογδόντα τέσσερις στάσεις. Ένας βάτραχος.', 'Σου δείχνει πώς φτάνει εκεί.', 'Δωρεάν. Αρχίζεις και καθιστός.'),
     music=dict(voice='koto', low='guitar', songvoice='bowed', beat=.66, vol=.16,
                tune=[(76, 2), (74, 1), (72, 1), (71, 2), (69, 2), (72, 1), (74, 1), (76, 3), (None, 1), (77, 2), (76, 1), (74, 1), (76, 2), (72, 2), (74, 1), (72, 1), (71, 1), (68, 1), (69, 4), (None, 3)],
@@ -435,7 +436,7 @@ WEST['athens'] = stop(
 
 WEST['paris'] = stop(
     name='Paris', en='Paris', font="J", sunset='16:57', at='07:54', pt='07:57:27', zone='Europe/Paris', lat=48.85, lon=2.35, stop=100., go=250., ad=256.,
-    sign=('Athènes', 'Paris', 'Lisbonne'), signen=('Athens', 'Paris', 'Lisbon'), band='#33488f', sun=735,
+    sign=('Athènes', 'Paris', 'Lisbonne'), signen=('Athens', 'Paris', 'Lisbon'), band='#33488f', sun=540,
     led=['Prochain arrêt : Paris   next stop, Paris', 'Ciel couvert, 11 degrés au mieux, pas de pluie   overcast, 11 at best, no rain', 'La pleine lune d’hier était la plus grosse depuis 2018. Ce soir, elle est encore presque ronde   last night was the biggest full moon since 2018. still nearly round', 'Le soleil se couche à 16 h 57   the sun sets at 4:57', 'La bûche est au frais. Ne demandez pas où   the yule log is somewhere cold. do not ask where', 'Il reste une baguette. Une.   one baguette left. one.'],
     far=par_far, mid=par_mid, near=par_near,
     crew=[MUG, NIG, ('foggrey', 'paintbrush', 'square-red'), ('cold', 'cloud', 'square-blue')],
@@ -466,7 +467,7 @@ WEST['lisbon'] = stop(
 
 WEST['newyork'] = stop(
     name='New York', en='New York', font="J", sunset='16:32', at='13:30', pt='13:33:00', zone='America/New_York', lat=40.70, lon=-73.99, sky=NY_SKY,
-    sign=('Rio', 'New York', 'Mexico City'), signen=('', '', ''), band='#ff8a2a', sun=735,
+    sign=('Rio', 'New York', 'Mexico City'), signen=('', '', ''), band='#ff8a2a', sun=540,
     led=['next stop, New York', 'heavy rain and wind in New York today. it is dry on this train', 'last night was the biggest full moon since 2018. it is still nearly round, somewhere above all that', 'the sun sets at 4:32, rain or no rain', 'christmas eve. somebody is still looking for the tape', 'stand clear of the closing doors'],
     far=ny_far, mid=ny_mid, near=ny_near,
     crew=[MUG, NIG, ('yellow', 'taxi', 'square-black'), ('red', 'firehydrant', 'square-blue')],
