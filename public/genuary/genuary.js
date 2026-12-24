@@ -12,7 +12,8 @@
 })();
 /* some days have a page of their own, once it's open */
 [[1, "2027-01-01T00:00:00-08:00", "day-one", "../straight-line/", "draw a straight line"],
-  [9, "2027-01-09T00:00:00-08:00", "day-nine", "../cabinet/", "play the cabinet"]].forEach(function (p) {
+  [9, "2027-01-09T00:00:00-08:00", "day-nine", "../cabinet/", "play the cabinet"],
+  [12, "2027-01-12T00:00:00-08:00", "day-twelve", "../agree/", "read the terms"]].forEach(function (p) {
   var box = document.querySelector('[data-d="' + p[0] + '"]');
   if (!box || Date.now() < Date.parse(p[1]) || document.getElementById(p[2])) return;
   var a = document.createElement("a"); a.id = p[2]; a.href = p[3]; a.textContent = p[4];
