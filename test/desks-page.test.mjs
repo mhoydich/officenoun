@@ -55,3 +55,8 @@ test("it holds still for people who ask it to, and the picture is there", async 
   assert.match(css, /prefers-reduced-motion/); assert.match(js, /calm\.matches/);
   await access(new URL("../public/desks/card.jpg", import.meta.url));
 });
+
+test("the page's own code can be read by a browser", async () => {
+  const { execFileSync } = await import("node:child_process"), { fileURLToPath } = await import("node:url");
+  for (const f of ["desks.js", "things.js"]) execFileSync(process.execPath, ["--check", fileURLToPath(new URL(`../public/desks/${f}`, import.meta.url))], { stdio: "pipe" });
+});
