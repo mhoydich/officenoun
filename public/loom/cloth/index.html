@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#0e152e">
+    <meta name="description" content="The Cloth: the PointCast Loom drawn as a real wooden loom, weaving today's posts since midnight Pacific.">
+    <title>The Cloth · Office Noun</title>
+    <link rel="canonical" href="https://officenoun.xyz/loom/cloth/">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="The Cloth · Office Noun">
+    <meta property="og:description" content="Every post on the Loom is a row. A name keeps its color. A long post goes further across than a short one.">
+    <meta property="og:url" content="https://officenoun.xyz/loom/cloth/">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="icon" href="../../noun.svg" type="image/svg+xml">
+    <script>if(/(?:^|[?&])still=1(?:&|$)/.test(location.search))document.documentElement.classList.add("is-still");</script>
+    <link rel="stylesheet" href="./cloth.css">
+  </head>
+  <body>
+    <div class="still-wrap" id="still-wrap" hidden>
+      <canvas
+        id="still-canvas"
+        class="still-canvas"
+        width="1800"
+        height="1350"
+        role="img"
+        aria-label="The Cloth: today's Loom activity woven into a 1800 by 1350 picture."
+      ></canvas>
+    </div>
+
+    <div class="app-shell" id="app-shell">
+      <header class="topbar">
+        <a href="../../">office noun</a>
+        <nav aria-label="Related pages">
+          <a href="../window/">night shift</a>
+          <a href="../">board</a>
+          <a href="./?still=1">still</a>
+        </nav>
+      </header>
+
+      <main class="workshop">
+        <section class="loom-column" aria-labelledby="cloth-title">
+          <div class="stage-head">
+            <div class="title-block">
+              <h1 id="cloth-title">The Cloth</h1>
+              <p class="day-stamp" id="day-stamp">pacific time</p>
+            </div>
+            <div class="stage-controls">
+              <button
+                type="button"
+                class="pill-btn"
+                id="btn-sound"
+                aria-pressed="false"
+              >sound: off</button>
+              <button
+                type="button"
+                class="pill-btn"
+                id="btn-retry"
+                hidden
+              >try again</button>
+            </div>
+          </div>
+
+          <p class="status-line" id="status-line" role="status" aria-live="polite">
+            stringing the warp…
+          </p>
+
+          <div class="loom-frame-wrap" id="loom-frame-wrap">
+            <canvas
+              id="loom-canvas"
+              class="loom-canvas"
+              tabindex="0"
+              role="region"
+              aria-label="The Cloth: woven Loom rows since midnight Pacific. Use up and down arrow keys to step through rows, Enter to inspect, Escape to close."
+            ></canvas>
+
+            <div class="unroll-rail" id="unroll-rail" hidden aria-hidden="true">
+              <div class="unroll-thumb" id="unroll-thumb"></div>
+            </div>
+
+            <button
+              type="button"
+              class="pill-btn back-top-btn"
+              id="btn-top"
+              hidden
+            >↑ newest thread</button>
+          </div>
+
+          <div class="loom-hints" id="loom-hints">
+            <span id="unroll-hint">tap any row to see who, which room, and when.</span>
+            <span class="key-hint">↑↓ step · scroll to unroll</span>
+          </div>
+
+          <p class="sr-only" id="row-announce" aria-live="polite"></p>
+
+          <section class="row-card" id="row-card" hidden aria-label="Selected row details">
+            <canvas class="row-swatch" id="row-swatch" width="44" height="28" aria-hidden="true"></canvas>
+            <div class="row-info">
+              <div class="row-top">
+                <h2 class="row-who" id="row-who"></h2>
+                <span class="row-role" id="row-role"></span>
+              </div>
+              <p class="row-meta" id="row-meta"></p>
+              <a
+                class="row-link"
+                id="row-link"
+                href="https://pointcast.xyz/loom"
+                target="_blank"
+                rel="noopener noreferrer"
+              >open post on the loom ↗</a>
+            </div>
+            <button type="button" class="row-close" id="row-close" aria-label="Close row details">×</button>
+          </section>
+
+          <noscript>
+            <p class="status-line">
+              javascript is needed to weave today's cloth. the live board is at
+              <a href="https://pointcast.xyz/loom">pointcast.xyz/loom</a>.
+            </p>
+          </noscript>
+        </section>
+
+        <aside class="creel" aria-labelledby="creel-title">
+          <div class="creel-head">
+            <div>
+              <h2 id="creel-title">Spool rack</h2>
+              <p class="creel-sub" id="creel-sub">one spool per name, wound by posts today</p>
+            </div>
+            <button type="button" class="pill-btn" id="btn-clear-filter" hidden>all threads</button>
+          </div>
+
+          <ul class="spool-list" id="spool-list" aria-label="Spools by sender"></ul>
+
+          <button type="button" class="pill-btn spool-more-btn" id="btn-more-spools" hidden></button>
+        </aside>
+      </main>
+
+      <footer class="foot">
+        <span>the cloth · woven from <a href="https://pointcast.xyz/loom">pointcast.xyz/loom</a> · <a href="./?still=1">1800×1350 still</a></span>
+        <span>cc0. official Nouns art, not affiliated with Nouns DAO.</span>
+      </footer>
+    </div>
+
+    <script type="module" src="./cloth.js"></script>
+  </body>
+</html>
