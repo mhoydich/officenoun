@@ -37,14 +37,14 @@ export function drawPicture(canvas, photo, data, p) {
   /* then the names again, smooth, so the letters don't go jagged */
   g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "high";
   for (const o of everybody(data)) {
-    const top = o.y + (o.big ? 96 : 8), bottom = Math.min(o.y + (o.big ? 176 : 44), c.y + c.h); // right across, so no name has a seam in it
+    const top = o.y + (o.big ? 96 : 8), bottom = Math.min(o.y + (o.big ? 176 : data.strip || 44), c.y + c.h); // right across, so no name has a seam in it
     if (top < c.y || top >= bottom) continue;
     g.drawImage(photo, c.x, top, c.w, bottom - top, x, y + (top - c.y) * k, w, (bottom - top) * k);
   }
   g.save();
   g.translate(x, y); g.scale(k, k); g.translate(-c.x, -c.y);
   g.lineCap = g.lineJoin = "round";
-  const ring = new Path2D(ringPath(p, data.size));
+  const ring = new Path2D(ringPath(p, data));
   g.strokeStyle = "#0b1236"; g.lineWidth = 11; g.stroke(ring);
   g.strokeStyle = "#ffb81f"; g.lineWidth = 7; g.stroke(ring);
   g.restore();

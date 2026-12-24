@@ -88,7 +88,7 @@ test("the built page reads right without javascript, and it's listed", async (t)
   await buildPhoto(root, dir);
   const html = await readFile(path.join(dir, "photo/index.html"), "utf8");
   assert.doesNotMatch(html, /\{\{[A-Z]+\}\}/);
-  for (const s of [`${data.people.length} people, taken at`, "everybody, in order", `how to be no. ${data.next.n}`, "official nouns art, not affiliated with nouns dao.", `<li value="${data.people.length}">`]) assert.ok(html.includes(s), s);
+  for (const s of ["everybody so far, taken at", "everybody, in order", `how to be no. ${data.next.n}`, "official nouns art, not affiliated with nouns dao.", `<li value="${data.people.length}">`]) assert.ok(html.includes(s), s);
   assert.doesNotMatch(html + read("public/photo/photo.js"), /—|\bbuy\b|\binvest/i);
   assert.ok(statSync(path.join(root, "public/photo/card.jpg")).size < 250000);
   assert.match(read("src/index.template.html"), /\/photo\/">/);

@@ -151,7 +151,7 @@ q.addEventListener("keydown", (e) => {
 function ring(p) {
   const NS = "http://www.w3.org/2000/svg", svg = document.createElementNS(NS, "svg"), path = document.createElementNS(NS, "path");
   svg.setAttribute("width", W); svg.setAttribute("height", H); svg.setAttribute("aria-hidden", "true");
-  path.setAttribute("d", ringPath(p, data.size)); path.setAttribute("pathLength", "1"); path.classList.add("draw");
+  path.setAttribute("d", ringPath(p, data)); path.setAttribute("pathLength", "1"); path.classList.add("draw");
   path.addEventListener("animationend", () => path.classList.remove("draw"));
   svg.append(path);
   stage.querySelector("svg")?.remove();

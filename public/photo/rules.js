@@ -59,11 +59,11 @@ export const address = (p) => `${SITE}#${encodeURIComponent(keyOf(p))}`;
 export const composeUrl = (p) => `https://x.com/intent/post?text=${encodeURIComponent(tweetText(p))}&url=${encodeURIComponent(address(p))}`;
 
 /* the room one person takes up, name and all. big ones are on chairs, so the chair's legs and the name hang lower. */
-export function boxOf(p, size) {
+export function boxOf(p, { size, strip = 44 }) {
   return p.big ? { x0: p.x - 116, y0: p.y - 224, x1: p.x + 116, y1: p.y + 176 }
-    : { x0: p.x - (size / 2 + 2), y0: p.y - size, x1: p.x + (size / 2 + 2), y1: p.y + 44 };
+    : { x0: p.x - (size / 2 + 2), y0: p.y - size, x1: p.x + (size / 2 + 2), y1: p.y + strip };
 }
-const boxes = (data) => [...everybody(data), ...(data.next ? [data.next] : [])].map((p) => boxOf(p, data.size));
+const boxes = (data) => [...everybody(data), ...(data.next ? [data.next] : [])].map((p) => boxOf(p, data));
 /* the blackboard stands half way between the two chairs. it isn't a person, but it's nicer whole. */
 function sign(data) {
   const chairs = everybody(data).filter((p) => p.big);
@@ -74,7 +74,7 @@ function sign(data) {
 
 /* the piece of the photo that goes in somebody's picture: them in the middle if it can be, and nobody cut in half */
 export function cropFor(p, data) {
-  const all = boxes(data), me = boxOf(p, data.size), board = sign(data);
+  const all = boxes(data), me = boxOf(p, data), board = sign(data);
   const lines = new Set([0, data.h]), words = data.words; // the headline: either all of it or none of it
   for (const b of words ? [...all, words] : all) { lines.add(b.y0); lines.add(b.y1); }
   const midY = (me.y0 + me.y1) / 2;
@@ -125,8 +125,8 @@ export function cropFor(p, data) {
 }
 
 /* a ring drawn by hand round one person: a squarish loop that stays outside their Noun and their name */
-export function ringPath(p, size) {
-  const b = boxOf(p, size), cx = (b.x0 + b.x1) / 2, cy = (b.y0 + b.y1) / 2;
+export function ringPath(p, data) {
+  const b = boxOf(p, data), cx = (b.x0 + b.x1) / 2, cy = (b.y0 + b.y1) / 2;
   const rx = (b.x1 - b.x0) / 2 + 7, ry = (b.y1 - b.y0) / 2, pts = []; // no taller than their own row, so it stays off the name above
   for (let i = 0; i <= 80; i++) {
     const a = -2.2 + (i / 80) * (Math.PI * 2 + 0.55), c = Math.cos(a), s = Math.sin(a);
