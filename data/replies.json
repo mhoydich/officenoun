@@ -274,6 +274,63 @@
    "alt": "A whiteboard from 2015. What is Ethereum? A coin. A coin, but it’s a computer. A computer nobody owns. A vending machine?? OK so there’s gas. Imagine a notary. Those are all crossed out. Under them, circled: Cats, 2017. A Noun with a maze for a head is looking at it, and a cat Noun is next to it."
   },
   {
+   "id": "1224-1030-zed-1",
+   "to": "2136165262579921102",
+   "who": "mhoydich",
+   "text": "found it. the user guide's still up, from november 2018, and most of it's about where the horses come from.\n\nmedium.com/zed-guide",
+   "picture": "https://officenoun.xyz/punched/zed-1.jpg",
+   "alt": "Found it. A big red book called All about the horses, November 2018, in a field by a white rail. A brown pixel horse is on one side of it and a horse-headed Noun is on the other.",
+   "allow_link": true
+  },
+  {
+   "id": "1224-1030-zed-2",
+   "after": "1224-1030-zed-1",
+   "who": "mhoydich",
+   "text": "it says the first nakamoto was born in japan on april 3, 1973, on a stud farm owned by a man called martin cooper.\n\nthat's the day somebody made the first call on a handheld cell phone. his name was martin cooper.",
+   "picture": "https://officenoun.xyz/punched/zed-2.jpg",
+   "alt": "A certificate of birth. Horse: the first Nakamoto. Born: April 3, 1973. Where: Japan. Owner: Martin Cooper, stud farm. One parent: Artemis. The other: not telling. There’s a very large old cell phone next to it."
+  },
+  {
+   "id": "1224-1030-zed-3",
+   "after": "1224-1030-zed-2",
+   "who": "mhoydich",
+   "text": "the buterin's from siberia. it's gentle, and it dates from may 22, 2010, which is pizza day. the szabo's from hokkaido and it comes in papaya whip.\n\nsomebody had a lovely time writing this.",
+   "picture": "https://officenoun.xyz/punched/zed-3.jpg",
+   "alt": "Two horses in a stable. Buterin: from Siberia, gentle, with a calendar on the wall that says May 22, 2010 and a pizza box in the straw. Szabo: from Hokkaido, with two paint chips, Papaya Whip and White Smoke."
+  },
+  {
+   "id": "1224-1030-zed-4",
+   "after": "1224-1030-zed-3",
+   "who": "mhoydich",
+   "text": "it began in a chinese restaurant in australia. somebody saw an ad for a stallion: 15,000 australian dollars, good for up to 200 foals a year.\n\nhe'd thought cryptokitties was a bit silly. then he thought about horses.",
+   "picture": "https://officenoun.xyz/punched/zed-4.jpg",
+   "alt": "Australia, late 2017, a Chinese restaurant. A newspaper’s propped up on a table with some dumplings. The ad says: Stallion, A$15,000, up to 200 times a year, ask for details."
+  },
+  {
+   "id": "1224-1030-zed-5",
+   "after": "1224-1030-zed-4",
+   "who": "mhoydich",
+   "text": "a new horse was $80. a few weeks later some went for $10,000, and there wasn't any racing yet. one went for $125,000.\n\nit did start on ethereum. then the gas got silly, so the whole stable moved to matic.",
+   "picture": "https://officenoun.xyz/punched/zed-5.jpg",
+   "alt": "A chalkboard. One horse: new, $80. Weeks later, $10,000. Just one, $125,000. There was no racing yet. Next to it a moving truck that says to Matic is driving past a gas pump, with a horse running after it."
+  },
+  {
+   "id": "1224-1030-zed-6",
+   "after": "1224-1030-zed-5",
+   "who": "mhoydich",
+   "text": "then it was twelve horses to a race, all day and all night. race number one million was in january 2022. 420,000 horses got bred in the end, and most of them had somebody who thought they were the one.",
+   "picture": "https://officenoun.xyz/punched/zed-6.jpg",
+   "alt": "Race 1,000,000, January 2022. Twelve small pixel horses in twelve colors are running along a dirt track under floodlights, not far from the finish line."
+  },
+  {
+   "id": "1224-1030-zed-7",
+   "after": "1224-1030-zed-6",
+   "who": "mhoydich",
+   "text": "the track closed on february 28, 2025. the horses didn't go anywhere. they're still on the chain, and people still own them.\n\nthere's just nowhere to run.",
+   "picture": "https://officenoun.xyz/punched/zed-7.jpg",
+   "alt": "Dusk. A racetrack gate with a padlock on it: closed, February 28, 2025. In front of it six horses are standing around in the grass, eating. It says: Still here."
+  },
+  {
    "id": "1224-0955-peets-1",
    "to": "2136151878937477487",
    "who": "mhoydich",
