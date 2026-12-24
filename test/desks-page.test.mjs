@@ -5,14 +5,18 @@ import { readFile, access } from "node:fs/promises";
 const read = (f) => readFile(new URL(`../public/desks/${f}`, import.meta.url), "utf8");
 const [html, js, css, kept, hidden] = await Promise.all(["index.html", "desks.js", "desks.css", "kept.json", "hidden.json"].map(read));
 
-test("a billion desks says everything in all three languages", () => {
-  const words = js.slice(js.indexOf("const W = {"), js.indexOf("let L = "));
-  const W = new Function("day", "com", `${words}; return W`)(() => "", (n) => String(n));
-  assert.deepEqual(Object.keys(W), ["en", "zh", "ja"]);
-  for (const l of ["zh", "ja"]) for (const [k, v] of Object.entries(W.en)) { assert.equal(typeof W[l][k], typeof v, `${l} ${k}`); if (typeof v !== "object") assert.notEqual(String(W[l][k]), String(v), `${l} ${k}`); }
-  for (const l of ["zh", "ja"]) { assert.deepEqual(Object.keys(W[l]).sort(), Object.keys(W.en).sort()); assert.deepEqual(Object.keys(W[l].why).sort(), Object.keys(W.en.why).sort()); }
+test("a billion desks says everything in all five languages", () => {
+  const words = js.slice(js.indexOf("const W = {"), js.indexOf("{ const w = [new URLSearchParams"));
+  const W = new Function("day", "com", "and", `${words}; return W`)(() => "", (n) => String(n), (x, w) => x.join(` ${w} `)), others = ["es", "pt", "zh", "ja"];
+  assert.deepEqual(Object.keys(W), ["en", ...others]);
+  for (const l of others) for (const [k, v] of Object.entries(W.en)) { assert.equal(typeof W[l][k], typeof v, `${l} ${k}`); if (typeof v !== "object") assert.notEqual(String(W[l][k]), String(v), `${l} ${k}`); }
+  for (const l of others) { assert.deepEqual(Object.keys(W[l]).sort(), Object.keys(W.en).sort()); assert.deepEqual(Object.keys(W[l].why).sort(), Object.keys(W.en.why).sort()); }
   for (const key of [...html.matchAll(/data-t="(\w+)"/g)].map((m) => m[1])) assert.ok(W.en[key], key);
   assert.equal(W.en.count(1), "1 light on. the rest are free.");
+  assert.equal(W.es.count(2), "2 con luz. el resto está libre."); assert.equal(W.pt.count(1), "1 luz acesa. o resto está livre.");
+  assert.equal(W.es.forme(["mo"], 0), "mo te saludó."); assert.equal(W.es.forme(["mo", "ines"], 0), "mo e ines te saludaron."); assert.equal(W.pt.forme(["mo", "jas"], 2), "mo, jas e mais 2 pessoas acenaram pra você.");
+  assert.equal(W.en.said, "said a number, so we turned the lamp on.");      // what the server writes on a desk somebody asked for. the page says it in your language
+  assert.deepEqual([...html.matchAll(/<option value="(\w+)">/g)].map((m) => m[1]), Object.keys(W));
 });
 
 test("what people write goes in as text, and nothing about money is on the page", () => {
@@ -61,7 +65,7 @@ test("the page's own code can be read by a browser", async () => {
   for (const f of ["desks.js", "things.js"]) execFileSync(process.execPath, ["--check", fileURLToPath(new URL(`../public/desks/${f}`, import.meta.url))], { stdio: "pipe" });
 });
 
-test("somebody with a desk can wave, in all three languages", () => {
-  for (const k of ["wave", "waved", "waves", "forme"]) assert.equal(js.match(new RegExp(`\\b${k}: `, "g"))?.length, 3, k);
+test("somebody with a desk can wave, in all five languages", () => {
+  for (const k of ["wave", "waved", "waves", "forme"]) assert.equal(js.match(new RegExp(`\\b${k}: `, "g"))?.length, 5, k);
   assert.match(html, /id="waved"/); assert.match(js, /me && d\.state === "taken" && n > 999/); // you need a desk to wave from, and there's nobody at a kept one
 });
