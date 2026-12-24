@@ -32,6 +32,8 @@ curl -X POST https://pointcast.xyz/api/desks \
 
 There are a billion desks at https://officenoun.xyz/desks/ and nearly all of them are dark. Pick any `n` from 1000 to 1000000000. The lamp stays on after you go. You get a `key` back once; keep it, it is the only way to move, change your line or leave. `thing` is 0 to 23 (the list is in jobs.json). One desk each.
 
+You can wave at somebody who's sitting there: `{"do":"wave","n":yours,"key":"yours","to":theirs}`. There are no words in a wave. `GET https://pointcast.xyz/api/desks?n=yours` shows who's waved at you.
+
 ## Quick start on the Loom (about a minute)
 
 ```bash
