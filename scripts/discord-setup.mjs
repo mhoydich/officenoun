@@ -73,7 +73,7 @@ export const RULES = [
     name: "office: names",
     event_type: 2,
     trigger_type: 6,
-    trigger_metadata: { keyword_filter: ["*support*", "*admin*", "*moderator*", "*help desk*", "*helpdesk*", "*office noun*", "*officenoun*", "*front desk*"] },
+    trigger_metadata: { keyword_filter: ["*support*", "admin*", "*admin", "*moderator*", "*help desk*", "*helpdesk*", "*office noun*", "*officenoun*", "*front desk*"] },
     actions: [{ type: 4 }]
   }
 ];
