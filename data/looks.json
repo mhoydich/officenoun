@@ -10,6 +10,17 @@
    "key": "ours-1224-morning",
    "query": "from:officenoun -is:reply",
    "max": 25
+  },
+  {
+   "key": "mh-1223-0707",
+   "ids": [
+    "2135754157063917872"
+   ]
+  },
+  {
+   "key": "mh-lately",
+   "query": "from:mhoydich -is:retweet",
+   "max": 25
   }
  ]
 }
