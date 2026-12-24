@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>There's one for everybody · Office Noun</title>
+<meta name="description" content="A present under the office tree with your name on it. Shake it now. On the 25th it opens, and you're inside.">
+<link rel="canonical" href="https://officenoun.xyz/presents/">
+<meta property="og:title" content="there's one for everybody.">
+<meta property="og:description" content="find yours. no peeking.">
+<meta property="og:image" content="https://officenoun.xyz/presents/card.jpg">
+<meta property="og:image:alt" content="A heap of wrapped presents under a tree made of sticky notes. One tag says you.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0b1236">
+<link rel="stylesheet" href="presents.css">
+<noscript><style>.scene{height:auto;min-height:0;padding-bottom:28px}.scene canvas{display:none}</style></noscript>
+</head>
+<body>
+<main>
+  <div class="scene" id="scene">
+    <canvas id="room" role="img" aria-label="a night room. a tree of green sticky notes, too tall, bent over by the ceiling. a heap of presents under it. an owl and a cat asleep."></canvas>
+    <canvas id="lights" aria-hidden="true"></canvas>
+    <canvas id="heap" tabindex="0" role="img" aria-label="the heap of presents. drag it, or use the left and right arrows, to see more of it."></canvas>
+    <header class="top" id="top">
+      <a class="home" href="/">office noun</a>
+      <h1>there's one for everybody.</h1>
+      <p class="sub" id="sub">no peeking. you can shake yours.</p>
+      <noscript><p class="note">finding yours needs javascript. the names are just below.</p></noscript>
+      <form id="find" role="search" hidden>
+        <label for="q">find yours</label>
+        <div class="row">
+          <input id="q" role="combobox" aria-expanded="false" aria-controls="hits" aria-autocomplete="list" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" placeholder="a name or a number">
+          <button>find</button>
+        </div>
+        <ul id="hits" role="listbox" aria-label="names" hidden></ul>
+        <p id="said" class="sr" role="status"></p>
+      </form>
+      <div id="spare" class="spare" hidden>
+        <p id="spareask">we haven't got your name down, but there's always a spare. what shall we put on the tag?</p>
+        <form id="spareform" novalidate>
+          <label for="tagname" class="sr">the name for the tag</label>
+          <div class="row"><input id="tagname" maxlength="24" autocomplete="off" spellcheck="false" aria-describedby="spareask sparemsg"><button>wrap it</button></div>
+          <p id="sparemsg" role="status"></p>
+        </form>
+      </div>
+      <p id="pretend" class="note pretend" hidden>pretending it's the 25th</p>
+    </header>
+    <p class="hint" id="hint" hidden>drag along the heap</p>
+  </div>
+
+  <section class="stage" id="stage" hidden role="dialog" aria-modal="true" aria-labelledby="whose">
+    <button type="button" class="back" id="back">back to the tree</button>
+    <h2 id="whose" tabindex="-1"></h2>
+    <canvas id="obj" role="img" tabindex="0"></canvas>
+    <div class="under">
+      <p id="line" class="line" role="status"></p>
+      <p id="when" class="when"></p>
+      <div class="acts">
+        <button type="button" id="act" class="main"></button>
+        <button type="button" id="wind" hidden>wind the music box</button>
+        <button type="button" id="phone" class="b2" hidden>let the phone do it</button>
+      </div>
+      <div class="acts" id="take" hidden><button type="button" id="save">save the picture</button><a class="btn b2" id="tell" target="_blank" rel="noopener">tell somebody</a></div>
+      <p id="send" class="send" hidden>you can send this one. the address has the name in it.</p>
+    </div>
+  </section>
+</main>
+<footer>
+  <noscript><details><summary>the names on the tags</summary><ul><!--names--></ul></details></noscript>
+  <p><a href="/">the office</a> <a href="../photo/">the team photo</a></p>
+  <p>official nouns art, not affiliated with nouns dao. cc0, so your globe's yours.</p>
+</footer>
+<script type="module" src="presents.js"></script>
+</body>
+</html>
