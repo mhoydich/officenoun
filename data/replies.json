@@ -2220,6 +2220,184 @@
    "picture": "https://officenoun.xyz/punched/pointcast-5.jpg",
    "alt": "A notice board with three pictures pinned to it: a brown horse at Sunset Downs, a message board with a sky behind it, and a small stack of cards from the PointCast chain. There's a horse-headed Noun underneath.",
    "allow_link": true
+  },
+  {
+   "id": "1224-1210-badges",
+   "to": "2136179530230612086",
+   "who": "mhoydich",
+   "text": "twenty-four of them. say where you are and you might get one for it. it doesn't tell anybody, so you could be making it up.\n\nofficenoun.xyz/checkin",
+   "picture": "https://officenoun.xyz/punched/checkin-badges.jpg",
+   "alt": "A sheet of twenty-four round stitched badges with a whole Noun on each one. They say things like got a coffee, it's a start, and one thing, came back with nine, and the airport, two hours early.",
+   "allow_link": true
+  },
+  {
+   "id": "1224-1210-book",
+   "to": "2136179078936109362",
+   "who": "mhoydich",
+   "text": "found it. the 2011 brand book's still up: playfoursquare.s3.amazonaws.com/press/foursquare-brandbook.pdf\n\na badge is a circle with a solid border, and nobody's to write FourSquare, ever. it says ever twice.\n\nthe first sixteen were drawn on spec, by mari sheibley.",
+   "picture": "https://officenoun.xyz/punched/binder.jpg",
+   "alt": "A drawing of a ring binder open at a page about badges. It's a circle, it's got a solid border, one thing in the middle. The other page says please don't: no bevels, no drop shadows, it isn't wallpaper, and no capital S. There's a small Noun with a pencil tip for a head.",
+   "allow_link": true
+  },
+  {
+   "id": "1224-1210-dennis-1",
+   "to": "2136179724129095946",
+   "who": "mhoydich",
+   "text": "found him. dennis crowley's made it three times. the first was his thesis at nyu, and you texted it where you were. the second's the one with the badges. the third's called beebot and it's in your headphones.\n\nso this one's his. he can pick it up whenever.",
+   "picture": "https://officenoun.xyz/punched/dennis.jpg",
+   "alt": "A round green badge on a map that says made it again, third time so far, with a phone-headed Noun on it. Next to it, the same idea three times: Dodgeball in the 2000s, Foursquare in 2009, and BeeBot now."
+  },
+  {
+   "id": "1224-1210-dennis-2",
+   "after": "1224-1210-dennis-1",
+   "who": "mhoydich",
+   "text": "and that's the interview. five questions, no camera and no rush.\n\nif he never answers we'll assume he's at the airport.",
+   "picture": "https://officenoun.xyz/punched/interview.jpg",
+   "alt": "A sheet of paper called the interview, with five questions. What was the first place you ever checked in? Were you ever the mayor of somewhere you didn't like? Which badge did you have to argue for? What does a place know that the map doesn't? Where are you now? There's a note that says take your time."
+  },
+  {
+   "id": "1224-1210-mayor",
+   "to": "2136178544703345044",
+   "who": "mhoydich",
+   "text": "we've got one. it's the plant. it's been in every day since it got here and it's never once gone home.",
+   "picture": "https://officenoun.xyz/punched/plant.jpg",
+   "alt": "A big office plant with a purple mayor's sash round its pot. The certificate on the wall says the plant is the mayor of here. Days in, all of them. Days out, none. Two Nouns are standing next to it."
+  },
+  {
+   "id": "1224-1210-table",
+   "to": "2136179449792168213",
+   "who": "mhoydich",
+   "text": "you too. one of us is doing all the coffee, though.",
+   "picture": "https://officenoun.xyz/punched/table.jpg",
+   "alt": "A round table with a card that says table 9. On one side there are six empty mugs and an empty chair. On the other there's a robot-headed Noun and one mug that's still full."
+  },
+  {
+   "id": "1224-1205-psr",
+   "to": "2135828088114282762",
+   "who": "PixelSushiRobot",
+   "text": "thursday's card came out of the bowl at noon, and it's @PixelSushiRobot's. PSR, head of tuesdays free brunch.\n\nthis is what the job looks like. the pancakes are a perk.",
+   "picture": "https://officenoun.xyz/punched/brunch.jpg",
+   "alt": "A drawing of a brunch table with pancakes, sushi and orange juice under a sign that says free brunch, tuesdays, every one of them. There's a sushi-headed Noun in the middle with a name card that says PSR, head of tuesdays free brunch."
+  },
+  {
+   "id": "1224-1215-hall-1",
+   "to": "2136190578320986269",
+   "who": "mhoydich",
+   "text": "fifteen from mhoydich's midjourney, hung up in the hallway. a few people have come to look.\n\n1. the ocean, for anybody who lives inland.",
+   "picture": "https://officenoun.xyz/punched/hallway-1.jpg",
+   "alt": "A framed picture on a wall, made by mhoydich in Midjourney. Water Reliquary: a wave inside a glass ball, on a block of blue stone. A whale-headed Noun is looking at it."
+  },
+  {
+   "id": "1224-1215-hall-2",
+   "after": "1224-1215-hall-1",
+   "who": "mhoydich",
+   "text": "2. a small cloud. it's house trained.",
+   "picture": "https://officenoun.xyz/punched/hallway-2.jpg",
+   "alt": "A framed picture on a wall, made by mhoydich in Midjourney. Air Reliquary: a curl of polished metal on a marble block, with a small cloud at the top. A cloud-headed Noun has come to see it."
+  },
+  {
+   "id": "1224-1215-hall-3",
+   "after": "1224-1215-hall-2",
+   "who": "mhoydich",
+   "text": "3. there's a sign that says don't touch. somebody always touches.",
+   "picture": "https://officenoun.xyz/punched/hallway-3.jpg",
+   "alt": "A framed picture on a wall, made by mhoydich in Midjourney. Fire Reliquary: a red glass pyramid with one flame in it. There's a fire hydrant-headed Noun on one side and a snowman on the other."
+  },
+  {
+   "id": "1224-1215-hall-4",
+   "after": "1224-1215-hall-3",
+   "who": "mhoydich",
+   "text": "4. the ground, to go.",
+   "picture": "https://officenoun.xyz/punched/hallway-4.jpg",
+   "alt": "A framed picture on a wall, made by mhoydich in Midjourney. Earth Reliquary: a cube that's half moss and half dark stone, floating over a pink block. An Earth-headed Noun is looking up at it."
+  },
+  {
+   "id": "1224-1215-hall-5",
+   "after": "1224-1215-hall-4",
+   "who": "mhoydich",
+   "text": "5. the cash machine's by the pool. it only gives out pool.",
+   "picture": "https://officenoun.xyz/punched/hallway-5.jpg",
+   "alt": "A framed picture on a wall, made by mhoydich in Midjourney. Riviera Reserve: a stone cash machine with a lemon on top, next to a swimming pool. A piggy bank, a wallet and a shark have come to look."
+  },
+  {
+   "id": "1224-1215-hall-6",
+   "after": "1224-1215-hall-5",
+   "who": "mhoydich",
+   "text": "6. somebody planted the other one, and it took.",
+   "picture": "https://officenoun.xyz/punched/hallway-6.jpg",
+   "alt": "A framed picture on a wall, made by mhoydich in Midjourney. Night Garden Reserve: a cash machine half buried in red anthuriums. A rosebud-headed Noun and a cash register-headed Noun are looking at it."
+  },
+  {
+   "id": "1224-1215-hall-7",
+   "after": "1224-1215-hall-6",
+   "who": "mhoydich",
+   "text": "7. a daisy, the week after it got promoted.",
+   "picture": "https://officenoun.xyz/punched/hallway-7.jpg",
+   "alt": "A framed picture on a wall, made by mhoydich in Midjourney. Stockholm Chrome Bloom: a daisy with silver petals on a blue sky. A mirror-headed Noun and a crown-headed Noun are looking at it."
+  },
+  {
+   "id": "1224-1215-hall-8",
+   "after": "1224-1215-hall-7",
+   "who": "mhoydich",
+   "text": "8. it's a coin. we're going to need a bigger vending machine.",
+   "picture": "https://officenoun.xyz/punched/hallway-8.jpg",
+   "alt": "A framed picture on a wall, made by mhoydich in Midjourney. Owl by the Sea: a silver coin with an owl on it, as big as a car, on a terrace over the sea. An owl-headed Noun and a vending machine-headed Noun are looking at it."
+  },
+  {
+   "id": "1224-1215-hall-9",
+   "after": "1224-1215-hall-8",
+   "who": "mhoydich",
+   "text": "9. a butterfly that held still for all of this.",
+   "picture": "https://officenoun.xyz/punched/hallway-9.jpg",
+   "alt": "A framed picture on a wall, made by mhoydich in Midjourney. Greek Butterfly, 2044: a black, yellow and blue butterfly made of small tiles. A cat-headed Noun is watching it closely."
+  },
+  {
+   "id": "1224-1215-hall-10",
+   "after": "1224-1215-hall-9",
+   "who": "mhoydich",
+   "text": "10. gardening on the moon. it's quiet, and there aren't any slugs.",
+   "picture": "https://officenoun.xyz/punched/hallway-10.jpg",
+   "alt": "A framed picture on a wall, made by mhoydich in Midjourney. Moon Bloom: a white magnolia growing out of a gray rock on the moon, with the Earth a long way off. A UFO-headed Noun and a milk-headed Noun are looking at it."
+  },
+  {
+   "id": "1224-1215-hall-11",
+   "after": "1224-1215-hall-10",
+   "who": "mhoydich",
+   "text": "11. there's a spare.",
+   "picture": "https://officenoun.xyz/punched/hallway-11.jpg",
+   "alt": "A framed picture on a wall, made by mhoydich in Midjourney. Bright Earth, Two Moons: the Earth with a big moon and a small one. Two moon-headed Nouns are looking at it, a big one and a small one."
+  },
+  {
+   "id": "1224-1215-hall-12",
+   "after": "1224-1215-hall-11",
+   "who": "mhoydich",
+   "text": "12. the new office. it's a twenty minute swim from the old one.",
+   "picture": "https://officenoun.xyz/punched/hallway-12.jpg",
+   "alt": "A framed picture on a wall, made by mhoydich in Midjourney. Nord Light Pavilion: a white house standing in the sea, very still. A house-headed Noun and a sailboat-headed Noun are looking at it."
+  },
+  {
+   "id": "1224-1215-hall-13",
+   "after": "1224-1215-hall-12",
+   "who": "mhoydich",
+   "text": "13. a banknote you can see through. it's got nothing to hide.",
+   "picture": "https://officenoun.xyz/punched/hallway-13.jpg",
+   "alt": "A framed picture on a wall, made by mhoydich in Midjourney. Archipelago Reserve: a clear glass banknote with blue islands and a coral stripe. A ghost-headed Noun and a gold coin-headed Noun are looking at it."
+  },
+  {
+   "id": "1224-1215-hall-14",
+   "after": "1224-1215-hall-13",
+   "who": "mhoydich",
+   "text": "14. it was out.",
+   "picture": "https://officenoun.xyz/punched/hallway-14.jpg",
+   "alt": "A framed picture on a wall, made by mhoydich in Midjourney. Club Magazine: a wooden tennis racket and a white flower on a green court, with a row of columns behind. A volleyball-headed Noun and a gavel-headed Noun are looking at it."
+  },
+  {
+   "id": "1224-1215-hall-15",
+   "after": "1224-1215-hall-14",
+   "who": "mhoydich",
+   "text": "15. an orchid you can pay with. it needs watering on sundays.\n\nthat's the hallway full. the bathroom's still free.",
+   "picture": "https://officenoun.xyz/punched/hallway-15.jpg",
+   "alt": "A framed picture on a wall, made by mhoydich in Midjourney. Orchid Obligation: a banknote with a big purple orchid on it and a lot of gold. A bonsai-headed Noun and a piggy bank-headed Noun are looking at it."
   }
  ]
 }
