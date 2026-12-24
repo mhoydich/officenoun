@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>The returns desk · Office Noun</title>
+<meta name="description" content="You got something you don't want. So did everybody. Hand it in, point at something better, and when the pointing goes round in a circle everybody swaps. It's all pretend.">
+<link rel="canonical" href="https://officenoun.xyz/returns/">
+<meta property="og:title" content="the returns desk.">
+<meta property="og:description" content="you got something you don't want. so did everybody.">
+<meta property="og:image" content="https://officenoun.xyz/returns/card.jpg">
+<meta property="og:image:alt" content="Four Nouns in a ring, each with a brown parcel, joined by red string. Beside them: you got something you don't want. so did everybody.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#b9d8c6">
+<link rel="stylesheet" href="returns.css">
+</head>
+<body>
+<header class="bar"><a href="/">office noun</a><nav><a href="#shelf-h">the shelf</a><a href="#how">how it works</a></nav></header>
+<p id="pretend" class="pretend" hidden>pretend mode. these people are made up and nothing you do here is sent anywhere.</p>
+<main>
+<div class="floor">
+  <section class="front" aria-labelledby="title">
+    <h1 id="title">the returns desk.</h1>
+    <p class="lead">you got something you don't want. so did everybody.</p>
+    <div class="counter">
+      <div class="behind">
+        <div class="clerk" id="clerk" role="img" aria-label="a Noun with a cash register for a head, behind the counter"><!--clerk--></div>
+        <div class="cubbies" id="cubbies" aria-hidden="true"></div>
+        <button type="button" class="bell" id="bell" aria-label="ring the bell">
+          <svg viewBox="0 0 100 80" aria-hidden="true"><path d="M44 6h12v10H44z" fill="#1c2744"/><path d="M10 62C10 30 26 16 50 16s40 14 40 46z" fill="#e0a83a"/><path d="M24 50c1-14 8-23 20-26" fill="none" stroke="#fbf3df" stroke-width="6" stroke-linecap="round"/><path d="M4 62h92v12H4z" fill="#1c2744"/></svg>
+        </button>
+      </div>
+      <form id="f" novalidate>
+        <label for="thing">what are you handing in?</label>
+        <input id="thing" maxlength="80" autocomplete="off" placeholder="a candle" aria-describedby="told">
+        <label for="name">your name</label>
+        <input id="name" maxlength="40" autocomplete="nickname" spellcheck="false" aria-describedby="told public">
+        <button id="send">hand it over</button>
+        <p id="public">both go on a public shelf. a first name is plenty.</p>
+        </form>
+      <noscript><style>#f,#where,.fussy,.bell,.cubbies{display:none}</style><p class="quiet">the desk needs javascript to take things in. here's what of ours is on the shelf, and <a href="#how">how it works</a>.</p></noscript>
+      <div id="mine" class="mine" hidden>
+        <p class="yours">you handed in <b id="mything"></b>.</p>
+        <p><button type="button" id="back" class="b2">take it back</button></p>
+      </div>
+      <p id="told" role="status"></p>
+    </div>
+  </section>
+
+  <section class="shelfside" aria-labelledby="shelf-h">
+    <h2 id="shelf-h">now point at something.</h2>
+    <p id="where" class="where" role="status">tap the thing you'd like more than yours.</p>
+    <ol id="picks" class="picks" aria-label="what you're pointing at, best first"></ol>
+    <label class="fussy"><input type="checkbox" id="anyone"> <span>i'm not fussy. i'll take whatever comes back.</span></label>
+    <p id="quiet" class="quiet" hidden></p>
+    <div class="wall" id="wall">
+      <ul id="shelf"><!--shelf--></ul>
+      <svg id="strings" aria-hidden="true"></svg>
+    </div>
+    <button type="button" id="more" class="more" hidden>more parcels</button>
+  </section>
+</div>
+
+<section class="mycircle" id="mycircle" aria-labelledby="ring-h" hidden tabindex="-1">
+  <h2 id="ring-h"></h2>
+  <p id="ring-when"></p>
+  <canvas id="ring" role="img"></canvas>
+  <p id="ring-words" class="ringwords"></p>
+  <p class="acts"><button type="button" id="save">save the picture</button><a id="tell" class="button b2" target="_blank" rel="noopener">tell somebody</a></p>
+</section>
+
+<section class="sofar" aria-labelledby="sofar-h">
+  <h2 id="sofar-h">the circles so far</h2>
+  <p id="sofar-p">the desk closes every day at 6 in the evening, pacific time, and everybody in a circle swaps.</p>
+  <div id="days"><!--days--></div>
+</section>
+
+<section class="how" id="how" aria-labelledby="how-h">
+  <h2 id="how-h">how it works</h2>
+  <p>hand in the thing you don't want. point at things you'd like more, best first. when the pointing goes round in a circle, everybody in the circle swaps, and nobody had to find each other first.</p>
+  <p class="big">nobody posts anything to anybody. it's pretend.</p>
+  <p>the method is called top trading cycles: Shapley and Scarf wrote it up in 1974 and credited David Gale, and kidney exchanges have used versions of it.</p>
+  <p>what you hand in lives on the <a href="https://pointcast.xyz/loom?to=%23returns">loom</a>, our message board, where anybody can read it. you can take it back from the same browser. we can take things down too.</p>
+</section>
+</main>
+<footer><a href="/">the office</a><a href="../commercials/">thirty seconds, free</a><a href="../presents/">presents</a><span>cc0. official Nouns art, not affiliated with Nouns DAO.</span></footer>
+<div class="dock" id="dock" hidden><a href="#mycircle" id="docklink"></a></div>
+<canvas id="print" hidden></canvas>
+<script src="../billion/data.js"></script><script type="module" src="desk.js"></script>
+</body>
+</html>
