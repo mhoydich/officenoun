@@ -12,7 +12,7 @@ const disc=(x,y,r,f)=>{g.fillStyle=f;g.beginPath();g.arc(x,y,r,0,7);g.fill()};
 for(let k=1;k<46;k++)disc((k*397)%1200,(k*89)%210,k%5?1.6:3,'rgba(255,238,203,.55)');
 disc(962,116,98,'rgba(255,238,203,.12)');disc(962,116,78,'#ffeecb');disc(932,96,17,'#ecdcaa');disc(987,140,22,'#ecdcaa');disc(988,82,9,'#ecdcaa');
 g.fillStyle='#ffeecb';g.font='700 112px J';g.fillText('the team photo.',42,122);
-g.fillStyle='#ffb81f';g.font='700 46px J';g.fillText(n+' people. are you in it?',46,188);
+g.fillStyle='#ffb81f';g.font='700 46px J';g.fillText('everybody so far. are you in it?',46,188);
 g.font='700 24px J';g.textAlign='right';g.fillStyle='#ffeecb';g.fillText('@officenoun',1176,38);
 /* whole columns only, two rows from the middle, pixel for pixel; the shelves carry on to the edges */
 g.imageSmoothingEnabled=false;const {x0,y0,w}=__CROP__;const mx=Math.floor((1200-w)/2);

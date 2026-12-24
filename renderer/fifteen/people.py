@@ -360,6 +360,7 @@ P.update({
 262: ("Boo yoong Ess pree", "you said, here. so were we."),
 263: ("Now ra, Nova", "a nova, on a night with a full moon. busy sky."),
 264: ("Devon", "you said fire, twice. we sent the hydrant, to be on the safe side."),
+265: ("Ineeta, Ra hah you", "rahayu is a word for safe and well. that's how we packed it."),
 })
 W.update({n: t for n, t in {
 234: "you asked at 6:19 in the morning, and nobody could see you until eleven. we sent a bat. he's used to it.",
@@ -375,7 +376,8 @@ W.update({n: t for n, t in {
 253: "you wrote 'real goat'. he's asked us to say thank you.",
 255: "you said uwwu. we looked it up, and then we sent something soft.",
 256: "you wrote 'here's mine, thanks', and we lost it for half an hour. the cookie's an apology.",
-262: "you said 'here'. so were we."}.items()})
+262: "you said 'here'. so were we.",
+265: "rahayu's a word for safe and well. that's how we packed it."}.items()})
 
 def line(n): return W.get(n) or P[n][1]
 if __name__ == '__main__':

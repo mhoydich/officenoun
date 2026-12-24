@@ -5,23 +5,34 @@ sys.path[:0] = ['/tmp/live/renderer', '/tmp/live/renderer/fifteen', '/tmp/live/r
 import show
 from show import text, fit, cast, HEAD, BODY, SPEC, np, cv2, Over
 O = {int(k): v for k, v in json.load(open('/tmp/private/orders.json')).items()}
-W, H, COLS, Z, S = 3200, 4000, 18, 5, 160; N = max(O); COLS = next(c for c in (18, 17, 19, 16) if 6 <= N % c + (c if N % c < 6 else 0) <= 9) if any(6 <= N % c <= 9 for c in (18, 17, 19, 16)) else 18; FULL = N // COLS if N % COLS else N // COLS - 1; REST = N - FULL * COLS
-while REST < 4: FULL -= 1; REST += COLS
-PITCH = 204; CW = min(186, 3080 // COLS); M = (W - COLS * CW) // 2; BASE = 3560; TOP = BASE - FULL * PITCH          # feet of the back row are at TOP + PITCH - 44
+W, H, Z, S = 3200, 4000, 5, 160; N = max(O)
+def plan(n):
+    """so many across, so many on the grass. whole rows if it works out, and a short back row in the middle if it doesn't"""
+    best = None
+    for cols in (18, 17):
+        for f in range(6, 12):
+            r = math.ceil((n - f) / cols); short = (n - f) % cols
+            if r > 16 or 0 < short < 5: continue
+            c = (r > 15) * 10 + bool(short) * 3 + abs(f - 9.5) * .5 + (cols != 18) * .4
+            if best is None or c < best[0]: best = (c, cols, r, short or cols, f)
+    return best[1:]
+COLS, FULL, R0, REST = plan(N); PITCH = 204 if FULL < 16 else 192; STRIP = PITCH - S
+CW = min(186, 3080 // COLS); M = (W - COLS * CW) // 2; BASE = 3560; TOP = BASE - FULL * PITCH          # feet of the back row are at TOP + PITCH - STRIP
+wide = lambda r: (M - 34, W - 2 * M + 68) if r or R0 == COLS else ((W - R0 * CW) // 2 - 34, R0 * CW + 68)
 who = lambda n: cast(HEAD[n], BODY[(n // 6 + n) % 6], SPEC[(n // 6 + n) % 6], Z)
 def back():
     from floors import shoot, svg
-    q = random.Random(528); mx, my, mr = 2360, TOP + 10, 530
+    q = random.Random(528); mx, my, mr = 2420, 560, 440
     o = ['<defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1236"/><stop offset=".3" stop-color="#27327a"/><stop offset="1" stop-color="#6d5aa6"/></linearGradient></defs>', f'<rect width="{W}" height="{H}" fill="url(#s)"/>']
     o += [(lambda x, y, r, a: '' if x < 1760 and y < 400 else f'<circle cx="{x:.0f}" cy="{y:.0f}" r="{r:.1f}" fill="#fff8e0" opacity="{a:.2f}"/>')(q.uniform(0, W), q.uniform(0, TOP + 200), q.uniform(2, 6.5), q.uniform(.3, .95)) for _ in range(150)]
-    o += [f'<circle cx="{mx}" cy="{my}" r="{mr+w}" fill="#fff3cf" opacity="{a}"/>' for w, a in ((170, .07), (90, .1))] + [f'<circle cx="{mx}" cy="{my}" r="{mr}" fill="#fff3cf"/>'] + [f'<ellipse cx="{mx+x}" cy="{my+y}" rx="{a}" ry="{b}" fill="#ecd9a8"/>' for x, y, a, b in ((-250, -300, 130, 92), (60, -390, 88, 62), (210, -190, 118, 90), (-90, -150, 84, 60), (-370, -80, 70, 54), (350, -330, 46, 34))]
+    o += [f'<circle cx="{mx}" cy="{my}" r="{mr+w}" fill="#fff3cf" opacity="{a}"/>' for w, a in ((170, .07), (90, .1))] + [f'<circle cx="{mx}" cy="{my}" r="{mr}" fill="#fff3cf"/>'] + [f'<ellipse cx="{mx+x*mr/530:.0f}" cy="{my+y*mr/530:.0f}" rx="{a*mr/530:.0f}" ry="{b*mr/530:.0f}" fill="#ecd9a8"/>' for x, y, a, b in ((-250, -300, 130, 92), (60, -390, 88, 62), (210, -190, 118, 90), (-90, -150, 84, 60), (-370, -80, 70, 54), (350, -330, 46, 34))]
     # the benches. somebody brought them out onto the grass
     for r in range(FULL):
-        y = TOP + r * PITCH + PITCH - 44; o += [f'<rect x="{M-34}" y="{y}" width="{W-2*M+68}" height="{PITCH if r<FULL-1 else 60}" fill="{"#1a2558" if r%2 else "#1f2c66"}"/>', f'<rect x="{M-34}" y="{y}" width="{W-2*M+68}" height="44" fill="#0b1236"/><rect x="{M-34}" y="{y}" width="{W-2*M+68}" height="6" fill="#ffb81f"/>']
+        y = TOP + r * PITCH + PITCH - STRIP; x_, w_ = wide(r); X_, W_ = wide(1); o += [f'<rect x="{X_}" y="{y+(0 if r or R0==COLS else STRIP)}" width="{W_}" height="{(PITCH if r<FULL-1 else 60)-(0 if r or R0==COLS else STRIP)}" fill="{"#1a2558" if r%2 else "#1f2c66"}"/>', f'<rect x="{x_}" y="{y}" width="{w_}" height="{STRIP}" fill="#0b1236"/><rect x="{x_}" y="{y}" width="{w_}" height="6" fill="#ffb81f"/>']
     o += [f'<rect y="{BASE-2}" width="{W}" height="{H-BASE+2}" fill="#1f5a4c"/>'] + [f'<path d="M{q.uniform(0,W):.0f} {q.uniform(BASE+20,H-10):.0f}l7 -26 7 26" stroke="#2f7a64" stroke-width="5" fill="none"/>' for _ in range(260)]
     # two chairs and a board
     ch = lambda x: f'<path d="M{x-96} {3868}V3620M{x+96} {3868}V3620" stroke="#5a3a22" stroke-width="16"/><rect x="{x-112}" y="3806" width="224" height="22" fill="#8a5a34"/><path d="M{x-88} 3828V3920M{x+88} 3828V3920" stroke="#5a3a22" stroke-width="16"/>'
-    o += [ch(1108), ch(2092)]
+    o += [ch(1180), ch(2020)]
     o += ['<rect x="1322" y="3624" width="556" height="292" fill="#0b1236" opacity=".35" transform="translate(12 14)"/><rect x="1322" y="3624" width="556" height="292" fill="#23262e" stroke="#c79a5a" stroke-width="16"/>'] + [f'<text x="1600" y="{y}" font-family="Comic Relief" font-weight="700" font-size="{z}" fill="{c}" text-anchor="middle">{s}</text>' for y, z, s, c in ((3710, 66, 'the office', '#fffdf6'), (3786, 50, 'december 23, 2026', '#fffdf6'), (3864, 52, '5:28 pm, full moon', '#ffd23f'))]
     o += [f'<text x="96" y="262" font-family="Jost" font-weight="700" font-size="236" fill="#ffeecb" letter-spacing="-9">the team photo.</text>']
     shoot([(svg(''.join(o), W, H), W, H, '/tmp/crt/photo.png')]); return cv2.imread('/tmp/crt/photo.png')[:, :, :3]
@@ -30,31 +41,31 @@ def main():
     im = back().copy()
     def put(n, cx, feet, room=164):
         SPOT[n] = [int(cx), int(feet)]
-        who(n).on(im, cx - S // 2, feet - S); nm = O[n]['name']; z = fit(nm, 27, room, low=13); t = text(nm, z, '#ffeecb', sp=0); t.on(im, cx - t.wd // 2 - 8, feet + 34 - t.up)
+        who(n).on(im, cx - S // 2, feet - S); nm = O[n]['name']; z = fit(nm, 27, room, low=13); t = text(nm, z, '#ffeecb', sp=0); t.on(im, cx - t.wd // 2 - 8, feet + STRIP - 10 - t.up)
     for r in range(FULL):
-        for c in range(COLS):
-            n = r * COLS + c + 1; cx = M + c * CW + CW // 2; feet = TOP + r * PITCH + PITCH - 44
+        for c in range(COLS if r else R0):
+            n = (r - 1) * COLS + R0 + c + 1 if r else c + 1; cx = (M if r or R0 == COLS else (W - R0 * CW) // 2) + c * CW + CW // 2; feet = TOP + r * PITCH + PITCH - STRIP
             if n == 10:
                 for k, s in enumerate(('down the', 'front')): t = text(s, 31, '#8fb4ff', sp=0); t.on(im, cx - t.wd // 2 - 8, feet - 84 + k * 34 - t.up)
-                SPOT['down'] = [int(cx), int(feet)]; t = text(O[10]['name'], 27, '#ffeecb', sp=0); t.on(im, cx - t.wd // 2 - 8, feet + 34 - t.up); continue
+                SPOT['down'] = [int(cx), int(feet)]; t = text(O[10]['name'], 27, '#ffeecb', sp=0); t.on(im, cx - t.wd // 2 - 8, feet + STRIP - 10 - t.up); continue
             put(n, cx, feet)
     # the front. the newest stand, sk and gene sit, and there's one place left
-    rest = list(range(FULL * COLS + 1, N + 1)); h_ = len(rest) // 2; left, right = rest[:h_], rest[h_:]
-    fx = lambda k, side: (124 + k * 190) if side < 0 else (W - 124 - k * 190)
-    for k, n in enumerate(left): put(n, fx(k, -1), 3850, 182)
+    rest = list(range(N - REST + 1, N + 1)); GAP = 190 if REST < 10 else 172; h_ = (len(rest) + 1) // 2; left, right = rest[:h_], rest[h_:]
+    fx = lambda k, side: (124 + k * GAP) if side < 0 else (W - 124 - k * GAP)
+    for k, n in enumerate(left): put(n, fx(k, -1), 3850, GAP - 8)
     for k, n in enumerate(reversed(right + ['you'])):
         if n == 'you':
             cx = fx(k, 1); SPOT['next'] = [int(cx), 3850]; x0, y0 = cx - 62, 3850 - S
             for y in range(y0, 3850, 24): cv2.line(im, (x0, y), (x0, min(3850, y + 12)), (203, 238, 255), 6); cv2.line(im, (x0 + 124, y), (x0 + 124, min(3850, y + 12)), (203, 238, 255), 6)
             for x in range(x0, x0 + 124, 24): cv2.line(im, (x, y0), (min(x0 + 124, x + 12), y0), (203, 238, 255), 6)
             t = text('?', 110, '#ffb81f', sp=0); t.on(im, cx - t.wd // 2 - 8, 3850 - 44 - t.up); t = text(f'{N+1}. you', 34, '#ffb81f', sp=0); t.on(im, cx - t.wd // 2 - 8, 3850 + 42 - t.up); continue
-        put(n, fx(k, 1), 3850, 182)
-    for cx, a, nm in ((1108, cast('rabbit', 'computerblue', 'red', 7), 'SK'), (2092, cast(HEAD[10], BODY[(10 // 6 + 10) % 6], SPEC[(10 // 6 + 10) % 6], 7), 'Gene')):
+        put(n, fx(k, 1), 3850, GAP - 8)
+    for cx, a, nm in ((1180, cast('rabbit', 'computerblue', 'red', 7), 'SK'), (2020, cast(HEAD[10], BODY[(10 // 6 + 10) % 6], SPEC[(10 // 6 + 10) % 6], 7), 'Gene')):
         a.on(im, cx - 112, 3806 - 224); t = text(nm, 50, '#ffeecb'); t.on(im, cx - t.wd // 2 - 8, 3970 - t.up)
-    SPOT[10] = [2092, 3806]; SPOT['sk'] = [1108, 3806]
-    t = text(f'{N} people, two chairs, and one place left. it’s in the order you came in.', 50, '#ffeecb', 5, sp=-.01); t.on(im, 92, 358 - t.up)
+    SPOT[10] = [2020, 3806]; SPOT['sk'] = [1180, 3806]
+    t = text('everybody so far, two chairs, and one place left. it’s in the order you came in.', 50, '#ffeecb', 5, sp=-.01); t.on(im, 92, 358 - t.up)
     t = text('@officenoun', 52, '#ffb81f'); t.on(im, 1600 - t.wd // 2 - 8, 3984 - t.up)
     return im
 if __name__ == '__main__':
     im = main(); cv2.imwrite(ARGS[0], im, [cv2.IMWRITE_PNG_COMPRESSION, 7]); cv2.imwrite(ARGS[1], cv2.resize(im, (1080, 1350), interpolation=cv2.INTER_AREA), [cv2.IMWRITE_PNG_COMPRESSION, 6]); print(im.shape, FULL, REST, len(SPOT))
-    if len(ARGS) > 2: json.dump(dict(w=W, h=H, size=S, taken='2026-12-23T17:28:00-08:00', people=[dict(n=n, name=O[n]['name'], x=SPOT[n][0], y=SPOT[n][1], **(dict(big=1) if n == 10 else {})) for n in sorted(O)], words=dict(x0=80, y0=60, x1=1700, y1=390), chairs=[dict(name='SK', x=SPOT['sk'][0], y=SPOT['sk'][1], big=1)], next=dict(n=N + 1, x=SPOT['next'][0], y=SPOT['next'][1])), open(ARGS[2], 'w'), ensure_ascii=False, separators=(',', ':'))
+    if len(ARGS) > 2: json.dump(dict(w=W, h=H, size=S, strip=STRIP, taken='2026-12-23T17:28:00-08:00', people=[dict(n=n, name=O[n]['name'], x=SPOT[n][0], y=SPOT[n][1], **(dict(big=1) if n == 10 else {})) for n in sorted(O)], words=dict(x0=80, y0=60, x1=1700, y1=390), chairs=[dict(name='SK', x=SPOT['sk'][0], y=SPOT['sk'][1], big=1)], next=dict(n=N + 1, x=SPOT['next'][0], y=SPOT['next'][1])), open(ARGS[2], 'w'), ensure_ascii=False, separators=(',', ':'))

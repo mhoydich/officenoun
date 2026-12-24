@@ -4,7 +4,7 @@ sys.path[:0] = ['/tmp/live/renderer', '/tmp/live/renderer/penny', '/tmp/live/ren
 from crates import *
 from striker import pull
 W4, H4 = 2400, 3000; INK, RED4, PAP4 = '#1a1712', '#b3261b', '#f1e6cb'
-O_ = {int(k): v for k, v in json.load(open('/tmp/private/orders.json')).items()}
+O_ = {int(k): v for k, v in json.load(open('/tmp/private/orders.json')).items() if int(k) <= 265}   # the cast closed at four o'clock
 names = [O_[n]['name'] for n in sorted(O_)]
 WORDS = 'zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen'.split(); TENS = '. . twenty thirty forty fifty sixty seventy eighty ninety'.split()
 def say(n): return WORDS[n] if n < 20 else TENS[n // 10] + ('-' + WORDS[n % 10] if n % 10 else '') if n < 100 else WORDS[n // 100] + ' hundred' + (' and ' + say(n % 100) if n % 100 else '')
