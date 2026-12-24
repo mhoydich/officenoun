@@ -71,7 +71,7 @@ export function buildLivePostText(liveNow, extraNote = "") {
     spotlight ? `in lights right now: ${spotlight}.` : "around the clock, six minutes on a loop.",
     extraNote ? String(extraNote).trim() : "",
     "watch live: https://officenoun.xyz/live/",
-    "inside the building: https://officenoun.xyz/loom/window/?scene=broadcast"
+    "inside the building: https://officenoun.xyz/loom/observatory/?scene=broadcast"
   ].filter(Boolean);
 
   let text = lines.join("\n");
@@ -79,7 +79,7 @@ export function buildLivePostText(liveNow, extraNote = "") {
     text = [
       `on the air: ${title}.`,
       "watch: https://officenoun.xyz/live/",
-      "the window: https://officenoun.xyz/loom/window/?scene=broadcast"
+      "the window: https://officenoun.xyz/loom/observatory/?scene=broadcast"
     ].join("\n");
   }
   return text;
