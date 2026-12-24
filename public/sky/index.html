@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>the office tonight</title>
+<meta name="description" content="an office with a billion desks, seen from a long way off. every star’s a lamp somebody left on.">
+<link rel="canonical" href="https://officenoun.xyz/sky/">
+<meta property="og:title" content="the office tonight"><meta property="og:description" content="an office with a billion desks, seen from a long way off. every star’s a lamp somebody left on.">
+<meta property="og:url" content="https://officenoun.xyz/sky/"><meta property="og:image" content="https://officenoun.xyz/sky/card.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="a spiral of small blue dots on a dark sky, with a few bright stars in it. each one has a name.">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:site" content="@officenoun">
+<meta name="theme-color" content="#060b1f">
+<link rel="icon" href="/noun.svg" type="image/svg+xml">
+<link rel="preload" href="/lights/jost-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:Jost;font-weight:500;src:url(/lights/jost-latin-500-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Jost;font-weight:700;src:url(/lights/jost-latin-700-normal.woff2) format("woff2");font-display:swap}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{background:#060b1f;color:#ffeecb;font:500 17px/1.35 Jost,Futura,"Avenir Next","Hiragino Sans","PingFang SC","Noto Sans CJK SC",system-ui,sans-serif;overflow:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;outline:0}canvas:focus-visible{outline:2px solid #ffb81f;outline-offset:-4px}
+a{color:#ffb81f}h1{font-size:clamp(34px,6.4vw,64px);line-height:1;letter-spacing:-.03em;margin:0}
+header,footer{position:fixed;left:0;right:0;pointer-events:none;padding:16px max(18px,env(safe-area-inset-left))}header>*,footer>*{pointer-events:auto}
+header{top:0}h1,header p,.key{text-shadow:0 0 12px #060b1f,0 0 5px #060b1f,0 0 2px #060b1f}header p{margin:6px 0 0;color:#8fb4ff;font-size:clamp(16px,2.4vw,22px)}
+.top{display:flex;justify-content:space-between;gap:12px;font-size:15px;margin-bottom:12px}.top a{text-decoration:none;font-weight:700}
+select,button{font:inherit;color:inherit;background:#13204d;border:0;border-radius:8px;padding:9px 13px;cursor:pointer}select{padding:6px 9px}
+button:focus-visible,a:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid #ffb81f;outline-offset:2px}
+footer{bottom:0;background:linear-gradient(#060b1f00,#060b1fcc 40%);padding-bottom:max(16px,env(safe-area-inset-bottom))}
+.do{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}.do>a{background:#ffb81f;color:#0b1533;text-decoration:none;font-weight:700;border-radius:8px;padding:11px 16px}.do>a+a{background:#13204d;color:#ffeecb}
+.key{display:flex;flex-wrap:wrap;gap:4px 18px;margin:12px 0 0;color:#8fb4ff;font-size:15px}.key b{color:#ffb81f}.key i{color:#fff;font-style:normal}
+#one{position:fixed;right:18px;bottom:150px;width:min(320px,calc(100vw - 36px));background:#13204d;border-radius:12px;padding:16px 18px}#one p{margin:4px 0 0}#one h2{margin:0;font-size:24px;line-height:1.1;overflow-wrap:anywhere;padding-right:30px}#one .by{color:#8fb4ff}#one .x{position:absolute;right:8px;top:8px;padding:2px 10px;background:none;font-size:22px}
+.zoom{position:fixed;right:18px;top:42%;display:grid;gap:8px}.zoom button{width:42px;height:42px;padding:0;font-size:23px;font-weight:700}
+details{margin-left:auto}summary{cursor:pointer;color:#8fb4ff;font-size:15px}details[open]{position:fixed;inset:90px 18px 18px;background:#0b1533;border-radius:12px;padding:14px 18px;overflow:auto;z-index:2;margin:0}ul{list-style:none;padding:0;margin:10px 0 0;columns:15rem}li{margin:0 0 5px;break-inside:avoid}li a{color:#cfe0ff;text-decoration:none}li.l a{color:#ffb81f}
+[hidden]{display:none!important}
+@media(max-height:560px){h1{font-size:32px}.key{display:none}.do{margin-top:10px}header p{display:none}}
+</style>
+</head>
+<body>
+<canvas id="c" tabindex="0" role="img"></canvas>
+<header><div class="top"><a href="/">office noun</a><select id="lang" aria-label="language"><option value="en">english</option><option value="es">español</option><option value="pt">português</option><option value="zh">中文</option><option value="ja">日本語</option></select></div><h1 id="h1"></h1><p id="count" role="status"></p></header>
+<div class="zoom"><button type="button" id="in">+</button><button type="button" id="out">−</button></div>
+<section id="one" hidden aria-live="polite"><button type="button" class="x" id="x">×</button><h2 id="who"></h2><p id="num"></p><p class="by" id="by"></p><p><a id="go" data-t="go"></a></p></section>
+<footer><div class="do"><a id="leave" href="/lamp/" data-t="leave"></a><a id="sit" href="/desks/" data-t="sit"></a><details><summary data-t="all"></summary><ul id="list"></ul></details></div><p class="key"><span><b>✦</b> <span data-t="k1"></span></span><span><i>✦</i> <span data-t="k2"></span></span><span data-t="k3"></span></p></footer>
+<script src="sky.js"></script>
+</body>
+</html>

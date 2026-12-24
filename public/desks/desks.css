@@ -19,7 +19,7 @@ h1{font-weight:700;font-size:clamp(46px,8.4vw,104px);line-height:.88;letter-spac
 #count{font-weight:700;font-size:clamp(19px,2.2vw,25px);color:var(--sun);margin:16px 0 20px}
 body[data-view=floor] #hello{opacity:0;transform:translateY(-14px);pointer-events:none;visibility:hidden}
 .big{display:inline-block;background:var(--sun);color:var(--navy);font-weight:700;font-size:22px;line-height:1.1;padding:15px 22px 17px;border-radius:12px;min-height:54px}.big:hover{background:#ffc94f}.big:active{transform:translateY(2px)}.big[disabled]{opacity:.6}
-.fine{font-size:16px;color:#b9c8f2}.fine a{color:var(--cream)}#hello .fine{margin-top:12px}
+.fine{font-size:16px;color:#b9c8f2}.fine a{color:var(--cream)}#hello .fine{margin-top:12px}#hello .fine+.fine{margin-top:5px}
 nav{position:fixed;left:50%;width:max-content;max-width:calc(100vw - 20px);bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:10px 18px;align-items:center;background:rgba(11,21,51,.92);border:2px solid var(--blue);border-radius:16px;padding:9px 12px;z-index:3;white-space:nowrap}
 #go{display:flex;align-items:center;gap:8px}#go label{font-weight:700}#num{width:9.2em;background:#fff;color:var(--navy);font-weight:700;border:0;border-radius:9px;padding:9px 11px;min-height:44px;font-variant-numeric:tabular-nums}#go button{background:var(--cream);color:var(--navy);font-weight:700;border-radius:9px;padding:0 15px;min-height:44px}
 nav .row{gap:4px;flex-wrap:nowrap}nav .row button{padding:0 11px;min-height:44px;font-weight:700;border-radius:9px}nav .row button:hover,.zoom button:hover{background:var(--navy)}
