@@ -95,7 +95,7 @@
           "pins": [
             {
               "title": "the machine",
-              "text": "type a slash and pick one.\n\n/dice\n/fortune\n/rate thing\n/mood how\n/kudos who what\n/what-is-on\n/desk\n/clock-in\n\nwe only rate things.",
+              "text": "type a slash and pick one.\n\n/dice\n/fortune\n/rate thing\n/mood how\n/kudos who what\n/what-is-on\n/desk\n/clock-in\n/wall\n/glue words name\n\nwe only rate things.",
               "buttons": [
                 {
                   "label": "roll the dice",
@@ -411,6 +411,32 @@
       "type": 1,
       "name": "clock-in",
       "description": "punch in for today"
+    },
+    {
+      "type": 1,
+      "name": "wall",
+      "description": "a picture off the office wall"
+    },
+    {
+      "type": 1,
+      "name": "glue",
+      "description": "put a strip on the paper chain. it's public and it stays there.",
+      "options": [
+        {
+          "type": 3,
+          "name": "line",
+          "description": "something small",
+          "required": true,
+          "max_length": 70
+        },
+        {
+          "type": 3,
+          "name": "name",
+          "description": "who it's from. any name you like, everybody can see it",
+          "required": true,
+          "max_length": 24
+        }
+      ]
     }
   ]
 }

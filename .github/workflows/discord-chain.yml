@@ -1,0 +1,35 @@
+# Tells the office's Discord what just happened on the chain. See docs/discord-rooms.md.
+# To stop it: Actions, "Tell the rooms", the three dots, "Disable workflow".
+name: Tell the rooms
+
+on:
+  schedule:
+    - cron: "4-59/15 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: discord-chain
+  cancel-in-progress: false
+
+jobs:
+  tell:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      HAS_TOKEN: ${{ secrets.DISCORD_TOKEN != '' }}
+    steps:
+      - uses: actions/checkout@v6
+        if: env.HAS_TOKEN == 'true'
+      - uses: actions/setup-node@v4
+        if: env.HAS_TOKEN == 'true'
+        with:
+          node-version: 20
+      - name: Say what's new
+        if: env.HAS_TOKEN == 'true'
+        env:
+          DISCORD_TOKEN: ${{ secrets.DISCORD_TOKEN }}
+          DISCORD_GUILD_ID: ${{ secrets.DISCORD_GUILD_ID }}
+        run: node scripts/discord-chain.mjs
