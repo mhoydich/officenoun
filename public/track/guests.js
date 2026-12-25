@@ -13,9 +13,12 @@
         up: "thousand oaks sun’s coming up.", first: ["thousand oaks sun, first, and it’s still warm.", "it was thousand oaks sun. put your hat on."] } },
     { name: "東京ゴジラ", body: "#4a5f8f", dark: "#1b2442", hue: "midnight", from: "tomoya", rider: 49, line: "Big name. Very gentle with doors.",
       say: { in: ["it came the long way round.", "big name, small steps.", "please mind the buildings."], lead: "東京ゴジラ’s in front, and the ground knows about it.", back: "東京ゴジラ’s at the back, looking at the view.",
-        up: "東京ゴジラ’s moving up. everybody’s cup shook a bit.", first: ["東京ゴジラ, first. nothing got knocked over.", "it was 東京ゴジラ. it’s bowing."] } }
+        up: "東京ゴジラ’s moving up. everybody’s cup shook a bit.", first: ["東京ゴジラ, first. nothing got knocked over.", "it was 東京ゴジラ. it’s bowing."] } },
+    { name: "gbabysl1me", body: "#8fdc3c", dark: "#2f6b23", hue: "slime", from: "whizke", rider: 51, line: "Goes under the fence, not over it.",
+      say: { in: ["mind your shoes.", "it’s still setting.", "it came in under the gate."], lead: "gbabysl1me’s in front. it’s slippery up there.", back: "gbabysl1me’s at the back. some of it’s still in the middle.",
+        up: "gbabysl1me’s sliding up the inside.", first: ["gbabysl1me, first, by a drip.", "it was gbabysl1me. somebody get a mop."] } }
   ];
   const id = {}; for (const g of guests) { id[g.name] = H.length; H.push({ ...g, guest: true, say: g.say || words(g.name) }); }
   // whose race is whose. eight stalls each, in order. a number under twelve is one of ours, keeping a stall warm until somebody brings a horse for it
-  window.GUEST_RACES = { 877: { name: "the first guest race", runs: [id["thousand oaks sun"], id["東京ゴジラ"], 0, 2, 4, 6, 8, 9] } };      // sunday, december 27, 3:02 pm in el segundo
+  window.GUEST_RACES = { 877: { name: "the first guest race", runs: [id["thousand oaks sun"], id["東京ゴジラ"], id["gbabysl1me"], 2, 4, 6, 8, 9] } };      // sunday, december 27, 3:02 pm in el segundo
 })();
