@@ -342,13 +342,18 @@ function setState(next) {
   document.body.dataset.state = next;
 }
 
-function enterCareful() {
+function enterCareful(isUnsafe = false) {
   stopPlayback();
   sewing = null;
   selectedId = null;
+  const unsafeLine = $("careful-unsafe");
+  if (unsafeLine) unsafeLine.hidden = !isUnsafe;
   setState("careful");
   renderDetail(null);
   drawNow();
+  $("say").textContent = isUnsafe
+    ? "we're not going to stitch that one. if you're not safe right now, call 911, or the emergency number where you are. if today's been that heavy, please tell somebody today."
+    : "we're not going to stitch that one. if today's been that heavy, please tell somebody today.";
   $("careful").focus({ preventScroll: true });
 }
 
@@ -366,7 +371,8 @@ async function handleSubmit(e) {
   showTold("");
 
   const c = Q.check($("words").value, $("name").value);
-  if (c.why === "heavy") return enterCareful();
+  if (c.why === "heavy") return enterCareful(false);
+  if (c.why === "unsafe") return enterCareful(true);
   if (c.why) {
     showTold(Q.SAY[c.why] || Q.SAY.other);
     const field = c.why === "name" ? $("name") : $("words");
@@ -647,6 +653,9 @@ $("back").addEventListener("click", () => {
   $("words").value = "";
   $("name").value = "";
   showTold("");
+  const unsafeLine = $("careful-unsafe");
+  if (unsafeLine) unsafeLine.hidden = true;
+  $("say").textContent = "";
   setState("idle");
   dirty = true;
   drawNow();
