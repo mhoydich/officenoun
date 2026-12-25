@@ -1,12 +1,96 @@
-<!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Drum Break · Office Noun</title><meta name="description" content="The office has one drum. It is the only meeting that is one tap long.">
-<style>html,body{margin:0}body{background:#efe3c4;color:#17131c;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:28px 16px 40px;box-sizing:border-box}
-h1{font-size:clamp(26px,8vw,44px);letter-spacing:.08em;margin:0 0 6px;text-align:center}p{max-width:420px;text-align:center;font-size:14px;line-height:1.5;margin:6px 0 22px;opacity:.85}
-nav{margin-top:22px;font-size:13px;display:flex;gap:16px;flex-wrap:wrap;justify-content:center}a{color:inherit}small{display:block;margin-top:18px;font-size:11px;opacity:.6;text-align:center;max-width:420px}</style></head>
-<body><h1>DRUM BREAK</h1><p>The office has one drum. It is the only meeting that is one tap long.</p>
-<office-drum theme="office"></office-drum>
-<nav><a href="../index.html">the office</a><a href="../loom/index.html">the loom</a><a href="../links/index.html">links</a><a href="https://pointcast.xyz/drum">the drum on PointCast</a></nav>
-<small>One tap means one tap. Everyone on the drum page hears it and one counter adds them all up. Noun from the official CC0 traits. Nothing to buy here.</small>
-<script src="office-drum.js"></script>
-</body></html>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#04060d">
+<title>The drum · Office Noun</title>
+<meta name="description" content="A robot is ahead at drums this week, and it has to be people who beat it. Night, a small stage, two drums. Tap with two thumbs or press a key.">
+<link rel="canonical" href="https://officenoun.xyz/drum/">
+<link rel="icon" href="../noun.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:title" content="The drum · Office Noun">
+<meta property="og:description" content="A robot is ahead at drums this week, and it has to be people who beat it.">
+<meta property="og:url" content="https://officenoun.xyz/drum/">
+<meta property="og:image" content="https://officenoun.xyz/drum/card.jpg">
+<meta property="og:image:alt" content="A small dark stage at night with two drums. On the left, a whole robot Noun stands behind a cool-lit drum. On the right, a big red drum waits under a warm stage lamp.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="drum.css">
+<noscript><style>.knobs,.stage-wrap,.stage-bar{display:none!important}.nojs-box{display:block!important}</style></noscript>
+</head>
+<body>
+<header>
+  <a href="../">office noun</a>
+  <nav aria-label="Related pages">
+    <a href="../stable/">the stable</a>
+    <a href="https://pointcast.xyz/drum">pointcast drum</a>
+  </nav>
+</header>
+
+<main>
+  <section class="top">
+    <div class="say">
+      <h1>The drum</h1>
+      <p class="lead" id="lead">A robot is ahead this week. <strong>People have to beat it.</strong></p>
+    </div>
+    <div class="knobs">
+      <button id="btn-room" type="button" aria-pressed="false">Hear the room</button>
+      <button id="btn-mute" type="button" aria-pressed="false">Mute</button>
+      <button id="btn-still" type="button" aria-pressed="false">Hold still</button>
+    </div>
+  </section>
+
+  <section class="venue" aria-label="Weekly drum match">
+    <div class="scoreboard">
+      <div class="side side-robot">
+        <span class="side-label">Robot</span>
+        <span class="score" id="score-robot" aria-live="polite">—</span>
+      </div>
+      <div class="clock-box">
+        <span class="clock-time" id="clock-time">—</span>
+        <span class="clock-label" id="clock-label">ends Sun 4 pm, El Segundo</span>
+      </div>
+      <div class="side side-people">
+        <span class="side-label">People</span>
+        <span class="score" id="score-people" aria-live="polite">—</span>
+      </div>
+    </div>
+
+    <div class="stage-wrap" id="stage-wrap">
+      <canvas id="stage" width="800" height="430" role="img" aria-label="A small stage at night with two drums. On the left, a whole robot Noun stands behind its drum. On the right, a larger drum waits under a warm light for people to hit."></canvas>
+      <button id="drum-pad" class="drum-pad" type="button" aria-label="Hit the drum once">
+        <span class="pad-cue">Hit the drum</span>
+      </button>
+    </div>
+
+    <div class="nojs-box" hidden>
+      <p>Night, a small stage, two drums: the robot on the left, people on the right. Hitting the drum needs JavaScript.</p>
+    </div>
+
+    <div class="stage-bar">
+      <span class="you-count" id="you-count">you: 0</span>
+      <p class="status-line" id="status-line" aria-live="polite">Tap with two thumbs, or press Space, F, or J.</p>
+    </div>
+
+    <p class="last-week" id="last-week" hidden></p>
+  </section>
+
+  <section class="rules" aria-label="Rules">
+    <p><strong>One tap is one hit.</strong> No holding a key down, no auto anything. Our own bots aren’t allowed to help — only people.</p>
+    <p>Counts Monday to Sunday UTC (<span id="rule-end">ends Sunday at 4 pm in El Segundo</span>). On Monday it starts over. Nothing to win.</p>
+  </section>
+
+  <footer>
+    <span>Whole Nouns from the official CC0 art.</span>
+    <nav aria-label="More pages">
+      <a href="../">the office</a>
+      <a href="../loom/">the loom</a>
+      <a href="../links/">links</a>
+    </nav>
+  </footer>
+</main>
+
+<div id="announce" class="sr" aria-live="polite"></div>
+<script src="drum.js"></script>
+</body>
+</html>

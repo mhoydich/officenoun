@@ -170,12 +170,75 @@ h1{
 
 .back-btn{flex:none}
 
-/* ---- twelve stalls in dark timber ---- */
+/* ---- one long barn aisle on desktop, readable pairs on phones ---- */
 .barn{
-  background:#070910;
-  border:1px solid #16120e;
-  padding:14px;
-  box-shadow:inset 0 24px 48px rgba(0,0,0,.72);
+  background:#05070e;
+  border:1px solid #17120d;
+  box-shadow:inset 0 24px 52px rgba(0,0,0,.78),0 18px 46px rgba(0,0,0,.55);
+}
+
+.aisle-wrap{
+  position:relative;
+}
+
+.aisle-wrap::before,
+.aisle-wrap::after{
+  content:"";
+  position:absolute;
+  top:0;
+  bottom:0;
+  width:52px;
+  pointer-events:none;
+  z-index:3;
+  transition:opacity .25s ease;
+}
+.aisle-wrap::before{
+  left:0;
+  background:linear-gradient(90deg,rgba(4,6,13,.88),rgba(4,6,13,0));
+}
+.aisle-wrap::after{
+  right:0;
+  background:linear-gradient(270deg,rgba(4,6,13,.88),rgba(4,6,13,0));
+}
+.aisle-wrap.at-start::before{opacity:0}
+.aisle-wrap.at-end::after{opacity:0}
+
+.aisle-scroll{
+  overflow-x:auto;
+  overflow-y:hidden;
+  scrollbar-width:thin;
+  scrollbar-color:#2c2216 #05070d;
+}
+.aisle-scroll:focus-visible{
+  outline:2px solid #9e7732;
+  outline-offset:-2px;
+}
+.aisle-scroll.is-dragging{
+  cursor:grabbing;
+  user-select:none;
+}
+
+.aisle-track{
+  width:max-content;
+  min-width:100%;
+  background:#03050a;
+}
+
+/* continuous dark timber rafters & header beam running straight through all 12 stalls */
+.barn-beam{
+  height:20px;
+  background:
+    repeating-linear-gradient(90deg,
+      rgba(255,204,132,0) 0,
+      rgba(255,204,132,0) 118px,
+      rgba(255,204,132,.11) 204px,
+      rgba(255,204,132,0) 290px,
+      rgba(255,204,132,0) 408px
+    ),
+    repeating-linear-gradient(90deg,#0c0805 0 10px,#140e09 10px 204px),
+    linear-gradient(180deg,#080604 0%,#120c08 55%,#1b130c 100%);
+  border-bottom:2px solid #241910;
+  box-shadow:inset 0 1px 0 rgba(255,206,134,.04);
 }
 
 .stalls{
@@ -183,15 +246,15 @@ h1{
   margin:0;
   padding:0;
   display:grid;
-  grid-template-columns:repeat(4,minmax(0,1fr));
-  gap:14px;
+  grid-template-columns:repeat(12,204px);
+  gap:0;
 }
 
 .stall{
   display:flex;
   flex-direction:column;
-  background:#04060b;
-  border:1px solid #1a140f;
+  background:#03050a;
+  border:0;
   min-width:0;
 }
 
@@ -203,11 +266,17 @@ h1{
   padding:0;
   margin:0;
   border:0;
-  background:#04060b;
+  background:#03050a;
   color:inherit;
   font:inherit;
   text-align:center;
   cursor:pointer;
+}
+.door:focus-visible{
+  outline:3px solid #e0a83c;
+  outline-offset:-3px;
+  position:relative;
+  z-index:2;
 }
 
 .bay{
@@ -226,7 +295,7 @@ h1{
   image-rendering:pixelated;
 }
 
-/* lower wooden half-door holding the brass plate */
+/* continuous wooden half-door wall with shared vertical timber posts running straight through */
 .lower-door{
   position:relative;
   display:flex;
@@ -234,14 +303,99 @@ h1{
   align-items:center;
   justify-content:center;
   width:100%;
-  min-height:74px;
-  padding:12px 12px 14px;
+  min-height:76px;
+  padding:12px 15px 14px;
   background:
-    radial-gradient(ellipse 80% 70% at 50% 0%,rgba(255,196,112,.09),transparent 75%),
-    repeating-linear-gradient(90deg,#120b07 0 2px,#1a110b 2px 34px);
-  border-top:2px solid #2b1d12;
-  box-shadow:inset 0 1px 0 rgba(255,204,132,.08);
+    repeating-linear-gradient(90deg,#110b06 0 2px,#19110a 2px 30px);
+  border-top:2px solid #2c1e13;
+  box-shadow:inset 0 1px 0 rgba(255,204,132,.07);
   transition:background-color .25s ease;
+}
+
+/* shared lantern light spilling across the shared timber post between odd/even stall pairs */
+.stall:nth-child(odd) .lower-door{
+  background:
+    radial-gradient(ellipse 96% 86% at 100% 0%,rgba(255,196,112,.14),transparent 76%),
+    repeating-linear-gradient(90deg,#110b06 0 2px,#19110a 2px 30px);
+}
+.stall:nth-child(even) .lower-door{
+  background:
+    radial-gradient(ellipse 96% 86% at 0% 0%,rgba(255,196,112,.14),transparent 76%),
+    repeating-linear-gradient(90deg,#110b06 0 2px,#19110a 2px 30px);
+}
+
+/* half-posts aligned pixel-for-pixel with the canvas posts above (5/180 = 2.78%), fusing into one solid post between stalls */
+.lower-door::before,
+.lower-door::after{
+  content:"";
+  position:absolute;
+  top:-2px;
+  bottom:0;
+  width:2.78%;
+  min-width:5px;
+  background:#0e0905;
+  pointer-events:none;
+}
+.lower-door::before{
+  left:0;
+  box-shadow:inset -1px 0 0 #1c130c;
+}
+.lower-door::after{
+  right:0;
+  box-shadow:inset 1px 0 0 #1c130c;
+}
+.stall:first-child .lower-door::before{width:5.56%;min-width:10px}
+.stall:last-child .lower-door::after{width:5.56%;min-width:10px}
+
+/* continuous dark barn aisle floor catching the 6 shared lantern pools beneath the half-doors */
+.barn-floor{
+  height:26px;
+  background:
+    repeating-linear-gradient(90deg,
+      rgba(255,194,108,0) 0,
+      rgba(255,194,108,0) 96px,
+      rgba(255,194,108,.11) 204px,
+      rgba(255,194,108,0) 312px,
+      rgba(255,194,108,0) 408px
+    ),
+    linear-gradient(180deg,#120c08 0,#0b0907 3px,#07070a 3px,#04060b 100%);
+  border-top:1px solid #1d150e;
+}
+
+.aisle-nav{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  padding:10px 14px;
+  border-top:1px solid #15110d;
+  background:#05070e;
+}
+
+.aisle-btn{
+  min-height:38px;
+  padding:6px 14px;
+  border:1px solid #26211b;
+  border-radius:0;
+  background:#080a12;
+  color:#b6aa94;
+  font:700 14px/1 Jost,Futura,"Avenir Next",system-ui,sans-serif;
+  cursor:pointer;
+  transition:border-color .2s ease,color .2s ease,opacity .2s ease;
+}
+.aisle-btn:hover:not(:disabled){
+  border-color:#9e7732;
+  color:#f0e3c8;
+}
+.aisle-btn:disabled{
+  opacity:.35;
+  cursor:default;
+}
+
+.aisle-hint{
+  font-size:14px;
+  color:#7e786d;
+  font-variant-numeric:tabular-nums;
 }
 
 .plate{
@@ -251,9 +405,9 @@ h1{
   align-items:center;
   justify-content:center;
   width:100%;
-  max-width:214px;
+  max-width:176px;
   min-height:48px;
-  padding:7px 20px 8px;
+  padding:7px 18px 8px;
   background:linear-gradient(180deg,#cf9a3c 0%,#b88126 52%,#9e6a1a 100%);
   border:2px solid #724a10;
   box-shadow:
@@ -270,18 +424,18 @@ h1{
   content:"";
   position:absolute;
   top:calc(50% - 3px);
-  width:6px;
-  height:6px;
+  width:5px;
+  height:5px;
   border-radius:50%;
   background:#5c3a0b;
   box-shadow:inset 0 1px 0 rgba(255,220,145,.28);
 }
-.plate::before{left:7px}
-.plate::after{right:7px}
+.plate::before{left:6px}
+.plate::after{right:6px}
 
 .plate b{
   display:block;
-  font-size:15.5px;
+  font-size:14.5px;
   font-weight:700;
   letter-spacing:-.01em;
   overflow-wrap:anywhere;
@@ -290,7 +444,7 @@ h1{
 .plate .from{
   display:block;
   margin-top:2px;
-  font-size:11.5px;
+  font-size:11px;
   font-weight:700;
   letter-spacing:.01em;
   color:#38200b;
@@ -305,19 +459,14 @@ h1{
     0 2px 12px rgba(224,168,60,.22);
 }
 
-.stall.is-out{
-  border-color:#4d3818;
-}
 .stall.is-out .lower-door{
-  background:
-    radial-gradient(ellipse 80% 70% at 50% 0%,rgba(255,196,112,.14),transparent 75%),
-    repeating-linear-gradient(90deg,#0f0906 0 2px,#170f0a 2px 34px);
+  box-shadow:inset 0 2px 0 rgba(224,168,60,.28);
 }
 .stall.is-out .plate{
   filter:brightness(1.06);
   box-shadow:
     inset 0 1px 0 rgba(255,240,196,.55),
-    0 0 14px rgba(224,168,60,.24);
+    0 0 14px rgba(224,168,60,.26);
 }
 
 /* ---- JavaScript-off static stall presentation ---- */
@@ -325,22 +474,35 @@ h1{
   position:relative;
   width:100%;
   aspect-ratio:180/126;
-  background:
-    radial-gradient(circle 70% at 50% 24%,rgba(255,196,110,.13),rgba(255,196,110,.03) 45%,transparent 76%),
-    #03050a;
+  background:#03050a;
+  box-shadow:inset 5px 0 0 #0e0905,inset -5px 0 0 #0e0905;
   overflow:hidden;
+}
+.stall:first-child .nojs-bay{box-shadow:inset 10px 0 0 #0e0905,inset -5px 0 0 #0e0905}
+.stall:last-child .nojs-bay{box-shadow:inset 5px 0 0 #0e0905,inset -10px 0 0 #0e0905}
+
+.stall:nth-child(odd) .nojs-bay{
+  background:
+    radial-gradient(circle 84% at 100% 18%,rgba(255,196,110,.16),rgba(255,196,110,.04) 48%,transparent 80%),
+    #03050a;
+}
+.stall:nth-child(even) .nojs-bay{
+  background:
+    radial-gradient(circle 84% at 0% 18%,rgba(255,196,110,.16),rgba(255,196,110,.04) 48%,transparent 80%),
+    #03050a;
 }
 
 .nojs-bay::before{
   content:"";
   position:absolute;
   top:9px;
-  left:calc(50% - 3px);
-  width:6px;
-  height:4px;
+  width:4px;
+  height:5px;
   background:#ffd68a;
-  box-shadow:0 0 10px 4px rgba(255,196,110,.3);
+  box-shadow:0 0 12px 4px rgba(255,196,110,.32);
 }
+.stall:nth-child(odd) .nojs-bay::before{right:0}
+.stall:nth-child(even) .nojs-bay::before{left:0}
 
 .nojs-head{
   position:absolute;
@@ -367,6 +529,7 @@ h1{
   padding:10px 12px 12px;
   background:#06080f;
   border-top:1px solid #14110e;
+  border-right:1px solid #110e0b;
   text-align:left;
 }
 .nojs-note .bio{
@@ -392,10 +555,7 @@ footer{
 footer p{margin:0 0 6px;max-width:46em}
 footer a:hover{color:#e6d6b8}
 
-@media (max-width:980px){
-  .stalls{grid-template-columns:repeat(3,minmax(0,1fr))}
-}
-
+/* phone layout: keep stalls big and easy to read in 2-column shared-lantern pairs */
 @media (max-width:720px){
   header{padding:6px 16px 0}
   main{padding:2px 16px 52px}
@@ -407,10 +567,18 @@ footer a:hover{color:#e6d6b8}
   .knobs button{flex:1}
   .yard-bar{flex-direction:column;align-items:stretch;gap:12px;padding:12px 14px 14px}
   .back-btn{width:100%}
-  .barn{padding:10px}
-  .stalls{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-  .lower-door{min-height:68px;padding:10px 8px 11px}
-  .plate{padding:6px 16px 7px;min-height:44px}
+  .barn{padding:10px;background:#070910}
+  .aisle-wrap::before,.aisle-wrap::after,.barn-beam,.barn-floor,.aisle-nav{display:none}
+  .aisle-scroll{overflow:visible}
+  .aisle-track{width:auto;background:transparent}
+  .stalls{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:0;row-gap:12px}
+  .stall{border-top:1px solid #1a140f;border-bottom:1px solid #1a140f}
+  .stall:nth-child(odd){border-left:1px solid #1a140f}
+  .stall:nth-child(even){border-right:1px solid #1a140f}
+  .lower-door{min-height:68px;padding:10px 10px 11px}
+  .stall:nth-child(odd) .lower-door::before{width:4.4%;min-width:6px}
+  .stall:nth-child(even) .lower-door::after{width:4.4%;min-width:6px}
+  .plate{max-width:none;padding:6px 15px 7px;min-height:44px}
   .plate::before{left:5px;width:5px;height:5px;top:calc(50% - 2.5px)}
   .plate::after{right:5px;width:5px;height:5px;top:calc(50% - 2.5px)}
   .plate b{font-size:14px}
@@ -424,8 +592,8 @@ footer a:hover{color:#e6d6b8}
   .lead{font-size:15.5px}
   .knobs button{padding:8px 10px;font-size:14px}
   .barn{padding:8px}
-  .stalls{gap:8px}
-  .lower-door{min-height:64px;padding:8px 6px 9px}
+  .stalls{row-gap:10px}
+  .lower-door{min-height:64px;padding:8px 8px 9px}
   .plate{padding:5px 12px 6px;min-height:42px}
   .plate::before{left:4px;width:4px;height:4px;top:calc(50% - 2px)}
   .plate::after{right:4px;width:4px;height:4px;top:calc(50% - 2px)}
@@ -434,5 +602,5 @@ footer a:hover{color:#e6d6b8}
 }
 
 @media (prefers-reduced-motion:reduce){
-  .knobs button,.back-btn,.lower-door,.plate{transition:none}
+  .knobs button,.back-btn,.lower-door,.plate,.aisle-btn,.aisle-wrap::before,.aisle-wrap::after{transition:none}
 }
