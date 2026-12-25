@@ -58,4 +58,4 @@ It never says who, never a wallet, never a price. It stores nothing: the small p
 
 ## the wall
 
-`public/wall/pieces.json` is the list the page starts from. Newer pieces the office signed for go up by themselves, read from the chain by the page. A gift needs a line here first, with `"gift": 1`. To take one down, remove its line and add it to `OURS_TOKENS` in `public/wall/chain.mjs`.
+`public/wall/pieces.json` is the list the page starts from. Newer pieces the office signed for go up by themselves, read from the chain by the page. Each line has a small still copy in `public/wall/art/` (objkt doesn't let other sites load its pictures), and until a new piece has one the page shows an empty frame. A gift needs a line here first, with `"gift": 1`. To take one down, remove its line and add it to `OURS_TOKENS` in `public/wall/chain.mjs`.

@@ -1,4 +1,4 @@
-import { arrivals, keyOf, link, picture, signedFor } from "./chain.mjs";
+import { arrivals, keyOf, link, signedFor } from "./chain.mjs";
 
 const wall = document.getElementById("wall");
 const count = document.getElementById("count");
@@ -19,12 +19,13 @@ function hang(piece, first) {
   a.href = link(piece.c, piece.t);
   const frame = el("span", "frame");
   const img = el("img");
-  img.src = picture(piece.c, piece.t);
+  if (piece.pic) { img.src = `art/${piece.pic}`; img.width = piece.w; img.height = piece.h; }
   img.alt = "";
   img.loading = up.size > 8 ? "lazy" : "eager";
   img.decoding = "async";
-  img.addEventListener("error", () => img.replaceWith(el("span", "lost", "this one’s at the framer’s")), { once: true });
-  frame.append(img);
+  img.addEventListener("error", () => img.replaceWith(el("span", "lost", "it’s at the framer’s.")), { once: true });
+  // a brand new one hasn't had its picture taken yet, so the frame goes up first
+  frame.append(piece.pic ? img : el("span", "lost", "just came in. it’s at the framer’s."));
   const label = el("span", "label");
   label.append(el("b", "", piece.name), el("i", "", piece.by || "there’s no name on the wallet"));
   if (piece.gift) label.append(el("br"), "a gift from the artist");

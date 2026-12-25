@@ -67,7 +67,7 @@ test("the page says what it is, and what it isn't", () => {
   assert.match(html, /<h1>The track<\/h1>/); assert.match(html, /No betting\. There’s nothing to win and nothing to pay\./); assert.match(html, /that includes us/); assert.match(html, /Not affiliated with Nouns DAO\./); assert.match(html, /<noscript>/);
   assert.equal(html.split("The address on the scoreboard is our memecoin’s. We made it, we hold some, and it doesn’t do anything here.").length, 2); assert.doesNotMatch(html + css + src.page, /[1-9A-HJ-NP-Za-km-z]{43,44}(?![\w+/=])|pump\.fun|dexscreener|\$[A-Z]{3,}/); assert.equal(Object.values(src).join("").split("8eR2JE36nE1J4DDYJugm5yCE4nxEtkfkoS5eCmcg8UKu").length, 2);
   const twelve = [...html.matchAll(/data-horse="(\d+)"[^>]*aria-label="[^"]{30,}"><\/canvas><h3>([^<]+)<\/h3><p class="hue">([^<]+)<\/p><p>([^<]+)<\/p>/g)].map((m) => m.slice(1)); assert.deepEqual(twelve, plain(H.map((h, i) => [String(i), h.name, h.hue, h.line])));
-  const plates = html.match(/<ul id="plates">([\s\S]*?)<\/ul>/)[1]; assert.equal(plates.split("<li>").length, 2); assert.match(plates, /<b>true copper<\/b><span>el segundo team racing<\/span>/); assert.doesNotMatch(html.replace(/<style>.*?<\/style>/g, "").replace(/<[^>]+>/g, ""), /'|—|!(?!doctype)/);
+  const plates = html.match(/<ul id="plates">([\s\S]*?)<\/ul>/)[1]; assert.equal(plates.split("<li>").length, 3); assert.match(plates, /<b>thousand oaks sun<\/b><span>mhoydich<\/span>/); assert.match(plates, /<b>true copper<\/b><span>el segundo team racing<\/span>/); assert.doesNotMatch(html.replace(/<style>.*?<\/style>/g, "").replace(/<[^>]+>/g, ""), /'|—|!(?!doctype)/);
 });
 test("words are only ever words, nothing's kept, and the only thing it asks for is the number and the time", () => {
   const js = Object.values(src).join("\n"); assert.doesNotMatch(js, /innerHTML|outerHTML|insertAdjacentHTML|document\.write|eval\(|sendBeacon|cookie|XMLHttpRequest|WebSocket|localStorage|sessionStorage|indexedDB|geolocation/);
@@ -76,4 +76,13 @@ test("words are only ever words, nothing's kept, and the only thing it asks for 
 });
 test("it's on the links page, and it's light", async () => {
   assert.match(await readFile(new URL("../public/links/index.html", import.meta.url), "utf8"), /href="\.\.\/track\/"/); let all = 0; for (const f of await readdir(at("."))) { const z = (await stat(at(f))).size; if (f === "card.jpg") assert.ok(z > 2e4 && z < 3e5, `card.jpg is ${z}`); else all += z; } for (const f of ["500", "700"]) all += (await stat(new URL(`../public/lights/jost-latin-${f}-normal.woff2`, import.meta.url))).size; assert.ok(all < 4e5, `it's ${all}`);
+});
+test("a guest race has the horses people brought, ours keep the other stalls warm, and nothing else changes", async () => {
+  const box = vm.createContext({ window: {}, Intl, URL }), guests = await read("guests.js"); for (const s of [src.horses, guests, src.race, src.calls, src.track]) vm.runInContext(s, box); const w = box.window, G = w.GUEST_RACES;
+  assert.equal(w.CALLS.clock(w.RACE.start(877) + 120000), "3:02 pm"); assert.equal(new Date(w.RACE.start(877)).toISOString(), "2026-12-27T23:00:00.000Z");
+  for (const [n, g] of Object.entries(G)) { const { runs, rests } = w.RACE.field(Number(n)); assert.equal(new Set(runs).size, 8); assert.ok(runs.every((h) => w.HORSES[h])); assert.ok(rests.length >= 4 && rests.every((h) => h < 12 && !runs.includes(h))); assert.ok(g.name); }
+  for (const n of [1, 2, 876, 878, 5000]) assert.deepEqual(plain(w.RACE.field(n)), plain(R.field(n)));
+  for (const h of w.HORSES.slice(12)) { assert.match(h.body + h.dark, /^(#[0-9a-f]{6}){2}$/); assert.ok(h.name.length <= 24 && h.rider >= 48 && h.from && h.line); assert.equal(h.say.in.length, 3); assert.equal(h.say.first.length, 2); assert.match(html, new RegExp(`<b>${h.name}</b><span>${h.from}</span>`)); }
+  let won = 0; for (let k = 0; k < 800; k++) { const x = w.RACE.run(877, number(k)); if (w.RACE.field(877).runs[x.order[0]] === 12) won++; } assert.ok(won > 70 && won < 130, `it was first ${won} times in 800`);
+  const heard = Array.from({ length: 40 }, (_, k) => w.CALLS.script(877, number(k)).map((c) => c.text)).flat(); assert.ok(heard.some((t) => /thousand oaks sun/.test(t))); assert.ok(heard.every((t) => !/undefined|NaN|[{}]/.test(t)));
 });

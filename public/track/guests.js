@@ -1,0 +1,18 @@
+// horses people brought. each one's a horse like the other twelve, with somebody's name for it and a rider of its own.
+// a guest runs when its race comes round, and only then. everybody in the race has the same chance, guests included.
+(() => {
+  const H = window.HORSES;
+  // what's said about a guest, if nobody's written it anything better
+  const words = (name) => ({
+    in: ["it’s new here.", "somebody brought it. thank you.", "first time on this grass."], lead: `${name}’s in front, and it only just got here.`, back: `${name}’s at the back, having a look round.`,
+    up: `${name}’s moving up. it’s found its feet, all four.`, first: [`${name}, first, on a day out.`, `${name} was first. somebody call home.`]
+  });
+  const guests = [
+    { name: "thousand oaks sun", body: "#f58a2b", dark: "#5b2f16", hue: "late afternoon", from: "mhoydich", rider: 48, line: "Runs warm. Best over the last hill, about an hour before dinner.",
+      say: { in: ["came over the hill for this.", "it’s warm to the touch.", "it brought its own light."], lead: "thousand oaks sun’s in front, and everybody’s squinting.", back: "thousand oaks sun’s low and at the back. so is the real one, this time of day.",
+        up: "thousand oaks sun’s coming up.", first: ["thousand oaks sun, first, and it’s still warm.", "it was thousand oaks sun. put your hat on."] } }
+  ];
+  const id = {}; for (const g of guests) { id[g.name] = H.length; H.push({ ...g, guest: true, say: g.say || words(g.name) }); }
+  // whose race is whose. eight stalls each, in order. a number under twelve is one of ours, keeping a stall warm until somebody brings a horse for it
+  window.GUEST_RACES = { 877: { name: "the first guest race", runs: [id["thousand oaks sun"], 0, 2, 4, 6, 8, 9, 10] } };      // sunday, december 27, 3:02 pm in el segundo
+})();

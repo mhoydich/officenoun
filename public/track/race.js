@@ -20,7 +20,8 @@
 
   // who's in it. three races at a time: everybody sits out exactly one of the three. runs[0] is stall one
   function field(n) {
-    n = Math.max(1, n); const all = shuffle([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], sfc32(Math.floor((n - 1) / 3), 1224, 12, 8)), k = (n - 1) % 3 * 4, rests = all.slice(k, k + 4);
+    n = Math.max(1, n); const guest = (window.GUEST_RACES || {})[n]; if (guest) return { runs: guest.runs.slice(), rests: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].filter((h) => !guest.runs.includes(h)) };
+    const all = shuffle([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], sfc32(Math.floor((n - 1) / 3), 1224, 12, 8)), k = (n - 1) % 3 * 4, rests = all.slice(k, k + 4);
     return { runs: shuffle(all.filter((h) => !rests.includes(h)), sfc32(n, 1224, 8, 1)), rests };
   }
 

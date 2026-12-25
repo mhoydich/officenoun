@@ -148,3 +148,9 @@ test("the wall's list is in order: every piece is a picture by somebody else, on
 test("no coin on the wall", async () => {
   for (const f of ["index.html", "wall.js", "chain.mjs"]) assert.ok(!/officenoun\b(?!\.xyz|<|")|8eR2|\$OFFICE|pump\.fun/i.test((await readFile(new URL(`../public/wall/${f}`, import.meta.url), "utf8")).replace(/x\.com\/officenoun/g, "")), f);
 });
+
+test("every picture on the wall has its own small copy", async () => {
+  const { pieces } = JSON.parse(await readFile(new URL("../public/wall/pieces.json", import.meta.url), "utf8"));
+  assert.equal(new Set(pieces.map((p) => p.pic)).size, pieces.length);
+  for (const p of pieces) { assert.match(p.pic, /^[a-z0-9-]+\.webp$/); assert.ok((await readFile(new URL(`../public/wall/art/${p.pic}`, import.meta.url))).length < 200_000); assert.ok(p.w > 0 && p.h > 0); }
+});
