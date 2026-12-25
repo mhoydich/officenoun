@@ -108,6 +108,21 @@
       "key": "who-km",
       "query": "from:kmhoydich",
       "max": 10
+    },
+    {
+      "key": "who-fk",
+      "query": "from:fukuburger",
+      "max": 10
+    },
+    {
+      "key": "who-m25",
+      "query": "from:morganny25",
+      "max": 10
+    },
+    {
+      "key": "who-kj",
+      "query": "from:kjhoydich",
+      "max": 10
     }
   ]
 }
