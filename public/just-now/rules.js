@@ -4,9 +4,10 @@
 import { heavy } from "../fire/careful.js";
 import { check as fireCheck, SAY as FIRE_SAY, tidy, MAX } from "../fire/rules.js";
 import { ad, unkind } from "./kind-words.js";
+import { unsafe } from "./last-rules.js";
 import { pacificParts, skyNow } from "./sky.js";
 
-export { heavy, tidy, MAX, ad, unkind };
+export { heavy, tidy, MAX, ad, unkind, unsafe };
 
 export const HOME = "https://officenoun.xyz/just-now/";
 export const ROOM = "#just-now";
@@ -42,10 +43,13 @@ export const FIRST_STITCH = Object.freeze({
   pinned: true
 });
 
-/** Order: heavy first, then the fire's check, then ad, then unkind — on both words and name. */
+/** Order: heavy first, then unsafe, then the fire's check, then ad, then unkind — on both words and name. */
 export function check(wordsRaw, nameRaw = "") {
   if (heavy(wordsRaw) || heavy(nameRaw)) {
     return { words: tidy(wordsRaw), name: tidy(nameRaw), why: "heavy" };
+  }
+  if (unsafe(wordsRaw) || unsafe(nameRaw)) {
+    return { words: tidy(wordsRaw), name: tidy(nameRaw), why: "unsafe" };
   }
   const c = fireCheck(wordsRaw, nameRaw);
   if (c.why) return c;
