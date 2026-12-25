@@ -97,7 +97,7 @@
   // nose at x, hooves at y. whoever's riding stands up, so you can see all of them
   function horse(c, id, kind, gait, x, y, z = Z, stall = 0, hop = 0) {
     const many = MAPS[kind].length, f = Math.floor((((gait % 1) + 1) % 1) * many), p = painted(id, kind, f, stall), nose = kind === "run" ? 55 : 52, L = Math.round((x - nose * z) / z) * z, T = y - 34 * z;
-    c.imageSmoothingEnabled = false; c.drawImage(p.c, L - z, T - z, 58 * z, 36 * z); noun(c, id, L + (p.back[0] - 16) * z, T + (p.back[1] - 32) * z - hop, z);
+    c.imageSmoothingEnabled = false; c.drawImage(p.c, L - z, T - z, 58 * z, 36 * z); noun(c, HORSES[id].rider ?? id, L + (p.back[0] - 16) * z, T + (p.back[1] - 32) * z - hop, z);
   }
   const shade = (c, x, y, z = Z) => oval(c, x - 27 * z, y - 1, 23 * z, 2.6 * z, "rgba(8,20,30,.24)");
   // a horse's name, towed along behind it. there are 21 pixels in every lane that nobody's glasses ever get to, and it stays in those

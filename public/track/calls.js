@@ -59,6 +59,8 @@
     before: ["the horses are here. they’re early.", "somebody’s still painting the fence.", "the first card goes up at {first} in el segundo.", "the grass is in. it took a while.", "true copper’s had a look around. it’s seen the post.", "nobody’s first yet. nobody’s last, either."]
   };
 
+  for (const h of H.slice(12)) OWN.push(h.say);      // the ones people brought
+
   const HORSE = "abcdzmopqxy", fill = (text, f) => { const who = []; text = text.replace(/\{(\w+)\}/g, (_, k) => { const v = f[k]; if (HORSE.includes(k) || /^r\d$/.test(k)) { if (HORSE.includes(k)) who.push(v); return H[v].name; } return v; }); return { text, who }; };
 
   // what's true, t seconds after the off
