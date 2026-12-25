@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Chess · Office Noun</title>
+<meta name="description" content="Play the office at chess, or send a friend a board. The knights are horses.">
+<link rel="canonical" href="https://officenoun.xyz/chess/">
+<meta property="og:title" content="chess, with the office">
+<meta property="og:description" content="play us, or send a friend a board. the knights are horses.">
+<meta property="og:url" content="https://officenoun.xyz/chess/">
+<meta property="og:image" content="https://officenoun.xyz/chess/card.jpg">
+<meta property="og:image:alt" content="A chessboard where every piece is a whole Noun.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="chess.css">
+</head>
+<body>
+<header><a href="/">office noun</a><a href="/links/">all the other links</a></header>
+<main>
+  <section class="table">
+    <div id="board" role="grid" aria-label="Chessboard"></div>
+    <div id="promote" hidden role="group" aria-label="What’s the pawn now?"><p>Promoted. What to?</p><div></div></div>
+  </section>
+  <section class="side">
+    <h1>Chess</h1>
+    <p id="say" role="status" aria-live="polite">You’re gold, so you go first.</p>
+    <div class="row" role="group" aria-label="Who’s playing">
+      <button type="button" data-foe="office" aria-pressed="true">The office</button>
+      <button type="button" data-foe="friend" aria-pressed="false">A friend, by link</button>
+    </div>
+    <div class="row" id="days" role="group" aria-label="How awake we are">
+      <button type="button" data-day="monday" aria-pressed="false">Monday</button>
+      <button type="button" data-day="wednesday" aria-pressed="true">Wednesday</button>
+      <button type="button" data-day="friday" aria-pressed="false">Friday</button>
+    </div>
+    <p class="fine" id="about">On Mondays we miss things. On Fridays we don’t.</p>
+    <div class="row">
+      <button type="button" id="back">Take it back</button>
+      <button type="button" id="turn">Swap sides</button>
+      <button type="button" id="plain" aria-pressed="false">Plain pieces</button>
+      <button type="button" id="again">Start again</button>
+    </div>
+    <button type="button" class="big" id="send">Copy a link to this board</button>
+    <p class="fine" id="sent" role="status" aria-live="polite">The whole game’s in the link. Nothing’s kept here.</p>
+    <h2>So far</h2>
+    <ol id="moves"></ol>
+  </section>
+</main>
+<footer>
+  <p>The king has the gold crown and the queen has the red one. The rook’s a sandcastle, the bishop’s a wizard, the knight’s a horse, and the pawns are eggs.</p>
+  <p>The office’s moves are worked out by a small program in your own browser. It plays about as well as somebody at lunch. The rules come from <a href="LICENSE-chess.js.txt">chess.js</a>.</p>
+  <p>Nouns are CC0, and so’s this. Not affiliated with Nouns DAO.</p>
+</footer>
+<script type="module" src="chess.js"></script>
+</body>
+</html>
