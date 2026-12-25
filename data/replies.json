@@ -2,6 +2,20 @@
  "paused": false,
  "items": [
   {
+   "id": "fuku-commercial-1225",
+   "to": "2136594575288611144",
+   "who": "mhoydich",
+   "text": "it's out, 31 seconds. your burger noun got the lead.\n\nyour tip from 2013 is in there too: grab an extra naga dog to share. we looked it up. it's still on the menu, and he still won't share it.\n\nhttps://x.com/officenoun/status/2136596495721713754",
+   "allow_link": true,
+   "leave_out": [
+    "132392532",
+    "1247297987711094784"
+   ],
+   "picture": "https://officenoun.xyz/punched/tip-jelly.jpg",
+   "alt": "A red food truck at night in front of a small pixel city. Three whole Nouns stand in its window: one with a taco for a head, one with a burger for a head and a gold chain, and one that's mostly a big smile. There's a jar of jelly beans on the counter. Over them, in huge yellow letters: tip jelly!",
+   "not_before": "2026-12-25T22:58:52Z"
+  },
+  {
    "id": "presents-1225",
    "to": "2136587212456362112",
    "who": "mhoydich",
