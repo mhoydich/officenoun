@@ -17,11 +17,12 @@ import { OFFICE, TZKT, arrivals, keyOf, link, picture, signedFor } from "../publ
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const HOUR = 3600 * 1000;
 const DAY = 24 * HOUR;
-export const ROOMS = { wall: "tezos-and-art", moved: "tezos-and-art", chain: "what-everybody-made" };
+export const ROOMS = { wall: "tezos-and-art", moved: "tezos-and-art", chain: "what-everybody-made", spotted: "what-everybody-made" };
 export const PIECES_A_RUN = 20;
 export const PIECES_A_MESSAGE = 6;
 export const MOVED_EVERY = 3 * HOUR;
 export const MADE_HERE = ["KT1QUWUbYFM7f47ZyUtXjxJVUv7GmeboUA6p", "KT1JmXsLWnLFWc2quAL3ju5wPup8yZxMMem5", "KT1Ukzf4NfxjotdzXBRUvC3qtC2jgT4H5cie"];
+export const SPOTTED = "https://pointcast.xyz/api/spotted";
 export const PAPER = "https://pointcast.xyz/api/paper-chain";
 const NAVY = 0x13204d;
 
@@ -111,6 +112,16 @@ export function paperMessage(strips, end) {
   );
 }
 
+/** Sightings come as [id, sheet, seconds, place, name], newest first. */
+export function spottedMessage(seen) {
+  const lines = seen.slice(0, 6).map((s) => `no. ${Number(s[1])}: ${say(s[3], 60)}${s[4] ? `\nseen by ${say(s[4], 30)}` : ""}`);
+  return message(
+    { title: seen.length === 1 ? "somebody spotted one" : `${seen.length} of ours were spotted`, description: lines.join("\n\n") },
+    `spotted ${seen[0][0]}`,
+    button("print one", "https://officenoun.xyz/spotted/")
+  );
+}
+
 /** The highest number the bot has said after a word, and when it said it. */
 export function lastSaid(messages, me, word) {
   let best = null;
@@ -162,6 +173,14 @@ export async function news({ fetcher, now, listed, said }) {
   } catch {
     trouble.push("the paper chain");
   }
+  try {
+    const { latest } = await json(fetcher, SPOTTED);
+    const after = said.spotted ? said.spotted.n : null;
+    const fresh = latest.filter((s) => (after === null ? s[2] * 1000 > now - DAY : s[0] > after));
+    if (fresh.length) out.push({ room: ROOMS.spotted, what: "sightings", body: spottedMessage(fresh) });
+  } catch {
+    trouble.push("sightings");
+  }
   return { out, trouble };
 }
 
@@ -181,7 +200,8 @@ export async function tell({ api, guildId, fetcher = fetch, now = Date.now(), lo
   const said = {
     wall: new Set(recent.get(ROOMS.wall).messages.filter((m) => m.author?.id === me.id).flatMap((m) => (m.embeds ?? []).map((e) => e.footer?.text))),
     moved: lastSaid(recent.get(ROOMS.moved).messages, me.id, "moved"),
-    paper: lastSaid(recent.get(ROOMS.chain).messages, me.id, "paper")
+    paper: lastSaid(recent.get(ROOMS.chain).messages, me.id, "paper"),
+    spotted: lastSaid(recent.get(ROOMS.spotted).messages, me.id, "spotted")
   };
   const { out, trouble } = await news({ fetcher, now, listed: await listed(), said });
   for (const t of trouble) log(`note: couldn't read ${t} this time.`);
