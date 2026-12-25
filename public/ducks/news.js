@@ -3,10 +3,12 @@
 
 import { API, ROOM, HIDE, FIRST_STITCH, read, check } from "../just-now/rules.js";
 import { pacificParts } from "../just-now/sky.js";
+import { planeOk } from "./plane-words.js";
 
 export const MAX_BANNER_LEN = 34;
 export const DELAY_MS = 90_000;
 export const WINDOW_MS = 24 * 60 * 60 * 1000;
+export { planeOk };
 
 const charLen = (s) => [...String(s || "")].length;
 
@@ -23,9 +25,11 @@ function isDec25(ms) {
 /**
  * Pure selector: picks the newest qualifying #just-now stitch for an odd minute.
  * - Returns null on even minutes or if the room did not answer (room == null).
- * - Everything goes through read() and check() in public/just-now/rules.js with its HIDE list.
+ * - Everything goes through read() and check() in public/just-now/rules.js with its HIDE list,
+ *   plus the stricter plane-words.js everyday-word allowlist.
  * - Only stitches of 34 letters or fewer, never the name.
  * - Must be at least 90s older than the top of the minute, and within the last 24 hours.
+ * - If the newest stitch fails the plane word list, takes the next newest one that passes.
  * - The first stitch ("i just heard a beautiful bird") counts on December 25.
  */
 export function pickBannerStitch(room, ms, hide = HIDE) {
@@ -47,6 +51,7 @@ export function pickBannerStitch(room, ms, hide = HIDE) {
     if (s.at > maxAt || s.at < minAt) continue;
     const c = check(s.words, "");
     if (c.why || !c.words || charLen(c.words) > MAX_BANNER_LEN) continue;
+    if (!planeOk(c.words)) continue;
     eligible.push({ id: String(s.id || ""), at: s.at, words: c.words });
   }
 
@@ -55,8 +60,7 @@ export function pickBannerStitch(room, ms, hide = HIDE) {
     const fc = check(FIRST_STITCH.words, "");
     const inNormalWindow = FIRST_STITCH.at <= maxAt && FIRST_STITCH.at >= minAt;
     const dec25 = isDec25(topOfMinute);
-    if (!fc.why && fc.words && charLen(fc.words) <= MAX_BANNER_LEN && (inNormalWindow || dec25)) {
-      // If on Dec 25 before 11:01:30 PT, rank below any real qualifying room stitch
+    if (!fc.why && fc.words && charLen(fc.words) <= MAX_BANNER_LEN && planeOk(fc.words) && (inNormalWindow || dec25)) {
       const sortAt = FIRST_STITCH.at <= maxAt ? FIRST_STITCH.at : minAt;
       eligible.push({ id: FIRST_STITCH.id, at: sortAt, words: fc.words });
     }
@@ -137,12 +141,15 @@ export function createNewsFeed({ nowFn, onUpdate, hide = HIDE } = {}) {
   };
 }
 
-window.DUCKS_NEWS = {
-  MAX_BANNER_LEN,
-  DELAY_MS,
-  WINDOW_MS,
-  HIDE,
-  pickBannerStitch,
-  createNewsFeed
-};
-window.dispatchEvent(new CustomEvent("ducks:news-ready"));
+if (typeof window !== "undefined") {
+  window.DUCKS_NEWS = {
+    MAX_BANNER_LEN,
+    DELAY_MS,
+    WINDOW_MS,
+    HIDE,
+    planeOk,
+    pickBannerStitch,
+    createNewsFeed
+  };
+  window.dispatchEvent(new CustomEvent("ducks:news-ready"));
+}
