@@ -470,11 +470,11 @@
             const key = `h:${minuteIndex}:${hr.k}:${s}:${b}`;
             if (playedKeys.has(key)) continue;
 
-            // Horse position at that beat
-            const startU = -0.45, endU = of + 0.55, span = endU - startU;
-            const prog = beatLocalT / 11.4;
+            // Horse center position at that beat (nose minus ~0.36 phone-widths)
+            const startU = -0.06, endU = of + 0.92, span = endU - startU;
+            const prog = beatLocalT / 10.6;
             if (prog < -0.05 || prog > 1.05) continue;
-            const u = startU + (prog + Math.sin(prog * Math.PI * 2 + hr.k * 1.4) * 0.015) * span;
+            const u = startU + (prog + Math.sin(prog * Math.PI * 2 + hr.k * 1.4) * 0.015) * span - 0.36;
 
             let vol = 0;
             if (soloMode) {
@@ -701,9 +701,9 @@
     window.draw(stageCtx, showMs(), state.phone, state.of, stageW, stageH, { still });
   }
 
-  // Solo preview renders three real miniature phones (virtual 390x620 CSS px each) side by side
+  // Solo preview renders three real miniature phones (virtual 390x680 CSS px each) side by side
   const SOLO_VIRTUAL_W = 390;
-  const SOLO_VIRTUAL_H = 620;
+  const SOLO_VIRTUAL_H = 680;
   function paintSolo() {
     if (running) return;
     const ms = showMs();
