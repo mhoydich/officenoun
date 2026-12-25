@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1533">
+<title>Ducks in a row · Office Noun</title>
+<meta name="description" content="Put two to six phones side by side on a table. Ducks walk across all of them off the clock, with no pairing and no account.">
+<link rel="canonical" href="https://officenoun.xyz/ducks/">
+<link rel="icon" href="../noun.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Ducks in a row · Office Noun">
+<meta property="og:description" content="Put two to six phones side by side on a table. Ducks walk across all of them off the clock, with no pairing and no account.">
+<meta property="og:url" content="https://officenoun.xyz/ducks/">
+<meta property="og:image" content="https://officenoun.xyz/ducks/card.jpg">
+<meta property="og:image:alt" content="Four phones lined up side by side on a table showing a mother duck Noun and five duckling Nouns walking across a sunlit El Segundo sidewalk.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="ducks.css">
+<noscript><style>.card,.solo,.stage-shell{display:none!important}</style></noscript>
+</head>
+<body>
+
+<main class="setup" id="setup">
+  <header class="topbar">
+    <a href="../">office noun</a>
+    <a href="../track/">the track</a>
+  </header>
+
+  <section class="hero">
+    <h1>Ducks in a row</h1>
+    <p class="lead">Put two to six phones side by side on a table. Line up their bottoms. Every phone runs off the clock, so they’re already in step.</p>
+  </section>
+
+  <noscript>
+    <p class="nojs">Ducks in a row needs JavaScript to draw and keep time across phones.</p>
+  </noscript>
+
+  <section class="card" id="step-count" aria-labelledby="h-count">
+    <h2 id="h-count">How many phones?</h2>
+    <div class="btn-row" role="group" aria-label="Number of phones">
+      <button type="button" class="big-btn" data-of="2" aria-pressed="false">2</button>
+      <button type="button" class="big-btn" data-of="3" aria-pressed="false">3</button>
+      <button type="button" class="big-btn" data-of="4" aria-pressed="false">4</button>
+      <button type="button" class="big-btn" data-of="5" aria-pressed="false">5</button>
+      <button type="button" class="big-btn" data-of="6" aria-pressed="false">6</button>
+    </div>
+  </section>
+
+  <section class="card" id="step-which" aria-labelledby="h-which" hidden>
+    <h2 id="h-which">Which one is this, counting from the left?</h2>
+    <p class="step-sub" id="which-sub"></p>
+    <div class="btn-row" id="which-buttons" role="group" aria-label="Position from left"></div>
+  </section>
+
+  <section class="card" id="step-ready" aria-labelledby="ready-title" hidden>
+    <h2 id="ready-title">Phone 1 of 4</h2>
+    <div class="go-wrap">
+      <div class="go-actions">
+        <button type="button" class="go-btn" id="btn-go">Go</button>
+        <p class="go-note">Turns on sound and keeps the screen awake. Tap the picture any time for controls or a tiny clock nudge.</p>
+      </div>
+      <div class="qr-box">
+        <canvas id="qr-canvas" width="176" height="176" role="img" aria-label="QR code for the other phones"></canvas>
+        <p class="qr-label">Scan on the other phones</p>
+        <a class="short-link" id="short-link" href="https://officenoun.xyz/ducks/?of=4">officenoun.xyz/ducks/?of=4</a>
+        <button type="button" class="copy-btn" id="btn-copy">Copy link</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="solo" aria-label="Three phones in a row preview">
+    <div class="table-row">
+      <div class="mini-phone"><canvas id="solo-1" width="390" height="620" role="img" aria-label="Left phone in a row of three"></canvas></div>
+      <div class="mini-phone"><canvas id="solo-2" width="390" height="620" role="img" aria-label="Middle phone in a row of three"></canvas></div>
+      <div class="mini-phone"><canvas id="solo-3" width="390" height="620" role="img" aria-label="Right phone in a row of three"></canvas></div>
+    </div>
+    <div class="solo-foot">
+      <p class="solo-line">Better with more phones.</p>
+      <div class="solo-knobs">
+        <button type="button" class="small-btn" id="solo-sound" aria-pressed="false">Sound off</button>
+        <button type="button" class="small-btn" id="solo-still" aria-pressed="false">Hold still</button>
+      </div>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <p>One minute on the minute: ducks, a bird, four horses from the track. The light is El Segundo’s right now. On December 31 at 11:59 local time, the ducks count down to 2027.</p>
+    <p>No pairing, no account, no cookies, no tracking. Works offline once loaded. Nouns are CC0, and so’s this.</p>
+  </footer>
+</main>
+
+<div class="stage-shell" id="stage-shell" hidden>
+  <canvas id="stage" role="img" aria-label="Ducks in a row: a slice of a continuous El Segundo sidewalk shared across phones. Tap for controls."></canvas>
+  <div class="hud" id="hud" hidden>
+    <div class="hud-top">
+      <span class="hud-slot" id="hud-slot">Phone 1 of 4</span>
+      <span class="hud-clock" id="hud-clock">phone clock</span>
+    </div>
+    <div class="hud-row">
+      <div class="hud-nudge-group">
+        <button type="button" class="hud-btn" id="hud-earlier">Earlier</button>
+        <span class="hud-nudge-val" id="hud-nudge">0 ms</span>
+        <button type="button" class="hud-btn" id="hud-later">Later</button>
+      </div>
+    </div>
+    <div class="hud-row">
+      <button type="button" class="hud-btn" id="hud-sound" aria-pressed="false">Sound on</button>
+      <button type="button" class="hud-btn" id="hud-still" aria-pressed="false">Hold still</button>
+      <button type="button" class="hud-btn" id="hud-setup">QR / Setup</button>
+    </div>
+  </div>
+</div>
+
+<script src="../track/horses.js" defer></script>
+<script src="nouns-data.js" defer></script>
+<script src="qr.js" defer></script>
+<script src="show.js" defer></script>
+<script src="ducks.js" defer></script>
+</body>
+</html>
