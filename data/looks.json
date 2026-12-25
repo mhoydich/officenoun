@@ -123,6 +123,21 @@
       "key": "who-kj",
       "query": "from:kjhoydich",
       "max": 10
+    },
+    {
+      "key": "who-dor",
+      "query": "from:DorotheeNft",
+      "max": 10
+    },
+    {
+      "key": "who-glo",
+      "query": "from:Mrglossy_Art",
+      "max": 10
+    },
+    {
+      "key": "who-den",
+      "query": "from:DensarS87798",
+      "max": 10
     }
   ]
 }
