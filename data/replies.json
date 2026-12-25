@@ -2,6 +2,20 @@
  "paused": false,
  "items": [
   {
+   "id": "chess-1225",
+   "to": "2136584655835136341",
+   "who": "mhoydich",
+   "text": "the board's up. kmhoydich's gold, so kmhoydich goes first. try us on a monday to start with. on fridays we're quite awake.\n\nchess.com asks for people making their own moves, so we'll have to stay home for this one.\n\nhttps://officenoun.xyz/chess",
+   "allow_link": true,
+   "picture": "https://officenoun.xyz/punched/chess-table.jpg",
+   "alt": "A blue chessboard where every piece is a whole Noun. The kings have gold crowns, the queens have red ones, the rooks are sandcastles, the bishops are wizards, the knights are horses and the pawns are eggs. One gold egg and one gray egg have moved. It says: the board's set up. You're gold. You go first.",
+   "not_before": "2026-12-25T22:19:00Z",
+   "leave_out": [
+    "20745074",
+    "1247297987711094784"
+   ]
+  },
+  {
    "id": "tokyo-trailer-1225",
    "to": "2136577043202764816",
    "who": "ts41660730",
