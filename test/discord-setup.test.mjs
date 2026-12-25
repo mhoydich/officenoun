@@ -92,7 +92,7 @@ const run = (api, { guildId, log = () => {}, pictures, readPicture = async () =>
 test("the file has every room, role and command", () => {
   assert.deepEqual(rooms.map((r) => r.name), ["start-here", "rules", "front-desk", "the-machine", "what-everybody-made", "suggestions", "the quiet room", "any-language", "pets", "the-reading-room", "the-arcade", "el-segundo", "yoga", "the-channel", "wallets", "the-coin", "tezos-and-art"]);
   assert.deepEqual(config.roles.map((r) => r.name), ["front desk", "crew", "visitor"]);
-  assert.deepEqual(config.commands.map((c) => c.name), ["dice", "fortune", "rate", "mood", "kudos", "what-is-on", "desk", "clock-in"]);
+  assert.deepEqual(config.commands.map((c) => c.name), ["dice", "fortune", "rate", "mood", "kudos", "what-is-on", "desk", "clock-in", "wall", "glue"]);
   assert.equal(rooms.find((r) => r.name === "the quiet room").type, "voice");
 });
 
@@ -119,7 +119,7 @@ test("a second run changes nothing but the command upserts", async () => {
   await run(api);
   assert.equal(state.channels.length, config.categories.length + rooms.length);
   assert.equal(state.roles.length, 1 + 3);
-  assert.equal(state.commands.size, 8);
+  assert.equal(state.commands.size, 10);
   const rules = state.channels.find((c) => c.name === "rules");
   const everyone = rules.permission_overwrites.find((o) => o.id === "g");
   assert.ok(BigInt(everyone.deny) & (1n << 11n));

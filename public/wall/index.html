@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>The wall · Office Noun</title>
+<meta name="description" content="Pictures other people made that hang in the office. Every one links to the artist's own page.">
+<meta property="og:title" content="the wall">
+<meta property="og:description" content="pictures other people made that hang in the office. every one links to the artist's own page.">
+<meta property="og:url" content="https://officenoun.xyz/wall/">
+<meta property="og:image" content="https://officenoun.xyz/wall/card.jpg">
+<meta property="og:image:alt" content="An office wall with three framed pictures on it and three Nouns standing underneath.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="wall.css">
+</head>
+<body>
+<header><a href="/">office noun</a><a href="/links/">all the other links</a></header>
+<main>
+  <div class="top">
+    <h1>The wall</h1>
+    <p class="lead">Other people made these. The office collected them on Tezos, or somebody was kind and sent one.</p>
+    <p id="count" role="status" aria-live="polite"></p>
+  </div>
+  <ul id="wall"></ul>
+  <noscript><p>The pictures need JavaScript to hang themselves.</p></noscript>
+  <section class="how">
+    <h2>How a picture gets here</h2>
+    <ol>
+      <li>Somebody makes a picture and puts it up on Tezos, at their own price.</li>
+      <li>The office collects one, and the chain writes that down.</li>
+      <li>This page reads the chain and hangs it. Nobody has to find a hammer.</li>
+      <li>The office Discord hears about it, in the room called tezos-and-art.</li>
+    </ol>
+    <p>The artists keep their rights. The pictures load from <a href="https://objkt.com">objkt</a>, whole, and each one links to its own page there. If one’s yours and you’d rather it wasn’t up, or the name’s wrong, say so to <a href="https://x.com/officenoun">@officenoun</a> and we’ll fix it.</p>
+  </section>
+</main>
+<script type="module" src="wall.js"></script>
+</body>
+</html>

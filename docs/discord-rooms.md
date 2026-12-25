@@ -45,3 +45,17 @@ on the bot's page in Discord's developer portal, under **Bot**.
 
 Run **Tidy the rooms** with `ROOM/MESSAGE_ID`, a space between each. It's for scams, spam, and secret words somebody
 posted by mistake. Ordinary disagreement stays up.
+
+## what the chain says
+
+**Tell the rooms** runs every 15 minutes (`scripts/discord-chain.mjs`). It says something when:
+
+- a picture somebody else made reaches the office, and the office signed for it (`tezos-and-art`). What strangers send uninvited is left alone.
+- pictures the office made go to new homes (`tezos-and-art`, at most once every three hours)
+- somebody glues a strip on the paper chain (`what-everybody-made`)
+
+It never says who, never a wallet, never a price. It stores nothing: the small print under its last message says where it got to. `node scripts/discord-chain.mjs --dry --show` prints what it would say, without Discord.
+
+## the wall
+
+`public/wall/pieces.json` is the list the page starts from. Newer pieces the office signed for go up by themselves, read from the chain by the page. A gift needs a line here first, with `"gift": 1`. To take one down, remove its line and add it to `OURS_TOKENS` in `public/wall/chain.mjs`.
