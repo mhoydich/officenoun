@@ -31,6 +31,7 @@
   const padBtn = $("drum-pad");
   const leadEl = $("lead");
   const scoreRobotEl = $("score-robot");
+  const robotNoteEl = $("robot-note");
   const scorePeopleEl = $("score-people");
   const clockTimeEl = $("clock-time");
   const clockLabelEl = $("clock-label");
@@ -163,8 +164,58 @@
   // ---- official CC0 whole 32x32 Nouns sprite sheet (slot 0 = Robot Noun, slots 1..11 = crowd) ----
   const sheet = new Image();
   let sheetReady = false;
+  let backSheetIdle = null;
+  let backSheetClap = null;
+
+  // Dark flat silhouettes built directly from the real 32x32 CC0 Noun alpha mask
+  // so every Noun in the wide-screen front row is unmistakably whole, seen from behind.
+  function buildBackSheets() {
+    try {
+      const w = sheet.naturalWidth;
+      const h = sheet.naturalHeight;
+      if (!w || !h) return;
+      const src = document.createElement("canvas");
+      src.width = w;
+      src.height = h;
+      const sc = src.getContext("2d");
+      if (!sc) return;
+      sc.drawImage(sheet, 0, 0);
+      const data = sc.getImageData(0, 0, w, h).data;
+
+      function makeTone(bodyRgb, rimRgb) {
+        const out = document.createElement("canvas");
+        out.width = w;
+        out.height = h;
+        const oc = out.getContext("2d");
+        const img = oc.createImageData(w, h);
+        const od = img.data;
+        for (let y = 0; y < h; y++) {
+          for (let x = 0; x < w; x++) {
+            const idx = (y * w + x) * 4;
+            if (data[idx + 3] < 128) continue;
+            const aboveEmpty = y === 0 || data[((y - 1) * w + x) * 4 + 3] < 128;
+            const col = aboveEmpty ? rimRgb : bodyRgb;
+            od[idx] = col[0];
+            od[idx + 1] = col[1];
+            od[idx + 2] = col[2];
+            od[idx + 3] = 255;
+          }
+        }
+        oc.putImageData(img, 0, 0);
+        return out;
+      }
+
+      backSheetIdle = makeTone([19, 26, 44], [46, 58, 86]);
+      backSheetClap = makeTone([25, 32, 50], [92, 78, 56]);
+    } catch {
+      backSheetIdle = null;
+      backSheetClap = null;
+    }
+  }
+
   sheet.addEventListener("load", () => {
     sheetReady = true;
+    buildBackSheets();
     draw(nowSec());
   });
   sheet.src = "nouns.png";
@@ -210,6 +261,16 @@
   const CROWD_SLOTS = 8;
   const crowd = []; // { slot, nounIdx, born, lastHit, pulse, beats }
   let nextCrowdSlot = 0;
+
+  // wide-screen front row: five whole Nouns seen from behind; clap only for real people's hits
+  const FRONT_ROW = [
+    { x: 108, nounIdx: 2, phase: 0.00 }, // Cat
+    { x: 242, nounIdx: 1, phase: 0.27 }, // Mug
+    { x: 376, nounIdx: 10, phase: 0.54 }, // Rabbit
+    { x: 510, nounIdx: 4, phase: 0.16 }, // Fox
+    { x: 644, nounIdx: 8, phase: 0.43 }  // Duck
+  ];
+  let frontRowClapUntil = 0;
 
   // stage animation state
   const t0 = performance.now();
@@ -903,16 +964,18 @@
     // 6. SMALL IN THE DARK: other people hitting for us (whole 32x32 CC0 Nouns, 2x = 64x64, uncropped)
     if (crowd.length && sheetReady && sheet.naturalWidth) {
       const nSize = 64;
-      const margin = lay.narrow ? 18 : 44;
+      const wideCrowdX = [40, 174, 240, 308, 442, 576, 508, 712];
+      const margin = 18;
       const span = W - margin * 2 - nSize;
       for (const member of crowd) {
         const age = t - member.lastHit;
         const fade = age < 32 ? 1 : clamp(1 - (age - 32) / 14, 0, 1);
         if (fade <= 0) continue;
-        const frac = CROWD_SLOTS > 1 ? member.slot / (CROWD_SLOTS - 1) : 0.5;
-        const mx = Math.round(margin + frac * span);
+        const mx = lay.narrow
+          ? Math.round(margin + (CROWD_SLOTS > 1 ? member.slot / (CROWD_SLOTS - 1) : 0.5) * span)
+          : wideCrowdX[member.slot % wideCrowdX.length];
         const hop = still ? 0 : Math.round(member.pulse * -8);
-        const my = apronY + 22 + hop; // 358..422, completely inside H=430 (zero crop!)
+        const my = (lay.narrow ? apronY + 22 : apronY + 12) + hop; // completely inside H=430 (zero crop!)
 
         // subtle warm spill arc behind them in the dark when they hit
         if (member.pulse > 0.05) {
@@ -931,6 +994,53 @@
         c.restore();
       }
     }
+
+    // 7. WIDE-SCREEN FRONT ROW: five whole Nouns seen from behind in the dark below the stage floor.
+    // Left out on narrow phones so nothing gets in the way of two thumbs.
+    // They clap only when a real person's hit comes in, never for the robot.
+    if (!lay.narrow && sheetReady && sheet.naturalWidth) {
+      const nSize = 64;
+      const clapping = t < frontRowClapUntil;
+      const backSheet = clapping ? (backSheetClap || backSheetIdle) : backSheetIdle;
+      if (backSheet) {
+        for (const seat of FRONT_ROW) {
+          const cycle = still ? 0 : (t * 2.6 + seat.phase) % 1;
+          const together = clapping ? (still ? 1 : Math.pow(Math.max(0, cos(cycle * TAU)), 3)) : 0;
+          const bob = clapping && !still ? Math.round(together * -2) : 0;
+          const mx = seat.x;
+          const my = apronY + 28 + bob; // 364..428, 100% whole & uncropped inside H=430
+
+          c.imageSmoothingEnabled = false;
+          c.drawImage(backSheet, seat.nounIdx * 32, 0, 32, 32, mx, my, nSize, nSize);
+
+          if (clapping) {
+            const hx = mx + nSize / 2;
+            const hy = my - 4;
+            const gap = Math.round((1 - together) * 12);
+            // flat raised overhead silhouette hands with warm stage-light top edge, clear of ears/head
+            c.fillStyle = "#1b243b";
+            c.fillRect(hx - 9 - gap, hy - 5, 7, 9);
+            c.fillRect(hx + 2 + gap, hy - 5, 7, 9);
+            c.fillStyle = "#7a6646";
+            c.fillRect(hx - 9 - gap, hy - 5, 7, 2);
+            c.fillRect(hx + 2 + gap, hy - 5, 7, 2);
+
+            if (together > 0.62) {
+              c.strokeStyle = "#d8ac54";
+              c.lineWidth = 2;
+              c.beginPath();
+              c.moveTo(hx, hy - 8);
+              c.lineTo(hx, hy - 14);
+              c.moveTo(hx - 6, hy - 7);
+              c.lineTo(hx - 11, hy - 12);
+              c.moveTo(hx + 6, hy - 7);
+              c.lineTo(hx + 11, hy - 12);
+              c.stroke();
+            }
+          }
+        }
+      }
+    }
   }
 
   // ---- UI & text updates ----
@@ -942,6 +1052,22 @@
   function currentRobotDisplay() {
     if (displayedRobot !== null) return displayedRobot;
     return serverRobot;
+  }
+
+  function updateRobotNote() {
+    if (!robotNoteEl) return;
+    if (!online || robotClapping || !lastRobotAt) {
+      if (robotNoteEl.textContent !== "") robotNoteEl.textContent = "";
+      return;
+    }
+    const ageMs = CFG.now() - lastRobotAt;
+    if (ageMs < -15_000 || ageMs >= 60_000) {
+      if (robotNoteEl.textContent !== "") robotNoteEl.textContent = "";
+      return;
+    }
+    const sec = Math.max(0, Math.floor(ageMs / 1000));
+    const text = sec < 10 ? "Hit just now" : `Hit ${sec}s ago`;
+    if (robotNoteEl.textContent !== text) robotNoteEl.textContent = text;
   }
 
   function updateLeadAndScores(bumpPeople = false, bumpRobot = false) {
@@ -984,6 +1110,7 @@
   }
 
   function updateStatusLine() {
+    updateRobotNote();
     const r = currentRobotDisplay();
     const p = currentPeopleDisplay();
     const nowMs = CFG.now();
@@ -1004,7 +1131,8 @@
     }
     if (r !== null && p !== null && r > p) {
       const gap = (r - p).toLocaleString("en-US");
-      const ago = lastRobotAt ? ` · robot hit ${formatRelativeAgo(nowMs - lastRobotAt)}` : "";
+      const ageMs = lastRobotAt ? nowMs - lastRobotAt : Infinity;
+      const ago = lastRobotAt && ageMs >= 60_000 ? ` · robot hit ${formatRelativeAgo(ageMs)}` : "";
       statusEl.textContent = `${gap} behind the robot${ago}`;
       return;
     }
@@ -1064,6 +1192,8 @@
     peopleFloor = 0;
     pending = 0;
     inFlight = 0;
+    lastRobotAt = null;
+    frontRowClapUntil = 0;
     robotHitQueue = [];
     checkedPrevWeekFor = null;
     updateLeadAndScores();
@@ -1071,9 +1201,15 @@
     if (document.visibilityState === "visible") pollNow(true);
   }
 
+  // ---- front row applause (real people's hits only, never for the robot) ----
+  function triggerFrontRowClap() {
+    frontRowClapUntil = Math.max(frontRowClapUntil, nowSec() + 1.45);
+    startLoop();
+  }
+
   // ---- crowd in the dark ----
   const CROWD_SLOT_ORDER = [5, 7, 4, 6, 3, 2, 1, 0];
-  function spawnCrowdHit(nounSeed, beats) {
+  function spawnCrowdHit(nounSeed, beats, isFresh = true) {
     const t = nowSec();
     const nounIdx = 1 + (Math.abs(nounSeed) % 11); // slots 1..11 (whole CC0 Nouns)
     let member = crowd.find((m) => m.nounIdx === nounIdx);
@@ -1088,6 +1224,7 @@
       if (existing >= 0) crowd.splice(existing, 1);
       crowd.push({ slot, nounIdx, born: t, lastHit: t, pulse: 1, beats });
     }
+    if (isFresh) triggerFrontRowClap();
     playCrowdTap();
     updateStatusLine();
     startLoop();
@@ -1133,6 +1270,7 @@
     userFlashUntil = CFG.now() + 140;
     userRings.push({ x: sx, y: sy, p: 0, outer: false });
     if (!still) userRings.push({ x: d.cx, y: d.cy, p: 0, outer: true });
+    triggerFrontRowClap();
 
     // sound and jump happen right here on press!
     playUserDrum(panNorm, radialNorm);
@@ -1269,11 +1407,11 @@
       // Show any other people who hit for us in the last 45s on initial load, quietly in the dark
       const nowMs = CFG.now();
       for (const item of sorted) {
-        if (item.app === activeRobotApp && (!lastRobotAt || item.at > lastRobotAt)) {
+        if ((item.app === activeRobotApp || item.app === CFG.robotApp || item.kind === "agent") && (!lastRobotAt || item.at > lastRobotAt)) {
           lastRobotAt = item.at;
         }
         if (item.app === CFG.ourApp && nowMs - item.at <= 45_000 && !isOwnRecentFlush(item)) {
-          spawnCrowdHit(item.at + item.beats * 17, item.beats);
+          spawnCrowdHit(item.at + item.beats * 17, item.beats, nowMs - item.at <= 10_000);
         }
       }
       return 0;
@@ -1453,6 +1591,7 @@
     const needsMore =
       robotHitQueue.length > 0 ||
       (robotClapping && !still) ||
+      t < frontRowClapUntil ||
       userHit > 0 ||
       robotHit > 0 ||
       userRings.length > 0 ||
