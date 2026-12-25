@@ -414,6 +414,17 @@
   "short": "there's a horse track now, and it doesn't close. there's a race every five minutes, everybody sees the same one, and nobody knows who's got it until the bell. officenoun.xyz/track",
   "picture": "https://officenoun.xyz/track/card.jpg",
   "alt": "Six pixel horses walking past a striped grandstand at sunset, with a whole Noun standing up on the back of each one and a few dozen more in the stand.",
-  "link": "https://officenoun.xyz/track/"
+  "link": "https://officenoun.xyz/track/",
+  "copies": {
+   "chain": {
+    "tx": "a9a0e3338473467129568ee3b6145e3f35a6a57649c717b7fd2290a96c0ada7d",
+    "at": "2026-12-25T01:24:57.180Z",
+    "block": 22866
+   },
+   "shortwave": {
+    "id": "8201838078140-9a5da8bd-25dd-4054-9319-8708d5e0905f",
+    "at": "2026-12-25T01:25:22.098Z"
+   }
+  }
  }
 ]
