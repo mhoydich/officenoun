@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Spotted · Office Noun</title>
+<meta name="description" content="Print a Noun, put it up somewhere, and see who walks past. Every sheet has its own number and its own Noun.">
+<meta property="og:title" content="spotted">
+<meta property="og:description" content="print a noun, put it up somewhere, and see who walks past.">
+<meta property="og:url" content="https://officenoun.xyz/spotted/">
+<meta property="og:image" content="https://officenoun.xyz/spotted/card.jpg">
+<meta property="og:image:alt" content="A yellow poster of a Noun taped to a brick wall. It says: at work.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="spotted.css">
+</head>
+<body>
+<header class="screen"><a href="/">office noun</a><a href="/links/">all the other links</a></header>
+<main class="screen">
+  <section id="found" hidden aria-labelledby="fh">
+    <canvas id="them" width="32" height="32" role="img" aria-label=""></canvas>
+    <div>
+      <h1 id="fh"></h1>
+      <p class="lead" id="fp">Somebody printed this one and put it up. Where did you see it?</p>
+      <form id="spot" autocomplete="off">
+        <label for="place">Where</label>
+        <input id="place" name="place" maxlength="80" required placeholder="a cafe in lisbon">
+        <p class="fine">A town or a kind of place is plenty. No addresses.</p>
+        <label for="name">Your name (you don’t have to)</label>
+        <input id="name" name="name" maxlength="48" placeholder="a name">
+        <button type="submit">Spotted</button>
+        <p id="said" role="status" aria-live="polite"></p>
+      </form>
+      <ol id="this"></ol>
+    </div>
+  </section>
+
+  <section class="top">
+    <h2 class="big" id="t">Spotted</h2>
+    <p class="lead">Print a Noun, put it up somewhere, and see who walks past.</p>
+    <p>Every sheet gets its own number, and the number picks the Noun. When somebody scans it they can say where they saw it, and it turns up down here.</p>
+    <ul class="kinds">
+      <li><button type="button" data-kind="poster"><canvas width="170" height="220"></canvas><b>A poster</b><span>one big Noun, at work</span></button></li>
+      <li><button type="button" data-kind="tabs"><canvas width="170" height="220"></canvas><b>Tear-offs</b><span>eight little tabs. take one</span></button></li>
+      <li><button type="button" data-kind="cards"><canvas width="170" height="220"></canvas><b>Eight cards</b><span>leave them in books</span></button></li>
+    </ul>
+    <p id="printing" role="status" aria-live="polite"></p>
+    <p class="fine">Only put it up where you’re allowed to: your window, your fridge, a noticeboard, a shop that said yes. It prints on Letter or A4. Black and white’s fine.</p>
+  </section>
+
+  <section class="seen" aria-labelledby="s">
+    <h2 id="s">Where they’ve been seen</h2>
+    <p id="count">Having a look.</p>
+    <ol id="latest"></ol>
+    <noscript><p>The numbers and the list need JavaScript.</p></noscript>
+  </section>
+
+  <section class="how">
+    <h2>What it knows</h2>
+    <p>The number on the sheet, when it was printed, and whatever people type. It doesn’t ask your phone where you are, there’s no account, and there’s nothing to win. Everybody can see the list, so don’t put anything in it you wouldn’t put on a wall.</p>
+    <p>If one isn’t nice, press it and tell us. Nouns are CC0, and so’s this. Not affiliated with Nouns DAO.</p>
+  </section>
+</main>
+<div id="sheet" aria-hidden="true"></div>
+<script src="../office-traits.js" defer></script>
+<script src="../office-noun.js" defer></script>
+<script src="qr.js" defer></script>
+<script src="spotted.js" defer></script>
+</body>
+</html>

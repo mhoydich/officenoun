@@ -53,6 +53,7 @@ posted by mistake. Ordinary disagreement stays up.
 - a picture somebody else made reaches the office, and the office signed for it (`tezos-and-art`). What strangers send uninvited is left alone.
 - pictures the office made go to new homes (`tezos-and-art`, at most once every three hours)
 - somebody glues a strip on the paper chain (`what-everybody-made`)
+- somebody says where they saw a printed sheet, from `/spotted/` (`what-everybody-made`)
 
 It never says who, never a wallet, never a price. It stores nothing: the small print under its last message says where it got to. `node scripts/discord-chain.mjs --dry --show` prints what it would say, without Discord.
 

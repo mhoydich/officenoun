@@ -10,7 +10,7 @@ const SOMEBODY = `tz1${"B".repeat(33)}`;
 const row = (t, extra = {}) => ({ last_incremented_at: "2026-12-25T19:00:00Z", token: { name: `piece ${t}`, fa_contract: ART, token_id: String(t), creators: [{ creator_address: SOMEBODY, holder: { alias: "a painter" } }], ...extra } });
 const home = (id, extra = {}) => ({ id, from: { address: OFFICE[0] }, to: { address: SOMEBODY }, amount: "1", token: { contract: { address: MADE_HERE[1] }, tokenId: "7", metadata: { name: "The Stapler" } }, ...extra });
 
-function world({ rows = [], signer = OFFICE[0], moves = [], strips = [], down = [] } = {}) {
+function world({ rows = [], signer = OFFICE[0], moves = [], strips = [], latest = [], down = [] } = {}) {
   const asked = [];
   const fetcher = async (url) => {
     asked.push(url);
@@ -20,6 +20,7 @@ function world({ rows = [], signer = OFFICE[0], moves = [], strips = [], down = 
     else if (url.includes("operations/transactions")) body = [{ initiator: { address: signer } }];
     else if (url.includes("token.contract.in=")) body = moves;
     else if (url.includes("tokens/transfers")) body = [{ transactionId: 1 }];
+    else if (url.endsWith("/spotted")) body = { latest };
     else body = { strips };
     return { ok: true, json: async () => body };
   };
@@ -99,6 +100,13 @@ test("the paper chain: only new strips, and hidden ones stay hidden", async () =
   const text = out[0].body.embeds[0].description;
   assert.match(text, /^3\. everyone see \(link\)\nbo$/);
   assert.equal(out[0].body.embeds[0].footer.text, "paper 3");
+});
+
+test("a sighting is said once, by number and place", async () => {
+  const latest = [[5, 12, now / 1000 - 60, "a cafe in lisbon", "ann"], [4, 3, now / 1000 - 90, "lima", ""]];
+  const { out } = await news({ ...world({ latest }), now, listed: new Set(), said: { ...quiet(), spotted: { n: 4, at: 0 } } });
+  assert.equal(out[0].body.embeds[0].description, "no. 12: a cafe in lisbon\nseen by ann");
+  assert.equal(out[0].body.embeds[0].footer.text, "spotted 5");
 });
 
 test("one place being down doesn't stop the others", async () => {
