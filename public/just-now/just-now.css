@@ -281,6 +281,17 @@ input[aria-invalid="true"] { border-color: #ff5f3f; background: #fff0ec; }
 }
 .told:empty { display: none; }
 .told.ok { color: #79d3bd; }
+.told-plane {
+  display: block;
+  margin-top: 4px;
+  font-weight: 500;
+  color: #ffeecb;
+}
+.told-plane a {
+  color: #ffb81f;
+  font-weight: 700;
+  text-underline-offset: 3px;
+}
 
 .btn-primary {
   font: 700 18px/1.2 Jost, Futura, system-ui, sans-serif;

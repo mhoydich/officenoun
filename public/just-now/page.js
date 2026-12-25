@@ -352,9 +352,19 @@ function enterCareful() {
   $("careful").focus({ preventScroll: true });
 }
 
-function showTold(text, isOk = false) {
+function showTold(text, isOk = false, showPlane = false) {
   const el = $("told");
   el.textContent = text;
+  if (showPlane) {
+    const note = document.createElement("span");
+    note.className = "told-plane";
+    note.append("look up. in a minute or two it's on the plane at ");
+    const link = document.createElement("a");
+    link.href = "../ducks/";
+    link.textContent = "officenoun.xyz/ducks";
+    note.append(link);
+    el.append(note);
+  }
   el.classList.toggle("ok", isOk);
 }
 
@@ -447,13 +457,17 @@ async function handleSubmit(e) {
     updateUrl(viewDay, finalStitch.id, true);
   }
 
+  const onPlane = postedOk && [...c.words].length <= 34;
   showTold(
     postedOk
       ? "stitched into today's cloth."
       : "stitched on your cloth here. the loom didn't answer right now.",
-    true
+    true,
+    onPlane
   );
-  $("say").textContent = postedOk ? "stitched into today's cloth." : "stitched locally.";
+  $("say").textContent = postedOk
+    ? (onPlane ? "stitched into today's cloth. look up. in a minute or two it's on the plane at officenoun.xyz/ducks" : "stitched into today's cloth.")
+    : "stitched locally.";
   submitting = false;
   $("stitch-btn").disabled = false;
   dirty = true;

@@ -278,19 +278,21 @@
   }
 
   // Banner message: "get your ducks in a row", alternating with "merry christmas" Dec 24-26
-  // and "happy new year" Dec 31-Jan 2.
+  // and "happy new year" Dec 31-Jan 2. Alternates across even minutes too so holiday greetings
+  // still fly when odd minutes carry the newest #just-now stitch.
   function bannerTextAt(ms, minuteIndex) {
     const d = new Date(ms);
     const mo = d.getMonth();
     const day = d.getDate();
-    const even = ((minuteIndex % 2) + 2) % 2 === 0;
-    if (mo === 11 && day >= 24 && day <= 26) {
-      return even ? "get your ducks in a row" : "merry christmas";
-    }
-    if ((mo === 11 && day === 31) || (mo === 0 && day <= 2)) {
-      return even ? "get your ducks in a row" : "happy new year";
-    }
-    return "get your ducks in a row";
+    const holiday =
+      mo === 11 && day >= 24 && day <= 26 ? "merry christmas"
+        : (mo === 11 && day === 31) || (mo === 0 && day <= 2) ? "happy new year"
+        : null;
+    if (!holiday) return "get your ducks in a row";
+    const isEven = (((minuteIndex % 2) + 2) % 2) === 0;
+    const pairEven = (((Math.floor(minuteIndex / 2) % 2) + 2) % 2) === 0;
+    if (isEven) return pairEven ? "get your ducks in a row" : holiday;
+    return pairEven ? holiday : "get your ducks in a row";
   }
 
   // Act 1 (:00 - :26): Mother duck (224px) + 5 ducklings (128px), generously spaced so nobody bumps!
@@ -814,18 +816,23 @@
   }
 
   // ---- Banner Plane (flies right -> left high in the sky while the ducks walk!) ---------------------
-  function drawBannerPlane(ctx, ms, t, minuteIndex, phone, of, width, height, m, light) {
-    if (t < 1.2 || t > 25.0) return;
+  function drawBannerPlane(ctx, ms, t, minuteIndex, phone, of, width, height, m, light, customBanner) {
+    if (t < 1.0 || t > 25.6) return;
     const k = m.k;
     const groundY = height - m.groundFromBottom;
     const horizonY = groundY - m.horizonOffset;
     const planeY = Math.max(44 * k, horizonY - m.planeAlt);
     const toX = (u) => (u - (phone - 1)) * width;
 
-    const text = bannerTextAt(ms, minuteIndex).toUpperCase();
+    const rawText = typeof customBanner === "string" && customBanner.trim()
+      ? customBanner.trim()
+      : bannerTextAt(ms, minuteIndex);
+    const chars = Array.from(rawText.toUpperCase());
+    if (!chars.length) return;
+
     const charStepPx = 28 * k;          // Crisp generous uppercase tracking
     const padPx = 28 * k;
-    const bannerLenPx = text.length * charStepPx + padPx * 2 + 18 * k; // includes swallowtail notch
+    const bannerLenPx = chars.length * charStepPx + padPx * 2 + 18 * k; // grows to fit any stitch, same height
     const ropeLenPx = 56 * k;
     const planeLenPx = 104 * k;
 
@@ -833,10 +840,10 @@
     const ropeLenU = ropeLenPx / REF_W;
     const planeLenU = planeLenPx / REF_W;
 
-    // Flies right -> left cleanly from off right edge until banner tail exits off left edge!
+    // Flies right -> left from off right edge until banner tail clears the left phone well before :26!
     const startU = of + 0.35;
     const endU = -(planeLenU + ropeLenU + bannerLenU + 0.22);
-    const p = (t - 1.5) / 22.8;
+    const p = (t - 1.2) / 24.0; // t = 1.2 -> 25.2 (banner tail clears left edge by 25.2s < :26)
     if (p < -0.02 || p > 1.02) return;
 
     const noseU = lerp(startU, endU, p);
@@ -868,7 +875,7 @@
     ctx.stroke();
 
     // 2. Waving flat midcentury cloth banner (sampled in world u so seams match 100%!)
-    const segs = 48;
+    const segs = Math.max(48, chars.length * 2);
     const topPts = [];
     const botPts = [];
     for (let i = 0; i <= segs; i++) {
@@ -891,7 +898,7 @@
     ctx.closePath();
     ctx.fill();
 
-    // Flat midcentury red & navy top/bottom trim stripes along the cloth wave
+    // Flat midcentury red top/bottom trim stripes along the cloth wave
     const drawTrim = (offsetY, col, lw) => {
       ctx.strokeStyle = col;
       ctx.lineWidth = lw;
@@ -912,7 +919,7 @@
     ctx.fillStyle = "#13204d";
     ctx.fillRect(Math.round(bx0 - 2 * k), Math.round(by0 - halfH - 2 * k), Math.max(3, Math.round(4 * k)), Math.round(bannerH + 4 * k));
 
-    // 3. Big crisp readable letters anchored individually in world u (so every letter crosses gaps seamlessly!)
+    // 3. Big crisp plain-text letters on canvas, anchored individually in world u
     const fontPx = Math.round(31 * k);
     ctx.font = `700 ${fontPx}px Jost, Futura, "Avenir Next", sans-serif`;
     ctx.textAlign = "center";
@@ -921,8 +928,8 @@
     const stepU = charStepPx / REF_W;
     const firstCharU = bannerStartU + (padPx + charStepPx * 0.5) / REF_W;
 
-    for (let i = 0; i < text.length; i++) {
-      const ch = text[i];
+    for (let i = 0; i < chars.length; i++) {
+      const ch = chars[i];
       if (ch === " ") continue;
       const cu = firstCharU + i * stepU;
       const cx = toX(cu);
@@ -1554,6 +1561,7 @@
     const w = Math.max(1, width);
     const h = Math.max(1, height);
     const still = !!(opts && opts.still);
+    const customBanner = opts && typeof opts.banner === "string" && opts.banner.trim() ? opts.banner.trim() : null;
     const m = metricsFor(h);
 
     const ny = newYearState(ms);
@@ -1593,7 +1601,7 @@
 
     // Act 1 (:00 - :26): Banner plane high in the sky (right -> left) + Ducks on sidewalk (left -> right)
     if (t < 26.2) {
-      drawBannerPlane(ctx, ms, t, minuteIndex, p, n, w, h, m, light);
+      drawBannerPlane(ctx, ms, t, minuteIndex, p, n, w, h, m, light, customBanner);
 
       const ducks = ducksAt(t, minuteIndex, n);
       for (let i = ducks.length - 1; i >= 0; i--) {

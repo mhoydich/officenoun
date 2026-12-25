@@ -696,9 +696,28 @@
     stageCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
 
+  // ---- #just-now SKY BANNER FEED (optional ES module news.js) ---------------------------------------
+  let newsFeed = null;
+  function bindNewsFeed() {
+    if (newsFeed || !window.DUCKS_NEWS) return;
+    newsFeed = window.DUCKS_NEWS.createNewsFeed({
+      nowFn: showMs,
+      onUpdate: () => {
+        if (running) paintStage();
+        else paintSolo();
+      }
+    });
+  }
+  window.addEventListener("ducks:news-ready", bindNewsFeed);
+
+  function bannerFor(ms) {
+    return newsFeed ? newsFeed.getBanner(ms) : null;
+  }
+
   function paintStage() {
     if (!running) return;
-    window.draw(stageCtx, showMs(), state.phone, state.of, stageW, stageH, { still });
+    const ms = showMs();
+    window.draw(stageCtx, ms, state.phone, state.of, stageW, stageH, { still, banner: bannerFor(ms) });
   }
 
   // Solo preview renders three real miniature phones (virtual 390x680 CSS px each) side by side
@@ -707,12 +726,13 @@
   function paintSolo() {
     if (running) return;
     const ms = showMs();
+    const banner = bannerFor(ms);
     for (let i = 0; i < 3; i++) {
       const c = soloCanvases[i];
       const ctx = soloCtxs[i];
       const scale = c.width / SOLO_VIRTUAL_W;
       ctx.setTransform(scale, 0, 0, c.height / SOLO_VIRTUAL_H, 0, 0);
-      window.draw(ctx, ms, i + 1, 3, SOLO_VIRTUAL_W, SOLO_VIRTUAL_H, { still });
+      window.draw(ctx, ms, i + 1, 3, SOLO_VIRTUAL_W, SOLO_VIRTUAL_H, { still, banner });
     }
   }
 
@@ -851,6 +871,7 @@
   setInterval(scheduleAudio, 55);
   requestAnimationFrame(loop);
   syncClock();
+  bindNewsFeed();
 
   // Offline support once loaded
   if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
