@@ -3,9 +3,10 @@
 
 import { heavy } from "../fire/careful.js";
 import { check as fireCheck, SAY as FIRE_SAY, tidy, MAX } from "../fire/rules.js";
+import { ad, unkind } from "./kind-words.js";
 import { pacificParts, skyNow } from "./sky.js";
 
-export { heavy, tidy, MAX };
+export { heavy, tidy, MAX, ad, unkind };
 
 export const HOME = "https://officenoun.xyz/just-now/";
 export const ROOM = "#just-now";
@@ -20,6 +21,7 @@ export const SAY = {
   person: FIRE_SAY.person,
   private: FIRE_SAY.private,
   coin: "no coins or wallets on the cloth.",
+  ad: "that sounds like an ad. what just happened, though?",
   other: FIRE_SAY.other,
   long: "sixty letters or fewer. the stitch is only so big.",
   name: "that name's too long. twenty-four letters."
@@ -40,12 +42,20 @@ export const FIRST_STITCH = Object.freeze({
   pinned: true
 });
 
-/** Exact same safety check as public/fire: careful.js comes before everything else. */
+/** Order: heavy first, then the fire's check, then ad, then unkind — on both words and name. */
 export function check(wordsRaw, nameRaw = "") {
   if (heavy(wordsRaw) || heavy(nameRaw)) {
     return { words: tidy(wordsRaw), name: tidy(nameRaw), why: "heavy" };
   }
-  return fireCheck(wordsRaw, nameRaw);
+  const c = fireCheck(wordsRaw, nameRaw);
+  if (c.why) return c;
+  if (ad(wordsRaw) || ad(nameRaw)) {
+    return { words: c.words, name: c.name, why: "ad" };
+  }
+  if (unkind(wordsRaw) || unkind(nameRaw)) {
+    return { words: c.words, name: c.name, why: "other" };
+  }
+  return c;
 }
 
 /** The note sent to #just-now on the Loom. */
