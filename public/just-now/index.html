@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Just now · Office Noun</title>
+<meta name="description" content="One small thing that just happened where you are, stitched into one cloth for the whole day.">
+<link rel="canonical" href="https://officenoun.xyz/just-now/">
+<meta property="og:title" content="just now.">
+<meta property="og:description" content="one small thing that just happened where you are, stitched into one cloth for the whole day.">
+<meta property="og:url" content="https://officenoun.xyz/just-now/">
+<meta property="og:image" content="https://officenoun.xyz/just-now/card.jpg">
+<meta property="og:image:alt" content="A woven cloth hanging down the front of a building, striped with the day's sky from midnight to morning, with two pixel Nouns weaving on a wooden platform and a small stitched bird.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#101a45">
+<link rel="stylesheet" href="just-now.css">
+<script>document.documentElement.className = "js";</script>
+<script src="cloth.js" defer></script>
+<script src="../track/horses.js" defer></script>
+<script src="../track/race.js" defer></script>
+<script type="module" src="page.js"></script>
+</head>
+<body data-state="idle">
+<header class="top">
+  <a href="/" class="brand">office noun</a>
+  <div class="top-actions">
+    <button type="button" id="today-btn" class="pill" hidden>back to today</button>
+    <button type="button" id="hear" class="pill" aria-pressed="false">hear the day</button>
+  </div>
+</header>
+
+<main id="app">
+  <section class="stage" aria-label="today's cloth">
+    <div class="loom-wrap">
+      <canvas id="cloth" tabindex="0" role="img" aria-label="Today's woven cloth, from midnight to now in El Segundo, with two weavers on a wooden platform. Tap any stitch or use the arrow keys to read it."></canvas>
+    </div>
+    <p id="play-note" class="play-note" role="status" aria-live="polite" hidden></p>
+    <noscript>
+      <div class="nojs">
+        <p><strong>just now.</strong></p>
+        <p>one small thing that just happened where you are, stitched into one cloth for the whole day.</p>
+        <p>the cloth needs javascript to weave. december 25, 11:00 am: "i just heard a beautiful bird", from somebody.</p>
+      </div>
+    </noscript>
+  </section>
+
+  <section id="detail" class="card detail" aria-label="selected stitch" hidden>
+    <div class="detail-head">
+      <p id="d-meta" class="meta"></p>
+      <div class="detail-nav">
+        <button type="button" id="d-prev" class="icon-btn" aria-label="previous stitch">&#8249;</button>
+        <button type="button" id="d-next" class="icon-btn" aria-label="next stitch">&#8250;</button>
+        <button type="button" id="d-close" class="icon-btn" aria-label="close stitch">&times;</button>
+      </div>
+    </div>
+    <p id="d-words" class="d-words"></p>
+    <p id="d-same" class="d-same" hidden></p>
+    <div class="detail-actions">
+      <button type="button" id="d-share" class="btn-secondary">share picture</button>
+      <button type="button" id="d-copy" class="btn-secondary">copy link</button>
+    </div>
+    <p id="d-status" class="status-inline" role="status" aria-live="polite"></p>
+  </section>
+
+  <section id="panel" class="card panel" aria-label="add a stitch">
+    <form id="f" novalidate>
+      <h1><label for="words">what just happened where you are?</label></h1>
+      <p id="past-note" class="past-note" hidden>you're looking at a folded day. stitching adds to today's cloth.</p>
+      <div class="fields">
+        <input id="words" name="words" autocomplete="off" placeholder="i just heard a beautiful bird" enterkeyhint="go" aria-describedby="told">
+        <input id="name" name="name" autocomplete="nickname" spellcheck="false" aria-label="a name, if you like" placeholder="a name, if you like" aria-describedby="told">
+      </div>
+      <p id="told" class="told" role="status" aria-live="polite"></p>
+      <button type="submit" id="stitch-btn" class="btn-primary">stitch it in</button>
+      <p class="fine">public, in the #just-now room. sixty letters, first names only. no cookies, no tracking, no coin.</p>
+    </form>
+
+    <section id="careful" tabindex="-1" aria-label="we're not going to stitch that one">
+      <p>we're not going to stitch that one.</p>
+      <p>if today's been that heavy, please tell somebody today. in the us you can <a href="tel:988">call</a> or <a href="sms:988">text 988</a>, any time. everywhere else, <a href="https://findahelpline.com" rel="noopener">findahelpline.com</a> has the number near you.</p>
+      <button type="button" id="back">back to the cloth</button>
+    </section>
+  </section>
+
+  <section class="shelf-section" aria-labelledby="shelf-title">
+    <div class="shelf-head">
+      <h2 id="shelf-title">the last seven days</h2>
+      <p id="shelf-count" class="shelf-sub"></p>
+    </div>
+    <div id="shelf" class="shelf" role="list"></div>
+    <div class="shelf-ledge" aria-hidden="true"></div>
+  </section>
+
+  <footer class="foot">
+    <p>cut down at midnight pacific. nouns are cc0, and so's this. <a href="/links/">all the other links</a></p>
+  </footer>
+</main>
+<p id="say" class="unseen" role="status" aria-live="polite"></p>
+</body>
+</html>
