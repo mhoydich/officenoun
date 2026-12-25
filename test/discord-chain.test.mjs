@@ -29,7 +29,7 @@ function world({ rows = [], signer = OFFICE[0], moves = [], strips = [], latest 
 const quiet = () => ({ wall: new Set(), moved: null, paper: null });
 
 test("a picture the office signed for gets said, whole and with its maker", async () => {
-  const { out } = await news({ ...world({ rows: [row(1)] }), now, listed: new Set(), said: quiet() });
+  const { out } = await news({ ...world({ rows: [row(1)] }), now, listed: new Map(), said: quiet() });
   assert.equal(out.length, 1);
   const embed = out[0].body.embeds[0];
   assert.equal(embed.description, "piece 1\nby a painter");
@@ -38,15 +38,17 @@ test("a picture the office signed for gets said, whole and with its maker", asyn
 });
 
 test("something a stranger sent is left alone", async () => {
-  const { out } = await news({ ...world({ rows: [row(1)], signer: SOMEBODY }), now, listed: new Set(), said: quiet() });
+  const { out } = await news({ ...world({ rows: [row(1)], signer: SOMEBODY }), now, listed: new Map(), said: quiet() });
   assert.deepEqual(out, []);
 });
 
-test("a picture is said once, and not if the page already has it", async () => {
+test("a picture is said once, and it uses our own copy and the name on the wall if there is one", async () => {
   const p = pieceOf(row(1));
   const w = world({ rows: [row(1)] });
-  assert.deepEqual((await news({ ...w, now, listed: new Set(), said: { ...quiet(), wall: new Set([wallFoot(p)]) } })).out, []);
-  assert.deepEqual((await news({ ...w, now, listed: new Set([keyOf(p)]), said: quiet() })).out, []);
+  assert.deepEqual((await news({ ...w, now, listed: new Map(), said: { ...quiet(), wall: new Set([wallFoot(p)]) } })).out, []);
+  const { out } = await news({ ...w, now, listed: new Map([[keyOf(p), { ...p, by: "somebody we know", pic: "a.webp" }]]), said: quiet() });
+  assert.equal(out[0].body.embeds[0].description, "piece 1\nby somebody we know");
+  assert.equal(out[0].body.embeds[0].image.url, "https://officenoun.xyz/wall/art/a.webp");
 });
 
 test("a dozen at once is two messages, and each one is remembered", async () => {
@@ -88,15 +90,15 @@ test("new homes says titles and numbers, and nobody's wallet", () => {
 test("it waits three hours between new homes, then carries on from where it was", async () => {
   const w = world({ moves: [home(12)] });
   const said = (hours) => ({ ...quiet(), moved: { n: 11, at: now - hours * 3600e3 } });
-  assert.deepEqual((await news({ ...w, now, listed: new Set(), said: said(1) })).out, []);
-  assert.equal((await news({ ...w, now, listed: new Set(), said: said(4) })).out[0].body.embeds[0].footer.text, "moved 12");
+  assert.deepEqual((await news({ ...w, now, listed: new Map(), said: said(1) })).out, []);
+  assert.equal((await news({ ...w, now, listed: new Map(), said: said(4) })).out[0].body.embeds[0].footer.text, "moved 12");
   assert.ok(w.asked.some((u) => u.includes("id.gt=11")));
 });
 
 test("the paper chain: only new strips, and hidden ones stay hidden", async () => {
   const at = now / 1000 - 60;
   const strips = [[0, at, "the office", "first"], [1, at, "ann", "one"], [2, at, "", "", "f", 1], [3, at, "bo", "@everyone see http://x.example"]];
-  const { out } = await news({ ...world({ strips }), now, listed: new Set(), said: { ...quiet(), paper: { n: 1, at: 0 } } });
+  const { out } = await news({ ...world({ strips }), now, listed: new Map(), said: { ...quiet(), paper: { n: 1, at: 0 } } });
   const text = out[0].body.embeds[0].description;
   assert.match(text, /^3\. everyone see \(link\)\nbo$/);
   assert.equal(out[0].body.embeds[0].footer.text, "paper 3");
@@ -104,13 +106,13 @@ test("the paper chain: only new strips, and hidden ones stay hidden", async () =
 
 test("a sighting is said once, by number and place", async () => {
   const latest = [[5, 12, now / 1000 - 60, "a cafe in lisbon", "ann"], [4, 3, now / 1000 - 90, "lima", ""]];
-  const { out } = await news({ ...world({ latest }), now, listed: new Set(), said: { ...quiet(), spotted: { n: 4, at: 0 } } });
+  const { out } = await news({ ...world({ latest }), now, listed: new Map(), said: { ...quiet(), spotted: { n: 4, at: 0 } } });
   assert.equal(out[0].body.embeds[0].description, "no. 12: a cafe in lisbon\nseen by ann");
   assert.equal(out[0].body.embeds[0].footer.text, "spotted 5");
 });
 
 test("one place being down doesn't stop the others", async () => {
-  const { out, trouble } = await news({ ...world({ moves: [home(1)], down: ["objkt", "paper-chain"] }), now, listed: new Set(), said: quiet() });
+  const { out, trouble } = await news({ ...world({ moves: [home(1)], down: ["objkt", "paper-chain"] }), now, listed: new Map(), said: quiet() });
   assert.equal(out.length, 1);
   assert.deepEqual(trouble, ["the wall", "the paper chain"]);
 });
