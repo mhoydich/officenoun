@@ -22,7 +22,8 @@ const KNOWN = {
 const ADDRESS = /^KT1[1-9A-HJ-NP-Za-km-z]{33}$/;
 
 export const picture = (c, t) => `https://assets.objkt.media/file/assets-003/${c}/${t}/thumb400`;
-export const link = (c, t) => `https://objkt.com/tokens/${c}/${t}`;
+// a piece from Solana is written down by hand, with "solana" where the contract goes
+export const link = (c, t) => c === "solana" ? `https://mallow.art/artwork/${t}` : `https://objkt.com/tokens/${c}/${t}`;
 export const keyOf = (p) => `${p.c}/${p.t}`;
 
 const plain = (s, max) => {

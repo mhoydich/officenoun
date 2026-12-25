@@ -149,7 +149,8 @@ test("the wall's list is in order: every piece is a picture by somebody else, on
   const { pieces } = JSON.parse(await readFile(new URL("../public/wall/pieces.json", import.meta.url), "utf8"));
   assert.equal(new Set(pieces.map(keyOf)).size, pieces.length);
   for (const p of pieces) {
-    assert.ok(pieceOf({ last_incremented_at: p.at, token: { name: p.name, fa_contract: p.c, token_id: p.t, creators: [] } }), p.name);
+    if (p.c === "solana") assert.match(p.t, /^[1-9A-HJ-NP-Za-km-z]{32,44}$/, p.name);
+    else assert.ok(pieceOf({ last_incremented_at: p.at, token: { name: p.name, fa_contract: p.c, token_id: p.t, creators: [] } }), p.name);
     assert.match(p.at, /^\d{4}-\d\d-\d\d$/);
   }
   assert.deepEqual(pieces.map((p) => p.at), pieces.map((p) => p.at).sort().reverse());
