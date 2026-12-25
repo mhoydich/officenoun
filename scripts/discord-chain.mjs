@@ -55,7 +55,7 @@ export function wallMessage(p) {
     {
       title: "there's a new picture up",
       description: `${say(p.name)}\n${p.by ? `by ${say(p.by, 60)}` : "there's no name on the wallet"}`,
-      image: { url: picture(p.c, p.t) }
+      image: { url: p.pic ? `https://officenoun.xyz/wall/art/${p.pic}` : picture(p.c, p.t) }
     },
     wallFoot(p),
     [{ type: 1, components: [{ type: 2, style: 5, label: "the picture", url: link(p.c, p.t) }, { type: 2, style: 5, label: "the wall", url: "https://officenoun.xyz/wall/" }] }]
@@ -138,13 +138,13 @@ async function json(fetcher, url) {
   return res.json();
 }
 
-/** What's happened, given what the rooms already say. `said` is { wall:Set, moved, paper }. */
+/** What's happened, given what the rooms already say. `listed` is the wall's own list, for the names and pictures we have. `said` is { wall:Set, moved, paper }. */
 export async function news({ fetcher, now, listed, said }) {
   const out = [];
   const trouble = [];
   try {
     const since = new Date(now - 2 * DAY).toISOString();
-    const fresh = (await arrivals(fetcher, since)).filter((p) => !listed.has(keyOf(p)) && !said.wall.has(wallFoot(p)));
+    const fresh = (await arrivals(fetcher, since)).map((p) => ({ ...p, ...listed.get(keyOf(p)) })).filter((p) => !said.wall.has(wallFoot(p)));
     const ours = [];
     for (const p of fresh.reverse()) {
       if (ours.length === PIECES_A_RUN) break;
@@ -184,7 +184,7 @@ export async function news({ fetcher, now, listed, said }) {
   return { out, trouble };
 }
 
-const listed = async () => new Set(JSON.parse(await readFile(path.join(root, "public/wall/pieces.json"), "utf8")).pieces.map(keyOf));
+const listed = async () => new Map(JSON.parse(await readFile(path.join(root, "public/wall/pieces.json"), "utf8")).pieces.map((p) => [keyOf(p), p]));
 
 export async function tell({ api, guildId, fetcher = fetch, now = Date.now(), log = console.log, sleep = (ms) => new Promise((r) => setTimeout(r, ms)) }) {
   const me = await api("GET", "/users/@me");
