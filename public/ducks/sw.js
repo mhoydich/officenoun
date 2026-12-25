@@ -1,5 +1,5 @@
 // Keeps Ducks in a Row working offline once loaded. Skips HEAD clock probes so server sync stays fresh.
-const CACHE = "ducks-v3";
+const CACHE = "ducks-v4";
 const ASSETS = [
   "./",
   "./index.html",
@@ -13,6 +13,7 @@ const ASSETS = [
   "../track/horses.js",
   "../just-now/rules.js",
   "../just-now/kind-words.js",
+  "../just-now/last-rules.js",
   "../just-now/sky.js",
   "../fire/rules.js",
   "../fire/careful.js",
