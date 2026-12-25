@@ -180,7 +180,7 @@ h1 {
 .scoreboard {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-  align-items: end;
+  align-items: start;
   gap: 8px 12px;
   padding: 14px 18px 12px;
   background: #060912;
@@ -239,9 +239,25 @@ h1 {
   transform: scale(1.06);
 }
 
+.robot-note {
+  display: block;
+  margin-top: 4px;
+  min-height: 1.2em;
+  font-size: 12.5px;
+  line-height: 1.2;
+  font-weight: 700;
+  color: var(--robot);
+  font-variant-numeric: tabular-nums;
+}
+
+.robot-note:empty {
+  min-height: 0;
+  margin-top: 0;
+}
+
 .clock-box {
   text-align: center;
-  padding: 0 6px 2px;
+  padding: 4px 6px 2px;
 }
 
 .clock-time {
@@ -291,7 +307,7 @@ h1 {
   top: 6%;
   right: 0;
   width: 56%;
-  height: 82%;
+  height: 75%;
   margin: 0;
   padding: 0;
   border: 0;
@@ -313,7 +329,7 @@ h1 {
 .pad-cue {
   position: absolute;
   left: 47%;
-  top: 56%;
+  top: 61%;
   transform: translate(-50%, -50%);
   padding: 6px 13px;
   background: #14100b;
@@ -485,6 +501,10 @@ footer a:hover {
     top: 4%;
     width: 60%;
     height: 84%;
+  }
+
+  .pad-cue {
+    top: 56%;
   }
 
   .stage-bar {
