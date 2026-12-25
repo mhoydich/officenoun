@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Print the paper chain · Office Noun</title>
+<meta name="description" content="The paper chain, on paper. Print it, cut it out, glue it together and hang it up.">
+<meta property="og:title" content="the paper chain, on paper">
+<meta property="og:description" content="print it, cut it out, glue it together and hang it up.">
+<meta property="og:url" content="https://officenoun.xyz/paper-chain/print/">
+<meta property="og:image" content="https://officenoun.xyz/paper-chain/print/card.jpg">
+<meta property="og:image:alt" content="A sheet of paper chain strips to cut out, each with words, a name, a fingerprint and a row of holes.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="print.css">
+</head>
+<body>
+<header class="screen"><a href="/">office noun</a><a href="../">the paper chain</a></header>
+<main>
+  <section class="screen top">
+    <h1>Now do it with paper</h1>
+    <p class="lead">These are the real strips off the chain, for a printer, scissors and actual glue. Blank ones at the end, for whoever walks past.</p>
+    <ol>
+      <li>Print it. Any paper, any printer.</li>
+      <li>Cut along the lines.</li>
+      <li>Loop the first one round and glue the tab.</li>
+      <li>Put the next one through it and glue that. Keep going.</li>
+      <li>Each strip has the last one’s fingerprint on it, so if somebody swaps one, it won’t match.</li>
+      <li>Hang it somewhere people walk past, with a pen.</li>
+    </ol>
+    <p class="act"><button id="go" type="button" disabled>Print it</button> <button id="ink" type="button" aria-pressed="false">Save ink</button></p>
+    <p id="said" role="status" aria-live="polite">Getting the strips.</p>
+  </section>
+  <div id="sheets"></div>
+  <template id="qr"><svg class="qr" aria-hidden="true" viewBox="0 0 29 29" class="segno"><path class="qrline" stroke="#13204d" d="M0 0.5h7m1 0h3m1 0h1m1 0h3m1 0h1m1 0h1m1 0h7m-29 1h1m5 0h1m1 0h4m5 0h1m1 0h2m1 0h1m5 0h1m-29 1h1m1 0h3m1 0h1m1 0h3m4 0h2m5 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m2 0h1m1 0h2m3 0h2m1 0h1m2 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m1 0h1m1 0h3m1 0h2m1 0h1m1 0h1m2 0h1m1 0h3m1 0h1m-29 1h1m5 0h1m2 0h1m2 0h1m4 0h2m1 0h1m1 0h1m5 0h1m-29 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-20 1h1m1 0h1m1 0h1m1 0h2m1 0h3m-21 1h1m2 0h6m2 0h1m1 0h1m2 0h2m2 0h2m2 0h1m1 0h3m-28 1h1m3 0h1m1 0h1m1 0h1m3 0h1m1 0h2m1 0h2m3 0h2m1 0h2m-27 1h2m2 0h2m1 0h1m3 0h2m1 0h1m1 0h2m1 0h2m2 0h1m1 0h1m-27 1h2m5 0h1m5 0h1m1 0h1m1 0h1m3 0h1m1 0h1m1 0h1m2 0h1m-29 1h1m1 0h1m1 0h1m1 0h2m1 0h1m1 0h1m1 0h1m2 0h1m5 0h2m4 0h1m-29 1h1m1 0h1m1 0h1m4 0h1m2 0h5m5 0h7m-29 1h1m4 0h5m3 0h1m1 0h1m2 0h2m2 0h1m3 0h1m1 0h1m-24 1h1m1 0h1m1 0h1m2 0h1m3 0h1m1 0h2m1 0h4m1 0h1m1 0h1m-28 1h1m1 0h1m2 0h2m1 0h1m4 0h1m4 0h2m2 0h1m1 0h1m-26 1h2m1 0h1m1 0h1m1 0h9m1 0h3m4 0h1m1 0h2m-28 1h4m2 0h3m1 0h1m1 0h1m2 0h1m1 0h1m1 0h2m2 0h1m1 0h1m2 0h1m-29 1h2m6 0h1m1 0h1m3 0h1m7 0h5m-27 1h2m1 0h4m2 0h1m2 0h6m2 0h8m-20 1h2m1 0h1m2 0h2m4 0h1m3 0h2m-26 1h7m1 0h1m2 0h2m1 0h2m2 0h3m1 0h1m1 0h2m-26 1h1m5 0h1m1 0h5m1 0h1m1 0h5m3 0h1m2 0h1m-28 1h1m1 0h3m1 0h1m1 0h1m3 0h3m1 0h1m1 0h8m1 0h2m-29 1h1m1 0h3m1 0h1m1 0h2m3 0h1m1 0h4m1 0h2m6 0h1m-29 1h1m1 0h3m1 0h1m2 0h1m1 0h2m1 0h2m5 0h1m1 0h2m1 0h3m-29 1h1m5 0h1m2 0h2m1 0h2m1 0h2m2 0h1m1 0h1m1 0h1m1 0h2m1 0h1m-29 1h7m1 0h2m2 0h1m1 0h2m3 0h2m1 0h1"/></svg></template>
+</main>
+<script src="print.js" defer></script>
+</body>
+</html>

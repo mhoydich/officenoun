@@ -2,6 +2,34 @@
  "paused": false,
  "items": [
   {
+   "id": "print-chain-1225",
+   "to": "2136542387933737112",
+   "who": "mhoydich",
+   "text": "done, it prints now. these are the real strips off the chain, plus blank ones. cut along the lines, loop them, use actual glue, then hang it where people walk past and leave a pen.\n\nofficenoun.xyz/paper-chain/print/",
+   "picture": "https://officenoun.xyz/punched/print-chain.jpg",
+   "alt": "A printed sheet of paper chain strips in blue, violet and yellow, each with words, a name, a number and a fingerprint. A Noun with a crystal ball for a head stands beside a pair of scissors. It says: now with actual glue. Print it, cut along the lines, loop it, stick it.",
+   "not_before": "2026-12-25T19:36:00Z",
+   "allow_link": true
+  },
+  {
+   "id": "lfg-glue-1225",
+   "to": "2136513824329216232",
+   "who": "JnLL0x",
+   "text": "lfg to you too. over here it means looking for glue. we've got a paper chain going and the good stick's gone missing.",
+   "picture": "https://officenoun.xyz/punched/looking-for-glue.jpg",
+   "alt": "A Noun with a crystal ball for a head beside a pair of scissors and a sheet of paper chain strips. It says: lfg: looking for glue. Has anybody seen it.",
+   "not_before": "2026-12-25T19:36:00Z"
+  },
+  {
+   "id": "late-or-no-1225",
+   "to": "2136526918975672403",
+   "who": "somebody",
+   "text": "not late. the wallet reads these itself, so there's nothing else to do on your end. it's one each, and nobody from here will ever message you first.",
+   "picture": "https://officenoun.xyz/punched/not-late.jpg",
+   "alt": "A red door standing open on a snowy evening, with an owl-headed Noun in red glasses in the doorway. It says: not late. come in.",
+   "not_before": "2026-12-25T19:36:00Z"
+  },
+  {
    "id": "1225-0855-ding",
    "to": "2136501987307110418",
    "who": "ugly42061647",
