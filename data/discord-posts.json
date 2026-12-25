@@ -1,6 +1,6 @@
 {
  "paused": false,
- "next": 48,
+ "next": 49,
  "items": [
   {
    "no": 1,
@@ -511,6 +511,32 @@
      "label": "the track",
      "emoji": "🐎",
      "url": "https://officenoun.xyz/track/"
+    }
+   ]
+  },
+  {
+   "room": "general",
+   "reply_to": "1586104970137313363",
+   "text": "family first. there's a stall with nobody in it, and it'll wait till noon on sunday. just say a name when you've got one and we'll draw the horse.",
+   "picture": "https://officenoun.xyz/punched/thousand-oaks-sun.jpg"
+  },
+  {
+   "no": 48,
+   "room": "the-machine",
+   "not_before": "2026-12-25T20:18:00Z",
+   "until": "2026-12-26T01:13:00Z",
+   "title": "the machine learned two new ones",
+   "text": "/wall shows you a picture off the office wall. other people made them.\n\n/glue puts a few words on the paper chain. everybody can see it and it stays there, so make it a nice one.",
+   "buttons": [
+    {
+     "label": "the wall",
+     "emoji": "🖼️",
+     "url": "https://officenoun.xyz/wall/"
+    },
+    {
+     "label": "the chain",
+     "emoji": "🔗",
+     "url": "https://officenoun.xyz/paper-chain/"
     }
    ]
   }
