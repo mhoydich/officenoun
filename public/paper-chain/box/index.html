@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>The music box · The paper chain · Office Noun</title>
+<meta name="description" content="Wind up the office paper chain. Every strip’s fingerprint picks its tune and its whole Noun, and the blank strip at the end is yours.">
+<meta property="og:title" content="the paper chain’s music box">
+<meta property="og:description" content="wind it up. your words pick your tune and your Noun.">
+<meta property="og:url" content="https://officenoun.xyz/paper-chain/box/">
+<meta property="og:image" content="https://officenoun.xyz/paper-chain/box/card.jpg">
+<meta property="og:image:alt" content="A midcentury terracotta and brass music box on a deep teal wall. Colored punched paper strips pass under the brass comb while whole pixel Nouns stand below.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="box.css">
+<noscript><style>#box-canvas,.crank-bar,.controls,#next-bar{display:none!important}</style></noscript>
+</head>
+<body>
+<header>
+  <a href="/">office noun</a>
+  <a href="../">the paper chain</a>
+</header>
+
+<main>
+  <section class="stage" aria-label="The paper chain music box">
+    <div class="caption">
+      <h1 id="words" aria-live="polite">office noun’s paper chain plays a tune.</h1>
+      <div class="meta-row">
+        <span id="badge" class="badge" hidden></span>
+        <span id="strip-num" class="strip-num" hidden></span>
+      </div>
+      <p class="plain">Your words pick your tune and your Noun.</p>
+    </div>
+
+    <div class="canvas-wrap">
+      <canvas id="box-canvas" role="img" aria-label="A midcentury music box with colored punched paper strips passing under a brass comb and whole Nouns standing along the floor below."></canvas>
+      <noscript>
+        <div class="nojs-pic">
+          <svg viewBox="0 0 640 300" role="img" aria-label="A terracotta and brass music box with a punched paper strip passing under the comb.">
+            <rect width="640" height="300" fill="#123f3a"/>
+            <rect y="236" width="640" height="64" fill="#0d322e"/>
+            <rect y="236" width="640" height="3" fill="#fff3dc" opacity=".12"/>
+            <path d="M 88 26 Q 320 92 552 26" fill="none" stroke="#fff3dc" stroke-opacity=".5" stroke-width="3"/>
+            <circle cx="88" cy="26" r="8" fill="#eab24a"/>
+            <circle cx="552" cy="26" r="8" fill="#eab24a"/>
+            <rect y="102" width="640" height="108" fill="#08231f"/>
+            <rect x="0" y="106" width="210" height="100" fill="#8fb4ff"/>
+            <rect x="210" y="106" width="230" height="100" fill="#b79bff"/>
+            <rect x="440" y="106" width="200" height="100" fill="#fbe9c6"/>
+            <rect x="454" y="118" width="172" height="76" rx="10" fill="none" stroke="#13204d" stroke-opacity=".45" stroke-width="3" stroke-dasharray="10 8"/>
+            <circle cx="48" cy="148" r="7" fill="#08231f"/>
+            <circle cx="96" cy="136" r="7" fill="#08231f"/>
+            <circle cx="152" cy="162" r="7" fill="#08231f"/>
+            <circle cx="256" cy="156" r="7" fill="#08231f"/>
+            <circle cx="320" cy="140" r="7" fill="#08231f"/>
+            <circle cx="384" cy="166" r="7" fill="#08231f"/>
+            <rect x="130" y="84" width="380" height="22" rx="9" fill="#b5452c"/>
+            <rect x="130" y="206" width="380" height="24" rx="9" fill="#b5452c"/>
+            <rect x="304" y="88" width="32" height="138" rx="8" fill="#eab24a"/>
+            <line x1="454" y1="218" x2="486" y2="202" stroke="#eab24a" stroke-width="9" stroke-linecap="round"/>
+            <circle cx="454" cy="218" r="8" fill="#c08a2b"/>
+            <circle cx="486" cy="202" r="12" fill="#ff5f3f"/>
+          </svg>
+          <p>The music box needs JavaScript to wind up and play. You can read the whole chain on <a href="../">the paper chain</a> or at <a href="https://pointcast.xyz/api/paper-chain">pointcast.xyz/api/paper-chain</a>.</p>
+        </div>
+      </noscript>
+    </div>
+
+    <div class="crank-bar">
+      <button id="crank" type="button" class="crank-btn" aria-pressed="false">Wind it up</button>
+    </div>
+
+    <div class="controls" aria-label="Strip and sound controls">
+      <div class="stepper">
+        <button id="prev" type="button" class="ctrl" aria-label="Previous strip">‹</button>
+        <span id="pos-label" class="pos-label">Getting the chain…</span>
+        <button id="next" type="button" class="ctrl" aria-label="Next strip">›</button>
+      </div>
+      <div class="toggles">
+        <button id="newest" type="button" class="ctrl" hidden>Newest eight</button>
+        <button id="copy-link" type="button" class="ctrl" hidden>Copy link</button>
+        <button id="mute" type="button" class="ctrl" aria-pressed="false">Sound’s on</button>
+        <button id="still" type="button" class="ctrl" aria-pressed="false">Hold still</button>
+      </div>
+    </div>
+
+    <p id="status" class="status" role="status" aria-live="polite" hidden></p>
+  </section>
+
+  <section id="next-bar" class="next-bar" aria-labelledby="next-heading">
+    <div class="next-head">
+      <h2 id="next-heading">You’re the next bar.</h2>
+      <p class="next-sub">Glue a strip onto the end of the chain. It plays straight away, with your Noun.</p>
+    </div>
+    <form id="glue" autocomplete="off">
+      <div class="field">
+        <div class="label-row">
+          <label for="line">What’s on your strip</label>
+          <span id="line-count" class="count" aria-hidden="true">0 / 70</span>
+        </div>
+        <input id="line" name="line" maxlength="140" required placeholder="happy holidays, table nine">
+      </div>
+      <div class="field">
+        <div class="label-row">
+          <label for="name">Who it’s from</label>
+          <span id="name-count" class="count" aria-hidden="true">0 / 24</span>
+        </div>
+        <input id="name" name="name" maxlength="48" required placeholder="a name">
+      </div>
+      <div class="submit-row">
+        <button id="glue-btn" type="submit" class="glue-btn">Glue it on</button>
+        <button id="copy-yours" type="button" class="copy-yours" hidden>Copy your link</button>
+      </div>
+      <p id="said" class="said" role="status" aria-live="polite"></p>
+    </form>
+  </section>
+</main>
+
+<footer>
+  <p>It’s public and you can’t take it back, so be nice. Every strip’s fingerprint picks its color, its bar of music, and its whole Noun — the same strip always plays the same tune here and on <a href="../">the paper chain</a>.</p>
+  <p>No coin, no wallet, nothing to win. No accounts, no cookies. Not affiliated with Nouns DAO.</p>
+</footer>
+
+<script src="../../stamps/nouns-all.js" defer></script>
+<script src="box.js" defer></script>
+</body>
+</html>
