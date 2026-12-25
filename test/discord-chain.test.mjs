@@ -48,6 +48,23 @@ test("a picture is said once, and not if the page already has it", async () => {
   assert.deepEqual((await news({ ...w, now, listed: new Set([keyOf(p)]), said: quiet() })).out, []);
 });
 
+test("a dozen at once is two messages, and each one is remembered", async () => {
+  const rows = Array.from({ length: 12 }, (_, i) => row(i + 1));
+  const sent = [];
+  const api = async (method, route, body) => {
+    if (route === "/users/@me") return { id: "bot" };
+    if (route.endsWith("/channels")) return ["tezos-and-art", "what-everybody-made"].map((name, i) => ({ id: String(i), type: 0, name }));
+    if (method === "POST") return sent.push({ author: { id: "bot" }, timestamp: new Date(now).toISOString(), ...body });
+    return route.includes("/channels/0/") ? sent : [];
+  };
+  const run = () => tell({ api, guildId: "g", fetcher: world({ rows }).fetcher, now, log: () => {}, sleep: async () => {} });
+  await run();
+  assert.deepEqual(sent.map((m) => m.embeds.length), [6, 6]);
+  assert.match(sent[0].content, /^12 new pictures/);
+  await run();
+  assert.equal(sent.length, 2);
+});
+
 test("our own pictures aren't other people's", () => {
   assert.equal(pieceOf(row(1, { creators: [{ creator_address: OFFICE[1] }] })), null);
   assert.equal(pieceOf(row(1, { fa_contract: MADE_HERE[0] })), null);
