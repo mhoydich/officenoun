@@ -81,12 +81,177 @@
   sheet.addEventListener("load", () => { sheetReady = true; paintAll(nowSec()); });
   sheet.src = "../track/nouns.png";
 
+  // four turnaround frames (56x34, same grammar as HORSE_MAPS): slowing down, coming round past front-center, setting off again
+  // center of mass sits at col 28 so the horse pivots in place around its own body; halter is [x, y] for the slack lead rope
+  const TURN_MAPS = [
+    // 0: 3/4 right (turning head and chest toward the viewer from right-facing stand)
+    {
+      halter: [42, 10],
+      shadowRx: 20,
+      map: `
+...................................ddbb.................
+..................................ddddbb................
+..................................dddbbbbb..............
+..................................ddbbbbbeb.............
+..................................ddbbbbbbbb............
+.................................dddbbbbbbbb............
+.................................ddbbbbbbbbbmm..........
+.................................ddbbbbbbbbmmmm.........
+.................................ddbbbbbb.bbmmm.........
+................................dddbbbbbb..mmm..........
+................................dddbbbbb................
+.....................bbb.......bdddbbbbb................
+.................ddbbbbbbbbbb.bbbbbbbbbb................
+................ddbbbbbbbbbbbbbbbbbbbbbb................
+...............dddbbbbbbbbbbbbbbbbbbbbbb................
+..............ddddbbbbbbbbbbbbbbbbbbbbbb................
+..............ddddbbbbbbbbbbbbbbbbbbbbbb................
+..............ddddbbbbbbbbbbbbbbbbbbbbbb................
+..............ddd.bbbbbbbbbbbbbbbbbbbbbb................
+.............dddd.bbbbbbbbbbbbbbbbbbbbbb................
+.............dddd.bbbbbbbbbbbbbbbbbbbbbb................
+.............ddd..bbbbbbbbbbbbbbbbbbbbbb................
+.............ddd..bbbbsss...bbbbbbbbbbbb................
+.............ddd..bbbbsss........sssbbbb................
+.............dd...bbb.sss........ss.bbbb................
+..............d...bbb.sss........ss.bbb.................
+..................bbb..ss.......sss.bbb.................
+..................bbb..ss.......ss..bbb.................
+..................bb...ss.......ss..bb..................
+..................bb...ss.......ss..bb..................
+..................bbb..ss.......ss..bb..................
+..................bbb..hh.......ss..bb..................
+..................hh...hh.......hh..hhh.................
+..................hh............hh..hhh.................`
+    },
+    // 1: front-right (~18 deg right of front, chest and both ears toward viewer, stepping round)
+    {
+      halter: [31, 11],
+      shadowRx: 14,
+      map: `
+..........................ddb..bb.......................
+..........................ddbb.bb.......................
+..........................ddbbbbbb......................
+..........................ddbbbbbbb.....................
+..........................dbebbbbeb.....................
+..........................dbbbbbbbb.....................
+..........................dbbbbbbbb.....................
+.........................ddbbbbbbbb.....................
+.........................ddbbbmmmmb.....................
+.........................ddbbmmmmb......................
+.........................ddbbbmmmb......................
+........................ddbbbbbbb.......................
+......................ssddbbbbbbbb......................
+.....................sssbbbbbbbbbbb.....................
+....................ssssbbbbbbbbbbb.....................
+...................dssssbbbbbbbbbbbb....................
+...................dssssbbbbbbbbbbbb....................
+..................ddssssbbbbbbbbbbbb....................
+..................ddssssbbbbbbbbbbbb....................
+..................dd.sssbbbbbbbbbbbb....................
+..................dd.sssbbbbbbbbbbbb....................
+..................d..sssbbbbbbbbbbbb....................
+..................d..ss.bbbb....bbbb....................
+.....................ss.bbbb....bbbb....................
+.....................ss..bbb....bbb.....................
+.....................ss..bbb....bbb.....................
+.....................ss..bbb....bbb.....................
+.....................ss..bbb....bbb.....................
+.....................ss..bb.....bb......................
+.....................ss..bb.....bb......................
+.....................ss..bb.....bb......................
+.....................hh..bb.....hh......................
+.....................hh..hhh....hh......................
+.........................hhh............................`
+    },
+    // 2: front-left (~18 deg left of front, nose sweeping left toward the barn)
+    {
+      halter: [25, 11],
+      shadowRx: 14,
+      map: `
+.......................bb..bdd..........................
+.......................bb.bbdd..........................
+......................bbbbbbdd..........................
+.....................bbbbbbbdd..........................
+.....................bebbbbebd..........................
+.....................bbbbbbbbd..........................
+.....................bbbbbbbbd..........................
+.....................bbbbbbbbdd.........................
+.....................bmmmmbbbdd.........................
+......................bmmmmbbdd.........................
+......................bmmmbbbdd.........................
+.......................bbbbbbbdd........................
+......................bbbbbbbbddss......................
+.....................bbbbbbbbbbbsss.....................
+.....................bbbbbbbbbbbssss....................
+....................bbbbbbbbbbbbssssd...................
+....................bbbbbbbbbbbbssssd...................
+....................bbbbbbbbbbbbssssdd..................
+....................bbbbbbbbbbbbssssdd..................
+....................bbbbbbbbbbbbsss.dd..................
+....................bbbbbbbbbbbbsss.dd..................
+....................bbbbbbbbbbbbsss..d..................
+....................bbbb....bbbb.ss..d..................
+....................bbbb....bbbb.ss.....................
+.....................bbb....bbb..ss.....................
+.....................bbb....bbb..ss.....................
+.....................bbb....bbb..ss.....................
+.....................bbb....bbb..ss.....................
+......................bb.....bb..ss.....................
+......................bb.....bb..ss.....................
+......................bb.....bb..ss.....................
+......................hh.....bb..hh.....................
+......................hh....hhh..hh.....................
+............................hhh.........................`
+    },
+    // 3: 3/4 left (lengthening back out toward the barn doorway)
+    {
+      halter: [14, 10],
+      shadowRx: 20,
+      map: `
+.................bbdd...................................
+................bbdddd..................................
+..............bbbbbddd..................................
+.............bebbbbbdd..................................
+............bbbbbbbbdd..................................
+............bbbbbbbbddd.................................
+..........mmbbbbbbbbbdd.................................
+.........mmmmbbbbbbbbdd.................................
+.........mmmbb.bbbbbbdd.................................
+..........mmm..bbbbbbddd................................
+................bbbbbddd................................
+................bbbbbdddb.......bbb.....................
+................bbbbbbbbbb.bbbbbbbbbbdd.................
+................bbbbbbbbbbbbbbbbbbbbbbdd................
+................bbbbbbbbbbbbbbbbbbbbbddd................
+................bbbbbbbbbbbbbbbbbbbbbbdddd..............
+................bbbbbbbbbbbbbbbbbbbbbbdddd..............
+................bbbbbbbbbbbbbbbbbbbbbbdddd..............
+................bbbbbbbbbbbbbbbbbbbbbb.ddd..............
+................bbbbbbbbbbbbbbbbbbbbbb.dddd.............
+................bbbbbbbbbbbbbbbbbbbbbb.dddd.............
+................bbbbbbbbbbbbbbbbbbbbbb..ddd.............
+................bbbbbbbbbbbb...sssbbbb..ddd.............
+................bbbbsss........sssbbbb..ddd.............
+................bbbb.ss........sss.bbb...dd.............
+.................bbb.ss........sss.bbb...d..............
+.................bbb.sss.......ss..bbb..................
+.................bbb..ss.......ss..bbb..................
+..................bb..ss.......ss...bb..................
+..................bb..ss.......ss...bb..................
+..................bb..ss.......ss..bbb..................
+..................bb..ss.......hh..bbb..................
+.................hhh..hh.......hh...hh..................
+.................hhh..hh............hh..................`
+    }
+  ];
+
   // cache full-body painted sprites for the walk yard (same grammar as track.js painted())
   const spriteCache = new Map();
   function bodySprite(id, kind, frame) {
     const key = id + "|" + kind + "|" + frame;
     if (spriteCache.has(key)) return spriteCache.get(key);
-    const p = MAPS[kind][frame], pal = PAL[id];
+    const p = kind === "turn" ? TURN_MAPS[frame] : MAPS[kind][frame], pal = PAL[id];
     const c = document.createElement("canvas");
     c.width = 58; c.height = 36;
     const g = c.getContext("2d");
@@ -108,7 +273,7 @@
         if (k !== ".") dot(x, y, 1, 1, pal[k]);
       }
     });
-    const entry = { c, back: p.back };
+    const entry = { c, back: p.back, halter: p.halter || null, shadowRx: p.shadowRx || 24 };
     spriteCache.set(key, entry);
     return entry;
   }
@@ -285,8 +450,9 @@
         const p = (t + 2.5) % 11.5;
         if (outId !== null && outId !== 2) {
           // lean gently toward whichever side the empty stall is on
-          const colMe = 2 % 4, colOut = outId % 4;
-          const dir = colOut < colMe ? -1 : colOut > colMe ? 1 : (outId < 2 ? -1 : 1);
+          const dir = isAisleMode()
+            ? (outId < 2 ? -1 : 1)
+            : (outId % 2 < 2 % 2 ? -1 : outId % 2 > 2 % 2 ? 1 : (outId < 2 ? -1 : 1));
           st.dx += dir * 4.5;
           st.ear = "perk";
         } else if (p < 2.8) {
@@ -448,8 +614,11 @@
     return st;
   }
 
-  // ---- stall canvas drawing (180 x 126) -----------------------------------------------------------------------------
+  // ---- stall canvas drawing (180 x 126): continuous shared timber aisle & shared lantern light ----------------------
   const SW = 180, SH = 126, RAIL_Y = 98, Z = 3;
+  // six hanging barn lanterns along the aisle, mounted over the shared posts between pairs (0|1, 2|3, 4|5, 6|7, 8|9, 10|11)
+  const LANTERNS = [1, 3, 5, 7, 9, 11];
+  const isAisleMode = () => (typeof window.innerWidth === "number" ? window.innerWidth > 720 : true);
 
   function drawHorseHead(ctx, id, st, ox, oy, rowMin, rowMax) {
     const pal = PAL[id];
@@ -591,72 +760,96 @@
     const now = atTrack(id, wall());
     const isOut = outId === id || now.away;
     const isHover = hoverId === id;
+    const aisle = isAisleMode();
+
+    // shared timber post widths: half-posts (5px) meet flush with neighboring stall's half-post -> one solid 10px post
+    const postL = aisle ? (id === 0 ? 10 : 5) : (id % 2 === 0 ? 8 : 5);
+    const postR = aisle ? (id === 11 ? 10 : 5) : (id % 2 === 1 ? 8 : 5);
+    const innerW = SW - postL - postR;
+    // primary lantern for this bay sits on the shared post between stall 2k and 2k+1 (lx = SW for even, 0 for odd)
+    const ownLantern = id | 1;
+    const ownLx = (ownLantern - id) * SW;
 
     // 1. deep dark stall interior (most of the picture stays dark)
     ctx.fillStyle = "#03050a";
     ctx.fillRect(0, 0, SW, SH);
 
-    // faint vertical shadow planks on the far back wall, barely catching the bulb
+    // faint continuous vertical shadow planks on the back wall of the barn
     ctx.fillStyle = "#060810";
-    for (let x = 22; x < SW - 22; x += 26) {
-      ctx.fillRect(x, 12, 2, RAIL_Y - 12);
+    for (let x = 18; x < SW - 12; x += 26) {
+      ctx.fillRect(x, 11, 2, RAIL_Y - 11);
     }
 
-    // 2. dim hanging stable bulb at top center + tight warm amber pool
-    const bulbFlicker = still ? 1 : 0.96 + 0.04 * sin(t * 0.7 + id * 2.1);
-    const glowGain = (isOut ? 1.15 : isHover ? 1.12 : 1) * bulbFlicker;
-    const pool = ctx.createRadialGradient(SW / 2, 18, 2, SW / 2, 48, 76);
-    pool.addColorStop(0, `rgba(255, 206, 124, ${(0.18 * glowGain).toFixed(3)})`);
-    pool.addColorStop(0.45, `rgba(255, 184, 96, ${(0.065 * glowGain).toFixed(3)})`);
-    pool.addColorStop(1, "rgba(255, 170, 80, 0)");
-    ctx.fillStyle = pool;
-    ctx.fillRect(8, 10, SW - 16, RAIL_Y - 10);
+    // 2. shared warm barn lantern pools spilling across posts from stall to stall
+    const activeLanterns = aisle ? LANTERNS : [ownLantern];
+    for (const L of activeLanterns) {
+      const distBays = Math.abs(L - (id + 0.5));
+      if (distBays > 2.2) continue;
+      const lx = (L - id) * SW;
+      const flick = still ? 1 : 0.965 + 0.035 * sin(t * 0.65 + L * 1.9);
+      const gain = (L === ownLantern && (isOut || isHover) ? 1.14 : 1) * flick;
+      const rad = 182;
+      const pool = ctx.createRadialGradient(lx, 18, 3, lx, 38, rad);
+      pool.addColorStop(0, `rgba(255, 204, 122, ${(0.22 * gain).toFixed(3)})`);
+      pool.addColorStop(0.36, `rgba(255, 184, 96, ${(0.088 * gain).toFixed(3)})`);
+      pool.addColorStop(0.72, `rgba(255, 172, 84, ${(0.025 * gain).toFixed(3)})`);
+      pool.addColorStop(1, "rgba(255, 165, 78, 0)");
+      ctx.fillStyle = pool;
+      ctx.fillRect(0, 10, SW, RAIL_Y - 10);
+    }
 
-    // dark timber frame (left post, right post, top beam)
-    ctx.fillStyle = "#0f0a06";
+    // continuous top timber beam running straight through all stalls + shared vertical posts
+    ctx.fillStyle = "#0e0905";
     ctx.fillRect(0, 0, SW, 11);
-    ctx.fillRect(0, 0, 9, SH);
-    ctx.fillRect(SW - 9, 0, 9, SH);
-    ctx.fillStyle = "#1a120b";
-    ctx.fillRect(8, 11, 1, SH - 11);
-    ctx.fillRect(SW - 9, 11, 1, SH - 11);
-    ctx.fillRect(8, 10, SW - 16, 1);
+    ctx.fillRect(0, 0, postL, SH);
+    ctx.fillRect(SW - postR, 0, postR, SH);
 
-    // tiny bulb cord, socket, warm filament
-    ctx.fillStyle = "#1c1712";
-    ctx.fillRect(SW / 2 - 1, 10, 2, 4);
-    ctx.fillStyle = "#5c4728";
-    ctx.fillRect(SW / 2 - 3, 14, 6, 2);
-    ctx.fillStyle = "#ffd992";
-    ctx.fillRect(SW / 2 - 2, 16, 4, 3);
+    // subtle inner bevel highlights ONLY on the faces looking into the stall (zero seam between adjacent stalls)
+    ctx.fillStyle = "#1b130c";
+    ctx.fillRect(postL - 1, 11, 1, SH - 11);
+    ctx.fillRect(SW - postR, 11, 1, SH - 11);
+    ctx.fillRect(0, 10, SW, 1);
+
+    // warm lantern edge catch on the beam & post closest to the shared hanging lantern
+    const beamCatch = ctx.createRadialGradient(ownLx, 14, 2, ownLx, 14, 62);
+    beamCatch.addColorStop(0, "rgba(255, 206, 134, 0.24)");
+    beamCatch.addColorStop(1, "rgba(255, 206, 134, 0)");
+    ctx.fillStyle = beamCatch;
+    ctx.fillRect(0, 9, SW, 3);
 
     if (isOut) {
-      // horse is out for a walk: quiet empty stall with faint straw shadow & half-door swung ajar
+      // horse is out (walking or at the track): quiet empty stall with faint straw shadow & half-door swung ajar
       ctx.fillStyle = "rgba(182, 142, 74, 0.07)";
-      ctx.fillRect(28, RAIL_Y - 10, 124, 10);
+      ctx.fillRect(postL + 16, RAIL_Y - 10, innerW - 32, 10);
       ctx.fillStyle = "rgba(210, 164, 88, 0.09)";
       for (let k = 0; k < 7; k++) {
-        ctx.fillRect(36 + k * 16, RAIL_Y - 7 + (k % 2) * 2, 9, 1);
+        ctx.fillRect(postL + 22 + k * 17, RAIL_Y - 7 + (k % 2) * 2, 9, 1);
       }
 
-      // half-door slightly ajar (left hinged, right side open showing dark doorway gap)
+      // half-door slightly ajar (hinged on left post, dark open doorway gap on right)
+      const ajarW = innerW - 40;
       ctx.fillStyle = "#19110a";
-      ctx.fillRect(9, RAIL_Y, 122, SH - RAIL_Y);
+      ctx.fillRect(postL, RAIL_Y, ajarW, SH - RAIL_Y);
       ctx.fillStyle = "#110b06";
-      for (let x = 32; x < 130; x += 24) ctx.fillRect(x, RAIL_Y + 4, 2, SH - RAIL_Y - 4);
+      for (let x = postL + 22; x < postL + ajarW - 4; x += 24) ctx.fillRect(x, RAIL_Y + 4, 2, SH - RAIL_Y - 4);
       // door top rail
       ctx.fillStyle = "#2b1d12";
-      ctx.fillRect(9, RAIL_Y, 122, 5);
-      ctx.fillStyle = "rgba(255, 206, 134, 0.14)";
-      ctx.fillRect(30, RAIL_Y, 82, 1);
+      ctx.fillRect(postL, RAIL_Y, ajarW, 5);
+      const ajarShine = ctx.createRadialGradient(ownLx, RAIL_Y, 4, ownLx, RAIL_Y, 130);
+      ajarShine.addColorStop(0, "rgba(255, 206, 134, 0.22)");
+      ajarShine.addColorStop(1, "rgba(255, 206, 134, 0)");
+      ctx.fillStyle = ajarShine;
+      ctx.fillRect(postL, RAIL_Y, ajarW, 2);
       // vertical shadow gap on right showing open stall
       ctx.fillStyle = "#020308";
-      ctx.fillRect(131, RAIL_Y, SW - 140, SH - RAIL_Y);
+      ctx.fillRect(postL + ajarW, RAIL_Y, innerW - ajarW, SH - RAIL_Y);
       ctx.fillStyle = "#261a10";
-      ctx.fillRect(131, RAIL_Y, 2, SH - RAIL_Y);
+      ctx.fillRect(postL + ajarW, RAIL_Y, 2, SH - RAIL_Y);
       // iron hinge left
       ctx.fillStyle = "#2a2724";
-      ctx.fillRect(9, RAIL_Y + 12, 16, 4);
+      ctx.fillRect(postL, RAIL_Y + 12, 15, 4);
+
+      drawSharedLanternFixture(ctx, ownLx);
       return;
     }
 
@@ -670,51 +863,52 @@
     // neck/chest pass behind the wooden half-door
     ctx.save();
     ctx.beginPath();
-    ctx.rect(9, 11, SW - 18, RAIL_Y - 11);
+    ctx.rect(postL, 11, innerW, RAIL_Y - 11);
     ctx.clip();
     drawHorseHead(ctx, id, st, ox, oy, 10, 15);
     ctx.restore();
 
-    // 4. wooden half-door (top rail + weathered planks + hinge + latch)
-    ctx.fillStyle = "#1a110b";
-    ctx.fillRect(9, RAIL_Y, SW - 18, SH - RAIL_Y);
+    // 4. continuous wooden half-door (top rail + weathered planks + hinge + latch)
+    ctx.fillStyle = "#19110a";
+    ctx.fillRect(postL, RAIL_Y, innerW, SH - RAIL_Y);
     ctx.fillStyle = "#110b07";
-    for (let x = 35; x < SW - 14; x += 27) {
+    for (let x = postL + 24; x < SW - postR - 6; x += 27) {
       ctx.fillRect(x, RAIL_Y + 5, 2, SH - RAIL_Y - 5);
     }
-    // top rail catching dim overhead amber light
+    // continuous top rail catching directional warm light from the shared lantern post
     ctx.fillStyle = "#2c1e13";
-    ctx.fillRect(9, RAIL_Y, SW - 18, 6);
-    const railShine = ctx.createLinearGradient(30, RAIL_Y, SW - 30, RAIL_Y);
-    railShine.addColorStop(0, "rgba(255,204,132,0)");
-    railShine.addColorStop(0.5, `rgba(255,204,132,${(0.18 * glowGain).toFixed(3)})`);
-    railShine.addColorStop(1, "rgba(255,204,132,0)");
+    ctx.fillRect(postL, RAIL_Y, innerW, 6);
+    const railShine = ctx.createRadialGradient(ownLx, RAIL_Y, 6, ownLx, RAIL_Y, 165);
+    railShine.addColorStop(0, "rgba(255, 204, 132, 0.24)");
+    railShine.addColorStop(0.55, "rgba(255, 196, 120, 0.08)");
+    railShine.addColorStop(1, "rgba(255, 196, 120, 0)");
     ctx.fillStyle = railShine;
-    ctx.fillRect(24, RAIL_Y, SW - 48, 2);
+    ctx.fillRect(postL, RAIL_Y, innerW, 2);
 
     // left iron strap hinge
     ctx.fillStyle = "#262320";
-    ctx.fillRect(9, RAIL_Y + 12, 16, 4);
+    ctx.fillRect(postL, RAIL_Y + 12, 15, 4);
     ctx.fillStyle = "#3c3730";
-    ctx.fillRect(12, RAIL_Y + 13, 2, 2);
-    ctx.fillRect(20, RAIL_Y + 13, 2, 2);
+    ctx.fillRect(postL + 3, RAIL_Y + 13, 2, 2);
+    ctx.fillRect(postL + 10, RAIL_Y + 13, 2, 2);
 
     // right iron/brass sliding latch (nudged by lost badge)
     const rattle = Math.round(st.latchNudge * 1.5);
+    const latchX = SW - postR - 19;
     ctx.fillStyle = "#383024";
-    ctx.fillRect(SW - 28, RAIL_Y + 11, 19, 6);
+    ctx.fillRect(latchX, RAIL_Y + 11, 19, 6);
     ctx.fillStyle = st.latchNudge > 0.2 ? "#d6a44b" : "#7c6238";
-    ctx.fillRect(SW - 25 + rattle, RAIL_Y + 13, 14, 2);
-    ctx.fillRect(SW - 23 + rattle, RAIL_Y + 10, 3, 5);
+    ctx.fillRect(latchX + 3 + rattle, RAIL_Y + 13, 14, 2);
+    ctx.fillRect(latchX + 5 + rattle, RAIL_Y + 10, 3, 5);
     if (st.latchNudge > 0.25) {
       ctx.fillStyle = `rgba(255, 224, 152, ${(st.latchNudge * 0.65).toFixed(2)})`;
-      ctx.fillRect(SW - 24 + rattle, RAIL_Y + 9, 5, 2);
+      ctx.fillRect(latchX + 4 + rattle, RAIL_Y + 9, 5, 2);
     }
 
     // 5. head & muzzle pass in front of the top door rail (so chin/nose naturally leans over!)
     ctx.save();
     ctx.beginPath();
-    ctx.rect(9, 11, SW - 18, SH - 11);
+    ctx.rect(postL, 11, innerW, SH - 11);
     ctx.clip();
     drawHorseHead(ctx, id, st, ox, oy, 0, 9);
 
@@ -732,12 +926,29 @@
     }
     ctx.restore();
 
-    // 6. subtle dark vignette in bottom corners to keep most of the frame quiet and dark
-    const vig = ctx.createRadialGradient(SW / 2, 60, 42, SW / 2, 66, 108);
-    vig.addColorStop(0, "rgba(0,0,0,0)");
-    vig.addColorStop(1, "rgba(2,4,9,0.52)");
-    ctx.fillStyle = vig;
-    ctx.fillRect(0, 0, SW, SH);
+    // 6. shared hanging lantern fixture mounted right over the shared post between paired stalls
+    drawSharedLanternFixture(ctx, ownLx);
+  }
+
+  // draws the half of the wrought-iron hanging barn lantern that sits on this bay's shared post edge (lx = 0 or SW)
+  function drawSharedLanternFixture(ctx, lx) {
+    // subtle glow halo right around the glass globe (seamlessly joins across the post boundary)
+    const halo = ctx.createRadialGradient(lx, 19, 1, lx, 19, 26);
+    halo.addColorStop(0, "rgba(255, 224, 152, 0.34)");
+    halo.addColorStop(0.5, "rgba(255, 194, 108, 0.10)");
+    halo.addColorStop(1, "rgba(255, 194, 108, 0)");
+    ctx.fillStyle = halo;
+    ctx.fillRect(Math.max(0, lx - 26), 4, 52, 42);
+
+    // cord, iron hood, warm glass lantern (centered on lx = 0 or SW, so both halves fuse into one fixture)
+    ctx.fillStyle = "#1c1712";
+    ctx.fillRect(lx - 1, 10, 2, 4);
+    ctx.fillStyle = "#4d3a20";
+    ctx.fillRect(lx - 5, 14, 10, 2);
+    ctx.fillStyle = "#ffd992";
+    ctx.fillRect(lx - 3, 16, 6, 5);
+    ctx.fillStyle = "#4d3a20";
+    ctx.fillRect(lx - 4, 21, 8, 2);
   }
 
   // ---- night walk yard (760 x 300) ----------------------------------------------------------------------------------
@@ -787,32 +998,65 @@
     }
   }
 
+  // smooth travel profile: gentle ease-in leaving, steady unhurried stroll, gentle deceleration before stopping
+  function travelEase(u, a = 0.14, b = 0.16) {
+    u = clamp(u, 0, 1);
+    const v = 1 / (1 - 0.5 * a - 0.5 * b);
+    if (u < a) return 0.5 * v * (u * u) / a;
+    if (u <= 1 - b) return 0.5 * v * a + v * (u - a);
+    const r = 1 - u;
+    return 1 - 0.5 * v * (r * r) / b;
+  }
+
   // compute unhurried walk choreography for elapsed walk seconds `wt`
-  // full calm loop: 46s (16.5s stroll out -> 6.5s pause under lantern -> 18s stroll back -> 5s pause by barn door)
+  // full calm loop (50.6s):
+  //   0.0 - 16.5s : stroll out right from barn door, easing gently to a stop at the lantern
+  //  16.5 - 21.5s : pause calmly under the yard lantern
+  //  21.5 - 24.3s : 4-frame unhurried turn at the lantern (0 -> 1 -> 2 -> 3)
+  //  24.3 - 42.3s : ease off and stroll back left toward the barn door, slowing gently to a stop
+  //  42.3 - 47.8s : quiet pause by the barn doorway
+  //  47.8 - 50.6s : 4-frame unhurried turn back out (3 -> 2 -> 1 -> 0)
+  const WALK_START_CX = 138;
+  const LANTERN_CX = 384;
+  const BARN_CX = 228;
+  const STRIDE_PX = 38; // logical pixels per full 6-frame walk cycle (keeps hooves locked to ground while slowing)
+
   function walkPose(wt, isStill) {
     if (isStill) {
-      return { x: 432, dir: 1, kind: "stand", gait: 0, moving: false, pauseT: 2.0 };
+      return { cx: LANTERN_CX, dir: 1, kind: "stand", frame: 0, gait: 0, moving: false, turning: false, turnU: 0, turnDir: 1 };
     }
-    const loop = wt % 46.0;
+    // first stroll starts right at the barn doorway (138); subsequent loops stroll between BARN_CX (228) and LANTERN_CX (384)
+    const firstLeg = wt < 16.5;
+    const loop = wt % 50.6;
     if (loop < 16.5) {
-      // unhurried walk out from barn doorway (left) to yard lantern pool (center-right)
-      const u = loop / 16.5;
-      const s = u < 0.08 ? 0.08 * ease(u / 0.08) : u > 0.88 ? 0.88 + 0.12 * ease((u - 0.88) / 0.12) : u;
-      return { x: 138 + (432 - 138) * s, dir: 1, kind: "walk", gait: loop / 2.1, moving: true, pauseT: 0 };
+      const fromCx = firstLeg ? WALK_START_CX : BARN_CX;
+      const s = travelEase(loop / 16.5, 0.14, 0.18);
+      const cx = fromCx + (LANTERN_CX - fromCx) * s;
+      const dist = Math.abs(cx - fromCx);
+      return { cx, dir: 1, kind: "walk", frame: 0, gait: dist / STRIDE_PX, moving: true, turning: false, turnU: 0, turnDir: 1 };
     }
-    if (loop < 23.0) {
-      // calm pause under the warm yard lantern
-      return { x: 432, dir: 1, kind: "stand", gait: 0, moving: false, pauseT: loop - 16.5 };
+    if (loop < 21.5) {
+      return { cx: LANTERN_CX, dir: 1, kind: "stand", frame: 0, gait: 0, moving: false, turning: false, turnU: 0, turnDir: 1 };
     }
-    if (loop < 41.0) {
-      // unhurried turn and stroll back toward the barn doorway
-      const dt = loop - 23.0;
-      const u = dt / 18.0;
-      const s = u < 0.08 ? 0.08 * ease(u / 0.08) : u > 0.88 ? 0.88 + 0.12 * ease((u - 0.88) / 0.12) : u;
-      return { x: 432 - (432 - 180) * s, dir: -1, kind: "walk", gait: dt / 2.15, moving: true, pauseT: 0 };
+    if (loop < 24.3) {
+      // 4-frame turnaround at the yard lantern (frames 0 -> 1 -> 2 -> 3 over 2.8s)
+      const u = clamp((loop - 21.5) / 2.8, 0, 0.9999);
+      const frame = Math.min(3, Math.floor(u * 4));
+      return { cx: LANTERN_CX, dir: u < 0.5 ? 1 : -1, kind: "turn", frame, gait: u, moving: false, turning: true, turnU: u, turnDir: 1 };
     }
-    // quiet pause near the barn doorway before strolling out again
-    return { x: 180, dir: -1, kind: "stand", gait: 0, moving: false, pauseT: loop - 41.0 };
+    if (loop < 42.3) {
+      const s = travelEase((loop - 24.3) / 18.0, 0.15, 0.18);
+      const cx = LANTERN_CX + (BARN_CX - LANTERN_CX) * s;
+      const dist = Math.abs(cx - LANTERN_CX);
+      return { cx, dir: -1, kind: "walk", frame: 0, gait: dist / STRIDE_PX, moving: true, turning: false, turnU: 0, turnDir: -1 };
+    }
+    if (loop < 47.8) {
+      return { cx: BARN_CX, dir: -1, kind: "stand", frame: 0, gait: 0, moving: false, turning: false, turnU: 0, turnDir: -1 };
+    }
+    // 4-frame turnaround by the barn doorway (frames 3 -> 2 -> 1 -> 0 over 2.8s)
+    const u = clamp((loop - 47.8) / 2.8, 0, 0.9999);
+    const frame = Math.max(0, 3 - Math.floor(u * 4));
+    return { cx: BARN_CX, dir: u < 0.5 ? -1 : 1, kind: "turn", frame, gait: u, moving: false, turning: true, turnU: u, turnDir: -1 };
   }
 
   function sizeWalkCanvas() {
@@ -825,6 +1069,7 @@
   }
 
   let lastStepIndex = -1;
+  let lastTurnFrame = -1;
 
   function drawYard(t) {
     if (outId === null || yardEl.hidden) return;
@@ -929,7 +1174,7 @@
     c.fillStyle = "#ffd68a";
     c.fillRect(50, 130, 4, 3);
 
-    // 4. yard post lantern at x = 486 casting a quiet warm pool where the horse pauses
+    // 4. yard post lantern at x = 486 casting a quiet warm pool where the horse pauses and turns
     const lx = 486, ly = 114;
     c.fillStyle = "#17120d";
     c.fillRect(lx, ly - 4, 6, 108);
@@ -959,43 +1204,100 @@
     c.beginPath(); c.arc(lx - 20, (HOOF_Y - 2) / 0.42, 132, 0, TAU); c.fill();
     c.restore();
 
-    // 5. horse & its whole 32x32 Noun walking unhurriedly together
+    // 5. horse & its whole 32x32 Noun walking unhurriedly and coming round at the lantern
     const z = 2;
-    const frames = MAPS[pose.kind].length;
-    const frame = pose.moving ? Math.floor((((pose.gait % 1) + 1) % 1) * frames) : 0;
+    const centerPx = 28; // exact body center col in both HORSE_MAPS and TURN_MAPS
+    const nosePx = 52;
+    const frame = pose.turning
+      ? pose.frame
+      : pose.moving
+        ? Math.floor((((pose.gait % 1) + 1) % 1) * MAPS[pose.kind].length)
+        : 0;
     const sp = bodySprite(id, pose.kind, frame);
 
-    // sync quiet dirt hoofbeats when audio is on and horse is walking
+    // sync quiet dirt hoofbeats during walk and soft pivot steps during the 4-frame turn
     if (pose.moving && audio && audio.c.state === "running") {
       const stepIdx = Math.floor(pose.gait * 2);
       if (stepIdx !== lastStepIndex) {
         lastStepIndex = stepIdx;
         playHoof(stepIdx % 2);
       }
-    } else if (!pose.moving) {
+      lastTurnFrame = -1;
+    } else if (pose.turning && audio && audio.c.state === "running") {
+      if (frame !== lastTurnFrame) {
+        lastTurnFrame = frame;
+        playHoof(frame % 2);
+      }
       lastStepIndex = -1;
+    } else {
+      lastStepIndex = -1;
+      lastTurnFrame = -1;
     }
 
-    // horse anchor: nose at pose.x, hooves at HOOF_Y
-    const nosePx = 52;
-    const horseCenterX = pose.x - pose.dir * 27 * z;
+    const horseCenterX = pose.cx;
+    const noseX = pose.cx + pose.dir * (nosePx - centerPx) * z;
     const nounW = 32 * z, nounH = 32 * z;
-    // Noun walks calmly ahead on the walking side, 100% whole and uncropped
-    const nounX = Math.round(pose.dir === 1 ? pose.x + 28 : pose.x - 28 - nounW);
-    const nounBob = pose.moving ? Math.round(Math.abs(sin(pose.gait * TAU)) * -2) : 0;
-    const nounY = HOOF_Y - nounH + nounBob;
+    const nounRightX = horseCenterX + (nosePx - centerPx) * z + 28;
+    const nounLeftX = horseCenterX - (nosePx - centerPx) * z - 28 - nounW;
 
-    // soft ground shadows
+    // Noun walks calmly ahead on the walking side, and steps smoothly around the front during the 4-frame turn
+    let nounX, nounBob, nounDepthY = 0;
+    if (pose.turning) {
+      const arc = ease(pose.turnU);
+      nounX = Math.round(pose.turnDir === 1
+        ? nounRightX + (nounLeftX - nounRightX) * arc
+        : nounLeftX + (nounRightX - nounLeftX) * arc);
+      nounBob = Math.round(Math.abs(sin(pose.turnU * 4 * Math.PI)) * -2);
+      nounDepthY = Math.round(sin(pose.turnU * Math.PI) * 3);
+    } else {
+      nounX = Math.round(pose.dir === 1 ? nounRightX : nounLeftX);
+      nounBob = pose.moving ? Math.round(Math.abs(sin(pose.gait * TAU)) * -2) : 0;
+    }
+    const nounY = HOOF_Y - nounH + nounBob + nounDepthY;
+
+    // soft ground shadows (narrowing naturally during the front-facing turn frames)
+    const shadowRx = (pose.turning ? sp.shadowRx : 24) * z;
     c.fillStyle = "rgba(0, 0, 0, 0.45)";
-    c.beginPath(); c.ellipse(horseCenterX, HOOF_Y - 1, 24 * z, 5, 0, 0, TAU); c.fill();
-    c.beginPath(); c.ellipse(nounX + nounW / 2, HOOF_Y - 1, 18, 4, 0, 0, TAU); c.fill();
+    c.beginPath(); c.ellipse(horseCenterX, HOOF_Y - 1, shadowRx, 5, 0, 0, TAU); c.fill();
+    c.beginPath(); c.ellipse(nounX + nounW / 2, HOOF_Y - 1 + nounDepthY, 18, 4, 0, 0, TAU); c.fill();
 
-    // slack sagging lead rope connecting horse jaw to the Noun's side
-    const halterX = pose.x - pose.dir * 9;
-    const halterY = HOOF_Y - 46;
-    const handX = pose.dir === 1 ? nounX + 10 : nounX + nounW - 10;
-    const handY = HOOF_Y - 22 + nounBob;
-    const sag = 15 + (pose.moving ? sin(pose.gait * TAU * 2) * 1.8 : 0);
+    // compute horse top-left & halter anchor for the slack lead rope
+    const breathShift = !pose.moving && !pose.turning && !still
+      ? Math.round((0.5 - 0.5 * cos((t / BREATH_T[id]) * TAU)) * -1.4)
+      : 0;
+    const turnStepShift = pose.turning ? ((frame === 1 || frame === 2) ? -1 : 0) : 0;
+    const horseL = Math.round(horseCenterX - centerPx * z);
+    const horseT = HOOF_Y - 34 * z + breathShift + turnStepShift;
+
+    let halterX, halterY, handX;
+    if (pose.turning && sp.halter) {
+      halterX = horseL + sp.halter[0] * z;
+      halterY = horseT + sp.halter[1] * z;
+      const handFrac = pose.turnDir === 1 ? ease(pose.turnU) : 1 - ease(pose.turnU);
+      handX = nounX + 10 + (nounW - 20) * handFrac;
+    } else {
+      halterX = noseX - pose.dir * 9;
+      halterY = HOOF_Y - 46 + breathShift;
+      handX = pose.dir === 1 ? nounX + 10 : nounX + nounW - 10;
+    }
+    const handY = HOOF_Y - 22 + nounBob + nounDepthY;
+
+    // draw the horse pixel-for-pixel (pivoting cleanly around horseCenterX during walk, stand, and 4-frame turn)
+    c.save();
+    c.imageSmoothingEnabled = false;
+    if (pose.turning) {
+      c.drawImage(sp.c, horseL - z, horseT - z, 58 * z, 36 * z);
+    } else if (pose.dir === 1) {
+      c.drawImage(sp.c, horseL - z, horseT - z, 58 * z, 36 * z);
+    } else {
+      c.translate(Math.round(horseCenterX), 0);
+      c.scale(-1, 1);
+      c.drawImage(sp.c, -centerPx * z - z, horseT - z, 58 * z, 36 * z);
+    }
+    c.restore();
+
+    // slack sagging lead rope connecting horse jaw to the Noun's side (drawn after horse when Noun steps across front)
+    const sag = 15 + (pose.moving ? sin(pose.gait * TAU * 2) * 1.8 : pose.turning ? sin(pose.turnU * TAU * 2) * 1.4 : 0);
     c.strokeStyle = "#7c674c";
     c.lineWidth = 2;
     c.beginPath();
@@ -1003,41 +1305,25 @@
     c.quadraticCurveTo((halterX + handX) / 2, Math.max(halterY, handY) + sag, handX, handY);
     c.stroke();
 
-    // draw the horse pixel-for-pixel (mirrored cleanly when walking back left)
-    c.save();
-    c.imageSmoothingEnabled = false;
-    const breathShift = !pose.moving && !still ? Math.round((0.5 - 0.5 * cos((t / BREATH_T[id]) * TAU)) * -1.4) : 0;
-    if (pose.dir === 1) {
-      const L = Math.round((pose.x - nosePx * z) / z) * z;
-      const T = HOOF_Y - 34 * z + breathShift;
-      c.drawImage(sp.c, L - z, T - z, 58 * z, 36 * z);
-    } else {
-      c.translate(Math.round(pose.x), 0);
-      c.scale(-1, 1);
-      const L = Math.round(-nosePx * z);
-      const T = HOOF_Y - 34 * z + breathShift;
-      c.drawImage(sp.c, L - z, T - z, 58 * z, 36 * z);
-    }
-    c.restore();
-
     // draw the whole 32x32 Noun from ../track/nouns.png (never cropped, never flipped)
     if (sheetReady && sheet.naturalWidth) {
       c.imageSmoothingEnabled = false;
       c.drawImage(sheet, (id % 16) * 32, Math.floor(id / 16) * 32, 32, 32, nounX, nounY, nounW, nounH);
     }
 
-    // quiet cool-air breath mist when breathing in the night air
-    if (!still) {
+    // quiet cool-air breath mist when breathing in the night air (paused briefly right through the front-on turn)
+    if (!still && (!pose.turning || frame === 0 || frame === 3)) {
       const bCycle = (t + BREATH_P[id]) / BREATH_T[id];
       const bPhase = bCycle - Math.floor(bCycle);
       if (bPhase > 0.7) {
         const m = sin(((bPhase - 0.7) / 0.3) * Math.PI);
-        const bx = pose.x + pose.dir * 3;
+        const dir = pose.turning ? (frame === 0 ? 1 : -1) : pose.dir;
+        const bx = pose.turning ? halterX + dir * 4 : noseX + dir * 3;
         const by = HOOF_Y - 50;
         const d = (1 - m) * 14;
         c.fillStyle = `rgba(206, 222, 245, ${(m * 0.24).toFixed(3)})`;
-        c.fillRect(Math.round(bx + pose.dir * d * 0.7), Math.round(by - d * 0.4), 6, 3);
-        c.fillRect(Math.round(bx + pose.dir * (4 + d)), Math.round(by - 3 - d * 0.7), 7, 3);
+        c.fillRect(Math.round(bx + dir * d * 0.7), Math.round(by - d * 0.4), 6, 3);
+        c.fillRect(Math.round(bx + dir * (4 + d)), Math.round(by - 3 - d * 0.7), 7, 3);
       }
     }
 
@@ -1291,6 +1577,88 @@
     calm.addEventListener("change", () => setStill(calm.matches));
   }
 
+  // ---- desktop barn aisle scrolling & quiet controls ----------------------------------------------------------------
+  const aisleWrap = $("aisle-wrap");
+  const aisleScroll = $("aisle-scroll");
+  const aisleLeft = $("aisle-left");
+  const aisleRight = $("aisle-right");
+  const aisleHint = $("aisle-hint");
+
+  function syncAisle() {
+    if (!aisleScroll || !aisleWrap) return;
+    const max = Math.max(0, (aisleScroll.scrollWidth || 0) - (aisleScroll.clientWidth || 0));
+    const left = aisleScroll.scrollLeft || 0;
+    const atStart = left <= 4;
+    const atEnd = max <= 4 || left >= max - 4;
+    aisleWrap.classList.toggle("at-start", atStart);
+    aisleWrap.classList.toggle("at-end", atEnd);
+    if (aisleLeft) aisleLeft.disabled = atStart;
+    if (aisleRight) aisleRight.disabled = atEnd;
+    if (aisleHint && stallNodes.length) {
+      const bayW = (aisleScroll.scrollWidth || 2448) / 12;
+      const first = clamp(Math.floor((left + bayW * 0.35) / bayW) + 1, 1, 12);
+      const last = clamp(Math.ceil((left + (aisleScroll.clientWidth || bayW * 6) - bayW * 0.35) / bayW), first, 12);
+      aisleHint.textContent = first === 1 && last === 12 ? "All 12 stalls" : `Stalls ${first} to ${last} of 12`;
+    }
+  }
+
+  function stepAisle(dir) {
+    if (!aisleScroll) return;
+    const step = Math.max(408, Math.floor((aisleScroll.clientWidth || 816) * 0.72));
+    if (aisleScroll.scrollBy) {
+      aisleScroll.scrollBy({ left: dir * step, behavior: still ? "auto" : "smooth" });
+    } else {
+      aisleScroll.scrollLeft = (aisleScroll.scrollLeft || 0) + dir * step;
+      syncAisle();
+    }
+  }
+
+  if (aisleLeft) aisleLeft.addEventListener("click", () => stepAisle(-1));
+  if (aisleRight) aisleRight.addEventListener("click", () => stepAisle(1));
+
+  if (aisleScroll) {
+    aisleScroll.addEventListener("scroll", syncAisle, { passive: true });
+    let dragStartX = 0, dragStartLeft = 0, dragging = false, dragged = false;
+    aisleScroll.addEventListener("pointerdown", (e) => {
+      if (e.pointerType !== "mouse" || e.button !== 0 || !isAisleMode()) return;
+      dragging = true;
+      dragged = false;
+      dragStartX = e.clientX;
+      dragStartLeft = aisleScroll.scrollLeft || 0;
+    });
+    aisleScroll.addEventListener("pointermove", (e) => {
+      if (!dragging) return;
+      const dx = e.clientX - dragStartX;
+      if (!dragged && Math.abs(dx) > 6) {
+        dragged = true;
+        aisleScroll.classList.add("is-dragging");
+      }
+      if (dragged) aisleScroll.scrollLeft = dragStartLeft - dx;
+    });
+    const endDrag = () => {
+      if (!dragging) return;
+      dragging = false;
+      aisleScroll.classList.remove("is-dragging");
+    };
+    aisleScroll.addEventListener("pointerup", endDrag);
+    aisleScroll.addEventListener("pointercancel", endDrag);
+    aisleScroll.addEventListener("pointerleave", endDrag);
+    aisleScroll.addEventListener("click", (e) => {
+      if (dragged) {
+        dragged = false;
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    }, true);
+  }
+
+  if (typeof window.addEventListener === "function") {
+    window.addEventListener("resize", () => {
+      syncAisle();
+      paintAll(nowSec());
+    });
+  }
+
   document.addEventListener("visibilitychange", () => {
     if (audio) {
       if (document.hidden) audio.c.suspend();
@@ -1343,5 +1711,6 @@
   }
 
   // initial render
+  syncAisle();
   setStill(still);
 })();
