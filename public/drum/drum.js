@@ -1184,8 +1184,7 @@
       .catch(() => {
         online = false;
         if (week.startDate === flushWeek) {
-          inFlight = Math.max(0, inFlight - delta);
-          if (peopleFloor !== null) peopleFloor += delta;
+          inFlight = Math.max(0, inFlight - delta);                 // they didn't land, so they don't count
         }
         updateLeadAndScores();
       });
