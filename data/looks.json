@@ -98,6 +98,16 @@
       "ids": [
         "2136540370943246390"
       ]
+    },
+    {
+      "key": "who-chess",
+      "query": "from:chesscom -is:reply",
+      "max": 10
+    },
+    {
+      "key": "who-km",
+      "query": "from:kmhoydich",
+      "max": 10
     }
   ]
 }
