@@ -332,7 +332,18 @@
   "picture": "https://officenoun.xyz/window/card.jpg",
   "alt": "A room with a big window onto the beach at sunset. Three Nouns are on a coral couch, there's a plant dressed up as a Christmas tree, and on the wall there's a list of what happens when.",
   "link": "https://officenoun.xyz/window/",
-  "x": "https://x.com/officenoun/status/2136155469936746581"
+  "x": "https://x.com/officenoun/status/2136155469936746581",
+  "copies": {
+   "chain": {
+    "tx": "79878dd285ae8ecadfb73d25ddb554697d5c1b940cb28b89e8ed15663a3430c2",
+    "at": "2026-12-25T00:04:45.578Z",
+    "block": 22846
+   },
+   "shortwave": {
+    "id": "8201842889862-f768cb04-c5a6-4592-9116-ae951cae7a4d",
+    "at": "2026-12-25T00:05:10.381Z"
+   }
+  }
  },
  {
   "id": "2026-12-24-leave-a-lamp-on",
@@ -342,7 +353,18 @@
   "picture": "https://officenoun.xyz/lamp/card.jpg",
   "alt": "An empty office chair at a desk at night. The lamp's on, there's a hot drink waiting, and there's a card with a name on it.",
   "link": "https://officenoun.xyz/lamp/",
-  "x": "https://x.com/officenoun/status/2136177114088919192"
+  "x": "https://x.com/officenoun/status/2136177114088919192",
+  "copies": {
+   "chain": {
+    "tx": "f853a2cae0283d7d93e732238d5028ea41bd8ca3009db60de786ab6a328f48a4",
+    "at": "2026-12-25T00:05:30.812Z",
+    "block": 22847
+   },
+   "shortwave": {
+    "id": "8201842844482-4920c9d9-cb4a-4f76-8507-52933ee9265c",
+    "at": "2026-12-25T00:05:55.761Z"
+   }
+  }
  },
  {
   "id": "2026-12-24-whos-working-tonight",
@@ -352,7 +374,18 @@
   "picture": "https://officenoun.xyz/punched/whos-working-tonight.jpg",
   "alt": "A board headed: who's working tonight? These lamps are on already. Nine small windows. Two people outside the space station. A rescue boat in Spain. Norad's phone volunteers, with a sleigh crossing the moon. The Mount Washington crew, in the wind. The south pole, in full sun. Showa station, with two penguins. An ambulance crew in Brazil. A delivery rider in China. The last window's dark.",
   "link": "https://officenoun.xyz/lamp/",
-  "x": "https://x.com/officenoun/status/2136225413307236759"
+  "x": "https://x.com/officenoun/status/2136225413307236759",
+  "copies": {
+   "chain": {
+    "tx": "16e5a79e477b5a41df2bb80de38fa3a5acc7c4b912df69ce860599057127bf5e",
+    "at": "2026-12-25T00:06:16.191Z",
+    "block": 22848
+   },
+   "shortwave": {
+    "id": "8201842799192-15a7d8b9-6615-4112-b613-51f09d78078c",
+    "at": "2026-12-25T00:06:41.046Z"
+   }
+  }
  },
  {
   "id": "2026-12-24-the-paper-chain",
@@ -361,7 +394,18 @@
   "short": "the paper chain is three strips long. every strip has the fingerprint of the one before, and now a real chain's holding the end of the paper one. there's room for a fourth. officenoun.xyz/paper-chain",
   "picture": "https://officenoun.xyz/punched/paper-chain-pin.png",
   "alt": "Three paper strips pinned one under another and joined by paper rings. The office: somebody asked about blockchains, so here's one. Somebody, this morning: keep it going somewhere. The x desk: who had the scissors. There's one more ring at the bottom with nothing on it yet, and two Nouns underneath.",
-  "link": "https://officenoun.xyz/paper-chain/"
+  "link": "https://officenoun.xyz/paper-chain/",
+  "copies": {
+   "chain": {
+    "tx": "22ba9bd4ec1762ef8ebb0aab088f59aa29fe75d917a77ad741389f4b9b1b834c",
+    "at": "2026-12-25T00:07:01.422Z",
+    "block": 22849
+   },
+   "shortwave": {
+    "id": "8201842753932-b361bef5-dc0f-4c04-9e5f-a9496051bdde",
+    "at": "2026-12-25T00:07:26.304Z"
+   }
+  }
  },
  {
   "id": "2026-12-24-the-track",
