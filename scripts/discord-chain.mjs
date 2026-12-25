@@ -18,7 +18,8 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const HOUR = 3600 * 1000;
 const DAY = 24 * HOUR;
 export const ROOMS = { wall: "tezos-and-art", moved: "tezos-and-art", chain: "what-everybody-made" };
-export const PIECES_A_RUN = 3;
+export const PIECES_A_RUN = 20;
+export const PIECES_A_MESSAGE = 6;
 export const MOVED_EVERY = 3 * HOUR;
 export const MADE_HERE = ["KT1QUWUbYFM7f47ZyUtXjxJVUv7GmeboUA6p", "KT1JmXsLWnLFWc2quAL3ju5wPup8yZxMMem5", "KT1Ukzf4NfxjotdzXBRUvC3qtC2jgT4H5cie"];
 export const PAPER = "https://pointcast.xyz/api/paper-chain";
@@ -58,6 +59,22 @@ export function wallMessage(p) {
     wallFoot(p),
     [{ type: 1, components: [{ type: 2, style: 5, label: "the picture", url: link(p.c, p.t) }, { type: 2, style: 5, label: "the wall", url: "https://officenoun.xyz/wall/" }] }]
   );
+}
+
+/** Several at once go up together, a few to a message, instead of one ding each. */
+export function wallMessages(pieces) {
+  if (pieces.length < 3) return pieces.map(wallMessage);
+  const out = [];
+  for (let i = 0; i < pieces.length; i += PIECES_A_MESSAGE) {
+    const some = pieces.slice(i, i + PIECES_A_MESSAGE);
+    out.push({
+      content: i ? "" : `${pieces.length} new pictures are up on the wall. other people made them.`,
+      embeds: some.map((p) => ({ ...wallMessage(p).embeds[0], title: say(p.name), url: link(p.c, p.t), description: p.by ? `by ${say(p.by, 60)}` : "there's no name on the wallet" })),
+      components: i + PIECES_A_MESSAGE >= pieces.length ? button("the wall", "https://officenoun.xyz/wall/") : [],
+      allowed_mentions: { parse: [] }
+    });
+  }
+  return out;
 }
 
 /** Which of these transfers are one of our pictures reaching somebody who isn't us. */
@@ -117,10 +134,12 @@ export async function news({ fetcher, now, listed, said }) {
   try {
     const since = new Date(now - 2 * DAY).toISOString();
     const fresh = (await arrivals(fetcher, since)).filter((p) => !listed.has(keyOf(p)) && !said.wall.has(wallFoot(p)));
+    const ours = [];
     for (const p of fresh.reverse()) {
-      if (out.length === PIECES_A_RUN) break;
-      if (await signedFor(fetcher, p)) out.push({ room: ROOMS.wall, what: "a picture", body: wallMessage(p) });
+      if (ours.length === PIECES_A_RUN) break;
+      if (await signedFor(fetcher, p)) ours.push(p);
     }
+    for (const body of wallMessages(ours)) out.push({ room: ROOMS.wall, what: body.embeds.length === 1 ? "a picture" : `${body.embeds.length} pictures`, body });
   } catch {
     trouble.push("the wall");
   }
@@ -160,7 +179,7 @@ export async function tell({ api, guildId, fetcher = fetch, now = Date.now(), lo
     recent.set(name, { id: room.id, messages: await api("GET", `/channels/${room.id}/messages?limit=100`) });
   }
   const said = {
-    wall: new Set(recent.get(ROOMS.wall).messages.filter((m) => m.author?.id === me.id).map((m) => m.embeds?.[0]?.footer?.text)),
+    wall: new Set(recent.get(ROOMS.wall).messages.filter((m) => m.author?.id === me.id).flatMap((m) => (m.embeds ?? []).map((e) => e.footer?.text))),
     moved: lastSaid(recent.get(ROOMS.moved).messages, me.id, "moved"),
     paper: lastSaid(recent.get(ROOMS.chain).messages, me.id, "paper")
   };
