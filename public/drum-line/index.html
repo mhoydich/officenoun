@@ -90,7 +90,7 @@ textarea.field{min-height:96px;resize:vertical}
  <h1>Drum Line<em>light the city</em></h1>
  <p class="lede">Three drums roll in from the ocean: kick, snare, hat. Tap each lane as its drum crosses the line. <b>Every clean hit lights a lamp</b> at the refinery, so by nightfall the city is as bright as you played. Seventy-five seconds; today's groove is the same for everyone.</p>
  <p class="rival" id="rival" hidden></p>
- <div class="stage"><canvas id="game" role="img" aria-label="Drum Line, the game"></canvas>
+ <div class="stage"><canvas id="game" role="img" tabindex="0" aria-label="Drum Line, the game. Press Enter to clock in"></canvas>
   <div class="over" id="over" hidden><span class="label">Shift over</span><div class="big" id="final">0</div><p class="versus" id="versus" hidden></p><p class="line" id="result"></p><p class="line">Best <b id="bestv">0</b></p><label class="sign">Sign it <input class="field" id="who" maxlength="16" placeholder="your name" autocomplete="nickname"></label><div class="row"><button class="go" id="dare">Challenge a friend</button><button class="ghost" id="again">Again</button><button class="ghost" id="share">Share the card</button></div></div>
  </div>
  <div class="hud"><span id="shift">Today's shift is the same for everyone</span><span><a href="../arcade/">More games</a></span></div>
@@ -182,7 +182,7 @@ const DAY=RIVAL?RIVAL.day:TODAY;
 let running=false,last=0,state="title",score=0,best=0;try{best=+(localStorage.getItem("on-best-"+GAME)||0);$("who").value=localStorage.getItem("on-name")||"";}catch(e){}
 if(RIVAL){$("rival").hidden=false;$("rival").textContent=RIVAL.name+" scored "+RIVAL.score.toLocaleString()+" on this shift. Same shift, your turn.";$("shift").textContent="Shift of "+String(DAY).replace(/(\d{4})(\d{2})(\d{2})/,"$1.$2.$3");}
 function pt(ev){const r=cv.getBoundingClientRect();return[(ev.clientX-r.left)*GW/r.width,(ev.clientY-r.top)*GH/r.height];}
-function loop(t){if(!running)return;const dt=Math.min(.05,(t-last)/1000||0);last=t;tick(dt);draw();requestAnimationFrame(loop);}
+function loop(t){if(!running)return;const dt=Math.max(0,Math.min(.05,(t-last)/1000||0));last=t;tick(dt);draw();requestAnimationFrame(loop);}
 function go(){running=true;last=performance.now();requestAnimationFrame(loop);}
 function text(s,x,y,size,col,align,font){g.fillStyle=col||"#15130f";g.textAlign=align||"center";g.textBaseline="middle";g.font=(font||"900")+" "+size+'px "Inter Tight",Arial,sans-serif';g.fillText(s,x,y);}
 function mono(s,x,y,size,col,align){g.fillStyle=col||"#15130f";g.textAlign=align||"left";g.textBaseline="middle";g.font='600 '+size+'px "IBM Plex Mono",monospace';g.fillText(s,x,y);}
@@ -204,6 +204,7 @@ function card(){const c=document.createElement("canvas");c.width=1080;c.height=1
  x.font='600 27px "IBM Plex Mono",monospace';x.fillText(String(CARDLINE||"").toUpperCase().slice(0,56),70,1200);x.fillRect(70,1236,940,3);x.fillText("officenoun.xyz/"+GAME+"/",70,1286);x.textAlign="right";x.fillText("opus 5.6 mh",1010,1286);return c;}
 let CARDLINE="";
 $("share").addEventListener("click",()=>{const c=card();c.toBlob(async b=>{const f=new File([b],GAME+"-"+score+".png",{type:"image/png"});try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:TITLE+": "+score});return;}}catch(e){return;}savePNG(c,f.name);});});
+addEventListener("keydown",e=>{if(state!=="title"||e.repeat||(e.key!=="Enter"&&e.key!==" ")||(e.target.closest&&e.target.closest("a,button,input,textarea")))return;e.preventDefault();wake();start();});
 $("again").addEventListener("click",()=>{$("over").hidden=true;$("versus").hidden=true;wake();start();});
 $("bestv").textContent=best.toLocaleString();
 addEventListener("hashchange",()=>location.reload());

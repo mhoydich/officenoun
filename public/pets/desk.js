@@ -1,7 +1,9 @@
 import { KINDS, COATS, EYES, WALLS, MARKS, RANKS, HOME, ROOM, W, H, make, badge, paint, art, keyOf, parse, read, tooPrivate, clean, jobFor } from "./pets.js";
 const $ = (i) => document.getElementById(i), D = window.OfficeStaffData, API = "https://pointcast.xyz/api/loom", OURS = ["spithas.chews%20legs.0-6-2-2-1-d-9", "gerald.quacks%20at%20the%20door.3-0-0-3-3-0-1", "sushi.forgets%20why%20he%27s%20here.4-0-0-0-4-0-0", "dave.steals%20the%20good%20pens.9-0-0-1-2-0-5"];
 const draw = (p) => badge(p, art(paint(D, p))), el = (t, s) => { const e = document.createElement(t); if (s != null) e.textContent = s; return e; };
-const mem = { get() { try { return JSON.parse(localStorage.getItem("pets.mine")) || []; } catch { return []; } }, set(v) { try { localStorage.setItem("pets.mine", JSON.stringify(v.slice(-12))); } catch { /* private window */ } } };
+/* the token is the only way to take a post down, so it's kept in memory too if the browser won't save it */
+let held = null, kept = true;
+const mem = { get() { if (held) return held; try { const v = JSON.parse(localStorage.getItem("pets.mine")); held = Array.isArray(v) ? v.filter((m) => m && m.id && m.token) : []; } catch { held = []; } return held; }, set(v) { held = v; try { localStorage.setItem("pets.mine", JSON.stringify(v.slice(-200))); kept = true; } catch { kept = false; } } };
 let turn = 0, hung = [], busy = false;
 const val = (n) => (document.querySelector(`input[name="${n}"]:checked`) || { value: "" }).value;
 const now = () => make({ name: $("name").value || $("name").placeholder, does: $("does").value || $("does").placeholder, kind: val("kind"), main: val("main"), second: val("second"), eyes: val("eyes"), wall: val("wall"), marks: [...document.querySelectorAll('input[name="mark"]:checked')].map((i) => i.value), turn });
@@ -39,7 +41,7 @@ $("x").onclick = async () => {
 $("link").onclick = async () => { try { await navigator.clipboard.writeText(link()); $("said").textContent = "Copied."; } catch { $("said").textContent = link(); } };
 
 /* ---- the wall ---- */
-async function post(b) { const r = await fetch(API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(b) }), j = await r.json().catch(() => ({})); if (!r.ok || j.ok === false) throw new Error(j.error === "rate_limited" ? `That's a lot at once. Try again in ${j.retryAfterSec || 60} seconds.` : "It didn't go up. Try again in a minute."); return j; }
+async function post(b) { const r = await fetch(API, { method: "POST", signal: AbortSignal.timeout ? AbortSignal.timeout(20000) : undefined, headers: { "Content-Type": "application/json" }, body: JSON.stringify(b) }).catch(() => { throw new Error("We didn't hear back. It might've worked anyway, so look at the wall before you try again."); }), j = await r.json().catch(() => ({})); if (!r.ok || j.ok === false) throw new Error(j.error === "rate_limited" ? `That's a lot at once. Try again in ${j.retryAfterSec || 60} seconds.` : "It didn't go up. Try again in a minute."); return j; }
 const same = (a, b) => a.name.toLowerCase() === b.name.toLowerCase() && a.kind === b.kind, upNow = () => { const p = now(); return mem.get().find((m) => hung.some((h) => h.id === m.id) && same(parse(m.key) || {}, p)); };
 function mine() { const m = upNow(); $("hang").textContent = m ? (m.key === keyOf(now()) ? "take it down" : "swap the badge on the wall") : "hang it on the wall"; }
 $("hang").onclick = async () => {
@@ -49,9 +51,9 @@ $("hang").onclick = async () => {
   busy = true; $("hang").disabled = true;
   try {
     if (old) { await post({ action: "withdraw", to: old.addr, token: old.token }); hung = hung.filter((h) => h.id !== old.id); mem.set(mem.get().filter((m) => m.id !== old.id)); }
-    if (old && old.key === k) $("said").textContent = "It's down."; else { const j = await post({ to: ROOM, from: { name: p.name.slice(0, 40), kind: "human" }, kind: "note", body: `${p.name}, a ${p.kind}. ${jobFor(p, p.turn)}.\nhttps://officenoun.xyz/pets/#${k}` }); mem.set([...mem.get(), { id: j.message.id, addr: j.address, token: j.editToken, key: k }]); hung.unshift({ id: j.message.id, at: Date.now(), key: k, pet: p }); $("said").textContent = `${p.name}'s on the wall.`; }
+    if (old && old.key === k) $("said").textContent = "It's down."; else { const j = await post({ to: ROOM, from: { name: p.name.slice(0, 40), kind: "human" }, kind: "note", body: `${p.name}, a ${p.kind}. ${jobFor(p, p.turn)}.\nhttps://officenoun.xyz/pets/#${k}` }); mem.set([...mem.get(), { id: j.message.id, addr: j.address, token: j.editToken, key: k }]); hung.unshift({ id: j.message.id, at: Date.now(), key: k, pet: p }); $("said").textContent = `${p.name}'s on the wall.` + (kept ? "" : " This browser won't remember it, so take it down before you close the page if you'll want to."); }
     const t = $("said").textContent; wall(); mine(); $("said").textContent = t;
-  } catch (e) { $("said").textContent = e.message; } busy = false; $("hang").disabled = false;
+  } catch (e) { wall(); mine(); $("said").textContent = e.message; } busy = false; $("hang").disabled = false;
 };
 function wall() {
   const kids = [...hung.map((h) => [h.key, h.pet]), ...OURS.map((k) => [k, parse(k)])].slice(0, 200).map(([k, p]) => { const a = el("a"); a.href = "#" + k; a.innerHTML = draw(p); a.setAttribute("aria-label", `${p.name}, a ${p.kind}: ${jobFor(p, p.turn)}`); a.querySelector("svg").setAttribute("aria-hidden", "true"); return a; }); $("staff").replaceChildren(...kids);
