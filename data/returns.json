@@ -1,3 +1,16 @@
 {
- "days": []
+ "days": [],
+ "kept": [
+  {
+   "id": "m_2h0k3r1x2w",
+   "at": 1798316941351,
+   "name": "The Candle",
+   "thing": "A bright light",
+   "points": [
+    "s_owl",
+    "s_mouse"
+   ],
+   "anyone": false
+  }
+ ]
 }
