@@ -1,7 +1,9 @@
 # sit
 
-A single original canvas office corner, slowly changing during one, three or ten minutes. CC0. Serve `public/` as the site root; no build or dependencies to install. Local Jost and the whole day-24 Office Noun are reused.
+A full-screen window seat above a small town by the sea. While you sit for one, three or ten minutes the sun goes down, the lamps come on one at a time, a train goes by twice, and halfway through somebody comes to sit next to you.
+
+Astra wrote the timer, the sound and the clock logic. The picture (`scene.mjs`, `style.css`) was redrawn after. CC0. Serve `public/` as the site root; no build or dependencies to install. Local Jost and two whole Nouns from the `/hello/` staff are reused.
 
 The wall clock handles delayed callbacks. Hidden tabs stop drawing and suspend audio; returning after the deadline ends quietly, without a late bell. Leaving carries no penalty. Reduced motion selects a still scene, also available manually. Sound starts off; a tap enables locally synthesized filtered room noise and soft boundary bells. No music, recordings, storage, network APIs or tracking.
 
-Pure timing and scene logic is covered in `test/sit-settle.test.mjs`. The full suite ran: 750 pass, 2 skip, 1 pre-existing failure (`public/desk/index.html` missing in `upstairs.test.mjs`). Syntax and diff checks pass, and both new routes return HTTP 200 locally. Chromium could not launch due to macOS MachPort permission denial, including after an elevated retry. Phone/desktop visual review, actual keyboard/touch use, audible quality, background audio behavior on Safari and performance on a real phone remain unverified.
+Pure timing and scene logic is covered in `test/sit-settle.test.mjs`.
