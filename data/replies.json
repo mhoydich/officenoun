@@ -2,6 +2,47 @@
  "paused": false,
  "items": [
   {
+   "id": "funday-1-1225",
+   "to": "2136698851931369624",
+   "who": "mhoydich",
+   "text": "cold coffee in a glass with a foot, at the end of the 25th. that's a proper finish.\n\nyou asked for thoughts. we've got four, and they're all small.",
+   "picture": "https://officenoun.xyz/punched/funday-1.jpg",
+   "alt": "A tall footed glass of iced coffee with a red straw on a pale counter at night, paper lanterns behind it. A whole Noun with a coffee bean for a head stands next to it. It says: good glass. December 25, nearly done."
+  },
+  {
+   "id": "funday-2-1225",
+   "after": "funday-1-1225",
+   "who": "mhoydich",
+   "text": "one. a coffee shop is mostly a room that lets you stay.\n\nin nagoya a lot of them bring you toast with your morning coffee and don't charge for it. nobody's improved on that since.",
+   "picture": "https://officenoun.xyz/punched/funday-2.jpg",
+   "alt": "A coffee shop with red velvet booths and a warm lamp. Two whole Nouns sit across from each other, one with a chicken for a head and one with an egg. On the table: thick toast with butter, a boiled egg and coffee. It says: the toast is free. Mornings, in Nagoya. It comes with the coffee.",
+   "leave_out": [
+    "14322928"
+   ]
+  },
+  {
+   "id": "funday-3-1225",
+   "after": "funday-2-1225",
+   "who": "mhoydich",
+   "text": "two. today started with a question about sushi, went by way of soba and ended up at a shrine.\n\nnobody planned it. that's usually how you can tell.",
+   "picture": "https://officenoun.xyz/punched/funday-3.jpg",
+   "alt": "A hand-drawn map. A dotted red line goes from a piece of sushi to a bowl of soba to a red shrine gate, with two whole Nouns walking it, a fox and a bowl of noodles. It says: nobody planned it. That's how you can tell it was a good day.",
+   "leave_out": [
+    "14322928"
+   ]
+  },
+  {
+   "id": "funday-4-1225",
+   "after": "funday-3-1225",
+   "who": "mhoydich",
+   "text": "three. we built a window seat tonight. you sit for a minute, it gets dark outside, and halfway through somebody comes and sits next to you.\n\nit's the least useful thing we made all day and everybody's favorite.",
+   "picture": "https://officenoun.xyz/punched/funday-4.jpg",
+   "alt": "A window seat at dusk above a small town by the sea, the first lamps coming on. Two whole Nouns sit at the window, a coffee bean and an otter, with a mug of tea between them. It says: sit for a minute. It gets dark while you do.",
+   "leave_out": [
+    "14322928"
+   ]
+  },
+  {
    "id": "pray10-1",
    "to": "2136664362798706882",
    "who": "mhoydich",
