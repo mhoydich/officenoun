@@ -2,6 +2,54 @@
  "paused": false,
  "items": [
   {
+   "id": "shops-1225-1",
+   "to": "2136726157831847984",
+   "not_before": "2026-12-26T07:51:11Z",
+   "who": "ts41660730",
+   "text": "glad you liked it. here's a shop for each stop.\n\n1. 豊洲: 寿司大, in the market. they start taking names around 5am. cash only.\n2. 築地: つきぢ松露, for the egg. they sell it by the block, so bring a friend.",
+   "picture": "https://officenoun.xyz/punched/shops-1.jpg",
+   "alt": "Two cards on a light blue table. One, Sushi Dai: Toyosu market, building 6, third floor, early, and cash only. Two, Tsukiji Shouro: Tsukiji 4-13-13, egg, since 1946. Tuna sushi and egg sushi above them. It says: start early.",
+   "leave_out": [
+    "14322928"
+   ]
+  },
+  {
+   "id": "shops-1225-2",
+   "after": "shops-1225-1",
+   "who": "ts41660730",
+   "text": "3. 銀座: 久兵衛, for the prawn at lunch.\n\nit opens at 11:30 and it's closed on sundays and mondays. this one's the splurge, so book first and eat slowly.",
+   "picture": "https://officenoun.xyz/punched/shops-2.jpg",
+   "alt": "A prawn sushi above a card: three, Ginza Kyubey, Ginza 8-7-6, lunch from 11:30, book first. A whole Noun with a duck for a head stands next to it. It says: lunch, properly.",
+   "leave_out": [
+    "14322928",
+    "1252780051117961216"
+   ]
+  },
+  {
+   "id": "shops-1225-3",
+   "after": "shops-1225-2",
+   "who": "ts41660730",
+   "text": "4. 日本橋: 玉ゐ 本店, for the 穴子.\n\nthey only do sea eel, in an old wooden building that used to be a liquor shop. ask for the 箱めし.",
+   "picture": "https://officenoun.xyz/punched/shops-3.jpg",
+   "alt": "An eel sushi above a card: four, Tamai, Nihonbashi 2-9-9, sea eel, in an old liquor shop. A whole Noun with a goat for a head stands next to it. It says: one thing, done well.",
+   "leave_out": [
+    "14322928",
+    "1252780051117961216"
+   ]
+  },
+  {
+   "id": "shops-1225-4",
+   "after": "shops-1225-3",
+   "who": "ts41660730",
+   "text": "5. 両国: the stone for 與兵衛 first. the こはだ place we had in mind looks closed now, so we'd rather you picked that one.\n\nmost of these shut for new year, and hours change. please check before you go.",
+   "picture": "https://officenoun.xyz/punched/shops-4.jpg",
+   "alt": "A gray stone with the name Yohei on it in Japanese, and a whole Noun with an owl for a head beside it. It says: end at the stone. Stop five, Ryogoku, for a small bow.",
+   "leave_out": [
+    "14322928",
+    "1252780051117961216"
+   ]
+  },
+  {
    "id": "hat-1225-1",
    "to": "2136722543105196527",
    "not_before": "2026-12-26T07:34:57Z",
