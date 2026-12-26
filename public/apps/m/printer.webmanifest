@@ -1,0 +1,21 @@
+{
+ "name": "card printer",
+ "short_name": "card printer",
+ "start_url": "/printer/",
+ "scope": "/",
+ "display": "standalone",
+ "background_color": "#79d3bd",
+ "theme_color": "#79d3bd",
+ "icons": [
+  {
+   "src": "/apps/icons/printer-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "/apps/icons/printer-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  }
+ ]
+}
