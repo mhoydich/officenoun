@@ -2,6 +2,54 @@
  "paused": false,
  "items": [
   {
+   "id": "eve-1225-1",
+   "to": "2136724988057326071",
+   "not_before": "2026-12-26T08:06:18Z",
+   "who": "ts41660730",
+   "text": "年越し蕎麦、決まりですね\n\n細くて長いので、長生きのおまじないだそうです\n花巻でいくなら、海苔の香りの分だけ、いい年になります",
+   "picture": "https://officenoun.xyz/punched/eve-1.jpg",
+   "alt": "A bowl of soba with one very long noodle rising out of it across the picture, and a whole Noun with a noodle bowl for a head. In Japanese it says: thin and long. So it's a charm for a long life.",
+   "leave_out": [
+    "14322928"
+   ]
+  },
+  {
+   "id": "eve-1225-2",
+   "after": "eve-1225-1",
+   "who": "ts41660730",
+   "text": "もうひとつの説は、そばは切れやすいから\n\n今年のいやなことを、ここで切る\nどちらの説も、おいしいほうが正しいです",
+   "picture": "https://officenoun.xyz/punched/eve-2.jpg",
+   "alt": "One long noodle being cut in the middle by a pair of red scissors, and a whole Noun with a goat for a head underneath. In Japanese it says: snip. This year's troubles get cut here too.",
+   "leave_out": [
+    "14322928",
+    "1252780051117961216"
+   ]
+  },
+  {
+   "id": "eve-1225-3",
+   "after": "eve-1225-2",
+   "who": "ts41660730",
+   "text": "食べる時間は、年が変わる前に\n\n除夜の鐘は百八つ\n鳴りおわる前に、どんぶりを空にするのが習わしだそうです",
+   "picture": "https://officenoun.xyz/punched/eve-3.jpg",
+   "alt": "A big temple bell under a wooden roof at night with stars, and a whole Noun with an owl for a head listening. In Japanese it says: while the bell rings. The new year's bell rings one hundred and eight times.",
+   "leave_out": [
+    "14322928",
+    "1252780051117961216"
+   ]
+  },
+  {
+   "id": "eve-1225-4",
+   "after": "eve-1225-3",
+   "who": "ts41660730",
+   "text": "となりの町では、のせるものがちがいます\n\n京都はにしん、福井はおろし\n来年は、食べくらべの旅もいいですね",
+   "picture": "https://officenoun.xyz/punched/eve-4.jpg",
+   "alt": "Two bowls of soba, one with a piece of herring above it marked Kyoto and one with grated radish marked Fukui, with a whole Noun with a frog for a head between them. In Japanese it says: in the next town over, the topping is different.",
+   "leave_out": [
+    "14322928",
+    "1252780051117961216"
+   ]
+  },
+  {
    "id": "shops-1225-1",
    "to": "2136726157831847984",
    "not_before": "2026-12-26T07:51:11Z",
