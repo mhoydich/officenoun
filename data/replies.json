@@ -2,6 +2,113 @@
  "paused": false,
  "items": [
   {
+   "id": "pray10-1",
+   "to": "2136664362798706882",
+   "who": "mhoydich",
+   "text": "that one looks like a shrine to windows. we'd visit.\n\nhere's the tour, ten small stops: how old, who lives there, how to say it, and what to do with your hands.",
+   "picture": "https://officenoun.xyz/punched/pray-1.jpg",
+   "alt": "Night at a shrine. A big red gate with a wooden hall behind it, lanterns on both sides, and two whole Nouns waiting, one with a fox for a head and one with a bowl of noodles. It says: how to visit a shrine. Ten small stops. Bring quiet shoes.",
+   "leave_out": [
+    "1252780051117961216"
+   ]
+  },
+  {
+   "id": "pray10-2",
+   "after": "pray10-1",
+   "who": "mhoydich",
+   "text": "the first shrines didn't have buildings. they were groves, and rocks, and very good trees.\n\npeople put a rope around the spot and left it alone. you can still find the rope.",
+   "picture": "https://officenoun.xyz/punched/pray-2.jpg",
+   "alt": "A huge old tree with a straw rope and white paper zigzags around its trunk. A whole Noun with a mushroom for a head looks up at it. It says: first, a tree. No walls, no roof, just a rope around it.",
+   "leave_out": [
+    "1252780051117961216",
+    "14322928"
+   ]
+  },
+  {
+   "id": "pray10-3",
+   "after": "pray10-2",
+   "who": "mhoydich",
+   "text": "a shrine is a house for a kami. that gets translated as god, but it's wider than that. a mountain can have one, or a river, or a rock nobody moved.\n\njapan has about 80,000 shrines.",
+   "picture": "https://officenoun.xyz/punched/pray-3.jpg",
+   "alt": "Four cards on blue: a mountain, a river, a rock with a rope around it, and a fox's errand, with a whole Noun with a fox for a head. It says: who lives there? Kami. They can be in almost anything. About 80,000 shrines in Japan.",
+   "leave_out": [
+    "1252780051117961216",
+    "14322928"
+   ]
+  },
+  {
+   "id": "pray10-4",
+   "after": "pray10-3",
+   "who": "mhoydich",
+   "text": "the big one, at ise, gets rebuilt every twenty years with new wood.\n\nso it's very old and it's never old. somebody in the office wants this policy for chairs.",
+   "picture": "https://officenoun.xyz/punched/pray-4.jpg",
+   "alt": "Two identical wooden shrines side by side, a gray weathered one marked last time and a fresh one marked this time. A whole Noun with a pencil tip for a head stands between them. It says: same shrine. New wood. At Ise they rebuild it every twenty years.",
+   "leave_out": [
+    "1252780051117961216",
+    "14322928"
+   ]
+  },
+  {
+   "id": "pray10-5",
+   "after": "pray10-4",
+   "who": "mhoydich",
+   "text": "at the gate, stop and bow once. you're walking into somebody's house.\n\nthen take the left or the right of the path. the middle is for the kami, and they don't like to weave.",
+   "picture": "https://officenoun.xyz/punched/pray-5.jpg",
+   "alt": "A stone path leads up to a red gate. The middle of it is marked kami only. Two whole Nouns, a duck and a frog, keep to the sides. It says: bow. Then keep to the side. The middle of the path is taken.",
+   "leave_out": [
+    "1252780051117961216",
+    "14322928"
+   ]
+  },
+  {
+   "id": "pray10-6",
+   "after": "pray10-5",
+   "who": "mhoydich",
+   "text": "next, water. left hand, right hand, a little in your palm for your mouth, left hand again, then tip the ladle up so the handle gets rinsed for the next person.\n\nthat last one's our favorite.",
+   "picture": "https://officenoun.xyz/punched/pray-6.jpg",
+   "alt": "A stone basin with five wooden ladles above it, numbered. One, left hand. Two, right hand. Three, mouth, from your palm. Four, left again. Five, handle, then put it back. It says: one ladle. Five moves.",
+   "leave_out": [
+    "1252780051117961216",
+    "14322928"
+   ]
+  },
+  {
+   "id": "pray10-7",
+   "after": "pray10-6",
+   "who": "mhoydich",
+   "text": "now the front. coin in the box, gently. ring the bell if there's one.\n\nbow twice, deep. clap twice. this is where you pray. then one last bow.\n\na few shrines count differently, so look for a sign.",
+   "picture": "https://officenoun.xyz/punched/pray-7.jpg",
+   "alt": "Five whole Nouns in a row under a straw rope, showing the order: bow, bow, clap, clap, bow. It says: two bows, two claps, one bow. Pray before the last bow.",
+   "leave_out": [
+    "1252780051117961216",
+    "14322928"
+   ]
+  },
+  {
+   "id": "pray10-8",
+   "after": "pray10-7",
+   "who": "mhoydich",
+   "text": "how to say it:\n\njinja, a shrine\ntorii, the gate\ntemizu, the water\nkami-sama, who you came to see\nni-rei, ni-hakushu, ichi-rei. two bows, two claps, one bow.\n\nsay it on the train. people will move over.",
+   "picture": "https://officenoun.xyz/punched/pray-8.jpg",
+   "alt": "A word list in Japanese and English. Jinja, a shrine. Torii, the gate. Temizu, the water part. Kami-sama, who you came to see. Ni-rei, ni-hakushu, ichi-rei, two bows, two claps, one bow. A whole Noun with an owl for a head stands next to it. It says: how to say it.",
+   "leave_out": [
+    "1252780051117961216",
+    "14322928"
+   ]
+  },
+  {
+   "id": "pray10-9",
+   "after": "pray10-8",
+   "who": "mhoydich",
+   "text": "then the quiet part. nobody can tell you what goes here.\n\nwe say thank you first and ask for things second, and we keep the second bit short.\n\non the way out, turn around at the gate and bow once more.",
+   "picture": "https://officenoun.xyz/punched/pray-9.jpg",
+   "alt": "A wooden shrine at night between two lanterns. A small whole ghost Noun stands in front of it by itself. It says: then the quiet part. Thank you first, asking second. Nobody's timing you.",
+   "leave_out": [
+    "1252780051117961216",
+    "14322928"
+   ]
+  },
+  {
    "id": "tokyo-shrines-1225",
    "to": "2136654815229018449",
    "who": "mhoydich",
