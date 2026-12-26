@@ -50,23 +50,26 @@ try {
     // Furniture stays away from the central walking aisle.
     box(group,3,.55,room.z,1.8,.15,.7,palette.blue);
     for(const x of [2.3,3.7])box(group,x,.25,room.z,.12,.5,.55,palette.navy);
-    if(room.i<3){const art=document.createElement('canvas');art.width=art.height=36;const ctx=art.getContext('2d');
-      OfficeNoun.forDay([11,18,20][room.i]).grid.forEach((row,y)=>row.forEach((color,x)=>{if(color){ctx.fillStyle=color;ctx.fillRect(x+2,y+2,1,1);}}));
+    if(room.i<3)for(let n=0;n<(room.i===0?2:1);n++){const art=document.createElement('canvas');art.width=art.height=36;const ctx=art.getContext('2d');
+      OfficeNoun.forDay([[19,16],[18],[20]][room.i][n]).grid.forEach((row,y)=>row.forEach((color,x)=>{if(color){ctx.fillStyle=color;ctx.fillRect(x+2,y+2,1,1);}}));
       const map=new THREE.CanvasTexture(art);map.colorSpace=THREE.SRGBColorSpace;map.magFilter=THREE.NearestFilter;map.minFilter=THREE.NearestFilter;
       // Preserve every pixel, including the transparent margin, in each paper figure.
-      for(let n=0;n<(room.i===0?2:1);n++){const person=new THREE.Sprite(new THREE.SpriteMaterial({map,alphaTest:.5}));person.scale.set(1.6,1.6,1);person.position.set(n?-3:3,room.i===1?1.25:.85,room.z+(n?2:0));if(room.i===2){person.material.rotation=Math.PI/2;person.position.y=.85;}group.add(person);}
+      const person=new THREE.Sprite(new THREE.SpriteMaterial({map,alphaTest:.5}));person.scale.set(1.6,1.6,1);person.position.set(n?-3:3,room.i===1?1.25:.85,room.z+(n?2:room.i===0?-1.6:0));if(room.i===2){person.material.rotation=Math.PI/2;person.position.y=.85;}group.add(person);
     }
   }
   for(const c of plan.corridors){const group=new THREE.Group();scene.add(group);groups.push({group,z:c.z});floors.push(box(group,0,-.1,c.z,4,.2,4,palette.mint));for(const s of [-1,1])box(group,s*2,2,c.z,.2,4,4,palette.blue);}
+  const paper=new THREE.MeshBasicMaterial({color:0xffffff});
   for(const work of plan.works){const group=new THREE.Group();group.position.set(work.x,2.1,work.z);group.rotation.y=-work.side*Math.PI/2;groups[work.room].group.add(group);
     box(group,0,0,-.06,work.width+.16,work.height+.16,.08,palette.navy);
-    const material=new THREE.MeshBasicMaterial({color:palette.cream});const picture=new THREE.Mesh(plane,material);picture.scale.set(work.width,work.height,1);group.add(picture);picture.userData.work=work;
+    // White paper behind every picture, so the see-through ones don't turn black.
+    const backing=new THREE.Mesh(plane,paper);backing.scale.set(work.width,work.height,1);group.add(backing);
+    const material=new THREE.MeshBasicMaterial({color:palette.cream,transparent:true});const picture=new THREE.Mesh(plane,material);picture.scale.set(work.width,work.height,1);picture.position.z=.02;group.add(picture);picture.userData.work=work;
     frames.push({work,group,picture,material,loading:false,map:null,label:null});
   }
   const loader=new THREE.TextureLoader();
   function nearby(){for(const entry of groups)entry.group.visible=Math.abs(entry.z-position.z)<36;
     for(const f of frames){const near=Math.abs(f.work.z-position.z)<22;
-      if(near&&!f.map&&!f.loading&&!f.failed){f.loading=true;loader.load('../art/'+encodeURIComponent(f.work.piece.pic),map=>{map.colorSpace=THREE.SRGBColorSpace;f.map=map;f.material.map=map;f.material.needsUpdate=true;f.loading=false;paint();},undefined,()=>{f.loading=false;f.failed=true;});}
+      if(near&&!f.map&&!f.loading&&!f.failed){f.loading=true;loader.load('../art/'+encodeURIComponent(f.work.piece.pic),map=>{map.colorSpace=THREE.SRGBColorSpace;f.map=map;f.material.map=map;f.material.color.set(0xffffff);f.material.needsUpdate=true;f.loading=false;paint();},undefined,()=>{f.loading=false;f.failed=true;});}
       if(!near&&f.map){f.map.dispose();f.map=null;f.material.map=null;f.material.needsUpdate=true;}
       if(near&&!f.label){const c=document.createElement('canvas');c.width=768;c.height=192;const ctx=c.getContext('2d');ctx.fillStyle='#ffeecb';ctx.fillRect(0,0,c.width,c.height);ctx.fillStyle='#13204d';ctx.font='500 25px Jost, sans-serif';
         const name=f.work.piece.name||'untitled';let line='',y=34;for(const char of name){if(ctx.measureText(line+char).width>720){ctx.fillText(line,20,y);y+=30;line='';}line+=char;}ctx.fillText(line,20,y);ctx.font='500 20px Jost, sans-serif';ctx.fillText(f.work.piece.by||'maker not listed',20,174,720);

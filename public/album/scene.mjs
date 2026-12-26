@@ -14,7 +14,7 @@ export function createScene(host,onSelect,onFailure) {
   const marker=mesh(box,'#ffeecb',[.32,.025,.06],[.35,.025,0],disc);marker.scale.set(.18,.15,.04);
   const arm=new THREE.Group();arm.position.set(1.1,.4,-1.1);scene.add(arm);mesh(cylinder,'#ff5f3f',[.23,.2,.23],[0,0,0],arm);mesh(box,'#ffeecb',[.12,.12,2.4],[0,.12,1.1],arm);mesh(box,'#ff5f3f',[.3,.17,.5],[0,.1,2.25],arm);
   // A little wooden crate, with shared sleeve geometry and no fetched images.
-  mesh(box,'#33488f',[2.8,.3,3.2],[3.1,-.15,-.4]);mesh(box,'#33488f',[.15,1.2,3.2],[1.75,.3,-.4]);mesh(box,'#33488f',[.15,1.2,3.2],[4.45,.3,-.4]);mesh(box,'#33488f',[2.8,.8,.15],[3.1,.1,1.15]);
+  mesh(box,'#33488f',[2.8,.3,3.2],[3.85,-.15,-.4]);mesh(box,'#33488f',[.15,1.2,3.2],[2.5,.3,-.4]);mesh(box,'#33488f',[.15,1.2,3.2],[5.2,.3,-.4]);mesh(box,'#33488f',[2.8,.8,.15],[3.85,.1,1.15]);
   const sleeveGeometry=new THREE.PlaneGeometry(2.5,2.5),sleeves=[],textures=[],canvases=[];
   for(let i=0;i<8;i++) {
     const canvas=document.createElement('canvas');canvas.width=canvas.height=512;drawArt(canvas.getContext('2d'),i);canvases.push(canvas);
@@ -26,10 +26,10 @@ export function createScene(host,onSelect,onFailure) {
   host.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY};});
   host.addEventListener('pointerup',e=>{if(!down)return;const dx=e.clientX-down.x,dy=e.clientY-down.y;down=null;if(Math.abs(dy)>40)return;if(Math.abs(dx)>35){onSelect((selected+(dx<0?1:7))%8);return;}const r=host.getBoundingClientRect();pointer.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(pointer,camera);const hit=ray.intersectObjects(sleeves)[0];if(hit)onSelect(hit.object.userData.index);});
   renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();onFailure();});
-  function resize(){const w=host.clientWidth,h=host.clientHeight;renderer.setSize(w,h,false);const aspect=w/h;camera.left=-5.6;camera.right=5.6;camera.top=5.6/aspect;camera.bottom=-5.6/aspect;camera.updateProjectionMatrix();}
+  function resize(){const w=host.clientWidth,h=host.clientHeight;renderer.setSize(w,h,false);const aspect=w/h;camera.left=-5.9;camera.right=6.3;camera.top=6.1/aspect;camera.bottom=-6.1/aspect;camera.updateProjectionMatrix();}
   const observer=new ResizeObserver(resize);observer.observe(host);resize();
   return {draw(index,t,playing,still=false){selected=index;const clock=still?0:t;
-    sleeves.forEach((s,i)=>{const order=(i-index+8)%8;s.position.set(i===index?2.8:3.1,i===index?1.9:1.15,-.9+order*.19);s.rotation.set(i===index?-.12:-.22,0,i===index?-.08:0);});
+    sleeves.forEach((s,i)=>{const order=(i-index+8)%8;s.position.set(i===index?3.55:3.85,i===index?1.9:1.15,-.9+order*.19);s.rotation.set(i===index?-.12:-.22,0,i===index?-.08:0);});
     if(oldSelected!==index){textures.forEach((texture,i)=>{drawArt(canvases[i].getContext('2d'),i,0);texture.needsUpdate=true;});oldSelected=index;lastArt=-1;label.material=material(TRACK_COLOR[index]);recordArt.material.map=textures[index];recordArt.material.needsUpdate=true;}
     // Art updates at 24 fps; geometry and the audio clock remain at display rate.
     const frame=Math.floor(clock*24);if(frame!==lastArt){drawArt(canvases[index].getContext('2d'),index,clock);textures[index].needsUpdate=true;lastArt=frame;}

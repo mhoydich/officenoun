@@ -14,7 +14,7 @@ export function createScene(canvas) {
   }
   box(0,-1.3,0,68,2,47,'#ffeecb'); box(0,-2,-55,190,.5,120,'#33488f');
   for(let i=0;i<8;i++) box(-55+i*16,-1.7,-38-i%3*8,9,.08,.3,'#79d3bd');
-  const sun = new THREE.Mesh(new THREE.CircleGeometry(7,32),new THREE.MeshBasicMaterial({color:'#ffb81f',side:THREE.DoubleSide})); sun.position.set(-30,12,-65); scene.add(sun);
+  const sun = new THREE.Mesh(new THREE.CircleGeometry(7,32),new THREE.MeshBasicMaterial({color:'#ffb81f',side:THREE.DoubleSide})); sun.position.set(-30,5,-65); scene.add(sun);
   // Flat printed oval strips; no shiny surfaces or expensive shadows.
   for(let lane=0;lane<9;lane++) {
     const points=[]; for(let k=0;k<=160;k++) {const p=course(k/160*400+5,lane-.5);points.push(new THREE.Vector3(p.x,.015,p.z));}
