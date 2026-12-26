@@ -1,23 +1,50 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#ffeecb"><meta name="description" content="a small office full of things to do. ring the bell. somebody’s in."><title>somebody’s in · office noun</title><meta property="og:title" content="somebody’s in."><meta property="og:description" content="there’s an office. it has a doorbell."><meta property="og:url" content="https://officenoun.xyz/hello/"><meta property="og:image" content="https://officenoun.xyz/hello/card.jpg"><meta property="og:image:alt" content="A small orange building with its blue doors open and a whole mug-headed Noun standing inside, next to a doorbell."><meta name="twitter:card" content="summary_large_image"><link rel="stylesheet" href="hello.css"></head>
-<body><main>
-<header><a href="/">office noun</a><span>a small place on the internet</span></header>
-<section class="intro"><p>hello, stranger.</p><h1>somebody’s <em>in.</em></h1><p>we make little things you can play with.<br>ring the bell. see who answers.</p></section>
-<div class="visit">
-<div class="scene" role="img" aria-label="a small cream office building with two windows, a door, and a front step">
-<div class="sky-disc"></div><span class="weather" id="weather">your time, our front step</span><div class="ground"></div>
-<div class="building"><div class="roof"></div><div class="side"></div><div class="front"><div class="sign">office noun</div><div class="windows"><div class="opening window" data-opening="0"><div class="shutter"><span>01</span></div></div><div class="opening window" data-opening="1"><div class="shutter"><span>02</span></div></div></div><div class="ground-floor"><div class="plaque">please<br>ring.</div><div class="opening door" data-opening="2"><div class="shutter"><span>↗</span></div></div><div class="little-light"></div></div></div><div class="step"></div></div><div class="planter"><i></i><i></i><i></i></div><span class="street-number">no. 01</span>
-</div>
-<section class="intercom" aria-label="front door">
-
-<button id="bell" aria-describedby="hint" disabled><span class="bell-mark" aria-hidden="true">●</span><span id="bell-label">ring the bell</span><span class="ring-dots" aria-hidden="true">· · ·</span></button>
-<p id="hint">tap once. or try a polite double ring.</p><div class="reply" aria-live="polite" aria-atomic="true"><p class="resident" id="resident">front door / ready</p><p class="line" id="line">someone will be right with you.</p><a id="action" class="action" href="/upstairs/">look inside <span aria-hidden="true">↗</span></a></div>
-<details><summary>the bell has a few habits</summary><p>three even taps. one long press. two short taps, then a longer one. use space or enter, too.</p></details>
-<noscript><p>the bell needs javascript. the links still work.</p></noscript>
-</section></div>
-<nav aria-label="more ways in"><a href="/arcade/">play something</a><a href="https://x.com/officenoun" rel="noopener noreferrer">say hello</a><a href="/upstairs/">look around</a></nav>
-<p class="colophon">made here. shared freely. office noun / cc0</p>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0f1638"><title>somebody’s in · office noun</title><meta name="description" content="there’s an office. it has a doorbell. ring it and see who comes down."><meta property="og:title" content="somebody’s in."><meta property="og:description" content="ring the bell. see who comes down."><meta property="og:url" content="https://officenoun.xyz/hello/"><meta property="og:image" content="https://officenoun.xyz/hello/door.jpg"><meta property="og:image:alt" content="A brick office at night with one door lit up and a big red doorbell. Somebody with a jellyfish for a head has come to the door."><meta name="twitter:card" content="summary_large_image">
+<link rel="preload" as="image" href="night.png"><link rel="preload" as="image" href="day.png">
+<style>
+@font-face{font-family:Jost;src:url('/lights/jost-latin-500-normal.woff2');font-weight:500;font-display:swap}@font-face{font-family:Jost;src:url('/lights/jost-latin-700-normal.woff2');font-weight:700;font-display:swap}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{font-family:Jost,sans-serif;font-weight:500;--s1:#0c1230;--card:#ffeecb;--s2:#2b2a5c;--ink:#ffeecb;--b1:#7a4030;--b2:#8f4e39;--b3:#6a362a;--dark:#2a1520;--pane:#1d2148;--pave:#1c1836;--pave2:#2a2448;--far:#171b42;--lamp:1;--star:1;--sun:0}
+body[data-time=morning],body[data-time=afternoon]{--card:#0f1a42}body[data-time=morning]{--s1:#f6b08a;--s2:#ffe2b0;--ink:#3a1c2a;--b1:#b9684a;--b2:#cb7b59;--b3:#a75b40;--dark:#4a2430;--pane:#8fb4d8;--pave:#8a6b78;--pave2:#a5828a;--far:#d99a86;--lamp:.25;--star:0;--sun:1}
+body[data-time=afternoon]{--s1:#7cc6e6;--s2:#d9f0ea;--ink:#13204d;--b1:#c06c4a;--b2:#d37f5a;--b3:#ad5d3f;--dark:#4a2430;--pane:#a9d3e8;--pave:#8b93b4;--pave2:#a6adc8;--far:#9fcfd6;--lamp:0;--star:0;--sun:1}
+body[data-time=evening]{--s1:#3a2a68;--s2:#ff8a62;--ink:#fff0d2;--b1:#8f4538;--b2:#a55643;--b3:#7a392f;--dark:#331824;--pane:#3c2f66;--pave:#3a2850;--pave2:#503664;--far:#7a4470;--lamp:.8;--star:.25;--sun:0}
+body{margin:0;background:var(--pave);color:var(--ink)}
+main{position:relative;height:calc(100vh - 66px);height:calc(100svh - 66px);min-height:560px;overflow:hidden;background:linear-gradient(var(--s1),var(--s2) 62%)}
+#stage{position:absolute;inset:0;width:100%;height:100%;display:block}
+.head{position:absolute;top:0;left:0;right:0;padding:max(16px,env(safe-area-inset-top)) 22px 0;pointer-events:none;text-align:center}
+.head a{pointer-events:auto;color:inherit;text-decoration:none;font-weight:700;font-size:15px;padding:8px}
+h1{font-weight:700;font-size:clamp(44px,min(12.5vw,10svh),96px);letter-spacing:-.05em;line-height:.95;margin:6px 0 0}
+#card{position:absolute;left:0;right:0;bottom:0;padding:0 20px max(12px,1.6svh);display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;color:var(--card);pointer-events:none}
+#line{margin:0;font-weight:700;font-size:clamp(20px,min(5.4vw,3.1svh),32px);line-height:1.15;letter-spacing:-.02em;max-width:24em;text-wrap:balance;min-height:1.15em}
+#go{pointer-events:auto;display:inline-flex;align-items:center;gap:12px;background:#ffb81f;color:#13204d;font-weight:700;font-size:18px;text-decoration:none;border-radius:40px;padding:0 24px;min-height:46px;transition:transform .15s}
+#go:hover{transform:translateY(-2px)}#go[hidden]{display:none}
+#met{margin:0;font-size:14px;opacity:.85;min-height:1.3em}
+#bell,#door{cursor:pointer;outline:none;touch-action:manipulation}#bell{touch-action:none}
+#bell:focus-visible .plate{stroke:#fff;stroke-width:8}
+.btn{transition:transform .08s;transform-origin:968px 612px}.down .btn{transform:scale(.9)}
+#leaf{transform-origin:618px 0;transition:transform .42s cubic-bezier(.3,.9,.3,1)}.open #leaf{transform:scaleX(.13)}
+#who{transform-origin:745px 800px;opacity:0;transform:translateY(12px) scale(.9)}.open #who{opacity:1;transform:none;transition:transform .5s cubic-bezier(.2,1.7,.4,1) .12s,opacity .1s .1s}
+#who{pointer-events:none}#noren{transform-origin:745px 474px;transition:transform .3s}.open #noren{transform:scaleY(.18)}body[data-shift=day] #noren,body[data-shift=day] .shiftnight,body[data-shift=night] .shiftday{display:none}@media(max-aspect-ratio:11/10){.wide{display:none}}
+.beam{opacity:0;transition:opacity .4s}.open .beam{opacity:1}
+.lit{opacity:0;transition:opacity .18s}.on .lit{opacity:1}
+.ring{fill:none;stroke:#fff3d6;stroke-width:6;opacity:0;transform-origin:968px 612px}.ringing .ring{animation:ring 1s ease-out}.ringing .r2{animation-delay:.14s}.ringing .r3{animation-delay:.28s}
+@keyframes ring{0%{opacity:.8;transform:scale(.5)}100%{opacity:0;transform:scale(2.1)}}
+.halo{transform-origin:968px 612px;animation:halo 2.2s ease-in-out infinite}.busy .halo,.open .halo{animation:none;opacity:0}
+@keyframes halo{0%,100%{opacity:.25;transform:scale(1)}50%{opacity:.75;transform:scale(1.16)}}
+.tw{animation:tw 4s ease-in-out infinite}@keyframes tw{50%{opacity:.25}}
+.knock #leaf{animation:kn .22s}@keyframes kn{30%{transform:translateX(3px)}60%{transform:translateX(-3px)}}
+.hat{animation:sway 5s ease-in-out infinite;transform-origin:0 0}@keyframes sway{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg)}}
+footer{min-height:66px;background:#0b1026;color:#b9c3ea;font-size:13px;line-height:1.35;padding:10px 20px max(10px,env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 16px;text-align:center}
+footer button{font:inherit;font-size:clamp(9.5px,2.7vw,13px);color:#ffeecb;background:none;border:0;padding:4px 0;cursor:pointer;white-space:nowrap}footer a{color:inherit}
+main:before{content:'';position:absolute;left:0;right:0;bottom:0;height:90px;background:var(--pave)}
+@media(max-aspect-ratio:11/10){#stage{height:calc(100% - 28px)}}@media(max-aspect-ratio:11/10) and (max-height:740px){#stage{height:calc(100% - 46px)}#met{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head>
+<body data-time="night" data-shift="night"><main>
+<svg id="stage" viewBox="-400 0 2400 1000" preserveAspectRatio="xMidYMax slice" role="group" aria-label="the front of a small brick office"></svg>
+<div class="head"><a href="/">office noun</a><h1>somebody’s in.</h1></div>
+<div id="card"><p id="line" aria-live="polite">ring the bell. see who comes down.</p><a id="go" href="/upstairs/" hidden></a><p id="met"></p></div>
+<noscript><p style="position:absolute;bottom:20%;width:100%;text-align:center"><a href="/upstairs/" style="color:inherit">the bell needs javascript. the stairs don’t.</a></p></noscript>
 </main>
-<footer class="coin"><p>our coin on solana: <span id="address">8eR2JE36nE1J4DDYJugm5yCE4nxEtkfkoS5eCmcg8UKu</span>. we made it, we hold some, it promises nothing.</p><div><button id="copy">copy</button><a href="/desk/">facts and risk</a></div><span id="copy-status" role="status"></span></footer>
-<script src="/office-traits.js" defer></script><script src="/office-noun.js" defer></script><script type="module" src="app.mjs"></script>
-</body></html>
+<footer><button id="copy" type="button" aria-label="copy our coin’s address">$OFFICENOUN 8eR2JE36nE1J4DDYJugm5yCE4nxEtkfkoS5eCmcg8UKu</button><span>our coin, we hold some, it promises nothing. <a href="/desk/">facts and risk</a></span></footer>
+<script type="module" src="app.mjs"></script></body></html>
