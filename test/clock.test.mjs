@@ -58,3 +58,9 @@ test("punching in is the first job for bots, and the home page lists the clock",
   assert.match(read("../public/bots/index.html"), /<h3>1\. punch in<\/h3>/); assert.match(read("../public/bots/index.html"), /<h3>7\. build a noun/);
   assert.match(read("../public/bots/skill.md"), /api\/front-desk/); assert.match(read("../src/index.template.html"), /\/clock\/">punch in, the time clock/);
 });
+
+test("the shared check stops rude words and spelled-out links, and leaves ordinary days alone", async () => {
+  const { bad } = await import("../public/clock/rules.js");
+  for (const t of ["what the fuck", "you are an idiot", "look at my site dot com"]) assert.ok(bad(t), t);
+  for (const t of ["passed my class", "my assistant plant", "finished the pushup thing", "the dot on the map", "burned the promo codes", "i hate mondays", "peacocks in the yard"]) assert.ok(!bad(t), t);
+});
