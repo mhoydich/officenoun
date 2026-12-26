@@ -2,6 +2,112 @@
  "paused": false,
  "items": [
   {
+   "id": "javad-1226-1",
+   "to": "2136821629963399261",
+   "not_before": "2026-12-26T15:53:51Z",
+   "who": "javad_rostami_a",
+   "text": "he's here, and he's lovely. a real green frog, holding on to a real green stem, and not worried about any of it.",
+   "picture": "https://officenoun.xyz/punched/javad-1.jpg",
+   "alt": "A green frog sits on a slanting reed. A whole Noun with an owl for a head looks up at him."
+  },
+  {
+   "id": "javad-1226-2",
+   "after": "javad-1226-1",
+   "who": "javad_rostami_a",
+   "text": "that face. he isn't posing. he was there first, and you're in his kitchen.",
+   "picture": "https://officenoun.xyz/punched/javad-2.jpg",
+   "alt": "The green frog on his reed says: i live here.",
+   "leave_out": [
+    "1401569208161406976"
+   ]
+  },
+  {
+   "id": "javad-1226-3",
+   "after": "javad-1226-2",
+   "who": "javad_rostami_a",
+   "text": "funny timing, too. last night we posted 5,000 years of people making frogs out of stone and gold and glass. this one's blue and about 3,300 years old.\n\nyours is the first that can leave.",
+   "picture": "https://officenoun.xyz/punched/frog-amulet.jpg",
+   "alt": "A small blue faience frog amulet from Egypt, about 1350 BCE. Cleveland Museum of Art, CC0.",
+   "leave_out": [
+    "1401569208161406976"
+   ]
+  },
+  {
+   "id": "javad-1226-4",
+   "after": "javad-1226-3",
+   "who": "javad_rostami_a",
+   "text": "you can see the gold in his eye. that's very close. most frogs would've had something to say about that.",
+   "picture": "https://officenoun.xyz/punched/javad-4.jpg",
+   "alt": "A camera on a tripod facing a frog. It says: closer. closer. stop.",
+   "leave_out": [
+    "1401569208161406976"
+   ]
+  },
+  {
+   "id": "javad-1226-5",
+   "after": "javad-1226-4",
+   "who": "javad_rostami_a",
+   "text": "so how did you do it? did you wait for him, or did he wait for you?",
+   "picture": "https://officenoun.xyz/punched/javad-5.jpg",
+   "alt": "At night a whole Noun with a frog for a head stands by a sign that says: hour three? A frog sits nearby, looking pleased.",
+   "leave_out": [
+    "1401569208161406976"
+   ]
+  },
+  {
+   "id": "abbas-1226-1",
+   "to": "2136829194998878407",
+   "not_before": "2026-12-26T15:53:51Z",
+   "who": "Abbas_rahmani63",
+   "text": "gm. you're the first one in the waiting room today, so you get the good chair. it's the one by the plant.",
+   "picture": "https://officenoun.xyz/punched/abbas-1.jpg",
+   "alt": "A row of yellow waiting room chairs under a sign that says now serving 1. A whole Noun with a coffee bean for a head is standing by the first chair."
+  },
+  {
+   "id": "abbas-1226-2",
+   "after": "abbas-1226-1",
+   "who": "Abbas_rahmani63",
+   "text": "your number's here. it isn't really a number.",
+   "picture": "https://officenoun.xyz/punched/abbas-2.jpg",
+   "alt": "A paper ticket that says: please take a number. gm.",
+   "leave_out": [
+    "1536695908779409408"
+   ]
+  },
+  {
+   "id": "abbas-1226-3",
+   "after": "abbas-1226-2",
+   "who": "Abbas_rahmani63",
+   "text": "coffee's on. we've lost track of whose mug is whose, so go by color.",
+   "picture": "https://officenoun.xyz/punched/abbas-3.jpg",
+   "alt": "Five steaming mugs in five colors. It says: one of these is yours.",
+   "leave_out": [
+    "1536695908779409408"
+   ]
+  },
+  {
+   "id": "abbas-1226-4",
+   "after": "abbas-1226-3",
+   "who": "Abbas_rahmani63",
+   "text": "if anybody asks what you're waiting for, you're allowed to say nothing in particular. that's what most of us put.",
+   "picture": "https://officenoun.xyz/punched/pond-4.jpg",
+   "alt": "A frog on a bench between two ponds under a big moon. It says: some of us sit in the middle.",
+   "leave_out": [
+    "1536695908779409408"
+   ]
+  },
+  {
+   "id": "abbas-1226-5",
+   "after": "abbas-1226-4",
+   "who": "Abbas_rahmani63",
+   "text": "how's the morning where you are? or is it already afternoon?",
+   "picture": "https://officenoun.xyz/punched/abbas-5.jpg",
+   "alt": "A frog sits in front of a rising sun. It says: good, isn’t it.",
+   "leave_out": [
+    "1536695908779409408"
+   ]
+  },
+  {
    "id": "glossy-1226-1",
    "to": "2136788808498549058",
    "not_before": "2026-12-26T13:37:48Z",
