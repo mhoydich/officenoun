@@ -3,6 +3,8 @@ import {mount} from '../paths-player.js';
 export const seconds=18;
 const map=network();
 export function draw(ctx,t){
+  // Reset stroke state so the survey ellipses are identical after any seek.
+  ctx.lineCap='butt';ctx.lineJoin='miter';
   const {p,bundle,tea}=kettleState(t);
   ctx.fillStyle=C.cream;ctx.fillRect(0,0,1080,1080);
   // Quiet cartographic stippling and survey lines.
@@ -26,7 +28,7 @@ export function draw(ctx,t){
     ctx.fillStyle=C.navy;ctx.fillRect(x-22,y-16,44,32);
     ctx.fillStyle=[C.coral,C.sun,C.mint][i%3];ctx.fillRect(x-15,y-10,30,5);
     line(ctx,[[x-15,y+20],[x+15,y+20]],C.navy,3);
-    ctx.fillStyle=C.navy;ctx.font='500 13px Jost, sans-serif';ctx.fillText(String(i+1).padStart(2,'0'),x-9,y+42);
+    ctx.fillStyle=C.navy;ctx.font='500 26px Jost, sans-serif';ctx.fillText(String(i+1).padStart(2,'0'),x-9,y+42);
   });
   // The capital grows a generous sun; all roads stay connected beneath it.
   disk(ctx,760,480,61+tea*35,C.sun);
@@ -42,7 +44,7 @@ export function draw(ctx,t){
   ctx.globalAlpha=tea;
   for(let i=0;i<12;i++){const a=i/12*TAU;ctx.save();ctx.translate(760+Math.cos(a)*124,480+Math.sin(a)*124);ctx.rotate(a+Math.PI/2);line(ctx,[[-6,-8],[-6,6],[6,6],[6,-8]],C.navy,3);ctx.restore();}
   ctx.globalAlpha=1;
-  ctx.fillStyle=C.navy;ctx.font='500 15px Jost, sans-serif';ctx.fillText('18 / THE KETTLE IS THE CAPITAL',64,64);
+  ctx.fillStyle=C.navy;ctx.font='500 26px Jost, sans-serif';ctx.fillText('18 / THE KETTLE IS THE CAPITAL',64,64);
   ctx.fillText('DESKS → FOOTSTEPS → ROADS',64,1018);
   line(ctx,[[880,965],[980,965]],C.navy,3);line(ctx,[[880,959],[880,971]],C.navy,2);line(ctx,[[980,959],[980,971]],C.navy,2);
 }

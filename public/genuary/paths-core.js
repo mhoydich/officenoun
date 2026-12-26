@@ -22,8 +22,22 @@ export function network(seed=18) {
   return {capital,desks,straight,roads};
 }
 export const kettleState=t=>{const p=phase(t,18);return {p,bundle:envelope(p,.05,.43,.76,.98),tea:envelope(p,.48,.6,.71,.85)};};
-export function tileState(t){const p=phase(t,16),slot=Math.min(3,Math.floor(p*4)),u=p*4-slot;return {p,slot,index:[9,26,20,14][slot],open:envelope(u,.08,.38,.63,.94),u};}
-export function queueState(t){const p=phase(t,20);return {p,fold:envelope(p,.04,.42,.72,.98),bloom:envelope(p,.44,.57,.7,.88)};}
+// Seconds-based cues leave an unhurried, fully closed seam.
+export const tileCues = [8,22,15,25,10,20];
+export function tileState(t){
+ const p=phase(t,20),time=p*20;
+ const collective=envelope(time,8.5,10,12.5,15.5);
+ const panorama=envelope(time,10,10.8,12.2,13);
+ const opens=Array.from({length:36},(_,i)=>{
+   const k=tileCues.indexOf(i);
+   const solo=k<0?0:envelope(time,.5+k*1.1,1.3+k*1.1,k===5?7.8:8,k===5?8.5:9);
+   // One tardy tile holds the room after all the others have shut.
+   const late=i===31?envelope(time,8.5,10,17.3,19):0;
+   return Math.max(0,Math.min(1,Math.max(solo,collective,late)));
+ });
+ return {p,time,opens,panorama,noun:envelope(time,6.85,7.05,7.55,7.75)};
+}
+export function queueState(t){const p=phase(t,20);return {p,fold:envelope(p,.04,.42,.72,.98),growth:(ease((p-.18)/.06)+ease((p-.39)/.06)+ease((p-.60)/.06))*(1-ease((p-.82)/.15))};}
 export function ribbon(s,t,offset=0){const {fold}=queueState(t),a=TAU*s;
   // A straight queue grows two lobes, crossing its own route beside the plant.
   const x=mix(135+810*s,540+350*Math.sin(a),fold);

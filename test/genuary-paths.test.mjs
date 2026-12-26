@@ -1,4 +1,5 @@
 import test from 'node:test';
+import {readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
 import {network,kettleState,tileState,queueState,ribbon,phase} from '../public/genuary/paths-core.js';
 import * as kettle from '../public/genuary/18/piece.js';
@@ -24,9 +25,36 @@ test('seeded attraction fixes every desk and the capital; routes really bundle',
  assert.ok(distance(a.roads)<distance(a.straight));
  assert.equal(kettleState(0).bundle,0);assert.equal(kettleState(18).bundle,0);
 });
-test('only one tile opens and all return flush between turns',()=>{
- for(const t of [0,4,8,12,16])assert.equal(tileState(t).open,0);
- const visited=new Set();for(let t=0;t<16;t+=.05){const s=tileState(t);assert.ok(s.open>=0&&s.open<=1);assert.ok(s.index>=0&&s.index<36);visited.add(s.index);}assert.equal(visited.size,4);
+test('ceiling builds from one to two to all, with one late closure',()=>{
+ const count=t=>tileState(t).opens.filter(o=>o>0).length;
+ assert.equal(count(0),0);assert.equal(count(1.5),1);assert.equal(count(2.5),2);
+ assert.ok(tileState(11.5).opens.every(o=>o===1));assert.equal(tileState(11.5).panorama,1);
+ assert.equal(count(16),1);assert.equal(count(19.5),0);
+ for(let t=0;t<20;t+=.025){const s=tileState(t);assert.ok(s.opens.every(o=>o>=0&&o<=1));if(s.noun>0){assert.equal(s.opens[20],1);assert.equal(s.panorama,0);}}
+});
+test('every ceiling aperture has its own miniature composition',()=>{
+ const scenes=Array.from({length:36},(_,i)=>{const {ctx,commands}=recording();tiles.scene(ctx,i,tileState(9.5));return JSON.stringify(commands);});
+ assert.equal(new Set(scenes).size,36);
+});
+test('queue has fine independent strands, opaque crossings, and successive plant growth',()=>{
+ assert.ok(queue.strandCount>=30);
+ assert.deepEqual(queue.crossings(10),[.5]);assert.deepEqual(queue.crossings(0),[]);
+ assert.ok(queueState(5).growth<queueState(10).growth);assert.ok(queueState(10).growth<queueState(14).growth);
+ for(let j=0;j<queue.strandCount;j++)assert.deepEqual(queue.strand(.3,0,j),queue.strand(.3,20,j));
+ const {ctx,commands}=recording();queue.draw(ctx,10);
+ const mask=commands.findIndex(c=>c[0]==='fill');assert.ok(mask>0);
+ assert.ok(commands.slice(mask+1).filter(c=>c[0]==='stroke').length>=queue.strandCount);
+ assert.ok(commands.filter(c=>c[0]==='lineWidth').every(c=>c[1]<=2));
+});
+test('exact captions, local resources, noindex, and readable canvas typography',()=>{
+ const lines={18:'nobody planned the roads. everybody just wanted tea.',24:'the ceiling is fine. please stop looking at it.',28:"we've passed this plant before."};
+ for(const [day,line] of Object.entries(lines)){
+  const html=readFileSync(new URL(`../public/genuary/${day}/index.html`,import.meta.url),'utf8');
+  assert.ok(html.includes(`<footer><p>${line}</p>`));assert.match(html,/<meta name="robots" content="noindex">/);
+  assert.doesNotMatch(html,/(?:src|href)="https?:/);
+  const mod={18:kettle,24:tiles,28:queue}[day],{ctx,commands}=recording();mod.draw(ctx,7.15);
+  for(const c of commands.filter(c=>c[0]==='font'))assert.ok(Number(c[1].match(/(\d+)px/)[1])>=26);
+ }
 });
 test('ribbon returns every strand to its place, with a smooth seam',()=>{
  for(let i=0;i<=100;i++){const u=i/100;assert.deepEqual(ribbon(u,0,30),ribbon(u,20,30));const a=ribbon(u,19.9999,30),b=ribbon(u,.0001,30);assert.ok(Math.hypot(a[0]-b[0],a[1]-b[1])<.001);}
