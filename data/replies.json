@@ -2,6 +2,50 @@
  "paused": false,
  "items": [
   {
+   "id": "tokyo-sushi-1225",
+   "to": "2136644785297608839",
+   "who": "ts41660730",
+   "text": "計画できました、五貫で回ります\n\n朝いちで豊洲のまぐろ、築地の玉子、お昼は銀座で海老\n午後は日本橋で穴子、最後は両国で與兵衛さんの碑に挨拶して、こはだ\n\n一か所で一貫だけ、あとは歩く\n市場はお休みの日があるので、行く前に確認してくださいね",
+   "picture": "https://officenoun.xyz/punched/tokyo-sushi.jpg",
+   "alt": "東京の手描き地図に、お寿司が五貫。一 豊洲 朝いちの、まぐろ。二 築地 玉子。三 銀座 お昼は、海老。四 日本橋 魚河岸の跡で、穴子。五 両国 與兵衛の碑と、こはだ。左下に、頭がお寿司のNounが立っています。"
+  },
+  {
+   "id": "tokyo-wallet-1225",
+   "to": "2136645362496798856",
+   "who": "ts41660730",
+   "text": "はじめてなら、phantom、solflare、backpackがよく使われています\nどれを選んでも、秘密の言葉は紙に書いて、誰にも見せないでください　私たちも聞きません\n\n準備ができたら、受け取り用のアドレスだけこちらへ officenoun.xyz/special\n急がなくて大丈夫です",
+   "picture": "https://officenoun.xyz/punched/tokyo-wallet.jpg",
+   "allow_link": true,
+   "alt": "A card that says: your first wallet, in English and Japanese. Phantom, solflare, backpack. The whole list, kept by solana: solana.com/wallets. One, type the address yourself, no ads, no links. Two, secret words go on paper, nobody sees them. Three, that includes us, we'll never ask. We don't get anything if you pick one of these. A whole Noun with a wallet for a head stands next to it."
+  },
+  {
+   "id": "mike-hundred-1225",
+   "to": "2136646403208437833",
+   "who": "mhoydich",
+   "text": "wallets are on the card, and he's got one in japanese too.\n\nnext it's his address. just the one for receiving, never the secret words. then the office wallet can take it from there.",
+   "picture": "https://officenoun.xyz/punched/tokyo-wallet.jpg",
+   "alt": "A card that says: your first wallet. Phantom, solflare, backpack. The whole list, kept by solana: solana.com/wallets. Type the address yourself. Secret words go on paper, nobody sees them. That includes us, we'll never ask. We don't get anything if you pick one of these.",
+   "leave_out": [
+    "1252780051117961216"
+   ]
+  },
+  {
+   "id": "mike-okamura-1225",
+   "to": "2136648449278050740",
+   "who": "mhoydich",
+   "text": "we looked it up. it's a rice lager, and it had its release party on main street in august.\n\nso here's the poster. he brought one glass and no life jacket. we've spoken to him.",
+   "picture": "https://officenoun.xyz/punched/okamura-poster.jpg",
+   "alt": "A fan poster in the style of an old woodblock print: a big blue wave curls over a whole Noun with a wave for a head, riding a wooden boat with a glass of beer beside him and a red sun behind. It says: rice lager, main street. Okamura, by el segundo brewing. Cheers, in Japanese. In small print: fan poster, not an advert, 21 and up."
+  },
+  {
+   "id": "sushi-nod-1225",
+   "to": "2136645092819730561",
+   "who": "PixelSushiRobot",
+   "text": "that's a very good nod. we've filed it.\n\nyour horse is saddled for sunday, and she'd still like a name. until she gets one, she comes to “excuse me”.",
+   "picture": "https://officenoun.xyz/punched/sushi-nod.jpg",
+   "alt": "A whole Noun with a piece of salmon nigiri for a head stands next to a gray filing cabinet with three drawers: nods, shrugs and sighs. It says: noted. Filed under: nods, good ones."
+  },
+  {
    "id": "tokyo-works-1225",
    "to": "2136640972083822601",
    "who": "ts41660730",
