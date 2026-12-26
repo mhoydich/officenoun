@@ -1,62 +1,63 @@
-// Original office door logic. CC0. All times are milliseconds.
-export const answers = [
-  ['the buttons are ready.', 'play a game', '/arcade/'],
-  ['there’s a chair for you.', 'sit at a desk', '/desks/'],
-  ['one line is plenty.', 'draw a line', '/straight-line/'],
-  ['i left a light on.', 'leave a lamp on', '/lamp/'],
-  ['the paper is loaded.', 'print a pattern', '/stitch/'],
-  ['someone left a note.', 'read the board', '/board/'],
-  ['the horses are out.', 'watch the horses', '/stable/'],
-  ['there’s room on the wall.', 'visit the wall', '/wall/'],
-  ['i put a record on.', 'hear the album', '/album/'],
-  ['the furniture can move.', 'build an office', '/build/'],
-  ['i saved some card stock.', 'print a card', '/printer/'],
-  ['the plants are in.', 'visit the greenhouse', '/greenhouse/'],
-  ['the ink is still wet.', 'make a print', '/riso/'],
-  ['the stamp is right here.', 'stamp a memo', '/stamp/'],
-  ['the kettle can wait.', 'take a break', '/breakroom/'],
-  ['the view changed.', 'look out the window', '/window/'],
-  ['there’s a strip to add.', 'join the paper chain', '/paper-chain/'],
-  ['the ducks are here.', 'visit the ducks', '/ducks/'],
-  ['there’s paint left.', 'try the wet paint', '/wet-paint/'],
-  ['the shelves are open.', 'open the cabinet', '/cabinet/'],
-  ['the sky is doing something.', 'watch the sky', '/sky/'],
-  ['i brought a flower.', 'see the flowers', '/flowers/'],
-  ['the copier is humming.', 'hear the building', '/hum/'],
-  ['come up when you’re ready.', 'go upstairs', '/upstairs/'],
-].map(([line, label, href], i) => ({line, label, href, day: 11 + i, kind: 'single'}));
-export const specials = {
-  double: {day: 35, line: 'two rings. very polite.', label: 'take a seat', href: '/desks/'},
-  hold: {day: 36, line: 'yes, the bell still works.', label: 'try the desk bells', href: '/desk-bells/'},
-  rhythm: {day: 37, line: 'you’ve got good timing.', label: 'play the drum line', href: '/drum-line/'},
-  pattern: {day: 38, line: 'short, short, long. come in.', label: 'visit the night lines', href: '/night-lines/'},
-  rare: {day: 39, line: 'oh. i rarely get the door.', label: 'visit the moon', href: '/moon/'},
+// Who comes to the door, and what they say. Original, CC0. Times are milliseconds.
+const list = (shift, rows) => rows.map(([who, line, label, href], i) => ({shift, i, who, line, label, href}));
+export const staff = {
+  day: list('day', [
+    ['a coffee bean', 'i’m not supposed to run on the stairs.', 'come up', '/upstairs/'],
+    ['a calculator', 'you’re the first today. or the ninth. i’d have to check.', 'read the board', '/board/'],
+    ['a mailbox', 'nothing for you. want to leave something?', 'stamp a memo', '/stamp/'],
+    ['a mug', 'sorry, i was full.', 'play a game', '/arcade/'],
+    ['a small tree', 'i’ve been in the lobby this whole time.', 'visit the greenhouse', '/greenhouse/'],
+    ['a pencil', 'don’t lean on me.', 'make a print', '/riso/'],
+    ['a rubber duck', 'you rang. i floated down.', 'take a tour', '/tour/'],
+    ['a cordless phone', 'you could’ve called.', 'see the horses', '/stable/'],
+    ['a goat', 'i ate the visitor book. go on in.', 'add a paper link', '/paper-chain/'],
+    ['some cheese', 'is it about the smell?', 'visit the bakers', '/badge/'],
+    ['a small plane', 'i circled twice. there was nowhere to land.', 'see who’s on the wall', '/wall/'],
+    ['a sponge', 'wet floor. everywhere. sorry.', 'touch the wet paint', '/wet-paint/'],
+    ['a frog', 'we’re closed. kidding. i love saying that.', 'sit at a desk', '/desks/'],
+    ['a laptop', 'i was asleep. don’t tell the others.', 'print yourself a card', '/printer/'],
+  ]),
+  night: list('night', [
+    ['a jellyfish', 'day shift said nobody ever rings.', 'come up', '/upstairs/'],
+    ['a mushroom', 'i only came up after they left.', 'visit the greenhouse', '/greenhouse/'],
+    ['an otter', 'we’ve got the whole pool to ourselves. shoes off.', 'see the pools', '/pools/'],
+    ['an owl', 'who? no, really. i’m filling in the form.', 'print yourself a card', '/printer/'],
+    ['a small ghost', 'you can see me? that’s going to be paperwork.', 'stamp a memo', '/stamp/'],
+    ['a bowl of noodles', 'it’s still hot. come in, come in.', 'take a tour', '/tour/'],
+    ['a pillow', 'keep your voice down. accounts is counting.', 'sit at a desk', '/desks/'],
+    ['some sushi', 'you’re on time. everybody’s on time at night.', 'make a print', '/riso/'],
+    ['a bat', 'i hang around. that’s the job, they said.', 'see who’s on the wall', '/wall/'],
+    ['a robot', 'i don’t sleep. it’s not a complaint.', 'hit the drum', '/drum/'],
+    ['a fox', 'the horses are in. don’t wake number seven.', 'see the horses', '/stable/'],
+    ['some lightning', 'i got here first.', 'play a game', '/arcade/'],
+    ['a vending machine', 'you get one thing. choose nicely.', 'leave a lamp on', '/lamp/'],
+    ['a pizza', 'did somebody order? no? good.', 'see the whole building', '/sky/'],
+  ]),
+};
+export const manners = {
+  double: 'two rings. very polite.',
+  hold: 'yes. yes. the bell works.',
+  rhythm: 'nice timing. do you drum?',
 };
 export function timeOfDay(hour) {
-  if (hour >= 6 && hour < 11) return 'morning';
-  if (hour >= 11 && hour < 17) return 'afternoon';
-  if (hour >= 17 && hour < 20) return 'evening';
+  if (hour >= 6 && hour < 10) return 'morning';
+  if (hour >= 10 && hour < 17) return 'afternoon';
+  if (hour >= 17 && hour < 19) return 'evening';
   return 'night';
 }
+export const shiftFor = hour => (hour >= 6 && hour < 17 ? 'day' : 'night');
 export function classify(rings) {
   if (!rings.length) return 'single';
-  const durations = rings.map(r => r.end - r.start);
-  if (durations.some(d => d >= 1400)) return 'hold';
+  if (rings.some(r => r.end - r.start >= 1400)) return 'hold';
   const gaps = rings.slice(1).map((r, i) => r.start - rings[i].end);
-  if (rings.length === 3 && durations[0] < 400 && durations[1] < 400 && durations[2] >= 600 && durations[2] < 1400 && gaps.every(g => g >= 80 && g <= 650)) return 'pattern';
-  if (rings.length === 3 && gaps.every(g => g >= 100 && g <= 600) && Math.abs(gaps[0] - gaps[1]) <= 120) return 'rhythm';
-  if (rings.length === 2 && gaps[0] >= 80 && gaps[0] <= 500 && durations.every(d => d < 400)) return 'double';
+  if (rings.length >= 3 && gaps.every(g => g <= 600) && Math.max(...gaps) - Math.min(...gaps) <= 120) return 'rhythm';
+  if (rings.length === 2 && gaps[0] <= 500) return 'double';
   return 'single';
 }
-// A bag visits everyone before refilling. Prefer a different head on each ring.
-export function chooseAnswer(kind, remaining = [], previous = null, random = Math.random) {
-  if (specials[kind] && specials[kind].day !== previous) return {answer: specials[kind], remaining};
-  if (random() < .025 && previous !== specials.rare.day) return {answer: specials.rare, remaining};
-  const bag = remaining.length ? remaining : answers.map(a => a.day);
-  let candidates = bag.filter(day => previous === null || day % 10 !== previous % 10);
-  if (!candidates.length) candidates = bag.filter(day => day !== previous);
-  if (!candidates.length) candidates = answers.map(a => a.day).filter(day => day % 10 !== previous % 10);
-  const day = candidates[Math.min(candidates.length - 1, Math.floor(random() * candidates.length))];
-  return {answer: answers.find(a => a.day === day), remaining: bag.filter(d => d !== day)};
+// Everybody on the shift gets a turn before anybody comes down twice.
+export function next(shift, bag = [], last = null, random = Math.random) {
+  let left = bag.length ? bag : staff[shift].map(s => s.i).filter(i => i !== last);
+  const i = left[Math.min(left.length - 1, Math.floor(random() * left.length))];
+  return {person: staff[shift][i], bag: left.filter(n => n !== i)};
 }
 export const coin = '8eR2JE36nE1J4DDYJugm5yCE4nxEtkfkoS5eCmcg8UKu';
