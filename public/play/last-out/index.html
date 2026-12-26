@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b1533">
+<meta name="description" content="leave a little darkness behind you.">
+<title>last one out. · office noun</title>
+<link rel="stylesheet" href="../games.css">
+</head>
+<body class="night">
+<main>
+<header>
+<a href="/">office noun</a>
+<button id="sound" aria-pressed="true">sound on</button>
+</header>
+<section class="intro">
+<p class="eyebrow">02 / the night shift</p>
+<h1>last one<br>
+<em>out.</em>
+</h1>
+<p>tap your room to switch. tap a room beside it to walk.</p>
+</section>
+<div class="bar">
+<label>room plan <select id="level" aria-label="choose a level">
+</select>
+</label>
+<span id="score">
+</span>
+</div>
+<div class="layout">
+<section aria-label="night rooms">
+<div class="building">
+<div class="roof">
+<span id="chapter">
+</span>
+<span id="moves">
+</span>
+</div>
+<div id="rooms" class="rooms">
+</div>
+<div class="path" id="path" aria-hidden="true">
+</div>
+</div>
+<p id="status" class="status" role="status">
+</p>
+</section>
+<aside>
+<h2 id="lesson">
+</h2>
+<p>tap your room to flip its light and the wired neighbor’s light. each switch names that neighbor.</p>
+<p>tap a room beside yours to walk there. your current room must be dark first. rooms you leave seal shut; their lights must stay off.</p>
+<p>reach the exit with every light off. you can leave an already dark room untouched.</p>
+<div class="actions">
+<button id="undo">undo</button>
+<button id="retry">retry</button>
+<button id="hint">next step</button>
+</div>
+<p id="hint-text" class="hint">
+</p>
+<div id="ending" class="ending" hidden>
+</div>
+<div class="note">
+<p>no clock. thirty small goodnights.</p>
+<small>tab + enter works on every room. undo is always here.</small>
+</div>
+</aside>
+</div>
+<footer>
+<span>original games · cc0 · best scores stay on this page only</span>
+<a href="../lift/">going up ↗</a>
+</footer>
+<noscript>this little game needs javascript.</noscript>
+</main>
+<script src="/office-traits.js">
+</script>
+<script src="/office-noun.js">
+</script>
+<script type="module" src="app.js">
+</script>
+</body>
+</html>
