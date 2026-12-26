@@ -7,7 +7,7 @@ test('all five arcade games start from the keyboard and never run time backwards
     const s = read(`${g}/index.html`);
     assert.match(s, /<canvas id="game" role="img" tabindex="0"/, g);
     assert.match(s, /state!=="title"\|\|e\.repeat/, g);
-    assert.match(s, /const dt=Math\.max\(0,/, g);
+    assert.match(s, /OfficeArcade\.loop\(\(\)=>running,tick,draw\)/, g);
   }
 });
 test('the walls keep the take-down key in memory, and give up waiting after a while', () => {

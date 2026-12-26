@@ -1,3 +1,4 @@
+import {assertSourceRoute} from './generated-routes.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync, statSync} from 'node:fs';
@@ -12,7 +13,7 @@ test('two shifts of 14, every line its own, one picture each', () => {
   for (const s of ['day', 'night']) { const png = readFileSync(new URL(s + '.png', here)); assert.equal(png.readUInt32BE(16), 14 * 32); assert.equal(png.readUInt32BE(20), 32); }
 });
 test('everybody sends you somewhere that exists', () => {
-  for (const p of all) assert.ok(statSync(new URL(p.href.slice(1) + 'index.html', root)).isFile(), p.href);
+  for (const p of all) assertSourceRoute(p.href);
 });
 test('everybody gets a turn before anybody comes twice', () => {
   let bag = [], last = null; const seen = [];
