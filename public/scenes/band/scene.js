@@ -128,6 +128,7 @@ function wallNotes(c, t) {
     c.save(); c.globalAlpha = a; c.translate(x, y); c.rotate(turn); c.scale(pop, pop); box(c, -wide / 2 + 1.5, -high / 2 + 2.5, wide, high, 'rgba(20,8,24,.38)', 1); box(c, -wide / 2, -high / 2, wide, high, SEATS[e.player].note, 1); if (!small) box(c, -wide / 2, -high / 2, wide, 4, 'rgba(19,32,77,.16)'); c.restore();
   }
 }
+export const sign = time => CAPTIONS[Math.floor(wrap(time) / MOVE)];
 export function draw(c, time) {
   const t = wrap(time); if (!room) throw new Error('await load() before draw()');
   light = 1; c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; c.shadowColor = 'transparent'; c.shadowBlur = 0; c.filter = 'none'; c.setLineDash([]); c.textBaseline = 'alphabetic';

@@ -122,6 +122,8 @@ function car(c, t, level) {
   for (let i = 0; i < 24; i++) disc(c, CX + 176 + i % 8 * 32, 26 + Math.floor(i / 8) * 25, 9, i <= level + .02 && level < 24.5 ? (i === floor ? R : Y) : '#e0b98a');
   const age = t - (level >= 24 ? 108 : Math.floor(level) * 4.5); if (age >= 0 && age < 1.1) fade(c, 1 - age / 1.1, () => { c.strokeStyle = R; c.lineWidth = 5; c.beginPath(); c.arc(CX + 84, 51, 62 + age * 26, 0, 7); c.stroke(); });
 }
+// the floor we're nearest to, for the page to say in bigger letters on a phone
+export function sign(time) { const f = Math.round(state(time).level) % 25; return f === 24 ? ['the roof', 'and then it starts again.'] : [`${f + 1}. ${floors[f]}`, ROOMS[f].say]; }
 export function draw(c, time) {
   if (!stills.length) throw new Error('await load() before draw()');
   const { t, level, zoom, drift } = state(time);

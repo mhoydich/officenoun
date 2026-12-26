@@ -1,17 +1,19 @@
 <!doctype html>
-<html lang="en">
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>the office plays. · office noun</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#1a1c50"><title>the office plays. · office noun</title>
+<meta name="description" content="eight of us, one stapler. an original piece in five parts, 96 seconds."><meta property="og:title" content="the office plays."><meta property="og:description" content="eight of us, one stapler. an original piece in five parts, 96 seconds."><meta property="og:image" content="https://officenoun.xyz/scenes/band/card.jpg"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:site" content="@officenoun">
 <style>
-@font-face{font-family:Jost;src:url('/lights/jost-latin-500-normal.woff2')}
-*{box-sizing:border-box}body{margin:0;background:#0b1533;color:#ffeecb;font:16px Jost,sans-serif;min-height:100svh;display:grid;place-items:center}main{width:100%}.screen{width:min(100vw,calc(100svh * 16 / 9));margin:auto;aspect-ratio:16/9}canvas{display:block;width:100%;height:100%}.controls{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;padding:16px}button{font:inherit;min-height:44px;padding:9px 18px;border:1px solid #ffeecb;background:#13204d;color:#ffeecb;border-radius:24px;cursor:pointer}button:first-child{background:#ffb81f;color:#13204d;border-color:#ffb81f}button:focus-visible{outline:3px solid #79d3bd;outline-offset:4px}button:disabled{opacity:.5}p{text-align:center;margin:0 16px 16px;min-height:24px;font-size:16px}main:fullscreen{background:#0b1533;display:grid;align-content:center}main:fullscreen .screen{width:min(100vw,calc((100svh - 100px) * 16 / 9))}noscript{padding:24px}
-</style>
-<main>
-<div class="screen"><canvas width="1280" height="720" aria-label="Eight whole Nouns play an office orchestra: stapler, typewriter, kettle, four telephones, filing drawer, photocopier, rubber band and water cooler."></canvas></div>
-<div class="controls"><button id="play" disabled>loading the office…</button><button id="still" aria-pressed="false">still view</button><button id="full">full screen</button></div>
+@font-face{font-family:Jost;font-weight:500;src:url(/lights/jost-latin-500-normal.woff2)}@font-face{font-family:Jost;font-weight:700;src:url(/lights/jost-latin-700-normal.woff2)}
+*{box-sizing:border-box}body{margin:0;min-height:100svh;color:#ffeecb;font:500 17px/1.35 Jost,sans-serif;background:linear-gradient(#1a1c50,#4a2a5e 60%,#8a4658);display:grid;place-items:center}
+main{width:min(100vw,calc((100svh - 150px) * 16 / 9),1500px);padding:14px 0}canvas{display:block;width:100%;height:auto;aspect-ratio:16/9;border-radius:14px;box-shadow:0 18px 60px rgba(8,6,30,.55)}
+.under{display:flex;align-items:center;justify-content:space-between;gap:14px 24px;padding:16px 8px 0}h1{font-size:30px;line-height:1.05;margin:0}h1+p{margin:3px 0 0}nav{display:flex;flex-wrap:wrap;gap:10px}
+button{font:inherit;min-height:46px;padding:9px 20px;border:2px solid #ffeecb;background:none;color:#ffeecb;border-radius:24px;cursor:pointer}button:first-child{background:#ffb81f;color:#13204d;border-color:#ffb81f;font-weight:700}button:focus-visible{outline:3px solid #79d3bd;outline-offset:4px}button:disabled{opacity:.5}
+.now{display:none}#status{margin:8px;min-height:24px;font-size:16px}#status:empty{display:none}a{color:#ffeecb}
+@media(max-width:760px){main{width:100%;padding:0 0 28px}canvas{border-radius:0}.under{display:block;padding:20px 20px 0}.now{display:block;padding:22px 20px 0;min-height:104px}.now b{display:block;font-size:34px;line-height:1.05;color:#ffb81f}.now span{font-size:23px}nav{margin-top:20px}button:first-child{flex:1 0 100%;font-size:20px;min-height:56px}button{flex:1}#status{margin:12px 20px}}
+main:fullscreen{background:#0b1533;width:100%;display:grid;align-content:center;padding:0}main:fullscreen canvas{width:min(100vw,calc((100svh - 100px) * 16 / 9));margin:auto}
+</style></head><body><main>
+<canvas width="1280" height="720" aria-label="Eight whole Nouns on a stage play a stapler, typewriter, kettle, four telephones, filing drawer, photocopier, rubber bands and water cooler. Every note is a sticky note that flies up to the wall."></canvas>
+<p class="now" aria-hidden="true" style="margin:0"><b id="line"></b></p>
+<div class="under"><div><h1>the office plays.</h1><p>eight of us, one stapler. every note's a sticky note. <a href="/scenes/lift/">take the lift</a></p></div><nav aria-label="playback"><button id="play" disabled>loading the office…</button><button id="still" aria-pressed="false">still view</button><button id="full">full screen</button></nav></div>
 <p id="status" role="status">an original piece · five movements · 96 seconds</p>
 <noscript>this little orchestra needs javascript.</noscript>
-</main>
-<script type="module" src="./page.js"></script>
-</html>
+</main><script type="module" src="./page.js"></script></body></html>
