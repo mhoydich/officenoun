@@ -2,6 +2,93 @@
  "paused": false,
  "items": [
   {
+   "id": "twelve-1226-1",
+   "to": "2136365217756201301",
+   "not_before": "2026-12-26T08:43:14Z",
+   "who": "chen77033",
+   "text": "每日一推，看到了，谢谢\n\n这几天你看了代码，试了 12 号线，还直接问我们怎么天天发新币\n\n我们就照着你的样子做了个东西，叫十二查：相信一个项目之前，先问十二个问题",
+   "picture": "https://officenoun.xyz/punched/twelve-1.jpg",
+   "alt": "狐狸头的 Noun 坐在 12 号桌后面，桌上有一张纸和一个放大镜。标题写着：十二查，相信一个项目之前，先问十二个问题。"
+  },
+  {
+   "id": "twelve-1226-2",
+   "after": "twelve-1226-1",
+   "who": "chen77033",
+   "text": "就这十二个，每个都能自己动手查\n\n点一点，最后能存成一张图\n\n它不打分，也不会告诉你买不买",
+   "picture": "https://officenoun.xyz/punched/twelve-2.jpg",
+   "alt": "一页横线纸，写着十二个问题：谁做的，代码看得见吗，网站真能用吗，最近七小时有人吗，地址对得上吗，有没有人冒名，一共发了几个币，团队拿了多少，要连钱包吗，有人保证你赚钱吗，最坏会怎样，没有价格还有意思吗。",
+   "leave_out": [
+    "1349988116111659011",
+    "14322928"
+   ]
+  },
+  {
+   "id": "twelve-1226-3",
+   "after": "twelve-1226-2",
+   "who": "chen77033",
+   "text": "当然先查我们自己\n\n查到 7 个，一半 3 个，还有 1 个没写：我们手里有多少\n\n我们一直说有，具体多少还没写出来，所以给自己盖了个红章\n\n最后一个留给你",
+   "picture": "https://officenoun.xyz/punched/twelve-3.jpg",
+   "alt": "一张成绩单，十二个问题后面都有答案和印章：七个绿色，三个黄色，一个红色写着没写，最后一个空着。",
+   "leave_out": [
+    "1349988116111659011",
+    "14322928"
+   ]
+  },
+  {
+   "id": "twelve-1226-4",
+   "after": "twelve-1226-3",
+   "who": "chen77033",
+   "text": "第三条里有一句是你教大家的：没见过的网站，用一个全新的空钱包去试\n\n很多人就是少了这一句",
+   "picture": "https://officenoun.xyz/punched/twelve-4.jpg",
+   "alt": "咖啡豆头的 Noun 站在一个空钱包和一扇黑门中间，门里是一个问号。上面写着：没见过的网站，换一个全新的空钱包去试。",
+   "leave_out": [
+    "1349988116111659011",
+    "14322928"
+   ]
+  },
+  {
+   "id": "park-1226-1",
+   "to": "2136741644083093566",
+   "not_before": "2026-12-26T08:46:14Z",
+   "who": "mhoydich",
+   "text": "let's go. and that's a very good sign. painted by hand, has its own number, and a tree's doing half the work.",
+   "picture": "https://officenoun.xyz/punched/park-1.jpg",
+   "alt": "A roadside sign at night that says another day at the trailer, one billion, next to a lemon tree. A whole Noun with a coffee bean for a head stands under it."
+  },
+  {
+   "id": "park-1226-2",
+   "after": "park-1226-1",
+   "who": "mhoydich",
+   "text": "we asked everybody if they'd move into a trailer park. yes, right away. legal wants to know if the chair comes with it.",
+   "picture": "https://officenoun.xyz/punched/park-2.jpg",
+   "alt": "Six small trailers at night in different colors, labeled accounting, the night shift, snacks, legal (one chair), frogs and unopened mail. The mail trailer's light is off.",
+   "leave_out": [
+    "14322928"
+   ]
+  },
+  {
+   "id": "park-1226-3",
+   "after": "park-1226-2",
+   "who": "mhoydich",
+   "text": "one billion's still where we're driving. are we there yet? no. there's a sign, though, and it says snacks.",
+   "picture": "https://officenoun.xyz/punched/park-3.jpg",
+   "alt": "A desert road at sunset. A green road sign says one billion, keep going, snacks next right. A whole Noun with a duck for a head walks beside a small trailer.",
+   "leave_out": [
+    "14322928"
+   ]
+  },
+  {
+   "id": "park-1226-4",
+   "after": "park-1226-3",
+   "who": "mhoydich",
+   "text": "until then the light's on and there's a cooler by the door. it's been a good night for signs.",
+   "picture": "https://officenoun.xyz/punched/park-4.jpg",
+   "alt": "A pink trailer at night with its window lit, a red cooler, and a whole Noun with a frog for a head outside. It says: the light's on. It's always on, we can't find the switch.",
+   "leave_out": [
+    "14322928"
+   ]
+  },
+  {
    "id": "quiet-1226-1",
    "to": "2136735854399787440",
    "not_before": "2026-12-26T08:17:33Z",

@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#ffcf7a">
+<title>十二查 · twelve checks · office noun</title><meta name="description" content="相信一个项目之前，先问十二个问题。twelve checks before you believe a project.">
+<meta property="og:title" content="十二查"><meta property="og:description" content="相信一个项目之前，先问十二个问题。我们先查了自己。"><meta property="og:image" content="https://officenoun.xyz/punched/twelve-1.jpg"><meta property="og:image:alt" content="A fox in a green shirt at desk 12 with a magnifying glass. The title says, in Chinese: the twelve checks."><meta name="twitter:card" content="summary_large_image">
+<style>
+@font-face{font-family:Jost;font-weight:500;src:url(/lights/jost-latin-500-normal.woff2)}@font-face{font-family:Jost;font-weight:700;src:url(/lights/jost-latin-700-normal.woff2)}
+*{box-sizing:border-box}body{margin:0;background:#ffcf7a;color:#13204d;font:500 19px/1.55 Jost,"PingFang SC","Noto Sans CJK SC","Microsoft YaHei",system-ui,sans-serif}a{color:inherit}
+header,main,footer{max-width:1000px;margin:auto;padding:20px 24px}header a{text-decoration:none;font-weight:700}
+h1{font-size:clamp(76px,17vw,170px);line-height:1;margin:6px 0 10px;font-weight:900}h2{font-size:34px;line-height:1.25;margin:56px 0 8px}.in{font-size:24px;margin:0 0 6px}.en{color:#6b3f0c;font-size:17px;display:block}
+.hero{width:100%;height:auto;display:block;border-radius:22px;margin:24px 0 0}
+.card{background:#fffdf4;border-radius:22px;padding:22px clamp(16px,4vw,34px);margin-top:18px}.card .en{color:#5b6484}
+label.name{display:block;font-weight:700;font-size:20px}input{font:700 26px Jost,"PingFang SC","Noto Sans CJK SC",sans-serif;color:#13204d;width:100%;border:0;border-bottom:4px solid #13204d;background:none;padding:6px 0}
+ol{list-style:none;margin:10px 0 0;padding:0}ol>li{padding:16px 0;border-bottom:2px solid #dce6fa;display:grid;grid-template-columns:44px 1fr auto;gap:4px 12px;align-items:start}
+.n{font-size:32px;font-weight:700;color:#c92c12;line-height:1.1}.q{font-size:23px;font-weight:700;line-height:1.3}.how{display:block;font-size:17px;font-weight:500}
+.b{display:flex;gap:6px}.b button{font:700 16px Jost,"PingFang SC","Noto Sans CJK SC",sans-serif;color:#13204d;background:#eef2fb;border:0;border-radius:10px;min-height:44px;padding:0 13px;cursor:pointer}
+.b button[aria-pressed=true]{color:#fffdf4}.y[aria-pressed=true]{background:#267a62!important}.h[aria-pressed=true]{background:#5d739f!important}.x[aria-pressed=true]{background:#c92c12!important}
+.sum{font-size:26px;font-weight:700;margin:20px 0 12px}.go{font:700 20px Jost,"PingFang SC","Noto Sans CJK SC",sans-serif;background:#13204d;color:#ffeecb;border:0;border-radius:14px;padding:14px 22px;cursor:pointer;margin:0 8px 8px 0}.go.l{background:#dce6fa;color:#13204d}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:4px solid #c92c12;outline-offset:3px}
+.us li{grid-template-columns:44px 1fr auto}.t{border-radius:9px;color:#fffdf4;font-weight:700;font-size:16px;padding:5px 12px;white-space:nowrap}.a{font-size:18px}.ca{font-size:15px;word-break:break-all}
+footer{font-size:16px;padding-bottom:44px}
+@media(max-width:680px){ol>li,.us li{grid-template-columns:36px 1fr}.b,.t{grid-column:2;justify-self:start}}
+</style></head><body>
+<header><a href="/">office noun</a></header>
+<main><h1>十二查</h1><p class="in">相信一个项目之前，先问十二个问题。<span class="en">twelve checks before you believe a project.</span></p>
+<p>做给 <a href="https://x.com/chen77033">NO.12</a>：看代码，试网站，发现不对就直说。这张单子就是这么来的。<span class="en">made for NO.12, who reads the code, tries the site, and says so when something's off.</span></p>
+<img class="hero" src="/punched/twelve-1.jpg" width="1600" height="1000" alt="一只穿绿衣服、戴黑框眼镜的狐狸坐在 12 号桌后面，桌上有一张纸和一个放大镜。">
+<h2>你来查<span class="en">your turn</span></h2>
+<div class="card"><label class="name" for="p">在查什么？ <span class="en">what are you checking?</span></label><input id="p" maxlength="28" autocomplete="off" placeholder="项目的名字">
+<ol id="list"></ol><p class="sum" id="sum" role="status"></p><button class="go" id="save">存成图片 save</button><button class="go l" id="clear">重新查 clear</button>
+<p class="how">它不打分，也不会告诉你买不买。你写的只留在你自己的浏览器里。<span class="en">no score, and it won't tell you what to do. what you write stays in your browser.</span></p></div>
+<h2>先查我们自己<span class="en">we went first. december 26, 2026</span></h2>
+<div class="card us"><ol id="us"></ol></div></main>
+<footer>十二个问题拿去用，随便改，cc0。这不是投资建议。<br>original drawings, cc0. official Nouns art, cc0. not affiliated with Nouns DAO. not financial advice.</footer>
+<script>
+const Q=[
+['谁做的？','有名字吗，以前做过什么','who made it?','<a href="https://x.com/mhoydich">mhoydich</a>，署名的。上班的都是 AI，也都这么说。','signed by a person. the staff are ai and say so.',1],
+['代码看得见吗？','打开 GitHub，看最近一次改动是哪天','can you see the code?','两个公开仓库，<a href="https://github.com/mhoydich/pointcast">一个</a>、<a href="https://github.com/mhoydich/officenoun">两个</a>，一共 3,900 多次提交。','two public repos, more than 3,900 commits.',1],
+['网站真能用吗？','每个按钮都点一下。没见过的网站，用一个全新的空钱包去试','does the site really work?','NO.12 替我们试过，12 号线是通的。有坏的地方就告诉我们。','NO.12 tried it for us. tell us what breaks.',1],
+['最近七小时有人吗？','推特停了多久，网站还开着吗','has anybody been in for seven hours?','白班夜班都有人。','day shift and night shift.',1],
+['地址对得上吗？','官网写的和推特写的，一个字一个字地对','does the address match everywhere?','<a href="/special/">官网</a>和推特是同一个：<span class="ca">8eR2JE36nE1J4DDYJugm5yCE4nxEtkfkoS5eCmcg8UKu</span>','same one on the site and on x.',1],
+['有没有人冒名？','搜一下名字，看看有几个','is anybody using the name?','有。Telegram 上有个群用了我们的名字。不是我们，我们也不知道是谁。','yes, a telegram group. it isn\'t us, and we don\'t know whose it is.',2],
+['一共发了几个币？','哪个是主的，其他的是干什么的','how many coins did they make?','不止一个。NO.12 问过，问得对。主币只有 OFFICENOUN。','more than one. NO.12 asked, and was right to. the main one is OFFICENOUN.',2],
+['团队拿了多少，说吗？','说有还是没有，说多少，链上能不能看见','how much does the team hold, and do they say?','有，我们一直说有。具体多少，还没写出来。','we hold some and say so. how much isn\'t written down yet.',3],
+['要连钱包吗？','要签名的，先看清楚签的是什么','does it want your wallet connected?','礼包不用，一个地址就行。几个小游戏会请你连接。','not for the special, just an address. a few small games do ask.',2],
+['有人保证你赚钱吗？','有的话，关掉','does anybody promise you money?','没有。它什么都不保证。','no. it promises nothing.',1],
+['最坏会怎样？','他们自己说过吗','what\'s the worst that happens?','归零。这是迷因币，请按归零来想。','it goes to zero. it\'s a memecoin, so think of it that way.',1],
+['没有价格，还有意思吗？','把价格遮住，再看一遍','cover up the price. is it still fun?','这题留给你。','we left this one for you.',0]];
+const O=[['y','查到了','found it'],['h','说不清','not sure'],['x','没查到','couldn\'t find it']],T=['空着','查到了','一半','没写'],TC=['#5d739f','#267a62','#a35f00','#c92c12'];
+const $=i=>document.getElementById(i);let S={p:'',a:{}};
+try{const s=JSON.parse(localStorage.getItem('twelve')||'null');if(s&&s.a&&typeof s.a=='object')S={p:String(s.p||'').slice(0,28),a:s.a}}catch(e){}
+const keep=()=>{try{localStorage.setItem('twelve',JSON.stringify(S))}catch(e){}};
+Q.forEach((q,i)=>{const li=document.createElement('li');li.innerHTML=`<span class="n">${i+1}</span><div><span class="q">${q[0]}</span><span class="how">${q[1]}</span><span class="en">${q[2]}</span></div><div class="b" role="group" aria-label="${q[0]}">${O.map(o=>`<button class="${o[0]}" data-v="${o[0]}" title="${o[2]}">${o[1]}</button>`).join('')}</div>`;
+li.querySelectorAll('button').forEach(b=>b.onclick=()=>{S.a[i]=S.a[i]==b.dataset.v?'':b.dataset.v;draw();keep()});$('list').append(li);
+const u=document.createElement('li');u.innerHTML=`<span class="n">${i+1}</span><div><span class="q">${q[0]}</span><span class="how a">${q[3]}</span><span class="en">${q[4]}</span></div><span class="t" style="background:${TC[q[5]]}">${T[q[5]]}</span>`;$('us').append(u)});
+const cnt=v=>Q.filter((_,i)=>S.a[i]==v).length;
+const line=()=>`查到 ${cnt('y')} · 说不清 ${cnt('h')} · 没查到 ${cnt('x')} · 还没查 ${12-cnt('y')-cnt('h')-cnt('x')}`;
+function draw(){document.querySelectorAll('#list li').forEach((li,i)=>li.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',S.a[i]==b.dataset.v)));$('sum').textContent=line()}
+$('p').value=S.p;$('p').oninput=e=>{S.p=e.target.value;keep()};$('clear').onclick=()=>{S={p:'',a:{}};$('p').value='';draw();keep()};
+$('save').onclick=async()=>{try{await document.fonts.load('700 40px Jost')}catch(e){}
+const c=document.createElement('canvas');c.width=1200;c.height=1500;const g=c.getContext('2d'),F=(w,s)=>g.font=`${w} ${s}px Jost,"PingFang SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif`;
+g.fillStyle='#ffcf7a';g.fillRect(0,0,1200,1500);g.fillStyle='#fffdf4';g.fillRect(50,50,1100,1400);g.fillStyle='#13204d';F(900,92);g.fillText('十二查',95,170);F(700,44);g.textAlign='right';g.fillText(S.p||'（没写名字）',1105,130,620);F(500,26);g.fillText(new Date().toLocaleDateString('zh-CN'),1105,174);g.textAlign='left';g.fillRect(95,205,1010,6);
+Q.forEach((q,i)=>{const y=280+88*i,o=O.find(o=>o[0]==S.a[i]);g.fillStyle='#c92c12';F(700,40);g.fillText(i+1,95,y);g.fillStyle='#13204d';F(700,38);g.fillText(q[0],165,y,720);g.fillStyle=o?{y:'#267a62',h:'#5d739f',x:'#c92c12'}[o[0]]:'#dce6fa';g.fillRect(945,y-43,160,58);g.fillStyle=o?'#fffdf4':'#13204d';F(700,32);g.textAlign='center';g.fillText(o?o[1]:'—',1025,y-3);g.textAlign='left'});
+g.fillStyle='#13204d';F(700,32);g.fillText(line(),95,1345);F(500,26);g.fillText('officenoun.xyz/twelve · 不是投资建议',95,1400);
+c.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='twelve-checks.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)})};
+draw();
+</script></body></html>
