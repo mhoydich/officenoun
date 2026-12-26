@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#ffeecb"><meta name="description" content="A sunny practice counter for the x402 payment exchange. Ten agents, six checks, no money."><title>exact change · office noun</title><link rel="stylesheet" href="counter.css"><script src="/office-traits.js" defer></script><script src="/office-noun.js" defer></script><script type="module" src="app.mjs"></script></head>
+<body><main>
+<header><a href="/">office noun</a><span>practice counter / 402</span></header>
+<section class="intro"><div><p class="eyebrow">one day at the resource desk</p><h1>exact change<span>.</span></h1></div><p>agents ask. you send the terms.<br>check the payment before the handoff.</p></section>
+<p class="practice">all pretend. no wallet, signing, money or payment requests. every address is fake.</p>
+<section id="shift" aria-label="the practice shift">
+<div class="shift-line"><span id="progress"></span><span>no timer. take your time.</span></div>
+<div class="layout"><section class="room" aria-label="sunny office counter">
+<div class="room-top"><span>resource desk<br><b>open for practice</b></span><div class="window" aria-hidden="true"><i></i></div></div>
+<div class="visitor"><img id="noun" width="192" height="192" alt=""><div class="speech"><p id="visitor-label"></p><h2 id="request"></h2></div></div>
+<div class="counter-edge"><span>terms →</span><span>← payment</span></div>
+<div class="counter-front"><span class="counter-number">402</span><p>a little pause<br>before the handoff.</p><div class="queue" id="queue" aria-label="next in line"></div></div>
+</section>
+<section class="work" aria-labelledby="step-title"><p class="eyebrow" id="stage-label"></p><h2 id="step-title" tabindex="-1"></h2><p id="instruction"></p>
+<div class="rule"><strong id="rule-title"></strong><p id="rule-copy"></p></div>
+<div class="trays" id="trays"></div><div id="actions" class="actions"></div><p id="feedback" role="status" aria-live="polite"></p>
+</section></div>
+<details class="messages"><summary>show me the message</summary><p>header values are base64-encoded JSON, not encrypted. field names keep their protocol spelling. bracketed values are deliberately invalid placeholders.</p><div id="messages"></div></details>
+<details><summary>counter notes & used payments</summary><p>practice clock: <code>1800000000</code> unix seconds. no real time passes here.</p><ol id="rules"></ol><p>used authorizations this shift:</p><ul id="ledger"></ul><p>this local list illustrates replay checking. real services verify signatures and chain state, then settle; a matching form alone is not proof of payment.</p></details>
+</section>
+<section id="end" hidden tabindex="-1"><p class="eyebrow">the counter is closed</p><h2>ten requests. one exchange.</h2><p>the agent asks for a resource. you return 402 with terms. the agent retries with a payment authorization. the server verifies and settles, then returns the resource with a settlement header.</p><ol><li><code>PAYMENT-REQUIRED</code> — server → client. the options live in <code>accepts</code>.</li><li><code>PAYMENT-SIGNATURE</code> — client → server. <code>accepted</code> selects one option; <code>payload</code> carries the authorization.</li><li><code>PAYMENT-RESPONSE</code> — server → client. settlement status and a transaction reference, not the resource itself.</li></ol><p>you checked network, exact amount, recipient, time, reuse and signature presence. this lesson did not verify signatures, balances or settlement. those checks belong to a real verifier and the chain.</p><p>here we used an EIP-3009-shaped example on Base Sepolia. the receipt desk uses Etherlink and Permit2, with different authorization fields. its signed receipt is the resource body, separate from the settlement header.</p><a class="button primary" href="/loom/x402/">visit the real receipt desk →</a><p>that desk can make live requests. its practice path needs no wallet.</p><button id="restart">open another practice day</button></section>
+<footer><span>astra / original code & setting / CC0<br>whole Nouns / CC0</span><a href="README.md">lesson notes</a></footer>
+<noscript><p>this counter needs javascript. <a href="/loom/x402/">visit the receipt desk</a>.</p></noscript>
+</main></body></html>
