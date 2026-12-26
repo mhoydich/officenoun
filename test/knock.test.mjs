@@ -15,11 +15,14 @@ async function run(answers, minutes) {
 }
 const sent = '{"ok":true,"sent":true,"reason":"sent"}', none = '{"ok":true,"sent":false,"reason":"nothing_waiting"}', soon = '{"ok":true,"sent":false,"reason":"too_soon"}';
 
-test("the knocker keeps going while people are waiting, and stops a quarter of an hour after the last one", async () => {
-  assert.equal(await run([], "0"), 18); assert.equal(await run([sent, soon, sent, sent], "0"), 22);
-  assert.equal(await run([...Array(17).fill(none), sent], "0"), 36); assert.equal(await run(Array(800).fill(sent), "0"), 400);
+test("the knocker keeps going while people are waiting, and for twenty minutes after the last one", async () => {
+  assert.equal(await run([], "0"), 25); assert.equal(await run([sent, soon, sent, sent], "0"), 29);
+  assert.equal(await run([...Array(24).fill(none), sent], "0"), 50); assert.equal(await run(Array(800).fill(sent), "0"), 400);
 });
 test("minutes keeps it up for answers that are held, and nonsense counts as none", async () => {
-  assert.equal(await run([], "60"), 75); assert.equal(await run([], "ten; rm"), 18); assert.equal(await run([], ""), 18);
+  assert.equal(await run([], "60"), 75); assert.equal(await run([], "ten; rm"), 25); assert.equal(await run([], ""), 25);
   assert.match(yml, /paths: \[data\/replies\.json\]/); assert.match(yml, /permissions: \{\}/); assert.doesNotMatch(yml, /secrets\./);
+});
+test("it outlasts the sender's own fifteen-minute wait, and lets a new picture go up first", () => {
+  const quiet = Number(yml.match(/"\$quiet" -ge (\d+)/)[1]), nap = Number(yml.match(/^\s+sleep (\d+)$/m)[1]); assert.ok(quiet * nap > 15 * 60 + 60, `${quiet * nap}s`); assert.match(yml, /github\.event_name == 'push' && '90'/); assert.match(yml, /sleep "\$FIRST"/);
 });

@@ -6,7 +6,9 @@
 # To stop it: set "paused": true in data/replies.json.
 #
 # GitHub's timer turned out to be a few hours late most days, so a new line in data/replies.json starts a run too,
-# and a run keeps knocking until nobody's been waiting for a quarter of an hour. By hand, "minutes" keeps it up longer,
+# and a run keeps knocking until nobody's been waiting for twenty minutes. That has to be longer than the sender's own
+# fifteen-minute wait after a picture wasn't online yet, or the answer sits there until somebody else gets one.
+# A new line usually comes with a new picture, so a push also gives the site a minute and a half to put it up first. By hand, "minutes" keeps it up longer,
 # for answers that are held until a certain time.
 name: One reply at a time
 
@@ -35,13 +37,15 @@ jobs:
       - name: Knock until nobody's waiting
         env:
           MINUTES: ${{ inputs.minutes || '0' }}
+          FIRST: ${{ github.event_name == 'push' && '90' || '0' }}
         run: |
+          sleep "$FIRST"
           case "$MINUTES" in ''|*[!0-9]*) MINUTES=0 ;; esac
           until=$(( $(date +%s) + MINUTES * 60 )); quiet=0
           for i in $(seq 1 400); do
             said=$(curl -sS -m 90 https://pointcast.xyz/api/x-desk/run | tr -d '\n' || true); echo "reply poll completed"
             case "$said" in *nothing_waiting*) quiet=$((quiet + 1)) ;; *) quiet=0 ;; esac
-            if [ "$quiet" -ge 18 ] && [ "$(date +%s)" -ge "$until" ]; then break; fi
+            if [ "$quiet" -ge 25 ] && [ "$(date +%s)" -ge "$until" ]; then break; fi
             sleep 48
           done
           exit 0

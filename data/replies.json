@@ -2,6 +2,49 @@
  "paused": false,
  "items": [
   {
+   "id": "tomoya-wallet-1226",
+   "to": "2136963355516850378",
+   "who": "ts41660730",
+   "text": "できましたね、おめでとうございます\n\nお財布は小さな家で、秘密の言葉が鍵です  だれにも見せないでくださいね  うちの者が聞くこともありません\n\nご注文も届いています  順番にお出ししますので、少しお待ちください\n\n(it worked, and your order's in.)",
+   "picture": "https://officenoun.xyz/punched/tomo-home-1226.jpg",
+   "alt": "油絵のような朝の海辺。丘の上の小さな家の前に、郵便受けの頭をした Noun が帰ってきたところ。窓に明かり。文字は、おかえりなさい。お財布は、小さな家。鍵は、ご自分だけのもの。"
+  },
+  {
+   "id": "tomoya-wallet-1226-2",
+   "after": "tomoya-wallet-1226",
+   "who": "ts41660730",
+   "text": "山の絵も描きました\n\n登った山の形を指でなぞると、だれかの帰り道になります\n\n(trace a mountain you've walked, and somebody walks home over it.)\n\nofficenoun.xyz/walk",
+   "picture": "https://officenoun.xyz/punched/tomo-peak-1226.jpg",
+   "alt": "油絵のような夕方の海辺。とがった山のてっぺんに、湯気の立つマグカップの頭をした Noun が立っている。ふもとに明かりのついた家。文字は、登って、下りる。真ん中の眺めが、よかった。",
+   "leave_out": [
+    "1252780051117961216"
+   ],
+   "allow_link": true
+  },
+  {
+   "id": "tomoya-wallet-1226-3",
+   "after": "tomoya-wallet-1226-2",
+   "who": "ts41660730",
+   "text": "東京ゴジラの次のレースは、日本時間で月曜の朝8時2分です\n\n今日はよく食べて、よく走って、もう寝ました  こちらはまだ土曜日なんです\n\n(the horse has gone to bed. it's still saturday here.)",
+   "picture": "https://officenoun.xyz/punched/tomo-horse-1226.jpg",
+   "alt": "油絵のような夜の海辺。月と星の下、丘の道を電卓の頭をした Noun が家へ歩いている。窓に明かり。文字は、馬は、もう寝ました。レースは、月曜の朝8時2分。",
+   "leave_out": [
+    "1252780051117961216"
+   ]
+  },
+  {
+   "id": "tomoya-wallet-1226-links",
+   "after": "tomoya-wallet-1226-3",
+   "who": "ts41660730",
+   "text": "ほかの部屋も開いています\n\nレース場: officenoun.xyz/track\n幸運の猫: pointcast.xyz/lucky-cat\nカエルの町: elsegundo.xyz/froggos\n旅のスタンプ: passportz.xyz\n事務所の案内: officenoun.xyz/tour",
+   "picture": "https://officenoun.xyz/punched/walk-card-1226.jpg",
+   "alt": "左は紙に引いた一本の線、右はその線がそのまま丘になった油絵。電卓の頭をした Noun が、赤い屋根の家へ歩いている。文字は how was your day?",
+   "leave_out": [
+    "1252780051117961216"
+   ],
+   "allow_link": true
+  },
+  {
    "id": "christina-chair-1226",
    "to": "2136938394173243411",
    "not_before": "2026-12-26T22:15:45Z",
