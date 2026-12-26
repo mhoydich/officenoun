@@ -1,0 +1,154 @@
+[
+  {
+    "page": "/wet-paint/index.html",
+    "original": "5-nine-to-five.webp",
+    "bytes": 893082,
+    "width": 1600,
+    "height": 2000,
+    "variants": [
+      {
+        "file": "5-nine-to-five-768.webp",
+        "width": 768,
+        "bytes": 192568
+      },
+      {
+        "file": "5-nine-to-five-1200.webp",
+        "width": 1200,
+        "bytes": 519482
+      }
+    ]
+  },
+  {
+    "page": "/wet-paint/index.html",
+    "original": "6-refill.webp",
+    "bytes": 795722,
+    "width": 1600,
+    "height": 2000,
+    "variants": [
+      {
+        "file": "6-refill-768.webp",
+        "width": 768,
+        "bytes": 189458
+      },
+      {
+        "file": "6-refill-1200.webp",
+        "width": 1200,
+        "bytes": 494058
+      }
+    ]
+  },
+  {
+    "page": "/wet-paint/index.html",
+    "original": "7-petty-cash.webp",
+    "bytes": 807542,
+    "width": 1600,
+    "height": 2000,
+    "variants": [
+      {
+        "file": "7-petty-cash-768.webp",
+        "width": 768,
+        "bytes": 210026
+      },
+      {
+        "file": "7-petty-cash-1200.webp",
+        "width": 1200,
+        "bytes": 507716
+      }
+    ]
+  },
+  {
+    "page": "/wet-paint/index.html",
+    "original": "8-on-hold.webp",
+    "bytes": 741150,
+    "width": 1600,
+    "height": 2000,
+    "variants": [
+      {
+        "file": "8-on-hold-768.webp",
+        "width": 768,
+        "bytes": 171020
+      },
+      {
+        "file": "8-on-hold-1200.webp",
+        "width": 1200,
+        "bytes": 465170
+      }
+    ]
+  },
+  {
+    "page": "/genuary/index.html",
+    "original": "calendar.jpg",
+    "bytes": 557530,
+    "width": 1600,
+    "height": 2000,
+    "variants": [
+      {
+        "file": "calendar-768.webp",
+        "width": 768,
+        "bytes": 148434
+      },
+      {
+        "file": "calendar-1200.webp",
+        "width": 1200,
+        "bytes": 267994
+      }
+    ]
+  },
+  {
+    "page": "/manual/index.html",
+    "original": "p2.jpg",
+    "bytes": 163173,
+    "width": 960,
+    "height": 1200,
+    "variants": [
+      {
+        "file": "p2-480.webp",
+        "width": 480,
+        "bytes": 35992
+      },
+      {
+        "file": "p2-768.webp",
+        "width": 768,
+        "bytes": 65288
+      }
+    ]
+  },
+  {
+    "page": "/manual/index.html",
+    "original": "p8.jpg",
+    "bytes": 175908,
+    "width": 960,
+    "height": 1200,
+    "variants": [
+      {
+        "file": "p8-480.webp",
+        "width": 480,
+        "bytes": 47746
+      },
+      {
+        "file": "p8-768.webp",
+        "width": 768,
+        "bytes": 83920
+      }
+    ]
+  },
+  {
+    "page": "/manual/index.html",
+    "original": "p9.jpg",
+    "bytes": 166657,
+    "width": 960,
+    "height": 1200,
+    "variants": [
+      {
+        "file": "p9-480.webp",
+        "width": 480,
+        "bytes": 42132
+      },
+      {
+        "file": "p9-768.webp",
+        "width": 768,
+        "bytes": 75084
+      }
+    ]
+  }
+]
