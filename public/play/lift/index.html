@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#ffeecb">
+<meta name="description" content="five floors. four places. take your time choosing.">
+<title>going up. · office noun</title>
+<link rel="stylesheet" href="../games.css">
+</head>
+<body class="day">
+<main>
+<header>
+<a href="/">office noun</a>
+<button id="sound" aria-pressed="true">sound on</button>
+</header>
+<section class="intro">
+<p class="eyebrow">01 / the day shift</p>
+<h1>going<br>
+<em>up.</em>
+</h1>
+<p>tap a floor. four places in the lift. thinking costs nothing.</p>
+</section>
+<div class="bar">
+<span id="progress">
+</span>
+<span id="score">
+</span>
+</div>
+<div class="layout">
+<section aria-label="office lift">
+<div class="building">
+<div class="roof">
+<span>office lift</span>
+<span>tap a floor ↓</span>
+</div>
+<div id="floors">
+</div>
+</div>
+<div class="car">
+<div class="car-label">
+<span id="car-label">in the lift</span>
+<span>capacity 4</span>
+</div>
+<div id="car" class="queue">
+</div>
+</div>
+</section>
+<aside>
+<h2>pickups and drop-offs.</h2>
+<p>tap a floor to go there. doors open, riders leave, then the most impatient people get in.</p>
+<p>each floor traveled costs one beat. opening the doors costs one more. thinking costs nothing.</p>
+<p>→ number is their destination. the bar is their patience. a lean means they are getting restless.</p>
+<p id="status" class="status" role="status">
+</p>
+<div class="actions">
+<button id="restart">start over</button>
+</div>
+<div id="ending" class="ending" hidden>
+</div>
+<div class="note">
+<h2>three rounds, then home.</h2>
+<p>morning arrivals, lunch crossings, the evening rush. anyone who runs out of patience takes the stairs.</p>
+<small>tab + enter, or floor keys 0–4.</small>
+</div>
+</aside>
+</div>
+<footer>
+<span>original games · cc0 · best scores stay on this page only</span>
+<a href="../last-out/">last one out ↗</a>
+</footer>
+<noscript>this little game needs javascript.</noscript>
+</main>
+<script src="/office-traits.js">
+</script>
+<script src="/office-noun.js">
+</script>
+<script type="module" src="app.js">
+</script>
+</body>
+</html>
