@@ -302,10 +302,10 @@ h1 {
 }
 
 .desk-plate {
-  background: var(--plate);
-  border: 1px solid var(--rule-strong);
-  padding: clamp(14px, 2.2vw, 24px);
-  box-shadow: 0 8px 28px var(--shade);
+  background: transparent;
+  border: 0;
+  padding: 0;
+  box-shadow: none;
 }
 
 .desk-top-bar {
@@ -315,7 +315,7 @@ h1 {
   align-items: center;
   gap: 10px 22px;
   padding-bottom: 12px;
-  margin-bottom: 14px;
+  margin-bottom: 12px;
   border-bottom: 1px solid var(--rule);
 }
 
@@ -338,119 +338,77 @@ h1 {
   color: var(--ink-soft);
 }
 
-.desk-stage {
+/* Edge-to-edge registered 13-photograph morphing desk (no frames, no blotter, no brown box) */
+.morph-stage {
   position: relative;
   width: 100%;
-  aspect-ratio: 16 / 9;
-  min-height: 360px;
-  border: 1px solid var(--rule-strong);
+  aspect-ratio: 16 / 10;
+  background: #1c1814;
   overflow: hidden;
-  background-color: #9e7853;
-  background-image:
-    repeating-linear-gradient(
-      0deg,
-      rgba(24, 16, 10, 0.04) 0px,
-      rgba(24, 16, 10, 0.04) 2px,
-      transparent 2px,
-      transparent 26px
-    ),
-    radial-gradient(ellipse at 26% 14%, rgba(255, 244, 214, 0.28), transparent 62%),
-    linear-gradient(180deg, rgba(255, 250, 238, 0.08), rgba(20, 14, 9, 0.22));
-  transition: background-color 360ms ease;
 }
 
-.desk-blotter-surface {
+.morph-photo {
   position: absolute;
-  left: 22%;
-  top: 23%;
-  width: 56%;
-  height: 58%;
-  background: rgba(242, 236, 222, 0.86);
-  border: 6px solid rgba(58, 78, 66, 0.82);
-  box-shadow: inset 0 0 0 1px rgba(30, 25, 20, 0.22), 0 4px 14px rgba(20, 14, 9, 0.22);
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  will-change: opacity;
   pointer-events: none;
-  transition: opacity 320ms ease;
+  user-select: none;
 }
 
-.desk-cutout {
+.morph-photo.is-visible {
+  opacity: 1;
+}
+
+.morph-overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 6;
+}
+
+.morph-labels {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 7;
+}
+
+.callout-pill {
   position: absolute;
   transform: translate(-50%, -50%);
-  width: var(--w, 13.5%);
-  padding: 4px 4px 5px;
-  margin: 0;
-  background: #fbf8f1;
+  background: rgba(251, 248, 241, 0.93);
   color: #1e1914;
   border: 1px solid rgba(30, 25, 20, 0.34);
-  box-shadow: 0 6px 16px rgba(18, 12, 8, 0.36);
-  cursor: pointer;
-  text-align: left;
-  font-family: inherit;
-  transition: opacity 240ms ease, transform 240ms ease, box-shadow 180ms ease;
-  will-change: opacity, transform;
-}
-
-.desk-cutout img {
-  display: block;
-  width: 100%;
-  height: auto;
-  aspect-ratio: 4 / 3;
-  object-fit: cover;
-  filter: sepia(0.06) contrast(1.04);
-  pointer-events: none;
-}
-
-.desk-cutout-tag {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 4px;
-  margin-top: 3px;
-  font-size: clamp(10px, 0.92vw, 13px);
-  line-height: 1.15;
-}
-
-.desk-cutout-name {
-  font-style: italic;
+  padding: 3px 9px 4px;
+  font-size: clamp(11.5px, 1.15vw, 15px);
+  line-height: 1.25;
   white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  box-shadow: 0 2px 10px rgba(14, 10, 6, 0.28);
+  transition: opacity 180ms ease;
 }
 
-.desk-cutout-pct {
-  font-variant-numeric: lining-nums tabular-nums;
+.callout-pill strong {
   font-weight: 700;
-  color: #9b3922;
-  flex-shrink: 0;
 }
 
-.desk-cutout:hover,
-.desk-cutout[data-active="true"] {
-  z-index: 25 !important;
-  box-shadow: 0 10px 26px rgba(18, 12, 8, 0.52), 0 0 0 2px var(--rust);
-}
-
-.desk-cutout[data-dim="true"] {
-  opacity: 0.2 !important;
-}
-
-.desk-cutout[data-hidden="true"] {
-  opacity: 0 !important;
-  pointer-events: none;
-}
-
-.desk-watermark {
-  position: absolute;
-  left: 14px;
-  top: 10px;
-  font-style: italic;
-  font-size: 0.85em;
-  color: rgba(251, 248, 241, 0.84);
-  text-shadow: 0 1px 4px rgba(18, 12, 8, 0.55);
-  pointer-events: none;
+.desk-credit {
+  margin: 8px 0 0;
+  font-size: 0.8em;
+  color: var(--ink-soft);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 16px;
 }
 
 .scrubber-controls {
-  margin-top: 14px;
+  margin-top: 12px;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -503,30 +461,52 @@ input[type="range"].decade-slider {
   color: var(--ink-soft);
 }
 
+.meter-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px 16px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--rule);
+  font-size: 0.86em;
+  color: var(--ink-soft);
+}
+
+.meter-toggle {
+  font-family: inherit;
+  font-size: 0.95em;
+  font-style: italic;
+  color: var(--ink);
+  background: transparent;
+  border: 1px solid var(--rule-strong);
+  border-radius: 2px;
+  padding: 5px 12px;
+  min-height: 36px;
+  cursor: pointer;
+}
+
+.meter-toggle:hover {
+  background: var(--paper-deep);
+}
+
 .meter-list {
   list-style: none;
-  margin: 14px 0 0;
-  padding: 14px 0 0;
-  border-top: 1px solid var(--rule);
+  margin: 10px 0 0;
+  padding: 0;
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 6px 18px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px 22px;
 }
 
 .meter-row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 38px;
-  gap: 2px 8px;
+  grid-template-columns: minmax(0, 1fr) 42px;
+  gap: 3px 8px;
   align-items: center;
-  font-size: 0.84em;
-  cursor: pointer;
-  padding: 3px 5px;
-  border-radius: 2px;
-}
-
-.meter-row:hover,
-.meter-row[data-active="true"] {
-  background: var(--paper-deep);
+  font-size: 0.88em;
+  padding: 2px 0;
 }
 
 .meter-name {
@@ -542,6 +522,7 @@ input[type="range"].decade-slider {
 }
 
 .meter-track {
+  display: block;
   grid-column: 1 / -1;
   height: 4px;
   background: var(--rule);
@@ -549,9 +530,10 @@ input[type="range"].decade-slider {
 }
 
 .meter-fill {
+  display: block;
   height: 100%;
   background: var(--ink);
-  transition: width 200ms ease;
+  transition: width 180ms ease;
 }
 
 .meter-row[data-kind="gone"] .meter-fill {
@@ -564,6 +546,58 @@ input[type="range"].decade-slider {
 
 .meter-row[data-kind="steady"] .meter-fill {
   background: var(--ochre);
+}
+
+/* Mobile-native "The century at a glance" (one object to a row, legible type) */
+.horizon-mobile {
+  display: none;
+}
+
+.hm-row {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.hm-row:last-child {
+  border-bottom: 0;
+}
+
+.hm-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  margin-bottom: 6px;
+}
+
+.hm-name {
+  font-size: 1.04em;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.hm-peak {
+  font-size: 0.88em;
+  font-style: italic;
+  color: var(--ink-soft);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.hm-row svg {
+  display: block;
+  width: 100%;
+  height: 54px;
+}
+
+.hm-axis {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid var(--rule-strong);
+  font-size: 0.82em;
+  color: var(--ink-soft);
+  font-variant-numeric: lining-nums tabular-nums;
 }
 
 /* Abstract / Preface */
@@ -1018,14 +1052,6 @@ footer.colophon {
   .meter-list {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .desk-stage {
-    aspect-ratio: 4 / 3;
-    min-height: 300px;
-  }
-  .desk-cutout {
-    width: var(--wm, 19%);
-    padding: 3px;
-  }
   .finding:nth-of-type(even) .finding-visual {
     order: 0;
   }
@@ -1048,23 +1074,34 @@ footer.colophon {
   }
 }
 
+@media (max-width: 680px) {
+  .horizon-desktop {
+    display: none;
+  }
+  .horizon-mobile {
+    display: block;
+  }
+  .morph-stage {
+    width: calc(100% + 2 * clamp(18px, 4.2vw, 48px));
+    margin-left: calc(-1 * clamp(18px, 4.2vw, 48px));
+  }
+  .callout-pill {
+    max-width: 44%;
+    white-space: normal;
+    font-size: 11.5px;
+    line-height: 1.22;
+    padding: 3px 7px;
+  }
+}
+
 @media (max-width: 480px) {
   .meter-list {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 5px 12px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 7px;
   }
-  .desk-stage {
-    aspect-ratio: 5 / 4;
-    min-height: 270px;
-  }
-  .desk-cutout {
-    width: var(--wm, 21%);
-  }
-  .desk-cutout-name {
-    font-size: 9px;
-  }
-  .desk-cutout-pct {
-    font-size: 9px;
+  .callout-pill {
+    font-size: 11px;
+    padding: 2px 6px 3px;
   }
   .specimens-pair {
     grid-template-columns: minmax(0, 1fr);

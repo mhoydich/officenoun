@@ -8,7 +8,7 @@
   var soundOn = false;
   var audioCtx = null;
 
-  // --- Silent-until-first-touch tactile Web Audio ---
+  // --- Silent-until-first-touch era foley Web Audio ---
   function ensureAudio() {
     if (!soundOn) return null;
     if (!audioCtx) {
@@ -22,29 +22,47 @@
     return audioCtx;
   }
 
-  function playEraSound(decade, itemKey) {
+  function playEraSound(decade) {
     var ctx = ensureAudio();
     if (!ctx) return;
     var now = ctx.currentTime;
     try {
-      if (itemKey === "typewriter" || (!itemKey && decade >= 1910 && decade <= 1970)) {
-        var buf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * 0.035), ctx.sampleRate);
-        var data = buf.getChannelData(0);
-        for (var i = 0; i < data.length; i++) {
-          data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ctx.sampleRate * 0.005));
+      if (decade <= 1920) {
+        // Fountain pen scratch on paper
+        var b = ctx.createBuffer(1, Math.floor(ctx.sampleRate * 0.08), ctx.sampleRate);
+        var d = b.getChannelData(0);
+        for (var i = 0; i < d.length; i++) {
+          d[i] = (Math.random() * 2 - 1) * Math.sin((Math.PI * i) / d.length) * 0.6;
         }
-        var src = ctx.createBufferSource();
-        src.buffer = buf;
+        var s = ctx.createBufferSource();
+        s.buffer = b;
+        var hp = ctx.createBiquadFilter();
+        hp.type = "highpass";
+        hp.frequency.value = 1800;
+        var g = ctx.createGain();
+        g.gain.value = 0.09;
+        s.connect(hp).connect(g).connect(ctx.destination);
+        s.start(now);
+      } else if (decade <= 1950) {
+        // Mechanical typewriter clack
+        var b2 = ctx.createBuffer(1, Math.floor(ctx.sampleRate * 0.036), ctx.sampleRate);
+        var d2 = b2.getChannelData(0);
+        for (var j = 0; j < d2.length; j++) {
+          d2[j] = (Math.random() * 2 - 1) * Math.exp(-j / (ctx.sampleRate * 0.005));
+        }
+        var s2 = ctx.createBufferSource();
+        s2.buffer = b2;
         var bp = ctx.createBiquadFilter();
         bp.type = "bandpass";
         bp.frequency.value = 1850;
         bp.Q.value = 1.8;
-        var g = ctx.createGain();
-        g.gain.setValueAtTime(0.16, now);
-        g.gain.exponentialRampToValueAtTime(0.001, now + 0.035);
-        src.connect(bp).connect(g).connect(ctx.destination);
-        src.start(now);
-      } else if (itemKey === "telephone" || (!itemKey && decade >= 1950 && decade <= 1980)) {
+        var g2 = ctx.createGain();
+        g2.gain.setValueAtTime(0.16, now);
+        g2.gain.exponentialRampToValueAtTime(0.001, now + 0.036);
+        s2.connect(bp).connect(g2).connect(ctx.destination);
+        s2.start(now);
+      } else if (decade <= 1970) {
+        // Rotary telephone brass bell ping
         var o1 = ctx.createOscillator();
         var o2 = ctx.createOscillator();
         var gn = ctx.createGain();
@@ -60,32 +78,18 @@
         o2.start(now);
         o1.stop(now + 0.17);
         o2.stop(now + 0.17);
-      } else if (itemKey === "computer" || (!itemKey && decade >= 1990)) {
+      } else {
+        // Keyboard / laptop key tap
         var o = ctx.createOscillator();
-        var g2 = ctx.createGain();
+        var g3 = ctx.createGain();
         o.type = "triangle";
-        o.frequency.setValueAtTime(520, now);
+        o.frequency.setValueAtTime(decade <= 2000 ? 780 : 480, now);
         o.frequency.exponentialRampToValueAtTime(160, now + 0.028);
-        g2.gain.setValueAtTime(0.075, now);
-        g2.gain.exponentialRampToValueAtTime(0.001, now + 0.03);
-        o.connect(g2).connect(ctx.destination);
+        g3.gain.setValueAtTime(0.08, now);
+        g3.gain.exponentialRampToValueAtTime(0.001, now + 0.03);
+        o.connect(g3).connect(ctx.destination);
         o.start(now);
         o.stop(now + 0.032);
-      } else {
-        var b2 = ctx.createBuffer(1, Math.floor(ctx.sampleRate * 0.05), ctx.sampleRate);
-        var d2 = b2.getChannelData(0);
-        for (var j = 0; j < d2.length; j++) {
-          d2[j] = (Math.random() * 2 - 1) * Math.exp(-j / (ctx.sampleRate * 0.015));
-        }
-        var s2 = ctx.createBufferSource();
-        s2.buffer = b2;
-        var hp = ctx.createBiquadFilter();
-        hp.type = "highpass";
-        hp.frequency.value = 1400;
-        var g3 = ctx.createGain();
-        g3.gain.value = 0.085;
-        s2.connect(hp).connect(g3).connect(ctx.destination);
-        s2.start(now);
       }
     } catch (_) {}
   }
@@ -97,143 +101,253 @@
       soundOn = !soundOn;
       soundBtn.setAttribute("aria-pressed", String(soundOn));
       if (soundLabel) soundLabel.textContent = soundOn ? "Sound on" : "Sound off";
-      if (soundOn) playEraSound(currentDecade, null);
+      if (soundOn) playEraSound(currentDecade);
     });
   }
 
-  // --- Full-Width Photographic Cut-Out Century Desk ---
-  var stage = document.getElementById("desk-stage");
-  var blotterEl = document.getElementById("desk-blotter");
-  var watermarkEl = document.getElementById("desk-watermark");
+  // --- 13-Photograph Registered Morphing Century Desk ---
+  var stage = document.getElementById("morph-stage");
+  var overlaySvg = document.getElementById("morph-overlay");
+  var labelsBox = document.getElementById("morph-labels");
+  var creditEl = document.getElementById("desk-credit-text");
+  var linkEl = document.getElementById("desk-credit-link");
   var slider = document.getElementById("decade-slider");
   var playBtn = document.getElementById("play-timeline");
   var yearEl = document.getElementById("decade-year");
   var nEl = document.getElementById("decade-n");
   var capEl = document.getElementById("decade-caption");
   var meterList = document.getElementById("meter-list");
+  var meterTitle = document.getElementById("meter-title");
+  var meterToggle = document.getElementById("meter-toggle");
 
   var decades = D.decades;
-  var currentPos = 0;
-  var targetPos = 0;
-  var currentDecade = decades[0];
+  var photos = stage ? Array.prototype.slice.call(stage.querySelectorAll(".morph-photo")) : [];
+  var currentPos = 5; // Open on 1950s (ashtray peak 24%, inkwell 19%, desk lamp 11%)
+  var targetPos = 5;
+  var currentDecade = decades[5];
   var playing = false;
-  var highlightKey = null;
+  var showAllMeters = false;
+  var lastRenderedDecadeIdx = -1;
   var rafId = null;
   var lastTime = 0;
 
-  var cutoutNodes = stage ? Array.prototype.slice.call(stage.querySelectorAll(".desk-cutout")) : [];
-  var meterRows = meterList ? Array.prototype.slice.call(meterList.querySelectorAll(".meter-row")) : [];
+  function escapeHtml(s) {
+    return String(s || "").replace(/[&<>"']/g, function (c) {
+      return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c];
+    });
+  }
 
-  function interpPct(key, pos) {
+  var activeCalloutNodes = [];
+
+  function layoutCallouts() {
+    if (!stage || !activeCalloutNodes.length) return;
+    var sr = stage.getBoundingClientRect();
+    var sw = sr.width;
+    var sh = sr.height;
+    if (sw < 40 || sh < 40) return;
+    var pad = 6;
+
+    // Reset to natural coordinates before measuring
+    var boxes = activeCalloutNodes.map(function (n) {
+      n.pill.style.left = n.c.lx + "%";
+      n.pill.style.top = n.c.ly + "%";
+      var r = n.pill.getBoundingClientRect();
+      return {
+        node: n,
+        cx: (n.c.lx / 100) * sw,
+        cy: (n.c.ly / 100) * sh,
+        hw: r.width / 2,
+        hh: r.height / 2
+      };
+    });
+
+    function clampBox(b) {
+      var minX = pad + b.hw;
+      var maxX = sw - pad - b.hw;
+      var minY = pad + b.hh;
+      var maxY = sh - pad - b.hh;
+      b.cx = minX <= maxX ? Math.max(minX, Math.min(maxX, b.cx)) : sw / 2;
+      b.cy = minY <= maxY ? Math.max(minY, Math.min(maxY, b.cy)) : sh / 2;
+    }
+
+    boxes.forEach(clampBox);
+
+    // Iteratively separate any overlapping pills while keeping inside stage bounds
+    var gap = 6;
+    for (var iter = 0; iter < 18; iter++) {
+      var moved = false;
+      for (var i = 0; i < boxes.length; i++) {
+        for (var j = i + 1; j < boxes.length; j++) {
+          var a = boxes[i];
+          var b = boxes[j];
+          var ox = (a.hw + b.hw + gap) - Math.abs(a.cx - b.cx);
+          var oy = (a.hh + b.hh + gap) - Math.abs(a.cy - b.cy);
+          if (ox > 0 && oy > 0) {
+            moved = true;
+            if (oy <= ox * 0.85) {
+              var dy = oy / 2 + 1;
+              if (a.cy <= b.cy) { a.cy -= dy; b.cy += dy; }
+              else { a.cy += dy; b.cy -= dy; }
+            } else {
+              var dx = ox / 2 + 1;
+              if (a.cx <= b.cx) { a.cx -= dx; b.cx += dx; }
+              else { a.cx += dx; b.cx -= dx; }
+            }
+            clampBox(a);
+            clampBox(b);
+          }
+        }
+      }
+      if (!moved) break;
+    }
+
+    boxes.forEach(function (b) {
+      var px = (b.cx / sw) * 100;
+      var py = (b.cy / sh) * 100;
+      b.node.pill.style.left = px.toFixed(2) + "%";
+      b.node.pill.style.top = py.toFixed(2) + "%";
+      b.node.halo.setAttribute("x2", px.toFixed(2) + "%");
+      b.node.halo.setAttribute("y2", py.toFixed(2) + "%");
+      b.node.line.setAttribute("x2", px.toFixed(2) + "%");
+      b.node.line.setAttribute("y2", py.toFixed(2) + "%");
+    });
+  }
+
+  function renderCallouts(idx, clarity) {
+    if (!overlaySvg || !labelsBox || !D.heroCallouts) return;
+    var items = D.heroCallouts[idx] || [];
+    var ns = "http://www.w3.org/2000/svg";
+    if (lastRenderedDecadeIdx !== idx) {
+      overlaySvg.innerHTML = "";
+      labelsBox.innerHTML = "";
+      activeCalloutNodes = [];
+      items.forEach(function (c) {
+        var halo = document.createElementNS(ns, "line");
+        halo.setAttribute("x1", c.tx + "%");
+        halo.setAttribute("y1", c.ty + "%");
+        halo.setAttribute("x2", c.lx + "%");
+        halo.setAttribute("y2", c.ly + "%");
+        halo.setAttribute("stroke", "rgba(20,16,12,0.58)");
+        halo.setAttribute("stroke-width", "3");
+        overlaySvg.appendChild(halo);
+
+        var line = document.createElementNS(ns, "line");
+        line.setAttribute("x1", c.tx + "%");
+        line.setAttribute("y1", c.ty + "%");
+        line.setAttribute("x2", c.lx + "%");
+        line.setAttribute("y2", c.ly + "%");
+        line.setAttribute("stroke", "#fbf8f1");
+        line.setAttribute("stroke-width", "1.3");
+        overlaySvg.appendChild(line);
+
+        var dot = document.createElementNS(ns, "circle");
+        dot.setAttribute("cx", c.tx + "%");
+        dot.setAttribute("cy", c.ty + "%");
+        dot.setAttribute("r", "4");
+        dot.setAttribute("fill", "#fbf8f1");
+        dot.setAttribute("stroke", "#9b3922");
+        dot.setAttribute("stroke-width", "2");
+        overlaySvg.appendChild(dot);
+
+        var pill = document.createElement("div");
+        pill.className = "callout-pill";
+        pill.style.left = c.lx + "%";
+        pill.style.top = c.ly + "%";
+        pill.innerHTML = "<strong>" + escapeHtml(c.obj) + "</strong>, " + escapeHtml(c.stat);
+        labelsBox.appendChild(pill);
+        activeCalloutNodes.push({ c: c, halo: halo, line: line, pill: pill });
+      });
+      layoutCallouts();
+    }
+    var op = clarity.toFixed(2);
+    overlaySvg.style.opacity = op;
+    labelsBox.style.opacity = op;
+  }
+
+  window.addEventListener("resize", layoutCallouts);
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(layoutCallouts);
+  }
+
+  function renderMeters(idx) {
+    if (!meterList) return;
+    var ranked = D.itemKeys.map(function (k) {
+      return { key: k, label: D.labels[k], kind: D.kinds[k], pct: D.series[k][idx] || 0 };
+    }).sort(function (a, b) {
+      return b.pct - a.pct || a.label.localeCompare(b.label);
+    });
+
+    var common = ranked.filter(function (it) { return it.pct >= 10; });
+    var shown = showAllMeters ? ranked : common;
+
+    if (meterTitle) {
+      meterTitle.textContent = showAllMeters
+        ? "All 17 counted objects in the " + decades[idx] + "s, most common first"
+        : "On at least one desk in ten in the " + decades[idx] + "s (" + common.length + " of 17 objects)";
+    }
+    if (meterToggle) {
+      meterToggle.textContent = showAllMeters ? "Show common only (≥ 10%)" : "Show all 17 objects";
+      meterToggle.setAttribute("aria-expanded", String(showAllMeters));
+    }
+
+    meterList.innerHTML = shown.map(function (it) {
+      var p = Math.round(it.pct);
+      return '<li class="meter-row" data-kind="' + it.kind + '">' +
+        '<span class="meter-name">' + escapeHtml(it.label) + "</span>" +
+        '<span class="meter-pct">' + p + "%</span>" +
+        '<span class="meter-track"><span class="meter-fill" style="width:' + Math.min(100, it.pct).toFixed(1) + '%"></span></span>' +
+        "</li>";
+    }).join("");
+  }
+
+  function renderPos(pos) {
     var i0 = Math.max(0, Math.min(decades.length - 1, Math.floor(pos)));
     var i1 = Math.min(decades.length - 1, i0 + 1);
-    var t = pos - i0;
-    var p0 = D.series[key][i0] || 0;
-    var p1 = D.series[key][i1] || 0;
-    return p0 + (p1 - p0) * t;
-  }
-
-  function lerpRgb(a, b, t) {
-    return "rgb(" +
-      Math.round(a[0] + (b[0] - a[0]) * t) + "," +
-      Math.round(a[1] + (b[1] - a[1]) * t) + "," +
-      Math.round(a[2] + (b[2] - a[2]) * t) + ")";
-  }
-
-  function renderStage(pos) {
-    var idx = Math.max(0, Math.min(decades.length - 1, Math.round(pos)));
-    var dec = decades[idx];
-    var tNorm = pos / Math.max(1, decades.length - 1);
-    var yearApprox = 1900 + pos * 10;
+    var frac = pos - i0;
+    var nearest = Math.max(0, Math.min(decades.length - 1, Math.round(pos)));
+    var dec = decades[nearest];
 
     if (dec !== currentDecade) {
       currentDecade = dec;
-      if (soundOn) playEraSound(dec, highlightKey);
+      if (soundOn) playEraSound(dec);
     }
 
-    // Shift desk wood gently from dark walnut (1900) to oak (1950) to pale birch (2020s)
-    if (stage) {
-      var wood = tNorm < 0.55
-        ? lerpRgb([124, 90, 62], [156, 118, 82], tNorm / 0.55)
-        : lerpRgb([156, 118, 82], [202, 184, 154], (tNorm - 0.55) / 0.45);
-      stage.style.backgroundColor = wood;
-    }
-
-    // Fade desk blotter in proportion to real blotter prevalence across the century
-    if (blotterEl && D.blotterSeries) {
-      var i0 = Math.max(0, Math.min(decades.length - 1, Math.floor(pos)));
-      var i1 = Math.min(decades.length - 1, i0 + 1);
-      var f = pos - i0;
-      var bp = (D.blotterSeries[i0] || 0) * (1 - f) + (D.blotterSeries[i1] || 0) * f;
-      blotterEl.style.opacity = Math.max(0.14, Math.min(0.95, bp / 42)).toFixed(2);
-    }
-
-    if (watermarkEl) {
-      watermarkEl.textContent = "c. " + Math.round(yearApprox / 5) * 5;
-    }
-    if (yearEl) yearEl.textContent = dec + "s";
-    if (nEl) nEl.textContent = D.decadeCounts[idx] + " verified desk photographs";
-
-    if (capEl) {
-      if (highlightKey && D.specimenCredits && D.specimenCredits[highlightKey]) {
-        var hpct = Math.round(interpPct(highlightKey, pos));
-        capEl.textContent = D.labels[highlightKey] + " in the " + dec + "s: " + hpct + "% of photographed desks · Cut-out: " + D.specimenCredits[highlightKey] + " (tap again to show all).";
-      } else if (D.decadeNotes && D.decadeNotes[idx]) {
-        capEl.textContent = D.decadeNotes[idx];
+    // Cross-fade adjacent registered photographs cleanly
+    photos.forEach(function (img, idx) {
+      if (idx === i0 && i0 === i1) {
+        img.style.opacity = "1";
+        img.style.zIndex = "2";
+      } else if (idx === i0) {
+        img.style.opacity = "1";
+        img.style.zIndex = "1";
+      } else if (idx === i1) {
+        img.style.opacity = frac.toFixed(3);
+        img.style.zIndex = "2";
+      } else {
+        img.style.opacity = "0";
+        img.style.zIndex = "0";
       }
-    }
+    });
 
-    cutoutNodes.forEach(function (node) {
-      var k = node.getAttribute("data-key");
-      var rot = parseFloat(node.getAttribute("data-rot") || "0");
-      var pct = interpPct(k, pos);
-      var peak = Math.max(6, D.peaks[k] || 20);
-      var rel = pct / peak;
+    // Callouts appear crisply when settled near a decade, fading out gently during mid-morph
+    var dist = Math.abs(pos - nearest);
+    var clarity = Math.max(0, Math.min(1, 1 - dist * 2.8));
+    renderCallouts(nearest, clarity);
 
-      // Swap era-specific real cut-outs where two exist (computer: CRT -> laptop after 2010; telephone: 1916 -> 1971 after 1945)
-      var img = node.querySelector("img");
-      if (img) {
-        var earlySrc = node.getAttribute("data-img-early");
-        var lateSrc = node.getAttribute("data-img-late");
-        var swapYear = parseFloat(node.getAttribute("data-swap-year") || "0");
-        if (earlySrc && lateSrc && swapYear) {
-          var want = yearApprox >= swapYear ? lateSrc : earlySrc;
-          if (img.getAttribute("src") !== want) img.setAttribute("src", want);
+    if (lastRenderedDecadeIdx !== nearest) {
+      lastRenderedDecadeIdx = nearest;
+      if (yearEl) yearEl.textContent = dec + "s";
+      if (nEl) nEl.textContent = D.decadeCounts[nearest] + " verified desk photographs";
+      if (capEl && D.decadeNotes && D.decadeNotes[nearest]) capEl.textContent = D.decadeNotes[nearest];
+      if (D.heroCredits && D.heroCredits[nearest]) {
+        if (creditEl) creditEl.textContent = "Photograph: " + D.heroCredits[nearest].text;
+        if (linkEl) {
+          linkEl.href = D.heroCredits[nearest].url;
+          linkEl.textContent = "Archive source";
         }
       }
-
-      var pctNode = node.querySelector(".desk-cutout-pct");
-      if (pctNode) pctNode.textContent = Math.round(pct) + "%";
-
-      var isActive = highlightKey === k;
-      var visible = pct >= 2.5 || isActive;
-
-      if (!visible) {
-        node.setAttribute("data-hidden", "true");
-        node.setAttribute("data-active", "false");
-        node.setAttribute("data-dim", "false");
-        node.style.opacity = "0";
-        node.style.transform = "translate(-50%, -50%) scale(0.84) rotate(" + rot + "deg)";
-      } else {
-        node.setAttribute("data-hidden", "false");
-        node.setAttribute("data-active", isActive ? "true" : "false");
-        node.setAttribute("data-dim", (highlightKey && !isActive) ? "true" : "false");
-        var sc = isActive ? 1.12 : (0.86 + 0.22 * Math.min(1, rel));
-        var op = isActive ? 1 : Math.min(1, 0.56 + 0.44 * Math.pow(Math.min(1, rel * 1.1), 0.7));
-        node.style.opacity = op.toFixed(2);
-        node.style.transform = "translate(-50%, -50%) scale(" + sc.toFixed(3) + ") rotate(" + (isActive ? 0 : rot) + "deg)";
-      }
-    });
-
-    meterRows.forEach(function (row) {
-      var k = row.getAttribute("data-key");
-      var pct = interpPct(k, pos);
-      var pctEl = row.querySelector(".meter-pct");
-      var fillEl = row.querySelector(".meter-fill");
-      if (pctEl) pctEl.textContent = Math.round(pct) + "%";
-      if (fillEl) fillEl.style.width = Math.min(100, pct) + "%";
-      row.setAttribute("data-active", highlightKey === k ? "true" : "false");
-    });
+      renderMeters(nearest);
+    }
   }
 
   function step(ts) {
@@ -247,7 +361,7 @@
     lastTime = ts;
 
     if (playing) {
-      targetPos += dt * 0.82;
+      targetPos += dt * 0.72; // ~17 seconds across all 13 photographs
       if (targetPos >= decades.length - 1) {
         targetPos = decades.length - 1;
         playing = false;
@@ -257,15 +371,15 @@
     }
 
     var diff = targetPos - currentPos;
-    if (reducedMotion || Math.abs(diff) < 0.005) {
+    if (reducedMotion || Math.abs(diff) < 0.004) {
       currentPos = targetPos;
     } else {
-      currentPos += diff * Math.min(1, dt * 11);
+      currentPos += diff * Math.min(1, dt * 12);
     }
 
-    renderStage(currentPos);
+    renderPos(currentPos);
 
-    if (playing || Math.abs(targetPos - currentPos) >= 0.005) {
+    if (playing || Math.abs(targetPos - currentPos) >= 0.004) {
       rafId = requestAnimationFrame(step);
     } else {
       rafId = null;
@@ -279,20 +393,11 @@
     }
   }
 
-  function toggleHighlight(k) {
-    highlightKey = highlightKey === k ? null : k;
-    if (soundOn) playEraSound(currentDecade, highlightKey);
-    kick();
-  }
-
   if (slider) {
     slider.min = "0";
     slider.max = String(decades.length - 1);
-    slider.step = "0.05";
-    slider.value = "4"; // Open on 1940s/1950s peak desk richness so stranger gets it in 2 seconds!
-    currentPos = 4;
-    targetPos = 4;
-    currentDecade = decades[4];
+    slider.step = "0.02";
+    slider.value = String(currentPos);
     slider.addEventListener("input", function () {
       playing = false;
       if (playBtn) playBtn.textContent = "Play 1900 → 2020s";
@@ -308,7 +413,7 @@
         playBtn.textContent = "Play 1900 → 2020s";
         return;
       }
-      if (targetPos >= decades.length - 1.05 || targetPos === 4) {
+      if (targetPos >= decades.length - 1.05 || targetPos === 5) {
         targetPos = 0;
         currentPos = 0;
         if (slider) slider.value = "0";
@@ -319,29 +424,10 @@
     });
   }
 
-  if (stage) {
-    stage.addEventListener("click", function (e) {
-      var btn = e.target.closest(".desk-cutout");
-      if (btn) {
-        toggleHighlight(btn.getAttribute("data-key"));
-      } else if (highlightKey) {
-        toggleHighlight(highlightKey);
-      }
-    });
-  }
-
-  if (meterList) {
-    meterList.addEventListener("click", function (e) {
-      var row = e.target.closest(".meter-row");
-      if (row) toggleHighlight(row.getAttribute("data-key"));
-    });
-    meterList.addEventListener("keydown", function (e) {
-      if (e.key === "Enter" || e.key === " ") {
-        var row = e.target.closest(".meter-row");
-        if (!row) return;
-        e.preventDefault();
-        toggleHighlight(row.getAttribute("data-key"));
-      }
+  if (meterToggle) {
+    meterToggle.addEventListener("click", function () {
+      showAllMeters = !showAllMeters;
+      renderMeters(Math.max(0, Math.min(decades.length - 1, Math.round(currentPos))));
     });
   }
 
@@ -352,7 +438,7 @@
     }
   });
 
-  renderStage(currentPos);
+  renderPos(currentPos);
 
   // --- Live filterable CSV table explorer ---
   var decFilter = document.getElementById("filter-decade");
@@ -360,12 +446,6 @@
   var tbody = document.getElementById("sample-tbody");
   var countNote = document.getElementById("explorer-count");
   var csvRows = null;
-
-  function escapeHtml(s) {
-    return String(s || "").replace(/[&<>"']/g, function (c) {
-      return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c];
-    });
-  }
 
   function renderTable() {
     if (!tbody || !csvRows) return;
