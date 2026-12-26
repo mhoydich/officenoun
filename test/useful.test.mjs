@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import jsQR from 'jsqr';
+// The decoder isn't a dependency of the site: run `npm install --no-save jsqr` to include this check.
+const jsQR=await import('jsqr').then(m=>m.default,()=>null);
 import {cents,splitBill,contrast,cleanText,wordStats,fitImage,zoneTime,randomIndex,namesFrom,remaining,oneLine} from '../public/useful/logic.js';
 import {qr} from '../public/useful/qr.js';
 test('decimal cents reject imprecise and invalid inputs',()=>{assert.equal(cents('12.30'),1230);assert.equal(cents('0.01'),1);assert.equal(cents('9999999.99'),999999999);for(const s of ['-1','1.001','1e3','Infinity','','.5','10000000'])assert.throws(()=>cents(s));});
@@ -13,4 +14,4 @@ test('Intl handles date rollover, half hours and daylight saving',()=>{assert.ma
 test('random index rejects biased tail; names deduplicate',()=>{const values=[4294967295,4];assert.equal(randomIndex(3,()=>values.shift()),1);assert.equal(values.length,0);assert.equal(randomIndex(1,()=>4294967295),0);for(let i=0;i<99;i++)assert.equal(randomIndex(3,()=>i),i%3);assert.throws(()=>randomIndex(0,()=>0));assert.deepEqual(namesFrom(' alex\nsam\nalex\n\n'),['alex','sam']);});
 test('timer deadline clamps and catches up',()=>{assert.equal(remaining(10000,3000),7000);assert.equal(remaining(10000,20000),0);assert.equal(remaining(10000,10000),0);});
 function raster(matrix){const scale=8,size=(matrix.length+8)*scale,data=new Uint8ClampedArray(size*size*4).fill(255);matrix.forEach((row,y)=>row.forEach((on,x)=>{if(on)for(let dy=0;dy<scale;dy++)for(let dx=0;dx<scale;dx++){const i=(((y+4)*scale+dy)*size+(x+4)*scale+dx)*4;data[i]=data[i+1]=data[i+2]=0;}}));return {data,size};}
-test('independent decoder reads original QR encoder',()=>{for(const value of ['a','https://officenoun.xyz/useful/#timer','hello, café ☀','日本語','x'.repeat(51),...Array.from({length:50},(_,i)=>'a'.repeat(i+1))]){const matrix=qr(value);assert.equal(matrix.length,29);assert.ok(matrix.every(row=>row.every(v=>typeof v==='boolean')));const {data,size}=raster(matrix),decoded=jsQR(data,size,size);assert.ok(decoded,`decode: ${value}`);assert.equal(decoded.data,value);}assert.throws(()=>qr(''));assert.throws(()=>qr('x'.repeat(52)));assert.throws(()=>qr('😀'.repeat(13)));});
+test('independent decoder reads original QR encoder',{skip:!jsQR&&'jsqr not installed'},()=>{for(const value of ['a','https://officenoun.xyz/useful/#timer','hello, café ☀','日本語','x'.repeat(51),...Array.from({length:50},(_,i)=>'a'.repeat(i+1))]){const matrix=qr(value);assert.equal(matrix.length,29);assert.ok(matrix.every(row=>row.every(v=>typeof v==='boolean')));const {data,size}=raster(matrix),decoded=jsQR(data,size,size);assert.ok(decoded,`decode: ${value}`);assert.equal(decoded.data,value);}assert.throws(()=>qr(''));assert.throws(()=>qr('x'.repeat(52)));assert.throws(()=>qr('😀'.repeat(13)));});

@@ -10,6 +10,7 @@ function draw() {
   canvas.width = width * ratio; canvas.height = height * ratio;
   ctx.fillStyle = '#13204d'; ctx.fillRect(0, 0, canvas.width, canvas.height);
   const scale = Math.min(canvas.width / 600, canvas.height / 450);
+  ctx.fillStyle = '#33488f'; ctx.fillRect(0, 0, canvas.width, (canvas.height - 450 * scale) / 2 + 290 * scale);
   ctx.translate((canvas.width - 600 * scale) / 2, (canvas.height - 450 * scale) / 2);
   ctx.scale(scale, scale);
   const s = sceneAt(still ? 0 : p);
@@ -24,7 +25,7 @@ function draw() {
   ctx.strokeStyle = '#0b1533'; ctx.lineWidth = 5;
   ctx.beginPath(); ctx.moveTo(185,290); ctx.lineTo(190+s.light*.55,440); ctx.stroke();
   ctx.fillStyle='#ffeecb'; ctx.fillRect(68,240,225,10);
-  ctx.fillStyle='#ff9fb0';ctx.globalAlpha=s.warmth;ctx.fillRect(0,0,600,450);ctx.globalAlpha=1;
+  ctx.fillStyle='#ff9fb0';ctx.globalAlpha=s.warmth;ctx.fillRect(-600,0,1800,450);ctx.globalAlpha=1;
   // Whole 32 × 32 trait grid, with clear space on every side.
   noun.grid.forEach((row,y)=>row.forEach((color,x)=>{if(color){ctx.fillStyle=color;ctx.fillRect(340+x*3.6,190+y*3.6,3.7,3.7);}}));
   ctx.fillStyle='#0b1533';ctx.beginPath();ctx.ellipse(493,371,45,9,0,0,Math.PI*2);ctx.fill();

@@ -91,3 +91,7 @@ to{opacity:1;transform:none}
 .room.wired:not(.sealed){border:2px solid #ffb81f}
 .room.here .lamp{background:#79d3bd}
 .room small{line-height:1.2}
+
+h1 br{display:none}
+@media(max-width:700px){h1{font-size:44px;margin:8px 0 10px}.intro{padding:14px 0 6px}main{padding-top:12px}.floor{min-height:84px}.floor .queue{padding:6px 2px}}
+@media(min-width:701px){h1{font-size:64px}}

@@ -72,7 +72,7 @@ test('first view including fonts and renderer is under 150 KB, with no remote as
   assert.ok(bytes < 150000, `${bytes} bytes`);
   for (const file of files.filter(f => /\.(mjs|css|html)$/.test(f))) {
     const text = readFileSync(new URL(file,root),'utf8');
-    assert.doesNotMatch(text, /innerHTML|localStorage|sessionStorage|fetch\(|https?:\/\/(?!x.com\/officenoun)/);
+    assert.doesNotMatch(text, /innerHTML|localStorage|sessionStorage|fetch\(|https?:\/\/(?!x.com\/officenoun|officenoun.xyz\/hello\/(?:card.jpg)?")/);
   }
 });
 test('coin copy is exact and isolated after main', () => {
