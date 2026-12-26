@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile, access } from 'node:fs/promises';
-import { CAST, KIND, OURS, address, coin, drawn, fromPrices, kind, moved, pack, slots, unpack } from '../public/walk/day.js';
+import { CAST, KIND, OURS, address, coin, drawn, fromPrices, kind, moved, pack, prices, slots, unpack } from '../public/walk/day.js';
 import { LIGHT, hill, W, H } from '../public/walk/paint.js';
 import { dayEnd, dayOf } from '../scripts/walk-days.mjs';
 const at = (f) => new URL('../public/walk/' + f, import.meta.url), text = (f) => readFile(at(f), 'utf8'), run = (n, f) => Array.from({ length: n }, (_, i) => f(i / (n - 1)));
@@ -25,6 +25,10 @@ test("a coin's day comes from its deepest pool, priced its own way round", async
   const d = await coin(OURS, now, fake); assert.match(asked[1], /pools\/deep\/.*token=base/); assert.equal(d.sign, '$OFFICENOUN'); assert.equal(d.change, -.5); assert.equal(d.who, 0); assert.equal(CAST[d.who], 'calculator');
   await assert.rejects(coin(OURS, now, async () => ({ data: [] })), /missing/); await assert.rejects(coin(OURS, now, async () => { throw new Error('busy'); }), /busy/);
   const rude = await coin(OURS, now, async (u) => (u.includes('search') ? { data: [pool('a', 'visit bad.site now / SOL', '1', OURS, 's')] } : { data: { attributes: { ohlcv_list: [[now / 1000 - 9, 0, 0, 0, 1]] } } })); assert.equal(rude.sign, 'this coin'); assert.equal(rude.kind, 'flat');
+});
+test('a busy price service gets asked again, twice, and a wrong address does not', async () => {
+  const waits = [], wait = async (ms) => { waits.push(ms); }; let n = 0; const answers = [() => Promise.reject(new TypeError('x')), async () => ({ ok: false, status: 429 }), async () => ({ ok: true, json: async () => 7 })];
+  assert.equal(await prices('u', () => answers[n++](), wait), 7); assert.deepEqual(waits, [2500, 6500]); await assert.rejects(prices('u', async () => ({ ok: false, status: 429 }), wait), /busy/); await assert.rejects(prices('u', async () => ({ ok: false, status: 404 }), wait), /missing/); assert.equal(waits.length, 4);
 });
 test('when nobody trades it stays where it was', () => { const s = slots([[now / 1000 - 90000, 0, 0, 0, 7], [now / 1000 - 450, 0, 0, 0, 9]], now); assert.equal(s.length, 97); assert.equal(s[0], 7); assert.equal(s[95], 7); assert.equal(s[96], 9); assert.equal(moved(fromPrices(s, {}).change), 'up 29%'); assert.equal(moved(0), 'no change'); });
 test('a pacific day ends at pacific midnight, in december and in july', () => { assert.equal(new Date(dayEnd('2026-12-26')).toISOString(), '2026-12-27T08:00:00.000Z'); assert.equal(new Date(dayEnd('2027-07-04')).toISOString(), '2027-07-05T07:00:00.000Z'); assert.equal(dayOf([[1798300000, 0, 0, 0, 1]], '2026-12-26', 1798310000e3).sofar, true); });

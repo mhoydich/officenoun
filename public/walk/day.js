@@ -51,7 +51,11 @@ export const moved = (c) => (abs(c) < .005 ? 'no change' : (c > 0 ? 'up ' : 'dow
 /* an address, or a link with one in it. never a name: names get copied. */
 export function address(text) { return /0x[0-9a-fA-F]{40}(?![0-9a-fA-F])/.exec(text)?.[0] ?? /(?:^|[^1-9A-HJ-NP-Za-km-z])([1-9A-HJ-NP-Za-km-z]{32,44})(?![1-9A-HJ-NP-Za-km-z])/.exec(text)?.[1] ?? null; }
 const API = 'https://api.geckoterminal.com/api/v2/', same = (a, b) => (a.startsWith('0x') ? a.toLowerCase() === b.toLowerCase() : a === b);
-export async function coin(addr, now = Date.now(), get = async (u) => { const r = await fetch(u); if (r.status === 429) throw new Error('busy'); if (!r.ok) throw new Error('missing'); return r.json(); }) {
+/* the prices are free and shared, so sometimes they say not yet. ask again twice, politely. (a "not yet" arrives as a network error.) */
+export async function prices(u, ask = fetch, wait = (ms) => new Promise((ok) => setTimeout(ok, ms))) {
+  for (let i = 0; ; i++) { const r = await ask(u).catch(() => null); if (r?.ok) return r.json(); if (r && r.status !== 429 && r.status < 500) throw new Error('missing'); if (i === 2) throw new Error('busy'); await wait(2500 + i * 4000); }
+}
+export async function coin(addr, now = Date.now(), get = prices) {
   const found = (await get(API + 'search/pools?query=' + encodeURIComponent(addr))).data ?? [];
   const pools = found.map((p) => { const [net] = p.id.split('_'), side = ['base', 'quote'].find((s) => { const id = p.relationships?.[s + '_token']?.data?.id ?? ''; return same(addr, id.slice(id.lastIndexOf('_') + 1)); }); return { net: p.id.slice(0, p.id.lastIndexOf('_')) || net, pool: p.attributes.address, side, money: +p.attributes.reserve_in_usd || 0, name: p.attributes.name }; }).filter((p) => p.side).sort((a, b) => (a.side === b.side ? b.money - a.money : a.side === 'base' ? -1 : 1));
   if (!pools.length) throw new Error('missing');

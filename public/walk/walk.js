@@ -72,9 +72,12 @@ $('again').addEventListener('click', () => { history.replaceState(null, '', loca
 $('other').addEventListener('click', () => { if (!day) return; day.who = (day.who + 1) % 10; noun(day.who); if (!day.coin) history.replaceState(null, '', '#' + pack(day)); });
 
 /* or a coin's day */
-async function borrow(text, el) {
-  const a = address(text.trim()); if (!a) return say("that isn't a coin's address. it's the long one, letters and numbers."); el && (el.disabled = true); say('looking up its day');
-  try { show(await coin(a)); } catch (e) { say(e.message === 'busy' ? "the price people are busy. try again in a minute." : "couldn't find that one trading anywhere."); } finally { el && (el.disabled = false); }
+async function borrow(text, el, how = show) {
+  const a = address(text.trim()); if (!a) return say("that isn't a coin's address. it's the long one, letters and numbers."); if (el) el.disabled = true; say('looking up its day');
+  try { how(await coin(a)); } catch (e) {
+    if (e.message === 'busy' && a === OURS && (await days).length) return old((await days).at(-1).day);
+    say(e.message === 'missing' ? "couldn't find that one trading anywhere." : 'the prices are busy right now. try again in a minute.');
+  } finally { if (el) el.disabled = false; }
 }
 $('coin').addEventListener('submit', (e) => { e.preventDefault(); borrow($('ca').value, $('coin').querySelector('button')); });
 
@@ -90,4 +93,4 @@ $('send').addEventListener('click', async () => {
 const sent = unpack(location.hash), days = fetch('days.json').then((r) => r.json()).catch(() => []);
 days.then((list) => { const box = $('days'); list.slice().reverse().forEach((d) => { const a = document.createElement('a'), i = new Image(), b = document.createElement('b'), s = document.createElement('span'); a.href = '?day=' + d.day; i.src = `days/${d.day}.jpg`; i.alt = ''; i.width = 432; i.height = 540; i.loading = 'lazy'; b.textContent = date(new Date(d.day + 'T12:00')); s.textContent = moved(d.change); a.append(i, b, s); box.append(a); }); });
 const old = async (n) => { const d = (await days).find((x) => x.day === n); if (!d) return blank(); const points = [...d.line].map((c) => parseInt(c, 36) / 35); paint({ points, rise: d.rise, kind: d.kind, light: KIND[d.kind].light, change: d.change, coin: OURS, sign: '$OFFICENOUN', who: 0, seed: seedOf(d.day), old: d.day, when: 'on ' + date(new Date(d.day + 'T12:00')) }, q.has('still')); };
-if (sent) { $('back').hidden = false; paint(sent, q.has('still')); } else if (q.get('day')) old(q.get('day')); else if (address(q.get('coin') || '')) { blank(); say('looking up its day'); coin(address(q.get('coin'))).then((d) => paint(d, q.has('still')), () => { say("couldn't find that one trading right now."); }); } else blank();
+if (sent) { $('back').hidden = false; paint(sent, q.has('still')); } else if (q.get('day')) old(q.get('day')); else if (address(q.get('coin') || '')) { blank(); borrow(q.get('coin'), null, (d) => paint(d, q.has('still'))); } else blank();
