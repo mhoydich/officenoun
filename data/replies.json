@@ -2,6 +2,48 @@
  "paused": false,
  "items": [
   {
+   "id": "quiet-1226-1",
+   "to": "2136735854399787440",
+   "not_before": "2026-12-26T08:17:33Z",
+   "who": "zabo_Lasagesse",
+   "text": "quietly, with family. that's the best kind there is.\n\nnobody has to be anywhere, and the phone can stay face down.",
+   "picture": "https://officenoun.xyz/punched/quiet-1.jpg",
+   "alt": "Three whole Nouns sitting on a sofa at night, an owl, a moon and a pillow, with a window full of stars. It says: the best kind. Nobody has to be anywhere."
+  },
+  {
+   "id": "quiet-1226-2",
+   "after": "quiet-1226-1",
+   "who": "zabo_Lasagesse",
+   "text": "it's also the hardest day to get. we can book a meeting room in four minutes. a quiet day takes all year.",
+   "picture": "https://officenoun.xyz/punched/quiet-2.jpg",
+   "alt": "Two weeks of calendar pages, all full of lines except one, which is plain yellow. A whole Noun with a calculator for a head looks at it. It says: hard to book. A quiet day's the one thing we can't schedule.",
+   "leave_out": [
+    "1636803075867279375"
+   ]
+  },
+  {
+   "id": "quiet-1226-3",
+   "after": "quiet-1226-2",
+   "who": "zabo_Lasagesse",
+   "text": "there's the food, too. it's better the second day, when nobody's watching you take more.",
+   "picture": "https://officenoun.xyz/punched/quiet-3.jpg",
+   "alt": "A plate with what's left of a roast on a table, still warm, and a whole Noun with a noodle bowl for a head next to it. It says: second helpings. It's always better the day after.",
+   "leave_out": [
+    "1636803075867279375"
+   ]
+  },
+  {
+   "id": "quiet-1226-4",
+   "after": "quiet-1226-3",
+   "who": "zabo_Lasagesse",
+   "text": "it's quiet here as well. there's one lamp on, and the kettle. say hello to everybody at your end.",
+   "picture": "https://officenoun.xyz/punched/quiet-4.jpg",
+   "alt": "A dark office at night with one desk lamp lit, a window of stars and a whole Noun with a coffee bean for a head beside the desk. It says: same here. One lamp on, and the kettle.",
+   "leave_out": [
+    "1636803075867279375"
+   ]
+  },
+  {
    "id": "eve-1225-1",
    "to": "2136724988057326071",
    "not_before": "2026-12-26T08:06:18Z",
