@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import '../public/office-traits.js';import '../public/office-noun.js';
 import {pixels,pose,seconds as holiday} from '../public/genuary/27/model.js';
-import {score,state,sampleAt,renderSamples,seconds as copier} from '../public/genuary/23/model.js';
+import {score,state,mechanism,sampleAt,renderSamples,seconds as copier} from '../public/genuary/23/model.js';
 import {validate,landscape,sun,seconds as mountains} from '../public/genuary/13/model.js';
 const path=p=>new URL('../public/genuary/'+p,import.meta.url);
 const sample=JSON.parse(readFileSync(path('13/sample.json'),'utf8'));
@@ -16,9 +16,11 @@ test('every occupied Noun pixel leaves, stays inside the square, and returns to 
  for(let t=0;t<18;t+=.125){const s=pose(p,i,t);assert.ok(s.x>=0&&s.x+18<1080&&s.y>=0&&s.y+18<1080);}
  });
 });
-test('holiday has no collisions at its three resting destinations',()=>{
- const spots=cells.map((p,i)=>pose(p,i,8));
+test('holiday has no collisions throughout its beach activities',()=>{
+ for(const t of [6.5,8,10.5]){
+ const spots=cells.map((p,i)=>pose(p,i,t));
  for(let i=0;i<spots.length;i++)for(let j=i+1;j<spots.length;j++)assert.ok(Math.abs(spots[i].x-spots[j].x)>=12||Math.abs(spots[i].y-spots[j].y)>=12);
+ }
 });
 test('poses, score, and mountains are deterministic out of order and close their loops',()=>{
  const lines=validate(sample);
@@ -39,7 +41,7 @@ test('score highlight describes exactly the sounding event; samples are finite a
  assert.throws(()=>renderSamples(0),RangeError);
 });
 test('sample is labeled honestly, has valid dimensions, and the inline JSON matches the file',()=>{
- assert.equal(validate(sample).length,24);
+ assert.equal(validate(sample).length,24);assert.deepEqual(validate({...sample,kind:'recorded lines'}),sample.lines);
  const html=readFileSync(path('13/index.html'),'utf8');assert.deepEqual(JSON.parse(html.match(/<script id="sample" type="application\/json">(.*?)<\/script>/s)[1]),sample);
  assert.throws(()=>validate({...sample,lines:[[NaN]]}),TypeError);
 });
@@ -60,4 +62,34 @@ test('each public draw API emits identical canvas commands at the seam and on ra
   const capture=t=>{commands=[];piece.draw(t);return commands;};
   assert.deepEqual(capture(0),capture(piece.seconds));const first=capture(8);capture(2);assert.deepEqual(capture(8),first);assert.ok(first.length>100);
  }}finally{delete globalThis.window;delete globalThis.document;delete globalThis.matchMedia;delete globalThis.requestAnimationFrame;}
+});
+
+test('holiday casts distinct activities and holds one late swimmer for a hurried return',()=>{
+ assert.equal(cells.length,428);
+ const roles=Object.groupBy(cells.map((p,i)=>pose(p,i,8)),p=>p.group);
+ assert.deepEqual(Object.fromEntries(Object.entries(roles).map(([k,v])=>[k,v.length])),{chair:12,paddle:48,sleep:6,catch:2,lounge:200,swim:159,wave:1});
+ assert.equal(cells.filter((p,i)=>pose(p,i,15).away===0).length,427);
+ assert.equal(pose(cells.at(-1),427,15).away,1);
+ assert.equal(pose(cells.at(-1),427,15.85).away,0);
+ for(let t=0;t<18;t+=.05)for(const [i,p] of cells.entries())assert.ok(pose(p,i,t).y>110,'counter has a reserved band');
+});
+test('copier mechanisms follow the score and physically advance the paper',()=>{
+ for(let i=0;i<32;i++){
+  const t=i*.5+.215,m=mechanism(t);
+  assert.equal(m.beat,score[i].pitch<0?0:1);
+  assert.equal(mechanism(i*.5+.45).lid,0);
+  assert.deepEqual(m,mechanism(t+16));
+ }
+ assert.ok(mechanism(1).paper>mechanism(.25).paper);
+ assert.equal(mechanism(0).opacity,1);assert.ok(mechanism(1.999).opacity<.001);
+ assert.deepEqual(mechanism(0),mechanism(16));
+});
+test('exact lowercase captions and minimal canvas type replace all slogans',()=>{
+ const captions={27:'every pixel took the day off. there was nobody in.',23:'the photocopier knows one song.',13:'everybody drew a straight line. this is what that looks like.'};
+ for(const day of [27,23,13]){
+  const html=readFileSync(path(`${day}/index.html`),'utf8'),js=readFileSync(path(`${day}/piece.js`),'utf8');
+  assert.ok(html.includes(`<p>${captions[day]}</p>`));
+  assert.doesNotMatch(js,/one more, with feeling|a small score|nearly straight|sit a while|nothing scheduled|well rested|your place/);
+  for(const match of js.matchAll(/text\(g,.*?,\s*(\d+),\s*(\d+),\s*(\d+)/g))assert.ok(Number(match[3])>=26);
+ }
 });

@@ -1,4 +1,4 @@
-import {wrap} from '../off-common.js';
+import {wrap,ease} from '../off-common.js';
 export const seconds=16, stepSeconds=.5;
 // Original score: 32 short roller notes. The notch count encodes scale degree;
 // a square means roller, a ring means glass. A dash is a rest.
@@ -13,3 +13,11 @@ export function sampleAt(t){const s=state(t),n=score[s.step];if(!s.active)return
  return .23*env*tone+.07*roller*(1-Math.min(1,a/.43));
 }
 export function renderSamples(sampleRate=44100){if(!Number.isInteger(sampleRate)||sampleRate<8000||sampleRate>96000)throw new RangeError('sample rate');return Float32Array.from({length:seconds*sampleRate},(_,i)=>sampleAt(i/sampleRate));}
+
+// All mechanisms share the score clock. Releases and rests settle the lid/tray.
+export function mechanism(t){
+ t=wrap(t,seconds);const s=state(t),beat=s.active?Math.sin(Math.PI*s.age/.43)**2:0;
+ const feed=wrap(t,2)/2;
+ return {beat,lamp:(1-Math.cos(Math.PI*t/.5))/2,lid:9*beat,tray:5*beat,
+  paper:170*ease(feed/.72),drop:32*ease((feed-.72)/.28),opacity:1-ease((feed-.86)/.14)};
+}

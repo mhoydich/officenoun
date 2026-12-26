@@ -1,6 +1,6 @@
 import {wrap,ease} from '../off-common.js';
 export const seconds=20;
-export function validate(data){if(data.kind!=='generated sample' || !Array.isArray(data.lines)||data.lines.length<1||data.lines.length>48||data.lines.some(r=>r.length!==48||r.some(v=>!Number.isFinite(v)||Math.abs(v)>1)))throw new TypeError('Expected up to 48 sample lines of 48 finite normalized heights');return data.lines;}
+export function validate(data){if(!['generated sample','recorded lines'].includes(data.kind) || !Array.isArray(data.lines)||data.lines.length<1||data.lines.length>48||data.lines.some(r=>r.length!==48||r.some(v=>!Number.isFinite(v)||Math.abs(v)>1)))throw new TypeError('Expected up to 48 generated or recorded lines of 48 finite normalized heights');return data.lines;}
 export function landscape(lines,t){
  const p=wrap(t,seconds)/seconds, swell=Math.sin(Math.PI*p)**4;
  return lines.map((line,j)=>line.map((h,i)=>{

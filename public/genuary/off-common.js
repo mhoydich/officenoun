@@ -4,7 +4,7 @@ export const wrap = (t, seconds) => ((Number.isFinite(t) ? t % seconds : 0) + se
 export const ease = x => { x=Math.max(0,Math.min(1,x)); return x*x*x*(x*(x*6-15)+10); };
 export function rect(g,x,y,w,h,color){g.fillStyle=color;g.fillRect(x,y,w,h);}
 export function circle(g,x,y,r,color){g.fillStyle=color;g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fill();}
-export function text(g,s,x,y,size=20,color=C.navy){g.fillStyle=color;g.font=`500 ${size}px Jost, sans-serif`;g.fillText(s,x,y);}
+export function text(g,s,x,y,size=26,color=C.navy){g.fillStyle=color;g.font=`500 ${size}px Jost, sans-serif`;g.fillText(s,x,y);}
 export function noun(g,grid,x,y,size){grid.forEach((r,j)=>r.forEach((c,i)=>{if(c)rect(g,x+i*size,y+j*size,size,size,c);}));}
 export function mount(seconds, render, audioFactory){
  const canvas=document.querySelector('canvas'), g=canvas.getContext('2d');
