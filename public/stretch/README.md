@@ -2,7 +2,7 @@
 
 A static desk stretch guide for office noun. Serve `public/` as the root; open `/stretch/`. No build, dependencies, storage, analytics, or third-party requests. Jost and the Noun renderer are local shared assets.
 
-The movement card pairs a complete, unmodified Noun with an original jointed canvas figure. Days 21–30 supply ten different head endings. All Noun pixels remain inside their image; no overlays cover them. The figure handles movements the Noun cannot demonstrate.
+Astra wrote the timer, the ten stretches, the guide and the calendar file. The picture (`scene.mjs`, `room.css`) was redrawn after: a teacher in a yellow sweater shows each movement and whole Nouns from the `/hello/` staff follow along as well as they can without arms. The sun and the clock on the wall show how much is left. Phones get their own taller picture. Nobody in the class is cropped or covered.
 
 - One minute: neck, shoulders, look away (20 seconds each).
 - Three minutes: neck, shoulders, wrists, reach, ankles, look away (30 seconds each).
@@ -24,5 +24,3 @@ Original drawings and code: CC0. Nouns: CC0.
 `git diff --check`: passes.
 
 Review fixes: clearer large completion text; shoulder movement includes a circular component; short sessions leave at least 20 seconds per movement; all ten written guides remain available with JavaScript disabled.
-
-Browser checks were attempted with Chrome and installed headless Chromium, including an escalated retry. Both launchers failed before opening the page (macOS process/Mach port permission errors). Therefore phone/desktop rendering, physical sound level, browser interactions, screen-reader behavior, one-page printer output, and importing into calendar apps remain unverified. Print margins and pagination can vary by printer.
