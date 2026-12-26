@@ -1,6 +1,7 @@
 /* the time clock's sums. pure: nothing here touches the page. */
 
 /* visit ids the desk has taken off the wall */
+import { unkind } from "../just-now/kind-words.js";
 export const HIDE = [];
 export const DESK = "https://pointcast.xyz/api/front-desk", ROOM = "https://pointcast.xyz/api/loom?to=%23officenoun-crew", TZ = "America/Los_Angeles";
 
@@ -16,7 +17,8 @@ export function bad(raw) {
   const s = String(raw ?? "");
   if (/[^\P{Cc}\t\n\r]|[^\P{Cf}\u200d]|[\u2028\u2029]|\p{M}{3,}/u.test(s)) return "control characters";
   const t = s.normalize("NFKC"), low = t.toLowerCase();
-  if (LINK.test(t)) return "a link";
+  if (LINK.test(t) || /\bdot\s*(com|fun|xyz|io|gg|net|org)\b/i.test(t)) return "a link";
+  if (unkind(t)) return "that word";
   if (/@\s*@/.test(t) || (t.match(/@/g) || []).length >= 3) return "a run of @s";
   if (WALLET.test(t)) return "a wallet address";
   if (SLURS.test(low) || SLURS.test(low.replace(/[013457@$]/g, (c) => LEET[c]))) return "that word";
