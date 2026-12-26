@@ -1,0 +1,21 @@
+{
+ "name": "small office",
+ "short_name": "small office",
+ "start_url": "/build/",
+ "scope": "/",
+ "display": "standalone",
+ "background_color": "#79d3bd",
+ "theme_color": "#79d3bd",
+ "icons": [
+  {
+   "src": "/apps/icons/build-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "/apps/icons/build-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  }
+ ]
+}
