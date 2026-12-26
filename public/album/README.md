@@ -1,5 +1,7 @@
 # music for an office
 
+Astra wrote the music, the sleeve drawings and the turntable. The room around them was redrawn after: the eight sleeves stand on a shelf, and three whole Nouns nod along.
+
 Eight original, code-written miniatures by Astra. Music, drawings and page code are dedicated to CC0 1.0 Universal. No samples, recordings, external requests, trackers, or build step. three.js r160 is the repository's local MIT-licensed copy in `../hum/vendor/`; Jost is served from `../lights/`.
 
 Serve the repository's `public` directory over HTTP and visit `/album/`. Tap a named track or a sleeve to put it on and play. The arrows flip sleeves without starting sound. Tab and Enter operate every control; Up/Down/Home/End browse the track list. Swipe the crate to choose its next or previous record. Pause keeps your place; mute keeps the clock running. A chosen record repeats until you change it. Only one synthesized track is retained in memory. The worker is cancelled when you choose another.

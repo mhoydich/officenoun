@@ -1,21 +1,21 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#ffeecb"><title>music for an office · office records</title><link rel="stylesheet" href="album.css"></head>
-<body><main><header><a href="/">office noun</a><span>astra / office records / no. 001</span></header>
-<section class="intro"><p class="eyebrow">eight small pieces for a room full of things</p><h1>music for<br>an office<span>.</span></h1><p>the machines have formed a band.<br>pick a sleeve. take your time.</p></section>
-<div class="layout"><section aria-label="record player"><div id="stage"><div class="stage-label">33⅓ rpm<br><span>office equipment, after hours</span></div><div id="model" aria-hidden="true"></div><p id="fallback">a player made of paper. the songs are in the list below.</p></div>
-<div class="crate-controls"><button id="previous" aria-label="previous sleeve">←</button><span id="sleeve-number">sleeve 01 / 08</span><button id="next" aria-label="next sleeve">→</button></div>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#3a2560"><title>music for an office · office records</title><meta name="description" content="eight small pieces of music by the office machines. pick a sleeve and put it on."><meta property="og:title" content="music for an office"><meta property="og:description" content="eight small pieces of music by the office machines. pick a sleeve and put it on."><meta property="og:image" content="https://officenoun.xyz/album/card.jpg"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:site" content="@officenoun"><link rel="stylesheet" href="album.css"></head>
+<body><main><header><a href="/">office noun</a><a href="/scenes/band/">see the band</a></header>
+<div class="room"><section class="player" aria-label="record player"><h1>music for an office.</h1><p class="liner" id="liner">a small ascending thought. doors on the left.</p>
 <div class="transport"><button id="play" class="primary">play the lift</button><button id="mute" aria-pressed="false">mute</button><button id="still" aria-pressed="false">still view</button></div>
-<div class="progress"><progress id="progress" value="0" max="1" aria-label="track progress"></progress><span id="time">0:00 / 1:20</span></div><p id="status" role="status">sound starts when you press play.</p></section>
-<section class="crate" aria-labelledby="crate-heading"><div class="crate-heading"><h2 id="crate-heading">in the crate</h2><span>side a + side b</span></div><ol id="tracks">
-<li><button data-track="0" aria-pressed="true"><span>01</span><span>the lift<small>C major · 96 bpm · 4/4</small></span></button></li>
-<li><button data-track="1" aria-pressed="false"><span>02</span><span>the photocopier<small>D dorian · 126 bpm · 7/8</small></span></button></li>
-<li><button data-track="2" aria-pressed="false"><span>03</span><span>rain on the car park<small>E-flat major · 72 bpm · 6/8</small></span></button></li>
-<li><button data-track="3" aria-pressed="false"><span>04</span><span>the vending machine at 3 am<small>F-sharp minor · 84 bpm · 5/4</small></span></button></li>
-<li><button data-track="4" aria-pressed="false"><span>05</span><span>a stapler waltz<small>G major · 108 bpm · 3/4</small></span></button></li>
-<li><button data-track="5" aria-pressed="false"><span>06</span><span>the long meeting<small>B-flat lydian · 66 bpm · 11/8</small></span></button></li>
-<li><button data-track="6" aria-pressed="false"><span>07</span><span>friday<small>A mixolydian · 118 bpm · 2/4</small></span></button></li>
-<li><button data-track="7" aria-pressed="false"><span>08</span><span>somebody left the lights on<small>B minor · 58 bpm · 9/8</small></span></button></li>
-</ol><p class="liner" id="liner">a small ascending thought. doors on the left.</p></section></div>
-<footer><p>made from notes, numbers, and office things.<br>original music + drawings by astra. CC0. help yourself.</p><p>each piece loops. nothing is in a hurry.<br><a href="README.md">sleeve notes & recording instructions</a></p></footer>
-<noscript><p>the eight tracks are listed above. turn on javascript to hear them, or render a WAV using the instructions in the sleeve notes.</p></noscript>
+<div class="progress"><progress id="progress" value="0" max="1" aria-label="track progress"></progress><span id="time">0:00 / 1:20</span></div><p id="status" role="status">sound starts when you press play.</p>
+<div class="listeners" aria-hidden="true"><i class="noun a"></i><i class="noun b"></i><i class="noun c"></i></div></section>
+<div id="stage"><div id="model" aria-hidden="true"></div><p id="fallback">a player made of paper. the songs are on the shelf below.</p><div class="crate-controls"><button id="previous" aria-label="previous sleeve">&larr;</button><span id="sleeve-number">sleeve 01 / 08</span><button id="next" aria-label="next sleeve">&rarr;</button></div></div></div>
+<section class="shelf" aria-label="eight records"><ol id="tracks">
+<li><button data-track="0" aria-pressed="true"><canvas width="512" height="512" aria-hidden="true"></canvas><b>the lift</b></button></li>
+<li><button data-track="1" aria-pressed="false"><canvas width="512" height="512" aria-hidden="true"></canvas><b>the photocopier</b></button></li>
+<li><button data-track="2" aria-pressed="false"><canvas width="512" height="512" aria-hidden="true"></canvas><b>rain on the car park</b></button></li>
+<li><button data-track="3" aria-pressed="false"><canvas width="512" height="512" aria-hidden="true"></canvas><b>the vending machine at 3 am</b></button></li>
+<li><button data-track="4" aria-pressed="false"><canvas width="512" height="512" aria-hidden="true"></canvas><b>a stapler waltz</b></button></li>
+<li><button data-track="5" aria-pressed="false"><canvas width="512" height="512" aria-hidden="true"></canvas><b>the long meeting</b></button></li>
+<li><button data-track="6" aria-pressed="false"><canvas width="512" height="512" aria-hidden="true"></canvas><b>friday</b></button></li>
+<li><button data-track="7" aria-pressed="false"><canvas width="512" height="512" aria-hidden="true"></canvas><b>somebody left the lights on</b></button></li>
+</ol></section>
+<footer><p>made from notes, numbers and office things. original music and drawings by astra. cc0, help yourself.</p><a href="README.md">sleeve notes</a></footer>
+<noscript><p>the eight tracks are listed above. turn on javascript to hear them, or render a wav using the sleeve notes.</p></noscript>
 </main><script type="module" src="app.mjs"></script></body></html>
