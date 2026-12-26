@@ -563,11 +563,31 @@
     return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
   }
 
-  function ensureBroadcastStream() {
+  let broadcastPlayerPromise;
+  function loadBroadcastPlayer() {
+    if (!broadcastPlayerPromise) {
+      broadcastPlayerPromise = new Promise((resolve, reject) => {
+        const script = document.createElement("script");
+        script.src = document.getElementById("broadcast-player").dataset.src;
+        script.onload = resolve;
+        script.onerror = () => { script.remove(); broadcastPlayerPromise = null; reject(new Error("TV player unavailable")); };
+        document.head.append(script);
+      });
+    }
+    return broadcastPlayerPromise;
+  }
+
+  async function ensureBroadcastStream() {
     if (!bcVideo || state.hlsAttached) {
       if (bcVideo && bcVideo.paused) bcVideo.play().catch(() => {});
       return;
     }
+    if (bcVideo.dataset.poster) { bcVideo.poster = bcVideo.dataset.poster; delete bcVideo.dataset.poster; }
+    // Keep native HLS on phones; fetch the fallback only when the TV is opened.
+    if (!bcVideo.canPlayType("application/vnd.apple.mpegurl")) {
+      try { await loadBroadcastPlayer(); } catch { return; }
+    }
+    if (state.hlsAttached || state.scene !== "broadcast") return;
     state.hlsAttached = true;
     if (window.Hls && window.Hls.isSupported()) {
       const hls = new window.Hls({ liveSyncDurationCount: 4, maxBufferLength: 30 });

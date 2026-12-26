@@ -1,6 +1,6 @@
-@font-face { font-family: Plex; src: url(../pools/fonts/IBMPlexSans-Variable.ttf); font-weight: 100 700 }
-@font-face { font-family: Ledger; src: url(../pools/fonts/IBMPlexMono-Medium.ttf) }
-@font-face { font-family: Head; src: url(../pools/fonts/IBMPlexSerif-SemiBold.ttf) }
+@font-face { font-family: Plex; src: url(../pools/fonts/IBMPlexSans-Variable.woff2); font-weight: 100 700 }
+@font-face { font-family: Ledger; src: url(../pools/fonts/IBMPlexMono-Medium.woff2) }
+@font-face { font-family: Head; src: url(../pools/fonts/IBMPlexSerif-SemiBold.woff2) }
 * { box-sizing: border-box }
 :root { --ink: #152f29; --paper: #fff9ea; --yellow: #ffda64; --line: #fff9ea70 }
 body {

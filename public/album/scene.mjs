@@ -1,4 +1,4 @@
-import * as THREE from '../hum/vendor/three.module.min.js';
+import * as THREE from '../hum/vendor/three-used.module.min.js';
 import {drawArt} from './art.mjs';
 export function createScene(host,onSelect,onFailure) {
   const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));host.append(renderer.domElement);

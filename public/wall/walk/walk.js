@@ -34,7 +34,7 @@ try {
   const {pieces}=await response.json();plan=layout(pieces);
   for(const work of plan.works){const li=document.createElement('li'),a=document.createElement('a'),by=document.createElement('span');a.href=link(work.piece.c,work.piece.t);a.target='_blank';a.rel='noopener noreferrer';a.textContent=work.piece.name||'untitled';by.textContent=`${work.piece.by||'maker not listed'} · room ${work.room+1}`;li.append(a,by);$('list').append(li);}
   $('status').textContent=`${pieces.length} pictures. ${plan.rooms.length} rooms. no hurry.`;
-  const THREE=await import('/hum/vendor/three.module.min.js');
+  const THREE=await import('/hum/vendor/three-used.module.min.js');
   const canvas=$('scene');renderer=new THREE.WebGLRenderer({canvas,antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.outputColorSpace=THREE.SRGBColorSpace;
   scene=new THREE.Scene();scene.background=new THREE.Color(palette.cream);scene.fog=new THREE.Fog(palette.cream,18,45);
   camera=new THREE.PerspectiveCamera(65,1,.08,55);camera.rotation.order='YXZ';
