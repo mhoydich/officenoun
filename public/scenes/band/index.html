@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>the office plays. · office noun</title>
+<style>
+@font-face{font-family:Jost;src:url('/lights/jost-latin-500-normal.woff2')}
+*{box-sizing:border-box}body{margin:0;background:#0b1533;color:#ffeecb;font:16px Jost,sans-serif;min-height:100svh;display:grid;place-items:center}main{width:100%}.screen{width:min(100vw,calc(100svh * 16 / 9));margin:auto;aspect-ratio:16/9}canvas{display:block;width:100%;height:100%}.controls{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;padding:16px}button{font:inherit;min-height:44px;padding:9px 18px;border:1px solid #ffeecb;background:#13204d;color:#ffeecb;border-radius:24px;cursor:pointer}button:first-child{background:#ffb81f;color:#13204d;border-color:#ffb81f}button:focus-visible{outline:3px solid #79d3bd;outline-offset:4px}button:disabled{opacity:.5}p{text-align:center;margin:0 16px 16px;min-height:24px;font-size:16px}main:fullscreen{background:#0b1533;display:grid;align-content:center}main:fullscreen .screen{width:min(100vw,calc((100svh - 100px) * 16 / 9))}noscript{padding:24px}
+</style>
+<main>
+<div class="screen"><canvas width="1280" height="720" aria-label="Eight whole Nouns play an office orchestra: stapler, typewriter, kettle, four telephones, filing drawer, photocopier, rubber band and water cooler."></canvas></div>
+<div class="controls"><button id="play" disabled>loading the office…</button><button id="still" aria-pressed="false">still view</button><button id="full">full screen</button></div>
+<p id="status" role="status">an original piece · five movements · 96 seconds</p>
+<noscript>this little orchestra needs javascript.</noscript>
+</main>
+<script type="module" src="./page.js"></script>
+</html>
