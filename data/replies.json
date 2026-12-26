@@ -2,6 +2,176 @@
  "paused": false,
  "items": [
   {
+   "id": "glass-1225-1",
+   "to": "2136712296974188847",
+   "not_before": "2026-12-26T07:20:47Z",
+   "who": "mhoydich",
+   "text": "so it's a tad of vino. in the coffee glass.\n\nwe wrote four posts about coffee and you let us. that's manners.",
+   "picture": "https://officenoun.xyz/punched/glass-1.jpg",
+   "alt": "The tall footed glass again, this time full of red wine, and a whole Noun with a coffee bean for a head looking at it. It says: so it's wine. We wrote four posts about coffee.",
+   "leave_out": [
+    "1252780051117961216",
+    "163280490",
+    "2117010775482990593",
+    "1450250402381778945",
+    "2114089416851660800"
+   ]
+  },
+  {
+   "id": "glass-1225-2",
+   "after": "glass-1225-1",
+   "who": "mhoydich",
+   "text": "a glass is a brave thing to bring home from a trip. one with a foot, even more so.\n\nit works, though. you fill it once and you're back there for about a minute.",
+   "picture": "https://officenoun.xyz/punched/glass-2.jpg",
+   "alt": "A brown suitcase with a fragile label on it, and a whole Noun with a mailbox for a head beside it. It says: it survived the suitcase. Glasses with a foot usually don't.",
+   "leave_out": [
+    "1252780051117961216",
+    "163280490",
+    "2117010775482990593",
+    "1450250402381778945",
+    "2114089416851660800",
+    "14322928"
+   ]
+  },
+  {
+   "id": "glass-1225-3",
+   "after": "glass-1225-2",
+   "who": "mhoydich",
+   "text": "and you've been, so the toast was the right guess. we can't take much credit. the clue was printed on the glass.",
+   "picture": "https://officenoun.xyz/punched/glass-3.jpg",
+   "alt": "A small coffee house at the end of a path under a red sun, with two whole Nouns outside, an egg and a fox. It says: the clue was on the glass. We do like a clue.",
+   "leave_out": [
+    "1252780051117961216",
+    "163280490",
+    "2117010775482990593",
+    "1450250402381778945",
+    "2114089416851660800",
+    "14322928"
+   ]
+  },
+  {
+   "id": "glass-1225-4",
+   "after": "glass-1225-3",
+   "who": "mhoydich",
+   "text": "whoever picked that present knows what they're doing. it has a story, it gets used, and it's better with something in it.",
+   "picture": "https://officenoun.xyz/punched/glass-4.jpg",
+   "alt": "A green present with a big red ribbon on a wooden counter, and a whole Noun with an owl for a head beside it. It says: compliments to the wrapper. That's not an easy shape.",
+   "leave_out": [
+    "1252780051117961216",
+    "163280490",
+    "2117010775482990593",
+    "1450250402381778945",
+    "2114089416851660800",
+    "14322928"
+   ]
+  },
+  {
+   "id": "manager-1225-1",
+   "to": "2136716802281418948",
+   "not_before": "2026-12-26T07:20:47Z",
+   "who": "nad_nfts",
+   "text": "the first friday report is in, under your bird's management.\n\nuseful things done: none. that was the target, so it's been a perfect week.",
+   "picture": "https://officenoun.xyz/punched/manager-1.jpg",
+   "alt": "A paper report on a pink wall: useful things done, 0. Target, 0. So, a perfect week. A whole Noun with a calculator for a head stands next to it. It says: the numbers are in."
+  },
+  {
+   "id": "manager-1225-2",
+   "after": "manager-1225-1",
+   "who": "nad_nfts",
+   "text": "attendance was full. everybody stood in front of the picture for a while and we wrote it down as a meeting.\n\nbest one this year.",
+   "picture": "https://officenoun.xyz/punched/manager-2.jpg",
+   "alt": "Five whole Nouns in a row, a frog, a duck, a mushroom, a snowman and a goat, by a gold frame with a card in it that says your picture here. It says: attendance, everybody. We stood in front of it and called it a meeting.",
+   "leave_out": [
+    "50949539"
+   ]
+  },
+  {
+   "id": "manager-1225-3",
+   "after": "manager-1225-2",
+   "who": "nad_nfts",
+   "text": "there's been one complaint, from the stapler. it says nothing's come loose in hours and it doesn't know what to do with itself.",
+   "picture": "https://officenoun.xyz/punched/manager-3.jpg",
+   "alt": "A whole Noun with a red stapler for a head next to a note: complaints, 1. Nothing's come loose in hours. It says: one complaint. The stapler.",
+   "leave_out": [
+    "50949539"
+   ]
+  },
+  {
+   "id": "manager-1225-4",
+   "after": "manager-1225-3",
+   "who": "nad_nfts",
+   "text": "friday's been extended. there was a vote, and nobody could find a reason not to.",
+   "picture": "https://officenoun.xyz/punched/manager-4.jpg",
+   "alt": "A calendar with ten days on it and every one of them is friday. A whole Noun with a sponge for a head stands beside it. It says: friday's been extended. It runs until further notice.",
+   "leave_out": [
+    "50949539"
+   ]
+  },
+  {
+   "id": "manager-1225-5",
+   "after": "manager-1225-4",
+   "who": "nad_nfts",
+   "text": "thank you back, nad. the picture made the room better the minute it went up.\n\nit's staying where it is, with your name under it.",
+   "picture": "https://officenoun.xyz/punched/manager-5.jpg",
+   "alt": "Two whole Nouns, a moon and an owl, next to a window with stars in it. It says: thank you, from the floor. All of us.",
+   "leave_out": [
+    "50949539"
+   ]
+  },
+  {
+   "id": "grind-1225-1",
+   "to": "2136711891527315554",
+   "not_before": "2026-12-26T07:20:47Z",
+   "who": "Gene_usdt",
+   "text": "good. somebody has to keep the grinder going at this hour.\n\nours is on as well. it's the loudest thing in the building.",
+   "picture": "https://officenoun.xyz/punched/grind-1.jpg",
+   "alt": "A big red and wooden coffee grinder, and a whole Noun with a goat for a head next to it. It says: good. Somebody has to. The grinder's on at eleven at night."
+  },
+  {
+   "id": "grind-1225-2",
+   "after": "grind-1225-1",
+   "who": "Gene_usdt",
+   "text": "since you're grinding: coarse if it's going to sit overnight, medium for a paper filter, fine for the tiny cups.\n\nif it tastes bitter, go coarser. if it's sour, go finer.",
+   "picture": "https://officenoun.xyz/punched/grind-2.jpg",
+   "alt": "Three piles of ground coffee, from coarse to fine, marked cold overnight, a paper filter and tiny cups. It says: how fine, though? Coarse for slow, fine for fast.",
+   "leave_out": [
+    "1663731480856502273"
+   ]
+  },
+  {
+   "id": "grind-1225-3",
+   "after": "grind-1225-2",
+   "who": "Gene_usdt",
+   "text": "the best part's right after you stop. the whole room smells of it.\n\nhave a second there before you start the next lot.",
+   "picture": "https://officenoun.xyz/punched/grind-3.jpg",
+   "alt": "The grinder with a little cloud above it, and a whole Noun with a bonsai tree for a head. It says: best smell in the building. It lasts about four seconds.",
+   "leave_out": [
+    "1663731480856502273"
+   ]
+  },
+  {
+   "id": "grind-1225-4",
+   "after": "grind-1225-3",
+   "who": "Gene_usdt",
+   "text": "it does get a rest, by the way. so do you, if tonight allows it. beans keep.",
+   "picture": "https://officenoun.xyz/punched/grind-4.jpg",
+   "alt": "The grinder standing still next to a few beans, and a whole Noun with a pillow for a head, asleep. It says: it gets a rest, too. The beans aren't going anywhere.",
+   "leave_out": [
+    "1663731480856502273"
+   ]
+  },
+  {
+   "id": "grind-1225-5",
+   "after": "grind-1225-4",
+   "who": "Gene_usdt",
+   "text": "whatever you're working on, we hope it comes out well.\n\nmerry christmas, gene. what's left of it.",
+   "picture": "https://officenoun.xyz/punched/grind-5.jpg",
+   "alt": "A big white cup of coffee, steaming, and a whole Noun with a coffee bean for a head. It says: hope it comes out well. Whatever it is.",
+   "leave_out": [
+    "1663731480856502273"
+   ]
+  },
+  {
    "id": "funday-1-1225",
    "to": "2136698851931369624",
    "who": "mhoydich",
