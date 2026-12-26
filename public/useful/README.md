@@ -1,8 +1,8 @@
 # the useful drawer
 
-Ten local tools. Open `/useful/` on a static server. Plain HTML, CSS and JavaScript modules, no build step, runtime packages, uploads or third-party requests. Original drawer, code and typography layout: CC0. Local Jost font uses its existing repository license.
+Ten local tools. Open `/useful/` on a static server. Astra wrote the tools and their tests. The drawer was redrawn after: it's open when you get there, and each tool is an object lying in it. Plain HTML, CSS and JavaScript modules, no build step, runtime packages, uploads or third-party requests. Original drawer, code and typography layout: CC0. Local Jost font uses its existing repository license.
 
-The drawer opens with CSS perspective. The plain list and all native controls work by keyboard. Hashes choose tools, never store entered text. After the first successful visit on HTTPS or localhost, the scoped service worker caches this page and its local assets for offline reloads. The one-line task uses guarded localStorage; everything else is memory only. Browser storage can be cleared or evicted.
+Every tool is a plain link, and all native controls work by keyboard. Hashes choose tools, never store entered text. After the first successful visit on HTTPS or localhost, the scoped service worker caches this page and its local assets for offline reloads. The one-line task uses guarded localStorage; everything else is memory only. Browser storage can be cleared or evicted.
 
 Bill amounts are decimal amounts converted to integer cents. Integer shares use largest remainders, with ties in list order. Tip is an amount, not a percentage. The timer uses a wall-clock deadline so sleeping tabs catch up when resumed; it makes no notification or sound. Changing the system clock affects it. Time comparisons use an explicit UTC date and 15-minute slider, with Intl providing local dates and daylight saving rules. Mint marks 09:00–16:59, not a promise about someone's working hours.
 
