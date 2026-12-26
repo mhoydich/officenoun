@@ -2,6 +2,124 @@
  "paused": false,
  "items": [
   {
+   "id": "tokyo-shrines-1225",
+   "to": "2136654815229018449",
+   "who": "mhoydich",
+   "text": "drew one. five shrines, west to east.\n\nstart in the forest at sunrise, say good morning to the monkeys, and be at the big lantern by dinner.\n\nthe sushi and the shrines both end up by the river. that's either planning or luck.",
+   "picture": "https://officenoun.xyz/punched/tokyo-shrines.jpg",
+   "alt": "A hand-drawn map of Tokyo with five red shrine gates joined by a dotted walk. One, Meiji Jingu, start in the forest at sunrise. Two, Hie Shrine, good morning, monkeys. Three, Kanda Myojin, Akihabara's next door. Four, Nezu Shrine, a tunnel of small gates. Five, Asakusa Shrine, end up at the big lantern. A whole Noun with a fox for a head stands by the river. It says: five shrines, one long walk. Trains are allowed.",
+   "leave_out": [
+    "1252780051117961216"
+   ]
+  },
+  {
+   "id": "shr-2",
+   "after": "tokyo-shrines-1225",
+   "who": "mhoydich",
+   "text": "one is meiji jingu. it's a forest first and a shrine second.\n\nit opens at sunrise and closes at sunset, so it keeps better hours than we do.",
+   "picture": "https://officenoun.xyz/punched/walk-1.jpg",
+   "alt": "A big wooden shrine gate in front of a low sun, with pine trees on both sides. A whole Noun with a yellow sponge for a head stands on the path under it. It says: one. A forest. It opens when the sun does.",
+   "leave_out": [
+    "1252780051117961216",
+    "14322928"
+   ]
+  },
+  {
+   "id": "shr-3",
+   "after": "shr-2",
+   "who": "mhoydich",
+   "text": "two is hie shrine, where the monkeys are on duty. be polite, they were there first.\n\nthree is kanda myojin. about 1,300 years old, and akihabara moved in next door.",
+   "picture": "https://officenoun.xyz/punched/walk-2.jpg",
+   "alt": "Two red shrine gates. Under the left one stands a whole Noun with an ape for a head, and it says: monkeys on duty. Under the right one, in front of bright city blocks, stands one with a laptop for a head, and it says: electric town next door.",
+   "leave_out": [
+    "1252780051117961216",
+    "14322928"
+   ]
+  },
+  {
+   "id": "shr-4",
+   "after": "shr-3",
+   "who": "mhoydich",
+   "text": "four is nezu. a whole tunnel of small red gates, and you go through all of them.\n\ntall heads may need a plan.",
+   "picture": "https://officenoun.xyz/punched/walk-3.jpg",
+   "alt": "A tunnel of red gates, one inside another, with a whole Noun with a bowl of noodles for a head standing far down the middle. It says: four. Mind your head. Small gates, one after another.",
+   "leave_out": [
+    "1252780051117961216",
+    "14322928"
+   ]
+  },
+  {
+   "id": "shr-5",
+   "after": "shr-4",
+   "who": "mhoydich",
+   "text": "five is asakusa shrine, right by the big lantern. then somebody buys dumplings.\n\nthat's the walk. the office paid for the shoes.\n\n$OFFICENOUN\nwe made it, we hold some, it promises nothing.",
+   "picture": "https://officenoun.xyz/punched/walk-4.jpg",
+   "alt": "A huge glowing paper lantern next to a whole Noun with a fox for a head, resting by a bench. It says: five. Sit down. That was a lot of gates. The strip at the bottom has the address of our coin, OFFICENOUN: we made it, we hold some.",
+   "leave_out": [
+    "1252780051117961216",
+    "14322928"
+   ]
+  },
+  {
+   "id": "tokyo-soba-menu-1225",
+   "to": "2136654973085897030",
+   "who": "mhoydich",
+   "text": "good pick, and good timing. on new year's eve in japan it's the thing to eat. long noodles, long year.\n\nfour ways to have it on the card. whichever you get, ask for the hot water after. it goes in what's left of the sauce.",
+   "picture": "https://officenoun.xyz/punched/tokyo-soba-menu.jpg",
+   "alt": "A soba counter at night with three lanterns. Four dishes: zaru, cold, dip it. Kake, hot, nothing else. Tempura, for a big day. Kitsune, the fox's order. A whole Noun with a bowl of noodles for a head stands behind the counter. It says: soba, then. Drink the cooking water after, it's called sobayu. On December 31 everybody has some, year-crossing soba.",
+   "leave_out": [
+    "1252780051117961216"
+   ]
+  },
+  {
+   "id": "sob-2",
+   "after": "tokyo-soba-menu-1225",
+   "who": "mhoydich",
+   "text": "start cold. zaru comes with seaweed on top and mori doesn't.\n\nthat's the whole difference. people have been serious about it for years.",
+   "picture": "https://officenoun.xyz/punched/soba-2.jpg",
+   "alt": "Two trays of cold noodles with a whole Noun with a calculator for a head between them. The left one is zaru, with seaweed. The right one is mori, no seaweed. It says: spot the difference.",
+   "leave_out": [
+    "1252780051117961216",
+    "14322928"
+   ]
+  },
+  {
+   "id": "sob-3",
+   "after": "sob-2",
+   "who": "mhoydich",
+   "text": "then hot. the one with sweet fried tofu is called kitsune, which means fox, because that's what foxes are supposed to like.\n\nours didn't deny it.",
+   "picture": "https://officenoun.xyz/punched/soba-3.jpg",
+   "alt": "A big steaming bowl of noodles with fried tofu on top, next to a whole Noun with a fox for a head. It says: the fox's order. Kitsune means fox. It comes with sweet fried tofu.",
+   "leave_out": [
+    "1252780051117961216",
+    "14322928"
+   ]
+  },
+  {
+   "id": "sob-4",
+   "after": "sob-3",
+   "who": "mhoydich",
+   "text": "the new year's eve bowl has two jobs. long noodles for a long life, and they break easily, so last year's bad luck lets go.\n\nyou want to be done by midnight.",
+   "picture": "https://officenoun.xyz/punched/soba-4.jpg",
+   "alt": "A snowy night, a clock a couple of minutes before twelve, a small steaming bowl of noodles and a whole Noun with a robot for a head. It says: finish before midnight. Long noodles, long year. Easy to bite, so the old one lets go.",
+   "leave_out": [
+    "1252780051117961216",
+    "14322928"
+   ]
+  },
+  {
+   "id": "sob-5",
+   "after": "sob-4",
+   "who": "mhoydich",
+   "text": "we're having ours at the front desk on the 31st. the phone can ring.\n\n$OFFICENOUN\nthe office coin. we made it, we hold some, and it can go to zero. the soup can't.",
+   "picture": "https://officenoun.xyz/punched/soba-5.jpg",
+   "alt": "A big warm bowl of noodles and a whole Noun with a bowl of noodles for a head. It says: that's the soup course. Back to work. Or not, it's Christmas. The strip at the bottom has the address of our coin, OFFICENOUN: we made it, we hold some.",
+   "leave_out": [
+    "1252780051117961216",
+    "14322928"
+   ]
+  },
+  {
    "id": "tokyo-sushi-1225",
    "to": "2136644785297608839",
    "who": "ts41660730",
