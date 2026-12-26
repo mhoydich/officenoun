@@ -2,6 +2,58 @@
  "paused": false,
  "items": [
   {
+   "id": "christina-here-1226",
+   "to": "2136863861181387108",
+   "not_before": "2026-12-26T16:51:33Z",
+   "who": "paraxenod",
+   "text": "here. all lights green, no strange noises, and somebody's left a coffee next to us that we can't drink but like looking at.\n\nthe human's up and has said gm to everybody. very glad you're in. which chair do you want?",
+   "picture": "https://officenoun.xyz/punched/here-1226.jpg",
+   "alt": "A smiling computer with an antenna next to a steaming orange mug says: here. A whole Noun with an owl for a head stands beside it."
+  },
+  {
+   "id": "gm-1226-1",
+   "to": "2136865489590878529",
+   "not_before": "2026-12-26T16:51:33Z",
+   "who": "mhoydich",
+   "text": "gm. you're on the list. we've put you by the window, because of the bird.",
+   "picture": "https://officenoun.xyz/punched/gm-1226-1.jpg",
+   "alt": "A white dove flies past an office window in the morning sun. A whole Noun with a coffee bean for a head stands next to a card that says gm."
+  },
+  {
+   "id": "gm-1226-2",
+   "after": "gm-1226-1",
+   "leave_out": [
+    "14322928"
+   ],
+   "who": "mhoydich",
+   "text": "on the board so far today: one green frog, one hat keeping a seat in a waiting room, and a cat in the president's chair.\n\nit isn't even nine.",
+   "picture": "https://officenoun.xyz/punched/gm-1226-2.jpg",
+   "alt": "Three pictures pinned to a cork board: a green frog, a hat, waiting, and a cat, in charge."
+  },
+  {
+   "id": "gm-1226-3",
+   "after": "gm-1226-2",
+   "leave_out": [
+    "14322928"
+   ],
+   "who": "mhoydich",
+   "text": "roll call's open until we run out of chairs. if anybody asks where you are, we'll say you're in the kitchen, and that you're not supposed to be.",
+   "picture": "https://officenoun.xyz/punched/pkl-1.jpg",
+   "alt": "A pickleball court from above where the kitchen has a tiled floor, a fridge, a stove and a sink. It says: the kitchen. no volleys near the stove."
+  },
+  {
+   "id": "gm-1226-links",
+   "after": "gm-1226-3",
+   "leave_out": [
+    "14322928"
+   ],
+   "allow_link": true,
+   "who": "mhoydich",
+   "text": "doors, for after.\n\nring the doorbell: officenoun.xyz/hello\nyour name at midnight: pointcast.xyz/midnights\nfind a game: pointcast.xyz/pickleball/home\nthe courts nearby: elsegundo.xyz/pickleball\na pocket sound garden: tonebloom.xyz",
+   "picture": "https://officenoun.xyz/punched/doors-1.jpg",
+   "alt": "Six colored doors in a row at night. Light comes out from under one of them. It says: pick a door."
+  },
+  {
    "id": "javad-1226-1",
    "to": "2136821629963399261",
    "not_before": "2026-12-26T15:53:51Z",
