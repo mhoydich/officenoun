@@ -1,4 +1,7 @@
-import {seconds,draw,sound,load} from './scene.js';
+import {seconds,draw as paint,sound,load,sign} from './scene.js';
+const floor=document.querySelector('#floor'),line=document.querySelector('#line');
+let shown='';
+function draw(c,t){paint(c,t);if(c!==ctx)return;const [a,b]=sign(t);if(a!==shown){shown=a;floor.textContent=a;line.textContent=b;}}
 const canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d'),status=document.querySelector('#status');
 const audioButton=document.querySelector('#sound'),pauseButton=document.querySelector('#pause'),stillButton=document.querySelector('#still');
 const preference=matchMedia('(prefers-reduced-motion: reduce)');

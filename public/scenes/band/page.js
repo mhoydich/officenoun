@@ -1,10 +1,11 @@
-import {seconds,draw,sound,load} from './scene.js';
+import {seconds,draw,sound,load,sign} from './scene.js';
 const canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d'),play=document.querySelector('#play'),still=document.querySelector('#still'),status=document.querySelector('#status');
 const ready=load();window.scene={seconds,draw,sound,ready};
 let audio,buffer,source,gain,worker,playing=false,offset=0,epoch=0,frame=0,quiet=matchMedia('(prefers-reduced-motion: reduce)').matches;
 still.setAttribute('aria-pressed',String(quiet));
 const time=()=>playing?(offset+audio.currentTime-epoch)%seconds:offset;
-function paint(){draw(ctx,quiet?0:time());if(playing&&!quiet)frame=requestAnimationFrame(paint);}
+const line=document.querySelector('#line');
+function paint(){const at=quiet?0:time();draw(ctx,at);if(line.textContent!==sign(at))line.textContent=sign(at);if(playing&&!quiet)frame=requestAnimationFrame(paint);}
 function prepare(){return new Promise((resolve,reject)=>{worker=new Worker('./worker.js',{type:'module'});worker.onmessage=({data})=>{worker.terminate();worker=null;if(data.error)return reject(new Error(data.error));buffer=audio.createBuffer(2,data.left.length,audio.sampleRate);buffer.copyToChannel(data.left,0);buffer.copyToChannel(data.right,1);resolve();};worker.onerror=()=>{worker.terminate();worker=null;reject(new Error('sound preparation failed'));};worker.postMessage(audio.sampleRate);});}
 play.addEventListener('click',async()=>{
  play.disabled=true;
