@@ -4,34 +4,33 @@ import {seconds,state,tree,segment} from './model.js';
 export {seconds};
 export function draw(t){return window.piece.draw(t);}
 export function paint(ctx,t){t=wrap(t,seconds);ctx.save();
- const s=state(t);rect(ctx,0,0,1080,1080,C.cream);
- rect(ctx,50,48,980,860,C.navy);rect(ctx,68,66,944,824,C.deep);
- text(ctx,'17',92,135,56,C.sun,700);text(ctx,'a shared surface',720,124,24,C.cream);
- // A desk seen straight on; two equal systems, one continuous tabletop.
- circle(ctx,299,418,225,C.navy);rect(ctx,526,232,442,474,C.navy);
- text(ctx,'I. grow',120,203,21,C.mint);text(ctx,'II. calculate',566,203,21,C.violet);
- // Spreadsheet coordinates bend into a botanical field as the plant squares itself.
- for(let row=0;row<10;row++)for(let col=0;col<8;col++){
-  const x=555+col*48,y=262+row*40,phase=row*.7+col*.8;
-  const dx=s.learn*Math.sin(phase)*18,dy=s.learn*Math.cos(phase)*16;
-  ctx.save();ctx.translate(x+dx,y+dy);ctx.rotate(s.learn*Math.sin(phase)*.5);
-  ctx.strokeStyle=C.blue;ctx.lineWidth=1;ctx.strokeRect(-17,-14,37,30);
-  if(s.learn>.01){ctx.fillStyle=(row+col)%3?C.mint:C.sun;ctx.beginPath();ctx.ellipse(0,0,3+12*s.learn,2+5*s.learn,-.6,0,Math.PI*2);ctx.fill();}
-  ctx.globalAlpha=1-s.learn;text(ctx,String((row+1)*(col+1)).padStart(2,'0'),-10,6,14,C.cream);ctx.restore();
+ const s=state(t);rect(ctx,0,0,1080,1080,C.deep);
+ // Two large silhouettes share one quiet desk. No editorial labels.
+ rect(ctx,548,115,476,761,C.blue);rect(ctx,534,101,476,761,C.cream);
+ for(let row=0;row<7;row++)for(let col=0;col<5;col++){
+  const x=571+col*88,y=168+row*100;
+  line(ctx,[[550,y+30],[992,y+30]],C.blue,1);
+  if(row===0)line(ctx,[[x-20,117],[x-20,846]],C.blue,1);
+  const h=s.bloom*(30+8*Math.sin(row+col));
+  // The figures remain legible: their ascenders become stems.
+  line(ctx,[[x+12,y-19],[x+12,y-19-h]],C.blue,3);
+  if(h>0){ctx.save();ctx.translate(x+12,y-19-h);ctx.fillStyle=C.mint;
+   for(const side of [-1,1]){ctx.beginPath();ctx.ellipse(side*9*s.bloom,-2,12*s.bloom,5*s.bloom,side*.55,0,Math.PI*2);ctx.fill();}ctx.restore();}
+  text(ctx,String((row+1)*(col+1)).padStart(2,'0'),x,y,28,C.navy,700);
  }
- // All F segments retain their turtle parent; each gradually acquires grid coordinates.
- for(const b of tree){const p=segment(b,s);if(p.amount<=0)continue;const end=p.to.map((v,i)=>mix(p.from[i],v,p.amount));line(ctx,[p.from,end],b.depth>1?C.mint:C.sun,Math.max(1.4,5-b.depth));
-  if(b.depth>=3&&b.index%3===0){ctx.save();ctx.translate(...end);ctx.rotate(-.6*(1-s.learn));ctx.fillStyle=b.index%2?C.mint:C.violet;ctx.beginPath();ctx.ellipse(0,0,7*p.amount,3*p.amount,0,0,7);ctx.fill();ctx.restore();}
- }
- // The midpoint surprise: formulas cross the gutter and bloom into shared cells.
- for(let i=0;i<9;i++){const x=400+i*29,y=380+Math.sin(i*.7)*68;ctx.globalAlpha=s.bloom;circle(ctx,x,y,12,C.coral);text(ctx,i%2?'F':'=',x-6,y+6,17,C.cream,700);}ctx.globalAlpha=1;
- rect(ctx,239,710,122,91,C.coral);rect(ctx,227,703,146,17,C.sun);
- for(let i=0;i<5;i++)line(ctx,[[256+i*20,731],[262+i*17,783]],C.pink,3);
- rect(ctx,86,806,908,22,C.cream);rect(ctx,112,828,26,62,C.blue);rect(ctx,940,828,26,62,C.blue);
- text(ctx,s.bloom>.8?'= room for another leaf':'F [ + F ] F [ − F ] F',490,766,25,C.cream);
- // Whole Day 17 Noun on its own uncrowded floor, never under furniture.
- noun(ctx,17,65,916,128);text(ctx,'same desk, new habits',238,980,33,C.navy,700);
- for(let i=0;i<18;i++)rect(ctx,744+i*13,977,6,6,i+.5<s.growth*18?C.coral:C.blue);
+ // The grammar becomes Manhattan paths, not merely snapped diagonal branches.
+ ctx.save();ctx.translate(-151,-246);ctx.scale(1.52,1.48);
+ for(const b of tree){const p=segment(b,{...s,growth:.78+.22*s.growth});if(p.amount<=0)continue;
+  const end=p.to.map((v,i)=>mix(p.from[i],v,p.amount));
+  const elbow=[mix((p.from[0]+end[0])/2,end[0],s.learn),mix((p.from[1]+end[1])/2,p.from[1],s.learn)];
+  line(ctx,[p.from,elbow,end],b.depth>1?C.mint:C.sun,Math.max(1.6,5-b.depth));
+  if(b.depth>=3&&b.index%5===0){ctx.save();ctx.translate(...end);ctx.rotate(-.6*(1-s.learn));
+   rect(ctx,-5,-3,10*p.amount,6*p.amount,b.index%2?C.mint:C.violet);ctx.restore();}
+ }ctx.restore();
+ rect(ctx,228,807,153,108,C.coral);rect(ctx,216,799,177,20,C.sun);
+ for(let i=0;i<5;i++)line(ctx,[[247+i*24,835],[253+i*21,895]],C.pink,4);
+ rect(ctx,34,920,1012,20,C.cream);rect(ctx,68,940,24,140,C.blue);rect(ctx,988,940,24,140,C.blue);
+ noun(ctx,17,470,946,128);
  ctx.restore();
 }
-if(typeof document!=='undefined')mount(seconds,paint,11);
+if(typeof document!=='undefined')mount(seconds,paint,12);

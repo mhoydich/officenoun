@@ -15,7 +15,7 @@ for(const [model,draw] of [[desk,drawDesk],[typewriter,drawTypewriter],[thermost
   assert.ok(model.seconds>=12&&model.seconds<=20);
   assert.deepEqual(model.state(0),model.state(model.seconds));
   assert.deepEqual(render(0),render(model.seconds));
-  for(const t of [0,2.375,8,13.8,17,model.seconds-.001]){const before=render(t);render(7.31);assert.deepEqual(render(t),before);}
+  for(const t of [-1e-15,-2.375,0,2.375,8,13.8,17,model.seconds-.001]){const before=render(t);render(7.31);assert.deepEqual(render(t),before);}
   for(let i=0;i<model.seconds*8;i++)render(i/8);
   assert.throws(()=>model.state(NaN),TypeError);
  });
@@ -32,11 +32,21 @@ test('typewriter: complete source grid, exactly one wrong character, return and 
  const grid=globalThis.OfficeNoun.forDay(typewriter.nounDay).grid;
  assert.equal(typewriter.glyphs.length,grid.flat().filter(Boolean).length);
  for(const g of typewriter.glyphs)assert.equal(g.color,grid[g.y][g.x]);
- let previous=0;for(let t=0;t<11.4;t+=.01){const count=typewriter.state(t).count;assert.ok(count>=previous&&count-previous<=1);previous=count;}
+ let previous=0;for(let t=0;t<11.4;t+=.01){const count=typewriter.state(t).count;assert.ok(count>=previous&&count-previous<=2);previous=count;}
  assert.equal(typewriter.state(12).count,typewriter.glyphs.length);
  assert.equal(typewriter.state(13.5).wrong,true);
- assert.deepEqual(typewriter.state(13.5).cursor,{x:typewriter.glyphs[typewriter.mistake].x,y:typewriter.glyphs[typewriter.mistake].y});
- assert.equal(typewriter.state(14).wrong,false);assert.equal(typewriter.state(16).stamp,1);
+ assert.equal(typewriter.state(13.5).cursor.x,typewriter.glyphs[typewriter.mistake].x);
+ assert.equal(typewriter.state(13.5).cursor.y,typewriter.glyphs[typewriter.mistake].y);
+ assert.equal(typewriter.state(14).paint,1);assert.equal(typewriter.state(14).corrected,false);
+ assert.equal(typewriter.state(14.3).wrong,false);assert.equal(typewriter.state(14.3).corrected,true);
+ assert.equal(typewriter.state(13).paint,0);
+ assert.ok(typewriter.state(13.5).paint>0&&typewriter.state(13.5).paint<1);
+ const frames=Array.from({length:1200},(_,i)=>typewriter.state(i/100));
+ assert.ok(frames.some(s=>s.returning));
+ assert.ok(Math.max(...frames.map(s=>s.carriage))-Math.min(...frames.map(s=>s.carriage))>80);
+ assert.ok(typewriter.state(12).feed>40);
+ near(typewriter.state(19.999).carriage,typewriter.state(0).carriage,1e-6);
+ near(typewriter.state(19.999).feed,typewriter.state(0).feed,1e-6);
  assert.equal(typewriter.state(20).count,0);assert.equal(typewriter.state(19.999).fade<1e-8,true);
 });
 test('thermostat: exact periodic boundary and delayed differential equation',()=>{
@@ -59,4 +69,27 @@ test('distinct complete Nouns, local-only pages, still controls and noindex',()=
  }
  const common=readFileSync(new URL('../public/genuary/17/studio.js',import.meta.url),'utf8');
  assert.match(common,/prefers-reduced-motion/);assert.match(common,/window.piece=\{seconds,draw\}/);
+});
+
+test('art direction: exact lowercase captions, readable type, no memory preview',()=>{
+ const captions={17:"they've shared a desk since march. it's starting to show.",20:'he did it from memory. he got one wrong, and fixed it.',22:"it's 70 degrees, probably."};
+ for(const [day,draw] of [[17,drawDesk],[20,drawTypewriter],[22,drawThermostat]]){
+  const html=readFileSync(new URL(`../public/genuary/${day}/index.html`,import.meta.url),'utf8');
+  assert.equal(html.match(/<footer><p>(.*?)<\/p>/)[1],captions[day]);
+  for(const t of [0,4,10,13.5,14,16,19.9]){
+   const {ctx,ops}=recording();draw(ctx,t);
+   for(const [key,font] of ops.filter(op=>op[0]==='font'))assert.ok(Number(font.match(/(\d+)px/)[1])>=26,font);
+  }
+ }
+ const {ctx,ops}=recording();drawTypewriter(ctx,0);
+ assert.equal(ops.filter(op=>op[0]==='fillText').length,0,'blank sheet before the first keystroke');
+ for(const t of [11.5,13.5,14.1,16]){
+  const s=typewriter.state(t),paperX=180+s.carriage,paperY=73-s.feed;
+  for(const g of typewriter.glyphs){
+   const x=paperX+74+(g.x-5)*26,y=paperY+70+(g.y-6)*26;
+   assert.ok(x>paperX&&x+30<paperX+720);
+   assert.ok(y-30>paperY&&y+6<paperY+770);
+   assert.ok(x>24&&x+30<1056&&y>24&&y+6<800,'whole portrait clears the machine and frame');
+  }
+ }
 });

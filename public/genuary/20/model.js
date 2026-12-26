@@ -1,17 +1,26 @@
-// Original memory transcription, CC0. The source is the entire Office Noun grid.
-import {wrap,ease} from '../17/studio.js';
-export const seconds=20;
-export const nounDay=20;
+// CC0. Every occupied cell of the complete Noun becomes one colored character.
+import {wrap,ease,mix} from '../17/studio.js';
+export const seconds=20,nounDay=20;
 const grid=globalThis.OfficeNoun.forDay(nounDay).grid;
 const colors=[...new Set(grid.flat().filter(Boolean))];
 export const glyphs=grid.flatMap((row,y)=>row.flatMap((color,x)=>color?[{x,y,color,char:['#','+','o','x',':','=','*'][colors.indexOf(color)%7]}]:[]));
-export const mistake=Math.floor(glyphs.length*.61);
-export function state(time){const t=wrap(time,seconds),count=Math.min(glyphs.length,Math.floor(Math.max(0,t-.6)/10.8*glyphs.length));
- const end=glyphs[glyphs.length-1],bad=glyphs[mistake];
- let cursor=glyphs[Math.min(count,glyphs.length-1)];
- if(t>=11.4&&t<13){const k=ease((t-11.4)/1.6);cursor={x:end.x+(bad.x-end.x)*k,y:end.y+(bad.y-end.y)*k};}
- if(t>=13&&t<14.3)cursor=bad;
- if(t>=14.3){const k=ease((t-14.3)/1.2);cursor={x:bad.x+(31-bad.x)*k,y:bad.y+(31-bad.y)*k};}
- const fade=1-ease((t-18)/2);
- return {t,count,cursor:{x:cursor.x,y:cursor.y},wrong:count>mistake&&t<13.8,corrected:t>=13.8,fade,stamp:ease((t-15.2)/.8)*fade,stroke:Math.sin((Math.max(0,t-.6)/10.8*glyphs.length)%1*Math.PI)};
+// A bright erroneous question mark in the screen, away from the silhouette edge.
+export const mistake=glyphs.findIndex(g=>g.x===16&&g.y===12);
+export const rows=[...new Set(glyphs.map(g=>g.y))];
+export const rowDuration=10.8/rows.length,returnDuration=.115;
+export function state(time){
+ const t=wrap(time,seconds),progress=Math.max(0,t-.6)/rowDuration;
+ const rowIndex=Math.min(rows.length-1,Math.floor(progress)),row=rows[rowIndex];
+ const current=glyphs.filter(g=>g.y===row),prior=glyphs.findIndex(g=>g.y===row);
+ const phase=Math.min(1,(progress-rowIndex)*rowDuration/(rowDuration-returnDuration));
+ const complete=t>=11.4,count=complete?glyphs.length:prior+Math.min(current.length,Math.floor(phase*current.length));
+ const returning=!complete&&phase>=1;
+ const last=current.at(-1),next=glyphs.find(g=>g.y===row+1)||last;
+ let cursor=returning?{x:mix(last.x,next.x,ease(((progress-rowIndex)*rowDuration-(rowDuration-returnDuration))/returnDuration)),y:row}:glyphs[Math.min(count,glyphs.length-1)];
+ const bad=glyphs[mistake],end=glyphs.at(-1);
+ if(complete){const k=ease((t-11.8)/1.2);cursor={x:mix(end.x,bad.x,k),y:mix(end.y,bad.y,k)};}
+ const reset=ease((t-18)/2),feed=(rowIndex+ease(((progress-rowIndex)*rowDuration-(rowDuration-returnDuration))/returnDuration))*1.7;
+ return {t,count,cursor,returning,carriage:mix((16-cursor.x)*5,55,reset),feed:Math.min(44.2,feed)*(1-reset),
+  wrong:count>mistake&&t<14.3,paint:ease((t-13.2)/.7),corrected:t>=14.3,
+  fade:1-reset,stroke:!complete&&!returning&&t>.6?Math.sin((phase*current.length%1)*Math.PI):t>=14.2&&t<14.4?Math.sin((t-14.2)/.2*Math.PI):0};
 }

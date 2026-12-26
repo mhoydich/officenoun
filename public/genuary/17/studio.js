@@ -2,14 +2,14 @@
 import '../../office-traits.js';
 import '../../office-noun.js';
 export const C = {navy:'#13204d',deep:'#0b1533',cream:'#ffeecb',sun:'#ffb81f',coral:'#ff5f3f',mint:'#79d3bd',blue:'#33488f',pink:'#ff9fb0',violet:'#b79bff'};
-export const wrap = (t,seconds) => {if (!Number.isFinite(t)) throw new TypeError('Time must be finite'); return ((t % seconds) + seconds) % seconds;};
+export const wrap = (t,seconds) => {if (!Number.isFinite(t)) throw new TypeError('Time must be finite'); const phase=t%seconds; const normalized=phase<0?phase+seconds:phase; return normalized===0||normalized===seconds?0:normalized;};
 export const ease = x => {x=Math.max(0,Math.min(1,x));return x*x*x*(x*(x*6-15)+10);};
 export const mix = (a,b,k) => a+(b-a)*k;
 export const bump = (t,a,b,c,d) => ease((t-a)/(b-a))*(1-ease((t-c)/(d-c)));
 export function rect(ctx,x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(x,y,w,h);}
 export function circle(ctx,x,y,r,c){ctx.fillStyle=c;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();}
 export function line(ctx,points,c,width=2){ctx.strokeStyle=c;ctx.lineWidth=width;ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.stroke();}
-export function text(ctx,s,x,y,size=20,c=C.navy,weight=500){ctx.fillStyle=c;ctx.font=`${weight} ${size}px Jost`;ctx.fillText(s,x,y);}
+export function text(ctx,s,x,y,size=26,c=C.navy,weight=500){ctx.fillStyle=c;ctx.font=`${weight} ${size}px Jost`;ctx.fillText(s,x,y);}
 export function noun(ctx,day,x,y,size){const g=globalThis.OfficeNoun.forDay(day).grid;g.forEach((row,j)=>row.forEach((c,i)=>{if(c)rect(ctx,x+i*size/32,y+j*size/32,size/32,size/32,c);}));}
 export async function mount(seconds,paint,stillTime){
   const canvas=document.querySelector('#art'),ctx=canvas.getContext('2d');
