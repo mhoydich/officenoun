@@ -1,6 +1,8 @@
 import { HOUSE, FILMED, ROOM, MAX, clean, tooPrivate, coiny, link, host, make, words, read, panels, storyboard } from "./commercials.js";
 const $ = (i) => document.getElementById(i), D = window.OfficeStaffData, API = "https://pointcast.xyz/api/loom", el = (t, s, c) => { const e = document.createElement(t); if (s != null) e.textContent = s; if (c) e.className = c; return e; };
-const box = { get() { try { return JSON.parse(localStorage.getItem("commercials.mine")) || []; } catch { return []; } }, set(v) { try { localStorage.setItem("commercials.mine", JSON.stringify(v.slice(-20))); } catch { /* private window */ } } };
+/* the token is the only way to take a post down, so it's kept in memory too if the browser won't save it */
+let held = null, kept = true;
+const box = { get() { if (held) return held; try { const v = JSON.parse(localStorage.getItem("commercials.mine")); held = Array.isArray(v) ? v.filter((m) => m && m.id && m.token) : []; } catch { held = []; } return held; }, set(v) { held = v; try { localStorage.setItem("commercials.mine", JSON.stringify(v.slice(-200))); kept = true; } catch { kept = false; } } };
 let wall = [], busy = false;
 const ids = ["what", "does", "link", "who"], form = () => Object.fromEntries(ids.map((i) => [i, $(i).value]));
 /* until you type, the preview's about the stapler */
@@ -36,7 +38,7 @@ function pin() {
   $("count").textContent = wall.length ? "newest first. ours are at the bottom." : "nobody's sent one yet. these three are ours.";
 }
 
-async function post(b) { const r = await fetch(API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(b) }), j = await r.json().catch(() => ({})); if (!r.ok || j.ok === false) throw new Error(j.error === "rate_limited" ? `that's a lot at once. try again in ${Number(j.retryAfterSec) || 60} seconds.` : "it didn't go. try again in a minute."); return j; }
+async function post(b) { const r = await fetch(API, { method: "POST", signal: AbortSignal.timeout ? AbortSignal.timeout(20000) : undefined, headers: { "Content-Type": "application/json" }, body: JSON.stringify(b) }).catch(() => { throw new Error("we didn't hear back. it might've worked anyway, so look at the wall before you try again."); }), j = await r.json().catch(() => ({})); if (!r.ok || j.ok === false) throw new Error(j.error === "rate_limited" ? `that's a lot at once. try again in ${Number(j.retryAfterSec) || 60} seconds.` : "it didn't go. try again in a minute."); return j; }
 const no = (id, t) => { $("told").textContent = t; $(id).focus(); };
 $("f").addEventListener("submit", async (e) => {
   e.preventDefault(); if (busy) return; const f = form(), a = make(f);
@@ -50,7 +52,7 @@ $("f").addEventListener("submit", async (e) => {
   if (wall.some((w) => (w.what + "\n" + w.does).toLowerCase() === (a.what + "\n" + a.does).toLowerCase())) return no("what", "that one's already on the wall.");
   if ($("fax").value) { $("told").textContent = "it's in. we'll get to it."; return; }
   busy = true; $("send").disabled = true; $("told").textContent = "sending.";
-  try { const j = await post({ to: ROOM, from: { name: "a visitor", kind: "human" }, kind: "note", body: words(a) }); box.set([...box.get(), { id: j.message.id, addr: j.address, token: j.editToken }]); wall.unshift({ id: j.message.id, ...a }); for (const i of ids) $(i).value = ""; preview(); pin(); $("told").textContent = "it's on the wall. we'll get to it."; } catch (x) { $("told").textContent = x.message; } busy = false; $("send").disabled = false;
+  try { const j = await post({ to: ROOM, from: { name: "a visitor", kind: "human" }, kind: "note", body: words(a) }); box.set([...box.get(), { id: j.message.id, addr: j.address, token: j.editToken }]); wall.unshift({ id: j.message.id, ...a }); for (const i of ids) $(i).value = ""; preview(); pin(); $("told").textContent = "it's on the wall. we'll get to it." + (kept ? "" : " this browser won't remember it, so take it down before you close the page if you'll want to."); } catch (x) { $("told").textContent = x.message; } busy = false; $("send").disabled = false;
 });
 for (const i of ids) $(i).maxLength = MAX[i];
 async function pull() { try { const r = await fetch(API + "?to=" + encodeURIComponent(ROOM) + "&since=0"); if (!r.ok) return; const next = read((await r.json()).messages); if (next.map((x) => x.id).join() !== wall.map((x) => x.id).join()) { wall = next; pin(); } } catch { /* the wall can wait */ } }

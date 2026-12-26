@@ -38,4 +38,4 @@ function frame(){const t=time();if(!filming&& !document.hidden)scene?.draw(selec
 // Selecting a different zero-time track also refreshes its duration.
 buttons.forEach(b=>b.addEventListener('click',()=>{lastUI=-1;}));
 update();frame();
-window.addEventListener('pagehide',()=>{stop();worker?.terminate();context?.close();});
+window.addEventListener('pagehide',()=>{request++;offset=time();stop();if(worker){worker.terminate();worker=null;}busy=false;const old=context;context=gain=null;buffer=null;bufferIndex=-1;old?.close();update();});
