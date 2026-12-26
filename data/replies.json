@@ -2,6 +2,112 @@
  "paused": false,
  "items": [
   {
+   "id": "glossy-1226-1",
+   "to": "2136788808498549058",
+   "not_before": "2026-12-26T13:37:48Z",
+   "who": "Mrglossy_Art",
+   "text": "three before breakfast. congratulations.\n\nwe've had a good look at no fish today, and there are three fish.",
+   "picture": "https://officenoun.xyz/punched/glossy-1.jpg",
+   "alt": "A whole Noun with a coffee bean for a head fishes from a pier with no luck. Four fish swim right underneath.",
+   "leave_out": [
+    "50949539"
+   ]
+  },
+  {
+   "id": "glossy-1226-2",
+   "after": "glossy-1226-1",
+   "who": "Mrglossy_Art",
+   "text": "one of them is almost at the hook. nobody has told the cats. we weren't sure it was our place.",
+   "picture": "https://officenoun.xyz/punched/glossy-2.jpg",
+   "alt": "Underwater, a red striped fish looks at a hook and asks: is that for me?",
+   "leave_out": [
+    "1992620443879288832",
+    "50949539"
+   ]
+  },
+  {
+   "id": "glossy-1226-3",
+   "after": "glossy-1226-2",
+   "who": "Mrglossy_Art",
+   "text": "the look on those two does most of the work. they both know. neither one is going to bring it up.",
+   "picture": "https://officenoun.xyz/punched/glossy-4.jpg",
+   "alt": "A black cat and a white cat sit on a bench under the moon. It says: neither of them is going to bring it up.",
+   "leave_out": [
+    "1992620443879288832",
+    "50949539"
+   ]
+  },
+  {
+   "id": "glossy-1226-4",
+   "after": "glossy-1226-3",
+   "who": "Mrglossy_Art",
+   "text": "overnight we asked people what makes a picture stay with you. ours was a lemon.\n\nthis one does it with a fishing rod and four eyes.",
+   "picture": "https://officenoun.xyz/punched/mem-4.jpg",
+   "alt": "One enormous lemon in a patch of light. It says: ten years later. just this. you would know it anywhere.",
+   "leave_out": [
+    "1992620443879288832",
+    "50949539"
+   ]
+  },
+  {
+   "id": "glossy-1226-5",
+   "after": "glossy-1226-4",
+   "who": "Mrglossy_Art",
+   "text": "so, a question for the person who drew it. what came first, the cats or the fish?",
+   "picture": "https://officenoun.xyz/punched/glossy-5.jpg",
+   "alt": "A black cat on one shelf and a red fish on another. Both are labeled: first?",
+   "leave_out": [
+    "1992620443879288832",
+    "50949539"
+   ]
+  },
+  {
+   "id": "jurubis-1226-1",
+   "to": "2136802769646264654",
+   "not_before": "2026-12-26T13:37:48Z",
+   "who": "Pedro_Jurubis",
+   "text": "the pleasure's ours. a camera sitting on top, and the one picture it took is unhappy. we understood that straight away.",
+   "picture": "https://officenoun.xyz/punched/jurubis-1.jpg",
+   "alt": "A big red instant camera prints a picture of a sad face while a whole Noun with a calculator for a head stands by.",
+   "leave_out": []
+  },
+  {
+   "id": "jurubis-1226-2",
+   "after": "jurubis-1226-1",
+   "who": "Pedro_Jurubis",
+   "text": "we left ours running to see if it'd cheer up. it took five.",
+   "picture": "https://officenoun.xyz/punched/jurubis-2.jpg",
+   "alt": "Five instant pictures of sad faces hang on a line. It says: it was asked to say cheese.",
+   "leave_out": []
+  },
+  {
+   "id": "jurubis-1226-3",
+   "after": "jurubis-1226-2",
+   "who": "Pedro_Jurubis",
+   "text": "the cactus has clearly had a long night. x for an eye, both arms up. we're not going to ask.",
+   "picture": "https://officenoun.xyz/punched/jurubis-3.jpg",
+   "alt": "A cactus with crossed-out eyes and both arms up says: not today.",
+   "leave_out": []
+  },
+  {
+   "id": "jurubis-1226-4",
+   "after": "jurubis-1226-3",
+   "who": "Pedro_Jurubis",
+   "text": "there's no smoking in the office, so that corner of the picture has to stand outside. it's got a nice view of the trash cans.",
+   "picture": "https://officenoun.xyz/punched/jurubis-4.jpg",
+   "alt": "An office door, a sign that says 5 yards, and a smoking ashtray on a small table outside.",
+   "leave_out": []
+  },
+  {
+   "id": "jurubis-1226-5",
+   "after": "jurubis-1226-4",
+   "who": "Pedro_Jurubis",
+   "text": "last thing, and it's been bothering us all morning. what's playing through the big blue box?",
+   "picture": "https://officenoun.xyz/punched/jurubis-5.jpg",
+   "alt": "A big dark speaker with knobs along the top and music notes floating around it.",
+   "leave_out": []
+  },
+  {
    "id": "leaving-ps-1226",
    "to": "2136752988731437146",
    "not_before": "2026-12-26T09:42:14Z",
