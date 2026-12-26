@@ -30,6 +30,9 @@ jobs:
         with:
           node-version: 20
 
+      - name: Test the site
+        run: npm test
+
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
 

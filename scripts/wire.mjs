@@ -13,6 +13,20 @@ const DESC = "everything the office says, since december 23, 2026. you don't nee
 
 const esc = (v) => String(v).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
 const https = (v) => typeof v === "string" && /^https:\/\/[^\s"<>]+$/.test(v);
+// Reject unsafe navigation/media before producing any output. Never echo URL contents.
+export function validateWire(list) {
+  for (const [index, entry] of list.entries()) {
+    for (const field of ['link', 'picture', 'film']) {
+      if (field !== 'picture' && entry[field] == null) continue;
+      let valid = false;
+      try {
+        const value = entry[field], url = new URL(value);
+        valid = typeof value === 'string' && /^https:\/\//.test(value) && !/[\s\\]/.test(value) && url.protocol === 'https:' && !!url.hostname && !url.username && !url.password;
+      } catch {}
+      if (!valid) throw new Error(`wire entry ${index}: invalid ${field}`);
+    }
+  }
+}
 export const due = (e, now) => Date.parse(e.at) <= now;
 export const newest = (list) => [...list].sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
 export const when = (at) => new Intl.DateTimeFormat("en-US", { month: "long", day: "numeric", hour: "numeric", minute: "2-digit", timeZone: "America/Los_Angeles" })
@@ -133,6 +147,7 @@ export function wireFeed(list, siteUrl, now = Date.now()) {
 
 export async function buildWire(root, dist, siteUrl, now = Date.now()) {
   const list = JSON.parse(await readFile(path.join(root, "data/wire.json"), "utf8"));
+  validateWire(list);
   const dir = path.join(dist, "wire");
   await mkdir(dir, { recursive: true });
   await writeFile(path.join(dir, "index.html"), wirePage(list, siteUrl, now));

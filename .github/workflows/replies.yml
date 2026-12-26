@@ -39,7 +39,7 @@ jobs:
           case "$MINUTES" in ''|*[!0-9]*) MINUTES=0 ;; esac
           until=$(( $(date +%s) + MINUTES * 60 )); quiet=0
           for i in $(seq 1 400); do
-            said=$(curl -sS -m 90 https://pointcast.xyz/api/x-desk/run | tr -d '\n' || true); echo "$said"
+            said=$(curl -sS -m 90 https://pointcast.xyz/api/x-desk/run | tr -d '\n' || true); echo "reply poll completed"
             case "$said" in *nothing_waiting*) quiet=$((quiet + 1)) ;; *) quiet=0 ;; esac
             if [ "$quiet" -ge 18 ] && [ "$(date +%s)" -ge "$until" ]; then break; fi
             sleep 48

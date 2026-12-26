@@ -352,13 +352,13 @@ let plan = [];
 try {
   const parsed = JSON.parse(await readFile(path.join(root, "data/posts-plan.json"), "utf8"));
   if (!Array.isArray(parsed)) throw new Error("not an array");
-  for (const entry of parsed) {
+  for (const [index, entry] of parsed.entries()) {
     const ok = entry && typeof entry.text === "string" && typeof entry.kind === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(entry.time ?? "");
     if (ok) plan.push(entry);
-    else console.warn(`Skipping bad data/posts-plan.json entry: ${JSON.stringify(entry)}`);
+    else console.warn(`Skipping data/posts-plan.json entry ${index}: invalid time, text or kind`);
   }
 } catch (error) {
-  if (error.code !== "ENOENT") console.warn(`data/posts-plan.json ignored: ${error.message}`);
+  if (error.code !== "ENOENT") console.warn(`data/posts-plan.json ignored: unreadable or invalid input`);
 }
 const planMinutes = (entry) => Number(entry.time.slice(0, 2)) * 60 + Number(entry.time.slice(3));
 plan = plan.map((entry, index) => ({ entry, index })).sort((a, b) => planMinutes(a.entry) - planMinutes(b.entry) || a.index - b.index).map((item) => item.entry);

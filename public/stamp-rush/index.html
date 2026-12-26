@@ -97,6 +97,7 @@ textarea.field{min-height:96px;resize:vertical}
 
  <footer class="foot"><span>Art only, CC0, no cash value. Nouns art from the Nouns DAO, public domain. Office supplies: <a href="../press-type/">press type</a> · <a href="../stamp/">stamp</a> · <a href="../riso/">riso</a> · <a href="../punch-clock/">punch clock</a> · <a href="../label-maker/">label maker</a> · <a href="../triplicate/">triplicate</a> · <a href="../seal/">notary seal</a> · <a href="../adding-machine/">adding machine</a> · <a href="../flowers/">flower stamps</a> · <a href="../stamps/">the stamp app</a> · <a href="../arcade/">the arcade</a></span><span>ON</span></footer>
 </main>
+<script src="/arcade/shell.js"></script>
 <script>
 "use strict";
 (function(){
@@ -176,22 +177,22 @@ setSound(true);
 const GAME="stamp-rush",TITLE="Stamp Rush";
 // game shell: portrait canvas that fits the phone, a loop, a daily seed, best scores, a share card, and signed challenge links
 const GW=720,GH=1080;const cv=$("game"),g=cv.getContext("2d");cv.width=GW;cv.height=GH;
-const TODAY=(()=>{const d=new Date();return d.getFullYear()*1e4+(d.getMonth()+1)*100+d.getDate();})();
-const RIVAL=(()=>{const m=/^#c=(20\d{6})-(\d{1,7})(?:-(.*))?$/.exec(location.hash);if(!m)return null;let n="";try{n=decodeURIComponent(m[3]||"");}catch(e){}return{day:+m[1],score:+m[2],name:n.replace(/\s+/g," ").trim().slice(0,16)||"a friend"};})();
+const TODAY=OfficeArcade.today();
+const RIVAL=OfficeArcade.rival(location.hash);
 const DAY=RIVAL?RIVAL.day:TODAY;
-let running=false,last=0,state="title",score=0,best=0;try{best=+(localStorage.getItem("on-best-"+GAME)||0);$("who").value=localStorage.getItem("on-name")||"";}catch(e){}
+let running=false,state="title",score=0,best=0;best=+OfficeArcade.read("on-best-"+GAME,0);$("who").value=OfficeArcade.read("on-name");
 if(RIVAL){$("rival").hidden=false;$("rival").textContent=RIVAL.name+" scored "+RIVAL.score.toLocaleString()+" on this shift. Same shift, your turn.";$("shift").textContent="Shift of "+String(DAY).replace(/(\d{4})(\d{2})(\d{2})/,"$1.$2.$3");}
 function pt(ev){const r=cv.getBoundingClientRect();return[(ev.clientX-r.left)*GW/r.width,(ev.clientY-r.top)*GH/r.height];}
-function loop(t){if(!running)return;const dt=Math.max(0,Math.min(.05,(t-last)/1000||0));last=t;tick(dt);draw();requestAnimationFrame(loop);}
-function go(){running=true;last=performance.now();requestAnimationFrame(loop);}
+const gameLoop=OfficeArcade.loop(()=>running,tick,draw);
+function go(){running=true;gameLoop.start();}
 function text(s,x,y,size,col,align,font){g.fillStyle=col||"#15130f";g.textAlign=align||"center";g.textBaseline="middle";g.font=(font||"900")+" "+size+'px "Inter Tight",Arial,sans-serif';g.fillText(s,x,y);}
 function mono(s,x,y,size,col,align){g.fillStyle=col||"#15130f";g.textAlign=align||"left";g.textBaseline="middle";g.font='600 '+size+'px "IBM Plex Mono",monospace';g.fillText(s,x,y);}
 let bg=null;function backdrop(col){if(!bg||bg.col!==col){bg=paper(GW,GH,DAY,col);bg.col=col;}g.drawImage(bg,0,0);}
-function finish(extra){state="over";if(score>best){best=score;try{localStorage.setItem("on-best-"+GAME,String(best));}catch(e){}}
+function finish(extra){state="over";if(score>best){best=score;OfficeArcade.write("on-best-"+GAME,best);}
  CARDLINE=extra||"";$("result").textContent=extra||"";$("over").hidden=false;$("final").textContent=score.toLocaleString();$("bestv").textContent=best.toLocaleString();
  if(RIVAL){const d=score-RIVAL.score;$("versus").hidden=false;$("versus").textContent=d>0?"You beat "+RIVAL.name+" by "+d.toLocaleString()+".":d===0?"Dead even with "+RIVAL.name+".":RIVAL.name+" still leads by "+(-d).toLocaleString()+".";$("dare").textContent="Send it back";if(d>0)SFX.chime(.4);}
  SFX.bell(.1);FX.buzz([30,40,30]);}
-function dareLink(){const n=($("who").value||"").replace(/\s+/g," ").trim().slice(0,16);try{localStorage.setItem("on-name",n);}catch(e){}return location.origin+location.pathname+"#c="+DAY+"-"+score+(n?"-"+encodeURIComponent(n):"");}
+function dareLink(){const n=($("who").value||"").replace(/\s+/g," ").trim().slice(0,16);OfficeArcade.write("on-name",n);return location.origin+location.pathname+"#c="+DAY+"-"+score+(n?"-"+encodeURIComponent(n):"");}
 $("dare").addEventListener("click",async()=>{wake();const u=dareLink(),t="I scored "+score.toLocaleString()+" on "+TITLE+". Same shift, your turn:";SFX.rustle();
  if(navigator.share){try{await navigator.share({title:TITLE,text:t,url:u});$("result").textContent="Challenge sent.";return;}catch(e){if(e&&e.name==="AbortError")return;}}
  try{await navigator.clipboard.writeText(t+" "+u);$("result").textContent="Challenge copied. Paste it to a friend.";}catch(e){$("result").textContent=u;}});
@@ -242,13 +243,13 @@ function draw(){backdrop("#e9e1cf");
  mono("◀ VOID",30,ZONE[1]+26,20,"#c62a1e");mono("APPROVE ▶",GW-30,ZONE[1]+26,20,"#1d6b46","right");
  if(state==="title"){text("Stamp Rush",GW/2,300,92,"#15130f","center","italic 600");mono("TAP TO CLOCK IN",GW/2-110,420,26);mono("BEST "+best,GW/2-50,470,22,"#5e584c");return;}
  for(const m of memos)memo(m);
- g.fillStyle="#15130f";g.fillRect(0,0,GW,170);mono("TODAY'S RULE",30,34,18,"#f3eee2");text(rule[0],30,92,40,banner>0&&Math.floor(banner*6)%2?"#df8d12":"#fbf8f0","left","900");
+ g.fillStyle="#15130f";g.fillRect(0,0,GW,170);mono("TODAY'S RULE",30,34,18,"#f3eee2");text(rule[0],30,92,40,banner>0&&(FX.calm||Math.floor(banner*6)%2)?"#df8d12":"#fbf8f0","left","900");
  mono("SCORE "+score,30,146,22,"#f3eee2");mono("x"+Math.min(8,Math.max(1,combo)),GW/2,146,22,"#df8d12");mono("●".repeat(3-strikes)+"○".repeat(strikes),GW-30,146,22,"#f3eee2","right");
- if(flash>0){g.fillStyle="rgba(198,42,30,"+flash*.25+")";g.fillRect(0,0,GW,GH);}}
+ if(flash>0&&!FX.calm){g.fillStyle="rgba(198,42,30,"+flash*.25+")";g.fillRect(0,0,GW,GH);}}
 Promise.all([fontsReady(),allLoaded()]).then(()=>{draw();});
 // 2027 layer: the 2D game is drawn as usual, then a WebGL pass lays ripples, bloom, sheen and grain over it, and the stage tilts in depth
 (function(){
- const calm=FX.calm;const stage=cv.parentElement;const gl0=document.createElement("canvas");gl0.width=GW;gl0.height=GH;gl0.setAttribute("aria-hidden","true");
+ const calm=FX.calm;if(calm)return;const stage=cv.parentElement;const gl0=document.createElement("canvas");gl0.width=GW;gl0.height=GH;gl0.setAttribute("aria-hidden","true");
  gl0.style.cssText="position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;border:1px solid var(--ink)";
  const gl=gl0.getContext("webgl",{premultipliedAlpha:false,antialias:false});if(!gl)return;stage.insertBefore(gl0,cv.nextSibling);
  const vs="attribute vec2 p;varying vec2 v;void main(){v=p*.5+.5;v.y=1.-v.y;gl_Position=vec4(p,0.,1.);}";
