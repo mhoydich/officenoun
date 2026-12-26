@@ -2,6 +2,96 @@
  "paused": false,
  "items": [
   {
+   "id": "hat-1225-1",
+   "to": "2136722543105196527",
+   "not_before": "2026-12-26T07:34:57Z",
+   "who": "mhoydich",
+   "text": "sup. that's the tag on a world baseball classic cap. the small print runs to 2026, so it's from this year's.\n\nwe zoomed in on the label. we're like that with labels.",
+   "picture": "https://officenoun.xyz/punched/hat-1.jpg",
+   "alt": "A big swing tag that says: a cap, this one's real. A whole Noun with an owl for a head looks at it. It says: it's a cap. We read the label."
+  },
+  {
+   "id": "hat-1225-2",
+   "after": "hat-1225-1",
+   "who": "mhoydich",
+   "text": "how this year's went: venezuela 3, usa 2, in miami, on march 17.\n\ntied in the eighth, won in the ninth. it was venezuela's first one.",
+   "picture": "https://officenoun.xyz/punched/hat-2.jpg",
+   "alt": "A baseball diamond from above with a whole Noun on the mound, a baseball for a head, and a frog and a duck by the lines. It says: venezuela 3, usa 2. March 17, Miami. Decided in the ninth.",
+   "leave_out": [
+    "14322928"
+   ]
+  },
+  {
+   "id": "hat-1225-3",
+   "after": "hat-1225-2",
+   "who": "mhoydich",
+   "text": "those curved lines are the stitching that keeps the brim stiff. we tried to count them, lost our place twice and wrote down \"enough\".",
+   "picture": "https://officenoun.xyz/punched/hat-3.jpg",
+   "alt": "The brim of a gray cap with a red edge and rows of white stitches, and a whole Noun with a calculator for a head. It says: rows of stitching, enough. We lost count twice.",
+   "leave_out": [
+    "14322928"
+   ]
+  },
+  {
+   "id": "hat-1225-4",
+   "after": "hat-1225-3",
+   "who": "mhoydich",
+   "text": "then there's the big one: does the sticker stay on?\n\nhalf the office says never touch it. the other half's already peeled one off and put it on the printer.",
+   "picture": "https://officenoun.xyz/punched/hat-4.jpg",
+   "alt": "Two caps on a table, a gray one with its sticker on and a blue one with its sticker off, and a whole Noun with a goat for a head between them. It says: the sticker question. The office is split.",
+   "leave_out": [
+    "14322928"
+   ]
+  },
+  {
+   "id": "hana-1225-1",
+   "to": "2136725227266814225",
+   "not_before": "2026-12-26T07:34:57Z",
+   "who": "ts41660730",
+   "text": "花巻、いいですね\n\n熱いかけそばに、焼き海苔をちぎって散らすだけ\n江戸の生まれで、名前は「磯の花」から来ているという説があるそうです",
+   "picture": "https://officenoun.xyz/punched/hana-1.jpg",
+   "alt": "A dark blue bowl of hot soba with torn pieces of toasted seaweed on top, and a whole Noun with a noodle bowl for a head. In Japanese it says: hanamaki soba, just toasted seaweed, torn and scattered.",
+   "leave_out": [
+    "14322928"
+   ]
+  },
+  {
+   "id": "hana-1225-2",
+   "after": "hana-1225-1",
+   "who": "ts41660730",
+   "text": "香りが主役なので、ふたつきの丼だと最高です\n\nふたを取った最初の三秒が、いちばんのごちそう",
+   "picture": "https://officenoun.xyz/punched/hana-2.jpg",
+   "alt": "The bowl of soba with its red lid just lifted off, and a whole Noun with an owl for a head. In Japanese it says: lift the lid. The best part is the first three seconds.",
+   "leave_out": [
+    "14322928",
+    "1252780051117961216"
+   ]
+  },
+  {
+   "id": "hana-1225-3",
+   "after": "hana-1225-2",
+   "who": "ts41660730",
+   "text": "年越しまで、あと五日\n\n海苔は当日にさっと炙って、食べる直前にちぎると、ぱりっとします\nわさびは少しだけ",
+   "picture": "https://officenoun.xyz/punched/hana-3.jpg",
+   "alt": "A row of calendar days from 26 to 31, the last one red and marked soba, and a whole Noun with a snowman for a head. In Japanese it says: five days to go. Toast the seaweed on the day.",
+   "leave_out": [
+    "14322928",
+    "1252780051117961216"
+   ]
+  },
+  {
+   "id": "hana-1225-4",
+   "after": "hana-1225-3",
+   "who": "ts41660730",
+   "text": "コメダのグラスも、見ました\n\n今夜はコーヒーじゃないものが入っていたそうです\nえらんだ人が、えらいです",
+   "picture": "https://officenoun.xyz/punched/hana-4.jpg",
+   "alt": "A tall footed glass of iced coffee, and a whole Noun with a coffee bean for a head. In Japanese it says: good glass. Whoever picked it did well.",
+   "leave_out": [
+    "14322928",
+    "1252780051117961216"
+   ]
+  },
+  {
    "id": "glass-1225-1",
    "to": "2136712296974188847",
    "not_before": "2026-12-26T07:20:47Z",
