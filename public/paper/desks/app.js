@@ -393,16 +393,43 @@
     }
   }
 
+  function syncSliderAria(idx) {
+    if (slider) {
+      slider.setAttribute("aria-valuetext", decades[idx] + "s");
+    }
+  }
+
   if (slider) {
     slider.min = "0";
     slider.max = String(decades.length - 1);
     slider.step = "0.02";
     slider.value = String(currentPos);
+    syncSliderAria(Math.round(currentPos));
     slider.addEventListener("input", function () {
       playing = false;
       if (playBtn) playBtn.textContent = "Play 1900 → 2020s";
       targetPos = parseFloat(slider.value) || 0;
+      syncSliderAria(Math.max(0, Math.min(decades.length - 1, Math.round(targetPos))));
       kick();
+    });
+    slider.addEventListener("keydown", function (e) {
+      var curIdx = Math.max(0, Math.min(decades.length - 1, Math.round(targetPos)));
+      var nextIdx = null;
+      if (e.key === "ArrowRight" || e.key === "ArrowUp") nextIdx = Math.min(decades.length - 1, curIdx + 1);
+      else if (e.key === "ArrowLeft" || e.key === "ArrowDown") nextIdx = Math.max(0, curIdx - 1);
+      else if (e.key === "PageUp") nextIdx = Math.min(decades.length - 1, curIdx + 2);
+      else if (e.key === "PageDown") nextIdx = Math.max(0, curIdx - 2);
+      else if (e.key === "Home") nextIdx = 0;
+      else if (e.key === "End") nextIdx = decades.length - 1;
+      if (nextIdx !== null) {
+        e.preventDefault();
+        playing = false;
+        if (playBtn) playBtn.textContent = "Play 1900 → 2020s";
+        targetPos = nextIdx;
+        slider.value = String(nextIdx);
+        syncSliderAria(nextIdx);
+        kick();
+      }
     });
   }
 
@@ -460,6 +487,12 @@
       countNote.textContent = "Showing " + Math.min(20, matched.length) + " of " + matched.length + " matching photographs";
     }
     tbody.innerHTML = "";
+    if (!matched.length) {
+      var emptyTr = document.createElement("tr");
+      emptyTr.innerHTML = '<td colspan="4" style="font-style:italic;color:var(--ink-soft);">No photographs match that combination.</td>';
+      tbody.appendChild(emptyTr);
+      return;
+    }
     matched.slice(0, 20).forEach(function (r) {
       var tr = document.createElement("tr");
       var onDesk = D.itemKeys.filter(function (k) { return r[k] === "1"; }).map(function (k) { return D.labels[k] || k; }).join(", ") || "clear desk";

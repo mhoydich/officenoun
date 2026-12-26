@@ -69,7 +69,7 @@
         <div class="desk-plate">
           <div class="desk-top-bar">
             <div class="decade-readout">
-              <span class="decade-year" id="decade-year">1950s</span>
+              <span class="decade-year" id="decade-year" aria-live="polite">1950s</span>
               <span class="decade-n" id="decade-n">62 verified desk photographs</span>
             </div>
             <button id="play-timeline" class="play-btn" type="button">Play 1900 → 2020s</button>
@@ -82,27 +82,34 @@
           </div>
 
           <p class="desk-credit">
-            <span id="desk-credit-text">Photograph: 1950 · Israel · Wikimedia Commons (PD)</span>
-            <a id="desk-credit-link" href="https://commons.wikimedia.org/wiki/File:%D7%99%D7%95%D7%A1%D7%A3_%D7%A4%D7%A2%D7%9E%D7%95%D7%A0%D7%99.jpg" target="_blank" rel="noopener">Archive source</a>
+            <span id="desk-credit-text">Photograph: 1950 · Washington, D.C. · U.S. National Archives</span>
+            <a id="desk-credit-link" href="https://commons.wikimedia.org/wiki/File:Photograph_of_the_Oval_Office,_as_seen_from_behind_President_Truman%27s_desk._-_NARA_-_200234.jpg" target="_blank" rel="noopener">Archive source</a>
           </p>
 
           <div class="scrubber-controls">
             <div class="scrubber-wrap">
               <label for="decade-slider" class="skip">Choose a decade from 1900s to 2020s</label>
-              <input id="decade-slider" class="decade-slider" type="range" min="0" max="12" step="0.02" value="5" aria-label="Decade from 1900s to 2020s">
+              <input id="decade-slider" class="decade-slider" type="range" min="0" max="12" step="0.02" value="5" aria-label="Decade from 1900s to 2020s" aria-valuetext="1950s">
               <div class="decade-ticks" aria-hidden="true">
                 <span>1900s</span><span>1920s</span><span>1940s</span><span>1960s</span><span>1980s</span><span>2000s</span><span>2020s</span>
               </div>
             </div>
           </div>
 
-          <p class="decade-caption" id="decade-caption">1950s (n = 62): Ashtrays peak at 24%—nearly one desk in four. Inkwells are still at 19%.</p>
+          <p class="decade-caption" id="decade-caption" aria-live="polite">1950s (n = 62): Ashtrays peak at 24%—nearly one desk in four. Inkwells are still at 19%.</p>
 
           <div class="meter-head">
-            <span id="meter-title">On at least one desk in ten in the 1950s</span>
+            <span id="meter-title">On at least one desk in ten in the 1950s (6 of 17 objects)</span>
             <button id="meter-toggle" class="meter-toggle" type="button" aria-expanded="false">Show all 17 objects</button>
           </div>
-          <ul class="meter-list" id="meter-list"></ul>
+          <ul class="meter-list" id="meter-list">
+            <li class="meter-row" data-kind="steady"><span class="meter-name">Telephone</span><span class="meter-pct">42%</span><span class="meter-track"><span class="meter-fill" style="width:41.9%"></span></span></li>
+            <li class="meter-row" data-kind="gone"><span class="meter-name">Ashtray</span><span class="meter-pct">24%</span><span class="meter-track"><span class="meter-fill" style="width:24.2%"></span></span></li>
+            <li class="meter-row" data-kind="gone"><span class="meter-name">Inkwell / stand</span><span class="meter-pct">19%</span><span class="meter-track"><span class="meter-fill" style="width:19.4%"></span></span></li>
+            <li class="meter-row" data-kind="gone"><span class="meter-name">Typewriter</span><span class="meter-pct">15%</span><span class="meter-track"><span class="meter-fill" style="width:14.5%"></span></span></li>
+            <li class="meter-row" data-kind="steady"><span class="meter-name">Cut flowers</span><span class="meter-pct">13%</span><span class="meter-track"><span class="meter-fill" style="width:12.9%"></span></span></li>
+            <li class="meter-row" data-kind="steady"><span class="meter-name">Desk lamp</span><span class="meter-pct">11%</span><span class="meter-track"><span class="meter-fill" style="width:11.3%"></span></span></li>
+          </ul>
         </div>
       </div>
     </section>
@@ -225,7 +232,7 @@
       </div>
     </section>
 
-    <div id="findings">
+    <div id="findings" tabindex="-1">
       <div class="wrap findings-header">
         <h2>Ten findings</h2>
       </div>
@@ -1283,7 +1290,7 @@
               <option value="all">Any object</option>
               <option value="telephone">Telephone (265)</option><option value="ink">Inkwell / stand (149)</option><option value="lamp">Desk lamp (128)</option><option value="typewriter">Typewriter (107)</option><option value="tray">Letter tray (97)</option><option value="computer">Computer (77)</option><option value="ashtray">Ashtray (52)</option><option value="cup">Cup / mug (47)</option><option value="family_photo">Framed photo (46)</option><option value="bottle">Bottle / carafe (38)</option><option value="flowers">Cut flowers (29)</option><option value="calendar">Desk calendar (15)</option><option value="clock">Desk clock (12)</option><option value="plant">Potted plant (12)</option><option value="hat">Hat (8)</option><option value="fan">Desk fan (4)</option><option value="paper_spike">Paper spike (1)</option>
             </select>
-            <span id="explorer-count" style="font-style:italic;color:var(--ink-soft);font-size:0.9em">Loading table…</span>
+            <span id="explorer-count" style="font-style:italic;color:var(--ink-soft);font-size:0.9em">805 photographs in desks.csv</span>
           </div>
           <div class="explorer-scroll">
             <table class="audit-table">
@@ -1314,7 +1321,7 @@
 
         <footer class="colophon">
           <div class="colophon-noun">
-            <canvas id="colophon-noun-canvas" width="64" height="64" aria-label="Office Noun Day 26"></canvas>
+            <canvas id="colophon-noun-canvas" width="64" height="64" role="img" aria-label="Office Noun Day 26"></canvas>
             <div>
               <strong>Office Noun · Paper No. 2</strong><br>
               <span>All original text, charts, code, and film are CC0. Every photograph is public domain, CC0, or marked no known restrictions, with source links in <a href="desks.csv">desks.csv</a>.</span>
