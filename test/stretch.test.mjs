@@ -28,3 +28,9 @@ test('every pose stays whole with drawing clearance throughout its cycle',()=>{
  for(let i=0;i<10;i++){signatures.add(JSON.stringify(pose(i,1)));for(let t=0;t<Math.PI*2;t+=.05){for(const [key,point] of Object.entries(pose(i,t))){const margin=key==='head'?12:4;assert.ok(point.every(Number.isFinite));assert.ok(point[0]>=margin&&point[0]<=160-margin);assert.ok(point[1]>=margin&&point[1]<=180-margin);}}}
  assert.equal(signatures.size,10);assert.throws(()=>pose(-1,0));assert.throws(()=>pose(10,0));assert.throws(()=>pose(0,NaN));
 });
+test('the class: six different whole Nouns, and every pose draws in both layouts',async()=>{
+ const {cast,draw,wide,tall}=await import('../public/stretch/scene.mjs');assert.equal(new Set(cast.map(String)).size,6);
+ const log=[],ctx=new Proxy({}, {get:(o,k)=>k==='createLinearGradient'?()=>({addColorStop(){}}):(...a)=>{log.push([k,...a]);},set:()=>true}),sheets={day:{},night:{}};
+ for(const size of [wide,tall])for(let i=0;i<10;i++)for(const phase of [0,1.6,4.7]){log.length=0;draw(ctx,size,sheets,{index:i,phase,playing:true});
+  assert.equal(log.filter(c=>c[0]==='drawImage').length,size===wide?6:4);assert.equal(log.filter(c=>c[0]==='save').length,log.filter(c=>c[0]==='restore').length);assert(log.flat().every(v=>typeof v!=='number'||Number.isFinite(v)));}
+});
