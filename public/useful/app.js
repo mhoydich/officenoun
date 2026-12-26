@@ -2,9 +2,9 @@ import {cents,splitBill,contrast,cleanText,wordStats,fitImage,zoneTime,randomInd
 import {qr} from './qr.js';
 const $=id=>document.getElementById(id);
 const text=(id,s)=>$(id).textContent=s;
-function route(focus=true){const id=location.hash.slice(1), panel=$('tool-'+id);$('home').hidden=!!panel;document.querySelectorAll('.tool').forEach(p=>p.hidden=p!==panel);if(focus){if(panel)panel.querySelector('h1').focus();else $('handle').focus();}window.scrollTo(0,0);}
+let last='timer';
+function route(focus=true){const id=location.hash.slice(1), panel=$('tool-'+id);$('home').hidden=!!panel;document.querySelectorAll('.tool').forEach(p=>p.hidden=p!==panel);if(focus){if(panel)panel.querySelector('h1').focus();else (document.querySelector(`.drawer a[href="#${last}"]`)||document.querySelector('.drawer a')).focus({preventScroll:true});}if(panel)last=id;document.body.classList.toggle('open',!!panel);window.scrollTo(0,0);}
 window.addEventListener('hashchange',()=>route());route(false);
-$('handle').onclick=()=>{const open=$('drawer').classList.toggle('open');$('handle').setAttribute('aria-expanded',open);$('slots').inert=!open;$('handle').querySelector('span').textContent=open?'push to close':'pull to open';};
 let running=false, deadline=0, left=300000, duration=300000;
 function tick(){if(!duration)return;if(running){left=remaining(deadline,Date.now());if(!left){running=false;text('start','start');text('timer-status','time is up.');$('minutes').disabled=false;}}const seconds=Math.ceil(left/1000);text('clock',`${Math.floor(seconds/60)}:${String(seconds%60).padStart(2,'0')}`);$('sand').style.transform=`scale(${Math.sqrt(left/duration)||0})`;}
 function reset(){running=false;const m=Number($('minutes').value);if(!Number.isFinite(m)||m<.1||m>1440){left=duration=0;text('start','start');text('clock','—');$('sand').style.transform='scale(0)';text('timer-status','choose 0.1–1440 minutes.');return false;}left=duration=Math.round(m*60000);$('minutes').disabled=false;text('start','start');text('timer-status','a quiet timer. keep this tab open.');tick();return true;}
@@ -26,4 +26,4 @@ let task='';try{task=oneLine(localStorage.getItem('office-useful-one')||'');}cat
 function showTask(){$('todo-form').hidden=!!task;$('kept').hidden=!task;text('task-text',task);}
 function saveTask(){try{if(task)localStorage.setItem('office-useful-one',task);else localStorage.removeItem('office-useful-one');text('todo-status','one line, saved on this device.');}catch{text('todo-status','storage is unavailable. this one stays until you close the page.');}showTask();}
 $('todo-form').onsubmit=e=>{e.preventDefault();task=oneLine($('task').value);if(task){saveTask();$('done').focus();}};$('done').onclick=()=>{task='';$('task').value='';saveTask();$('task').focus();};showTask();
-if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js').then(async()=>{await navigator.serviceWorker.ready;text('offline','ready for offline use · this drawer is saved on this device.');}).catch(()=>text('offline','offline saving is unavailable. keep this page open to use the tools.'));}else text('offline','keep this page open to use the tools offline.');
+if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js').then(async()=>{await navigator.serviceWorker.ready;text('offline',"works offline now. it's saved on this device.");}).catch(()=>text('offline',"this browser won't save it for offline, so keep the page open."));}else text('offline','keep this page open to use the tools offline.');
