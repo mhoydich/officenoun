@@ -12,9 +12,13 @@ function lit(who, light) { const t = tinted.get(who) ?? tinted.set(who, {}).get(
 const fonts = Promise.all(['700 90px Jost', '500 32px Jost'].map((f) => document.fonts.load(f, 'a$'))).catch(() => {});
 
 /* a clean canvas, primed, with a pencil on it */
+let primed = null;
+function prime() {
+  if (!primed) { primed = document.createElement('canvas'); primed.width = W; primed.height = H; const x = primed.getContext('2d'); x.fillStyle = '#f3ead6'; x.fillRect(0, 0, W, H); const im = x.getImageData(0, 0, W, H), d = im.data; for (let y = 0; y < H; y++) for (let k = 0; k < W; k++) { const i = (y * W + k) * 4, e = ((k % 6 < 3) === (y % 6 < 3) ? 3 : -3) + (rnd() - .5) * 7; d[i] += e; d[i + 1] += e; d[i + 2] += e; } x.putImageData(im, 0, 0); }
+  u.drawImage(primed, 0, 0);
+}
 function blank() {
-  run++; day = null; state = 'blank'; line = []; document.body.dataset.state = 'blank'; o.clearRect(0, 0, W, H); u.fillStyle = '#f3ead6'; u.fillRect(0, 0, W, H);
-  const im = u.getImageData(0, 0, W, H), d = im.data; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = (y * W + x) * 4, e = ((x % 6 < 3) === (y % 6 < 3) ? 3 : -3) + (rnd() - .5) * 7; d[i] += e; d[i + 1] += e; d[i + 2] += e; } u.putImageData(im, 0, 0);
+  run++; day = null; state = 'blank'; line = []; document.body.dataset.state = 'blank'; o.clearRect(0, 0, W, H); prime();
   over.setAttribute('aria-label', 'A blank canvas. Draw your day across it, or pick one of the days underneath.');
 }
 const pencil = (c, a, b, w = 5) => { for (let k = 0; k < 3; k++) { c.strokeStyle = `rgba(38,40,66,${.22 + rnd() * .3})`; c.lineWidth = w * (.4 + rnd() * .6); c.lineCap = 'round'; c.beginPath(); c.moveTo(a[0] + (rnd() - .5) * 3, a[1] + (rnd() - .5) * 3); c.lineTo(b[0] + (rnd() - .5) * 3, b[1] + (rnd() - .5) * 3); c.stroke(); } };
@@ -34,11 +38,17 @@ function words(c, d, L) {
   put(d.sign ? `${d.sign}, ${moved(d.change)} ${d.when ?? 'in 24 hours'}` : d.when ?? date(), 66, 296, '500 35px Jost'); c.textAlign = 'right'; put('@officenoun', W - 62, 66, '500 28px Jost', .92); c.textAlign = 'left';
 }
 
+/* the pencil first. your own line slides over to where the hill is going to be; a coin's gets drawn from the left */
+function sketch(d, ridge, me) {
+  const T = d.ys ? 420 : 900, T0 = performance.now(), ease = (t) => t * t * (3 - 2 * t), path = (c, t) => { const last = d.ys ? W : W * t; let a = null; for (let x = 0; x <= last; x += 12) { const y = ridge.at(x), b = [x, d.ys ? mix(d.ys[Math.min(39, Math.round(x / W * 39))] * H, y, t) : y]; if (a) pencil(c, a, b, 9); a = b; } };
+  return new Promise((ok) => { const go = () => { if (me !== run) return ok(); const t = clamp((performance.now() - T0) / T); o.clearRect(0, 0, W, H); if (t < 1) { path(o, ease(t)); requestAnimationFrame(go); } else { path(u, 1); ok(); } }; requestAnimationFrame(go); });
+}
+
 const START = 104, stop = (ridge) => ridge.end - 40;
 async function paint(d, quick = false) {
-  const me = ++run; day = d; state = 'painting'; document.body.dataset.state = state; o.clearRect(0, 0, W, H); say('painting it'); $('note').hidden = !(d.coin === OURS);
+  const me = ++run; day = d; state = 'painting'; document.body.dataset.state = state; if (!d.ys) o.clearRect(0, 0, W, H); say('painting it'); $('note').hidden = !(d.coin === OURS);
   const ridge = hill(d.points, d.rise), jobs = painting(u, ridge, d.light, d.seed); day.ridge = ridge; await Promise.all([fonts, noun(d.who)]); if (me !== run) return;
-  const still = quick || calm.matches; let i = 0;
+  const still = quick || calm.matches; let i = 0; prime(); if (!still) await sketch(d, ridge, me); if (me !== run) return;
   if (still) while (i < jobs.length) jobs[i++](); else await new Promise((ok) => { const T0 = performance.now(), go = () => { if (me !== run) return ok(); const want = Math.min(jobs.length, Math.ceil((performance.now() - T0) / 4300 * jobs.length)), t = performance.now(); while (i < want && performance.now() - t < 24) jobs[i++](); i < jobs.length ? requestAnimationFrame(go) : ok(); }; requestAnimationFrame(go); });
   if (me !== run) return; day.spots = furniture(u, ridge, d.light, d.seed); varnish(u, d.seed); state = 'done'; document.body.dataset.state = state;
   const told = KIND[d.kind].say.join(' '); say(told, true); over.setAttribute('aria-label', `An oil painting. ${told} A whole Noun with a ${CAST[d.who]} for a head walks along a hill by the sea to a small house with a light on. ${d.sign ? `The hill is ${d.sign}, ${moved(d.change)}.` : 'The hill is the day somebody drew.'}`);

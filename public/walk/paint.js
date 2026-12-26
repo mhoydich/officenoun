@@ -53,7 +53,9 @@ export function painting(ctx, ridge, light, seed) {
     }
   };
   const over = (gap, x0, y0, x1, y1, f) => { const P = []; for (let y = y0; y < y1; y += gap) for (let x = x0; x < x1; x += gap) P.push([x + (r() - .5) * gap * 1.5, y + (r() - .5) * gap * 1.5]); for (let i = P.length - 1; i > 0; i--) { const j = floor(r() * (i + 1)); [P[i], P[j]] = [P[j], P[i]]; } for (let i = 0; i < P.length; i += 40) { const S = P.slice(i, i + 40); jobs.push(() => S.forEach(([x, y]) => f(x, y))); } };
-  jobs.push(() => { const g = ctx.createLinearGradient(0, 0, 0, SEA); L.sky.forEach((c, i) => g.addColorStop(i / 3, `rgb(${c.map((v) => v * .93 | 0)})`)); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); });
+  /* a thin wash goes on before each part, so the pencil shows until the paint gets there */
+  const wash = (cols, y0, y1, below) => jobs.push(() => { const g = ctx.createLinearGradient(0, y0, 0, y1); cols.forEach((c, i) => g.addColorStop(i / (cols.length - 1), `rgb(${c.map((v) => v * .93 | 0)})`)); ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(0, ridge.at(0)); for (let x = 0; x <= W; x += 6) ctx.lineTo(x, ridge.at(x)); if (below) { ctx.lineTo(W, H); ctx.lineTo(0, H); } else { ctx.lineTo(W, y0); ctx.lineTo(0, y0); } ctx.closePath(); ctx.save(); ctx.clip(); ctx.fillRect(0, y0, W, y1 - y0); ctx.restore(); });
+  wash(L.sky, 0, SEA + 6);
   /* sky */
   const wind = (x, y) => { const d = hypot(x - sun.x, y - sun.y), a = (F(x / 420 + 9, y / 260 + 4, 3) - .5) * 1.7, t = atan2(y - sun.y, x - sun.x) + PI / 2, w = exp(-d / 150); return mix(a, atan2(sin(t), cos(t)) , w * .9); };
   const under = (x, y) => y > ridge.at(x) + 26;
@@ -62,6 +64,7 @@ export function painting(ctx, ridge, light, seed) {
   jobs.push(() => { for (let k = 0; k < 90; k++) { const a = r() * PI * 2, d = sun.r * (.95 + r() * .75); brush(sun.x + cos(a) * d, sun.y + sin(a) * d, a + PI / 2, 46, 10, blend(L.sun[4], skyAt(sun.x + cos(a) * d * 2, sun.y + sin(a) * d * 2), (d / sun.r - .95) * 1.1), .5, .5); } for (let k = 0; k < 70; k++) { const a = r() * PI * 2, d = sun.r * .82 * Math.sqrt(r()); brush(sun.x + cos(a) * d, sun.y + sin(a) * d, a + PI / 2, 34, 13, blend(L.sun[3], L.sun[4], d / sun.r * .35), .7, .85); } });
   /* far hills, then the sea */
   for (const k of [0, 1]) for (const [gap, len, wid] of [[22, 58, 17], [13, 34, 9]]) over(gap, -10, SEA - 170, W + 10, SEA + 8, (x, y) => { const top = farY(k, x); if (y < top || under(x, y)) return; const c = blend(L.far[k], skyAt(x, SEA - 30), .34 - k * .14 + .25 * ease(60, 0, y - top) * F(x / 60, y / 50, 2)); brush(x, y, (farY(k, x + 14) - farY(k, x - 14)) / 28 * .9 + (r() - .5) * .3, len, wid, c); });
+  wash([blend(L.sea[0], L.sky[2], .3), blend(L.sea[0], L.dark, .4)], SEA, 1100);
   for (const [gap, len, wid] of [[19, 92, 13], [12, 50, 6]]) over(gap, -20, SEA + 4, W + 20, 1040, (x, y) => { if (under(x, y)) return; const deep = ease(SEA, 1010, y), shine = exp(-(((x - sun.x) / (60 + (y - SEA) * .75)) ** 2)) * (.45 + .55 * F(x / 34, y / 7, 2)); let c = blend(blend(L.sea[0], skyAt(x, 250), .22), L.dark, deep * .4); c = blend(c, L.sea[1], clamp(shine * 1.15 + (F(x / 90, y / 11, 2) > .63 ? .4 : 0))); brush(x, y, (r() - .5) * .07, len * (.6 + r() * .7), wid * (1 + deep * .6), c); });
   /* the hill he walks */
   const ground = (x, y) => {
@@ -70,6 +73,7 @@ export function painting(ctx, ridge, light, seed) {
     c = blend(c, L.sun[4], .5 * exp(-d / 34) * (light === 'night' ? .5 : 1)); return blend(c, L.dark, ease(.45, 1.15, z) * .62);
   };
   const lay = (x, y) => { const d = y - ridge.at(x), a = atan2((ridge.soft(x + 30) - ridge.soft(x - 30)) / 60, 1); return mix(mix(atan2(ridge.slope(x), 1), a, ease(10, 90, d)), .28 * sin(x / 170 + seed % 7) + .1, ease(60, 360, d)); };
+  wash([L.field[1], L.field[2], blend(L.field[3], L.dark, .5)], 560, H, true);
   for (const [gap, len, wid] of [[44, 130, 42], [26, 78, 21], [16, 42, 10]]) over(gap, -20, 520, W + 20, H + 20, (x, y) => { const d = y - ridge.at(x); if (d < wid * .35) return; const c = r() < .09 ? blend(ground(x, y), L.odd[floor(r() * 3)], .5) : ground(x, y); brush(x, y, lay(x, y) + (r() - .5) * .5, len * (.7 + r() * .6), min(wid, d * 1.5), c, (r() - .5) * .6); });
   over(15, -10, 560, W + 10, H + 10, (x, y) => { const d = y - ridge.at(x); if (d < 16 || r() < .3) return; const z = clamp(d / 520), h = mix(9, 40, z) * (.7 + r() * .7); brush(x, y - h * .3, -PI / 2 + (r() - .5) * .8, h, mix(3.4, 7, z), blend(ground(x, y), r() < .5 ? L.field[0] : L.dark, .3 + r() * .22), (r() - .5) * .7, .62); });
   jobs.push(() => { for (let i = 0; i < 26; i++) { const cx = r() * W, cy = mix(860, H, r() ** .7), n = 7 + r() * 16; for (let k = 0; k < n; k++) { const x = cx + (r() - .5) * 260, y = cy + (r() - .5) * 74, d = y - ridge.at(x); if (d < 46) continue; const s = mix(5, 17, clamp(d / 520)), c = L.bloom[floor(r() ** 1.6 * 3)]; for (let q = 0; q < 3; q++) brush(x + (r() - .5) * s * .7, y + (r() - .5) * s * .5, r() * PI, s, s * .62, jig(c, .05), .5, .8); } } });

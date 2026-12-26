@@ -39,7 +39,7 @@ export function drawn(xy, who) {
   const xs = xy.map((p) => p[0]), x0 = min(...xs), x1 = max(...xs); if (xy.length < 4 || x1 - x0 < .45) return null;
   const sorted = [...xy].sort((a, b) => a[0] - b[0]), at = (x) => { let i = sorted.findIndex((p) => p[0] >= x); if (i <= 0) return sorted[i < 0 ? sorted.length - 1 : 0][1]; const [a, b] = [sorted[i - 1], sorted[i]]; return b[0] === a[0] ? b[1] : a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0]); };
   const raw = Array.from({ length: 40 }, (_, i) => 1 - at(x0 + (x1 - x0) * i / 39)), lo = min(...raw), hi = max(...raw), range = hi - lo, points = raw.map((v) => (range > .004 ? (v - lo) / range : .5)), k = kind(points, range < .045);
-  return { points, rise: clamp(range / .5, .1, 1), kind: k, light: KIND[k].light, who, seed: seedOf(points.map(c36).join('')) };
+  return { points, ys: raw.map((v) => 1 - v), rise: clamp(range / .5, .1, 1), kind: k, light: KIND[k].light, who, seed: seedOf(points.map(c36).join('')) };
 }
 /* prices, oldest first, spread evenly over the day */
 export function fromPrices(prices, extra) {
