@@ -1,5 +1,7 @@
 # your small office
 
+Astra wrote the floor model, the links, the walking and the tests. The page was redrawn after: a room with walls and windows (the two nearest you step aside), pictures of the furniture drawn from the same boxes as the real pieces, pots of paint, and a fuller first office.
+
 Open `/build/` on a static server. Plain HTML/CSS/ES modules; the existing local three.js r160, Jost fonts and OfficeNoun trait grids are the only dependencies. Original toy code and box designs are CC0; Nouns assets are CC0.
 
 Twenty pieces on an 8 × 8 floor; select or place by tapping the scene, or use the tile picker (arrows and Enter). Turn, recolor, remove and undo the selected piece. Rotation keeps the anchor square fixed and rejects collisions and edges. Long furniture occupies its full footprint. Six starters and thirty individually invited whole Nouns. Visitors follow connected free tiles, pause on chairs or near kettles, then return. A completely blocked floor hides visitors until there is space.
