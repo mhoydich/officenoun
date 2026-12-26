@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {seconds as mugSeconds,pose,slices,makeSlice} from '../public/genuary/21/model.js';
 import {seconds as corridorSeconds,state as corridor,route} from '../public/genuary/26/model.js';
-import {seconds as sourceSeconds,state as source,runningSource,cells} from '../public/genuary/29/model.js';
+import {seconds as sourceSeconds,state as source,runningSource,cells,grid,palette} from '../public/genuary/29/model.js';
 import '../public/office-traits.js';
 import '../public/office-noun.js';
 const near=(a,b,epsilon=1e-9)=>assert.ok(Math.abs(a-b)<epsilon,`${a} != ${b}`);
@@ -35,27 +35,44 @@ test('twenty contiguous planar cuts cover the mug and return every vertex to its
   });
   assert.equal(new Set(slices.map((_,i)=>JSON.stringify(pose(8,i)))).size,20);
 });
-test('courier completes seven trips while snail completes one, arriving at the shared seam',()=>{
-  let prev=0;
-  for(let i=0;i<180;i++){
-    const s=corridor(i/10);assert.ok(s.progress>=prev);prev=s.progress;near(s.courier,7*s.snail);
-    for(const laps of [s.courier,s.snail])assert.ok(Object.values(route(laps)).every(Number.isFinite));
+test('seven straight crossings per journey, shared arrival, and continuous return',()=>{
+  for(const half of [0,1]){
+    for(let leg=0;leg<=7;leg++){
+      const s=corridor(half*10+9*leg/7);
+      near(s.personX,(half+leg)%2?900:180,1e-6);
+      near(s.courier,half*7+leg);
+    }
+    const s=corridor(half*10+9);
+    near(s.personX,s.snailX);near(s.progress,1);
+    const before=corridor(half*10+10-1e-6),after=corridor(half*10+10);
+    for(const key of ['personX','snailX','facing','daylight'])near(before[key],after[key],1e-5);
   }
-  const end=corridor(corridorSeconds-1e-5);
-  near(end.courier,7);near(end.snail,1);
-  for(const laps of [end.courier,end.snail]){near(route(laps).x,route(0).x);near(route(laps).y,route(0).y);}
-  near(route(7).x,route(1).x);near(route(7).y,route(1).y);
+  for(let i=0;i<2000;i++){
+    const s=corridor(i/100);
+    assert.ok(s.personX>=180&&s.personX<=900);
+    assert.ok(s.snailX>=180&&s.snailX<=900);
+    assert.ok(s.trip>=0&&s.trip<7);
+  }
+  near(route(0).x,180);near(route(1).x,900);near(route(2).x,180);
+  assert.equal(corridor(0).daylight,1);assert.equal(corridor(10).daylight,0);
 });
-test('the source is the running function, and every nonempty Noun cell is retained',()=>{
+test('source cursor executes every row of a complete block Noun in the office palette',()=>{
   function self(){return runningSource(self);}
   assert.equal(runningSource(self),self());
-  assert.ok(self().includes('return runningSource(self)'));
-  const grid=OfficeNoun.forDay(29).grid,all=cells(grid);
+  const all=cells(grid);
   assert.equal(all.length,grid.flat().filter(Boolean).length);
-  for(const {x,y,color} of all)assert.equal(grid[y][x],color);
+  for(const {x,y,color} of all){assert.equal(grid[y][x],color);assert.ok(Object.values(palette).includes(color));}
+  for(let y=0;y<28;y++)assert.equal(source((y+.5)*sourceSeconds/28).row,y);
+  // Two clear frames, separate pupils and a complete torso, with canvas margins.
+  for(const x of [4,13]){
+    assert.equal(grid[6][x],palette.g);assert.equal(grid[7][x+1],palette.e);
+    assert.equal(grid[7][x+4],palette.p);
+  }
+  assert.ok(grid[26].some(Boolean));
   const app=readFileSync(new URL('../public/genuary/29/piece.js',import.meta.url),'utf8');
   assert.match(app,/source=runningSource\(render\)/);
-  assert.match(app,/glyph=source\[cursor\+\+%source.length\]/);
+  assert.deepEqual([...app.matchAll(/^  row\((\d+)\);$/gm)].map(m=>Number(m[1])),Array.from({length:28},(_,i)=>i));
+  assert.match(app,/active=y===s.row/);
 });
 test('pages expose the capture contract and retain local, accessible controls',()=>{
   for(const day of [21,26,29]){
@@ -67,5 +84,12 @@ test('pages expose the capture contract and retain local, accessible controls',(
     assert.match(js,/window.piece=\{seconds,draw\}/);assert.match(js,/prefers-reduced-motion/);
     assert.doesNotMatch(js,/fetch\(|localStorage|innerHTML|Math.random/);
   }
-  assert.equal(new Set([18,16,29].map(d=>(d-1)%10)).size,3);
+  const captions={21:'one mug, twenty slices. it still holds coffee afterwards.',26:'he went seven times. she went once. they got there together.',29:"this is him. it's also what draws him."};
+  for(const [day,line] of Object.entries(captions)){
+    const html=readFileSync(new URL(`../public/genuary/${day}/index.html`,import.meta.url),'utf8');
+    assert.ok(html.includes(`<footer><p>${line}</p>`));
+    const js=readFileSync(new URL(`../public/genuary/${day}/piece.js`,import.meta.url),'utf8');
+    for(const m of js.matchAll(/(\d+)px Jost/g))assert.ok(Number(m[1])>=26);
+    assert.doesNotMatch(js,/every part|each edge|take your time|quiet lap|way home|OWN INSTRUCTIONS/);
+  }
 });

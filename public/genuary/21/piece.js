@@ -6,8 +6,6 @@ function render(t){
   c.fillStyle='#13204d';c.fillRect(0,0,1080,1080);
   c.strokeStyle='#33488f';c.lineWidth=1;
   for(let x=60;x<1080;x+=48){c.beginPath();c.moveTo(x,120);c.lineTo(x,920);c.stroke();}
-  c.fillStyle='#ffeecb';c.font='500 22px Jost';c.fillText('21 / SLICES',60,66);
-  c.fillStyle='#79d3bd';c.fillText('ONE MUG · TWENTY SLICES',60,1018);
   const faces=[];
   slices.forEach((slice,i)=>{
     const p=pose(t,i), center=(slice.lo+slice.hi)/2;
@@ -20,7 +18,7 @@ function render(t){
       const light=.7+.3*Math.abs((nx*.4+ny*.8+nz*.3)/(Math.hypot(nx,ny,nz)||1));
       faces.push({v,z:v.reduce((a,p)=>a+p[2],0)/3,color:face.kind==='cut'?'#ffb81f':face.kind==='inside'?'#79d3bd':face.kind==='rim'?'#ffeecb':i%4===0?'#ff9fb0':'#ff5f3f',light});
     }
-    if(p.spread>.9){c.fillStyle='#b79bff';c.font='16px Jost';c.fillText(String(i+1).padStart(2,'0'),480+p.x,555+p.y);}
+    if(p.spread>.9){c.fillStyle='#b79bff';c.font='26px Jost';c.fillText(String(i+1).padStart(2,'0'),480+p.x,555+p.y);}
   });
   faces.sort((a,b)=>a.z-b.z);
   for(const f of faces){c.beginPath();f.v.forEach((v,i)=>i?c.lineTo(v[0],v[1]):c.moveTo(v[0],v[1]));c.closePath();const rgb=f.color.slice(1).match(/../g).map(v=>parseInt(v,16));
@@ -28,7 +26,6 @@ function render(t){
     c.fillStyle=`rgb(${shade.join(',')})`;c.strokeStyle=c.fillStyle;c.lineWidth=.6;c.fill();c.stroke();}
   // The observer is always complete and outside the ceramic's footprint.
   noun.forEach((row,y)=>row.forEach((color,x)=>{if(color){c.fillStyle=color;c.fillRect(866+x*4,872+y*4,4,4);}}));
-  c.fillStyle='#ffeecb';c.font='18px Jost';c.fillText(pose(t,0).spread>.95?'each edge remembers':'every part in its place',60,956);
 }
 // Export capture takes over the clock; each frame depends only on its argument.
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');

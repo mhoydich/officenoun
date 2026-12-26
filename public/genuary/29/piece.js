@@ -1,54 +1,56 @@
-import {seconds,state,runningSource,cells} from './model.js';
+import {seconds,state,runningSource,grid} from './model.js';
 const canvas=document.querySelector('canvas'),c=canvas.getContext('2d');
-const noun=cells(OfficeNoun.forDay(29).grid);
-// Original self-portrait in executable text. CC0.
-function render(t) {
-  const {phase,bloom}=state(t);
-  const source=runningSource(render);
-  c.fillStyle='#0b1533';
-  c.fillRect(0,0,1080,1080);
-  c.fillStyle='#ffeecb';
-  c.font='22px Jost';
-  c.fillText('29 / SOURCE',60,66);
-  c.fillStyle='#79d3bd';
-  c.fillText('THE DRAWING IS ITS OWN INSTRUCTIONS',60,1018);
-  // Every visible character belongs to this very function, in source order.
-  // Whitespace remains whitespace. The source repeats through the whole body.
-  const mask=new Map(noun.map(cell=>[cell.y*32+cell.x,cell]));
-  const pitch=24+2*bloom;
-  c.textBaseline='top';
-  for(let layer=0;layer<2;layer++) {
-    let cursor=0;
-    c.globalAlpha=layer?bloom:1-bloom;
-    c.font=layer?'11px Jost':'6px Jost';
-    const columns=layer?3:6, rows=layer?2:3;
-    for(let row=0;row<32*rows;row++) {
-      for(let col=0;col<32*columns;col++) {
-        const cell=mask.get(Math.floor(row/rows)*32+Math.floor(col/columns));
-        if(!cell)continue;
-        const rgb=cell.color.replace('#','').match(/../g).map(v=>parseInt(v,16));
-        const value=Math.max(...rgb);
-        const ink=value<70?'#79d3bd':value<160?'#b79bff':cell.color;
-        c.fillStyle=Math.abs(cell.y/32-phase)<.065?'#ffeecb':ink;
-        const glyph=source[cursor++%source.length];
-        const x=540+(col/columns-16)*pitch;
-        const y=514+(row/rows-16)*pitch;
-        c.fillText(glyph,x,y,pitch/columns-.4);
-      }
-    }
+// CC0. These executable row calls are the source shown beside the portrait.
+function render(t){
+  const s=state(t),source=runningSource(render);
+  c.fillStyle='#13204d';c.fillRect(0,0,1080,1080);
+  const instructions=source.split('\n').filter(line=>/^  row\(\d+\);$/.test(line));
+  const glyphs=source.replace(/\s/g,'');
+  function row(y){
+    const active=y===s.row;
+    c.font='500 26px Jost';c.textBaseline='middle';c.textAlign='left';
+    c.fillStyle=active?'#ffb81f':'#79d3bd';
+    c.fillText(instructions[y].trim(),880,72+y*34);
+    if(active){c.fillStyle='#ffb81f';c.fillRect(860,57+y*34,7,30);}
+    grid[y].forEach((color,x)=>{
+      if(!color)return;
+      const px=28+x*34,py=55+y*34;
+      c.fillStyle=color;c.fillRect(px,py,34,34);
+      c.fillStyle=color==='#13204d'?'#b79bff':'#13204d';
+      c.font='500 30px Jost';c.textAlign='center';
+      c.fillText(glyphs[(y*24+x)%glyphs.length],px+17,py+17);
+      if(active){c.strokeStyle='#ffeecb';c.lineWidth=3;c.strokeRect(px+2,py+2,30,30);}
+    });
   }
-  c.globalAlpha=1;
-  c.textBaseline='alphabetic';
-  c.strokeStyle='#33488f';
-  c.lineWidth=2;
-  // Brackets describe the complete figure without cutting into it.
-  for(const x of [128,952]) {
-    const direction=x<540?1:-1;
-    c.beginPath();c.moveTo(x+direction*22,140);c.lineTo(x,140);
-    c.lineTo(x,918);c.lineTo(x+direction*22,918);c.stroke();
-  }
-  c.fillStyle='#b79bff';c.font='18px Jost';
-  c.fillText(`${source.length} characters / one whole noun`,60,960);
+  row(0);
+  row(1);
+  row(2);
+  row(3);
+  row(4);
+  row(5);
+  row(6);
+  row(7);
+  row(8);
+  row(9);
+  row(10);
+  row(11);
+  row(12);
+  row(13);
+  row(14);
+  row(15);
+  row(16);
+  row(17);
+  row(18);
+  row(19);
+  row(20);
+  row(21);
+  row(22);
+  row(23);
+  row(24);
+  row(25);
+  row(26);
+  row(27);
+  c.textAlign='left';c.textBaseline='alphabetic';
 }
 // Export capture takes over the clock; each frame depends only on its argument.
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
