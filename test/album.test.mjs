@@ -28,5 +28,5 @@ test('art clock is repeatable, periodic and every drawing executes in node',()=>
 test('local assets, usable static list, worker and filming hooks',async()=>{
  const page=await readFile(new URL('../public/album/index.html',import.meta.url),'utf8');assert.equal((page.match(/data-track=/g)||[]).length,8);assert.match(page,/role="status"/);assert.match(page,/<noscript>/);
  const app=await readFile(new URL('../public/album/app.mjs',import.meta.url),'utf8');assert.match(app,/window.draw=draw/);assert.match(app,/prefers-reduced-motion/);assert.match(app,/new Worker/);
- const scene=await readFile(new URL('../public/album/scene.mjs',import.meta.url),'utf8');assert.match(scene,/\.\.\/hum\/vendor\/three.module.min.js/);
+ const scene=await readFile(new URL('../public/album/scene.mjs',import.meta.url),'utf8');assert.match(scene,/\.\.\/hum\/vendor\/three-used.module.min.js/);
 });

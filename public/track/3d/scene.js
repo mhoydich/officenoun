@@ -1,4 +1,4 @@
-import * as THREE from '../../hum/vendor/three.module.min.js';
+import * as THREE from '../../hum/vendor/three-used.module.min.js';
 import { pixels, course, poseIndex } from './model.mjs';
 export function createScene(canvas) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false });

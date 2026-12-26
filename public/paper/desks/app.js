@@ -122,6 +122,40 @@
 
   var decades = D.decades;
   var photos = stage ? Array.prototype.slice.call(stage.querySelectorAll(".morph-photo")) : [];
+  // Only the opening decade is visible until the timeline is used.
+  // The film is below the findings and specimen tables. Reserve its existing
+  // 9:16 box, but fetch its poster only as that section approaches the screen.
+  var film = document.querySelector("video[data-poster]");
+  if (film) {
+    var showPoster = function () { film.poster = film.dataset.poster; delete film.dataset.poster; };
+    if ("IntersectionObserver" in window) {
+      var filmObserver = new IntersectionObserver(function (entries) {
+        if (entries.some(function (entry) { return entry.isIntersecting; })) {
+          showPoster(); filmObserver.disconnect();
+        }
+      }, { rootMargin: "300px" });
+      filmObserver.observe(film);
+    } else showPoster();
+  }
+  var photosPending = false;
+  var photosPrepared = false;
+  function preparePhotos() {
+    if (photosPrepared) return;
+    photosPrepared = true;
+    photosPending = true;
+    photos.forEach(function (photo) {
+      if (photo.dataset.src) { photo.src = photo.dataset.src; delete photo.dataset.src; }
+    });
+    Promise.all(photos.map(function (photo) { return photo.decode().catch(function () {}); }))
+      .then(function () { photosPending = false; });
+  }
+  [slider, playBtn].filter(Boolean).forEach(function (control) {
+    control.addEventListener("pointerenter", preparePhotos, { once: true });
+    control.addEventListener("pointerdown", preparePhotos, { once: true });
+    control.addEventListener("focus", preparePhotos, { once: true });
+    control.addEventListener("input", preparePhotos, { once: true });
+    control.addEventListener("click", preparePhotos, { once: true });
+  });
   var currentPos = 5; // Open on 1950s (ashtray peak 24%, inkwell 19%, desk lamp 11%)
   var targetPos = 5;
   var currentDecade = decades[5];
@@ -359,6 +393,8 @@
     }
     var dt = lastTime ? Math.min(0.05, (ts - lastTime) / 1000) : 0.016;
     lastTime = ts;
+
+    if (photosPending) { rafId = requestAnimationFrame(step); return; }
 
     if (playing) {
       targetPos += dt * 0.72; // ~17 seconds across all 13 photographs

@@ -74,7 +74,7 @@
                 </div>
               </div>
               <div class="monitor-screen">
-                <video id="bc-video" muted autoplay playsinline poster="../../live/poster.jpg" aria-label="Office Noun 24/7 live television broadcast"></video>
+                <video id="bc-video" muted autoplay playsinline data-poster="../../live/poster.jpg" aria-label="Office Noun 24/7 live television broadcast"></video>
               </div>
               <div class="monitor-lower">
                 <div class="lower-now">
@@ -303,7 +303,7 @@
       </footer>
     </main>
 
-    <script src="../../live/hls.js"></script>
+    <script id="broadcast-player" data-src="../../live/hls.js"></script>
     <script src="../../office-traits.js"></script>
     <script src="../../office-noun.js"></script>
     <script src="./window.js"></script>

@@ -1,4 +1,4 @@
-import * as THREE from './vendor/three.module.min.js';
+import * as THREE from './vendor/three-used.module.min.js';
 import { duration, sampleRate, voices, floors, score, render, pulse, loopTime } from './score.mjs';
 const $ = id => document.getElementById(id);
 const canvas = $('scene');
