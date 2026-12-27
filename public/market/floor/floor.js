@@ -1,4 +1,4 @@
-import { USDC, SOL, PUMP, CASH, OURS, POOL, OFFICE, isKey, ends, money, price, brief, count, percent, change, facts, trade, note, since, noteWords, downWords, tidy, fault, pack, unpack, quilt, came, signed, namesakes, standing, insideThen, moneyIn, curveSol, accountsOf, poolsOf, worthOf, amountIn, RUDE } from './numbers.js';
+import { USDC, SOL, PUMP, CASH, OURS, POOL, OFFICE, isKey, ends, money, held, price, brief, count, percent, change, facts, trade, note, since, noteWords, downWords, tidy, fault, pack, unpack, quilt, came, signed, namesakes, standing, insideThen, moneyIn, curveHas, vaultsOf, holds, addUp, curveOf, accountsOf, poolsOf, worthOf, amountIn, RUDE } from './numbers.js';
 const JUP = 'https://lite-api.jup.ag', RPC = 'https://solana-rpc.publicnode.com';
 const WORDS = JSON.parse(document.getElementById('words').textContent), LANG = WORDS.lang;
 /* in a right-to-left line, a number keeps its dollar sign on the left */
@@ -27,23 +27,40 @@ async function rpc(method, params, tries = 5) {
     } catch (e) { if (i >= tries - 1) throw e; await wait(500 * (i + 1)); }
   }
 }
-const coins = (ids) => get(JUP + '/tokens/v2/search?query=' + ids.map(encodeURIComponent).join(','));
+/* jupiter's list, for some addresses or for a name. it also says where a coin's pools are, and whether it's still on pump.fun's curve. we keep that */
+const homes = new Map(), search = async (text) => { const list = await get(JUP + '/tokens/v2/search?query=' + text); for (const t of list) homes.set(t.id, { at: [...new Set([t.graduatedPool, t.firstPool?.id])].filter((p) => p && p !== t.id), curve: t.launchpad === 'pump.fun' && !t.graduatedPool, guess: t.liquidity || 0 }); return list; };
+const coins = (ids) => search(ids.map(encodeURIComponent).join(','));
 /* the money really in a coin, in dollars. NaN when nobody can say. it's asked once every two minutes at most */
 const DEX = 'https://api.dexscreener.com/token-pairs/v1/solana/', counted = new Map(); let solPrice = 0, solSoon = null;
 const solNow = async () => { if (!solPrice && solSoon) await Promise.race([solSoon, wait(8000)]); return solPrice || (solPrice = (await get(JUP + '/price/v3?ids=' + SOL))[SOL].usdPrice); };
+/* the websites leave out a pool that's nearly empty, which is what a copy usually has. so we go and look in it ourselves, a lot of coins at a time */
+async function lookIn(ids) {
+  const strange = ids.filter((id) => !homes.has(id)); if (strange.length) await coins(strange);
+  const jobs = (await Promise.all(ids.map(async (id) => { const h = homes.get(id); return h ? [...h.at.map((a) => ({ id, a })), ...(h.curve ? [{ id, a: await curveOf(id), curve: true }] : [])] : []; }))).flat();
+  /* ten accounts a question is all the server takes */
+  const ask = async (keys, more) => { const out = []; for (let i = 0; i < keys.length; i += 10) out.push(...(await rpc('getMultipleAccounts', [keys.slice(i, i + 10), { encoding: 'base64', commitment: 'confirmed', ...more }], 4)).value); return out; };
+  const pools = await ask(jobs.map((j) => j.a)), sides = jobs.map((j, i) => (!pools[i] ? undefined : j.curve ? curveHas(pools[i].data[0]) : vaultsOf(pools[i].owner, pools[i].data[0])));
+  const keys = sides.flatMap((s) => (Array.isArray(s) ? s : [])), got = new Map((await ask(keys, { dataSlice: { offset: 0, length: 72 } })).map((a, i) => [keys[i], a && holds(a.data[0])]));
+  /* a pool that isn't there any more has nothing in it */
+  return Object.fromEntries(ids.map((id) => [id, addUp(id, jobs.flatMap((j, i) => (j.id !== id || sides[i] === undefined ? [] : [Array.isArray(sides[i]) ? sides[i].map((k) => got.get(k)) : sides[i]])))]));
+}
 async function countIt(id) {
   if (id === SOL || CASH.has(id)) return null; /* that's the money itself */
-  const m = moneyIn(await get(DEX + id, 2), id); if (m.blind) return null; if (!m.curve) return m.sure ? m : null;
-  const there = (await rpc('getAccountInfo', [m.curve, { encoding: 'base64', commitment: 'confirmed' }], 3))?.value, c = there ? curveSol(there.data?.[0]) : 0; /* once a coin's left its curve, the curve's gone */
-  return c === null ? null : { sol: m.sol + c, usd: m.usd };
+  const m = moneyIn(await get(DEX + id, 2), id); if (m.blind) return null; if (!m.curve) return m.sure ? m : (await lookIn([id]))[id];
+  const there = (await rpc('getAccountInfo', [m.curve, { encoding: 'base64', commitment: 'confirmed' }], 3))?.value, c = there ? addUp(id, [curveHas(there.data?.[0])]) : { sol: 0, usd: 0 }; /* once a coin's left its curve, the curve's gone */
+  return c && { sol: m.sol + c.sol, usd: m.usd + c.usd };
 }
 function inside(id) {
   if (read[id] && Date.now() - seenAt[id] < 200000) return Promise.resolve(worthOf(read[id], { sol: solPrice, pump: pumpPrice })); /* it's on the board, and we've just read it */
   const had = counted.get(id); if (had && Date.now() - had.t < 120000) return had.v;
   const v = Promise.all([countIt(id), solNow()]).then(([m, s]) => (m ? m.sol * s + m.usd : NaN)).catch(() => NaN); counted.set(id, { t: Date.now(), v }); v.then((n) => { if (!Number.isFinite(n)) counted.delete(id); }); return v;
 }
-/* a lot of them, eight at a time */
-async function insides(ids) { const out = {}; for (let i = 0; i < ids.length; i += 8) await Promise.all(ids.slice(i, i + 8).map(async (id) => { out[id] = await inside(id); })); return out; }
+/* a lot of them. the ones even jupiter says are nearly empty, or that never left pump.fun's curve, are read together. the rest go one by one, eight at a time */
+async function insides(ids) {
+  const out = {}, quiet = ids.filter((id) => { const h = homes.get(id), had = counted.get(id); return h && (h.curve || (h.guess < 50 && h.at.length)) && !(had && Date.now() - had.t < 120000); });
+  if (quiet.length) { const [m, s] = await Promise.all([lookIn(quiet), solNow()]).catch(() => [{}, NaN]); for (const id of quiet) { out[id] = m[id] ? m[id].sol * s + m[id].usd : NaN; if (Number.isFinite(out[id])) counted.set(id, { t: Date.now(), v: Promise.resolve(out[id]) }); } }
+  const rest = ids.filter((id) => !(id in out)); for (let i = 0; i < rest.length; i += 8) await Promise.all(rest.slice(i, i + 8).map(async (id) => { out[id] = await inside(id); })); return out;
+}
 /* what somebody holding this many dollars of it, on paper, would get for it this second */
 async function selling(f, dollars) {
   const amount = Math.floor((dollars / f.price) * 10 ** f.decimals); if (!(amount > 0) || !Number.isSafeInteger(amount)) return null;
@@ -55,7 +72,7 @@ const fact = (dt, dd, sub) => el('div', {}, el('dt', {}, dt), el('dd', {}, dd, s
 function open(...kids) { box.replaceChildren(...kids.filter(Boolean)); box.hidden = false; }
 const failed = (text) => open(el('p', { style: 'margin:0' }, text));
 
-async function look(text, move = true) {
+async function look(text, move = true, all = false) {
   text = text.trim().replace(/^.*\/(?:coin|token|tokens|solana|account|address)\/([1-9A-HJ-NP-Za-km-z]{32,44}).*$/, '$1').replace(/^\$/, ''); if (!text) return q.focus();
   const mine = ++asked, still = () => mine === asked; open(el('p', { style: 'margin:0' }, say('looking'))); if (move) box.scrollIntoView({ block: 'start' });
   try {
@@ -64,36 +81,49 @@ async function look(text, move = true) {
       if (found) { history.replaceState(null, '', '#' + text); const n = await money, f = facts(found, n); return still() && coin(clean(f), still, clean(f) === f); }
       if (location.hash) history.replaceState(null, '', location.pathname); return wallet(text, still);
     }
-    const list = await get(JUP + '/tokens/v2/search?query=' + encodeURIComponent(text)); if (!still()) return;
+    const list = await search(encodeURIComponent(text)); if (!still()) return;
     if (!list.length) return failed(say('nobody'));
-    if (location.hash) history.replaceState(null, '', location.pathname); return await which(list.map((t) => facts(t)), still);
+    if (location.hash) history.replaceState(null, '', location.pathname); return await which(list.map((t) => facts(t)), still, all);
   } catch { if (still()) failed(say('slow')); }
 }
 /* the likeliest eight by jupiter's guess, then in order of what's really in them */
-async function which(list, still) {
+async function which(list, still, all) {
   const some = list.filter((f) => clean(f) === f).sort((a, b) => b.guess - a.guess).slice(0, 8), n = await insides(some.map((f) => f.id)); if (!still()) return;
   const by = some.map((f) => ({ ...f, inside: n[f.id] })).sort((a, b) => (b.inside || 0) - (a.inside || 0)), top = by.filter((f, i) => i === 0 || f.checked || f.inside > Math.max(1000, by[0].inside * 0.002)).slice(0, 5); if (!top.length) return failed(say('nobody'));
   open(el('h2', {}, say(top.length === 1 ? 'this_one' : 'which')), el('p', { class: 'soft', style: 'margin-bottom:20px' }, say(top.length === 1 ? 'this_one_note' : 'which_note')),
-    el('div', { class: 'pick' }, top.map((f) => el('button', { type: 'button', on: () => look(f.id) }, icon(f.icon, 44), el('span', {}, el('b', {}, f.name + ' · ' + f.symbol), ends(f.id) + (f.checked ? ' · ' + say('verified') : '')), el('span', { class: 'has' }, say('has', { money: money(f.inside) }))))));
+    el('div', { class: 'pick' }, top.map((f) => el('button', { type: 'button', on: () => look(f.id) }, icon(f.icon, 44), el('span', {}, el('b', {}, f.name + ' · ' + f.symbol), ends(f.id) + (f.checked ? ' · ' + say('verified') : '')), el('span', { class: 'has' }, say('has', { money: money(f.inside) }))))),
+    (all || top.length === 1) && sameName(top[0], still, all));
 }
 
-/* anybody can copy a name, so a coin's page says who else is using it. jupiter's search stops at twenty: that's why it says "at least" */
-async function sameName(f) {
-  const lists = await Promise.all([...new Set([f.symbol, f.name].filter(Boolean))].map((x) => get(JUP + '/tokens/v2/search?query=' + encodeURIComponent(x))));
-  const all = namesakes(lists.flat(), f), some = all.map((t) => facts(t)).sort((a, b) => b.checked - a.checked || b.guess - a.guess).slice(0, 4), n = await insides(some.map((x) => x.id));
-  return { n: all.length, ...standing(f, some.map((x) => ({ id: x.id, checked: x.checked, inside: n[x.id] }))) };
+/* anybody can copy a name, so a coin's page says who else is using it, and shows them side by side with the money in each. jupiter's
+   search stops at twenty: that's why it says "at least" */
+function sameName(f, still, all = false) {
+  const line = el('p', { class: 'same' }, say('looking')), faces = el('div', { class: 'faces', hidden: '' }), box = el('div', {}, line, faces);
+  const see = async () => {
+    line.querySelector('.all')?.remove(); faces.hidden = false; faces.replaceChildren(el('p', { class: 'soft' }, say('looking'))); const n = await insides([f, ...others].map((x) => x.id)); if (!still()) return;
+    faces.replaceChildren(...[f, ...others].sort((a, b) => (n[b.id] || 0) - (n[a.id] || 0)).map((x) => el('button', { type: 'button', class: x === f && 'here', on: () => look(x.id) }, icon(x.icon, 72), el('b', {}, held(n[x.id])), el('span', {}, ends(x.id)))));
+  };
+  let others = []; (async () => {
+    const lists = await Promise.all([...new Set([f.symbol, f.name].filter(Boolean))].map((x) => search(encodeURIComponent(x)))), same = namesakes(lists.flat(), f);
+    others = same.map((t) => facts(t)).filter((x) => clean(x) === x).sort((a, b) => b.checked - a.checked || b.guess - a.guess); const some = others.slice(0, 4), n = await insides(some.map((x) => x.id)); if (!still()) return;
+    if (!same.length) return box.remove();
+    const r = standing(f, some.map((x) => ({ id: x.id, checked: x.checked, inside: n[x.id] }))), button = (words, on, c) => [gap || ' ', el('button', { type: 'button', class: c, on }, say(words))];
+    line.replaceChildren([say('same_count', { n: count(same.length) }), r.say && say(r.say, { money: held(r.that?.inside) }), r.that && say('same_check')].filter(Boolean).join(gap), ...(r.that ? button('same_see', () => look(r.that.id)) : []), ...(others.length ? button('same_all', see, 'all') : []));
+    if (r.warn) line.classList.add('warn'); if (all) see();
+  })().catch(() => { if (still()) box.remove(); });
+  return box;
 }
 
 function coin(f, still, named = true) {
   const gets = [100, 1000, 5000].map((d) => ({ d, cell: el('td', { class: 'n' }, '…'), lost: el('td', { class: 'n' }, '') }));
-  const flags = el('li', {}, say('rug_asking')), same = named && el('p', { class: 'same' }, say('looking'));
+  const flags = el('li', {}, say('rug_asking'));
   const share = el('button', { type: 'button', on: async () => { try { await navigator.clipboard.writeText(location.href); share.textContent = say('copied'); } catch { share.textContent = location.href; } } }, say('copy'));
   open(
     el('div', { class: 'who' }, icon(f.icon, 68), el('div', {}, el('h2', {}, f.name), el('p', {}, f.symbol + ' · ' + f.id))),
-    same,
+    named && sameName(f, still),
     el('dl', { class: 'facts four' },
       fact(say('paper'), money(f.cap), say('paper_note', { price: price(f.price), change: change(f.day) })),
-      fact(say('inside'), money(f.inside), !Number.isFinite(f.part) ? say('inside_unknown') : f.part < 0.0005 ? say('inside_none') : say('inside_note', { percent: percent(f.part) })),
+      fact(say('inside'), held(f.inside), !Number.isFinite(f.part) ? say('inside_unknown') : f.part < 0.0005 ? say('inside_none') : say('inside_note', { percent: percent(f.part) })),
       fact(say('traded'), money(f.traded), !(f.inside > 0 && f.traded > 0) ? say('quiet') : f.times >= 1.05 ? say('traded_times', { n: f.times >= 10 ? count(f.times) : f.times.toFixed(1), buys: count(f.buys), sells: count(f.sells) }) : say('traded_part', { percent: percent(f.times), buys: count(f.buys), sells: count(f.sells) })),
       fact(say('nobots'), f.traded >= 100 ? percent(f.realShare) : '—', f.traded >= 100 ? say('nobots_note', { money: money(f.real), n: count(f.traders) }) : say('nobots_none'))),
     el('div', { class: 'pair' },
@@ -107,11 +137,6 @@ function coin(f, still, named = true) {
         f.maker === OFFICE && el('li', {}, say(f.id === OURS ? 'ours' : 'ours_too'))))),
     talk(f),
     el('div', { class: 'act' }, keeper(f), share, el('a', { href: 'https://dexscreener.com/solana/' + f.id, target: '_blank', rel: 'noopener' }, say('chart')), el('a', { href: 'https://rugcheck.xyz/tokens/' + f.id, target: '_blank', rel: 'noopener' }, say('report'))));
-  if (same) sameName(f).then((r) => {
-    if (!still()) return; if (!r.n) return same.remove();
-    same.replaceChildren([say('same_count', { n: count(r.n) }), r.say && say(r.say, { money: money(r.that?.inside) }), r.that && say('same_check')].filter(Boolean).join(gap), ...(r.that ? [gap || ' ', el('button', { type: 'button', on: () => look(r.that.id) }, say('same_see'))] : []));
-    if (r.warn) same.classList.add('warn');
-  }).catch(() => { if (still()) same.remove(); });
   (async () => { for (const g of gets) { const got = await selling(f, g.d); if (!still()) return; g.cell.textContent = got === null ? say('no_way_out') : money(got); g.lost.textContent = got === null ? '' : percent(Math.max(0, 1 - got / g.d)); if (got !== null && got < g.d * 0.8) g.lost.className = 'n warn'; } })();
   get('https://api.rugcheck.xyz/v1/tokens/' + f.id + '/report/summary', 2).then((j) => { if (!still()) return; const r = (j.risks || []).map((x) => x.name); flags.textContent = r.length ? say('rug_marks', { list: r.join(', ') }) : say('rug_none'); if (r.length) flags.className = 'warn'; }).catch(() => { if (still()) flags.textContent = say('rug_down'); });
 }
@@ -310,8 +335,8 @@ $('#all').addEventListener('click', () => { every = true; drawBoard(); $('#board
 const here = () => document.visibilityState === 'visible';
 /* where the coin isn't offered, the page asks for nothing */
 if (!document.documentElement.classList.contains('away')) {
-  recall(); drawMine(); const from = decodeURIComponent(location.hash.slice(1)); if (from && !carried(from) && !pictured(from)) look(from, false);
-  addEventListener('hashchange', () => { const h = decodeURIComponent(location.hash.slice(1)); if (isKey(h)) look(h); else if (carried(h)) watch(); else pictured(h); });
+  recall(); drawMine(); const from = decodeURIComponent(location.hash.slice(1)); if (from && !carried(from) && !pictured(from)) from.startsWith('all/') ? look(from.slice(4), false, true) : look(from, false);
+  addEventListener('hashchange', () => { const h = decodeURIComponent(location.hash.slice(1)); if (isKey(h)) look(h); else if (h.startsWith('all/')) look(h.slice(4), true, true); else if (carried(h)) watch(); else pictured(h); });
   board().then(() => { watch(); tape(); lately(); }); setInterval(() => here() && board().then(() => { watch(); lately(); }), 60000);
   addEventListener('storage', (e) => { if (e.key === KEEP) { recall(); watch(); } }); setInterval(() => here() && tape(), 12000); setInterval(() => here() && drawTape(), 5000);
 }

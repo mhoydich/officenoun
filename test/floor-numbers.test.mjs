@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
-import { money, price, brief, percent, change, facts, trade, note, since, noteWords, downWords, tidy, fault, pack, unpack, quilt, isKey, ends, OURS, POOL, came, signed, insideThen, moneyIn, curveSol, accountsOf, poolsOf, worthOf, amountIn, base58, SOL, USDC, PUMP, namesakes, standing } from '../public/market/floor/numbers.js';
+import { money, price, brief, percent, change, facts, trade, note, since, noteWords, downWords, tidy, fault, pack, unpack, quilt, isKey, ends, OURS, POOL, came, signed, insideThen, moneyIn, curveHas, held, accountsOf, poolsOf, worthOf, amountIn, base58, SOL, USDC, PUMP, namesakes, standing, vaultsOf, holds, addUp, curveOf } from '../public/market/floor/numbers.js';
 const T = JSON.parse(readFileSync(new URL('./floor-trades.json', import.meta.url), 'utf8')), at = (p) => new URL('../public/market/floor/' + p, import.meta.url);
 
 test('dollars read the way a trader reads them', () => {
@@ -66,11 +66,13 @@ test('the money in a coin is SOL, dollars and PUMP, and never its own coins', ()
   const gone = { ...pair('raydium', A, SOL, 0, 0, { liquidity: undefined }), txns: { h24: { buys: 3, sells: 1 } } }; assert.equal(moneyIn([...pairs, gone], A).sure, false); /* people trade there and nobody's counted it, so the sum's missing something */
   assert.equal(moneyIn([...pairs, { ...gone, txns: { h24: { buys: 0, sells: 0 } } }], A).sure, true); assert.equal(moneyIn([...pairs, { ...gone, quoteToken: { address: 'B'.repeat(43) } }], A).sure, true);
   assert.equal(moneyIn([{ ...pair('pumpswap', A, PUMP, 1, 1000, { priceUsd: undefined }), txns: gone.txns }], A).sure, false); /* no price for PUMP isn't the same as worth nothing */
-  for (const none of [[], null, undefined, [pair('launchlab', A, SOL, 0, 0, { liquidity: undefined })], [pair('pumpfun', A, USDC, 0, 0, { liquidity: undefined })]]) { const x = moneyIn(none, A); assert.equal(x.sure || Boolean(x.curve), false); } /* nobody's said, so we don't say either */
+  for (const none of [[], null, undefined, [pair('launchlab', A, SOL, 0, 0, { liquidity: undefined })]]) { const x = moneyIn(none, A); assert.equal(x.sure || Boolean(x.curve), false); } /* nobody's said, so we don't say either */
+  assert.equal(moneyIn([pair('pumpfun', A, USDC, 0, 0, { liquidity: undefined, pairAddress: 'curve' })], A).curve, 'curve', 'some start against dollars');
 });
 test('a new coin has in it what people put in, not the thirty SOL pump.fun pretends it starts with', () => {
-  const real = curveSol('F7f4N2DYrGCxvsYy9ccDAHPoyQoHAAAAsSa05mPJAgBzPKYOAAAAAACAxqR+jQMAADHv8XI5dveLb6HUhKmdnHWJPnyqC/gTWeWtWp25ijDiAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACbewQAAAAAAAAAAAAAAAAAAACsI/wGAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA='); assert.ok(real > 0.2 && real < 0.3, String(real)); /* team moo, december 27 */
-  assert.equal(curveSol(''), null); assert.equal(curveSol(undefined), null); assert.equal(curveSol(btoa('x'.repeat(60))), null);
+  const real = curveHas('F7f4N2DYrGCxvsYy9ccDAHPoyQoHAAAAsSa05mPJAgBzPKYOAAAAAACAxqR+jQMAADHv8XI5dveLb6HUhKmdnHWJPnyqC/gTWeWtWp25ijDiAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACbewQAAAAAAAAAAAAAAAAAAACsI/wGAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA='); assert.equal(real.mint, SOL); assert.ok(real.amount > 2e8 && real.amount < 3e8, String(real.amount)); /* team moo, december 27 */
+  assert.deepEqual(curveHas('F7f4N2DYrGDzfv8zitoDAGXCfCcAAAAA8+bs5/jbAgABAAAAAAAAAACAxqR+jQMAAGAi7CcPjsg7WiHi9LzdTbr80+JCsqFUxII3CKPR+YlnAQDG+nrzvtutOj1l82qryXQxsbvkwtL24OR8pgIDRS9dYQAAAAAAAAAAAADIHAIAAAAAAHKwBgAAAAAAAAC50v8AAAAAAAAAAAAAAAAAAAAAAAAAAB3gAR0AAAAAYCLsJw+OyDtaIeL0vN1NuvzT4kKyoVTEgjcIo9H5iWc='), { mint: USDC, amount: 1 }, 'this one started against dollars, and it says so itself');
+  assert.equal(curveHas(''), null); assert.equal(curveHas(undefined), null); assert.equal(curveHas(btoa('x'.repeat(60))), null);
 });
 test('the board adds up what’s in its pools’ own accounts', () => {
   const { coins, pools } = JSON.parse(readFileSync(at('board.json'), 'utf8')), all = coins.flatMap(accountsOf); assert.equal(pools.slice(10), '-' + createHash('sha256').update(coins.map((c) => [c.mint, ...accountsOf(c)].join()).join('|')).digest('hex').slice(0, 8), 'the list changed without its name changing. run scripts/board-pools.mjs');
@@ -115,4 +117,27 @@ test('a coin with a borrowed name is told apart by its money, and by jupiter\'s 
   const unknown = standing(f(NaN, { guess: 5000 }), [o('c', 7000)]); assert.equal(unknown.say, 'same_big'); assert.equal(unknown.warn, false, 'we couldn\'t count this one, so we don\'t scare anybody');
   assert.equal(standing(f(NaN, { guess: 1 }), [o('c', 7000)]).warn, true, 'nobody can count it, and even jupiter\'s guess is a dollar');
   assert.deepEqual(standing({ id: USDC, inside: NaN }, [o('c', 7000)]), {}, 'the money itself');
+});
+
+test('a pool nobody lists says itself which accounts it keeps its coins in', () => {
+  const key = (n) => Uint8Array.from({ length: 32 }, (_, i) => (i ? n + i : n)), [coin, one, two] = [11, 60, 120].map(key), METEORA = 'cpamdpZCGKUy5JxQXB4dcpGPiikHawvSWAd6mEn1sGG';
+  const data = (at, size = 400) => { const b = new Uint8Array(size); for (const [o, v] of at) b.set(v, o); return Buffer.from(b).toString('base64'); }, eight = (n) => new Uint8Array(new BigUint64Array([BigInt(n)]).buffer);
+  assert.deepEqual(vaultsOf(METEORA, data([[232, one], [264, two]])), [base58(one), base58(two)]);
+  for (const [who, what] of [['somebody else', data([])], [METEORA, ''], [METEORA, '!!'], [METEORA, data([], 270)]]) assert.equal(vaultsOf(who, what), null);
+  assert.deepEqual(holds(data([[0, coin], [64, eight(5e9)]], 72)), { mint: base58(coin), amount: 5e9 }); assert.equal(holds(data([], 40)), null);
+  const c = base58(coin), has = (mint, amount) => ({ mint, amount });
+  assert.deepEqual(addUp(c, [[has(c, 9e15), has(SOL, 2e9)], [has(USDC, 3e6), has(c, 1)], has(SOL, 5e8)]), { sol: 2.5, usd: 3 }, 'two pools and what is on the curve');
+  assert.deepEqual(addUp(c, [has(USDC, 7e6)]), { sol: 0, usd: 7 }, 'a curve in dollars'); assert.equal(addUp(c, [has(PUMP, 7e6)]), null, 'no price for it here'); assert.equal(addUp(c, [has(base58(one), 7e6)]), null);
+  assert.equal(addUp(c, []), null, 'no pool, no number'); assert.equal(addUp(c, [[has(c, 1), null]]), null); assert.equal(addUp(c, [null]), null);
+  assert.equal(addUp(c, [[has(SOL, 9e9), has(USDC, 9e6)]]), null, 'a pool for something else is not this coin\'s money');
+});
+
+const CURVES = [['9BUtN55wAwNxeEWKV8YB8wAjhTdkHXy1vhWqcn6Upump', 'nB55te3QyVqYAzT8pTNU9GuyvtaCVe6SboW12SLaNLY'], ['Byimmr4upigTmBz23QRAonvro6CMXvYVPe1eRzbPy56W', '5DwTMXPRyayg58jjvzasWDGmmJHbBJbDuDLYpbYYR2T2'], ['ozDxn1XpZhi9iUDqWsAQGYzbncuDwVGFfU2aH2kNSoq', 'BQDC117aJ4s9eeM1F51VU7m1qMipvokC4X291UG9iYxG'], ['8eR2JE36nE1J4DDYJugm5yCE4nxEtkfkoS5eCmcg8UKu', 'BLaCdSYcy2K5kbsqGxCJLmXxecyeZLkBJdmgLMbPdnof'], ['359GDgbQYRAPi9jHxfPes1VaZkirrKTq33qo8tbMuRen', 'J6ksziCArSR8JB5Cn7DGRGFwzm3prJdHWpLqHaUfzvXs'], ['11111111111111111111111111111112', '6a4LFmuhp8nomd5ut4WGSLcGuDSJrKKxtT76fiKhKNs1'], ['ED5nyyWEzpPPiWimP8vYm7sD7TD3LAt3Q3gRTWHzPJBY', 'Ak4Cu8ZTTbaLvAubaCSpzdrEKbpwMpkF4RArSoRLRvMF'], ['9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump', 'TBHe5tJnuT4CQbHorJ1uVdfUoaYGPKgfCpiv2jgesVN']];
+test('pump.fun\'s curve is where solana says it is', async () => {
+  /* worked out with solana's own library, so ours can be held against it. each took a different number of tries */
+  for (const [coin, curve] of CURVES) assert.equal(await curveOf(coin), curve);
+});
+
+test('under half a cent is nothing, and not knowing isn\'t nothing', () => {
+  assert.deepEqual([0, 0.00182, 6.08e-8, 0.0071, 0.25, 1.7, 7250, NaN].map(held), ['$0', '$0', '$0', '$0.01', '$0.25', '$1.70', '$7,250', '—']);
 });
