@@ -1,0 +1,54 @@
+{
+  "updated": "2026-12-27",
+  "loomRoom": "https://pointcast.xyz/loom/?to=%23interns",
+  "repo": "https://github.com/mhoydich/officenoun",
+  "tracks": [
+    {
+      "name": "CS track",
+      "scope": "small web pages, scripts, tests, accessibility, and live show tools in plain HTML, CSS, and Node (no build framework)"
+    },
+    {
+      "name": "PM track",
+      "scope": "short specs, playtesting on a real phone, catching broken promises, triaging open work, and clear handoffs"
+    }
+  ],
+  "interns": [
+    {
+      "name": "Satjeet Singh",
+      "handle": "Satjeet2005",
+      "track": "CS track",
+      "since": "December 2026",
+      "note": "opened pointcast PR #1993 to keep /intern and /chain/interns in sync from one file"
+    }
+  ],
+  "starters": [
+    {
+      "id": "meta-descriptions",
+      "title": "Add plain page descriptions to six pages",
+      "kind": "GitHub web edit OK",
+      "time": "20 min",
+      "detail": "Six public pages currently have no meta description tag: /hum/, /ledger/, /oven/, /slots/, /night-lines/, and /rain-shift/. Read each page, write one plain sentence under 155 characters, and add it to the head."
+    },
+    {
+      "id": "broken-icons",
+      "title": "Fix two broken local icon links",
+      "kind": "GitHub web edit OK",
+      "time": "15 min",
+      "detail": "public/kit/ui/index.html points to noun.svg (which resolves to /kit/ui/noun.svg) and public/year/index.html points to /icon.svg. Point both to /noun.svg and verify with npm run build."
+    },
+    {
+      "id": "share-cards",
+      "title": "Add share pictures to /night-lines/ and /rain-shift/",
+      "kind": "Local clone",
+      "time": "30 min",
+      "detail": "Both pages currently share with no og:image card. Capture a clean 1200x630 picture from each page, keep the file small, wire og:image and og:image:alt, and confirm npm test stays green."
+    },
+    {
+      "id": "hum-mobile-type",
+      "title": "Check small text on /hum/ at phone width",
+      "kind": "Local clone",
+      "time": "45 min",
+      "detail": "Open /hum/ at 390px wide, enlarge any labels that sit too small to read comfortably on a phone without causing horizontal scroll, and attach before and after screenshots to the PR."
+    }
+  ]
+}
