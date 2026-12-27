@@ -1,6 +1,6 @@
 /* one coin, or everybody using one name, looked up on a server for somebody else's agent. the sums are the trading floor's own.
    everything has a time limit, because whoever's asking is in the middle of a conversation */
-import { USDC, SOL, PUMP, OURS, OFFICE, CASH, RUDE, money, held, count, facts, moneyIn, curveHas, vaultsOf, holds, addUp, curveOf, cardOf, cardSays, coinSays, paid, lastOf, namesakes, standing } from '../../public/market/floor/numbers.js';
+import { USDC, SOL, PUMP, OURS, OFFICE, CASH, RUDE, money, held, count, facts, moneyIn, curveHas, vaultsOf, holds, addUp, paintOn, painted, curveOf, cardOf, cardSays, coinSays, paid, lastOf, namesakes, standing } from '../../public/market/floor/numbers.js';
 const JUP = 'https://lite-api.jup.ag', DEX = 'https://api.dexscreener.com/token-pairs/v1/solana/', RPCS = ['https://solana.api.pocket.network', 'https://solana-rpc.publicnode.com', 'https://solana.publicnode.com'];
 const PAGE = 'https://officenoun.xyz/market/floor/';
 
@@ -36,6 +36,14 @@ async function dollars(list, sol) {
   const [ones, all] = await Promise.all([Promise.all(big.map((t) => insideOne(t).catch(() => null))), rest.length ? chain(rest).catch(() => ({})) : {}]);
   const usd = (m) => (m && (!m.sol || sol > 0) ? m.sol * (sol || 0) + m.usd : NaN); return new Map([...big.map((t, i) => [t.id, usd(ones[i])]), ...rest.map((t) => [t.id, usd(all[t.id])])]);
 }
+/* the part of the price that isn't in the pool. null when there's none, or when nobody would tell us */
+async function paintedOn(t) {
+  for (const at of new Set([t.graduatedPool, t.firstPool?.id])) {
+    if (!at || at === t.id) continue; const [a] = await read([at]), p = a && paintOn(a.owner, a.data[0]); if (p?.coin !== t.id) continue;
+    const [k] = p.n > 0 ? await read([p.key], { dataSlice: { offset: 0, length: 72 } }) : []; return (k && painted(p, holds(k.data[0])?.amount)) || null;
+  }
+  return null;
+}
 const many = (n, one, more) => count(n) + ' ' + (n === 1 ? one : more), polite = (t) => !RUDE.test(t.name + ' ' + t.symbol);
 const round = (n) => (Number.isFinite(n) ? Math.round(n * 100) / 100 : null);
 
@@ -65,7 +73,7 @@ export async function coin(id) {
   if (!t && !list) throw new Error('nobody answered');
   if (!t) return { status: 404, body: { found: false, says: ['Nobody we asked knows a coin at ' + id + '. Check every character: one wrong letter is a different address. It could also be a wallet, or a coin nobody has traded yet.'] } };
   const names = [...new Set([t.symbol, t.name].filter(Boolean))];
-  const [m, lists, quotes, can, hold] = await Promise.all([insideOne(t, pairs).catch(() => null), Promise.all(names.map((n) => search(n))).catch(() => null), Promise.all([100, 1000, 4900, 5000].map((d) => selling(t, d))), rights(id).catch(() => null), weHold(id).catch(() => null)]);
+  const [m, lists, quotes, can, hold, paint] = await Promise.all([insideOne(t, pairs).catch(() => null), Promise.all(names.map((n) => search(n))).catch(() => null), Promise.all([100, 1000, 4900, 5000].map((d) => selling(t, d))), rights(id).catch(() => null), weHold(id).catch(() => null), paintedOn(t).catch(() => null)]);
   const inside = m && (!m.sol || sol > 0) ? m.sol * (sol || 0) + m.usd : NaN, f = facts(t, inside), same = lists && namesakes(lists.flat(), f), near = (same || []).map((x) => facts(x)).sort((a, b) => b.checked - a.checked || b.guess - a.guess).slice(0, 5);
   const theirs = await dollars((same || []).filter((x) => near.some((n) => n.id === x.id)), sol), others = near.map((n) => ({ ...n, inside: theirs.get(n.id) }));
   const at = standing(f, others), sells = quotes.map((q) => (q === undefined ? undefined : paid(q && q.gets, inside))), last = lastOf(sells[3], sells[2], sells[0]), slots = quotes.map((q) => q?.slot).filter(Number.isFinite), made = f.maker === OFFICE, powers = can?.extras || [], title = polite(t) ? `${t.name} (${t.symbol})` : 'This coin';
@@ -73,6 +81,7 @@ export async function coin(id) {
   const says = [
     Number.isFinite(inside) ? `${title} has ${held(inside)} in it. That's the most that everybody selling could take out between them.${f.cap > 0 ? ` On paper it's worth ${money(f.cap)}.` : ''}` : `${title}: we can't say how much money is in it. Either it's mostly traded against some other coin, or nobody would tell us just now.`,
     sells[1] === undefined ? "We couldn't get a selling price just now." : sells[1] === null ? `Nobody could sell $1,000 of it right now.${inside < 1000 ? " There isn't that much in it." : ''}` : `If you sold $1,000 of it right now, you'd get about ${money(sells[1])}.${last === null ? '' : ` The first $100 brings back ${money(sells[0])}, and the last $100 of a $5,000 sale brings back ${money(last)}.`}`,
+    ...(paint?.share >= 0.05 ? [`Its price counts ${paint.all}, but only ${paint.there} of that is in the pool.`] : []),
     !same ? "We couldn't check who else is using its name just now." : same.length ? `At least ${same.length === 1 ? 'one other coin uses' : count(same.length) + ' other coins use'} the same name or ticker.${which} Compare the whole address before you do anything.` : 'We found no other coin with its name.',
     ...(f.more ? ['Its maker can still make more of it.'] : []), ...(f.freeze ? ["Its maker can freeze it in people's wallets."] : []), ...powers.map((p) => POWERS[p]), ...(can?.name ? ['Its name and picture can still be changed.'] : []),
     made ? `We made this coin${hold === false ? '.' : ' and we hold some.'}` : hold ? "We didn't make this coin. Our wallet has some." : hold === null ? "We didn't make this coin." : "We didn't make this coin and our wallet has none.",
@@ -82,6 +91,8 @@ export async function coin(id) {
     whose: { we_made_it: made, we_hold_some: hold, note: 'By the wallet our coins were made from. People who work here could have their own.' },
     coin: { address: id, name: polite(t) ? t.name : null, ticker: polite(t) ? t.symbol : null, verified_by_jupiter: t.part ? null : f.checked, started: f.born || null },
     money: { inside_usd: round(inside), on_paper_usd: round(f.cap), price_usd: t.usdPrice ?? null, change_24h_percent: round(f.day), if_you_sold: [[100, 0], [1000, 1], [5000, 3]].map(([d, i]) => ({ worth: d, gets: round(sells[i] ?? NaN) })), last_100_of_5000_gets: round(last ?? NaN),
+      last_100_worked_out_from: last === null ? null : { sold_5000_gets: round(sells[3]), sold_4900_gets: round(sells[2]), asked_in_the_same_slot: quotes[2].slot === quotes[3].slot, note: 'The first minus the second, and never more than the first $100 gets.' },
+      price_counts: paint && { all: paint.all, in_the_pool: paint.there, not_there: paint.gone, not_there_percent: round(paint.share * 100), why: "Pump.fun's pools work out a price as if this much more money were in them. Nearly every coin that's had a pool of its own since July 21, 2026 has it. It's virtual_quote_reserves in the pool's account." },
       quoted: slots.length ? { by: 'Jupiter', what: 'What it would pay for each size, after fees and what the sale itself does to the price. Each size is its own question, and we leave out any answer bigger than the money in the pools.', first_slot: Math.min(...slots), last_slot: Math.max(...slots) } : null },
     trading_24h: { usd: round(f.traded), buys: f.buys, sells: f.sells, wallets: f.traders || null, share_without_bots: t.part ? null : round(f.realShare) }, holders: f.holders ?? null, ten_biggest_hold_percent: round(f.top),
     maker: { can_make_more: f.more, can_freeze: f.freeze, can_change_its_name: can ? can.name : null, picture_kept_at: can?.picture || null, other_powers: can && powers, coins_made: f.made ?? null },

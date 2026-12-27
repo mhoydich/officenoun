@@ -83,6 +83,19 @@ const SPOTS = { pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA: [139, 171], cpamdpZ
 export function vaultsOf(owner, data) { const at = SPOTS[owner], b = bytes(data); return at && b.length >= at[1] + 32 ? at.map((i) => base58(b.subarray(i, i + 32))) : null; }
 /* the first 72 bytes of a token account: which coin it's for, whose it is, and how much is in it */
 export function holds(data) { const b = bytes(data); return b.length < 72 ? null : { mint: base58(b.subarray(0, 32)), amount: Number(new DataView(b.buffer).getBigUint64(64, true)) }; }
+/* a pump.fun pool can count money that isn't in it when it works out a price. since july 21, 2026, about 17.6 SOL ($2,516 in a pool of dollars) goes on
+   buying nearly every coin back in the first five minutes of its own pool, and the pool counts it from then on as if it had never been spent. it's a signed
+   number in the pool's own account, and pump.fun writes about it as "virtual_quote_reserves". this gives that number, the coin, what it's paid with, and the
+   account that has the real money. null for any other kind of pool */
+export function paintOn(owner, data) {
+  const b = bytes(data); if (owner !== 'pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA' || b.length < 261) return null;
+  const v = new DataView(b.buffer), key = (at) => base58(b.subarray(at, at + 32)); return { coin: key(43), mint: key(75), key: key(171), n: Number((v.getBigInt64(253, true) << 64n) + v.getBigUint64(245, true)) };
+}
+/* the three amounts, the way you'd say them. null when it's none, or less than half a percent, or some other coin's what it's paid with */
+export function painted(p, there) {
+  const sol = p?.mint === SOL; if (!(p?.n > 0) || !(there >= 0) || !(sol || CASH.has(p.mint))) return null; const share = p.n / (p.n + there); if (share < 0.005) return null;
+  const one = (n) => (sol ? (n >= 99.95 ? count(n) : n.toFixed(1).replace(/\.0$/, '')) + ' SOL' : money(n)), by = sol ? 1e9 : 1e6; return { share, all: one((p.n + there) / by), there: one(there / by), gone: one(p.n / by) };
+}
 /* the money in one coin's pools, once all of that's been read: two accounts for a pool, or one amount for a curve. null if there's one in
    there we couldn't read, or one that's paid into with some other coin, or nothing at all */
 export function addUp(coin, pools) {

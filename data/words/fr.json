@@ -73,6 +73,7 @@
   "gone": "Perte",
   "edge": "Les premiers $100 vendus vous rapportent {first}. Les derniers $100 d’une vente de $5,000 vous rapportent {last}.",
   "asked": "Cotation de Jupiter à {time}, frais compris, ainsi que l’effet de votre propre vente sur le prix. Montrer les derniers $100, c’est une idée de FairVenue.",
+  "painted": "Le prix est calculé sur {all}, mais seuls {there} sont vraiment dans le pool. Le reste, {gone}, n’y est pas. Pump.fun fait ce calcul pour presque tous les tokens qui ont leur propre pool depuis le 21 juillet 2026.",
   "no_way_out": "Impossible de vendre pour le moment",
   "touch": "Qui peut intervenir",
   "more_yes": "Le créateur peut encore en créer davantage.",
