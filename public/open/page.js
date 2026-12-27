@@ -13,7 +13,7 @@ const KEEP = "officenoun.open"; /* this tab only, so a reload doesn't lose your 
 /* me: { name, job, done, finished: [jobs], moved } or null. at: ask, name, in, finished, socials, careful, left */
 let at = "ask", me = null, job = "", lastName = "", warned = "";
 /* self: whoever this browser knows you as, from me.js, or null. known: everybody who's sat down from it */
-let self = null, known = [], badges = new Map(), via = "", posted = "", busy = false;
+let self = null, known = [], badges = new Map(), via = "", posted = "", busy = false, far = false;
 let room = { messages: [], ops: [] }, mine = [], owed = null, sending = Promise.resolve();
 let working = null, playing = null, drawn = "", picture = "", owedShown = false;
 
@@ -71,6 +71,7 @@ function desk() {
 /* ---- somebody we know. one tap and they're in ---- */
 function hi() {
   $("hi").hidden = at !== "ask" || !self;
+  $("before").hidden = !far;
   if (!self) return;
   const now = Date.now(), n = Me.dayNumber(self, now);
   $("hi-words").textContent = `hi ${self.name}.${n > 1 && !self.days.includes(Me.dayOf(now)) ? ` this'll be your ${Me.nth(n)} day.` : ""}`;
@@ -96,6 +97,8 @@ async function posting() {
   $("on").textContent = on.length ? `you're ${Q.listOf(on.map((o) => `${o.who} on ${NAMES[o.on]}`))}.${sure.length ? "" : " only you can see that so far."}` : "";
   $("add").textContent = on.length ? "change your socials" : "add your socials";
   $("add").hidden = !self;
+  $("far").hidden = !far || !self?.seed || self.far;
+  $("far").textContent = `be ${self?.name} on your other devices`;
   for (const k of ["x", "bluesky", "threads"]) $(`to-${k}`).href = await link(k, calledOn(k));
 }
 for (const k of B.PLACES) $(`to-${k}`).addEventListener("click", (e) => {
@@ -151,6 +154,25 @@ $("link-form").addEventListener("submit", async (e) => {
   $("add").focus({ preventScroll: true });
 });
 $("link").addEventListener("input", () => { $("link-told").textContent = ""; });
+
+/* ---- the same you on another device ---- */
+$("far").addEventListener("click", async () => {
+  const told = (s) => { $("far-told").textContent = s; $("far-told").hidden = !s; };
+  told("");
+  try { await Me.goFar(self); posting(); told(`that's kept with your passkeys. on another device, pick a job, tap "i've been here before", and you're ${self.name}.`); }
+  catch (e) { told(e?.name === "NotAllowedError" ? "" : "your phone wouldn't do that just now."); }
+});
+$("before").addEventListener("click", async () => {
+  $("told").textContent = "";
+  try {
+    const p = await Me.comeBack();
+    if (!p) { $("told").textContent = "there's no name in that one, so tell us again."; return; }
+    /* the room remembers their days and where else they are. if it doesn't answer, they're still them */
+    const j = await ask(`${Q.API}?from=${encodeURIComponent(p.address)}`).catch(() => null);
+    self = Me.remember(p, j?.sent, Q.ROOM); known = [self, ...known.filter((q) => q.address !== self.address)];
+    sit(self.name);
+  } catch (e) { if (e?.name !== "NotAllowedError") $("told").textContent = "that didn't work just now. type your name instead."; }
+});
 
 /* ask next door whether a post is really theirs. each one's only asked about once a visit, unless nobody answered */
 const answers = new Map();
@@ -364,7 +386,7 @@ async function sit(name) {
   else {
     if (self?.name !== name) self = known.find((p) => p.name === name) ?? await Me.start(name);
     /* somebody we only had a name for gets a badge the first time they sit down */
-    if (!self.address) { const p = await Me.start(name); self.address = p.address; self.keys = p.keys; }
+    if (!self.address) { const p = await Me.start(name); Object.assign(self, { address: p.address, keys: p.keys, seed: p.seed }); }
     const today = Me.dayOf(Date.now());
     if (!self.days.includes(today)) self.days.push(today);
     self.last = Date.now(); known = [self, ...known.filter((p) => p !== self)];
@@ -429,6 +451,7 @@ const from = new URLSearchParams(location.search).get("with");
 via = from ? who(from) : "";
 if (location.search) try { history.replaceState(null, "", location.pathname); } catch { /* fine */ }
 known = await Me.everybody();
+Me.canGoFar().then((yes) => { far = yes; hi(); if (me) posting(); });
 me = kept();
 self = (me ? known.find((p) => p.name === me.name) : known[0]) ?? null;
 if (self && via === who(self.name)) via = "";

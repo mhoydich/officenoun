@@ -1,7 +1,7 @@
 /* https://officenoun.pages.dev/open/post?on=x&who=mhoydich&id=2137282211661377613&badge=did:key:z6Mk...
    did that account post the link that was made for it and this badge? x and bluesky both let anybody look a post up, so there's
    no key and no sign-in, and nothing's kept. take the post down and the answer turns into no. CC0 */
-import { keyOf, pass } from "../../live-lib/open/badge.js";
+import { keyOf, pass } from "../../public/open/copied/badge.js";
 
 const HEAD = { "access-control-allow-origin": "*", "content-type": "application/json; charset=utf-8", "x-robots-tag": "noindex" };
 const say = (body, keep) => new Response(JSON.stringify(body) + "\n", { status: 200, headers: { ...HEAD, "cache-control": `public, max-age=${keep}` } });
