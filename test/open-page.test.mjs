@@ -11,12 +11,12 @@ import { address, SHOW } from "../public/open/show.js";
 import * as Q from "../public/open/rules.js";
 
 const read = (f) => readFile(new URL(`../public/open/${f}`, import.meta.url), "utf8");
-const [html, css, page, rules, scene, show] = await Promise.all(["index.html", "open.css", "page.js", "rules.js", "scene.js", "show.js"].map(read));
+const [html, css, page, rules, scene, show, me] = await Promise.all(["index.html", "open.css", "page.js", "rules.js", "scene.js", "show.js", "me.js"].map(read));
 const LA = "America/Los_Angeles", t = (s) => Date.parse(s);
 
 test("the copies the page carries are the same as live-lib", async () => {
   for (const [name, text] of Object.entries(await copies())) assert.equal(await read(`copied/${name}`), text, `${name} is out of date: node scripts/open-page.mjs`);
-  assert.deepEqual((await readdir(new URL("../public/open/copied/", import.meta.url))).sort(), ["jobs.js", "noun.js", "parts.js", "seats.js", "words.js"]);
+  assert.deepEqual((await readdir(new URL("../public/open/copied/", import.meta.url))).sort(), ["badge.js", "jobs.js", "noun.js", "parts.js", "seats.js", "words.js"]);
 });
 
 test("a name's Noun is the one the board would pick, and none of them wears money", () => {
@@ -112,7 +112,7 @@ test("the show's on our own channel and nowhere else, and it isn't there until s
 
 test("it says the name is public, and there's no coin, no shouting and no promises", () => {
   assert.match(html, /your name and your job show up on a public video and a public board\./);
-  const words = [html.replace(/<!doctype[^>]*>/i, "").replace(/<[^>]+>/g, " "), ...Object.values(Q.SAY).map((s) => typeof s === "function" ? s("ana") : s), ...[...page.matchAll(/(["`])((?:(?!\1).)*)\1/g)].map((m) => m[2]).filter((s) => / /.test(s) && !/[${}]/.test(s))].join("\n");
+  const words = [html.replace(/<!doctype[^>]*>/i, "").replace(/<[^>]+>/g, " "), ...Object.values(Q.SAY).map((s) => typeof s === "function" ? s("ana") : s), ...[...page.matchAll(/(["`])((?:(?!\1).)*)\1/g)].map((m) => m[2]).filter((s) => / /.test(s) && !/[${}]/.test(s)), ...Object.values(Q.WHY).map((s) => typeof s === "function" ? s("ana", "mike") : s), ...JOBS.flatMap((j) => [Q.postWords({ jobs: [j] }), Q.postWords({ jobs: [j], done: true, on: true })])].join("\n");
   assert.doesNotMatch(words, /!/); assert.doesNotMatch(words, /productiv|get more done|focus better|faster/i);
   assert.doesNotMatch(html + page + show, /coin|wallet|ticker|\bmint\b|market|\$[A-Z]{3,}|[1-9A-HJ-NP-Za-km-z]{43,44}/);
   assert.doesNotMatch(html, /href="(\/|\.\.\/)"/); /* the front door has a coin on it */
@@ -120,6 +120,8 @@ test("it says the name is public, and there's no coin, no shouting and no promis
 
 test("what people type is only ever text, and the picture stays on the page", () => {
   assert.doesNotMatch(page + rules + scene, /innerHTML|outerHTML|insertAdjacentHTML|document\.write|eval\(|localStorage|cookie|sendBeacon/);
+  /* what the phone remembers stays on the phone. other pages on the site can only read the name */
+  assert.doesNotMatch(me, /innerHTML|cookie|sendBeacon|fetch\(|XMLHttp|https?:\/\/[a-z]/); assert.match(me, /localStorage\.setItem\(HINT, JSON\.stringify\(\{ name: p\.name \}\)\)/);
   assert.equal((page.match(/fetch\(/g) || []).length, 1); assert.match(page, /credentials: "omit"/);
   assert.deepEqual([...JOBS, FALLBACK].length, 25); assert.match(page, /\[\.\.\.JOBS, FALLBACK\]/);
   assert.match(css, /\[hidden\] \{ display: none !important; \}/);

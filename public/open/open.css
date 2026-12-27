@@ -46,6 +46,22 @@ h2 { font-size: 22px; line-height: 1.25; font-weight: 700; color: #fffdf6; }
 .small { font-size: 16px; color: #c5cce3; }
 .notice { margin: 0 14px; font-size: 16px; color: #c5cce3; }
 
+.from { color: #ffb81f; font-weight: 700; }
+.hi { color: #fffdf6; font-size: 19px; }
+.link { background: none; border: 0; min-height: 44px; padding: 0 2px; color: #ffb81f; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+
+/* the usual places to post, and where else you are */
+.posts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.posts a, .posts button { display: grid; place-items: center; min-height: 48px; padding: 6px 2px; border: 2px solid #8fb4ff; border-radius: 6px; background: #13204d; color: #fffdf6; font: 700 17px/1.15 Jost, Futura, system-ui, sans-serif; text-decoration: none; touch-action: manipulation; }
+.posts a:hover, .posts button:hover { background: #1c2d66; }
+.stack { display: grid; gap: 8px; }
+.stack label:not(.small) { font-weight: 700; color: #fffdf6; }
+#link { font-size: 18px; }
+a.plain { display: grid; place-items: center; border: 2px solid #8fb4ff; border-radius: 6px; font: 700 17px/1.15 Jost, Futura, system-ui, sans-serif; text-align: center; text-decoration: none; touch-action: manipulation; }
+.places { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px 12px; align-items: center; }
+.places label { font-weight: 700; color: #fffdf6; }
+.places input { font-size: 20px; min-height: 48px; padding: 8px 12px; }
+
 .jobs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 button, .main { font: 700 17px/1.15 Jost, Futura, system-ui, sans-serif; min-height: 48px; padding: 8px; border: 2px solid; border-radius: 6px; cursor: pointer; touch-action: manipulation; }
 .jobs button { padding: 8px 2px; white-space: nowrap; background: #ffeecb; border-color: #ffeecb; color: #13204d; }
@@ -84,4 +100,4 @@ footer { margin: 0 14px; font-size: 15px; color: #aab0c4; }
 @media (min-width: 640px) and (max-height: 900px) {
   .screen { width: min(100%, 76vh); margin: 0 auto; }
 }
-@media (max-width: 349px) { .jobs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 349px) { .jobs, .posts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

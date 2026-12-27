@@ -110,7 +110,7 @@ const leet = (s) => s.replace(/[013457@$!]/g, (c) => LEET[c]);
    filter wasn't made for. turned thirteen letters, like the time clock's. being too careful only costs somebody a "desk 4" */
 const rot = (s) => s.replace(/[a-z]/g, (c) => String.fromCharCode((c.charCodeAt(0) - 97 + 13) % 26 + 97));
 const list = (s) => s.split(" ").map(rot).join("|");
-const INSIDE = new RegExp(list("shpx shxx avtt sntt uvgyre phag jube fyhg jnax cravf intvan cbea wvmm oybjwbo chffl nffubyr nffung ovgpu fuvg ovtqvpx qvpxurnq encvfg juvgrcbjre pbva pelcgb gbxra"));
+const INSIDE = new RegExp(list("shpx shxx avtt sntt uvgyre phag jube fyhg jnax cravf intvan cbea wvmm oybjwbo chffl nffubyr nffung ovgpu fuvg ovtqvpx qvpxurnq encvfg juvgrcbjre")), COINS = new RegExp(list("pbva pelcgb gbxra"));
 const ALONE = new RegExp(`(?<![a-z])(?:${list("gvgf gvg gjng nahf phz zvys ubr qvyqb anmv")})(?![a-z])`);
 
 function why(name) {
@@ -123,13 +123,20 @@ function why(name) {
     if (w === "person") person = true;
     /* "name" only means it's over 24 letters, and we cut it to ten anyway */
     else if (w && w !== "name") return w;
-    if (ad(f) || INSIDE.test(low) || ALONE.test(low)) return "other";
+    if (ad(f) || INSIDE.test(low) || COINS.test(low) || ALONE.test(low)) return "other";
   }
   return person ? "person" : "";
 }
 
 /* true when a name shouldn't be on a video, however it's spelled or run together */
 export const unfit = (name) => { const w = why(String(name ?? "").slice(0, 100).normalize("NFC").replace(/[\p{Cc}\p{Cf}]/gu, "").trim()); return Boolean(w) && w !== "person"; };
+
+/* somebody's account somewhere else. people are called all sorts of things there, with .eth or nft or a phone's worth of numbers
+   on the end, and it never goes on the video. so it's only the rude ones that are out */
+export function rude(handle) {
+  const s = String(handle ?? "").toLowerCase().replace(/scunthorpe|therapist/g, ""), forms = [s, s.replace(/[^a-z0-9]+/g, " ").trim(), s.replace(/[^a-z0-9]/g, "")];
+  return [...forms, ...forms.map(leet)].some((f) => INSIDE.test(f) || ALONE.test(f) || ["other", "heavy", "unsafe"].includes(check("ok then", f).why));
+}
 
 /* ---- what an ai made ---- */
 /* one link, to a page of ours, with nothing hung on the end. there's no coin on this show, so those pages don't count */

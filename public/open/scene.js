@@ -103,7 +103,8 @@ export function keepsake(p) {
   g.fillStyle = gold ? C.gold : C.wood; g.fillRect(56, 474, 608, 131);
   g.fillStyle = gold ? C.sun : C.ink; g.fillRect(64, 482, 592, 115);
   g.textAlign = "center"; g.textBaseline = "alphabetic"; g.fillStyle = gold ? C.deep : C.paper;
-  fit(g, p.name, 360, 565, 84, 560);
+  const on = (p.on ?? []).slice(0, 2).join(", ");
+  if (on) { fit(g, p.name, 360, 548, 68, 560); fit(g, on, 360, 584, 28, 560, 500); } else fit(g, p.name, 360, 565, 84, 560);
   g.textAlign = "left"; g.fillStyle = C.cream;
   fit(g, gold ? "finished" : "worked on", 740, 110, 40, 420, 500);
   const jobs = gold ? p.finished : [p.job], most = jobs.length > 6 ? 5 : 6, size = jobs.length > 3 ? 54 : 72, step = jobs.length > 3 ? 64 : 88;

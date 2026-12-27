@@ -26,8 +26,10 @@
     <div class="sign">
       <h1 id="open">the office</h1>
       <p id="hours">weekdays, 9 to 11 am pacific, from january 4, 2027.</p>
+      <p id="from" class="from" hidden></p>
     </div>
     <p id="who" class="unseen"></p>
+    <ul id="folk" class="made" aria-label="where to find people who are in" hidden></ul>
     <ul id="made" class="made" aria-label="made this morning" hidden></ul>
   </section>
 
@@ -46,19 +48,60 @@
     <p id="letters" class="small" hidden></p>
   </section>
 
+  <section id="tell" class="card" aria-labelledby="tell-q" hidden>
+    <h2 id="tell-q">want to post it?</h2>
+    <div class="posts" role="group" aria-labelledby="tell-q">
+      <a id="to-x" target="_blank" rel="noopener">x</a>
+      <a id="to-bluesky" target="_blank" rel="noopener">bluesky</a>
+      <a id="to-threads" target="_blank" rel="noopener">threads</a>
+      <button type="button" id="to-more">more</button>
+    </div>
+    <div id="called" class="stack" hidden>
+      <label for="called-name" id="called-q">what are you called on x?</label>
+      <input id="called-name" name="called" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" aria-describedby="called-why called-told">
+      <p id="called-why" class="small">we'll remember it, and your post can show it's really you.</p>
+      <p id="called-told" class="told" role="alert"></p>
+      <div class="row">
+        <a id="called-skip" class="plain" target="_blank" rel="noopener">skip</a>
+        <a id="called-go" class="main" target="_blank" rel="noopener">open x</a>
+      </div>
+    </div>
+    <form id="link-form" class="stack" novalidate hidden>
+      <label for="link" class="small">posted it? on your post, tap share, then copy link, and paste it here. then people in the room can find you there.</label>
+      <input id="link" name="link" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" aria-describedby="link-told">
+      <p id="link-told" class="told" role="alert"></p>
+      <button type="submit" id="link-go" class="main">that's my post</button>
+    </form>
+    <p id="on" class="small" hidden></p>
+    <button type="button" id="add" class="link">add your socials</button>
+  </section>
+
+  <form id="socials" class="card" aria-labelledby="socials-q" novalidate hidden>
+    <h2 id="socials-q" tabindex="-1">where else are you?</h2>
+    <p class="small">they go on the picture you keep. people in the room only see the ones you've posted from.</p>
+    <div id="places" class="places"></div>
+    <p id="socials-told" class="told" role="alert"></p>
+    <div class="row">
+      <button type="button" id="socials-back" class="plain">back</button>
+      <button type="submit" id="socials-keep" class="main">keep them</button>
+    </div>
+    <button type="button" id="forget" class="link">forget me here</button>
+  </form>
+
   <div id="room" class="card nudge" hidden>
     <p id="room-says"></p>
     <button type="button" id="again" class="plain"></button>
   </div>
 
   <section id="ask" class="card" aria-labelledby="ask-q" hidden>
+    <p id="hi" class="hi" hidden><span id="hi-words"></span> <button type="button" id="not-me" class="link"></button></p>
     <h2 id="ask-q" tabindex="-1">what are you working on?</h2>
     <div id="jobs" class="jobs" role="group" aria-labelledby="ask-q"></div>
   </section>
 
   <form id="name-form" class="card" aria-labelledby="name-q" novalidate hidden>
     <h2 id="name-q" tabindex="-1"><label for="name">what should we call you?</label></h2>
-    <p id="name-help" class="small">ten letters at most. leave it empty and you're "desk 4", or whichever one's free.</p>
+    <p id="name-help" class="small">ten letters at most. we'll remember it here, so you only do this once. leave it empty and you're "desk 4", or whichever one's free.</p>
     <input id="name" name="name" maxlength="10" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" aria-describedby="name-help told">
     <p id="told" class="told" role="alert"></p>
     <div class="row">
@@ -82,10 +125,11 @@
     <div class="row">
       <button type="button" id="return" class="plain">sit down again</button>
       <a id="save" class="main" download="the-office.png">save it</a>
+      <button type="button" id="share" class="main" hidden>share or save it</button>
     </div>
   </section>
 
-  <p id="notice" class="notice">your name and your job show up on a public video and a public board.</p>
+  <p id="notice" class="notice">your name and your job show up on a public video and a public board. so does where else you are, once you've posted from there.</p>
 
   <div id="moves" class="moves" role="group" aria-label="your desk" hidden>
     <button type="button" id="leave" class="plain">leave</button>
