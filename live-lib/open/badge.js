@@ -1,4 +1,4 @@
-/* a badge is a key your phone makes the first time you sit down. it stays on the phone, and every note you send is signed with
+/* a badge is a key your phone makes the first time you sit down. it's never sent to us, and every note you send is signed with
    it. so the room can tell it's the same you as yesterday, and nobody gets to be you by typing your name. CC0
    it only wants crypto.subtle with ed25519, which browsers, workers and node all have. nothing here fetches or keeps anything. */
 const LETTERS = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz", ED = [0xed, 0x01];
@@ -39,9 +39,12 @@ export async function pass(a, on, who) {
 /* what gets signed: which room, who, what they said and the minute they said it. so a note can't be moved, renamed or saved for later */
 const whole = (room, name, said, minute) => text.encode(["office noun badge 1", room, name, said, minute].join("\n"));
 
-export async function make() {
-  const keys = await crypto.subtle.generateKey({ name: "Ed25519" }, false, ["sign", "verify"]);
-  return { keys, address: address(new Uint8Array(await crypto.subtle.exportKey("raw", keys.publicKey))) };
+/* a badge from its seed, 32 random bytes that the whole key comes from. the same seed is the same badge on any device */
+const PKCS8 = [0x30, 0x2e, 2, 1, 0, 0x30, 5, 6, 3, 0x2b, 0x65, 0x70, 4, 0x22, 4, 0x20];
+export async function make(seed = crypto.getRandomValues(new Uint8Array(32))) {
+  const der = Uint8Array.from([...PKCS8, ...seed]), ed = { name: "Ed25519" };
+  const { x } = await crypto.subtle.exportKey("jwk", await crypto.subtle.importKey("pkcs8", der, ed, true, ["sign"]));
+  return { keys: { privateKey: await crypto.subtle.importKey("pkcs8", der, ed, false, ["sign"]) }, address: address(un64(x)), seed };
 }
 /* the note's body, with one more line on the end */
 export async function sign(keys, room, name, said, now) {

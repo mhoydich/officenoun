@@ -1,6 +1,7 @@
 /* who you are, as far as this phone knows: your name, your socials, the days you've been in, and your badge (copied/badge.js).
-   it's all kept in this browser and none of it is sent anywhere by itself. there's no account, so there's nothing to log in to. */
-import { make } from "./copied/badge.js";
+   it's all kept in this browser and none of it is sent anywhere by itself. there's no account, so there's nothing to log in to.
+   if you want to be you on your other devices too, your badge goes in a passkey. that's yours, and we never see it. */
+import { keyOf, make } from "./copied/badge.js";
 import { checkIn } from "./rules.js";
 
 /* any page on the site can say hi with this one: { name } */
@@ -43,7 +44,7 @@ function tidy(p) {
   const c = checkIn(p?.name ?? "");
   if (!c.name || c.name !== p.name) return null;
   const ok = new Set(PLACES.map(([k]) => k)), on = (Array.isArray(p.on) ? p.on : []).filter((o) => ok.has(o?.on) && handle(o.who) === o.who).slice(0, MOST);
-  return { name: p.name, address: p.address ?? "", keys: p.keys ?? null, last: Number(p.last) || 0,
+  return { name: p.name, address: p.address ?? "", keys: p.keys ?? null, seed: p.seed?.length === 32 ? p.seed : null, far: !!p.far, last: Number(p.last) || 0,
     on: on.map((o) => ({ on: o.on, who: o.who, id: /^\w{5,30}$/.test(o.id ?? "") ? o.id : "" })), days: (Array.isArray(p.days) ? p.days : []).filter((d) => /^\d{4}-\d\d-\d\d$/.test(d)).slice(-400) };
 }
 
@@ -66,7 +67,44 @@ export async function forget(p) {
 }
 /* somebody new. an old browser that can't make a key still gets to sit down, it just can't have a badge */
 export async function start(name) {
-  const p = { name, address: "", keys: null, on: [], days: [], last: Date.now() };
+  const p = { name, address: "", keys: null, seed: null, far: false, on: [], days: [], last: Date.now() };
   try { Object.assign(p, await soon(make())); } catch { /* fine */ }
+  return p;
+}
+
+/* ---- your other devices. the badge's seed and your name go inside a passkey, in the part that's handed back when you use it.
+   face id, touch id or whatever your phone does is what opens it, and it goes wherever your passkeys go. there's nothing to
+   check on a server, because having the badge is the whole point, so the challenge is only there because it has to be. ---- */
+const any = () => crypto.getRandomValues(new Uint8Array(32)), text = new TextEncoder();
+export const canGoFar = async () => { try { return !!window.PublicKeyCredential && await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable(); } catch { return false; } };
+/* 64 bytes at most: the seed, then as much of the name as fits */
+export function packed(seed, name) {
+  const n = [...name];
+  while (text.encode(n.join("")).length > 32) n.pop();
+  return Uint8Array.from([...seed, ...text.encode(n.join(""))]);
+}
+export async function goFar(p) {
+  await navigator.credentials.create({ publicKey: {
+    challenge: any(), rp: { name: "Office Noun" }, user: { id: packed(p.seed, p.name), name: p.name, displayName: p.name }, attestation: "none",
+    pubKeyCredParams: [{ type: "public-key", alg: -7 }, { type: "public-key", alg: -257 }], authenticatorSelection: { residentKey: "required", userVerification: "required" },
+  } });
+  p.far = true; await keep(p);
+}
+/* whoever's in the passkey, or null */
+export async function comeBack() {
+  const c = await navigator.credentials.get({ publicKey: { challenge: any(), userVerification: "required" } });
+  return unpacked(new Uint8Array(c?.response?.userHandle ?? []));
+}
+export async function unpacked(bytes) {
+  if (bytes.length < 33) return null;
+  const { name } = checkIn(new TextDecoder().decode(bytes.slice(32)));
+  return name ? { name, ...(await make(bytes.slice(0, 32))), far: true, on: [], days: [], last: Date.now() } : null;
+}
+/* what the Loom remembers about a badge: the days it was in, and where else it said it was. sent is what ?from= gives back */
+export function remember(p, sent, room) {
+  if (!keyOf(p.address)) return p;
+  const mine = (Array.isArray(sent) ? sent : []).filter((m) => m?.to === room && Number.isFinite(Date.parse(m.at))).sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
+  p.days = [...new Set([...p.days, ...mine.map((m) => dayOf(Date.parse(m.at)))])].sort();
+  for (const m of mine) for (const [, who, on, id] of String(m.body ?? "").matchAll(/i'm ([\w.:-]{1,80}) on (x|bluesky), post (\w{5,30})(?!\w|…)/g)) if (!p.on.some((o) => o.on === on)) p.on.push({ on, who, id });
   return p;
 }
