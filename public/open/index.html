@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>The office is open · Office Noun</title>
+<meta name="description" content="Say what you're working on and take a desk. Everybody works for 25 minutes, then there's a horse race. Weekdays, 9 to 11 am Pacific.">
+<link rel="canonical" href="https://officenoun.xyz/open/">
+<meta property="og:title" content="the office is open.">
+<meta property="og:description" content="say what you're working on and take a desk. weekdays, 9 to 11 am pacific, from january 4.">
+<meta property="og:url" content="https://officenoun.xyz/open/">
+<meta property="og:image" content="https://officenoun.xyz/open/card.png">
+<meta property="og:image:alt" content="Eight pixel desks in the evening. Five have a lamp on, a whole Noun and a nameplate. Three are free.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0b1533">
+<link rel="stylesheet" href="open.css">
+<script type="module" src="page.js"></script>
+</head>
+<body data-at="ask">
+<main id="app">
+  <section class="show" aria-labelledby="open">
+    <div class="screen">
+      <canvas id="board" width="640" height="336" role="img" aria-label="eight desks"></canvas>
+      <div id="tv" hidden></div>
+    </div>
+    <div class="sign">
+      <h1 id="open">the office</h1>
+      <p id="hours">weekdays, 9 to 11 am pacific, from january 4, 2027.</p>
+      <p id="from" class="from" hidden></p>
+    </div>
+    <p id="who" class="unseen"></p>
+    <ul id="folk" class="made" aria-label="where to find people who are in" hidden></ul>
+    <ul id="made" class="made" aria-label="made this morning" hidden></ul>
+  </section>
+
+  <section class="time" aria-labelledby="phase">
+    <p id="phase">everybody has the same clock</p>
+    <p id="count" role="timer" aria-live="off"></p>
+    <p id="turns"></p>
+  </section>
+
+  <noscript><p class="card">the desks need javascript. the hours are weekdays, 9 to 11 am pacific.</p></noscript>
+
+  <section id="mine" class="mine" aria-label="your desk" hidden>
+    <canvas id="noun" width="640" height="416" role="img" aria-label="your Noun at a desk"></canvas>
+    <p id="plate" class="plate"><b id="my-name"></b> <span id="my-job"></span></p>
+    <p id="finished" class="small" hidden></p>
+    <p id="letters" class="small" hidden></p>
+  </section>
+
+  <section id="tell" class="card" aria-labelledby="tell-q" hidden>
+    <h2 id="tell-q">want to post it?</h2>
+    <div class="posts" role="group" aria-labelledby="tell-q">
+      <a id="to-x" target="_blank" rel="noopener">x</a>
+      <a id="to-bluesky" target="_blank" rel="noopener">bluesky</a>
+      <a id="to-threads" target="_blank" rel="noopener">threads</a>
+      <button type="button" id="to-more">more</button>
+    </div>
+    <div id="called" class="stack" hidden>
+      <label for="called-name" id="called-q">what are you called on x?</label>
+      <input id="called-name" name="called" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" aria-describedby="called-why called-told">
+      <p id="called-why" class="small">we'll remember it, and your post can show it's really you.</p>
+      <p id="called-told" class="told" role="alert"></p>
+      <div class="row">
+        <a id="called-skip" class="plain" target="_blank" rel="noopener">skip</a>
+        <a id="called-go" class="main" target="_blank" rel="noopener">open x</a>
+      </div>
+    </div>
+    <form id="link-form" class="stack" novalidate hidden>
+      <label for="link" class="small">posted it? on your post, tap share, then copy link, and paste it here. then people in the room can find you there.</label>
+      <input id="link" name="link" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" aria-describedby="link-told">
+      <p id="link-told" class="told" role="alert"></p>
+      <button type="submit" id="link-go" class="main">that's my post</button>
+    </form>
+    <p id="on" class="small" hidden></p>
+    <button type="button" id="add" class="link">add your socials</button>
+    <button type="button" id="far" class="link" hidden></button>
+    <p id="far-told" class="small" role="status" hidden></p>
+  </section>
+
+  <form id="socials" class="card" aria-labelledby="socials-q" novalidate hidden>
+    <h2 id="socials-q" tabindex="-1">where else are you?</h2>
+    <p class="small">they go on the picture you keep. people in the room only see the ones you've posted from.</p>
+    <div id="places" class="places"></div>
+    <p id="socials-told" class="told" role="alert"></p>
+    <div class="row">
+      <button type="button" id="socials-back" class="plain">back</button>
+      <button type="submit" id="socials-keep" class="main">keep them</button>
+    </div>
+    <button type="button" id="forget" class="link">forget me here</button>
+  </form>
+
+  <div id="room" class="card nudge" hidden>
+    <p id="room-says"></p>
+    <button type="button" id="again" class="plain"></button>
+  </div>
+
+  <section id="ask" class="card" aria-labelledby="ask-q" hidden>
+    <p id="hi" class="hi" hidden><span id="hi-words"></span> <button type="button" id="not-me" class="link"></button></p>
+    <h2 id="ask-q" tabindex="-1">what are you working on?</h2>
+    <div id="jobs" class="jobs" role="group" aria-labelledby="ask-q"></div>
+  </section>
+
+  <form id="name-form" class="card" aria-labelledby="name-q" novalidate hidden>
+    <h2 id="name-q" tabindex="-1"><label for="name">what should we call you?</label></h2>
+    <p id="name-help" class="small">ten letters at most. we'll remember it here, so you only do this once. leave it empty and you're "desk 4", or whichever one's free.</p>
+    <input id="name" name="name" maxlength="10" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" aria-describedby="name-help told">
+    <p id="told" class="told" role="alert"></p>
+    <div class="row">
+      <button type="button" id="back" class="plain">back</button>
+      <button type="submit" id="sit" class="main">sit down</button>
+    </div>
+    <button type="button" id="before" class="link" hidden>i've been here before, on another device</button>
+  </form>
+
+  <section id="careful" class="card" tabindex="-1" aria-label="we're not going to put that on a plate" hidden>
+    <p>we're not going to put that on a plate.</p>
+    <p id="unsafe" hidden>if you're not safe right now, call <a href="tel:911">911</a>, or the emergency number where you are.</p>
+    <p>if today's been that heavy, please tell somebody today. in the us you can <a href="tel:988">call</a> or <a href="sms:988">text 988</a>, any time. everywhere else, <a href="https://findahelpline.com" rel="noopener">findahelpline.com</a> has the number near you.</p>
+    <p>if it's only a name, another one will do.</p>
+    <button type="button" id="careful-back" class="plain">back</button>
+  </section>
+
+  <section id="left" class="card" aria-labelledby="left-q" hidden>
+    <h2 id="left-q" tabindex="-1">here's a picture to keep.</h2>
+    <img id="picture" width="1200" height="675" alt="">
+    <p class="small">it was made on this page. nothing was uploaded.</p>
+    <div class="row">
+      <button type="button" id="return" class="plain">sit down again</button>
+      <a id="save" class="main" download="the-office.png">save it</a>
+      <button type="button" id="share" class="main" hidden>share or save it</button>
+    </div>
+  </section>
+
+  <p id="notice" class="notice">your name and your job show up on a public video and a public board. so does where else you are, once you've posted from there.</p>
+
+  <div id="moves" class="moves" role="group" aria-label="your desk" hidden>
+    <button type="button" id="leave" class="plain">leave</button>
+    <button type="button" id="done" class="main">done</button>
+  </div>
+
+  <footer>nouns are cc0, and so's this.</footer>
+</main>
+<p id="say" class="unseen" role="status" aria-live="polite"></p>
+</body>
+</html>
