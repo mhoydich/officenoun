@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
-import { money, price, brief, percent, change, facts, trade, note, since, noteWords, downWords, tidy, fault, pack, unpack, quilt, isKey, ends, OURS, POOL, came, signed, insideThen, moneyIn, curveHas, held, accountsOf, poolsOf, worthOf, amountIn, base58, SOL, USDC, PUMP, namesakes, standing, vaultsOf, holds, addUp, curveOf } from '../public/market/floor/numbers.js';
+import { money, price, brief, percent, change, facts, trade, note, since, noteWords, downWords, tidy, fault, pack, unpack, quilt, isKey, ends, OURS, POOL, came, signed, insideThen, moneyIn, curveHas, held, accountsOf, poolsOf, worthOf, amountIn, base58, SOL, USDC, PUMP, namesakes, standing, vaultsOf, holds, addUp, curveOf, paid } from '../public/market/floor/numbers.js';
 const T = JSON.parse(readFileSync(new URL('./floor-trades.json', import.meta.url), 'utf8')), at = (p) => new URL('../public/market/floor/' + p, import.meta.url);
 
 test('dollars read the way a trader reads them', () => {
@@ -128,7 +128,7 @@ test('a pool nobody lists says itself which accounts it keeps its coins in', () 
   const c = base58(coin), has = (mint, amount) => ({ mint, amount });
   assert.deepEqual(addUp(c, [[has(c, 9e15), has(SOL, 2e9)], [has(USDC, 3e6), has(c, 1)], has(SOL, 5e8)]), { sol: 2.5, usd: 3 }, 'two pools and what is on the curve');
   assert.deepEqual(addUp(c, [has(USDC, 7e6)]), { sol: 0, usd: 7 }, 'a curve in dollars'); assert.equal(addUp(c, [has(PUMP, 7e6)]), null, 'no price for it here'); assert.equal(addUp(c, [has(base58(one), 7e6)]), null);
-  assert.equal(addUp(c, []), null, 'no pool, no number'); assert.equal(addUp(c, [[has(c, 1), null]]), null); assert.equal(addUp(c, [null]), null);
+  assert.equal(addUp(c, []), null, 'no pool, no number'); assert.equal(addUp(c, [[has(c, 5), has(base58(one), 9e9)]]), null, 'traded against another coin, so we can\'t say'); assert.equal(addUp(c, [[has(c, 1), null]]), null); assert.equal(addUp(c, [null]), null);
   assert.equal(addUp(c, [[has(SOL, 9e9), has(USDC, 9e6)]]), null, 'a pool for something else is not this coin\'s money');
 });
 
@@ -140,4 +140,11 @@ test('pump.fun\'s curve is where solana says it is', async () => {
 
 test('under half a cent is nothing, and not knowing isn\'t nothing', () => {
   assert.deepEqual([0, 0.00182, 6.08e-8, 0.0071, 0.25, 1.7, 7250, NaN].map(held), ['$0', '$0', '$0', '$0.01', '$0.25', '$1.70', '$7,250', '—']);
+});
+
+test('nobody can be paid more than what is in there', () => {
+  assert.equal(paid(47.71, 0), null, 'a new coin with nothing in it, and a quote against pump.fun\'s pretend money'); assert.equal(paid(95.66, 7195), 95.66);
+  assert.equal(paid(95.66, NaN), 95.66, 'nobody has counted it, so the quote is all there is'); assert.equal(paid(null, 7195), null);
+  const pair = (quote, n) => ({ dexId: 'pumpswap', baseToken: { address: 'A' }, quoteToken: { address: quote }, liquidity: { base: 1, quote: n }, priceUsd: '1', priceNative: '1' });
+  assert.equal(moneyIn([pair('another coin', 81867)], 'A').sure, false, 'traded against another coin, and nothing else'); assert.equal(moneyIn([pair('another coin', 81867), pair(SOL, 3)], 'A').sure, true);
 });

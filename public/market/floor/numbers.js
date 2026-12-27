@@ -42,7 +42,7 @@ export function moneyIn(pairs, coin) {
     const base = p.baseToken?.address === coin; if (!base && p.quoteToken?.address !== coin) continue;
     const other = base ? p.quoteToken?.address : p.baseToken?.address, n = base ? p.liquidity?.quote : p.liquidity?.base, rate = other === PUMP ? (base ? p.priceUsd / p.priceNative : Number(p.priceUsd)) : 1;
     if (p.dexId === 'pumpfun' && (other === SOL || CASH.has(other))) { curve = p.pairAddress; continue; }
-    if (!isMoney(other)) { if (Number.isFinite(n)) sure = true; continue; }
+    if (!isMoney(other)) continue; /* if another coin's all it's traded against, we can't say what's in it, and it stays not sure */
     /* a pool with money in it that nobody's counted. if people are trading there, we can't say what the coin has */
     if (!Number.isFinite(n) || !(rate > 0)) { if ((p.txns?.h24?.buys || 0) + (p.txns?.h24?.sells || 0) > 0) blind = true; continue; }
     sure = true; if (other === SOL) sol += n; else usd += n * rate;
@@ -56,6 +56,9 @@ export function poolsOf(coins, held) {
   const out = {}; for (const c of coins) { const all = accountsOf(c); if (!all.length || all.some((k) => !Number.isFinite(held[k]))) continue; const sum = (l, d) => (l || []).reduce((n, k) => n + held[k], 0) / d; out[c.mint] = [sum(c.sol, 1e9), sum(c.usd, 1e6), sum(c.pump, 1e6)]; }
   return out;
 }
+/* somebody selling can't take out more than there is. pump.fun's curve starts out pretending to have thirty SOL, and jupiter will quote you a
+   price against that. so a quote for more than what's in there means nobody can pay it */
+export const paid = (quote, inside) => (quote === null || (Number.isFinite(inside) && quote > inside) ? null : quote);
 /* what that comes to in dollars. if there's SOL in there and nobody's told us what SOL costs, we don't know */
 export const worthOf = (c, rate) => (!c || (c[0] && !(rate.sol > 0)) || (c[2] && !(rate.pump > 0)) ? NaN : (c[0] && c[0] * rate.sol) + c[1] + (c[2] ? c[2] * rate.pump : 0));
 /* the amount in a token account: eight bytes, the small end first */
@@ -77,11 +80,11 @@ export function vaultsOf(owner, data) { const at = SPOTS[owner], b = bytes(data)
 /* the first 72 bytes of a token account: which coin it's for, whose it is, and how much is in it */
 export function holds(data) { const b = bytes(data); return b.length < 72 ? null : { mint: base58(b.subarray(0, 32)), amount: Number(new DataView(b.buffer).getBigUint64(64, true)) }; }
 /* the money in one coin's pools, once all of that's been read: two accounts for a pool, or one amount for a curve. null if there's one in
-   there we couldn't read, or one we can't put a price on, or nothing at all */
+   there we couldn't read, or one that's paid into with some other coin, or nothing at all */
 export function addUp(coin, pools) {
   let sol = 0, usd = 0; if (!pools.length) return null;
   for (const p of pools) {
-    const two = Array.isArray(p) ? p : [p]; if (two.some((x) => !x || x.mint === PUMP) || (two.length === 2 && !two.some((x) => x.mint === coin)) || (two.length === 1 && !isMoney(p.mint))) return null;
+    const two = Array.isArray(p) ? p : [p]; if (two.some((x) => !x || x.mint === PUMP) || (two.length === 2 && !two.some((x) => x.mint === coin)) || !two.some((x) => isMoney(x.mint))) return null;
     for (const x of two) { if (x.mint === SOL) sol += x.amount / 1e9; else if (CASH.has(x.mint)) usd += x.amount / 1e6; }
   }
   return { sol, usd };
