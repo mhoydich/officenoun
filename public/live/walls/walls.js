@@ -175,7 +175,7 @@ async function listen() {
 /* everybody with this page open stands on the floor in front of the picture. it's the same room the rest of the site uses */
 const script = (src) => new Promise((ok, no) => { const s = document.createElement("script"); s.src = src; s.dataset.quiet = ""; s.onload = ok; s.onerror = no; document.body.append(s); });
 /* a visitor's Noun, the whole of it and nothing behind it */
-const noun = (n) => { const O = window.OfficeNoun, o = O.svg(O.forDay(n > 10 ? n : n + 20)); return `data:image/svg+xml,${encodeURIComponent(o.replace(/<rect width="100%" height="100%"[^>]*>/, ""))}`; };
+const noun = (n) => { const O = window.OfficeNoun; n += n > 10 ? 0 : 20; while (/mouse/.test(O.forDay(n).parts?.head?.label ?? "")) n += 1; const o = O.svg(O.forDay(n)); return `data:image/svg+xml,${encodeURIComponent(o.replace(/<rect width="100%" height="100%"[^>]*>/, ""))}`; };
 async function company() {
   if (window.top !== window) return;
   await script("/office-traits.js"); await script("/office-noun.js"); await script("/presence/office-presence.js");
