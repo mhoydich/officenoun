@@ -1,0 +1,108 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile, readdir } from "node:fs/promises";
+import { copies } from "../scripts/open-page.mjs";
+import { cast as deskCast, hash as deskHash } from "../live-lib/desk.js";
+import { money, seedFor } from "../live-lib/open/noun.js";
+import { JOBS, FALLBACK } from "../live-lib/open/jobs.js";
+import { seats } from "../live-lib/open/seats.js";
+import { cast, hash } from "../public/open/cast.js";
+import { address, SHOW } from "../public/open/show.js";
+import * as Q from "../public/open/rules.js";
+
+const read = (f) => readFile(new URL(`../public/open/${f}`, import.meta.url), "utf8");
+const [html, css, page, rules, scene, show] = await Promise.all(["index.html", "open.css", "page.js", "rules.js", "scene.js", "show.js"].map(read));
+const LA = "America/Los_Angeles", t = (s) => Date.parse(s);
+
+test("the copies the page carries are the same as live-lib", async () => {
+  for (const [name, text] of Object.entries(await copies())) assert.equal(await read(`copied/${name}`), text, `${name} is out of date: node scripts/open-page.mjs`);
+  assert.deepEqual((await readdir(new URL("../public/open/copied/", import.meta.url))).sort(), ["jobs.js", "noun.js", "parts.js", "seats.js"]);
+});
+
+test("a name's Noun is the one the board would pick, and none of them wears money", () => {
+  let moved = 0;
+  for (let i = 0; i < 2000; i++) {
+    const name = `n${i}`, seed = seedFor(name), a = cast(seed), b = deskCast(seed);
+    assert.equal(hash(name), deskHash(name));
+    for (const k of ["head", "body", "acc", "glasses"]) assert.deepEqual(a[k], b[k]);
+    assert.equal(money(b), false, name);
+    if (seed !== deskHash(name)) { moved++; assert.ok(money(deskCast(deskHash(name)))); }
+  }
+  assert.ok(moved > 0 && moved < 200, String(moved));
+});
+
+test("open on weekdays from 9 to 11 pacific, from january 4", () => {
+  const next = (s) => new Date(Q.show(t(s)).opens).toISOString();
+  assert.equal(next("2026-12-27T12:00:00-08:00"), "2027-01-04T17:00:00.000Z");
+  assert.equal(next("2027-01-04T08:59:59-08:00"), "2027-01-04T17:00:00.000Z");
+  assert.equal(Q.show(t("2027-01-04T08:59:59-08:00")).on, false);
+  assert.equal(Q.show(t("2027-01-04T09:00:00-08:00")).on, true);
+  assert.equal(Q.show(t("2027-01-04T10:59:59-08:00")).on, true);
+  assert.equal(Q.show(t("2027-01-04T11:00:00-08:00")).on, false);
+  assert.equal(next("2027-01-04T11:00:00-08:00"), "2027-01-05T17:00:00.000Z");
+  assert.equal(next("2027-01-08T11:00:00-08:00"), "2027-01-11T17:00:00.000Z");
+  assert.equal(next("2027-03-12T12:00:00-08:00"), "2027-03-15T16:00:00.000Z"); /* the clocks change that weekend */
+  assert.equal(next("2027-11-05T12:00:00-07:00"), "2027-11-08T17:00:00.000Z");
+});
+
+test("when it opens is said in the visitor's own time", () => {
+  const opens = t("2027-01-04T09:00:00-08:00"), now = t("2026-12-27T12:00:00-08:00");
+  assert.equal(Q.whenOf(opens, now, LA), "monday, january 4 at 9:00 am");
+  assert.equal(Q.whenOf(opens, now, "Europe/Paris"), "monday, january 4 at 6:00 pm");
+  assert.equal(Q.whenOf(opens, now, "Asia/Tokyo"), "tuesday, january 5 at 2:00 am");
+  assert.equal(Q.whenOf(opens, opens - 3600e3, LA), "today at 9:00 am");
+  assert.equal(Q.whenOf(opens, opens - 20 * 3600e3, LA), "tomorrow at 9:00 am");
+});
+
+test("one clock for everybody: work to :25 and :55, the race after each", () => {
+  const c = (hms) => { const { work, left } = Q.clock(t(`2027-01-04T${hms}-08:00`)); return [work, Q.count(left)]; };
+  assert.deepEqual(c("09:00:00"), [true, "25:00"]); assert.deepEqual(c("09:24:59"), [true, "0:01"]);
+  assert.deepEqual(c("09:25:00"), [false, "5:00"]); assert.deepEqual(c("09:29:59"), [false, "0:01"]);
+  assert.deepEqual(c("09:30:00"), [true, "25:00"]); assert.deepEqual(c("09:55:00"), [false, "5:00"]);
+  assert.equal(Q.timeOf(Q.clock(t("2027-01-04T09:31:00-08:00")).turns, LA), "9:55 am");
+});
+
+test("names on the way in", () => {
+  assert.deepEqual(Q.checkIn("ana"), { name: "ana", why: "" }); assert.deepEqual(Q.checkIn("  "), { name: "", why: "" });
+  assert.deepEqual(Q.checkIn("bartholomew"), { name: "", why: "long" });
+  for (const [name, why] of [["Jane Doe", "person"], ["$PEPE", "coin"], ["shit", "other"], ["a@b.com", "private"], ["officenoun", "ad"], ["kill me", "heavy"]]) { assert.equal(Q.checkIn(name).why, why, name); if (why !== "heavy") assert.ok(Q.SAY[why]); }
+  assert.equal(Q.showsOnVideo("José"), true); assert.equal(Q.showsOnVideo("ゆき"), false);
+});
+
+test("no name gets an empty desk, and the note it sends lands there", () => {
+  const list = [1, 2, 3, 5, 6, 7, 8].map((seat) => ({ seat })), n = Q.freeDesk(list);
+  assert.equal(n, 4); assert.equal(Q.freeDesk([...list, { seat: 4 }], () => 0), 9);
+  const note = { ...Q.note("in", Q.deskName(n), "inbox"), id: "m", at: "2027-01-04T17:00:00Z" };
+  assert.deepEqual(note, { to: "#open-office", from: { name: "desk 4", kind: "human" }, kind: "note", body: "in inbox", id: "m", at: "2027-01-04T17:00:00Z" });
+  assert.equal(seats([note], t(note.at) / 1000)[0].seat, 4);
+  assert.equal(Q.note("done", "ana", "inbox").body, "done inbox"); assert.equal(Q.note("out", "ana").body, "out");
+});
+
+test("who's in can be heard as well as seen, and an ai says so", () => {
+  assert.equal(Q.boardLine([]), "eight desks, and nobody's in yet.");
+  assert.equal(Q.boardLine([{ name: "ana", job: "inbox", done: true }, { name: "clerk", job: "admin", staff: true }]), "2 are in. ana, inbox, finished. clerk, an ai, admin.");
+  assert.match(html, /id="say"[^>]*role="status"/); assert.match(html, /role="timer" aria-live="off"/); assert.match(html, /<label for="name">/); assert.match(html, /id="told"[^>]*role="alert"/);
+  for (const id of [...html.matchAll(/aria-(?:labelledby|describedby)="([^"]+)"/g)].flatMap((m) => m[1].split(" "))) assert.match(html, new RegExp(`id="${id}"`), id);
+  for (const id of [...page.matchAll(/\$\("([\w-]+)"\)/g)].map((m) => m[1])) assert.match(html, new RegExp(`id="${id}"`), id);
+});
+
+test("the show's address is youtube's and nobody else's, muted, and there isn't one until somebody puts it in", () => {
+  assert.equal(address(SHOW), ""); assert.equal(address({ channel: "javascript:x", video: "../../x" }), "");
+  assert.equal(address({ channel: `UC${"a".repeat(22)}`, video: "" }), `https://www.youtube-nocookie.com/embed/live_stream?channel=UC${"a".repeat(22)}&autoplay=1&mute=1&playsinline=1&rel=0`);
+  assert.match(address({ channel: "", video: "abcdefghijk" }), /embed\/abcdefghijk\?autoplay=1&mute=1/);
+});
+
+test("it says the name is public, and there's no coin, no shouting and no promises", () => {
+  assert.match(html, /your name and your job show up on a public video and a public board\./);
+  const words = [html.replace(/<!doctype[^>]*>/i, "").replace(/<[^>]+>/g, " "), ...Object.values(Q.SAY).map((s) => typeof s === "function" ? s("ana") : s), ...[...page.matchAll(/(["`])((?:(?!\1).)*)\1/g)].map((m) => m[2]).filter((s) => / /.test(s) && !/[${}]/.test(s))].join("\n");
+  assert.doesNotMatch(words, /!/); assert.doesNotMatch(words, /productiv|get more done|focus better|faster/i);
+  assert.doesNotMatch(html + page + show, /coin|wallet|ticker|\bmint\b|market|\$[A-Z]{3,}|[1-9A-HJ-NP-Za-km-z]{43,44}/);
+  assert.doesNotMatch(html, /href="(\/|\.\.\/)"/); /* the front door has a coin on it */
+});
+
+test("what people type is only ever text, and the picture stays on the page", () => {
+  assert.doesNotMatch(page + rules + scene, /innerHTML|outerHTML|insertAdjacentHTML|document\.write|eval\(|localStorage|cookie|sendBeacon/);
+  assert.equal((page.match(/fetch\(/g) || []).length, 1); assert.match(page, /credentials: "omit"/);
+  assert.deepEqual([...JOBS, FALLBACK].length, 25); assert.match(page, /\[\.\.\.JOBS, FALLBACK\]/);
+  assert.match(css, /\[hidden\] \{ display: none !important; \}/);
+});
