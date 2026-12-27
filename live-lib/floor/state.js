@@ -1,5 +1,5 @@
 /* what's true about the coin right now: the price from its own pool, and the last few trades, read off the chain */
-export const COIN = "8eR2JE36nE1J4DDYJugm5yCE4nxEtkfkoS5eCmcg8UKu", POOL = "Fk56jfsWWSTWuxpbdBC6aWgjdKaSAC4EMhTTPkFoeURu", SOL = "So11111111111111111111111111111111111111112", RPC = "https://solana-rpc.publicnode.com";
+export const COIN = "8eR2JE36nE1J4DDYJugm5yCE4nxEtkfkoS5eCmcg8UKu", POOL = "Fk56jfsWWSTWuxpbdBC6aWgjdKaSAC4EMhTTPkFoeURu", SOL = "So11111111111111111111111111111111111111112", RPCS = ["https://solana-rpc.publicnode.com", "https://api.mainnet-beta.solana.com", "https://solana.publicnode.com"], TRADES = "https://api.geckoterminal.com/api/v2/networks/solana/pools/" + POOL + "/trades", PRICE = "https://lite-api.jup.ag/tokens/v2/search?query=" + COIN + "," + SOL, PAIR = "https://api.dexscreener.com/latest/dex/pairs/solana/" + POOL;
 /* one transaction in the pool. null if it isn't somebody trading */
 export function trade(tx) {
   const m = tx?.meta; if (!m || m.err) return null; const moved = new Map(), after = new Map();
@@ -9,19 +9,42 @@ export function trade(tx) {
   return { at: tx.blockTime, in: coins < 0, sol: Math.abs(sol), coinsLeft: after.get(POOL + " " + COIN), solLeft: after.get(POOL + " " + SOL) };
 }
 const soon = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error("too slow")), ms))]);
+const json = async (r) => { if (!r.ok) throw new Error("said " + r.status); return r.json(); };
+/* ways to read the chain, in order. the one that answered last time goes first. some of them don't talk to cloudflare */
+let first = 0;
 async function rpc(method, params) {
-  for (let i = 0; ; i++) try {
-    const r = await soon(fetch(RPC, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }) }), 4000), j = await r.json(); if (j.error || !r.ok) throw new Error(method + " " + (j.error?.message || r.status)); return j.result;
-  } catch (e) { if (i > 1) throw e; }
+  let why; for (let i = 0; i < RPCS.length; i++) { const k = (first + i) % RPCS.length; try {
+    const j = await soon(fetch(RPCS[k], { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }) }), 1500).then(json); if (j.error) throw new Error(j.error.message); first = k; return j.result;
+  } catch (e) { why = e; } } throw why;
 }
 const known = new Map(); /* trades already read, by signature. it lasts as long as this copy of the program does */
-export async function look() {
-  const [pair, sigs] = await Promise.all([soon(fetch("https://api.dexscreener.com/latest/dex/pairs/solana/" + POOL), 4000).then((r) => r.json()).then((j) => j.pair || j.pairs?.[0]), rpc("getSignaturesForAddress", [POOL, { limit: 14, commitment: "confirmed" }]).catch(() => [])]);
-  const want = sigs.filter((s) => !s.err && !known.has(s.signature)).slice(0, 8);
+async function chain(sol) {
+  const sigs = await rpc("getSignaturesForAddress", [POOL, { limit: 24, commitment: "confirmed" }]), want = sigs.filter((s) => !s.err && !known.has(s.signature)).slice(0, 9);
   for (let i = 0; i < want.length; i += 3) await Promise.all(want.slice(i, i + 3).map((s) => rpc("getTransaction", [s.signature, { encoding: "jsonParsed", maxSupportedTransactionVersion: 0, commitment: "confirmed" }]).then((t) => known.set(s.signature, trade(t))).catch(() => 0)));
   while (known.size > 60) known.delete(known.keys().next().value);
-  const price = Number(pair.priceUsd), usd = price / Number(pair.priceNative), trades = sigs.map((s) => known.get(s.signature)).filter(Boolean).slice(0, 4);
-  return { price, change: pair.priceChange?.h24 ?? 0, cap: pair.marketCap, pool: pair.liquidity.quote * usd, day: pair.volume?.h24, trades: trades.map((t) => ({ at: t.at, in: t.in, usd: t.sol * usd })), sell: await sell(price, pair.liquidity.base) };
+  return sigs.map((s) => known.get(s.signature)).filter(Boolean).map((t) => ({ at: t.at, in: t.in, usd: t.sol * sol })).filter((t) => t.usd >= 0.5).slice(0, 4); /* a trade of half a cent is a bot clearing its throat */
+}
+/* the same trades from somebody who reads the chain for a living */
+export const listed = (j) => j.data.map((d) => d.attributes).filter((a) => Number(a.volume_in_usd) >= 0.5).slice(0, 4).map((a) => ({ at: Date.parse(a.block_timestamp) / 1000, in: a.kind === "buy", usd: Number(a.volume_in_usd) }));
+export function priced(list) {
+  const t = list.find((x) => x.id === COIN), d = t.stats24h || {}, h = t.stats1h || {}; if (!(t.usdPrice > 0)) throw new Error("no price");
+  return { price: t.usdPrice, change: d.priceChange || 0, cap: t.mcap, pool: t.liquidity, day: (d.buyVolume || 0) + (d.sellVolume || 0), holders: t.holderCount, hour: { in: h.buyVolume || 0, buys: h.numBuys || 0, out: h.sellVolume || 0, sells: h.numSells || 0 }, sol: list.find((x) => x.id === SOL)?.usdPrice };
+}
+export function paired(j) { const p = j.pair || j.pairs[0], usd = Number(p.priceUsd), sol = usd / Number(p.priceNative); return { price: usd, change: p.priceChange?.h24 || 0, cap: p.marketCap, pool: p.liquidity.quote * sol, day: p.volume?.h24, sol, hour: { in: 0, buys: p.txns?.h1?.buys || 0, out: 0, sells: p.txns?.h1?.sells || 0 } }; }
+let last = null; /* the last trades we saw, for when nobody will say */
+export async function look() {
+  const s = await soon(fetch(PRICE), 2500).then(json).then(priced).catch(() => soon(fetch(PAIR), 2500).then(json).then(paired));
+  const [trades, sell_] = await Promise.all([
+    soon(chain(s.sol), 3500).catch(() => soon(fetch(TRADES, { headers: { accept: "application/json" } }), 2000).then(json).then(listed)).then((t) => { if (t.length) last = t; return t; }).catch(() => last || []),
+    sell(s.price, s.pool / s.price * 0.89),
+  ]);
+  return { ...s, trades, sell: sell_ };
+}
+/* who answers from here, for the desks: /live/floor/check.json */
+export async function check() {
+  const body = JSON.stringify({ jsonrpc: "2.0", id: 1, method: "getSignaturesForAddress", params: [POOL, { limit: 1 }] }), post = { method: "POST", headers: { "content-type": "application/json" }, body };
+  const ask = async ([url, how]) => { const t = Date.now(); try { const r = await soon(fetch(url, how), 5000), text = await r.text(); return { url, status: r.status, ms: Date.now() - t, says: text.slice(0, 90) }; } catch (e) { return { url, status: 0, ms: Date.now() - t, says: String(e.message).slice(0, 90) }; } };
+  return Promise.all([...RPCS.map((u) => [u, post]), [TRADES], [PRICE], [PAIR]].map(ask));
 }
 /* what you'd really get for $100, $1,000 and $5,000 of it, asked for once a minute. if nobody answers, it's worked out from the pool */
 const USDC = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"; let got = null;

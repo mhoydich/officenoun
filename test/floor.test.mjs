@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"; import { test } from "node:test"; import { readFile } from "node:fs/promises";
-import * as paint from "../live-lib/floor/paint.js"; import { schedule, written, piece, LIVE } from "../live-lib/floor.js"; import reels from "../live-lib/reels/index.js"; import { trade, POOL, COIN, SOL } from "../live-lib/floor/state.js";
+import * as paint from "../live-lib/floor/paint.js"; import { schedule, written, piece, LIVE } from "../live-lib/floor.js"; import reels from "../live-lib/reels/index.js"; import { trade, listed, paired, priced, POOL, COIN, SOL } from "../live-lib/floor/state.js";
 const dir = new URL("../public/live/r" + LIVE[0] + "/", import.meta.url), raw = async (f) => { const b = await readFile(new URL(f, dir)); return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength); };
-const state = { price: 0.0000531, change: -4.7, cap: 53054, pool: 7460, day: 10230, sell: [98.57, 891.83, 3133], trades: [{ at: 1000, in: true, usd: 42.1 }, { at: 900, in: false, usd: 6.81 }] };
+const state = { hour: { in: 314, buys: 4, out: 6, sells: 1 }, price: 0.0000531, change: -4.7, cap: 53054, pool: 7460, day: 10230, sell: [98.57, 891.83, 3133], trades: [{ at: 1000, in: true, usd: 42.1 }, { at: 900, in: false, usd: 6.81 }] };
 test("every reel the floor names is there, and it never plays the art hour", () => { for (const s of schedule) { assert.ok(reels[s.reel]); assert.notEqual(s.reel, 9); } });
 test("numbers go on every piece of the film, change only the panel, and no byte can look like a start code", async () => {
   const L = paint.letters(await raw("glyphs.bin")), tools = { L, a: new Uint8Array(await raw("a.yuv")), b: new Uint8Array(await raw("b.yuv")) };
@@ -30,4 +30,14 @@ test("the pieces of the street with no panel on them go out as they are", async 
 test("nothing half done is left lying about for the next visitor", async () => {
   const src = await readFile(new URL("../live-lib/floor.js", import.meta.url), "utf8") + await readFile(new URL("../live-lib/floor/state.js", import.meta.url), "utf8");
   assert.doesNotMatch(src, /\|\|=/); assert.match(src, /\(kit = \{ L/); assert.ok(src.includes("replace(/[^ -~]/g"));
+});
+test("the panel always has something true on it: the last hour if nobody reads us the trades, and the time if nobody tells us anything", async () => {
+  const L = paint.letters(await raw("glyphs.bin")), a = new Uint8Array(await raw("a.yuv")), was = a.slice(), full = paint.numbers(a, L, state, 1798360000), hour = paint.numbers(a, L, { ...state, trades: [] }, 1798360000), late = paint.numbers(a, L, null, 1798360000);
+  assert.notDeepEqual(full, hour); assert.notDeepEqual(hour, late); assert.deepEqual(a, was, "the blank stays blank"); for (const p of [full, hour, late]) assert.ok(p.every((v) => v > 3));
+});
+test("three places say the same things in three ways", () => {
+  const p = priced([{ id: COIN, usdPrice: 5e-5, mcap: 5e4, liquidity: 7800, holderCount: 579, stats24h: { priceChange: 7, buyVolume: 6000, sellVolume: 7000 }, stats1h: { buyVolume: 313, numBuys: 4 } }, { id: SOL, usdPrice: 60 }]);
+  assert.equal(p.day, 13000); assert.equal(p.sol, 60); assert.deepEqual(p.hour, { in: 313, buys: 4, out: 0, sells: 0 });
+  const q = paired({ pair: { priceUsd: "0.00006", priceNative: "0.000001", marketCap: 6e4, liquidity: { quote: 100 }, volume: { h24: 9000 } } }); assert.ok(Math.abs(q.sol - 60) < 1e-9); assert.ok(Math.abs(q.pool - 6000) < 1e-6);
+  assert.deepEqual(listed({ data: [{ attributes: { block_timestamp: "2026-12-27T09:00:00Z", kind: "buy", volume_in_usd: "11.8" } }, { attributes: { block_timestamp: "2026-12-27T09:00:01Z", kind: "sell", volume_in_usd: "0.006" } }] }), [{ at: Date.UTC(2026, 11, 27, 9) / 1000, in: true, usd: 11.8 }]);
 });

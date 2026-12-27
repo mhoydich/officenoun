@@ -5,7 +5,7 @@ import reels from "./reels/index.js";
 import { onTrip } from "./programme.js";
 import { START, at, plan, playlist, shift } from "./channel.js";
 import { letters, numbers, put, sold } from "./floor/paint.js";
-import { look } from "./floor/state.js";
+import { check, look } from "./floor/state.js";
 export const LIVE = [124, 125]; /* the ones with a panel to write on. 123 was the first night's, with the numbers filmed. 125 starts with two minutes of the street with five doors */
 /* the list and the street, turn about */
 const both = (from, trips, on) => Array.from({ length: trips }, (_, i) => { const m = Number(from.slice(0, 2)) * 60 + Number(from.slice(3)) + i * 6; return { at: `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`, reel: LIVE[i % 2], on }; });
@@ -17,21 +17,27 @@ let kit = null, seen = null; /* the letters and the blank panels, and the last t
 const file = async (env, url, name, v = LIVE[0]) => { const r = await env.ASSETS.fetch(new URL("/live/r" + v + "/" + name, url)); if (!r.ok) throw new Error(name); return r.arrayBuffer(); };
 /* one finished piece with the numbers put on. the clock on the panel is the moment the piece is for */
 export async function written(body, spots, tools, state, when, piece) {
-  const page = piece % 6 < 4 ? [numbers, tools.a] : [sold, tools.b]; return put(body, spots, [0, 3].map((s) => page[0](page[1], tools.L, state, when + s)));
+  const page = !state || piece % 6 < 4 ? [numbers, tools.a] : [sold, tools.b]; return put(body, spots, [0, 3].map((s) => page[0](page[1], tools.L, state, when + s)));
 }
 const within = (ms, p) => { let t; return Promise.race([p, new Promise((_, no) => { t = setTimeout(() => no(new Error("too slow")), ms); })]).finally(() => clearTimeout(t)); };
+/* null if nobody will tell us anything. then the panel says so, with the right time on it */
+async function know() {
+  if (seen && Date.now() - seen.t < 5000) return seen.s;
+  try { const s = await within(7000, look()); seen = { t: Date.now(), s }; return s; } catch { return seen && Date.now() - seen.t < 600000 ? seen.s : null; }
+}
 export async function live(env, url, body, name, when, piece, v) {
   try {
-    const [spots, tools, state] = await within(6000, Promise.all([
+    const [spots, tools, state] = await within(8000, Promise.all([
       file(env, url, name + ".bin", v),
       kit || Promise.all(["glyphs.bin", "a.yuv", "b.yuv"].map((f) => file(env, url, f))).then(([g, a, b]) => (kit = { L: letters(g), a: new Uint8Array(a), b: new Uint8Array(b) })),
-      seen && Date.now() - seen.t < 5000 ? seen.s : within(4500, look()).then((s) => { seen = { t: Date.now(), s }; return s; }).catch((e) => { if (seen && Date.now() - seen.t < 600000) return seen.s; throw e; }),
+      know(),
     ]));
     if (!new DataView(spots).getUint32(0, true)) return { body, ok: true }; /* a piece with no panel on it */
-    return { body: await written(body, spots, tools, state, when, piece), ok: true };
+    return { body: await written(body, spots, tools, state, when, piece), ok: !!state, why: "nobody would say" };
   } catch (e) { return { body, ok: false, why: String(e.message || e).slice(0, 80) }; } /* the piece already has the last film's numbers on it, so it still plays */
 }
 export async function piece({ request, env, params, waitUntil }) {
+  if (params.name === "check.json") return new Response(JSON.stringify({ at: new Date().toISOString(), who: await check(), state: await know() }, null, 1), { headers: { ...cors, "content-type": "application/json", "cache-control": "public, max-age=20" } });
   const m = /^(\d{1,9})\.ts$/.exec(params.name), seq = m && Number(m[1]), now = at(Date.now() / 1000, unit);
   if (!m || seq >= now || seq < now - 200) return new Response("not on air", { status: 404, headers: { ...cors, "cache-control": "no-store" } });
   const p = plan(seq, unit), on = onTrip(Math.floor(seq / unit.n), schedule, reels), v = on.reel.v, name = String(p.piece).padStart(3, "0");
