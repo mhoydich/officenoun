@@ -67,3 +67,13 @@ test("a clip is twenty seconds of picture and sound, the same as the film", { sk
     assert.deepEqual(v, [20, 600]); assert.ok(Math.abs(a[0] - 20) < 0.03 && a[1] >= 937 && a[1] <= 938, String(a)); assert.equal(execFileSync("ffmpeg", ["-v", "warning", "-i", d + "/x.mp4", "-f", "null", "-"], { stdio: ["ignore", "pipe", "pipe"] }).toString(), "");
   }
 });
+test("a picture that came after the long film has twenty seconds of its own, and it's at the same kind of address", async () => {
+  const { default: extra } = await import("../lib/extra.js"), { default: show } = await import("../lib/show.js"), { onRequest } = await import("../functions/clip/[name].js"), old = new Set(show.flat().map((p) => p.slug));
+  const ask = (name, h = {}) => onRequest({ request: new Request("https://x.test/clip/" + name, { headers: h }), params: { name: name.split("?")[0] }, waitUntil() {}, env: { ASSETS: { fetch: async (u) => new Response(readFileSync("public" + new URL(u).pathname)) } } });
+  for (const p of extra) {
+    assert.ok(!old.has(p.slug)); assert.deepEqual(Object.keys(p), Object.keys(show[0][0])); assert.doesNotMatch(p.line + p.know, /officenoun|\bsold\b|\bprice|\bpaid\b/i);
+    const r = await ask(p.slug + ".mp4"), b = Buffer.from(await r.arrayBuffer()); assert.equal(r.status, 200); assert.equal(r.headers.get("content-type"), "video/mp4"); assert.equal(b.subarray(4, 8).toString(), "ftyp"); assert.ok(b.length < 6e6);
+    const some = await ask(p.slug + ".mp4", { range: "bytes=0-99" }); assert.equal(some.status, 206); assert.equal((await some.arrayBuffer()).byteLength, 100); assert.match((await ask(p.slug + ".mp4?save")).headers.get("content-disposition"), /attachment/);
+  }
+  assert.equal((await ask("nobody-at-all.mp4")).status, 404);
+});
