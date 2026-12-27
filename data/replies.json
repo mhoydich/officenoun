@@ -2,6 +2,16 @@
  "paused": false,
  "items": [
   {
+   "id": "chess-1227",
+   "to": "2137331001210872266",
+   "who": "kmhoydich",
+   "text": "we had a feeling about e4.\n\ne5. it's you again, and there's no clock.\n\nthe board's here, so nobody has to remember it: officenoun.xyz/chess/#g=e2e4e7e5&v=friend&me=w",
+   "picture": "https://officenoun.xyz/punched/chess-k-1.jpg",
+   "alt": "A blue chessboard where every piece is a Noun. Gold has moved a pawn to e4 and gray has answered with a pawn to e5. It says: e5. You're gold. It's your second move, and nobody here is in a hurry.",
+   "allow_link": true,
+   "not_before": "2026-12-27T23:44:30Z"
+  },
+  {
    "id": "unagi-1227",
    "to": "2137328873083932926",
    "who": "PixelSushiRobot",
