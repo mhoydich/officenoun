@@ -8,6 +8,92 @@
  ],
  "pieces": [
   {
+   "c": "KT1MAnYncnjZ4R98G7JD9tLuMFDqF1edNPXm",
+   "t": "1",
+   "name": "default_cat",
+   "link": "https://objkt.com/tokens/KT1MAnYncnjZ4R98G7JD9tLuMFDqF1edNPXm/1",
+   "by": [
+    "lucas"
+   ],
+   "got": {
+    "how": "bought",
+    "on": "2026-12-27",
+    "price": 33.33,
+    "coin": "tez",
+    "usd": 6.2,
+    "from": "the artist"
+   },
+   "kind": "loop",
+   "made": "2025-05",
+   "copies": 1,
+   "fact": "he drew it frame by frame, for an old tube tv."
+  },
+  {
+   "c": "KT1W7X92wU1ebqudFQtvavAQZmQzHns4gxz6",
+   "t": "5",
+   "name": "Do Computers Dream Of Touching Grass?",
+   "link": "https://objkt.com/tokens/KT1W7X92wU1ebqudFQtvavAQZmQzHns4gxz6/5",
+   "by": [
+    "george-goodwin"
+   ],
+   "got": {
+    "how": "bought",
+    "on": "2026-12-27",
+    "price": 20.0,
+    "coin": "tez",
+    "usd": 3.72,
+    "from": "a collector",
+    "seller_x": "rezvaexe"
+   },
+   "kind": "loop",
+   "made": "2025-09",
+   "copies": 125,
+   "fact": "he made it for gif day, in september 2025."
+  },
+  {
+   "c": "KT1R3d5NViiK4sLbtPHy33PU7gijzmkBSqSi",
+   "t": "80",
+   "name": "Dot Matrix Dogs",
+   "link": "https://objkt.com/tokens/KT1R3d5NViiK4sLbtPHy33PU7gijzmkBSqSi/80",
+   "by": [
+    "dananthonykelly"
+   ],
+   "got": {
+    "how": "bought",
+    "on": "2026-12-27",
+    "price": 7.0,
+    "coin": "tez",
+    "usd": 1.3,
+    "from": "a collector",
+    "seller_x": "patodasruas"
+   },
+   "kind": "loop",
+   "made": "2022-09",
+   "copies": 37,
+   "fact": "there’s a new dog every tuesday. this one’s from june 9, 2015."
+  },
+  {
+   "c": "KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton",
+   "t": "821504",
+   "name": "endless meetings",
+   "link": "https://objkt.com/tokens/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/821504",
+   "by": [
+    "emirhan-serveren"
+   ],
+   "got": {
+    "how": "bought",
+    "on": "2026-12-27",
+    "price": 2.5,
+    "coin": "tez",
+    "usd": 0.46,
+    "from": "the artist"
+   },
+   "kind": "loop",
+   "made": "2023-05",
+   "copies": 10,
+   "fact": "everybody in it is one of emirhan’s skulls."
+  },
+  {
    "c": "KT1LHHLso8zQWQWg1HUukajdxxbkGfNoHjh6",
    "t": "1188",
    "name": "Tezzardz #1188",
@@ -4422,11 +4508,6 @@
    "shop": "https://objkt.com/users/tz1biKU3xnysM6WXAYN9Qsp9siv8Ttz5f7UY",
    "more": [
     {
-     "name": "Do Computers Dream Of Touching Grass?",
-     "link": "https://objkt.com/tokens/KT1W7X92wU1ebqudFQtvavAQZmQzHns4gxz6/5",
-     "pic": "https://assets.objkt.media/file/assets-003/KT1W7X92wU1ebqudFQtvavAQZmQzHns4gxz6/5/thumb400"
-    },
-    {
      "name": "The Pond",
      "link": "https://objkt.com/tokens/KT1XQyZiTyJfXvMXtBwo8Aqx786SbF1cHF1x/0",
      "pic": "https://assets.objkt.media/file/assets-003/KT1XQyZiTyJfXvMXtBwo8Aqx786SbF1cHF1x/0/thumb400"
@@ -4435,10 +4516,53 @@
      "name": "Breakfast Buffet",
      "link": "https://objkt.com/tokens/KT1SzMEKsvHJJYAZSjaLqyCbsHmoHGNBjWgQ/5",
      "pic": "https://assets.objkt.media/file/assets-003/KT1SzMEKsvHJJYAZSjaLqyCbsHmoHGNBjWgQ/5/thumb400"
+    },
+    {
+     "name": "Witchcraft With Me",
+     "link": "https://objkt.com/tokens/KT1W7X92wU1ebqudFQtvavAQZmQzHns4gxz6/7",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1W7X92wU1ebqudFQtvavAQZmQzHns4gxz6/7/thumb400"
     }
    ],
    "fact": "he drew all the parts of the 4,200 tezzardz by hand, and they were the first thing objkt ever put out.",
    "source": "https://blog.objkt.com/post/omgidrawedit-hopelessly-devoted-doomscroll"
+  },
+  "dananthonykelly": {
+   "name": "dananthonykelly",
+   "x": "dananthonykelly",
+   "site": null,
+   "shop": "https://objkt.com/users/tz1MFbtVGtK72Bb1HtwLujnUS7vCrR46AoAW",
+   "more": [
+    {
+     "name": "Chase Me Now Dogs",
+     "link": "https://objkt.com/tokens/KT1R3d5NViiK4sLbtPHy33PU7gijzmkBSqSi/123",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1R3d5NViiK4sLbtPHy33PU7gijzmkBSqSi/123/thumb400"
+    },
+    {
+     "name": "Robot Dog I",
+     "link": "https://objkt.com/tokens/KT1R3d5NViiK4sLbtPHy33PU7gijzmkBSqSi/165",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1R3d5NViiK4sLbtPHy33PU7gijzmkBSqSi/165/thumb400"
+    }
+   ],
+   "fact": "the whole bio on objkt is two words: “mostly dogs”.",
+   "source": "https://objkt.com/users/tz1MFbtVGtK72Bb1HtwLujnUS7vCrR46AoAW"
+  },
+  "emirhan-serveren": {
+   "name": "Emirhan Serveren",
+   "x": null,
+   "site": null,
+   "shop": "https://objkt.com/users/tz1YAZ5Vkyc1Gpdy342uT33FYYFhyn2v6ibh",
+   "more": [
+    {
+     "name": "oops!..i got an error again",
+     "link": "https://objkt.com/tokens/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/786659",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/786659/thumb400"
+    },
+    {
+     "name": "langweilig",
+     "link": "https://objkt.com/tokens/KT1F7R7pmBnPrbbhxSF94uuwT8vYm6qp4RjE/3",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1F7R7pmBnPrbbhxSF94uuwT8vYm6qp4RjE/3/thumb400"
+    }
+   ]
   }
  }
 }
