@@ -20,12 +20,15 @@ Cutting something is a normal result. Fewer and better is fine.
 - The Waiting Room, painted: the wet hat on the hook, and the light under the door. There is a room, a time of day, and something has just happened.
 - /hello/, /tour/ and /tree/. Each does one thing, and it was tried on a phone first.
 - Whole Nouns made from the real parts.
+- Real things doing our jokes: nine painted windows, four calling birds that are all whistles, a 3,900 year old clay letter in the suggestion box. The object does the work and the line stays short.
+- /year/, your year by Rembrandt. It is about the person holding it, it takes twenty seconds, and what they take away is worth showing somebody.
 - **The prayer rooms, above all Vapors, Mend and Look** (pointcast.xyz/pray). One surface you can almost touch, one thing to do, a few words. Real paint, glaze and light instead of shapes.
 
 ## Cut, and why
 
 - Flat rounded shapes with one even outline, centered on a plain color. The hat, the phone, the ticket. It is neat, and it could have come from anybody.
 - The hundred flat pictures first made for the Fuller thread. There were a hundred, they were all in one manner, and nothing in them was seen for the first time.
+- A drawing of ours where a real one already exists. Before drawing doves, hens, rings, an old office or a snowy evening, go and look for them in a museum.
 - Glossy 3D renders.
 - One layout with the words swapped. Ten posts should be ten ideas.
 - The tadpole film. It was fine. Fine is a cut.

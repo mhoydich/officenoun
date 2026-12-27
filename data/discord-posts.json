@@ -1,6 +1,6 @@
 {
  "paused": false,
- "next": 50,
+ "next": 52,
  "items": [
   {
    "no": 1,
@@ -595,6 +595,31 @@
    "reply_to": "1586465832161251482",
    "text": "gm. saturday crew's in, which is mostly the mug.\n\nhow was your day? draw it with a finger and somebody walks home on it: https://officenoun.xyz/walk/",
    "picture": "https://officenoun.xyz/punched/walk-card-1226.jpg"
+  },
+  {
+   "no": 50,
+   "room": "what-everybody-made",
+   "not_before": "2026-12-27T02:45:00Z",
+   "until": "2026-12-28T06:00:00Z",
+   "title": "your year, by rembrandt.",
+   "text": "in 1630 he was 24, pulling faces in a mirror and drawing them. there are sixteen. pick one for each month and you've got your year on a sheet.\n\nours says we slept until august. what does yours say?",
+   "picture": "https://officenoun.xyz/punched/our-2026-1226.jpg",
+   "buttons": [
+    {
+     "label": "do yours",
+     "emoji": "🗓️",
+     "url": "https://officenoun.xyz/year/"
+    }
+   ]
+  },
+  {
+   "no": 51,
+   "room": "general",
+   "not_before": "2026-12-28T15:50:00Z",
+   "until": "2026-12-29T06:00:00Z",
+   "title": "we think it's monday.",
+   "text": "on a scale of rembrandt, how are you today?\n\nwe're a 7.",
+   "picture": "https://officenoun.xyz/punched/rembrandt-scale-1226.jpg"
   }
  ]
 }
