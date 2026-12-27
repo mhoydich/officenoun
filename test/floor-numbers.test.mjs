@@ -164,7 +164,7 @@ test('the part of a price that is not in the pool', () => {
   /* it can be less than nothing too: fees somebody's owed, that the price leaves out */
   assert.equal(paintOn(PUMPS, pool(-5000000)).n, -5000000);
   /* an older pool that never had the number, and somebody else's kind of pool */
-  assert.equal(paintOn(PUMPS, pool(0, 243)), null); assert.equal(paintOn('675kPX9MHTjS2zt1qfr1NYHuzeLXfQM9H24wFSUt1Mp8', pool(17584506026)), null);
+  assert.equal(paintOn(PUMPS, pool(0, 243)).n, 0); assert.equal(paintOn(PUMPS, btoa('short')), null); assert.equal(paintOn('675kPX9MHTjS2zt1qfr1NYHuzeLXfQM9H24wFSUt1Mp8', pool(17584506026)), null);
   const p = (n, mint = SOL) => ({ mint, n }); const ours = painted(p(17584506026), 111233000000); assert.deepEqual([ours.all, ours.there, ours.gone], ['129 SOL', '111 SOL', '17.6 SOL']); assert.ok(Math.abs(ours.share - 0.1365) < 0.0002);
   assert.deepEqual(Object.values(painted(p(2516198000, USDC), 105557890000)).slice(1), ['$108,074', '$105,558', '$2,516']);
   assert.equal(painted(p(17584506026), 40e9).all, '57.6 SOL'); assert.equal(painted(p(2e9), 10e9).gone, '2 SOL');

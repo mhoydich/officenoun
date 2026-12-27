@@ -88,8 +88,8 @@ export function holds(data) { const b = bytes(data); return b.length < 72 ? null
    number in the pool's own account, and pump.fun writes about it as "virtual_quote_reserves". this gives that number, the coin, what it's paid with, and the
    account that has the real money. null for any other kind of pool */
 export function paintOn(owner, data) {
-  const b = bytes(data); if (owner !== 'pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA' || b.length < 261) return null;
-  const v = new DataView(b.buffer), key = (at) => base58(b.subarray(at, at + 32)); return { coin: key(43), mint: key(75), key: key(171), n: Number((v.getBigInt64(253, true) << 64n) + v.getBigUint64(245, true)) };
+  const b = bytes(data); if (owner !== 'pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA' || b.length < 203) return null;
+  const v = new DataView(b.buffer), key = (at) => base58(b.subarray(at, at + 32)); return { coin: key(43), mint: key(75), key: key(171), n: b.length < 261 ? 0 : Number((v.getBigInt64(253, true) << 64n) + v.getBigUint64(245, true)) }; /* an older, shorter account never had the number */
 }
 /* the three amounts, the way you'd say them. null when it's none, or less than half a percent, or some other coin's what it's paid with */
 export function painted(p, there) {

@@ -74,6 +74,7 @@
   "edge": "De eerste $100 die je verkoopt levert {first} op. De laatste $100 van een verkoop van $5,000 levert {last} op.",
   "asked": "Prijs van Jupiter om {time}, met de kosten en wat je eigen verkoop met de prijs doet erin. De laatste $100 laten zien was een idee van FairVenue.",
   "painted": "De prijs rekent met {all}, en daarvan zit {there} echt in de pool. De andere {gone} is er niet. Zo rekent pump.fun bij bijna elke munt die sinds 21 juli 2026 een eigen pool heeft.",
+  "painted_none": "Alles waar de prijs mee rekent, zit echt in de pool.",
   "no_way_out": "Verkopen kan nu niet",
   "touch": "Wie kan ingrijpen",
   "more_yes": "De maker kan er nog meer bijmaken.",

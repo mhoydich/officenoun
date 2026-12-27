@@ -74,6 +74,7 @@
   "edge": "Los primeros $100 que vendas te devuelven {first}. Los últimos $100 de una venta de $5,000 te devuelven {last}.",
   "asked": "Cotización de Jupiter a las {time}, con las comisiones y lo que tu propia venta mueve el precio ya incluidos. Mostrar los últimos $100 fue idea de FairVenue.",
   "painted": "El precio cuenta con {all}, y de eso en el pool hay de verdad {there}. El resto, {gone}, no está. Así lo calcula pump.fun para casi todas las monedas que tienen pool propio desde el 21 de julio de 2026.",
+  "painted_none": "Todo lo que cuenta el precio está de verdad en el pool.",
   "no_way_out": "No se puede vender ahora",
   "touch": "Quién puede intervenir",
   "more_yes": "Quien la creó todavía puede emitir más.",

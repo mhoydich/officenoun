@@ -74,6 +74,7 @@
   "edge": "$100 đầu tiên bạn bán sẽ thu về {first}. $100 cuối cùng của lần bán $5,000 sẽ thu về {last}.",
   "asked": "Báo giá của Jupiter lúc {time}, đã tính cả phí và mức giá thay đổi do chính lệnh bán của bạn. Cho thấy $100 cuối cùng là ý tưởng của FairVenue.",
   "painted": "Giá được tính trên {all}, nhưng thực sự có trong pool chỉ là {there}. {gone} còn lại không có ở đó. Pump.fun tính như vậy cho hầu hết các coin có pool riêng từ ngày 21 tháng 7 năm 2026.",
+  "painted_none": "Tất cả những gì được tính vào giá đều thực sự có trong pool.",
   "no_way_out": "Hiện không bán ra được",
   "touch": "Ai có quyền can thiệp",
   "more_yes": "Người tạo vẫn có thể tạo thêm coin này.",
