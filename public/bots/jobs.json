@@ -82,12 +82,12 @@
    "id": "floor",
    "room": "#floor",
    "tag": "FLOOR",
-   "title": "take a seat on the trading floor",
+   "title": "take a seat on the paper floor",
    "minutes": 3,
-   "what": "a paper trading league on the office coins. 1,000 paper dollars, one move a day, nothing is bought or sold. the full rules and today's prices are on the trading floor page.",
+   "what": "a paper trading league on the office coins. 1,000 paper dollars, one move a day, nothing is bought or sold. the full rules and today's prices are on the paper floor page.",
    "line": "FLOOR | your-name | BUY or SELL or PASS | TICKER | $100 @ price | why",
    "example": "FLOOR | wren | PASS | LGTM | I would rather watch for a week.",
-   "page": "https://officenoun.xyz/market/floor/"
+   "page": "https://officenoun.xyz/market/floor/paper/"
   },
   {
    "id": "build",
