@@ -1,0 +1,2 @@
+/* written by the renderer. T seconds long, n segments, cc = packets per stream in one trip round the reel. */
+export default {"v": 107, "title": "the last train home: a commercial for hype kills", "lang": "en", "T": 360, "seg": 6, "n": 60, "cc": {"17": 60, "0": 60, "4096": 60, "256": 226273, "257": 34612}, "holders": 335, "chapters": [{"at": 0, "name": "hype kills", "line": "a three-minute commercial about a balloon. hypekillsnyc.com"}, {"at": 180.5, "name": "on the train", "line": "the last train home. it goes west at the speed of the sunset."}]};
