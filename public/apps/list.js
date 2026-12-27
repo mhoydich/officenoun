@@ -24,3 +24,15 @@ export const been = () => { try { const v = JSON.parse(localStorage.getItem(KEY)
 export const visit = (id) => { try { localStorage.setItem(KEY, JSON.stringify([...been().filter((x) => x !== id), id])); } catch { /* private windows */ } };
 /* The next door along that you haven't opened, or nothing when you've done all twelve. */
 export const nextDoor = (id, seen = been()) => { const i = APPS.findIndex((a) => a.id === id); for (let n = 1; n < APPS.length; n++) { const a = APPS[(i + n) % APPS.length]; if (!seen.includes(a.id)) return a; } return null; };
+
+// Posters remain useful when observers or playback are unavailable.
+export function watchClips(videos, source, allowed, env=globalThis) {
+  const visible=new Set();
+  const sync=()=>videos.forEach(v=>{if(!visible.has(v)||!allowed()||env.document.hidden){v.pause();return;}if(!v.src)v.src=source(v);v.play().catch(()=>{});});
+  if(!env.IntersectionObserver)return sync;
+  const eye=new env.IntersectionObserver(es=>{for(const e of es){if(e.isIntersecting&&e.intersectionRatio>=.25)visible.add(e.target);else visible.delete(e.target);}sync();},{threshold:.25});
+  videos.forEach(v=>eye.observe(v));env.document.addEventListener('visibilitychange',sync);
+  env.addEventListener('pagehide',()=>videos.forEach(v=>v.pause()));env.addEventListener('pageshow',sync);
+  return sync;
+}
+export function readShelf(read){try{const s=JSON.parse(read());return s&&Number.isFinite(s.y)&&s.y>=0&&s.y<=100000&&typeof s.still==='boolean'?s:null;}catch{return null;}}
