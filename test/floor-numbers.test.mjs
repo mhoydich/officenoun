@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { money, price, brief, percent, change, facts, trade, note, since, noteWords, downWords, tidy, fault, pack, unpack, quilt, isKey, ends, OURS, POOL } from '../public/market/floor/numbers.js';
+import { money, price, brief, percent, change, facts, trade, note, since, noteWords, downWords, tidy, fault, pack, unpack, quilt, isKey, ends, OURS, POOL, came, signed, insideThen, moneyIn, curveSol, accountsOf, poolsOf, worthOf, amountIn, base58, SOL, USDC, PUMP } from '../public/market/floor/numbers.js';
 const T = JSON.parse(readFileSync(new URL('./floor-trades.json', import.meta.url), 'utf8')), at = (p) => new URL('../public/market/floor/' + p, import.meta.url);
 
 test('dollars read the way a trader reads them', () => {
@@ -21,13 +21,15 @@ test('a trade is read off the pool the right way round', () => {
 test('what we don’t know stays unknown', () => {
   const f = facts({ id: 'x', name: 'A', symbol: 'A', stats24h: {}, audit: {} });
   assert.equal(f.more, null); assert.equal(f.freeze, null); assert.ok(Number.isNaN(f.realShare)); assert.ok(Number.isNaN(f.part));
-  const g = facts({ id: 'x', name: 'A', symbol: 'A', mcap: 1000, liquidity: 50, audit: { mintAuthorityDisabled: false, freezeAuthorityDisabled: true }, stats24h: { buyVolume: 60, sellVolume: 40, buyOrganicVolume: 5, sellOrganicVolume: 4 } });
+  const g = facts({ id: 'x', name: 'A', symbol: 'A', mcap: 1000, liquidity: 400, audit: { mintAuthorityDisabled: false, freezeAuthorityDisabled: true }, stats24h: { buyVolume: 60, sellVolume: 40, buyOrganicVolume: 5, sellOrganicVolume: 4 } }, 50);
+  assert.equal(g.inside, 50); assert.ok(Number.isNaN(facts({ id: 'x', mcap: 1000, liquidity: 400 }).inside)); /* jupiter's word isn't taken for it */
   assert.equal(g.more, true); assert.equal(g.freeze, false); assert.equal(g.part, 0.05); assert.equal(g.realShare, 0.09); assert.equal(g.times, 2);
 });
 test('a coin on your list remembers what it was like the day you put it there', () => {
-  const f = facts({ id: OURS, name: 'A', symbol: 'A', usdPrice: 0.0002, mcap: 1000, liquidity: 80, audit: {}, stats24h: {} }), m = note({ ...f, price: 0.0001, inside: 100, realShare: 0.2 }, 1798000000);
-  assert.deepEqual(m, { id: OURS, symbol: 'A', at: 1798000000, price: 0.0001, inside: 100, realShare: 0.2 });
+  const f = facts({ id: OURS, name: 'A', symbol: 'A', usdPrice: 0.0002, mcap: 1000, audit: {}, stats24h: {} }, 80), m = note({ ...f, price: 0.0001, inside: 100, realShare: 0.2 }, 1798400000);
+  assert.deepEqual(m, { id: OURS, symbol: 'A', at: 1798400000, price: 0.0001, inside: 100, realShare: 0.2 });
   const d = since(m, f); assert.equal(Math.round(d.price), 100); assert.equal(Math.round(d.inside), -20);
+  assert.equal(insideThen({ at: 1798360000, inside: 100 }) >= 0, false); assert.ok(Number.isNaN(since({ ...m, at: 1798360000 }, f).inside)); /* from when we counted it wrong */
   assert.equal(note(f, 1).realShare, null); assert.ok(Number.isNaN(since(m, undefined).price)); assert.ok(Number.isNaN(since({ price: 0 }, f).price));
   const code = readFileSync(at('floor.js'), 'utf8'); assert.match(code, /localStorage/); assert.doesNotMatch(code, /sendBeacon|method: 'PUT'/);
 });
@@ -52,6 +54,30 @@ test('the page says whose coin it is, and never builds a page out of somebody el
   const page = readFileSync(at('index.html'), 'utf8'), code = readFileSync(at('floor.js'), 'utf8');
   assert.match(page, /We made this coin and we hold some, and some of these trades are ours/); assert.match(page, /Nothing here is advice/);
   assert.doesNotMatch(code, /innerHTML|insertAdjacentHTML|document\.write/); assert.doesNotMatch(page, /paper dollars/);
+});
+test('the money in a coin is SOL, dollars and PUMP, and never its own coins', () => {
+  const A = 'A'.repeat(43), pair = (dexId, base, quote, b, q, more = {}) => ({ dexId, pairAddress: dexId, baseToken: { address: base }, quoteToken: { address: quote }, liquidity: { base: b, quote: q }, priceUsd: '0.03', priceNative: '0.0005', ...more });
+  const pairs = [pair('raydium', A, SOL, 41e6, 19496), pair('meteora', A, USDC, 846582, 956.2), pair('orca', 'B'.repeat(43), A, 6e6, 350e6), pair('orca', SOL, A, 2, 4000), pair('pumpswap', A, PUMP, 45e6, 1000, { priceUsd: '0.0036', priceNative: '1.2' })];
+  const m = moneyIn(pairs, A); assert.equal(m.sol, 19498); assert.equal(m.usd, 956.2 + 3); assert.equal(m.curve, null); assert.equal(m.sure, true); /* 350 million of its own, sitting in somebody else's pool, isn't money */
+  assert.deepEqual(moneyIn([pair('pumpfun', A, SOL, 0, 0, { liquidity: undefined, pairAddress: 'curve' })], A), { sol: 0, usd: 0, curve: 'curve', sure: false });
+  for (const none of [[], null, undefined, [pair('launchlab', A, SOL, 0, 0, { liquidity: undefined })], [pair('pumpfun', A, USDC, 0, 0, { liquidity: undefined })]]) { const x = moneyIn(none, A); assert.equal(x.sure || Boolean(x.curve), false); } /* nobody's said, so we don't say either */
+});
+test('a new coin has in it what people put in, not the thirty SOL pump.fun pretends it starts with', () => {
+  const real = curveSol('F7f4N2DYrGCxvsYy9ccDAHPoyQoHAAAAsSa05mPJAgBzPKYOAAAAAACAxqR+jQMAADHv8XI5dveLb6HUhKmdnHWJPnyqC/gTWeWtWp25ijDiAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACbewQAAAAAAAAAAAAAAAAAAACsI/wGAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA='); assert.ok(real > 0.2 && real < 0.3, String(real)); /* team moo, december 27 */
+  assert.equal(curveSol(''), null); assert.equal(curveSol(undefined), null); assert.equal(curveSol(btoa('x'.repeat(60))), null);
+});
+test('the board adds up what’s in its pools’ own accounts', () => {
+  const { coins, pools } = JSON.parse(readFileSync(at('board.json'), 'utf8')), all = coins.flatMap(accountsOf); assert.match(pools, /^\d{4}-\d\d-\d\d$/);
+  assert.ok(coins.every((c) => accountsOf(c).length)); assert.ok(all.every(isKey)); assert.equal(new Set(all).size, all.length); assert.ok(all.length <= 150, 'more than fifteen questions for everybody who visits');
+  const two = [{ mint: 'A', sol: ['a', 'b'], usd: ['c'] }, { mint: 'B', pump: ['d'] }, { mint: 'C', sol: ['nobody answered'] }], now = poolsOf(two, { a: 2e9, b: 1e9, c: 5e6, d: 1000e6 });
+  assert.deepEqual(now, { A: [3, 5, 0], B: [0, 0, 1000] }); assert.equal(worthOf(now.A, { sol: 60, pump: 0.003 }), 185); assert.equal(worthOf(now.B, { sol: 60, pump: 0.003 }), 3); assert.ok(Number.isNaN(worthOf(now.C, { sol: 60, pump: 0.003 })));
+  assert.equal(amountIn(btoa(String.fromCharCode(0, 202, 154, 59, 0, 0, 0, 0))), 1e9); assert.equal(base58(new Uint8Array(32)), '1'.repeat(32));
+});
+test('the money that came in, or went out, since yesterday', () => {
+  const now = { sol: 60, pump: 0.003, pools: 'v1', coins: { A: [110, 50, 0], B: [90, 0, 0], C: [5, 5, 0], P: [0, 0, 2000] } }, then = { sol: 40, pools: 'v1', coins: { A: [100, 0, 0], B: [100, 0], P: [0, 0, 1000] } };
+  assert.equal(came('A', now, then), 650); assert.equal(came('B', now, then), -600); assert.equal(came('P', now, then), 3); /* SOL went from $40 to $60 and that isn't anybody putting money in */
+  for (const [id, was] of [['C', then], ['D', then], ['A', null], ['A', { ...then, pools: 'v0' }], ['A', { ...then, coins: { A: null } }]]) assert.equal(came(id, now, was), null); /* a gap is a gap, not money leaving */
+  assert.equal(signed(31200), '+$31.2K'); assert.equal(signed(-420000), '−$420K'); assert.equal(signed(0.2), '$0'); assert.equal(signed(-85.4), '−$85');
 });
 test('the quilt: every square its own size, none over another, all of them inside', () => {
   const caps = [66.6, 45.5, 34.5, 28.5, 23.9, 23.3, 23, 22.2, 20.6, 17.6, 13, 10.3, 10, 9.3, 9, 7.9, 7.1, 7.1, 6.8, 6.7, 6.2, 6.2, 5.8, 4.7, 4.6, 4.5, 3.7, 3.6, 3.5, 3.4, 3.3, 3.1, 3.1, 3, 2.9, 2.8, 2.8, 2.7, 2.7, 2.6, 2.5, 2.2, 2.1, 1.9, 1.9, 1.8, 1.7, 1.7, 1.5];
