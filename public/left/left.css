@@ -1,0 +1,19 @@
+@font-face{font-family:Jost;font-weight:500;src:url(../lights/jost-latin-500-normal.woff2) format("woff2");font-display:swap}@font-face{font-family:Jost;font-weight:700;src:url(../lights/jost-latin-700-normal.woff2) format("woff2");font-display:swap}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0;background:#2f5d50;color:#fbf3df;font:500 19px/1.45 Jost,Futura,"Avenir Next",system-ui,sans-serif}
+a{color:inherit;text-underline-offset:.18em}img{display:block;width:100%;height:auto}
+header{display:flex;justify-content:space-between;gap:16px;padding:8px 28px;font-weight:700}header a{padding:12px 0;text-decoration:none}header a:hover{text-decoration:underline}
+main{max-width:1360px;margin:0 auto;padding:8px 28px 96px}
+.top{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:56px;align-items:center;padding:12px 0 72px}
+h1{font-weight:700;font-size:clamp(58px,8.6vw,132px);line-height:.9;letter-spacing:-.035em;margin:0 0 28px}
+.lead{font-size:clamp(23px,2.3vw,32px);line-height:1.28;margin:0 0 22px;max-width:20em}.when{margin:0 0 12px;max-width:30em;color:#d5e6dd}.when b{color:#ffd873;font-weight:700}
+#things{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:64px 36px}
+#things li{scroll-margin-top:20px}#things li:target img{outline:8px solid #ffd873}
+#things h2{font-weight:700;font-size:25px;line-height:1.18;letter-spacing:-.01em;margin:18px 0 6px;max-width:17em}#things p{margin:0 0 12px;color:#d5e6dd;font-size:18px;max-width:26em}
+.mine{display:inline-flex;align-items:center;min-height:48px;padding:0 20px;background:#ffd873;color:#1f3f37;font-weight:700;text-decoration:none;border-radius:4px}.mine:hover{background:#fff}
+.hid{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.how{margin-top:96px;padding-top:32px;border-top:3px solid #d9b98a;max-width:44em}.how h2{font-size:34px;line-height:1.1;letter-spacing:-.02em;margin:0 0 12px}.how p{margin:0}
+:focus-visible{outline:4px solid #ffd873;outline-offset:4px}
+@media(max-width:1000px){#things{grid-template-columns:repeat(2,minmax(0,1fr));gap:52px 24px}.top{gap:32px}}
+@media(max-width:680px){header{padding:4px 18px}main{padding:4px 18px 64px}.top{grid-template-columns:minmax(0,1fr);gap:28px;padding:8px 0 48px}#things{grid-template-columns:minmax(0,1fr);gap:52px}#things h2{font-size:27px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
