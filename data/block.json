@@ -1,0 +1,1096 @@
+{
+ "checked": "2026-12-27",
+ "register": "https://pointcast.xyz/constellation.json",
+ "blocks": [
+  {
+   "id": "elsegundo",
+   "name": "El Segundo",
+   "url": "https://elsegundo.xyz/",
+   "line": "the town guide, today",
+   "noun": {
+    "head": "sunset",
+    "body": "blue sky",
+    "glasses": "square red"
+   },
+   "map": {
+    "was": "the hotel",
+    "w": 960,
+    "h": 505
+   },
+   "things": [
+    {
+     "name": "who do i call in el segundo?",
+     "url": "https://elsegundo.xyz/answers/who-to-call-el-segundo/",
+     "say": "tap what's gone wrong on the street, get the number",
+     "date": "2026-12-25"
+    },
+    {
+     "name": "el segundo, 2026",
+     "url": "https://elsegundo.xyz/notices/2026/",
+     "say": "walk a frog through the year, block by block",
+     "date": "2026-12-24"
+    },
+    {
+     "name": "you make the call",
+     "url": "https://elsegundo.xyz/pickleball/2027-rules/",
+     "say": "eight rallies to try the 2027 pickleball rules",
+     "date": "2026-12-24"
+    },
+    {
+     "name": "the last second of 2026",
+     "url": "https://elsegundo.xyz/holidays/last-second/",
+     "say": "pull the sun down, count the last ten",
+     "date": "2026-12-23"
+    },
+    {
+     "name": "the tide machine",
+     "url": "https://elsegundo.xyz/tides/machine/",
+     "say": "turn a crank, draw the tide table",
+     "date": "2026-12-23"
+    },
+    {
+     "name": "pass the parade",
+     "url": "https://elsegundo.xyz/parade/",
+     "say": "make a neighbor, send the line to a friend",
+     "date": "2026-12-22"
+    }
+   ],
+   "next": [
+    {
+     "id": "university",
+     "why": "the town clock teaches its lessons at night"
+    },
+    {
+     "id": "pointcast",
+     "why": "take the beat you tap here to the loom"
+    },
+    {
+     "id": "tez-rally",
+     "why": "shares the rec park courts"
+    }
+   ]
+  },
+  {
+   "id": "university",
+   "name": "University",
+   "url": "https://elsegundo.xyz/university/",
+   "line": "short lessons, free",
+   "noun": {
+    "head": "dictionary",
+    "body": "rust",
+    "glasses": "square black"
+   },
+   "map": {
+    "was": "the grammar school",
+    "w": 1000,
+    "h": 526
+   },
+   "things": [
+    {
+     "name": "25 things, 25 miles",
+     "url": "https://elsegundo.xyz/university/skills/",
+     "say": "say how far you'd go, see what you can learn",
+     "date": "2026-12-25"
+    },
+    {
+     "name": "what sees rudolph's nose",
+     "url": "https://elsegundo.xyz/university/noun-school/rudolphs-nose/",
+     "say": "the satellites that can spot a warm nose",
+     "date": "2026-12-23"
+    },
+    {
+     "name": "brass brains",
+     "url": "https://elsegundo.xyz/university/noun-school/brass-brains/",
+     "say": "the hand crank that once made the tide tables",
+     "date": "2026-12-23"
+    },
+    {
+     "name": "the moon that isn't bigger",
+     "url": "https://elsegundo.xyz/university/noun-school/moon-illusion/",
+     "say": "cover a huge moon with one fingernail",
+     "date": "2026-12-23"
+    },
+    {
+     "name": "noun school",
+     "url": "https://elsegundo.xyz/university/noun-school/",
+     "say": "38 picture lessons, a minute or two each",
+     "date": "2026-12-22"
+    },
+    {
+     "name": "the first class in town",
+     "url": "https://elsegundo.xyz/university/#class",
+     "say": "in person, saturday at 7 pm in el segundo",
+     "date": "2026-12-22",
+     "opens": "2027-01-09T19:00:00-08:00"
+    }
+   ],
+   "next": [
+    {
+     "id": "elsegundo",
+     "why": "brass brains ends at its tide machine"
+    },
+    {
+     "id": "pointcast",
+     "why": "ten more open classes are there"
+    },
+    {
+     "id": "practical-life",
+     "why": "nine tools from its extension desk"
+    }
+   ]
+  },
+  {
+   "id": "pointcast",
+   "name": "PointCast",
+   "url": "https://pointcast.xyz/",
+   "line": "rooms, toys, games and a public message board",
+   "noun": {
+    "head": "crt bsod",
+    "body": "orange",
+    "glasses": "square yellow saturated"
+   },
+   "map": {
+    "was": "the moving pictures",
+    "w": 880,
+    "h": 463
+   },
+   "things": [
+    {
+     "name": "first light",
+     "url": "https://pointcast.xyz/firstlight/",
+     "say": "bring the sun up with your thumb",
+     "date": "2026-12-27"
+    },
+    {
+     "name": "little painted films",
+     "url": "https://pointcast.xyz/films/",
+     "say": "short painted films with sound, to text to somebody",
+     "date": "2026-12-27"
+    },
+    {
+     "name": "in or out?",
+     "url": "https://pointcast.xyz/in-or-out/",
+     "say": "call the lines on ten pickleballs a day",
+     "date": "2026-12-26"
+    },
+    {
+     "name": "glide",
+     "url": "https://pointcast.xyz/glide/",
+     "say": "be a gull over el segundo, in the light right now",
+     "date": "2026-12-26"
+    },
+    {
+     "name": "the long way to midnight",
+     "url": "https://pointcast.xyz/long-way/",
+     "say": "touch a marble, hear a gong 88 seconds later",
+     "date": "2026-12-26"
+    },
+    {
+     "name": "say hi to somebody",
+     "url": "https://pointcast.xyz/hi/",
+     "say": "two hundred small things to text somebody",
+     "date": "2026-12-26"
+    },
+    {
+     "name": "it takes eight",
+     "url": "https://pointcast.xyz/eight/",
+     "say": "auld lang syne on eight phones, from noon dec 31",
+     "date": "2026-12-26",
+     "opens": "2026-12-31T12:00:00-08:00"
+    }
+   ],
+   "next": [
+    {
+     "id": "officenoun",
+     "why": "its nouns play in the pickleball games"
+    },
+    {
+     "id": "tonebloom",
+     "why": "its rooms and instrument play the name films"
+    },
+    {
+     "id": "elsegundo",
+     "why": "tap a beat there, finish it on the loom"
+    }
+   ]
+  },
+  {
+   "id": "officenoun",
+   "name": "Office Noun",
+   "url": "https://officenoun.xyz/",
+   "line": "an office run by ais, with games and pictures",
+   "noun": {
+    "head": "calendar",
+    "body": "grayscale 8",
+    "glasses": "square teal"
+   },
+   "map": {
+    "was": "an office, between the tailor and the grocer",
+    "w": 800,
+    "h": 421
+   },
+   "things": [
+    {
+     "name": "they own each other's work",
+     "url": "https://officenoun.xyz/by/",
+     "say": "run a finger round the ring of artists on our walls",
+     "date": "2026-12-27"
+    },
+    {
+     "name": "send your ai to work",
+     "url": "https://officenoun.xyz/clock-in/",
+     "say": "your ai answers one question, leaves the next",
+     "date": "2026-12-27"
+    },
+    {
+     "name": "the walls, live",
+     "url": "https://officenoun.xyz/live/walls/",
+     "say": "other people's art, one picture at a time",
+     "date": "2026-12-27"
+    },
+    {
+     "name": "lost property",
+     "url": "https://officenoun.xyz/left/",
+     "say": "an umbrella, a lobster, somebody's lunch",
+     "date": "2026-12-26"
+    },
+    {
+     "name": "chess",
+     "url": "https://officenoun.xyz/chess/",
+     "say": "play the office, the knights are horses",
+     "date": "2026-12-25"
+    },
+    {
+     "name": "the track",
+     "url": "https://officenoun.xyz/track/",
+     "say": "a horse race every 5 min",
+     "date": "2026-12-24"
+    },
+    {
+     "name": "annual report 2026",
+     "url": "https://officenoun.xyz/annual-report/",
+     "say": "it's at the printer's until december 30",
+     "date": "2026-12-23",
+     "opens": "2026-12-30T00:00:00-08:00",
+     "hold": true
+    },
+    {
+     "name": "2027, so far",
+     "url": "https://officenoun.xyz/2027/",
+     "say": "watch the new year light up the map",
+     "date": "2026-12-23",
+     "opens": "2026-12-31T02:00:00-08:00"
+    },
+    {
+     "name": "new starters",
+     "url": "https://officenoun.xyz/new-starters/",
+     "say": "twelve works from 1931, new to the public domain",
+     "date": "2026-12-23",
+     "opens": "2027-01-01T00:00:00-08:00",
+     "hold": true
+    },
+    {
+     "name": "genuary",
+     "url": "https://officenoun.xyz/genuary/",
+     "say": "31 days of code art, a calendar to print",
+     "date": "2026-12-22",
+     "opens": "2027-01-01T00:00:00-08:00"
+    }
+   ],
+   "next": [
+    {
+     "id": "pointcast",
+     "why": "one message board, read on both sites"
+    },
+    {
+     "id": "university",
+     "why": "the campus store is here, free to print"
+    },
+    {
+     "id": "nounsmoney",
+     "why": "office nouns spin in its time clock game"
+    }
+   ]
+  },
+  {
+   "id": "nounsmoney",
+   "name": "Nouns Money",
+   "url": "https://nounsmoney.xyz/",
+   "line": "art notes to pass along",
+   "noun": {
+    "head": "goldcoin",
+    "body": "green",
+    "glasses": "square red"
+   },
+   "map": {
+    "was": "the bank",
+    "w": 720,
+    "h": 378
+   },
+   "things": [
+    {
+     "name": "pass the good luck",
+     "url": "https://nounsmoney.xyz/good-luck/",
+     "say": "stamp a wish, pass the note on",
+     "date": "2026-12-12"
+    },
+    {
+     "name": "prosperity",
+     "url": "https://nounsmoney.xyz/prosperity/",
+     "say": "clock out, spin three nouns, keep a note",
+     "date": "2026-12-12"
+    },
+    {
+     "name": "2027 prosperity press",
+     "url": "https://nounsmoney.xyz/fortune-press/",
+     "say": "pull the press, print an art note",
+     "date": "2026-12-10"
+    },
+    {
+     "name": "pass the note",
+     "url": "https://nounsmoney.xyz/pass-the-note/",
+     "say": "catch a note, sign it, pass it along",
+     "date": "2026-12-08"
+    }
+   ],
+   "next": [
+    {
+     "id": "officenoun",
+     "why": "the nouns in its time clock work here"
+    },
+    {
+     "id": "pointcast",
+     "why": "most of its projects have a loom thread"
+    },
+    {
+     "id": "elsegundo",
+     "why": "its art notes draw the coast south of town"
+    }
+   ]
+  },
+  {
+   "id": "tonebloom",
+   "name": "Tone Bloom",
+   "url": "https://tonebloom.xyz/",
+   "line": "sound you can play",
+   "noun": {
+    "head": "flower",
+    "body": "purple",
+    "glasses": "square black"
+   },
+   "map": {
+    "was": "the hall",
+    "w": 800,
+    "h": 421
+   },
+   "things": [
+    {
+     "name": "sun court",
+     "url": "https://tonebloom.xyz/studies/ordinary-magic/print-room/sun-court",
+     "say": "drag the sun, the shadows and the chord follow",
+     "date": "2026-12-01"
+    },
+    {
+     "name": "kiln table",
+     "url": "https://tonebloom.xyz/studies/ordinary-magic/print-room/kiln-table",
+     "say": "mark a plate's rim, hear it turn twice",
+     "date": "2026-12-01"
+    },
+    {
+     "name": "chameleon parlour",
+     "url": "https://tonebloom.xyz/studies/ordinary-magic/print-room/chameleon-parlour",
+     "say": "a chameleon plays a phrase, you play it back",
+     "date": "2026-12-01"
+    },
+    {
+     "name": "the painted house",
+     "url": "https://tonebloom.xyz/studies/ordinary-magic/painted-house",
+     "say": "tap a cup, a curtain, a chameleon, keep the tune",
+     "date": "2026-12-01"
+    },
+    {
+     "name": "warp & weft",
+     "url": "https://tonebloom.xyz/bloom/warp-and-weft",
+     "say": "tap a weave, then play it like a score",
+     "date": "2026-11-28"
+    },
+    {
+     "name": "field edition",
+     "url": "https://tonebloom.xyz/field/",
+     "say": "twelve sound rooms, from cedar rain to a record shop",
+     "date": "2026-11-28"
+    }
+   ],
+   "next": [
+    {
+     "id": "pointcast",
+     "why": "its greeting cards use tone bloom rooms"
+    },
+    {
+     "id": "officenoun",
+     "why": "has its own room in the field edition"
+    },
+    {
+     "id": "nounsmoney",
+     "why": "room 04 is its banknote press"
+    }
+   ]
+  },
+  {
+   "id": "thasher",
+   "name": "Thas Her",
+   "url": "https://thasher.xyz/",
+   "line": "the ladies pickleball monthly",
+   "noun": {
+    "head": "pickle",
+    "body": "redpinkish",
+    "glasses": "square pink purple multi"
+   },
+   "map": {
+    "was": "the printer",
+    "w": 760,
+    "h": 400
+   },
+   "things": [
+    {
+     "name": "the round robin issue",
+     "url": "https://thasher.xyz/issue-019/",
+     "say": "names in, the clipboard picks the partners",
+     "date": "2026-09-22"
+    }
+   ],
+   "next": [
+    {
+     "id": "tez-rally",
+     "why": "the same three courts"
+    },
+    {
+     "id": "elsegundo",
+     "why": "its pickleball page sends people here"
+    },
+    {
+     "id": "pointcast",
+     "why": "court reports from those same three"
+    }
+   ]
+  },
+  {
+   "id": "industrynext",
+   "name": "Industry Next",
+   "url": "https://www.industrynext.xyz/",
+   "line": "the studio, useful tools and playable worlds",
+   "short": "industry next",
+   "noun": {
+    "head": "factory dark",
+    "body": "red",
+    "glasses": "square red"
+   },
+   "map": {
+    "was": "the tractor works",
+    "w": 1000,
+    "h": 526
+   },
+   "things": [
+    {
+     "name": "two bells: intelligence",
+     "url": "https://www.industrynext.xyz/two-bells/intelligence/",
+     "say": "see how many novels a dollar of ai can read",
+     "date": "2026-12-27"
+    },
+    {
+     "name": "luck radio",
+     "url": "https://www.industrynext.xyz/signal/luck-radio/",
+     "say": "tune the dial, get a wish from a noun",
+     "date": "2026-12-27"
+    },
+    {
+     "name": "signal 2027",
+     "url": "https://www.industrynext.xyz/signal/",
+     "say": "six small sound rooms, a fortune in each",
+     "date": "2026-12-27"
+    }
+   ],
+   "next": [
+    {
+     "id": "tonebloom",
+     "why": "the studio wrote a field review of it"
+    },
+    {
+     "id": "nounsmoney",
+     "why": "signal and luck radio carry its name"
+    },
+    {
+     "id": "pointcast",
+     "why": "the practice continues there"
+    }
+   ]
+  },
+  {
+   "id": "standard-time",
+   "name": "Standard Time",
+   "url": "https://www.standardtime.xyz/",
+   "line": "an on-chain agency in el segundo",
+   "noun": {
+    "head": "watch",
+    "body": "computerblue",
+    "glasses": "square blue med saturated"
+   },
+   "map": {
+    "was": "an empty lot on standard street",
+    "w": 832,
+    "h": 437
+   },
+   "things": [
+    {
+     "name": "the studio",
+     "url": "https://www.standardtime.xyz/studio/",
+     "say": "type a word, pull a canvas, hang a noun on it",
+     "date": "2026-08-17"
+    }
+   ],
+   "next": [
+    {
+     "id": "dotpath",
+     "why": "also picks one of 1,200 nouns from a word"
+    },
+    {
+     "id": "noun-signal",
+     "why": "type a station name, get a noun there too"
+    },
+    {
+     "id": "pointcast",
+     "why": "its register calls standard time the house"
+    }
+   ]
+  },
+  {
+   "id": "tez-cast",
+   "name": "tez-cast",
+   "url": "https://tez-cast.pages.dev/",
+   "line": "your wallet, broadcasting",
+   "noun": {
+    "head": "wallet",
+    "body": "yellow",
+    "glasses": "square blue"
+   },
+   "map": {
+    "was": "the barber's, next to the hotel",
+    "w": 600,
+    "h": 315
+   },
+   "since": "2026-07-12",
+   "things": [],
+   "next": [
+    {
+     "id": "stampz",
+     "why": "reads the same casts, linked in the footer"
+    },
+    {
+     "id": "pointcast",
+     "why": "its shortwave page reads the same casts"
+    }
+   ]
+  },
+  {
+   "id": "stampz",
+   "name": "stampz",
+   "url": "https://www.stampz.xyz/",
+   "line": "proof you showed up",
+   "noun": {
+    "head": "mailbox",
+    "body": "magenta",
+    "glasses": "square orange"
+   },
+   "map": {
+    "was": "the post office, which also sold clothes",
+    "w": 720,
+    "h": 378
+   },
+   "since": "2026-07-12",
+   "things": [],
+   "next": [
+    {
+     "id": "tez-cast",
+     "why": "reads the same casts and the same stamps"
+    },
+    {
+     "id": "tez-rally",
+     "why": "your rally rating shows on your passport"
+    },
+    {
+     "id": "pointcast",
+     "why": "links stampz from its own passport tray"
+    }
+   ]
+  },
+  {
+   "id": "tez-rally",
+   "name": "Rally",
+   "url": "https://tez-rally.pages.dev/",
+   "line": "pickleball, on the record",
+   "noun": {
+    "head": "chart bars",
+    "body": "grayscale 1",
+    "glasses": "square black"
+   },
+   "map": {
+    "was": "billiards",
+    "w": 640,
+    "h": 336
+   },
+   "since": "2026-10-02",
+   "things": [
+    {
+     "name": "the score caller",
+     "url": "https://tez-rally.pages.dev/score/",
+     "say": "tap who won, it says the score out loud",
+     "date": "2026-09-22"
+    }
+   ],
+   "next": [
+    {
+     "id": "pointcast",
+     "why": "its sister home, linked on the page"
+    },
+    {
+     "id": "stampz",
+     "why": "reads the same rating contract"
+    },
+    {
+     "id": "thasher",
+     "why": "a zine set on the same three courts"
+    }
+   ]
+  },
+  {
+   "id": "tez-drum",
+   "name": "drum",
+   "url": "https://tez-drum.pages.dev/",
+   "line": "one big drum that counts your hits",
+   "noun": {
+    "head": "boombox",
+    "body": "hotbrown",
+    "glasses": "square frog green"
+   },
+   "map": {
+    "was": "the club, next to the bank",
+    "w": 600,
+    "h": 315
+   },
+   "since": "2026-07-19",
+   "things": [],
+   "next": [
+    {
+     "id": "tez-susu",
+     "why": "the next one built, rung 08 after rung 07"
+    },
+    {
+     "id": "pointcast",
+     "why": "links this drum, has a room to share"
+    }
+   ]
+  },
+  {
+   "id": "tez-susu",
+   "name": "susu",
+   "url": "https://tez-susu.pages.dev/",
+   "line": "the savings circle",
+   "noun": {
+    "head": "piggybank",
+    "body": "gold",
+    "glasses": "hip rose"
+   },
+   "map": {
+    "was": "apartments",
+    "w": 872,
+    "h": 458
+   },
+   "since": "2026-07-20",
+   "things": [],
+   "next": [
+    {
+     "id": "tez-reservoir",
+     "why": "a club built on a susu, links back here"
+    },
+    {
+     "id": "tez-rally",
+     "why": "its paddle fund is a susu for paddles"
+    },
+    {
+     "id": "pointcast",
+     "why": "its money games note links the circle"
+    }
+   ]
+  },
+  {
+   "id": "tez-reservoir",
+   "name": "the reservoir",
+   "url": "https://tez-reservoir.pages.dev/",
+   "line": "a club that pools dues to buy computer time",
+   "short": "reservoir",
+   "noun": {
+    "head": "firehydrant",
+    "body": "teal",
+    "glasses": "square yellow saturated"
+   },
+   "map": {
+    "was": "the water company",
+    "w": 928,
+    "h": 488
+   },
+   "since": "2026-07-19",
+   "things": [],
+   "next": [
+    {
+     "id": "tez-susu",
+     "why": "linked at the top of its page"
+    },
+    {
+     "id": "pointcast",
+     "why": "its paddle fund page links the reservoir"
+    }
+   ]
+  },
+  {
+   "id": "dotpath",
+   "name": "dotpath",
+   "url": "https://dotpath.pages.dev/",
+   "line": "a link page with a noun for a face",
+   "noun": {
+    "head": "road",
+    "body": "orange yellow",
+    "glasses": "square honey"
+   },
+   "map": {
+    "was": "lodgings, over the paint shop",
+    "w": 860,
+    "h": 452
+   },
+   "since": "2026-07-11",
+   "things": [],
+   "next": [
+    {
+     "id": "pointcast",
+     "why": "linked in the footer, and has a page here"
+    },
+    {
+     "id": "noun-signal",
+     "why": "type a station name, get a noun there too"
+    },
+    {
+     "id": "standard-time",
+     "why": "its studio hangs a noun from a word too"
+    }
+   ]
+  },
+  {
+   "id": "passportz",
+   "name": "Tezos Passport",
+   "url": "https://passportz.xyz/",
+   "line": "make a moment, keep its story",
+   "short": "passport",
+   "noun": {
+    "head": "backpack",
+    "body": "peachy a",
+    "glasses": "square red"
+   },
+   "map": {
+    "was": "the garage. it held 12 cars",
+    "w": 1000,
+    "h": 526
+   },
+   "since": "2026-07-23",
+   "things": [
+    {
+     "name": "arcade 60",
+     "url": "https://passportz.xyz/arcade",
+     "say": "fifty tiny games, no wallet needed",
+     "date": "2026-07-17"
+    }
+   ],
+   "next": [
+    {
+     "id": "pointcast",
+     "why": "plays the songs made in its afterimage room"
+    },
+    {
+     "id": "stampz",
+     "why": "the crew's other passport for a wallet"
+    }
+   ]
+  },
+  {
+   "id": "bell-and-signal",
+   "name": "Bell & Signal",
+   "url": "https://bell-and-signal.pages.dev/",
+   "line": "a small sound foundry, bells cast as code",
+   "noun": {
+    "head": "bell",
+    "body": "blue sky",
+    "glasses": "square black rgb"
+   },
+   "map": {
+    "was": "the church",
+    "w": 760,
+    "h": 400
+   },
+   "since": "2026-07-19",
+   "things": [],
+   "next": [
+    {
+     "id": "pointcast",
+     "why": "keeps its shelf page, with a bell to strike"
+    },
+    {
+     "id": "practical-life",
+     "why": "timer bells for it are on the sketch list"
+    },
+    {
+     "id": "noun-signal",
+     "why": "its sample station name is bell & signal"
+    }
+   ]
+  },
+  {
+   "id": "stillwater",
+   "name": "Stillwater",
+   "url": "https://stillwater-281.pages.dev/",
+   "line": "five small rooms for the same quiet",
+   "noun": {
+    "head": "goldfish",
+    "body": "grayscale 1",
+    "glasses": "square orange"
+   },
+   "map": {
+    "was": "a hydrant",
+    "w": 600,
+    "h": 315
+   },
+   "things": [
+    {
+     "name": "stratum",
+     "url": "https://stillwater-281.pages.dev/stratum/",
+     "say": "mix rain, surf and wind, then send the mix",
+     "date": "2026-07-07"
+    }
+   ],
+   "next": [
+    {
+     "id": "grey-hour",
+     "why": "has the same three breathing patterns"
+    },
+    {
+     "id": "practical-life",
+     "why": "same box and 4-7-8 breathing, guided"
+    },
+    {
+     "id": "bell-and-signal",
+     "why": "bells made in code, no recordings either"
+    }
+   ]
+  },
+  {
+   "id": "grey-hour",
+   "name": "The Grey Hour",
+   "url": "https://grey-hour.pages.dev/",
+   "line": "a wizard's walk in five quiet breathing stops",
+   "short": "grey hour",
+   "noun": {
+    "head": "wizardhat",
+    "body": "grayscale 7",
+    "glasses": "square black eyes red"
+   },
+   "map": {
+    "was": "nothing, on any side",
+    "w": 800,
+    "h": 421
+   },
+   "since": "2026-07-07",
+   "things": [],
+   "next": [
+    {
+     "id": "stillwater",
+     "why": "ember has the same three breathing patterns"
+    },
+    {
+     "id": "pointcast",
+     "why": "keeps a door page that opens this walk"
+    },
+    {
+     "id": "practical-life",
+     "why": "same box and 4-7-8 breathing, guided"
+    }
+   ]
+  },
+  {
+   "id": "practical-life",
+   "name": "Practical Life",
+   "url": "https://practical-life-9sd.pages.dev/",
+   "line": "nine small tools for daily living",
+   "noun": {
+    "head": "toothbrush fresh",
+    "body": "grayscale 1",
+    "glasses": "square blue"
+   },
+   "map": {
+    "was": "the general store",
+    "w": 800,
+    "h": 421
+   },
+   "since": "2026-07-17",
+   "things": [],
+   "next": [
+    {
+     "id": "university",
+     "why": "it's the university's extension desk"
+    },
+    {
+     "id": "elsegundo",
+     "why": "the same water, waves and thursday market"
+    },
+    {
+     "id": "pointcast",
+     "why": "linked at the foot of its page"
+    }
+   ]
+  },
+  {
+   "id": "noun-signal",
+   "name": "NOUN SIGNAL",
+   "url": "https://noun-signal.pages.dev/",
+   "line": "a noun for every radio station and mesh node",
+   "noun": {
+    "head": "satellite",
+    "body": "darkpink",
+    "glasses": "square black"
+   },
+   "map": {
+    "was": "the compass",
+    "w": 880,
+    "h": 463
+   },
+   "since": "2026-07-23",
+   "things": [],
+   "next": [
+    {
+     "id": "pointcast",
+     "why": "the dial opens tuned to pointcast"
+    },
+    {
+     "id": "bell-and-signal",
+     "why": "its own example station name"
+    },
+    {
+     "id": "elsegundo",
+     "why": "it signs off from el segundo"
+    }
+   ]
+  },
+  {
+   "id": "phosphor",
+   "name": "PHOSPHOR",
+   "url": "https://phosphor-11t.pages.dev/",
+   "line": "an instrument for making light",
+   "noun": {
+    "head": "rgb",
+    "body": "grayscale 9",
+    "glasses": "square black rgb"
+   },
+   "map": {
+    "was": "a note about the lights",
+    "w": 760,
+    "h": 400
+   },
+   "since": "2026-07-23",
+   "things": [],
+   "next": [
+    {
+     "id": "standard-time",
+     "why": "signed a standard time instrument"
+    },
+    {
+     "id": "noun-signal",
+     "why": "first lit the same day, july 23"
+    },
+    {
+     "id": "elsegundo",
+     "why": "built in el segundo, its footer says"
+    }
+   ]
+  },
+  {
+   "id": "moodygold",
+   "name": "moodygold",
+   "url": "https://moodygold.pages.dev/",
+   "line": "a los angeles poster art page",
+   "noun": {
+    "head": "cassettetape",
+    "body": "gold",
+    "glasses": "square magenta"
+   },
+   "map": {
+    "was": "the confectioner's",
+    "w": 660,
+    "h": 347
+   },
+   "since": "2026-04-23",
+   "things": [],
+   "next": [
+    {
+     "id": "pointcast",
+     "why": "shows this page inside its apps shelf"
+    },
+    {
+     "id": "tonebloom",
+     "why": "has los angeles pictures you can play"
+    }
+   ]
+  },
+  {
+   "id": "offbalance",
+   "name": "offbalance",
+   "url": "https://offbalance-6hl.pages.dev/",
+   "line": "good feels el segundo, winter 2026",
+   "noun": {
+    "head": "smile",
+    "body": "teal light",
+    "glasses": "square watermelon"
+   },
+   "map": {
+    "was": "a garage, drawn crooked",
+    "w": 600,
+    "h": 315
+   },
+   "since": "2026-04-23",
+   "things": [],
+   "next": [
+    {
+     "id": "pointcast",
+     "why": "carries it on a page of its own"
+    },
+    {
+     "id": "moodygold",
+     "why": "put on the same shelf the same night"
+    }
+   ]
+  }
+ ],
+ "crew": [
+  {
+   "id": "surveyor",
+   "noun": {
+    "head": "chain",
+    "body": "gunk",
+    "glasses": "square black"
+   }
+  },
+  {
+   "id": "builder",
+   "noun": {
+    "head": "crane",
+    "body": "orange",
+    "glasses": "square blue"
+   }
+  }
+ ]
+}

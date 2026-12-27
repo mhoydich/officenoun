@@ -1,0 +1,126 @@
+@font-face{font-family:Jost;src:url(/lights/jost-latin-500-normal.woff2) format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:Jost;src:url(/lights/jost-latin-700-normal.woff2) format("woff2");font-weight:700;font-display:swap}
+/* cut from the street names on the map */
+@font-face{font-family:Segundo;src:url(segundo.woff2) format("woff2");font-display:block}
+:root{color-scheme:light;--ink:#1d1a22;--soft:#5b5347;--paper:#f6ecd8;--rule:1.5px solid var(--ink);--side:16px;--chain:32px}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;scroll-padding-top:14px}
+body{margin:0;background:var(--paper) url(wash/paper.webp) 0 0/496px 288px;color:var(--ink);font:500 17px/1.4 Jost,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-underline-offset:.18em;text-decoration-thickness:1.5px}
+:focus-visible{outline:3px solid #2f7f96;outline-offset:3px}
+.cast{position:absolute;width:0;height:0;overflow:hidden}
+.noun{display:block;shape-rendering:crispEdges}
+h1,h2,h3,.plan a span{font-family:Segundo,Jost,sans-serif;font-weight:400;line-height:1;margin:0;letter-spacing:.015em}
+ul,ol{list-style:none;margin:0;padding:0}
+p{margin:0}
+header{display:flex;justify-content:space-between;gap:16px;max-width:620px;margin:0 auto;padding:max(12px,env(safe-area-inset-top)) var(--side) 0;font-size:16px}
+header a{padding:8px 0}
+main{max-width:620px;margin:0 auto;padding:0 var(--side)}
+
+/* the name, and who's holding the other end */
+.top{position:relative;padding-top:14px}
+h1{font-size:min(16.7vw,104px);line-height:.96;letter-spacing:0}
+h1 span{display:block;white-space:nowrap}
+#pull{position:absolute;right:-16px;top:0;width:70px;height:104px;padding:0;border:0;background:none;cursor:grab;-webkit-tap-highlight-color:transparent}
+#pull .noun{position:absolute;left:8px;top:5px;width:54px}
+#pull .grip{position:absolute;left:0;top:26px;width:70px;height:auto}
+.top::after{content:"";position:absolute;z-index:-1;right:10.5px;top:86px;bottom:-20px;width:17px;background:url(chain/link.webp) 50% 0/17px auto repeat-y}
+.lead{font-size:20px;line-height:1.32;padding:14px var(--chain) 18px 0;max-width:27em}
+
+/* the plan: a lot for everybody */
+.plan ol{position:relative;background:var(--paper) url(wash/paper.webp) 0 0/496px 288px;display:grid;grid-template-columns:repeat(5,1fr);border:var(--rule);border-width:1.5px 0 0 1.5px}
+.plan li{border:var(--rule);border-width:0 1.5px 1.5px 0}
+.plan a{display:flex;flex-direction:column;align-items:center;height:100%;padding:8px 2px 8px;text-decoration:none;text-align:center}
+.plan a:hover{box-shadow:inset 0 0 0 2px var(--ink)}
+.plan .noun{width:50px}
+.plan a span{font-size:clamp(10.5px,3vw,12.5px);line-height:1.05;padding-top:7px;border-top:var(--rule);width:100%}
+.new{background:#eab6ad url(wash/pink.webp) 0 0/308px 160px}
+.month{background:#f3e1ac url(wash/yellow.webp) 0 0/494px 168px}
+.key{display:flex;flex-wrap:wrap;gap:6px;padding:10px 0 0;font-size:14px}
+.key span{border:var(--rule);padding:1px 9px}
+.soon{border-style:dashed!important}
+
+/* lots */
+.things li{position:relative;border:var(--rule);margin-top:-1.5px}
+.things a{display:grid;grid-template-columns:1fr auto;column-gap:12px;align-items:baseline;padding:11px 14px 12px;min-height:64px;text-decoration:none}
+.things a[href]:hover b{text-decoration:underline;text-underline-offset:.16em;text-decoration-thickness:1.5px}
+.things a[data-held]{cursor:default;color:var(--soft)}
+.things b{font-size:19px;line-height:1.2}
+.things span{grid-column:1/-1;line-height:1.3;padding-top:2px}
+.things time{grid-column:2;grid-row:1;font-size:14.5px;white-space:nowrap}
+.coming{position:relative;padding-top:34px;margin-right:var(--chain)}
+.coming::after{content:"";position:absolute;z-index:-1;top:-44px;bottom:-54px;right:calc(10.5px - var(--chain));width:17px;background:url(chain/link.webp) 50% 0/17px auto repeat-y}
+.coming h2{display:flex;align-items:flex-end;gap:10px;font-size:28px;padding-bottom:10px}
+.coming h2 .noun{width:44px;flex:none}
+.coming a{grid-template-columns:46px 1fr auto;column-gap:10px;padding:10px 12px 0 10px}
+.coming .things .noun{width:46px;grid-row:1/3;align-self:end}
+.coming .things b{grid-column:2}
+.coming .things time{grid-column:3}
+.coming .things span{grid-column:2/4;padding-bottom:11px}
+@media (max-width:480px){
+.coming a{grid-template-columns:42px 1fr;column-gap:9px;padding:9px 11px 0 9px}
+.coming .things .noun{width:42px;grid-row:1/4}
+.coming .things b{grid-column:2;font-size:18px}
+.coming .things time{grid-column:2;grid-row:2;padding-top:1px;font-size:13.5px;color:var(--soft)}
+.coming .things span{grid-column:2;grid-row:3;padding:3px 0 10px;font-size:16px}
+}
+
+/* a block: its piece of the map, who lives there, what's in it */
+.block{padding-top:44px;scroll-margin-top:0}
+.sign{display:block;text-decoration:none}
+.sign:hover h2{text-decoration:underline;text-underline-offset:.14em;text-decoration-thickness:2px}
+.map{position:relative;border:var(--rule);background:var(--paper);overflow:hidden;z-index:2}
+.map img{display:block;width:100%;height:auto}
+.map .noun{position:absolute;right:16px;bottom:0;width:27%}
+.sign h2{font-size:38px;padding:14px 0 6px}
+.sign .line{font-size:18px;line-height:1.3}
+.sign .host{font-weight:700;text-decoration:underline;text-underline-offset:.18em;text-decoration-thickness:1.5px;padding-top:4px}
+.says,.was{padding-right:var(--chain)}
+.was{font-size:15px;color:var(--soft);padding-top:4px;padding-bottom:12px}
+.run{position:relative;margin-right:var(--chain)}
+.run::after{content:"";position:absolute;z-index:1;top:-150px;bottom:-110px;right:calc(10.5px - var(--chain));width:17px;background:url(chain/link.webp) 50% 0/17px auto repeat-y}
+.block[data-n="20"] .run::before,.block[data-n="10"] .run::before{content:"";position:absolute;z-index:2;top:8px;right:calc(4px - var(--chain));width:34px;height:26px;background:url(chain/tag.webp) 50% 50%/contain no-repeat;pointer-events:none}
+.run h3{font-size:17px;padding:16px 0 7px}
+.next li{border:var(--rule);margin-top:-1.5px;background:#99b7ba url(wash/blue.webp) 0 0/340px 110px}
+.next a{display:grid;grid-template-columns:40px 1fr;column-gap:10px;align-items:center;padding:6px 12px 0 8px;min-height:50px;text-decoration:none}
+.next a:hover b{text-decoration:underline;text-underline-offset:.14em;text-decoration-thickness:1.5px}
+.next .noun{width:40px;align-self:end}
+.next span{font-size:16px;line-height:1.25;padding:2px 0 8px}
+.next b{font:400 17px/1 Segundo,Jost,sans-serif;letter-spacing:.015em;padding-right:.25em}
+.print{font-size:14px;padding-right:var(--chain);color:var(--soft);padding-top:10px}
+.print a{float:right}
+.print span{font-weight:700;font-variant-numeric:tabular-nums;padding:0 .45em}
+
+/* quiet ones take up less of the street */
+.quiet{padding-top:34px}
+.quiet .sign{display:grid;grid-template-columns:44% 1fr;column-gap:14px;align-items:start}
+.quiet .map{aspect-ratio:1.16}
+.quiet .map img{height:100%;object-fit:cover}
+.quiet .map .noun{width:46%;right:10px}
+.quiet .sign h2{font-size:25px;padding:2px 0 5px}
+.quiet .sign .line{font-size:16.5px;line-height:1.25}
+.quiet .sign .host{font-size:15px;overflow-wrap:anywhere}
+.quiet .was{padding-top:8px}
+.quiet h3{padding-top:8px}
+.quiet .things+h3{padding-top:14px}
+.quiet .print{padding-top:8px}
+
+.rest{padding-top:90px}
+.rest img{display:block;width:100%;height:auto}
+.rest h2{font-size:34px;padding:8px 0 10px}
+.rest p+p{padding-top:12px}
+footer{max-width:620px;margin:0 auto;padding:36px var(--side) max(40px,env(safe-area-inset-bottom));font-size:15px;line-height:1.45;color:var(--soft)}
+footer p+p{padding-top:12px}
+
+/* pulled */
+.got a{outline:3px solid var(--ink);outline-offset:-3px}
+@media (prefers-reduced-motion:no-preference){
+.pulled .coming::after,.pulled .run::after,.pulled .top::after{animation:haul .75s cubic-bezier(.3,.1,.2,1)}
+.pulled #pull{animation:tug .75s cubic-bezier(.3,.1,.2,1)}
+@keyframes haul{0%{background-position-y:0}30%{background-position-y:16px}100%{background-position-y:-178.5px}}
+@keyframes tug{0%,100%{transform:none}30%{transform:translateY(12px)}55%{transform:translateY(-7px)}}
+.plan a:hover .noun,.next a:hover .noun{animation:hop .35s ease-out}
+.block:target .map .noun{animation:hop .4s .25s ease-out 2}
+@keyframes hop{50%{transform:translateY(-14%)}}
+}
+@media print{#pull,.top::after,.coming::after,.run::after,.run::before,.print a{display:none}.says,.was,.run,.coming,.print{margin-right:0;padding-right:0}}
