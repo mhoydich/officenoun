@@ -10,3 +10,4 @@ export function mediaControls(session,metadata,actions){
  try{session.metadata=metadata;}catch{}
  for(const [name,action] of Object.entries(actions))try{session.setActionHandler(name,action);}catch{}
 }
+export function linkedRecord(hash,tracks){const match=/^#track=([a-z]+)$/.exec(hash);return match?tracks.findIndex(t=>t.id===match[1]):-1;}

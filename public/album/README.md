@@ -47,3 +47,5 @@ The eight identifiers are `lift`, `photocopier`, `rain`, `vending`, `stapler`, `
 `node --test test/album.test.mjs` renders every full piece at production sample rate and checks duration, finite stereo samples, headroom, RMS spread, loop boundary continuity, deterministic rendering, unique melodic interval fingerprints, WAV headers, all instruments and procedural drawing paths. `npm test` runs the complete repository suite.
 
 No browser is available in the implementation environment. Visual framing at 390 px, actual touch interaction, WebGL failure on a real device, perceived audio quality, and sustained 60 fps need the X desk's browser/listening pass. RMS and seam checks do not substitute for listening. The scene has no shadows, postprocessing, downloads, or glossy materials.
+
+Selection links use `#track=rain` (or another listed identifier), override saved selection, and open paused. Choosing a record updates the address. Duplicate play requests while preparing are ignored and stale playback promises cannot restart a replaced record.
