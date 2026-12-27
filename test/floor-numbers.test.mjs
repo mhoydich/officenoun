@@ -9,7 +9,7 @@ test('dollars read the way a trader reads them', () => {
   assert.deepEqual([66216294, 2108909, 7446.2, 42.1, 0.5, 1.5e9, 0].map(money), ['$66.2M', '$2.11M', '$7,446', '$42.10', '$0.50', '$1.50B', '$0.00']);
   assert.deepEqual([1.239, 0.0662894, 0.0000538912, 0].map(price), ['$1.24', '$0.0663', '$0.0000539', '$0.00']);
   assert.deepEqual([1049000, 940077, 47150, 7446].map(brief), ['$1.05M', '$940K', '$47.1K', '$7,446']);
-  assert.deepEqual([0, 0.0006, 0.0061, 0.091, 0.468, 1].map(percent), ['0%', 'under 0.1%', '0.6%', '9.1%', '47%', '100%']);
+  assert.deepEqual([0, 0.0006, 0.0061, 0.091, 0.468, 1].map(percent), ['0%', '<0.1%', '0.6%', '9.1%', '47%', '100%']);
   assert.deepEqual([2.33, -7.32, 0, 1550.1].map(change), ['+2.33%', '−7.32%', '0.00%', '+1550%']);
   for (const f of [money, price, brief, percent, change]) assert.equal(f(undefined), '—');
 });

@@ -121,20 +121,21 @@ function coin(f, still, named = true) {
   open(
     el('div', { class: 'who' }, icon(f.icon, 68), el('div', {}, el('h2', {}, f.name), el('p', {}, f.symbol + ' · ' + f.id))),
     named && sameName(f, still),
-    el('dl', { class: 'facts four' },
+    /* the one thing somebody holding it wants to know goes first */
+    el('div', { class: 'pair first' },
+      el('div', {}, el('h3', {}, say('sold')), el('div', { class: 'scroll', style: 'margin-top:0' }, el('table', {}, el('thead', {}, el('tr', {}, el('th', { scope: 'col' }, say('worth')), el('th', { scope: 'col', class: 'n' }, say('get')), el('th', { scope: 'col', class: 'n' }, say('gone')))), el('tbody', {}, gets.map((g) => el('tr', {}, el('td', {}, '$' + g.d.toLocaleString('en-US')), g.cell, g.lost)))))),
+      el('dl', { class: 'facts two' },
       fact(say('paper'), money(f.cap), say('paper_note', { price: price(f.price), change: change(f.day) })),
       fact(say('inside'), held(f.inside), !Number.isFinite(f.part) ? say('inside_unknown') : f.part < 0.0005 ? say('inside_none') : say('inside_note', { percent: percent(f.part) })),
       fact(say('traded'), money(f.traded), !(f.inside > 0 && f.traded > 0) ? say('quiet') : f.times >= 1.05 ? say('traded_times', { n: f.times >= 10 ? count(f.times) : f.times.toFixed(1), buys: count(f.buys), sells: count(f.sells) }) : say('traded_part', { percent: percent(f.times), buys: count(f.buys), sells: count(f.sells) })),
-      fact(say('nobots'), f.traded >= 100 ? percent(f.realShare) : '—', f.traded >= 100 ? say('nobots_note', { money: money(f.real), n: count(f.traders) }) : say('nobots_none'))),
-    el('div', { class: 'pair' },
-      el('div', {}, el('h3', {}, say('sold')), el('div', { class: 'scroll', style: 'margin-top:0' }, el('table', {}, el('thead', {}, el('tr', {}, el('th', { scope: 'col' }, say('worth')), el('th', { scope: 'col', class: 'n' }, say('get')), el('th', { scope: 'col', class: 'n' }, say('gone')))), el('tbody', {}, gets.map((g) => el('tr', {}, el('td', {}, '$' + g.d.toLocaleString('en-US')), g.cell, g.lost)))))),
-      el('div', {}, el('h3', {}, say('touch')), el('ul', { class: 'plain' },
+      fact(say('nobots'), f.traded >= 100 ? percent(f.realShare) : '—', f.traded >= 100 ? say('nobots_note', { money: money(f.real), n: count(f.traders) }) : say('nobots_none')))),
+    el('div', { class: 'touch' }, el('h3', {}, say('touch')), el('ul', { class: 'plain' },
         el('li', { class: f.more ? 'warn' : null }, say(f.more === null ? 'more_unknown' : f.more ? 'more_yes' : 'more_no')),
         el('li', { class: f.freeze ? 'warn' : null }, say(f.freeze === null ? 'freeze_unknown' : f.freeze ? 'freeze_yes' : 'freeze_no')),
         Number.isFinite(f.top) && el('li', {}, say('top', { percent: percent(f.top / 100) }) + gap + (f.holders ? say('holders', { n: count(f.holders) }) : '')),
         Number.isFinite(f.made) && el('li', {}, f.made <= 1 ? say('made_one') : say('made_many', { n: count(f.made) })),
         flags,
-        f.maker === OFFICE && el('li', {}, say(f.id === OURS ? 'ours' : 'ours_too'))))),
+        f.maker === OFFICE && el('li', {}, say(f.id === OURS ? 'ours' : 'ours_too')))),
     talk(f),
     el('div', { class: 'act' }, keeper(f), share, el('a', { href: 'https://dexscreener.com/solana/' + f.id, target: '_blank', rel: 'noopener' }, say('chart')), el('a', { href: 'https://rugcheck.xyz/tokens/' + f.id, target: '_blank', rel: 'noopener' }, say('report'))));
   (async () => { for (const g of gets) { const got = paid(await selling(f, g.d), f.inside); if (!still()) return; g.cell.textContent = got === null ? say('no_way_out') : money(got); g.lost.textContent = got === null ? '' : percent(Math.max(0, 1 - got / g.d)); if (got !== null && got < g.d * 0.8) g.lost.className = 'n warn'; } })();
