@@ -30,3 +30,37 @@ test('local assets, usable static list, worker and filming hooks',async()=>{
  const app=await readFile(new URL('../public/album/app.mjs',import.meta.url),'utf8');assert.match(app,/window.draw=draw/);assert.match(app,/prefers-reduced-motion/);assert.match(app,/new Worker/);
  const scene=await readFile(new URL('../public/album/scene.mjs',import.meta.url),'utf8');assert.match(scene,/\.\.\/hum\/vendor\/three-used.module.min.js/);
 });
+
+test('saved record survives valid state and ignores blocked or malformed storage',async()=>{
+ const {restoreRecord,saveRecord}=await import('../public/album/transport.mjs');let value;
+ const storage={getItem:()=>value,setItem:(_,v)=>value=v};
+ saveRecord(storage,TRACKS[4].id,23.5,true);assert.deepEqual(restoreRecord(storage,TRACKS),{index:4,offset:23.5,muted:true});
+ value='{';assert.equal(restoreRecord(storage,TRACKS),null);
+ value=JSON.stringify({id:TRACKS[1].id,offset:-4});assert.equal(restoreRecord(storage,TRACKS).offset,0);
+ const blocked={getItem(){throw Error();},setItem(){throw Error();}};assert.equal(restoreRecord(blocked,TRACKS),null);assert.doesNotThrow(()=>saveRecord(blocked,'lift',0,false));
+});
+test('lock-screen transport installs supported actions even when one is unavailable',async()=>{
+ const {mediaControls}=await import('../public/album/transport.mjs');const installed=[];let next=0;
+ const session={setActionHandler(name,fn){if(name==='seekto')throw Error();installed.push(name);fn();}};
+ mediaControls(session,{title:'record'},{seekto(){},nexttrack(){next++;},previoustrack(){next--;},play(){next++;}});
+ assert.deepEqual(installed,['nexttrack','previoustrack','play']);assert.equal(next,1);assert.equal(session.metadata.title,'record');assert.doesNotThrow(()=>mediaControls(null,null,{}));
+});
+
+test('media element plays worker output, pauses in place and cancels idle frames',async()=>{
+ const {runInNewContext}=await import('node:vm');const helpers=await import('../public/album/transport.mjs');
+ const elements=new Map(),frames=new Map();let next=0,worker,record;
+ const el=id=>{if(!elements.has(id))elements.set(id,{setAttribute(){},addEventListener(){}});return elements.get(id);};
+ class Audio{constructor(){record=this;this.currentTime=0;this.volume=1;this.events={};}play(){return Promise.resolve();}pause(){this.events.pause?.();}load(){}removeAttribute(){}addEventListener(k,f){this.events[k]=f;}}
+ class Worker{constructor(){worker=this;}postMessage(){}terminate(){}}
+ const source=(await readFile(new URL('../public/album/app.mjs',import.meta.url),'utf8')).replace(/^import .*;$/gm,'').replaceAll('import.meta.url',JSON.stringify('http://localhost/album/app.mjs')).replace("await import('./art.mjs')","({drawArt(){}})").replace("await import('./scene.mjs')","({createScene(){return {draw(){}};}})");
+ const window={addEventListener(){}};
+ await runInNewContext(`(async()=>{${source}})()`,{...helpers,TRACKS,duration,position,wav,Audio,Worker,window,navigator:{},location:{href:'http://localhost/album/'},URL,Blob,Float32Array,
+ document:{getElementById:el,querySelectorAll:()=>[],fonts:{ready:Promise.resolve()},addEventListener(){},hidden:false},
+ localStorage:{getItem(){throw Error();},setItem(){throw Error();}},matchMedia:()=>({matches:false,addEventListener(){}}),performance:{now:()=>0},
+ setInterval:()=>1,clearInterval(){},requestAnimationFrame:fn=>{frames.set(++next,fn);return next;},cancelAnimationFrame:id=>frames.delete(id)});
+ assert.equal(frames.size,0);await el('play').onclick();assert.equal(window.album.state().busy,true);
+ worker.onmessage({data:{request:1,bytes:new Uint8Array(44)}});await new Promise(setImmediate);
+ assert.equal(window.album.state().playing,true);assert.equal(record.loop,true);assert.equal(frames.size,1);
+ record.currentTime=19;await el('play').onclick();assert.equal(window.album.state().time,19);assert.equal(window.album.state().playing,false);
+ const frame=[...frames.values()][0];frames.clear();frame();assert.equal(frames.size,0);
+});

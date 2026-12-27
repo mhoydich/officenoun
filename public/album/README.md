@@ -4,7 +4,7 @@ Astra wrote the music, the sleeve drawings and the turntable. The room around th
 
 Eight original, code-written miniatures by Astra. Music, drawings and page code are dedicated to CC0 1.0 Universal. No samples, recordings, external requests, trackers, or build step. three.js r160 is the repository's local MIT-licensed copy in `../hum/vendor/`; Jost is served from `../lights/`.
 
-Serve the repository's `public` directory over HTTP and visit `/album/`. Tap a named track or a sleeve to put it on and play. The arrows flip sleeves without starting sound. Tab and Enter operate every control; Up/Down/Home/End browse the track list. Swipe the crate to choose its next or previous record. Pause keeps your place; mute keeps the clock running. A chosen record repeats until you change it. Only one synthesized track is retained in memory. The worker is cancelled when you choose another.
+Serve the repository's `public` directory over HTTP and visit `/album/`. Tap a named track or a sleeve to put it on and play. The arrows flip sleeves without starting sound. Tab and Enter operate every control; Up/Down/Home/End browse the track list. Swipe the crate to choose its next or previous record. Pause keeps your place; mute keeps the clock running. A chosen record repeats until you change it. Only one synthesized track is retained as a WAV object URL. An audio element plays it; Media Session provides track metadata and transport controls where supported. Selection, playback position and mute are saved defensively and restored paused. The worker is cancelled when you choose another.
 
 The plain HTML list and transport remain available without WebGL. Reduced motion selects a still illustration automatically; the still-view button also works during playback. JavaScript is required for synthesized playback. If audio or a worker fails, the page reports it and permits retrying. All controls are at least 44 pixels tall. No pictures are fetched: eight small canvas sleeves share one plane geometry.
 
@@ -23,7 +23,7 @@ The plain HTML list and transport remain available without WebGL. Reduced motion
 
 Each score has a statement, answer, quieter middle and varied return. The melodies are separately authored, with distinct interval sequences as well as distinct pitches. The office objects supply the instrument and rhythmic ideas; everything is synthesized from oscillators and deterministic noise. There is no microphone input. Bass, supporting chords and a short stereo echo bind the record together.
 
-`score.mjs` is shared by the browser worker and Node exporter. Stereo 44.1 kHz buffers overlap release and echo tails circularly, including the tail arriving from the previous loop. DC removal and RMS matching target -19.58 dBFS with a peak ceiling of 0.7. This is RMS matching, not an LUFS claim. Browser master level is 0.8; starts, pauses and mute changes have short gain ramps.
+`score.mjs` is shared by the browser worker and Node exporter. Stereo 44.1 kHz buffers overlap release and echo tails circularly, including the tail arriving from the previous loop. DC removal and RMS matching target -19.58 dBFS with a peak ceiling of 0.7. This is RMS matching, not an LUFS claim. Browser element volume is 0.8; starts and pauses ramp over 80 ms where element volume is supported. Mute uses the native media mute control. Real-device iOS fades and gapless looping remain unverified.
 
 ## Write a WAV with Node only
 
@@ -40,7 +40,7 @@ The eight identifiers are `lift`, `photocopier`, `rain`, `vending`, `stapler`, `
 
 `window.album.state()` reports selection, audio time, duration, playback, mute, still mode, preparation and WebGL availability. `window.album.tracks` lists IDs and lengths. `window.album.select(0)` silently selects a record.
 
-`window.album.draw(seconds, trackIndex)` (also `window.draw`) renders a canonical frame and stops automatic drawing without starting sound. Times wrap; track indices are 0–7. For a reproducible silent capture, pause playback first, then use `draw(frame / 30, 4)` for the stapler. The draw call ignores still-view preference intentionally so the filming desk can request any frame. Selecting or playing a record restores live drawing. Live sleeve art and platter rotation use the AudioContext playback position, never wall-clock note timers. Art textures refresh at 24 fps; the model refreshes at display rate, capped at 1.5 device pixels per CSS pixel.
+`window.album.draw(seconds, trackIndex)` (also `window.draw`) renders a canonical frame and stops automatic drawing without starting sound. Times wrap; track indices are 0–7. For a reproducible silent capture, pause playback first, then use `draw(frame / 30, 4)` for the stapler. The draw call ignores still-view preference intentionally so the filming desk can request any frame. Selecting or playing a record restores live drawing. Live sleeve art and platter rotation use the audio element playback position, never wall-clock note timers. Art textures refresh at 24 fps; the model refreshes at display rate, capped at 1.5 device pixels per CSS pixel.
 
 ## Checks and limits
 
