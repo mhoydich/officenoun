@@ -8,6 +8,27 @@
  ],
  "pieces": [
   {
+   "c": "KT1LHHLso8zQWQWg1HUukajdxxbkGfNoHjh6",
+   "t": "1188",
+   "name": "Tezzardz #1188",
+   "link": "https://objkt.com/tokens/KT1LHHLso8zQWQWg1HUukajdxxbkGfNoHjh6/1188",
+   "by": [
+    "george-goodwin"
+   ],
+   "got": {
+    "how": "bought",
+    "on": "2026-12-27",
+    "price": 1000.0,
+    "coin": "tez",
+    "usd": 186.96,
+    "from": "a collector"
+   },
+   "kind": "still",
+   "made": "2021-08",
+   "copies": 1,
+   "fact": "his first owner sold him in september 2021 and asked for him back fourteen minutes later. they asked three times."
+  },
+  {
    "c": "KT1QqTVamPvqEHMCKkzvYN8mxsxCCYjQKsdD",
    "t": "431",
    "name": "Froggos #431",
@@ -4368,6 +4389,31 @@
    "site": null,
    "shop": null,
    "more": []
+  },
+  "george-goodwin": {
+   "name": "George Goodwin (OMGiDRAWEDit)",
+   "x": "omgidrawedit",
+   "site": "https://omgidrawedit.bigcartel.com/",
+   "shop": "https://objkt.com/users/tz1biKU3xnysM6WXAYN9Qsp9siv8Ttz5f7UY",
+   "more": [
+    {
+     "name": "Do Computers Dream Of Touching Grass?",
+     "link": "https://objkt.com/tokens/KT1W7X92wU1ebqudFQtvavAQZmQzHns4gxz6/5",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1W7X92wU1ebqudFQtvavAQZmQzHns4gxz6/5/thumb400"
+    },
+    {
+     "name": "The Pond",
+     "link": "https://objkt.com/tokens/KT1XQyZiTyJfXvMXtBwo8Aqx786SbF1cHF1x/0",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1XQyZiTyJfXvMXtBwo8Aqx786SbF1cHF1x/0/thumb400"
+    },
+    {
+     "name": "Breakfast Buffet",
+     "link": "https://objkt.com/tokens/KT1SzMEKsvHJJYAZSjaLqyCbsHmoHGNBjWgQ/5",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1SzMEKsvHJJYAZSjaLqyCbsHmoHGNBjWgQ/5/thumb400"
+    }
+   ],
+   "fact": "he drew all the parts of the 4,200 tezzardz by hand, and they were the first thing objkt ever put out.",
+   "source": "https://blog.objkt.com/post/omgidrawedit-hopelessly-devoted-doomscroll"
   }
  }
 }
