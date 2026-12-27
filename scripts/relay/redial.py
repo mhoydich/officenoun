@@ -35,7 +35,7 @@ while sum("dialing again" in l for l in lines) < 2 and relay.poll() is None:
 os.kill(two.pid, signal.SIGKILL)
 three = pick_up(3)
 time.sleep(34)
-relay.send_signal(signal.SIGINT)
+relay.terminate()
 relay.wait(15)
 time.sleep(2)
 three.kill()

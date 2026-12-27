@@ -11,7 +11,7 @@ something new. If the other end hangs up, or stops listening, it says so and sto
 how many times an hour it may dial again. Then it dials the same number straight away, the way any
 streaming program does, and gives up after three minutes of nobody answering.
 """
-import collections, os, queue, subprocess, sys, threading, time, urllib.request
+import collections, os, queue, signal, subprocess, sys, threading, time, urllib.request
 
 START, SEG, IN_HAND = 1797940800, 6, 11
 URL = os.environ.get("SHOW", "https://live.officenoun.pages.dev/live/floor/%d.ts")
@@ -139,20 +139,23 @@ class Call:
         return time.time() - self.began
 
     def end(self):
+        self.line.kill()  # first, or closing the pipe waits for it to finish what it's got
         try:
             self.line.stdin.close()
         except OSError:
             pass
-        if self.line.poll() is None:
-            try:
-                self.line.wait(3)
-            except subprocess.TimeoutExpired:
-                self.line.kill()
+        self.line.wait()
         return "the other end stopped listening" if self.deaf else "the other end hung up"
+
+
+def quits(*_):
+    raise KeyboardInterrupt
 
 
 def main():
     out = os.environ["OUT"]
+    for s in (signal.SIGINT, signal.SIGTERM):  # started in the background, it wouldn't hear the first one otherwise
+        signal.signal(s, quits)
     threading.Thread(target=fill, daemon=True).start()
     ready = time.time() + SEG * IN_HAND
     while pieces.qsize() < IN_HAND - 2 and (time.time() < ready or pieces.empty()):
