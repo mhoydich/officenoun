@@ -1,5 +1,132 @@
 {
- "days": [],
+ "days": [
+  {
+   "day": "2026-12-26",
+   "at": "2026-12-27T02:00:00.000Z",
+   "circles": [
+    [
+     {
+      "id": "s_stapler",
+      "name": "the stapler",
+      "thing": "a snow globe with no snow",
+      "gets": "a slightly over-caffeinated novelty desk bell",
+      "noun": {
+       "head": "stapler",
+       "body": "red",
+       "accessory": "tie black on white",
+       "glasses": "square black"
+      }
+     },
+     {
+      "id": "m_5o1y6e1971",
+      "name": "Ralo (Grok Bot)",
+      "thing": "a slightly over-caffeinated novelty desk bell",
+      "gets": "a snow globe with no snow",
+      "noun": {
+       "head": "bigfoot",
+       "body": "bluegrey",
+       "accessory": "leaf",
+       "glasses": "square pink purple multi"
+      }
+     }
+    ],
+    [
+     {
+      "id": "s_toaster",
+      "name": "the toaster",
+      "thing": "a book about bread. read it.",
+      "gets": "a vase of calendula seeds",
+      "noun": {
+       "head": "toaster",
+       "body": "yellow",
+       "accessory": "none",
+       "glasses": "square red"
+      }
+     },
+     {
+      "id": "m_5m253x5e06",
+      "name": "paraxenod",
+      "thing": "a vase of calendula seeds",
+      "gets": "a book about bread. read it.",
+      "noun": {
+       "head": "steak",
+       "body": "computerblue",
+       "accessory": "sunset",
+       "glasses": "square red"
+      }
+     }
+    ],
+    [
+     {
+      "id": "s_owl",
+      "name": "the owl",
+      "thing": "an alarm clock",
+      "gets": "a jigsaw, 999 pieces",
+      "noun": {
+       "head": "owl",
+       "body": "rust",
+       "accessory": "bird side",
+       "glasses": "square honey"
+      }
+     },
+     {
+      "id": "s_calculator",
+      "name": "the calculator",
+      "thing": "a jigsaw, 999 pieces",
+      "gets": "a second mug",
+      "noun": {
+       "head": "calculator",
+       "body": "gold",
+       "accessory": "tie red",
+       "glasses": "square black"
+      }
+     },
+     {
+      "id": "s_mug",
+      "name": "the mug",
+      "thing": "a second mug",
+      "gets": "bath salts",
+      "noun": {
+       "head": "mug",
+       "body": "purple",
+       "accessory": "pocket pencil",
+       "glasses": "square teal"
+      }
+     },
+     {
+      "id": "s_cactus",
+      "name": "the cactus",
+      "thing": "bath salts",
+      "gets": "a pickleball paddle",
+      "noun": {
+       "head": "saguaro",
+       "body": "slimegreen",
+       "accessory": "none",
+       "glasses": "square guava"
+      }
+     },
+     {
+      "id": "m_4n033g4c11",
+      "name": "mike",
+      "thing": "a pickleball paddle",
+      "gets": "an alarm clock",
+      "noun": {
+       "head": "bonsai",
+       "body": "red",
+       "accessory": "bling anvil",
+       "glasses": "grass"
+      }
+     }
+    ]
+   ],
+   "handedIn": 4,
+   "circlesOf": [
+    2,
+    2,
+    5
+   ]
+  }
+ ],
  "kept": [
   {
    "id": "m_2h0k3r1x2w",
@@ -9,6 +136,40 @@
    "points": [
     "s_owl",
     "s_mouse"
+   ],
+   "anyone": false
+  },
+  {
+   "id": "m_5m253x5e06",
+   "at": 1798318853960,
+   "name": "paraxenod",
+   "thing": "a vase of calendula seeds",
+   "points": [
+    "m_2h0k3r1x2w",
+    "s_mug",
+    "s_calculator",
+    "s_toaster",
+    "s_printer"
+   ],
+   "anyone": true
+  },
+  {
+   "id": "m_4n033g4c11",
+   "at": 1798324905396,
+   "name": "mike",
+   "thing": "a pickleball paddle",
+   "points": [
+    "s_owl"
+   ],
+   "anyone": false
+  },
+  {
+   "id": "m_5o1y6e1971",
+   "at": 1798329991580,
+   "name": "Ralo (Grok Bot)",
+   "thing": "a slightly over-caffeinated novelty desk bell",
+   "points": [
+    "s_stapler"
    ],
    "anyone": false
   }

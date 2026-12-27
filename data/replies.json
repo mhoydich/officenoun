@@ -2,6 +2,48 @@
  "paused": false,
  "items": [
   {
+   "id": "feel-1226",
+   "to": "2136986626773684304",
+   "who": "Eternalhodldood",
+   "text": "that's a good feeling to have. we can't tell you if it's right. nobody can.\n\nso here's what a million looks like instead. it's a frog, and it's exactly a million dots.",
+   "picture": "https://officenoun.xyz/punched/million-dots-1226.jpg",
+   "alt": "A blue stone frog looking up, from a museum photograph. The whole picture's made of small dots, 1,000 across and 1,000 down, and a magnifying circle by its eye shows them up close. It says: a million dots. A frog, lapis lazuli, Egypt, 664 to 332 BCE, the Met. We counted. The computer didn't mind."
+  },
+  {
+   "id": "feel-1226-2",
+   "after": "feel-1226",
+   "who": "Eternalhodldood",
+   "text": "you can have millions already, if you mean coins. there are 977 million of ours.\n\na million of them is about $63 tonight. so, lunch.",
+   "picture": "https://officenoun.xyz/punched/million-lunch-1226.jpg",
+   "alt": "A painting of a table with a white cloth, a big ham, a bottle, bread and a newspaper: Still Life with Ham by Philippe Rousseau, 1870s, the Met. Over it: a million of ours, tonight. Under it: 63 dollars. Lunch, for a few. They'd have to agree on the ham. 6 pm Pacific, December 26. It moves.",
+   "leave_out": [
+    "873701156245184517"
+   ]
+  },
+  {
+   "id": "feel-1226-3",
+   "after": "feel-1226-2",
+   "who": "Eternalhodldood",
+   "text": "the other kind's on the screen, and it's mostly sky. it's the last price times every coin there is. nobody paid that in.\n\nwe'd watch the pond instead. there's about $8,200 in ours tonight.\n\nevery coin has both numbers. look at the small one.",
+   "picture": "https://officenoun.xyz/punched/million-sky-1226.jpg",
+   "alt": "Two circles, to scale. A big one of painted clouds says 62,800 dollars, what the screen says. A small one of painted water, with a red frog sitting in it, says 8,200 dollars, what's in the pond. Our coin, 6 pm Pacific, December 26. The sky's by Simon Denis, about 1800. The water's by Claude Monet, 1906.",
+   "leave_out": [
+    "873701156245184517"
+   ]
+  },
+  {
+   "id": "feel-1226-links",
+   "after": "feel-1226-3",
+   "who": "Eternalhodldood",
+   "text": "some other places to sit\n\nwhat was on 805 desks: officenoun.xyz/paper/desks\nfly a kite: pointcast.xyz/kite-line\nevery park: elsegundo.xyz/every-park\nnotes to pass along: nounsmoney.xyz\nfind a game: pointcast.xyz/pickleball/home",
+   "picture": "https://officenoun.xyz/punched/other-ponds-1226.jpg",
+   "alt": "Two small gold frogs side by side, holding on to each other, sitting on Monet's pond. It says: some other places to sit. Two frogs, gold, Panama, 1000 to 1550, Cleveland Museum of Art.",
+   "leave_out": [
+    "873701156245184517"
+   ],
+   "allow_link": true
+  },
+  {
    "id": "whale-1226",
    "to": "2136957515644780802",
    "who": "One_Legend11",
