@@ -229,3 +229,9 @@ test("pages that promise nobody's counting are left alone when the site's built"
   for (const p of ["tv", "settle", "just-now", "ducks", "useful", "grievances", "privacy"]) { const html = await readFile(new URL(`../public/${p}/index.html`, import.meta.url), "utf8"); assert.ok(list.has(p) || promise.test(html), p); }
   assert.match(await readFile(new URL("../public/privacy/index.html", import.meta.url), "utf8"), /small dock in the corner/);
 });
+
+test("a page can borrow the room without the dock, and the gallery does", async () => {
+  const js = await read("public/presence/office-presence.js"), run = (quiet) => { let asked = 0; const w = { location: { hostname: "officenoun.xyz", pathname: "/", search: "" }, setTimeout, clearTimeout, document: { readyState: "complete", body: {}, currentScript: { hasAttribute: (a) => quiet && a === "data-quiet", getAttribute: () => "" }, getElementById: () => { asked++; return {}; } } }; w.window = w; vm.runInContext(js, vm.createContext(w)); return [asked, typeof w.OfficePresence?.connect]; };
+  assert.deepEqual(run(true), [0, "function"]); assert.equal(run(false)[0], 1);
+  assert.match(await read("public/live/walls/walls.js"), /dataset\.quiet/); assert.match(await read("public/live/walls/index.html"), /whoever else has this page open right now/);
+});

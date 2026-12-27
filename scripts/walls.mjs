@@ -79,6 +79,8 @@ export function spread(pieces, whose, seed = 7) {
 
 async function main() {
   const wall = read("../public/wall/pieces.json").pieces, book = read("../data/guards-book.json");
+  // who made what, the handles that still work, and other things of theirs worth seeing: looked up and looked at by hand
+  const notes = read("../data/art-notes.json"), noted = new Map(notes.pieces.map((p) => [`${p.c}/${p.t}`, p]));
   const tez = wall.filter((p) => p.c !== "solana");
   const rows = new Map();
   for (const some of chunk(tez, 40)) {
@@ -126,9 +128,10 @@ async function main() {
 
   const list = [];
   for (const p of wall) {
-    if (SETS.has(p.c)) continue;
+    if (SETS.has(p.c) && !book.lines[keyOf(p)]) continue; // one of a set can have a turn of its own when it's news
     const note = book.lines[keyOf(p)] ?? {}, r = rows.get(keyOf(p));
-    const one = { c: p.c, t: p.t, name: p.name, by: p.by, at: p.at, pic: p.pic, w: p.w, h: p.h, ...(p.gift ? { gift: 1 } : {}) };
+    const n = noted.get(keyOf(p)), maker = notes.makers[n?.by?.[0]];
+    const one = { c: p.c, t: p.t, name: p.name, by: p.by, at: p.at, pic: p.pic, w: p.w, h: p.h, ...(p.gift || n?.got?.how === "gift" ? { gift: 1 } : {}) };
     if (r) {
       Object.assign(one, showing(r), { year: +(r.timestamp ?? "").slice(0, 4) || undefined, of: r.supply });
       one.who = [...new Set(r.creators.map((c) => home.get(c.creator_address)).filter((i) => i !== undefined))];
@@ -138,19 +141,23 @@ async function main() {
     if (note.still) Object.assign(one, { kind: "img", src: undefined, moves: 1 }); // too heavy to send to a phone
     if (note.line) one.line = note.line;
     if (note.words) one.words = note.words;
+    const more = (maker?.more ?? []).map((m) => /assets-003\/(KT1[^/]+)\/(\d+)\//.exec(m.pic)?.slice(1).concat([...flat(m.name)].slice(0, 60).join(""))).filter((m) => m && !leave.has(`${m[0]}/${m[1]}`) && `${m[0]}/${m[1]}` !== keyOf(p));
+    if (more.length > 1) Object.assign(one, { more, ...(maker.name && maker.name !== p.by ? { maker: maker.name } : {}) });
+    if (n?.fact ?? maker?.fact) one.fact = n?.fact ?? maker.fact;
     list.push(one);
   }
   for (const [c, set] of Object.entries(book.sets)) {
     const all = wall.filter((p) => p.c === c);
-    list.push({ c, t: "", name: `${all.length} ${set.name}`, by: all[0].by, at: all.map((p) => p.at).sort().at(-1), kind: "set", set: all.map((p) => [p.t, p.pic]), who: [], line: set.line });
+    list.push({ c, t: "", name: `${all.length} ${set.name}`, by: all[0].by, at: all.map((p) => p.at).sort().at(-1), kind: "set", set: all.map((p) => [p.t, p.pic]), who: [], line: set.line, ...(set.fact ? { fact: set.fact } : {}) });
   }
   const out = {
     read: new Date().toISOString().slice(0, 16) + "Z",
     people: folk.map((f, i) => {
       const ours = new Set(list.filter((p) => p.who.includes(i)).map(keyOf));
       const l = (last.get(i) ?? []).sort((a, b) => (a.timestamp < b.timestamp ? 1 : -1)).find((t) => !ours.has(`${t.fa_contract}/${t.token_id}`));
-      const f1 = first.get(i), a = f1 && !leave.has(`${f1.fa_contract}/${f1.token_id}`) ? f1 : undefined, name = f.wallets.map((w) => book.names[w] ?? called.get(w) ?? flat(makers.get(w).alias)).filter(Boolean).sort((x, y) => x.length - y.length)[0] ?? "";
-      return { name, w: f.wallets, ...(f.x ? { x: f.x } : {}), ...(a ? { first: brief(a) } : {}), ...(l && (!f1 || l.timestamp > f1.timestamp) ? { last: brief(l) } : {}), has: [...has[i]].sort((x, y) => x - y) };
+      const key = tez.filter((p) => home.get(rows.get(keyOf(p))?.creators?.[0]?.creator_address) === i && rows.get(keyOf(p)).creators.length === 1).map((p) => noted.get(keyOf(p))?.by).find((b) => b?.length === 1)?.[0], known = notes.makers[key];
+      const f1 = first.get(i), a = f1 && !leave.has(`${f1.fa_contract}/${f1.token_id}`) ? f1 : undefined, name = known?.name ?? f.wallets.map((w) => book.names[w] ?? called.get(w) ?? flat(makers.get(w).alias)).filter(Boolean).sort((x, y) => x.length - y.length)[0] ?? "";
+      return { name, w: f.wallets, ...((known ? known.x : f.x) ? { x: known ? known.x : f.x } : {}), ...(a ? { first: brief(a) } : {}), ...(l && (!f1 || l.timestamp > f1.timestamp) ? { last: brief(l) } : {}), has: [...has[i]].sort((x, y) => x - y) };
     }),
     pieces: spread(list, (p) => p.who[0] ?? p.c)
   };

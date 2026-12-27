@@ -41,7 +41,7 @@ function hang(p) {
   }
   old.replaceWith(a); size();
 }
-const mini = (c, t) => { const i = el("img"); i.alt = ""; i.loading = "lazy"; i.decoding = "async"; i.src = c === "solana" ? "" : `${CDN}${c}/${t}/thumb288`; i.addEventListener("error", () => i.remove(), { once: true }); return i; };
+const mini = (c, t) => { const i = el("img"); i.alt = ""; i.decoding = "async"; i.src = c === "solana" ? "" : `${CDN}${c}/${t}/thumb288`; i.addEventListener("error", () => i.remove(), { once: true }); return i; };
 const away = (href, text) => { const a = el("a", "", text); a.href = href; return a; };
 
 /* the card next to it: what it is, what they wrote, then and now */
@@ -52,7 +52,11 @@ function write(p) {
   if (p.year) f.push(`Made in ${p.year}`);
   if (p.of > 1) f.push(`one of ${p.of.toLocaleString("en-US")}`); else if (p.of === 1) f.push("the only one");
   $("facts").textContent = `${f.length ? `${f.join(", ")}. ` : ""}${p.gift ? `A gift from the artist, ${when(p.at, Date.now())}.` : `Came in ${when(p.at, Date.now())}.`}${p.kind === "play" ? " It's made of code, and it does things if you open it." : p.moves ? " It moves on its own page." : ""}`;
+  if (p.fact && !(p.more?.length > 1)) $("facts").textContent += ` ${p.fact[0].toUpperCase()}${p.fact.slice(1)}`;
   $("words").textContent = p.words ? `“${p.words}”` : "";
+  const m = $("others"); m.textContent = "";
+  for (const [c, t, name] of p.more ?? []) { const a = away(link(c, t), ""); a.append(mini(c, t), name); m.append(a); }
+  $("moreby").textContent = p.more?.length > 1 ? `More by ${p.maker ?? who}` : ""; $("fact").textContent = p.fact ?? "";
   const g = $("then"); g.textContent = "";
   const one = F.length === 1 ? F[0] : F.find((x) => x.first) ?? F[0], i = one ? people.indexOf(one) : -1;
   if (one) {
@@ -82,7 +86,7 @@ function tick() {
   const p = news ?? pieces[held ?? up], key = p.c + p.t + (news ? "!" : "");
   if (key !== shown) { shown = key; side = ""; write(p); hang(p); turnTo("label"); held === null || (heldAt = now); }
   const t = held !== null ? ((now - heldAt) / 1000) % EACH : news ? EACH - (news.until - now) / 1000 : at.t;
-  turnTo(part(t, folk(p).map((x) => ({ ...x, got: people.filter((y) => y.has.includes(people.indexOf(x))) }))));
+  turnTo(part(t, folk(p).map((x) => ({ ...x, got: people.filter((y) => y.has.includes(people.indexOf(x))) })), p.more));
   $("bar").style.transform = held !== null ? "scaleX(0)" : `scaleX(${Math.min(1, t / EACH).toFixed(3)})`;
   const n = pieces[(up + 1) % N];
   $("next").textContent = news ? "Just came in. Everybody gets a look at a new one." : held !== null ? "You've stopped here. Everybody else has walked on." : `Next, in ${Math.ceil(at.left)} seconds: ${n.name}${n.by && n.kind !== "set" ? `, by ${n.by}` : ""}.`;
@@ -168,8 +172,30 @@ async function listen() {
   } catch { /* the list we have is still true */ }
 }
 
+/* everybody with this page open stands on the floor in front of the picture. it's the same room the rest of the site uses */
+const script = (src) => new Promise((ok, no) => { const s = document.createElement("script"); s.src = src; s.dataset.quiet = ""; s.onload = ok; s.onerror = no; document.body.append(s); });
+/* a visitor's Noun, the whole of it and nothing behind it */
+const noun = (n) => { const O = window.OfficeNoun, o = O.svg(O.forDay(n > 10 ? n : n + 20)); return `data:image/svg+xml,${encodeURIComponent(o.replace(/<rect width="100%" height="100%"[^>]*>/, ""))}`; };
+async function company() {
+  if (window.top !== window) return;
+  await script("/office-traits.js"); await script("/office-noun.js"); await script("/presence/office-presence.js");
+  const P = window.OfficePresence, floor = $("floor"), up = new Map(), said = new Set(); let api = null, me = 0;
+  const draw = (s) => {
+    me = s.myNounId; const all = P.orderRoster(s.sessions, me, location.pathname).filter((x) => x.isYou || x.currentPath.startsWith("/live/walls")).slice(0, innerWidth >= 860 ? 9 : 6), keep = new Set();
+    all.forEach((x, i) => {
+      const id = `${x.isYou ? "you" : i}:${x.nounId}`; keep.add(id); if (up.has(id)) return;
+      const b = el("button", x.isYou ? "you" : ""), im = el("img"); im.alt = ""; im.src = noun(x.nounId); b.type = "button"; b.title = x.isYou ? "This is you" : "Wave"; b.setAttribute("aria-label", x.isYou ? "You" : "Somebody else who's here. Wave at them");
+      if (!x.isYou) b.addEventListener("click", () => { if (api?.wave(x.nounId)) hi(up.get(`you:${me}`)); }); b.append(im); floor.append(b); up.set(id, b);
+    });
+    for (const [id, b] of up) if (!keep.has(id)) { b.remove(); up.delete(id); }
+    for (const w of s.waves) { const k = `${w.fromNoun}@${w.at}`; if (said.has(k)) continue; said.add(k); if (Date.now() - w.at < 9000) for (const [id, b] of up) if (id.endsWith(`:${w.fromNoun}`)) hi(b); }
+  };
+  api = await P.connect({ state: draw }, window);
+}
+function hi(b) { if (!b) return; b.classList.add("hi"); setTimeout(() => b.classList.remove("hi"), 3000); }
+
 if (!set) { feed(); ring(); }
 tick(); setInterval(tick, 250); addEventListener("resize", size);
 const hash = decodeURIComponent(location.hash.slice(1)); if (hash) { const i = pieces.findIndex((p) => keyOf(p) === hash); if (i >= 0) stop(i); }
-if (!set) { setTimeout(listen, 9000); setInterval(listen, 180000); }
+if (!set) { setTimeout(listen, 9000); setInterval(listen, 180000); setTimeout(() => company().catch(() => {}), 2500); }
 root.dataset.ready = "1";
