@@ -1,11 +1,19 @@
 import * as THREE from './vendor/three-used.module.min.js';
 import { duration, sampleRate, voices, floors, score, render, pulse, loopTime } from './score.mjs';
+import {readMix,mixHash,readSaved,saveMix,ticker} from './state.mjs';
 const $ = id => document.getElementById(id);
 const canvas = $('scene');
-const enabled = [true, true, true];
+let saved={};try{saved=readSaved(localStorage);}catch{}
+const enabled = readMix(location.hash)||saved.enabled||[true,true,true];
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-let still = reduced.matches, muted = false, context, master, epoch = 0, running = false, filming = false;
-const gains = [];
+let still = reduced.matches||!!saved.still, muted = !!saved.muted, context, master, epoch = 0, running = false, filming = false;
+const gains = [];let changing=false;
+function remember(){try{saveMix(localStorage,enabled,muted,still);}catch{}try{history.replaceState(null,'',mixHash(enabled));}catch{}}
+const ticks=ticker(frame);
+function schedule(){ticks.stop();if(running&&!filming&&!document.hidden)ticks.next(still?250:50);}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)frame();else ticks.stop();});
+window.addEventListener('pagehide',()=>{ticks.stop();context?.suspend().catch(()=>{});});
+window.addEventListener('pageshow',()=>{if(context?.state==='suspended'){running=false;$('start').innerHTML='Let it hum <span>▶</span>';}frame();});
 const C = {navy:0x13204d,deep:0x0b1533,cream:0xffeecb,sun:0xffb81f,coral:0xff5f3f,mint:0x79d3bd,blue:0x33488f,violet:0xb79bff};
 const scene = new THREE.Scene(); scene.background = new THREE.Color(C.navy);
 const camera = new THREE.PerspectiveCamera(36, 1, .1, 100);
@@ -110,36 +118,39 @@ function paint(t, canonical=false){
 function resize(){renderer?.setSize(canvas.clientWidth,canvas.clientHeight,false);paint(0);}
 new ResizeObserver(resize).observe(canvas);
 function currentTime(){return context?loopTime(Math.max(0,context.currentTime-epoch)):0;}
-function frame(){if(filming)return;const t=currentTime();paint(still?0:t);$('time').textContent=`00:${String(Math.floor(t)).padStart(2,'0')}`;requestAnimationFrame(frame);}
-window.hum={duration, draw(t){if(!Number.isFinite(t))throw new TypeError('draw(t) requires finite seconds');filming=true;paint(t,true);},score};
-function resumeFrames(){if(filming){filming=false;requestAnimationFrame(frame);}}
-function updateStill(){ $('still').setAttribute('aria-pressed',String(still)); }
+function frame(){if(filming||document.hidden){ticks.stop();return;}const t=currentTime();paint(still?0:t);$('time').textContent=`${String(Math.floor(t/60)).padStart(2,'0')}:${String(Math.floor(t%60)).padStart(2,'0')}`;schedule();}
+window.hum={duration, draw(t){if(!Number.isFinite(t))throw new TypeError('draw(t) requires finite seconds');filming=true;ticks.stop();paint(t,true);},score};
+function resumeFrames(){filming=false;frame();}
+function updateStill(){ $('still').setAttribute('aria-pressed',String(still));remember();resumeFrames(); }
 updateStill();reduced.addEventListener('change',e=>{still=e.matches;updateStill();});
 $('still').onclick=()=>{still=!still;updateStill();resumeFrames();};
 $('home').onclick=()=>{yaw=.38;elevation=.25;resumeFrames();paint(still?0:currentTime());};
 $('start').onclick=async()=>{
+  if(changing)return;changing=true;
   try{
     if(!context){
       context=new AudioContext();await context.resume();
-      master=context.createGain();master.gain.value=muted?0:.8;master.connect(context.destination);
+      master=context.createGain();master.gain.value=0;master.connect(context.destination);
       const buffers=voices.map(voice=>{const data=render(voice);const buffer=context.createBuffer(1,data.length,sampleRate);buffer.copyToChannel(data,0);return buffer;});
       epoch=context.currentTime+.08;
       voices.forEach((voice,i)=>{const gain=context.createGain();gain.gain.value=enabled[floors[voice]]?1:0;gain.connect(master);gains.push({voice,gain});const source=context.createBufferSource();source.buffer=buffers[i];source.loop=true;source.connect(gain);source.start(epoch);});
-      running=true;
-    }else if(running){await context.suspend();running=false;}
-    else{await context.resume();running=true;}
+      master.gain.setTargetAtTime(muted?0:.8,epoch,.02);running=true;
+    }else if(running){master.gain.setTargetAtTime(0,context.currentTime,.02);await new Promise(resolve=>setTimeout(resolve,100));await context.suspend();running=false;}
+    else{await context.resume();master.gain.setTargetAtTime(muted?0:.8,context.currentTime,.02);running=true;}
     $('start').innerHTML=running?'Pause the hum <span>Ⅱ</span>':'Let it hum <span>▶</span>';
     $('status').textContent=running?'The kettle has the melody. Naturally.':'The building is taking a breath.';
     resumeFrames();
-  }catch{ $('status').textContent='Sound could not start. Try again in a browser with Web Audio.'; }
+  }catch{ context?.close().catch(()=>{});context=null;master=null;gains.length=0;running=false;ticks.stop();$('status').textContent='Sound could not start. Try again in a browser with Web Audio.'; }finally{changing=false;}
 };
-$('mute').onclick=()=>{muted=!muted;if(master)master.gain.setTargetAtTime(muted?0:.8,context.currentTime,.015);$('mute').setAttribute('aria-pressed',String(muted));$('mute').textContent=muted?'Unmute':'Mute';};
-function toggleFloor(f){enabled[f]=!enabled[f];const b=document.querySelector(`[data-floor="${f}"]`);b.setAttribute('aria-pressed',String(enabled[f]));b.querySelector('.state').textContent=enabled[f]?'ON':'OFF';gains.forEach(({voice,gain})=>{if(floors[voice]===f)gain.gain.setTargetAtTime(enabled[f]?1:0,context.currentTime,.015);});resumeFrames();paint(still?0:currentTime());}
-document.querySelectorAll('[data-floor]').forEach(b=>b.onclick=()=>toggleFloor(Number(b.dataset.floor)));
+$('mute').onclick=()=>{muted=!muted;if(master)master.gain.setTargetAtTime(muted?0:.8,context.currentTime,.015);$('mute').setAttribute('aria-pressed',String(muted));$('mute').textContent=muted?'Unmute':'Mute';remember();};
+$('mute').setAttribute('aria-pressed',String(muted));$('mute').textContent=muted?'Unmute':'Mute';
+function toggleFloor(f){enabled[f]=!enabled[f];const b=document.querySelector(`[data-floor="${f}"]`);b.setAttribute('aria-pressed',String(enabled[f]));b.querySelector('.state').textContent=enabled[f]?'ON':'OFF';gains.forEach(({voice,gain})=>{if(floors[voice]===f)gain.gain.setTargetAtTime(enabled[f]?1:0,context.currentTime,.015);});remember();resumeFrames();paint(still?0:currentTime());}
+document.querySelectorAll('[data-floor]').forEach(b=>{const on=enabled[Number(b.dataset.floor)];b.setAttribute('aria-pressed',String(on));b.querySelector('.state').textContent=on?'ON':'OFF';b.onclick=()=>toggleFloor(Number(b.dataset.floor));});
+window.addEventListener('hashchange',()=>{const mix=readMix(location.hash);if(mix)mix.forEach((on,f)=>{if(on!==enabled[f])toggleFloor(f);});});
 let down;
 canvas.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY,yaw,elevation};canvas.setPointerCapture(e.pointerId);});
 canvas.addEventListener('pointermove',e=>{if(!down)return;yaw=down.yaw+(e.clientX-down.x)*.006;elevation=Math.max(.08,Math.min(.65,down.elevation+(e.clientY-down.y)*.003));resumeFrames();paint(still?0:currentTime());});
 canvas.addEventListener('pointerup',e=>{if(!down)return;if(Math.hypot(e.clientX-down.x,e.clientY-down.y)<6){const rect=canvas.getBoundingClientRect();const ray=new THREE.Raycaster();ray.setFromCamera(new THREE.Vector2((e.clientX-rect.left)/rect.width*2-1,-(e.clientY-rect.top)/rect.height*2+1),camera);const hit=ray.intersectObjects(hitTargets)[0];if(hit)toggleFloor(hit.object.userData.floor);}down=null;});
 canvas.addEventListener('pointercancel',()=>down=null);
 canvas.addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home'].includes(e.key))return;e.preventDefault();if(e.key==='Home'){yaw=.38;elevation=.25;}else if(e.key==='ArrowLeft')yaw-=.12;else if(e.key==='ArrowRight')yaw+=.12;else elevation=Math.max(.08,Math.min(.65,elevation+(e.key==='ArrowUp'?.05:-.05)));resumeFrames();paint(still?0:currentTime());});
-resize();requestAnimationFrame(frame);
+resize();frame();

@@ -25,3 +25,5 @@ Wait for `window.hum` after page load. `window.hum.duration` is 64; `window.hum.
 `node --test test/hum.test.mjs` verifies score coverage, pulse timing and looping, deterministic synthesis, stem/mix equivalence, and PCM headers and samples. `npm test` runs the repository suite.
 
 Original model, composition, synthesis, and page: CC0 1.0 Universal. Office Noun assets retain the repository's CC0 dedication. Vendored three.js r160 is MIT; see `vendor/LICENSE` (source: https://github.com/mrdoob/three.js/tree/r160). No CDN is used at runtime.
+
+Mix links use `#mix=101` (ground/middle/top); an explicit link takes precedence over guarded local preferences. Floor switches update the address without navigation. Paused and hidden views schedule no drawing ticks; moving views draw at 20 fps and still playback updates the clock at 4 Hz. Starts and pauses use master gain ramps. On touch screens vertical scrolling remains available; keyboard arrows still offer both orbit axes. Real phone lock playback and an hour-long thermal run remain unverified.

@@ -33,3 +33,21 @@ test("the Nouns in the building have their colors", async () => {
   // office-noun.js hands out colors that already start with #
   assert.doesNotMatch(page, /'#'\s*\+\s*color/);
 });
+
+test('mix links round-trip all eight combinations and reject malformed values',async()=>{
+ const {readMix,mixHash,readSaved,saveMix}=await import('../public/hum/state.mjs');
+ for(let n=0;n<8;n++){const floors=[!!(n&1),!!(n&2),!!(n&4)];assert.deepEqual(readMix(mixHash(floors)),floors);}
+ for(const value of ['',null,'#mix=1111','#mix=1x0','#mix=01'])assert.equal(readMix(value),null);
+ let value;const storage={getItem:()=>value,setItem:(_,v)=>value=v};saveMix(storage,[true,false,true],true,true);
+ assert.deepEqual(readSaved(storage),{enabled:[true,false,true],muted:true,still:true});value='{';assert.deepEqual(readSaved(storage),{});
+ const blocked={getItem(){throw Error();},setItem(){throw Error();}};assert.deepEqual(readSaved(blocked),{});assert.doesNotThrow(()=>saveMix(blocked,[true,true,true],false,false));
+});
+test('drawing ticker keeps at most one callback and cancels it completely',async()=>{
+ const {ticker}=await import('../public/hum/state.mjs');let id=0,calls=0;const pending=new Map();
+ const clock=ticker(()=>calls++,(fn,delay)=>{pending.set(++id,{fn,delay});return id;},id=>pending.delete(id));
+ assert.equal(pending.size,0);clock.next(50);clock.next(250);assert.equal(pending.size,1);assert.equal([...pending.values()][0].delay,250);
+ clock.stop();assert.equal(pending.size,0);assert.equal(calls,0);clock.next(50);[...pending.values()][0].fn();assert.equal(calls,1);
+});
+test('every production-rate stem has a silent loop boundary',()=>{
+ for(const voice of voices){const stem=render(voice);assert.equal(stem[0],0,voice);assert.equal(stem.at(-1),0,voice);}
+});

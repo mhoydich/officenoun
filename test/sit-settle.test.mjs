@@ -13,3 +13,24 @@ test('the window seat: colors ease from day to night, and the second sitter only
  let pictures=0;const ctx=new Proxy({}, {get:(o,k)=>/Gradient$/.test(k)?()=>({addColorStop(){}}):(...a)=>{if(k==='drawImage')pictures++;assert.ok(a.every(v=>typeof v!=='number'||Number.isFinite(v)));},set:()=>true}),at=(w,p)=>{pictures=0;draw(ctx,w,p,3,{day:{},night:{}});return pictures;};
  for(const w of [370,1280,1900]){assert.equal(at(w,0),1);assert.equal(at(w,.5),1);assert.equal(at(w,.8),2);assert.equal(at(w,1),2);}
 });
+
+test('sit idles without callbacks, survives blocked storage and ends hidden time without a late bell',async()=>{
+ const {runInNewContext}=await import('node:vm'),{readFileSync}=await import('node:fs');
+ let now=1000,id=0,bells=0;
+ const param={setTargetAtTime(){},setValueAtTime(){},linearRampToValueAtTime(){},exponentialRampToValueAtTime(){}};
+ const node=()=>({gain:param,frequency:{},connect(){return this;},start(){},stop(){}});
+ class AudioContext{constructor(){this.sampleRate=100;this.currentTime=0;this.state='running';}resume(){this.state='running';return Promise.resolve();}suspend(){this.state='suspended';return Promise.resolve();}createGain(){return node();}createBiquadFilter(){return node();}createBuffer(){return {getChannelData:()=>new Float32Array(300)};}createBufferSource(){return node();}createOscillator(){bells++;return node();}}
+ const pending=new Map(),events={},elements=new Map();
+ const el=name=>{if(!elements.has(name))elements.set(name,{value:'1',clientWidth:390,clientHeight:844,getContext:()=>null,setAttribute(){},addEventListener(){},focus(){}});return elements.get(name);};
+ const document={hidden:false,getElementById:el,querySelector:()=>el('duration'),body:{classList:{add(){},remove(){}}},addEventListener:(name,fn)=>events[name]=fn};
+ const source=readFileSync(new URL('../public/sit/app.mjs',import.meta.url),'utf8').replace(/^import .*;$/gm,'');
+ runInNewContext(source,{progress,document,navigator:{},window:{AudioContext,addEventListener(){}},matchMedia:()=>({matches:false}),load:()=>Promise.resolve(null),Date:{now:()=>now},
+ localStorage:{getItem(){throw Error();},setItem(){throw Error();}},setTimeout:(fn,delay)=>{pending.set(++id,{fn,delay});return id;},clearTimeout:id=>pending.delete(id)});
+ assert.equal(pending.size,0);el('start').onclick();assert.equal(pending.size,1);
+ document.hidden=true;events.visibilitychange();assert.equal(pending.size,0);
+ now+=70000;document.hidden=false;events.visibilitychange();assert.equal(pending.size,0);assert.equal(el('leave').hidden,true);
+ assert.equal(el('status').textContent,'your time passed while you were away. welcome back.');
+ el('start').onclick();assert.equal(pending.size,1);el('leave').onclick();assert.equal(pending.size,0);
+ await el('sound').onclick();el('start').onclick();await new Promise(setImmediate);assert.equal(bells,3);
+ document.hidden=true;events.visibilitychange();now+=70000;document.hidden=false;events.visibilitychange();await new Promise(setImmediate);assert.equal(bells,3,'no bell after hidden completion');
+});

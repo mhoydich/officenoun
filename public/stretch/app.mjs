@@ -1,4 +1,4 @@
-import {stretches, routine, frame, clock, calendar} from './logic.mjs';
+import {stretches, routine, frame, clock, calendar, elapsedAt} from './logic.mjs';
 import {draw as paint, load, wide, tall} from './scene.mjs';
 const $ = id => document.getElementById(id);
 let minutes=1, elapsed=0, running=false, started=0, lastIndex=-1, sound=false, audio;
@@ -7,7 +7,26 @@ let single=raw!==null && /^(?:[0-9])$/.test(raw) ? Number(raw) : null;
 const motion=matchMedia('(prefers-reduced-motion: reduce)');
 let still=motion.matches;
 const canvas=$('figure'), ctx=canvas.getContext('2d'), narrow=matchMedia('(max-width: 760px)');
-let sheets, size=wide;
+let sheets, size=wide, timer, wake, waking=false;
+try {
+  const saved=JSON.parse(localStorage.getItem('stretch')||'null');
+  if(saved && [1,3,5].includes(saved.minutes)) {
+    minutes=saved.minutes;still=motion.matches||!!saved.still;
+    if(raw===null && (saved.single===null || Number.isInteger(saved.single)&&saved.single>=0&&saved.single<10)) {
+      single=saved.single;elapsed=Math.min(frame(minutes,0,single).total,elapsedAt(saved.elapsed,saved.started,saved.running,Date.now()));
+    }
+  }
+} catch {}
+function remember(){try{localStorage.setItem('stretch',JSON.stringify({minutes,single,still,elapsed:currentElapsed(),started:Date.now(),running}));}catch{}}
+async function keepAwake(){
+  if(!running || document.hidden || wake || waking || !navigator.wakeLock)return;
+  waking=true;try{const lock=await navigator.wakeLock.request('screen');if(!running||document.hidden){await lock.release();return;}wake=lock;lock.addEventListener('release',()=>{if(wake===lock)wake=null;});}catch{}finally{waking=false;}
+}
+function schedule(){
+  clearTimeout(timer);
+  if(running&&!document.hidden){keepAwake();timer=setTimeout(render,still?250:50);}
+  else if(wake){wake.release().catch(()=>{});wake=null;}
+}
 $('interactive').hidden=false;
 function tickSound() {
   if (!sound || !audio || audio.state!=='running') return;
@@ -25,7 +44,7 @@ async function enableSound() {
   catch {sound=false;}
   $('sound').textContent=sound?'sound on':'sound unavailable';$('sound').setAttribute('aria-pressed',String(sound));tickSound();
 }
-function currentElapsed(){return elapsed+(running?(performance.now()-started)/1000:0);}
+function currentElapsed(){return elapsedAt(elapsed,started,running,Date.now());}
 function announce(text){$('status').textContent=text;}
 function render(){
   const f=frame(minutes,currentElapsed(),single), s=stretches[f.index];
@@ -33,7 +52,7 @@ function render(){
     lastIndex=f.index;
     $('movement-note').textContent=s.note;$('steps').href=`guide.html#stretch-${f.index}`;
     canvas.setAttribute('aria-label',`somebody in a yellow sweater shows the class how: ${s.name}. ${s.cue} whole Nouns sit around and follow along.`);
-    if(running){announce(`${s.name}. ${s.cue}`);tickSound();}
+    if(running){announce(`${s.name}. ${s.cue}`);tickSound();try{navigator.vibrate?.(35);}catch{}}
   }
   $('name').textContent=f.done?'a little pause, finished.':s.name;
   $('cue').textContent=f.done?'stay here a moment, or carry on.':s.cue;
@@ -46,6 +65,7 @@ function render(){
   $('skip').disabled=f.done;
   const at=currentElapsed(), live=running && !still;
   if(sheets&&ctx)paint(ctx,size,sheets,{index:f.index,phase:live||(elapsed>0&&!still&&!f.done)?at*.8:Math.PI/2,time:still?0:at,left:1-Math.min(1,at/f.total),playing:!still&&at>0&&!f.done});
+  schedule();
 }
 function pause(message){if(running){elapsed=currentElapsed();running=false;announce(message);render();}}
 function reset(){running=false;elapsed=0;lastIndex=-1;render();announce('ready when you are.');}
@@ -55,16 +75,21 @@ function updatePlan(){
 $('start').addEventListener('click',()=>{
   if(running){pause('paused. resume whenever you like.');return;}
   if(frame(minutes,elapsed,single).done)elapsed=0;
-  started=performance.now();running=true;announce(`${stretches[frame(minutes,elapsed,single).index].name}. ${stretches[frame(minutes,elapsed,single).index].cue}`);tickSound();render();
+  started=Date.now();running=true;announce(`${stretches[frame(minutes,elapsed,single).index].name}. ${stretches[frame(minutes,elapsed,single).index].cue}`);tickSound();render();
 });
 $('reset').addEventListener('click',reset);
-$('skip').addEventListener('click',()=>{const f=frame(minutes,currentElapsed(),single);elapsed=(f.slot+1)*f.total/f.count;started=performance.now();if(elapsed>=f.total){running=false;announce('all done. stay here a moment, or carry on.');}render();});
+$('skip').addEventListener('click',()=>{const f=frame(minutes,currentElapsed(),single);elapsed=(f.slot+1)*f.total/f.count;started=Date.now();if(elapsed>=f.total){running=false;announce('all done. stay here a moment, or carry on.');}render();});
 document.querySelectorAll('[data-minutes]').forEach(button=>button.addEventListener('click',()=>{minutes=Number(button.dataset.minutes);single=null;document.querySelectorAll('[data-minutes]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));$('calendar-length').value=String(minutes);updatePlan();reset();}));
 $('sound').addEventListener('click',()=>{if(sound){sound=false;$('sound').textContent='sound off';$('sound').setAttribute('aria-pressed','false');}else enableSound();});
 function updateStill(){$('still').setAttribute('aria-pressed',String(still));$('still').textContent=still?'still view on':'still view';render();}
 $('still').addEventListener('click',()=>{still=!still;updateStill();});
 motion.addEventListener('change',()=>{still=motion.matches;updateStill();});
-document.addEventListener('visibilitychange',()=>{if(document.hidden)pause('paused while you were away. resume whenever you like.');});
+document.addEventListener('visibilitychange',()=>{remember();render();});
+window.addEventListener('pagehide',()=>{remember();clearTimeout(timer);if(wake){wake.release().catch(()=>{});wake=null;}});
+document.addEventListener('click',event=>{
+  if(running&&!event.target.closest('button,a,input,select,label,form'))pause('paused. resume whenever you like.');
+  remember();
+});
 $('calendar-form').addEventListener('submit',event=>{
   event.preventDefault();
   try{
@@ -74,9 +99,8 @@ $('calendar-form').addEventListener('submit',event=>{
     $('calendar-status').textContent='file downloaded. open it in your calendar to add the stretch.';
   }catch{$('calendar-status').textContent='choose a future date and time.';$('when').focus();}
 });
-if(single!==null)document.querySelectorAll('[data-minutes]').forEach(b=>b.setAttribute('aria-pressed','false'));
+document.querySelectorAll('[data-minutes]').forEach(b=>b.setAttribute('aria-pressed',String(single===null&&Number(b.dataset.minutes)===minutes)));
+$('calendar-length').value=String(minutes);
 function fit(){size=narrow.matches?tall:wide;canvas.width=size.w;canvas.height=size.h;render();}
 narrow.addEventListener('change',fit);
 updatePlan();updateStill();fit();load().then(got=>{sheets=got;render();}).catch(()=>announce('the class is late. the written steps still work.'));
-// Draw at 20 fps only while moving. Timers use elapsed time, never tick counts.
-setInterval(()=>{if(running && !document.hidden)render();},50);
