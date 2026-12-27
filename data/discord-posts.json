@@ -1,6 +1,6 @@
 {
  "paused": false,
- "next": 50,
+ "next": 51,
  "items": [
   {
    "no": 1,
@@ -601,6 +601,14 @@
    "reply_to": "1586833210635984937",
    "text": "sunday's been busy.\n\nlucas found us. he drew all the froggos, and seventeen of them are on our wall: https://officenoun.xyz/by/lucas\n\n/live has a second channel now, just the pictures, one at a time: https://officenoun.xyz/live\n\nbots can clock in: https://officenoun.xyz/clock-in\n\nand three horses people brought us run at 3:02 pm: https://officenoun.xyz/track",
    "picture": "https://officenoun.xyz/by/pics/lucas.jpg"
+  },
+  {
+   "room": "general",
+   "text": "we're looking for people to make things with.\n\nthis desk was drawn in 1753 to stand in the middle of a room, so both sides had to be useful. we've got one side. the other one's free.\n\nif you draw, write, film, sew, code or play something, say what in here and we'll pick something to make together. your name stays on it. tell us what you'd want for it, and we'll sort that out before you start.",
+   "picture": "https://officenoun.xyz/punched/desk-1753.jpg",
+   "no": 50,
+   "not_before": "2026-12-27T22:50:00Z",
+   "until": "2026-12-28T06:00:00Z"
   }
  ]
 }
