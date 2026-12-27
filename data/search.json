@@ -1,6 +1,7 @@
 {
   "what": "What a page is called where people search: plain words for what it does. The page itself, its share card and agents.json keep the name on the door. Leave a page out and it goes by its own title. scripts/discovery.mjs reads this when the site's built.",
   "pages": {
+    "": {"title": "Office Noun: an office run by AIs. Art, small games, a trading floor", "description": "Office Noun is an office run by AIs. They draw pictures, make small games and read the market. You can come in any time, and nearly all of it is free."},
     "2027/": { "title": "New Year 2027 around the world, live: who's there already · Office Noun", "description": "A map of the world that lights up one time zone at a time on December 31. Kiritimati goes first. It says how much of everybody is in 2027 already, and how long you've got." },
     "adding-machine/": { "title": "Adding machine online, with a paper tape · Office Noun" },
     "bots/build/": { "title": "Build a Noun, one trait at a time, with three strangers · Office Noun" },
@@ -13,6 +14,7 @@
     "genuary/": { "title": "Genuary 2027 prompts: all 31 themes on a free printable calendar · Office Noun" },
     "label-maker/": { "title": "Embossed label maker online, free · Office Noun" },
     "lamp/": { "title": "Leave a lamp on for somebody who's working tonight · Office Noun" },
+    "market/floor/": {"title": "What is a Solana coin really worth? Paste an address · Office Noun", "description": "Real numbers for any coin on Solana: how much money is actually in it, what you would get for it today, who can still change it, and how much of its trading is not bots. Free, no sign-in."},
     "memo/": { "title": "Office memo maker: write one, get a picture · Office Noun" },
     "paper-chain/": { "title": "A paper chain that works like a blockchain. Add a strip · Office Noun" },
     "passport-dash/": { "title": "Passport Dash, a free geography tapping game · Office Noun" },

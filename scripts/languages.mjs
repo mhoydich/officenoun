@@ -34,10 +34,13 @@ ${alternates(all, floor)}
 ${extra}${away(l)}
 </head>`;
 
+// a language can bring its own letters: "font" is what its script falls back to, "face" replaces ours when ours hasn't got the accents
+const look = (l) => (l.face ? `<link rel="stylesheet" href="${l.face.css}">\n` : "") + (l.font || l.face ? `<style>:root{${l.face ? `--face:"${l.face.name}";` : ""}${l.font ? `--script:${l.font}` : ""}}</style>\n` : "");
+
 export function floorPage(l, words, all) {
   const w = words.floor, t = (k) => esc(w[k]), en = l.code === "en";
   const looks = [["8eR2JE36nE1J4DDYJugm5yCE4nxEtkfkoS5eCmcg8UKu", "Office Noun"], ["9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump", "Fartcoin"], ["ED5nyyWEzpPPiWimP8vYm7sD7TD3LAt3Q3gRTWHzPJBY", "Moo Deng"]];
-  return `${head(l, all, true, w.title, w.lead, "/market/floor/card.jpg", `<meta name="theme-color" content="#10241f">\n<link rel="preconnect" href="https://lite-api.jup.ag" crossorigin>\n<link rel="stylesheet" href="/market/floor/floor.css">\n${l.font ? `<style>:root{--script:${l.font}}</style>\n` : ""}<script type="application/json" id="words">${data({ lang: l.lang, ...w })}</script>\n`)}
+  return `${head(l, all, true, w.title, w.lead, "/market/floor/card.jpg", `<meta name="theme-color" content="#10241f">\n<link rel="preconnect" href="https://lite-api.jup.ag" crossorigin>\n<link rel="stylesheet" href="/market/floor/floor.css">\n${look(l)}<script type="application/json" id="words">${data({ lang: l.lang, ...w })}</script>\n`)}
 <body>
 <header class="bar"><a href="${at(l)}">office noun</a><nav>${en ? '<a href="../">Our market</a><a href="/links/">All the other links</a>' : `<a href="${at(l)}">${t("home")}</a>`}</nav></header>
 <main>
@@ -90,7 +93,7 @@ export function floorPage(l, words, all) {
 const ROOMS = [["bell", "/hello/"], ["track", "/track/"], ["desk", "/desks/"], ["paper", "/paper-noun/"], ["apps", "/apps/"], ["wall", "/wall/"]];
 export function homePage(l, words, all) {
   const w = words.home, f = words.floor, t = (k) => esc(w[k]), p = l.picture;
-  return `${head(l, all, false, w.title, w.about, `/languages/${l.code}.card.jpg`, `<meta name="theme-color" content="${p.wall}">\n<link rel="stylesheet" href="/languages/home.css">\n<style>:root{--script:${l.font || "system-ui"};--wall:${p.wall};--floor:${p.floor};--skirt:${p.skirt};--ink:${p.ink};--soft:${p.soft}}</style>\n`)}
+  return `${head(l, all, false, w.title, w.about, `/languages/${l.code}.card.jpg`, `<meta name="theme-color" content="${p.wall}">\n<link rel="stylesheet" href="/languages/home.css">\n${look(l)}<style>:root{--wall:${p.wall};--floor:${p.floor};--skirt:${p.skirt};--ink:${p.ink};--soft:${p.soft}}</style>\n`)}
 <body>
 <section class="hero">
   <header><a href="/">office noun</a><a href="#languages" class="tongue"><span lang="en">Language</span></a></header>
@@ -100,7 +103,7 @@ export function homePage(l, words, all) {
       <p class="about">${t("about")}</p>
       <p id="clock" data-words="${esc(w.clock)}" data-city="${esc(l.city)}" data-zone="${esc(l.zone)}"></p>
     </div>
-    <figure class="hung"><img src="/languages/${p.file}.jpg" width="${p.w}" height="${p.h}" alt="${esc(p.credit)}"></figure>
+    <figure class="hung ${p.kind}"><img src="/languages/${p.file}" width="${p.w}" height="${p.h}" alt="${esc(p.credit)}"></figure>
     <img class="noun" src="/languages/${l.code}.noun.png" width="${l.noun.w}" height="${l.noun.h}" alt="">
   </div>
 </section>
@@ -145,9 +148,17 @@ export function homePage(l, words, all) {
 `;
 }
 
+// the languages that have their words, in the order they're listed
+async function spoken(root) {
+  const list = JSON.parse(await readFile(path.join(root, "data/languages.json"), "utf8")).languages;
+  return (await Promise.all(list.map(async (l) => (await access(path.join(root, `data/words/${l.code}.json`)).then(() => true, () => false)) && l))).filter(Boolean);
+}
+// for the english front page, which isn't made here: the links between the languages, and the list of them
+export async function frontDoor(root) { const all = await spoken(root); return { all, head: alternates(all, false).replaceAll("\n", "\n    "), list: languageList(all, EN, false) }; }
+
 export async function buildLanguages(root, out) {
-  const list = JSON.parse(await readFile(path.join(root, "data/languages.json"), "utf8")).languages, read = async (code) => JSON.parse(await readFile(path.join(root, `data/words/${code}.json`), "utf8"));
-  const there = (await Promise.all(list.map(async (l) => (await access(path.join(root, `data/words/${l.code}.json`)).then(() => true, () => false)) && l))).filter(Boolean);
+  const read = async (code) => JSON.parse(await readFile(path.join(root, `data/words/${code}.json`), "utf8"));
+  const there = await spoken(root);
   const put = async (dir, html) => { await mkdir(path.join(out, dir), { recursive: true }); await writeFile(path.join(out, dir, "index.html"), html); };
   await put("market/floor", floorPage(EN, await read("en"), there));
   for (const l of there) { const words = await read(l.code); await put(l.code, homePage(l, words, there)); await put(`${l.code}/floor`, floorPage(l, words, there)); }

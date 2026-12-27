@@ -18,7 +18,7 @@ test('the pages in public/ are the ones the words make', () => {
 });
 test('every language has its pictures, a clock that works and a page the others can find', () => {
   for (const l of there) {
-    for (const f of [`${l.picture.file}.jpg`, `${l.code}.noun.png`, `${l.code}.card.jpg`]) assert.ok(existsSync(new URL('../public/languages/' + f, import.meta.url)), f);
+    for (const f of [l.picture.file, `${l.code}.noun.png`, `${l.code}.card.jpg`]) assert.ok(existsSync(new URL('../public/languages/' + f, import.meta.url)), f);
     assert.doesNotThrow(() => new Intl.DateTimeFormat(l.lang, { timeZone: l.zone }).format(new Date()), l.code);
     const page = text(`public/${l.code}/index.html`); for (const o of there) assert.ok(page.includes(`hreflang="${o.lang}" href="https://officenoun.xyz/${o.code}/"`), l.code + ' to ' + o.code);
   }

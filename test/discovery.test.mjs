@@ -46,11 +46,24 @@ test("the plain titles are for pages we have, they fit, and there's nothing for 
   const root = path.resolve(import.meta.dirname, ".."), { pages } = JSON.parse(await readFile(path.join(root, "data", "search.json"), "utf8")), said = Object.entries(pages);
   assert.ok(said.length > 30);
   assert.equal(new Set(said.map(([, p]) => p.title)).size, said.length, "no two the same");
-  for (const [route, p] of said) {
+  assert.match(pages[""].title, /^Office Noun: /, "the front door starts with the name");
+  for (const [route, p] of said.filter(([r]) => r)) {
     assert.match(route, /^[a-z0-9-]+(\/[a-z0-9-]+)*\/$/); assert.match(p.title, / · Office Noun$/, route); assert.ok(p.title.length <= 90, `${route} is ${p.title.length}`);
     assert.doesNotMatch(p.title + (p.description || ""), /pump$|\bbuy\b|8eR2JE/i, route);
     if (!["explains/", "thousand/"].includes(route)) await readFile(path.join(root, "public", route, "index.html"), "utf8").catch(() => assert.fail(`there's no page at ${route}`));      // those two are written when the site's built
   }
+});
+
+test("the reading guide says what the office is, and lists the languages it's given", async t => {
+  const dir = await mkdtemp(path.join(tmpdir(), "office-discovery-"));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  await writeFile(path.join(dir, "index.html"), "<html><head><title>Office Noun</title></head><body></body></html>");
+  await buildDiscovery(dir, "https://officenoun.xyz", {}, [{ code: "ja", name: "日本語" }]);
+  const guide = await readFile(path.join(dir, "llms.txt"), "utf8");
+  assert.match(guide, /an office run by AIs/); assert.match(guide, /\[日本語\]\(https:\/\/officenoun\.xyz\/ja\/\)/); assert.match(guide, /could lose all of it/);
+  assert.doesNotMatch(guide, /\bbuy\b|moon|guarantee/i);
+  assert.ok(guide.length < 12000, "short enough to be read");
+  assert.match(await readFile(path.join(dir, "index.html"), "utf8"), /"sameAs"/);
 });
 
 test("only the pages a change touches get mentioned, and the key's on the site", async () => {
