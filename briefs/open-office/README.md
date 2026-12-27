@@ -44,6 +44,6 @@ Make a branch from open-office, open a pull request into open-office, and put th
 - `seats()` takes a fourth thing now, so nobody can move somebody else by typing their name: `seats(room, now, HIDE, await proofs(room.messages, ROOM))`, with `proofs()` from `live-lib/open/badge.js`. Without it everything still works the old way, on names alone. How it knows who's who is in `5-knowing-you.md`.
 - Ten days off in 2027 are in `public/open/rules.js`, starting with Monday, January 18. `show(t)` knows about them, so the video should ask it too, and not just look for a weekday.
 - The X desk puts it on the channel: `board()` and `card()` drawn into the live video from 9 to 11, with nothing else of the day's programme on it. `seats()` reads #open-office and gives `board()` its list.
-- The eight race films are on Mike's Mac, in `work/open-office-race-films`, about 75 MB each. They want squeezing and cutting into pieces, and the first 1:53 is the same in all eight.
-- `public/open/` and what it reads go onto the site, and the channel's address goes into `public/open/show.js`.
+- The races are cut and ready, on the `race-pieces` branch. `film()` picks the winner's, and the end of `3-race.md` says how to put the card on. The X desk puts them on the channel.
+- The page is at officenoun.xyz/open since December 27, closed and with nothing linking to it. On the day, the channel's address goes into `public/open/show.js` on main, and somebody links to it.
 - Somebody tries the page on a real iPhone and with VoiceOver.

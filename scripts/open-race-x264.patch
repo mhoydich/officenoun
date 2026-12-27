@@ -1,0 +1,35 @@
+diff --git a/encoder/analyse.c b/encoder/analyse.c
+index 2acc9d6..2e61d58 100644
+--- a/encoder/analyse.c
++++ b/encoder/analyse.c
+@@ -3702,6 +3702,30 @@ skip_analysis:
+ 
+     analyse_update_cache( h, &analysis );
+ 
++    /* office noun: the top right 640x336 is written over later, so nothing outside it may be predicted from inside it.
++     * a square that wants to gets the same spot in the last picture instead. */
++    if( h->sh.i_type == SLICE_TYPE_P && !IS_INTRA( h->mb.i_type ) && !IS_SKIP( h->mb.i_type )
++        && !( h->mb.i_mb_x >= 40 && h->mb.i_mb_y < 21 ) )
++    {
++        int leak = 0;
++        for( int i = 0; i < 16 && !leak; i++ )
++        {
++            int16_t *mv = h->mb.cache.mv[0][x264_scan8[i]];
++            int x = h->mb.i_mb_x*16 + block_idx_x[i]*4 + (mv[0]>>2), y = h->mb.i_mb_y*16 + block_idx_y[i]*4 + (mv[1]>>2);
++            /* the filters read two more to the left and up, three more to the right and down. colour can want one of its own more */
++            leak = x + 4 + ((mv[0]&7) ? 3 : 0) > 640 && y - ((mv[1]&3) ? 2 : 0) < 336;
++        }
++        if( leak )
++        {
++            h->mb.i_type = P_L0;
++            h->mb.i_partition = D_16x16;
++            analysis.l0.me16x16.i_ref = 0;
++            analysis.l0.me16x16.mv[0] = analysis.l0.me16x16.mv[1] = 0;
++            h->mb.b_skip_mc = 0;
++            analyse_update_cache( h, &analysis );
++        }
++    }
++
+     /* In rare cases we can end up qpel-RDing our way back to a larger partition size
+      * without realizing it.  Check for this and account for it if necessary. */
+     if( analysis.i_mbrd >= 2 )

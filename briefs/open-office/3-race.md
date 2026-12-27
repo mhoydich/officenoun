@@ -18,3 +18,13 @@ Files that big don't go in the pull request. Leave them on the Mac, and write do
 ## It's done when
 
 The pull request into open-office has the code, a test that `film()` agrees with the track's own page for a hundred past races, and a picture of each finish. Then stop.
+
+## The pieces, ready for the channel
+
+The eight films came off Mike's Mac on December 27 and they're cut. They're on the `race-pieces` branch, which is `live` with one folder added, `public/live/race/`.
+
+- 267 files of six seconds each, the same as the channel's own. `all-000` to `all-018` are the first 1:54, which is one film whoever wins. After that it's the winner's stall, so stall 3 winning is `3-019` to `3-049`. `piece()` in `live-lib/open/film.js` says which one a second is in.
+- They're shaped like the front door's, so `open()` in `live-lib/door/clip.js` reads them. The box's strips aren't in there. `pictures(open(bytes), draw)` writes them, and `draw(i)` gets the picture number, so the card can change every three seconds: `(i) => card(L, jobs, second + i / 30, winner)`.
+- What comes out is 180 plain h.264 pictures. They still want wrapping with sound. There isn't any in here.
+
+Every piece has been played back twice with two different cards on it. The card came out exactly as drawn, and nothing outside the box changed, in all 48,060 pictures. An ordinary encoder doesn't manage that. When the camera pans, it copies the sky that's sliding in out of the box, and then the card gets carried across the picture. `scripts/open-race-x264.patch` is what stops it, and `scripts/open-race-encode.sh` says how to use it.
