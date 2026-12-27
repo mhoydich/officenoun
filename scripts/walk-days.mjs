@@ -1,4 +1,5 @@
-// The office coin's day, one line a day, for public/walk/days.json. Reads prices only. Run in the evening: node scripts/walk-days.mjs
+// The office coin's days, one line each, for public/walk/days.json. Finished days only: a day that's still going would be wrong by dinner.
+// Reads prices only. Run after midnight, Pacific: node scripts/walk-days.mjs
 import { readFile, writeFile } from 'node:fs/promises';
 import { OURS, fromPrices, resample, slots } from '../public/walk/day.js';
 const file = new URL('../public/walk/days.json', import.meta.url), POOL = 'Fk56jfsWWSTWuxpbdBC6aWgjdKaSAC4EMhTTPkFoeURu', redo = process.argv.includes('--redo');
@@ -11,6 +12,6 @@ if (process.argv[1]?.endsWith('walk-days.mjs')) {
   for (let i = 0; !got?.data && i < 6; i++) { if (i) await new Promise((ok) => setTimeout(ok, 20_000)); got = await (await fetch(`https://api.geckoterminal.com/api/v2/networks/solana/pools/${POOL}/ohlcv/minute?aggregate=15&limit=1000&currency=usd`)).json().catch(() => null); }
   if (!got?.data) throw new Error('no prices right now'); const list = got.data.attributes.ohlcv_list.sort((a, b) => a[0] - b[0]);
   const had = redo ? [] : JSON.parse(await readFile(file, 'utf8').catch(() => '[]')), out = had.filter((d) => !d.sofar), now = Date.now();
-  for (let t = Date.UTC(2026, 11, 21, 20); name(new Date(t)) <= name(new Date(now)); t += 864e5) { const day = name(new Date(t)); if (!out.some((d) => d.day === day) && dayEnd(day) - 864e5 >= list[0][0] * 1000) out.push(dayOf(list, day, now)); }
+  for (let t = Date.UTC(2026, 11, 21, 20); name(new Date(t)) < name(new Date(now)); t += 864e5) { const day = name(new Date(t)); if (!out.some((d) => d.day === day) && dayEnd(day) - 864e5 >= list[0][0] * 1000) out.push(dayOf(list, day, now)); }
   await writeFile(file, '[\n' + out.map((d) => JSON.stringify(d)).join(',\n') + '\n]\n'); for (const d of out) console.log(d.day, d.kind, Math.round(d.change * 100) + '%', 'rise', d.rise); console.log(OURS);
 }
