@@ -33,16 +33,19 @@ export function change(p) { if (!Number.isFinite(p)) return '—'; const a = Mat
    starts with. dexscreener lists the pools one by one with what's in each, so we add them up. a coin that's still on
    pump.fun's curve comes back with the curve's address, because only the chain knows what's in there */
 export const CASH = new Set([USDC, 'Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB', 'USD1ttGY1N17NEEHLmELoaybftRBUSErhqYiQzvEmuB', '2b1kV6DkPAnxd5ixfnxCpjxmKwqjjaYmCZfHsFu24GXo', 'USDSwr9ApdHk5bvJKMjzff41FfuX8bSxdKcR81vTwcA', '2u1tszSeqZ3qBWF3uNGPFc8TzMk2tdiwknnRMWGWjGWH', 'CASHx9KJUStyftLFWGvEVf59SGeG9sh5FfcnZMVPCASH']);
+const isMoney = (m) => m === SOL || m === PUMP || CASH.has(m);
 export function moneyIn(pairs, coin) {
-  let sol = 0, usd = 0, curve = null, sure = false;
+  let sol = 0, usd = 0, curve = null, sure = false, blind = false;
   for (const p of Array.isArray(pairs) ? pairs : []) {
     const base = p.baseToken?.address === coin; if (!base && p.quoteToken?.address !== coin) continue;
-    const other = base ? p.quoteToken?.address : p.baseToken?.address, n = base ? p.liquidity?.quote : p.liquidity?.base;
-    if (p.dexId === 'pumpfun') { if (other === SOL) curve = p.pairAddress; continue; }
-    if (!Number.isFinite(n)) continue;
-    sure = true; if (other === SOL) sol += n; else if (CASH.has(other)) usd += n; else if (other === PUMP) usd += n * (base ? p.priceUsd / p.priceNative : p.priceUsd) || 0;
+    const other = base ? p.quoteToken?.address : p.baseToken?.address, n = base ? p.liquidity?.quote : p.liquidity?.base, rate = other === PUMP ? (base ? p.priceUsd / p.priceNative : Number(p.priceUsd)) : 1;
+    if (p.dexId === 'pumpfun' && other === SOL) { curve = p.pairAddress; continue; }
+    if (!isMoney(other)) { if (Number.isFinite(n)) sure = true; continue; }
+    /* a pool with money in it that nobody's counted. if people are trading there, we can't say what the coin has */
+    if (!Number.isFinite(n) || !(rate > 0)) { if ((p.txns?.h24?.buys || 0) + (p.txns?.h24?.sells || 0) > 0) blind = true; continue; }
+    sure = true; if (other === SOL) sol += n; else usd += n * rate;
   }
-  return { sol, usd, curve, sure };
+  return { sol, usd, curve, blind, sure: sure && !blind };
 }
 /* the same for the coins on the big board, straight off the chain: board.json has the accounts their pools keep the money in,
    and this adds up what's in them. `held` is raw amounts by account. a coin with an account nobody answered for is left out */
@@ -51,8 +54,8 @@ export function poolsOf(coins, held) {
   const out = {}; for (const c of coins) { const all = accountsOf(c); if (!all.length || all.some((k) => !Number.isFinite(held[k]))) continue; const sum = (l, d) => (l || []).reduce((n, k) => n + held[k], 0) / d; out[c.mint] = [sum(c.sol, 1e9), sum(c.usd, 1e6), sum(c.pump, 1e6)]; }
   return out;
 }
-/* what that comes to in dollars */
-export const worthOf = (c, rate) => (c ? c[0] * rate.sol + c[1] + (c[2] ? c[2] * rate.pump : 0) : NaN);
+/* what that comes to in dollars. if there's SOL in there and nobody's told us what SOL costs, we don't know */
+export const worthOf = (c, rate) => (!c || (c[0] && !(rate.sol > 0)) || (c[2] && !(rate.pump > 0)) ? NaN : (c[0] && c[0] * rate.sol) + c[1] + (c[2] ? c[2] * rate.pump : 0));
 /* the amount in a token account: eight bytes, the small end first */
 export const amountIn = (data) => Number(new DataView(Uint8Array.from(atob(data), (c) => c.charCodeAt(0)).buffer).getBigUint64(0, true));
 /* the SOL people have really put into a pump.fun curve, out of the curve's own account. null if that isn't what this is */
@@ -138,6 +141,6 @@ export function quilt(sides, width) {
 
 /* how many dollars came into a coin's pools since the board was last like that, or went out of them. it's counted in SOL, dollars and
    PUMP, so SOL getting dearer doesn't look like money coming in, and only if the same pools were counted both times. null when we can't say */
-export function came(id, now, then) { const a = now?.coins?.[id], b = then?.coins?.[id]; return a && b && now.sol > 0 && now.pools === then.pools ? worthOf(a.map((n, i) => n - (b[i] || 0)), now) : null; }
+export function came(id, now, then) { const a = now?.coins?.[id], b = then?.coins?.[id]; const n = a && b && now.pools === then.pools ? worthOf(a.map((x, i) => x - (b[i] || 0)), now) : NaN; return Number.isFinite(n) ? n : null; }
 /* +$31.2K, −$420K, $0 */
 export const signed = (n) => (Math.abs(n) < 0.5 ? '$0' : (n > 0 ? '+' : '−') + (Math.abs(n) < 1000 ? '$' + Math.round(Math.abs(n)) : brief(Math.abs(n))));

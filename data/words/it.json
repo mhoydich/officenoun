@@ -138,7 +138,7 @@
   "board_down": "Jupiter non ha risposto. Riproviamo tra un minuto.",
   "all": "Mostra tutti ({n})",
   "total": "Numero di token: {n}. Valore totale sulla carta: {paper}. Nei pool ci sono {inside}. Volume scambiato oggi: {traded}. Quota senza passare da un bot, secondo Jupiter: {percent}.",
-  "came_total": "Flusso netto da ieri a quest’ora: {change}.",
+  "came_total": "Flusso netto da ieri a quest’ora, nei {n} pool che leggiamo: {change}.",
   "words": "Cosa significano le parole",
   "def_paper": "La capitalizzazione di mercato: l’ultimo prezzo moltiplicato per il numero di token esistenti. È quello che mostrano le app. Nessuno potrebbe venderli tutti a quel prezzo.",
   "def_inside": "I dollari, i SOL e i PUMP presenti nei pool del token in questo momento. È il massimo che tutti i venditori potrebbero ritirare in totale.",

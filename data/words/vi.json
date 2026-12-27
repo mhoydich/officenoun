@@ -138,7 +138,7 @@
   "board_down": "Jupiter chưa phản hồi. Sẽ thử lại sau một phút.",
   "all": "Xem đủ {n} coin",
   "total": "Tổng giá trị trên lý thuyết của {n} coin này là {paper}. Bên trong có {inside}. Trong tổng khối lượng giao dịch {traded} hôm nay, Jupiter ghi nhận {percent} không qua bot.",
-  "came_total": "Dòng tiền ròng từ giờ này hôm qua: {change}.",
+  "came_total": "Dòng tiền ròng từ giờ này hôm qua, trong {n} pool chúng tôi đọc: {change}.",
   "words": "Các từ này nghĩa là gì",
   "def_paper": "Vốn hóa thị trường: giá gần nhất nhân với tổng số coin hiện có. Đây là số các ứng dụng hiển thị. Không ai có thể bán hết chúng ở giá đó.",
   "def_inside": "Số đô la Mỹ, SOL và PUMP đang nằm trong các pool của coin. Đây là tổng số tiền tối đa mà tất cả người bán có thể cùng rút ra.",

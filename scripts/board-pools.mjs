@@ -3,8 +3,8 @@
    one question to the chain, and nobody has to take a website's word for it. run it when the list changes, or once in a while,
    because people open new pools:   node scripts/board-pools.mjs
    dexscreener says which pools there are. each kind of pool keeps the addresses of its two accounts in its own spot. */
-import { readFileSync, writeFileSync } from 'node:fs';
-import { SOL, PUMP, CASH, base58 } from '../public/market/floor/numbers.js';
+import { createHash } from 'node:crypto'; import { readFileSync, writeFileSync } from 'node:fs';
+import { SOL, PUMP, CASH, accountsOf, base58 } from '../public/market/floor/numbers.js';
 const FILE = new URL('../public/market/floor/board.json', import.meta.url), RPC = process.env.RPC || 'https://api.mainnet-beta.solana.com';
 const SPOTS = { /* whose pool, and where in it the two accounts are written down */
   '675kPX9MHTjS2zt1qfr1NYHuzeLXfQM9H24wFSUt1Mp8': [336, 368], /* raydium */
@@ -15,6 +15,7 @@ const SPOTS = { /* whose pool, and where in it the two accounts are written down
   'LBUZKhRxPF3XUpBCjp4YzTKgLccjZhTSDM9YuVaPwxo': [152, 184], /* meteora, in bins */
   'cpamdpZCGKUy5JxQXB4dcpGPiikHawvSWAd6mEn1sGG': [232, 264], /* meteora, the second */
 };
+const fingerprint = (coins) => createHash('sha256').update(coins.map((c) => [c.mint, ...accountsOf(c)].join()).join('|')).digest('hex').slice(0, 8);
 const wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
 async function ask(url, how) { for (let i = 0; ; i++) { try { const r = await fetch(url, { signal: AbortSignal.timeout(20000), ...how }); if (!r.ok) throw new Error('said ' + r.status); const j = await r.json(); if (j.error) throw new Error(j.error.message); return j; } catch (e) { if (i > 7) throw e; await wait(1500 * (i + 1)); } } }
 async function accounts(keys, slice) {
@@ -43,6 +44,6 @@ for (const c of board.coins) {
 }
 console.log('kinds of pool we can’t read:', odd); console.log(board.coins.length, 'coins,', board.coins.reduce((n, c) => n + (c.sol?.length || 0) + (c.usd?.length || 0) + (c.pump?.length || 0), 0), 'accounts, $' + Math.round(kept).toLocaleString('en-US'), 'on the chain, $' + Math.round(all).toLocaleString('en-US'), 'by dexscreener');
 if (process.argv[2] !== '--look') {
-  board.pools = new Date().toISOString().slice(0, 10); const { coins, ...head } = board; /* one coin a line */
+  const { coins, ...head } = board; head.pools = new Date().toISOString().slice(0, 10) + '-' + fingerprint(coins); /* which list this is. two hours only compare if they counted the same one */
   writeFileSync(FILE, '{\n' + Object.entries(head).map(([k, v]) => ` ${JSON.stringify(k)}: ${JSON.stringify(v)},\n`).join('') + ' "coins": [\n' + coins.map((c) => '  ' + JSON.stringify(c)).join(',\n') + '\n ]\n}\n');
 }

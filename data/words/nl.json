@@ -138,7 +138,7 @@
   "board_down": "Jupiter gaf geen antwoord. We proberen het over een minuut opnieuw.",
   "all": "Toon alles ({n})",
   "total": "Samen zijn deze munten ({n}) op papier {paper} waard. Er zit {inside} in. Van de {traded} die vandaag is verhandeld, ging volgens Jupiter {percent} niet via een bot.",
-  "came_total": "Netto instroom sinds gisteren om deze tijd: {change}.",
+  "came_total": "Netto instroom sinds gisteren om deze tijd in de {n} pools die we lezen: {change}.",
   "words": "Wat de woorden betekenen",
   "def_paper": "De marktkapitalisatie: de laatste prijs maal het totale aantal munten. Dat is wat de apps tonen. Niemand zou ze allemaal voor die prijs kunnen verkopen.",
   "def_inside": "De dollars, SOL en PUMP die nu in de pools van de munt zitten. Dat is het hoogste bedrag dat alle verkopers er samen uit zouden kunnen halen.",

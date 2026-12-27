@@ -138,7 +138,7 @@
   "board_down": "Jupiter hat nicht geantwortet. Wir versuchen es in einer Minute noch mal.",
   "all": "Alle anzeigen ({n})",
   "total": "Anzahl Coins: {n}. Zusammen sind sie {paper} auf dem Papier wert. Darin stecken {inside}. Vom heutigen Handelsvolumen von {traded} liefen laut Jupiter {percent} ohne Bot.",
-  "came_total": "Nettozufluss seit gestern um diese Zeit: {change}.",
+  "came_total": "Nettozufluss seit gestern um diese Zeit in den {n} Pools, die wir lesen: {change}.",
   "words": "Was die Begriffe bedeuten",
   "def_paper": "Die Marktkapitalisierung: der letzte Preis mal alle existierenden Coins. Das zeigen die Apps an. Niemand könnte sie alle zu diesem Preis verkaufen.",
   "def_inside": "Die Dollar, SOL und PUMP, die gerade in den Pools des Coins liegen. Das ist der Höchstbetrag, den alle Verkäufer zusammen herausholen könnten.",

@@ -1,7 +1,7 @@
 {
  "about": "The biggest coins that started on pump.fun, by CoinGecko's list on December 26, 2026. In: a market cap over $1.5 million and at least $2,000 traded in a day. The page reads the live numbers itself. Ours isn't in here: it's nowhere near big enough. Under each coin are the accounts on Solana that hold the SOL (sol) and the dollars (usd) in its pools, found by scripts/board-pools.mjs.",
  "made": "2026-12-26",
- "pools": "2026-12-27",
+ "pools": "2026-12-27-6b5c9506",
  "coins": [
   {"mint":"61V8vBaqAGMpgDQi4JcAwo1dmBGHsyhzodcPqnEVpump","symbol":"arc","sol":["BExeHoT1gWqPJ1iyMYScL3Lz7awxrMz5QLQRCJPdMy37","CcwLMXxRLaaf1biHSaXCckQB85xyq3U7GRo3iiqCV74H"]},
   {"mint":"9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump","symbol":"Fartcoin","sol":["F6iWqisguZYprVwp916BgGR7d5ahP6Ev5E213k8y3MEb","4tzhHXVURTptxtKy55xUXyYW13SY5q2dNxxC7ojx56FS","2z2dj8yyRmXP8bwP8LqmxeZGVtuAGv4g2wgzp2Rz1QmJ","5EfbkfLpaz9mHeTN6FnhtN8DTdMGZDRURYcsQ1f1Utg6"]},

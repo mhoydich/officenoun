@@ -138,7 +138,7 @@
   "board_down": "Jupiter didn’t answer. Trying again in a minute.",
   "all": "Show all {n}",
   "total": "Together these {n} are worth {paper} on paper. There’s {inside} in them. Of the {traded} traded today, Jupiter counts {percent} that didn’t come through a bot.",
-  "came_total": "Net flow since this time yesterday: {change}.",
+  "came_total": "Net flow since this time yesterday, in the {n} pools we read: {change}.",
   "words": "What the words mean",
   "def_paper": "The market cap: the last price times every coin there is. It’s what the apps show. Nobody could sell them all at that price.",
   "def_inside": "The dollars, SOL and PUMP sitting in the coin’s pools right now. It’s the most that everybody selling could take out between them.",
