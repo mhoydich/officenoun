@@ -61,7 +61,7 @@ test("every piece has a short name of its own and a time it's on", async () => {
 });
 test("a clip is twenty seconds of picture and sound, the same as the film", { skip: !have }, async () => {
   const { clip, needs } = await import("../lib/mp4.js"), d = mkdtempSync(tmpdir() + "/c-");
-  for (const [r, k] of [["w9", 0], ["w4", 9], ["w8", 15]]) {
+  for (const [r, k] of [["w11", 0], ["w14", 9], ["w18", 15]]) {
     const b = clip(k, needs(k).map((piece) => ({ piece, b: new Uint8Array(readFileSync(`${FILMS}/${r}/${String(piece).padStart(3, "0")}.ts`)) }))); writeFileSync(d + "/x.mp4", b);
     const [v, a] = ["v:0", "a:0"].map((s) => execFileSync("ffprobe", ["-v", "error", "-count_frames", "-select_streams", s, "-show_entries", "stream=nb_read_frames,duration", "-of", "csv=p=0", d + "/x.mp4"]).toString().trim().split(",").map(Number));
     assert.deepEqual(v, [20, 600]); assert.ok(Math.abs(a[0] - 20) < 0.03 && a[1] >= 937 && a[1] <= 938, String(a)); assert.equal(execFileSync("ffmpeg", ["-v", "warning", "-i", d + "/x.mp4", "-f", "null", "-"], { stdio: ["ignore", "pipe", "pipe"] }).toString(), "");

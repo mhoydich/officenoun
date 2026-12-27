@@ -1,10 +1,11 @@
 // One film for each person with two or more pieces on our walls: twenty seconds a piece, end to end, nothing encoded again.
-//   node tools/people.mjs <the site's data/by.json>     writes public/by/<name>.mp4
+//   node tools/people.mjs <the site's data/by.json> [name ...]     writes public/by/<name>.mp4
 // It stops at seven, because X takes two minutes and twenty seconds.
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import show from "../lib/show.js"; import reels from "../lib/reels.js"; import { open, box4, needs, SPAN } from "../lib/mp4.js";
 const FPS = 30, PER = 48000 / 1024, { people } = JSON.parse(await readFile(process.argv[2], "utf8")); await mkdir("public/by", { recursive: true });
-for (const who of people.filter((p) => p.pieces.length > 1)) {
+const only = process.argv.slice(3);
+for (const who of people.filter((p) => p.pieces.length > 1 && (!only.length || only.includes(p.slug)))) {
   const some = who.pieces.slice(0, 7), last = some.length === 7 ? 594 : 600, video = [], audio = []; let set, sent = 0;
   for (const slug of some) {
     const r = show.findIndex((row) => row.some((p) => p.slug === slug)), k = show[r].findIndex((p) => p.slug === slug), { from } = SPAN(k);
