@@ -1,4 +1,4 @@
-import { USDC, OURS, POOL, OFFICE, isKey, ends, money, price, brief, count, percent, change, facts, trade, note, since } from './numbers.js';
+import { USDC, OURS, POOL, OFFICE, isKey, ends, money, price, brief, count, percent, change, facts, trade, note, since, noteWords, downWords, tidy, fault, pack, unpack } from './numbers.js';
 const JUP = 'https://lite-api.jup.ag', RPC = 'https://solana-rpc.publicnode.com';
 const WORDS = JSON.parse(document.getElementById('words').textContent), LANG = WORDS.lang;
 /* in a right-to-left line, a number keeps its dollar sign on the left */
@@ -14,8 +14,8 @@ const clean = (f) => (RUDE.test(f.name + ' ' + f.symbol) ? { ...f, name: say('no
 
 async function get(url, tries = 3) {
   for (let i = 0; ; i++) {
-    try { const r = await fetch(url, { signal: AbortSignal.timeout(12000) }); if (r.ok) return await r.json(); if (r.status !== 429 && r.status < 500) { const e = new Error('said ' + r.status); e.final = true; throw e; } throw new Error('said ' + r.status); }
-    catch (e) { if (e.final || i >= tries - 1) throw e; await wait(900 * (i + 1)); }
+    try { const r = await fetch(url, { signal: AbortSignal.timeout(12000) }); if (r.ok) return await r.json(); if (r.status !== 429 && r.status < 500) { const e = new Error('said ' + r.status); e.final = true; throw e; } throw Object.assign(new Error('said ' + r.status), { busy: r.status === 429 }); }
+    catch (e) { if (e.final || i >= tries - 1 + (e.busy && tries > 2 ? 2 : 0)) throw e; await wait((e.busy ? 2200 : 900) * (i + 1)); } /* jupiter counts to sixty a minute. a busy signal's worth waiting for */
   }
 }
 const gap = /^(zh|ja)/.test(LANG) ? '' : ' ';
@@ -80,9 +80,64 @@ function coin(f, still) {
         Number.isFinite(f.made) && el('li', {}, f.made <= 1 ? say('made_one') : say('made_many', { n: count(f.made) })),
         flags,
         f.maker === OFFICE && el('li', {}, say(f.id === OURS ? 'ours' : 'ours_too'))))),
+    talk(f),
     el('div', { class: 'act' }, keeper(f), share, el('a', { href: 'https://dexscreener.com/solana/' + f.id, target: '_blank', rel: 'noopener' }, say('chart')), el('a', { href: 'https://rugcheck.xyz/tokens/' + f.id, target: '_blank', rel: 'noopener' }, say('report'))));
   (async () => { for (const g of gets) { const got = await selling(f, g.d); if (!still()) return; g.cell.textContent = got === null ? say('no_way_out') : money(got); g.lost.textContent = got === null ? '' : percent(Math.max(0, 1 - got / g.d)); if (got !== null && got < g.d * 0.8) g.lost.className = 'n warn'; } })();
   get('https://api.rugcheck.xyz/v1/tokens/' + f.id + '/report/summary', 2).then((j) => { if (!still()) return; const r = (j.risks || []).map((x) => x.name); flags.textContent = r.length ? say('rug_marks', { list: r.join(', ') }) : say('rug_none'); if (r.length) flags.className = 'warn'; }).catch(() => { if (still()) flags.textContent = say('rug_down'); });
+}
+
+/* notes from holders. a wallet only ever signs words here: this page has nothing in it that builds a trade, or asks for one */
+const NOTES = 'https://pointcast.xyz/api/floor-notes', PUT_AWAY = [], WHY = { hold: 'e_hold', words: 'e_words', long: 'e_words', day: 'e_day' };
+const purse = () => [window.phantom?.solana, window.backpack, window.solflare, window.solana].find((p) => typeof p?.connect === 'function' && typeof p?.signMessage === 'function');
+const me = () => { try { return localStorage.getItem('floor/me') || ''; } catch { return ''; } };
+async function signing(words) {
+  const p = purse(); if (!p) throw new Error('none');
+  const got = await p.connect(), key = String(got?.publicKey || p.publicKey || ''); if (!isKey(key)) throw new Error('none');
+  const time = new Date().toISOString(), s = await p.signMessage(new TextEncoder().encode(words({ wallet: key, time })), 'utf8');
+  try { localStorage.setItem('floor/me', key); } catch { /* fine */ }
+  return { wallet: key, time, signature: btoa(String.fromCharCode(...new Uint8Array(s?.signature || s))) };
+}
+async function tell(body) { const r = await fetch(NOTES, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(20000) }), j = await r.json().catch(() => ({})); if (!j.ok) throw Object.assign(new Error(j.why), { ours: true }); return j; }
+const trouble = (e) => (e.ours ? say(WHY[e.message] || 'e_slow') : e.message === 'none' ? say('no_wallet') : e.code === 4001 || /reject|denied|cancel/i.test(e.message || '') ? '' : say('e_slow'));
+const fine = (n) => isKey(n?.coin) && isKey(n?.wallet) && !fault(n.note) && !PUT_AWAY.includes(n.id);
+function noteOf(n, f, named, mine) {
+  const moved = n.price > 0 && f?.price > 0 ? (f.price / n.price - 1) * 100 : NaN;
+  return el('li', {}, el('p', { dir: 'auto' }, n.note), el('p', { class: 'by' }, named && el('button', { type: 'button', on: () => look(n.coin) }, icon(f.icon, 22), f.symbol), el('button', { type: 'button', on: () => look(n.wallet) }, ends(n.wallet)), el('span', { title: new Date(n.at * 1000).toLocaleString(LANG) }, ago(n.at)), el('span', { class: n.now === 'holds' ? 'in' : n.now === 'less' ? 'warn' : 'out' }, say(n.now === 'holds' ? 'n_holds' : n.now === 'less' ? 'n_less' : 'n_gone')), Number.isFinite(moved) && Math.abs(moved) >= 0.05 && el('span', {}, say('then', { change: '\u200e' + change(moved) })), mine));
+}
+/* all of them come in one go and are sorted out here, so which coin you looked up stays with you */
+let said = null; const reading = async () => (said = ((await get(NOTES, 2)).notes || []).filter(fine));
+function talk(f) {
+  const ol = el('ol', { class: 'said' }), msg = el('p', { class: 'small', role: 'status' }), words = el('textarea', { rows: 2, maxlength: 200, dir: 'auto', placeholder: say('write_hint'), 'aria-label': say('write_hint') }), go = el('button', { type: 'submit' }, say('sign')); let notes = null;
+  const draw = () => { if (!notes) return; ol.replaceChildren(...(notes.length ? notes.map((n) => noteOf(n, f, false, n.wallet === me() && el('button', { type: 'button', on: () => remove(n) }, say('down')))) : [el('li', { class: 'soft' }, say('notes_none'))])); };
+  const remove = async (n) => { msg.textContent = say('look_wallet'); try { await tell({ down: n.id, ...await signing((x) => downWords({ id: n.id, ...x })) }); notes = notes.filter((x) => x.id !== n.id); said = said?.filter((x) => x.id !== n.id); msg.textContent = ''; draw(); } catch (e) { msg.textContent = trouble(e); } };
+  const form = el('form', {}, words, go);
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault(); const text = tidy(words.value); if (!text) return words.focus(); if (fault(text)) { msg.textContent = say('e_words'); return; }
+    go.disabled = true; msg.textContent = say('look_wallet');
+    try { const j = await tell({ coin: f.id, note: text, ...await signing((x) => noteWords({ coin: f.id, note: text, ...x })) }); notes = [j.note, ...(notes || [])]; said = [j.note, ...(said || [])]; words.value = ''; msg.textContent = say('is_up'); draw(); }
+    catch (x) { msg.textContent = trouble(x); }
+    go.disabled = false;
+  });
+  (said ? Promise.resolve(said) : reading()).then((all) => { notes = all.filter((n) => n.coin === f.id).slice(0, 30); draw(); }).catch(() => { notes = []; draw(); });
+  const here = 'https://phantom.app/ul/browse/' + encodeURIComponent(location.origin + location.pathname + '#' + f.id) + '?ref=' + encodeURIComponent(location.origin);
+  return el('div', { class: 'talk' }, el('h3', {}, say('notes')), el('p', { class: 'soft' }, say('notes_note')), ol, purse() ? form : el('p', { class: 'small' }, say('no_wallet') + gap, matchMedia('(pointer:coarse)').matches && el('a', { href: here }, say('in_phantom'))), purse() && el('p', { class: 'small' }, say('sign_note')), msg);
+}
+const known = new Map();
+async function lately() {
+  try {
+    const all = (await reading()).slice(0, 6); $('#lately').hidden = !all.length; if (!all.length) return;
+    const need = [...new Set(all.map((n) => n.coin))].filter((id) => !known.has(id)); if (need.length) for (const t of await coins(need)) known.set(t.id, facts(t));
+    const show = all.filter((n) => known.has(n.coin) && clean(known.get(n.coin)) === known.get(n.coin)); if (!show.length) return;
+    $('#lately ol').replaceChildren(...show.map((n) => noteOf(n, known.get(n.coin), true))); $('#lately').hidden = false;
+  } catch { /* the page is whole without them */ }
+}
+
+/* what a wallet's worth on paper: everything in it at its last price */
+async function paperOf(key) {
+  const have = await get(JUP + '/ultra/v1/holdings/' + key), SOL1 = 'So11111111111111111111111111111111111111112', n = { [SOL1]: have.uiAmount || 0 }; for (const [id, a] of Object.entries(have.tokens || {})) n[id] = (n[id] || 0) + a.reduce((s, x) => s + (x.uiAmount || 0), 0);
+  const ids = Object.keys(n).filter((id) => n[id] > 0).slice(0, 200); let paper = 0;
+  for (let i = 0; i < ids.length; i += 50) { const px = await get(JUP + '/price/v3?ids=' + ids.slice(i, i + 50).join(',')); for (const id of ids.slice(i, i + 50)) { const v = n[id] * (px[id]?.usdPrice || 0); if (id === SOL1 || v >= 0.5) paper += v; } }
+  return paper;
 }
 
 async function wallet(key, still) {
@@ -100,7 +155,8 @@ async function wallet(key, still) {
   open(el('h2', {}, say('really')), el('p', { class: 'soft', style: 'margin-bottom:26px;overflow-wrap:anywhere' }, key),
     el('dl', { class: 'facts', style: 'grid-template-columns:repeat(2,minmax(0,1fr))' }, fact(say('paper'), money(paper), say('apps_say')), el('div', {}, el('dt', {}, say('get')), el('dd', {}, dd.firstChild, gone))),
     el('div', { class: 'scroll' }, el('table', {}, el('thead', {}, el('tr', {}, el('th', { scope: 'col' }, say('coin')), el('th', { scope: 'col', class: 'n' }, say('paper')), el('th', { scope: 'col', class: 'n' }, say('get_short')), el('th', { scope: 'col', class: 'n' }, say('gone')))), el('tbody', {}, sol > 0.005 && el('tr', {}, el('td', {}, 'SOL'), el('td', { class: 'n' }, money(sol)), el('td', { class: 'n' }, money(sol)), el('td', { class: 'n' }, '0%')), cells))),
-    rest > 0 && el('p', { class: 'small' }, say('rest', { n: count(rest) })));
+    rest > 0 && el('p', { class: 'small' }, say('rest', { n: count(rest) })),
+    el('div', { class: 'act' }, keeper({ id: key, symbol: ends(key), wallet: true, price: sol + rows.reduce((s, r) => s + (r.paper >= 0.5 ? r.paper : 0), 0) })));
   const total = gone.previousSibling;
   for (const r of top) {
     let out = null; if (r.id === USDC) out = r.n; else if (r.raw <= BigInt(Number.MAX_SAFE_INTEGER) * 1000n) try { const j = await get(JUP + '/swap/v1/quote?inputMint=' + r.id + '&outputMint=' + USDC + '&amount=' + r.raw + '&slippageBps=100', 2); out = Number(j.outAmount) / 1e6; } catch { out = null; }
@@ -115,22 +171,29 @@ const recall = () => { try { mine = JSON.parse(localStorage.getItem(KEEP) || '[]
 const store = () => { try { localStorage.setItem(KEEP, JSON.stringify(mine)); } catch { /* it lasts till the page is closed */ } };
 const on = (id) => mine.some((m) => m.id === id), off = (id) => { mine = mine.filter((m) => m.id !== id); store(); drawMine(); };
 function keeper(f) {
-  const b = el('button', { type: 'button', on: () => { if (on(f.id)) off(f.id); else { mine = [note(f, Math.round(Date.now() / 1000)), ...mine].slice(0, MOST); newest.set(f.id, f); store(); drawMine(); } show(); } }), show = () => { b.textContent = say(on(f.id) ? 'kept' : 'keep'); b.setAttribute('aria-pressed', on(f.id)); };
+  const b = el('button', { type: 'button', on: () => { if (on(f.id)) off(f.id); else { mine = [f.wallet ? { id: f.id, symbol: f.symbol, wallet: true, at: Math.round(Date.now() / 1000), price: f.price } : note(f, Math.round(Date.now() / 1000)), ...mine].slice(0, MOST); newest.set(f.id, f); store(); drawMine(); } show(); } }), show = () => { b.textContent = say(on(f.id) ? 'kept' : 'keep'); b.setAttribute('aria-pressed', on(f.id)); };
   show(); return b;
 }
 function drawMine() {
   $('#mine').hidden = !mine.length;
   $('#list tbody').replaceChildren(...mine.map((m) => {
-    const f = newest.get(m.id), d = since(m, f), name = RUDE.test(m.symbol) ? ends(m.id) : m.symbol, sub = (text, how) => el('span', { class: 'then' + (how ? ' ' + how : '') }, text);
+    const f = newest.get(m.id), d = since(m, f), name = m.wallet ? say('a_wallet', { name: ends(m.id) }) : RUDE.test(m.symbol) ? ends(m.id) : m.symbol, sub = (text, how) => el('span', { class: 'then' + (how ? ' ' + how : '') }, text);
     return el('tr', {}, el('td', {}, el('button', { type: 'button', on: () => look(m.id) }, icon(f?.icon, 30), el('span', {}, name))),
-      el('td', { class: 'n', 'data-t': say('price') }, f ? price(f.price) : '…', sub(f ? '\u200e' + change(d.price) : '', d.price > 0 ? 'in' : d.price < 0 ? 'out' : '')),
-      el('td', { class: 'n', 'data-t': say('inside') }, f ? brief(f.inside) : '…', sub(say('was', { x: brief(m.inside) }), d.inside < -20 ? 'warn' : '')),
-      el('td', { class: 'n', 'data-t': say('nobots') }, f ? (f.traded >= 100 ? percent(f.realShare) : '—') : '…', sub(m.realShare === null ? '' : say('was', { x: percent(m.realShare) }))),
+      el('td', { class: 'n', 'data-t': say(m.wallet ? 'paper' : 'price') }, f ? (m.wallet ? money(f.price) : price(f.price)) : '…', sub(f ? '\u200e' + change(d.price) : '', d.price > 0 ? 'in' : d.price < 0 ? 'out' : '')),
+      el('td', { class: 'n' + (m.wallet ? ' none' : ''), 'data-t': say('inside') }, m.wallet ? '' : f ? brief(f.inside) : '…', !m.wallet && sub(say('was', { x: brief(m.inside) }), d.inside < -20 ? 'warn' : '')),
+      el('td', { class: 'n' + (m.wallet ? ' none' : ''), 'data-t': say('nobots') }, m.wallet ? '' : f ? (f.traded >= 100 ? percent(f.realShare) : '—') : '…', sub(m.wallet || m.realShare === null ? '' : say('was', { x: percent(m.realShare) }))),
       el('td', { title: new Date(m.at * 1000).toLocaleString(LANG) }, ago(m.at)),
       el('td', {}, el('button', { type: 'button', class: 'drop', 'aria-label': say('off', { name }), title: say('off', { name }), on: () => off(m.id) }, '×')));
   }));
 }
-async function watch() { if (!mine.length) return; try { for (const f of (await coins(mine.map((m) => m.id))).map(facts)) newest.set(f.id, f); } catch { /* the next minute will do */ } drawMine(); }
+async function watch() {
+  if (!mine.length) return; const ids = mine.filter((m) => !m.wallet).map((m) => m.id);
+  if (ids.length) try { for (const f of (await coins(ids)).map(facts)) newest.set(f.id, f); } catch { /* the next minute will do */ } drawMine();
+  for (const m of mine.filter((m) => m.wallet).slice(0, 5)) { try { newest.set(m.id, { price: await paperOf(m.id) }); drawMine(); } catch { /* same */ } }
+}
+$('#carry').addEventListener('click', async (e) => { const link = location.origin + location.pathname + '#list=' + pack(mine), b = e.currentTarget; try { await navigator.clipboard.writeText(link); b.textContent = say('carried'); } catch { b.textContent = link; } });
+/* a list that came in with the link goes on top of the one that's here */
+function carried(hash) { if (!hash.startsWith('list=')) return false; history.replaceState(null, '', location.pathname); mine = [...unpack(hash.slice(5)).filter((m) => !on(m.id)), ...mine].slice(0, MOST); store(); drawMine(); $('#mine').scrollIntoView({ block: 'start' }); return true; }
 
 $('#ask').addEventListener('submit', (e) => { e.preventDefault(); look(q.value); });
 for (const b of document.querySelectorAll('[data-look]')) b.addEventListener('click', () => look(b.dataset.look));
@@ -138,7 +201,8 @@ for (const b of document.querySelectorAll('[data-look]')) b.addEventListener('cl
 /* our own pool, trade by trade */
 const seen = new Map(); let solPrice = 0;
 const clock = new Intl.RelativeTimeFormat(LANG === 'fil' ? ['fil', 'en'] : LANG, { style: 'short', numeric: 'always' });
-const ago = (t) => { const s = Math.max(0, Math.round(Date.now() / 1000 - t)); return s < 60 ? clock.format(-s, 'second') : s < 3600 ? clock.format(-Math.round(s / 60), 'minute') : s < 86400 ? clock.format(-Math.round(s / 3600), 'hour') : clock.format(-Math.round(s / 86400), 'day'); };
+const justNow = new Intl.RelativeTimeFormat(LANG === 'fil' ? ['fil', 'en'] : LANG, { numeric: 'auto' }).format(0, 'second');
+const ago = (t) => { const s = Math.max(0, Math.round(Date.now() / 1000 - t)); return s < 3 ? justNow : s < 60 ? clock.format(-s, 'second') : s < 3600 ? clock.format(-Math.round(s / 60), 'minute') : s < 86400 ? clock.format(-Math.round(s / 3600), 'hour') : clock.format(-Math.round(s / 86400), 'day'); };
 function drawTape() {
   const list = [...seen.values()].filter(Boolean).sort((a, b) => b.at - a.at).slice(0, 14); if (!list.length) return; const same = {}; for (const t of list) same[t.at] = (same[t.at] || 0) + 1;
   $('#tape tbody').replaceChildren(...list.map((t) => el('tr', {}, el('td', { title: new Date(t.at * 1000).toLocaleString('en-US') }, ago(t.at)), el('td', { class: t.in ? 'in' : 'out' }, say(t.in ? 'bought' : 'sold_one')), el('td', { class: 'n' }, solPrice ? money(t.sol * solPrice) : t.sol.toFixed(3) + ' SOL'), el('td', { class: 'n' }, change(t.moved)), el('td', {}, el('a', { href: 'https://solscan.io/tx/' + t.id, target: '_blank', rel: 'noopener' }, ends(t.who || '')), t.who === OFFICE ? ' (' + say('us') + ')' : same[t.at] > 2 ? ' (' + say('bundle', { n: same[t.at] }) + ')' : ''))));
@@ -161,7 +225,7 @@ function drawBoard() {
 async function board() {
   try {
     if (!names.length) names = (await get('/market/floor/board.json')).coins.map((c) => c.mint);
-    const all = (await coins([OURS, 'So11111111111111111111111111111111111111112', ...names])).map(facts), ours = all.find((f) => f.id === OURS), sol = all.find((f) => f.id.startsWith('So1111')); if (sol?.price) solPrice = sol.price;
+    const all = (await coins([OURS, 'So11111111111111111111111111111111111111112', ...names])).map(facts), ours = all.find((f) => f.id === OURS), sol = all.find((f) => f.id.startsWith('So1111')); if (sol?.price) solPrice = sol.price; for (const f of all) known.set(f.id, f);
     list = all.filter((f) => names.includes(f.id)); if (list.length) drawBoard(); drawTape();
     if (ours) { const c = [price(ours.price), money(ours.inside), money(ours.traded), count(ours.holders)], sub = [say('price_note', { change: change(ours.day) }), say('pool_note', { money: money(ours.cap) }), say('day_note', { percent: percent(ours.realShare) }), say('holding_note', { n: count(ours.traders) })]; document.querySelectorAll('#now dd').forEach((dd, i) => dd.replaceChildren(c[i], el('span', { class: 'sub' }, sub[i]))); }
   } catch { if (!list.length) $('#board tbody').replaceChildren(el('tr', {}, el('td', { colspan: 5, class: 'soft' }, say('board_down')))); }
@@ -173,8 +237,8 @@ $('#all').addEventListener('click', () => { every = true; drawBoard(); $('#board
 const here = () => document.visibilityState === 'visible';
 /* where the coin isn't offered, the page asks for nothing */
 if (!document.documentElement.classList.contains('away')) {
-  const from = decodeURIComponent(location.hash.slice(1)); if (from) look(from, false);
-  addEventListener('hashchange', () => { const h = decodeURIComponent(location.hash.slice(1)); if (isKey(h)) look(h); });
-  recall(); drawMine(); board().then(() => { watch(); tape(); }); setInterval(() => here() && board().then(watch), 60000);
+  recall(); drawMine(); const from = decodeURIComponent(location.hash.slice(1)); if (from && !carried(from)) look(from, false);
+  addEventListener('hashchange', () => { const h = decodeURIComponent(location.hash.slice(1)); if (isKey(h)) look(h); else if (carried(h)) watch(); });
+  board().then(() => { watch(); tape(); lately(); }); setInterval(() => here() && board().then(() => { watch(); lately(); }), 60000);
   addEventListener('storage', (e) => { if (e.key === KEEP) { recall(); watch(); } }); setInterval(() => here() && tape(), 12000); setInterval(() => here() && drawTape(), 5000);
 }
