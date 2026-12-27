@@ -73,6 +73,7 @@
   "gone": "Ubytek",
   "edge": "Pierwsze $100 ze sprzedaży da ci {first}. Ostatnie $100 ze sprzedaży za $5,000 da ci {last}.",
   "asked": "Wycena Jupiter z {time}, z opłatami i z tym, jak twoja własna sprzedaż rusza cenę. Pokazywanie ostatnich $100 to pomysł FairVenue.",
+  "painted": "Cena liczona jest tak, jakby w puli było {all}, a naprawdę jest tam {there}. Pozostałych {gone} tam nie ma. Pump.fun liczy tak prawie każdą monetę, która ma własną pulę od 21 lipca 2026.",
   "no_way_out": "Teraz nie da się sprzedać",
   "touch": "Kto może tu coś zmienić",
   "more_yes": "Twórca nadal może wyemitować więcej monet.",

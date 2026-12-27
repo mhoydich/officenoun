@@ -73,6 +73,7 @@
   "gone": "Gone",
   "edge": "The first $100 you sell brings back {first}. The last $100 of a $5,000 sale brings back {last}.",
   "asked": "Jupiter’s quote at {time}, with the fees and what your own selling does to the price in it. Showing the last $100 was FairVenue’s idea.",
+  "painted": "The price counts {all}, and {there} of it is really in the pool. The other {gone} isn’t there. Pump.fun counts it for nearly every coin that’s had a pool of its own since July 21, 2026.",
   "no_way_out": "No way out right now",
   "touch": "Who can touch it",
   "more_yes": "The maker can still make more of it.",

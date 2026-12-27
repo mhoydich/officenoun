@@ -73,6 +73,7 @@
   "gone": "Verlust",
   "edge": "Die ersten $100, die du verkaufst, bringen dir {first}. Die letzten $100 eines Verkaufs über $5,000 bringen dir {last}.",
   "asked": "Kurs von Jupiter um {time}, mit Gebühren und dem, was dein eigener Verkauf am Preis bewegt. Die letzten $100 zu zeigen war die Idee von FairVenue.",
+  "painted": "Der Preis rechnet mit {all}, wirklich im Pool liegen davon {there}. Die übrigen {gone} sind nicht da. So rechnet pump.fun bei fast jedem Coin, der seit dem 21. Juli 2026 einen eigenen Pool bekommen hat.",
   "no_way_out": "Verkauf gerade nicht möglich",
   "touch": "Wer hier eingreifen kann",
   "more_yes": "Der Ersteller kann noch mehr davon erzeugen.",

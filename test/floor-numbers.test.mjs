@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
-import { money, price, brief, percent, change, facts, trade, note, since, noteWords, downWords, tidy, fault, pack, unpack, quilt, isKey, ends, OURS, POOL, came, signed, insideThen, moneyIn, curveHas, held, accountsOf, poolsOf, worthOf, amountIn, base58, SOL, USDC, PUMP, namesakes, standing, vaultsOf, holds, addUp, curveOf, paid, lastOf } from '../public/market/floor/numbers.js';
+import { money, price, brief, percent, change, facts, trade, note, since, noteWords, downWords, tidy, fault, pack, unpack, quilt, isKey, ends, OURS, POOL, came, signed, insideThen, moneyIn, curveHas, held, accountsOf, poolsOf, worthOf, amountIn, base58, SOL, USDC, PUMP, namesakes, standing, vaultsOf, holds, addUp, curveOf, paid, lastOf, paintOn, painted } from '../public/market/floor/numbers.js';
 const T = JSON.parse(readFileSync(new URL('./floor-trades.json', import.meta.url), 'utf8')), at = (p) => new URL('../public/market/floor/' + p, import.meta.url);
 
 test('dollars read the way a trader reads them', () => {
@@ -156,4 +156,18 @@ test('what the last hundred of a big sale brings', () => {
   assert.equal(lastOf(4980.2, 4880.1, 99.9), 99.9); assert.equal(lastOf(10, 12, 5), 0);
   // no way out for all of it, or nobody would say
   for (const x of [[null, 4500, 99], [4572, null, 99], [4572, 4500, undefined], [NaN, 1, 1]]) assert.equal(lastOf(...x), null);
+});
+
+test('the part of a price that is not in the pool', () => {
+  const PUMPS = 'pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA', key = (n) => new Uint8Array(32).fill(n), pool = (extra, long = 301) => { const b = new Uint8Array(long); b.set(key(3), 43); b.set(key(4), 75); b.set(key(5), 171); if (long >= 261) { const v = new DataView(b.buffer), n = BigInt(extra); v.setBigUint64(245, BigInt.asUintN(64, n), true); v.setBigInt64(253, n >> 64n, true); } return btoa(String.fromCharCode(...b)); };
+  assert.deepEqual(paintOn(PUMPS, pool(17584506026)), { coin: base58(key(3)), mint: base58(key(4)), key: base58(key(5)), n: 17584506026 });
+  /* it can be less than nothing too: fees somebody's owed, that the price leaves out */
+  assert.equal(paintOn(PUMPS, pool(-5000000)).n, -5000000);
+  /* an older pool that never had the number, and somebody else's kind of pool */
+  assert.equal(paintOn(PUMPS, pool(0, 243)), null); assert.equal(paintOn('675kPX9MHTjS2zt1qfr1NYHuzeLXfQM9H24wFSUt1Mp8', pool(17584506026)), null);
+  const p = (n, mint = SOL) => ({ mint, n }); const ours = painted(p(17584506026), 111233000000); assert.deepEqual([ours.all, ours.there, ours.gone], ['129 SOL', '111 SOL', '17.6 SOL']); assert.ok(Math.abs(ours.share - 0.1365) < 0.0002);
+  assert.deepEqual(Object.values(painted(p(2516198000, USDC), 105557890000)).slice(1), ['$108,074', '$105,558', '$2,516']);
+  assert.equal(painted(p(17584506026), 40e9).all, '57.6 SOL'); assert.equal(painted(p(2e9), 10e9).gone, '2 SOL');
+  /* none, less than none, hardly any, no pool to compare it with, or paid with some other coin */
+  for (const x of [[p(0), 1e9], [p(-5), 1e9], [p(1e6), 1e12], [p(5e9), undefined], [p(5e9, PUMP), 1e9], [null, 1e9]]) assert.equal(painted(...x), null);
 });

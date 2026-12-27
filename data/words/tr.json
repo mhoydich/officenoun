@@ -73,6 +73,7 @@
   "gone": "Kayıp",
   "edge": "Sattığınız ilk $100 size {first} getirir. $5,000 tutarındaki bir satışın son $100’ı {last} getirir.",
   "asked": "Jupiter’in {time} itibarıyla verdiği fiyat; ücretler ve kendi satışınızın fiyata etkisi içinde. Son $100’ı gösterme fikri FairVenue’dan geldi.",
+  "painted": "Fiyat {all} varmış gibi hesaplanıyor, ama havuzda gerçekten olan {there}. Kalan {gone} orada yok. Pump.fun, 21 Temmuz 2026’dan beri kendi havuzuna geçen neredeyse her coin için böyle hesaplıyor.",
   "no_way_out": "Şu an çıkış yok",
   "touch": "Kim neyi değiştirebilir",
   "more_yes": "Oluşturan kişi hâlâ bu coinden daha fazla üretebilir.",

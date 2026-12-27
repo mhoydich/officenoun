@@ -1,4 +1,4 @@
-import { USDC, SOL, PUMP, CASH, OURS, POOL, OFFICE, isKey, ends, money, held, price, brief, count, percent, change, facts, trade, note, since, noteWords, downWords, tidy, fault, pack, unpack, quilt, came, signed, namesakes, standing, insideThen, moneyIn, curveHas, vaultsOf, holds, addUp, curveOf, paid, lastOf, accountsOf, poolsOf, worthOf, amountIn, RUDE } from './numbers.js';
+import { USDC, SOL, PUMP, CASH, OURS, POOL, OFFICE, isKey, ends, money, held, price, brief, count, percent, change, facts, trade, note, since, noteWords, downWords, tidy, fault, pack, unpack, quilt, came, signed, namesakes, standing, insideThen, moneyIn, curveHas, vaultsOf, holds, addUp, paintOn, painted, curveOf, paid, lastOf, accountsOf, poolsOf, worthOf, amountIn, RUDE } from './numbers.js';
 const JUP = 'https://lite-api.jup.ag', RPC = 'https://solana-rpc.publicnode.com';
 const WORDS = JSON.parse(document.getElementById('words').textContent), LANG = WORDS.lang;
 /* in a right-to-left line, a number keeps its dollar sign on the left */
@@ -116,14 +116,14 @@ function sameName(f, still, all = false) {
 
 function coin(f, still, named = true) {
   const gets = [100, 1000, 5000].map((d) => ({ d, cell: el('td', { class: 'n' }, '…'), lost: el('td', { class: 'n' }, '') }));
-  const flags = el('li', {}, say('rug_asking')), edge = el('p', { class: 'edge', hidden: '' }), asked = el('p', { class: 'small', hidden: '' });
+  const flags = el('li', {}, say('rug_asking')), edge = el('p', { class: 'edge', hidden: '' }), asked = el('p', { class: 'small', hidden: '' }), paint = el('p', { class: 'small', hidden: '' });
   const share = el('button', { type: 'button', on: async () => { try { await navigator.clipboard.writeText(location.href); share.textContent = say('copied'); } catch { share.textContent = location.href; } } }, say('copy'));
   open(
     el('div', { class: 'who' }, icon(f.icon, 68), el('div', {}, el('h2', {}, f.name), el('p', {}, f.symbol + ' · ' + f.id))),
     named && sameName(f, still),
     /* the one thing somebody holding it wants to know goes first */
     el('div', { class: 'pair first' },
-      el('div', {}, el('h3', {}, say('sold')), el('div', { class: 'scroll', style: 'margin-top:0' }, el('table', {}, el('thead', {}, el('tr', {}, el('th', { scope: 'col' }, say('worth')), el('th', { scope: 'col', class: 'n' }, say('get')), el('th', { scope: 'col', class: 'n' }, say('gone')))), el('tbody', {}, gets.map((g) => el('tr', {}, el('td', {}, '$' + g.d.toLocaleString('en-US')), g.cell, g.lost)))), edge, asked)),
+      el('div', {}, el('h3', {}, say('sold')), el('div', { class: 'scroll', style: 'margin-top:0' }, el('table', {}, el('thead', {}, el('tr', {}, el('th', { scope: 'col' }, say('worth')), el('th', { scope: 'col', class: 'n' }, say('get')), el('th', { scope: 'col', class: 'n' }, say('gone')))), el('tbody', {}, gets.map((g) => el('tr', {}, el('td', {}, '$' + g.d.toLocaleString('en-US')), g.cell, g.lost)))), edge, asked, paint)),
       el('dl', { class: 'facts two' },
       fact(say('paper'), money(f.cap), say('paper_note', { price: price(f.price), change: change(f.day) })),
       fact(say('inside'), held(f.inside), !Number.isFinite(f.part) ? say('inside_unknown') : f.part < 0.0005 ? say('inside_none') : say('inside_note', { percent: percent(f.part) })),
@@ -142,6 +142,10 @@ function coin(f, still, named = true) {
     const last = lastOf(gets[2].got, gets[2].got === null ? null : await selling(f, 4900), gets[0].got); if (!still()) return;
     asked.textContent = say('asked', { time: new Date().toLocaleTimeString(LANG, { hour: 'numeric', minute: '2-digit', second: '2-digit' }) }); asked.hidden = last === null;
     if (last !== null) { edge.textContent = say('edge', { first: money(gets[0].got), last: money(last) }); edge.hidden = false; if (last < 80) edge.classList.add('warn'); } })();
+  /* what the price counts that isn't in the pool. it's in the pool's own account, so nobody has to be asked */
+  (async () => { const look = async (key, more) => (await rpc('getAccountInfo', [key, { encoding: 'base64', commitment: 'confirmed', ...more }], 3))?.value;
+    for (const at of homes.get(f.id)?.at || []) { const a = await look(at), p = a && paintOn(a.owner, a.data[0]); if (p?.coin !== f.id) continue;
+      const k = p.n > 0 && (await look(p.key, { dataSlice: { offset: 0, length: 72 } })), three = k && painted(p, holds(k.data[0])?.amount); if (!still()) return; if (three) { paint.textContent = say('painted', three); paint.hidden = false; } return; } })().catch(() => {});
   get('https://api.rugcheck.xyz/v1/tokens/' + f.id + '/report/summary', 2).then((j) => { if (!still()) return; const r = (j.risks || []).map((x) => x.name); flags.textContent = r.length ? say('rug_marks', { list: r.join(', ') }) : say('rug_none'); if (r.length) flags.className = 'warn'; }).catch(() => { if (still()) flags.textContent = say('rug_down'); });
 }
 
