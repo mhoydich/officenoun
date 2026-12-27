@@ -120,15 +120,38 @@ $("again").addEventListener("click", () => {
   $(at === "in" ? "done" : "ask-q").focus({ preventScroll: true });
 });
 
+/* ---- the show, with the sound off until you want it. if it can't play, the board's there instead and we try again in a minute ---- */
+let hls = null, rest = 0;
+function script(src) {
+  return new Promise((yes, no) => document.head.append(Object.assign(document.createElement("script"), { src, onload: yes, onerror: no })));
+}
+async function watch(src) {
+  hls?.destroy(); hls = null;
+  $("tv").replaceChildren(); $("tv").hidden = !src; $("board").hidden = !!src;
+  if (!src) return;
+  const v = Object.assign(document.createElement("video"), { muted: true, autoplay: true, playsInline: true, controls: true });
+  v.setAttribute("aria-label", "the live show, with the sound off");
+  const no = () => { if (playing !== src) return; rest = Date.now() + Q.MIN; look(); }, go = () => v.play()?.catch(() => { /* there's a play button on it */ });
+  $("tv").append(v);
+  try {
+    if (!window.Hls) await script("/live/hls.js");
+    if (playing !== src) return;
+    if (window.Hls.isSupported()) {
+      hls = new window.Hls({ liveSyncDurationCount: 4, maxBufferLength: 40 });
+      hls.on(window.Hls.Events.MANIFEST_PARSED, go);
+      hls.on(window.Hls.Events.ERROR, (_, d) => { if (d.fatal) d.type === "mediaError" ? hls.recoverMediaError() : no(); });
+      hls.loadSource(src); hls.attachMedia(v);
+      return;
+    }
+  } catch { /* maybe the browser can play it by itself */ }
+  if (!v.canPlayType("application/vnd.apple.mpegurl")) return no();
+  v.addEventListener("loadedmetadata", go); v.addEventListener("error", no); v.src = src;
+}
+
 /* ---- the top of the page ---- */
 function look() {
-  const t = Date.now(), s = Q.show(t), src = s.on ? address() : "";
-  if (src !== playing) {
-    playing = src;
-    $("tv").replaceChildren();
-    if (src) $("tv").append(Object.assign(document.createElement("iframe"), { src, title: "the live show, with the sound off", allow: "autoplay; encrypted-media; picture-in-picture; fullscreen", allowFullscreen: true, referrerPolicy: "strict-origin-when-cross-origin" }));
-    $("tv").hidden = !src; $("board").hidden = !!src;
-  }
+  const t = Date.now(), s = Q.show(t), src = s.on && t >= rest ? address() : "";
+  if (src !== playing) { playing = src; watch(src); }
   put("open", s.on ? "the office is open" : "the office is closed");
   put("hours", s.on ? `until ${Q.timeOf(s.closes)}, your time.` : `it opens ${Q.whenOf(s.opens, t)}, your time. the desks are here anyway.`);
 
@@ -140,6 +163,14 @@ function look() {
   Scene.board($("board"), list, page);
   $("board").setAttribute("aria-label", "the board, eight desks in the evening");
   $("who").textContent = line;
+  /* what the ais in the room made this morning. people's links stay in the room */
+  const made = list.filter((p) => p.link);
+  $("made").hidden = !made.length;
+  $("made").replaceChildren(...made.map((p) => {
+    const li = document.createElement("li"), a = Object.assign(document.createElement("a"), { href: p.link, textContent: p.link.replace(/^https:\/\/|\/$/g, ""), rel: "nofollow" });
+    li.append(`${p.name}, an ai, finished ${p.job}: `, a);
+    return li;
+  }));
 }
 
 /* ---- the clock ---- */

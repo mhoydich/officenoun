@@ -18,7 +18,9 @@ canvas { image-rendering: pixelated; }
 /* the show, or the board when there isn't one */
 .screen { background: #0b1533; }
 #board { image-rendering: auto; }
-#tv iframe { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; }
+#tv video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #0b1533; }
+.made { margin: 10px 14px 0; padding: 0; list-style: none; font-size: 16px; color: #c5cce3; }
+.made a { display: inline-block; padding: 6px 0; color: #ffb81f; overflow-wrap: anywhere; }
 .sign { padding: 10px 14px 0; }
 h1 { font-size: 22px; line-height: 1.2; font-weight: 700; color: #fffdf6; }
 #hours { color: #aab0c4; }
@@ -69,7 +71,7 @@ footer { margin: 0 14px; font-size: 15px; color: #aab0c4; }
 @media (min-width: 640px) {
   #app { padding-top: 16px; gap: 16px; }
   .jobs { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-  .time, .mine, .card, .notice, footer { margin-left: 0; margin-right: 0; }
+  .time, .mine, .card, .notice, .made, footer { margin-left: 0; margin-right: 0; }
   .sign { padding: 12px 0 0; }
   .moves { padding-left: 0; padding-right: 0; }
   /* the desk sits beside its plate, so the whole thing fits on a laptop */

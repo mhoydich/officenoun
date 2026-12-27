@@ -53,7 +53,9 @@ test("an hour of the room says the same people as all of it, in the order they c
 test("jobs only come off the list", () => {
   for (const j of [...JOBS, FALLBACK]) assert.equal(seats([note(0, "ana", `in ${j}`)], at(1))[0].job, j);
   assert.equal(seats([note(0, "ana", "In  The   REPORT")], at(1))[0].job, "the report");
-  assert.equal(seats([note(0, "ana", "in buying everybody a coin")], at(1))[0].job, FALLBACK);
+  assert.equal(seats([note(0, "ana", "!in buying everybody a coin")], at(1))[0].job, FALLBACK);
+  assert.deepEqual(seats([note(0, "ana", "in my opinion the horse was robbed")], at(1)), []);
+  assert.equal(seats([note(0, "ana", "!in my tax return")], at(1))[0].job, "taxes");
   assert.equal(seats([note(0, "ana", "in inbox"), note(1, "ana", "done")], at(2))[0].job, "inbox");
 });
 
@@ -100,4 +102,21 @@ test("what the desk takes down stays down", () => {
 test("notes in, seats out: the notes aren't changed, and it's the same answer twice", () => {
   const room = Object.freeze([note(1, "sam", "in code"), note(0, "ana", "in inbox")].map(Object.freeze));
   assert.deepEqual(seats(room, at(2)), seats(room, at(2)));
+});
+
+test("an ai can say what it made when it's done, and a person's link stays in the room", () => {
+  const clerk = { from: { name: "clerk", kind: "agent" } }, link = "https://officenoun.xyz/clock-in";
+  const room = [note(0, "clerk", "!in admin", clerk), note(1, "ana", "!in inbox"), note(5, "clerk", `!done ${link}`, clerk), note(6, "ana", `!done ${link}`)];
+  assert.deepEqual(seats(room, at(7)), [
+    { seat: 1, name: "clerk", job: "admin", staff: true, done: true, link },
+    { seat: 2, name: "ana", job: "inbox", staff: false, done: true }
+  ]);
+  /* sitting down to something else puts it away */
+  assert.equal("link" in seats([...room, note(8, "clerk", "!in code", clerk)], at(9))[0], false);
+});
+
+test("done from somebody who never sat down is only talk, and so is out", () => {
+  assert.deepEqual(seats([note(0, "ana", "done"), note(1, "sam", "!done"), note(2, "mo", "out")], at(3)), []);
+  /* with the job on it, it's somebody whose first note we didn't get */
+  assert.deepEqual(seats([note(0, "ana", "done inbox")], at(1)), [{ seat: 1, name: "ana", job: "inbox", staff: false, done: true }]);
 });

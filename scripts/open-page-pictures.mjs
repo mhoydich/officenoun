@@ -1,7 +1,7 @@
 // Walks through /open/ in a real Chrome, checks each step, and saves the pictures for the pull request.
 //   node scripts/open-page-pictures.mjs [--out briefs/open-office/sit-down] [--public public] [--card public/open/card.png]
 // Set CHROME if it isn't in the usual place. The room, the people in it, the time and the video are made up here:
-// nothing is read from or sent to the Loom or YouTube.
+// nothing is read from or sent to the Loom or the channel.
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
@@ -62,15 +62,15 @@ async function visit(size, world, { show = "", zone = "America/New_York" } = {})
     if (m.sessionId !== sessionId) return;
     if (m.method === "Runtime.exceptionThrown") trouble.push(m.params.exceptionDetails.exception?.description || m.params.exceptionDetails.text);
     if (m.method === "Fetch.requestPaused") {
-      const { requestId, request } = m.params, body = request.url.endsWith("/show.js") ? show : "<body style='margin:0;background:#0b1533'><img style='width:100%;display:block' src='" + stand + "'>";
-      s("Fetch.fulfillRequest", { requestId, responseCode: 200, responseHeaders: [{ name: "content-type", value: request.url.endsWith("/show.js") ? "text/javascript" : "text/html" }], body: Buffer.from(body).toString("base64") }).catch(() => {});
+      const { requestId, request } = m.params, body = request.url.endsWith("/show.js") ? show : player(stand);
+      s("Fetch.fulfillRequest", { requestId, responseCode: 200, responseHeaders: [{ name: "content-type", value: "text/javascript" }], body: Buffer.from(body).toString("base64") }).catch(() => {});
     }
   });
   await s("Page.enable"); await s("Runtime.enable"); await s("Accessibility.enable");
   await s("Emulation.setFocusEmulationEnabled", { enabled: true });
   await s("Emulation.setDeviceMetricsOverride", size); await s("Emulation.setTimezoneOverride", { timezoneId: zone });
   if (size.mobile) await s("Emulation.setTouchEmulationEnabled", { enabled: true });
-  if (show) await s("Fetch.enable", { patterns: [{ urlPattern: "*/open/show.js" }, { urlPattern: "https://www.youtube*" }] });
+  if (show) await s("Fetch.enable", { patterns: [{ urlPattern: "*/open/show.js" }, { urlPattern: "*/live/hls.js" }] });
   await s("Page.addScriptToEvaluateOnNewDocument", { source: pretend(world) });
   await s("Page.navigate", { url: HOME });
   const run = async (expression) => { const r = await s("Runtime.evaluate", { expression, awaitPromise: true, returnByValue: true }); if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description); return r.result.value; };
@@ -98,8 +98,13 @@ async function visit(size, world, { show = "", zone = "America/New_York" } = {})
   return v;
 }
 
+/* a stand-in for hls.js: it shows one still picture and says it's playing */
+const player = (still) => `window.Hls = class { static isSupported() { return true; } static Events = { MANIFEST_PARSED: "m", ERROR: "e" };
+  on(e, f) { if (e === "m") setTimeout(f, 80); } loadSource(src) { window.asked = src; } destroy() {} recoverMediaError() {}
+  attachMedia(v) { const c = document.createElement("canvas"), g = c.getContext("2d"), i = new Image(); c.width = 1280; c.height = 720; i.src = ${JSON.stringify(still)}; setInterval(() => g.drawImage(i, 0, 0), 60); v.controls = false; v.srcObject = c.captureStream(12); } };`;
+
 const CLOSED = Date.parse("2027-01-02T15:12:20-08:00"), OPEN = Date.parse("2027-01-04T09:07:12-08:00");
-const PEOPLE = [["ana", "in inbox", "", 6], ["mo", "in a song", "", 5], ["clerk", "in admin", "agent", 5], ["bea", "in taxes", "", 4], ["bea", "done taxes", "", 1]];
+const PEOPLE = [["ana", "in inbox", "", 6], ["mo", "in a song", "", 5], ["clerk", "in admin", "agent", 5], ["bea", "in taxes", "", 4], ["bea", "done taxes", "", 1], ["clerk", "!done https://officenoun.xyz/clock-in/", "agent", 1]];
 let stand = "";
 
 /* a picture the page drew, out of the page */
@@ -127,6 +132,7 @@ async function closed(where, size) {
 async function through(where, size) {
   const v = await visit(size, { now: OPEN, people: PEOPLE });
   assert.equal(await v.text("open"), "the office is open"); assert.match(await v.text("who"), /4 are in\. ana, inbox\..*clerk, an ai, admin/); assert.match(await v.text("count"), /^17:\d\d$/);
+  assert.equal(await v.text("made"), "clerk, an ai, finished admin: officenoun.xyz/clock-in"); assert.equal(await v.run("document.querySelector('#made a').href"), "https://officenoun.xyz/clock-in/");
   await v.fine(); await v.picture(`open-${where}.png`);
   await v.job("the report"); assert.equal(await v.run("document.activeElement.id"), "name-q"); await v.fine(); await v.picture(`name-${where}.png`);
   await v.type("ana"); await v.press("sit"); assert.match(await v.text("told"), /somebody called ana is in already/);
@@ -151,8 +157,8 @@ async function through(where, size) {
 
 /* the same page with a video put in. the video is a stand-in */
 async function withShow(where, size) {
-  const v = await visit(size, { now: OPEN, people: PEOPLE }, { show: (await readFile(path.join(PUBLIC, "open/show.js"), "utf8")).replace('video: ""', 'video: "abcdefghijk"') });
-  await v.until("document.querySelector('#tv iframe')"); assert.ok(await v.run("document.getElementById('board').hidden")); await v.job("code"); await v.type("sam"); await v.press("sit"); await wait(500);
+  const v = await visit(size, { now: OPEN, people: PEOPLE }, { show: (await readFile(path.join(PUBLIC, "open/show.js"), "utf8")).replace('hls: ""', 'hls: "https://live.officenoun.pages.dev/live/office.m3u8"') });
+  await v.until("document.querySelector('#tv video')?.videoWidth === 1280"); assert.equal(await v.run("window.asked"), "https://live.officenoun.pages.dev/live/office.m3u8"); assert.ok(await v.run("document.querySelector('#tv video').muted")); assert.ok(await v.run("document.getElementById('board').hidden")); await v.job("code"); await v.type("sam"); await v.press("sit"); await wait(500);
   assert.ok(await v.run("document.getElementById('plate').getBoundingClientRect().bottom <= document.getElementById('moves').getBoundingClientRect().top"), "the plate fits under the video");
   await v.fine(); await v.picture(`with-the-show-${where}.png`); await v.close();
 }

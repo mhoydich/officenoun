@@ -1,8 +1,9 @@
 /* draws the eight open-office desks straight into a 640x336 YUV420 panel · CC0
    sibling of live-lib/floor/paint.js: returns { y, u, v }, never fetches, never waits. */
-import { C, cast, hash, plain } from "../desk.js";
+import { C, cast, plain } from "../desk.js";
 import parts from "../noun-parts.js";
 import { job } from "./jobs.js";
+import { seedFor } from "./noun.js";
 
 export const W = 640;
 export const H = 336;
@@ -538,7 +539,7 @@ function drawDesk(P, L, slot, seat, deskNumber, shiftLeftForBadge) {
 
   /* same name always gets the same Noun */
   const seedKey = String(seat.name || "").trim() || displayName;
-  paintNoun(P, hash(seedKey), nx, ny, clip);
+  paintNoun(P, seedFor(seedKey), nx, ny, clip);
 
   /* nameplate background & trim */
   if (isDone) {

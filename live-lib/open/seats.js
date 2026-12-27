@@ -1,8 +1,9 @@
 /* reads #open-office on the Loom and says who's at which desk · CC0
    notes in, seats out. it never fetches, never waits and never looks at a clock: whoever calls it says what time it is.
-   what comes out is the list board() takes: { seat, name, job, staff, done }. */
+   what comes out is the list board() takes: { seat, name, job, staff, done }. an ai that's finished can have a link too. */
 import { check } from "../../public/just-now/rules.js";
-import { FALLBACK, job } from "./jobs.js";
+import { FALLBACK } from "./jobs.js";
+import { made, said, unfit } from "./words.js";
 
 export const ROOM = "#open-office";
 export const LETTERS = 10;
@@ -23,7 +24,7 @@ export function cleanName(raw) {
   if (c.why && c.why !== "name") return { name: "", why: c.why, long: false };
   const name = cut(c.name);
   /* a cut can leave a different word behind, so what's left goes through again */
-  const why = name === c.name ? "" : check("inbox", name).why;
+  const why = (name === c.name ? "" : check("inbox", name).why) || (unfit(c.name) || unfit(name) ? "other" : "");
   return { name: why ? "" : name, why, long: whole.length > LETTERS };
 }
 
@@ -38,11 +39,10 @@ export function move(m) {
   if (!m || m.hidden || m.via || m.parent) return null;
   const at = Date.parse(m.at);
   if (!Number.isFinite(at)) return null;
-  const line = String(m.body ?? "").split("\n")[0].trim();
-  const [, word, rest] = /^(in|done|out)(?:\s+(.+))?$/i.exec(line) || [];
-  const act = word?.toLowerCase();
-  if (!act || (act === "in" && !rest) || (act === "out" && rest)) return null;
-  return { act, job: rest ? job(rest) : "", at, seq: Number(m.seq) || 0, raw: m.from?.name, staff: (m.from?.kind ?? "human") !== "human" };
+  const line = String(m.body ?? "").split("\n")[0].trim(), it = said(line);
+  if (!it) return null;
+  const staff = (m.from?.kind ?? "human") !== "human";
+  return { act: it.move, job: it.job ?? "", at, seq: Number(m.seq) || 0, raw: m.from?.name, staff, link: staff && it.move === "done" ? made(m.body) : "" };
 }
 
 /* the first empty desk, or the one they asked for if it's empty and on a page that's already up */
@@ -76,11 +76,12 @@ export function seats(room, now, hide = HIDE) {
     goHome(m.at);
     const key = who(m.raw, m.staff ? "ai" : "human"), was = inside.get(key);
     if (m.act === "out") { inside.delete(key); continue; }
+    if (m.act === "done" && !m.job && !was) continue; /* somebody only saying they're done, who never sat down */
     const name = clean(m.raw), asked = Number(DESK.exec(name)?.[1] ?? 0);
-    inside.set(key, { seat: was?.seat ?? desk(inside, asked), name, at: m.at, job: m.job || was?.job || FALLBACK, staff: m.staff, done: m.act === "done" });
+    inside.set(key, { seat: was?.seat ?? desk(inside, asked), name, at: m.at, job: m.job || was?.job || FALLBACK, staff: m.staff, done: m.act === "done", link: m.link });
   }
   goHome(now * 1000);
 
-  return [...inside.values()].sort((a, b) => a.seat - b.seat).map(({ seat, name, job, staff, done }) =>
-    ({ seat, name: !name || DESK.test(name) ? deskName(seat) : name, job, staff, done }));
+  return [...inside.values()].sort((a, b) => a.seat - b.seat).map(({ seat, name, job, staff, done, link }) =>
+    ({ seat, name: !name || DESK.test(name) ? deskName(seat) : name, job, staff, done, ...(link ? { link } : {}) }));
 }
