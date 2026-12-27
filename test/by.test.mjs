@@ -38,4 +38,5 @@ test("odd names come out safely, and everybody in a photo has something to be ca
   const p = { ...all.people.find((q) => q.slug === "eloy"), name: '<b>"hi"</b>', words: "a < b & c" }, h = sheet(p, all); assert.doesNotMatch(h, /<b>"hi"/); assert.ok(h.includes("&lt;b&gt;&quot;hi&quot;&lt;/b&gt;") && h.includes("a &lt; b &amp; c"));
   for (const q of all.people) { assert.equal(q.row.filter((r) => r === "owl").length, 1, q.slug); for (const r of q.row) assert.match(called(r), /^(a|an|the|some|somebody's|something|red|jupiter|saturn) ?/); }
   assert.equal(month("2023-05-01"), "May 2023");
+  for (const q of all.people) assert.doesNotMatch(sheet(q, all).replace(/<a [^>]*>/g, ""), /[^.]\.\.(?!\.)["<\s]/, q.slug + " has two full stops in a row");
 });
