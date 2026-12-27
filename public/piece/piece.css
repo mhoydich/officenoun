@@ -49,7 +49,7 @@ input{width:min(100%,380px);min-height:48px;padding:8px 14px;border:2px solid #f
 
 /* somebody's own page */
 @font-face{font-family:"Caveat Brush";src:url(/by/caveat-brush.woff2) format("woff2");font-weight:400;font-display:swap}
-.who h1{font-size:clamp(42px,13vw,76px);line-height:1}
+.who h1{font-size:min(clamp(42px,13vw,76px),calc((100vw - 40px)/(var(--n,8)*.6)));overflow-wrap:break-word;line-height:1}
 .said{margin-top:12px;color:#ffbe3c;font-size:22px;line-height:1.3}
 .who .by{margin-top:12px;font-size:19px}
 .links{display:flex;flex-wrap:wrap;gap:4px 20px;margin-top:8px}
@@ -101,3 +101,5 @@ select{min-height:46px;min-width:0;flex:1 1 auto;max-width:250px;padding:8px 12p
 .words .from{color:#ff9db0}
 .who.who .text{padding-bottom:4px}
 @media(prefers-reduced-motion:reduce){#turn img,.back{transition:none}}
+/* a name never gets split in two on a phone */
+@media(max-width:700px){.who #s{float:none;display:block;margin:0 0 14px}}
