@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
-import { money, price, brief, percent, change, facts, trade, note, since, noteWords, downWords, tidy, fault, pack, unpack, quilt, isKey, ends, OURS, POOL, came, signed, insideThen, moneyIn, curveHas, held, accountsOf, poolsOf, worthOf, amountIn, base58, SOL, USDC, PUMP, namesakes, standing, vaultsOf, holds, addUp, curveOf, paid } from '../public/market/floor/numbers.js';
+import { money, price, brief, percent, change, facts, trade, note, since, noteWords, downWords, tidy, fault, pack, unpack, quilt, isKey, ends, OURS, POOL, came, signed, insideThen, moneyIn, curveHas, held, accountsOf, poolsOf, worthOf, amountIn, base58, SOL, USDC, PUMP, namesakes, standing, vaultsOf, holds, addUp, curveOf, paid, lastOf } from '../public/market/floor/numbers.js';
 const T = JSON.parse(readFileSync(new URL('./floor-trades.json', import.meta.url), 'utf8')), at = (p) => new URL('../public/market/floor/' + p, import.meta.url);
 
 test('dollars read the way a trader reads them', () => {
@@ -147,4 +147,13 @@ test('nobody can be paid more than what is in there', () => {
   assert.equal(paid(95.66, NaN), 95.66, 'nobody has counted it, so the quote is all there is'); assert.equal(paid(null, 7195), null);
   const pair = (quote, n) => ({ dexId: 'pumpswap', baseToken: { address: 'A' }, quoteToken: { address: quote }, liquidity: { base: 1, quote: n }, priceUsd: '1', priceNative: '1' });
   assert.equal(moneyIn([pair('another coin', 81867)], 'A').sure, false, 'traded against another coin, and nothing else'); assert.equal(moneyIn([pair('another coin', 81867), pair(SOL, 3)], 'A').sure, true);
+});
+
+test('what the last hundred of a big sale brings', () => {
+  // FairVenue's own example, from thecolony.ai: selling 100 brings 99, selling 4,900 brings 4,500, and selling 5,000 brings 4,572
+  assert.equal(lastOf(4572, 4500, 99), 72);
+  // two quotes are a moment apart. in a deep pool that can put the last hundred a cent over the first, or a sale of more under a sale of less
+  assert.equal(lastOf(4980.2, 4880.1, 99.9), 99.9); assert.equal(lastOf(10, 12, 5), 0);
+  // no way out for all of it, or nobody would say
+  for (const x of [[null, 4500, 99], [4572, null, 99], [4572, 4500, undefined], [NaN, 1, 1]]) assert.equal(lastOf(...x), null);
 });

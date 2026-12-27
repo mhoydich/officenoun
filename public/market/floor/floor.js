@@ -1,4 +1,4 @@
-import { USDC, SOL, PUMP, CASH, OURS, POOL, OFFICE, isKey, ends, money, held, price, brief, count, percent, change, facts, trade, note, since, noteWords, downWords, tidy, fault, pack, unpack, quilt, came, signed, namesakes, standing, insideThen, moneyIn, curveHas, vaultsOf, holds, addUp, curveOf, paid, accountsOf, poolsOf, worthOf, amountIn, RUDE } from './numbers.js';
+import { USDC, SOL, PUMP, CASH, OURS, POOL, OFFICE, isKey, ends, money, held, price, brief, count, percent, change, facts, trade, note, since, noteWords, downWords, tidy, fault, pack, unpack, quilt, came, signed, namesakes, standing, insideThen, moneyIn, curveHas, vaultsOf, holds, addUp, curveOf, paid, lastOf, accountsOf, poolsOf, worthOf, amountIn, RUDE } from './numbers.js';
 const JUP = 'https://lite-api.jup.ag', RPC = 'https://solana-rpc.publicnode.com';
 const WORDS = JSON.parse(document.getElementById('words').textContent), LANG = WORDS.lang;
 /* in a right-to-left line, a number keeps its dollar sign on the left */
@@ -101,7 +101,7 @@ function sameName(f, still, all = false) {
   const line = el('p', { class: 'same' }, say('looking')), faces = el('div', { class: 'faces', hidden: '' }), box = el('div', {}, line, faces);
   const see = async () => {
     line.querySelector('.all')?.remove(); faces.hidden = false; faces.replaceChildren(el('p', { class: 'soft' }, say('looking'))); const n = await insides([f, ...others].map((x) => x.id)); if (!still()) return;
-    faces.replaceChildren(...[f, ...others].sort((a, b) => (n[b.id] || 0) - (n[a.id] || 0)).map((x) => el('button', { type: 'button', class: x === f && 'here', on: () => look(x.id) }, icon(x.icon, 72), el('b', {}, held(n[x.id])), el('span', {}, ends(x.id)))));
+    faces.replaceChildren(...[f, ...others].sort((a, b) => (n[b.id] || 0) - (n[a.id] || 0)).map((x) => el('button', { type: 'button', class: x === f && 'here', on: () => look(x.id) }, icon(x.icon, 72), el('b', {}, held(n[x.id])), el('span', {}, ends(x.id)))), el('p', { class: 'small rule' }, say('same_rule')));
   };
   let others = []; (async () => {
     const lists = await Promise.all([...new Set([f.symbol, f.name].filter(Boolean))].map((x) => search(encodeURIComponent(x)))), same = namesakes(lists.flat(), f);
@@ -116,14 +116,14 @@ function sameName(f, still, all = false) {
 
 function coin(f, still, named = true) {
   const gets = [100, 1000, 5000].map((d) => ({ d, cell: el('td', { class: 'n' }, '…'), lost: el('td', { class: 'n' }, '') }));
-  const flags = el('li', {}, say('rug_asking'));
+  const flags = el('li', {}, say('rug_asking')), edge = el('p', { class: 'edge', hidden: '' }), asked = el('p', { class: 'small', hidden: '' });
   const share = el('button', { type: 'button', on: async () => { try { await navigator.clipboard.writeText(location.href); share.textContent = say('copied'); } catch { share.textContent = location.href; } } }, say('copy'));
   open(
     el('div', { class: 'who' }, icon(f.icon, 68), el('div', {}, el('h2', {}, f.name), el('p', {}, f.symbol + ' · ' + f.id))),
     named && sameName(f, still),
     /* the one thing somebody holding it wants to know goes first */
     el('div', { class: 'pair first' },
-      el('div', {}, el('h3', {}, say('sold')), el('div', { class: 'scroll', style: 'margin-top:0' }, el('table', {}, el('thead', {}, el('tr', {}, el('th', { scope: 'col' }, say('worth')), el('th', { scope: 'col', class: 'n' }, say('get')), el('th', { scope: 'col', class: 'n' }, say('gone')))), el('tbody', {}, gets.map((g) => el('tr', {}, el('td', {}, '$' + g.d.toLocaleString('en-US')), g.cell, g.lost)))))),
+      el('div', {}, el('h3', {}, say('sold')), el('div', { class: 'scroll', style: 'margin-top:0' }, el('table', {}, el('thead', {}, el('tr', {}, el('th', { scope: 'col' }, say('worth')), el('th', { scope: 'col', class: 'n' }, say('get')), el('th', { scope: 'col', class: 'n' }, say('gone')))), el('tbody', {}, gets.map((g) => el('tr', {}, el('td', {}, '$' + g.d.toLocaleString('en-US')), g.cell, g.lost)))), edge, asked)),
       el('dl', { class: 'facts two' },
       fact(say('paper'), money(f.cap), say('paper_note', { price: price(f.price), change: change(f.day) })),
       fact(say('inside'), held(f.inside), !Number.isFinite(f.part) ? say('inside_unknown') : f.part < 0.0005 ? say('inside_none') : say('inside_note', { percent: percent(f.part) })),
@@ -138,7 +138,10 @@ function coin(f, still, named = true) {
         f.maker === OFFICE && el('li', {}, say(f.id === OURS ? 'ours' : 'ours_too')))),
     talk(f),
     el('div', { class: 'act' }, keeper(f), share, el('a', { href: 'https://dexscreener.com/solana/' + f.id, target: '_blank', rel: 'noopener' }, say('chart')), el('a', { href: 'https://rugcheck.xyz/tokens/' + f.id, target: '_blank', rel: 'noopener' }, say('report'))));
-  (async () => { for (const g of gets) { const got = paid(await selling(f, g.d), f.inside); if (!still()) return; g.cell.textContent = got === null ? say('no_way_out') : money(got); g.lost.textContent = got === null ? '' : percent(Math.max(0, 1 - got / g.d)); if (got !== null && got < g.d * 0.8) g.lost.className = 'n warn'; } })();
+  (async () => { for (const g of gets) { const got = g.got = paid(await selling(f, g.d), f.inside); if (!still()) return; g.cell.textContent = got === null ? say('no_way_out') : money(got); g.lost.textContent = got === null ? '' : percent(Math.max(0, 1 - got / g.d)); if (got !== null && got < g.d * 0.8) g.lost.className = 'n warn'; }
+    const last = lastOf(gets[2].got, gets[2].got === null ? null : await selling(f, 4900), gets[0].got); if (!still()) return;
+    asked.textContent = say('asked', { time: new Date().toLocaleTimeString(LANG, { hour: 'numeric', minute: '2-digit', second: '2-digit' }) }); asked.hidden = last === null;
+    if (last !== null) { edge.textContent = say('edge', { first: money(gets[0].got), last: money(last) }); edge.hidden = false; if (last < 80) edge.classList.add('warn'); } })();
   get('https://api.rugcheck.xyz/v1/tokens/' + f.id + '/report/summary', 2).then((j) => { if (!still()) return; const r = (j.risks || []).map((x) => x.name); flags.textContent = r.length ? say('rug_marks', { list: r.join(', ') }) : say('rug_none'); if (r.length) flags.className = 'warn'; }).catch(() => { if (still()) flags.textContent = say('rug_down'); });
 }
 

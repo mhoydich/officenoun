@@ -59,6 +59,10 @@ export function poolsOf(coins, held) {
 /* somebody selling can't take out more than there is. pump.fun's curve starts out pretending to have thirty SOL, and jupiter will quote you a
    price against that. so a quote for more than what's in there means nobody can pay it */
 export const paid = (quote, inside) => (quote === null || (Number.isFinite(inside) && quote > inside) ? null : quote);
+/* what the last hundred of a big sale brings: the whole sale, less everything but that hundred. an average hides where the money runs out,
+   and this shows it, which was FairVenue's idea. the two quotes are a moment apart, so in a deep pool it can come out a cent over what the
+   first hundred brings, and it never really is. null if there's no way out for all of it */
+export const lastOf = (whole, less, first) => ([whole, less, first].every((n) => typeof n === 'number' && Number.isFinite(n)) ? Math.min(first, Math.max(0, whole - less)) : null);
 /* what that comes to in dollars. if there's SOL in there and nobody's told us what SOL costs, we don't know */
 export const worthOf = (c, rate) => (!c || (c[0] && !(rate.sol > 0)) || (c[2] && !(rate.pump > 0)) ? NaN : (c[0] && c[0] * rate.sol) + c[1] + (c[2] ? c[2] * rate.pump : 0));
 /* the amount in a token account: eight bytes, the small end first */
