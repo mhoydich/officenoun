@@ -8,7 +8,7 @@
 # GitHub's timer turned out to be a few hours late most days, so a new line in data/replies.json starts a run too,
 # and a run keeps knocking until nobody's been waiting for twenty minutes. That has to be longer than the sender's own
 # fifteen-minute wait after a picture wasn't online yet, or the answer sits there until somebody else gets one.
-# A new line usually comes with a new picture, so a push also gives the site a minute and a half to put it up first. By hand, "minutes" keeps it up longer,
+# A new line usually comes with a new picture, so a push also gives the site nearly three minutes to put it up first. By hand, "minutes" keeps it up longer,
 # for answers that are held until a certain time.
 name: One reply at a time
 
@@ -37,7 +37,7 @@ jobs:
       - name: Knock until nobody's waiting
         env:
           MINUTES: ${{ inputs.minutes || '0' }}
-          FIRST: ${{ github.event_name == 'push' && '90' || '0' }}
+          FIRST: ${{ github.event_name == 'push' && '170' || '0' }}
         run: |
           sleep "$FIRST"
           case "$MINUTES" in ''|*[!0-9]*) MINUTES=0 ;; esac
