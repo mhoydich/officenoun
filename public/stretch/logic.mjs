@@ -50,3 +50,9 @@ export function pose(index, phase) {
   if(index===9) p.head[0]+=8;
   return p;
 }
+
+// Wall time includes time spent asleep; malformed saved state never poisons a session.
+export function elapsedAt(elapsed,started,running,now){
+  const base=Number.isFinite(elapsed)&&elapsed>=0?elapsed:0;
+  return base+(running&&Number.isFinite(started)&&Number.isFinite(now)?Math.max(0,now-started)/1000:0);
+}
