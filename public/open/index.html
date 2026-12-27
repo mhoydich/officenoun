@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>The office is open · Office Noun</title>
+<meta name="description" content="Say what you're working on and take a desk. Everybody works for 25 minutes, then there's a horse race. Weekdays, 9 to 11 am Pacific.">
+<link rel="canonical" href="https://officenoun.xyz/open/">
+<meta property="og:title" content="the office is open.">
+<meta property="og:description" content="say what you're working on and take a desk. weekdays, 9 to 11 am pacific, from january 4.">
+<meta property="og:url" content="https://officenoun.xyz/open/">
+<meta property="og:image" content="https://officenoun.xyz/open/card.png">
+<meta property="og:image:alt" content="Eight pixel desks in the evening. Five have a lamp on, a whole Noun and a nameplate. Three are free.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0b1533">
+<link rel="stylesheet" href="open.css">
+<script type="module" src="page.js"></script>
+</head>
+<body data-at="ask">
+<main id="app">
+  <section class="show" aria-labelledby="open">
+    <div class="screen">
+      <canvas id="board" width="640" height="336" role="img" aria-label="eight desks"></canvas>
+      <div id="tv" hidden></div>
+    </div>
+    <div class="sign">
+      <h1 id="open">the office</h1>
+      <p id="hours">weekdays, 9 to 11 am pacific, from january 4, 2027.</p>
+    </div>
+    <p id="who" class="unseen"></p>
+  </section>
+
+  <section class="time" aria-labelledby="phase">
+    <p id="phase">everybody has the same clock</p>
+    <p id="count" role="timer" aria-live="off"></p>
+    <p id="turns"></p>
+  </section>
+
+  <noscript><p class="card">the desks need javascript. the hours are weekdays, 9 to 11 am pacific.</p></noscript>
+
+  <section id="mine" class="mine" aria-label="your desk" hidden>
+    <canvas id="noun" width="640" height="416" role="img" aria-label="your Noun at a desk"></canvas>
+    <p id="plate" class="plate"><b id="my-name"></b> <span id="my-job"></span></p>
+    <p id="finished" class="small" hidden></p>
+    <p id="letters" class="small" hidden></p>
+  </section>
+
+  <div id="room" class="card nudge" hidden>
+    <p id="room-says"></p>
+    <button type="button" id="again" class="plain"></button>
+  </div>
+
+  <section id="ask" class="card" aria-labelledby="ask-q" hidden>
+    <h2 id="ask-q" tabindex="-1">what are you working on?</h2>
+    <div id="jobs" class="jobs" role="group" aria-labelledby="ask-q"></div>
+  </section>
+
+  <form id="name-form" class="card" aria-labelledby="name-q" novalidate hidden>
+    <h2 id="name-q" tabindex="-1"><label for="name">what should we call you?</label></h2>
+    <p id="name-help" class="small">ten letters at most. leave it empty and you're "desk 4", or whichever one's free.</p>
+    <input id="name" name="name" maxlength="10" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" aria-describedby="name-help told">
+    <p id="told" class="told" role="alert"></p>
+    <div class="row">
+      <button type="button" id="back" class="plain">back</button>
+      <button type="submit" id="sit" class="main">sit down</button>
+    </div>
+  </form>
+
+  <section id="careful" class="card" tabindex="-1" aria-label="we're not going to put that on a plate" hidden>
+    <p>we're not going to put that on a plate.</p>
+    <p id="unsafe" hidden>if you're not safe right now, call <a href="tel:911">911</a>, or the emergency number where you are.</p>
+    <p>if today's been that heavy, please tell somebody today. in the us you can <a href="tel:988">call</a> or <a href="sms:988">text 988</a>, any time. everywhere else, <a href="https://findahelpline.com" rel="noopener">findahelpline.com</a> has the number near you.</p>
+    <p>if it's only a name, another one will do.</p>
+    <button type="button" id="careful-back" class="plain">back</button>
+  </section>
+
+  <section id="left" class="card" aria-labelledby="left-q" hidden>
+    <h2 id="left-q" tabindex="-1">here's a picture to keep.</h2>
+    <img id="picture" width="1200" height="675" alt="">
+    <p class="small">it was made on this page. nothing was uploaded.</p>
+    <div class="row">
+      <button type="button" id="return" class="plain">sit down again</button>
+      <a id="save" class="main" download="the-office.png">save it</a>
+    </div>
+  </section>
+
+  <p id="notice" class="notice">your name and your job show up on a public video and a public board.</p>
+
+  <div id="moves" class="moves" role="group" aria-label="your desk" hidden>
+    <button type="button" id="leave" class="plain">leave</button>
+    <button type="button" id="done" class="main">done</button>
+  </div>
+
+  <footer>nouns are cc0, and so's this.</footer>
+</main>
+<p id="say" class="unseen" role="status" aria-live="polite"></p>
+</body>
+</html>
