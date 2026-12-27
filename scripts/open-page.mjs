@@ -13,6 +13,7 @@ export async function copies() {
   const read = (f) => readFile(new URL(f, FROM), "utf8"), out = {};
   out["jobs.js"] = top("open/jobs.js") + await read("jobs.js");
   out["seats.js"] = top("open/seats.js") + (await read("seats.js")).replace('"../../public/just-now/rules.js"', '"../../just-now/rules.js"');
+  out["badge.js"] = top("open/badge.js") + await read("badge.js");
   out["words.js"] = top("open/words.js") + (await read("words.js")).replace('"../../public/just-now/rules.js"', '"../../just-now/rules.js"');
   out["noun.js"] = top("open/noun.js") + (await read("noun.js")).replace('"../desk.js"', '"../cast.js"');
   out["parts.js"] = top("noun-parts.js") + "export default " + JSON.stringify(parts) + ";\n";

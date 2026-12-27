@@ -1,6 +1,8 @@
 /* the open office: two taps and you're at a desk. */
+import * as B from "./copied/badge.js";
 import { JOBS, FALLBACK } from "./copied/jobs.js";
-import { seats, who } from "./copied/seats.js";
+import { HIDE, seats, who } from "./copied/seats.js";
+import * as Me from "./me.js";
 import * as Q from "./rules.js";
 import * as Scene from "./scene.js";
 import { address } from "./show.js";
@@ -8,15 +10,18 @@ import { address } from "./show.js";
 const $ = (id) => document.getElementById(id);
 const KEEP = "officenoun.open"; /* this tab only, so a reload doesn't lose your desk */
 
-/* me: { name, job, done, finished: [jobs], moved } or null. at: ask, name, in, finished, careful, left */
+/* me: { name, job, done, finished: [jobs], moved } or null. at: ask, name, in, finished, socials, careful, left */
 let at = "ask", me = null, job = "", lastName = "", warned = "";
+/* self: whoever this browser knows you as, from me.js, or null. known: everybody who's sat down from it */
+let self = null, known = [], badges = new Map(), via = "", posted = "", busy = false;
 let room = { messages: [], ops: [] }, mine = [], owed = null, sending = Promise.resolve();
 let working = null, playing = null, drawn = "", picture = "", owedShown = false;
 
 const put = (id, s) => { if ($(id).textContent !== s) $(id).textContent = s; };
 const say = (s) => { $("say").textContent = ""; setTimeout(() => { $("say").textContent = s; }, 60); };
 const key = () => (me ? who(me.name) : "");
-const here = () => seats({ messages: [...room.messages, ...mine], ops: room.ops }, Date.now() / 1000);
+const here = () => seats({ messages: [...room.messages, ...mine], ops: room.ops }, Date.now() / 1000, HIDE, badges);
+const isMe = (p) => (self?.address ? p.badge === self.address : !p.staff && !p.badge && who(p.name) === key());
 
 /* ---- a private window may not let us keep anything. that's fine, it only means a reload starts again ---- */
 function keep() {
@@ -38,11 +43,13 @@ function go(next, focus) {
   $("name-form").hidden = next !== "name";
   $("careful").hidden = next !== "careful";
   $("left").hidden = next !== "left";
-  $("mine").hidden = $("moves").hidden = !seated;
+  $("socials").hidden = next !== "socials";
+  $("mine").hidden = $("tell").hidden = $("moves").hidden = !seated;
   $("done").hidden = next !== "in";
   $("notice").hidden = next === "careful" || next === "left";
   $("ask-q").textContent = next === "finished" ? "what's next?" : "what are you working on?";
-  if (seated) desk();
+  hi();
+  if (seated) { desk(); posting(); }
   nudge(); look();
   if (focus) $(focus).focus({ preventScroll: true });
   if (next === "in") scrollTo(0, 0);
@@ -61,12 +68,140 @@ function desk() {
   $("letters").textContent = "the letters on the video only go from a to z, so you're a desk number there.";
 }
 
+/* ---- somebody we know. one tap and they're in ---- */
+function hi() {
+  $("hi").hidden = at !== "ask" || !self;
+  if (!self) return;
+  const now = Date.now(), n = Me.dayNumber(self, now);
+  $("hi-words").textContent = `hi ${self.name}.${n > 1 && !self.days.includes(Me.dayOf(now)) ? ` this'll be your ${Me.nth(n)} day.` : ""}`;
+  $("not-me").textContent = `not ${self.name}?`;
+}
+$("not-me").addEventListener("click", () => {
+  self = known[known.indexOf(self) + 1] ?? null; lastName = "";
+  hi(); say(self ? $("hi-words").textContent : "okay. pick a job, then tell us your name.");
+  $("ask-q").focus({ preventScroll: true });
+});
+
+/* ---- posting it. the buttons only open their app with some words in it, and nothing goes until they send it ---- */
+const NAMES = Object.fromEntries(Me.PLACES), calledOn = (k) => self?.on.find((o) => o.on === k)?.who ?? "";
+let asking = ""; /* the place we're asking about, x or bluesky */
+const doing = () => ({ jobs: at === "finished" ? me.finished : [me.job], done: at === "finished", on: Q.show(Date.now()).on });
+const link = async (k, handle) => Q.postLink(k, doing(), Q.linkTo(self?.name, await B.pass(self?.address, k, handle)));
+async function posting() {
+  const on = self?.on ?? [], sure = on.filter((o) => o.id);
+  $("called").hidden = !asking;
+  $("link-form").hidden = !!asking || !posted;
+  $("to-more").textContent = "more";
+  $("on").hidden = !on.length;
+  $("on").textContent = on.length ? `you're ${Q.listOf(on.map((o) => `${o.who} on ${NAMES[o.on]}`))}.${sure.length ? "" : " only you can see that so far."}` : "";
+  $("add").textContent = on.length ? "change your socials" : "add your socials";
+  $("add").hidden = !self;
+  for (const k of ["x", "bluesky", "threads"]) $(`to-${k}`).href = await link(k, calledOn(k));
+}
+for (const k of B.PLACES) $(`to-${k}`).addEventListener("click", (e) => {
+  /* the first time, we ask what they're called there. an old browser without a badge has nothing to show, so it just posts */
+  if (self?.address && !calledOn(k)) {
+    e.preventDefault();
+    asking = k; posted = "";
+    $("called-q").textContent = `what are you called on ${NAMES[k]}?`; $("called-go").textContent = `open ${NAMES[k]}`;
+    $("called-name").value = ""; $("called-told").textContent = "";
+    link(k, "").then((u) => { $("called-skip").href = $("called-go").href = u; });
+    posting();
+    $("called-name").focus({ preventScroll: true });
+    return $("called").scrollIntoView({ block: "center" });
+  }
+  asking = "";
+  if (self?.address) { posted = k; setTimeout(posting, 600); }
+});
+$("called-name").addEventListener("input", async () => {
+  $("called-told").textContent = ""; $("called-name").removeAttribute("aria-invalid");
+  $("called-go").href = await link(asking, Me.handle($("called-name").value));
+});
+$("called-go").addEventListener("click", (e) => {
+  const h = Me.handle($("called-name").value);
+  if (!h || Q.rude(h)) { e.preventDefault(); $("called-told").textContent = "just the name, like on your profile."; $("called-name").setAttribute("aria-invalid", "true"); return $("called-name").focus(); }
+  self.on = [{ on: asking, who: h, id: "" }, ...self.on.filter((o) => o.on !== asking)].slice(0, Me.MOST);
+  Me.keep(self); posted = asking; asking = "";
+  setTimeout(posting, 600);
+});
+$("called-name").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); $("called-go").click(); } });
+$("called-skip").addEventListener("click", () => { asking = ""; setTimeout(posting, 600); });
+$("to-more").addEventListener("click", async () => {
+  const words = Q.postWords(doing()), url = Q.linkTo(self?.name, "");
+  try {
+    if (navigator.share) return await navigator.share({ text: words, url });
+    await navigator.clipboard.writeText(`${words} ${url}`);
+    $("to-more").textContent = "copied"; say("copied.");
+  } catch { /* they changed their mind */ }
+});
+$("link-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const c = B.post($("link").value), told = (s) => { $("link-told").textContent = s; };
+  if (!c) return told(Q.WHY.link);
+  $("link-go").disabled = true; told("");
+  const j = await looked(c, self.address), you = calledOn(c.on);
+  $("link-go").disabled = false;
+  if (!j.ok) return told(j.why === "no badge" && j.who && you && j.who.toLowerCase() !== you.toLowerCase() ? Q.WHY.other(j.who, you) : Q.WHY[j.why] ?? Q.WHY.busy);
+  self.on = [{ on: j.on, who: j.who, id: j.id }, ...self.on.filter((o) => o.on !== j.on)].slice(0, Me.MOST);
+  Me.keep(self);
+  posted = ""; $("link").value = "";
+  tell(me.done ? "done" : "in", me.name, me.job);
+  posting();
+  say(`that's you. people in the room can find you on ${NAMES[j.on]} now.`);
+  $("add").focus({ preventScroll: true });
+});
+$("link").addEventListener("input", () => { $("link-told").textContent = ""; });
+
+/* ask next door whether a post is really theirs. each one's only asked about once a visit, unless nobody answered */
+const answers = new Map();
+async function looked({ on, who, id }, badge) {
+  const q = new URLSearchParams({ on, who, id, badge }).toString();
+  if (!answers.has(q)) answers.set(q, ask(`${Q.check(location.hostname)}?${q}`, {}, true).catch(() => ({ ok: false, why: "busy" })));
+  const j = await answers.get(q);
+  if (!j.ok) answers.delete(q);
+  return j;
+}
+
+/* ---- where else they are ---- */
+for (const [k, label] of Me.PLACES) {
+  const l = Object.assign(document.createElement("label"), { htmlFor: `on-${k}`, textContent: label });
+  $("places").append(l, Object.assign(document.createElement("input"), { id: `on-${k}`, name: k, autocomplete: "off", autocapitalize: "off", spellcheck: false, maxLength: 120 }));
+}
+const box = (k) => $("places").querySelector(`[name="${k}"]`);
+$("add").addEventListener("click", () => {
+  for (const [k] of Me.PLACES) { box(k).value = self.on.find((o) => o.on === k)?.who ?? ""; box(k).removeAttribute("aria-invalid"); }
+  $("socials-told").textContent = "";
+  $("forget").textContent = `forget ${self.name} here`;
+  go("socials", "socials-q");
+});
+const seat = () => go(me.done ? "finished" : "in", "add");
+$("socials-back").addEventListener("click", seat);
+$("socials").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const on = [];
+  for (const [k, label] of Me.PLACES) {
+    const raw = box(k).value.trim(), h = Me.handle(raw);
+    if (raw && (!h || Q.rude(h))) { box(k).setAttribute("aria-invalid", "true"); $("socials-told").textContent = `that one for ${label} doesn't look right.`; return box(k).focus(); }
+    if (h) on.push({ on: k, who: h, id: self.on.find((o) => o.on === k && o.who === h)?.id ?? "" });
+  }
+  self.on = on; Me.keep(self);
+  seat(); say(on.length ? "kept." : "okay, none.");
+});
+$("places").addEventListener("input", (e) => { e.target.removeAttribute("aria-invalid"); $("socials-told").textContent = ""; });
+$("forget").addEventListener("click", () => {
+  const was = me;
+  tell("out", was.name);
+  Me.forget(self); known = known.filter((p) => p !== self);
+  self = null; me = null; lastName = ""; posted = asking = ""; keep();
+  go("ask", "ask-q"); say("forgotten.");
+});
+
 /* ---- the room ---- */
-async function ask(url, options) {
+async function ask(url, options, anything) {
   const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 9000);
   try {
     const r = await fetch(url, { ...options, signal: stop.signal, credentials: "omit" }), j = await r.json();
-    if (!r.ok || j.ok === false) throw new Error("no");
+    if (!anything && (!r.ok || j.ok === false)) throw new Error("no");
     return j;
   } finally { clearTimeout(timer); }
 }
@@ -74,25 +209,32 @@ async function read() {
   try {
     const j = await ask(`${Q.API}?to=${encodeURIComponent(Q.ROOM)}`);
     if (!Array.isArray(j.messages)) return;
+    const real = await B.proofs(j.messages, Q.ROOM).catch(() => new Map()), ids = new Set(j.messages.map((m) => m.id));
     room = { messages: j.messages, ops: j.ops };
-    const ids = new Set(j.messages.map((m) => m.id));
     mine = mine.filter((m) => !ids.has(m.id) && Date.now() - Date.parse(m.at) < Q.GONE);
+    badges = real; for (const m of mine) if (m.keys) badges.set(m.id, m.from.address);
     look();
   } catch { /* the board keeps the last thing it knew */ }
 }
 /* one move, one note, in the order they happened. our own copy counts until the room has it */
 function tell(act, name, what) {
   const note = Q.note(act, name, what), copy = { ...note, id: `mine-${Date.now()}-${mine.length}`, at: new Date().toISOString() };
+  if (self?.address && self.name === name) {
+    copy.from.address = self.address; copy.keys = self.keys;
+    if (act !== "out") copy.body = [note.body, ...self.on.filter((o) => o.id).slice(0, 2).map(B.claim)].join("\n");
+    badges.set(copy.id, self.address);
+  }
   mine.push(copy);
   owed = copy;
   sending = sending.then(() => send(copy));
   look();
 }
 async function send(copy) {
-  const { to, from, kind, body } = copy;
+  const { to, from, kind } = copy;
   try {
+    const body = copy.keys ? await B.sign(copy.keys, to, from.name, copy.body, Date.now()) : copy.body;
     const j = await ask(Q.API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ to, from, kind, body }), keepalive: true });
-    if (j.message?.id) { copy.id = j.message.id; if (Number.isFinite(Date.parse(j.message.at))) copy.at = j.message.at; }
+    if (j.message?.id) { copy.id = j.message.id; if (copy.keys) badges.set(copy.id, from.address); if (Number.isFinite(Date.parse(j.message.at))) copy.at = j.message.at; }
     if (owed === copy) { owed = null; owedShown = false; }
   } catch { if (owed === copy) owedShown = true; }
   nudge(); look();
@@ -155,7 +297,10 @@ function look() {
   put("open", s.on ? "the office is open" : "the office is closed");
   put("hours", s.on ? `until ${Q.timeOf(s.closes)}, your time.` : `${Q.dayOff(t)} it opens ${Q.whenOf(s.opens, t)}, your time. the desks are here anyway.`.trim());
 
-  const list = here(), my = me && list.find((p) => !p.staff && who(p.name) === key());
+  const list = here(), my = me && list.find(isMe);
+  const sent = via && list.find((p) => p.badge && !p.staff && who(p.name) === via);
+  $("from").hidden = !sent || !!me;
+  if (sent) put("from", `${sent.name}'s at desk ${sent.seat}, and there's room.`);
   /* the page with your desk on it, or the first one */
   const page = Math.floor(((my?.seat ?? 1) - 1) / 8), line = Q.boardLine(list), now = JSON.stringify([page, list]);
   if (now === drawn) return;
@@ -171,6 +316,17 @@ function look() {
     li.append(`${p.name}, an ai, finished ${p.job}: `, a);
     return li;
   }));
+  /* people who've posted from somewhere, once we've seen the post */
+  const entry = (p, c) => {
+    const li = document.createElement("li");
+    li.append(`find ${p.name} on ${c.on}: `, Object.assign(document.createElement("a"), { href: B.page(c), textContent: c.who, target: "_blank", rel: "nofollow ugc noopener" }));
+    return li;
+  };
+  Promise.all(list.flatMap((p) => (p.on ?? []).filter((c) => !Q.rude(c.who)).map(async (c) => ((await looked(c, p.badge)).ok ? entry(p, c) : null)))).then((all) => {
+    if (now !== drawn) return;
+    $("folk").replaceChildren(...all.filter(Boolean));
+    $("folk").hidden = !$("folk").children.length;
+  });
 }
 
 /* ---- the clock ---- */
@@ -193,6 +349,7 @@ for (const j of [...JOBS, FALLBACK]) {
   b.addEventListener("click", () => {
     job = j;
     if (at === "finished") return sit(me.name);
+    if (self) return sit(self.name);
     $("told").textContent = ""; warned = "";
     $("name").value = lastName;
     go("name", "name-q");
@@ -200,7 +357,20 @@ for (const j of [...JOBS, FALLBACK]) {
   $("jobs").append(b);
 }
 
-function sit(name) {
+async function sit(name) {
+  if (busy) return;
+  busy = true;
+  if (/^desk \d+$/.test(name)) self = null; /* no name, so nobody to remember */
+  else {
+    if (self?.name !== name) self = known.find((p) => p.name === name) ?? await Me.start(name);
+    /* somebody we only had a name for gets a badge the first time they sit down */
+    if (!self.address) { const p = await Me.start(name); self.address = p.address; self.keys = p.keys; }
+    const today = Me.dayOf(Date.now());
+    if (!self.days.includes(today)) self.days.push(today);
+    self.last = Date.now(); known = [self, ...known.filter((p) => p !== self)];
+    Me.keep(self);
+  }
+  busy = false;
   me = { name, job, done: false, finished: me?.finished ?? [], moved: Date.now() };
   keep();
   tell("in", name, job);
@@ -235,19 +405,33 @@ $("leave").addEventListener("click", async () => {
   me = null; keep();
   tell("out", was.name);
   const words = `${was.name}. ${was.finished.length ? "finished" : "worked on"} ${Q.listOf(was.finished.length ? was.finished : [was.job])}. ${Q.dateOf(Date.now())}.`;
-  const cv = Scene.keepsake({ name: was.name, job: was.job, finished: was.finished, date: Q.dateOf(Date.now()) });
+  const cv = Scene.keepsake({ name: was.name, job: was.job, finished: was.finished, date: Q.dateOf(Date.now()), on: (self?.on ?? []).map((o) => `${o.who} on ${o.on}`) });
   const blob = await new Promise((r) => cv.toBlob(r, "image/png"));
   if (picture) URL.revokeObjectURL(picture);
   picture = blob ? URL.createObjectURL(blob) : "";
   $("picture").src = $("save").href = picture || cv.toDataURL("image/png");
   $("picture").alt = `${was.name}'s Noun at a desk. ${words}`;
+  file = blob && new File([blob], "the-office.png", { type: "image/png" });
+  const can = !!file && matchMedia("(pointer: coarse)").matches && !!navigator.canShare?.({ files: [file] });
+  $("share").hidden = !can; $("save").hidden = can;
+  shareWords = Q.postWords({ jobs: was.finished.length ? was.finished : [was.job], done: was.finished.length > 0, on: Q.show(Date.now()).on });
   go("left", "left-q");
   say("you've left. there's a picture to keep.");
 });
 $("return").addEventListener("click", () => go("ask", "ask-q"));
+let file = null, shareWords = "";
+$("share").addEventListener("click", () => navigator.share({ files: [file], text: `${shareWords} ${Q.HERE}` }).catch(() => { /* they changed their mind */ }));
 
 /* ---- start ---- */
+/* somebody's post brought them here. what they typed is only ever looked for in the room, never shown. then it comes off the
+   address, so if they pass the page on, it isn't somebody else's link */
+const from = new URLSearchParams(location.search).get("with");
+via = from ? who(from) : "";
+if (location.search) try { history.replaceState(null, "", location.pathname); } catch { /* fine */ }
+known = await Me.everybody();
 me = kept();
+self = (me ? known.find((p) => p.name === me.name) : known[0]) ?? null;
+if (self && via === who(self.name)) via = "";
 go(me ? (me.done ? "finished" : "in") : "ask");
 if (me) lastName = /^desk \d+$/.test(me.name) ? "" : me.name;
 tick();

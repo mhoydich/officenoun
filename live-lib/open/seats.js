@@ -2,6 +2,7 @@
    notes in, seats out. it never fetches, never waits and never looks at a clock: whoever calls it says what time it is.
    what comes out is the list board() takes: { seat, name, job, staff, done }. an ai that's finished can have a link too. */
 import { check } from "../../public/just-now/rules.js";
+import { claims } from "./badge.js";
 import { FALLBACK } from "./jobs.js";
 import { made, said, unfit } from "./words.js";
 
@@ -42,7 +43,7 @@ export function move(m) {
   const line = String(m.body ?? "").split("\n")[0].trim(), it = said(line);
   if (!it) return null;
   const staff = (m.from?.kind ?? "human") !== "human";
-  return { act: it.move, job: it.job ?? "", at, seq: Number(m.seq) || 0, raw: m.from?.name, staff, link: staff && it.move === "done" ? made(m.body) : "" };
+  return { id: m.id, act: it.move, job: it.job ?? "", at, seq: Number(m.seq) || 0, raw: m.from?.name, staff, link: staff && it.move === "done" ? made(m.body) : "", on: claims(m.body) };
 }
 
 /* the first empty desk, or the one they asked for if it's empty and on a page that's already up */
@@ -57,8 +58,10 @@ function desk(inside, asked) {
 
 /* room is what the Loom sends back, or just its list of messages. now is seconds since 1970, the same as board().
    an hour of notes is enough to know who's in. it reads as many as it's handed, because the further back it can see
-   the surer it is that nobody changes desks halfway through a race. */
-export function seats(room, now, hide = HIDE) {
+   the surer it is that nobody changes desks halfway through a race.
+   badges is what proofs() in badge.js says about the same notes. somebody with a badge is that badge, whatever anybody else
+   calls themselves, so typing mike's name can't move mike. without it, a name is all there is to go on. */
+export function seats(room, now, hide = HIDE, badges = null) {
   const messages = Array.isArray(room) ? room : Array.isArray(room?.messages) ? room.messages : [];
   const ops = Array.isArray(room?.ops) ? room.ops : [];
   const down = new Set([...hide, ...ops.filter((o) => o?.op === "hide").map((o) => o.id)]);
@@ -74,14 +77,14 @@ export function seats(room, now, hide = HIDE) {
   const goHome = (t) => { for (const [k, p] of inside) if (t - p.at >= GONE) inside.delete(k); };
   for (const m of moves) {
     goHome(m.at);
-    const key = who(m.raw, m.staff ? "ai" : "human"), was = inside.get(key);
+    const badge = badges?.get(m.id) ?? "", key = badge || who(m.raw, m.staff ? "ai" : "human"), was = inside.get(key);
     if (m.act === "out") { inside.delete(key); continue; }
     if (m.act === "done" && !m.job && !was) continue; /* somebody only saying they're done, who never sat down */
     const name = clean(m.raw), asked = Number(DESK.exec(name)?.[1] ?? 0);
-    inside.set(key, { seat: was?.seat ?? desk(inside, asked), name, at: m.at, job: m.job || was?.job || FALLBACK, staff: m.staff, done: m.act === "done", link: m.link });
+    inside.set(key, { seat: was?.seat ?? desk(inside, asked), name, at: m.at, job: m.job || was?.job || FALLBACK, staff: m.staff, done: m.act === "done", link: m.link, badge, on: badge ? m.on : [] });
   }
   goHome(now * 1000);
 
-  return [...inside.values()].sort((a, b) => a.seat - b.seat).map(({ seat, name, job, staff, done, link }) =>
-    ({ seat, name: !name || DESK.test(name) ? deskName(seat) : name, job, staff, done, ...(link ? { link } : {}) }));
+  return [...inside.values()].sort((a, b) => a.seat - b.seat).map(({ seat, name, job, staff, done, link, badge, on }) =>
+    ({ seat, name: !name || DESK.test(name) ? deskName(seat) : name, job, staff, done, ...(link ? { link } : {}), ...(badge ? { badge } : {}), ...(on.length ? { on } : {}) }));
 }

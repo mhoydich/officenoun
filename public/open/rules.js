@@ -1,9 +1,10 @@
 /* the open office's sums: when it's open, the clock everybody shares, what goes in the room, and the words.
    pure: nothing here touches the page. */
 import { ROOM, GONE, cleanName, deskName } from "./copied/seats.js";
+import { rude } from "./copied/words.js";
 import { API } from "../just-now/rules.js";
 
-export { ROOM, API, GONE, deskName };
+export { ROOM, API, GONE, deskName, rude };
 export const MIN = 60 * 1000;
 export const TZ = "America/Los_Angeles";
 
@@ -92,6 +93,28 @@ export const showsOnVideo = (name) => /[a-z0-9]/i.test(String(name).normalize("N
 
 /* ---- the note that goes in the room, one for each move ---- */
 export const note = (act, name, job = "") => ({ to: ROOM, from: { name, kind: "human" }, kind: "note", body: act === "out" ? "out" : `${act} ${job}` });
+
+/* ---- the post, if they'd like one. it's theirs, so they can change every word before it goes ---- */
+export const HERE = "https://officenoun.xyz/open/";
+const OF = { inbox: "my inbox", taxes: "my taxes", laundry: "my laundry", dishes: "the dishes", homework: "my homework", invoices: "my invoices", code: "some code", writing: "some writing",
+  reading: "some reading", studying: "some studying", cleaning: "some cleaning", packing: "my packing", "thank yous": "my thank yous", "phone call": "a phone call", admin: "some admin" };
+export const postWords = ({ jobs, done, on, us = "Office Noun" }) =>
+  `${done ? "i finished" : "i'm working on"} ${listOf([...new Set(jobs)].slice(-4).map((j) => OF[j] ?? j))} at the ${us} office. ${on ? "there's a horse race on the break." : "there's a desk free."}`;
+/* the link says whose desk to look for, and me= is what the check looks for. see pass() in badge.js */
+export const linkTo = (name, letters) => HERE + (name || letters ? "?" : "") + [name && `with=${encodeURIComponent(name)}`, letters && `me=${letters}`].filter(Boolean).join("&");
+export function postLink(on, p, url) {
+  const e = encodeURIComponent, words = postWords({ ...p, us: on === "x" ? "@officenoun" : "Office Noun" });
+  return on === "x" ? `https://x.com/intent/post?text=${e(words)}&url=${e(url)}` : on === "bluesky" ? `https://bsky.app/intent/compose?text=${e(`${words} ${url}`)}` : `https://www.threads.com/intent/post?text=${e(words)}&url=${e(url)}`;
+}
+/* where the check on a post is. officenoun.xyz is only pages, so it asks next door */
+export const check = (host) => (host === "officenoun.xyz" ? "https://officenoun.pages.dev/open/post" : "/open/post");
+export const WHY = {
+  link: "that isn't a link to a post on x or bluesky. in the app, tap share on your post, then copy link.",
+  "no badge": "that post hasn't got your link in it. it's the one that starts officenoun.xyz/open.",
+  other: (by, you) => `that post's from ${by}, and you told us ${you}. if you're ${by}, change it in your socials and post again.`,
+  gone: "we can't see that post. if your account's private, we can't look.",
+  busy: "they're not answering just now. try again in a minute.",
+};
 
 /* ---- the words ---- */
 export const listOf = (a) => a.length < 2 ? a.join("") : `${a.slice(0, -1).join(", ")} and ${a.at(-1)}`;
