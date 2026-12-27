@@ -21,7 +21,7 @@ export function tide(list, now) { const t = (list ?? []).find((p) => p.time > no
 
 function tick() {
   const now = Date.now();
-  if (art) { const p = art.pieces[slot(now, art.pieces.length).i]; src("walls", "pic", p.set ? `../wall/art/${p.set[0][1]}` : on && p.src && p.kind !== "video" ? `https://assets.objkt.media/file/assets-003/${p.c}/${p.t}/thumb400` : `../wall/art/${p.pic}`); put("walls", "a", p.name); put("walls", "b", p.set ? "a set" : p.by); put("walls", "say", p.line); }
+  if (art) { const p = art.pieces[slot(now, art.pieces.length).i]; src("walls", "pic", `../wall/art/${p.set ? p.set[0][1] : p.pic}`); put("walls", "a", p.name); put("walls", "b", p.set ? "a set" : p.by); put("walls", "say", p.line); }
   src("walls", "guard", `walls/guards/${guard(now)[0]}.png`);
   if (fresh?.length) { const x = fresh[Math.floor(now / 9000) % Math.min(8, fresh.length)]; put("new", "a", x.name); put("new", "b", `${x.who}, ${ago(x.at, now)}`); }
   put("track", "say", C.race(now)); put("stable", "say", C.home(now)); put("train", "say", C.train(now)); put("window", "say", C.coming(now)); put("plant", "say", C.leaves(now));

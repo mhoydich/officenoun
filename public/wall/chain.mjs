@@ -31,6 +31,19 @@ const plain = (s, max) => {
   return chars.length > max ? `${chars.slice(0, max - 1).join("").trimEnd()}…` : chars.join("");
 };
 
+/* objkt's picture server only answers objkt: a page on any other site gets nothing back, though it all looks fine on localhost.
+   so a picture we don't have a copy of comes from where its artist put it, on IPFS, through whichever of these doors is open */
+const DOORS = ["https://ipfs.filebase.io/ipfs/", "https://ipfs.fileship.xyz/", "https://gateway.pinata.cloud/ipfs/"];
+const CIRCLE = "QmNrhZHUaEqxhyLfqoq1mtHSipkWHeT31LNHb1QEbDHgnc"; // the grey circle every old Hic et Nunc token has for a thumbnail
+/** Where its pictures are, best first. */
+export const paths = (...uris) => [...new Set(uris.map((u) => /^ipfs:\/\/([A-Za-z0-9]{40,100})(\/[^?#]*)?(?:[?#].*)?$/.exec(u ?? "")).filter((m) => m && m[1] !== CIRCLE).map((m) => m[1] + encodeURI(m[2] ?? "")))];
+/** Puts the first one that answers in an <img>. It says true when it's there, and false when nobody had it. */
+export const fetchInto = (img, list, wait = 15000) => new Promise((done) => {
+  const all = (list ?? []).flatMap((p) => DOORS.map((d) => d + p)); let i = 0, late;
+  const end = (ok) => { clearTimeout(late); img.onload = img.onerror = null; done(ok); }, next = () => { clearTimeout(late); if (i >= all.length) { end(false); return; } late = setTimeout(next, wait); img.src = all[i++]; };
+  img.onload = () => end(true); img.onerror = next; next();
+});
+
 /** One row from objkt, as a piece, or null if it's ours or it isn't a picture we can name. */
 export function pieceOf(row) {
   const token = row?.token;
@@ -40,10 +53,10 @@ export function pieceOf(row) {
   const makers = token.creators ?? [];
   if (makers.some((m) => OFFICE.includes(m.creator_address))) return null;
   const by = KNOWN[c] ?? makers.map((m) => plain(m.holder?.alias, 60)).filter(Boolean).slice(0, 3).join(" and ");
-  return { c, t, name: plain(token.name, 90) || "untitled", by, at: String(row.last_incremented_at ?? "").slice(0, 10) };
+  return { c, t, name: plain(token.name, 90) || "untitled", by, at: String(row.last_incremented_at ?? "").slice(0, 10), pics: paths(token.display_uri, token.thumbnail_uri) };
 }
 
-const QUERY = `query($w:[String!]!,$after:timestamptz!){token_holder(where:{holder_address:{_in:$w},quantity:{_gt:"0"},last_incremented_at:{_gt:$after}},order_by:{last_incremented_at:desc},limit:500){last_incremented_at token{name fa_contract token_id creators{creator_address holder{alias}}}}}`;
+const QUERY = `query($w:[String!]!,$after:timestamptz!){token_holder(where:{holder_address:{_in:$w},quantity:{_gt:"0"},last_incremented_at:{_gt:$after}},order_by:{last_incremented_at:desc},limit:500){last_incremented_at token{name fa_contract token_id display_uri thumbnail_uri creators{creator_address holder{alias}}}}}`;
 
 async function getJson(fetcher, url, options = {}) {
   const res = await fetcher(url, { ...options, signal: AbortSignal.timeout(12000) });

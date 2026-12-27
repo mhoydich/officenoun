@@ -7,7 +7,6 @@ import { OBJKT, OFFICE, keyOf } from "../public/wall/chain.mjs";
 
 const read = (f) => JSON.parse(readFileSync(new URL(f, import.meta.url), "utf8"));
 const OUT = new URL("../public/live/walls/art.json", import.meta.url);
-const CDN = "https://assets.objkt.media/file/assets-003/";
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
 export async function ask(query, variables = {}, tries = 4) {
@@ -24,7 +23,6 @@ export async function ask(query, variables = {}, tries = 4) {
   }
 }
 
-const cid = (uri) => (/^ipfs:\/\/([A-Za-z0-9]{40,100})$/.exec(uri ?? "") ?? [])[1];
 const chunk = (list, n) => Array.from({ length: Math.ceil(list.length / n) }, (_, i) => list.slice(i * n, i * n + n));
 const flat = (s) => String(s ?? "").replace(/\s+/g, " ").trim();
 export const handle = (url) => (/^https?:\/\/(?:www\.)?(?:x|twitter)\.com\/([A-Za-z0-9_]{1,15})\/?(?:\?.*)?$/.exec(url ?? "") ?? [])[1];
@@ -32,12 +30,11 @@ const leave = new Set(read("../data/guards-book.json").leave_out ?? []);
 const fine = (t) => t && t.timestamp && t.flag === "none" && !t.content_rating && /^KT1/.test(t.fa_contract ?? "") && flat(t.name);
 const brief = (t) => ({ c: t.fa_contract, t: String(t.token_id), name: [...flat(t.name)].slice(0, 70).join(""), at: t.timestamp.slice(0, 10) });
 
-/** How a piece goes on the wall: moving if it moves, and always whole. objkt's 1,200-pixel copy keeps the shape and the movement. */
+const copy = (c, t) => `${c.slice(3, 11)}-${t.slice(0, 16)}`.toLowerCase();
+/** How a piece goes on the wall: moving if it moves, and always whole. scripts/walls-pictures.py makes the copy this points at. */
 export function showing(row) {
-  const key = `${row.fa_contract}/${row.token_id}`, mime = row.mime ?? "";
-  if (mime.startsWith("video/")) return { kind: "video", src: `${CDN}${cid(row.artifact_uri)}/artifact` };
-  const alive = /directory|html|svg|gltf|pdf/.test(mime);
-  return { kind: mime === "image/gif" ? "gif" : alive ? "play" : "img", src: `${CDN}${key}/social` };
+  const mime = row.mime ?? "", film = mime.startsWith("video/"), moves = film || mime === "image/gif";
+  return { kind: film ? "video" : moves ? "gif" : /directory|html|svg|gltf|pdf/.test(mime) ? "play" : "img", src: `big/${copy(row.fa_contract, String(row.token_id))}.${moves ? "mp4" : "webp"}` };
 }
 
 /** Same people, several wallets. Somebody's X handle is what says so. */
@@ -138,7 +135,6 @@ async function main() {
       const said = [r.description, ...r.creators.map((c) => c.holder?.description)].map(flat);
       if (note.words && !said.some((s) => s.includes(flat(note.words)))) throw new Error(`${p.name}: they never wrote "${note.words}"`);
     } else Object.assign(one, { kind: "img", who: [] });
-    if (note.still) Object.assign(one, { kind: "img", src: undefined, moves: 1 }); // too heavy to send to a phone
     if (note.line) one.line = note.line;
     if (note.words) one.words = note.words;
     const more = (maker?.more ?? []).map((m) => /assets-003\/(KT1[^/]+)\/(\d+)\//.exec(m.pic)?.slice(1).concat([...flat(m.name)].slice(0, 60).join(""))).filter((m) => m && !leave.has(`${m[0]}/${m[1]}`) && `${m[0]}/${m[1]}` !== keyOf(p));
