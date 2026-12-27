@@ -213,4 +213,6 @@ export default [
   { at: "00:36", reel: 123, on: "2026-12-27" }, /* everything we've made: the coins, the places, the tools. office noun first. all day */
   { at: "01:06", reel: 124, on: "2026-12-27" }, /* the same show, with the price and the trades written on as they happen */
   ...turns("01:36", 224, [124, 125], "2026-12-27"), /* and the street with five doors, every other trip */
+  /* monday to wednesday: everything we've made by day, the art hour by night. the coin and other people's pictures never share an hour */
+  ...["2026-12-28", "2026-12-29", "2026-12-30"].flatMap((on) => [...turns("06:00", 140, [124, 125], on), { at: "20:00", reel: 9, on }]),
 ];
