@@ -27,3 +27,7 @@ test("the pieces of the street with no panel on them go out as they are", async 
   const b = await readFile(new URL("../public/live/r125/000.bin", import.meta.url)); assert.equal(b.readUInt32LE(0), 0);
   const c = await readFile(new URL("../public/live/r125/020.bin", import.meta.url)); assert.ok(c.readUInt32LE(0) > 1000);
 });
+test("nothing half done is left lying about for the next visitor", async () => {
+  const src = await readFile(new URL("../live-lib/floor.js", import.meta.url), "utf8") + await readFile(new URL("../live-lib/floor/state.js", import.meta.url), "utf8");
+  assert.doesNotMatch(src, /\|\|=/); assert.match(src, /\(kit = \{ L/); assert.ok(src.includes("replace(/[^ -~]/g"));
+});

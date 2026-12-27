@@ -13,19 +13,20 @@ export const schedule = [...both("00:00", 240), { at: "00:00", reel: 123, on: "2
 const cors = { "access-control-allow-origin": "*" }, unit = reels[123]; /* every reel has the same seg and n */
 export const list = () => new Response(playlist(Date.now() / 1000, unit).replaceAll("\ns/", "\nfloor/"), { headers: { "content-type": "application/vnd.apple.mpegurl", "cache-control": "public, max-age=1, s-maxage=1", ...cors } });
 
-let kit = null, seen = null; /* the letters and the blank panels, and the last thing we knew. kept for as long as this copy runs */
+let kit = null, seen = null; /* the letters and the blank panels, and the last thing we knew. kept for as long as this copy runs. only finished things are kept here: on cloudflare one visitor's request can't wait for another's, and a promise left out for the next one never comes back */
 const file = async (env, url, name, v = LIVE[0]) => { const r = await env.ASSETS.fetch(new URL("/live/r" + v + "/" + name, url)); if (!r.ok) throw new Error(name); return r.arrayBuffer(); };
 /* one finished piece with the numbers put on. the clock on the panel is the moment the piece is for */
 export async function written(body, spots, tools, state, when, piece) {
   const page = piece % 6 < 4 ? [numbers, tools.a] : [sold, tools.b]; return put(body, spots, [0, 3].map((s) => page[0](page[1], tools.L, state, when + s)));
 }
+const within = (ms, p) => { let t; return Promise.race([p, new Promise((_, no) => { t = setTimeout(() => no(new Error("too slow")), ms); })]).finally(() => clearTimeout(t)); };
 export async function live(env, url, body, name, when, piece, v) {
   try {
-    const [spots, tools, state] = await Promise.all([
+    const [spots, tools, state] = await within(6000, Promise.all([
       file(env, url, name + ".bin", v),
-      kit ||= Promise.all(["glyphs.bin", "a.yuv", "b.yuv"].map((f) => file(env, url, f))).then(([g, a, b]) => ({ L: letters(g), a: new Uint8Array(a), b: new Uint8Array(b) })).catch((e) => { kit = null; throw e; }),
-      seen && Date.now() - seen.t < 5000 ? seen.s : look().then((s) => { seen = { t: Date.now(), s }; return s; }).catch((e) => { if (seen && Date.now() - seen.t < 600000) return seen.s; throw e; }),
-    ]);
+      kit || Promise.all(["glyphs.bin", "a.yuv", "b.yuv"].map((f) => file(env, url, f))).then(([g, a, b]) => (kit = { L: letters(g), a: new Uint8Array(a), b: new Uint8Array(b) })),
+      seen && Date.now() - seen.t < 5000 ? seen.s : within(4500, look()).then((s) => { seen = { t: Date.now(), s }; return s; }).catch((e) => { if (seen && Date.now() - seen.t < 600000) return seen.s; throw e; }),
+    ]));
     if (!new DataView(spots).getUint32(0, true)) return { body, ok: true }; /* a piece with no panel on it */
     return { body: await written(body, spots, tools, state, when, piece), ok: true };
   } catch (e) { return { body, ok: false, why: String(e.message || e).slice(0, 80) }; } /* the piece already has the last film's numbers on it, so it still plays */
@@ -38,6 +39,6 @@ export async function piece({ request, env, params, waitUntil }) {
   const src = await env.ASSETS.fetch(new URL("/live/r" + v + "/" + name + ".ts", request.url));
   if (!src.ok) return new Response("missing piece", { status: 502, headers: { ...cors, "cache-control": "no-store" } });
   let got = { body: new Uint8Array(await src.arrayBuffer()), ok: true }; if (LIVE.includes(v)) got = await live(env, request.url, got.body, name, START + seq * unit.seg, p.piece, v);
-  const out = new Response(shift(got.body, p.ticks, 1, { cc: on.cc }), { headers: { ...cors, "content-type": "video/mp2t", "cache-control": got.ok ? "public, max-age=3600, immutable" : "public, max-age=5", "x-numbers": got.ok ? "live" : "from the film: " + got.why } });
+  const out = new Response(shift(got.body, p.ticks, 1, { cc: on.cc }), { headers: { ...cors, "content-type": "video/mp2t", "cache-control": got.ok ? "public, max-age=3600, immutable" : "public, max-age=5", "x-numbers": got.ok ? "live" : "from the film: " + got.why.replace(/[^ -~]/g, " ") } });
   if (got.ok) waitUntil(cache.put(key, out.clone())); return out;
 }
