@@ -23,6 +23,8 @@ export const price = (n) => (!Number.isFinite(n) ? '—' : n >= 1 || n === 0 ? m
 /* for a column of them: $1.05M, $940K, $47.1K, $7,446 */
 export const brief = (n) => (Number.isFinite(n) && n >= 1e4 && n < 999500 ? '$' + (n >= 1e5 ? Math.round(n / 1000) : (n / 1000).toFixed(1)) + 'K' : money(n));
 const trim = (x) => (x >= 100 ? x.toFixed(0) : x >= 10 ? x.toFixed(1) : x.toFixed(2));
+/* money that's in something, to the cent. under half a cent is nothing */
+export const held = (n) => (n >= 0 && n < 1 ? (n < 0.005 ? '$0' : '$' + n.toFixed(2)) : money(n));
 export const count = (n) => (Number.isFinite(n) ? Math.round(n).toLocaleString('en-US') : '—');
 export function percent(x) { if (!Number.isFinite(x)) return '—'; const p = x * 100; return p === 0 ? '0%' : p < 0.1 ? 'under 0.1%' : p < 10 ? p.toFixed(1).replace(/\.0$/, '') + '%' : Math.round(p) + '%'; }
 export function change(p) { if (!Number.isFinite(p)) return '—'; const a = Math.abs(p); return (p > 0.004 ? '+' : p < -0.004 ? '−' : '') + (a >= 100 ? a.toFixed(0) : a >= 10 ? a.toFixed(1) : a.toFixed(2)) + '%'; }
@@ -39,7 +41,7 @@ export function moneyIn(pairs, coin) {
   for (const p of Array.isArray(pairs) ? pairs : []) {
     const base = p.baseToken?.address === coin; if (!base && p.quoteToken?.address !== coin) continue;
     const other = base ? p.quoteToken?.address : p.baseToken?.address, n = base ? p.liquidity?.quote : p.liquidity?.base, rate = other === PUMP ? (base ? p.priceUsd / p.priceNative : Number(p.priceUsd)) : 1;
-    if (p.dexId === 'pumpfun' && other === SOL) { curve = p.pairAddress; continue; }
+    if (p.dexId === 'pumpfun' && (other === SOL || CASH.has(other))) { curve = p.pairAddress; continue; }
     if (!isMoney(other)) { if (Number.isFinite(n)) sure = true; continue; }
     /* a pool with money in it that nobody's counted. if people are trading there, we can't say what the coin has */
     if (!Number.isFinite(n) || !(rate > 0)) { if ((p.txns?.h24?.buys || 0) + (p.txns?.h24?.sells || 0) > 0) blind = true; continue; }
@@ -58,11 +60,42 @@ export function poolsOf(coins, held) {
 export const worthOf = (c, rate) => (!c || (c[0] && !(rate.sol > 0)) || (c[2] && !(rate.pump > 0)) ? NaN : (c[0] && c[0] * rate.sol) + c[1] + (c[2] ? c[2] * rate.pump : 0));
 /* the amount in a token account: eight bytes, the small end first */
 export const amountIn = (data) => Number(new DataView(Uint8Array.from(atob(data), (c) => c.charCodeAt(0)).buffer).getBigUint64(0, true));
-/* the SOL people have really put into a pump.fun curve, out of the curve's own account. null if that isn't what this is */
-export function curveSol(data) {
-  let b; try { b = Uint8Array.from(atob(data), (c) => c.charCodeAt(0)); } catch { return null; }
-  if (b.length < 49 || [23, 183, 248, 55, 96, 216, 172, 96].some((x, i) => b[i] !== x)) return null;
-  return b[48] ? 0 : Number(new DataView(b.buffer).getBigUint64(32, true)) / 1e9;
+const bytes = (data) => { try { return Uint8Array.from(atob(data), (c) => c.charCodeAt(0)); } catch { return new Uint8Array(0); } };
+/* what people have really put into a pump.fun curve, out of the curve's own account. most are paid into in SOL, and some in dollars: the curve
+   says which. null if that isn't what this is */
+export function curveHas(data) {
+  const b = bytes(data); if (b.length < 49 || [23, 183, 248, 55, 96, 216, 172, 96].some((x, i) => b[i] !== x)) return null;
+  const paid = b.length >= 115 && b.subarray(83, 115).some(Boolean) ? base58(b.subarray(83, 115)) : SOL;
+  return { mint: paid, amount: b[48] ? 0 : Number(new DataView(b.buffer).getBigUint64(32, true)) };
+}
+
+/* a pool nobody lists, because there's next to nothing in it, can still say what it has. this gives the two accounts it keeps its coins in,
+   out of the pool's own account, or null for a kind we can't read. where they are is written down by whoever made the pool program: pump.fun,
+   meteora (three kinds), raydium (three) and orca. the accounts say themselves which coin they hold, so a wrong guess can't turn into a number */
+const SPOTS = { pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA: [139, 171], cpamdpZCGKUy5JxQXB4dcpGPiikHawvSWAd6mEn1sGG: [232, 264], dbcij3LWUppWqq96dh6gJWwBifmcGfLSB5D4DuSMaqN: [168, 200], LBUZKhRxPF3XUpBCjp4YzTKgLccjZhTSDM9YuVaPwxo: [152, 184], '675kPX9MHTjS2zt1qfr1NYHuzeLXfQM9H24wFSUt1Mp8': [336, 368], CPMMoo8L3F4NbTegBCKVNunggL7H1ZpdTHKxQB5qKP1C: [72, 104], CAMMCzo5YL8w4VFF8KVHrK22GGUsp5VTaW7grrKgrWqK: [137, 169], whirLbMiicVdio4qvUfM5KAg6Ct8VwpYzGff3uctyCc: [133, 213] };
+export function vaultsOf(owner, data) { const at = SPOTS[owner], b = bytes(data); return at && b.length >= at[1] + 32 ? at.map((i) => base58(b.subarray(i, i + 32))) : null; }
+/* the first 72 bytes of a token account: which coin it's for, whose it is, and how much is in it */
+export function holds(data) { const b = bytes(data); return b.length < 72 ? null : { mint: base58(b.subarray(0, 32)), amount: Number(new DataView(b.buffer).getBigUint64(64, true)) }; }
+/* the money in one coin's pools, once all of that's been read: two accounts for a pool, or one amount for a curve. null if there's one in
+   there we couldn't read, or one we can't put a price on, or nothing at all */
+export function addUp(coin, pools) {
+  let sol = 0, usd = 0; if (!pools.length) return null;
+  for (const p of pools) {
+    const two = Array.isArray(p) ? p : [p]; if (two.some((x) => !x || x.mint === PUMP) || (two.length === 2 && !two.some((x) => x.mint === coin)) || (two.length === 1 && !isMoney(p.mint))) return null;
+    for (const x of two) { if (x.mint === SOL) sol += x.amount / 1e9; else if (CASH.has(x.mint)) usd += x.amount / 1e6; }
+  }
+  return { sol, usd };
+}
+/* where pump.fun keeps a coin's curve. nobody has to tell us: solana works the address out from the coin's own, and so can we. it's a
+   fingerprint of the two of them, and the first one that couldn't be somebody's key */
+const PRIME = 2n ** 255n - 19n, TWIST = 37095705934669439343138083508754565189542113879843219016388785533085940283555n;
+const small = (n) => ((n % PRIME) + PRIME) % PRIME; function raise(n, by) { let out = 1n; for (n = small(n); by; by >>= 1n) { if (by & 1n) out = small(out * n); n = small(n * n); } return out; }
+const couldBeAKey = (b) => { let y = 0n; for (let i = 31; i >= 0; i--) y = y * 256n + BigInt(i === 31 ? b[i] & 127 : b[i]); const yy = small(y * y); return raise((yy - 1n) * (TWIST * yy + 1n), (PRIME - 1n) / 2n) <= 1n; };
+const unbase58 = (s) => { let n = 0n; for (const c of s) n = n * 58n + BigInt(LETTERS.indexOf(c)); return Uint8Array.from({ length: 32 }, (_, i) => Number((n >> BigInt(8 * (31 - i))) & 255n)); };
+export async function curveOf(coin) {
+  const word = (t) => [...new TextEncoder().encode(t)];
+  for (let bump = 255; bump >= 0; bump--) { const b = new Uint8Array(await crypto.subtle.digest('SHA-256', Uint8Array.from([...word('bonding-curve'), ...unbase58(coin), bump, ...unbase58('6EF8rrecthR5Dkzon8Nwu78hRvfCKubJ14M5uBEwF6P'), ...word('ProgramDerivedAddress')]))); if (!couldBeAKey(b)) return base58(b); }
+  return null;
 }
 
 /* what jupiter says about one coin, boiled down to what a trader would ask. the money in it comes from moneyIn, and until somebody's counted it we don't know */
