@@ -18,3 +18,7 @@
 /clubs/*
   Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src https://pointcast.xyz; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
   Referrer-Policy: no-referrer
+
+# the same site at its build address. search engines keep the real one
+https://officenoun.pages.dev/*
+  X-Robots-Tag: noindex
