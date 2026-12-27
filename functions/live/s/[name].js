@@ -12,7 +12,7 @@ export async function onRequest({ request, env, params, waitUntil }) {
   const cache = caches.default, key = new Request(new URL("/live/s/v" + v + "/" + seq + "-" + Object.values(on.cc).map((n) => n & 15).join(".") + ".ts", request.url)), hit = await cache.match(key); if (hit) return hit;
   const src = await env.ASSETS.fetch(new URL("/live/r" + v + "/" + String(p.piece).padStart(3, "0") + ".ts", request.url));
   if (!src.ok) return new Response("missing piece", { status: 502, headers: { "access-control-allow-origin": "*", "cache-control": "no-store" } });
-  let got = { body: new Uint8Array(await src.arrayBuffer()), ok: true }; if (v === LIVE) got = await live(env, request.url, got.body, String(p.piece).padStart(3, "0"), START + seq * reel.seg, p.piece); /* the show with the real price on it */
+  let got = { body: new Uint8Array(await src.arrayBuffer()), ok: true }; if (LIVE.includes(v)) got = await live(env, request.url, got.body, String(p.piece).padStart(3, "0"), START + seq * reel.seg, p.piece, v); /* the show with the real price on it */
   const body = shift(got.body, p.ticks, 1, { cc: on.cc }), out = new Response(body, { headers: { "content-type": "video/mp2t", "cache-control": got.ok ? "public, max-age=3600, immutable" : "public, max-age=5", "access-control-allow-origin": "*" } });
   if (got.ok) waitUntil(cache.put(key, out.clone())); return out;
 }
