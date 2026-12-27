@@ -1,0 +1,218 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import vm from "node:vm";
+import { readFile } from "node:fs/promises";
+import "../public/office-traits.js";
+import "../public/office-noun.js";
+
+const read = (rel) => readFile(new URL("../" + rel, import.meta.url), "utf8");
+
+async function loadPresence() {
+  const ctx = vm.createContext({ module: { exports: {} } });
+  vm.runInContext(await read("public/presence/office-presence.js"), ctx);
+  return ctx.module.exports;
+}
+
+function fakeWindow(host, search = "", pathname = "/market/floor/") {
+  const store = new Map();
+  let id = 0;
+  const w = {
+    t: 0,
+    jobs: [],
+    socks: [],
+    visHandler: null,
+    now: () => w.t,
+    location: { hostname: host, search, pathname },
+    sessionStorage: {
+      getItem: (k) => (store.has(k) ? store.get(k) : null),
+      setItem: (k, v) => { store.set(k, String(v)); }
+    },
+    document: {
+      hidden: false,
+      addEventListener: (ev, fn) => { if (ev === "visibilitychange") w.visHandler = fn; },
+      removeEventListener: (ev) => { if (ev === "visibilitychange") w.visHandler = null; }
+    }
+  };
+  w.setTimeout = (fn, ms) => { w.jobs.push({ id: ++id, at: w.t + ms, fn }); return id; };
+  w.setInterval = (fn, ms) => { w.jobs.push({ id: ++id, at: w.t + ms, fn, every: ms }); return id; };
+  w.clearTimeout = w.clearInterval = (x) => { w.jobs = w.jobs.filter((j) => j.id !== x); };
+  w.run = async (ms) => {
+    const end = w.t + ms;
+    for (;;) {
+      const next = w.jobs.filter((j) => j.at <= end).sort((a, b) => a.at - b.at)[0];
+      if (!next) break;
+      w.t = next.at;
+      if (next.every) next.at += next.every;
+      else w.clearTimeout(next.id);
+      next.fn();
+      await null;
+    }
+    w.t = end;
+    await null;
+  };
+  w.WebSocket = class {
+    constructor(url) {
+      this.url = url;
+      this.sent = [];
+      this.closed = false;
+      w.socks.push(this);
+    }
+    send(s) { this.sent.push(JSON.parse(s)); }
+    close() { this.closed = true; }
+  };
+  return w;
+}
+
+test("presence: parses valid PresenceRoom broadcasts and rejects untrusted/malformed data", async () => {
+  const P = await loadPresence();
+  const payload = JSON.stringify({
+    humans: 3,
+    agents: 1,
+    sessions: [
+      { nounId: 42, kind: "human", currentPath: "/market/floor/", country: "US" },
+      { nounId: 7, kind: "agent", currentPath: "/bots/", country: "JP" },
+      { nounId: 99999, kind: "evil", currentPath: "javascript:alert(1)", country: "<img" },
+      null
+    ],
+    waves: [
+      { fromNoun: 7, toNoun: 42, emoji: "<script>", at: 1700000000000 },
+      { fromNoun: 0, toNoun: 42, emoji: "👋", at: 1700000000000 }
+    ]
+  });
+  const parsed = P.parseBroadcast(payload, 42);
+  assert.equal(parsed.humans, 3);
+  assert.equal(parsed.agents, 1);
+  assert.equal(parsed.total, 4);
+  assert.equal(parsed.sessions.length, 3);
+  assert.equal(parsed.sessions[0].currentPath, "/market/floor/");
+  assert.equal(parsed.sessions[1].kind, "agent");
+  // Malicious fields are clamped/sanitized
+  assert.equal(parsed.sessions[2].nounId, 1);
+  assert.equal(parsed.sessions[2].kind, "human");
+  assert.equal(parsed.sessions[2].currentPath, "/");
+  assert.equal(parsed.sessions[2].country, "");
+  // Waves only emit fixed safe wave emoji
+  assert.equal(parsed.waves.length, 1);
+  assert.equal(parsed.waves[0].emoji, "👋");
+
+  for (const bad of ["", "{", "null", "[]", "7", undefined, null, "x".repeat(200001)]) {
+    assert.equal(P.parseBroadcast(bad, 1), null);
+  }
+});
+
+test("presence: avatar mapping uses canon SVGs and OfficeNoun generator when loaded", async () => {
+  const P = await loadPresence();
+  assert.equal(P.avatarSrc(1, "", null, false), "/nouns/calendar.svg");
+  assert.equal(P.avatarSrc(4, "./public", null, false), "./public/nouns/coffee.svg");
+  assert.equal(P.avatarSrc(14, "", null, false), "/nouns/coffee.svg");
+  const gen = P.avatarSrc(42, ".", globalThis.OfficeNoun, true);
+  assert.ok(gen.startsWith("data:image/svg+xml,"), "expected generated data URI for day > 10 when traits loaded");
+  assert.equal(P.avatarLabel(14), "coffee #14");
+});
+
+test("presence: roster ordering keeps you first and formats count lines cleanly", async () => {
+  const P = await loadPresence();
+  const roster = P.orderRoster([
+    { nounId: 7, kind: "agent", currentPath: "/bots/", country: "" },
+    { nounId: 42, kind: "human", currentPath: "/", country: "US" },
+    { nounId: 12, kind: "human", currentPath: "/wire/", country: "GB" }
+  ], 42, "/market/floor/");
+  assert.equal(roster.length, 3);
+  assert.equal(roster[0].isYou, true);
+  assert.equal(roster[0].nounId, 42);
+  assert.equal(roster[0].country, "US");
+  assert.equal(roster[1].nounId, 7);
+  assert.equal(roster[2].nounId, 12);
+  assert.equal(P.countLine(1, 0, 1), "1 in the office");
+  assert.equal(P.countLine(3, 0, 3), "3 in the office");
+  assert.equal(P.countLine(2, 1, 3), "2 in the office · 1 bot");
+  assert.equal(P.countLine(2, 2, 4), "2 in the office · 2 bots");
+});
+
+test("presence: connects on officenoun.xyz, identifies, waves with rate limit, hibernates and reconnects", async () => {
+  const P = await loadPresence();
+  const w = fakeWindow("officenoun.xyz", "", "/market/floor/");
+  const states = [];
+  const pending = P.connect({ nounId: 14, state: (s) => states.push(s) }, w);
+  const sock = w.socks[0];
+  assert.ok(sock.url.startsWith(P.ROOM_URL + "&sid="));
+  assert.equal(P.ROOM_URL, "wss://pointcast.xyz/api/room?url=%2Fofficenoun%2Ffloor");
+  assert.match(new URL(sock.url).searchParams.get("sid"), /^[0-9a-z]{16}$/);
+
+  sock.onopen();
+  const api = await pending;
+  assert.ok(api);
+  assert.deepEqual(sock.sent[0], {
+    type: "identify",
+    nounId: 14,
+    kind: "human",
+    currentPath: "/market/floor/",
+    where: "officenoun"
+  });
+
+  // Incoming state
+  sock.onmessage({ data: JSON.stringify({ humans: 2, agents: 0, sessions: [{ nounId: 14, kind: "human", currentPath: "/market/floor/" }, { nounId: 3, kind: "human", currentPath: "/" }], waves: [] }) });
+  assert.equal(states.length, 1);
+  assert.equal(states[0].total, 2);
+
+  // Wave rate limit (2.5s)
+  assert.equal(api.wave(3), true);
+  assert.equal(api.wave(3), false);
+  assert.deepEqual(sock.sent[1], { type: "wave", toNoun: 3, emoji: "👋" });
+  await w.run(2600);
+  assert.equal(api.wave(3), true);
+
+  // Switch noun re-identifies
+  assert.equal(api.setNounId(99), true);
+  assert.equal(sock.sent.at(-1).type, "identify");
+  assert.equal(sock.sent.at(-1).nounId, 99);
+
+  // Keepalive ping at 30s
+  await w.run(30000);
+  assert.ok(sock.sent.some((m) => m.type === "ping"));
+
+  // Hibernation after 60s hidden, reconnect on visible
+  w.document.hidden = true;
+  w.visHandler();
+  await w.run(61000);
+  assert.equal(sock.closed, true);
+  w.document.hidden = false;
+  w.visHandler();
+  assert.equal(w.socks.length, 2);
+
+  api.close();
+  assert.equal(w.jobs.length, 0);
+});
+
+test("presence: refuses non-allowlisted hosts and fails quietly when unreachable", async () => {
+  const P = await loadPresence();
+  for (const [host, search, expected] of [
+    ["officenoun.xyz", "", true],
+    ["www.officenoun.xyz", "", true],
+    ["preview.officenoun.pages.dev", "", true],
+    ["localhost", "", false],
+    ["localhost", "?presence=live", true],
+    ["example.com", "", false],
+    ["officenoun.xyz.evil.com", "", false]
+  ]) {
+    assert.equal(P.allowedHost({ location: { hostname: host, search } }), expected, host + search);
+  }
+
+  const dead = fakeWindow("officenoun.xyz");
+  const p = P.connect({}, dead);
+  await dead.run(9000);
+  assert.equal(await p, null);
+  assert.equal(dead.jobs.length, 0);
+});
+
+test("presence: static security invariants and template wiring", async () => {
+  const js = await read("public/presence/office-presence.js");
+  const css = await read("public/presence/office-presence.css");
+  const tpl = await read("src/index.template.html");
+  assert.doesNotMatch(js, /innerHTML|insertAdjacentHTML|document\.write|localStorage|eval\(/);
+  const hosts = [...new Set([...js.matchAll(/wss?:\/\/([^/"'\s]+)/g)].map((m) => m[1]))];
+  assert.deepEqual(hosts, ["pointcast.xyz"]);
+  assert.match(css, /\.on-presence__desk/);
+  assert.match(tpl, /presence\/office-presence\.css/);
+  assert.match(tpl, /presence\/office-presence\.js/);
+});

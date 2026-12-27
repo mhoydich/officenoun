@@ -1,0 +1,326 @@
+/* Office Noun live presence dock — CC0.
+   Floating bottom desk bar showing who is in the office right now as little Office Noun avatars.
+   All rules are scoped under .on-presence so they never clash with page styles or .ou kit pages. */
+
+.on-presence {
+  position: fixed;
+  right: 0.9rem;
+  bottom: 0.9rem;
+  z-index: 900;
+  max-width: calc(100vw - 1.8rem);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  font-size: 0.75rem;
+  line-height: 1.35;
+  color: #17171b;
+  pointer-events: auto;
+}
+
+.on-presence[hidden] {
+  display: none;
+}
+
+.on-presence__card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 0.5rem 0.65rem 0.45rem;
+  background: #f7f3e9;
+  border: 2px solid #17171b;
+  box-shadow: 4px 4px 0 rgba(23, 23, 27, 0.85);
+}
+
+.on-presence__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+
+.on-presence__status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+
+.on-presence__dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: #1f8a4c;
+  box-shadow: 0 0 0 2px rgba(31, 138, 76, 0.22);
+  flex: none;
+}
+
+.on-presence__whisper {
+  color: #575965;
+  font-weight: 400;
+  font-size: 0.68rem;
+  max-width: 14rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.on-presence__tuck {
+  appearance: none;
+  border: 1px solid rgba(23, 23, 27, 0.28);
+  background: transparent;
+  color: #575965;
+  font: inherit;
+  font-size: 0.72rem;
+  line-height: 1;
+  padding: 0.16rem 0.36rem;
+  cursor: pointer;
+}
+
+.on-presence__tuck:hover,
+.on-presence__tuck:focus-visible {
+  color: #17171b;
+  border-color: #17171b;
+  outline: 2px solid #e9265c;
+  outline-offset: 2px;
+}
+
+.on-presence__floor {
+  position: relative;
+  padding-bottom: 0.48rem;
+}
+
+.on-presence__desk {
+  position: absolute;
+  left: -0.15rem;
+  right: -0.15rem;
+  bottom: 0;
+  height: 0.38rem;
+  background: #b5663f;
+  border-bottom: 0.16rem solid #7e3e29;
+  pointer-events: none;
+}
+
+.on-presence__roster {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: flex-end;
+  gap: 0.28rem;
+  margin: 0;
+  padding: 0 0.1rem;
+  list-style: none;
+  overflow-x: auto;
+  max-width: min(26rem, calc(100vw - 3.4rem));
+  scrollbar-width: none;
+}
+
+.on-presence__roster::-webkit-scrollbar {
+  display: none;
+}
+
+.on-presence__peer {
+  position: relative;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.on-presence__btn {
+  position: relative;
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.1rem;
+  height: 2.1rem;
+  padding: 0;
+  border: 1.5px solid #17171b;
+  background: #d5d7e1;
+  cursor: pointer;
+  transition: transform 120ms ease;
+  animation: on-presence-bob 3.2s ease-in-out infinite;
+}
+
+.on-presence__peer:nth-child(2n) .on-presence__btn {
+  animation-delay: -0.9s;
+}
+
+.on-presence__peer:nth-child(3n) .on-presence__btn {
+  animation-delay: -1.8s;
+}
+
+.on-presence__btn--you {
+  border-color: #e9265c;
+  box-shadow: 0 0 0 1px #e9265c;
+}
+
+.on-presence__btn--agent {
+  border-style: dashed;
+}
+
+.on-presence__btn:hover,
+.on-presence__btn:focus-visible {
+  transform: translateY(-3px);
+  outline: 2px solid #e9265c;
+  outline-offset: 2px;
+}
+
+.on-presence__img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+.on-presence__tag {
+  position: absolute;
+  top: -0.46rem;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0.04rem 0.24rem;
+  background: #17171b;
+  color: #f7f3e9;
+  font-size: 0.54rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: lowercase;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.on-presence__tag--you {
+  background: #e9265c;
+}
+
+.on-presence__wave {
+  position: absolute;
+  top: -1.25rem;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0.08rem 0.28rem;
+  background: #f7f3e9;
+  border: 1.5px solid #17171b;
+  font-size: 0.72rem;
+  line-height: 1;
+  pointer-events: none;
+  animation: on-presence-wave 1.8s ease-out forwards;
+}
+
+.on-presence__more {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 2.1rem;
+  padding: 0 0.4rem;
+  border: 1.5px dashed rgba(23, 23, 27, 0.45);
+  background: rgba(213, 215, 225, 0.7);
+  color: #17171b;
+  font-size: 0.68rem;
+  font-weight: 700;
+}
+
+.on-presence__pill {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.42rem 0.65rem;
+  background: #f7f3e9;
+  color: #17171b;
+  border: 2px solid #17171b;
+  box-shadow: 3px 3px 0 rgba(23, 23, 27, 0.85);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.on-presence__pill:hover,
+.on-presence__pill:focus-visible {
+  outline: 2px solid #e9265c;
+  outline-offset: 2px;
+}
+
+@keyframes on-presence-bob {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-2px);
+  }
+}
+
+@keyframes on-presence-wave {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 4px) scale(0.85);
+  }
+  15% {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1.05);
+  }
+  80% {
+    opacity: 1;
+    transform: translate(-50%, -4px) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -10px) scale(0.95);
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  .on-presence__card,
+  .on-presence__pill,
+  .on-presence__wave {
+    background: #1d1e24;
+    color: #f2efe7;
+    border-color: #f2efe7;
+    box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.65);
+  }
+  .on-presence__whisper,
+  .on-presence__tuck {
+    color: #b4b7c5;
+  }
+  .on-presence__tuck {
+    border-color: rgba(242, 239, 231, 0.3);
+  }
+  .on-presence__tuck:hover,
+  .on-presence__tuck:focus-visible {
+    color: #f2efe7;
+    border-color: #f2efe7;
+  }
+  .on-presence__btn {
+    border-color: #f2efe7;
+  }
+  .on-presence__more {
+    color: #f2efe7;
+    border-color: rgba(242, 239, 231, 0.45);
+    background: rgba(213, 215, 225, 0.14);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .on-presence__btn,
+  .on-presence__wave {
+    animation: none;
+    transition: none;
+  }
+}
+
+@media (max-width: 520px) {
+  .on-presence {
+    right: 0.55rem;
+    bottom: 0.55rem;
+    max-width: calc(100vw - 1.1rem);
+  }
+  .on-presence__card {
+    padding: 0.42rem 0.52rem 0.38rem;
+  }
+  .on-presence__btn {
+    width: 1.85rem;
+    height: 1.85rem;
+  }
+}
