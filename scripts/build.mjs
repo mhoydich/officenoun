@@ -21,7 +21,7 @@ import { buildCabinet } from "./cabinet.mjs";
 import { buildAgree } from "./agree.mjs";
 import { buildStitch } from "./stitch.mjs";
 import { buildEverywhere } from "./everywhere.mjs";
-import { buildLanguages } from "./languages.mjs";
+import { buildLanguages, frontDoor } from "./languages.mjs";
 import { buildLinkedin } from "./linkedin-page.mjs";
 import { renderSwing } from "./swing.mjs";
 import { buildDirectory } from "./directory.mjs";
@@ -238,6 +238,7 @@ try {
 }
 const NAV_DOT = '\n      <span aria-hidden="true">·</span>\n      ';
 const navExtra = dashboardTemplate === null ? "" : `${NAV_DOT}<a href="../dashboard/index.html">dashboard</a>`;
+const languages = await frontDoor(root);
 const renderPage = (assetPrefix, kitHref, todayHref, orgHref, daoHref, dashboardHref, badgeHref, deskHref) =>
   template
     .replaceAll("{{DAO_HREF}}", daoHref)
@@ -260,6 +261,8 @@ const renderPage = (assetPrefix, kitHref, todayHref, orgHref, daoHref, dashboard
     .replaceAll("{{SITE_URL}}", escapeHtml(config.siteUrl))
     .replaceAll("{{REPO_URL}}", escapeHtml(config.repoUrl))
     .replaceAll("{{X_URL}}", escapeHtml(config.xUrl))
+    .replaceAll("{{LANGUAGE_HEAD}}", languages.head)
+    .replaceAll("{{LANGUAGE_LIST}}", languages.list)
     .replaceAll("{{SNAPSHOT}}", () => snapshotJson)
     .replaceAll("{{DAYBOOK}}", daybook);
 
@@ -557,7 +560,7 @@ await buildAgree(distDir);
 await buildStitch(distDir);
 await buildDirectory(root, distDir);
 await buildLinkedin(root, distDir, config.siteUrl);
-await buildDiscovery(distDir, config.siteUrl, JSON.parse(await readFile(path.join(root, "data", "search.json"), "utf8")).pages);
+await buildDiscovery(distDir, config.siteUrl, JSON.parse(await readFile(path.join(root, "data", "search.json"), "utf8")).pages, languages.all);
 
 console.log(`Day ${today}: ${noun.description}.`);
 console.log(`Built ${files.length} daybook ${files.length === 1 ? "entry" : "entries"} into index.html and dist/index.html`);

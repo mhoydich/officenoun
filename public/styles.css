@@ -624,6 +624,8 @@ footer {
   .portrait {
     width: min(84vw, 360px);
   }
+
+  .your-language { top: 0.15rem; }
 }
 
 @media print {
@@ -636,6 +638,39 @@ footer {
     background: white;
   }
 }
+
+/* languages */
+.office { position: relative; }
+.your-language {
+  position: absolute;
+  z-index: 2;
+  top: 0.9rem;
+  right: 1.1rem;
+  padding: 0.45rem 0.2rem;
+  color: var(--muted-ink);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+.what-it-is {
+  max-width: 30rem;
+  margin: 1rem 0 0;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  text-align: center;
+}
+.in-languages { padding: 2.2rem 1.25rem 0.6rem; background: var(--paper); }
+.in-languages ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1.1rem;
+  justify-content: center;
+  max-width: 46rem;
+  margin: 0 auto;
+  padding: 0;
+  list-style: none;
+}
+.in-languages a, .in-languages li[aria-current] { display: inline-block; padding: 0.4rem 0; font-size: 0.95rem; }
+.in-languages li[aria-current] { font-weight: 700; }
 
 /* org chart */
 .org-head {

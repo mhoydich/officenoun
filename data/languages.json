@@ -9,7 +9,7 @@
    "zone": "Asia/Singapore",
    "font": "\"PingFang SC\",\"Noto Sans SC\",\"Noto Sans CJK SC\",\"Microsoft YaHei\"",
    "picture": {
-    "file": "zh",
+    "file": "zh.jpg",
     "credit": "韩干《照夜白图》，约 750 年。藏于纽约大都会艺术博物馆。",
     "wall": "#7c2f2a",
     "floor": "#3a211c",
@@ -17,7 +17,9 @@
     "ink": "#fff2dc",
     "soft": "#f0cdb4",
     "w": 1300,
-    "h": 976
+    "h": 976,
+    "kind": "framed",
+    "foot": "#fff2dc"
    },
    "noun": {
     "parts": [
@@ -53,7 +55,7 @@
    "zone": "Asia/Taipei",
    "font": "\"PingFang TC\",\"Noto Sans TC\",\"Noto Sans CJK TC\",\"Microsoft JhengHei\"",
    "picture": {
-    "file": "zh-hant",
+    "file": "zh-hant.jpg",
     "credit": "馬遠《月下賞梅圖》，十三世紀初。藏於紐約大都會藝術博物館。",
     "wall": "#2f4a52",
     "floor": "#1b2529",
@@ -61,7 +63,9 @@
     "ink": "#fdf3df",
     "soft": "#c5d6d3",
     "w": 1300,
-    "h": 1215
+    "h": 1215,
+    "kind": "framed",
+    "foot": "#fdf3df"
    },
    "noun": {
     "parts": [
@@ -83,6 +87,629 @@
      "PRC"
     ],
     "note": "幣和交易大廳不對中國內地開放。其他房間都可以進。"
+   }
+  },
+  {
+   "code": "ja",
+   "name": "日本語",
+   "lang": "ja",
+   "city": "東京",
+   "zone": "Asia/Tokyo",
+   "font": "\"Hiragino Sans\",\"Noto Sans JP\",\"Noto Sans CJK JP\",\"Yu Gothic\"",
+   "picture": {
+    "file": "ja.jpg",
+    "kind": "framed",
+    "credit": "葛飾北斎「冨嶽三十六景　駿州江尻」、1830〜32年頃。メトロポリタン美術館（ニューヨーク）所蔵。",
+    "wall": "#24496c",
+    "floor": "#142a40",
+    "skirt": "#dcbd8e",
+    "ink": "#fff3df",
+    "soft": "#c9d9e4",
+    "w": 1300,
+    "h": 907,
+    "foot": "#fff3df"
+   },
+   "noun": {
+    "parts": [
+     "index-card",
+     "red",
+     "square-black"
+    ],
+    "w": 264,
+    "h": 300
+   },
+   "official": {
+    "text": "暗号資産は、日本円やドルなどのように国がその価値を保証している「法定通貨」ではありません。暗号資産は、価格が変動することがあります。暗号資産の価格が急落し、損をする可能性があります。",
+    "from": "金融庁・消費者庁・警察庁、2021年4月7日"
+   }
+  },
+  {
+   "code": "ko",
+   "name": "한국어",
+   "lang": "ko",
+   "city": "서울",
+   "zone": "Asia/Seoul",
+   "font": "\"Apple SD Gothic Neo\",\"Noto Sans KR\",\"Noto Sans CJK KR\",\"Malgun Gothic\"",
+   "picture": {
+    "file": "ko.jpg",
+    "kind": "framed",
+    "credit": "이택균, 책가도, 1800년대 후반. 클리블랜드 미술관 소장.",
+    "wall": "#96402f",
+    "floor": "#3d1b16",
+    "skirt": "#dcb478",
+    "ink": "#fff2dc",
+    "soft": "#f2cdb6",
+    "w": 1300,
+    "h": 732,
+    "foot": "#fff2dc"
+   },
+   "noun": {
+    "parts": [
+     "dictionary",
+     "teal",
+     "square-black"
+    ],
+    "w": 264,
+    "h": 324
+   }
+  },
+  {
+   "code": "vi",
+   "name": "Tiếng Việt",
+   "lang": "vi",
+   "city": "TP. Hồ Chí Minh",
+   "zone": "Asia/Ho_Chi_Minh",
+   "picture": {
+    "file": "vi.webp",
+    "kind": "standing",
+    "credit": "Tượng voi, Trà Kiệu, nửa đầu thế kỷ 10. Bảo tàng Nghệ thuật Cleveland.",
+    "wall": "#2c6a4e",
+    "floor": "#173729",
+    "skirt": "#e2c47d",
+    "ink": "#fdf4de",
+    "soft": "#c5dfcf",
+    "w": 1005,
+    "h": 1000,
+    "foot": "#fdf4de"
+   },
+   "noun": {
+    "parts": [
+     "peanut",
+     "red",
+     "square-black"
+    ],
+    "w": 264,
+    "h": 336
+   },
+   "face": {
+    "name": "Be Vietnam Pro",
+    "css": "/languages/vi.css"
+   }
+  },
+  {
+   "code": "th",
+   "name": "ไทย",
+   "lang": "th",
+   "city": "กรุงเทพฯ",
+   "zone": "Asia/Bangkok",
+   "font": "\"Sukhumvit Set\",\"Noto Sans Thai\",\"Leelawadee UI\"",
+   "picture": {
+    "file": "th.webp",
+    "kind": "standing",
+    "credit": "โถเบญจรงค์พร้อมฝา คริสต์ศตวรรษที่ 19 สถาบันศิลปะแห่งชิคาโก",
+    "wall": "#1d4d5e",
+    "floor": "#102b35",
+    "skirt": "#e7b55f",
+    "ink": "#fff3da",
+    "soft": "#bfd8dd",
+    "w": 865,
+    "h": 1000,
+    "foot": "#fff3da"
+   },
+   "noun": {
+    "parts": [
+     "mug",
+     "orange",
+     "square-black"
+    ],
+    "w": 300,
+    "h": 348
+   }
+  },
+  {
+   "code": "id",
+   "name": "Bahasa Indonesia",
+   "lang": "id",
+   "city": "Jakarta",
+   "zone": "Asia/Jakarta",
+   "picture": {
+    "file": "id.jpg",
+    "kind": "pinned",
+    "credit": "Sarung batik, pesisir utara Jawa, pertengahan abad ke-19. Museum Seni Cleveland.",
+    "wall": "#d2954a",
+    "floor": "#4d2b17",
+    "skirt": "#f5e2ba",
+    "ink": "#26140a",
+    "soft": "#54341a",
+    "w": 1300,
+    "h": 713,
+    "foot": "#f5e2ba"
+   },
+   "noun": {
+    "parts": [
+     "flower",
+     "blue-sky",
+     "square-black"
+    ],
+    "w": 264,
+    "h": 348
+   }
+  },
+  {
+   "code": "ms",
+   "name": "Bahasa Melayu",
+   "lang": "ms",
+   "city": "Kuala Lumpur",
+   "zone": "Asia/Kuala_Lumpur",
+   "picture": {
+    "file": "ms.webp",
+    "kind": "pinned",
+    "credit": "Plat hujung bantal, Malaysia, abad ke-19. Muzium Seni Cleveland.",
+    "wall": "#5d3150",
+    "floor": "#2d1727",
+    "skirt": "#d8b9c8",
+    "ink": "#fdeef0",
+    "soft": "#e2c3d2",
+    "w": 1100,
+    "h": 477,
+    "foot": "#fdeef0"
+   },
+   "noun": {
+    "parts": [
+     "pillow",
+     "purple",
+     "square-black"
+    ],
+    "w": 216,
+    "h": 348
+   }
+  },
+  {
+   "code": "fil",
+   "name": "Filipino",
+   "lang": "fil",
+   "city": "Maynila",
+   "zone": "Asia/Manila",
+   "picture": {
+    "file": "fil.jpg",
+    "kind": "framed",
+    "credit": "Blusang piña, ika-19 siglo. Art Institute of Chicago.",
+    "wall": "#2a69a0",
+    "floor": "#153852",
+    "skirt": "#f3d168",
+    "ink": "#fff6e0",
+    "soft": "#c8dcec",
+    "w": 524,
+    "h": 587,
+    "foot": "#fff6e0"
+   },
+   "noun": {
+    "parts": [
+     "pineapple",
+     "red",
+     "square-black"
+    ],
+    "w": 216,
+    "h": 348
+   }
+  },
+  {
+   "code": "hi",
+   "name": "हिन्दी",
+   "lang": "hi",
+   "city": "दिल्ली",
+   "zone": "Asia/Kolkata",
+   "font": "\"Kohinoor Devanagari\",\"Noto Sans Devanagari\",\"Nirmala UI\"",
+   "picture": {
+    "file": "hi.jpg",
+    "kind": "framed",
+    "credit": "किसी कलाकार या विद्वान का चित्र, भारत, 17वीं सदी। आर्ट इंस्टीट्यूट ऑफ़ शिकागो।",
+    "wall": "#1f5c4a",
+    "floor": "#11342a",
+    "skirt": "#e5b867",
+    "ink": "#fff3da",
+    "soft": "#bfdccf",
+    "w": 843,
+    "h": 1172,
+    "foot": "#fff3da"
+   },
+   "noun": {
+    "parts": [
+     "pencil-tip",
+     "red",
+     "square-black"
+    ],
+    "w": 192,
+    "h": 348
+   }
+  },
+  {
+   "code": "bn",
+   "name": "বাংলা",
+   "lang": "bn",
+   "city": "ঢাকা",
+   "zone": "Asia/Dhaka",
+   "font": "\"Kohinoor Bangla\",\"Noto Sans Bengali\",\"Nirmala UI\"",
+   "picture": {
+    "file": "bn.jpg",
+    "kind": "framed",
+    "credit": "হুঁকো হাতে বাবু, কালীঘাটের পট, আনুমানিক ১৮৯০। ক্লিভল্যান্ড মিউজিয়াম অব আর্ট।",
+    "wall": "#2c4076",
+    "floor": "#17234a",
+    "skirt": "#ebb84f",
+    "ink": "#fff4dc",
+    "soft": "#c6d1ec",
+    "w": 760,
+    "h": 1300,
+    "foot": "#fff4dc"
+   },
+   "noun": {
+    "parts": [
+     "mirror",
+     "orange",
+     "square-black"
+    ],
+    "w": 240,
+    "h": 336
+   }
+  },
+  {
+   "code": "ar",
+   "name": "العربية",
+   "lang": "ar",
+   "rtl": true,
+   "city": "دبي",
+   "zone": "Asia/Dubai",
+   "font": "\"SF Arabic\",\"Geeza Pro\",\"Noto Sans Arabic\",\"Segoe UI\"",
+   "picture": {
+    "file": "ar.jpg",
+    "kind": "framed",
+    "credit": "«تحضير الدواء من العسل»، صفحة من ترجمة عربية لكتاب ديسقوريدس، العراق، 1224م. متحف المتروبوليتان، نيويورك.",
+    "wall": "#105a5e",
+    "floor": "#093236",
+    "skirt": "#e2b55e",
+    "ink": "#fff4dc",
+    "soft": "#b9dbdb",
+    "w": 940,
+    "h": 1300,
+    "foot": "#fff4dc"
+   },
+   "noun": {
+    "parts": [
+     "mixer",
+     "red",
+     "square-black"
+    ],
+    "w": 240,
+    "h": 360
+   }
+  },
+  {
+   "code": "tr",
+   "name": "Türkçe",
+   "lang": "tr",
+   "city": "İstanbul",
+   "zone": "Europe/Istanbul",
+   "picture": {
+    "file": "tr.jpg",
+    "kind": "framed",
+    "credit": "Kanuni Sultan Süleyman’ın tuğrası, 1555–60 dolayları. Metropolitan Sanat Müzesi, New York.",
+    "wall": "#a5352f",
+    "floor": "#481715",
+    "skirt": "#e9c480",
+    "ink": "#fff3de",
+    "soft": "#f3cbbd",
+    "w": 1300,
+    "h": 1049,
+    "foot": "#fff3de"
+   },
+   "noun": {
+    "parts": [
+     "paintbrush",
+     "blue-sky",
+     "square-black"
+    ],
+    "w": 312,
+    "h": 276
+   }
+  },
+  {
+   "code": "ru",
+   "name": "Русский",
+   "lang": "ru",
+   "city": "Алматы",
+   "zone": "Asia/Almaty",
+   "picture": {
+    "file": "ru.webp",
+    "kind": "standing",
+    "credit": "Табакерка, фабрика Лукутиных, XIX век. Художественный музей Кливленда.",
+    "wall": "#d5e1e8",
+    "floor": "#8ba3b3",
+    "skirt": "#ffffff",
+    "ink": "#17293b",
+    "soft": "#465d70",
+    "w": 1100,
+    "h": 508,
+    "foot": "#17293b"
+   },
+   "noun": {
+    "parts": [
+     "snowman",
+     "red",
+     "square-black"
+    ],
+    "w": 276,
+    "h": 360
+   }
+  },
+  {
+   "code": "uk",
+   "name": "Українська",
+   "lang": "uk",
+   "city": "Київ",
+   "zone": "Europe/Kiev",
+   "picture": {
+    "file": "uk.jpg",
+    "kind": "framed",
+    "credit": "Архип Куїнджі, «Червоний захід сонця», 1905–1908. Музей Метрополітен, Нью-Йорк.",
+    "wall": "#22335a",
+    "floor": "#131d36",
+    "skirt": "#f2ab43",
+    "ink": "#fff3dc",
+    "soft": "#c3cfe8",
+    "w": 1300,
+    "h": 932,
+    "foot": "#fff3dc"
+   },
+   "noun": {
+    "parts": [
+     "sunset",
+     "blue-sky",
+     "square-black"
+    ],
+    "w": 312,
+    "h": 348
+   }
+  },
+  {
+   "code": "pl",
+   "name": "Polski",
+   "lang": "pl",
+   "city": "Warszawa",
+   "zone": "Europe/Warsaw",
+   "picture": {
+    "file": "pl.webp",
+    "kind": "pinned",
+    "credit": "Pas słucki, Leon Madżarski, 1767–1780. Metropolitan Museum of Art, Nowy Jork.",
+    "wall": "#23493b",
+    "floor": "#11281f",
+    "skirt": "#e3ba60",
+    "ink": "#fdf4de",
+    "soft": "#c3dace",
+    "w": 659,
+    "h": 1000,
+    "foot": "#fdf4de"
+   },
+   "noun": {
+    "parts": [
+     "pickle",
+     "red",
+     "square-black"
+    ],
+    "w": 264,
+    "h": 348
+   },
+   "official": {
+    "text": "Niniejszy materiał marketingowy dotyczący kryptoaktywa nie został poddany przeglądowi ani nie został zatwierdzony przez żaden właściwy organ w żadnym państwie członkowskim Unii Europejskiej. Wyłączną odpowiedzialność za treść niniejszego materiału marketingowego dotyczącego kryptoaktywa ponosi oferujący kryptoaktywo.",
+    "from": "Rozporządzenie (UE) 2023/1114, art. 7"
+   }
+  },
+  {
+   "code": "de",
+   "name": "Deutsch",
+   "lang": "de",
+   "city": "Berlin",
+   "zone": "Europe/Berlin",
+   "picture": {
+    "file": "de.jpg",
+    "kind": "framed",
+    "credit": "Caspar David Friedrich, Zwei Männer in Betrachtung des Mondes, um 1825–30. Metropolitan Museum of Art, New York.",
+    "wall": "#41345a",
+    "floor": "#211935",
+    "skirt": "#ccac80",
+    "ink": "#fbf0e2",
+    "soft": "#d3c8e4",
+    "w": 1300,
+    "h": 1039,
+    "foot": "#fbf0e2"
+   },
+   "noun": {
+    "parts": [
+     "owl",
+     "green",
+     "square-black"
+    ],
+    "w": 228,
+    "h": 360
+   },
+   "official": {
+    "text": "Diese Kryptowert-Marketingmitteilung wurde von keiner zuständigen Behörde eines Mitgliedstaats der Europäischen Union geprüft oder genehmigt. Der Anbieter des Kryptowerts trägt die alleinige Verantwortung für den Inhalt dieser Kryptowert-Marketingmitteilung.",
+    "from": "Verordnung (EU) 2023/1114, Artikel 7"
+   }
+  },
+  {
+   "code": "nl",
+   "name": "Nederlands",
+   "lang": "nl",
+   "city": "Amsterdam",
+   "zone": "Europe/Amsterdam",
+   "picture": {
+    "file": "nl.jpg",
+    "kind": "framed",
+    "credit": "Johannes Vermeer, Slapend meisje, ca. 1656–57. Metropolitan Museum of Art, New York.",
+    "wall": "#285381",
+    "floor": "#142e4b",
+    "skirt": "#eadfc7",
+    "ink": "#fdf5e4",
+    "soft": "#c6d7ea",
+    "w": 1137,
+    "h": 1300,
+    "foot": "#fdf5e4"
+   },
+   "noun": {
+    "parts": [
+     "coffeebean",
+     "orange",
+     "square-black"
+    ],
+    "w": 216,
+    "h": 324
+   },
+   "official": {
+    "text": "Deze reclame-uiting voor cryptoactiva is niet getoetst of goedgekeurd door een bevoegde autoriteit in een lidstaat van de Europese Unie. De aanbieder van het cryptoactivum is als enige verantwoordelijk voor de inhoud van deze reclame-uiting.",
+    "from": "Verordening (EU) 2023/1114, artikel 7"
+   }
+  },
+  {
+   "code": "fr",
+   "name": "Français",
+   "lang": "fr",
+   "city": "Paris",
+   "zone": "Europe/Paris",
+   "picture": {
+    "file": "fr.jpg",
+    "kind": "framed",
+    "credit": "Gustave Caillebotte, Rue de Paris, temps de pluie, 1877. Art Institute of Chicago.",
+    "wall": "#5d2839",
+    "floor": "#2c111a",
+    "skirt": "#cbb69d",
+    "ink": "#fbeee6",
+    "soft": "#e4c3c8",
+    "w": 1300,
+    "h": 1009,
+    "foot": "#fbeee6"
+   },
+   "noun": {
+    "parts": [
+     "cloud",
+     "blue-sky",
+     "square-black"
+    ],
+    "w": 288,
+    "h": 336
+   },
+   "official": {
+    "text": "La présente communication commerciale n’a été ni examinée ni approuvée par une autorité compétente d’un État membre de l’Union européenne. L’offreur du crypto-actif est seul responsable du contenu de la présente communication commerciale.",
+    "from": "Règlement (UE) 2023/1114, article 7"
+   }
+  },
+  {
+   "code": "es",
+   "name": "Español",
+   "lang": "es",
+   "city": "Ciudad de México",
+   "zone": "America/Mexico_City",
+   "picture": {
+    "file": "es.jpg",
+    "kind": "framed",
+    "credit": "José Guadalupe Posada, calaveras en bicicleta, hacia 1891. Metropolitan Museum of Art, Nueva York.",
+    "wall": "#c84f27",
+    "floor": "#561d11",
+    "skirt": "#f7d67f",
+    "ink": "#fff4df",
+    "soft": "#ffd9c2",
+    "w": 1300,
+    "h": 767,
+    "foot": "#fff4df"
+   },
+   "noun": {
+    "parts": [
+     "skeleton-hat",
+     "teal",
+     "square-black"
+    ],
+    "w": 216,
+    "h": 324
+   },
+   "official": {
+    "text": "Esta comunicación publicitaria de criptoactivos no ha sido revisada ni aprobada por ninguna autoridad competente de ningún Estado miembro de la Unión Europea. El oferente del criptoactivo es el único responsable del contenido de esta comunicación publicitaria de criptoactivos.",
+    "from": "Reglamento (UE) 2023/1114, artículo 7"
+   }
+  },
+  {
+   "code": "pt",
+   "name": "Português",
+   "lang": "pt-BR",
+   "city": "São Paulo",
+   "zone": "America/Sao_Paulo",
+   "picture": {
+    "file": "pt.jpg",
+    "kind": "framed",
+    "credit": "Marc Ferrez, Paquetá, Rio de Janeiro, por volta de 1890. Cleveland Museum of Art.",
+    "wall": "#116c53",
+    "floor": "#083a2d",
+    "skirt": "#f3cc52",
+    "ink": "#fff6dd",
+    "soft": "#b9ddcf",
+    "w": 1300,
+    "h": 641,
+    "foot": "#fff6dd"
+   },
+   "noun": {
+    "parts": [
+     "island",
+     "gold",
+     "square-black"
+    ],
+    "w": 252,
+    "h": 360
+   },
+   "official": {
+    "text": "Esta comunicação comercial não foi revista nem aprovada por nenhuma autoridade competente de nenhum Estado-Membro da União Europeia. O conteúdo desta comunicação comercial é da exclusiva responsabilidade do oferente do criptoativo.",
+    "from": "Regulamento (UE) 2023/1114, artigo 7.º"
+   }
+  },
+  {
+   "code": "it",
+   "name": "Italiano",
+   "lang": "it",
+   "city": "Roma",
+   "zone": "Europe/Rome",
+   "picture": {
+    "file": "it.jpg",
+    "kind": "framed",
+    "credit": "Francesco di Giorgio Martini, Studiolo del Palazzo Ducale di Gubbio, 1478–82 circa. Metropolitan Museum of Art, New York.",
+    "wall": "#4c5b35",
+    "floor": "#28311b",
+    "skirt": "#dbba83",
+    "ink": "#fcf4e0",
+    "soft": "#d3dbc0",
+    "w": 1300,
+    "h": 1041,
+    "foot": "#fcf4e0"
+   },
+   "noun": {
+    "parts": [
+     "ruler-triangular",
+     "red",
+     "square-black"
+    ],
+    "w": 252,
+    "h": 360
+   },
+   "official": {
+    "text": "La presente comunicazione di marketing relativa a cripto-attività non è stata esaminata o approvata da alcuna autorità competente in alcuno Stato membro dell’Unione europea. L’offerente della cripto-attività è l’unico responsabile del contenuto della presente comunicazione di marketing relativa a cripto-attività.",
+    "from": "Regolamento (UE) 2023/1114, articolo 7"
    }
   }
  ]
