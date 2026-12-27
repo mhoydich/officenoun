@@ -2,6 +2,48 @@
  "paused": false,
  "items": [
   {
+   "id": "burn-1226",
+   "to": "2137017039164412005",
+   "who": "Levicoinupup",
+   "text": "in 1834 an office in london burned its old tokens: two cartloads of them, in the stoves under the house of lords.\n\nit was supposed to be fine.\n\nthis is that evening.",
+   "picture": "https://officenoun.xyz/punched/burn-1834.jpg",
+   "alt": "A painting in a frame on a cream wall. It's J. M. W. Turner's The Burning of the Houses of Lords and Commons, 1835, from the Cleveland Museum of Art: a huge orange fire across the river, and its reflection coming all the way to us. A whole Noun with a red fire hydrant for a head is standing next to it, looking straight at you."
+  },
+  {
+   "id": "burn-1226-2",
+   "after": "burn-1226",
+   "who": "Levicoinupup",
+   "text": "they were tally sticks. you cut the amount into a stick, split it down the middle, and each side kept half. nobody could add a notch, because the other half would know.\n\nengland kept its books that way for about 700 years.",
+   "picture": "https://officenoun.xyz/punched/burn-tally.jpg",
+   "alt": "A drawing of a split tally stick in a frame. Two halves of one piece of wood with the same notches in both. The top one says: your half. The bottom one says: their half. Put them together to check. Two whole Nouns are standing under it, one with a calculator for a head and one with a pink piggy bank.",
+   "leave_out": [
+    "2055362692635144192"
+   ]
+  },
+  {
+   "id": "burn-1226-3",
+   "after": "burn-1226-2",
+   "who": "Levicoinupup",
+   "text": "so, ours. nothing's been decided about burning any.\n\nif it ever happens it's posted the day before, it's one transaction in front of everybody, and the receipt stays up. it'd make the total smaller and it doesn't promise anything else.\n\nand we'd use a smaller stove.",
+   "picture": "https://officenoun.xyz/punched/burn-notice.jpg",
+   "alt": "A notice on the wall next to a red bucket of sand. It says: in case of burning. 1, say so the day before: how much, and when. 2, one transaction, with everybody watching. 3, leave the receipt up. 4, use a smaller stove. Nothing's been decided. This is just the sign. A whole Noun with a fire hydrant for a head is standing beside it.",
+   "leave_out": [
+    "2055362692635144192"
+   ]
+  },
+  {
+   "id": "burn-1226-links",
+   "after": "burn-1226-3",
+   "who": "Levicoinupup",
+   "text": "they built a new one, and monet came to paint it. other things that aren't on fire:\n\na house that leaves: officenoun.xyz/leaving\ngive it to a pelican: pointcast.xyz/pelican-post\nfree lessons: elsegundo.xyz/university\na sound garden: tonebloom.xyz",
+   "picture": "https://officenoun.xyz/punched/burn-after.jpg",
+   "alt": "Claude Monet's Houses of Parliament, London, 1900 to 1901, from the Art Institute of Chicago, in a frame on a cream wall: the new building in blue and violet fog. Five whole Nouns are standing in a row under it: a coffee mug, a calculator, a fire hydrant, a pink piggy bank and a pencil.",
+   "leave_out": [
+    "2055362692635144192"
+   ],
+   "allow_link": true
+  },
+  {
    "id": "feel-1226",
    "to": "2136986626773684304",
    "who": "Eternalhodldood",
