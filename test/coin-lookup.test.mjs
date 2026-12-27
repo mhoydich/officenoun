@@ -1,7 +1,7 @@
 // officenoun.pages.dev/coin: one coin, looked up for somebody else's agent. everybody it asks is made up here
 import test from "node:test";
 import assert from "node:assert/strict";
-import { coin, named } from "../functions/_lib/look.js";
+import { coin, named, whose } from "../functions/_lib/look.js";
 import { answer } from "../functions/coin.js";
 import { OFFICE, OURS, USDC, cardOf, cardSays, coinSays } from "../public/market/floor/numbers.js";
 
@@ -23,6 +23,15 @@ test("every answer says whether the coin's ours, and whether we hold some", asyn
   const ours = await looking({ t: token(OURS, { dev: OFFICE }), has: 5 }, OURS); assert.equal(ours.whose.we_made_it, true); assert.equal(ours.whose.we_hold_some, true); assert.ok(ours.says.includes("We made this coin and we hold some."));
   const held = await looking({ t: token(THEIRS), has: 5 }, THEIRS); assert.equal(held.whose.we_made_it, false); assert.equal(held.whose.we_hold_some, true); assert.ok(held.says.some((s) => /We didn't make this coin\. Our wallet has some/.test(s)));
   const none = await looking({ t: token(THEIRS) }, THEIRS); assert.equal(none.whose.we_hold_some, false);
+});
+
+test("a blank never stands in for an answer about who holds it, and a warning says why", async () => {
+  // a stranger reads an empty field as a no, so there's always a sentence next to it
+  const ours = whose(true, null); assert.equal(ours.we_hold_some, true); assert.equal(ours.read_just_now, false); assert.match(ours.how_we_know, /said we hold some of our own coins/);
+  const theirs = whose(false, null); assert.equal(theirs.we_hold_some, null); assert.equal(theirs.read_just_now, false); assert.match(theirs.how_we_know, /can’t say/);
+  const dollar = await looking({ t: token(THEIRS) }, USDC); assert.deepEqual([dollar.whose.we_made_it, dollar.whose.we_hold_some, dollar.whose.read_just_now], [false, false, true]);
+  const fine = await looking({ t: token(THEIRS) }, THEIRS); assert.equal(fine.warning, false); assert.deepEqual(fine.warning_because, []); assert.match(fine.warning_rule, /It's true when/);
+  const bad = await looking({ t: token(THEIRS, { audit: { mintAuthorityDisabled: false, freezeAuthorityDisabled: false } }) }, THEIRS); assert.equal(bad.warning, true); assert.equal(bad.warning_because.length, 2);
 });
 
 test("the last hundred of a big sale, and when we asked", async () => {
