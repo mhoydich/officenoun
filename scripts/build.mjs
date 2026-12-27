@@ -562,5 +562,23 @@ await buildDirectory(root, distDir);
 await buildLinkedin(root, distDir, config.siteUrl);
 await buildDiscovery(distDir, config.siteUrl, JSON.parse(await readFile(path.join(root, "data", "search.json"), "utf8")).pages, languages.all);
 
+// Inject live Office Noun presence dock across every built HTML page in dist/.
+const PRESENCE_SNIPPET =
+  '\n    <link rel="stylesheet" href="/presence/office-presence.css">\n    <script src="/presence/office-presence.js" defer></script>\n';
+async function injectPresence(dir) {
+  const entries = await readdir(dir, { withFileTypes: true });
+  for (const entry of entries) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) {
+      await injectPresence(full);
+    } else if (entry.isFile() && entry.name.endsWith(".html")) {
+      const html = await readFile(full, "utf8");
+      if (html.includes("office-presence.js") || !html.includes("</body>")) continue;
+      await writeFile(full, html.replace("</body>", `${PRESENCE_SNIPPET}  </body>`));
+    }
+  }
+}
+await injectPresence(distDir);
+
 console.log(`Day ${today}: ${noun.description}.`);
 console.log(`Built ${files.length} daybook ${files.length === 1 ? "entry" : "entries"} into index.html and dist/index.html`);
