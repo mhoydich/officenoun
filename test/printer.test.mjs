@@ -35,3 +35,18 @@ test("the Noun is the one that name gets everywhere else", async () => {
 test("no coin, no sign-up, and it says where the letters came from", () => {
   assert.doesNotMatch(page, /\$OFFICENOUN|8eR2JE36|memecoin|pump\.fun|localStorage/i); assert.match(page, /not affiliated with Nouns DAO/); assert.match(page, /The lettering is open/); statSync(at("printer/card.jpg")); for (const f of ["limelight", "yellowtail", "abril-fatface", "monoton", "bodoni-moda-700", "bodoni-moda-500-italic", "poiret-one"]) assert.ok(statSync(at(`printer/type/${f}.woff2`)).size > 4000);
 });
+
+import {readyFonts,fontBytes} from '../public/printer/export.js';
+test('names normalize accents and never split a grapheme at their limit',()=>{
+ assert.equal(C.clean('e\u0301',1),'é');assert.equal(C.clean('👩🏽‍💻X',1),'👩🏽‍💻');
+ for(const name of ['ليلى أحمد','אביגיל לוי','中村 ひかり','e\u0301'.repeat(34)])assert.deepEqual(C.make(C.parse('#'+C.keyOf(C.make({name})))),C.make({name}));
+});
+test('export waits for fonts and rejects failures instead of timing out to a fallback',async()=>{
+ let resolve,finished=false;const pending=new Promise(r=>resolve=r),fonts=[{load:()=>pending}];fonts.ready=Promise.resolve();
+ const task=readyFonts(fonts).then(()=>finished=true);await Promise.resolve();assert.equal(finished,false);resolve();await task;assert.equal(finished,true);
+ await assert.rejects(readyFonts([{load:()=>Promise.reject(Error('offline'))}]),/offline/);
+});
+test('font download failures retry; successful bytes are reused',async()=>{
+ let calls=0;const fetcher=async()=>{calls++;return {ok:calls>1,arrayBuffer:async()=>new Uint8Array([65,66]).buffer};};
+ await assert.rejects(fontBytes('test-font',fetcher));assert.equal(await fontBytes('test-font',fetcher),'QUI=');assert.equal(await fontBytes('test-font',fetcher),'QUI=');assert.equal(calls,2);
+});
