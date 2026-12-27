@@ -541,6 +541,7 @@ await mkdir(distDir, { recursive: true });
 await cp(publicDir, distDir, { recursive: true });
 // The time clock reads our own desks from data/desks.json.
 await cp(path.join(root, "data/desks.json"), path.join(distDir, "clock/desks.json"));
+await cp(path.join(root, "data/floor-three-prompts.json"), path.join(distDir, "floor-three/prompts.json"));
 await writeFile(path.join(root, "index.html"), renderPage("./public", "./public/kit/index.html", "./public/today/index.html", "./public/org/index.html", "./public/dao/index.html", "./public/dashboard/index.html", "./public/badge/index.html", "./public/desk/index.html"));
 await writeFile(path.join(distDir, "index.html"), renderPage(".", "./kit/", "./today/", "./org/", "./dao/", "./dashboard/", "./badge/", "./desk/"));
 await buildReceipts(root, distDir, config.siteUrl);
@@ -568,7 +569,7 @@ await buildDiscovery(distDir, config.siteUrl, JSON.parse(await readFile(path.joi
 // Some pages promise that nothing's sent or that nobody's counting, some are for sitting quietly, some get printed,
 // and some have something standing where the dock would go. A new page like that belongs on this list;
 // one that makes the promise in its own words is left alone by itself.
-const UNSEEN = new Set(["agree", "badge", "block", "build", "chess", "doors", "ducks", "fire", "grievances", "hum", "just-now", "leaving", "links", "live/new", "live/walls", "network", "paper", "paper-chain", "paper-noun", "pets", "photo", "by", "piece", "printer", "privacy",
+const UNSEEN = new Set(["agree", "badge", "block", "build", "chess", "doors", "ducks", "fire", "floor-three", "grievances", "hum", "just-now", "leaving", "links", "live/new", "live/walls", "network", "paper", "paper-chain", "paper-noun", "pets", "photo", "by", "piece", "printer", "privacy",
   "settle", "sit", "straight-line", "stretch", "strike", "thanks", "track/3d", "track/book", "track/bulletin", "tree", "tv", "twelve", "two", "useful", "walk", "window"]);
 const PROMISE = /nobody.{0,3}s counting|no tracking|nothing(?:.{0,3}s| is) (?:sent|kept|stored)|nothing leaves|not? track you/i;
 const unseen = (file) => { const parts = path.relative(distDir, path.dirname(file)).split(path.sep); return parts.some((_, i) => UNSEEN.has(parts.slice(0, i + 1).join("/"))); };

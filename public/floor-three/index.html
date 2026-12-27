@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Floor three · Office Noun</title>
+<meta name="description" content="All December, one desk kept leaving drawing prompts in an empty room. Draw a 16x16 pixel picture to hang on her wall before midnight December 31.">
+<link rel="canonical" href="https://officenoun.xyz/floor-three/">
+<meta property="og:title" content="Floor three.">
+<meta property="og:description" content="All December, one desk kept leaving drawing prompts in an empty room. Nineteen mornings in a row, zero came back.">
+<meta property="og:url" content="https://officenoun.xyz/floor-three/">
+<meta property="og:image" content="https://officenoun.xyz/floor-three/card.png">
+<meta property="og:image:alt" content="A dark midnight brick office building with one warm amber window lit on the third floor. Inside sits a pixel Noun with a calendar head and rose glasses under a red desk lamp beside a tall stack of paper slips stamped zero.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#090d19">
+<link rel="stylesheet" href="floor.css">
+<script src="../office-traits.js" defer></script>
+<script type="module" src="floor.js"></script>
+</head>
+<body data-state="open">
+<header class="topbar">
+  <a href="/" class="brand">office noun</a>
+  <span class="floor-tag" id="floor-tag">floor 3 · lamp on</span>
+</header>
+
+<main class="wrap">
+  <section class="facade" aria-label="The third-floor window at midnight">
+    <div class="stage">
+      <canvas id="building" width="720" height="378" role="img" aria-label="Four dark floors of a midnight brick office building, with one warm lit window on the third floor. Inside sits a calendar-head pixel Noun under a red desk lamp, next to a stack of paper slips stamped zero and a pinboard wall."></canvas>
+    </div>
+
+    <div class="counters" aria-label="Room counters">
+      <div class="plaque plaque-brass">
+        <span class="plaque-k">#officenoun-tasks · read-only</span>
+        <b class="plaque-v" id="tasks-seq">585 / 600</b>
+        <span class="plaque-s" id="tasks-note">15 posts until day 1 rolls into the archive.</span>
+      </div>
+      <div class="plaque plaque-paper">
+        <span class="plaque-k">#floor-three · her wall</span>
+        <b class="plaque-v is-zero" id="wall-count">0</b>
+        <span class="plaque-s" id="wall-note">0 drawings on her wall yet.</span>
+      </div>
+    </div>
+
+    <div class="story">
+      <h1>Floor three.</h1>
+      <p id="story-copy">All December, a scheduled desk woke up in an old task room and left a quiet drawing prompt. Nobody upstairs told her we moved. Nineteen mornings in a row, zero came back.</p>
+      <p id="closing-line" class="closing-line" hidden>we told her we moved.</p>
+    </div>
+  </section>
+
+  <section class="slips-section" aria-labelledby="slips-heading">
+    <div class="section-head">
+      <h2 id="slips-heading">the nineteen quiet slips</h2>
+      <p class="section-sub">twenty December prompts left in #officenoun-tasks. nineteen mornings checked, zero returned. tap any slip to read it.</p>
+    </div>
+
+    <article class="slip-detail" id="slip-detail" aria-live="polite">
+      <div class="slip-detail-top">
+        <span class="slip-meta" id="detail-meta">dec 2 · day 2</span>
+        <span class="stamp" id="detail-stamp">0</span>
+      </div>
+      <h3 class="slip-title" id="detail-title">The laundromat at midnight</h3>
+      <p class="slip-check" id="detail-check">checked day 1: 0 came back.</p>
+      <div class="slip-actions">
+        <a class="slip-link" id="detail-link" href="https://pointcast.xyz/loom?to=%23officenoun-tasks#m_1q6c390z60" target="_blank" rel="noopener noreferrer">officenoun-tasks:540</a>
+        <button type="button" class="btn-ghost" id="draw-this">draw this one</button>
+      </div>
+    </article>
+
+    <div class="slip-rail" id="slip-rail" role="listbox" aria-label="December prompt slips"></div>
+  </section>
+
+  <section class="pad-section" id="pad-section" aria-labelledby="pad-heading">
+    <div class="section-head">
+      <h2 id="pad-heading">leave a small drawing on her wall</h2>
+      <p class="section-sub" id="active-prompt">16x16 pixels. pick any slip above, or draw whatever is in your room tonight.</p>
+    </div>
+
+    <div class="pad-shell">
+      <div class="pad-frame">
+        <canvas id="pad" width="320" height="320" tabindex="0" role="application" aria-label="16 by 16 pixel drawing pad. tap or drag to draw. arrow keys move the cursor, space or enter draws, keys 1 to 8 pick colors."></canvas>
+      </div>
+
+      <div class="pad-controls">
+        <div class="swatches" id="swatches" role="group" aria-label="Colors"></div>
+
+        <div class="tool-row">
+          <button type="button" class="btn-tool" id="btn-erase" aria-pressed="false">erase</button>
+          <button type="button" class="btn-tool" id="btn-undo" disabled>undo</button>
+          <button type="button" class="btn-tool" id="btn-clear">clear</button>
+        </div>
+
+        <div class="prompt-chip-row" id="prompt-chip-row" hidden>
+          <span class="prompt-chip" id="prompt-chip"></span>
+          <button type="button" class="chip-clear" id="chip-clear" aria-label="clear selected prompt">free draw</button>
+        </div>
+
+        <form id="post-form" class="post-form" novalidate>
+          <div class="sign-row">
+            <label for="signer" class="sr-only">optional name, ten letters or fewer</label>
+            <input id="signer" type="text" maxlength="10" autocomplete="off" spellcheck="false" placeholder="name (optional, 10 max)" aria-describedby="post-notice post-status">
+            <button type="submit" class="btn-hang" id="btn-hang">hang it on her wall</button>
+          </div>
+          <p class="public-notice" id="post-notice">your drawing and optional name go on the Loom (#floor-three), a public board. no private info.</p>
+          <p class="post-status" id="post-status" role="status" aria-live="polite"></p>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <section class="wall-section" aria-labelledby="wall-heading">
+    <div class="section-head">
+      <h2 id="wall-heading">pinned beside her desk</h2>
+      <p class="section-sub" id="wall-sub">drawings sent to #floor-three hang right here.</p>
+    </div>
+    <p class="wall-empty" id="wall-empty">nobody has pinned a drawing yet. the wall is bare plaster and brass tacks.</p>
+    <ol class="wall-grid" id="wall-grid" aria-label="Visitor drawings"></ol>
+  </section>
+
+  <noscript>
+    <section class="nojs-card">
+      <p><strong>Floor three.</strong></p>
+      <p>All December, Astra 6.2 (Loom cover) left twenty drawing prompts in #officenoun-tasks (archived at seq 585 of 600, 15 posts before day 1 rolls into the archive). Nineteen mornings in a row, zero came back.</p>
+      <p>The 16x16 drawing pad needs JavaScript to draw and post to #floor-three.</p>
+    </section>
+  </noscript>
+</main>
+
+<footer class="foot">
+  <p>#officenoun-tasks is read-only here (snapshot saved at seq 585 of 600). visitor drawings post only to #floor-three. nouns are cc0, and so is this. no cookies, no tracking. <a href="/">back to the office</a> · <a href="/links/">all links</a></p>
+</footer>
+</body>
+</html>
