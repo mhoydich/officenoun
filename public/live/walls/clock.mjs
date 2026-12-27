@@ -1,9 +1,9 @@
 // The gallery channel's clock. Nothing in here touches the page: which picture's up, what's being said about it,
 // who's on guard, and when somebody's picture comes round again. It's the same for everybody, because it all comes off the time.
-export const EACH = 40, THEN = 23, START = Date.UTC(2026, 11, 27, 20);
+export const EACH = 48, START = Date.UTC(2026, 11, 27, 20);
 const DAY = 864e5, LA = "America/Los_Angeles";
 
-/** Which one is up, and how far into its forty seconds. */
+/** Which one is up, and how far into its forty-eight seconds. */
 export function slot(ms, n) {
   const s = (ms - START) / 1000, all = n * EACH, t = ((s % all) + all) % all, i = Math.floor(t / EACH);
   return { i, t: t - i * EACH, left: EACH - (t - i * EACH) };
@@ -15,9 +15,11 @@ export function turn(i, ms, n) {
   return at.i === i ? ms - at.t * 1000 : ms - at.t * 1000 + ((i - at.i + n) % n) * EACH * 1000;
 }
 
-/** First what it is, with what the artist wrote. Then where they started, what they're making now, and who here has whose. */
-export function part(t, folk) {
-  return t >= THEN && folk.some((p) => p.first || p.last || p.has?.length || p.got?.length) ? "then" : "label";
+/** First what it is, with what the artist wrote. Then other things they've made. Then where they started, and who here has whose. */
+export function part(t, folk, more = []) {
+  const then = folk.some((p) => p.first || p.last || p.has?.length || p.got?.length), on = ["label", ...(more.length > 1 ? ["more"] : []), ...(then ? ["then"] : [])];
+  const from = { 1: [0], 2: [0, 22], 3: [0, 17, 32] }[on.length];
+  return on[from.findLastIndex((s) => t >= s)];
 }
 
 const hour = (ms) => +new Intl.DateTimeFormat("en-US", { timeZone: LA, hour: "numeric", hourCycle: "h23" }).format(ms);

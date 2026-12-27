@@ -680,7 +680,9 @@
     return;
   }
   root.OfficePresence = exported;
-  if (root.document) {
+  // a page that draws its visitors its own way borrows the room and leaves the dock: <script src="…" data-quiet>
+  var tag = root.document && root.document.currentScript;
+  if (root.document && !(tag && tag.hasAttribute && tag.hasAttribute("data-quiet"))) {
     if (root.document.readyState === "loading") {
       root.document.addEventListener("DOMContentLoaded", function () { mount(root); }, { once: true });
     } else {

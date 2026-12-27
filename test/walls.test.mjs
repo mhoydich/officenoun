@@ -2,14 +2,14 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile, access } from "node:fs/promises";
-import { EACH, THEN, START, slot, turn, part, guard, when, neighbours, GUARDS } from "../public/live/walls/clock.mjs";
+import { EACH, START, slot, turn, part, guard, when, neighbours, GUARDS } from "../public/live/walls/clock.mjs";
 import { handle, people, spread, showing } from "../scripts/walls.mjs";
 
 const at = (p) => new URL(`../${p}`, import.meta.url), text = (p) => readFile(at(p), "utf8"), json = async (p) => JSON.parse(await text(p));
 const [art, wall, book, page, js] = [await json("public/live/walls/art.json"), await json("public/wall/pieces.json"), await json("data/guards-book.json"), await text("public/live/walls/index.html"), await text("public/live/walls/walls.js")];
 const key = (p) => `${p.c}/${p.t}`;
 
-test("the same picture is up for everybody, and each gets its forty seconds", () => {
+test("the same picture is up for everybody, and each gets its forty-eight seconds", () => {
   assert.deepEqual(slot(START, 5), { i: 0, t: 0, left: EACH });
   assert.equal(slot(START + EACH * 1000 * 3 + 5000, 5).i, 3);
   assert.equal(slot(START + EACH * 1000 * 5, 5).i, 0);
@@ -24,7 +24,7 @@ test("everything on the channel is there once, with something said about it", as
   // something new can go up on the wall first: the channel says "just came in" by itself, and a run of scripts/walls.mjs catches it up
   const missing = wall.pieces.filter((p) => !on.has(key(p))).map((p) => p.name);
   if (missing.length) console.log(`# not on the channel yet: ${missing.join(", ")}. run scripts/walls.mjs`);
-  assert.ok(on.size > 120); assert.equal(on.size, art.pieces.reduce((n, p) => n + (p.set ? p.set.length : 1), 0));
+  assert.ok(on.size > 120); const solo = art.pieces.filter((p) => !p.set && art.pieces.some((q) => q.set && q.c === p.c)).length; assert.equal(on.size, art.pieces.reduce((n, p) => n + (p.set ? p.set.length : 1), 0) - solo);
   for (const p of art.pieces) {
     assert.ok(p.line && p.line.length <= 130 && p.line === p.line.toLowerCase(), `the guards haven't written about ${p.name}`);
     assert.doesNotMatch(p.line, /officenoun|coin\b|worth|floor price|\bbuy\b/i, p.name);
@@ -46,7 +46,8 @@ test("who has whose is said the right way round", () => {
   assert.equal(neighbours(folk, 1), "Bo and Ann each have one of the other’s. Di has one too.");
   assert.equal(neighbours(folk, 4), "Di has one by Ann and Bo.");
   assert.equal(neighbours(folk, 5), ""); assert.equal(neighbours(folk, 3), "");
-  assert.equal(part(THEN - 1, [{ first: {} }]), "label"); assert.equal(part(THEN, [{ first: {} }]), "then"); assert.equal(part(THEN, [{ has: [], got: [] }]), "label");
+  const m = [[], []], f = [{ first: {} }]; assert.deepEqual([0, 16, 17, 31, 32, 47].map((t) => part(t, f, m)), ["label", "label", "more", "more", "then", "then"]);
+  assert.deepEqual([0, 21, 22, 47].map((t) => part(t, f)), ["label", "label", "then", "then"]); assert.deepEqual([5, 40].map((t) => part(t, [{ has: [], got: [] }], m)), ["label", "more"]); assert.equal(part(47, []), "label");
 });
 
 test("wallets with the same X handle are one person", () => {
