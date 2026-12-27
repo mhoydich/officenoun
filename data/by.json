@@ -1,19 +1,150 @@
 {
- "about": "One row for each person on our walls, for the pages at /by/. The pieces are slugs in data/pieces.json. The wallet finds the same person in public/live/walls/art.json, which knows their first and newest work and who owns whose. row is who's standing in the photo, left to right. words is only here when we picked a different line of theirs than the live walls did. scripts/by.mjs makes the pages. shelf is for somebody art.json doesn't have yet: their first, their newest, who they own something by and who owns something of theirs. more is other work of theirs to show, and began is what to call the first one. also is links that come after a person's own. moved is for addresses that used to be somebody's page.",
+ "about": "One row for each person on our walls, for the pages at /by/. The pieces are slugs in data/pieces.json. The wallet finds the same person in public/live/walls/art.json, which knows their first and newest work and who owns whose. row is who's standing in the photo, left to right. words is only here when we picked a different line of theirs than the live walls did. scripts/by.mjs makes the pages. shelf is for somebody art.json doesn't have yet: their first, their newest, who they own something by and who owns something of theirs. more is other work of theirs to show, and began is what to call the first one. also is links that come after a person's own. moved is for addresses that used to be somebody's page. aside is one line about what somebody collects.",
  "people": [
+  {
+   "slug": "dananthonykelly",
+   "name": "dananthonykelly",
+   "x": "dananthonykelly",
+   "wallet": "tz1MFbtVGtK72Bb1HtwLujnUS7vCrR46AoAW",
+   "pieces": [
+    "dot-matrix-dogs"
+   ],
+   "hi": "hi dan. the dogs are up.",
+   "at": [
+    721,
+    161,
+    78,
+    78
+   ],
+   "row": [
+    "dog",
+    "owl",
+    "fax-machine",
+    "cherry"
+   ],
+   "words": "mostly dogs",
+   "also": [
+    [
+     "https://www.itsnicethat.com/articles/dan-kelly-animation-280322",
+     "It's Nice That on the dogs"
+    ]
+   ],
+   "aside": "dan has every issue of slothzine. all 51 of them.",
+   "more": [
+    {
+     "c": "KT1R3d5NViiK4sLbtPHy33PU7gijzmkBSqSi",
+     "t": "127",
+     "name": "Constellation Dog"
+    },
+    {
+     "c": "KT1R3d5NViiK4sLbtPHy33PU7gijzmkBSqSi",
+     "t": "166",
+     "name": "Robot Dog II"
+    }
+   ],
+   "shelf": {
+    "at": "2026-12-27",
+    "first": {
+     "c": "KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton",
+     "t": "576355",
+     "name": "Wacky Waving Dog",
+     "at": "2021-12-07"
+    },
+    "last": {
+     "c": "KT1R3d5NViiK4sLbtPHy33PU7gijzmkBSqSi",
+     "t": "172",
+     "name": "Big Bark Dog",
+     "at": "2026-12-18"
+    },
+    "has": [
+     "slothzine",
+     "francoise-gamma",
+     "paraxenod",
+     "tamas-antal",
+     "mumu-the-stan",
+     "jakestudyos",
+     "jsooyooo"
+    ],
+    "by": [
+     "guruguruhyena",
+     "pixelsushirobot",
+     "george-goodwin",
+     "stampfigang",
+     "sansfomo",
+     "tamas-antal"
+    ]
+   }
+  },
+  {
+   "slug": "emirhan-serveren",
+   "name": "Emirhan Serveren",
+   "x": "ServerenEmirhan",
+   "wallet": "tz1YAZ5Vkyc1Gpdy342uT33FYYFhyn2v6ibh",
+   "pieces": [
+    "endless-meetings"
+   ],
+   "hi": "hi emirhan. it's up.",
+   "at": [
+    1,
+    641,
+    78,
+    78
+   ],
+   "row": [
+    "skeleton-hat",
+    "owl",
+    "chart-bars",
+    "pie"
+   ],
+   "more": [
+    {
+     "c": "KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton",
+     "t": "482211",
+     "name": "wake up!"
+    },
+    {
+     "c": "KT1PqQdLynvnnYpT2FAL7uH7UUyf7mL2v3zL",
+     "t": "7",
+     "name": "helloween"
+    }
+   ],
+   "shelf": {
+    "at": "2026-12-27",
+    "first": {
+     "c": "KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton",
+     "t": "477040",
+     "name": "Night Shift",
+     "at": "2021-10-26"
+    },
+    "last": {
+     "c": "KT1F7R7pmBnPrbbhxSF94uuwT8vYm6qp4RjE",
+     "t": "4",
+     "name": "smiling to hide the pain inside",
+     "at": "2023-05-30"
+    },
+    "has": [],
+    "by": [
+     "sansfomo"
+    ]
+   }
+  },
   {
    "slug": "george-goodwin",
    "name": "George Goodwin",
    "x": "omgidrawedit",
    "wallet": "tz1biKU3xnysM6WXAYN9Qsp9siv8Ttz5f7UY",
    "pieces": [
-    "tezzardz-1188"
+    "tezzardz-1188",
+    "do-computers-dream-of-touching-grass"
    ],
-   "hi": "hi george. he's up.",
+   "hi": "hi george. they're both up.",
    "row": [
     "chameleon",
-    "sunset",
     "owl",
+    "sunset",
+    "crt-bsod",
+    "fan",
+    "faberge",
     "dino"
    ],
    "words": "conceptually rich densely detailed fantasy worlds and characters",
@@ -73,6 +204,7 @@
    "wallet": "tz1ZBpQtFWmSMLm2pbjEiYXnAjCEBdpVpcEu",
    "pieces": [
     "froggos-431",
+    "default-cat",
     "froggos-1114",
     "froggos-119",
     "froggos-1155",
@@ -90,7 +222,7 @@
     "froggos-110",
     "froggos-279"
    ],
-   "hi": "hi lucas. all seventeen are up.",
+   "hi": "hi lucas. all eighteen are up.",
    "at": [
     1,
     1,
@@ -98,13 +230,13 @@
     78
    ],
    "row": [
-    "heart",
-    "chart-bars",
-    "couch",
-    "frog",
-    "faberge",
+    "cat",
     "owl",
-    "dictionary"
+    "helicopter",
+    "laptop",
+    "snowman",
+    "frog",
+    "mug"
    ],
    "words": "super stoked to see people STILL collecting froggos, daamnn",
    "also": [

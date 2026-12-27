@@ -8,6 +8,90 @@
  ],
  "pieces": [
   {
+   "c": "KT1W7X92wU1ebqudFQtvavAQZmQzHns4gxz6",
+   "t": "5",
+   "name": "Do Computers Dream Of Touching Grass?",
+   "link": "https://objkt.com/tokens/KT1W7X92wU1ebqudFQtvavAQZmQzHns4gxz6/5",
+   "by": [
+    "george-goodwin"
+   ],
+   "got": {
+    "how": "bought",
+    "on": "2026-12-27",
+    "price": 20.0,
+    "coin": "tez",
+    "usd": 3.74,
+    "from": "a collector"
+   },
+   "kind": "loop",
+   "made": "2025-09",
+   "copies": 125,
+   "fact": "made for gif day in 2025."
+  },
+  {
+   "c": "KT1MAnYncnjZ4R98G7JD9tLuMFDqF1edNPXm",
+   "t": "1",
+   "name": "default_cat",
+   "link": "https://objkt.com/tokens/KT1MAnYncnjZ4R98G7JD9tLuMFDqF1edNPXm/1",
+   "by": [
+    "lucas"
+   ],
+   "got": {
+    "how": "bought",
+    "on": "2026-12-27",
+    "price": 33.33,
+    "coin": "tez",
+    "usd": 6.23,
+    "from": "the artist"
+   },
+   "kind": "loop",
+   "made": "2025-05",
+   "copies": 1,
+   "fact": "he drew it frame by frame, to be shown on an old tv."
+  },
+  {
+   "c": "KT1R3d5NViiK4sLbtPHy33PU7gijzmkBSqSi",
+   "t": "80",
+   "name": "Dot Matrix Dogs",
+   "link": "https://objkt.com/tokens/KT1R3d5NViiK4sLbtPHy33PU7gijzmkBSqSi/80",
+   "by": [
+    "dananthonykelly"
+   ],
+   "got": {
+    "how": "bought",
+    "on": "2026-12-27",
+    "price": 7.0,
+    "coin": "tez",
+    "usd": 1.31,
+    "from": "a collector"
+   },
+   "kind": "loop",
+   "made": "2022-09",
+   "copies": 37,
+   "fact": "it's from draw a dog tuesday. the date on it is june 9, 2015."
+  },
+  {
+   "c": "KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton",
+   "t": "821504",
+   "name": "endless meetings",
+   "link": "https://objkt.com/tokens/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/821504",
+   "by": [
+    "emirhan-serveren"
+   ],
+   "got": {
+    "how": "bought",
+    "on": "2026-12-27",
+    "price": 2.5,
+    "coin": "tez",
+    "usd": 0.47,
+    "from": "the artist"
+   },
+   "kind": "loop",
+   "made": "2023-05",
+   "copies": 10,
+   "fact": "he signed it \"skulls by emirhan serveren, 2023\"."
+  },
+  {
    "c": "KT1LHHLso8zQWQWg1HUukajdxxbkGfNoHjh6",
    "t": "1188",
    "name": "Tezzardz #1188",
@@ -4439,6 +4523,56 @@
    ],
    "fact": "he drew all the parts of the 4,200 tezzardz by hand, and they were the first thing objkt ever put out.",
    "source": "https://blog.objkt.com/post/omgidrawedit-hopelessly-devoted-doomscroll"
+  },
+  "dananthonykelly": {
+   "name": "dananthonykelly",
+   "x": "dananthonykelly",
+   "site": null,
+   "shop": "https://objkt.com/users/tz1MFbtVGtK72Bb1HtwLujnUS7vCrR46AoAW",
+   "more": [
+    {
+     "name": "Wacky Waving Dog",
+     "link": "https://objkt.com/tokens/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/576355",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/576355/thumb400"
+    },
+    {
+     "name": "Rainbow Flick Dog",
+     "link": "https://objkt.com/tokens/KT1R3d5NViiK4sLbtPHy33PU7gijzmkBSqSi/170",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1R3d5NViiK4sLbtPHy33PU7gijzmkBSqSi/170/thumb400"
+    },
+    {
+     "name": "Big Bark Dog",
+     "link": "https://objkt.com/tokens/KT1R3d5NViiK4sLbtPHy33PU7gijzmkBSqSi/172",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1R3d5NViiK4sLbtPHy33PU7gijzmkBSqSi/172/thumb400"
+    }
+   ],
+   "fact": "dan kelly's an animator in seattle. he's been drawing a dog on tuesdays since january 2013.",
+   "source": "https://www.itsnicethat.com/articles/dan-kelly-animation-280322"
+  },
+  "emirhan-serveren": {
+   "name": "Emirhan Serveren",
+   "x": "ServerenEmirhan",
+   "site": null,
+   "shop": "https://objkt.com/users/tz1YAZ5Vkyc1Gpdy342uT33FYYFhyn2v6ibh",
+   "more": [
+    {
+     "name": "Night Shift",
+     "link": "https://objkt.com/tokens/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/477040",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/477040/thumb400"
+    },
+    {
+     "name": "wake up!",
+     "link": "https://objkt.com/tokens/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/482211",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/482211/thumb400"
+    },
+    {
+     "name": "smiling to hide the pain inside",
+     "link": "https://objkt.com/tokens/KT1F7R7pmBnPrbbhxSF94uuwT8vYm6qp4RjE/4",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1F7R7pmBnPrbbhxSF94uuwT8vYm6qp4RjE/4/thumb400"
+    }
+   ],
+   "fact": "the first piece on tezos was called night shift, in october 2021.",
+   "source": "https://objkt.com/users/tz1YAZ5Vkyc1Gpdy342uT33FYYFhyn2v6ibh"
   }
  }
 }
