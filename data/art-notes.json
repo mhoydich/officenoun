@@ -1,0 +1,4373 @@
+{
+ "about": "Names, handles, prices and other work for every piece on the wall, checked on December 27, 2026 by the lead. Keyed the same way as public/wall/pieces.json. The lines to read out are in data/art-lines.json.",
+ "rules": [
+  "Every x name here was open on X on December 27. No x means there isn’t one we can use, so say the name.",
+  "Link to an artist’s page as much as you like. Don’t @ anybody from our accounts unless they’ve talked to us first.",
+  "seller_x is who sold it to us when it wasn’t the artist. Thank them by name if you like, without the @.",
+  "The artists keep their rights. Small copies, whole, with the name on, and never next to the coin."
+ ],
+ "pieces": [
+  {
+   "c": "KT1QqTVamPvqEHMCKkzvYN8mxsxCCYjQKsdD",
+   "t": "431",
+   "name": "Froggos #431",
+   "link": "https://objkt.com/tokens/KT1QqTVamPvqEHMCKkzvYN8mxsxCCYjQKsdD/431",
+   "by": [
+    "froggos"
+   ],
+   "got": {
+    "how": "bought",
+    "on": "2026-12-27",
+    "price": 500.0,
+    "coin": "tez",
+    "usd": 93.51,
+    "from": "a collector",
+    "seller_x": "thankyoupatrick"
+   },
+   "kind": "still",
+   "made": "2022-01",
+   "copies": 1,
+   "fact": "7 of the 850 have that jacket."
+  },
+  {
+   "c": "KT1QqTVamPvqEHMCKkzvYN8mxsxCCYjQKsdD",
+   "t": "1114",
+   "name": "Froggos #1114",
+   "link": "https://objkt.com/tokens/KT1QqTVamPvqEHMCKkzvYN8mxsxCCYjQKsdD/1114",
+   "by": [
+    "froggos"
+   ],
+   "got": {
+    "how": "bought",
+    "on": "2026-12-27",
+    "price": 200.0,
+    "coin": "tez",
+    "usd": 37.41,
+    "from": "a collector"
+   },
+   "kind": "still",
+   "made": "2022-01",
+   "copies": 1,
+   "fact": "14 of the 850 have that crown. we have two of them."
+  },
+  {
+   "c": "KT1QqTVamPvqEHMCKkzvYN8mxsxCCYjQKsdD",
+   "t": "119",
+   "name": "Froggos #119",
+   "link": "https://objkt.com/tokens/KT1QqTVamPvqEHMCKkzvYN8mxsxCCYjQKsdD/119",
+   "by": [
+    "froggos"
+   ],
+   "got": {
+    "how": "bought",
+    "on": "2026-12-27",
+    "price": 100.0,
+    "coin": "tez",
+    "usd": 18.7,
+    "from": "a collector"
+   },
+   "kind": "still",
+   "made": "2022-01",
+   "copies": 1,
+   "fact": "nobody else in the 850 has his skin."
+  },
+  {
+   "c": "KT1QqTVamPvqEHMCKkzvYN8mxsxCCYjQKsdD",
+   "t": "1155",
+   "name": "Froggos #1155",
+   "link": "https://objkt.com/tokens/KT1QqTVamPvqEHMCKkzvYN8mxsxCCYjQKsdD/1155",
+   "by": [
+    "froggos"
+   ],
+   "got": {
+    "how": "bought",
+    "on": "2026-12-27",
+    "price": 50.0,
+    "coin": "tez",
+    "usd": 9.35,
+    "from": "a collector"
+   },
+   "kind": "still",
+   "made": "2022-01",
+   "copies": 1,
+   "fact": "14 of the 850 have that crown. we have two of them."
+  },
+  {
+   "c": "KT1QqTVamPvqEHMCKkzvYN8mxsxCCYjQKsdD",
+   "t": "1916",
+   "name": "Froggos #1916",
+   "link": "https://objkt.com/tokens/KT1QqTVamPvqEHMCKkzvYN8mxsxCCYjQKsdD/1916",
+   "by": [
+    "froggos"
+   ],
+   "got": {
+    "how": "bought",
+    "on": "2026-12-27",
+    "price": 40.0,
+    "coin": "tez",
+    "usd": 7.48,
+    "from": "a collector"
+   },
+   "kind": "still",
+   "made": "2022-01",
+   "copies": 1,
+   "fact": "19 of the 850 wear a frog on their head."
+  },
+  {
+   "c": "KT1QqTVamPvqEHMCKkzvYN8mxsxCCYjQKsdD",
+   "t": "1220",
+   "name": "Froggos #1220",
+   "link": "https://objkt.com/tokens/KT1QqTVamPvqEHMCKkzvYN8mxsxCCYjQKsdD/1220",
+   "by": [
+    "froggos"
+   ],
+   "got": {
+    "how": "bought",
+    "on": "2026-12-27",
+    "price": 25.0,
+    "coin": "tez",
+    "usd": 4.68,
+    "from": "a collector"
+   },
+   "kind": "still",
+   "made": "2022-01",
+   "copies": 1,
+   "fact": "63 of the 850 have that hat in blue."
+  },
+  {
+   "c": "KT1LbAPQPkn1oARWWBnPyjyob9Wezje8qpCq",
+   "t": "51",
+   "name": "Purrency",
+   "link": "https://objkt.com/tokens/KT1LbAPQPkn1oARWWBnPyjyob9Wezje8qpCq/51",
+   "by": [
+    "eloy"
+   ],
+   "got": {
+    "how": "bought",
+    "on": "2026-12-27",
+    "price": 66.0,
+    "coin": "tez",
+    "usd": 12.34,
+    "from": "the artist"
+   },
+   "kind": "still",
+   "made": "2026-10",
+   "copies": 10
+  },
+  {
+   "c": "KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton",
+   "t": "221244",
+   "name": "Waiting on that Pay Day",
+   "link": "https://objkt.com/tokens/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/221244",
+   "by": [
+    "alda-nuvia"
+   ],
+   "got": {
+    "how": "bought",
+    "on": "2026-12-27",
+    "price": 1.0,
+    "coin": "tez",
+    "usd": 0.19,
+    "from": "the artist"
+   },
+   "kind": "loop",
+   "made": "2021-08",
+   "copies": 14
+  },
+  {
+   "c": "KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton",
+   "t": "571190",
+   "name": "Zero Dollar Dotted #333",
+   "link": "https://objkt.com/tokens/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/571190",
+   "by": [
+    "kavish-sethi"
+   ],
+   "got": {
+    "how": "bought",
+    "on": "2026-12-27",
+    "price": 1.0,
+    "coin": "tez",
+    "usd": 0.19,
+    "from": "the artist"
+   },
+   "kind": "still",
+   "made": "2021-12",
+   "copies": 1
+  },
+  {
+   "c": "KT1VKQB2nXpn9D2F46fs23TJmyt31vNMcVzL",
+   "t": "0",
+   "name": "BTC",
+   "link": "https://objkt.com/tokens/KT1VKQB2nXpn9D2F46fs23TJmyt31vNMcVzL/0",
+   "by": [
+    "troshin"
+   ],
+   "got": {
+    "how": "bought",
+    "on": "2026-12-27",
+    "price": 1.0,
+    "coin": "tez",
+    "usd": 0.19,
+    "from": "the artist"
+   },
+   "kind": "still",
+   "made": "2024-01",
+   "copies": 21
+  },
+  {
+   "c": "KT1VKQB2nXpn9D2F46fs23TJmyt31vNMcVzL",
+   "t": "1",
+   "name": "ETH",
+   "link": "https://objkt.com/tokens/KT1VKQB2nXpn9D2F46fs23TJmyt31vNMcVzL/1",
+   "by": [
+    "troshin"
+   ],
+   "got": {
+    "how": "bought",
+    "on": "2026-12-27",
+    "price": 1.0,
+    "coin": "tez",
+    "usd": 0.19,
+    "from": "the artist"
+   },
+   "kind": "still",
+   "made": "2024-01",
+   "copies": 21
+  },
+  {
+   "c": "KT1Ev4qFZpBfypivDZLhT1kGqeqPTtbxkys7",
+   "t": "0",
+   "name": "𝗠𝗲𝗼𝘄 𝗪𝗮𝗹𝗸𝗶𝗻𝗴 🐾",
+   "link": "https://objkt.com/tokens/KT1Ev4qFZpBfypivDZLhT1kGqeqPTtbxkys7/0",
+   "by": [
+    "jsooyooo"
+   ],
+   "got": {
+    "how": "bought",
+    "on": "2026-12-26",
+    "price": 3.0,
+    "coin": "tez",
+    "usd": 0.58,
+    "from": "the artist"
+   },
+   "kind": "loop",
+   "made": "2025-04",
+   "copies": 11
+  },
+  {
+   "c": "KT1W4nVeXozWocqVuhMaJp6qytedrtsnbZiV",
+   "t": "0",
+   "name": "Sleeping Cat",
+   "link": "https://objkt.com/tokens/KT1W4nVeXozWocqVuhMaJp6qytedrtsnbZiV/0",
+   "by": [
+    "hina"
+   ],
+   "got": {
+    "how": "bought",
+    "on": "2026-12-26",
+    "price": 1.0,
+    "coin": "tez",
+    "usd": 0.19,
+    "from": "the artist"
+   },
+   "kind": "still",
+   "made": "2026-11",
+   "copies": 100
+  },
+  {
+   "c": "KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton",
+   "t": "715673",
+   "name": "Tiny Device #09: Teia Logos Viewer",
+   "link": "https://objkt.com/tokens/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/715673",
+   "by": [
+    "neelts"
+   ],
+   "got": {
+    "how": "bought",
+    "on": "2026-12-26",
+    "price": 0.5,
+    "coin": "tez",
+    "usd": 0.1,
+    "from": "the artist"
+   },
+   "kind": "interactive",
+   "made": "2022-04",
+   "copies": 200
+  },
+  {
+   "c": "KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton",
+   "t": "501556",
+   "name": "Arpijeez Pirate #015",
+   "link": "https://objkt.com/tokens/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/501556",
+   "by": [
+    "alvbit"
+   ],
+   "got": {
+    "how": "bought",
+    "on": "2026-12-26",
+    "price": 0.5,
+    "coin": "tez",
+    "usd": 0.1,
+    "from": "the artist"
+   },
+   "kind": "loop",
+   "made": "2021-11",
+   "copies": 20
+  },
+  {
+   "c": "KT1HZVd9Cjc2CMe3sQvXgbxhpJkdena21pih",
+   "t": "21774834975623554254696119751337106563220906985171663496680937747803662057611",
+   "name": "Skele 👒😿🌃📗📞😼🕯🌽",
+   "link": "https://objkt.com/tokens/KT1HZVd9Cjc2CMe3sQvXgbxhpJkdena21pih/21774834975623554254696119751337106563220906985171663496680937747803662057611",
+   "by": [
+    "john-karel"
+   ],
+   "got": {
+    "how": "our offer, accepted",
+    "on": "2026-12-26",
+    "price": 9.65,
+    "coin": "tez",
+    "usd": 1.85,
+    "from": "a collector"
+   },
+   "kind": "loop",
+   "made": "2021-11",
+   "copies": 1
+  },
+  {
+   "c": "KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton",
+   "t": "728494",
+   "name": "Turtle",
+   "link": "https://objkt.com/tokens/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/728494",
+   "by": [
+    "tileisle"
+   ],
+   "got": {
+    "how": "bought",
+    "on": "2026-12-26",
+    "price": 0.5,
+    "coin": "tez",
+    "usd": 0.1,
+    "from": "the artist"
+   },
+   "kind": "still",
+   "made": "2022-05",
+   "copies": 34
+  },
+  {
+   "c": "KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton",
+   "t": "730273",
+   "name": "bread buddy",
+   "link": "https://objkt.com/tokens/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/730273",
+   "by": [
+    "jesus-cripto"
+   ],
+   "got": {
+    "how": "bought",
+    "on": "2026-12-26",
+    "price": 2.0,
+    "coin": "tez",
+    "usd": 0.39,
+    "from": "the artist"
+   },
+   "kind": "loop",
+   "made": "2022-05",
+   "copies": 49
+  },
+  {
+   "c": "KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton",
+   "t": "735379",
+   "name": "race snail",
+   "link": "https://objkt.com/tokens/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/735379",
+   "by": [
+    "bitfishy"
+   ],
+   "got": {
+    "how": "bought",
+    "on": "2026-12-26",
+    "price": 3.0,
+    "coin": "tez",
+    "usd": 0.58,
+    "from": "the artist"
+   },
+   "kind": "loop",
+   "made": "2022-05",
+   "copies": 35
+  },
+  {
+   "c": "KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton",
+   "t": "808273",
+   "name": "Bycicle",
+   "link": "https://objkt.com/tokens/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/808273",
+   "by": [
+    "nati-com-fritas"
+   ],
+   "got": {
+    "how": "bought",
+    "on": "2026-12-26",
+    "price": 1.0,
+    "coin": "tez",
+    "usd": 0.19,
+    "from": "the artist"
+   },
+   "kind": "still",
+   "made": "2023-01",
+   "copies": 10
+  },
+  {
+   "c": "KT1SEE64AgKMfdfYoMDMA8DLePzrGUrRL8z3",
+   "t": "413",
+   "name": "Quam COL2",
+   "link": "https://objkt.com/tokens/KT1SEE64AgKMfdfYoMDMA8DLePzrGUrRL8z3/413",
+   "by": [
+    "francoise-gamma"
+   ],
+   "got": {
+    "how": "bought",
+    "on": "2026-12-26",
+    "price": 3.0,
+    "coin": "tez",
+    "usd": 0.58,
+    "from": "the artist"
+   },
+   "kind": "loop",
+   "made": "2024-03",
+   "copies": 20
+  },
+  {
+   "c": "KT1QfNSri1odF4jRur8uGpVkdj6yzy9gYXqt",
+   "t": "10",
+   "name": "Social Animals",
+   "link": "https://objkt.com/tokens/KT1QfNSri1odF4jRur8uGpVkdj6yzy9gYXqt/10",
+   "by": [
+    "animatic-rimma"
+   ],
+   "got": {
+    "how": "bought",
+    "on": "2026-12-26",
+    "price": 2.0,
+    "coin": "tez",
+    "usd": 0.39,
+    "from": "the artist"
+   },
+   "kind": "loop",
+   "made": "2024-12",
+   "copies": 100
+  },
+  {
+   "c": "KT1QyNsGksdJSy9E4aFQTiCsPjdWH3qkYRfw",
+   "t": "54",
+   "name": "lucky",
+   "link": "https://objkt.com/tokens/KT1QyNsGksdJSy9E4aFQTiCsPjdWH3qkYRfw/54",
+   "by": [
+    "emotion-grapher"
+   ],
+   "got": {
+    "how": "bought",
+    "on": "2026-12-26",
+    "price": 1.0,
+    "coin": "tez",
+    "usd": 0.19,
+    "from": "the artist"
+   },
+   "kind": "loop",
+   "made": "2025-08",
+   "copies": 11
+  },
+  {
+   "c": "KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton",
+   "t": "873096",
+   "name": "hot day / on a lake",
+   "link": "https://objkt.com/tokens/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/873096",
+   "by": [
+    "slnc"
+   ],
+   "got": {
+    "how": "bought",
+    "on": "2026-12-26",
+    "price": 3.5,
+    "coin": "tez",
+    "usd": 0.68,
+    "from": "the artist"
+   },
+   "kind": "loop",
+   "made": "2025-09",
+   "copies": 5
+  },
+  {
+   "c": "KT1Ua5zuvFpPP1peDHrdR1JL3HQKb51zsDXB",
+   "t": "16",
+   "name": "ƒᥣᥙᥴtᥙᥲtเꪮᥒ เᥒ ᥣᥲtเtᥙdꫀ᥉",
+   "link": "https://objkt.com/tokens/KT1Ua5zuvFpPP1peDHrdR1JL3HQKb51zsDXB/16",
+   "by": [
+    "x-m-i-l"
+   ],
+   "got": {
+    "how": "bought",
+    "on": "2026-12-26",
+    "price": 5.0,
+    "coin": "tez",
+    "usd": 0.97,
+    "from": "the artist"
+   },
+   "kind": "loop",
+   "made": "2025-12",
+   "copies": 10
+  },
+  {
+   "c": "KT1C64XtpTZ85ue3atoRPtph2znDBkdCWESj",
+   "t": "253",
+   "name": "meredian scape #1",
+   "link": "https://objkt.com/tokens/KT1C64XtpTZ85ue3atoRPtph2znDBkdCWESj/253",
+   "by": [
+    "plektani-art-christina-s"
+   ],
+   "got": {
+    "how": "gift",
+    "from": "the artist",
+    "on": "2026-12-26"
+   },
+   "kind": "still",
+   "made": "2026-03",
+   "copies": 25
+  },
+  {
+   "c": "KT1R89ivyMC9qe99SEYkn9zHJK7kv9238u9k",
+   "t": "41",
+   "name": "The Bench #14",
+   "link": "https://objkt.com/tokens/KT1R89ivyMC9qe99SEYkn9zHJK7kv9238u9k/41",
+   "by": [
+    "tokenpeacock"
+   ],
+   "got": {
+    "how": "bought",
+    "on": "2026-12-26",
+    "price": 5.0,
+    "coin": "tez",
+    "usd": 0.97,
+    "from": "the artist"
+   },
+   "kind": "video",
+   "made": "2026-05",
+   "copies": 3
+  },
+  {
+   "c": "KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton",
+   "t": "883024",
+   "name": "Sloth #51 - August 2026",
+   "link": "https://objkt.com/tokens/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/883024",
+   "by": [
+    "slothzine"
+   ],
+   "got": {
+    "how": "bought",
+    "on": "2026-12-26",
+    "price": 5.0,
+    "coin": "tez",
+    "usd": 0.97,
+    "from": "the artist"
+   },
+   "kind": "comic",
+   "made": "2026-08",
+   "copies": 151
+  },
+  {
+   "c": "KT1Vqbz53xxuqdMm3QrmiJ9AprXiBvAQRGmm",
+   "t": "36",
+   "name": "Wind Unknown",
+   "link": "https://objkt.com/tokens/KT1Vqbz53xxuqdMm3QrmiJ9AprXiBvAQRGmm/36",
+   "by": [
+    "arno-krent"
+   ],
+   "got": {
+    "how": "bought",
+    "on": "2026-12-26",
+    "price": 6.0,
+    "coin": "tez",
+    "usd": 1.16,
+    "from": "the artist"
+   },
+   "kind": "still",
+   "made": "2026-08",
+   "copies": 7
+  },
+  {
+   "c": "KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton",
+   "t": "885364",
+   "name": "a dog",
+   "link": "https://objkt.com/tokens/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/885364",
+   "by": [
+    "sosohhhh"
+   ],
+   "got": {
+    "how": "bought",
+    "on": "2026-12-26",
+    "price": 1.0,
+    "coin": "tez",
+    "usd": 0.19,
+    "from": "the artist"
+   },
+   "kind": "still",
+   "made": "2026-10",
+   "copies": 100
+  },
+  {
+   "c": "KT1XaCf6gkjFnKg3QmPfn6gep53moMvjkj1E",
+   "t": "49258",
+   "name": "THE MIDNIGHT WATCHER",
+   "link": "https://objkt.com/tokens/KT1XaCf6gkjFnKg3QmPfn6gep53moMvjkj1E/49258",
+   "by": [
+    "black-tez"
+   ],
+   "got": {
+    "how": "bought",
+    "on": "2026-12-26",
+    "price": 1.0,
+    "coin": "tez",
+    "usd": 0.19,
+    "from": "the artist"
+   },
+   "kind": "still",
+   "made": "2026-10",
+   "copies": 10
+  },
+  {
+   "c": "KT1Q1ZtDEW87VfZMs3QFnYX5Lbh8wN2B5ypV",
+   "t": "504",
+   "name": "달팽이관 - Going In",
+   "link": "https://objkt.com/tokens/KT1Q1ZtDEW87VfZMs3QFnYX5Lbh8wN2B5ypV/504",
+   "by": [
+    "nari"
+   ],
+   "got": {
+    "how": "bought",
+    "on": "2026-12-26",
+    "price": 2.0,
+    "coin": "tez",
+    "usd": 0.39,
+    "from": "the artist"
+   },
+   "kind": "still",
+   "made": "2026-11",
+   "copies": 16
+  },
+  {
+   "c": "KT1HZqnEzqsyWjdU8JXP1d5y8EDVmAMFLu1z",
+   "t": "2",
+   "name": "Still Life n.1",
+   "link": "https://objkt.com/tokens/KT1HZqnEzqsyWjdU8JXP1d5y8EDVmAMFLu1z/2",
+   "by": [
+    "pedro-jurubis"
+   ],
+   "got": {
+    "how": "bought",
+    "on": "2026-12-26",
+    "price": 5.0,
+    "coin": "tez",
+    "usd": 0.97,
+    "from": "the artist"
+   },
+   "kind": "still",
+   "made": "2026-11",
+   "copies": 10
+  },
+  {
+   "c": "KT1Q1ZtDEW87VfZMs3QFnYX5Lbh8wN2B5ypV",
+   "t": "591",
+   "name": "FREQUENCY BRAINFROG",
+   "link": "https://objkt.com/tokens/KT1Q1ZtDEW87VfZMs3QFnYX5Lbh8wN2B5ypV/591",
+   "by": [
+    "srchappell"
+   ],
+   "got": {
+    "how": "bought",
+    "on": "2026-12-26",
+    "price": 2.0,
+    "coin": "tez",
+    "usd": 0.39,
+    "from": "the artist"
+   },
+   "kind": "still",
+   "made": "2026-11",
+   "copies": 33
+  },
+  {
+   "c": "KT1XaCf6gkjFnKg3QmPfn6gep53moMvjkj1E",
+   "t": "50487",
+   "name": "Observer in the Foggy Alley",
+   "link": "https://objkt.com/tokens/KT1XaCf6gkjFnKg3QmPfn6gep53moMvjkj1E/50487",
+   "by": [
+    "veeyang"
+   ],
+   "got": {
+    "how": "bought",
+    "on": "2026-12-26",
+    "price": 2.0,
+    "coin": "tez",
+    "usd": 0.39,
+    "from": "the artist"
+   },
+   "kind": "still",
+   "made": "2026-11",
+   "copies": 10
+  },
+  {
+   "c": "KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton",
+   "t": "886797",
+   "name": "Love Burns",
+   "link": "https://objkt.com/tokens/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/886797",
+   "by": [
+    "jakestudyos"
+   ],
+   "got": {
+    "how": "bought",
+    "on": "2026-12-26",
+    "price": 5.55,
+    "coin": "tez",
+    "usd": 1.08,
+    "from": "the artist"
+   },
+   "kind": "loop",
+   "made": "2026-11",
+   "copies": 10
+  },
+  {
+   "c": "KT1RN13yqoprukizW3jSyLpKPetMvShbRCLm",
+   "t": "5",
+   "name": "Before the Rain",
+   "link": "https://objkt.com/tokens/KT1RN13yqoprukizW3jSyLpKPetMvShbRCLm/5",
+   "by": [
+    "ebllllue"
+   ],
+   "got": {
+    "how": "bought",
+    "on": "2026-12-26",
+    "price": 5.0,
+    "coin": "tez",
+    "usd": 0.97,
+    "from": "the artist"
+   },
+   "kind": "still",
+   "made": "2026-11",
+   "copies": 5
+  },
+  {
+   "c": "KT1XaCf6gkjFnKg3QmPfn6gep53moMvjkj1E",
+   "t": "51838",
+   "name": "The laundromat at midnight - last month of laundry",
+   "link": "https://objkt.com/tokens/KT1XaCf6gkjFnKg3QmPfn6gep53moMvjkj1E/51838",
+   "by": [
+    "side-effects-plektani-art-christina-s"
+   ],
+   "got": {
+    "how": "bought",
+    "on": "2026-12-26",
+    "price": 2.0,
+    "coin": "tez",
+    "usd": 0.39,
+    "from": "the artist"
+   },
+   "kind": "still",
+   "made": "2026-12",
+   "copies": 31
+  },
+  {
+   "c": "KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton",
+   "t": "887629",
+   "name": "Beats All You Never Saw",
+   "link": "https://objkt.com/tokens/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/887629",
+   "by": [
+    "texadelic"
+   ],
+   "got": {
+    "how": "bought",
+    "on": "2026-12-26",
+    "price": 6.0,
+    "coin": "tez",
+    "usd": 1.17,
+    "from": "the artist"
+   },
+   "kind": "still",
+   "made": "2026-12",
+   "copies": 24
+  },
+  {
+   "c": "KT1TJNQfcWo9URsQorQLqtzfSLuogqa2kQqS",
+   "t": "11",
+   "name": "mood color: white",
+   "link": "https://objkt.com/tokens/KT1TJNQfcWo9URsQorQLqtzfSLuogqa2kQqS/11",
+   "by": [
+    "alina-morrele"
+   ],
+   "got": {
+    "how": "bought",
+    "on": "2026-12-26",
+    "price": 2.7,
+    "coin": "tez",
+    "usd": 0.52,
+    "from": "the artist"
+   },
+   "kind": "still",
+   "made": "2026-12",
+   "copies": 27
+  },
+  {
+   "c": "KT1VDPTkpUrBqz5jzKgFTP5Sxrg23H2MNA9p",
+   "t": "305",
+   "name": "Hamlet’s cat",
+   "link": "https://objkt.com/tokens/KT1VDPTkpUrBqz5jzKgFTP5Sxrg23H2MNA9p/305",
+   "by": [
+    "tati-art"
+   ],
+   "got": {
+    "how": "bought",
+    "on": "2026-12-26",
+    "price": 0.5,
+    "coin": "tez",
+    "usd": 0.1,
+    "from": "the artist"
+   },
+   "kind": "still",
+   "made": "2026-12",
+   "copies": 15
+  },
+  {
+   "c": "KT1RXGYs7CayP4SCwbpiBFMDqUpHWfTDtDxK",
+   "t": "8",
+   "name": "Xeroxed Matrix",
+   "link": "https://objkt.com/tokens/KT1RXGYs7CayP4SCwbpiBFMDqUpHWfTDtDxK/8",
+   "by": [
+    "colon"
+   ],
+   "got": {
+    "how": "bought",
+    "on": "2026-12-26",
+    "price": 3.0,
+    "coin": "tez",
+    "usd": 0.58,
+    "from": "the artist"
+   },
+   "kind": "still",
+   "made": "2026-12",
+   "copies": 3
+  },
+  {
+   "c": "KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton",
+   "t": "285395",
+   "name": "golden, good luck, duck, goose?... pony? ¯\\_(ツ)_/¯",
+   "link": "https://objkt.com/tokens/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/285395",
+   "by": [
+    "byandreas"
+   ],
+   "got": {
+    "how": "bought",
+    "on": "2026-12-25",
+    "price": 13.0,
+    "coin": "tez",
+    "usd": 2.52,
+    "from": "the artist"
+   },
+   "kind": "loop",
+   "made": "2021-09",
+   "copies": 21
+  },
+  {
+   "c": "KT1H9Nvud4PwjQVuqWHGAzbPZbVPkywAqku6",
+   "t": "19",
+   "name": "Plant",
+   "link": "https://objkt.com/tokens/KT1H9Nvud4PwjQVuqWHGAzbPZbVPkywAqku6/19",
+   "by": [
+    "sp-gelsesmaskinen"
+   ],
+   "got": {
+    "how": "bought",
+    "on": "2026-12-25",
+    "price": 10.0,
+    "coin": "tez",
+    "usd": 1.94,
+    "from": "the artist"
+   },
+   "kind": "3d",
+   "made": "2023-09",
+   "copies": 100
+  },
+  {
+   "c": "KT1DkiD1UyMXLgGX7WrU8SuezvU7hrhZs2YX",
+   "t": "4",
+   "name": "Where Language Meets Form",
+   "link": "https://objkt.com/tokens/KT1DkiD1UyMXLgGX7WrU8SuezvU7hrhZs2YX/4",
+   "by": [
+    "mark-webster"
+   ],
+   "got": {
+    "how": "bought",
+    "on": "2026-12-25",
+    "price": 5.0,
+    "coin": "tez",
+    "usd": 0.97,
+    "from": "the artist"
+   },
+   "kind": "still",
+   "made": "2026-04",
+   "copies": 50
+  },
+  {
+   "c": "KT1XaCf6gkjFnKg3QmPfn6gep53moMvjkj1E",
+   "t": "45470",
+   "name": "A @wblut postcard, 260903",
+   "link": "https://objkt.com/tokens/KT1XaCf6gkjFnKg3QmPfn6gep53moMvjkj1E/45470",
+   "by": [
+    "frederik-vanhoutte"
+   ],
+   "got": {
+    "how": "bought",
+    "on": "2026-12-25",
+    "price": 1.0,
+    "coin": "tez",
+    "usd": 0.19,
+    "from": "the artist"
+   },
+   "kind": "still",
+   "made": "2026-09",
+   "copies": 10000
+  },
+  {
+   "c": "KT1LjmAdYQCLBjwv4S2oFkEzyHVkomAf5MrW",
+   "t": "30997",
+   "name": "Study for \"Allégories booléennes\" #06",
+   "link": "https://objkt.com/tokens/KT1LjmAdYQCLBjwv4S2oFkEzyHVkomAf5MrW/30997",
+   "by": [
+    "julien-espagnon"
+   ],
+   "got": {
+    "how": "bought",
+    "on": "2026-12-25",
+    "price": 10.0,
+    "coin": "tez",
+    "usd": 1.94,
+    "from": "the artist"
+   },
+   "kind": "still",
+   "made": "2022-11",
+   "copies": 20
+  },
+  {
+   "c": "KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton",
+   "t": "823183",
+   "name": "Me-owtside of work: Kaki Jalan",
+   "link": "https://objkt.com/tokens/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/823183",
+   "by": [
+    "mumu-the-stan"
+   ],
+   "got": {
+    "how": "bought",
+    "on": "2026-12-25",
+    "price": 15.0,
+    "coin": "tez",
+    "usd": 2.9,
+    "from": "the artist"
+   },
+   "kind": "loop",
+   "made": "2023-05",
+   "copies": 25
+  },
+  {
+   "c": "KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton",
+   "t": "17307",
+   "name": "Bluetail (1998-; NFT/SVG Version, 3.30.2021)",
+   "link": "https://objkt.com/tokens/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/17307",
+   "by": [
+    "golan-levin"
+   ],
+   "got": {
+    "how": "bought",
+    "on": "2026-12-25",
+    "price": 5.0,
+    "coin": "tez",
+    "usd": 0.97,
+    "from": "the artist"
+   },
+   "kind": "interactive",
+   "made": "2021-03",
+   "copies": 998
+  },
+  {
+   "c": "solana",
+   "t": "2QGNwDV4ssFV5P2Sz614s1FpTUduPHdXhWw9LBmpHbHr",
+   "name": "Best Friend",
+   "link": "https://mallow.art/artwork/2QGNwDV4ssFV5P2Sz614s1FpTUduPHdXhWw9LBmpHbHr",
+   "by": [
+    "sha"
+   ],
+   "got": {
+    "how": "bought",
+    "on": "2026-12-25",
+    "price": 0.03,
+    "coin": "SOL",
+    "from": "not checked"
+   },
+   "kind": "still",
+   "made": null,
+   "copies": null
+  },
+  {
+   "c": "solana",
+   "t": "EF3fSzPgfLNefzsF4uZKTajVevHRAkCeioWr7pJ4NL5w",
+   "name": "Hot Wheels (Cab)",
+   "link": "https://mallow.art/artwork/EF3fSzPgfLNefzsF4uZKTajVevHRAkCeioWr7pJ4NL5w",
+   "by": [
+    "douglas"
+   ],
+   "got": {
+    "how": "bought",
+    "on": "2026-12-25",
+    "price": 1.0,
+    "coin": "SOL",
+    "from": "not checked"
+   },
+   "kind": "still",
+   "made": null,
+   "copies": null
+  },
+  {
+   "c": "KT1VydpgDesq8eiH5tfdwk125916L2XpBe2r",
+   "t": "25",
+   "name": "<race_horse>",
+   "link": "https://objkt.com/tokens/KT1VydpgDesq8eiH5tfdwk125916L2XpBe2r/25",
+   "by": [
+    "erw-n-renders"
+   ],
+   "got": {
+    "how": "bought",
+    "on": "2026-12-25",
+    "price": 8.88,
+    "coin": "tez",
+    "usd": 1.73,
+    "from": "the artist"
+   },
+   "kind": "interactive",
+   "made": "2026-10",
+   "copies": 10
+  },
+  {
+   "c": "KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton",
+   "t": "883009",
+   "name": "Wow Cat",
+   "link": "https://objkt.com/tokens/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/883009",
+   "by": [
+    "ffmec"
+   ],
+   "got": {
+    "how": "bought",
+    "on": "2026-12-25",
+    "price": 5.0,
+    "coin": "tez",
+    "usd": 0.97,
+    "from": "the artist"
+   },
+   "kind": "loop",
+   "made": "2026-08",
+   "copies": 8
+  },
+  {
+   "c": "KT1Q1ZtDEW87VfZMs3QFnYX5Lbh8wN2B5ypV",
+   "t": "416",
+   "name": "Snail Ball",
+   "link": "https://objkt.com/tokens/KT1Q1ZtDEW87VfZMs3QFnYX5Lbh8wN2B5ypV/416",
+   "by": [
+    "lara"
+   ],
+   "got": {
+    "how": "bought",
+    "on": "2026-12-25",
+    "price": 1.0,
+    "coin": "tez",
+    "usd": 0.19,
+    "from": "the artist"
+   },
+   "kind": "still",
+   "made": "2026-06",
+   "copies": 100
+  },
+  {
+   "c": "KT1XaCf6gkjFnKg3QmPfn6gep53moMvjkj1E",
+   "t": "51488",
+   "name": "No Fish Today",
+   "link": "https://objkt.com/tokens/KT1XaCf6gkjFnKg3QmPfn6gep53moMvjkj1E/51488",
+   "by": [
+    "mr-glossy-art"
+   ],
+   "got": {
+    "how": "bought",
+    "on": "2026-12-25",
+    "price": 1.0,
+    "coin": "tez",
+    "usd": 0.19,
+    "from": "the artist"
+   },
+   "kind": "still",
+   "made": "2026-11",
+   "copies": 10
+  },
+  {
+   "c": "KT1JfXBYRmkJSQa17zBMBMUTGJTunaARFR1E",
+   "t": "2",
+   "name": "Birthday boy",
+   "link": "https://objkt.com/tokens/KT1JfXBYRmkJSQa17zBMBMUTGJTunaARFR1E/2",
+   "by": [
+    "rey"
+   ],
+   "got": {
+    "how": "bought",
+    "on": "2026-12-25",
+    "price": 2.0,
+    "coin": "tez",
+    "usd": 0.39,
+    "from": "the artist"
+   },
+   "kind": "still",
+   "made": "2026-09",
+   "copies": 10
+  },
+  {
+   "c": "KT1PZMvGjn64ZiobYx8EbXouHhB4WNWPNq9F",
+   "t": "43",
+   "name": "💥WALLS🧱",
+   "link": "https://objkt.com/tokens/KT1PZMvGjn64ZiobYx8EbXouHhB4WNWPNq9F/43",
+   "by": [
+    "guruguruhyena"
+   ],
+   "got": {
+    "how": "bought",
+    "on": "2026-12-25",
+    "price": 5.55,
+    "coin": "tez",
+    "usd": 1.08,
+    "from": "the artist"
+   },
+   "kind": "interactive",
+   "made": "2026-08",
+   "copies": 100
+  },
+  {
+   "c": "KT1VbYP2YYRog3tZ5ZsgcuAi3gaUyfN3HDtv",
+   "t": "5",
+   "name": "The Drive: Hollomare Ch. 1",
+   "link": "https://objkt.com/tokens/KT1VbYP2YYRog3tZ5ZsgcuAi3gaUyfN3HDtv/5",
+   "by": [
+    "inspireencrypt"
+   ],
+   "got": {
+    "how": "bought",
+    "on": "2026-12-25",
+    "price": 4.2,
+    "coin": "tez",
+    "usd": 0.82,
+    "from": "the artist"
+   },
+   "kind": "interactive",
+   "made": "2026-10",
+   "copies": 10
+  },
+  {
+   "c": "KT1PYhNMBCprinac3LZcc7FAeFciBDjtk199",
+   "t": "9",
+   "name": "Shinsen Station",
+   "link": "https://objkt.com/tokens/KT1PYhNMBCprinac3LZcc7FAeFciBDjtk199/9",
+   "by": [
+    "noealz"
+   ],
+   "got": {
+    "how": "bought",
+    "on": "2026-12-25",
+    "price": 10.0,
+    "coin": "tez",
+    "usd": 1.94,
+    "from": "the artist"
+   },
+   "kind": "video",
+   "made": "2026-06",
+   "copies": 20
+  },
+  {
+   "c": "KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton",
+   "t": "196815",
+   "name": "UNICORN",
+   "link": "https://objkt.com/tokens/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/196815",
+   "by": [
+    "marc-craig"
+   ],
+   "got": {
+    "how": "bought",
+    "on": "2026-12-25",
+    "price": 2.0,
+    "coin": "tez",
+    "usd": 0.39,
+    "from": "the artist"
+   },
+   "kind": "still",
+   "made": "2021-08",
+   "copies": 50
+  },
+  {
+   "c": "KT1BvP5cbFY5LJDJsRGsi6Ws3mEk7JVLwWHr",
+   "t": "87",
+   "name": "BRAIN MACHINE",
+   "link": "https://objkt.com/tokens/KT1BvP5cbFY5LJDJsRGsi6Ws3mEk7JVLwWHr/87",
+   "by": [
+    "recollapse"
+   ],
+   "got": {
+    "how": "bought",
+    "on": "2026-12-25",
+    "price": 5.0,
+    "coin": "tez",
+    "usd": 0.97,
+    "from": "the artist"
+   },
+   "kind": "loop",
+   "made": "2026-11",
+   "copies": 40
+  },
+  {
+   "c": "KT1STGKYn5e6HHGNDftRp625w5k6xU3nfhZH",
+   "t": "142",
+   "name": "The People vs. Polly Pigeon",
+   "link": "https://objkt.com/tokens/KT1STGKYn5e6HHGNDftRp625w5k6xU3nfhZH/142",
+   "by": [
+    "snek"
+   ],
+   "got": {
+    "how": "bought",
+    "on": "2026-12-25",
+    "price": 1.0,
+    "coin": "tez",
+    "usd": 0.19,
+    "from": "the artist"
+   },
+   "kind": "still",
+   "made": "2026-11",
+   "copies": 197,
+   "fact": "there are 200 pigeons in there."
+  },
+  {
+   "c": "KT1VcDAYGLhGBHHQWZo7CgqVFffJumAXQMrw",
+   "t": "0",
+   "name": "Scribber 1",
+   "link": "https://objkt.com/tokens/KT1VcDAYGLhGBHHQWZo7CgqVFffJumAXQMrw/0",
+   "by": [
+    "jon-burgerman"
+   ],
+   "got": {
+    "how": "bought",
+    "on": "2026-12-25",
+    "price": 15.0,
+    "coin": "tez",
+    "usd": 2.92,
+    "from": "the artist"
+   },
+   "kind": "video",
+   "made": "2023-04",
+   "copies": 20
+  },
+  {
+   "c": "KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton",
+   "t": "9954",
+   "name": "Yellowtail (1998-; SVG/NFT version, 3.2021)",
+   "link": "https://objkt.com/tokens/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/9954",
+   "by": [
+    "golan-levin"
+   ],
+   "got": {
+    "how": "bought",
+    "on": "2026-12-25",
+    "price": 1.0,
+    "coin": "tez",
+    "usd": 0.19,
+    "from": "the artist"
+   },
+   "kind": "interactive",
+   "made": "2021-03",
+   "copies": 997
+  },
+  {
+   "c": "KT1AFq5XorPduoYyWxs5gEyrFK6fVjJVbtCj",
+   "t": "248",
+   "name": "捉迷藏 ｜Hide and seek",
+   "link": "https://objkt.com/tokens/KT1AFq5XorPduoYyWxs5gEyrFK6fVjJVbtCj/248",
+   "by": [
+    "little-oil-art"
+   ],
+   "got": {
+    "how": "bought",
+    "on": "2026-12-25",
+    "price": 10.0,
+    "coin": "tez",
+    "usd": 1.94,
+    "from": "the artist"
+   },
+   "kind": "still",
+   "made": "2021-08",
+   "copies": 10,
+   "fact": "it won an award of excellence in communication arts’ 62nd illustration annual."
+  },
+  {
+   "c": "KT1AFq5XorPduoYyWxs5gEyrFK6fVjJVbtCj",
+   "t": "9815",
+   "name": "身上三刀 旁邊一刀 three holes in the body and one beside it",
+   "link": "https://objkt.com/tokens/KT1AFq5XorPduoYyWxs5gEyrFK6fVjJVbtCj/9815",
+   "by": [
+    "signed-kuan"
+   ],
+   "got": {
+    "how": "bought",
+    "on": "2026-12-25",
+    "price": 2.0,
+    "coin": "tez",
+    "usd": 0.39,
+    "from": "the artist"
+   },
+   "kind": "still",
+   "made": "2022-08",
+   "copies": 8,
+   "fact": "the real painting’s 45.5 by 53 centimeters."
+  },
+  {
+   "c": "KT1AFq5XorPduoYyWxs5gEyrFK6fVjJVbtCj",
+   "t": "10140",
+   "name": "ウクライナの村の夜",
+   "link": "https://objkt.com/tokens/KT1AFq5XorPduoYyWxs5gEyrFK6fVjJVbtCj/10140",
+   "by": [
+    "mavka-lisova",
+    "oleg-dovgan"
+   ],
+   "got": {
+    "how": "bought",
+    "on": "2026-12-25",
+    "price": 4.0,
+    "coin": "tez",
+    "usd": 0.78,
+    "from": "the artist"
+   },
+   "kind": "still",
+   "made": "2022-08",
+   "copies": 4
+  },
+  {
+   "c": "KT1Xphnv7A1sUgRwZsecmAGFWm7WNxJz76ax",
+   "t": "2844",
+   "name": "Tez Dozen Team λ #444",
+   "link": "https://objkt.com/tokens/KT1Xphnv7A1sUgRwZsecmAGFWm7WNxJz76ax/2844",
+   "by": [
+    "tez-dozen"
+   ],
+   "got": {
+    "how": "bought",
+    "on": "2026-12-25",
+    "price": 35.0,
+    "coin": "tez",
+    "usd": 6.8,
+    "from": "a collector"
+   },
+   "kind": "interactive",
+   "made": "2022-01",
+   "copies": 1
+  },
+  {
+   "c": "KT1AFq5XorPduoYyWxs5gEyrFK6fVjJVbtCj",
+   "t": "6510",
+   "name": "《Étude 練習曲》#009",
+   "link": "https://objkt.com/tokens/KT1AFq5XorPduoYyWxs5gEyrFK6fVjJVbtCj/6510",
+   "by": [
+    "y-u-i-n"
+   ],
+   "got": {
+    "how": "bought",
+    "on": "2026-12-25",
+    "price": 0.5,
+    "coin": "tez",
+    "usd": 0.1,
+    "from": "the artist"
+   },
+   "kind": "still",
+   "made": "2022-04",
+   "copies": 6
+  },
+  {
+   "c": "KT1QqTVamPvqEHMCKkzvYN8mxsxCCYjQKsdD",
+   "t": "279",
+   "name": "Froggos #279",
+   "link": "https://objkt.com/tokens/KT1QqTVamPvqEHMCKkzvYN8mxsxCCYjQKsdD/279",
+   "by": [
+    "froggos"
+   ],
+   "got": {
+    "how": "bought",
+    "on": "2026-12-25",
+    "price": 20.0,
+    "coin": "tez",
+    "usd": 3.89,
+    "from": "a collector"
+   },
+   "kind": "still",
+   "made": "2022-01",
+   "copies": 1
+  },
+  {
+   "c": "KT1AFq5XorPduoYyWxs5gEyrFK6fVjJVbtCj",
+   "t": "27463",
+   "name": "榕窗 · 鐵花 BANYAN GRILLE — WROUGHT",
+   "link": "https://objkt.com/tokens/KT1AFq5XorPduoYyWxs5gEyrFK6fVjJVbtCj/27463",
+   "by": [
+    "banyan-grille"
+   ],
+   "got": {
+    "how": "bought",
+    "on": "2026-12-25",
+    "price": 3.0,
+    "coin": "tez",
+    "usd": 0.58,
+    "from": "the artist"
+   },
+   "kind": "interactive",
+   "made": "2026-06",
+   "copies": 10
+  },
+  {
+   "c": "KT1HZVd9Cjc2CMe3sQvXgbxhpJkdena21pih",
+   "t": "80149604321696767389148037520535915056939614793435973538526872652759166924468",
+   "name": "Skele 🍉🤎🎃🥦🕳🌋🍌💜",
+   "link": "https://objkt.com/tokens/KT1HZVd9Cjc2CMe3sQvXgbxhpJkdena21pih/80149604321696767389148037520535915056939614793435973538526872652759166924468",
+   "by": [
+    "john-karel"
+   ],
+   "got": {
+    "how": "bought",
+    "on": "2026-12-25",
+    "price": 13.0,
+    "coin": "tez",
+    "usd": 2.53,
+    "from": "a collector"
+   },
+   "kind": "loop",
+   "made": "2021-11",
+   "copies": 1
+  },
+  {
+   "c": "KT1AFq5XorPduoYyWxs5gEyrFK6fVjJVbtCj",
+   "t": "26310",
+   "name": "Non-Linear Landscape // 非線性地景",
+   "link": "https://objkt.com/tokens/KT1AFq5XorPduoYyWxs5gEyrFK6fVjJVbtCj/26310",
+   "by": [
+    "chuang-che-kuang"
+   ],
+   "got": {
+    "how": "bought",
+    "on": "2026-12-25",
+    "price": 2.0,
+    "coin": "tez",
+    "usd": 0.39,
+    "from": "the artist"
+   },
+   "kind": "video",
+   "made": "2025-01",
+   "copies": 5
+  },
+  {
+   "c": "KT1QqTVamPvqEHMCKkzvYN8mxsxCCYjQKsdD",
+   "t": "2204",
+   "name": "Froggos #2204",
+   "link": "https://objkt.com/tokens/KT1QqTVamPvqEHMCKkzvYN8mxsxCCYjQKsdD/2204",
+   "by": [
+    "froggos"
+   ],
+   "got": {
+    "how": "bought",
+    "on": "2026-12-25",
+    "price": 22.222,
+    "coin": "tez",
+    "usd": 4.32,
+    "from": "a collector",
+    "seller_x": "iktxyz"
+   },
+   "kind": "still",
+   "made": "2022-01",
+   "copies": 1
+  },
+  {
+   "c": "KT1Xphnv7A1sUgRwZsecmAGFWm7WNxJz76ax",
+   "t": "2190",
+   "name": "Tez Dozen Team κ #270",
+   "link": "https://objkt.com/tokens/KT1Xphnv7A1sUgRwZsecmAGFWm7WNxJz76ax/2190",
+   "by": [
+    "tez-dozen"
+   ],
+   "got": {
+    "how": "bought",
+    "on": "2026-12-25",
+    "price": 45.0,
+    "coin": "tez",
+    "usd": 8.75,
+    "from": "a collector"
+   },
+   "kind": "interactive",
+   "made": "2022-01",
+   "copies": 1
+  },
+  {
+   "c": "KT1HZVd9Cjc2CMe3sQvXgbxhpJkdena21pih",
+   "t": "107312393680267229042134345833499142943186178774692065100395303065481994489103",
+   "name": "Skele 👨‍🎨🐷💋🍗🍑🍞🧼👾",
+   "link": "https://objkt.com/tokens/KT1HZVd9Cjc2CMe3sQvXgbxhpJkdena21pih/107312393680267229042134345833499142943186178774692065100395303065481994489103",
+   "by": [
+    "john-karel"
+   ],
+   "got": {
+    "how": "bought",
+    "on": "2026-12-25",
+    "price": 10.995,
+    "coin": "tez",
+    "usd": 2.14,
+    "from": "a collector",
+    "seller_x": "Mr_Dmitry_"
+   },
+   "kind": "loop",
+   "made": "2021-11",
+   "copies": 1
+  },
+  {
+   "c": "KT1AFq5XorPduoYyWxs5gEyrFK6fVjJVbtCj",
+   "t": "1610",
+   "name": "2021 Solo Exhibition 3D study",
+   "link": "https://objkt.com/tokens/KT1AFq5XorPduoYyWxs5gEyrFK6fVjJVbtCj/1610",
+   "by": [
+    "yao-chung-han"
+   ],
+   "got": {
+    "how": "bought",
+    "on": "2026-12-25",
+    "price": 2.0,
+    "coin": "tez",
+    "usd": 0.39,
+    "from": "the artist"
+   },
+   "kind": "still",
+   "made": "2021-12",
+   "copies": 5
+  },
+  {
+   "c": "KT1Xphnv7A1sUgRwZsecmAGFWm7WNxJz76ax",
+   "t": "3092",
+   "name": "Tez Dozen Team μ #212",
+   "link": "https://objkt.com/tokens/KT1Xphnv7A1sUgRwZsecmAGFWm7WNxJz76ax/3092",
+   "by": [
+    "tez-dozen"
+   ],
+   "got": {
+    "how": "bought",
+    "on": "2026-12-25",
+    "price": 40.0,
+    "coin": "tez",
+    "usd": 7.77,
+    "from": "a collector"
+   },
+   "kind": "interactive",
+   "made": "2022-01",
+   "copies": 1
+  },
+  {
+   "c": "KT1HZVd9Cjc2CMe3sQvXgbxhpJkdena21pih",
+   "t": "62464264478993150243139040040659111899346800839753254119686479570581345837123",
+   "name": "Skele 🧙‍♀️🤎🟥🐳🐸🏀⚡🌻",
+   "link": "https://objkt.com/tokens/KT1HZVd9Cjc2CMe3sQvXgbxhpJkdena21pih/62464264478993150243139040040659111899346800839753254119686479570581345837123",
+   "by": [
+    "john-karel"
+   ],
+   "got": {
+    "how": "bought",
+    "on": "2026-12-25",
+    "price": 13.0,
+    "coin": "tez",
+    "usd": 2.53,
+    "from": "a collector"
+   },
+   "kind": "loop",
+   "made": "2021-11",
+   "copies": 1
+  },
+  {
+   "c": "KT1QqTVamPvqEHMCKkzvYN8mxsxCCYjQKsdD",
+   "t": "522",
+   "name": "Froggos #522",
+   "link": "https://objkt.com/tokens/KT1QqTVamPvqEHMCKkzvYN8mxsxCCYjQKsdD/522",
+   "by": [
+    "froggos"
+   ],
+   "got": {
+    "how": "bought",
+    "on": "2026-12-25",
+    "price": 20.0,
+    "coin": "tez",
+    "usd": 3.89,
+    "from": "a collector"
+   },
+   "kind": "still",
+   "made": "2022-01",
+   "copies": 1
+  },
+  {
+   "c": "KT1AFq5XorPduoYyWxs5gEyrFK6fVjJVbtCj",
+   "t": "8061",
+   "name": "缺席—2022（版本一） Absence-2022 / Edition 1",
+   "link": "https://objkt.com/tokens/KT1AFq5XorPduoYyWxs5gEyrFK6fVjJVbtCj/8061",
+   "by": [
+    "hong-jun-yuan"
+   ],
+   "got": {
+    "how": "bought",
+    "on": "2026-12-25",
+    "price": 5.0,
+    "coin": "tez",
+    "usd": 0.97,
+    "from": "the artist"
+   },
+   "kind": "video",
+   "made": "2022-05",
+   "copies": 10,
+   "fact": "half of the artist’s cut from this one goes to help ukraine."
+  },
+  {
+   "c": "KT1UWTzBTLeLzUuNK111XACNx2Rfvfxgb2Cu",
+   "t": "25",
+   "name": "The Cat on the Beach",
+   "link": "https://objkt.com/tokens/KT1UWTzBTLeLzUuNK111XACNx2Rfvfxgb2Cu/25",
+   "by": [
+    "feyzullah-tunc"
+   ],
+   "got": {
+    "how": "bought",
+    "on": "2026-12-25",
+    "price": 5.0,
+    "coin": "tez",
+    "usd": 0.98,
+    "from": "the artist"
+   },
+   "kind": "still",
+   "made": "2026-11",
+   "copies": 10
+  },
+  {
+   "c": "KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton",
+   "t": "875057",
+   "name": "Mazda By Moonlight",
+   "link": "https://objkt.com/tokens/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/875057",
+   "by": [
+    "sansfomo"
+   ],
+   "got": {
+    "how": "bought",
+    "on": "2026-12-25",
+    "price": 1.11,
+    "coin": "tez",
+    "usd": 0.22,
+    "from": "the artist"
+   },
+   "kind": "loop",
+   "made": "2025-11",
+   "copies": 11
+  },
+  {
+   "c": "KT1NfZ21hgJVYR79GgmQn6FDbNn8Pu5VuLRd",
+   "t": "20",
+   "name": "Sit with me",
+   "link": "https://objkt.com/tokens/KT1NfZ21hgJVYR79GgmQn6FDbNn8Pu5VuLRd/20",
+   "by": [
+    "dorotheenft"
+   ],
+   "got": {
+    "how": "bought",
+    "on": "2026-12-25",
+    "price": 2.5,
+    "coin": "tez",
+    "usd": 0.49,
+    "from": "the artist"
+   },
+   "kind": "still",
+   "made": "2026-02",
+   "copies": 10
+  },
+  {
+   "c": "KT1Fzn6BEBTkzqpmp65x4jt4othQqfHjCtAF",
+   "t": "209",
+   "name": "The Tree of Tezos Dreams",
+   "link": "https://objkt.com/tokens/KT1Fzn6BEBTkzqpmp65x4jt4othQqfHjCtAF/209",
+   "by": [
+    "that-pinball-guy"
+   ],
+   "got": {
+    "how": "bought",
+    "on": "2026-12-25",
+    "price": 1.0,
+    "coin": "tez",
+    "usd": 0.2,
+    "from": "the artist"
+   },
+   "kind": "loop",
+   "made": "2026-12",
+   "copies": 100
+  },
+  {
+   "c": "KT1L2wzAuWm7bK9accvjBpEBs5mZjdJ5R7xG",
+   "t": "49",
+   "name": "MC SANTA",
+   "link": "https://objkt.com/tokens/KT1L2wzAuWm7bK9accvjBpEBs5mZjdJ5R7xG/49",
+   "by": [
+    "tamas-antal"
+   ],
+   "got": {
+    "how": "bought",
+    "on": "2026-12-25",
+    "price": 2.22,
+    "coin": "tez",
+    "usd": 0.43,
+    "from": "the artist"
+   },
+   "kind": "interactive",
+   "made": "2026-12",
+   "copies": 88
+  },
+  {
+   "c": "KT1XaCf6gkjFnKg3QmPfn6gep53moMvjkj1E",
+   "t": "53656",
+   "name": "Misty Date",
+   "link": "https://objkt.com/tokens/KT1XaCf6gkjFnKg3QmPfn6gep53moMvjkj1E/53656",
+   "by": [
+    "mr-glossy-art"
+   ],
+   "got": {
+    "how": "bought",
+    "on": "2026-12-25",
+    "price": 2.0,
+    "coin": "tez",
+    "usd": 0.39,
+    "from": "the artist"
+   },
+   "kind": "loop",
+   "made": "2026-12",
+   "copies": 10
+  },
+  {
+   "c": "KT1VHoxXoYX9LYEKe1AjPHaRq3zPZ4cZd6my",
+   "t": "5057",
+   "name": "Green frog",
+   "link": "https://objkt.com/tokens/KT1VHoxXoYX9LYEKe1AjPHaRq3zPZ4cZd6my/5057",
+   "by": [
+    "mohammad-javad-rostami"
+   ],
+   "got": {
+    "how": "bought",
+    "on": "2026-12-25",
+    "price": 5.0,
+    "coin": "tez",
+    "usd": 0.98,
+    "from": "the artist"
+   },
+   "kind": "still",
+   "made": "2025-02",
+   "copies": 6
+  },
+  {
+   "c": "KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton",
+   "t": "887951",
+   "name": "BEETLE",
+   "link": "https://objkt.com/tokens/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/887951",
+   "by": [
+    "benjamin-arola"
+   ],
+   "got": {
+    "how": "bought",
+    "on": "2026-12-25",
+    "price": 0.5,
+    "coin": "tez",
+    "usd": 0.1,
+    "from": "the artist"
+   },
+   "kind": "still",
+   "made": "2026-12",
+   "copies": 100
+  },
+  {
+   "c": "KT1VDPTkpUrBqz5jzKgFTP5Sxrg23H2MNA9p",
+   "t": "301",
+   "name": "Suite “Golden Fish “",
+   "link": "https://objkt.com/tokens/KT1VDPTkpUrBqz5jzKgFTP5Sxrg23H2MNA9p/301",
+   "by": [
+    "tati-art"
+   ],
+   "got": {
+    "how": "bought",
+    "on": "2026-12-25",
+    "price": 0.5,
+    "coin": "tez",
+    "usd": 0.1,
+    "from": "the artist"
+   },
+   "kind": "still",
+   "made": "2026-12",
+   "copies": 15
+  },
+  {
+   "c": "KT1XaCf6gkjFnKg3QmPfn6gep53moMvjkj1E",
+   "t": "53525",
+   "name": "What is Christmas if not an open heart?",
+   "link": "https://objkt.com/tokens/KT1XaCf6gkjFnKg3QmPfn6gep53moMvjkj1E/53525",
+   "by": [
+    "plektani-art-glitch-art-by-paraxenod"
+   ],
+   "got": {
+    "how": "bought",
+    "on": "2026-12-25",
+    "price": 0.5,
+    "coin": "tez",
+    "usd": 0.1,
+    "from": "the artist"
+   },
+   "kind": "loop",
+   "made": "2026-12",
+   "copies": 100
+  },
+  {
+   "c": "KT1GxqKv8tWVxRrWADVcWnKp6UDkqhpcTtKv",
+   "t": "88",
+   "name": "Perfectly Useless",
+   "link": "https://objkt.com/tokens/KT1GxqKv8tWVxRrWADVcWnKp6UDkqhpcTtKv/88",
+   "by": [
+    "nad-g"
+   ],
+   "got": {
+    "how": "bought",
+    "on": "2026-12-25",
+    "price": 5.0,
+    "coin": "tez",
+    "usd": 0.98,
+    "from": "the artist"
+   },
+   "kind": "still",
+   "made": "2026-12",
+   "copies": 5
+  },
+  {
+   "c": "KT1EKNnM4kKS7k6CMMsEtMYvPDPawnTtsdeK",
+   "t": "6",
+   "name": "Makiuma",
+   "link": "https://objkt.com/tokens/KT1EKNnM4kKS7k6CMMsEtMYvPDPawnTtsdeK/6",
+   "by": [
+    "pixelsushirobot"
+   ],
+   "got": {
+    "how": "bought",
+    "on": "2026-12-25",
+    "price": 3.0,
+    "coin": "tez",
+    "usd": 0.59,
+    "from": "the artist"
+   },
+   "kind": "interactive",
+   "made": "2026-11",
+   "copies": 100
+  },
+  {
+   "c": "KT1KexwpdfpB17bcT5ySHadiQyR6noaRsJs9",
+   "t": "61",
+   "name": "Much Love 2027",
+   "link": "https://objkt.com/tokens/KT1KexwpdfpB17bcT5ySHadiQyR6noaRsJs9/61",
+   "by": [
+    "turon",
+    "yonney"
+   ],
+   "got": {
+    "how": "gift",
+    "from": "the artist",
+    "on": "2026-12-10"
+   },
+   "kind": "still",
+   "made": "2026-12",
+   "copies": 77
+  },
+  {
+   "c": "KT1Xphnv7A1sUgRwZsecmAGFWm7WNxJz76ax",
+   "t": "2970",
+   "name": "Tez Dozen Team μ #090",
+   "link": "https://objkt.com/tokens/KT1Xphnv7A1sUgRwZsecmAGFWm7WNxJz76ax/2970",
+   "by": [
+    "tez-dozen"
+   ],
+   "got": {
+    "how": "bought",
+    "on": "2026-12-03",
+    "price": 12.0,
+    "coin": "tez",
+    "usd": 2.67,
+    "from": "a collector"
+   },
+   "kind": "interactive",
+   "made": "2022-01",
+   "copies": 1
+  },
+  {
+   "c": "KT1Xphnv7A1sUgRwZsecmAGFWm7WNxJz76ax",
+   "t": "1626",
+   "name": "Tez Dozen Team ι #186",
+   "link": "https://objkt.com/tokens/KT1Xphnv7A1sUgRwZsecmAGFWm7WNxJz76ax/1626",
+   "by": [
+    "tez-dozen"
+   ],
+   "got": {
+    "how": "bought",
+    "on": "2026-12-03",
+    "price": 9.0,
+    "coin": "tez",
+    "usd": 2.01,
+    "from": "a collector"
+   },
+   "kind": "interactive",
+   "made": "2022-01",
+   "copies": 1
+  },
+  {
+   "c": "KT1Xphnv7A1sUgRwZsecmAGFWm7WNxJz76ax",
+   "t": "1625",
+   "name": "Tez Dozen Team ι #185",
+   "link": "https://objkt.com/tokens/KT1Xphnv7A1sUgRwZsecmAGFWm7WNxJz76ax/1625",
+   "by": [
+    "tez-dozen"
+   ],
+   "got": {
+    "how": "bought",
+    "on": "2026-12-03",
+    "price": 12.0,
+    "coin": "tez",
+    "usd": 2.67,
+    "from": "a collector"
+   },
+   "kind": "interactive",
+   "made": "2022-01",
+   "copies": 1
+  },
+  {
+   "c": "KT1Xphnv7A1sUgRwZsecmAGFWm7WNxJz76ax",
+   "t": "1000",
+   "name": "Tez Dozen Team η #040",
+   "link": "https://objkt.com/tokens/KT1Xphnv7A1sUgRwZsecmAGFWm7WNxJz76ax/1000",
+   "by": [
+    "tez-dozen"
+   ],
+   "got": {
+    "how": "bought",
+    "on": "2026-12-03",
+    "price": 10.0,
+    "coin": "tez",
+    "usd": 2.23,
+    "from": "a collector"
+   },
+   "kind": "interactive",
+   "made": "2021-12",
+   "copies": 1
+  },
+  {
+   "c": "KT1Xphnv7A1sUgRwZsecmAGFWm7WNxJz76ax",
+   "t": "1623",
+   "name": "Tez Dozen Team ι #183",
+   "link": "https://objkt.com/tokens/KT1Xphnv7A1sUgRwZsecmAGFWm7WNxJz76ax/1623",
+   "by": [
+    "tez-dozen"
+   ],
+   "got": {
+    "how": "bought",
+    "on": "2026-12-03",
+    "price": 12.0,
+    "coin": "tez",
+    "usd": 2.67,
+    "from": "a collector"
+   },
+   "kind": "interactive",
+   "made": "2022-01",
+   "copies": 1
+  },
+  {
+   "c": "KT1Xphnv7A1sUgRwZsecmAGFWm7WNxJz76ax",
+   "t": "1781",
+   "name": "Tez Dozen Team ι #341",
+   "link": "https://objkt.com/tokens/KT1Xphnv7A1sUgRwZsecmAGFWm7WNxJz76ax/1781",
+   "by": [
+    "tez-dozen"
+   ],
+   "got": {
+    "how": "bought",
+    "on": "2026-12-03",
+    "price": 4.98,
+    "coin": "tez",
+    "usd": 1.11,
+    "from": "a collector"
+   },
+   "kind": "interactive",
+   "made": "2022-01",
+   "copies": 1
+  },
+  {
+   "c": "KT1Xphnv7A1sUgRwZsecmAGFWm7WNxJz76ax",
+   "t": "3238",
+   "name": "Tez Dozen Team μ #358",
+   "link": "https://objkt.com/tokens/KT1Xphnv7A1sUgRwZsecmAGFWm7WNxJz76ax/3238",
+   "by": [
+    "tez-dozen"
+   ],
+   "got": {
+    "how": "bought",
+    "on": "2026-12-03",
+    "price": 4.98,
+    "coin": "tez",
+    "usd": 1.11,
+    "from": "a collector"
+   },
+   "kind": "interactive",
+   "made": "2022-01",
+   "copies": 1
+  },
+  {
+   "c": "KT1HZVd9Cjc2CMe3sQvXgbxhpJkdena21pih",
+   "t": "82998848706186315388931738247039873232794926207640861307047483690103742843074",
+   "name": "Skele 👨‍🎨😸🍒🗃🍧🍑🧊🍉",
+   "link": "https://objkt.com/tokens/KT1HZVd9Cjc2CMe3sQvXgbxhpJkdena21pih/82998848706186315388931738247039873232794926207640861307047483690103742843074",
+   "by": [
+    "john-karel"
+   ],
+   "got": {
+    "how": "bought",
+    "on": "2026-12-03",
+    "price": 13.0,
+    "coin": "tez",
+    "usd": 2.89,
+    "from": "a collector"
+   },
+   "kind": "loop",
+   "made": "2021-10",
+   "copies": 1
+  },
+  {
+   "c": "KT1HZVd9Cjc2CMe3sQvXgbxhpJkdena21pih",
+   "t": "119201250287805322598003746590262490601463777928991746902019688356458820938487",
+   "name": "Skele 🍊🟩💃📓💦🍐🍗🎁",
+   "link": "https://objkt.com/tokens/KT1HZVd9Cjc2CMe3sQvXgbxhpJkdena21pih/119201250287805322598003746590262490601463777928991746902019688356458820938487",
+   "by": [
+    "john-karel"
+   ],
+   "got": {
+    "how": "bought",
+    "on": "2026-12-03",
+    "price": 13.0,
+    "coin": "tez",
+    "usd": 2.89,
+    "from": "a collector"
+   },
+   "kind": "loop",
+   "made": "2021-10",
+   "copies": 1
+  },
+  {
+   "c": "KT1HZVd9Cjc2CMe3sQvXgbxhpJkdena21pih",
+   "t": "30975351928537672786041613740678090992672519918113933600884241928674591463675",
+   "name": "Skele 🔲🏆😵🌻🎯🌿📼🌝",
+   "link": "https://objkt.com/tokens/KT1HZVd9Cjc2CMe3sQvXgbxhpJkdena21pih/30975351928537672786041613740678090992672519918113933600884241928674591463675",
+   "by": [
+    "john-karel"
+   ],
+   "got": {
+    "how": "bought",
+    "on": "2026-12-03",
+    "price": 11.105,
+    "coin": "tez",
+    "usd": 2.47,
+    "from": "a collector"
+   },
+   "kind": "loop",
+   "made": "2021-11",
+   "copies": 1
+  },
+  {
+   "c": "KT1HZVd9Cjc2CMe3sQvXgbxhpJkdena21pih",
+   "t": "28768035317898508959061062255020937160144091328461902897226993877697142718940",
+   "name": "Skele 🥕🐜🏮🤹‍♂️🌸🔪🦴🌾",
+   "link": "https://objkt.com/tokens/KT1HZVd9Cjc2CMe3sQvXgbxhpJkdena21pih/28768035317898508959061062255020937160144091328461902897226993877697142718940",
+   "by": [
+    "john-karel"
+   ],
+   "got": {
+    "how": "bought",
+    "on": "2026-12-03",
+    "price": 12.99,
+    "coin": "tez",
+    "usd": 2.89,
+    "from": "a collector"
+   },
+   "kind": "loop",
+   "made": "2021-11",
+   "copies": 1
+  },
+  {
+   "c": "KT1HZVd9Cjc2CMe3sQvXgbxhpJkdena21pih",
+   "t": "129982913285770398514145749213139499931186153497682882471066446834310515873136",
+   "name": "Skele 🥚🥕🟥👁7️⃣🥚👻🥦",
+   "link": "https://objkt.com/tokens/KT1HZVd9Cjc2CMe3sQvXgbxhpJkdena21pih/129982913285770398514145749213139499931186153497682882471066446834310515873136",
+   "by": [
+    "john-karel"
+   ],
+   "got": {
+    "how": "bought",
+    "on": "2026-12-03",
+    "price": 10.495,
+    "coin": "tez",
+    "usd": 2.33,
+    "from": "a collector"
+   },
+   "kind": "loop",
+   "made": "2021-11",
+   "copies": 1
+  },
+  {
+   "c": "KT1HZVd9Cjc2CMe3sQvXgbxhpJkdena21pih",
+   "t": "101407366933064939708133337671452368138818674058056274472461248372650768525361",
+   "name": "Skele 🥨😵🍧🎃🍅🔪⚽🐜",
+   "link": "https://objkt.com/tokens/KT1HZVd9Cjc2CMe3sQvXgbxhpJkdena21pih/101407366933064939708133337671452368138818674058056274472461248372650768525361",
+   "by": [
+    "john-karel"
+   ],
+   "got": {
+    "how": "bought",
+    "on": "2026-12-03",
+    "price": 10.0,
+    "coin": "tez",
+    "usd": 2.22,
+    "from": "a collector"
+   },
+   "kind": "loop",
+   "made": "2021-11",
+   "copies": 1
+  },
+  {
+   "c": "KT1HZVd9Cjc2CMe3sQvXgbxhpJkdena21pih",
+   "t": "107396129612160853211396363986226099532305027627732068462213712334050117870492",
+   "name": "Skele 🌸🍨⚡🍿🔋☕🍝🥗",
+   "link": "https://objkt.com/tokens/KT1HZVd9Cjc2CMe3sQvXgbxhpJkdena21pih/107396129612160853211396363986226099532305027627732068462213712334050117870492",
+   "by": [
+    "john-karel"
+   ],
+   "got": {
+    "how": "bought",
+    "on": "2026-12-03",
+    "price": 9.495,
+    "coin": "tez",
+    "usd": 2.11,
+    "from": "a collector"
+   },
+   "kind": "loop",
+   "made": "2021-11",
+   "copies": 1
+  },
+  {
+   "c": "KT1QqTVamPvqEHMCKkzvYN8mxsxCCYjQKsdD",
+   "t": "2161",
+   "name": "Froggos #2161",
+   "link": "https://objkt.com/tokens/KT1QqTVamPvqEHMCKkzvYN8mxsxCCYjQKsdD/2161",
+   "by": [
+    "froggos"
+   ],
+   "got": {
+    "how": "bought",
+    "on": "2026-12-03",
+    "price": 4.0,
+    "coin": "tez",
+    "usd": 0.89,
+    "from": "a collector"
+   },
+   "kind": "still",
+   "made": "2022-01",
+   "copies": 1
+  },
+  {
+   "c": "KT1QqTVamPvqEHMCKkzvYN8mxsxCCYjQKsdD",
+   "t": "1950",
+   "name": "Froggos #1950",
+   "link": "https://objkt.com/tokens/KT1QqTVamPvqEHMCKkzvYN8mxsxCCYjQKsdD/1950",
+   "by": [
+    "froggos"
+   ],
+   "got": {
+    "how": "bought",
+    "on": "2026-12-03",
+    "price": 4.0,
+    "coin": "tez",
+    "usd": 0.89,
+    "from": "a collector"
+   },
+   "kind": "still",
+   "made": "2022-01",
+   "copies": 1
+  },
+  {
+   "c": "KT1QqTVamPvqEHMCKkzvYN8mxsxCCYjQKsdD",
+   "t": "1507",
+   "name": "Froggos #1507",
+   "link": "https://objkt.com/tokens/KT1QqTVamPvqEHMCKkzvYN8mxsxCCYjQKsdD/1507",
+   "by": [
+    "froggos"
+   ],
+   "got": {
+    "how": "bought",
+    "on": "2026-12-03",
+    "price": 4.0,
+    "coin": "tez",
+    "usd": 0.89,
+    "from": "a collector"
+   },
+   "kind": "still",
+   "made": "2022-01",
+   "copies": 1
+  },
+  {
+   "c": "KT1QqTVamPvqEHMCKkzvYN8mxsxCCYjQKsdD",
+   "t": "1003",
+   "name": "Froggos #1003",
+   "link": "https://objkt.com/tokens/KT1QqTVamPvqEHMCKkzvYN8mxsxCCYjQKsdD/1003",
+   "by": [
+    "froggos"
+   ],
+   "got": {
+    "how": "bought",
+    "on": "2026-12-03",
+    "price": 4.0,
+    "coin": "tez",
+    "usd": 0.89,
+    "from": "a collector"
+   },
+   "kind": "still",
+   "made": "2022-01",
+   "copies": 1
+  },
+  {
+   "c": "KT1QqTVamPvqEHMCKkzvYN8mxsxCCYjQKsdD",
+   "t": "2086",
+   "name": "Froggos #2086",
+   "link": "https://objkt.com/tokens/KT1QqTVamPvqEHMCKkzvYN8mxsxCCYjQKsdD/2086",
+   "by": [
+    "froggos"
+   ],
+   "got": {
+    "how": "bought",
+    "on": "2026-12-03",
+    "price": 4.0,
+    "coin": "tez",
+    "usd": 0.89,
+    "from": "a collector"
+   },
+   "kind": "still",
+   "made": "2022-01",
+   "copies": 1
+  },
+  {
+   "c": "KT1QqTVamPvqEHMCKkzvYN8mxsxCCYjQKsdD",
+   "t": "1401",
+   "name": "Froggos #1401",
+   "link": "https://objkt.com/tokens/KT1QqTVamPvqEHMCKkzvYN8mxsxCCYjQKsdD/1401",
+   "by": [
+    "froggos"
+   ],
+   "got": {
+    "how": "bought",
+    "on": "2026-12-03",
+    "price": 4.0,
+    "coin": "tez",
+    "usd": 0.89,
+    "from": "a collector"
+   },
+   "kind": "still",
+   "made": "2022-01",
+   "copies": 1
+  },
+  {
+   "c": "KT1QqTVamPvqEHMCKkzvYN8mxsxCCYjQKsdD",
+   "t": "1484",
+   "name": "Froggos #1484",
+   "link": "https://objkt.com/tokens/KT1QqTVamPvqEHMCKkzvYN8mxsxCCYjQKsdD/1484",
+   "by": [
+    "froggos"
+   ],
+   "got": {
+    "how": "bought",
+    "on": "2026-12-03",
+    "price": 4.0,
+    "coin": "tez",
+    "usd": 0.89,
+    "from": "a collector"
+   },
+   "kind": "still",
+   "made": "2022-01",
+   "copies": 1
+  },
+  {
+   "c": "KT1TjXk92fhYkwfn3czJuaQp9GWUvDe83PwU",
+   "t": "44",
+   "name": "Pigment Descent",
+   "link": "https://objkt.com/tokens/KT1TjXk92fhYkwfn3czJuaQp9GWUvDe83PwU/44",
+   "by": [
+    "turon"
+   ],
+   "got": {
+    "how": "gift",
+    "from": "the artist",
+    "on": "2026-12-02"
+   },
+   "kind": "still",
+   "made": "2026-12",
+   "copies": 49
+  },
+  {
+   "c": "KT1TjXk92fhYkwfn3czJuaQp9GWUvDe83PwU",
+   "t": "46",
+   "name": "The Child Who Learned the City",
+   "link": "https://objkt.com/tokens/KT1TjXk92fhYkwfn3czJuaQp9GWUvDe83PwU/46",
+   "by": [
+    "turon"
+   ],
+   "got": {
+    "how": "gift",
+    "from": "the artist",
+    "on": "2026-12-02"
+   },
+   "kind": "still",
+   "made": "2026-12",
+   "copies": 49
+  },
+  {
+   "c": "KT1XaCf6gkjFnKg3QmPfn6gep53moMvjkj1E",
+   "t": "51445",
+   "name": "Silence Is a Luxury",
+   "link": "https://objkt.com/tokens/KT1XaCf6gkjFnKg3QmPfn6gep53moMvjkj1E/51445",
+   "by": [
+    "turon"
+   ],
+   "got": {
+    "how": "gift",
+    "from": "the artist",
+    "on": "2026-11-30"
+   },
+   "kind": "still",
+   "made": "2026-11",
+   "copies": 10
+  },
+  {
+   "c": "KT1TRufduZHoTYtEywQziuX8k8YuzS94CRS2",
+   "t": "4",
+   "name": "All night working",
+   "link": "https://objkt.com/tokens/KT1TRufduZHoTYtEywQziuX8k8YuzS94CRS2/4",
+   "by": [
+    "turon"
+   ],
+   "got": {
+    "how": "gift",
+    "from": "the artist",
+    "on": "2026-11-30"
+   },
+   "kind": "loop",
+   "made": "2026-11",
+   "copies": 999
+  },
+  {
+   "c": "KT1TjXk92fhYkwfn3czJuaQp9GWUvDe83PwU",
+   "t": "36",
+   "name": "The Anatomy of Control",
+   "link": "https://objkt.com/tokens/KT1TjXk92fhYkwfn3czJuaQp9GWUvDe83PwU/36",
+   "by": [
+    "turon"
+   ],
+   "got": {
+    "how": "gift",
+    "from": "the artist",
+    "on": "2026-11-29"
+   },
+   "kind": "still",
+   "made": "2026-11",
+   "copies": 1000
+  },
+  {
+   "c": "KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton",
+   "t": "887009",
+   "name": "Elephant Noun #01 — Popo of Bonoua",
+   "link": "https://objkt.com/tokens/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/887009",
+   "by": [
+    "tezos-cote-d-ivoire"
+   ],
+   "got": {
+    "how": "bought",
+    "on": "2026-11-27",
+    "price": 1.0,
+    "coin": "tez",
+    "usd": 0.22,
+    "from": "the artist"
+   },
+   "kind": "still",
+   "made": "2026-11",
+   "copies": 10
+  },
+  {
+   "c": "KT1XaCf6gkjFnKg3QmPfn6gep53moMvjkj1E",
+   "t": "51085",
+   "name": "Dystopic #2",
+   "link": "https://objkt.com/tokens/KT1XaCf6gkjFnKg3QmPfn6gep53moMvjkj1E/51085",
+   "by": [
+    "side-effects-plektani-art-christina-s"
+   ],
+   "got": {
+    "how": "bought",
+    "on": "2026-11-27",
+    "price": 2.0,
+    "coin": "tez",
+    "usd": 0.44,
+    "from": "the artist"
+   },
+   "kind": "still",
+   "made": "2026-11",
+   "copies": 35
+  },
+  {
+   "c": "KT1XaCf6gkjFnKg3QmPfn6gep53moMvjkj1E",
+   "t": "51084",
+   "name": "Dystopic #1",
+   "link": "https://objkt.com/tokens/KT1XaCf6gkjFnKg3QmPfn6gep53moMvjkj1E/51084",
+   "by": [
+    "side-effects-plektani-art-christina-s"
+   ],
+   "got": {
+    "how": "bought",
+    "on": "2026-11-27",
+    "price": 2.0,
+    "coin": "tez",
+    "usd": 0.44,
+    "from": "the artist"
+   },
+   "kind": "still",
+   "made": "2026-11",
+   "copies": 26
+  },
+  {
+   "c": "KT1TjXk92fhYkwfn3czJuaQp9GWUvDe83PwU",
+   "t": "26",
+   "name": "The Patience of An Astronaut",
+   "link": "https://objkt.com/tokens/KT1TjXk92fhYkwfn3czJuaQp9GWUvDe83PwU/26",
+   "by": [
+    "turon"
+   ],
+   "got": {
+    "how": "gift",
+    "from": "the artist",
+    "on": "2026-11-23"
+   },
+   "kind": "still",
+   "made": "2026-11",
+   "copies": 25
+  },
+  {
+   "c": "KT1TMGFkMX2twnLm39zd4x928BBNqvgjHpxE",
+   "t": "33",
+   "name": "dotcard #32",
+   "link": "https://objkt.com/tokens/KT1TMGFkMX2twnLm39zd4x928BBNqvgjHpxE/33",
+   "by": [
+    "leftsilverhand"
+   ],
+   "got": {
+    "how": "bought",
+    "on": "2026-11-23",
+    "price": 2.0,
+    "coin": "tez",
+    "usd": 0.42,
+    "from": "the artist"
+   },
+   "kind": "still",
+   "made": "2026-11",
+   "copies": 15
+  },
+  {
+   "c": "KT1GredNZWVnzAyiyD6rpQ86CpP4HbiyXDJy",
+   "t": "97",
+   "name": "👑The Gothic Moonlight Queen",
+   "link": "https://objkt.com/tokens/KT1GredNZWVnzAyiyD6rpQ86CpP4HbiyXDJy/97",
+   "by": [
+    "armin"
+   ],
+   "got": {
+    "how": "gift",
+    "from": "the artist",
+    "on": "2026-11-19"
+   },
+   "kind": "video",
+   "made": "2026-11",
+   "copies": 1000
+  },
+  {
+   "c": "KT1UJde1vykHYKHu3VsbAsFXCip4hipo3ehg",
+   "t": "201",
+   "name": "Stamp #198",
+   "link": "https://objkt.com/tokens/KT1UJde1vykHYKHu3VsbAsFXCip4hipo3ehg/201",
+   "by": [
+    "stampfigang"
+   ],
+   "got": {
+    "how": "gift",
+    "from": "the artist",
+    "on": "2026-11-19"
+   },
+   "kind": "still",
+   "made": "2026-10",
+   "copies": 10
+  },
+  {
+   "c": "KT1HZVd9Cjc2CMe3sQvXgbxhpJkdena21pih",
+   "t": "62457447586555361224555659482443868952462699089199866656573362092499685009596",
+   "name": "Skele 🧙‍♀️🧀📉📓🎤🍆🥎🍎",
+   "link": "https://objkt.com/tokens/KT1HZVd9Cjc2CMe3sQvXgbxhpJkdena21pih/62457447586555361224555659482443868952462699089199866656573362092499685009596",
+   "by": [
+    "john-karel"
+   ],
+   "got": {
+    "how": "bought",
+    "on": "2026-11-11",
+    "price": 8.495,
+    "coin": "tez",
+    "usd": 2.04,
+    "from": "a collector"
+   },
+   "kind": "loop",
+   "made": "2021-11",
+   "copies": 1
+  },
+  {
+   "c": "KT1Xphnv7A1sUgRwZsecmAGFWm7WNxJz76ax",
+   "t": "1275",
+   "name": "Tez Dozen Team θ #075",
+   "link": "https://objkt.com/tokens/KT1Xphnv7A1sUgRwZsecmAGFWm7WNxJz76ax/1275",
+   "by": [
+    "tez-dozen"
+   ],
+   "got": {
+    "how": "bought",
+    "on": "2026-11-11",
+    "price": 4.98,
+    "coin": "tez",
+    "usd": 1.2,
+    "from": "a collector"
+   },
+   "kind": "interactive",
+   "made": "2021-12",
+   "copies": 1
+  },
+  {
+   "c": "KT1QqTVamPvqEHMCKkzvYN8mxsxCCYjQKsdD",
+   "t": "110",
+   "name": "Froggos #110",
+   "link": "https://objkt.com/tokens/KT1QqTVamPvqEHMCKkzvYN8mxsxCCYjQKsdD/110",
+   "by": [
+    "froggos"
+   ],
+   "got": {
+    "how": "bought",
+    "on": "2026-11-11",
+    "price": 4.0,
+    "coin": "tez",
+    "usd": 0.96,
+    "from": "a collector"
+   },
+   "kind": "still",
+   "made": "2022-01",
+   "copies": 1
+  }
+ ],
+ "makers": {
+  "froggos": {
+   "name": "Froggos",
+   "x": "FroggosTez",
+   "site": null,
+   "shop": "https://objkt.com/collections/KT1QqTVamPvqEHMCKkzvYN8mxsxCCYjQKsdD",
+   "more": [],
+   "fact": "they planned 2,500 frogs and made 850, all in january and february of 2022.",
+   "source": "https://api.tzkt.io/v1/tokens?contract=KT1QqTVamPvqEHMCKkzvYN8mxsxCCYjQKsdD&limit=2000&select=tokenId"
+  },
+  "tez-dozen": {
+   "name": "Tez Dozen",
+   "x": "TezDoZen",
+   "site": "https://tezdozen.xyz/",
+   "shop": "https://objkt.com/collections/KT1Xphnv7A1sUgRwZsecmAGFWm7WNxJz76ax",
+   "more": [],
+   "fact": "川貝母, who draws for a living, and aluan wang, who makes art with code, did these together.",
+   "source": "https://grenade.tw/blog/tez-dozen-nft-airdrop"
+  },
+  "eloy": {
+   "name": "eloy",
+   "x": "eloychaperon",
+   "site": "https://eloychaperon.carrd.co/",
+   "shop": "https://objkt.com/users/tz1h3reKGdiqWFMiGaLdnkG5eZWFd4MQzZrq",
+   "more": [
+    {
+     "name": "DJ",
+     "link": "https://objkt.com/tokens/KT1LbAPQPkn1oARWWBnPyjyob9Wezje8qpCq/50",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1LbAPQPkn1oARWWBnPyjyob9Wezje8qpCq/50/thumb400"
+    },
+    {
+     "name": "Sewcamp",
+     "link": "https://objkt.com/tokens/KT1LbAPQPkn1oARWWBnPyjyob9Wezje8qpCq/48",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1LbAPQPkn1oARWWBnPyjyob9Wezje8qpCq/48/thumb400"
+    },
+    {
+     "name": "Kingeye",
+     "link": "https://objkt.com/tokens/KT1LbAPQPkn1oARWWBnPyjyob9Wezje8qpCq/45",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1LbAPQPkn1oARWWBnPyjyob9Wezje8qpCq/45/thumb400"
+    }
+   ]
+  },
+  "alda-nuvia": {
+   "name": "Alda Nuvia",
+   "x": "aldanuvia",
+   "site": null,
+   "shop": "https://objkt.com/users/tz1PckN8uHD1G6wnRJpjAGgxJUEv44nYAn5w",
+   "more": [
+    {
+     "name": "okapi unconditional",
+     "link": "https://objkt.com/tokens/KT1DtiE7yhQjRodUMFV39V58L3cMBKXVe1Ed/3",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1DtiE7yhQjRodUMFV39V58L3cMBKXVe1Ed/3/thumb400"
+    },
+    {
+     "name": "guide",
+     "link": "https://objkt.com/tokens/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/517280",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/517280/thumb400"
+    },
+    {
+     "name": "lovey ghost-600",
+     "link": "https://objkt.com/tokens/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/407239",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/407239/thumb400"
+    }
+   ]
+  },
+  "kavish-sethi": {
+   "name": "Kavish Sethi",
+   "x": "kavishsethi_",
+   "site": "https://www.behance.net/kavishsethi",
+   "shop": "https://objkt.com/users/tz1g8t7w4b8Nu6ikxvJybKRjAvx5m1mhpJ8S",
+   "more": [
+    {
+     "name": "freQUENCY",
+     "link": "https://objkt.com/tokens/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/586608",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/586608/thumb400"
+    },
+    {
+     "name": "IGNIS FATUUS #13 - THE CONFERENCE OF THE BIRDS",
+     "link": "https://objkt.com/tokens/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/398045",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/398045/thumb400"
+    },
+    {
+     "name": "solarSPARKS",
+     "link": "https://objkt.com/tokens/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/888082",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/888082/thumb400"
+    }
+   ]
+  },
+  "troshin": {
+   "name": "troshin",
+   "x": "troshin",
+   "site": "https://mefr.io/troshin",
+   "shop": "https://objkt.com/users/tz1Mq8irKfDXVbysyuz47fMNDECM8sEzTHAV",
+   "more": [
+    {
+     "name": "LTC",
+     "link": "https://objkt.com/tokens/KT1VKQB2nXpn9D2F46fs23TJmyt31vNMcVzL/7",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1VKQB2nXpn9D2F46fs23TJmyt31vNMcVzL/7/thumb400"
+    },
+    {
+     "name": "DOGE",
+     "link": "https://objkt.com/tokens/KT1VKQB2nXpn9D2F46fs23TJmyt31vNMcVzL/9",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1VKQB2nXpn9D2F46fs23TJmyt31vNMcVzL/9/thumb400"
+    },
+    {
+     "name": "Heaven's Door",
+     "link": "https://objkt.com/tokens/KT1FmMEjGm41MzsZgFUJ6X4dC8zfhGMMRfqh/4",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1FmMEjGm41MzsZgFUJ6X4dC8zfhGMMRfqh/4/thumb400"
+    }
+   ]
+  },
+  "jsooyooo": {
+   "name": "jsooyooo",
+   "x": "jsooyooo",
+   "site": "https://linktr.ee/jsooyooo",
+   "shop": "https://objkt.com/users/tz1R1P8zG1MdXxbTebqFTJHndY8fMh6oKq5W",
+   "more": [
+    {
+     "name": "𝗕𝗔𝗟𝗟𝗢𝗢𝗡🎈",
+     "link": "https://objkt.com/tokens/KT1VfHXuoT1KkvaB3kw9coGxY6r8fwatXeCU/9",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1VfHXuoT1KkvaB3kw9coGxY6r8fwatXeCU/9/thumb400"
+    },
+    {
+     "name": "𝗣𝗮𝘄𝘀𝗶𝘁𝗶𝘃𝗲𝗹𝘆 𝗣𝗲𝗿𝗳𝗲𝗰𝘁 𝗙𝗿𝗶𝗱𝗮𝘆",
+     "link": "https://objkt.com/tokens/KT1EzCX7GFni8Rd6NWkQ3pTYdLMxoX7C63TW/5",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1EzCX7GFni8Rd6NWkQ3pTYdLMxoX7C63TW/5/thumb400"
+    },
+    {
+     "name": "𝗚𝗢𝗢𝗗 𝗟𝗨𝗖𝗞! ꕤ˚₊⊹",
+     "link": "https://objkt.com/tokens/KT1VfHXuoT1KkvaB3kw9coGxY6r8fwatXeCU/1",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1VfHXuoT1KkvaB3kw9coGxY6r8fwatXeCU/1/thumb400"
+    }
+   ]
+  },
+  "hina": {
+   "name": "HiNA",
+   "x": "Hina_voidtm",
+   "site": "https://hina.voidscript.art",
+   "shop": "https://objkt.com/users/tz2APMSyXvSfv4BbywPEHWUSmcGERr26ozuz",
+   "more": [
+    {
+     "name": "Ghost",
+     "link": "https://objkt.com/tokens/KT1W4nVeXozWocqVuhMaJp6qytedrtsnbZiV/9",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1W4nVeXozWocqVuhMaJp6qytedrtsnbZiV/9/thumb400"
+    },
+    {
+     "name": "Her & the Sea",
+     "link": "https://objkt.com/tokens/KT1W4nVeXozWocqVuhMaJp6qytedrtsnbZiV/7",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1W4nVeXozWocqVuhMaJp6qytedrtsnbZiV/7/thumb400"
+    },
+    {
+     "name": "Hunter Under the Moonlight",
+     "link": "https://objkt.com/tokens/KT1W4nVeXozWocqVuhMaJp6qytedrtsnbZiV/6",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1W4nVeXozWocqVuhMaJp6qytedrtsnbZiV/6/thumb400"
+    }
+   ]
+  },
+  "neelts": {
+   "name": "neelts",
+   "x": "neelts",
+   "site": "https://about.me/neelts",
+   "shop": "https://objkt.com/users/tz1LCENa3HQkcHPfonn1aYNqS66zWu3LQ4ny",
+   "more": [
+    {
+     "name": "Tiny Device #03: Price-o-Meter hDAO",
+     "link": "https://objkt.com/tokens/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/49084",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/49084/thumb400"
+    },
+    {
+     "name": "Tiny Device #07: Jukebox",
+     "link": "https://objkt.com/tokens/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/590115",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/590115/thumb400"
+    },
+    {
+     "name": "Tiny Device #06: Trend-o-Meter",
+     "link": "https://objkt.com/tokens/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/229724",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/229724/thumb400"
+    }
+   ]
+  },
+  "alvbit": {
+   "name": "alvbit",
+   "x": null,
+   "site": "https://www.instagram.com/alv.bit/",
+   "shop": "https://objkt.com/users/tz1ZbaZu4td2hZ5UhJ9FNh53H2uXw2UpEsZS",
+   "more": [
+    {
+     "name": "Special Farmer",
+     "link": "https://objkt.com/tokens/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/634249",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/634249/thumb400"
+    },
+    {
+     "name": "Christmas Crew",
+     "link": "https://objkt.com/tokens/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/600880",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/600880/thumb400"
+    },
+    {
+     "name": "The Stingers",
+     "link": "https://objkt.com/tokens/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/704753",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/704753/thumb400"
+    }
+   ]
+  },
+  "john-karel": {
+   "name": "John Karel",
+   "x": "jjjjjjjjjjohn",
+   "site": null,
+   "shop": "https://objkt.com/users/tz1iZ2TPEShFC8TqHsXLA9RXdV7tSv8E3aLe",
+   "more": [
+    {
+     "name": "December 24, 2023",
+     "link": "https://objkt.com/tokens/KT1X1uXiL2mBsi6KrxSQMqFKVEZwhYFwLXjN/45",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1X1uXiL2mBsi6KrxSQMqFKVEZwhYFwLXjN/45/thumb400"
+    },
+    {
+     "name": "November 10, 2023",
+     "link": "https://objkt.com/tokens/KT1X1uXiL2mBsi6KrxSQMqFKVEZwhYFwLXjN/42",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1X1uXiL2mBsi6KrxSQMqFKVEZwhYFwLXjN/42/thumb400"
+    },
+    {
+     "name": "dead speech",
+     "link": "https://objkt.com/tokens/KT1XaCf6gkjFnKg3QmPfn6gep53moMvjkj1E/17018",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1XaCf6gkjFnKg3QmPfn6gep53moMvjkj1E/17018/thumb400"
+    }
+   ],
+   "fact": "he drew his first skeleton in 2014, so he’d have one character he could use over and over.",
+   "source": "https://studiocult.co/blogs/news/john-karel"
+  },
+  "tileisle": {
+   "name": "tileisle",
+   "x": "tileisleNFT",
+   "site": null,
+   "shop": "https://objkt.com/users/tz1Un3k8of9xg3jzjVh9gjk24ays68m22Djy",
+   "more": [
+    {
+     "name": "Palm Tree",
+     "link": "https://objkt.com/tokens/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/708484",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/708484/thumb400"
+    },
+    {
+     "name": "Rubber Ducky",
+     "link": "https://objkt.com/tokens/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/719778",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/719778/thumb400"
+    },
+    {
+     "name": "Giant Squid",
+     "link": "https://objkt.com/tokens/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/728491",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/728491/thumb400"
+    }
+   ]
+  },
+  "jesus-cripto": {
+   "name": "Jesus Cripto",
+   "x": "jesus_cripto",
+   "site": null,
+   "shop": "https://objkt.com/users/tz2UwrHz3vrfJAa4Ag7kpcUueHPaWn98qFq1",
+   "more": [
+    {
+     "name": "Good Father",
+     "link": "https://objkt.com/tokens/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/880625",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/880625/thumb400"
+    },
+    {
+     "name": "Crazy frog -bing bing",
+     "link": "https://objkt.com/tokens/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/827972",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/827972/thumb400"
+    },
+    {
+     "name": "Squeeze me",
+     "link": "https://objkt.com/tokens/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/826473",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/826473/thumb400"
+    }
+   ]
+  },
+  "bitfishy": {
+   "name": "bitfishy",
+   "x": "bitfishynft",
+   "site": "https://bitfishy.xyz",
+   "shop": "https://objkt.com/users/tz1c8riGC9WHnrncStfM5jwKyhUwwRfb31hQ",
+   "more": [
+    {
+     "name": "starfish",
+     "link": "https://objkt.com/tokens/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/662566",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/662566/thumb400"
+    },
+    {
+     "name": "blobfish",
+     "link": "https://objkt.com/tokens/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/651340",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/651340/thumb400"
+    },
+    {
+     "name": "tako #126",
+     "link": "https://objkt.com/tokens/KT1U6EHmNxJTkvaWJ4ThczG4FSDaHC21ssvi/1246905",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1U6EHmNxJTkvaWJ4ThczG4FSDaHC21ssvi/1246905/thumb400"
+    }
+   ]
+  },
+  "nati-com-fritas": {
+   "name": "Nati com Fritas",
+   "x": "naticomfritas",
+   "site": null,
+   "shop": "https://objkt.com/users/tz1M8hJQaHFfvKD8f2vHesQLBFQQa5fFd2jm",
+   "more": [
+    {
+     "name": "Blue bull",
+     "link": "https://objkt.com/tokens/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/740388",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/740388/thumb400"
+    },
+    {
+     "name": "Glass",
+     "link": "https://objkt.com/tokens/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/711753",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/711753/thumb400"
+    },
+    {
+     "name": "Girl in Pink",
+     "link": "https://objkt.com/tokens/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/762821",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/762821/thumb400"
+    }
+   ]
+  },
+  "francoise-gamma": {
+   "name": "Francoise Gamma",
+   "x": "FrancoiseGamma",
+   "site": "https://www.francoisegamma.cat",
+   "shop": "https://objkt.com/users/tz1L32YpAWywYxEGDyMtvuUR6rE22duTq2Gq",
+   "more": [
+    {
+     "name": "Palm Pic",
+     "link": "https://objkt.com/tokens/KT1XaCf6gkjFnKg3QmPfn6gep53moMvjkj1E/37067",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1XaCf6gkjFnKg3QmPfn6gep53moMvjkj1E/37067/thumb400"
+    },
+    {
+     "name": "Cursor Grid",
+     "link": "https://objkt.com/tokens/KT1XaCf6gkjFnKg3QmPfn6gep53moMvjkj1E/36202",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1XaCf6gkjFnKg3QmPfn6gep53moMvjkj1E/36202/thumb400"
+    },
+    {
+     "name": "Space Palm",
+     "link": "https://objkt.com/tokens/KT1XaCf6gkjFnKg3QmPfn6gep53moMvjkj1E/37238",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1XaCf6gkjFnKg3QmPfn6gep53moMvjkj1E/37238/thumb400"
+    }
+   ]
+  },
+  "animatic-rimma": {
+   "name": "Animatic_Rimma",
+   "x": "animatic_rimma",
+   "site": "https://www.instagram.com/rimma_mantika/",
+   "shop": "https://objkt.com/users/tz1Qg8oiMCPn3gNCoZupyEUNhWUc88gshzF4",
+   "more": [
+    {
+     "name": "No soul, no music (#GIFDAY2024)",
+     "link": "https://objkt.com/tokens/KT1QnBkYsF8E2fyaZk9cUHYj9x2Q59j3zMoB/29",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1QnBkYsF8E2fyaZk9cUHYj9x2Q59j3zMoB/29/thumb400"
+    },
+    {
+     "name": "Love #GIFDAY2024",
+     "link": "https://objkt.com/tokens/KT1QnBkYsF8E2fyaZk9cUHYj9x2Q59j3zMoB/31",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1QnBkYsF8E2fyaZk9cUHYj9x2Q59j3zMoB/31/thumb400"
+    },
+    {
+     "name": "Lucky #GIFDAY2024",
+     "link": "https://objkt.com/tokens/KT1QnBkYsF8E2fyaZk9cUHYj9x2Q59j3zMoB/30",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1QnBkYsF8E2fyaZk9cUHYj9x2Q59j3zMoB/30/thumb400"
+    }
+   ]
+  },
+  "emotion-grapher": {
+   "name": "Emotion Grapher",
+   "x": "Kaiju_tez",
+   "site": null,
+   "shop": "https://objkt.com/users/tz1dexQqnMuBVYVkB6fv6ZSczeY9k6c1SyRZ",
+   "more": [
+    {
+     "name": "love  u",
+     "link": "https://objkt.com/tokens/KT1QyNsGksdJSy9E4aFQTiCsPjdWH3qkYRfw/33",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1QyNsGksdJSy9E4aFQTiCsPjdWH3qkYRfw/33/thumb400"
+    },
+    {
+     "name": "Santa cats",
+     "link": "https://objkt.com/tokens/KT1QyNsGksdJSy9E4aFQTiCsPjdWH3qkYRfw/90",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1QyNsGksdJSy9E4aFQTiCsPjdWH3qkYRfw/90/thumb400"
+    }
+   ]
+  },
+  "slnc": {
+   "name": "slnc",
+   "x": "silenceinthelib",
+   "site": null,
+   "shop": "https://objkt.com/users/tz1i6jArTnTuboaX4so7bexRPkNb95HamW6o",
+   "more": [
+    {
+     "name": "still hurt but welcomed",
+     "link": "https://objkt.com/tokens/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/783562",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/783562/thumb400"
+    },
+    {
+     "name": "wild daffodils",
+     "link": "https://objkt.com/tokens/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/877254",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/877254/thumb400"
+    },
+    {
+     "name": "sun flower",
+     "link": "https://objkt.com/tokens/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/847911",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/847911/thumb400"
+    }
+   ]
+  },
+  "x-m-i-l": {
+   "name": "░X░M░I░L░",
+   "x": "__XMIL",
+   "site": null,
+   "shop": "https://objkt.com/users/tz1bXZnk8Amh6LzmFKgoP3MmuvG3tnzeoYW1",
+   "more": [
+    {
+     "name": "вυяη тнє вα∂, яє¢у¢ℓє тнє gσσ∂",
+     "link": "https://objkt.com/tokens/KT1WTcjbysoPENjDjjxN5jMrAzBs3FH5wAu2/15",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1WTcjbysoPENjDjjxN5jMrAzBs3FH5wAu2/15/thumb400"
+    },
+    {
+     "name": "ꀤ ꅏꍏꈤ꓄ ꓄ꂦ ꌗ꒒ꂦꅏ ꀸꂦꅏꈤ ꓄ꃅꋪꂦꀎꁅꃅ ꓄ꃅꍟ ꁅꍏ꒒ꍏꊼꌩ ꀤꈤ ꌗꉣꍏꉓꍟ",
+     "link": "https://objkt.com/tokens/KT1Pb1vCM3btRtPtk3HRmeCn39MVbEEkjQmz/46",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1Pb1vCM3btRtPtk3HRmeCn39MVbEEkjQmz/46/thumb400"
+    },
+    {
+     "name": "ꀤ꓄'ꌗ ꈤꀤꁅꃅ꓄, ꀤ ꀭꀎꌗ꓄ ꅏꍏꈤ꓄ ꓄ꂦ ꎇ꒒ꍟꊼ",
+     "link": "https://objkt.com/tokens/KT1Pb1vCM3btRtPtk3HRmeCn39MVbEEkjQmz/39",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1Pb1vCM3btRtPtk3HRmeCn39MVbEEkjQmz/39/thumb400"
+    }
+   ]
+  },
+  "plektani-art-christina-s": {
+   "name": "Plektani Art - Christina S.",
+   "x": "paraxenod",
+   "site": "https://sites.google.com/view/plektaniart/",
+   "shop": "https://objkt.com/users/tz1MGMeqz7n5rh671qpt14joC9nHNH36wwZj",
+   "more": [
+    {
+     "name": "Street Art in Athens #8",
+     "link": "https://objkt.com/tokens/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/878528",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/878528/thumb400"
+    },
+    {
+     "name": "Ensayo de baile",
+     "link": "https://objkt.com/tokens/KT1WVyLhYGX73eMow5gJnW6r15apMX5Bk3WJ/309",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1WVyLhYGX73eMow5gJnW6r15apMX5Bk3WJ/309/thumb400"
+    },
+    {
+     "name": "A day in my life ( to support my work)",
+     "link": "https://objkt.com/tokens/KT1N6ZGwgqk4NU8JgJtErz1J9iAF61C7cyvK/198",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1N6ZGwgqk4NU8JgJtErz1J9iAF61C7cyvK/198/thumb400"
+    }
+   ]
+  },
+  "tokenpeacock": {
+   "name": "TokenPeacock 🦚",
+   "x": "token_peacock",
+   "site": "https://opensea.io/collection/tokenpeacock",
+   "shop": "https://objkt.com/users/tz1N2wiLqqbFVoPphszgryG2z1XAm4PgoM5n",
+   "more": [
+    {
+     "name": "The Peacock-Snail",
+     "link": "https://objkt.com/tokens/KT1Q1ZtDEW87VfZMs3QFnYX5Lbh8wN2B5ypV/7",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1Q1ZtDEW87VfZMs3QFnYX5Lbh8wN2B5ypV/7/thumb400"
+    },
+    {
+     "name": "The Bench SPECIAL EDITION",
+     "link": "https://objkt.com/tokens/KT1R89ivyMC9qe99SEYkn9zHJK7kv9238u9k/42",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1R89ivyMC9qe99SEYkn9zHJK7kv9238u9k/42/thumb400"
+    },
+    {
+     "name": "The Bench - Merry X-Mas",
+     "link": "https://objkt.com/tokens/KT1XaCf6gkjFnKg3QmPfn6gep53moMvjkj1E/52839",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1XaCf6gkjFnKg3QmPfn6gep53moMvjkj1E/52839/thumb400"
+    }
+   ]
+  },
+  "slothzine": {
+   "name": "Slothzine",
+   "x": "slothzine",
+   "site": null,
+   "shop": "https://objkt.com/users/tz1gw1zX1MRDBoh9CrefzkJx8qhuqaTQ7jEm",
+   "more": [
+    {
+     "name": "Sloth #40 - September 2025",
+     "link": "https://objkt.com/tokens/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/872630",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/872630/thumb400"
+    },
+    {
+     "name": "Sloth #46 - March 2026",
+     "link": "https://objkt.com/tokens/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/877825",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/877825/thumb400"
+    },
+    {
+     "name": "Sloth #42 - November 2025",
+     "link": "https://objkt.com/tokens/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/874522",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/874522/thumb400"
+    }
+   ]
+  },
+  "arno-krent": {
+   "name": "Arno Krent",
+   "x": null,
+   "site": null,
+   "shop": "https://objkt.com/users/tz1asa5HxC6sWzsM6fwxPoFbVxMmC1LvKh9D",
+   "more": [
+    {
+     "name": "Sterile Oasis V.0",
+     "link": "https://objkt.com/tokens/KT1AdxXkY6QvSGAnBZRXTGs7zWRAVZX5w2xp/8",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1AdxXkY6QvSGAnBZRXTGs7zWRAVZX5w2xp/8/thumb400"
+    },
+    {
+     "name": "Quiet Paddock",
+     "link": "https://objkt.com/tokens/KT1Vqbz53xxuqdMm3QrmiJ9AprXiBvAQRGmm/1",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1Vqbz53xxuqdMm3QrmiJ9AprXiBvAQRGmm/1/thumb400"
+    },
+    {
+     "name": "Quarterly Report",
+     "link": "https://objkt.com/tokens/KT1Vqbz53xxuqdMm3QrmiJ9AprXiBvAQRGmm/51",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1Vqbz53xxuqdMm3QrmiJ9AprXiBvAQRGmm/51/thumb400"
+    }
+   ]
+  },
+  "sosohhhh": {
+   "name": "SOSOHHHH",
+   "x": "ssshhh_ilus",
+   "site": "https://www.instagram.com/sssshhhh_ilustraciones/",
+   "shop": "https://objkt.com/users/tz1ai8CKT6bjfNZNEEdxgZyFx9ouDE5d1rzZ",
+   "more": [
+    {
+     "name": "colors 1",
+     "link": "https://objkt.com/tokens/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/883731",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/883731/thumb400"
+    },
+    {
+     "name": "colors 2",
+     "link": "https://objkt.com/tokens/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/883965",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/883965/thumb400"
+    }
+   ]
+  },
+  "black-tez": {
+   "name": "Black Tez",
+   "x": "BlackTezart",
+   "site": null,
+   "shop": "https://objkt.com/users/tz1ZuLWZQDpCpNEMjmjbgUMBHypQuJiJQ4y4",
+   "more": [
+    {
+     "name": "GREEN SOLITUDE",
+     "link": "https://objkt.com/tokens/KT1XaCf6gkjFnKg3QmPfn6gep53moMvjkj1E/51796",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1XaCf6gkjFnKg3QmPfn6gep53moMvjkj1E/51796/thumb400"
+    },
+    {
+     "name": "THE SUN",
+     "link": "https://objkt.com/tokens/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/888076",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/888076/thumb400"
+    },
+    {
+     "name": "bubbles",
+     "link": "https://objkt.com/tokens/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/888062",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/888062/thumb400"
+    }
+   ]
+  },
+  "nari": {
+   "name": "NARI (나리)",
+   "x": "Benny_Lava_007",
+   "site": "https://narivision.art/",
+   "shop": "https://objkt.com/users/tz1Nj6VuTUw4CYYtKKvRvpUbEhwqGF8FTdb4",
+   "more": [
+    {
+     "name": "달항아리 - Two Halves",
+     "link": "https://objkt.com/tokens/KT1FZg1XPzqrJCccwdtm7dkwLT9PBGfs1GS4/64",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1FZg1XPzqrJCccwdtm7dkwLT9PBGfs1GS4/64/thumb400"
+    },
+    {
+     "name": "아직 그리는 중 (Still drawing)",
+     "link": "https://objkt.com/tokens/KT1XaCf6gkjFnKg3QmPfn6gep53moMvjkj1E/48589",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1XaCf6gkjFnKg3QmPfn6gep53moMvjkj1E/48589/thumb400"
+    },
+    {
+     "name": "Nobody Told Him",
+     "link": "https://objkt.com/tokens/KT1XaCf6gkjFnKg3QmPfn6gep53moMvjkj1E/53807",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1XaCf6gkjFnKg3QmPfn6gep53moMvjkj1E/53807/thumb400"
+    }
+   ]
+  },
+  "pedro-jurubis": {
+   "name": "Pedro Jurubis",
+   "x": "Pedro_Jurubis",
+   "site": "https://linktr.ee/jurubis",
+   "shop": "https://objkt.com/users/tz1gATqXt3YpuocWuRiRBoCZD7QHMi8Q14ea",
+   "more": [
+    {
+     "name": "Polaroid :(",
+     "link": "https://objkt.com/tokens/KT1HZqnEzqsyWjdU8JXP1d5y8EDVmAMFLu1z/0",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1HZqnEzqsyWjdU8JXP1d5y8EDVmAMFLu1z/0/thumb400"
+    },
+    {
+     "name": "Art Supplies 1",
+     "link": "https://objkt.com/tokens/KT1HHJEascbWbgLNMZzUQfWd9RuXLYk8BXwg/0",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1HHJEascbWbgLNMZzUQfWd9RuXLYk8BXwg/0/thumb400"
+    },
+    {
+     "name": "DOOM Express",
+     "link": "https://objkt.com/tokens/KT1XaCf6gkjFnKg3QmPfn6gep53moMvjkj1E/52624",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1XaCf6gkjFnKg3QmPfn6gep53moMvjkj1E/52624/thumb400"
+    }
+   ]
+  },
+  "srchappell": {
+   "name": "SRChappell",
+   "x": "SRChappell",
+   "site": "https://linktr.ee/srchappell",
+   "shop": "https://objkt.com/users/tz1fjdv69hHYx457eLfdWh4n3n4xzmJF9j7T",
+   "more": [
+    {
+     "name": "ESCAR-GO!",
+     "link": "https://objkt.com/tokens/KT1Q1ZtDEW87VfZMs3QFnYX5Lbh8wN2B5ypV/23",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1Q1ZtDEW87VfZMs3QFnYX5Lbh8wN2B5ypV/23/thumb400"
+    },
+    {
+     "name": "Home is Where the Shell is",
+     "link": "https://objkt.com/tokens/KT1Q1ZtDEW87VfZMs3QFnYX5Lbh8wN2B5ypV/3",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1Q1ZtDEW87VfZMs3QFnYX5Lbh8wN2B5ypV/3/thumb400"
+    },
+    {
+     "name": "Slow and Steady",
+     "link": "https://objkt.com/tokens/KT1Q1ZtDEW87VfZMs3QFnYX5Lbh8wN2B5ypV/395",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1Q1ZtDEW87VfZMs3QFnYX5Lbh8wN2B5ypV/395/thumb400"
+    }
+   ]
+  },
+  "veeyang": {
+   "name": "veeyang",
+   "x": "steveeyang",
+   "site": null,
+   "shop": "https://objkt.com/users/tz1hfQFEvQVK8U6dk3s6JF6ke9mBncjuDjcm",
+   "more": [
+    {
+     "name": "Oudegracht in Utrecht",
+     "link": "https://objkt.com/tokens/KT1XaCf6gkjFnKg3QmPfn6gep53moMvjkj1E/49399",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1XaCf6gkjFnKg3QmPfn6gep53moMvjkj1E/49399/thumb400"
+    },
+    {
+     "name": "THE EMPRESS",
+     "link": "https://objkt.com/tokens/KT1XaCf6gkjFnKg3QmPfn6gep53moMvjkj1E/50880",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1XaCf6gkjFnKg3QmPfn6gep53moMvjkj1E/50880/thumb400"
+    },
+    {
+     "name": "Soul of The Wind",
+     "link": "https://objkt.com/tokens/KT1XaCf6gkjFnKg3QmPfn6gep53moMvjkj1E/51555",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1XaCf6gkjFnKg3QmPfn6gep53moMvjkj1E/51555/thumb400"
+    }
+   ]
+  },
+  "jakestudyos": {
+   "name": "Jakestudyos",
+   "x": "jakestudyos",
+   "site": "https://www.instagram.com/jakestudyos/",
+   "shop": "https://objkt.com/users/tz1ZyDMUpPj6eYT1JBJzKSCJgJzPwNqpggCa",
+   "more": [
+    {
+     "name": "WET FAINT",
+     "link": "https://objkt.com/tokens/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/850879",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/850879/thumb400"
+    },
+    {
+     "name": "Tezstock",
+     "link": "https://objkt.com/tokens/KT1XaCf6gkjFnKg3QmPfn6gep53moMvjkj1E/53029",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1XaCf6gkjFnKg3QmPfn6gep53moMvjkj1E/53029/thumb400"
+    }
+   ]
+  },
+  "ebllllue": {
+   "name": "ebllllue",
+   "x": "elo_onaz",
+   "site": null,
+   "shop": "https://objkt.com/users/tz1dRX7v9rdr7rohBLBdiQtxDtVzxvJ9KyGf",
+   "more": [
+    {
+     "name": "The Breakwater",
+     "link": "https://objkt.com/tokens/KT1RN13yqoprukizW3jSyLpKPetMvShbRCLm/2",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1RN13yqoprukizW3jSyLpKPetMvShbRCLm/2/thumb400"
+    },
+    {
+     "name": "Wildflower Drift",
+     "link": "https://objkt.com/tokens/KT1RN13yqoprukizW3jSyLpKPetMvShbRCLm/0",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1RN13yqoprukizW3jSyLpKPetMvShbRCLm/0/thumb400"
+    },
+    {
+     "name": "Tiny Jumping Spider",
+     "link": "https://objkt.com/tokens/KT1TmgygV9w1nMhcbekbQtU48aBdtW214bJ6/9",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1TmgygV9w1nMhcbekbQtU48aBdtW214bJ6/9/thumb400"
+    }
+   ]
+  },
+  "side-effects-plektani-art-christina-s": {
+   "name": "side effects - Plektani Art (Christina S.)",
+   "x": "paraxenod",
+   "site": "https://paraxenosf.blogspot.com/",
+   "shop": "https://objkt.com/users/tz1NxEjghX2ATrTeKTDGKS1pUfde7vJA3Und",
+   "more": [
+    {
+     "name": "Santa comes to Athens",
+     "link": "https://objkt.com/tokens/KT1XaCf6gkjFnKg3QmPfn6gep53moMvjkj1E/53498",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1XaCf6gkjFnKg3QmPfn6gep53moMvjkj1E/53498/thumb400"
+    },
+    {
+     "name": "Santa on the beach",
+     "link": "https://objkt.com/tokens/KT1XaCf6gkjFnKg3QmPfn6gep53moMvjkj1E/53500",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1XaCf6gkjFnKg3QmPfn6gep53moMvjkj1E/53500/thumb400"
+    },
+    {
+     "name": "All Cats Are Beautiful - all year round",
+     "link": "https://objkt.com/tokens/KT1XaCf6gkjFnKg3QmPfn6gep53moMvjkj1E/53502",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1XaCf6gkjFnKg3QmPfn6gep53moMvjkj1E/53502/thumb400"
+    }
+   ]
+  },
+  "texadelic": {
+   "name": "texadelic",
+   "x": "TEXADELIC_EXP",
+   "site": "https://www.instagram.com/texadelic.experience/",
+   "shop": "https://objkt.com/users/tz1KxjakCmqHhSEs1CCw7Uo1d2cnp38WfVmw",
+   "more": [
+    {
+     "name": "Lethargy is Up",
+     "link": "https://objkt.com/tokens/KT1EshP5Yn1LzqQ2hHm8k9XHT84jN9tuPzi7/82",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1EshP5Yn1LzqQ2hHm8k9XHT84jN9tuPzi7/82/thumb400"
+    },
+    {
+     "name": "Black Bathrobe in the Kitchen",
+     "link": "https://objkt.com/tokens/KT1EshP5Yn1LzqQ2hHm8k9XHT84jN9tuPzi7/77",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1EshP5Yn1LzqQ2hHm8k9XHT84jN9tuPzi7/77/thumb400"
+    },
+    {
+     "name": "Milk Toast",
+     "link": "https://objkt.com/tokens/KT1EshP5Yn1LzqQ2hHm8k9XHT84jN9tuPzi7/86",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1EshP5Yn1LzqQ2hHm8k9XHT84jN9tuPzi7/86/thumb400"
+    }
+   ]
+  },
+  "alina-morrele": {
+   "name": "Alina Morrele",
+   "x": "AlinaMorrele",
+   "site": null,
+   "shop": "https://objkt.com/users/tz1UHmefRoGfez392WvvoUxsoRpH1LhZhR9e",
+   "more": [
+    {
+     "name": "Boo…",
+     "link": "https://objkt.com/tokens/KT1T4ir491HsuAadWXPz3zAwqSKc3VM4hkB3/0",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1T4ir491HsuAadWXPz3zAwqSKc3VM4hkB3/0/thumb400"
+    },
+    {
+     "name": "be free",
+     "link": "https://objkt.com/tokens/KT1T1HNGyt17SafNfytM7vzp2nQdmCPGt1ZB/6",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1T1HNGyt17SafNfytM7vzp2nQdmCPGt1ZB/6/thumb400"
+    },
+    {
+     "name": "A piece of nature",
+     "link": "https://objkt.com/tokens/KT1RPgiRHPynqHzFZzwfeab3erCXWuqeVJrB/4",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1RPgiRHPynqHzFZzwfeab3erCXWuqeVJrB/4/thumb400"
+    }
+   ]
+  },
+  "tati-art": {
+   "name": "Tati Art",
+   "x": "DensarS87798",
+   "site": null,
+   "shop": "https://objkt.com/users/tz2AcZJUMPRq81gr2s2btGyHdnL2hWAaWaUB",
+   "more": [
+    {
+     "name": "Zen master",
+     "link": "https://objkt.com/tokens/KT1VDPTkpUrBqz5jzKgFTP5Sxrg23H2MNA9p/280",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1VDPTkpUrBqz5jzKgFTP5Sxrg23H2MNA9p/280/thumb400"
+    },
+    {
+     "name": "We are the champions",
+     "link": "https://objkt.com/tokens/KT1VDPTkpUrBqz5jzKgFTP5Sxrg23H2MNA9p/278",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1VDPTkpUrBqz5jzKgFTP5Sxrg23H2MNA9p/278/thumb400"
+    },
+    {
+     "name": "Meeting at midnight",
+     "link": "https://objkt.com/tokens/KT1VDPTkpUrBqz5jzKgFTP5Sxrg23H2MNA9p/299",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1VDPTkpUrBqz5jzKgFTP5Sxrg23H2MNA9p/299/thumb400"
+    }
+   ]
+  },
+  "colon": {
+   "name": "Colon;",
+   "x": null,
+   "site": null,
+   "shop": "https://objkt.com/users/tz1RH1tHDs9UYw1A1Pr8PabRrcknXFgQUT4c",
+   "more": [
+    {
+     "name": "D{0}T #11",
+     "link": "https://objkt.com/tokens/KT1FE7er9NhGeEPw9nq7Quvebdaa6p46rdjY/10",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1FE7er9NhGeEPw9nq7Quvebdaa6p46rdjY/10/thumb400"
+    },
+    {
+     "name": "MAGNETIC SCANLINE",
+     "link": "https://objkt.com/tokens/KT1RXGYs7CayP4SCwbpiBFMDqUpHWfTDtDxK/17",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1RXGYs7CayP4SCwbpiBFMDqUpHWfTDtDxK/17/thumb400"
+    },
+    {
+     "name": "RESIDUAL ECHO",
+     "link": "https://objkt.com/tokens/KT1RXGYs7CayP4SCwbpiBFMDqUpHWfTDtDxK/16",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1RXGYs7CayP4SCwbpiBFMDqUpHWfTDtDxK/16/thumb400"
+    }
+   ]
+  },
+  "byandreas": {
+   "name": "byAndreas",
+   "x": "byandreas",
+   "site": null,
+   "shop": "https://objkt.com/users/tz1U5ZpRxnC8tt3E9YavogSQm8cK59DDfMa4",
+   "more": [
+    {
+     "name": "Studio visit @byAndreas",
+     "link": "https://objkt.com/tokens/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/533086",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/533086/thumb400"
+    },
+    {
+     "name": "Flying Friends byAndreas (gif)",
+     "link": "https://objkt.com/tokens/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/317942",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/317942/thumb400"
+    },
+    {
+     "name": "yes=I can hear you=now",
+     "link": "https://objkt.com/tokens/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/284494",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/284494/thumb400"
+    }
+   ]
+  },
+  "sp-gelsesmaskinen": {
+   "name": "Spøgelsesmaskinen",
+   "x": "spogelsemaskine",
+   "site": "https://runebrink.dk",
+   "shop": "https://objkt.com/users/tz1fnrNZjMZgkuaHXFgvodk3N1TuXcvcaFgB",
+   "more": [
+    {
+     "name": "Kopimaskine",
+     "link": "https://objkt.com/tokens/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/851020",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/851020/thumb400"
+    },
+    {
+     "name": "makulator",
+     "link": "https://objkt.com/tokens/KT1Gzi3RGejUxYENZjWBLbgiFFmuxS7v5hFQ/9",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1Gzi3RGejUxYENZjWBLbgiFFmuxS7v5hFQ/9/thumb400"
+    },
+    {
+     "name": "The Fir Tree",
+     "link": "https://objkt.com/tokens/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/887967",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/887967/thumb400"
+    }
+   ]
+  },
+  "mark-webster": {
+   "name": "Mark Webster",
+   "x": "motiondesign_01",
+   "site": "https://mwebster.online",
+   "shop": "https://objkt.com/users/tz1iZbRAAsj6GfhPqiX3yCoW8F1cw7oXrxG1",
+   "more": [
+    {
+     "name": "Multitude of Other Verbal Cues",
+     "link": "https://objkt.com/tokens/KT1XaCf6gkjFnKg3QmPfn6gep53moMvjkj1E/1161",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1XaCf6gkjFnKg3QmPfn6gep53moMvjkj1E/1161/thumb400"
+    },
+    {
+     "name": "unTyped_000",
+     "link": "https://objkt.com/tokens/KT1DkiD1UyMXLgGX7WrU8SuezvU7hrhZs2YX/0",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1DkiD1UyMXLgGX7WrU8SuezvU7hrhZs2YX/0/thumb400"
+    },
+    {
+     "name": "In the realm of poetry",
+     "link": "https://objkt.com/tokens/KT1DkiD1UyMXLgGX7WrU8SuezvU7hrhZs2YX/6",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1DkiD1UyMXLgGX7WrU8SuezvU7hrhZs2YX/6/thumb400"
+    }
+   ]
+  },
+  "frederik-vanhoutte": {
+   "name": "Frederik Vanhoutte",
+   "x": "wblut",
+   "site": "https://linktr.ee/wblut",
+   "shop": "https://objkt.com/users/tz1TSWEDs9wcBx2KiRzVzyzECsNpRiZaLJ1D",
+   "more": [
+    {
+     "name": "Asemic Asymbolism",
+     "link": "https://objkt.com/tokens/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/850898",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/850898/thumb400"
+    },
+    {
+     "name": "Iso composite, 251213",
+     "link": "https://objkt.com/tokens/KT1XaCf6gkjFnKg3QmPfn6gep53moMvjkj1E/25230",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1XaCf6gkjFnKg3QmPfn6gep53moMvjkj1E/25230/thumb400"
+    },
+    {
+     "name": "Central Park - Iso Statement 221120",
+     "link": "https://objkt.com/tokens/KT1G9euY4pzjUzKqgBv2e4RJwDR6zDRrzNbG/0",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1G9euY4pzjUzKqgBv2e4RJwDR6zDRrzNbG/0/thumb400"
+    }
+   ]
+  },
+  "julien-espagnon": {
+   "name": "Julien Espagnon",
+   "x": "Julien_Espagnon",
+   "site": "https://instagram.com/julien_espagnon",
+   "shop": "https://objkt.com/users/tz1QAevDTqQ92FWh7fXrS6esiFmFgnsEqi1b",
+   "more": [
+    {
+     "name": "The new supernova",
+     "link": "https://objkt.com/tokens/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/784876",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/784876/thumb400"
+    },
+    {
+     "name": "Cells flying away",
+     "link": "https://objkt.com/tokens/KT1LjmAdYQCLBjwv4S2oFkEzyHVkomAf5MrW/25208",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1LjmAdYQCLBjwv4S2oFkEzyHVkomAf5MrW/25208/thumb400"
+    },
+    {
+     "name": "Metakinetic #146",
+     "link": "https://objkt.com/tokens/KT1EfsNuqwLAWDd3o4pvfUx1CAh5GMdTrRvr/225968",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1EfsNuqwLAWDd3o4pvfUx1CAh5GMdTrRvr/225968/thumb400"
+    }
+   ]
+  },
+  "mumu-the-stan": {
+   "name": "mumu the stan",
+   "x": "mumupixels",
+   "site": "https://linktr.ee/mumupixels",
+   "shop": "https://objkt.com/users/tz1cALmpTf7EeeSBXHAX2rcnR4WAP8tSWkt6",
+   "more": [
+    {
+     "name": "Moon's meditation, 13",
+     "link": "https://objkt.com/tokens/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/784007",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/784007/thumb400"
+    },
+    {
+     "name": "fabric of society",
+     "link": "https://objkt.com/tokens/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/824678",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/824678/thumb400"
+    },
+    {
+     "name": "I'll burn these bridges",
+     "link": "https://objkt.com/tokens/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/857402",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/857402/thumb400"
+    }
+   ]
+  },
+  "golan-levin": {
+   "name": "Golan Levin",
+   "x": "golan",
+   "site": "http://flong.com/",
+   "shop": "https://objkt.com/users/tz1eQThmh9yuuxjvFBWbRGKUr2goUw1gAd39",
+   "more": [
+    {
+     "name": "Ambigrammatic Figure 0021 (Card #39/55)",
+     "link": "https://objkt.com/tokens/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/20601",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/20601/thumb400"
+    },
+    {
+     "name": "Directrix #31",
+     "link": "https://objkt.com/tokens/KT19FqQ3V6gtkxNnFBhgXRqmMZ2zhiQz7zWa/31",
+     "pic": "https://assets.objkt.media/file/assets-003/KT19FqQ3V6gtkxNnFBhgXRqmMZ2zhiQz7zWa/31/thumb400"
+    }
+   ],
+   "fact": "he teaches art at carnegie mellon. he wrote yellowtail in 1998.",
+   "source": "https://flong.com/archive/projects/yellowtail/index.html"
+  },
+  "sha": {
+   "name": "sha",
+   "x": null,
+   "site": null,
+   "shop": null,
+   "more": []
+  },
+  "douglas": {
+   "name": "douglas",
+   "x": null,
+   "site": null,
+   "shop": null,
+   "more": []
+  },
+  "erw-n-renders": {
+   "name": "Erwän Renders",
+   "x": "erwanrenders",
+   "site": null,
+   "shop": "https://objkt.com/users/tz2JrWc3P7U4sXHatN7rMD2Wazt2jdNU7snX",
+   "more": [
+    {
+     "name": "gif.exe",
+     "link": "https://objkt.com/tokens/KT1UL4XoDiS7KC8gJem3hU9CwGf1JnUme89G/42",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1UL4XoDiS7KC8gJem3hU9CwGf1JnUme89G/42/thumb400"
+    },
+    {
+     "name": "windows_media_player",
+     "link": "https://objkt.com/tokens/KT1UL4XoDiS7KC8gJem3hU9CwGf1JnUme89G/65",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1UL4XoDiS7KC8gJem3hU9CwGf1JnUme89G/65/thumb400"
+    },
+    {
+     "name": "<solomon's_seal>",
+     "link": "https://objkt.com/tokens/KT1VydpgDesq8eiH5tfdwk125916L2XpBe2r/23",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1VydpgDesq8eiH5tfdwk125916L2XpBe2r/23/thumb400"
+    }
+   ]
+  },
+  "ffmec": {
+   "name": "ffmec",
+   "x": "FFMEC2",
+   "site": null,
+   "shop": "https://objkt.com/users/tz1TKYzCdNUf8msgg1VzgDZq3q9GTYgo5TWi",
+   "more": [
+    {
+     "name": "Armadillo sheet",
+     "link": "https://objkt.com/tokens/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/887898",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/887898/thumb400"
+    },
+    {
+     "name": "GOAT CLUSTER",
+     "link": "https://objkt.com/tokens/KT1T1nFpCnX5aMfNcLXWmg2c1RXr3yzzDfg9/1079",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1T1nFpCnX5aMfNcLXWmg2c1RXr3yzzDfg9/1079/thumb400"
+    },
+    {
+     "name": "Pushing blocks",
+     "link": "https://objkt.com/tokens/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/887926",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/887926/thumb400"
+    }
+   ]
+  },
+  "lara": {
+   "name": "Lara",
+   "x": "Lara_Art_",
+   "site": "https://tr.ee/T25ayJZknw",
+   "shop": "https://objkt.com/users/tz1iJQCq9iAhEs5svoXPdUMthpTqQZ4sG3vu",
+   "more": [
+    {
+     "name": "My Hidden Half",
+     "link": "https://objkt.com/tokens/KT1XaCf6gkjFnKg3QmPfn6gep53moMvjkj1E/51757",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1XaCf6gkjFnKg3QmPfn6gep53moMvjkj1E/51757/thumb400"
+    },
+    {
+     "name": "The Language of Trust",
+     "link": "https://objkt.com/tokens/KT1PWkztkLpm4ygRbam76Ex1WFobirxAHfJr/11",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1PWkztkLpm4ygRbam76Ex1WFobirxAHfJr/11/thumb400"
+    },
+    {
+     "name": "Snailton",
+     "link": "https://objkt.com/tokens/KT1Q1ZtDEW87VfZMs3QFnYX5Lbh8wN2B5ypV/493",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1Q1ZtDEW87VfZMs3QFnYX5Lbh8wN2B5ypV/493/thumb400"
+    }
+   ]
+  },
+  "mr-glossy-art": {
+   "name": "Mr glossy art",
+   "x": "Mrglossy_Art",
+   "site": null,
+   "shop": "https://objkt.com/users/tz1g5hLuzSXApTm1My8fLoSsguSHmmPNWgUL",
+   "more": [
+    {
+     "name": "Mochi",
+     "link": "https://objkt.com/tokens/KT1XaCf6gkjFnKg3QmPfn6gep53moMvjkj1E/49896",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1XaCf6gkjFnKg3QmPfn6gep53moMvjkj1E/49896/thumb400"
+    },
+    {
+     "name": "The Last Reflection",
+     "link": "https://objkt.com/tokens/KT1XaCf6gkjFnKg3QmPfn6gep53moMvjkj1E/50517",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1XaCf6gkjFnKg3QmPfn6gep53moMvjkj1E/50517/thumb400"
+    },
+    {
+     "name": "A Little Siesta",
+     "link": "https://objkt.com/tokens/KT1XaCf6gkjFnKg3QmPfn6gep53moMvjkj1E/49431",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1XaCf6gkjFnKg3QmPfn6gep53moMvjkj1E/49431/thumb400"
+    }
+   ]
+  },
+  "rey": {
+   "name": "Rey",
+   "x": "rey_msv",
+   "site": "https://linktr.ee/rey_msv",
+   "shop": "https://objkt.com/users/tz1QEUZwTDANihr3QGjybEerS17qWuZUyWgR",
+   "more": [
+    {
+     "name": "Sweeter Together",
+     "link": "https://objkt.com/tokens/KT1JfXBYRmkJSQa17zBMBMUTGJTunaARFR1E/3",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1JfXBYRmkJSQa17zBMBMUTGJTunaARFR1E/3/thumb400"
+    },
+    {
+     "name": "The oranges",
+     "link": "https://objkt.com/tokens/KT1W56rd3pBcnBg4Bo5CoT3dgxNWvLQGft1X/2",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1W56rd3pBcnBg4Bo5CoT3dgxNWvLQGft1X/2/thumb400"
+    },
+    {
+     "name": "Plant",
+     "link": "https://objkt.com/tokens/KT1W56rd3pBcnBg4Bo5CoT3dgxNWvLQGft1X/3",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1W56rd3pBcnBg4Bo5CoT3dgxNWvLQGft1X/3/thumb400"
+    }
+   ]
+  },
+  "guruguruhyena": {
+   "name": "guruguruhyena",
+   "x": "guruguruhyena",
+   "site": "https://guruguruhyena.neocities.org/",
+   "shop": "https://objkt.com/users/tz2QhmKtUWRyArfaqfBedvVdidgKpCcckMXV",
+   "more": [
+    {
+     "name": "↳ ШΛЯP ÐФGGФ ・❥・: ̗̀➛",
+     "link": "https://objkt.com/tokens/KT1VzFbp7VyqDH7cMFLn5RXEu1cV9p8YVo2X/13",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1VzFbp7VyqDH7cMFLn5RXEu1cV9p8YVo2X/13/thumb400"
+    },
+    {
+     "name": "Quantumcat💫",
+     "link": "https://objkt.com/tokens/KT1JWMRqsmPA3e3iHHmhSCkypez2ddeyiNhN/46",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1JWMRqsmPA3e3iHHmhSCkypez2ddeyiNhN/46/thumb400"
+    },
+    {
+     "name": "Tez cat",
+     "link": "https://objkt.com/tokens/KT1JWMRqsmPA3e3iHHmhSCkypez2ddeyiNhN/45",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1JWMRqsmPA3e3iHHmhSCkypez2ddeyiNhN/45/thumb400"
+    }
+   ]
+  },
+  "inspireencrypt": {
+   "name": "INspireENcrypt",
+   "x": "inspireencrypt",
+   "site": null,
+   "shop": "https://objkt.com/users/tz1fBRQrpjuLtqrpPK6Us3W2nJfd6CFdJerJ",
+   "more": [
+    {
+     "name": "Diamond Hands Man",
+     "link": "https://objkt.com/tokens/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/161688",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/161688/thumb400"
+    },
+    {
+     "name": "Static Shocked",
+     "link": "https://objkt.com/tokens/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/80907",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/80907/thumb400"
+    },
+    {
+     "name": "Refresh the Feed",
+     "link": "https://objkt.com/tokens/KT1VbYP2YYRog3tZ5ZsgcuAi3gaUyfN3HDtv/7",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1VbYP2YYRog3tZ5ZsgcuAi3gaUyfN3HDtv/7/thumb400"
+    }
+   ]
+  },
+  "noealz": {
+   "name": "Noealz",
+   "x": "noealz",
+   "site": "https://www.noealz.com",
+   "shop": "https://objkt.com/users/tz1iimuCRajJPgHsMAtxUToEUiggn3uyMj4Y",
+   "more": [
+    {
+     "name": "Okagura",
+     "link": "https://objkt.com/tokens/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/214954",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/214954/thumb400"
+    },
+    {
+     "name": "Peace - South Korea",
+     "link": "https://objkt.com/tokens/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/152386",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/152386/thumb400"
+    },
+    {
+     "name": "Tokyo Gold",
+     "link": "https://objkt.com/tokens/KT1XaCf6gkjFnKg3QmPfn6gep53moMvjkj1E/36131",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1XaCf6gkjFnKg3QmPfn6gep53moMvjkj1E/36131/thumb400"
+    }
+   ]
+  },
+  "marc-craig": {
+   "name": "Marc Craig",
+   "x": "marccraigart",
+   "site": "https://www.marccraig.co.uk",
+   "shop": "https://objkt.com/users/tz1VQQab8jZvSDdjTn3hpdc6tPsBYPQXGQbi",
+   "more": [
+    {
+     "name": "THE CROUCHING MAN",
+     "link": "https://objkt.com/tokens/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/121408",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/121408/thumb400"
+    },
+    {
+     "name": "THE MAGIC MAESTRO IS LOST IN THE DESERT",
+     "link": "https://objkt.com/tokens/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/246979",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/246979/thumb400"
+    },
+    {
+     "name": "RETURN TO SOURCE",
+     "link": "https://objkt.com/tokens/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/146185",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/146185/thumb400"
+    }
+   ]
+  },
+  "recollapse": {
+   "name": "Recollapse",
+   "x": "Recollapse14",
+   "site": null,
+   "shop": "https://objkt.com/users/tz1Rob71ChhLGo6rqvTWzVtWdcErcTskvGq1",
+   "more": [
+    {
+     "name": "DRUMMER: REC ON",
+     "link": "https://objkt.com/tokens/KT1XaCf6gkjFnKg3QmPfn6gep53moMvjkj1E/40716",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1XaCf6gkjFnKg3QmPfn6gep53moMvjkj1E/40716/thumb400"
+    },
+    {
+     "name": "WATCHING A MINIATURE CITY",
+     "link": "https://objkt.com/tokens/KT1XaCf6gkjFnKg3QmPfn6gep53moMvjkj1E/41244",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1XaCf6gkjFnKg3QmPfn6gep53moMvjkj1E/41244/thumb400"
+    },
+    {
+     "name": "BIG MEMORIES",
+     "link": "https://objkt.com/tokens/KT1XaCf6gkjFnKg3QmPfn6gep53moMvjkj1E/42437",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1XaCf6gkjFnKg3QmPfn6gep53moMvjkj1E/42437/thumb400"
+    }
+   ]
+  },
+  "snek": {
+   "name": "Snek",
+   "x": "sneketoshi",
+   "site": "https://sneketoshi.art",
+   "shop": "https://objkt.com/users/tz1cKfERYdEfRi1MeRk4fSVzRorTkBWGFrVj",
+   "more": [
+    {
+     "name": "The Coffee Shop",
+     "link": "https://objkt.com/tokens/KT18ykfyCezE5mHAYCEeMHL51oc9H8Fdwosn/22",
+     "pic": "https://assets.objkt.media/file/assets-003/KT18ykfyCezE5mHAYCEeMHL51oc9H8Fdwosn/22/thumb400"
+    },
+    {
+     "name": "Tree",
+     "link": "https://objkt.com/tokens/KT1DtBCmGVEtEDSPRsWyF7NMMjSjuqohxSE4/16",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1DtBCmGVEtEDSPRsWyF7NMMjSjuqohxSE4/16/thumb400"
+    },
+    {
+     "name": "Tunguska",
+     "link": "https://objkt.com/tokens/KT18ykfyCezE5mHAYCEeMHL51oc9H8Fdwosn/24",
+     "pic": "https://assets.objkt.media/file/assets-003/KT18ykfyCezE5mHAYCEeMHL51oc9H8Fdwosn/24/thumb400"
+    }
+   ]
+  },
+  "jon-burgerman": {
+   "name": "Jon Burgerman",
+   "x": "jonburgerman",
+   "site": null,
+   "shop": "https://objkt.com/users/tz1TeLXGCQYuJyeSJcbdynDP2nh8t1A7AocZ",
+   "more": [
+    {
+     "name": "WAGMI",
+     "link": "https://objkt.com/tokens/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/513059",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/513059/thumb400"
+    },
+    {
+     "name": "GM",
+     "link": "https://objkt.com/tokens/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/337174",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/337174/thumb400"
+    },
+    {
+     "name": "Mr Humidity",
+     "link": "https://objkt.com/tokens/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/167210",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/167210/thumb400"
+    }
+   ]
+  },
+  "little-oil-art": {
+   "name": "Little Oil Art",
+   "x": null,
+   "site": null,
+   "shop": "https://objkt.com/users/tz1T2PVE7RfMt6SErR9dKnzY7xdT3jeNLS9r",
+   "more": [
+    {
+     "name": "左邊 ｜Left side",
+     "link": "https://objkt.com/tokens/KT1AFq5XorPduoYyWxs5gEyrFK6fVjJVbtCj/251",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1AFq5XorPduoYyWxs5gEyrFK6fVjJVbtCj/251/thumb400"
+    },
+    {
+     "name": "右邊 ｜Right side",
+     "link": "https://objkt.com/tokens/KT1AFq5XorPduoYyWxs5gEyrFK6fVjJVbtCj/249",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1AFq5XorPduoYyWxs5gEyrFK6fVjJVbtCj/249/thumb400"
+    },
+    {
+     "name": "小雨雲 ｜Little rain cloud",
+     "link": "https://objkt.com/tokens/KT1AFq5XorPduoYyWxs5gEyrFK6fVjJVbtCj/316",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1AFq5XorPduoYyWxs5gEyrFK6fVjJVbtCj/316/thumb400"
+    }
+   ]
+  },
+  "signed-kuan": {
+   "name": "signed Kuan",
+   "x": null,
+   "site": null,
+   "shop": "https://objkt.com/users/tz2F3Rh1XufUiheboWQ5qjuyWNwV9R3xQe8G",
+   "more": [
+    {
+     "name": "哲學家 philosophers",
+     "link": "https://objkt.com/tokens/KT1AFq5XorPduoYyWxs5gEyrFK6fVjJVbtCj/9758",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1AFq5XorPduoYyWxs5gEyrFK6fVjJVbtCj/9758/thumb400"
+    },
+    {
+     "name": "past and present",
+     "link": "https://objkt.com/tokens/KT1AFq5XorPduoYyWxs5gEyrFK6fVjJVbtCj/13555",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1AFq5XorPduoYyWxs5gEyrFK6fVjJVbtCj/13555/thumb400"
+    },
+    {
+     "name": "剩下什麼 -2  what's left-2",
+     "link": "https://objkt.com/tokens/KT1AFq5XorPduoYyWxs5gEyrFK6fVjJVbtCj/9910",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1AFq5XorPduoYyWxs5gEyrFK6fVjJVbtCj/9910/thumb400"
+    }
+   ]
+  },
+  "mavka-lisova": {
+   "name": "Mavka Lisova",
+   "x": "procenty",
+   "site": null,
+   "shop": "https://objkt.com/users/tz1hr5gMYxwc5nEx8caYKmMxwAguwzWZRcC6",
+   "more": [
+    {
+     "name": "Summer. 2022",
+     "link": "https://objkt.com/tokens/KT18mq1pgvX9zjjcLnAHswF6g7ofmn7VeTi3/14",
+     "pic": "https://assets.objkt.media/file/assets-003/KT18mq1pgvX9zjjcLnAHswF6g7ofmn7VeTi3/14/thumb400"
+    },
+    {
+     "name": "Ukraine",
+     "link": "https://objkt.com/tokens/KT1SnTes6UtupRZN3FiPPRUd3P7hUxhwafD9/62",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1SnTes6UtupRZN3FiPPRUd3P7hUxhwafD9/62/thumb400"
+    }
+   ]
+  },
+  "y-u-i-n": {
+   "name": "Y_U_I_N",
+   "x": null,
+   "site": null,
+   "shop": "https://objkt.com/users/tz1ii5qU5pWFiVnnsVUNwUzQEzWn63cbw75N",
+   "more": [
+    {
+     "name": "《Irregular Rhythm》",
+     "link": "https://objkt.com/tokens/KT1AFq5XorPduoYyWxs5gEyrFK6fVjJVbtCj/7702",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1AFq5XorPduoYyWxs5gEyrFK6fVjJVbtCj/7702/thumb400"
+    },
+    {
+     "name": "《Étude 練習曲》#007",
+     "link": "https://objkt.com/tokens/KT1AFq5XorPduoYyWxs5gEyrFK6fVjJVbtCj/6357",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1AFq5XorPduoYyWxs5gEyrFK6fVjJVbtCj/6357/thumb400"
+    },
+    {
+     "name": "《Étude 練習曲》#031",
+     "link": "https://objkt.com/tokens/KT1AFq5XorPduoYyWxs5gEyrFK6fVjJVbtCj/8218",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1AFq5XorPduoYyWxs5gEyrFK6fVjJVbtCj/8218/thumb400"
+    }
+   ]
+  },
+  "chuang-che-kuang": {
+   "name": "Chuang Che-kuang",
+   "x": null,
+   "site": null,
+   "shop": "https://objkt.com/users/tz1Uz1v7xBjqQc69Fj1BVCnTBem2ATjFhfL3",
+   "more": [
+    {
+     "name": "關係迷宮/ Relationship Maze",
+     "link": "https://objkt.com/tokens/KT1AFq5XorPduoYyWxs5gEyrFK6fVjJVbtCj/9050",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1AFq5XorPduoYyWxs5gEyrFK6fVjJVbtCj/9050/thumb400"
+    },
+    {
+     "name": "Noise Landscape // 雜訊地景",
+     "link": "https://objkt.com/tokens/KT1AFq5XorPduoYyWxs5gEyrFK6fVjJVbtCj/13609",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1AFq5XorPduoYyWxs5gEyrFK6fVjJVbtCj/13609/thumb400"
+    },
+    {
+     "name": "Multi Layered Landscape // 複層地景",
+     "link": "https://objkt.com/tokens/KT1AFq5XorPduoYyWxs5gEyrFK6fVjJVbtCj/13608",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1AFq5XorPduoYyWxs5gEyrFK6fVjJVbtCj/13608/thumb400"
+    }
+   ]
+  },
+  "yao-chung-han": {
+   "name": "Yao Chung-Han",
+   "x": "yaochunghan",
+   "site": "https://www.yaolouk.com/",
+   "shop": "https://objkt.com/users/tz1SyuMwHrjKS4nvLxkSyovk4VJHur6JQ2r4",
+   "more": [
+    {
+     "name": "Light & Noise x 84. 0918",
+     "link": "https://objkt.com/tokens/KT1AFq5XorPduoYyWxs5gEyrFK6fVjJVbtCj/412",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1AFq5XorPduoYyWxs5gEyrFK6fVjJVbtCj/412/thumb400"
+    },
+    {
+     "name": "Coding study, 2021",
+     "link": "https://objkt.com/tokens/KT1AFq5XorPduoYyWxs5gEyrFK6fVjJVbtCj/420",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1AFq5XorPduoYyWxs5gEyrFK6fVjJVbtCj/420/thumb400"
+    },
+    {
+     "name": "Light & Noise x 84. 0907",
+     "link": "https://objkt.com/tokens/KT1AFq5XorPduoYyWxs5gEyrFK6fVjJVbtCj/369",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1AFq5XorPduoYyWxs5gEyrFK6fVjJVbtCj/369/thumb400"
+    }
+   ]
+  },
+  "hong-jun-yuan": {
+   "name": "Hong Jun-yuan",
+   "x": null,
+   "site": null,
+   "shop": "https://objkt.com/users/tz1fdKFJPpwTpBZSWBHKUpfbhFc6AmjxKZ1S",
+   "more": [
+    {
+     "name": "缺席—2022（版本二） Absence-2022 / Edition 2",
+     "link": "https://objkt.com/tokens/KT1AFq5XorPduoYyWxs5gEyrFK6fVjJVbtCj/7865",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1AFq5XorPduoYyWxs5gEyrFK6fVjJVbtCj/7865/thumb400"
+    },
+    {
+     "name": "缺席—2022（版本五） Absence-2022 / Edition 5",
+     "link": "https://objkt.com/tokens/KT1AFq5XorPduoYyWxs5gEyrFK6fVjJVbtCj/7871",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1AFq5XorPduoYyWxs5gEyrFK6fVjJVbtCj/7871/thumb400"
+    }
+   ]
+  },
+  "feyzullah-tunc": {
+   "name": "Feyzullah.Tunc",
+   "x": "feyzullahtunc",
+   "site": null,
+   "shop": "https://objkt.com/users/tz1XqYEUFGRDamcSRr2Fw7QZMx3TQ7yDP26N",
+   "more": [
+    {
+     "name": "The Sunset Shepherd",
+     "link": "https://objkt.com/tokens/KT1UWTzBTLeLzUuNK111XACNx2Rfvfxgb2Cu/43",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1UWTzBTLeLzUuNK111XACNx2Rfvfxgb2Cu/43/thumb400"
+    },
+    {
+     "name": "Black and White Sheep",
+     "link": "https://objkt.com/tokens/KT1UWTzBTLeLzUuNK111XACNx2Rfvfxgb2Cu/44",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1UWTzBTLeLzUuNK111XACNx2Rfvfxgb2Cu/44/thumb400"
+    },
+    {
+     "name": "Life in the puddle",
+     "link": "https://objkt.com/tokens/KT1UWTzBTLeLzUuNK111XACNx2Rfvfxgb2Cu/42",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1UWTzBTLeLzUuNK111XACNx2Rfvfxgb2Cu/42/thumb400"
+    }
+   ]
+  },
+  "sansfomo": {
+   "name": "Sansfomo",
+   "x": "Sansfomo",
+   "site": null,
+   "shop": "https://objkt.com/users/tz1Yx6cVjG8KF3Q1a96GDx9QeSdKJ18C88HN",
+   "more": [
+    {
+     "name": "Trash In Space!!",
+     "link": "https://objkt.com/tokens/KT1Tc1NMYRAhcbitMYGgc1x4JWxuPi1hnPrS/0",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1Tc1NMYRAhcbitMYGgc1x4JWxuPi1hnPrS/0/thumb400"
+    },
+    {
+     "name": "Trash Beats Rock.",
+     "link": "https://objkt.com/tokens/KT1Tc1NMYRAhcbitMYGgc1x4JWxuPi1hnPrS/1",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1Tc1NMYRAhcbitMYGgc1x4JWxuPi1hnPrS/1/thumb400"
+    },
+    {
+     "name": "No Time to Dither!",
+     "link": "https://objkt.com/tokens/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/874887",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/874887/thumb400"
+    }
+   ]
+  },
+  "dorotheenft": {
+   "name": "DorotheeNFT",
+   "x": "DorotheeNft",
+   "site": null,
+   "shop": "https://objkt.com/users/tz1bMjp17zozqNPMqXWDwJieQEUez2rSzB4W",
+   "more": [
+    {
+     "name": "Goodbye 2026",
+     "link": "https://objkt.com/tokens/KT1Af4LDoGWbKGWVcuYf3kMpgoaoZWsAxvva/15",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1Af4LDoGWbKGWVcuYf3kMpgoaoZWsAxvva/15/thumb400"
+    },
+    {
+     "name": "Stand out",
+     "link": "https://objkt.com/tokens/KT19HjERs4x6XeoAxmZ8c2aRhB2kCqBx5CTG/0",
+     "pic": "https://assets.objkt.media/file/assets-003/KT19HjERs4x6XeoAxmZ8c2aRhB2kCqBx5CTG/0/thumb400"
+    },
+    {
+     "name": "Day at the beach",
+     "link": "https://objkt.com/tokens/KT1NfZ21hgJVYR79GgmQn6FDbNn8Pu5VuLRd/19",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1NfZ21hgJVYR79GgmQn6FDbNn8Pu5VuLRd/19/thumb400"
+    }
+   ]
+  },
+  "that-pinball-guy": {
+   "name": "That_Pinball_guy",
+   "x": "miking_t",
+   "site": "https://linktr.ee/Techno_Miking",
+   "shop": "https://objkt.com/users/tz1WmP4itkDbys47ANRCxcrfu1noJHKuJVTj",
+   "more": [
+    {
+     "name": "1000",
+     "link": "https://objkt.com/tokens/KT1Fzn6BEBTkzqpmp65x4jt4othQqfHjCtAF/188",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1Fzn6BEBTkzqpmp65x4jt4othQqfHjCtAF/188/thumb400"
+    },
+    {
+     "name": "Have it Error Way!!!",
+     "link": "https://objkt.com/tokens/KT1Fzn6BEBTkzqpmp65x4jt4othQqfHjCtAF/180",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1Fzn6BEBTkzqpmp65x4jt4othQqfHjCtAF/180/thumb400"
+    },
+    {
+     "name": "MELTDOWN",
+     "link": "https://objkt.com/tokens/KT1JZL9cVPdvRAdPJHboSeQMF9k7yF7yFizq/252",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1JZL9cVPdvRAdPJHboSeQMF9k7yF7yFizq/252/thumb400"
+    }
+   ]
+  },
+  "tamas-antal": {
+   "name": "Tamas Antal",
+   "x": "tamasantalart",
+   "site": "https://linktr.ee/tamasantal",
+   "shop": "https://objkt.com/users/tz1QXGY9z6RWC6Toy88ixFfsXFKwEN9q5khd",
+   "more": [
+    {
+     "name": "Fine4Tuning",
+     "link": "https://objkt.com/tokens/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/850869",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/850869/thumb400"
+    },
+    {
+     "name": "Panelpressionism_Green Belt_004",
+     "link": "https://objkt.com/tokens/KT1FGezjHPa2AcU7tGFpjZWSbMvD3vPvVXtT/39",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1FGezjHPa2AcU7tGFpjZWSbMvD3vPvVXtT/39/thumb400"
+    },
+    {
+     "name": "Dog walking",
+     "link": "https://objkt.com/tokens/KT1HE8b5xbMo82myXsYFtNA9TEd6VmFEY1L5/7",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1HE8b5xbMo82myXsYFtNA9TEd6VmFEY1L5/7/thumb400"
+    }
+   ]
+  },
+  "mohammad-javad-rostami": {
+   "name": "Mohammad javad rostami",
+   "x": "javad_rostami_a",
+   "site": "https://linktr.ee/mohamadjavadrostamiahmadvandi",
+   "shop": "https://objkt.com/users/tz1YL1fFeshCGv5vCEBavBZPoGAsHsaiehAX",
+   "more": [
+    {
+     "name": "European Bee-eater with amazing color",
+     "link": "https://objkt.com/tokens/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/404925",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/404925/thumb400"
+    },
+    {
+     "name": "Feathered Romance",
+     "link": "https://objkt.com/tokens/KT1VHoxXoYX9LYEKe1AjPHaRq3zPZ4cZd6my/8714",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1VHoxXoYX9LYEKe1AjPHaRq3zPZ4cZd6my/8714/thumb400"
+    },
+    {
+     "name": "Fox Laugh",
+     "link": "https://objkt.com/tokens/KT1NTxcuPDpt6NkDx5hThLR1EqnFqFTsJBTB/14",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1NTxcuPDpt6NkDx5hThLR1EqnFqFTsJBTB/14/thumb400"
+    }
+   ]
+  },
+  "benjamin-arola": {
+   "name": "BENJAMIN AROLA",
+   "x": null,
+   "site": null,
+   "shop": "https://objkt.com/users/tz1dQiMmVWgBwvXbyggJe5BifYoeNjjmE3Fo",
+   "more": [
+    {
+     "name": "SUNSET",
+     "link": "https://objkt.com/tokens/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/888028",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/888028/thumb400"
+    },
+    {
+     "name": "SEAHORSE",
+     "link": "https://objkt.com/tokens/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/888100",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/888100/thumb400"
+    },
+    {
+     "name": "GEOMETRIC VERTIGO",
+     "link": "https://objkt.com/tokens/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/887997",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/887997/thumb400"
+    }
+   ]
+  },
+  "plektani-art-glitch-art-by-paraxenod": {
+   "name": "Plektani Art - Glitch Art by paraxenod",
+   "x": "paraxenod",
+   "site": null,
+   "shop": "https://objkt.com/users/tz1bYbSpByuVfVkdjkvHXYcM1UcuLiiuxa67",
+   "more": [
+    {
+     "name": "Christmas is something strange",
+     "link": "https://objkt.com/tokens/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/887826",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/887826/thumb400"
+    },
+    {
+     "name": "A new year ahead",
+     "link": "https://objkt.com/tokens/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/887827",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/887827/thumb400"
+    },
+    {
+     "name": "Just because",
+     "link": "https://objkt.com/tokens/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/887828",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/887828/thumb400"
+    }
+   ]
+  },
+  "nad-g": {
+   "name": "Nad G",
+   "x": "nad_nfts",
+   "site": null,
+   "shop": "https://objkt.com/users/tz1igMHAJZR5tp6fNsHsP8FTSkVWkNLkhRQ5",
+   "more": [
+    {
+     "name": "Freedom",
+     "link": "https://objkt.com/tokens/KT1RVsfHK2b2q477X4MMZVrAMjaXAru1bchw/74",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1RVsfHK2b2q477X4MMZVrAMjaXAru1bchw/74/thumb400"
+    },
+    {
+     "name": "Vow of Silk",
+     "link": "https://objkt.com/tokens/KT1RVsfHK2b2q477X4MMZVrAMjaXAru1bchw/70",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1RVsfHK2b2q477X4MMZVrAMjaXAru1bchw/70/thumb400"
+    },
+    {
+     "name": "Radiant",
+     "link": "https://objkt.com/tokens/KT1PD6nQTakTbYuYMhFcRzdTBe2uFLeV7ppE/47",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1PD6nQTakTbYuYMhFcRzdTBe2uFLeV7ppE/47/thumb400"
+    }
+   ]
+  },
+  "pixelsushirobot": {
+   "name": "PixelSushiRobot",
+   "x": "PixelSushiRobot",
+   "site": "https://links.psr.fyi",
+   "shop": "https://objkt.com/users/tz1ghSu5zo6Z3W2n3z9fBBw9sCX9KF7Uc9xx",
+   "more": [
+    {
+     "name": "Missed Connections",
+     "link": "https://objkt.com/tokens/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/841968",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/841968/thumb400"
+    },
+    {
+     "name": "BSOTA — Blue Screen of Tezos Art",
+     "link": "https://objkt.com/tokens/KT1EKNnM4kKS7k6CMMsEtMYvPDPawnTtsdeK/0",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1EKNnM4kKS7k6CMMsEtMYvPDPawnTtsdeK/0/thumb400"
+    },
+    {
+     "name": "Makimono #57",
+     "link": "https://objkt.com/tokens/KT1EaQfAUBHpwXCniFJdrix8YicvfRVcCaAU/56",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1EaQfAUBHpwXCniFJdrix8YicvfRVcCaAU/56/thumb400"
+    }
+   ]
+  },
+  "turon": {
+   "name": "Turon",
+   "x": null,
+   "site": null,
+   "shop": "https://objkt.com/users/tz1Y6Ex2CPbVarXnRv2DazeLJfZjvGLymb1t",
+   "more": [
+    {
+     "name": "What the Light Wore",
+     "link": "https://objkt.com/tokens/KT1TjXk92fhYkwfn3czJuaQp9GWUvDe83PwU/45",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1TjXk92fhYkwfn3czJuaQp9GWUvDe83PwU/45/thumb400"
+    },
+    {
+     "name": "Touch The Grass",
+     "link": "https://objkt.com/tokens/KT1XaCf6gkjFnKg3QmPfn6gep53moMvjkj1E/53684",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1XaCf6gkjFnKg3QmPfn6gep53moMvjkj1E/53684/thumb400"
+    },
+    {
+     "name": "Tree of life",
+     "link": "https://objkt.com/tokens/KT1XaCf6gkjFnKg3QmPfn6gep53moMvjkj1E/53697",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1XaCf6gkjFnKg3QmPfn6gep53moMvjkj1E/53697/thumb400"
+    }
+   ]
+  },
+  "yonney": {
+   "name": "Yonney",
+   "x": "yonn3y",
+   "site": "https://thelastsanziana.com/",
+   "shop": "https://objkt.com/users/tz2XUJhGQCBs6pWT82hHNfHt9yFybYNvu6KL",
+   "more": [
+    {
+     "name": "The Water Remembers",
+     "link": "https://objkt.com/tokens/KT1X6KmxUXPPqSApgJumEzQE7EhkPf5ejpMY/32",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1X6KmxUXPPqSApgJumEzQE7EhkPf5ejpMY/32/thumb400"
+    },
+    {
+     "name": "The Moon's Chosen",
+     "link": "https://objkt.com/tokens/KT1X6KmxUXPPqSApgJumEzQE7EhkPf5ejpMY/13",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1X6KmxUXPPqSApgJumEzQE7EhkPf5ejpMY/13/thumb400"
+    },
+    {
+     "name": "The Queen of Locked Hearts",
+     "link": "https://objkt.com/tokens/KT1XaCf6gkjFnKg3QmPfn6gep53moMvjkj1E/53949",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1XaCf6gkjFnKg3QmPfn6gep53moMvjkj1E/53949/thumb400"
+    }
+   ]
+  },
+  "leftsilverhand": {
+   "name": "leftsilverhand",
+   "x": "leftsilverhand",
+   "site": "https://doombot.site/",
+   "shop": "https://objkt.com/users/tz1LNDLoU3Juoc6sWeKbHRsoCNtP1GTJXvRQ",
+   "more": [
+    {
+     "name": "DOOMBOT 54",
+     "link": "https://objkt.com/tokens/KT1Db1VhhZad7xmVwL7hE6F7D9LriGoyiF8b/53",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1Db1VhhZad7xmVwL7hE6F7D9LriGoyiF8b/53/thumb400"
+    },
+    {
+     "name": "DOOMBOT 53",
+     "link": "https://objkt.com/tokens/KT1Db1VhhZad7xmVwL7hE6F7D9LriGoyiF8b/52",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1Db1VhhZad7xmVwL7hE6F7D9LriGoyiF8b/52/thumb400"
+    },
+    {
+     "name": "BASE",
+     "link": "https://objkt.com/tokens/KT1P3Vz3VaXvThqcFjt4jLLGgzGU6wAhqUWB/7",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1P3Vz3VaXvThqcFjt4jLLGgzGU6wAhqUWB/7/thumb400"
+    }
+   ]
+  },
+  "armin": {
+   "name": "Armin",
+   "x": null,
+   "site": "https://www.instagram.com/armin__artist?jplx=eTg2cWlleWs1ajZr",
+   "shop": "https://objkt.com/users/tz1NWErLbo9aWNN2oUg4cVDkMpiyUC1Hnorz",
+   "more": [
+    {
+     "name": "Neon Reaper",
+     "link": "https://objkt.com/tokens/KT1GredNZWVnzAyiyD6rpQ86CpP4HbiyXDJy/66",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1GredNZWVnzAyiyD6rpQ86CpP4HbiyXDJy/66/thumb400"
+    },
+    {
+     "name": "Nature's Dark Soul",
+     "link": "https://objkt.com/tokens/KT1GredNZWVnzAyiyD6rpQ86CpP4HbiyXDJy/75",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1GredNZWVnzAyiyD6rpQ86CpP4HbiyXDJy/75/thumb400"
+    }
+   ]
+  },
+  "stampfigang": {
+   "name": "Stampfigang",
+   "x": null,
+   "site": "http://www.instagram.com/stampfigang",
+   "shop": "https://objkt.com/users/tz2HVjeefNcwarykgchJcf296DSsUyBCApHD",
+   "more": [
+    {
+     "name": "Stamp #240",
+     "link": "https://objkt.com/tokens/KT1UJde1vykHYKHu3VsbAsFXCip4hipo3ehg/244",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1UJde1vykHYKHu3VsbAsFXCip4hipo3ehg/244/thumb400"
+    },
+    {
+     "name": "Stamp #236",
+     "link": "https://objkt.com/tokens/KT1UJde1vykHYKHu3VsbAsFXCip4hipo3ehg/240",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1UJde1vykHYKHu3VsbAsFXCip4hipo3ehg/240/thumb400"
+    },
+    {
+     "name": "Stamp #234",
+     "link": "https://objkt.com/tokens/KT1UJde1vykHYKHu3VsbAsFXCip4hipo3ehg/238",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1UJde1vykHYKHu3VsbAsFXCip4hipo3ehg/238/thumb400"
+    }
+   ]
+  },
+  "tezos-cote-d-ivoire": {
+   "name": "Tezos Côte d’Ivoire",
+   "x": null,
+   "site": null,
+   "shop": "https://objkt.com/users/tz1imyQrFWHyTp4avUNAw52RxdFjU3HPviRN",
+   "more": [
+    {
+     "name": "tezos côte d'ivoire -Meetup 1",
+     "link": "https://objkt.com/tokens/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/164665",
+     "pic": "https://assets.objkt.media/file/assets-003/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/164665/thumb400"
+    }
+   ]
+  },
+  "banyan-grille": {
+   "name": null,
+   "x": null,
+   "site": null,
+   "shop": "https://objkt.com/users/tz1ckcRkKr9tf7gsUveRMLhKSehyM7x6WMFz",
+   "more": [],
+   "say": "somebody who left no name"
+  },
+  "oleg-dovgan": {
+   "name": "Oleg Dovgan",
+   "x": null,
+   "site": null,
+   "shop": null,
+   "more": []
+  }
+ }
+}
