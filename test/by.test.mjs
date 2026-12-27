@@ -1,0 +1,41 @@
+// The page for each person on our walls at /by/, and the ring that joins them up.
+import test from "node:test";
+import assert from "node:assert/strict";
+import { access, readFile, readdir } from "node:fs/promises";
+import { called, door, gather, month, sheet, threads } from "../scripts/by.mjs";
+
+const at = (p) => new URL(`../${p}`, import.meta.url), text = (p) => readFile(at(p), "utf8"), json = async (p) => JSON.parse(await text(p));
+const all = await gather(), web = await threads(all), { pieces } = await json("data/pieces.json"), notes = await json("data/art-notes.json"), art = await json("public/live/walls/art.json");
+
+test("everybody has a page and a photo, and what's published is what the script writes", async () => {
+  assert.ok(all.people.length >= 79); assert.equal(new Set(all.people.map((p) => p.slug)).size, all.people.length);
+  for (const p of all.people) { assert.match(p.slug, /^[a-z0-9-]{2,40}$/); await access(at(`public/by/pics/${p.slug}.jpg`)); assert.equal(await text(`public/by/${p.slug}/index.html`), sheet(p, all), `${p.slug} is out of date. run scripts/by.mjs`); }
+  assert.equal(await text("public/by/index.html"), door(web, all)); assert.deepEqual(await json("public/by/ring.json"), JSON.parse(JSON.stringify(web))); await access(at("public/by/pics/ring.jpg"));
+  const dirs = (await readdir(at("public/by/"), { withFileTypes: true })).filter((e) => e.isDirectory() && e.name !== "pics"); assert.equal(dirs.length, all.people.length);
+});
+test("every picture's on its maker's page, and only the one with no name on it is left out", () => {
+  const on = new Set(all.people.flatMap((p) => p.pieces)); assert.deepEqual(pieces.filter((p) => !on.has(p.slug)).map((p) => p.slug), ["banyan-grille-wrought"]);
+  for (const p of all.people) for (const s of p.pieces) assert.ok(pieces.some((q) => q.slug === s), s);
+});
+test("the X names are the ones that were checked", () => {
+  const known = new Set(Object.values(notes.makers).map((m) => m.x).filter(Boolean)), by = new Map(notes.pieces.map((p) => [p.c + "/" + p.t, p.by]));
+  for (const p of all.people) { if (p.x) assert.ok(known.has(p.x), p.slug); const xs = by.get(p.mine[0].c + "/" + p.mine[0].t).map((b) => notes.makers[b].x ?? null); assert.ok(xs.includes(p.x), `${p.slug}: ${p.x} isn't in ${xs}`); }
+});
+test("a thread's only there if one of them really owns the other's work, and nobody on the ring stands alone", () => {
+  const row = new Map(all.people.filter((p) => p.wallet).map((p) => [p.slug, art.people.findIndex((r) => r.w.includes(p.wallet))])), n = web.people.length, met = new Set(); let count = 0;
+  for (const [a, b, w] of web.links) { assert.ok(a < b && b < n && [1, 2, 3].includes(w)); const i = row.get(web.people[a].slug), j = row.get(web.people[b].slug); assert.equal(art.people[i].has.includes(j), Boolean(w & 1)); assert.equal(art.people[j].has.includes(i), Boolean(w & 2)); met.add(a); met.add(b); count += w === 3 ? 2 : 1; }
+  assert.equal(met.size, n); const back = new Set(row.values()); assert.equal(count, [...back].reduce((s, i) => s + art.people[i].has.filter((j) => back.has(j)).length, 0));
+  for (const p of web.people) { const [x, y, w, h] = p.at; assert.ok(x >= 0 && y >= 0 && w > 4 && h > 4 && x + w <= 800 && y + h <= 640, p.slug); }
+});
+test("nothing on a page sells anything, and it all says whose the pictures are", () => {
+  for (const h of [door(web, all), ...all.people.map((p) => sheet(p, all))]) { const plain = h.replace(/href="[^"]*"/g, ""); assert.doesNotMatch(plain, /\$OFFICENOUN|\d\s*tez\b|\bpaid\b|\bprice|\bbuy\b|\bsold\b|pump\.fun/i); assert.match(plain, /We only own a copy/); }
+});
+test("every picture on a page is one we keep ourselves", async () => {
+  const seen = new Set(); for (const p of all.people) for (const [, u] of sheet(p, all).matchAll(/<img[^>]* src="([^"]+)"/g)) seen.add(u);
+  for (const u of seen) { assert.doesNotMatch(u, /^https?:/); await access(at("public" + (u.startsWith("../") ? "/by/" + u.slice(3) : u))); }
+});
+test("odd names come out safely, and everybody in a photo has something to be called", () => {
+  const p = { ...all.people.find((q) => q.slug === "eloy"), name: '<b>"hi"</b>', words: "a < b & c" }, h = sheet(p, all); assert.doesNotMatch(h, /<b>"hi"/); assert.ok(h.includes("&lt;b&gt;&quot;hi&quot;&lt;/b&gt;") && h.includes("a &lt; b &amp; c"));
+  for (const q of all.people) { assert.equal(q.row.filter((r) => r === "owl").length, 1, q.slug); for (const r of q.row) assert.match(called(r), /^(a|an|the|some|somebody's|something|red|jupiter|saturn) ?/); }
+  assert.equal(month("2023-05-01"), "May 2023");
+});

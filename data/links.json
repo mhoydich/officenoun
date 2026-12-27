@@ -14,6 +14,7 @@
   {"url": "officenoun.xyz/wall", "from": "office", "say": "the art on our wall", "about": ["art", "tezos"]},
   {"url": "officenoun.xyz/live/walls", "from": "office", "say": "our pictures, one at a time, live", "about": ["art", "tezos"]},
   {"url": "officenoun.xyz/piece", "from": "office", "say": "a film of every picture we own", "about": ["art", "tezos"]},
+  {"url": "officenoun.xyz/by", "from": "office", "say": "artists who own each other's work", "about": ["art", "play"]},
   {"url": "officenoun.xyz/live/new", "from": "office", "say": "new art, still under a cloth", "about": ["art", "play"]},
   {"url": "officenoun.xyz/printer", "from": "office", "say": "print a business card", "about": ["make"]},
   {"url": "officenoun.xyz/pets", "from": "office", "say": "a work badge for a pet", "about": ["pets", "make"]},
