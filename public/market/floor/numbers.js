@@ -26,7 +26,7 @@ const trim = (x) => (x >= 100 ? x.toFixed(0) : x >= 10 ? x.toFixed(1) : x.toFixe
 /* money that's in something, to the cent. under half a cent is nothing */
 export const held = (n) => (n >= 0 && n < 1 ? (n < 0.005 ? '$0' : '$' + n.toFixed(2)) : money(n));
 export const count = (n) => (Number.isFinite(n) ? Math.round(n).toLocaleString('en-US') : '—');
-export function percent(x) { if (!Number.isFinite(x)) return '—'; const p = x * 100; return p === 0 ? '0%' : p < 0.1 ? 'under 0.1%' : p < 10 ? p.toFixed(1).replace(/\.0$/, '') + '%' : Math.round(p) + '%'; }
+export function percent(x) { if (!Number.isFinite(x)) return '—'; const p = x * 100; return p === 0 ? '0%' : p < 0.1 ? '<0.1%' : p < 10 ? p.toFixed(1).replace(/\.0$/, '') + '%' : Math.round(p) + '%'; }
 export function change(p) { if (!Number.isFinite(p)) return '—'; const a = Math.abs(p); return (p > 0.004 ? '+' : p < -0.004 ? '−' : '') + (a >= 100 ? a.toFixed(0) : a >= 10 ? a.toFixed(1) : a.toFixed(2)) + '%'; }
 
 /* the money in a coin's pools: the SOL, the dollars, and PUMP, which a few are paired with. nothing else counts. what jupiter calls
