@@ -11,7 +11,7 @@ something new. If the other end hangs up, or stops listening, it says so and sto
 how many times an hour it may dial again. Then it dials the same number straight away, the way any
 streaming program does, and gives up after three minutes of nobody answering.
 """
-import collections, os, queue, signal, subprocess, sys, threading, time, urllib.request
+import collections, os, queue, re, signal, subprocess, sys, threading, time, urllib.request
 
 START, SEG, IN_HAND = 1797940800, 6, 11
 URL = os.environ.get("SHOW", "https://live.officenoun.pages.dev/live/floor/%d.ts")
@@ -19,7 +19,29 @@ DEAF = 30  # a piece takes six seconds to hand over. if it takes this long, nobo
 REDIAL = int(os.environ.get("REDIAL") or 0)  # times an hour. nought is never
 WAITS, ANSWERED = [1, 2, 4, 8, 15, 30, 30, 30, 30, 30], 20  # seconds between tries, and how long a line has to last to count as answered
 pieces, stop = queue.Queue(maxsize=IN_HAND - 1), threading.Event()
-say = lambda *a: print(time.strftime("%H:%M:%S"), *a, flush=True)
+
+
+def say(*a):
+    try:
+        print(time.strftime("%H:%M:%S"), *a, flush=True)
+    except OSError:  # nobody's reading the log any more. the show goes on
+        pass
+
+
+def hush(line, out):
+    """what ffmpeg said, without the address. it reads the whole thing out when it can't get through, and the key's at the end of it"""
+    key = out.rstrip("/").rsplit("/", 1)[-1]
+    line = line.replace(out, "(the address)")
+    line = line.replace(key, "(the key)") if len(key) > 5 else line
+    return re.sub(r"rtmps?://[^\s'\"]+", "(the address)", line).strip()[:200]
+
+
+def mutter(pipe, out):
+    for n, line in enumerate(pipe):
+        if n < 20:
+            say("ffmpeg:", hush(line.decode("utf-8", "replace"), out))
+
+
 slowest = [0.0]
 
 
@@ -102,7 +124,9 @@ class Clock:
 
 
 def dial(out):
-    return subprocess.Popen(["ffmpeg", "-hide_banner", "-loglevel", "error", "-nostats", "-re", "-f", "mpegts", "-i", "pipe:0", "-map", "0:v:0", "-map", "0:a:0", "-c", "copy", "-flvflags", "no_duration_filesize", "-f", "flv", out], stdin=subprocess.PIPE)
+    line = subprocess.Popen(["ffmpeg", "-hide_banner", "-loglevel", "error", "-nostats", "-re", "-f", "mpegts", "-i", "pipe:0", "-map", "0:v:0", "-map", "0:a:0", "-c", "copy", "-flvflags", "no_duration_filesize", "-f", "flv", out], stdin=subprocess.PIPE, stderr=subprocess.PIPE)
+    threading.Thread(target=mutter, args=(line.stderr, out), daemon=True).start()
+    return line
 
 
 class Call:
