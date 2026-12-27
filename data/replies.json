@@ -2,6 +2,16 @@
  "paused": false,
  "items": [
   {
+   "id": "chess-1227-2",
+   "to": "2137335929467715809",
+   "who": "kmhoydich",
+   "text": "we looked for nf4 for a while. nobody here can find it.\n\nnf6. we did what you did. it isn't a plan.\n\nthe board: officenoun.xyz/chess/#g=e2e4e7e5g1f3g8f6&v=friend&me=w",
+   "picture": "https://officenoun.xyz/punched/chess-k-2.jpg",
+   "alt": "A blue chessboard where every piece is a Noun. Gold has a pawn on e4 and a knight on f3. Gray has a pawn on e5 and a knight on f6, so the two sides look the same. It says: Nf6. You're gold, and it's your third move.",
+   "allow_link": true,
+   "not_before": "2026-12-28T00:01:30Z"
+  },
+  {
    "id": "chess-1227",
    "to": "2137331001210872266",
    "who": "kmhoydich",
