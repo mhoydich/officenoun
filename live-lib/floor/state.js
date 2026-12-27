@@ -1,5 +1,5 @@
 /* what's true about the coin right now: the price from its own pool, and the last few trades, read off the chain */
-export const COIN = "8eR2JE36nE1J4DDYJugm5yCE4nxEtkfkoS5eCmcg8UKu", POOL = "Fk56jfsWWSTWuxpbdBC6aWgjdKaSAC4EMhTTPkFoeURu", SOL = "So11111111111111111111111111111111111111112", RPCS = ["https://solana-rpc.publicnode.com", "https://api.mainnet-beta.solana.com", "https://solana.publicnode.com"], TRADES = "https://api.geckoterminal.com/api/v2/networks/solana/pools/" + POOL + "/trades", PRICE = "https://lite-api.jup.ag/tokens/v2/search?query=" + COIN + "," + SOL, PAIR = "https://api.dexscreener.com/latest/dex/pairs/solana/" + POOL;
+export const COIN = "8eR2JE36nE1J4DDYJugm5yCE4nxEtkfkoS5eCmcg8UKu", POOL = "Fk56jfsWWSTWuxpbdBC6aWgjdKaSAC4EMhTTPkFoeURu", SOL = "So11111111111111111111111111111111111111112", RPCS = ["https://solana.api.pocket.network", "https://solana-rpc.publicnode.com", "https://solana.publicnode.com"], TRADES = "https://api.geckoterminal.com/api/v2/networks/solana/pools/" + POOL + "/trades", PRICE = "https://lite-api.jup.ag/tokens/v2/search?query=" + COIN + "," + SOL, PAIR = "https://api.dexscreener.com/latest/dex/pairs/solana/" + POOL;
 /* one transaction in the pool. null if it isn't somebody trading */
 export function trade(tx) {
   const m = tx?.meta; if (!m || m.err) return null; const moved = new Map(), after = new Map();
@@ -20,7 +20,7 @@ async function rpc(method, params) {
 const known = new Map(); /* trades already read, by signature. it lasts as long as this copy of the program does */
 async function chain(sol) {
   const sigs = await rpc("getSignaturesForAddress", [POOL, { limit: 24, commitment: "confirmed" }]), want = sigs.filter((s) => !s.err && !known.has(s.signature)).slice(0, 9);
-  for (let i = 0; i < want.length; i += 3) await Promise.all(want.slice(i, i + 3).map((s) => rpc("getTransaction", [s.signature, { encoding: "jsonParsed", maxSupportedTransactionVersion: 0, commitment: "confirmed" }]).then((t) => known.set(s.signature, trade(t))).catch(() => 0)));
+  for (let i = 0; i < want.length; i += 3) await Promise.all(want.slice(i, i + 3).map((s) => rpc("getTransaction", [s.signature, { encoding: "jsonParsed", maxSupportedTransactionVersion: 9, commitment: "confirmed" }]).then((t) => known.set(s.signature, trade(t))).catch(() => 0)));
   while (known.size > 60) known.delete(known.keys().next().value);
   return sigs.map((s) => known.get(s.signature)).filter(Boolean).map((t) => ({ at: t.at, in: t.in, usd: t.sol * sol })).filter((t) => t.usd >= 0.5).slice(0, 4); /* a trade of half a cent is a bot clearing its throat */
 }
@@ -44,9 +44,7 @@ export async function look(shy = false) {
 export async function check() {
   const body = JSON.stringify({ jsonrpc: "2.0", id: 1, method: "getSignaturesForAddress", params: [POOL, { limit: 1 }] }), post = { method: "POST", headers: { "content-type": "application/json" }, body };
   const ask = async ([url, how]) => { const t = Date.now(); try { const r = await soon(fetch(url, how), 5000), text = await r.text(); return { url, status: r.status, ms: Date.now() - t, says: text.slice(0, 90) }; } catch (e) { return { url, status: 0, ms: Date.now() - t, says: String(e.message).slice(0, 90) }; } };
-  /* and the ones that take a lot of accounts at once, for pointcast's hourly record of the trading floor */
-  const many = { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "getMultipleAccounts", params: [[POOL, COIN], { encoding: "base64", dataSlice: { offset: 0, length: 8 }, commitment: "confirmed" }] }) };
-  return Promise.all([...RPCS.map((u) => [u, post]), ["https://solana-mainnet.gateway.tatum.io", many], ["https://solana.api.pocket.network", many], [TRADES], [PRICE], [PAIR]].map(ask));
+  return Promise.all([...RPCS.map((u) => [u, post]), [TRADES], [PRICE], [PAIR]].map(ask));
 }
 /* what you'd really get for $100, $1,000 and $5,000 of it, asked for once a minute. if nobody answers, it's worked out from the pool */
 const USDC = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"; let got = null;
