@@ -1,0 +1,2420 @@
+{
+ "about": "one line to read out for each piece, and one thing worth knowing, by the second shift. fix anything that is wrong. first and new are the maker's first piece on tezos and their newest, read off objkt on december 27.",
+ "lines": [
+  {
+   "c": "KT1QqTVamPvqEHMCKkzvYN8mxsxCCYjQKsdD",
+   "t": "431",
+   "name": "Froggos #431",
+   "kind": "frog",
+   "line": "he's wearing armor. his hat says fish fear me, and today they should.",
+   "know": "he was up for sale for four and a half years before anybody said yes.",
+   "first": null,
+   "new": null,
+   "youtube": true,
+   "moves": false
+  },
+  {
+   "c": "KT1QqTVamPvqEHMCKkzvYN8mxsxCCYjQKsdD",
+   "t": "1916",
+   "name": "Froggos #1916",
+   "kind": "frog",
+   "line": "a frog in a frog hat. the other frogs aren't fooled.",
+   "know": "there are 2,500 froggos, and every part of them was drawn by hand.",
+   "first": null,
+   "new": null,
+   "youtube": true,
+   "moves": false
+  },
+  {
+   "c": "KT1QqTVamPvqEHMCKkzvYN8mxsxCCYjQKsdD",
+   "t": "1220",
+   "name": "Froggos #1220",
+   "kind": "frog",
+   "line": "yellow, purple spots, one long seam. his hat says fish fear me.",
+   "know": "seven of our frogs have that hat. nobody planned it.",
+   "first": null,
+   "new": null,
+   "youtube": true,
+   "moves": false
+  },
+  {
+   "c": "KT1QqTVamPvqEHMCKkzvYN8mxsxCCYjQKsdD",
+   "t": "119",
+   "name": "Froggos #119",
+   "kind": "frog",
+   "line": "a monocle, a helmet and a sweater with flying saucers on it. he's been somewhere.",
+   "know": "there are 2,500 froggos. no two of them got dressed the same way.",
+   "first": null,
+   "new": null,
+   "youtube": true,
+   "moves": false
+  },
+  {
+   "c": "KT1QqTVamPvqEHMCKkzvYN8mxsxCCYjQKsdD",
+   "t": "1155",
+   "name": "Froggos #1155",
+   "kind": "frog",
+   "line": "a crown and gardening overalls. he does his own flowers.",
+   "know": "there are 2,500 froggos. this is the only one like him.",
+   "first": null,
+   "new": null,
+   "youtube": true,
+   "moves": false
+  },
+  {
+   "c": "KT1QqTVamPvqEHMCKkzvYN8mxsxCCYjQKsdD",
+   "t": "1114",
+   "name": "Froggos #1114",
+   "kind": "frog",
+   "line": "the crown's cracked. he put the good shirt on anyway.",
+   "know": "look at his arms. somebody's stitched him back together.",
+   "first": null,
+   "new": null,
+   "youtube": true,
+   "moves": false
+  },
+  {
+   "c": "KT1VKQB2nXpn9D2F46fs23TJmyt31vNMcVzL",
+   "t": "1",
+   "name": "ETH",
+   "kind": "thing",
+   "line": "good for one eth, it says. he looks nervous about it.",
+   "know": "troshin drew it like a stamp. you'd need a big letter.",
+   "first": {
+    "name": "Mackerel",
+    "when": "december 2023",
+    "c": "KT1BTfwCTfeACzJvxmLWM23tgrGN1VDTzVxE",
+    "t": "0"
+   },
+   "new": {
+    "name": "Together Forever",
+    "when": "february 2025",
+    "c": "KT1BTfwCTfeACzJvxmLWM23tgrGN1VDTzVxE",
+    "t": "9"
+   },
+   "youtube": true,
+   "moves": false
+  },
+  {
+   "c": "KT1VKQB2nXpn9D2F46fs23TJmyt31vNMcVzL",
+   "t": "0",
+   "name": "BTC",
+   "kind": "thing",
+   "line": "the other stamp. he's waving.",
+   "know": "go on, wave.",
+   "first": {
+    "name": "Mackerel",
+    "when": "december 2023",
+    "c": "KT1BTfwCTfeACzJvxmLWM23tgrGN1VDTzVxE",
+    "t": "0"
+   },
+   "new": {
+    "name": "Together Forever",
+    "when": "february 2025",
+    "c": "KT1BTfwCTfeACzJvxmLWM23tgrGN1VDTzVxE",
+    "t": "9"
+   },
+   "youtube": true,
+   "moves": false
+  },
+  {
+   "c": "KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton",
+   "t": "571190",
+   "name": "Zero Dollar Dotted #333",
+   "kind": "thing",
+   "line": "a bill worth exactly what it says.",
+   "know": "kavish made it out of zeros and dots, by hand.",
+   "first": {
+    "name": "IGNIS FATUUS #1 - INNER FIRE",
+    "when": "september 2021",
+    "c": "KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton",
+    "t": "377850"
+   },
+   "new": {
+    "name": "solarSPARKS",
+    "when": "december 2026",
+    "c": "KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton",
+    "t": "888082"
+   },
+   "youtube": true,
+   "moves": false
+  },
+  {
+   "c": "KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton",
+   "t": "221244",
+   "name": "Waiting on that Pay Day",
+   "kind": "thing",
+   "line": "he's checking if it landed. we know that face.",
+   "know": "alda nuvia called it waiting on that pay day.",
+   "first": {
+    "name": "☠️ RUN-DEATH OWL ☠️",
+    "when": "may 2021",
+    "c": "KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton",
+    "t": "65506"
+   },
+   "new": {
+    "name": "Nobody  Here",
+    "when": "may 2022",
+    "c": "KT1Fh7tAxt7YdLTgZVLbMPNuyFQWJtPCsSzu",
+    "t": "1"
+   },
+   "youtube": true,
+   "moves": false
+  },
+  {
+   "c": "KT1LbAPQPkn1oARWWBnPyjyob9Wezje8qpCq",
+   "t": "51",
+   "name": "Purrency",
+   "kind": "cat",
+   "line": "it's money, sewn. there's a cat in armor where the president goes.",
+   "know": "eloy stitched it on a sewing machine called grasshopper. she's 74.",
+   "first": {
+    "name": "Breaking News: The giant left the streets deserted.",
+    "when": "may 2023",
+    "c": "KT1EhMvaLTcJbqDnyvmonfvoKwS11aGVbKm2",
+    "t": "0"
+   },
+   "new": {
+    "name": "Unplugged Poison",
+    "when": "december 2026",
+    "c": "KT1LbAPQPkn1oARWWBnPyjyob9Wezje8qpCq",
+    "t": "53"
+   },
+   "youtube": true,
+   "moves": false
+  },
+  {
+   "c": "KT1HZVd9Cjc2CMe3sQvXgbxhpJkdena21pih",
+   "t": "21774834975623554254696119751337106563220906985171663496680937747803662057611",
+   "name": "👒😿🌃📗📞😼🕯🌽",
+   "kind": "skeleton",
+   "line": "he's brought war and peace. he's got time.",
+   "know": "the title's eight emoji. it's a list of everything he's got.",
+   "first": null,
+   "new": null,
+   "youtube": true,
+   "moves": true
+  },
+  {
+   "c": "KT1Vqbz53xxuqdMm3QrmiJ9AprXiBvAQRGmm",
+   "t": "36",
+   "name": "Wind Unknown",
+   "kind": "thing",
+   "line": "fuel, 3000. altitude, 370. wind, three question marks.",
+   "know": "he isn't the pilot. he's the dispatcher.",
+   "first": {
+    "name": "After rain",
+    "when": "april 2026",
+    "c": "KT1M8MKEKuaq5teQ5crFii1hq7rYME4WkwUo",
+    "t": "7"
+   },
+   "new": {
+    "name": "FEVER DREAM GAME",
+    "when": "december 2026",
+    "c": "KT1Vqbz53xxuqdMm3QrmiJ9AprXiBvAQRGmm",
+    "t": "54"
+   },
+   "youtube": true,
+   "moves": false
+  },
+  {
+   "c": "KT1VDPTkpUrBqz5jzKgFTP5Sxrg23H2MNA9p",
+   "t": "305",
+   "name": "Hamlet’s cat",
+   "kind": "cat",
+   "line": "to be or not to be. he's gone with to be.",
+   "know": "tati painted him the red curtain and everything.",
+   "first": {
+    "name": "night walk in the forest",
+    "when": "june 2024",
+    "c": "KT1MJbyUGLdnnuYPuatGqgMk3vXTdjHrPTnj",
+    "t": "0"
+   },
+   "new": {
+    "name": "Five minutes for Mom",
+    "when": "december 2026",
+    "c": "KT1VDPTkpUrBqz5jzKgFTP5Sxrg23H2MNA9p",
+    "t": "304"
+   },
+   "youtube": true,
+   "moves": false
+  },
+  {
+   "c": "KT1Ua5zuvFpPP1peDHrdR1JL3HQKb51zsDXB",
+   "t": "16",
+   "name": "ƒᥣᥙᥴtᥙᥲtเꪮᥒ เᥒ ᥣᥲtเtᥙdꫀ᥉",
+   "kind": "place",
+   "line": "mountains, the way a screen remembers them.",
+   "know": "the title says fluctuation in latitudes, once you get the letters to hold still.",
+   "first": {
+    "name": "𝕿͓̽𝖍͓̽𝖊͓̽ ͓̽𝖎͓̽𝖑͓̽𝖑͓̽𝖚͓̽𝖘͓̽𝖎͓̽𝖔͓̽𝖓͓̽ ͓̽𝖔͓̽𝖋͓̽ ͓̽𝖙͓̽𝖎͓̽𝖒͓̽𝖊͓̽",
+    "when": "february 2025",
+    "c": "KT1A313LJ7bSDdQkqjY5NtCnmXkBbQtSLXRD",
+    "t": "3"
+   },
+   "new": {
+    "name": "𝘠𝘰𝘶 𝘬𝘯𝘰𝘸 𝘵𝘩𝘢𝘵 𝘵𝘩𝘦𝘳𝘦 𝘪𝘴 𝘯𝘰 𝘤𝘰𝘮𝘱𝘢𝘳𝘪𝘴𝘰𝘯 𝘸𝘪𝘵𝘩𝘰𝘶𝘵 𝘳𝘦𝘧𝘭𝘦𝘤𝘵𝘪𝘰𝘯",
+    "when": "december 2026",
+    "c": "KT1X9ymbY6F5mX1VZkwp3RuB2uyDarMqHgHJ",
+    "t": "111"
+   },
+   "youtube": true,
+   "moves": true
+  },
+  {
+   "c": "KT1RXGYs7CayP4SCwbpiBFMDqUpHWfTDtDxK",
+   "t": "8",
+   "name": "Xeroxed Matrix",
+   "kind": "thing",
+   "line": "there's a skateboarder in the middle. everything else is holding still for him.",
+   "know": "a program cut it up and laid it out. somebody told it memphis, the eighties.",
+   "first": {
+    "name": "Neon Horizon",
+    "when": "september 2025",
+    "c": "KT1WnQThCGZc2znZQigsZRMbEznS4q9rDdE3",
+    "t": "0"
+   },
+   "new": {
+    "name": "MAGNETIC SCANLINE",
+    "when": "december 2026",
+    "c": "KT1RXGYs7CayP4SCwbpiBFMDqUpHWfTDtDxK",
+    "t": "17"
+   },
+   "youtube": true,
+   "moves": false
+  },
+  {
+   "c": "KT1RN13yqoprukizW3jSyLpKPetMvShbRCLm",
+   "t": "5",
+   "name": "Before the Rain",
+   "kind": "place",
+   "line": "the leaves have gone too bright. it's about to rain.",
+   "know": "that's the minute the artist wanted, the one just before.",
+   "first": {
+    "name": "Blue Morpho",
+    "when": "november 2026",
+    "c": "KT1TmgygV9w1nMhcbekbQtU48aBdtW214bJ6",
+    "t": "0"
+   },
+   "new": {
+    "name": "Hilltop Chapel",
+    "when": "november 2026",
+    "c": "KT1RN13yqoprukizW3jSyLpKPetMvShbRCLm",
+    "t": "4"
+   },
+   "youtube": true,
+   "moves": false
+  },
+  {
+   "c": "KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton",
+   "t": "885364",
+   "name": "a dog",
+   "kind": "animal",
+   "line": "it's a dog. that's the title too.",
+   "know": "the artist's full notes on this one: bauf bauf.",
+   "first": {
+    "name": "colors 1",
+    "when": "august 2026",
+    "c": "KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton",
+    "t": "883731"
+   },
+   "new": {
+    "name": "colors 2",
+    "when": "august 2026",
+    "c": "KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton",
+    "t": "883965"
+   },
+   "youtube": true,
+   "moves": false
+  },
+  {
+   "c": "KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton",
+   "t": "883024",
+   "name": "Sloth #51 - August 2026",
+   "kind": "thing",
+   "line": "the cover just says goodbye.",
+   "know": "a comic that started in may 2022. this is number 51.",
+   "first": {
+    "name": "SLOTH #1 - May 2022",
+    "when": "may 2022",
+    "c": "KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton",
+    "t": "727482"
+   },
+   "new": {
+    "name": "Sloth #50 - July 2026",
+    "when": "july 2026",
+    "c": "KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton",
+    "t": "881714"
+   },
+   "youtube": true,
+   "moves": false
+  },
+  {
+   "c": "KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton",
+   "t": "873096",
+   "name": "hot day / on a lake",
+   "kind": "animal",
+   "line": "a dog in a lake, up to the ankles, having the best day.",
+   "know": "the title's just the weather and where he is.",
+   "first": {
+    "name": "escape option",
+    "when": "september 2021",
+    "c": "KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton",
+    "t": "378862"
+   },
+   "new": {
+    "name": "dull sun still glares here some days",
+    "when": "june 2026",
+    "c": "KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton",
+    "t": "880801"
+   },
+   "youtube": true,
+   "moves": true
+  },
+  {
+   "c": "KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton",
+   "t": "808273",
+   "name": "Bycicle",
+   "kind": "thing",
+   "line": "good bike, good wind, no hurry.",
+   "know": "nati's from rio.",
+   "first": {
+    "name": "Onça preta",
+    "when": "february 2022",
+    "c": "KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton",
+    "t": "670394"
+   },
+   "new": {
+    "name": "Millenial Fever",
+    "when": "march 2023",
+    "c": "KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton",
+    "t": "815707"
+   },
+   "youtube": true,
+   "moves": false
+  },
+  {
+   "c": "KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton",
+   "t": "735379",
+   "name": "race snail",
+   "kind": "animal",
+   "line": "he's in a jar, and he's winning.",
+   "know": "he's from a fish tank that runs on tezos. he says vroom vroom.",
+   "first": {
+    "name": "whale",
+    "when": "november 2021",
+    "c": "KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton",
+    "t": "510429"
+   },
+   "new": {
+    "name": "tako #126",
+    "when": "october 2022",
+    "c": "KT1U6EHmNxJTkvaWJ4ThczG4FSDaHC21ssvi",
+    "t": "1246905"
+   },
+   "youtube": true,
+   "moves": true
+  },
+  {
+   "c": "KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton",
+   "t": "730273",
+   "name": "bread buddy",
+   "kind": "animal",
+   "line": "he's bread. he knows what you did.",
+   "know": "jesus cripto's been putting things on tezos since march 2021.",
+   "first": {
+    "name": "florist",
+    "when": "march 2021",
+    "c": "KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton",
+    "t": "10071"
+   },
+   "new": {
+    "name": "Lucky Lulinha",
+    "when": "october 2026",
+    "c": "KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton",
+    "t": "886065"
+   },
+   "youtube": true,
+   "moves": true
+  },
+  {
+   "c": "KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton",
+   "t": "728494",
+   "name": "Turtle",
+   "kind": "animal",
+   "line": "one star out of three. he doesn't read reviews.",
+   "know": "he's a piece in a game. slow and steady, his card says.",
+   "first": {
+    "name": "Palm Tree",
+    "when": "march 2022",
+    "c": "KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton",
+    "t": "708484"
+   },
+   "new": {
+    "name": "Giant Squid",
+    "when": "may 2022",
+    "c": "KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton",
+    "t": "728491"
+   },
+   "youtube": true,
+   "moves": false
+  },
+  {
+   "c": "KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton",
+   "t": "715673",
+   "name": "Tiny Device #09: Teia Logos Viewer",
+   "kind": "thing",
+   "line": "a small machine for looking at logos. the buttons work.",
+   "know": "it keeps every logo people drew for teia, and it says who drew them.",
+   "first": {
+    "name": "Tiny Device #01: Shake-n-Draw",
+    "when": "april 2021",
+    "c": "KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton",
+    "t": "26667"
+   },
+   "new": null,
+   "youtube": true,
+   "moves": false
+  },
+  {
+   "c": "KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton",
+   "t": "501556",
+   "name": "Arpijeez Pirate #015",
+   "kind": "thing",
+   "line": "sword, 23. heart, 26.",
+   "know": "alvbit loves old role-playing games, and more heart than sword.",
+   "first": {
+    "name": "Arpijeez Knight #001",
+    "when": "october 2021",
+    "c": "KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton",
+    "t": "461416"
+   },
+   "new": {
+    "name": "The Zombies",
+    "when": "april 2022",
+    "c": "KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton",
+    "t": "726446"
+   },
+   "youtube": true,
+   "moves": true
+  },
+  {
+   "c": "KT1XaCf6gkjFnKg3QmPfn6gep53moMvjkj1E",
+   "t": "49258",
+   "name": "THE MIDNIGHT WATCHER",
+   "kind": "cat",
+   "line": "the light moved. he noticed.",
+   "know": "a few flat colors and two eyes, and it's the middle of the night.",
+   "first": {
+    "name": "PRIMITIVE SCREAM",
+    "when": "october 2026",
+    "c": "KT1XaCf6gkjFnKg3QmPfn6gep53moMvjkj1E",
+    "t": "49252"
+   },
+   "new": {
+    "name": "THE SUN",
+    "when": "december 2026",
+    "c": "KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton",
+    "t": "888076"
+   },
+   "youtube": true,
+   "moves": false
+  },
+  {
+   "c": "KT1SEE64AgKMfdfYoMDMA8DLePzrGUrRL8z3",
+   "t": "413",
+   "name": "Quam COL2",
+   "kind": "thing",
+   "line": "somebody made of pixels, out for a walk.",
+   "know": "francoise gamma draws people with gifs.",
+   "first": {
+    "name": "Meanwhile",
+    "when": "march 2023",
+    "c": "KT1SEE64AgKMfdfYoMDMA8DLePzrGUrRL8z3",
+    "t": "0"
+   },
+   "new": {
+    "name": "Exercise Number 2",
+    "when": "september 2026",
+    "c": "KT1XaCf6gkjFnKg3QmPfn6gep53moMvjkj1E",
+    "t": "46000"
+   },
+   "youtube": true,
+   "moves": true
+  },
+  {
+   "c": "KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton",
+   "t": "887629",
+   "name": "Beats All You Never Saw",
+   "kind": "thing",
+   "line": "an orange car, and every wheel's going somewhere else.",
+   "know": "texadelic's motto: the usual is usually unusual.",
+   "first": null,
+   "new": {
+    "name": "Egregious Rust",
+    "when": "december 2026",
+    "c": "KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton",
+    "t": "887627"
+   },
+   "youtube": true,
+   "moves": false
+  },
+  {
+   "c": "KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton",
+   "t": "886797",
+   "name": "Love Burns",
+   "kind": "thing",
+   "line": "two people, two phones, one bed.",
+   "know": "his tattoo says may pagasa. that's filipino for there's hope.",
+   "first": {
+    "name": "Bungo",
+    "when": "august 2021",
+    "c": "KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton",
+    "t": "242677"
+   },
+   "new": {
+    "name": "Tezstock",
+    "when": "december 2026",
+    "c": "KT1XaCf6gkjFnKg3QmPfn6gep53moMvjkj1E",
+    "t": "53029"
+   },
+   "youtube": true,
+   "moves": true
+  },
+  {
+   "c": "KT1R89ivyMC9qe99SEYkn9zHJK7kv9238u9k",
+   "t": "41",
+   "name": "The Bench #14",
+   "kind": "place",
+   "line": "one lamp, one bench, one book.",
+   "know": "tokenpeacock keeps coming back to the same bench. this is the fourteenth.",
+   "first": {
+    "name": "VAVoPUNK #25",
+    "when": "august 2023",
+    "c": "KT1D3Kwueq7tZCNwa4GPqdHMfA5UwazL3T7g",
+    "t": "27"
+   },
+   "new": {
+    "name": "Peacock  Panache",
+    "when": "december 2026",
+    "c": "KT1BDgF5WPe7w4mqFHupzowN4iFc6gTuaoQJ",
+    "t": "18"
+   },
+   "youtube": true,
+   "moves": true
+  },
+  {
+   "c": "KT1QyNsGksdJSy9E4aFQTiCsPjdWH3qkYRfw",
+   "t": "54",
+   "name": "lucky",
+   "kind": "animal",
+   "line": "this is what it looks like from inside the claw machine.",
+   "know": "the artist just really likes it when you win one.",
+   "first": {
+    "name": "freedom",
+    "when": "december 2021",
+    "c": "KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton",
+    "t": "575075"
+   },
+   "new": {
+    "name": "Judgment Day",
+    "when": "december 2026",
+    "c": "KT1E7TR2Gj1KLt19VNh9bYLSrgjgNAR8e8xT",
+    "t": "629"
+   },
+   "youtube": true,
+   "moves": true
+  },
+  {
+   "c": "KT1QfNSri1odF4jRur8uGpVkdj6yzy9gYXqt",
+   "t": "10",
+   "name": "Social Animals",
+   "kind": "animal",
+   "line": "an art opening. nobody's said what they think yet.",
+   "know": "everybody came in the same jacket.",
+   "first": {
+    "name": "Journey into Silence",
+    "when": "july 2024",
+    "c": "KT1QfNSri1odF4jRur8uGpVkdj6yzy9gYXqt",
+    "t": "1"
+   },
+   "new": {
+    "name": "She is Only Mostly Real",
+    "when": "may 2025",
+    "c": "KT1Prs1NXQNZwyYCR7wF4F5KqRki7Y3k5zLv",
+    "t": "4"
+   },
+   "youtube": true,
+   "moves": true
+  },
+  {
+   "c": "KT1Q1ZtDEW87VfZMs3QFnYX5Lbh8wN2B5ypV",
+   "t": "504",
+   "name": "달팽이관 - Going In",
+   "kind": "thing",
+   "line": "a spiral of small patches, going in.",
+   "know": "in korean the inner ear's named after the snail. in hungarian too.",
+   "first": {
+    "name": "First Fragment - The Breath",
+    "when": "september 2025",
+    "c": "KT1XaCf6gkjFnKg3QmPfn6gep53moMvjkj1E",
+    "t": "18223"
+   },
+   "new": {
+    "name": "Nobody Told Him",
+    "when": "december 2026",
+    "c": "KT1XaCf6gkjFnKg3QmPfn6gep53moMvjkj1E",
+    "t": "53807"
+   },
+   "youtube": true,
+   "moves": false
+  },
+  {
+   "c": "KT1Ev4qFZpBfypivDZLhT1kGqeqPTtbxkys7",
+   "t": "0",
+   "name": "𝗠𝗲𝗼𝘄 𝗪𝗮𝗹𝗸𝗶𝗻𝗴 🐾",
+   "kind": "cat",
+   "line": "everything he owns is in the bag. he looks fine about it.",
+   "know": "the title just says what he's doing. meow walking.",
+   "first": {
+    "name": "Luna",
+    "when": "september 2023",
+    "c": "KT1MoYeqdbRtWS6ys3hBXQwHNnULjMEYaCYA",
+    "t": "0"
+   },
+   "new": {
+    "name": "Quiet City",
+    "when": "september 2026",
+    "c": "KT18zWN8n7ypg8wEXAnubfJUp1iCziJbDssm",
+    "t": "294"
+   },
+   "youtube": true,
+   "moves": true
+  },
+  {
+   "c": "KT1XaCf6gkjFnKg3QmPfn6gep53moMvjkj1E",
+   "t": "51838",
+   "name": "The laundromat at midnight - last month of laundry",
+   "kind": "place",
+   "line": "it's midnight and it's snowing in the laundromat.",
+   "know": "the tree in the red glasses is a noun. it's laundry day.",
+   "first": {
+    "name": "synapsis #1",
+    "when": "april 2022",
+    "c": "KT1Kvk31ZfrY3NXaM6ng7vnnfanHkCkJKqNQ",
+    "t": "0"
+   },
+   "new": {
+    "name": "All Cats Are Beautiful - all year round",
+    "when": "december 2026",
+    "c": "KT1XaCf6gkjFnKg3QmPfn6gep53moMvjkj1E",
+    "t": "53502"
+   },
+   "youtube": true,
+   "moves": false
+  },
+  {
+   "c": "KT1XaCf6gkjFnKg3QmPfn6gep53moMvjkj1E",
+   "t": "50487",
+   "name": "Observer in the Foggy Alley",
+   "kind": "place",
+   "line": "he's only looking. probably.",
+   "know": "veeyang goes out and draws streets, in ballpoint and watercolor.",
+   "first": {
+    "name": "Annecy, France",
+    "when": "october 2026",
+    "c": "KT1XaCf6gkjFnKg3QmPfn6gep53moMvjkj1E",
+    "t": "49318"
+   },
+   "new": {
+    "name": "Dream",
+    "when": "december 2026",
+    "c": "KT1XaCf6gkjFnKg3QmPfn6gep53moMvjkj1E",
+    "t": "53607"
+   },
+   "youtube": true,
+   "moves": false
+  },
+  {
+   "c": "KT1W4nVeXozWocqVuhMaJp6qytedrtsnbZiV",
+   "t": "0",
+   "name": "Sleeping Cat",
+   "kind": "cat",
+   "line": "please keep it down.",
+   "know": "that's a sunrise behind him. he's dreaming it.",
+   "first": {
+    "name": "Nihilism",
+    "when": "october 2026",
+    "c": "KT1BGh6AwUmuxMfEwJ9b3P49U1cjojN7TzPC",
+    "t": "3"
+   },
+   "new": {
+    "name": "Entropic Lattice",
+    "when": "december 2026",
+    "c": "KT1U1u2u2rtQzKjLEXrfTA4rYraYFb67KwEZ",
+    "t": "2"
+   },
+   "youtube": true,
+   "moves": false
+  },
+  {
+   "c": "KT1TJNQfcWo9URsQorQLqtzfSLuogqa2kQqS",
+   "t": "11",
+   "name": "mood color: white",
+   "kind": "animal",
+   "line": "an owl, being part of the snow.",
+   "know": "alina says it's wonderful to match whatever's around you.",
+   "first": {
+    "name": "Revival",
+    "when": "october 2025",
+    "c": "KT1CQpLaEB4Cw6ktW1KckVR1xEkNtGJYkTns",
+    "t": "0"
+   },
+   "new": {
+    "name": "Love Against All Odds",
+    "when": "december 2026",
+    "c": "KT1AHgT93Yxvg5KfQKJ3uhJpufUdJxHHTE8X",
+    "t": "6"
+   },
+   "youtube": true,
+   "moves": false
+  },
+  {
+   "c": "KT1Q1ZtDEW87VfZMs3QFnYX5Lbh8wN2B5ypV",
+   "t": "591",
+   "name": "FREQUENCY BRAINFROG",
+   "kind": "animal",
+   "line": "he's picking something up. it says find the others.",
+   "know": "cut out and glued by hand, sheet music and all.",
+   "first": {
+    "name": "Ms. Mayhem",
+    "when": "october 2022",
+    "c": "KT19c1PcVoQKLyEvMZKm2hqKfB5xE4KY9jbn",
+    "t": "0"
+   },
+   "new": {
+    "name": "Love at First Sight",
+    "when": "december 2026",
+    "c": "KT18xbDdqjpDf6JX4yWAcj1LYhirR4CGmEYy",
+    "t": "17"
+   },
+   "youtube": true,
+   "moves": false
+  },
+  {
+   "c": "KT1HZqnEzqsyWjdU8JXP1d5y8EDVmAMFLu1z",
+   "t": "2",
+   "name": "Still Life n.1",
+   "kind": "thing",
+   "line": "an amp, a cactus and somebody's cigarette. the band's on a break.",
+   "know": "pedro says it's just his everyday life.",
+   "first": {
+    "name": "Tetris",
+    "when": "august 2026",
+    "c": "KT1XaCf6gkjFnKg3QmPfn6gep53moMvjkj1E",
+    "t": "43079"
+   },
+   "new": {
+    "name": "DOOM Express",
+    "when": "december 2026",
+    "c": "KT1XaCf6gkjFnKg3QmPfn6gep53moMvjkj1E",
+    "t": "52624"
+   },
+   "youtube": true,
+   "moves": false
+  },
+  {
+   "c": "KT1C64XtpTZ85ue3atoRPtph2znDBkdCWESj",
+   "t": "253",
+   "name": "meredian scape #1",
+   "kind": "place",
+   "line": "it's the sky, with the volume up.",
+   "know": "it was christina's first try on a new platform, and she loved it.",
+   "first": {
+    "name": "Sunny days 1",
+    "when": "december 2021",
+    "c": "KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton",
+    "t": "572493"
+   },
+   "new": {
+    "name": "Fractured structures of human existence #2",
+    "when": "december 2026",
+    "c": "KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton",
+    "t": "888073"
+   },
+   "youtube": true,
+   "moves": false
+  },
+  {
+   "c": "KT1XaCf6gkjFnKg3QmPfn6gep53moMvjkj1E",
+   "t": "45470",
+   "name": "A @wblut postcard, 260903",
+   "kind": "place",
+   "line": "a whole planet of small buildings.",
+   "know": "frederik makes them with code. he's also a physicist.",
+   "first": {
+    "name": "Containment",
+    "when": "march 2021",
+    "c": "KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton",
+    "t": "341"
+   },
+   "new": {
+    "name": "Iso - Exeter 260911",
+    "when": "september 2026",
+    "c": "KT1XaCf6gkjFnKg3QmPfn6gep53moMvjkj1E",
+    "t": "45471"
+   },
+   "youtube": true,
+   "moves": false
+  },
+  {
+   "c": "KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton",
+   "t": "823183",
+   "name": "Me-owtside of work: Kaki Jalan",
+   "kind": "cat",
+   "line": "in malaysia, if you can't stay home, they call you kaki jalan.",
+   "know": "it's from a set about who you are when you're not at work.",
+   "first": {
+    "name": "Moon's meditation #1",
+    "when": "march 2021",
+    "c": "KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton",
+    "t": "1840"
+   },
+   "new": {
+    "name": "Hello World",
+    "when": "august 2026",
+    "c": "KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton",
+    "t": "883382"
+   },
+   "youtube": true,
+   "moves": true
+  },
+  {
+   "c": "KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton",
+   "t": "285395",
+   "name": "golden, good luck, duck, goose?... pony? ¯\\_(ツ)_/¯",
+   "kind": "animal",
+   "line": "the title can't decide either. duck, goose, pony.",
+   "know": "don't feed him after midnight. water's fine.",
+   "first": {
+    "name": "stand_by.gif / byandreas.com",
+    "when": "august 2021",
+    "c": "KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton",
+    "t": "229903"
+   },
+   "new": {
+    "name": "Studio visit @byAndreas",
+    "when": "november 2021",
+    "c": "KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton",
+    "t": "533086"
+   },
+   "youtube": true,
+   "moves": true
+  },
+  {
+   "c": "KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton",
+   "t": "17307",
+   "name": "Bluetail (1998-; NFT/SVG Version, 3.30.2021)",
+   "kind": "thing",
+   "line": "draw a line and it keeps on swimming.",
+   "know": "it's yellowtail's cousin. nobody saw it till 2021.",
+   "first": {
+    "name": "Faraway Dreamer",
+    "when": "march 2021",
+    "c": "KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton",
+    "t": "5183"
+   },
+   "new": {
+    "name": "Directrix #31",
+    "when": "november 2025",
+    "c": "KT19FqQ3V6gtkxNnFBhgXRqmMZ2zhiQz7zWa",
+    "t": "31"
+   },
+   "youtube": true,
+   "moves": false
+  },
+  {
+   "c": "KT1LjmAdYQCLBjwv4S2oFkEzyHVkomAf5MrW",
+   "t": "30997",
+   "name": "Study for \"Allégories booléennes\" #06",
+   "kind": "thing",
+   "line": "two shapes, working out who gets the middle.",
+   "know": "it's from a set made for an art fair in paris, in 2022.",
+   "first": {
+    "name": "Blobby",
+    "when": "march 2021",
+    "c": "KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton",
+    "t": "1499"
+   },
+   "new": {
+    "name": "Metakinetic #146",
+    "when": "june 2026",
+    "c": "KT1EfsNuqwLAWDd3o4pvfUx1CAh5GMdTrRvr",
+    "t": "225968"
+   },
+   "youtube": true,
+   "moves": false
+  },
+  {
+   "c": "KT1H9Nvud4PwjQVuqWHGAzbPZbVPkywAqku6",
+   "t": "19",
+   "name": "Plant",
+   "kind": "thing",
+   "line": "somebody's been watering it.",
+   "know": "it was made for the waiting room of a show in copenhagen.",
+   "first": {
+    "name": "Book of water",
+    "when": "may 2021",
+    "c": "KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton",
+    "t": "75796"
+   },
+   "new": {
+    "name": "The Fir Tree",
+    "when": "december 2026",
+    "c": "KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton",
+    "t": "887967"
+   },
+   "youtube": true,
+   "moves": false
+  },
+  {
+   "c": "KT1DkiD1UyMXLgGX7WrU8SuezvU7hrhZs2YX",
+   "t": "4",
+   "name": "Where Language Meets Form",
+   "kind": "thing",
+   "line": "four words, all twenty-four ways round.",
+   "know": "you can count them. we did.",
+   "first": {
+    "name": "Module Drawing_01a",
+    "when": "september 2021",
+    "c": "KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton",
+    "t": "319314"
+   },
+   "new": {
+    "name": "In the realm of poetry",
+    "when": "april 2026",
+    "c": "KT1DkiD1UyMXLgGX7WrU8SuezvU7hrhZs2YX",
+    "t": "6"
+   },
+   "youtube": true,
+   "moves": false
+  },
+  {
+   "c": "KT1XaCf6gkjFnKg3QmPfn6gep53moMvjkj1E",
+   "t": "51488",
+   "name": "No Fish Today",
+   "kind": "cat",
+   "line": "two cats out fishing. the fish have had a meeting about it.",
+   "know": "mr glossy art draws in black and white and nothing else.",
+   "first": {
+    "name": "The First Witness",
+    "when": "june 2026",
+    "c": "KT1XaCf6gkjFnKg3QmPfn6gep53moMvjkj1E",
+    "t": "38533"
+   },
+   "new": {
+    "name": " Above the Falls",
+    "when": "december 2026",
+    "c": "KT1XaCf6gkjFnKg3QmPfn6gep53moMvjkj1E",
+    "t": "54006"
+   },
+   "youtube": true,
+   "moves": false
+  },
+  {
+   "c": "KT1VydpgDesq8eiH5tfdwk125916L2XpBe2r",
+   "t": "25",
+   "name": "<race_horse>",
+   "kind": "animal",
+   "line": "three of them, running in notepad.",
+   "know": "touch one and it runs faster.",
+   "first": {
+    "name": "The Journey",
+    "when": "march 2023",
+    "c": "KT1Qm9Hgunz7uQaYqrDddjBc4R2YxUXcVHye",
+    "t": "6"
+   },
+   "new": {
+    "name": "<green🌱peace>",
+    "when": "november 2026",
+    "c": "KT1TJWo7njFt2wT46WiDEoZF5jAv2knSMtN1",
+    "t": "13"
+   },
+   "youtube": true,
+   "moves": false
+  },
+  {
+   "c": "KT1VbYP2YYRog3tZ5ZsgcuAi3gaUyfN3HDtv",
+   "t": "5",
+   "name": "The Drive: Hollomare Ch. 1",
+   "kind": "place",
+   "line": "the sign says go home. the map says fifteen more miles.",
+   "know": "it's a game. you're the one driving.",
+   "first": {
+    "name": "Tired Thoughts",
+    "when": "may 2021",
+    "c": "KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton",
+    "t": "69446"
+   },
+   "new": {
+    "name": "Harness the Aura",
+    "when": "december 2026",
+    "c": "KT1X44KgXt1WeUkCaCAe51SKdEu4s8951X5F",
+    "t": "20"
+   },
+   "youtube": true,
+   "moves": false
+  },
+  {
+   "c": "KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton",
+   "t": "883009",
+   "name": "Wow Cat",
+   "kind": "cat",
+   "line": "wait for it.",
+   "know": "ffmec drew it in a phone app, one frame at a time, in black and white.",
+   "first": {
+    "name": "Kill Switch",
+    "when": "june 2021",
+    "c": "KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton",
+    "t": "137334"
+   },
+   "new": {
+    "name": "Pushing blocks",
+    "when": "december 2026",
+    "c": "KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton",
+    "t": "887926"
+   },
+   "youtube": true,
+   "moves": true
+  },
+  {
+   "c": "KT1Q1ZtDEW87VfZMs3QFnYX5Lbh8wN2B5ypV",
+   "t": "416",
+   "name": "Snail Ball",
+   "kind": "animal",
+   "line": "he's picked a football to live in.",
+   "know": "one blue ballpoint, five hours.",
+   "first": {
+    "name": "Distant Blue Dream",
+    "when": "february 2026",
+    "c": "KT1PWkztkLpm4ygRbam76Ex1WFobirxAHfJr",
+    "t": "0"
+   },
+   "new": {
+    "name": "Still Strong",
+    "when": "december 2026",
+    "c": "KT1GjYZaqY8KS55x7PMJpGCCWJMoC3ioQdPA",
+    "t": "3"
+   },
+   "youtube": true,
+   "moves": false
+  },
+  {
+   "c": "KT1PZMvGjn64ZiobYx8EbXouHhB4WNWPNq9F",
+   "t": "43",
+   "name": "💥WALLS🧱",
+   "kind": "cat",
+   "line": "this one's a game. you break the wall with a cat's paw.",
+   "know": "you get three paws. there's a mouse in it if you're quick.",
+   "first": {
+    "name": "KMJ transform",
+    "when": "august 2021",
+    "c": "KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton",
+    "t": "194281"
+   },
+   "new": {
+    "name": "Quantumcat💫",
+    "when": "december 2026",
+    "c": "KT1JWMRqsmPA3e3iHHmhSCkypez2ddeyiNhN",
+    "t": "46"
+   },
+   "youtube": true,
+   "moves": false
+  },
+  {
+   "c": "KT1JfXBYRmkJSQa17zBMBMUTGJTunaARFR1E",
+   "t": "2",
+   "name": "Birthday boy",
+   "kind": "cat",
+   "line": "the mice came. the bird came. nobody's cut the cake yet.",
+   "know": "his name's narangi. he's the artist's own cat.",
+   "first": {
+    "name": "Floral Intoxication",
+    "when": "march 2022",
+    "c": "KT1JsJUo4PQARJB3AkstQJ8mHskoNJb29a7Z",
+    "t": "599"
+   },
+   "new": {
+    "name": "Sweeter Together",
+    "when": "october 2026",
+    "c": "KT1JfXBYRmkJSQa17zBMBMUTGJTunaARFR1E",
+    "t": "3"
+   },
+   "youtube": true,
+   "moves": false
+  },
+  {
+   "c": "KT1VcDAYGLhGBHHQWZo7CgqVFffJumAXQMrw",
+   "t": "0",
+   "name": "Scribber 1",
+   "kind": "thing",
+   "line": "every crayon in the box, all at once.",
+   "know": "there's somebody in there. look for the eyes.",
+   "first": {
+    "name": "Urth test",
+    "when": "march 2021",
+    "c": "KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton",
+    "t": "2850"
+   },
+   "new": {
+    "name": "Sun Spots",
+    "when": "october 2022",
+    "c": "KT1NWNXaVGUA61Z5n38RoavNJqzR7Qz4hRXM",
+    "t": "2"
+   },
+   "youtube": true,
+   "moves": true
+  },
+  {
+   "c": "KT1STGKYn5e6HHGNDftRp625w5k6xU3nfhZH",
+   "t": "142",
+   "name": "The People vs. Polly Pigeon",
+   "kind": "animal",
+   "line": "a full courtroom, and every one of them's a pigeon.",
+   "know": "she's accused of stealing a fry. that's it, under the glass.",
+   "first": {
+    "name": "\" The Enchantress and the Serpent ''",
+    "when": "october 2023",
+    "c": "KT1QvocJQxvHGhpQku9AEskjW8VKoCGZFWdF",
+    "t": "35"
+   },
+   "new": {
+    "name": "Apartments on a Cold and Rainy Morning",
+    "when": "december 2026",
+    "c": "KT1DtBCmGVEtEDSPRsWyF7NMMjSjuqohxSE4",
+    "t": "18"
+   },
+   "youtube": true,
+   "moves": false
+  },
+  {
+   "c": "KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton",
+   "t": "9954",
+   "name": "Yellowtail (1998-; SVG/NFT version, 3.2021)",
+   "kind": "thing",
+   "line": "you draw a line, and it never stops moving.",
+   "know": "golan levin wrote it in 1998. it still works.",
+   "first": {
+    "name": "Faraway Dreamer",
+    "when": "march 2021",
+    "c": "KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton",
+    "t": "5183"
+   },
+   "new": {
+    "name": "Directrix #31",
+    "when": "november 2025",
+    "c": "KT19FqQ3V6gtkxNnFBhgXRqmMZ2zhiQz7zWa",
+    "t": "31"
+   },
+   "youtube": true,
+   "moves": false
+  },
+  {
+   "c": "KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton",
+   "t": "196815",
+   "name": "UNICORN",
+   "kind": "animal",
+   "line": "he walked up there himself.",
+   "know": "marc craig made fifty of him. they can't all be up there.",
+   "first": {
+    "name": "NICE ANGEL",
+    "when": "april 2021",
+    "c": "KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton",
+    "t": "44566"
+   },
+   "new": {
+    "name": "REASON RESONATE",
+    "when": "october 2022",
+    "c": "KT1AJst7TwCLesjPqmfvSGZHsVJmgaWMn6cT",
+    "t": "10"
+   },
+   "youtube": true,
+   "moves": false
+  },
+  {
+   "c": "KT1PYhNMBCprinac3LZcc7FAeFciBDjtk199",
+   "t": "9",
+   "name": "Shinsen Station",
+   "kind": "place",
+   "line": "she's waiting for the train to finish going past.",
+   "know": "shinsen's one stop from shibuya.",
+   "first": {
+    "name": "Macau by Night",
+    "when": "april 2021",
+    "c": "KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton",
+    "t": "35060"
+   },
+   "new": {
+    "name": "Tokyo Gold",
+    "when": "may 2026",
+    "c": "KT1XaCf6gkjFnKg3QmPfn6gep53moMvjkj1E",
+    "t": "36131"
+   },
+   "youtube": true,
+   "moves": true
+  },
+  {
+   "c": "KT1BvP5cbFY5LJDJsRGsi6Ws3mEk7JVLwWHr",
+   "t": "87",
+   "name": "BRAIN MACHINE",
+   "kind": "thing",
+   "line": "he's making everything he can think of. he's run out of floor.",
+   "know": "recollapse says you just keep making things, over and over.",
+   "first": {
+    "name": "Waiting room",
+    "when": "august 2021",
+    "c": "KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton",
+    "t": "200411"
+   },
+   "new": {
+    "name": "COOL FUZZ SISTERS",
+    "when": "december 2026",
+    "c": "KT1XaCf6gkjFnKg3QmPfn6gep53moMvjkj1E",
+    "t": "52447"
+   },
+   "youtube": true,
+   "moves": true
+  },
+  {
+   "c": "KT1Xphnv7A1sUgRwZsecmAGFWm7WNxJz76ax",
+   "t": "3092",
+   "name": "Tez Dozen Team μ #212",
+   "kind": "dozen",
+   "line": "a green pig with a small cigar. he's seen your paperwork.",
+   "know": "the tez dozen are 3,360 characters on twelve teams. he's on team mu.",
+   "first": null,
+   "new": null,
+   "youtube": true,
+   "moves": false
+  },
+  {
+   "c": "KT1Xphnv7A1sUgRwZsecmAGFWm7WNxJz76ax",
+   "t": "2844",
+   "name": "Tez Dozen Team λ #444",
+   "kind": "dozen",
+   "line": "a schnauzer in a suit with a beard made of leaf. he's here about the trees.",
+   "know": "team lambda. there are twelve teams.",
+   "first": null,
+   "new": null,
+   "youtube": true,
+   "moves": false
+  },
+  {
+   "c": "KT1Xphnv7A1sUgRwZsecmAGFWm7WNxJz76ax",
+   "t": "2190",
+   "name": "Tez Dozen Team κ #270",
+   "kind": "dozen",
+   "line": "there's a skull on her head and she hasn't mentioned it.",
+   "know": "team kappa. there are 3,360 of them altogether.",
+   "first": null,
+   "new": null,
+   "youtube": true,
+   "moves": false
+  },
+  {
+   "c": "KT1QqTVamPvqEHMCKkzvYN8mxsxCCYjQKsdD",
+   "t": "522",
+   "name": "Froggos #522",
+   "kind": "frog",
+   "line": "there's a dinosaur on his sweater, and the dinosaur's wearing a shirt.",
+   "know": "his hat says fish fear me too.",
+   "first": null,
+   "new": null,
+   "youtube": true,
+   "moves": false
+  },
+  {
+   "c": "KT1QqTVamPvqEHMCKkzvYN8mxsxCCYjQKsdD",
+   "t": "279",
+   "name": "Froggos #279",
+   "kind": "frog",
+   "line": "he's wearing his loudest sweater.",
+   "know": "he stays off youtube. the sweater swears.",
+   "first": null,
+   "new": null,
+   "youtube": false,
+   "moves": false
+  },
+  {
+   "c": "KT1QqTVamPvqEHMCKkzvYN8mxsxCCYjQKsdD",
+   "t": "2204",
+   "name": "Froggos #2204",
+   "kind": "frog",
+   "line": "top hat, a few stitches, nothing to add.",
+   "know": "he came from a collector on christmas day.",
+   "first": null,
+   "new": null,
+   "youtube": true,
+   "moves": false
+  },
+  {
+   "c": "KT1HZVd9Cjc2CMe3sQvXgbxhpJkdena21pih",
+   "t": "80149604321696767389148037520535915056939614793435973538526872652759166924468",
+   "name": "🍉🤎🎃🥦🕳🌋🍌💜",
+   "kind": "skeleton",
+   "line": "he went out for broccoli. he's dressed for october.",
+   "know": "john karel made the parts. a computer gets him dressed.",
+   "first": null,
+   "new": null,
+   "youtube": true,
+   "moves": true
+  },
+  {
+   "c": "KT1HZVd9Cjc2CMe3sQvXgbxhpJkdena21pih",
+   "t": "62464264478993150243139040040659111899346800839753254119686479570581345837123",
+   "name": "🧙‍♀️🤎🟥🐳🐸🏀⚡🌻",
+   "kind": "skeleton",
+   "line": "a witch's hat, moby dick and a small green frog.",
+   "know": "john karel's skeletons never stop moving. watch his hands.",
+   "first": null,
+   "new": null,
+   "youtube": true,
+   "moves": true
+  },
+  {
+   "c": "KT1HZVd9Cjc2CMe3sQvXgbxhpJkdena21pih",
+   "t": "107312393680267229042134345833499142943186178774692065100395303065481994489103",
+   "name": "👨‍🎨🐷💋🍗🍑🍞🧼👾",
+   "kind": "skeleton",
+   "line": "a beret, a kiss and a bucket of chicken. it was a good night.",
+   "know": "there's only one of each of them.",
+   "first": null,
+   "new": null,
+   "youtube": true,
+   "moves": true
+  },
+  {
+   "c": "KT1AFq5XorPduoYyWxs5gEyrFK6fVjJVbtCj",
+   "t": "9815",
+   "name": "身上三刀 旁邊一刀 three holes in the body and one beside it",
+   "kind": "place",
+   "line": "she's been sitting there since 2007.",
+   "know": "oil on canvas, painted in taipei.",
+   "first": {
+    "name": "LOOKING FOR PEACE",
+    "when": "april 2022",
+    "c": "KT1AFq5XorPduoYyWxs5gEyrFK6fVjJVbtCj",
+    "t": "6498"
+   },
+   "new": {
+    "name": "past and present",
+    "when": "march 2023",
+    "c": "KT1AFq5XorPduoYyWxs5gEyrFK6fVjJVbtCj",
+    "t": "13555"
+   },
+   "youtube": true,
+   "moves": false
+  },
+  {
+   "c": "KT1AFq5XorPduoYyWxs5gEyrFK6fVjJVbtCj",
+   "t": "8061",
+   "name": "缺席—2022（版本一） Absence-2022 / Edition 1",
+   "kind": "place",
+   "line": "waves, and a face that lets them come.",
+   "know": "it was made for a show in taiwan in aid of ukraine.",
+   "first": {
+    "name": "缺席—2022（版本二） Absence-2022 / Edition 2",
+    "when": "may 2022",
+    "c": "KT1AFq5XorPduoYyWxs5gEyrFK6fVjJVbtCj",
+    "t": "7865"
+   },
+   "new": {
+    "name": "HJY logo",
+    "when": "may 2022",
+    "c": "KT1AFq5XorPduoYyWxs5gEyrFK6fVjJVbtCj",
+    "t": "8098"
+   },
+   "youtube": true,
+   "moves": false
+  },
+  {
+   "c": "KT1AFq5XorPduoYyWxs5gEyrFK6fVjJVbtCj",
+   "t": "6510",
+   "name": "《Étude 練習曲》#009",
+   "kind": "thing",
+   "line": "a practice piece. you can see the practice.",
+   "know": "printed by hand off a sheet of gelatin, to stop being scared of starting.",
+   "first": {
+    "name": "《Étude 練習曲》#001",
+    "when": "april 2022",
+    "c": "KT1AFq5XorPduoYyWxs5gEyrFK6fVjJVbtCj",
+    "t": "6130"
+   },
+   "new": {
+    "name": "《Étude 練習曲》#031",
+    "when": "may 2022",
+    "c": "KT1AFq5XorPduoYyWxs5gEyrFK6fVjJVbtCj",
+    "t": "8218"
+   },
+   "youtube": true,
+   "moves": false
+  },
+  {
+   "c": "KT1AFq5XorPduoYyWxs5gEyrFK6fVjJVbtCj",
+   "t": "27463",
+   "name": "榕窗 · 鐵花 BANYAN GRILLE — WROUGHT",
+   "kind": "place",
+   "line": "an old window grille in taiwan. the banyan's coming through.",
+   "know": "blacksmiths used to hammer good wishes into these. code drew this one.",
+   "first": {
+    "name": "榕窗 · 鐵花 BANYAN GRILLE — WROUGHT",
+    "when": "june 2026",
+    "c": "KT1AFq5XorPduoYyWxs5gEyrFK6fVjJVbtCj",
+    "t": "27463"
+   },
+   "new": null,
+   "youtube": true,
+   "moves": false
+  },
+  {
+   "c": "KT1AFq5XorPduoYyWxs5gEyrFK6fVjJVbtCj",
+   "t": "26310",
+   "name": "Non-Linear Landscape // 非線性地景",
+   "kind": "place",
+   "line": "a city that's all windows. you couldn't stand where this was taken.",
+   "know": "it started with the towns in the middle of taiwan.",
+   "first": {
+    "name": "群體中看見自己 / See yourself in the crowd",
+    "when": "february 2022",
+    "c": "KT1AFq5XorPduoYyWxs5gEyrFK6fVjJVbtCj",
+    "t": "3942"
+   },
+   "new": {
+    "name": "Noise Landscape // 雜訊地景",
+    "when": "april 2023",
+    "c": "KT1AFq5XorPduoYyWxs5gEyrFK6fVjJVbtCj",
+    "t": "13609"
+   },
+   "youtube": true,
+   "moves": false
+  },
+  {
+   "c": "KT1AFq5XorPduoYyWxs5gEyrFK6fVjJVbtCj",
+   "t": "248",
+   "name": "捉迷藏 ｜Hide and seek",
+   "kind": "cat",
+   "line": "whoever's seeking is bigger than the house.",
+   "know": "the artist says the scary part isn't being found. it's nobody looking.",
+   "first": {
+    "name": "捉迷藏 ｜Hide and seek",
+    "when": "august 2021",
+    "c": "KT1AFq5XorPduoYyWxs5gEyrFK6fVjJVbtCj",
+    "t": "248"
+   },
+   "new": {
+    "name": "小雨雲 ｜Little rain cloud",
+    "when": "august 2021",
+    "c": "KT1AFq5XorPduoYyWxs5gEyrFK6fVjJVbtCj",
+    "t": "316"
+   },
+   "youtube": true,
+   "moves": false
+  },
+  {
+   "c": "KT1AFq5XorPduoYyWxs5gEyrFK6fVjJVbtCj",
+   "t": "1610",
+   "name": "2021 Solo Exhibition 3D study",
+   "kind": "place",
+   "line": "this is the plan. the show came after.",
+   "know": "it's yao chung-han's own layout, handwriting and all.",
+   "first": {
+    "name": "Light & Noise X 84",
+    "when": "september 2021",
+    "c": "KT1AFq5XorPduoYyWxs5gEyrFK6fVjJVbtCj",
+    "t": "357"
+   },
+   "new": {
+    "name": "2021 Solo Exhibition 3D study + photo. pdf",
+    "when": "december 2021",
+    "c": "KT1AFq5XorPduoYyWxs5gEyrFK6fVjJVbtCj",
+    "t": "1626"
+   },
+   "youtube": true,
+   "moves": false
+  },
+  {
+   "c": "KT1AFq5XorPduoYyWxs5gEyrFK6fVjJVbtCj",
+   "t": "10140",
+   "name": "ウクライナの村の夜",
+   "kind": "place",
+   "line": "evening, coming down on a village in ukraine.",
+   "know": "two ukrainian artists made it together, with oil paint and a computer.",
+   "first": {
+    "name": "Pysanka #1",
+    "when": "april 2022",
+    "c": "KT1J6vuWb91KYkmStXvRVnzA5Y7MTEP5UMVe",
+    "t": "0"
+   },
+   "new": {
+    "name": "Avant de dormir",
+    "when": "december 2026",
+    "c": "KT1C7nKLhPpJ5c8Gv4DPL7fELMuZyLpdcpeL",
+    "t": "56"
+   },
+   "youtube": true,
+   "moves": false
+  },
+  {
+   "c": "KT1XaCf6gkjFnKg3QmPfn6gep53moMvjkj1E",
+   "t": "53656",
+   "name": "Misty Date",
+   "kind": "cat",
+   "line": "two people on a hill in the mist. the cat came too.",
+   "know": "ink first, then the fog. we've got two of his.",
+   "first": {
+    "name": "The First Witness",
+    "when": "june 2026",
+    "c": "KT1XaCf6gkjFnKg3QmPfn6gep53moMvjkj1E",
+    "t": "38533"
+   },
+   "new": {
+    "name": " Above the Falls",
+    "when": "december 2026",
+    "c": "KT1XaCf6gkjFnKg3QmPfn6gep53moMvjkj1E",
+    "t": "54006"
+   },
+   "youtube": true,
+   "moves": true
+  },
+  {
+   "c": "KT1XaCf6gkjFnKg3QmPfn6gep53moMvjkj1E",
+   "t": "53525",
+   "name": "What is Christmas if not an open heart?",
+   "kind": "thing",
+   "line": "christmas, the way a sweater would say it.",
+   "know": "it began as a photograph that wouldn't hold still.",
+   "first": {
+    "name": "Pink 1",
+    "when": "may 2025",
+    "c": "KT1EVYCtGupr2kZ6c5Ajf11cou2f6YjNttAz",
+    "t": "0"
+   },
+   "new": {
+    "name": "Silence is my friend tonight",
+    "when": "december 2026",
+    "c": "KT1XaCf6gkjFnKg3QmPfn6gep53moMvjkj1E",
+    "t": "53766"
+   },
+   "youtube": true,
+   "moves": false
+  },
+  {
+   "c": "KT1VHoxXoYX9LYEKe1AjPHaRq3zPZ4cZd6my",
+   "t": "5057",
+   "name": "Green frog",
+   "kind": "animal",
+   "line": "a real one. he's holding very still.",
+   "know": "he's waiting for a dragonfly.",
+   "first": null,
+   "new": {
+    "name": "Ember",
+    "when": "december 2026",
+    "c": "KT1VHoxXoYX9LYEKe1AjPHaRq3zPZ4cZd6my",
+    "t": "11630"
+   },
+   "youtube": true,
+   "moves": false
+  },
+  {
+   "c": "KT1VDPTkpUrBqz5jzKgFTP5Sxrg23H2MNA9p",
+   "t": "301",
+   "name": "Suite “Golden Fish “",
+   "kind": "cat",
+   "line": "he's playing for the goldfish. nobody's mentioned lunch.",
+   "know": "tati paints cats doing things they're good at.",
+   "first": {
+    "name": "night walk in the forest",
+    "when": "june 2024",
+    "c": "KT1MJbyUGLdnnuYPuatGqgMk3vXTdjHrPTnj",
+    "t": "0"
+   },
+   "new": {
+    "name": "Hamlet’s cat",
+    "when": "december 2026",
+    "c": "KT1VDPTkpUrBqz5jzKgFTP5Sxrg23H2MNA9p",
+    "t": "305"
+   },
+   "youtube": true,
+   "moves": false
+  },
+  {
+   "c": "KT1UWTzBTLeLzUuNK111XACNx2Rfvfxgb2Cu",
+   "t": "25",
+   "name": "The Cat on the Beach",
+   "kind": "cat",
+   "line": "he doesn't swim. he's here for the view.",
+   "know": "this one's a photograph. he really sat there.",
+   "first": {
+    "name": "The Dance of Imagination",
+    "when": "august 2026",
+    "c": "KT1B67Xd3V3pwGVhC7ZPNLsgAVxorGSYcYZY",
+    "t": "1"
+   },
+   "new": {
+    "name": "Black and White Sheep",
+    "when": "december 2026",
+    "c": "KT1UWTzBTLeLzUuNK111XACNx2Rfvfxgb2Cu",
+    "t": "44"
+   },
+   "youtube": true,
+   "moves": false
+  },
+  {
+   "c": "KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton",
+   "t": "887951",
+   "name": "BEETLE",
+   "kind": "animal",
+   "line": "he's all flat pieces of green, like cut paper.",
+   "know": "benjamin put him up the week of christmas.",
+   "first": {
+    "name": "I JUST LIKE BUTTERFLIES",
+    "when": "december 2026",
+    "c": "KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton",
+    "t": "887928"
+   },
+   "new": {
+    "name": "ROUANET",
+    "when": "december 2026",
+    "c": "KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton",
+    "t": "888101"
+   },
+   "youtube": true,
+   "moves": false
+  },
+  {
+   "c": "KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton",
+   "t": "875057",
+   "name": "Mazda By Moonlight",
+   "kind": "place",
+   "line": "a mazda, a field, the moon and one planet. then it got broken on purpose.",
+   "know": "sansfomo says the glitch was the only thing missing.",
+   "first": {
+    "name": "Q1 - Easter",
+    "when": "april 2023",
+    "c": "KT1JnaJRbYGUpiD6Bd414uVtWjYRRsCTif1y",
+    "t": "1"
+   },
+   "new": {
+    "name": "TezTowers Plot — TezTowers Plot #88",
+    "when": "october 2026",
+    "c": "KT1RRon7yf6YJ7RM7AFYbC8zYdvk3uDXMUpm",
+    "t": "88"
+   },
+   "youtube": true,
+   "moves": false
+  },
+  {
+   "c": "KT1NfZ21hgJVYR79GgmQn6FDbNn8Pu5VuLRd",
+   "t": "20",
+   "name": "Sit with me",
+   "kind": "place",
+   "line": "there's room.",
+   "know": "dorothee's got a whole set like this, with no colors in it.",
+   "first": {
+    "name": "Believe in you",
+    "when": "september 2021",
+    "c": "KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton",
+    "t": "360304"
+   },
+   "new": {
+    "name": "Goodbye 2026",
+    "when": "december 2026",
+    "c": "KT1Af4LDoGWbKGWVcuYf3kMpgoaoZWsAxvva",
+    "t": "15"
+   },
+   "youtube": true,
+   "moves": false
+  },
+  {
+   "c": "KT1L2wzAuWm7bK9accvjBpEBs5mZjdJ5R7xG",
+   "t": "49",
+   "name": "MC SANTA",
+   "kind": "thing",
+   "line": "get to 4,444 points and christmas is saved.",
+   "know": "there's a cheat. press the yellow button on the left.",
+   "first": null,
+   "new": {
+    "name": "Panelpressionism_Green Belt_004",
+    "when": "december 2026",
+    "c": "KT1FGezjHPa2AcU7tGFpjZWSbMvD3vPvVXtT",
+    "t": "39"
+   },
+   "youtube": true,
+   "moves": false
+  },
+  {
+   "c": "KT1GxqKv8tWVxRrWADVcWnKp6UDkqhpcTtKv",
+   "t": "88",
+   "name": "Perfectly Useless",
+   "kind": "animal",
+   "line": "one ornament, and nowhere to hang it.",
+   "know": "nad's wish for you: never stop liking perfectly useless things.",
+   "first": {
+    "name": "Lakeside",
+    "when": "september 2024",
+    "c": "KT1BthitQEX464sBEutLg1sCSNwM3ioMQyNT",
+    "t": "0"
+   },
+   "new": {
+    "name": "A Man of Substance",
+    "when": "december 2026",
+    "c": "KT1PD6nQTakTbYuYMhFcRzdTBe2uFLeV7ppE",
+    "t": "48"
+   },
+   "youtube": true,
+   "moves": false
+  },
+  {
+   "c": "KT1Fzn6BEBTkzqpmp65x4jt4othQqfHjCtAF",
+   "t": "209",
+   "name": "The Tree of Tezos Dreams",
+   "kind": "thing",
+   "line": "a christmas list, on the telly.",
+   "know": "every block of it's a key on an old commodore.",
+   "first": {
+    "name": "Edgers #1",
+    "when": "april 2022",
+    "c": "KT1LedswPxvCaRMzXKCjKMcLHE4UUBZ84gZ7",
+    "t": "0"
+   },
+   "new": {
+    "name": "Pieces of Someone",
+    "when": "december 2026",
+    "c": "KT1Fzn6BEBTkzqpmp65x4jt4othQqfHjCtAF",
+    "t": "208"
+   },
+   "youtube": true,
+   "moves": true
+  },
+  {
+   "c": "KT1EKNnM4kKS7k6CMMsEtMYvPDPawnTtsdeK",
+   "t": "6",
+   "name": "Makiuma",
+   "kind": "animal",
+   "line": "it's a maki roll with a horse inside.",
+   "know": "not a horse-shaped roll. not a roll-shaped horse. jeffrey was very clear.",
+   "first": {
+    "name": "Noodle Rain",
+    "when": "november 2023",
+    "c": "KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton",
+    "t": "841243"
+   },
+   "new": {
+    "name": "Makimono #57",
+    "when": "november 2026",
+    "c": "KT1EaQfAUBHpwXCniFJdrix8YicvfRVcCaAU",
+    "t": "56"
+   },
+   "youtube": true,
+   "moves": false
+  },
+  {
+   "c": "KT1KexwpdfpB17bcT5ySHadiQyR6noaRsJs9",
+   "t": "61",
+   "name": "Much Love 2027",
+   "kind": "present",
+   "line": "a whole town, gift-wrapped.",
+   "know": "turon and yonney made it for christmas and sent us one.",
+   "first": {
+    "name": "Where the Wind Begins",
+    "when": "november 2026",
+    "c": "KT1DqJMJ3gKgCKtBhkNt4dU2N4zngtwXEHeu",
+    "t": "0"
+   },
+   "new": {
+    "name": "Neutral Hand",
+    "when": "december 2026",
+    "c": "KT1TRufduZHoTYtEywQziuX8k8YuzS94CRS2",
+    "t": "10"
+   },
+   "youtube": true,
+   "moves": false
+  },
+  {
+   "c": "KT1Xphnv7A1sUgRwZsecmAGFWm7WNxJz76ax",
+   "t": "3238",
+   "name": "Tez Dozen Team μ #358",
+   "kind": "dozen",
+   "line": "topknot, sunglasses, cigar. the small pink one does the talking.",
+   "know": "team mu. look at what's landed on his shoulder.",
+   "first": null,
+   "new": null,
+   "youtube": true,
+   "moves": false
+  },
+  {
+   "c": "KT1Xphnv7A1sUgRwZsecmAGFWm7WNxJz76ax",
+   "t": "2970",
+   "name": "Tez Dozen Team μ #090",
+   "kind": "dozen",
+   "line": "he's grown a flower on his head. the crab's with him.",
+   "know": "team mu. his necklace is looking at you.",
+   "first": null,
+   "new": null,
+   "youtube": true,
+   "moves": false
+  },
+  {
+   "c": "KT1Xphnv7A1sUgRwZsecmAGFWm7WNxJz76ax",
+   "t": "1781",
+   "name": "Tez Dozen Team ι #341",
+   "kind": "dozen",
+   "line": "an apple for a hat. he's had it on all day.",
+   "know": "team iota. there are 3,360 of them altogether.",
+   "first": null,
+   "new": null,
+   "youtube": true,
+   "moves": false
+  },
+  {
+   "c": "KT1Xphnv7A1sUgRwZsecmAGFWm7WNxJz76ax",
+   "t": "1626",
+   "name": "Tez Dozen Team ι #186",
+   "kind": "dozen",
+   "line": "there's an ibis on his hat. there's a bird on most of him.",
+   "know": "team iota. we've got four from that team.",
+   "first": null,
+   "new": null,
+   "youtube": true,
+   "moves": false
+  },
+  {
+   "c": "KT1Xphnv7A1sUgRwZsecmAGFWm7WNxJz76ax",
+   "t": "1625",
+   "name": "Tez Dozen Team ι #185",
+   "kind": "dozen",
+   "line": "noodles first. questions after.",
+   "know": "team iota. there's an apple on his head as well.",
+   "first": null,
+   "new": null,
+   "youtube": true,
+   "moves": false
+  },
+  {
+   "c": "KT1Xphnv7A1sUgRwZsecmAGFWm7WNxJz76ax",
+   "t": "1623",
+   "name": "Tez Dozen Team ι #183",
+   "kind": "dozen",
+   "line": "there's a man on his head waving a flag. they've worked it out.",
+   "know": "team iota. you'll see the man again.",
+   "first": null,
+   "new": null,
+   "youtube": true,
+   "moves": false
+  },
+  {
+   "c": "KT1Xphnv7A1sUgRwZsecmAGFWm7WNxJz76ax",
+   "t": "1000",
+   "name": "Tez Dozen Team η #040",
+   "kind": "dozen",
+   "line": "it's the man with the flag. this time he's got a horse.",
+   "know": "team eta. twelve teams, all with greek letters.",
+   "first": null,
+   "new": null,
+   "youtube": true,
+   "moves": false
+  },
+  {
+   "c": "KT1HZVd9Cjc2CMe3sQvXgbxhpJkdena21pih",
+   "t": "82998848706186315388931738247039873232794926207640861307047483690103742843074",
+   "name": "👨‍🎨😸🍒🗃🍧🍑🧊🍉",
+   "kind": "skeleton",
+   "line": "a beret, a crate and something blue to drink.",
+   "know": "he stays off youtube. there's a slogan on the cups, and that's his to say, not ours.",
+   "first": null,
+   "new": null,
+   "youtube": false,
+   "moves": true
+  },
+  {
+   "c": "KT1HZVd9Cjc2CMe3sQvXgbxhpJkdena21pih",
+   "t": "30975351928537672786041613740678090992672519918113933600884241928674591463675",
+   "name": "🔲🏆😵🌻🎯🌿📼🌝",
+   "kind": "skeleton",
+   "line": "sunflowers in the recycling. it's raining videotapes.",
+   "know": "john karel made the parts. a computer gets him dressed.",
+   "first": null,
+   "new": null,
+   "youtube": true,
+   "moves": true
+  },
+  {
+   "c": "KT1HZVd9Cjc2CMe3sQvXgbxhpJkdena21pih",
+   "t": "28768035317898508959061062255020937160144091328461902897226993877697142718940",
+   "name": "🥕🐜🏮🤹‍♂️🌸🔪🦴🌾",
+   "kind": "skeleton",
+   "line": "flowers, a basket of balls, and a sky full of bones.",
+   "know": "the title's eight emoji. you can check them off.",
+   "first": null,
+   "new": null,
+   "youtube": true,
+   "moves": true
+  },
+  {
+   "c": "KT1HZVd9Cjc2CMe3sQvXgbxhpJkdena21pih",
+   "t": "129982913285770398514145749213139499931186153497682882471066446834310515873136",
+   "name": "🥚🥕🟥👁7️⃣🥚👻🥦",
+   "kind": "skeleton",
+   "line": "his hat's made of eggs. the basket's looking at you.",
+   "know": "there's only one of each of them.",
+   "first": null,
+   "new": null,
+   "youtube": true,
+   "moves": true
+  },
+  {
+   "c": "KT1HZVd9Cjc2CMe3sQvXgbxhpJkdena21pih",
+   "t": "119201250287805322598003746590262490601463777928991746902019688356458820938487",
+   "name": "🍊🟩💃📓💦🍐🍗🎁",
+   "kind": "skeleton",
+   "line": "this side up, says the box. it isn't.",
+   "know": "john karel's skeletons never stop moving. watch the bottle.",
+   "first": null,
+   "new": null,
+   "youtube": true,
+   "moves": true
+  },
+  {
+   "c": "KT1HZVd9Cjc2CMe3sQvXgbxhpJkdena21pih",
+   "t": "107396129612160853211396363986226099532305027627732068462213712334050117870492",
+   "name": "🌸🍨⚡🍿🔋☕🍝🥗",
+   "kind": "skeleton",
+   "line": "popcorn, and a battery in case it's a long film.",
+   "know": "that's spaghetti behind him. it's in the title.",
+   "first": null,
+   "new": null,
+   "youtube": true,
+   "moves": true
+  },
+  {
+   "c": "KT1HZVd9Cjc2CMe3sQvXgbxhpJkdena21pih",
+   "t": "101407366933064939708133337671452368138818674058056274472461248372650768525361",
+   "name": "🥨😵🍧🎃🍅🔪⚽🐜",
+   "kind": "skeleton",
+   "line": "ketchup, a pumpkin and a pretzel overhead. he's got a plan.",
+   "know": "john karel made the parts. a computer gets him dressed.",
+   "first": null,
+   "new": null,
+   "youtube": true,
+   "moves": true
+  },
+  {
+   "c": "KT1QqTVamPvqEHMCKkzvYN8mxsxCCYjQKsdD",
+   "t": "2161",
+   "name": "Froggos #2161",
+   "kind": "frog",
+   "line": "he grew his own horns. he didn't need a hat.",
+   "know": "one of the first eight frogs we ever took in.",
+   "first": null,
+   "new": null,
+   "youtube": true,
+   "moves": false
+  },
+  {
+   "c": "KT1QqTVamPvqEHMCKkzvYN8mxsxCCYjQKsdD",
+   "t": "2086",
+   "name": "Froggos #2086",
+   "kind": "frog",
+   "line": "lightning all down his back, and a hat that says fish fear me.",
+   "know": "he's one of seven here with that hat.",
+   "first": null,
+   "new": null,
+   "youtube": true,
+   "moves": false
+  },
+  {
+   "c": "KT1QqTVamPvqEHMCKkzvYN8mxsxCCYjQKsdD",
+   "t": "1950",
+   "name": "Froggos #1950",
+   "kind": "frog",
+   "line": "another one with the hat. the fish must be very tired.",
+   "know": "2,500 froggos, drawn by hand, then shuffled.",
+   "first": null,
+   "new": null,
+   "youtube": true,
+   "moves": false
+  },
+  {
+   "c": "KT1QqTVamPvqEHMCKkzvYN8mxsxCCYjQKsdD",
+   "t": "1507",
+   "name": "Froggos #1507",
+   "kind": "frog",
+   "line": "green lines all over him, like somebody was drawing a map.",
+   "know": "the map doesn't go anywhere. we checked.",
+   "first": null,
+   "new": null,
+   "youtube": true,
+   "moves": false
+  },
+  {
+   "c": "KT1QqTVamPvqEHMCKkzvYN8mxsxCCYjQKsdD",
+   "t": "1484",
+   "name": "Froggos #1484",
+   "kind": "frog",
+   "line": "denim vest, two skulls, very gentle hands.",
+   "know": "somebody drew every one of those patches.",
+   "first": null,
+   "new": null,
+   "youtube": true,
+   "moves": false
+  },
+  {
+   "c": "KT1QqTVamPvqEHMCKkzvYN8mxsxCCYjQKsdD",
+   "t": "1401",
+   "name": "Froggos #1401",
+   "kind": "frog",
+   "line": "there's an angry dog on his sweater. he isn't angry.",
+   "know": "2,500 froggos, and none of them look worried.",
+   "first": null,
+   "new": null,
+   "youtube": true,
+   "moves": false
+  },
+  {
+   "c": "KT1QqTVamPvqEHMCKkzvYN8mxsxCCYjQKsdD",
+   "t": "1003",
+   "name": "Froggos #1003",
+   "kind": "frog",
+   "line": "pink all over, on purple, and he's got the hat.",
+   "know": "that makes seven hats.",
+   "first": null,
+   "new": null,
+   "youtube": true,
+   "moves": false
+  },
+  {
+   "c": "KT1TjXk92fhYkwfn3czJuaQp9GWUvDe83PwU",
+   "t": "46",
+   "name": "The Child Who Learned the City",
+   "kind": "present",
+   "line": "he's learned every window by heart.",
+   "know": "a present from turon, who's sent us seven things. thank you, turon.",
+   "first": {
+    "name": "Where the Wind Begins",
+    "when": "november 2026",
+    "c": "KT1DqJMJ3gKgCKtBhkNt4dU2N4zngtwXEHeu",
+    "t": "0"
+   },
+   "new": {
+    "name": "Neutral Hand",
+    "when": "december 2026",
+    "c": "KT1TRufduZHoTYtEywQziuX8k8YuzS94CRS2",
+    "t": "10"
+   },
+   "youtube": true,
+   "moves": false
+  },
+  {
+   "c": "KT1TjXk92fhYkwfn3czJuaQp9GWUvDe83PwU",
+   "t": "44",
+   "name": "Pigment Descent",
+   "kind": "present",
+   "line": "this is what's left when the paint goes.",
+   "know": "a present from turon.",
+   "first": {
+    "name": "Where the Wind Begins",
+    "when": "november 2026",
+    "c": "KT1DqJMJ3gKgCKtBhkNt4dU2N4zngtwXEHeu",
+    "t": "0"
+   },
+   "new": {
+    "name": "Neutral Hand",
+    "when": "december 2026",
+    "c": "KT1TRufduZHoTYtEywQziuX8k8YuzS94CRS2",
+    "t": "10"
+   },
+   "youtube": true,
+   "moves": false
+  },
+  {
+   "c": "KT1XaCf6gkjFnKg3QmPfn6gep53moMvjkj1E",
+   "t": "51445",
+   "name": "Silence Is a Luxury",
+   "kind": "present",
+   "line": "shh. she's holding a very small lock.",
+   "know": "a present from turon.",
+   "first": {
+    "name": "Where the Wind Begins",
+    "when": "november 2026",
+    "c": "KT1DqJMJ3gKgCKtBhkNt4dU2N4zngtwXEHeu",
+    "t": "0"
+   },
+   "new": {
+    "name": "Neutral Hand",
+    "when": "december 2026",
+    "c": "KT1TRufduZHoTYtEywQziuX8k8YuzS94CRS2",
+    "t": "10"
+   },
+   "youtube": true,
+   "moves": false
+  },
+  {
+   "c": "KT1TRufduZHoTYtEywQziuX8k8YuzS94CRS2",
+   "t": "4",
+   "name": "All night working",
+   "kind": "present",
+   "line": "working, 75 percent. it's been 75 percent for a while.",
+   "know": "a present from turon, for people who are still up.",
+   "first": {
+    "name": "Where the Wind Begins",
+    "when": "november 2026",
+    "c": "KT1DqJMJ3gKgCKtBhkNt4dU2N4zngtwXEHeu",
+    "t": "0"
+   },
+   "new": {
+    "name": "Neutral Hand",
+    "when": "december 2026",
+    "c": "KT1TRufduZHoTYtEywQziuX8k8YuzS94CRS2",
+    "t": "10"
+   },
+   "youtube": true,
+   "moves": true
+  },
+  {
+   "c": "KT1TjXk92fhYkwfn3czJuaQp9GWUvDe83PwU",
+   "t": "36",
+   "name": "The Anatomy of Control",
+   "kind": "present",
+   "line": "everybody's holding a string.",
+   "know": "a present from turon.",
+   "first": {
+    "name": "Where the Wind Begins",
+    "when": "november 2026",
+    "c": "KT1DqJMJ3gKgCKtBhkNt4dU2N4zngtwXEHeu",
+    "t": "0"
+   },
+   "new": {
+    "name": "Neutral Hand",
+    "when": "december 2026",
+    "c": "KT1TRufduZHoTYtEywQziuX8k8YuzS94CRS2",
+    "t": "10"
+   },
+   "youtube": true,
+   "moves": false
+  },
+  {
+   "c": "KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton",
+   "t": "887009",
+   "name": "Elephant Noun #01 — Popo of Bonoua",
+   "kind": "animal",
+   "line": "an elephant in a pineapple shirt, dancing down the street.",
+   "know": "that's the popo carnival in bonoua, côte d'ivoire. it's a real party.",
+   "first": {
+    "name": "Tezos côte d'ivoire -Team",
+    "when": "july 2021",
+    "c": "KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton",
+    "t": "157522"
+   },
+   "new": {
+    "name": "Tunisie Emblem",
+    "when": "december 2021",
+    "c": "KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton",
+    "t": "583590"
+   },
+   "youtube": true,
+   "moves": false
+  },
+  {
+   "c": "KT1XaCf6gkjFnKg3QmPfn6gep53moMvjkj1E",
+   "t": "51085",
+   "name": "Dystopic #2",
+   "kind": "cat",
+   "line": "it's the end of the world and he's wearing his good sweater.",
+   "know": "he's noun 1754. christina borrowed him, which you're allowed to do.",
+   "first": {
+    "name": "synapsis #1",
+    "when": "april 2022",
+    "c": "KT1Kvk31ZfrY3NXaM6ng7vnnfanHkCkJKqNQ",
+    "t": "0"
+   },
+   "new": {
+    "name": "All Cats Are Beautiful - all year round",
+    "when": "december 2026",
+    "c": "KT1XaCf6gkjFnKg3QmPfn6gep53moMvjkj1E",
+    "t": "53502"
+   },
+   "youtube": true,
+   "moves": false
+  },
+  {
+   "c": "KT1XaCf6gkjFnKg3QmPfn6gep53moMvjkj1E",
+   "t": "51084",
+   "name": "Dystopic #1",
+   "kind": "cat",
+   "line": "same cat, better glasses. the rainbow's on fire.",
+   "know": "noun 1754 again. we've got both halves.",
+   "first": {
+    "name": "synapsis #1",
+    "when": "april 2022",
+    "c": "KT1Kvk31ZfrY3NXaM6ng7vnnfanHkCkJKqNQ",
+    "t": "0"
+   },
+   "new": {
+    "name": "All Cats Are Beautiful - all year round",
+    "when": "december 2026",
+    "c": "KT1XaCf6gkjFnKg3QmPfn6gep53moMvjkj1E",
+    "t": "53502"
+   },
+   "youtube": true,
+   "moves": false
+  },
+  {
+   "c": "KT1TMGFkMX2twnLm39zd4x928BBNqvgjHpxE",
+   "t": "33",
+   "name": "dotcard #32",
+   "kind": "place",
+   "line": "there's a whale over the city. nobody's looked up.",
+   "know": "it's a card from a set. this one's number 32.",
+   "first": {
+    "name": "A Tired Death. EP 01",
+    "when": "december 2022",
+    "c": "KT1E61CoXJGrhDrcruw6TDHE39tmckWyjfRr",
+    "t": "0"
+   },
+   "new": {
+    "name": "DOOMBOT 54",
+    "when": "december 2026",
+    "c": "KT1Db1VhhZad7xmVwL7hE6F7D9LriGoyiF8b",
+    "t": "53"
+   },
+   "youtube": true,
+   "moves": false
+  },
+  {
+   "c": "KT1TjXk92fhYkwfn3czJuaQp9GWUvDe83PwU",
+   "t": "26",
+   "name": "The Patience of An Astronaut",
+   "kind": "present",
+   "line": "he's brought her a flower. it was a long way.",
+   "know": "a present from turon.",
+   "first": {
+    "name": "Where the Wind Begins",
+    "when": "november 2026",
+    "c": "KT1DqJMJ3gKgCKtBhkNt4dU2N4zngtwXEHeu",
+    "t": "0"
+   },
+   "new": {
+    "name": "Neutral Hand",
+    "when": "december 2026",
+    "c": "KT1TRufduZHoTYtEywQziuX8k8YuzS94CRS2",
+    "t": "10"
+   },
+   "youtube": true,
+   "moves": false
+  },
+  {
+   "c": "KT1UJde1vykHYKHu3VsbAsFXCip4hipo3ehg",
+   "t": "201",
+   "name": "Stamp #198",
+   "kind": "animal",
+   "line": "postage from the republic of zynia. somebody there knows where we are.",
+   "know": "stampfigang sent us this one. thank you.",
+   "first": {
+    "name": "Dana Scully's Secret Notebook, page 612",
+    "when": "february 2026",
+    "c": "KT1MyBSd3XcA9hSGz9UMMwZk5wKYeYFd6e1e",
+    "t": "0"
+   },
+   "new": {
+    "name": "Dana Scully's Secret Notebook, page 891",
+    "when": "december 2026",
+    "c": "KT1MyBSd3XcA9hSGz9UMMwZk5wKYeYFd6e1e",
+    "t": "288"
+   },
+   "youtube": true,
+   "moves": false
+  },
+  {
+   "c": "KT1GredNZWVnzAyiyD6rpQ86CpP4HbiyXDJy",
+   "t": "97",
+   "name": "👑The Gothic Moonlight Queen",
+   "kind": "present",
+   "line": "she's been up since the moon was.",
+   "know": "armin sent us this one. thank you.",
+   "first": {
+    "name": "Last Light of the Fallen City",
+    "when": "october 2026",
+    "c": "KT1GredNZWVnzAyiyD6rpQ86CpP4HbiyXDJy",
+    "t": "0"
+   },
+   "new": {
+    "name": "👑☠️🔥Partners in Crime",
+    "when": "december 2026",
+    "c": "KT1XTioukR3Zxh6F862deGANJ7PMpUo6hkLB",
+    "t": "20"
+   },
+   "youtube": true,
+   "moves": true
+  },
+  {
+   "c": "KT1HZVd9Cjc2CMe3sQvXgbxhpJkdena21pih",
+   "t": "62457447586555361224555659482443868952462699089199866656573362092499685009596",
+   "name": "🧙‍♀️🧀📉📓🎤🍆🥎🍎",
+   "kind": "skeleton",
+   "line": "he's about to read to us. he's brought the whole box of notebooks.",
+   "know": "he was our first skeleton. november 11.",
+   "first": null,
+   "new": null,
+   "youtube": true,
+   "moves": true
+  },
+  {
+   "c": "KT1Xphnv7A1sUgRwZsecmAGFWm7WNxJz76ax",
+   "t": "1275",
+   "name": "Tez Dozen Team θ #075",
+   "kind": "dozen",
+   "line": "party hat, small drum. he's early.",
+   "know": "he was the first of the dozen we got. november 11.",
+   "first": null,
+   "new": null,
+   "youtube": true,
+   "moves": false
+  },
+  {
+   "c": "KT1QqTVamPvqEHMCKkzvYN8mxsxCCYjQKsdD",
+   "t": "110",
+   "name": "Froggos #110",
+   "kind": "frog",
+   "line": "his sweater says mad forg. he looks fine to us.",
+   "know": "he was our first frog. he got here on november 11.",
+   "first": null,
+   "new": null,
+   "youtube": true,
+   "moves": false
+  },
+  {
+   "c": "solana",
+   "t": "2QGNwDV4ssFV5P2Sz614s1FpTUduPHdXhWw9LBmpHbHr",
+   "name": "Best Friend",
+   "kind": "thing",
+   "line": "one of them's a plant. it hasn't come up.",
+   "know": "sha drew it in 2024 and signed it in the corner.",
+   "first": null,
+   "new": null,
+   "youtube": true,
+   "moves": false
+  },
+  {
+   "c": "solana",
+   "t": "EF3fSzPgfLNefzsF4uZKTajVevHRAkCeioWr7pJ4NL5w",
+   "name": "Hot Wheels (Cab)",
+   "kind": "thing",
+   "line": "a taxi with the whole sky in its paint.",
+   "know": "it's one of our two from solana. the other one's got a plant in it.",
+   "first": null,
+   "new": null,
+   "youtube": true,
+   "moves": false
+  }
+ ]
+}
