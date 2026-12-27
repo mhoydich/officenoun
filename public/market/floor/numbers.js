@@ -53,7 +53,7 @@ export const tidy = (s) => String(s ?? '').replace(UNSEEN, (_, keep) => keep ?? 
 const LINK = [/https?:|www\.|@[\p{L}\p{N}_.]/iu, /[\p{L}\p{N}][.。](?:com|xyz|fun|io|net|org|app|gg|me|co|site|live|trade|finance|link|ai|dev|lol|wtf|bio|page|shop|top|vip|pro|info|cc|ly|sol|eth|online|store|cash|money|club|world|pw|ru|cn)(?![\p{L}\p{N}])/iu, /[\p{L}\p{N}]\.(?![A-Z][a-z]+(?![\p{L}\p{N}]))[A-Za-z]{2,}(?![\p{L}\p{N}])|\b[a-z0-9-]+。[a-z]{2,}(?![\p{L}\p{N}])/u];
 const LONG_KEY = /[1-9A-HJ-NP-Za-km-z]{30,}/, PILED = /\p{M}{5,}/u;
 const PROMISE = /\b\d[\d,.]*\s*x\b|guarant|risk[- ]?free|can'?t lose|to the moon|moonshot|稳赚|包赚|保证赚|必涨|百倍|千倍|万倍/i;
-const RUDE = /n[i1!]gg|f[a@]gg?[o0]t|k[i1]ke|\bch[i1]nks?\b|\bsp[i1]cs?\b|tr[a@]nn[iy]|h[i1]tler|\br[a@]p(?:e[ds]?|ist|ing)\b|\bcunt|\bped[o0]s?\b|pedoph/i;
+export const RUDE = /n[i1!]gg|f[a@]gg?[o0]t|k[i1]ke|\bch[i1]nks?\b|\bsp[i1]cs?\b|tr[a@]nn[iy]|h[i1]tler|\br[a@]p(?:e[ds]?|ist|ing)\b|\bcunt|\bped[o0]s?\b|pedoph/i;
 /* null when it can go up. otherwise a word for why not */
 export function fault(note) {
   if (typeof note !== 'string' || !note || note !== tidy(note)) return 'words';
@@ -84,3 +84,15 @@ export function trade(tx, pool = POOL, coin = OURS) {
 
 /* selling so many coins into a two-sided pool, after its fee */
 export const sell = (coins, haveCoins, haveSol, fee = 0.0125) => { const x = coins * (1 - fee); return (haveSol * x) / (haveCoins + x); };
+
+/* squares into a quilt: always fill the highest gap, with the biggest one left that fits it. gives back where each one goes, and how tall it all comes to */
+export function quilt(sides, width) {
+  const left = sides.map((s, i) => ({ s: Math.min(s, width), i })).sort((a, b) => b.s - a.s), at = []; let sky = [{ x: 0, y: 0, w: width }], tall = 0;
+  while (left.length) {
+    const k = sky.reduce((m, g, i) => (g.y < sky[m].y - 1e-6 ? i : m), 0), g = sky[k], n = left.findIndex((q) => q.s <= g.w + 1e-6);
+    if (n < 0) { /* nothing's small enough. it stays a gap */ g.y = Math.min(sky[k - 1]?.y ?? Infinity, sky[k + 1]?.y ?? Infinity); }
+    else { const [{ s, i }] = left.splice(n, 1); at[i] = { x: g.x, y: g.y, s }; tall = Math.max(tall, g.y + s); sky.splice(k, 1, { x: g.x, y: g.y + s, w: s }, ...(g.w - s > 1e-6 ? [{ x: g.x + s, y: g.y, w: g.w - s }] : [])); }
+    sky = sky.reduce((a, q) => { const l = a[a.length - 1]; if (l && Math.abs(l.y - q.y) < 1e-6) l.w += q.w; else a.push({ ...q }); return a; }, []);
+  }
+  return { at, tall };
+}

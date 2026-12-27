@@ -1,4 +1,4 @@
-import { USDC, OURS, POOL, OFFICE, isKey, ends, money, price, brief, count, percent, change, facts, trade, note, since, noteWords, downWords, tidy, fault, pack, unpack } from './numbers.js';
+import { USDC, OURS, POOL, OFFICE, isKey, ends, money, price, brief, count, percent, change, facts, trade, note, since, noteWords, downWords, tidy, fault, pack, unpack, quilt, RUDE } from './numbers.js';
 const JUP = 'https://lite-api.jup.ag', RPC = 'https://solana-rpc.publicnode.com';
 const WORDS = JSON.parse(document.getElementById('words').textContent), LANG = WORDS.lang;
 /* in a right-to-left line, a number keeps its dollar sign on the left */
@@ -9,7 +9,6 @@ const $ = (s, on = document) => on.querySelector(s), wait = (ms) => new Promise(
 function el(tag, props = {}, ...kids) { const e = document.createElement(tag); for (const [k, v] of Object.entries(props)) { if (v == null || v === false) continue; if (k === 'class') e.className = v; else if (k === 'on') e.addEventListener('click', v); else e.setAttribute(k, v); } e.append(...kids.flat().filter((x) => x != null && x !== false)); return e; }
 const icon = (src, size) => { const i = el('img', { src: /^https:\/\//.test(src || '') ? src : '/market/floor/coin.svg', alt: '', width: size, height: size, loading: 'lazy', referrerpolicy: 'no-referrer' }); i.addEventListener('error', () => { i.src = '/market/floor/coin.svg'; }, { once: true }); return i; };
 /* anybody can name a coin anything. some of it isn't going on our page */
-const RUDE = /n[i1!]gg|f[a@]gg?[o0]t|k[i1]ke|ch[i1]nk|sp[i1]c\b|tr[a@]nn|h[i1]tler|r[a@]pe|cunt|ped[o0]/i;
 const clean = (f) => (RUDE.test(f.name + ' ' + f.symbol) ? { ...f, name: say('no_name'), symbol: ends(f.id) } : f);
 
 async function get(url, tries = 3) {
@@ -215,10 +214,25 @@ async function tape() {
 }
 
 /* the big board, and the four numbers over our own tape */
-let list = [], names = [], by = 'inside', every = false; const FEW = 15;
+let list = [], names = [], by = 'inside', every = false, us = null; const FEW = 15;
+/* the same coins, drawn to scale */
+const square = (size, part) => { const i = el('i'); i.style.width = i.style.height = Math.max(1, size * Math.sqrt(part)) + 'px'; return i; };
+function drawScale() {
+  const rows = [...list].filter((f) => f.cap > 0 && f.inside >= 0).sort((a, b) => b.cap - a.cap), pic = $('#scale .quilt'), W = pic.clientWidth; if (!rows.length || !W) return;
+  const gap = 3, one = Math.sqrt((W * W * (W < 600 ? 1.2 : 0.46)) / rows.reduce((n, f) => n + f.cap, 0)), { at, tall } = quilt(rows.map((f) => Math.max(8, Math.sqrt(f.cap) * one) + gap), W + gap); pic.style.height = tall - gap + 'px';
+  pic.replaceChildren(...rows.map((f, i) => {
+    const s = at[i].s - gap, size = Math.min(24, Math.max(13, s * 0.12)), fits = s >= 50 || (s >= 40 && f.symbol.length * size * 0.62 < s - 12);
+    const b = el('button', { type: 'button', title: f.symbol + ' · ' + brief(f.cap) + ' / ' + brief(f.inside), 'aria-label': f.symbol + '. ' + say('paper') + ': ' + brief(f.cap) + '. ' + say('inside') + ': ' + brief(f.inside), on: () => look(f.id) }, square(s, f.inside / f.cap), fits && el('b', { dir: 'auto' }, f.symbol), fits && s >= 62 && el('span', {}, brief(f.cap)));
+    if (fits && s >= 110) { const g = s * Math.sqrt(f.inside / f.cap), room = g > size * 4, has = el('em', { class: room && 'on' }, brief(f.inside)); has.style.left = (room ? 0 : g) + size * 0.4 + 'px'; b.append(has); }
+    Object.assign(b.style, { left: at[i].x + 'px', top: at[i].y + 'px', width: s + 'px', height: s + 'px', fontSize: size + 'px' }); return b;
+  }));
+  const own = $('#scale .own'); own.hidden = !(us?.cap > 0); if (own.hidden) return; const s = Math.sqrt(us.cap) * one, box = el('span', { class: 'sq' }, square(s, us.inside / us.cap)); box.style.width = box.style.height = Math.max(3, s) + 'px';
+  own.replaceChildren(box, el('span', {}, el('b', {}, say('scale_ours')), ' ', say('pool_note', { money: money(us.cap) }) + ' · ' + say('has', { money: money(us.inside) })));
+}
 function drawBoard() {
+  const scale = by === 'scale'; $('#scale').hidden = !scale; $('#board').parentElement.hidden = scale; if (scale) drawScale();
   const rows = [...list].sort((a, b) => (by === 'realShare' ? (b.traded >= 2000 ? b.realShare : -1) - (a.traded >= 2000 ? a.realShare : -1) : (b[by] || 0) - (a[by] || 0)));
-  $('#all').hidden = every || rows.length <= FEW; $('#all').textContent = say('all', { n: rows.length });
+  $('#all').hidden = scale || every || rows.length <= FEW; $('#all').textContent = say('all', { n: rows.length });
   $('#board tbody').replaceChildren(...(every ? rows : rows.slice(0, FEW)).map((f) => el('tr', {}, el('td', {}, el('button', { type: 'button', on: () => look(f.id) }, icon(f.icon, 30), el('span', {}, f.symbol))), el('td', { class: 'n' }, brief(f.cap)), el('td', { class: 'n' }, brief(f.inside)), el('td', { class: 'n' }, brief(f.traded)), el('td', { class: 'n' }, f.traded >= 2000 ? percent(f.realShare) : '—'))));
   const sum = (k) => list.reduce((s, f) => s + (f[k] || 0), 0); $('#boardnote').textContent = say('total', { n: list.length, paper: money(sum('cap')), inside: money(sum('inside')), traded: money(sum('traded')), percent: percent(sum('real') / sum('traded')) });
 }
@@ -226,19 +240,23 @@ async function board() {
   try {
     if (!names.length) names = (await get('/market/floor/board.json')).coins.map((c) => c.mint);
     const all = (await coins([OURS, 'So11111111111111111111111111111111111111112', ...names])).map(facts), ours = all.find((f) => f.id === OURS), sol = all.find((f) => f.id.startsWith('So1111')); if (sol?.price) solPrice = sol.price; for (const f of all) known.set(f.id, f);
-    list = all.filter((f) => names.includes(f.id)); if (list.length) drawBoard(); drawTape();
+    us = ours; list = all.filter((f) => names.includes(f.id)); if (list.length) drawBoard(); drawTape();
     if (ours) { const c = [price(ours.price), money(ours.inside), money(ours.traded), count(ours.holders)], sub = [say('price_note', { change: change(ours.day) }), say('pool_note', { money: money(ours.cap) }), say('day_note', { percent: percent(ours.realShare) }), say('holding_note', { n: count(ours.traders) })]; document.querySelectorAll('#now dd').forEach((dd, i) => dd.replaceChildren(c[i], el('span', { class: 'sub' }, sub[i]))); }
   } catch { if (!list.length) $('#board tbody').replaceChildren(el('tr', {}, el('td', { colspan: 5, class: 'soft' }, say('board_down')))); }
 }
-for (const b of document.querySelectorAll('[data-sort]')) b.addEventListener('click', () => { by = b.dataset.sort; for (const x of document.querySelectorAll('[data-sort]')) x.setAttribute('aria-pressed', x === b); if (list.length) drawBoard(); });
+const arrange = (how) => { by = how; for (const x of document.querySelectorAll('[data-sort]')) x.setAttribute('aria-pressed', x.dataset.sort === how); if (list.length) drawBoard(); };
+for (const b of document.querySelectorAll('[data-sort]')) b.addEventListener('click', () => arrange(b.dataset.sort));
+let wide = innerWidth; addEventListener('resize', () => { if (innerWidth !== wide) { wide = innerWidth; if (by === 'scale') drawScale(); } });
+/* a link that ends in #scale opens on the drawing */
+const pictured = (h) => { if (h !== 'scale') return false; arrange('scale'); $('#big').scrollIntoView({ block: 'start' }); return true; };
 
 $('#all').addEventListener('click', () => { every = true; drawBoard(); $('#board tbody tr:nth-child(' + (FEW + 1) + ') button')?.focus(); });
 
 const here = () => document.visibilityState === 'visible';
 /* where the coin isn't offered, the page asks for nothing */
 if (!document.documentElement.classList.contains('away')) {
-  recall(); drawMine(); const from = decodeURIComponent(location.hash.slice(1)); if (from && !carried(from)) look(from, false);
-  addEventListener('hashchange', () => { const h = decodeURIComponent(location.hash.slice(1)); if (isKey(h)) look(h); else if (carried(h)) watch(); });
+  recall(); drawMine(); const from = decodeURIComponent(location.hash.slice(1)); if (from && !carried(from) && !pictured(from)) look(from, false);
+  addEventListener('hashchange', () => { const h = decodeURIComponent(location.hash.slice(1)); if (isKey(h)) look(h); else if (carried(h)) watch(); else pictured(h); });
   board().then(() => { watch(); tape(); lately(); }); setInterval(() => here() && board().then(() => { watch(); lately(); }), 60000);
   addEventListener('storage', (e) => { if (e.key === KEEP) { recall(); watch(); } }); setInterval(() => here() && tape(), 12000); setInterval(() => here() && drawTape(), 5000);
 }

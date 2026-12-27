@@ -83,8 +83,9 @@ export function floorPage(l, words, all) {
   <section id="big" class="big coinish">
     <h2>${t("board")}</h2>
     <p class="soft">${t("board_note")}</p>
-    <div class="sort" role="group" aria-label="${t("board")}"><button type="button" data-sort="inside" aria-pressed="true">${t("by_inside")}</button><button type="button" data-sort="realShare" aria-pressed="false">${t("by_bots")}</button><button type="button" data-sort="cap" aria-pressed="false">${t("by_paper")}</button></div>
+    <div class="sort" role="group" aria-label="${t("board")}"><button type="button" data-sort="inside" aria-pressed="true">${t("by_inside")}</button><button type="button" data-sort="realShare" aria-pressed="false">${t("by_bots")}</button><button type="button" data-sort="cap" aria-pressed="false">${t("by_paper")}</button><button type="button" data-sort="scale" aria-pressed="false">${t("to_scale")}</button></div>
     <div class="scroll"><table id="board"><thead><tr><th scope="col">${t("coin")}</th><th scope="col" class="n">${t("paper")}</th><th scope="col" class="n">${t("inside")}</th><th scope="col" class="n">${t("traded")}</th><th scope="col" class="n">${t("nobots")}</th></tr></thead><tbody><tr><td colspan="5" class="soft">${t("fetching")}</td></tr></tbody></table></div>
+    <div id="scale" hidden><p class="soft">${t("scale_note")}</p><div class="quilt"></div><p class="own"></p></div>
     <button type="button" id="all" class="more" hidden></button>
     <p id="boardnote" class="small"></p>
   </section>
