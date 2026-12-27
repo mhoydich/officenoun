@@ -20,19 +20,27 @@ export async function written(body, spots, tools, state, when, piece) {
   const page = !state || piece % 6 < 4 ? [numbers, tools.a] : [sold, tools.b]; return put(body, spots, [0, 3].map((s) => page[0](page[1], tools.L, state, when + s)));
 }
 const within = (ms, p) => { let t; return Promise.race([p, new Promise((_, no) => { t = setTimeout(() => no(new Error("too slow")), ms); })]).finally(() => clearTimeout(t)); };
-/* null if nobody will tell us anything. then the panel says so, with the right time on it. what we find out is left in
-   cloudflare's cache for six seconds, so every copy of this program nearby asks once between them */
-async function know(url, waitUntil) {
+/* what we know right now. a piece of the show is six seconds long, so it never waits more than a second and a half for a
+   number: it goes out with the last ones we had, and the new ones are there for the next piece. on december 27 every piece
+   waited seven seconds, for ten minutes, until the relay ran out of show and pump.fun hung up.
+   null if nobody has told us anything for ten minutes. then the panel says so, with the right time on it. what we find out
+   is left in cloudflare's cache for six seconds, so every copy of this program nearby asks once between them */
+export const PATIENCE = 1500, STALE = 600000;
+export async function know(url, waitUntil) {
   if (seen && Date.now() - seen.t < 5000) return seen.s;
-  const at = (n) => new Request(new URL("/live/floor/_" + n, url)), leave = (n, v, secs) => waitUntil(caches.default.put(at(n), new Response(JSON.stringify(v), { headers: { "content-type": "application/json", "cache-control": "public, max-age=" + secs } })));
-  try {
-    const hit = await caches.default.match(at("state")), s = hit ? await hit.json() : await within(7000, look(!!(await caches.default.match(at("shy"))))); seen = { t: Date.now(), s };
-    if (!hit) { leave("state", s, 6); if (s.shy) leave("shy", 1, 900); } return s;
-  } catch { return seen && Date.now() - seen.t < 600000 ? seen.s : null; }
+  const at = (n) => new Request(new URL("/live/floor/_" + n, url)), kept = async (n) => { const r = await caches.default.match(at(n)); return r ? r.json() : null; };
+  const leave = (n, v, secs) => caches.default.put(at(n), new Response(JSON.stringify(v), { headers: { "content-type": "application/json", "cache-control": "public, max-age=" + secs } }));
+  const now = await kept("now"); if (now) { seen = now; return now.s; }
+  const asking = (async () => {
+    const s = await within(7000, look(!!(await kept("shy")))); seen = { t: Date.now(), s };
+    await Promise.all([leave("now", seen, 6), leave("last", seen, STALE / 1000), s.shy ? leave("shy", 1, 900) : 0]); return s;
+  })();
+  waitUntil(asking.catch(() => {})); /* it's allowed to finish after the piece has gone out */
+  try { return await within(PATIENCE, asking); } catch { const old = seen || (await kept("last")); return old && Date.now() - old.t < STALE ? old.s : null; }
 }
 export async function live(env, url, body, name, when, piece, v, waitUntil) {
   try {
-    const [spots, tools, state] = await within(8000, Promise.all([
+    const [spots, tools, state] = await within(3500, Promise.all([
       file(env, url, name + ".bin", v),
       kit || Promise.all(["glyphs.bin", "a.yuv", "b.yuv"].map((f) => file(env, url, f))).then(([g, a, b]) => (kit = { L: letters(g), a: new Uint8Array(a), b: new Uint8Array(b) })),
       know(url, waitUntil),

@@ -1,5 +1,5 @@
 import assert from "node:assert/strict"; import { test } from "node:test"; import { readFile } from "node:fs/promises";
-import * as paint from "../live-lib/floor/paint.js"; import { schedule, written, piece, LIVE } from "../live-lib/floor.js"; import reels from "../live-lib/reels/index.js"; import { trade, listed, paired, priced, POOL, COIN, SOL } from "../live-lib/floor/state.js";
+import * as paint from "../live-lib/floor/paint.js"; import { schedule, written, piece, know, LIVE, PATIENCE, STALE } from "../live-lib/floor.js"; import reels from "../live-lib/reels/index.js"; import { trade, listed, paired, priced, POOL, COIN, SOL } from "../live-lib/floor/state.js";
 const dir = new URL("../public/live/r" + LIVE[0] + "/", import.meta.url), raw = async (f) => { const b = await readFile(new URL(f, dir)); return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength); };
 const state = { hour: { in: 314, buys: 4, out: 6, sells: 1 }, price: 0.0000531, change: -4.7, cap: 53054, pool: 7460, day: 10230, sell: [98.57, 891.83, 3133], trades: [{ at: 1000, in: true, usd: 42.1 }, { at: 900, in: false, usd: 6.81 }] };
 test("every reel the floor names is there, and it never plays the art hour", () => { for (const s of schedule) { assert.ok(reels[s.reel]); assert.notEqual(s.reel, 9); } });
@@ -40,4 +40,18 @@ test("three places say the same things in three ways", () => {
   assert.equal(p.day, 13000); assert.equal(p.sol, 60); assert.deepEqual(p.hour, { in: 313, buys: 4, out: 0, sells: 0 });
   const q = paired({ pair: { priceUsd: "0.00006", priceNative: "0.000001", marketCap: 6e4, liquidity: { quote: 100 }, volume: { h24: 9000 } } }); assert.ok(Math.abs(q.sol - 60) < 1e-9); assert.ok(Math.abs(q.pool - 6000) < 1e-6);
   assert.deepEqual(listed({ data: [{ attributes: { block_timestamp: "2026-12-27T09:00:00Z", kind: "buy", volume_in_usd: "11.8" } }, { attributes: { block_timestamp: "2026-12-27T09:00:01Z", kind: "sell", volume_in_usd: "0.006" } }] }), [{ at: Date.UTC(2026, 11, 27, 9) / 1000, in: true, usd: 11.8 }]);
+});
+test("a piece never waits for a number: it goes out with the last ones, and the new ones are there for the next piece", async () => {
+  const real = { fetch: globalThis.fetch, now: Date.now, caches: globalThis.caches }, box = new Map(), key = (r) => new URL(r.url).pathname; let clock = Date.UTC(2027, 5, 1), slow = 0, price = 5e-5;
+  const jup = () => [{ id: COIN, usdPrice: price, mcap: 5e4, liquidity: 7800, holderCount: 579, stats24h: {}, stats1h: {} }, { id: SOL, usdPrice: 60 }];
+  globalThis.fetch = async (u) => { if (slow) await new Promise((r) => setTimeout(r, slow)); if (String(u).includes("/tokens/v2/search")) return Response.json(jup()); throw new Error("no answer"); };
+  globalThis.caches = { default: { match: async (r) => { const h = box.get(key(r)); return h && h.till > clock ? h.r.clone() : undefined; }, put: async (r, v) => { box.set(key(r), { r: v, till: clock + 1000 * Number(/max-age=(\d+)/.exec(v.headers.get("cache-control"))[1]) }); } } };
+  Date.now = () => clock; const later = [], ask = async () => { const t = performance.now(), s = await know("https://x.test/live/floor/1.ts", (p) => later.push(p)); return { s, ms: performance.now() - t }; };
+  try {
+    assert.equal((await ask()).s.price, 5e-5); await Promise.all(later);
+    clock += 7000; slow = PATIENCE + 700; price = 6e-5; const late = await ask(); /* six seconds are up, and now everybody's slow */
+    assert.equal(late.s.price, 5e-5, "the last ones"); assert.ok(late.ms < PATIENCE + 300, "it waited " + Math.round(late.ms) + " ms");
+    await Promise.all(later); const next = await ask(); assert.equal(next.s.price, 6e-5, "they're there for the next piece"); assert.ok(next.ms < 200);
+    clock += STALE + 1000; slow = PATIENCE + 700; assert.equal((await ask()).s, null, "ten minutes is too old to show"); await Promise.all(later);
+  } finally { globalThis.fetch = real.fetch; Date.now = real.now; globalThis.caches = real.caches; }
 });
