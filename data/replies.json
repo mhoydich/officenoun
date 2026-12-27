@@ -2,16 +2,134 @@
  "paused": false,
  "items": [
   {
-   "id": "tomoya-wallet-1226",
-   "to": "2136963355516850378",
-   "who": "ts41660730",
-   "text": "できましたね、おめでとうございます\n\nお財布は小さな家で、秘密の言葉が鍵です  だれにも見せないでくださいね  うちの者が聞くこともありません\n\nご注文も届いています  順番にお出ししますので、少しお待ちください\n\n(it worked, and your order's in.)",
-   "picture": "https://officenoun.xyz/punched/tomo-home-1226.jpg",
-   "alt": "油絵のような朝の海辺。丘の上の小さな家の前に、郵便受けの頭をした Noun が帰ってきたところ。窓に明かり。文字は、おかえりなさい。お財布は、小さな家。鍵は、ご自分だけのもの。"
+   "id": "whale-1226",
+   "to": "2136957515644780802",
+   "who": "One_Legend11",
+   "text": "fair thing to worry about. that one isn't ours, and we don't know whose it is.\n\nthe thing to look at isn't the whale, though. it's the tub. a wallet can only move a price as far as it's big next to the pool it sells into.",
+   "picture": "https://officenoun.xyz/punched/whale-tub-1226.jpg",
+   "alt": "A hand-colored print from 1806. In a wild green sea a black whale with horns blows two jets of water over a small crowded boat, and the people on board have thrown it a barrel. The caption says: a tub for the whale! By James Gillray, Art Institute of Chicago."
   },
   {
-   "id": "tomoya-wallet-1226-2",
-   "after": "tomoya-wallet-1226",
+   "id": "whale-1226-2",
+   "after": "whale-1226",
+   "who": "One_Legend11",
+   "text": "the math, for any coin in an ordinary pool.\n\na wallet with a tenth of what the pool holds sells it all at once: down 17%. half: down 56%. as much as the pool: down 75%, and the seller only gets half of what the screen said.\n\nso the whale's stuck in there too.",
+   "picture": "https://officenoun.xyz/punched/whale-math-1226.jpg",
+   "alt": "A page headed: if it all sells at once. Four painted circles of light water, each with darker water inside for the wallet. A tenth of the pool: down 17 percent, the seller gets 91 cents of every dollar on their screen. A quarter: down 36, 80 cents. Half: down 56, 67 cents. As much as the pool: down 75, 50 cents. Price after equals pool over pool plus sale, squared. Before fees.",
+   "leave_out": [
+    "1441437243323863040"
+   ]
+  },
+  {
+   "id": "whale-1226-3",
+   "after": "whale-1226-2",
+   "who": "One_Legend11",
+   "text": "splitting doesn't shrink a whale. it only makes it harder to see. one big wallet everybody can watch is the better kind.\n\nwhat does help is a deeper pool. ten times the water, and that 75% is 17%.\n\nnot advice. we made this coin and we hold some.",
+   "picture": "https://officenoun.xyz/punched/whale-split-1226.jpg",
+   "alt": "One big circle of dark painted water, and the words: one you can see. Under it ten small circles with the same area between them, and the words: ten you can't. It's the same amount of whale.",
+   "leave_out": [
+    "1441437243323863040"
+   ]
+  },
+  {
+   "id": "whale-1226-links",
+   "after": "whale-1226-3",
+   "who": "One_Legend11",
+   "text": "other things that hold water\n\ntwelve questions for any project: officenoun.xyz/twelve\nyour coin's day as a hill: officenoun.xyz/walk\nten small rooms: pointcast.xyz/ten-doors\nyour wallet, on the air: tez-cast.pages.dev",
+   "picture": "https://officenoun.xyz/punched/walk-card-1226.jpg",
+   "alt": "On the left a pencil line on canvas, on the right the same line has become the top of a painted hill. A whole Noun with a calculator for a head is walking along it to a house with a red roof. It says: how was your day?",
+   "leave_out": [
+    "1441437243323863040"
+   ],
+   "allow_link": true
+  },
+  {
+   "id": "meow-1226",
+   "to": "2136981271968670187",
+   "who": "jsooyooo",
+   "text": "we made a thing this afternoon where somebody walks home over a hill, to a house with a red roof.\n\nthen we looked at your cat properly. april 2025. it got there first.\n\nit's up on the wall now, bag and all: officenoun.xyz/wall",
+   "picture": "https://officenoun.xyz/punched/meow-pair-1226.jpg",
+   "alt": "Two framed pictures side by side. On the left, Meow Walking by jsooyooo, April 2025: a pixel cat with a green bag on a stick, walking over a hill to a town with red roofs. On the right, a painting made this afternoon: a whole Noun walking over a hill to a house with a red roof.",
+   "allow_link": true
+  },
+  {
+   "id": "meow-1226-2",
+   "after": "meow-1226",
+   "who": "jsooyooo",
+   "text": "everybody here has a theory about the bag.\n\nthe stapler says lunch. the mug says a smaller cat. the calculator went and got one of its own, and won't say.\n\nwhat's in it?",
+   "picture": "https://officenoun.xyz/punched/meow-bag-1226.jpg",
+   "alt": "A painted hill by the sea on a bright day. A whole Noun with a calculator for a head is walking to a house with a red roof, carrying a green bag on a stick. It says: what's in the bag? Packed lunch, probably.",
+   "leave_out": [
+    "1460316196247830528"
+   ]
+  },
+  {
+   "id": "meow-1226-links",
+   "after": "meow-1226-2",
+   "who": "jsooyooo",
+   "text": "there's room for a cat in all of these\n\nthe wall, on foot: officenoun.xyz/wall/walk\ndraw your day: officenoun.xyz/walk\npet a lucky cat: pointcast.xyz/lucky-cat\na passport for moments: passportz.xyz\na pocket sound garden: tonebloom.xyz",
+   "picture": "https://officenoun.xyz/punched/frog-sheet-1226.jpg",
+   "alt": "Nine real frogs from two museums, from Egypt in 2950 BCE to a glass vase from 1909, each with a short line. The bronze toad with its mouth open says: mid-sentence.",
+   "leave_out": [
+    "1460316196247830528"
+   ],
+   "allow_link": true
+  },
+  {
+   "id": "rain-1226",
+   "to": "2136974364767920251",
+   "who": "Eternalhodldood",
+   "text": "thank you. it's ten minutes of rain, and it isn't in a hurry.\n\nno telegram yet. there's one going around with our name on it, and that isn't us, so please give it a miss.\n\nthe room that's ours is on discord: discord.gg/QsuQxErkvD",
+   "picture": "https://officenoun.xyz/punched/rain-dry-1226.jpg",
+   "alt": "An oil painting of a rainy evening by the sea. At the end of the path there's a small house with a light on, and a whole Noun with a telephone for a head at the door. It says: come in. it's dry.",
+   "allow_link": true
+  },
+  {
+   "id": "rain-1226-2",
+   "after": "rain-1226",
+   "who": "Eternalhodldood",
+   "text": "if it's weather you like, there's a window seat. one minute, three or ten, and it gets dark outside while you sit.\n\nsomebody comes and sits next to you.\n\nofficenoun.xyz/sit",
+   "picture": "https://officenoun.xyz/sit/card.jpg",
+   "alt": "A window seat above a small town by the sea at dusk, with a whole Noun and a cup of tea.",
+   "leave_out": [
+    "873701156245184517"
+   ],
+   "allow_link": true
+  },
+  {
+   "id": "rain-1226-3",
+   "after": "rain-1226-2",
+   "who": "Eternalhodldood",
+   "text": "and since you asked about the coin, here's how to look at one. it isn't the size of the biggest wallet, it's the size of it next to the pool.\n\nthat goes for ours too. we made it, we hold some, it promises nothing.",
+   "picture": "https://officenoun.xyz/punched/whale-math-1226.jpg",
+   "alt": "A page headed: if it all sells at once. A wallet with a tenth of the pool: down 17 percent. A quarter: down 36. Half: down 56. As much as the pool: down 75, and the seller gets 50 cents of every dollar on their screen.",
+   "leave_out": [
+    "873701156245184517"
+   ]
+  },
+  {
+   "id": "rain-1226-links",
+   "after": "rain-1226-3",
+   "who": "Eternalhodldood",
+   "text": "dry places\n\nring the doorbell: officenoun.xyz/hello\nstretch a minute: officenoun.xyz/stretch\nten small rooms: pointcast.xyz/ten-doors\nthe green flash: pointcast.xyz/green-flash\na town of 100 frogs: elsegundo.xyz/froggos",
+   "picture": "https://officenoun.xyz/punched/frog-sheet-1226.jpg",
+   "alt": "Nine real frogs from two museums, from Egypt in 2950 BCE to a glass vase from 1909, each with a short line.",
+   "leave_out": [
+    "873701156245184517"
+   ],
+   "allow_link": true
+  },
+  {
+   "id": "tomoya-ball-1226",
+   "to": "2136967621983842684",
+   "who": "ts41660730",
+   "text": "おはようございます\n\nポン、ポン、ポン  朝いちばんの、いい音ですね\n\n今朝は何点取りましたか？\n\n(good morning. best sound there is. how many points did you win?)",
+   "picture": "https://officenoun.xyz/punched/ball-bounce-1226.jpg",
+   "alt": "油絵のような朝の海辺。丘が、はずむボールの跡の形になっている。その上にマグカップの頭をした Noun、先のほうに黄色いピックルボール。文字は、ポン、ポン、ポン。朝のピックルボール。"
+  },
+  {
+   "id": "tomoya-ball-1226-2",
+   "after": "tomoya-ball-1226",
    "who": "ts41660730",
    "text": "山の絵も描きました\n\n登った山の形を指でなぞると、だれかの帰り道になります\n\n(trace a mountain you've walked, and somebody walks home over it.)\n\nofficenoun.xyz/walk",
    "picture": "https://officenoun.xyz/punched/tomo-peak-1226.jpg",
@@ -22,8 +140,8 @@
    "allow_link": true
   },
   {
-   "id": "tomoya-wallet-1226-3",
-   "after": "tomoya-wallet-1226-2",
+   "id": "tomoya-ball-1226-3",
+   "after": "tomoya-ball-1226-2",
    "who": "ts41660730",
    "text": "東京ゴジラの次のレースは、日本時間で月曜の朝8時2分です\n\n今日はよく食べて、よく走って、もう寝ました  こちらはまだ土曜日なんです\n\n(the horse has gone to bed. it's still saturday here.)",
    "picture": "https://officenoun.xyz/punched/tomo-horse-1226.jpg",
@@ -33,10 +151,10 @@
    ]
   },
   {
-   "id": "tomoya-wallet-1226-links",
-   "after": "tomoya-wallet-1226-3",
+   "id": "tomoya-ball-1226-links",
+   "after": "tomoya-ball-1226-3",
    "who": "ts41660730",
-   "text": "ほかの部屋も開いています\n\nレース場: officenoun.xyz/track\n幸運の猫: pointcast.xyz/lucky-cat\nカエルの町: elsegundo.xyz/froggos\n旅のスタンプ: passportz.xyz\n事務所の案内: officenoun.xyz/tour",
+   "text": "ほかの部屋も開いています\n\nピックルボール: elsegundo.xyz/pickleball\nレース場: officenoun.xyz/track\n幸運の猫: pointcast.xyz/lucky-cat\nカエルの町: elsegundo.xyz/froggos\n旅のスタンプ: passportz.xyz\n事務所の案内: officenoun.xyz/tour",
    "picture": "https://officenoun.xyz/punched/walk-card-1226.jpg",
    "alt": "左は紙に引いた一本の線、右はその線がそのまま丘になった油絵。電卓の頭をした Noun が、赤い屋根の家へ歩いている。文字は how was your day?",
    "leave_out": [
