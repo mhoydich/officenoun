@@ -153,7 +153,7 @@ function look() {
   const t = Date.now(), s = Q.show(t), src = s.on && t >= rest ? address() : "";
   if (src !== playing) { playing = src; watch(src); }
   put("open", s.on ? "the office is open" : "the office is closed");
-  put("hours", s.on ? `until ${Q.timeOf(s.closes)}, your time.` : `it opens ${Q.whenOf(s.opens, t)}, your time. the desks are here anyway.`);
+  put("hours", s.on ? `until ${Q.timeOf(s.closes)}, your time.` : `${Q.dayOff(t)} it opens ${Q.whenOf(s.opens, t)}, your time. the desks are here anyway.`.trim());
 
   const list = here(), my = me && list.find((p) => !p.staff && who(p.name) === key());
   /* the page with your desk on it, or the first one */

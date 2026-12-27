@@ -45,6 +45,23 @@ test("open on weekdays from 9 to 11 pacific, from january 4", () => {
   assert.equal(next("2027-11-05T12:00:00-07:00"), "2027-11-08T17:00:00.000Z");
 });
 
+test("days off: closed all day, and the page says why", () => {
+  const next = (s) => new Date(Q.show(t(s)).opens).toISOString();
+  for (const day of Object.keys(Q.OFF)) {
+    const week = new Date(`${day}T12:00:00Z`).getUTCDay();
+    assert.ok(week > 0 && week < 6, `${day} is a weekend, so it's off already`);
+    assert.ok(Date.parse(`${day}T12:00:00Z`) > Q.FIRST, day);
+    assert.equal(Q.show(Date.parse(`${day}T18:00:00Z`)).on, false, day);
+    assert.match(Q.OFF[day], /^[a-z][a-z' ,]+\.$/);
+  }
+  assert.equal(next("2027-01-15T11:00:00-08:00"), "2027-01-19T17:00:00.000Z"); /* friday, then a monday off */
+  assert.equal(next("2027-11-24T11:00:00-08:00"), "2027-11-29T17:00:00.000Z"); /* wednesday, then two off and a weekend */
+  assert.equal(next("2027-12-31T09:30:00-08:00"), "2028-01-03T17:00:00.000Z");
+  assert.equal(Q.dayOff(t("2027-01-18T00:00:00-08:00")), "it's martin luther king day here.");
+  assert.equal(Q.dayOff(t("2027-01-18T23:59:59-08:00")), "it's martin luther king day here.");
+  assert.equal(Q.dayOff(t("2027-01-17T23:59:59-08:00")), ""); assert.equal(Q.dayOff(t("2027-01-19T00:00:00-08:00")), "");
+});
+
 test("when it opens is said in the visitor's own time", () => {
   const opens = t("2027-01-04T09:00:00-08:00"), now = t("2026-12-27T12:00:00-08:00");
   assert.equal(Q.whenOf(opens, now, LA), "monday, january 4 at 9:00 am");

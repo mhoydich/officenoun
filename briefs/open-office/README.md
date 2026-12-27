@@ -41,8 +41,8 @@ Make a branch from open-office, open a pull request into open-office, and put th
 ## What's left before January 4
 
 - Mike's yes to the show.
+- Ten days off in 2027 are in `public/open/rules.js`, starting with Monday, January 18. `show(t)` knows about them, so the video should ask it too, and not just look for a weekday.
 - The X desk puts it on the channel: `board()` and `card()` drawn into the live video from 9 to 11, with nothing else of the day's programme on it. `seats()` reads #open-office and gives `board()` its list.
 - The eight race films are on Mike's Mac, in `work/open-office-race-films`, about 75 MB each. They want squeezing and cutting into pieces, and the first 1:53 is the same in all eight.
 - `public/open/` and what it reads go onto the site, and the channel's address goes into `public/open/show.js`.
 - Somebody tries the page on a real iPhone and with VoiceOver.
-- A list of days off, so it doesn't say it's open on a holiday.
