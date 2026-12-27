@@ -44,7 +44,6 @@
      "eloy",
      "francoise-gamma",
      "jsooyooo",
-     "ffmec",
      "jon-burgerman",
      "texadelic",
      "that-pinball-guy",
@@ -57,7 +56,6 @@
      "tamas-antal",
      "guruguruhyena",
      "texadelic",
-     "ffmec",
      "frederik-vanhoutte"
     ]
    },
@@ -819,28 +817,6 @@
    ],
    "at": [
     641,
-    161,
-    78,
-    78
-   ]
-  },
-  {
-   "slug": "ffmec",
-   "name": "ffmec",
-   "x": "FFMEC2",
-   "wallet": "tz1TKYzCdNUf8msgg1VzgDZq3q9GTYgo5TWi",
-   "pieces": [
-    "wow-cat"
-   ],
-   "hi": "hi ffmec. it's up.",
-   "row": [
-    "dog",
-    "star-sparkles",
-    "owl",
-    "cat"
-   ],
-   "at": [
-    721,
     161,
     78,
     78

@@ -3,26 +3,6 @@
  "film": "https://walls-tv.officenoun.pages.dev",
  "pieces": [
   {
-   "slug": "tezzardz-1188",
-   "c": "KT1LHHLso8zQWQWg1HUukajdxxbkGfNoHjh6",
-   "t": "1188",
-   "name": "Tezzardz #1188",
-   "by": "George Goodwin (OMGiDRAWEDit)",
-   "x": [
-    "omgidrawedit"
-   ],
-   "link": "https://objkt.com/tokens/KT1LHHLso8zQWQWg1HUukajdxxbkGfNoHjh6/1188",
-   "shop": "https://objkt.com/users/tz1biKU3xnysM6WXAYN9Qsp9siv8Ttz5f7UY",
-   "site": "https://omgidrawedit.bigcartel.com/",
-   "on": "2026-12-27",
-   "how": "bought",
-   "kind": "animal",
-   "line": "he's got his good shirt on and his tongue out.",
-   "know": "his first owner let him go, and asked for him back fourteen minutes later.",
-   "pic": "lhhlso8z-1188.webp",
-   "soon": true
-  },
-  {
    "slug": "froggos-431",
    "c": "KT1QqTVamPvqEHMCKkzvYN8mxsxCCYjQKsdD",
    "t": "431",
@@ -883,23 +863,23 @@
    "pic": "tjxk92fh-44.webp"
   },
   {
-   "slug": "wow-cat",
-   "c": "KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton",
-   "t": "883009",
-   "name": "Wow Cat",
-   "by": "ffmec",
+   "slug": "tezzardz-1188",
+   "c": "KT1LHHLso8zQWQWg1HUukajdxxbkGfNoHjh6",
+   "t": "1188",
+   "name": "Tezzardz #1188",
+   "by": "George Goodwin (OMGiDRAWEDit)",
    "x": [
-    "FFMEC2"
+    "omgidrawedit"
    ],
-   "link": "https://objkt.com/tokens/KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/883009",
-   "shop": "https://objkt.com/users/tz1TKYzCdNUf8msgg1VzgDZq3q9GTYgo5TWi",
-   "site": null,
-   "on": "2026-12-25",
+   "link": "https://objkt.com/tokens/KT1LHHLso8zQWQWg1HUukajdxxbkGfNoHjh6/1188",
+   "shop": "https://objkt.com/users/tz1biKU3xnysM6WXAYN9Qsp9siv8Ttz5f7UY",
+   "site": "https://omgidrawedit.bigcartel.com/",
+   "on": "2026-12-27",
    "how": "bought",
-   "kind": "cat",
-   "line": "wait for it.",
-   "know": "ffmec drew it in a phone app, one frame at a time, in black and white.",
-   "pic": "rj6pbjhp-883009.webp"
+   "kind": "animal",
+   "line": "he's got his good shirt on and his tongue out.",
+   "know": "his first owner let him go, and asked for him back fourteen minutes later.",
+   "pic": "lhhlso8z-1188.webp"
   },
   {
    "slug": "green-frog",
