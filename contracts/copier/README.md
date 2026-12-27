@@ -40,7 +40,7 @@ python3 copier.py
 
 Eleven tests, and the first two sell a full hundred copies. The last four are somebody trying to break it. If one's wrong, the script stops with an error.
 
-A Tezos mainnet node read the compiled contract on December 27, 2026 and priced it without anything being sent: 10,766 bytes, so about 2.76 tez to open. That was before the last four tests and what they fixed, so it's a little bigger now and wants pricing again.
+A Tezos mainnet node read the compiled contract on December 27, 2026 and priced it without anything being sent: 12,135 bytes, so about 3.1 tez to open, fee included. That's with the last four fixes in it.
 
 ## Known limits
 
