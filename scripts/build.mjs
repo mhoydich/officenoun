@@ -21,6 +21,7 @@ import { buildCabinet } from "./cabinet.mjs";
 import { buildAgree } from "./agree.mjs";
 import { buildStitch } from "./stitch.mjs";
 import { buildEverywhere } from "./everywhere.mjs";
+import { buildLanguages } from "./languages.mjs";
 import { buildLinkedin } from "./linkedin-page.mjs";
 import { renderSwing } from "./swing.mjs";
 import { buildDirectory } from "./directory.mjs";
@@ -529,6 +530,7 @@ await writeFile(path.join(publicDir, "swing/index.html"), renderSwing(swingTempl
 
 // ---- /everywhere/: every place the office really is, from data/everywhere.json ----
 await buildEverywhere(root, publicDir);
+await buildLanguages(root, publicDir);
 
 await rm(distDir, { force: true, recursive: true });
 await mkdir(distDir, { recursive: true });
