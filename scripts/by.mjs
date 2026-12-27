@@ -20,18 +20,21 @@ const copy = (c, t) => (c.slice(3, 11) + "-" + t.slice(0, 16)).toLowerCase() + "
 /** Everything the pages need, joined up. */
 export async function gather() {
   const [{ people }, { pieces, film }, notes, art] = await Promise.all(["data/by.json", "data/pieces.json", "data/art-notes.json", "public/live/walls/art.json"].map(json));
-  const small = new Set(await readdir(at("public/live/walls/small/"))), bySlug = new Map(pieces.map((p) => [p.slug, p])), noted = new Map(notes.pieces.map((p) => [p.c + "/" + p.t, p])), live = new Map(art.pieces.map((p) => [p.c + "/" + p.t, p]));
+  const small = new Map(); for (const d of ["by/small", "live/walls/small"]) for (const f of await readdir(at("public/" + d + "/"))) small.set(f, "/" + d + "/" + f); const bySlug = new Map(pieces.map((p) => [p.slug, p])), noted = new Map(notes.pieces.map((p) => [p.c + "/" + p.t, p])), live = new Map(art.pieces.map((p) => [p.c + "/" + p.t, p]));
   const seat = art.people.map((r) => people.find((p) => p.wallet && r.w.includes(p.wallet)) ?? null);
+  // somebody who came after that list was read brings a shelf of their own: their first, their newest, who they own something by (has) and who owns something of theirs (by). it's left alone once the list has them
+  const late = people.filter((p) => p.shelf && !seat.includes(p)), who = (slugs) => slugs.map((s) => people.find((p) => p.slug === s)).filter(Boolean);
   return { film, people: people.map((p) => {
-    const mine = p.pieces.map((s) => bySlug.get(s)), i = seat.indexOf(p), r = art.people[i], maker = noted.get(mine[0].c + "/" + mine[0].t).by.map((b) => notes.makers[b]).find((m) => (m.x ?? null) === p.x) ?? {};
+    const mine = p.pieces.map((s) => bySlug.get(s)), i = seat.indexOf(p), r = art.people[i] ?? (late.includes(p) ? p.shelf : undefined), maker = noted.get(mine[0].c + "/" + mine[0].t).by.map((b) => notes.makers[b]).find((m) => (m.x ?? null) === p.x) ?? {};
     const ours = new Set(mine.map((q) => q.c + "/" + q.t)), seen = new Set(ours), works = [];
-    const add = (c, t, name, when) => { const k = c + "/" + t; if (seen.has(k) || !small.has(copy(c, t))) return; seen.add(k); works.push({ link: "https://objkt.com/tokens/" + k, pic: copy(c, t), name, when }); };
+    const add = (c, t, name, when) => { const k = c + "/" + t; if (seen.has(k) || !small.has(copy(c, t))) return; seen.add(k); works.push({ link: "https://objkt.com/tokens/" + k, pic: small.get(copy(c, t)), name, when }); };
     if (r?.first) add(r.first.c, r.first.t, r.first.name, "the first, " + month(r.first.at));
     if (r?.last) add(r.last.c, r.last.t, r.last.name, "the newest, " + month(r.last.at)); const newest = works.at(-1)?.when.startsWith("the newest") ? works.pop() : null;
     for (const m of maker.more ?? []) { const [, c, t] = /tokens\/(KT1\w+)\/(\d+)$/.exec(m.link) ?? []; if (c && !(newest && newest.link.endsWith(c + "/" + t))) add(c, t, m.name, ""); }
     if (newest) works.push(newest);
     return { ...p, mine, works, site: maker.site ?? null, shop: mine[0].shop ?? null, words: p.words ?? mine.map((q) => live.get(q.c + "/" + q.t)?.words).find(Boolean) ?? null,
-      owners: i < 0 ? [] : art.people.flatMap((o, j) => (o.has.includes(i) && seat[j] && seat[j] !== p ? [seat[j]] : [])), owns: i < 0 ? [] : r.has.map((j) => seat[j]).filter((o) => o && o !== p) };
+      owners: [...(i < 0 ? who(r?.by ?? []) : art.people.flatMap((o, j) => (o.has.includes(i) && seat[j] && seat[j] !== p ? [seat[j]] : []))), ...late.filter((q) => q !== p && q.shelf.has.includes(p.slug))],
+      owns: [...(i < 0 ? who(r?.has ?? []) : r.has.map((j) => seat[j]).filter((o) => o && o !== p)), ...late.filter((q) => q !== p && q.shelf.by.includes(p.slug))] };
   }), face: new Map(people.map((p) => [p.slug, bySlug.get(p.pieces[0])])) };
 }
 
@@ -66,10 +69,12 @@ ${foot}<script type="module" src="ring.js"></script>
 </html>
 `;
 }
-const faces = (who, face) => `<ul class="faces">${who.map((o) => `<li><a href="../${o.slug}/"><img src="/wall/art/${face.get(o.slug).pic}" alt="" width="96" height="96" loading="lazy"><span>${esc(o.name)}</span></a></li>`).join("")}</ul>`;
+/* a long name gets smaller, so it isn't cut in the middle under a small picture */
+const fit = (name) => { const n = Math.max(...name.split(/[\s_-]+/).map((w) => [...w].length)); return n > 11 ? ` style="--n:${n}"` : ""; };
+const faces = (who, face) => `<ul class="faces">${who.map((o) => `<li><a href="../${o.slug}/"><img src="/wall/art/${face.get(o.slug).pic}" alt="" width="96" height="96" loading="lazy"><span${fit(o.name)}>${esc(o.name).replaceAll("_", "_<wbr>")}</span></a></li>`).join("")}</ul>`;
 const crew = (p) => p.slug === "froggos" || p.slug === "tez-dozen";
 /** What "Tell eloy" writes. A person sends it from their own account, so a tag's fine. It opens with words, because a post that opens with a tag is hidden from most people. */
-export const tell = (p) => (p.x ? `${p.hi} ${crew(p) ? "there's a staff photo." : `the whole office had its photo taken with ${p.mine.length === 1 ? (p.slug === "javad-rostami" ? "him" : "it") : "them"}.`} @${p.x}` : null);
+export const tell = (p) => (p.x ? `${p.hi} ${crew(p) ? "there's a staff photo." : `the whole office had its photo taken with ${p.mine.length === 1 ? (p.hi.endsWith("he's up.") ? "him" : "it") : "them"}.`} @${p.x}` : null);
 const write_ = (words, url) => "https://x.com/intent/tweet?text=" + encodeURIComponent(words) + "&url=" + encodeURIComponent(url);
 export function sheet(p, { film, face }) {
   const n = p.mine.length, url = `https://officenoun.xyz/by/${p.slug}/`, pic = `https://officenoun.xyz/by/pics/${p.slug}.jpg`, me = esc(p.name), since = p.mine.map((q) => q.on).sort()[0], gift = p.mine.every((q) => q.how === "gift");
@@ -78,7 +83,7 @@ export function sheet(p, { film, face }) {
   const tag = p.x ? "@" + p.x : p.name, post = "https://x.com/intent/tweet?text=" + encodeURIComponent(`${n === 1 ? (p.mine[0].kind === "skeleton" ? "a skeleton" : p.mine[0].name) : count(n) + " pictures"} by ${tag}, on the wall at @officenoun`) + "&url=" + encodeURIComponent(url);
   const links = [p.x && [`https://x.com/${p.x}`, "@" + p.x], p.site && [p.site, "their own site"], p.shop && [p.shop, "everything they've made"]].filter(Boolean);
   const inIt = `Left to right: ${list(p.row.map(called))}.`;
-  return head({ title: `${p.name}, on the walls at the office · Office Noun`, say: `${p.name}: ${n === 1 ? "a picture" : count(n) + " pictures"} on our walls, a film, and a photo of everybody at the office standing in front of ${n === 1 ? "it" : "them"}.`, url, og: p.hi, line: `the whole office, in front of ${n === 1 ? "a picture" : count(n) + " pictures"} by ${stop(p.name)}`, pic, alt: `A photo with a white edge. ${n === 1 ? said(p.mine[0]) : big(count(n)) + " pictures"} by ${p.name} on the wall, with a row of whole Nouns standing in front. Written underneath: ${p.hi}`, css: "/piece/", size: [1600, 900], nav: '<a href="/piece/">everybody here</a>' }) + `<main class="who" data-film="${film}"${long ? "" : ` data-slug="${p.pieces[0]}"`}>
+  return head({ title: `${p.name}, on the walls at the office · Office Noun`, say: `${p.name}: ${n === 1 ? "a picture" : count(n) + " pictures"} on our walls, a film, and a photo of everybody at the office standing in front of ${n === 1 ? "it" : "them"}.`, url, og: p.hi, line: `the whole office, in front of ${n === 1 ? "a picture" : count(n) + " pictures"} by ${stop(p.name)}`, pic, alt: `A photo with a white edge. ${n === 1 ? said(p.mine[0]) : big(count(n)) + " pictures"} by ${p.name} on the wall, with a row of whole Nouns standing in front. Written underneath: ${p.hi}`, css: "/piece/", size: [1600, 900], nav: '<a href="/piece/">everybody here</a>' }) + `<main class="who" data-film="${film}"${long || p.mine[0].soon ? "" : ` data-slug="${p.pieces[0]}"`}>
   <div class="film"><video id="v" src="${reel}" poster="/piece/pics/${p.pieces[0]}.jpg" width="1280" height="720" muted loop autoplay playsinline preload="metadata" aria-label="${n === 1 ? esc(said(p.mine[0])) : "Pictures"} by ${me}, on the wall, with the owl's lines about ${n === 1 ? "it" : "each one"}"></video></div>
   <div class="text">
     <h1 style="--m:${Math.max(6, ...p.name.split(/[\s-]+/).map((w) => [...w].length))}">${me}</h1>
@@ -89,8 +94,8 @@ ${p.words ? `    <p class="said">“${esc(p.words)}”</p>\n` : ""}    <p class=
     <section class="mine"${n > 2 ? ' data-many' : ""}>
       <h2>${n === 1 ? "What the owl says about it" : crew(p) ? "Who's here" : "What the owl says about them"}</h2>
       ${p.mine.map((q) => `<article><a href="/piece/${q.slug}/"><img src="/wall/art/${q.pic}" alt="${esc(said(q))}" loading="lazy"></a><div><h3><a href="/piece/${q.slug}/">${esc(q.name)}</a></h3><p>${esc(q.line)}${n > 6 ? "" : " " + esc(q.know)}</p></div></article>`).join("\n      ")}
-${many ? `      <p class="next">The film has seven of them in it, because that's as long as X will take.</p>\n` : `      <p class="next" id="next">The owl walks past ${n === 1 ? "it" : "each one"} every 48 minutes on <a href="${film}/">the long film</a>.</p>\n`}    </section>
-${p.owners.length || p.owns.length ? `    <section class="joined">\n      <h2>${me} and everybody else here</h2>\n      <p>A thread means one of them owns something the other one made. Run your finger round the edge.</p>\n      ${wheel(p)}\n      <p class="tools"><button type="button" data-strings aria-pressed="false">Turn the strings on</button></p>\n    </section>\n` : ""}${p.owners.length ? `    <section>\n      <h2>${p.owners.length === 1 ? "Somebody else on these walls owns" : big(count(p.owners.length)) + " other people on these walls own"} something by ${me}</h2>\n      ${faces(p.owners, face)}\n    </section>\n` : ""}${p.owns.length ? `    <section>\n      <h2>And ${me} owns something by ${p.owns.length === 1 ? "this one" : "these " + count(p.owns.length)}</h2>\n      ${faces(p.owns, face)}\n    </section>\n`.replace("And ", p.owners.length ? "And " : "") : ""}${p.works.length > 1 ? `    <section>\n      <h2>${p.works[0].when.startsWith("the first") && p.works.at(-1).when.startsWith("the newest") ? "From the first one to the newest" : `More by ${me}`}</h2>\n      <ul class="works">${p.works.map((w) => `<li><a href="${esc(w.link)}"><img src="/live/walls/small/${w.pic}" alt="" loading="lazy"><span>${esc(w.name)}</span></a>${w.when ? `<small>${esc(w.when)}</small>` : ""}</li>`).join("")}</ul>\n    </section>\n` : ""}    <section class="yours">
+${many ? `      <p class="next">The film has seven of them in it, because that's as long as X will take.</p>\n` : p.mine[0].soon ? `      <p class="next">It's new, so it isn't in <a href="${film}/">the long film</a> yet.</p>\n` : `      <p class="next" id="next">The owl walks past ${n === 1 ? "it" : "each one"} every 48 minutes on <a href="${film}/">the long film</a>.</p>\n`}    </section>
+${p.owners.length || p.owns.length ? `    <section class="joined">\n      <h2>${me} and everybody else here</h2>\n      <p>A thread means one of them owns something the other one made. Run your finger round the edge.</p>\n      ${wheel(p)}\n      <p class="tools"><button type="button" data-strings aria-pressed="false">Turn the strings on</button></p>\n    </section>\n` : ""}${p.owners.length ? `    <section>\n      <h2>${p.owners.length === 1 ? "Somebody else on these walls owns" : big(count(p.owners.length)) + " other people on these walls own"} something by ${me}</h2>\n      ${faces(p.owners, face)}\n    </section>\n` : ""}${p.owns.length ? `    <section>\n      <h2>And ${me} owns something by ${p.owns.length === 1 ? "this one" : "these " + count(p.owns.length)}</h2>\n      ${faces(p.owns, face)}\n    </section>\n`.replace("And ", p.owners.length ? "And " : "") : ""}${p.works.length > 1 ? `    <section>\n      <h2>${p.works[0].when.startsWith("the first") && p.works.at(-1).when.startsWith("the newest") ? "From the first one to the newest" : `More by ${me}`}</h2>\n      <ul class="works">${p.works.map((w) => `<li><a href="${esc(w.link)}"><img src="${w.pic}" alt="" loading="lazy"><span>${esc(w.name)}</span></a>${w.when ? `<small>${esc(w.when)}</small>` : ""}</li>`).join("")}</ul>\n    </section>\n` : ""}    <section class="yours">
       <h2>${crew(p) ? "If you made these" : `If you're ${me}`}</h2>
       <p>Hello, and thank you. The film and the photo are yours. <a href="${esc(post)}">Post them</a>, print them, put them on your own site, and you don't have to mention us.</p>
       <p>Want to be on our show on X too? Post this page from your own account and say so. We only show pictures there when the person who made them has said yes.</p>
@@ -105,7 +110,7 @@ ${foot}<script src="/piece/piece.js" defer></script>${p.owners.length || p.owns.
 `;
 }
 export async function write() {
-  const all = await gather(), keep = new Set(["pics", ...all.people.map((p) => p.slug)]); await mkdir(at("public/by/"), { recursive: true });
+  const all = await gather(), keep = new Set(["pics", "small", ...all.people.map((p) => p.slug)]); await mkdir(at("public/by/"), { recursive: true });
   for (const e of await readdir(at("public/by/"), { withFileTypes: true })) if (e.isDirectory() && !keep.has(e.name)) await rm(at("public/by/" + e.name), { recursive: true });
   for (const p of all.people) { await access(at(`public/by/pics/${p.slug}.jpg`)); await mkdir(at(`public/by/${p.slug}/`), { recursive: true }); await writeFile(at(`public/by/${p.slug}/index.html`), sheet(p, all)); }
   const web = await threads(all); await writeFile(at("public/by/ring.json"), JSON.stringify(web) + "\n"); await writeFile(at("public/by/index.html"), door(web, all)); return all.people.length;

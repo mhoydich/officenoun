@@ -79,6 +79,7 @@ input{width:min(100%,380px);min-height:48px;padding:8px 14px;border:2px solid #f
 .faces,.works{list-style:none;margin:16px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:16px 14px}
 .works{grid-template-columns:repeat(auto-fill,minmax(128px,1fr))}
 .faces a,.works a{display:block;font-size:15px;line-height:1.25;color:#e3d9ee;overflow-wrap:anywhere}
+.faces li{container-type:inline-size}.faces span[style]{font-size:min(15px,calc(100cqw / (var(--n) * .53)))}
 .faces img,.works img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:contain;background:#0c0d1a;margin-bottom:6px}
 .works small{display:block;margin-top:2px;color:#ffbe3c;font-size:14px}
 /* the ring */

@@ -43,7 +43,7 @@ export const foot = `<footer>
 export function page(p, before, after, film) {
   const url = "https://officenoun.xyz/piece/" + p.slug + "/", clip = film + "/clip/" + p.slug + ".mp4", came = p.how === "gift" ? "It was a present, on " + day(p.on) + "." : "It's been on our wall since " + day(p.on) + ".";
   const post = "https://x.com/intent/tweet?text=" + encodeURIComponent(`${p.kind === "skeleton" ? "a skeleton" : p.name}, by ${p.by}, on the wall at @officenoun`) + "&url=" + encodeURIComponent(url);
-  return head({ title: `${said(p)}, by ${p.by} · Office Noun`, say: `A twenty-second film of ${p.kind === "skeleton" ? "a skeleton" : p.name}, by ${p.by}. ${came}`, url, og: `${said(p)}, by ${p.by}`, line: p.line, pic: "https://officenoun.xyz/piece/pics/" + p.slug + ".jpg", alt: `${said(p)} by ${p.by}, framed under a lamp, with an owl standing guard`, css: "../" }) + `<main data-slug="${p.slug}" data-film="${film}">
+  return head({ title: `${said(p)}, by ${p.by} · Office Noun`, say: `A twenty-second film of ${p.kind === "skeleton" ? "a skeleton" : p.name}, by ${p.by}. ${came}`, url, og: `${said(p)}, by ${p.by}`, line: p.line, pic: "https://officenoun.xyz/piece/pics/" + p.slug + ".jpg", alt: `${said(p)} by ${p.by}, framed under a lamp, with an owl standing guard`, css: "../" }) + `<main${p.soon ? "" : ` data-slug="${p.slug}"`} data-film="${film}">
   <div class="film"><video id="v" src="${clip}" poster="../pics/${p.slug}.jpg" width="1280" height="720" muted loop autoplay playsinline preload="metadata" aria-label="${esc(said(p) + " by " + p.by)}, on the wall, with the owl's two lines about it"></video></div>
   <div class="text">
     <button type="button" id="s">Turn the sound on</button>
@@ -51,7 +51,7 @@ export function page(p, before, after, film) {
     <p class="by">by ${credit(p)}</p>
     <p class="owl">${esc(p.line)} ${esc(p.know)}</p>
     <p class="do"><a class="b" href="${esc(post)}">Post it</a><a class="b" href="${clip}?save">Save the film</a></p>
-    <p class="next">${came} <span id="next">The owl walks past it every 48 minutes on <a href="${film}/">the long film</a>.</span></p>
+    <p class="next">${came} ${p.soon ? `It's new, so it isn't in <a href="${film}/">the long film</a> yet.` : `<span id="next">The owl walks past it every 48 minutes on <a href="${film}/">the long film</a>.</span>`}</p>
     <section class="yours">
       <h2>Is this one yours?</h2>
       <p>Hello, and thank you for making it. ${whose(p).length ? `There's <a href="/by/${whose(p)[0].slug}/">a page for you</a>, with a photo of the whole office standing in front of ${whose(p)[0].pieces.length > 1 ? "everything of yours" : "it"}. The photo and the film are yours to use.` : "The film's yours to use however you like."}</p>
