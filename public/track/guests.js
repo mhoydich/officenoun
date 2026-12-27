@@ -16,12 +16,15 @@
         up: "東京ゴジラ’s moving up. everybody’s cup shook a bit.", first: ["東京ゴジラ, first. nothing got knocked over.", "it was 東京ゴジラ. it’s bowing."] } },
     { name: "gbabysl1me", body: "#8fdc3c", dark: "#2f6b23", hue: "slime", from: "whizke", rider: 51, line: "Goes under the fence, not over it.",
       say: { in: ["mind your shoes.", "it’s still setting.", "it came in under the gate."], lead: "gbabysl1me’s in front. it’s slippery up there.", back: "gbabysl1me’s at the back. some of it’s still in the middle.",
-        up: "gbabysl1me’s sliding up the inside.", first: ["gbabysl1me, first, by a drip.", "it was gbabysl1me. somebody get a mop."] } }
+        up: "gbabysl1me’s sliding up the inside.", first: ["gbabysl1me, first, by a drip.", "it was gbabysl1me. somebody get a mop."] } },
+    { name: "unagi", body: "#fbf8f0", dark: "#13204d", hue: "sushi rice", from: "pixelsushirobot", rider: 50, line: "Came out of a hat. Has a nigiri on its back, and they don’t talk about it.",
+      say: { in: ["it came out of a hat. ask anybody.", "very clean, considering.", "it answers to excuse me as well."], lead: "unagi’s in front. nobody’s got a grip on it.", back: "unagi’s at the back, having a look round.",
+        up: "unagi’s slipping through on the inside.", first: ["unagi, first. slipped right past them.", "it was unagi. pass the ginger."] } }
   ];
   const id = {}; for (const g of guests) { id[g.name] = H.length; H.push({ ...g, guest: true, say: g.say || words(g.name) }); }
   // whose race is whose. eight stalls each, in order. a number under twelve is one of ours, keeping a stall warm until somebody brings a horse for it
   window.GUEST_RACES = {
     877: { name: "the first guest race", runs: [id["thousand oaks sun"], id["東京ゴジラ"], id["gbabysl1me"], 2, 4, 6, 8, 9] },      // sunday, december 27, 3:02 pm in el segundo
-    2893: { name: "the second guest race", runs: [id["thousand oaks sun"], id["東京ゴジラ"], id["gbabysl1me"], 0, 1, 3, 5, 10] }      // sunday, january 3, 3:02 pm in el segundo
+    2893: { name: "the second guest race", runs: [id["thousand oaks sun"], id["東京ゴジラ"], id["gbabysl1me"], id["unagi"], 0, 1, 3, 5] }      // sunday, january 3, 3:02 pm in el segundo
   };
 })();
