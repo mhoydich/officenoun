@@ -1,7 +1,9 @@
 /* the trading floor: the sums. no page in here, so the tests and the live stream can use the same ones. */
-export const USDC = 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v', SOL = 'So11111111111111111111111111111111111111112';
+export const USDC = 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v', SOL = 'So11111111111111111111111111111111111111112', PUMP = 'pumpCmXqMfrsAkQ5r49WcJnRayYRqmXz6ae8H7H9Dfn';
 export const OURS = '8eR2JE36nE1J4DDYJugm5yCE4nxEtkfkoS5eCmcg8UKu', POOL = 'Fk56jfsWWSTWuxpbdBC6aWgjdKaSAC4EMhTTPkFoeURu', OFFICE = '4MwBgQYUL6sc1ke9mUUq3xPKcMhQjheufYbHo954vReh';
 export const isKey = (s) => /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(s);
+const LETTERS = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
+export function base58(b) { let n = 0n, s = ''; for (const x of b) n = n * 256n + BigInt(x); for (; n > 0n; n /= 58n) s = LETTERS[Number(n % 58n)] + s; for (const x of b) { if (x) break; s = '1' + s; } return s; }
 export const ends = (s) => s.slice(0, 4) + '…' + s.slice(-4);
 
 /* $66.2M, $2.11M, $7,446, $42.10, $0.0000538 */
@@ -25,20 +27,57 @@ export const count = (n) => (Number.isFinite(n) ? Math.round(n).toLocaleString('
 export function percent(x) { if (!Number.isFinite(x)) return '—'; const p = x * 100; return p === 0 ? '0%' : p < 0.1 ? 'under 0.1%' : p < 10 ? p.toFixed(1).replace(/\.0$/, '') + '%' : Math.round(p) + '%'; }
 export function change(p) { if (!Number.isFinite(p)) return '—'; const a = Math.abs(p); return (p > 0.004 ? '+' : p < -0.004 ? '−' : '') + (a >= 100 ? a.toFixed(0) : a >= 10 ? a.toFixed(1) : a.toFixed(2)) + '%'; }
 
-/* what jupiter says about one coin, boiled down to what a trader would ask */
-export function facts(t) {
+/* the money in a coin's pools: the SOL, the dollars, and PUMP, which a few are paired with. nothing else counts. what jupiter calls
+   liquidity is more than that. it
+   counts a coin's own tokens wherever other coins are paired with it, and the thirty SOL that pump.fun pretends every new coin
+   starts with. dexscreener lists the pools one by one with what's in each, so we add them up. a coin that's still on
+   pump.fun's curve comes back with the curve's address, because only the chain knows what's in there */
+export const CASH = new Set([USDC, 'Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB', 'USD1ttGY1N17NEEHLmELoaybftRBUSErhqYiQzvEmuB', '2b1kV6DkPAnxd5ixfnxCpjxmKwqjjaYmCZfHsFu24GXo', 'USDSwr9ApdHk5bvJKMjzff41FfuX8bSxdKcR81vTwcA', '2u1tszSeqZ3qBWF3uNGPFc8TzMk2tdiwknnRMWGWjGWH', 'CASHx9KJUStyftLFWGvEVf59SGeG9sh5FfcnZMVPCASH']);
+export function moneyIn(pairs, coin) {
+  let sol = 0, usd = 0, curve = null, sure = false;
+  for (const p of Array.isArray(pairs) ? pairs : []) {
+    const base = p.baseToken?.address === coin; if (!base && p.quoteToken?.address !== coin) continue;
+    const other = base ? p.quoteToken?.address : p.baseToken?.address, n = base ? p.liquidity?.quote : p.liquidity?.base;
+    if (p.dexId === 'pumpfun') { if (other === SOL) curve = p.pairAddress; continue; }
+    if (!Number.isFinite(n)) continue;
+    sure = true; if (other === SOL) sol += n; else if (CASH.has(other)) usd += n; else if (other === PUMP) usd += n * (base ? p.priceUsd / p.priceNative : p.priceUsd) || 0;
+  }
+  return { sol, usd, curve, sure };
+}
+/* the same for the coins on the big board, straight off the chain: board.json has the accounts their pools keep the money in,
+   and this adds up what's in them. `held` is raw amounts by account. a coin with an account nobody answered for is left out */
+export const accountsOf = (c) => [...(c.sol || []), ...(c.usd || []), ...(c.pump || [])];
+export function poolsOf(coins, held) {
+  const out = {}; for (const c of coins) { const all = accountsOf(c); if (!all.length || all.some((k) => !Number.isFinite(held[k]))) continue; const sum = (l, d) => (l || []).reduce((n, k) => n + held[k], 0) / d; out[c.mint] = [sum(c.sol, 1e9), sum(c.usd, 1e6), sum(c.pump, 1e6)]; }
+  return out;
+}
+/* what that comes to in dollars */
+export const worthOf = (c, rate) => (c ? c[0] * rate.sol + c[1] + (c[2] ? c[2] * rate.pump : 0) : NaN);
+/* the amount in a token account: eight bytes, the small end first */
+export const amountIn = (data) => Number(new DataView(Uint8Array.from(atob(data), (c) => c.charCodeAt(0)).buffer).getBigUint64(0, true));
+/* the SOL people have really put into a pump.fun curve, out of the curve's own account. null if that isn't what this is */
+export function curveSol(data) {
+  let b; try { b = Uint8Array.from(atob(data), (c) => c.charCodeAt(0)); } catch { return null; }
+  if (b.length < 49 || [23, 183, 248, 55, 96, 216, 172, 96].some((x, i) => b[i] !== x)) return null;
+  return b[48] ? 0 : Number(new DataView(b.buffer).getBigUint64(32, true)) / 1e9;
+}
+
+/* what jupiter says about one coin, boiled down to what a trader would ask. the money in it comes from moneyIn, and until somebody's counted it we don't know */
+export function facts(t, inside = NaN) {
   const d = t.stats24h || {}, a = t.audit || {}, sum = (x, y) => (x || 0) + (y || 0), traded = sum(d.buyVolume, d.sellVolume), real = sum(d.buyOrganicVolume, d.sellOrganicVolume), cap = t.mcap ?? t.fdv;
   return {
-    id: t.id, name: t.name, symbol: t.symbol, icon: t.icon, decimals: t.decimals, price: t.usdPrice, cap, inside: t.liquidity, part: cap > 0 && t.liquidity >= 0 ? t.liquidity / cap : NaN,
-    traded, real, realShare: traded > 0 ? Math.min(1, real / traded) : NaN, times: t.liquidity > 0 ? traded / t.liquidity : NaN, buys: d.numBuys || 0, sells: d.numSells || 0, traders: d.numTraders || 0,
+    id: t.id, name: t.name, symbol: t.symbol, icon: t.icon, decimals: t.decimals, price: t.usdPrice, cap, inside, part: cap > 0 && inside >= 0 ? inside / cap : NaN, guess: t.liquidity || 0,
+    traded, real, realShare: traded > 0 ? Math.min(1, real / traded) : NaN, times: inside > 0 ? traded / inside : NaN, buys: d.numBuys || 0, sells: d.numSells || 0, traders: d.numTraders || 0,
     day: d.priceChange, holders: t.holderCount, more: a.mintAuthorityDisabled === true ? false : a.mintAuthorityDisabled === undefined ? null : true, freeze: a.freezeAuthorityDisabled === true ? false : a.freezeAuthorityDisabled === undefined ? null : true,
     top: a.topHoldersPercentage, made: a.devMints, crossed: a.devMigrations, born: t.createdAt || t.firstPool?.createdAt, checked: t.isVerified === true, maker: t.dev,
   };
 }
 
-/* a coin on somebody's list: what it was like when they put it there, and what's happened to it since */
+/* a coin on somebody's list: what it was like when they put it there, and what's happened to it since. until about 4 am on december 27
+   we took jupiter's word for the money in it, so what a list says from before that isn't compared with anything */
+const COUNTED = 1798374000; export const insideThen = (m) => (m.at >= COUNTED && Number.isFinite(m.inside) ? m.inside : NaN);
 export const note = (f, at) => ({ id: f.id, symbol: f.symbol, at, price: f.price, inside: f.inside, realShare: Number.isFinite(f.realShare) ? f.realShare : null });
-export function since(m, f) { const by = (a, b) => (a > 0 && b >= 0 ? (b / a - 1) * 100 : NaN); return { price: by(m.price, f?.price), inside: by(m.inside, f?.inside) }; }
+export function since(m, f) { const by = (a, b) => (a > 0 && b >= 0 ? (b / a - 1) * 100 : NaN); return { price: by(m.price, f?.price), inside: by(insideThen(m), f?.inside) }; }
 
 /* exactly what a wallet shows and signs to put a note up, or to take its own down. pointcast.xyz/api/floor-notes writes the same words out and checks the signature against them */
 const HEAD = 'officenoun.xyz, the trading floor';
@@ -96,3 +135,9 @@ export function quilt(sides, width) {
   }
   return { at, tall };
 }
+
+/* how many dollars came into a coin's pools since the board was last like that, or went out of them. it's counted in SOL, dollars and
+   PUMP, so SOL getting dearer doesn't look like money coming in, and only if the same pools were counted both times. null when we can't say */
+export function came(id, now, then) { const a = now?.coins?.[id], b = then?.coins?.[id]; return a && b && now.sol > 0 && now.pools === then.pools ? worthOf(a.map((n, i) => n - (b[i] || 0)), now) : null; }
+/* +$31.2K, −$420K, $0 */
+export const signed = (n) => (Math.abs(n) < 0.5 ? '$0' : (n > 0 ? '+' : '−') + (Math.abs(n) < 1000 ? '$' + Math.round(Math.abs(n)) : brief(Math.abs(n))));

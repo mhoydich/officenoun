@@ -1,4 +1,4 @@
-import { USDC, OURS, POOL, OFFICE, isKey, ends, money, price, brief, count, percent, change, facts, trade, note, since, noteWords, downWords, tidy, fault, pack, unpack, quilt, RUDE } from './numbers.js';
+import { USDC, SOL, PUMP, CASH, OURS, POOL, OFFICE, isKey, ends, money, price, brief, count, percent, change, facts, trade, note, since, noteWords, downWords, tidy, fault, pack, unpack, quilt, came, signed, insideThen, moneyIn, curveSol, accountsOf, poolsOf, worthOf, amountIn, RUDE } from './numbers.js';
 const JUP = 'https://lite-api.jup.ag', RPC = 'https://solana-rpc.publicnode.com';
 const WORDS = JSON.parse(document.getElementById('words').textContent), LANG = WORDS.lang;
 /* in a right-to-left line, a number keeps its dollar sign on the left */
@@ -28,6 +28,22 @@ async function rpc(method, params, tries = 5) {
   }
 }
 const coins = (ids) => get(JUP + '/tokens/v2/search?query=' + ids.map(encodeURIComponent).join(','));
+/* the money really in a coin, in dollars. NaN when nobody can say. it's asked once every two minutes at most */
+const DEX = 'https://api.dexscreener.com/token-pairs/v1/solana/', counted = new Map(); let solPrice = 0, solSoon = null;
+const solNow = async () => { if (!solPrice && solSoon) await Promise.race([solSoon, wait(8000)]); return solPrice || (solPrice = (await get(JUP + '/price/v3?ids=' + SOL))[SOL].usdPrice); };
+async function countIt(id) {
+  if (id === SOL || CASH.has(id)) return null; /* that's the money itself */
+  const m = moneyIn(await get(DEX + id, 2), id); if (!m.curve) return m.sure ? m : null;
+  const there = (await rpc('getAccountInfo', [m.curve, { encoding: 'base64', commitment: 'confirmed' }], 3))?.value, c = there ? curveSol(there.data?.[0]) : 0; /* once a coin's left its curve, the curve's gone */
+  return c === null ? null : { sol: m.sol + c, usd: m.usd };
+}
+function inside(id) {
+  if (book?.coins[id] && Date.now() - readAt < 200000) return Promise.resolve(worth(id)); /* it's on the board, and we've just read it */
+  const had = counted.get(id); if (had && Date.now() - had.t < 120000) return had.v;
+  const v = Promise.all([countIt(id), solNow()]).then(([m, s]) => (m ? m.sol * s + m.usd : NaN)).catch(() => NaN); counted.set(id, { t: Date.now(), v }); v.then((n) => { if (!Number.isFinite(n)) counted.delete(id); }); return v;
+}
+/* a lot of them, eight at a time */
+async function insides(ids) { const out = {}; for (let i = 0; i < ids.length; i += 8) await Promise.all(ids.slice(i, i + 8).map(async (id) => { out[id] = await inside(id); })); return out; }
 /* what somebody holding this many dollars of it, on paper, would get for it this second */
 async function selling(f, dollars) {
   const amount = Math.floor((dollars / f.price) * 10 ** f.decimals); if (!(amount > 0) || !Number.isSafeInteger(amount)) return null;
@@ -44,17 +60,19 @@ async function look(text, move = true) {
   const mine = ++asked, still = () => mine === asked; open(el('p', { style: 'margin:0' }, say('looking'))); if (move) box.scrollIntoView({ block: 'start' });
   try {
     if (isKey(text)) {
-      const found = (await coins([text])).find((t) => t.id === text); if (!still()) return;
-      if (found) { history.replaceState(null, '', '#' + text); return coin(clean(facts(found)), still); }
+      const money = inside(text), found = (await coins([text])).find((t) => t.id === text); if (!still()) return;
+      if (found) { history.replaceState(null, '', '#' + text); const n = await money; return still() && coin(clean(facts(found, n)), still); }
       if (location.hash) history.replaceState(null, '', location.pathname); return wallet(text, still);
     }
     const list = await get(JUP + '/tokens/v2/search?query=' + encodeURIComponent(text)); if (!still()) return;
     if (!list.length) return failed(say('nobody'));
-    if (location.hash) history.replaceState(null, '', location.pathname); return which(text, list.map(facts));
+    if (location.hash) history.replaceState(null, '', location.pathname); return await which(list.map((t) => facts(t)), still);
   } catch { if (still()) failed(say('slow')); }
 }
-function which(text, list) {
-  const by = list.filter((f) => clean(f) === f).sort((a, b) => (b.inside || 0) - (a.inside || 0)), top = by.filter((f, i) => i === 0 || f.checked || f.inside > Math.max(1000, by[0].inside * 0.002)).slice(0, 5); if (!top.length) return failed(say('nobody'));
+/* the likeliest eight by jupiter's guess, then in order of what's really in them */
+async function which(list, still) {
+  const some = list.filter((f) => clean(f) === f).sort((a, b) => b.guess - a.guess).slice(0, 8), n = await insides(some.map((f) => f.id)); if (!still()) return;
+  const by = some.map((f) => ({ ...f, inside: n[f.id] })).sort((a, b) => (b.inside || 0) - (a.inside || 0)), top = by.filter((f, i) => i === 0 || f.checked || f.inside > Math.max(1000, by[0].inside * 0.002)).slice(0, 5); if (!top.length) return failed(say('nobody'));
   open(el('h2', {}, say(top.length === 1 ? 'this_one' : 'which')), el('p', { class: 'soft', style: 'margin-bottom:20px' }, say(top.length === 1 ? 'this_one_note' : 'which_note')),
     el('div', { class: 'pick' }, top.map((f) => el('button', { type: 'button', on: () => look(f.id) }, icon(f.icon, 44), el('span', {}, el('b', {}, f.name + ' · ' + f.symbol), ends(f.id) + (f.checked ? ' · ' + say('verified') : '')), el('span', { class: 'has' }, say('has', { money: money(f.inside) }))))));
 }
@@ -179,7 +197,7 @@ function drawMine() {
     const f = newest.get(m.id), d = since(m, f), name = m.wallet ? say('a_wallet', { name: ends(m.id) }) : RUDE.test(m.symbol) ? ends(m.id) : m.symbol, sub = (text, how) => el('span', { class: 'then' + (how ? ' ' + how : '') }, text);
     return el('tr', {}, el('td', {}, el('button', { type: 'button', on: () => look(m.id) }, icon(f?.icon, 30), el('span', {}, name))),
       el('td', { class: 'n', 'data-t': say(m.wallet ? 'paper' : 'price') }, f ? (m.wallet ? money(f.price) : price(f.price)) : '…', sub(f ? '\u200e' + change(d.price) : '', d.price > 0 ? 'in' : d.price < 0 ? 'out' : '')),
-      el('td', { class: 'n' + (m.wallet ? ' none' : ''), 'data-t': say('inside') }, m.wallet ? '' : f ? brief(f.inside) : '…', !m.wallet && sub(say('was', { x: brief(m.inside) }), d.inside < -20 ? 'warn' : '')),
+      el('td', { class: 'n' + (m.wallet ? ' none' : ''), 'data-t': say('inside') }, m.wallet ? '' : f ? brief(f.inside) : '…', !m.wallet && sub(say('was', { x: brief(insideThen(m)) }), d.inside < -20 ? 'warn' : '')),
       el('td', { class: 'n' + (m.wallet ? ' none' : ''), 'data-t': say('nobots') }, m.wallet ? '' : f ? (f.traded >= 100 ? percent(f.realShare) : '—') : '…', sub(m.wallet || m.realShare === null ? '' : say('was', { x: percent(m.realShare) }))),
       el('td', { title: new Date(m.at * 1000).toLocaleString(LANG) }, ago(m.at)),
       el('td', {}, el('button', { type: 'button', class: 'drop', 'aria-label': say('off', { name }), title: say('off', { name }), on: () => off(m.id) }, '×')));
@@ -187,7 +205,7 @@ function drawMine() {
 }
 async function watch() {
   if (!mine.length) return; const ids = mine.filter((m) => !m.wallet).map((m) => m.id);
-  if (ids.length) try { for (const f of (await coins(ids)).map(facts)) newest.set(f.id, f); } catch { /* the next minute will do */ } drawMine();
+  if (ids.length) try { const list = await coins(ids), n = await insides(list.map((t) => t.id)); for (const t of list) newest.set(t.id, facts(t, n[t.id])); } catch { /* the next minute will do */ } drawMine();
   for (const m of mine.filter((m) => m.wallet).slice(0, 5)) { try { newest.set(m.id, { price: await paperOf(m.id) }); drawMine(); } catch { /* same */ } }
 }
 $('#carry').addEventListener('click', async (e) => { const link = location.origin + location.pathname + '#list=' + pack(mine), b = e.currentTarget; try { await navigator.clipboard.writeText(link); b.textContent = say('carried'); } catch { b.textContent = link; } });
@@ -198,7 +216,7 @@ $('#ask').addEventListener('submit', (e) => { e.preventDefault(); look(q.value);
 for (const b of document.querySelectorAll('[data-look]')) b.addEventListener('click', () => look(b.dataset.look));
 
 /* our own pool, trade by trade */
-const seen = new Map(); let solPrice = 0;
+const seen = new Map();
 const clock = new Intl.RelativeTimeFormat(LANG === 'fil' ? ['fil', 'en'] : LANG, { style: 'short', numeric: 'always' });
 const justNow = new Intl.RelativeTimeFormat(LANG === 'fil' ? ['fil', 'en'] : LANG, { numeric: 'auto' }).format(0, 'second');
 const ago = (t) => { const s = Math.max(0, Math.round(Date.now() / 1000 - t)); return s < 3 ? justNow : s < 60 ? clock.format(-s, 'second') : s < 3600 ? clock.format(-Math.round(s / 60), 'minute') : s < 86400 ? clock.format(-Math.round(s / 3600), 'hour') : clock.format(-Math.round(s / 86400), 'day'); };
@@ -214,34 +232,54 @@ async function tape() {
 }
 
 /* the big board, and the four numbers over our own tape */
-let list = [], names = [], by = 'inside', every = false, us = null; const FEW = 15;
+let list = [], names = [], by = 'inside', every = false, us = null, book = null; const FEW = 15;
 /* the same coins, drawn to scale */
 const square = (size, part) => { const i = el('i'); i.style.width = i.style.height = Math.max(1, size * Math.sqrt(part)) + 'px'; return i; };
 function drawScale() {
-  const rows = [...list].filter((f) => f.cap > 0 && f.inside >= 0).sort((a, b) => b.cap - a.cap), pic = $('#scale .quilt'), W = pic.clientWidth; if (!rows.length || !W) return;
+  const rows = [...list].filter((f) => f.cap > 0).sort((a, b) => b.cap - a.cap), pic = $('#scale .quilt'), W = pic.clientWidth; if (!rows.length || !W) return;
   const gap = 3, one = Math.sqrt((W * W * (W < 600 ? 1.2 : 0.46)) / rows.reduce((n, f) => n + f.cap, 0)), { at, tall } = quilt(rows.map((f) => Math.max(8, Math.sqrt(f.cap) * one) + gap), W + gap); pic.style.height = tall - gap + 'px';
   pic.replaceChildren(...rows.map((f, i) => {
     const s = at[i].s - gap, size = Math.min(24, Math.max(13, s * 0.12)), fits = s >= 50 || (s >= 40 && f.symbol.length * size * 0.62 < s - 12);
-    const b = el('button', { type: 'button', title: f.symbol + ' · ' + brief(f.cap) + ' / ' + brief(f.inside), 'aria-label': f.symbol + '. ' + say('paper') + ': ' + brief(f.cap) + '. ' + say('inside') + ': ' + brief(f.inside), on: () => look(f.id) }, square(s, f.inside / f.cap), fits && el('b', { dir: 'auto' }, f.symbol), fits && s >= 62 && el('span', {}, brief(f.cap)));
-    if (fits && s >= 110) { const g = s * Math.sqrt(f.inside / f.cap), room = g > size * 4, has = el('em', { class: room && 'on' }, brief(f.inside)); has.style.left = (room ? 0 : g) + size * 0.4 + 'px'; b.append(has); }
+    const b = el('button', { type: 'button', title: f.symbol + ' · ' + brief(f.cap) + ' / ' + brief(f.inside), 'aria-label': f.symbol + '. ' + say('paper') + ': ' + brief(f.cap) + '. ' + say('inside') + ': ' + brief(f.inside), on: () => look(f.id) }, f.inside >= 0 && square(s, f.inside / f.cap), fits && el('b', { dir: 'auto' }, f.symbol), fits && s >= 62 && el('span', {}, brief(f.cap)));
+    if (fits && s >= 110 && f.inside >= 0) { const g = s * Math.sqrt(f.inside / f.cap), room = g > size * 4, has = el('em', { class: room && 'on' }, brief(f.inside)); has.style.left = (room ? 0 : g) + size * 0.4 + 'px'; b.append(has); }
     Object.assign(b.style, { left: at[i].x + 'px', top: at[i].y + 'px', width: s + 'px', height: s + 'px', fontSize: size + 'px' }); return b;
   }));
-  const own = $('#scale .own'); own.hidden = !(us?.cap > 0); if (own.hidden) return; const s = Math.sqrt(us.cap) * one, box = el('span', { class: 'sq' }, square(s, us.inside / us.cap)); box.style.width = box.style.height = Math.max(3, s) + 'px';
+  const own = $('#scale .own'); own.hidden = !(us?.cap > 0); if (own.hidden) return; const s = Math.sqrt(us.cap) * one, box = el('span', { class: 'sq' }, us.inside >= 0 && square(s, us.inside / us.cap)); box.style.width = box.style.height = Math.max(3, s) + 'px';
   own.replaceChildren(box, el('span', {}, el('b', {}, say('scale_ours')), ' ', say('pool_note', { money: money(us.cap) }) + ' · ' + say('has', { money: money(us.inside) })));
 }
 function drawBoard() {
   const scale = by === 'scale'; $('#scale').hidden = !scale; $('#board').parentElement.hidden = scale; if (scale) drawScale();
-  const rows = [...list].sort((a, b) => (by === 'realShare' ? (b.traded >= 2000 ? b.realShare : -1) - (a.traded >= 2000 ? a.realShare : -1) : (b[by] || 0) - (a[by] || 0)));
+  const more = new Map(list.map((f) => [f.id, came(f.id, book, book?.day)])), rows = [...list].sort((a, b) => (by === 'came' ? (more.get(b.id) ?? -Infinity) - (more.get(a.id) ?? -Infinity) : by === 'realShare' ? (b.traded >= 2000 ? b.realShare : -1) - (a.traded >= 2000 ? a.realShare : -1) : (b[by] || 0) - (a[by] || 0)));
   $('#all').hidden = scale || every || rows.length <= FEW; $('#all').textContent = say('all', { n: rows.length });
-  $('#board tbody').replaceChildren(...(every ? rows : rows.slice(0, FEW)).map((f) => el('tr', {}, el('td', {}, el('button', { type: 'button', on: () => look(f.id) }, icon(f.icon, 30), el('span', {}, f.symbol))), el('td', { class: 'n' }, brief(f.cap)), el('td', { class: 'n' }, brief(f.inside)), el('td', { class: 'n' }, brief(f.traded)), el('td', { class: 'n' }, f.traded >= 2000 ? percent(f.realShare) : '—'))));
-  const sum = (k) => list.reduce((s, f) => s + (f[k] || 0), 0); $('#boardnote').textContent = say('total', { n: list.length, paper: money(sum('cap')), inside: money(sum('inside')), traded: money(sum('traded')), percent: percent(sum('real') / sum('traded')) });
+  $('#board tbody').replaceChildren(...(every ? rows : rows.slice(0, FEW)).map((f) => el('tr', {}, el('td', {}, el('button', { type: 'button', on: () => look(f.id) }, icon(f.icon, 30), el('span', {}, f.symbol))), el('td', { class: 'n' }, brief(f.cap)), el('td', { class: 'n' }, brief(f.inside), more.get(f.id) !== null && el('span', { class: 'then' + (more.get(f.id) > 0 ? ' in' : more.get(f.id) < 0 ? ' out' : '') }, '\u200e' + signed(more.get(f.id)))), el('td', { class: 'n' }, brief(f.traded)), el('td', { class: 'n' }, f.traded >= 2000 ? percent(f.realShare) : '—'))));
+  const sum = (k) => list.reduce((s, f) => s + (f[k] || 0), 0), flows = [...more.values()].filter((n) => n !== null), line = $('#boardnote'); $('[data-sort=came]').hidden = !flows.length; line.textContent = '';
+  if (!list.every((f) => Number.isFinite(f.inside))) return; /* a total that's missing something isn't a total */
+  line.append(say('total', { n: list.length, paper: money(sum('cap')), inside: money(sum('inside')), traded: money(sum('traded')), percent: percent(sum('real') / sum('traded')) }), flows.length === list.length ? gap + say('came_total', { change: signed(flows.reduce((n, x) => n + x, 0)) }) : '');
+}
+/* the money in the board's pools comes straight off the chain, ten accounts to a question. what it was a day ago comes from
+   pointcast, which writes it down once an hour (functions/api/floor-board.ts there) */
+let pools = [], version = '', raw = [], day = null, pumpPrice = 0, readAt = 0, dayAt = 0;
+async function readPools() {
+  const keys = pools.flatMap(accountsOf), held = {}, ten = Array.from({ length: Math.ceil(keys.length / 10) }, (_, i) => keys.slice(i * 10, i * 10 + 10));
+  await Promise.all(ten.map(async (k) => { try { (await rpc('getMultipleAccounts', [k, { encoding: 'base64', dataSlice: { offset: 64, length: 8 }, commitment: 'confirmed' }], 4)).value.forEach((a, i) => { held[k[i]] = a?.data?.[0] ? amountIn(a.data[0]) : 0; }); } catch { /* those coins keep what we knew */ } }));
+  const now = poolsOf(pools, held); if (Object.keys(now).length) { book = { ...book, coins: { ...book?.coins, ...now } }; readAt = Date.now(); }
+}
+const yesterday = async () => { try { day = (await get('https://pointcast.xyz/api/floor-board', 1)).day; dayAt = Date.now(); } catch { /* then we don't say */ } };
+const worth = (id) => worthOf(book?.coins[id], { sol: solPrice, pump: pumpPrice });
+function fill() { if (book) Object.assign(book, { sol: solPrice, pump: pumpPrice, pools: version, day }); list = raw.filter((t) => names.includes(t.id)).map((t) => facts(t, worth(t.id))); if (list.length) drawBoard(); }
+/* the four numbers over our own tape. the money in the pool comes a moment after the rest */
+function ourOwn(n) {
+  const t = raw.find((x) => x.id === OURS); if (!t) return; us = facts(t, Number.isFinite(n) ? n : us?.inside); if (by === 'scale' && list.length) drawScale();
+  const c = [price(us.price), money(us.inside), money(us.traded), count(us.holders)], sub = [say('price_note', { change: change(us.day) }), say('pool_note', { money: money(us.cap) }), say('day_note', { percent: percent(us.realShare) }), say('holding_note', { n: count(us.traders) })];
+  document.querySelectorAll('#now dd').forEach((dd, i) => dd.replaceChildren(c[i], el('span', { class: 'sub' }, sub[i])));
 }
 async function board() {
   try {
-    if (!names.length) names = (await get('/market/floor/board.json')).coins.map((c) => c.mint);
-    const all = (await coins([OURS, 'So11111111111111111111111111111111111111112', ...names])).map(facts), ours = all.find((f) => f.id === OURS), sol = all.find((f) => f.id.startsWith('So1111')); if (sol?.price) solPrice = sol.price; for (const f of all) known.set(f.id, f);
-    us = ours; list = all.filter((f) => names.includes(f.id)); if (list.length) drawBoard(); drawTape();
-    if (ours) { const c = [price(ours.price), money(ours.inside), money(ours.traded), count(ours.holders)], sub = [say('price_note', { change: change(ours.day) }), say('pool_note', { money: money(ours.cap) }), say('day_note', { percent: percent(ours.realShare) }), say('holding_note', { n: count(ours.traders) })]; document.querySelectorAll('#now dd').forEach((dd, i) => dd.replaceChildren(c[i], el('span', { class: 'sub' }, sub[i]))); }
+    if (!pools.length) { ({ coins: pools, pools: version } = await get('/market/floor/board.json')); names = pools.map((c) => c.mint); }
+    const asking = coins([OURS, SOL, PUMP, ...names]).then((r) => { solPrice = r.find((t) => t.id === SOL)?.usdPrice || solPrice; pumpPrice = r.find((t) => t.id === PUMP)?.usdPrice || pumpPrice; return r; }); solSoon = asking.catch(() => {});
+    const reading = Date.now() - readAt > 170000 ? readPools() : null, past = Date.now() - dayAt > 1200000 ? yesterday() : null, own = inside(OURS);
+    raw = await asking; for (const t of raw) known.set(t.id, facts(t)); ourOwn(); own.then(ourOwn);
+    if (reading && !readAt) await Promise.race([reading, wait(1500)]); fill(); drawTape(); reading?.then(fill); past?.then(fill);
   } catch { if (!list.length) $('#board tbody').replaceChildren(el('tr', {}, el('td', { colspan: 5, class: 'soft' }, say('board_down')))); }
 }
 const arrange = (how) => { by = how; for (const x of document.querySelectorAll('[data-sort]')) x.setAttribute('aria-pressed', x.dataset.sort === how); if (list.length) drawBoard(); };

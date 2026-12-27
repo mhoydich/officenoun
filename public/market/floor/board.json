@@ -1,202 +1,56 @@
 {
- "about": "The biggest coins that started on pump.fun, by CoinGecko's list on December 26, 2026. In: a market cap over $1.5 million and at least $2,000 traded in a day. The page reads the live numbers itself. Ours isn't in here: it's nowhere near big enough.",
+ "about": "The biggest coins that started on pump.fun, by CoinGecko's list on December 26, 2026. In: a market cap over $1.5 million and at least $2,000 traded in a day. The page reads the live numbers itself. Ours isn't in here: it's nowhere near big enough. Under each coin are the accounts on Solana that hold the SOL (sol) and the dollars (usd) in its pools, found by scripts/board-pools.mjs.",
  "made": "2026-12-26",
+ "pools": "2026-12-27",
  "coins": [
-  {
-   "mint": "61V8vBaqAGMpgDQi4JcAwo1dmBGHsyhzodcPqnEVpump",
-   "symbol": "arc"
-  },
-  {
-   "mint": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
-   "symbol": "Fartcoin"
-  },
-  {
-   "mint": "Ce2gx9KGXJ6C9Mp5b5x1sn9Mg87JwEbrQby4Zqo3pump",
-   "symbol": "neet"
-  },
-  {
-   "mint": "FeR8VBqNRSUD5NtXAj2n3j1dAHkZHfyDktKuLXD4pump",
-   "symbol": "jellyjelly"
-  },
-  {
-   "mint": "Dfh5DzRgSvvCFDoYc2ciTkMrbDfRKybA4SoFbPmApump",
-   "symbol": "pippin"
-  },
-  {
-   "mint": "8x5VqbHA8D7NkD52uNuS5nnt3PwA8pLD34ymskeSo2Wn",
-   "symbol": "ZEREBRO"
-  },
-  {
-   "mint": "CzLSujWBLFsSjncfkh59rUFqvafWcY5tzedWJSuypump",
-   "symbol": "GOAT"
-  },
-  {
-   "mint": "5UUH9RTDiSpq6HKS6bp4NdU9PNJpXRXuiw6ShBTBhgH2",
-   "symbol": "TROLL"
-  },
-  {
-   "mint": "9PR7nCP9DpcUotnDPVLUBUZKu5WAYkwrCUx9wDnSpump",
-   "symbol": "Ban"
-  },
-  {
-   "mint": "HNg5PYJmtqcmzXrv6S9zP1CDKk5BgDuyFBxbvNApump",
-   "symbol": "ALCH"
-  },
-  {
-   "mint": "ED5nyyWEzpPPiWimP8vYm7sD7TD3LAt3Q3gRTWHzPJBY",
-   "symbol": "MOODENG"
-  },
-  {
-   "mint": "Hh3oTaqDCKKfdBgsQEvxp9sUwyNf8x9qmKqEMLBWpump",
-   "symbol": "HODL"
-  },
-  {
-   "mint": "9cRCn9rGT8V2imeM2BaKs13yhMEais3ruM3rPvTGpump",
-   "symbol": "ANSEM"
-  },
-  {
-   "mint": "4CxjZyMNoF1p6eXHXHv1TWpS2X47CuUmLwtGe18spump",
-   "symbol": "mihao"
-  },
-  {
-   "mint": "6AJcP7wuLwmRYLBNbi825wgguaPsWzPBEHcHndpRpump",
-   "symbol": "VINE"
-  },
-  {
-   "mint": "KENJSUYLASHUMfHyy5o4Hp2FdNqZg1AsUPhfH2kYvEP",
-   "symbol": "GRIFFAIN"
-  },
-  {
-   "mint": "74SBV4zDXxTRgv1pEMoECskKBkZHc2yGPnc7GYVepump",
-   "symbol": "swarms"
-  },
-  {
-   "mint": "GJAFwWjJ3vnTsrQVabjBVK2TYB1YtRCQXRDfDgUnpump",
-   "symbol": "ACT"
-  },
-  {
-   "mint": "A8C3xuqscfmyLrte3VmTqrAq8kgMASius9AFNANwpump",
-   "symbol": "FWOG"
-  },
-  {
-   "mint": "Df6yfrKC8kZE3KNkrHERKzAetSxbrWeniQfyJY4Jpump",
-   "symbol": "CHILLGUY"
-  },
-  {
-   "mint": "DKu9kykSfbN5LBfFXtNNDPaX35o4Fv6vJ9FKk7pZpump",
-   "symbol": "AVA"
-  },
-  {
-   "mint": "Cm6fNnMk7NfzStP9CZpsQA2v3jjzbcYGAxdJySmHpump",
-   "symbol": "Buttcoin"
-  },
-  {
-   "mint": "5yC9BM8KUsJTPbWPLfA2N8qH1s9V8DQ3Vcw1G6Jdpump",
-   "symbol": "AgenC"
-  },
-  {
-   "mint": "Hg5Ja55T5wESq4vyFoiVCMeHXtGyVA69X2UHq8hgpump",
-   "symbol": "baton"
-  },
-  {
-   "mint": "eL5fUxj2J4CiQsmW85k5FG9DvuQjjUoBHoQBi2Kpump",
-   "symbol": "UFD"
-  },
-  {
-   "mint": "DtR4D9FtVoTX2569gaL837ZgrB6wNjj6tkmnX9Rdk9B2",
-   "symbol": "aura"
-  },
-  {
-   "mint": "HgBRWfYxEfvPhtqkaeymCQtHCrKE46qQ43pKe8HCpump",
-   "symbol": "Bert"
-  },
-  {
-   "mint": "CniPCE4b3s8gSUPhUiyMjXnytrEqUrMfSsnbBjLCpump",
-   "symbol": "pwease"
-  },
-  {
-   "mint": "AyrQpt5xsVYiN4BqgZdd2tZJAWswT9yLUZmP1jKqpump",
-   "symbol": "jobcoin"
-  },
-  {
-   "mint": "GHichsGq8aPnqJyz6Jp1ASTK4PNLpB5KrD6XrfDjpump",
-   "symbol": "$1"
-  },
-  {
-   "mint": "Eg2ymQ2aQqjMcibnmTt8erC6Tvk9PVpJZCxvVPJz2agu",
-   "symbol": "PUMPCADE"
-  },
-  {
-   "mint": "J8PSdNP3QewKq2Z1JJJFDMaqF7KcaiJhR7gbr5KZpump",
-   "symbol": "TripleT"
-  },
-  {
-   "mint": "y1AZt42vceCmStjW4zetK3VoNarC1VxJ5iDjpiupump",
-   "symbol": "FARTBOY"
-  },
-  {
-   "mint": "zGh48JtNHVBb5evgoZLXwgPD2Qu4MhkWdJLGDAupump",
-   "symbol": "retire"
-  },
-  {
-   "mint": "GMzuntWYJLpNuCizrSR7ZXggiMdDzTNiEmSNHHunpump",
-   "symbol": "dreams"
-  },
-  {
-   "mint": "3B1ijcocM5EDga6XxQ7JLW7weocQPWWjuhBYG8Vepump",
-   "symbol": "BP"
-  },
-  {
-   "mint": "69LjZUUzxj3Cb3Fxeo1X4QpYEQTboApkhXTysPpbpump",
-   "symbol": "CODEC"
-  },
-  {
-   "mint": "4nV5gNwwP68zUDat26ySChREqVaQaLudfJBkSgEzpump",
-   "symbol": "BOBO"
-  },
-  {
-   "mint": "6NwarBvDkXhByqVp2Qkq5i9XbtA2B3Bwe8SWGu9vpump",
-   "symbol": "Cupsey"
-  },
-  {
-   "mint": "DtcicPCKTKeAh7TDEzTym3hXeoHAoMiBdYJhMYxZpump",
-   "symbol": "CBUCKS"
-  },
-  {
-   "mint": "DQnkBM4eYYMnVE8Qy2K3BB7uts1fh2EwBVktEz6jpump",
-   "symbol": "DJI6930"
-  },
-  {
-   "mint": "6nR8wBnfsmXfcdDr1hovJKjvFQxNSidN6XFyfAFZpump",
-   "symbol": "Clash"
-  },
-  {
-   "mint": "BCdwQBAn8dYB5YjTsoB6TdHAWokxv28k2oZUodERpump",
-   "symbol": "MANIFEST"
-  },
-  {
-   "mint": "739dnZEG4yaBWFsY8L8ZwrfhGG6dhtCSercW8Umspump",
-   "symbol": "CLAW"
-  },
-  {
-   "mint": "4ikwYoNvoGEwtMbziUyYBTz1zRM6nmxspsfw9G7Bpump",
-   "symbol": "crypto"
-  },
-  {
-   "mint": "CRAMvzDsSpXYsFpcoDr6vFLJMBeftez1E7277xwPpump",
-   "symbol": "PEPECAT"
-  },
-  {
-   "mint": "Gqdw9DgDQuPekAwcvLvK7wgLGohGQntP45nVeAsZpump",
-   "symbol": "BLACKCOIN"
-  },
-  {
-   "mint": "3wtGGWZ8wLWW6BqtC5rxmkHdqvM62atUcGTH4cw3pump",
-   "symbol": "ALPHA"
-  },
-  {
-   "mint": "Fh7mLxtPAysdvHcMcJ37A3vc6WvBVh7JVDwxmwk6pump",
-   "symbol": "GBACK"
-  }
+  {"mint":"61V8vBaqAGMpgDQi4JcAwo1dmBGHsyhzodcPqnEVpump","symbol":"arc","sol":["BExeHoT1gWqPJ1iyMYScL3Lz7awxrMz5QLQRCJPdMy37","CcwLMXxRLaaf1biHSaXCckQB85xyq3U7GRo3iiqCV74H"]},
+  {"mint":"9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump","symbol":"Fartcoin","sol":["F6iWqisguZYprVwp916BgGR7d5ahP6Ev5E213k8y3MEb","4tzhHXVURTptxtKy55xUXyYW13SY5q2dNxxC7ojx56FS","2z2dj8yyRmXP8bwP8LqmxeZGVtuAGv4g2wgzp2Rz1QmJ","5EfbkfLpaz9mHeTN6FnhtN8DTdMGZDRURYcsQ1f1Utg6"]},
+  {"mint":"Ce2gx9KGXJ6C9Mp5b5x1sn9Mg87JwEbrQby4Zqo3pump","symbol":"neet","sol":["AJTtu7ZW3sDiq627cBCkrA9JHxMzFaQZYtCoyZnsgWFB","E9M1m19phFTU1Uvi4RBBtv5nZDJyEYHdhWec5q74ZTeQ","HoAiKLm63QuGqE6pXVFsuF2rKXTKPrcsSgX3HCpuKNQb","FChwXStf18mSGXqEm9BPLtKBNSkKAo4hLAMbguupt2N1"],"usd":["7Wmv2icK1AcDaS8ee8AmHHn93UY15y6iWVx3MyPqv7rx","4D5HHwq9Ykwr7UWmqo2UmjqCstFA13qMjnNmb131ywD9","Hjqb8YLrS7hLC3Ct2PeHPomE1Zc9nqqbuGvxfA6tCfm5","DohLWVkBHX5SqVeAwusq1SaJnqRGiu9yAT3pdwa3J7pu","C4ZQBXArAfrRSVWdgEjtb8ja7oVxfVJ4vbTouhPMMsM3"]},
+  {"mint":"FeR8VBqNRSUD5NtXAj2n3j1dAHkZHfyDktKuLXD4pump","symbol":"jellyjelly","sol":["D1GHCUZCEjraHeGaooBYbvtBhe3t4186EUmKwMjoRWoe","88G2DvkPHz5FAtQsQXwY7vJTAFNZZPvnaNv7VU9B9vff"]},
+  {"mint":"Dfh5DzRgSvvCFDoYc2ciTkMrbDfRKybA4SoFbPmApump","symbol":"pippin","sol":["CLTdpsLAs7JTmN1r6AfVSjBTgqpJAtKEWvGbenYrxMYT","4Xoaf5Riq7z3Q7QnpFJsuthsWNAh2vgCAdADyQUA3GTY"]},
+  {"mint":"8x5VqbHA8D7NkD52uNuS5nnt3PwA8pLD34ymskeSo2Wn","symbol":"ZEREBRO","sol":["4KNAPXsCNtcUbLb2SQVWzUbx3aMgMenAUB2bqRrUiqqx"]},
+  {"mint":"CzLSujWBLFsSjncfkh59rUFqvafWcY5tzedWJSuypump","symbol":"GOAT","sol":["HQD2eNuCRbDCFfaPjFt6ZttM8EiD4BPg1MXy2ALVwobg","F4J8oNpnqi6ij8PSym1koEVtRo6pSMo7GHy3tUrfrbPF"]},
+  {"mint":"5UUH9RTDiSpq6HKS6bp4NdU9PNJpXRXuiw6ShBTBhgH2","symbol":"TROLL","sol":["657gpdF5TtxfXaW88MwuideK2pWhwRyoiVNnLDzS5q2K","Psui6AUiwCfoydurtqTBJ9ps3djQmSLZyuuGPQ3a8Zj","7f4HcvhkSAcXmjq3tLZXe4f6VucbAwp79BKEbRzfMEMz"]},
+  {"mint":"9PR7nCP9DpcUotnDPVLUBUZKu5WAYkwrCUx9wDnSpump","symbol":"Ban","sol":["HPVJa5F22wyfN6h8GAjbPVnMZDEYX3k8Ej5HZHwRXLts"]},
+  {"mint":"HNg5PYJmtqcmzXrv6S9zP1CDKk5BgDuyFBxbvNApump","symbol":"ALCH","sol":["42gfuxoeZmVn5tALauMz1prNik9ZsEzUGJ2sPTN7LQHd","BZM4B8x2Yup4WVHiSx1q9EBJiFbNWcXuFnxboQ2Sdsnu"]},
+  {"mint":"ED5nyyWEzpPPiWimP8vYm7sD7TD3LAt3Q3gRTWHzPJBY","symbol":"MOODENG","sol":["BqK3MWZbv3DgcsKZBZR1KWVbhKGf2Y5uMdjvqWu4So74"]},
+  {"mint":"Hh3oTaqDCKKfdBgsQEvxp9sUwyNf8x9qmKqEMLBWpump","symbol":"HODL","sol":["98DKmwQMGGUdXRHjQExpuEWCtXonwDX6aRupvmSmCdcW","145UzsjKb7wRM8RKULzPDL16S6BFkd5DfK6v8T3BzuAN"]},
+  {"mint":"9cRCn9rGT8V2imeM2BaKs13yhMEais3ruM3rPvTGpump","symbol":"ANSEM","sol":["DaXhQ3pfN3J5dQnXxVU8YqW9bwA3RUVxXvq2iBjTDVt4","BprsHVMgdCPP1s8KkwUCx9tkszrHmAEMdJFkynP3NW7N","EBB45pwd8Znsq6pmT8Td6X3dPyvrZ6YfmimEv4CAcQFk"]},
+  {"mint":"4CxjZyMNoF1p6eXHXHv1TWpS2X47CuUmLwtGe18spump","symbol":"mihao","sol":["A3yPPf4yeUejnTAmRVP3uFTTE89mLd15qvJYvp27e2Aq","3Ta43fJPUkNRsMK1Hing38YsjqT5GandJgAHwkQ4eRs9","2pb1Npr6Rc9usKeeioBfXuzioWaETU4YXoagn3hWKB2w","CXFj88tApWNoTJiqiRckWxBSSKmSkiS8yzWGTpucfDQR"]},
+  {"mint":"6AJcP7wuLwmRYLBNbi825wgguaPsWzPBEHcHndpRpump","symbol":"VINE","sol":["QcN96fjobzhR2PdBNbUKZX4e9DDk6g8KgYYbYRACP99"]},
+  {"mint":"KENJSUYLASHUMfHyy5o4Hp2FdNqZg1AsUPhfH2kYvEP","symbol":"GRIFFAIN","sol":["6KYMpvbU2D1wJS5EwQMC818aRJWP3nAZfbwspw16oWUY"]},
+  {"mint":"74SBV4zDXxTRgv1pEMoECskKBkZHc2yGPnc7GYVepump","symbol":"swarms","sol":["FHxMQnU7Ymss9FiUixVqY8bKkjLKFcoz3AZBTTpju2vL"]},
+  {"mint":"GJAFwWjJ3vnTsrQVabjBVK2TYB1YtRCQXRDfDgUnpump","symbol":"ACT","sol":["EbD6DssjaFdV1NyJkNcfJy545g2ATbHKnG515FwC1X6Z"]},
+  {"mint":"A8C3xuqscfmyLrte3VmTqrAq8kgMASius9AFNANwpump","symbol":"FWOG","sol":["4U941P9qypjiVmnekg8XGrvzgzYECBd65wmAETLwDa6u","6jeh8k4c48Jztfv2PvLCZ3xuLGvsG6CQHig9Cw4oeNUh"]},
+  {"mint":"Df6yfrKC8kZE3KNkrHERKzAetSxbrWeniQfyJY4Jpump","symbol":"CHILLGUY","sol":["4uEW9EhHdDrdnvL5h8CPFB26iArwSyBeMxh59TV1uYka"]},
+  {"mint":"DKu9kykSfbN5LBfFXtNNDPaX35o4Fv6vJ9FKk7pZpump","symbol":"AVA","sol":["8hQ2jUwszWf8p99Sb9DF3VLXuYg8xfCtJCBigMP9wQDh"]},
+  {"mint":"Cm6fNnMk7NfzStP9CZpsQA2v3jjzbcYGAxdJySmHpump","symbol":"Buttcoin","sol":["6x9phiqV6MqQoRaoqKfTA6E8eWCqaRsoH9arq22KrstD","52afM2JXQugGdKw4QHZKi2Lto56MMxDZEbg35eTwzZTG"],"usd":["GbR4spykqXdXvLijoJnTmjpXDA3nzytbza4mcL5JvKxK"]},
+  {"mint":"5yC9BM8KUsJTPbWPLfA2N8qH1s9V8DQ3Vcw1G6Jdpump","symbol":"AgenC","sol":["CKNKdNtVjZSyvaeWCHXVGv7RdwCM7iinFkdEbfUjiXdt","HGv9iZ3aMSJyxidwMJYmrDGKyghMznz1y7bTpB9NFgCq","2FWJrEVUXD5dWvyCD4izZq5onU2xzKXqbcAC82VYnm3a","6BHzjej9boos8SSsW8XAd89zHh7yHCBiX5jQW19VqAg1","BDGuVDQsVeDvkgw3f67oddK4D9o2v28ERh4gpSKYebg4"]},
+  {"mint":"Hg5Ja55T5wESq4vyFoiVCMeHXtGyVA69X2UHq8hgpump","symbol":"baton","sol":["7LfDYHEzAiuvC9Go3bnaJvdzRirSji1TuqsQkjrK15VT","GY2qEWY8YvPK9gn8NwVbkoLy9yWYmbzjjmLf7P59moxk"],"pump":["7BzRkishU6Y7tRDM8Fk1upRDghD6nuZLAQ7JdKLGnCnv"]},
+  {"mint":"eL5fUxj2J4CiQsmW85k5FG9DvuQjjUoBHoQBi2Kpump","symbol":"UFD","sol":["A5mzsc1meZyCPRpHmRefyAAcYH1ExSMTZQBvDTEv9VU"]},
+  {"mint":"DtR4D9FtVoTX2569gaL837ZgrB6wNjj6tkmnX9Rdk9B2","symbol":"aura","sol":["9jbyBXHinaAah2SthksJTYGzTQNRLA7HdT2A7VMF91Wu"]},
+  {"mint":"HgBRWfYxEfvPhtqkaeymCQtHCrKE46qQ43pKe8HCpump","symbol":"Bert","sol":["J5TwrjF9iiT5255LoPhEd85jFi3aZnGj9AkCVbK7cx7V"],"usd":["3rYLTCadwUrZ9XfxujeX72Ufq2hYqSSCDcMqNRet4Ah7"]},
+  {"mint":"CniPCE4b3s8gSUPhUiyMjXnytrEqUrMfSsnbBjLCpump","symbol":"pwease","sol":["5yY5BGRgwa5rxvYPpMV9EkDpwp6w1vNNXUNzUCtMoFfR"]},
+  {"mint":"AyrQpt5xsVYiN4BqgZdd2tZJAWswT9yLUZmP1jKqpump","symbol":"jobcoin","sol":["AbDxK5JVcZKrhrsZVqpWhMk74kgQDBBksFMFW2RfVK1F","DDwszKEutHL1tpQijwQbSEAeUYwTYqjt2WzMuLeVsrc4"]},
+  {"mint":"GHichsGq8aPnqJyz6Jp1ASTK4PNLpB5KrD6XrfDjpump","symbol":"$1","sol":["GosSw8RSzry4CiXTcczYPrjuSfgH7eeKzVEzoYic4KJR","E9my5j5C5swb9hXv5qvEHm1aumipAdZYCtEvS8McAUZG"]},
+  {"mint":"Eg2ymQ2aQqjMcibnmTt8erC6Tvk9PVpJZCxvVPJz2agu","symbol":"PUMPCADE","sol":["6maXsGrAs7kKcugCAMoLYdB94vPkjfkSkTeWY9bgtkjz","88bvE2QAnuKNeBMod3hdu6BGNgUw5hHRgoPu27DtyJiC","8UdqhKnG9GVh3Fuoam3LN5yC7jZnfAUTUTrbve2Q3U1J","DuWSEL7V7AW93D362Sqv1AfX4VB3vxmG85gzfJ8rCowN","28CrnLjjFxiHxQjJP53VjkzCcanbrNpuxqxiGDBBsCaZ"],"usd":["5t2awFcU3TLB8hdfvgnEkkKLPWk61VPLJkajzMNSWmJc"]},
+  {"mint":"J8PSdNP3QewKq2Z1JJJFDMaqF7KcaiJhR7gbr5KZpump","symbol":"TripleT","sol":["2rDB8Srhx2DPCCAxgqkS13mu9FeamCuGWgua1KfwQLXX","4Twd1grMm4MtSr3MX1fCE9UiRXYWQ5J1ztxu1pwQJ6oX"]},
+  {"mint":"y1AZt42vceCmStjW4zetK3VoNarC1VxJ5iDjpiupump","symbol":"FARTBOY","sol":["48ZvQCvJ8n2AtXSXSBkndkKBADuf6NSWSa5Zuf6C8xUi"]},
+  {"mint":"zGh48JtNHVBb5evgoZLXwgPD2Qu4MhkWdJLGDAupump","symbol":"retire","sol":["EJnABEGAPzuBXLQADBCuvAkRMjciPS4YRt8VWV2hiCpJ"]},
+  {"mint":"GMzuntWYJLpNuCizrSR7ZXggiMdDzTNiEmSNHHunpump","symbol":"dreams","sol":["8PCVbLEyZEfks39pRjSYk3r4sCSjdweoVz6aQhnRpchq"]},
+  {"mint":"3B1ijcocM5EDga6XxQ7JLW7weocQPWWjuhBYG8Vepump","symbol":"BP","sol":["7hXnZKKXqPCyETsMqTuWkWBdYaAggT2Z5gXvku3KyzXe"]},
+  {"mint":"69LjZUUzxj3Cb3Fxeo1X4QpYEQTboApkhXTysPpbpump","symbol":"CODEC","sol":["FXYitx5X7CsRPs43wnfUyvx2E5hQJLcKBEnQZydQpTw7","Hp88RuYzuBYY4yMT8ho8PeXuD1pCiho2Ey4M91Dzo4XG"],"usd":["BacDpKT8rnfULZfTP3ygufbnZMxQLDzvEZ6uzutKMBsv"]},
+  {"mint":"4nV5gNwwP68zUDat26ySChREqVaQaLudfJBkSgEzpump","symbol":"BOBO","sol":["3FP3nT4jiPA6WqVS8KesUEGkj5dGHXZix5WWAeWz2y6u"]},
+  {"mint":"6NwarBvDkXhByqVp2Qkq5i9XbtA2B3Bwe8SWGu9vpump","symbol":"Cupsey","sol":["DHPDSRHt7FbbF8ejs12oepDUCb7czzPmMWGbwcJ9mXPW","VY9qr8aF9kH2kvxypNpw2DPJNHEpfppJKeS7Dw3XKGZ","AzVjTtBgsEiJmSTeUPG3KknZPzNrwaQQxgFbBiRRpjFW","DAZJRc27vTfQTZbJak2SBkMBRFPdzYXHFppKmCcRKsBG"]},
+  {"mint":"DtcicPCKTKeAh7TDEzTym3hXeoHAoMiBdYJhMYxZpump","symbol":"CBUCKS","usd":["Ed9hPFm7oN8ZbTnZsZHiKmQwqj7ZAcxjyDhB2RY6UyTP"]},
+  {"mint":"DQnkBM4eYYMnVE8Qy2K3BB7uts1fh2EwBVktEz6jpump","symbol":"DJI6930","sol":["J4kBWgA8P46zx19MUYsB3wUSxjfeT4GSq4wtY9S44kBu"]},
+  {"mint":"6nR8wBnfsmXfcdDr1hovJKjvFQxNSidN6XFyfAFZpump","symbol":"Clash","sol":["2F6drSp3nYni2iW1Cpqr4h1ijiR9ibknimg6HPmzifvw"]},
+  {"mint":"BCdwQBAn8dYB5YjTsoB6TdHAWokxv28k2oZUodERpump","symbol":"MANIFEST","sol":["8F6C2E3x33osFzUrvqr98g8R2PhHqqtR1uc4Cx72bqoE","9o72fpjQQGPEmPTituaWAD3et1Xbki2gparnm5DE7zLy"]},
+  {"mint":"739dnZEG4yaBWFsY8L8ZwrfhGG6dhtCSercW8Umspump","symbol":"CLAW","sol":["4RFLzJqk5SxWcTHZ4CR6EEHNVH9QxqYmaZXNqXrEczMd"]},
+  {"mint":"4ikwYoNvoGEwtMbziUyYBTz1zRM6nmxspsfw9G7Bpump","symbol":"crypto","sol":["4jbZnGjNdDxL8gFqBUZoJmgnu1a35QKhikUi77ypJRzB"]},
+  {"mint":"CRAMvzDsSpXYsFpcoDr6vFLJMBeftez1E7277xwPpump","symbol":"PEPECAT","sol":["EmbER2uJMVGf3whEg2tqu9y6tuk1PWyQjPcPuNvZZ7BB"]},
+  {"mint":"Gqdw9DgDQuPekAwcvLvK7wgLGohGQntP45nVeAsZpump","symbol":"BLACKCOIN","sol":["9kJcoeRpVGEFPH1YQv2efgiDf5KoV5zSenhz1x1s2J1q"]},
+  {"mint":"3wtGGWZ8wLWW6BqtC5rxmkHdqvM62atUcGTH4cw3pump","symbol":"ALPHA","sol":["56V7hgV6UVfFBVzYvmyzeyoa9fPLdx5LDAjsDuQXp8Zj"]},
+  {"mint":"Fh7mLxtPAysdvHcMcJ37A3vc6WvBVh7JVDwxmwk6pump","symbol":"GBACK","sol":["8fenyZanL9ym6gXqsi6kmrT7gUq8HRcmXY4D15S9VmDb"]}
  ]
 }
