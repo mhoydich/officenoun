@@ -38,7 +38,7 @@ Cutting something is a normal result. Fewer and better is fine.
 - Pages that work but were never looked at on a phone.
 - A coin whose idea took three steps to explain. Whoever is passing by gives it one.
 - Pretend money next to real money. On the trading floor everything is real or it isn't there.
-- "$33M in them", on the first version of the big board. It came from one website that also counts coins as money, and it was up for five hours before anybody checked it against the chain. It was $20M.
+- "$33M in them", on the first version of the big board. It came from one website that also counts coins as money, and it was up for nearly five hours before anybody checked it against the chain. It was $20M.
 
 ## Where to start instead of a blank page
 
