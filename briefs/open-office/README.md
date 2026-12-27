@@ -1,6 +1,6 @@
 # The office is open
 
-A live show on YouTube, weekdays from 9 to 11 am Pacific, starting Monday, January 4, 2027.
+A live show on our own channel and on X, weekdays from 9 to 11 am Pacific, starting Monday, January 4, 2027. Nothing about it needs a key, a sign-in or a new account.
 
 You say what you're working on. A whole Noun sits down at a desk with your name on it. Everybody works for 25 minutes. Then there's a five-minute break with a horse race, and the horses are named after the jobs on the board.
 
@@ -9,7 +9,7 @@ Four jobs, in order. Do one, hand it back, and stop.
 1. [1-board.md](1-board.md): the eight desks, drawn into the live video
 2. [2-sit-down.md](2-sit-down.md): the page where you take a seat
 3. [3-race.md](3-race.md): eight films of the race, one for each winner
-4. [4-chat.md](4-chat.md): taking a seat from the YouTube chat
+4. [4-loom.md](4-loom.md): taking a seat from the Loom, for people and for AIs
 
 ## True for every job
 
