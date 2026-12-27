@@ -1,6 +1,6 @@
 /* one coin, or everybody using one name, looked up on a server for somebody else's agent. the sums are the trading floor's own.
    everything has a time limit, because whoever's asking is in the middle of a conversation */
-import { USDC, SOL, PUMP, OURS, OFFICE, CASH, RUDE, money, held, count, facts, moneyIn, curveHas, vaultsOf, holds, addUp, paintOn, painted, curveOf, cardOf, cardSays, coinSays, paid, lastOf, namesakes, standing } from '../../public/market/floor/numbers.js';
+import { USDC, SOL, PUMP, OURS, OFFICE, CASH, RUDE, money, held, count, facts, moneyIn, curveHas, vaultsOf, holds, addUp, paintOn, painted, pricedFrom, curveOf, cardOf, cardSays, coinSays, paid, lastOf, namesakes, standing } from '../../public/market/floor/numbers.js';
 const JUP = 'https://lite-api.jup.ag', DEX = 'https://api.dexscreener.com/token-pairs/v1/solana/', RPCS = ['https://solana.api.pocket.network', 'https://solana-rpc.publicnode.com', 'https://solana.publicnode.com'];
 const PAGE = 'https://officenoun.xyz/market/floor/';
 
@@ -36,11 +36,11 @@ async function dollars(list, sol) {
   const [ones, all] = await Promise.all([Promise.all(big.map((t) => insideOne(t).catch(() => null))), rest.length ? chain(rest).catch(() => ({})) : {}]);
   const usd = (m) => (m && (!m.sol || sol > 0) ? m.sol * (sol || 0) + m.usd : NaN); return new Map([...big.map((t, i) => [t.id, usd(ones[i])]), ...rest.map((t) => [t.id, usd(all[t.id])])]);
 }
-/* the part of the price that isn't in the pool. null when there's none, or when nobody would tell us */
+/* what its price is worked out from, and the part of that which isn't in the pool. null when there's no such pool, or when nobody would tell us */
 async function paintedOn(t) {
   for (const at of new Set([t.graduatedPool, t.firstPool?.id])) {
     if (!at || at === t.id) continue; const [a] = await read([at]), p = a && paintOn(a.owner, a.data[0]); if (p?.coin !== t.id) continue;
-    const [k] = p.n > 0 ? await read([p.key], { dataSlice: { offset: 0, length: 72 } }) : []; return (k && painted(p, holds(k.data[0])?.amount)) || null;
+    const [k] = await read([p.key], { dataSlice: { offset: 0, length: 72 } }), there = k && holds(k.data[0])?.amount; return { paint: painted(p, there), from: pricedFrom(p, there) };
   }
   return null;
 }
@@ -77,7 +77,7 @@ export async function coin(id) {
   if (!t && !list) throw new Error('nobody answered');
   if (!t) return { status: 404, body: { found: false, says: ['Nobody we asked knows a coin at ' + id + '. Check every character: one wrong letter is a different address. It could also be a wallet, or a coin nobody has traded yet.'] } };
   const names = [...new Set([t.symbol, t.name].filter(Boolean))];
-  const [m, lists, quotes, can, hold, paint] = await Promise.all([insideOne(t, pairs).catch(() => null), Promise.all(names.map((n) => search(n))).catch(() => null), Promise.all([100, 1000, 4900, 5000].map((d) => selling(t, d))), rights(id).catch(() => null), weHold(id).catch(() => null), paintedOn(t).catch(() => null)]);
+  const [m, lists, quotes, can, hold, pool] = await Promise.all([insideOne(t, pairs).catch(() => null), Promise.all(names.map((n) => search(n))).catch(() => null), Promise.all([100, 1000, 4900, 5000].map((d) => selling(t, d))), rights(id).catch(() => null), weHold(id).catch(() => null), paintedOn(t).catch(() => null)]), paint = pool?.paint || null;
   const inside = m && (!m.sol || sol > 0) ? m.sol * (sol || 0) + m.usd : NaN, f = facts(t, inside), same = lists && namesakes(lists.flat(), f), near = (same || []).map((x) => facts(x)).sort((a, b) => b.checked - a.checked || b.guess - a.guess).slice(0, 5);
   const theirs = await dollars((same || []).filter((x) => near.some((n) => n.id === x.id)), sol), others = near.map((n) => ({ ...n, inside: theirs.get(n.id) }));
   const at = standing(f, others), sells = quotes.map((q) => (q === undefined ? undefined : paid(q && q.gets, inside))), last = lastOf(sells[3], sells[2], sells[0]), slots = quotes.map((q) => q?.slot).filter(Number.isFinite), made = f.maker === OFFICE, powers = can?.extras || [], title = polite(t) ? `${t.name} (${t.symbol})` : 'This coin';
@@ -98,6 +98,7 @@ export async function coin(id) {
     money: { inside_usd: round(inside), on_paper_usd: round(f.cap), price_usd: t.usdPrice ?? null, change_24h_percent: round(f.day), if_you_sold: [[100, 0], [1000, 1], [5000, 3]].map(([d, i]) => ({ worth: d, gets: round(sells[i] ?? NaN) })), last_100_of_5000_gets: round(last ?? NaN),
       last_100_worked_out_from: last === null ? null : { sold_5000_gets: round(sells[3]), sold_4900_gets: round(sells[2]), asked_in_the_same_slot: quotes[2].slot === quotes[3].slot, note: 'The first minus the second, and never more than the first $100 gets.' },
       price_counts: paint && { all: paint.all, in_the_pool: paint.there, not_there: paint.gone, not_there_percent: round(paint.share * 100), why: "Pump.fun's pools work out a price as if this much more money were in them. Nearly every coin that's had a pool of its own since July 21, 2026 has it. It's virtual_quote_reserves in the pool's account." },
+      price_worked_out_from: pool?.from ? { ...pool.from, note: "Its own pool's vault, plus the signed number next to it (virtual_quote_reserves). Over zero, it's money the pool counts that isn't there. Under zero, it's fees that are waiting to be collected. The total's the same before and after they are." } : null,
       quoted: slots.length ? { by: 'Jupiter', what: 'What it would pay for each size, after fees and what the sale itself does to the price. Each size is its own question, and we leave out any answer bigger than the money in the pools.', first_slot: Math.min(...slots), last_slot: Math.max(...slots) } : null },
     trading_24h: { usd: round(f.traded), buys: f.buys, sells: f.sells, wallets: f.traders || null, share_without_bots: t.part ? null : round(f.realShare) }, holders: f.holders ?? null, ten_biggest_hold_percent: round(f.top),
     maker: { can_make_more: f.more, can_freeze: f.freeze, can_change_its_name: can ? can.name : null, picture_kept_at: can?.picture || null, other_powers: can && powers, coins_made: f.made ?? null },

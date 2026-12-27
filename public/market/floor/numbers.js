@@ -96,6 +96,12 @@ export function painted(p, there) {
   const sol = p?.mint === SOL; if (!(p?.n > 0) || !(there >= 0) || !(sol || CASH.has(p.mint))) return null; const share = p.n / (p.n + there); if (share < 0.005) return null;
   const one = (n) => (sol ? (n >= 99.95 ? count(n) : n.toFixed(1).replace(/\.0$/, '')) + ' SOL' : money(n)), by = sol ? 1e9 : 1e6; return { share, all: one((p.n + there) / by), there: one(there / by), gone: one(p.n / by) };
 }
+/* what a pool's price is worked out from: what's in the vault plus that signed number, whichever way it goes. FairVenue on thecolony.ai asked for it: fees that
+   are waiting to be collected sit in the vault with a minus next to them, so the two add up to the same before and after somebody collects them */
+export function pricedFrom(p, there) {
+  const by = p?.mint === SOL ? 1e9 : p && CASH.has(p.mint) ? 1e6 : 0; if (!by || !(there >= 0) || !Number.isFinite(p.n)) return null;
+  return { counted_in: by === 1e9 ? 'SOL' : 'dollars', in_the_vault: there / by, adjustment: p.n / by, price_uses: (there + p.n) / by };
+}
 /* the money in one coin's pools, once all of that's been read: two accounts for a pool, or one amount for a curve. null if there's one in
    there we couldn't read, or one that's paid into with some other coin, or nothing at all */
 export function addUp(coin, pools) {

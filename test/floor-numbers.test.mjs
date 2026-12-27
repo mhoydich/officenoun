@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
-import { money, price, brief, percent, change, facts, trade, note, since, noteWords, downWords, tidy, fault, pack, unpack, quilt, isKey, ends, OURS, POOL, came, signed, insideThen, moneyIn, curveHas, held, accountsOf, poolsOf, worthOf, amountIn, base58, SOL, USDC, PUMP, namesakes, standing, vaultsOf, holds, addUp, curveOf, paid, lastOf, paintOn, painted } from '../public/market/floor/numbers.js';
+import { money, price, brief, percent, change, facts, trade, note, since, noteWords, downWords, tidy, fault, pack, unpack, quilt, isKey, ends, OURS, POOL, came, signed, insideThen, moneyIn, curveHas, held, accountsOf, poolsOf, worthOf, amountIn, base58, SOL, USDC, PUMP, namesakes, standing, vaultsOf, holds, addUp, curveOf, paid, lastOf, paintOn, painted, pricedFrom } from '../public/market/floor/numbers.js';
 const T = JSON.parse(readFileSync(new URL('./floor-trades.json', import.meta.url), 'utf8')), at = (p) => new URL('../public/market/floor/' + p, import.meta.url);
 
 test('dollars read the way a trader reads them', () => {
@@ -168,6 +168,9 @@ test('the part of a price that is not in the pool', () => {
   const p = (n, mint = SOL) => ({ mint, n }); const ours = painted(p(17584506026), 111233000000); assert.deepEqual([ours.all, ours.there, ours.gone], ['129 SOL', '111 SOL', '17.6 SOL']); assert.ok(Math.abs(ours.share - 0.1365) < 0.0002);
   assert.deepEqual(Object.values(painted(p(2516198000, USDC), 105557890000)).slice(1), ['$108,074', '$105,558', '$2,516']);
   assert.equal(painted(p(17584506026), 40e9).all, '57.6 SOL'); assert.equal(painted(p(2e9), 10e9).gone, '2 SOL');
+  /* FairVenue's two snapshots, from thecolony.ai: 110 SOL in the vault with 0.03 of fees waiting, and the same pool once they've been collected */
+  assert.deepEqual(pricedFrom(p(-0.03e9), 110e9), { counted_in: 'SOL', in_the_vault: 110, adjustment: -0.03, price_uses: 109.97 }); assert.equal(pricedFrom(p(0), 109.97e9).price_uses, 109.97);
+  assert.equal(pricedFrom(p(17584506026), 104.1e9).price_uses, 121.684506026); assert.equal(pricedFrom(p(5e9, PUMP), 1e9), null); assert.equal(pricedFrom(p(5e9), undefined), null); assert.equal(pricedFrom(null, 1e9), null);
   /* none, less than none, hardly any, no pool to compare it with, or paid with some other coin */
   for (const x of [[p(0), 1e9], [p(-5), 1e9], [p(1e6), 1e12], [p(5e9), undefined], [p(5e9, PUMP), 1e9], [null, 1e9]]) assert.equal(painted(...x), null);
 });
