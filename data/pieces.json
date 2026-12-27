@@ -1,5 +1,5 @@
 {
- "about": "every piece on the walls film (branch walls-tv), in the order it plays. slug is its address at /piece/, and it stays the same once it's given. names, x names and links come from art-notes.json. the pages are made by scripts/pieces.mjs.",
+ "about": "every piece on the walls film (branch walls-tv), in the order it plays. slug is its address at /piece/, and it stays the same once it's given. names, x names and links come from art-notes.json. the pages are made by scripts/pieces.mjs. did and for are for a picture somebody drew for a project. soon means it came after the long film was made, and off means it's staying off it.",
  "film": "https://walls-tv.officenoun.pages.dev",
  "pieces": [
   {
@@ -38,8 +38,13 @@
    "how": "bought",
    "kind": "frog",
    "line": "he's wearing armor. his hat says fish fear me, and today they should.",
-   "know": "he was up for sale for four and a half years before anybody said yes.",
-   "pic": "qqtvampv-431.webp"
+   "know": "lucas drew him about five years ago, and said hello the day he got here.",
+   "pic": "qqtvampv-431.webp",
+   "did": "drawn",
+   "for": [
+    "Froggos",
+    "https://x.com/FroggosTez"
+   ]
   },
   {
    "slug": "the-people-vs-polly-pigeon",
@@ -191,7 +196,12 @@
    "kind": "frog",
    "line": "the crown's cracked. he put the good shirt on anyway.",
    "know": "look at his arms. somebody's stitched him back together.",
-   "pic": "qqtvampv-1114.webp"
+   "pic": "qqtvampv-1114.webp",
+   "did": "drawn",
+   "for": [
+    "Froggos",
+    "https://x.com/FroggosTez"
+   ]
   },
   {
    "slug": "skeleton-2",
@@ -379,7 +389,12 @@
    "kind": "frog",
    "line": "a monocle, a helmet and a sweater with flying saucers on it. he's been somewhere.",
    "know": "850 froggos, and nobody else has his skin.",
-   "pic": "qqtvampv-119.webp"
+   "pic": "qqtvampv-119.webp",
+   "did": "drawn",
+   "for": [
+    "Froggos",
+    "https://x.com/FroggosTez"
+   ]
   },
   {
    "slug": "tez-dozen-444",
@@ -474,7 +489,12 @@
    "kind": "frog",
    "line": "a crown and gardening overalls. he does his own flowers.",
    "know": "14 of the 850 froggos have that crown. we've got two of them.",
-   "pic": "qqtvampv-1155.webp"
+   "pic": "qqtvampv-1155.webp",
+   "did": "drawn",
+   "for": [
+    "Froggos",
+    "https://x.com/FroggosTez"
+   ]
   },
   {
    "slug": "skeleton-3",
@@ -681,7 +701,12 @@
    "kind": "frog",
    "line": "a frog in a frog hat. the other frogs aren't fooled.",
    "know": "19 of the 850 froggos wear a frog on their head.",
-   "pic": "qqtvampv-1916.webp"
+   "pic": "qqtvampv-1916.webp",
+   "did": "drawn",
+   "for": [
+    "Froggos",
+    "https://x.com/FroggosTez"
+   ]
   },
   {
    "slug": "skeleton-4",
@@ -795,7 +820,12 @@
    "kind": "frog",
    "line": "yellow, purple spots, one long seam. his hat says fish fear me.",
    "know": "seven of our frogs have that hat. nobody planned it.",
-   "pic": "qqtvampv-1220.webp"
+   "pic": "qqtvampv-1220.webp",
+   "did": "drawn",
+   "for": [
+    "Froggos",
+    "https://x.com/FroggosTez"
+   ]
   },
   {
    "slug": "skeleton-5",
@@ -983,7 +1013,12 @@
    "kind": "frog",
    "line": "there's a dinosaur on his sweater, and the dinosaur's wearing a shirt.",
    "know": "his hat says fish fear me too.",
-   "pic": "qqtvampv-522.webp"
+   "pic": "qqtvampv-522.webp",
+   "did": "drawn",
+   "for": [
+    "Froggos",
+    "https://x.com/FroggosTez"
+   ]
   },
   {
    "slug": "dystopic-1",
@@ -1078,7 +1113,12 @@
    "kind": "frog",
    "line": "top hat, a few stitches, nothing to add.",
    "know": "he came from a collector on christmas day.",
-   "pic": "qqtvampv-2204.webp"
+   "pic": "qqtvampv-2204.webp",
+   "did": "drawn",
+   "for": [
+    "Froggos",
+    "https://x.com/FroggosTez"
+   ]
   },
   {
    "slug": "skeleton-6",
@@ -1283,7 +1323,12 @@
    "kind": "frog",
    "line": "he grew his own horns. he didn't need a hat.",
    "know": "one of the first eight frogs we ever took in.",
-   "pic": "qqtvampv-2161.webp"
+   "pic": "qqtvampv-2161.webp",
+   "did": "drawn",
+   "for": [
+    "Froggos",
+    "https://x.com/FroggosTez"
+   ]
   },
   {
    "slug": "tez-dozen-341",
@@ -1394,8 +1439,13 @@
    "how": "bought",
    "kind": "frog",
    "line": "lightning all down his back, and a hat that says fish fear me.",
-   "know": "he's one of seven here with that hat.",
-   "pic": "qqtvampv-2086.webp"
+   "know": "lucas drew him. these days he makes glitch art out of old vhs tapes.",
+   "pic": "qqtvampv-2086.webp",
+   "did": "drawn",
+   "for": [
+    "Froggos",
+    "https://x.com/FroggosTez"
+   ]
   },
   {
    "slug": "skeleton-7",
@@ -1580,8 +1630,13 @@
    "how": "bought",
    "kind": "frog",
    "line": "another one with the hat. the fish must be very tired.",
-   "know": "850 froggos, drawn by hand, then shuffled.",
-   "pic": "qqtvampv-1950.webp"
+   "know": "lucas drew all the parts by hand, then they got shuffled.",
+   "pic": "qqtvampv-1950.webp",
+   "did": "drawn",
+   "for": [
+    "Froggos",
+    "https://x.com/FroggosTez"
+   ]
   },
   {
    "slug": "misty-date",
@@ -1676,7 +1731,12 @@
    "kind": "frog",
    "line": "green lines all over him, like somebody was drawing a map.",
    "know": "the map doesn't go anywhere. we checked.",
-   "pic": "qqtvampv-1507.webp"
+   "pic": "qqtvampv-1507.webp",
+   "did": "drawn",
+   "for": [
+    "Froggos",
+    "https://x.com/FroggosTez"
+   ]
   },
   {
    "slug": "skeleton-9",
@@ -1876,8 +1936,13 @@
    "how": "bought",
    "kind": "frog",
    "line": "denim vest, two skulls, very gentle hands.",
-   "know": "somebody drew every one of those patches.",
-   "pic": "qqtvampv-1484.webp"
+   "know": "lucas drew every one of those patches.",
+   "pic": "qqtvampv-1484.webp",
+   "did": "drawn",
+   "for": [
+    "Froggos",
+    "https://x.com/FroggosTez"
+   ]
   },
   {
    "slug": "tez-dozen-183",
@@ -1985,7 +2050,12 @@
    "kind": "frog",
    "line": "there's an angry dog on his sweater. he isn't angry.",
    "know": "they planned 2,500 frogs and made 850. none of them look worried.",
-   "pic": "qqtvampv-1401.webp"
+   "pic": "qqtvampv-1401.webp",
+   "did": "drawn",
+   "for": [
+    "Froggos",
+    "https://x.com/FroggosTez"
+   ]
   },
   {
    "slug": "skeleton-10",
@@ -2188,7 +2258,12 @@
    "kind": "frog",
    "line": "pink all over, on purple, and he's got the hat.",
    "know": "that makes seven hats.",
-   "pic": "qqtvampv-1003.webp"
+   "pic": "qqtvampv-1003.webp",
+   "did": "drawn",
+   "for": [
+    "Froggos",
+    "https://x.com/FroggosTez"
+   ]
   },
   {
    "slug": "hot-day-on-a-lake",
@@ -2262,7 +2337,37 @@
    "kind": "frog",
    "line": "his sweater says mad forg. he looks fine to us.",
    "know": "he was our first frog. he got here on november 11.",
-   "pic": "qqtvampv-110.webp"
+   "pic": "qqtvampv-110.webp",
+   "did": "drawn",
+   "for": [
+    "Froggos",
+    "https://x.com/FroggosTez"
+   ]
+  },
+  {
+   "slug": "froggos-279",
+   "c": "KT1QqTVamPvqEHMCKkzvYN8mxsxCCYjQKsdD",
+   "t": "279",
+   "name": "Froggos #279",
+   "by": "lucas",
+   "x": [
+    "licas33gb"
+   ],
+   "link": "https://objkt.com/tokens/KT1QqTVamPvqEHMCKkzvYN8mxsxCCYjQKsdD/279",
+   "shop": "https://objkt.com/users/tz1ZBpQtFWmSMLm2pbjEiYXnAjCEBdpVpcEu",
+   "site": null,
+   "on": "2026-12-25",
+   "how": "bought",
+   "kind": "frog",
+   "line": "he's wearing his loudest sweater.",
+   "know": "he isn't in the long film. the sweater swears.",
+   "pic": "qqtvampv-279.webp",
+   "did": "drawn",
+   "for": [
+    "Froggos",
+    "https://x.com/FroggosTez"
+   ],
+   "off": true
   },
   {
    "slug": "skeleton-11",

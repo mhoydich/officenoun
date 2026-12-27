@@ -2,7 +2,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { access, readFile, readdir } from "node:fs/promises";
-import { called, door, gather, month, sheet, tell, threads } from "../scripts/by.mjs";
+import { called, door, gather, gone, month, sheet, tell, threads } from "../scripts/by.mjs";
 
 const at = (p) => new URL(`../${p}`, import.meta.url), text = (p) => readFile(at(p), "utf8"), json = async (p) => JSON.parse(await text(p));
 const all = await gather(), web = await threads(all), { pieces } = await json("data/pieces.json"), notes = await json("data/art-notes.json"), art = await json("public/live/walls/art.json");
@@ -11,7 +11,8 @@ test("everybody has a page and a photo, and what's published is what the script 
   assert.ok(all.people.length >= 79); assert.equal(new Set(all.people.map((p) => p.slug)).size, all.people.length);
   for (const p of all.people) { assert.match(p.slug, /^[a-z0-9-]{2,40}$/); await access(at(`public/by/pics/${p.slug}.jpg`)); assert.equal(await text(`public/by/${p.slug}/index.html`), sheet(p, all), `${p.slug} is out of date. run scripts/by.mjs`); }
   assert.equal(await text("public/by/index.html"), door(web, all)); assert.deepEqual(await json("public/by/ring.json"), JSON.parse(JSON.stringify(web))); await access(at("public/by/pics/ring.jpg"));
-  const dirs = (await readdir(at("public/by/"), { withFileTypes: true })).filter((e) => e.isDirectory() && !["pics", "small"].includes(e.name)); assert.equal(dirs.length, all.people.length);
+  const dirs = (await readdir(at("public/by/"), { withFileTypes: true })).filter((e) => e.isDirectory() && !["pics", "small"].includes(e.name)); assert.equal(dirs.length, all.people.length + Object.keys(all.moved).length);
+  for (const [from, to] of Object.entries(all.moved)) { assert.ok(!all.people.some((p) => p.slug === from)); assert.equal(await text(`public/by/${from}/index.html`), gone(to, all)); }
 });
 test("every picture's on its maker's page, and only the one with no name on it is left out", () => {
   const on = new Set(all.people.flatMap((p) => p.pieces)); assert.deepEqual(pieces.filter((p) => !on.has(p.slug)).map((p) => p.slug), ["banyan-grille-wrought"]);
