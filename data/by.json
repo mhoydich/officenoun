@@ -1,0 +1,1861 @@
+{
+ "about": "One row for each person on our walls, for the pages at /by/. The pieces are slugs in data/pieces.json. The wallet finds the same person in public/live/walls/art.json, which knows their first and newest work and who owns whose. row is who's standing in the photo, left to right. words is only here when we picked a different line of theirs than the live walls did. scripts/by.mjs makes the pages.",
+ "people": [
+  {
+   "slug": "froggos",
+   "name": "Froggos",
+   "x": "FroggosTez",
+   "wallet": null,
+   "pieces": [
+    "froggos-431",
+    "froggos-1114",
+    "froggos-119",
+    "froggos-1155",
+    "froggos-1916",
+    "froggos-1220",
+    "froggos-522",
+    "froggos-2204",
+    "froggos-2161",
+    "froggos-2086",
+    "froggos-1950",
+    "froggos-1507",
+    "froggos-1484",
+    "froggos-1401",
+    "froggos-1003",
+    "froggos-110"
+   ],
+   "hi": "hi, froggos. sixteen of you work here now.",
+   "row": [
+    "bigfoot-yeti",
+    "plane",
+    "mountain-snowcap",
+    "frog",
+    "owl",
+    "rosebud",
+    "fan"
+   ],
+   "at": [
+    1,
+    1,
+    78,
+    78
+   ]
+  },
+  {
+   "slug": "snek",
+   "name": "Snek",
+   "x": "sneketoshi",
+   "wallet": "tz1cKfERYdEfRi1MeRk4fSVzRorTkBWGFrVj",
+   "pieces": [
+    "the-people-vs-polly-pigeon"
+   ],
+   "hi": "hi snek. it's up.",
+   "row": [
+    "bubblegum",
+    "raven",
+    "chicken",
+    "capybara",
+    "owl",
+    "chefhat",
+    "gavel"
+   ],
+   "at": [
+    81,
+    18,
+    78,
+    44
+   ]
+  },
+  {
+   "slug": "troshin",
+   "name": "troshin",
+   "x": "troshin",
+   "wallet": "tz1Mq8irKfDXVbysyuz47fMNDECM8sEzTHAV",
+   "pieces": [
+    "eth-stamp",
+    "btc-stamp"
+   ],
+   "hi": "hi troshin. they're both up.",
+   "row": [
+    "rainbow",
+    "saturn",
+    "goldcoin",
+    "owl",
+    "earth",
+    "mailbox",
+    "sponge"
+   ],
+   "at": [
+    161,
+    1,
+    78,
+    78
+   ]
+  },
+  {
+   "slug": "john-karel",
+   "name": "John Karel",
+   "x": "jjjjjjjjjjohn",
+   "wallet": "tz1iZ2TPEShFC8TqHsXLA9RXdV7tSv8E3aLe",
+   "pieces": [
+    "skeleton-1",
+    "skeleton-2",
+    "skeleton-3",
+    "skeleton-4",
+    "skeleton-5",
+    "skeleton-6",
+    "skeleton-7",
+    "skeleton-8",
+    "skeleton-9",
+    "skeleton-10",
+    "skeleton-11"
+   ],
+   "hi": "hi john. all eleven of them made it in.",
+   "row": [
+    "pizza",
+    "duck",
+    "noodles",
+    "owl",
+    "lint",
+    "cordlessphone",
+    "moon"
+   ],
+   "at": [
+    241,
+    1,
+    78,
+    78
+   ]
+  },
+  {
+   "slug": "eloy",
+   "name": "eloy",
+   "x": "eloychaperon",
+   "wallet": "tz1h3reKGdiqWFMiGaLdnkG5eZWFd4MQzZrq",
+   "pieces": [
+    "purrency"
+   ],
+   "hi": "hi eloy. it's up.",
+   "row": [
+    "piggybank",
+    "cat",
+    "queencrown",
+    "owl",
+    "saguaro",
+    "cottonball",
+    "backpack"
+   ],
+   "at": [
+    321,
+    22,
+    78,
+    35
+   ]
+  },
+  {
+   "slug": "sosohhhh",
+   "name": "SOSOHHHH",
+   "x": "ssshhh_ilus",
+   "wallet": "tz1ai8CKT6bjfNZNEEdxgZyFx9ouDE5d1rzZ",
+   "pieces": [
+    "a-dog"
+   ],
+   "hi": "hi sosohhhh. it's up.",
+   "row": [
+    "cat",
+    "dog",
+    "owl",
+    "doughnut"
+   ],
+   "at": [
+    401,
+    1,
+    78,
+    78
+   ]
+  },
+  {
+   "slug": "noealz",
+   "name": "Noealz",
+   "x": "noealz",
+   "wallet": "tz1iimuCRajJPgHsMAtxUToEUiggn3uyMj4Y",
+   "pieces": [
+    "shinsen-station"
+   ],
+   "hi": "hi noealz. it's up.",
+   "row": [
+    "nigiri",
+    "road",
+    "shark",
+    "dino",
+    "owl",
+    "rangefinder",
+    "toothbrush-fresh"
+   ],
+   "at": [
+    481,
+    18,
+    78,
+    44
+   ]
+  },
+  {
+   "slug": "jakestudyos",
+   "name": "Jakestudyos",
+   "x": "jakestudyos",
+   "wallet": "tz1ZyDMUpPj6eYT1JBJzKSCJgJzPwNqpggCa",
+   "pieces": [
+    "love-burns"
+   ],
+   "hi": "hi jakestudyos. it's up.",
+   "row": [
+    "brain",
+    "owl",
+    "firehydrant",
+    "heart"
+   ],
+   "at": [
+    561,
+    1,
+    78,
+    78
+   ]
+  },
+  {
+   "slug": "tez-dozen",
+   "name": "Tez Dozen",
+   "x": "TezDoZen",
+   "wallet": null,
+   "pieces": [
+    "tez-dozen-212",
+    "tez-dozen-444",
+    "tez-dozen-270",
+    "tez-dozen-358",
+    "tez-dozen-090",
+    "tez-dozen-341",
+    "tez-dozen-186",
+    "tez-dozen-185",
+    "tez-dozen-183",
+    "tez-dozen-040",
+    "tez-dozen-075"
+   ],
+   "hi": "hi, tez dozen. eleven of you work here.",
+   "row": [
+    "mug",
+    "sandwich",
+    "bagpipe",
+    "egg",
+    "owl",
+    "stapler",
+    "doughnut"
+   ],
+   "at": [
+    641,
+    1,
+    78,
+    78
+   ]
+  },
+  {
+   "slug": "turon",
+   "name": "Turon",
+   "x": null,
+   "wallet": "tz1Y6Ex2CPbVarXnRv2DazeLJfZjvGLymb1t",
+   "pieces": [
+    "much-love-2027",
+    "the-child-who-learned-the-city",
+    "pigment-descent",
+    "silence-is-a-luxury",
+    "all-night-working",
+    "the-anatomy-of-control",
+    "the-patience-of-an-astronaut"
+   ],
+   "hi": "hi turon. all seven are up.",
+   "row": [
+    "paintbrush",
+    "ducky",
+    "hardhat",
+    "cloud",
+    "owl",
+    "moon",
+    "film-strip"
+   ],
+   "words": "Identity drips away and becomes color.",
+   "at": [
+    721,
+    1,
+    78,
+    78
+   ]
+  },
+  {
+   "slug": "yonney",
+   "name": "Yonney",
+   "x": "yonn3y",
+   "wallet": "tz2XUJhGQCBs6pWT82hHNfHt9yFybYNvu6KL",
+   "pieces": [
+    "much-love-2027"
+   ],
+   "hi": "hi yonney. it's up.",
+   "row": [
+    "paintbrush",
+    "owl",
+    "ketchup",
+    "snowman"
+   ],
+   "at": [
+    1,
+    81,
+    78,
+    78
+   ]
+  },
+  {
+   "slug": "black-tez",
+   "name": "Black Tez",
+   "x": "BlackTezart",
+   "wallet": "tz1ZuLWZQDpCpNEMjmjbgUMBHypQuJiJQ4y4",
+   "pieces": [
+    "the-midnight-watcher"
+   ],
+   "hi": "hi black tez. it's up.",
+   "row": [
+    "frog",
+    "raven",
+    "owl",
+    "moon"
+   ],
+   "at": [
+    81,
+    81,
+    78,
+    78
+   ]
+  },
+  {
+   "slug": "srchappell",
+   "name": "SRChappell",
+   "x": "SRChappell",
+   "wallet": "tz1fjdv69hHYx457eLfdWh4n3n4xzmJF9j7T",
+   "pieces": [
+    "frequency-brainfrog"
+   ],
+   "hi": "hi srchappell. it's up.",
+   "row": [
+    "brain",
+    "owl",
+    "frog",
+    "cat"
+   ],
+   "at": [
+    170,
+    81,
+    60,
+    78
+   ]
+  },
+  {
+   "slug": "tokenpeacock",
+   "name": "TokenPeacock",
+   "x": "token_peacock",
+   "wallet": "tz1N2wiLqqbFVoPphszgryG2z1XAm4PgoM5n",
+   "pieces": [
+    "the-bench-14"
+   ],
+   "hi": "hi tokenpeacock. it's up.",
+   "row": [
+    "couch",
+    "owl",
+    "garlic",
+    "flamingo"
+   ],
+   "at": [
+    241,
+    81,
+    78,
+    78
+   ]
+  },
+  {
+   "slug": "arno-krent",
+   "name": "Arno Krent",
+   "x": null,
+   "wallet": "tz1asa5HxC6sWzsM6fwxPoFbVxMmC1LvKh9D",
+   "pieces": [
+    "wind-unknown"
+   ],
+   "hi": "hi arno. it's up.",
+   "row": [
+    "smile",
+    "owl",
+    "tornado",
+    "cloud"
+   ],
+   "at": [
+    321,
+    81,
+    78,
+    78
+   ]
+  },
+  {
+   "slug": "hina",
+   "name": "HiNA",
+   "x": "Hina_voidtm",
+   "wallet": "tz2APMSyXvSfv4BbywPEHWUSmcGERr26ozuz",
+   "pieces": [
+    "sleeping-cat"
+   ],
+   "hi": "hi hina. it's up.",
+   "row": [
+    "bubble-speech",
+    "cat",
+    "owl",
+    "pillow"
+   ],
+   "at": [
+    401,
+    81,
+    78,
+    78
+   ]
+  },
+  {
+   "slug": "pixelsushirobot",
+   "name": "PixelSushiRobot",
+   "x": "PixelSushiRobot",
+   "wallet": "tz1ghSu5zo6Z3W2n3z9fBBw9sCX9KF7Uc9xx",
+   "pieces": [
+    "makiuma"
+   ],
+   "hi": "hi pixelsushirobot. it's up.",
+   "row": [
+    "horse-deepfried",
+    "robot",
+    "owl",
+    "nigiri"
+   ],
+   "at": [
+    481,
+    81,
+    78,
+    78
+   ]
+  },
+  {
+   "slug": "alda-nuvia",
+   "name": "Alda Nuvia",
+   "x": "aldanuvia",
+   "wallet": "tz1PckN8uHD1G6wnRJpjAGgxJUEv44nYAn5w",
+   "pieces": [
+    "waiting-on-that-pay-day"
+   ],
+   "hi": "hi alda. it's up.",
+   "row": [
+    "curling-stone",
+    "owl",
+    "tiger",
+    "wallet"
+   ],
+   "at": [
+    574,
+    81,
+    52,
+    78
+   ]
+  },
+  {
+   "slug": "paraxenod",
+   "name": "Christina S.",
+   "x": "paraxenod",
+   "wallet": "tz1MGMeqz7n5rh671qpt14joC9nHNH36wwZj",
+   "pieces": [
+    "the-laundromat-at-midnight",
+    "dystopic-2",
+    "dystopic-1",
+    "what-is-christmas-if-not-an-open-heart",
+    "meredian-scape-1"
+   ],
+   "hi": "hi christina. all five are up.",
+   "row": [
+    "baseball-gameball",
+    "orca",
+    "washingmachine",
+    "fan",
+    "owl",
+    "cat",
+    "heart"
+   ],
+   "words": "Art adventure with different mediums styles and new ideas",
+   "at": [
+    641,
+    81,
+    78,
+    78
+   ]
+  },
+  {
+   "slug": "golan-levin",
+   "name": "Golan Levin",
+   "x": "golan",
+   "wallet": "tz1eQThmh9yuuxjvFBWbRGKUr2goUw1gAd39",
+   "pieces": [
+    "yellowtail",
+    "bluetail"
+   ],
+   "hi": "hi golan. they're both up.",
+   "row": [
+    "mustard",
+    "tuba",
+    "owl",
+    "house",
+    "mouse",
+    "goldfish",
+    "laptop"
+   ],
+   "at": [
+    721,
+    81,
+    78,
+    78
+   ]
+  },
+  {
+   "slug": "jsooyooo",
+   "name": "jsooyooo",
+   "x": "jsooyooo",
+   "wallet": "tz1R1P8zG1MdXxbTebqFTJHndY8fMh6oKq5W",
+   "pieces": [
+    "meow-walking"
+   ],
+   "hi": "hi jsooyooo. it's up.",
+   "row": [
+    "abstract",
+    "owl",
+    "cat",
+    "bag"
+   ],
+   "at": [
+    1,
+    161,
+    78,
+    78
+   ]
+  },
+  {
+   "slug": "lara",
+   "name": "Lara",
+   "x": "Lara_Art_",
+   "wallet": "tz1iJQCq9iAhEs5svoXPdUMthpTqQZ4sG3vu",
+   "pieces": [
+    "snail-ball"
+   ],
+   "hi": "hi lara. it's up.",
+   "row": [
+    "volleyball",
+    "owl",
+    "clover",
+    "capybara"
+   ],
+   "at": [
+    81,
+    161,
+    78,
+    78
+   ]
+  },
+  {
+   "slug": "xmil",
+   "name": "XMIL",
+   "x": "__XMIL",
+   "wallet": "tz1bXZnk8Amh6LzmFKgoP3MmuvG3tnzeoYW1",
+   "pieces": [
+    "fluctuation-in-latitudes"
+   ],
+   "hi": "hi xmil. it's up.",
+   "row": [
+    "mountain-snowcap",
+    "owl",
+    "jupiter",
+    "crt-bsod"
+   ],
+   "at": [
+    161,
+    161,
+    78,
+    78
+   ]
+  },
+  {
+   "slug": "spogelsesmaskinen",
+   "name": "Spøgelsesmaskinen",
+   "x": "spogelsemaskine",
+   "wallet": "tz1fnrNZjMZgkuaHXFgvodk3N1TuXcvcaFgB",
+   "pieces": [
+    "plant"
+   ],
+   "hi": "hi spøgelsesmaskinen. it's up.",
+   "row": [
+    "sand-castle",
+    "owl",
+    "treasurechest",
+    "saguaro",
+    "bonsai",
+    "paintbrush",
+    "bigfoot-yeti"
+   ],
+   "at": [
+    241,
+    171,
+    78,
+    58
+   ]
+  },
+  {
+   "slug": "kavish-sethi",
+   "name": "Kavish Sethi",
+   "x": "kavishsethi_",
+   "wallet": "tz1g8t7w4b8Nu6ikxvJybKRjAvx5m1mhpJ8S",
+   "pieces": [
+    "zero-dollar-dotted-333"
+   ],
+   "hi": "hi kavish. it's up.",
+   "row": [
+    "bubble-speech",
+    "owl",
+    "goldcoin",
+    "retainer"
+   ],
+   "at": [
+    321,
+    161,
+    78,
+    78
+   ]
+  },
+  {
+   "slug": "marc-craig",
+   "name": "Marc Craig",
+   "x": "marccraigart",
+   "wallet": "tz1VQQab8jZvSDdjTn3hpdc6tPsBYPQXGQbi",
+   "pieces": [
+    "unicorn"
+   ],
+   "hi": "hi marc. it's up.",
+   "row": [
+    "rainbow",
+    "owl",
+    "unicorn",
+    "island"
+   ],
+   "at": [
+    401,
+    161,
+    78,
+    78
+   ]
+  },
+  {
+   "slug": "emotion-grapher",
+   "name": "Emotion Grapher",
+   "x": "Kaiju_tez",
+   "wallet": "tz1dexQqnMuBVYVkB6fv6ZSczeY9k6c1SyRZ",
+   "pieces": [
+    "lucky"
+   ],
+   "hi": "hi emotion grapher. it's up.",
+   "row": [
+    "clover",
+    "owl",
+    "bonsai",
+    "smile"
+   ],
+   "at": [
+    481,
+    161,
+    78,
+    78
+   ]
+  },
+  {
+   "slug": "veeyang",
+   "name": "veeyang",
+   "x": "steveeyang",
+   "wallet": "tz1hfQFEvQVK8U6dk3s6JF6ke9mBncjuDjcm",
+   "pieces": [
+    "observer-in-the-foggy-alley"
+   ],
+   "hi": "hi veeyang. it's up.",
+   "row": [
+    "cloud",
+    "road",
+    "owl",
+    "factory-dark"
+   ],
+   "at": [
+    569,
+    161,
+    62,
+    78
+   ]
+  },
+  {
+   "slug": "pedro-jurubis",
+   "name": "Pedro Jurubis",
+   "x": "Pedro_Jurubis",
+   "wallet": "tz1gATqXt3YpuocWuRiRBoCZD7QHMi8Q14ea",
+   "pieces": [
+    "still-life-n-1"
+   ],
+   "hi": "hi pedro. it's up.",
+   "row": [
+    "trashcan",
+    "saguaro",
+    "owl",
+    "boombox"
+   ],
+   "at": [
+    641,
+    161,
+    78,
+    78
+   ]
+  },
+  {
+   "slug": "ffmec",
+   "name": "ffmec",
+   "x": "FFMEC2",
+   "wallet": "tz1TKYzCdNUf8msgg1VzgDZq3q9GTYgo5TWi",
+   "pieces": [
+    "wow-cat"
+   ],
+   "hi": "hi ffmec. it's up.",
+   "row": [
+    "dog",
+    "star-sparkles",
+    "owl",
+    "cat"
+   ],
+   "at": [
+    721,
+    161,
+    78,
+    78
+   ]
+  },
+  {
+   "slug": "javad-rostami",
+   "name": "Mohammad javad rostami",
+   "x": "javad_rostami_a",
+   "wallet": "tz1YL1fFeshCGv5vCEBavBZPoGAsHsaiehAX",
+   "pieces": [
+    "green-frog"
+   ],
+   "hi": "hi javad. he's up.",
+   "row": [
+    "mosquito",
+    "camcorder",
+    "owl",
+    "frog",
+    "crown",
+    "ring",
+    "fan"
+   ],
+   "at": [
+    1,
+    255,
+    78,
+    49
+   ]
+  },
+  {
+   "slug": "mavka-lisova",
+   "name": "Mavka Lisova",
+   "x": "procenty",
+   "wallet": "tz1hr5gMYxwc5nEx8caYKmMxwAguwzWZRcC6",
+   "pieces": [
+    "evening-in-a-ukrainian-village"
+   ],
+   "hi": "hi mavka and oleg. it's up.",
+   "row": [
+    "goldfish",
+    "maze",
+    "jupiter",
+    "clutch",
+    "moon",
+    "owl",
+    "house"
+   ],
+   "at": [
+    81,
+    254,
+    78,
+    52
+   ]
+  },
+  {
+   "slug": "jon-burgerman",
+   "name": "Jon Burgerman",
+   "x": "jonburgerman",
+   "wallet": "tz1TeLXGCQYuJyeSJcbdynDP2nh8t1A7AocZ",
+   "pieces": [
+    "scribber-1"
+   ],
+   "hi": "hi jon. it's up.",
+   "row": [
+    "smile",
+    "owl",
+    "pencil-tip",
+    "glasses-big"
+   ],
+   "at": [
+    170,
+    241,
+    60,
+    78
+   ]
+  },
+  {
+   "slug": "inspireencrypt",
+   "name": "INspireENcrypt",
+   "x": "inspireencrypt",
+   "wallet": "tz1fBRQrpjuLtqrpPK6Us3W2nJfd6CFdJerJ",
+   "pieces": [
+    "the-drive-hollomare-ch-1"
+   ],
+   "hi": "hi inspireencrypt. it's up.",
+   "row": [
+    "car",
+    "sunset",
+    "owl",
+    "nigiri"
+   ],
+   "at": [
+    241,
+    242,
+    78,
+    75
+   ]
+  },
+  {
+   "slug": "mark-webster",
+   "name": "Mark Webster",
+   "x": "motiondesign_01",
+   "wallet": "tz1iZbRAAsj6GfhPqiX3yCoW8F1cw7oXrxG1",
+   "pieces": [
+    "where-language-meets-form"
+   ],
+   "hi": "hi mark. it's up.",
+   "row": [
+    "dictionary",
+    "index-card",
+    "owl",
+    "squid"
+   ],
+   "at": [
+    330,
+    241,
+    60,
+    78
+   ]
+  },
+  {
+   "slug": "jesus-cripto",
+   "name": "Jesus Cripto",
+   "x": "jesus_cripto",
+   "wallet": "tz2UwrHz3vrfJAa4Ag7kpcUueHPaWn98qFq1",
+   "pieces": [
+    "bread-buddy"
+   ],
+   "hi": "hi jesus cripto. it's up.",
+   "row": [
+    "toaster",
+    "owl",
+    "sandwich",
+    "zebra"
+   ],
+   "at": [
+    401,
+    241,
+    78,
+    78
+   ]
+  },
+  {
+   "slug": "recollapse",
+   "name": "Recollapse",
+   "x": "Recollapse14",
+   "wallet": "tz1Rob71ChhLGo6rqvTWzVtWdcErcTskvGq1",
+   "pieces": [
+    "brain-machine"
+   ],
+   "hi": "hi recollapse. it's up.",
+   "row": [
+    "brain",
+    "crt-bsod",
+    "owl",
+    "coffeebean"
+   ],
+   "at": [
+    481,
+    241,
+    78,
+    78
+   ]
+  },
+  {
+   "slug": "leftsilverhand",
+   "name": "leftsilverhand",
+   "x": "leftsilverhand",
+   "wallet": "tz1LNDLoU3Juoc6sWeKbHRsoCNtP1GTJXvRQ",
+   "pieces": [
+    "dotcard-32"
+   ],
+   "hi": "hi leftsilverhand. it's up.",
+   "row": [
+    "bank",
+    "index-card",
+    "owl",
+    "robot"
+   ],
+   "at": [
+    561,
+    241,
+    78,
+    78
+   ]
+  },
+  {
+   "slug": "slothzine",
+   "name": "Slothzine",
+   "x": "slothzine",
+   "wallet": "tz1gw1zX1MRDBoh9CrefzkJx8qhuqaTQ7jEm",
+   "pieces": [
+    "sloth-51"
+   ],
+   "hi": "hi slothzine. it's up.",
+   "row": [
+    "pillow",
+    "fox",
+    "owl",
+    "couch"
+   ],
+   "at": [
+    641,
+    241,
+    78,
+    78
+   ]
+  },
+  {
+   "slug": "feyzullah-tunc",
+   "name": "Feyzullah Tunc",
+   "x": "feyzullahtunc",
+   "wallet": "tz1XqYEUFGRDamcSRr2Fw7QZMx3TQ7yDP26N",
+   "pieces": [
+    "the-cat-on-the-beach"
+   ],
+   "hi": "hi feyzullah. it's up.",
+   "row": [
+    "curling-stone",
+    "wave",
+    "toothbrush-fresh",
+    "cat",
+    "ring",
+    "owl",
+    "baseball-gameball"
+   ],
+   "at": [
+    721,
+    251,
+    78,
+    58
+   ]
+  },
+  {
+   "slug": "alina-morrele",
+   "name": "Alina Morrele",
+   "x": "AlinaMorrele",
+   "wallet": "tz1UHmefRoGfez392WvvoUxsoRpH1LhZhR9e",
+   "pieces": [
+    "mood-color-white"
+   ],
+   "hi": "hi alina. it's up.",
+   "row": [
+    "snowman",
+    "owl",
+    "cottonball",
+    "outlet"
+   ],
+   "at": [
+    12,
+    321,
+    55,
+    78
+   ]
+  },
+  {
+   "slug": "ebllllue",
+   "name": "ebllllue",
+   "x": "elo_onaz",
+   "wallet": "tz1dRX7v9rdr7rohBLBdiQtxDtVzxvJ9KyGf",
+   "pieces": [
+    "before-the-rain"
+   ],
+   "hi": "hi ebllllue. it's up.",
+   "row": [
+    "ketchup",
+    "cottonball",
+    "turing",
+    "owl",
+    "green-snake",
+    "shower",
+    "cloud"
+   ],
+   "at": [
+    81,
+    338,
+    78,
+    44
+   ]
+  },
+  {
+   "slug": "neelts",
+   "name": "neelts",
+   "x": "neelts",
+   "wallet": "tz1LCENa3HQkcHPfonn1aYNqS66zWu3LQ4ny",
+   "pieces": [
+    "tiny-device-09-teia-logos-viewer"
+   ],
+   "hi": "hi neelts. it's up.",
+   "row": [
+    "bubblegum",
+    "owl",
+    "calculator",
+    "console-handheld"
+   ],
+   "at": [
+    161,
+    321,
+    78,
+    78
+   ]
+  },
+  {
+   "slug": "tezos-cote-divoire",
+   "name": "Tezos Côte d’Ivoire",
+   "x": null,
+   "wallet": "tz1imyQrFWHyTp4avUNAw52RxdFjU3HPviRN",
+   "pieces": [
+    "elephant-noun-01"
+   ],
+   "hi": "hi tezos côte d'ivoire. it's up.",
+   "row": [
+    "rock",
+    "crown",
+    "owl",
+    "sunset"
+   ],
+   "at": [
+    241,
+    321,
+    78,
+    78
+   ]
+  },
+  {
+   "slug": "mr-glossy-art",
+   "name": "Mr glossy art",
+   "x": "Mrglossy_Art",
+   "wallet": "tz1g5hLuzSXApTm1My8fLoSsguSHmmPNWgUL",
+   "pieces": [
+    "no-fish-today",
+    "misty-date"
+   ],
+   "hi": "hi mr glossy. they're both up.",
+   "row": [
+    "rgb",
+    "cat",
+    "coffeebean",
+    "piano",
+    "owl",
+    "goldfish",
+    "void"
+   ],
+   "words": "I draw. Only black. Only white. Endless stories",
+   "at": [
+    331,
+    321,
+    58,
+    78
+   ]
+  },
+  {
+   "slug": "animatic-rimma",
+   "name": "Animatic_Rimma",
+   "x": "animatic_rimma",
+   "wallet": "tz1Qg8oiMCPn3gNCoZupyEUNhWUc88gshzF4",
+   "pieces": [
+    "social-animals"
+   ],
+   "hi": "hi rimma. it's up.",
+   "row": [
+    "rabbit",
+    "kangaroo",
+    "owl",
+    "tornado"
+   ],
+   "at": [
+    401,
+    321,
+    78,
+    78
+   ]
+  },
+  {
+   "slug": "nati-com-fritas",
+   "name": "Nati com Fritas",
+   "x": "naticomfritas",
+   "wallet": "tz1M8hJQaHFfvKD8f2vHesQLBFQQa5fFd2jm",
+   "pieces": [
+    "bycicle"
+   ],
+   "hi": "hi nati. it's up.",
+   "row": [
+    "chips",
+    "owl",
+    "ketchup",
+    "hotdog"
+   ],
+   "at": [
+    492,
+    321,
+    55,
+    78
+   ]
+  },
+  {
+   "slug": "rey",
+   "name": "Rey",
+   "x": "rey_msv",
+   "wallet": "tz1QEUZwTDANihr3QGjybEerS17qWuZUyWgR",
+   "pieces": [
+    "birthday-boy"
+   ],
+   "hi": "hi rey. it's up.",
+   "row": [
+    "doughnut",
+    "owl",
+    "cat",
+    "cake"
+   ],
+   "at": [
+    561,
+    321,
+    78,
+    78
+   ]
+  },
+  {
+   "slug": "bitfishy",
+   "name": "bitfishy",
+   "x": "bitfishynft",
+   "wallet": "tz1c8riGC9WHnrncStfM5jwKyhUwwRfb31hQ",
+   "pieces": [
+    "race-snail"
+   ],
+   "hi": "hi bitfishy. it's up.",
+   "row": [
+    "goldfish",
+    "owl",
+    "car",
+    "sailboat"
+   ],
+   "at": [
+    648,
+    321,
+    64,
+    78
+   ]
+  },
+  {
+   "slug": "dorotheenft",
+   "name": "DorotheeNFT",
+   "x": "DorotheeNft",
+   "wallet": "tz1bMjp17zozqNPMqXWDwJieQEUez2rSzB4W",
+   "pieces": [
+    "sit-with-me"
+   ],
+   "hi": "hi dorothee. it's up.",
+   "row": [
+    "diamond-blue",
+    "owl",
+    "couch",
+    "flower"
+   ],
+   "at": [
+    733,
+    321,
+    53,
+    78
+   ]
+  },
+  {
+   "slug": "alvbit",
+   "name": "alvbit",
+   "x": null,
+   "wallet": "tz1ZbaZu4td2hZ5UhJ9FNh53H2uXw2UpEsZS",
+   "pieces": [
+    "arpijeez-pirate-015"
+   ],
+   "hi": "hi alvbit. it's up.",
+   "row": [
+    "backpack",
+    "pirateship",
+    "owl",
+    "treasurechest"
+   ],
+   "at": [
+    11,
+    401,
+    58,
+    78
+   ]
+  },
+  {
+   "slug": "nari",
+   "name": "NARI",
+   "x": "Benny_Lava_007",
+   "wallet": "tz1Nj6VuTUw4CYYtKKvRvpUbEhwqGF8FTdb4",
+   "pieces": [
+    "going-in"
+   ],
+   "hi": "hi nari. it's up.",
+   "row": [
+    "tornado",
+    "owl",
+    "bell",
+    "ring"
+   ],
+   "at": [
+    89,
+    401,
+    62,
+    78
+   ]
+  },
+  {
+   "slug": "byandreas",
+   "name": "byAndreas",
+   "x": "byandreas",
+   "wallet": "tz1U5ZpRxnC8tt3E9YavogSQm8cK59DDfMa4",
+   "pieces": [
+    "golden-good-luck"
+   ],
+   "hi": "hi andreas. it's up.",
+   "row": [
+    "duck",
+    "owl",
+    "pufferfish",
+    "film-strip",
+    "rangefinder",
+    "camcorder",
+    "goldcoin"
+   ],
+   "at": [
+    161,
+    410,
+    78,
+    59
+   ]
+  },
+  {
+   "slug": "julien-espagnon",
+   "name": "Julien Espagnon",
+   "x": "Julien_Espagnon",
+   "wallet": "tz1QAevDTqQ92FWh7fXrS6esiFmFgnsEqi1b",
+   "pieces": [
+    "study-for-allegories-booleennes-06"
+   ],
+   "hi": "hi julien. it's up.",
+   "row": [
+    "blackhole",
+    "owl",
+    "abstract",
+    "chart-bars"
+   ],
+   "at": [
+    258,
+    401,
+    44,
+    78
+   ]
+  },
+  {
+   "slug": "sansfomo",
+   "name": "Sansfomo",
+   "x": "Sansfomo",
+   "wallet": "tz1Yx6cVjG8KF3Q1a96GDx9QeSdKJ18C88HN",
+   "pieces": [
+    "mazda-by-moonlight"
+   ],
+   "hi": "hi sansfomo. it's up.",
+   "row": [
+    "taco-classic",
+    "car",
+    "owl",
+    "moon"
+   ],
+   "at": [
+    321,
+    401,
+    78,
+    78
+   ]
+  },
+  {
+   "slug": "sha",
+   "name": "sha",
+   "x": null,
+   "wallet": null,
+   "pieces": [
+    "best-friend"
+   ],
+   "hi": "hi sha. it's up.",
+   "row": [
+    "volcano",
+    "heart",
+    "owl",
+    "dog"
+   ],
+   "at": [
+    410,
+    401,
+    59,
+    78
+   ]
+  },
+  {
+   "slug": "guruguruhyena",
+   "name": "guruguruhyena",
+   "x": "guruguruhyena",
+   "wallet": "tz2QhmKtUWRyArfaqfBedvVdidgKpCcckMXV",
+   "pieces": [
+    "walls"
+   ],
+   "hi": "hi guruguruhyena. it's up.",
+   "row": [
+    "camcorder",
+    "owl",
+    "abstract",
+    "wall"
+   ],
+   "at": [
+    495,
+    401,
+    50,
+    78
+   ]
+  },
+  {
+   "slug": "benjamin-arola",
+   "name": "Benjamin Arola",
+   "x": null,
+   "wallet": "tz1dQiMmVWgBwvXbyggJe5BifYoeNjjmE3Fo",
+   "pieces": [
+    "beetle"
+   ],
+   "hi": "hi benjamin. it's up.",
+   "row": [
+    "scorpion",
+    "owl",
+    "toiletpaper-full",
+    "mosquito"
+   ],
+   "at": [
+    561,
+    401,
+    78,
+    78
+   ]
+  },
+  {
+   "slug": "frederik-vanhoutte",
+   "name": "Frederik Vanhoutte",
+   "x": "wblut",
+   "wallet": "tz1TSWEDs9wcBx2KiRzVzyzECsNpRiZaLJ1D",
+   "pieces": [
+    "a-wblut-postcard-260903"
+   ],
+   "hi": "hi frederik. it's up.",
+   "row": [
+    "pyramid",
+    "owl",
+    "cotton-candy",
+    "mailbox"
+   ],
+   "at": [
+    641,
+    401,
+    78,
+    78
+   ]
+  },
+  {
+   "slug": "francoise-gamma",
+   "name": "Francoise Gamma",
+   "x": "FrancoiseGamma",
+   "wallet": "tz1L32YpAWywYxEGDyMtvuUR6rE22duTq2Gq",
+   "pieces": [
+    "quam-col2"
+   ],
+   "hi": "hi francoise. it's up.",
+   "row": [
+    "cassettetape",
+    "treasurechest",
+    "retainer",
+    "mirror",
+    "whale",
+    "owl",
+    "crt-bsod"
+   ],
+   "at": [
+    721,
+    412,
+    78,
+    55
+   ]
+  },
+  {
+   "slug": "yuin",
+   "name": "Y_U_I_N",
+   "x": null,
+   "wallet": "tz1ii5qU5pWFiVnnsVUNwUzQEzWn63cbw75N",
+   "pieces": [
+    "etude-009"
+   ],
+   "hi": "hi yuin. it's up.",
+   "row": [
+    "flower",
+    "frog",
+    "owl",
+    "paintbrush"
+   ],
+   "at": [
+    10,
+    481,
+    60,
+    78
+   ]
+  },
+  {
+   "slug": "nad-g",
+   "name": "Nad G",
+   "x": "nad_nfts",
+   "wallet": "tz1igMHAJZR5tp6fNsHsP8FTSkVWkNLkhRQ5",
+   "pieces": [
+    "perfectly-useless"
+   ],
+   "hi": "hi nad. it's up.",
+   "row": [
+    "hanger",
+    "raven",
+    "owl",
+    "dna"
+   ],
+   "at": [
+    94,
+    481,
+    52,
+    78
+   ]
+  },
+  {
+   "slug": "little-oil-art",
+   "name": "Little Oil Art",
+   "x": null,
+   "wallet": "tz1T2PVE7RfMt6SErR9dKnzY7xdT3jeNLS9r",
+   "pieces": [
+    "hide-and-seek"
+   ],
+   "hi": "hi little oil. it's up.",
+   "row": [
+    "washingmachine",
+    "owl",
+    "cloud",
+    "fence"
+   ],
+   "at": [
+    161,
+    481,
+    78,
+    78
+   ]
+  },
+  {
+   "slug": "erwan-renders",
+   "name": "Erwän Renders",
+   "x": "erwanrenders",
+   "wallet": "tz2JrWc3P7U4sXHatN7rMD2Wazt2jdNU7snX",
+   "pieces": [
+    "race-horse"
+   ],
+   "hi": "hi erwän. it's up.",
+   "row": [
+    "horse-deepfried",
+    "fox",
+    "owl",
+    "road"
+   ],
+   "at": [
+    245,
+    481,
+    69,
+    78
+   ]
+  },
+  {
+   "slug": "chuang-che-kuang",
+   "name": "Chuang Che-kuang",
+   "x": null,
+   "wallet": "tz1Uz1v7xBjqQc69Fj1BVCnTBem2ATjFhfL3",
+   "pieces": [
+    "non-linear-landscape"
+   ],
+   "hi": "hi chuang che-kuang. it's up.",
+   "row": [
+    "nigiri",
+    "crt-bsod",
+    "owl",
+    "mountain-snowcap"
+   ],
+   "at": [
+    321,
+    481,
+    78,
+    78
+   ]
+  },
+  {
+   "slug": "douglas",
+   "name": "douglas",
+   "x": null,
+   "wallet": null,
+   "pieces": [
+    "hot-wheels-cab"
+   ],
+   "hi": "hi douglas. it's up.",
+   "row": [
+    "taxi",
+    "egg",
+    "owl",
+    "car"
+   ],
+   "at": [
+    411,
+    481,
+    58,
+    78
+   ]
+  },
+  {
+   "slug": "mumu-the-stan",
+   "name": "mumu the stan",
+   "x": "mumupixels",
+   "wallet": "tz1cALmpTf7EeeSBXHAX2rcnR4WAP8tSWkt6",
+   "pieces": [
+    "me-owtside-of-work-kaki-jalan"
+   ],
+   "hi": "hi mumu. it's up.",
+   "row": [
+    "smile",
+    "backpack",
+    "owl",
+    "thumbsup"
+   ],
+   "at": [
+    481,
+    481,
+    78,
+    78
+   ]
+  },
+  {
+   "slug": "tileisle",
+   "name": "tileisle",
+   "x": "tileisleNFT",
+   "wallet": "tz1Un3k8of9xg3jzjVh9gjk24ays68m22Djy",
+   "pieces": [
+    "turtle"
+   ],
+   "hi": "hi tileisle. it's up.",
+   "row": [
+    "island",
+    "crab",
+    "owl",
+    "wave"
+   ],
+   "at": [
+    571,
+    481,
+    58,
+    78
+   ]
+  },
+  {
+   "slug": "kuan",
+   "name": "Kuan",
+   "x": null,
+   "wallet": "tz2F3Rh1XufUiheboWQ5qjuyWNwV9R3xQe8G",
+   "pieces": [
+    "three-holes"
+   ],
+   "hi": "hi kuan. it's up.",
+   "row": [
+    "void",
+    "owl",
+    "burger-dollarmenu",
+    "doughnut"
+   ],
+   "at": [
+    647,
+    481,
+    66,
+    78
+   ]
+  },
+  {
+   "slug": "that-pinball-guy",
+   "name": "That_Pinball_guy",
+   "x": "miking_t",
+   "wallet": "tz1WmP4itkDbys47ANRCxcrfu1noJHKuJVTj",
+   "pieces": [
+    "the-tree-of-tezos-dreams"
+   ],
+   "hi": "hi pinball guy. it's up.",
+   "row": [
+    "blueberry",
+    "abstract",
+    "star-sparkles",
+    "wallsafe",
+    "owl",
+    "maze",
+    "fir"
+   ],
+   "at": [
+    721,
+    490,
+    78,
+    60
+   ]
+  },
+  {
+   "slug": "tati-art",
+   "name": "Tati Art",
+   "x": "DensarS87798",
+   "wallet": "tz2AcZJUMPRq81gr2s2btGyHdnL2hWAaWaUB",
+   "pieces": [
+    "hamlets-cat",
+    "suite-golden-fish"
+   ],
+   "hi": "hi tati. they're both up.",
+   "row": [
+    "cat",
+    "fir",
+    "owl",
+    "shrimp-tempura",
+    "fox",
+    "goldfish",
+    "highheel"
+   ],
+   "at": [
+    12,
+    561,
+    55,
+    78
+   ]
+  },
+  {
+   "slug": "texadelic",
+   "name": "texadelic",
+   "x": "TEXADELIC_EXP",
+   "wallet": "tz1KxjakCmqHhSEs1CCw7Uo1d2cnp38WfVmw",
+   "pieces": [
+    "beats-all-you-never-saw"
+   ],
+   "hi": "hi texadelic. it's up.",
+   "row": [
+    "saguaro",
+    "owl",
+    "mixer",
+    "boombox"
+   ],
+   "at": [
+    86,
+    561,
+    68,
+    78
+   ]
+  },
+  {
+   "slug": "hong-jun-yuan",
+   "name": "Hong Jun-yuan",
+   "x": null,
+   "wallet": "tz1fdKFJPpwTpBZSWBHKUpfbhFc6AmjxKZ1S",
+   "pieces": [
+    "absence"
+   ],
+   "hi": "hi hong jun-yuan. it's up.",
+   "row": [
+    "faberge",
+    "cloud",
+    "void",
+    "owl",
+    "fax-machine",
+    "couch",
+    "rainbow"
+   ],
+   "at": [
+    161,
+    578,
+    78,
+    44
+   ]
+  },
+  {
+   "slug": "slnc",
+   "name": "slnc",
+   "x": "silenceinthelib",
+   "wallet": "tz1i6jArTnTuboaX4so7bexRPkNb95HamW6o",
+   "pieces": [
+    "hot-day-on-a-lake"
+   ],
+   "hi": "hi slnc. it's up.",
+   "row": [
+    "cotton-candy",
+    "owl",
+    "sailboat",
+    "sunset"
+   ],
+   "at": [
+    241,
+    561,
+    78,
+    78
+   ]
+  },
+  {
+   "slug": "colon",
+   "name": "Colon;",
+   "x": null,
+   "wallet": "tz1RH1tHDs9UYw1A1Pr8PabRrcknXFgQUT4c",
+   "pieces": [
+    "xeroxed-matrix"
+   ],
+   "hi": "hi colon. it's up.",
+   "row": [
+    "panda",
+    "owl",
+    "fax-machine",
+    "crt-bsod"
+   ],
+   "at": [
+    321,
+    561,
+    78,
+    78
+   ]
+  },
+  {
+   "slug": "yao-chung-han",
+   "name": "Yao Chung-Han",
+   "x": "yaochunghan",
+   "wallet": "tz1SyuMwHrjKS4nvLxkSyovk4VJHur6JQ2r4",
+   "pieces": [
+    "solo-exhibition-study"
+   ],
+   "hi": "hi yao chung-han. it's up.",
+   "row": [
+    "lightning-bolt",
+    "owl",
+    "abstract",
+    "grouper"
+   ],
+   "at": [
+    412,
+    561,
+    55,
+    78
+   ]
+  },
+  {
+   "slug": "armin",
+   "name": "Armin",
+   "x": null,
+   "wallet": "tz1NWErLbo9aWNN2oUg4cVDkMpiyUC1Hnorz",
+   "pieces": [
+    "the-gothic-moonlight-queen"
+   ],
+   "hi": "hi armin. it's up.",
+   "row": [
+    "moon",
+    "dino",
+    "owl",
+    "queencrown"
+   ],
+   "at": [
+    481,
+    561,
+    77,
+    78
+   ]
+  },
+  {
+   "slug": "stampfigang",
+   "name": "Stampfigang",
+   "x": null,
+   "wallet": "tz2HVjeefNcwarykgchJcf296DSsUyBCApHD",
+   "pieces": [
+    "stamp-198"
+   ],
+   "hi": "hi stampfigang. it's up.",
+   "row": [
+    "potato",
+    "cat",
+    "owl",
+    "mailbox"
+   ],
+   "at": [
+    561,
+    561,
+    78,
+    78
+   ]
+  },
+  {
+   "slug": "tamas-antal",
+   "name": "Tamas Antal",
+   "x": "tamasantalart",
+   "wallet": "tz1QXGY9z6RWC6Toy88ixFfsXFKwEN9q5khd",
+   "pieces": [
+    "mc-santa"
+   ],
+   "hi": "hi tamas. it's up.",
+   "row": [
+    "snowman",
+    "rock",
+    "owl",
+    "hair",
+    "rgb",
+    "boombox",
+    "satellite"
+   ],
+   "at": [
+    641,
+    577,
+    78,
+    45
+   ]
+  }
+ ]
+}

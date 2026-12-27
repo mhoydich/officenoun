@@ -46,3 +46,58 @@ input{width:min(100%,380px);min-height:48px;padding:8px 14px;border:2px solid #f
 #folk a{font-size:15px;line-height:1.3;color:#e3d9ee;overflow-wrap:anywhere}
 #folk img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:contain;background:#0c0d1a;margin-bottom:6px}
 #none{padding:18px 0}
+
+/* somebody's own page */
+@font-face{font-family:"Caveat Brush";src:url(/by/caveat-brush.woff2) format("woff2");font-weight:400;font-display:swap}
+.who h1{font-size:clamp(42px,13vw,76px);line-height:1}
+.said{margin-top:12px;color:#ffbe3c;font-size:22px;line-height:1.3}
+.who .by{margin-top:12px;font-size:19px}
+.links{display:flex;flex-wrap:wrap;gap:4px 20px;margin-top:8px}
+.links a{min-height:32px}
+.b+.b{white-space:nowrap}
+.print{margin:36px 0 0}
+#turn{position:relative;float:none;display:block;width:100%;min-height:0;margin:0;padding:0;border-radius:3px;background:none;transform:rotate(-1.1deg);perspective:1600px}
+#turn img,.back{display:block;width:100%;aspect-ratio:16/9;height:auto;border-radius:3px;box-shadow:0 18px 44px rgba(0,0,0,.55);backface-visibility:hidden;-webkit-backface-visibility:hidden;transition:transform .7s cubic-bezier(.3,.7,.2,1)}
+.back{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;gap:.6em;padding:4% 6%;background:#f6f1e4;color:#262c5c;font:400 clamp(17px,4.9vw,34px)/1.18 "Caveat Brush",cursive;text-align:left;transform:rotateY(180deg)}
+#turn[aria-pressed=true] img{transform:rotateY(-180deg)}
+#turn[aria-pressed=true] .back{transform:none}
+.print figcaption{margin-top:18px;color:#b3adcf}
+.who section{margin-top:44px}
+.who section>h2{font-size:clamp(24px,6.4vw,32px)}
+.who section>p{margin-top:8px;color:#e3d9ee}
+.mine article{margin-top:18px}
+.mine img{display:block;max-width:100%;max-height:78vh;height:auto;background:#0c0d1a}
+.mine h3{margin:12px 0 0;font-size:21px;line-height:1.2;overflow-wrap:anywhere}
+.mine article p{margin-top:4px;color:#e3d9ee}
+.mine[data-many]{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:22px 18px}
+.mine[data-many] h2,.mine[data-many] .next{grid-column:1/-1;margin-top:0}
+.mine[data-many] article{margin-top:0}
+.mine[data-many] img{width:100%;aspect-ratio:1;object-fit:contain}
+.mine[data-many] h3{font-size:18px}
+.mine[data-many] article p{font-size:16px;line-height:1.4}
+.faces,.works{list-style:none;margin:16px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:16px 14px}
+.works{grid-template-columns:repeat(auto-fill,minmax(128px,1fr))}
+.faces a,.works a{display:block;font-size:15px;line-height:1.25;color:#e3d9ee;overflow-wrap:anywhere}
+.faces img,.works img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:contain;background:#0c0d1a;margin-bottom:6px}
+.works small{display:block;margin-top:2px;color:#ffbe3c;font-size:14px}
+/* the ring */
+.web{padding:18px 18px 0}
+.web .owl{max-width:640px}
+.ring{position:relative;width:100%;max-width:760px;aspect-ratio:1;margin:14px 0 0;-webkit-user-select:none;user-select:none}
+.ring canvas{position:absolute;inset:0;width:100%;height:100%}
+.rim{position:absolute;inset:0;border-radius:50%;touch-action:none;cursor:grab}
+.rim:active{cursor:grabbing}
+.hub{position:absolute;inset:27%;border-radius:50%;display:grid;place-items:center;text-align:center}
+.hub a{display:block;text-decoration:none}
+.hub img{display:block;width:auto;max-width:min(38vw,250px);height:auto;max-height:min(27vw,190px);margin:0 auto;border:2px solid #d4b06e;background:#0c0d1a;box-shadow:0 8px 26px rgba(0,0,0,.6)}
+.hub img:not([src]){visibility:hidden}
+.hub b{display:inline-block;margin-top:9px;padding:1px 10px;border-radius:99px;background:rgba(20,22,43,.86);font-size:clamp(17px,4.6vw,24px);line-height:1.2;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
+.tools{display:flex;flex-wrap:wrap;align-items:center;gap:12px 22px;margin-top:16px}
+.tools label{display:flex;align-items:center;gap:10px;white-space:nowrap;max-width:100%}
+select{min-height:46px;min-width:0;flex:1 1 auto;max-width:250px;padding:8px 12px;border:2px solid #fff0d6;border-radius:10px;background:#0c0d1a;color:#fff0d6;font:500 17px Jost,system-ui,sans-serif}
+.words{min-height:5.5em;margin-top:18px;max-width:760px}
+.words p+p{margin-top:8px}
+.words .to{color:#ffcf6b}
+.words .from{color:#ff9db0}
+.who.who .text{padding-bottom:4px}
+@media(prefers-reduced-motion:reduce){#turn img,.back{transition:none}}

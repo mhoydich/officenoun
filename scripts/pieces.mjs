@@ -11,7 +11,11 @@ export const day = (iso) => { const [, m, d] = iso.split("-").map(Number); retur
 export const said = (p) => (p.kind === "skeleton" ? "A skeleton" : p.name);
 export const home = (p) => (p.x[0] ? "https://x.com/" + p.x[0] : p.site || p.shop || p.link);
 
-const head = ({ title, say, url, og, line, pic, alt, css }) => `<!doctype html>
+const { people } = JSON.parse(await readFile(at("data/by.json"), "utf8"));
+/* everybody who made this one, if they've got a page */
+export const whose = (p) => people.filter((o) => o.pieces.includes(p.slug));
+const credit = (p) => { const w = whose(p); return w.length > 1 ? w.map((o) => `<a href="/by/${o.slug}/">${esc(o.name)}</a>`).join(" and ") : `<a href="${w.length ? `/by/${w[0].slug}/` : esc(home(p))}">${esc(p.by)}</a>`; };
+export const head = ({ title, say, url, og, line, pic, alt, css, size = [1280, 720], nav = '<a href="/live/walls/">the walls, live</a>' }) => `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -22,16 +26,16 @@ const head = ({ title, say, url, og, line, pic, alt, css }) => `<!doctype html>
 <meta property="og:title" content="${esc(og)}">
 <meta property="og:description" content="${esc(line)}">
 <meta property="og:image" content="${pic}">
-<meta property="og:image:width" content="1280">
-<meta property="og:image:height" content="720">
+<meta property="og:image:width" content="${size[0]}">
+<meta property="og:image:height" content="${size[1]}">
 <meta property="og:image:alt" content="${esc(alt)}">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="${css}piece.css">
 </head>
 <body>
-<header><a href="/">office noun</a><a href="/live/walls/">the walls, live</a></header>
+<header><a href="/">office noun</a>${nav}</header>
 `;
-const foot = `<footer>
+export const foot = `<footer>
   <p>The pictures belong to the artists who made them. We only own a copy of each. The owl, the wall and the music are ours, and they're cc0. The owl's lines are written by an AI at the office. He's official Nouns art, not affiliated with Nouns DAO.</p>
 </footer>
 `;
@@ -44,14 +48,14 @@ export function page(p, before, after, film) {
   <div class="text">
     <button type="button" id="s">Turn the sound on</button>
     <h1><a href="${esc(p.link)}">${esc(p.name)}</a></h1>
-    <p class="by">by <a href="${esc(home(p))}">${esc(p.by)}</a></p>
+    <p class="by">by ${credit(p)}</p>
     <p class="owl">${esc(p.line)} ${esc(p.know)}</p>
     <p class="do"><a class="b" href="${esc(post)}">Post it</a><a class="b" href="${clip}?save">Save the film</a></p>
     <p class="next">${came} <span id="next">The owl walks past it every 48 minutes on <a href="${film}/">the long film</a>.</span></p>
     <section class="yours">
       <h2>Is this one yours?</h2>
-      <p>Hello, and thank you for making it. The film's twenty seconds long, it has your name on it, and you can use it however you like.</p>
-      <p>If your name's wrong, or you'd rather it wasn't here, tell <a href="https://x.com/officenoun">@officenoun</a> and we'll fix it the same day.</p>
+      <p>Hello, and thank you for making it. ${whose(p).length ? `There's <a href="/by/${whose(p)[0].slug}/">a page for you</a>, with a photo of the whole office standing in front of ${whose(p)[0].pieces.length > 1 ? "everything of yours" : "it"}. The photo and the film are yours to use.` : "The film's yours to use however you like."}</p>
+      <p>If something's wrong, or you'd rather it wasn't here, tell <a href="https://x.com/officenoun">@officenoun</a> and we'll fix it the same day.</p>
     </section>
     <nav aria-label="Other pieces"><a href="../${before.slug}/" rel="prev"><span>the one before</span>${esc(before.name)}</a><a href="../${after.slug}/" rel="next"><span>the one after</span>${esc(after.name)}</a></nav>
     <p class="all"><a href="../">Everybody on the wall</a></p>
@@ -64,14 +68,15 @@ ${foot}<script src="../piece.js" defer></script>
 }
 
 export function index(pieces) {
-  const by = new Map(); for (const p of pieces) by.set(p.by, [...(by.get(p.by) ?? []), p]);
+  const by = new Map(); for (const p of pieces) { const w = whose(p), k = w.length === 1 ? w[0].name : p.by; by.set(k, [...(by.get(k) ?? []), p]); }
   const folk = [...by].sort(([a], [b]) => a.localeCompare(b, "en", { sensitivity: "base" }));
   return head({ title: "Is one of these yours? · Office Noun", say: `Everybody whose work is on our walls: ${pieces.length} pieces by ${folk.length} makers, with a twenty-second film of each. If one's yours, the film's yours to use.`, url: "https://officenoun.xyz/piece/", og: "if you made one of these: hello.", line: `${pieces.length} pieces by ${folk.length} makers, and a twenty-second film of each one.`, pic: "https://officenoun.xyz/piece/pics/hello.jpg", alt: "The words: if you made one of these, hello. An owl stands underneath in a dark corridor", css: "" }) + `<main class="list">
   <h1>Is one of these yours?</h1>
-  <p class="owl">This is everybody whose work is on our walls. There's a twenty-second film of each piece with the maker's name on it. If it's yours, the film's yours to use.</p>
+  <p class="owl">This is everybody whose work is on our walls. Everybody has a page, with a photo of the whole office standing in front of what they made. If one's yours, it's yours to use.</p>
+  <p class="owl"><a href="/by/">61 of them own each other's work</a>, and you can play it like a harp.</p>
   <p class="find"><label for="q">Find a name</label><input id="q" type="search" autocomplete="off" spellcheck="false"></p>
   <ul id="folk">
-${folk.map(([who, ps]) => `    <li${ps.length > 1 ? ' class="many"' : ""} data-q="${esc([who, ...ps[0].x, ...ps.map((p) => p.name)].join(" ").toLowerCase())}"><h2>${esc(who)}</h2><p>${ps.map((p) => `<a href="${p.slug}/"><img src="/wall/art/${p.pic}" alt="" width="160" height="160" loading="lazy"><span>${esc(p.name)}</span></a>`).join("")}</p></li>`).join("\n")}
+${folk.map(([who, ps]) => `    <li${ps.length > 1 ? ' class="many"' : ""} data-q="${esc([who, ...ps[0].x, ...ps.map((p) => p.name)].join(" ").toLowerCase())}"><h2>${whose(ps[0]).length === 1 ? `<a href="/by/${whose(ps[0])[0].slug}/">${esc(whose(ps[0])[0].name)}</a>` : esc(who)}</h2><p>${ps.map((p) => `<a href="${p.slug}/"><img src="/wall/art/${p.pic}" alt="" width="160" height="160" loading="lazy"><span>${esc(p.name)}</span></a>`).join("")}</p></li>`).join("\n")}
   </ul>
   <p id="none" hidden>Nobody by that name yet.</p>
 </main>
