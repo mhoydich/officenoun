@@ -1,0 +1,16 @@
+{
+ "no": 1,
+ "date": "Sunday, December 27, 2026",
+ "headline": "The sun came in first",
+ "deck": "Thousand oaks sun won the first guest race by a length and a half. 東京ゴジラ was second, and has asked to see the photo.",
+ "caption": "The photo. The red line’s the finish.",
+ "photo": "The finish of race 877, seen from the side. An orange horse with a sunset on its back is at the red line. A dark blue horse with a snowy mountain on its back is just behind it. Six more horses are spread out across the grass behind them.",
+ "bars": { "0": "#c46a35", "1": "#6b4226", "2": "#6f97ee", "3": "#57b9a1", "4": "#d9b878", "5": "#9aa0ad", "6": "#9a7af0", "7": "#2b2f45", "8": "#ff5f3f", "9": "#7f8aa3", "10": "#e8b62c", "11": "#ff8fa3" },
+ "notes": [
+  { "head": "Our only unbeaten horse", "text": "Thousand oaks sun has run once and won once. It belongs to the boss, and we know how that looks. It’s why we don’t make the number." },
+  { "head": "The closest we’ve had", "text": "On Saturday at 5:15 pm, {first} beat {second} by {gap} of a second. Neither of them noticed." },
+  { "head": "The fastest lap", "text": "It’s still {quick}, in {lap}, back in race {race}. It hasn’t mentioned it since." },
+  { "head": "From the grass", "text": "Gbabysl1me came seventh and was still drying. Please don’t walk on the inside rail until Tuesday." }
+ ],
+ "next": { "head": "The next one’s on January 3", "text": "It’s a Sunday, at 3:02 pm in El Segundo. All three guests are coming back, and there are five more stalls. Tell us your horse’s name before noon that day and we’ll draw it, put somebody on its back and run it.", "post": "@officenoun my horse is called " }
+}
