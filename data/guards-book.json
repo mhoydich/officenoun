@@ -401,6 +401,7 @@
    "line": "it came in with the one next door. it hasn’t stopped looking at it.",
    "words": "Graphic designer, illustrator"
   },
+  "KT1LHHLso8zQWQWg1HUukajdxxbkGfNoHjh6/1188": { "line": "the shirt gets here about a minute before he does." },
   "KT1QqTVamPvqEHMCKkzvYN8mxsxCCYjQKsdD/431": {
    "line": "four and a half years on the shelf, and he never once looked worried. he’s home now."
   }
@@ -408,7 +409,7 @@
  "sets": {
   "KT1QqTVamPvqEHMCKkzvYN8mxsxCCYjQKsdD": {
    "name": "Froggos",
-   "line": "there’s a lot of them now, and not one will say who started it."
+   "line": "there’s a lot of them now, and lucas drew every one."
   },
   "KT1Xphnv7A1sUgRwZsecmAGFWm7WNxJz76ax": {
    "name": "of the Tez Dozen",
@@ -431,6 +432,8 @@
   "KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/888101"
  ],
  "leave_out_why": "An artist's first or latest piece that doesn't belong on this channel, or whose picture is blank. Look at the new ones after every run.",
+ "drawn_by": { "KT1QqTVamPvqEHMCKkzvYN8mxsxCCYjQKsdD": { "address": "tz1ZBpQtFWmSMLm2pbjEiYXnAjCEBdpVpcEu", "alias": "lucas", "twitter": "https://x.com/licas33gb" } },
+ "drawn_by_why": "The project's wallet made these on the chain, so the chain doesn't know who drew them. Lucas did: https://x.com/licas33gb/status/2137279499855147509",
  "names": {
   "tz1cALmpTf7EeeSBXHAX2rcnR4WAP8tSWkt6": "mumupixels",
   "tz1hr5gMYxwc5nEx8caYKmMxwAguwzWZRcC6": "Mavka Lisova"
