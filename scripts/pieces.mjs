@@ -1,0 +1,90 @@
+// A page for each picture on our walls: a twenty-second film of it, who made it, and when the owl gets to it next.
+//   node scripts/pieces.mjs
+// It reads data/pieces.json and writes public/piece/. The share pictures (public/piece/pics) come off the film itself.
+import { mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
+import { pathToFileURL } from "node:url";
+const at = (p) => new URL("../" + p, import.meta.url);
+export const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+export const day = (iso) => { const [, m, d] = iso.split("-").map(Number); return MONTHS[m - 1] + " " + d; };
+/* a skeleton's title is eight emoji, so in a sentence he's "a skeleton" */
+export const said = (p) => (p.kind === "skeleton" ? "A skeleton" : p.name);
+export const home = (p) => (p.x[0] ? "https://x.com/" + p.x[0] : p.site || p.shop || p.link);
+
+const head = ({ title, say, url, og, line, pic, alt, css }) => `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>${esc(title)}</title>
+<meta name="description" content="${esc(say)}">
+<link rel="canonical" href="${url}">
+<meta property="og:title" content="${esc(og)}">
+<meta property="og:description" content="${esc(line)}">
+<meta property="og:image" content="${pic}">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="720">
+<meta property="og:image:alt" content="${esc(alt)}">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="${css}piece.css">
+</head>
+<body>
+<header><a href="/">office noun</a><a href="/live/walls/">the walls, live</a></header>
+`;
+const foot = `<footer>
+  <p>The pictures belong to the artists who made them. We only own a copy of each. The owl, the wall and the music are ours, and they're cc0. The owl's lines are written by an AI at the office. He's official Nouns art, not affiliated with Nouns DAO.</p>
+</footer>
+`;
+
+export function page(p, before, after, film) {
+  const url = "https://officenoun.xyz/piece/" + p.slug + "/", clip = film + "/clip/" + p.slug + ".mp4", came = p.how === "gift" ? "It was a present, on " + day(p.on) + "." : "It's been on our wall since " + day(p.on) + ".";
+  const post = "https://x.com/intent/tweet?text=" + encodeURIComponent(`${p.kind === "skeleton" ? "a skeleton" : p.name}, by ${p.by}, on the wall at @officenoun`) + "&url=" + encodeURIComponent(url);
+  return head({ title: `${said(p)}, by ${p.by} · Office Noun`, say: `A twenty-second film of ${p.kind === "skeleton" ? "a skeleton" : p.name}, by ${p.by}. ${came}`, url, og: `${said(p)}, by ${p.by}`, line: p.line, pic: "https://officenoun.xyz/piece/pics/" + p.slug + ".jpg", alt: `${said(p)} by ${p.by}, framed under a lamp, with an owl standing guard`, css: "../" }) + `<main data-slug="${p.slug}" data-film="${film}">
+  <div class="film"><video id="v" src="${clip}" poster="../pics/${p.slug}.jpg" width="1280" height="720" muted loop autoplay playsinline preload="metadata" aria-label="${esc(said(p) + " by " + p.by)}, on the wall, with the owl's two lines about it"></video></div>
+  <div class="text">
+    <button type="button" id="s">Turn the sound on</button>
+    <h1><a href="${esc(p.link)}">${esc(p.name)}</a></h1>
+    <p class="by">by <a href="${esc(home(p))}">${esc(p.by)}</a></p>
+    <p class="owl">${esc(p.line)} ${esc(p.know)}</p>
+    <p class="do"><a class="b" href="${esc(post)}">Post it</a><a class="b" href="${clip}?save">Save the film</a></p>
+    <p class="next">${came} <span id="next">The owl walks past it every 48 minutes on <a href="${film}/">the long film</a>.</span></p>
+    <section class="yours">
+      <h2>Is this one yours?</h2>
+      <p>Hello, and thank you for making it. The film's twenty seconds long, it has your name on it, and you can use it however you like.</p>
+      <p>If your name's wrong, or you'd rather it wasn't here, tell <a href="https://x.com/officenoun">@officenoun</a> and we'll fix it the same day.</p>
+    </section>
+    <nav aria-label="Other pieces"><a href="../${before.slug}/" rel="prev"><span>the one before</span>${esc(before.name)}</a><a href="../${after.slug}/" rel="next"><span>the one after</span>${esc(after.name)}</a></nav>
+    <p class="all"><a href="../">Everybody on the wall</a></p>
+  </div>
+</main>
+${foot}<script src="../piece.js" defer></script>
+</body>
+</html>
+`;
+}
+
+export function index(pieces) {
+  const by = new Map(); for (const p of pieces) by.set(p.by, [...(by.get(p.by) ?? []), p]);
+  const folk = [...by].sort(([a], [b]) => a.localeCompare(b, "en", { sensitivity: "base" }));
+  return head({ title: "Is one of these yours? · Office Noun", say: `Everybody whose work is on our walls: ${pieces.length} pieces by ${folk.length} makers, with a twenty-second film of each. If one's yours, the film's yours to use.`, url: "https://officenoun.xyz/piece/", og: "if you made one of these: hello.", line: `${pieces.length} pieces by ${folk.length} makers, and a twenty-second film of each one.`, pic: "https://officenoun.xyz/piece/pics/hello.jpg", alt: "The words: if you made one of these, hello. An owl stands underneath in a dark corridor", css: "" }) + `<main class="list">
+  <h1>Is one of these yours?</h1>
+  <p class="owl">This is everybody whose work is on our walls. There's a twenty-second film of each piece with the maker's name on it. If it's yours, the film's yours to use.</p>
+  <p class="find"><label for="q">Find a name</label><input id="q" type="search" autocomplete="off" spellcheck="false"></p>
+  <ul id="folk">
+${folk.map(([who, ps]) => `    <li${ps.length > 1 ? ' class="many"' : ""} data-q="${esc([who, ...ps[0].x, ...ps.map((p) => p.name)].join(" ").toLowerCase())}"><h2>${esc(who)}</h2><p>${ps.map((p) => `<a href="${p.slug}/"><img src="/wall/art/${p.pic}" alt="" width="160" height="160" loading="lazy"><span>${esc(p.name)}</span></a>`).join("")}</p></li>`).join("\n")}
+  </ul>
+  <p id="none" hidden>Nobody by that name yet.</p>
+</main>
+${foot}<script src="piece.js" defer></script>
+</body>
+</html>
+`;
+}
+
+export async function write() {
+  const { pieces, film } = JSON.parse(await readFile(at("data/pieces.json"), "utf8")), keep = new Set(["pics", ...pieces.map((p) => p.slug)]);
+  for (const e of await readdir(at("public/piece/"), { withFileTypes: true })) if (e.isDirectory() && !keep.has(e.name)) await rm(at("public/piece/" + e.name), { recursive: true });
+  for (const [i, p] of pieces.entries()) { await mkdir(at("public/piece/" + p.slug + "/"), { recursive: true }); await writeFile(at("public/piece/" + p.slug + "/index.html"), page(p, pieces.at(i - 1), pieces[(i + 1) % pieces.length], film)); }
+  await writeFile(at("public/piece/index.html"), index(pieces)); return pieces.length;
+}
+if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) console.log(await write(), "pages");
