@@ -1,0 +1,436 @@
+{
+ "about": "The book the guards write in, one line for each picture on our walls. A line says something true about that picture, kindly. \"words\" are the artist's own, copied exactly from what they wrote about the piece or about themselves; scripts/walls.mjs checks that they are.",
+ "lines": {
+  "KT1Ev4qFZpBfypivDZLhT1kGqeqPTtbxkys7/0": {
+   "line": "still walking. hasn’t asked for directions once.",
+   "words": "Digital artist and illustrator"
+  },
+  "KT1W4nVeXozWocqVuhMaJp6qytedrtsnbZiV/0": {
+   "line": "we have the same shift. one of us is better at it.",
+   "words": "A black cat sleeps, curled into a perfect stillness, on a stepped Art Deco plinth."
+  },
+  "KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/715673": {
+   "line": "it has a knob, and the knob works. i’ve been told that’s enough now.",
+   "words": "This #OBJKT shows all community Teia logos with author names"
+  },
+  "KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/501556": {
+   "line": "sword 23, heart 26. i’d let him in.",
+   "words": "Pixel artist who's obsessed with retro RPG games."
+  },
+  "KT1HZVd9Cjc2CMe3sQvXgbxhpJkdena21pih/21774834975623554254696119751337106563220906985171663496680937747803662057611": {
+   "line": "he’s brought war and peace and a cordless phone. he’s planning to stay.",
+   "words": "skeleton gifs, etc"
+  },
+  "KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/728494": {
+   "line": "one star out of three. he’s in no rush about the other two.",
+   "words": "Again... slow and steady..."
+  },
+  "KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/730273": {
+   "line": "one slice, doing the work of six.",
+   "words": "turning bread into crypto"
+  },
+  "KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/735379": {
+   "line": "in a jar. in the lead.",
+   "words": "vroom vroom"
+  },
+  "KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/808273": {
+   "line": "she’s faster than her own hair.",
+   "words": "Artist based in Rio"
+  },
+  "KT1SEE64AgKMfdfYoMDMA8DLePzrGUrRL8z3/413": {
+   "line": "it’s always the same walk and never the same person.",
+   "words": "Digitally embodied entity using the internet to draw animated GIFS"
+  },
+  "KT1QfNSri1odF4jRur8uGpVkdj6yzy9gYXqt/10": {
+   "line": "good suits. not one of them will tell me who’s hosting.",
+   "words": "My art is about what we don't always see with our eyes, but we know for certain exists"
+  },
+  "KT1QyNsGksdJSy9E4aFQTiCsPjdWH3qkYRfw/54": {
+   "line": "somebody’s about to win the cat. i’m rooting for the cat.",
+   "words": "When I grab a doll from the doll machine, it makes me so happy."
+  },
+  "KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/873096": {
+   "line": "there’s a dog on the lake. on it. i’ve stopped asking."
+  },
+  "KT1Ua5zuvFpPP1peDHrdR1JL3HQKb51zsDXB/16": {
+   "line": "the hills move when you look away. and when you don’t.",
+   "words": "Curatorial surrealist researcher"
+  },
+  "KT1C64XtpTZ85ue3atoRPtph2znDBkdCWESj/253": {
+   "line": "the sky’s wearing every color it owns tonight. the trees just watch.",
+   "words": "first try with Meredu platform and I love it!"
+  },
+  "KT1R89ivyMC9qe99SEYkn9zHJK7kv9238u9k/41": {
+   "line": "she’s been reading since i came on. so has he, over her shoulder.",
+   "words": "NFT Artist & Small Collector"
+  },
+  "KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/883024": {
+   "line": "fifty-one issues in, and a proper goodbye on the cover. that’s how you do it.",
+   "words": "Monthly Clean NFT Comic Zine!"
+  },
+  "KT1Vqbz53xxuqdMm3QrmiJ9AprXiBvAQRGmm/36": {
+   "line": "the flight plan says fuel, 3000. wind, three question marks. i’ve worked for this man.",
+   "words": "Digital hermit"
+  },
+  "KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/885364": {
+   "line": "it’s a dog. it says so on the label, and i believe it.",
+   "words": "bauf bauf"
+  },
+  "KT1XaCf6gkjFnKg3QmPfn6gep53moMvjkj1E/49258": {
+   "line": "we split the night. i do till two, the cat does the rest.",
+   "words": "GLOWING EYES WATCHING THE DARKNESS."
+  },
+  "KT1Q1ZtDEW87VfZMs3QFnYX5Lbh8wN2B5ypV/504": {
+   "line": "i turned the radio off for this one. it’s hearing enough already.",
+   "words": "In Korean and in Hungarian, the inner ear is named after the snail"
+  },
+  "KT1HZqnEzqsyWjdU8JXP1d5y8EDVmAMFLu1z/2": {
+   "line": "an amp, a cactus, and somebody who’s just stepped out for a minute.",
+   "words": "My every day life on Objkt"
+  },
+  "KT1Q1ZtDEW87VfZMs3QFnYX5Lbh8wN2B5ypV/591": {
+   "line": "it’s picking up a station my radio doesn’t get.",
+   "words": "SMART FROGS. UNUSUAL FREQUENCIES."
+  },
+  "KT1XaCf6gkjFnKg3QmPfn6gep53moMvjkj1E/50487": {
+   "line": "two people in that street. i’m keeping an eye on the hat.",
+   "words": "In the distance, a small figure in a red coat walks along the wet cobblestone road toward the tall buildings."
+  },
+  "KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/886797": {
+   "line": "his chest says there’s hope, in tagalog. nobody’s looked up yet.",
+   "words": "Digitally drawn animation"
+  },
+  "KT1RN13yqoprukizW3jSyLpKPetMvShbRCLm/5": {
+   "line": "it’s been about to rain all night. i brought my umbrella to work.",
+   "words": "I wanted to catch that exact moment when the autumn leaves look almost too bright against a heavy, dark sky."
+  },
+  "KT1XaCf6gkjFnKg3QmPfn6gep53moMvjkj1E/51838": {
+   "line": "always midnight, always snowing, and there’s always a machine free.",
+   "words": "Art adventure with different mediums styles and new ideas"
+  },
+  "KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/887629": {
+   "line": "engine’s off. i still check it for keys.",
+   "words": "The Usual is Usually Unusual"
+  },
+  "KT1TJNQfcWo9URsQorQLqtzfSLuogqa2kQqS/11": {
+   "line": "white on white, and it still saw me first.",
+   "words": "It is wonderful to merge with one’s surroundings - to enjoy the beauty and be a part of it"
+  },
+  "KT1VDPTkpUrBqz5jzKgFTP5Sxrg23H2MNA9p/305": {
+   "line": "to nap or not to nap. there’s already a paw on the answer.",
+   "words": "Tatyana, digital,traditional and NFT artist"
+  },
+  "KT1RXGYs7CayP4SCwbpiBFMDqUpHWfTDtDxK/8": {
+   "line": "somebody left the copier on overnight and it got ideas.",
+   "words": "Semicolon is a pause, not the end."
+  },
+  "KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/285395": {
+   "line": "duck, goose or pony. it turns all the way round so you can check. i still couldn’t tell you.",
+   "words": "Don't feed after midnight, water is not an issue."
+  },
+  "KT1H9Nvud4PwjQVuqWHGAzbPZbVPkywAqku6/19": {
+   "line": "it was made for a waiting room in copenhagen. it’s still very good at waiting.",
+   "words": "Awakening of the NFT poltergeist, one gif at a time..."
+  },
+  "KT1DkiD1UyMXLgGX7WrU8SuezvU7hrhZs2YX/4": {
+   "line": "i’ve read it four times. it comes out different.",
+   "words": "working also under the moniker of tisane."
+  },
+  "KT1XaCf6gkjFnKg3QmPfn6gep53moMvjkj1E/45470": {
+   "line": "a whole city, rolled up so it’ll go in the post.",
+   "words": "Creative coder, generative geometrist, medical radiation physicist"
+  },
+  "KT1LjmAdYQCLBjwv4S2oFkEzyHVkomAf5MrW/30997": {
+   "line": "i see a man holding his breath. the day shift sees a vase.",
+   "words": "It’s part of a selection of outputs that I really enjoy and wanted to keep track of"
+  },
+  "KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/823183": {
+   "line": "clocked out, sunglasses on, gone.",
+   "words": "I am Kaki Jalan, I love going out!"
+  },
+  "KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/17307": {
+   "line": "yellowtail’s cousin. written in 1998, and nobody met it till 2021.",
+   "words": "Artist, researcher, educator, instigator."
+  },
+  "solana/2QGNwDV4ssFV5P2Sz614s1FpTUduPHdXhWw9LBmpHbHr": {
+   "line": "neither of them is letting go first."
+  },
+  "solana/EF3fSzPgfLNefzsF4uZKTajVevHRAkCeioWr7pJ4NL5w": {
+   "line": "shiniest cab we’ve ever had. it doesn’t stop for me either."
+  },
+  "KT1VydpgDesq8eiH5tfdwk125916L2XpBe2r/25": {
+   "line": "press a horse and it goes faster. i found that out by accident, three times.",
+   "words": "deeply grateful to everyone collecting my art."
+  },
+  "KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/883009": {
+   "line": "comes up. has a look. goes back down. same.",
+   "words": "Wooooow"
+  },
+  "KT1Q1ZtDEW87VfZMs3QFnYX5Lbh8wN2B5ypV/416": {
+   "line": "one blue pen, five hours. he’s not late, he’s bringing the ball.",
+   "words": "If life is a football field, I start late but still reach the goal."
+  },
+  "KT1XaCf6gkjFnKg3QmPfn6gep53moMvjkj1E/51488": {
+   "line": "the fish have seen the line. nobody’s told the cats.",
+   "words": "Two cool cats out fishing, but the fish are way smarter!"
+  },
+  "KT1JfXBYRmkJSQa17zBMBMUTGJTunaARFR1E/2": {
+   "line": "his name’s narangi and there’s cake. i was told to stay at my post.",
+   "words": "Narangi isn’t just my cat."
+  },
+  "KT1PZMvGjn64ZiobYx8EbXouHhB4WNWPNq9F/43": {
+   "line": "it’s a game where you break the walls. management would like it known that these ones are fine.",
+   "words": "stay psychedelic"
+  },
+  "KT1VbYP2YYRog3tZ5ZsgcuAi3gaUyfN3HDtv/5": {
+   "line": "the sign says go home. i’d go home.",
+   "words": "ENjoy the EXperience"
+  },
+  "KT1PYhNMBCprinac3LZcc7FAeFciBDjtk199/9": {
+   "line": "she’s waiting for the train to go by. so am i.",
+   "words": "More artist than photographer."
+  },
+  "KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/196815": {
+   "line": "made it to the top. hasn’t said what’s next."
+  },
+  "KT1BvP5cbFY5LJDJsRGsi6Ws3mEk7JVLwWHr/87": {
+   "line": "somebody’s at work in there. i knock before i go past.",
+   "words": "Making, and continuously making."
+  },
+  "KT1STGKYn5e6HHGNDftRp625w5k6xU3nfhZH/142": {
+   "line": "two hundred pigeons, one stolen fry. the jury’s still out.",
+   "words": "200 pigeons pack the courtroom to see the trial"
+  },
+  "KT1VcDAYGLhGBHHQWZo7CgqVFffJumAXQMrw/0": {
+   "line": "every crayon got a turn.",
+   "words": "British artist based in New York"
+  },
+  "KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/9954": {
+   "line": "draw a line and it keeps on drawing it. it’s been like that since 1998.",
+   "words": "Artist, researcher, educator, instigator."
+  },
+  "KT1AFq5XorPduoYyWxs5gEyrFK6fVjJVbtCj/248": {
+   "line": "found you. that’s the good bit of the whole game.",
+   "words": "I like the look in your eyes when I find you"
+  },
+  "KT1AFq5XorPduoYyWxs5gEyrFK6fVjJVbtCj/9815": {
+   "line": "oil on canvas, taipei, 2007. you don’t say anything about this one. you stand up a bit straighter.",
+   "words": "Oil on canvas 45.5x53cm 2007 Painted in Taipei"
+  },
+  "KT1AFq5XorPduoYyWxs5gEyrFK6fVjJVbtCj/10140": {
+   "line": "evening in a ukrainian village. i keep the lights low for this one.",
+   "words": "Evening in the Ukrainian village."
+  },
+  "KT1AFq5XorPduoYyWxs5gEyrFK6fVjJVbtCj/6510": {
+   "line": "made by hand, by somebody who was scared of making things. look at it now.",
+   "words": "This is a series of handmade gelatin prints that helps me conquer the fear of creating since 2021."
+  },
+  "KT1AFq5XorPduoYyWxs5gEyrFK6fVjJVbtCj/27463": {
+   "line": "the iron was there first. nobody’s told the tree.",
+   "words": "老屋的鐵窗花，是台灣街巷最沉默的抒情詩"
+  },
+  "KT1HZVd9Cjc2CMe3sQvXgbxhpJkdena21pih/80149604321696767389148037520535915056939614793435973538526872652759166924468": {
+   "line": "he’s holding a small hole. you learn not to ask what’s in it.",
+   "words": "skeleton gifs, etc"
+  },
+  "KT1AFq5XorPduoYyWxs5gEyrFK6fVjJVbtCj/26310": {
+   "line": "towers, tin factories and orchards, all at once. that’s the drive through central taiwan.",
+   "words": "an art creation inspired by the landscapes of central Taiwan"
+  },
+  "KT1HZVd9Cjc2CMe3sQvXgbxhpJkdena21pih/107312393680267229042134345833499142943186178774692065100395303065481994489103": {
+   "line": "beret, a peach and a bucket of chicken. an artist’s lunch.",
+   "words": "skeleton gifs, etc"
+  },
+  "KT1AFq5XorPduoYyWxs5gEyrFK6fVjJVbtCj/1610": {
+   "line": "it’s the plan for an exhibition. so now we’re an exhibition of a plan.",
+   "words": "The draft by YAO Chung-Han"
+  },
+  "KT1HZVd9Cjc2CMe3sQvXgbxhpJkdena21pih/62464264478993150243139040040659111899346800839753254119686479570581345837123": {
+   "line": "he’s brought a frog to moby dick.",
+   "words": "skeleton gifs, etc"
+  },
+  "KT1AFq5XorPduoYyWxs5gEyrFK6fVjJVbtCj/8061": {
+   "line": "the sea keeps coming in, and he stays. so i stay too."
+  },
+  "KT1UWTzBTLeLzUuNK111XACNx2Rfvfxgb2Cu/25": {
+   "line": "that’s the cat’s beach. the island’s only visiting."
+  },
+  "KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/875057": {
+   "line": "the moon’s out, the car’s parked, and the picture still can’t sit down.",
+   "words": "All that was missing was the glitch."
+  },
+  "KT1NfZ21hgJVYR79GgmQn6FDbNn8Pu5VuLRd/20": {
+   "line": "there’s a bench in this one. my feet noticed before i did.",
+   "words": "Photographer | Artist"
+  },
+  "KT1Fzn6BEBTkzqpmp65x4jt4othQqfHjCtAF/209": {
+   "line": "the tree’s asking for ninety-nine art. we’ve got it covered.",
+   "words": "PETSCII & Stuff"
+  },
+  "KT1L2wzAuWm7bK9accvjBpEBs5mZjdJ5R7xG/49": {
+   "line": "you need 4,444 points to save christmas. i got 310. sorry, everybody.",
+   "words": "Visual Artist"
+  },
+  "KT1XaCf6gkjFnKg3QmPfn6gep53moMvjkj1E/53656": {
+   "line": "two of them, one balloon, one cat. i go the long way round.",
+   "words": "I draw. Only black. Only white. Endless stories"
+  },
+  "KT1VHoxXoYX9LYEKe1AjPHaRq3zPZ4cZd6my/5057": {
+   "line": "he’s waiting for a dragonfly. i’ve never seen anybody do it so well.",
+   "words": "Green frog on a reed waiting to catch a dragonfly"
+  },
+  "KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/887951": {
+   "line": "green on green, and you still see the beetle first. i respect that."
+  },
+  "KT1VDPTkpUrBqz5jzKgFTP5Sxrg23H2MNA9p/301": {
+   "line": "the cat plays, the goldfish listen. nobody claps, because of the water.",
+   "words": "Tatyana, digital,traditional and NFT artist"
+  },
+  "KT1XaCf6gkjFnKg3QmPfn6gep53moMvjkj1E/53525": {
+   "line": "the label says to keep on making things. we’re leaving it up past christmas.",
+   "words": "let your heart open, and your mind clear",
+   "still": 1
+  },
+  "KT1GxqKv8tWVxRrWADVcWnKp6UDkqhpcTtKv/88": {
+   "line": "best hair on the whole corridor.",
+   "words": "This Christmas, I wish you the gift of never losing your sense of wonder at perfectly useless things."
+  },
+  "KT1EKNnM4kKS7k6CMMsEtMYvPDPawnTtsdeK/6": {
+   "line": "a maki roll with a horse in it. i was going to have sushi.",
+   "words": "Not a horse-shaped roll. Not a roll-shaped horse."
+  },
+  "KT1KexwpdfpB17bcT5ySHadiQyR6noaRsJs9/61": {
+   "line": "two big hands, one small town, tied with a bow. mind the river.",
+   "words": "May this season bring peace to your hearts, warmth to your homes, and beautiful moments to remember."
+  },
+  "KT1HZVd9Cjc2CMe3sQvXgbxhpJkdena21pih/82998848706186315388931738247039873232794926207640861307047483690103742843074": {
+   "line": "an empty crate and a very large drink. it’s a plan, i suppose.",
+   "words": "skeleton gifs, etc"
+  },
+  "KT1HZVd9Cjc2CMe3sQvXgbxhpJkdena21pih/119201250287805322598003746590262490601463777928991746902019688356458820938487": {
+   "line": "the box says this side up. it isn’t. he knows.",
+   "words": "skeleton gifs, etc"
+  },
+  "KT1HZVd9Cjc2CMe3sQvXgbxhpJkdena21pih/30975351928537672786041613740678090992672519918113933600884241928674591463675": {
+   "line": "sunflowers in the recycling and it’s raining video tapes. he’s fine.",
+   "words": "skeleton gifs, etc"
+  },
+  "KT1HZVd9Cjc2CMe3sQvXgbxhpJkdena21pih/28768035317898508959061062255020937160144091328461902897226993877697142718940": {
+   "line": "flowers in one hand, a basket of balls in the other. somebody’s having a nice day.",
+   "words": "skeleton gifs, etc"
+  },
+  "KT1HZVd9Cjc2CMe3sQvXgbxhpJkdena21pih/129982913285770398514145749213139499931186153497682882471066446834310515873136": {
+   "line": "a basket of eyes, and they’re all on me.",
+   "words": "skeleton gifs, etc"
+  },
+  "KT1HZVd9Cjc2CMe3sQvXgbxhpJkdena21pih/101407366933064939708133337671452368138818674058056274472461248372650768525361": {
+   "line": "pretzel hat, pumpkin, ketchup. he’s doing the catering.",
+   "words": "skeleton gifs, etc"
+  },
+  "KT1HZVd9Cjc2CMe3sQvXgbxhpJkdena21pih/107396129612160853211396363986226099532305027627732068462213712334050117870492": {
+   "line": "popcorn in one hand and a spare battery in the other. it’s a long film.",
+   "words": "skeleton gifs, etc"
+  },
+  "KT1TjXk92fhYkwfn3czJuaQp9GWUvDe83PwU/44": {
+   "line": "wet paint. i put the sign out, and then i took it in again.",
+   "words": "Identity drips away and becomes color."
+  },
+  "KT1TjXk92fhYkwfn3czJuaQp9GWUvDe83PwU/46": {
+   "line": "looks right at me every time. i’ve started saying good evening.",
+   "words": "It grew up watching the towers and absorbed their language into its skin."
+  },
+  "KT1XaCf6gkjFnKg3QmPfn6gep53moMvjkj1E/51445": {
+   "line": "she says shh. it’s four in the morning and there’s only me.",
+   "words": "Every Piece Carries A Meaning.. Waiting To Find The Soul That Understands It."
+  },
+  "KT1TRufduZHoTYtEywQziuX8k8YuzS94CRS2/4": {
+   "line": "it says all night, and i thought, finally, somebody who understands.",
+   "words": "They named luck"
+  },
+  "KT1TjXk92fhYkwfn3czJuaQp9GWUvDe83PwU/36": {
+   "line": "there are a lot of strings in this one. i count them so i don’t touch them.",
+   "words": "Every Piece Carries A Meaning.. Waiting To Find The Soul That Understands It."
+  },
+  "KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/887009": {
+   "line": "he’s at the carnival in bonoua, dancing. nobody’s told him it’s a painting.",
+   "words": "The Tezos Côte d'Ivoire Noun dances at the Popo Carnival in Bonoua, Côte d'Ivoire."
+  },
+  "KT1XaCf6gkjFnKg3QmPfn6gep53moMvjkj1E/51085": {
+   "line": "a hard sky and a good cat. the cat’s enough.",
+   "words": "featuring Noun 1754"
+  },
+  "KT1XaCf6gkjFnKg3QmPfn6gep53moMvjkj1E/51084": {
+   "line": "the sky’s on fire and the sunglasses are staying on.",
+   "words": "featuring Noun 1754"
+  },
+  "KT1TjXk92fhYkwfn3czJuaQp9GWUvDe83PwU/26": {
+   "line": "he’s picking flowers up there. take your time.",
+   "words": "Every Piece Carries A Meaning.. Waiting To Find The Soul That Understands It."
+  },
+  "KT1TMGFkMX2twnLm39zd4x928BBNqvgjHpxE/33": {
+   "line": "there’s a whale over the town. nobody down there’s looked up yet.",
+   "words": "Merci!"
+  },
+  "KT1GredNZWVnzAyiyD6rpQ86CpP4HbiyXDJy/97": {
+   "line": "she’s got the moon, the castle and the roses, and it’s still monday.",
+   "words": "she embodies beauty, darkness, and eternal mystery"
+  },
+  "KT1UJde1vykHYKHu3VsbAsFXCip4hipo3ehg/201": {
+   "line": "postage from the republic of zynia. i can’t find it on the map. the letter got here.",
+   "words": "Collector - Taxation Expert - Cat Lover"
+  },
+  "KT1HZVd9Cjc2CMe3sQvXgbxhpJkdena21pih/62457447586555361224555659482443868952462699089199866656573362092499685009596": {
+   "line": "a microphone and a box of notebooks. i think he’s going to read to us.",
+   "words": "skeleton gifs, etc"
+  },
+  "KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/221244": {
+   "line": "checks the phone, checks the machine. i know that face."
+  },
+  "KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/571190": {
+   "line": "zeros, with a dollar sign. i’ve had payslips like it.",
+   "words": "Literally, zeros with a dollar sign & dots."
+  },
+  "KT1LbAPQPkn1oARWWBnPyjyob9Wezje8qpCq/51": {
+   "line": "a knight cat on a banknote, sewn on a machine that’s seventy-four.",
+   "words": "Sewing machine pilot and watercolor bender"
+  },
+  "KT1VKQB2nXpn9D2F46fs23TJmyt31vNMcVzL/0": {
+   "line": "googly eyes help. i’d put them on more things.",
+   "words": "Graphic designer, illustrator"
+  },
+  "KT1VKQB2nXpn9D2F46fs23TJmyt31vNMcVzL/1": {
+   "line": "it came in with the one next door. it hasn’t stopped looking at it.",
+   "words": "Graphic designer, illustrator"
+  }
+ },
+ "sets": {
+  "KT1QqTVamPvqEHMCKkzvYN8mxsxCCYjQKsdD": {
+   "name": "Froggos",
+   "line": "there’s a lot of them now, and not one will say who started it."
+  },
+  "KT1Xphnv7A1sUgRwZsecmAGFWm7WNxJz76ax": {
+   "name": "of the Tez Dozen",
+   "line": "eleven. i’ve looked under all the benches for the twelfth."
+  }
+ },
+ "leave_out": [
+  "KT1AFq5XorPduoYyWxs5gEyrFK6fVjJVbtCj/27463",
+  "KT1AFq5XorPduoYyWxs5gEyrFK6fVjJVbtCj/7861",
+  "KT1AFq5XorPduoYyWxs5gEyrFK6fVjJVbtCj/8098",
+  "KT1C7nKLhPpJ5c8Gv4DPL7fELMuZyLpdcpeL/56",
+  "KT1GredNZWVnzAyiyD6rpQ86CpP4HbiyXDJy/0",
+  "KT1JnaJRbYGUpiD6Bd414uVtWjYRRsCTif1y/0",
+  "KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/157522",
+  "KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/26667",
+  "KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/583590",
+  "KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/883382",
+  "KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/886065",
+  "KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/888101"
+ ],
+ "leave_out_why": "An artist's first or latest piece that doesn't belong on this channel, or whose picture is blank. Look at the new ones after every run.",
+ "names": {
+  "tz1cALmpTf7EeeSBXHAX2rcnR4WAP8tSWkt6": "mumupixels",
+  "tz1hr5gMYxwc5nEx8caYKmMxwAguwzWZRcC6": "Mavka Lisova"
+ },
+ "names_why": "Whose wallet it is, where the picture was made by two of them."
+}

@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>The walls, live · Office Noun</title>
+<meta name="description" content="Every picture the office has collected, one at a time, all day and all night: who made it, what they wrote about it, where they started and what they're making now. The same picture is up for everybody.">
+<link rel="canonical" href="https://officenoun.xyz/live/walls/">
+<meta property="og:title" content="the walls, live">
+<meta property="og:description" content="every picture we've collected, one at a time, with whoever made it. a guard's on duty. the same one's up for everybody.">
+<meta property="og:image" content="https://officenoun.xyz/live/walls/card.jpg">
+<meta property="og:image:alt" content="Rows of small framed pictures on a corridor wall at night, and an owl in a tie saying one at a time, please">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="walls.css">
+</head>
+<body>
+<header><a href="/">office noun</a><a href="/live/">all the live ones</a></header>
+<main>
+  <section class="hall" id="hall" aria-label="The picture that's up now">
+    <div class="hang"><a class="frame" id="frame"></a></div>
+    <div class="card" id="card">
+      <div class="side on" data-part="label"><h1 id="name">The walls</h1><p class="by" id="by"></p><p class="facts" id="facts"></p><blockquote id="words"></blockquote></div>
+      <div class="side" data-part="then"><p class="kick" id="thenby"></p><div class="then" id="then"></div><p class="near" id="near"></p></div>
+    </div>
+    <div class="post"><p class="line" id="line"></p><img id="guard" alt="" width="152" height="240"></div>
+    <i class="bar" id="bar"></i>
+  </section>
+  <section class="under">
+    <p class="links" id="links"></p>
+    <p class="next" id="next"></p>
+    <p class="ctl"><button type="button" id="hold">Hold it there</button><button type="button" id="back" hidden>Catch up with everybody</button></p>
+    <noscript><p>The pictures need JavaScript to hang themselves. They're all on <a href="/wall/">the wall</a> too.</p></noscript>
+  </section>
+  <section class="in">
+    <h2>Everything that's come in</h2>
+    <p class="say">Newest first. Press one to go and stand in front of it.</p>
+    <ol id="feed"></ol>
+    <button type="button" id="more" hidden>All of them</button>
+  </section>
+  <section class="homes" id="homes" hidden>
+    <h2>They have each other's</h2>
+    <p class="say" id="homesay"></p>
+    <div class="ring"><svg id="ring" viewBox="-500 -500 1000 1000" role="img" aria-label="Everybody on our walls in a circle, with a thread wherever one of them has another one's picture"></svg></div>
+    <p class="who"><label for="find">Find somebody</label> <select id="find"></select></p>
+    <p class="near" id="ringsay"></p>
+  </section>
+</main>
+<footer>
+  <p>The pictures belong to the artists who made them. We only own a copy of each. They're shown whole, and every one links to its own page. If one's yours and you'd rather it wasn't here, or your name's wrong, say so to <a href="https://x.com/officenoun">@officenoun</a> and we'll fix it.</p>
+  <p>The words in quotes are the artists' own. The lines in the guards' book are written by an AI at the office. Who has whose work is read off the Tezos chain. Guards: official Nouns art, cc0, not affiliated with Nouns DAO.</p>
+</footer>
+<script type="module" src="walls.js"></script>
+</body>
+</html>
