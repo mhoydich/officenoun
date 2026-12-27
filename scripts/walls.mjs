@@ -85,6 +85,9 @@ async function main() {
       { o: some.map((p) => ({ fa_contract: { _eq: p.c }, token_id: { _eq: p.t } })) });
     for (const r of d.token) rows.set(`${r.fa_contract}/${r.token_id}`, r);
   }
+  // some sets were made on the chain by a project's wallet. when we know who drew them, it's their name that counts
+  const drew = book.drawn_by ?? {};
+  for (const x of rows.values()) if (drew[x.fa_contract]) x.creators = [{ creator_address: drew[x.fa_contract].address, holder: drew[x.fa_contract] }];
   const makers = new Map(), called = new Map();
   for (const p of tez) for (const c of rows.get(keyOf(p))?.creators ?? []) {
     makers.set(c.creator_address, { address: c.creator_address, ...(c.holder ?? {}) });
@@ -92,7 +95,7 @@ async function main() {
   }
   // a collection is a collection: nobody's first picture, and nobody's neighbour
   const SETS = new Set(Object.keys(book.sets));
-  const crowd = new Set(tez.filter((p) => SETS.has(p.c)).flatMap((p) => rows.get(keyOf(p)).creators.map((c) => c.creator_address)));
+  const crowd = new Set(tez.filter((p) => SETS.has(p.c) && !drew[p.c]).flatMap((p) => rows.get(keyOf(p)).creators.map((c) => c.creator_address)));
   const folk = people([...makers.values()].filter((m) => !crowd.has(m.address)));
   const home = new Map(folk.flatMap((f, i) => f.wallets.map((w) => [w, i])));
   const wallets = [...home.keys()];
@@ -144,7 +147,7 @@ async function main() {
   }
   for (const [c, set] of Object.entries(book.sets)) {
     const all = wall.filter((p) => p.c === c);
-    list.push({ c, t: "", name: `${all.length} ${set.name}`, by: all[0].by, at: all.map((p) => p.at).sort().at(-1), kind: "set", set: all.map((p) => [p.t, p.pic]), who: [], line: set.line, ...(set.fact ? { fact: set.fact } : {}) });
+    list.push({ c, t: "", name: `${all.length} ${set.name}`, by: all[0].by, at: all.map((p) => p.at).sort().at(-1), kind: "set", set: all.map((p) => [p.t, p.pic]), who: drew[c] ? [home.get(drew[c].address)] : [], line: set.line, ...(set.fact ? { fact: set.fact } : {}) });
   }
   const out = {
     read: new Date().toISOString().slice(0, 16) + "Z",

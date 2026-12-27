@@ -15,7 +15,7 @@ const OURS_TOKENS = new Set([
 ]);
 // collections whose profile doesn't carry the artist's name
 const KNOWN = {
-  KT1QqTVamPvqEHMCKkzvYN8mxsxCCYjQKsdD: "Tezos Froggos",
+  KT1QqTVamPvqEHMCKkzvYN8mxsxCCYjQKsdD: "lucas",
   KT1Xphnv7A1sUgRwZsecmAGFWm7WNxJz76ax: "Tez Dozen",
   KT1HZVd9Cjc2CMe3sQvXgbxhpJkdena21pih: "John Karel"
 };
