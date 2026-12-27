@@ -242,7 +242,6 @@
       return base + " (you) · on " + peer.currentPath + " · click to switch noun";
     }
     var parts = [peer.kind === "agent" ? "bot · " + base : base, "on " + peer.currentPath];
-    if (peer.country) parts.push(peer.country);
     parts.push("click to wave");
     return parts.join(" · ");
   }
@@ -423,6 +422,8 @@
   }
 
   function mount(w) {
+    // a page inside a page (the screens on /live/, the television) isn't another person
+    try { if (w.top && w.self && w.top !== w.self) return null; } catch (e) { return null; }
     w = w || root;
     var doc = w.document;
     if (!doc || !doc.body || !allowedHost(w)) return;
