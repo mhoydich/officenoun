@@ -13,6 +13,10 @@ const OURS_TOKENS = new Set([
   "KT1XaCf6gkjFnKg3QmPfn6gep53moMvjkj1E/41360",
   "KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/369537", "KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/374125"
 ]);
+// Dream Street by Meganeko1991 is 52 shops that stand next to each other, so it gets a page of its own (/dream-street/).
+// Without this, each shop would get a frame here and a line in the Discord. These are in street order, 1 to 52.
+export const STREET = "551609 553571 558775 567848 579195 589408 594490 601578 619560 628463 636425 644246 651806 659458 671987 679702 685899 692102 697354 706663 712384 716667 720613 725284 727996 734529 736984 740607 743423 746009 749046 749952 751700 754954 756917 759768 762058 764122 766223 768376 770808 773275 775737 777840 780040 781991 785055 786813 788585 790352 793370 795507".split(" ").map((t) => `KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton/${t}`);
+const ON_THE_STREET = new Set(STREET);
 // collections whose profile doesn't carry the artist's name
 const KNOWN = {
   KT1QqTVamPvqEHMCKkzvYN8mxsxCCYjQKsdD: "lucas",
@@ -49,7 +53,7 @@ export function pieceOf(row) {
   const token = row?.token;
   const c = token?.fa_contract, t = String(token?.token_id ?? "");
   if (!ADDRESS.test(c ?? "") || !/^\d{1,80}$/.test(t)) return null;
-  if (OURS.has(c) || OURS_TOKENS.has(`${c}/${t}`)) return null;
+  if (OURS.has(c) || OURS_TOKENS.has(`${c}/${t}`) || ON_THE_STREET.has(`${c}/${t}`)) return null;
   const makers = token.creators ?? [];
   if (makers.some((m) => OFFICE.includes(m.creator_address))) return null;
   const by = KNOWN[c] ?? makers.map((m) => plain(m.holder?.alias, 60)).filter(Boolean).slice(0, 3).join(" and ");
