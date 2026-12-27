@@ -40,6 +40,35 @@ export function facts(t) {
 export const note = (f, at) => ({ id: f.id, symbol: f.symbol, at, price: f.price, inside: f.inside, realShare: Number.isFinite(f.realShare) ? f.realShare : null });
 export function since(m, f) { const by = (a, b) => (a > 0 && b >= 0 ? (b / a - 1) * 100 : NaN); return { price: by(m.price, f?.price), inside: by(m.inside, f?.inside) }; }
 
+/* exactly what a wallet shows and signs to put a note up, or to take its own down. pointcast.xyz/api/floor-notes writes the same words out and checks the signature against them */
+const HEAD = 'officenoun.xyz, the trading floor';
+export const noteWords = ({ coin, note, wallet, time }) => `${HEAD}\n\nI'm signing a note. This costs nothing and moves nothing.\n\nNote: ${note}\nCoin: ${coin}\nWallet: ${wallet}\nTime: ${time}`;
+export const downWords = ({ id, wallet, time }) => `${HEAD}\n\nI'm taking my note down. This costs nothing and moves nothing.\n\nNote: ${id}\nWallet: ${wallet}\nTime: ${time}`;
+/* one line, single spaces, nothing you can't see. the joiners inside an emoji stay, and so do the ones Arabic, Hindi and
+   Bengali are written with. from here down to fault() it's the same as the server's, in functions/_lib/floor-notes.mjs of
+   mhoydich/pointcast, so nobody signs something that won't go up */
+const UNSEEN = /(\p{Extended_Pictographic}[\ufe0e\ufe0f\u{1f3fb}-\u{1f3ff}]*(?:\u200d\p{Extended_Pictographic}[\ufe0f\u{1f3fb}-\u{1f3ff}]*)*|[0-9#*]\ufe0f\u20e3|(?=[\p{L}\p{M}])[\p{Script_Extensions=Arabic}\p{Script_Extensions=Devanagari}\p{Script_Extensions=Bengali}][\u200c\u200d](?=(?=[\p{L}\p{M}])[\p{Script_Extensions=Arabic}\p{Script_Extensions=Devanagari}\p{Script_Extensions=Bengali}]))|(?!\s)[\p{Cc}\p{Cf}\p{Co}\p{Cs}\p{Default_Ignorable_Code_Point}\u2800]/gu;
+export const tidy = (s) => String(s ?? '').replace(UNSEEN, (_, keep) => keep ?? '').normalize('NFC').replace(/\s+/g, ' ').trim();
+/* looked for in the plain form of the words, so full-width letters and dots count too */
+const LINK = [/https?:|www\.|@[\p{L}\p{N}_.]/iu, /[\p{L}\p{N}][.。](?:com|xyz|fun|io|net|org|app|gg|me|co|site|live|trade|finance|link|ai|dev|lol|wtf|bio|page|shop|top|vip|pro|info|cc|ly|sol|eth|online|store|cash|money|club|world|pw|ru|cn)(?![\p{L}\p{N}])/iu, /[\p{L}\p{N}]\.(?![A-Z][a-z]+(?![\p{L}\p{N}]))[A-Za-z]{2,}(?![\p{L}\p{N}])|\b[a-z0-9-]+。[a-z]{2,}(?![\p{L}\p{N}])/u];
+const LONG_KEY = /[1-9A-HJ-NP-Za-km-z]{30,}/, PILED = /\p{M}{5,}/u;
+const PROMISE = /\b\d[\d,.]*\s*x\b|guarant|risk[- ]?free|can'?t lose|to the moon|moonshot|稳赚|包赚|保证赚|必涨|百倍|千倍|万倍/i;
+const RUDE = /n[i1!]gg|f[a@]gg?[o0]t|k[i1]ke|\bch[i1]nks?\b|\bsp[i1]cs?\b|tr[a@]nn[iy]|h[i1]tler|\br[a@]p(?:e[ds]?|ist|ing)\b|\bcunt|\bped[o0]s?\b|pedoph/i;
+/* null when it can go up. otherwise a word for why not */
+export function fault(note) {
+  if (typeof note !== 'string' || !note || note !== tidy(note)) return 'words';
+  if ([...note].length > 200) return 'long';
+  const plain = note.normalize('NFKC');
+  if ([...LINK, LONG_KEY, PILED, PROMISE, RUDE].some((r) => r.test(plain))) return 'words';
+  return /\p{L}/u.test(note) ? null : 'words';
+}
+
+/* a list that fits in a link, so it can go to another device without going through us */
+export const pack = (mine) => btoa(JSON.stringify(mine.map((m) => [m.id, m.symbol, m.at, m.price, m.inside ?? null, m.realShare ?? null, m.wallet ? 1 : 0])).replace(/[\u0080-\uffff]/g, (c) => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0'))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+export function unpack(text) {
+  try { return JSON.parse(atob(text.replace(/-/g, '+').replace(/_/g, '/'))).filter((r) => Array.isArray(r) && isKey(r[0]) && r[2] > 0).slice(0, 40).map(([id, symbol, at, price, inside, realShare, wallet]) => ({ id, symbol: String(symbol ?? '').slice(0, 24), at: Number(at), price: Number(price) || 0, inside: Number(inside) || 0, realShare: Number.isFinite(realShare) ? realShare : null, ...(wallet ? { wallet: true } : {}) })); } catch { return []; }
+}
+
 /* one transaction in our pool, read off the chain. null if it isn't somebody trading */
 export function trade(tx, pool = POOL, coin = OURS) {
   const m = tx?.meta; if (!m || m.err) return null;

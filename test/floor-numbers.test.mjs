@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { money, price, brief, percent, change, facts, trade, note, since, isKey, ends, OURS, POOL } from '../public/market/floor/numbers.js';
+import { money, price, brief, percent, change, facts, trade, note, since, noteWords, downWords, tidy, fault, pack, unpack, isKey, ends, OURS, POOL } from '../public/market/floor/numbers.js';
 const T = JSON.parse(readFileSync(new URL('./floor-trades.json', import.meta.url), 'utf8')), at = (p) => new URL('../public/market/floor/' + p, import.meta.url);
 
 test('dollars read the way a trader reads them', () => {
@@ -30,6 +30,19 @@ test('a coin on your list remembers what it was like the day you put it there', 
   const d = since(m, f); assert.equal(Math.round(d.price), 100); assert.equal(Math.round(d.inside), -20);
   assert.equal(note(f, 1).realShare, null); assert.ok(Number.isNaN(since(m, undefined).price)); assert.ok(Number.isNaN(since({ price: 0 }, f).price));
   const code = readFileSync(at('floor.js'), 'utf8'); assert.match(code, /localStorage/); assert.doesNotMatch(code, /sendBeacon|method: 'PUT'/);
+});
+test('a note is words, the same ones the server checks, and nothing on the page can ask for a trade', () => {
+  assert.equal(noteWords({ coin: OURS, note: 'Hello.', wallet: POOL, time: '2026-12-27T10:00:00.000Z' }), `officenoun.xyz, the trading floor\n\nI'm signing a note. This costs nothing and moves nothing.\n\nNote: Hello.\nCoin: ${OURS}\nWallet: ${POOL}\nTime: 2026-12-27T10:00:00.000Z`);
+  assert.equal(downWords({ id: 'abc', wallet: POOL, time: 't' }), `officenoun.xyz, the trading floor\n\nI'm taking my note down. This costs nothing and moves nothing.\n\nNote: abc\nWallet: ${POOL}\nTime: t`);
+  for (const t of ['It’s been quiet all week.', '이번 주는 조용했어요.근데 괜찮아요', '币价没动，池子变大了。OFFICENOUN 还在。', 'The price went from 0.5 to 0.7.', 'e.g. the U.S. holders…and me', 'It grew.Anyway, still here', '很好。pump 了一下', 'Grape season. A torpedo, a scraped knee.', 'It promises nothing.', 'Still here ❤️', 'Same family 👨‍👩‍👧 👍🏽', 'می‌خواهم نگه دارم', 'क्‍ष अभी भी है']) { assert.equal(tidy(t), t); assert.equal(fault(t), null, t); }
+  for (const t of ['', ' x', 'see pump.fun', 'visit 123.com', 'visit example.click', 'example.cLiCk', 'example。click', 'ｅｘａｍｐｌｅ．ｃｏｍ', 'ask @somebody', 'ask @用户', '100x soon', 'Guaranteed.', '稳赚不赔', 'read ' + OURS, '🙂']) assert.equal(fault(t), 'words', t);
+  for (const t of ['hel\u200blo', 'a\u034fb', 'a\u3164b', 'nice\u202e', 'hello \u061c\u200dب']) { assert.equal(fault(t), 'words'); assert.equal(fault(tidy(t)), null); }
+  assert.equal(fault('a'.repeat(201)), 'long'); assert.equal(tidy('  a \n b\t'), 'a b');
+  const code = readFileSync(at('floor.js'), 'utf8'); assert.doesNotMatch(code, /signTransaction|sendTransaction|signAndSend|signAll|VersionedTransaction|secretKey|privateKey/); assert.doesNotMatch(code, /floor-notes\?coin/);
+});
+test('your list fits in a link and comes out the same', () => {
+  const mine = [{ id: OURS, symbol: '办公室', at: 1798000000, price: 0.00006, inside: 8060, realShare: null }, { id: POOL, symbol: 'Fk56…oeRu', at: 1798000001, price: 12.5, inside: 0, realShare: null, wallet: true }];
+  assert.deepEqual(unpack(pack(mine)), mine); assert.match(pack(mine), /^[\w-]+$/); assert.deepEqual(unpack('not a list'), []); assert.deepEqual(unpack(pack([{ id: 'nope', symbol: 'x', at: 1, price: 1 }])), []);
 });
 test('the board is real addresses, once each, and ours isn’t slipped in', () => {
   const ids = JSON.parse(readFileSync(at('board.json'), 'utf8')).coins.map((c) => c.mint);

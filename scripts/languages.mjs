@@ -64,6 +64,7 @@ export function floorPage(l, words, all) {
     <h2>${t("mine")}</h2>
     <p class="soft">${t("mine_note")}</p>
     <div class="scroll"><table id="list"><thead><tr><th scope="col">${t("coin")}</th><th scope="col" class="n">${t("price")}</th><th scope="col" class="n">${t("inside")}</th><th scope="col" class="n">${t("nobots")}</th><th scope="col">${t("since")}</th><td></td></tr></thead><tbody></tbody></table></div>
+    <button type="button" id="carry" class="more">${t("carry")}</button>
   </section>
 
   <section id="ours" class="ours coinish">
@@ -71,6 +72,12 @@ export function floorPage(l, words, all) {
     <p class="soft">${t("live_note")}</p>
     <dl id="now" class="facts four">${["price", "pool", "traded", "holding"].map((k) => `<div><dt>${t(k)}</dt><dd>—</dd></div>`).join("")}</dl>
     <div class="scroll"><table id="tape"><thead><tr><th scope="col">${t("when")}</th><th scope="col">${t("trade")}</th><th scope="col" class="n">${t("dollars")}</th><th scope="col" class="n">${t("moved")}</th><th scope="col">${t("wallet")}</th></tr></thead><tbody><tr><td colspan="5" class="soft">${t("reading")}</td></tr></tbody></table></div>
+  </section>
+
+  <section id="lately" class="big coinish" hidden>
+    <h2>${t("notes")}</h2>
+    <p class="soft">${t("notes_note")}</p>
+    <ol class="said"></ol>
   </section>
 
   <section id="big" class="big coinish">
