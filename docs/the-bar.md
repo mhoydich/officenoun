@@ -10,6 +10,7 @@ How we decide whether a picture, film or page is good enough to go out. It is bu
 4. Is it about what it says it is about? A frog series needs a frog.
 5. Make at least three genuinely different versions, by different hands or from different sources, and show only the best one. "Different" means a different idea, not a different color.
 6. The one who made it is not the one who passes it.
+7. If there is a number in it, get the same number a second way before it goes out. Two websites that copy each other count as one way.
 
 Cutting something is a normal result. Fewer and better is fine.
 
@@ -22,6 +23,8 @@ Cutting something is a normal result. Fewer and better is fine.
 - Whole Nouns made from the real parts.
 - A whole Noun standing next to something real: a snowman beside Hiroshige's snow, a cow beside Millet's cows, a flower beside Van Gogh's dried-out sunflowers. The real thing stays whole and the Noun makes it ours.
 - **The prayer rooms, above all Vapors, Mend and Look** (pointcast.xyz/pray). One surface you can almost touch, one thing to do, a few words. Real paint, glaze and light instead of shapes.
+- The big board drawn to scale (/market/floor/#scale). When the thing to show is an amount, draw the amount. You get it before you've read a word, and ours is a crumb in the corner, which is true.
+- Dollars first. "$485M on paper. $20M in them." A trader reads that in a second and tells somebody.
 
 ## Cut, and why
 
@@ -33,6 +36,9 @@ Cutting something is a normal result. Fewer and better is fine.
 - One layout with the words swapped. Ten posts should be ten ideas.
 - The tadpole film. It was fine. Fine is a cut.
 - Pages that work but were never looked at on a phone.
+- A coin whose idea took three steps to explain. Whoever is passing by gives it one.
+- Pretend money next to real money. On the trading floor everything is real or it isn't there.
+- "$33M in them", on the first version of the big board. It came from one website that also counts coins as money, and it was up for five hours before anybody checked it against the chain. It was $20M.
 
 ## Where to start instead of a blank page
 
