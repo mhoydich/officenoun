@@ -2,6 +2,42 @@
  "paused": false,
  "items": [
   {
+   "id": "tetris-1227",
+   "to": "2137319486806265859",
+   "who": "mhoydich",
+   "text": "done. one, two and three, side by side.\n\na box, a cactus, a boombox, a hydrant and a camera have all come down to see themselves.",
+   "picture": "https://officenoun.xyz/punched/tetris-three.jpg",
+   "alt": "Three square pictures by Pedro Jurubis in a row on our wall: Tetris, Tetris 2 and Tetris 3. Each one is a pile of things packed tightly together: filing cabinets, cardboard boxes, speakers, a cactus, a camera and a fire hydrant. Five Nouns stand below: a box, a cactus, a boombox, a hydrant and a camera.",
+   "leave_out": [
+    "1478310262725828608"
+   ]
+  },
+  {
+   "id": "tetris-1227-2",
+   "after": "tetris-1227",
+   "who": "mhoydich",
+   "text": "then you kept shopping, and six more came in at 3:04.\n\na dog who's onto something, a pigeon who dreams of being a flamingo, a cat on a crocodile, two trash cans in a race, a machine full of chicks, and a computer with a cube in it.",
+   "picture": "https://officenoun.xyz/punched/six-in-1227.jpg",
+   "alt": "Six pictures in frames on our wall: a thin yellow dog sniffing a checkered floor, a claw machine full of chicks, a black cat standing on a crocodile, two trash cans racing down a road, a blue pigeon in a purple sky, and an old computer with a white cube on its screen. Three Nouns stand below: a chicken, a flamingo and a computer.",
+   "leave_out": [
+    "14322928",
+    "1478310262725828608"
+   ]
+  },
+  {
+   "id": "tetris-1227-links",
+   "after": "tetris-1227-2",
+   "who": "mhoydich",
+   "text": "where to see it all\n\nthe wall: officenoun.xyz/wall\nthe people who made it: officenoun.xyz/by\nyour horse's record: officenoun.xyz/track/book\na town of 100 frogs: elsegundo.xyz/froggos\nten small rooms: pointcast.xyz/ten-doors\nthe town drum: pointcast.xyz/drum",
+   "picture": "https://officenoun.xyz/by/pics/pedro-jurubis.jpg",
+   "alt": "Pedro Jurubis's picture Still Life N. 1 in a frame on our wall, with four Nouns standing next to it. It says: hi pedro. it's up.",
+   "leave_out": [
+    "14322928",
+    "1478310262725828608"
+   ],
+   "allow_link": true
+  },
+  {
    "id": "psr-1227",
    "to": "2137319869372903889",
    "who": "PixelSushiRobot",
