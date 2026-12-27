@@ -2,20 +2,19 @@
 (function () {
   "use strict";
   var C = window.CHANNELS, L = C.LIST, $ = function (i) { return document.getElementById(i); }, screen = $("screen"), shows = $("shows"), sheet = $("sheet"), room = $("room"), snow = $("snow"), calm = matchMedia("(prefers-reduced-motion: reduce)");
-  var at = null, cur = null, frame = null, loud = false, surf = 0, telling = 0, going = 0, office = null, asked = 0, school = null, NARROW = "html,body{margin:0!important;padding:0!important;background:#05070f!important;overflow:hidden!important;width:1280px;height:720px}header,footer,noscript{display:none!important}";
+  var at = null, cur = null, frame = null, loud = false, surf = 0, telling = 0, going = 0, office = null, asked = 0, school = null;
   function el(t, s, c) { var e = document.createElement(t); if (s != null) e.textContent = s; if (c) e.className = c; return e; }
   function put(e, t) { if (e.textContent !== t) e.textContent = t; }
 
   /* what to put away on each page, where it says what's on, and how its sound goes on */
-  var FILM = NARROW + ".now,.guide,.more,.list{display:none!important}main,.set{display:block!important;margin:0!important;padding:0!important;width:1280px!important;height:720px!important;max-width:none!important}#tv{display:block!important;width:1280px!important;height:720px!important;max-width:none!important;max-height:none!important;object-fit:contain!important;border:0!important;border-radius:0!important;box-shadow:none!important;margin:0!important}";
-  var film = { css: FILM, on: function (d) { return !d.getElementById("tv").muted; } }, press = { on: function (d) { return d.getElementById("sound").getAttribute("aria-pressed") === "true"; } };
+  var film = { css: C.CSS.film, on: function (d) { return !d.getElementById("tv").muted; } }, press = { on: function (d) { return d.getElementById("sound").getAttribute("aria-pressed") === "true"; } };
   var HOW = {
     office: { css: film.css, on: film.on, said: function (d) { return text(d, "on"); } },
     window: { css: film.css, on: film.on, said: function () { return C.coming(Date.now()); } },
     again: { css: "", on: function (d, w) { return w.tvSound && w.tvSound(); }, set: function (d, w, on) { w.tvSound(on); }, said: function () { return C.coming(Date.now()); } },
-    track: { css: NARROW + ".say,.under,.who,.how,.twelve{display:none!important}main,.top{margin:0!important;padding:0!important;width:1280px!important}#track{display:block!important;width:1280px!important;height:720px!important;margin:0!important;max-width:none!important}", on: press.on, said: function (d) { return text(d, "call"); } },
+    track: { css: C.CSS.track, on: press.on, said: function (d) { return text(d, "call"); } },
     stable: {
-      css: NARROW + "main{margin:0!important;padding:0!important;width:1280px!important;max-width:none!important}main>:not(.barn):not(.yard),.back-btn{display:none!important}.barn{border:0!important;padding:14px!important;margin:0!important;width:1280px;height:720px}.stalls{grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:14px!important;height:692px;grid-auto-rows:1fr}body:has(#yard:not([hidden])) .barn{display:none}.yard{margin:0!important;border:0!important;width:1280px;height:720px}#yard-name{font-size:54px!important}.yard-from{font-size:26px!important}.yard-line{font-size:32px!important;margin-top:10px!important}.yard-habit{font-size:27px!important}.yard-bar{padding:22px 40px!important}",
+      css: C.CSS.stable,
       on: press.on, said: function (d) { var y = d.getElementById("yard"); return y && !y.hidden ? text(d, "yard-name") + "’s out for a walk" : text(d, "news"); },
       /* for half of every hundred seconds somebody's out in the yard. whose turn it is goes by the clock */
       live: function (d, ms) { var t = ms / 1000 % 100, out = d.querySelector(".stall.is-out"); if (t < 50) { if (out) d.getElementById("back").click(); return; } if (out || t > 92) return; for (var i = 0; i < 12; i++) { var b = d.querySelector(".door[data-horse=\"" + (Math.floor(ms / 1e5) * 7 + i * 5) % 12 + "\"]"); if (!b) return; b.click(); if (d.querySelector(".stall.is-out")) return; } }
@@ -24,12 +23,8 @@
     school: { css: "", on: function (d, w) { return w.tvSound && w.tvSound(); }, set: function (d, w, on) { w.tvSound(on); }, said: function (d) { return text(d, "title"); } },
     plant: { css: "", on: function () { return true; }, set: function () { }, said: function () { return leaves(Date.now()); } }
   };
+  var train = C.train, leaves = C.leaves, race = C.race, home = C.home;
   function text(d, id) { var e = d && d.getElementById(id); return e && !e.hidden ? e.textContent.trim() : ""; }
-  function train(ms) { var t = C.trip(ms); return (t.stop ? "in " + t.here : t.here === "a commercial for hype kills" ? t.here : "by " + t.here) + (t.next === "tokyo" ? ", the last stop" : ". next stop, " + t.next); }
-  function leaves(ms) { var p = C.plant(ms); return p.leaves + " leaves. the next one’s in " + C.long(p.left); }
-  function race(ms) { var s = ((ms - Date.UTC(2026, 11, 24, 22)) / 1000 % 300 + 300) % 300, n = Math.floor((ms - Date.UTC(2026, 11, 24, 22)) / 3e5) + 1; return s < 115 ? "race " + n + " goes in " + C.long(115 - s) : s < 200 ? "race " + n + "’s on" : "race " + (n + 1) + " goes in " + C.long(415 - s); }
-  /* they're away from 88 seconds in till 190. the stable's own page says the same */
-  function home(ms) { var s = ((ms - Date.UTC(2026, 11, 24, 22)) / 1000 % 300 + 300) % 300; return s >= 88 && s < 190 ? "eight of them are at the track" : "everybody’s in"; }
   /* what's on a channel that isn't in the set. worked out here, so nothing's asked for */
   function meanwhile(c, ms) { return c.id === "office" ? (office || "") : c.id === "window" || c.id === "again" ? C.coming(ms) : c.id === "track" ? race(ms) : c.id === "stable" ? home(ms) : c.id === "school" ? (school ? school[C.lesson(ms, school.length).i].title : "") : c.id === "train" ? train(ms) : c.id === "plant" ? leaves(ms) : ""; }
   function said(c) { var d = frame && at === c.n && doc(); try { return (d && d.body && HOW[c.id].said(d)) || meanwhile(c, Date.now()); } catch (e) { return meanwhile(c, Date.now()); } }

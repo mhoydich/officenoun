@@ -1,0 +1,38 @@
+@font-face{font-family:Jost;src:url(../../lights/jost-latin-500-normal.woff2) format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:Jost;src:url(../../lights/jost-latin-700-normal.woff2) format("woff2");font-weight:700;font-display:swap}
+:root{--ink:#1d2b2a;--soft:#5d6763;--wall:#d3ccb7;--lit:#ece5d3;--paper:#f3efe4}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--paper);color:var(--ink);font:500 17px/1.45 Jost,Futura,"Century Gothic",system-ui,sans-serif}
+a{color:inherit;text-underline-offset:3px}:focus-visible{outline:3px solid #f0a72b;outline-offset:3px}
+header{display:flex;justify-content:space-between;gap:16px;padding:14px 18px}header a{min-height:28px;text-decoration:none}header a:hover{text-decoration:underline}
+main{padding:26px 16px 40px;background:radial-gradient(ellipse 80% 40% at 50% 12%,var(--lit),var(--wall) 80%)}
+.top{max-width:1080px;margin:0 auto 26px}
+h1{margin:0;font-size:clamp(34px,9vw,58px);line-height:1;font-weight:700;letter-spacing:-.02em}
+.top p{margin:12px 0 0;max-width:34em;font-size:19px}
+#line{list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:30px 26px;max-width:1080px;margin:0 auto;padding:0}
+.one{display:flex;flex-direction:column;min-width:0;animation:in .6s ease both}
+@keyframes in{from{opacity:0;transform:translateY(-14px)}}
+.frame{position:relative;aspect-ratio:1;padding:10px;background:#2a2118;box-shadow:inset 0 0 0 3px #6b5232,0 14px 26px -8px rgba(12,8,2,.5);overflow:visible}
+.frame a{display:grid;place-items:center;width:100%;height:100%;background:#151a1c;overflow:hidden}
+.frame img{display:block;max-width:100%;max-height:100%;width:100%;height:100%;object-fit:contain}
+.gone{padding:18px;color:#d8d1bd;text-align:center}
+/* the cloth: a sheet over the frame, a little bigger than it is */
+.cloth{position:absolute;inset:-9px -9px -15px;z-index:1;display:flex;flex-direction:column;justify-content:center;gap:6px;padding:22px 26px 34px;border:0;color:#3a3325;font:inherit;text-align:left;cursor:pointer;
+  background:linear-gradient(90deg,rgba(80,60,25,.2),rgba(255,255,255,.4) 7%,rgba(80,60,25,.1) 15%,rgba(255,255,255,.2) 24%,rgba(80,60,25,.15) 36%,rgba(255,255,255,.35) 47%,rgba(80,60,25,.08) 58%,rgba(255,255,255,.25) 70%,rgba(80,60,25,.17) 82%,rgba(255,255,255,.3) 91%,rgba(80,60,25,.2)),linear-gradient(#efe6cf,#e2d6b8 60%,#d3c5a1);
+  -webkit-mask:var(--hem) center/100% 100% no-repeat;mask:var(--hem) center/100% 100% no-repeat;
+  --hem:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M2 1Q50-1 98 1L100 94Q96 100 91 96T80 96T69 97T57 95T46 97T35 95T23 97T12 95T0 96Z'/%3E%3C/svg%3E");
+  transform-origin:88% 0;transition:transform .85s cubic-bezier(.5,.02,.5,1),opacity .3s .6s}
+.cloth:hover{transform:translateY(-3px) rotate(-.6deg)}
+.cloth b{font-size:24px;line-height:1.15;font-weight:700;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.cloth span{font-size:18px;overflow-wrap:anywhere}
+.cloth i{margin-top:10px;font-style:normal;font-weight:700;text-decoration:underline;text-underline-offset:4px}
+.off .cloth{transform:translate(12%,-118%) rotate(24deg);opacity:0;pointer-events:none}
+.cap{margin:16px 2px 0;font-size:16px;line-height:1.35;color:var(--soft)}
+.cap b{display:block;font-size:19px;line-height:1.2;color:var(--ink);overflow-wrap:anywhere}
+.cap .wall{display:inline-flex;align-items:center;gap:8px;margin-top:8px}
+.cap .wall img{width:34px;height:34px;object-fit:contain;background:#e9e3d2}
+.say{max-width:1080px;margin:26px auto 0}
+button#more{display:block;margin:24px auto 0;min-height:48px;padding:8px 24px;border:2px solid var(--ink);border-radius:99px;background:none;font:inherit;font-weight:700;color:inherit;cursor:pointer}
+button#more:hover{background:var(--ink);color:var(--paper)}
+footer{max-width:1080px;margin:0 auto;padding:22px 16px 44px;font-size:15px;color:var(--soft)}
+@media (prefers-reduced-motion:reduce){.one{animation:none}.cloth{transition:opacity .2s}.cloth:hover{transform:none}.off .cloth{transform:none}}

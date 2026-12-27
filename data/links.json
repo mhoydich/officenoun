@@ -13,6 +13,7 @@
   {"url": "officenoun.xyz/track", "from": "office", "say": "a horse race every 5 min", "about": ["play"]},
   {"url": "officenoun.xyz/wall", "from": "office", "say": "the art on our wall", "about": ["art", "tezos"]},
   {"url": "officenoun.xyz/live/walls", "from": "office", "say": "our pictures, one at a time, live", "about": ["art", "tezos"]},
+  {"url": "officenoun.xyz/live/new", "from": "office", "say": "new art, still under a cloth", "about": ["art", "play"]},
   {"url": "officenoun.xyz/printer", "from": "office", "say": "print a business card", "about": ["make"]},
   {"url": "officenoun.xyz/pets", "from": "office", "say": "a work badge for a pet", "about": ["pets", "make"]},
   {"url": "officenoun.xyz/stretch", "from": "office", "say": "a bit of room to move", "about": ["quiet", "body"]},
