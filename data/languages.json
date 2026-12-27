@@ -1,0 +1,89 @@
+{
+ "about": "The languages the front page and the trading floor come in. The words are in data/words/, and scripts/languages.mjs makes the pages. A language is only published once its words file is here. 'official' is a sentence a regulator or a law wrote, word for word, and where it's from.",
+ "languages": [
+  {
+   "code": "zh",
+   "name": "简体中文",
+   "lang": "zh-Hans",
+   "city": "新加坡",
+   "zone": "Asia/Singapore",
+   "font": "\"PingFang SC\",\"Noto Sans SC\",\"Noto Sans CJK SC\",\"Microsoft YaHei\"",
+   "picture": {
+    "file": "zh",
+    "credit": "韩干《照夜白图》，约 750 年。藏于纽约大都会艺术博物馆。",
+    "wall": "#7c2f2a",
+    "floor": "#3a211c",
+    "skirt": "#c9a36a",
+    "ink": "#fff2dc",
+    "soft": "#f0cdb4",
+    "w": 1300,
+    "h": 976
+   },
+   "noun": {
+    "parts": [
+     "horse-deepfried",
+     "gold",
+     "square-black"
+    ],
+    "w": 264,
+    "h": 312
+   },
+   "away": {
+    "zones": [
+     "Asia/Shanghai",
+     "Asia/Urumqi",
+     "Asia/Chongqing",
+     "Asia/Chungking",
+     "Asia/Harbin",
+     "Asia/Kashgar",
+     "PRC"
+    ],
+    "note": "币和交易大厅不对中国内地开放。其他房间都可以进。"
+   },
+   "official": {
+    "text": "虚拟货币不具有与法定货币等同的法律地位。",
+    "from": "中国人民银行等八部门，2026 年 2 月 6 日"
+   }
+  },
+  {
+   "code": "zh-hant",
+   "name": "繁體中文",
+   "lang": "zh-Hant",
+   "city": "台北",
+   "zone": "Asia/Taipei",
+   "font": "\"PingFang TC\",\"Noto Sans TC\",\"Noto Sans CJK TC\",\"Microsoft JhengHei\"",
+   "picture": {
+    "file": "zh-hant",
+    "credit": "馬遠《月下賞梅圖》，十三世紀初。藏於紐約大都會藝術博物館。",
+    "wall": "#2f4a52",
+    "floor": "#1b2529",
+    "skirt": "#b9a27a",
+    "ink": "#fdf3df",
+    "soft": "#c5d6d3",
+    "w": 1300,
+    "h": 1215
+   },
+   "noun": {
+    "parts": [
+     "moon",
+     "blue-sky",
+     "square-blue"
+    ],
+    "w": 240,
+    "h": 348
+   },
+   "away": {
+    "zones": [
+     "Asia/Shanghai",
+     "Asia/Urumqi",
+     "Asia/Chongqing",
+     "Asia/Chungking",
+     "Asia/Harbin",
+     "Asia/Kashgar",
+     "PRC"
+    ],
+    "note": "幣和交易大廳不對中國內地開放。其他房間都可以進。"
+   }
+  }
+ ]
+}
