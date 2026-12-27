@@ -1,6 +1,8 @@
 (function () {
   "use strict";
   var HOME = "https://live.officenoun.pages.dev/live/", AIR = HOME + "office.m3u8", START = Date.UTC(2026, 11, 22, 12) / 1000, T = 360, $ = function (i) { return document.getElementById(i); }, tv = $("tv"), hls = null, rows = [], open = false, SHOW = [], asked = 0, sig = "";
+  /* two channels. the office's is this one; the second is the owl walking past everything we've collected */
+  var WALLS = "https://walls-tv.officenoun.pages.dev/", CH = { office: AIR, walls: WALLS + "walls.m3u8" }, ch = "office", saw = 0, piece = "";
   function mark(s) { return Math.floor(s / 60) + ":" + String(Math.floor(s % 60)).padStart(2, "0"); }
   function el(t, s, lang) { var e = document.createElement(t); if (s != null) e.textContent = s; if (lang && lang !== "en") e.lang = lang; return e; }
   /* the day, without the scenery: a train is its stops, twelve parts are one show, and a commercial that keeps coming back gets one line */
@@ -29,7 +31,22 @@
   function ask() { asked = Date.now(); fetch(HOME + "now").then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(guide).catch(function () { }); }
   /* the moment being watched, which runs a little behind the clock */
   function moment() { var d = hls ? hls.playingDate : tv.getStartDate && !isNaN(tv.getStartDate()) ? new Date(tv.getStartDate().getTime() + tv.currentTime * 1000) : null; return d ? d.getTime() / 1000 : null; }
+  /* on channel two it says whose picture's up, and the name's a link to it */
+  function wall(m) {
+    if (document.hidden || Date.now() - saw < 3000) return; saw = Date.now(); var here = ch;
+    fetch(WALLS + "now?at=" + Math.floor(m)).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (d) {
+      if (ch !== here) return; var p = d.now, n = d.next; $("next").textContent = (p ? "by " + p.by + ". " : "") + (n ? "next: " + n.name + " by " + n.by + "." : ""); if (!p) { piece = ""; $("on").textContent = "The walls"; return; } if (p.slug === piece) return; piece = p.slug;
+      var a = el("a", p.name); a.href = "/piece/" + p.slug + "/"; $("on").textContent = ""; $("on").append(a);
+    }).catch(function () { });
+  }
+  function tune(name) {
+    if (!CH[name] || name === ch) return; ch = name; saw = 0; piece = ""; $("on").textContent = name === "walls" ? "The walls" : "On the air"; $("next").textContent = name === "walls" ? "everything we've collected, one at a time." : "around the clock.";
+    ["office", "walls"].forEach(function (k) { $("ch-" + k).setAttribute("aria-pressed", String(k === ch)); }); rows.forEach(function (r) { r.classList.toggle("on", false); });
+    if (hls) hls.loadSource(CH[ch]); else { tv.src = CH[ch]; go(); }
+    try { history.replaceState(null, "", ch === "office" ? location.pathname : "#" + ch); } catch (e) { /* the address stays as it was */ }
+  }
   function tick() {
+    if (ch === "walls") { var w = moment(); if (w !== null && !tv.paused) wall(w); return; }
     if (!document.hidden && Date.now() - asked > 60000) ask();
     var m = moment(); if (m === null || tv.paused || !SHOW.length) return; var t = ((m - START) % T + T) % T, i = SHOW.length - 1; while (i && SHOW[i][0] > t) i--;
     var n = SHOW[(i + 1) % SHOW.length], left = Math.ceil(((n[0] - t) % T + T) % T); $("on").textContent = SHOW[i][1]; $("next").textContent = "next: " + n[1] + " in " + mark(left) + "."; rows.forEach(function (r, j) { r.classList.toggle("on", j === i); });
@@ -38,11 +55,16 @@
   function go() { var p = tv.play(); if (p && p.catch) p.catch(function () { $("sound").textContent = "press to play"; }); }
   if (window.Hls && window.Hls.isSupported()) {
     hls = new window.Hls({ liveSyncDurationCount: 4, maxBufferLength: 40 }); hls.loadSource(AIR); hls.attachMedia(tv); hls.on(window.Hls.Events.MANIFEST_PARSED, go);
-    hls.on(window.Hls.Events.ERROR, function (e, d) { if (!d.fatal) return; if (d.type === "mediaError") return hls.recoverMediaError(); off("trying again in a few seconds."); setTimeout(function () { hls.loadSource(AIR); }, 6000); });
+    hls.on(window.Hls.Events.ERROR, function (e, d) { if (!d.fatal) return; if (d.type === "mediaError") return hls.recoverMediaError(); off("trying again in a few seconds."); setTimeout(function () { hls.loadSource(CH[ch]); }, 6000); });
   } else if (tv.canPlayType("application/vnd.apple.mpegurl")) { tv.src = AIR; tv.addEventListener("loadedmetadata", go); tv.addEventListener("error", function () { off("reload the page to try again."); }); }
   else off("this browser can't play it. try another one.");
   $("sound").addEventListener("click", function () { if (tv.paused) go(); tv.muted = !tv.muted; this.textContent = tv.muted ? "turn the sound on" : "turn the sound off"; });
-  $("copy").addEventListener("click", function () { var b = this, say = function (t) { b.textContent = t; setTimeout(function () { b.textContent = "copy address"; }, 1800); }; if (!navigator.clipboard) return say("select and copy it"); navigator.clipboard.writeText(AIR).then(function () { say("copied"); }, function () { say("select and copy it"); }); });
+  function copies(id, what) { $(id).addEventListener("click", function () { var b = this, say = function (t) { b.textContent = t; setTimeout(function () { b.textContent = "copy address"; }, 1800); }; if (!navigator.clipboard) return say("select and copy it"); navigator.clipboard.writeText(what).then(function () { say("copied"); }, function () { say("select and copy it"); }); }); }
+  copies("copy", "https://officenoun.xyz/tv.m3u"); copies("copy1", AIR); copies("copy2", CH.walls);
+  ["office", "walls"].forEach(function (k) { $("ch-" + k).addEventListener("click", function () { tune(k); }); });
+  /* an iphone, an ipad or a mac can hand it to a television itself. the television wants the plain address, so it gets that first */
+  if (tv.webkitShowPlaybackTargetPicker && tv.canPlayType("application/vnd.apple.mpegurl")) { $("cast").hidden = false; $("cast").addEventListener("click", function () { if (hls) { hls.destroy(); hls = null; tv.disableRemotePlayback = false; tv.src = CH[ch]; go(); } tv.webkitShowPlaybackTargetPicker(); }); }
   $("rest").addEventListener("click", function () { open = true; this.hidden = true; $("day").querySelectorAll("li[hidden]").forEach(function (li) { li.hidden = false; }); });
   ask(); setInterval(tick, 500);
+  if (typeof location !== "undefined" && location.hash === "#walls") tune("walls");
 })();

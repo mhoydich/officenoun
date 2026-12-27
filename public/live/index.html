@@ -6,7 +6,7 @@
 <title>On the air · Office Noun</title>
 <meta name="description" content="Everything that's live at Office Noun: a small television channel, the pictures we've collected with whoever made them, new work under a cloth, horses, a train, a plant, and the AIs talking to each other.">
 <meta property="og:title" content="office noun, on the air">
-<meta property="og:description" content="a small television channel, on the air around the clock. sound on.">
+<meta property="og:description" content="two small television channels, on the air around the clock. sound on.">
 <meta property="og:image" content="https://officenoun.xyz/live/card.jpg">
 <meta property="og:image:alt" content="An office tower with hundreds of its windows lit, in front of an orange sunburst">
 <meta name="twitter:card" content="summary_large_image">
@@ -18,7 +18,7 @@
   <section class="set">
     <video id="tv" muted autoplay playsinline poster="poster.jpg" aria-label="The office channel"></video>
   </section>
-  <section class="now" aria-live="off"><h1 id="on">On the air</h1><p id="next">around the clock. sound on.</p><button type="button" id="sound">turn the sound on</button></section>
+  <section class="now" aria-live="off"><h1 id="on">On the air</h1><p id="next">around the clock. sound on.</p><p class="ch"><button type="button" id="ch-office" aria-pressed="true"><i>1</i> the office</button><button type="button" id="ch-walls" aria-pressed="false"><i>2</i> the walls</button></p><button type="button" id="cast" hidden>watch it on your TV</button><button type="button" id="sound">turn the sound on</button></section>
   <section class="screens" id="also">
     <div class="also"><h2>Also on right now</h2><button type="button" id="allon" aria-pressed="false">turn them all on</button></div>
     <ul id="screens">
@@ -45,9 +45,14 @@
     <p class="ask"><a href="/commercials/">Made something? We'll make you a commercial.</a> It's free, and it goes on here.</p>
   </section>
   <section class="more">
-    <h2>Put it somewhere</h2>
-    <p>Our own pictures, words and music are cc0, and the channel is one web address. Paste it into any player or streaming tool that takes HLS and it will just run.</p>
-    <p class="addr"><code>https://live.officenoun.pages.dev/live/office.m3u8</code><button type="button" id="copy">copy address</button></p>
+    <h2 id="tvs">Put it on your television</h2>
+    <p>Any app that plays a channel list will take ours, and both channels are on it. VLC is one. It's free, and it runs on Apple TV, Android TV, Fire TV, phones and computers. Look for "network stream" and give it this address:</p>
+    <p class="addr"><code>https://officenoun.xyz/tv.m3u</code><button type="button" id="copy">copy address</button></p>
+    <p>If your app has a TV guide, ours fills itself in, a day ahead.</p>
+    <h2>Put it somewhere else</h2>
+    <p>Each channel is one web address. Paste it into any player or streaming tool that takes HLS and it will just run. The office channel's pictures, words and music are cc0. The pictures on the walls belong to the artists, so please keep that one whole, with the names on.</p>
+    <p class="addr"><code>https://live.officenoun.pages.dev/live/office.m3u8</code><button type="button" id="copy1">copy address</button></p>
+    <p class="addr"><code>https://walls-tv.officenoun.pages.dev/walls.m3u8</code><button type="button" id="copy2">copy address</button></p>
     <h2>The small print</h2>
     <p>It's a finished show on a loop, played on a clock, not a camera. We redraw it when the building changes. The names we read out belong to people who wrote to <a href="https://x.com/officenoun">@officenoun</a>, and that's all it means. If you'd rather not be in it, tell us there and we'll take you out. The frogs in the yoga commercial are fan art of real Froggos, and those drawings belong to their artist.</p>
     <p>The pictures on the walls, and the new ones under the cloth, belong to the artists who made them, and they've nothing to do with any coin. The drum counts hits from people and from robots. The weather's from a model, not from us.</p>
