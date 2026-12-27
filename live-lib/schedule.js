@@ -210,5 +210,4 @@ export default [
   { at: "16:48", reel: 119, on: "2026-12-24" }, /* home: the sun goes in 110 seconds later, and they walk to the fire */
   ...turns("16:54", 71, FIRE, "2026-12-24"), /* the fire's on, all night */
   ...turns("00:00", 240, FIRE25, "2026-12-25"), /* and all christmas day */
-  { at: "00:24", reel: 123, on: "2026-12-27" }, /* everything we've made: the coins, the places, the tools. office noun first. all day */
 ];
