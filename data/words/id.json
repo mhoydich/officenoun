@@ -74,6 +74,7 @@
   "edge": "$100 pertama yang kamu jual menghasilkan {first}. $100 terakhir dari penjualan $5,000 menghasilkan {last}.",
   "asked": "Kuotasi Jupiter pukul {time}, sudah termasuk biaya dan pengaruh penjualanmu sendiri terhadap harga. Menampilkan $100 terakhir adalah ide FairVenue.",
   "painted": "Harganya dihitung dari {all}, padahal yang benar-benar ada di pool {there}. Sisanya, {gone}, tidak ada di sana. Begitulah pump.fun menghitung hampir semua koin yang punya pool sendiri sejak 21 Juli 2026.",
+  "painted_none": "Semua yang dihitung dalam harganya benar-benar ada di pool.",
   "no_way_out": "Belum bisa dijual sekarang",
   "touch": "Siapa yang bisa mengubahnya",
   "more_yes": "Pembuatnya masih bisa membuat lebih banyak koin ini.",

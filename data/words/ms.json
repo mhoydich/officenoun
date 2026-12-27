@@ -74,6 +74,7 @@
   "edge": "$100 pertama yang anda jual memulangkan {first}. $100 terakhir daripada jualan $5,000 memulangkan {last}.",
   "asked": "Sebut harga Jupiter pada {time}, termasuk yuran dan kesan jualan anda sendiri terhadap harga. Menunjukkan $100 terakhir ialah idea FairVenue.",
   "painted": "Harganya dikira berdasarkan {all}, tetapi yang benar-benar ada dalam pool ialah {there}. Baki {gone} tidak ada di situ. Begitulah pump.fun mengira hampir semua coin yang mempunyai pool sendiri sejak 21 Julai 2026.",
+  "painted_none": "Semua yang dikira dalam harganya benar-benar ada dalam pool.",
   "no_way_out": "Belum boleh dijual sekarang",
   "touch": "Siapa boleh mengubahnya",
   "more_yes": "Pembuatnya masih boleh menghasilkan lebih banyak coin ini.",

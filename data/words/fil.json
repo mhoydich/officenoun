@@ -74,6 +74,7 @@
   "edge": "Ang unang $100 na ibebenta mo ay magbabalik ng {first}. Ang huling $100 ng $5,000 na benta ay magbabalik ng {last}.",
   "asked": "Quote ng Jupiter nang {time}, kasama na ang mga fee at ang epekto sa presyo ng sarili mong pagbebenta. Ideya ng FairVenue na ipakita ang huling $100.",
   "painted": "Binibilang ng presyo ang {all}, pero {there} lang ang talagang nasa pool. Wala roon ang natitirang {gone}. Ganito ang kuwenta ng pump.fun sa halos lahat ng coin na nagkaroon ng sariling pool mula Hulyo 21, 2026.",
+  "painted_none": "Talagang nasa pool ang lahat ng binibilang ng presyo.",
   "no_way_out": "Hindi maibenta ngayon",
   "touch": "Sino ang may kapangyarihang baguhin ito",
   "more_yes": "Puwede pang dagdagan ng gumawa nito ang supply ng coin.",
