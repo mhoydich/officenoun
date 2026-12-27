@@ -216,3 +216,16 @@ test("presence: static security invariants and template wiring", async () => {
   assert.match(tpl, /presence\/office-presence\.css/);
   assert.match(tpl, /presence\/office-presence\.js/);
 });
+
+test("one person is one person, and nobody's told where anybody lives", async () => {
+  const presence = await loadPresence();
+  let dialled = 0; const frame = { location: { hostname: "officenoun.xyz", pathname: "/track/", search: "" }, document: { body: {}, getElementById: () => null }, WebSocket: function () { dialled++; } };
+  frame.self = frame; frame.top = {}; assert.equal(presence.mount(frame), null); assert.equal(dialled, 0, "a page inside a page doesn't check in");
+  assert.doesNotMatch(presence.peerTitle({ nounId: 3, kind: "human", currentPath: "/", country: "US" }), /US/);
+});
+
+test("pages that promise nobody's counting are left alone when the site's built", async () => {
+  const build = await readFile(new URL("../scripts/build.mjs", import.meta.url), "utf8"), list = new Set(JSON.parse(`[${/const UNSEEN = new Set\(\[([\s\S]*?)\]\)/.exec(build)[1]}]`)), promise = new RegExp(/const PROMISE = \/(.*?)\/i;/.exec(build)[1], "i");
+  for (const p of ["tv", "settle", "just-now", "ducks", "useful", "grievances", "privacy"]) { const html = await readFile(new URL(`../public/${p}/index.html`, import.meta.url), "utf8"); assert.ok(list.has(p) || promise.test(html), p); }
+  assert.match(await readFile(new URL("../public/privacy/index.html", import.meta.url), "utf8"), /small dock in the corner/);
+});

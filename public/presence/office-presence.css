@@ -324,3 +324,6 @@
     height: 1.85rem;
   }
 }
+
+/* folded away means gone, whatever the page it is on says about "hidden" */
+.on-presence [hidden]{display:none!important}

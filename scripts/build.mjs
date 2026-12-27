@@ -562,7 +562,14 @@ await buildDirectory(root, distDir);
 await buildLinkedin(root, distDir, config.siteUrl);
 await buildDiscovery(distDir, config.siteUrl, JSON.parse(await readFile(path.join(root, "data", "search.json"), "utf8")).pages, languages.all);
 
-// Inject live Office Noun presence dock across every built HTML page in dist/.
+// Inject live Office Noun presence dock across the built HTML pages in dist/, but not everywhere.
+// Some pages promise that nothing's sent or that nobody's counting, some are for sitting quietly, some get printed,
+// and some have something standing where the dock would go. A new page like that belongs on this list;
+// one that makes the promise in its own words is left alone by itself.
+const UNSEEN = new Set(["agree", "badge", "build", "chess", "doors", "ducks", "fire", "grievances", "hum", "just-now", "leaving", "links", "live/new", "live/walls", "network", "paper", "paper-chain", "paper-noun", "pets", "photo", "printer", "privacy",
+  "settle", "sit", "straight-line", "stretch", "strike", "thanks", "track/3d", "track/book", "tree", "tv", "twelve", "two", "useful", "walk", "window"]);
+const PROMISE = /nobody.{0,3}s counting|no tracking|nothing(?:.{0,3}s| is) (?:sent|kept|stored)|nothing leaves|not? track you/i;
+const unseen = (file) => { const parts = path.relative(distDir, path.dirname(file)).split(path.sep); return parts.some((_, i) => UNSEEN.has(parts.slice(0, i + 1).join("/"))); };
 const PRESENCE_SNIPPET =
   '\n    <link rel="stylesheet" href="/presence/office-presence.css">\n    <script src="/presence/office-presence.js" defer></script>\n';
 async function injectPresence(dir) {
@@ -573,7 +580,7 @@ async function injectPresence(dir) {
       await injectPresence(full);
     } else if (entry.isFile() && entry.name.endsWith(".html")) {
       const html = await readFile(full, "utf8");
-      if (html.includes("office-presence.js") || !html.includes("</body>")) continue;
+      if (html.includes("office-presence.js") || !html.includes("</body>") || unseen(full) || PROMISE.test(html)) continue;
       await writeFile(full, html.replace("</body>", `${PRESENCE_SNIPPET}  </body>`));
     }
   }
