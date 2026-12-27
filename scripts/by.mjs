@@ -19,18 +19,19 @@ const copy = (c, t) => (c.slice(3, 11) + "-" + t.slice(0, 16)).toLowerCase() + "
 
 /** Everything the pages need, joined up. */
 export async function gather() {
-  const [{ people }, { pieces, film }, notes, art] = await Promise.all(["data/by.json", "data/pieces.json", "data/art-notes.json", "public/live/walls/art.json"].map(json));
+  const [{ people, moved = {} }, { pieces, film }, notes, art] = await Promise.all(["data/by.json", "data/pieces.json", "data/art-notes.json", "public/live/walls/art.json"].map(json));
   const small = new Map(); for (const d of ["by/small", "live/walls/small"]) for (const f of await readdir(at("public/" + d + "/"))) small.set(f, "/" + d + "/" + f); const bySlug = new Map(pieces.map((p) => [p.slug, p])), noted = new Map(notes.pieces.map((p) => [p.c + "/" + p.t, p])), live = new Map(art.pieces.map((p) => [p.c + "/" + p.t, p]));
   const seat = art.people.map((r) => people.find((p) => p.wallet && r.w.includes(p.wallet)) ?? null);
   // somebody who came after that list was read brings a shelf of their own: their first, their newest, who they own something by (has) and who owns something of theirs (by). it's left alone once the list has them
   const late = people.filter((p) => p.shelf && !seat.includes(p)), who = (slugs) => slugs.map((s) => people.find((p) => p.slug === s)).filter(Boolean);
-  return { film, people: people.map((p) => {
+  return { film, moved, people: people.map((p) => {
     const mine = p.pieces.map((s) => bySlug.get(s)), i = seat.indexOf(p), r = art.people[i] ?? (late.includes(p) ? p.shelf : undefined), maker = noted.get(mine[0].c + "/" + mine[0].t).by.map((b) => notes.makers[b]).find((m) => (m.x ?? null) === p.x) ?? {};
     const ours = new Set(mine.map((q) => q.c + "/" + q.t)), seen = new Set(ours), works = [];
     const add = (c, t, name, when) => { const k = c + "/" + t; if (seen.has(k) || !small.has(copy(c, t))) return; seen.add(k); works.push({ link: "https://objkt.com/tokens/" + k, pic: small.get(copy(c, t)), name, when }); };
-    if (r?.first) add(r.first.c, r.first.t, r.first.name, "the first, " + month(r.first.at));
+    if (r?.first) add(r.first.c, r.first.t, r.first.name, p.began ?? "the first, " + month(r.first.at));
     if (r?.last) add(r.last.c, r.last.t, r.last.name, "the newest, " + month(r.last.at)); const newest = works.at(-1)?.when.startsWith("the newest") ? works.pop() : null;
-    for (const m of maker.more ?? []) { const [, c, t] = /tokens\/(KT1\w+)\/(\d+)$/.exec(m.link) ?? []; if (c && !(newest && newest.link.endsWith(c + "/" + t))) add(c, t, m.name, ""); }
+    for (const m of p.more ?? []) add(m.c, m.t, m.name, "");
+    if (!p.more) for (const m of maker.more ?? []) { const [, c, t] = /tokens\/(KT1\w+)\/(\d+)$/.exec(m.link) ?? []; if (c && !(newest && newest.link.endsWith(c + "/" + t))) add(c, t, m.name, ""); }
     if (newest) works.push(newest);
     return { ...p, mine, works, site: maker.site ?? null, shop: mine[0].shop ?? null, words: p.words ?? mine.map((q) => live.get(q.c + "/" + q.t)?.words).find(Boolean) ?? null,
       owners: [...(i < 0 ? who(r?.by ?? []) : art.people.flatMap((o, j) => (o.has.includes(i) && seat[j] && seat[j] !== p ? [seat[j]] : []))), ...late.filter((q) => q !== p && q.shelf.has.includes(p.slug))],
@@ -72,7 +73,7 @@ ${foot}<script type="module" src="ring.js"></script>
 /* a long name gets smaller, so it isn't cut in the middle under a small picture */
 const fit = (name) => { const n = Math.max(...name.split(/[\s_-]+/).map((w) => [...w].length)); return n > 11 ? ` style="--n:${n}"` : ""; };
 const faces = (who, face) => `<ul class="faces">${who.map((o) => `<li><a href="../${o.slug}/"><img src="/wall/art/${face.get(o.slug).pic}" alt="" width="96" height="96" loading="lazy"><span${fit(o.name)}>${esc(o.name).replaceAll("_", "_<wbr>")}</span></a></li>`).join("")}</ul>`;
-const crew = (p) => p.slug === "froggos" || p.slug === "tez-dozen";
+const crew = (p) => p.slug === "tez-dozen";
 /** What "Tell eloy" writes. A person sends it from their own account, so a tag's fine. It opens with words, because a post that opens with a tag is hidden from most people. */
 export const tell = (p) => (p.x ? `${p.hi} ${crew(p) ? "there's a staff photo." : `the whole office had its photo taken with ${p.mine.length === 1 ? (p.hi.endsWith("he's up.") ? "him" : "it") : "them"}.`} @${p.x}` : null);
 const write_ = (words, url) => "https://x.com/intent/tweet?text=" + encodeURIComponent(words) + "&url=" + encodeURIComponent(url);
@@ -81,7 +82,7 @@ export function sheet(p, { film, face }) {
   const long = n > 1, reel = film + (long ? "/by/" : "/clip/") + (long ? p.slug : p.pieces[0]) + ".mp4", secs = Math.min(n, 7) * 20, many = n > 7;
   const have = n === 1 ? `One picture on our wall. ${gift ? "It was a present, on" : "It's been there since"} ${day(since)}.` : `${big(count(n))} pictures on our walls. ${gift ? "They were presents." : `The first one went up on ${day(since)}.`}`;
   const tag = p.x ? "@" + p.x : p.name, post = "https://x.com/intent/tweet?text=" + encodeURIComponent(`${n === 1 ? (p.mine[0].kind === "skeleton" ? "a skeleton" : p.mine[0].name) : count(n) + " pictures"} by ${tag}, on the wall at @officenoun`) + "&url=" + encodeURIComponent(url);
-  const links = [p.x && [`https://x.com/${p.x}`, "@" + p.x], p.site && [p.site, "their own site"], p.shop && [p.shop, "everything they've made"]].filter(Boolean);
+  const links = [p.x && [`https://x.com/${p.x}`, "@" + p.x], p.site && [p.site, "their own site"], p.shop && [p.shop, p.all ?? "everything they've made"], ...(p.also ?? [])].filter(Boolean);
   const inIt = `Left to right: ${list(p.row.map(called))}.`;
   return head({ title: `${p.name}, on the walls at the office · Office Noun`, say: `${p.name}: ${n === 1 ? "a picture" : count(n) + " pictures"} on our walls, a film, and a photo of everybody at the office standing in front of ${n === 1 ? "it" : "them"}.`, url, og: p.hi, line: `the whole office, in front of ${n === 1 ? "a picture" : count(n) + " pictures"} by ${stop(p.name)}`, pic, alt: `A photo with a white edge. ${n === 1 ? said(p.mine[0]) : big(count(n)) + " pictures"} by ${p.name} on the wall, with a row of whole Nouns standing in front. Written underneath: ${p.hi}`, css: "/piece/", size: [1600, 900], nav: '<a href="/piece/">everybody here</a>' }) + `<main class="who" data-film="${film}"${long || p.mine[0].soon ? "" : ` data-slug="${p.pieces[0]}"`}>
   <div class="film"><video id="v" src="${reel}" poster="/piece/pics/${p.pieces[0]}.jpg" width="1280" height="720" muted loop autoplay playsinline preload="metadata" aria-label="${n === 1 ? esc(said(p.mine[0])) : "Pictures"} by ${me}, on the wall, with the owl's lines about ${n === 1 ? "it" : "each one"}"></video></div>
@@ -109,10 +110,28 @@ ${foot}<script src="/piece/piece.js" defer></script>${p.owners.length || p.owns.
 </html>
 `;
 }
+/** An address that used to be somebody's page. It goes to where they are now. */
+export const gone = (to, all) => { const p = all.people.find((q) => q.slug === to); return `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${esc(p.name)}, on the walls at the office · Office Noun</title>
+<link rel="canonical" href="https://officenoun.xyz/by/${to}/">
+<meta http-equiv="refresh" content="0; url=../${to}/">
+<meta property="og:title" content="${esc(p.hi)}">
+<meta property="og:image" content="https://officenoun.xyz/by/pics/${to}.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="/piece/piece.css">
+</head>
+<body><main class="text"><p class="owl"><a href="../${to}/">${esc(p.name)}'s page is over here.</a></p></main></body>
+</html>
+`; };
 export async function write() {
-  const all = await gather(), keep = new Set(["pics", "small", ...all.people.map((p) => p.slug)]); await mkdir(at("public/by/"), { recursive: true });
+  const all = await gather(), keep = new Set(["pics", "small", ...Object.keys(all.moved), ...all.people.map((p) => p.slug)]); await mkdir(at("public/by/"), { recursive: true });
   for (const e of await readdir(at("public/by/"), { withFileTypes: true })) if (e.isDirectory() && !keep.has(e.name)) await rm(at("public/by/" + e.name), { recursive: true });
   for (const p of all.people) { await access(at(`public/by/pics/${p.slug}.jpg`)); await mkdir(at(`public/by/${p.slug}/`), { recursive: true }); await writeFile(at(`public/by/${p.slug}/index.html`), sheet(p, all)); }
+  for (const [from, to] of Object.entries(all.moved)) { await mkdir(at(`public/by/${from}/`), { recursive: true }); await writeFile(at(`public/by/${from}/index.html`), gone(to, all)); }
   const web = await threads(all); await writeFile(at("public/by/ring.json"), JSON.stringify(web) + "\n"); await writeFile(at("public/by/index.html"), door(web, all)); return all.people.length;
 }
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) console.log(await write(), "people");

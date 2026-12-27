@@ -1,5 +1,5 @@
 {
- "about": "One row for each person on our walls, for the pages at /by/. The pieces are slugs in data/pieces.json. The wallet finds the same person in public/live/walls/art.json, which knows their first and newest work and who owns whose. row is who's standing in the photo, left to right. words is only here when we picked a different line of theirs than the live walls did. scripts/by.mjs makes the pages. shelf is for somebody who came after art.json was last read: their first, their newest, who they own something by and who owns something of theirs.",
+ "about": "One row for each person on our walls, for the pages at /by/. The pieces are slugs in data/pieces.json. The wallet finds the same person in public/live/walls/art.json, which knows their first and newest work and who owns whose. row is who's standing in the photo, left to right. words is only here when we picked a different line of theirs than the live walls did. scripts/by.mjs makes the pages. shelf is for somebody art.json doesn't have yet: their first, their newest, who they own something by and who owns something of theirs. more is other work of theirs to show, and began is what to call the first one. also is links that come after a person's own. moved is for addresses that used to be somebody's page.",
  "people": [
   {
    "slug": "george-goodwin",
@@ -47,7 +47,8 @@
      "ffmec",
      "jon-burgerman",
      "texadelic",
-     "that-pinball-guy"
+     "that-pinball-guy",
+     "lucas"
     ],
     "by": [
      "pixelsushirobot",
@@ -68,7 +69,7 @@
    ]
   },
   {
-   "slug": "froggos",
+   "slug": "lucas",
    "name": "lucas",
    "x": "licas33gb",
    "wallet": "tz1ZBpQtFWmSMLm2pbjEiYXnAjCEBdpVpcEu",
@@ -88,23 +89,59 @@
     "froggos-1484",
     "froggos-1401",
     "froggos-1003",
-    "froggos-110"
+    "froggos-110",
+    "froggos-279"
    ],
-   "hi": "hi, froggos. sixteen of you work here now.",
-   "row": [
-    "bigfoot-yeti",
-    "plane",
-    "mountain-snowcap",
-    "frog",
-    "owl",
-    "rosebud",
-    "fan"
-   ],
+   "hi": "hi lucas. all seventeen are up.",
    "at": [
     1,
     1,
     78,
     78
+   ],
+   "row": [
+    "heart",
+    "chart-bars",
+    "couch",
+    "frog",
+    "faberge",
+    "owl",
+    "dictionary"
+   ],
+   "words": "super stoked to see people STILL collecting froggos, daamnn",
+   "also": [
+    [
+     "https://objkt.com/collections/KT1QqTVamPvqEHMCKkzvYN8mxsxCCYjQKsdD",
+     "all 850 froggos"
+    ],
+    [
+     "https://x.com/FroggosTez",
+     "@FroggosTez"
+    ]
+   ],
+   "all": "everything he's made since",
+   "began": "the first under his own name, October 2024",
+   "more": [
+    {
+     "c": "KT1B56XSJmzf1gM95en2RoBZStJNewNkdN5n",
+     "t": "58",
+     "name": "waves🌊"
+    },
+    {
+     "c": "KT1B56XSJmzf1gM95en2RoBZStJNewNkdN5n",
+     "t": "92",
+     "name": "night sway"
+    },
+    {
+     "c": "KT1XaCf6gkjFnKg3QmPfn6gep53moMvjkj1E",
+     "t": "37057",
+     "name": "praia brava"
+    },
+    {
+     "c": "KT1MAnYncnjZ4R98G7JD9tLuMFDqF1edNPXm",
+     "t": "23",
+     "name": "guiding_star"
+    }
    ]
   },
   {
@@ -1923,5 +1960,8 @@
     45
    ]
   }
- ]
+ ],
+ "moved": {
+  "froggos": "lucas"
+ }
 }
