@@ -32,8 +32,10 @@ test('local assets, usable static list, worker and filming hooks',async()=>{
 });
 
 test('saved record survives valid state and ignores blocked or malformed storage',async()=>{
- const {restoreRecord,saveRecord}=await import('../public/album/transport.mjs');let value;
+ const {restoreRecord,saveRecord,linkedRecord}=await import('../public/album/transport.mjs');let value;
  const storage={getItem:()=>value,setItem:(_,v)=>value=v};
+ for(let i=0;i<8;i++)assert.equal(linkedRecord('#track='+TRACKS[i].id,TRACKS),i);
+ for(const hash of ['', '#track=missing','#track=rain&x=1'])assert.equal(linkedRecord(hash,TRACKS),-1);
  saveRecord(storage,TRACKS[4].id,23.5,true);assert.deepEqual(restoreRecord(storage,TRACKS),{index:4,offset:23.5,muted:true});
  value='{';assert.equal(restoreRecord(storage,TRACKS),null);
  value=JSON.stringify({id:TRACKS[1].id,offset:-4});assert.equal(restoreRecord(storage,TRACKS).offset,0);
@@ -59,8 +61,11 @@ test('media element plays worker output, pauses in place and cancels idle frames
  localStorage:{getItem(){throw Error();},setItem(){throw Error();}},matchMedia:()=>({matches:false,addEventListener(){}}),performance:{now:()=>0},
  setInterval:()=>1,clearInterval(){},requestAnimationFrame:fn=>{frames.set(++next,fn);return next;},cancelAnimationFrame:id=>frames.delete(id)});
  assert.equal(frames.size,0);await el('play').onclick();assert.equal(window.album.state().busy,true);
+ const preparing=worker;await el('play').onclick();assert.equal(worker,preparing,'duplicate play does not abandon a worker');
  worker.onmessage({data:{request:1,bytes:new Uint8Array(44)}});await new Promise(setImmediate);
  assert.equal(window.album.state().playing,true);assert.equal(record.loop,true);assert.equal(frames.size,1);
  record.currentTime=19;await el('play').onclick();assert.equal(window.album.state().time,19);assert.equal(window.album.state().playing,false);
  const frame=[...frames.values()][0];frames.clear();frame();assert.equal(frames.size,0);
+ assert.throws(()=>window.album.select(8));
+ el('play').onclick();window.album.select(1);await new Promise(setImmediate);assert.equal(window.album.state().playing,false);assert.equal(window.album.state().track,TRACKS[1].id);
 });
