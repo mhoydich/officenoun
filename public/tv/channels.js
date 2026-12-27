@@ -57,5 +57,16 @@
   function step(n, by) { var k = LIST.length + 1; return ((n + by) % k + k) % k; }
   function find(hash) { var m = /^#?([0-9])$/.exec(hash || ""), n = m ? +m[1] : NaN; return n >= 0 && n <= LIST.length ? n : null; }
 
-  root.CHANNELS = { LIST: LIST, TRIP: TRIP, ROUND: ROUND, PARTS: PARTS, EACH: EACH, LIVE: LIVE, trip: trip, pieces: pieces, lesson: lesson, plant: plant, long: long, coming: coming, again: again, TWO: TWO, get: get, step: step, find: find };
+  /* what's on right now, in a line. the television and the live page both say these */
+  function train(ms) { var t = trip(ms); return (t.stop ? "in " + t.here : t.here === "a commercial for hype kills" ? t.here : "by " + t.here) + (t.next === "tokyo" ? ", the last stop" : ". next stop, " + t.next); }
+  function leaves(ms) { var p = plant(ms); return p.leaves + " leaves. the next one’s in " + long(p.left); }
+  function race(ms) { var s = ((ms - Date.UTC(2026, 11, 24, 22)) / 1000 % 300 + 300) % 300, n = Math.floor((ms - Date.UTC(2026, 11, 24, 22)) / 3e5) + 1; return s < 115 ? "race " + n + " goes in " + long(115 - s) : s < 200 ? "race " + n + "’s on" : "race " + (n + 1) + " goes in " + long(415 - s); }
+  /* they're away from 88 seconds in till 190. the stable's own page says the same */
+  function home(ms) { var s = ((ms - Date.UTC(2026, 11, 24, 22)) / 1000 % 300 + 300) % 300; return s >= 88 && s < 190 ? "eight of them are at the track" : "everybody’s in"; }
+
+  /* what to put away on a page so that only its picture's left, 1280 by 720 */
+  var NARROW = "html,body{margin:0!important;padding:0!important;background:#05070f!important;overflow:hidden!important;width:1280px;height:720px}header,footer,noscript{display:none!important}";
+  var CSS = { film: NARROW + ".now,.guide,.more,.list{display:none!important}main,.set{display:block!important;margin:0!important;padding:0!important;width:1280px!important;height:720px!important;max-width:none!important}#tv{display:block!important;width:1280px!important;height:720px!important;max-width:none!important;max-height:none!important;object-fit:contain!important;border:0!important;border-radius:0!important;box-shadow:none!important;margin:0!important}", track: NARROW + ".say,.under,.who,.how,.twelve{display:none!important}main,.top{margin:0!important;padding:0!important;width:1280px!important}#track{display:block!important;width:1280px!important;height:720px!important;margin:0!important;max-width:none!important}", stable: NARROW + "main{margin:0!important;padding:0!important;width:1280px!important;max-width:none!important}main>:not(.barn):not(.yard),.back-btn{display:none!important}.barn{border:0!important;padding:14px!important;margin:0!important;width:1280px;height:720px}.stalls{grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:14px!important;height:692px;grid-auto-rows:1fr}body:has(#yard:not([hidden])) .barn{display:none}.yard{margin:0!important;border:0!important;width:1280px;height:720px}#yard-name{font-size:54px!important}.yard-from{font-size:26px!important}.yard-line{font-size:32px!important;margin-top:10px!important}.yard-habit{font-size:27px!important}.yard-bar{padding:22px 40px!important}" };
+
+  root.CHANNELS = { LIST: LIST, TRIP: TRIP, ROUND: ROUND, PARTS: PARTS, EACH: EACH, LIVE: LIVE, trip: trip, pieces: pieces, lesson: lesson, plant: plant, long: long, coming: coming, again: again, TWO: TWO, get: get, step: step, find: find, train: train, leaves: leaves, race: race, home: home, CSS: CSS };
 })(typeof window === "undefined" ? globalThis : window);

@@ -67,7 +67,7 @@ function write(p) {
   $("line").textContent = p.line ?? "";
   const l = $("links"); l.textContent = "";
   if (p.kind === "set") l.append(away(`https://objkt.com/collections/${p.c}`, `The whole collection`));
-  else { l.append(away(link(p.c, p.t), p.kind === "play" ? "Open it and play" : "The picture’s own page")); for (const x of F) { if (!x.name) continue; if (x.x) l.append(away(`https://x.com/${x.x}`, `@${x.x}`)); l.append(away(`https://objkt.com/users/${x.at}`, `More by ${x.name}`)); } }
+  else { l.append(away(link(p.c, p.t), p.kind === "play" ? "Open it and play" : "The picture’s own page")); for (const x of F) { if (!x.name) continue; if (x.x) l.append(away(`https://x.com/${x.x}`, `@${x.x}`)); l.append(away(`https://objkt.com/users/${x.w[0]}`, `More by ${x.name}`)); } }
   if (i >= 0 && !$("homes").hidden) light(i);
 }
 function turnTo(name) { if (name === side) return; side = name; for (const s of document.querySelectorAll(".side")) s.classList.toggle("on", s.dataset.part === name); }

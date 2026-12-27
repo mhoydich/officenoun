@@ -150,7 +150,7 @@ async function main() {
       const ours = new Set(list.filter((p) => p.who.includes(i)).map(keyOf));
       const l = (last.get(i) ?? []).sort((a, b) => (a.timestamp < b.timestamp ? 1 : -1)).find((t) => !ours.has(`${t.fa_contract}/${t.token_id}`));
       const f1 = first.get(i), a = f1 && !leave.has(`${f1.fa_contract}/${f1.token_id}`) ? f1 : undefined, name = f.wallets.map((w) => book.names[w] ?? called.get(w) ?? flat(makers.get(w).alias)).filter(Boolean).sort((x, y) => x.length - y.length)[0] ?? "";
-      return { name, at: f.wallets[0], ...(f.x ? { x: f.x } : {}), ...(a ? { first: brief(a) } : {}), ...(l && (!f1 || l.timestamp > f1.timestamp) ? { last: brief(l) } : {}), has: [...has[i]].sort((x, y) => x - y) };
+      return { name, w: f.wallets, ...(f.x ? { x: f.x } : {}), ...(a ? { first: brief(a) } : {}), ...(l && (!f1 || l.timestamp > f1.timestamp) ? { last: brief(l) } : {}), has: [...has[i]].sort((x, y) => x - y) };
     }),
     pieces: spread(list, (p) => p.who[0] ?? p.c)
   };
