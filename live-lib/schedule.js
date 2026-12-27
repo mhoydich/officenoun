@@ -211,4 +211,5 @@ export default [
   ...turns("16:54", 71, FIRE, "2026-12-24"), /* the fire's on, all night */
   ...turns("00:00", 240, FIRE25, "2026-12-25"), /* and all christmas day */
   { at: "00:36", reel: 123, on: "2026-12-27" }, /* everything we've made: the coins, the places, the tools. office noun first. all day */
+  { at: "01:06", reel: 124, on: "2026-12-27" }, /* the same show, with the price and the trades written on as they happen */
 ];

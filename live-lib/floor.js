@@ -1,18 +1,40 @@
-/* the floor channel: everything we've made, round and round. it's the one that goes to pump.fun, so nothing that has to
-   stay apart from the coin is ever on it: no other people's art, no prayer room. it has its own list of what's on. */
+/* the floor channel: everything we've made, round and round, with the real price and the real trades written on it as it
+   goes out. it's the one that goes to pump.fun, so nothing that has to stay apart from the coin is ever on it: no other
+   people's art, no prayer room. it has its own list of what's on. */
 import reels from "./reels/index.js";
 import { onTrip } from "./programme.js";
-import { at, plan, playlist, shift } from "./channel.js";
-export const schedule = [{ at: "00:00", reel: 123 }];
+import { START, at, plan, playlist, shift } from "./channel.js";
+import { letters, numbers, put, sold } from "./floor/paint.js";
+import { look } from "./floor/state.js";
+export const LIVE = 124; /* the one with a panel to write on. 123 was the first night's, with the numbers filmed */
+export const schedule = [{ at: "00:00", reel: 124 }, { at: "00:00", reel: 123, on: "2026-12-26" }, { at: "00:00", reel: 123, on: "2026-12-27" }, { at: "01:06", reel: 124, on: "2026-12-27" }];
 const cors = { "access-control-allow-origin": "*" }, unit = reels[123]; /* every reel has the same seg and n */
 export const list = () => new Response(playlist(Date.now() / 1000, unit).replaceAll("\ns/", "\nfloor/"), { headers: { "content-type": "application/vnd.apple.mpegurl", "cache-control": "public, max-age=1, s-maxage=1", ...cors } });
+
+let kit = null, seen = null; /* the letters and the blank panels, and the last thing we knew. kept for as long as this copy runs */
+const file = async (env, url, name) => { const r = await env.ASSETS.fetch(new URL("/live/r" + LIVE + "/" + name, url)); if (!r.ok) throw new Error(name); return r.arrayBuffer(); };
+/* one finished piece with the numbers put on. the clock on the panel is the moment the piece is for */
+export async function written(body, spots, tools, state, when, piece) {
+  const page = piece % 6 < 4 ? [numbers, tools.a] : [sold, tools.b]; return put(body, spots, [0, 3].map((s) => page[0](page[1], tools.L, state, when + s)));
+}
+export async function live(env, url, body, name, when, piece) {
+  try {
+    const [spots, tools, state] = await Promise.all([
+      file(env, url, name + ".bin"),
+      kit ||= Promise.all(["glyphs.bin", "a.yuv", "b.yuv"].map((f) => file(env, url, f))).then(([g, a, b]) => ({ L: letters(g), a: new Uint8Array(a), b: new Uint8Array(b) })).catch((e) => { kit = null; throw e; }),
+      seen && Date.now() - seen.t < 5000 ? seen.s : look().then((s) => { seen = { t: Date.now(), s }; return s; }).catch((e) => { if (seen && Date.now() - seen.t < 600000) return seen.s; throw e; }),
+    ]);
+    return { body: await written(body, spots, tools, state, when, piece), ok: true };
+  } catch (e) { return { body, ok: false, why: String(e.message || e).slice(0, 80) }; } /* the piece already has the last film's numbers on it, so it still plays */
+}
 export async function piece({ request, env, params, waitUntil }) {
   const m = /^(\d{1,9})\.ts$/.exec(params.name), seq = m && Number(m[1]), now = at(Date.now() / 1000, unit);
   if (!m || seq >= now || seq < now - 200) return new Response("not on air", { status: 404, headers: { ...cors, "cache-control": "no-store" } });
-  const p = plan(seq, unit), on = onTrip(Math.floor(seq / unit.n), schedule, reels), v = on.reel.v;
+  const p = plan(seq, unit), on = onTrip(Math.floor(seq / unit.n), schedule, reels), v = on.reel.v, name = String(p.piece).padStart(3, "0");
   const cache = caches.default, key = new Request(new URL("/live/floor/v" + v + "/" + seq + "-" + Object.values(on.cc).map((n) => n & 15).join(".") + ".ts", request.url)), hit = await cache.match(key); if (hit) return hit;
-  const src = await env.ASSETS.fetch(new URL("/live/r" + v + "/" + String(p.piece).padStart(3, "0") + ".ts", request.url));
+  const src = await env.ASSETS.fetch(new URL("/live/r" + v + "/" + name + ".ts", request.url));
   if (!src.ok) return new Response("missing piece", { status: 502, headers: { ...cors, "cache-control": "no-store" } });
-  const out = new Response(shift(new Uint8Array(await src.arrayBuffer()), p.ticks, 1, { cc: on.cc }), { headers: { ...cors, "content-type": "video/mp2t", "cache-control": "public, max-age=3600, immutable" } });
-  waitUntil(cache.put(key, out.clone())); return out;
+  let got = { body: new Uint8Array(await src.arrayBuffer()), ok: true }; if (v === LIVE) got = await live(env, request.url, got.body, name, START + seq * unit.seg, p.piece);
+  const out = new Response(shift(got.body, p.ticks, 1, { cc: on.cc }), { headers: { ...cors, "content-type": "video/mp2t", "cache-control": got.ok ? "public, max-age=3600, immutable" : "public, max-age=5", "x-numbers": got.ok ? "live" : "from the film: " + got.why } });
+  if (got.ok) waitUntil(cache.put(key, out.clone())); return out;
 }

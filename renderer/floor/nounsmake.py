@@ -1,0 +1,7 @@
+import sys,os; sys.path.insert(0,'/tmp/wk/ff'); os.chdir('/tmp/wk/fuku'); sys.path.insert(0,'/tmp/wk/fuku')
+from nouns import *
+N={'n_office':('calculator','bege-crt','square-black'),'n_floor':('chart-bars','gold','square-black'),'n_apps':('console-handheld','green','square-red'),'n_track':('horse-deepfried','red','square-black'),'n_desks':('house','teal','square-black'),'n_pointcast':('satellite','purple','square-black'),'n_segundo':('sunset','blue-sky','square-black'),'n_uni':('dictionary','orange','square-black'),'n_money':('goldcoin','green','square-black'),'n_tone':('piano','magenta','square-black'),'n_pass':('plane','computerblue','square-black'),'n_thas':('volleyball','redpinkish','square-black'),'n_ind':('hardhat','orange','square-black'),'n_hello':('bell','red','square-black'),
+'n_bots':('robot','red','square-black'),'n_skill':('index-card','blue-sky','square-black'),'n_bench':('weight','orange','square-black'),'n_crew':('bubble-speech','teal','square-black'),'n_explains':('crystalball','purple','square-black'),'n_data':('laptop','green','square-black'),'n_llms':('mailbox','gold','square-black'),'n_loom':('sponge','magenta','square-black'),'n_agents':('outlet','computerblue','square-black'),'n_clock':('watch','red','square-black'),'n_town':('skateboard','yellow','square-black'),'n_thousand':('cash-register','teal','square-black')}
+for k,q in N.items():
+    try: a=nn(*q,8); a.save(f'/tmp/wk/all/n/{k}.png')
+    except Exception as e: print(k,q,repr(e)[:100])
