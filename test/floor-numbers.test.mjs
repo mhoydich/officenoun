@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { money, price, brief, percent, change, facts, trade, note, since, noteWords, downWords, tidy, fault, pack, unpack, isKey, ends, OURS, POOL } from '../public/market/floor/numbers.js';
+import { money, price, brief, percent, change, facts, trade, note, since, noteWords, downWords, tidy, fault, pack, unpack, quilt, isKey, ends, OURS, POOL } from '../public/market/floor/numbers.js';
 const T = JSON.parse(readFileSync(new URL('./floor-trades.json', import.meta.url), 'utf8')), at = (p) => new URL('../public/market/floor/' + p, import.meta.url);
 
 test('dollars read the way a trader reads them', () => {
@@ -52,4 +52,13 @@ test('the page says whose coin it is, and never builds a page out of somebody el
   const page = readFileSync(at('index.html'), 'utf8'), code = readFileSync(at('floor.js'), 'utf8');
   assert.match(page, /We made this coin and we hold some, and some of these trades are ours/); assert.match(page, /Nothing here is advice/);
   assert.doesNotMatch(code, /innerHTML|insertAdjacentHTML|document\.write/); assert.doesNotMatch(page, /paper dollars/);
+});
+test('the quilt: every square its own size, none over another, all of them inside', () => {
+  const caps = [66.6, 45.5, 34.5, 28.5, 23.9, 23.3, 23, 22.2, 20.6, 17.6, 13, 10.3, 10, 9.3, 9, 7.9, 7.1, 7.1, 6.8, 6.7, 6.2, 6.2, 5.8, 4.7, 4.6, 4.5, 3.7, 3.6, 3.5, 3.4, 3.3, 3.1, 3.1, 3, 2.9, 2.8, 2.8, 2.7, 2.7, 2.6, 2.5, 2.2, 2.1, 1.9, 1.9, 1.8, 1.7, 1.7, 1.5];
+  for (const W of [354, 760, 1216]) {
+    const sides = caps.map((c) => Math.sqrt(c) * W / 34), { at, tall } = quilt(sides, W), area = sides.reduce((n, s) => n + s * s, 0); assert.equal(at.length, caps.length);
+    at.forEach((a, i) => { assert.ok(Math.abs(a.s - sides[i]) < 1e-9 && a.x >= -1e-6 && a.x + a.s <= W + 1e-4 && a.y >= 0 && a.y + a.s <= tall + 1e-6, W + ' ' + i); for (const b of at.slice(0, i)) assert.ok(a.x >= b.x + b.s - 1e-4 || b.x >= a.x + a.s - 1e-4 || a.y >= b.y + b.s - 1e-4 || b.y >= a.y + a.s - 1e-4, W + ': ' + i); });
+    assert.ok(area / (W * tall) > 0.85, W + ' leaves gaps');
+  }
+  assert.deepEqual(quilt([5], 3).at, [{ x: 0, y: 0, s: 3 }]); assert.deepEqual(quilt([], 100), { at: [], tall: 0 });
 });
