@@ -138,7 +138,7 @@
   "board_down": "Jupiter nie odpowiada. Za minutę spróbujemy ponownie.",
   "all": "Pokaż wszystkie ({n})",
   "total": "Liczba tych monet: {n}. Razem są warte {paper} na papierze. W ich pulach jest {inside}. Z dzisiejszego obrotu wynoszącego {traded} według Jupiter {percent} nie przeszło przez bota.",
-  "came_total": "Napływ netto od wczoraj o tej porze: {change}.",
+  "came_total": "Napływ netto od wczoraj o tej porze w {n} pulach, które czytamy: {change}.",
   "words": "Co znaczą te słowa",
   "def_paper": "Kapitalizacja: ostatnia cena pomnożona przez liczbę wszystkich istniejących monet. To pokazują aplikacje. Nikt nie mógłby sprzedać ich wszystkich po tej cenie.",
   "def_inside": "Dolary, SOL i PUMP znajdujące się teraz w pulach tej monety. To maksymalna kwota, jaką wszyscy sprzedający mogliby łącznie wypłacić.",

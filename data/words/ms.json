@@ -138,7 +138,7 @@
   "board_down": "Jupiter tidak menjawab. Kami cuba lagi seminit nanti.",
   "all": "Lihat semua {n} coin",
   "total": "Jumlah nilai {n} coin ini atas kertas ialah {paper}. Ada {inside} di dalamnya. Daripada jumlah dagangan {traded} hari ini, Jupiter mengira {percent} tidak melalui bot.",
-  "came_total": "Aliran wang bersih sejak waktu ini semalam: {change}.",
+  "came_total": "Aliran wang bersih sejak waktu ini semalam, dalam {n} pool yang kami baca: {change}.",
   "words": "Maksud istilah ini",
   "def_paper": "Modal pasaran: harga terakhir didarab dengan jumlah semua coin yang ada. Itulah angka yang aplikasi paparkan. Tiada sesiapa boleh menjual semuanya pada harga itu.",
   "def_inside": "Dolar, SOL dan PUMP yang ada dalam pool coin ini sekarang. Itulah jumlah paling banyak yang semua penjual boleh keluarkan secara keseluruhan.",

@@ -138,7 +138,7 @@
   "board_down": "A Jupiter não respondeu. Vamos tentar de novo em um minuto.",
   "all": "Ver todas ({n})",
   "total": "Juntas, estas moedas ({n} no total) valem {paper} no papel. Elas têm {inside} nos pools. Dos {traded} negociados hoje, a Jupiter conta {percent} que não passaram por um bot.",
-  "came_total": "Fluxo líquido desde ontem a esta hora: {change}.",
+  "came_total": "Fluxo líquido desde ontem a esta hora, nos {n} pools que lemos: {change}.",
   "words": "O que as palavras significam",
   "def_paper": "A capitalização de mercado: o último preço multiplicado pela quantidade de moedas que existem. É o que os apps mostram. Ninguém conseguiria vender todas por esse preço.",
   "def_inside": "Os dólares, SOL e PUMP que estão nos pools da moeda agora. É o máximo que todos os vendedores poderiam retirar juntos.",

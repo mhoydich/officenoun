@@ -138,7 +138,7 @@
   "board_down": "Jupiter yanıt vermedi. Bir dakika sonra tekrar deniyoruz.",
   "all": "Hepsini gösterin ({n})",
   "total": "Bu {n} coinin kâğıt üstündeki toplam değeri {paper}. İçlerinde {inside} var. Bugünkü işlem hacmi {traded}. Jupiter’ın hesabına göre bunun {percent} kadarı bot üzerinden geçmedi.",
-  "came_total": "Dün bu saatten beri net para girişi: {change}.",
+  "came_total": "Dün bu saatten beri, okuduğumuz {n} havuza net para girişi: {change}.",
   "words": "Bu kelimeler ne demek",
   "def_paper": "Piyasa değeri: son fiyat ile mevcut coin sayısının çarpımı. Uygulamaların gösterdiği bu. Kimse hepsini o fiyattan satamaz.",
   "def_inside": "Şu an coinin havuzlarında duran dolar, SOL ve PUMP. Herkes satarsa, toplamda çıkarabilecekleri en yüksek tutar bu.",

@@ -138,7 +138,7 @@
   "board_down": "Hindi sumagot ang Jupiter. Susubukan ulit pagkalipas ng isang minuto.",
   "all": "Ipakita lahat ng {n}",
   "total": "{paper} ang kabuuang halaga sa papel ng {n} coin na ito. May {inside} sa loob nila. Sa {traded} na na-trade ngayong araw, {percent} ang hindi dumaan sa bot ayon sa bilang ng Jupiter.",
-  "came_total": "Netong pumasok na pera mula sa ganitong oras kahapon: {change}.",
+  "came_total": "Netong pumasok na pera mula sa ganitong oras kahapon, sa {n} pool na binabasa namin: {change}.",
   "words": "Ano ang ibig sabihin ng mga salita",
   "def_paper": "Ang market cap: ang huling presyo na minultiply sa kabuuang bilang ng coin. Ito ang ipinapakita ng mga app. Walang makakapagbenta ng lahat sa presyong iyon.",
   "def_inside": "Ang dolyar, SOL at PUMP na nasa mga pool ng coin ngayon. Ito ang pinakamalaking halagang puwedeng mailabas ng lahat ng nagbebenta kung pagsasamahin.",

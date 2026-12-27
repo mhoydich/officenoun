@@ -33,12 +33,12 @@ const DEX = 'https://api.dexscreener.com/token-pairs/v1/solana/', counted = new 
 const solNow = async () => { if (!solPrice && solSoon) await Promise.race([solSoon, wait(8000)]); return solPrice || (solPrice = (await get(JUP + '/price/v3?ids=' + SOL))[SOL].usdPrice); };
 async function countIt(id) {
   if (id === SOL || CASH.has(id)) return null; /* that's the money itself */
-  const m = moneyIn(await get(DEX + id, 2), id); if (!m.curve) return m.sure ? m : null;
+  const m = moneyIn(await get(DEX + id, 2), id); if (m.blind) return null; if (!m.curve) return m.sure ? m : null;
   const there = (await rpc('getAccountInfo', [m.curve, { encoding: 'base64', commitment: 'confirmed' }], 3))?.value, c = there ? curveSol(there.data?.[0]) : 0; /* once a coin's left its curve, the curve's gone */
   return c === null ? null : { sol: m.sol + c, usd: m.usd };
 }
 function inside(id) {
-  if (book?.coins[id] && Date.now() - readAt < 200000) return Promise.resolve(worth(id)); /* it's on the board, and we've just read it */
+  if (read[id] && Date.now() - seenAt[id] < 200000) return Promise.resolve(worthOf(read[id], { sol: solPrice, pump: pumpPrice })); /* it's on the board, and we've just read it */
   const had = counted.get(id); if (had && Date.now() - had.t < 120000) return had.v;
   const v = Promise.all([countIt(id), solNow()]).then(([m, s]) => (m ? m.sol * s + m.usd : NaN)).catch(() => NaN); counted.set(id, { t: Date.now(), v }); v.then((n) => { if (!Number.isFinite(n)) counted.delete(id); }); return v;
 }
@@ -254,19 +254,23 @@ function drawBoard() {
   $('#board tbody').replaceChildren(...(every ? rows : rows.slice(0, FEW)).map((f) => el('tr', {}, el('td', {}, el('button', { type: 'button', on: () => look(f.id) }, icon(f.icon, 30), el('span', {}, f.symbol))), el('td', { class: 'n' }, brief(f.cap)), el('td', { class: 'n' }, brief(f.inside), more.get(f.id) !== null && el('span', { class: 'then' + (more.get(f.id) > 0 ? ' in' : more.get(f.id) < 0 ? ' out' : '') }, '\u200e' + signed(more.get(f.id)))), el('td', { class: 'n' }, brief(f.traded)), el('td', { class: 'n' }, f.traded >= 2000 ? percent(f.realShare) : '—'))));
   const sum = (k) => list.reduce((s, f) => s + (f[k] || 0), 0), flows = [...more.values()].filter((n) => n !== null), line = $('#boardnote'); $('[data-sort=came]').hidden = !flows.length; line.textContent = '';
   if (!list.every((f) => Number.isFinite(f.inside))) return; /* a total that's missing something isn't a total */
-  line.append(say('total', { n: list.length, paper: money(sum('cap')), inside: money(sum('inside')), traded: money(sum('traded')), percent: percent(sum('real') / sum('traded')) }), flows.length === list.length ? gap + say('came_total', { change: signed(flows.reduce((n, x) => n + x, 0)) }) : '');
+  line.append(say('total', { n: list.length, paper: money(sum('cap')), inside: money(sum('inside')), traded: money(sum('traded')), percent: percent(sum('real') / sum('traded')) }), flows.length === list.length ? gap + say('came_total', { n: pools.flatMap(accountsOf).length, change: signed(flows.reduce((n, x) => n + x, 0)) }) : '');
 }
 /* the money in the board's pools comes straight off the chain, ten accounts to a question. what it was a day ago comes from
-   pointcast, which writes it down once an hour (functions/api/floor-board.ts there) */
-let pools = [], version = '', raw = [], day = null, pumpPrice = 0, readAt = 0, dayAt = 0;
+   pointcast, which writes it down once an hour (functions/api/floor-board.ts there). if the chain won't answer you, its last
+   hour will do for now */
+let pools = [], version = '', raw = [], read = {}, day = null, hour = null, pumpPrice = 0, readAt = 0, dayAt = 0; const seenAt = {}; /* when each coin's pools were last read */
 async function readPools() {
   const keys = pools.flatMap(accountsOf), held = {}, ten = Array.from({ length: Math.ceil(keys.length / 10) }, (_, i) => keys.slice(i * 10, i * 10 + 10));
-  await Promise.all(ten.map(async (k) => { try { (await rpc('getMultipleAccounts', [k, { encoding: 'base64', dataSlice: { offset: 64, length: 8 }, commitment: 'confirmed' }], 4)).value.forEach((a, i) => { held[k[i]] = a?.data?.[0] ? amountIn(a.data[0]) : 0; }); } catch { /* those coins keep what we knew */ } }));
-  const now = poolsOf(pools, held); if (Object.keys(now).length) { book = { ...book, coins: { ...book?.coins, ...now } }; readAt = Date.now(); }
+  await Promise.all(ten.map(async (k) => { try { (await rpc('getMultipleAccounts', [k, { encoding: 'base64', dataSlice: { offset: 64, length: 8 }, commitment: 'confirmed' }], 4)).value.forEach((a, i) => { held[k[i]] = a?.data?.[0] ? amountIn(a.data[0]) : 0; }); } catch { /* those coins keep what we knew, for a quarter of an hour. after that we don't know */ } }));
+  const now = poolsOf(pools, held), t = Date.now(); for (const id in now) seenAt[id] = t; read = { ...read, ...now }; for (const id in read) if (t - seenAt[id] > 900000) delete read[id];
+  if (Object.keys(now).length === pools.length) readAt = t;
 }
-const yesterday = async () => { try { day = (await get('https://pointcast.xyz/api/floor-board', 1)).day; dayAt = Date.now(); } catch { /* then we don't say */ } };
-const worth = (id) => worthOf(book?.coins[id], { sol: solPrice, pump: pumpPrice });
-function fill() { if (book) Object.assign(book, { sol: solPrice, pump: pumpPrice, pools: version, day }); list = raw.filter((t) => names.includes(t.id)).map((t) => facts(t, worth(t.id))); if (list.length) drawBoard(); }
+const yesterday = async () => { try { ({ day, now: hour } = await get('https://pointcast.xyz/api/floor-board', 1)); dayAt = Date.now(); } catch { /* then we don't say */ } };
+function fill() {
+  const kept = hour?.pools === version && Date.now() / 1000 - hour.at < 7200 ? hour.coins : {}; book = { sol: solPrice, pump: pumpPrice, pools: version, day, coins: { ...kept, ...read } };
+  list = raw.filter((t) => names.includes(t.id)).map((t) => facts(t, worthOf(book.coins[t.id], book))); if (list.length) drawBoard();
+}
 /* the four numbers over our own tape. the money in the pool comes a moment after the rest */
 function ourOwn(n) {
   const t = raw.find((x) => x.id === OURS); if (!t) return; us = facts(t, Number.isFinite(n) ? n : us?.inside); if (by === 'scale' && list.length) drawScale();

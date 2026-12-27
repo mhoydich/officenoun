@@ -138,7 +138,7 @@
   "board_down": "Jupiter tidak merespons. Kami coba lagi satu menit lagi.",
   "all": "Lihat semua {n} koin",
   "total": "Total nilai {n} koin ini di atas kertas adalah {paper}. Ada {inside} di dalamnya. Dari volume transaksi {traded} hari ini, Jupiter menghitung {percent} tidak melalui bot.",
-  "came_total": "Arus uang bersih sejak jam ini kemarin: {change}.",
+  "came_total": "Arus uang bersih sejak jam ini kemarin, di {n} pool yang kami baca: {change}.",
   "words": "Arti istilahnya",
   "def_paper": "Kapitalisasi pasar: harga terakhir dikalikan seluruh jumlah koin yang ada. Itulah angka yang ditampilkan aplikasi. Tidak ada yang bisa menjual semuanya pada harga itu.",
   "def_inside": "Dolar, SOL, dan PUMP yang ada di pool koin ini sekarang. Itulah jumlah maksimum yang bisa ditarik oleh semua penjual jika dijumlahkan.",
