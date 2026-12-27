@@ -60,3 +60,8 @@ assert steps(clocks) == {90000} and pictures[0] - clocks[0] == 900
 assert all((b - a) % 16 == 1 for c in counts.values() for a, b in zip(c, c[1:])), "no packet looks lost"
 assert len(out) == sum(map(len, order)) and clock.end == 10 * 90000 + len(order) * SEG
 print("any piece can follow any other")
+
+there = "rtmps://example.invalid:443/live/made-up-key-123"
+for said in (f"Error opening output file {there}.", "[rtmp] no answer about made-up-key-123", f"[out#0/flv] Error opening output '{there}': refused", "rtmps://somewhere.else/live/another-one"):
+    assert "made-up" not in relay.hush(said, there) and "another-one" not in relay.hush(said, there), "the key stays out of the log"
+print("the key stays out of the log")

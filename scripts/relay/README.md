@@ -6,7 +6,7 @@ Carries the office's show from `live.officenoun.pages.dev/live/floor/` to a live
 OUT='rtmps://the-address/the-key' python3 relay.py
 ```
 
-It needs Python and ffmpeg, nothing else. Whoever holds the key runs it. The key goes in `OUT` and nowhere else: not in a file here, not in a chat.
+It needs Python and ffmpeg, nothing else. Whoever holds the key runs it. The key goes in `OUT` and nowhere else: not in a file here, not in a chat. ffmpeg reads the whole address out when it can't get through, so the relay takes the address and the key out of everything it writes down.
 
 What it does differently from pointing ffmpeg at the playlist:
 
