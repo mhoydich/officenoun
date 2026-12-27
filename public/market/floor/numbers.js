@@ -99,10 +99,27 @@ const PRIME = 2n ** 255n - 19n, TWIST = 3709570593466943934313808350875456518954
 const small = (n) => ((n % PRIME) + PRIME) % PRIME; function raise(n, by) { let out = 1n; for (n = small(n); by; by >>= 1n) { if (by & 1n) out = small(out * n); n = small(n * n); } return out; }
 const couldBeAKey = (b) => { let y = 0n; for (let i = 31; i >= 0; i--) y = y * 256n + BigInt(i === 31 ? b[i] & 127 : b[i]); const yy = small(y * y); return raise((yy - 1n) * (TWIST * yy + 1n), (PRIME - 1n) / 2n) <= 1n; };
 const unbase58 = (s) => { let n = 0n; for (const c of s) n = n * 58n + BigInt(LETTERS.indexOf(c)); return Uint8Array.from({ length: 32 }, (_, i) => Number((n >> BigInt(8 * (31 - i))) & 255n)); };
-export async function curveOf(coin) {
-  const word = (t) => [...new TextEncoder().encode(t)];
-  for (let bump = 255; bump >= 0; bump--) { const b = new Uint8Array(await crypto.subtle.digest('SHA-256', Uint8Array.from([...word('bonding-curve'), ...unbase58(coin), bump, ...unbase58('6EF8rrecthR5Dkzon8Nwu78hRvfCKubJ14M5uBEwF6P'), ...word('ProgramDerivedAddress')]))); if (!couldBeAKey(b)) return base58(b); }
+const word = (t) => [...new TextEncoder().encode(t)];
+async function fingerprint(program, ...parts) {
+  for (let bump = 255; bump >= 0; bump--) { const b = new Uint8Array(await crypto.subtle.digest('SHA-256', Uint8Array.from([...parts.flatMap((p) => [...p]), bump, ...unbase58(program), ...word('ProgramDerivedAddress')]))); if (!couldBeAKey(b)) return base58(b); }
   return null;
+}
+export const curveOf = (coin) => fingerprint('6EF8rrecthR5Dkzon8Nwu78hRvfCKubJ14M5uBEwF6P', word('bonding-curve'), unbase58(coin));
+/* where an older coin's name and picture are written down, and whether that can still be written over. a newer coin carries its own */
+const CARDS = 'metaqbxxUerdq28cj1RbAWkYQm3ybzjb6a8bt518x1s';
+export const cardOf = (coin) => fingerprint(CARDS, word('metadata'), unbase58(CARDS), unbase58(coin));
+export function cardSays(data) {
+  const b = bytes(data), v = new DataView(b.buffer); let o = 65; if (b.length < 80 || b[0] !== 4) return null;
+  const read = () => { const n = v.getUint32(o, true), t = new TextDecoder().decode(b.subarray(o + 4, o + 4 + n)).replace(/\0+$/, ''); o += 4 + n; return t; };
+  try { const name = read(), symbol = read(), uri = read(); o += 2; o += b[o] ? 5 + 34 * v.getUint32(o + 1, true) : 1; return { name, symbol, uri, open: b[o + 1] === 1 }; } catch { return null; }
+}
+/* the same, out of what a node says about the coin itself. { open, uri, extras }: open is whether its name can still change, null if this coin
+   doesn't carry its own. extras are the powers a newer coin can have that an older one can't */
+const POWERS = { permanentDelegate: 'delegate', transferHook: 'authority', transferFeeConfig: 'transferFeeConfigAuthority', pausableConfig: 'authority', mintCloseAuthority: 'closeAuthority' };
+export function coinSays(account) {
+  const e = account?.data?.parsed?.info?.extensions; if (!account?.data?.parsed) return null; const by = Object.fromEntries((e || []).map((x) => [x.extension, x.state || {}])), m = by.tokenMetadata;
+  const extras = Object.keys(POWERS).filter((k) => by[k] && (by[k][POWERS[k]] || (k === 'transferFeeConfig' && by[k].newerTransferFee?.transferFeeBasisPoints > 0) || (k === 'transferHook' && by[k].programId))); if (by.defaultAccountState?.accountState === 'frozen') extras.push('defaultAccountState');
+  return { open: m ? Boolean(m.updateAuthority) : null, uri: m?.uri || null, extras };
 }
 
 /* what jupiter says about one coin, boiled down to what a trader would ask. the money in it comes from moneyIn, and until somebody's counted it we don't know */
