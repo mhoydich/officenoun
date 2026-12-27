@@ -1,4 +1,4 @@
-import { USDC, SOL, PUMP, CASH, OURS, POOL, OFFICE, isKey, ends, money, price, brief, count, percent, change, facts, trade, note, since, noteWords, downWords, tidy, fault, pack, unpack, quilt, came, signed, insideThen, moneyIn, curveSol, accountsOf, poolsOf, worthOf, amountIn, RUDE } from './numbers.js';
+import { USDC, SOL, PUMP, CASH, OURS, POOL, OFFICE, isKey, ends, money, price, brief, count, percent, change, facts, trade, note, since, noteWords, downWords, tidy, fault, pack, unpack, quilt, came, signed, namesakes, standing, insideThen, moneyIn, curveSol, accountsOf, poolsOf, worthOf, amountIn, RUDE } from './numbers.js';
 const JUP = 'https://lite-api.jup.ag', RPC = 'https://solana-rpc.publicnode.com';
 const WORDS = JSON.parse(document.getElementById('words').textContent), LANG = WORDS.lang;
 /* in a right-to-left line, a number keeps its dollar sign on the left */
@@ -52,7 +52,7 @@ async function selling(f, dollars) {
 
 const box = $('#answer'), q = $('#q'); let asked = 0;
 const fact = (dt, dd, sub) => el('div', {}, el('dt', {}, dt), el('dd', {}, dd, sub && el('span', { class: 'sub' }, sub)));
-function open(...kids) { box.replaceChildren(...kids); box.hidden = false; }
+function open(...kids) { box.replaceChildren(...kids.filter(Boolean)); box.hidden = false; }
 const failed = (text) => open(el('p', { style: 'margin:0' }, text));
 
 async function look(text, move = true) {
@@ -61,7 +61,7 @@ async function look(text, move = true) {
   try {
     if (isKey(text)) {
       const money = inside(text), found = (await coins([text])).find((t) => t.id === text); if (!still()) return;
-      if (found) { history.replaceState(null, '', '#' + text); const n = await money; return still() && coin(clean(facts(found, n)), still); }
+      if (found) { history.replaceState(null, '', '#' + text); const n = await money, f = facts(found, n); return still() && coin(clean(f), still, clean(f) === f); }
       if (location.hash) history.replaceState(null, '', location.pathname); return wallet(text, still);
     }
     const list = await get(JUP + '/tokens/v2/search?query=' + encodeURIComponent(text)); if (!still()) return;
@@ -77,12 +77,20 @@ async function which(list, still) {
     el('div', { class: 'pick' }, top.map((f) => el('button', { type: 'button', on: () => look(f.id) }, icon(f.icon, 44), el('span', {}, el('b', {}, f.name + ' · ' + f.symbol), ends(f.id) + (f.checked ? ' · ' + say('verified') : '')), el('span', { class: 'has' }, say('has', { money: money(f.inside) }))))));
 }
 
-function coin(f, still) {
+/* anybody can copy a name, so a coin's page says who else is using it. jupiter's search stops at twenty: that's why it says "at least" */
+async function sameName(f) {
+  const lists = await Promise.all([...new Set([f.symbol, f.name].filter(Boolean))].map((x) => get(JUP + '/tokens/v2/search?query=' + encodeURIComponent(x))));
+  const all = namesakes(lists.flat(), f), some = all.map((t) => facts(t)).sort((a, b) => b.checked - a.checked || b.guess - a.guess).slice(0, 4), n = await insides(some.map((x) => x.id));
+  return { n: all.length, ...standing(f, some.map((x) => ({ id: x.id, checked: x.checked, inside: n[x.id] }))) };
+}
+
+function coin(f, still, named = true) {
   const gets = [100, 1000, 5000].map((d) => ({ d, cell: el('td', { class: 'n' }, '…'), lost: el('td', { class: 'n' }, '') }));
-  const flags = el('li', {}, say('rug_asking'));
+  const flags = el('li', {}, say('rug_asking')), same = named && el('p', { class: 'same' }, say('looking'));
   const share = el('button', { type: 'button', on: async () => { try { await navigator.clipboard.writeText(location.href); share.textContent = say('copied'); } catch { share.textContent = location.href; } } }, say('copy'));
   open(
     el('div', { class: 'who' }, icon(f.icon, 68), el('div', {}, el('h2', {}, f.name), el('p', {}, f.symbol + ' · ' + f.id))),
+    same,
     el('dl', { class: 'facts four' },
       fact(say('paper'), money(f.cap), say('paper_note', { price: price(f.price), change: change(f.day) })),
       fact(say('inside'), money(f.inside), !Number.isFinite(f.part) ? say('inside_unknown') : f.part < 0.0005 ? say('inside_none') : say('inside_note', { percent: percent(f.part) })),
@@ -99,6 +107,11 @@ function coin(f, still) {
         f.maker === OFFICE && el('li', {}, say(f.id === OURS ? 'ours' : 'ours_too'))))),
     talk(f),
     el('div', { class: 'act' }, keeper(f), share, el('a', { href: 'https://dexscreener.com/solana/' + f.id, target: '_blank', rel: 'noopener' }, say('chart')), el('a', { href: 'https://rugcheck.xyz/tokens/' + f.id, target: '_blank', rel: 'noopener' }, say('report'))));
+  if (same) sameName(f).then((r) => {
+    if (!still()) return; if (!r.n) return same.remove();
+    same.replaceChildren([say('same_count', { n: count(r.n) }), r.say && say(r.say, { money: money(r.that?.inside) }), r.that && say('same_check')].filter(Boolean).join(gap), ...(r.that ? [gap || ' ', el('button', { type: 'button', on: () => look(r.that.id) }, say('same_see'))] : []));
+    if (r.warn) same.classList.add('warn');
+  }).catch(() => { if (still()) same.remove(); });
   (async () => { for (const g of gets) { const got = await selling(f, g.d); if (!still()) return; g.cell.textContent = got === null ? say('no_way_out') : money(got); g.lost.textContent = got === null ? '' : percent(Math.max(0, 1 - got / g.d)); if (got !== null && got < g.d * 0.8) g.lost.className = 'n warn'; } })();
   get('https://api.rugcheck.xyz/v1/tokens/' + f.id + '/report/summary', 2).then((j) => { if (!still()) return; const r = (j.risks || []).map((x) => x.name); flags.textContent = r.length ? say('rug_marks', { list: r.join(', ') }) : say('rug_none'); if (r.length) flags.className = 'warn'; }).catch(() => { if (still()) flags.textContent = say('rug_down'); });
 }

@@ -17,6 +17,7 @@ button{font:700 18px var(--face,Jost),var(--script,Futura),system-ui,sans-serif;
 :focus-visible{outline:4px solid var(--sun);outline-offset:3px}
 .answer{background:var(--green);border-radius:6px;padding:36px 40px 40px;margin:0 0 72px;scroll-margin-top:16px}
 .who{display:flex;gap:18px;align-items:center;margin-bottom:28px}.who img{width:68px;height:68px;border-radius:50%;background:var(--deep);object-fit:cover}.who h2{margin:0}.who p{margin:2px 0 0;color:var(--soft);overflow-wrap:anywhere}
+.same{margin:-12px 0 28px;max-width:46em}.same button{min-height:44px;padding:0;background:none;border:0;color:inherit;text-decoration:underline;text-underline-offset:.18em}
 .facts{display:grid;gap:28px 36px;margin:0}.four{grid-template-columns:repeat(4,minmax(0,1fr))}.facts dt{color:var(--soft);font-size:17px}.facts dd{margin:2px 0 0;font-weight:700;font-size:clamp(30px,3.1vw,44px);line-height:1.08;letter-spacing:-.02em}.facts .sub{display:block;font:500 16px/1.35 var(--face,Jost),var(--script,Futura),system-ui,sans-serif;letter-spacing:0;color:var(--soft);margin-top:6px}
 .pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px;margin-top:40px;padding-top:32px;border-top:2px solid var(--line)}.pair h3{font-size:24px;line-height:1.15;margin:0 0 14px}
 ul.plain{list-style:none;margin:0;padding:0}ul.plain li{padding:9px 0;border-bottom:1px solid var(--line)}ul.plain li:last-child{border:0}
