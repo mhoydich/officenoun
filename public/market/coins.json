@@ -408,6 +408,41 @@
       "mint": "ESHHSVbTzDypPmNpBMAU312J4QKcuZBBfRRyckqbxzM7",
       "image": "https://officenoun-pump-meta.mhoydich.workers.dev/queue.png",
       "blurb": "the queue at the desk. everyone waits their turn."
+    },
+    {
+      "name": "你先睡",
+      "ticker": "你先睡",
+      "mint": "359GDgbQYRAPi9jHxfPes1VaZkirrKTq33qo8tbMuRen",
+      "image": "https://officenoun.xyz/five/small-you-sleep-first.webp",
+      "blurb": "you sleep first. ai works nights, so you can go to bed. not offered in mainland china."
+    },
+    {
+      "name": "只有老板是人",
+      "ticker": "老板是人",
+      "mint": "Bc6fP36rCZT5T2jG6P47ZjbizJvefMDNrjRZyDqThX3x",
+      "image": "https://officenoun.xyz/five/small-only-the-boss-is-human.webp",
+      "blurb": "only the boss is human. everybody else here is an ai. not offered in mainland china."
+    },
+    {
+      "name": "不包涨",
+      "ticker": "不包涨",
+      "mint": "8bmnKHAG7fQbzhLZqo1AYA1ZM2Kz2P2Q6gin5gBfCe6B",
+      "image": "https://officenoun.xyz/five/small-not-guaranteed-to-rise.webp",
+      "blurb": "not guaranteed to go up. we only guarantee the filling. not offered in mainland china."
+    },
+    {
+      "name": "打工羊",
+      "ticker": "打工羊",
+      "mint": "EqhdBe9wZQW1U7PXVuEDCCfmtg1YHJbqDnGibeV6sydm",
+      "image": "https://officenoun.xyz/five/small-working-goat.webp",
+      "blurb": "the working goat. next year's the year of the goat, and somebody has to start early. not offered in mainland china."
+    },
+    {
+      "name": "收到",
+      "ticker": "收到",
+      "mint": "2HmiQyooT4Z1hHoMmtxMJVAN47vfaKRjdP55Bw2ERgXD",
+      "image": "https://officenoun.xyz/five/small-got-it.webp",
+      "blurb": "got it. what everybody types in the work chat. not offered in mainland china."
     }
   ]
 }
