@@ -37,7 +37,7 @@ test('inventory selection focuses its grid square after rebuilding and names its
  const nodes=new Map();let focused;
  const element=()=>({children:[],attrs:{},setAttribute(k,v){this.attrs[k]=v;},append(x){this.children.push(x);},replaceChildren(){this.children=[];},focus(){focused=this;},scrollIntoView(){}});
  const $=id=>{if(!nodes.has(id))nodes.set(id,element());return nodes.get(id);};$('grid').children=Array.from({length:64},element);
- const ctx={$,state:{name:'room',items:[{k:0,x:3,z:2,c:0}],nouns:[]},history:[],selected:()=>0,PIECES:[{name:'chair'}],tile:[0,0],document:{querySelectorAll:()=>[],createElement:element},paths:new Map(),rebuild(){},draw(){},clock:0};
+ const ctx={$,state:{name:'room',items:[{k:0,x:3,z:2,c:0}],nouns:[]},history:[],selected:()=>0,PIECES:[{name:'chair'}],tile:[0,0],document:{querySelectorAll:()=>[],createElement:element},paths:new Map(),saveFloor(){},encode(){},loop:{sync(){}},rebuild(){},draw(){},clock:0};
  vm.runInNewContext(refresh+'refresh();',ctx);const button=$('inventory').children[0].children[0];
  assert.equal(button.attrs['aria-label'],'select chair, 4, 3');button.onclick();assert.equal(focused,$('grid').children[19]);assert.notEqual($('inventory').children[0].children[0],button);
 });
