@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { readFile, access } from "node:fs/promises";
 import { EACH, START, slot, turn, part, guard, when, neighbours, GUARDS } from "../public/live/walls/clock.mjs";
 import { handle, people, spread, showing } from "../scripts/walls.mjs";
-import { fetchInto, paths } from "../public/wall/chain.mjs";
+import { DRAWER, fetchInto, paths, pieceOf } from "../public/wall/chain.mjs";
 
 const at = (p) => new URL(`../${p}`, import.meta.url), text = (p) => readFile(at(p), "utf8"), json = async (p) => JSON.parse(await text(p));
 const [art, wall, book, page, js] = [await json("public/live/walls/art.json"), await json("public/wall/pieces.json"), await json("data/guards-book.json"), await text("public/live/walls/index.html"), await text("public/live/walls/walls.js")];
@@ -95,4 +95,14 @@ test("a picture we don't keep comes off IPFS, and if one door's shut it tries th
   assert.deepEqual(paths(`ipfs://${cid}`, null, "ipfs://QmNrhZHUaEqxhyLfqoq1mtHSipkWHeT31LNHb1QEbDHgnc", "https://example.com/a.png", "javascript:alert(1)", `ipfs://${cid}/a b.png?x=1`), [cid, `${cid}/a%20b.png`]);
   const img = (opens) => ({ set src(u) { asked.push(u); queueMicrotask(() => (opens(u) ? this.onload : this.onerror)?.()); } });
   assert.equal(await fetchInto(img((u) => u.includes("fileship")), [cid]), true); assert.equal(asked.length, 2); assert.equal(await fetchInto(img(() => false), [cid]), false); assert.equal(await fetchInto(img(() => true), []), false);
+});
+
+test("what's in the drawer stays in the drawer", async () => {
+  const lists = await Promise.all(["public/wall/pieces.json", "public/live/walls/art.json", "data/pieces.json", "data/art-notes.json", "data/guards-book.json"].map(text)); assert.ok(DRAWER.size);
+  const row = (c, t) => ({ last_incremented_at: "2026-12-27T00:00:00Z", token: { name: "a picture", fa_contract: c, token_id: t, creators: [] } }); assert.ok(pieceOf(row("KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton", "1")));
+  for (const k of DRAWER) {
+    const [c, t] = k.split("/"); assert.equal(pieceOf(row(c, t)), null, "the wall would hang it");
+    for (const l of lists) assert.doesNotMatch(l, new RegExp(`${k}"|"c": ?"${c}", ?"t": ?"${t}"`));
+    for (const d of ["public/wall/art/", "public/live/walls/big/", "public/live/walls/small/", "public/by/small/"]) { const { readdir } = await import("node:fs/promises"); assert.ok(!(await readdir(at(d))).some((f) => f.startsWith(`${c.slice(3, 11)}-${t}.`.toLowerCase())), d + k); }
+  }
 });
