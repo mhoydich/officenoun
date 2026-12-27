@@ -1,6 +1,72 @@
 {
- "about": "One row for each person on our walls, for the pages at /by/. The pieces are slugs in data/pieces.json. The wallet finds the same person in public/live/walls/art.json, which knows their first and newest work and who owns whose. row is who's standing in the photo, left to right. words is only here when we picked a different line of theirs than the live walls did. scripts/by.mjs makes the pages.",
+ "about": "One row for each person on our walls, for the pages at /by/. The pieces are slugs in data/pieces.json. The wallet finds the same person in public/live/walls/art.json, which knows their first and newest work and who owns whose. row is who's standing in the photo, left to right. words is only here when we picked a different line of theirs than the live walls did. scripts/by.mjs makes the pages. shelf is for somebody who came after art.json was last read: their first, their newest, who they own something by and who owns something of theirs.",
  "people": [
+  {
+   "slug": "george-goodwin",
+   "name": "George Goodwin",
+   "x": "omgidrawedit",
+   "wallet": "tz1biKU3xnysM6WXAYN9Qsp9siv8Ttz5f7UY",
+   "pieces": [
+    "tezzardz-1188"
+   ],
+   "hi": "hi george. he's up.",
+   "row": [
+    "chameleon",
+    "sunset",
+    "owl",
+    "dino"
+   ],
+   "words": "conceptually rich densely detailed fantasy worlds and characters",
+   "shelf": {
+    "at": "2026-12-27",
+    "first": {
+     "c": "KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton",
+     "t": "16905",
+     "name": "We'll Never Meet But Know That I Think Of You.",
+     "at": "2021-03-29"
+    },
+    "last": {
+     "c": "KT1SzMEKsvHJJYAZSjaLqyCbsHmoHGNBjWgQ",
+     "t": "5",
+     "name": "Breakfast Buffet",
+     "at": "2026-12-14"
+    },
+    "has": [
+     "john-karel",
+     "frederik-vanhoutte",
+     "slothzine",
+     "tamas-antal",
+     "recollapse",
+     "leftsilverhand",
+     "mumu-the-stan",
+     "guruguruhyena",
+     "spogelsesmaskinen",
+     "eloy",
+     "francoise-gamma",
+     "jsooyooo",
+     "ffmec",
+     "jon-burgerman",
+     "texadelic",
+     "that-pinball-guy"
+    ],
+    "by": [
+     "pixelsushirobot",
+     "inspireencrypt",
+     "mumu-the-stan",
+     "tamas-antal",
+     "guruguruhyena",
+     "texadelic",
+     "ffmec",
+     "frederik-vanhoutte"
+    ]
+   },
+   "at": [
+    721,
+    561,
+    78,
+    78
+   ]
+  },
   {
    "slug": "froggos",
    "name": "Froggos",
