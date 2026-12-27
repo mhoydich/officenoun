@@ -76,6 +76,25 @@ export function facts(t, inside = NaN) {
   };
 }
 
+/* everybody else on the list with the same name or the same ticker, however it's written */
+const plainly = (s) => String(s ?? '').normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '');
+export function namesakes(list, f) {
+  const name = plainly(f.name), symbol = plainly(f.symbol), seen = new Set([f.id]);
+  return list.filter((t) => !seen.has(t.id) && seen.add(t.id) && ((symbol && plainly(t.symbol) === symbol) || (name && plainly(t.name) === name)));
+}
+/* where a coin stands among them. others: { id, checked, inside }. it's a warning when jupiter has verified another one, or another one has five times the money */
+export function standing(f, others) {
+  if (f.id === OURS) return { say: 'same_ours' };
+  if (f.id === SOL || CASH.has(f.id)) return {};
+  const marked = !f.checked && others.find((o) => o.checked); if (marked) return { say: 'same_marked', that: marked, warn: true };
+  const most = others.filter((o) => o.inside >= 100).sort((a, b) => b.inside - a.inside)[0];
+  if (most && !(f.inside >= most.inside)) { /* nobody can count some coins. jupiter's guess is never too low, so if even that is next to nothing, it's still a warning */
+    const here = Number.isFinite(f.inside) ? f.inside : f.guess;
+    return { say: 'same_big', that: most, warn: !f.checked && most.inside >= 1000 && here * 5 <= most.inside };
+  }
+  return f.inside >= 100 ? { say: 'same_first' } : {};
+}
+
 /* a coin on somebody's list: what it was like when they put it there, and what's happened to it since. until about 4 am on december 27
    we took jupiter's word for the money in it, so what a list says from before that isn't compared with anything */
 const COUNTED = 1798374000; export const insideThen = (m) => (m.at >= COUNTED && Number.isFinite(m.inside) ? m.inside : NaN);

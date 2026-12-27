@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
-import { money, price, brief, percent, change, facts, trade, note, since, noteWords, downWords, tidy, fault, pack, unpack, quilt, isKey, ends, OURS, POOL, came, signed, insideThen, moneyIn, curveSol, accountsOf, poolsOf, worthOf, amountIn, base58, SOL, USDC, PUMP } from '../public/market/floor/numbers.js';
+import { money, price, brief, percent, change, facts, trade, note, since, noteWords, downWords, tidy, fault, pack, unpack, quilt, isKey, ends, OURS, POOL, came, signed, insideThen, moneyIn, curveSol, accountsOf, poolsOf, worthOf, amountIn, base58, SOL, USDC, PUMP, namesakes, standing } from '../public/market/floor/numbers.js';
 const T = JSON.parse(readFileSync(new URL('./floor-trades.json', import.meta.url), 'utf8')), at = (p) => new URL('../public/market/floor/' + p, import.meta.url);
 
 test('dollars read the way a trader reads them', () => {
@@ -93,4 +93,26 @@ test('the quilt: every square its own size, none over another, all of them insid
     assert.ok(area / (W * tall) > 0.85, W + ' leaves gaps');
   }
   assert.deepEqual(quilt([5], 3).at, [{ x: 0, y: 0, s: 3 }]); assert.deepEqual(quilt([], 100), { at: [], tall: 0 });
+});
+
+test('a coin\'s page finds the others with its name, however they write it', () => {
+  const f = { id: 'a', name: 'Office Noun', symbol: 'OFFICENOUN' };
+  const list = [{ id: 'a', name: 'Office Noun', symbol: 'OFFICENOUN' }, { id: 'b', name: 'office  noun', symbol: 'X' }, { id: 'c', name: 'Something', symbol: '$OfficeNoun' }, { id: 'd', name: 'Noun Office', symbol: 'NOUN' }, { id: 'b', name: 'office noun', symbol: 'X' }];
+  assert.deepEqual(namesakes(list, f).map((t) => t.id), ['b', 'c'], 'not itself, not twice, not a different name');
+  assert.deepEqual(namesakes([{ id: 'b', name: '', symbol: '' }, { id: 'c', name: '🐸', symbol: '🐸' }], { id: 'a', name: '🐸', symbol: '!!' }), [], 'nothing but signs is nobody\'s name');
+  assert.deepEqual(namesakes([{ id: 'b', name: '你先睡', symbol: '你先睡' }], { id: 'a', name: '你先睡', symbol: '你先睡' }).length, 1);
+});
+
+test('a coin with a borrowed name is told apart by its money, and by jupiter\'s mark', () => {
+  const f = (inside, more = {}) => ({ id: 'a', inside, checked: false, ...more }), o = (id, inside, checked = false) => ({ id, inside, checked });
+  assert.deepEqual(standing({ id: OURS, inside: 7000 }, [o('b', 9e6, true)]), { say: 'same_ours' });
+  assert.deepEqual(standing(f(7000), [o('b', 4), o('c', NaN)]), { say: 'same_first' });
+  assert.deepEqual(standing(f(4), [o('b', 2), o('c', 7000)]), { say: 'same_big', that: o('c', 7000), warn: true });
+  assert.equal(standing(f(3000), [o('c', 7000)]).warn, false, 'bigger, but not by much');
+  assert.equal(standing(f(4), [o('c', 7000, true)]).say, 'same_marked');
+  assert.equal(standing(f(4, { checked: true }), [o('c', 7000)]).warn, false, 'jupiter has checked this one');
+  assert.deepEqual(standing(f(4), [o('b', 2)]), {}, 'four dollars isn\'t a reason to trust it');
+  const unknown = standing(f(NaN, { guess: 5000 }), [o('c', 7000)]); assert.equal(unknown.say, 'same_big'); assert.equal(unknown.warn, false, 'we couldn\'t count this one, so we don\'t scare anybody');
+  assert.equal(standing(f(NaN, { guess: 1 }), [o('c', 7000)]).warn, true, 'nobody can count it, and even jupiter\'s guess is a dollar');
+  assert.deepEqual(standing({ id: USDC, inside: NaN }, [o('c', 7000)]), {}, 'the money itself');
 });
