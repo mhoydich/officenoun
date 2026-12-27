@@ -139,6 +139,13 @@
   "def_inside": "Os dólares e SOL que estão nos pools da moeda agora. É o máximo que todos os vendedores poderiam retirar juntos.",
   "def_nobots": "A parte das negociações do dia que a Jupiter chama de orgânica: carteiras que não negociam por um bot conhecido nem por uma ferramenta de automação. Muita gente usa bots para negociar, então isso não é uma contagem de pessoas.",
   "def_get": "Uma cotação ao vivo da Jupiter para vender essa quantidade neste instante, com todas as taxas incluídas.",
-  "advice": "Nada aqui é conselho. Nós criamos Office Noun e temos uma parte. Seu próprio navegador lê esses números da Solana, da Jupiter e do RugCheck. O que você cola não chega até nós."
+  "advice": "Nada aqui é conselho. Nós criamos Office Noun e temos uma parte. Seu próprio navegador lê esses números da Solana, da Jupiter e do RugCheck. O que você cola não chega até nós.",
+  "keep": "Pôr na minha lista",
+  "kept": "Já está na sua lista",
+  "mine": "Sua lista",
+  "mine_note": "O que mudou desde que você adicionou cada moeda. A lista fica só neste navegador, e mais ninguém vê.",
+  "was": "antes {x}",
+  "since": "Adicionada",
+  "off": "Tirar {name} da lista"
  }
 }

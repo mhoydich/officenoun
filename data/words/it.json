@@ -139,6 +139,13 @@
   "def_inside": "I dollari e i SOL presenti nei pool del token in questo momento. È il massimo che tutti i venditori potrebbero ritirare in totale.",
   "def_nobots": "La parte degli scambi del giorno che Jupiter definisce organica: wallet che non operano tramite bot noti o strumenti di automazione. Molte persone usano bot per fare trading, quindi non è un conteggio delle persone.",
   "def_get": "Una quotazione in tempo reale di Jupiter per vendere quella quantità in questo istante, con tutte le commissioni incluse.",
-  "advice": "Qui nulla è un consiglio. Abbiamo creato Office Noun e ne possediamo una parte. È il tuo browser a leggere questi numeri da Solana, Jupiter e RugCheck. Quello che incolli non arriva a noi."
+  "advice": "Qui nulla è un consiglio. Abbiamo creato Office Noun e ne possediamo una parte. È il tuo browser a leggere questi numeri da Solana, Jupiter e RugCheck. Quello che incolli non arriva a noi.",
+  "keep": "Aggiungi alla mia lista",
+  "kept": "È nella tua lista",
+  "mine": "La tua lista",
+  "mine_note": "Cosa è cambiato da quando hai aggiunto ogni token. La lista resta in questo browser e nessun altro la vede.",
+  "was": "prima {x}",
+  "since": "Aggiunto",
+  "off": "Togli {name} dalla lista"
  }
 }

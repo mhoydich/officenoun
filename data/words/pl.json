@@ -139,6 +139,13 @@
   "def_inside": "Dolary i SOL znajdujące się teraz w pulach tej monety. To maksymalna kwota, jaką wszyscy sprzedający mogliby łącznie wypłacić.",
   "def_nobots": "Część dziennego obrotu, którą Jupiter nazywa organiczną: portfele, które nie handlują przez znanego bota ani narzędzie do automatyzacji. Wiele osób używa botów do handlu, więc to nie jest liczba ludzi.",
   "def_get": "Aktualna wycena z Jupiter: sprzedaż takiej ilości w tej sekundzie, ze wszystkimi opłatami.",
-  "advice": "Nic tutaj nie jest poradą. Stworzyliśmy Office Noun i trochę jej mamy. Twoja przeglądarka odczytuje te dane z Solana, Jupiter i RugCheck. To, co wklejasz, do nas nie trafia."
+  "advice": "Nic tutaj nie jest poradą. Stworzyliśmy Office Noun i trochę jej mamy. Twoja przeglądarka odczytuje te dane z Solana, Jupiter i RugCheck. To, co wklejasz, do nas nie trafia.",
+  "keep": "Dodaj do mojej listy",
+  "kept": "Jest na Twojej liście",
+  "mine": "Twoja lista",
+  "mine_note": "Co się zmieniło od dodania każdej monety. Lista zostaje tylko w tej przeglądarce i nikt inny jej nie widzi.",
+  "was": "było {x}",
+  "since": "Dodano",
+  "off": "Usuń {name} z listy"
  }
 }

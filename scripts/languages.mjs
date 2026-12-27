@@ -60,6 +60,12 @@ export function floorPage(l, words, all) {
 
   <section id="answer" class="answer coinish" aria-live="polite" hidden></section>
 
+  <section id="mine" class="big coinish" hidden>
+    <h2>${t("mine")}</h2>
+    <p class="soft">${t("mine_note")}</p>
+    <div class="scroll"><table id="list"><thead><tr><th scope="col">${t("coin")}</th><th scope="col" class="n">${t("price")}</th><th scope="col" class="n">${t("inside")}</th><th scope="col" class="n">${t("nobots")}</th><th scope="col">${t("since")}</th><td></td></tr></thead><tbody></tbody></table></div>
+  </section>
+
   <section id="ours" class="ours coinish">
     <h2>${t("live")}</h2>
     <p class="soft">${t("live_note")}</p>

@@ -139,6 +139,13 @@
   "def_inside": "Ang dolyar at SOL na nasa mga pool ng coin ngayon. Ito ang pinakamalaking halagang puwedeng mailabas ng lahat ng nagbebenta kung pagsasamahin.",
   "def_nobots": "Ang bahagi ng trading sa isang araw na tinatawag ng Jupiter na organic: mga wallet na hindi nagte-trade gamit ang kilalang bot o automation tool. Maraming totoong tao ang gumagamit ng trading bots, kaya hindi ito bilang ng mga tao.",
   "def_get": "Live quote mula sa Jupiter para ibenta ang ganoong karami sa mismong segundong ito, kasama na ang lahat ng fee.",
-  "advice": "Walang payo rito. Kami ang gumawa ng Office Noun at may hawak kaming bahagi nito. Sarili mong browser ang bumabasa ng mga numerong ito mula sa Solana, Jupiter at RugCheck, at hindi namin natatanggap ang anumang i-paste mo."
+  "advice": "Walang payo rito. Kami ang gumawa ng Office Noun at may hawak kaming bahagi nito. Sarili mong browser ang bumabasa ng mga numerong ito mula sa Solana, Jupiter at RugCheck, at hindi namin natatanggap ang anumang i-paste mo.",
+  "keep": "Ilagay sa listahan ko",
+  "kept": "Nasa listahan mo na",
+  "mine": "Ang listahan mo",
+  "mine_note": "Kung ano ang nagbago mula nang idagdag mo ang bawat isa. Nasa browser na ito lang, walang ibang nakakakita.",
+  "was": "dati {x}",
+  "since": "Idinagdag",
+  "off": "Alisin ang {name} sa listahan"
  }
 }

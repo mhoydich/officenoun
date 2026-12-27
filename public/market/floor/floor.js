@@ -1,7 +1,9 @@
-import { USDC, OURS, POOL, OFFICE, isKey, ends, money, price, brief, count, percent, change, facts, trade } from './numbers.js';
+import { USDC, OURS, POOL, OFFICE, isKey, ends, money, price, brief, count, percent, change, facts, trade, note, since } from './numbers.js';
 const JUP = 'https://lite-api.jup.ag', RPC = 'https://solana-rpc.publicnode.com';
 const WORDS = JSON.parse(document.getElementById('words').textContent), LANG = WORDS.lang;
-const say = (key, v = {}) => WORDS[key].replace(/\{(\w+)\}/g, (_, k) => v[k] ?? '');
+/* in a right-to-left line, a number keeps its dollar sign on the left */
+const whole = (x) => (LANG === 'ar' && x !== '' ? '\u2066' + x + '\u2069' : x);
+const say = (key, v = {}) => WORDS[key].replace(/\{(\w+)\}/g, (_, k) => whole(v[k] ?? ''));
 const $ = (s, on = document) => on.querySelector(s), wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
 /* everything that comes from outside goes on the page as text, never as markup */
 function el(tag, props = {}, ...kids) { const e = document.createElement(tag); for (const [k, v] of Object.entries(props)) { if (v == null || v === false) continue; if (k === 'class') e.className = v; else if (k === 'on') e.addEventListener('click', v); else e.setAttribute(k, v); } e.append(...kids.flat().filter((x) => x != null && x !== false)); return e; }
@@ -78,7 +80,7 @@ function coin(f, still) {
         Number.isFinite(f.made) && el('li', {}, f.made <= 1 ? say('made_one') : say('made_many', { n: count(f.made) })),
         flags,
         f.maker === OFFICE && el('li', {}, say(f.id === OURS ? 'ours' : 'ours_too'))))),
-    el('div', { class: 'act' }, share, el('a', { href: 'https://dexscreener.com/solana/' + f.id, target: '_blank', rel: 'noopener' }, say('chart')), el('a', { href: 'https://rugcheck.xyz/tokens/' + f.id, target: '_blank', rel: 'noopener' }, say('report'))));
+    el('div', { class: 'act' }, keeper(f), share, el('a', { href: 'https://dexscreener.com/solana/' + f.id, target: '_blank', rel: 'noopener' }, say('chart')), el('a', { href: 'https://rugcheck.xyz/tokens/' + f.id, target: '_blank', rel: 'noopener' }, say('report'))));
   (async () => { for (const g of gets) { const got = await selling(f, g.d); if (!still()) return; g.cell.textContent = got === null ? say('no_way_out') : money(got); g.lost.textContent = got === null ? '' : percent(Math.max(0, 1 - got / g.d)); if (got !== null && got < g.d * 0.8) g.lost.className = 'n warn'; } })();
   get('https://api.rugcheck.xyz/v1/tokens/' + f.id + '/report/summary', 2).then((j) => { if (!still()) return; const r = (j.risks || []).map((x) => x.name); flags.textContent = r.length ? say('rug_marks', { list: r.join(', ') }) : say('rug_none'); if (r.length) flags.className = 'warn'; }).catch(() => { if (still()) flags.textContent = say('rug_down'); });
 }
@@ -106,6 +108,29 @@ async function wallet(key, still) {
   }
   total.textContent = money(got); const lost = paper > 0 ? Math.max(0, 1 - got / paper) : 0; gone.textContent = lost < 0.005 ? say('all_little') : say('all_lost', { percent: percent(lost) });
 }
+
+/* your list. what you keep and what it was like that day stay in this browser */
+const KEEP = 'floor/mine', MOST = 40, newest = new Map(); let mine = [];
+const recall = () => { try { mine = JSON.parse(localStorage.getItem(KEEP) || '[]').filter((m) => isKey(m?.id) && m.at > 0).slice(0, MOST); } catch { mine = []; } };
+const store = () => { try { localStorage.setItem(KEEP, JSON.stringify(mine)); } catch { /* it lasts till the page is closed */ } };
+const on = (id) => mine.some((m) => m.id === id), off = (id) => { mine = mine.filter((m) => m.id !== id); store(); drawMine(); };
+function keeper(f) {
+  const b = el('button', { type: 'button', on: () => { if (on(f.id)) off(f.id); else { mine = [note(f, Math.round(Date.now() / 1000)), ...mine].slice(0, MOST); newest.set(f.id, f); store(); drawMine(); } show(); } }), show = () => { b.textContent = say(on(f.id) ? 'kept' : 'keep'); b.setAttribute('aria-pressed', on(f.id)); };
+  show(); return b;
+}
+function drawMine() {
+  $('#mine').hidden = !mine.length;
+  $('#list tbody').replaceChildren(...mine.map((m) => {
+    const f = newest.get(m.id), d = since(m, f), name = RUDE.test(m.symbol) ? ends(m.id) : m.symbol, sub = (text, how) => el('span', { class: 'then' + (how ? ' ' + how : '') }, text);
+    return el('tr', {}, el('td', {}, el('button', { type: 'button', on: () => look(m.id) }, icon(f?.icon, 30), el('span', {}, name))),
+      el('td', { class: 'n', 'data-t': say('price') }, f ? price(f.price) : '…', sub(f ? '\u200e' + change(d.price) : '', d.price > 0 ? 'in' : d.price < 0 ? 'out' : '')),
+      el('td', { class: 'n', 'data-t': say('inside') }, f ? brief(f.inside) : '…', sub(say('was', { x: brief(m.inside) }), d.inside < -20 ? 'warn' : '')),
+      el('td', { class: 'n', 'data-t': say('nobots') }, f ? (f.traded >= 100 ? percent(f.realShare) : '—') : '…', sub(m.realShare === null ? '' : say('was', { x: percent(m.realShare) }))),
+      el('td', { title: new Date(m.at * 1000).toLocaleString(LANG) }, ago(m.at)),
+      el('td', {}, el('button', { type: 'button', class: 'drop', 'aria-label': say('off', { name }), title: say('off', { name }), on: () => off(m.id) }, '×')));
+  }));
+}
+async function watch() { if (!mine.length) return; try { for (const f of (await coins(mine.map((m) => m.id))).map(facts)) newest.set(f.id, f); } catch { /* the next minute will do */ } drawMine(); }
 
 $('#ask').addEventListener('submit', (e) => { e.preventDefault(); look(q.value); });
 for (const b of document.querySelectorAll('[data-look]')) b.addEventListener('click', () => look(b.dataset.look));
@@ -150,5 +175,6 @@ const here = () => document.visibilityState === 'visible';
 if (!document.documentElement.classList.contains('away')) {
   const from = decodeURIComponent(location.hash.slice(1)); if (from) look(from, false);
   addEventListener('hashchange', () => { const h = decodeURIComponent(location.hash.slice(1)); if (isKey(h)) look(h); });
-  board().then(tape); setInterval(() => here() && board(), 60000); setInterval(() => here() && tape(), 12000); setInterval(() => here() && drawTape(), 5000);
+  recall(); drawMine(); board().then(() => { watch(); tape(); }); setInterval(() => here() && board().then(watch), 60000);
+  addEventListener('storage', (e) => { if (e.key === KEEP) { recall(); watch(); } }); setInterval(() => here() && tape(), 12000); setInterval(() => here() && drawTape(), 5000);
 }
