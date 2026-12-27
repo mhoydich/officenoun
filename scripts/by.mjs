@@ -44,7 +44,7 @@ export async function threads(all) {
   const cost = (i, at, j, bt) => of[i].reduce((s, k) => s + far(at, k === j ? bt : spot[k]), 0);
   for (let k = 0, N = 240000; k < N; k++) { const i = Math.floor(roll() * n), j = Math.floor(roll() * n); if (i === j) continue; const d = cost(i, spot[j], j, spot[i]) + cost(j, spot[i], i, spot[j]) - cost(i, spot[i], j, spot[j]) - cost(j, spot[j], i, spot[i]); if (d < 0 || roll() < Math.exp(-d / (26 * (1 - k / N) ** 2 + .01))) [spot[i], spot[j]] = [spot[j], spot[i]]; }
   const order = joined.map((p, i) => [spot[i], p]).sort((a, b) => a[0] - b[0]).map(([, p]) => p);
-  return { people: order.map((p) => ({ slug: p.slug, name: p.name, pic: p.mine[0].pic, at: p.at })), links: pairs.map(([i, j, w]) => (spot[i] < spot[j] ? [spot[i], spot[j], w] : [spot[j], spot[i], ((w & 1) << 1) | (w >> 1)])).sort((a, b) => a[0] - b[0] || a[1] - b[1]) };
+  return { people: order.map((p) => ({ slug: p.slug, name: p.name, pic: p.mine[0].pic, at: p.at, ...(p.x ? { tell: tell(p) } : {}) })), links: pairs.map(([i, j, w]) => (spot[i] < spot[j] ? [spot[i], spot[j], w] : [spot[j], spot[i], ((w & 1) << 1) | (w >> 1)])).sort((a, b) => a[0] - b[0] || a[1] - b[1]) };
 }
 const wheel = (p, spin) => `<div class="ring"${p ? ` data-who="${p.slug}"` : ""}${spin ? " data-spin" : ""}><canvas aria-hidden="true"></canvas><div class="rim" role="slider" tabindex="0" aria-label="Go round everybody on our walls"></div><div class="hub"><a href="${p ? `/by/${p.slug}/` : "/piece/"}"><img${p ? ` src="/wall/art/${p.mine[0].pic}" data-src="${p.mine[0].pic}"` : ""} alt=""><b>${p ? esc(p.name) : ""}</b></a></div></div>`;
 export function door(web, all) {
@@ -54,9 +54,10 @@ export function door(web, all) {
   <p class="owl">We didn't know this when we bought their pictures. ${n} of the people on our walls are joined up. A thread means one of them owns something the other one made, and for ${both} pairs it goes both ways.</p>
   <p class="owl">Run your finger round the edge.</p>
   ${wheel(null, true)}
-  <div class="tools"><button type="button" data-strings aria-pressed="false">Turn the strings on</button><label for="who">Find somebody <select id="who">${names.map((p) => `<option value="${p.slug}">${esc(p.name)}</option>`).join("")}</select></label></div>
+  <div class="tools"><a class="b" data-tell hidden>Tell them</a><button type="button" data-strings aria-pressed="false">Turn the strings on</button><label for="who">Find somebody <select id="who">${names.map((p) => `<option value="${p.slug}">${esc(p.name)}</option>`).join("")}</select></label></div>
   <div class="words" aria-live="polite"></div>
   <p class="next">Every thread's a string. The long ones are low and the short ones are high. Tap the picture in the middle for that person's page.</p>
+  <p class="next">Most of them don't know about this yet. If you know one, tell them. The button writes the post and tags them, and it goes from your own account.</p>
   <p class="all"><a href="/piece/">Everybody on the walls</a> · <a href="/live/walls/">the walls, live</a></p>
   <noscript><p class="owl">The ring needs javascript. <a href="/piece/">Everybody's page is here</a>, and it says who owns whose.</p></noscript>
 </main>
@@ -67,6 +68,9 @@ ${foot}<script type="module" src="ring.js"></script>
 }
 const faces = (who, face) => `<ul class="faces">${who.map((o) => `<li><a href="../${o.slug}/"><img src="/wall/art/${face.get(o.slug).pic}" alt="" width="96" height="96" loading="lazy"><span>${esc(o.name)}</span></a></li>`).join("")}</ul>`;
 const crew = (p) => p.slug === "froggos" || p.slug === "tez-dozen";
+/** What "Tell eloy" writes. A person sends it from their own account, so a tag's fine. It opens with words, because a post that opens with a tag is hidden from most people. */
+export const tell = (p) => (p.x ? `${p.hi} ${crew(p) ? "there's a staff photo." : `the whole office had its photo taken with ${p.mine.length === 1 ? (p.slug === "javad-rostami" ? "him" : "it") : "them"}.`} @${p.x}` : null);
+const write_ = (words, url) => "https://x.com/intent/tweet?text=" + encodeURIComponent(words) + "&url=" + encodeURIComponent(url);
 export function sheet(p, { film, face }) {
   const n = p.mine.length, url = `https://officenoun.xyz/by/${p.slug}/`, pic = `https://officenoun.xyz/by/pics/${p.slug}.jpg`, me = esc(p.name), since = p.mine.map((q) => q.on).sort()[0], gift = p.mine.every((q) => q.how === "gift");
   const long = n > 1, reel = film + (long ? "/by/" : "/clip/") + (long ? p.slug : p.pieces[0]) + ".mp4", secs = Math.min(n, 7) * 20, many = n > 7;
@@ -80,7 +84,7 @@ export function sheet(p, { film, face }) {
     <h1 style="--m:${Math.max(6, ...p.name.split(/[\s-]+/).map((w) => [...w].length))}">${me}</h1>
 ${p.words ? `    <p class="said">“${esc(p.words)}”</p>\n` : ""}    <p class="by">${have}</p>
     <p class="links">${links.map(([u, t]) => `<a href="${esc(u)}">${esc(t)}</a>`).join("")}</p>
-    <p class="do"><a class="b" href="${esc(post)}">Post it</a><button type="button" id="s">Turn the sound on</button><a class="b" data-keep="film" href="${reel}?save"${long ? ` download="${p.slug}, on the wall.mp4"` : ""}>Save the film</a><a class="b" data-keep="photo" href="../pics/${p.slug}.jpg" download="${p.slug}, at the office.jpg">Save the photo</a></p>
+    <p class="do">${p.x ? `<a class="b" href="${esc(write_(tell(p), url))}">Tell ${me}</a>` : `<a class="b" href="${esc(post)}">Post it</a>`}<button type="button" id="s">Turn the sound on</button><a class="b" data-keep="film" href="${reel}?save"${long ? ` download="${p.slug}, on the wall.mp4"` : ""}>Save the film</a><a class="b" data-keep="photo" href="../pics/${p.slug}.jpg" download="${p.slug}, at the office.jpg">Save the photo</a></p>
     <figure class="print"><button type="button" id="turn" aria-pressed="false" aria-label="Turn the photo over"><img src="../pics/${p.slug}.jpg" width="1600" height="900" alt="${esc(`${n === 1 ? said(p.mine[0]) : big(count(n)) + " pictures"} by ${p.name} on the wall, with a row of whole Nouns standing in front. Written underneath: ${p.hi}`)}"><span class="back" id="back"><span>${esc(inIt[0].toLowerCase() + inIt.slice(1))}</span><span>the owl's the one who works nights.</span></span></button><figcaption>The office, with ${n === 1 ? "the picture" : many ? "all of them" : `the ${count(n)} pictures`}. Tap it to see who's who.</figcaption></figure>
     <section class="mine"${n > 2 ? ' data-many' : ""}>
       <h2>${n === 1 ? "What the owl says about it" : crew(p) ? "Who's here" : "What the owl says about them"}</h2>
@@ -88,7 +92,7 @@ ${p.words ? `    <p class="said">“${esc(p.words)}”</p>\n` : ""}    <p class=
 ${many ? `      <p class="next">The film has seven of them in it, because that's as long as X will take.</p>\n` : `      <p class="next" id="next">The owl walks past ${n === 1 ? "it" : "each one"} every 48 minutes on <a href="${film}/">the long film</a>.</p>\n`}    </section>
 ${p.owners.length || p.owns.length ? `    <section class="joined">\n      <h2>${me} and everybody else here</h2>\n      <p>A thread means one of them owns something the other one made. Run your finger round the edge.</p>\n      ${wheel(p)}\n      <p class="tools"><button type="button" data-strings aria-pressed="false">Turn the strings on</button></p>\n    </section>\n` : ""}${p.owners.length ? `    <section>\n      <h2>${p.owners.length === 1 ? "Somebody else on these walls owns" : big(count(p.owners.length)) + " other people on these walls own"} something by ${me}</h2>\n      ${faces(p.owners, face)}\n    </section>\n` : ""}${p.owns.length ? `    <section>\n      <h2>And ${me} owns something by ${p.owns.length === 1 ? "this one" : "these " + count(p.owns.length)}</h2>\n      ${faces(p.owns, face)}\n    </section>\n`.replace("And ", p.owners.length ? "And " : "") : ""}${p.works.length > 1 ? `    <section>\n      <h2>${p.works[0].when.startsWith("the first") && p.works.at(-1).when.startsWith("the newest") ? "From the first one to the newest" : `More by ${me}`}</h2>\n      <ul class="works">${p.works.map((w) => `<li><a href="${esc(w.link)}"><img src="/live/walls/small/${w.pic}" alt="" loading="lazy"><span>${esc(w.name)}</span></a>${w.when ? `<small>${esc(w.when)}</small>` : ""}</li>`).join("")}</ul>\n    </section>\n` : ""}    <section class="yours">
       <h2>${crew(p) ? "If you made these" : `If you're ${me}`}</h2>
-      <p>Hello, and thank you. The film and the photo are yours. Post them, print them, put them on your own site, and you don't have to mention us.</p>
+      <p>Hello, and thank you. The film and the photo are yours. <a href="${esc(post)}">Post them</a>, print them, put them on your own site, and you don't have to mention us.</p>
       <p>Want to be on our show on X too? Post this page from your own account and say so. We only show pictures there when the person who made them has said yes.</p>
       <p>If something's wrong, or there's a link you'd like here, or you'd rather not have a page at all, tell <a href="https://x.com/officenoun">@officenoun</a> and it's done the same day.</p>
     </section>

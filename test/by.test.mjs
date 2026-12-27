@@ -2,7 +2,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { access, readFile, readdir } from "node:fs/promises";
-import { called, door, gather, month, sheet, threads } from "../scripts/by.mjs";
+import { called, door, gather, month, sheet, tell, threads } from "../scripts/by.mjs";
 
 const at = (p) => new URL(`../${p}`, import.meta.url), text = (p) => readFile(at(p), "utf8"), json = async (p) => JSON.parse(await text(p));
 const all = await gather(), web = await threads(all), { pieces } = await json("data/pieces.json"), notes = await json("data/art-notes.json"), art = await json("public/live/walls/art.json");
@@ -39,4 +39,12 @@ test("odd names come out safely, and everybody in a photo has something to be ca
   for (const q of all.people) { assert.equal(q.row.filter((r) => r === "owl").length, 1, q.slug); for (const r of q.row) assert.match(called(r), /^(a|an|the|some|somebody's|something|red|jupiter|saturn) ?/); }
   assert.equal(month("2023-05-01"), "May 2023");
   for (const q of all.people) assert.doesNotMatch(sheet(q, all).replace(/<a [^>]*>/g, ""), /[^.]\.\.(?!\.)["<\s]/, q.slug + " has two full stops in a row");
+});
+test("telling somebody is a person's own post: it opens with words, tags one artist, and it's about their page", () => {
+  const said = new Set(); for (const p of all.people) {
+    const h = sheet(p, all), w = tell(p); if (!p.x) { assert.equal(w, null); assert.doesNotMatch(h, />Tell /); continue; }
+    assert.doesNotMatch(w, /^@/); assert.deepEqual(w.match(/@\w+/g), ["@" + p.x]); assert.ok([...w].length + 24 <= 280, p.slug); assert.ok(!said.has(w), p.slug + " gets somebody else's words"); said.add(w);
+    assert.ok(h.includes(encodeURIComponent(w)) && h.includes(encodeURIComponent(`https://officenoun.xyz/by/${p.slug}/`)), p.slug); assert.ok(h.includes(">Tell "), p.slug);
+  }
+  for (const p of web.people) assert.equal(p.tell ?? null, tell(all.people.find((q) => q.slug === p.slug)));
 });
