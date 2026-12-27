@@ -53,7 +53,7 @@ export const ago = (s) => (s < 60 ? "just now" : s < 3600 ? Math.floor(s / 60) +
 export function numbers(blank, L, s, now) {
   const P = sheet(blank); if (!s) { write(P, L, "bold", clock.format(now * 1000).toLowerCase(), 616, 76, "cream", true); write(P, L, "bold", "the numbers are running late.", 24, 132, "sun"); write(P, L, "text", "they'll be back in a minute.", 24, 166, "soft"); return inOrder(P); } write(P, L, "price", price(s.price), 22, 160, "sun"); write(P, L, "bold", clock.format(now * 1000).toLowerCase(), 616, 76, "cream", true);
   write(P, L, "stat", money(s.cap), 24, 241, "cream"); write(P, L, "stat", money(s.pool), 184, 241, "cream"); write(P, L, "stat", money(s.day), 372, 241, "cream");
-  write(P, L, "stat", (s.change > 0 ? "+" : "") + s.change.toFixed(1) + "%", 520, 241, s.change > 0 ? "mint" : s.change < 0 ? "coral" : "cream");
+  const day = (s.change > 0 ? "+" : "") + s.change.toFixed(Math.abs(s.change) < 100 ? 1 : 0) + "%"; write(P, L, "stat", day, Math.min(520, 618 - wide(L, "stat", day)), 241, s.change > 0 ? "mint" : s.change < 0 ? "coral" : "cream");
   if (!s.trades.length && s.hour) { /* nobody would read us the trades, so the last hour added up */
     [["bought", s.hour.in, s.hour.buys, "mint"], ["sold", s.hour.out, s.hour.sells, "coral"]].forEach(([w, usd, n, ink], i) => { const y = 288 + i * 33, a = w + (usd ? " " + cents(usd) : ""); write(P, L, "bold", a, 24, y, n ? ink : "soft"); write(P, L, "text", (n === 1 ? "1 trade" : n + " trades") + " in the last hour", 24 + wide(L, "bold", a) + 12, y, "soft"); });
   }

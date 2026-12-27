@@ -31,11 +31,11 @@ export function priced(list) {
   return { price: t.usdPrice, change: d.priceChange || 0, cap: t.mcap, pool: t.liquidity, day: (d.buyVolume || 0) + (d.sellVolume || 0), holders: t.holderCount, hour: { in: h.buyVolume || 0, buys: h.numBuys || 0, out: h.sellVolume || 0, sells: h.numSells || 0 }, sol: list.find((x) => x.id === SOL)?.usdPrice };
 }
 export function paired(j) { const p = j.pair || j.pairs[0], usd = Number(p.priceUsd), sol = usd / Number(p.priceNative); return { price: usd, change: p.priceChange?.h24 || 0, cap: p.marketCap, pool: p.liquidity.quote * sol, day: p.volume?.h24, sol, hour: { in: 0, buys: p.txns?.h1?.buys || 0, out: 0, sells: p.txns?.h1?.sells || 0 } }; }
-let last = null; /* the last trades we saw, for when nobody will say */
+let last = null, quiet = 0; /* the last trades we saw, for when nobody will say. and if nobody would, we don't ask again for ten minutes */
 export async function look() {
   const s = await soon(fetch(PRICE), 2500).then(json).then(priced).catch(() => soon(fetch(PAIR), 2500).then(json).then(paired));
   const [trades, sell_] = await Promise.all([
-    soon(chain(s.sol), 3500).catch(() => soon(fetch(TRADES, { headers: { accept: "application/json" } }), 2000).then(json).then(listed)).then((t) => { if (t.length) last = t; return t; }).catch(() => last || []),
+    Date.now() < quiet ? last || [] : soon(chain(s.sol), 3500).catch(() => soon(fetch(TRADES, { headers: { accept: "application/json" } }), 2000).then(json).then(listed)).then((t) => { if (t.length) last = t; return t; }).catch(() => { quiet = Date.now() + 600000; last = null; return []; }),
     sell(s.price, s.pool / s.price * 0.89),
   ]);
   return { ...s, trades, sell: sell_ };
