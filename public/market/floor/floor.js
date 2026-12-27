@@ -1,4 +1,4 @@
-import { USDC, SOL, PUMP, CASH, OURS, POOL, OFFICE, isKey, ends, money, held, price, brief, count, percent, change, facts, trade, note, since, noteWords, downWords, tidy, fault, pack, unpack, quilt, came, signed, namesakes, standing, insideThen, moneyIn, curveHas, vaultsOf, holds, addUp, curveOf, accountsOf, poolsOf, worthOf, amountIn, RUDE } from './numbers.js';
+import { USDC, SOL, PUMP, CASH, OURS, POOL, OFFICE, isKey, ends, money, held, price, brief, count, percent, change, facts, trade, note, since, noteWords, downWords, tidy, fault, pack, unpack, quilt, came, signed, namesakes, standing, insideThen, moneyIn, curveHas, vaultsOf, holds, addUp, curveOf, paid, accountsOf, poolsOf, worthOf, amountIn, RUDE } from './numbers.js';
 const JUP = 'https://lite-api.jup.ag', RPC = 'https://solana-rpc.publicnode.com';
 const WORDS = JSON.parse(document.getElementById('words').textContent), LANG = WORDS.lang;
 /* in a right-to-left line, a number keeps its dollar sign on the left */
@@ -137,7 +137,7 @@ function coin(f, still, named = true) {
         f.maker === OFFICE && el('li', {}, say(f.id === OURS ? 'ours' : 'ours_too'))))),
     talk(f),
     el('div', { class: 'act' }, keeper(f), share, el('a', { href: 'https://dexscreener.com/solana/' + f.id, target: '_blank', rel: 'noopener' }, say('chart')), el('a', { href: 'https://rugcheck.xyz/tokens/' + f.id, target: '_blank', rel: 'noopener' }, say('report'))));
-  (async () => { for (const g of gets) { const got = await selling(f, g.d); if (!still()) return; g.cell.textContent = got === null ? say('no_way_out') : money(got); g.lost.textContent = got === null ? '' : percent(Math.max(0, 1 - got / g.d)); if (got !== null && got < g.d * 0.8) g.lost.className = 'n warn'; } })();
+  (async () => { for (const g of gets) { const got = paid(await selling(f, g.d), f.inside); if (!still()) return; g.cell.textContent = got === null ? say('no_way_out') : money(got); g.lost.textContent = got === null ? '' : percent(Math.max(0, 1 - got / g.d)); if (got !== null && got < g.d * 0.8) g.lost.className = 'n warn'; } })();
   get('https://api.rugcheck.xyz/v1/tokens/' + f.id + '/report/summary', 2).then((j) => { if (!still()) return; const r = (j.risks || []).map((x) => x.name); flags.textContent = r.length ? say('rug_marks', { list: r.join(', ') }) : say('rug_none'); if (r.length) flags.className = 'warn'; }).catch(() => { if (still()) flags.textContent = say('rug_down'); });
 }
 
