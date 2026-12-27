@@ -34,3 +34,31 @@ test('the class: six different whole Nouns, and every pose draws in both layouts
  for(const size of [wide,tall])for(let i=0;i<10;i++)for(const phase of [0,1.6,4.7]){log.length=0;draw(ctx,size,sheets,{index:i,phase,playing:true});
   assert.equal(log.filter(c=>c[0]==='drawImage').length,size===wide?6:4);assert.equal(log.filter(c=>c[0]==='save').length,log.filter(c=>c[0]==='restore').length);assert(log.flat().every(v=>typeof v!=='number'||Number.isFinite(v)));}
 });
+
+test('wall clock includes sleep, pauses exactly and rejects malformed saved time',async()=>{
+ const {elapsedAt}=await import('../public/stretch/logic.mjs');
+ assert.equal(elapsedAt(7,1000,true,46000),52);
+ assert.equal(elapsedAt(7,1000,false,46000),7);
+ assert.equal(elapsedAt(7,1000,true,0),7);
+ assert.equal(elapsedAt(null,undefined,true,46000),0);
+ assert.equal(frame(1,elapsedAt(0,1000,true,121000)).done,true);
+});
+
+test('session stops scheduling when idle or hidden, catches up after sleep, and tolerates blocked storage',async()=>{
+ const {runInNewContext}=await import('node:vm');
+ const logic=await import('../public/stretch/logic.mjs');
+ let now=1000,next=0;const pending=new Map(),listeners={},elements=new Map();
+ const element=id=>{if(!elements.has(id))elements.set(id,{dataset:{},setAttribute(){},addEventListener(type,fn){this[type]=fn;},getContext(){return null;}});return elements.get(id);};
+ const document={hidden:false,getElementById:element,querySelectorAll:()=>[],addEventListener:(type,fn)=>listeners[type]=fn};
+ const source=readFileSync(new URL('../public/stretch/app.mjs',import.meta.url),'utf8').replace(/^import .*;$/gm,'');
+ runInNewContext(source,{...logic,document,window:{addEventListener(){}},navigator:{},location:{search:''},URLSearchParams,
+ localStorage:{getItem(){throw Error('blocked');},setItem(){throw Error('blocked');}},Date:{now:()=>now},
+ matchMedia:()=>({matches:false,addEventListener(){}}),wide:{w:1200,h:720},tall:{w:720,h:960},load:()=>Promise.resolve(null),
+ setTimeout:fn=>{pending.set(++next,fn);return next;},clearTimeout:id=>pending.delete(id)});
+ assert.equal(pending.size,0);
+ element('start').click();assert.equal(pending.size,1);
+ document.hidden=true;listeners.visibilitychange();assert.equal(pending.size,0);
+ now+=45000;document.hidden=false;listeners.visibilitychange();assert.equal(element('time').textContent,'0:15');assert.equal(pending.size,1);
+ listeners.click({target:{closest:()=>null}});assert.equal(element('start').textContent,'resume');assert.equal(pending.size,0);
+ element('start').click();now+=20000;listeners.visibilitychange();assert.equal(element('start').textContent,'start again');assert.equal(pending.size,0);
+});
