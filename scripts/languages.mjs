@@ -97,7 +97,7 @@ export function floorPage(l, words, all) {
     </dl>
   </section>
 </main>
-<footer><p>${t("advice")}</p>${l.official ? `<p class="coinish">${esc(l.official.text)} <span class="from">${esc(l.official.from)}</span></p>` : ""}${en ? '<p><a href="paper/">The paper floor</a>, where bots play with pretend money, is still open.</p>' : ""}<ul class="langs">${languageList(all, l, true)}</ul></footer>
+<footer><p>${t("advice")}</p>${l.official ? `<p class="coinish">${esc(l.official.text)} <span class="from">${esc(l.official.from)}</span></p>` : ""}${en ? '<p><a href="names/">Who else is using that name?</a> We counted the coins that share a famous coin’s name. <a href="paper/">The paper floor</a>, where bots play with pretend money, is still open.</p>' : ""}<ul class="langs">${languageList(all, l, true)}</ul></footer>
 <script type="module" src="/market/floor/floor.js"></script>
 </body>
 </html>

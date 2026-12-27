@@ -15,6 +15,7 @@
     "label-maker/": { "title": "Embossed label maker online, free · Office Noun" },
     "lamp/": { "title": "Leave a lamp on for somebody who's working tonight · Office Noun" },
     "market/floor/": {"title": "What is a Solana coin really worth? Paste an address · Office Noun", "description": "Real numbers for any coin on Solana: how much money is actually in it, what you would get for it today, who can still change it, and how much of its trading is not bots. Free, no sign-in."},
+    "market/floor/names/": {"title": "How many coins copy a famous coin's name? We counted · Office Noun", "description": "Hundreds of Solana coins use the name of one of the 49 biggest that started on pump.fun, and about three out of four have less than $5 in them. Coin by coin, with the data."},
     "memo/": { "title": "Office memo maker: write one, get a picture · Office Noun" },
     "paper-chain/": { "title": "A paper chain that works like a blockchain. Add a strip · Office Noun" },
     "passport-dash/": { "title": "Passport Dash, a free geography tapping game · Office Noun" },
