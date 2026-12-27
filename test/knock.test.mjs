@@ -24,5 +24,5 @@ test("minutes keeps it up for answers that are held, and nonsense counts as none
   assert.match(yml, /paths: \[data\/replies\.json\]/); assert.match(yml, /permissions: \{\}/); assert.doesNotMatch(yml, /secrets\./);
 });
 test("it outlasts the sender's own fifteen-minute wait, and lets a new picture go up first", () => {
-  const quiet = Number(yml.match(/"\$quiet" -ge (\d+)/)[1]), nap = Number(yml.match(/^\s+sleep (\d+)$/m)[1]); assert.ok(quiet * nap > 15 * 60 + 60, `${quiet * nap}s`); assert.match(yml, /github\.event_name == 'push' && '90'/); assert.match(yml, /sleep "\$FIRST"/);
+  const quiet = Number(yml.match(/"\$quiet" -ge (\d+)/)[1]), nap = Number(yml.match(/^\s+sleep (\d+)$/m)[1]); assert.ok(quiet * nap > 15 * 60 + 60, `${quiet * nap}s`); assert.match(yml, /github\.event_name == 'push' && '170'/); assert.match(yml, /sleep "\$FIRST"/);
 });

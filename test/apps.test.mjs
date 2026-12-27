@@ -30,3 +30,22 @@ test("our own apps carry the joining piece and a home-screen icon", () => {
   }
 });
 test("no coin on the shelf", () => { assert.doesNotMatch(page + read("apps/next.js") + read("apps/list.js"), /OFFICENOUN|\$[A-Z]{3,}|coin/); });
+
+const {watchClips,readShelf}=await import('../public/apps/list.js');
+test('clips load only in view, pause when hidden, and obey motion changes',()=>{
+ let intersect,allowed=true;const events={},env={document:{hidden:false,addEventListener:(n,f)=>events[n]=f},addEventListener:(n,f)=>events[n]=f,IntersectionObserver:class{constructor(f){intersect=f;}observe(){}}};
+ const v={src:'',playing:false,play(){this.playing=true;return Promise.resolve();},pause(){this.playing=false;}};
+ const sync=watchClips([v],()=> 'local.mp4',()=>allowed,env);assert.equal(v.src,'');
+ intersect([{target:v,isIntersecting:true,intersectionRatio:.1}]);assert.equal(v.src,'');
+ intersect([{target:v,isIntersecting:true,intersectionRatio:.5}]);assert.equal(v.playing,true);
+ env.document.hidden=true;events.visibilitychange();assert.equal(v.playing,false);env.document.hidden=false;events.visibilitychange();assert.equal(v.playing,true);
+ allowed=false;sync();assert.equal(v.playing,false);allowed=true;intersect([{target:v,isIntersecting:false,intersectionRatio:0}]);assert.equal(v.playing,false);
+});
+test('shelf restoration rejects malformed or blocked session storage',()=>{
+ assert.deepEqual(readShelf(()=>JSON.stringify({y:420,still:true})),{y:420,still:true});
+ for(const value of ['null','{}','{"y":-1,"still":true}','{"y":1,"still":"false"}','bad'])assert.equal(readShelf(()=>value),null);
+ assert.equal(readShelf(()=>{throw Error('blocked');}),null);
+});
+test('shelf has its own manifest using existing local icons',()=>{
+ const m=JSON.parse(read('apps/m/apps.webmanifest'));assert.equal(m.start_url,'/apps/');assert.equal(m.scope,'/apps/');for(const icon of m.icons)assert.ok(existsSync(at(icon.src.slice(1))));
+});

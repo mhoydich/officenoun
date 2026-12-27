@@ -15,3 +15,24 @@ test('random index rejects biased tail; names deduplicate',()=>{const values=[42
 test('timer deadline clamps and catches up',()=>{assert.equal(remaining(10000,3000),7000);assert.equal(remaining(10000,20000),0);assert.equal(remaining(10000,10000),0);});
 function raster(matrix){const scale=8,size=(matrix.length+8)*scale,data=new Uint8ClampedArray(size*size*4).fill(255);matrix.forEach((row,y)=>row.forEach((on,x)=>{if(on)for(let dy=0;dy<scale;dy++)for(let dx=0;dx<scale;dx++){const i=(((y+4)*scale+dy)*size+(x+4)*scale+dx)*4;data[i]=data[i+1]=data[i+2]=0;}}));return {data,size};}
 test('independent decoder reads original QR encoder',{skip:!jsQR&&'jsqr not installed'},()=>{for(const value of ['a','https://officenoun.xyz/useful/#timer','hello, café ☀','日本語','x'.repeat(51),...Array.from({length:50},(_,i)=>'a'.repeat(i+1))]){const matrix=qr(value);assert.equal(matrix.length,29);assert.ok(matrix.every(row=>row.every(v=>typeof v==='boolean')));const {data,size}=raster(matrix),decoded=jsQR(data,size,size);assert.ok(decoded,`decode: ${value}`);assert.equal(decoded.data,value);}assert.throws(()=>qr(''));assert.throws(()=>qr('x'.repeat(52)));assert.throws(()=>qr('😀'.repeat(13)));});
+
+import {readFileSync} from 'node:fs';
+import vm from 'node:vm';
+function timerHarness(){
+ const source=readFileSync(new URL('../public/useful/app.js',import.meta.url),'utf8');
+ const nodes=new Map(),events={},pending=new Map();let now=1000,serial=0;
+ const $=id=>{if(!nodes.has(id))nodes.set(id,{value:'0.1',style:{},disabled:false,textContent:''});return nodes.get(id);};
+ const context=vm.createContext({$,text:(id,s)=>$(id).textContent=s,remaining,Date:{now:()=>now},Number,Math,JSON,document:{hidden:false,addEventListener:(n,f)=>events[n]=f},window:{addEventListener:(n,f)=>events[n]=f},navigator:{},localStorage:{getItem(){throw Error('blocked');},setItem(){throw Error('blocked');}},setTimeout:(f,ms)=>{pending.set(++serial,{f,ms});return serial;},clearTimeout:id=>pending.delete(id)});
+ vm.runInContext(source.slice(source.indexOf('let running=false'),source.indexOf('const zones=')),context);
+ return {$,events,pending,advance:ms=>now+=ms};
+}
+test('timer is idle without polling and catches sleeping deadlines once',()=>{
+ const h=timerHarness();assert.equal(h.pending.size,0);h.$('reset').onclick();h.$('start').onclick();assert.equal(h.pending.size,1);h.advance(7000);h.events.visibilitychange();assert.equal(h.$('clock').textContent,'0:00');assert.equal(h.$('timer-status').textContent,'time is up.');assert.equal(h.pending.size,0);assert.equal(h.$('minutes').disabled,false);
+});
+test('pause and reset release timer work even when storage throws',()=>{
+ const h=timerHarness();h.$('reset').onclick();h.$('start').onclick();h.advance(1000);h.$('start').onclick();assert.equal(h.pending.size,0);h.advance(100000);h.events.pageshow();assert.equal(h.$('clock').textContent,'0:05');h.$('reset').onclick();assert.equal(h.$('clock').textContent,'0:06');assert.equal(h.pending.size,0);
+});
+test('offline install includes the next-door module dependency graph and home-screen assets',()=>{
+ const sw=readFileSync(new URL('../public/useful/sw.js',import.meta.url),'utf8');
+ for(const asset of ['/apps/next.js','/apps/list.js','/apps/next.css','/apps/m/useful.webmanifest','/apps/icons/useful-192.png','/apps/icons/useful-512.png'])assert.ok(sw.includes("'"+asset+"'"),asset);
+});

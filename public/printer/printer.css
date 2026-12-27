@@ -34,3 +34,5 @@ button{font:700 21px/1.2 Jost,Futura,sans-serif;min-height:56px;padding:12px 22p
 @media (prefers-reduced-motion:reduce){.feeding .paper,.feeding .hand,.feeding .box{animation:none}}
 @page{size:8.5in 11in;margin:0}
 @media print{body{background:#fff}header,main,footer{display:none}#ten{display:block}#ten .page{width:8.5in;height:11in;padding:.5in .75in;display:grid;grid-template-columns:3.5in 3.5in;grid-auto-rows:2in;break-after:page;overflow:hidden}#ten .page:last-child{break-after:auto}#ten svg{display:block;width:3.5in;height:2in}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+
+@media screen{body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}}button,a{touch-action:manipulation}button{user-select:none}#stocks label{min-height:48px}header a{min-height:48px}
