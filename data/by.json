@@ -78,7 +78,7 @@
   {
    "slug": "emirhan-serveren",
    "name": "Emirhan Serveren",
-   "x": "ServerenEmirhan",
+   "x": null,
    "wallet": "tz1YAZ5Vkyc1Gpdy342uT33FYYFhyn2v6ibh",
    "pieces": [
     "endless-meetings"
