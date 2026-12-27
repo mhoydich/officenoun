@@ -1,0 +1,389 @@
+{
+ "about": "one real buy, one real sell and one that is neither, in the OFFICENOUN pool on Solana, December 26, 2026. everybody but the pool has a made-up name.",
+ "buy": {
+  "blockTime": 1798353932,
+  "transaction": {
+   "signatures": [
+    "sig"
+   ],
+   "message": {
+    "accountKeys": [
+     {
+      "pubkey": "somebody1"
+     }
+    ]
+   }
+  },
+  "meta": {
+   "err": null,
+   "preTokenBalances": [
+    {
+     "owner": "somebody1",
+     "mint": "8eR2JE36nE1J4DDYJugm5yCE4nxEtkfkoS5eCmcg8UKu",
+     "uiTokenAmount": {
+      "amount": "2722539969322",
+      "decimals": 6
+     }
+    },
+    {
+     "owner": "somebody2",
+     "mint": "So11111111111111111111111111111111111111112",
+     "uiTokenAmount": {
+      "amount": "19370135570",
+      "decimals": 9
+     }
+    },
+    {
+     "owner": "somebody3",
+     "mint": "So11111111111111111111111111111111111111112",
+     "uiTokenAmount": {
+      "amount": "374812683",
+      "decimals": 9
+     }
+    },
+    {
+     "owner": "Fk56jfsWWSTWuxpbdBC6aWgjdKaSAC4EMhTTPkFoeURu",
+     "mint": "So11111111111111111111111111111111111111112",
+     "uiTokenAmount": {
+      "amount": "123724589951",
+      "decimals": 9
+     }
+    },
+    {
+     "owner": "Fk56jfsWWSTWuxpbdBC6aWgjdKaSAC4EMhTTPkFoeURu",
+     "mint": "8eR2JE36nE1J4DDYJugm5yCE4nxEtkfkoS5eCmcg8UKu",
+     "uiTokenAmount": {
+      "amount": "159444787120214",
+      "decimals": 6
+     }
+    }
+   ],
+   "postTokenBalances": [
+    {
+     "owner": "somebody1",
+     "mint": "8eR2JE36nE1J4DDYJugm5yCE4nxEtkfkoS5eCmcg8UKu",
+     "uiTokenAmount": {
+      "amount": "2759352652502",
+      "decimals": 6
+     }
+    },
+    {
+     "owner": "somebody2",
+     "mint": "So11111111111111111111111111111111111111112",
+     "uiTokenAmount": {
+      "amount": "19370418685",
+      "decimals": 9
+     }
+    },
+    {
+     "owner": "somebody3",
+     "mint": "So11111111111111111111111111111111111111112",
+     "uiTokenAmount": {
+      "amount": "374820841",
+      "decimals": 9
+     }
+    },
+    {
+     "owner": "Fk56jfsWWSTWuxpbdBC6aWgjdKaSAC4EMhTTPkFoeURu",
+     "mint": "So11111111111111111111111111111111111111112",
+     "uiTokenAmount": {
+      "amount": "123757606336",
+      "decimals": 9
+     }
+    },
+    {
+     "owner": "Fk56jfsWWSTWuxpbdBC6aWgjdKaSAC4EMhTTPkFoeURu",
+     "mint": "8eR2JE36nE1J4DDYJugm5yCE4nxEtkfkoS5eCmcg8UKu",
+     "uiTokenAmount": {
+      "amount": "159407974437034",
+      "decimals": 6
+     }
+    }
+   ]
+  }
+ },
+ "sell": {
+  "blockTime": 1798353593,
+  "transaction": {
+   "signatures": [
+    "sig"
+   ],
+   "message": {
+    "accountKeys": [
+     {
+      "pubkey": "somebody1"
+     }
+    ]
+   }
+  },
+  "meta": {
+   "err": null,
+   "preTokenBalances": [
+    {
+     "owner": "somebody1",
+     "mint": "8eR2JE36nE1J4DDYJugm5yCE4nxEtkfkoS5eCmcg8UKu",
+     "uiTokenAmount": {
+      "amount": "70637682834",
+      "decimals": 6
+     }
+    },
+    {
+     "owner": "somebody2",
+     "mint": "8eR2JE36nE1J4DDYJugm5yCE4nxEtkfkoS5eCmcg8UKu",
+     "uiTokenAmount": {
+      "amount": "0",
+      "decimals": 6
+     }
+    },
+    {
+     "owner": "Fk56jfsWWSTWuxpbdBC6aWgjdKaSAC4EMhTTPkFoeURu",
+     "mint": "So11111111111111111111111111111111111111112",
+     "uiTokenAmount": {
+      "amount": "123765889135",
+      "decimals": 9
+     }
+    },
+    {
+     "owner": "Fk56jfsWWSTWuxpbdBC6aWgjdKaSAC4EMhTTPkFoeURu",
+     "mint": "8eR2JE36nE1J4DDYJugm5yCE4nxEtkfkoS5eCmcg8UKu",
+     "uiTokenAmount": {
+      "amount": "159397647294425",
+      "decimals": 6
+     }
+    },
+    {
+     "owner": "somebody3",
+     "mint": "So11111111111111111111111111111111111111112",
+     "uiTokenAmount": {
+      "amount": "698478595",
+      "decimals": 9
+     }
+    },
+    {
+     "owner": "somebody2",
+     "mint": "So11111111111111111111111111111111111111112",
+     "uiTokenAmount": {
+      "amount": "8169468999",
+      "decimals": 9
+     }
+    }
+   ],
+   "postTokenBalances": [
+    {
+     "owner": "somebody1",
+     "mint": "8eR2JE36nE1J4DDYJugm5yCE4nxEtkfkoS5eCmcg8UKu",
+     "uiTokenAmount": {
+      "amount": "23497857045",
+      "decimals": 6
+     }
+    },
+    {
+     "owner": "somebody2",
+     "mint": "8eR2JE36nE1J4DDYJugm5yCE4nxEtkfkoS5eCmcg8UKu",
+     "uiTokenAmount": {
+      "amount": "0",
+      "decimals": 6
+     }
+    },
+    {
+     "owner": "Fk56jfsWWSTWuxpbdBC6aWgjdKaSAC4EMhTTPkFoeURu",
+     "mint": "So11111111111111111111111111111111111111112",
+     "uiTokenAmount": {
+      "amount": "123724589951",
+      "decimals": 9
+     }
+    },
+    {
+     "owner": "Fk56jfsWWSTWuxpbdBC6aWgjdKaSAC4EMhTTPkFoeURu",
+     "mint": "8eR2JE36nE1J4DDYJugm5yCE4nxEtkfkoS5eCmcg8UKu",
+     "uiTokenAmount": {
+      "amount": "159444787120214",
+      "decimals": 6
+     }
+    },
+    {
+     "owner": "somebody3",
+     "mint": "So11111111111111111111111111111111111111112",
+     "uiTokenAmount": {
+      "amount": "698489043",
+      "decimals": 9
+     }
+    },
+    {
+     "owner": "somebody2",
+     "mint": "So11111111111111111111111111111111111111112",
+     "uiTokenAmount": {
+      "amount": "8169468999",
+      "decimals": 9
+     }
+    }
+   ]
+  }
+ },
+ "neither": {
+  "blockTime": 1798353299,
+  "transaction": {
+   "signatures": [
+    "sig"
+   ],
+   "message": {
+    "accountKeys": [
+     {
+      "pubkey": "somebody1"
+     }
+    ]
+   }
+  },
+  "meta": {
+   "err": null,
+   "preTokenBalances": [
+    {
+     "owner": "somebody2",
+     "mint": "So11111111111111111111111111111111111111112",
+     "uiTokenAmount": {
+      "amount": "0",
+      "decimals": 9
+     }
+    },
+    {
+     "owner": "somebody3",
+     "mint": "So11111111111111111111111111111111111111112",
+     "uiTokenAmount": {
+      "amount": "16684047054",
+      "decimals": 9
+     }
+    },
+    {
+     "owner": "somebody4",
+     "mint": "So11111111111111111111111111111111111111112",
+     "uiTokenAmount": {
+      "amount": "324202164",
+      "decimals": 9
+     }
+    },
+    {
+     "owner": "somebody5",
+     "mint": "So11111111111111111111111111111111111111112",
+     "uiTokenAmount": {
+      "amount": "26130816751",
+      "decimals": 9
+     }
+    },
+    {
+     "owner": "somebody6",
+     "mint": "So11111111111111111111111111111111111111112",
+     "uiTokenAmount": {
+      "amount": "10124167899",
+      "decimals": 9
+     }
+    },
+    {
+     "owner": "Fk56jfsWWSTWuxpbdBC6aWgjdKaSAC4EMhTTPkFoeURu",
+     "mint": "So11111111111111111111111111111111111111112",
+     "uiTokenAmount": {
+      "amount": "123807640966",
+      "decimals": 9
+     }
+    },
+    {
+     "owner": "somebody7",
+     "mint": "So11111111111111111111111111111111111111112",
+     "uiTokenAmount": {
+      "amount": "67718240481",
+      "decimals": 9
+     }
+    },
+    {
+     "owner": "somebody8",
+     "mint": "So11111111111111111111111111111111111111112",
+     "uiTokenAmount": {
+      "amount": "5163672397",
+      "decimals": 9
+     }
+    },
+    {
+     "owner": "somebody9",
+     "mint": "So11111111111111111111111111111111111111112",
+     "uiTokenAmount": {
+      "amount": "225044491365",
+      "decimals": 9
+     }
+    }
+   ],
+   "postTokenBalances": [
+    {
+     "owner": "somebody2",
+     "mint": "So11111111111111111111111111111111111111112",
+     "uiTokenAmount": {
+      "amount": "14161694",
+      "decimals": 9
+     }
+    },
+    {
+     "owner": "somebody3",
+     "mint": "So11111111111111111111111111111111111111112",
+     "uiTokenAmount": {
+      "amount": "16724728323",
+      "decimals": 9
+     }
+    },
+    {
+     "owner": "somebody4",
+     "mint": "So11111111111111111111111111111111111111112",
+     "uiTokenAmount": {
+      "amount": "351575638",
+      "decimals": 9
+     }
+    },
+    {
+     "owner": "somebody5",
+     "mint": "So11111111111111111111111111111111111111112",
+     "uiTokenAmount": {
+      "amount": "26129304988",
+      "decimals": 9
+     }
+    },
+    {
+     "owner": "somebody6",
+     "mint": "So11111111111111111111111111111111111111112",
+     "uiTokenAmount": {
+      "amount": "10123839356",
+      "decimals": 9
+     }
+    },
+    {
+     "owner": "Fk56jfsWWSTWuxpbdBC6aWgjdKaSAC4EMhTTPkFoeURu",
+     "mint": "So11111111111111111111111111111111111111112",
+     "uiTokenAmount": {
+      "amount": "123765889135",
+      "decimals": 9
+     }
+    },
+    {
+     "owner": "somebody7",
+     "mint": "So11111111111111111111111111111111111111112",
+     "uiTokenAmount": {
+      "amount": "67682128163",
+      "decimals": 9
+     }
+    },
+    {
+     "owner": "somebody8",
+     "mint": "So11111111111111111111111111111111111111112",
+     "uiTokenAmount": {
+      "amount": "5249333960",
+      "decimals": 9
+     }
+    },
+    {
+     "owner": "somebody9",
+     "mint": "So11111111111111111111111111111111111111112",
+     "uiTokenAmount": {
+      "amount": "224956317820",
+      "decimals": 9
+     }
+    }
+   ]
+  }
+ }
+}
