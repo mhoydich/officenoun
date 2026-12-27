@@ -47,18 +47,20 @@ test('wall clock includes sleep, pauses exactly and rejects malformed saved time
 test('session stops scheduling when idle or hidden, catches up after sleep, and tolerates blocked storage',async()=>{
  const {runInNewContext}=await import('node:vm');
  const logic=await import('../public/stretch/logic.mjs');
- let now=1000,next=0;const pending=new Map(),listeners={},elements=new Map();
+ let now=1000,next=0,wakeRequests=0,releaseWake;const pending=new Map(),listeners={},elements=new Map();
  const element=id=>{if(!elements.has(id))elements.set(id,{dataset:{},setAttribute(){},addEventListener(type,fn){this[type]=fn;},getContext(){return null;}});return elements.get(id);};
  const document={hidden:false,getElementById:element,querySelectorAll:()=>[],addEventListener:(type,fn)=>listeners[type]=fn};
  const source=readFileSync(new URL('../public/stretch/app.mjs',import.meta.url),'utf8').replace(/^import .*;$/gm,'');
- runInNewContext(source,{...logic,document,window:{addEventListener(){}},navigator:{},location:{search:''},URLSearchParams,
+ runInNewContext(source,{...logic,document,window:{addEventListener(){}},navigator:{wakeLock:{request(){wakeRequests++;return new Promise(resolve=>releaseWake=resolve);}}},location:{search:''},URLSearchParams,
  localStorage:{getItem(){throw Error('blocked');},setItem(){throw Error('blocked');}},Date:{now:()=>now},
  matchMedia:()=>({matches:false,addEventListener(){}}),wide:{w:1200,h:720},tall:{w:720,h:960},load:()=>Promise.resolve(null),
  setTimeout:fn=>{pending.set(++next,fn);return next;},clearTimeout:id=>pending.delete(id)});
  assert.equal(pending.size,0);
  element('start').click();assert.equal(pending.size,1);
+ listeners.visibilitychange();listeners.visibilitychange();assert.equal(wakeRequests,1);
  document.hidden=true;listeners.visibilitychange();assert.equal(pending.size,0);
  now+=45000;document.hidden=false;listeners.visibilitychange();assert.equal(element('time').textContent,'0:15');assert.equal(pending.size,1);
  listeners.click({target:{closest:()=>null}});assert.equal(element('start').textContent,'resume');assert.equal(pending.size,0);
  element('start').click();now+=20000;listeners.visibilitychange();assert.equal(element('start').textContent,'start again');assert.equal(pending.size,0);
+ let released=0;releaseWake({release(){released++;return Promise.resolve();}});await new Promise(setImmediate);assert.equal(released,1,'late wake grant is released after completion');
 });

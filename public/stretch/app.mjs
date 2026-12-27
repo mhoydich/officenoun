@@ -7,7 +7,7 @@ let single=raw!==null && /^(?:[0-9])$/.test(raw) ? Number(raw) : null;
 const motion=matchMedia('(prefers-reduced-motion: reduce)');
 let still=motion.matches;
 const canvas=$('figure'), ctx=canvas.getContext('2d'), narrow=matchMedia('(max-width: 760px)');
-let sheets, size=wide, timer, wake;
+let sheets, size=wide, timer, wake, waking=false;
 try {
   const saved=JSON.parse(localStorage.getItem('stretch')||'null');
   if(saved && [1,3,5].includes(saved.minutes)) {
@@ -19,8 +19,8 @@ try {
 } catch {}
 function remember(){try{localStorage.setItem('stretch',JSON.stringify({minutes,single,still,elapsed:currentElapsed(),started:Date.now(),running}));}catch{}}
 async function keepAwake(){
-  if(!running || document.hidden || wake || !navigator.wakeLock)return;
-  try{const lock=await navigator.wakeLock.request('screen');if(!running||document.hidden){await lock.release();return;}wake=lock;lock.addEventListener('release',()=>{if(wake===lock)wake=null;});}catch{}
+  if(!running || document.hidden || wake || waking || !navigator.wakeLock)return;
+  waking=true;try{const lock=await navigator.wakeLock.request('screen');if(!running||document.hidden){await lock.release();return;}wake=lock;lock.addEventListener('release',()=>{if(wake===lock)wake=null;});}catch{}finally{waking=false;}
 }
 function schedule(){
   clearTimeout(timer);
