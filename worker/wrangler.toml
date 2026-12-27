@@ -1,0 +1,11 @@
+# the office walls on youtube, all day and all night. see go.mjs
+name = "officenoun-walls-youtube"
+main = "index.js"
+compatibility_date = "2026-10-01"
+workers_dev = false
+
+[triggers]
+crons = ["* * * * *"]
+
+[observability]
+enabled = true
