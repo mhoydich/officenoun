@@ -4,7 +4,7 @@ import numpy as np
 from playwright.sync_api import sync_playwright as P
 W=json.load(open('/tmp/oo2/public/by/ring.json')); ppl=W['people']; L=W['links']; n=len(ppl); ix={p['slug']:i for i,p in enumerate(ppl)}; FPS=30; SR=44100; S=1080
 # --- the score: (time, who, few)
-sc=[(.5,ix['eloy'],False),(3.0,ix['guruguruhyena'],False)]; a=ix['guruguruhyena']; b=ix['paraxenod']; steps=n+((b-a)%n); t=6.0; T=14.5
+sc=[(.5,ix['lucas'],False),(3.0,ix['guruguruhyena'],False)]; a=ix['guruguruhyena']; b=ix['paraxenod']; steps=n+((b-a)%n); t=6.0; T=14.5
 ease=lambda u:(1-math.cos(math.pi*u))/2
 for k in range(1,steps+1):
     lo,hi=0,1
@@ -34,7 +34,7 @@ CSS=f"""*{{box-sizing:border-box}}body{{margin:0;width:{S}px;height:{S}px;overfl
 .ring{{position:absolute!important;left:36px;top:36px;width:{S-72}px!important;max-width:none!important;margin:0!important}}.hub img{{max-width:330px!important;max-height:290px!important}}.hub b{{font-size:44px!important;text-decoration:none!important;margin-top:16px;max-width:440px}}
 .tl,.bl{{position:absolute;left:40px}}.tl{{top:34px}}.bl{{bottom:36px;font-weight:500;font-size:36px;color:#ffcf6b}}#f{{position:absolute;width:46px;height:46px;margin:-23px;border-radius:50%;background:rgba(255,240,214,.34);box-shadow:0 0 0 2px rgba(255,240,214,.75),0 0 34px rgba(255,190,60,.6);opacity:0}}"""
 H=f"""<!doctype html><meta charset=utf-8><link rel=stylesheet href=/piece/piece.css><style>{CSS}</style><script>let T=0,Q=[];performance.now=()=>T;window.requestAnimationFrame=(f)=>{{Q.push(f);return Q.length}};window.tick=(t)=>{{T=t;const q=Q;Q=[];q.forEach(f=>f(t))}};</script>
-<div class=tl>they own<br>each<br>other's<br>work</div><div class=bl>officenoun.xyz/by</div><div><div class=ring data-later data-who=eloy><canvas></canvas><div class=rim></div><div class=hub><a><img alt=''><b></b></a></div></div></div><div id=f></div>
+<div class=tl>they own<br>each<br>other's<br>work</div><div class=bl>officenoun.xyz/by</div><div><div class=ring data-later data-who=lucas><canvas></canvas><div class=rim></div><div class=hub><a><img alt=''><b></b></a></div></div></div><div id=f></div>
 <script type=module>import{{ring}}from'/by/ring.js';window.R=await ring(document.querySelector('.ring'));window.ok=1</script>"""
 def main(only=None,out='/tmp/harp/ring.mp4'):
     N=int(LEN*FPS); ff=None if only else subprocess.Popen(['ffmpeg','-y','-loglevel','error','-f','image2pipe','-framerate',str(FPS),'-c:v','mjpeg','-i','-','-f','s16le','-ar',str(SR),'-ac','2','-i','/tmp/harp/a.pcm','-map','0:v','-map','1:a','-vf','scale=in_range=pc:out_range=tv:out_color_matrix=bt709,format=yuv420p','-c:v','libx264','-crf','18','-preset','medium','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-af','loudnorm=I=-15:TP=-1.5:LRA=9','-ar','48000','-c:a','aac','-b:a','192k','-shortest','-movflags','+faststart',out],stdin=subprocess.PIPE)
