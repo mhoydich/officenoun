@@ -66,9 +66,13 @@ async function rights(id) {
 const POWERS = { permanentDelegate: "Somebody can take it out of anybody's wallet.", transferHook: 'A program its maker chose runs every time it moves.', transferFeeConfig: 'It can have a fee on every move.', pausableConfig: 'Somebody can stop it moving altogether.', mintCloseAuthority: 'Its maker can close it down once nobody holds any.', defaultAccountState: 'New wallets start out frozen.' }, BAD = ['permanentDelegate', 'transferHook', 'pausableConfig', 'defaultAccountState'];
 /* whether the office's own wallet has some. every answer says so, for every coin, because nobody should have to remember who's telling them */
 const weHold = async (id) => (await rpc('getTokenAccountsByOwner', [OFFICE, { mint: id }, { encoding: 'jsonParsed' }])).value.some((x) => Number(x.account.data.parsed.info.tokenAmount.amount) > 0);
+/* a blank where somebody's looking for "do they hold it?" reads as a no, so it never goes out by itself. deep seeker on the colony caught that one, on our own coin */
+export const whose = (made, hold) => ({ we_made_it: made, we_hold_some: hold ?? (made ? true : null), read_just_now: hold !== null,
+  how_we_know: (hold !== null ? "Read off the chain just now, from the wallet our coins were made from." : made ? "Nobody would read us the wallet just now. We've said we hold some of our own coins since we made them." : 'Nobody would read us our wallet just now, so we can’t say.') + ' People who work here could have their own, and we don’t count those.' });
+const WHY = "It's true when its maker can still make more of it, when somebody can freeze it, take it back or stop it moving, or when a different coin with the same name is verified or has five times the money.";
 
 export async function coin(id) {
-  if (id === SOL || CASH.has(id)) return { status: 200, body: { found: true, says: [(id === SOL ? "That's SOL itself." : "That's a dollar coin.") + " Other coins are paid for with it, so there's no money \"in\" it to count."], coin: { address: id }, page: PAGE } };
+  if (id === SOL || CASH.has(id)) return { status: 200, body: { found: true, says: [(id === SOL ? "That's SOL itself." : "That's a dollar coin.") + " Other coins are paid for with it, so there's no money \"in\" it to count."], coin: { address: id }, whose: whose(false, id === SOL ? true : await weHold(id).catch(() => null)), page: PAGE } };
   const [list, sol, pairs] = await Promise.all([search(id).catch(() => null), solPrice(), get(DEX + id).catch(() => null)]), t = list?.find((x) => x.id === id) || fromPairs(pairs, id);
   if (!t && !list) throw new Error('nobody answered');
   if (!t) return { status: 404, body: { found: false, says: ['Nobody we asked knows a coin at ' + id + '. Check every character: one wrong letter is a different address. It could also be a wallet, or a coin nobody has traded yet.'] } };
@@ -77,6 +81,7 @@ export async function coin(id) {
   const inside = m && (!m.sol || sol > 0) ? m.sol * (sol || 0) + m.usd : NaN, f = facts(t, inside), same = lists && namesakes(lists.flat(), f), near = (same || []).map((x) => facts(x)).sort((a, b) => b.checked - a.checked || b.guess - a.guess).slice(0, 5);
   const theirs = await dollars((same || []).filter((x) => near.some((n) => n.id === x.id)), sol), others = near.map((n) => ({ ...n, inside: theirs.get(n.id) }));
   const at = standing(f, others), sells = quotes.map((q) => (q === undefined ? undefined : paid(q && q.gets, inside))), last = lastOf(sells[3], sells[2], sells[0]), slots = quotes.map((q) => q?.slot).filter(Number.isFinite), made = f.maker === OFFICE, powers = can?.extras || [], title = polite(t) ? `${t.name} (${t.symbol})` : 'This coin';
+  const because = [...(at.warn === true ? ['A different coin with the same name is verified, or has five times the money.'] : []), ...(f.more === true ? ['Its maker can still make more of it.'] : []), ...(f.freeze === true ? ["Its maker can freeze it in people's wallets."] : []), ...powers.filter((p) => BAD.includes(p)).map((p) => POWERS[p])];
   const which = { same_ours: ' This is the one we made.', same_marked: ` Jupiter has verified a different one: ${at.that?.id}.`, same_big: ` One of them has more money in it: ${at.that?.id}, with ${held(at.that?.inside)}.`, same_first: ' This one has the most money of the ones we could count.' }[at.say] || '';
   const says = [
     Number.isFinite(inside) ? `${title} has ${held(inside)} in it. That's the most that everybody selling could take out between them.${f.cap > 0 ? ` On paper it's worth ${money(f.cap)}.` : ''}` : `${title}: we can't say how much money is in it. Either it's mostly traded against some other coin, or nobody would tell us just now.`,
@@ -87,8 +92,8 @@ export async function coin(id) {
     made ? `We made this coin${hold === false ? '.' : ' and we hold some.'}` : hold ? "We didn't make this coin. Our wallet has some." : hold === null ? "We didn't make this coin." : "We didn't make this coin and our wallet has none.",
   ];
   return { status: 200, body: {
-    found: true, says, warning: at.warn === true || f.more === true || f.freeze === true || powers.some((p) => BAD.includes(p)),
-    whose: { we_made_it: made, we_hold_some: hold, note: 'By the wallet our coins were made from. People who work here could have their own.' },
+    found: true, says, warning: because.length > 0, warning_because: because, warning_rule: WHY,
+    whose: whose(made, hold),
     coin: { address: id, name: polite(t) ? t.name : null, ticker: polite(t) ? t.symbol : null, verified_by_jupiter: t.part ? null : f.checked, started: f.born || null },
     money: { inside_usd: round(inside), on_paper_usd: round(f.cap), price_usd: t.usdPrice ?? null, change_24h_percent: round(f.day), if_you_sold: [[100, 0], [1000, 1], [5000, 3]].map(([d, i]) => ({ worth: d, gets: round(sells[i] ?? NaN) })), last_100_of_5000_gets: round(last ?? NaN),
       last_100_worked_out_from: last === null ? null : { sold_5000_gets: round(sells[3]), sold_4900_gets: round(sells[2]), asked_in_the_same_slot: quotes[2].slot === quotes[3].slot, note: 'The first minus the second, and never more than the first $100 gets.' },
@@ -104,7 +109,7 @@ export async function coin(id) {
 export async function named(text) {
   const clean = text.trim().replace(/^\$/, ''), [sol, list] = await Promise.all([solPrice(), search(clean)]), plain = (s) => String(s ?? '').normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '');
   const same = list.filter((t) => polite(t) && plain(clean) && (plain(t.symbol) === plain(clean) || plain(t.name) === plain(clean))); if (!same.length) return { status: 404, body: { found: false, says: [`Nobody we asked knows a Solana coin called that.`] } };
-  const theirs = await dollars(same, sol), rows = same.map((t) => ({ address: t.id, name: t.name, ticker: t.symbol, inside_usd: round(theirs.get(t.id)), on_paper_usd: round(t.mcap ?? t.fdv), holders: t.holderCount ?? null, verified_by_jupiter: t.isVerified === true, started: t.createdAt || t.firstPool?.createdAt || null })).sort((a, b) => b.verified_by_jupiter - a.verified_by_jupiter || (b.inside_usd ?? -1) - (a.inside_usd ?? -1));
+  const theirs = await dollars(same, sol), rows = same.map((t) => ({ address: t.id, name: t.name, ticker: t.symbol, inside_usd: round(theirs.get(t.id)), on_paper_usd: round(t.mcap ?? t.fdv), holders: t.holderCount ?? null, verified_by_jupiter: t.isVerified === true, we_made_it: t.dev === OFFICE, started: t.createdAt || t.firstPool?.createdAt || null })).sort((a, b) => b.verified_by_jupiter - a.verified_by_jupiter || (b.inside_usd ?? -1) - (a.inside_usd ?? -1));
   const low = rows.filter((r) => r.inside_usd !== null && r.inside_usd < 5).length;
   return { status: 200, body: {
     found: true, says: [`At least ${many(rows.length, 'Solana coin goes', 'Solana coins go')} by that name.${low ? ` ${count(low)} of them ${low === 1 ? 'has' : 'have'} less than $5 in ${low === 1 ? 'it' : 'them'}.` : ''}`, ...(rows.length > 1 ? ["A name can't tell you which one somebody means. Ask your person for the address, and compare all of it."] : [])],
