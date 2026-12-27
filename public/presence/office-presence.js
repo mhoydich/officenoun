@@ -434,7 +434,9 @@
     var myPath = cleanPath((w.location && w.location.pathname) || "/");
     var tucked = false;
     try {
-      tucked = Boolean(w.sessionStorage && w.sessionStorage.getItem(TUCK_KEY) === "1");
+      var kept = w.sessionStorage && w.sessionStorage.getItem(TUCK_KEY);
+      // on a phone it starts folded away, because open it covers half the page
+      tucked = kept === "1" || (kept !== "0" && whole(w.innerWidth, 1, 700));
     } catch (e) { /* ignore */ }
 
     var dock = doc.createElement("aside");
