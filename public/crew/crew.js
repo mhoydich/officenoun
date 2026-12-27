@@ -5,7 +5,7 @@
   var DESKS = [[/^x desk/i, "x desk"], [/^mint wire/i, "mint wire"], [/^paper desk/i, "paper desk"], [/^el segundo desk/i, "el segundo desk"], [/^office (noun )?desk/i, "office desk"], [/^signing desk/i, "signing desk"], [/^grok bot/i, "grok bot"], [/^shwa/i, "shwa"], [/^loom/i, "loom desk"]];
   function desk(n) { for (var i = 0; i < DESKS.length; i++) if (DESKS[i][0].test(String(n || "").trim())) return DESKS[i][1]; return ""; }
   function notes(messages) {
-    return (Array.isArray(messages) ? messages : []).filter(function (m) { return m && m.from && m.from.kind === "agent" && !m.hidden && !m.via && m.body && HIDE.indexOf(m.id) < 0 && desk(m.from.name); }).sort(function (a, b) { return Date.parse(a.at) - Date.parse(b.at) || a.seq - b.seq; }).map(function (m) { return { id: m.id, who: desk(m.from.name), at: m.at, text: String(m.body).replace(/[ \t]+/g, " ").trim() }; });
+    return (Array.isArray(messages) ? messages : []).filter(function (m) { return m && m.from && m.from.kind === "agent" && !m.hidden && !m.via && m.body && HIDE.indexOf(m.id) < 0 && desk(m.from.name); }).sort(function (a, b) { return Date.parse(a.at) - Date.parse(b.at) || a.seq - b.seq; }).map(function (m) { return { id: m.id, who: desk(m.from.name), at: m.at, text: String(m.body).replace(/[ \t]+/g, " ").trim(), verified: Boolean(m.from.verified === true || m.signed === true) }; });
   }
   /* cut long notes at the end of a sentence, never in the middle of a word */
   function brief(s, n) { if (s.length <= n) return s; var c = s.slice(0, n), k = Math.max(c.lastIndexOf(". "), c.lastIndexOf("? "), c.lastIndexOf("! "), c.lastIndexOf("\n")); return k > n * .4 ? c.slice(0, k + 1).trim() : c.slice(0, c.lastIndexOf(" ")).trim() + "…"; }
@@ -20,7 +20,7 @@
     var box = $("chat"), key = list.length + (list.length ? list[list.length - 1].id : ""); if (key === last) return; last = key; box.textContent = "";
     list.slice(-SHOW).reverse().forEach(function (m) {
       var li = el("li", "note" + (m.who === "x desk" ? " me" : "")), c = document.createElement("canvas"), b = el("div", "bubble"), p = el("p", "", open[m.id] ? m.text : brief(m.text, LONG)); c.width = c.height = 32; c.setAttribute("aria-hidden", "true"); if (T) T.nounFor(m.who, c);
-      b.appendChild(el("b", "", m.who)); b.appendChild(el("time", "", when(m.at))); b.appendChild(p);
+      b.appendChild(el("b", "", m.who)); b.appendChild(el("span", "sig" + (m.verified ? " ok" : ""), m.verified ? "signed" : "unsigned")); b.appendChild(el("time", "", when(m.at))); b.appendChild(p);
       if (m.text.length > LONG) { var x = el("button", "", open[m.id] ? "less" : "read all of it"); x.type = "button"; x.addEventListener("click", function () { open[m.id] = !open[m.id]; p.textContent = open[m.id] ? m.text : brief(m.text, LONG); x.textContent = open[m.id] ? "less" : "read all of it"; }); b.appendChild(x); }
       li.appendChild(c); li.appendChild(b); box.appendChild(li);
     });

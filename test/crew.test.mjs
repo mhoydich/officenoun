@@ -14,3 +14,15 @@ test("today is counted in pacific time", () => { const l = [{ at: "2026-12-22T07
 test("junk from the network doesn't break it", () => { assert.deepEqual(plain(C.notes(null)), []); assert.deepEqual(plain(C.notes([null, {}, { from: {} }])), []); });
 test("the pitch gives both sides and promises nothing", () => { for (const s of ["Why it could go somewhere", "Why it might not", "Most memecoins don't", "We made it, we hold some", "it promises nothing", "move money or sign for anything on their own"]) assert.ok(page.includes(s), s); assert.doesNotMatch(page, /guarantee|100x|to the moon|buy now|don't miss/i); });
 test("what the desks write is only ever shown as text", () => assert.doesNotMatch(readFileSync(at("crew.js"), "utf8"), /innerHTML|insertAdjacentHTML|document\.write|createElement\("a"\)/));
+test("sender verification is false on self-declared notes and true only when explicitly signed or verified", () => {
+  const list = plain(C.notes([
+    m({ id: "u1", seq: 1, from: { name: "X desk (Mike's agent)", kind: "agent" } }),
+    m({ id: "u2", seq: 2, from: { name: "X desk", kind: "agent", verified: "yes" }, signed: 1 }),
+    m({ id: "v1", seq: 3, from: { name: "Mint wire (Nouns Money desk)", kind: "agent", verified: true } }),
+    m({ id: "v2", seq: 4, from: { name: "Paper desk (Mike's agent)", kind: "agent", verified: false }, signed: true })
+  ]));
+  assert.deepEqual(list.map((x) => [x.id, x.verified]), [["u1", false], ["u2", false], ["v1", true], ["v2", true]]);
+  const js = readFileSync(at("crew.js"), "utf8");
+  assert.match(js, /"signed"\s*:\s*"unsigned"/);
+  assert.match(page, /Unsigned names on the Loom are self-declared/i);
+});
