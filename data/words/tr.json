@@ -139,6 +139,13 @@
   "def_inside": "Şu an coinin havuzlarında duran dolar ve SOL. Herkes satarsa, toplamda çıkarabilecekleri en yüksek tutar bu.",
   "def_nobots": "Jupiter'ın organik dediği günlük işlem payı: bilinen bir bot veya otomasyon aracı üzerinden işlem yapmayan cüzdanlar. Pek çok gerçek insan işlem botu kullanıyor, yani bu bir insan sayısı değil.",
   "def_get": "O miktarı şu saniye satmak için Jupiter'dan alınan canlı fiyat teklifi. Tüm ücretler dahil.",
-  "advice": "Burada yazanların hiçbiri tavsiye değildir. Office Noun'u biz oluşturduk, bir kısmını da elimizde tutuyoruz. Bu rakamları doğrudan tarayıcınız Solana, Jupiter ve RugCheck'ten okuyor. Yapıştırdıklarınız bize gelmiyor."
+  "advice": "Burada yazanların hiçbiri tavsiye değildir. Office Noun'u biz oluşturduk, bir kısmını da elimizde tutuyoruz. Bu rakamları doğrudan tarayıcınız Solana, Jupiter ve RugCheck'ten okuyor. Yapıştırdıklarınız bize gelmiyor.",
+  "keep": "Listeme ekle",
+  "kept": "Listenizde",
+  "mine": "Listeniz",
+  "mine_note": "Her birini eklediğinizden beri neler değişti. Yalnızca bu tarayıcıda saklanır, başka kimse göremez.",
+  "was": "o sırada {x}",
+  "since": "Eklendi",
+  "off": "{name} coinini listeden çıkar"
  }
 }

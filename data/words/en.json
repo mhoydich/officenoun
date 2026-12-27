@@ -139,6 +139,13 @@
   "def_inside": "The dollars and SOL sitting in the coin’s pools right now. It’s the most that everybody selling could take out between them.",
   "def_nobots": "The part of the day’s trading that Jupiter calls organic: wallets that don’t trade through a known bot or automation tool. Plenty of real people use trading bots, so it isn’t a count of humans.",
   "def_get": "A live quote from Jupiter for selling that much this second, fees and all.",
-  "advice": "Nothing here is advice. We made Office Noun and we hold some. Your own browser reads these numbers from Solana, Jupiter and RugCheck, and what you paste doesn’t come to us."
+  "advice": "Nothing here is advice. We made Office Noun and we hold some. Your own browser reads these numbers from Solana, Jupiter and RugCheck, and what you paste doesn’t come to us.",
+  "keep": "Keep it on my list",
+  "kept": "On your list",
+  "mine": "Your list",
+  "mine_note": "What’s changed since you put each one here. It stays in this browser, and nobody else sees it.",
+  "was": "it was {x}",
+  "since": "Added",
+  "off": "Take {name} off your list"
  }
 }

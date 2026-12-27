@@ -36,6 +36,10 @@ export function facts(t) {
   };
 }
 
+/* a coin on somebody's list: what it was like when they put it there, and what's happened to it since */
+export const note = (f, at) => ({ id: f.id, symbol: f.symbol, at, price: f.price, inside: f.inside, realShare: Number.isFinite(f.realShare) ? f.realShare : null });
+export function since(m, f) { const by = (a, b) => (a > 0 && b >= 0 ? (b / a - 1) * 100 : NaN); return { price: by(m.price, f?.price), inside: by(m.inside, f?.inside) }; }
+
 /* one transaction in our pool, read off the chain. null if it isn't somebody trading */
 export function trade(tx, pool = POOL, coin = OURS) {
   const m = tx?.meta; if (!m || m.err) return null;

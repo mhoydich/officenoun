@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { money, price, brief, percent, change, facts, trade, isKey, ends, OURS, POOL } from '../public/market/floor/numbers.js';
+import { money, price, brief, percent, change, facts, trade, note, since, isKey, ends, OURS, POOL } from '../public/market/floor/numbers.js';
 const T = JSON.parse(readFileSync(new URL('./floor-trades.json', import.meta.url), 'utf8')), at = (p) => new URL('../public/market/floor/' + p, import.meta.url);
 
 test('dollars read the way a trader reads them', () => {
@@ -23,6 +23,13 @@ test('what we don’t know stays unknown', () => {
   assert.equal(f.more, null); assert.equal(f.freeze, null); assert.ok(Number.isNaN(f.realShare)); assert.ok(Number.isNaN(f.part));
   const g = facts({ id: 'x', name: 'A', symbol: 'A', mcap: 1000, liquidity: 50, audit: { mintAuthorityDisabled: false, freezeAuthorityDisabled: true }, stats24h: { buyVolume: 60, sellVolume: 40, buyOrganicVolume: 5, sellOrganicVolume: 4 } });
   assert.equal(g.more, true); assert.equal(g.freeze, false); assert.equal(g.part, 0.05); assert.equal(g.realShare, 0.09); assert.equal(g.times, 2);
+});
+test('a coin on your list remembers what it was like the day you put it there', () => {
+  const f = facts({ id: OURS, name: 'A', symbol: 'A', usdPrice: 0.0002, mcap: 1000, liquidity: 80, audit: {}, stats24h: {} }), m = note({ ...f, price: 0.0001, inside: 100, realShare: 0.2 }, 1798000000);
+  assert.deepEqual(m, { id: OURS, symbol: 'A', at: 1798000000, price: 0.0001, inside: 100, realShare: 0.2 });
+  const d = since(m, f); assert.equal(Math.round(d.price), 100); assert.equal(Math.round(d.inside), -20);
+  assert.equal(note(f, 1).realShare, null); assert.ok(Number.isNaN(since(m, undefined).price)); assert.ok(Number.isNaN(since({ price: 0 }, f).price));
+  const code = readFileSync(at('floor.js'), 'utf8'); assert.match(code, /localStorage/); assert.doesNotMatch(code, /sendBeacon|method: 'PUT'/);
 });
 test('the board is real addresses, once each, and ours isn’t slipped in', () => {
   const ids = JSON.parse(readFileSync(at('board.json'), 'utf8')).coins.map((c) => c.mint);

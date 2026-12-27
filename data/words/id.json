@@ -139,6 +139,13 @@
   "def_inside": "Dolar dan SOL yang ada di pool koin ini sekarang. Itulah jumlah maksimum yang bisa ditarik oleh semua penjual jika dijumlahkan.",
   "def_nobots": "Bagian dari volume trading harian yang disebut organik oleh Jupiter: wallet yang tidak bertransaksi lewat bot atau alat otomatisasi yang dikenali. Banyak orang sungguhan memakai bot trading, jadi ini bukan hitungan jumlah manusia.",
   "def_get": "Penawaran harga langsung dari Jupiter untuk menjual sebanyak itu detik ini, sudah termasuk semua biaya.",
-  "advice": "Semua yang ada di sini bukan nasihat. Kami membuat Office Noun dan memegang sebagian. Browser kamu sendiri membaca angka ini dari Solana, Jupiter, dan RugCheck. Apa yang kamu tempel tidak dikirim ke kami."
+  "advice": "Semua yang ada di sini bukan nasihat. Kami membuat Office Noun dan memegang sebagian. Browser kamu sendiri membaca angka ini dari Solana, Jupiter, dan RugCheck. Apa yang kamu tempel tidak dikirim ke kami.",
+  "keep": "Simpan di daftarku",
+  "kept": "Sudah ada di daftarmu",
+  "mine": "Daftarmu",
+  "mine_note": "Apa yang berubah sejak kamu menambahkan tiap koin. Hanya tersimpan di browser ini, orang lain tidak bisa melihatnya.",
+  "was": "dulu {x}",
+  "since": "Ditambahkan",
+  "off": "Hapus {name} dari daftar"
  }
 }

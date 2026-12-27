@@ -139,6 +139,13 @@
   "def_inside": "De dollars en SOL die nu in de pools van de munt zitten. Dat is het hoogste bedrag dat alle verkopers er samen uit zouden kunnen halen.",
   "def_nobots": "Het deel van de handel van die dag dat Jupiter organisch noemt: wallets die niet via een bekende bot of automatiseringstool handelen. Veel echte mensen gebruiken handelsbots, dus dit is geen telling van mensen.",
   "def_get": "Een actuele prijsopgave van Jupiter voor de verkoop van die hoeveelheid op dit moment, inclusief alle kosten.",
-  "advice": "Niets hier is advies. We hebben Office Noun gemaakt en hebben er zelf wat van. Je eigen browser leest deze cijfers uit Solana, Jupiter en RugCheck. Wat je plakt, komt niet bij ons terecht."
+  "advice": "Niets hier is advies. We hebben Office Noun gemaakt en hebben er zelf wat van. Je eigen browser leest deze cijfers uit Solana, Jupiter en RugCheck. Wat je plakt, komt niet bij ons terecht.",
+  "keep": "Op mijn lijst zetten",
+  "kept": "Staat op je lijst",
+  "mine": "Jouw lijst",
+  "mine_note": "Wat er is veranderd sinds je elke munt hebt toegevoegd. De lijst blijft in deze browser en niemand anders ziet hem.",
+  "was": "was {x}",
+  "since": "Toegevoegd",
+  "off": "{name} van de lijst halen"
  }
 }

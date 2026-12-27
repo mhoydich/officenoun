@@ -139,6 +139,13 @@
   "def_inside": "Số đô la Mỹ và SOL đang nằm trong các pool của coin. Đây là tổng số tiền tối đa mà tất cả người bán có thể cùng rút ra.",
   "def_nobots": "Phần giao dịch trong ngày mà Jupiter gọi là organic: từ các ví không giao dịch qua bot hoặc công cụ tự động hóa đã được nhận diện. Nhiều người thật vẫn dùng bot giao dịch, nên đây không phải số người.",
   "def_get": "Báo giá trực tiếp từ Jupiter để bán số lượng đó ngay giây này, đã tính cả phí.",
-  "advice": "Không có gì ở đây là lời khuyên. Chúng tôi tạo ra Office Noun và đang giữ một phần. Trình duyệt của bạn tự đọc các số liệu này từ Solana, Jupiter và RugCheck; nội dung bạn dán không được gửi cho chúng tôi."
+  "advice": "Không có gì ở đây là lời khuyên. Chúng tôi tạo ra Office Noun và đang giữ một phần. Trình duyệt của bạn tự đọc các số liệu này từ Solana, Jupiter và RugCheck; nội dung bạn dán không được gửi cho chúng tôi.",
+  "keep": "Thêm vào danh sách của tôi",
+  "kept": "Đã có trong danh sách",
+  "mine": "Danh sách của bạn",
+  "mine_note": "Những gì đã thay đổi từ khi bạn thêm từng coin. Chỉ lưu trong trình duyệt này, không ai khác thấy được.",
+  "was": "lúc đó {x}",
+  "since": "Đã thêm",
+  "off": "Bỏ {name} khỏi danh sách"
  }
 }

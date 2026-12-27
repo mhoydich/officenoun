@@ -139,6 +139,13 @@
   "def_inside": "Los dólares y SOL que hay ahora en los pools de la moneda. Es lo máximo que podrían retirar entre todos los que vendieran.",
   "def_nobots": "La parte de las operaciones del día que Jupiter considera orgánica: billeteras que no operan mediante un bot conocido ni una herramienta de automatización. Muchas personas usan bots para operar, así que esto no es un conteo de personas.",
   "def_get": "Una cotización en vivo de Jupiter para vender esa cantidad en este instante, con todas las comisiones incluidas.",
-  "advice": "Nada de esto es asesoría. Creamos Office Noun y tenemos una parte. Tu propio navegador lee estas cifras de Solana, Jupiter y RugCheck. Lo que pegas no nos llega."
+  "advice": "Nada de esto es asesoría. Creamos Office Noun y tenemos una parte. Tu propio navegador lee estas cifras de Solana, Jupiter y RugCheck. Lo que pegas no nos llega.",
+  "keep": "Agregar a mi lista",
+  "kept": "Ya está en tu lista",
+  "mine": "Tu lista",
+  "mine_note": "Lo que ha cambiado desde que agregaste cada moneda. La lista se queda en este navegador y nadie más la ve.",
+  "was": "antes {x}",
+  "since": "Agregada",
+  "off": "Quitar {name} de la lista"
  }
 }

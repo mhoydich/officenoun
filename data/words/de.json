@@ -139,6 +139,13 @@
   "def_inside": "Die Dollar und SOL, die gerade in den Pools des Coins liegen. Das ist der Höchstbetrag, den alle Verkäufer zusammen herausholen könnten.",
   "def_nobots": "Der Teil des Tageshandels, den Jupiter als organisch einstuft: Wallets, die weder über einen bekannten Bot noch über ein Automatisierungstool handeln. Viele echte Menschen nutzen Trading-Bots. Das ist also keine Zählung von Menschen.",
   "def_get": "Ein aktuelles Angebot von Jupiter für den Verkauf dieser Menge in genau dieser Sekunde, einschließlich aller Gebühren.",
-  "advice": "Nichts hier ist eine Beratung. Wir haben Office Noun gemacht und halten selbst etwas davon. Dein eigener Browser liest diese Zahlen von Solana, Jupiter und RugCheck. Was du einfügst, kommt nicht bei uns an."
+  "advice": "Nichts hier ist eine Beratung. Wir haben Office Noun gemacht und halten selbst etwas davon. Dein eigener Browser liest diese Zahlen von Solana, Jupiter und RugCheck. Was du einfügst, kommt nicht bei uns an.",
+  "keep": "Auf meine Liste setzen",
+  "kept": "Steht auf deiner Liste",
+  "mine": "Deine Liste",
+  "mine_note": "Was sich geändert hat, seit du jeden Coin hinzugefügt hast. Die Liste bleibt in diesem Browser, niemand sonst sieht sie.",
+  "was": "vorher {x}",
+  "since": "Hinzugefügt",
+  "off": "{name} von der Liste nehmen"
  }
 }
