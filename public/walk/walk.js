@@ -55,7 +55,8 @@ async function paint(d, quick = false) {
   if (still) { o.clearRect(0, 0, W, H); await dress(o, d, ridge, day.spots, spot(d), 1500, false); document.body.dataset.ready = 1; return; }
   let x = START, last = performance.now(); const walk = async () => { if (me !== run) return; const t = performance.now(), dt = Math.min(50, t - last); last = t; const home = x >= stop(ridge); if (!home) x = Math.min(stop(ridge), x + dt * .092 * clamp(1 + ridge.slope(x) * 1.15, .42, 1.9)); if (!document.hidden) { o.clearRect(0, 0, W, H); await dress(o, d, ridge, day.spots, x, t, home); } document.body.dataset.home = +home; requestAnimationFrame(walk); }; requestAnimationFrame(walk);
 }
-const spot = (d) => mix(START, stop(d.ridge), .57);
+/* for a picture to keep: somewhere near the middle, on the flattest bit of path, so nobody's hanging off a slope */
+const spot = (d) => { let best = [9, 0]; for (let f = .36; f <= .74; f += .01) { const x = mix(START, stop(d.ridge), f), tilt = Math.max(...[-44, -24, 24, 44].map((k) => Math.abs(d.ridge.at(x + k) - d.ridge.at(x)))) / 44 + Math.abs(f - .55) * .4; if (tilt < best[0]) best = [tilt, x]; } return best[1]; };
 
 /* your finger */
 const at = (e) => { const r = over.getBoundingClientRect(); return [clamp((e.clientX - r.left) / r.width), clamp((e.clientY - r.top) / r.height)]; };
