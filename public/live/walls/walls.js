@@ -1,9 +1,9 @@
 import { EACH, slot, turn, part, guard, night, today, when, month, neighbours } from "./clock.mjs";
-import { arrivals, signedFor, keyOf, link } from "../../wall/chain.mjs";
+import { arrivals, fetchInto, signedFor, keyOf, link } from "../../wall/chain.mjs";
 
 const $ = (id) => document.getElementById(id), root = document.documentElement;
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
-const ART = "../../wall/art/", CDN = "https://assets.objkt.media/file/assets-003/";
+const ART = "../../wall/art/", copy = (c, t) => `${c.slice(3, 11)}-${t.slice(0, 16)}`.toLowerCase(); // our own copies, made by scripts/walls-pictures.py
 const still = matchMedia("(prefers-reduced-motion: reduce)"), set = new URLSearchParams(location.search).has("tv");
 if (set) root.classList.add("tv");
 
@@ -32,16 +32,16 @@ function hang(p) {
     for (const [, pic] of p.set) { const i = el("img"); i.src = ART + pic; i.alt = ""; g.append(i); }
     a.append(g); a.setAttribute("aria-label", p.name);
   } else {
-    const small = el("img"); small.alt = p.by ? `${p.name}, by ${p.by}` : p.name; small.src = p.pic ? ART + p.pic : `${CDN}${keyOf(p)}/thumb400`; a.append(small);
-    if (p.src && !(still.matches && p.kind !== "img")) {
-      const big = document.createElement(p.kind === "video" ? "video" : "img"), over = () => { if (a.isConnected && small.isConnected) { small.replaceWith(big); size(); } };
-      if (p.kind === "video") { big.muted = big.loop = big.autoplay = big.playsInline = true; big.setAttribute("aria-label", small.alt); big.addEventListener("playing", over, { once: true }); big.style.cssText = "position:absolute;width:1px;height:1px;opacity:0"; big.addEventListener("playing", () => { big.style.position = big.style.opacity = ""; }, { once: true }); a.append(big); big.src = p.src; big.play().catch(() => {}); }
+    const small = el("img"); small.alt = p.by ? `${p.name}, by ${p.by}` : p.name; small.src = p.pic ? ART + p.pic : p.src; a.append(small);
+    if (p.pic && p.src && !(still.matches && p.src.endsWith(".mp4"))) {
+      const film = p.src.endsWith(".mp4"), big = document.createElement(film ? "video" : "img"), over = () => { if (a.isConnected && small.isConnected) { small.replaceWith(big); size(); } };
+      if (film) { big.muted = big.loop = big.autoplay = big.playsInline = true; big.setAttribute("aria-label", small.alt); big.addEventListener("playing", over, { once: true }); big.style.cssText = "position:absolute;width:1px;height:1px;opacity:0"; big.addEventListener("playing", () => { big.style.position = big.style.opacity = ""; }, { once: true }); a.append(big); big.src = p.src; big.play().catch(() => {}); }
       else { big.alt = small.alt; big.addEventListener("load", () => { if (big.naturalWidth < 420) big.style.imageRendering = "pixelated"; over(); }, { once: true }); big.src = p.src; }
     }
   }
   old.replaceWith(a); size();
 }
-const mini = (c, t) => { const i = el("img"); i.alt = ""; i.decoding = "async"; i.src = c === "solana" ? "" : `${CDN}${c}/${t}/thumb288`; i.addEventListener("error", () => i.remove(), { once: true }); return i; };
+const mini = (c, t) => { const i = el("img"); i.alt = ""; i.decoding = "async"; i.src = `small/${copy(c, t)}.webp`; i.addEventListener("error", () => i.remove(), { once: true }); return i; };
 const away = (href, text) => { const a = el("a", "", text); a.href = href; return a; };
 
 /* the card next to it: what it is, what they wrote, then and now */
@@ -92,7 +92,7 @@ function tick() {
   $("next").textContent = news ? "Just came in. Everybody gets a look at a new one." : held !== null ? "You've stopped here. Everybody else has walked on." : `Next, in ${Math.ceil(at.left)} seconds: ${n.name}${n.by && n.kind !== "set" ? `, by ${n.by}` : ""}.`;
   $("hold").hidden = held !== null || Boolean(news); $("back").hidden = held === null;
   // the next one gets fetched a little early
-  if (held === null && at.left < 14 && box !== n.c + n.t) { box = n.c + n.t; if (n.src && n.kind !== "video" && !(still.matches && n.kind !== "img")) new Image().src = n.src; if (n.pic) new Image().src = ART + n.pic; }
+  if (held === null && at.left < 14 && box !== n.c + n.t) { box = n.c + n.t; if (n.src?.endsWith(".mp4")) { if (!still.matches) fetch(n.src).catch(() => {}); } else if (n.src) new Image().src = n.src; if (n.pic) new Image().src = ART + n.pic; }
 }
 let heldAt = 0;
 const stop = (i) => { held = i; heldAt = Date.now(); shown = ""; news = null; tick(); };
@@ -163,8 +163,8 @@ async function listen() {
     for (const p of fresh.reverse()) {
       known.add(keyOf(p)); if (!(await signedFor(fetch.bind(window), p))) continue;
       if (p.at >= today(Date.now())) {
-        const pic = new Image(); pic.src = `${CDN}${keyOf(p)}/thumb400`; await pic.decode().catch(() => {});
-        news = { ...p, who: [], kind: "img", w: pic.naturalWidth || 400, h: pic.naturalHeight || 400, src: `${CDN}${keyOf(p)}/social`, line: "this one’s just come in. i haven’t written anything yet. i’m still looking.", until: Date.now() + EACH * 1000 }; held = null; shown = ""; tick();
+        const pic = new Image(), here = await fetchInto(pic, p.pics);
+        if (here) news = { ...p, who: [], kind: "img", w: pic.naturalWidth || 400, h: pic.naturalHeight || 400, src: pic.src, line: "this one’s just come in. i haven’t written anything yet. i’m still looking.", until: Date.now() + EACH * 1000 }; if (here) { held = null; shown = ""; tick(); }
       }
       const li = el("li"), b = away(link(p.c, p.t), ""); b.append(`${p.name}${p.by ? `, by ${p.by}` : ""}`); li.append(`${when(p.at, Date.now()).replace(/^./, (c) => c.toUpperCase())}: `, b); $("feed").prepend(li);
       if (news) await new Promise((r) => setTimeout(r, EACH * 1000));

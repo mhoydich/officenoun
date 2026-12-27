@@ -37,7 +37,7 @@ blockquote:empty{display:none}
 .near{margin:8px 0 0;font-size:15px;line-height:1.35}
 .post{position:relative;display:flex;align-items:flex-end;justify-content:center;gap:14px;height:138px;padding-bottom:18px;grid-area:post}
 .post img{width:auto;height:104px;image-rendering:pixelated;flex:none}
-.line{position:relative;margin:0 0 34px;max-width:min(66vw,330px);padding:9px 13px;background:#fffdf6;color:#1d2b2a;border-radius:12px;font-size:16px;line-height:1.3}
+.line{position:relative;margin:0 0 41px;max-width:min(66vw,330px);padding:9px 13px;background:#fffdf6;color:#1d2b2a;border-radius:12px;font-size:16px;line-height:1.3}
 .line::after{content:"";position:absolute;right:-8px;bottom:12px;border:8px solid transparent;border-left-color:#fffdf6;border-right:0}
 .line:empty{visibility:hidden}
 .bar{position:absolute;left:0;bottom:0;height:4px;width:100%;background:#f0a72b;transform-origin:left;transform:scaleX(0)}
@@ -87,15 +87,15 @@ footer p{margin:0 0 10px}
   .then{max-width:380px}
 }
 /* whoever else is here, standing on the floor in front of it */
-.floor{position:absolute;left:14px;bottom:9px;z-index:2;display:flex;align-items:flex-end;gap:5px}
+.floor{position:absolute;left:14px;bottom:6px;z-index:2;display:flex;align-items:flex-end;gap:5px}
 .floor button{position:relative;min-height:0;padding:0;border:0;border-radius:4px;background:none;line-height:0;animation:up .5s ease both}
 .floor button:hover{background:none}
-.floor img{display:block;width:44px;height:44px;margin-right:-4px;image-rendering:pixelated;filter:drop-shadow(0 2px 2px rgba(20,12,0,.35))}
-.floor .you::after{content:"you";position:absolute;left:0;right:0;top:-13px;font-size:12px;line-height:1;text-align:center;color:#1d2b2a}
+.floor img{display:block;width:40px;height:40px;margin-right:-4px;image-rendering:pixelated;filter:drop-shadow(0 2px 2px rgba(20,12,0,.35))}
+.floor .you::after{content:"you";position:absolute;left:0;right:0;top:-10px;font-size:11px;line-height:1;text-align:center;color:#1d2b2a}
 .night .floor .you::after{color:#e9e3d2}
 .floor .hi::before{content:"👋";position:absolute;z-index:1;left:58%;top:-7px;font-size:19px;line-height:1}
 .floor .hi::after{content:none}
-@media (min-width:860px){.floor{left:52px;gap:10px}.floor img{width:72px;height:72px}.floor .you::after{font-size:14px;top:-15px}}
+@media (min-width:860px){.floor{left:52px;bottom:9px;gap:10px}.floor img{width:72px;height:72px}.floor .you::after{font-size:14px;top:-15px}}
 /* in the television, and as a tile on the live page */
 .tv .floor,.tv header,.tv .under,.tv .in,.tv .homes,.tv footer{display:none}
 .tv .hall{height:100vh;min-height:0}

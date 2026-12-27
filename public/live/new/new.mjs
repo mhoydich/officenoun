@@ -1,7 +1,7 @@
 // What the people on our walls have put out lately, straight off objkt. Only reads. Shared by /live/new/ and the live page.
-import { OBJKT, OFFICE } from "../../wall/chain.mjs";
+import { OBJKT, OFFICE, paths } from "../../wall/chain.mjs";
 
-const QUERY = `query($a:[String!]!,$s:timestamptz!){token(where:{creators:{creator_address:{_in:$a}},timestamp:{_gt:$s},flag:{_eq:"none"},supply:{_gt:"0"}},order_by:{timestamp:desc},limit:400){name timestamp mime supply fa_contract token_id content_rating tags{tag{name}} creators{creator_address}}}`;
+const QUERY = `query($a:[String!]!,$s:timestamptz!){token(where:{creators:{creator_address:{_in:$a}},timestamp:{_gt:$s},flag:{_eq:"none"},supply:{_gt:"0"}},order_by:{timestamp:desc},limit:400){name timestamp mime supply fa_contract token_id thumbnail_uri display_uri content_rating tags{tag{name}} creators{creator_address}}}`;
 const NOT_HERE = /^(nsfw|nude|nudes|nudity|nudeart|erotic|erotica|sexy|sex|porn|gore|adult|18\+)$/i;
 const tidy = (s, max) => { const c = [...String(s ?? "").normalize("NFC").replace(/[\p{Cc}\u202a-\u202e\u2066-\u2069]+/gu, " ").replace(/\s+/g, " ").trim()]; return c.length > max ? `${c.slice(0, max - 1).join("").trimEnd()}…` : c.join(""); };
 
@@ -15,7 +15,7 @@ export function cards(rows, people, each = 2) {
     if ((r.tags ?? []).some((t) => NOT_HERE.test(String(t.tag?.name ?? "").trim()))) continue;
     if (!/^KT1[1-9A-HJ-NP-Za-km-z]{33}$/.test(r.fa_contract) || !/^\d{1,80}$/.test(String(r.token_id)) || Number.isNaN(Date.parse(r.timestamp))) continue;
     count[i] = (count[i] ?? 0) + 1; if (count[i] > each) continue;
-    seen.add(key); out.push({ c: r.fa_contract, t: String(r.token_id), name, i, at: Date.parse(r.timestamp), of: Number(r.supply) || 1, moves: /gif|video/.test(r.mime ?? ""), play: /directory|html|svg/.test(r.mime ?? "") });
+    seen.add(key); out.push({ c: r.fa_contract, t: String(r.token_id), name, i, at: Date.parse(r.timestamp), of: Number(r.supply) || 1, moves: /gif|video/.test(r.mime ?? ""), play: /directory|html|svg/.test(r.mime ?? ""), pics: paths(r.thumbnail_uri, r.display_uri) });
   }
   return out;
 }

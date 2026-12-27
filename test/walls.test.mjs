@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { readFile, access } from "node:fs/promises";
 import { EACH, START, slot, turn, part, guard, when, neighbours, GUARDS } from "../public/live/walls/clock.mjs";
 import { handle, people, spread, showing } from "../scripts/walls.mjs";
+import { fetchInto, paths } from "../public/wall/chain.mjs";
 
 const at = (p) => new URL(`../${p}`, import.meta.url), text = (p) => readFile(at(p), "utf8"), json = async (p) => JSON.parse(await text(p));
 const [art, wall, book, page, js] = [await json("public/live/walls/art.json"), await json("public/wall/pieces.json"), await json("data/guards-book.json"), await text("public/live/walls/index.html"), await text("public/live/walls/walls.js")];
@@ -30,7 +31,7 @@ test("everything on the channel is there once, with something said about it", as
     assert.doesNotMatch(p.line, /officenoun|coin\b|worth|floor price|\bbuy\b/i, p.name);
     for (const f of p.set ? p.set.map((x) => x[1]) : [p.pic]) await access(at(`public/wall/art/${f}`));
     for (const i of p.who) assert.ok(art.people[i], p.name);
-    if (p.src) assert.match(p.src, /^https:\/\/assets\.objkt\.media\/file\/assets-003\//);
+    if (p.src) assert.match(p.src, /^big\/[a-z0-9-]+\.(mp4|webp)$/);
   }
 });
 
@@ -68,4 +69,30 @@ test("it's about the art and the people who made it, and nothing else", () => {
   assert.match(page, /belong to the artists who made them/); assert.match(page, /and we'll fix it/); assert.match(page, /<noscript>/); assert.match(page, /written by an AI/);
   assert.doesNotMatch(js, /innerHTML|localStorage|document\.cookie/);
   assert.ok(Object.keys(book.lines).length >= 100);
+});
+
+test("no page of ours leans on objkt's picture server, because it only answers objkt", async () => {
+  // it looks fine on localhost, which it lets in, and on the real site every picture is missing. december 27, 2026
+  const { readdir, readFile } = await import("node:fs/promises"), bad = [];
+  for (const f of await readdir(new URL("../public/", import.meta.url), { recursive: true })) {
+    if (!/\.(m?js|html|css|json)$/.test(f)) continue;
+    const at = (await readFile(new URL(`../public/${f}`, import.meta.url), "utf8")).split("\n").filter((l) => l.includes("assets.objkt.media") && !l.startsWith("export const picture ")); // that one's for Discord, which goes and gets it itself
+    if (at.length) bad.push(f);
+  }
+  assert.deepEqual(bad, []);
+});
+
+test("every picture the channel asks for is one we keep", async () => {
+  const { readdir, stat } = await import("node:fs/promises"), big = new Set(await readdir(at("public/live/walls/big"))), small = new Set(await readdir(at("public/live/walls/small"))), again = "run python3 scripts/walls-pictures.py";
+  const copy = (c, t) => `${c.slice(3, 11)}-${t.slice(0, 16)}`.toLowerCase();
+  for (const p of art.pieces) if (p.src) assert.ok(big.has(p.src.replace("big/", "")), `${p.name}: ${again}`);
+  for (const x of [...art.people.flatMap((f) => [f.first, f.last]), ...art.pieces.flatMap((p) => (p.more ?? []).map(([c, t]) => ({ c, t })))]) if (x && x.c !== "solana") assert.ok(small.has(`${copy(x.c, x.t)}.webp`), `${x.c}/${x.t}: ${again}`);
+  for (const f of big) assert.ok((await stat(at(`public/live/walls/big/${f}`))).size < 9e6, `${f} is too heavy for a phone`);
+});
+
+test("a picture we don't keep comes off IPFS, and if one door's shut it tries the next", async () => {
+  const cid = "bafybeic2bzb7npw25boluepov6gqrmetmd6dwqgmjdivzyso24x453flje", asked = [];
+  assert.deepEqual(paths(`ipfs://${cid}`, null, "ipfs://QmNrhZHUaEqxhyLfqoq1mtHSipkWHeT31LNHb1QEbDHgnc", "https://example.com/a.png", "javascript:alert(1)", `ipfs://${cid}/a b.png?x=1`), [cid, `${cid}/a%20b.png`]);
+  const img = (opens) => ({ set src(u) { asked.push(u); queueMicrotask(() => (opens(u) ? this.onload : this.onerror)?.()); } });
+  assert.equal(await fetchInto(img((u) => u.includes("fileship")), [cid]), true); assert.equal(asked.length, 2); assert.equal(await fetchInto(img(() => false), [cid]), false); assert.equal(await fetchInto(img(() => true), []), false);
 });
