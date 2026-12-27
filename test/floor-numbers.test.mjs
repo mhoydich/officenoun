@@ -17,6 +17,8 @@ test('a trade is read off the pool the right way round', () => {
   const buy = trade(T.buy), sell = trade(T.sell);
   assert.equal(buy.in, true); assert.ok(buy.moved > 0 && buy.sol > 0 && buy.coins > 0); assert.notEqual(buy.who, POOL);
   assert.equal(sell.in, false); assert.ok(sell.moved < 0 && sell.sol > 0); assert.notEqual(sell.who, POOL);
+  const newer = trade(T.newer); assert.equal(T.newer.version, 1); assert.equal(newer.in, false); assert.ok(newer.sol > 1 && newer.moved < 0); /* the kind that came in during 2026. the chain only shows it to those who say they can read it */
+  assert.ok([...readFileSync(at('floor.js'), 'utf8').matchAll(/maxSupportedTransactionVersion: (\d+)/g)].every(([, v]) => Number(v) >= 1));
   assert.equal(trade(T.neither), null); assert.equal(trade(null), null); assert.equal(trade({ ...T.buy, meta: { ...T.buy.meta, err: { failed: true } } }), null);
 });
 test('what we don’t know stays unknown', () => {

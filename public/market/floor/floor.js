@@ -227,7 +227,7 @@ function drawTape() {
 async function tape() {
   let sigs; try { sigs = await rpc('getSignaturesForAddress', [POOL, { limit: 20, commitment: 'confirmed' }]); } catch { if (!seen.size) $('#tape tbody').replaceChildren(el('tr', {}, el('td', { colspan: 5, class: 'soft' }, say('busy')))); return; }
   const fresh = sigs.filter((s) => !s.err && !seen.has(s.signature));
-  for (let i = 0; i < fresh.length; i += 2) { await Promise.all(fresh.slice(i, i + 2).map(async (s) => { try { const tx = await rpc('getTransaction', [s.signature, { encoding: 'jsonParsed', maxSupportedTransactionVersion: 0, commitment: 'confirmed' }], 3); if (tx) { const t = trade(tx); seen.set(s.signature, t && { ...t, id: s.signature }); } } catch { /* next time round */ } })); drawTape(); await wait(220); }
+  for (let i = 0; i < fresh.length; i += 2) { await Promise.all(fresh.slice(i, i + 2).map(async (s) => { try { const tx = await rpc('getTransaction', [s.signature, { encoding: 'jsonParsed', maxSupportedTransactionVersion: 9, commitment: 'confirmed' }], 3); /* say you only read old ones and the chain keeps the new ones from you: half of our trades, in december */ if (tx) { const t = trade(tx); seen.set(s.signature, t && { ...t, id: s.signature }); } } catch { /* next time round */ } })); drawTape(); await wait(220); }
   drawTape();
 }
 
