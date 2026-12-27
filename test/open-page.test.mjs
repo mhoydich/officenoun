@@ -16,7 +16,7 @@ const LA = "America/Los_Angeles", t = (s) => Date.parse(s);
 
 test("the copies the page carries are the same as live-lib", async () => {
   for (const [name, text] of Object.entries(await copies())) assert.equal(await read(`copied/${name}`), text, `${name} is out of date: node scripts/open-page.mjs`);
-  assert.deepEqual((await readdir(new URL("../public/open/copied/", import.meta.url))).sort(), ["jobs.js", "noun.js", "parts.js", "seats.js"]);
+  assert.deepEqual((await readdir(new URL("../public/open/copied/", import.meta.url))).sort(), ["jobs.js", "noun.js", "parts.js", "seats.js", "words.js"]);
 });
 
 test("a name's Noun is the one the board would pick, and none of them wears money", () => {
@@ -86,10 +86,11 @@ test("who's in can be heard as well as seen, and an ai says so", () => {
   for (const id of [...page.matchAll(/\$\("([\w-]+)"\)/g)].map((m) => m[1])) assert.match(html, new RegExp(`id="${id}"`), id);
 });
 
-test("the show's address is youtube's and nobody else's, muted, and there isn't one until somebody puts it in", () => {
-  assert.equal(address(SHOW), ""); assert.equal(address({ channel: "javascript:x", video: "../../x" }), "");
-  assert.equal(address({ channel: `UC${"a".repeat(22)}`, video: "" }), `https://www.youtube-nocookie.com/embed/live_stream?channel=UC${"a".repeat(22)}&autoplay=1&mute=1&playsinline=1&rel=0`);
-  assert.match(address({ channel: "", video: "abcdefghijk" }), /embed\/abcdefghijk\?autoplay=1&mute=1/);
+test("the show's on our own channel and nowhere else, and it isn't there until somebody puts it in", () => {
+  const ours = "https://live.officenoun.pages.dev/live/office.m3u8";
+  assert.equal(address(SHOW), ""); assert.equal(address({ hls: ours }), ours); assert.ok(show.includes(ours));
+  for (const hls of ["javascript:x", "https://evil.com/a.m3u8", "https://live.officenoun.pages.dev.evil.com/a.m3u8", "http://live.officenoun.pages.dev/live/office.m3u8", ours + "?x=1", null, undefined, 7]) assert.equal(address({ hls }), "", String(hls));
+  assert.doesNotMatch(html + page + show, /youtube|iframe/i);
 });
 
 test("it says the name is public, and there's no coin, no shouting and no promises", () => {

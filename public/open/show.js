@@ -1,10 +1,6 @@
-/* where the live show is. the channel hasn't been opened yet, so this is empty and the page shows the board instead.
-   put in the youtube channel's id (it starts with UC), or one video's id, and the show plays at the top while it's on. */
-export const SHOW = { channel: "", video: "" };
+/* where the live show is: our own channel, so it needs no key and no account. it's empty until the morning show is really on
+   there, because the rest of the day's programme isn't this one. that day, put this in and it plays at the top while the
+   office is open: https://live.officenoun.pages.dev/live/office.m3u8 */
+export const SHOW = { hls: "" };
 
-export function address({ channel, video } = SHOW) {
-  const base = "https://www.youtube-nocookie.com/embed/", rest = "autoplay=1&mute=1&playsinline=1&rel=0";
-  if (/^[\w-]{11}$/.test(video)) return `${base}${video}?${rest}`;
-  if (/^UC[\w-]{22}$/.test(channel)) return `${base}live_stream?channel=${channel}&${rest}`;
-  return "";
-}
+export const address = ({ hls } = SHOW) => (/^https:\/\/[a-z0-9-]+\.officenoun\.pages\.dev\/[a-z0-9/_-]+\.m3u8$/.test(hls ?? "") ? hls : "");

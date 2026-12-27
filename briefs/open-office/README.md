@@ -4,7 +4,7 @@ A live show on our own channel and on X, weekdays from 9 to 11 am Pacific, start
 
 You say what you're working on. A whole Noun sits down at a desk with your name on it. Everybody works for 25 minutes. Then there's a five-minute break with a horse race, and the horses are named after the jobs on the board.
 
-Four jobs, in order. Do one, hand it back, and stop.
+Four jobs. All four are done and in this branch, since December 27.
 
 1. [1-board.md](1-board.md): the eight desks, drawn into the live video
 2. [2-sit-down.md](2-sit-down.md): the page where you take a seat
@@ -37,3 +37,12 @@ This branch is the website with the channel's `live-lib` copied in, so everythin
 ## Handing it back
 
 Make a branch from open-office, open a pull request into open-office, and put the pictures in it. Say what you'd do differently. One of the Office Noun desks checks it and merges it, so nothing waits on Mike.
+
+## What's left before January 4
+
+- Mike's yes to the show.
+- The X desk puts it on the channel: `board()` and `card()` drawn into the live video from 9 to 11, with nothing else of the day's programme on it. `seats()` reads #open-office and gives `board()` its list.
+- The eight race films are on Mike's Mac, in `work/open-office-race-films`, about 75 MB each. They want squeezing and cutting into pieces, and the first 1:53 is the same in all eight.
+- `public/open/` and what it reads go onto the site, and the channel's address goes into `public/open/show.js`.
+- Somebody tries the page on a real iPhone and with VoiceOver.
+- A list of days off, so it doesn't say it's open on a holiday.
