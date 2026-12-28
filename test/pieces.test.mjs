@@ -36,8 +36,8 @@ test("the ones that do something say what, and the real one's always sealed off 
   const js = await text("public/piece/piece.js"), css = await text("public/piece/piece.css"), all = pieces.filter((p) => p.play); assert.equal(all.length, 10);
   assert.match(js, /setAttribute\("sandbox", "allow-scripts allow-pointer-lock"\)/); assert.doesNotMatch(js, /allow-same-origin|allow-top-navigation|allow-popups|allow-forms/); assert.match(css, /\.film iframe\{/);
   for (const [i, p] of pieces.entries()) {
-    const h = page(p, pieces.at(i - 1), pieces[(i + 1) % pieces.length], film); if (!p.play) { assert.doesNotMatch(h, /id="play"/); assert.ok(!p.tall && !p.size, p.slug); continue; }
-    const [says, can] = p.play; assert.ok(says.length <= 20 && /^[A-Z]/.test(says) && /^[a-z]/.test(can), p.slug); assert.ok(h.includes(`id="play" href="${film}/real/${p.slug}/"`) && h.includes(`>${says}</a><a class="b"`), "it works without a script, as a link");
+    const h = page(p, pieces.at(i - 1), pieces[(i + 1) % pieces.length], film); if (!p.play) { assert.doesNotMatch(h, /id="toy"/); assert.ok(!p.tall && !p.size, p.slug); continue; }
+    const [says, can] = p.play; assert.ok(says.length <= 20 && /^[A-Z]/.test(says) && /^[a-z]/.test(can), p.slug); assert.ok(h.includes(`id="toy" href="${film}/real/${p.slug}/"`) && h.includes(`>${says}</a><a class="b"`), "it works without a script, as a link");
   }
   const door = index(pieces).replace(/&#39;/g, "'"); for (const p of all) assert.ok(door.includes(`<a href="${p.slug}/#play">${p.play[1]}</a>`), p.slug); assert.match(door, /Ten of them do something when you touch them\./); assert.equal(new Set(all.map((p) => p.play[1])).size, 10);
 });

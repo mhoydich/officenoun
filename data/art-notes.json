@@ -8,6 +8,69 @@
  ],
  "pieces": [
   {
+   "c": "KT1XaCf6gkjFnKg3QmPfn6gep53moMvjkj1E",
+   "t": "43079",
+   "name": "Tetris",
+   "link": "https://objkt.com/tokens/KT1XaCf6gkjFnKg3QmPfn6gep53moMvjkj1E/43079",
+   "by": [
+    "pedro-jurubis"
+   ],
+   "got": {
+    "how": "bought",
+    "on": "2026-12-27",
+    "price": 25.0,
+    "coin": "tez",
+    "usd": 4.65,
+    "from": "the artist"
+   },
+   "kind": "still",
+   "made": "2026-08",
+   "copies": 10,
+   "fact": "it was the first thing pedro put up, on august 19."
+  },
+  {
+   "c": "KT1XaCf6gkjFnKg3QmPfn6gep53moMvjkj1E",
+   "t": "43157",
+   "name": "Tetris 2",
+   "link": "https://objkt.com/tokens/KT1XaCf6gkjFnKg3QmPfn6gep53moMvjkj1E/43157",
+   "by": [
+    "pedro-jurubis"
+   ],
+   "got": {
+    "how": "bought",
+    "on": "2026-12-27",
+    "price": 25.0,
+    "coin": "tez",
+    "usd": 4.65,
+    "from": "the artist"
+   },
+   "kind": "still",
+   "made": "2026-08",
+   "copies": 10,
+   "fact": "it went up on the same day as the first one."
+  },
+  {
+   "c": "KT1XaCf6gkjFnKg3QmPfn6gep53moMvjkj1E",
+   "t": "43169",
+   "name": "Tetris 3",
+   "link": "https://objkt.com/tokens/KT1XaCf6gkjFnKg3QmPfn6gep53moMvjkj1E/43169",
+   "by": [
+    "pedro-jurubis"
+   ],
+   "got": {
+    "how": "bought",
+    "on": "2026-12-27",
+    "price": 25.0,
+    "coin": "tez",
+    "usd": 4.65,
+    "from": "a collector"
+   },
+   "kind": "still",
+   "made": "2026-08",
+   "copies": 7,
+   "fact": "there are seven of this one, and ten of the first two."
+  },
+  {
    "c": "KT1AFq5XorPduoYyWxs5gEyrFK6fVjJVbtCj",
    "t": "12414",
    "name": "我上樓拉! I'm going upstairs!",

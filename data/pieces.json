@@ -3,6 +3,66 @@
  "film": "https://walls-tv.officenoun.pages.dev",
  "pieces": [
   {
+   "slug": "tetris",
+   "c": "KT1XaCf6gkjFnKg3QmPfn6gep53moMvjkj1E",
+   "t": "43079",
+   "name": "Tetris",
+   "by": "Pedro Jurubis",
+   "x": [
+    "Pedro_Jurubis"
+   ],
+   "link": "https://objkt.com/tokens/KT1XaCf6gkjFnKg3QmPfn6gep53moMvjkj1E/43079",
+   "shop": "https://objkt.com/users/tz1gATqXt3YpuocWuRiRBoCZD7QHMi8Q14ea",
+   "site": null,
+   "on": "2026-12-27",
+   "how": "bought",
+   "kind": "thing",
+   "line": "filing cabinets, a skate ramp, a cactus and a fire hydrant. it all fits.",
+   "know": "it's the first thing pedro put up, in august. somebody's left a cigarette going.",
+   "pic": "xacf6gkj-43079.webp",
+   "soon": true
+  },
+  {
+   "slug": "tetris-2",
+   "c": "KT1XaCf6gkjFnKg3QmPfn6gep53moMvjkj1E",
+   "t": "43157",
+   "name": "Tetris 2",
+   "by": "Pedro Jurubis",
+   "x": [
+    "Pedro_Jurubis"
+   ],
+   "link": "https://objkt.com/tokens/KT1XaCf6gkjFnKg3QmPfn6gep53moMvjkj1E/43157",
+   "shop": "https://objkt.com/users/tz1gATqXt3YpuocWuRiRBoCZD7QHMi8Q14ea",
+   "site": null,
+   "on": "2026-12-27",
+   "how": "bought",
+   "kind": "thing",
+   "line": "the same cactus and the same boxes, up against a wall of blocks.",
+   "know": "the boombox is new. the cigarette's still going.",
+   "pic": "xacf6gkj-43157.webp",
+   "soon": true
+  },
+  {
+   "slug": "tetris-3",
+   "c": "KT1XaCf6gkjFnKg3QmPfn6gep53moMvjkj1E",
+   "t": "43169",
+   "name": "Tetris 3",
+   "by": "Pedro Jurubis",
+   "x": [
+    "Pedro_Jurubis"
+   ],
+   "link": "https://objkt.com/tokens/KT1XaCf6gkjFnKg3QmPfn6gep53moMvjkj1E/43169",
+   "shop": "https://objkt.com/users/tz1gATqXt3YpuocWuRiRBoCZD7QHMi8Q14ea",
+   "site": null,
+   "on": "2026-12-27",
+   "how": "bought",
+   "kind": "thing",
+   "line": "a cactus, two boxes and the hydrant. that's one trip, if you're careful.",
+   "know": "the cigarette's been lit for three pictures now. it's lit in the fourth one too.",
+   "pic": "xacf6gkj-43169.webp",
+   "soon": true
+  },
+  {
    "slug": "im-going-upstairs",
    "c": "KT1AFq5XorPduoYyWxs5gEyrFK6fVjJVbtCj",
    "t": "12414",
