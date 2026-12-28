@@ -1,5 +1,18 @@
 {
  "about": "The book the guards write in, one line for each picture on our walls. A line says something true about that picture, kindly. \"words\" are the artist's own, copied exactly from what they wrote about the piece or about themselves; scripts/walls.mjs checks that they are.",
+ "places": [
+  {
+   "c": "turf",
+   "name": "buildings in Turf",
+   "by": "Turf",
+   "at": "2026-12-27",
+   "page": "turf/",
+   "says": "Walk round town",
+   "art": "turf/cut/",
+   "line": "i’ve got a much bigger key ring now. i’m trying them all on the donut shop.",
+   "fact": "the first one’s the office, with INC on the sign."
+  }
+ ],
  "lines": {
   "KT1Qz9Wu3QX5BBKy8FGzsgYiceTaqbZmXZJc/36": {
    "line": "he’s promised that fish to the crocodile four times now.",

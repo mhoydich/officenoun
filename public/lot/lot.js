@@ -6,12 +6,12 @@ const $ = (id) => document.getElementById(id), LOOM = "https://pointcast.xyz/api
 // what you're in the middle of, and what you've already put up. It's only kept in your own browser
 const drawer = { get(key) { try { return JSON.parse(localStorage.getItem(key)); } catch { return null; } }, set(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* then it isn't kept */ } } };
 const mine = (drawer.get("lot-mine") ?? []).filter((b) => b && B.unpack(b.art)), you = { name: "", by: "" };
-let street = null, built = [], said = false;
+let street = null, built = [], said = false, looking = false; // looking is when it's somebody else's, or yours is already up
 
 // ---- drawing it ----
 const HINTS = { block: "Press, drag and let go. That’s a wall.", pen: "Draw anything you like.", door: "Tap where the door goes.", pane: "Tap where a window goes." };
 const hint = (text) => { $("hint").textContent = text; };
-const lot = board({ canvas: $("board"), pad: $("pad"), changed(art, steps, where) { $("undo").disabled = !steps; $("clear").disabled = !B.painted(art); if (where) hint(where); if (said) say(""); drawer.set("lot-draft", { art: B.pack(art), ...you }); } });
+const lot = board({ canvas: $("board"), pad: $("pad"), changed(art, steps, where) { $("undo").disabled = !steps; $("clear").disabled = !B.painted(art); if (where) hint(where); if (said) say(""); if (!looking) drawer.set("lot-draft", { art: B.pack(art), name: you.name, by: you.by }); } });
 const press = (box, on) => { for (const b of box.children) b.setAttribute("aria-pressed", b === on); };
 [...B.PAINTS.keys()].map((n) => (n + 1) % B.PAINTS.length).forEach((n) => {
   const b = document.createElement("button"), [name, color] = B.PAINTS[n];
@@ -53,7 +53,7 @@ function plate(kind, b) {
 function back(kind, b) { lot.stand(true, { title: b.name, height: B.tall(b.art) }); plate(kind, b); }
 const toTop = () => $("lot").scrollIntoView({ block: "start", behavior: still ? "auto" : "smooth" });
 function again() {
-  $("name").value = you.name = ""; you.no = null; lot.fresh(); lot.stand(false); $("after").hidden = true; $("make").hidden = false; $("lead").textContent = "There’s an empty lot. Put something on it.";
+  looking = false; $("name").value = you.name = ""; you.no = null; lot.fresh(); lot.stand(false); $("after").hidden = true; $("make").hidden = false; $("lead").textContent = "There’s an empty lot. Put something on it.";
   history.replaceState(null, "", location.pathname + location.search); tool("block"); toTop();
 }
 $("again").addEventListener("click", again);
@@ -103,13 +103,13 @@ function open() { // what's in the address: somebody's drawing, or a place on th
   const hash = location.hash.slice(1), b = hash.startsWith("a=") ? B.fromLink(hash) : null;
   if (!b) return hash ? street?.go(decodeURIComponent(hash), true) : false;
   const code = B.pack(b.art), there = built.find((x) => x.code === code && x.name === b.name);
-  lot.put(b.art, false); back(there ? "up" : mine.some((m) => m.art === code) ? "sent" : "link", there ?? b); return true;
+  looking = true; lot.put(b.art, false); back(there ? "up" : mine.some((m) => m.art === code) ? "sent" : "link", there ?? b); return true;
 }
 $("make").hidden = false; tool("block");
 const draft = drawer.get("lot-draft");
 if (!location.hash.startsWith("#a=") && draft && B.unpack(draft.art)) { lot.put(B.unpack(draft.art), false); $("name").value = you.name = B.tidy(draft.name, B.LONG); $("by").value = you.by = B.tidy(draft.by, B.LONG); if (B.painted(lot.art)) hint("It’s right where you left it."); }
 try {
-  const { buildings, passed } = await (await fetch("street.json")).json(), known = new Set([...buildings.map((b) => b.id), ...passed].filter(Boolean));
+  const { buildings, passed } = await (await fetch("street.json", { cache: "no-cache" })).json(), known = new Set([...buildings.map((b) => b.id), ...passed].filter(Boolean));
   built = buildings.map((b) => ({ ...b, kind: "up", code: b.art, art: B.unpack(b.art) }));
   lot.neighbors(next());
   const left = mine.filter((m) => !known.has(m.id)); if (left.length !== mine.length) { mine.splice(0, mine.length, ...left); drawer.set("lot-mine", mine); }

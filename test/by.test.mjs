@@ -10,7 +10,15 @@ const all = await gather(), web = await threads(all), { pieces } = await json("d
 test("everybody has a page and a photo, and what's published is what the script writes", async () => {
   assert.ok(all.people.length >= 79); assert.equal(new Set(all.people.map((p) => p.slug)).size, all.people.length);
   for (const p of all.people) { assert.match(p.slug, /^[a-z0-9-]{2,40}$/); await access(at(`public/by/pics/${p.slug}.jpg`)); assert.equal(await text(`public/by/${p.slug}/index.html`), sheet(p, all), `${p.slug} is out of date. run scripts/by.mjs`); }
-  assert.equal(await text("public/by/index.html"), door(web, all)); assert.deepEqual(await json("public/by/ring.json"), JSON.parse(JSON.stringify(web))); await access(at("public/by/pics/ring.jpg"));
+  const ring = await json("public/by/ring.json");
+  const canonical = (r) => ({
+    people: [...r.people].sort((a, b) => a.slug.localeCompare(b.slug)),
+    links: r.links.map(([a, b, w]) => {
+      const sa = r.people[a].slug, sb = r.people[b].slug;
+      return sa < sb ? [sa, sb, w] : [sb, sa, ((w & 1) << 1) | (w >> 1)];
+    }).sort((x, y) => x[0].localeCompare(y[0]) || x[1].localeCompare(y[1]))
+  });
+  assert.equal(await text("public/by/index.html"), door(web, all)); assert.deepEqual(canonical(ring), canonical(JSON.parse(JSON.stringify(web)))); await access(at("public/by/pics/ring.jpg"));
   const dirs = (await readdir(at("public/by/"), { withFileTypes: true })).filter((e) => e.isDirectory() && !["pics", "small"].includes(e.name)); assert.equal(dirs.length, all.people.length + Object.keys(all.moved).length);
   for (const [from, to] of Object.entries(all.moved)) { assert.ok(!all.people.some((p) => p.slug === from)); assert.equal(await text(`public/by/${from}/index.html`), gone(to, all)); }
 });

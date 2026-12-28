@@ -29,9 +29,17 @@ test("everything on the channel is there once, with something said about it", as
   for (const p of art.pieces) {
     assert.ok(p.line && p.line.length <= 130 && p.line === p.line.toLowerCase(), `the guards haven't written about ${p.name}`);
     assert.doesNotMatch(p.line, /officenoun|coin\b|worth|floor price|\bbuy\b/i, p.name);
-    for (const f of p.set ? p.set.map((x) => x[1]) : [p.pic]) await access(at(`public/wall/art/${f}`));
+    for (const f of p.set ? p.set.map((x) => x[1]) : [p.pic]) await access(at(`public/${p.art ?? "wall/art/"}${f}`));
     for (const i of p.who) assert.ok(art.people[i], p.name);
     if (p.src) assert.match(p.src, /^big\/[a-z0-9-]+\.(mp4|webp)$/);
+  }
+});
+
+test("a place we've got is one card, and it goes to its own page", async () => {
+  const places = art.pieces.filter((p) => p.go); assert.ok(places.some((p) => p.c === "turf"));
+  for (const p of places) {
+    const html = await readFile(at(`public/${p.go}index.html`), "utf8"); assert.equal(p.kind, "set"); assert.ok(p.says && p.fact, p.name); assert.ok(p.name.startsWith(`${p.set.length} `), "it says how many there are");
+    for (const [id] of p.set) assert.ok(html.includes(`data-see="${id}"`), `${id} isn't on /${p.go}`); // a new one can be on its page first. a run of scripts/walls.mjs catches it up
   }
 });
 
