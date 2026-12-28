@@ -7,12 +7,11 @@ import {
   allowedFromEnv,
   b64uDecode,
   discoverIssuer,
-  fetchJwks,
   formatCookie,
   jsonResponse,
   parseCookies,
   safeIssuer,
-  verifyPassportJwt,
+  verifyWithJwksRefresh,
 } from "../_lib/town-auth.js";
 
 const dec = new TextDecoder();
@@ -32,10 +31,10 @@ async function verifyFromIssuer(jwt, rawIssuer, { requestOrigin, env, fetcher, n
   const issuer = safeIssuer(rawIssuer, allowedFromEnv(env));
   if (!issuer) throw new Error("unsupported-issuer");
   const meta = await discoverIssuer(issuer, { fetcher });
-  const jwks = await fetchJwks(meta.jwksUri, { fetcher, now: nowSec * 1000 });
-  return verifyPassportJwt(jwt, jwks, {
+  return verifyWithJwksRefresh(jwt, meta.jwksUri, {
     expectedIssuer: issuer,
     expectedAudience: requestOrigin,
+    fetcher,
     nowSec,
   });
 }

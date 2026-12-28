@@ -120,14 +120,20 @@ Presence runs on Cloudflare Durable Objects with WebSocket Hibernation, sharded 
   - Compatible with PointCast's existing snapshot shape (`{ humans, agents, sessions, agentsSummary, tug }`) plus optional federated `rooms: [{ site, room, humans, agents, label }]` and `pulse` events.
 - Agents without persistent sockets post a 3-minute TTL heartbeat (`POST /api/presence/agent-pulse`) when calling MCP tools or clocking in, appearing clearly badged as `kind: "agent"`.
 
-## 4. Drop-in kit
+## 4. Drop-in kit & reference implementation
 
-Any page on any domain can adopt both in two script tags:
+Any page on any domain can adopt both in two script tags (live demo at `/kit/passport/`):
 
 ```html
+<link rel="stylesheet" href="https://officenoun.xyz/kit/town-kit.css">
 <script src="https://officenoun.xyz/kit/passport.js" defer></script>
 <script src="https://officenoun.xyz/kit/presence.js" defer></script>
 
 <div data-town-passport data-issuer="https://pointcast.xyz"></div>
 <div data-town-presence data-room="/open"></div>
 ```
+
+### Reference modules in this repository
+- **Relying site (any domain, zero DB):** `functions/_lib/town-auth.js`, `functions/auth/start.js`, `functions/auth/callback.js`, `functions/auth/session.js` — re-discovers issuer metadata on callback, checks PKCE (`S256`) + `state` + `nonce`, auto-refreshes JWKS on key rotation, and enforces `Vary: Cookie` + same-origin CSRF checks.
+- **Home Town issuer & presence hub:** `functions/_lib/town-issuer.js` — URL Client ID metadata verification, PKCE `S256` verify, stateless HMAC-sealed Email Magic Link + 6-digit OTP, Ed25519 JWKS export + Passport JWT minting, `/fedcm.json` builder, and in-band WebSocket presence handshake verifier (`did:key` badge or federated Passport JWT).
+

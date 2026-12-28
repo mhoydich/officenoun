@@ -33,6 +33,18 @@
   };
   var listeners = [];
   var drawerPromise = null;
+  var channel = null;
+
+  var WALLET_RE = {
+    tezos: /^tz[1-4][1-9A-HJ-NP-Za-km-z]{33}$/,
+    solana: /^[1-9A-HJ-NP-Za-km-z]{32,44}$/,
+    evm: /^0x[0-9a-fA-F]{40}$/,
+  };
+
+  function broadcastSync(kind) {
+    if (!channel) return;
+    try { channel.postMessage({ kind: kind, at: Date.now() }); } catch (e) { /* ignore */ }
+  }
 
   /* ---- encoding & did:key (wire-compatible with live-lib/open/badge.js) ---- */
   function b58(bytes) {
@@ -212,6 +224,7 @@
       try { await idbUse("readwrite", function (s) { return s.put(Object.assign({}, p)); }); } catch (e) { /* ignore */ }
     }
     emit();
+    broadcastSync("local");
     return snapshot();
   }
 
@@ -253,7 +266,27 @@
     return snapshot();
   }
 
-  /* ---- Bridges: OfficePocket & TezosDoor ---- */
+  /* ---- Bridges: OfficePocket, TezosDoor, and multi-chain wallets (Tezos / Solana / EVM) ---- */
+  function linkWallet(chain, address) {
+    var c = String(chain || "").toLowerCase();
+    var a = String(address || "").trim();
+    if (!WALLET_RE[c] || !WALLET_RE[c].test(a)) throw new Error("bad-wallet");
+    state.wallets[c] = a;
+    emit();
+    broadcastSync("wallet");
+    return snapshot();
+  }
+
+  function unlinkWallet(chain) {
+    var c = String(chain || "").toLowerCase();
+    if (WALLET_RE[c]) {
+      delete state.wallets[c];
+      emit();
+      broadcastSync("wallet");
+    }
+    return snapshot();
+  }
+
   async function syncPocket() {
     if (!root.OfficePocket || typeof root.OfficePocket.open !== "function") return;
     try {
@@ -267,14 +300,14 @@
     if (typeof root.addEventListener !== "function") return;
     root.addEventListener("tezosdoor:connect", function (ev) {
       var addr = ev && ev.detail && ev.detail.address;
-      if (typeof addr === "string" && /^tz[1-4][1-9A-HJ-NP-Za-km-z]{33}$/.test(addr)) {
+      if (typeof addr === "string" && WALLET_RE.tezos.test(addr)) {
         state.wallets.tezos = addr;
         emit();
       }
     });
     root.addEventListener("tezosdoor:signin", function (ev) {
       var addr = ev && ev.detail && ev.detail.address;
-      if (typeof addr === "string" && /^tz[1-4][1-9A-HJ-NP-Za-km-z]{33}$/.test(addr)) {
+      if (typeof addr === "string" && WALLET_RE.tezos.test(addr)) {
         state.wallets.tezos = addr;
         emit();
       }
@@ -283,6 +316,26 @@
       delete state.wallets.tezos;
       emit();
     });
+    root.addEventListener("storage", function (ev) {
+      if (!ev || ev.key !== HINT_KEY) return;
+      loadLocal().then(emit);
+    });
+    if (typeof root.BroadcastChannel === "function") {
+      try {
+        channel = new root.BroadcastChannel("town:passport");
+        channel.addEventListener("message", function (ev) {
+          var kind = ev && ev.data && ev.data.kind;
+          if (kind === "signout") {
+            state.federated = null;
+            loadLocal().then(emit);
+          } else if (kind === "session") {
+            checkSession();
+          } else {
+            loadLocal().then(emit);
+          }
+        });
+      } catch (e) { /* ignore */ }
+    }
   }
 
   /* ---- Federated Home Town SSO (PKCE + optional FedCM) ---- */
@@ -386,6 +439,7 @@
       }
     }
     emit();
+    broadcastSync("signout");
     return snapshot();
   }
 
@@ -411,6 +465,10 @@
       var sol = "solana:" + state.wallets.solana;
       if (proofs.indexOf(sol) < 0) proofs.push(sol);
     }
+    if (state.wallets.evm) {
+      var evm = "evm:" + state.wallets.evm;
+      if (proofs.indexOf(evm) < 0) proofs.push(evm);
+    }
 
     var level = "L0";
     if (state.wallets.tezos || state.wallets.solana || state.wallets.evm) level = "L3";
@@ -423,6 +481,7 @@
     if (f && f.iss) sources.push("federated:" + f.iss);
     if (state.wallets.tezos) sources.push("tezos");
     if (state.wallets.solana) sources.push("solana");
+    if (state.wallets.evm) sources.push("evm");
 
     return {
       level: level,
@@ -535,6 +594,8 @@
     get: snapshot,
     onChange: onChange,
     saveName: saveName,
+    linkWallet: linkWallet,
+    unlinkWallet: unlinkWallet,
     signIn: signIn,
     signOut: signOut,
     checkSession: checkSession,

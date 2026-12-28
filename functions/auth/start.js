@@ -27,20 +27,21 @@ export async function onRequestGet({ request, env }, { fetcher = fetch } = {}) {
   const meta = await discoverIssuer(issuer, { fetcher });
 
   const state = randomToken(24);
+  const nonce = randomToken(16);
   const verifier = randomToken(32);
   const challenge = await pkceChallenge(verifier);
   const siteOrigin = url.origin;
   const redirectUri = `${siteOrigin}/auth/callback`;
   const clientId = `${siteOrigin}/.well-known/town.json`;
 
+  /* Only store the issuer origin (never endpoint URLs) in the transaction cookie; callback re-discovers endpoints. */
   const txPayload = b64uEncode(
     enc.encode(
       JSON.stringify({
         state,
+        nonce,
         verifier,
         issuer: meta.issuer,
-        tokenEndpoint: meta.tokenEndpoint,
-        jwksUri: meta.jwksUri,
         returnTo,
         exp: Math.floor(Date.now() / 1000) + TX_TTL_SECONDS,
       }),
@@ -54,6 +55,7 @@ export async function onRequestGet({ request, env }, { fetcher = fetch } = {}) {
   authorize.searchParams.set("code_challenge", challenge);
   authorize.searchParams.set("code_challenge_method", "S256");
   authorize.searchParams.set("state", state);
+  authorize.searchParams.set("nonce", nonce);
   authorize.searchParams.set("scope", "passport");
 
   const secure = url.protocol === "https:";

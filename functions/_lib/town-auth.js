@@ -163,9 +163,9 @@ export async function discoverIssuer(issuerOrigin, { fetcher = fetch } = {}) {
   }
 }
 
-export async function fetchJwks(jwksUri, { fetcher = fetch, now = Date.now() } = {}) {
+export async function fetchJwks(jwksUri, { fetcher = fetch, now = Date.now(), forceRefresh = false } = {}) {
   const cached = jwksCache.get(jwksUri);
-  if (cached && cached.expiresAt > now) return cached.jwks;
+  if (!forceRefresh && cached && cached.expiresAt > now) return cached.jwks;
   const r = await fetcher(jwksUri, {
     signal: AbortSignal.timeout(6000),
     headers: { accept: "application/json", "user-agent": "officenoun-town-auth/1" },
@@ -208,7 +208,7 @@ export function sanitizePassport(claims) {
 }
 
 /* Verify an Ed25519 (EdDSA) JWT against a JWKS document. */
-export async function verifyPassportJwt(token, jwks, { expectedIssuer, expectedAudience, nowSec = Math.floor(Date.now() / 1000) } = {}) {
+export async function verifyPassportJwt(token, jwks, { expectedIssuer, expectedAudience, expectedNonce, nowSec = Math.floor(Date.now() / 1000) } = {}) {
   if (typeof token !== "string") throw new Error("bad-token");
   const parts = token.split(".");
   if (parts.length !== 3) throw new Error("bad-token");
@@ -229,6 +229,9 @@ export async function verifyPassportJwt(token, jwks, { expectedIssuer, expectedA
     const aud = payload.aud;
     const okAud = Array.isArray(aud) ? aud.includes(expectedAudience) : aud === expectedAudience;
     if (!okAud) throw new Error("audience-mismatch");
+  }
+  if (expectedNonce && payload.nonce !== undefined && !timingSafeEqual(String(payload.nonce), expectedNonce)) {
+    throw new Error("nonce-mismatch");
   }
   if (typeof payload.exp !== "number" || !Number.isFinite(payload.exp)) throw new Error("missing-exp");
   if (nowSec > payload.exp + CLOCK_SKEW_SECONDS) throw new Error("token-expired");
@@ -274,12 +277,31 @@ export async function signPassportJwt(claims, privateKey, { kid } = {}) {
   return `${hPart}.${pPart}.${b64uEncode(sig)}`;
 }
 
+/* Verify against cached JWKS first; if key rotation caused a miss/signature error, force-refresh JWKS once. */
+export async function verifyWithJwksRefresh(token, jwksUri, { expectedIssuer, expectedAudience, expectedNonce, fetcher = fetch, nowSec = Math.floor(Date.now() / 1000) } = {}) {
+  const nowMs = nowSec * 1000;
+  const cachedWasPresent = jwksCache.has(jwksUri);
+  const jwks = await fetchJwks(jwksUri, { fetcher, now: nowMs, forceRefresh: false });
+  try {
+    return await verifyPassportJwt(token, jwks, { expectedIssuer, expectedAudience, expectedNonce, nowSec });
+  } catch (err) {
+    if (cachedWasPresent && (err?.message === "no-matching-key" || err?.message === "bad-signature")) {
+      const fresh = await fetchJwks(jwksUri, { fetcher, now: nowMs, forceRefresh: true });
+      return verifyPassportJwt(token, fresh, { expectedIssuer, expectedAudience, expectedNonce, nowSec });
+    }
+    throw err;
+  }
+}
+
 export function jsonResponse(body, status = 200, extraHeaders = {}) {
   return new Response(JSON.stringify(body) + "\n", {
     status,
     headers: {
       "content-type": "application/json; charset=utf-8",
       "cache-control": "private, no-store",
+      vary: "Cookie",
+      "x-content-type-options": "nosniff",
+      "x-frame-options": "DENY",
       "x-robots-tag": "noindex",
       ...extraHeaders,
     },

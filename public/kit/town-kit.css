@@ -83,6 +83,29 @@
   text-underline-offset: 2px;
 }
 
+.ou .tp-stack { display: grid; gap: 16px; margin-top: 16px; }
+.ou .tp-form { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.ou .tp-form input {
+  flex: 1 1 180px;
+  min-height: 40px;
+  padding: 8px 12px;
+  border: 1px solid var(--ou-line, #d8d1c2);
+  border-radius: 10px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+.ou .tp-pre {
+  margin: 0;
+  padding: 12px;
+  border-radius: 10px;
+  border: 1px solid var(--ou-line, #d8d1c2);
+  overflow-x: auto;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.ou .tp-meta { font-size: 13px; opacity: 0.78; margin: 0; }
+
 @media (prefers-color-scheme: dark) {
   .town-passport,
   .town-presence {

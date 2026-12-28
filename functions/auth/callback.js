@@ -7,14 +7,14 @@ import {
   TX_COOKIE,
   allowedFromEnv,
   b64uDecode,
-  fetchJwks,
+  discoverIssuer,
   formatCookie,
   jsonResponse,
   parseCookies,
   safeIssuer,
   safeReturnTo,
   timingSafeEqual,
-  verifyPassportJwt,
+  verifyWithJwksRefresh,
 } from "../_lib/town-auth.js";
 
 const dec = new TextDecoder();
@@ -52,7 +52,7 @@ export async function onRequestGet({ request, env }, { fetcher = fetch, nowSec =
   }
 
   const issuer = safeIssuer(tx?.issuer, allowedFromEnv(env));
-  if (!issuer || !tx?.verifier || !tx?.tokenEndpoint || !tx?.jwksUri) {
+  if (!issuer || !tx?.verifier) {
     return jsonResponse({ ok: false, reason: "bad-transaction" }, 400, { "set-cookie": clearHeader });
   }
   if (typeof tx.exp !== "number" || nowSec > tx.exp) {
@@ -62,15 +62,12 @@ export async function onRequestGet({ request, env }, { fetcher = fetch, nowSec =
     return jsonResponse({ ok: false, reason: "state-mismatch" }, 400, { "set-cookie": clearHeader });
   }
 
-  let tokenUrl, jwksUrl;
-  try {
-    tokenUrl = new URL(tx.tokenEndpoint);
-    jwksUrl = new URL(tx.jwksUri);
-  } catch {
-    return jsonResponse({ ok: false, reason: "bad-transaction" }, 400, { "set-cookie": clearHeader });
-  }
+  /* Always re-discover token/JWKS endpoints from the verified issuer origin rather than trusting cookie URLs. */
+  const meta = await discoverIssuer(issuer, { fetcher });
+  const tokenUrl = new URL(meta.tokenEndpoint);
+  const jwksUrl = new URL(meta.jwksUri);
   if (tokenUrl.origin !== issuer || jwksUrl.origin !== issuer) {
-    return jsonResponse({ ok: false, reason: "bad-transaction" }, 400, { "set-cookie": clearHeader });
+    return jsonResponse({ ok: false, reason: "bad-issuer-metadata" }, 502, { "set-cookie": clearHeader });
   }
 
   const siteOrigin = url.origin;
@@ -115,10 +112,11 @@ export async function onRequestGet({ request, env }, { fetcher = fetch, nowSec =
 
   let passport;
   try {
-    const jwks = await fetchJwks(jwksUrl.href, { fetcher, now: nowSec * 1000 });
-    passport = await verifyPassportJwt(jwt, jwks, {
+    passport = await verifyWithJwksRefresh(jwt, jwksUrl.href, {
       expectedIssuer: issuer,
       expectedAudience: siteOrigin,
+      expectedNonce: typeof tx.nonce === "string" ? tx.nonce : undefined,
+      fetcher,
       nowSec,
     });
   } catch (err) {
