@@ -74,6 +74,29 @@
     </form>
     <p id="on" class="small" hidden></p>
     <button type="button" id="add" class="link">add your socials</button>
+    <details id="github" class="bio" hidden>
+      <summary id="gh-title">link a GitHub profile</summary>
+      <form id="gh-form" class="stack" novalidate>
+        <label for="gh-name">your GitHub username</label>
+        <input id="gh-name" type="text" placeholder="@name or profile URL" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="100" aria-describedby="gh-status">
+        <div class="stack" id="gh-step" hidden>
+          <p class="small">Put this link on its own line in your <a href="https://github.com/settings/profile" target="_blank" rel="noopener noreferrer">GitHub bio</a> and save it there.</p>
+          <div class="bio-link"><code id="gh-url"></code><button class="plain" id="gh-copy" type="button">copy link</button></div>
+          <p class="small">Your bio is public. Checking asks GitHub for this username. Your browser checks the link without sending GitHub your badge ID.</p>
+          <button class="plain" type="submit" id="gh-check">check my bio</button>
+        </div>
+        <div class="stack" id="gh-ready" hidden>
+          <p id="gh-result"></p>
+          <p class="small">Sharing posts a signed note on the public board. The profile leaves your desk when you leave. The note stays public.</p>
+          <button class="main" type="button" id="gh-show">show on this visit</button>
+        </div>
+      </form>
+      <div class="stack" id="gh-active" hidden>
+        <p class="small">Hiding sends a desk update without your GitHub name. Earlier notes stay public. You can remove the link from your bio too.</p>
+        <button class="plain" type="button" id="gh-hide">hide from my desk</button>
+      </div>
+      <p id="gh-status" class="told" role="status"></p>
+    </details>
     <p id="far" class="small" hidden>when you leave, you can save your badge in a private picture.</p>
   </section>
 
@@ -143,7 +166,7 @@
     </details>
   </section>
 
-  <p id="notice" class="notice">your name and your job show up on a public video and a public board. so does where else you are, once you've posted from there.</p>
+  <p id="notice" class="notice">your name and your job show up on a public video and a public board. the profiles you choose to share go on the board too.</p>
 
   <div id="moves" class="moves" role="group" aria-label="your desk" hidden>
     <button type="button" id="leave" class="plain">leave</button>

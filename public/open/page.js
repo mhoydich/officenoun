@@ -40,7 +40,8 @@ function kept() {
   try {
     const m = JSON.parse(sessionStorage.getItem(KEEP)), jobs = [...JOBS, FALLBACK];
     if (!m || !m.name || Q.checkIn(m.name).name !== m.name || !jobs.includes(m.job) || !(Date.now() - m.moved < Q.GONE)) return null;
-    return { name: m.name, job: m.job, done: !!m.done, moved: m.moved, badge: m.badge, finished: (m.finished || []).filter((j) => jobs.includes(j)) };
+    const github = m.badge && m.github && B.githubName?.(m.github) === m.github && !Q.rude(m.github) ? m.github : "";
+    return { name: m.name, job: m.job, done: !!m.done, moved: m.moved, badge: m.badge, github, finished: (m.finished || []).filter((j) => jobs.includes(j)) };
   } catch { return null; }
 }
 
@@ -67,6 +68,7 @@ function go(next, focus) {
   $("notice").hidden = next === "careful" || next === "left";
   $("ask-q").textContent = next === "finished" ? "what's next?" : "what are you working on?";
   hi();
+  showProfile?.(profileVisit());
   if (seated) { desk(); posting(); }
   nudge(); look();
   if (focus) $(focus).focus({ preventScroll: true });
@@ -226,14 +228,39 @@ $("before").addEventListener("click", async () => {
   } catch (e) { if (e?.name !== "NotAllowedError") $("told").textContent = "that didn't work just now. type your name instead."; }
 });
 
-/* ask next door whether a post is really theirs. each one's only asked about once a visit, unless nobody answered */
+/* The GitHub link is a choice for this tab's visit. Never attach it to the saved badge. */
+let showProfile = null, githubLinks = null;
+function profileVisit() {
+  return (at === "in" || at === "finished") && self?.keys?.privateKey && me?.badge === self.address ? me : null;
+}
+if ($("github") && B.githubName) import("./github.js").then(({ setupProfile, profileLinks }) => {
+  const redraw = () => { drawn = ""; look(); };
+  githubLinks = profileLinks(redraw);
+  showProfile = setupProfile({
+    check: githubLinks.check,
+    publish(visit, name) {
+      if (!visit || visit !== profileVisit()) return;
+      visit.github = name;
+      visit.moved = Date.now();
+      keep();
+      tell(visit.done ? "done" : "in", visit.name, visit.job);
+    },
+  });
+  showProfile(profileVisit());
+  redraw();
+}).catch(() => { /* an optional link must never block a desk */ });
+
+/* Only X and Bluesky posts use the shared public checker. */
 const answers = new Map();
 async function looked({ on, who, id }, badge) {
   const q = new URLSearchParams({ on, who, id, badge }).toString();
-  if (!answers.has(q)) answers.set(q, ask(`${Q.check(location.hostname)}?${q}`, {}, true).catch(() => ({ ok: false, why: "busy" })));
+  if (!answers.has(q)) {
+    if (answers.size >= 256) answers.delete(answers.keys().next().value);
+    answers.set(q, ask(`${Q.check(location.hostname)}?${q}`, {}, true).catch(() => ({ ok: false, why: "busy" })));
+  }
   const j = await answers.get(q);
-  if (!j.ok) answers.delete(q);
-  return j;
+  if (!j?.ok) answers.delete(q);
+  return j ?? { ok: false, why: "busy" };
 }
 
 /* ---- where else they are ---- */
@@ -283,7 +310,7 @@ async function ask(url, options, anything) {
   const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 9000);
   try {
     const r = await fetch(url, { ...options, signal: stop.signal, credentials: "omit" }), j = await r.json();
-    if (!anything && (!r.ok || j.ok === false)) throw new Error("no");
+    if (!r.ok || (!anything && j.ok === false)) throw new Error("no");
     return j;
   } finally { clearTimeout(timer); }
 }
@@ -303,7 +330,12 @@ function tell(act, name, what, forgetting = false) {
   const note = Q.note(act, name, what), copy = { ...note, id: `mine-${Date.now()}-${mine.length}`, at: new Date().toISOString() };
   if (self?.address && self.name === name) {
     copy.from.address = self.address; copy.keys = self.keys;
-    if (act !== "out") copy.body = [note.body, ...self.on.filter((o) => o.id).slice(0, 2).map(B.claim)].join("\n");
+    if (act !== "out") {
+      const links = self.on.filter(o => o.id).slice(0, 2);
+      if (me?.github && me.badge === self.address) links.push({ on: "github", who: me.github, id: "bio" });
+      copy.body = [note.body, ...links.map(B.claim)].join("\n");
+    }
+    if (B.deskUpdate) copy.body = B.deskUpdate(copy.body);
     badges.set(copy.id, self.address);
   }
   mine.push(copy);
@@ -333,7 +365,7 @@ function nudge() {
   box.dataset.why = why;
   if (!why) return;
   const off = Q.timeOf(me.moved + Q.GONE);
-  $("room-says").textContent = why === "owed" ? "the board didn't answer, so nobody else can see you yet. your desk here still works."
+  $("room-says").textContent = why === "owed" ? "the board didn’t confirm your update. others may still see your previous desk and links. try again."
     : why === "gone" ? "it's been forty minutes, so your lamp's off on the board."
     : `still here? your lamp on the board goes off at ${off}.`;
   $("again").textContent = why === "owed" ? "try the board again" : "i'm still here";
@@ -386,7 +418,8 @@ function look() {
   $("from").hidden = !sent || !!me;
   if (sent) put("from", `${sent.name}'s at desk ${sent.seat}, and there's room.`);
   /* the page with your desk on it, or the first one */
-  const page = Math.floor(((my?.seat ?? 1) - 1) / 8), line = Q.boardLine(list), now = JSON.stringify([page, list]);
+  const page = Math.floor(((my?.seat ?? 1) - 1) / 8), line = Q.boardLine(list);
+  const now = JSON.stringify([page, list]);
   if (now === drawn) return;
   drawn = now;
   Scene.board($("board"), list, page);
@@ -403,10 +436,13 @@ function look() {
   /* people who've posted from somewhere, once we've seen the post */
   const entry = (p, c) => {
     const li = document.createElement("li");
-    li.append(`find ${p.name} on ${c.on}: `, Object.assign(document.createElement("a"), { href: B.page(c), textContent: c.who, target: "_blank", rel: "nofollow ugc noopener" }));
+    li.append(`find ${p.name} on ${c.on}: `, Object.assign(document.createElement("a"), { href: B.page(c), textContent: c.who, target: "_blank", rel: "nofollow ugc noopener noreferrer" }));
     return li;
   };
-  Promise.all(list.flatMap((p) => (p.on ?? []).filter((c) => !Q.rude(c.who)).map(async (c) => ((await looked(c, p.badge)).ok ? entry(p, c) : null)))).then((all) => {
+  Promise.all(list.flatMap((p) => (p.on ?? []).filter((c) => !Q.rude(c.who)).map(async (c) => {
+    if (c.on === "github") return githubLinks?.line(p, c, entry);
+    return (await looked(c, p.badge)).ok ? entry(p, c) : null;
+  }))).then((all) => {
     if (now !== drawn) return;
     $("folk").replaceChildren(...all.filter(Boolean));
     $("folk").hidden = !$("folk").children.length;
@@ -469,7 +505,8 @@ async function sit(name) {
   busy = false;
   $("badge-change").hidden = true;
   suggestion = "";
-  me = { name, job, badge: self?.address || "", done: false, finished: me?.finished ?? [], moved: Date.now() };
+  const github = self?.address && self.address === me?.badge ? me.github : "";
+  me = { name, job, badge: self?.address || "", github, done: false, finished: me?.finished ?? [], moved: Date.now() };
   keep();
   tell("in", name, job);
   go("in", "done");

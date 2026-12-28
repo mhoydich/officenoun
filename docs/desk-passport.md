@@ -18,6 +18,10 @@ Start at [the visitor desk](https://officenoun.xyz/kit/passport/) or go straight
 
 The normal desk picture is created separately, without the badge key. Existing office passkeys can still be read. New passkey enrollment is disabled. The office cannot recover a lost phrase or a badge after the last copy is removed.
 
+## Link a GitHub profile
+
+After sitting with a badge, choose **link a GitHub profile**. Checking a public bio and posting the result to the board are separate choices. The link is for this visit. Earlier board notes stay public after hiding or leaving. See [the steps and operator settings](./town-passport.md#show-a-github-profile-on-one-visit).
+
 ## Presence and accounts
 
 **Look in** joins the Office Noun floor on PointCast with a random Noun and a temporary session ID. Hiding the page disconnects the socket. Closing the panel or leaving stops reconnection. A disconnected room never falls back to a town-wide headcount. The desk and Passport are excluded from the site’s automatic dock and visit counter. The office itself still reads its public board.

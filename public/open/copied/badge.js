@@ -47,6 +47,10 @@ export async function make(seed = crypto.getRandomValues(new Uint8Array(32))) {
   const { x } = await crypto.subtle.exportKey("jwk", await crypto.subtle.importKey("pkcs8", der, ed, true, ["sign"]));
   return { keys: { privateKey: await crypto.subtle.importKey("pkcs8", der, ed, false, ["sign"]) }, address: address(un64(x)), seed };
 }
+/* A fresh move can say the same thing twice in one minute, e.g. sit, share, hide.
+   Make it distinct before signing. A retry keeps the original move. */
+export const deskUpdate = body => body + "\nmove " + b64(crypto.getRandomValues(new Uint8Array(9)));
+
 /* the note's body, with one more line on the end */
 export async function sign(keys, room, name, said, now) {
   const minute = Math.floor(now / 60000).toString(36), s = await crypto.subtle.sign("Ed25519", keys.privateKey, whole(room, name, said, minute));
@@ -80,8 +84,23 @@ export async function proofs(messages, room) {
 /* ---- somewhere else you are, and the post that says so ---- */
 export const PLACES = ["x", "bluesky"]; /* the two where anybody can look a post up without a key */
 const CLAIM = /^i'm ([\w.:-]{1,80}) on (x|bluesky), post (\w{5,30})$/;
-export const claim = (c) => `i'm ${c.who} on ${c.on}, post ${c.id}`;
-export const claims = (body) => String(body ?? "").split("\n").slice(1, 4).map((l) => CLAIM.exec(l.trim())).filter(Boolean).map(([, who, on, id]) => ({ on, who, id }));
+/* A GitHub profile belongs to this visit only. It never goes into a saved badge. */
+export function githubName(raw) {
+  if (typeof raw !== "string") return "";
+  const name = raw.trim().replace(/^(?:(?:https:\/\/)?(?:www\.)?github\.com\/|@)/i, "").replace(/\/$/, "");
+  return /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?$/.test(name) && !name.includes("--") ? name.toLowerCase() : "";
+}
+export const claim = c => c.on === "github" ? `i'm ${c.who} on github, public bio` : `i'm ${c.who} on ${c.on}, post ${c.id}`;
+export function claims(body) {
+  const out = [];
+  for (const l of String(body ?? "").split("\n").slice(1, 4)) {
+    const line = l.trim(), hit = CLAIM.exec(line);
+    if (hit) out.push({ on: hit[2], who: hit[1], id: hit[3] });
+    const gh = /^i'm ([a-z0-9-]{1,39}) on github, public bio$/.exec(line);
+    if (gh && githubName(gh[1]) === gh[1]) out.push({ on: "github", who: gh[1], id: "bio" });
+  }
+  return out;
+}
 
 /* the link somebody pastes, as { on, who, id }, or null */
 export function post(link) {
@@ -91,4 +110,5 @@ export function post(link) {
   hit = /^(?:https?:\/\/)?bsky\.app\/profile\/([\w.:-]{3,80})\/post\/(\w{8,20})(?:[/?#]|$)/i.exec(s);
   return hit ? { on: "bluesky", who: hit[1], id: hit[2] } : null;
 }
-export const page = (c) => (c.on === "x" ? `https://x.com/${c.who}` : `https://bsky.app/profile/${c.who}`);
+export const page = c => c.on === "github" ? `https://github.com/${githubName(c.who)}` :
+  c.on === "x" ? `https://x.com/${c.who}` : `https://bsky.app/profile/${c.who}`;
