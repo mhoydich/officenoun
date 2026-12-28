@@ -1,6 +1,12 @@
 /* tap a badge and it turns over. */
-(function () {
-  if (document.documentElement.classList.contains("early")) return;
+(function startBadges() {
+  const d = document.documentElement;
+  if (d.classList.contains("early")) {
+    const left = Number(d.dataset.opens) - Date.now();
+    if (!Number.isFinite(left)) return;
+    if (left > 0) return setTimeout(startBadges, Math.min(left, 86400000));
+    d.classList.remove("early");
+  }
   const flip = (badge, over) => {
     badge.classList.toggle("turned", over);
     badge.querySelector(".turn").setAttribute("aria-expanded", String(over));

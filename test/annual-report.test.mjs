@@ -27,6 +27,14 @@ test("every page has an address, a picture, its words, and the two things to do"
   assert.ok(sheets({ pages: data.pages.map((p) => ({ ...p, title: "<b>&" })) }, colors).includes("&lt;b&gt;&amp;"));
 });
 
+test("the date on the report follows the figures, independent of release day", () => {
+  const render = (measured) => fill(page, { ...data, measured }, colors, OUT_ON);
+  assert.ok(render("2026-12-23 19:32 PT").includes('<time datetime="2026-12-23">counted dec 23</time>'));
+  assert.ok(render("2026-12-29 23:59 PT").includes("counted dec 29"));
+  assert.ok(!render(undefined).includes("<time "));
+  assert.throws(() => render("2026-02-30 14:00 PT"), /bad annual report date/);
+});
+
 test("at the printer's until december 30", () => {
   const before = fill(page, data, colors, OUT_ON - 1), after = fill(page, data, colors, OUT_ON);
   assert.equal(OUT_ON, Date.parse("2026-12-30T08:00:00Z"));
