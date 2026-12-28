@@ -1,0 +1,37 @@
+@font-face{font-family:Jost;font-weight:500;src:url(/lights/jost-latin-500-normal.woff2) format("woff2");font-display:swap}@font-face{font-family:Jost;font-weight:700;src:url(/lights/jost-latin-700-normal.woff2) format("woff2");font-display:swap}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}[hidden]{display:none!important}
+body{margin:0;background:#0b1533;color:#ffeecb;font:500 18px/1.5 Jost,Futura,"Avenir Next",system-ui,sans-serif}
+a{color:inherit;text-underline-offset:4px}:focus-visible{outline:3px solid #ffb81f;outline-offset:3px}
+header{display:flex;justify-content:space-between;gap:16px;padding:4px 24px;font-weight:700}header a{padding:12px 0;text-decoration:none}header a:hover{text-decoration:underline}
+main{width:min(100% - 48px,1180px);margin-inline:auto;padding-bottom:40px}
+h1{font-size:62px;line-height:1.02;letter-spacing:-.035em;margin:14px 0 30px;max-width:13em;text-wrap:balance}h2{font-size:25px;line-height:1.15;letter-spacing:-.015em;margin:0 0 10px}
+
+/* the horse on the left stays put while you choose things on the right */
+.yard{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,460px);gap:44px;align-items:start}
+.stage{position:sticky;top:18px}
+#view{display:block;width:100%;aspect-ratio:1/1;object-fit:cover;background:#5cad64}
+.plate{position:relative;margin:0;padding:16px 44px 18px;text-align:center;background:#e0a83c;border:5px solid #b57d1f;color:#3b2214;line-height:1.2;overflow-wrap:anywhere}
+.plate b{display:block;font-size:34px;letter-spacing:-.02em}.plate span{font-weight:700}.plate::before,.plate::after{content:"";position:absolute;top:calc(50% - 6px);width:12px;height:12px;border-radius:50%;background:#8a5a14}.plate::before{left:14px}.plate::after{right:14px}
+.knobs{display:flex;gap:10px;margin:14px 0 0}
+
+button{min-height:48px;padding:8px 18px;border:2px solid #8fb4ff;border-radius:0;background:none;color:inherit;font:inherit;font-weight:700;cursor:pointer}button:hover{border-color:#ffeecb}button[aria-pressed=true]{background:#ffb81f;border-color:#ffb81f;color:#13204d}
+.row{margin:0 0 26px;padding:0;border:0;min-width:0}.row label,legend{display:block;padding:0;margin:0 0 8px;font-size:21px;font-weight:700}legend span{font-weight:500;color:#c4d2f7}
+.pair{display:flex;gap:10px}.pair input{flex:1;min-width:0}
+input:not([type=radio]){width:100%;min-height:52px;padding:8px 14px;border:0;border-radius:0;background:#fbf8f0;color:#13204d;font:inherit;font-size:21px;font-weight:700}input::placeholder{color:#7b8093;font-weight:500;opacity:1}
+.coats{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:8px}.coats label,.riders label{position:relative;display:block;margin:0;cursor:pointer}
+.coats i{display:block;aspect-ratio:1/1;border:3px solid #0b1533;box-shadow:0 0 0 2px #26366f}.riders i{display:block;width:100%;aspect-ratio:1/1;background-image:url(../nouns.png);background-size:1600% 400%;image-rendering:pixelated;background-color:#13204d}
+input[type=radio]{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}input[type=radio]:checked+i{box-shadow:0 0 0 4px #ffb81f}input[type=radio]:focus-visible+i{outline:3px solid #ffeecb;outline-offset:5px}
+.riders{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px}.riders i{border:0}
+.go{width:100%;min-height:62px;background:#ffb81f;border-color:#ffb81f;color:#13204d;font-size:23px}.go:hover{background:#ffeecb;border-color:#ffeecb}.go[aria-disabled=true]{opacity:.6;cursor:default}
+.said{margin:12px 0 0;color:#c4d2f7}.said.big{color:#ffeecb;font-size:21px;line-height:1.35}
+.after{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 0}.after a{display:inline-flex;align-items:center;min-height:48px;padding:8px 18px;background:#ffeecb;color:#13204d;font-weight:700;text-decoration:none}
+
+.how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:34px;margin-top:76px;padding-top:30px;border-top:4px solid #ffeecb}.how p{margin:0 0 12px}
+.been{margin-top:60px}.been h2{font-size:36px}#guests{list-style:none;margin:0 0 18px;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:18px}
+#guests canvas{display:block;width:100%;height:auto;image-rendering:pixelated;background:#5cad64}#guests b{display:block;padding:9px 12px 0;line-height:1.2;overflow-wrap:anywhere}#guests span{display:block;padding:0 12px 10px;font-size:16px;overflow-wrap:anywhere}
+.been p a{display:inline-block;padding:10px 0}footer{margin-top:44px;color:#c4d2f7;font-size:16px}
+
+@media(max-width:900px){main{width:calc(100% - 36px)}header{padding-inline:18px}h1{font-size:40px;margin:8px 0 18px}.yard{grid-template-columns:minmax(0,1fr);gap:24px}
+.stage{position:sticky;top:0;z-index:2;margin-inline:-18px;background:#0b1533;padding-bottom:10px}#view{aspect-ratio:16/10}.plate{margin-inline:0;padding:8px 40px 10px;border-width:4px}.plate b{font-size:25px}.plate span{font-size:16px}.knobs{padding-inline:18px;margin-top:10px}.knobs button{flex:1;min-height:44px}
+.riders{grid-template-columns:repeat(6,minmax(0,1fr))}.coats{grid-template-columns:repeat(7,minmax(0,1fr))}.how{grid-template-columns:minmax(0,1fr);gap:18px;margin-top:48px}#guests{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-height:560px) and (max-width:900px){.stage{position:static}}

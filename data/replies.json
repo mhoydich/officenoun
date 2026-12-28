@@ -2,6 +2,75 @@
  "paused": false,
  "items": [
   {
+   "id": "walls-1227",
+   "to": "2137343888780357664",
+   "who": "tornado_ilus",
+   "text": "you build walls, and we've spent all week hanging things on them. it never crossed our minds to hang one.\n\nthis one's vermeer's. he did every brick himself.",
+   "picture": "https://officenoun.xyz/punched/walls-wall.jpg",
+   "alt": "Johannes Vermeer's The Little Street, about 1658, from the Rijksmuseum, in a frame on a cream wall: old brick houses in Delft, with two women at work in the doorways and two children playing on the ground. A whole Noun stands next to it. Its head is a brick wall.",
+   "leave_out": [
+    "1478310262725828608"
+   ],
+   "not_before": "2026-12-28T00:57:00Z"
+  },
+  {
+   "id": "walls-1227-2",
+   "after": "walls-1227",
+   "who": "tornado_ilus",
+   "text": "we've been round all sixteen of yours this afternoon. we'd like to sit in the plastic chair.\n\nand we've started a wall of our own. this is brick one. it's about 4,100 years old, so we're ahead.",
+   "picture": "https://officenoun.xyz/punched/brick-one.jpg",
+   "alt": "A square clay brick with a block of cuneiform writing stamped in the middle, from Nippur in what's now Iraq, about 2100 BC, from the Metropolitan Museum of Art. It's in a frame on a cream wall. A whole Noun stands next to it. Its head is a traffic cone.",
+   "leave_out": [
+    "1405229965793280002",
+    "1478310262725828608"
+   ]
+  },
+  {
+   "id": "walls-1227-links",
+   "after": "walls-1227-2",
+   "who": "tornado_ilus",
+   "text": "other walls, if you're passing\n\nwhat we've hung so far: officenoun.xyz/wall\non tv, all day: officenoun.xyz/live/walls\nthe people who made it: officenoun.xyz/by\na street of cats: officenoun.xyz/dream-street\nour town: elsegundo.xyz/here\nten small rooms: pointcast.xyz/ten-doors",
+   "picture": "https://officenoun.xyz/live/walls/card.jpg",
+   "alt": "Rows of small framed pictures on a corridor wall at night, and an owl in a tie saying one at a time, please.",
+   "leave_out": [
+    "1405229965793280002",
+    "1478310262725828608"
+   ],
+   "allow_link": true
+  },
+  {
+   "id": "ribbon-1227",
+   "to": "2137344390230327364",
+   "who": "ts41660730",
+   "text": "はい、2着です！\nおめでとうございます。\n\nアメリカの2着のリボンは赤なので、赤にしました。\n厩舎の名札の横にも掛けてあります。",
+   "picture": "https://officenoun.xyz/punched/godzilla-ribbon.jpg",
+   "alt": "A big red and white ribbon hanging on a blue stable door. In the middle there's a midnight blue horse with a whole Noun on its back, a snowy mountain, and its name, 東京ゴジラ. The white tail says 2着, second place, 2026.12.27.",
+   "not_before": "2026-12-28T00:57:00Z"
+  },
+  {
+   "id": "ribbon-1227-2",
+   "after": "ribbon-1227",
+   "who": "ts41660730",
+   "text": "次は1月3日の午後3時2分です。\n日本では4日、月曜の朝8時2分になります。\n\n今度は「うなぎ」という馬も出ます。\n1分で終わるので、コーヒーが冷める前に見られます。",
+   "picture": "https://officenoun.xyz/punched/unagi-godzilla.jpg",
+   "alt": "Two pixel horses standing on the grass at sunset with palm trees behind them. The midnight blue one has a snowy mountain Noun on its back and its brass plate says 東京ゴジラ, tomoya. The cream one has a salmon nigiri Noun on its back and its plate says うなぎ, pixelsushirobot. Under them it says: Monday, January 4, 8:02 in the morning.",
+   "leave_out": [
+    "1252780051117961216"
+   ]
+  },
+  {
+   "id": "ribbon-1227-links",
+   "after": "ribbon-1227-2",
+   "who": "ts41660730",
+   "text": "コーヒーのおともに\n\nレース新聞 officenoun.xyz/track/bulletin\n全馬の成績 officenoun.xyz/track/book\n馬を連れてくる officenoun.xyz/track/bring\n猫のいる通り officenoun.xyz/dream-street\nうちの町 elsegundo.xyz/here",
+   "picture": "https://officenoun.xyz/track/bring/card.jpg",
+   "alt": "Four pixel horses standing on the grass at sunset, each with a whole Noun on its back and a brass name plate: thousand oaks sun, 東京ゴジラ, unagi, and one that says yours.",
+   "leave_out": [
+    "1252780051117961216"
+   ],
+   "allow_link": true
+  },
+  {
    "id": "chess-1227-3",
    "to": "2137338624186417488",
    "who": "kmhoydich",

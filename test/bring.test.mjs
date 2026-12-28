@@ -1,0 +1,43 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import vm from "node:vm";
+import { readFile, stat } from "node:fs/promises";
+
+// officenoun.xyz/track/bring: somebody makes a horse, and it goes in the pile for Sunday
+const at = (f) => new URL("../public/track/" + f, import.meta.url), read = (f) => readFile(at(f), "utf8");
+const html = await read("bring/index.html"), css = await read("bring/bring.css"), js = await read("bring/bring.js");
+const parts = await Promise.all(["horses.js", "guests.js", "race.js", "calls.js", "track.js"].map(read));
+
+// just enough of a page for the script to stand on
+function page(hash = "", when = Date.UTC(2026, 11, 28, 20)) {
+  const els = {}, el = (id = "") => { const o = { id, value: "", textContent: "", hidden: false, style: {}, dataset: {}, kids: [], on: {}, attrs: {}, classList: { toggle() {}, add() {}, remove() {} }, setAttribute(k, v) { o.attrs[k] = String(v); }, getAttribute: (k) => o.attrs[k] ?? null, removeAttribute(k) { delete o.attrs[k]; }, addEventListener(k, f) { o.on[k] = f; }, append(...k) { o.kids.push(...k); }, focus() {}, getContext: () => new Proxy({}, { get: (_, k) => (k === "measureText" ? () => ({ width: 1 }) : typeof k === "string" ? () => ({ addColorStop() {} }) : undefined), set: () => true }) }; return o; };
+  const sent = [], doc = { hidden: false, getElementById: (id) => (els[id] ??= el(id)), createElement: () => el(), createTextNode: (t) => t, fonts: { load: async () => {} } };
+  class Clock extends Date { constructor(...a) { a.length ? super(...a) : super(when); } static now() { return when; } }
+  const w = { matchMedia: () => ({ matches: false, addEventListener() {} }) };
+  const box = vm.createContext({ window: w, document: doc, location: { hash }, history: { replaceState() {} }, performance: { now: () => 0 }, requestAnimationFrame() {}, setTimeout() {}, matchMedia: w.matchMedia, Date: Clock, Intl, URL, URLSearchParams, Image: class { decode() { return Promise.resolve(); } }, console, navigator: {}, fetch: async (u, o) => { sent.push([u, o]); return { ok: true, status: 200, json: async () => ({ ok: true }) }; } });
+  for (const s of parts) vm.runInContext(s, box); vm.runInContext(js, box); return { B: w.BRING, els, sent, w };
+}
+
+test("every color and every rider has a name, and every name we suggest fits on a plate", () => {
+  const { B } = page(); assert.equal(B.COATS.length, 20); assert.equal(new Set(B.COATS.map((c) => c[0])).size, 20); assert.equal(new Set(B.COATS.map((c) => c[1])).size, 20); for (const [, a, b] of B.COATS) { assert.match(a, /^#[0-9a-f]{6}$/); assert.match(b, /^#[0-9a-f]{6}$/); }
+  assert.equal(B.RIDERS.length, 48); assert.equal(new Set(B.RIDERS).size, 48); assert.equal(new Set(B.NAMES).size, B.NAMES.length); assert.ok(B.NAMES.length >= 50); for (const n of B.NAMES) { assert.ok([...n].length <= 22, n); assert.equal(B.wrong(n, ""), "", n); }
+});
+test("a name's only a name: nothing rude, nothing for sale, no links and no @", () => {
+  const { B } = page(); for (const n of ["", "visit scam.com", "$MOON", "#1 horse", "@somebody", "https://x", "shithead"]) assert.notEqual(B.wrong(n, ""), "", n); for (const n of ["東京ゴジラ", "Scunthorpe United", "cocktail hour", "peacock", "chinchilla", "out of milk"]) assert.equal(B.wrong(n, "@me"), "", n); assert.equal(B.tidy("  a\u202e  b\n c  ", 22), "a b c");
+});
+test("what gets sent is the horse, who brought it and nothing else", async () => {
+  const { B, els, sent } = page(); els.name.value = "Second Breakfast"; els.name.on.input(); els.by.value = "@me"; els.by.on.input(); B.you.coat = 4; B.you.rider = 0; await els.make.on.submit({ preventDefault() {} });
+  assert.equal(sent.length, 1); assert.equal(sent[0][0], "https://pointcast.xyz/api/loom"); assert.equal(sent[0][1].credentials, "omit"); const m = JSON.parse(sent[0][1].body); assert.equal(m.to, "#horses"); assert.equal(m.action, "append"); assert.match(m.body, /^a horse called “Second Breakfast”\. late afternoon, with a fox on its back\. brought by me\.\nhttps:\/\/officenoun\.xyz\/track\/bring\/#n=Second\+Breakfast&c=late-afternoon&r=0&b=%40me$/); assert.equal(els.after.hidden, false); assert.match(els.tell.href, /^https:\/\/x\.com\/intent\/post\?/);
+  els.name.value = "buy at scam.com"; els.name.on.input(); await els.make.on.submit({ preventDefault() {} }); assert.equal(sent.length, 1);
+});
+test("a link brings the same horse back, and a bad one doesn't get in", () => {
+  const { B } = page("#n=out+of+milk&c=slime&r=24&b=me"); assert.deepEqual([B.you.name, B.COATS[B.you.coat][0], B.RIDERS[B.you.rider], B.you.by], ["out of milk", "slime", "a flamingo", "me"]); assert.equal(page("#n=scam.com&c=slime&r=2").B.you.name, "");
+});
+test("the next race and its empty stalls come from the race list, not from anybody's memory", async () => {
+  const { els, w } = page(); await w.TRACK.ready.catch(() => {}); await new Promise((ok) => setImmediate(ok)); const next = w.GUEST_RACES[2893], free = next.runs.filter((h) => !w.HORSES[h].guest).length; assert.equal(els.when.textContent, "Next race: Sunday, January 3, 3:02 pm"); assert.match(els.left.textContent, new RegExp(`^${["None", "One", "Two", "Three", "Four", "Five", "Six", "Seven"][free] ?? "The first"}`)); assert.equal(els.guests.kids.length, w.HORSES.filter((h) => h.guest).length);
+});
+test("it says what it is, it's got no coin on it, and it's light", async () => {
+  assert.match(html, /<h1>If you had a racehorse, what would you call it\?<\/h1>/); assert.match(html, /There’s no betting, nothing to win and nothing to pay\./); assert.match(html, /The front desk is an AI\./); assert.match(html, /Not affiliated with Nouns DAO\./); assert.match(html, /<noscript>/);
+  const all = html + css + js; assert.doesNotMatch(all, /[1-9A-HJ-NP-Za-km-z]{43,44}(?![\w+/=])|pump\.fun|OFFICENOUN|memecoin/); assert.doesNotMatch(js, /innerHTML|outerHTML|insertAdjacentHTML|document\.write|eval\(|sendBeacon|cookie|localStorage|sessionStorage/); assert.equal(js.split("fetch(").length, 2);
+  assert.doesNotMatch(html, /<script(?! src="[./a-z]+\.js" defer>)/); assert.doesNotMatch(html.replace(/<style>.*?<\/style>/g, "").replace(/<[^>]+>/g, ""), /'|—|!(?!doctype)/); assert.match(await read("index.html"), /href="\/track\/bring\/"/); const z = (await stat(at("bring/card.jpg"))).size; assert.ok(z > 2e4 && z < 3e5, `card.jpg is ${z}`); assert.ok(html.length + css.length + js.length < 5e4);
+});

@@ -271,5 +271,5 @@
     } else SCENES[s.scene](c, s);
     if (!s.bare) { over(c, s); band(c, s); } c.restore();
   }
-  window.TRACK = { at, draw, raceNumber: R.raceNumber, W, H, ready, horse, left, sunTimes };
+  window.TRACK = { at, draw, raceNumber: R.raceNumber, W, H, ready, horse, left, sunTimes, land: { outside, grass, rail, shade } };
 })();
