@@ -64,7 +64,7 @@ export function page(p, before, after, film) {
     <p class="by">${p.did ? p.did + " " : ""}by ${credit(p)}${p.for ? `, for <a href="${esc(p.for[1])}">${esc(p.for[0])}</a>` : ""}</p>
     <p class="owl">${esc(p.line)} ${esc(p.know)}</p>
     <p class="do">${p.play ? `<a class="b" id="toy" href="${film}/real/${p.slug}/"${p.tall ? " data-tall" : ""}${p.size ? ` data-size="${p.size}"` : ""}>${esc(p.play[0])}</a>` : ""}<a class="b" href="${esc(post)}">Post it</a><a class="b" href="${clip}?save">Save the film</a></p>
-    <p class="next">${came} ${p.off ? "" : p.soon ? `It's new, so it isn't in <a href="${film}/">the long film</a> yet.` : `<span id="next">The owl walks past it every 48 minutes on <a href="${film}/">the long film</a>.</span>`}</p>
+    <p class="next">${came} ${p.off ? "" : p.soon ? `It's new, so it isn't in <a href="${film}/">the long film</a> yet.` : `<span id="next">The owl walks past it about once an hour on <a href="${film}/">the long film</a>.</span>`}</p>
     <section class="yours">
       <h2>Is this one yours?</h2>
       ${letter(p)}
