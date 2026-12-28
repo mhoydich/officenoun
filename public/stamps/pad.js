@@ -51,7 +51,7 @@ function showBase(){
   const W=cv.width=photo ? Math.max(1,Math.round(photo.width*ratio)) : w;
   const H=cv.height=photo ? Math.max(1,Math.round(photo.height*ratio)) : h;
   $("wrap").style.aspectRatio=W+" / "+H;
-  $("wrap").style.maxWidth="min(100%, "+(Math.max(10,78*W/H))+"svh)";
+  $("wrap").style.maxWidth="min(100%, "+(78*W/H)+"svh)";
   if(photo){
     base=element("canvas");
     base.width=W; base.height=H;
@@ -585,7 +585,7 @@ $("send").onclick=async()=>{
       await navigator.share({title:"Stamp · Office Noun",text,url});note("Shared a copy of the sheet.");return;
     }
   }catch(e){if(e.name==="AbortError")return}
-  await copy(url,"Paper link copied. Anyone with the link can add to a copy.");
+  await copy(url,url.length>2000?"Long link copied. If it gets cut off, use Share image.":"Paper link copied. Anyone with the link can add to a copy.");
 };
 $("mint").onclick=async()=>{
   if(!page.log.length || page.photo)return note("Start with a stamp on paper.");
@@ -752,12 +752,16 @@ $("join").onclick=async()=>{
     $("address").value=location.origin+location.pathname+"#"+key;
     table=StampTable.connect(key,host,LIB,{status:tableStatus,render:tablePrint,cursors});
     tableStatus({connected:false,ready:false,canUndo:false,host});
+    // The address bar and Copy invite must identify the same table, even
+    // when the host arrived via a personal paper link.
+    history.replaceState(null,"","#"+key);
     $("joinstatus").textContent="";
     $("tablebox").close();
     say("A fresh sheet.",host?"Copy the invite to bring a friend.":"Your host is at the other end.");
     $("live").scrollIntoView({block:"nearest"});
   }catch{
     if(request!==joinRequest)return;
+    if(table)stopTable();
     $("join").disabled=false;
     $("joinstatus").textContent="Couldn’t open a table. Check your connection or stay solo.";
   }

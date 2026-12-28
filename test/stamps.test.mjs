@@ -266,3 +266,55 @@ test("a lost batch, guest reconnect and a full table respect the signal budget",
   b.close();
   c.close();
 });
+
+test("offline install, optional drawers and navigation stay inside the stamp pad", async () => {
+  const home = "https://officenoun.xyz/stamps/";
+  const handlers = {}, removed = [], groups = [], matches = [], answers = [];
+  const cache = {
+    async addAll(group) { groups.push(Array.from(group)) },
+    async match(key) { matches.push(key); return key === home ? "saved pad" : undefined },
+  };
+  const self = {
+    location: { href: home + "sw.js" },
+    addEventListener(type, handler) { handlers[type] = handler },
+    skipWaiting() {},
+    clients: { claim() {} },
+  };
+  const caches = {
+    async keys() { return ["stamp-v2", "office-noun-stamps-v2", "office-noun-stamps-v3", "office-arcade-v1", "other"] },
+    async open(name) { assert.equal(name, "office-noun-stamps-v3"); return cache },
+    async delete(name) { removed.push(name) },
+  };
+  const fetch = () => { throw new Error("Offline") };
+  vm.runInNewContext(read("sw.js"), { self, caches, fetch, URL, Response }, { filename: "sw.js" });
+  const fire = (type, data = {}) => {
+    let work;
+    const capture = p => { work = p };
+    handlers[type]({ waitUntil: capture, respondWith: capture, ...data });
+    return work;
+  };
+  await fire("install");
+  await fire("activate");
+  assert.deepEqual(removed, ["stamp-v2", "office-noun-stamps-v2"]);
+  assert.deepEqual(groups[0].filter(f => f.includes("blocks/")), ["./blocks/first.json"]);
+  for (const f of groups[0]) assert.ok(read(f === "./" ? "index.html" : f).length, f);
+  const files = Array.from(new Set(LIB.map(s => s.pack).filter(Boolean)), packURL);
+  const save = packs => fire("message", {
+    data: { type: "save-trays", packs },
+    ports: [{ postMessage: result => answers.push(result) }],
+  });
+  await save(["../arcade/", "./pad.js"]);
+  await save(files);
+  assert.deepEqual(answers, [true]);
+  assert.deepEqual(groups[1], files);
+  const open = (url, mode = "navigate", method = "GET") => fire("fetch", { request: { url, method, mode } });
+  assert.equal(await open(home + "index.html?from=home"), "saved pad");
+  assert.equal(await open(home + "?from=home"), "saved pad");
+  assert.equal(open("https://officenoun.xyz/arcade/"), undefined);
+  assert.equal(open("https://example.com/stamps/"), undefined);
+  assert.equal(open(home + "pad.js", "cors", "POST"), undefined);
+  assert.equal(open(home + "not-a-stamp.png"), undefined);
+  const file = home + "blocks/animals.json?v=8";
+  assert.equal((await open(file, "cors")).type, "error");
+  assert.equal(matches.at(-1).url, file);
+});
