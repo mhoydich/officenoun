@@ -1,0 +1,22 @@
+{
+  "name": "Office Noun Arcade",
+  "short_name": "Arcade",
+  "description": "Fly a paper plane, play desk golf and light a rooftop garden. Three daily games and five office classics.",
+  "lang": "en",
+  "id": "/arcade/",
+  "start_url": "/arcade/",
+  "scope": "/arcade/",
+  "display": "standalone",
+  "background_color": "#faf7ef",
+  "theme_color": "#faf7ef",
+  "categories": ["games", "entertainment"],
+  "icons": [
+    {"src": "/arcade/icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "/arcade/icon-512.png", "sizes": "512x512", "type": "image/png"}
+  ],
+  "shortcuts": [
+    {"name": "Air Mail", "url": "/arcade/air-mail/"},
+    {"name": "Pencil Putt", "url": "/arcade/pencil-putt/"},
+    {"name": "Night Garden", "url": "/arcade/night-garden/"}
+  ]
+}

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 90">
+<defs>
+  <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#141f51"/><stop offset="1" stop-color="#7556ac"/></linearGradient>
+  <linearGradient id="leaves" x2=".7" y2="1"><stop stop-color="#159e9c"/><stop offset="1" stop-color="#0b3d58"/></linearGradient>
+  <path id="leaf" d="M0 0Q-13-43 40-45Q48-17 0 0Z"/>
+  <g id="branch" fill="url(#leaves)"><use href="#leaf" transform="rotate(-57)"/><use href="#leaf" transform="translate(16 3) rotate(-19) scale(.8)"/><use href="#leaf" transform="translate(26 14) rotate(25) scale(1.1)"/><use href="#leaf" transform="translate(57 8) rotate(8) scale(.5)"/></g>
+  <g id="star" fill="#fff3b3"><path d="M0-5Q0 0 5 0Q0 0 0 5Q0 0-5 0Q0 0 0-5"/></g>
+</defs>
+<path fill="url(#sky)" d="M0 0H600V90H0z"/>
+<path fill="#49548e" d="M0 77H47V46h41v23h22V58h30V32h5V19h2v13h8v-5h11v23h20V38h30v34h20V59h35v-6h10v20h53V41h27v30h39V54h34V27h18v32h16V42h74v47H0z"/>
+<path fill="#17295b" d="M0 87V50h22V27h23v33h53V35h8v-7h11v7h10v44h28V65h34V44h15v-9h23v54h67V67h18v-6h29v21h34V37h22v21h11V46h5V25h3V11h2v14h6v53h33V55h17V23h33v42h38V31h20v54H0Z"/>
+<path fill="#f8b477" d="M104 40h5v6h-5zm9 10h5v6h-5zm-9 10h5v6h-5zm94-9h6v5h-6zm13 0h6v5h-6zm0 10h6v5h-6zm114 9h6v5h-6zm55-26h5v7h-5zm8 11h5v7h-5zm27-17h6v5h-6zm66-8h19v4h-19zm0 9h14v4h-14zm0 9h19v4h-19Z"/>
+<path fill="#101b44" d="M0 90V76h87V53h16v17h36v11h34V62h12v16h48V55h21V39h26v38h29v5h39V67h24v8h24v9h30V65h27V49h8v28h36V55h21v22h82v13z"/>
+<path fill="#ffda8e" d="M259 46h5v6h-5zm7 0h5v6h-5zm-7 10h5v6h-5zm-18 6h5v6h-5zm114 12h5v5h-5z"/>
+<g fill="#fff1c2"><use href="#star" x="90" y="14"/><use href="#star" x="322" y="30"/><use href="#star" x="534" y="16"/>
+<circle cx="201" cy="17" r="1.5"/><circle cx="238" cy="26" r="1"/><circle cx="279" cy="12" r="2"/><circle cx="341" cy="12" r="1"/><circle cx="375" cy="28" r="1"/><circle cx="444" cy="14" r="2"/><circle cx="466" cy="23" r="1"/><circle cx="65" cy="23" r="1.5"/></g>
+<use href="#branch" transform="translate(26 85) scale(1.16)"/><use href="#branch" transform="translate(574 86) scale(-1.15 1.15)"/>
+<path fill="#111b41" d="M0 75Q92 96 164 84Q223 80 266 85Q353 88 379 84Q436 78 506 84Q565 85 600 75V90H0z"/>
+</svg>

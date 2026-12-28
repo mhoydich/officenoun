@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Air Mail · Office Noun Arcade</title>
+  <meta name="description" content="Pilot a paper plane through 30 mail rings over the Pacific. Hold to climb, release to glide. A new free one-touch flight every day.">
+  <meta name="theme-color" content="#e7f3f7">
+  <meta property="og:image" content="https://officenoun.xyz/arcade/air-mail/share.jpg">
+  <meta property="og:image:alt" content="Air Mail from Office Noun Arcade">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "VideoGame",
+    "name": "Air Mail",
+    "url": "https://officenoun.xyz/arcade/air-mail/",
+    "description": "Pilot a paper plane through 30 mail rings over the Pacific. Hold to climb, release to glide. A new free one-touch flight every day.",
+    "image": "https://officenoun.xyz/arcade/air-mail/share.jpg",
+    "inLanguage": "en",
+    "isAccessibleForFree": true,
+    "publisher": {
+      "@type": "Organization",
+      "name": "Office Noun",
+      "url": "https://officenoun.xyz/"
+    },
+    "gamePlatform": "Web browser",
+    "genre": "Arcade flying",
+    "playMode": "https://schema.org/SinglePlayer",
+    "isPartOf": {
+      "@type": "CollectionPage",
+      "name": "Office Arcade",
+      "url": "https://officenoun.xyz/arcade/"
+    }
+  }
+  </script>
+  <link rel="manifest" href="/arcade/arcade.webmanifest">
+  <link rel="apple-touch-icon" href="/arcade/icon-192.png">
+  <meta name="apple-mobile-web-app-title" content="Arcade">
+  <link rel="icon" href="../air-mail.webp">
+  <link rel="stylesheet" href="../common.css">
+  <link rel="stylesheet" href="../game.css">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body class="air-mail">
+  <main class="game">
+    <nav aria-label="Game navigation" class="toolbar">
+      <a class="pill back" href="../"><svg class="icon" aria-hidden="true"><use href="/arcade/icons.svg#back"/></svg>Arcade</a>
+      <div class="tools">
+        <button class="pill" id="help"><svg class="icon" aria-hidden="true"><use href="/arcade/icons.svg#help"/></svg>How to play</button>
+        <button class="circle" id="sound" aria-label="Sound" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="/arcade/icons.svg#off"/></svg></button>
+      </div>
+    </nav>
+    <section class="play" aria-labelledby="title">
+      <header class="info">
+        <div class="portrait"><img id="stamp" src="../air-mail.webp" alt="" width="130" height="130"></div>
+        <div class="name">
+          <span id="round-date" class="eyebrow">Daily shift</span>
+          <h1 id="title">Air Mail</h1>
+        </div>
+        <p class="lede">Fly through the rings. Catch the letters in the middle for extra points.</p>
+        <button class="pill" id="choose"><svg class="icon" aria-hidden="true"><use href="/arcade/icons.svg#grid"/></svg>Flights</button>
+      </header>
+      <noscript>Turn on JavaScript to play Air Mail. <a href="../">Back to the arcade</a></noscript>
+      <div class="console">
+        <div class="subhead"><strong id="round">30 rings</strong><span id="best" hidden></span></div>
+        <div class="board">
+          <div class="hud">
+            <div><span class="eyebrow" id="label-a">Rings</span><b id="stat-a">0</b></div>
+            <div><span class="eyebrow" id="label-b">Streak</span><b id="stat-b">0</b></div>
+            <div><span class="eyebrow" id="label-c">Score</span><b id="stat-c">0</b></div>
+          </div>
+          <div class="stage">
+            <canvas id="sky" role="img" aria-label="Paper airplane above the coast. Fly through the rings using the climb button or Space."></canvas>
+            <div class="notice" id="notice" aria-hidden="true">Fly through the rings</div>
+          </div>
+        </div>
+        <p class="guide" id="guide">Hold to climb. Release to glide.</p>
+        <div class="controls">
+          <button class="primary" id="climb"><svg class="icon" aria-hidden="true"><use href="/arcade/icons.svg#up"/></svg><span id="flight-action">Hold to climb</span></button>
+          <button class="circle" id="pause" aria-label="Pause flight" disabled><svg class="icon" aria-hidden="true"><use href="/arcade/icons.svg#pause"/></svg></button>
+        </div>
+        <p role="status" class="sr" id="live"></p>
+      </div>
+    </section>
+  </main>
+  <template id="rules">
+    <p>Hold the sky, the climb button or Space to rise. Let go to descend. Small taps will keep you level.</p>
+    <p>Pass through a ring for 100 points. Take the letter in its middle for 50 more. Each extra ring in a row adds 10 points, up to 100 extra per ring.</p>
+    <p>Miss one and the streak restarts. You can always finish the flight. Pause with P or Escape.</p>
+    <p>Try a slower practice flight under Flights. Only the daily flight counts toward the daily shift.</p>
+  </template>
+  <dialog id="dialog" aria-labelledby="sheet-title">
+    <div class="sheet">
+      <button id="dismiss" aria-label="Close" class="circle dismiss"><svg class="icon" aria-hidden="true"><use href="/arcade/icons.svg#close"/></svg></button>
+      <span class="eyebrow" id="sheet-label"></span>
+      <h2 id="sheet-title"></h2>
+      <div id="content"></div>
+    </div>
+  </dialog>
+</body>
+</html>

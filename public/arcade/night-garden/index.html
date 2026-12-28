@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Night Garden · Office Noun Arcade</title>
+  <meta name="description" content="Grow a moonlit garden one turn at a time. Rotate stems to light every flower in a free daily puzzle, with 30 more gardens to explore at your own pace.">
+  <meta name="theme-color" content="#111736">
+  <meta property="og:image" content="https://officenoun.xyz/arcade/night-garden/share.jpg">
+  <meta property="og:image:alt" content="Night Garden from Office Noun Arcade">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "VideoGame",
+    "name": "Night Garden",
+    "url": "https://officenoun.xyz/arcade/night-garden/",
+    "description": "Grow a moonlit garden one turn at a time. Rotate stems to light every flower in a free daily puzzle, with 30 more gardens to explore at your own pace.",
+    "image": "https://officenoun.xyz/arcade/night-garden/share.jpg",
+    "inLanguage": "en",
+    "isAccessibleForFree": true,
+    "publisher": {
+      "@type": "Organization",
+      "name": "Office Noun",
+      "url": "https://officenoun.xyz/"
+    },
+    "gamePlatform": "Web browser",
+    "genre": "Puzzle",
+    "playMode": "https://schema.org/SinglePlayer",
+    "isPartOf": {
+      "@type": "CollectionPage",
+      "name": "Office Arcade",
+      "url": "https://officenoun.xyz/arcade/"
+    }
+  }
+  </script>
+  <link rel="manifest" href="/arcade/arcade.webmanifest">
+  <link rel="apple-touch-icon" href="/arcade/icon-192.png">
+  <meta name="apple-mobile-web-app-title" content="Arcade">
+  <link rel="icon" href="../night-garden.webp">
+  <link rel="stylesheet" href="../common.css">
+  <link rel="stylesheet" href="../game.css">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body class="night-garden">
+  <main class="game">
+    <nav aria-label="Game navigation" class="toolbar">
+      <a class="pill back" href="../"><svg class="icon" aria-hidden="true"><use href="/arcade/icons.svg#back"/></svg>Arcade</a>
+      <div class="tools">
+        <button class="pill" id="help"><svg class="icon" aria-hidden="true"><use href="/arcade/icons.svg#help"/></svg>How to play</button>
+        <button class="circle" id="sound" aria-label="Sound" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="/arcade/icons.svg#off"/></svg></button>
+      </div>
+    </nav>
+    <section class="play" aria-labelledby="title">
+      <header class="info">
+        <div class="portrait"><img id="stamp" src="../night-garden.webp" alt="" width="130" height="130"></div>
+        <div class="name">
+          <span id="round-date" class="eyebrow">Daily shift</span>
+          <h1 id="title">Night Garden</h1>
+        </div>
+        <p class="lede">Join every stem to the moon. Watch the whole roof come into bloom.</p>
+        <button class="pill" id="choose"><svg class="icon" aria-hidden="true"><use href="/arcade/icons.svg#grid"/></svg>Gardens</button>
+      </header>
+      <noscript>Turn on JavaScript to play Night Garden. <a href="../">Back to the arcade</a></noscript>
+      <div class="console">
+        <div class="subhead"><strong id="round">Rooftop garden</strong><span id="best" hidden></span></div>
+        <div class="board">
+          <div class="hud">
+            <div><span class="eyebrow" id="label-a">Blooms</span><b id="stat-a">0</b></div>
+            <div><span class="eyebrow" id="label-b">Target</span><b id="stat-b">0</b></div>
+            <div><span class="eyebrow" id="label-c">Turns</span><b id="stat-c">0</b></div>
+          </div>
+          <div class="stage">
+            <div class="horizon" aria-hidden="true"></div>
+        <div id="garden" role="group" aria-label="Garden tiles"></div>
+          </div>
+        </div>
+        <p class="guide" id="guide">Tap a tile to turn it clockwise.</p>
+        <div class="controls">
+          <button class="action" id="undo"><svg class="icon" aria-hidden="true"><use href="/arcade/icons.svg#undo"/></svg>Undo</button>
+          <button class="action" id="reset"><svg class="icon" aria-hidden="true"><use href="/arcade/icons.svg#replay"/></svg>Reset</button>
+          <button class="primary" id="hint"><svg class="icon" aria-hidden="true"><use href="/arcade/icons.svg#bulb"/></svg>Hint</button>
+        </div>
+        <p role="status" class="sr" id="live"></p>
+      </div>
+    </section>
+  </main>
+  <template id="rules">
+    <p>The golden moon feeds the vines. Tap a tile to rotate it a quarter turn clockwise. The moon and flowers stay put.</p>
+    <p>Match the ends of neighboring stems. Light up every tile to open the garden. The target is the fewest clockwise turns.</p>
+    <p>Move with the arrow keys and turn with Enter or Space. Hint points to a tile to turn next. Undo steps back one turn.</p>
+    <p>There’s no timer. Open Gardens to play 30 more puzzles, starting with a small one.</p>
+  </template>
+  <dialog id="dialog" aria-labelledby="sheet-title">
+    <div class="sheet">
+      <button id="dismiss" aria-label="Close" class="circle dismiss"><svg class="icon" aria-hidden="true"><use href="/arcade/icons.svg#close"/></svg></button>
+      <span class="eyebrow" id="sheet-label"></span>
+      <h2 id="sheet-title"></h2>
+      <div id="content"></div>
+    </div>
+  </dialog>
+</body>
+</html>

@@ -1,0 +1,44 @@
+.pencil-putt{--ground:linear-gradient(135deg,#f7f6e9,#e4eddd);--face:#103b32;--sub:#39594e;--wash:#15413012;
+  --accent:#07573e;--board:#103e33}
+.pencil-putt .game{--width:min(464px,max(248px,calc(var(--available) / 1.2)))}
+.pencil-putt .stage{aspect-ratio:360/432;background:#256747}
+#green{cursor:crosshair}
+#green:active{cursor:grabbing}
+.force{min-height:44px;flex:1;min-width:0;display:flex;align-items:center;gap:7px}
+.force input{width:100%;margin:0;min-width:0;height:44px;accent-color:var(--accent);touch-action:none;cursor:pointer}
+#strength{font-size:14px;font-weight:600;letter-spacing:-.03em;min-width:35px;font-variant-numeric:tabular-nums;text-align:right}
+.controls .circle{width:44px;min-height:44px}
+#putt{min-width:80px;flex:none}
+@media(max-width:380px){#putt{min-width:66px}.force{gap:3px}}
+#scorecard{display:grid;gap:7px;font-variant-numeric:tabular-nums;padding:6px 0}
+#scorecard p{margin:0;display:flex;gap:10px;justify-content:space-between;font-size:15px}
+#scorecard p b{white-space:nowrap}
+@media(max-width:780px) and (orientation:portrait), (max-width:620px){
+  .pencil-putt .play{justify-content:center}
+}
+@media(max-height:680px) and (orientation:portrait){
+  .pencil-putt{--head:58px;--bar:47px;--hud:50px;--hint:34px;--tools:44px}
+  .pencil-putt .name .eyebrow{margin-bottom:1px}
+  .pencil-putt .name h1{font-size:clamp(27px,8vw,32px)}
+  .pencil-putt .info{padding-bottom:5px}
+  .pencil-putt .subhead{padding-bottom:3px}
+  .pencil-putt .guide{font-size:13px}
+  .pencil-putt .hud b{font-size:20px}
+  .pencil-putt .controls{gap:5px}
+  .pencil-putt .game{--width:min(380px,max(236px,calc((var(--available) + 9px) / 1.2)))}
+}
+@media(max-height:590px) and (orientation:portrait){
+  .pencil-putt .controls{margin-inline:-19px}
+  .pencil-putt .info{padding-bottom:0}
+  .pencil-putt .subhead{font-size:12px}
+  .pencil-putt #best{font-size:11px}
+}
+@media(max-height:520px) and (orientation:landscape) and (min-width:521px){
+  .pencil-putt .game{--width:calc(var(--available) / 1.2)}
+  .pencil-putt .game .play{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .pencil-putt .subhead{max-width:45vw}
+  .pencil-putt .controls{flex-wrap:nowrap}
+  .pencil-putt #putt{min-width:65px}
+  .pencil-putt .guide{font-size:13px}
+  #strength{font-size:12px;min-width:29px}
+}

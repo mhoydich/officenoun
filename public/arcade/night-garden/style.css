@@ -1,0 +1,55 @@
+.night-garden{
+  --ground:radial-gradient(ellipse at 78% 45%,#222e65,#111736 68%);--face:#fff7df;--sub:#c2c9eb;--wash:#ccd4ff16;
+  --accent:#ffda80;--letter:#201e3a;--board:#141f51;
+}
+.night-garden .game{
+  --width:min(540px,max(290px,calc(var(--available) / 1.15)))
+}
+.night-garden .board{border:1px solid #ffffff27;box-shadow:0 14px 46px -8px #050a24a6}
+.stage{background:#111b41}
+.horizon{aspect-ratio:600/90;background:url('roof.svg') center/cover no-repeat}
+#garden{display:grid;grid-template-columns:repeat(var(--size),1fr);padding:1.65%;aspect-ratio:1}
+.tile{
+  width:100%;position:relative;isolation:isolate;display:grid;place-items:center;
+  color:#9fb2d5;--stem:#7789b7;--line:#a1aed1;--leaf:#8d9cc4;
+  border-radius:15%;touch-action:manipulation
+}
+.tile:before{content:"";position:absolute;inset:2.5%;z-index:-1;border-radius:15%;background:linear-gradient(145deg,#324473,#253463);box-shadow:inset 0 1px 0 #b4c4ff29}
+.tile[aria-disabled=true]{cursor:default}
+.tile[aria-disabled=true]:before{background:#17244e;box-shadow:none}
+.tile.wet{--stem:#39caa1;--line:#b9ffd1;--leaf:#8fea99}
+.tile.wet:before{background:linear-gradient(145deg,#17465a,#14334f)}
+.tile svg{width:100%;display:block;overflow:visible;pointer-events:none}
+.tile .stem{transform-origin:50% 50%;transition:transform .26s cubic-bezier(.22,.76,.14,1.14)}
+.edge{stroke:#0b183d;stroke-width:17;stroke-linejoin:round}
+.vine{stroke:var(--stem);stroke-width:12;transition:stroke .18s}
+.shine{stroke:var(--line);stroke-width:4}
+.twig{fill:var(--leaf)}
+.bloom,.bud{transform-origin:50% 50%;transition:opacity .2s,scale .35s cubic-bezier(.23,.81,.25,1.27)}
+.bloom,.wet .bud{scale:.24;opacity:0}
+.wet .bloom{opacity:1;scale:1;filter:drop-shadow(0 0 6px #ffbd554d)}
+.moon{filter:drop-shadow(0 0 5px #ffbb3c99)}
+.tile[aria-disabled=true]:active{transform:none}
+.tile.mark:before{box-shadow:inset 0 0 0 3px #ffdf72,inset 0 0 14px #ffb71d4d}
+.tile:focus-visible{z-index:3;outline-offset:-4px;box-shadow:none;outline-color:#fff}
+#garden .tile:hover{box-shadow:none}
+@media(hover:hover){#garden .tile:not([aria-disabled=true]):hover:before{filter:brightness(1.23)}}
+@media(max-width:780px) and (orientation:portrait), (max-width:620px){
+  .night-garden .play{justify-content:center}
+}
+@media(max-height:660px) and (orientation:portrait){
+  .night-garden .game{--width:max(276px,var(--available))}
+  .night-garden{--head:61px;--hint:33px;--bar:47px}
+  .night-garden .horizon{display:none}
+  .night-garden .guide{font-size:13px}
+  .night-garden .subhead{padding-bottom:6px}
+}
+@media(max-width:380px){.controls .action,.controls .primary{gap:6px}.controls .icon{width:18px}.controls .primary{font-size:16px}}
+@media(max-height:520px) and (orientation:landscape) and (min-width:521px){
+  .night-garden .controls .icon{display:none}
+  .night-garden .controls button{padding-inline:8px}
+  .night-garden .horizon{display:none}
+  .night-garden .board{max-width:min(100%,var(--available))}
+  .night-garden .game .play{grid-template-columns:minmax(255px,1fr) minmax(0,1.36fr)}
+  .night-garden .controls{gap:5px}
+}

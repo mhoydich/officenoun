@@ -1,0 +1,50 @@
+@font-face{font-family:Arcade;src:url(/swing/alfa-slab.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:Plex;src:url(/certificates/plex-mono.woff2) format("woff2");font-weight:500;font-display:swap}
+:root{
+  --cream:#faf7ef;--ink:#192331;--muted:#606572;--rule:#dbd9d1;--red:#cc3923;
+  --display:Arcade,Rockwell,Georgia,serif;
+  --sans:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;
+  --mono:Plex,ui-monospace,Menlo,monospace;
+  color-scheme:light;background:var(--cream);color:var(--ink);
+  font:16px/1.4 var(--sans);-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%;
+}
+*{box-sizing:border-box}
+body,h1,h2,h3,p{margin:0}
+button,input,summary{font:inherit}
+a,button,summary{color:inherit;touch-action:manipulation;cursor:pointer;-webkit-tap-highlight-color:transparent}
+a{text-decoration:none}
+button{border:0;appearance:none;background:none;padding:0}
+button:disabled{opacity:.45;cursor:default}
+button,.pill,.circle,.launch{transition:transform .16s ease,background-color .18s ease}
+button:not(:disabled):active,a:active .launch,.pill:active{transform:scale(.96)}
+button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible,[tabindex]:focus-visible{
+  outline:3px solid #0065dd;outline-offset:3px;box-shadow:0 0 0 3px #fff
+}
+[hidden]{display:none!important}
+.icon{flex:none;width:22px;height:22px;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;fill:none}
+.toolbar,.tools,.pill,.circle,.primary,.action{display:flex;align-items:center;justify-content:center;gap:9px}
+.toolbar{justify-content:space-between}
+.pill,.circle,.primary,.action{min-height:44px;font-size:15px;font-weight:650;line-height:1.2;border-radius:99px;letter-spacing:-.015em}
+.pill,.circle,.action{background:#1923310d}
+.pill,.action{padding:10px 17px}
+.circle{width:44px;flex:none}
+.primary{min-height:52px;padding:12px 21px;background:var(--ink);color:white;font-size:17px;font-weight:700}
+.eyebrow{display:block;font:500 12px/1.3 var(--mono);letter-spacing:.1em;text-transform:uppercase}
+.sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+html:has(dialog[open]){overflow:hidden}
+dialog{position:fixed;color:var(--ink);background:var(--cream);border:0;margin:auto;padding:0;width:min(420px,calc(100% - 26px));
+  border-radius:28px;box-shadow:0 24px 100px #040d2059;max-height:90vh;max-height:calc(96dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));overscroll-behavior:contain}
+dialog::backdrop{background:#091424a1;backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px)}
+dialog[open]{animation:appear .22s cubic-bezier(.25,.8,.25,1)}
+@keyframes appear{from{opacity:0;transform:translateY(9px) scale(.985)}}
+.sheet{position:relative;padding:30px 24px 26px}
+.dismiss{position:absolute;right:14px;top:14px}
+.sheet .eyebrow{color:#99402a;margin:0 36px 10px 0}
+.sheet h2{font-size:clamp(26px,7vw,35px);letter-spacing:-.05em;line-height:1.07;margin:0 24px 12px 0}
+.sheet h3{font-size:17px;margin:20px 0 4px;letter-spacing:-.02em}
+.sheet p{color:#454e5c;line-height:1.48;margin:11px 0}
+.sheet .fine{font-size:14px;color:#5e626b;margin:15px 0 0}
+.sheet .primary{width:100%;margin-top:18px}
+@media(hover:hover){.action:hover,.pill:hover,.circle:hover{background:#19233118}.primary:hover{background:#31445b}}
+@media(max-width:380px){.sheet{padding:26px 18px 21px}.sheet h2{margin-right:34px}.pill,.action{padding-inline:12px}}
+@media(prefers-reduced-motion:reduce){*,*::after,*::before{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
