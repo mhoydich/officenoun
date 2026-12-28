@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Pencil Putt · Office Noun Arcade</title>
+  <meta name="description" content="Play miniature golf on the office desk. Bank shots off pencils, clear three daily holes or practice all 18. Free to play with touch, mouse or keyboard.">
+  <meta name="theme-color" content="#edf3e8">
+  <meta property="og:image" content="https://officenoun.xyz/arcade/pencil-putt/share.jpg">
+  <meta property="og:image:alt" content="A golf ball between two yellow pencils on a tiny felt putting green.">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "VideoGame",
+    "name": "Pencil Putt",
+    "url": "https://officenoun.xyz/arcade/pencil-putt/",
+    "description": "Play miniature golf on the office desk. Bank shots off pencils, clear three daily holes or practice all 18. Free to play with touch, mouse or keyboard.",
+    "image": "https://officenoun.xyz/arcade/pencil-putt/share.jpg",
+    "inLanguage": "en",
+    "isAccessibleForFree": true,
+    "publisher": {
+      "@type": "Organization",
+      "name": "Office Noun",
+      "url": "https://officenoun.xyz/"
+    },
+    "gamePlatform": "Web browser",
+    "genre": "Miniature golf",
+    "playMode": "https://schema.org/SinglePlayer",
+    "isPartOf": {
+      "@type": "CollectionPage",
+      "name": "Office Arcade",
+      "url": "https://officenoun.xyz/arcade/"
+    }
+  }
+  </script>
+  <link rel="manifest" href="/arcade/arcade.webmanifest">
+  <link rel="apple-touch-icon" href="/arcade/icon-192.png">
+  <meta name="apple-mobile-web-app-title" content="Arcade">
+  <link rel="icon" href="../pencil-putt.webp">
+  <link rel="stylesheet" href="../common.css">
+  <link rel="stylesheet" href="../game.css">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body class="pencil-putt">
+  <main class="game">
+    <nav aria-label="Game navigation" class="toolbar">
+      <a class="pill back" href="../"><svg class="icon" aria-hidden="true"><use href="/arcade/icons.svg#back"/></svg>Arcade</a>
+      <div class="tools">
+        <button class="pill" id="help"><svg class="icon" aria-hidden="true"><use href="/arcade/icons.svg#help"/></svg>How to play</button>
+        <button class="circle" id="sound" aria-label="Sound" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="/arcade/icons.svg#off"/></svg></button>
+      </div>
+    </nav>
+    <section class="play" aria-labelledby="title">
+      <header class="info">
+        <div class="portrait"><img id="stamp" src="../pencil-putt.webp" alt="" width="130" height="130"></div>
+        <div class="name">
+          <span id="round-date" class="eyebrow">Daily shift</span>
+          <h1 id="title">Pencil Putt</h1>
+        </div>
+        <p class="lede">Bank a shot off a pencil. Get around the desk in as few strokes as you can.</p>
+        <button class="pill" id="choose"><svg class="icon" aria-hidden="true"><use href="/arcade/icons.svg#grid"/></svg>Holes</button>
+      </header>
+      <noscript>Turn on JavaScript to play Pencil Putt. <a href="../">Back to the arcade</a></noscript>
+      <div class="console">
+        <div class="subhead"><strong id="round">Three holes</strong><span id="best" hidden></span></div>
+        <div class="board">
+          <div class="hud">
+            <div><span class="eyebrow" id="label-a">Hole</span><b id="stat-a">0</b></div>
+            <div><span class="eyebrow" id="label-b">Par</span><b id="stat-b">0</b></div>
+            <div><span class="eyebrow" id="label-c">Total</span><b id="stat-c">0</b></div>
+          </div>
+          <div class="stage">
+            <canvas id="green" tabindex="0" role="img" aria-label="Miniature putting green. Tap to aim, then press Putt. Use the arrow keys for angle and power."></canvas>
+            <div class="notice" id="notice" hidden></div>
+          </div>
+        </div>
+        <p class="guide" id="guide">Pull back anywhere. Release to putt.</p>
+        <div class="controls">
+          <button class="circle" id="left" aria-label="Aim left"><svg class="icon" aria-hidden="true"><use href="/arcade/icons.svg#back"/></svg></button>
+          <button class="circle" id="right" aria-label="Aim right"><svg class="icon" aria-hidden="true"><use href="/arcade/icons.svg#go"/></svg></button>
+          <label class="force"><span class="sr">Power</span><input id="power" type="range" min="1" max="100" value="55" aria-label="Shot power"><span id="strength">55%</span></label>
+          <button class="primary" id="putt">Putt</button>
+        </div>
+        <p role="status" class="sr" id="live"></p>
+      </div>
+    </section>
+  </main>
+  <template id="rules">
+    <p>Pull back anywhere on the green and release. Longer pulls hit harder. Slide back to your starting point to cancel.</p>
+    <p>Or tap where you want to aim, set power and press Putt. The white dots show your first bank. Hard shots need to hit the cup dead center.</p>
+    <p>Use left and right to aim, up and down for power, Space to putt. Hold Shift for fine adjustments. Blue rings move the ball between paired holes.</p>
+    <p>Total counts every stroke across the three holes. Lower is better. Open Holes to practice any of the 18.</p>
+  </template>
+  <dialog id="dialog" aria-labelledby="sheet-title">
+    <div class="sheet">
+      <button id="dismiss" aria-label="Close" class="circle dismiss"><svg class="icon" aria-hidden="true"><use href="/arcade/icons.svg#close"/></svg></button>
+      <span class="eyebrow" id="sheet-label"></span>
+      <h2 id="sheet-title"></h2>
+      <div id="content"></div>
+    </div>
+  </dialog>
+</body>
+</html>
