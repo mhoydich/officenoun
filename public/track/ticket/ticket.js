@@ -1,11 +1,11 @@
-// A still from the track, with no network, entry or calendar writes.
+// A still from the track. Only a finished ticket needs the guest numbers from the book.
 (function ticketPage() {
   const $ = (id) => document.getElementById(id), cards = window.TICKETS;
   const tag = $("when"), picture = $("picture"), invite = $("invite");
   const local = (time, timeZone) => new Intl.DateTimeFormat("en-US", {
     weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZone
   }).format(time);
-  let race, chosen, picks, timer, message, version = 0;
+  let race, chosen, picks, timer, message, version = 0, book, checked;
   function open() {
     const card = cards.read(location.hash, Date.now());
     clearTimeout(timer);
@@ -57,6 +57,31 @@
     $("words").value = "";
     invite.textContent = "Copy invite";
   };
+  function showFinish() {
+    // The visitor may have picked a different horse or followed a ticket while the book loaded.
+    if ($("card").hidden) return;
+    const result = cards.finish(book, race, chosen, Date.now());
+    $("clock").hidden = !!result;
+    $("result").hidden = !result;
+    if (result) {
+      if ($("place").textContent !== result.place) $("place").textContent = result.place;
+      if ($("lap").textContent !== result.time) $("lap").textContent = result.time;
+    }
+    return !!result;
+  }
+  async function readBook(requested) {
+    // Don't poll the book on the morning clock. A return visit can pick up a new edition.
+    if (checked === requested) return;
+    checked = requested;
+    try {
+      const response = await fetch("/track/ticket/numbers.json", { credentials: "omit" });
+      if (!response.ok) return;
+      const saved = await response.json();
+      if (checked !== requested) return;
+      book = saved;
+      showFinish();
+    } catch { /* Keep the date, record link and any next ticket. */ }
+  }
   function refresh() {
     if ($("card").hidden) return;
     clearTimeout(timer);
@@ -68,13 +93,23 @@
       before ? cards.parade(race) : "This race is at the track now.";
     $("go").href = past ? cards.record(chosen) : "/track/";
     $("go").textContent = past ? "See the horse’s record ↗" : before ? "Visit the track ↗" : "Watch now ↗";
-    if (past) cards.after($("morning"), race, now);
-    // Wake at the next change, even if the tab has been open for a week.
-    if (now < race.end + 86400000) {
-      const change = [race.cutoff, race.start, race.end].find((time) => time > now);
-      const ms = change ? change - now : 60000 - now % 60000;
-      timer = setTimeout(refresh, Math.min(86400000, ms + 25));
+    $("prompt").textContent = past ? "Who did you come for?" : "Who are you here for?";
+    const finished = showFinish();
+    const next = past && cards.nextTicket(now, chosen);
+    $("next").hidden = !next;
+    if (next) {
+      $("next").href = next.href;
+      $("next").textContent = next.label;
     }
+    if (past) {
+      if (!finished) readBook(race);
+      cards.after($("morning"), race, now);
+    }
+    // A ticket kept for a week can still turn into a live link for the returning horse.
+    const change = [race.cutoff, race.start, race.end, next?.until].find((time) => time > now);
+    const morning = past && now < race.end + 86400000;
+    const ms = Math.min(change ? change - now : Infinity, morning ? 60000 - now % 60000 : Infinity);
+    if (Number.isFinite(ms)) timer = setTimeout(refresh, Math.min(86400000, ms + 25));
   }
   function paint() {
     if ($("card").hidden) return;
@@ -119,5 +154,7 @@
   open();
   window.TRACK.ready.then(paint, paint);
   window.addEventListener("hashchange", open);
-  document.addEventListener("visibilitychange", refresh);
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) { checked = undefined; refresh(); }
+  });
 })();

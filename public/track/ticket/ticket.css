@@ -27,12 +27,16 @@ h1.long{font-size:32px}
 .note{font-size:16px;line-height:1.26;min-height:2.52em;max-width:40ch;color:#37415b}
 .when{display:flex;flex-direction:column;gap:2px;padding-top:10px;border-top:1.5px dashed var(--rule);margin-top:4px}
 .when time{font-size:20px;font-weight:700;line-height:1.18;letter-spacing:-.015em}
+.result{display:flex;justify-content:space-between;gap:8px;font-size:clamp(19px,4.5cqi,26px);font-weight:700;line-height:1.16;letter-spacing:-.025em}
+.result strong{color:var(--leaf);font-variant-numeric:tabular-nums}
+.result:not([hidden])+time{font-size:14px;font-weight:500;letter-spacing:0}
 .details{font-size:14px;line-height:1.4;color:#464d60}
 .who{overflow-wrap:anywhere;font-size:14px;line-height:1.2;color:#4f4c42;margin-top:-1px}
 .choices{border:0;margin:0;padding:14px 17px 16px;background:#ffefc4;border-top:1px solid #c5b78c;min-width:0}
 .cap{display:flex;justify-content:space-between;align-items:center;gap:8px;color:var(--ink);margin:0 0 8px}
 .cap small{font:500 14px/1.2 Track,sans-serif;text-transform:none;letter-spacing:0}
 .picks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+@container (min-width:631px){.picks:has(:nth-child(3):last-child){grid-template-columns:repeat(3,minmax(0,1fr))}}
 .picks button{border:1px solid #ac9f7b;background:#fff8e7;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px;font-size:15px;font-weight:500;padding:6px 5px;min-height:44px;border-radius:5px;overflow-wrap:anywhere;line-height:1.2}
 .picks button:hover{border-color:var(--ink)}
 .swatch{width:19px;height:19px;background:var(--cloth);color:var(--thread);border:1px solid var(--edge);display:inline-grid;place-items:center;font:700 12px/1 var(--mono);border-radius:2px;flex:none}
@@ -49,6 +53,7 @@ h1.long{font-size:32px}
 .copybox label{font-weight:700}
 .copybox textarea{width:100%;display:block;resize:vertical;background:#fffdf5;border:1px solid var(--rule);border-radius:4px;font:500 16px/1.25 Track,sans-serif;padding:8px;margin-top:5px;color:var(--ink)}
 @container (max-width:630px){.picks{grid-template-columns:1.25fr 1fr}
+.picks button:last-child:nth-child(odd){grid-column:1/-1}
 .info{padding:13px 15px}
 #invite{min-width:110px;font-size:15px;padding:8px}
 .actions{gap:8px;flex-wrap:wrap}
