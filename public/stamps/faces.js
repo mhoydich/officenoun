@@ -116,7 +116,7 @@ function prepare(items){
 }
 const index=name=>LIB.findIndex(s=>s.n===name);
 const MIX=["El Segundo","Swallow","Peony","Fishing cap","Hello","Knight","Cherries","Wave","Tezzardz","Night watch","Sun","Calendar Noun"].map(index);
-const TRAYS=["Mix","Visitors","Day trips","Night train","Souvenirs","Stations","Make","Greetings","Botanical","Birds","Shop marks","Chess","Air mail","Beach","Animals","Kitchen","Desk","Party","Sky","Luck","Flowers","Office","Passport","Critters","Nouns","Marks"];
+const TRAYS=["Mix","Visitors","Froggos","Tezzardz","Buildings","Day trips","Night train","Souvenirs","Stations","Make","Greetings","Botanical","Birds","Shop marks","Chess","Air mail","Beach","Animals","Kitchen","Desk","Party","Sky","Luck","Flowers","Office","Passport","Critters","Nouns","Marks"];
 const drawer = tray => tray==="Mix" ? MIX : LIB.flatMap((s,i)=>s.tray===tray?[i]:[]);
 
 // A full-size mask costs 625 KiB. Bound the cache even when shuffling through endless stamps.
