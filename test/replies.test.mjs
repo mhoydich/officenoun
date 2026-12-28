@@ -23,7 +23,9 @@ test("every reply answers one post, once", () => {
 
 test("replies fit, carry a picture with words for it, and have no links or wallet addresses", () => {
   for (const r of q.items) {
-    const wide = [...r.text].reduce((n, c) => n + (c.codePointAt(0) > 4351 && !/[\u2000-\u200d\u2010-\u201f\u2032-\u2037]/.test(c) ? 2 : 1), 0);
+    // x counts every link as 23, however short it is, and the sender won't send one that's over
+    const links = r.text.match(/\b(?:[a-z0-9-]+\.)+(?:com|org|net|xyz|dev|art|page)\b(?:\/\S*)?/gi) ?? [];
+    const wide = [...r.text].reduce((n, c) => n + (c.codePointAt(0) > 4351 && !/[\u2000-\u200d\u2010-\u201f\u2032-\u2037]/.test(c) ? 2 : 1), 0) + links.reduce((n, l) => n + Math.max(0, 23 - l.length), 0);
     assert.ok(wide <= 280, `${r.id} is ${wide}`);
     assert.match(r.picture, /^https:\/\/(live\.officenoun\.pages\.dev|officenoun\.xyz)\/[\w./-]+\.(png|jpe?g|gif)$/, r.id);
     assert.ok(r.alt && r.alt.length <= 1000, r.id);
