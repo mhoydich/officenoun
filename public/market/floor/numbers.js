@@ -143,6 +143,15 @@ export function coinSays(account) {
   return { open: m ? Boolean(m.updateAuthority) : null, uri: m?.uri || null, extras };
 }
 
+/* the same two questions, asked of the chain: can its name still change, and where's the file with its picture in it. ask is whatever talks to solana */
+export async function rightsOf(ask, id) {
+  const [a, c] = await Promise.all([ask('getAccountInfo', [id, { encoding: 'jsonParsed' }]), cardOf(id).then((at) => ask('getAccountInfo', [at, { encoding: 'base64' }])).catch(() => null)]), own = coinSays(a?.value); if (!own) return null;
+  const m = own.open === null ? c?.value && cardSays(c.value.data[0]) : own; return { name: m ? m.open : null, picture: m?.uri || null, extras: own.extras };
+}
+/* a coin's picture is in a small file it points at. on a website, whoever runs that can put another file in its place, even when nobody can
+   change the coin. on ipfs or arweave an address only ever means the one file. gigawatt on the colony noticed this one, on our own coin */
+export const onAWebsite = (uri) => /^https?:\/\//i.test(uri || '') && !/\/ipfs\/|\.ipfs\.|\barweave\.net|\birys\.xyz/i.test(uri);
+
 /* what jupiter says about one coin, boiled down to what a trader would ask. the money in it comes from moneyIn, and until somebody's counted it we don't know */
 export function facts(t, inside = NaN) {
   const d = t.stats24h || {}, a = t.audit || {}, sum = (x, y) => (x || 0) + (y || 0), traded = sum(d.buyVolume, d.sellVolume), real = sum(d.buyOrganicVolume, d.sellOrganicVolume), cap = t.mcap ?? t.fdv;

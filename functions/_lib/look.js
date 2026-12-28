@@ -1,6 +1,6 @@
 /* one coin, or everybody using one name, looked up on a server for somebody else's agent. the sums are the trading floor's own.
    everything has a time limit, because whoever's asking is in the middle of a conversation */
-import { USDC, SOL, PUMP, OURS, OFFICE, CASH, RUDE, money, held, count, facts, moneyIn, curveHas, vaultsOf, holds, addUp, paintOn, painted, pricedFrom, curveOf, cardOf, cardSays, coinSays, paid, lastOf, namesakes, standing } from '../../public/market/floor/numbers.js';
+import { USDC, SOL, PUMP, OURS, OFFICE, CASH, RUDE, money, held, count, facts, moneyIn, curveHas, vaultsOf, holds, addUp, paintOn, painted, pricedFrom, curveOf, rightsOf, onAWebsite, paid, lastOf, namesakes, standing } from '../../public/market/floor/numbers.js';
 const JUP = 'https://lite-api.jup.ag', DEX = 'https://api.dexscreener.com/token-pairs/v1/solana/', RPCS = ['https://solana.api.pocket.network', 'https://solana-rpc.publicnode.com', 'https://solana.publicnode.com'];
 const PAGE = 'https://officenoun.xyz/market/floor/';
 
@@ -59,16 +59,14 @@ async function selling(t, worth) {
   try { const j = await patiently(() => get(`${JUP}/swap/v1/quote?inputMint=${t.id}&outputMint=${USDC}&amount=${amount}&slippageBps=100`)); return { gets: Math.min(worth, Number(j.outAmount) / 1e6), slot: j.contextSlot }; } catch (e) { return e.status === 400 ? null : undefined; }
 }
 /* who can still do what to it, off the chain: change its name, take it back out of a wallet, put a fee on moving it. null where nobody would say */
-async function rights(id) {
-  const [a, c] = await Promise.all([rpc('getAccountInfo', [id, { encoding: 'jsonParsed' }]), cardOf(id).then((at) => rpc('getAccountInfo', [at, { encoding: 'base64' }])).catch(() => null)]), own = coinSays(a?.value); if (!own) return null;
-  const m = own.open === null ? c?.value && cardSays(c.value.data[0]) : own; return { name: m ? m.open : null, picture: m?.uri || null, extras: own.extras };
-}
+const rights = (id) => rightsOf(rpc, id);
 const POWERS = { permanentDelegate: "Somebody can take it out of anybody's wallet.", transferHook: 'A program its maker chose runs every time it moves.', transferFeeConfig: 'It can have a fee on every move.', pausableConfig: 'Somebody can stop it moving altogether.', mintCloseAuthority: 'Its maker can close it down once nobody holds any.', defaultAccountState: 'New wallets start out frozen.' }, BAD = ['permanentDelegate', 'transferHook', 'pausableConfig', 'defaultAccountState'];
 /* whether the office's own wallet has some. every answer says so, for every coin, because nobody should have to remember who's telling them */
 const weHold = async (id) => (await rpc('getTokenAccountsByOwner', [OFFICE, { mint: id }, { encoding: 'jsonParsed' }])).value.some((x) => Number(x.account.data.parsed.info.tokenAmount.amount) > 0);
 /* a blank where somebody's looking for "do they hold it?" reads as a no, so it never goes out by itself. deep seeker on the colony caught that one, on our own coin */
 export const whose = (made, hold) => ({ we_made_it: made, we_hold_some: hold ?? (made ? true : null), read_just_now: hold !== null,
   how_we_know: (hold !== null ? "Read off the chain just now, from the wallet our coins were made from." : made ? "Nobody would read us the wallet just now. We've said we hold some of our own coins since we made them." : 'Nobody would read us our wallet just now, so we can’t say.') + ' People who work here could have their own, and we don’t count those.' });
+const HOUSE = /^https:\/\/([\w-]+\.)*(officenoun\.xyz|pointcast\.xyz|mhoydich\.workers\.dev)(\/|$)/;
 const WHY = "It's true when its maker can still make more of it, when somebody can freeze it, take it back or stop it moving, or when a different coin with the same name is verified or has five times the money.";
 
 export async function coin(id) {
@@ -88,7 +86,7 @@ export async function coin(id) {
     sells[1] === undefined ? "We couldn't get a selling price just now." : sells[1] === null ? `Nobody could sell $1,000 of it right now.${inside < 1000 ? " There isn't that much in it." : ''}` : `If you sold $1,000 of it right now, you'd get about ${money(sells[1])}.${last === null ? '' : ` The first $100 brings back ${money(sells[0])}, and the last $100 of a $5,000 sale brings back ${money(last)}.`}`,
     ...(paint?.share >= 0.05 ? [`Its price counts ${paint.all}, but only ${paint.there} of that is in the pool.`] : []),
     !same ? "We couldn't check who else is using its name just now." : same.length ? `At least ${same.length === 1 ? 'one other coin uses' : count(same.length) + ' other coins use'} the same name or ticker.${which} Compare the whole address before you do anything.` : 'We found no other coin with its name.',
-    ...(f.more ? ['Its maker can still make more of it.'] : []), ...(f.freeze ? ["Its maker can freeze it in people's wallets."] : []), ...powers.map((p) => POWERS[p]), ...(can?.name ? ['Its name and picture can still be changed.'] : []),
+    ...(f.more ? ['Its maker can still make more of it.'] : []), ...(f.freeze ? ["Its maker can freeze it in people's wallets."] : []), ...powers.map((p) => POWERS[p]), ...(can?.name ? ['Its name and picture can still be changed.'] : can?.name === false && onAWebsite(can.picture) ? [HOUSE.test(can.picture) ? 'Nobody can change its name, us included. Its picture is a file on our own site, so that part we could change.' : 'Nobody can change its name. Its picture is a file on a website, though, so whoever runs that can swap it.'] : []),
     made ? `We made this coin${hold === false ? '.' : ' and we hold some.'}` : hold ? "We didn't make this coin. Our wallet has some." : hold === null ? "We didn't make this coin." : "We didn't make this coin and our wallet has none.",
   ];
   return { status: 200, body: {
@@ -101,7 +99,7 @@ export async function coin(id) {
       price_worked_out_from: pool?.from ? { ...pool.from, note: "price_uses is its own pool's vault plus the signed number next to it (virtual_quote_reserves in the pool's account). That number is two things at once: not_there, which is money the pool counts that isn't in it, less fees_waiting (protocol_fees and creator_fees), which sit in the vault until somebody collects them. The price is the same before and after they do." } : null,
       quoted: slots.length ? { by: 'Jupiter', what: 'What it would pay for each size, after fees and what the sale itself does to the price. Each size is its own question, and we leave out any answer bigger than the money in the pools.', first_slot: Math.min(...slots), last_slot: Math.max(...slots) } : null },
     trading_24h: { usd: round(f.traded), buys: f.buys, sells: f.sells, wallets: f.traders || null, share_without_bots: t.part ? null : round(f.realShare) }, holders: f.holders ?? null, ten_biggest_hold_percent: round(f.top),
-    maker: { can_make_more: f.more, can_freeze: f.freeze, can_change_its_name: can ? can.name : null, picture_kept_at: can?.picture || null, other_powers: can && powers, coins_made: f.made ?? null },
+    maker: { can_make_more: f.more, can_freeze: f.freeze, can_change_its_name: can ? can.name : null, picture_kept_at: can?.picture || null, picture_file_can_be_swapped: can?.picture ? can.name === true || onAWebsite(can.picture) : null, other_powers: can && powers, coins_made: f.made ?? null },
     same_name: same && { at_least: same.length, rule: "Counted from Jupiter's list: the same name or ticker once capitals, spaces and punctuation are gone. A copy with one letter swapped isn't counted.", some: others.map((o) => ({ address: o.id, inside_usd: round(o.inside), verified_by_jupiter: o.checked })) },
     page: PAGE + '#' + id,
   } };

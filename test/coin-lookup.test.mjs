@@ -3,7 +3,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { coin, named, whose } from "../functions/_lib/look.js";
 import { answer } from "../functions/coin.js";
-import { OFFICE, OURS, USDC, cardOf, cardSays, coinSays } from "../public/market/floor/numbers.js";
+import { OFFICE, OURS, USDC, cardOf, cardSays, coinSays, onAWebsite } from "../public/market/floor/numbers.js";
 
 const THEIRS = "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump", POOL = "Fk56jfsWWSTWuxpbdBC6aWgjdKaSAC4EMhTTPkFoeURu", WSOL = "So11111111111111111111111111111111111111112";
 const token = (id, more = {}) => ({ id, name: "Tea", symbol: "TEA", decimals: 6, usdPrice: 0.01, mcap: 10000, liquidity: 8000, holderCount: 5, audit: { mintAuthorityDisabled: true, freezeAuthorityDisabled: true }, ...more });
@@ -49,6 +49,17 @@ test("who can still do what to it", async () => {
   assert.equal(await cardOf(THEIRS), "9XQ1xyaxP4ALeRbzj9Rm9KByCuwcLjf5yJ4nbyKLxG5u");
   const put = (t) => { const w = new TextEncoder().encode(t), n = new Uint8Array(4 + w.length); new DataView(n.buffer).setUint32(0, w.length, true); n.set(w, 4); return [...n]; }, card = (open) => btoa(String.fromCharCode(4, ...new Array(64).fill(7), ...put("Tea"), ...put("TEA"), ...put("ipfs://tea"), 0, 0, 0, 1, open ? 1 : 0, 0, 0, 0, 0, 0));
   assert.deepEqual(cardSays(card(true)), { name: "Tea", symbol: "TEA", uri: "ipfs://tea", open: true }); assert.equal(cardSays(card(false)).open, false); assert.equal(cardSays("AAAA"), null);
+});
+
+test("a picture that's a file on somebody's website can be swapped, even when nobody can change the coin", async () => {
+  for (const u of ["https://officenoun-pump-meta.mhoydich.workers.dev", "https://example.com/a.json", "http://x.example/ipns/k51"]) assert.equal(onAWebsite(u), true, u);
+  for (const u of ["ipfs://QmX", "https://ipfs.io/ipfs/QmX", "https://bafybeif.ipfs.w3s.link/a.json", "https://arweave.net/x", "ar://x", "", null, undefined]) assert.equal(onAWebsite(u), false, String(u));
+  const says = async (uri, updateAuthority = null, id = THEIRS) => { const b = await looking({ t: token(id), extensions: [{ extension: "tokenMetadata", state: { updateAuthority, uri } }] }, id); return [b.says.join(" "), b.maker.picture_file_can_be_swapped]; };
+  const site = await says("https://example.com/a.json"); assert.match(site[0], /Nobody can change its name\. Its picture is a file on a website, though, so whoever runs that can swap it\./); assert.equal(site[1], true);
+  const fixed = await says("https://ipfs.io/ipfs/QmX"); assert.doesNotMatch(fixed[0], /swap|change its name/); assert.equal(fixed[1], false);
+  const open = await says("https://ipfs.io/ipfs/QmX", OFFICE); assert.match(open[0], /Its name and picture can still be changed\./); assert.equal(open[1], true);
+  // on our own coin it says so about us
+  const ours = await says("https://officenoun-pump-meta.mhoydich.workers.dev", null, OURS); assert.match(ours[0], /Nobody can change its name, us included\. Its picture is a file on our own site, so that part we could change\./);
 });
 
 test("a name comes back as addresses, and the rule for counting is written next to the count", async () => {
