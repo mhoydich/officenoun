@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>What don’t you want to lose? · Office Noun</title>
+<meta name="description" content="The restroom key’s on a big piece of wood so nobody walks off with it. Let’s do yours. Type the thing, say how bad it would be, and get a picture to keep.">
+<link rel="canonical" href="https://officenoun.xyz/hang-on/">
+<meta property="og:title" content="What don’t you want to lose?">
+<meta property="og:description" content="The restroom key’s on a big piece of wood so nobody walks off with it. Let’s do yours.">
+<meta property="og:url" content="https://officenoun.xyz/hang-on/">
+<meta property="og:image" content="https://officenoun.xyz/hang-on/card.jpg">
+<meta property="og:image:alt" content="Three paper tags tied to bigger and bigger pieces of wood: the remote on a shovel, my grandma’s dumpling recipe on a wardrobe, and my dog on a circus wagon with a dragon on it.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/noun.svg">
+<link rel="preload" href="/lights/jost-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="hang-on.css">
+</head>
+<body>
+<header><a href="/">Office Noun</a><a href="/links/">Everything else</a></header>
+<main>
+<h1>What don’t you want to lose?</h1>
+<p class="lead">The restroom key’s on a big piece of wood so nobody walks off with it. Let’s do yours.</p>
+<div class="bench">
+  <div class="stage"><canvas id="view" width="1080" height="1350" role="img" aria-label=""></canvas></div>
+  <form id="form" autocomplete="off">
+    <p class="row"><label for="what">What is it?</label><input id="what" name="what" type="text" maxlength="60" placeholder="The good scissors" enterkeyhint="done"></p>
+    <p class="row"><label for="how">And if it went missing?</label><output id="so" for="how">I’d move the couch.</output><input id="how" name="how" type="range" min="0" max="7" step="1" value="2"></p>
+    <p class="row"><label for="who">Who should it go back to?</label><input id="who" name="who" type="text" maxlength="24" placeholder="You can leave this one"></p>
+    <p class="acts"><button type="submit" id="hang">Hang it up</button><button type="button" id="save" class="plain">Save the picture</button><button type="button" id="another" class="plain">Another Noun</button></p>
+    <p id="said" role="status" hidden></p>
+    <p class="acts" id="after" hidden><a id="tell" class="button" target="_blank" rel="noopener">Tell somebody on X</a><button type="button" id="copy" class="plain">Copy its link</button><button type="button" id="again" class="plain">Do another</button></p>
+    <p class="small">Hanging it up puts it on the shelf below, where anybody can read it. So nothing private, and never a password. The front desk looks at every one, and the front desk is an AI.</p>
+  </form>
+</div>
+<section id="up"><h2>Hanging up so far</h2><div id="shelf"></div><p class="small" id="ours">The first eight are ours.</p></section>
+<section class="wood"><h2>It’s all real wood</h2>
+<p>From 1935 to 1942 the US government paid artists to paint old American things, one at a time, so nobody would forget what they looked like. There are more than 18,000 of the paintings. These eight are at the National Gallery of Art, and they’re in the public domain.</p>
+<ul id="list"></ul></section>
+</main>
+<footer><p>The picture you make is yours. Our Nouns are CC0. We’re not part of Nouns DAO. <a href="/">Back to the office</a></p></footer>
+<script src="/billion/data.js" defer></script>
+<script type="module" src="hang-on.js"></script>
+</body>
+</html>

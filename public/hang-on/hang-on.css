@@ -1,0 +1,40 @@
+@font-face{font-family:Jost;font-weight:500;font-display:swap;src:url(/lights/jost-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:Jost;font-weight:700;font-display:swap;src:url(/lights/jost-latin-700-normal.woff2) format("woff2")}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}[hidden]{display:none!important}
+body{margin:0;background:#dccfb6;color:#2a2118;font:500 19px/1.5 Jost,Futura,"Avenir Next",system-ui,sans-serif}
+a{color:inherit;text-underline-offset:4px}:focus-visible{outline:3px solid #1f4f78;outline-offset:3px}
+header{display:flex;justify-content:space-between;gap:16px;padding:6px clamp(16px,4vw,40px);font-weight:700}header a{padding:12px 0;text-decoration:none}header a:hover{text-decoration:underline}
+main{width:min(100% - 32px,1160px);margin-inline:auto;padding-bottom:20px}
+h1{font-size:clamp(44px,7.4vw,88px);line-height:.98;letter-spacing:-.035em;margin:12px 0 14px;text-wrap:balance}
+.lead{font-size:clamp(20px,2.4vw,26px);line-height:1.34;max-width:31em;margin:0 0 30px;text-wrap:pretty}
+h2{font-size:clamp(28px,4vw,40px);line-height:1.1;letter-spacing:-.02em;margin:0 0 16px}
+
+/* the picture stays put while you're writing on it */
+.bench{display:grid;grid-template-columns:minmax(0,560px) minmax(0,1fr);gap:clamp(24px,5vw,64px);align-items:start}
+.stage{position:sticky;top:16px}
+canvas{display:block;width:100%;height:auto;aspect-ratio:4/5;background:#f2e9da;box-shadow:0 16px 40px rgba(58,38,10,.3)}
+#view{cursor:pointer}
+form{padding-top:6px}.row{margin:0 0 28px}
+label{display:block;font-weight:700;font-size:22px;line-height:1.2;margin-bottom:8px}
+input[type=text]{width:100%;min-height:60px;padding:8px 16px;border:3px solid #2a2118;border-radius:0;background:#fffaf0;color:#2a2118;font:700 26px/1.2 Jost,Futura,"Avenir Next",system-ui,sans-serif}
+input[type=text]::placeholder{color:#85765f;font-weight:500}
+output{display:block;font-weight:700;font-size:clamp(30px,3.6vw,42px);line-height:1.08;letter-spacing:-.02em;min-height:1.1em;color:#a93a20}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:48px;margin:8px 0 0;background:none;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:12px;background:linear-gradient(90deg,#8d6b41,#5d3f1e)}
+input[type=range]::-moz-range-track{height:12px;background:linear-gradient(90deg,#8d6b41,#5d3f1e)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:36px;height:48px;margin-top:-18px;border:3px solid #2a2118;border-radius:4px;background:#e9cb97}
+input[type=range]::-moz-range-thumb{width:30px;height:42px;border:3px solid #2a2118;border-radius:4px;background:#e9cb97}
+.acts{display:flex;flex-wrap:wrap;gap:12px;margin:0 0 20px}
+button,.button{display:inline-block;min-height:56px;padding:12px 24px;border:3px solid #2a2118;border-radius:0;background:#2a2118;color:#fff6e4;font:700 20px/1.3 Jost,Futura,"Avenir Next",system-ui,sans-serif;text-decoration:none;cursor:pointer}
+button:hover,.button:hover{background:#a93a20;border-color:#a93a20}.plain{background:none;color:#2a2118}.plain:hover{color:#fff6e4}button:disabled{opacity:.5;cursor:default}
+#said{margin:0 0 18px;font-size:20px;font-weight:700}#said a{white-space:nowrap}
+.small{font-size:17px;line-height:1.45;color:#54462f;max-width:34em}
+section{margin-top:clamp(48px,8vw,90px)}
+#shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(236px,1fr));gap:26px 22px}
+#shelf a{display:block}#shelf canvas{box-shadow:0 10px 22px rgba(58,38,10,.26);transition:transform .16s}#shelf a:hover canvas{transform:translateY(-5px)}
+.wood p{max-width:36em;margin:0 0 18px}
+#list{list-style:none;margin:0;padding:0;columns:2;column-gap:48px;max-width:900px}#list li{break-inside:avoid;padding:9px 0;border-top:1px solid rgba(42,33,24,.28);line-height:1.35}#list b{font-weight:700}#list span{display:block;color:#54462f;font-size:17px}
+footer{width:min(100% - 32px,1160px);margin:50px auto 0;padding:18px 0 34px;border-top:1px solid rgba(42,33,24,.3);font-size:17px;color:#54462f}footer p{margin:0}footer a{white-space:nowrap}
+@media (max-width:860px){.bench{grid-template-columns:minmax(0,1fr)}.stage{position:static}#list{columns:1}}
+@media (max-width:560px){#shelf{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 12px}.acts button,.acts .button{flex:1 1 auto;text-align:center;padding-inline:16px}}
+@media (prefers-reduced-motion:reduce){#shelf canvas{transition:none}}
