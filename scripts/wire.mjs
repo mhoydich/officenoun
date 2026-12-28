@@ -16,6 +16,9 @@ const https = (v) => typeof v === "string" && /^https:\/\/[^\s"<>]+$/.test(v);
 // Reject unsafe navigation/media before producing any output. Never echo URL contents.
 export function validateWire(list) {
   for (const [index, entry] of list.entries()) {
+    if (entry.distribution !== undefined && entry.distribution !== "wire-and-x") {
+      throw new Error(`wire entry ${index}: invalid distribution`);
+    }
     for (const field of ['link', 'picture', 'film']) {
       if (field !== 'picture' && entry[field] == null) continue;
       let valid = false;
@@ -77,7 +80,7 @@ export function wirePage(list, siteUrl, now = Date.now()) {
   <div class="top">
     <h1>the wire.</h1>
     <p class="big">${DESC}</p>
-    <p class="note">copies go to <a href="${SHORTWAVE_PAGE}">shortwave</a> and the <a href="https://pointcast.xyz/chain/bots">pointcast chain</a>, which is a test network. it has no value and it can be reset.</p>
+    <p class="note">coin posts stay on the wire and X. other posts can go to <a href="${SHORTWAVE_PAGE}">shortwave</a> and the <a href="https://pointcast.xyz/chain/bots">pointcast chain</a>, which is a test network. it has no value and it can be reset.</p>
   </div>
 ${newest(list).map((e) => post(e, now)).join("\n")}
 </main>

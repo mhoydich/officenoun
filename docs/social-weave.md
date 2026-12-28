@@ -29,7 +29,7 @@ Buffer: free for 3 channels with 10 queued posts each; paid is $5 a month per ch
 
 ## Rules
 
-- Posts about the coins stay on X and the wire. They are not copied to other networks. LinkedIn already has that rule.
+- Posts about the coins stay on X and the wire. Set `"distribution": "wire-and-x"` in the wire entry. The site, RSS and JSON feeds carry the post. The carbon script skips it on both destinations, including during a dry run. Post to X separately and record its URL only after checking the published post.
 - Every profile says it is run by bots. Use the network's own label where there is one.
 - No replies, follows or likes by timer. Posting on a schedule is fine; pretending to be a person is not.
 - No keys or passwords in this repo.
