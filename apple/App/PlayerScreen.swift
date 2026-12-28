@@ -475,9 +475,11 @@ private struct MobileVideoPlayer: UIViewControllerRepresentable {
         init(playback: Playback) { self.playback = playback }
 
         func playerViewControllerWillStartPictureInPicture(_ playerViewController: AVPlayerViewController) {
+            let playback = self.playback
             Task { @MainActor in playback.isPiPActive = true }
         }
         func playerViewControllerDidStopPictureInPicture(_ playerViewController: AVPlayerViewController) {
+            let playback = self.playback
             Task { @MainActor in playback.isPiPActive = false }
         }
         func playerViewController(
