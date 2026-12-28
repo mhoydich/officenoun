@@ -4,6 +4,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { createCanvas, svgToGrid } from "./png.mjs";
 import { renderCharterPage, renderDeskPage, renderHomeDeskCallout } from "./desk-pages.mjs";
 import { buildHorsePages } from "./horse-pages.mjs";
+import { buildStore } from "./store.mjs";
 import { buildDiscovery } from "./discovery.mjs";
 import { buildReceipts } from "./receipts.mjs";
 import { buildWire } from "./wire.mjs";
@@ -550,6 +551,7 @@ await buildLanguages(root, publicDir);
 await rm(distDir, { force: true, recursive: true });
 await mkdir(distDir, { recursive: true });
 await cp(publicDir, distDir, { recursive: true });
+await buildStore(distDir);
 // The time clock reads our own desks from data/desks.json.
 await cp(path.join(root, "data/desks.json"), path.join(distDir, "clock/desks.json"));
 await cp(path.join(root, "data/floor-three-prompts.json"), path.join(distDir, "floor-three/prompts.json"));

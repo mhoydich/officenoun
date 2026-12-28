@@ -77,6 +77,7 @@ ${f.table.map((h) => `        <li><b>${esc(h.name)}</b><span class="bar"><i styl
   <div class="notes">
 ${words.notes.map((x) => `    <section><h3>${esc(x.head)}</h3><p>${esc(x.text.replace('{gap}', f.close.gap.toFixed(4)).replace('{first}', f.close.first).replace('{second}', f.close.second).replace('{quick}', f.quick.name).replace('{lap}', lap(f.quick.seconds)).replace('{race}', f.quick.race))}</p></section>`).join('\n')}
   </div>
+  <p><a href="/store/">Free from the Company Store — print the first guest finish, race 877.</a></p>
   <section class="next">
     <h2>${esc(words.next.head)}</h2>
     <p>${esc(words.next.text)}</p>
