@@ -1,5 +1,5 @@
 {
- "about": "every piece on the walls film (branch walls-tv), in the order it plays. slug is its address at /piece/, and it stays the same once it's given. names, x names and links come from art-notes.json. the pages are made by scripts/pieces.mjs. did and for are for a picture somebody drew for a project. soon means it came after the long film was made, and off means it's staying off it.",
+ "about": "every piece on the walls film (branch walls-tv), in the order it plays. slug is its address at /piece/, and it stays the same once it's given. names, x names and links come from art-notes.json. the pages are made by scripts/pieces.mjs. did and for are for a picture somebody drew for a project. soon means it came after the long film was made, and off means it's staying off it. play is for one that does something when you touch it: what the button says, and how the front page puts it. the real one comes from /real/ on the films' site. tall is for a tall one, and size is for one that's always so many pixels square, so it gets scaled to fit.",
  "film": "https://walls-tv.officenoun.pages.dev",
  "pieces": [
   {
@@ -38,7 +38,11 @@
    "line": "he's a clock, and those are his own hands.",
    "know": "this is his nine to five. the real one tells your time, whichever way you turn him.",
    "pic": "rj6pbjhp-43197.webp",
-   "soon": true
+   "soon": true,
+   "play": [
+    "Turn him round",
+    "turn a clock round"
+   ]
   },
   {
    "slug": "working-cat",
@@ -740,7 +744,11 @@
    "kind": "animal",
    "line": "it's a maki roll with a horse inside.",
    "know": "not a horse-shaped roll. not a roll-shaped horse. jeffrey was very clear.",
-   "pic": "eknnm4kk-6.webp"
+   "pic": "eknnm4kk-6.webp",
+   "play": [
+    "Get a new horse",
+    "order a roll with a horse in it"
+   ]
   },
   {
    "slug": "waiting-on-that-pay-day",
@@ -840,7 +848,12 @@
    "kind": "thing",
    "line": "you draw a line, and it never stops moving.",
    "know": "golan levin wrote it in 1998. it still works.",
-   "pic": "rj6pbjhp-9954.webp"
+   "pic": "rj6pbjhp-9954.webp",
+   "play": [
+    "Draw a line",
+    "draw a line that never stops moving"
+   ],
+   "size": 800
   },
   {
    "slug": "tez-dozen-270",
@@ -1283,7 +1296,11 @@
    "kind": "place",
    "line": "the sign says go home. the map says fifteen more miles.",
    "know": "it's a game. you're the one driving.",
-   "pic": "vbyp2yyr-5.webp"
+   "pic": "vbyp2yyr-5.webp",
+   "play": [
+    "Start the car",
+    "drive fifteen more miles in the dark"
+   ]
   },
   {
    "slug": "where-language-meets-form",
@@ -1576,7 +1593,11 @@
    "kind": "thing",
    "line": "a small machine for looking at logos. the buttons work.",
    "know": "it keeps every logo people drew for teia, and it says who drew them.",
-   "pic": "rj6pbjhp-715673.webp"
+   "pic": "rj6pbjhp-715673.webp",
+   "play": [
+    "Turn the knob",
+    "turn a knob"
+   ]
   },
   {
    "slug": "elephant-noun-01",
@@ -1612,7 +1633,12 @@
    "kind": "thing",
    "line": "draw a line and it keeps on swimming.",
    "know": "it's yellowtail's cousin. nobody saw it till 2021.",
-   "pic": "rj6pbjhp-17307.webp"
+   "pic": "rj6pbjhp-17307.webp",
+   "play": [
+    "Draw a line",
+    "draw a line that swims"
+   ],
+   "size": 800
   },
   {
    "slug": "froggos-2161",
@@ -1710,7 +1736,11 @@
    "kind": "place",
    "line": "an old window grille in taiwan. the banyan's coming through.",
    "know": "blacksmiths used to hammer good wishes into these. code drew this one.",
-   "pic": "afq5xorp-27463.webp"
+   "pic": "afq5xorp-27463.webp",
+   "play": [
+    "Grow some roots",
+    "grow a banyan"
+   ]
   },
   {
    "slug": "bycicle",
@@ -2135,7 +2165,12 @@
    "kind": "cat",
    "line": "this one's a game. you break the wall with a cat's paw.",
    "know": "you get three paws. there's a mouse in it if you're quick.",
-   "pic": "pzmvgjn6-43.webp"
+   "pic": "pzmvgjn6-43.webp",
+   "play": [
+    "Break the wall",
+    "break a wall with a cat's paw"
+   ],
+   "tall": true
   },
   {
    "slug": "beetle",
@@ -2305,7 +2340,11 @@
    "kind": "animal",
    "line": "three of them, running in notepad.",
    "know": "touch one and it runs faster.",
-   "pic": "vydpgdes-25.webp"
+   "pic": "vydpgdes-25.webp",
+   "play": [
+    "Press a horse",
+    "make a horse run faster"
+   ]
   },
   {
    "slug": "non-linear-landscape",
@@ -2823,7 +2862,11 @@
    "kind": "thing",
    "line": "get to 4,444 points and christmas is saved.",
    "know": "there's a cheat. press the yellow button on the left.",
-   "pic": "l2wzauwm-49.webp"
+   "pic": "l2wzauwm-49.webp",
+   "play": [
+    "Save Christmas",
+    "save Christmas"
+   ]
   }
  ]
 }
