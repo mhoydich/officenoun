@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile, stat } from "node:fs/promises";
-import { grid, jobs, town, wheel, onWheel, GROUND, LINE } from "../public/turf/layouts.js";
+import { grid, jobs, town, wheel, onWheel, GROUND, LINE, SQUARE } from "../public/ways/layouts.js";
 const at = (p) => new URL("../public/turf/" + p, import.meta.url);
 const page = await readFile(at("index.html"), "utf8"), lots = page.match(/<div class="lot"[\s\S]*?<\/div>/g), has = (s, re) => (s.match(re) ?? [])[1];
 const OURS = 35; // the buildings we own
@@ -49,7 +49,7 @@ test("it says whose the buildings are, and doesn't say what they cost", () => {
 const SCREENS = [[320, 430], [360, 500], [390, 544], [430, 640], [768, 675], [1280, 528], [1440, 594], [1920, 713]], TALL = lots.map((s) => +has(s, /data-tall="(\d+)"/));
 const jobOf = lots.map((s) => has(s, /data-job="([^"]+)"/)), counts = [...new Set(jobOf)].map((j) => jobOf.filter((k) => k === j).length).sort((a, b) => b - a);
 // the bit of each picture that's got a building on it, not the empty sky around it
-const footprint = (s, i) => ({ l: s.x - LINE / 2 * s.w, r: s.x + LINE / 2 * s.w, b: s.y + (GROUND - .5) * s.w, t: s.y + (GROUND - .5 - TALL[i] / 600) * s.w });
+const wide = (s) => s.k * SQUARE, footprint = (s, i) => ({ l: s.x - LINE / 2 * wide(s), r: s.x + LINE / 2 * wide(s), b: s.y + (GROUND - .5) * wide(s), t: s.y + (GROUND - .5 - TALL[i] / SQUARE) * wide(s) });
 const clash = (a, b) => Math.min(a.r, b.r) - Math.max(a.l, b.l) > .5 && Math.min(a.b, b.b) - Math.max(a.t, b.t) > .5;
 function check(spots, W, height, what) {
   assert.equal(spots.length, OURS, what);
@@ -69,20 +69,20 @@ test("in rows, by job and on the map, everybody's whole, on the page and not sta
   for (const [W, H] of SCREENS) {
     const g = grid(OURS, W, H), j = jobs(counts, W, H), t = town(lots.map(place), TALL, W, H);
     check(g.spots, W, g.height, "rows"); check(j.spots.map((s) => s), W, j.height, "jobs"); check(t.spots, W, t.height, "map");
-    assert.ok(g.height <= H + 1 && j.height <= H + 24 && t.height <= H + 1, `${W} fits in ${H}`); assert.ok(g.spots[0].w > W / 9 || W > 700, "and they're not too small");
+    assert.ok(g.height <= H + 1 && j.height <= H + 24 && t.height <= H + 1, `${W} fits in ${H}`); assert.ok(wide(g.spots[0]) > W / 9 || W > 700, "and they're not too small");
     assert.equal(j.labels.length, counts.length);
     // nobody's been moved more than a couple of doors along
-    const far = t.spots.map((s, i) => Math.hypot(s.x - t.pins[i].x, s.y + (GROUND - .5) * s.w - t.pins[i].y) / s.w);
+    const far = t.spots.map((s, i) => Math.hypot(s.x - t.pins[i].x, s.y + (GROUND - .5) * wide(s) - t.pins[i].y) / wide(s));
     assert.ok(Math.max(...far) < 1.3, `the furthest shuffle at ${W} is ${Math.max(...far).toFixed(2)} pictures`);
   }
 });
 
 test("the wheel holds everybody, the office starts at the top, and it goes all the way round", () => {
   for (const [W, H] of SCREENS) {
-    const o = wheel(OURS, W, H), top = onWheel(o, 0, 0), next = onWheel(o, 1, o.step);
+    const o = wheel(OURS, W, H), top = onWheel(o, 0, 0), next = onWheel(o, 1, o.angles[1]), w = o.k * SQUARE;
     assert.ok(Math.abs(top.x - W / 2) < .01 && top.y > 0 && Math.abs(next.x - top.x) < .01 && Math.abs(next.y - top.y) < .01);
-    for (let i = 0; i < OURS; i++) { const s = onWheel(o, i, .4), up = Math.hypot(s.x - o.x, s.y - o.y); assert.ok(Math.abs(up - o.R - (GROUND - .5) * o.w) < .01); }
-    assert.ok(o.step * o.R >= LINE * o.w, "there's a gap between neighbors"); assert.ok(o.height <= Math.min(W, H) + 1);
+    for (let i = 0; i < OURS; i++) { const s = onWheel(o, i, .4), up = Math.hypot(s.x - o.x, s.y - o.y); assert.ok(Math.abs(up - o.R - (GROUND - .5) * w) < .01); }
+    assert.ok(o.angles[1] * o.R >= LINE * w, "there's a gap between neighbors"); assert.ok(o.height <= Math.min(W, H) + 1);
   }
 });
 

@@ -14,18 +14,6 @@ h2{margin:0 0 10px;font-size:clamp(34px,5vw,60px);line-height:1;letter-spacing:-
 h3{margin:0 0 10px;font-size:20px;line-height:1.2;font-weight:700}
 .lead{margin:0;font-size:clamp(20px,2.2vw,27px);line-height:1.35;max-width:34em}
 .street{display:flex;overflow-x:auto;overflow-y:hidden;background:var(--sky);scrollbar-width:none;-webkit-overflow-scrolling:touch}.street::-webkit-scrollbar{display:none}.street:focus-visible{outline-offset:-4px}@media(hover:hover){.street{cursor:grab}.street:active{cursor:grabbing}}
-/* seven ways to look at the same buildings */
-.ways{display:flex;flex-wrap:wrap;gap:8px;background:var(--sky);margin:0;padding:18px max(clamp(16px,3vw,32px),calc((100vw - 1240px)/2 + 32px)) 12px;scroll-margin:0}
-.ways button{min-height:44px;padding:5px 15px;border:3px solid var(--ink);background:none;color:var(--ink);font-size:18px}.ways [aria-pressed=true]{background:var(--ink);color:#fff}
-.view{position:relative;overflow:hidden;background:var(--sky);transition:height .75s cubic-bezier(.45,.05,.2,1)}
-.stage{position:absolute;inset:0;cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}[data-way=wheel]>.stage{touch-action:pan-y;cursor:grab}[data-way=wheel]>.stage:active{cursor:grabbing}
-.tile{position:absolute;left:0;top:0;display:block;pointer-events:none;will-change:transform}.tile img{display:block;width:100%;height:100%}.tile:focus-visible{outline-offset:-3px}
-.ground,.rim,.runner,.tag{position:absolute;pointer-events:none;opacity:0;transition:opacity .4s}.ground{inset:0;width:100%;height:100%}.runner{height:auto}
-[data-way=map]>.stage .ground,[data-way=wheel]>.stage .rim,[data-way=wheel]>.stage .runner,[data-way=job]>.stage .tag{opacity:1;transition-delay:.35s}
-.land{fill:#8cc56d}#turf rect{fill:#a4d585}.string{stroke:var(--ink);stroke-width:1.6;fill:none}.pin{fill:var(--red)}.pin.home{fill:var(--cab);stroke:var(--ink);stroke-width:1.6}
-.tag{left:0;top:0;margin:0;font-weight:700;font-size:clamp(17px,2vw,26px);line-height:1.1;letter-spacing:-.01em}
-.inside{fill:#b5e3ed}.tarmac{fill:none;stroke:var(--road)}.dashes{fill:none;stroke:var(--cab)}
-.go .runner{animation:step .5s steps(2,jump-none) infinite alternate}[data-way=wheel] .me{visibility:hidden}
 /* room at both ends, so the office starts in the middle and the last place finishes there */
 .street::before,.street::after{content:"";flex:none;width:calc((100% - var(--w))/2)}
 .lot{flex:none;width:var(--w)}.lot img{display:block;width:100%;height:auto;-webkit-user-drag:none;user-select:none}
@@ -49,4 +37,6 @@ li{break-inside:avoid;border-top:3px solid var(--ink)}li a{display:flex;gap:12px
 footer{padding-top:14px;padding-bottom:34px;font-size:17px}
 @media(min-width:861px){#map{position:sticky;top:24px}}@media(max-width:860px){.plan{grid-template-columns:minmax(0,1fr)}#map{max-width:560px}}
 @media(max-width:640px){.road{grid-template-columns:auto minmax(0,1fr);gap:0 16px}.sign{grid-column:1/-1;min-height:190px;padding-bottom:4px}.me{width:112px}.knobs{align-self:center;justify-self:stretch;padding:0 0 14px}}
-@media(prefers-reduced-motion:reduce){.me,.runner{animation:none!important}.view,.ground,.rim,.runner,.tag{transition:none!important}}
+.ground{inset:0;width:100%;height:100%}[data-way=map]>.stage .ground{opacity:1;transition-delay:.35s}.land{fill:#8cc56d}#turf rect{fill:#a4d585}.string{stroke:var(--ink);stroke-width:1.6;fill:none}.pin{fill:var(--red)}.pin.home{fill:var(--cab);stroke:var(--ink);stroke-width:1.6}
+.inside{fill:#b5e3ed}.tarmac{stroke:var(--road)}.dashes{stroke:var(--cab)}
+@media(prefers-reduced-motion:reduce){.me{animation:none!important}}
