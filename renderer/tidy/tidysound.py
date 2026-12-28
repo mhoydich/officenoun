@@ -70,11 +70,15 @@ for a,m in((31.35,55),(31.72,51)): tick(a,m,.20,-.2,'reed',.42); tick(a,m-12,.12
 whoosh(T.T_END-.05,.7,.03,False); clack(T.T_END+.62,.16,0,2100); tick(T.T_END+.62,96,.12,0,'box',1.4)
 beat(T.T_END,'F',.9)
 for q,m in((0,81),(.5,84),(1,86),(2,88),(3,86)): add(dry,T.T_END+q*B,tone(m,1.5,'marimba'),.13)
-for q,m in enumerate((36,48,55,60,64,67,71,74)): add(dry,T.T_END+2+.03*q,tone(m,3.2,'felt' if m>50 else 'bass'),.13 if m>50 else .2,-.5+.13*q)
-for q,m in((0,84),(.5,79),(1,84),(1.5,88),(2,91)): add(dry,T.T_END+2+q*B*.5,tone(m,2.2,'box'),.09,.2)
+Z=T.T_END+2
+if T.CLOTH:
+    beat(Z,'G',.9); Z+=2
+    for q,m in((0,83),(.5,86),(1,79),(2,86),(2.5,88),(3,83)): add(dry,T.T_END+2+q*B,tone(m,1.5,'marimba'),.13)
+for q,m in enumerate((36,48,55,60,64,67,71,74)): add(dry,Z+.03*q,tone(m,3.2,'felt' if m>50 else 'bass'),.13 if m>50 else .2,-.5+.13*q)
+for q,m in((0,84),(.5,79),(1,84),(1.5,88),(2,91)): add(dry,Z+q*B*.5,tone(m,2.2,'box'),.09,.2)
 ir_n=int(1.5*SR); t=np.arange(ir_n)/SR; wet=np.zeros_like(dry)
 for c in(0,1):
     ir=np.random.default_rng(3+c).normal(0,1,ir_n)*np.exp(-4.6*t)*np.minimum(1,t/.012); ir=np.convolve(ir,np.ones(7)/7,'same'); ir/=np.sqrt((ir**2).sum()); wet[c]=fftconvolve(dry[c]+.45*fx[c],ir)[:n]
 o=dry*.9+fx+wet*.20; e=int(.9*SR); o[:,-e:]*=np.linspace(1,0,e)**1.4; o=np.tanh(o*1.25)/1.25; pk=np.abs(o).max(); o*=.84/pk; r=lambda a,b: 20*np.log10(np.sqrt((o[:,int(a*SR):int(b*SR)]**2).mean())+1e-9)
 print('peak was',round(pk,2),'loudness by part:',[(a,round(r(a,b),1)) for a,b in((0,2),(2,4),(4,6),(6,8.5),(9,11),(11,13.5),(14,17),(18,21),(22,27),(28,29.8),(30.4,31),(31,32.4),(32.5,34.5),(34.5,36.4))])
-w=wave.open('/home/claude/art/tidy/tidy.wav','wb'); w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((np.clip(o.T,-1,1)*32767).astype('<i2').tobytes()); w.close()
+w=wave.open('/home/claude/art/tidy/'+('cloth' if T.CLOTH else 'tidy')+'.wav','wb'); w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((np.clip(o.T,-1,1)*32767).astype('<i2').tobytes()); w.close()

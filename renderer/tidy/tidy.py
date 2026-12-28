@@ -5,7 +5,7 @@ import numpy as np,cv2
 from PIL import Image
 from wall import draw_text,width,CREAM,L,art_first
 from film import POSE
-HERE='/home/claude/art/tidy/'; W,H,FPS=1080,1920,30; AX,AY=40,318; END=36.6; FLOOR=1560
+HERE='/home/claude/art/tidy/'; W,H,FPS=1080,1920,30; AX,AY=40,318; CLOTH=bool(os.environ.get('CLOTH')); END=40.4 if CLOTH else 36.6; FLOOR=1560
 P=json.load(open(HERE+'plan-tall.json')); N=len(P['pieces']); LAST=P['last']; AW,AH=P['AW'],P['AH']; S=np.array(P['sizes'],np.float32); rng=np.random.default_rng(12)
 so=ctypes.CDLL(HERE+'blit.so'); so.blit.argtypes=[ctypes.c_void_p,ctypes.c_int,ctypes.c_int,ctypes.c_void_p,ctypes.c_int,ctypes.c_int]+[ctypes.c_float]*7
 def blit(f,t,cx,cy,w,h,r=0.,a=1.,soft=1.): so.blit(f.ctypes.data,W,H,t.ctypes.data if t is not None else None,t.shape[1] if t is not None else 1,t.shape[0] if t is not None else 1,cx,cy,w,h,r,a,soft)
@@ -32,6 +32,25 @@ def moving(i):
     r=subprocess.run(['ffmpeg','-v','error','-i',f,'-t','6','-vf',f'fps=12,scale={w}:{h}:flags=area','-f','rawvideo','-pix_fmt','rgb24','-'],capture_output=True); n=len(r.stdout)//(w*h*3)
     if n<2: return None
     fr=np.frombuffer(r.stdout[:n*w*h*3],np.uint8).reshape(n,h,w,3); return [mips(np.ascontiguousarray(x)) for x in fr]
+# ---- the same film with a cloth over everything, for places where the people who made the pictures haven't said yes yet ----
+def cloth(w,h,seed,poke=(),sway=0.):
+    r=np.random.default_rng(seed); x,y=np.meshgrid(np.linspace(0,1,w,dtype=np.float32),np.linspace(0,1,h,dtype=np.float32)); f=np.zeros((h,w),np.float32); wide=w/h
+    for k in range(4): n=(r.uniform(2.2,4.2) if k<2 else r.uniform(5,8))*wide; f+=(.62 if k<2 else .24)*np.sin(2*np.pi*(n*x+r.uniform())+.7*np.sin(2.2*y+r.uniform(0,6))+sway*(.5+y)*(1 if k%2 else -1))
+    f*=(.30+.70*y)*np.clip(1-6*(.05-y),0,1); px=h
+    for a,b,rx,ry,am in poke: f+=am*np.exp(-(((x-a)*wide/rx)**2+((y-b)/ry)**2))
+    gx=np.gradient(f,axis=1)*px; gy=np.gradient(f,axis=0)*px; s_=.0092*gx+.0125*gy; light=1+np.where(s_>0,.30*np.tanh(s_*.55),.62*np.tanh(s_*.62)); light*=.925+.055*np.clip(f,-1.2,1.6); light*=1+.10*np.exp(-((y-.022)/.018)**2)-.13*np.exp(-((y-.075)/.022)**2)
+    light*=1-.10*np.exp(-(x/.03)**2)-.10*np.exp(-((1-x)/.03)**2)
+    c=np.array([226,212,186],np.float32)*light[...,None]*(1+.012*r.normal(0,1,(h,w,1)).astype(np.float32)); hem=.935+.022*np.sin(2*np.pi*(3.1*wide*x+r.uniform())+sway)+.010*np.sin(2*np.pi*(6.3*wide*x+r.uniform())); d=(hem-y)*h
+    under=np.array([44,32,28],np.float32)*(1+.5*(y>.985))[...,None]; k=np.clip(d,0,1)[...,None]; sh=np.clip(1+d/(.03*h),.35,1)[...,None]; return np.ascontiguousarray(np.clip(c*k+under*np.where(d[...,None]<0,2-sh-.6*sh,1)*(1-k),0,255).astype(np.uint8))
+def covered(i):
+    """whatever's under there, it keeps still, or it doesn't"""
+    p=P['pieces'][i]; w,h=P['sizes'][i]; big=i<3 or i==LAST; side=620 if big else 300 if i<21 else 200; k=side/max(w,h); w,h=max(2,round(w*k)),max(2,round(h*k)); r=np.random.default_rng(900+i); up=lambda q,a: a*max(0,math.sin(q*2*math.pi*2))*(q<.25)
+    if i==0: return None,[mips(cloth(w,h,i,[(.37,.24-up(q/36,.05),.075,.07,3.2),(.63,.24-up(q/36,.05),.075,.07,3.2),(.5,.56-up(q/36,.03),.33,.25,3.0)],.12*math.sin(q/36*2*math.pi))) for q in range(36)]
+    if i==1: return None,[mips(cloth(w,h,i,[(.27,.20,.045,.12,3.0),(.73,.20,.045,.12,3.0),(.5+.02*math.sin(q/36*4*math.pi),.50,.17,.26,3.2)],.12*math.sin(q/36*2*math.pi))) for q in range(36)]
+    if i==2: return None,[mips(cloth(w,h,i,[(.45,.30,.15,.15,3.4),(.82,.52+.06*math.sin(q/36*6*math.pi),.05,.05,2.6),(.45,.74,.24,.17,2.0)],.12*math.sin(q/36*2*math.pi))) for q in range(36)]
+    if i==LAST: return None,[mips(cloth(w,h,i,[(.5,.32-up(q/36,.07),.11,.13,3.0),(.5+.06*math.sin(q/36*4*math.pi),.66,.36,.07,3.2)],.1*math.sin(q/36*2*math.pi))) for q in range(36)]
+    if not p['moves']: return mips(cloth(w,h,i,[(r.uniform(.3,.7),r.uniform(.25,.6),r.uniform(.14,.3),r.uniform(.14,.3),r.uniform(.3,.9))])),None
+    a,b,n,m=r.uniform(0,6),r.uniform(0,6),int(r.integers(1,4)),int(r.integers(1,4)); return None,[mips(cloth(w,h,i,[(.5+.24*math.sin(2*math.pi*n*q/36+a),.46+.18*math.sin(2*math.pi*m*q/36+b),.13,.13,2.0)],.35*math.sin(2*math.pi*q/36+a))) for q in range(36)]
 def tex(i,t,px):
     m=TEX[i] if MOV[i] is None else MOV[i][int(t*12+i*7)%len(MOV[i])]; j=0
     while j+1<len(m) and max(m[j+1].shape[:2])>=px*.96: j+=1
@@ -119,11 +138,16 @@ def note(t0,t1,x,*ls): return t0,t1,layer([(s,x,1690+i*54,sz,w,c) for i,(s,sz,w,
 GLOW=np.full((4,4,3),(255,214,120),np.uint8)
 def setup():
     global TEX,MOV,DIM,LIT,SAY,COUNT,TAGS,OWL
-    TEX=[still(i) for i in range(N)]; MOV=[moving(i) for i in range(N)]; DIM,LIT=room(); m=sum(p['moves'] for p in P['pieces'][:LAST])
+    TEX,MOV=(map(list,zip(*[covered(i) for i in range(N)])) if CLOTH else ([still(i) for i in range(N)],[moving(i) for i in range(N)])); DIM,LIT=room(); m=sum(p['moves'] for p in P['pieces'][:LAST])
     SAY=[said(-1,1.9,'in november','we bought a frog.'),said(2.05,2.95,'then a goat.'),said(3.05,3.95,'then a skeleton.'),said(5.9,8.5,'it got a bit','out of hand.'),said(8.75,13.3,'so the owl','tidied up.'),said(13.6,17.3,'then he did it','by who made them.'),said(17.6,21.3,'then by how much','they move.'),said(21.7,27.3,'then he found out','it spins.'),said(27.8,29.9,'then he put it','all back.'),said(30.7,32.3,'and then another','one came in.'),said(32.8,99,f'{N} pictures,',f"by {P['people']} people."),
          note(11.1,13.3,64,('it took him all night.',44,5,GOLD)),note(15.,17.3,372,(f"{P['people']} people, so far.",44,5,GOLD)),note(19.,21.3,64,(f"{m} of them can't sit still.",44,5,GOLD)),note(30.95,32.3,372,('Meow - The Croco Rider,',40,5,GOLD),('by P1.',40,5,GOLD)),note(33.1,99,372,('officenoun.xyz/wall',62,7,CREAM),('tap one, and it says whose it is.',36,5,GOLD))]
+    if CLOTH:
+        SAY=[x for x in SAY if x[0]<32 and not 30.9<x[0]<31]+[said(32.8,35.9,f'{N} pictures,',f"by {P['people']} people."),said(36.1,99,"if one's yours, say yes",'and the cloth comes off.',size=76),note(30.95,32.3,372,("there's a crocodile in this one.",42,5,GOLD)),note(33.4,35.9,372,("they're not ours to show you.",42,5,GOLD)),note(36.4,99,372,('officenoun.xyz/piece',58,7,CREAM),("find your name. there's a button.",38,5,GOLD))]
+        SAY[[q for q,x in enumerate(SAY) if x[0]==11.1][0]]=note(11.1,13.3,64,('by color. it took him all night.',44,5,GOLD))
     COUNT=[layer([(f"{k}",372,1712,96,7,CREAM),('picture.' if k==1 else 'pictures.',372+width(str(k),96,7)+18,1712,48,5,GOLD)]) for k in KS]
-    sh=P['shelf']; o=(AH-sh['height'])/2; c=lambda s: s if width(s,32,5)<=252 else next(s[:j].rstrip()+'…' for j in range(len(s),0,-1) if width(s[:j].rstrip()+'…',32,5)<=252)
+    sh=P['shelf']; o=(AH-sh['height'])/2
+    if CLOTH: sh=dict(sh,labels=[dict(l,name=n) for l,n in zip(sh['labels'],['somebody','somebody else','somebody else','another one','another one','another one','this one','that one','him over there','her over there','you know who','and somebody','one each'])])
+    c=lambda s: s if width(s,32,5)<=252 else next(s[:j].rstrip()+'…' for j in range(len(s),0,-1) if width(s[:j].rstrip()+'…',32,5)<=252)
     TAGS=[(14.3,17.4,layer([(c(l['name']),AX,AY+o+l['y']+11,32,5,CREAM) for l in sh['labels']])),(18.4,21.4,layer([(l['name'],AX,AY+(AH-P['mv']['height'])/2+l['y']-8,38,7,CREAM) for l in P['mv']['labels']]))]
     OWL={k:np.kron(v,np.ones((2,2,1),np.uint8)) for k,v in POSE.items()}
 def ramp(t,a,b): return max(0.,min(1.,(t-a)/(b-a)))
