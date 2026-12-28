@@ -10,7 +10,10 @@ const NUM = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight
 export const far = (g) => (g < .08 ? 'a nose' : g < .2 ? 'a head' : g < .4 ? 'a neck' : g < .75 ? 'half a length' : g < 1.25 ? 'a length' : g < 1.75 ? 'a length and a half' : g < 9.5 ? NUM[Math.round(g)] + ' lengths' : 'a long way');
 export function facts(w, numbers, totals, n) {
   const R = w.RACE, x = R.run(n, numbers[n]), runs = R.field(n).runs, first = x.T[x.order[0]];
-  const went = Array.from(x.order, (stall, i) => { const h = w.HORSES[runs[stall]]; return { id: runs[stall], place: i + 1, stall: stall + 1, name: h.name, from: h.guest ? h.from : '', seconds: x.T[stall], lengths: far((x.T[stall] - first) * 5.6) }; });
+  const went = Array.from(x.order, (stall, i) => {
+    const h = w.HORSES[runs[stall]];
+    return { id: runs[stall], place: i + 1, stall: stall + 1, name: h.name, guest: !!h.guest, from: h.guest ? h.from : '', seconds: x.T[stall], lengths: far((x.T[stall] - first) * 5.6) };
+  });
   const table = totals.horses.filter((h) => !h.guest).sort((a, b) => b.wins - a.wins || b.places - a.places).map((h) => ({ id: h.id, name: h.name, races: h.races, wins: h.wins }));
   let close = null;
   for (let k = 1; k <= totals.last; k++) { const y = R.run(k, numbers[k]), f = R.field(k).runs, gap = y.T[y.order[1]] - y.T[y.order[0]]; if (!close || gap < close.gap) close = { race: k, gap, first: w.HORSES[f[y.order[0]]].name, second: w.HORSES[f[y.order[1]]].name }; }
@@ -19,6 +22,10 @@ export function facts(w, numbers, totals, n) {
 }
 export function page(n, words, f, last) {
   const most = f.table[0].wins, horse = (id) => `<canvas data-horse="${id}" width="64" height="60" aria-hidden="true"></canvas>`;
+  const runner = (h) => h.guest
+    ? `<a href="/track/ticket/#${n}-${h.id}" aria-label="${esc(h.name)}, race ${n} ticket">${esc(h.name)}</a>`
+    : esc(h.name);
+  const credit = (h) => h.from ? 'brought by ' + esc(h.from) : h.guest ? 'guest horse' : 'one of ours';
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -56,7 +63,7 @@ export function page(n, words, f, last) {
     <section aria-labelledby="went">
       <h2 id="went">How it went</h2>
       <ol class="went">
-${f.went.map((h) => `        <li>${horse(h.id)}<b>${esc(h.name)}</b><span class="by">${h.from ? 'brought by ' + esc(h.from) : 'one of ours'}</span><span class="t">${lap(h.seconds)}</span><span class="far">${h.place === 1 ? 'first' : h.lengths}</span></li>`).join('\n')}
+${f.went.map((h) => `        <li>${horse(h.id)}<b>${runner(h)}</b><span class="by">${credit(h)}</span><span class="t">${lap(h.seconds)}</span><span class="far">${h.place === 1 ? 'first' : h.lengths}</span></li>`).join('\n')}
       </ol>
     </section>
     <section aria-labelledby="luck">
@@ -73,7 +80,7 @@ ${words.notes.map((x) => `    <section><h3>${esc(x.head)}</h3><p>${esc(x.text.re
   <section class="next">
     <h2>${esc(words.next.head)}</h2>
     <p>${esc(words.next.text)}</p>
-    <p><a class="go" href="/track/bring/">Bring a horse</a> or <a href="/track/ticket/">pick one to watch</a>.</p>
+    <p><a class="go" href="/track/bring/#when">Check entries</a> or <a href="/track/ticket/">pick a ticket</a>.</p>
   </section>
 </main>
 <footer><p>No betting. Nothing to win and nothing to pay. The number that decides a race comes from <a href="https://drand.love">drand</a>, which isn’t us, and it doesn’t exist until they’re all in the gate. <a href="/track/book/">Every race is in the book.</a></p><p>Nouns are CC0, and so’s this. Not affiliated with Nouns DAO.</p></footer>

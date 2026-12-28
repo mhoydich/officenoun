@@ -73,8 +73,9 @@
   function calendar(race, guest, now) {
     const title = guest ? `${guest.horse.name} · Office Noun guest race` : "Office Noun guest race";
     const line = guest ? `Stall ${guest.stall} · ${guest.horse.name}, brought by ${guest.horse.from}.\n` : "";
+    const ticket = guest ? `Your ticket and finish\nhttps://officenoun.xyz${path(race, guest)}\n` : "";
     const book = guest ? record(guest) : "/track/book/guests/";
-    const description = `${line}Race ${race.n}. Come for the parade. Free to watch. No betting.\n${track}\nGuest book after the next update\nhttps://officenoun.xyz${book}`;
+    const description = `${line}Race ${race.n}. Come for the parade. Free to watch. No betting.\n${track}\n${ticket}Guest book after the next update\nhttps://officenoun.xyz${book}`;
     return [
       "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Office Noun//The Track//EN", "BEGIN:VEVENT",
       `UID:guest-race-${race.n}@officenoun.xyz`, `DTSTAMP:${stamp(now)}`,
