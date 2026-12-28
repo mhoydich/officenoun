@@ -423,7 +423,16 @@ export function evaluateBranchParity({ stdout, error, skipped = false }) {
 }
 
 /** Evaluate pump.fun livestream JSON + thumbnail Last-Modified liveness. */
-export function evaluatePumpFun({ apiStatus, apiJson, apiError, thumbStatus, thumbLastMod, thumbBytes, thumbError, nowMs = Date.now() }) {
+export function evaluatePumpFun({ apiStatus, apiJson, apiEmpty = false, apiError, thumbStatus, thumbLastMod, thumbBytes, thumbError, nowMs = Date.now() }) {
+  if (!apiError && (apiStatus === 204 || (apiStatus === 200 && apiEmpty))) {
+    return {
+      id: "platform/pumpfun",
+      group: "external",
+      status: "off",
+      summary: "off air (no active livestream)",
+      details: { id: null, isLive: false },
+    };
+  }
   if (apiError || apiStatus !== 200 || !apiJson) {
     return {
       id: "platform/pumpfun",
@@ -438,7 +447,7 @@ export function evaluatePumpFun({ apiStatus, apiJson, apiError, thumbStatus, thu
       id: "platform/pumpfun",
       group: "external",
       status: "off",
-      summary: `off air (last clip ${apiJson.id ?? "none"})`,
+      summary: apiJson.id ? `off air (last clip ${apiJson.id})` : "off air (no active livestream)",
       details: { id: apiJson.id ?? null, isLive: false },
     };
   }
@@ -647,9 +656,15 @@ export async function runChecks({
   }
 
   let pumpJson = null;
+  let pumpEmpty = false;
   let pumpParseErr = pumpRes.error;
   if (!pumpParseErr && pumpRes.status === 200) {
-    try { pumpJson = JSON.parse(decode(pumpRes.bytes)); } catch (e) { pumpParseErr = e.message; }
+    const rawPump = decode(pumpRes.bytes).trim();
+    if (!rawPump) {
+      pumpEmpty = true;
+    } else {
+      try { pumpJson = JSON.parse(rawPump); } catch (e) { pumpParseErr = e.message; }
+    }
   }
 
   let thumbRes = null;
@@ -679,6 +694,7 @@ export async function runChecks({
     evaluatePumpFun({
       apiStatus: pumpRes.status,
       apiJson: pumpJson,
+      apiEmpty: pumpEmpty,
       apiError: pumpParseErr,
       thumbStatus: thumbRes?.status ?? null,
       thumbLastMod: thumbRes?.headers?.get?.("last-modified") ?? null,

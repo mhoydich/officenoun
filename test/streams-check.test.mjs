@@ -218,6 +218,8 @@ test("evaluateBranchParity, evaluateFloorNumbers, evaluateLiveSurface, and exter
   assert.match(frozenPump.summary, /stale/);
 
   assert.equal(evaluatePumpFun({ apiStatus: 200, apiJson: { id: 2672677, isLive: false }, nowMs }).status, "off");
+  assert.equal(evaluatePumpFun({ apiStatus: 200, apiJson: null, apiEmpty: true, nowMs }).status, "off");
+  assert.equal(evaluatePumpFun({ apiStatus: 204, apiJson: null, nowMs }).status, "off");
   assert.equal(evaluateYoutube({ status: 404 }).status, "off");
   assert.equal(evaluateTwitch({ status: 400, text: "Invalid Twitch username specified: officenoun" }).status, "off");
   assert.equal(evaluateTwitch({ status: 200, text: "149688684" }).status, "ok");
