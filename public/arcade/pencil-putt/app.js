@@ -59,7 +59,8 @@ function tee(saved) {
   ui.mode(course.name, level ? 'p' + level : day);
   $('stat-a').textContent = level || (index+1) + ' / 3';
   $('stat-b').textContent = course.par;
-  $('stat-c').textContent = strokes;
+  $('label-c').textContent = level ? 'Strokes' : 'Total';
+  $('stat-c').textContent = total(counts) + strokes;
   $('notice').hidden = true;
   $('live').textContent = course.name + ', par ' + course.par;
   controls();
@@ -98,7 +99,7 @@ function shot() {
   moving = 0;
   lastHit = -100;
   strokes++;
-  $('stat-c').textContent = strokes;
+  $('stat-c').textContent = total(counts) + strokes;
   $('notice').hidden = true;
   tap(1.3);
   controls();
@@ -140,7 +141,7 @@ function tick() {
     if (!playable(ball,course)) {
       ball = lastPosition;
       strokes--;
-      $('stat-c').textContent = strokes;
+      $('stat-c').textContent = total(counts) + strokes;
       guideText('Ball replaced. Try another angle.');
     } else {
       const dx = course.cup[0] - ball.x, dy = course.cup[1] - ball.y;
@@ -151,7 +152,8 @@ function tick() {
     }
     controls();
     save();
-    $('live').textContent = strokes + ' strokes. Ball at rest.';
+    $('live').textContent = strokes + (strokes === 1 ? ' stroke' : ' strokes') +
+      ' on this hole. ' + (total(counts) + strokes) + ' total. Ball at rest.';
     return false;
   }
   return true;

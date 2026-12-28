@@ -121,6 +121,9 @@ export function setup(game) {
     else if (result.improved && result.previous != null) messages.push('New best. Previously ' + format(game, result.previous) + '.');
     else if (result.best !== score && result.best) messages.push('Your best · ' + format(game, result.best));
     if (isDaily && !score && game === 'air-mail') messages.push('Fly through at least one ring to earn a stamp.');
+    if (game === 'air-mail' && isDaily && result.saved && result.improved && day === dateKey()) {
+      messages.push('Open Flights to fly beside your best run.');
+    }
     if (isDaily && result.saved && (shift || day === dateKey())) {
       const count = stamps(day).length;
       messages.push((shift ? 'Challenge' : 'Daily shift') + ' · ' + count + ' of 3 complete');

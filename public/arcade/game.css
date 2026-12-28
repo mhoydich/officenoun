@@ -152,3 +152,13 @@ dialog{color:var(--ink)}
   .game .info{padding-top:26px}
   .game #choose{margin-top:4px}
 }
+@media(scripting:none){
+  .game .tools,.game #choose,.game .console{display:none}
+  .game .play{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px}
+  .game .info{padding:0;text-align:center;display:block;min-height:0}
+  .game .portrait{display:inline-grid;margin:0 0 23px}
+  .game .portrait img{width:clamp(90px,20svh,146px)}
+  .name .eyebrow{display:none}
+  .game noscript{max-width:32ch;text-align:center}
+  .game noscript a{display:block;text-decoration:underline;text-underline-offset:4px;padding:12px}
+}
