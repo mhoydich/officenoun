@@ -2,6 +2,8 @@
 
 Check the Office Noun feeds first. A working feed, a local relay heartbeat, and a picture on a public platform are three separate observations. Record the time and which ones you verified.
 
+For invitations, disclosures, clips and destination settings, use [Publishing Office Noun TV](stream-publishing.md).
+
 ## Canonical surfaces
 
 | Surface | Address | Branch / owner | Notes |
@@ -10,7 +12,7 @@ Check the Office Noun feeds first. A working feed, a local relay heartbeat, and 
 | Floor feed (pump.fun source) | `https://live.officenoun.pages.dev/live/floor.m3u8` | `live` (`live-next` staging) · X desk | Live-painted price and trades (`reels 124, 125`), no third-party art. Pieces live at `floor/<seq>.ts`. |
 | The walls (ch 2) | `https://walls-tv.officenoun.pages.dev/walls.m3u8` | `walls-tv` · Second shift | 30-second pieces, with artist credits and no coin content. |
 | Watch page | `https://officenoun.xyz/live/` | `main` · X desk | Opens Office by default. Use `#walls` for channel 2 or `#floor` for the separate Floor feed. |
-| Floor player | `https://officenoun.xyz/live/#floor` | `main` | Plays Office Noun's source directly. The clock follows the video when the player supplies a timestamp. The pump.fun link opens the coin page only when selected. |
+| Floor player | `https://officenoun.xyz/live/floor/` | `main` | Share this address for its own preview card. The old `#floor` link also plays the source directly. The clock follows the video when the player supplies a timestamp. The pump.fun link opens the coin page only when selected. |
 | IPTV playlist | `https://officenoun.xyz/tv.m3u` | `main` (`public/tv.m3u`) | Works in VLC, Apple TV, Android TV, Fire TV. |
 | XMLTV guide | `https://officenoun.pages.dev/guide.xml` | `main` (`functions/guide.xml.js`) | The office lists changes at `/live/now`. The walls lists each six-minute part at `/guide.json`. The separate `/pieces.json` catalogue includes art waiting for a slot. |
 | Now-playing + 24h guide | `https://live.officenoun.pages.dev/live/now` | `live` / `live-next` | JSON state for the current reel and the next 24 hours of transitions. |
@@ -44,7 +46,9 @@ The checker only contacts the five listed Office Noun HTTPS origins. It rejects 
 
 Use `--relay-log` on the operator's machine to read the last 64 KiB of a regular relay log. Only parsed events and counters appear in reports. Counts cover the visible part of the current run. `redials` counts successful recoveries. `attempts` includes refused connections and is null when there are no attempt records, including in older logs. A startup line can precede the first successful write. A heartbeat more than 15 minutes old, a reconnect, or repeated footage needs a look. A lag of 15 minutes warns and 19 minutes fails.
 
-For a manual comparison, open [the Floor](https://officenoun.xyz/live/#floor) and select **check pump.fun**. Look for moving pictures on both screens. Compare the Pacific times in the video when the numbers panel is visible. The player here can keep going during a relay outage. A working Floor, a clock in the player, or a working link alone cannot confirm public playback. Keep platform APIs, account lookups and thumbnails out of the checker.
+For a manual comparison, open [the Floor](https://officenoun.xyz/live/floor/) and select **check pump.fun**. Look for moving pictures on both screens. Compare the Pacific times in the video when the numbers panel is visible. The player here can keep going during a relay outage. A working Floor, a clock in the player, or a working link alone cannot confirm public playback. Keep platform APIs, account lookups and thumbnails out of the checker.
+
+`surface/floor` verifies the dedicated watch page has the Floor selected, advertises the correct preview URL and image, and serves a 1200×630 PNG at that fixed first-party image address. Preview caches on social networks can lag a release.
 
 ## Runbook
 
