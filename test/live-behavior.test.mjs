@@ -70,7 +70,7 @@ test('the published Floor link opens the right feed before any other request and
     const p = await player({pathname});
     assert.deepEqual(p.loads, [floor]);
     assert.deepEqual(p.urls, []);
-    assert.equal(p.tv.poster, '/live/floor-card.png');
+    assert.equal(p.tv.poster, '/live/floor-poster.png');
     p.tune('office');
     assert.equal(p.location.href, '/live/?source=tv');
     assert.equal(p.tv.poster, '/live/poster.jpg');

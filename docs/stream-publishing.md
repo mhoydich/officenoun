@@ -34,7 +34,7 @@ Follow [the office publishing rules](social-weave.md). Coin posts stay on the wi
 
 | Destination | How to prepare |
 | --- | --- |
-| X | [Producer](https://help.x.com/en/using-x/how-to-use-live-producer) can pull HLS. Use a private preview, a 16:9 poster and a scheduled window of at most six hours. Verify picture and sound before posting. Use Producer analytics for the broadcast. |
+| X | [Producer](https://help.x.com/en/using-x/how-to-use-live-producer) can pull HLS. Use the [1280 × 720 broadcast poster](https://officenoun.xyz/live/floor-poster.png). Check picture and sound in a private preview before posting. Schedule up to six hours with **Start later**. Have the source ready before airtime. A scheduled RTMP start times out immediately without it. HLS gets ten minutes. |
 | YouTube | For an original, cleared special, [share the scheduled link at least 48 hours ahead](https://support.google.com/youtube/answer/2524542?hl=en). [Test representative audio and motion](https://support.google.com/youtube/answer/2853702?hl=en). Keep a local recording and [stay under 12 hours for automatic archiving](https://support.google.com/youtube/answer/6247592?hl=en). Repetitive programming carries [monetization risk](https://support.google.com/youtube/answer/1311392?hl=en). |
 | Twitch | Use a cleared, coin-free cut. For a prerecorded replay, [check Rerun and prefix the title and notification with `[Rerun]`](https://help.twitch.tv/s/article/video-on-demand?language=en_US). During a [simulcast](https://www.twitch.tv/p/terms-of-service), give Twitch equal attention, keep chat separate and avoid directing viewers to another live service. |
 
@@ -50,4 +50,4 @@ Check the exact PR preview first. After merge, verify [the public watch URL](htt
 
 ## Find a time people return
 
-Try a midday and an evening Pacific slot for comparable new episodes. Alternate their order over two weeks. Keep the clip length and invitation similar. Use the same platform’s available watch time, repeat viewers and replies at 24 hours. Record missing metrics as unknown. Keep delivery errors separate from audience response. Page requests, playlist downloads and bots cannot establish how many people watched.
+Try a midday and an evening Pacific slot for comparable new episodes. Alternate their order over two weeks. Keep the clip length and invitation similar. Use the same platform’s available watch time, repeat viewers and replies at 24 hours. [X Producer](https://help.x.com/en/using-x/how-to-use-live-producer) can take three hours to finalize viewing figures. Record missing metrics as unknown. Keep delivery errors separate from audience response. Page requests, playlist downloads and bots cannot establish how many people watched.

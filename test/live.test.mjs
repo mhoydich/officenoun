@@ -46,7 +46,7 @@ test("the Floor has a shareable static card, one canonical watch page and the sa
     `property="og:image" content="${image}"`, `name="twitter:image" content="${image}"`, 'property="og:image:alt"',
     'property="og:title" content="The trading floor', 'name="twitter:title" content="The trading floor',
     '<base href="/live/">', 'id="floor-note">', 'id="ch-floor" aria-pressed="true"', 'id="ch-office" aria-pressed="false"',
-    'id="office-guide" hidden', 'id="pump-page" href="https://pump.fun/coin/', 'poster="floor-card.png" aria-label="The trading floor"',
+    'id="office-guide" hidden', 'id="pump-page" href="https://pump.fun/coin/', 'poster="floor-poster.png" aria-label="The trading floor"',
     'id="on">The trading floor', '<script src="live.js">']) assert.equal(floor.split(tag).length, 2, tag);
   assert.ok(office.includes('id="ch-office" aria-pressed="true"'));
   assert.ok(!office.includes('og:image" content="' + image));
@@ -54,6 +54,9 @@ test("the Floor has a shareable static card, one canonical watch page and the sa
   const png = await readFile(new URL("../public/live/floor-card.png", import.meta.url));
   assert.equal(png.toString("ascii", 1, 4), "PNG");
   assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [1200, 630]);
+  const poster = await readFile(new URL("../public/live/floor-poster.png", import.meta.url));
+  assert.equal(poster.toString("ascii", 1, 4), "PNG");
+  assert.deepEqual([poster.readUInt32BE(16), poster.readUInt32BE(20)], [1280, 720]);
   // Regenerating the Floor after the root was enriched must keep the Floor URL.
   await buildFloorWatch(dir);
   await buildDiscovery(dir, root);

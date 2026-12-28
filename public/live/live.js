@@ -71,7 +71,7 @@
     session++;
     identify();
     document.title = (ch === "floor" ? "The trading floor" : "On the air") + " · Office Noun";
-    tv.poster = ch === "floor" ? "/live/floor-card.png" : "/live/poster.jpg";
+    tv.poster = ch === "floor" ? "/live/floor-poster.png" : "/live/poster.jpg";
     tv.setAttribute("aria-label", labels[ch]);
     $("office-guide").hidden = ch !== "office";
     $("floor-note").hidden = ch !== "floor";

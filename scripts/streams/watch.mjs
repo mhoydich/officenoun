@@ -27,7 +27,7 @@ export async function buildFloorWatch(dist) {
   const floor = (parts[0] + card + parts[2])
     .replace('id="ch-office" aria-pressed="true"', 'id="ch-office" aria-pressed="false"')
     .replace('id="ch-floor" aria-pressed="false"', 'id="ch-floor" aria-pressed="true"')
-    .replace('id="tv" muted autoplay playsinline poster="poster.jpg" aria-label="The office channel"', 'id="tv" muted autoplay playsinline poster="floor-card.png" aria-label="The trading floor"')
+    .replace('id="tv" muted autoplay playsinline poster="poster.jpg" aria-label="The office channel"', 'id="tv" muted autoplay playsinline poster="floor-poster.png" aria-label="The trading floor"')
     .replace('id="on">On the air', 'id="on">The trading floor')
     .replace('id="next">around the clock. sound on.', 'id="next">The office’s own feed.')
     .replace('id="office-guide"', 'id="office-guide" hidden')
