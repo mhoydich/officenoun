@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Town Passport &amp; Presence · Office Noun Kit</title>
+  <meta name="description" content="One federated passport and ambient WebSocket presence across Office Noun, PointCast, and any peer town. CC0, zero dependencies.">
+  <link rel="canonical" href="https://officenoun.xyz/kit/passport/">
+  <link rel="stylesheet" href="../office-ui.css">
+  <link rel="stylesheet" href="../town-kit.css">
+  <style>
+    .ou .tp-stack { display: grid; gap: 16px; margin-top: 16px; }
+    .ou .tp-form { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .ou .tp-form input { flex: 1 1 180px; min-height: 40px; padding: 8px 12px; border: 1px solid var(--ou-line, #d8d1c2); border-radius: 10px; background: transparent; color: inherit; font: inherit; }
+    .ou .tp-pre { margin: 0; padding: 12px; border-radius: 10px; border: 1px solid var(--ou-line, #d8d1c2); overflow-x: auto; font-size: 12px; line-height: 1.5; }
+    .ou .tp-meta { font-size: 13px; opacity: 0.78; margin: 0; }
+  </style>
+</head>
+<body class="ou">
+  <header class="ou-bar">
+    <a href="/kit/">office noun · kit</a>
+    <a href="/.well-known/town.json">town.json</a>
+  </header>
+
+  <main class="ou-wrap">
+    <p class="ou-eyebrow">federated auth &amp; presence · cc0</p>
+    <h1 class="ou-h1">town passport. <span>and who's here.</span></h1>
+    <p class="ou-lede">One identity across PointCast, Office Noun, and any peer town—local did:key badge, passkey, Home Town PKCE/FedCM, keyless social proofs, and wallets—plus live WebSocket presence.</p>
+
+    <section class="ou-card tp-stack" aria-labelledby="h-passport">
+      <h2 id="h-passport">1. your passport</h2>
+      <div data-town-passport data-issuer="https://pointcast.xyz" data-check-session="true"></div>
+      <form class="tp-form" id="name-form">
+        <label class="ou-sr" for="name-in">what should we call you?</label>
+        <input id="name-in" maxlength="32" placeholder="type a name for a local did:key badge" autocomplete="off" spellcheck="false">
+        <button class="ou-btn" type="submit">remember me here</button>
+        <button class="ou-btn ou-ghost" type="button" id="passkey-btn" hidden>restore passkey</button>
+      </form>
+      <pre class="tp-pre" id="passport-json" aria-live="polite">loading...</pre>
+    </section>
+
+    <section class="ou-card tp-stack" aria-labelledby="h-presence">
+      <h2 id="h-presence">2. who's here right now</h2>
+      <p class="tp-meta">Connected to <code>wss://pointcast.xyz/api/presence</code> for room <code>/kit/passport</code>. Tokens and badge signatures only go inside the socket after <code>hello</code>, never in URLs.</p>
+      <div data-town-presence data-room="/kit/passport"></div>
+    </section>
+
+    <section class="ou-card tp-stack" aria-labelledby="h-dropin">
+      <h2 id="h-dropin">3. drop it on any site</h2>
+      <pre class="tp-pre"><code>&lt;link rel="stylesheet" href="https://officenoun.xyz/kit/town-kit.css"&gt;
+&lt;script src="https://officenoun.xyz/kit/passport.js" defer&gt;&lt;/script&gt;
+&lt;script src="https://officenoun.xyz/kit/presence.js" defer&gt;&lt;/script&gt;
+
+&lt;div data-town-passport data-issuer="https://pointcast.xyz"&gt;&lt;/div&gt;
+&lt;div data-town-presence data-room="/open"&gt;&lt;/div&gt;</code></pre>
+      <p class="tp-meta">Publish <code>/.well-known/town.json</code> on your domain and copy <code>functions/auth/</code> for stateless first-party PKCE + FedCM cookies with zero database.</p>
+    </section>
+  </main>
+
+  <script src="../passport.js" defer></script>
+  <script src="../presence.js" defer></script>
+  <script src="demo.js" defer></script>
+</body>
+</html>

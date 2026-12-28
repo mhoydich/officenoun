@@ -47,12 +47,39 @@ async function bluesky({ who, id, badge }) {
   return has(JSON.stringify(p.record ?? {}), await pass(badge, "bluesky", by)) ? say({ ok: true, on: "bluesky", who: by, id }, 3600) : no("no badge", { who: by });
 }
 
+/* github: checks a public profile bio or a public gist for the badge link. no oauth, no token. */
+async function github({ who, id, badge }) {
+  const letters = await pass(badge, "github", who);
+  const url = id
+    ? `https://gist.githubusercontent.com/${encodeURIComponent(who)}/${encodeURIComponent(id)}/raw`
+    : `https://api.github.com/users/${encodeURIComponent(who)}`;
+  const r = await get(url);
+  if (r.status === 404) return no("gone");
+  if (!r.ok) return no("busy");
+  const body = id ? await r.text() : String((await r.json()).bio ?? "");
+  return has(body, letters) ? say({ ok: true, on: "github", who, id: id || "bio" }, 3600) : no("no badge", { who });
+}
+
+/* personal site: checks https://<domain>/.well-known/officenoun.txt. blocks IP literals and local domains. */
+async function site({ who, badge }) {
+  const host = who.toLowerCase();
+  if (!/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+$/.test(host)) return no("not a post");
+  if (host.endsWith(".local") || host.endsWith(".internal") || /^\d{1,3}(\.\d{1,3}){3}$/.test(host)) return no("not a post");
+  const r = await get(`https://${host}/.well-known/officenoun.txt`, { redirect: "manual" });
+  if (r.status === 404 || r.status === 410) return no("gone");
+  if (!r.ok) return no("busy");
+  const text = (await r.text()).slice(0, 4096);
+  return has(text, await pass(badge, "site", host)) ? say({ ok: true, on: "site", who: host, id: "well-known" }, 3600) : no("no badge", { who: host });
+}
+
 export async function onRequestGet({ request }) {
   const q = new URL(request.url).searchParams, on = q.get("on"), who = q.get("who") ?? "", id = q.get("id") ?? "", badge = q.get("badge") ?? "";
   if (!keyOf(badge)) return no("no badge");
   try {
     if (on === "x" && /^\w{1,15}$/.test(who) && /^\d{5,25}$/.test(id)) return await x({ who, id, badge });
     if (on === "bluesky" && /^[\w.:-]{3,80}$/.test(who) && /^\w{8,20}$/.test(id)) return await bluesky({ who, id, badge });
+    if (on === "github" && /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?$/.test(who) && (!id || /^[a-f0-9]{20,40}$/i.test(id))) return await github({ who, id, badge });
+    if (on === "site" && who.length >= 4 && who.length <= 120) return await site({ who, badge });
   } catch { return no("busy"); }
   return no("not a post");
 }
