@@ -86,12 +86,12 @@ function mount() {
       deptEl.textContent = `${out.dept} dept`;
       lineEl.textContent = out.line;
 
-      noteEl.textContent = "Same Noun as your full badge: ";
+      noteEl.textContent = "Your handle will appear in the URL if you ";
       const a = document.createElement("a");
       a.href = `/badge/?h=${encodeURIComponent(out.handle)}`;
       a.textContent = "print the badge";
       noteEl.appendChild(a);
-      noteEl.appendChild(document.createTextNode(". Ship one small PR to hang it on this wall."));
+      noteEl.appendChild(document.createTextNode("."));
     } catch {
       deptEl.textContent = "could not load traits here";
       lineEl.textContent = "you can still pick a job below and open a pull request.";
@@ -102,12 +102,13 @@ function mount() {
     event.preventDefault();
     void render(input.value);
   });
+  form.hidden = false;
 
   try {
     const initial = new URLSearchParams(location.search).get("h");
     if (initial) {
       input.value = initial.slice(0, 40);
-      void render(initial);
+      void render(input.value);
     }
   } catch {
     // ignore malformed URL state
