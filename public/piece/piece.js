@@ -9,6 +9,22 @@ if (v) {
     $("next").replaceChildren(w.now ? "The owl's standing in front of it right now, on " : "The owl gets to it at " + t + ", on ", a, w.now ? "." : ". After that it's every " + Math.round(w.every / 60) + " minutes.");
   }).catch(() => {});
 }
+/* the real one, running where the film was. it's somebody else's program, so the frame's sealed off: it can't read this page, or anything of yours. without this script the button just opens it on its own */
+const play = $("play"); if (play && v) {
+  const box = v.parentElement, says = play.textContent, size = Number(play.dataset.size); let real = null;
+  /* some of them are always the same number of pixels across. they get shrunk or grown until the whole of it fits */
+  const fit = () => { if (!real || !size) return; const k = Math.min(box.clientWidth, innerHeight * .78) / size; real.style.cssText += `;width:${size}px;height:${size}px;transform-origin:0 0;transform:translateX(${(box.clientWidth - size * k) / 2}px) scale(${k})`; box.style.height = size * k + "px"; };
+  addEventListener("resize", fit); play.setAttribute("role", "button"); play.setAttribute("aria-pressed", "false");
+  const shut = () => { real.remove(); real = null; box.style.height = ""; v.hidden = false; $("s").hidden = false; if (!v.controls) v.play().catch(() => {}); };
+  const open = () => {
+    real = document.createElement("iframe"); real.setAttribute("sandbox", "allow-scripts allow-pointer-lock"); real.allow = "autoplay; fullscreen"; real.title = document.querySelector("h1").textContent + ", the real one"; if ("tall" in play.dataset) real.className = "tall";
+    real.style.backgroundImage = `url(${v.poster})`; real.onload = () => { if (!real) return; real.style.background = "#fff"; real.focus({ preventScroll: true }); };
+    v.pause(); v.hidden = true; $("s").hidden = true; real.src = play.href; box.append(real); fit(); box.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  };
+  const flip = () => { real ? shut() : open(); play.textContent = real ? "Back to the film" : says; play.setAttribute("aria-pressed", String(!!real)); };
+  play.onclick = (e) => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); flip(); }; play.onkeydown = (e) => { if (e.key === " ") { e.preventDefault(); flip(); } };
+  if (location.hash === "#play") flip();
+}
 if (q) q.oninput = () => { const s = q.value.trim().toLowerCase().replace(/^@/, ""); let n = 0; for (const li of $("folk").children) { li.hidden = !li.dataset.q.includes(s); n += !li.hidden; } $("none").hidden = n > 0; };
 
 /* the back of the photo */

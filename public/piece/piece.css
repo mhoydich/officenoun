@@ -9,8 +9,11 @@ header{display:flex;justify-content:space-between;gap:16px;max-width:1100px;marg
 header a{min-height:28px;text-decoration:none}
 header a:hover{text-decoration:underline}
 main{max-width:1100px;margin:0 auto}
-.film{background:#0c0d1a}
+.film{background:#0c0d1a;overflow:hidden}
 video{display:block;width:100%;height:auto;aspect-ratio:16/9}
+video[hidden],button[hidden]{display:none}
+.film iframe{display:block;width:100%;height:min(100vw,78vh);height:min(100vw,78svh);border:0;background:#0c0d1a center/cover no-repeat}
+.film iframe.tall{height:min(150vw,82vh);height:min(150vw,82svh)}
 .text{max-width:760px;padding:22px 18px 0}
 h1,h2,p{margin:0}
 h1{font-size:clamp(27px,7vw,42px);line-height:1.12;font-weight:700;overflow-wrap:anywhere}

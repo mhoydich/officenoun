@@ -50,7 +50,7 @@ export function page(p, before, after, film) {
     <h1><a href="${esc(p.link)}">${esc(p.name)}</a></h1>
     <p class="by">${p.did ? p.did + " " : ""}by ${credit(p)}${p.for ? `, for <a href="${esc(p.for[1])}">${esc(p.for[0])}</a>` : ""}</p>
     <p class="owl">${esc(p.line)} ${esc(p.know)}</p>
-    <p class="do"><a class="b" href="${esc(post)}">Post it</a><a class="b" href="${clip}?save">Save the film</a></p>
+    <p class="do">${p.play ? `<a class="b" id="play" href="${film}/real/${p.slug}/"${p.tall ? " data-tall" : ""}${p.size ? ` data-size="${p.size}"` : ""}>${esc(p.play[0])}</a>` : ""}<a class="b" href="${esc(post)}">Post it</a><a class="b" href="${clip}?save">Save the film</a></p>
     <p class="next">${came} ${p.off ? "" : p.soon ? `It's new, so it isn't in <a href="${film}/">the long film</a> yet.` : `<span id="next">The owl walks past it every 48 minutes on <a href="${film}/">the long film</a>.</span>`}</p>
     <section class="yours">
       <h2>Is this one yours?</h2>
@@ -67,6 +67,10 @@ ${foot}<script src="../piece.js" defer></script>
 `;
 }
 
+const NUM = "none one two three four five six seven eight nine ten eleven twelve".split(" ");
+/* the ones that do something when you touch them */
+export const toys = (pieces) => { const all = pieces.filter((p) => p.play), a = all.map((p) => `<a href="${p.slug}/#play">${esc(p.play[1])}</a>`), n = NUM[all.length] ?? String(all.length); return `${n[0].toUpperCase() + n.slice(1)} of them do something when you touch them. You can ${a.slice(0, -1).join(", ")} and ${a.at(-1)}.`; };
+
 export function index(pieces) {
   const by = new Map(); for (const p of pieces) { const w = whose(p), k = w.length === 1 ? w[0].name : p.by; by.set(k, [...(by.get(k) ?? []), p]); }
   const folk = [...by].sort(([a], [b]) => a.localeCompare(b, "en", { sensitivity: "base" }));
@@ -74,6 +78,7 @@ export function index(pieces) {
   <h1>Is one of these yours?</h1>
   <p class="owl">This is everybody whose work is on our walls. Everybody has a page, with a photo of the whole office standing in front of what they made. If one's yours, it's yours to use.</p>
   <p class="owl"><a href="/by/">Most of them own each other's work</a>, and you can play it like a harp.</p>
+  <p class="owl">${toys(pieces)}</p>
   <p class="find"><label for="q">Find a name</label><input id="q" type="search" autocomplete="off" spellcheck="false"></p>
   <ul id="folk">
 ${folk.map(([who, ps]) => `    <li${ps.length > 1 ? ' class="many"' : ""} data-q="${esc([who, ...ps[0].x, ...ps.map((p) => p.name)].join(" ").toLowerCase())}"><h2>${whose(ps[0]).length === 1 ? `<a href="/by/${whose(ps[0])[0].slug}/">${esc(whose(ps[0])[0].name)}</a>` : esc(who)}</h2><p>${ps.map((p) => `<a href="${p.slug}/"><img src="/wall/art/${p.pic}" alt="" width="160" height="160" loading="lazy"><span>${esc(p.name)}</span></a>`).join("")}</p></li>`).join("\n")}
