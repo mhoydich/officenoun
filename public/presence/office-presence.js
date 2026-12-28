@@ -21,7 +21,7 @@
   ];
   var MAX_VISIBLE = 12;
   var MAX_MSG_BYTES = 200000;
-  var WAVE_GAP_MS = 2500;
+  var WAVE_GAP_MS = 2600; // At most four waves in the room's rolling ten-second window.
   var KEEPALIVE_MS = 30000;
   var HIBERNATE_MS = 60000;
   var INITIAL_TIMEOUT_MS = 8000;
@@ -318,11 +318,13 @@
           return identify();
         },
         wave: function (toNoun) {
-          if (!up || !whole(toNoun, 1, 1199)) return false;
+          if (!up || !whole(toNoun, 1, 1199) || toNoun === myNounId) return false;
           var now = clock(w);
           if (now - lastWaveAt < WAVE_GAP_MS) return false;
+          // PointCast reads "to" on a request and broadcasts "toNoun" in the room snapshot.
+          if (!send({ type: "wave", to: toNoun, emoji: "👋" })) return false;
           lastWaveAt = now;
-          return send({ type: "wave", toNoun: toNoun, emoji: "👋" });
+          return true;
         },
         close: function () {
           over = true;

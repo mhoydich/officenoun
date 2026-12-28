@@ -165,7 +165,8 @@ test("the floor is opt-in, uses an ephemeral Noun and never upgrades or polls an
   doc.readyState = "complete";
   doc.querySelectorAll = sel => { assert.match(sel, /:not\(\[data-manual\]\)/); return []; };
   let signed = 0, fetched = 0;
-  const P = await loadPresence({ document: doc, TownPassport: { signPresenceFor() { signed++; } } });
+  let clock = 1_800_000_000_000;
+  const P = await loadPresence({ document: doc, Date: { now: () => clock }, TownPassport: { signPresenceFor() { signed++; } } });
   const opts = { floor: true, WebSocket: FakeWebSocket, authProvider() { signed++; }, fetch() { fetched++; } };
   const client = P.connect(opts);
   try {
@@ -185,14 +186,22 @@ test("the floor is opt-in, uses an ephemeral Noun and never upgrades or polls an
     const waves = [];
     client.onPulse(p => waves.push(p.nounId));
     const state = { humans: 3, sessions: [identify, { kind: "human", nounId: 14 }, { kind: "human", nounId: peer }],
-      waves: [{ fromNoun: 3333, toNoun: identify.nounId, at: Date.now() },
-        { fromNoun: peer, toNoun: 3333, at: Date.now() },
-        { fromNoun: peer, toNoun: identify.nounId, at: Date.now() }] };
+      waves: [{ fromNoun: 3333, toNoun: identify.nounId, at: clock },
+        { fromNoun: peer, toNoun: 3333, at: clock },
+        { fromNoun: peer, toNoun: identify.nounId, at: clock }] };
     ws.receive(state);
     ws.receive(state);
     assert.deepEqual(waves, [peer]);
+    const send = ws.send;
+    ws.send = () => { throw Error("socket closing"); };
+    assert.equal(client.pulse("wave"), false);
+    ws.send = send;
     assert.equal(client.pulse("wave"), true);
     assert.deepEqual(ws.sent.at(-1), { type: "wave", to: peer, emoji: "👋" });
+    clock += 2500;
+    assert.equal(client.pulse("wave"), false);
+    clock += 100;
+    assert.equal(client.pulse("wave"), true);
     doc.hidden = true;
     doc.dispatchEvent(new Event("visibilitychange"));
     assert.equal(ws.readyState, 3);
