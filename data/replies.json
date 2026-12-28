@@ -2,6 +2,60 @@
  "paused": false,
  "items": [
   {
+   "id": "kohaku-1227",
+   "to": "2137390750249984257",
+   "who": "ts41660730",
+   "text": "もちろんです！\n早寝は取り消しました。\n\n大晦日は夜7時20分から11時45分まで、最後まで見せます。\n年越しそばは、途中のニュースのあいだに食べます。\n\n時計のコーチも、この日だけは何も言わないそうです。",
+   "picture": "https://officenoun.xyz/punched/kohaku-menu.jpg",
+   "alt": "東京ゴジラ's training plan again, pinned to the stable wall. On December 31 the words for going to bed early have been crossed out in red, and there's a yellow note stuck on it in Japanese: Kohaku, 19:20 to 23:45, watch it to the end. The horse and its rider are standing next to it.",
+   "not_before": "2026-12-28T03:44:00Z"
+  },
+  {
+   "id": "kohaku-1227-2",
+   "after": "kohaku-1227",
+   "who": "ts41660730",
+   "text": "本人は紅組を応援するそうです。\n2着のリボンが赤だったからです。\n\n1着のリボンは青なので、あちらはどちらの組にも入れません。",
+   "picture": "https://officenoun.xyz/punched/kohaku-teams.jpg",
+   "alt": "Two pixel horses in front of a red and white striped curtain. 東京ゴジラ, midnight blue, is standing by a red sign that says red team in Japanese, with a red second place ribbon above it. Thousand oaks sun, orange, has a blue first place ribbon, and the sign on that side says there isn't a blue team.",
+   "leave_out": [
+    "1252780051117961216"
+   ]
+  },
+  {
+   "id": "kohaku-1227-3",
+   "after": "kohaku-1227-2",
+   "who": "ts41660730",
+   "text": "これまでは紅組34勝、白組42勝です。\n\nまんじゅうにすると、あと8個。\n今年は馬が一頭、紅組につきました。",
+   "picture": "https://officenoun.xyz/punched/kohaku-buns.jpg",
+   "alt": "Two lacquer boxes of steamed buns. The left one has 34 red buns for the red team's wins and the right one has 42 white buns for the white team's. Under them 東京ゴジラ is standing next to some Japanese that says the red team needs eight more buns.",
+   "leave_out": [
+    "1252780051117961216"
+   ]
+  },
+  {
+   "id": "kohaku-1227-4",
+   "after": "kohaku-1227-3",
+   "who": "ts41660730",
+   "text": "歌合戦には大先輩がいます。\n1500年ごろの「七十一番職人歌合」です。\n\n142人が出て、お題は月と恋だけ。\n\nこれは六十三番、競馬の乗り手と相撲取りの対戦です。\n騎手の先輩も、ちゃんと出ていました。",
+   "picture": "https://officenoun.xyz/punched/kohaku-poems.jpg",
+   "alt": "An open Japanese printed book from about 1744, from the Metropolitan Museum of Art: the poetry contest of the artisans. On the right page a horse racer with a sword is facing a sumo wrestler, with their lines written next to them. Under the book there's a whole Noun with a watch for a head, and 東京ゴジラ with its rider.",
+   "leave_out": [
+    "1252780051117961216"
+   ]
+  },
+  {
+   "id": "kohaku-1227-links",
+   "after": "kohaku-1227-4",
+   "who": "ts41660730",
+   "text": "歌の夜に、どうぞ\n\n文字を打つと曲に: pointcast.xyz/keyboard\n空港を演奏する: pointcast.xyz/takeoff-organ\nれんがを割ると歌: pointcast.xyz/brick-choir\n太鼓の部屋: pointcast.xyz/drum\n音の庭: tonebloom.xyz\n除夜に名前を: pointcast.xyz/midnights",
+   "picture": "https://officenoun.xyz/2027/card.jpg",
+   "alt": "A dark blue map of the world made of small dots. It says: 2027, so far. nobody. One whole Noun is standing off the coast of California, labeled us.",
+   "leave_out": [
+    "1252780051117961216"
+   ],
+   "allow_link": true
+  },
+  {
    "id": "squad-1227-note",
    "to": "2137377472538951787",
    "who": "officenoun",
