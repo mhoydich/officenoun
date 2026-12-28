@@ -372,8 +372,11 @@ test("the visitor book covers the office register, credits collection pieces, an
     assert.equal(LIB[other].pair,k);
     assert.equal(LIB[other].picture,true);
     assert.equal(LIB[k].pack,LIB[other].pack);
-    if(stop.link.startsWith("https://officenoun.xyz/") && stop.id!=="officenoun"){
-      const p=read(".."+new URL(stop.link).pathname+"index.html");
+    if(stop.link.startsWith("https://officenoun.xyz/")){
+      // CI runs before the build writes the office and Loom pages.
+      const path=new URL(stop.link).pathname;
+      const source={"/":"../../src/index.template.html","/loom/":"../../src/loom.template.html"};
+      const p=read(source[path] ?? (".."+path+"index.html"));
       if(stop.artist)assert.ok(p.includes(stop.credit.split(" by ").pop()),stop.credit);
     }
   }
