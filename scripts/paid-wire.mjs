@@ -1,7 +1,8 @@
-// Builds /wire/paid/, /wire/media-kit/, /wire/case-study/, /wire/paid/catalog.json, and /wire/paid/feed.json.
-// Pure static generation from data/paid-wire.json, data/wire.json, and data/everywhere.json. No network calls.
+// Builds /wire/paid/, /wire/paid/receipt/, /wire/media-kit/, /wire/case-study/, downloadable templates, catalog.json, feed.json, and agent.md.
+// Pure static generation from data/paid-wire*.json, data/wire.json, and data/everywhere.json. No network calls.
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
+import { buildIntakeBundle } from "./paid-wire-intake.mjs";
 
 const esc = (v) => String(v ?? "")
   .replaceAll("&", "&amp;")
@@ -116,6 +117,7 @@ function shell({ siteUrl, route, title, description, activeNav, heroBug, wordmar
     ["/wire/paid/", "Paid wire", "paid"],
     ["/wire/media-kit/", "Media kit", "media-kit"],
     ["/wire/case-study/", "Case study", "case-study"],
+    ["/wire/paid/receipt/", "Receipts", "receipt"],
     ["/live/", "On air", "live"],
   ].map(([href, label, key]) => `<a href="${href}"${activeNav === key ? ' aria-current="page"' : ""}>${esc(label)}</a>`).join("");
 
@@ -201,7 +203,7 @@ ${body}
 <footer class="site-footer">
   <div class="wrap footer-row">
     <span>Office Noun Paid Wire · Pilot · No checkout, no trackers, CC0 art (not affiliated with Nouns DAO).</span>
-    <span><a href="/wire/paid/catalog.json">catalog.json</a> · <a href="/wire/paid/feed.json">feed.json</a> · <a href="/loom/x402/">x402 preview</a> · <a href="/desk/">coin facts</a></span>
+    <span><a href="/wire/paid/catalog.json">catalog.json</a> · <a href="/wire/paid/feed.json">feed.json</a> · <a href="/wire/paid/agent.md">agent.md</a> · <a href="/countersign/">countersign</a> · <a href="/loom/x402/">x402 preview</a> · <a href="/desk/">coin facts</a></span>
   </div>
 </footer>
 <script id="paid-wire-data" type="application/json">${jsonScript(data)}</script>
@@ -486,7 +488,8 @@ export function paidWirePage(data, siteUrl, stats) {
       <div class="sheet">
         <h3>How payment works (honest status)</h3>
         <p><strong>Now (Pilot):</strong> Reservation and brief review only. No card processor, wallet prompt, or automatic debit is active on this page (<span class="mono">paymentsAccepted: false</span>).</p>
-        <p><strong>Next (Planned):</strong> Manual invoice on scope agreement, plus optional <strong>PointCast x402</strong> USDC settlement on Etherlink once live settlement verification turns on at <a href="/loom/x402/">the Receipt Desk</a> (currently <span class="mono">paymentsReleased = false</span>).</p>
+        <p><strong>Next (Planned):</strong> Manual invoice on scope agreement, optional written terms via <a href="/countersign/">Countersign</a> (offline multi-party deal &amp; escrow desk), plus optional <strong>PointCast x402</strong> USDC settlement on Etherlink once live settlement verification turns on at <a href="/loom/x402/">the Receipt Desk</a> (currently <span class="mono">paymentsReleased = false</span>).</p>
+        <p><strong>Proof &amp; agents:</strong> Verify delivery receipts locally at <a href="/wire/paid/receipt/">the Receipt Desk</a> or hand <a href="/wire/paid/agent.md">agent.md</a> and <a href="/wire/paid/catalog.json">catalog.json</a> to an agent.</p>
         <p><strong>Free option:</strong> Non-coin makers can still request a free 30-second animated spot at <a href="/commercials/">Thirty seconds, free</a>.</p>
       </div>
       <div class="sheet">
@@ -586,7 +589,8 @@ export function mediaKitPage(data, siteUrl, stats) {
     </div>
     <div class="sheet">
       <ul class="rules-list">${data.rules.map((r) => `<li>${esc(r)}</li>`).join("")}</ul>
-      <p style="margin-top:12px">Ready to configure a sample brief? Use <a href="/wire/paid/#configurator">the interactive ad configurator</a>, read <a href="/wire/case-study/">our $448 case study</a>, or download <a href="/wire/paid/catalog.json">catalog.json</a>.</p>
+      <p style="margin-top:12px">Templates: <a href="/wire/media-kit/sample-slate-1280x720.svg" download>Sample 1280 x 720 slate SVG</a> · <a href="/wire/media-kit/sample-thread.md" download>Sample X thread Markdown</a> · <a href="/wire/paid/agent.md">Agent spec (agent.md)</a>.</p>
+      <p style="margin-top:8px">Ready to configure a sample brief? Use <a href="/wire/paid/#configurator">the interactive ad configurator</a>, check <a href="/wire/paid/receipt/">proof-of-run receipts</a>, read <a href="/wire/case-study/">our $448 case study</a>, or download <a href="/wire/paid/catalog.json">catalog.json</a>.</p>
     </div>
   </section>`;
 
@@ -707,6 +711,114 @@ export function caseStudyPage(data, siteUrl, stats) {
   });
 }
 
+export function receiptDeskPage(data, receiptsData, siteUrl, stats) {
+  const sample = receiptsData.sampleReceipt;
+  const published = receiptsData.receipts ?? [];
+  const publishedRows = published.length
+    ? published.map((r) => `<tr><th scope="row">${esc(r.id)}</th><td>${esc(r.sponsor)}</td><td>${esc(r.distribution)}</td><td><span class="mono">${esc(r.briefSha256?.slice(0, 12))}...</span></td></tr>`).join("\n")
+    : `<tr><td colspan="4">Zero paid wire runs have been published yet. The table fills only after a real disclosed run goes live.</td></tr>`;
+
+  const body = `
+  <section class="band" aria-labelledby="h-rcpt-status">
+    <div class="band-head">
+      <h2 id="h-rcpt-status">Published runs</h2>
+      <p class="band-kicker">${published.length} live · 1 sample schema</p>
+    </div>
+    <div class="table-scroll">
+      <table>
+        <caption class="sr-only">Published Office Noun paid wire delivery receipts</caption>
+        <thead><tr><th scope="col">Receipt ID</th><th scope="col">Sponsor</th><th scope="col">Distribution</th><th scope="col">Brief SHA-256</th></tr></thead>
+        <tbody>${publishedRows}</tbody>
+      </table>
+    </div>
+  </section>
+
+  <div class="stripe-rule" aria-hidden="true"></div>
+
+  <section class="band" aria-labelledby="h-rcpt-verify">
+    <div class="band-head">
+      <h2 id="h-rcpt-verify">Verify a receipt JSON locally</h2>
+      <p class="band-kicker">Zero network · Checks quarantine, hashes &amp; URLs</p>
+    </div>
+    <div class="specimen-grid">
+      <div class="config-controls">
+        <h3>Paste a delivery receipt</h3>
+        <p class="field-help" style="margin-bottom:10px">Checks schema version, 64-char SHA-256, disclosure label, coin quarantine, Walls protection, HTTPS proof URLs, and honest audience metrics.</p>
+        <div class="field">
+          <label for="rcpt-input"><span>Receipt JSON</span><span class="mono">Local only</span></label>
+          <textarea id="rcpt-input" class="mono" style="min-height:220px" placeholder="Paste receipt JSON here or load SAMPLE-001"></textarea>
+        </div>
+        <div class="brief-actions">
+          <button type="button" class="btn" id="rcpt-verify" hidden>Verify receipt</button>
+          <button type="button" class="btn secondary" id="rcpt-load-sample" hidden>Load SAMPLE-001</button>
+        </div>
+        <p class="field-help" id="rcpt-status" role="status" style="margin-top:8px">Nothing leaves your browser.</p>
+      </div>
+      <div class="sheet">
+        <h3>Verification checklist</h3>
+        <ul id="rcpt-results" class="rules-list" style="list-style:none;padding-left:0">
+          <li>Load <span class="mono">SAMPLE-001</span> or paste any <span class="mono">officenoun.paid-wire-receipt/v1</span> file to check it locally.</li>
+        </ul>
+        <p style="margin-top:14px">Need to formalize terms before a run? <a href="/countersign/">Countersign</a> drafts multi-party agreements and Tezos escrow blueprints offline.</p>
+      </div>
+    </div>
+  </section>
+  <script id="paid-wire-sample-receipt" type="application/json">${jsonScript(sample)}</script>`;
+
+  return shell({
+    siteUrl,
+    route: "/wire/paid/receipt/",
+    title: "Paid wire receipt desk",
+    description: "Inspect the Office Noun paid wire proof-of-run receipt schema and verify any delivery receipt JSON locally in your browser.",
+    activeNav: "receipt",
+    heroBug: "Proof of Run",
+    wordmark: "RECEIPTS",
+    subhead: "Verify brief hash · routing · disclosures",
+    lede: "Every future paid wire run ships with a public delivery receipt listing exact URLs, brief SHA-256 hash, and quarantine checks. No runs sold yet; inspect SAMPLE-001 or verify a JSON file locally.",
+    heroActions: `<a class="btn" href="#h-rcpt-verify">Verify JSON</a><a class="btn secondary" href="/wire/paid/#configurator">Build a brief</a><a class="btn paper-btn" href="/wire/paid/agent.md">Agent spec</a>`,
+    body,
+    data,
+    stats,
+  });
+}
+
+export function agentGuide(data, siteUrl) {
+  return `# Office Noun Paid Wire · Agent Guide
+
+Status: ${data.status} (no checkout active; \`paymentsAccepted: false\`, \`x402Released: false\`).
+
+## Read first
+
+- Rate card & channel matrix (JSON): ${siteUrl}/wire/paid/catalog.json
+- Pilot feed schema (JSON Feed 1.1): ${siteUrl}/wire/paid/feed.json
+- Human pages: ${siteUrl}/wire/paid/ · ${siteUrl}/wire/media-kit/ · ${siteUrl}/wire/case-study/ · ${siteUrl}/wire/paid/receipt/
+- Sample 16:9 slate SVG: ${siteUrl}/wire/media-kit/sample-slate-1280x720.svg
+- Sample X thread template: ${siteUrl}/wire/media-kit/sample-thread.md
+
+## Hard rules
+
+1. Every paid message carries a clear disclosure label (\`paid wire\`, \`sponsored by\`, or \`#ad · paid wire\`).
+2. Any coin, token, ticker, \`pump.fun\`, \`solscan.io\`, or Solana mint address locks \`distribution\` to \`wire-and-x\`. It skips Shortwave, the PointCast devnet chain, LinkedIn, Ch. 1 tickers, and The Walls (Ch. 2).
+3. The Walls (Ch. 2) carries third-party art and is never sold for coin ads.
+4. Whole Nouns only (\`viewBox="0 0 320 320"\`, head, glasses, and body together).
+5. Leave out private emails, keys, wallets, and unverified audience claims.
+6. Channel 4 (Daniel Fitzhugh) stays marked \`research\` / pending review until Gmail/Drive source docs are supplied.
+
+## Submit a draft brief (human-reviewed)
+
+1. Compose a brief at ${siteUrl}/wire/paid/#configurator or generate \`officenoun.paid-wire-brief/v1\` JSON with \`checkout: null\` and \`paymentsAccepted: false\`.
+2. Ask your human before posting publicly. If approved, post the public plain-text brief to ${data.boardUrl}.
+3. Operators convert briefs into draft deliverables locally with:
+   \`node scripts/paid-wire-intake.mjs brief.json --out ./draft-bundle\`
+   (zero network calls, auto-quarantines coin terms using \`assertOfficeSafe\`).
+4. Verify any issued proof-of-run receipt locally at ${siteUrl}/wire/paid/receipt/.
+
+## What we never ask an agent for
+
+Private keys, seed phrases, wallet signatures, or unreviewed payments.
+`;
+}
+
 export function paidCatalog(data, siteUrl, stats) {
   return {
     schema: "officenoun.paid-wire-catalog/v1",
@@ -718,13 +830,20 @@ export function paidCatalog(data, siteUrl, stats) {
     paymentsAccepted: false,
     x402Released: false,
     x402PreviewUrl: `${siteUrl}${data.x402Url}`,
+    countersignUrl: `${siteUrl}/countersign/`,
+    agentGuideUrl: `${siteUrl}/wire/paid/agent.md`,
     bookingBoardUrl: data.boardUrl,
     pages: {
       paidWire: `${siteUrl}/wire/paid/`,
       mediaKit: `${siteUrl}/wire/media-kit/`,
       caseStudy: `${siteUrl}/wire/case-study/`,
+      receiptDesk: `${siteUrl}/wire/paid/receipt/`,
       wire: `${siteUrl}/wire/`,
       freeCommercials: `${siteUrl}/commercials/`,
+    },
+    templates: {
+      sampleSlateSvg: `${siteUrl}/wire/media-kit/sample-slate-1280x720.svg`,
+      sampleThreadMd: `${siteUrl}/wire/media-kit/sample-thread.md`,
     },
     stats,
     annualReportSnapshot: data.annualReportSnapshot,
@@ -772,14 +891,38 @@ export function paidFeed(data, siteUrl) {
 
 export async function buildPaidWire(root, dist, siteUrl) {
   const data = JSON.parse(await readFile(path.join(root, "data/paid-wire.json"), "utf8"));
+  const receiptsData = JSON.parse(await readFile(path.join(root, "data/paid-wire-receipts.json"), "utf8"));
   const wireList = JSON.parse(await readFile(path.join(root, "data/wire.json"), "utf8"));
   const everywhereList = JSON.parse(await readFile(path.join(root, "data/everywhere.json"), "utf8"));
+  const phoneSvg = await readFile(path.join(root, "public/nouns/phone.svg"), "utf8");
   validatePaidWire(data);
   const stats = buildStats(data, wireList, everywhereList);
+  const sampleBundle = buildIntakeBundle({
+    schema: "officenoun.paid-wire-brief/v1",
+    checkout: null,
+    paymentsAccepted: false,
+    package: { id: "thread-pack" },
+    coinRelated: false,
+    disclosure: "paid wire",
+    creative: {
+      sponsor: "Harbor Weather Co-op",
+      headline: "Live fog bell schedule",
+      tickerLine: "Check marine layer visibility at El Segundo pier before walking.",
+      copy: "One small page, updated every 15 minutes, no sign-up and no trackers.",
+      link: "https://example.org/harbor-bell",
+      hostNoun: "phone",
+      crtAccent: "red",
+    },
+    channels: data.packages[1].defaultChannels.map((id) => ({ id, state: "on" })),
+  }, data, phoneSvg, { now: "2026-12-28T22:00:00.000Z", siteUrl, sample: true });
 
   const outputs = [
     ["wire/paid/index.html", paidWirePage(data, siteUrl, stats)],
+    ["wire/paid/receipt/index.html", receiptDeskPage(data, receiptsData, siteUrl, stats)],
+    ["wire/paid/agent.md", agentGuide(data, siteUrl)],
     ["wire/media-kit/index.html", mediaKitPage(data, siteUrl, stats)],
+    ["wire/media-kit/sample-slate-1280x720.svg", sampleBundle.slateSvg],
+    ["wire/media-kit/sample-thread.md", sampleBundle.threadMarkdown],
     ["wire/case-study/index.html", caseStudyPage(data, siteUrl, stats)],
     ["wire/paid/catalog.json", JSON.stringify(paidCatalog(data, siteUrl, stats), null, 2) + "\n"],
     ["wire/paid/feed.json", JSON.stringify(paidFeed(data, siteUrl), null, 2) + "\n"],

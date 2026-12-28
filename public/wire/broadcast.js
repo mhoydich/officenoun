@@ -462,10 +462,83 @@ function initConfigurator(data) {
   update();
 }
 
+export function verifyReceiptObject(obj) {
+  const checks = [];
+  const add = (label, ok, detail) => checks.push({ label, ok: Boolean(ok), detail });
+  if (!obj || typeof obj !== "object" || Array.isArray(obj)) {
+    add("Valid JSON object", false, "Paste a single JSON receipt object.");
+    return { ok: false, checks };
+  }
+  add("Schema version", obj.schema === "officenoun.paid-wire-receipt/v1", obj.schema || "missing");
+  add("Brief SHA-256", typeof obj.briefSha256 === "string" && /^[0-9a-f]{64}$/.test(obj.briefSha256), obj.briefSha256 ? "64-char hex present" : "missing or malformed");
+  add("Disclosure label", typeof obj.disclosure === "string" && /paid|sponsor|#ad/i.test(obj.disclosure), obj.disclosure || "missing");
+  const channels = Array.isArray(obj.channels) ? obj.channels : [];
+  const chMap = new Map(channels.map((c) => [c?.id, c]));
+  const wallsBlocked = !chMap.has("the-walls") || chMap.get("the-walls")?.state === "blocked";
+  add("The Walls (Ch. 2) protected", wallsBlocked, wallsBlocked ? "blocked or excluded" : "must be blocked");
+  if (obj.coinRelated) {
+    const locked = ["office-tv-break", "office-tv-chyron", "the-loom", "shortwave", "pointcast-chain", "linkedin"];
+    const leaks = locked.filter((id) => chMap.get(id)?.state === "on");
+    add("Coin quarantine (wire-and-x)", obj.distribution === "wire-and-x" && leaks.length === 0, leaks.length ? `leaked to ${leaks.join(", ")}` : "locked to wire-and-x");
+  } else {
+    add("Distribution declared", obj.distribution === "all-eligible" || obj.distribution === "wire-and-x", obj.distribution || "missing");
+  }
+  const badUrls = channels.filter((c) => c?.proofUrl != null && safeHttpsUrl(c.proofUrl) === null).map((c) => c?.id || "unknown");
+  add("Proof URLs are HTTPS", badUrls.length === 0, badUrls.length ? `invalid URL on ${badUrls.join(", ")}` : "all proof URLs valid or null");
+  const honestMetrics = obj.audienceMetrics === "not-measured-yet" || obj.audienceMetrics === null || (typeof obj.audienceMetrics === "object" && !Array.isArray(obj.audienceMetrics));
+  add("Audience metrics field", honestMetrics, typeof obj.audienceMetrics === "string" ? obj.audienceMetrics : honestMetrics ? "structured object or null" : "unexpected value");
+  return { ok: checks.every((c) => c.ok), checks };
+}
+
+function initReceiptVerifier() {
+  const input = document.querySelector("#rcpt-input");
+  const btn = document.querySelector("#rcpt-verify");
+  const sampleBtn = document.querySelector("#rcpt-load-sample");
+  const list = document.querySelector("#rcpt-results");
+  const status = document.querySelector("#rcpt-status");
+  if (!input || !btn || !list) return;
+
+  const run = () => {
+    let parsed;
+    try {
+      parsed = JSON.parse(input.value);
+    } catch {
+      list.replaceChildren(el("li", {}, "FAIL: Invalid JSON. Check commas and quotes."));
+      if (status) status.textContent = "Could not parse receipt JSON.";
+      return;
+    }
+    const res = verifyReceiptObject(parsed);
+    list.replaceChildren(...res.checks.map((c) => {
+      const li = el("li", {});
+      li.append(el("span", { class: `pill ${c.ok ? "live" : "restricted"}` }, c.ok ? "PASS" : "FAIL"), document.createTextNode(` ${c.label}: ${c.detail}`));
+      return li;
+    }));
+    if (status) status.textContent = res.ok ? "All receipt checks passed locally. Nothing was sent." : "One or more checks failed. Review the items above.";
+  };
+
+  btn.hidden = false;
+  btn.addEventListener("click", run);
+  if (sampleBtn) {
+    const sampleEl = document.getElementById("paid-wire-sample-receipt");
+    if (sampleEl) {
+      sampleBtn.hidden = false;
+      sampleBtn.addEventListener("click", () => {
+        try {
+          input.value = JSON.stringify(JSON.parse(sampleEl.textContent), null, 2);
+        } catch {
+          input.value = sampleEl.textContent.trim();
+        }
+        run();
+      });
+    }
+  }
+}
+
 function boot() {
   initTicker();
   initPrint();
   initChannelFilter();
+  initReceiptVerifier();
   const payload = document.getElementById("paid-wire-data");
   if (!payload) return;
   try {

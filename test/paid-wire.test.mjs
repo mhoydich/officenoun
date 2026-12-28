@@ -124,12 +124,16 @@ test("generated pages, catalog, and feed render cleanly with zero forms, tracker
   await buildPaidWire(root, dir, site);
 
   const paidHtml = await readFile(path.join(dir, "wire/paid/index.html"), "utf8");
+  const receiptHtml = await readFile(path.join(dir, "wire/paid/receipt/index.html"), "utf8");
+  const agentMd = await readFile(path.join(dir, "wire/paid/agent.md"), "utf8");
   const kitHtml = await readFile(path.join(dir, "wire/media-kit/index.html"), "utf8");
+  const sampleSlate = await readFile(path.join(dir, "wire/media-kit/sample-slate-1280x720.svg"), "utf8");
+  const sampleThread = await readFile(path.join(dir, "wire/media-kit/sample-thread.md"), "utf8");
   const caseHtml = await readFile(path.join(dir, "wire/case-study/index.html"), "utf8");
   const catalog = JSON.parse(await readFile(path.join(dir, "wire/paid/catalog.json"), "utf8"));
   const feed = JSON.parse(await readFile(path.join(dir, "wire/paid/feed.json"), "utf8"));
 
-  for (const html of [paidHtml, kitHtml, caseHtml]) {
+  for (const html of [paidHtml, receiptHtml, kitHtml, caseHtml]) {
     assert.doesNotMatch(html, /<form|type="submit"|autoplay|innerHTML|—/);
     const visibleText = html
       .replace(/<script[\s\S]*?<\/script>/gi, " ")
@@ -143,6 +147,13 @@ test("generated pages, catalog, and feed render cleanly with zero forms, tracker
     assert.match(html, /wire-and-x/);
   }
   assert.match(paidHtml, /data-configurator/);
+  assert.match(paidHtml, /href="\/countersign\/"/);
+  assert.match(receiptHtml, /SAMPLE-001/);
+  assert.match(receiptHtml, /Zero paid wire runs have been published yet/);
+  assert.match(agentMd, /officenoun\.paid-wire-brief\/v1/);
+  assert.match(sampleSlate, /width="1280" height="720"/);
+  assert.match(sampleSlate, /viewBox="0 0 320 320"/);
+  assert.match(sampleThread, /## 1\/3/);
   assert.match(kitHtml, /Channel 4 \(Daniel Fitzhugh\)/);
   assert.match(kitHtml, /Gmail and Google Drive are not connected/i);
   assert.match(caseHtml, /block 0224/i);

@@ -1,0 +1,30 @@
+{
+  "schema": "officenoun.paid-wire-receipts/v1",
+  "status": "pilot",
+  "paymentsAccepted": false,
+  "receipts": [],
+  "sampleReceipt": {
+    "schema": "officenoun.paid-wire-receipt/v1",
+    "id": "SAMPLE-001",
+    "sample": true,
+    "status": "sample-only",
+    "issuedAt": "2026-12-28T22:00:00.000Z",
+    "briefSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "sponsor": "Harbor Weather Co-op",
+    "packageId": "thread-pack",
+    "proposedUsd": 75,
+    "paidUsd": 0,
+    "coinRelated": false,
+    "autoQuarantined": false,
+    "distribution": "all-eligible",
+    "disclosure": "paid wire",
+    "channels": [
+      { "id": "the-wire", "state": "sample", "proofUrl": "https://officenoun.xyz/wire/paid/#examples" },
+      { "id": "x-thread", "state": "sample", "proofUrl": "https://officenoun.xyz/wire/paid/#examples" },
+      { "id": "office-tv-chyron", "state": "sample", "proofUrl": "https://officenoun.xyz/live/" },
+      { "id": "the-walls", "state": "blocked", "proofUrl": null }
+    ],
+    "audienceMetrics": "not-measured-yet",
+    "notes": "Sample proof-of-run schema only. No sponsor paid for this entry and nothing aired. Real receipts leave audienceMetrics null until measured from the platform itself."
+  }
+}
