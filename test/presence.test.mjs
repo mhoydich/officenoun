@@ -235,3 +235,26 @@ test("a page can borrow the room without the dock, and the gallery does", async 
   assert.deepEqual(run(true), [0, "function"]); assert.equal(run(false)[0], 1);
   assert.match(await read("public/live/walls/walls.js"), /dataset\.quiet/); assert.match(await read("public/live/walls/index.html"), /whoever else has this page open right now/);
 });
+
+test("cookie-free page counts respect quiet pages, strict-CSP pages, and the privacy page", async () => {
+  const build = await read("scripts/build.mjs");
+  const headers = await read("public/_headers");
+  const privacy = await read("public/privacy/index.html");
+  assert.match(build, /https:\/\/pointcast\.xyz\/visits\.js" defer><\/script>/);
+  const skip = new Set(JSON.parse(`[${/const VISITS_SKIP = new Set\(\[([\s\S]*?)\]\)/.exec(build)[1]}]`));
+  for (const m of headers.matchAll(/^\/([\w/-]+)\/\*\r?\n(?:[ \t]+.+\r?\n)*?[ \t]+Content-Security-Policy:[^\n]*script-src 'self'/gm)) {
+    assert.ok(skip.has(m[1]), `strict script-src 'self' route /${m[1]}/* must be in VISITS_SKIP`);
+  }
+  assert.doesNotMatch(privacy, /no analytics/i);
+  assert.match(privacy, /plain daily page count at <a href="https:\/\/pointcast\.xyz\/privacy">pointcast\.xyz<\/a>/);
+  try {
+    const home = await read("dist/index.html");
+    assert.equal((home.match(/https:\/\/pointcast\.xyz\/visits\.js/g) || []).length, 1);
+    for (const p of ["privacy", "settle", "just-now", "interns", "pocket", "greenhouse", "day", "clubs"]) {
+      const html = await read(`dist/${p}/index.html`);
+      assert.doesNotMatch(html, /pointcast\.xyz\/visits\.js/, `dist/${p}/index.html must stay uncounted`);
+    }
+  } catch (err) {
+    if (err.code !== "ENOENT") throw err;
+  }
+});

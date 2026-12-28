@@ -579,8 +579,12 @@ const UNSEEN = new Set(["agree", "badge", "block", "build", "chess", "doors", "d
   "settle", "sit", "straight-line", "stretch", "strike", "thanks", "track/3d", "track/book", "track/bulletin", "track/ticket", "tree", "tv", "twelve", "two", "useful", "walk", "window"]);
 const PROMISE = /nobody.{0,3}s counting|no tracking|nothing(?:.{0,3}s| is) (?:sent|kept|stored)|nothing leaves|not? track you/i;
 const unseen = (file) => { const parts = path.relative(distDir, path.dirname(file)).split(path.sep); return parts.some((_, i) => UNSEEN.has(parts.slice(0, i + 1).join("/"))); };
+// Pages with a strict script-src 'self' CSP in public/_headers stay off the external counter too.
+const VISITS_SKIP = new Set(["pocket", "greenhouse", "day", "clubs"]);
+const visitsSkipped = (file) => { const parts = path.relative(distDir, path.dirname(file)).split(path.sep); return parts.some((_, i) => VISITS_SKIP.has(parts.slice(0, i + 1).join("/"))); };
 const PRESENCE_SNIPPET =
   '\n    <link rel="stylesheet" href="/presence/office-presence.css">\n    <script src="/presence/office-presence.js" defer></script>\n';
+const VISITS_SNIPPET = '\n    <script src="https://pointcast.xyz/visits.js" defer></script>\n';
 async function injectPresence(dir) {
   const entries = await readdir(dir, { withFileTypes: true });
   for (const entry of entries) {
@@ -589,8 +593,11 @@ async function injectPresence(dir) {
       await injectPresence(full);
     } else if (entry.isFile() && entry.name.endsWith(".html")) {
       const html = await readFile(full, "utf8");
-      if (html.includes("office-presence.js") || !html.includes("</body>") || unseen(full) || PROMISE.test(html)) continue;
-      await writeFile(full, html.replace("</body>", `${PRESENCE_SNIPPET}  </body>`));
+      if (!html.includes("</body>") || unseen(full) || PROMISE.test(html)) continue;
+      let next = html;
+      if (!next.includes("office-presence.js")) next = next.replace("</body>", `${PRESENCE_SNIPPET}  </body>`);
+      if (!visitsSkipped(full) && !next.includes("https://pointcast.xyz/visits.js")) next = next.replace("</body>", `${VISITS_SNIPPET}  </body>`);
+      if (next !== html) await writeFile(full, next);
     }
   }
 }
