@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f4ede0">
+<meta name="description" content="High Noon Hum: a 1v1 psychoacoustic quick-draw duel. Listen as two tape oscillators wobble toward unison, resist feints, and slam your telegraph key the instant the beating stops.">
+<title>High Noon Hum · 1v1 Sound Duels · Office Noun</title>
+<link rel="stylesheet" href="../duels.css">
+</head>
+<body>
+<main class="shell">
+  <header class="mast">
+    <nav class="mast-nav" aria-label="Sound Duels navigation">
+      <a href="/">office noun</a>
+      <a href="../">sound duels</a>
+      <a href="../ping/">radar ping</a>
+      <a href="../echo/">echo duel</a>
+    </nav>
+    <button id="sound-btn" class="pill-btn" type="button" aria-pressed="true">sound on</button>
+  </header>
+
+  <p class="eyebrow">03 / 1v1 harmonic unison quick-draw</p>
+  <h1>high noon <em>hum.</em></h1>
+  <p class="lede">two oscillators start out of tune, creating an unmistakable acoustic wobble. beware feints that bend back away — slam your telegraph key the millisecond the tones snap into pure unison.</p>
+
+  <section class="toolbar" aria-label="Match setup">
+    <div class="seg" role="group" aria-label="Players">
+      <button id="mode-2p" type="button" aria-pressed="true">2p duel</button>
+      <button id="mode-1p" type="button" aria-pressed="false">1p vs desk</button>
+    </div>
+    <div id="diff-group" class="seg" role="group" aria-label="Desk bot skill" hidden>
+      <button type="button" data-diff="easy" aria-pressed="false">easy</button>
+      <button type="button" data-diff="office" aria-pressed="true">office</button>
+      <button type="button" data-diff="sharp" aria-pressed="false">sharp</button>
+    </div>
+    <button id="blind-btn" class="pill-btn" type="button" aria-pressed="false">blind tape: off</button>
+    <button id="tabletop-btn" class="pill-btn" type="button" aria-pressed="false">face-to-face: off</button>
+  </section>
+
+  <section id="arena" class="arena" aria-label="High Noon Hum console">
+    <div class="player-deck p2">
+      <div class="deck-head">
+        <div class="who">
+          <span id="p2-avatar"></span>
+          <span id="p2-name">player 2</span>
+          <span class="key-cap">L</span>
+        </div>
+        <div id="p2-pips" class="score-pips"></div>
+      </div>
+      <button id="p2-pad" class="strike-pad" type="button" disabled>
+        <span>slam telegraph key</span>
+        <span>draw</span>
+      </button>
+    </div>
+
+    <div class="stage-wrap">
+      <canvas id="stage" class="stage-canvas" width="760" height="156" aria-label="Tape deck and beat interference scope"></canvas>
+    </div>
+
+    <div class="status-bar" role="status" aria-live="polite">
+      <span id="status-msg" class="status-msg">press roll tape to arm the round.</span>
+      <span id="status-meta" class="status-meta">round 0 · fastest draw —</span>
+    </div>
+
+    <div class="controls-row">
+      <button id="arm-btn" class="action-btn" type="button">roll tape</button>
+      <button id="reset-btn" class="ghost-btn" type="button">new match</button>
+    </div>
+
+    <div class="player-deck p1">
+      <button id="p1-pad" class="strike-pad" type="button" disabled>
+        <span>slam telegraph key</span>
+        <span>draw</span>
+      </button>
+      <div class="deck-head">
+        <div class="who">
+          <span id="p1-avatar"></span>
+          <span>player 1</span>
+          <span class="key-cap">A</span>
+        </div>
+        <div id="p1-pips" class="score-pips"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="rules-card" aria-label="How to play">
+    <div>
+      <h2>real beat physics</h2>
+      <p>two waves 8 Hz apart pulse eight times a second; as they converge, the wobble slows down and vanishes at 0.00 Hz with a bright overtone bloom.</p>
+    </div>
+    <div>
+      <h2>feints &amp; false starts</h2>
+      <p>the tape can glide close to unison and bend back away to bait an early tap. pulling before harmonic lock hands your rival the point immediately.</p>
+    </div>
+    <div>
+      <h2>controls</h2>
+      <p>tap your telegraph pad on phone, or press <b>A</b> (player 1) and <b>L</b> (player 2) on keyboard. space rolls tape. nothing leaves your device.</p>
+    </div>
+  </section>
+
+  <footer>
+    <span>sound duels · cc0 · browser-local audio, nothing leaves your device</span>
+    <a href="../ping/">back to radar ping ↗</a>
+  </footer>
+</main>
+<script src="/office-traits.js"></script>
+<script src="/office-noun.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>
