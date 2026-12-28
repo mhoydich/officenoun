@@ -43,6 +43,10 @@ h1{font:900 clamp(38px,8.9vw,116px)/.93 var(--grot);letter-spacing:-.047em;margi
 .live[data-ready=true] strong:before{background:#1d6b46}
 dialog{margin:auto;color:inherit;max-width:min(440px,94%);padding:24px;box-shadow:6px 6px 0 var(--ink)}
 dialog::backdrop{background:#1c160f73}
+#bycode{margin:0 0 12px;border-top:1px solid var(--rule)}
+#bycode summary{font-size:16px}
+#joinstatus:empty{margin:0}
+#tablecode{margin:0 0 5px}
 #joinstatus:empty,#actnote:empty{display:none}
 .desk{display:grid;grid-template-columns:minmax(0,1fr) minmax(366px,34%);grid-template-areas:"bed drawer" "acts drawer";grid-template-rows:auto 1fr;column-gap:clamp(14px,2.25vw,32px);border-block:1px solid var(--ink);padding:16px 0 22px}
 .bed{grid-area:bed;min-width:0}

@@ -4,6 +4,7 @@
 const {LIB,TRAYS,drawer,index,face,prepare,mulberry,nounName,allLoaded,packURL} = StampFaces;
 const {INKS,SHEETS,SHAPES,SFX,FX,wake,freshSeed,paper,savePNG,fontsReady} = StampPress;
 const {encode,decode,MAX} = StampSheets;
+const portable=!!window.StampArchive;
 const $ = id=>document.getElementById(id);
 const cv=$("bed"), g=cv.getContext("2d"), ghost=$("ghost");
 const pick={tray:"Mix",kind:index("El Segundo"),ink:0,reverse:false,style:1};
@@ -43,7 +44,7 @@ let trayRequest=0,viewRequest=0,joinRequest=0,inkNext=0;
 const selected=()=>LIB[pick.kind];
 const colour=()=>pick.ink===INKS.length?inkNext:pick.ink;
 const canPress=()=>ready && !loading && (!table || (roomState.ready && roomState.left>0));
-const link=()=>location.origin+location.pathname+"#"+encode(page);
+const link=()=>(portable?"":location.origin+location.pathname)+"#"+encode(page);
 function showBase(){
   const {shape,sheet,serial,photo}=page;
   const [,w,h]=SHAPES[shape];
@@ -506,7 +507,7 @@ function proofButtons(){
 }
 
 // The passport is on this device. No caller-provided markup or arbitrary links.
-const passport="on-stamp-passport";
+const passport=portable?"on-stamp-file-passport":"on-stamp-passport";
 function entries(){
   try{
     const a=JSON.parse(localStorage.getItem(passport));
@@ -598,6 +599,7 @@ $("mint").onclick=async()=>{
   $("ticket").textContent=text;$("ticket").hidden=false;SFX.ratchet(8);
 };
 function showLetter(){
+  if(portable)return;
   const box=$("letter");
   box.hidden=false;box.replaceChildren();
   if(page.counter){
@@ -638,7 +640,8 @@ async function readAddress(){
   finally{if(request===viewRequest){loading=false;status()}}
   if(request!==viewRequest)return false;
   page=sheet;past=null;undone=[];note();showBase();showLetter();
-  say("Pass it on.","Add your own impression.");
+  if(portable)say("From your passport.","Add a mark or save an image.");
+  else say("Pass it on.","Add your own impression.");
   window.scrollTo({top:0,behavior:FX.calm?"auto":"smooth"});return true;
 }
 
@@ -688,7 +691,12 @@ function tablePrint(marks){
 }
 function openTable(key){
   inviteKey=key||null;
-  $("intro").textContent=(key?"You’ve been invited to a shared print. ":"Start a fresh sheet and send a friend the link. ")+
+  $("bycode").hidden=!!key;
+  $("bycode").open=false;
+  $("tablecode").value="";
+  $("intro").textContent=(key?"You’ve been invited to a shared print. ":portable?
+    "Give a friend this HTML file and send them your table code. Both of you need to be online. ":
+    "Start a fresh sheet and send a friend the link. ")+
     "There’s room for 72 presses, including undos. The host’s tab keeps the sheet open.";
   $("join").textContent=key?"Join table":"Start a table";
   $("joinstatus").textContent="";
@@ -697,7 +705,8 @@ function openTable(key){
 }
 function tableMode(on){
   document.body.classList.toggle("at-table",on);
-  for(const id of ["together","redo","fresh","stock","maker","mint","passport","samples"])$(id).hidden=on;
+  for(const id of ["together","redo","fresh","stock","maker","passport","samples"])$(id).hidden=on;
+  $("mint").hidden=on||portable;
   $("trays").querySelector('option[value="Make"]').disabled=on;
   $("localnote").hidden=$("live").hidden=!on;
   $("address").hidden=true;
@@ -730,7 +739,24 @@ $("tablebox").onclose=()=>{
   ++joinRequest;
   if(!table&&StampTable.valid(location.hash.slice(1)))history.replaceState(null,"",location.pathname+location.search);
 };
+$("bycode").ontoggle=()=>{
+  if(!$("tablebox").open||inviteKey)return;
+  $("join").textContent=$("bycode").open?"Join table":"Start a table";
+  $("joinstatus").textContent="";
+  if($("bycode").open)$("tablecode").focus();
+};
+$("tablecode").onkeydown=ev=>{
+  if(ev.key==="Enter"){ev.preventDefault();$("join").click()}
+};
 $("join").onclick=async()=>{
+  let invitation=inviteKey;
+  if(!invitation&&$("bycode").open){
+    invitation=StampTable.invitation($("tablecode").value);
+    if(!invitation){
+      $("joinstatus").textContent="Paste the full table code or Office Noun invitation.";
+      $("tablecode").focus();return;
+    }
+  }
   const request=++joinRequest;
   $("join").disabled=true;
   $("joinstatus").textContent="Opening the shared trays…";
@@ -738,9 +764,9 @@ $("join").onclick=async()=>{
     if(!window.WebSocket||!window.crypto?.getRandomValues)throw new Error("No live connection");
     await prepare(LIB.flatMap((s,k)=>s.gen?[]:[k]));
     if(request!==joinRequest||!$("tablebox").open)return;
-    const host=!inviteKey;
-    const key=inviteKey||StampTable.create(today());
-    solo={work:page,prior:past,redoStack:undone,hash:host?location.hash:"",selection:{...pick}};
+    const host=!invitation;
+    const key=invitation||StampTable.create(today());
+    solo={work:page,prior:past,redoStack:undone,hash:StampTable.valid(location.hash.slice(1))?"":location.hash,selection:{...pick}};
     ++viewRequest;++trayRequest;clearTimeout(searchTimer);
     loading=false;
     page={...blank(),serial:parseInt(key.split("-")[2].slice(0,8),16)%1000000};
@@ -749,7 +775,7 @@ $("join").onclick=async()=>{
     showBase();
     pick.kind=index("El Segundo");pick.tray="Mix";
     await choose("Mix");
-    $("address").value=location.origin+location.pathname+"#"+key;
+    $("address").value=portable?key:location.origin+location.pathname+"#"+key;
     table=StampTable.connect(key,host,LIB,{status:tableStatus,render:tablePrint,cursors});
     tableStatus({connected:false,ready:false,canUndo:false,host});
     // The address bar and Copy invite must identify the same table, even
@@ -757,7 +783,8 @@ $("join").onclick=async()=>{
     history.replaceState(null,"","#"+key);
     $("joinstatus").textContent="";
     $("tablebox").close();
-    say("A fresh sheet.",host?"Copy the invite to bring a friend.":"Your host is at the other end.");
+    $("tablecode").value="";
+    say("A fresh sheet.",host?(portable?"Copy the code to bring a friend.":"Copy the invite to bring a friend."):"Your host is at the other end.");
     $("live").scrollIntoView({block:"nearest"});
   }catch{
     if(request!==joinRequest)return;
@@ -769,7 +796,7 @@ $("join").onclick=async()=>{
 $("invite").onclick=async()=>{
   const link=$("address").value;
   try{await navigator.clipboard.writeText(link);$("roomhint").textContent="Invitation copied. Anyone with it can stamp while the host is here."}
-  catch{$("address").hidden=false;$("address").select();$("roomhint").textContent="Copy this link to invite someone."}
+  catch{$("address").hidden=false;$("address").select();$("roomhint").textContent=portable?"Copy this code for your friend.":"Copy this link to invite someone."}
 };
 $("leave").onclick=()=>{
   if(!table)return;
@@ -795,7 +822,13 @@ async function installOffline(){
     $("offline").textContent="Offline saving isn’t available in this browser.";
   }
 }
-installOffline();
+if(portable){
+  // Open this file directly in a browser. It needs no asset host or worker.
+  for(const id of ["paper-guide","ticket-guide","mint","send","download","install"])$(id).hidden=true;
+  $("offline").textContent="This file holds all the trays. Print solo offline, or go online to stamp together. The links below open websites.";
+  $("invite").textContent="Copy code";
+  $("address").setAttribute("aria-label","Table code");
+}else installOffline();
 $("download").onclick=async()=>{
   const b=$("download");
   b.disabled=true;

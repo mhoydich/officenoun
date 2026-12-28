@@ -130,8 +130,8 @@
   <details class="guide">
     <summary>About the stamp pad</summary>
     <p>Open the tray list for all 226 designs. Try Make for a fresh butterfly, a Noun, a monogram or your own words. Reverse cuts the design out of a solid block of ink.</p>
-    <p>Rubber wears a little with every press. Look for a faint second impression, a blend of two inks or a perfectly solid strike. The paper link remembers them all. Whoever opens it can stamp and countersign a copy.</p>
-    <p>Photos stay on your device unless you share the image. “Keep it” files a small preview in this browser. You can remove it from your passport. “Save image” downloads the full print. A mint ticket is a request you can copy. Making one doesn’t submit it.</p>
+    <p>Rubber wears a little with every press. Look for a faint second impression, a blend of two inks or a perfectly solid strike. <span id="paper-guide">The paper link remembers them all. Whoever opens it can stamp and countersign a copy.</span></p>
+    <p>Photos stay on your device unless you share the image. “Keep it” files a small preview in this browser. You can remove it from your passport. “Save image” downloads the full print. <span id="ticket-guide">A mint ticket is a request you can copy. Making one doesn’t submit it.</span></p>
     <p id="offline">Trays you open online can be used offline once saved by your browser.</p>
     <button class="ghost" id="download">Save all trays offline</button>
     <span id="install"></span>
@@ -151,6 +151,10 @@
   <p id="intro"></p>
   <p>Anyone with the invitation can add stamps. PointCast relays each press and the position of your stamp. No photos or typed words go to the table.</p>
   <p>Keep a copy before you go. Your solo sheet will be here when you get back.</p>
+  <details id="bycode">
+    <summary>Join with a code</summary>
+    <input class="field" id="tablecode" placeholder="Paste a code or invite link" aria-label="Table code or invitation" autocomplete="off" spellcheck="false" autocapitalize="none" maxlength="160">
+  </details>
   <div class="row"><button class="go" id="join">Start a table</button><button id="cancel" class="ghost">Stay solo</button></div>
   <p id="joinstatus" role="status"></p>
 </dialog>

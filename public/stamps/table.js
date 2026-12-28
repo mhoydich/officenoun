@@ -10,6 +10,13 @@
   const digits=(v,len)=>v.toString(36).padStart(len,"0");
   const whole=(v,l,h)=>Number.isInteger(v)&&v>=l&&v<=h;
   const valid=key=>typeof key==="string" && /^table-[a-z0-9]{3,4}-[0-9a-f]{24}$/.test(key) && whole(n(key.split("-")[1]),1,100000);
+  // A portable file can share the code across devices without exposing a
+  // local file path. Only this exact invitation format reaches the relay.
+  function invitation(input){
+    if(typeof input!=="string"||input.length>160)return null;
+    const key=input.trim().replace(/^(?:https:\/\/officenoun\.xyz\/stamps\/)?#/,"");
+    return valid(key)?key:null;
+  }
   const create=day=>"table-"+digits(day,3)+"-"+id();
   // One signal holds three presses. Day and serial are shared, tilt and
   // ink wear derive from the mark's random number, not from arrival time.
@@ -226,5 +233,5 @@
       }
     };
   }
-  root.StampTable={connect,create,valid,pack,unpack,LIMIT};
+  root.StampTable={connect,create,valid,invitation,pack,unpack,LIMIT};
 })(globalThis);

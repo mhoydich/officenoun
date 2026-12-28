@@ -318,3 +318,35 @@ test("offline install, optional drawers and navigation stay inside the stamp pad
   assert.equal((await open(file, "cors")).type, "error");
   assert.equal(matches.at(-1).url, file);
 });
+
+test("only a table code or its Office Noun invitation can open a shared table", () => {
+  const key = tables.create(20815), path = "https://officenoun.xyz/stamps/#";
+  for (const text of [key, "#" + key, path + key, " " + key + "\n"]) assert.equal(tables.invitation(text), key);
+  for (const text of [undefined, "", key.toUpperCase(), key + "&solo", path + "v2.1.0.", "file:///folder/#" + key,
+    "https://other.example/#" + key, "https://officenoun.xyz/fake/#" + key]) {
+    assert.equal(tables.invitation(text), null);
+  }
+});
+
+test("the standalone pad embeds both makers and all traced designs before the first print", async () => {
+  const { portableStampPad } = await import("../scripts/stamps-portable.mjs");
+  const html = portableStampPad();
+  assert.doesNotMatch(html, /<link |<script [^>]*src=|href="\.\.\//);
+  assert.match(html, /href="https:\/\/officenoun.xyz\/arcade\/"/);
+  const scripts = Array.from(html.matchAll(/<script>\s*([\s\S]*?)<\/script>/g), m => new vm.Script(m[1]));
+  assert.equal(scripts.length, 9);
+  const env = vm.createContext({ Image: class {}, Path2D: class { constructor(d) { this.d = d } } });
+  for (const s of scripts.slice(0, 5)) s.runInContext(env);
+  assert.ok(env.NOUNS_ALL.bodies.length);
+  assert.ok(env.STAMP_MAKERS.Butterfly);
+  assert.equal(Object.keys(env.StampArchive).length, 132);
+  assert.equal(env.StampFaces.LIB.length, LIB.length);
+  // The first proof is followed by two more before their trays have ever been visited.
+  for (const [k, design] of env.StampFaces.LIB.entries()) {
+    if (!design.pack || design.gen) continue;
+    let path;
+    design.draw({ scale() {}, fill(p) { path = p } });
+    assert.equal(path.d, env.StampArchive[design.n]);
+    assert.equal(design.n, LIB[k].n);
+  }
+});

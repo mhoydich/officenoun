@@ -169,7 +169,13 @@ function loadPack(file) {
   loading.set(file,work.catch(e=>{loading.delete(file);throw e}));
   return loading.get(file);
 }
+// A portable file has no asset server. Load every path before drawing
+// thumbnails, including those used only by the three starter sheets.
+if(root.StampArchive){
+  for(const [name,d] of Object.entries(root.StampArchive))paths.set(name,new Path2D(d));
+}
 function prepare(items){
+  if(root.StampArchive)return Promise.resolve();
   const packs=new Set(items.map(i=>LIB[i].pack).filter(Boolean));
   return Promise.all([...packs].map(loadPack));
 }

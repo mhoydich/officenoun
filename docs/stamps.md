@@ -15,6 +15,14 @@ Form 87 opens on an editable postcard. Tap to add ink or drag to print a trail. 
 - Live tables only accept the 226 fixed designs. They relay presses and cursor positions over the existing PointCast room WebSocket. They never send a user’s photo, custom words or solo paper. A private photo can be stamped locally. **Keep it** stores only a preview for photo sheets. **Save image** downloads the full print.
 - The passport keeps up to 40 recent sheets on this browser, subject to browser storage limits. Use **Save all trays offline** in **About the stamp pad** before disconnecting. A live table needs a network connection.
 
+## Portable file
+
+Run `node scripts/stamps-portable.mjs /tmp/Stamp-Everything.html` to write a new standalone copy. Choose another filename if that file already exists. It opens directly in a browser and embeds the full collection. Solo use works offline with system fonts. The hosted page also offers paper links, countersignatures and mint tickets.
+
+To play together before deployment, open the same file in two browser profiles. In the first, choose **Stamp together** → **Start a table** → **Copy code**. In the other, choose **Stamp together** → **Join with a code**, paste the code and choose **Join table**. Both need a connection. The code contains no local filename or paper content. Each person can keep a copy or save a PNG.
+
+[Joining a table from the portable file](stamps/code.jpg)
+
 ## Print references
 
 | Tray | Drawing decision | Reference on Are.na |
@@ -49,7 +57,7 @@ Open the built `/stamps/` at phone and desktop widths. Check the following befor
 3. Stamp a photo. Check that the passport has a removable preview and that there is no paper link for that photo. Block local storage and check the save warning.
 4. Save all trays, disconnect and reopen the pad. Check a late tray and the Butterfly maker. A missing drawing should offer a retry. Other Office Noun apps should keep their own offline caches.
 
-The screenshots above came from the built page in Chromium with test data. The phone layouts were emulated.
+The print and table screenshots came from the built page in Chromium with test data. The code dialog came from a local copy. The phone layouts were emulated.
 
 <details>
 <summary>Station sheet art prompt</summary>
