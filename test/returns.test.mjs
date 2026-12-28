@@ -87,6 +87,22 @@ test("returns: hints for three hundred, quickly, and honest", () => {
     }
   }
 });
+test("returns: hints follow both branches after a first choice leaves", () => {
+  const p = (id, points, anyone = false) => ({ id, at: 1, points, anyone });
+  const list = [p("me", ["b"], true), p("a", ["gone", "me"]), p("b", ["a"]), p("c", ["a"]), p("d", ["b"]), p("gone", [])];
+  const before = structuredClone(list);
+  assert.deepEqual(R.hints(list, "me"), { a: 2, b: 3, c: 3, d: 4, gone: 0 });
+  assert.deepEqual(R.hints(list, "missing"), {});
+  assert.deepEqual(list, before);
+  assert.deepEqual(R.circles(list).circles, [["a", "me", "b"]]);
+});
+test("returns: a direct swap goes to the first in line even when it opens on a later round", () => {
+  const p = (id, points, anyone = false) => ({ id, at: 1, points, anyone });
+  const list = [p("c", []), p("b", ["x"]), p("x", ["gone"], true), p("a", []), p("gone", [])];
+  assert.equal(R.hints(list, "a").x, 2);
+  assert.equal(R.hints(list, "c").x, 0);
+  assert.deepEqual(R.circles(list).circles, [["b", "x"]]);
+});
 test("returns: our twelve make the circles they're meant to", () => {
   assert.equal(STAFF.length, 12);
   assert.equal(new Set(STAFF.map((s) => s.id)).size, 12);
