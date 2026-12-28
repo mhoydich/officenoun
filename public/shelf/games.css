@@ -371,3 +371,5 @@
   .word-pairs .pair-tile{aspect-ratio:auto;min-height:72px}
   .word-pairs bdi{font-size:12px}
 }
+.static-credit{font-size:13px;margin:0 4px 5px}
+article.print-game h2 a{text-decoration:none}

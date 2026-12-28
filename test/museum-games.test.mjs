@@ -35,8 +35,8 @@ test("every game has a different credited plate, entry point, rules and working 
     "cat-nap/2/more","misfiled/7","keyhole/2e5","night-mail/%2F","https://are.na/","vault/\u202e0"]) {
     assert.throws(() => route("#games/"+tail),/game ticket/);
   }
-  assert.match(read("arcade/index.html"),/href="\/shelf\/#games"/);
-  assert.match(read("links/index.html"),/href="\.\.\/shelf\/#games"/);
+  assert.match(read("arcade/index.html"),/href="\/shelf\/games\/"/);
+  assert.match(read("links/index.html"),/href="\.\.\/shelf\/games\/"/);
 });
 
 test("UTC tours have three different untimed stops and shared deals never depend on the viewer's clock", () => {
@@ -216,4 +216,30 @@ test("the games use local assets, safe DOM operations and transient scores", () 
     const source = read("shelf/" + module + ".js");
     assert.doesNotMatch(source,/innerHTML|insertAdjacentHTML|document\.write|localStorage|sessionStorage|indexedDB|sendBeacon|\bfetch\(|new WebSocket|XMLHttpRequest|\.eval\(/i);
   }
+});
+
+test("the static collection is a real directory with attributed art, local assets and a distinct canonical address", async () => {
+  const { museumEntrance } = await import("../scripts/museum.mjs");
+  const site = "https://officenoun.xyz";
+  const { html,games } = museumEntrance(read("shelf/index.html"),catalog,site);
+  assert.equal(games.length,16);
+  assert.match(html,/<link rel="canonical" href="https:\/\/officenoun.xyz\/shelf\/games\/">/);
+  assert.match(html,/data-entrance="games"/);
+  assert.match(html,/<script type="module" src="\/shelf\/room.js"/);
+  assert.match(html,/href="\/shelf\/games.css"/);
+  assert.ok(html.includes('&lt;script type="module" src="./arena-shelf.js"&gt;'));
+  assert.ok(html.includes('href="games.json"'));
+  assert.doesNotMatch(html,/\b(?:href|src)="\.\.\//);
+  assert.equal(html.match(/class="print-game"/g).length,16);
+  const schema = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
+  assert.equal(schema.mainEntity.numberOfItems,games.length);
+  for (const [i,item] of games.entries()) {
+    assert.equal(schema.mainEntity.itemListElement[i].url,item.url);
+    assert.equal(new URL(item.url).hash,"#games/" + item.id);
+    assert.equal(new URL(item.picture.image).origin,site);
+    assert.equal(item.picture.source,catalog.cards.find(c => c.id === item.art).href);
+    assert.ok(html.includes('href="#games/' + item.id + '"'));
+  }
+  const cover = readFileSync(new URL("../public/shelf/museum.jpg",import.meta.url));
+  assert.equal(cover.readUInt16BE(0),0xffd8);
 });

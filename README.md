@@ -65,7 +65,7 @@ Everything is scoped under `.ou` and themed with `--ou-*` custom properties. The
 
 ## Misfiled and the Are.na shelf
 
-The static reading room in `public/shelf/` opens with a playable museum trail. The same desk can follow real Are.na connections, show a public channel on a shared clock or open a pinboard. The [setup and editorial notes](docs/arena.md) include the CC0 widget, public channel settings, offline review file and the draft-only reference exporter.
+The [museum arcade](https://officenoun.xyz/shelf/games/) has 16 games, including a gallery tour, two-player rounds and printable stamps. The static reading room in `public/shelf/` opens with the original museum trail. The same desk can follow real Are.na connections, show a public channel on a shared clock or open a pinboard. The [setup and editorial notes](docs/arena.md) include the CC0 widget, public channel settings, offline review file and the draft-only reference exporter.
 
 ## Tezos desk kit
 

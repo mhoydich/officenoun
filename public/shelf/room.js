@@ -9,13 +9,16 @@ async function localFile(name) {
   // The portable edition carries these same two files inside the document.
   const inline = $("file-" + name);
   if (inline) return JSON.parse(inline.textContent);
-  const response = await fetch(name, { credentials: "omit" });
+  const response = await fetch(new URL(name,import.meta.url), { credentials: "omit" });
   if (!response.ok) throw new Error("The office index is missing. Try reloading this page.");
   return response.json();
 }
 
 async function start() {
   const [catalog, lists] = await Promise.all([localFile("catalog.json"), localFile("sources.json")]);
+  const isMuseum = document.body.dataset.entrance === "games";
+  const initialHash = isMuseum ? "#games" : "#play";
+  if (isMuseum) for (const card of catalog.cards) card.image = new URL(card.image,import.meta.url).href;
   const local = id => catalog.cards.find(card => card.id === id);
   const challenges = new Map(catalog.assignments.map(mission => [
     mission, { ...directions(catalog, local(mission.start), mission.goal), found: new Set() }
@@ -30,7 +33,7 @@ async function start() {
 
   const museum = createMuseum(catalog, speak);
   const pin = createPins(items => museum.pairButton($("pin-pairs"),items));
-  const originalTitle = document.title;
+  const originalTitle = isMuseum ? "Misfiled · Office Noun" : document.title;
 
   function result() {
     const { distance, ways, found } = challenges.get(assignment);
@@ -79,7 +82,7 @@ async function start() {
       if (link.dataset.mode === "read") link.href = address("read", room?.folder?.key);
     }
     const hash = address(mode, key);
-    if (location.hash !== hash && (location.hash || hash !== "#play")) history.replaceState(null, "", hash);
+    if (location.hash !== hash && (location.hash || hash !== initialHash)) history.replaceState(null, "", hash);
     status();
     if (focus) {
       $("title").parentElement.focus({ preventScroll: true });
@@ -337,7 +340,7 @@ async function start() {
   function onAddress(initial = false) {
     if (location.hash === "#workspace") return;
     try {
-      const { mode, key } = route(location.hash);
+      const { mode, key } = route(location.hash || initialHash);
       openView(mode, key, !initial);
     } catch (error) {
       history.replaceState(null, "", address(view.mode, view.key));
@@ -369,7 +372,7 @@ async function start() {
     const hash = address(view.mode, view.key);
     // A filesystem URL contains an owner's path and is no use to a second reader.
     if (location.protocol === "file:") return copy("Open the same Misfiled file with " + hash + " at the end of its address.");
-    return copy(new URL(hash, location.href).href);
+    return copy(new URL("/shelf/" + hash, location.origin).href);
   }
 
   function load(key) {
@@ -456,7 +459,8 @@ async function start() {
     $("board-link").textContent = "Copy board directions";
   }
   const incoming = location.hash;
-  play();
+  if (isMuseum) openView("games","",false);
+  else play();
   if (incoming) {
     history.replaceState(null, "", incoming);
     onAddress(true);

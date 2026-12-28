@@ -358,6 +358,7 @@ test("no untrusted markup, third-party embeds, background analytics, or browser-
   assert.doesNotMatch(html,/<iframe|<script[^>]+src="https?:|<img[^>]+src="https?:/i);
   assert.match(html,/name="referrer" content="no-referrer"/);
   const rule = load("public/_headers").match(/\/shelf\/\*\s+Content-Security-Policy: ([^\n]+)/)[1];
+  assert.equal(html.match(/<meta http-equiv="Content-Security-Policy" content="([^"]+)"/)[1], rule.split("; frame-ancestors")[0]);
   assert.match(rule,/script-src 'self';/);
   assert.match(rule,/img-src 'self' https:\/\/images\.are\.na;/);
   assert.match(rule,/connect-src 'self' https:\/\/api\.are\.na;/);
@@ -373,6 +374,7 @@ test("the portable edition has both source files, a valid inline module, local c
   const { spawnSync } = await import("node:child_process");
   const { createHash } = await import("node:crypto");
   const html = portable();
+  assert.equal(html.match(/http-equiv="Content-Security-Policy"/g).length,1);
   const code = html.match(/<script type="module">([\s\S]*?)<\/script>/)[1];
   const css = html.match(/<style>([\s\S]*?)<\/style>/)[1];
   const check = spawnSync(process.execPath, ["--check","--input-type=module"], { input:code, encoding:"utf8" });
@@ -389,4 +391,6 @@ test("the portable edition has both source files, a valid inline module, local c
   assert.equal(records.length,catalog.cards.length);
   assert.ok(records.every(card=>/^data:image\/(jpeg|webp);base64,/.test(card.image)));
   assert.ok(html.includes('download="fonts.txt"'));
+  assert.doesNotMatch(html,/<body data-entrance=/);
+  assert.match(portable({games:true}),/<body data-entrance="games">/);
 });

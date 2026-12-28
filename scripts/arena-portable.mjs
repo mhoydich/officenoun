@@ -24,7 +24,7 @@ const hash = source => "'sha256-" + createHash("sha256").update(source).digest("
 const embed = (id, object) => '<script type="application/json" id="file-' + id + '">' +
   JSON.stringify(object).replaceAll("<", "\\u003c") + "</script>";
 
-export function portable() {
+export function portable({ games = false } = {}) {
   const catalog = JSON.parse(text("catalog.json"));
   const opening = catalog.cards[0].image;
   for (const card of catalog.cards) card.image = data(card.image);
@@ -47,6 +47,8 @@ export function portable() {
     "base-uri 'none'", "form-action 'none'"
   ].join("; ");
   const page = text("index.html")
+    .replace("<body>",games ? '<body data-entrance="games">' : "<body>")
+    .replace(/^\s*<meta http-equiv="Content-Security-Policy"[^>]*>\n/m, "")
     .replace(/^\s*<(?:meta property="og:[^>]*|link rel="(?:canonical|alternate|stylesheet)"[^>]*)>\n/gm, "")
     .replace('<meta charset="utf-8">', '<meta charset="utf-8">\n  <meta http-equiv="Content-Security-Policy" content="' + policy + '">')
     .replace('<script type="module" src="room.js"></script>', () => "<style>" + css + "</style>\n<script type=\"module\">" + code + "</script>")
@@ -62,4 +64,4 @@ export function portable() {
   return page;
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) process.stdout.write(portable());
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) process.stdout.write(portable({ games:process.argv.includes("--games") }));

@@ -1,15 +1,33 @@
-# Misfiled and the reading room
+# Museum games, Misfiled and the Are.na reading room
 
 A visitor starts with a picture of Socks at the president’s desk and a job. Get the cat to a flowering cactus. The first thing to choose is a filing label. A first visit needs no account, network service, typing or permission prompt. Each stop has a real credit, a source and a hand-written observation.
 
 ## What to try
 
+- [Museum games](https://officenoun.xyz/shelf/games/) offers 16 games with the same 16 objects. Pick one or take the daily three-stop tour. [The JSON directory](https://officenoun.xyz/shelf/games/games.json) includes the rules, direct links and sources. The printed directory works without JavaScript. Turn it on to play.
 - `/shelf/` has four challenges. Each local object has three connections. The shortest route to the cactus goes through Vermeer’s Milkmaid and Monet’s Water Lilies. The puppy can get milk in three different ways in three hops. Hints and route counts come from the graph. A backtrack undoes the last step. The challenge picker can recover the previous walk.
 - `/shelf/#play/arena-influences` starts a free walk. Follow a public block into a different channel that contains it. Look through that folder with **Next card**. Walking into a new folder adds a line to the slip. Browsing within it changes that line. Save the PNG or copy the full credits and source links. The PNG uses type and lines only. The optional chime varies with the object, proportions and connection count when available.
 - `/shelf/#read` is a clock for the starter pictures. `/shelf/#arena-influences` and `/shelf/#read/arena-influences` use the same public channel. Readers with the same time and channel order see the same slot. Pause, rejoin or follow that card into a walk. There is no room server. Clocks can differ, and an edit on Are.na can take time to reach everyone.
 - `/shelf/#board` holds up to 36 notes and pins in this tab. A public pin keeps a reference, title and contributor. Closing or reloading clears it. `/shelf/#board/arena-influences` demonstrates a shared board on an existing read-only public channel. An open channel links to contributions on Are.na. No upload goes through Office Noun.
 - `/shelf/#sources` opens the picture index. Filter it by museum, archive or Unsplash. `#sources/guide` has additional collection starting points. `#sources/lists` holds two paper bibliographies, a selection from Office Noun and PointCast, and two Industry Next field notes with their projects.
 - `/shelf/#kit` contains a live example on demand and the files for making a shelf on another site.
+
+## Playing the collection
+
+| Room | Games |
+| --- | --- |
+| Look | Misfiled, Keyhole, Time Machine, Lost Type |
+| Solve | Cut Room, Wet Paint, Night Mail, Switchboard, The Vault, Last Call |
+| Memory | Double Take, Afterimage, Carbon Copy |
+| Action | Pond Post, Cat Nap, In Tray |
+
+**Play together.** Double Take and Last Call let two people share a screen. To make your own Double Take deck, pin at least three different labels on your board or open a public channel with three or more distinct labels on one page. The game uses up to six short labels already on the board. Matching does not contact Are.na. A local note never appears in a deal link or souvenir.
+
+**Share a deal.** Each game except the original four-trail Misfiled has a reproducible deal. For example, `/shelf/#games/night-mail/788` opens the same floor in another tab. Restart repeats it. New deal changes it. The regular tour rotates at midnight UTC and includes one untimed game from each of the first three rooms. A completed round adds a stamp for this visit. The tour checks the actual deal, so practice leaves today’s card alone. Reloading clears the card, pins and stamps. Save a PNG before leaving.
+
+**Use a keyboard.** All boards use native buttons or sliders. Night Mail also uses arrow keys. Type the letters directly in Lost Type, or use Backspace. Number keys pick the prints in The Vault and Cat Nap. Space operates the focused stack button. P pauses or resumes a timed round. Switching tabs pauses a live clock. Cat Nap has a no-clock option and In Tray has a slider. Both default to these controls with reduced motion. Sound starts off.
+
+The game controllers, deal generator and museum directory share the same catalog. The build generates `/shelf/games/` from the shelf page and [game list](../public/shelf/editions.js). There is a separate [print and credit record](../public/shelf/catalog.json). Keep game slugs and seed behavior stable when adjusting existing games. The photo games use local museum, archive and individually credited photographs only.
 
 ## Editorial choices
 
@@ -56,12 +74,13 @@ These commands only print drafts. They never read credentials, fetch data or pub
 ## Verification and review
 
 ```sh
-node --test test/arena.test.mjs
+node --test test/arena.test.mjs test/museum-games.test.mjs
 npm run build
 node --test --test-concurrency=1 test/*.test.mjs
 node scripts/arena-portable.mjs > /tmp/Misfiled.html
+node scripts/arena-portable.mjs --games > /tmp/Museum-Games.html
 ```
 
-Open the last file directly, offline. Check the PNG, clipboard fallback, four challenges and all three source panels. Reconnect and open a public channel. Try a failed lookup while mid-trail, a pause across the minute and a public board with contributions closed. Verify phone and desktop widths, keyboard focus, no-script fallback and reduced motion. A local file shares room directions without copying the owner’s filesystem path.
+Open both files directly, offline. Play the three stops, try a new deal, save your stamps and revisit a source. Check the PNG, clipboard fallback, four challenges and all three source panels. Reconnect and open a public channel. Try a failed lookup while mid-trail, a pause across the minute and a public board with contributions closed. Verify phone and desktop widths, keyboard focus, no-script fallback and reduced motion. A local file shares room directions without copying the owner’s filesystem path.
 
 For a first playtest, give someone only the opening screen. Watch whether they choose a folder, notice an unexpected connection and find a source or take a slip away. Ask which pair they would file differently. If they keep getting stuck, rewrite the confusing label first. There are no new tracking events, visitor counts or claims of measured engagement.

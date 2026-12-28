@@ -71,7 +71,6 @@
       "href": "https://americanart.si.edu/artwork/night-blooming-cereus-24994",
       "rights": "CC0",
       "credit": "Artist unidentified. Color woodcut, 1979.67.4.",
-      "also": "https://www.si.edu/object/night-blooming-cereus:saam_1979.67.4",
       "type": "Woodcut",
       "collection": "Museums"
     },
@@ -183,10 +182,10 @@
       "alt": "Two shaded lamps shine on papers and an inkstand in a dark office.",
       "note": "Two lamps for one desk. One for the incoming pile, one for the outgoing.",
       "image": "../paper/desks/img/dec_1900.webp",
-      "href": "https://www.loc.gov/pictures/item/2016855772",
+      "href": "https://commons.wikimedia.org/wiki/File:White_House-_Pres._desk_LOC_hec.14666.jpg",
       "rights": "Public domain (US)",
       "credit": "Washington, D.C. Library of Congress, 2016855772. Office Noun desk study, plate 01.",
-      "also": "https://commons.wikimedia.org/wiki/File:White_House-_Pres._desk_LOC_hec.14666.jpg",
+      "also": "https://www.loc.gov/pictures/item/2016855772",
       "type": "Photograph",
       "collection": "Archives"
     },
