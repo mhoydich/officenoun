@@ -75,7 +75,7 @@ export function wirePage(list, siteUrl, now = Date.now()) {
 <script src="/wire/wire.js" defer></script>
 </head>
 <body>
-<header><a href="/">office noun</a><a href="/everywhere/">everywhere</a><a href="/wire/feed.xml">rss</a><a href="/wire/feed.json">json</a></header>
+<header><a href="/">office noun</a><a href="/wire/paid/">paid wire</a><a href="/wire/media-kit/">media kit</a><a href="/wire/case-study/">case study</a><a href="/everywhere/">everywhere</a><a href="/wire/feed.xml">rss</a><a href="/wire/feed.json">json</a></header>
 <main>
   <div class="top">
     <h1>the wire.</h1>

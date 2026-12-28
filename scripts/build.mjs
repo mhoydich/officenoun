@@ -10,6 +10,7 @@ import { buildDiscovery } from "./discovery.mjs";
 import { buildFloorWatch } from "./streams/watch.mjs";
 import { buildReceipts } from "./receipts.mjs";
 import { buildWire } from "./wire.mjs";
+import { buildPaidWire } from "./paid-wire.mjs";
 import { visit } from "./weekly-visit.mjs";
 import { buildCounter } from "./counter.mjs";
 import { buildPhoto } from "./photo.mjs";
@@ -563,6 +564,7 @@ await writeFile(path.join(root, "index.html"), renderPage("./public", "./public/
 await writeFile(path.join(distDir, "index.html"), renderPage(".", "./kit/", "./today/", "./org/", "./dao/", "./dashboard/", "./badge/", "./desk/"));
 await buildReceipts(root, distDir, config.siteUrl);
 await buildWire(root, distDir, config.siteUrl);
+await buildPaidWire(root, distDir, config.siteUrl);
 await buildCounter(root, distDir);
 await buildPhoto(root, distDir);
 await buildExplains(root, distDir);
@@ -590,11 +592,11 @@ await buildDiscovery(distDir, config.siteUrl, JSON.parse(await readFile(path.joi
 // and some have something standing where the dock would go. A new page like that belongs on this list;
 // one that makes the promise in its own words is left alone by itself.
 const UNSEEN = new Set(["arcade/air-mail", "arcade/pencil-putt", "arcade/night-garden", "kit/passport", "open", "agree", "badge", "block", "build", "chess", "countersign", "doors", "ducks", "fire", "floor-three", "grievances", "hum", "interns", "just-now", "leaving", "links", "live/five-doors", "live/new", "live/walls", "lot", "network", "paper", "paper-chain", "paper-noun", "pets", "photo", "by", "piece", "printer", "privacy",
-  "settle", "shelf", "sit", "straight-line", "stretch", "strike", "thanks", "track/3d", "track/book", "track/bulletin", "track/horse", "track/ticket", "tree", "tv", "twelve", "two", "useful", "walk", "window"]);
+  "settle", "shelf", "sit", "straight-line", "stretch", "strike", "thanks", "track/3d", "track/book", "track/bulletin", "track/horse", "track/ticket", "tree", "tv", "twelve", "two", "useful", "walk", "window", "wire/paid", "wire/media-kit", "wire/case-study"]);
 const PROMISE = /nobody.{0,3}s counting|no tracking|nothing(?:.{0,3}s| is) (?:sent|kept|stored)|nothing leaves|not? track you/i;
 const unseen = (file) => { const parts = path.relative(distDir, path.dirname(file)).split(path.sep); return parts.some((_, i) => UNSEEN.has(parts.slice(0, i + 1).join("/"))); };
 // Pages with a strict script-src 'self' CSP in public/_headers stay off the external counter too.
-const VISITS_SKIP = new Set(["shelf", "kit/passport", "open", "pocket", "greenhouse", "day", "clubs", "countersign"]);
+const VISITS_SKIP = new Set(["shelf", "kit/passport", "open", "pocket", "greenhouse", "day", "clubs", "countersign", "wire/paid", "wire/media-kit", "wire/case-study"]);
 const visitsSkipped = (file) => { const parts = path.relative(distDir, path.dirname(file)).split(path.sep); return parts.some((_, i) => VISITS_SKIP.has(parts.slice(0, i + 1).join("/"))); };
 const PRESENCE_SNIPPET =
   '\n    <link rel="stylesheet" href="/presence/office-presence.css">\n    <script src="/presence/office-presence.js" defer></script>\n';
