@@ -94,9 +94,11 @@ export function index(pieces) {
   return head({ title: "Is one of these yours? · Office Noun", say: `Everybody whose work is on our walls: ${pieces.length} pieces by ${folk.length} makers, with a twenty-second film of each. If one's yours, the film's yours to use.`, url: "https://officenoun.xyz/piece/", og: "if you made one of these: hello.", line: `${pieces.length} pieces by ${folk.length} makers, and a twenty-second film of each one.`, pic: "https://officenoun.xyz/piece/pics/hello.jpg", alt: "The words: if you made one of these, hello. An owl stands underneath in a dark corridor", css: "" }) + `<main class="list">
   <h1>Is one of these yours?</h1>
   <p class="owl">This is everybody whose work is on our walls. Everybody has a page, with a photo of the whole office standing in front of what they made. If one's yours, it's yours to use.</p>
+  <p class="find"><label for="q">Find your name</label><input id="q" type="search" autocomplete="off" spellcheck="false"></p>
+  <div id="rest">
   <p class="owl"><a href="/by/">Most of them own each other's work</a>, and you can play it like a harp.</p>
   ${toys(pieces)}
-  <p class="find"><label for="q">Find a name</label><input id="q" type="search" autocomplete="off" spellcheck="false"></p>
+  </div>
   <ul id="folk">
 ${folk.map(([who, ps]) => `    <li${ps.length > 1 ? ' class="many"' : ""} data-q="${esc([who, ...ps[0].x, ...ps.map((p) => p.name)].join(" ").toLowerCase())}"><h2>${whose(ps[0]).length === 1 ? `<a href="/by/${whose(ps[0])[0].slug}/">${esc(whose(ps[0])[0].name)}</a>` : esc(who)}</h2><p>${ps.map((p) => `<a href="${p.slug}/"><img src="/wall/art/${p.pic}" alt="" width="160" height="160" loading="lazy"><span>${esc(p.name)}</span></a>`).join("")}</p></li>`).join("\n")}
   </ul>
