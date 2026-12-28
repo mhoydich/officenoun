@@ -4,7 +4,8 @@ import assert from "node:assert/strict";
 import { access, readFile } from "node:fs/promises";
 import { guide, office, onRequestGet, walls } from "../functions/guide.xml.js";
 const at = (p) => new URL("../" + p, import.meta.url), text = (p) => readFile(at(p), "utf8");
-const NOW = Date.parse("2026-12-27T20:55:30Z"), PIECES = Array.from({ length: 48 }, (_, i) => ({ by: i % 16 ? `person ${i % 5}` : "Tom & <Jerry>" }));
+/* a day of the walls, and an hour in, a longer film with another part in it takes over */
+const NOW = Date.parse("2026-12-27T20:55:30Z"), PARTS = Array.from({ length: 250 }, (_, i) => ({ at: new Date(Date.parse("2026-12-27T20:54:00Z") + i * 360000).toISOString(), part: i < 9 ? 1 + (i % 3) : 1 + ((i - 9) % 4), of: i < 9 ? 3 : 4, by: i % 3 ? ["person 1", "person 2"] : ["Tom & <Jerry>"] }));
 const times = (xml) => [...xml.matchAll(/start="(\d{14}) \+0000" stop="(\d{14}) \+0000" channel="(\w+)\.officenoun"/g)].map((m) => [m[3], m[1], m[2]]);
 
 test("the channel list is one short file, with a name, a picture and an address for each", async () => {
@@ -14,16 +15,17 @@ test("the channel list is one short file, with a name, a picture and an address 
 });
 
 test("the guide joins up with no gaps, a day ahead, and calls the channels what the list calls them", async () => {
-  const m3u = await text("public/tv.m3u"), list = Array.from({ length: 6 }, (_, i) => ({ at: new Date(NOW - 90000 + i * 360000).toISOString(), title: i < 2 ? "the trains" : `show ${i}`, lang: "en" })), xml = guide(list, PIECES, NOW), T = times(xml);
+  const m3u = await text("public/tv.m3u"), list = Array.from({ length: 6 }, (_, i) => ({ at: new Date(NOW - 90000 + i * 360000).toISOString(), title: i < 2 ? "the trains" : `show ${i}`, lang: "en" })), xml = guide(list, PARTS), T = times(xml);
   for (const c of ["office", "walls"]) { assert.ok(m3u.includes(`tvg-id="${c}.officenoun"`)); assert.ok(xml.includes(`<channel id="${c}.officenoun">`)); const mine = T.filter((r) => r[0] === c); assert.ok(mine.length > 3); mine.forEach((r, i) => { assert.ok(r[1] < r[2]); if (i) assert.equal(r[1], mine[i - 1][2]); }); }
   assert.equal(office(list).length, 5); // the same show twice is one long one
-  const w = walls(PIECES, NOW); assert.equal(w.length, 241); assert.match(w[0], /start="20261227205400 \+0000"/); assert.match(w[0], /part \d of 3/);
+  const w = walls(PARTS); assert.equal(w.length, 250); assert.match(w[0], /start="20261227205400 \+0000"/); assert.match(w[8], /part 3 of 3/); assert.match(w[9], /part 1 of 4/); assert.match(w[12], /part 4 of 4/);
+  assert.deepEqual(walls({ sorry: true }), []); assert.deepEqual(walls([{ at: "never" }, { at: PARTS[0].at, part: 5, of: 3 }]), []);
   assert.ok(xml.includes("Tom &amp; &lt;Jerry&gt;")); assert.doesNotMatch(xml, /<Jerry>/); assert.equal((xml.match(/<programme /g) ?? []).length, (xml.match(/<\/programme>/g) ?? []).length);
 });
 
 test("if one channel won't say what's on, the other still does", async () => {
   const was = globalThis.fetch; try {
-    globalThis.fetch = async (u) => (String(u).includes("walls-tv") ? new Response(JSON.stringify({ pieces: PIECES })) : new Response("no", { status: 500 })); let r = await onRequestGet(); assert.equal(r.status, 200); assert.match(r.headers.get("content-type"), /xml/); assert.ok(times(await r.text()).length > 200);
+    globalThis.fetch = async (u) => (String(u).includes("walls-tv") ? new Response(JSON.stringify({ guide: PARTS })) : new Response("no", { status: 500 })); let r = await onRequestGet(); assert.equal(r.status, 200); assert.match(r.headers.get("content-type"), /xml/); assert.ok(times(await r.text()).length > 200);
     globalThis.fetch = async () => { throw new Error("no"); }; r = await onRequestGet(); assert.equal(r.status, 503); assert.match(await r.text(), /<\/tv>/);
   } finally { globalThis.fetch = was; }
 });
