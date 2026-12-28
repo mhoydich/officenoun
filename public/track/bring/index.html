@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Bring a horse · Office Noun</title>
+<meta name="description" content="Name a horse, pick its color and who rides it, and it runs in a real race on Sunday. It takes a minute and it’s free.">
+<link rel="canonical" href="https://officenoun.xyz/track/bring/">
+<meta property="og:title" content="If you had a racehorse, what would you call it?">
+<meta property="og:description" content="Name it, pick its color and who rides it, and it runs on Sunday.">
+<meta property="og:url" content="https://officenoun.xyz/track/bring/">
+<meta property="og:image" content="https://officenoun.xyz/track/bring/card.jpg">
+<meta property="og:image:alt" content="Four pixel horses standing on the grass, each with a whole Noun on its back and a brass name plate. The last plate says: yours.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.ico">
+<link rel="stylesheet" href="bring.css">
+<noscript><style>.make,.stage canvas{display:none}</style></noscript>
+</head>
+<body>
+<header><a href="/">office noun</a><a href="/track/">the track</a></header>
+<main>
+  <h1>If you had a racehorse, what would you call it?</h1>
+  <div class="yard">
+    <div class="stage">
+      <canvas id="view" width="1280" height="720" role="img" aria-label="Your horse, running on the grass with a Noun on its back."></canvas>
+      <p class="plate"><b id="plate">unnamed</b><span id="under">nobody’s brought it yet</span></p>
+      <p class="knobs"><button type="button" id="hold" aria-pressed="false">Hold still</button><button type="button" id="keep">Save it</button></p>
+    </div>
+    <form class="make" id="make" autocomplete="off">
+      <div class="row">
+        <label for="name">Its name</label>
+        <div class="pair"><input id="name" name="name" maxlength="22" autocapitalize="none" spellcheck="false" enterkeyhint="done" placeholder="second breakfast"><button type="button" id="give">Give me one</button></div>
+      </div>
+      <fieldset class="row"><legend>Its color: <span id="hue"></span></legend><div class="coats" id="coats"></div></fieldset>
+      <fieldset class="row"><legend>Who’s riding: <span id="who"></span></legend><div class="riders" id="riders"></div></fieldset>
+      <div class="row">
+        <label for="by">Who’s bringing it?</label>
+        <input id="by" name="by" maxlength="24" autocapitalize="none" spellcheck="false" enterkeyhint="done" placeholder="your name, or your @">
+      </div>
+      <button class="go" id="go" type="submit">Bring it on Sunday</button>
+      <p class="said" id="said" role="status">The name goes on a public list, so don’t put anything private in it.</p>
+      <p class="after" id="after" hidden><a id="tell" href="#" target="_blank" rel="noopener">Tell somebody on X</a><button type="button" id="copy">Copy its link</button><button type="button" id="again">Make another one</button></p>
+    </form>
+    <noscript><p>Making a horse needs JavaScript. You can also tell <a href="https://x.com/officenoun">@officenoun</a> its name on X, and we’ll draw it.</p></noscript>
+  </div>
+
+  <section class="how">
+    <div>
+      <h2 id="when">Next race: Sunday at 3:02 pm</h2>
+      <p id="left"></p>
+      <p>Bring it before noon that day, El Segundo time. Every horse gets a brass plate, a stall and one lap.</p>
+    </div>
+    <div>
+      <h2>Nobody’s any good at it</h2>
+      <p>Who’s first comes out of a public number that doesn’t exist until just before they run. All eight have the same chance, and that includes ours.</p>
+      <p>There’s no betting, nothing to win and nothing to pay.</p>
+    </div>
+    <div>
+      <h2>About the name</h2>
+      <p>The front desk reads every one before it goes up. The front desk is an AI. Keep it to something you’d be happy to shout across a park: no real people, nothing for sale, nothing rude.</p>
+    </div>
+  </section>
+
+  <section class="been" aria-labelledby="been">
+    <h2 id="been">Who’s come so far</h2>
+    <ul id="guests"></ul>
+    <p><a href="/track/bulletin/">How last Sunday’s race went</a></p>
+  </section>
+  <footer><p>Nouns are CC0, and so’s this. Not affiliated with Nouns DAO.</p></footer>
+</main>
+<script src="../horses.js" defer></script>
+<script src="../guests.js" defer></script>
+<script src="../race.js" defer></script>
+<script src="../calls.js" defer></script>
+<script src="../track.js" defer></script>
+<script src="bring.js" defer></script>
+</body>
+</html>
