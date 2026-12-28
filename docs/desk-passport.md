@@ -22,7 +22,7 @@ The normal desk picture is created separately, without the badge key. Existing o
 
 **Look in** joins the Office Noun floor on PointCast with a random Noun and a temporary session ID. Hiding the page disconnects the socket. Closing the panel or leaving stops reconnection. A disconnected room never falls back to a town-wide headcount. The desk and Passport are excluded from the site’s automatic dock and visit counter. The office itself still reads its public board.
 
-[The public manifest](https://officenoun.xyz/kit/passport/town.json) describes local badges. Office Noun does not use this page to sign visitors into PointCast, link a wallet, send email or issue account sessions. The optional identity-provider helpers in the reusable script require a separate, configured server.
+[The public manifest](https://officenoun.xyz/town.json) describes local badges. Follow the homepage’s `describedby` link or the `town` field in [the agent directory](https://officenoun.xyz/agents.json) on hosts that omit dot directories. The same data is available [inside the kit](https://officenoun.xyz/kit/passport/town.json). Office Noun does not use this page to sign visitors into PointCast, link a wallet, send email or issue account sessions. The optional identity-provider helpers in the reusable script require a separate, configured server.
 
 ## Verification
 

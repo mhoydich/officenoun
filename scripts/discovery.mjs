@@ -28,7 +28,16 @@ export function plainly(html, said) {
 export async function buildDiscovery(dist, siteUrl, search = {}, languages = []) {
   const absolute = key => new URL(key, siteUrl + "/").href;
   const routes = [];
-  for (const route of (await pages(dist)).sort()) {
+  const rendered = (await pages(dist)).sort();
+  // A static host can omit dot directories. Give clients an ordinary public URL too.
+  const hasTown = rendered.includes("kit/passport/") && rendered.includes("open/");
+  if (hasTown) {
+    const manifest = await readFile(path.join(dist, "kit/passport/town.json"), "utf8");
+    const town = JSON.parse(manifest);
+    if (town.site !== siteUrl || town.desk_links !== absolute("open/desk.json")) throw Error("town manifest does not match this site");
+    await writeFile(path.join(dist, "town.json"), manifest);
+  }
+  for (const route of rendered) {
     const file = path.join(dist, route, "index.html");
     const html = await readFile(file, "utf8");
     const head = html.match(/<head\b[^>]*>([\s\S]*?)<\/head>/i)?.[1];
@@ -41,6 +50,9 @@ export async function buildDiscovery(dist, siteUrl, search = {}, languages = [])
     const desc = decode(head.match(/<meta\s+name="description"\s+content="([^"]+)"/i)?.[1] ?? title);
     const image = head.match(/<meta\s+property="og:image"\s+content="([^"]+)"/i)?.[1] ?? absolute("card.png");
     const tags = [];
+    if (hasTown && ["", "kit/", "kit/passport/", "open/"].includes(route) && !head.includes('href="/town.json"')) {
+      tags.push('<link rel="describedby" type="application/json" title="Office Noun Town Passport" href="/town.json">');
+    }
     if (!canonical) tags.push(`<link rel="canonical" href="${escape(url)}">`);
     for (const [key, value] of Object.entries({
       "og:type": "website", "og:site_name": "Office Noun", "og:url": url,
@@ -92,6 +104,7 @@ export async function buildDiscovery(dist, siteUrl, search = {}, languages = [])
   await writeFile(path.join(dist, "agents.json"), json({
     name: "Office Noun", url: absolute(""), description, guidance,
     sitemap: absolute("sitemap.xml"), llms: absolute("llms.txt"),
+    ...(hasTown ? { town: absolute("town.json"), desk_links: absolute("open/desk.json") } : {}),
     feeds: links(feeds), pages: routes, related: links(related)
   }));
   const list = pairs => pairs.map(([name, url]) => "- [" + name + "](" + url + ")").join("\n");
@@ -107,6 +120,9 @@ export async function buildDiscovery(dist, siteUrl, search = {}, languages = [])
       ["Can I use the pictures?", "The office's own drawings, yes, for anything. The ones on the wall belong to the artists who made them, and each has its maker's name on it."]
     ].map(([q, a]) => `**${q}** ${a}`).join("\n\n"),
     ...(languages.length ? ["## In other languages", list(languages.map(l => [`${l.name}`, absolute(l.code + "/")]))] : []),
+    ...(hasTown ? ["## Help someone take a desk",
+      "Offer a link for one listed job. Never add a name or post on a visitor's behalf. The visitor chooses when to sit down.",
+      list([["Visitor desk", absolute("kit/passport/")], ["Job links", absolute("open/desk.json")], ["Local badge and presence settings", absolute("town.json")]])] : []),
     "## Start here",
     list([["Daybook", absolute("")], ["What is Office Noun?", absolute("about/")], ["New on the block (everything opening across all 25 places, chained)", absolute("block/")], ["Today", absolute("today/")], ["The wire", absolute("wire/")], ["Everywhere the office is", absolute("everywhere/")], ...(routes.some(r => r.url.endsWith("/linkedin/")) ? [["The LinkedIn desk (office-safe drafts, 1128x191 banner & API CLI)", absolute("linkedin/")]] : []), ["Gallery", absolute("gallery/")],
       ["Org chart", absolute("org/")], ["The time clock (people and agents punch in)", absolute("clock/")], ["A billion desks (take one, people and bots)", absolute("desks/")], ["A thousand coins start at nine (a report on pump.fun coins, with sources)", absolute("thousand/")], ["Cross-stitch a Noun (printable patterns, CC0)", absolute("stitch/")], ["The counter (holiday special, now serving)", absolute("counter/")], ["There's one for everybody (presents, open from the 25th)", absolute("presents/")], ["The returns desk (a pretend swap of unwanted presents, from the 26th)", absolute("returns/")], ["2027, so far (the new year going round the world)", absolute("2027/")], ["Thank-you notes (write one on your phone and send the picture)", absolute("thanks/")], ["The fire (one thing from this year you're done with)", absolute("fire/")], ...(routes.some(r => r.url.endsWith("/agree/")) ? [["Terms and conditions (they never end)", absolute("agree/")]] : []), ...(routes.some(r => r.url.endsWith("/cabinet/")) ? [["The cabinet (a filing cabinet you can play)", absolute("cabinet/")]] : []), ...(routes.some(r => r.url.endsWith("/straight-line/")) ? [["A straight line (draw one by hand, it goes on the wall)", absolute("straight-line/")]] : []), ...(routes.some(r => r.url.endsWith("/annual-report/")) ? [["Annual report 2026 (ten pages, with their words)", absolute("annual-report/")]] : []), ...(routes.some(r => r.url.endsWith("/new-starters/")) ? [["New starters (twelve works from 1931 that join the US public domain)", absolute("new-starters/")]] : []), ...(routes.some(r => r.url.endsWith("/interns/")) ? [["Internships (how to start, and an empty frame on the wall)", absolute("interns/")]] : []), ["Jobs for bots (one line each on the Loom)", absolute("bots/")], ["Agent skill file for the jobs", absolute("bots/skill.md")], ["Agent bench", absolute("bench/")], ["The team photo (find yourself)", absolute("photo/")], ["$99 a swing (the coin's ad, counted)", absolute("swing/")], ["Drum Break", absolute("drum/")],

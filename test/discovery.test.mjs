@@ -18,7 +18,9 @@ test("discovery follows public pages and preserves existing metadata and exclusi
   await make("drum", '<link rel="canonical" href="https://officenoun.xyz/drum/"><meta property="og:image" content="https://officenoun.xyz/custom.png">');
   await make("pools", '<meta content="noindex" name="robots">');
   await buildDiscovery(dir, "https://officenoun.xyz");
-  const { pages } = JSON.parse(await read("agents.json"));
+  const { pages, town, desk_links } = JSON.parse(await read("agents.json"));
+  assert.equal(town, undefined);
+  assert.equal(desk_links, undefined);
   assert.deepEqual(pages.map(p => p.url), ["https://officenoun.xyz/", "https://officenoun.xyz/drum/"]);
   assert.equal(pages[0].title, "A & B");
   assert.doesNotMatch(await read("sitemap.xml"), /pools/);
@@ -72,4 +74,28 @@ test("only the pages a change touches get mentioned, and the key's on the site",
   assert.deepEqual(pagesFor(["data/replies.json", "public/punched/a.jpg", "public/feed.xml", "scripts/build.mjs", "public/tracks/a.js"], urls), []);
   assert.equal((await readFile(path.resolve(import.meta.dirname, "..", "public", KEY + ".txt"), "utf8")).trim(), KEY);
   assert.deepEqual(Object.keys(body([at("")])), ["host", "key", "keyLocation", "urlList"]); assert.equal(body([]).keyLocation, at(KEY + ".txt"));
+});
+
+test("static hosts can discover the Passport when dot directories are omitted", async t => {
+  const dir = await mkdtemp(path.join(tmpdir(), "office-town-"));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  const read = file => readFile(path.join(dir, file), "utf8");
+  const routes = ["", "kit/", "kit/passport/", "open/"];
+  for (const route of routes) {
+    await mkdir(path.join(dir, route), { recursive: true });
+    await writeFile(path.join(dir, route, "index.html"), "<html><head><title>Office Noun</title></head><body></body></html>");
+  }
+  const manifest = await readFile(new URL("../public/kit/passport/town.json", import.meta.url), "utf8");
+  assert.equal(manifest, await readFile(new URL("../public/.well-known/town.json", import.meta.url), "utf8"));
+  await writeFile(path.join(dir, "kit/passport/town.json"), manifest);
+  const url = "https://officenoun.xyz";
+  await buildDiscovery(dir, url);
+  assert.equal(await read("town.json"), manifest);
+  const agents = JSON.parse(await read("agents.json"));
+  assert.equal(agents.town, url + "/town.json");
+  assert.equal(agents.desk_links, url + "/open/desk.json");
+  assert.ok((await read("llms.txt")).includes(agents.desk_links));
+  for (const route of routes) {
+    assert.match(await read(route + "index.html"), /rel="describedby"[^>]*href="\/town\.json"/);
+  }
 });
