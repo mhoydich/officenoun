@@ -43,15 +43,19 @@ test("the checker binds the exact bio link to this account and badge without fol
   assert.deepEqual(await lookup(), { ...profile, ok: true });
   const [url, init] = mock.mock.calls[0].arguments;
   assert.equal(url, "https://api.github.com/users/paper-clip");
-  assert.equal(init.redirect, "error");
+  assert.equal(init.redirect, "manual");
   assert.equal((await lookup({ badge: b.address })).ok, false);
   for (const change of [{ login: "not-me" }, { type: "Organization" }, { bio: proof + "x" },
       { bio: "https://outside.example/next?url=" + proof }, { bio: "x".repeat(40000) + " " + proof }, { bio: null }]) {
     data = { ...owner, bio: proof, ...change };
     assert.equal((await lookup()).ok, false);
   }
-  status = 403;
-  assert.equal((await lookup()).why, "busy");
+  data = { ...owner, bio: proof };
+  for (status of [301, 302, 307, 308, 403]) {
+    const before = calls;
+    assert.equal((await lookup()).why, "busy");
+    assert.equal(calls, before + 1);
+  }
   status = 404;
   assert.equal((await lookup()).why, "gone");
   const count = calls;
