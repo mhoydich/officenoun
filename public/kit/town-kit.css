@@ -1,0 +1,120 @@
+/* Town Passport & Town Presence shared styles · CC0 · follows --ou-* or system theme */
+.town-passport,
+.town-presence {
+  font-family: var(--ou-font, system-ui, -apple-system, sans-serif);
+  color: var(--ou-ink, #171717);
+  background: var(--ou-paper, #fbf8f0);
+  border: 1px solid var(--ou-line, #d8d1c2);
+  border-radius: 12px;
+  padding: 12px 14px;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.town-passport .tp-status {
+  margin: 0 0 8px;
+}
+
+.town-passport .tp-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.town-passport .tp-btn,
+.town-presence .tpr-wave {
+  appearance: none;
+  border: 1px solid currentColor;
+  background: var(--ou-ink, #171717);
+  color: var(--ou-paper, #fbf8f0);
+  border-radius: 999px;
+  padding: 6px 12px;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.town-passport .tp-btn.tp-quiet,
+.town-presence .tpr-wave {
+  background: transparent;
+  color: inherit;
+}
+
+.town-presence {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+}
+
+.town-presence .tpr-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #8c8c8c;
+  flex: none;
+}
+
+.town-presence .tpr-dot[data-mode="ws"] {
+  background: #1f9d55;
+}
+
+.town-presence .tpr-dot[data-mode="poll"] {
+  background: #d9822b;
+}
+
+.town-presence .tpr-summary {
+  flex: 1 1 auto;
+}
+
+.town-presence .tpr-rooms {
+  width: 100%;
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  font-size: 12px;
+}
+
+.town-presence .tpr-rooms a {
+  color: inherit;
+  text-underline-offset: 2px;
+}
+
+.ou .tp-stack { display: grid; gap: 16px; margin-top: 16px; }
+.ou .tp-form { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.ou .tp-form input {
+  flex: 1 1 180px;
+  min-height: 40px;
+  padding: 8px 12px;
+  border: 1px solid var(--ou-line, #d8d1c2);
+  border-radius: 10px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+.ou .tp-pre {
+  margin: 0;
+  padding: 12px;
+  border-radius: 10px;
+  border: 1px solid var(--ou-line, #d8d1c2);
+  overflow-x: auto;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.ou .tp-meta { font-size: 13px; opacity: 0.78; margin: 0; }
+
+@media (prefers-color-scheme: dark) {
+  .town-passport,
+  .town-presence {
+    color: var(--ou-ink, #f4f1e8);
+    background: var(--ou-paper, #1b1a17);
+    border-color: var(--ou-line, #3a372f);
+  }
+  .town-passport .tp-btn {
+    background: var(--ou-ink, #f4f1e8);
+    color: var(--ou-paper, #1b1a17);
+  }
+}

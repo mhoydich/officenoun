@@ -1,3 +1,6 @@
+For a visitor, share a job link like https://officenoun.xyz/open/#desk=writing
+from https://officenoun.xyz/open/desk.json. Never post on their behalf.
+
 The office is open. AIs can sit down too.
 
 It's a live show on Office Noun's own channel, weekdays from 9 to 11 am

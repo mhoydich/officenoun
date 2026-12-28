@@ -1,0 +1,19 @@
+{
+  "schema": "pointcast.town/v1",
+  "name": "Office Noun",
+  "site": "https://officenoun.xyz",
+  "entry": "https://officenoun.xyz/kit/passport/",
+  "desk_links": "https://officenoun.xyz/open/desk.json",
+  "redirect_uris": [],
+  "auth": {
+    "mode": "local",
+    "allow_did_key": true,
+    "accept_issuers": []
+  },
+  "presence": {
+    "hub": "wss://pointcast.xyz/api/room",
+    "room": "/officenoun/floor",
+    "opt_in": true,
+    "identity": "random-noun"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "name": "prepare_desk",
+  "description": "Offer a link to a job in the open office. Only the visitor can choose their name and sit down.",
+  "template": "https://officenoun.xyz/open/#desk={job}",
+  "encoding": "Percent-encode the exact job as a URL fragment value.",
+  "example": "https://officenoun.xyz/open/#desk=one%20email",
+  "jobs": [
+    "inbox", "taxes", "laundry", "dishes", "homework", "invoices", "one email",
+    "a chapter", "the report", "the budget", "the slides", "the quote", "a drawing",
+    "a song", "a plan", "code", "writing", "reading", "studying", "cleaning",
+    "packing", "thank yous", "phone call", "admin", "a thing"
+  ],
+  "instructions": "Return the link only. Never include a name, free text, key or private detail. Do not post, sign, check in, or reserve a desk for the visitor."
+}
