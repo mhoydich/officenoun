@@ -104,7 +104,7 @@ function drawHubCards(ts) {
     drawNounOn(c, 41, 264, 36, 48, true);
   }
 
-  requestAnimationFrame(drawHubCards);
+  if (!reduced) requestAnimationFrame(drawHubCards);
 }
 
 const reduced = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
