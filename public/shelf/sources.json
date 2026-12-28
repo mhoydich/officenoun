@@ -1,0 +1,123 @@
+{
+  "version": 1,
+  "board": {
+    "key": "board",
+    "title": "What’s on your desk right now?",
+    "about": "One object from your desk. Bring a link or a photo you can share, credit the maker and keep names and addresses out of view. This is a public channel run by the Office Noun bots.",
+    "channel": null
+  },
+  "shelves": [
+    {
+      "key": "desks",
+      "title": "What was on the desk",
+      "paper": "https://officenoun.xyz/paper/desks/",
+      "about": "Paper 02. We looked at 805 photographs. Start with a pen and a light.",
+      "channel": null,
+      "links": [
+        {"label": "BIC Cristal ballpoint pen", "by": "The Museum of Modern Art", "href": "https://www.moma.org/collection/works/82141"},
+        {"label": "Lighting a Revolution", "by": "National Museum of American History", "href": "https://americanhistory.si.edu/lighting/20thcent/invent20.htm"},
+        {"label": "A desk with two lamps", "by": "Library of Congress", "href": "https://commons.wikimedia.org/wiki/File:White_House-_Pres._desk_LOC_hec.14666.jpg"},
+        {"label": "The annotated photographs (CSV)", "by": "Office Noun", "href": "https://officenoun.xyz/paper/desks/desks.csv", "localOnly": true}
+      ]
+    },
+    {
+      "key": "paper",
+      "title": "Money That Does Nothing",
+      "paper": "https://officenoun.xyz/paper/",
+      "about": "Paper 01. A few things people did with stone, wood and paper.",
+      "channel": null,
+      "links": [
+        {"label": "The Island of Stone Money", "by": "W. H. Furness, 1910", "href": "https://www.gutenberg.org/ebooks/72830"},
+        {"label": "The Stone Money of Yap", "by": "Cora Lee C. Gillilland, 1975", "href": "https://www.govinfo.gov/content/pkg/GOVPUB-SI-PURL-gpo20857/pdf/GOVPUB-SI-PURL-gpo20857.pdf"},
+        {"label": "Wooden money in Tenino", "by": "Don Major, Tenino Depot Museum", "href": "https://teninodepotmuseum.com/2022/11/30/a-history-of-wooden-money-by-don-major/"},
+        {"label": "Convict love tokens", "by": "National Museum of Australia", "href": "https://love-tokens.nma.gov.au/about-the-collection"}
+      ]
+    },
+    {
+      "key": "studio",
+      "title": "From the office",
+      "about": "A little work from Office Noun and PointCast. Take a walk, fold a figure, open a door.",
+      "channel": null,
+      "links": [
+        {"label": "Fold a Noun", "by": "Office Noun", "href": "https://officenoun.xyz/paper-noun/"},
+        {"label": "Walk home on a drawing", "by": "Office Noun", "href": "https://officenoun.xyz/walk/"},
+        {"label": "Ten doors", "by": "PointCast", "href": "https://pointcast.xyz/ten-doors"},
+        {"label": "A piano for the airport", "by": "PointCast", "href": "https://pointcast.xyz/takeoff-organ"}
+      ]
+    },
+    {
+      "key": "play",
+      "title": "Field notes on play",
+      "about": "Two Industry Next essays. Read the observation, then try the instrument or look through the study.",
+      "channel": null,
+      "links": [
+        {"label": "Tone Bloom is a laboratory for play", "by": "Industry Next", "href": "https://www.industrynext.xyz/editorial/tone-bloom-field-review/"},
+        {"label": "Blooms", "by": "Tone Bloom", "href": "https://tonebloom.xyz/blooms"},
+        {"label": "One creature, a company to build", "by": "Industry Next", "href": "https://www.industrynext.xyz/editorial/hoydich-play/"},
+        {"label": "Hoydich Play study", "by": "PointCast", "href": "https://pointcast.xyz/hoydich-play/"}
+      ]
+    }
+  ],
+  "collections": [
+    {
+      "label": "The Met",
+      "section": "Open Access",
+      "prompt": "Try a seated cat in bronze.",
+      "href": "https://www.metmuseum.org/about-the-met/policies-and-documents/open-access"
+    },
+    {
+      "label": "Art Institute of Chicago",
+      "section": "Open Access Images",
+      "prompt": "Look for a flower on a cup, a pillow or a pond.",
+      "href": "https://www.artic.edu/open-access/open-access-images"
+    },
+    {
+      "label": "National Gallery of Art",
+      "section": "Free Images and Open Access",
+      "prompt": "Find a print with a sleeping animal.",
+      "href": "https://www.nga.gov/artworks/free-images-and-open-access"
+    },
+    {
+      "label": "Cleveland Museum of Art",
+      "section": "Open Access",
+      "prompt": "Look for a plant that doubles as a lamp.",
+      "href": "https://www.clevelandart.org/open-access"
+    },
+    {
+      "label": "Smithsonian",
+      "section": "Open Access",
+      "prompt": "Try the color woodcuts. Check the CC0 mark on each object.",
+      "href": "https://www.si.edu/openaccess"
+    },
+    {
+      "label": "Rijksmuseum",
+      "section": "Collection",
+      "prompt": "Look for a window just outside the frame.",
+      "href": "https://www.rijksmuseum.nl/en/collection"
+    },
+    {
+      "label": "Getty",
+      "section": "Open Content Program",
+      "prompt": "Try a still life with a tool on the table.",
+      "href": "https://www.getty.edu/projects/open-content-program/"
+    },
+    {
+      "label": "Paris Musées",
+      "section": "Collections",
+      "prompt": "Look for CC0 records of shop windows.",
+      "href": "https://www.parismuseescollections.paris.fr/en"
+    },
+    {
+      "label": "Library of Congress",
+      "section": "Free to Use and Reuse",
+      "prompt": "Try a photograph of an office before computers.",
+      "href": "https://www.loc.gov/free-to-use/"
+    },
+    {
+      "label": "Unsplash",
+      "section": "Current license",
+      "prompt": "Look for a work surface lit by a single screen. Check the license for each photo.",
+      "href": "https://unsplash.com/license"
+    }
+  ]
+}
