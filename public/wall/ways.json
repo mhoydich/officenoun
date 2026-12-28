@@ -1,6 +1,54 @@
 {
 "about":"made by scripts/wall-ways.py, so change that and not this",
 "pieces":{
+"KT1Qz9Wu3QX5BBKy8FGzsgYiceTaqbZmXZJc/36":{
+"hue":88,
+"light":71,
+"vivid":18,
+"px":860,
+"moves":"qz9wu3qx-36.m.webp",
+"slug":"meow-the-croco-rider",
+"line":"he's got a crocodile on a skateboard and a fish on a string.",
+"who":"P1",
+"page":"p1",
+"at":"own"
+},
+"KT1Qz9Wu3QX5BBKy8FGzsgYiceTaqbZmXZJc/47":{
+"hue":137,
+"light":76,
+"vivid":27,
+"px":1296,
+"moves":"qz9wu3qx-47.m.webp",
+"slug":"rat-race",
+"line":"two bins, neck and neck. there's a rat driving each one.",
+"who":"P1",
+"page":"p1",
+"at":"own"
+},
+"KT1VVEv27tVURxSQYJpMgpuZxc4NKTQoNhD6/4":{
+"hue":289,
+"light":44,
+"vivid":67,
+"px":700,
+"moves":"vvev27tv-4.m.webp",
+"slug":"flamercy",
+"line":"there's a pigeon and a magic wand, and then there's a flamingo.",
+"who":"caroxaurio",
+"page":"caroxaurio",
+"at":"own"
+},
+"KT1ABUhpy4eBgyjBYMWHtjDiaAeomvQo3tpw/37":{
+"hue":null,
+"light":55,
+"vivid":0,
+"px":1080,
+"moves":"abuhpy4e-37.m.webp",
+"slug":"blckwrx-32-transmutation",
+"line":"the cube goes round, and there's a small fire over the monitor.",
+"who":"Daniel W.",
+"page":"daniel-w",
+"at":"own"
+},
 "KT1XaCf6gkjFnKg3QmPfn6gep53moMvjkj1E/43079":{
 "hue":150,
 "light":32,
