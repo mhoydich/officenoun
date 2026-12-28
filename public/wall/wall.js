@@ -2,7 +2,7 @@ import { arrivals, keyOf, link, signedFor } from "./chain.mjs";
 
 const wall = document.getElementById("wall");
 const count = document.getElementById("count");
-const up = new Set();
+const up = new Set(), shown = [];
 
 const el = (tag, cls, text) => {
   const e = document.createElement(tag);
@@ -31,17 +31,22 @@ function hang(piece, first) {
   if (piece.gift) label.append(el("br"), "a gift from the artist");
   a.append(frame, label);
   li.append(a);
+  if (piece.pic && like[keyOf(piece)]) { img.id = like[keyOf(piece)].slug ?? `no-${piece.t}`; shown.push({ img, piece, like: like[keyOf(piece)] }); }
   first ? wall.prepend(li) : wall.append(li);
   count.textContent = `${up.size} pictures up.`;
 }
 
-const { pieces } = await (await fetch("pieces.json")).json();
+// what each one's like, for the other ways of looking. the frames go up without it
+const [{ pieces }, like] = await Promise.all([fetch("pieces.json").then((r) => r.json()), fetch("ways.json").then((r) => r.json()).then((d) => d.pieces).catch(() => ({}))]);
 for (const piece of pieces) hang(piece);
+const others = shown.length < 2 ? null : import("./looking.js").then(({ look }) => look(shown, ({ piece, like: l }) => l.slug ? `/piece/${l.slug}/${l.play ? "#play" : ""}` : link(piece.c, piece.t))).catch(() => null); // without them it's only the frames
 
 // anything that's come in since this list was written
 try {
   const fresh = (await arrivals(fetch.bind(window), pieces[0].at)).filter((p) => !up.has(keyOf(p))).slice(0, 40);
-  for (const piece of fresh.reverse()) if (await signedFor(fetch.bind(window), piece)) hang(piece, true);
+  let late = 0;
+  for (const piece of fresh.reverse()) if (await signedFor(fetch.bind(window), piece)) { hang(piece, true); late++; }
+  if (late) (await others)?.late(late);
 } catch {
   // the list we have is still true
 }

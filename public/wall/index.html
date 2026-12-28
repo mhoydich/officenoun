@@ -11,6 +11,7 @@
 <meta property="og:image" content="https://officenoun.xyz/wall/card.jpg">
 <meta property="og:image:alt" content="An office wall with three framed pictures on it and three Nouns standing underneath.">
 <meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../ways/ways.css">
 <link rel="stylesheet" href="wall.css">
 </head>
 <body>
@@ -23,7 +24,24 @@
     <p>One of them’s <a href="../dream-street/">a whole street</a>, and it wouldn’t fit in a frame. Neither would <a href="../turf/">our office</a>.</p>
     <p id="count" role="status" aria-live="polite"></p>
   </div>
-  <ul id="wall"></ul>
+  <div class="look">
+    <div class="ways" id="ways" role="group" aria-label="Ways to look at the wall" hidden>
+      <button type="button" data-way="frames" aria-pressed="true">Frames</button>
+      <button type="button" data-way="all" aria-pressed="false">All</button>
+      <button type="button" data-way="artist" aria-pressed="false">Artist</button>
+      <button type="button" data-way="color" aria-pressed="false">Color</button>
+      <button type="button" data-way="moving" aria-pressed="false">Moving</button>
+      <button type="button" data-way="chain" aria-pressed="false">Chain</button>
+      <button type="button" data-way="size" aria-pressed="false">Size</button>
+      <button type="button" data-way="wheel" aria-pressed="false">Wheel</button>
+    </div>
+    <div class="sign" id="sign" hidden>
+      <img id="pic" alt="" hidden>
+      <p><small id="far"></small><b id="name"></b><span id="say"></span></p>
+      <div class="knobs"><a id="see" hidden>See it</a><button type="button" id="go" hidden>Hold still</button></div>
+    </div>
+    <div class="view" id="view" data-way="frames"><ul id="wall"></ul><div class="stage" id="stage" hidden></div></div>
+  </div>
   <noscript><p>The pictures need JavaScript to hang themselves.</p></noscript>
   <section class="how">
     <h2>How a picture gets here</h2>
@@ -33,7 +51,7 @@
       <li>This page reads the chain and puts a frame up for it.</li>
       <li>The office Discord hears about it, in the room called tezos-and-art.</li>
     </ol>
-    <p>The artists keep their rights. These are small, still copies, whole and never cropped. Each one links to its own page on <a href="https://objkt.com">objkt</a> or <a href="https://mallow.art">mallow</a>, where some of them move. If one’s yours and you’d rather it wasn’t up, or the name’s wrong, say so to <a href="https://x.com/officenoun">@officenoun</a> and we’ll fix it.</p>
+    <p>The artists keep their rights. These are small copies, whole and never cropped. Each one links to its own page on <a href="https://objkt.com">objkt</a> or <a href="https://mallow.art">mallow</a>, where some of them move. If one’s yours and you’d rather it wasn’t up, or the name’s wrong, say so to <a href="https://x.com/officenoun">@officenoun</a> and we’ll fix it.</p>
   </section>
 </main>
 <script type="module" src="wall.js"></script>
