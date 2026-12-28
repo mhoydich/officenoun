@@ -1,4 +1,4 @@
-// The carbon copy: every post on the wire goes to PointCast's two public feeds as well, once each.
+// The carbon copy: unrestricted posts can go to PointCast's two public feeds, once each.
 //   node scripts/carbon.mjs          says what it would send and sends nothing
 //   node scripts/carbon.mjs --send   sends it, and writes what came back into data/wire.json
 // Shortwave: https://pointcast.xyz/shortwave.json. The chain: https://pointcast.xyz/chain/bots, a public test network.
@@ -85,10 +85,13 @@ async function findBlock(fetch, wait, tx) {
 
 export async function carbon(entries, { send = false, now = Date.now(), fetch = globalThis.fetch, wait = sleep, save = async () => {}, log = console.log } = {}) {
   const sent = [], failed = [], stopped = new Set();
+  // Keep restricted posts out of both destinations, including the preflight and dry run.
+  // Save the original list so writing receipts cannot remove a Wire-only entry.
+  const eligible = entries.filter((e) => e.distribution === undefined);
   let requests = 0;
   // what shortwave says about pictures, read once, before anything is sent. null in a dry run.
   let pictures = null;
-  if (send && entries.some((e) => due(e, now) && !e.copies?.shortwave)) {
+  if (send && eligible.some((e) => due(e, now) && !e.copies?.shortwave)) {
     try {
       pictures = (await ask(fetch, SHORTWAVE_SPEC)).api?.pictures;
       if (typeof pictures !== "string") throw new Error("it doesn't mention pictures yet.");
@@ -97,7 +100,7 @@ export async function carbon(entries, { send = false, now = Date.now(), fetch = 
       log(`no shortwave copies this run, they stay empty for the next one. ${SHORTWAVE_SPEC}: ${error.message ?? error}`);
     }
   }
-  for (const entry of [...entries].sort((a, b) => Date.parse(a.at) - Date.parse(b.at))) {
+  for (const entry of eligible.sort((a, b) => Date.parse(a.at) - Date.parse(b.at))) {
     if (!due(entry, now)) {
       log(`${entry.id}: not yet (${entry.at}).`);
       continue;

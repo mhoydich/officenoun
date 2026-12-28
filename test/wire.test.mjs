@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { carbon, short, takes, title, SHORTWAVE, SHORTWAVE_SPEC } from "../scripts/carbon.mjs";
-import { buildWire, stamps, when, wirePage, yard, CHAIN, CHAIN_NET, GENESIS , wireRss } from "../scripts/wire.mjs";
+import { buildWire, stamps, when, wirePage, yard, CHAIN, CHAIN_NET, GENESIS, wireRss, wireFeed, validateWire } from "../scripts/wire.mjs";
 
 const root = new URL("..", import.meta.url).pathname, site = "https://officenoun.xyz";
 const list = JSON.parse(readFileSync(path.join(root, "data/wire.json"), "utf8"));
@@ -92,13 +92,38 @@ test("a dry run sends nothing", async () => {
   assert.ok(entries.every((e) => !Object.keys(e.copies).length));
 });
 
-test("each copy goes once, chain first, twenty seconds apart, and a second run sends nothing", async () => {
+test("the Floor teaser is on the wire and both feeds, with no automatic social copies", async () => {
+  const entry = list.find((e) => e.id === "2026-12-28-five-doors");
+  assert.equal(entry.distribution, "wire-and-x");
+  assert.equal(entry.link, site + "/live/floor/");
+  assert.equal(entry.film, site + "/live/clips/five-doors.mp4");
+  assert.equal(entry.short, entry.text.replaceAll("\n\n", " ") + " " + entry.link);
+  assert.match(entry.short, /hold some and receive creator fees/);
+  for (const url of [entry.picture, entry.film]) assert.ok(readFileSync(path.join(root, "public", new URL(url).pathname)).length);
+  assert.ok(wirePage([entry], site, later).includes(entry.film));
+  assert.ok(wireRss([entry], site, later).includes(entry.film));
+  assert.equal(wireFeed([entry], site, later).items[0].attachments[0].url, entry.film);
+  const { calls, fetch } = fake(), logs = [];
+  const invalid = { ...entry, distribution: "unknown" };
+  assert.throws(() => validateWire([invalid]), /invalid distribution/);
+  for (const send of [false, true]) {
+    await carbon([entry, invalid], { ...quiet, send, now: later, fetch, log: (s) => logs.push(s) });
+  }
+  assert.deepEqual(calls, []);
+  assert.deepEqual(logs, []);
+});
+
+test("each eligible copy goes once and saving its receipts keeps restricted posts intact", async () => {
   const { calls, fetch } = fake(), entries = fresh(), waits = [];
-  const first = await carbon(entries, { ...quiet, send: true, now: later, fetch, wait: async (ms) => waits.push(ms) });
-  assert.equal(first.sent.length, list.length * 2);
+  const allowed = entries.filter((e) => !e.distribution);
+  let saved;
+  const first = await carbon(entries, { ...quiet, send: true, now: later, fetch, wait: async (ms) => waits.push(ms), save: async (rows) => { saved = structuredClone(rows); } });
+  assert.deepEqual(saved, entries);
+  assert.ok(saved.filter((e) => e.distribution).every((e) => !Object.keys(e.copies).length));
+  assert.equal(first.sent.length, allowed.length * 2);
   assert.equal(calls[0].url, SHORTWAVE_SPEC);
   const sent = posts(calls);
-  assert.equal(sent.length, list.length * 2);
+  assert.equal(sent.length, allowed.length * 2);
   assert.equal(waits.filter((ms) => ms >= 20000).length, sent.length - 1);
   sent.forEach((c, i) => assert.equal(c.url, i % 2 ? SHORTWAVE : `${CHAIN}/bot/post`));
   assert.deepEqual(Object.keys(sent[0].body).sort(), ["body", "bot", "idempotency_key", "media_uri", "title"]);
