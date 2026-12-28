@@ -25,12 +25,10 @@ export async function buildLongDesk(root) {
     .sort((a, b) => b.date.localeCompare(a.date)).slice(0, 14)
     .map(({ name, url, date, opens }) => ({ name, url, date, opens }));
 
-  // /stamps/ is self-contained. Reuse just the canvas drawings, never its app or input handlers.
-  const page = await read("public/stamps/index.html");
-  const start = page.indexOf("function petal("), end = page.indexOf("const TRAYS=", start);
-  const carving = page.slice(start, end).replace('month:"short",day:"numeric",year:"numeric"', 'month:"short",day:"numeric",year:"numeric",timeZone:"UTC"');
-  if (start < 0 || end < start || !carving.includes("const LIB=[]")) throw new Error("Check the stamp drawing library");
-  const stamps = `(() => {\n${carving}\nreturn LIB;\n})()`;
+  // The desk needs the original canvas marks only. Leave the pad, its
+  // image sprites, and the larger drawers out of the homepage bundle.
+  const carving = await read("public/stamps/carvings.js");
+  const stamps = `(${carving})().LIB`;
   const files = ["kit", "window", "nouns", "things", "stamps", "duet", "room", "desk", "card", "start"];
   const parts = await Promise.all(files.map((file) => source(file + ".js")));
   const body = parts.join("\n")

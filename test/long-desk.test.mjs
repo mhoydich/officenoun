@@ -50,6 +50,17 @@ test("all eight keys, twelve stamp designs and the daily portrait are ready", ()
   }
 });
 
+test("every shared desk stamp draws without the pad or any loaded images", () => {
+  const printed = [];
+  const brush = new Proxy({
+    measureText: () => ({ width: 15 }),
+    fillText: text => printed.push(text),
+  }, { get: (target, key) => target[key] ?? (() => {}) });
+  for (const k of [...TRAY, ADMITTED]) CARVED[k].draw(brush, { d: 0 });
+  assert.ok(printed.includes("JAN 1, 1970"));
+  assert.doesNotMatch(script, /StampArchive|StampFaces|STAMP_MAKERS/);
+});
+
 test("a duet takes two different players in a five-second window", () => {
   const duet = new Duet({}), pairs = [];
   duet.play = (a, b) => pairs.push([a.key, b.key]);

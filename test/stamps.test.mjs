@@ -7,7 +7,7 @@ import { webcrypto } from "node:crypto";
 const app = new URL("../public/stamps/", import.meta.url);
 const read = path => readFileSync(new URL(path, app), "utf8");
 const ctx = vm.createContext({ Image: class {}, crypto: webcrypto });
-for (const file of ["editions.js", "faces.js", "sheets.js", "table.js"]) {
+for (const file of ["carvings.js", "editions.js", "faces.js", "sheets.js", "table.js"]) {
   vm.runInContext(read(file), ctx, { filename: file });
 }
 const { StampFaces: faces, StampSheets: sheets, StampTable: tables } = ctx;
@@ -334,9 +334,9 @@ test("the standalone pad embeds both makers and all traced designs before the fi
   assert.doesNotMatch(html, /<link |<script [^>]*src=|href="\.\.\//);
   assert.match(html, /href="https:\/\/officenoun.xyz\/arcade\/"/);
   const scripts = Array.from(html.matchAll(/<script>\s*([\s\S]*?)<\/script>/g), m => new vm.Script(m[1]));
-  assert.equal(scripts.length, 9);
+  assert.equal(scripts.length, 10);
   const env = vm.createContext({ Image: class {}, Path2D: class { constructor(d) { this.d = d } } });
-  for (const s of scripts.slice(0, 5)) s.runInContext(env);
+  for (const s of scripts.slice(0, 6)) s.runInContext(env);
   assert.ok(env.NOUNS_ALL.bodies.length);
   assert.ok(env.STAMP_MAKERS.Butterfly);
   assert.equal(Object.keys(env.StampArchive).length, 132);
