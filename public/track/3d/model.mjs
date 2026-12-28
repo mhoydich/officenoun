@@ -4,7 +4,7 @@ export function mix(a, b, t) {
 }
 export function pixels(pose, horse) {
   const palette = { b: horse.body, d: horse.dark, s: mix(horse.body, horse.dark, .5), m: mix(horse.body, horse.dark, .35), h: '#241c1a', e: '#14141a' };
-  return pose.map.split('\n').slice(1).flatMap((row, y) => [...row].flatMap((key, x) => palette[key] ? [{ x: (x - 28) * .065, y: (33 - y) * .065, color: palette[key] }] : []));
+  return pose.map.split('\n').slice(1).flatMap((row, y) => [...row].flatMap((key, x) => palette[key] ? [{ x: (x - 28) * .065, y: (33 - y) * .065, color: horse.markings?.(pose, x, y, key) ?? palette[key] }] : []));
 }
 export function course(distance, lane) {
   // One lap is exactly RACE.LAP (400 lengths), with the post five lengths past the gate.

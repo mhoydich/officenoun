@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Bring a horse · Office Noun</title>
-<meta name="description" content="Name a horse, pick its color and who rides it, and it runs in a real race on Sunday. It takes a minute and it’s free.">
+<meta name="description" content="Name a horse, pick its color and who rides it, and race it now. It takes a minute and it’s free.">
 <link rel="canonical" href="https://officenoun.xyz/track/bring/">
 <meta property="og:title" content="If you had a racehorse, what would you call it?">
-<meta property="og:description" content="Name it, pick its color and who rides it, and it runs on Sunday.">
+<meta property="og:description" content="Name it, pick its color and who rides it, and race it now.">
 <meta property="og:url" content="https://officenoun.xyz/track/bring/">
 <meta property="og:image" content="https://officenoun.xyz/track/bring/card.jpg">
 <meta property="og:image:alt" content="Four pixel horses standing on the grass, each with a whole Noun on its back and a brass name plate. The last plate says: yours.">
@@ -24,7 +24,7 @@
     <div class="stage">
       <canvas id="view" width="1280" height="720" role="img" aria-label="Your horse, running on the grass with a Noun on its back."></canvas>
       <p class="plate"><b id="plate">unnamed</b><span id="under">nobody’s brought it yet</span></p>
-      <p class="knobs"><button type="button" id="hold" aria-pressed="false">Hold still</button><button type="button" id="keep">Save it</button></p>
+      <p class="knobs"><a class="practice" id="practice" hidden>Race it</a><button type="button" id="hold" aria-pressed="false">Hold still</button><button type="button" id="keep">Save it</button></p>
     </div>
     <form class="make" id="make" autocomplete="off">
       <div class="row">
@@ -37,8 +37,9 @@
         <label for="by">Who’s bringing it?</label>
         <input id="by" name="by" maxlength="24" autocapitalize="none" spellcheck="false" enterkeyhint="done" placeholder="your name, or your @">
       </div>
-      <button class="go" id="go" type="submit">Bring it on Sunday</button>
-      <p class="said" id="said" role="status">The name goes on a public list, so don’t put anything private in it.</p>
+      <button class="go" id="go" type="submit">Send to the front desk</button>
+      <p class="said" id="said" role="status">Practice here for fun. Sending it to the front desk puts the name on a public list.</p>
+      <a id="visit" hidden>Visit its page →</a>
       <a id="save-race" hidden>Save the race time</a>
       <p class="after" id="after" hidden><a id="tell" href="#" target="_blank" rel="noopener">Tell somebody on X</a><button type="button" id="copy">Copy its link</button><button type="button" id="again">Make another one</button></p>
     </form>
@@ -49,7 +50,7 @@
     <div>
       <h2 id="when">Next race: Sunday at 3:02 pm</h2>
       <p id="left"></p>
-      <p><span id="deadline">Bring it before noon that day, El Segundo time. </span>Every horse gets a brass plate, a stall and one lap. <a id="watch" href="/track/ticket/">Pick a horse to watch</a>.</p>
+      <p><span id="deadline">Bring it before noon that day, El Segundo time. </span>You can practice right away. The desk posts a ticket for each horse on the Sunday card. <a id="watch" href="/track/ticket/">Pick a horse to watch</a>.</p>
     </div>
     <div>
       <h2>Nobody’s any good at it</h2>
@@ -75,6 +76,7 @@
 <script src="../calls.js" defer></script>
 <script src="../track.js" defer></script>
 <script src="../tickets.js" defer></script>
+<script src="choices.js" defer></script>
 <script src="bring.js" defer></script>
 </body>
 </html>

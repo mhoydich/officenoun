@@ -2,27 +2,62 @@
 (() => {
   const T = window.TRACK, H = window.HORSES, cards = window.TICKETS, $ = (id) => document.getElementById(id), view = $("view"), g = view.getContext("2d");
   const LOOM = "https://pointcast.xyz/api/loom", ROOM = "#horses", HERE = "https://officenoun.xyz/track/bring/";
-  // what it's called, the coat, the mane
-  const COATS = [["sushi rice", "#fbf8f0", "#13204d"], ["beach towel", "#ffeecb", "#c9a978"], ["sticky note", "#ffe45c", "#b08a12"], ["cheese cracker", "#ffb81f", "#a86a10"], ["late afternoon", "#f58a2b", "#5b2f16"], ["exit sign", "#ff5f3f", "#8f2a18"], ["stapler red", "#d8281e", "#5c0f0b"], ["eraser pink", "#ff9fb0", "#b84a63"], ["polite violet", "#b79bff", "#5c3d8f"], ["grape soda", "#7a3fb0", "#35174f"],
-    ["inbox blue", "#8fb4ff", "#33488f"], ["blueprint", "#2a5bd7", "#10265f"], ["midnight", "#4a5f8f", "#1b2442"], ["first frost", "#cfe4f2", "#6c8ea6"], ["soft mint", "#79d3bd", "#2f7f6d"], ["slime", "#8fdc3c", "#2f6b23"], ["manila folder", "#e8cf9a", "#a07c3e"], ["copper", "#c46a35", "#7a3a1c"], ["dark roast", "#6b4226", "#3b2214"], ["overcast", "#7f8ea8", "#46526b"]];
-  // in the order they stand in nouns.png. the last four in there came with somebody else's horse
-  const RIDERS = ["a fox", "a mug", "a speech bubble", "a crocodile in a hat", "an island", "a fax machine", "a mailbox", "an index card", "a fire hydrant", "a calendar", "a doughnut", "a lightning bolt", "an owl", "a panda", "a snowman", "a duck", "a robot", "a capybara", "a fir tree", "a zebra", "a frog", "a cloud", "a camcorder", "a hot dog", "a flamingo", "a bear", "a sunset", "a cat", "a goat", "a UFO", "an orca", "a birthday cake", "another horse", "the moon", "a tuba", "a rabbit", "a slice of pizza", "a whale", "a gnome", "a cow", "a pineapple", "a sailboat", "a beanie", "a mushroom", "a boombox", "a tiger", "a house", "a thumbs up"];
+  const choices = window.CHOICES, { COATS, RIDERS, LONG, tidy, wrong } = choices;
   const NAMES = ["second breakfast", "out of milk", "nearly friday", "somebody’s sandwich", "the good scissors", "window seat", "borrowed pen", "warm printer", "wet floor", "back in five", "one more email", "two left shoes", "plenty of notice", "leftover cake", "strong tea", "long weekend", "early lunch", "big stapler", "final final", "draft seven", "low battery", "mostly legs", "tuesday again", "ask the other horse", "cold spaghetti", "a small parade", "hat weather", "the last doughnut", "elevator music", "corner office", "plan b", "no plan", "gentle reminder", "circling back", "kind regards", "loose change", "spare key", "tall order", "loud cardigan", "soft launch", "free parking", "good enough", "half past", "big umbrella", "late fee", "wrong floor", "nice weather", "who left this here", "it was like that", "running late", "left on read", "sensible shoes", "not my horse", "a bit of a walk", "mind the gate", "carpool lane", "marine layer", "june gloom", "low tide", "airport noise"];
-  // nobody wants these on a brass plate. a name isn't a place for an address either, or for something to buy
-  const RUDE = /n[i1!]gg|f[a@]gg?[o0]t|k[i1]ke|\bch[i1]nks?\b|\bsp[i1]cs?\b|tr[a@]nn[iy]|h[i1]tler|\br[a@]p(?:e[ds]?|ist|ing)\b|\bcunt|\bped[o0]s?\b|pedoph|\bf+u+c+k|\bsh[i1]t|\bd[i1]ck\b|\bc[o0]ck\b|\bpuss|\bwhore|\bslut/i, SELLING = /[$#]|https?:|www\.|\.(?:com|xyz|io|fun|net|org)\b/i;
-  const LONG = 22, tidy = (t, most) => [...String(t || "").normalize("NFC").replace(/[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]/g, "").replace(/\s+/g, " ").trim()].slice(0, most).join("");
-  const wrong = (name, by) => (!name ? "It needs a name first. “Give me one” will do it." : RUDE.test(name) || RUDE.test(by) ? "Let’s not put that on a plate. Try another one?" : SELLING.test(name) || /@/.test(name) || SELLING.test(by) ? "Just a name on the plate, please. No links, no coins and no @." : "");
   const pick = (list, not) => { let x; do x = list[Math.floor(Math.random() * list.length)]; while (x === not && list.length > 1); return x; };
 
+  // Keep a focused coat or rider below the pinned horse when tabbing back up.
+  // A long name or a phone keyboard can take up the remaining room.
+  if (window.ResizeObserver) {
+    const stage = view.parentElement, form = $("make");
+    const fit = () => {
+      const height = stage.offsetHeight, room = window.visualViewport?.height || window.innerHeight;
+      form.style.setProperty("--picture", height + 12 + "px");
+      stage.classList.toggle("unpin", height > room * .65);
+    };
+    new ResizeObserver(fit).observe(stage);
+    window.addEventListener("resize", fit);
+    window.visualViewport?.addEventListener("resize", fit);
+    form.addEventListener("focusin", e => {
+      if (parseFloat(getComputedStyle(e.target).scrollMarginTop) > 0 &&
+          e.target.getBoundingClientRect().top < stage.getBoundingClientRect().bottom) {
+        e.target.scrollIntoView({ block: "nearest" });
+      }
+    });
+  }
+
   // ---- what you've chosen --------------------------------------------------------------------------------------------
-  const you = { name: "", coat: 4, rider: 0, by: "" }, slug = (t) => t.replace(/ /g, "-");
-  const link = () => HERE + "#" + new URLSearchParams({ n: you.name, c: slug(COATS[you.coat][0]), r: you.rider, ...(you.by ? { b: you.by } : {}) });
+  const you = { name: "", coat: 4, rider: 0, by: "" };
+  const link = () => HERE + "#" + choices.params(you);
   function fromLink() {
-    const q = new URLSearchParams(location.hash.slice(1)); if (!q.has("n")) return false; const c = COATS.findIndex(([n]) => slug(n) === q.get("c")), r = Number(q.get("r"));
-    you.name = tidy(q.get("n"), LONG); you.by = tidy(q.get("b"), 24); if (wrong(you.name, you.by)) { you.name = you.by = ""; return false; } if (c >= 0) you.coat = c; if (Number.isInteger(r) && r >= 0 && r < RIDERS.length) you.rider = r; return true;
+    const choice = choices.read(location.hash);
+    if (!choice) return false;
+    Object.assign(you, choice);
+    return true;
   }
   // the track paints a horse once and keeps it, so a new color is a new horse
-  let id = -1; const saddle = () => { const [hue, body, dark] = COATS[you.coat]; id = H.push({ name: you.name || "unnamed", body, dark, hue, rider: you.rider, mine: true }) - 1; };
+  const looks = new Map();
+  let id, submitted = "", previousChoice = "";
+  function saddle() {
+    const key = you.coat + ":" + you.rider;
+    if (!looks.has(key)) looks.set(key, H.push(choices.horse(you)) - 1);
+    id = looks.get(key);
+    const valid = !wrong(you.name, you.by), url = link();
+    const registered = valid && choices.match(you) >= 0;
+    if (previousChoice && previousChoice !== url) {
+      $("save-race").hidden = true;
+      say(registered ? "Already on the card. Visit its page or try a practice race." : hint);
+    }
+    previousChoice = url;
+    $("after").hidden = !valid || submitted !== url;
+    $("go").hidden = registered || !$("after").hidden;
+    $("practice").hidden = $("visit").hidden = !valid;
+    if (valid) {
+      $("practice").href = choices.path(you, true);
+      $("visit").href = choices.path(you);
+      $("visit").textContent = registered ? "Visit " + you.name + " →" : "Visit its page →";
+    }
+  }
 
   // ---- the picture ---------------------------------------------------------------------------------------------------
   const Z = 9, NOSE = 888, FEET = 652, calm = matchMedia("(prefers-reduced-motion: reduce)");
@@ -57,10 +92,11 @@
     try { cards.download(save, race, null, now); save.hidden = false; } catch { /* The submission still went through. */ }
     return " Come watch " + cards.date(race.start) + ".";
   }
-  const say = (t, big) => { $("said").textContent = t; $("said").classList.toggle("big", !!big); }, again = () => { $("save-race").hidden = $("after").hidden = true; $("go").hidden = false; };
-  $("name").addEventListener("input", () => { you.name = tidy($("name").value, LONG); again(); show(); });
+  const hint = "Practice here for fun. Sending it to the front desk puts the name on a public list.";
+  const say = (t, big) => { $("said").textContent = t; $("said").classList.toggle("big", !!big); };
+  $("name").addEventListener("input", () => { you.name = tidy($("name").value, LONG); show(); });
   $("by").addEventListener("input", () => { you.by = tidy($("by").value, 24); show(); });
-  $("give").addEventListener("click", () => { you.name = pick(NAMES, you.name); $("name").value = you.name; again(); show(); });
+  $("give").addEventListener("click", () => { you.name = pick(NAMES, you.name); $("name").value = you.name; show(); });
   $("hold").addEventListener("click", () => { still = !still; $("hold").setAttribute("aria-pressed", still); show(); if (!still) go(); });
   view.addEventListener("click", () => { you.rider = pick(RIDERS.map((_, n) => n), you.rider); shelves(); show(); });
 
@@ -80,26 +116,30 @@
   // ---- bringing it ---------------------------------------------------------------------------------------------------
   const note = () => `a horse called “${you.name}”. ${COATS[you.coat][0]}, with ${RIDERS[you.rider]} on its back.${you.by ? ` brought by ${you.by.replace(/^@/, "")}.` : ""}\n${link()}`;
   $("make").addEventListener("submit", async (e) => {
-    e.preventDefault(); const b = $("go"), bad = wrong(you.name, you.by); if (bad) { say(bad, true); return void (you.name || $("name").focus()); } if (b.getAttribute("aria-disabled")) return; b.setAttribute("aria-disabled", "true"); b.textContent = "Walking it over…";
+    e.preventDefault(); const b = $("go"), bad = wrong(you.name, you.by); if (bad) { say(bad, true); return void (you.name || $("name").focus()); } if (b.getAttribute("aria-disabled") || b.hidden) return;
+    const sent = link();
+    b.setAttribute("aria-disabled", "true"); b.textContent = "Walking it over…";
     try {
       const res = await fetch(LOOM, { method: "POST", credentials: "omit", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "append", to: ROOM, from: { name: "somebody with a horse", kind: "human" }, kind: "note", body: note() }) }), j = await res.json().catch(() => ({}));
       if (!res.ok || !j.ok) throw new Error(res.status === 429 ? "There’s a line at the gate. Try again in ten minutes." : "The gate’s stuck. Try once more?");
+      if (sent !== link()) return say("Your earlier horse is with the front desk. These changes stay here.");
+      submitted = sent;
       const ticket = cards ? " If it goes on the card, you’ll find its ticket below." : "";
       say(`${you.name}’s with the front desk.${ticket}${forSunday()}`, true);
-      history.replaceState(null, "", link().slice(HERE.length)); b.hidden = true; $("after").hidden = false;
-      $("tell").href = "https://x.com/intent/post?" + new URLSearchParams({ text: `i’ve got a racehorse now. it’s called ${you.name}, it’s ${COATS[you.coat][0]}, and there’s ${RIDERS[you.rider]} on its back.`, url: link() });
+      history.replaceState(null, "", sent.slice(HERE.length)); b.hidden = true; $("after").hidden = false;
+      $("tell").href = "https://x.com/intent/post?" + new URLSearchParams({ text: `i’ve got a racehorse now. it’s called ${you.name}, it’s ${COATS[you.coat][0]}, and there’s ${RIDERS[you.rider]} on its back.`, url: "https://officenoun.xyz" + choices.path(you) });
     } catch (err) { say(err instanceof TypeError ? "We couldn’t reach the gate. Try again in a minute." : err.message, true); }
-    b.removeAttribute("aria-disabled"); b.textContent = "Bring it on Sunday";
+    finally { b.removeAttribute("aria-disabled"); b.textContent = "Send to the front desk"; }
   });
-  $("copy").addEventListener("click", async () => { try { await navigator.clipboard.writeText(link()); say("Copied. Whoever opens it sees your horse running.", true); } catch { say(link()); } });
-  $("again").addEventListener("click", () => { you.name = ""; $("name").value = ""; again(); say("The name goes on a public list, so don’t put anything private in it."); show(); $("name").focus(); });
+  $("copy").addEventListener("click", async () => { try { await navigator.clipboard.writeText("https://officenoun.xyz" + choices.path(you)); say("Copied. Whoever opens it can race your horse.", true); } catch { say("https://officenoun.xyz" + choices.path(you)); } });
+  $("again").addEventListener("click", () => { you.name = ""; $("name").value = ""; submitted = ""; say(hint); show(); $("name").focus(); });
 
   // ---- sunday --------------------------------------------------------------------------------------------------------
   const COUNT = ["None", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight"];
   function sunday() {
     if (!cards) return;
     const now = Date.now(), next = cards.current(now);
-    $("deadline").hidden = !next || now >= next.cutoff;
+    $("deadline").hidden = !next?.free || now >= next.cutoff;
     if (!next || now >= next.start) $("save-race").hidden = true;
     if (!next || now >= next.end) {
       $("when").textContent = "Sunday guest races";
@@ -111,7 +151,7 @@
     const { free, start, cutoff } = next;
     $("when").textContent = now < start ? `Next race: ${cards.day(start)}, ${cards.bell(next)}` : "At the track now";
     if (now >= cutoff) $("left").textContent = "The field is set for this one.";
-    else $("left").textContent = free ? `${COUNT[free]} of the eight stalls ${free === 1 ? "is" : "are"} still free.` : "The first race is full.";
+    else $("left").textContent = free ? `${COUNT[free]} of the eight stalls ${free === 1 ? "is" : "are"} still free.` : "None of the eight stalls are free. You can still race here.";
     const change = [cutoff, start, next.end].find((time) => time > now);
     setTimeout(sunday, Math.min(86400000, change - now + 25));
   }
@@ -126,11 +166,16 @@
         a.setAttribute("aria-label", "Race ticket for " + h.name);
         li.append(a);
       }
+      const visit = document.createElement("a");
+      visit.href = "/track/horse/" + (n + 1) + "/";
+      visit.textContent = "Visit and race →";
+      visit.setAttribute("aria-label", "Visit and race " + h.name);
+      li.append(visit);
       $("guests").append(li); });
   }
 
   window.BRING = { COATS, RIDERS, NAMES, wrong, tidy, you, link, note, print, show };
-  if (!fromLink()) { you.coat = Math.floor(Math.random() * COATS.length); you.rider = Math.floor(Math.random() * RIDERS.length); } else { $("name").value = you.name; $("by").value = you.by; say("Somebody made this one. Change anything you like, or make your own." + forSunday()); }
+  if (!fromLink()) { you.coat = Math.floor(Math.random() * COATS.length); you.rider = Math.floor(Math.random() * RIDERS.length); } else { $("name").value = you.name; $("by").value = you.by; say(choices.match(you) >= 0 ? "This horse has a page of its own. Visit it or race it now." : "Somebody made this one. Change anything you like, or make your own." + forSunday()); }
   $("hold").setAttribute("aria-pressed", still); shelves(); saddle(); T.ready.then(() => { guests(); show(); go(); }).catch(() => { guests(); show(); go(); });
   if (window.IntersectionObserver) new IntersectionObserver((es) => { seen = es[0].isIntersecting; }).observe(view);
 })();

@@ -20,9 +20,7 @@
   <section class="top">
     <div class="say">
       <h1>The track</h1>
-      <p><a href="bulletin/">The Track Bulletin: how Sunday’s race went</a></p>
-      <p><a href="book/">The form book: every horse’s record</a></p>
-      <p><a href="3d/">The seaside derby: the same race, with the sea in it</a></p>
+      <a class="pick" href="horse/">Race a horse →</a>
       <p class="lead">There’s a race every five minutes. <span>It doesn’t close.</span></p>
     </div>
     <canvas id="track" width="1280" height="720" role="img" aria-label="Eight horses on a grass track, running one lap past a small striped grandstand. There’s a Noun standing up on every horse, and a few dozen more in the stand."></canvas>
@@ -30,6 +28,11 @@
       <p id="call"></p>
       <div class="knobs"><button id="sound" type="button" aria-pressed="false">Sound’s off</button><button id="still" type="button" aria-pressed="false">Hold still</button></div>
     </div>
+    <nav class="track-links" aria-label="More at the track">
+      <a href="bulletin/">Track Bulletin</a>
+      <a href="book/">Form book</a>
+      <a href="3d/">Seaside derby</a>
+    </nav>
     <noscript><p class="none">The races need JavaScript. You can still read about the horses.</p></noscript>
     <div class="who" id="who" hidden>
       <h2 id="race"></h2><p id="when"></p>
@@ -57,36 +60,40 @@
 
   <section class="twelve" aria-labelledby="t">
     <h2 id="t">The twelve</h2>
-    <p>Eight run and four rest, and they take turns.</p>
+    <p>Eight run and four rest, and they take turns. Pick one to visit or race.</p>
     <ul>
-      <li><canvas data-horse="0" width="64" height="60" role="img" aria-label="A copper horse, standing. The Noun on its back is a fox."></canvas><h3>true copper</h3><p class="hue">copper</p><p>First horse in, first name on the wall. Goes a little green in the rain.</p></li>
-      <li><canvas data-horse="1" width="64" height="60" role="img" aria-label="A dark brown horse, standing. The Noun on its back is a mug of coffee."></canvas><h3>second coffee</h3><p class="hue">dark roast</p><p>The first one didn’t take. This one has.</p></li>
-      <li><canvas data-horse="2" width="64" height="60" role="img" aria-label="A light blue horse, standing. The Noun on its back is a speech bubble."></canvas><h3>reply all</h3><p class="hue">inbox blue</p><p>Doesn’t like going anywhere on its own.</p></li>
-      <li><canvas data-horse="3" width="64" height="60" role="img" aria-label="A mint green horse, standing. The Noun on its back is a crocodile in a hat."></canvas><h3>casual friday</h3><p class="hue">soft mint</p><p>Owns one shirt with a collar and won’t be wearing it.</p></li>
-      <li><canvas data-horse="4" width="64" height="60" role="img" aria-label="A cream horse, standing. The Noun on its back is a small island with palm trees."></canvas><h3>out of office</h3><p class="hue">beach towel</p><p>Limited access to email. Shows up anyway.</p></li>
-      <li><canvas data-horse="5" width="64" height="60" role="img" aria-label="A white horse, standing. The Noun on its back is a fax machine."></canvas><h3>paper jam</h3><p class="hue">copier white</p><p>Runs fine until somebody’s watching.</p></li>
-      <li><canvas data-horse="6" width="64" height="60" role="img" aria-label="A violet horse, standing. The Noun on its back is a mailbox."></canvas><h3>per my last email</h3><p class="hue">polite violet</p><p>Isn’t upset. It’s said so twice.</p></li>
-      <li><canvas data-horse="7" width="64" height="60" role="img" aria-label="A nearly black horse, standing. The Noun on its back is an index card."></canvas><h3>lost badge</h3><p class="hue">bottom of the bag</p><p>Somebody had to let it in this morning.</p></li>
-      <li><canvas data-horse="8" width="64" height="60" role="img" aria-label="A coral red horse, standing. The Noun on its back is a fire hydrant."></canvas><h3>fire drill</h3><p class="hue">exit sign</p><p>Leaves in a hurry, then stands in the parking lot.</p></li>
-      <li><canvas data-horse="9" width="64" height="60" role="img" aria-label="A gray horse, standing. The Noun on its back is a wall calendar."></canvas><h3>the other monday</h3><p class="hue">overcast</p><p>No, not that one. The other one.</p></li>
-      <li><canvas data-horse="10" width="64" height="60" role="img" aria-label="A yellow horse, standing. The Noun on its back is a doughnut with sprinkles."></canvas><h3>snack drawer</h3><p class="hue">cheese cracker</p><p>Second one down. Everybody knows, nobody says.</p></li>
-      <li><canvas data-horse="11" width="64" height="60" role="img" aria-label="A pink horse, standing. The Noun on its back is a lightning bolt."></canvas><h3>quick question</h3><p class="hue">highlighter pink</p><p>It’s never quick, and there’s usually two.</p></li>
+      <li><a href="horse/1/"><canvas data-horse="0" width="64" height="60" role="img" aria-label="A copper horse, standing. The Noun on its back is a fox."></canvas><h3>true copper</h3><p class="hue">copper</p><p>First horse in, first name on the wall. Goes a little green in the rain.</p></a></li>
+      <li><a href="horse/2/"><canvas data-horse="1" width="64" height="60" role="img" aria-label="A dark brown horse, standing. The Noun on its back is a mug of coffee."></canvas><h3>second coffee</h3><p class="hue">dark roast</p><p>The first one didn’t take. This one has.</p></a></li>
+      <li><a href="horse/3/"><canvas data-horse="2" width="64" height="60" role="img" aria-label="A light blue horse, standing. The Noun on its back is a speech bubble."></canvas><h3>reply all</h3><p class="hue">inbox blue</p><p>Doesn’t like going anywhere on its own.</p></a></li>
+      <li><a href="horse/4/"><canvas data-horse="3" width="64" height="60" role="img" aria-label="A mint green horse, standing. The Noun on its back is a crocodile in a hat."></canvas><h3>casual friday</h3><p class="hue">soft mint</p><p>Owns one shirt with a collar and won’t be wearing it.</p></a></li>
+      <li><a href="horse/5/"><canvas data-horse="4" width="64" height="60" role="img" aria-label="A cream horse, standing. The Noun on its back is a small island with palm trees."></canvas><h3>out of office</h3><p class="hue">beach towel</p><p>Limited access to email. Shows up anyway.</p></a></li>
+      <li><a href="horse/6/"><canvas data-horse="5" width="64" height="60" role="img" aria-label="A white horse, standing. The Noun on its back is a fax machine."></canvas><h3>paper jam</h3><p class="hue">copier white</p><p>Runs fine until somebody’s watching.</p></a></li>
+      <li><a href="horse/7/"><canvas data-horse="6" width="64" height="60" role="img" aria-label="A violet horse, standing. The Noun on its back is a mailbox."></canvas><h3>per my last email</h3><p class="hue">polite violet</p><p>Isn’t upset. It’s said so twice.</p></a></li>
+      <li><a href="horse/8/"><canvas data-horse="7" width="64" height="60" role="img" aria-label="A nearly black horse, standing. The Noun on its back is an index card."></canvas><h3>lost badge</h3><p class="hue">bottom of the bag</p><p>Somebody had to let it in this morning.</p></a></li>
+      <li><a href="horse/9/"><canvas data-horse="8" width="64" height="60" role="img" aria-label="A coral red horse, standing. The Noun on its back is a fire hydrant."></canvas><h3>fire drill</h3><p class="hue">exit sign</p><p>Leaves in a hurry, then stands in the parking lot.</p></a></li>
+      <li><a href="horse/10/"><canvas data-horse="9" width="64" height="60" role="img" aria-label="A gray horse, standing. The Noun on its back is a wall calendar."></canvas><h3>the other monday</h3><p class="hue">overcast</p><p>No, not that one. The other one.</p></a></li>
+      <li><a href="horse/11/"><canvas data-horse="10" width="64" height="60" role="img" aria-label="A yellow horse, standing. The Noun on its back is a doughnut with sprinkles."></canvas><h3>snack drawer</h3><p class="hue">cheese cracker</p><p>Second one down. Everybody knows, nobody says.</p></a></li>
+      <li><a href="horse/12/"><canvas data-horse="11" width="64" height="60" role="img" aria-label="A pink horse, standing. The Noun on its back is a lightning bolt."></canvas><h3>quick question</h3><p class="hue">highlighter pink</p><p>It’s never quick, and there’s usually two.</p></a></li>
     </ul>
   </section>
 
   <section class="guests" aria-labelledby="g">
     <div class="g">
-      <div class="h"><canvas data-horse="12" width="64" height="60" role="img" aria-label="An orange horse with a dark brown mane, standing. The Noun on its back is a sunset."></canvas><b class="plate">thousand oaks sun</b></div>
-      <div class="h"><canvas data-horse="13" width="64" height="60" role="img" aria-label="A midnight blue horse with a nearly black mane, standing. The Noun on its back is a snowy mountain."></canvas><b class="plate">東京ゴジラ</b></div>
-      <div class="h"><canvas data-horse="14" width="64" height="60" role="img" aria-label="A slime green horse with a dark green mane, standing. The Noun on its back is a jellyfish."></canvas><b class="plate">gbabysl1me</b></div>
-      <div class="h"><canvas data-horse="15" width="64" height="60" role="img" aria-label="A cream horse with a navy mane, standing. The Noun on its back is a salmon nigiri."></canvas><b class="plate">unagi</b></div>
+      <a class="h" href="horse/13/"><canvas data-horse="12" width="64" height="60" role="img" aria-label="An orange horse with a dark brown mane, standing. The Noun on its back is a sunset."></canvas><b class="plate">thousand oaks sun</b></a>
+      <a class="h" href="horse/14/"><canvas data-horse="13" width="64" height="60" role="img" aria-label="A midnight blue horse with a nearly black mane, standing. The Noun on its back is a snowy mountain."></canvas><b class="plate">東京ゴジラ</b></a>
+      <a class="h" href="horse/15/"><canvas data-horse="14" width="64" height="60" role="img" aria-label="A slime green horse with a dark green mane, standing. The Noun on its back is a jellyfish."></canvas><b class="plate">gbabysl1me</b></a>
+      <a class="h" href="horse/16/"><canvas data-horse="15" width="64" height="60" role="img" aria-label="A cream horse with a navy mane, standing. The Noun on its back is a salmon nigiri."></canvas><b class="plate">unagi</b></a>
+      <a class="h" href="horse/17/"><canvas data-horse="16" width="64" height="60" role="img" aria-label="A green horse carrying a sailboat Noun."></canvas><b class="plate">back in five</b></a>
+      <a class="h" href="horse/18/"><canvas data-horse="17" width="64" height="60" role="img" aria-label="A midnight blue horse with a palm island Noun."></canvas><b class="plate">nearly friday</b></a>
+      <a class="h" href="horse/19/"><canvas data-horse="18" width="64" height="60" role="img" aria-label="A chestnut and white horse with a wine glass Noun."></canvas><b class="plate">stewball</b></a>
+      <a class="h" href="horse/20/"><canvas data-horse="19" width="64" height="60" role="img" aria-label="A blue horse carrying a Noun in a hard hat."></canvas><b class="plate">refinery blues</b></a>
       <div class="about">
-        <h2 id="g">The first guest race</h2>
-        <p class="when">Run on Sunday, December 27, at 3:02 pm in El Segundo.</p>
+        <h2 id="g">The guest horses</h2>
+        <p class="when">The first guest race ran on Sunday, December 27, at 3:02 pm in El Segundo.</p>
         <p><b>thousand oaks sun</b> won it, by a length and a half, in one minute and 5.8 seconds. It was brought by mhoydich, who’s the boss. We know how that looks, so there’s a number for it: it was race 877, and <a href="/track/bulletin/">it’s in the bulletin</a>.</p>
         <p><b>東京ゴジラ</b> came second, brought by tomoya. It’s asked to see the photo.</p>
         <p><b>gbabysl1me</b> was seventh, brought by whizke. It was still drying.</p>
-        <p id="guest-date" data-race="2893"><b>The next one’s on Sunday, January 3, at 3:02 pm.</b> These three are coming back, and <b>unagi</b>’s joined them, brought by pixelsushirobot. It came out of a hat. <span id="guest-stalls">Ours are keeping the spare stalls warm. If you <a href="/track/bring/">bring a horse</a> before noon that day, one of them moves over.</span> <a href="/track/ticket/">Pick a horse to watch.</a></p>
+        <p id="guest-date" data-race="2893"><b>The next one’s on Sunday, January 3, at 3:02 pm.</b> All eight stalls are taken. The three regular guests are back, with unagi, back in five, nearly friday, stewball and refinery blues. <span id="guest-stalls" hidden><a href="/track/bring/">Bring a horse</a> before noon that day.</span> <a href="/track/ticket/">Pick a horse to watch.</a></p>
       </div>
     </div>
   </section>
@@ -95,16 +102,20 @@
     <div class="bring">
       <h2>Bring a horse</h2>
       <p>There used to be a game where people named horses and raced them around the world. It isn’t there anymore, and the horses had nowhere to run. This is somewhere.</p>
-      <p>If you had one, <a href="/track/bring/">make it here</a>. You give it a name, a color and somebody to ride it. The name goes on a brass plate on the stable wall, and it runs in the next guest race. If you’d sooner just say the name, tell <a href="https://x.com/officenoun">@officenoun</a> on X and we’ll draw it.</p>
+      <p>If you had one, <a href="/track/bring/">make it here</a>. You give it a name, a color and somebody to ride it. You can race it right away. The desk picks the Sunday field and puts the names on the stable wall. If you’d sooner just say the name, tell <a href="https://x.com/officenoun">@officenoun</a> on X and we’ll draw it.</p>
     </div>
     <div class="wall">
       <h2>The stable wall</h2>
       <ul id="plates">
-        <li><b>true copper</b><span>el segundo team racing</span></li>
-        <li><b>thousand oaks sun</b><span>mhoydich</span><i class="rib" title="First, December 27">1st</i></li>
-        <li><b>東京ゴジラ</b><span>tomoya</span><i class="rib two" title="Second, December 27">2nd</i></li>
-        <li><b>gbabysl1me</b><span>whizke</span></li>
-        <li><b>unagi</b><span>pixelsushirobot</span></li>
+        <li><a href="horse/1/"><b>true copper</b><span>el segundo team racing</span></a></li>
+        <li><a href="horse/13/"><b>thousand oaks sun</b><span>mhoydich</span><i class="rib" title="First, December 27">1st</i></a></li>
+        <li><a href="horse/14/"><b>東京ゴジラ</b><span>tomoya</span><i class="rib two" title="Second, December 27">2nd</i></a></li>
+        <li><a href="horse/15/"><b>gbabysl1me</b><span>whizke</span></a></li>
+        <li><a href="horse/16/"><b>unagi</b><span>pixelsushirobot</span></a></li>
+        <li><a href="horse/17/"><b>back in five</b><span>kristen</span></a></li>
+        <li><a href="horse/18/"><b>nearly friday</b><span>kristen</span></a></li>
+        <li><a href="horse/19/"><b>stewball</b><span>a neighbor</span></a></li>
+        <li><a href="horse/20/"><b>refinery blues</b><span>mike</span></a></li>
       </ul>
       <p>There’s room. <a href="/stable/">The stable’s round the back</a>, if you want to see where they live.</p>
     </div>

@@ -42,7 +42,7 @@ test("the names we suggest would all get through the door", () => {
   for (const n of ["", "visit scam.com", "$MOON", "#1 house", "@somebody", "https://x", "shithead inn"]) assert.notEqual(B.wrong(n, ""), "", n); for (const n of ["東京ゴジラ", "Scunthorpe United", "cocktail hour", "peacock", "chinchilla", "Out of milk"]) assert.equal(B.wrong(n, "me"), "", n);
 });
 test("the Nouns who move in are the ones who ride the horses, in the same order", async () => {
-  const js = await readFile(new URL("../public/track/bring/bring.js", import.meta.url), "utf8"), riders = JSON.parse(js.match(/const RIDERS = (\[[^\]]+\])/)[1]);
+  const js = await readFile(new URL("../public/track/bring/choices.js", import.meta.url), "utf8"), riders = JSON.parse(js.match(/const RIDERS = (\[[^\]]+\])/)[1]);
   assert.deepEqual(B.NOUNS, riders.map((r) => r === "another horse" ? "a horse" : r)); const n = Array(48).fill(0); for (let i = 1; i < 4800; i++) n[B.who(B.pane(B.start(dice(i)), i % 32, i % 29, 1 + i % 11))]++; assert.ok(Math.min(...n) > 40, "everybody gets a turn");
 });
 test("a wall to start with always stands on the ground, and a door always fits on the lot", () => {
