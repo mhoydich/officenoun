@@ -11,9 +11,33 @@ export function clear(node) {
   while (node.firstChild) node.removeChild(node.firstChild);
 }
 
+// Days 1–10 are hand-drawn SVGs. Keep one local image per drawing and repaint
+// each waiting canvas once, even if the game asks for it on every frame.
+const illustrations = new Map();
+function illustration(path) {
+  if (illustrations.has(path)) return illustrations.get(path);
+  const image = new Image();
+  const waiting = new Map();
+  image.onload = () => {
+    for (const paint of waiting.values()) paint();
+    waiting.clear();
+  };
+  image.onerror = () => waiting.clear();
+  image.src = '/' + path;
+  const entry = { image, waiting };
+  illustrations.set(path, entry);
+  return entry;
+}
+
 export function drawNounOn(ctx, day, x, y, size, flipX = false) {
   if (typeof globalThis.OfficeNoun?.forDay !== 'function') return;
   const person = globalThis.OfficeNoun.forDay(day);
+  const art = person.svgPath ? illustration(person.svgPath) : null;
+  if (art && !art.image.complete) {
+    art.waiting.set(ctx, () => drawNounOn(ctx, day, x, y, size, flipX));
+    return;
+  }
+  if (art ? !art.image.naturalWidth : !person.grid) return;
   const scale = size / 32;
   ctx.save();
   ctx.imageSmoothingEnabled = false;
@@ -22,6 +46,11 @@ export function drawNounOn(ctx, day, x, y, size, flipX = false) {
     ctx.scale(-1, 1);
   } else {
     ctx.translate(x, y);
+  }
+  if (art) {
+    ctx.drawImage(art.image, 0, 0, size, size);
+    ctx.restore();
+    return;
   }
   for (let row = 0; row < 32; row++) {
     const line = person.grid[row];

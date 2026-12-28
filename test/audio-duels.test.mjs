@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { runInNewContext } from 'node:vm';
+import { drawNounOn } from '../public/play/duels/nouns.js';
 
 import {
   BASE_SPEED,
@@ -227,4 +229,78 @@ test('all 1v1 sound duel files remain local-only, storage-free, and safe DOM onl
       assert.match(src, /office-noun\.js/, `${file} must load local Office Noun generator`);
     }
   }
+});
+
+test('duels paint original SVG days when ready and generated days immediately', (t) => {
+  const env = {};
+  for (const file of ['office-traits.js', 'office-noun.js']) {
+    runInNewContext(readFileSync(new URL('../public/' + file, import.meta.url), 'utf8'), env);
+  }
+  const images = [];
+  class LocalImage {
+    constructor() { images.push(this); }
+    ready() { this.complete = true; this.naturalWidth = 320; this.onload(); }
+  }
+  const old = { OfficeNoun: globalThis.OfficeNoun, Image: globalThis.Image };
+  t.after(() => {
+    for (const [key, value] of Object.entries(old)) {
+      if (value === undefined) delete globalThis[key];
+      else globalThis[key] = value;
+    }
+  });
+  Object.assign(globalThis, { OfficeNoun: env.OfficeNoun, Image: LocalImage });
+  const draws = [], flips = [];
+  let depth = 0, pixels = 0;
+  const ctx = {
+    save() { depth++; }, restore() { depth--; }, translate() {},
+    scale(...args) { flips.push(args); },
+    drawImage(image, ...rect) { draws.push([image.src, ...rect]); },
+    fillRect() { pixels++; }
+  };
+  const mini = { ...ctx };
+  drawNounOn(ctx, 8, 0, 0, 48, true);
+  drawNounOn(ctx, 8, 0, 0, 48, true);
+  drawNounOn(mini, 8, 0, 0, 32);
+  assert.equal(images.length, 1);
+  assert.equal(draws.length, 0);
+  assert.equal(depth, 0);
+  images[0].ready();
+  assert.deepEqual(draws, [['/nouns/mug.svg', 0, 0, 48, 48], ['/nouns/mug.svg', 0, 0, 32, 32]]);
+  assert.deepEqual(flips, [[-1, 1]]);
+  drawNounOn(ctx, 8, 0, 0, 56);
+  assert.equal(draws.length, 3);
+  drawNounOn(ctx, 3, 0, 0, 32);
+  images[1].complete = true;
+  images[1].onerror();
+  drawNounOn(ctx, 3, 0, 0, 32);
+  assert.equal(draws.length, 3);
+  drawNounOn(ctx, 41, 0, 0, 48);
+  assert.ok(pixels > 0);
+  assert.equal(depth, 0);
+});
+
+test('reduced motion paints the hub once and animation keeps scheduling normally', async (t) => {
+  const keys = ['window', 'document', 'requestAnimationFrame'];
+  const original = keys.map(key => Object.getOwnPropertyDescriptor(globalThis, key));
+  t.after(() => keys.forEach((key, i) => {
+    if (original[i]) Object.defineProperty(globalThis, key, original[i]);
+    else delete globalThis[key];
+  }));
+
+  let reduced = true, paints = 0;
+  const frames = [];
+  const ctx = { fillRect() { paints++; }, beginPath() {}, moveTo() {}, lineTo() {}, stroke() {} };
+  globalThis.window = { matchMedia: () => ({ matches: reduced }) };
+  globalThis.document = { getElementById: id => id === 'art-draw' ? { getContext: () => ctx } : null };
+  globalThis.requestAnimationFrame = callback => frames.push(callback);
+
+  await import('../public/play/duels/hub.js?still');
+  assert.equal(paints, 1);
+  assert.equal(frames.length, 0);
+  reduced = false;
+  await import('../public/play/duels/hub.js?motion');
+  assert.equal(frames.length, 1);
+  frames.shift()(16);
+  assert.equal(paints, 2);
+  assert.equal(frames.length, 1);
 });
