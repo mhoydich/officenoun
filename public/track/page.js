@@ -42,8 +42,26 @@
   // ---- the words -----------------------------------------------------------------------------------------------------
   let listed = "", said = "", start = 0;
   const tell = (key, t) => { if (said !== key) { said = key; $("say").textContent = t; } };
+  // Keep the invitation with the finish, out of the running commentary.
+  let lastVisit = "";
+  function visit(s, over) {
+    const key = Math.floor(s.ms / 60000) + "|" + over;
+    if (key === lastVisit) return;
+    lastVisit = key;
+    const cards = window.TICKETS;
+    if (!cards) return;
+    let last;
+    for (const race of cards.races) if (race.n < s.n || (race.n === s.n && over)) last = race;
+    cards.after($("morning"), last, s.ms);
+    const notice = $("guest-date");
+    if (!notice) return;
+    const field = cards.races.find((race) => race.n === Number(notice.dataset.race));
+    notice.hidden = !field || s.ms >= field.start;
+    if (field) $("guest-stalls").hidden = !field.free || s.ms >= field.cutoff;
+  }
   function wordsUnder() {
     const s = T.at(now(), numbers), over = s.t >= s.then.photo, r = over && s.known ? s.result : null, name = `Race ${s.n.toLocaleString("en-US")}`; put($("call"), s.call.text);
+    visit(s, over);
     put($("race"), name); put($("when"), s.u < 0 ? `They go in ${T.left(s.next)}.` : over ? `The next one goes in ${T.left(s.next)}.` : "They’re running."); $("who").hidden = false;
     const key = s.n + "|" + (r ? 1 : 0); if (listed !== key) { listed = key; $("runners").replaceChildren(...s.runs.map((id, i) => { const li = document.createElement("li"), b = document.createElement("b"), t = document.createElement("span"), p = document.createElement("i"), h = HORSES[id]; b.textContent = i + 1; b.style.background = h.body; b.style.color = [0, 1, 7].includes(id) ? "#ffeecb" : "#13204d"; if (id === 7) b.style.boxShadow = "0 0 0 2px #9aa6d6"; t.textContent = h.name; if (r) { const k = r.order.indexOf(id); p.textContent = C.PLACE[k]; if (!k) li.className = "one"; } li.append(b, t, p); return li; })); }
     // this race's number, once there is one

@@ -34,6 +34,7 @@
       .ou .trait-line { margin-top: 28px; }
 
       /* the planned posts: a grouped list with a dot per row */
+      .ou .weekly-visit { margin: 22px 0 0; font-size: 16px; }
       .ou .today-note { margin: 0 0 14px; color: var(--ou-muted); font-size: 15px; }
       .ou .today-timeline { list-style: none; margin: 0; padding: 6px; border-radius: var(--ou-radius); background: var(--ou-card); box-shadow: var(--ou-shadow); }
       .ou .ou-section.gray .today-timeline { box-shadow: none; }
@@ -98,6 +99,7 @@
           <p class="ou-eyebrow">the plan</p>
           <h2 class="ou-h2" id="h-desk">today's desk.<br><span class="ou-soft">what goes out, and when.</span></h2>
 {{DESK}}
+          <p class="weekly-visit">on your break this week, <a href="{{VISIT_URL}}" rel="noreferrer">{{VISIT}}</a>.</p>
         </div>
       </section>
 

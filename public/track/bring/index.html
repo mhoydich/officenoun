@@ -39,6 +39,7 @@
       </div>
       <button class="go" id="go" type="submit">Bring it on Sunday</button>
       <p class="said" id="said" role="status">The name goes on a public list, so don’t put anything private in it.</p>
+      <a id="save-race" hidden>Save the race time</a>
       <p class="after" id="after" hidden><a id="tell" href="#" target="_blank" rel="noopener">Tell somebody on X</a><button type="button" id="copy">Copy its link</button><button type="button" id="again">Make another one</button></p>
     </form>
     <noscript><p>Making a horse needs JavaScript. You can also tell <a href="https://x.com/officenoun">@officenoun</a> its name on X, and we’ll draw it.</p></noscript>
@@ -48,7 +49,7 @@
     <div>
       <h2 id="when">Next race: Sunday at 3:02 pm</h2>
       <p id="left"></p>
-      <p>Bring it before noon that day, El Segundo time. Every horse gets a brass plate, a stall and one lap.</p>
+      <p><span id="deadline">Bring it before noon that day, El Segundo time. </span>Every horse gets a brass plate, a stall and one lap. <a id="watch" href="/track/ticket/">Pick a horse to watch</a>.</p>
     </div>
     <div>
       <h2>Nobody’s any good at it</h2>
@@ -73,6 +74,7 @@
 <script src="../race.js" defer></script>
 <script src="../calls.js" defer></script>
 <script src="../track.js" defer></script>
+<script src="../tickets.js" defer></script>
 <script src="bring.js" defer></script>
 </body>
 </html>

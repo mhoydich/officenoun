@@ -30,6 +30,11 @@ function render(){
  ending.append(el('h2',final?'the lift can rest.':'doors open. round done.'),el('p',`${state.delivered} arrived. ${state.missed} took the stairs.`));
  if(final)ending.append(el('p',`${totalHome+state.delivered} of 18 rides delivered. ${state.score} points. best ${best}.`));
  const next=el('button',final?'another day':'next round','primary');next.onclick=()=>{sound();if(final){state=start();totalHome=0;}else{totalHome+=state.delivered;state=start(state.shift+1,state.score);}$('#status').textContent='choose the first stop.';render();buttons[0].button.focus();};ending.append(next);
+ if(final){
+   const wall=el('a','one more stop in masterhanger’s lift.','afterword');
+   wall.href='/piece/im-going-upstairs/';
+   ending.append(wall);
+ }
  }
 }
 function go(floor){if(done(state))return;const before=state;state=travel(state,floor);best=Math.max(best,state.score);sound();$('#status').textContent=`floor ${floor}. ${state.delivered-before.delivered} arrived. ${state.missed-before.missed} took the stairs. ${state.people.filter(p=>p.status==='riding').length} riding.`;render();if(done(state))$('#ending button').focus();}

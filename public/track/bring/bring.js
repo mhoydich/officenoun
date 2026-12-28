@@ -1,6 +1,6 @@
 // bring a horse. you make it here, and it runs on the real track. cc0, like everything else in here.
 (() => {
-  const T = window.TRACK, H = window.HORSES, R = window.RACE, $ = (id) => document.getElementById(id), view = $("view"), g = view.getContext("2d");
+  const T = window.TRACK, H = window.HORSES, cards = window.TICKETS, $ = (id) => document.getElementById(id), view = $("view"), g = view.getContext("2d");
   const LOOM = "https://pointcast.xyz/api/loom", ROOM = "#horses", HERE = "https://officenoun.xyz/track/bring/";
   // what it's called, the coat, the mane
   const COATS = [["sushi rice", "#fbf8f0", "#13204d"], ["beach towel", "#ffeecb", "#c9a978"], ["sticky note", "#ffe45c", "#b08a12"], ["cheese cracker", "#ffb81f", "#a86a10"], ["late afternoon", "#f58a2b", "#5b2f16"], ["exit sign", "#ff5f3f", "#8f2a18"], ["stapler red", "#d8281e", "#5c0f0b"], ["eraser pink", "#ff9fb0", "#b84a63"], ["polite violet", "#b79bff", "#5c3d8f"], ["grape soda", "#7a3fb0", "#35174f"],
@@ -49,7 +49,15 @@
     $("coats").textContent = $("riders").textContent = ""; COATS.forEach(([hue, body], n) => radio($("coats"), "coat", n, hue, (b) => { b.style.background = body; }));
     RIDERS.forEach((who, n) => radio($("riders"), "rider", n, who, (b) => { b.style.backgroundPosition = `${(n % 16) / 15 * 100}% ${Math.floor(n / 16) / 3 * 100}%`; }));
   }
-  const say = (t, big) => { $("said").textContent = t; $("said").classList.toggle("big", !!big); }, again = () => { $("after").hidden = true; $("go").hidden = false; };
+  function forSunday() {
+    const now = Date.now(), race = cards?.current(now), save = $("save-race");
+    save.hidden = true;
+    if (!race || now >= race.start) return "";
+    // Someone waiting for a stall can save the time as a spectator.
+    try { cards.download(save, race, null, now); save.hidden = false; } catch { /* The submission still went through. */ }
+    return " Come watch " + cards.date(race.start) + ".";
+  }
+  const say = (t, big) => { $("said").textContent = t; $("said").classList.toggle("big", !!big); }, again = () => { $("save-race").hidden = $("after").hidden = true; $("go").hidden = false; };
   $("name").addEventListener("input", () => { you.name = tidy($("name").value, LONG); again(); show(); });
   $("by").addEventListener("input", () => { you.by = tidy($("by").value, 24); show(); });
   $("give").addEventListener("click", () => { you.name = pick(NAMES, you.name); $("name").value = you.name; again(); show(); });
@@ -76,7 +84,9 @@
     try {
       const res = await fetch(LOOM, { method: "POST", credentials: "omit", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "append", to: ROOM, from: { name: "somebody with a horse", kind: "human" }, kind: "note", body: note() }) }), j = await res.json().catch(() => ({}));
       if (!res.ok || !j.ok) throw new Error(res.status === 429 ? "There’s a line at the gate. Try again in ten minutes." : "The gate’s stuck. Try once more?");
-      say(`${you.name}’s here. The front desk reads the name, and then it gets its plate and a stall.`, true); history.replaceState(null, "", link().slice(HERE.length)); b.hidden = true; $("after").hidden = false;
+      const ticket = cards ? " If it goes on the card, you’ll find its ticket below." : "";
+      say(`${you.name}’s with the front desk.${ticket}${forSunday()}`, true);
+      history.replaceState(null, "", link().slice(HERE.length)); b.hidden = true; $("after").hidden = false;
       $("tell").href = "https://x.com/intent/post?" + new URLSearchParams({ text: `i’ve got a racehorse now. it’s called ${you.name}, it’s ${COATS[you.coat][0]}, and there’s ${RIDERS[you.rider]} on its back.`, url: link() });
     } catch (err) { say(err instanceof TypeError ? "We couldn’t reach the gate. Try again in a minute." : err.message, true); }
     b.removeAttribute("aria-disabled"); b.textContent = "Bring it on Sunday";
@@ -85,15 +95,42 @@
   $("again").addEventListener("click", () => { you.name = ""; $("name").value = ""; again(); say("The name goes on a public list, so don’t put anything private in it."); show(); $("name").focus(); });
 
   // ---- sunday --------------------------------------------------------------------------------------------------------
-  const races = Object.entries(window.GUEST_RACES || {}).map(([n, r]) => [R.start(Number(n)), r]).sort((a, b) => a[0] - b[0]), next = races.find(([ms]) => ms + 114e3 > Date.now());
   const COUNT = ["None", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight"];
-  if (next) { const free = next[1].runs.filter((h) => !H[h].guest).length, day = new Intl.DateTimeFormat("en-US", { weekday: "long", month: "long", day: "numeric", timeZone: "America/Los_Angeles" }).format(next[0]); $("when").textContent = `Next race: ${day}, 3:02 pm`; $("left").textContent = free ? `${COUNT[free]} of the eight stalls ${free === 1 ? "is" : "are"} still free. When they’re gone, there’s another race five minutes later.` : "The first race is full, so there’s another one five minutes later."; }
+  function sunday() {
+    if (!cards) return;
+    const now = Date.now(), next = cards.current(now);
+    $("deadline").hidden = !next || now >= next.cutoff;
+    if (!next || now >= next.start) $("save-race").hidden = true;
+    if (!next || now >= next.end) {
+      $("when").textContent = "Sunday guest races";
+      $("left").textContent = "We’ll put the next field here when it’s ready.";
+      $("watch").textContent = "See the guest book";
+      $("watch").href = "/track/book/guests/";
+      return;
+    }
+    const { free, start, cutoff } = next;
+    $("when").textContent = now < start ? `Next race: ${cards.day(start)}, ${cards.bell(next)}` : "At the track now";
+    if (now >= cutoff) $("left").textContent = "The field is set for this one.";
+    else $("left").textContent = free ? `${COUNT[free]} of the eight stalls ${free === 1 ? "is" : "are"} still free.` : "The first race is full.";
+    const change = [cutoff, start, next.end].find((time) => time > now);
+    setTimeout(sunday, Math.min(86400000, change - now + 25));
+  }
+  sunday();
   function guests() {
-    H.forEach((h, n) => { if (!h.guest) return; const li = document.createElement("li"), c = document.createElement("canvas"), b = document.createElement("b"), s = document.createElement("span"); c.width = 64; c.height = 60; const p = c.getContext("2d"); T.land.shade(p, 57, 57, 1); T.horse(p, n, "stand", 0, 57, 57, 1); b.textContent = h.name; s.textContent = `brought by ${h.from}`; li.append(c, b, s); $("guests").append(li); });
+    H.forEach((h, n) => { if (!h.guest) return; const li = document.createElement("li"), c = document.createElement("canvas"), b = document.createElement("b"), s = document.createElement("span"); c.width = 64; c.height = 60; const p = c.getContext("2d"); T.land.shade(p, 57, 57, 1); T.horse(p, n, "stand", 0, 57, 57, 1); b.textContent = h.name; s.textContent = `brought by ${h.from}`; li.append(c, b, s);
+      const race = cards?.current(Date.now(), n);
+      if (race) {
+        const a = document.createElement("a");
+        a.href = cards.path(race, race.guests.find((g) => g.id === n));
+        a.textContent = "Race ticket";
+        a.setAttribute("aria-label", "Race ticket for " + h.name);
+        li.append(a);
+      }
+      $("guests").append(li); });
   }
 
   window.BRING = { COATS, RIDERS, NAMES, wrong, tidy, you, link, note, print, show };
-  if (!fromLink()) { you.coat = Math.floor(Math.random() * COATS.length); you.rider = Math.floor(Math.random() * RIDERS.length); } else { $("name").value = you.name; $("by").value = you.by; say("Somebody made this one. Change anything you like, or make your own."); }
+  if (!fromLink()) { you.coat = Math.floor(Math.random() * COATS.length); you.rider = Math.floor(Math.random() * RIDERS.length); } else { $("name").value = you.name; $("by").value = you.by; say("Somebody made this one. Change anything you like, or make your own." + forSunday()); }
   $("hold").setAttribute("aria-pressed", still); shelves(); saddle(); T.ready.then(() => { guests(); show(); go(); }).catch(() => { guests(); show(); go(); });
   if (window.IntersectionObserver) new IntersectionObserver((es) => { seen = es[0].isIntersecting; }).observe(view);
 })();

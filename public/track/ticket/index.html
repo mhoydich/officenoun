@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b1533">
+<title>Meet me at the rail · Office Noun</title>
+<meta name="description" content="Pick a guest horse. Keep five minutes free and bring a friend to the rail. No betting, no sign-up.">
+<link rel="canonical" href="https://officenoun.xyz/track/ticket/">
+<meta property="og:title" content="Meet me at the rail">
+<meta property="og:image" content="https://officenoun.xyz/track/bring/card.jpg">
+<meta property="og:image:alt" content="Four horses on the grass with their Noun riders.">
+<link rel="stylesheet" href="ticket.css">
+</head>
+<body>
+<main>
+  <article id="card" class="ticket" hidden>
+    <header class="rail"><a href="/" class="flag"><svg viewBox="0 0 36 14" class="noggles" aria-hidden="true"><path fill-rule="evenodd" d="M0 3H6V0H20V4H22V0H36V14H22V8H20V14H6V7H3V12H0ZM9 3V11H17V3ZM25 3V11H33V3Z"/></svg>Office Noun</a><span id="number"></span></header>
+    <div class="body">
+      <div class="land"><canvas class="scene" id="picture" width="280" height="214" role="img" aria-label="A guest horse at sunset."></canvas></div>
+      <div class="info">
+        <div class="serial"><span id="stall"></span><span class="tiny">El Segundo, CA</span></div>
+        <div aria-live="polite" aria-atomic="true"><h1 id="runner" dir="auto"></h1><p id="owner" class="who"></p></div>
+        <p class="note" id="line"></p>
+        <div class="when"><time id="when"></time><p class="details" id="clock"></p><p class="details" hidden id="there"></p></div>
+      </div>
+    </div>
+    <div class="choices">
+      <p class="cap"><span id="prompt">Who are you here for?</span><small>Free to watch · No betting</small></p>
+      <div class="picks" id="picks" role="group" aria-labelledby="prompt"></div>
+    </div>
+    <footer class="actions">
+      <a id="keep" class="keep" hidden><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" aria-hidden="true"><rect x="2" y="4" width="16" height="14" rx="1.3"/><path d="M2 8H18M6 2V6M14 2V6M7 13h6m-3 -3v6"/></svg>Save to calendar</a>
+      <button id="invite" type="button" aria-live="polite" hidden>Copy invite</button>
+      <a id="go" class="go" href="/track/">Visit the track ↗</a>
+    </footer>
+    <div class="copybox" id="copybox" hidden><label for="words">Select and copy this note</label><textarea id="words" readonly rows="5" spellcheck="false"></textarea></div>
+  </article>
+  <div class="more">
+    <p id="missing">The ticket needs JavaScript. <a href="/track/">Visit the track</a> or <a href="/track/book/guests/">read the guest book</a>.</p>
+    <a href="/open/" id="morning" hidden></a>
+    <a href="/track/bring/" id="bring" hidden>Bring a horse</a>
+  </div>
+</main>
+<script src="../horses.js" defer></script>
+<script src="../guests.js" defer></script>
+<script src="../race.js" defer></script>
+<script src="../calls.js" defer></script>
+<script src="../track.js" defer></script>
+<script src="../tickets.js" defer></script>
+<script src="ticket.js" defer></script>
+</body>
+</html>

@@ -30,5 +30,7 @@
       $('cards').append(card);
     }
     $('sort').addEventListener('change', draw); draw();
+    // The browser may have looked for the ticket’s fragment before the records arrived.
+    if (/^#horse-\d+$/.test(location.hash)) $(location.hash.slice(1))?.scrollIntoView();
   } catch { $('coverage').textContent = 'The book is unavailable.'; $('error').hidden = false; }
 })();

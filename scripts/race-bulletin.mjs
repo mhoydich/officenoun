@@ -73,7 +73,7 @@ ${words.notes.map((x) => `    <section><h3>${esc(x.head)}</h3><p>${esc(x.text.re
   <section class="next">
     <h2>${esc(words.next.head)}</h2>
     <p>${esc(words.next.text)}</p>
-    <p><a class="go" href="/track/bring/">Bring a horse</a></p>
+    <p><a class="go" href="/track/bring/">Bring a horse</a> or <a href="/track/ticket/">pick one to watch</a>.</p>
   </section>
 </main>
 <footer><p>No betting. Nothing to win and nothing to pay. The number that decides a race comes from <a href="https://drand.love">drand</a>, which isn’t us, and it doesn’t exist until they’re all in the gate. <a href="/track/book/">Every race is in the book.</a></p><p>Nouns are CC0, and so’s this. Not affiliated with Nouns DAO.</p></footer>
