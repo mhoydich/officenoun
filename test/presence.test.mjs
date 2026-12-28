@@ -265,6 +265,9 @@ test("cookie-free page counts respect quiet pages, strict-CSP pages, and the pri
       const html = await read(`dist/${p}/index.html`);
       assert.doesNotMatch(html, /pointcast\.xyz\/visits\.js/, `dist/${p}/index.html must stay uncounted`);
     }
+    const report = await read("dist/annual-report/index.html");
+    assert.doesNotMatch(report, /office-presence\.(js|css)/, "keep save and share clear of the floating dock");
+    assert.equal((report.match(/https:\/\/pointcast\.xyz\/visits\.js/g) || []).length, 1);
   } catch (err) {
     if (err.code !== "ENOENT") throw err;
   }

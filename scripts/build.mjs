@@ -585,6 +585,8 @@ const visitsSkipped = (file) => { const parts = path.relative(distDir, path.dirn
 const PRESENCE_SNIPPET =
   '\n    <link rel="stylesheet" href="/presence/office-presence.css">\n    <script src="/presence/office-presence.js" defer></script>\n';
 const VISITS_SNIPPET = '\n    <script src="https://pointcast.xyz/visits.js" defer></script>\n';
+// The report fills the viewport. A floating roster covers its save and share buttons.
+const reportReader = path.join(distDir, "annual-report", "index.html");
 async function injectPresence(dir) {
   const entries = await readdir(dir, { withFileTypes: true });
   for (const entry of entries) {
@@ -595,7 +597,7 @@ async function injectPresence(dir) {
       const html = await readFile(full, "utf8");
       if (!html.includes("</body>") || unseen(full) || PROMISE.test(html)) continue;
       let next = html;
-      if (!next.includes("office-presence.js")) next = next.replace("</body>", `${PRESENCE_SNIPPET}  </body>`);
+      if (full !== reportReader && !next.includes("office-presence.js")) next = next.replace("</body>", `${PRESENCE_SNIPPET}  </body>`);
       if (!visitsSkipped(full) && !next.includes("https://pointcast.xyz/visits.js")) next = next.replace("</body>", `${VISITS_SNIPPET}  </body>`);
       if (next !== html) await writeFile(full, next);
     }
