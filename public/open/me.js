@@ -10,7 +10,27 @@ export const PLACES = [["x", "x"], ["bluesky", "bluesky"], ["instagram", "instag
 export const MOST = 6;
 
 /* ---- the drawer it's kept in. a private window may not have one, and then a visit is only a visit ---- */
-let drawer = null;
+// Only fresh badges and deliberate imports may create a record. A stale tab may only update one.
+const stored = new WeakSet();
+let drawer = null, channel = null;
+export function watchBadges(refresh) {
+  window.addEventListener("storage", e => { if (e.key === HINT || e.key === null) refresh(); });
+  window.addEventListener("pageshow", e => { if (e.persisted) refresh(); });
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) refresh(); });
+  try {
+    channel = new BroadcastChannel("town:passport");
+    channel.onmessage = e => { if (["local", "signout"].includes(e.data?.kind)) refresh(); };
+  } catch { /* storage events and checks when using a badge still work */ }
+}
+function changed() {
+  // A notification carries no name, badge ID or key. Another tab reads its own drawer.
+  try { channel?.postMessage({ kind: "local" }); } catch { /* optional */ }
+}
+export async function stillHere(p) {
+  if (!stored.has(p)) return true; // A visitor may be using a new badge without persistent storage.
+  try { return await soon(use("readonly", s => s.getKey(p.address))) === p.address; }
+  catch { return false; }
+}
 const open = () => drawer ??= new Promise((ok, no) => {
   const r = indexedDB.open("officenoun", 1);
   r.onupgradeneeded = () => r.result.createObjectStore("people", { keyPath: "address" });
@@ -19,7 +39,7 @@ const open = () => drawer ??= new Promise((ok, no) => {
   r.onblocked = () => no(new Error("storage-blocked"));
 });
 async function use(mode, what) {
-  const db = await open();
+  const db = await soon(open());
   return new Promise((ok, no) => {
     const t = db.transaction("people", mode), r = what(t.objectStore("people"));
     t.oncomplete = () => ok(r?.result); t.onerror = t.onabort = () => no(t.error);
@@ -59,16 +79,28 @@ export async function everybody() {
   let all = [];
   try { all = (await soon(use("readonly", (s) => s.getAll()))) ?? []; } catch { /* fine */ }
   const list = all.map(tidy).filter(Boolean).sort((a, b) => b.last - a.last);
+  for (const p of list) if (p.address) stored.add(p);
   if (list.length) return list;
   try { const p = tidy(JSON.parse(localStorage.getItem(HINT))); return p ? [p] : []; } catch { return []; }
 }
 export async function keep(p) {
-  let saved = false;
+  const existing = stored.has(p);
   if (p.address) {
-    try { await use("readwrite", (s) => s.put({ ...p })); saved = true; } catch { /* this visit only */ }
+    try {
+      const written = await use("readwrite", store => {
+        if (!existing) return store.put({ ...p });
+        // Check and write in one transaction so a deletion cannot slip between them.
+        const key = store.getKey(p.address);
+        key.onsuccess = () => { if (key.result === p.address) store.put({ ...p }); };
+        return key;
+      });
+      if (written !== p.address) return false;
+      stored.add(p);
+    } catch { if (existing) return false; /* a fresh badge can still work for this visit */ }
   }
   try { localStorage.setItem(HINT, JSON.stringify({ name: p.name })); } catch { /* fine */ }
-  return saved;
+  if (!existing && stored.has(p)) changed();
+  return stored.has(p);
 }
 /* Select by public id and preserve this badge's local visits and handles in one transaction.
    A failed or slow read must never be mistaken for an empty drawer when restoring a picture. */
@@ -81,6 +113,7 @@ export async function rememberBadge(person) {
       lookup.onsuccess = () => {
         const rows = lookup.result.map(tidy).filter(Boolean);
         const previous = rows.find(p => p.address === person.address);
+        if (!previous && stored.has(person)) return;
         const last = rows.reduce((latest, p) => Math.max(latest, p.last + 1), Date.now());
         next = { ...person, last };
         if (previous) {
@@ -92,12 +125,25 @@ export async function rememberBadge(person) {
       };
     });
   } catch { throw Error("storage-unavailable"); }
+  if (!next) throw Error("badge-removed");
+  stored.add(next);
   try { localStorage.setItem(HINT, JSON.stringify({ name: next.name })); } catch { /* optional hint */ }
+  changed();
   return next;
 }
 export async function forget(p) {
-  if (p?.address) try { await use("readwrite", s => s.delete(p.address)); } catch { return false; }
+  if (p?.address) {
+    try {
+      const removed = await use("readwrite", store => {
+        const key = store.getKey(p.address);
+        key.onsuccess = () => { if (key.result === p.address) store.delete(p.address); };
+        return key;
+      });
+      if (stored.has(p) && removed !== p.address) return false;
+    } catch { return false; }
+  }
   try { localStorage.removeItem(HINT); } catch { /* fine */ }
+  changed();
   return true;
 }
 /* somebody new. an old browser that can't make a key still gets to sit down, it just can't have a badge */

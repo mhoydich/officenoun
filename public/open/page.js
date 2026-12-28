@@ -90,16 +90,40 @@ function desk() {
 function hi() {
   $("hi").hidden = at !== "ask" || !self;
   $("before").hidden = !far;
-  if (!self) return;
+  if (!self) { $("hi-words").textContent = $("not-me").textContent = ""; return; }
   const now = Date.now(), n = Me.dayNumber(self, now);
   $("hi-words").textContent = `hi ${self.name}.${n > 1 && !self.days.includes(Me.dayOf(now)) ? ` this'll be your ${Me.nth(n)} day.` : ""}`;
   $("not-me").textContent = `not ${self.name}?`;
 }
 $("not-me").addEventListener("click", () => {
+  if (busy) return;
   self = known[known.indexOf(self) + 1] ?? null; lastName = "";
   hi(); say(self ? $("hi-words").textContent : "okay. pick a job, then tell us your name.");
   $("ask-q").focus({ preventScroll: true });
 });
+
+// Removing a badge elsewhere must not check someone out publicly or select another visitor.
+function releaseBadge(person) {
+  if (!person?.address || self !== person) return;
+  known = known.filter(p => p.address !== person.address);
+  mine = mine.filter(m => m.from.address !== person.address);
+  if (owed?.from.address === person.address) { owed = null; owedShown = false; }
+  self = me = null;
+  lastName = posted = asking = "";
+  $("name").value = $("called-name").value = $("link").value = "";
+  $("socials").reset();
+  keep();
+  go("ask");
+  $("badge-change").hidden = false;
+}
+async function refreshBadges() {
+  const person = self;
+  if (!person?.address) return;
+  if (!await Me.stillHere(person)) return releaseBadge(person);
+  const list = await Me.everybody();
+  if (person !== self) return;
+  known = [self, ...list.filter(p => p.address !== self.address)];
+}
 
 /* ---- posting it. the buttons only open their app with some words in it, and nothing goes until they send it ---- */
 const NAMES = Object.fromEntries(Me.PLACES), calledOn = (k) => self?.on.find((o) => o.on === k)?.who ?? "";
@@ -107,6 +131,7 @@ let asking = ""; /* the place we're asking about, x or bluesky */
 const doing = () => ({ jobs: at === "finished" ? me.finished : [me.job], done: at === "finished", on: Q.show(Date.now()).on });
 const link = async (k, handle) => Q.postLink(k, doing(), Q.linkTo(self?.name, await B.pass(self?.address, k, handle)));
 async function posting() {
+  if (!me) return;
   const on = self?.on ?? [], sure = on.filter((o) => o.id);
   $("called").hidden = !asking;
   $("link-form").hidden = !!asking || !posted;
@@ -116,7 +141,12 @@ async function posting() {
   $("add").textContent = on.length ? "change your socials" : "add your socials";
   $("add").hidden = !self;
   $("far").hidden = !clearPrivate || !self?.seed;
-  for (const k of ["x", "bluesky", "threads"]) $(`to-${k}`).href = await link(k, calledOn(k));
+  const visit = me;
+  for (const k of ["x", "bluesky", "threads"]) {
+    const href = await link(k, calledOn(k));
+    if (me !== visit) return;
+    $(`to-${k}`).href = href;
+  }
 }
 for (const k of B.PLACES) $(`to-${k}`).addEventListener("click", (e) => {
   /* the first time, we ask what they're called there. an old browser without a badge has nothing to show, so it just posts */
@@ -159,8 +189,10 @@ $("link-form").addEventListener("submit", async (e) => {
   const c = B.post($("link").value), told = (s) => { $("link-told").textContent = s; };
   if (!c) return told(Q.WHY.link);
   $("link-go").disabled = true; told("");
-  const j = await looked(c, self.address), you = calledOn(c.on);
+  const person = self;
+  const j = await looked(c, person.address), you = calledOn(c.on);
   $("link-go").disabled = false;
+  if (person !== self || !me) return;
   if (!j.ok) return told(j.why === "no badge" && j.who && you && j.who.toLowerCase() !== you.toLowerCase() ? Q.WHY.other(j.who, you) : Q.WHY[j.why] ?? Q.WHY.busy);
   self.on = [{ on: j.on, who: j.who, id: j.id }, ...self.on.filter((o) => o.on !== j.on)].slice(0, Me.MOST);
   Me.keep(self);
@@ -233,9 +265,14 @@ $("places").addEventListener("input", (e) => { e.target.removeAttribute("aria-in
 $("forget").addEventListener("click", async () => {
   if (!me) return;
   const was = me;
-  if (!await Me.forget(self)) { $("socials-told").textContent = "couldn’t remove this badge. try again."; return; }
+  const person = self;
+  if (!await Me.forget(person)) {
+    if (!await Me.stillHere(person)) return releaseBadge(person);
+    $("socials-told").textContent = "couldn’t remove this badge. try again.";
+    return;
+  }
   if (me !== was) return;
-  tell("out", was.name);
+  tell("out", was.name, undefined, true);
   known = known.filter((p) => p !== self);
   self = null; me = null; lastName = ""; posted = asking = ""; keep();
   go("ask", "ask-q"); say("forgotten.");
@@ -262,7 +299,7 @@ async function read() {
   } catch { /* the board keeps the last thing it knew */ }
 }
 /* one move, one note, in the order they happened. our own copy counts until the room has it */
-function tell(act, name, what) {
+function tell(act, name, what, forgetting = false) {
   const note = Q.note(act, name, what), copy = { ...note, id: `mine-${Date.now()}-${mine.length}`, at: new Date().toISOString() };
   if (self?.address && self.name === name) {
     copy.from.address = self.address; copy.keys = self.keys;
@@ -271,12 +308,14 @@ function tell(act, name, what) {
   }
   mine.push(copy);
   owed = copy;
-  sending = sending.then(() => send(copy));
+  const person = copy.keys && !forgetting ? self : null;
+  sending = sending.then(() => send(copy, person));
   look();
 }
-async function send(copy) {
+async function send(copy, person) {
   const { to, from, kind } = copy;
   try {
+    if (person && !await Me.stillHere(person)) return releaseBadge(person);
     const body = copy.keys ? await B.sign(copy.keys, to, from.name, copy.body, Date.now()) : copy.body;
     const j = await ask(Q.API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ to, from, kind, body }), keepalive: true });
     if (j.message?.id) { copy.id = j.message.id; if (copy.keys) badges.set(copy.id, from.address); if (Number.isFinite(Date.parse(j.message.at))) copy.at = j.message.at; }
@@ -301,7 +340,7 @@ function nudge() {
   say($("room-says").textContent);
 }
 $("again").addEventListener("click", () => {
-  if (owed && owedShown) { owedShown = false; const copy = owed; sending = sending.then(() => send(copy)); }
+  if (owed && owedShown) { owedShown = false; const copy = owed, person = self; sending = sending.then(() => send(copy, person)); }
   else { me.moved = Date.now(); keep(); tell(me.done ? "done" : "in", me.name, me.job); }
   nudge();
   $(at === "in" ? "done" : "ask-q").focus({ preventScroll: true });
@@ -392,6 +431,7 @@ function tick() {
 for (const j of [...JOBS, FALLBACK]) {
   const b = Object.assign(document.createElement("button"), { type: "button", textContent: j });
   b.addEventListener("click", () => {
+    if (busy) return;
     job = j;
     if (at === "finished") return sit(me.name);
     if (self) return sit(self.name);
@@ -417,10 +457,17 @@ async function sit(name) {
     if (!self.address) { const p = await Me.start(name); Object.assign(self, { address: p.address, keys: p.keys, seed: p.seed }); }
     const today = Me.dayOf(Date.now());
     if (!self.days.includes(today)) self.days.push(today);
-    self.last = Date.now(); known = [self, ...known.filter((p) => p !== self && (!self.address || p.address !== self.address))];
-    Me.keep(self);
+    self.last = Date.now();
+    const person = self;
+    const saved = await Me.keep(person);
+    if (person !== self || (!saved && !await Me.stillHere(person))) {
+      busy = false;
+      return releaseBadge(person);
+    }
+    known = [self, ...known.filter((p) => p !== self && (!self.address || p.address !== self.address))];
   }
   busy = false;
+  $("badge-change").hidden = true;
   suggestion = "";
   me = { name, job, badge: self?.address || "", done: false, finished: me?.finished ?? [], moved: Date.now() };
   keep();
@@ -462,6 +509,7 @@ $("leave").addEventListener("click", async () => {
   privateSource = self?.seed && self.name === was.name && (!was.badge || self.address === was.badge) ? { person: self, canvas: cv } : null;
   $("private-copy").hidden = !privateSource || !clearPrivate;
   const blob = await new Promise((r) => cv.toBlob(r, "image/png"));
+  if (was.badge && self?.address !== was.badge) return;
   if (picture) URL.revokeObjectURL(picture);
   picture = blob ? URL.createObjectURL(blob) : "";
   $("picture").src = $("save").href = picture || cv.toDataURL("image/png");
@@ -487,10 +535,11 @@ known = await Me.everybody();
 Me.canGoFar().then((yes) => { far = yes; hi(); if (me) posting(); });
 me = kept();
 self = (me ? known.find((p) => p.name === me.name && (!me.badge || p.address === me.badge)) : known[0]) ?? null;
-if (me?.badge && !self) me = null; /* never resume a signed visit as a different badge with the same name */
+if (me?.badge && !self) { me = null; keep(); } /* never resume a signed visit as a different badge with the same name */
 if (me) suggestion = "";
 if (self && via === who(self.name)) via = "";
 go(me ? (me.done ? "finished" : "in") : "ask");
+Me.watchBadges(refreshBadges);
 if (me) lastName = /^desk \d+$/.test(me.name) ? "" : me.name;
 tick();
 read();

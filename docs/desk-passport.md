@@ -14,7 +14,7 @@ Start at [the visitor desk](https://officenoun.xyz/kit/passport/) or go straight
 1. Choose **save a private picture** or **take my badge to another device** after leaving a desk. Use a new passphrase of at least 12 characters.
 2. Save the original private PNG and store the phrase separately. The image and the public ID are visible. The file carries a passphrase-encrypted copy of the badge key. Re-encoding the image or taking a screenshot can remove the data.
 3. Open [bring back a badge](https://officenoun.xyz/kit/passport/#restore), select the file, enter the phrase and check the name and ID. Only **use this badge** writes it to the browser. Local visit history and handles for that ID remain in place. They do not transfer in the encrypted payload.
-4. On shared devices, anyone with access to that browser profile can use its saved badges. **Remove this badge** deletes the local record. It leaves public notes and previously downloaded copies intact.
+4. On shared devices, anyone with access to that browser profile can use its saved badges. **Remove this badge** deletes the local record. Other open office tabs drop the removed badge without posting a departure or choosing someone else. Previously posted notes, invitations already shared and downloaded copies remain. A person with the private PNG and phrase can still restore it.
 
 The normal desk picture is created separately, without the badge key. Existing office passkeys can still be read. New passkey enrollment is disabled. The office cannot recover a lost phrase or a badge after the last copy is removed.
 
@@ -28,4 +28,6 @@ The normal desk picture is created separately, without the badge key. Existing o
 
 Run `npm run build` and `npm test`. With a test board and an intercepted socket, check two isolated browser profiles. The address that signed a visit should match the one recovered from its private picture. Verify that the ordinary PNG has no `town-passport` chunk, that a wrong phrase leaves the other profile unchanged, and that opening a link creates no post. Check a host and guest separately, including a changed job and an expired invitation.
 
-[Desktop view](./town-passport/desktop.png) · [Phone layout](./town-passport/phone.png)
+In a single profile, open two tabs with the same badge. Remove it on the visitor page while the office shows a suggested job. Taking the job should ask for a name and send no note. Repeat with two badges that share a display name, with an active visit and with a private download ready. Verify the other badge stays usable, the stale visit clears, and the download link is revoked. Repeat with tab notifications blocked to exercise the storage checks on use.
+
+[Desktop view](./town-passport/desktop.png) · [Phone layout](./town-passport/phone.png) · [Badge removed in another tab](./town-passport/badge-removed.png)
