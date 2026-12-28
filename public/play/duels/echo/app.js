@@ -7,6 +7,7 @@ import {
   playScore,
   playWhiff,
 } from '../audio.js';
+import { bindPad, duelKey } from '../controls.js';
 import { drawNounOn, nounCanvas, renderPips } from '../nouns.js';
 import {
   MAX_PHRASE,
@@ -275,13 +276,7 @@ function resetMatch(overrides = {}) {
 }
 
 function bindPads(list, player) {
-  list.forEach((btn, idx) => {
-    btn.addEventListener('pointerdown', (e) => {
-      e.preventDefault();
-      if (btn.disabled) return;
-      handleTap(player, idx);
-    });
-  });
+  list.forEach((btn, idx) => bindPad(btn, () => handleTap(player, idx)));
 }
 
 bindPads(p1Pads, 1);
@@ -338,8 +333,7 @@ const P1_KEYS = ['a', 's', 'd', 'f'];
 const P2_KEYS = ['j', 'k', 'l', ';'];
 
 window.addEventListener('keydown', (e) => {
-  if (e.repeat) return;
-  const k = e.key.toLowerCase();
+  const k = duelKey(e);
   const i1 = P1_KEYS.indexOf(k);
   if (i1 !== -1) {
     e.preventDefault();
