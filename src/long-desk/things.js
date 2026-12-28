@@ -241,7 +241,7 @@ THINGS.push({
     tone(a, { f: 150, to: 46, at: wait / 1000, dur: 0.16, gain: 0.7 });
     noise(a, { from: 900, q: 0.7, type: "lowpass", at: wait / 1000, dur: 0.05, gain: 0.5 });
     const land = () => {
-      stage.stamps.add({ by: hit.key, n, k, ink, x: hit.x, y: hit.y, turn: hit.hue - 180, day: dayOf() });
+      stage.stamps.add({ by: hit.key, shared: hit.shared, n, k, ink, x: hit.x, y: hit.y, turn: hit.hue - 180, day: dayOf() });
       if (stage.stamps.on && !stage.calm) stage.thud();
     };
     if (wait) stage.later(wait, land); else land();

@@ -330,6 +330,19 @@ test("presence: long desk passes bounded actions on the same connection and canc
   assert.equal(w.socks.length, 1);
 });
 
+test("presence: a background tab does not check in before it is seen", async () => {
+  const P = await loadPresence(), w = fakeWindow("officenoun.xyz");
+  w.document.hidden = true;
+  const pending = P.connect({}, w);
+  await w.run(90000);
+  assert.equal(w.socks.length, 0);
+  w.document.hidden = false;
+  w.visHandler();
+  assert.equal(w.socks.length, 1);
+  w.socks[0].onopen();
+  (await pending).close();
+});
+
 test("presence: switching to solo before the socket opens cancels even a pending retry", async () => {
   const P = await loadPresence(), w = fakeWindow("officenoun.xyz"), ac = new AbortController();
   const pending = P.connect({ abort: ac.signal }, w);

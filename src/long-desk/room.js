@@ -12,6 +12,7 @@ class OfficeRoom {
     this.waves = new Set();
     this.sent = [];
     this.handoffs = new Map();
+    this.first = true;
     on.people(this.whoIsIn([]), true);
     if (!shared) { on.status("solo"); return; }
 
@@ -53,7 +54,7 @@ class OfficeRoom {
   signal(event, more = {}, spare = 0) {
     const now = Date.now();
     this.sent = this.sent.filter((t) => now - t < LIMIT.within);
-    if (this.sent.length >= LIMIT.all - spare || !this.api?.signal(event, more)) return false;
+    if (this.first || this.sent.length >= LIMIT.all - spare || !this.api?.signal(event, more)) return false;
     this.sent.push(now);
     return true;
   }
@@ -67,7 +68,8 @@ class OfficeRoom {
   }
   // A later arrival sees a few recent impressions. Cancel queued sends on undo or exit.
   handOver(prints) {
-    prints.forEach((p, i) => {
+    // A mark made offline or restored from storage must never become a shared one.
+    prints.filter((p) => p.by === "me" && p.shared).forEach((p, i) => {
       clearTimeout(this.handoffs.get(p.n));
       this.handoffs.set(p.n, setTimeout(() => {
         this.handoffs.delete(p.n);
@@ -106,7 +108,7 @@ class OfficeRoom {
   /* everything here came from somebody else's browser, so nothing's taken as given */
   heard(s) {
     if (typeof s.sid !== "string" || !Number.isInteger(s.fromNoun) || s.fromNoun < 1 || s.fromNoun > 1199 || !/^[a-zA-Z0-9_-]{1,8}$/.test(s.sid || "") || s.event.length > 48) return;
-    const [kind, what = "", ...rest] = s.event.split(":"), from = s.fromNoun, key = s.sid;
+    const [kind, what = "", ...rest] = s.event.split(":"), from = s.fromNoun, key = "guest:" + s.sid;
     const coord = (v) => Number.isFinite(v) ? clamp(v, 0, 1e4) / 1e4 : 0;
     const x = coord(s.x), y = coord(s.y), hue = Number.isFinite(s.hue) ? clamp(Math.floor(s.hue), 0, 359) : 0;
     const print = (fields) => {

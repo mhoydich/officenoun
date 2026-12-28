@@ -320,7 +320,7 @@
         if (s && !over) emit("offline");
         w.clearInterval(beat);
         if (s) {
-          try { s.close(); } catch (e) { /* already closed */ }
+          try { s.close(1000, "bye"); } catch (e) { /* already closed */ }
         }
       }
 
@@ -711,7 +711,11 @@
       }
     }
 
-    connect({ nounId: myNounId, state: render }, w).then(function (connected) {
+    connect({
+      nounId: myNounId,
+      state: render,
+      offline: function () { dock.hidden = true; }
+    }, w).then(function (connected) {
       if (!connected) {
         if (dock.parentNode) dock.parentNode.removeChild(dock);
         return;

@@ -140,20 +140,36 @@ test("untrusted signals are bounded, only tray designs enter a room", () => {
   assert.equal(events.length, 0);
   input("wall:" + TRAY[1] + ":1:123", { x: -3, y: 12345, hue: 183 });
   assert.equal(events.length, 1);
-  assert.deepEqual(JSON.parse(JSON.stringify(events[0][1])), { by: "guest111", k: TRAY[1], ink: 1, n: 123, x: 0, y: 1, turn: 3 });
+  assert.deepEqual(JSON.parse(JSON.stringify(events[0][1])), { by: "guest:guest111", k: TRAY[1], ink: 1, n: 123, x: 0, y: 1, turn: 3 });
 });
 test("presses leave room for undo, undo cancels a pending handoff", () => {
   const { room } = fixture(), sent = [];
+  room.first = false;
   room.api = { signal(event) { sent.push(event); return true; } };
   for (let i = 0; i < 80; i++) room.signal("wall:1:2:3", {}, 10);
   assert.equal(sent.length, 12);
-  room.handOver([{ n: 19 }]);
+  room.handOver([{ by: "me", shared: true, n: 19 }]);
   assert.ok(room.handoffs.has(19));
   assert.ok(room.unstamp(19));
   assert.ok(!room.handoffs.has(19));
   assert.equal(sent.at(-1), "unstamp:19");
   for (let i = 0; i < 40; i++) room.signal("fx:bell");
   assert.equal(sent.length, 22);
+});
+
+test("stamps stay local before joining and only deliberately shared prints reach a later arrival", () => {
+  const { room, events } = fixture();
+  room.api = { signal() { return true; } };
+  const mark = { id: "stamp", x: .45, y: .67, hue: 170, more: [TRAY[0], 1, 6] };
+  assert.equal(room.press(mark), false);
+  room.read('{"sessions":[]}');
+  assert.equal(room.press(mark), true);
+  room.handOver([{ by: "kept", n: 2 }, { by: "me", shared: false, n: 3 }, { by: "me", shared: true, n: 6 }]);
+  assert.deepEqual([...room.handoffs.keys()], [6]);
+  room.offline();
+  assert.equal(room.press(mark), false);
+  room.heard({ event: "wall:" + TRAY[0] + ":0:3", sid: "me", fromNoun: 8 });
+  assert.equal(events.at(-1)[1].by, "guest:me", "a sender prefix cannot impersonate local ink on the visitor card");
 });
 
 test("solo mode seats only this visitor and never connects", () => {
@@ -171,7 +187,8 @@ test("disconnect clears seats and reconnect starts with a quiet first snapshot",
   const { room, events } = fixture();
   const raw = JSON.stringify({ sessions: [{ nounId: 55, joinedAt: "b" }], signals: [] });
   room.read(raw);
-  room.handOver([{ n: 7 }]);
+  room.handOver([{ by: "me", shared: true, n: 7 }]);
+  assert.equal(room.handoffs.size, 1);
   room.offline();
   assert.equal(room.handoffs.size, 0);
   assert.equal(events.at(-2)[1].length, 1);

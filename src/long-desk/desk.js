@@ -483,7 +483,7 @@ class LongDesk {
     }
     this.presses.push(now);
     const hit = { key: "me", id: thing.id, nounId: this.me.nounId, x: Math.random(), y: Math.random(), hue: Math.floor(Math.random() * 360), mine: true, ...held };
-    this.room.press(hit);
+    hit.shared = this.room.press(hit);
     this.play(hit);
     if (!this.others) this.answer(thing.id);
     return true;
@@ -569,6 +569,7 @@ class LongDesk {
       return;
     }
     if (s.kind === "bot") { this.say("that one's a bot. it's got work to do."); return; }
+    if (s.nounId === this.me.nounId) { this.tell("same noun. tap yours to change it, then wave", 4000, true); return; }
     if (Date.now() - (this.wavedAt || 0) < 2600 || !this.room.wave(s.nounId)) return;
     this.wavedAt = Date.now();
     this.me.noun.look("right");
