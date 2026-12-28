@@ -64,11 +64,44 @@ test("a link brings the same horse back, and a bad one doesn't get in", () => {
   const { B } = page("#n=out+of+milk&c=slime&r=24&b=me"); assert.deepEqual([B.you.name, B.COATS[B.you.coat][0], B.RIDERS[B.you.rider], B.you.by], ["out of milk", "slime", "a flamingo", "me"]); assert.equal(page("#n=scam.com&c=slime&r=2").B.you.name, "");
 });
 test("the next race and its empty stalls come from the race list, not from anybody's memory", async () => {
-  const { els, w } = page(); await w.TRACK.ready.catch(() => {}); await new Promise((ok) => setImmediate(ok)); const next = w.GUEST_RACES[2893], free = next.runs.filter((h) => !w.HORSES[h].guest).length; assert.equal(els.when.textContent, "Next race: Sunday, January 3, 3:02 pm"); assert.match(els.left.textContent, new RegExp(`^${["None", "One", "Two", "Three", "Four", "Five", "Six", "Seven"][free] ?? "The first"}`)); assert.equal(els.guests.kids.length, w.HORSES.filter((h) => h.guest).length);
+  const { els, w } = page();
+  await w.TRACK.ready.catch(() => {});
+  await new Promise((ok) => setImmediate(ok));
+  const next = w.GUEST_RACES[2893], free = next.runs.filter((h) => !w.HORSES[h].guest).length;
+  assert.equal(els.when.textContent, "The parade starts Sunday, January 3 at 3:00 pm Pacific");
+  assert.match(els.left.textContent, /off just before 3:02 pm/);
+  const count = ["None", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight"];
+  assert.ok(els.left.textContent.includes(free ? count[free] + " of the eight stalls" : "All eight stalls are taken."));
+  assert.equal(els.deadline.hidden, !free);
+  assert.equal(els.guests.kids.length, w.HORSES.filter((h) => h.guest).length);
   for (const { id, stall } of w.TICKETS.current(Date.UTC(2026, 11, 28, 20)).guests) {
     const row = els.guests.kids.find((li) => li.kids[1].textContent === w.HORSES[id].name);
     assert.equal(row.kids[3].href, "/track/ticket/#2893-" + id, "stall " + stall);
   }
+});
+test("the entry desk links to the ticket, the live race, then the book", () => {
+  const { start, end } = page().w.TICKETS.races.at(-1);
+  for (const [time, url, label] of [
+    [start - 1, "/track/ticket/", "Pick a horse to watch"],
+    [start, "/track/", "Go to the track"],
+    [end - 1, "/track/", "Go to the track"],
+    [end, "/track/book/guests/", "See the guest book"]
+  ]) {
+    const { els } = page("", time);
+    assert.equal(els.watch.href, url);
+    assert.equal(els.watch.textContent, label);
+    assert.equal(els.deadline.hidden, true);
+  }
+});
+test("the desk only invites entries for an open field before noon", () => {
+  const { cutoff } = page().w.TICKETS.read("#877-12", 0).race;
+  const before = page("", cutoff - 1).els, after = page("", cutoff).els;
+  assert.match(before.left.textContent, /Five of the eight stalls are still free/);
+  assert.equal(before.deadline.hidden, false);
+  assert.equal(after.deadline.hidden, true);
+  assert.match(after.left.textContent, /The field is set/);
+  assert.doesNotMatch(html, /3:02 pm/);
+  assert.match(html, /id="deadline" hidden/);
 });
 test("race now is separate from the desk and follows the exact horse on the plate",async ()=>{
   const {els,B,sent}=page("#n=nearly+friday&c=midnight&r=4&b=kristen");
