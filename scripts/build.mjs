@@ -591,12 +591,12 @@ await buildDiscovery(distDir, config.siteUrl, JSON.parse(await readFile(path.joi
 // Some pages promise that nothing's sent or that nobody's counting, some are for sitting quietly, some get printed,
 // and some have something standing where the dock would go. A new page like that belongs on this list;
 // one that makes the promise in its own words is left alone by itself.
-const UNSEEN = new Set(["arcade/air-mail", "arcade/pencil-putt", "arcade/night-garden", "kit/passport", "open", "agree", "badge", "block", "build", "chess", "countersign", "doors", "ducks", "fire", "floor-three", "grievances", "hum", "interns", "just-now", "leaving", "links", "live/five-doors", "live/new", "live/walls", "lot", "network", "paper", "paper-chain", "paper-noun", "pets", "photo", "by", "piece", "printer", "privacy",
+const UNSEEN = new Set(["arcade/air-mail", "arcade/pencil-putt", "arcade/night-garden", "films", "kit/passport", "open", "agree", "badge", "block", "build", "chess", "countersign", "doors", "ducks", "fire", "floor-three", "grievances", "hum", "interns", "just-now", "leaving", "links", "live/five-doors", "live/new", "live/walls", "lot", "network", "paper", "paper-chain", "paper-noun", "pets", "photo", "by", "piece", "printer", "privacy",
   "settle", "shelf", "sit", "straight-line", "stretch", "strike", "thanks", "track/3d", "track/book", "track/bulletin", "track/horse", "track/ticket", "tree", "tv", "twelve", "two", "useful", "walk", "window", "wire/paid", "wire/media-kit", "wire/case-study"]);
 const PROMISE = /nobody.{0,3}s counting|no tracking|nothing(?:.{0,3}s| is) (?:sent|kept|stored)|nothing leaves|not? track you/i;
 const unseen = (file) => { const parts = path.relative(distDir, path.dirname(file)).split(path.sep); return parts.some((_, i) => UNSEEN.has(parts.slice(0, i + 1).join("/"))); };
 // Pages with a strict script-src 'self' CSP in public/_headers stay off the external counter too.
-const VISITS_SKIP = new Set(["shelf", "kit/passport", "open", "pocket", "greenhouse", "day", "clubs", "countersign", "wire/paid", "wire/media-kit", "wire/case-study"]);
+const VISITS_SKIP = new Set(["films", "shelf", "kit/passport", "open", "pocket", "greenhouse", "day", "clubs", "countersign", "wire/paid", "wire/media-kit", "wire/case-study"]);
 const visitsSkipped = (file) => { const parts = path.relative(distDir, path.dirname(file)).split(path.sep); return parts.some((_, i) => VISITS_SKIP.has(parts.slice(0, i + 1).join("/"))); };
 const PRESENCE_SNIPPET =
   '\n    <link rel="stylesheet" href="/presence/office-presence.css">\n    <script src="/presence/office-presence.js" defer></script>\n';
