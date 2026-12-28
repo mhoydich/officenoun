@@ -43,7 +43,17 @@ footer{max-width:760px;margin:0 auto;padding:40px 18px 48px;color:#a9a3c4;font-s
 @media(min-width:1100px){.text{margin-left:0}footer{margin-left:calc(50% - 550px)}}
 .list{padding:18px 18px 0}
 .list .owl{max-width:640px}
-.find{margin-top:24px}
+.try{margin-top:28px;max-width:640px}
+.toys{display:flex;gap:14px;list-style:none;margin:14px -18px 0;padding:0 18px 6px;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding:0 18px;scrollbar-width:none}
+.toys::-webkit-scrollbar{display:none}
+.toys li{flex:0 0 140px;scroll-snap-align:start}
+.toys a{display:block;text-decoration:none;line-height:1.25}
+.toys img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:contain;background:#0c0d1a;margin-bottom:8px}
+.toys b{display:block;font-size:18px;font-weight:700}
+.toys span{display:block;margin-top:2px;color:#b3adcf;font-size:15px;overflow-wrap:anywhere}
+.toys a:hover b{color:#ffbe3c}
+@media(min-width:900px){.toys{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:22px 18px;margin:16px 0 0;padding:0;overflow:visible}}
+.find{margin-top:28px}
 .find label{display:block;margin-bottom:6px}
 input{width:min(100%,380px);min-height:48px;padding:8px 14px;border:2px solid #fff0d6;border-radius:10px;background:#0c0d1a;color:#fff0d6;font:500 18px Jost,system-ui,sans-serif}
 #folk{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:26px 18px;list-style:none;margin:28px 0 0;padding:0}
