@@ -7,7 +7,9 @@
 Every six-second piece of the show has a number that comes from the clock, so this asks for them one
 by one instead of following the playlist. It keeps about a minute in hand. If it ever runs out, the
 line doesn't go quiet: the last minute goes round again, with its times moved on, until there's
-something new. If the other end hangs up, or stops listening, it says so and stops, unless REDIAL says
+something new. If stalls, redials, or a slow line ever leave it more than three minutes behind the
+clock, it skips ahead to the live edge instead of walking into the server's 20-minute window cutoff.
+If the other end hangs up, or stops listening, it says so and stops, unless REDIAL says
 how many times an hour it may dial again. Then it dials the same number straight away, the way any
 streaming program does, and gives up after three minutes of nobody answering.
 """
@@ -16,6 +18,7 @@ import collections, os, queue, re, signal, subprocess, sys, threading, time, url
 START, SEG, IN_HAND = 1797940800, 6, 11
 URL = os.environ.get("SHOW", "https://live.officenoun.pages.dev/live/floor/%d.ts")
 DEAF = 30  # a piece takes six seconds to hand over. if it takes this long, nobody's taking it
+BEHIND = 30  # pieces (three minutes) behind the clock: skip ahead instead of walking into the server's 20-minute 404 wall
 REDIAL = int(os.environ.get("REDIAL") or 0)  # times an hour. nought is never
 WAITS, ANSWERED = [1, 2, 4, 8, 15, 30, 30, 30, 30, 30], 20  # seconds between tries, and how long a line has to last to count as answered
 pieces, stop = queue.Queue(maxsize=IN_HAND - 1), threading.Event()
@@ -64,19 +67,37 @@ def fetch(n, until):
         time.sleep(1)
 
 
+def ahead(n, now, held=0):
+    """if the relay has fallen too far behind the clock, the newer piece to skip to (or n if it's still close enough)"""
+    live = int((now - START) // SEG)
+    if live - n <= BEHIND:
+        return n
+    return live - max(1, IN_HAND - max(0, min(held, IN_HAND - 1)))
+
+
 def fill():
     n = int((time.time() - START) // SEG) - IN_HAND
     while not stop.is_set():
+        now = time.time()
+        jumped = ahead(n, now, pieces.qsize())
+        if jumped > n:
+            say("fell", int((now - START) // SEG - n) * SEG, "seconds behind - jumping from piece", n, "to", jumped)
+            n = jumped
         air = START + (n + 1) * SEG  # when it can be asked for
         time.sleep(max(0, air + 0.5 - time.time()))
         b = fetch(n, air + SEG * (IN_HAND - 1))
+        dropped = False
         while b and not stop.is_set():
+            if ahead(n, time.time(), pieces.qsize()) > n:
+                dropped = True
+                break
             try:
                 pieces.put((n, b), timeout=1)
                 break
             except queue.Full:
                 pass
-        n += 1
+        if not dropped:
+            n += 1
 
 
 class Clock:
@@ -208,7 +229,8 @@ def main():
                 tries = 0
             if taken:
                 if time.time() - told > 600:
-                    say("up", int(call.lasted() // 60), "minutes, piece", n, "and", pieces.qsize(), "in hand. slowest piece %.1f s." % slowest[0], round_again, "went round again")
+                    lag = max(0, int(time.time() - (START + n * SEG))) if n else 0
+                    say("up", int(call.lasted() // 60), "minutes, piece", n, "(%d s behind)" % lag, "and", pieces.qsize(), "in hand. slowest piece %.1f s." % slowest[0], round_again, "went round again")
                     told, slowest[0] = time.time(), 0.0
                 continue
             why, lasted = call.end(), call.lasted()
