@@ -86,21 +86,23 @@ export function holds(data) { const b = bytes(data); return b.length < 72 ? null
 /* a pump.fun pool can count money that isn't in it when it works out a price. since july 21, 2026, about 17.6 SOL ($2,516 in a pool of dollars) goes on
    buying nearly every coin back in the first five minutes of its own pool, and the pool counts it from then on as if it had never been spent. it's a signed
    number in the pool's own account, and pump.fun writes about it as "virtual_quote_reserves". this gives that number, the coin, what it's paid with, and the
-   account that has the real money. null for any other kind of pool */
+   account that has the real money. wait is the fees that sit in there until somebody collects them (protocol_fees and creator_fees): they're nobody's to
+   sell into, and the signed number already has them taken off. null for any other kind of pool */
 export function paintOn(owner, data) {
   const b = bytes(data); if (owner !== 'pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA' || b.length < 203) return null;
-  const v = new DataView(b.buffer), key = (at) => base58(b.subarray(at, at + 32)); return { coin: key(43), mint: key(75), key: key(171), n: b.length < 261 ? 0 : Number((v.getBigInt64(253, true) << 64n) + v.getBigUint64(245, true)) }; /* an older, shorter account never had the number */
+  const v = new DataView(b.buffer), key = (at) => base58(b.subarray(at, at + 32)); return { coin: key(43), mint: key(75), key: key(171), n: b.length < 261 ? 0 : Number((v.getBigInt64(253, true) << 64n) + v.getBigUint64(245, true)), wait: b.length < 287 ? 0 : Number(v.getBigUint64(271, true) + v.getBigUint64(279, true)) }; /* an older, shorter account never had them */
 }
 /* the three amounts, the way you'd say them. null when it's none, or less than half a percent, or some other coin's what it's paid with */
 export function painted(p, there) {
-  const sol = p?.mint === SOL; if (!(p?.n > 0) || !(there >= 0) || !(sol || CASH.has(p.mint))) return null; const share = p.n / (p.n + there); if (share < 0.005) return null;
-  const one = (n) => (sol ? (n >= 99.95 ? count(n) : n.toFixed(1).replace(/\.0$/, '')) + ' SOL' : money(n)), by = sol ? 1e9 : 1e6; return { share, all: one((p.n + there) / by), there: one(there / by), gone: one(p.n / by) };
+  const sol = p?.mint === SOL, wait = p?.wait || 0, gone = (p?.n ?? NaN) + wait, real = there - wait; if (!(gone > 0) || !(real >= 0) || !(sol || CASH.has(p.mint))) return null; const share = gone / (gone + real); if (share < 0.005) return null;
+  const one = (n) => (sol ? (n >= 99.95 ? count(n) : n.toFixed(1).replace(/\.0$/, '')) + ' SOL' : money(n)), by = sol ? 1e9 : 1e6; return { share, all: one((gone + real) / by), there: one(real / by), gone: one(gone / by) };
 }
 /* what a pool's price is worked out from: what's in the vault plus that signed number, whichever way it goes. FairVenue on thecolony.ai asked for it: fees that
-   are waiting to be collected sit in the vault with a minus next to them, so the two add up to the same before and after somebody collects them */
+   are waiting to be collected sit in the vault with a minus next to them, so the two add up to the same before and after somebody collects them. the same number
+   can hold a plus and a minus at once, and come out at nothing, so both go next to it: the money that's counted and isn't there, and the fees */
 export function pricedFrom(p, there) {
   const by = p?.mint === SOL ? 1e9 : p && CASH.has(p.mint) ? 1e6 : 0; if (!by || !(there >= 0) || !Number.isFinite(p.n)) return null;
-  return { counted_in: by === 1e9 ? 'SOL' : 'dollars', in_the_vault: there / by, adjustment: p.n / by, price_uses: (there + p.n) / by };
+  const wait = p.wait || 0; return { counted_in: by === 1e9 ? 'SOL' : 'dollars', in_the_vault: there / by, adjustment: p.n / by, price_uses: (there + p.n) / by, not_there: (p.n + wait) / by, fees_waiting: wait / by };
 }
 /* the money in one coin's pools, once all of that's been read: two accounts for a pool, or one amount for a curve. null if there's one in
    there we couldn't read, or one that's paid into with some other coin, or nothing at all */
