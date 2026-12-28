@@ -10,6 +10,7 @@
     "arcade/night-garden/": { "title": "Night Garden, a daily flower connection puzzle · Office Noun" },
     "block/": { "title": "New on the block: everything launching across all 25 sites · Office Noun", "description": "Everything we're opening across all 25 places, chained block by block on a 1917 map of El Segundo, with sister site links next door." },
     "bots/build/": { "title": "Build a Noun, one trait at a time, with three strangers · Office Noun" },
+    "countersign/": { "title": "Countersign: multi-party agreements, proof of result and Tezos escrow · Office Noun", "description": "Draft multi-party agreements, balance consideration, check CSV and JSON deliverables locally, sign with Tezos Ed25519 keys, and export SmartPy escrow contracts." },
     "desk-bells/": { "title": "Desk Bells, a free memory game for your phone · Office Noun" },
     "desks/": { "title": "A billion desks. Pick one, sit down, leave the lamp on · Office Noun" },
     "drum-line/": { "title": "Drum Line, a free 75-second rhythm game · Office Noun" },

@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="theme-color" content="#ede7d9">
+    <meta name="description" content="Draft multi-party agreements, balance consideration, verify CSV and JSON deliverables locally, sign with Tezos Ed25519 keys, and export SmartPy escrow contracts. Nothing leaves your browser.">
+    <title>Countersign · Office Noun Deal Desk</title>
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Countersign · Office Noun Deal Desk">
+    <meta property="og:description" content="Multi-party agreements, exchange of consideration, SHA-256 and CSV/JSON confirmation gates, and Tezos SmartPy escrow blueprints. Runs offline in your browser.">
+    <meta property="og:url" content="https://officenoun.xyz/countersign/">
+    <meta property="og:image" content="https://officenoun.xyz/card.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:image" content="https://officenoun.xyz/card.png">
+    <link rel="icon" href="../noun.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="countersign.css">
+  </head>
+  <body>
+    <div id="app">
+      <noscript>
+        <main class="shell">
+          <section class="sheet">
+            <h1>Countersign · Office Noun</h1>
+            <p>Countersign signs multi-party agreements and checks deliverables locally in your browser with Tezos Ed25519 keys. Enable JavaScript to use the desk. Nothing is sent over the network.</p>
+            <p><a href="../">Back to Office Noun</a></p>
+          </section>
+        </main>
+      </noscript>
+    </div>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <input id="global-import-input" type="file" accept=".json,.html" class="sr-only" aria-label="Import Countersign deal file">
+
+    <script src="../office-traits.js"></script>
+    <script type="module" src="app.mjs"></script>
+  </body>
+</html>
