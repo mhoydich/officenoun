@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { check, due, main, messageOf, post } from "../scripts/discord-posts.mjs";
+import { check, due, main, messageOf, online, post } from "../scripts/discord-posts.mjs";
 
 const now = Date.parse("2026-12-24T20:00:00Z");
 const idAt = (ms) => String(BigInt(ms - 1420070400000) << 22n);
@@ -85,6 +85,30 @@ test("it sends once, and the log has nobody's words", async () => {
   assert.ok(!first.lines.join().includes("secretwords"));
   await run(data, first.discord);
   assert.equal(first.sent.length, 2);
+});
+
+test("a picture that isn't on the site yet is waited for, and one that got lost is put back", async () => {
+  const pic = "https://officenoun.xyz/punched/tea.jpg", shows = [], up = new Set(), lines = [], waits = [];
+  const api = async (method, route, body) => {
+    if (route === "/users/@me") return { id: "bot" };
+    if (route === "/users/@me/guilds") return [{ id: "g", name: "office noun" }];
+    if (route === "/guilds/g/channels") return [{ id: "1", type: 0, name: "front-desk" }];
+    // discord looks once. if it isn't there, there's no size
+    const looked = (b) => ({ ...b, embeds: b.embeds.map((e) => ({ ...e, ...(e.image ? { image: { url: e.image.url, ...(up.has(e.image.url) ? { width: 800, height: 1000 } : { width: 0, height: 0 }) } } : {}) })) });
+    if (method === "POST") { shows.push({ id: idAt(now - 60e3), author: { id: "bot" }, ...looked(body) }); return shows.at(-1); }
+    if (method === "PATCH") { Object.assign(shows.find((m) => route.endsWith(m.id)), looked(body)); lines.push("patched"); return {}; }
+    return route.endsWith("?limit=100") ? [...shows] : {};
+  };
+  const go = (there, sleep = async (ms) => { waits.push(ms); }) => post({ data: file(answer(3600e3, { picture: pic })), api, now, log: (l) => lines.push(l), sleep, there });
+  // nothing goes up while the picture's missing, and it doesn't wait all day
+  await go(async () => false); assert.equal(shows.length, 0); assert.equal(waits.length, 20); assert.ok(lines.includes("note: an answer in front-desk is waiting for its picture."));
+  // it turns up while we're waiting
+  let asks = 0; await go(async (u) => { asks += 1; if (asks === 3) up.add(u); return up.has(u); }); assert.equal(shows.length, 1); assert.equal(asks, 3); assert.equal(shows[0].embeds[0].image.width, 800);
+  // one that went up without its picture gets it back, once
+  shows[0].embeds[0].image = { url: pic, width: 0, height: 0 }; await go(async () => true); assert.equal(shows[0].embeds[0].image.width, 800); assert.ok(lines.includes("found a lost picture in front-desk"));
+  const n = lines.filter((l) => l === "patched").length; await go(async () => true); assert.equal(lines.filter((l) => l === "patched").length, n); assert.equal(shows.length, 1);
+  assert.ok(!lines.join().includes("secretwords"));
+  assert.equal(await online(pic, { fetcher: async () => new Response(null, { status: 404 }) }), false); assert.equal(await online(pic, { fetcher: async () => new Response(null, { status: 200 }) }), true); assert.equal(await online(pic, { fetcher: async () => { throw new Error("no"); } }), false);
 });
 
 test("mentions, plain answers, buttons", () => {
