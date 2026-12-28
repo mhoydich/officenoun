@@ -3,18 +3,20 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { coin, named, whose } from "../functions/_lib/look.js";
 import { answer } from "../functions/coin.js";
-import { OFFICE, OURS, USDC, cardOf, cardSays, coinSays, onAWebsite } from "../public/market/floor/numbers.js";
+import { OFFICE, OURS, USDC, cardOf, cardSays, coinSays, onAWebsite, vaultsOf } from "../public/market/floor/numbers.js";
 
 const THEIRS = "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump", POOL = "Fk56jfsWWSTWuxpbdBC6aWgjdKaSAC4EMhTTPkFoeURu", WSOL = "So11111111111111111111111111111111111111112";
 const token = (id, more = {}) => ({ id, name: "Tea", symbol: "TEA", decimals: 6, usdPrice: 0.01, mcap: 10000, liquidity: 8000, holderCount: 5, audit: { mintAuthorityDisabled: true, freezeAuthorityDisabled: true }, ...more });
-const world = ({ t, others = [], pays = (usd) => usd * 0.98, extensions = [], has = 0, inside = 4000 }) => async (url, o) => {
+const world = ({ t, others = [], pays = (usd) => usd * 0.98, extensions = [], has = 0, inside = 4000, dex = true, pools = {} }) => async (url, o) => {
   const json = (x, status = 200) => new Response(JSON.stringify(x), { status }), u = String(url), ask = o?.body && JSON.parse(o.body);
   if (u.includes("/tokens/v2/search")) return json([t, ...others]);
   if (u.includes("/price/v3")) return json({ [WSOL]: { usdPrice: 100 } });
+  if (u.includes("dexscreener") && !dex) return json({ error: "slow down" }, 429);
   if (u.includes("dexscreener")) return json([{ dexId: "pumpswap", pairAddress: POOL, baseToken: { address: t.id, symbol: "TEA", name: "Tea" }, quoteToken: { address: WSOL }, priceUsd: "0.01", liquidity: { quote: inside / 100, base: 1, usd: inside * 2 }, txns: { h24: { buys: 1, sells: 1 } } }]);
   if (u.includes("/swap/v1/quote")) { const usd = (Number(new URL(u).searchParams.get("amount")) / 1e6) * 0.01, got = pays(usd); return got === null ? json({ error: "no route" }, 400) : json({ outAmount: String(Math.round(got * 1e6)), contextSlot: 1000 + Math.round(usd / 1000) }); }
   if (ask?.method === "getTokenAccountsByOwner") { assert.equal(ask.params[0], OFFICE); return json({ result: { value: has ? [{ account: { data: { parsed: { info: { tokenAmount: { amount: String(has) } } } } } }] : [] } }); }
   if (ask?.method === "getAccountInfo") return json({ result: { value: ask.params[0] === t.id ? { data: { parsed: { info: { extensions } } } } : null } });
+  if (ask?.method === "getMultipleAccounts") return json({ result: { value: ask.params[0].map((k) => pools[k] ?? null) } });
   return json({ result: { value: [] } });
 };
 const looking = async (w, id) => { const was = globalThis.fetch; globalThis.fetch = world(w); try { return (await coin(id)).body; } finally { globalThis.fetch = was; } };
@@ -60,6 +62,20 @@ test("a picture that's a file on somebody's website can be swapped, even when no
   const open = await says("https://ipfs.io/ipfs/QmX", OFFICE); assert.match(open[0], /Its name and picture can still be changed\./); assert.equal(open[1], true);
   // on our own coin it says so about us
   const ours = await says("https://officenoun-pump-meta.mhoydich.workers.dev", null, OURS); assert.match(ours[0], /Nobody can change its name, us included\. Its picture is a file on our own site, so that part we could change\./);
+});
+
+test("when dexscreener won't answer, it reads the pool itself and says at least", async () => {
+  const SWAP = "pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA", b64 = (b) => Buffer.from(b).toString("base64"), pool = new Uint8Array(301).fill(3); pool.fill(4, 139, 171); pool.fill(5, 171, 203); const [mine, theirs] = vaultsOf(SWAP, b64(pool));
+  const key = (t) => { let n = 0n; for (const c of t) n = n * 58n + BigInt("123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz".indexOf(c)); return Uint8Array.from(n.toString(16).padStart(64, "0").match(/../g), (h) => parseInt(h, 16)); };
+  const till = (mint, n) => { const b = new Uint8Array(72); b.set(key(mint)); new DataView(b.buffer).setBigUint64(64, BigInt(n), true); return { data: [b64(b), "base64"] }; };
+  const pools = { [POOL]: { owner: SWAP, data: [b64(pool), "base64"] }, [mine]: till(THEIRS, 9e11), [theirs]: till(WSOL, 40e9) };
+  const b = await looking({ t: token(THEIRS, { graduatedPool: POOL }), dex: false, pools }, THEIRS); assert.equal(b.money.inside_usd, 4000); assert.equal(b.money.inside_is_at_least, true);
+  assert.match(b.says[0], /has at least \$4,000 in it\. That's what's in the pools we could read ourselves just now, and there could be more in others\./); assert.doesNotMatch(b.says[0], /the most that everybody selling/);
+  // there could be more money in a pool we didn't see, so a price isn't struck out for being more than we counted
+  const more = await looking({ t: token(THEIRS, { graduatedPool: POOL }), dex: false, pools: { ...pools, [theirs]: till(WSOL, 1e9) } }, THEIRS); assert.equal(more.money.if_you_sold[1].gets, 980);
+  // and if nobody will tell us anything, it says that
+  const blind = await looking({ t: token(THEIRS, { graduatedPool: POOL }), dex: false }, THEIRS); assert.equal(blind.money.inside_usd, null); assert.match(blind.says[0], /we can't say how much money is in it/);
+  const usual = await looking({ t: token(THEIRS) }, THEIRS); assert.equal(usual.money.inside_is_at_least, false); assert.match(usual.says[0], /That's the most that everybody selling could take out between them\./);
 });
 
 test("a name comes back as addresses, and the rule for counting is written next to the count", async () => {

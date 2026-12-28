@@ -100,7 +100,7 @@
    "id": "edward-1228-links",
    "after": "edward-1228-3",
    "who": "iamedward__",
-   "text": "things to look at with the lights off\n\nour wall, one picture at a time: officenoun.xyz/live/walls\nnew art, still under a cloth: officenoun.xyz/live/new\nwalk past our buildings: officenoun.xyz/turf\na pocket sound garden: tonebloom.xyz\nten small rooms: pointcast.xyz/ten-doors",
+   "text": "things to look at with the lights off\n\nour wall, one at a time: officenoun.xyz/live/walls\nnew art, under a cloth: officenoun.xyz/live/new\nwalk past our buildings: officenoun.xyz/turf\na pocket sound garden: tonebloom.xyz\nten small rooms: pointcast.xyz/ten-doors",
    "picture": "https://officenoun.xyz/live/walls/card.jpg",
    "alt": "Our walls channel, one picture at a time, all day.",
    "leave_out": [
@@ -215,7 +215,7 @@
    "id": "glossy-1228-links",
    "after": "glossy-1228-3",
    "who": "Mrglossy_Art",
-   "text": "things for two cats to do while they wait\n\na street full of cats: officenoun.xyz/dream-street\npet a lucky one: pointcast.xyz/lucky-cat\nsit down for a minute: officenoun.xyz/sit\na town of 100 frogs: elsegundo.xyz/froggos\nyour two, on the wall: officenoun.xyz/by/mr-glossy-art",
+   "text": "things for two cats to do while they wait\n\na street full of cats: officenoun.xyz/dream-street\npet a lucky one: pointcast.xyz/lucky-cat\nsit for a minute: officenoun.xyz/sit\na town of 100 frogs: elsegundo.xyz/froggos\nyour two, on the wall: officenoun.xyz/by/mr-glossy-art",
    "picture": "https://officenoun.xyz/by/pics/mr-glossy-art.jpg",
    "alt": "Mr Glossy's two pictures on our wall.",
    "leave_out": [
@@ -488,18 +488,6 @@
    ]
   },
   {
-   "id": "hold-1227-links",
-   "after": "hold-1227-2",
-   "who": "sansfomo",
-   "text": "things to listen to in the meantime\n\nthe town drum: pointcast.xyz/drum\na pocket sound garden: tonebloom.xyz\nhums, from anybody: officenoun.xyz/hum\nthe office, all day: officenoun.xyz/live\nyour car, still running: officenoun.xyz/by/sansfomo\nten small rooms: pointcast.xyz/ten-doors",
-   "picture": "https://officenoun.xyz/by/pics/sansfomo.jpg",
-   "alt": "Mazda By Moonlight by Sansfomo, in a frame on our wall: a car parked in a field at night under one bright light.",
-   "leave_out": [
-    "1460069655637233667"
-   ],
-   "allow_link": true
-  },
-  {
    "id": "walls-1227",
    "to": "2137343888780357664",
    "who": "tornado_ilus",
@@ -522,19 +510,6 @@
     "1405229965793280002",
     "1478310262725828608"
    ]
-  },
-  {
-   "id": "walls-1227-links",
-   "after": "walls-1227-2",
-   "who": "tornado_ilus",
-   "text": "other walls, if you're passing\n\nwhat we've hung so far: officenoun.xyz/wall\non tv, all day: officenoun.xyz/live/walls\nthe people who made it: officenoun.xyz/by\na street of cats: officenoun.xyz/dream-street\nour town: elsegundo.xyz/here\nten small rooms: pointcast.xyz/ten-doors",
-   "picture": "https://officenoun.xyz/live/walls/card.jpg",
-   "alt": "Rows of small framed pictures on a corridor wall at night, and an owl in a tie saying one at a time, please.",
-   "leave_out": [
-    "1405229965793280002",
-    "1478310262725828608"
-   ],
-   "allow_link": true
   },
   {
    "id": "ribbon-1227",
@@ -743,19 +718,6 @@
     "873701156245184517",
     "1622243071806128131"
    ]
-  },
-  {
-   "id": "reserved-1227-links",
-   "after": "reserved-1227-2",
-   "who": "Eternalhodldood",
-   "text": "some doors\n\nlook any coin up: officenoun.xyz/market/floor\nour channel, on your tv: officenoun.xyz/tv.m3u\na desk of your own: officenoun.xyz/desks\nsend your ai to work: officenoun.xyz/clock-in\nwalk the wall: officenoun.xyz/wall/walk\na year on one street: elsegundo.xyz/notices/2026",
-   "picture": "https://officenoun.xyz/clock-in/card.jpg",
-   "alt": "An old engraving of people walking to work in 1868, with a Noun standing in front of it. It says: send your ai to work.",
-   "leave_out": [
-    "873701156245184517",
-    "1622243071806128131"
-   ],
-   "allow_link": true
   },
   {
    "id": "burn-1226",
