@@ -11,6 +11,7 @@ import {
   ENDPOINTS,
   evaluateBranchParity,
   evaluateFloorNumbers,
+  evaluateFloorWatch,
   evaluateHls,
   evaluateLiveSurface,
   evaluateRelayLog,
@@ -350,6 +351,24 @@ test("evaluateBranchParity, evaluateFloorNumbers, and evaluateLiveSurface", () =
   assert.equal(evaluateLiveSurface({ ...input, tvText: tvText.replace("live.officenoun.pages.dev", "example.org") })[1].status, "fail");
 });
 
+const floorHtml = `<meta property="og:url" content="${ENDPOINTS.floorPage}">
+<meta property="og:image" content="${ENDPOINTS.floorCard}">
+<button id="ch-floor" aria-pressed="true"></button><code>${ENDPOINTS.floorHls}</code>`;
+const floorCard = await readFile(new URL("../public/live/floor-card.png", import.meta.url));
+
+test("the watch link needs the Floor selected, canonical preview metadata and a complete card", () => {
+  const page = { status: 200, bytes: Buffer.from(floorHtml) };
+  const card = { status: 200, bytes: floorCard };
+  assert.equal(evaluateFloorWatch(page, card).status, "ok");
+  assert.equal(evaluateFloorWatch({ status: 404 }, card).status, "fail");
+  for (const bytes of [Buffer.from("missing"), floorCard.subarray(0, 64), Buffer.from(floorHtml)]) {
+    assert.equal(evaluateFloorWatch(page, { status: 200, bytes }).details.hasCard, false);
+  }
+  assert.equal(evaluateFloorWatch({ ...page, bytes: Buffer.from(liveHtml) }, card).details.hasPlayer, false);
+  const wrongCard = Buffer.from(floorHtml.replace(ENDPOINTS.floorCard, "https://other.example/card.png"));
+  assert.equal(evaluateFloorWatch({ ...page, bytes: wrongCard }, card).status, "warn");
+});
+
 test("runChecks runs full first-party suite offline with injected fetch, git, and relay log", async () => {
   const seqNow = 80000;
   const nowMs = (CLOCK.start + seqNow * CLOCK.seg + 1) * 1000;
@@ -373,6 +392,8 @@ test("runChecks runs full first-party suite offline with injected fetch, git, an
       return res(200, JSON.stringify({ pieces: Array.from({ length: 144 }, (_, i) => ({ slug: `p${i}`, by: `a${i}` })) }));
     }
     if (url === ENDPOINTS.livePage) return res(200, liveHtml);
+    if (url === ENDPOINTS.floorPage) return res(200, floorHtml);
+    if (url === ENDPOINTS.floorCard) return res(200, Uint8Array.from(floorCard));
     if (url === ENDPOINTS.tvM3u) return res(200, tvText);
     if (url === ENDPOINTS.guideXml) return res(200, makeGuide(nowMs));
     if (url === ENDPOINTS.liveNow) {
@@ -414,6 +435,7 @@ test("runChecks runs full first-party suite offline with injected fetch, git, an
   assert.match(text, /hls\/office/);
   assert.match(text, /hls\/floor-next/);
   assert.match(text, /walls\/pieces/);
+  assert.match(text, /surface\/floor/);
   assert.match(text, /relay\/log/);
   assert.match(text, /git\/live-parity/);
   assert.match(text, /core=PASS/);

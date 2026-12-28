@@ -43,6 +43,8 @@ export const ENDPOINTS = Object.freeze({
   wallsHls: "https://walls-tv.officenoun.pages.dev/walls.m3u8",
   wallsPieces: "https://walls-tv.officenoun.pages.dev/pieces.json",
   livePage: "https://officenoun.xyz/live/",
+  floorPage: "https://officenoun.xyz/live/floor/",
+  floorCard: "https://officenoun.xyz/live/floor-card.png",
   tvM3u: "https://officenoun.xyz/tv.m3u",
   guideXml: "https://officenoun.pages.dev/guide.xml",
   liveNow: "https://live.officenoun.pages.dev/live/now",
@@ -278,6 +280,27 @@ function guideCoverage(xml, channel, nowMs) {
     else through = Math.max(through, stop);
   }
   return { count, through: new Date(through).toISOString(), complete: !invalid && through >= nowMs + 86_400_000 - 660_000 };
+}
+
+/** Check the published HTML and fixed first-party image without following links in the page. */
+export function evaluateFloorWatch(page, card) {
+  const html = decode(page.bytes);
+  const hasPlayer = html.includes('id="ch-floor" aria-pressed="true"') && html.includes(ENDPOINTS.floorHls);
+  const hasPreview = html.includes(`property="og:url" content="${ENDPOINTS.floorPage}"`) &&
+    html.includes(`property="og:image" content="${ENDPOINTS.floorCard}"`);
+  const image = Buffer.from(card.bytes ?? []);
+  const hasCard = !card.error && card.status === 200 && image.length > 32 &&
+    image.toString("hex", 0, 8) === "89504e470d0a1a0a" && image.toString("ascii", 12, 16) === "IHDR" &&
+    image.readUInt32BE(16) === 1200 && image.readUInt32BE(20) === 630 &&
+    image.subarray(-8, -4).toString("ascii") === "IEND";
+  const missing = [!hasPlayer && "Floor player", !hasPreview && "preview metadata", !hasCard && "1200×630 card"].filter(Boolean);
+  const unavailable = page.error || page.status !== 200;
+  return {
+    id: "surface/floor", group: "core",
+    status: unavailable ? "fail" : missing.length ? "warn" : "ok",
+    summary: unavailable ? "watch link unavailable" : missing.length ? "missing " + missing.join(", ") : "Floor player and share card present",
+    details: { url: ENDPOINTS.floorPage, status: page.status, hasPlayer, hasPreview, hasCard },
+  };
 }
 
 /** Evaluate /live/ page, tv.m3u IPTV playlist, and XMLTV guide.xml. */
@@ -686,6 +709,8 @@ export async function runChecks({
     wallsHls,
     wallsPiecesRes,
     liveRes,
+    floorPageRes,
+    floorCardRes,
     tvRes,
     guideRes,
     nowRes,
@@ -699,6 +724,8 @@ export async function runChecks({
     probeHls(fetchImpl, "hls/walls", ENDPOINTS.wallsHls, { group: "core", checkClock: true, timeoutMs, nowMs }),
     fetchTimed(fetchImpl, ENDPOINTS.wallsPieces, { timeoutMs }),
     fetchTimed(fetchImpl, ENDPOINTS.livePage, { timeoutMs }),
+    fetchTimed(fetchImpl, ENDPOINTS.floorPage, { timeoutMs }),
+    fetchTimed(fetchImpl, ENDPOINTS.floorCard, { timeoutMs }),
     fetchTimed(fetchImpl, ENDPOINTS.tvM3u, { timeoutMs }),
     fetchTimed(fetchImpl, ENDPOINTS.guideXml, { timeoutMs }),
     fetchTimed(fetchImpl, ENDPOINTS.liveNow, { timeoutMs }),
@@ -723,6 +750,7 @@ export async function runChecks({
     floorNextHls,
     wallsHls,
     evaluateWallsPieces({ status: wallsPiecesRes.status, json: wallsPieces.json, error: wallsPieces.error }),
+    evaluateFloorWatch(floorPageRes, floorCardRes),
     ...evaluateLiveSurface({
       liveStatus: liveRes.status,
       liveHtml: decode(liveRes.bytes),

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
 const src=readFileSync(new URL('../public/live/live.js',import.meta.url),'utf8');
-async function player({native=false,supported=true,reject=false,ok=true,denyPlay=false,hash='',wall,cast=false}={}){
+async function player({native=false,supported=true,reject=false,ok=true,denyPlay=false,hash='',pathname='/live/',wall,cast=false}={}){
  const elements=new Map(),timers=[],events={},loads=[],urls=[],copied=[],browser={};let tick,recovered=0,plays=0,requests=0;
  const element=()=>({children:[],events:{},attrs:{},textContent:'',classList:{toggle(){},add(){}},append(...c){this.children.push(...c);},addEventListener(k,fn){this.events[k]=fn;},setAttribute(k,v){this.attrs[k]=v;}});
  const $=id=>{if(!elements.has(id))elements.set(id,element());return elements.get(id);};
@@ -13,8 +13,8 @@ async function player({native=false,supported=true,reject=false,ok=true,denyPlay
  class Hls {static isSupported(){return supported;}static Events={MANIFEST_PARSED:'manifest',ERROR:'error'};constructor(){this.playingDate=new Date(time);Hls.instance=this;}loadSource(url){loads.push(url);}attachMedia(media){assert.equal(media,tv);}on(event,fn){events[event]=fn;}recoverMediaError(){recovered++;}destroy(){this.destroyed=true;}}
  class Clock extends Date {static now(){return time;}}
  const data={title:'test show',T:360,chapters:[{at:0,name:'first'},{at:120,name:'second'}],guide:[]};
- const location={pathname:'/live/',search:'?source=tv',hash};
- const history={replaceState(_state,_name,url){location.href=url;location.hash=new URL(url,'https://officenoun.xyz').hash;}};
+ const location={pathname,search:'?source=tv',hash};
+ const history={replaceState(_state,_name,url){const next=new URL(url,'https://officenoun.xyz');location.href=url;location.hash=next.hash;location.pathname=next.pathname;}};
  const context={location,history,window:{Hls:native?null:Hls,addEventListener(k,fn){browser[k]=fn;}},document:{getElementById:$,createElement:element,hidden:false},navigator:{clipboard:{writeText:async text=>copied.push(text)}},Date:Clock,setInterval(fn){tick=fn;},setTimeout(fn,ms){timers.push([fn,ms]);},fetch:async url=>{urls.push(url);requests++;if(reject)throw Error();return {ok,json:async()=>wall&&url.includes('walls-tv')?wall():data};}};
  vm.runInNewContext(src,context);await new Promise(r=>setImmediate(r));
  return {$,tv,events,loads,timers,Hls,tick,location,urls,copied,hash(value){location.hash=value;browser.hashchange();},tune(name){$('ch-'+name).events.click();},plays:()=>plays,recovered:()=>recovered,requests:()=>requests,at(ms){time=start+ms;if(Hls.instance)Hls.instance.playingDate=new Date(time);}};
@@ -61,7 +61,24 @@ test('a direct Floor visit starts only that feed, displays its own playback time
   assert.match(p.$('next').textContent, /4:01:07/);
   assert.deepEqual(p.urls, []);
   p.$('copy-floor').events.click();
-  assert.deepEqual(p.copied, [floor]);
+  p.$('copy-watch').events.click();
+  assert.deepEqual(p.copied, [floor, 'https://officenoun.xyz/live/floor/']);
+});
+
+test('the published Floor link opens the right feed before any other request and switches back cleanly', async () => {
+  for (const pathname of ['/live/floor/', '/live/floor/index.html', '/live/floor']) {
+    const p = await player({pathname});
+    assert.deepEqual(p.loads, [floor]);
+    assert.deepEqual(p.urls, []);
+    assert.equal(p.tv.poster, '/live/floor-card.png');
+    p.tune('office');
+    assert.equal(p.location.href, '/live/?source=tv');
+    assert.equal(p.tv.poster, '/live/poster.jpg');
+    p.tune('floor');
+    assert.equal(p.location.href, '/live/floor/?source=tv');
+    p.tune('walls');
+    assert.equal(p.location.href, '/live/?source=tv#walls');
+  }
 });
 
 test('channel changes isolate delayed wall credits, the office schedule and the Floor note', async () => {
@@ -74,7 +91,7 @@ test('channel changes isolate delayed wall credits, the office schedule and the 
   assert.equal(p.urls.length, 1);
   assert.match(p.urls[0], /^https:\/\/walls-tv\.officenoun\.pages\.dev\/now\?at=/);
   p.tune('floor');
-  assert.equal(p.location.href, '/live/?source=tv#floor');
+  assert.equal(p.location.href, '/live/floor/?source=tv');
   finish({now:{slug:'picture',name:'Picture',by:'Artist'}});
   await settle();
   assert.equal(p.$('on').textContent, 'The trading floor');
