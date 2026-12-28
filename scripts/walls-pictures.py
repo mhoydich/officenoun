@@ -9,7 +9,7 @@ is run, and we keep small copies: public/live/walls/big/ (what's up on the wall,
 and public/live/walls/small/ (their other work, as thumbnails, each one linked to its own page).
 Needs Pillow and ffmpeg. It only makes what's missing, and takes away what nothing points at any more.
 """
-import concurrent.futures as cf, io, json, os, re, subprocess, sys, tempfile, urllib.parse, urllib.request
+import base64, concurrent.futures as cf, io, json, os, re, subprocess, sys, tempfile, urllib.parse, urllib.request
 from PIL import Image, ImageOps, ImageSequence
 
 HERE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "public", "live", "walls")
@@ -36,6 +36,7 @@ def tokens(want):
 
 
 def file(uri):
+    if re.match(r"data:image/[a-z+.-]+;base64,", uri or ""): return base64.b64decode(uri.split(",", 1)[1])  # kept on the chain itself
     m = re.fullmatch(r"ipfs://([A-Za-z0-9]{40,})(/[^?#]*)?(\?[^#]*)?", uri or "")
     if not m or m[1] == CIRCLE: return None
     for g in GATEWAYS:
@@ -52,6 +53,8 @@ def flat(b):
 
 def picture(b, out, most, q):
     im = flat(b); k = most / max(im.size)
+    if max(im.size) <= 64:  # drawn one pixel at a time, so every pixel stays a square
+        im = im.resize((im.width * int(k), im.height * int(k)), Image.NEAREST); im.save(out, "WEBP", lossless=True, method=5); return im.size
     if k < 1: im = im.resize((max(1, round(im.width * k)), max(1, round(im.height * k))), Image.LANCZOS)
     im.save(out, "WEBP", quality=q, method=5); return im.size
 
@@ -87,6 +90,8 @@ def main():
                 b = file(u)
                 if b and picture(b, out, 264, 74): return
             except Exception: pass
+        try: picture(ask(f"https://assets.objkt.media/file/assets-003/{n[0]}/{n[1]}/thumb400"), out, 264, 74); return  # a film or a 3D model with no cover: objkt took a picture
+        except Exception: pass
         missing.append((n, "small"))
 
     def big(p):

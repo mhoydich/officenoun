@@ -14,8 +14,8 @@ test("everybody has a page and a photo, and what's published is what the script 
   const dirs = (await readdir(at("public/by/"), { withFileTypes: true })).filter((e) => e.isDirectory() && !["pics", "small"].includes(e.name)); assert.equal(dirs.length, all.people.length + Object.keys(all.moved).length);
   for (const [from, to] of Object.entries(all.moved)) { assert.ok(!all.people.some((p) => p.slug === from)); assert.equal(await text(`public/by/${from}/index.html`), gone(to, all)); }
 });
-test("every picture's on its maker's page, and only the one with no name on it is left out", () => {
-  const on = new Set(all.people.flatMap((p) => p.pieces)); assert.deepEqual(pieces.filter((p) => !on.has(p.slug)).map((p) => p.slug), ["banyan-grille-wrought"]);
+test("every picture's on its maker's page, and only the ones with no name on them are left out", () => {
+  const on = new Set(all.people.flatMap((p) => p.pieces)); assert.deepEqual(pieces.filter((p) => !on.has(p.slug)).map((p) => p.slug), ["angeiduck-cola-dance", "lunch-atop-a-skyscraper", "banyan-grille-wrought"]);
   for (const p of all.people) for (const s of p.pieces) assert.ok(pieces.some((q) => q.slug === s), s);
 });
 test("the X names are the ones that were checked", () => {
