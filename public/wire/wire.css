@@ -7,7 +7,7 @@ body{margin:0;background:var(--sun);color:var(--navy);font:500 20px/1.45 Jost,Fu
 a{color:inherit;text-underline-offset:4px}
 :focus-visible{outline:5px solid var(--red);outline-offset:3px}
 header,main,footer{max-width:760px;margin:0 auto;padding-left:clamp(14px,3vw,24px);padding-right:clamp(14px,3vw,24px)}
-header{display:flex;justify-content:space-between;padding-top:12px;font-weight:700}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 14px;padding-top:12px;font-weight:700}
 header a{text-decoration:none;padding:9px 0}
 h1{margin:20px 0 0;font-size:clamp(76px,19vw,168px);line-height:.88;letter-spacing:-.05em;font-weight:700}
 .big{margin:22px 0 0;font-size:clamp(25px,4.4vw,34px);line-height:1.18;font-weight:700;letter-spacing:-.025em;text-wrap:balance}

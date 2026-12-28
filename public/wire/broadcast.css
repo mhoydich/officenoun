@@ -1,0 +1,1531 @@
+/* Office Noun Paid Wire & Broadcast Media Kit · Early-1980s Bristol CT telecast aesthetic */
+@font-face {
+  font-family: "Alfa Slab";
+  font-weight: 400;
+  font-display: swap;
+  src: url(/swing/alfa-slab.woff2) format("woff2");
+}
+@font-face {
+  font-family: "Oswald Desk";
+  font-weight: 600;
+  font-display: swap;
+  src: url(/directory/oswald-600.woff2) format("woff2");
+}
+@font-face {
+  font-family: "Plex Mono";
+  font-weight: 400;
+  font-display: swap;
+  src: url(/pools/fonts/IBMPlexMono-Regular.woff2) format("woff2");
+}
+@font-face {
+  font-family: "Plex Mono";
+  font-weight: 600;
+  font-display: swap;
+  src: url(/pools/fonts/IBMPlexMono-SemiBold.woff2) format("woff2");
+}
+@font-face {
+  font-family: "Jost Broadcast";
+  font-weight: 500;
+  font-display: swap;
+  src: url(/lights/jost-latin-500-normal.woff2) format("woff2");
+}
+@font-face {
+  font-family: "Jost Broadcast";
+  font-weight: 700;
+  font-display: swap;
+  src: url(/lights/jost-latin-700-normal.woff2) format("woff2");
+}
+
+:root {
+  --studio: #0b1020;
+  --desk: #141d33;
+  --desk-hi: #1d2947;
+  --bezel: #060912;
+  --red: #d61f19;
+  --red-dark: #8c100c;
+  --gold: #f2b705;
+  --gold-dark: #9c7400;
+  --blue: #2266c2;
+  --cyan: #67c4e8;
+  --teal: #1d8f7d;
+  --green: #24a865;
+  --paper: #f5efe1;
+  --cream: #fff6de;
+  --ink: #101727;
+  --ink-soft: #364159;
+  --rule: #c8bfa8;
+  --crt-accent: var(--red);
+  --crt-accent-dark: var(--red-dark);
+  color-scheme: dark light;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html {
+  background: var(--studio);
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background:
+    repeating-linear-gradient(
+      0deg,
+      rgba(255, 255, 255, 0.018) 0 1px,
+      transparent 1px 4px
+    ),
+    radial-gradient(circle at 18% 0%, #1d2b52 0%, var(--studio) 56%);
+  color: var(--cream);
+  font: 500 17px/1.5 "Jost Broadcast", system-ui, -apple-system, sans-serif;
+  overflow-x: hidden;
+}
+
+a {
+  color: inherit;
+  text-underline-offset: 4px;
+}
+
+:focus-visible {
+  outline: 4px solid var(--gold);
+  outline-offset: 3px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 90;
+  background: var(--gold);
+  color: var(--ink);
+  font: 600 14px/1 "Oswald Desk", sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 12px 18px;
+}
+.skip-link:focus {
+  left: 8px;
+  top: 8px;
+}
+
+.wrap {
+  width: 100%;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding-inline: clamp(14px, 3vw, 28px);
+}
+
+/* --- Top Broadcast Network Ticker --- */
+.ticker {
+  background: var(--red-dark);
+  border-bottom: 3px solid var(--gold);
+  color: var(--cream);
+  font: 600 13px/1 "Plex Mono", ui-monospace, monospace;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  overflow: hidden;
+}
+.ticker-inner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 40px;
+  min-width: 0;
+  padding-inline: clamp(10px, 2vw, 20px);
+}
+.ticker-bug {
+  position: relative;
+  z-index: 2;
+  flex: 0 0 auto;
+  background: var(--gold);
+  color: var(--ink);
+  font: 600 13px/1 "Oswald Desk", sans-serif;
+  letter-spacing: 0.08em;
+  padding: 6px 13px;
+  margin-right: 4px;
+  transform: skewX(-10deg);
+  white-space: nowrap;
+}
+.ticker-bug span {
+  display: inline-block;
+  transform: skewX(10deg);
+}
+.ticker-viewport {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  padding-block: 4px;
+  padding-left: 6px;
+}
+.ticker-track {
+  display: inline-flex;
+  gap: 32px;
+  animation: wire-crawl 38s linear infinite;
+}
+.ticker[data-paused="true"] .ticker-track {
+  animation: none;
+  white-space: normal;
+  display: inline;
+}
+.ticker[data-paused="true"] .ticker-dup {
+  display: none;
+}
+.ticker-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.ticker[data-paused="true"] .ticker-item {
+  display: inline;
+  margin-right: 18px;
+}
+.ticker-btn {
+  flex: 0 0 auto;
+  min-height: 30px;
+  padding: 4px 10px;
+  background: var(--studio);
+  color: var(--cream);
+  border: 2px solid var(--gold);
+  font: 600 12px/1 "Plex Mono", monospace;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.ticker-btn:hover {
+  background: var(--gold);
+  color: var(--ink);
+}
+
+@keyframes wire-crawl {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+/* --- Network Masthead & Stripes --- */
+.masthead {
+  background: linear-gradient(180deg, #162240 0%, #0e1529 100%);
+  border-bottom: 6px solid var(--red);
+  box-shadow: 0 4px 0 var(--gold);
+}
+.nav-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 18px;
+  padding-block: 12px;
+  border-bottom: 2px solid rgba(255, 246, 222, 0.14);
+}
+.brand-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  font: 600 15px/1 "Oswald Desk", sans-serif;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+.brand-link img {
+  width: 30px;
+  height: 30px;
+  display: block;
+  background: var(--paper);
+  border: 2px solid var(--gold);
+}
+.nav-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  font: 600 13px/1 "Oswald Desk", sans-serif;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.nav-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 34px;
+  padding: 4px 8px;
+  text-decoration: none;
+  color: var(--cream);
+  border-bottom: 3px solid transparent;
+}
+.nav-links a:hover,
+.nav-links a[aria-current="page"] {
+  color: var(--gold);
+  border-bottom-color: var(--red);
+}
+
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+  padding-block: clamp(26px, 4vw, 48px) clamp(24px, 3.6vw, 40px);
+  align-items: end;
+}
+.hero > * {
+  min-width: 0;
+}
+@media (min-width: 900px) {
+  .hero {
+    grid-template-columns: minmax(0, 1.35fr) minmax(300px, 0.85fr);
+  }
+}
+
+.eyebrow-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.bug {
+  display: inline-block;
+  background: var(--red);
+  color: var(--cream);
+  border-bottom: 3px solid var(--red-dark);
+  padding: 5px 12px;
+  font: 600 12px/1 "Oswald Desk", sans-serif;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  transform: skewX(-10deg);
+}
+.bug > span {
+  display: inline-block;
+  transform: skewX(10deg);
+}
+.bug.gold {
+  background: var(--gold);
+  color: var(--ink);
+  border-bottom-color: var(--gold-dark);
+}
+.bug.blue {
+  background: var(--blue);
+  color: var(--cream);
+  border-bottom-color: #144080;
+}
+.bug.green {
+  background: var(--green);
+  color: var(--ink);
+  border-bottom-color: #14693e;
+}
+.bug.slate {
+  background: var(--desk-hi);
+  color: var(--cream);
+  border-bottom-color: var(--bezel);
+}
+
+/* Signature early-80s ESPN horizontal stripe-cut wordmark (masked cleanly inside letterforms only) */
+.espn-mark-wrap {
+  position: relative;
+  display: block;
+  max-width: 100%;
+  margin: 0;
+  padding-right: 8px;
+  overflow: hidden;
+}
+.espn-mark {
+  margin: 0;
+  font-family: "Alfa Slab", Georgia, serif;
+  font-weight: 400;
+  font-style: italic;
+  font-size: clamp(36px, 8.8vw, 94px);
+  line-height: 0.94;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  color: var(--red);
+  filter: drop-shadow(0 4px 0 var(--red-dark)) drop-shadow(0 5px 0 var(--bezel));
+  -webkit-mask-image: repeating-linear-gradient(
+    180deg,
+    #000 0 11px,
+    transparent 11px 13.5px
+  );
+  mask-image: repeating-linear-gradient(
+    180deg,
+    #000 0 11px,
+    transparent 11px 13.5px
+  );
+  overflow-wrap: break-word;
+}
+.espn-sub {
+  margin: 12px 0 0;
+  font: 600 clamp(20px, 3.2vw, 31px)/1.12 "Oswald Desk", sans-serif;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--gold);
+  border-top: 4px solid var(--gold);
+  border-bottom: 4px solid var(--red);
+  display: inline-block;
+  max-width: 100%;
+  padding: 6px 8px 7px 0;
+  overflow-wrap: break-word;
+}
+.hero-lede {
+  margin: 16px 0 0;
+  max-width: 58ch;
+  font-size: clamp(17px, 2vw, 20px);
+  color: var(--cream);
+}
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 10px 18px;
+  border: 3px solid var(--gold);
+  border-bottom-width: 5px;
+  background: var(--red);
+  color: var(--cream);
+  font: 600 14px/1 "Oswald Desk", sans-serif;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+}
+.btn:hover {
+  background: var(--gold);
+  color: var(--ink);
+  border-color: var(--red-dark);
+}
+.btn.secondary {
+  background: var(--desk);
+  color: var(--cream);
+  border-color: var(--cyan);
+}
+.btn.secondary:hover {
+  background: var(--cyan);
+  color: var(--ink);
+  border-color: var(--blue);
+}
+.btn.paper-btn {
+  background: var(--paper);
+  color: var(--ink);
+  border-color: var(--ink);
+}
+.btn.paper-btn:hover {
+  background: var(--gold);
+  color: var(--ink);
+}
+
+/* Broadcast Talent Hero Box */
+.talent-panel {
+  background: var(--desk);
+  border: 3px solid var(--gold);
+  border-top: 10px solid var(--red);
+  padding: 16px;
+}
+.talent-panel-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+  font: 600 12px/1.2 "Plex Mono", monospace;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+.talent-trio {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.talent-card {
+  background: var(--paper);
+  color: var(--ink);
+  border: 3px solid var(--ink);
+  padding: 6px;
+  text-align: center;
+}
+.talent-card img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1 / 1;
+  image-rendering: pixelated;
+  background: #d5d7e1;
+}
+.talent-card b {
+  display: block;
+  margin-top: 5px;
+  font: 600 13px/1.1 "Oswald Desk", sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.talent-card span {
+  display: block;
+  font: 400 11px/1.2 "Plex Mono", monospace;
+  color: var(--ink-soft);
+}
+.status-strip {
+  margin-top: 12px;
+  padding: 9px 10px;
+  background: var(--bezel);
+  border-left: 5px solid var(--gold);
+  font: 400 12px/1.4 "Plex Mono", monospace;
+  color: var(--cream);
+}
+
+/* --- Flip Scoreboard Band --- */
+.scoreboard {
+  background: var(--bezel);
+  border-top: 3px solid #2b385a;
+  border-bottom: 4px solid var(--gold);
+  padding-block: 18px;
+}
+.score-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+  gap: 10px;
+}
+.flip-tile {
+  background: var(--desk);
+  border: 2px solid #2e3e66;
+  border-top: 4px solid var(--red);
+  padding: 10px 12px;
+  text-align: left;
+}
+.flip-num {
+  position: relative;
+  display: inline-block;
+  font: 600 clamp(28px, 4vw, 40px)/1 "Plex Mono", monospace;
+  font-variant-numeric: tabular-nums;
+  color: var(--gold);
+  background: #080d1a;
+  padding: 6px 10px;
+  border: 2px solid #2a3759;
+  min-width: 2.6ch;
+}
+.flip-num::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 2px;
+  background: rgba(6, 9, 18, 0.85);
+  pointer-events: none;
+}
+.flip-label {
+  display: block;
+  margin-top: 7px;
+  font: 600 13px/1.15 "Oswald Desk", sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--cream);
+}
+.flip-sub {
+  display: block;
+  margin-top: 2px;
+  font: 400 11px/1.3 "Plex Mono", monospace;
+  color: #b7c4e0;
+}
+
+/* --- Editorial Sections --- */
+main {
+  padding-bottom: 48px;
+}
+.band {
+  margin-top: clamp(28px, 4vw, 46px);
+}
+.band-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 10px 20px;
+  border-bottom: 5px solid var(--red);
+  padding-bottom: 8px;
+  margin-bottom: 18px;
+}
+.band-head h2 {
+  margin: 0;
+  font: 600 clamp(26px, 4vw, 40px)/1 "Oswald Desk", sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--cream);
+}
+.band-kicker {
+  margin: 0;
+  font: 600 12px/1.2 "Plex Mono", monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--gold);
+}
+.band-intro {
+  margin: 0 0 18px;
+  max-width: 72ch;
+  color: #e4ebf7;
+}
+
+/* Crisp printable paper card */
+.sheet {
+  background: var(--paper);
+  color: var(--ink);
+  border: 4px solid var(--ink);
+  border-top: 10px solid var(--red);
+  padding: clamp(16px, 3vw, 28px);
+}
+.sheet a {
+  color: #0e3f87;
+  font-weight: 700;
+}
+.sheet h3 {
+  margin: 0 0 10px;
+  font: 600 clamp(20px, 2.6vw, 26px)/1.1 "Oswald Desk", sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--ink);
+}
+.sheet p {
+  margin: 0 0 10px;
+}
+.sheet p:last-child {
+  margin-bottom: 0;
+}
+
+.stripe-rule {
+  height: 12px;
+  margin: 28px 0;
+  background: linear-gradient(
+    90deg,
+    var(--red) 0 38%,
+    var(--gold) 38% 66%,
+    var(--blue) 66% 88%,
+    var(--cyan) 88% 100%
+  );
+}
+
+/* --- Status Pills --- */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  font: 600 11px/1.15 "Plex Mono", monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  border: 2px solid currentColor;
+  white-space: nowrap;
+}
+.pill.live { background: #dff5e8; color: #0e5a31; border-color: #0e5a31; }
+.pill.coming { background: #e3efff; color: #123f82; border-color: #123f82; }
+.pill.operator { background: #fff0c2; color: #6e4e00; border-color: #6e4e00; }
+.pill.research { background: #f9e3ff; color: #5b1d70; border-color: #5b1d70; }
+.pill.restricted { background: #fde2e0; color: #8c100c; border-color: #8c100c; }
+.pill.dark-live { background: var(--green); color: var(--ink); border-color: var(--green); }
+.pill.dark-block { background: var(--red-dark); color: var(--cream); border-color: var(--red); }
+
+/* --- Filter Row --- */
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 14px;
+}
+.filter-btn {
+  min-height: 38px;
+  padding: 6px 12px;
+  background: var(--desk);
+  color: var(--cream);
+  border: 2px solid #41547e;
+  font: 600 13px/1 "Oswald Desk", sans-serif;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.filter-btn[aria-pressed="true"] {
+  background: var(--gold);
+  color: var(--ink);
+  border-color: var(--red);
+}
+.filter-count {
+  margin-left: auto;
+  font: 600 12px/1 "Plex Mono", monospace;
+  color: var(--gold);
+  text-transform: uppercase;
+}
+
+/* --- Tables --- */
+.table-scroll {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  border: 3px solid var(--ink);
+  background: var(--paper);
+  color: var(--ink);
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 680px;
+  font-size: 14px;
+  line-height: 1.4;
+}
+th, td {
+  padding: 11px 12px;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 2px solid var(--rule);
+}
+thead th {
+  background: var(--studio);
+  color: var(--gold);
+  font: 600 12px/1.2 "Oswald Desk", sans-serif;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  border-bottom: 4px solid var(--red);
+}
+tbody tr:nth-child(even) {
+  background: #ede5d2;
+}
+tbody th {
+  font-weight: 700;
+  color: var(--ink);
+}
+td a, th a {
+  color: #0e3f87;
+  font-weight: 700;
+}
+.mono {
+  font-family: "Plex Mono", ui-monospace, monospace;
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* --- Package Rate Cards --- */
+.rate-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(235px, 100%), 1fr));
+  gap: 14px;
+}
+.rate-card {
+  display: flex;
+  flex-direction: column;
+  background: var(--paper);
+  color: var(--ink);
+  border: 4px solid var(--ink);
+  border-top: 10px solid var(--blue);
+  padding: 16px;
+}
+.rate-card.featured {
+  border-top-color: var(--red);
+  background: var(--cream);
+}
+.rate-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.rate-tag {
+  font: 600 12px/1 "Plex Mono", monospace;
+  color: var(--red-dark);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.rate-card h3 {
+  margin: 10px 0 6px;
+  font: 600 24px/1.05 "Oswald Desk", sans-serif;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+.rate-price {
+  margin: 4px 0 10px;
+  font: 600 36px/1 "Plex Mono", monospace;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+.rate-price small {
+  font-size: 13px;
+  color: var(--ink-soft);
+  text-transform: uppercase;
+}
+.rate-card p {
+  margin: 0 0 10px;
+  font-size: 14.5px;
+  color: var(--ink-soft);
+}
+.rate-card ul {
+  margin: 0 0 14px;
+  padding-left: 18px;
+  font-size: 14px;
+  flex: 1 1 auto;
+}
+.rate-card li {
+  margin-bottom: 5px;
+}
+.rate-foot {
+  padding-top: 10px;
+  border-top: 2px dashed var(--rule);
+  font: 600 12px/1.3 "Plex Mono", monospace;
+  color: var(--ink-soft);
+}
+.rate-pick {
+  margin-top: 10px;
+  width: 100%;
+  min-height: 42px;
+  background: var(--studio);
+  color: var(--cream);
+  border: 3px solid var(--studio);
+  font: 600 13px/1 "Oswald Desk", sans-serif;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.rate-pick[aria-pressed="true"],
+.rate-pick:hover {
+  background: var(--red);
+  border-color: var(--red-dark);
+  color: var(--cream);
+}
+
+/* --- Specimen Split (CRT Live Monitor + Tweet Thread) --- */
+.specimen-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+}
+.specimen-grid > * {
+  min-width: 0;
+}
+@media (min-width: 920px) {
+  .specimen-grid {
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+    align-items: start;
+  }
+}
+
+/* 1981 CRT Monitor */
+.crt-shell {
+  background: #171d2c;
+  border: 6px solid #2b354d;
+  border-bottom-width: 14px;
+  padding: 12px;
+  box-shadow: inset 0 0 0 3px var(--bezel);
+}
+.crt-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  font: 600 11px/1 "Plex Mono", monospace;
+  color: #b7c4e0;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.crt-led {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--red);
+  margin-right: 5px;
+  vertical-align: middle;
+}
+.crt-screen {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  background:
+    repeating-linear-gradient(
+      0deg,
+      rgba(255, 255, 255, 0.04) 0 1px,
+      rgba(0, 0, 0, 0.14) 1px 3px
+    ),
+    linear-gradient(145deg, #16264a 0%, #0b1122 65%, #1d1020 100%);
+  border: 3px solid var(--bezel);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: clamp(10px, 2vw, 18px);
+  color: var(--cream);
+}
+.crt-screen::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 8px;
+  background: linear-gradient(90deg, var(--crt-accent) 0 58%, var(--gold) 58% 82%, var(--cyan) 82% 100%);
+}
+.crt-head {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 6px;
+}
+.crt-bug {
+  display: inline-block;
+  background: var(--crt-accent);
+  color: var(--cream);
+  border-bottom: 3px solid var(--crt-accent-dark);
+  padding: 4px 10px;
+  font: 600 clamp(11px, 1.3vw, 13px)/1 "Oswald Desk", sans-serif;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transform: skewX(-10deg);
+}
+.crt-bug span {
+  display: inline-block;
+  transform: skewX(10deg);
+}
+.crt-tc {
+  font: 600 clamp(11px, 1.3vw, 13px)/1 "Plex Mono", monospace;
+  font-variant-numeric: tabular-nums;
+  background: rgba(6, 9, 18, 0.86);
+  color: var(--gold);
+  padding: 5px 8px;
+  border: 1px solid rgba(242, 183, 5, 0.5);
+}
+.crt-stage {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: flex-end;
+  gap: clamp(10px, 2vw, 18px);
+  margin-top: auto;
+}
+.crt-noun {
+  flex: 0 0 auto;
+  width: clamp(64px, 14%, 116px);
+  background: #d5d7e1;
+  border: 3px solid var(--gold);
+  padding: 3px;
+}
+.crt-noun img {
+  display: block;
+  width: 100%;
+  height: auto;
+  image-rendering: pixelated;
+}
+.crt-chyron {
+  flex: 1 1 auto;
+  min-width: 0;
+  background: rgba(11, 16, 32, 0.94);
+  border: 2px solid var(--gold);
+  border-left: 8px solid var(--crt-accent);
+}
+.crt-chyron-top {
+  background: var(--crt-accent);
+  color: var(--cream);
+  padding: 3px 9px;
+  font: 600 clamp(10px, 1.15vw, 12px)/1.1 "Oswald Desk", sans-serif;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+.crt-chyron-main {
+  padding: 7px 10px 4px;
+  font: 600 clamp(16px, 2.5vw, 26px)/1.05 "Oswald Desk", sans-serif;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--gold);
+  overflow-wrap: anywhere;
+}
+.crt-chyron-sub {
+  padding: 0 10px 7px;
+  font: 600 clamp(10px, 1.15vw, 12px)/1.25 "Plex Mono", monospace;
+  color: var(--cream);
+  overflow-wrap: anywhere;
+}
+.crt-spec {
+  margin-top: 9px;
+  padding: 7px 10px;
+  background: var(--bezel);
+  color: #b7c4e0;
+  font: 400 11.5px/1.35 "Plex Mono", monospace;
+}
+
+/* Tweet Thread Specimen */
+.thread-box {
+  background: var(--paper);
+  color: var(--ink);
+  border: 4px solid var(--ink);
+  border-top: 10px solid var(--blue);
+  padding: 14px;
+}
+.thread-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+  padding-bottom: 8px;
+  border-bottom: 2px solid var(--rule);
+}
+.thread-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.thread-post {
+  position: relative;
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  gap: 10px;
+  padding-bottom: 12px;
+  margin-bottom: 12px;
+  border-bottom: 1px dashed var(--rule);
+}
+.thread-post:last-child {
+  margin-bottom: 0;
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+.thread-avatar {
+  width: 44px;
+  height: 44px;
+  background: #d5d7e1;
+  border: 2px solid var(--ink);
+  padding: 2px;
+}
+.thread-avatar img {
+  display: block;
+  width: 100%;
+  height: auto;
+  image-rendering: pixelated;
+}
+.thread-meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px;
+  font: 600 12px/1.2 "Plex Mono", monospace;
+  color: var(--ink-soft);
+}
+.thread-meta b {
+  color: var(--ink);
+}
+.thread-body {
+  margin: 5px 0 4px;
+  font-size: 14.5px;
+  line-height: 1.42;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.thread-count {
+  font: 600 11px/1 "Plex Mono", monospace;
+  color: var(--ink-soft);
+}
+.thread-count.over {
+  color: var(--red-dark);
+}
+.route-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 2px solid var(--rule);
+}
+.route-chips .pill {
+  white-space: normal;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+/* --- Ad Configurator --- */
+.config-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+}
+.config-grid > * {
+  min-width: 0;
+}
+@media (min-width: 960px) {
+  .config-grid {
+    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+    align-items: start;
+  }
+}
+.config-controls {
+  background: var(--paper);
+  color: var(--ink);
+  border: 4px solid var(--ink);
+  border-top: 10px solid var(--gold);
+  padding: clamp(14px, 2.5vw, 22px);
+}
+.field {
+  margin-bottom: 14px;
+}
+.field label,
+.field legend {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font: 600 13px/1.2 "Oswald Desk", sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink);
+  margin-bottom: 5px;
+}
+.field legend {
+  width: 100%;
+  padding: 0;
+}
+.field input[type="text"],
+.field input[type="url"],
+.field select,
+.field textarea {
+  width: 100%;
+  padding: 9px 11px;
+  border: 2px solid var(--ink);
+  background: #fffdf6;
+  color: var(--ink);
+  font: 500 15px/1.35 "Jost Broadcast", system-ui, sans-serif;
+}
+.field textarea {
+  resize: vertical;
+  min-height: 92px;
+}
+.field-help {
+  margin: 4px 0 0;
+  font: 400 12px/1.35 "Plex Mono", monospace;
+  color: var(--ink-soft);
+}
+.field-help.warn {
+  color: var(--red-dark);
+  font-weight: 600;
+}
+.check-box {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 9px 10px;
+  background: #ede5d2;
+  border: 2px solid var(--ink);
+  margin-bottom: 8px;
+  font-size: 14px;
+  cursor: pointer;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.check-box input {
+  margin-top: 3px;
+  width: 18px;
+  height: 18px;
+  accent-color: var(--red);
+  flex: 0 0 auto;
+}
+.check-box.locked {
+  background: #f6e1df;
+  border-color: var(--red-dark);
+  color: var(--red-dark);
+  cursor: not-allowed;
+}
+.coin-toggle {
+  background: #fff0c2;
+  border: 3px solid var(--gold-dark);
+}
+.ch-checklist {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+  gap: 7px;
+  border: 0;
+  padding: 0;
+  margin: 0 0 14px;
+  min-width: 0;
+}
+.field {
+  min-width: 0;
+}
+.config-controls, .brief-box, .thread-box, .crt-shell, .quote-bar {
+  min-width: 0;
+  max-width: 100%;
+}
+.brief-actions .btn {
+  max-width: 100%;
+}
+.receipt-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+  gap: 14px;
+}
+.spec-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+  gap: 12px;
+}
+.talent-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.talent-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 9px;
+  border: 2px solid var(--ink);
+  background: #fffdf6;
+  color: var(--ink);
+  font: 600 12px/1 "Oswald Desk", sans-serif;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.talent-btn img {
+  width: 26px;
+  height: 26px;
+  image-rendering: pixelated;
+  background: #d5d7e1;
+}
+.talent-btn[aria-pressed="true"] {
+  background: var(--studio);
+  color: var(--gold);
+  border-color: var(--red);
+}
+.swatch-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.swatch-btn {
+  padding: 7px 11px;
+  border: 2px solid var(--ink);
+  color: var(--cream);
+  font: 600 12px/1 "Oswald Desk", sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+}
+.swatch-btn[aria-pressed="true"] {
+  outline: 3px solid var(--studio);
+  box-shadow: inset 0 0 0 2px var(--gold);
+}
+.quote-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  background: var(--bezel);
+  border: 3px solid var(--gold);
+  border-left: 10px solid var(--red);
+  margin-bottom: 14px;
+}
+.quote-amount {
+  font: 600 clamp(26px, 4vw, 38px)/1 "Plex Mono", monospace;
+  font-variant-numeric: tabular-nums;
+  color: var(--gold);
+}
+.quote-meta {
+  font: 600 11.5px/1.35 "Plex Mono", monospace;
+  color: #cdd8ef;
+  text-transform: uppercase;
+}
+.brief-box {
+  background: var(--desk);
+  border: 3px solid var(--cyan);
+  padding: 14px;
+  margin-top: 14px;
+}
+.brief-box label {
+  display: block;
+  margin-bottom: 6px;
+  font: 600 12px/1.2 "Oswald Desk", sans-serif;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+.brief-box textarea {
+  width: 100%;
+  min-height: 170px;
+  background: var(--bezel);
+  color: var(--cream);
+  border: 2px solid #3c4f7c;
+  padding: 10px;
+  font: 400 12.5px/1.45 "Plex Mono", monospace;
+}
+.brief-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+.status-msg {
+  margin: 8px 0 0;
+  min-height: 1.4em;
+  font: 600 12px/1.35 "Plex Mono", monospace;
+  color: var(--gold);
+}
+
+/* --- Case Study Bars & Timeline --- */
+.receipt-card {
+  background: var(--paper);
+  color: var(--ink);
+  border: 4px solid var(--ink);
+  border-top: 10px solid var(--red);
+  padding: 16px;
+}
+.receipt-card h3 {
+  margin: 0 0 4px;
+  font: 600 20px/1.1 "Oswald Desk", sans-serif;
+  text-transform: uppercase;
+}
+.receipt-big {
+  font: 600 32px/1.05 "Plex Mono", monospace;
+  font-variant-numeric: tabular-nums;
+  color: var(--red-dark);
+  margin: 8px 0 4px;
+}
+.bar-row {
+  margin-top: 10px;
+}
+.bar-label {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font: 600 12px/1.25 "Plex Mono", monospace;
+  margin-bottom: 4px;
+}
+.bar-track {
+  height: 16px;
+  background: #dfd6c1;
+  border: 2px solid var(--ink);
+}
+.bar-fill {
+  height: 100%;
+  background: var(--blue);
+}
+.bar-fill.red { background: var(--red); }
+.bar-fill.gold { background: var(--gold); }
+
+.timeline {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-left: 6px solid var(--red);
+}
+.timeline li {
+  position: relative;
+  padding: 12px 14px 12px 18px;
+  margin-bottom: 12px;
+  background: var(--paper);
+  color: var(--ink);
+  border: 3px solid var(--ink);
+  border-left: 0;
+}
+.timeline-date {
+  font: 600 12px/1.2 "Plex Mono", monospace;
+  color: var(--red-dark);
+  text-transform: uppercase;
+}
+.timeline h3 {
+  margin: 4px 0;
+  font: 600 20px/1.1 "Oswald Desk", sans-serif;
+  text-transform: uppercase;
+}
+.timeline a {
+  color: #0e3f87;
+  font-weight: 700;
+}
+
+.callout-warn {
+  background: #fff0c2;
+  color: var(--ink);
+  border: 4px solid var(--ink);
+  border-left: 12px solid var(--red);
+  padding: 14px 16px;
+}
+.callout-warn h3 {
+  margin: 0 0 6px;
+  font: 600 20px/1.1 "Oswald Desk", sans-serif;
+  text-transform: uppercase;
+  color: var(--red-dark);
+}
+.callout-warn p {
+  margin: 0 0 8px;
+}
+.callout-warn p:last-child {
+  margin-bottom: 0;
+}
+
+@media (min-width: 900px) {
+  .spec-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.spec-tile {
+  background: var(--desk);
+  border: 2px solid #3c4f7c;
+  border-left: 6px solid var(--gold);
+  padding: 12px 14px;
+}
+.spec-tile dt {
+  font: 600 12px/1.1 "Oswald Desk", sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--gold);
+  margin-bottom: 4px;
+}
+.spec-tile dd {
+  margin: 0;
+  font-size: 14.5px;
+  color: var(--cream);
+}
+
+.rules-list {
+  margin: 0;
+  padding-left: 20px;
+}
+.rules-list li {
+  margin-bottom: 7px;
+}
+
+/* --- Footer --- */
+.site-footer {
+  border-top: 6px solid var(--red);
+  background: var(--bezel);
+  padding-block: 22px 32px;
+  font: 600 12.5px/1.5 "Plex Mono", monospace;
+  color: #b7c4e0;
+}
+.site-footer a {
+  color: var(--gold);
+}
+.footer-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 20px;
+}
+
+/* --- Small Phone Tightening --- */
+@media (max-width: 480px) {
+  .talent-trio {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .crt-stage {
+    gap: 8px;
+  }
+  .crt-noun {
+    width: 56px;
+  }
+  .btn {
+    width: 100%;
+  }
+  .brief-actions .btn {
+    width: auto;
+    flex: 1 1 160px;
+  }
+}
+
+/* --- Reduced Motion --- */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  .ticker-track {
+    display: inline;
+    white-space: normal;
+  }
+  .ticker-dup {
+    display: none;
+  }
+}
+
+/* --- Printable 1981 Media Kit Deck --- */
+@media print {
+  @page {
+    margin: 0.45in;
+  }
+  html, body {
+    background: #fff !important;
+    color: #000 !important;
+    font-size: 10.5pt;
+  }
+  .ticker, .nav-links, .filter-bar, .no-print, .hero-actions, .config-controls {
+    display: none !important;
+  }
+  .masthead {
+    background: #fff !important;
+    border-bottom: 4pt solid #d61f19 !important;
+    box-shadow: none !important;
+    color: #000 !important;
+  }
+  .espn-mark {
+    color: #d61f19 !important;
+    filter: none !important;
+    -webkit-mask-image: none !important;
+    mask-image: none !important;
+    font-size: 40pt !important;
+  }
+  .espn-sub, .brand-link, .band-kicker {
+    color: #000 !important;
+  }
+  .hero-lede, .band-intro, .band-head h2, .spec-tile dd, .status-strip {
+    color: #000 !important;
+  }
+  .scoreboard, .spec-tile, .talent-panel, .status-strip, .crt-shell, .site-footer {
+    background: #f6f3ea !important;
+    color: #000 !important;
+    border-color: #000 !important;
+  }
+  .flip-num {
+    background: #fff !important;
+    color: #000 !important;
+    border-color: #000 !important;
+  }
+  .flip-label, .flip-sub, .spec-tile dt, .site-footer a, .site-footer {
+    color: #000 !important;
+  }
+  .sheet, .rate-card, .receipt-card, .timeline li, .table-scroll, .thread-box {
+    break-inside: avoid;
+    page-break-inside: avoid;
+    border-width: 2pt !important;
+  }
+  .band {
+    margin-top: 16pt !important;
+  }
+  table {
+    min-width: 0 !important;
+    font-size: 8.5pt !important;
+  }
+  thead th {
+    background: #101727 !important;
+    color: #fff !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .crt-screen {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}
