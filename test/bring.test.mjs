@@ -6,7 +6,7 @@ import { readFile, stat } from "node:fs/promises";
 // officenoun.xyz/track/bring: somebody makes a horse, and it goes in the pile for Sunday
 const at = (f) => new URL("../public/track/" + f, import.meta.url), read = (f) => readFile(at(f), "utf8");
 const html = await read("bring/index.html"), css = await read("bring/bring.css"), js = await read("bring/bring.js");
-const parts = await Promise.all(["horses.js", "guests.js", "race.js", "calls.js", "track.js", "tickets.js"].map(read));
+const parts = await Promise.all(["horses.js", "guests.js", "race.js", "calls.js", "track.js", "tickets.js", "bring/choices.js"].map(read));
 
 // just enough of a page for the script to stand on
 function page(hash = "", when = Date.UTC(2026, 11, 28, 20), tickets = true) {
@@ -69,6 +69,28 @@ test("the next race and its empty stalls come from the race list, not from anybo
     const row = els.guests.kids.find((li) => li.kids[1].textContent === w.HORSES[id].name);
     assert.equal(row.kids[3].href, "/track/ticket/#2893-" + id, "stall " + stall);
   }
+});
+test("race now is separate from the desk and follows the exact horse on the plate",async ()=>{
+  const {els,B,sent}=page("#n=nearly+friday&c=midnight&r=4&b=kristen");
+  assert.equal(els.visit.href,"/track/horse/18/");
+  assert.equal(els.practice.href,"/track/horse/18/#race");
+  assert.equal(els.go.hidden,true);
+  await els.make.on.submit({preventDefault(){}});
+  assert.equal(sent.length,0);
+  B.you.coat=1;B.show();
+  assert.equal(els.go.hidden,false);
+  assert.equal(els.practice.href,"/track/horse/yours/#n=nearly+friday&c=beach-towel&r=4&b=kristen&race=1");
+  assert.equal(sent.length,0);
+  await els.make.on.submit({preventDefault(){}});
+  assert.equal(els.after.hidden,false);
+  assert.equal(els.visit.href,"/track/horse/yours/#n=nearly+friday&c=beach-towel&r=4&b=kristen");
+  els.by.value="somebody";els.by.on.input();
+  assert.equal(els.after.hidden,true);
+  assert.equal(els.go.hidden,false);
+  els.name.value="";els.name.on.input();
+  assert.equal(els.practice.hidden,true);
+  assert.equal(els.visit.hidden,true);
+  assert.equal(sent.length,1);
 });
 test("it says what it is, it's got no coin on it, and it's light", async () => {
   assert.match(html, /<h1>If you had a racehorse, what would you call it\?<\/h1>/); assert.match(html, /There’s no betting, nothing to win and nothing to pay\./); assert.match(html, /The front desk is an AI\./); assert.match(html, /Not affiliated with Nouns DAO\./); assert.match(html, /<noscript>/);

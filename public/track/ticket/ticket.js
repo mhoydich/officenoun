@@ -12,7 +12,7 @@
     reset();
     race = card.race;
     cards.after($("morning"));
-    $("bring").hidden = true;
+    $("visit").hidden = $("bring").hidden = true;
     $("picks").replaceChildren();
     $("card").hidden = !card.guest;
     $("missing").hidden = !!card.guest;
@@ -124,6 +124,9 @@
     const { name, from, line, hue } = g.horse;
     $("stall").textContent = `Stall ${String(g.stall).padStart(2, "0")}`;
     $("runner").textContent = name;
+    $("visit").hidden = false;
+    $("visit").textContent = "Visit and race " + name + " →";
+    $("visit").href = "/track/horse/" + (g.id + 1) + "/";
     $("runner").classList.toggle("long", name.length > 13);
     $("owner").textContent = `brought by ${from}`;
     $("line").textContent = line;

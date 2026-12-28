@@ -90,7 +90,7 @@
     const h = HORSES[id], p = MAPS[kind][f], c = document.createElement("canvas"); c.width = 58; c.height = 36; const g = c.getContext("2d"), dot = (x, y, w, t, col) => { g.fillStyle = col; g.fillRect(x + 1, y + 1, w, t); };
     const paint = { b: h.body, d: h.dark, s: mix(h.body, h.dark, .5), m: mix(h.body, h.dark, .35), h: "#241c1a", e: "#14141a" }, rows = p.map.split("\n").slice(1);
     if (id === 7) rows.forEach((r, y) => [...r].forEach((k, x) => { if (k !== ".") { dot(x - 1, y, 3, 1, "#9aa6d6"); dot(x, y - 1, 1, 3, "#9aa6d6"); } }));
-    rows.forEach((r, y) => [...r].forEach((k, x) => { if (k !== ".") dot(x, y, 1, 1, paint[k]); }));
+    rows.forEach((r, y) => [...r].forEach((k, x) => { if (k !== ".") dot(x, y, 1, 1, h.markings?.(p, x, y, k) ?? paint[k]); }));
     if (stall) { const [bx, by] = p.back; dot(bx - 5, by - 1, 11, 9, h.dark); dot(bx - 4, by - 1, 9, 8, PAPER); [...DIGIT[stall]].forEach((k, i) => { if (k === "1") dot(bx - 1 + i % 3, by + 1 + Math.floor(i / 3), 1, 1, NAVY); }); }
     const o = { c, back: p.back }; stable.set(key, o); return o;
   }
@@ -271,5 +271,5 @@
     } else SCENES[s.scene](c, s);
     if (!s.bare) { over(c, s); band(c, s); } c.restore();
   }
-  window.TRACK = { at, draw, raceNumber: R.raceNumber, W, H, ready, horse, left, sunTimes, land: { outside, grass, rail, shade } };
+  window.TRACK = { at, draw, raceNumber: R.raceNumber, W, H, ready, horse, left, sunTimes, land: { outside, grass, rail, shade, light, palm } };
 })();
