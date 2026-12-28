@@ -8,7 +8,7 @@ const biggest = (fits, high, low = 0) => { for (let i = 0; i < 40; i++) { const 
 // Where a turning wheel has got to. Every picture has its own angle and its own distance from the hub.
 export function onWheel(hub, i, turn) {
   const r = turn - hub.angles[i];
-  return { x: hub.x + hub.far[i] * Math.sin(r), y: hub.y - hub.far[i] * Math.cos(r), k: hub.k, r };
+  return { x: hub.x + hub.far[i] * Math.sin(r), y: hub.y - hub.far[i] * Math.cos(r), k: hub.ks ? hub.ks[i] : hub.k, r };
 }
 
 // ---- square pictures of one building each, with sky all round it. The building stands 88% of the way down and it's 70% as wide as the picture ----
@@ -123,4 +123,27 @@ export function ring(sizes, W, H) {
   const angles = []; let a = -Math.atan(sizes[0][0] / 2 / R);
   for (const [w] of sizes) { const t = Math.atan(w / 2 / R); angles.push(-(a + t)); a += 2 * t; } // the next one's always on the right, the same as on the street
   return { x: W / 2, y: out * k, R: R * k, rim: 74 * k, k, height: 2 * out * k, angles, far: sizes.map((s) => (R + s[1] / 2) * k) };
+}
+
+// ---- a lot of pictures that have nothing to do with each other ----
+// One block for each group, with its name on top. Each gets a share of the height, and fills it.
+export function blocks(groups, shares, W, H, TOP = 34) {
+  const spots = [], labels = [], room = H - TOP * groups.length; let y = 0;
+  groups.forEach((g, i) => {
+    const p = fold(g, W, room * shares[i] / sum(shares));
+    labels.push({ x: W < 700 ? 16 : Math.max(24, (W - 1320) / 2 + 24), y: y + TOP - 6 });
+    for (const s of p.spots) spots.push({ ...s, y: s.y + y + TOP });
+    y += TOP + p.height;
+  });
+  return { spots, labels, height: y };
+}
+
+// Rings of small places, one outside the other, with a hole in the middle to walk round in. Every place is the same size.
+export function rings(n, W, H, hole = .25) {
+  const out = Math.min(W, H) / 2, near = out * hole; let size, fit, m = 0;
+  do { m++; size = (out - near) / m; fit = Array.from({ length: m }, (_, j) => Math.floor(2 * Math.PI * (near + j * size) / size)); } while (sum(fit) < n);
+  const many = fit.map((f) => Math.floor(f * n / sum(fit))); // every ring's as full as the next one
+  for (let left = n - sum(many), j = m - 1; left > 0; left--, j = (j || m) - 1) many[j]++;
+  const places = many.flatMap((k, j) => Array.from({ length: k }, (_, i) => ({ ring: j, angle: (i + j % 2 / 2) * 2 * Math.PI / k, far: near + (j + .5) * size })));
+  return { x: W / 2, y: out, R: near, rim: near * .16, size, many, places, height: 2 * out };
 }
