@@ -240,7 +240,7 @@ def main():
     while pieces.qsize() < IN_HAND - 2 and (time.time() < ready or pieces.empty()):
         time.sleep(0.2)
     call, told, minute, again, round_again = Call(out), 0, collections.deque(maxlen=10), 0, 0
-    calls, tries, gone, n = collections.deque(), 0, 0.0, 0  # when it was picked up again, tries since the last good line, when that line went
+    calls, tries, gone, n = collections.deque(), 0, 0.0, 0  # dial times, tries since the last good line, when that line went
     say("on air")
     try:
         while True:
@@ -259,7 +259,7 @@ def main():
             taken = call.hand(b)
             if taken and tries and call.lasted() > ANSWERED:
                 say("they picked up again. quiet for", int(call.began - gone), "seconds, dialed", tries, "times. that's", len(calls), "this hour")
-                tries = 0
+                tries, told = 0, 0  # report a fresh heartbeat as soon as the line is back
             if taken:
                 if time.time() - told > 600:
                     lag = max(0, int(time.time() - (START + n * SEG))) if n else 0
@@ -280,6 +280,7 @@ def main():
             # A short or refused call still used a dial. Never issue extra
             # starts just because the receiver didn't stay for 20 seconds.
             calls.append(time.monotonic())
+            say("reconnect attempt", tries)
             call = Call(out)
     except KeyboardInterrupt:
         call.end()

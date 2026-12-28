@@ -526,7 +526,7 @@ export function evaluateRelayLog({ text, mtimeMs, error, nowMs = Date.now() }) {
   if (error) return result("warn", "cannot read relay log");
   if (!text?.trim()) return result("warn", "relay log is empty");
 
-  let state = "unknown", heartbeat = null, jumps = 0, redials = 0, replaying = false;
+  let state = "unknown", heartbeat = null, jumps = 0, redials = 0, attempts = null, replaying = false;
   let reason = "";
   for (const line of text.split(/\r?\n/)) {
     const msg = /^\d{2}:\d{2}:\d{2} (.*)$/.exec(line)?.[1];
@@ -538,7 +538,13 @@ export function evaluateRelayLog({ text, mtimeMs, error, nowMs = Date.now() }) {
       state = "starting";
       heartbeat = null;
       jumps = redials = 0;
+      attempts = null;
       replaying = false;
+    } else if (/^reconnect attempt \d+$/.test(msg)) {
+      // Older versions reported only successful reconnections.
+      attempts = (attempts ?? 0) + 1;
+      state = "reconnecting";
+      heartbeat = null;
     } else if (end?.[1] === "dialing again.") {
       state = "reconnecting";
       heartbeat = null;
@@ -565,7 +571,7 @@ export function evaluateRelayLog({ text, mtimeMs, error, nowMs = Date.now() }) {
   }
 
   const ageSec = Number.isFinite(mtimeMs) ? Math.round((nowMs - mtimeMs) / 1000) : null;
-  const details = { state, heartbeat, jumps, redials, replaying, ageSec };
+  const details = { state, heartbeat, jumps, redials, attempts, replaying, ageSec };
   if (state === "stopped") return result("off", "relay stopped (" + reason + ")", details);
   if (state === "unknown") return result("warn", "no relay heartbeat or start found", details);
   if (!heartbeat) return result("warn", state + ", awaiting relay heartbeat", details);
@@ -589,7 +595,8 @@ export function evaluateRelayLog({ text, mtimeMs, error, nowMs = Date.now() }) {
   const summary = [
     "last local heartbeat" + (heartbeatAge === null ? "" : " " + heartbeatAge + "s ago"),
     "piece " + piece + (lagSec === null ? "" : " (" + lagSec + "s behind)"),
-    held + " in hand", "repeats=" + repeats, "jumps=" + jumps, "redials=" + redials, ...warnings,
+    held + " in hand", "repeats=" + repeats, "jumps=" + jumps, "redials=" + redials,
+    ...(attempts === null ? [] : ["attempts=" + attempts]), ...warnings,
   ].join(", ");
   return result(status, summary, details);
 }

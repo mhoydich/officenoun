@@ -189,13 +189,18 @@ def redials(limit, durations):
 
     with patch.dict(os.environ, {"OUT": "local test"}), patch.object(relay, "REDIAL", limit), \
             patch.object(relay, "pieces", queue), patch.object(relay, "stop", _t.Event()), \
-            patch.object(relay, "Call", Receiver), patch.object(relay, "say"), \
+            patch.object(relay, "Call", Receiver), patch.object(relay, "say") as log, \
             patch.object(relay.threading, "Thread"), patch.object(relay.signal, "signal"), \
             patch.object(relay.time, "monotonic", lambda: now[0]), patch.object(relay.time, "sleep", wait):
         try:
             relay.main()
         except SystemExit as e:
             assert e.code == 1
+    events = [entry.args[0] for entry in log.call_args_list]
+    assert events.count("reconnect attempt") == len(calls) - 1
+    for i, event in enumerate(events):
+        if event == "they picked up again. quiet for":
+            assert events[i + 1] == "up"
     return calls[1:]  # the initial start has its own approval
 
 
