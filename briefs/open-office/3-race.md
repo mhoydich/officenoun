@@ -28,3 +28,13 @@ The eight films came off Mike's Mac on December 27 and they're cut. They're on t
 - What comes out is 180 plain h.264 pictures. They still want wrapping with sound. There isn't any in here.
 
 Every piece has been played back twice with two different cards on it. The card came out exactly as drawn, and nothing outside the box changed, in all 48,060 pictures. An ordinary encoder doesn't manage that. When the camera pans, it copies the sky that's sliding in out of the box, and then the card gets carried across the picture. `scripts/open-race-x264.patch` is what stops it, and `scripts/open-race-encode.sh` says how to use it.
+
+### The quiet bit between two races
+
+A race is five minutes and the next one starts the same second, so the picture used to cut straight from an empty field to the stands. Everybody's walked off by 4:40, so there was room to fix it without touching the clock.
+
+- At 4:43 the owl comes on with a lawnmower and mows one stripe. He's gone by 4:57.
+- From 4:58.4 to 4:59.6 the picture closes to the navy of the card's box. The card stays up on its own.
+- The next race opens out of the navy in its first second, and the card's already turned over to "off in 1:55".
+
+`scripts/open-race-quiet.py` draws it onto the films, and after that it's the same encoder and the same packer. It changed 25 of the 267 files: `047` to `049` for each winner, and `all-000`. All 25 were played back with two different cards: every card was exact, and nothing outside the box moved, in 4,500 pictures. If you're adding sound, the mower's from 4:43 to 4:57 and it should be silent from 4:58 to 0:01.
