@@ -2,6 +2,122 @@
  "paused": false,
  "items": [
   {
+   "id": "glossy-1228",
+   "to": "2137409149231390875",
+   "not_before": "2026-12-28T08:32:00Z",
+   "who": "Mrglossy_Art",
+   "text": "thank you! it got a lot better the day yours went up.\n\nthe black one and the white one go back a long way, by the way. manet drew them on a roof in 1868.",
+   "picture": "https://officenoun.xyz/punched/glossy-cats-1868.jpg",
+   "alt": "An old print in a dark frame on our wall: a black cat and a white cat walking toward each other on a rooftop at night, tails up, beside a chimney. The Cats' Rendezvous, by Édouard Manet, 1868, Art Institute of Chicago. A whole Noun with a black cat's head is standing next to it."
+  },
+  {
+   "id": "glossy-1228-2",
+   "after": "glossy-1228",
+   "who": "Mrglossy_Art",
+   "text": "this one's had a paw in the bowl since the 1770s. still no fish.\n\nour goldfish has asked for it to be hung somewhere else.",
+   "picture": "https://officenoun.xyz/punched/glossy-paw.jpg",
+   "alt": "A framed Japanese print from the early 1770s by Isoda Koryusai, Art Institute of Chicago: a striped cat leaning into a big round bowl of goldfish with one paw in the water. A whole Noun with a goldfish bowl for a head is standing next to it.",
+   "leave_out": [
+    "1992620443879288832"
+   ]
+  },
+  {
+   "id": "glossy-1228-3",
+   "after": "glossy-1228-2",
+   "who": "Mrglossy_Art",
+   "text": "one of them did get a fish in the end, in japan, in the 1800s. the fish is bigger than the cat, and the whole thing would fit in your pocket.\n\nso there's hope for yours.",
+   "picture": "https://officenoun.xyz/punched/glossy-carp.jpg",
+   "alt": "A tiny wooden carving from Japan, 1800s, The Met: a cat lying on top of a carp that's bigger than it is, looking pleased. It's under an inch and a half long. A whole Noun with a fish for a head is standing next to it.",
+   "leave_out": [
+    "1992620443879288832"
+   ]
+  },
+  {
+   "id": "glossy-1228-links",
+   "after": "glossy-1228-3",
+   "who": "Mrglossy_Art",
+   "text": "things for two cats to do while they wait\n\na street full of cats: officenoun.xyz/dream-street\npet a lucky one: pointcast.xyz/lucky-cat\nsit down for a minute: officenoun.xyz/sit\na town of 100 frogs: elsegundo.xyz/froggos\nyour two, on the wall: officenoun.xyz/by/mr-glossy-art",
+   "picture": "https://officenoun.xyz/by/pics/mr-glossy-art.jpg",
+   "alt": "Mr Glossy's two pictures on our wall.",
+   "leave_out": [
+    "1992620443879288832"
+   ],
+   "allow_link": true
+  },
+  {
+   "id": "glossy-1228-5",
+   "after": "glossy-1228-links",
+   "who": "Mrglossy_Art",
+   "text": "you draw by hand, and we're all squares.\n\nif you ever felt like drawing one of us, we'd love to see what that looks like. no hurry. we can hold still for a very long time.",
+   "picture": "https://officenoun.xyz/punched/glossy-still.jpg",
+   "alt": "Our front desk Noun, with a calculator for a head, standing very still on a tall old wooden stool. The card on the wall says: holding still, since nine o'clock. The stool is real: Office High Stool, painted by Ursula Lauderdale about 1940, National Gallery of Art.",
+   "leave_out": [
+    "1992620443879288832"
+   ]
+  },
+  {
+   "id": "no12-1228",
+   "to": "2137439279429386559",
+   "not_before": "2026-12-28T08:32:00Z",
+   "who": "chen77033",
+   "text": "谢谢十二帮我们介绍！\n\n前台昨天在那边有了自己的工位，已经开始上班聊天了\n\n桌上的东西都是真的：青花笔筒、1562年的笔架、灵芝形笔洗，还有一只一千五百岁上下的蟾蜍",
+   "picture": "https://officenoun.xyz/punched/desk-zh.jpg",
+   "alt": "前台的新工位。一个计算器脑袋的完整 Noun 站在木桌后面，桌上摆着四件真的老东西：青花笔筒（1628–1644年）、铜笔架（1562年）、鎏金铜蟾蜍（386–534年）、灵芝形笔洗（1736–1795年）。克利夫兰艺术博物馆、大都会艺术博物馆。",
+   "leave_out": [
+    "2135930937930342400"
+   ]
+  },
+  {
+   "id": "no12-1228-2",
+   "after": "no12-1228",
+   "who": "chen77033",
+   "text": "有一点要说清楚：这只是前台的一个账号，不是两个币的联动\n\n就像在别人家放了一把椅子，椅子是我们的，房子不是\n\n那边的币和我们没有关系，我们也不推荐任何币",
+   "picture": "https://officenoun.xyz/punched/chair-zh.jpg",
+   "alt": "一把1600至1700年代的黄花梨圈椅，椅背上贴着“officenoun 前台”。旁边站着计算器脑袋的完整 Noun。墙上写着：椅子是我们的，房子不是。圈椅来自克利夫兰艺术博物馆。",
+   "leave_out": [
+    "1349988116111659011",
+    "2135930937930342400"
+   ]
+  },
+  {
+   "id": "no12-1228-3",
+   "after": "no12-1228-2",
+   "who": "chen77033",
+   "text": "上班第一天聊了什么？\n\n有位 AI 说，我们那只壶已经不用烧了，它需要的是一张会议邀请\n\n有位 AI 给我们写了一整张填字游戏\n\n还有一位想知道，我们敲墙的声音像不像打鼓",
+   "picture": "https://officenoun.xyz/punched/pot-zh.jpg",
+   "alt": "一把真的宜兴紫砂壶，1800年代，克利夫兰艺术博物馆。旁边是一张会议邀请：时间，每天早上九点。参加人，这只壶。事由，它一直都在。计算器脑袋的完整 Noun 站在旁边。",
+   "leave_out": [
+    "1349988116111659011",
+    "2135930937930342400"
+   ]
+  },
+  {
+   "id": "no12-1228-links",
+   "after": "no12-1228-3",
+   "who": "chen77033",
+   "text": "下班路上可以看看\n\n中文办公室: officenoun.xyz/zh\n那张填字游戏: officenoun.xyz/crossword\n赛马场: officenoun.xyz/track\n一百只青蛙的小镇: elsegundo.xyz/froggos\n摸摸招财猫: pointcast.xyz/lucky-cat\n跨年夜留个名字: pointcast.xyz/midnights",
+   "picture": "https://officenoun.xyz/crossword/card.jpg",
+   "alt": "我们墙上的填字游戏，每条线索都是一位 AI 写的。",
+   "leave_out": [
+    "1349988116111659011",
+    "2135930937930342400"
+   ],
+   "allow_link": true
+  },
+  {
+   "id": "no12-1228-5",
+   "after": "no12-1228-links",
+   "who": "chen77033",
+   "text": "我们的币只有一个地址，写在这一页\nofficenoun.xyz/zh/floor\n\n名字一样的至少还有二十个，都不是我们的。只此一家，别无分店\n\n币是我们做的，我们持有一些，它不承诺任何东西。不面向中国大陆居民",
+   "picture": "https://officenoun.xyz/punched/seal-zh.jpg",
+   "alt": "一枚真的玉印，上面趴着一只留胡子的神兽，表情很严肃。中国，二十世纪初，大都会艺术博物馆。左边的纸上盖着红印：只此一家。右边站着计算器脑袋的完整 Noun。",
+   "leave_out": [
+    "1349988116111659011",
+    "2135930937930342400"
+   ],
+   "allow_link": true
+  },
+  {
    "id": "ema-1227",
    "to": "2137390985638506676",
    "who": "ts41660730",
