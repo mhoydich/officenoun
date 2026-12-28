@@ -28,13 +28,14 @@ test("the letters in a link are for one badge and one account", async () => {
   for (const none of [B.pass("mike", "x", "mhoydich"), B.pass(mike.address, "x", ""), B.pass(mike.address, "", "mhoydich")]) assert.equal(await none, "");
 });
 
-test("the same seed is the same badge anywhere, and that's what goes in a passkey", async () => {
+test("a legacy passkey restores the same badge on a second device", async () => {
   const seed = crypto.getRandomValues(new Uint8Array(32)), a = await B.make(seed), b = await B.make(seed); assert.equal(a.address, b.address); assert.notEqual(a.address, mike.address); assert.equal(mike.seed.length, 32);
   /* a well-known pair, so it's really ed25519 and not only the same as itself (rfc 8032, the first test) */
   const hex = (h) => Uint8Array.from(h.match(/../g), (x) => parseInt(x, 16)); assert.deepEqual(B.keyOf((await B.make(hex("9d61b19deffd5a60ba844af492ec2cc44449c5697b326919703bac031cae7f60"))).address), hex("d75a980182b10ab7d54bfed3c964073a0ee172f3daa62325af021a68f707511a"));
-  const box = Me.packed(seed, "mike"); assert.equal(box.length, 36); const back = await Me.unpacked(box); assert.equal(back.name, "mike"); assert.equal(back.address, a.address);
-  assert.ok(Me.packed(seed, "ミケミケミケミケミケ").length <= 64); assert.equal((await Me.unpacked(Me.packed(seed, "ミケ"))).name, "ミケ");
-  for (const bad of [new Uint8Array(0), seed, Me.packed(seed, "fuckface")]) assert.equal(await Me.unpacked(bad), null);
+  const legacy = name => Uint8Array.from([...seed, ...new TextEncoder().encode(name)]);
+  const back = await Me.unpacked(legacy("mike")); assert.equal(back.name, "mike"); assert.equal(back.address, a.address);
+  assert.equal((await Me.unpacked(legacy("ミケ"))).name, "ミケ");
+  for (const bad of [new Uint8Array(0), seed, legacy("fuckface"), legacy("a".repeat(33))]) assert.equal(await Me.unpacked(bad), null);
   /* signing on the second device is the same as signing on the first */
   const m = await signed(0, back, "mike", "in a plan"); assert.equal((await B.proofs([m], ROOM)).get(m.id), a.address);
 });
