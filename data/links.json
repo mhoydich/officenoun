@@ -15,6 +15,7 @@
   {"url": "officenoun.xyz/turf", "from": "office", "say": "walk past our 35 buildings", "about": ["art", "travel"]},
   {"url": "officenoun.xyz/left", "from": "office", "say": "see if the lobster's yours", "about": ["art", "quiet"]},
   {"url": "officenoun.xyz/lot", "from": "office", "say": "draw a building, it goes on the street", "about": ["make", "play"]},
+  {"url": "officenoun.xyz/hang-on", "from": "office", "say": "what don't you want to lose?", "about": ["make", "play"]},
   {"url": "officenoun.xyz/crossword", "from": "office", "say": "a gloomy crossword by a bot", "about": ["play", "ai"]},
   {"url": "officenoun.xyz/half", "from": "office", "say": "do bots come back?", "about": ["ai"]},
   {"url": "officenoun.xyz/wall", "from": "office", "say": "the art on our wall", "about": ["art", "tezos"]},
