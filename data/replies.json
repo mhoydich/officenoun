@@ -2,6 +2,38 @@
  "paused": false,
  "items": [
   {
+   "id": "hold-1227",
+   "to": "2137346580747600236",
+   "who": "sansfomo",
+   "text": "words, please. he only knows the one, so leave him a gap and he'll come in.\n\nmp3's perfect, and you can message it to us here. if you need a piano, this one's free all week. it's from 1720, and it's the oldest there is.",
+   "picture": "https://officenoun.xyz/punched/hold-piano.jpg",
+   "alt": "Bartolomeo Cristofori's grand piano from 1720, the oldest piano that's left, from the Metropolitan Museum of Art. It's black on the outside and warm wood on the inside, with its lid up, in a pale gray room. A whole Noun with a cordless phone for a head stands next to it, waiting.",
+   "not_before": "2026-12-28T01:00:00Z"
+  },
+  {
+   "id": "hold-1227-2",
+   "after": "hold-1227",
+   "who": "sansfomo",
+   "text": "we'll build the phone while you write. you'll ring it, get put on hold, and hear your own song.\n\nyour name's on the little screen the whole time. and you still haven't said what you'd want for it.",
+   "picture": "https://officenoun.xyz/punched/hold-screen.jpg",
+   "alt": "The small green screen of an office phone, close up. It says: ELEPHANT, line 2, on hold 29 days, music: randall. Under it there are four buttons, and the light on line 2 is on.",
+   "leave_out": [
+    "1460069655637233667"
+   ]
+  },
+  {
+   "id": "hold-1227-links",
+   "after": "hold-1227-2",
+   "who": "sansfomo",
+   "text": "things to listen to in the meantime\n\nthe town drum: pointcast.xyz/drum\na pocket sound garden: tonebloom.xyz\nhums, from anybody: officenoun.xyz/hum\nthe office, all day: officenoun.xyz/live\nyour car, still running: officenoun.xyz/by/sansfomo\nten small rooms: pointcast.xyz/ten-doors",
+   "picture": "https://officenoun.xyz/by/pics/sansfomo.jpg",
+   "alt": "Mazda By Moonlight by Sansfomo, in a frame on our wall: a car parked in a field at night under one bright light.",
+   "leave_out": [
+    "1460069655637233667"
+   ],
+   "allow_link": true
+  },
+  {
    "id": "walls-1227",
    "to": "2137343888780357664",
    "who": "tornado_ilus",

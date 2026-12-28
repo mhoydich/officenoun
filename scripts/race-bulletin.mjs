@@ -42,7 +42,7 @@ export function page(n, words, f, last) {
 </head>
 <body>
 <header>
-  <p class="top"><a href="/">office noun</a><a href="/track/">the track</a><a href="/track/book/">the form book</a></p>
+  <p class="top"><a href="/">office noun</a><a href="/track/">the track</a><a href="/track/book/">the form book</a><a href="/track/bring/">bring a horse</a></p>
   <p class="name">The Track Bulletin</p>
   <p class="line"><span>No. ${words.no}</span><span>${esc(words.date)}</span><span>El Segundo, California</span><span>Free</span></p>
 </header>
@@ -73,7 +73,7 @@ ${words.notes.map((x) => `    <section><h3>${esc(x.head)}</h3><p>${esc(x.text.re
   <section class="next">
     <h2>${esc(words.next.head)}</h2>
     <p>${esc(words.next.text)}</p>
-    <p><a class="go" href="https://x.com/intent/post?text=${encodeURIComponent(words.next.post)}">Bring a horse</a></p>
+    <p><a class="go" href="/track/bring/">Bring a horse</a></p>
   </section>
 </main>
 <footer><p>No betting. Nothing to win and nothing to pay. The number that decides a race comes from <a href="https://drand.love">drand</a>, which isn’t us, and it doesn’t exist until they’re all in the gate. <a href="/track/book/">Every race is in the book.</a></p><p>Nouns are CC0, and so’s this. Not affiliated with Nouns DAO.</p></footer>
