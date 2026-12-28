@@ -50,6 +50,33 @@ test("when it opens is said in the visitor's own time", () => {
   assert.equal(Q.whenOf(opens, opens - 20 * 3600e3, LA), "tomorrow at 9:00 am");
 });
 
+test("tomorrow follows the visitor's calendar across a short or long Sunday", () => {
+  const spring = t("2027-03-13T23:30:00-08:00"), fall = t("2027-11-07T00:30:00-07:00");
+  assert.equal(Q.whenOf(Q.show(spring).opens, spring, LA), "monday, march 15 at 9:00 am");
+  assert.equal(Q.whenOf(Q.show(fall).opens, fall, LA), "tomorrow at 9:00 am");
+  assert.equal(Q.whenOf(Q.show(spring).opens, spring, "Europe/Paris"), "tomorrow at 5:00 pm");
+});
+
+test("only the four open breaks lead to the track, and the last one ends at closing", () => {
+  for (const [i, time] of ["09:25", "09:55", "10:25", "10:55"].entries()) {
+    const start = t(`2027-01-04T${time}:00-08:00`), end = start + 5 * Q.MIN;
+    assert.equal(Q.clock(start - 1).race, false);
+    for (const tick of [start, end - 1]) {
+      const c = Q.clock(tick);
+      assert.equal(c.race, true);
+      assert.equal(c.turns, end);
+      assert.equal(c.closing, i === 3);
+    }
+    assert.equal(Q.clock(end).race, false);
+  }
+  for (const day of ["2027-01-01", "2027-01-10", "2027-01-18"]) {
+    const c = Q.clock(t(day + "T09:25:00-08:00"));
+    assert.equal(c.work, false);
+    assert.equal(c.race, false);
+  }
+  assert.match(page, /href: "\/track\/"[^\n]+target: "_blank", rel: "noopener noreferrer"/);
+});
+
 test("one clock for everybody: work to :25 and :55, the race after each", () => {
   const c = (hms) => { const { work, left } = Q.clock(t(`2027-01-04T${hms}-08:00`)); return [work, Q.count(left)]; };
   assert.deepEqual(c("09:00:00"), [true, "25:00"]); assert.deepEqual(c("09:24:59"), [true, "0:01"]);

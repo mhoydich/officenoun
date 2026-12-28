@@ -16,7 +16,7 @@ let at = "ask", me = null, job = "", lastName = "", warned = "";
 /* self: whoever this browser knows you as, from me.js, or null. known: everybody who's sat down from it */
 let self = null, known = [], badges = new Map(), via = "", posted = "", busy = false, far = false;
 let room = { messages: [], ops: [] }, mine = [], owed = null, sending = Promise.resolve();
-let working = null, playing = null, drawn = "", picture = "", owedShown = false;
+let playing = null, drawn = "", picture = "", owedShown = false;
 let suggestion = suggestedJob(location.hash);
 let privateSource = null, clearPrivate = null;
 /* A missing optional helper must never keep someone from their desk or ordinary picture. */
@@ -450,16 +450,29 @@ function look() {
 }
 
 /* ---- the clock ---- */
+let previous = null;
+// Keep the original desk open. Reuse the link so the clock never takes focus away.
+const raceLink = Object.assign(document.createElement("a"), {
+  href: "/track/", textContent: "watch the race ↗", target: "_blank", rel: "noopener noreferrer"
+});
+raceLink.setAttribute("aria-label", "watch the race (opens in a new tab)");
 function tick() {
-  const t = Date.now(), c = Q.clock(t), on = Q.show(t).on;
-  put("phase", c.work ? on ? "everybody's working" : "work time" : on ? "it's the race" : "it's the break");
+  const c = Q.clock(Date.now());
+  if (c.race && $("tv").hidden) {
+    if (!raceLink.isConnected) $("phase").replaceChildren(raceLink);
+  } else if (c.work) put("phase", c.on ? "everybody's working" : "work time");
+  else put("phase", c.race ? "it's the race" : "it's the break");
   put("count", Q.count(c.left));
-  put("turns", c.work ? `${on ? "race" : "break"} at ${Q.timeOf(c.turns)}` : `back to work at ${Q.timeOf(c.turns)}`);
-  if (working !== null && working !== c.work) {
+  const next = c.work ? (c.on ? "race" : "break") : (c.closing ? "office closes" : "back to work");
+  put("turns", `${next} at ${Q.timeOf(c.turns)}`);
+  if (previous && (previous.work !== c.work || previous.on !== c.on)) {
     look();
-    if (at === "in" || at === "finished") say(c.work ? "back to work." : on ? "pens down. it's the race." : "pens down. five minutes off.");
+    if (at === "in" || at === "finished") {
+      if (previous.on && !c.on) say("the office is closed.");
+      else say(c.work ? "back to work." : c.race ? "pens down. it's the race." : "pens down. five minutes off.");
+    }
   }
-  working = c.work;
+  previous = c;
   nudge();
 }
 

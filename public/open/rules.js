@@ -3,7 +3,7 @@
 import { ROOM, GONE, cleanName, deskName } from "./copied/seats.js";
 import { rude } from "./copied/words.js";
 import { API } from "../just-now/rules.js";
-import { MIN } from "./hours.js";
+import { MIN, show } from "./hours.js";
 
 export { ROOM, API, GONE, deskName, rude };
 export { MIN, TZ, FIRST, OFF, dayOff, show } from "./hours.js";
@@ -12,7 +12,9 @@ export { MIN, TZ, FIRST, OFF, dayOff, show } from "./hours.js";
 export const WORK = 25 * MIN, ROUND = 30 * MIN;
 export function clock(t) {
   const into = ((t % ROUND) + ROUND) % ROUND, work = into < WORK;
-  return { work, left: (work ? WORK : ROUND) - into, turns: t - into + (work ? WORK : ROUND) };
+  const left = (work ? WORK : ROUND) - into, turns = t + left;
+  const { on, closes } = show(t), race = on && !work;
+  return { work, left, turns, on, race, closing: race && turns === closes };
 }
 export const count = (ms) => { const s = Math.ceil(ms / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
 
@@ -21,9 +23,15 @@ const say = (t, options, timeZone) => new Intl.DateTimeFormat("en-US", { ...opti
 export const timeOf = (t, zone) => say(t, { hour: "numeric", minute: "2-digit" }, zone);
 export const dateOf = (t, zone) => say(t, { month: "long", day: "numeric", year: "numeric" }, zone);
 export function whenOf(at, now, zone) {
-  const day = (t) => say(t, { year: "numeric", month: "numeric", day: "numeric" }, zone), clockTime = timeOf(at, zone);
-  if (day(at) === day(now)) return `today at ${clockTime}`;
-  if (day(at) === day(now + 24 * 60 * MIN)) return `tomorrow at ${clockTime}`;
+  // Compare local calendar dates. A day when the clocks change can be 23 or 25 hours.
+  const calendar = new Intl.DateTimeFormat("en-US", { timeZone: zone, year: "numeric", month: "numeric", day: "numeric" });
+  const date = (t) => {
+    const parts = Object.fromEntries(calendar.formatToParts(t).map(({ type, value }) => [type, value]));
+    return Date.UTC(parts.year, parts.month - 1, parts.day);
+  };
+  const apart = date(at) - date(now), clockTime = timeOf(at, zone);
+  if (apart === 0) return `today at ${clockTime}`;
+  if (apart === 24 * 60 * MIN) return `tomorrow at ${clockTime}`;
   return `${say(at, { weekday: "long", month: "long", day: "numeric" }, zone)} at ${clockTime}`;
 }
 
