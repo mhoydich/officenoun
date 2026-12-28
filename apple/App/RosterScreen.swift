@@ -85,20 +85,7 @@ struct RosterScreen: View {
         .clipShape(RoundedRectangle(cornerRadius: side * 0.06, style: .continuous))
         .shadow(color: .black.opacity(0.28), radius: 16, y: 8)
         .offset(x: swipeOffset * 0.35)
-        .gesture(
-            DragGesture(minimumDistance: 24)
-                .onChanged { value in
-                    if !layout.television && abs(value.translation.width) > abs(value.translation.height) {
-                        swipeOffset = max(-90, min(90, value.translation.width))
-                    }
-                }
-                .onEnded { value in
-                    let dx = value.translation.width
-                    withAnimation(.spring(response: 0.25, dampingFraction: 0.82)) { swipeOffset = 0 }
-                    guard !layout.television, abs(dx) > 60 else { return }
-                    if dx < 0 { stepDay(1) } else { stepDay(-1) }
-                }
-        )
+        .modifier(PortraitSwipeModifier(enabled: !layout.television, offset: $swipeOffset, onStep: stepDay))
         .frame(maxWidth: layout.wide ? side : .infinity)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Day \(noun.day)\(noun.isOriginal ? ", original drawing" : ""). " + noun.traits)
@@ -332,5 +319,32 @@ struct RosterScreen: View {
                 }
             }
         }
+    }
+}
+
+private struct PortraitSwipeModifier: ViewModifier {
+    let enabled: Bool
+    @Binding var offset: CGFloat
+    let onStep: (Int) -> Void
+
+    @ViewBuilder func body(content: Content) -> some View {
+        #if os(tvOS)
+        content
+        #else
+        content.gesture(
+            DragGesture(minimumDistance: 24)
+                .onChanged { value in
+                    if enabled && abs(value.translation.width) > abs(value.translation.height) {
+                        offset = max(-90, min(90, value.translation.width))
+                    }
+                }
+                .onEnded { value in
+                    let dx = value.translation.width
+                    withAnimation(.spring(response: 0.25, dampingFraction: 0.82)) { offset = 0 }
+                    guard enabled, abs(dx) > 60 else { return }
+                    if dx < 0 { onStep(1) } else { onStep(-1) }
+                }
+        )
+        #endif
     }
 }

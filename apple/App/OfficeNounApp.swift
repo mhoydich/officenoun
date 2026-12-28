@@ -23,9 +23,13 @@ struct OfficeNounApp: App {
         }
         #else
         WindowGroup { content }
+            #if !os(tvOS)
             .commands {
-                StationCommands(model: store.model)
+                if let model = store.model {
+                    StationCommands(model: model)
+                }
             }
+            #endif
         #endif
     }
 
@@ -50,11 +54,11 @@ private final class StationBootstrap: ObservableObject {
     }
 }
 
+#if !os(tvOS)
 private struct StationCommands: Commands {
     @ObservedObject var model: StationModel
 
     var body: some Commands {
-        #if !os(tvOS)
         CommandMenu("Station") {
             Button("Live TV") { model.playing = nil; model.section = .live }
                 .keyboardShortcut("1", modifiers: .command)
@@ -97,9 +101,9 @@ private struct StationCommands: Commands {
             }
             .disabled(model.playing == nil)
         }
-        #endif
     }
 }
+#endif
 
 #if os(macOS)
 private struct StationMenuExtra: View {
