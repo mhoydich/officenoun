@@ -333,7 +333,7 @@ $("trays").add(results);
 TRAYS.forEach(name=>$("trays").add(new Option(name,name)));
 $("trays").onchange=ev=>choose(ev.target.value);
 $("maker").onclick=()=>choose("Make");
-for(const tray of ["Mix","Visitors","Day trips","Night train","Stations"]){
+for(const tray of ["Mix","Froggos","Tezzardz","Buildings","Visitors"]){
   $("quick").append(button(tray,"",()=>choose(tray)));
 }
 let searchTimer;
