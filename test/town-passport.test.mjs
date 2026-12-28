@@ -95,10 +95,12 @@ test("Ed25519 Passport JWT verifies valid claims and rejects alg tricks, tamperi
   await assert.rejects(Auth.verifyPassportJwt(jwt, jwks, { nowSec: now + 4000 }), /token-expired/);
 });
 
-test("full stateless PKCE round-trip: /auth/start -> /auth/callback -> /auth/session -> logout", async () => {
+test("full stateless PKCE round-trip: /auth/start -> /auth/callback -> /auth/session -> logout", async (t) => {
   Auth.clearJwksCache();
   const { privateKey, jwks, kid } = await makeEd25519JwkPair("pc-1");
-  const now = Math.floor(Date.now() / 1000);
+  // Start reads Date.now() after discovery. Keep it on the callback's clock across second boundaries.
+  const now = 1_800_000_000;
+  t.mock.method(Date, "now", () => now * 1000);
   let seenChallenge = "";
   let seenVerifier = "";
 
