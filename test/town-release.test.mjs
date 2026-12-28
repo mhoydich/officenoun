@@ -7,7 +7,7 @@ import { onRequestGet as callback } from "../functions/auth/callback.js";
 import { onRequestGet as session, onRequestPost as post } from "../functions/auth/session.js";
 import { onRequestGet as mail } from "../functions/auth/knock.js";
 import * as auth from "../functions/_lib/town-auth.js";
-import { exportPublicJwks } from "../functions/_lib/town-issuer.js";
+import { exportPublicJwks, verifyClientMetadata } from "../functions/_lib/town-issuer.js";
 import { readLimited } from "../functions/_lib/read-limited.js";
 
 const site = "https://office.example", issuer = "https://home.example";
@@ -57,11 +57,26 @@ test("failed or mismatched discovery never redirects or creates a transaction", 
   }
 });
 
+test("Pages fetch never follows a redirect for discovery, public keys or client registration", async () => {
+  const calls = [];
+  const fetcher = async (url, init) => {
+    calls.push([url, init.redirect]);
+    return Response.redirect("https://other.example/response", 307);
+  };
+  const meta = issuer + "/.well-known/town.json", keys = issuer + "/keys";
+  await assert.rejects(auth.discoverIssuer(issuer, { fetcher }), /issuer-unavailable/);
+  await assert.rejects(auth.fetchJwks(keys, { fetcher, forceRefresh: true }), /jwks-unavailable/);
+  await assert.rejects(verifyClientMetadata(meta, issuer + "/auth/callback", {
+    fetcher, trustedOrigins: [issuer],
+  }), /client-metadata-unreachable/);
+  assert.deepEqual(calls, [[meta, "manual"], [keys, "manual"], [meta, "manual"]]);
+});
+
 test("the callback pins the issuer, rejects mixed responses, and never accepts generic access tokens", async () => {
   const multi = { ...env, TOWN_ALLOWED_ISSUERS: issuer + ",https://other.example" };
   const calls = [], fetcher = async (url, init) => {
     calls.push(url);
-    assert.equal(init.redirect, "error");
+    assert.equal(init.redirect, "manual");
     if (url === issuer + "/.well-known/town.json") return Response.json(doc);
     if (url === issuer + "/token") return Response.json({ access_token: "wrong-purpose" });
     throw Error("unexpected request");

@@ -156,7 +156,7 @@ function safeHttpsEndpoint(raw, expectedOrigin) {
 export async function discoverIssuer(issuerOrigin, { fetcher = fetch } = {}) {
   if (!issuerOrigin || townOrigin(issuerOrigin) !== issuerOrigin) throw Error("bad-issuer");
   const r = await fetcher(issuerOrigin + "/.well-known/town.json", {
-    signal: AbortSignal.timeout(6000), redirect: "error",
+    signal: AbortSignal.timeout(6000), redirect: "manual",
     headers: { accept: "application/json", "user-agent": "officenoun-town-auth/1" },
   });
   if (!r.ok) throw Error("issuer-unavailable");
@@ -177,7 +177,7 @@ export async function fetchJwks(jwksUri, { fetcher = fetch, now = Date.now(), fo
   const cached = jwksCache.get(jwksUri);
   if (!forceRefresh && cached && cached.expiresAt > now) return cached.jwks;
   const r = await fetcher(jwksUri, {
-    signal: AbortSignal.timeout(6000), redirect: "error",
+    signal: AbortSignal.timeout(6000), redirect: "manual",
     headers: { accept: "application/json", "user-agent": "officenoun-town-auth/1" },
   });
   if (!r.ok) throw new Error("jwks-unavailable");

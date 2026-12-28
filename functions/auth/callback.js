@@ -85,7 +85,7 @@ export async function onRequestGet({ request, env }, { fetcher = fetch, nowSec =
   try {
     tokenRes = await fetcher(meta.tokenEndpoint, {
       method: "POST",
-      redirect: "error",
+      redirect: "manual",
       signal: AbortSignal.timeout(8000),
       headers: {
         "content-type": "application/x-www-form-urlencoded",

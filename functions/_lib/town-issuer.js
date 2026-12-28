@@ -63,7 +63,7 @@ export async function verifyClientMetadata(clientId, redirectUri, { fetcher = fe
   }
 
   const res = await fetcher(cUrl.href, {
-    redirect: "error",
+    redirect: "manual",
     signal: AbortSignal.timeout(6000),
     headers: { accept: "application/json", "user-agent": "pointcast-town-issuer/1" },
   });
