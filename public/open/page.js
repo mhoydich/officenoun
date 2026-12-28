@@ -577,6 +577,7 @@ if (me) suggestion = "";
 if (self && via === who(self.name)) via = "";
 go(me ? (me.done ? "finished" : "in") : "ask");
 Me.watchBadges(refreshBadges);
+import("../kit/passport/pointcast.js").then(m => m.offerPointCast("desk", () => at === "name" ? job : suggestion)).catch(() => { /* optional */ });
 if (me) lastName = /^desk \d+$/.test(me.name) ? "" : me.name;
 tick();
 read();

@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src https://pointcast.xyz/api/connect/token; base-uri 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#101e45">
+  <title>Badge preview · Office Noun</title>
+  <script src="return.js" defer></script>
+  <link rel="icon" href="/noun.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../desk.css">
+  <link rel="stylesheet" href="review.css">
+</head>
+<body>
+  <header class="bar"><a href="/open/">office noun</a><span>visitor desk</span><a href="../">town passport</a></header>
+  <main>
+    <h1>your badge<span>.</span></h1>
+    <p class="intro" id="status" role="status">Checking your return from PointCast…</p>
+    <noscript><p>Turn on JavaScript to bring a card. You can close this tab without saving.</p></noscript>
+    <div class="ticket" id="ticket" hidden>
+      <div class="portrait">
+        <div class="stamp"><span>office noun</span><span id="job"></span></div>
+        <canvas id="portrait" width="640" height="416" role="img" aria-label="a visitor’s Noun at a desk"></canvas>
+        <div class="plate"><strong id="plate-name"></strong><span id="plate-caption"></span></div>
+      </div>
+      <form id="review" class="stub" autocomplete="off" novalidate>
+        <div id="choices" hidden>
+          <label for="badge">Badge on this device</label>
+          <select id="badge"><option value="">make a new badge</option></select>
+        </div>
+        <div id="nickname">
+          <label for="name">Your desk name</label>
+          <input id="name" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="20" placeholder="nickname" aria-describedby="limit error">
+          <p class="small" id="limit">Up to ten letters. Use a nickname you’re happy to share.</p>
+        </div>
+        <p id="match" class="small"></p>
+        <label id="suggest"><input type="checkbox" id="remember">Suggest this badge next time I use PointCast in this browser.</label>
+        <p id="error" role="alert"></p>
+        <button type="submit" id="confirm" class="main">save badge</button>
+        <p class="small">Anyone using this browser can use a saved badge.</p>
+      </form>
+    </div>
+    <p class="exit"><a id="back" href="../">back to town passport</a></p>
+  </main>
+</body>
+</html>

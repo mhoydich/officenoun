@@ -206,6 +206,27 @@
     return state.local;
   }
 
+  // Preserve the latest local history and PointCast preference across a rename or a legacy restore.
+  async function storeBadge(p, existing) {
+    var written = false;
+    await idbUse("readwrite", function (s) {
+      var read = s.get(p.address);
+      read.onsuccess = function () {
+        var current = read.result;
+        if (existing && !current) return;
+        delete p.pointcast;
+        if (current) {
+          p.days = current.days || [];
+          p.on = current.on || [];
+          if (current.pointcast) p.pointcast = current.pointcast;
+        }
+        s.put(Object.assign({}, p));
+        written = true;
+      };
+    });
+    if (!written) throw new Error("badge-removed");
+  }
+
   async function saveName(rawName) {
     var name = cleanName(rawName);
     if (!name) throw new Error("bad-name");
@@ -224,13 +245,7 @@
     }
     if (p.address) {
       try {
-        var written = await idbUse("readwrite", function (s) {
-          if (!existing) return s.put(Object.assign({}, p));
-          var key = s.getKey(p.address);
-          key.onsuccess = function () { if (key.result === p.address) s.put(Object.assign({}, p)); };
-          return key;
-        });
-        if (written !== p.address) throw new Error("badge-removed");
+        await storeBadge(p, existing);
         stored.add(p);
       } catch (e) {
         if (existing) { await loadLocal(); emit(); throw e; }
@@ -268,10 +283,7 @@
     var handle = new Uint8Array((cred && cred.response && cred.response.userHandle) || []);
     var p = await unpackPasskey(handle);
     if (!p) throw new Error("bad-passkey");
-    var all = await idbUse("readonly", function (s) { return s.getAll(); });
-    var old = all.find(function (v) { return v.address === p.address; });
-    if (old) { p.days = old.days || []; p.on = old.on || []; }
-    await idbUse("readwrite", function (s) { return s.put(Object.assign({}, p)); });
+    await storeBadge(p, false);
     stored.add(p);
     state.local = p;
     writeHint(p.name);

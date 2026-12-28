@@ -71,6 +71,7 @@ function render(p) {
   $("switch").hidden = !person;
   $("forget").open = false;
   $("forget").hidden = !person;
+  $("forget-pointcast").hidden = !person?.pointcast;
   $("forget-warning").textContent = person ? "This removes " + person.name + " · " + person.address.slice(-8) +
     " and its local history here. Public posts stay up. Save a private picture first if you want to use this badge again." : "";
   $("badge-summary").textContent = person ? person.name + " · saved here. Anyone using this browser can use this badge." : "Try a name to see your Noun. Save it here without email.";
@@ -116,6 +117,17 @@ $("select-badge").onclick = async () => {
     if (error.message === "badge-removed") await load();
     $("name-msg").textContent = "couldn’t change badges on this device.";
   }
+  finally { saving = false; }
+};
+$("forget-pointcast").onclick = async () => {
+  if (saving || !person?.pointcast) return;
+  saving = true;
+  try {
+    const removed = await Me.forgetPointCast(person);
+    await load();
+    $("name-msg").textContent = removed ? "shortcut forgotten. your badge stays here." : "the badges here have changed. check your selection.";
+    $(person ? "switch" : "name-in").focus();
+  } catch { $("name-msg").textContent = "couldn’t forget this shortcut. try again."; }
   finally { saving = false; }
 };
 $("remove").onclick = async () => {
@@ -195,7 +207,7 @@ async function load(refresh = false) {
   if (refresh && (before !== person || saving)) return;
   const next = list.filter(p => p.address && p.keys?.privateKey);
   // Returning from a file picker or password manager should leave the current form intact.
-  if (refresh && next.length === people.length && next.every((p, i) => p.address === people[i].address && p.name === people[i].name)) return;
+  if (refresh && next.length === people.length && next.every((p, i) => p.address === people[i].address && p.name === people[i].name && p.pointcast === people[i].pointcast)) return;
   people = next;
   render(people[0] || null);
   if (!person && list[0]) { $("name-in").value = list[0].name; portrait(list[0].name); }
@@ -203,3 +215,4 @@ async function load(refresh = false) {
 await load();
 await invitations.open();
 Me.watchBadges(() => load(true));
+import("./pointcast.js").then(m => m.offerPointCast("passport", () => job.value)).catch(() => { /* optional */ });

@@ -24,7 +24,12 @@ export function watchBadges(refresh) {
 }
 function changed() {
   // A notification carries no name, badge ID or key. Another tab reads its own drawer.
-  try { channel?.postMessage({ kind: "local" }); } catch { /* optional */ }
+  try {
+    // The one-time card preview writes a choice without subscribing to future events.
+    const sender = channel || new BroadcastChannel("town:passport");
+    sender.postMessage({ kind: "local" });
+    if (!channel) sender.close();
+  } catch { /* optional */ }
 }
 export async function stillHere(p) {
   if (!stored.has(p)) return true; // A visitor may be using a new badge without persistent storage.
@@ -65,12 +70,23 @@ export const nth = (n) => NTH[n - 1] ?? `${n}${[11, 12, 13].includes(n % 100) ? 
 /* the day this would be if they sat down now */
 export const dayNumber = (p, t) => p.days.length + (p.days.includes(dayOf(t)) ? 0 : 1);
 
+// Keep the optional PointCast suggestion on the badge. Local edits must preserve the
+// current record's preference, even if the tab has an old copy or a private picture.
+const validShortcut = value => typeof value === "string" && /^[a-f0-9]{64}$/.test(value);
+function withShortcut(p, shortcut) {
+  const row = { ...p };
+  if (validShortcut(shortcut)) row.pointcast = shortcut;
+  else delete row.pointcast;
+  return row;
+}
+
 /* only what this file wrote, however it got there */
 function tidy(p) {
   const c = checkIn(p?.name ?? "");
   if (!c.name || c.name !== p.name) return null;
   const ok = new Set(PLACES.map(([k]) => k)), on = (Array.isArray(p.on) ? p.on : []).filter((o) => ok.has(o?.on) && handle(o.who) === o.who).slice(0, MOST);
-  return { name: p.name, address: p.address ?? "", keys: p.keys ?? null, seed: p.seed?.length === 32 ? p.seed : null, far: !!p.far, last: Number(p.last) || 0,
+  return { ...(validShortcut(p.pointcast) ? { pointcast: p.pointcast } : {}),
+    name: p.name, address: p.address ?? "", keys: p.keys ?? null, seed: p.seed?.length === 32 ? p.seed : null, far: !!p.far, last: Number(p.last) || 0,
     on: on.map((o) => ({ on: o.on, who: o.who, id: /^\w{5,30}$/.test(o.id ?? "") ? o.id : "" })), days: (Array.isArray(p.days) ? p.days : []).filter((d) => /^\d{4}-\d\d-\d\d$/.test(d)).slice(-400) };
 }
 
@@ -87,14 +103,16 @@ export async function keep(p) {
   const existing = stored.has(p);
   if (p.address) {
     try {
-      const written = await use("readwrite", store => {
-        if (!existing) return store.put({ ...p });
-        // Check and write in one transaction so a deletion cannot slip between them.
-        const key = store.getKey(p.address);
-        key.onsuccess = () => { if (key.result === p.address) store.put({ ...p }); };
-        return key;
+      let written = false;
+      await use("readwrite", store => {
+        const read = store.get(p.address);
+        read.onsuccess = () => {
+          if (existing && !read.result) return;
+          store.put(withShortcut(p, read.result?.pointcast));
+          written = true;
+        };
       });
-      if (written !== p.address) return false;
+      if (!written) return false;
       stored.add(p);
     } catch { if (existing) return false; /* a fresh badge can still work for this visit */ }
   }
@@ -104,9 +122,11 @@ export async function keep(p) {
 }
 /* Select by public id and preserve this badge's local visits and handles in one transaction.
    A failed or slow read must never be mistaken for an empty drawer when restoring a picture. */
-export async function rememberBadge(person) {
+export async function rememberBadge(person, { pointcast } = {}) {
+  // A PointCast preview passes "" for a one-time choice or a digest to remember it.
+  if (pointcast !== undefined && pointcast !== "" && !validShortcut(pointcast)) throw Error("invalid-shortcut");
   if (!keyOf(person?.address) || !person.keys?.privateKey) throw Error("no-badge");
-  let next;
+  let next, failure = "badge-removed";
   try {
     await use("readwrite", store => {
       const lookup = store.getAll();
@@ -114,8 +134,17 @@ export async function rememberBadge(person) {
         const rows = lookup.result.map(tidy).filter(Boolean);
         const previous = rows.find(p => p.address === person.address);
         if (!previous && stored.has(person)) return;
+        if (pointcast !== undefined) {
+          // A second tab could have changed the badge, removed the match, or linked another.
+          const changed = previous && (previous.name !== person.name || previous.pointcast !== person.pointcast);
+          const alreadyLinked = pointcast && rows.some(row => row.address !== person.address && row.pointcast === pointcast);
+          if (changed || alreadyLinked || (pointcast && previous?.pointcast && previous.pointcast !== pointcast)) {
+            failure = "badge-changed";
+            return;
+          }
+        }
         const last = rows.reduce((latest, p) => Math.max(latest, p.last + 1), Date.now());
-        next = { ...person, last };
+        next = withShortcut({ ...person, last }, pointcast || previous?.pointcast);
         if (previous) {
           next.days = previous.days;
           next.on = previous.on;
@@ -125,11 +154,25 @@ export async function rememberBadge(person) {
       };
     });
   } catch { throw Error("storage-unavailable"); }
-  if (!next) throw Error("badge-removed");
+  if (!next) throw Error(failure);
   stored.add(next);
   try { localStorage.setItem(HINT, JSON.stringify({ name: next.name })); } catch { /* optional hint */ }
   changed();
   return next;
+}
+export async function forgetPointCast(p) {
+  if (!stored.has(p) || !validShortcut(p.pointcast)) return false;
+  let removed = false;
+  await use("readwrite", store => {
+    const read = store.get(p.address);
+    read.onsuccess = () => {
+      if (read.result?.pointcast !== p.pointcast) return;
+      store.put(withShortcut(read.result));
+      removed = true;
+    };
+  });
+  if (removed) changed();
+  return removed;
 }
 export async function forget(p) {
   if (p?.address) {

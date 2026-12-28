@@ -131,6 +131,7 @@ function badgeStorage(rows, storage) {
               const tx = {
                 objectStore: () => ({
                   getAll: () => read = { result: structuredClone([...rows.values()]) },
+                  get: k => read = { result: structuredClone(rows.get(k)) },
                   getKey: k => read = { result: rows.has(k) ? k : undefined },
                   put: v => { rows.set(v.address, structuredClone(v)); return { result: v.address }; },
                   delete: k => { rows.delete(k); return {}; },
@@ -148,13 +149,57 @@ function badgeStorage(rows, storage) {
   };
 }
 
-test("an old tab cannot bring back a removed badge by saving or choosing it", async t => {
+function installDrawer(t) {
   const storage = new Map(), rows = new Map();
   for (const [key, value] of Object.entries(badgeStorage(rows, storage))) {
     const old = Object.getOwnPropertyDescriptor(globalThis, key);
     Object.defineProperty(globalThis, key, { configurable: true, value });
     t.after(() => { if (old) Object.defineProperty(globalThis, key, old); else delete globalThis[key]; });
   }
+  return { storage, rows };
+}
+
+test("PointCast shortcuts require a choice, cannot replace another badge, and stay out of copies and stale writes", async t => {
+  const { storage, rows } = installDrawer(t);
+  const desk = await import("../public/open/me.js?pointcast-desk");
+  const passport = await import("../public/open/me.js?pointcast-passport");
+  const shortcut = "a".repeat(64), other = "b".repeat(64);
+  const first = await desk.rememberBadge(await badge("lee"));
+  const second = await desk.rememberBadge(await badge("lee"));
+  const stale = (await desk.everybody()).find(p => p.address === first.address);
+  assert.equal(stale.pointcast, undefined);
+  const chosen = (await passport.everybody()).find(p => p.address === first.address);
+  const linked = await passport.rememberBadge(chosen, {pointcast: shortcut});
+  assert.equal(linked.pointcast, shortcut);
+  assert.deepEqual(JSON.parse(storage.get("officenoun.me")), {name: "lee"});
+  await assert.rejects(desk.rememberBadge(second, {pointcast: shortcut}), /badge-changed/);
+  await assert.rejects(passport.rememberBadge(linked, {pointcast: other}), /badge-changed/);
+  await assert.rejects(passport.rememberBadge(linked, {pointcast: "pc_raw"}), /invalid-shortcut/);
+  await assert.rejects(desk.rememberBadge(stale, {pointcast: ""}), /badge-changed/);
+  assert.equal(rows.get(second.address).pointcast, undefined);
+  stale.days = ["2026-12-21"];
+  assert.equal(await desk.keep(stale), true);
+  assert.equal(rows.get(first.address).pointcast, shortcut);
+  const copy = await openPicture(await sealPicture(png, linked, phrase), phrase);
+  assert.equal(copy.pointcast, undefined);
+  assert.equal((await passport.rememberBadge(copy)).pointcast, shortcut);
+  const preview = (await desk.everybody()).find(p => p.pointcast === shortcut);
+  assert.equal(preview.address, first.address);
+  assert.equal(await passport.forgetPointCast(linked), true);
+  assert.equal(await passport.forgetPointCast(linked), false);
+  assert.deepEqual(rows.get(first.address).days, stale.days);
+  await assert.rejects(desk.rememberBadge(preview, {pointcast: ""}), /badge-changed/);
+  assert.equal(await desk.keep(preview), true);
+  assert.equal((await desk.rememberBadge(preview)).pointcast, undefined);
+  assert.equal(rows.get(first.address).pointcast, undefined);
+  const next = await desk.rememberBadge(second, {pointcast: shortcut});
+  assert.equal(await desk.forget(next), true);
+  await assert.rejects(desk.rememberBadge(next, {pointcast: shortcut}), /badge-removed/);
+  assert.equal((await desk.everybody()).some(p => p.pointcast), false);
+});
+
+test("an old tab cannot bring back a removed badge by saving or choosing it", async t => {
+  const { storage, rows } = installDrawer(t);
   const desk = await import("../public/open/me.js?desk");
   const passport = await import("../public/open/me.js?passport");
   const first = await passport.rememberBadge(await badge("lee"));
@@ -251,7 +296,13 @@ test("public/kit/passport.js stays wire-compatible with badge.js, bridges TezosD
   assert.equal(afterWallet.proofs.length, 0);
 
   // The standalone kit must also refuse stale writes and challenge signatures.
+  rows.get(snap.badge.address).pointcast = "a".repeat(64);
   assert.equal((await P.saveName("sam")).badge.address, snap.badge.address);
+  assert.equal(rows.get(snap.badge.address).pointcast, "a".repeat(64));
+  assert.equal(JSON.stringify(P.get()).includes("a".repeat(64)), false);
+  delete rows.get(snap.badge.address).pointcast;
+  await P.saveName("sam");
+  assert.equal(rows.get(snap.badge.address).pointcast, undefined);
   rows.clear(); storage.clear();
   await assert.rejects(P.saveName("pat"), /badge-removed/);
   assert.equal(rows.size, 0);
