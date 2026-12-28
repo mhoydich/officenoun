@@ -1,6 +1,6 @@
 # Town Passport and presence
 
-Office Noun has a [visitor desk](https://officenoun.xyz/kit/passport/) and [an open office](https://officenoun.xyz/open/). The published version runs in the browser. Its [public manifest](https://officenoun.xyz/kit/passport/town.json) describes local badges and an opt-in room. It declares no redirect URLs and accepts no identity providers. The public profile checker runs on `officenoun.pages.dev`. The account routes on that host stay closed unless an operator configures them.
+Office Noun has a [visitor desk](https://officenoun.xyz/kit/passport/) and [an open office](https://officenoun.xyz/open/). The published version runs in the browser. Its [public manifest](https://officenoun.xyz/kit/passport/town.json) describes local badges and an opt-in room. It declares no redirect URLs and accepts no identity providers. The desk checks GitHub bios in the browser. The public post checker runs on `officenoun.pages.dev`. The account routes on that host stay closed unless an operator configures them.
 
 ## Help a visitor
 
@@ -18,11 +18,11 @@ The published static build also exposes the manifest as `/town.json` for hosts t
 
 1. Open [a coding desk](https://officenoun.xyz/open/#desk=code) and sit under a name with a local badge. A guest can skip the name and work without a profile.
 2. Choose **link a GitHub profile** and enter a username or profile URL. The desk makes the link locally. Put it on its own line in the public GitHub bio and save the bio.
-3. Choose **check my bio** to send the username and public badge ID to Office Noun. It looks up the public profile. Checking alone sends no desk note. If the match expires after a minute, check again.
+3. Choose **check my bio** to ask GitHub for that username. The browser compares the public bio with the expected link locally. This request sends no badge ID, cookies or referrer to GitHub. Checking alone sends no desk note. If the match expires after a minute, check again.
 4. Choose **show on this visit** to sign a public board note with the handle. A reload in this tab keeps the current choice. The handle stays out of the saved badge and its private backup.
 5. **Hide from my desk** sends a new note without the handle. If the board cannot confirm the change, retry it. Leaving ends the visit. Earlier notes remain public, and only the GitHub account owner can remove the bio link.
 
-The board checks the signed claim against the public bio before linking it. A random line identifies each new signed desk move so two identical moves in a minute can both count. The board counts a repeated signature once. Links can disappear when a bio changes or a lookup fails. The checker can cache a match for a minute.
+Other visitors choose **check … with GitHub** to see a matching profile. Simply viewing the board makes no request to GitHub. A random line identifies each new signed desk move so two identical moves in a minute can both count. The board counts a repeated signature once. Links can disappear when a bio changes or a lookup fails. The browser remembers a match in memory for a minute.
 
 [Phone walkthrough](./town-passport/github-phone.png) · [Desktop confirmation](./town-passport/github-desktop.png). Both use simulated GitHub data.
 
@@ -36,7 +36,7 @@ The [example client metadata](./town-client.example.json) is a test fixture. Its
 2. The issuer must serve `/.well-known/town.json` with schema `pointcast.town/v1`, its exact origin in `site` and same-origin endpoints in `issuer`. Provide `jwks_uri` for public keys, `authorization_endpoint` and `token_endpoint` for redirects, and `fedcm_config` if offering FedCM. A missing discovery document stops the exchange.
 3. Redirect sign-in uses state, a nonce and S256 PKCE. When multiple issuers share a callback they must return `iss`. The client verifies the signed `passport_token` and requires the expected issuer, audience, nonce and valid lifetime. FedCM begins with a browser-bound server challenge. Cancelling the browser prompt stops the flow. Cookies are host-only, Secure and HttpOnly. The session route rechecks the token on read.
 4. The issuer still needs real authentication, protected signing keys, rate limits, one-time authorization codes and expiry enforcement. Email code and link helpers only compare values. They do not send mail, limit attempts or prevent reuse.
-5. Personal site proofs require an explicit hostname in `TOWN_PROOF_SITES`. A matching public post or profile never starts a session.
+5. Personal site proofs require an explicit hostname in `TOWN_PROOF_SITES`. A matching public post or profile never starts a session. The optional server bio and gist lookups use GitHub’s public API and can be unavailable on shared hosts. The desk checks bios directly.
 
 ### Room credentials
 
