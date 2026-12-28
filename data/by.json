@@ -3,6 +3,7 @@
  "people": [
   {
    "slug": "masterhanger",
+   "ps": "the ski lift wants to know how you do five floors without snow.",
    "name": "masterhanger",
    "x": null,
    "wallet": "tz1UvCExdW2hfEoedCpixLBT7743aSZjhHS2",
@@ -26,6 +27,7 @@
   },
   {
    "slug": "peter-javidpour",
+   "ps": "the watch wanted a picture with horatio.",
    "name": "Peter Javidpour",
    "x": "peterjavidpour",
    "wallet": "tz1dy6DgvAjeBZpfRE3NoL84BRm4tupyKfFf",
@@ -49,6 +51,7 @@
   },
   {
    "slug": "rona",
+   "ps": "the bonsai saved plant cat a spot by the window.",
    "name": "Rona",
    "x": null,
    "wallet": "tz2HWULysdt7gCLBhUomvboU8ebxbBghn7aM",
@@ -72,6 +75,7 @@
   },
   {
    "slug": "yajishis-teeth",
+   "ps": "the egg came to see those eyes.",
    "name": "YAJISHI's teeth",
    "x": null,
    "wallet": "tz1gzN9uqY8Ru2Frhqny5Gr2aQRuLT133ad2",
@@ -94,6 +98,7 @@
   },
   {
    "slug": "glyph-alt",
+   "ps": "the pencil’s learning to write in frog.",
    "name": "Glyph Alt",
    "x": "Glyph_Alt",
    "wallet": "tz1Xw8Fb1YfdVK7eYmCgu9LjeQ5hZCZpebJh",
@@ -117,6 +122,7 @@
   },
   {
    "slug": "ivy-sirena",
+   "ps": "we asked the fan to hold still for the wind gauges.",
    "name": "Ivy Sirena",
    "x": "ivysirenanft",
    "wallet": "tz1hvRvzke27MGtp8CsSvsafxyyMWSVYM1ut",
@@ -140,6 +146,7 @@
   },
   {
    "slug": "mrcarlos",
+   "ps": "the monitor’s been waiting for that little red light.",
    "name": "MrCarlos",
    "x": "carloslavara",
    "wallet": "tz2KwM1japNAqs3HNv5SJAYGHDJK7SrdaLPD",
@@ -167,6 +174,7 @@
   },
   {
    "slug": "moonzi",
+   "ps": "the moon came down to say hi back.",
    "name": "Moonzi",
    "x": "mo0n_zi",
    "wallet": "tz1hFqWvb8gKMkKcBnAnCtFnypC4EzqtbZF2",
@@ -293,6 +301,7 @@
   },
   {
    "slug": "lucas",
+   "ps": "the dog’s been trying to follow five footprints.",
    "name": "lucas",
    "x": "licas33gb",
    "wallet": "tz1ZBpQtFWmSMLm2pbjEiYXnAjCEBdpVpcEu",
@@ -422,6 +431,7 @@
   },
   {
    "slug": "john-karel",
+   "ps": "the raven counted all seven pigeons.",
    "name": "John Karel",
    "x": "jjjjjjjjjjohn",
    "wallet": "tz1iZ2TPEShFC8TqHsXLA9RXdV7tSv8E3aLe",
@@ -1031,6 +1041,7 @@
   },
   {
    "slug": "pedro-jurubis",
+   "ps": "we counted five cacti. one of them’s on staff.",
    "name": "Pedro Jurubis",
    "x": "Pedro_Jurubis",
    "wallet": "tz1gATqXt3YpuocWuRiRBoCZD7QHMi8Q14ea",

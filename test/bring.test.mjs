@@ -6,16 +6,18 @@ import { readFile, stat } from "node:fs/promises";
 // officenoun.xyz/track/bring: somebody makes a horse, and it goes in the pile for Sunday
 const at = (f) => new URL("../public/track/" + f, import.meta.url), read = (f) => readFile(at(f), "utf8");
 const html = await read("bring/index.html"), css = await read("bring/bring.css"), js = await read("bring/bring.js");
-const parts = await Promise.all(["horses.js", "guests.js", "race.js", "calls.js", "track.js"].map(read));
+const parts = await Promise.all(["horses.js", "guests.js", "race.js", "calls.js", "track.js", "tickets.js"].map(read));
 
 // just enough of a page for the script to stand on
-function page(hash = "", when = Date.UTC(2026, 11, 28, 20)) {
+function page(hash = "", when = Date.UTC(2026, 11, 28, 20), tickets = true) {
   const els = {}, el = (id = "") => { const o = { id, value: "", textContent: "", hidden: false, style: {}, dataset: {}, kids: [], on: {}, attrs: {}, classList: { toggle() {}, add() {}, remove() {} }, setAttribute(k, v) { o.attrs[k] = String(v); }, getAttribute: (k) => o.attrs[k] ?? null, removeAttribute(k) { delete o.attrs[k]; }, addEventListener(k, f) { o.on[k] = f; }, append(...k) { o.kids.push(...k); }, focus() {}, getContext: () => new Proxy({}, { get: (_, k) => (k === "measureText" ? () => ({ width: 1 }) : typeof k === "string" ? () => ({ addColorStop() {} }) : undefined), set: () => true }) }; return o; };
   const sent = [], doc = { hidden: false, getElementById: (id) => (els[id] ??= el(id)), createElement: () => el(), createTextNode: (t) => t, fonts: { load: async () => {} } };
   class Clock extends Date { constructor(...a) { a.length ? super(...a) : super(when); } static now() { return when; } }
   const w = { matchMedia: () => ({ matches: false, addEventListener() {} }) };
-  const box = vm.createContext({ window: w, document: doc, location: { hash }, history: { replaceState() {} }, performance: { now: () => 0 }, requestAnimationFrame() {}, setTimeout() {}, matchMedia: w.matchMedia, Date: Clock, Intl, URL, URLSearchParams, Image: class { decode() { return Promise.resolve(); } }, console, navigator: {}, fetch: async (u, o) => { sent.push([u, o]); return { ok: true, status: 200, json: async () => ({ ok: true }) }; } });
-  for (const s of parts) vm.runInContext(s, box); vm.runInContext(js, box); return { B: w.BRING, els, sent, w };
+  const box = vm.createContext({ window: w, document: doc, location: { hash }, history: { replaceState() {} }, performance: { now: () => 0 }, requestAnimationFrame() {}, setTimeout() {}, matchMedia: w.matchMedia, Date: Clock, Intl, URL, URLSearchParams, TextEncoder, Image: class { decode() { return Promise.resolve(); } }, console, navigator: {}, fetch: async (u, o) => { sent.push([u, o]); return { ok: true, status: 200, json: async () => ({ ok: true }) }; } });
+  for (const s of parts) vm.runInContext(s, box);
+  if (!tickets) delete w.TICKETS;
+  vm.runInContext(js, box); return { B: w.BRING, els, sent, w };
 }
 
 test("every color and every rider has a name, and every name we suggest fits on a plate", () => {
@@ -30,11 +32,43 @@ test("what gets sent is the horse, who brought it and nothing else", async () =>
   assert.equal(sent.length, 1); assert.equal(sent[0][0], "https://pointcast.xyz/api/loom"); assert.equal(sent[0][1].credentials, "omit"); const m = JSON.parse(sent[0][1].body); assert.equal(m.to, "#horses"); assert.equal(m.action, "append"); assert.match(m.body, /^a horse called “Second Breakfast”\. late afternoon, with a fox on its back\. brought by me\.\nhttps:\/\/officenoun\.xyz\/track\/bring\/#n=Second\+Breakfast&c=late-afternoon&r=0&b=%40me$/); assert.equal(els.after.hidden, false); assert.match(els.tell.href, /^https:\/\/x\.com\/intent\/post\?/);
   els.name.value = "buy at scam.com"; els.name.on.input(); await els.make.on.submit({ preventDefault() {} }); assert.equal(sent.length, 1);
 });
+test("an unlisted horse can share the date without being assigned a stall", async () => {
+  const { els, sent } = page();
+  els.name.value = "Sunday bagel"; els.name.on.input();
+  await els.make.on.submit({ preventDefault() {} });
+  assert.equal(sent.length, 1);
+  assert.match(els.said.textContent, /with the front desk/);
+  assert.equal(els["save-race"].hidden, false);
+  const file = decodeURIComponent(els["save-race"].href);
+  assert.match(file, /DTSTART:20270103T230000Z/);
+  assert.doesNotMatch(file, /Stall|Sunday bagel/);
+  els.again.on.click();
+  assert.equal(els["save-race"].hidden, true);
+  const arrival = page("#n=Sunday+bagel&c=slime&r=1", Date.parse("2027-01-03T20:00Z"));
+  assert.equal(arrival.els.deadline.hidden, true);
+  assert.equal(arrival.els["save-race"].hidden, false);
+  assert.equal(arrival.sent.length, 0);
+  const past = page("#n=Sunday+bagel&c=slime&r=1", Date.parse("2027-01-03T23:01Z"));
+  assert.equal(past.els["save-race"].hidden, true);
+});
+test("the original entry flow still works if the calendar script failed to load", async () => {
+  const { els, sent } = page("", undefined, false);
+  els.name.value = "Sunday bagel"; els.name.on.input();
+  await els.make.on.submit({ preventDefault() {} });
+  assert.equal(sent.length, 1);
+  assert.equal(els.after.hidden, false);
+  assert.equal(els["save-race"].hidden, true);
+  assert.match(els.said.textContent, /with the front desk/);
+});
 test("a link brings the same horse back, and a bad one doesn't get in", () => {
   const { B } = page("#n=out+of+milk&c=slime&r=24&b=me"); assert.deepEqual([B.you.name, B.COATS[B.you.coat][0], B.RIDERS[B.you.rider], B.you.by], ["out of milk", "slime", "a flamingo", "me"]); assert.equal(page("#n=scam.com&c=slime&r=2").B.you.name, "");
 });
 test("the next race and its empty stalls come from the race list, not from anybody's memory", async () => {
   const { els, w } = page(); await w.TRACK.ready.catch(() => {}); await new Promise((ok) => setImmediate(ok)); const next = w.GUEST_RACES[2893], free = next.runs.filter((h) => !w.HORSES[h].guest).length; assert.equal(els.when.textContent, "Next race: Sunday, January 3, 3:02 pm"); assert.match(els.left.textContent, new RegExp(`^${["None", "One", "Two", "Three", "Four", "Five", "Six", "Seven"][free] ?? "The first"}`)); assert.equal(els.guests.kids.length, w.HORSES.filter((h) => h.guest).length);
+  for (const { id, stall } of w.TICKETS.current(Date.UTC(2026, 11, 28, 20)).guests) {
+    const row = els.guests.kids.find((li) => li.kids[1].textContent === w.HORSES[id].name);
+    assert.equal(row.kids[3].href, "/track/ticket/#2893-" + id, "stall " + stall);
+  }
 });
 test("it says what it is, it's got no coin on it, and it's light", async () => {
   assert.match(html, /<h1>If you had a racehorse, what would you call it\?<\/h1>/); assert.match(html, /There’s no betting, nothing to win and nothing to pay\./); assert.match(html, /The front desk is an AI\./); assert.match(html, /Not affiliated with Nouns DAO\./); assert.match(html, /<noscript>/);

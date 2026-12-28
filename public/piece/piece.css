@@ -30,6 +30,10 @@ h1 a{text-decoration-thickness:2px}
 .yours{margin-top:34px;padding:20px 0;border-top:1px solid #353961;border-bottom:1px solid #353961;color:#e3d9ee}
 h2{font-size:23px;line-height:1.2;font-weight:700;color:#fff0d6}
 .yours p{margin-top:10px}
+#thanks{scroll-margin-top:4em}
+#copy-note{color:inherit;font:inherit;text-decoration:underline;text-underline-offset:3px;padding:4px 0;background:none;min-height:0}
+#copy-note:hover{color:#ffbe3c}
+.yours textarea{display:block;width:100%;min-height:9em;margin-top:10px;font:inherit}
 nav{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:22px}
 nav a{min-width:0;overflow-wrap:anywhere}
 nav a+a{text-align:right}

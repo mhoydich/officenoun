@@ -35,6 +35,11 @@ function render(){
  const all=best.size===30;
  ending.append(el('h2',all?'the whole office is quiet.':'this floor is sleeping.'),el('p',all?'thirty plans closed. the front door clicks shut.':`${best.size} / 30 plans closed. ${state.moves} taps here.`));
  const next=el('button',all?'walk it again':'next plan','primary');next.onclick=()=>{sound();load(all?0:(index+1)%30);$('#rooms button').focus();};ending.append(next);
+ if(all){
+   const wall=el('a','Black Tez left someone on the night shift.','afterword');
+   wall.href='/piece/the-midnight-watcher/';
+   ending.append(wall);
+ }
  }
 }
 $('#level').onchange=e=>{sound();load(Number(e.target.value));};

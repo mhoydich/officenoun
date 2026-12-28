@@ -40,6 +40,19 @@ export const foot = `<footer>
 </footer>
 `;
 
+// A note is about one work. An artist without a confirmed page still gets their own film and link.
+function letter(p) {
+  const [maker] = whose(p);
+  if (!p.thanks) {
+    return `<p>Hello, and thank you for making it. ${maker ? `There's <a href="/by/${maker.slug}/">a page for you</a>, with a photo of the whole office standing in front of ${maker.pieces.length > 1 ? "everything of yours" : "it"}. The photo and the film are yours to use.` : "The film's yours to use however you like."}</p>`;
+  }
+  const keep = maker
+    ? `<a href="/by/${maker.slug}/#turn">Here’s your photo with the office.</a> The photo and film are yours to use.`
+    : "The film’s yours to use however you like.";
+  return `<p><span id="thanks">${esc(p.thanks)}</span></p>
+      <p>${keep} <button type="button" id="copy-note" hidden>Copy this note</button></p>`;
+}
+
 export function page(p, before, after, film) {
   const url = "https://officenoun.xyz/piece/" + p.slug + "/", clip = film + "/clip/" + p.slug + ".mp4", came = p.how === "gift" ? "It was a present, on " + day(p.on) + "." : "It's been on our wall since " + day(p.on) + ".";
   const post = "https://x.com/intent/tweet?text=" + encodeURIComponent(`${p.kind === "skeleton" ? "a skeleton" : p.name}, by ${p.by}, on the wall at @officenoun`) + "&url=" + encodeURIComponent(url);
@@ -54,7 +67,7 @@ export function page(p, before, after, film) {
     <p class="next">${came} ${p.off ? "" : p.soon ? `It's new, so it isn't in <a href="${film}/">the long film</a> yet.` : `<span id="next">The owl walks past it every 48 minutes on <a href="${film}/">the long film</a>.</span>`}</p>
     <section class="yours">
       <h2>Is this one yours?</h2>
-      <p>Hello, and thank you for making it. ${whose(p).length ? `There's <a href="/by/${whose(p)[0].slug}/">a page for you</a>, with a photo of the whole office standing in front of ${whose(p)[0].pieces.length > 1 ? "everything of yours" : "it"}. The photo and the film are yours to use.` : "The film's yours to use however you like."}</p>
+      ${letter(p)}
       <p>If something's wrong, or you'd rather it wasn't here, tell <a href="https://x.com/officenoun">@officenoun</a> and we'll fix it the same day.</p>
     </section>
     <nav aria-label="Other pieces"><a href="../${before.slug}/" rel="prev"><span>the one before</span>${esc(before.name)}</a><a href="../${after.slug}/" rel="next"><span>the one after</span>${esc(after.name)}</a></nav>

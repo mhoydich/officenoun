@@ -27,8 +27,32 @@ const play = $("toy"); if (play && v) {
 }
 if (q) q.oninput = () => { const s = q.value.trim().toLowerCase().replace(/^@/, ""); let n = 0; for (const li of $("folk").children) { li.hidden = !li.dataset.q.includes(s); n += !li.hidden; } $("none").hidden = n > 0; };
 
+/* A note to pass on. Only the visitor decides where it goes. */
+const copyNote = $("copy-note");
+if (copyNote) {
+  const wall = document.querySelector('.yours a[href$="/#turn"]');
+  const destination = wall ? new URL(wall.getAttribute("href"), "https://officenoun.xyz").href : document.querySelector('link[rel="canonical"]').href + "#thanks";
+  const words = $("thanks").textContent + "\n" + destination;
+  let reset;
+  copyNote.hidden = false;
+  copyNote.onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(words);
+      copyNote.textContent = "Copied";
+      clearTimeout(reset);
+      reset = setTimeout(() => { copyNote.textContent = "Copy this note"; }, 2200);
+    } catch {
+      const text = document.createElement("textarea");
+      text.readOnly = true;
+      text.setAttribute("aria-label", "Select and copy this note");
+      text.value = words;
+      copyNote.replaceWith(text);
+      text.select();
+    }
+  };
+}
 /* the back of the photo */
-const turn = $("turn"); if (turn) turn.onclick = () => { const over = turn.getAttribute("aria-pressed") !== "true"; turn.setAttribute("aria-pressed", over); turn.setAttribute("aria-label", over ? $("back").textContent : "Turn the photo over"); };
+const turn = $("turn"); if (turn) turn.onclick = () => { const over = turn.getAttribute("aria-pressed") !== "true"; turn.setAttribute("aria-pressed", over); turn.setAttribute("aria-label", over ? Array.from($("back").children, (line) => line.textContent).join(" ") : "Turn the photo over"); };
 /* on a phone, "save" opens the sheet where you can put it in your photos or send it straight to somebody. anywhere else it's a download */
 if (matchMedia("(pointer: coarse)").matches && navigator.canShare) for (const a of document.querySelectorAll("[data-keep]")) {
   const was = a.textContent, film = a.dataset.keep === "film", name = (document.querySelector("h1").textContent.trim().replace(/[^\p{L}\p{N} .-]+/gu, "") || "office noun") + (film ? ".mp4" : ".jpg"); let file = null;

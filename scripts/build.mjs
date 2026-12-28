@@ -6,6 +6,7 @@ import { renderCharterPage, renderDeskPage, renderHomeDeskCallout } from "./desk
 import { buildDiscovery } from "./discovery.mjs";
 import { buildReceipts } from "./receipts.mjs";
 import { buildWire } from "./wire.mjs";
+import { visit } from "./weekly-visit.mjs";
 import { buildCounter } from "./counter.mjs";
 import { buildPhoto } from "./photo.mjs";
 import { buildExplains } from "./explains.mjs";
@@ -395,6 +396,7 @@ const deskHtml = plan.length
   : "          <p>nothing planned.</p>";
 
 const giftsText = `one fifth of every lot is held back to give away.${lots.minted > 0 ? "" : " nothing has been sent yet."}`;
+const outing = visit(dateIso);
 const todayTemplate = await readFile(path.join(root, "src/today.template.html"), "utf8");
 await mkdir(path.join(publicDir, "today"), { recursive: true });
 await writeFile(
@@ -408,6 +410,8 @@ await writeFile(
     .replaceAll("{{GIFTS}}", escapeHtml(giftsText))
     .replaceAll("{{DAY_NUMBER}}", String(today))
     .replaceAll("{{DESK}}", () => deskHtml)
+    .replaceAll("{{VISIT}}", escapeHtml(outing.label))
+    .replaceAll("{{VISIT_URL}}", escapeHtml(outing.url))
     .replaceAll("{{NAV_EXTRA}}", navExtra)
 );
 
@@ -570,7 +574,7 @@ await buildDiscovery(distDir, config.siteUrl, JSON.parse(await readFile(path.joi
 // and some have something standing where the dock would go. A new page like that belongs on this list;
 // one that makes the promise in its own words is left alone by itself.
 const UNSEEN = new Set(["agree", "badge", "block", "build", "chess", "doors", "ducks", "fire", "floor-three", "grievances", "hum", "just-now", "leaving", "links", "live/new", "live/walls", "network", "paper", "paper-chain", "paper-noun", "pets", "photo", "by", "piece", "printer", "privacy",
-  "settle", "sit", "straight-line", "stretch", "strike", "thanks", "track/3d", "track/book", "track/bulletin", "tree", "tv", "twelve", "two", "useful", "walk", "window"]);
+  "settle", "sit", "straight-line", "stretch", "strike", "thanks", "track/3d", "track/book", "track/bulletin", "track/ticket", "tree", "tv", "twelve", "two", "useful", "walk", "window"]);
 const PROMISE = /nobody.{0,3}s counting|no tracking|nothing(?:.{0,3}s| is) (?:sent|kept|stored)|nothing leaves|not? track you/i;
 const unseen = (file) => { const parts = path.relative(distDir, path.dirname(file)).split(path.sep); return parts.some((_, i) => UNSEEN.has(parts.slice(0, i + 1).join("/"))); };
 const PRESENCE_SNIPPET =

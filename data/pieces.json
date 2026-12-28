@@ -4,6 +4,7 @@
  "pieces": [
   {
    "slug": "tetris",
+   "thanks": "Pedro, thanks for leaving room for a daisy at the bottom of the ramp. It’s got the best seat in the house.",
    "c": "KT1XaCf6gkjFnKg3QmPfn6gep53moMvjkj1E",
    "t": "43079",
    "name": "Tetris",
@@ -24,6 +25,7 @@
   },
   {
    "slug": "tetris-2",
+   "thanks": "Pedro, we found the loose plug between the filing cabinets. Thanks for giving us a boombox to plug in.",
    "c": "KT1XaCf6gkjFnKg3QmPfn6gep53moMvjkj1E",
    "t": "43157",
    "name": "Tetris 2",
@@ -44,6 +46,7 @@
   },
   {
    "slug": "tetris-3",
+   "thanks": "Pedro, thank you for the little yellow smile coming out of the green camera. It’s how we knew where to stand.",
    "c": "KT1XaCf6gkjFnKg3QmPfn6gep53moMvjkj1E",
    "t": "43169",
    "name": "Tetris 3",
@@ -64,6 +67,7 @@
   },
   {
    "slug": "im-going-upstairs",
+   "thanks": "masterhanger, thanks for the lift. We like to think the people who missed ours are still going round in yours.",
    "c": "KT1AFq5XorPduoYyWxs5gEyrFK6fVjJVbtCj",
    "t": "12414",
    "name": "我上樓拉! I'm going upstairs!",
@@ -82,6 +86,7 @@
   },
   {
    "slug": "horatio",
+   "thanks": "Peter, thank you for Horatio. At a quarter past three he can almost clap.",
    "c": "KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton",
    "t": "43197",
    "name": "Horatio",
@@ -106,6 +111,7 @@
   },
   {
    "slug": "working-cat",
+   "thanks": "Rona, thanks for giving Plant Cat a desk. Deleting that one word counts as a full day here.",
    "c": "KT1AFq5XorPduoYyWxs5gEyrFK6fVjJVbtCj",
    "t": "7797",
    "name": "Working Cat",
@@ -124,6 +130,7 @@
   },
   {
    "slug": "angeiduck-cola-dance",
+   "thanks": "Thank you for the sixth duck. We’d have gone straight for the cola too.",
    "c": "KT1AFq5XorPduoYyWxs5gEyrFK6fVjJVbtCj",
    "t": "12048",
    "name": "Angeiduck - cola dance",
@@ -142,6 +149,7 @@
   },
   {
    "slug": "niu-niu-meow",
+   "thanks": "Thank you for Niu-niu. We saved a little space at the edge of the photo, just in case A-ban comes by.",
    "c": "KT1AFq5XorPduoYyWxs5gEyrFK6fVjJVbtCj",
    "t": "761",
    "name": "Niu-niu meow",
@@ -160,6 +168,7 @@
   },
   {
    "slug": "zero-spelled-in-frog",
+   "thanks": "Glyph, thank you for the alphabet. The first word we learned in frog was pond.",
    "c": "KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton",
    "t": "886179",
    "name": "ZERO, Spelled in Frog",
@@ -180,6 +189,7 @@
   },
   {
    "slug": "window-still-life-068",
+   "thanks": "John, thanks for the window. Seven pigeons and a disco ball make a very good view from a desk.",
    "c": "KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton",
    "t": "150095",
    "name": "Window Still Life 068",
@@ -200,6 +210,7 @@
   },
   {
    "slug": "computer-on",
+   "thanks": "Ivy, thank you for the four wind gauges. Finally, a way to tell which window somebody left open.",
    "c": "KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton",
    "t": "869268",
    "name": "computer, on",
@@ -220,6 +231,7 @@
   },
   {
    "slug": "personal-computer",
+   "thanks": "MrCarlos, thanks for leaving the red light on. It gives us a good excuse to wait a little longer.",
    "c": "KT1VikAWA8wQHLZgHoAGL7Z9kCjgbCEnvWA3",
    "t": "886",
    "name": "Personal Computer",
@@ -240,6 +252,7 @@
   },
   {
    "slug": "floppy-disk-drive",
+   "thanks": "MrCarlos, we put the drive beside the computer. Thank you for drawing them a month apart so they could meet here.",
    "c": "KT1MxDwChiDwd6WBVs24g1NjERUoK622ZEFp",
    "t": "14184",
    "name": "Floppy Disk Drive",
@@ -260,6 +273,7 @@
   },
   {
    "slug": "cutie-frog-1",
+   "thanks": "Moonzi, thank you for fitting a whole hello into 64 pixels. Hi back.",
    "c": "KT1MxDwChiDwd6WBVs24g1NjERUoK622ZEFp",
    "t": "16871",
    "name": "Cutie Frog #1",
@@ -280,6 +294,7 @@
   },
   {
    "slug": "lunch-atop-a-skyscraper",
+   "thanks": "Thanks for saving four seats on that beam. We’ll pass the sandwiches along from this end.",
    "c": "KT1MxDwChiDwd6WBVs24g1NjERUoK622ZEFp",
    "t": "20017",
    "name": "lunch atop a skyscraper",
@@ -298,6 +313,7 @@
   },
   {
    "slug": "sniffing-something-this-way",
+   "thanks": "lucas, thanks for the little face on the star. We were so busy counting legs we nearly missed it.",
    "c": "KT1MAnYncnjZ4R98G7JD9tLuMFDqF1edNPXm",
    "t": "22",
    "name": "sniffing_something_this_way",

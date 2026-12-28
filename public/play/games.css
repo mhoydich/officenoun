@@ -45,6 +45,7 @@ h2{font-size:23px;letter-spacing:-.03em;margin:0 0 10px}
 .status{min-height:70px;padding:16px 0;margin:0}
 .ending{background:#ffb81f;color:#13204d;padding:22px;margin-top:18px}
 .ending[hidden]{display:none}
+.ending .afterword{display:block;font-size:15px;margin-top:10px;padding:10px 0 2px;text-underline-offset:3px}
 footer{border-top:1px solid;border-bottom:0;margin-top:32px;padding-top:14px;flex-wrap:wrap}
 small{font-size:14px}
 .night{background:#0b1533;color:#ffeecb}
