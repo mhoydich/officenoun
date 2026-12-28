@@ -303,6 +303,46 @@ test("presence: refuses non-allowlisted hosts and fails quietly when unreachable
   assert.equal(dead.jobs.length, 0);
 });
 
+test("presence: long desk passes bounded actions on the same connection and cancels immediately", async () => {
+  const P = await loadPresence(), w = fakeWindow("officenoun.xyz", "", "/");
+  const ac = new AbortController(), packets = [], opens = [];
+  const pending = P.connect({ abort: ac.signal, open: (e) => opens.push(e), packet: (s) => packets.push(s) }, w);
+  const sock = w.socks[0];
+  sock.onopen();
+  const api = await pending;
+  assert.equal(api, opens[0].api);
+  assert.equal(opens[0].prefix, new URL(sock.url).searchParams.get("sid").slice(0, 8));
+  const point = { x: 2, y: 10000, hue: 350, text: "not sent" };
+  for (const event of ["fx:bell", "fx:stamp:12:2:9", "wall:12:2:9", "unstamp:9"]) assert.equal(api.signal(event, point), true);
+  assert.deepEqual(sock.sent[1], { type: "signal", event: "fx:bell", x: 2, y: 10000, hue: 350 });
+  for (const event of ["fx:unknown", "look:100", "fx:<script>", "away", "unstamp:-1", "wall:4:b:9"]) assert.equal(api.signal(event, point), false);
+  for (const p of [{ x: -1 }, { hue: 360 }, { y: "1" }, { x: 1e9 }]) assert.equal(api.signal("fx:plane", { ...point, ...p }), false);
+  sock.onmessage({ data: "{}" });
+  sock.onmessage({ data: "x".repeat(200001) });
+  ac.abort();
+  assert.ok(sock.closed);
+  sock.onmessage({ data: "stale" });
+  assert.equal(api.signal("fx:bell", point), false);
+  assert.deepEqual(packets, ["{}"]);
+  assert.equal(w.jobs.length, 0);
+  assert.equal(w.visHandler, null);
+  assert.equal(await P.connect({ abort: ac.signal }, w), null);
+  assert.equal(w.socks.length, 1);
+});
+
+test("presence: switching to solo before the socket opens cancels even a pending retry", async () => {
+  const P = await loadPresence(), w = fakeWindow("officenoun.xyz"), ac = new AbortController();
+  const pending = P.connect({ abort: ac.signal }, w);
+  ac.abort();
+  assert.equal(await pending, null);
+  w.socks[0].onopen();
+  await w.run(60000);
+  assert.equal(w.socks.length, 1);
+  assert.equal(w.socks[0].closed, true);
+  assert.equal(w.socks[0].sent.length, 0);
+  assert.equal(w.jobs.length, 0);
+});
+
 test("presence: static security invariants and template wiring", async () => {
   const js = await read("public/presence/office-presence.js");
   const css = await read("public/presence/office-presence.css");
