@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#79d3bd">
+<title>Where the exits are · Office Noun</title>
+<meta name="description" content="Compare fees, buyers and cash-out rules across twelve markets. Read a real pack’s odds, try the calculator and check the US debate over digital card rips.">
+<meta property="og:image" content="https://officenoun.xyz/exits/card.jpg">
+<meta property="og:image:alt" content="Where the exits are. Office Noun’s floor plan for twelve alternative markets.">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<link rel="alternate" type="application/json" href="rooms.json" title="Markets, fees, sources and pack odds">
+<link rel="icon" href="../noun.svg" type="image/svg+xml">
+<link rel="preload" href="/lights/jost-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="exits.css">
+<script type="module" src="exits.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">skip to the page</a>
+<header class="bar"><a href="/">office noun</a><a href="/thousand/">the coin report</a></header>
+<main id="main">
+<section class="top" id="map"><div class="in">
+<div class="say"><h1>Where the exits are.</h1>
+<div><p class="lead">You put $100 in. You change your mind. How much can you get back, who pays you, and how long will it take?</p>
+<nav class="jumps" aria-label="In this guide"><a href="#round">Card rips</a><a href="#reader">Check a pack</a><a href="#law">US law</a><a href="#one-at-a-time">12 markets</a><a href="#before">Checklist</a><a href="#help">Get help</a><a href="#from">Sources</a></nav></div></div>
+<figure class="sign" aria-labelledby="sign">
+<figcaption><b id="sign">Evacuation plan</b><span>US · {{CHECKED}}</span></figcaption>
+<div class="tools" id="tools" hidden>
+<label for="cash">Your budget <input id="cash" type="text" inputmode="decimal" autocomplete="off" value="$100" aria-describedby="limit" maxlength="15"></label>
+<div class="show" id="show" role="group" aria-label="What to show in each room"><button type="button" data-show="out" aria-pressed="true">How much</button><button type="button" data-show="soon" aria-pressed="false">How soon</button><button type="button" data-show="watch" aria-pressed="false">Oversight</button></div>
+<p id="limit" class="sr" role="status">Enter $10 to $5,000.</p>
+</div>
+<p class="assume">Pick a room. Assume the price holds and a buyer shows up. Selected fees only. <a href="#math">See the math</a></p>
+<div class="plan" id="plan" style="--half:{{HALF}};--up:{{UP}};--down:{{DOWN}}">
+{{PLAN}}
+<div class="hallway" id="hall" aria-hidden="true"><span class="exit" id="exit">exit</span></div>
+</div>
+<div class="mat" id="mat" aria-live="polite" aria-atomic="true"><p class="name" id="name">$100 each</p><p class="said" id="said">Each room links to the details. A balance in a game can stay there forever. A share can take years to sell.</p><strong id="left"></strong></div>
+</figure>
+<p class="how">In rooms with a dollar amount, the solid red strip shows the share taken in fees. Where a single dollar figure would mislead, the room tells you what stands in the way. <a href="#own">The office owns tokens too.</a></p>
+<details class="keydoors"><summary>What the six doors mean</summary><ul class="doors">
+{{DOORS}}
+</ul></details>
+</div></section>
+
+<section class="night" id="round"><div class="in">
+<h2>The room with the revolving door.</h2>
+<p>Buy a digital repack and the app reveals a real card held in a vault. Seconds later, the seller may offer to buy it right back. You can usually keep the card, ask for delivery or spend the proceeds on another pack. [[jones-walker]]</p>
+<p>Read the words after the percentage. If a $100 pack gives you a card the app values at $60, even a buyback at 100% of that value pays $60. Courtyard sets its own valuation. PrizePicks says it can withdraw an offer. GameStop shows odds by value range before purchase. [[courtyard-terms]] [[prizepicks]] [[gamestop]]</p>
+<article class="sample" aria-labelledby="pack-title">
+<div><p class="eyebrow">One pack we checked · {{OBSERVED}}</p>
+<h3 id="pack-title">How can the average be {{AVERAGE}} when at least {{BEHIND}} of buybacks fall short?</h3>
+<p>Collector Crypt’s <b>{{PACKNAME}}</b> cost {{PACKPRICE}}. Its feed put the average insured value at {{MEAN}}. Multiply the unrounded figure by the {{BUYBACK}} buyback rate and the average offer is {{USDC}} USDC, a crypto token. We use the default payment token and count each USDC as $1. Its market price can vary, and cashing out can cost extra. [[cc-feed]] [[cc-docs]] [[circle]]</p>
+<p>Look at the first row. Even the most valuable card in it falls short. The second row straddles the {{THRESHOLD}} break-even value. So the chance of getting back less than you paid is between <b>{{BEHIND}}</b> and <b>{{POSSIBLE}}</b>. The published odds don’t show how often cards in the second row clear that threshold. A few high offers pull up the average.</p></div>
+<figure class="bands"><figcaption>What 100 chances look like</figcaption>
+<div class="oddsbar" aria-hidden="true">{{ODDSBAR}}</div>
+<table><caption class="sr">Published odds and insured values converted to buyback offers</caption>
+<thead><tr><th scope="col">Odds</th><th scope="col">Insured value</th><th scope="col">Offer in USDC</th></tr></thead>
+<tbody>{{BANDS}}</tbody></table>
+<p>Ranges run up to, but exclude, the right edge. Values and inventory change. This is a dated example from one pack. <a href="rooms.json">See the saved numbers</a>.</p>
+</figure>
+</article>
+<div class="label" id="reader">
+<div class="head"><h3>Read the odds on a pack.</h3>
+<p>Use card values before the buyback. Enter a single value in “From” or both ends of a range. Odds must add to 100%. Your entries stay in this tab.</p></div>
+<noscript><p>Turn on JavaScript to enter your own numbers. The worked example above and the 10-pack calculation below are available here.</p></noscript>
+<form class="odds" id="odds" hidden autocomplete="off" aria-label="Pack odds calculator">
+<div class="two"><label>Price $ <input id="price" type="text" inputmode="decimal" maxlength="14"></label><label>Buyback % <input id="buyback" type="text" inputmode="decimal" maxlength="10"></label></div>
+<div class="cols" aria-hidden="true"><span>Odds %</span><span>From $</span><span>To $</span></div>
+<ol id="lines" role="list"></ol>
+<div class="adjust"><button type="button" id="add-line" class="more">Add a row</button><button type="button" id="single" class="quiet-link">One card</button><button type="button" id="reset" class="quiet-link">Reset example</button></div>
+<p class="hint">Include the top value in “To”. We’ve subtracted one cent from each upper limit above. Use up to six decimal places for percentages. We compare offers before rounding. A seller’s rounding rules may differ.</p>
+</form>
+<div class="reads" id="reads" role="status" aria-atomic="true"><b>{{THRESHOLD}}</b><p>Minimum insured value to get back {{PACKPRICE}} at {{BUYBACK}}. Divide price by buyback rate as a decimal, then round up to the next cent.</p><p>For exact values, multiply each possible offer by its probability and add the results. With ranges alone, the average can only be bounded.</p></div>
+</div>
+<div class="turnover" id="turnover"><h3>How $100 gets counted more than once.</h3>
+<p>Eilers &amp; Krejcik Gaming put December’s annualized pace of tracked purchases at roughly <b>$26 billion</b>, with a $20 billion to $32 billion range. Its estimate for operator net revenue was about <b>$2.5 billion</b> at an annual rate. Purchase volume includes money spent again. Neither estimate measures fresh deposits. [[ekg]] [[recycle]]</p>
+<p>Try a simplified example. Every card is valued at exactly what you spent and the offer is always {{BUYBACK}} of that. Each new pack costs whatever you have left. Real packs have fixed prices and random cards.</p></div>
+<figure class="go" id="go" data-back="{{BACK}}">
+<figcaption>One deposit. Two ways of counting it.</figcaption>
+<div><ol class="trips" id="trips" aria-label="Balance after each purchase">{{TRIPS}}</ol>
+<div class="scale" aria-hidden="true"><span>Start</span><span>5</span><span>10</span><span>15</span><span>20 packs</span></div>
+<p class="key"><span><i></i>balance</span><span><i class="r"></i>loss so far</span></p>
+<p id="tally" class="big" aria-live="polite">{{TALLY}}</p>
+<div class="press" id="press" hidden><label for="turns">Packs opened <output id="trip-count" for="turns">10</output></label><input type="range" min="0" max="20" step="1" value="10" id="turns"><button type="button" id="again">One more</button><button type="button" class="quiet" id="over">Start over</button></div></div>
+<div class="till"><h3>what the store rings up</h3><ol id="tape">{{TAPE}}</ol><p class="sum"><span>sales</span><span id="rung">{{TAPESUM}}</span></p><p class="was">After {{HALFGONE}} packs you have less than half your deposit left. Totals use unrounded amounts.</p></div>
+</figure>
+</div></section>
+
+<section class="payslip" id="law"><div class="in">
+<h2>Is an instant rip gambling?</h2>
+<p>The US answer depends on the state and how the sale works. The cases below concern different kinds of purchases. None settles the question for every digital repack. [[jacobs]] [[jones-walker]]</p>
+<ol class="sum3">
+<li><b>Payment</b>What did you have to give up for a chance to play?</li>
+<li><b>Chance</b>Did you pick a known card, or did the seller assign one at random?</li>
+<li><b>Prize</b>Did you buy merchandise, or did you also buy a chance at a payout?</li>
+</ol>
+<div class="sides">
+<div><h3>What the seller says</h3><p>PrizePicks describes a retail purchase. Every pack contains a physical collectible. The animation reveals what you bought, and the platform treats resale as a separate offer. [[prizepicks]]</p></div>
+<div><h3>What draws scrutiny</h3><p>One button turns an uncertain pull into spendable funds. New York’s gaming commission questioned that model in comments reported in December. A regulator’s warning and a court order have different force. [[covers]]</p></div>
+</div>
+<ol class="dates">
+<li><b>Sealed packs</b><p><span class="is">past cases</span>Two federal appeals courts dismissed earlier claims about rare cards in ordinary packs because buyers hadn’t shown the injury needed to sue under the federal racketeering law. The courts left the gambling question open. [[jones-walker]]</p></li>
+<li><b>California</b><p><span class="is">law</span>Since 1995, California has treated a specific kind of sports-card grab bag as a lottery. It covers repackaged, sealed sports cards sold with a chance at an advertised prize in some bags. Applying that definition to an app or a different kind of card takes a separate analysis. [[ca-1994]] [[ca-1993]]</p></li>
+<li><b>Louisiana</b><p><span class="is">law</span>Louisiana targets paid schemes where someone sends, gives or redeems a sports card for a prize or a chance at one. It treats a violation as an unfair trade practice. Check which way the card changes hands. [[la-cards]]</p></li>
+<li><b>New York</b><p><span class="is ahead">proposal</span>Assembly bill A9044B would prohibit offering or promoting instant-payout loot boxes to New York consumers. It expressly addresses operator buybacks and distinguishes independent resale. The bill was referred back to committee in September 2026. [[ny-bill]] [[ny-text]]</p></li>
+<li><b>Live breaks</b><p><span class="is said">disputed</span>In a break, someone opens a box on camera and divides the cards among buyers. Whatnot customers challenged randomized breaks in arbitration. Whatnot disputes the claims. A separate California suit names Whatnot and Fanatics Live. [[womble]] [[jones-walker]]</p></li>
+<li><b>Game items</b><p><span class="is said">allegation</span>New York sued Valve in February 2026 over paid video-game loot boxes. That case concerns game items. It doesn’t decide the status of vaulted trading cards. [[ny-valve]]</p></li>
+</ol>
+<p class="related">Save the rules, odds, value estimate and offer expiry you saw at checkout. Those details may matter more than what the app calls itself. <a href="#help">Where to take a problem</a>.</p>
+</div></section>
+
+<section class="white" id="one-at-a-time"><div class="in">
+<h2>The rooms, one at a time.</h2>
+<p>What you own, who might take it off your hands and what could get in the way. <a href="#map">Back to the plan</a>.</p>
+{{CARDS}}
+<div class="set" id="more"><h3>Six more to watch.</h3><p>The same questions work in places that don’t fit neatly on the plan.</p>
+<ul class="rest">
+<li><b>Concert tickets</b>StubHub typically processes seller payouts within eight business days after the event. A ticket sold in January for a June show can leave you waiting months. [[stubhub-paid]]</li>
+<li><b>Blind-box toys</b>Who controls the supply? On Poizon in China, the price of one rare Labubu fell from 4,522 yuan in June 2025 to 540 yuan that December. [[labubu]]</li>
+<li><b>Pre-IPO shares</b>Check the company’s transfer restrictions and whose name goes on the shares. FINRA warns that an intermediary may be selling you a stake in a fund. [[finra-preipo]]</li>
+<li><b>Song royalties</b>How long do you get paid? One working paper counted 1,295 trades on Royalty Exchange, including 1,134 first sales. A long list of deals can hide a thin resale market. [[song-study]]</li>
+<li><b>Computing power</b>A futures contract can track the cost of renting AI chips. The US regulator’s filing for one NYMEX proposal showed a review extension through January 8, 2027. Check whether a contract has actually started trading. [[chip-futures]]</li>
+<li><b>Lawsuit funding</b>A fund pays for litigation in exchange for part of any recovery. Westfleet put the average size of a US commercial litigation finance deal in its 2025 report at $8.1 million. Ask who bears the loss if the case fails. [[westfleet]]</li>
+</ul></div>
+</div></section>
+
+<section class="sunny" id="before"><div class="in">
+<h2>Before you go in.</h2>
+<p>Six questions for the next market that opens.</p>
+<ol class="asks">
+<li><b>Who buys it from me?</b>If it’s the seller, they may set the price both ways. If it’s another collector, look for a bid you can actually accept.</li>
+<li><b>What do they keep?</b>Count both directions, shipping, minimum fees and withdrawal costs. Compare what you’d pay with what someone would give you right now.</li>
+<li><b>Who picked that value?</b>Find a completed sale of the same thing in the same condition. Check whether the person setting the estimate also earns money if you buy.</li>
+<li><b>Can I take it with me?</b>Look for the actual route to a bank account, a wallet you control or a package addressed to you. Check the deadline.</li>
+<li><b>What if they close?</b>See whose name is on the asset, who stores it, and how you would prove it was yours without the app.</li>
+<li><b>Would I still want it?</b>Imagine the resale button disappears tomorrow. Decide what the object or the experience alone would be worth to you.</li>
+</ol>
+</div></section>
+
+<section class="rosy" id="help"><div class="in">
+<h2>If something goes wrong.</h2>
+<p>US contacts and deadlines. Save the receipt, the listing, screenshots of the odds or offer, and any messages with the seller.</p>
+<dl class="calls">
+<div><dt>It’s getting hard to stop</dt><dd>Call or text <a href="tel:+18006973738">1-800-MY-RESET</a> (1-800-697-3738) any time, or <a href="https://www.ncpgambling.org/help-treatment/about-the-national-problem-gambling-helpline/">use the national gambling helpline’s chat</a>. [[ncpg]] For emotional crisis support, call or text <a href="tel:988">988</a>. [[lifeline]]</dd></div>
+<div><dt>You want a break from an app</dt><dd>Look for spending limits and self-exclusion in the account settings. Check the rules for open positions. Kalshi says you can’t sell them during a voluntary exclusion. [[kalshi-exclude]]</dd></div>
+<div><dt>A purchase never arrived</dt><dd>Contact the seller promptly. For a US credit card billing error, send a written dispute to the issuer’s billing-inquiries address. It should arrive within 60 days after the first statement showing the error was sent. Drawing a lower-value card than you hoped for is different from non-delivery. [[billing-law]] [[ftc-debit]]</dd></div>
+<div><dt>You used a debit card</dt><dd>Call your bank right away and ask about a merchandise dispute. The protections for a purchase you authorized can differ from a credit card’s. [[ftc-debit]]</dd></div>
+<div><dt>You sent crypto</dt><dd>Payments are usually irreversible. Report suspected fraud promptly at <a href="https://www.ic3.gov/">ic3.gov</a>. Be wary of anyone asking for money to recover it. The FBI’s complaint center says it doesn’t work with private recovery firms. [[ftc-crypto]] [[ic3]]</dd></div>
+<div><dt>The company closes</dt><dd>FDIC insurance doesn’t cover crypto assets or the failure of a crypto company. [[fdic]] Read the vault terms. Courtyard gives users three months after specified events including bankruptcy to start reclaiming items. Users cover shipping and applicable taxes. [[courtyard-terms]]</dd></div>
+<div><dt>You need to file a complaint</dt><dd>Find <a href="https://www.usa.gov/state-consumer">your state consumer protection office</a>. For an issue with a financial product, <a href="https://www.consumerfinance.gov/complaint/">submit a complaint to the CFPB</a>. [[usa-state]] [[cfpb]]</dd></div>
+<div><dt>You’re sorting out taxes</dt><dd>Keep the purchase price, sale proceeds and fees separately. A Form 1099-K reports payments. Use your own records alongside it to work out taxable income. [[irs-1099k]]</dd></div>
+</dl>
+</div></section>
+
+<section class="from" id="from"><div class="in">
+<h2>Where it came from.</h2>
+<p>We checked this US guide on {{CHECKED}}. Fees, listings and local rules can change. This isn’t advice about investments, tax or law.</p>
+<h3 id="math">How we did the math</h3>
+<p>Start with your budget. If a buyer fee applies, divide by one plus that rate to find the price you can afford. Assume a sale at that price, then deduct seller fees. For 50¢ contracts we count whole contracts and leave unspent change in the balance. The plan rounds to whole dollars from $10 up. Pick a room for the estimate in cents.</p>
+<p>We leave out bid gaps, price moves, shipping, tax, grading, withdrawal costs, network charges and any fees we couldn’t pin down. Each room names the example used. The pack reader and the $100 repeat-purchase example are separate from the plan. <a href="rooms.json">Download the inputs, results and sources as JSON</a>.</p>
+<h3 id="own">What we own</h3>
+<p>We created OFFICENOUN on pump.fun. We hold some, and the office earns a fee when people trade it. We also collect NFTs. Our own tokens can lose their value too. Nobody paid us to write this guide. We earn no referrals from these links.</p>
+<h3>What got us looking</h3>
+<p><a href="https://www.sportico.com/business/commerce/2026/digital-repacks-instant-rips-gambling-law-growth-business-1234961611/">Sportico’s story on digital repacks and gambling law</a> prompted the question. We couldn’t access the full article. The reporting and calculations here use the sources below.</p>
+<h3>Sources</h3>
+<ol>
+{{SOURCES}}
+</ol>
+<p class="related"><a href="#map">Back to the plan</a> · <a href="https://x.com/intent/post?text=%40officenoun%20about%20where%20the%20exits%20are%3A%20">Send a correction</a></p>
+</div></section>
+</main>
+<footer class="foot"><a href="/">another day at the office</a><span>@officenoun</span></footer>
+<script type="application/json" id="rooms">{{WORDS}}</script>
+</body>
+</html>

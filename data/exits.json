@@ -1,0 +1,870 @@
+{
+  "checked": "2026-12-28",
+  "rips": {
+    "trips": 20,
+    "observed": "2026-12-28T18:30:36Z",
+    "source": "cc-feed",
+    "machine": {
+      "code": "pokemon_100",
+      "name": "Bronze Pokémon Gacha Pack",
+      "price": 100,
+      "contains": 1,
+      "instantBuyback": 90,
+      "fixedEv": false,
+      "odds": {
+        "common": 0.8,
+        "uncommon": 0.15,
+        "rare": 0.04,
+        "epic": 0.01
+      },
+      "tierRanges": {
+        "common": {
+          "start": 50,
+          "end": 100
+        },
+        "uncommon": {
+          "start": 100,
+          "end": 200
+        },
+        "rare": {
+          "start": 200,
+          "end": 500
+        },
+        "epic": {
+          "start": 500,
+          "end": 10001
+        }
+      },
+      "ev": 105.22406593891293
+    }
+  },
+  "doors": {
+    "revolving": {
+      "name": "Revolving door",
+      "say": "The seller may offer to buy the item back. Check how it sets that price."
+    },
+    "door": {
+      "name": "Ordinary door",
+      "say": "Somebody else has to want it. The place you sell it takes a cut."
+    },
+    "sliding": {
+      "name": "Sliding door",
+      "say": "A bid or a pool of funds lets you sell. Both can disappear."
+    },
+    "window": {
+      "name": "Window",
+      "say": "You can spend the balance here. You can’t take it to a bank."
+    },
+    "clock": {
+      "name": "Door with a clock",
+      "say": "You can place an order only at certain times."
+    },
+    "locked": {
+      "name": "Locked door",
+      "say": "Somebody else decides when you can sell or how much you can take out."
+    }
+  },
+  "wings": [
+    {
+      "name": "Things",
+      "say": "With a card or a pair of shoes you can take the thing home. A game item comes with different rules.",
+      "rooms": [
+        {
+          "slug": "cards",
+          "name": "Trading cards",
+          "noun": {
+            "head": "index card",
+            "body": "computerblue",
+            "glasses": "square-black"
+          },
+          "door": "door",
+          "what": "Baseball, Pokémon, anything you’d keep in a plastic sleeve. You buy one on eBay and sell it there later.",
+          "fee": {
+            "sell": [
+              [
+                13.25,
+                0.4
+              ]
+            ],
+            "smallOrder": {
+              "through": 10,
+              "flat": 0.3
+            }
+          },
+          "take": {
+            "where": "on eBay, before shipping and tax",
+            "say": "For a US seller without a store, the fee is 13.25% plus 40¢ per order, or 30¢ on orders of $10 or less. Shipping and sales tax can increase the fee. [[ebay-fees]]"
+          },
+          "own": "The card. It’s at your house, or in a vault that’s looking after it for you.",
+          "buyer": "A collector willing to pay your price.",
+          "soon": {
+            "short": "2 to 31 days",
+            "say": "eBay says funds typically become available within two days for established sellers. A new seller shipping without tracking could wait 31 days after payment. Bank time is extra. [[ebay-holds]]"
+          },
+          "price": "Compare completed sales. An asking price only tells you what the seller wants.",
+          "watch": {
+            "short": "eBay rules",
+            "say": "eBay sets the marketplace rules. For a disputed delivery, keep the listing, tracking record and payment receipt. [[ftc-debit]]"
+          },
+          "late": "Look for completed sales with the same grade and card number. UltraBall matched 660 Pokémon cards by serial number from the October 2026 peak to November. The median resale fell 44.2%. That sample is heavy on one auction house. [[ultraball]]"
+        },
+        {
+          "slug": "sneakers",
+          "name": "Sneakers",
+          "noun": {
+            "head": "boot",
+            "body": "orange",
+            "glasses": "square-yellow-orange-multi"
+          },
+          "door": "door",
+          "what": "A market for particular shoes in particular sizes. The price of one size can move while the pair next to it sits unsold.",
+          "fee": {
+            "sell": [
+              [
+                9,
+                0,
+                5
+              ],
+              [
+                3,
+                0
+              ]
+            ]
+          },
+          "take": {
+            "where": "on StockX, seller fees only",
+            "say": "A new US seller pays the higher of 9% or $5, plus 3% for processing. [[stockx-sell]] The Verified Marketplace buyer fee varies at checkout. We leave it out. [[stockx-buy]]"
+          },
+          "own": "The shoes.",
+          "buyer": "Whoever is bidding for your size.",
+          "soon": {
+            "short": "after inspection",
+            "say": "For a standard verified sale, passing inspection makes the order eligible for payout. US proceeds go to StockX Balance before withdrawal. [[stockx-paid]]"
+          },
+          "price": "The last sale gives you a comparison. The highest current bid tells you more about selling today.",
+          "watch": {
+            "short": "StockX rules",
+            "say": "StockX checks the pair on its Verified Marketplace. Check which verification and return terms apply to the listing. [[stockx-buy]]"
+          },
+          "late": "Compare bids for your size. SneakerPing tracked 3,538 releases from August 2024 to August 2026. The latest sale was below retail for 59.5% of them. [[sneakerping]]"
+        },
+        {
+          "slug": "skins",
+          "name": "Game skins",
+          "noun": {
+            "head": "console handheld",
+            "body": "purple",
+            "glasses": "square-green-blue-multi"
+          },
+          "door": "window",
+          "what": "A different look for a weapon in Counter-Strike. Someone else can pay for that look through the game’s marketplace.",
+          "fee": null,
+          "take": {
+            "where": "on the Steam Community Market",
+            "say": "Steam credits your Steam Wallet. You can spend it on Steam but you can’t withdraw it or send it to a bank. [[steam-market]] [[steam-terms]]",
+            "short": "credit only"
+          },
+          "own": "A license to use the item under Steam’s terms. Valve describes marketplace transfers as transfers of license rights. [[steam-terms]]",
+          "buyer": "Another player.",
+          "soon": {
+            "short": "no bank payout",
+            "say": "A sale leaves a balance inside Steam. Offers on external markets have their own risks and terms."
+          },
+          "price": "Compare recent Steam sales. A price quoted in store credit can differ from a cash offer.",
+          "watch": {
+            "short": "Valve rules",
+            "say": "Valve sets the platform rules. New York’s attorney general sued over paid loot boxes in February 2026. The complaint alleges illegal gambling. [[ny-valve]]"
+          },
+          "late": "A $100 balance on a screen can pay for games while paying none of your rent. Check whether the market actually has a withdrawal option."
+        }
+      ]
+    },
+    {
+      "name": "Chances",
+      "say": "A random card, the outcome of an event or a change in price. These are three different ways to take a chance.",
+      "rooms": [
+        {
+          "slug": "rips",
+          "name": "Instant rips",
+          "noun": {
+            "head": "vending machine",
+            "body": "red",
+            "glasses": "square-black-rgb"
+          },
+          "door": "revolving",
+          "what": "The seller repackages cards, you pay a fixed price, and the app reveals a random one. You can often ask for delivery, leave it in a vault or accept a buyback. [[jones-walker]]",
+          "fee": null,
+          "take": {
+            "where": "on a digital repack",
+            "say": "The offer depends on the card. Collector Crypt lists buybacks at 85% to 93% of insured value, depending on the pack. [[cc-products]]",
+            "short": "card varies"
+          },
+          "own": "Check the terms. On Collector Crypt you get a token tied to a physical card in a vault. [[cc-products]] [[cc-docs]]",
+          "buyer": "Often the same business that sold the pack.",
+          "soon": {
+            "short": "offer in seconds",
+            "say": "The offer can appear with the reveal. Collector Crypt checks whether the card was issued within 72 hours. Its buyback pays in the original payment token, usually USDC. [[cc-docs]]"
+          },
+          "price": "Check which estimate the offer uses. Courtyard says it chooses its own fair market value and keeps its method private. [[courtyard-terms]]",
+          "watch": {
+            "short": "state rules vary",
+            "say": "State gaming and consumer rules can apply. New York lawmakers proposed restricting operator-assisted cashouts. [[ny-bill]]"
+          },
+          "late": "Even a 100% offer on a $60 valuation gets you just $60 from a $100 pack. PrizePicks reserves the right to withdraw an offer. [[prizepicks]]"
+        },
+        {
+          "slug": "predictions",
+          "name": "Prediction markets",
+          "noun": {
+            "head": "crystalball",
+            "body": "blue sky",
+            "glasses": "square-fullblack"
+          },
+          "door": "sliding",
+          "what": "A contract on a yes-or-no question, like whether it will rain tomorrow. Read which weather station counts and when the day ends. [[kalshi-rules]]",
+          "fee": {
+            "contract": 0.5,
+            "takerRate": 0.07
+          },
+          "take": {
+            "where": "on Kalshi, both trades at 50¢",
+            "say": "At 50¢, the standard fee for taking an existing offer is 1.75¢ per contract each way. We use the default multiplier and keep any unspent change. Some markets have different fees. [[kalshi-fee]]"
+          },
+          "own": "A contract that pays $1 if your side wins, otherwise $0. You can try to sell before settlement. [[kalshi-yes]]",
+          "buyer": "Another trader taking the other side.",
+          "soon": {
+            "short": "bid, then bank",
+            "say": "You can sell if a bid is available. Kalshi says US bank withdrawals typically take a few business days. [[kalshi-bank]]"
+          },
+          "price": "Bids and offers. A 62¢ price is a market estimate, with room for disagreement and fees.",
+          "watch": {
+            "short": "CFTC and states",
+            "say": "The Commodity Futures Trading Commission oversees the exchange. States have challenged sports contracts. In December 2026, Massachusetts’ high court upheld a preliminary order requiring a state license for those contracts there. [[ma-kalshi]]"
+          },
+          "late": "Location can block an exit. Kalshi’s November 2026 emergency filing for Louisiana barred even orders to reduce existing positions. Check current local access. [[kalshi-louisiana]]"
+        },
+        {
+          "slug": "perps",
+          "name": "Perpetual futures",
+          "noun": {
+            "head": "chart bars",
+            "body": "green",
+            "glasses": "square-red"
+          },
+          "door": "sliding",
+          "what": "A perpetual future tracks a price without a fixed expiry. Your deposit, called margin, backs a larger exposure.",
+          "fee": null,
+          "take": {
+            "where": "on a leveraged contract",
+            "say": "The amount you deposit can be much smaller than the position. Kalshi warns that losses can exceed the deposit. [[kalshi-perp-faq]]",
+            "short": "can owe more"
+          },
+          "own": "A contract tied to a price. The underlying coin or share stays with its owner.",
+          "buyer": "Another trader.",
+          "soon": {
+            "short": "while trading",
+            "say": "You need an open market and a buyer. The exchange can liquidate your position if you run short of margin. [[kalshi-perp-faq]]"
+          },
+          "price": "The market sets the price. Funding payments between the two sides can add up while you hold. [[kalshi-perp-faq]]",
+          "watch": {
+            "short": "the CFTC",
+            "say": "The US regulator approved Kalshi’s bitcoin perpetual contract in May 2026. Rules differ across exchanges and countries. [[cftc-perp-bitcoin]]"
+          },
+          "late": "Put up $100 on a $1,000 long position and a 10% price drop wipes out $100 before fees. Liquidation may happen earlier."
+        }
+      ]
+    },
+    {
+      "name": "Slices",
+      "say": "You have shares. The company or fund holds the painting, the house or the loans.",
+      "rooms": [
+        {
+          "slug": "paintings",
+          "name": "Paintings",
+          "noun": {
+            "head": "paintbrush",
+            "body": "peachy a",
+            "glasses": "square-blue-med-saturated"
+          },
+          "door": "locked",
+          "what": "You buy shares in a company holding a piece of art. The painting may stay in storage for years.",
+          "fee": null,
+          "take": {
+            "where": "for shares in a painting",
+            "say": "On October 19, 2026, the Masterworks shares in this filing moved from a trading system to a bulletin board. It doesn’t match orders. The issuer expects very little trading. [[masterworks-board]]",
+            "short": "buyer needed"
+          },
+          "own": "Shares in the company. The manager decides when to sell the work under the offering terms. [[masterworks-offer]]",
+          "buyer": "Another eligible investor who sees your offer.",
+          "soon": {
+            "short": "possibly years",
+            "say": "Without a buyer, the wait can last until the work sells. One Masterworks offering says three to ten years or longer. [[masterworks-offer]]"
+          },
+          "price": "An appraisal can help you compare. Only an actual bid tells you what someone will pay for your shares.",
+          "watch": {
+            "short": "SEC filings",
+            "say": "Read the offering circular filed with the Securities and Exchange Commission. Check the fees, conflicts and control of the sale. [[masterworks-offer]]"
+          },
+          "late": "A resale venue can go away before the artwork sells. Trading in the Rally collectible interests covered by a separate filing stopped December 2, 2026. That filing promised no reopening date. [[rally-stop]]"
+        },
+        {
+          "slug": "houses",
+          "name": "Rental houses",
+          "noun": {
+            "head": "house",
+            "body": "gold",
+            "glasses": "square-teal"
+          },
+          "door": "clock",
+          "what": "A company rents out a house. Investors can share in available cash flow after expenses and in any net proceeds when it sells.",
+          "fee": {
+            "buy": [
+              2.5,
+              0
+            ],
+            "sell": [
+              [
+                2.5,
+                0
+              ]
+            ]
+          },
+          "take": {
+            "where": "on Arrived, using the maximum broker fees",
+            "say": "The secondary-market broker may charge up to 2.5% on each side. A sale still needs a buyer. [[arrived-fee]] [[arrived-market]]"
+          },
+          "own": "Shares in a small company that owns the house.",
+          "buyer": "Another investor on the platform.",
+          "soon": {
+            "short": "one week a month",
+            "say": "Arrived says the property must be fully funded and held at least six months. Eligible shares trade one week each month if orders match. [[arrived-window]]"
+          },
+          "price": "Compare the company’s published estimate with the bids during the trading window.",
+          "watch": {
+            "short": "SEC filings",
+            "say": "Look for the property’s filings with the SEC. They give estimates of share value. [[arrived-values]]"
+          },
+          "late": "A trading window is a chance to ask. If you have to wait for the property sale, Arrived estimates five to seven years for a long-term rental. [[arrived-hold]]"
+        },
+        {
+          "slug": "loans",
+          "name": "Private loans",
+          "noun": {
+            "head": "wallsafe",
+            "body": "grayscale-7",
+            "glasses": "square-honey"
+          },
+          "door": "locked",
+          "what": "A fund lends money to businesses. Investors buy shares in the fund and take on the risk that borrowers won’t pay.",
+          "fee": null,
+          "take": {
+            "where": "at a private credit fund",
+            "say": "Many nontraded business development companies offer to buy back shares quarterly, often up to 5% of the fund’s net value. They can change or suspend the program. [[fed-funds]]",
+            "short": "limited exits"
+          },
+          "own": "Shares in a fund that owns the loans.",
+          "buyer": "For the nontraded funds here, the fund itself.",
+          "soon": {
+            "short": "often quarterly",
+            "say": "If requests exceed the cap, you may get only part of what you requested. Terms vary by fund. [[fed-funds]]"
+          },
+          "price": "The fund values its loans. A published share value doesn’t tell you how many shares you can sell at that price.",
+          "watch": {
+            "short": "fund rules",
+            "say": "Check which kind of fund it is. Interval funds have mandatory repurchase windows. Other funds may leave the decision to a board. [[fed-funds]]"
+          },
+          "late": "A 5% cap applies to the fund as a whole. In a $1 million fund with $100,000 of requests and a $50,000 limit, an equal percentage for everyone would fill only half your order."
+        }
+      ]
+    },
+    {
+      "name": "Tokens",
+      "say": "A wallet can hold all three. The rights that come with each token are different.",
+      "rooms": [
+        {
+          "slug": "nfts",
+          "name": "NFTs",
+          "noun": {
+            "head": "frog",
+            "body": "magenta",
+            "glasses": "hip-rose"
+          },
+          "door": "door",
+          "what": "A token tied to a picture, ticket or game item. Two tokens from the same collection can attract very different bids.",
+          "fee": {
+            "sell": [
+              [
+                1,
+                0
+              ]
+            ]
+          },
+          "take": {
+            "where": "on OpenSea, before creator and network fees",
+            "say": "OpenSea lists a typical 1% fee on NFT sales. Creator earnings and network costs can reduce the proceeds. [[opensea-fee]]"
+          },
+          "own": "The token and whatever rights the terms convey. Copyright generally stays with its owner unless separately transferred. [[nft-rights]]",
+          "buyer": "A collector who wants that token.",
+          "soon": {
+            "short": "when a bid lands",
+            "say": "An offer might arrive in minutes or never. A sale for crypto still leaves you with a separate conversion and withdrawal. [[kraken-ach]]"
+          },
+          "price": "Look for recent sales with comparable traits and check what currency the bid uses.",
+          "watch": {
+            "short": "rights vary",
+            "say": "The SEC distinguishes ordinary digital collectibles from investments. Promises tied to a sale can change the analysis. [[sec-collectibles]]"
+          },
+          "late": "The cheapest listing in a collection is the lowest asking price. Check the highest active offer on your particular token and when it expires."
+        },
+        {
+          "slug": "memecoins",
+          "name": "Memecoins",
+          "noun": {
+            "head": "goldcoin",
+            "body": "hotbrown",
+            "glasses": "deep-teal"
+          },
+          "door": "sliding",
+          "what": "A token built around a joke, mascot or community. Office Noun has made some, including its own.",
+          "fee": {
+            "buy": [
+              1.25,
+              0
+            ],
+            "sell": [
+              [
+                1.25,
+                0
+              ]
+            ]
+          },
+          "take": {
+            "where": "on a pump.fun bonding curve, fees only",
+            "say": "This example uses a 1.25% trading fee each way before the coin moves to a different market. It leaves out changes in the price caused by your own trade. [[pump-fee]]"
+          },
+          "own": "A token with no automatic claim on a business or its earnings.",
+          "buyer": "A pool of funds supplied by other traders.",
+          "soon": {
+            "short": "if funds remain",
+            "say": "A swap returns crypto if it goes through. Withdrawal to a bank is a separate step. [[kraken-ach]]"
+          },
+          "price": "The curve sets a price that changes as people trade. Selling a lot at once can move it sharply.",
+          "watch": {
+            "short": "limited protection",
+            "say": "SEC staff say the kinds of meme coins described in their statement lack federal securities-law protection. The facts matter. Fraud laws can still apply. [[sec-memecoins]]"
+          },
+          "late": "A quoted price may cover only a very small sale. Compare the amount the swap actually offers for your whole balance with the number displayed in your wallet."
+        },
+        {
+          "slug": "stock-tokens",
+          "name": "Stocks as tokens",
+          "noun": {
+            "head": "satellite",
+            "body": "computerblue",
+            "glasses": "square-magenta"
+          },
+          "door": "locked",
+          "what": "A token may represent an actual share, an interest held through a custodian or a contract that tracks a share price. [[sec-token-types]]",
+          "fee": null,
+          "take": {
+            "where": "for US buyers of Kraken xStocks",
+            "say": "Kraken excludes US retail customers from its xStocks offering. Access and rights depend on the issuer and location. [[kraken-stocks]]",
+            "short": "restricted"
+          },
+          "own": "For example, Robinhood Europe’s Classic Stock Tokens are derivatives with no shareholder vote. [[robinhood-stocks]]",
+          "buyer": "An eligible trader or a redemption provider, depending on the product.",
+          "soon": {
+            "short": "depends on venue",
+            "say": "Check when the venue opens, who can redeem, and whether you can transfer the token somewhere else."
+          },
+          "price": "Compare the token’s bid with the share price and check when each market last traded.",
+          "watch": {
+            "short": "issuer matters",
+            "say": "SEC staff distinguish a token issued by the company from one issued by a third party. Their holders can have very different rights. [[sec-token-types]]"
+          },
+          "late": "A familiar ticker can hide a different counterparty. Ask who owes you money, whether you can vote and what happens if the issuer fails."
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "id": "ebay-fees",
+      "name": "eBay, selling fees",
+      "url": "https://www.ebay.com/help/selling/fees-credits-invoices/selling-fees?id=4822"
+    },
+    {
+      "id": "ebay-holds",
+      "name": "eBay, when you get paid",
+      "url": "https://www.ebay.com/help/selling/getting-paid/payments-hold?id=4816"
+    },
+    {
+      "id": "ultraball",
+      "name": "Ultraball, on 660 Pokémon cards",
+      "url": "https://ultraball.com/news/data/is-the-pokemon-card-market-crashing-november-2026",
+      "note": "A matched sample of repeat sales. The site carries gambling ads."
+    },
+    {
+      "id": "stockx-sell",
+      "name": "StockX, fees for sellers",
+      "url": "https://stockx.com/help/articles/what-are-stockxs-fees-for-sellers"
+    },
+    {
+      "id": "stockx-buy",
+      "name": "StockX, fees for buyers",
+      "url": "https://stockx.com/help/articles/what-are-stockx-fees-for-buyers"
+    },
+    {
+      "id": "stockx-paid",
+      "name": "StockX, when sellers get paid",
+      "url": "https://stockx.com/help/articles/as-a-seller-how-and-when-do-i-get-paid"
+    },
+    {
+      "id": "sneakerping",
+      "name": "SneakerPing’s resale report",
+      "url": "https://sneakerping.com/sneaker-resale-market-report",
+      "note": "Pairs released from August 2024 to August 2026. One company’s list."
+    },
+    {
+      "id": "steam-market",
+      "name": "Steam, about its market",
+      "url": "https://help.steampowered.com/en/faqs/view/61F0-72B7-9A18-C70B"
+    },
+    {
+      "id": "steam-terms",
+      "name": "Steam’s subscriber agreement",
+      "url": "https://store.steampowered.com/subscriber_agreement/"
+    },
+    {
+      "id": "ny-valve",
+      "name": "New York’s attorney general, on Valve",
+      "url": "https://ag.ny.gov/press-release/2026/attorney-general-james-sues-game-developer-promoting-illegal-gambling-through",
+      "note": "The allegations in the complaint."
+    },
+    {
+      "id": "kalshi-fee",
+      "name": "Kalshi, standard trading fee formula",
+      "url": "https://kalshi.com/docs/kalshi-fee-schedule.pdf",
+      "note": "M = 1. One immediate fill each way. Costs can vary with market, execution and rounding."
+    },
+    {
+      "id": "kalshi-bank",
+      "name": "Kalshi, taking money out",
+      "url": "https://help.kalshi.com/en/articles/13823803-bank-withdrawals"
+    },
+    {
+      "id": "kalshi-louisiana",
+      "name": "Kalshi’s notice to the CFTC about Louisiana",
+      "url": "https://kalshi-public-docs.s3.amazonaws.com/regulatory/notices/Filing%20re_%20Emergency%20(November%2013,%202026).docx.pdf",
+      "note": "Historical example. Check local access directly."
+    },
+    {
+      "id": "ma-kalshi",
+      "name": "Massachusetts v. Kalshi, the opinion",
+      "url": "https://www.mass.gov/doc/commonwealth-v-kalshiex-llc-sjc-m13906/download"
+    },
+    {
+      "id": "kalshi-perp-faq",
+      "name": "Kalshi’s guide to perpetuals",
+      "url": "https://news.kalshi.com/p/kalshi-perpetual-futures-faq"
+    },
+    {
+      "id": "cftc-perp-bitcoin",
+      "name": "The CFTC, May 29, 2026",
+      "url": "https://www.cftc.gov/PressRoom/PressReleases/9240-26"
+    },
+    {
+      "id": "masterworks-board",
+      "name": "Masterworks Vault 1, notice to the SEC",
+      "url": "https://www.sec.gov/Archives/edgar/data/1956601/000149315226047746/form1-u.htm"
+    },
+    {
+      "id": "rally-stop",
+      "name": "RSE Collection (Rally), notice to the SEC",
+      "url": "https://www.sec.gov/Archives/edgar/data/1688804/000168880426000020/rsec1u.htm"
+    },
+    {
+      "id": "masterworks-offer",
+      "name": "Masterworks Vault 3, offering papers",
+      "url": "https://www.sec.gov/Archives/edgar/data/1983146/000149315226052850/partiiandiii.htm",
+      "note": "November 17, 2026."
+    },
+    {
+      "id": "arrived-fee",
+      "name": "Arrived, fees for reselling",
+      "url": "https://help.arrived.com/en/articles/10513775-are-there-any-fees-associated-with-buying-or-selling-shares-on-the-arrived-secondary-market"
+    },
+    {
+      "id": "arrived-market",
+      "name": "Arrived, about reselling",
+      "url": "https://help.arrived.com/en/articles/10513693-what-is-the-arrived-secondary-market"
+    },
+    {
+      "id": "arrived-window",
+      "name": "Arrived, when you can resell",
+      "url": "https://help.arrived.com/en/articles/10513713-how-does-the-arrived-secondary-market-work"
+    },
+    {
+      "id": "arrived-hold",
+      "name": "Arrived, how long it takes",
+      "url": "https://help.arrived.com/en/articles/4538016-what-is-the-anticipated-holding-period-and-what-happens-to-the-property-afterward"
+    },
+    {
+      "id": "arrived-values",
+      "name": "Arrived’s house values, filed October 27, 2026",
+      "url": "https://www.sec.gov/Archives/edgar/data/1821720/000182172026000033/current_report.htm"
+    },
+    {
+      "id": "fed-funds",
+      "name": "Federal Reserve staff, on funds like these",
+      "url": "https://www.federalreserve.gov/econres/notes/feds-notes/the-rise-of-semiliquid-funds-for-retail-investors-20261014.html"
+    },
+    {
+      "id": "opensea-fee",
+      "name": "OpenSea’s fees",
+      "url": "https://support.opensea.io/en/articles/8867091-what-fees-do-i-pay-on-opensea"
+    },
+    {
+      "id": "nft-rights",
+      "name": "The Copyright Office’s report on NFTs",
+      "url": "https://www.copyright.gov/policy/nft-study/Joint-USPTO-USCO-Report-on-NFTs-and-Intellectual-Property.pdf",
+      "note": "March 2024."
+    },
+    {
+      "id": "kraken-ach",
+      "name": "Kraken, sending dollars to a US bank",
+      "url": "https://support.kraken.com/articles/4408922630676-ach-withdrawals",
+      "note": "One exchange, as an example."
+    },
+    {
+      "id": "sec-collectibles",
+      "name": "The SEC and CFTC on what’s a security",
+      "url": "https://www.sec.gov/files/rules/interp/2026/33-11412.pdf",
+      "note": "March 2026."
+    },
+    {
+      "id": "pump-fee",
+      "name": "CoinPaprika, on launchpad fees",
+      "url": "https://coinpaprika.com/education/launchpad-fees/",
+      "note": "September 2026 schedule. Rates can change after a coin moves off the curve."
+    },
+    {
+      "id": "sec-memecoins",
+      "name": "SEC staff on memecoins",
+      "url": "https://www.sec.gov/newsroom/speeches-statements/staff-statement-meme-coins",
+      "note": "February 2025."
+    },
+    {
+      "id": "kraken-stocks",
+      "name": "Kraken, about xStocks",
+      "url": "https://www.kraken.com/xstocks"
+    },
+    {
+      "id": "robinhood-stocks",
+      "name": "Robinhood Europe, about stock tokens",
+      "url": "https://robinhood.com/eu/en/support/articles/stock-tokens-faq/"
+    },
+    {
+      "id": "sec-token-types",
+      "name": "SEC staff on the kinds of stock token",
+      "url": "https://www.sec.gov/newsroom/speeches-statements/corp-fin-statement-tokenized-securities-012826-statement-tokenized-securities",
+      "note": "January 28, 2026."
+    },
+    {
+      "id": "jacobs",
+      "name": "Jacobs Counsel, a law firm, on rips",
+      "url": "https://jacobscounsellaw.com/blog/are-digital-card-rips-gambling",
+      "note": "December 20, 2026."
+    },
+    {
+      "id": "jones-walker",
+      "name": "Jones Walker, a law firm, on rips",
+      "url": "https://www.joneswalker.com/en/insights/blogs/perspectives/digital-pack-rips-present-both-gaming-and-state-tax-issues.html?id=102odvz",
+      "note": "December 8, 2026."
+    },
+    {
+      "id": "ca-1993",
+      "name": "California’s attorney general, opinion 93-709",
+      "url": "https://oag.ca.gov/system/files/opinions/pdfs/93-709.pdf"
+    },
+    {
+      "id": "ca-1994",
+      "name": "California Penal Code, section 319.3",
+      "url": "https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=PEN&sectionNum=319.3."
+    },
+    {
+      "id": "womble",
+      "name": "Womble Bond Dickinson, a law firm, on breaks",
+      "url": "https://www.womblebonddickinson.com/us/insights/insights/102o3q3/the-future-of-card-breaking-and-repacks-insights-from-california-litigation",
+      "note": "September 29, 2026."
+    },
+    {
+      "id": "prizepicks",
+      "name": "PrizePicks’ terms for packs",
+      "url": "https://www.prizepicks.com/help-center/packs-terms-of-service",
+      "note": "October 22, 2026."
+    },
+    {
+      "id": "ny-bill",
+      "name": "New York Assembly A9044B, status and actions",
+      "url": "https://www.nysenate.gov/legislation/bills/2025/A9044/amendment/B"
+    },
+    {
+      "id": "covers",
+      "name": "Covers, on New York’s gaming commission",
+      "url": "https://www.covers.com/industry/new-york-gaming-regulators-lawmaker-target-growing-digital-rips-industry-dec-4-2026",
+      "note": "December 4, 2026. It’s quoting Barron’s."
+    },
+    {
+      "id": "stubhub-paid",
+      "name": "StubHub, when sellers get paid",
+      "url": "https://support.stubhub.com/articles/61000276591-getting-paid-for-your-stubhub-sale"
+    },
+    {
+      "id": "labubu",
+      "name": "CollexStash, on Labubu prices",
+      "url": "https://www.collexstash.com/en/news/is-the-labubu-craze-over-pop-mart-q3-2026-sales-resale-prices"
+    },
+    {
+      "id": "finra-preipo",
+      "name": "FINRA, on shares before a listing",
+      "url": "https://www.finra.org/investors/insights/pre-ipo-risks",
+      "note": "August 18, 2026."
+    },
+    {
+      "id": "song-study",
+      "name": "Music as an Asset Class, working paper",
+      "url": "https://arxiv.org/pdf/2602.05007",
+      "note": "February 2026. A study of one exchange."
+    },
+    {
+      "id": "chip-futures",
+      "name": "The CFTC’s record of CME’s plan",
+      "url": "https://www.cftc.gov/IndustryOversight/IndustryFilings/TradingOrganizationProducts/62544"
+    },
+    {
+      "id": "westfleet",
+      "name": "Westfleet Advisors’ report on 2025",
+      "url": "https://www.westfleetadvisors.com/wp-content/uploads/2026/03/Westfleet-Insider-2025.pdf",
+      "note": "Business cases only."
+    },
+    {
+      "id": "billing-law",
+      "name": "The law on credit card bills",
+      "url": "https://www.law.cornell.edu/uscode/text/15/1666"
+    },
+    {
+      "id": "ftc-debit",
+      "name": "The FTC, on things that never came",
+      "url": "https://consumer.ftc.gov/articles/what-do-if-youre-billed-things-you-never-got-or-you-get-unordered-products"
+    },
+    {
+      "id": "ftc-crypto",
+      "name": "The FTC, on crypto and scams",
+      "url": "https://consumer.ftc.gov/articles/what-know-about-cryptocurrency-and-scams"
+    },
+    {
+      "id": "ic3",
+      "name": "The FBI’s complaint center",
+      "url": "https://www.ic3.gov/"
+    },
+    {
+      "id": "cfpb",
+      "name": "The Consumer Financial Protection Bureau",
+      "url": "https://www.consumerfinance.gov/complaint/"
+    },
+    {
+      "id": "usa-state",
+      "name": "USA.gov, on state consumer offices",
+      "url": "https://www.usa.gov/state-consumer"
+    },
+    {
+      "id": "ncpg",
+      "name": "The National Council on Problem Gambling",
+      "url": "https://www.ncpgambling.org/help-treatment/about-the-national-problem-gambling-helpline/"
+    },
+    {
+      "id": "kalshi-exclude",
+      "name": "Kalshi, on shutting yourself out",
+      "url": "https://help.kalshi.com/en/articles/13823789-voluntary-self-exclusion"
+    },
+    {
+      "id": "fdic",
+      "name": "FDIC, coverage and crypto companies",
+      "url": "https://www.fdic.gov/news/fact-sheets/crypto-fact-sheet-7-28-22.pdf"
+    },
+    {
+      "id": "courtyard-terms",
+      "name": "Courtyard, terms on valuation, buyback and return of assets",
+      "url": "https://help.courtyard.io/en/articles/13854269-terms-of-service"
+    },
+    {
+      "id": "irs-1099k",
+      "name": "The IRS, on Form 1099-K",
+      "url": "https://www.irs.gov/businesses/understanding-your-form-1099-k"
+    },
+    {
+      "id": "cc-feed",
+      "name": "Collector Crypt, public pack listings",
+      "url": "https://gacha.collectorcrypt.com/api/machines",
+      "note": "The pokemon_100 entry as retrieved December 28, 2026 at 18:30 UTC. The live listing changes. The saved fields are in rooms.json."
+    },
+    {
+      "id": "cc-docs",
+      "name": "Collector Crypt, how the seller calculates offers",
+      "url": "https://docs.collectorcrypt.com/gacha/api",
+      "note": "See Get Machines, the definitions of ev and tierRanges, and the buyback eligibility rules."
+    },
+    {
+      "id": "cc-products",
+      "name": "Collector Crypt, vaults and buybacks",
+      "url": "https://docs.collectorcrypt.com/product-info"
+    },
+    {
+      "id": "gamestop",
+      "name": "GameStop, Digital Power Packs FAQ",
+      "url": "https://www.gamestop.com/powerpacks"
+    },
+    {
+      "id": "ekg",
+      "name": "Eilers & Krejcik Gaming, December 2026 Pack Rips Monitor",
+      "url": "https://ekgamingllc.com/downloads/ekg-pack-rips-monitor---december-2026",
+      "note": "Public summary. Modeled annual rates for the products it tracks."
+    },
+    {
+      "id": "recycle",
+      "name": "NEXT.io, on EKG’s estimates and recycled credits",
+      "url": "https://next.io/news/investment/ekg-pack-ripping-market-growth-gaming-operators/"
+    },
+    {
+      "id": "ny-text",
+      "name": "New York Assembly A9044B, proposed text",
+      "url": "https://legislation.nysenate.gov/pdf/bills/2025/A9044B"
+    },
+    {
+      "id": "la-cards",
+      "name": "Louisiana Revised Statutes 51, section 463",
+      "url": "https://www.legis.la.gov/legis/Law.aspx?d=104547"
+    },
+    {
+      "id": "lifeline",
+      "name": "988 Suicide & Crisis Lifeline",
+      "url": "https://988lifeline.org/"
+    },
+    {
+      "id": "kalshi-yes",
+      "name": "Kalshi, binary contract payouts",
+      "url": "https://help.kalshi.com/en/articles/13823844-portfolio-balances-and-positions"
+    },
+    {
+      "id": "kalshi-rules",
+      "name": "Kalshi, reading the settlement rules",
+      "url": "https://help.kalshi.com/en/articles/13823822-market-rules"
+    },
+    {
+      "id": "circle",
+      "url": "https://www.circle.com/legal/usdc-terms",
+      "name": "Circle, USDC terms and pricing on third-party platforms"
+    }
+  ]
+}
