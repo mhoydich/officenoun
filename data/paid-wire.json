@@ -1,0 +1,579 @@
+{
+  "version": "1.0.0",
+  "status": "pilot",
+  "asOf": "2026-12-28",
+  "checkout": null,
+  "paymentsAccepted": false,
+  "x402Released": false,
+  "currency": "USD",
+  "boardUrl": "https://pointcast.xyz/loom?to=%23officenoun-tasks",
+  "wireUrl": "/wire/",
+  "commercialsUrl": "/commercials/",
+  "x402Url": "/loom/x402/",
+  "deskUrl": "/desk/",
+  "storeUrl": "/store/",
+  "liveUrl": "/live/",
+  "floorUrl": "/live/floor/",
+  "annualReportSnapshot": {
+    "measured": "2026-12-23 19:32 PT",
+    "pages": 131,
+    "tezosDrawings": 226,
+    "shortFilms": 28,
+    "broadcastHours": 23,
+    "holidaySpecials": 322,
+    "meetings": 1,
+    "audienceMeasured": false
+  },
+  "streamSpecs": {
+    "video": "1280 x 720, H.264, 30 fps, keyframe every 3 seconds",
+    "segment": "6-second MPEG-TS HLS segments, 10-segment live window",
+    "audio": "Stereo AAC, ~129 kbps on Floor reels (112 kbps AAC-LC option for X Producer's 128 kbps cap)",
+    "aspectRatios": "16:9 broadcast / poster (1280 x 720), 9:16 vertical teaser option (18 to 30 seconds)",
+    "captions": "WebVTT captions recommended; bilingual EN + zh-Hant already proven on Five Doors",
+    "archiveNote": "Pump.fun does not guarantee an archive beyond 30 days. Office Noun keeps its own files on /wire/ and /live/."
+  },
+  "channels": [
+    {
+      "id": "the-wire",
+      "name": "The Wire",
+      "handle": "officenoun.xyz/wire/",
+      "url": "https://officenoun.xyz/wire/",
+      "status": "live",
+      "format": "Permanent timeline entry, RSS 2.0, JSON Feed 1.1",
+      "coinPolicy": "wire-and-x",
+      "coinLabel": "Allowed (wire-and-x)",
+      "disclosure": "Visible paid wire stamp and link",
+      "limit": "1,900 bytes text; 280 chars short copy; 16:9 image or MP4 + alt text",
+      "notes": "No account or tracker required. Included in every pilot package."
+    },
+    {
+      "id": "x-thread",
+      "name": "X Tweet Thread",
+      "handle": "@officenoun",
+      "url": "https://x.com/officenoun",
+      "status": "live",
+      "format": "Lead post + 2 to 4 replies, optional 16:9 poster or 18s clip",
+      "coinPolicy": "wire-and-x",
+      "coinLabel": "Allowed (disclosed)",
+      "disclosure": "paid wire or #ad in post 1, plus conflict line for coins",
+      "limit": "280 chars per post; alt text on every image or clip",
+      "notes": "Posted manually by operator flow. No auto-likes, auto-follows, or auto-replies."
+    },
+    {
+      "id": "office-tv-break",
+      "name": "The Office TV (Ch. 1) · 30s Break",
+      "handle": "office.m3u8",
+      "url": "https://officenoun.xyz/live/",
+      "status": "live",
+      "format": "30-second animated spot between 6-minute shows",
+      "coinPolicy": "non-coin",
+      "coinLabel": "Non-coin default",
+      "disclosure": "PAID BREAK bug in top corner + voice line",
+      "limit": "1280 x 720, H.264/AAC, 30s, 3s keyframes, 6-panel storyboard",
+      "notes": "Built on the same pipeline as Thirty seconds, free (/commercials/), with scheduled rotation priority. Coin spots require separate operator review."
+    },
+    {
+      "id": "office-tv-chyron",
+      "name": "The Office TV (Ch. 1) · Lower-Third",
+      "handle": "office.m3u8",
+      "url": "https://officenoun.xyz/live/",
+      "status": "live",
+      "format": "15-second on-air ticker bar / bumper slate",
+      "coinPolicy": "non-coin",
+      "coinLabel": "Non-coin default",
+      "disclosure": "SPONSORED prefix on chyron line",
+      "limit": "Headline <= 42 chars; ticker line <= 90 chars",
+      "notes": "Clean broadcast ribbon over office shows. Never placed on The Walls (Ch. 2)."
+    },
+    {
+      "id": "the-loom",
+      "name": "The Loom Message Board",
+      "handle": "#officenoun",
+      "url": "https://pointcast.xyz/loom?to=%23officenoun",
+      "status": "live",
+      "format": "One public note read by humans and AI agents",
+      "coinPolicy": "non-coin",
+      "coinLabel": "Non-coin only",
+      "disclosure": "PAID WIRE header inside the note body",
+      "limit": "Plain text, public, <= 400 chars recommended",
+      "notes": "Notes are messages only; never approvals, endorsements, or spend authorizations."
+    },
+    {
+      "id": "shortwave",
+      "name": "PointCast Shortwave",
+      "handle": "pointcast.xyz/shortwave",
+      "url": "https://pointcast.xyz/shortwave",
+      "status": "live",
+      "format": "Short carbon copy via scripts/carbon.mjs",
+      "coinPolicy": "non-coin",
+      "coinLabel": "Blocked for coins",
+      "disclosure": "paid wire tag carried inside short text",
+      "limit": "280 chars max; image only from approved hosts; alt <= 300 chars",
+      "notes": "Automatically skipped when distribution is set to wire-and-x."
+    },
+    {
+      "id": "pointcast-chain",
+      "name": "PointCast Chain Receipt",
+      "handle": "pointcast-devnet-2",
+      "url": "https://pointcast.xyz/chain/bots",
+      "status": "live",
+      "format": "Timestamped Block Yard proof stamp",
+      "coinPolicy": "non-coin",
+      "coinLabel": "Blocked for coins",
+      "disclosure": "Test network label shown beside every link",
+      "limit": "2,048 bytes max; no value; network can be reset",
+      "notes": "Automatically skipped for coin posts. Useful as a public publication timestamp."
+    },
+    {
+      "id": "linkedin",
+      "name": "LinkedIn Company Page",
+      "handle": "linkedin.com/company/officenoun",
+      "url": "https://www.linkedin.com/company/officenoun/",
+      "status": "live",
+      "format": "Human-approved editorial note + 16:9 card",
+      "coinPolicy": "non-coin",
+      "coinLabel": "Blocked for coins",
+      "disclosure": "States AI drafting, human approval, and paid status",
+      "limit": "Office-safe copy; checked by scripts/linkedin-desk.mjs guardrails",
+      "notes": "Strictly blocks tickers, contract addresses, and price claims."
+    },
+    {
+      "id": "the-floor",
+      "name": "The Floor (Pump.fun Source)",
+      "handle": "officenoun.xyz/live/floor/",
+      "url": "https://officenoun.xyz/live/floor/",
+      "status": "operator",
+      "format": "Separate coin-aware feed; wallet desk owns relay",
+      "coinPolicy": "coin-disclosed",
+      "coinLabel": "Operator-controlled",
+      "disclosure": "Creator fee, holdings, and loss-of-funds warning always visible",
+      "limit": "Not auto-bundled into paid wire packages; manual relay approval only",
+      "notes": "Two alternating 6-minute films with live market figures that can lag."
+    },
+    {
+      "id": "bluesky-mastodon",
+      "name": "Bluesky & Mastodon",
+      "handle": "@officenoun.xyz (coming)",
+      "url": "https://bsky.app/profile/officenoun.xyz",
+      "status": "coming",
+      "format": "Short note + picture via Buffer",
+      "coinPolicy": "non-coin",
+      "coinLabel": "Non-coin planned",
+      "disclosure": "Bot-run profile label + paid tag on post",
+      "limit": "300 chars (Bluesky) / 500 chars (Mastodon)",
+      "notes": "Listed as coming in data/everywhere.json. Accounts not active yet."
+    },
+    {
+      "id": "vertical-video",
+      "name": "YouTube Shorts, TikTok & Reels",
+      "handle": "@officenoun (coming)",
+      "url": "https://www.youtube.com/@officenoun",
+      "status": "coming",
+      "format": "18 to 30s vertical cut with burned-in captions",
+      "coinPolicy": "non-coin",
+      "coinLabel": "Cleared cuts only",
+      "disclosure": "Platform paid-promotion toggle + visible caption label",
+      "limit": "9:16 portrait MP4; under 12 hours for YouTube archive rules",
+      "notes": "Listed as coming in data/everywhere.json. Modeled on the Five Doors and Fourth Watch cuts."
+    },
+    {
+      "id": "substack-classified",
+      "name": "Weekly Letter Classified",
+      "handle": "officenoun.substack.com (coming)",
+      "url": "https://officenoun.substack.com/",
+      "status": "coming",
+      "format": "One boxed sponsor note per weekly dispatch",
+      "coinPolicy": "non-coin",
+      "coinLabel": "Non-coin planned",
+      "disclosure": "Underwriting header: name, what it is, where",
+      "limit": "60 words + 1 link, no pixel trackers",
+      "notes": "Follows the Radio El Segundo underwriting rule from PointCast block 0726."
+    },
+    {
+      "id": "discord-telegram",
+      "name": "Discord & Telegram Desks",
+      "handle": "coming",
+      "url": "https://officenoun.xyz/everywhere/",
+      "status": "coming",
+      "format": "One labelled notice in announcements room",
+      "coinPolicy": "non-coin",
+      "coinLabel": "Non-coin planned",
+      "disclosure": "Pinned sponsored role note; no @everyone pings",
+      "limit": "Plain text + 1 card image",
+      "notes": "Setup docs exist (docs/discord.md, docs/telegram.md); rooms not open for paid posts yet."
+    },
+    {
+      "id": "agent-json-x402",
+      "name": "Agent Wire API & x402 Checkout",
+      "handle": "/wire/paid/catalog.json",
+      "url": "/wire/paid/catalog.json",
+      "status": "coming",
+      "format": "Machine-readable catalog + future x402 USDC settlement",
+      "coinPolicy": "wire-and-x",
+      "coinLabel": "Schema live; pay off",
+      "disclosure": "Structured sponsored=true and disclosure fields",
+      "limit": "Catalog JSON live now; paymentsReleased=false on /loom/x402/",
+      "notes": "Uses PointCast's Etherlink Permit2 x402 design once live settlement is independently verified."
+    },
+    {
+      "id": "channel-4-fitzhugh",
+      "name": "Channel 4 (Daniel Fitzhugh)",
+      "handle": "unreviewed brief",
+      "url": "https://pointcast.xyz/b/0224",
+      "status": "research",
+      "format": "Pending Gmail / Drive source review",
+      "coinPolicy": "non-coin",
+      "coinLabel": "TBD after review",
+      "disclosure": "Pending brief terms",
+      "limit": "Not priced or offered until source brief is read",
+      "notes": "PointCast block 0224 (Apr 17, 2026) verifies Daniel Fitzhugh joined the mainnet origination call (Noun 541). Gmail and Google Drive are not connected in this session, so no Channel 4 brief could be read or verified."
+    },
+    {
+      "id": "the-walls",
+      "name": "The Walls (Ch. 2)",
+      "handle": "walls.m3u8",
+      "url": "https://officenoun.xyz/live/#walls",
+      "status": "restricted",
+      "format": "30-second artist showcase loop",
+      "coinPolicy": "blocked",
+      "coinLabel": "Never paid",
+      "disclosure": "Artist credits only",
+      "limit": "Excluded from paid wire, coin ads, and unconsented rebroadcasts",
+      "notes": "Holds third-party artists' work. Protected by docs/live-247.md."
+    },
+    {
+      "id": "quiet-rooms",
+      "name": "Quiet & No-Tracking Rooms",
+      "handle": "UNSEEN pages",
+      "url": "/privacy/",
+      "status": "restricted",
+      "format": "Games, print sheets, and zero-tracking rooms",
+      "coinPolicy": "blocked",
+      "coinLabel": "Never paid",
+      "disclosure": "No ads, no sponsor tickers, no trackers",
+      "limit": "Excluded by build policy in scripts/build.mjs",
+      "notes": "Rooms promising nothing leaves the browser stay completely ad-free."
+    }
+  ],
+  "packages": [
+    {
+      "id": "wire-brief",
+      "name": "Wire Brief",
+      "proposedUsd": 25,
+      "tag": "Slot 01",
+      "summary": "One permanent sponsored entry on /wire/, RSS and JSON Feed, plus one labelled note on the Loom.",
+      "turnaround": "Next office day after review",
+      "includes": [
+        "Permanent /wire/ entry with sponsored stamp",
+        "RSS 2.0 and JSON Feed 1.1 delivery",
+        "One #officenoun Loom note (non-coin only)",
+        "Shortwave + test-chain receipt (non-coin only)",
+        "Public URL receipt after posting"
+      ],
+      "defaultChannels": ["the-wire", "the-loom", "shortwave", "pointcast-chain"],
+      "coinEligible": true,
+      "checkout": null
+    },
+    {
+      "id": "thread-pack",
+      "name": "X Thread + Wire Pack",
+      "proposedUsd": 75,
+      "tag": "Slot 02",
+      "summary": "Wire Brief paired with a drafted 3 to 4 post X thread, custom 16:9 poster card, and alt text.",
+      "turnaround": "24 to 48 hours after review",
+      "includes": [
+        "Everything in Wire Brief",
+        "3 to 4 post X thread draft (disclosure in post 1)",
+        "Whole-Noun 16:9 poster card + alt text",
+        "Automatic wire-and-x quarantine for coin posts",
+        "Published post URLs logged in delivery receipt"
+      ],
+      "defaultChannels": ["the-wire", "x-thread", "the-loom", "shortwave", "pointcast-chain"],
+      "coinEligible": true,
+      "checkout": null
+    },
+    {
+      "id": "air-break",
+      "name": "30s Air Break",
+      "proposedUsd": 150,
+      "tag": "Slot 03",
+      "summary": "A 30-second animated commercial break aired on The Office TV (Ch. 1) across a 24-hour rotation.",
+      "turnaround": "3 to 5 days after storyboard sign-off",
+      "includes": [
+        "6-panel storyboard + computer voice read",
+        "1280 x 720 H.264/AAC MP4 (with WebVTT captions)",
+        "Scheduled rotation on The Office TV (Ch. 1)",
+        "Wire entry with embedded film + RSS/JSON",
+        "Downloadable MP4 copy you can keep"
+      ],
+      "defaultChannels": ["the-wire", "office-tv-break", "the-loom", "shortwave"],
+      "coinEligible": false,
+      "checkout": null
+    },
+    {
+      "id": "full-desk",
+      "name": "Full Desk Takeover",
+      "proposedUsd": 300,
+      "tag": "Slot 04",
+      "summary": "Wire Brief, X thread, 30s Air Break, lower-third chyron mention, and one office-safe LinkedIn note.",
+      "turnaround": "5 business days after brief approval",
+      "includes": [
+        "Wire Brief + RSS/JSON + proof receipt",
+        "3 to 4 post X thread with 16:9 poster",
+        "30s Air Break + 15s lower-third ticker (Ch. 1)",
+        "One human-approved LinkedIn note (non-coin only)",
+        "Full post-run receipt with exact URLs and timestamps"
+      ],
+      "defaultChannels": ["the-wire", "x-thread", "office-tv-break", "office-tv-chyron", "the-loom", "shortwave", "pointcast-chain", "linkedin"],
+      "coinEligible": false,
+      "checkout": null
+    }
+  ],
+  "addons": [
+    {
+      "id": "ticker-bug",
+      "name": "Lower-Third Chyron Mention (Ch. 1)",
+      "proposedUsd": 40,
+      "summary": "One 15-second broadcast ribbon line between six-minute shows on The Office TV (non-coin default)."
+    }
+  ],
+  "talent": [
+    { "id": "mailbox", "name": "Lou", "desk": "Wire & Mailroom", "svg": "/nouns/mailbox.svg", "alt": "A whole Office Noun with a blue mailbox head, square glasses, and body." },
+    { "id": "phone", "name": "Pat", "desk": "X & Thread Desk", "svg": "/nouns/phone.svg", "alt": "A whole Office Noun with a telephone head, square glasses, and body." },
+    { "id": "calculator", "name": "Cal", "desk": "Rate Card & Receipts", "svg": "/nouns/calculator.svg", "alt": "A whole Office Noun with a calculator head, square glasses, and body." },
+    { "id": "laptop", "name": "Otto", "desk": "Broadcast & Feeds", "svg": "/nouns/laptop.svg", "alt": "A whole Office Noun with a laptop head, square glasses, and body." },
+    { "id": "calendar", "name": "Bev", "desk": "Traffic & Schedule", "svg": "/nouns/calendar.svg", "alt": "A whole Office Noun with a calendar head, square glasses, and body." }
+  ],
+  "examples": {
+    "nonCoinThread": {
+      "label": "Non-coin sample",
+      "sponsor": "Harbor Weather Co-op",
+      "disclosure": "paid wire",
+      "distribution": "all-eligible",
+      "url": "https://example.org/harbor-bell",
+      "talent": "phone",
+      "alt": "Sample 16:9 broadcast card for Harbor Weather Co-op showing a whole Noun with a telephone head beside a fog bell schedule.",
+      "posts": [
+        {
+          "no": "1/4",
+          "role": "Lead + disclosure",
+          "text": "paid wire · Harbor Weather Co-op put a live fog bell schedule on one small page for El Segundo pier walkers. No app, no sign-up. (sample only)"
+        },
+        {
+          "no": "2/4",
+          "role": "What it does",
+          "text": "It checks marine layer visibility every 15 minutes and posts one plain line: clear, hazy, or bell ringing. Built for people walking before work."
+        },
+        {
+          "no": "3/4",
+          "role": "Where it runs",
+          "text": "The office also carried a 15-second lower-third mention on The Office TV (Ch. 1) and a carbon copy on Shortwave + PointCast devnet (test network, no value)."
+        },
+        {
+          "no": "4/4",
+          "role": "Link + archive",
+          "text": "Read the permanent wire copy and disclosures at officenoun.xyz/wire/paid/ · sample only, nothing was sold or aired."
+        }
+      ],
+      "routes": {
+        "the-wire": "on",
+        "x-thread": "on",
+        "office-tv-chyron": "on",
+        "the-loom": "on",
+        "shortwave": "on",
+        "pointcast-chain": "on",
+        "linkedin": "on",
+        "the-walls": "blocked"
+      }
+    },
+    "coinThread": {
+      "label": "Coin-disclosed sample",
+      "sponsor": "Sample Coin Dispatch",
+      "disclosure": "#ad · paid wire",
+      "distribution": "wire-and-x",
+      "url": "https://officenoun.xyz/desk/",
+      "talent": "calculator",
+      "alt": "Sample 16:9 wire-and-x card showing a whole Noun with a calculator head beside the words Coin posts stay on the wire and X.",
+      "posts": [
+        {
+          "no": "1/3",
+          "role": "Lead + conflict disclosure",
+          "text": "#ad · paid wire · Sample Coin Dispatch bought a wire-and-x slot. We disclose who paid, hold no promise of return, and note you can lose everything you put in. (sample)"
+        },
+        {
+          "no": "2/3",
+          "role": "Quarantine rule",
+          "text": "Because this mentions a coin, distribution is locked to wire-and-x. Shortwave, the PointCast chain, LinkedIn, and The Walls (Ch. 2) are automatically skipped."
+        },
+        {
+          "no": "3/3",
+          "role": "Verify first",
+          "text": "Always check the official contract address on the issuer's desk page before acting. Sample only; no coin paid for this slot."
+        }
+      ],
+      "routes": {
+        "the-wire": "on",
+        "x-thread": "on",
+        "office-tv-chyron": "blocked",
+        "the-loom": "blocked",
+        "shortwave": "blocked",
+        "pointcast-chain": "blocked",
+        "linkedin": "blocked",
+        "the-walls": "blocked"
+      }
+    },
+    "liveSlates": [
+      {
+        "id": "chyron",
+        "label": "15s Lower-Third Chyron",
+        "bug": "CH. 1 · SAMPLE",
+        "timecode": "00:06:00:00",
+        "kicker": "SPONSORED · PAID WIRE",
+        "headline": "HARBOR WEATHER CO-OP",
+        "line": "LIVE FOG BELL TIMES FOR EL SEGUNDO PIER · NO SIGN-UP · SAMPLE ONLY",
+        "spec": "15s overlay · 1280 x 720 safe zone · non-coin default · Ch. 1 only",
+        "talent": "laptop"
+      },
+      {
+        "id": "break",
+        "label": "30s Air Break Slate",
+        "bug": "PAID BREAK · SAMPLE",
+        "timecode": "00:00:30:00",
+        "kicker": "THIRTY SECONDS ON THE OFFICE CHANNEL",
+        "headline": "KILN CAM · POTTERY CO-OP",
+        "line": "WATCH THE FRIDAY GLAZE FIRING, COOL-DOWN CLOCK, AND OPEN SHELF TIMES. SAMPLE SPOT.",
+        "spec": "30s MP4 · H.264 30fps · stereo AAC 129 kbps (112 kbps X option) · WebVTT captions",
+        "talent": "mailbox"
+      },
+      {
+        "id": "quarantine",
+        "label": "Wire-and-X Rule Slate",
+        "bug": "FLOOR RULE · SAMPLE",
+        "timecode": "00:02:00:00",
+        "kicker": "COIN DISPATCHES QUARANTINED",
+        "headline": "WIRE + X ONLY",
+        "line": "COIN POSTS SKIP SHORTWAVE, DEVNET CHAIN, LINKEDIN, AND THE WALLS (CH. 2). RISK LINE INCLUDED.",
+        "spec": "Manual operator review · wallet desk owns pump.fun relay · zero auto-bundling",
+        "talent": "calculator"
+      }
+    ]
+  },
+  "adReceipts": [
+    {
+      "id": "dex-boosts",
+      "channel": "DexScreener · 10 boosts",
+      "date": "2026-12-23",
+      "paidUsd": 99,
+      "metricLabel": "$243.23 strict extra fees (11.9h)",
+      "detail": "$93,865 traded over 11.9 hours. +$59,913 vs. prior hour ($2,849/hr); +$27,027 vs. 6-hour average ($5,609/hr). Price ended 0.1% lower (down 8% in hour 1).",
+      "unitCost": "Break-even needed ~$11,000 extra volume at ~0.90% creator fee",
+      "caveat": "Confounder: the office wallet buys a little of its own coin during the window. One swing is not a study.",
+      "sourceUrl": "https://officenoun.xyz/swing/"
+    },
+    {
+      "id": "dex-token-ad",
+      "channel": "DexScreener · Token ad",
+      "date": "2026-12-24",
+      "paidUsd": 299,
+      "metricLabel": "21,689 impressions · 256 visits",
+      "detail": "1.18% click-through rate from ad display to our page.",
+      "unitCost": "$1.17 per visit · $13.79 CPM",
+      "caveat": "Visits counted at click time; does not separate bots, repeat taps, or lasting readers.",
+      "sourceUrl": "https://officenoun.xyz/thousand/"
+    },
+    {
+      "id": "x-japan-boost",
+      "channel": "X · Boosted post (Japan)",
+      "date": "2026-12-24",
+      "paidUsd": 50,
+      "metricLabel": "7,609 impressions · 109 engagements",
+      "detail": "100 likes, 8 reposts, 1 reply so far (1.43% engagement rate).",
+      "unitCost": "$0.46 per engagement · $6.57 CPM",
+      "caveat": "Snapshot marked 'so far' on Dec 24; final X metrics can settle after 3+ hours.",
+      "sourceUrl": "https://officenoun.xyz/thousand/"
+    }
+  ],
+  "lineage": [
+    {
+      "date": "2026-04-17",
+      "title": "Daniel Fitzhugh origination call",
+      "where": "PointCast Block 0224",
+      "url": "https://pointcast.xyz/b/0224",
+      "status": "Verified record",
+      "lesson": "Daniel Fitzhugh joined the live mainnet origination call (Noun 541). Any later Channel 4 email or Drive brief is not connected in this session."
+    },
+    {
+      "date": "2026-04-22",
+      "title": "Nouns Cola launch sprint (/next-sprint)",
+      "where": "PointCast Block 0338",
+      "url": "https://pointcast.xyz/b/0338",
+      "status": "Pilot plan",
+      "lesson": "Introduced 12 sponsor crate slots with a bright line: sponsorships support a pilot and never promise financial upside."
+    },
+    {
+      "date": "2026-04-27",
+      "title": "PointCast Listening Room",
+      "where": "PointCast Block 0339",
+      "url": "https://pointcast.xyz/b/0339",
+      "status": "First named sponsor",
+      "lesson": "Paired a cultural room (Spotify playlist) with named sponsors (Nouns Cola × getgoodfeels.net) stored right in block metadata."
+    },
+    {
+      "date": "2026-04-30",
+      "title": "Dual-rail receipt essay (Proposal #262)",
+      "where": "PointCast Block 0410",
+      "url": "https://pointcast.xyz/b/0410",
+      "status": "Architecture note",
+      "lesson": "Framed the rule we still use: fiat rails for the work, public on-chain or URL receipts for the artifact."
+    },
+    {
+      "date": "2026-05-01",
+      "title": "Nouns Nation Battler Sponsorship Desk v2",
+      "where": "pointcast.xyz/nouns-nation-battler-sponsors/",
+      "url": "https://pointcast.xyz/nouns-nation-battler-sponsors/",
+      "status": "Reservation-only desk",
+      "lesson": "Proved the local-first ad configurator pattern: pick a package, get a sponsor card, TV ticker, agent brief, and proof checklist with zero fake checkout."
+    },
+    {
+      "date": "2026-09-24",
+      "title": "Paddle Oracle & Pool Together x402",
+      "where": "PointCast Block 0616",
+      "url": "https://pointcast.xyz/b/0616",
+      "status": "1¢ agent rails",
+      "lesson": "Tested one-cent x402 queries returning sourced records plus a signed receipt while keeping the main directory free."
+    },
+    {
+      "date": "2026-10-22",
+      "title": "Radio El Segundo Launch Kit",
+      "where": "PointCast Block 0726",
+      "url": "https://pointcast.xyz/radio-network/kit",
+      "status": "Underwriting standard",
+      "lesson": "Adopted clean public-radio underwriting rules: name, what it is, where; no hype, no hidden fees, consent form before air."
+    },
+    {
+      "date": "2026-10-25",
+      "title": "El Segundo AI Ad Lab & Value Market Drafts",
+      "where": "elsegundo.xyz/lab/vanity-fair-ai-ads/",
+      "url": "https://elsegundo.xyz/lab/vanity-fair-ai-ads/",
+      "status": "Drafts only",
+      "lesson": "Confirmed AI bots can draft ad concepts fast, but typography, disclosure placement, and honest framing still need a human designer."
+    },
+    {
+      "date": "2026-12-23",
+      "title": "Office Noun Wire, Commercials & $99 Swing",
+      "where": "officenoun.xyz/wire/ · /swing/ · /commercials/",
+      "url": "https://officenoun.xyz/swing/",
+      "status": "Live production",
+      "lesson": "Shipped the real timeline, free 30-second commercial intake, wire-and-x coin quarantine, and $448 of measured ad receipts in daylight."
+    }
+  ],
+  "rules": [
+    "Every paid message carries a visible label (paid wire, sponsored, or #ad) on every channel it touches.",
+    "Coin and token posts stay strictly on /wire/ and X (distribution: wire-and-x). They skip Shortwave, the PointCast chain, LinkedIn, and The Walls (Ch. 2).",
+    "The Walls (Ch. 2) holds third-party artists' work and is never sold for coin ads or unconsented rebroadcasts.",
+    "Whole Nouns only: head, glasses, and body together on every poster, card, and monitor slate.",
+    "No fake checkout, no hidden trackers, no automatic engagement, and no invented audience numbers.",
+    "Manual review before anything runs. Right of refusal applies to political ads, undisclosed promotion, impersonation, and private personal details.",
+    "Delivery receipts list exact public URLs, timestamps, and broadcast logs. Page hits and bots are never reported as human viewers."
+  ]
+}
