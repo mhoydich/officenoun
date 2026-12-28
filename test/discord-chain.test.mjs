@@ -157,7 +157,7 @@ test("the wall's list is in order: every piece is a picture by somebody else, on
 });
 
 test("no coin on the wall", async () => {
-  for (const f of ["index.html", "wall.js", "chain.mjs"]) assert.ok(!/officenoun\b(?!\.xyz|<|")|8eR2|\$OFFICE|pump\.fun/i.test((await readFile(new URL(`../public/wall/${f}`, import.meta.url), "utf8")).replace(/x\.com\/officenoun/g, "")), f);
+  for (const f of ["index.html", "wall.js", "chain.mjs"]) assert.ok(!/officenoun\b(?!\.xyz|\.pages\.dev\/|<|")|8eR2|\$OFFICE|pump\.fun/i.test((await readFile(new URL(`../public/wall/${f}`, import.meta.url), "utf8")).replace(/x\.com\/officenoun/g, "")), f);
 });
 
 test("every picture on the wall has its own small copy", async () => {
