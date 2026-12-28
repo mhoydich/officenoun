@@ -117,3 +117,16 @@ test("the real ones: only the ten, only the artist's own files, and always seale
     const slash = await ask("/real/horatio"); assert.equal(slash.status, 301); assert.equal(slash.headers.get("location"), "https://x.test/real/horatio/"); assert.equal((await ask("/real/nobody/")).status, 404); assert.equal((await ask("/real/horatio/", { method: "POST" })).status, 405);
   } finally { [globalThis.fetch, globalThis.caches] = old; }
 });
+test("an iphone can ask for a film a bit at a time, whoever's it is", async () => {
+  const by = (await import("../functions/by/[name].js")).onRequest, tidy = (await import("../functions/tidy.mp4.js")).onRequest, env = { ASSETS: { fetch: async (u) => { const p = "public" + new URL(u).pathname; return existsSync(p) ? new Response(readFileSync(p), { headers: { "content-type": "video/mp4" } }) : new Response("<p>no", { status: 404, headers: { "content-type": "text/html" } }); } } };
+  const ask = (path, o = {}) => (path.startsWith("/by/") ? by : tidy)({ request: new Request("https://x.test" + path, o), env, params: { name: path.slice(4) } });
+  for (const path of ["/by/lucas.mp4", "/by/p1.mp4", "/tidy.mp4"]) {
+    const size = readFileSync("public" + path).length, bit = await ask(path, { headers: { range: "bytes=0-1" } }), end = await ask(path, { headers: { range: "bytes=-500" } }), all = await ask(path), head = await ask(path, { method: "HEAD" });
+    assert.deepEqual([bit.status, bit.headers.get("content-range"), (await bit.arrayBuffer()).byteLength, bit.headers.get("content-type")], [206, `bytes 0-1/${size}`, 2, "video/mp4"]);
+    assert.deepEqual([end.status, end.headers.get("content-range"), (await end.arrayBuffer()).byteLength], [206, `bytes ${size - 500}-${size - 1}/${size}`, 500]);
+    assert.deepEqual([all.status, all.headers.get("accept-ranges"), (await all.arrayBuffer()).byteLength], [200, "bytes", size]); assert.deepEqual([head.status, head.headers.get("content-length"), (await head.arrayBuffer()).byteLength], [200, String(size), 0]);
+    assert.equal((await ask(path, { headers: { range: `bytes=${size}-` } })).status, 416);
+  }
+  assert.equal((await ask("/by/nobody-at-all.mp4")).status, 404); assert.equal((await ask("/by/../film.mp4")).status, 404); assert.equal((await ask("/by/lucas.mp4", { method: "POST" })).status, 405);
+  const old = await ask("/by/froggos.mp4"); assert.deepEqual([old.status, old.headers.get("location")], [302, "https://x.test/by/lucas.mp4"]);
+});
