@@ -65,3 +65,84 @@ there = "rtmps://example.invalid:443/live/made-up-key-123"
 for said in (f"Error opening output file {there}.", "[rtmp] no answer about made-up-key-123", f"[out#0/flv] Error opening output '{there}': refused", "rtmps://somewhere.else/live/another-one"):
     assert "made-up" not in relay.hush(said, there) and "another-one" not in relay.hush(said, there), "the key stays out of the log"
 print("the key stays out of the log")
+
+# bounded-lag catch-up: never drifts into the server's 20-minute (200-piece) 404 cliff
+assert 0 < relay.BEHIND < 200
+live_seq = 10000
+at_live = relay.START + live_seq * relay.SEG + 1.0
+# within threshold (steady state, startup, exact boundary, backwards clock): stay put
+assert relay.ahead(live_seq - 1, at_live, relay.IN_HAND - 1) == live_seq - 1
+assert relay.ahead(live_seq - relay.IN_HAND, at_live, 0) == live_seq - relay.IN_HAND
+assert relay.ahead(live_seq - relay.BEHIND, at_live, relay.IN_HAND - 1) == live_seq - relay.BEHIND
+assert relay.ahead(live_seq + 5, at_live, 0) == live_seq + 5
+# past threshold: jump cleanly to live - (IN_HAND - held), always in [live - IN_HAND, live - 1]
+for held, expected in ((0, live_seq - relay.IN_HAND), (4, live_seq - (relay.IN_HAND - 4)), (relay.IN_HAND - 1, live_seq - 1), (-5, live_seq - relay.IN_HAND), (999, live_seq - 1)):
+    jumped = relay.ahead(live_seq - relay.BEHIND - 1, at_live, held)
+    assert jumped == expected and live_seq - relay.IN_HAND <= jumped <= live_seq - 1, (held, jumped, expected)
+    assert relay.ahead(jumped, at_live, held) == jumped, "catch-up must be idempotent"
+# past the server's 200-piece 404 wall: jumps straight back to the live edge
+assert relay.ahead(live_seq - 250, at_live, relay.IN_HAND - 1) == live_seq - 1
+
+# simulate fill() blocked on a full queue during a 5-minute stall, then unblocking
+import queue as _q, threading as _t
+
+orig_time, orig_sleep, orig_fetch, orig_pieces, orig_stop, orig_say = relay.time.time, relay.time.sleep, relay.fetch, relay.pieces, relay.stop, relay.say
+try:
+    now_box = [relay.START + 20000 * relay.SEG + 1.0]
+    fetched, logs = [], []
+    test_q = _q.Queue(maxsize=relay.IN_HAND - 1)
+    for i in range(relay.IN_HAND - 1):
+        test_q.put((19989 + i, piece(i * 6 * 90000)))  # full queue at startup
+    test_stop = _t.Event()
+
+    def fake_fetch(n, until):
+        fetched.append(n)
+        if len(fetched) == 1:
+            # after fetching the first piece, simulate a 5-minute consumer pause (50 pieces)
+            now_box[0] += 50 * relay.SEG
+        elif len(fetched) == 2:
+            # drain one slot so the jumped piece can enter the queue, then stop
+            test_q.get_nowait()
+        return piece((n % 60) * 6 * 90000)
+
+    def fake_sleep(s):
+        pass
+
+    relay.time.time = lambda: now_box[0]
+    relay.time.sleep = fake_sleep
+    relay.fetch = fake_fetch
+    relay.pieces = test_q
+    relay.stop = test_stop
+    relay.say = lambda *a: logs.append(" ".join(map(str, a)))
+
+    def run_fill():
+        # start from piece 19998 (right behind the full queue) by advancing once and waiting for 2 fetches
+        orig_put = test_q.put
+        def guarded_put(item, timeout=1):
+            orig_put(item, timeout=0)
+            if item[0] >= 20040:
+                test_stop.set()
+        test_q.put = guarded_put
+        relay.fill()
+
+    th = _t.Thread(target=run_fill, daemon=True)
+    th.start()
+    th.join(timeout=3)
+    assert not th.is_alive(), "fill() did not stop"
+    # first fetch was stale before the 5m stall; second fetch jumped to live - 1 (20049)
+    assert fetched[0] == 20000 - relay.IN_HAND, fetched
+    assert fetched[1] == 20050 - 1, fetched
+    queued = []
+    while not test_q.empty():
+        queued.append(test_q.get_nowait())
+    assert queued[-1][0] == 20049, [x[0] for x in queued]
+    assert any("jumping from piece" in m for m in logs), logs
+    # verify Clock stitches the pre-jump piece directly into the jumped piece cleanly
+    jump_clock = relay.Clock()
+    stitched = jump_clock.set(queued[-2][1]) + jump_clock.set(queued[-1][1])
+    p_pts, s_pts, c_pcr, c_cnt = look(stitched)
+    assert steps(p_pts) == {90000} and steps(s_pts) == {90000} and steps(c_pcr) == {90000}
+    assert all((b - a) % 16 == 1 for c in c_cnt.values() for a, b in zip(c, c[1:]))
+finally:
+    relay.time.time, relay.time.sleep, relay.fetch, relay.pieces, relay.stop, relay.say = orig_time, orig_sleep, orig_fetch, orig_pieces, orig_stop, orig_say
+print("it catches up when it falls behind")
