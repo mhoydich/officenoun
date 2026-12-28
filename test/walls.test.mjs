@@ -128,5 +128,6 @@ test("an iphone can ask for a film a bit at a time, whoever's it is", async () =
     assert.equal((await ask(path, { headers: { range: `bytes=${size}-` } })).status, 416);
   }
   assert.equal((await ask("/by/nobody-at-all.mp4")).status, 404); assert.equal((await ask("/by/../film.mp4")).status, 404); assert.equal((await ask("/by/lucas.mp4", { method: "POST" })).status, 405);
+  const kept = async (path) => { const r = await by({ request: new Request("https://x.test" + path), env, params: { name: path.slice(4).split("?")[0] } }); return r.headers.get("content-disposition"); }; assert.equal(await kept("/by/lucas.mp4?save"), 'attachment; filename="lucas, on the wall.mp4"'); assert.equal(await kept("/by/lucas.mp4"), null);
   const old = await ask("/by/froggos.mp4"); assert.deepEqual([old.status, old.headers.get("location")], [302, "https://x.test/by/lucas.mp4"]);
 });
