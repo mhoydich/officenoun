@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f3ea">
+  <meta name="referrer" content="no-referrer">
+  <title>Misfiled · The Office Noun reading room</title>
+  <meta name="description" content="Follow a cat through museum collections, explore the same object in different Are.na channels, and read together one minute at a time.">
+  <meta property="og:title" content="Misfiled · Office Noun">
+  <meta property="og:image" content="https://officenoun.xyz/shelf/cover.jpg">
+  <link rel="canonical" href="https://officenoun.xyz/shelf/">
+  <link rel="icon" href="../noun.svg">
+  <link rel="alternate" type="application/json" title="Object records and filing labels" href="catalog.json">
+  <link rel="alternate" type="application/json" title="Reading lists" href="sources.json">
+  <link rel="stylesheet" href="../kit/arena-shelf.css">
+  <link rel="stylesheet" href="shelf.css">
+  <script type="module" src="room.js"></script>
+</head>
+<body>
+  <a class="skip" href="#workspace">Skip to the desk</a>
+  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="folder" viewBox="0 0 32 26"><path fill="currentColor" d="M2 22V4q0-2 2-2h8l3 3h12q2 0 2 2v15z"/><path fill="#fffcee" d="M5 8h21v11H5z"/><path fill="currentColor" d="M2 22 4 11h26l-2 11q0 1-2 1H4q-2 0-2-1Z"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol>
+    <symbol id="back" viewBox="0 0 24 24"><path d="M4 10h10a6 6 0 0 1 0 12h-3M9 4l-6 6 6 6"/></symbol>
+    <symbol id="pin" viewBox="0 0 24 24"><path d="m8 4 3-3 12 12-3 3-2-2-4 3-1 4-10-10 4-1 3-4zM8 16l-6 6"/></symbol>
+    <symbol id="out" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+    <symbol id="sound" viewBox="0 0 24 24"><path d="M3 10v4m4-8v12m5-16v20m5-15v10m4-7v4"/></symbol>
+    <symbol id="ticket" viewBox="0 0 24 24"><path d="M4 2h16v20l-4-3-4 3-4-3-4 3zM8 7h8M8 11h8M8 15h5"/></symbol>
+    <symbol id="plus" viewBox="0 0 24 24"><path d="M12 3v18M3 12h18"/></symbol>
+  </svg>
+  <header class="mast">
+    <div class="width">
+      <a class="brand" href="../"><img src="../noun.svg" alt="" width="36" height="36">Office Noun</a>
+      <nav aria-label="Reading desk">
+        <a href="#play" data-mode="play" aria-current="page">Misfiled</a>
+        <a href="#read" data-mode="read">Reading room</a>
+        <a href="#board" data-mode="board">Pinboard</a>
+        <a href="#sources" data-mode="sources">Sources</a>
+      </nav>
+      <button type="button" id="audio" class="plain" aria-pressed="false" hidden><svg><use href="#sound"/></svg><span>Sound off</span></button>
+    </div>
+  </header>
+
+  <main class="width" id="workspace" tabindex="-1">
+    <div class="intro">
+      <div>
+        <h1 tabindex="-1"><span id="title">Misfiled</span><i aria-hidden="true">.</i></h1>
+        <p class="lead"><span id="prompt">Help Socks find a flowering cactus.</span> <button type="button" class="text" id="hint" hidden>Hint</button></p>
+      </div>
+      <button type="button" class="outline" id="channel" hidden><svg><use href="#plus"/></svg>Open Are.na channel</button>
+    </div>
+    <div id="notice" role="status"></div>
+    <div id="desk">
+      <section class="jacket" aria-labelledby="card-name">
+        <div class="tabrow">
+          <div class="filetab"><span class="index-dot"></span><span id="shelf-name">Office collection</span></div>
+          <div id="position" class="serial">01 / 16</div>
+        </div>
+        <div class="folder-body">
+          <figure class="print">
+            <div class="picture" id="picture">
+              <img src="../paper/desks/img/dec_1990.webp" alt="Socks, a black-and-white cat, at the president’s desk." width="1280" height="800">
+            </div>
+            <figcaption id="credit"><a href="https://commons.wikimedia.org/wiki/File:Photograph_of_Socks_the_Cat_Sitting_Behind_the_President%27s_Desk_in_the_Oval_Office_-_DPLA_-_f4177e993c655cfb4831c4786a60412a.jpg" rel="noreferrer">U.S. National Archives ↗</a> · 1994</figcaption>
+            <svg class="clip" width="42" height="80" viewBox="0 0 42 80" aria-hidden="true">
+              <defs><linearGradient id="steel"><stop stop-color="#625f5d"/><stop offset=".4" stop-color="#ebe6da"/><stop offset=".9" stop-color="#827e73"/></linearGradient></defs>
+              <path id="bend" d="M5 20V14a13 13 0 0 1 26 0v48a9.5 9.5 0 1 1-19 0V24a5.5 5.5 0 1 1 11 0v32"/>
+              <use href="#bend" stroke="url(#steel)" stroke-width="2.8"/>
+            </svg>
+          </figure>
+          <article class="index">
+            <div class="index-top">
+              <span class="eyebrow" id="kind">Photograph</span>
+              <button type="button" id="pin-card" class="plain" aria-pressed="false" hidden><svg><use href="#pin"/></svg><span>Pin</span></button>
+            </div>
+            <h2 tabindex="-1" id="card-name" aria-describedby="prompt">Socks takes the chair</h2>
+            <p id="note">The president is out. Socks is in.</p>
+            <details id="details" hidden><summary>Read more</summary><p></p></details>
+            <div id="turns" hidden>
+              <h3 class="eyebrow" id="question">Where else is this filed?</h3>
+              <div id="choices"></div>
+              <div class="actions" id="walk-actions">
+                <button class="text" id="more" hidden>More folders</button>
+                <button class="text" id="skip" hidden>Next card →</button>
+              </div>
+            </div>
+            <div id="clock" hidden>
+              <div class="clock-label"><span class="eyebrow">Shared minute</span><strong id="left"></strong></div>
+              <progress max="60" value="0" aria-label="Seconds into this minute" id="progress"></progress>
+              <div class="actions">
+                <button class="solid" id="hold">Pause</button>
+                <button class="outline" id="share">Copy room link</button>
+                <button class="text" id="follow">Follow this card →</button>
+              </div>
+              <p class="fine" id="room-note"></p>
+            </div>
+          </article>
+        </div>
+      </section>
+      <div class="trail" id="trail" hidden>
+        <div class="history"><strong class="eyebrow" id="hop-count">Your trail</strong><span id="crumbs"></span></div>
+        <div class="actions">
+          <button class="plain" id="undo"><svg><use href="#back"/></svg>Back</button>
+          <button class="plain" id="reset">Restart</button>
+          <button class="solid" id="slip"><svg><use href="#ticket"/></svg>Trail slip</button>
+        </div>
+      </div>
+      <div id="read-folder" hidden><a id="to-room">Read this folder on the shared clock →</a></div>
+      <div id="rooms" class="room-options" hidden>
+        <p>One card per minute. Readers with the same channel order and clock see the same card. Pause to keep it as long as you like.</p>
+        <button class="text" id="home-room">Read the Office collection</button>
+      </div>
+    </div>
+
+    <section id="board" hidden aria-label="Pinboard">
+      <div class="board-head" id="board-head">
+        <button type="button" id="your-board" class="text">My board</button>
+        <button type="button" id="office-board" class="text" hidden>Office submissions</button>
+        <button type="button" id="board-link" class="text" hidden>Copy board link</button>
+      </div>
+      <div id="local-board">
+        <form id="write-note">
+          <label for="note-input">What’s on your desk right now?</label>
+          <div class="inline"><input id="note-input" placeholder="A chipped mug full of foreign coins" maxlength="120" required><button class="solid">Pin a note</button></div>
+          <p class="fine">Pins and notes stay in this tab until you reload or close it. Copy a note before you leave.</p>
+        </form>
+        <ul id="pins" class="grid"></ul>
+        <p id="empty">Pin a picture in <a href="#play">Misfiled</a> or the <a href="#read">reading room</a>, or start with a note.</p>
+        <p>To pin with other people, open a public Are.na channel. You can add things on Are.na if the channel is open to contributions.</p>
+      </div>
+      <div id="remote-board" hidden>
+        <p id="contribute"></p>
+        <p><a id="read-board">Read together</a> · <a id="play-board">Follow the connections</a></p>
+        <div id="community"></div>
+        <div class="actions"><button id="earlier" class="outline">← Previous</button><button id="later" class="outline">Next →</button></div>
+      </div>
+    </section>
+
+    <section id="sources" hidden aria-label="Source records">
+      <div class="source-links" role="group" aria-label="Browse sources">
+        <a href="#sources" data-source="">Picture index</a>
+        <a href="#sources/lists" data-source="lists">Reading lists</a>
+        <a href="#sources/guide" data-source="guide">Find more images</a>
+      </div>
+      <div id="picture-index">
+        <div class="record-head">
+          <p class="fine">Open the rights link on each card to check its record. The notes and filing labels are ours.</p>
+          <select id="collection" aria-label="Filter by collection"></select>
+        </div>
+        <ul id="records" class="grid"></ul>
+        <p>The four early Unsplash photographs have individual CC0 records on Wikimedia Commons. For new finds see the <a href="https://unsplash.com/license" rel="noreferrer">current Unsplash license</a>.</p>
+        <p><a href="catalog.json" download="catalog.json">Object records and connections (JSON)</a> · <a href="fonts.txt" download="fonts.txt">Font credits</a></p>
+      </div>
+      <div id="reading-lists" hidden>
+        <div id="papers"></div>
+        <p><a href="sources.json" download="sources.json">Reading lists and image sources (JSON)</a></p>
+      </div>
+      <div id="collection-guide" hidden>
+        <p>Find one more thing to file with a picture you like. Keep the maker, title, collection, link and rights statement together. Check the individual image before sharing it.</p>
+        <ul id="guide" class="grid"></ul>
+      </div>
+    </section>
+
+    <section id="kit" hidden aria-label="Are.na shelf kit">
+      <h2>One public channel, on your page</h2>
+      <p>Save the three files below beside your page. Use your own channel slug in this snippet. The shelf asks Are.na for public cards and previews when the page loads. No account or key goes in the page.</p>
+      <pre><code id="snippet">&lt;link rel="stylesheet" href="./arena-shelf.css"&gt;
+&lt;script type="module" src="./arena-shelf.js"&gt;&lt;/script&gt;
+&lt;div data-arena-shelf data-channel="arena-influences" data-limit="6"&gt;
+  &lt;a href="https://www.are.na/are-na-team/arena-influences"&gt;Arena Influences&lt;/a&gt;
+&lt;/div&gt;</code></pre>
+      <div class="actions"><button id="copy-kit" class="outline">Copy snippet</button><button id="demo" class="solid">Load example from Are.na</button></div>
+      <div id="demo-shelf" data-channel="arena-influences" data-limit="6"></div>
+      <p>The code is CC0. Keep <a href="../kit/arena-shelf.js" download="arena-shelf.js">arena-shelf.js</a>, <a href="../kit/read-limited.js" download="read-limited.js">read-limited.js</a> and <a href="../kit/arena-shelf.css" download="arena-shelf.css">arena-shelf.css</a> together. Use a limit of 1 to 24.</p>
+    </section>
+
+    <noscript>
+      <p>Follow <a href="https://www.nga.gov/artworks/41992-cats-les-chats">Socks to Manet’s cats</a>, or visit the <a href="https://americanart.si.edu/artwork/night-blooming-cereus-24994">flowering cactus</a>. Turn on JavaScript to play or read on the shared clock.</p>
+      <p><a href="catalog.json">All picture records</a> · <a href="sources.json">Reading lists</a> · <a href="../paper/desks/">The desk study</a></p>
+    </noscript>
+  </main>
+
+  <footer class="width">
+    <span>Office Noun <span aria-hidden="true">/</span> <a href="../paper/desks/">The desk study</a></span>
+    <button class="text" id="switch" hidden>Change challenge</button>
+    <a href="#kit">Use the Are.na shelf</a>
+  </footer>
+
+  <dialog id="picker" aria-labelledby="picker-title">
+    <button type="button" class="close" aria-label="Close" data-close>×</button>
+    <h2 id="picker-title">Open a channel</h2>
+    <form id="load">
+      <label for="slug">Public Are.na channel link, ID or slug</label>
+      <div class="inline"><input id="slug" maxlength="512" placeholder="arena-influences" autocapitalize="off" spellcheck="false" autocomplete="off" required><button class="solid">Open</button></div>
+      <p id="channel-error" role="alert"></p>
+    </form>
+    <button class="text" id="example">Try Arena Influences →</button>
+    <p class="fine" id="replace" hidden>Opening a new trail replaces the current slip. Your pins stay on the board.</p>
+    <p class="fine">This opens public material chosen by Are.na members. Your browser contacts Are.na for the channel and its previews. Shared channel links do the same. Nothing gets posted here.</p>
+    <button type="button" id="local" class="outline">Back to the Office collection</button>
+  </dialog>
+  <dialog id="receipt" aria-labelledby="receipt-title">
+    <button class="close" aria-label="Close" data-close>×</button>
+    <h2 id="receipt-title">Your trail slip</h2>
+    <p id="summary"></p>
+    <ol id="stops"></ol>
+    <div class="actions"><button id="save" class="solid">Save PNG</button><button id="copy-slip" class="outline">Copy with sources</button></div>
+    <p id="receipt-status" role="status" class="fine"></p>
+  </dialog>
+  <dialog id="jobs" aria-labelledby="jobs-title">
+    <button class="close" aria-label="Close" data-close>×</button>
+    <h2 id="jobs-title">Pick a trail</h2>
+    <p>Save your slip to keep a copy of this trail.</p>
+    <button type="button" id="restore" class="text" hidden>Return to the previous trail</button>
+    <div id="missions"></div>
+  </dialog>
+  <dialog id="lightbox" aria-labelledby="large-caption">
+    <button class="close" aria-label="Close" data-close>×</button>
+    <figure><div id="large"></div><figcaption id="large-caption"></figcaption></figure>
+  </dialog>
+  <dialog id="manual" aria-labelledby="manual-title">
+    <button class="close" aria-label="Close" data-close>×</button>
+    <h2 id="manual-title">Copy this text</h2><textarea aria-label="Text to copy" readonly></textarea>
+  </dialog>
+</body>
+</html>

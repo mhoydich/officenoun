@@ -63,6 +63,10 @@ Planned posts live in `data/posts-plan.json`, an array of `{ "time": "HH:MM", "t
 
 Everything is scoped under `.ou` and themed with `--ou-*` custom properties. The script only adds tabs (`data-ou-tabs` / `data-ou-tab` / `data-ou-panel`), two-tap buttons (`data-ou-arm`, fires `ou:confirm`) and the hearth (`data-ou-hearth` + `data-ou-light`); it makes no network calls and inserts nothing as HTML.
 
+## Misfiled and the Are.na shelf
+
+The static reading room in `public/shelf/` opens with a playable museum trail. The same desk can follow real Are.na connections, show a public channel on a shared clock or open a pinboard. The [setup and editorial notes](docs/arena.md) include the CC0 widget, public channel settings, offline review file and the draft-only reference exporter.
+
 ## Tezos desk kit
 
 `public/kit/` holds a small, dependency-free widget that shows a Tezos wallet: balance, pieces published, pieces held, transactions, and a grid of the latest mints, each linked to its objkt page. The site's "the wallet." section uses it for the wallet in `site.config.json`, and `/kit/` is its own page with a live demo.
