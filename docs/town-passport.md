@@ -1,16 +1,23 @@
 # Town Passport and presence
 
-Office Noun has a [visitor desk](https://officenoun.xyz/kit/passport/) and [an open office](https://officenoun.xyz/open/). The published version runs in the browser. Its [public manifest](https://officenoun.xyz/kit/passport/town.json) describes local badges and an opt-in room. It declares no redirect URLs and accepts no identity providers. The desk checks GitHub bios in the browser. The public post checker runs on `officenoun.pages.dev`. The account routes on that host stay closed unless an operator configures them.
+Office Noun has a [visitor desk](https://officenoun.xyz/kit/passport/) and [an open office](https://officenoun.xyz/open/). The published version runs in the browser. Its [public manifest](https://officenoun.xyz/kit/passport/town.json) describes local badges and an opt-in room. It declares no account redirects and accepts no identity issuers. You can separately bring a one-time PointCast card. The desk checks GitHub bios in the browser. The public post checker runs on `officenoun.pages.dev`. The account routes on that host stay closed unless an operator configures them.
 
 ## Help a visitor
 
 - Offer a job from [the list](https://officenoun.xyz/open/desk.json), for example [writing](https://officenoun.xyz/open/#desk=writing). Use one percent-encoded job with no name or free text. The person chooses when to sit and what to put on the public board.
+- [Bring a PointCast card](./desk-passport.md#bring-a-pointcast-card) to suggest a desk name. A visitor can store a shortcut to one of their badges on this browser. On a shared device, leave the box unchecked.
 - A four-note knock remembers a job on that browser. It cannot open a badge. Sound starts off.
 - A saved badge is an Ed25519 key with a public `did:key` identifier. Names can repeat. The office and visitor desk share local records on the same origin. Other people using the browser profile can use saved badges.
 - To move a badge, save a **private picture** and keep the original PNG and passphrase separately. The picture itself is visible. The embedded key is encrypted using PBKDF2-SHA256 and AES-GCM. A screenshot or image service can strip it. At [restore](https://officenoun.xyz/kit/passport/#restore), check the name and public ID before choosing **use this badge**. History and handles stay on the original device. The ordinary souvenir contains no key. Removal clears the badge from other open office tabs in this browser. It cannot revoke shared invitations, public posts or earlier downloads. A person with the file and passphrase can still restore a badge.
 - Earlier office passkeys can still be read. New enrollment is disabled. The desk has no server copy to recover a lost badge or passphrase.
 - An invitation shares the host's public ID and name, with an optional job. Anyone with the link can accept during its two-minute lifetime. A guest verifies the invitation and countersigns locally with their own badge. Neither signature grants access or reserves a seat. No acknowledgement or public message is sent.
 - **Look in** connects to `wss://pointcast.xyz/api/room` for `/officenoun/floor` with a temporary ID and random Noun. The desk does not send the badge, job or name to this room. The page disconnects when hidden. No town-wide count is substituted if the room is unavailable.
+
+### PointCast Connect
+
+The [card protocol](https://pointcast.xyz/connect.json) runs only when a visitor chooses it on `https://officenoun.xyz`. Preview hosts keep the local experience. The client requests only `card` in the same tab. The job and the choice of return page stay in session storage with a random state for up to ten minutes of validity. A return must match that attempt. The page clears its query, consumes the attempt, then exchanges the single-use code directly at PointCast. The browser sends no Office Noun badge or job during the exchange. As with any URL query, the hosting provider may see the code, which PointCast limits to two minutes. PointCast records the approval.
+
+The page checks the issuer, audience, scope and timestamps. It suggests a short name and discards the rest of the card, including any public wallet field. Only an explicit choice can add the optional shortcut, a hash of the site-specific ID on a local badge. This preference never enters a badge picture, public post, presence message or login session. An existing suggestion can only be changed by removing it first. Removing a badge also removes its shortcut. PointCast supplies no signing key and cannot recover a local badge.
 
 The published static build also exposes the manifest as `/town.json` for hosts that omit dot directories. A directory entry, public link, social handle or connected wallet address provides no login authority.
 

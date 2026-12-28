@@ -63,6 +63,8 @@ a.plain { display: grid; place-items: center; border: 2px solid #8fb4ff; border-
 .places label { font-weight: 700; color: #fffdf6; }
 .places input { font-size: 20px; min-height: 48px; padding: 8px 12px; }
 
+[data-pointcast] { margin-bottom: 12px; }
+[data-pointcast] button { width: 100%; margin-bottom: 6px; }
 .jobs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 button, .main { font: 700 17px/1.15 Jost, Futura, system-ui, sans-serif; min-height: 48px; padding: 8px; border: 2px solid; border-radius: 6px; cursor: pointer; touch-action: manipulation; }
 .jobs button { padding: 8px 2px; white-space: nowrap; background: #ffeecb; border-color: #ffeecb; color: #13204d; }

@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
 <title>The office is open · Office Noun</title>
 <meta name="description" content="Say what you're working on and take a desk. Everybody works for 25 minutes, then there's a horse race. Weekdays, 9 to 11 am Pacific.">
 <link rel="canonical" href="https://officenoun.xyz/open/">
@@ -126,7 +127,14 @@
     </div>
     <h2 id="ask-q" tabindex="-1">what are you working on?</h2>
     <div id="jobs" class="jobs" role="group" aria-labelledby="ask-q"></div>
-    <p class="small" id="passport-links"><a href="/kit/passport/#restore">bring back a badge</a> · <a href="/kit/passport/#invite">invite a friend</a></p>
+    <div id="passport-links">
+      <div data-pointcast hidden>
+        <button type="button" class="plain" aria-describedby="pc-help">continue with PointCast</button>
+        <p id="pc-help" class="small">bring your town card once. you choose your desk name.</p>
+        <p class="small" role="status"></p>
+      </div>
+      <p class="small"><a href="/kit/passport/#restore">bring back a badge</a> · <a href="/kit/passport/#invite">invite a friend</a></p>
+    </div>
   </section>
 
   <form id="name-form" class="card" aria-labelledby="name-q" novalidate hidden>
@@ -137,6 +145,11 @@
     <div class="row">
       <button type="button" id="back" class="plain">back</button>
       <button type="submit" id="sit" class="main">sit down</button>
+    </div>
+    <div data-pointcast hidden>
+      <button type="button" class="plain" aria-describedby="pc-name-help">continue with PointCast</button>
+      <p id="pc-name-help" class="small">bring your card once. you’ll review this job before sitting down.</p>
+      <p class="small" role="status"></p>
     </div>
     <button type="button" id="before" class="link" hidden>use an earlier office passkey</button>
     <a class="link" id="restore-at-desk" href="/kit/passport/#restore">use a private picture</a>

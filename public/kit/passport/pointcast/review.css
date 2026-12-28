@@ -1,0 +1,16 @@
+.stub { margin: 0; }
+.stub label { font-size: 22px; }
+#limit { margin-top: 6px; }
+#suggest { display: flex; gap: 10px; margin: 0; font-size: 17px; font-weight: 500; cursor: pointer; }
+#remember { flex: 0 0 22px; min-height: 22px; height: 22px; margin: 2px 0; accent-color: var(--blue); }
+#error { color: #983417; font-weight: 700; }
+#error:empty { display: none; }
+.exit { margin: 20px 0; }
+.exit a { display: inline-block; padding: 10px 0; font-weight: 700; }
+@media (max-width: 680px) {
+  #portrait { max-width: 210px; }
+  .intro { font-size: 17px; }
+  .stamp { letter-spacing: .06em; }
+  .stub .main { font-size: 19px; }
+  .exit { margin-top: 10px; }
+}
