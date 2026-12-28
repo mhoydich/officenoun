@@ -29,6 +29,7 @@ import { buildLinkedin } from "./linkedin-page.mjs";
 import { renderSwing } from "./swing.mjs";
 import { buildDirectory } from "./directory.mjs";
 import { buildBlock } from "./block.mjs";
+import { buildLongDesk } from "./long-desk.mjs";
 import { buildInterns } from "./interns.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -244,6 +245,8 @@ try {
 const NAV_DOT = '\n      <span aria-hidden="true">·</span>\n      ';
 const navExtra = dashboardTemplate === null ? "" : `${NAV_DOT}<a href="../dashboard/index.html">dashboard</a>`;
 const languages = await frontDoor(root);
+const deskScene = await buildLongDesk(root);
+await writeFile(path.join(publicDir, "presence/long-desk.js"), deskScene.script);
 const renderPage = (assetPrefix, kitHref, todayHref, orgHref, daoHref, dashboardHref, badgeHref, deskHref) =>
   template
     .replaceAll("{{DAO_HREF}}", daoHref)
@@ -269,7 +272,8 @@ const renderPage = (assetPrefix, kitHref, todayHref, orgHref, daoHref, dashboard
     .replaceAll("{{LANGUAGE_HEAD}}", languages.head)
     .replaceAll("{{LANGUAGE_LIST}}", languages.list)
     .replaceAll("{{SNAPSHOT}}", () => snapshotJson)
-    .replaceAll("{{DAYBOOK}}", daybook);
+    .replaceAll("{{DAYBOOK}}", daybook)
+    .replace("{{LONG_DESK}}", () => deskScene.template);
 
 // Today's Noun for the hero image and the social card (both also land in public/ so the root index.html works).
 const canonSvg = noun.canon ? await readFile(path.join(publicDir, noun.svgPath), "utf8") : null;

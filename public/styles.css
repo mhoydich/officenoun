@@ -639,6 +639,19 @@ footer {
   }
 }
 
+/* Keep the original portrait for print, readers and browsers without the desk. */
+@media screen {
+  #long-desk:not([hidden]) + .office { min-height: auto; padding-top: 0.5rem; }
+  #long-desk:not([hidden]) + .office > :is(.office-title, .portrait, .day-count, .trait-line) { display: none; }
+  #long-desk:not([hidden]) + .office .what-it-is { margin-top: 0.6rem; }
+}
+@media screen and (max-width: 760px) {
+  #long-desk:not([hidden]) + .office .your-language { position: static; }
+}
+@media print {
+  #long-desk { display: none; }
+}
+
 /* languages */
 .office { position: relative; }
 .your-language {

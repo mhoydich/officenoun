@@ -26,6 +26,7 @@
   var HIBERNATE_MS = 60000;
   var INITIAL_TIMEOUT_MS = 8000;
   var SESSION_KEY = "on:presence:noun";
+  var VISIT_KEY = "on:presence:visit";
   var TUCK_KEY = "on:presence:tucked";
 
   function whole(v, lo, hi) {
@@ -89,6 +90,19 @@
       for (var i = 0; i < 16; i++) bytes[i] = Math.floor(Math.random() * 256);
     }
     return Array.from(bytes, function (b) { return (b % 36).toString(36); }).join("");
+  }
+
+  /* One number for one visit, so opening another page doesn't make you another person. It goes when the tab does. */
+  function loadSid(w) {
+    try {
+      var kept = w.sessionStorage && w.sessionStorage.getItem(VISIT_KEY);
+      if (typeof kept === "string" && /^[0-9a-z]{16}$/.test(kept)) return kept;
+    } catch (e) { /* blocked storage */ }
+    var fresh = randomSid(w);
+    try {
+      if (w.sessionStorage) w.sessionStorage.setItem(VISIT_KEY, fresh);
+    } catch (e) { /* blocked storage */ }
+    return fresh;
   }
 
   function pickNounId(w, exclude) {
@@ -258,12 +272,12 @@
         if (typeof h[k] === "function") h[k](v);
       } catch (e) { /* never crash bus from ui callback */ }
     }
-    if (!allowedHost(w) || typeof w.WebSocket !== "function") {
+    if (!allowedHost(w) || typeof w.WebSocket !== "function" || (h.abort && h.abort.aborted)) {
       return Promise.resolve(null);
     }
 
     return new Promise(function (ready) {
-      var sid = randomSid(w);
+      var sid = loadSid(w);
       var myNounId = whole(h.nounId, 1, 1000) ? h.nounId : loadNounId(w);
       var myPath = cleanPath((w.location && w.location.pathname) || "/");
       var ws = null;
@@ -303,9 +317,10 @@
         var s = ws;
         ws = null;
         up = false;
+        if (s && !over) emit("offline");
         w.clearInterval(beat);
         if (s) {
-          try { s.close(); } catch (e) { /* already closed */ }
+          try { s.close(1000, "bye"); } catch (e) { /* already closed */ }
         }
       }
 
@@ -326,12 +341,27 @@
           lastWaveAt = now;
           return true;
         },
+        // The long desk uses only these signals. No arbitrary text or pointer events.
+        signal: function (event, fields) {
+          if (typeof event !== "string" || event.length > 48) return false;
+          if (/^unstamp:\d{1,12}$/.test(event)) return send({ type: "signal", event: event });
+          if (!/^(?:fx:(?:bell|coffee|plane|lamp|copier|punch|lights)|(?:fx:stamp|wall):\d{1,4}:\d:\d{1,12})$/.test(event)) return false;
+          if (!fields || !whole(fields.x, 0, 10000) || !whole(fields.y, 0, 10000) || !whole(fields.hue, 0, 359)) return false;
+          return send({ type: "signal", event: event, x: fields.x, y: fields.y, hue: fields.hue });
+        },
         close: function () {
+          if (over) return;
           over = true;
+          if (h.abort) h.abort.removeEventListener("abort", api.close);
+          if (!told) { told = true; ready(null); }
           w.clearTimeout(again);
           w.clearTimeout(nap);
           w.clearTimeout(wait);
           if (doc && doc.removeEventListener) doc.removeEventListener("visibilitychange", onVisibility);
+          if (w.removeEventListener) {
+            w.removeEventListener("pagehide", onLeave);
+            w.removeEventListener("pageshow", onReturn);
+          }
           hang();
         }
       };
@@ -367,6 +397,7 @@
           if (s !== ws) return;
           up = true;
           openedAt = clock(w);
+          emit("open", { api: api, prefix: sid.slice(0, 8) });
           identify();
           w.clearInterval(beat);
           beat = w.setInterval(function () { send({ type: "ping" }); }, KEEPALIVE_MS);
@@ -374,6 +405,11 @@
         };
         s.onmessage = function (ev) {
           if (s !== ws) return;
+          // The home desk validates its own snapshot, including join times and recent effects.
+          if (typeof h.packet === "function") {
+            if (ev && typeof ev.data === "string" && ev.data.length <= MAX_MSG_BYTES) emit("packet", ev.data);
+            return;
+          }
           var parsed = parseBroadcast(ev && ev.data, myNounId);
           if (parsed) emit("state", parsed);
         };
@@ -396,16 +432,44 @@
           }, HIBERNATE_MS);
           return;
         }
-        if (asleep) {
-          asleep = false;
-          tries = 0;
-          dial();
-        }
+        wake();
       }
 
+      function start() {
+        if (!told) wait = w.setTimeout(function () { finish(null); }, INITIAL_TIMEOUT_MS);
+        dial();
+      }
+
+      function wake() {
+        if (over || !asleep || (doc && doc.hidden)) return;
+        asleep = false;
+        tries = 0;
+        start();
+      }
+
+      /* Say goodbye on the way out, or the room keeps your seat for another minute and a half. */
+      function onLeave() {
+        if (over) return;
+        w.clearTimeout(nap);
+        w.clearTimeout(again);
+        w.clearTimeout(wait);
+        asleep = true;
+        hang();
+      }
+
+      /* The Back button can bring a page back exactly as it was, but without its connection. */
+      function onReturn(ev) {
+        if (ev && ev.persisted) wake();
+      }
+
+      if (h.abort) h.abort.addEventListener("abort", api.close, { once: true });
       if (doc && doc.addEventListener) doc.addEventListener("visibilitychange", onVisibility);
-      wait = w.setTimeout(function () { finish(null); }, INITIAL_TIMEOUT_MS);
-      dial();
+      if (w.addEventListener) {
+        w.addEventListener("pagehide", onLeave);
+        w.addEventListener("pageshow", onReturn);
+      }
+      if (doc && doc.hidden) asleep = true;
+      else start();
     });
   }
 
@@ -453,8 +517,10 @@
     var top = doc.createElement("div");
     top.className = "on-presence__top";
 
-    var status = doc.createElement("span");
+    var status = doc.createElement("a");
     status.className = "on-presence__status";
+    status.href = "/#long-desk";
+    status.title = "Go to the long desk. Seats count visits, including separate tabs. Bots can identify themselves.";
     var dot = doc.createElement("span");
     dot.className = "on-presence__dot";
     dot.setAttribute("aria-hidden", "true");
@@ -462,6 +528,9 @@
     countEl.textContent = "1 in the office";
     status.appendChild(dot);
     status.appendChild(countEl);
+    var deskLink = doc.createElement("span");
+    deskLink.textContent = "desk ↗";
+    status.appendChild(deskLink);
 
     var whisperEl = doc.createElement("span");
     whisperEl.className = "on-presence__whisper";
@@ -541,6 +610,7 @@
       dock.hidden = false;
       var lineText = countLine(state.humans, state.agents, state.total);
       countEl.textContent = lineText;
+      status.setAttribute("aria-label", lineText + ". Go to the long desk");
       pillCount.textContent = String(state.total);
       pill.title = lineText + " — click to see avatars";
 
@@ -641,7 +711,11 @@
       }
     }
 
-    connect({ nounId: myNounId, state: render }, w).then(function (connected) {
+    connect({
+      nounId: myNounId,
+      state: render,
+      offline: function () { dock.hidden = true; }
+    }, w).then(function (connected) {
       if (!connected) {
         if (dock.parentNode) dock.parentNode.removeChild(dock);
         return;
@@ -669,6 +743,7 @@
     avatarLabel: avatarLabel,
     avatarSrc: avatarSrc,
     allowedHost: allowedHost,
+    loadNounId: loadNounId,
     parseBroadcast: parseBroadcast,
     orderRoster: orderRoster,
     countLine: countLine,

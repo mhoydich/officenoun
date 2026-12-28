@@ -1,0 +1,75 @@
+<section class="stage" aria-label="Office Noun">
+  <header class="roll">
+    <div class="roster">
+      <span class="ld-count" title="Each connected visit gets a seat. Automated visits can use a browser, too."></span>
+      <button class="more-seats" hidden type="button" title="Show the next visitors"></button>
+    </div>
+    <div class="switches">
+      <a class="explore" href="#explore" aria-label="Explore the office below"><span>explore </span>↓</a>
+      <button type="button" class="pass" aria-haspopup="dialog"><span>visitor </span>card</button>
+      <button type="button" class="settings" aria-haspopup="dialog">office</button>
+    </div>
+  </header>
+  <div class="scene">
+    <div class="floor"></div>
+    <div class="light" aria-hidden="true"></div>
+    <div class="warmth" aria-hidden="true"></div>
+    <div class="motes" aria-hidden="true"></div>
+    <div class="stamps" aria-hidden="true"></div>
+    <div class="behind"></div>
+    <button type="button" class="window" title="Change the view" aria-label="Change the window size" aria-pressed="false"></button>
+    <button type="button" class="clock" title="Change the light" aria-label="Change time of day">
+      <canvas width="96" height="96"></canvas>
+    </button>
+    <h1 class="office-title">another day at the office</h1>
+    <p class="day">day <b></b> at the office.</p>
+    <p class="traits"></p>
+    <div class="portrait">
+      <button type="button" class="boss"></button>
+      <div class="desk"></div>
+    </div>
+  </div>
+  <div class="layer" aria-hidden="true"></div>
+  <div class="pad" hidden></div>
+  <div class="bubble" hidden><div aria-live="polite"></div></div>
+  <aside class="long-desk" aria-label="the long desk">
+    <ul class="ld-seats" aria-label="who's in"></ul>
+    <div class="ld-top">
+      <div class="ld-line">
+        <i class="ld-turn" hidden></i>
+        <div class="ld-words"><span class="ld-said" aria-hidden="true"></span><span class="ld-aloud" role="status"></span></div>
+        <button type="button" class="ld-stamps"></button>
+        <button type="button" class="ld-sound"></button>
+        <button type="button" class="ld-fold"></button>
+      </div>
+      <div class="ld-things" role="group" aria-label="things to press"></div>
+      <div class="ld-tray" role="group" aria-label="stamps" hidden><div class="ld-faces"></div></div>
+    </div>
+  </aside>
+  <dialog class="options" aria-labelledby="room-heading">
+    <form method="dialog"><h2 id="room-heading">the long desk</h2><button class="dismiss" aria-label="Close">×</button></form>
+    <fieldset><legend>who’s in?</legend>
+      <button type="button" data-who="office">office</button>
+      <button type="button" data-who="solo">solo</button>
+    </fieldset>
+    <p data-note></p>
+    <fieldset><legend>light</legend>
+      <button type="button" data-hour="">now</button>
+      <button type="button" data-hour="9">am</button>
+      <button type="button" data-hour="18">dusk</button>
+      <button type="button" data-hour="23">night</button>
+    </fieldset>
+    <p>Tap the clock to change the light or the window to open up the skyline.</p>
+    <p>Tap yourself for a new Noun or a neighbor to wave. Play a key within five seconds of a visitor to make a duet.</p>
+    <p class="fine">PointCast counts visits, including separate tabs. Bots can identify themselves. A seat can’t tell you who’s human. <a href="/privacy/">Privacy</a></p>
+    <button type="button" class="replay">replay the welcome</button>
+    <form method="dialog"><button class="primary">back to the desk</button></form>
+  </dialog>
+  <dialog class="souvenir" aria-labelledby="card-heading">
+    <form method="dialog"><h2 id="card-heading">your visitor card</h2><button class="dismiss" aria-label="Close">×</button></form>
+    <canvas class="ticket" role="img" width="1200" height="800"></canvas>
+    <p class="caption"></p>
+    <div class="card-actions"><button type="button" class="decorate">add a stamp</button><a class="save primary" download>save PNG</a></div>
+    <p class="fine"><a href="/stamps/" target="_blank" rel="noopener noreferrer">open the stamp app</a> · <a href="/arcade/" target="_blank" rel="noopener noreferrer">visit the arcade</a></p>
+  </dialog>
+</section>
