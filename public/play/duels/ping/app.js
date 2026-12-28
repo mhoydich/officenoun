@@ -7,6 +7,7 @@ import {
   playStrike,
   playWhiff,
 } from '../audio.js';
+import { bindPad, duelKey } from '../controls.js';
 import { drawNounOn, nounCanvas, renderPips } from '../nouns.js';
 import {
   ZONE_WIDTH,
@@ -140,20 +141,8 @@ function resetMatch(overrides = {}) {
   updateUI();
 }
 
-function bindPad(button, player) {
-  button.addEventListener('pointerdown', (e) => {
-    e.preventDefault();
-    button.classList.add('pressed');
-    triggerStrike(player);
-  });
-  const clearPress = () => button.classList.remove('pressed');
-  button.addEventListener('pointerup', clearPress);
-  button.addEventListener('pointercancel', clearPress);
-  button.addEventListener('pointerleave', clearPress);
-}
-
-bindPad(p1Pad, 1);
-bindPad(p2Pad, 2);
+bindPad(p1Pad, () => triggerStrike(1));
+bindPad(p2Pad, () => triggerStrike(2));
 
 serveBtn.addEventListener('click', () => {
   ensureAudio();
@@ -196,8 +185,7 @@ tabletopBtn.addEventListener('click', () => {
 });
 
 window.addEventListener('keydown', (e) => {
-  if (e.repeat) return;
-  const k = e.key.toLowerCase();
+  const k = duelKey(e);
   if (k === 'a' || k === 'z') {
     e.preventDefault();
     triggerStrike(1);
