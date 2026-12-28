@@ -77,3 +77,21 @@ test("a picture that came after the long film has twenty seconds of its own, and
   }
   assert.equal((await ask("nobody-at-all.mp4")).status, 404);
 });
+test("the real ones: only the ten, only the artist's own files, and always sealed off", async () => {
+  const { asked, onRequest, DOORS } = await import("../functions/real/[[path]].js"), { default: real } = await import("../lib/real.js"), { default: show } = await import("../lib/show.js"), { default: extra } = await import("../lib/extra.js");
+  const known = new Set([...show.flat(), ...extra].map((p) => p.slug)); assert.equal(Object.keys(real).length, 10); for (const [slug, r] of Object.entries(real)) { assert.ok(known.has(slug), slug); assert.match(r.at, /^(Qm[1-9A-HJ-NP-Za-km-z]{44}|bafy[a-z2-7]{55})$/); }
+  assert.deepEqual(asked("/real/horatio/"), { path: real.horatio.at + "/index.html", type: "text/html; charset=utf-8" }); assert.equal(asked("/real/horatio/js/main.js").type, "text/javascript; charset=utf-8"); assert.equal(asked("/real/yellowtail/").type, "image/svg+xml");
+  for (const bad of ["/real/horatio/../QmOther/index.html", "/real/horatio/..%2fx.html", "/real/horatio/%2e%2e/x.html", "/real/horatio//x.html", "/real/horatio/js\\x.js", "/real/horatio/x.exe", "/real/horatio/js/", "/real/nobody/", "/real/constructor/", "/real/yellowtail/more.html", "/real/", "/realm/horatio/"]) assert.equal(asked(bad), null, bad);
+  const old = [globalThis.fetch, globalThis.caches], kept = new Map(), went = []; let shut = 0;
+  globalThis.caches = { default: { match: async (k) => kept.get(k.url)?.clone(), put: async (k, r) => void kept.set(k.url, r) } };
+  globalThis.fetch = async (u) => { went.push(u); return DOORS.findIndex((d) => u.startsWith(d)) < shut ? new Response("<p>closed</p>", { status: 200, headers: { "content-type": "text/html" } }) : new Response("hello there", { headers: { "content-type": "application/octet-stream", "set-cookie": "a=b", "content-security-policy": "default-src 'none'" } }); };
+  const ask = (path, o = {}) => onRequest({ request: new Request("https://x.test" + path, o), waitUntil: (p) => p });
+  try {
+    const r = await ask("/real/horatio/js/main.js"); assert.equal(r.status, 200); assert.equal(await r.text(), "hello there"); assert.equal(r.headers.get("content-security-policy"), "sandbox allow-scripts allow-pointer-lock"); assert.equal(r.headers.get("access-control-allow-origin"), "*"); assert.equal(r.headers.get("set-cookie"), null); assert.equal(went.length, 1);
+    await ask("/real/horatio/js/main.js"); assert.equal(went.length, 1, "the second time it's already here");
+    shut = 1; const s = await ask("/real/horatio/models/clocky.glb"); assert.equal(s.status, 200); assert.equal(s.headers.get("content-type"), "model/gltf-binary"); assert.equal(await s.text(), "hello there", "a door that says it's closed gets walked past");
+    shut = 9; assert.equal((await ask("/real/horatio/models/other.glb")).status, 502); shut = 0;
+    const part = await ask("/real/horatio/js/main.js", { headers: { range: "bytes=0-4" } }); assert.equal(part.status, 206); assert.equal(await part.text(), "hello"); assert.equal(part.headers.get("content-range"), "bytes 0-4/11");
+    const slash = await ask("/real/horatio"); assert.equal(slash.status, 301); assert.equal(slash.headers.get("location"), "https://x.test/real/horatio/"); assert.equal((await ask("/real/nobody/")).status, 404); assert.equal((await ask("/real/horatio/", { method: "POST" })).status, 405);
+  } finally { [globalThis.fetch, globalThis.caches] = old; }
+});
