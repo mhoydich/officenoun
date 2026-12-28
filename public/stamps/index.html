@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Stamp Everything · Office Noun</title>
-<meta name="description" content="Pick from 226 stamps or make your own. Stamp paper or a photo, invite a friend to stamp live, or send a sheet for a countersignature. Free, with no account.">
+<meta name="description" content="Stamp paper or a photo with 300 designs. Collect 36 dated souvenirs from Froggos, Tezzardz, Nouns and friends. Stamp together or send a sheet.">
 <meta property="og:title" content="Stamp Everything · Office Noun">
 <meta property="og:description" content="One sheet, two ends of the table. Pick a stamp, add your own ink and pass it on.">
 <meta property="og:image" content="https://officenoun.xyz/stamps/print.jpg">
@@ -23,6 +23,7 @@
 <link rel="stylesheet" href="pad.css">
 <script defer src="carvings.js"></script>
 <script defer src="editions.js"></script>
+<script defer src="visits.js"></script>
 <script defer src="faces.js"></script>
 <script defer src="press.js"></script>
 <script defer src="sheets.js"></script>
@@ -38,13 +39,13 @@
   </header>
   <div class="hero">
     <h1>Stamp Everything</h1>
-    <svg class="cancel" viewBox="0 0 260 112" role="img" aria-label="226 stamps">
+    <svg class="cancel" viewBox="0 0 260 112" role="img" aria-label="300 stamps">
       <g fill="none" stroke="currentColor">
         <circle cx="62" cy="56" r="52" stroke-width="3"/><circle cx="62" cy="56" r="46"/>
         <path d="M33 29H91M33 85H91" stroke-width="2"/>
         <path d="M107 34Q126 46 150 34T200 34T253 34M107 48Q126 60 150 48T200 48T253 48M107 62Q126 74 150 62T200 62T253 62M107 76Q126 88 150 76T200 76T253 76" stroke-width="4"/>
       </g>
-      <g fill="currentColor" text-anchor="middle"><text x="62" y="64" font-size="44" font-weight="900">226</text><text x="62" y="80" font-size="13" font-weight="800" letter-spacing="1">STAMPS</text><path d="M62 12L64 18 71 20 64 22 62 28 60 22 53 20 60 18Z"/></g>
+      <g fill="currentColor" text-anchor="middle"><text x="62" y="64" font-size="44" font-weight="900">300</text><text x="62" y="80" font-size="13" font-weight="800" letter-spacing="1">STAMPS</text><path d="M62 12L64 18 71 20 64 22 62 28 60 22 53 20 60 18Z"/></g>
     </svg>
   </div>
   <noscript>Turn on JavaScript to open the stamp pad.</noscript>
@@ -68,7 +69,10 @@
         <div aria-hidden="true" id="hands"><canvas id="ghost" width="220" height="220" hidden></canvas></div>
         <div id="empty" hidden>Tap anywhere to stamp</div>
       </div>
-      <div class="say" role="status"><strong id="verdict">Pick a stamp.</strong> <span id="line">Tap the paper or drag to leave a trail.</span></div>
+      <div class="say">
+        <div role="status"><strong id="verdict">Pick a stamp.</strong> <span id="line">Tap the paper or drag to leave a trail.</span></div>
+        <button id="nextspread" class="tool" hidden>Next page →</button>
+      </div>
       <p id="instructions" class="sr">Tap the paper or drag to stamp a trail. Use the arrow keys to move the stamp and Enter or Space to press it.</p>
     </div>
     <div class="drawer">
@@ -80,6 +84,10 @@
       <div class="quick" id="quick" aria-label="Quick trays"></div>
       <span id="matches" class="sr" role="status"></span>
       <div class="tiles" id="kinds" role="group" aria-label="Choose a stamp"></div>
+      <div class="stop" id="stop" hidden>
+        <button class="tool" id="pair">Picture only</button>
+        <a id="visit" target="_blank" rel="noopener noreferrer"></a>
+      </div>
       <div id="make" hidden>
         <canvas id="pv" width="240" height="240" aria-label="Your next stamp"></canvas>
         <div class="mk">
@@ -103,7 +111,9 @@
         <details><summary>Paper &amp; shape</summary>
           <div id="sheets" class="row"></div>
           <div id="shapes" class="row"></div>
+          <button class="tool" id="reink" disabled>Shuffle sheet inks</button>
         </details>
+        <button class="tool" id="tourstart">Passport tour</button>
         <label class="tool file">Your photo<input type="file" id="photo" accept="image/*" aria-label="Stamp your photo"></label>
       </div>
       <p id="localnote" class="line" hidden>Live tables use carved stamps on paper. Your own words and photos stay off the table.</p>
@@ -120,6 +130,23 @@
       <pre class="ticket" id="ticket" hidden></pre>
     </div>
   </section>
+  <section class="wide" id="tourbook" aria-labelledby="tourtitle" hidden>
+    <div class="bookhead">
+      <h2 id="tourtitle" tabindex="-1">Passport tour</h2>
+      <div class="row">
+        <button class="tool" id="prevpage" aria-label="Previous six stamps">←</button>
+        <span id="folio" role="status"></span>
+        <button class="tool" id="nextpage" aria-label="Next six stamps">→</button>
+      </div>
+    </div>
+    <div class="stopgrid" id="stops" aria-label="Choose a souvenir"></div>
+    <div class="tourfoot">
+      <button class="go" id="openpage">Use this page</button>
+      <p class="line" id="tourline">Pick one stamp or put the whole page on your sheet.</p>
+      <a href="../stamps/passport/">All 36 stamps &amp; print edition</a>
+      <span id="collected"></span>
+    </div>
+  </section>
   <section id="samples" class="wide" aria-labelledby="proofs">
     <h2 id="proofs">Try a print</h2><p class="line">Pick a sheet to add to. Undo takes you back.</p>
     <div class="proofs" id="prints"></div>
@@ -130,12 +157,14 @@
   </section>
   <details class="guide">
     <summary>About the stamp pad</summary>
-    <p>Open the tray list for all 226 designs. Try Make for a fresh butterfly, a Noun, a monogram or your own words. Reverse cuts the design out of a solid block of ink.</p>
+    <p>Open the tray list for all 300 designs. Try Make for a fresh butterfly, a Noun, a monogram or your own words. Reverse cuts the design out of a solid block of ink.</p>
+    <p>The passport tour has six pages of souvenirs. Each stamp shows the day you pressed it. Choose <strong>Picture only</strong> to leave off the date. Keep a paper sheet to collect its stops in this browser. The count follows the prints you keep, including pages a friend sends you.</p>
     <p>Rubber wears a little with every press. Look for a faint second impression, a blend of two inks or a perfectly solid strike. <span id="paper-guide">The paper link remembers them all. Whoever opens it can stamp and countersign a copy.</span></p>
     <p>Photos stay on your device unless you share the image. “Keep it” files a small preview in this browser. You can remove it from your passport. “Save image” downloads the full print. <span id="ticket-guide">A mint ticket is a request you can copy. Making one doesn’t submit it.</span></p>
     <p id="offline">Trays you open online can be used offline once saved by your browser.</p>
     <button class="ghost" id="download">Save all trays offline</button>
     <span id="install"></span>
+    <p>Four visitor stamps take their cues from art on <a href="../wall/">the office wall</a>. See <a href="../piece/froggos-431/">Froggos #431 by lucas</a>, <a href="../piece/tezzardz-1188/">Tezzardz #1188 by George Goodwin</a>, <a href="../piece/tez-dozen-444/">Team λ #444 by Tez Dozen</a> and <a href="../piece/tiny-device-09-teia-logos-viewer/">Teia Logos Viewer by neelts</a>. The pictures belong to their artists. These souvenirs are our tributes. Find all 25 places on <a href="../block/">the office map</a>.</p>
     <p>Print references on Are.na include <a href="https://www.are.na/johanna-schkola/eki-stamps-h737vrs-mcg">station seals</a>, <a href="https://www.are.na/david-s-lee/shopmarks-architectural-stamps">shop marks</a>, <a href="https://www.are.na/andrew-simon-9nh1bjhlm-g/chess-stamps">chess stamps</a> and <a href="https://www.are.na/andrew-mcquiston/form-stamps">animal postage</a>.</p>
   </details>
   <nav class="hall" aria-label="More to play">
@@ -143,7 +172,7 @@
     <a href="https://pointcast.xyz/toys/town-pop/"><span>PointCast</span><strong>Town Pop ↗</strong>Help uncover today’s picture.</a>
     <a href="https://tonebloom.xyz/bloom/menagerie-press"><span>Tone Bloom</span><strong>Menagerie Press ↗</strong>Play a tune on screenprints.</a>
   </nav>
-  <footer><p>Art only, CC0, no cash value. Nouns art from the Nouns DAO.</p>
+  <footer><p>Souvenir prints · No cash value. Nouns art from Nouns DAO (CC0).</p>
     <a href="../press-type/">press type</a> · <a href="../stamp/">stamp</a> · <a href="../riso/">riso</a> · <a href="../punch-clock/">punch clock</a> · <a href="../label-maker/">label maker</a> · <a href="../triplicate/">triplicate</a> · <a href="../seal/">notary seal</a> · <a href="../adding-machine/">adding machine</a> · <a href="../flowers/">flower stamps</a> · <a href="../privacy/">privacy</a>
   </footer>
 </main>

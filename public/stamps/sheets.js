@@ -24,7 +24,7 @@
   // Old drags occasionally crossed a canvas edge. Keep their overprint allowance.
   function decode(input,lib) {
     if(typeof input!=="string" || input.length>90000) return null;
-    const header=/^v2\.([0-9a-z]+)\.([0-2]?[0-3])\.([^.]*)(?:\.c-([\s\S]*)-([0-9a-z]+)-([0-9a-z]+))?$/.exec(input);
+    const header=/^v2\.([0-9a-z]+)\.([0-2]?[0-4])\.([^.]*)(?:\.c-([\s\S]*)-([0-9a-z]+)-([0-9a-z]+))?$/.exec(input);
     if(!header) return null;
     const [,num,paper,marks,who,time,seed] = header;
     const out={serial:number(num),sheet:+paper%10,shape:Math.floor(+paper/10),log:[],counter:null};

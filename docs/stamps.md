@@ -6,13 +6,24 @@ Form 87 opens on an editable postcard. Tap to add ink or drag to print a trail. 
 
 ![A desk with a blue swallow, a large pink Hello and an El Segundo postmark on an editable sheet](stamps/desktop.jpg)
 
+## Souvenir Passport
+
+Open the [printed collection](https://officenoun.xyz/stamps/passport/) to choose a dated stamp or its plain picture. The [first spread](https://officenoun.xyz/stamps/#tour) puts Froggos, Tezzardz and the Office Noun calendar on one leaf and Nouns, PointCast and Tone Bloom on the other. The [print edition](https://officenoun.xyz/stamps/passport/tour.pdf) has six illustrated spreads, six sheets of cutouts and a blank passport. Print on Letter paper or fit to A4. Scan a spread’s code to reopen it on the pad.
+
+[Desktop spread](stamps/visitors.jpg) · [Phone spread](stamps/visitor-phone.jpg) · [Print gallery](stamps/print-edition.jpg) · [Plain pictures](stamps/pictures-phone.jpg)
+
+- **Passport tour** opens the album on the pad. Turn the pages without changing the work in progress. Choose one design to stamp or **Use this page** to put all six on a new sheet. **Undo** brings back your previous sheet.
+- Start with a [dated frog](https://officenoun.xyz/stamps/#stamp-froggos) or the [picture alone](https://officenoun.xyz/stamps/#cut-froggos). **Picture only** and **Add date** switch the next impression. Previous impressions retain the date pressed. The specimens in the print edition carry the edition date, 28 December 2026.
+- **Keep it** counts distinct stops in saved paper sheets on this device. Either version counts once. The count changes if the last sheet bearing a design is removed or rolls off the 40-sheet shelf. Viewing a stamp, following a link or saving a photo preview adds nothing.
+- This is a fan collection. Four cuts draw on [Froggos #431 by lucas](https://officenoun.xyz/piece/froggos-431/), [Tezzardz #1188 by George Goodwin](https://officenoun.xyz/piece/tezzardz-1188/), [Team λ #444 by Tez Dozen](https://officenoun.xyz/piece/tez-dozen-444/) and [Teia Logos Viewer by neelts](https://officenoun.xyz/piece/tiny-device-09-teia-logos-viewer/). The pad links to the original pieces and credits them on paper prints. The five Noun impressions preserve the head, glasses and body together.
+
 ## Ways to pass a sheet
 
 - **Send to a friend** makes an editable copy. The URL fragment includes the paper, each press, any lettering and the countersignature. Anyone with that link can read them. A messaging app may shorten a long link. **Share image** sends a flat print instead.
 - **Stamp together** starts a fresh sheet. Copy the invitation and leave the original tab open. Each person joins explicitly. Anyone with the invitation can participate. This is a casual table with no accounts or identity verification.
 - The host orders up to 72 actions, including undos. **Undo mine** lifts the last remaining impression from this participant. Give the ink time to catch up before saving or leaving. **Keep it** puts a copy in the browser’s passport. **Send a copy** makes a paper link separate from the invitation.
 - The host holds the history in memory. A brief disconnect can recover while that tab is still open. Reloading or closing that tab ends the session. Leave the table to return to your solo sheet.
-- Live tables only accept the 226 fixed designs. They relay presses and cursor positions over the existing PointCast room WebSocket. They never send a user’s photo, custom words or solo paper. A private photo can be stamped locally. **Keep it** stores only a preview for photo sheets. **Save image** downloads the full print.
+- Live tables only accept the 300 fixed designs. They relay presses and cursor positions over the existing PointCast room WebSocket. They never send a user’s photo, custom words or solo paper. A private photo can be stamped locally. **Keep it** stores only a preview for photo sheets. **Save image** downloads the full print.
 - The passport keeps up to 40 recent sheets on this browser, subject to browser storage limits. Use **Save all trays offline** in **About the stamp pad** before disconnecting. A live table needs a network connection.
 
 ## Portable file
@@ -32,20 +43,22 @@ To play together before deployment, open the same file in two browser profiles. 
 | Chess | Six large silhouettes on a narrow strip of board. | [Chess stamps](https://www.are.na/andrew-simon-9nh1bjhlm-g/chess-stamps) |
 | Air mail | A flying fox, sea swallow and four more animals cut across ruled lines. | [Animal postage](https://www.are.na/andrew-mcquiston/form-stamps) |
 
-The references guided composition. The pad includes no artwork pulled from those collections. Eleven original black-and-white sheets made with image generation supply 132 traced impressions. Each is a single path in an 800-unit square. The 24 shop, chess and air mail stamps are drawn in `public/stamps/editions.js`. The Butterfly maker builds a new symmetrical pair of wings from a seed.
+I used [Kansai station impressions](https://sandstone.pixnet.net/blog/posts/14163332617) for the variety of frames, [National Park Service cancellations](https://www.nps.gov/thingstodo/cancellation-stamps.htm) for the legible place and date, and [a travel passport photograph](https://www.hindustantimes.com/education/features/what-is-the-india-young-professionals-scheme-visa-and-who-can-apply-explained-101729261396736.html) for the way marks overlap across a fold. The reference pages informed the layouts. The collection contains none of their photographs.
+
+The first eleven black-and-white sheets supplied 132 traced impressions. Three more sheets made with the ChatGPT image generator supplied 33 new pictures, including both travel marks. Five more come from the existing pixel art via `scripts/stamps-nouns.mjs`. Each of the 170 pictures uses a path in an 800-unit square. A dated stamp and a plain picture share that same path. The seven frames, date bands and two-page stock are drawn by `public/stamps/visits.js`. The 24 earlier shop, chess and air mail stamps are drawn in `public/stamps/editions.js`. The Butterfly maker builds a new symmetrical pair of wings from a seed.
 
 ## Notes for the next drawer
 
-Keep the order of `StampFaces.LIB` stable. The first 76 entries are the original 70 fixed designs and six makers. Append new designs and change the display order in the drawer lists. The initial block holds the eight traced Mix designs plus the four needed only by the starter prints. The remaining cuts and two maker scripts load on demand. All three starter sheets use real impressions so their links replay the original ink, angle and wear.
+Keep the order of `StampFaces.LIB` stable. The first 76 entries are the original 70 fixed designs and six makers. The next release ended at index 232. The passport adds 36 pairs and two travel marks at indices 233–306. Append new designs and change the display order in the drawer lists. The initial block holds 20 pictures for Mix, the starter prints and the opening spread. The remaining cuts and two maker scripts load on demand. All three starter sheets use real impressions so their links replay the original ink, angle and wear.
 
-The paper format is still `v2`. A trailing flag records reversed ink. A table has a separate invitation fragment and a fresh random room per sheet. One relay signal carries up to three 15-character actions. A guest requests the first missing action on arrival or reconnect. The host replays from that point, even after the relay’s short history has expired. There is no separate room service or database to deploy.
+The paper format is still `v2`. The passport uses stock 4. Keep the order of stops in `visits.js` in sync with the two gallery sprite sheets. Gallery links use stable slugs. Routes `#tour-1` to `#tour-6` create fresh paper with the current local date. A trailing flag records reversed ink. A table has a separate invitation fragment and a fresh random room per sheet. One relay signal carries up to three 15-character actions. A guest requests the first missing action on arrival or reconnect. The host replays from that point, even after the relay’s short history has expired. There is no separate room service or database to deploy.
 
 ## Checks
 
 Run from the repository root with Node 20 or later.
 
 ```sh
-node --test test/stamps.test.mjs
+node --test test/stamps.test.mjs test/long-desk.test.mjs test/page-weight.test.mjs
 npm run build
 npm test
 ```
@@ -56,6 +69,8 @@ Open the built `/stamps/` at phone and desktop widths. Check the following befor
 2. Start a table from a paper link with lettering. In a second browser profile, join after the first two presses and check that the address contains only the table invitation. Stamp at both ends, undo independently, interrupt one connection and compare saved copies. Leave the table and check the original paper and address.
 3. Stamp a photo. Check that the passport has a removable preview and that there is no paper link for that photo. Block local storage and check the save warning.
 4. Save all trays, disconnect and reopen the pad. Check a late tray and the Butterfly maker. A missing drawing should offer a retry. Other Office Noun apps should keep their own offline caches.
+
+5. Open the gallery. Try **Pictures only**, select the last horse, switch back to its dated stamp, keep the sheet and reload. The same stop should count once. Remove the copy and check the count again. Scan a print code, shuffle the inks and undo. Check that the artist credit survives sending and reopening the paper link.
 
 The print and table screenshots came from the built page in Chromium with test data. The code dialog came from a local copy. The phone layouts were emulated.
 

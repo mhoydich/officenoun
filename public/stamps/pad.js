@@ -60,14 +60,15 @@ function showBase(){
   }else{
     base=paper(W,H,serial||7,SHEETS[sheet][1]);
     const x=base.getContext("2d");
-    x.fillStyle=sheet===3?"rgba(246,241,228,.75)":"rgba(21,19,15,.8)";
-    x.font='600 28px "IBM Plex Mono",monospace';
-    x.fillText("OFFICE NOUN · STAMP SHEET",90,100);
-    const f="FORM 87 · No. "+number(serial);
-    x.fillText(f,W-90-x.measureText(f).width,100);
-    x.fillRect(90,118,W-180,4);
-    x.font='500 22px "IBM Plex Mono",monospace';
-    x.fillText("CC0 · NO CASH VALUE · STAMPED BY HAND",90,H-64);
+    if(sheet===4)StampVisits.paper(x,W,H,number(serial));
+    else {
+      x.fillStyle=sheet===3?"rgba(246,241,228,.75)":"rgba(21,19,15,.8)";
+      x.font='600 28px "IBM Plex Mono",monospace';
+      x.fillText("OFFICE NOUN · STAMP SHEET",90,100);
+      const f="FORM 87 · No. "+number(serial);
+      x.fillText(f,W-90-x.measureText(f).width,100);
+      x.fillRect(90,118,W-180,4);
+    }
   }
   [$("shapes"),$("sheets")].forEach((box,i)=>only(box,photo?null:box.children[i?sheet:shape]));
   $("empty").style.color=sheet===3?"#f6f1e4":"";
@@ -150,9 +151,24 @@ function drawCounter(){const {serial,sheet,photo,counter}=page,W=cv.width,H=cv.h
  g.textAlign="center";g.font='800 30px "Inter Tight",Arial,sans-serif';g.fillText("RECEIVED",0,-96);g.font='italic 600 52px "Bodoni Moda",Georgia,serif';g.fillText(c.name||"a friend",0,-20,285);
  g.font='600 24px "IBM Plex Mono",monospace';let d="";try{d=new Date(c.t*1000).toLocaleString("en-US",{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}).toUpperCase();}catch(e){}g.fillText(d,0,36);g.fillText("COUNTERSIGNED",0,82);g.font='600 18px "IBM Plex Mono",monospace';g.fillText("No. "+String(serial).padStart(6,"0"),0,124);g.restore();}
 
+const guest=e=>LIB[e.k]?.stop?.artist;
+function credits(){
+  return [...new Set(page.log.filter(guest).map(e=>LIB[e.k].stop.credit))];
+}
+function imprint(){
+  if(page.photo)return;
+  const by=credits(), route=page.sheet===4;
+  const text=by.length?"AFTER "+by.join("  /  "):route?"VISITOR COPY  /  NO CASH VALUE":"NO CASH VALUE · STAMPED BY HAND";
+  g.save();
+  g.fillStyle=page.sheet===3?"#f6f1e4":route?"#265066":"#312c27";
+  g.font='500 22px "IBM Plex Mono",monospace';
+  g.fillText(text,route?62:90,cv.height-(route?53:64),cv.width-(page.counter?650:route?446:180));
+  g.restore();
+}
 function redraw(){
   g.clearRect(0,0,cv.width,cv.height);
   g.drawImage(base,0,0);
+  imprint();
   page.log.forEach(e=>put(e));
   if(page.counter) drawCounter();
   status();
@@ -163,6 +179,8 @@ function status(){
   $("empty").hidden=!!(n||page.photo||page.counter||table);
   $("undo").disabled=table ? !roomState.canUndo : !(n||past);
   $("redo").disabled=!undone.length;
+  $("reink").disabled=!n||!!table;
+  $("nextspread").hidden=!!table || !page.example || page.tour==null;
   $("desk").inert=$("together").disabled=!ready||loading;
   $("desk").setAttribute("aria-busy",String(!ready||loading));
   cv.setAttribute("aria-disabled",String(!canPress()));
@@ -224,6 +242,13 @@ function preview(){
   $("chosen").textContent=s.n.replace("∞ ","");
   $("inkname").textContent=pick.ink===INKS.length ? "Shuffle ink" : INKS[pick.ink][0]+" ink";
   $("make").hidden=!gen;
+  $("stop").hidden=!s.stop;
+  if(s.stop){
+    $("pair").textContent=s.picture?"Add date":"Picture only";
+    $("visit").textContent=s.stop.credit+" ↗";
+    $("visit").href=s.stop.link;
+    $("visit").setAttribute("aria-label",s.stop.credit+" (opens in a new tab)");
+  }
   toggle($("reverse"),pick.reverse);
   if(gen){
     const words=gen==="Word";
@@ -255,13 +280,13 @@ function trayState(){
 }
 // Delay selection until every visible tile is drawable. An earlier slow response
 // cannot replace the result of a newer search, or turn a solo tray into a live one.
-async function choose(tray,query="",retain=false){
+async function choose(tray,query="",retain=false,want=null){
   clearTimeout(searchTimer);
   const request=++trayRequest;
   const box=$("kinds");
   const words=query.toLowerCase().split(/\s+/);
   const ids=query ? LIB.flatMap((s,i)=>{
-    const label=(s.n+" "+s.tray).toLowerCase();
+    const label=[s.n,s.tray,s.stop?.name,s.stop?.credit,s.stop?.cut,s.stop&&"passport"].join(" ").toLowerCase();
     return (!table||!s.gen) && words.every(word=>label.includes(word)) ? [i] : [];
   }).slice(0,36) : drawer(tray);
   box.setAttribute("aria-busy","true");
@@ -276,7 +301,8 @@ async function choose(tray,query="",retain=false){
   if(!query) $("search").value="";
   $("matches").textContent=query ? (ids.length===36?"First 36":ids.length)+(ids.length===1?" match":" matches") : "";
   pick.tray=query?"":tray;
-  if(ids.length && (!retain || !ids.includes(pick.kind)))pick.kind=ids[0];
+  if(want!==null && ids.includes(want))pick.kind=want;
+  else if(ids.length && (!retain || !ids.includes(pick.kind)))pick.kind=ids[0];
   trayState();
   box.replaceChildren();
   box.classList.toggle("making",tray==="Make"&&!query);
@@ -294,17 +320,20 @@ async function choose(tray,query="",retain=false){
     tile.append(c);box.append(tile);
   });
   box.scrollTop=0;
-  if(ids.length)showSelection();
-  else $("make").hidden=true;
+  if(ids.length){
+    showSelection();
+    const active=box.children[ids.indexOf(pick.kind)];
+    if(active)box.scrollTop=Math.max(0,active.offsetTop-(box.clientHeight-active.offsetHeight)/2);
+  }else $("stop").hidden=$("make").hidden=true;
   return true;
 }
 const results=new Option("Results","");
 results.disabled=results.hidden=true;
 $("trays").add(results);
-TRAYS.forEach(name=>$("trays").add(new Option(name+" ("+drawer(name).length+")",name)));
+TRAYS.forEach(name=>$("trays").add(new Option(name,name)));
 $("trays").onchange=ev=>choose(ev.target.value);
 $("maker").onclick=()=>choose("Make");
-for(const tray of ["Mix","Stations","Shop marks","Chess","Air mail"]){
+for(const tray of ["Mix","Visitors","Day trips","Night train","Stations"]){
   $("quick").append(button(tray,"",()=>choose(tray)));
 }
 let searchTimer;
@@ -360,6 +389,15 @@ for(const [items,key,box] of [[SHEETS,"sheet","sheets"],[SHAPES,"shape","shapes"
     }));
   });
 }
+$("reink").onclick=()=>{
+  if(!ready||loading||table||!page.log.length)return;
+  const delta=1+freshSeed()%6;
+  // A single rotation keeps an intentional two-ink print in two inks.
+  const log=page.log.map(e=>({...e,i:e.i===7?7:(e.i+delta)%7}));
+  if(log.every(e=>e.i===7))return say("Only white ink.","Add a colour before shuffling.");
+  replace({...page,serial:freshSeed()%1000000,log});
+  SFX.rustle();say("New inks.","Undo brings the colours back.");
+};
 $("photo").onchange=async ev=>{
   const f=ev.target.files?.[0];
   if(!f||table||!ready)return;
@@ -399,7 +437,8 @@ function press(p,ev,angle){
     undone.length=0;
     page.example=false;
     page.log.push(e);
-    if(page.counter)redraw();else{put(e);status()}
+    if(page.counter || (guest(e) && !page.log.slice(0,-1).some(v=>LIB[v.k].stop===selected().stop)))redraw();
+    else{put(e);status()}
   }
   note();
   if(e.g!=null && selected().gen!=="Word" && $("every").checked) seed=freshSeed();
@@ -506,6 +545,106 @@ function proofButtons(){
   $("samples").hidden=!!table;
 }
 
+// The tour displays large impressions from the same masks as the tray. Page
+// turns never mark the paper. Only a kept paper link adds a stop to the count.
+const {stops,spreads,spread}=StampVisits;
+let leaf=0,leafRequest=0,kept=new Set();
+function countStops(){
+  $("collected").textContent=kept.size+" / "+stops.length+" kept";
+  for(const b of $("stops").children){
+    const saved=kept.has(b.dataset.stop);
+    b.classList.toggle("collected",saved);
+    b.setAttribute("aria-label","Use "+b.dataset.name+(saved?" (kept)":""));
+  }
+}
+function comeBack(){
+  $("bed").focus({preventScroll:true});
+  $("desk").scrollIntoView({block:"start",behavior:FX.calm?"auto":"smooth"});
+}
+async function turn(n){
+  const request=++leafRequest;
+  const next=(n+spreads.length)%spreads.length;
+  const group=stops.slice(next*6,next*6+6);
+  const ids=group.map(s=>index(s.name));
+  const grid=$("stops");
+  $("tourbook").hidden=!!table;
+  grid.setAttribute("aria-busy","true");
+  try{
+    await prepare(ids);
+  }catch{
+    if(request===leafRequest){
+      grid.removeAttribute("aria-busy");
+      $("tourline").textContent="That page couldn’t load. Turn the page to try again.";
+    }
+    return;
+  }
+  if(request!==leafRequest)return;
+  leaf=next;
+  grid.removeAttribute("aria-busy");
+  $("folio").textContent=(leaf+1)+" / "+spreads.length;
+  $("tourline").textContent=spreads[leaf]+" · Pick a stamp or use all six.";
+  const marks=spread(leaf,today(),index);
+  grid.replaceChildren();
+  group.forEach((s,j)=>{
+    const card=element("div","souvenir");
+    const b=button("","",async()=>{
+      if(table||loading||!ready)return;
+      if(await choose(s.tray,"",false,ids[j])){
+        say(s.name+".","Press it anywhere on the paper.");
+        comeBack();
+      }
+    });
+    b.dataset.stop=s.id;b.dataset.name=s.name;
+    const c=element("canvas");
+    c.width=c.height=400;
+    put({...marks[j],x:200,y:200,s:165,r:[-.09,.04,-.025,.07,-.04,.1][j]},c.getContext("2d"),0,null);
+    b.append(c);
+    const link=element("a","",s.credit+" ↗");
+    link.href=s.link;link.target="_blank";link.rel="noopener noreferrer";
+    card.append(b,link);grid.append(card);
+  });
+  countStops();
+}
+async function openSpread(n,fromAddress=false,single=null) {
+  if(table||loading||!ready)return;
+  const marks=spread(n,today(),index);
+  // A stamp link gives the visitor the left page and room to reply on the right.
+  const log=single ? [{...marks[single.position%6],k:single.kind,x:594,y:771,s:395,r:-.14}] : marks;
+  const request=++viewRequest;
+  loading=true;status();
+  try {
+    await prepare(log.map(e=>e.k));
+    if(request!==viewRequest||table)return;
+    const kind=LIB[log[0].k];
+    if(!await choose(kind.tray,"",false,log[0].k) || request!==viewRequest || table)return;
+    replace({...blank(),sheet:4,log,example:true,tour:single ? null : n},!fromAddress);
+    if(single)say(kind.n+".","Add a stamp on the other page.");
+    else say(spreads[n]+".","Tap to stamp.");
+    if(leaf!==n)turn(n);
+    if(fromAddress)window.scrollTo({top:0});
+    else comeBack();
+  } catch {
+    if(request===viewRequest)failure();
+  } finally {
+    if(request===viewRequest){loading=false;status()}
+  }
+}
+$("nextspread").onclick=()=>{if(page.tour!=null)openSpread((page.tour+1)%spreads.length)};
+$("prevpage").onclick=()=>turn(leaf-1);
+$("nextpage").onclick=()=>turn(leaf+1);
+$("openpage").onclick=()=>openSpread(leaf);
+$("tourstart").onclick=()=>{
+  if($("tourbook").hidden)turn(leaf);
+  $("tourtitle").focus({preventScroll:true});
+  $("tourbook").scrollIntoView({block:"start",behavior:FX.calm?"auto":"smooth"});
+};
+$("pair").onclick=()=>{
+  const other=selected().pair;
+  if(other==null)return;
+  choose(LIB[other].tray,"",false,other);
+};
+
+
 // The passport is on this device. No caller-provided markup or arbitrary links.
 const passport=portable?"on-stamp-file-passport":"on-stamp-passport";
 function entries(){
@@ -518,10 +657,15 @@ function entries(){
 function book(){
   const box=$("book");box.replaceChildren();
   const all=entries();
+  kept.clear();
   $("pline").textContent=all.length?"Saved on this device. Open a paper sheet to stamp it again.":"Keep a sheet and it’ll show up here on this device.";
   for(const p of all.reverse()){
     const hash=p.link.slice(p.link.indexOf("#"));
-    const open=hash.startsWith("#v2.")&&!!decode(hash.slice(1),LIB);
+    const open=hash.startsWith("#v2.")&&decode(hash.slice(1),LIB);
+    if(open)for(const mark of open.log){
+      const s=LIB[mark.k].stop;
+      if(s)kept.add(s.id);
+    }
     const a=element(open?"a":"div","visa");
     if(open){
       a.href=hash;
@@ -541,6 +685,7 @@ function book(){
     remove.setAttribute("aria-label","Remove sheet "+p.serial+" from this browser");
     card.append(a,remove);box.append(card);
   }
+  countStops();
 }
 addEventListener("storage",ev=>{if(ev.key===passport||ev.key===null)book()});
 $("keep").onclick=()=>{
@@ -594,7 +739,7 @@ $("mint").onclick=async()=>{
   if(address==null)return;
   const tz=address.trim();
   if(tz&&!/^tz[1-4][1-9A-HJ-NP-Za-km-z]{33}$/.test(tz))return note("Check that address before making a ticket.");
-  const text="#mint-queue ticket · Stamp sheet No. "+number(page.serial)+"\n"+page.log.length+" stamps"+(page.counter?" · countersigned by "+page.counter.name:"")+" · CC0 · free edition\nto: "+(tz||"hold at the office")+"\npiece: "+link();
+  const text="#mint-queue ticket · Stamp sheet No. "+number(page.serial)+"\n"+page.log.length+" stamps"+(page.counter?" · countersigned by "+page.counter.name:"")+(credits().length?" · tributes after "+credits().join(", "):" · CC0")+" · free edition\nto: "+(tz||"hold at the office")+"\npiece: "+link();
   await copy(text,"Ticket copied. Post to #mint-queue on the Loom if you want to request an edition.");
   $("ticket").textContent=text;$("ticket").hidden=false;SFX.ratchet(8);
 };
@@ -630,6 +775,11 @@ async function readAddress(){
   if(!hash){$("letter").hidden=true;return false}
   if(StampTable.valid(hash)){
     openTable(hash);
+    return true;
+  }
+  const route=StampVisits.route(hash,index);
+  if(route){
+    await openSpread(route.n,true,route.single);
     return true;
   }
   const sheet=decode(hash,LIB);
@@ -684,7 +834,7 @@ function tablePrint(marks){
   const tail=marks.length>previous.length && previous.every((e,i)=>e===marks[i] ||
     (e.seed===marks[i].seed && e.k===marks[i].k && e.x===marks[i].x && e.y===marks[i].y &&
       e.i===marks[i].i && e.s===marks[i].s && e.reverse===marks[i].reverse));
-  if(tail){marks.slice(previous.length).forEach(e=>put(e));status()}
+  if(tail&&!marks.slice(previous.length).some(guest)){marks.slice(previous.length).forEach(e=>put(e));status()}
   else redraw();
   if(marks.length>previous.length)SFX.thunk(0,.6);
   say("Shared paper.",marks.length+(marks.length===1?" impression":" impressions")+" so far.");
@@ -705,7 +855,7 @@ function openTable(key){
 }
 function tableMode(on){
   document.body.classList.toggle("at-table",on);
-  for(const id of ["together","redo","fresh","stock","maker","passport","samples"])$(id).hidden=on;
+  for(const id of ["together","redo","fresh","stock","maker","passport","samples","tourbook"])$(id).hidden=on;
   $("mint").hidden=on||portable;
   $("trays").querySelector('option[value="Make"]').disabled=on;
   $("localnote").hidden=$("live").hidden=!on;
@@ -855,6 +1005,7 @@ async function boot(){
   const mix=await choose("Mix");
   if(!mix)await choose("Flowers");
   ready=true;book();
+  if(mix)turn(0);
   if(mix){startPrint(0,true);proofButtons()}
   else{$("samples").hidden=true;showBase();failure()}
   status();

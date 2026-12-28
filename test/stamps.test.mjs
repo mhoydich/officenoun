@@ -7,7 +7,7 @@ import { webcrypto } from "node:crypto";
 const app = new URL("../public/stamps/", import.meta.url);
 const read = path => readFileSync(new URL(path, app), "utf8");
 const ctx = vm.createContext({ Image: class {}, crypto: webcrypto });
-for (const file of ["carvings.js", "editions.js", "faces.js", "sheets.js", "table.js"]) {
+for (const file of ["carvings.js", "editions.js", "visits.js", "faces.js", "sheets.js", "table.js"]) {
   vm.runInContext(read(file), ctx, { filename: file });
 }
 const { StampFaces: faces, StampSheets: sheets, StampTable: tables } = ctx;
@@ -24,10 +24,10 @@ const oldAlphabet = [
 
 test("the first 76 IDs are frozen and each design has a home tray", () => {
   assert.deepEqual(Array.from(LIB.slice(0, oldAlphabet.length), s => s.n), oldAlphabet);
-  assert.equal(LIB.length, 233);
+  assert.equal(LIB.length, 307);
   assert.equal(new Set(LIB.map(s => s.n)).size, LIB.length);
   const fixed = LIB.filter(s => !s.gen).length;
-  assert.equal(fixed, 226);
+  assert.equal(fixed, 300);
   assert.equal(drawer("Make").length, 7);
   assert.match(read("index.html"), new RegExp('aria-label="' + fixed + ' stamps"'));
   assert.match(read("manifest.webmanifest"), new RegExp(fixed + " designs"));
@@ -38,7 +38,7 @@ test("the first 76 IDs are frozen and each design has a home tray", () => {
   for (const id of drawer("Mix")) assert.ok(!LIB[id].pack || LIB[id].pack === "first");
 });
 
-test("all 132 cuts have one path each and a failed tray can be retried", async () => {
+test("all 170 cuts share their paths with any paired stamps and a failed tray can be retried", async () => {
   const blocks = new Map();
   for (const file of readdirSync(new URL("blocks/", app))) {
     const pack = "./blocks/" + file;
@@ -48,10 +48,10 @@ test("all 132 cuts have one path each and a failed tray can be retried", async (
       assert.match(path, /^M[\d.,a-zA-Z \n-]+[zZ]$/, name);
     }
   }
-  assert.equal(blocks.size, 132);
+  assert.equal(blocks.size, 170);
   const drawn = LIB.filter(s => s.pack && !s.gen);
-  assert.equal(drawn.length, blocks.size);
-  for (const s of drawn) assert.equal(blocks.get(s.n), packURL(s.pack), s.n);
+  assert.equal(new Set(drawn.map(s=>s.block||s.n)).size, blocks.size);
+  for (const s of drawn) assert.equal(blocks.get(s.block||s.n), packURL(s.pack), s.n);
   const calls = [];
   ctx.Path2D = class {};
   ctx.fetch = async url => {
@@ -62,8 +62,8 @@ test("all 132 cuts have one path each and a failed tray can be retried", async (
   await Promise.all([faces.prepare(drawer("Mix")), faces.prepare(drawer("Mix"))]);
   assert.deepEqual(calls, ["./blocks/first.json", "./blocks/first.json"]);
   await faces.prepare(LIB.flatMap((s, k) => s.gen ? [] : [k]));
-  assert.equal(new Set(calls).size, 12);
-  assert.equal(calls.length, 13);
+  assert.equal(new Set(calls).size, 15);
+  assert.equal(calls.length, 16);
 });
 
 const mark = (k = 196, seed = 100) => ({ k, seed, d: 20815, i: 3, x: 853, y: 805, s: 183, r: -.09 });
@@ -79,7 +79,7 @@ test("v2 sheets survive old links, off-edge trails, typography, reversed ink and
     ...mark(k), reverse: true, s: k === 172 ? 382 : 310,
     g: s.gen === "Word" ? "4~HELLO-ME. #1" : s.gen ? 0xffffffff : undefined,
   }));
-  for (const sheet of [0, 1, 2, 3]) for (const shape of [0, 1, 2]) {
+  for (const sheet of [0, 1, 2, 3, 4]) for (const shape of [0, 1, 2]) {
     const original = { ...paper(hits), sheet, shape, counter: { name: "J._-李 & Co", t: 1800000000, seed: 17 } };
     const encoded = sheets.encode(original);
     const copy = decode(encoded);
@@ -94,7 +94,7 @@ test("v2 sheets survive old links, off-edge trails, typography, reversed ink and
 test("a broken link never opens a partial sheet and a photo cannot become a URL", () => {
   const first = "0-g1y-0-ci-dw-50-rs-7ps";
   for (const bad of [
-    "", "v2.xyz.44.", "v2.1.0.zz-1-2-1-1-30-rs-0", "v2.1.0." + first + "_bogus",
+    "", "v2.xyz.44.", "v2.1.5.", "v2.1.15.", "v2.1.25.", "v2.1.0.zz-1-2-1-1-30-rs-0", "v2.1.0." + first + "_bogus",
     "v2.1.0." + first + "-unexpected", "v2.1.0." + first + "--2", "v2.1.0." + first + ".c-%xy-2-3",
     "v2.1.0." + first.replace("-0-", "-9-"), "v2.1.0." + first.replace("-50-", "-ghi-"),
     "v2.1.0.1y-1-3-0-0-3r-rs-1", "v2.1.0.1y-1-3-0-0-3r-rs-1-4%7E%3CIMG%3E",
@@ -281,8 +281,8 @@ test("offline install, optional drawers and navigation stay inside the stamp pad
     clients: { claim() {} },
   };
   const caches = {
-    async keys() { return ["stamp-v2", "office-noun-stamps-v2", "office-noun-stamps-v3", "office-arcade-v1", "other"] },
-    async open(name) { assert.equal(name, "office-noun-stamps-v3"); return cache },
+    async keys() { return ["stamp-v2", "office-noun-stamps-v2", "office-noun-stamps-v3", "office-noun-stamps-v4", "office-arcade-v1", "other"] },
+    async open(name) { assert.equal(name, "office-noun-stamps-v4"); return cache },
     async delete(name) { removed.push(name) },
   };
   const fetch = () => { throw new Error("Offline") };
@@ -295,7 +295,7 @@ test("offline install, optional drawers and navigation stay inside the stamp pad
   };
   await fire("install");
   await fire("activate");
-  assert.deepEqual(removed, ["stamp-v2", "office-noun-stamps-v2"]);
+  assert.deepEqual(removed, ["stamp-v2", "office-noun-stamps-v2", "office-noun-stamps-v3"]);
   assert.deepEqual(groups[0].filter(f => f.includes("blocks/")), ["./blocks/first.json"]);
   for (const f of groups[0]) assert.ok(read(f === "./" ? "index.html" : f).length, f);
   const files = Array.from(new Set(LIB.map(s => s.pack).filter(Boolean)), packURL);
@@ -334,19 +334,141 @@ test("the standalone pad embeds both makers and all traced designs before the fi
   assert.doesNotMatch(html, /<link |<script [^>]*src=|href="\.\.\//);
   assert.match(html, /href="https:\/\/officenoun.xyz\/arcade\/"/);
   const scripts = Array.from(html.matchAll(/<script>\s*([\s\S]*?)<\/script>/g), m => new vm.Script(m[1]));
-  assert.equal(scripts.length, 10);
+  assert.equal(scripts.length, 11);
   const env = vm.createContext({ Image: class {}, Path2D: class { constructor(d) { this.d = d } } });
-  for (const s of scripts.slice(0, 6)) s.runInContext(env);
+  for (const s of scripts.slice(0, 7)) s.runInContext(env);
   assert.ok(env.NOUNS_ALL.bodies.length);
   assert.ok(env.STAMP_MAKERS.Butterfly);
-  assert.equal(Object.keys(env.StampArchive).length, 132);
+  assert.equal(Object.keys(env.StampArchive).length, 170);
   assert.equal(env.StampFaces.LIB.length, LIB.length);
   // The first proof is followed by two more before their trays have ever been visited.
   for (const [k, design] of env.StampFaces.LIB.entries()) {
-    if (!design.pack || design.gen) continue;
+    if (!design.pack || design.gen || (k>=233 && !design.picture)) continue;
     let path;
     design.draw({ scale() {}, fill(p) { path = p } });
     assert.equal(path.d, env.StampArchive[design.n]);
     assert.equal(design.n, LIB[k].n);
   }
+});
+
+test("the visitor book covers the office register, credits collection pieces, and keeps the original IDs", async () => {
+  const { stops, spreads, spread, dateLine } = ctx.StampVisits;
+  assert.equal(LIB[232].n, "∞ Butterfly");
+  assert.equal(LIB[233].n, "Froggos");
+  assert.equal(LIB[305].n, "Arrival by air");
+  assert.equal(stops.length, 36);
+  assert.equal(new Set(stops.map(s=>s.id)).size, stops.length);
+  assert.equal(new Set(stops.map(s=>s.cut)).size, stops.length);
+  const register = JSON.parse(read("../../data/block.json"));
+  for(const place of register.blocks){
+    const stop = stops.find(s=>s.id===place.id);
+    assert.equal(stop?.link,place.url,place.name);
+  }
+  for(const stop of stops){
+    assert.equal(new URL(stop.link).protocol, "https:");
+    const k=faces.index(stop.name), other=faces.index(stop.cut);
+    assert.ok(k>=233);
+    assert.equal(LIB[k].pair,other);
+    assert.equal(LIB[other].pair,k);
+    assert.equal(LIB[other].picture,true);
+    assert.equal(LIB[k].pack,LIB[other].pack);
+    if(stop.link.startsWith("https://officenoun.xyz/") && stop.id!=="officenoun"){
+      const p=read(".."+new URL(stop.link).pathname+"index.html");
+      if(stop.artist)assert.ok(p.includes(stop.credit.split(" by ").pop()),stop.credit);
+    }
+  }
+  assert.equal(stops.filter(s=>s.artist).length,4);
+  const { portraitCuts }=await import("../scripts/stamps-nouns.mjs");
+  const portraits=portraitCuts();
+  for(const [name,cut] of Object.entries(portraits)){
+    const pack=LIB[faces.index(name)].pack;
+    assert.equal(JSON.parse(read("blocks/"+pack+".json"))[name],cut,name);
+  }
+  assert.equal(dateLine(0),"01 JAN 1970");
+  assert.equal(dateLine(20815),"28 DEC 2026");
+  assert.equal(dateLine(Date.UTC(2028,1,29)/86400000),"29 FEB 2028");
+  const printed=[];
+  for(const n of spreads.keys()){
+    const log=spread(n,20815,faces.index);
+    assert.equal(log.length,8);
+    for(const e of log){
+      assert.ok(e.x>0 && e.x<2400 && e.y>0 && e.y<1600 && e.s>0 && e.s<=400);
+      assert.equal(e.d,20815);
+      assert.ok(LIB[e.k] && !LIB[e.k].gen);
+      if(LIB[e.k].stop)printed.push(LIB[e.k].n);
+    }
+    const encoded=sheets.encode({serial:112233,shape:0,sheet:4,log});
+    assert.equal(sheets.encode(sheets.decode(encoded,LIB)),encoded);
+  }
+  assert.deepEqual(printed,Array.from(stops,s=>s.name));
+});
+
+test("all 74 new dies draw after a single preparation, including the two travel marks", async () => {
+  const {portableStampPad}=await import("../scripts/stamps-portable.mjs");
+  const env=vm.createContext({Image:class {},Path2D:class{constructor(d){assert.ok(d);this.d=d}}});
+  for(const [,js] of portableStampPad().matchAll(/<script>\s*([\s\S]*?)<\/script>/g)){
+    vm.runInContext(js,env);
+    if(env.StampFaces)break;
+  }
+  const cuts=env.StampArchive;
+  const dates=[];
+  const drawn=[];
+  const brush=new Proxy({
+    measureText:()=>({width:20}),
+    fillText(text){dates.push(text)},
+    fill(path){if(path?.d)drawn.push(path.d)},
+  },{get:(target,key)=>target[key]??(()=>{})});
+  for(const design of env.StampFaces.LIB.slice(233)){
+    drawn.length=dates.length=0;
+    design.draw(brush,{d:20815});
+    assert.deepEqual(drawn,[cuts[design.block||design.n]],design.n);
+    assert.equal(dates.join("").includes("28 DEC 2026"),!design.picture,design.n);
+  }
+  for(const [w,h] of [[2400,1600],[1600,2200],[2000,2000]]){
+    brush.createLinearGradient=()=>({addColorStop(){}});
+    env.StampVisits.paper(brush,w,h,"004200");
+    assert.ok(dates.join("").includes("004200"));
+    dates.length=0;
+  }
+});
+
+test("the printed album and web gallery lead back to both kinds of stamp", async () => {
+  const file=read("passport/index.html");
+  const {route,stops,spreads}=ctx.StampVisits;
+  const refs=Array.from(file.matchAll(/href="\.\.\/#([^"]+)"/g),m=>m[1]);
+  const ids=new Set(refs);
+  const a=read("index.html");
+  assert.ok(a.includes('href="../stamps/passport/"'));
+  assert.ok(file.includes('href="tour.pdf"'));
+  assert.ok(file.includes('content="https://officenoun.xyz/stamps/passport/card.jpg"'));
+  assert.ok(readFileSync(new URL("passport/tour.pdf",app)).subarray(0,5).toString()==="%PDF-");
+  for(const f of ["open.webp","seals.webp","cuts.webp"]){
+    assert.equal(readFileSync(new URL("passport/"+f,app)).subarray(8,12).toString(),"WEBP");
+  }
+  assert.equal(ids.size,spreads.length+1+2*stops.length);
+  assert.equal(route("tour",faces.index).n,0);
+  for(const n of spreads.keys()){
+    assert.ok(ids.has("tour-"+(n+1)));
+    assert.equal(route("tour-"+(n+1),faces.index).n,n);
+  }
+  for(const [position,s] of stops.entries()){
+    assert.ok(file.includes('href="'+s.link+'"'),s.credit);
+    for(const [prefix,name] of [["stamp-",s.name],["cut-",s.cut]]){
+      const id=prefix+s.id;
+      assert.ok(ids.has(id),id);
+      const {n,single}=route(id,faces.index);
+      assert.equal(n,Math.floor(position/6));
+      assert.equal(single.position,position);
+      assert.equal(LIB[single.kind].n,name);
+      assert.ok(drawer(LIB[single.kind].tray).includes(single.kind));
+      const e={k:single.kind,x:110,y:610,s:165,i:3,seed:2134,d:20815,r:-.2};
+      const network=tables.pack(e,LIB);
+      assert.equal(tables.unpack(network,LIB,e.d).k,e.k);
+    }
+  }
+  for(const hash of ["","tour-","tour-0","tour-7","tour-02","cut-","stamp-test","cut-../froggos","stamp-Froggos","stamp-teia?foo","table-123","v2.54.0."]){
+    assert.equal(route(hash,faces.index),null,hash);
+  }
+  const {portableStampPad}=await import("../scripts/stamps-portable.mjs");
+  assert.ok(portableStampPad().includes('href="https://officenoun.xyz/stamps/passport/"'));
 });

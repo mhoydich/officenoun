@@ -1,8 +1,8 @@
 /* Only the pad and its first tray are required at install time. Subsequent
    trays are cached when opened, or together by “Save all trays offline”. */
-const CACHE="office-noun-stamps-v3";
+const CACHE="office-noun-stamps-v4";
 const HOME=new URL("./",self.location.href);
-const BASE=["./","./manifest.webmanifest","./icon-192.png","./icon-512.png","./pad.css","./carvings.js","./faces.js","./editions.js","./press.js","./pad.js","./sheets.js","./table.js","./blocks/first.json"];
+const BASE=["./","./manifest.webmanifest","./icon-192.png","./icon-512.png","./pad.css","./visits.js","./carvings.js","./faces.js","./editions.js","./press.js","./pad.js","./sheets.js","./table.js","./blocks/first.json"];
 const packFile=/^\.\/(?:blocks\/[a-z]+\.json|makers\.js|nouns-all\.js)$/;
 self.addEventListener("install",event=>{
   event.waitUntil(caches.open(CACHE).then(c=>c.addAll(BASE)).then(()=>self.skipWaiting()));

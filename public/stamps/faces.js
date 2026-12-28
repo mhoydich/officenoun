@@ -74,6 +74,7 @@ root.StampEditions(add,carve);
 LIB.push({n:"∞ Butterfly",tray:"Make",gen:"Butterfly",pack:"makers",
   draw(x,e){root.STAMP_MAKERS.Butterfly.draw(x,e.g,{mulberry,carve})}});
 LIB.find(s=>s.gen==="Noun").pack="nouns-all";
+root.StampVisits.install(LIB,paths,carve);
 
 function packURL(file) {
   return file==="makers" || file==="nouns-all" ? "./"+file+".js" : "./blocks/"+file+".json";
@@ -94,16 +95,17 @@ function loadPack(file) {
   }) : fetch(url).then(async res=>{
     if(!res.ok) throw new Error("Missing drawer");
     const block=await res.json();
-    for(const s of LIB.filter(v=>v.pack===file)){
-      if(typeof block[s.n]!=="string" || !block[s.n].startsWith("M")) throw new Error("Incomplete drawer");
-      paths.set(s.n,new Path2D(block[s.n]));
+    const names=new Set(LIB.filter(v=>v.pack===file).map(s=>s.block||s.n));
+    for(const name of names){
+      if(typeof block[name]!=="string" || !block[name].startsWith("M")) throw new Error("Incomplete drawer");
+      paths.set(name,new Path2D(block[name]));
     }
   });
   loading.set(file,work.catch(e=>{loading.delete(file);throw e}));
   return loading.get(file);
 }
 // A portable file has no asset server. Load every path before drawing
-// thumbnails, including those used only by the three starter sheets.
+// thumbnails, including those used only by the starter sheets.
 if(root.StampArchive){
   for(const [name,d] of Object.entries(root.StampArchive))paths.set(name,new Path2D(d));
 }
@@ -113,8 +115,8 @@ function prepare(items){
   return Promise.all([...packs].map(loadPack));
 }
 const index=name=>LIB.findIndex(s=>s.n===name);
-const MIX=["El Segundo","Swallow","Peony","Lucky cat","Hello","Knight","Cherries","Wave","Desk lamp","Night watch","Sun","Crown"].map(index);
-const TRAYS=["Mix","Stations","Make","Greetings","Botanical","Birds","Shop marks","Chess","Air mail","Beach","Animals","Kitchen","Desk","Party","Sky","Luck","Flowers","Office","Passport","Critters","Nouns","Marks"];
+const MIX=["El Segundo","Swallow","Peony","Fishing cap","Hello","Knight","Cherries","Wave","Tezzardz","Night watch","Sun","Calendar Noun"].map(index);
+const TRAYS=["Mix","Visitors","Day trips","Night train","Souvenirs","Stations","Make","Greetings","Botanical","Birds","Shop marks","Chess","Air mail","Beach","Animals","Kitchen","Desk","Party","Sky","Luck","Flowers","Office","Passport","Critters","Nouns","Marks"];
 const drawer = tray => tray==="Mix" ? MIX : LIB.flatMap((s,i)=>s.tray===tray?[i]:[]);
 
 // A full-size mask costs 625 KiB. Bound the cache even when shuffling through endless stamps.
