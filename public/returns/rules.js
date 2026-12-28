@@ -23,18 +23,25 @@ function places(at, points, self) {
   for (const id of points || []) { const j = at.get(id); if (j !== undefined && !seen.has(j)) { seen.add(j); out.push(j); } }
   return out;
 }
-/* goes round until nothing changes. `only`: stop as soon as that one's settled */
-function run({ wants, anyone }, only = -1) {
+/* For hints, hold one place open. Everybody else still points and settles in order. */
+function run({ wants, anyone }, hold = -1) {
   const n = wants.length, here = new Uint8Array(n).fill(1), cur = new Int32Array(n), to = new Int32Array(n), first = new Int32Array(n), seen = new Int32Array(n);
   const circles = [], keeping = [];
+  const sizes = hold >= 0 ? new Int32Array(n) : null;
   let walk = 0, changed = true, live = Array.from({ length: n }, (_, i) => i);
   while (changed) {
     changed = false;
     for (const i of live) { const w = wants[i]; let c = cur[i]; while (c < w.length && !here[w[c]]) c++; cur[i] = c; to[i] = c < w.length ? w[c] : -1; first[i] = -1; }
+    if (hold >= 0) to[hold] = -1;
     /* who's been pointing at each of them longest, counting only real choices */
     for (const i of live) { const j = to[i]; if (j >= 0 && first[j] < 0) first[j] = i; }
     const gone = [];
-    for (const i of live) if (to[i] < 0) { if (anyone[i]) to[i] = first[i]; else gone.push(i); }
+    for (const i of live) if (to[i] < 0 && i !== hold) {
+      if (!anyone[i]) { gone.push(i); continue; }
+      to[i] = first[i];
+      /* If I pointed here, would I be first in line for a direct swap? */
+      if (sizes && (first[i] < 0 || hold < first[i])) sizes[i] = 2;
+    }
     for (const i of gone) { here[i] = 0; keeping.push(i); changed = true; }
     const start = walk;
     for (const s of live) {
@@ -47,10 +54,9 @@ function run({ wants, anyone }, only = -1) {
         for (const j of ring) here[j] = 0; changed = true;
       }
     }
-    if (only >= 0 && !here[only]) break;
     live = live.filter((i) => here[i]);
   }
-  return { circles, keeping, waiting: live };
+  return { circles, keeping, waiting: live, to, sizes };
 }
 export function circles(list) {
   const p = prepare(list), r = run(p), id = (i) => p.people[i].id;
@@ -60,13 +66,19 @@ export function circles(list) {
 export function hints(list, me) {
   const p = prepare(list), i = p.at.get(me), out = {};
   if (i === undefined) return out;
-  const own = p.wants[i];
-  for (let t = 0; t < p.people.length; t++) {
-    if (t === i) continue;
-    p.wants[i] = [t, ...own.filter((x) => x !== t)];
-    const ring = run(p, i).circles.find((c) => c.includes(i));
-    out[p.people[t].id] = ring && ring[(ring.indexOf(i) + 1) % ring.length] === t ? ring.length : 0;
+  /* With my arrow missing, a chain that reaches me stays put. It can't
+     join another circle or run out of choices. Pointing at any link
+     closes exactly that part of the chain, regardless of my later picks. */
+  const { waiting, to, sizes } = run(p, i);
+  const behind = Array.from({ length: p.people.length }, () => []);
+  for (const j of waiting) if (to[j] >= 0) behind[to[j]].push(j);
+  const queue = [i];
+  sizes[i] = 1;
+  for (const j of queue) for (const k of behind[j]) {
+    sizes[k] = sizes[j] + 1;
+    queue.push(k);
   }
+  p.people.forEach((person, j) => { if (j !== i) out[person.id] = sizes[j]; });
   return out;
 }
 /* where somebody stands: in a circle, or how far round it's got */
