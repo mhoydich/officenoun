@@ -137,5 +137,13 @@ test("2027: the page keeps its promises and is listed", async () => {
   assert.doesNotMatch(js, /insertAdjacentHTML|outerHTML|document\.write/);
   assert.equal(js.match(/\.innerHTML = /g).length, 2, "only our own drawings go in as markup");
   assert.match(file("../src/index.template.html"), /data-from="2026-12-27[^\n]*\/2027\/"/); assert.match(file("../scripts/discovery.mjs"), /absolute\("2027\/"\)/); assert.match(file("../scripts/build.mjs"), /await buildSoFar/);
-  assert.ok(statSync(new URL("../public/2027/card.jpg", import.meta.url)).size < 150_000);
+  const page = file("../public/2027/index.html");
+  const card = new URL(page.match(/property="og:image" content="([^"]+)"/)[1]);
+  const still = page.match(/<img class="still" src="([^"]+)"[^>]* alt="([^"]+)"/);
+  assert.equal(card.href, new URL(still[1], R.HOME).href);
+  assert.ok(statSync(new URL("../public" + card.pathname, import.meta.url)).size < 150_000);
+  for (const alt of [still[2], page.match(/property="og:image:alt" content="([^"]+)"/)[1]]) {
+    assert.ok(alt.includes(world.zones.length + " midnights"));
+    assert.doesNotMatch(alt, /nobody|everybody/i);
+  }
 });

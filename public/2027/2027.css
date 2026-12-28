@@ -8,7 +8,8 @@ html[lang^=zh] body{font-weight:700}html[lang^=zh] .beside,html[lang^=zh] .aside
 a{color:inherit;text-underline-offset:4px}:focus-visible{outline:4px solid var(--mint);outline-offset:3px}
 p{margin:0}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.bar{display:flex;justify-content:space-between;align-items:center;padding:0 var(--gap);font-weight:700}
+/* The tall title's glyphs can extend above its line box and intercept taps. */
+.bar{position:relative;z-index:1;display:flex;justify-content:space-between;align-items:center;padding:0 var(--gap);font-weight:700}
 .bar a{padding:9px 0;text-decoration:none}.bar button{font:inherit;color:inherit;background:none;border:0;padding:9px 4px;min-width:44px;cursor:pointer;text-decoration:underline;text-underline-offset:4px}
 .mode{background:var(--navy);color:var(--cream);padding:6px var(--gap);font-size:16px}
 main{padding-bottom:30px}
