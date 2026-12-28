@@ -1,10 +1,11 @@
 import './offline.js';
-import {dateKey, dayLabel, best, beats, format, stamps, daily, shiftChallenge, shiftUrl} from './records.js';
+import {dateKey, dayLabel, best, beats, format, stamps, daily, shiftChallenge, shiftUrl, recentDays, replayDay, toDate} from './records.js';
 import {saveShift, shareLink} from './cards.js';
 import {bindSound} from './sound.js';
 
 const $ = id => document.getElementById(id);
 const book = $('book');
+const weekPicker = $('week-picker');
 const covers = document.querySelectorAll('[data-game]');
 const classics = document.querySelectorAll('[data-classic]');
 const strap = $('strap').textContent;
@@ -26,9 +27,52 @@ function entry(list, link, score, target) {
   list.append(row);
 }
 
+// Reuse the buttons on refresh so playing on another tab never steals keyboard focus.
+function week(selected) {
+  const row = $('week');
+  const dates = recentDays();
+  dates.forEach((date, i) => {
+    let button = row.children[i];
+    if (!button) {
+      button = document.createElement('button');
+      const weekday = document.createElement('span');
+      const numeral = document.createElement('b');
+      const detail = document.createElement('span');
+      detail.className = 'sr';
+      const marks = document.createElement('span');
+      marks.className = 'dots';
+      daily.forEach(() => marks.append(document.createElement('i')));
+      button.append(weekday, numeral, detail, marks);
+      button.addEventListener('click', () => {
+        const chosen = button.dataset.date;
+        history.replaceState(history.state, '', chosen === dateKey() ? '#scores' : '#day=' + chosen);
+        refresh();
+      });
+      row.append(button);
+    }
+    const current = i === dates.length - 1;
+    const scores = stamps(date);
+    button.dataset.date = date;
+    button.setAttribute('aria-pressed', String(date === selected));
+    const parsed = toDate(date);
+    button.firstChild.textContent = current ? 'Today' : parsed.toLocaleDateString('en-US', {timeZone:'UTC',weekday:'short'});
+    button.children[1].textContent = Number(date.slice(-2));
+    button.children[2].textContent = ' ' + parsed.toLocaleDateString('en-US', {timeZone:'UTC',month:'long'}) +
+      ', ' + scores.length + ' of 3 complete';
+    daily.forEach((game, j) => button.lastChild.children[j].classList.toggle('earned', scores.includes(game)));
+  });
+}
+
 function refresh() {
   const match = shiftChallenge(location.hash);
-  day = match?.day || dateKey();
+  const archive = replayDay(location.hash);
+  const selected = match?.day || archive || dateKey();
+  if (day !== selected) $('note').replaceChildren();
+  day = selected;
+  if (weekPicker) {
+    weekPicker.hidden = !!match;
+    if (!match && book.open) week(day);
+  }
   const count = stamps(day).length;
   const label = match ? 'Challenge' : 'Daily shift';
   const date = dayLabel(day);
@@ -44,7 +88,7 @@ function refresh() {
   let won = 0, tied = 0;
   for (const cover of covers) {
     const game = cover.dataset.game;
-    cover.hash = match ? location.hash : '';
+    cover.hash = match || archive ? location.hash : '';
     const tag = cover.querySelector('.eyebrow');
     tag.dataset.type ??= tag.textContent;
     const score = best(game, day);
@@ -73,15 +117,16 @@ function refresh() {
 }
 
 function show() {
-  refresh();
   $('note').replaceChildren();
   if (!book.open) book.showModal();
+  refresh();
   book.scrollTop = 0;
 }
 
 function route() {
-  refresh();
-  if (location.hash === '#scores' || (shiftChallenge(location.hash) && stamps(day).length === 3)) show();
+  const match = shiftChallenge(location.hash);
+  if (location.hash === '#scores' || replayDay(location.hash) || (match && stamps(match.day).length === 3)) show();
+  else refresh();
 }
 
 for (const button of [$('ticket'), $('scores')]) button.addEventListener('click', show);
@@ -98,7 +143,10 @@ $('save').onclick = () => {
 book.querySelector('.dismiss').addEventListener('click', () => book.close());
 book.addEventListener('click', event => { if (event.target === book) book.close(); });
 book.addEventListener('close', () => {
-  if (location.hash === '#scores') history.replaceState(null, '', location.pathname + location.search);
+  if (location.hash === '#scores' || replayDay(location.hash)) {
+    history.replaceState(history.state, '', location.pathname + location.search);
+    refresh();
+  }
 });
 addEventListener('hashchange', route);
 addEventListener('pageshow', route);

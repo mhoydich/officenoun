@@ -189,7 +189,11 @@
     <button class="dismiss circle" aria-label="Close scores"><svg class="icon" aria-hidden="true"><use href="/arcade/icons.svg#close"/></svg></button>
     <span class="eyebrow">Office Arcade</span>
     <h2 id="book-title">My scores</h2>
-    <h3 id="summary"></h3>
+    <div id="week-picker" hidden>
+      <p id="week-title">Pick a day to play or replay.</p>
+      <div id="week" role="group" aria-labelledby="week-title"></div>
+    </div>
+    <h3 id="summary" aria-live="polite" aria-atomic="true"></h3>
     <div class="book-list" id="today"></div>
     <p id="verdict" class="fine"></p>
     <div id="reward" hidden>

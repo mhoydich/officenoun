@@ -4,7 +4,7 @@ import {readFileSync, existsSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import {runInNewContext} from 'node:vm';
 import {
-  daily, games, dateKey, challenge, challengeUrl, shiftChallenge, format
+  daily, games, dateKey, challenge, challengeUrl, shiftChallenge, format, recentDays, replayDay
 } from '../public/arcade/records.js';
 
 const day = '20240229';
@@ -59,6 +59,46 @@ test('Challenge links carry just the date and target, and invalid links fall bac
   for (const value of [shift + '-0', shift + 'x', '#shift=20240229-5850-4',
     '#shift=20240229-5850-1-15', '#shift=20240229-1-4-15', '#shift=20250229-5850-4-15']) {
     assert.equal(shiftChallenge(value), null);
+  }
+});
+
+test('The replay picker shows seven real UTC dates, preserving valid old links but never future games', () => {
+  assert.deepEqual(recentDays('20240302'), ['20240225','20240226','20240227','20240228','20240229','20240301','20240302']);
+  assert.deepEqual(recentDays('20250101'), ['20241226','20241227','20241228','20241229','20241230','20241231','20250101']);
+  assert.equal(replayDay('#day=20240229'), day);
+  assert.equal(replayDay('#day=' + dateKey()), dateKey());
+  for (const hash of ['#day=20250229', '#day=20240231', '#day=20991231', '#day=2024-02-29',
+    '#day=20240229-1', '#day=20240229&admin', '#shift=20240229-5850-4-15', '#scores', '']) {
+    assert.equal(replayDay(hash), null);
+  }
+});
+
+test('Resuming last week keeps the current round, migrates prior single saves and bounds the history', async t => {
+  const {read, write, readRound, saveRound} = await storage(t);
+  const dates = recentDays();
+  const today = dates.at(-1), previous = dates.at(-2);
+  for (const key of ['garden-progress','putt-progress','flight-path']) {
+    const old = {day:today, value:77};
+    write(key, old);
+    assert.deepEqual(readRound(key, today), old);
+    for (const date of dates.slice(0,-1)) assert.equal(saveRound(key, date, {day:date, value:22}), true);
+    assert.deepEqual(readRound(key, today), old);
+    assert.equal(readRound(key, previous).value, 22);
+    assert.equal(Object.keys(read(key)).length, 7);
+    assert.equal(saveRound(key, '20000101', {day:'20000101'}), false);
+    assert.equal(readRound(key, '20000101'), null);
+    assert.equal(saveRound(key, today, {day:previous}), false);
+    assert.deepEqual(readRound(key, today), old);
+    saveRound(key, previous, null);
+    assert.equal(readRound(key, previous), null);
+    assert.deepEqual(readRound(key, today), old);
+    write(key, {[today]:old,[previous]:old,20000101:{day:'20000101'}});
+    assert.equal(readRound(key, previous), null);
+    assert.equal(readRound(key, '20000101'), null);
+    saveRound(key, today, old);
+    assert.deepEqual(read(key), {[today]:old});
+    saveRound(key, today, null);
+    assert.equal(read(key), null);
   }
 });
 
@@ -165,7 +205,11 @@ test('Offline play caches only local static assets, keeps other apps intact and 
   let mode = 'offline', active = '';
   const cache = {
     addAll(files) {
-      for (const file of files) {
+      for (const request of files) {
+        assert.equal(request.cache, 'reload');
+        const url = new URL(request.url);
+        assert.equal(url.origin, origin);
+        const file = url.pathname;
         const local = file.slice(1) + (file.endsWith('/') ? 'index.html' : '');
         assert.ok(existsSync(path(local)), file);
         saved.set(file, 'cached ' + file);
@@ -181,7 +225,7 @@ test('Offline play caches only local static assets, keeps other apps intact and 
       keys:() => [active, 'office-noun-arcade-old', 'office-useful-v3', 'unrelated-cache'],
       delete:key => deleted.push(key)
     },
-    URL,
+    URL, Request,
     fetch:async () => {
       if (mode === 'offline') throw new Error('offline');
       return {status:mode, redirected:false, type:'basic', clone:() => 'new copy'};

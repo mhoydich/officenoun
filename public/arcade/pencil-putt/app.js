@@ -1,5 +1,5 @@
 import {setup, $, el, sheet, button, picker, confirmRestart, ticker, fitCanvas, clamp, calm} from '../game.js';
-import {read, write, dateKey} from '../records.js';
+import {readRound, saveRound} from '../records.js';
 import {tap, chime} from '../sound.js';
 import {holes, dailyCourse} from './course.js';
 import {rest, shoot, step, playable, W, H, STEP} from './model.js';
@@ -19,14 +19,14 @@ let stage = 'ready';
 const loop = ticker(tick, render);
 
 function save() {
-  if (level || day !== dateKey()) return;
-  write(backup, stage === 'finished' ? null : {day, counts:counts.slice(), strokes, x:ball.x, y:ball.y, portal:ball.portal});
+  if (level) return;
+  saveRound(backup, day, stage === 'finished' ? null : {day, counts:counts.slice(), strokes, x:ball.x, y:ball.y, portal:ball.portal});
 }
 
 function start(number = 0, resume = false) {
   level = number;
   counts = [];
-  const saved = resume && !level && read(backup);
+  const saved = resume && !level && readRound(backup, day);
   if (saved?.day === day && Array.isArray(saved.counts) && saved.counts.length < 3 &&
       saved.counts.every(n => Number.isSafeInteger(n) && n > 0 && n < 10000) &&
       Number.isSafeInteger(saved.strokes) && saved.strokes >= 0 && saved.strokes < 10000 &&
@@ -165,7 +165,7 @@ function finishHole() {
   if (stage === 'between') {
     // Reloading between holes should put you on the next tee.
     const next = holes[route[counts.length]].start;
-    if (day === dateKey()) write(backup, {day, counts:counts.slice(), strokes:0, x:next[0], y:next[1], portal:-1});
+    saveRound(backup, day, {day, counts:counts.slice(), strokes:0, x:next[0], y:next[1], portal:-1});
   } else save();
   $('notice').textContent = strokes === 1 ? 'Hole in one' : strokes === course.par ? 'Par' :
     strokes === course.par - 1 ? 'Birdie' : 'In the cup';
@@ -294,7 +294,7 @@ addEventListener('keydown', event => {
 
 $('choose').onclick = () => {
   cancelDrag();
-  picker({game, day, total:holes.length, noun:'hole', title:'Choose a hole', current:level,
+  picker({game, day, rival:ui.rival, total:holes.length, noun:'hole', title:'Choose a hole', current:level,
     levels:n => holes[n-1].name + ', par ' + holes[n-1].par,
     choose:n => {
       if (n !== level || stage === 'finished') start(n, true);
