@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { statSync } from "node:fs";
 import { onRequestGet as feature } from "../functions/live/clips/five-doors-full.mp4.js";
 import { onRequestGet as short } from "../functions/live/clips/five-doors.mp4.js";
 
@@ -20,6 +21,7 @@ async function serve(range, { handler = feature, validator, asset = plain } = {}
     env: { ASSETS: { fetch(req) {
       assert.equal(req.url, request.url);
       assert.equal(req.headers.has("range") || req.headers.has("if-range"), false);
+      assert.equal(req.headers.get("accept-encoding"), "identity");
       fetches++;
       return asset();
     } } },
@@ -64,6 +66,16 @@ test("the two MP4s serve exact single ranges across stream chunks and stop readi
     }
   }
   assert.ok(stopped >= 4);
+});
+
+test("when Pages omits Content-Length, each route knows the actual size without reading the entire movie", async () => {
+  for (const [name, handler] of [["five-doors-full", feature], ["five-doors", short]]) {
+    const size = statSync(new URL("../public/live/clips/" + name + ".mp4", import.meta.url)).size;
+    const asset = () => new Response("unused", { headers: { "content-type": "video/mp4" } });
+    const { response } = await serve("bytes=999999999-", { handler, asset });
+    assert.equal(response.status, 416);
+    assert.equal(response.headers.get("content-range"), "bytes */" + size);
+  }
 });
 
 test("out-of-bounds ranges report the size and malformed or multiple ranges fall back to the asset", async () => {

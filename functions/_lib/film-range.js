@@ -1,15 +1,18 @@
 // Pages serves a static MP4 in full even when a player asks for a byte range.
 // Only the two Five Doors routes use this handler. Keep normal asset requests
 // and conditional responses intact, and never buffer the film in the Worker.
-export async function serveFilm({ request, env, next, waitUntil }) {
+export async function serveFilm({ request, env, next, waitUntil }, fileBytes) {
   const match = /^bytes=(\d*)-(\d*)$/i.exec(request.headers.get("range") || "");
   if (!match || (!match[1] && !match[2])) return next();
 
   const headers = new Headers(request.headers);
   headers.delete("range");
   headers.delete("if-range");
+  headers.set("accept-encoding", "identity");
   const asset = await env.ASSETS.fetch(new Request(request, { headers }));
-  const size = Number(asset.headers.get("content-length"));
+  // Pages can omit Content-Length inside ASSETS even when the public GET
+  // has one. Each route supplies the byte count checked against its MP4 in CI.
+  const size = Number(asset.headers.get("content-length") ?? fileBytes);
   if (asset.status !== 200 || !asset.body || !Number.isSafeInteger(size) || size <= 0
       || asset.headers.get("content-type")?.split(";")[0] !== "video/mp4"
       || asset.headers.has("content-encoding")) return asset;
