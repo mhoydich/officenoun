@@ -24,7 +24,7 @@ const nextDate = (date) => new Date(Date.parse(date + "T12:00:00Z") + DAY * 1000
 
 /* one date's lines, in order, starting at 00:00. A line naming a reel that does not exist is ignored. */
 function lines(date, schedule, reels) {
-  const order = (a, b) => a.at.localeCompare(b.at), good = schedule.filter((s) => reels[s.reel]);
+  const order = (a, b) => a.at.localeCompare(b.at), good = schedule.filter((s) => reels[s.reel] && (!s.from || s.from <= date));
   const usual = good.filter((s) => !s.on).sort(order), special = good.filter((s) => s.on === date).sort(order);
   if (!usual.length) usual.push({ at: "00:00", reel: Math.max(...Object.keys(reels).map(Number)) });
   const day = special.length ? [...usual.filter((s) => s.at < special[0].at), ...special] : usual;

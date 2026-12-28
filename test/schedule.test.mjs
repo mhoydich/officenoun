@@ -39,8 +39,50 @@ test("every reel's facts match its files, and all are cut alike", async () => {
 });
 
 test("the schedule as written is good", () => {
-  for (const s of schedule) { assert.match(s.at, /^([01]\d|2[0-3]):[0-5]\d$/); assert.ok(reels[s.reel], "no reel " + s.reel); if (s.on) assert.match(s.on, /^\d{4}-\d\d-\d\d$/); }
-  assert.ok(schedule.some((s) => s.at === "00:00" && !s.on));
+  for (const s of schedule) {
+    assert.match(s.at, /^([01]\d|2[0-3]):[0-5]\d$/);
+    assert.ok(reels[s.reel], "no reel " + s.reel);
+    assert.ok(!(s.from && s.on), "choose one start date or one special date");
+    if (s.on || s.from) assert.match(s.on || s.from, /^\d{4}-\d\d-\d\d$/);
+  }
+  assert.ok(schedule.some((s) => s.at === "00:00" && !s.on && !s.from));
+});
+
+test("a recurring slot leaves earlier days alone and yields to a special for just one day", () => {
+  const list = [
+    { at: "00:00", reel: 9 }, { at: "06:00", reel: 124, from: "2026-12-31" },
+    { at: "20:00", reel: 9, from: "2026-12-31" }, { at: "13:00", reel: 5, on: "2027-01-01" },
+  ];
+  assert.equal(on("2026-12-30", "12:00", list), 9);
+  assert.equal(on("2026-12-31", "06:00", list), 124);
+  assert.equal(on("2027-01-01", "12:54", list), 124);
+  assert.equal(on("2027-01-01", "20:00", list), 5);
+  assert.equal(on("2027-01-02", "00:00", list), 9);
+  assert.equal(on("2027-01-02", "06:00", list), 124);
+});
+
+test("the daily guide keeps daytime shows and art in separate hours through New Year and both Pacific clock changes", () => {
+  const regular = schedule.filter((s) => !s.on);
+  for (const date of ["2026-12-31", "2027-01-01", "2027-01-02", "2027-03-14", "2027-11-07"]) {
+    const g = guide(when(date, "00:00"), regular, reels);
+    assert.equal(g.length, 142, date);
+    assert.equal(g[0].title, reels[9].title);
+    const start = when(date, "06:00");
+    for (let i = 0; i < 140; i++) {
+      assert.equal(Date.parse(g[i + 1].at) / 1000, start + i * 360);
+      assert.equal(g[i + 1].title, reels[124 + i % 2].title);
+    }
+    assert.equal(Date.parse(g.at(-1).at) / 1000, when(date, "20:00"));
+    assert.equal(g.at(-1).title, reels[9].title);
+  }
+});
+
+test("the picture, sound and counters continue across the first recurring day", async () => {
+  const date = "2026-12-31", regular = schedule.filter((s) => !s.on);
+  for (const [time, v] of [["05:54", 9], ["06:00", 124], ["06:06", 125], ["19:54", 125], ["20:00", 9]]) {
+    assert.equal(on(date, time, regular), v, time);
+    await seamless(trip(date, time) * 60, regular);
+  }
 });
 
 test("one reel all day counts exactly as trips x one reel", () => {
