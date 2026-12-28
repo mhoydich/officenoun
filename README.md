@@ -11,6 +11,8 @@ This branch is one small station and nothing else. It isn't the website (`main`)
 - what's on this second, who made it, and links: https://walls-tv.officenoun.pages.dev/now
 - what's on over the next day, and who's in it: https://walls-tv.officenoun.pages.dev/guide.json
 
+- the owl tidies up, 37 seconds, made on December 27, 2026: https://walls-tv.officenoun.pages.dev/tidy.mp4 (`renderer/tidy/`)
+
 `lib/show.js` is the running order. Names, X names and links are the ones checked on December 27, 2026
 (`data/art-notes.json` on main). The lines are `data/art-lines.json` on the `art-lines` branch.
 
