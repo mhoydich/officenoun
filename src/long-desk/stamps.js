@@ -1,6 +1,6 @@
 /* The stamps layer. Anybody can stamp the wall, and everybody who's in sees it land in the same place.
    It goes behind today's Noun, because a Noun never gets covered.
-   The stamps are the office's own, carved for /stamps/. The build copies them out of that page, so new ones turn up here too. CC0. */
+   The stamps are the office's own, carved for /stamps/. Both share the original set in carvings.js. CC0. */
 const CARVED = /*{stamps}*/[];
 const TRAY = ["APPROVED", "Daisy", "Frog", "Heart", "OUT TO LUNCH", "Cat", "THANK YOU", "Butterfly", "Snail", "Star", "OFFICE NOUN post", "Mushroom"]
   .map((name) => CARVED.findIndex((s) => s.n === name)).filter((k) => k >= 0);
