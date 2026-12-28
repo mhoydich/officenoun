@@ -195,6 +195,93 @@ test("presence: connects on officenoun.xyz, identifies, waves with rate limit, h
   assert.equal(w.jobs.length, 0);
 });
 
+test("presence: opening another page doesn't make you another person", async () => {
+  const P = await loadPresence();
+  const visit = (sock) => new URL(sock.url).searchParams.get("sid");
+  const tab = fakeWindow("officenoun.xyz", "", "/");
+  P.connect({ nounId: 14 }, tab);
+  P.connect({ nounId: 14 }, tab);
+  assert.match(visit(tab.socks[0]), /^[0-9a-z]{16}$/);
+  assert.equal(visit(tab.socks[1]), visit(tab.socks[0]), "the next page in the same tab is the same visit");
+
+  const other = fakeWindow("officenoun.xyz", "", "/");
+  P.connect({ nounId: 14 }, other);
+  assert.notEqual(visit(other.socks[0]), visit(tab.socks[0]), "another tab is another visit");
+
+  for (const junk of ["", "short", "<script>alert(1)</script>", "ABCDEFGHIJKLMNOP", "a".repeat(17)]) {
+    const w = fakeWindow("officenoun.xyz");
+    w.sessionStorage.getItem = (k) => (k === "on:presence:visit" ? junk : null);
+    P.connect({ nounId: 14 }, w);
+    assert.match(visit(w.socks[0]), /^[0-9a-z]{16}$/);
+    assert.notEqual(visit(w.socks[0]), junk);
+  }
+
+  const blocked = fakeWindow("officenoun.xyz");
+  Object.defineProperty(blocked, "sessionStorage", { get() { throw Error("storage is off"); } });
+  P.connect({ nounId: 14 }, blocked);
+  assert.match(visit(blocked.socks[0]), /^[0-9a-z]{16}$/);
+});
+
+test("presence: says goodbye when the page closes, and comes back with the Back button", async () => {
+  const P = await loadPresence();
+  const w = fakeWindow("officenoun.xyz");
+  const ears = {};
+  w.addEventListener = (ev, fn) => { ears[ev] = fn; };
+  w.removeEventListener = (ev, fn) => { if (ears[ev] === fn) delete ears[ev]; };
+  const pending = P.connect({ nounId: 14 }, w);
+  w.socks[0].onopen();
+  const api = await pending;
+
+  ears.pagehide({ persisted: true });
+  assert.equal(w.socks[0].closed, true);
+  assert.equal(w.jobs.length, 0, "nothing's left running, so it can't dial again by itself");
+  assert.equal(api.wave(3), false);
+
+  // an ordinary first showing isn't a return
+  ears.pageshow({ persisted: false });
+  assert.equal(w.socks.length, 1);
+  ears.pageshow({ persisted: true });
+  assert.equal(w.socks.length, 2);
+  assert.equal(w.socks[1].url, w.socks[0].url, "the same visit as before");
+  w.visHandler();
+  assert.equal(w.socks.length, 2, "being shown and being looked at only dials once");
+  w.socks[1].onopen();
+  assert.equal(w.socks[1].sent[0].nounId, 14);
+
+  api.close();
+  assert.equal(w.jobs.length, 0);
+  assert.deepEqual(Object.keys(ears), []);
+});
+
+test("presence: a page cached during its first dial has a fresh timeout on return", async () => {
+  const P = await loadPresence();
+  for (const connectOnReturn of [true, false]) {
+    const w = fakeWindow("officenoun.xyz");
+    const ears = {};
+    w.addEventListener = (ev, fn) => { ears[ev] = fn; };
+    const pending = P.connect({ nounId: 14 }, w);
+    w.document.hidden = true;
+    ears.pagehide({ persisted: true });
+    assert.equal(w.jobs.length, 0, "no timeout runs while cached");
+    await w.run(10000);
+    ears.pageshow({ persisted: true });
+    assert.equal(w.socks.length, 1, "wait for the tab to be visible");
+    w.document.hidden = false;
+    w.visHandler();
+    assert.equal(w.socks.length, 2);
+    if (connectOnReturn) {
+      w.socks[1].onopen();
+      const api = await pending;
+      assert.equal(api.getNounId(), 14);
+      api.close();
+    } else {
+      await w.run(8100);
+      assert.equal(await pending, null, "the new attempt is still bounded");
+    }
+    assert.equal(w.jobs.length, 0);
+  }
+});
+
 test("presence: refuses non-allowlisted hosts and fails quietly when unreachable", async () => {
   const P = await loadPresence();
   for (const [host, search, expected] of [

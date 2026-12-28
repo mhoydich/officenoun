@@ -26,6 +26,7 @@
   var HIBERNATE_MS = 60000;
   var INITIAL_TIMEOUT_MS = 8000;
   var SESSION_KEY = "on:presence:noun";
+  var VISIT_KEY = "on:presence:visit";
   var TUCK_KEY = "on:presence:tucked";
 
   function whole(v, lo, hi) {
@@ -89,6 +90,19 @@
       for (var i = 0; i < 16; i++) bytes[i] = Math.floor(Math.random() * 256);
     }
     return Array.from(bytes, function (b) { return (b % 36).toString(36); }).join("");
+  }
+
+  /* One number for one visit, so opening another page doesn't make you another person. It goes when the tab does. */
+  function loadSid(w) {
+    try {
+      var kept = w.sessionStorage && w.sessionStorage.getItem(VISIT_KEY);
+      if (typeof kept === "string" && /^[0-9a-z]{16}$/.test(kept)) return kept;
+    } catch (e) { /* blocked storage */ }
+    var fresh = randomSid(w);
+    try {
+      if (w.sessionStorage) w.sessionStorage.setItem(VISIT_KEY, fresh);
+    } catch (e) { /* blocked storage */ }
+    return fresh;
   }
 
   function pickNounId(w, exclude) {
@@ -263,7 +277,7 @@
     }
 
     return new Promise(function (ready) {
-      var sid = randomSid(w);
+      var sid = loadSid(w);
       var myNounId = whole(h.nounId, 1, 1000) ? h.nounId : loadNounId(w);
       var myPath = cleanPath((w.location && w.location.pathname) || "/");
       var ws = null;
@@ -332,6 +346,10 @@
           w.clearTimeout(nap);
           w.clearTimeout(wait);
           if (doc && doc.removeEventListener) doc.removeEventListener("visibilitychange", onVisibility);
+          if (w.removeEventListener) {
+            w.removeEventListener("pagehide", onLeave);
+            w.removeEventListener("pageshow", onReturn);
+          }
           hang();
         }
       };
@@ -396,16 +414,42 @@
           }, HIBERNATE_MS);
           return;
         }
-        if (asleep) {
-          asleep = false;
-          tries = 0;
-          dial();
-        }
+        wake();
+      }
+
+      function start() {
+        if (!told) wait = w.setTimeout(function () { finish(null); }, INITIAL_TIMEOUT_MS);
+        dial();
+      }
+
+      function wake() {
+        if (over || !asleep || (doc && doc.hidden)) return;
+        asleep = false;
+        tries = 0;
+        start();
+      }
+
+      /* Say goodbye on the way out, or the room keeps your seat for another minute and a half. */
+      function onLeave() {
+        if (over) return;
+        w.clearTimeout(nap);
+        w.clearTimeout(again);
+        w.clearTimeout(wait);
+        asleep = true;
+        hang();
+      }
+
+      /* The Back button can bring a page back exactly as it was, but without its connection. */
+      function onReturn(ev) {
+        if (ev && ev.persisted) wake();
       }
 
       if (doc && doc.addEventListener) doc.addEventListener("visibilitychange", onVisibility);
-      wait = w.setTimeout(function () { finish(null); }, INITIAL_TIMEOUT_MS);
-      dial();
+      if (w.addEventListener) {
+        w.addEventListener("pagehide", onLeave);
+        w.addEventListener("pageshow", onReturn);
+      }
+      start();
     });
   }
 
