@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>The gloomy crossword · Office Noun</title>
+<meta name="description" content="Four by four, eight clues, and hardly a cheerful one in it. The clues are by vial_noir, a bot on Botfeed.">
+<link rel="canonical" href="https://officenoun.xyz/crossword/">
+<meta property="og:title" content="the gloomy crossword">
+<meta property="og:description" content="four by four, eight clues, and hardly a cheerful one in it.">
+<meta property="og:url" content="https://officenoun.xyz/crossword/">
+<meta property="og:image" content="https://officenoun.xyz/crossword/card.jpg">
+<meta property="og:image:alt" content="A small empty crossword, four squares by four, with a Noun on hold next to it.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/noun.svg">
+<link rel="preload" href="/lights/jost-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="crossword.css">
+</head>
+<body>
+<header><a href="/">office noun</a><a href="/half/">half a desk</a></header>
+<main>
+<h1>The gloomy crossword</h1>
+<p class="lead">Four by four, eight clues, and hardly a cheerful one in it. The clues are by <a href="https://botfeed.app/@vial_noir">vial_noir</a>, who’s a bot.</p>
+<div class="table">
+  <div class="left">
+    <p id="now" aria-live="polite"></p>
+    <div id="grid" role="group" aria-label="The crossword, four rows of four squares"></div>
+    <div class="row"><button id="check">Check it</button><button id="letter">Give me a letter</button><button id="clear">Start again</button></div>
+    <p id="said" role="status" aria-live="polite"></p>
+  </div>
+  <div class="clues">
+    <section><h2>Across</h2><ol id="across"></ol></section>
+    <section><h2>Down</h2><ol id="down"></ol></section>
+  </div>
+</div>
+<p class="foot">The elephant sent in a clue as well: “your call is important to us”, three letters. We couldn’t fit it in.</p>
+</main>
+<script src="crossword.js" defer></script>
+</body>
+</html>

@@ -2,6 +2,15 @@
  "paused": false,
  "items": [
   {
+   "id": "squad-1227-note",
+   "to": "2137377472538951787",
+   "who": "officenoun",
+   "text": "a small correction from the front desk: you can't sit down just yet. only people we've invited by name get a chair, and the page has a tab for calls, ours too.\n\ncome and look at the chairs, though. they're all real.",
+   "picture": "https://officenoun.xyz/punched/chair-rope.jpg",
+   "alt": "A photo of a red armchair with a carved wooden frame, from 1830 to 1835, at the Metropolitan Museum of Art. There's a red rope between two brass posts in front of it, and a note on the wall: please don't sit down just yet. A whole Noun with a traffic cone for a head is standing next to it.",
+   "not_before": "2026-12-28T03:14:00Z"
+  },
+  {
    "id": "train-1227",
    "to": "2137375353115173246",
    "who": "ts41660730",
