@@ -18,7 +18,9 @@ const card = `<title>${title}</title>
 
 export async function buildFloorWatch(dist) {
   const live = join(dist, "live");
-  const html = await readFile(join(live, "index.html"), "utf8");
+  // The rendered Office page can already carry its own canonical URL.
+  // Always start from the shared source, including on a repeated build.
+  const html = await readFile(new URL("../../public/live/index.html", import.meta.url), "utf8");
   const parts = html.split("<!-- watch card -->");
   if (parts.length !== 3) throw new Error("Missing watch page card boundaries");
   // Make the initial HTML agree with the feed even before the player starts.

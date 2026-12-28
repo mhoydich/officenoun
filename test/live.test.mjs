@@ -5,6 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { buildDiscovery } from "../scripts/discovery.mjs";
 import { buildFloorWatch } from "../scripts/streams/watch.mjs";
+import { evaluateFloorWatch } from "../scripts/streams/check.mjs";
 const read = (p) => readFile(new URL("../public/" + p, import.meta.url), "utf8");
 
 test("watch-page editorial disclosures, channel address and safe DOM contract", async () => {
@@ -53,4 +54,9 @@ test("the Floor has a shareable static card, one canonical watch page and the sa
   const png = await readFile(new URL("../public/live/floor-card.png", import.meta.url));
   assert.equal(png.toString("ascii", 1, 4), "PNG");
   assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [1200, 630]);
+  // Regenerating the Floor after the root was enriched must keep the Floor URL.
+  await buildFloorWatch(dir);
+  await buildDiscovery(dir, root);
+  const bytes = await readFile(join(dir, "live/floor/index.html"));
+  assert.equal(evaluateFloorWatch({ status: 200, bytes }, { status: 200, bytes: png }).status, "ok");
 });
