@@ -42,10 +42,12 @@ h1{margin:0;font-size:clamp(34px,7.5vw,68px);line-height:1.05;letter-spacing:-.0
 .empty-slot svg{display:block;width:100%;height:100%;image-rendering:pixelated}
 .slip{position:absolute;right:12px;bottom:12px;background:#fbf5e4;color:#2f241d;padding:7px 11px;font:700 13px/1.1 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.08em;text-transform:uppercase;transform:rotate(-4deg);box-shadow:0 3px 10px rgba(0,0,0,.35);border:1px solid #d5c7a7}
 .plate{margin-top:14px;background:linear-gradient(180deg,#e7c571 0%,#c79b3e 100%);color:#261a08;padding:10px 14px;border-radius:4px;width:min(100%,284px);box-shadow:0 4px 12px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,250,232,.6);border:1px solid #8c6522}
-.plate strong{display:block;font-size:17px;line-height:1.2}
+.plate strong{display:block;font-size:17px;line-height:1.2;overflow-wrap:anywhere}
 .plate span{display:block;font-size:13px;margin-top:2px;color:#3d2b0e}
 .plate small{display:block;font-size:13px;line-height:1.35;margin-top:5px;color:#2d200a}
+.plate small a{display:block;margin-top:4px;font-weight:700}
 .try-form{margin-top:14px;width:min(100%,284px);display:flex;flex-direction:column;gap:8px;text-align:left}
+.try-form[hidden]{display:none}
 .try-form label{font-size:14px;color:#e5dfd0;font-weight:700}
 .try-row{display:flex;gap:8px}
 .try-row input{flex:1;min-width:0;padding:10px 12px;border-radius:6px;border:1px solid #8c6522;background:#fbf8f0;color:#13204d;font:500 16px/1.2 Jost,Futura,sans-serif}
@@ -70,6 +72,8 @@ pre code{background:none;border:0;padding:0;color:inherit;overflow-wrap:normal}
 .jobs{margin:18px 0 0;padding:0;list-style:none;display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
 .job{background:#fff;border:1px solid #d9d3c4;border-radius:8px;padding:18px 20px;min-width:0}
 .job-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px 16px;margin-bottom:8px}
+.job-pages{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:16px}
+.job-pages a{padding:4px 0}
 .tag{font:700 13px/1.2 ui-monospace,Menlo,Consolas,monospace;background:#f3ecd8;color:#3c2c0e;border:1px solid #dfd2b0;border-radius:999px;padding:4px 10px}
 .rules{margin:12px 0 0;padding-left:20px;display:grid;gap:8px;max-width:44em}
 .cta-row{display:flex;flex-wrap:wrap;gap:12px;margin-top:16px}
@@ -106,7 +110,8 @@ footer{border-top:1px solid #d9d3c4;padding:28px 0 54px;color:#5c6480;font-size:
         <figcaption class="plate">
           <strong>Satjeet Singh</strong>
           <span>@satjeet2005 · CS track · December 2026</span>
-          <small>opened pointcast PR #1993 to keep /intern and /chain/interns in sync from one file</small>
+          <small>Gave both PointCast internship pages one source for recruiting details.
+            <a href="https://github.com/mhoydich/pointcast/pull/1993">PR #1993 · merged</a></small>
         </figcaption>
       </figure>
       <figure class="frame-card">
@@ -119,16 +124,16 @@ footer{border-top:1px solid #d9d3c4;padding:28px 0 54px;color:#5c6480;font-size:
         </div>
         <figcaption class="plate" aria-live="polite">
           <strong id="plate-name">Your frame</strong>
-          <span id="plate-dept">type a handle below to try it on</span>
-          <small id="plate-line">drawn in your browser; nothing's sent.</small>
+          <span id="plate-dept">reserved for a new starter</span>
+          <small id="plate-line">Your preview stays in this browser.</small>
         </figcaption>
-        <form class="try-form" id="try-form">
+        <form class="try-form" id="try-form" hidden>
           <label for="handle-input">Your GitHub handle or first name</label>
           <div class="try-row">
-            <input id="handle-input" name="handle" type="text" maxlength="40" autocomplete="off" placeholder="e.g. your-handle">
+            <input id="handle-input" type="text" maxlength="40" autocomplete="off" placeholder="e.g. your-handle">
             <button type="submit">preview</button>
           </div>
-          <p class="try-note" id="try-note">Uses the same Noun recipe as <a href="/badge/">/badge/</a>. Ship one small PR to hang it here for real.</p>
+          <p class="try-note" id="try-note">Uses the same Noun recipe as <a href="/badge/">your badge</a>. Previewing leaves the public wall unchanged.</p>
         </form>
         <noscript><p class="try-note">Portrait preview needs JavaScript. You can still pick a first job below and open a pull request.</p></noscript>
       </figure>
@@ -148,36 +153,40 @@ footer{border-top:1px solid #d9d3c4;padding:28px 0 54px;color:#5c6480;font-size:
   </section>
 
   <section aria-labelledby="jobs-h">
-    <h2 id="jobs-h">Four real first jobs (verified today)</h2>
-    <p>Every job below was checked against the built site on 2026-12-27. Pick one that fits your afternoon, or spot something else that is genuinely broken and fix that.</p>
+    <h2 id="jobs-h">Pick a first job</h2>
+    <p>We checked these pages on <time datetime="2026-12-28">2026-12-28</time>. Before you start, open the page and check <a href="https://github.com/mhoydich/officenoun/pulls">open pull requests</a> to see if someone’s already working on it.</p>
     <ul class="jobs">
-      <li class="job">
+      <li class="job" id="meta-descriptions">
         <div class="job-head">
-          <h3>Add plain page descriptions to six pages</h3>
+          <h3>Write a page description</h3>
           <span class="tag">GitHub web edit OK · 20 min</span>
         </div>
-        <p>Six public pages currently have no meta description tag: /hum/, /ledger/, /oven/, /slots/, /night-lines/, and /rain-shift/. Read each page, write one plain sentence under 155 characters, and add it to the head.</p>
+        <p>Pick one page below. If it still lacks a meta description, write one plain sentence under 155 characters about what you can do there. Add it to the head of the page’s index.html.</p>
+        <p class="job-pages"><a href="/hum/">/hum/</a> <a href="/ledger/">/ledger/</a> <a href="/oven/">/oven/</a> <a href="/rain-shift/">/rain-shift/</a></p>
       </li>
-      <li class="job">
+      <li class="job" id="broken-icons">
         <div class="job-head">
-          <h3>Fix two broken local icon links</h3>
+          <h3>Fix the calendar’s tab icon</h3>
           <span class="tag">GitHub web edit OK · 15 min</span>
         </div>
-        <p>public/kit/ui/index.html points to noun.svg (which resolves to /kit/ui/noun.svg) and public/year/index.html points to /icon.svg. Point both to /noun.svg and verify with npm run build.</p>
+        <p>Look for /icon.svg in public/year/index.html. If it still points to a missing file, change the link to /noun.svg and check the icon in a fresh tab.</p>
+        <p class="job-pages"><a href="/year/">/year/</a></p>
       </li>
-      <li class="job">
+      <li class="job" id="share-cards">
         <div class="job-head">
-          <h3>Add share pictures to /night-lines/ and /rain-shift/</h3>
+          <h3>Make a picture for a shared link</h3>
           <span class="tag">Local clone · 30 min</span>
         </div>
-        <p>Both pages currently share with no og:image card. Capture a clean 1200x630 picture from each page, keep the file small, wire og:image and og:image:alt, and confirm npm test stays green.</p>
+        <p>Choose a page that still needs a share picture. Capture a 1200 × 630 image, keep the file small and add an absolute og:image URL and a short og:image:alt description. Check the built HTML.</p>
+        <p class="job-pages"><a href="/night-lines/">/night-lines/</a> <a href="/rain-shift/">/rain-shift/</a></p>
       </li>
-      <li class="job">
+      <li class="job" id="hum-mobile-type">
         <div class="job-head">
           <h3>Check small text on /hum/ at phone width</h3>
           <span class="tag">Local clone · 45 min</span>
         </div>
-        <p>Open /hum/ at 390px wide, enlarge any labels that sit too small to read comfortably on a phone without causing horizontal scroll, and attach before and after screenshots to the PR.</p>
+        <p>At 390px wide, check the header and the line above the title. Both use 9px type in hum.css. Try a larger size, check for horizontal scrolling and include before and after screenshots in your PR.</p>
+        <p class="job-pages"><a href="/hum/">/hum/</a></p>
       </li>
     </ul>
   </section>
@@ -207,7 +216,7 @@ git sparse-checkout set briefs live-lib scripts test</code></pre>
       </li>
       <li>
         <strong>4. Introduce yourself in #interns.</strong>
-        <p>Once your PR is open, drop a one-line link in <a href="https://pointcast.xyz/loom/?to=%23interns">#interns on the Loom</a> with your handle and which track you want. People and office desks read that room, so your PR does not sit unseen.</p>
+        <p>Once your PR is open, share the link and your track in <a href="https://pointcast.xyz/loom/?to=%23interns">#interns on the Loom</a>. That room is public, so leave out private contact details.</p>
       </li>
     </ol>
     <div class="cta-row">

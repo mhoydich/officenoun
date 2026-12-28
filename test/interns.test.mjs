@@ -33,6 +33,32 @@ test("interns page stays in sync with data/interns.json and bakes whole Nouns wi
   assert.doesNotMatch(prose, /!/);
 });
 
+test("starter jobs link to their pages, a dated check and the contributor’s merged PR", async () => {
+  const data = await json("data/interns.json");
+  const html = await read("public/interns/index.html");
+  assert.ok(html.includes(`<time datetime="${data.updated}">${data.updated}</time>`));
+  assert.doesNotMatch(html, /verified today/i);
+  assert.ok(html.includes(`href="${data.repo}/pulls"`));
+  assert.match(html, /href="https:\/\/github\.com\/mhoydich\/pointcast\/pull\/1993">PR #1993 · merged<\/a>/);
+  assert.equal(new Set(data.starters.map(job => job.id)).size, data.starters.length);
+  for (const job of data.starters) {
+    const card = html.split(`<li class="job" id="${job.id}">`)[1]?.split("</li>")[0];
+    assert.ok(card && job.pages.length, job.id);
+    for (const slug of job.pages) {
+      assert.match(slug, /^[a-z0-9-]+$/);
+      assert.ok(card.includes(`href="/${slug}/"`), `${job.id} links to /${slug}/`);
+      await access(at(`public/${slug}/index.html`));
+    }
+  }
+});
+
+test("the preview cannot submit a handle in a native GET if the script fails to load", async () => {
+  const html = await read("public/interns/index.html");
+  const form = html.match(/<form[^>]+id="try-form"[^>]*>[\s\S]*?<\/form>/)?.[0];
+  assert.match(form, /<form[^>]+\bhidden\b/);
+  assert.doesNotMatch(form, /<input[^>]+\bname\s*=/i);
+});
+
 test("empty-frame preview matches the canonical badge Noun and stays safe", async () => {
   const traits = await json("public/kit/badge-traits.json");
   const [prev, badge, js] = await Promise.all([

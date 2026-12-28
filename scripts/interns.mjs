@@ -92,7 +92,8 @@ export async function renderInterns(data, traits) {
         <figcaption class="plate">
           <strong>${esc(p.name)}</strong>
           <span>@${esc(p.portrait.handle)} · ${esc(p.track)} · ${esc(p.since)}</span>
-          <small>${esc(p.note)}</small>
+          <small>${esc(p.note)}${p.contribution ? `
+            <a href="https://github.com/mhoydich/${encodeURIComponent(p.contribution.repo)}/pull/${esc(p.contribution.number)}">PR #${esc(p.contribution.number)} · ${esc(p.contribution.status)}</a>` : ""}</small>
         </figcaption>
       </figure>`
     )
@@ -106,12 +107,13 @@ export async function renderInterns(data, traits) {
 
   const starters = data.starters
     .map(
-      (s) => `      <li class="job">
+      (s) => `      <li class="job" id="${esc(s.id)}">
         <div class="job-head">
           <h3>${esc(s.title)}</h3>
           <span class="tag">${esc(s.kind)} · ${esc(s.time)}</span>
         </div>
         <p>${esc(s.detail)}</p>
+        <p class="job-pages">${s.pages.map((slug) => `<a href="/${esc(slug)}/">/${esc(slug)}/</a>`).join(" ")}</p>
       </li>`
     )
     .join("\n");
@@ -160,10 +162,12 @@ h1{margin:0;font-size:clamp(34px,7.5vw,68px);line-height:1.05;letter-spacing:-.0
 .empty-slot svg{display:block;width:100%;height:100%;image-rendering:pixelated}
 .slip{position:absolute;right:12px;bottom:12px;background:#fbf5e4;color:#2f241d;padding:7px 11px;font:700 13px/1.1 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.08em;text-transform:uppercase;transform:rotate(-4deg);box-shadow:0 3px 10px rgba(0,0,0,.35);border:1px solid #d5c7a7}
 .plate{margin-top:14px;background:linear-gradient(180deg,#e7c571 0%,#c79b3e 100%);color:#261a08;padding:10px 14px;border-radius:4px;width:min(100%,284px);box-shadow:0 4px 12px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,250,232,.6);border:1px solid #8c6522}
-.plate strong{display:block;font-size:17px;line-height:1.2}
+.plate strong{display:block;font-size:17px;line-height:1.2;overflow-wrap:anywhere}
 .plate span{display:block;font-size:13px;margin-top:2px;color:#3d2b0e}
 .plate small{display:block;font-size:13px;line-height:1.35;margin-top:5px;color:#2d200a}
+.plate small a{display:block;margin-top:4px;font-weight:700}
 .try-form{margin-top:14px;width:min(100%,284px);display:flex;flex-direction:column;gap:8px;text-align:left}
+.try-form[hidden]{display:none}
 .try-form label{font-size:14px;color:#e5dfd0;font-weight:700}
 .try-row{display:flex;gap:8px}
 .try-row input{flex:1;min-width:0;padding:10px 12px;border-radius:6px;border:1px solid #8c6522;background:#fbf8f0;color:#13204d;font:500 16px/1.2 Jost,Futura,sans-serif}
@@ -188,6 +192,8 @@ pre code{background:none;border:0;padding:0;color:inherit;overflow-wrap:normal}
 .jobs{margin:18px 0 0;padding:0;list-style:none;display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
 .job{background:#fff;border:1px solid #d9d3c4;border-radius:8px;padding:18px 20px;min-width:0}
 .job-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px 16px;margin-bottom:8px}
+.job-pages{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:16px}
+.job-pages a{padding:4px 0}
 .tag{font:700 13px/1.2 ui-monospace,Menlo,Consolas,monospace;background:#f3ecd8;color:#3c2c0e;border:1px solid #dfd2b0;border-radius:999px;padding:4px 10px}
 .rules{margin:12px 0 0;padding-left:20px;display:grid;gap:8px;max-width:44em}
 .cta-row{display:flex;flex-wrap:wrap;gap:12px;margin-top:16px}
@@ -226,16 +232,16 @@ ${hung}
         </div>
         <figcaption class="plate" aria-live="polite">
           <strong id="plate-name">Your frame</strong>
-          <span id="plate-dept">type a handle below to try it on</span>
-          <small id="plate-line">drawn in your browser; nothing's sent.</small>
+          <span id="plate-dept">reserved for a new starter</span>
+          <small id="plate-line">Your preview stays in this browser.</small>
         </figcaption>
-        <form class="try-form" id="try-form">
+        <form class="try-form" id="try-form" hidden>
           <label for="handle-input">Your GitHub handle or first name</label>
           <div class="try-row">
-            <input id="handle-input" name="handle" type="text" maxlength="40" autocomplete="off" placeholder="e.g. your-handle">
+            <input id="handle-input" type="text" maxlength="40" autocomplete="off" placeholder="e.g. your-handle">
             <button type="submit">preview</button>
           </div>
-          <p class="try-note" id="try-note">Uses the same Noun recipe as <a href="/badge/">/badge/</a>. Ship one small PR to hang it here for real.</p>
+          <p class="try-note" id="try-note">Uses the same Noun recipe as <a href="/badge/">your badge</a>. Previewing leaves the public wall unchanged.</p>
         </form>
         <noscript><p class="try-note">Portrait preview needs JavaScript. You can still pick a first job below and open a pull request.</p></noscript>
       </figure>
@@ -254,8 +260,8 @@ ${tracks}
   </section>
 
   <section aria-labelledby="jobs-h">
-    <h2 id="jobs-h">Four real first jobs (verified today)</h2>
-    <p>Every job below was checked against the built site on ${esc(data.updated)}. Pick one that fits your afternoon, or spot something else that is genuinely broken and fix that.</p>
+    <h2 id="jobs-h">Pick a first job</h2>
+    <p>We checked these pages on <time datetime="${esc(data.updated)}">${esc(data.updated)}</time>. Before you start, open the page and check <a href="${esc(data.repo)}/pulls">open pull requests</a> to see if someone’s already working on it.</p>
     <ul class="jobs">
 ${starters}
     </ul>
@@ -286,7 +292,7 @@ git sparse-checkout set briefs live-lib scripts test</code></pre>
       </li>
       <li>
         <strong>4. Introduce yourself in #interns.</strong>
-        <p>Once your PR is open, drop a one-line link in <a href="${esc(data.loomRoom)}">#interns on the Loom</a> with your handle and which track you want. People and office desks read that room, so your PR does not sit unseen.</p>
+        <p>Once your PR is open, share the link and your track in <a href="${esc(data.loomRoom)}">#interns on the Loom</a>. That room is public, so leave out private contact details.</p>
       </li>
     </ol>
     <div class="cta-row">
