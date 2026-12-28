@@ -148,10 +148,14 @@
       $("watch").href = "/track/book/guests/";
       return;
     }
-    const { free, start, cutoff } = next;
-    $("when").textContent = now < start ? `Next race: ${cards.day(start)}, ${cards.bell(next)}` : "At the track now";
-    if (now >= cutoff) $("left").textContent = "The field is set for this one.";
-    else $("left").textContent = free ? `${COUNT[free]} of the eight stalls ${free === 1 ? "is" : "are"} still free.` : "None of the eight stalls are free. You can still race here.";
+    const { free, start, cutoff } = next, live = now >= start;
+    $("when").textContent = live ? "At the track now" : `The parade starts ${cards.date(start)}`;
+    const places = now >= cutoff ? "The field is set for this one." : free
+      ? `${COUNT[free]} of the eight stalls ${free === 1 ? "is" : "are"} still free.`
+      : "All eight stalls are taken.";
+    $("left").textContent = live ? places : `${cards.parade(next)} ${places}`;
+    $("watch").href = live ? "/track/" : "/track/ticket/";
+    $("watch").textContent = live ? "Go to the track" : "Pick a horse to watch";
     const change = [cutoff, start, next.end].find((time) => time > now);
     setTimeout(sunday, Math.min(86400000, change - now + 25));
   }

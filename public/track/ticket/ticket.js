@@ -88,6 +88,7 @@
     const now = Date.now(), past = now >= race.end, before = now < race.start;
     $("keep").hidden = invite.hidden = !before;
     $("bring").hidden = now >= race.cutoff;
+    $("bring").textContent = race.free ? "Bring a horse" : "Make a practice horse";
     if (!before) reset();
     $("clock").textContent = past ? "This race is over. The book updates periodically." :
       before ? cards.parade(race) : "This race is at the track now.";
