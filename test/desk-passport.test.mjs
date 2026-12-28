@@ -112,6 +112,74 @@ test("the public desk keeps presence manual and provides only local sign-in", as
   }
 });
 
+/* Two module instances use the same records, without broadcast or storage events. */
+function badgeStorage(rows, storage) {
+  return {
+    localStorage: {
+      getItem: k => storage.get(k) ?? null,
+      setItem: (k, value) => storage.set(k, String(value)),
+      removeItem: k => storage.delete(k),
+    },
+    indexedDB: {
+      open() {
+        const req = {};
+        queueMicrotask(() => {
+          req.result = {
+            objectStoreNames: { contains: () => true },
+            transaction() {
+              let read;
+              const tx = {
+                objectStore: () => ({
+                  getAll: () => read = { result: structuredClone([...rows.values()]) },
+                  getKey: k => read = { result: rows.has(k) ? k : undefined },
+                  put: v => { rows.set(v.address, structuredClone(v)); return { result: v.address }; },
+                  delete: k => { rows.delete(k); return {}; },
+                }),
+              };
+              queueMicrotask(() => { read?.onsuccess?.(); tx.oncomplete(); });
+              return tx;
+            },
+          };
+          req.onsuccess();
+        });
+        return req;
+      },
+    },
+  };
+}
+
+test("an old tab cannot bring back a removed badge by saving or choosing it", async t => {
+  const storage = new Map(), rows = new Map();
+  for (const [key, value] of Object.entries(badgeStorage(rows, storage))) {
+    const old = Object.getOwnPropertyDescriptor(globalThis, key);
+    Object.defineProperty(globalThis, key, { configurable: true, value });
+    t.after(() => { if (old) Object.defineProperty(globalThis, key, old); else delete globalThis[key]; });
+  }
+  const desk = await import("../public/open/me.js?desk");
+  const passport = await import("../public/open/me.js?passport");
+  const first = await passport.rememberBadge(await badge("lee"));
+  const second = await passport.rememberBadge(await badge("lee"));
+  const stale = (await desk.everybody()).find(p => p.address === first.address);
+  assert.equal(await desk.stillHere(stale), true);
+  assert.equal(await desk.keep(stale), true);
+  assert.equal(await passport.forget(first), true);
+  assert.equal(await desk.stillHere(stale), false);
+  assert.equal(await desk.keep(stale), false);
+  assert.equal(await desk.forget(stale), false);
+  await assert.rejects(desk.rememberBadge(stale), /badge-removed/);
+  assert.equal(storage.has("officenoun.me"), false);
+  assert.deepEqual([...rows.keys()], [second.address]);
+  // A deliberate restore with the original private picture is still possible.
+  const picture = await sealPicture(png, first, phrase);
+  const back = await desk.rememberBadge(await openPicture(picture, phrase));
+  assert.equal(back.address, first.address);
+  assert.equal(rows.size, 2);
+  assert.equal(await passport.forget(back), true);
+  assert.equal(await desk.keep(back), false);
+  assert.equal(await passport.keep(second), true);
+  assert.deepEqual([...rows.keys()], [second.address]);
+});
+
 test("public/kit/passport.js stays wire-compatible with badge.js, bridges TezosDoor, and signs presence", async () => {
   const code = await readFile(new URL("../public/kit/passport.js", import.meta.url), "utf8");
   assert.doesNotMatch(code, /innerHTML|insertAdjacentHTML|document\.write|\beval\(/);
@@ -139,34 +207,7 @@ test("public/kit/passport.js stays wire-compatible with badge.js, bridges TezosD
     Promise,
     encodeURIComponent,
     location: { origin: "https://officenoun.xyz", pathname: "/open/", search: "", hash: "" },
-    localStorage: {
-      getItem: (k) => (storage.has(k) ? storage.get(k) : null),
-      setItem: (k, v) => storage.set(k, String(v)),
-      removeItem: (k) => storage.delete(k),
-    },
-    indexedDB: {
-      open() {
-        const req = {};
-        queueMicrotask(() => {
-          req.result = {
-            objectStoreNames: { contains: () => true },
-            transaction() {
-              const t = {
-                objectStore: () => ({
-                  getAll: () => ({ result: Array.from(rows.values()) }),
-                  put: (v) => { rows.set(v.address, v); return {}; },
-                  delete: (k) => { rows.delete(k); return {}; },
-                }),
-              };
-              queueMicrotask(() => t.oncomplete());
-              return t;
-            },
-          };
-          req.onsuccess();
-        });
-        return req;
-      },
-    },
+    ...badgeStorage(rows, storage),
     addEventListener: target.addEventListener.bind(target),
     dispatchEvent: target.dispatchEvent.bind(target),
     fetch: async () => new Response("{}", { status: 401 }),
@@ -208,6 +249,17 @@ test("public/kit/passport.js stays wire-compatible with badge.js, bridges TezosD
   assert.equal(afterWallet.level, "L1");
   assert.equal(afterWallet.wallets.tezos, "tz1UWibBbQXvuSkThsLUGAaL4R5j7X3PSCKj");
   assert.equal(afterWallet.proofs.length, 0);
+
+  // The standalone kit must also refuse stale writes and challenge signatures.
+  assert.equal((await P.saveName("sam")).badge.address, snap.badge.address);
+  rows.clear(); storage.clear();
+  await assert.rejects(P.saveName("pat"), /badge-removed/);
+  assert.equal(rows.size, 0);
+  const again = await P.saveName("sam");
+  assert.notEqual(again.badge.address, snap.badge.address);
+  rows.clear(); storage.clear();
+  assert.equal(await P.signPresenceFor("officenoun.xyz", "/open", "nonce-456"), null);
+  assert.equal(P.get().badge, null);
 });
 
 test("public/kit/passport/ showcase page uses safe scripts and mounts both kits", async () => {
