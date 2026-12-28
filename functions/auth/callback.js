@@ -6,7 +6,9 @@ import {
   SESSION_COOKIE,
   TX_COOKIE,
   allowedFromEnv,
-  b64uDecode,
+  decodeTransaction,
+  isClient,
+  unavailable,
   discoverIssuer,
   formatCookie,
   jsonResponse,
@@ -17,20 +19,22 @@ import {
   verifyWithJwksRefresh,
 } from "../_lib/town-auth.js";
 
-const dec = new TextDecoder();
+import { readJson } from "../_lib/read-limited.js";
 
 function clearTx(secure) {
-  return formatCookie(TX_COOKIE, "", { maxAge: 0, path: "/auth", httpOnly: true, secure, sameSite: "Lax" });
+  return formatCookie(TX_COOKIE, "", { maxAge: 0, path: "/", httpOnly: true, secure, sameSite: "Lax" });
 }
 
 export async function onRequestGet({ request, env }, { fetcher = fetch, nowSec = Math.floor(Date.now() / 1000) } = {}) {
   const url = new URL(request.url);
-  const secure = url.protocol === "https:";
+  const allowed = allowedFromEnv(env);
+  if (!isClient(url, env) || !allowed.length) return unavailable();
+  const secure = true;
   const clearHeader = clearTx(secure);
 
   const errorParam = url.searchParams.get("error");
   if (errorParam) {
-    return jsonResponse({ ok: false, reason: "denied", detail: errorParam.slice(0, 64) }, 400, { "set-cookie": clearHeader });
+    return jsonResponse({ ok: false, reason: "denied" }, 400, { "set-cookie": clearHeader });
   }
 
   const code = url.searchParams.get("code") || "";
@@ -44,29 +48,27 @@ export async function onRequestGet({ request, env }, { fetcher = fetch, nowSec =
     return jsonResponse({ ok: false, reason: "missing-transaction" }, 400, { "set-cookie": clearHeader });
   }
 
-  let tx;
-  try {
-    tx = JSON.parse(dec.decode(b64uDecode(cookies[TX_COOKIE])));
-  } catch {
+  const tx = decodeTransaction(cookies[TX_COOKIE], nowSec);
+  const issuer = safeIssuer(tx?.issuer, allowed);
+  if (!issuer || tx.origin !== url.origin || typeof tx.verifier !== "string" || !/^[\w-]{43}$/.test(tx.verifier)) {
     return jsonResponse({ ok: false, reason: "bad-transaction" }, 400, { "set-cookie": clearHeader });
   }
-
-  const issuer = safeIssuer(tx?.issuer, allowedFromEnv(env));
-  if (!issuer || !tx?.verifier || typeof tx.nonce !== "string" || !tx.nonce) {
-    return jsonResponse({ ok: false, reason: "bad-transaction" }, 400, { "set-cookie": clearHeader });
+  // With one common callback, multiple trusted issuers must identify themselves (RFC 9207).
+  const ids = url.searchParams.getAll("iss");
+  if ((allowed.length > 1 || ids.length) && (ids.length !== 1 || ids[0] !== issuer)) {
+    return jsonResponse({ ok: false, reason: "issuer-mismatch" }, 400, { "set-cookie": clearHeader });
   }
-  if (typeof tx.exp !== "number" || nowSec > tx.exp) {
-    return jsonResponse({ ok: false, reason: "transaction-expired" }, 400, { "set-cookie": clearHeader });
+  if (url.searchParams.getAll("code").length !== 1 || url.searchParams.getAll("state").length !== 1) {
+    return jsonResponse({ ok: false, reason: "ambiguous-callback" }, 400, { "set-cookie": clearHeader });
   }
   if (!timingSafeEqual(state, String(tx.state || ""))) {
     return jsonResponse({ ok: false, reason: "state-mismatch" }, 400, { "set-cookie": clearHeader });
   }
 
   /* Always re-discover token/JWKS endpoints from the verified issuer origin rather than trusting cookie URLs. */
-  const meta = await discoverIssuer(issuer, { fetcher });
-  const tokenUrl = new URL(meta.tokenEndpoint);
-  const jwksUrl = new URL(meta.jwksUri);
-  if (tokenUrl.origin !== issuer || jwksUrl.origin !== issuer) {
+  let meta;
+  try { meta = await discoverIssuer(issuer, { fetcher }); } catch { /* fail closed */ }
+  if (!meta?.tokenEndpoint) {
     return jsonResponse({ ok: false, reason: "bad-issuer-metadata" }, 502, { "set-cookie": clearHeader });
   }
 
@@ -81,7 +83,7 @@ export async function onRequestGet({ request, env }, { fetcher = fetch, nowSec =
 
   let tokenRes;
   try {
-    tokenRes = await fetcher(tokenUrl.href, {
+    tokenRes = await fetcher(meta.tokenEndpoint, {
       method: "POST",
       redirect: "error",
       signal: AbortSignal.timeout(8000),
@@ -101,19 +103,19 @@ export async function onRequestGet({ request, env }, { fetcher = fetch, nowSec =
 
   let tokenBody;
   try {
-    tokenBody = await tokenRes.json();
+    tokenBody = await readJson(tokenRes, 16 * 1024);
   } catch {
     return jsonResponse({ ok: false, reason: "bad-token-response" }, 502, { "set-cookie": clearHeader });
   }
 
-  const jwt = tokenBody?.passport_token || tokenBody?.id_token || tokenBody?.access_token;
-  if (typeof jwt !== "string" || jwt.length > 4096) {
+  const jwt = tokenBody?.passport_token;
+  if (typeof jwt !== "string" || jwt.length > 3800) {
     return jsonResponse({ ok: false, reason: "missing-passport-token" }, 502, { "set-cookie": clearHeader });
   }
 
   let passport;
   try {
-    passport = await verifyWithJwksRefresh(jwt, jwksUrl.href, {
+    passport = await verifyWithJwksRefresh(jwt, meta.jwksUri, {
       expectedIssuer: issuer,
       expectedAudience: siteOrigin,
       expectedNonce: tx.nonce,
@@ -124,11 +126,12 @@ export async function onRequestGet({ request, env }, { fetcher = fetch, nowSec =
     return jsonResponse({ ok: false, reason: err?.message || "invalid-passport" }, 401, { "set-cookie": clearHeader });
   }
 
-  const ttl = Math.max(60, Math.min(MAX_SESSION_SECONDS, (passport.exp ?? nowSec + 3600) - nowSec));
+  const ttl = Math.min(MAX_SESSION_SECONDS, passport.exp - nowSec);
   const headers = new Headers({
     location: safeReturnTo(tx.returnTo, "/"),
     "cache-control": "private, no-store",
     "x-robots-tag": "noindex",
+    "referrer-policy": "no-referrer",
   });
   headers.append("set-cookie", clearHeader);
   headers.append(

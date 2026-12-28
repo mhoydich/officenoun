@@ -1,6 +1,6 @@
-/* Preview-only mail handoff. Polling is read-only. A same-origin POST consumes
+/* Optional mail handoff. Polling is read-only. A same-origin POST consumes
    the receipt through a transactional store. This never issues an account session. */
-import { formatCookie, jsonResponse, parseCookies } from "../_lib/town-auth.js";
+import { formatCookie, isClient, jsonResponse, parseCookies } from "../_lib/town-auth.js";
 import {
   KNOCK_COOKIE, KNOCK_TTL_SECONDS, buildMailto, generateKnockCode, knockConfigured,
   sealKnockCookie, unsealKnockCookie,
@@ -29,7 +29,7 @@ async function check(request, env, now, consume) {
 export async function onRequestPost({ request, env }, { nowSec = Math.floor(Date.now() / 1000) } = {}) {
   const url = new URL(request.url);
   if (request.headers.get("origin") !== url.origin) return jsonResponse({ ok: false, reason: "cross-origin-refused" }, 403);
-  if (url.protocol !== "https:" || !knockConfigured(env)) return unavailable();
+  if (!isClient(url, env) || !knockConfigured(env)) return unavailable();
   if (url.searchParams.get("action") === "claim") return check(request, env, nowSec, true);
   if (url.search) return jsonResponse({ ok: false, reason: "unknown-action" }, 400);
 
@@ -42,6 +42,6 @@ export async function onRequestPost({ request, env }, { nowSec = Math.floor(Date
 }
 
 export async function onRequestGet({ request, env }, { nowSec = Math.floor(Date.now() / 1000) } = {}) {
-  if (new URL(request.url).protocol !== "https:" || !knockConfigured(env)) return unavailable();
+  if (!isClient(new URL(request.url), env) || !knockConfigured(env)) return unavailable();
   return check(request, env, nowSec, false);
 }

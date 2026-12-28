@@ -162,7 +162,7 @@ test("verified inbound delivery requires an explicit same-origin claim and allow
   const origin = "https://officenoun.xyz", url = origin + "/auth/knock";
   const authenticatedDelivery = {};
   const env = {
-    TOWN_KNOCK_STORE: store, TOWN_COOKIE_SECRET: crypto.randomUUID(), TOWN_DOOR_EMAIL: "door@example.org",
+    TOWN_CLIENT_ORIGIN: origin, TOWN_KNOCK_STORE: store, TOWN_COOKIE_SECRET: crypto.randomUUID(), TOWN_DOOR_EMAIL: "door@example.org",
     TOWN_INBOUND_VERIFIER: { verify: event => event === authenticatedDelivery ? event : null },
   };
   const post = (query = "", cookie = "", from = origin) => knockPost({

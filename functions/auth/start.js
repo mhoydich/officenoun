@@ -8,6 +8,8 @@ import {
   discoverIssuer,
   formatCookie,
   jsonResponse,
+  isClient,
+  unavailable,
   pkceChallenge,
   randomToken,
   safeIssuer,
@@ -19,12 +21,16 @@ const enc = new TextEncoder();
 export async function onRequestGet({ request, env }, { fetcher = fetch } = {}) {
   const url = new URL(request.url);
   const allowed = allowedFromEnv(env);
-  const rawIssuer = url.searchParams.get("issuer") || "https://pointcast.xyz";
+  if (!isClient(url, env) || !allowed.length) return unavailable();
+  const rawIssuer = url.searchParams.get("issuer") || (allowed.length === 1 ? allowed[0] : "");
   const issuer = safeIssuer(rawIssuer, allowed);
   if (!issuer) return jsonResponse({ ok: false, reason: "unsupported-issuer" }, 400);
 
   const returnTo = safeReturnTo(url.searchParams.get("returnTo"), "/");
-  const meta = await discoverIssuer(issuer, { fetcher });
+  let meta;
+  try { meta = await discoverIssuer(issuer, { fetcher }); } catch { /* fail closed */ }
+  if (!meta?.authorizationEndpoint || !meta.tokenEndpoint)
+    return jsonResponse({ ok: false, reason: "issuer-unavailable" }, 502);
 
   const state = randomToken(24);
   const nonce = randomToken(16);
@@ -41,6 +47,7 @@ export async function onRequestGet({ request, env }, { fetcher = fetch } = {}) {
         state,
         nonce,
         verifier,
+        origin: siteOrigin,
         issuer: meta.issuer,
         returnTo,
         exp: Math.floor(Date.now() / 1000) + TX_TTL_SECONDS,
@@ -48,6 +55,7 @@ export async function onRequestGet({ request, env }, { fetcher = fetch } = {}) {
     ),
   );
 
+  if (txPayload.length > 3800) return jsonResponse({ ok: false, reason: "return-url-too-long" }, 400);
   const authorize = new URL(meta.authorizationEndpoint);
   authorize.searchParams.set("response_type", "code");
   authorize.searchParams.set("client_id", clientId);
@@ -58,18 +66,18 @@ export async function onRequestGet({ request, env }, { fetcher = fetch } = {}) {
   authorize.searchParams.set("nonce", nonce);
   authorize.searchParams.set("scope", "passport");
 
-  const secure = url.protocol === "https:";
   return new Response(null, {
     status: 302,
     headers: {
       location: authorize.href,
       "cache-control": "private, no-store",
       "x-robots-tag": "noindex",
+      "referrer-policy": "no-referrer",
       "set-cookie": formatCookie(TX_COOKIE, txPayload, {
         maxAge: TX_TTL_SECONDS,
-        path: "/auth",
+        path: "/",
         httpOnly: true,
-        secure,
+        secure: true,
         sameSite: "Lax",
       }),
     },

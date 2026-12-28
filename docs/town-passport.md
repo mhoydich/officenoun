@@ -1,6 +1,6 @@
 # Town Passport and presence
 
-Office Noun has a [visitor desk](https://officenoun.xyz/kit/passport/) and [an open office](https://officenoun.xyz/open/). The published version runs in the browser. Its [public manifest](https://officenoun.xyz/kit/passport/town.json) describes local badges and an opt-in room. It declares no redirect URLs and accepts no identity providers. This branch also contains experiments for operators. They are separate from the public desk.
+Office Noun has a [visitor desk](https://officenoun.xyz/kit/passport/) and [an open office](https://officenoun.xyz/open/). The published version runs in the browser. Its [public manifest](https://officenoun.xyz/kit/passport/town.json) describes local badges and an opt-in room. It declares no redirect URLs and accepts no identity providers. The public profile checker runs on `officenoun.pages.dev`. The account routes on that host stay closed unless an operator configures them.
 
 ## Help a visitor
 
@@ -14,16 +14,29 @@ Office Noun has a [visitor desk](https://officenoun.xyz/kit/passport/) and [an o
 
 The published static build also exposes the manifest as `/town.json` for hosts that omit dot directories. A directory entry, public link, social handle or connected wallet address provides no login authority.
 
-## Operator experiments on this branch
+## Show a GitHub profile on one visit
 
-These modules illustrate possible integrations. No production identity issuer, mail receiver or authenticated room is supplied. The [example client metadata](./town-client.example.json) is a test fixture. Its domains and endpoints are illustrative. Keep it out of the public build.
+1. Open [a coding desk](https://officenoun.xyz/open/#desk=code) and sit under a name with a local badge. A guest can skip the name and work without a profile.
+2. Choose **link a GitHub profile** and enter a username or profile URL. The desk makes the link locally. Put it on its own line in the public GitHub bio and save the bio.
+3. Choose **check my bio** to send the username and public badge ID to Office Noun. It looks up the public profile. Checking alone sends no desk note. If the match expires after a minute, check again.
+4. Choose **show on this visit** to sign a public board note with the handle. A reload in this tab keeps the current choice. The handle stays out of the saved badge and its private backup.
+5. **Hide from my desk** sends a new note without the handle. If the board cannot confirm the change, retry it. Leaving ends the visit. Earlier notes remain public, and only the GitHub account owner can remove the bio link.
+
+The board checks the signed claim against the public bio before linking it. A random line identifies each new signed desk move so two identical moves in a minute can both count. The board counts a repeated signature once. Links can disappear when a bio changes or a lookup fails. The checker can cache a match for a minute.
+
+[Phone walkthrough](./town-passport/github-phone.png) · [Desktop confirmation](./town-passport/github-desktop.png). Both use simulated GitHub data.
+
+## Optional server integrations
+
+The [example client metadata](./town-client.example.json) is a test fixture. Its domains and endpoints are illustrative. Keep it out of the public build. No production identity issuer, incoming mail receiver or authenticated room is supplied.
 
 ### Cross-site sign-in
 
-1. A relying site would configure `TOWN_ALLOWED_ISSUERS` with exact HTTPS origins. Missing settings or a wildcard alone trust nobody. The issuer separately needs explicit `trustedOrigins` for clients. The draft uses the client's `/.well-known/town.json` URL and an exact same-origin registered callback. Never substitute the static discovery fallback for this registration.
-2. The handlers under `functions/auth/` demonstrate a first-party transaction cookie, state, nonce and S256 PKCE. The callback re-discovers the issuer's endpoints and checks the Ed25519 signature, issuer, audience, nonce and expiration before setting a first-party session cookie. The session handler verifies the token again. Network fixtures exercise the exchange and key rotation.
-3. The helpers in `functions/_lib/town-issuer.js` require an operator to supply authentication, protected signing keys, rate limits, one-time authorization codes and expiry enforcement. The email code and link helpers compare values only. They do not send mail, limit attempts or prevent reuse. The FedCM configuration example does not provide a working identity provider.
-4. A separate public-post checker can look for a badge link in a post or profile. Personal domains must be listed by hostname in `TOWN_PROOF_SITES`. A matching public link never starts a session.
+1. Set `TOWN_CLIENT_ORIGIN` to the exact HTTPS origin serving the client and its callbacks. List trusted HTTPS issuer origins in `TOWN_ALLOWED_ISSUERS`, separated by commas. With no trusted issuer or on another host, sign-in stays unavailable. On the issuer, register the client's `/.well-known/town.json` and exact same-origin `/auth/callback` in the client metadata and allow that client via `trustedOrigins`.
+2. The issuer must serve `/.well-known/town.json` with schema `pointcast.town/v1`, its exact origin in `site` and same-origin endpoints in `issuer`. Provide `jwks_uri` for public keys, `authorization_endpoint` and `token_endpoint` for redirects, and `fedcm_config` if offering FedCM. A missing discovery document stops the exchange.
+3. Redirect sign-in uses state, a nonce and S256 PKCE. When multiple issuers share a callback they must return `iss`. The client verifies the signed `passport_token` and requires the expected issuer, audience, nonce and valid lifetime. FedCM begins with a browser-bound server challenge. Cancelling the browser prompt stops the flow. Cookies are host-only, Secure and HttpOnly. The session route rechecks the token on read.
+4. The issuer still needs real authentication, protected signing keys, rate limits, one-time authorization codes and expiry enforcement. Email code and link helpers only compare values. They do not send mail, limit attempts or prevent reuse.
+5. Personal site proofs require an explicit hostname in `TOWN_PROOF_SITES`. A matching public post or profile never starts a session.
 
 ### Room credentials
 
@@ -31,7 +44,7 @@ The optional verifier takes a fresh server challenge. A badge signs four newline
 
 ### Incoming mail receipt
 
-This is separate from the four-note shortcut. The preview route returns 503 until a trusted delivery verifier, transactional store, destination address and cookie secret are supplied.
+This is separate from the four-note shortcut. The route returns 503 until the caller is on the configured `TOWN_CLIENT_ORIGIN` with a trusted delivery verifier, transactional store, destination address and cookie secret.
 
 - `TOWN_INBOUND_VERIFIER.verify(delivery)` must authenticate the delivery and supply the verified mailbox, protected subject and actual recipient. Raw message headers are insufficient.
 - `TOWN_KNOCK_STORE` supplies `begin`, `unlock`, `status` and `take`. It must enforce expiry, transition a pending request only once and atomically consume each unlocked result. A separate read followed by a delete cannot provide that guarantee.
@@ -40,4 +53,4 @@ This is separate from the four-note shortcut. The preview route returns 503 unti
 
 ## Checks
 
-Run `node --test test/town-*.test.mjs test/desk-passport.test.mjs test/open-badge.test.mjs` with Node 22 or later. Tests use generated keys, isolated storage and simulated peers. They do not prove delivery to a real mailbox or sign-in at a sister site.
+Run `npm run build` and `npm test`. To check just the desk and integrations, run `node --test test/town-*.test.mjs test/desk-passport.test.mjs test/open-badge.test.mjs test/office-github.test.mjs` with Node 22 or later. Tests use generated keys, isolated storage and simulated peers. They do not prove delivery to a real mailbox or sign-in at a sister site.

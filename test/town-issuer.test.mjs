@@ -2,6 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
+const trustedClient = { TOWN_CLIENT_ORIGIN: "https://officenoun.xyz", TOWN_ALLOWED_ISSUERS: "https://pointcast.xyz" };
+
 import * as Badge from "../live-lib/open/badge.js";
 import * as Auth from "../functions/_lib/town-auth.js";
 import * as Issuer from "../functions/_lib/town-issuer.js";
@@ -152,7 +154,7 @@ test("end-to-end two-town federation with PKCE, nonce binding, and live JWKS key
 
   // Step 1: officenoun.xyz starts PKCE + nonce transaction
   const startRes = await authStart(
-    { env: { TOWN_ALLOWED_ISSUERS: "https://pointcast.xyz" }, request: new Request("https://officenoun.xyz/auth/start?issuer=https://pointcast.xyz&returnTo=/kit/passport/") },
+    { env: trustedClient, request: new Request("https://officenoun.xyz/auth/start?issuer=https://pointcast.xyz&returnTo=/kit/passport/") },
     { fetcher: network },
   );
   assert.equal(startRes.status, 302);
@@ -174,7 +176,7 @@ test("end-to-end two-town federation with PKCE, nonce binding, and live JWKS key
 
   // Step 3: Callback completes exchange and sets first-party HttpOnly cookie
   const cbRes = await authCallback(
-    { env: { TOWN_ALLOWED_ISSUERS: "https://pointcast.xyz" },
+    { env: trustedClient,
       request: new Request(
         `https://officenoun.xyz/auth/callback?code=code-rot-1&state=${encodeURIComponent(authz.searchParams.get("state"))}`,
         { headers: { cookie: txCookie } },
@@ -188,7 +190,7 @@ test("end-to-end two-town federation with PKCE, nonce binding, and live JWKS key
 
   // Step 4: Verify session works with k1 (warms JWKS cache)
   const s1 = await authSessionGet(
-    { env: { TOWN_ALLOWED_ISSUERS: "https://pointcast.xyz" }, request: new Request("https://officenoun.xyz/auth/session", { headers: { cookie: sessionCookie } }) },
+    { env: trustedClient, request: new Request("https://officenoun.xyz/auth/session", { headers: { cookie: sessionCookie } }) },
     { fetcher: network, nowSec: now + 5 },
   );
   assert.equal(s1.status, 200);
@@ -202,7 +204,7 @@ test("end-to-end two-town federation with PKCE, nonce binding, and live JWKS key
     { issuer: "https://pointcast.xyz", audience: "https://officenoun.xyz", privateKey: key2.privateKey, kid: "pc-k2", nowSec: now + 10 },
   );
   const s2 = await authSessionGet(
-    { env: { TOWN_ALLOWED_ISSUERS: "https://pointcast.xyz" }, request: new Request("https://officenoun.xyz/auth/session", { headers: { cookie: `${Auth.SESSION_COOKIE}=${k2Token}` } }) },
+    { env: trustedClient, request: new Request("https://officenoun.xyz/auth/session", { headers: { cookie: `${Auth.SESSION_COOKIE}=${k2Token}` } }) },
     { fetcher: network, nowSec: now + 15 },
   );
   assert.equal(s2.status, 200);
@@ -215,7 +217,7 @@ test("end-to-end two-town federation with PKCE, nonce binding, and live JWKS key
     nonce: "wrong-nonce",
   });
   const badNonceRes = await authCallback(
-    { env: { TOWN_ALLOWED_ISSUERS: "https://pointcast.xyz" },
+    { env: trustedClient,
       request: new Request(
         `https://officenoun.xyz/auth/callback?code=code-bad-nonce&state=${encodeURIComponent(authz.searchParams.get("state"))}`,
         { headers: { cookie: txCookie } },
@@ -261,7 +263,7 @@ test("verifyPresenceHandshake authenticates both keyless did:key badges and fede
     { issuer: "https://pointcast.xyz", audience: "https://officenoun.xyz", privateKey: kp.privateKey, kid: "pres-1", nonce: "hello-nonce-2", nowSec: now },
   );
   const fetcher = async (url) => {
-    if (String(url).endsWith("/.well-known/town.json")) return Response.json({ issuer: { jwks_uri: "https://pointcast.xyz/.well-known/jwks.json" } });
+    if (String(url).endsWith("/.well-known/town.json")) return Response.json({ schema: "pointcast.town/v1", site: "https://pointcast.xyz", issuer: { jwks_uri: "https://pointcast.xyz/.well-known/jwks.json" } });
     if (String(url).endsWith("/.well-known/jwks.json")) return Response.json(jwks);
     return new Response("", { status: 404 });
   };

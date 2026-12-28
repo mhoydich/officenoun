@@ -16,6 +16,8 @@ import {
   verifyWithJwksRefresh,
 } from "./town-auth.js";
 
+import { readJson } from "./read-limited.js";
+
 const enc = new TextEncoder();
 const dec = new TextDecoder();
 const LETTERS = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
@@ -66,7 +68,7 @@ export async function verifyClientMetadata(clientId, redirectUri, { fetcher = fe
     headers: { accept: "application/json", "user-agent": "pointcast-town-issuer/1" },
   });
   if (!res.ok) throw new Error("client-metadata-unreachable");
-  const doc = await res.json();
+  const doc = await readJson(res);
   if (!doc || doc.site !== clientOrigin || doc.schema !== "pointcast.town/v1") throw new Error("bad-client-schema");
   const allowedRedirects = Array.isArray(doc.redirect_uris) ? doc.redirect_uris : [];
   if (!allowedRedirects.includes(rUrl.href)) throw new Error("redirect-not-allowed");
@@ -141,7 +143,7 @@ export async function verifyEmailChallenge(rawEmail, { code, magic }, sealed, se
   }
   const email = String(rawEmail || "").trim().toLowerCase();
   if (!parsed?.email || parsed.email !== email) return { ok: false, reason: "email-mismatch" };
-  if (typeof parsed.exp !== "number" || nowSec > parsed.exp) return { ok: false, reason: "expired" };
+  if (typeof parsed.exp !== "number" || nowSec >= parsed.exp) return { ok: false, reason: "expired" };
 
   if (typeof code === "string" && /^\d{6}$/.test(code.replace(/\s+/g, ""))) {
     const clean = code.replace(/\s+/g, "");
@@ -215,7 +217,7 @@ export async function verifyPresenceHandshake(frame, { site, room, nonce, allowe
   }
 
   /* Path B: federated Passport JWT verified against issuer JWKS */
-  if (frame.type === "auth" && typeof frame.token === "string") {
+  if (frame.type === "auth" && typeof frame.token === "string" && frame.token.length <= 3800) {
     try {
       const parts = frame.token.split(".");
       if (parts.length !== 3) return null;

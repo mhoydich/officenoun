@@ -2,6 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
+const trustedClient = { TOWN_CLIENT_ORIGIN: "https://officenoun.xyz", TOWN_ALLOWED_ISSUERS: "https://pointcast.xyz" };
+
 import * as Badge from "../live-lib/open/badge.js";
 import * as Auth from "../functions/_lib/town-auth.js";
 import { onRequestGet as authStart } from "../functions/auth/start.js";
@@ -104,6 +106,7 @@ test("full stateless PKCE round-trip: /auth/start -> /auth/callback -> /auth/ses
     const href = String(url);
     if (href === "https://pointcast.xyz/.well-known/town.json") {
       return Response.json({
+        schema: "pointcast.town/v1", site: "https://pointcast.xyz",
         issuer: {
           authorization_endpoint: "https://pointcast.xyz/oauth/authorize",
           token_endpoint: "https://pointcast.xyz/oauth/token",
@@ -145,7 +148,7 @@ test("full stateless PKCE round-trip: /auth/start -> /auth/callback -> /auth/ses
 
   // 1. Start PKCE
   const startRes = await authStart(
-    { env: { TOWN_ALLOWED_ISSUERS: "https://pointcast.xyz" }, request: new Request("https://officenoun.xyz/auth/start?issuer=https://pointcast.xyz&returnTo=/open/") },
+    { env: trustedClient, request: new Request("https://officenoun.xyz/auth/start?issuer=https://pointcast.xyz&returnTo=/open/") },
     { fetcher: mockFetch },
   );
   assert.equal(startRes.status, 302);
@@ -156,31 +159,31 @@ test("full stateless PKCE round-trip: /auth/start -> /auth/callback -> /auth/ses
   seenChallenge = authz.searchParams.get("code_challenge");
   const state = authz.searchParams.get("state");
   const txCookie = cookiePairFrom(startRes.headers.get("set-cookie"), Auth.TX_COOKIE);
-  assert.ok(txCookie.startsWith("town_tx="));
+  assert.ok(txCookie.startsWith("__Host-town_tx="));
   assert.match(startRes.headers.get("set-cookie"), /HttpOnly/);
   assert.match(startRes.headers.get("set-cookie"), /SameSite=Lax/);
 
   // 2. Callback rejects wrong state
   const badState = await authCallback(
-    { env: { TOWN_ALLOWED_ISSUERS: "https://pointcast.xyz" }, request: new Request("https://officenoun.xyz/auth/callback?code=abc-code-123&state=wrong", { headers: { cookie: txCookie } }) },
+    { env: trustedClient, request: new Request("https://officenoun.xyz/auth/callback?code=abc-code-123&state=wrong", { headers: { cookie: txCookie } }) },
     { fetcher: mockFetch, nowSec: now },
   );
   assert.equal(badState.status, 400);
 
   // 3. Callback succeeds and sets first-party HttpOnly session cookie
   const cbRes = await authCallback(
-    { env: { TOWN_ALLOWED_ISSUERS: "https://pointcast.xyz" }, request: new Request(`https://officenoun.xyz/auth/callback?code=abc-code-123&state=${encodeURIComponent(state)}`, { headers: { cookie: txCookie } }) },
+    { env: trustedClient, request: new Request(`https://officenoun.xyz/auth/callback?code=abc-code-123&state=${encodeURIComponent(state)}`, { headers: { cookie: txCookie } }) },
     { fetcher: mockFetch, nowSec: now },
   );
   assert.equal(cbRes.status, 302);
   assert.equal(cbRes.headers.get("location"), "/open/");
   const setCookies = cbRes.headers.getSetCookie ? cbRes.headers.getSetCookie().join(", ") : cbRes.headers.get("set-cookie");
   const sessionCookie = cookiePairFrom(setCookies, Auth.SESSION_COOKIE);
-  assert.ok(sessionCookie.startsWith("town_passport="));
+  assert.ok(sessionCookie.startsWith("__Host-town_passport="));
 
   // 4. GET /auth/session statelessly verifies cookie
   const sessRes = await authSessionGet(
-    { env: { TOWN_ALLOWED_ISSUERS: "https://pointcast.xyz" }, request: new Request("https://officenoun.xyz/auth/session", { headers: { cookie: sessionCookie } }) },
+    { env: trustedClient, request: new Request("https://officenoun.xyz/auth/session", { headers: { cookie: sessionCookie } }) },
     { fetcher: mockFetch, nowSec: now + 5 },
   );
   assert.equal(sessRes.status, 200);
@@ -190,7 +193,7 @@ test("full stateless PKCE round-trip: /auth/start -> /auth/callback -> /auth/ses
   assert.equal(sessJson.passport.name, "mike");
 
   // 5. POST /auth/session logout blocks cross-origin CSRF, succeeds same-origin
-  const csrfRes = await authSessionPost({ env: { TOWN_ALLOWED_ISSUERS: "https://pointcast.xyz" },
+  const csrfRes = await authSessionPost({ env: trustedClient,
     request: new Request("https://officenoun.xyz/auth/session", {
       method: "POST",
       headers: { origin: "https://evil.example", "content-type": "application/json" },
@@ -199,7 +202,7 @@ test("full stateless PKCE round-trip: /auth/start -> /auth/callback -> /auth/ses
   });
   assert.equal(csrfRes.status, 403);
 
-  const outRes = await authSessionPost({ env: { TOWN_ALLOWED_ISSUERS: "https://pointcast.xyz" },
+  const outRes = await authSessionPost({ env: trustedClient,
     request: new Request("https://officenoun.xyz/auth/session", {
       method: "POST",
       headers: { origin: "https://officenoun.xyz", "content-type": "application/json" },
@@ -210,44 +213,42 @@ test("full stateless PKCE round-trip: /auth/start -> /auth/callback -> /auth/ses
   assert.match(outRes.headers.get("set-cookie"), /Max-Age=0/);
 });
 
-test("POST /auth/session accepts a verified FedCM token", async () => {
+test("a FedCM assertion needs the nonce issued to this browser and the configured provider", async () => {
   Auth.clearJwksCache();
   const { privateKey, jwks, kid } = await makeEd25519JwkPair("fed-1");
   const now = Math.floor(Date.now() / 1000);
-  const jwt = await Auth.signPassportJwt(
-    {
-      iss: "https://pointcast.xyz",
-      aud: "https://officenoun.xyz",
-      sub: "did:key:z6MkhaXgBZDvotDkL5257faiztiGiC2QtKLGpbnnEGta2doK",
-      handle: "mike@pointcast.xyz",
-      name: "mike",
-      kind: "human",
-      level: "L2",
-      iat: now,
-      exp: now + 3600,
-    },
-    privateKey,
-    { kid },
-  );
-  const fetcher = async (url) => {
-    if (String(url).endsWith("/.well-known/town.json")) return Response.json({ issuer: { jwks_uri: "https://pointcast.xyz/.well-known/jwks.json" } });
-    if (String(url).endsWith("/.well-known/jwks.json")) return Response.json(jwks);
-    return new Response("", { status: 404 });
+  const origin = trustedClient.TOWN_CLIENT_ORIGIN, issuer = trustedClient.TOWN_ALLOWED_ISSUERS;
+  const fetcher = async url => {
+    if (url === issuer + "/.well-known/town.json") return Response.json({
+      schema: "pointcast.town/v1", site: issuer, issuer: { jwks_uri: issuer + "/keys", fedcm_config: issuer + "/fedcm.json" },
+    });
+    if (url === issuer + "/keys") return Response.json(jwks);
+    throw Error("unexpected issuer endpoint");
   };
-  const res = await authSessionPost(
-    { env: { TOWN_ALLOWED_ISSUERS: "https://pointcast.xyz" },
-      request: new Request("https://officenoun.xyz/auth/session", {
-        method: "POST",
-        headers: { origin: "https://officenoun.xyz", "content-type": "application/json" },
-        body: JSON.stringify({ action: "fedcm", issuer: "https://pointcast.xyz", token: jwt }),
-      }),
-    },
-    { fetcher, nowSec: now },
-  );
+  const post = (action, cookie = "", token = "", nowSec = now) => authSessionPost({
+    env: trustedClient, request: new Request(origin + "/auth/session", {
+      method: "POST", headers: { origin, cookie, "content-type": "application/json" },
+      body: JSON.stringify({ action, issuer, token }),
+    }),
+  }, { fetcher, nowSec });
+  const start = await post("fedcm_begin"), tx = await start.json();
+  assert.equal(tx.configURL, issuer + "/fedcm.json");
+  const cookie = cookiePairFrom(start.headers.get("set-cookie"), Auth.FEDCM_COOKIE);
+  assert.match(cookie, /^__Host-town_fedcm=/);
+  const mint = nonce => Auth.signPassportJwt({
+    iss: issuer, aud: origin, sub: "mike", handle: "mike@pointcast.xyz", iat: now, exp: now + 3600, nonce,
+  }, privateKey, { kid });
+  const jwt = await mint(tx.nonce);
+  assert.equal((await post("fedcm", "", jwt)).status, 400);
+  assert.equal((await post("fedcm", cookie, jwt, now + Auth.TX_TTL_SECONDS)).status, 400);
+  assert.equal((await post("fedcm", cookie, await mint("different"))).status, 401);
+  assert.equal((await post("fedcm", cookie, await mint(undefined))).status, 401);
+  const res = await post("fedcm", cookie, jwt);
   assert.equal(res.status, 200);
-  assert.match(res.headers.get("set-cookie"), /town_passport=/);
-  const body = await res.json();
-  assert.equal(body.passport.handle, "mike@pointcast.xyz");
+  const headers = res.headers.getSetCookie();
+  assert.match(headers[0], /^__Host-town_fedcm=;.*Max-Age=0/);
+  assert.match(headers[1], /^__Host-town_passport=.+; Path=\/; SameSite=Lax; Max-Age=3600; HttpOnly; Secure$/);
+  assert.equal((await res.json()).passport.handle, "mike@pointcast.xyz");
 });
 
 test("functions/open/post.js verifies keyless github and personal site proofs", async () => {
@@ -257,7 +258,7 @@ test("functions/open/post.js verifies keyless github and personal site proofs", 
   const realFetch = globalThis.fetch;
   globalThis.fetch = async (url) => {
     const u = String(url);
-    if (u === "https://api.github.com/users/mhoydich") return Response.json({ bio: `office noun https://officenoun.xyz/open/?me=${ghCode}` });
+    if (u === "https://api.github.com/users/mhoydich") return Response.json({ login: "mhoydich", type: "User", bio: `office noun https://officenoun.xyz/open/?me=${ghCode}` });
     if (u === "https://mike.example.com/.well-known/officenoun.txt") return new Response(`officenoun.xyz/open/?me=${siteCode}\n`);
     return new Response("", { status: 404 });
   };
@@ -285,7 +286,7 @@ test("an unconfigured preview advertises local badges and never attempts issuer 
   for (const env of [{}, { TOWN_ALLOWED_ISSUERS: "*" }]) {
     const r = await authStart({ env, request: new Request("https://officenoun.xyz/auth/start") },
       { fetcher: async () => { calls++; return new Response(); } });
-    assert.equal(r.status, 400);
+    assert.equal(r.status, 503);
     assert.equal(r.headers.get("set-cookie"), null);
   }
   assert.equal(calls, 0);
