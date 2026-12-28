@@ -52,25 +52,45 @@ if [[ -n "$sim" ]]; then
     build_product "$platform Simulator" "$sim" Debug
 fi
 if [[ "${2:-}" == --test ]]; then
-    # Resolve a real available test destination from Xcode without managing the simulator.
+    # Use the installed simulator destinations reported by this scheme.
     xcodebuild "${project[@]}" -showdestinations > "$work/destinations"
-    id=$(awk -v platform="$platform Simulator" -v family="$family" '
-        index($0, "platform:" platform ",") && index($0, "name:" family) && !/error:/ {
-            if (match($0, /id:[A-Fa-f0-9-]+/)) {
-                print substr($0, RSTART+3, RLENGTH-3)
-                exit
-            }
-        }' "$work/destinations")
+    find_destination() {
+        awk -v platform="$platform Simulator" -v family="$1" '
+            index($0, "platform:" platform ",") && index($0, "name:" family) && !/error:/ {
+                if (match($0, /id:[A-Fa-f0-9-]+/)) {
+                    print substr($0, RSTART+3, RLENGTH-3)
+                    exit
+                }
+            }' "$work/destinations"
+    }
+    id=$(find_destination "$family")
     if [[ -z "$id" ]]; then
         echo "Install a $platform Simulator runtime in Xcode to run the hosted tests." >&2
         cat "$work/destinations" >&2
         exit 1
     fi
-    grep -F "id:$id" "$work/destinations"
-    xcodebuild -quiet "${project[@]}" -configuration Debug -destination "id=$id" \
+    identifiers=("$id")
+    if [[ "$sdk" == iphoneos ]]; then
+        tablet=$(find_destination iPad)
+        if [[ -n "$tablet" ]]; then identifiers+=("$tablet"); fi
+    fi
+    destinations=()
+    for device in "${identifiers[@]}"; do
+        grep -F "id:$device" "$work/destinations"
+        destinations+=(-destination "id=$device")
+    done
+    xcodebuild -quiet "${project[@]}" -configuration Debug "${destinations[@]}" \
+        -maximum-concurrent-test-simulator-destinations 1 \
         -resultBundlePath "$work/Station.xcresult" -parallel-testing-enabled NO "${flags[@]}" test
     xcrun xcresulttool get test-results summary --path "$work/Station.xcresult" > "$work/summary.json"
     cat "$work/summary.json"
-    test "$(plutil -extract passedTests raw "$work/summary.json")" -ge 4
+    expected=5
+    if [[ "$sdk" == appletvos ]]; then expected=6; fi
+    for index in "${!identifiers[@]}"; do
+        entry="devicesAndConfigurations.$index"
+        test "$(plutil -extract "$entry.passedTests" raw "$work/summary.json")" -ge "$expected"
+        test "$(plutil -extract "$entry.failedTests" raw "$work/summary.json")" = 0
+        test "$(plutil -extract "$entry.skippedTests" raw "$work/summary.json")" = 0
+    done
     echo "Hosted tests passed on $platform Simulator."
 fi

@@ -170,11 +170,15 @@ private struct CreditDetails: View {
 
 #if os(tvOS)
 /// The system controls keep remote navigation, audio tracks and accessibility intact.
-private struct TelevisionPlayer: UIViewControllerRepresentable {
+struct TelevisionPlayer: UIViewControllerRepresentable {
     @ObservedObject var playback: Playback
     let channel: Channel
 
     func makeUIViewController(context: Context) -> AVPlayerViewController {
+        makePlayerController()
+    }
+
+    func makePlayerController() -> AVPlayerViewController {
         let controller = AVPlayerViewController()
         controller.player = playback.player
         if channel == .walls {

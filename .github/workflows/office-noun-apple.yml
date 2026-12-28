@@ -19,7 +19,7 @@ jobs:
     name: Unsigned ${{ matrix.platform }}
     # The standard Intel image has both simulator runtimes and cross-compiles arm64 device builds.
     runs-on: macos-26-intel
-    timeout-minutes: 20
+    timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:

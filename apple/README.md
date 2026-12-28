@@ -30,7 +30,7 @@ Example links include `officenoun://watch/office`, `officenoun://guide/walls`, `
 
 ## Build and verify
 
-Run in the directory containing this README. The unsigned build checks use temporary Derived Data and remove it on exit. The hosted tests use installed Xcode simulator destinations.
+Run in the directory containing this README. The unsigned build checks use temporary Derived Data and remove it on exit. The hosted tests use installed Xcode simulator destinations. The iOS command includes iPad when available and runs one simulator at a time.
 
 ```sh
 Tools/check.sh

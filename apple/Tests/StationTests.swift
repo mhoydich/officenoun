@@ -2,6 +2,7 @@ import XCTest
 import SwiftUI
 import UIKit
 import AVFoundation
+import AVKit
 @testable import OfficeNoun
 
 /// Hosted tests use the built product's resources on the target platform.
@@ -84,4 +85,46 @@ final class StationTests: XCTestCase {
         XCTAssertEqual(playback.credit, .hidden)
         XCTAssertNil(playback.player.currentItem)
     }
+
+    @MainActor func testGuideSurvivesRelaunchUntilTheLastListingEnds() async throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let cache = directory.appendingPathComponent("guide.json")
+        let now = try XCTUnwrap(ISO8601DateFormatter().date(from: "2026-12-28T19:24:00Z"))
+        let xml = """
+        <tv>
+          <programme channel="walls.officenoun" start="20261228112400 -0800" stop="20261228113000 -0800">
+            <title>The walls</title><desc>In this part: Emotion Grapher, John Karel</desc>
+          </programme>
+        </tv>
+        """
+        let guide = try GuideReader.parse(Data(xml.utf8), at: now)
+        await BroadcastService(cacheURL: cache).store(guide)
+        let nextSession = BroadcastService(cacheURL: cache)
+        let reloaded = await nextSession.cached(at: now)
+        XCTAssertTrue(try XCTUnwrap(reloaded.current(.walls, at: now)).matches("emotion grapher"))
+        XCTAssertNil(reloaded.current(.office, at: now))
+        let expired = await nextSession.cached(at: now.addingTimeInterval(360))
+        XCTAssertTrue(expired.channels.isEmpty)
+    }
+
+    #if os(tvOS)
+    @MainActor func testArtistTabOnlyOnTheWalls() async throws {
+        for channel in Channel.allCases {
+            let playback = Playback(channel: channel, service: BroadcastService(cacheURL: nil))
+            let controller = TelevisionPlayer(playback: playback, channel: channel).makePlayerController()
+            XCTAssertTrue(controller.player === playback.player)
+            if channel == .walls {
+                let tab = try XCTUnwrap(controller.customInfoViewControllers.first)
+                XCTAssertEqual(tab.title, "Artist")
+                XCTAssertGreaterThan(tab.preferredContentSize.height, 0)
+            } else {
+                XCTAssertTrue(controller.customInfoViewControllers.isEmpty)
+            }
+            TelevisionPlayer.dismantleUIViewController(controller, coordinator: ())
+            XCTAssertNil(controller.player)
+            XCTAssertTrue(controller.customInfoViewControllers.isEmpty)
+        }
+    }
+    #endif
 }
