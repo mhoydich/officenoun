@@ -152,7 +152,20 @@ export function connect(env) {
   return { api: client(token), guildId };
 }
 
-export async function post({ data, api, guildId, now = Date.now(), log = console.log, sleep = (ms) => new Promise((r) => setTimeout(r, ms)) }) {
+/** Is a picture on the site yet? A note and its picture are merged together, and the site takes a few minutes longer to go up. */
+export async function online(url, { fetcher = fetch } = {}) {
+  try {
+    return (await fetcher(url, { method: "HEAD", signal: AbortSignal.timeout(10000) })).ok;
+  } catch {
+    return false;
+  }
+}
+
+/** Discord looks at a picture once, when the message goes up. If it wasn't there yet, the message has no picture, and no size for it either. */
+const lostItsPicture = (item, message, now) =>
+  Boolean(item.picture) && !message.embeds?.[0]?.image?.width && now - timeOf(message.id) < 3 * HOUR;
+
+export async function post({ data, api, guildId, now = Date.now(), log = console.log, sleep = (ms) => new Promise((r) => setTimeout(r, ms)), there = async () => true }) {
   check(data);
   if (data.paused) return log("paused. nothing goes.");
   const items = due(data, now);
@@ -162,6 +175,7 @@ export async function post({ data, api, guildId, now = Date.now(), log = console
   const rooms = (await api("GET", `/guilds/${guildId}/channels`)).filter((c) => c.type === 0 || c.type === 5);
   const recent = new Map();
   let sent = 0;
+  let waited = 0;
   for (const item of items) {
     if (sent === PER_RUN) break;
     const named = rooms.filter((c) => same(c.name, item.room));
@@ -173,12 +187,30 @@ export async function post({ data, api, guildId, now = Date.now(), log = console
     }
     try {
       if (!recent.has(room.id)) recent.set(room.id, await api("GET", `/channels/${room.id}/messages?limit=100`));
-      const done = recent.get(room.id).some(
+      const done = recent.get(room.id).find(
         (m) =>
           m.author?.id === me.id &&
           (isAnswer(item) ? m.message_reference?.message_id === item.reply_to : m.embeds?.[0]?.footer?.text === `notice no. ${item.no}`)
       );
-      if (done) continue;
+      if (done) {
+        // the same words again, so discord looks for the picture again
+        if (lostItsPicture(item, done, now) && (await there(item.picture))) {
+          await api("PATCH", `/channels/${room.id}/messages/${done.id}`, { embeds: messageOf(item).embeds });
+          log(`found a lost picture in ${item.room}`);
+        }
+        continue;
+      }
+      // wait for the picture, five minutes at most in a run. after that the next run has another go
+      let here = !item.picture || (await there(item.picture));
+      while (!here && waited < 20) {
+        waited += 1;
+        await sleep(15000);
+        here = await there(item.picture);
+      }
+      if (!here) {
+        log(`note: ${nameOf(item)} in ${item.room} is waiting for its picture.`);
+        continue;
+      }
       // an answer to a message that isn't there would go up loose, and then again every run
       if (isAnswer(item)) await api("GET", `/channels/${room.id}/messages/${item.reply_to}`);
       if (sent) await sleep(1000);
@@ -205,7 +237,7 @@ export async function main(argv = process.argv.slice(2), env = process.env, log 
     return;
   }
   if (data.paused) return log("paused. nothing goes.");
-  await post({ data, ...connect(env), log });
+  await post({ data, ...connect(env), log, there: online });
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
