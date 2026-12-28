@@ -2,7 +2,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { access, readFile, readdir } from "node:fs/promises";
-import { called, door, gather, gone, month, sheet, tell, threads } from "../scripts/by.mjs";
+import { called, door, gather, gone, month, sheet, tell, threads, yes } from "../scripts/by.mjs";
 
 const at = (p) => new URL(`../${p}`, import.meta.url), text = (p) => readFile(at(p), "utf8"), json = async (p) => JSON.parse(await text(p));
 const all = await gather(), web = await threads(all), { pieces } = await json("data/pieces.json"), notes = await json("data/art-notes.json"), art = await json("public/live/walls/art.json");
@@ -60,4 +60,11 @@ test("telling somebody is a person's own post: it opens with words, tags one art
     assert.ok(h.includes(encodeURIComponent(w)) && h.includes(encodeURIComponent(`https://officenoun.xyz/by/${p.slug}/`)), p.slug); assert.ok(h.includes(">Tell "), p.slug);
   }
   for (const p of web.people) assert.equal(p.tell ?? null, tell(all.people.find((q) => q.slug === p.slug)));
+});
+test("saying yes to the show is the artist's own post, about their own page, and only somebody with an X name gets the button", () => {
+  let n = 0; for (const p of all.people) {
+    const h = sheet(p, all), m = h.match(/href="([^"]+)">Say yes<\/a>/); assert.match(h, /when the person who made them has said yes/); if (!p.x) { assert.equal(m, null, p.slug); continue; }
+    const u = new URL(m[1].replaceAll("&amp;", "&")); n++; assert.equal(u.origin + u.pathname, "https://x.com/intent/tweet"); assert.equal(u.searchParams.get("url"), `https://officenoun.xyz/by/${p.slug}/`); assert.equal(u.searchParams.get("text"), yes(p)); assert.match(yes(p), /^yes\. my pictures? can go on @officenoun's show\.$/); assert.equal(yes(p).includes("pictures"), p.mine.length > 1);
+  }
+  assert.ok(n > 60);
 });
