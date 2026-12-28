@@ -46,10 +46,12 @@ test("the calendar is five minutes in UTC, with no alarm, invitee or submission 
   const generic = cards.calendar(sunday, null, before);
   assert.match(generic, /\r\nDTSTART:20270103T230000Z\r\nDTEND:20270103T230500Z\r\n/);
   assert.match(generic, /\r\nSUMMARY:Office Noun guest race\r\n/);
-  assert.doesNotMatch(generic, /ATTENDEE|VALARM|ORGANIZER|Stall|#horse-/);
+  assert.doesNotMatch(generic, /ATTENDEE|VALARM|ORGANIZER|Stall|#horse-|\/ticket\//);
   const guest = cards.read("#2893-13", before).guest;
   const file = cards.calendar(sunday, guest, before);
   assert.match(file, /SUMMARY:東京ゴジラ · Office Noun guest race/);
+  assert.match(file, /\r\nURL:https:\/\/officenoun\.xyz\/track\/\r\n/);
+  assert.ok(file.replace(/\r\n /g, "").includes("https://officenoun.xyz/track/ticket/#2893-13"));
   assert.match(file.replace(/\r\n /g, ""), /\/track\/book\/guests\/#horse-13/);
   assert.equal(file.match(/UID:.+/)[0], generic.match(/UID:.+/)[0]);
   const name = "馬".repeat(22) + ",a;b\\c\r\nATTENDEE:me";
