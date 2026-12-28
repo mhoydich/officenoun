@@ -1,16 +1,20 @@
 #!/usr/bin/env node
 /**
- * Read-only, zero-dependency 24/7 livestream health check for Office Noun.
+ * Read-only, zero-dependency, strictly first-party 24/7 livestream health check for Office Noun.
  *
- *   node scripts/streams/check.mjs             # human summary; exits 1 only if core self-hosted feeds fail
- *   node scripts/streams/check.mjs --json      # machine-readable JSON report
- *   node scripts/streams/check.mjs --strict    # also exit 1 on warnings (branch drift, lag, schedule cliff)
- *   node scripts/streams/check.mjs --no-git    # skip origin/live vs origin/live-next git check
+ *   node scripts/streams/check.mjs                          # check our own HLS, watch/IPTV/guide, schedule, and git parity
+ *   node scripts/streams/check.mjs --relay-log /path/to.log # also inspect local relay.py log (zero third-party polling)
+ *   node scripts/streams/check.mjs --json                   # machine-readable JSON report
+ *   node scripts/streams/check.mjs --strict                 # also exit 1 on warnings (branch drift, slow segments, lag)
+ *   node scripts/streams/check.mjs --no-git                 # skip origin/live vs origin/live-next git check
  *
- * Strictly read-only: holds no secrets, touches no running streams, never starts or stops broadcasts.
+ * Strictly first-party and read-only: contacts only Office Noun domains (officenoun.xyz and *.officenoun.pages.dev),
+ * holds no secrets, never polls external platforms, and never starts or stops broadcasts.
  */
 import { execFile } from "node:child_process";
-import { promisify } from "node:util";
+import { constants } from "node:fs";
+import { open } from "node:fs/promises";
+import { parseArgs, promisify } from "node:util";
 import { fileURLToPath } from "node:url";
 
 const execFileAsync = promisify(execFile);
@@ -18,63 +22,99 @@ const execFileAsync = promisify(execFile);
 export const CLOCK = Object.freeze({
   start: 1797940800, // 2026-12-22T12:00:00Z (4 am Pacific)
   seg: 6,
+  wallsSeg: 30,
   serverCutoffPieces: 200, // live-lib/floor.js returns 404 when seq < now - 200 (20 minutes)
 });
 
 export const THRESHOLDS = Object.freeze({
   segmentWarnMs: 2500, // warn well before 6s segment duration (catches 7s blocking lookups)
   segmentFailMs: 5500, // >= 5.5s for a 6s piece risks starvation
-  clockDriftWarnPieces: 5, // 30s drift on clock-indexed HLS feeds
+  clockDriftWarnSec: 30,
   scheduleFlatWarnHours: 18, // >= 18h unbroken single title signals a schedule cliff
-  pumpThumbStaleMs: 300_000, // 5 min without thumbnail Last-Modified update signals frozen stream
+  relayHeartbeatStaleSec: 900, // relay logs a heartbeat every 10 minutes
+  relayLagWarnSec: 900, // 15 min behind wall clock (approaching floor.js 20-min 404 cliff)
+  relayLagFailSec: 1140, // 19 min behind wall clock
 });
 
 export const ENDPOINTS = Object.freeze({
   officeHls: "https://live.officenoun.pages.dev/live/office.m3u8",
   floorHls: "https://live.officenoun.pages.dev/live/floor.m3u8",
+  floorNextHls: "https://live-next.officenoun.pages.dev/live/floor.m3u8",
   wallsHls: "https://walls-tv.officenoun.pages.dev/walls.m3u8",
+  wallsPieces: "https://walls-tv.officenoun.pages.dev/pieces.json",
   livePage: "https://officenoun.xyz/live/",
   tvM3u: "https://officenoun.xyz/tv.m3u",
   guideXml: "https://officenoun.pages.dev/guide.xml",
   liveNow: "https://live.officenoun.pages.dev/live/now",
   floorCheck: "https://live.officenoun.pages.dev/live/floor/check.json",
-  pumpMint: "8eR2JE36nE1J4DDYJugm5yCE4nxEtkfkoS5eCmcg8UKu",
-  pumpApi: "https://livestream-api.pump.fun/livestream?mintId=8eR2JE36nE1J4DDYJugm5yCE4nxEtkfkoS5eCmcg8UKu",
-  youtubeHandle: "https://www.youtube.com/@officenoun",
-  twitchIdLookup: "https://decapi.me/twitch/id/officenoun",
 });
 
-const UA = "office-streams-check/1";
-const BROWSER_UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/140 Safari/537.36";
+const UA = "office-streams-check/2";
+const origins = new Set([
+  "https://officenoun.xyz",
+  "https://officenoun.pages.dev",
+  "https://live.officenoun.pages.dev",
+  "https://live-next.officenoun.pages.dev",
+  "https://walls-tv.officenoun.pages.dev",
+]);
+
+/** Ensure a URL stays strictly on Office Noun's own HTTPS origins (never polls third-party platforms). */
+export function isOwnEndpoint(rawUrl) {
+  try {
+    const u = new URL(rawUrl);
+    return u.protocol === "https:" && !u.username && !u.password && origins.has(u.origin);
+  } catch {
+    return false;
+  }
+}
 
 /** Parse an HLS media playlist and resolve its segment URLs against baseUrl. */
 export function parseM3u8(text, baseUrl) {
   const lines = String(text ?? "").split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
-  const valid = lines[0] === "#EXTM3U";
+  let valid = lines[0] === "#EXTM3U" && !lines.includes("#EXT-X-ENDLIST");
+  const directory = baseUrl === ENDPOINTS.officeHls ? "s" : baseUrl === ENDPOINTS.wallsHls ? "walls" : "floor";
   let mediaSequence = null;
   let targetDuration = null;
+  let pendingDuration = false;
   let programDateTime = null;
   const segments = [];
   for (const line of lines) {
     if (line.startsWith("#EXT-X-MEDIA-SEQUENCE:")) {
       const v = Number(line.slice("#EXT-X-MEDIA-SEQUENCE:".length).trim());
-      if (Number.isFinite(v)) mediaSequence = v;
+      if (mediaSequence !== null || !/^#EXT-X-MEDIA-SEQUENCE:\d+$/.test(line) || !Number.isSafeInteger(v)) valid = false;
+      else mediaSequence = v;
     } else if (line.startsWith("#EXT-X-TARGETDURATION:")) {
       const v = Number(line.slice("#EXT-X-TARGETDURATION:".length).trim());
-      if (Number.isFinite(v)) targetDuration = v;
+      if (targetDuration !== null || !Number.isSafeInteger(v) || v <= 0) valid = false;
+      else targetDuration = v;
+    } else if (line.startsWith("#EXTINF:")) {
+      // Both stations use fixed-length pieces. Each URL must have its own duration.
+      const duration = /^#EXTINF:(\d+(?:\.\d+)?),/.exec(line);
+      if (pendingDuration || !duration || Number(duration[1]) !== targetDuration) valid = false;
+      pendingDuration = true;
     } else if (line.startsWith("#EXT-X-PROGRAM-DATE-TIME:") && !programDateTime) {
       programDateTime = line.slice("#EXT-X-PROGRAM-DATE-TIME:".length).trim();
     } else if (!line.startsWith("#")) {
+      if (!pendingDuration) valid = false;
+      pendingDuration = false;
       try {
-        segments.push(new URL(line, baseUrl).href);
+        const segment = new URL(line, baseUrl);
+        // These stations publish consecutive numbered pieces on the playlist origin.
+        // Reject a bad entry even if another good piece follows it. Never log its URL.
+        const expected = new URL(`${directory}/${mediaSequence + segments.length}.ts`, baseUrl);
+        if (mediaSequence === null || !isOwnEndpoint(segment) || segment.href !== expected.href) {
+          valid = false;
+        } else {
+          segments.push(segment.href);
+        }
       } catch {
-        // skip unparseable URI
+        valid = false;
       }
     }
   }
   const lastSegment = segments.at(-1) ?? null;
-  const lastSeqMatch = lastSegment ? /\/(\d+)\.ts(?:\?.*)?$/.exec(lastSegment) : null;
-  const lastSeq = lastSeqMatch ? Number(lastSeqMatch[1]) : null;
+  const lastSeq = lastSegment ? mediaSequence + segments.length - 1 : null;
+  if (!targetDuration || !segments.length || pendingDuration) valid = false;
   return { valid, mediaSequence, targetDuration, programDateTime, segments, lastSegment, lastSeq };
 }
 
@@ -82,15 +122,14 @@ export function parseM3u8(text, baseUrl) {
 export function isValidMpegTs(bytes) {
   if (!(bytes instanceof Uint8Array)) return false;
   if (bytes.length <= 188 || bytes.length % 188 !== 0) return false;
-  const packets = bytes.length / 188;
-  const mid = Math.floor(packets / 2) * 188;
-  const last = (packets - 1) * 188;
-  return bytes[0] === 0x47 && bytes[mid] === 0x47 && bytes[last] === 0x47;
+  for (let i = 0; i < bytes.length; i += 188) if (bytes[i] !== 0x47) return false;
+  return true;
 }
 
 /** Evaluate one HLS feed (playlist + latest TS segment fetch). */
 export function evaluateHls({
   id,
+  group = "core",
   playlistUrl,
   playlistStatus,
   playlistText,
@@ -106,7 +145,7 @@ export function evaluateHls({
   if (playlistError || playlistStatus !== 200) {
     return {
       id,
-      group: "core",
+      group,
       status: "fail",
       summary: `playlist ${playlistError ? `error (${playlistError})` : `HTTP ${playlistStatus}`}`,
       details: { playlistUrl, playlistStatus, playlistError: playlistError ?? null },
@@ -116,9 +155,9 @@ export function evaluateHls({
   if (!parsed.valid || !parsed.segments.length) {
     return {
       id,
-      group: "core",
+      group,
       status: "fail",
-      summary: "invalid m3u8 playlist (missing #EXTM3U or segments)",
+      summary: "invalid live playlist or unexpected segment URL or sequence",
       details: { playlistUrl, valid: parsed.valid, segmentCount: parsed.segments.length },
     };
   }
@@ -130,7 +169,7 @@ export function evaluateHls({
         : `invalid MPEG-TS (${segBytes?.length ?? 0} bytes)`;
     return {
       id,
-      group: "core",
+      group,
       status: "fail",
       summary: `latest segment failed: ${why}`,
       details: { playlistUrl, lastSegment: parsed.lastSegment, segStatus, bytes: segBytes?.length ?? 0, segMs },
@@ -149,11 +188,15 @@ export function evaluateHls({
 
   let clockDriftPieces = null;
   if (checkClock && parsed.lastSeq !== null) {
-    const expectedLast = Math.floor((nowMs / 1000 - CLOCK.start) / CLOCK.seg) - 1;
+    // Walls lists the current 30-second piece. Office and Floor list the last completed one.
+    const walls = playlistUrl === ENDPOINTS.wallsHls;
+    const seg = walls ? CLOCK.wallsSeg : CLOCK.seg;
+    const expectedLast = Math.floor((nowMs / 1000 - CLOCK.start) / seg) - (walls ? 0 : 1);
     clockDriftPieces = expectedLast - parsed.lastSeq;
-    if (Math.abs(clockDriftPieces) > THRESHOLDS.clockDriftWarnPieces) {
+    if (parsed.targetDuration !== seg || Math.abs(clockDriftPieces * seg) > THRESHOLDS.clockDriftWarnSec) {
       if (status === "ok") status = "warn";
-      warnings.push(`clock drift ${clockDriftPieces} pieces (${clockDriftPieces * CLOCK.seg}s)`);
+      if (parsed.targetDuration !== seg) warnings.push(`unexpected target duration ${parsed.targetDuration}s`);
+      if (clockDriftPieces) warnings.push(`clock drift ${clockDriftPieces} pieces (${clockDriftPieces * seg}s)`);
     }
   }
 
@@ -171,7 +214,7 @@ export function evaluateHls({
 
   return {
     id,
-    group: "core",
+    group,
     status,
     summary: extra.length ? `${base} (${extra.join("; ")})` : base,
     details: {
@@ -190,6 +233,53 @@ export function evaluateHls({
   };
 }
 
+/** The separate artist catalogue can include clips awaiting a slot in the film. */
+export function evaluateWallsPieces({ status, json, error }) {
+  if (error || status !== 200 || !json || !Array.isArray(json.pieces)) {
+    return {
+      id: "walls/pieces",
+      group: "core",
+      status: "fail",
+      summary: error ? `error (${error})` : `invalid pieces.json (HTTP ${status})`,
+      details: { url: ENDPOINTS.wallsPieces, status },
+    };
+  }
+  const count = json.pieces.length;
+  const missingBy = json.pieces.filter((p) => typeof p?.by !== "string" || !p.by.trim()).length;
+  if (count === 0) {
+    return {
+      id: "walls/pieces",
+      group: "core",
+      status: "fail",
+      summary: "empty artist catalogue",
+      details: { url: ENDPOINTS.wallsPieces, count, missingBy },
+    };
+  }
+  return {
+    id: "walls/pieces",
+    group: "core",
+    status: missingBy > 0 ? "warn" : "ok",
+    summary: missingBy ? `${count} pieces, ${missingBy} missing artist credit` : `${count} pieces with artist credits`,
+    details: { url: ENDPOINTS.wallsPieces, count, missingBy },
+  };
+}
+
+// Read the UTC timestamps emitted by functions/guide.xml.js. The guide is cached
+// for 10 minutes, so allow that interval plus a minute for delivery and clock skew.
+function guideCoverage(xml, channel, nowMs) {
+  const utc = (s) => Date.parse(s?.replace(/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)(\d\d) \+0000$/, "$1-$2-$3T$4:$5:$6Z"));
+  let count = 0, through = nowMs, invalid = false;
+  for (const [tag] of xml.matchAll(/<programme\b[^>]*>/g)) {
+    if (!tag.includes(`channel="${channel}.officenoun"`)) continue;
+    count++;
+    const start = utc(/\bstart="([^"]+)"/.exec(tag)?.[1]);
+    const stop = utc(/\bstop="([^"]+)"/.exec(tag)?.[1]);
+    if (!(start < stop) || start > through) invalid = true;
+    else through = Math.max(through, stop);
+  }
+  return { count, through: new Date(through).toISOString(), complete: !invalid && through >= nowMs + 86_400_000 - 660_000 };
+}
+
 /** Evaluate /live/ page, tv.m3u IPTV playlist, and XMLTV guide.xml. */
 export function evaluateLiveSurface({
   liveStatus,
@@ -201,10 +291,10 @@ export function evaluateLiveSurface({
   guideStatus,
   guideXml,
   guideError,
+  nowMs = Date.now(),
 }) {
   const checks = [];
 
-  // 1. /live/
   if (liveError || liveStatus !== 200) {
     checks.push({
       id: "surface/live",
@@ -214,9 +304,9 @@ export function evaluateLiveSurface({
       details: { url: ENDPOINTS.livePage, status: liveStatus },
     });
   } else {
-    const hasOffice = liveHtml.includes("office.m3u8");
-    const hasWalls = liveHtml.includes("walls.m3u8");
-    const hasTv = liveHtml.includes("tv.m3u");
+    const hasOffice = liveHtml.includes(ENDPOINTS.officeHls);
+    const hasWalls = liveHtml.includes(ENDPOINTS.wallsHls);
+    const hasTv = liveHtml.includes(ENDPOINTS.tvM3u);
     const missing = [!hasOffice && "office.m3u8", !hasWalls && "walls.m3u8", !hasTv && "tv.m3u"].filter(Boolean);
     checks.push({
       id: "surface/live",
@@ -227,7 +317,6 @@ export function evaluateLiveSurface({
     });
   }
 
-  // 2. tv.m3u
   if (tvError || tvStatus !== 200) {
     checks.push({
       id: "surface/tv-m3u",
@@ -239,9 +328,10 @@ export function evaluateLiveSurface({
   } else {
     const text = String(tvText ?? "");
     const okHeader = text.trimStart().startsWith("#EXTM3U");
-    const hasGuide = text.includes("guide.xml");
-    const hasOffice = text.includes("office.m3u8");
-    const hasWalls = text.includes("walls.m3u8");
+    const hasGuide = text.includes(ENDPOINTS.guideXml);
+    const addresses = text.split(/\r?\n/).map((line) => line.trim());
+    const hasOffice = addresses.includes(ENDPOINTS.officeHls);
+    const hasWalls = addresses.includes(ENDPOINTS.wallsHls);
     const missing = [!okHeader && "#EXTM3U", !hasGuide && "guide.xml", !hasOffice && "office.m3u8", !hasWalls && "walls.m3u8"].filter(Boolean);
     checks.push({
       id: "surface/tv-m3u",
@@ -252,7 +342,6 @@ export function evaluateLiveSurface({
     });
   }
 
-  // 3. guide.xml
   if (guideError || guideStatus !== 200) {
     checks.push({
       id: "surface/guide-xml",
@@ -263,17 +352,20 @@ export function evaluateLiveSurface({
     });
   } else {
     const xml = String(guideXml ?? "");
-    const hasTvRoot = xml.includes("<tv ");
-    const officeProgs = (xml.match(/<programme\b[^>]*channel="office\.officenoun"/g) || []).length;
-    const wallsProgs = (xml.match(/<programme\b[^>]*channel="walls\.officenoun"/g) || []).length;
+    const hasTvRoot = /<tv[\s>]/.test(xml) && xml.includes("</tv>");
+    const office = guideCoverage(xml, "office", nowMs);
+    const walls = guideCoverage(xml, "walls", nowMs);
+    const officeProgs = office.count, wallsProgs = walls.count;
     const total = officeProgs + wallsProgs;
-    const status = !hasTvRoot || total === 0 ? "fail" : officeProgs === 0 || wallsProgs === 0 ? "warn" : "ok";
+    const short = [!office.complete && "office", !walls.complete && "walls"].filter(Boolean);
+    const status = !hasTvRoot || total === 0 ? "fail" : short.length ? "warn" : "ok";
     checks.push({
       id: "surface/guide-xml",
       group: "core",
       status,
-      summary: `${total} programmes (office=${officeProgs}, walls=${wallsProgs})`,
-      details: { url: ENDPOINTS.guideXml, hasTvRoot, officeProgs, wallsProgs, total },
+      summary: `${total} programmes (office=${officeProgs}, walls=${wallsProgs})` +
+        (short.length ? `, incomplete 24h coverage for ${short.join(", ")}` : ""),
+      details: { url: ENDPOINTS.guideXml, hasTvRoot, officeProgs, wallsProgs, total, office, walls },
     });
   }
 
@@ -293,8 +385,9 @@ export function evaluateSchedule({ status, json, error, nowMs = Date.now() }) {
   }
   const horizonEnd = nowMs + 86_400_000;
   const rawEntries = json.guide
+    .filter(Boolean)
     .map((g) => ({ atMs: Date.parse(g.at), at: g.at, local: g.local, title: String(g.title ?? "").trim() }))
-    .filter((g) => Number.isFinite(g.atMs) && g.title);
+    .filter((g) => Number.isFinite(g.atMs) && g.atMs < horizonEnd && g.title);
   const entries = [];
   for (const e of rawEntries) {
     if (entries.at(-1)?.title !== e.title) entries.push(e);
@@ -363,11 +456,11 @@ export function evaluateFloorNumbers({ status, json, error }) {
   const shy = Boolean(json.state?.shy);
   const who = Array.isArray(json.who) ? json.who : [];
   const okSources = who.filter((w) => w && (w.ok === true || (w.status >= 200 && w.status < 300))).length;
-  const statusVal = !hasState ? "warn" : shy ? "warn" : "ok";
+  const statusVal = !hasState || shy || !okSources ? "warn" : "ok";
   const parts = [
     hasState ? "live state present" : "state null (film fallback)",
     shy ? "shy=true (upstream rate-limited)" : null,
-    who.length ? `sources ${okSources}/${who.length} ok` : null,
+    who.length ? `sources ${okSources}/${who.length} ok` : "no source diagnostics",
   ].filter(Boolean);
   return {
     id: "floor/numbers",
@@ -422,151 +515,94 @@ export function evaluateBranchParity({ stdout, error, skipped = false }) {
   };
 }
 
-/** Evaluate pump.fun livestream JSON + thumbnail Last-Modified liveness. */
-export function evaluatePumpFun({ apiStatus, apiJson, apiEmpty = false, apiError, thumbStatus, thumbLastMod, thumbBytes, thumbError, nowMs = Date.now() }) {
-  if (!apiError && (apiStatus === 204 || (apiStatus === 200 && apiEmpty))) {
-    return {
-      id: "platform/pumpfun",
-      group: "external",
-      status: "off",
-      summary: "off air (no active livestream)",
-      details: { id: null, isLive: false },
-    };
-  }
-  if (apiError || apiStatus !== 200 || !apiJson) {
-    return {
-      id: "platform/pumpfun",
-      group: "external",
-      status: "warn",
-      summary: apiError ? `API error (${apiError})` : `API HTTP ${apiStatus}`,
-      details: { url: ENDPOINTS.pumpApi, apiStatus },
-    };
-  }
-  if (!apiJson.isLive) {
-    return {
-      id: "platform/pumpfun",
-      group: "external",
-      status: "off",
-      summary: apiJson.id ? `off air (last clip ${apiJson.id})` : "off air (no active livestream)",
-      details: { id: apiJson.id ?? null, isLive: false },
-    };
-  }
-  const startMs = Number(apiJson.streamStartTimestamp);
-  const uptimeMin = Number.isFinite(startMs) ? Math.max(0, Math.round((nowMs - startMs) / 60_000)) : null;
-  const lastModMs = thumbLastMod ? Date.parse(thumbLastMod) : NaN;
-  const thumbAgeSec = Number.isFinite(lastModMs) ? Math.max(0, Math.round((nowMs - lastModMs) / 1000)) : null;
+// Only accept the relay's own messages. Never echo user-supplied log lines or paths.
+const HEARTBEAT_RE = /^up (\d+) minutes, piece (\d+)(?: \((\d+) s behind\))? and (\d+) in hand\. slowest piece (\d+(?:\.\d+)?) s\. (\d+) went round again$/;
+const ENDED_RE = /^the other end (?:hung up|stopped listening) after \d+ minutes\. (dialing again\.|not dialing again\.|that's enough for one hour\. stopping\.|nobody's answering\. stopping\.)$/;
 
-  let status = "ok";
-  const notes = [];
-  if (thumbError || thumbStatus !== 200) {
-    status = "warn";
-    notes.push(`thumbnail ${thumbError ? `error (${thumbError})` : `HTTP ${thumbStatus}`}`);
-  } else if (thumbAgeSec !== null && thumbAgeSec * 1000 > THRESHOLDS.pumpThumbStaleMs) {
-    status = "warn";
-    notes.push(`thumbnail stale (${thumbAgeSec}s old — stream may be frozen)`);
-  } else if (thumbAgeSec !== null) {
-    notes.push(`thumb updated ${thumbAgeSec}s ago`);
+/** Report local sender evidence only. A successful write to ffmpeg cannot prove public playback. */
+export function evaluateRelayLog({ text, mtimeMs, error, nowMs = Date.now() }) {
+  const result = (status, summary, details = {}) => ({ id: "relay/log", group: "advisory", status, summary, details });
+  if (error) return result("warn", "cannot read relay log");
+  if (!text?.trim()) return result("warn", "relay log is empty");
+
+  let state = "unknown", heartbeat = null, jumps = 0, redials = 0, replaying = false;
+  let reason = "";
+  for (const line of text.split(/\r?\n/)) {
+    const msg = /^\d{2}:\d{2}:\d{2} (.*)$/.exec(line)?.[1];
+    if (!msg) continue;
+    const end = ENDED_RE.exec(msg);
+    const hb = HEARTBEAT_RE.exec(msg);
+    if (msg === "on air") {
+      // The relay announces this before handing ffmpeg its first piece.
+      state = "starting";
+      heartbeat = null;
+      jumps = redials = 0;
+      replaying = false;
+    } else if (end?.[1] === "dialing again.") {
+      state = "reconnecting";
+      heartbeat = null;
+    } else if (end || /^stopped after \d+ minutes\.$/.test(msg)) {
+      state = "stopped";
+      reason = end?.[1] ?? "operator stop";
+    } else if (msg.startsWith("they picked up again.")) {
+      state = "reconnected";
+      heartbeat = null;
+      redials++;
+    } else if (msg.startsWith("nothing in hand after piece ")) {
+      replaying = true;
+    } else if (msg.startsWith("back to the show at piece ")) {
+      replaying = false;
+    } else if (/^fell \d+ seconds behind - jumping from piece /.test(msg)) {
+      jumps++;
+    } else if (hb && state !== "stopped" && state !== "reconnecting") {
+      state = "heartbeat";
+      heartbeat = {
+        upMin: Number(hb[1]), piece: Number(hb[2]), lagSec: hb[3] === undefined ? null : Number(hb[3]),
+        held: Number(hb[4]), slowestSec: Number(hb[5]), repeats: Number(hb[6]),
+      };
+    }
   }
 
-  const head = [
-    `LIVE clip ${apiJson.id}`,
-    uptimeMin !== null ? `up ${uptimeMin}m` : null,
-    `viewers=${apiJson.numParticipants ?? "?"}`,
-    ...notes,
-  ].filter(Boolean);
+  const ageSec = Number.isFinite(mtimeMs) ? Math.round((nowMs - mtimeMs) / 1000) : null;
+  const details = { state, heartbeat, jumps, redials, replaying, ageSec };
+  if (state === "stopped") return result("off", "relay stopped (" + reason + ")", details);
+  if (state === "unknown") return result("warn", "no relay heartbeat or start found", details);
+  if (!heartbeat) return result("warn", state + ", awaiting relay heartbeat", details);
 
-  return {
-    id: "platform/pumpfun",
-    group: "external",
-    status,
-    summary: head.join(", "),
-    details: {
-      id: apiJson.id,
-      isLive: true,
-      uptimeMin,
-      numParticipants: apiJson.numParticipants ?? null,
-      thumbnail: apiJson.thumbnail ?? null,
-      thumbStatus: thumbStatus ?? null,
-      thumbBytes: thumbBytes ?? null,
-      thumbAgeSec,
-    },
-  };
+  const { piece, lagSec, held, repeats } = heartbeat;
+  const warnings = [];
+  // relay.py computes lag from the absolute piece time. This remains reliable across
+  // midnight, log copies and subsequent diagnostic writes, unlike the file mtime.
+  const pieceAge = Math.floor(nowMs / 1000) - (CLOCK.start + piece * CLOCK.seg);
+  const heartbeatAge = lagSec === null ? ageSec : pieceAge - lagSec;
+  details.heartbeatAgeSec = heartbeatAge;
+  if (ageSec > THRESHOLDS.relayHeartbeatStaleSec) warnings.push("log stale");
+  if (heartbeatAge === null || heartbeatAge < -5) warnings.push("cannot verify heartbeat time");
+  if (heartbeatAge > THRESHOLDS.relayHeartbeatStaleSec) warnings.push("stale heartbeat");
+  if (lagSec === null && pieceAge > THRESHOLDS.relayHeartbeatStaleSec + CLOCK.serverCutoffPieces * CLOCK.seg) {
+    warnings.push("legacy heartbeat reports an old piece");
+  }
+  if (replaying) warnings.push("repeating buffered footage");
+  if (lagSec >= THRESHOLDS.relayLagWarnSec) warnings.push("lag " + lagSec + "s, near the 20m cutoff");
+  const status = lagSec >= THRESHOLDS.relayLagFailSec ? "fail" : warnings.length ? "warn" : "ok";
+  const summary = [
+    "last local heartbeat" + (heartbeatAge === null ? "" : " " + heartbeatAge + "s ago"),
+    "piece " + piece + (lagSec === null ? "" : " (" + lagSec + "s behind)"),
+    held + " in hand", "repeats=" + repeats, "jumps=" + jumps, "redials=" + redials, ...warnings,
+  ].join(", ");
+  return result(status, summary, details);
 }
 
-/** Evaluate public YouTube handle reachability (read-only; no keys, respects SCAR-YT-KEY). */
-export function evaluateYoutube({ status, error }) {
-  if (error) {
-    return {
-      id: "platform/youtube",
-      group: "external",
-      status: "warn",
-      summary: `probe error (${error})`,
-      details: { url: ENDPOINTS.youtubeHandle },
-    };
+async function fetchTimed(fetchImpl, url, { timeoutMs = 10_000 } = {}) {
+  if (!isOwnEndpoint(url)) {
+    return { status: null, ms: 0, error: "blocked non-first-party URL" };
   }
-  if (status === 404) {
-    return {
-      id: "platform/youtube",
-      group: "external",
-      status: "off",
-      summary: "@officenoun returned 404 (no public handle; canonical streams live on our own HLS)",
-      details: { url: ENDPOINTS.youtubeHandle, status },
-    };
-  }
-  return {
-    id: "platform/youtube",
-    group: "external",
-    status: status === 200 ? "ok" : "warn",
-    summary: `@officenoun HTTP ${status}`,
-    details: { url: ENDPOINTS.youtubeHandle, status },
-  };
-}
-
-/** Evaluate public Twitch channel existence (read-only). */
-export function evaluateTwitch({ status, text, error }) {
-  if (error) {
-    return {
-      id: "platform/twitch",
-      group: "external",
-      status: "warn",
-      summary: `lookup unavailable (${error})`,
-      details: { url: ENDPOINTS.twitchIdLookup },
-    };
-  }
-  const clean = String(text ?? "").trim();
-  if (status === 200 && /^\d+$/.test(clean)) {
-    return {
-      id: "platform/twitch",
-      group: "external",
-      status: "ok",
-      summary: `account officenoun exists (id ${clean})`,
-      details: { url: ENDPOINTS.twitchIdLookup, status, twitchId: clean },
-    };
-  }
-  if (status === 400 || /not found|invalid/i.test(clean)) {
-    return {
-      id: "platform/twitch",
-      group: "external",
-      status: "off",
-      summary: "no officenoun Twitch account found",
-      details: { url: ENDPOINTS.twitchIdLookup, status },
-    };
-  }
-  return {
-    id: "platform/twitch",
-    group: "external",
-    status: "warn",
-    summary: `unexpected lookup response (HTTP ${status})`,
-    details: { url: ENDPOINTS.twitchIdLookup, status },
-  };
-}
-
-async function fetchTimed(fetchImpl, url, { timeoutMs = 10_000, headers = { "user-agent": UA }, method = "GET" } = {}) {
   const t0 = performance.now();
   try {
-    const res = await fetchImpl(url, { method, headers, redirect: "follow", signal: AbortSignal.timeout(timeoutMs) });
-    const buf = method === "HEAD" ? new Uint8Array(0) : new Uint8Array(await res.arrayBuffer());
-    return { ok: res.ok, status: res.status, headers: res.headers, bytes: buf, ms: performance.now() - t0, error: null };
+    // Validate before sending. Checking res.url after fetch follows a redirect is too late.
+    const res = await fetchImpl(url, { headers: { "user-agent": UA }, redirect: "error", signal: AbortSignal.timeout(timeoutMs) });
+    const bytes = new Uint8Array(await res.arrayBuffer());
+    return { status: res.status, headers: res.headers, bytes, ms: performance.now() - t0, error: null };
   } catch (err) {
     return { ok: false, status: null, headers: null, bytes: new Uint8Array(0), ms: performance.now() - t0, error: String(err?.message || err).slice(0, 120) };
   }
@@ -574,19 +610,20 @@ async function fetchTimed(fetchImpl, url, { timeoutMs = 10_000, headers = { "use
 
 const decode = (bytes) => new TextDecoder().decode(bytes);
 
-async function probeHls(fetchImpl, id, playlistUrl, { checkClock = false, timeoutMs = 10_000, nowMs }) {
+async function probeHls(fetchImpl, id, playlistUrl, { group = "core", checkClock = false, timeoutMs = 10_000, nowMs }) {
   const pl = await fetchTimed(fetchImpl, playlistUrl, { timeoutMs });
   if (pl.error || pl.status !== 200) {
-    return evaluateHls({ id, playlistUrl, playlistStatus: pl.status, playlistError: pl.error, nowMs, checkClock });
+    return evaluateHls({ id, group, playlistUrl, playlistStatus: pl.status, playlistError: pl.error, nowMs, checkClock });
   }
   const playlistText = decode(pl.bytes);
   const parsed = parseM3u8(playlistText, playlistUrl);
   if (!parsed.valid || !parsed.lastSegment) {
-    return evaluateHls({ id, playlistUrl, playlistStatus: pl.status, playlistText, nowMs, checkClock });
+    return evaluateHls({ id, group, playlistUrl, playlistStatus: pl.status, playlistText, nowMs, checkClock });
   }
   const seg = await fetchTimed(fetchImpl, parsed.lastSegment, { timeoutMs });
   return evaluateHls({
     id,
+    group,
     playlistUrl,
     playlistStatus: pl.status,
     playlistText,
@@ -601,14 +638,35 @@ async function probeHls(fetchImpl, id, playlistUrl, { checkClock = false, timeou
 }
 
 async function defaultGitRevList() {
-  const { stdout } = await execFileAsync("git", ["rev-list", "--left-right", "--oneline", "origin/live...origin/live-next"], { timeout: 5000 });
+  const { stdout } = await execFileAsync("git", ["rev-list", "--left-right", "--oneline", "origin/live...origin/live-next"], {
+    timeout: 5000, env: { ...process.env, GIT_NO_LAZY_FETCH: "1" },
+  });
   return stdout;
 }
 
-/** Run the full 24/7 health check suite. Supports injected fetch/git/nowMs for offline testing. */
+export async function readRelayTail(path) {
+  // A 24/7 log can be very large. Read one bounded tail from one file even during rotation.
+  const file = await open(path, constants.O_RDONLY | constants.O_NONBLOCK);
+  try {
+    const info = await file.stat();
+    if (!info.isFile()) throw new Error("expected a regular log file");
+    // Read one extra byte so a line starting exactly at the boundary survives.
+    const start = Math.max(0, info.size - 64 * 1024 - 1);
+    const buffer = Buffer.alloc(info.size - start);
+    const { bytesRead } = await file.read(buffer, 0, buffer.length, start);
+    const tail = buffer.toString("utf8", 0, bytesRead);
+    return { text: info.size > 64 * 1024 ? tail.replace(/^[^\n]*(?:\n|$)/, "") : tail, mtimeMs: info.mtimeMs };
+  } finally {
+    await file.close();
+  }
+}
+
+/** Run the full first-party 24/7 health check suite. Supports injected I/O for offline testing. */
 export async function runChecks({
   fetchImpl = globalThis.fetch,
   gitExec = defaultGitRevList,
+  relayLogPath = null,
+  readRelayLog = readRelayTail,
   nowMs = Date.now(),
   skipGit = false,
   timeoutMs = 10_000,
@@ -616,20 +674,22 @@ export async function runChecks({
   const [
     officeHls,
     floorHls,
+    floorNextHls,
     wallsHls,
+    wallsPiecesRes,
     liveRes,
     tvRes,
     guideRes,
     nowRes,
     floorCheckRes,
     gitRes,
-    pumpRes,
-    ytRes,
-    twitchRes,
+    relayLogRes,
   ] = await Promise.all([
-    probeHls(fetchImpl, "hls/office", ENDPOINTS.officeHls, { checkClock: true, timeoutMs, nowMs }),
-    probeHls(fetchImpl, "hls/floor", ENDPOINTS.floorHls, { checkClock: true, timeoutMs, nowMs }),
-    probeHls(fetchImpl, "hls/walls", ENDPOINTS.wallsHls, { checkClock: false, timeoutMs, nowMs }),
+    probeHls(fetchImpl, "hls/office", ENDPOINTS.officeHls, { group: "core", checkClock: true, timeoutMs, nowMs }),
+    probeHls(fetchImpl, "hls/floor", ENDPOINTS.floorHls, { group: "core", checkClock: true, timeoutMs, nowMs }),
+    probeHls(fetchImpl, "hls/floor-next", ENDPOINTS.floorNextHls, { group: "advisory", checkClock: true, timeoutMs, nowMs }),
+    probeHls(fetchImpl, "hls/walls", ENDPOINTS.wallsHls, { group: "core", checkClock: true, timeoutMs, nowMs }),
+    fetchTimed(fetchImpl, ENDPOINTS.wallsPieces, { timeoutMs }),
     fetchTimed(fetchImpl, ENDPOINTS.livePage, { timeoutMs }),
     fetchTimed(fetchImpl, ENDPOINTS.tvM3u, { timeoutMs }),
     fetchTimed(fetchImpl, ENDPOINTS.guideXml, { timeoutMs }),
@@ -638,45 +698,23 @@ export async function runChecks({
     skipGit
       ? Promise.resolve({ skipped: true })
       : gitExec().then((stdout) => ({ stdout }), (err) => ({ error: String(err?.message || err).split("\n")[0].slice(0, 120) })),
-    fetchTimed(fetchImpl, ENDPOINTS.pumpApi, { timeoutMs, headers: { "user-agent": BROWSER_UA } }),
-    fetchTimed(fetchImpl, ENDPOINTS.youtubeHandle, { timeoutMs, method: "HEAD" }),
-    fetchTimed(fetchImpl, ENDPOINTS.twitchIdLookup, { timeoutMs }),
+    relayLogPath ? readRelayLog(relayLogPath).catch(() => ({ error: true })) : null,
   ]);
 
-  let nowJson = null;
-  let nowParseErr = nowRes.error;
-  if (!nowParseErr && nowRes.status === 200) {
-    try { nowJson = JSON.parse(decode(nowRes.bytes)); } catch (e) { nowParseErr = e.message; }
-  }
-
-  let floorCheckJson = null;
-  let floorCheckErr = floorCheckRes.error;
-  if (!floorCheckErr && floorCheckRes.status === 200) {
-    try { floorCheckJson = JSON.parse(decode(floorCheckRes.bytes)); } catch (e) { floorCheckErr = e.message; }
-  }
-
-  let pumpJson = null;
-  let pumpEmpty = false;
-  let pumpParseErr = pumpRes.error;
-  if (!pumpParseErr && pumpRes.status === 200) {
-    const rawPump = decode(pumpRes.bytes).trim();
-    if (!rawPump) {
-      pumpEmpty = true;
-    } else {
-      try { pumpJson = JSON.parse(rawPump); } catch (e) { pumpParseErr = e.message; }
-    }
-  }
-
-  let thumbRes = null;
-  if (pumpJson?.isLive && typeof pumpJson.thumbnail === "string" && pumpJson.thumbnail.startsWith("https://")) {
-    const bust = `${pumpJson.thumbnail}${pumpJson.thumbnail.includes("?") ? "&" : "?"}t=${Math.floor(nowMs / 1000)}`;
-    thumbRes = await fetchTimed(fetchImpl, bust, { timeoutMs, headers: { "user-agent": BROWSER_UA } });
-  }
+  const parseJson = (res) => {
+    if (res.error || res.status !== 200) return { json: null, error: res.error };
+    try { return { json: JSON.parse(decode(res.bytes)), error: null }; } catch (e) { return { json: null, error: e.message }; }
+  };
+  const wallsPieces = parseJson(wallsPiecesRes);
+  const nowParsed = parseJson(nowRes);
+  const floorCheckParsed = parseJson(floorCheckRes);
 
   const checks = [
     officeHls,
     floorHls,
+    floorNextHls,
     wallsHls,
+    evaluateWallsPieces({ status: wallsPiecesRes.status, json: wallsPieces.json, error: wallsPieces.error }),
     ...evaluateLiveSurface({
       liveStatus: liveRes.status,
       liveHtml: decode(liveRes.bytes),
@@ -687,29 +725,21 @@ export async function runChecks({
       guideStatus: guideRes.status,
       guideXml: decode(guideRes.bytes),
       guideError: guideRes.error,
-    }),
-    evaluateSchedule({ status: nowRes.status, json: nowJson, error: nowParseErr, nowMs }),
-    evaluateFloorNumbers({ status: floorCheckRes.status, json: floorCheckJson, error: floorCheckErr }),
-    evaluateBranchParity(gitRes),
-    evaluatePumpFun({
-      apiStatus: pumpRes.status,
-      apiJson: pumpJson,
-      apiEmpty: pumpEmpty,
-      apiError: pumpParseErr,
-      thumbStatus: thumbRes?.status ?? null,
-      thumbLastMod: thumbRes?.headers?.get?.("last-modified") ?? null,
-      thumbBytes: thumbRes?.bytes?.length ?? null,
-      thumbError: thumbRes?.error ?? null,
       nowMs,
     }),
-    evaluateYoutube({ status: ytRes.status, error: ytRes.error }),
-    evaluateTwitch({ status: twitchRes.status, text: decode(twitchRes.bytes), error: twitchRes.error }),
+    evaluateSchedule({ status: nowRes.status, json: nowParsed.json, error: nowParsed.error, nowMs }),
+    evaluateFloorNumbers({ status: floorCheckRes.status, json: floorCheckParsed.json, error: floorCheckParsed.error }),
+    evaluateBranchParity(gitRes),
   ];
+
+  if (relayLogRes) {
+    checks.push(evaluateRelayLog({ ...relayLogRes, nowMs }));
+  }
 
   const counts = { ok: 0, warn: 0, off: 0, fail: 0, skip: 0 };
   for (const c of checks) counts[c.status] = (counts[c.status] ?? 0) + 1;
   const coreOk = checks.filter((c) => c.group === "core").every((c) => c.status !== "fail");
-  const strictOk = counts.fail === 0 && counts.warn === 0;
+  const strictOk = counts.fail === 0 && counts.warn === 0 && counts.off === 0;
 
   return {
     checkedAt: new Date(nowMs).toISOString(),
@@ -731,25 +761,32 @@ export function formatReport(report) {
   return lines.join("\n");
 }
 
+const usage = "Usage: node scripts/streams/check.mjs [--json] [--no-git] [--strict] [--relay-log <path>] [--timeout <ms>]";
+
 async function cli(argv) {
-  let jsonOut = false;
-  let skipGit = false;
-  let strict = false;
-  let timeoutMs = 10_000;
-  for (let i = 0; i < argv.length; i++) {
-    const a = argv[i];
-    if (a === "--json") jsonOut = true;
-    else if (a === "--no-git") skipGit = true;
-    else if (a === "--strict") strict = true;
-    else if (a === "--timeout" && argv[i + 1]) timeoutMs = Math.max(1000, Number(argv[++i]) || 10_000);
-    else if (a === "-h" || a === "--help") {
-      console.log("Usage: node scripts/streams/check.mjs [--json] [--no-git] [--strict] [--timeout <ms>]");
-      return 0;
-    }
+  let options;
+  try {
+    options = parseArgs({ args: argv, options: {
+      json: { type: "boolean" }, strict: { type: "boolean" }, "no-git": { type: "boolean" },
+      "relay-log": { type: "string" }, timeout: { type: "string", default: "10000" },
+      help: { type: "boolean", short: "h" },
+    } }).values;
+  } catch {
+    console.error(usage);
+    return 2;
   }
-  const report = await runChecks({ skipGit, timeoutMs });
-  console.log(jsonOut ? JSON.stringify(report, null, 2) : formatReport(report));
-  return strict ? (report.strictOk ? 0 : 1) : report.coreOk ? 0 : 1;
+  if (options.help) {
+    console.log(usage);
+    return 0;
+  }
+  const timeoutMs = Number(options.timeout);
+  if (!Number.isInteger(timeoutMs) || timeoutMs < 1000 || timeoutMs > 2_147_483_647 || options["relay-log"] === "") {
+    console.error(usage);
+    return 2;
+  }
+  const report = await runChecks({ skipGit: options["no-git"], relayLogPath: options["relay-log"], timeoutMs });
+  console.log(options.json ? JSON.stringify(report, null, 2) : formatReport(report));
+  return (options.strict ? report.strictOk : report.coreOk) ? 0 : 1;
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
