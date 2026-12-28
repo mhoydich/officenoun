@@ -144,7 +144,7 @@ function coin(f, still, named = true) {
     if (last !== null) { edge.textContent = say('edge', { first: money(gets[0].got), last: money(last) }); edge.hidden = false; if (last < 80) edge.classList.add('warn'); } })();
   /* what the price counts that isn't in the pool. it's in the pool's own account, so nobody has to be asked */
   (async () => { const look = async (key, more) => (await rpc('getAccountInfo', [key, { encoding: 'base64', commitment: 'confirmed', ...more }], 3))?.value;
-    for (const at of homes.get(f.id)?.at || []) { const a = await look(at), p = a && paintOn(a.owner, a.data[0]); if (p?.coin !== f.id) continue; if (!(p.n > 0)) { if (still()) { paint.textContent = say('painted_none'); paint.hidden = false; } return; }
+    for (const at of homes.get(f.id)?.at || []) { const a = await look(at), p = a && paintOn(a.owner, a.data[0]); if (p?.coin !== f.id) continue; if (!(p.n + p.wait > 0)) { if (still()) { paint.textContent = say('painted_none'); paint.hidden = false; } return; }
       const k = (await look(p.key, { dataSlice: { offset: 0, length: 72 } })), three = k && painted(p, holds(k.data[0])?.amount); if (!still()) return; if (three) { paint.textContent = say('painted', three); paint.hidden = false; } return; } })().catch(() => {});
   get('https://api.rugcheck.xyz/v1/tokens/' + f.id + '/report/summary', 2).then((j) => { if (!still()) return; const r = (j.risks || []).map((x) => x.name); flags.textContent = r.length ? say('rug_marks', { list: r.join(', ') }) : say('rug_none'); if (r.length) flags.className = 'warn'; }).catch(() => { if (still()) flags.textContent = say('rug_down'); });
 }

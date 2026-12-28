@@ -159,8 +159,8 @@ test('what the last hundred of a big sale brings', () => {
 });
 
 test('the part of a price that is not in the pool', () => {
-  const PUMPS = 'pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA', key = (n) => new Uint8Array(32).fill(n), pool = (extra, long = 301) => { const b = new Uint8Array(long); b.set(key(3), 43); b.set(key(4), 75); b.set(key(5), 171); if (long >= 261) { const v = new DataView(b.buffer), n = BigInt(extra); v.setBigUint64(245, BigInt.asUintN(64, n), true); v.setBigInt64(253, n >> 64n, true); } return btoa(String.fromCharCode(...b)); };
-  assert.deepEqual(paintOn(PUMPS, pool(17584506026)), { coin: base58(key(3)), mint: base58(key(4)), key: base58(key(5)), n: 17584506026 });
+  const PUMPS = 'pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA', key = (n) => new Uint8Array(32).fill(n), pool = (extra, long = 301, fees = [0, 0]) => { const b = new Uint8Array(long); b.set(key(3), 43); b.set(key(4), 75); b.set(key(5), 171); if (long >= 261) { const v = new DataView(b.buffer), n = BigInt(extra); v.setBigUint64(245, BigInt.asUintN(64, n), true); v.setBigInt64(253, n >> 64n, true); if (long >= 287) { v.setBigUint64(271, BigInt(fees[0]), true); v.setBigUint64(279, BigInt(fees[1]), true); } } return btoa(String.fromCharCode(...b)); };
+  assert.deepEqual(paintOn(PUMPS, pool(17584506026)), { coin: base58(key(3)), mint: base58(key(4)), key: base58(key(5)), n: 17584506026, wait: 0 });
   /* it can be less than nothing too: fees somebody's owed, that the price leaves out */
   assert.equal(paintOn(PUMPS, pool(-5000000)).n, -5000000);
   /* an older pool that never had the number, and somebody else's kind of pool */
@@ -169,7 +169,11 @@ test('the part of a price that is not in the pool', () => {
   assert.deepEqual(Object.values(painted(p(2516198000, USDC), 105557890000)).slice(1), ['$108,074', '$105,558', '$2,516']);
   assert.equal(painted(p(17584506026), 40e9).all, '57.6 SOL'); assert.equal(painted(p(2e9), 10e9).gone, '2 SOL');
   /* FairVenue's two snapshots, from thecolony.ai: 110 SOL in the vault with 0.03 of fees waiting, and the same pool once they've been collected */
-  assert.deepEqual(pricedFrom(p(-0.03e9), 110e9), { counted_in: 'SOL', in_the_vault: 110, adjustment: -0.03, price_uses: 109.97 }); assert.equal(pricedFrom(p(0), 109.97e9).price_uses, 109.97);
+  assert.deepEqual(pricedFrom(p(-0.03e9), 110e9), { counted_in: 'SOL', in_the_vault: 110, adjustment: -0.03, price_uses: 109.97, not_there: -0.03, fees_waiting: 0 }); assert.equal(pricedFrom(p(0), 109.97e9).price_uses, 109.97);
+  /* and the test FairVenue wrote after that: 0.03 that isn't there and 0.03 waiting cancel out in the one number, and both still have to show */
+  const both = paintOn(PUMPS, pool(0, 301, [20000000, 10000000])); assert.equal(both.wait, 30000000); assert.deepEqual(pricedFrom({ ...both, mint: SOL }, 5.03e9), { counted_in: 'SOL', in_the_vault: 5.03, adjustment: 0, price_uses: 5.03, not_there: 0.03, fees_waiting: 0.03 });
+  assert.deepEqual([painted({ ...both, mint: SOL }, 5.03e9).there, painted({ ...both, mint: SOL }, 5.03e9).gone], ['5 SOL', '0 SOL']);
+  assert.equal(painted({ mint: SOL, n: -30000000, wait: 30000000 }, 110e9), null); assert.equal(paintOn(PUMPS, pool(5, 270)).wait, 0);
   assert.equal(pricedFrom(p(17584506026), 104.1e9).price_uses, 121.684506026); assert.equal(pricedFrom(p(5e9, PUMP), 1e9), null); assert.equal(pricedFrom(p(5e9), undefined), null); assert.equal(pricedFrom(null, 1e9), null);
   /* none, less than none, hardly any, no pool to compare it with, or paid with some other coin */
   for (const x of [[p(0), 1e9], [p(-5), 1e9], [p(1e6), 1e12], [p(5e9), undefined], [p(5e9, PUMP), 1e9], [null, 1e9]]) assert.equal(painted(...x), null);
