@@ -149,6 +149,12 @@ async function main() {
     const all = wall.filter((p) => p.c === c);
     list.push({ c, t: "", name: `${all.length} ${set.name}`, by: all[0].by, at: all.map((p) => p.at).sort().at(-1), kind: "set", set: all.map((p) => [p.t, p.pic]), who: drew[c] ? [home.get(drew[c].address)] : [], line: set.line, ...(set.fact ? { fact: set.fact } : {}) });
   }
+  // a place we've got that isn't on Tezos and has a page of its own, like our buildings in Turf. the page says which ones, in order
+  for (const { page, says, art, name, ...place } of book.places ?? []) {
+    const html = readFileSync(new URL(`../public/${page}index.html`, import.meta.url), "utf8"), set = [...html.matchAll(/<div class="lot"[^>]* data-see="(\d+)"/g)].map((m) => [m[1], `${m[1]}.webp`]);
+    if (set.length < 2) throw new Error(`nothing found on /${page}`);
+    list.push({ c: place.c, t: "", name: `${set.length} ${name}`, by: place.by, at: place.at, kind: "set", art, go: page, says, set, who: [], line: place.line, fact: place.fact });
+  }
   const out = {
     read: new Date().toISOString().slice(0, 16) + "Z",
     people: folk.map((f, i) => {

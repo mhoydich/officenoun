@@ -4,6 +4,7 @@ import { arrivals, fetchInto, signedFor, keyOf, link } from "../../wall/chain.mj
 const $ = (id) => document.getElementById(id), root = document.documentElement;
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
 const ART = "../../wall/art/", copy = (c, t) => `${c.slice(3, 11)}-${t.slice(0, 16)}`.toLowerCase(); // our own copies, made by scripts/walls-pictures.py
+const from = (p) => (p.art ? `../../${p.art}` : ART), whole = (p) => (p.go ? `../../${p.go}` : `https://objkt.com/collections/${p.c}`); // a place we've got has its own pictures and its own page
 const still = matchMedia("(prefers-reduced-motion: reduce)"), set = new URLSearchParams(location.search).has("tv");
 if (set) root.classList.add("tv");
 
@@ -20,16 +21,16 @@ function fit(w, h) {
 function size() {
   const f = $("frame").firstElementChild, p = news ?? pieces[held ?? up];
   if (!f || !p) return;
-  if (p.kind === "set") { const cols = innerWidth >= 860 ? Math.ceil(Math.sqrt(p.set.length * 1.5)) : Math.ceil(Math.sqrt(p.set.length)), rows = Math.ceil(p.set.length / cols), [w] = fit(cols, rows); f.style.width = `${w}px`; f.style.setProperty("--cols", cols); return; }
+  if (p.kind === "set") { const n = p.set.length, about = Math.ceil(Math.sqrt(innerWidth >= 860 ? n * 1.5 : n)), cols = [about, about - 1, about + 1].find((c) => n % c === 0) ?? about, rows = Math.ceil(p.set.length / cols), [w] = fit(cols, rows); f.style.width = `${w}px`; f.style.setProperty("--cols", cols); return; }
   const [w, h] = fit(p.w || 1, p.h || 1);
   for (const e of $("frame").children) { e.style.width = `${w}px`; e.style.height = `${h}px`; }
 }
 function hang(p) {
   const old = $("frame"), a = old.cloneNode(false);
-  a.href = p.kind === "set" ? `https://objkt.com/collections/${p.c}` : link(p.c, p.t);
+  a.href = p.kind === "set" ? whole(p) : link(p.c, p.t);
   if (p.kind === "set") {
-    const g = el("span", "set");
-    for (const [, pic] of p.set) { const i = el("img"); i.src = ART + pic; i.alt = ""; g.append(i); }
+    const g = el("span", p.go ? "set town" : "set");
+    for (const [, pic] of p.set) { const i = el("img"); i.src = from(p) + pic; i.alt = ""; g.append(i); }
     a.append(g); a.setAttribute("aria-label", p.name);
   } else {
     const small = el("img"); small.alt = p.by ? `${p.name}, by ${p.by}` : p.name; small.src = p.pic ? ART + p.pic : p.src; a.append(small);
@@ -70,7 +71,7 @@ function write(p) {
   g.hidden = g.children.length < 2; $("near").textContent = i >= 0 ? neighbours(people, i) : "";
   $("line").textContent = p.line ?? "";
   const l = $("links"); l.textContent = "";
-  if (p.kind === "set") l.append(away(`https://objkt.com/collections/${p.c}`, `The whole collection`));
+  if (p.kind === "set") l.append(away(whole(p), p.says ?? "The whole collection"));
   else { l.append(away(link(p.c, p.t), p.kind === "play" ? "Open it and play" : "The picture’s own page")); for (const x of F) { if (!x.name) continue; if (x.x) l.append(away(`https://x.com/${x.x}`, `@${x.x}`)); l.append(away(`https://objkt.com/users/${x.w[0]}`, `More by ${x.name}`)); } }
   if (i >= 0 && !$("homes").hidden) light(i);
 }
@@ -107,7 +108,7 @@ function feed() {
   for (const [p, i] of list) {
     if (p.at !== day) { day = p.at; const w = when(day, now).replace(/^on /, ""), li = el("li", "day", w[0].toUpperCase() + w.slice(1)); $("feed").append(li); rows.push({ li }); }
     const li = el("li"), b = el("button"), im = el("img"), s = el("span"), t = el("time");
-    b.type = "button"; im.src = ART + (p.pic ?? p.set[0][1]); im.alt = ""; im.loading = "lazy"; im.width = im.height = 64;
+    b.type = "button"; im.src = from(p) + (p.pic ?? p.set[0][1]); im.alt = ""; im.loading = "lazy"; im.width = im.height = 64;
     s.append(el("b", "", p.name), p.kind === "set" ? "a set" : p.by || "no name on the wallet", p.gift ? ", a gift" : "");
     b.append(im, s, t); b.addEventListener("click", () => { stop(i); $("hall").scrollIntoView({ behavior: still.matches ? "auto" : "smooth" }); });
     li.append(b); $("feed").append(li); rows.push({ li, t, i });
