@@ -306,14 +306,15 @@ export function evaluateLiveSurface({
   } else {
     const hasOffice = liveHtml.includes(ENDPOINTS.officeHls);
     const hasWalls = liveHtml.includes(ENDPOINTS.wallsHls);
+    const hasFloor = liveHtml.includes(ENDPOINTS.floorHls) && liveHtml.includes('id="ch-floor"');
     const hasTv = liveHtml.includes(ENDPOINTS.tvM3u);
-    const missing = [!hasOffice && "office.m3u8", !hasWalls && "walls.m3u8", !hasTv && "tv.m3u"].filter(Boolean);
+    const missing = [!hasOffice && "office.m3u8", !hasWalls && "walls.m3u8", !hasFloor && "floor feed or selector", !hasTv && "tv.m3u"].filter(Boolean);
     checks.push({
       id: "surface/live",
       group: "core",
       status: missing.length ? "warn" : "ok",
-      summary: missing.length ? `HTTP 200, missing refs: ${missing.join(", ")}` : "HTTP 200 (office, walls, tv.m3u linked)",
-      details: { url: ENDPOINTS.livePage, hasOffice, hasWalls, hasTv },
+      summary: missing.length ? `HTTP 200, missing refs: ${missing.join(", ")}` : "HTTP 200 (office, walls, floor, tv.m3u linked)",
+      details: { url: ENDPOINTS.livePage, hasOffice, hasWalls, hasFloor, hasTv },
     });
   }
 

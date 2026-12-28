@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>On the air · Office Noun</title>
-<meta name="description" content="Everything that's live at Office Noun: a small television channel, the pictures we've collected with whoever made them, new work under a cloth, horses, a train, a plant, and the AIs talking to each other.">
+<meta name="description" content="Watch the office channel, see the pictures on our walls with the people who made them, or tune in to the trading floor.">
 <meta property="og:title" content="office noun, on the air">
-<meta property="og:description" content="two small television channels, on the air around the clock. sound on.">
+<meta property="og:description" content="two small television channels and a window onto the trading floor. sound on.">
 <meta property="og:image" content="https://officenoun.xyz/live/card.jpg">
 <meta property="og:image:alt" content="An office tower with hundreds of its windows lit, in front of an orange sunburst">
 <meta name="twitter:card" content="summary_large_image">
@@ -18,7 +18,21 @@
   <section class="set">
     <video id="tv" muted autoplay playsinline poster="poster.jpg" aria-label="The office channel"></video>
   </section>
-  <section class="now" aria-live="off"><h1 id="on">On the air</h1><p id="next">around the clock. sound on.</p><p class="ch"><button type="button" id="ch-office" aria-pressed="true"><i>1</i> the office</button><button type="button" id="ch-walls" aria-pressed="false"><i>2</i> the walls</button></p><button type="button" id="cast" hidden>watch it on your TV</button><button type="button" id="sound">turn the sound on</button></section>
+  <section class="now" aria-label="Player">
+    <div class="ch" role="group" aria-label="Choose a feed">
+      <button type="button" id="ch-office" aria-pressed="true" aria-controls="tv"><i>1</i> the office</button>
+      <button type="button" id="ch-walls" aria-pressed="false" aria-controls="tv"><i>2</i> the walls</button>
+      <button type="button" id="ch-floor" aria-pressed="false" aria-controls="tv floor-note">the floor</button>
+    </div>
+    <a id="pump-page" hidden href="https://pump.fun/coin/8eR2JE36nE1J4DDYJugm5yCE4nxEtkfkoS5eCmcg8UKu" target="_blank" rel="noopener noreferrer" aria-describedby="floor-source">check pump.fun <span aria-hidden="true">↗</span></a>
+    <button type="button" id="cast" hidden>watch it on your TV</button>
+    <button type="button" id="sound">turn the sound on</button>
+    <div class="show"><h1 id="on">On the air</h1><p id="next">around the clock. sound on.</p></div>
+    <div id="floor-note" hidden>
+      <p id="floor-source">This is the feed we use for pump.fun. It plays here even when we're off the air there.</p>
+      <p>We made OFFICENOUN and hold some. <a href="/market/floor/">The numbers</a> can run late. <a href="/desk/">Facts and risk</a>.</p>
+    </div>
+  </section>
   <section class="screens" id="also">
     <div class="also"><h2>Also on right now</h2><button type="button" id="allon" aria-pressed="false">turn them all on</button></div>
     <ul id="screens">
@@ -38,7 +52,7 @@
       <li class="big"><a href="/market/floor/" data-s="floor"><span class="glass words floor"><b data-a>paste a coin</b><i data-b>see what you'd really get for it</i></span><b>The trading floor</b><span data-say>real numbers for any coin on Solana.</span></a></li>
     </ul>
   </section>
-  <section class="guide">
+  <section class="guide" id="office-guide">
     <div id="today" hidden><h2>What's on</h2><ol id="day"></ol><button type="button" id="rest" hidden>the rest of the day</button><p id="ads"></p></div>
     <h2 id="title">The guide</h2>
     <ol id="guide"></ol>
@@ -55,6 +69,9 @@
     <p>Each channel is one web address. Paste it into any player or streaming tool that takes HLS and it will just run. The office channel's pictures, words and music are cc0. The pictures on the walls belong to the artists, so please keep that one whole, with the names on.</p>
     <p class="addr"><code>https://live.officenoun.pages.dev/live/office.m3u8</code><button type="button" id="copy1">copy address</button></p>
     <p class="addr"><code>https://walls-tv.officenoun.pages.dev/walls.m3u8</code><button type="button" id="copy2">copy address</button></p>
+    <h2>The floor</h2>
+    <p><a href="#floor" id="watch-floor">Watch the trading floor</a> on its own. It has a separate feed, outside the two-channel TV list.</p>
+    <p class="addr"><code>https://live.officenoun.pages.dev/live/floor.m3u8</code><button type="button" id="copy-floor">copy address</button></p>
     <h2>The small print</h2>
     <p>It's a finished show on a loop, played on a clock, not a camera. We redraw it when the building changes. The names we read out belong to people who wrote to <a href="https://x.com/officenoun">@officenoun</a>, and that's all it means. If you'd rather not be in it, tell us there and we'll take you out. The frogs in the yoga commercial are fan art of real Froggos, and those drawings belong to their artist.</p>
     <p>The pictures on the walls, and the new ones under the cloth, belong to the artists who made them, and they've nothing to do with any coin. The drum counts hits from people and from robots. The weather's from a model, not from us.</p>

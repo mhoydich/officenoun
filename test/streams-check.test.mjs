@@ -38,7 +38,7 @@ function makePlaylist(prefix, firstSeq, count = 10, duration = 6) {
   return lines.join("\n") + "\n";
 }
 
-const liveHtml = [ENDPOINTS.officeHls, ENDPOINTS.wallsHls, ENDPOINTS.tvM3u].join(" ");
+const liveHtml = [ENDPOINTS.officeHls, ENDPOINTS.wallsHls, ENDPOINTS.floorHls, '<button id="ch-floor">the floor</button>', ENDPOINTS.tvM3u].join(" ");
 const tvText = `#EXTM3U x-tvg-url="${ENDPOINTS.guideXml}"\n${ENDPOINTS.officeHls}\n${ENDPOINTS.wallsHls}`;
 function makeGuide(nowMs) {
   const start = nowMs - 60_000;
@@ -336,6 +336,12 @@ test("evaluateBranchParity, evaluateFloorNumbers, and evaluateLiveSurface", () =
   const input = { nowMs, liveStatus: 200, liveHtml, tvStatus: 200, tvText, guideStatus: 200, guideXml: makeGuide(nowMs) };
   const surface = evaluateLiveSurface(input);
   assert.deepEqual(surface.map((c) => c.status), ["ok", "ok", "ok"]);
+  for (const ref of [ENDPOINTS.floorHls, 'id="ch-floor"']) {
+    const [watch, list] = evaluateLiveSurface({ ...input, liveHtml: liveHtml.replace(ref, "") });
+    assert.equal(watch.status, "warn");
+    assert.equal(watch.details.hasFloor, false);
+    assert.equal(list.status, "ok");
+  }
   const shortGuide = input.guideXml.replace("20261229084622", "20261229040600");
   assert.match(evaluateLiveSurface({ ...input, guideXml: shortGuide })[2].summary, /incomplete 24h coverage for office/);
   assert.equal(evaluateLiveSurface({ ...input, nowMs: nowMs + 600_000 })[2].status, "ok");
