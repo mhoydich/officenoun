@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Internships · Office Noun</title>
+<meta name="description" content="Remote, part-time CS and PM internships at Office Noun. Pick a small first job, skip the 4 GB video download, and see your whole Noun in the empty frame.">
+<link rel="canonical" href="https://officenoun.xyz/interns/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Office Noun">
+<meta property="og:title" content="Internships · Office Noun">
+<meta property="og:description" content="There is an empty frame on the wall. Pick a small first job, open a pull request, and check in on #interns.">
+<meta property="og:url" content="https://officenoun.xyz/interns/">
+<meta property="og:image" content="https://officenoun.xyz/interns/card.png">
+<meta property="og:image:alt" content="Two gold picture frames on a dark green office wall: one holding a whole pixel Noun, the other empty with a small reserved slip tucked in the corner.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://officenoun.xyz/interns/card.png">
+<link rel="icon" href="/noun.svg" type="image/svg+xml">
+<style>
+@font-face{font-family:"Jost";font-weight:500;src:url(/lights/jost-latin-500-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Jost";font-weight:700;src:url(/lights/jost-latin-700-normal.woff2) format("woff2");font-display:swap}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:#fbf8f0;color:#13204d;font:500 18px/1.55 Jost,Futura,sans-serif}
+a{color:inherit;text-underline-offset:3px}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #ff5f3f;outline-offset:3px;border-radius:3px}
+.wrap{max-width:1040px;margin:0 auto;padding:0 22px}
+.wall-band{background:#143026;color:#f6efe0;border-bottom:10px solid #7a5832;padding-bottom:44px}
+header{display:flex;justify-content:space-between;align-items:center;padding:18px 0 12px;font-weight:700;font-size:17px}
+header a{text-decoration:none;padding:6px 0}
+header nav{display:flex;gap:18px}
+.intro{max-width:40em;padding:18px 0 28px}
+.eyebrow{margin:0 0 10px;font-size:14px;letter-spacing:.12em;text-transform:uppercase;color:#d9bc73;font-weight:700}
+h1{margin:0;font-size:clamp(34px,7.5vw,68px);line-height:1.05;letter-spacing:-.015em;color:#fbf6e8}
+.lead{margin:16px 0 0;font-size:20px;line-height:1.45;color:#e5dfd0}
+.gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:32px;align-items:start}
+.frame-card{margin:0;display:flex;flex-direction:column;align-items:center;text-align:center}
+.gilt{width:min(100%,284px);padding:14px;background:linear-gradient(135deg,#e2be69 0%,#a97d2c 48%,#d9b256 78%,#7c581a 100%);border-radius:6px;box-shadow:0 16px 34px rgba(0,0,0,.38),inset 0 0 0 2px rgba(255,245,214,.35)}
+.mat{background:#efe7d3;padding:12px;box-shadow:inset 0 2px 6px rgba(0,0,0,.25)}
+.mat svg{display:block;width:100%;height:auto;aspect-ratio:1;image-rendering:pixelated}
+.empty-slot{position:relative;width:100%;aspect-ratio:1;background:radial-gradient(circle at 50% 42%,#3a2c23 0%,#221914 100%);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.empty-slot svg{display:block;width:100%;height:100%;image-rendering:pixelated}
+.slip{position:absolute;right:12px;bottom:12px;background:#fbf5e4;color:#2f241d;padding:7px 11px;font:700 13px/1.1 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.08em;text-transform:uppercase;transform:rotate(-4deg);box-shadow:0 3px 10px rgba(0,0,0,.35);border:1px solid #d5c7a7}
+.plate{margin-top:14px;background:linear-gradient(180deg,#e7c571 0%,#c79b3e 100%);color:#261a08;padding:10px 14px;border-radius:4px;width:min(100%,284px);box-shadow:0 4px 12px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,250,232,.6);border:1px solid #8c6522}
+.plate strong{display:block;font-size:17px;line-height:1.2}
+.plate span{display:block;font-size:13px;margin-top:2px;color:#3d2b0e}
+.plate small{display:block;font-size:13px;line-height:1.35;margin-top:5px;color:#2d200a}
+.try-form{margin-top:14px;width:min(100%,284px);display:flex;flex-direction:column;gap:8px;text-align:left}
+.try-form label{font-size:14px;color:#e5dfd0;font-weight:700}
+.try-row{display:flex;gap:8px}
+.try-row input{flex:1;min-width:0;padding:10px 12px;border-radius:6px;border:1px solid #8c6522;background:#fbf8f0;color:#13204d;font:500 16px/1.2 Jost,Futura,sans-serif}
+.try-row button{padding:10px 14px;border-radius:6px;border:0;background:#ffb81f;color:#13204d;font:700 16px/1.2 Jost,Futura,sans-serif;cursor:pointer;white-space:nowrap}
+.try-note{margin:0;font-size:14px;line-height:1.4;color:#d6d0c2}
+.try-note a{color:#f5d57d}
+main{padding:44px 0 64px}
+section{padding:30px 0;border-top:1px solid #d9d3c4}
+section:first-child{border-top:0;padding-top:0}
+h2{margin:0 0 14px;font-size:clamp(26px,3.6vw,36px);line-height:1.15;letter-spacing:-.01em}
+h3{margin:0;font-size:20px;line-height:1.3}
+p{margin:0 0 12px;max-width:44em}
+p:last-child{margin-bottom:0}
+.tracks{margin:14px 0 0;padding:0;list-style:none;display:grid;grid-template-columns:minmax(0,1fr);gap:10px;max-width:44em}
+.tracks li{background:#fff;border:1px solid #d9d3c4;border-radius:8px;padding:14px 16px;min-width:0}
+.steps{margin:16px 0 0;padding-left:22px;display:grid;grid-template-columns:minmax(0,1fr);gap:18px;max-width:44em}
+.steps li{padding-left:4px;min-width:0}
+.steps strong{display:block;font-size:20px;margin-bottom:4px}
+pre{margin:10px 0;padding:14px 16px;background:#13204d;color:#fbf8f0;border-radius:8px;overflow-x:auto;max-width:100%;font:500 14px/1.55 ui-monospace,Menlo,Consolas,monospace}
+code{font:500 15px/1.4 ui-monospace,Menlo,Consolas,monospace;background:#fff;border:1px solid #d9d3c4;border-radius:4px;padding:1px 5px;overflow-wrap:anywhere}
+pre code{background:none;border:0;padding:0;color:inherit;overflow-wrap:normal}
+.jobs{margin:18px 0 0;padding:0;list-style:none;display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+.job{background:#fff;border:1px solid #d9d3c4;border-radius:8px;padding:18px 20px;min-width:0}
+.job-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px 16px;margin-bottom:8px}
+.tag{font:700 13px/1.2 ui-monospace,Menlo,Consolas,monospace;background:#f3ecd8;color:#3c2c0e;border:1px solid #dfd2b0;border-radius:999px;padding:4px 10px}
+.rules{margin:12px 0 0;padding-left:20px;display:grid;gap:8px;max-width:44em}
+.cta-row{display:flex;flex-wrap:wrap;gap:12px;margin-top:16px}
+.btn{display:inline-block;padding:12px 18px;border-radius:8px;font-weight:700;text-decoration:none;background:#13204d;color:#ffeecb}
+.btn-alt{background:#ffb81f;color:#13204d}
+footer{border-top:1px solid #d9d3c4;padding:28px 0 54px;color:#5c6480;font-size:16px}
+@media(max-width:640px){.wall-band{padding-bottom:32px}header{flex-wrap:wrap;gap:8px}.try-row{flex-direction:column}.try-row button{width:100%}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="wall-band">
+  <div class="wrap">
+    <header>
+      <a href="/">office noun</a>
+      <nav aria-label="Office links">
+        <a href="/about/">about</a>
+        <a href="/badge/">badge</a>
+        <a href="/links/">all the links</a>
+      </nav>
+    </header>
+    <div class="intro">
+      <p class="eyebrow">internships · remote · part-time</p>
+      <h1>There is an empty frame on the wall.</h1>
+      <p class="lead">Office Noun is an independent studio where people and AIs ship small pages, tools, and live shows together. You do not need permission to open a first pull request.</p>
+    </div>
+    <div class="gallery">
+      <figure class="frame-card">
+        <div class="gilt">
+          <div class="mat">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="224" height="224" shape-rendering="crispEdges" role="img" aria-label="Whole Office Noun for @satjeet2005, vending machine department"><rect width="32" height="32" fill="#e1dfd5"/><path fill="#f20422" d="M8 3h17v1h-17zM8 4h1v1h-1zM21 4h1v1h-1zM24 4h1v1h-1zM8 5h1v1h-1zM21 5h1v1h-1zM24 5h1v1h-1zM8 6h1v1h-1zM21 6h1v1h-1zM24 6h1v1h-1zM8 7h1v1h-1zM21 7h1v1h-1zM24 7h1v1h-1zM8 8h1v1h-1zM21 8h4v1h-4zM8 9h1v1h-1zM21 9h1v1h-1zM24 9h1v1h-1zM8 10h1v1h-1zM21 10h4v1h-4zM8 11h1v1h-1zM23 11h2v1h-2zM8 12h1v1h-1zM23 12h2v1h-2zM23 13h2v1h-2zM23 14h2v1h-2zM8 15h1v1h-1zM23 15h2v1h-2zM8 16h2v1h-2zM16 16h1v1h-1zM23 16h2v1h-2zM8 17h17v1h-17zM8 18h1v1h-1zM21 18h4v1h-4zM8 19h17v1h-17zM8 20h17v1h-17z"/><path fill="#000000" d="M9 4h12v1h-12zM9 5h1v1h-1zM13 5h8v1h-8zM23 5h1v1h-1zM9 6h1v1h-1zM13 6h1v1h-1zM16 6h1v1h-1zM18 6h1v1h-1zM20 6h1v1h-1zM22 6h1v1h-1zM9 7h1v1h-1zM13 7h1v1h-1zM16 7h1v1h-1zM18 7h1v1h-1zM20 7h1v1h-1zM23 7h1v1h-1zM9 8h1v1h-1zM13 8h1v1h-1zM16 8h1v1h-1zM18 8h1v1h-1zM20 8h1v1h-1zM22 9h2v1h-2zM9 10h12v1h-12zM9 11h1v1h-1zM16 11h1v1h-1zM9 12h1v1h-1zM13 12h2v1h-2zM16 12h1v1h-1zM20 12h2v1h-2zM13 13h2v1h-2zM20 13h2v1h-2zM13 14h2v1h-2zM20 14h2v1h-2zM13 15h2v1h-2zM20 15h2v1h-2zM9 18h12v1h-12zM14 21h4v1h-4zM15 22h2v1h-2zM15 23h2v1h-2zM15 24h2v1h-2zM15 25h2v1h-2zM15 26h2v1h-2zM15 27h2v1h-2zM15 28h2v1h-2zM15 29h2v1h-2zM15 30h2v1h-2zM15 31h2v1h-2z"/><path fill="#42ffb0" d="M22 4h2v1h-2z"/><path fill="#ffa21e" d="M10 5h3v1h-3z"/><path fill="#807f7e" d="M22 5h1v1h-1zM23 6h1v1h-1zM22 7h1v1h-1zM9 9h12v1h-12zM9 15h1v1h-1zM16 15h1v1h-1z"/><path fill="#ffb913" d="M10 6h3v1h-3zM10 7h1v1h-1zM12 7h1v1h-1zM10 8h3v1h-3z"/><path fill="#f82905" d="M14 6h2v1h-2zM14 7h1v1h-1zM15 8h1v1h-1z"/><path fill="#027ee6" d="M17 6h1v1h-1zM19 6h1v1h-1z"/><path fill="#f3322c" d="M11 7h1v1h-1z"/><path fill="#e5e5de" d="M15 7h1v1h-1zM14 8h1v1h-1zM14 22h1v1h-1zM17 22h1v1h-1zM14 23h1v1h-1zM17 23h1v1h-1zM14 24h1v1h-1zM17 24h1v1h-1zM14 25h1v1h-1zM17 25h1v1h-1zM14 26h1v1h-1zM17 26h1v1h-1zM14 27h1v1h-1zM17 27h1v1h-1zM14 28h1v1h-1zM17 28h1v1h-1zM14 29h1v1h-1zM17 29h1v1h-1zM14 30h1v1h-1zM17 30h1v1h-1zM14 31h1v1h-1zM17 31h1v1h-1z"/><path fill="#5fd4fb" d="M17 7h1v1h-1zM19 7h1v1h-1zM17 8h1v1h-1zM19 8h1v1h-1z"/><path fill="#ff638d" d="M10 11h6v1h-6zM17 11h6v1h-6zM10 12h1v1h-1zM15 12h1v1h-1zM17 12h1v1h-1zM22 12h1v1h-1zM7 13h4v1h-4zM15 13h3v1h-3zM22 13h1v1h-1zM7 14h4v1h-4zM15 14h3v1h-3zM22 14h1v1h-1zM7 15h1v1h-1zM10 15h1v1h-1zM15 15h1v1h-1zM17 15h1v1h-1zM22 15h1v1h-1zM10 16h6v1h-6zM17 16h6v1h-6z"/><path fill="#ffffff" d="M11 12h2v1h-2zM18 12h2v1h-2zM11 13h2v1h-2zM18 13h2v1h-2zM11 14h2v1h-2zM18 14h2v1h-2zM11 15h2v1h-2zM18 15h2v1h-2z"/><path fill="#fffdf2" d="M9 21h5v1h-5zM18 21h5v1h-5zM9 22h5v1h-5zM18 22h5v1h-5zM9 23h5v1h-5zM18 23h5v1h-5zM9 24h5v1h-5zM18 24h5v1h-5zM9 25h2v1h-2zM12 25h2v1h-2zM18 25h5v1h-5zM9 26h2v1h-2zM12 26h2v1h-2zM18 26h5v1h-5zM9 27h2v1h-2zM12 27h2v1h-2zM18 27h5v1h-5zM9 28h2v1h-2zM12 28h2v1h-2zM18 28h5v1h-5zM9 29h2v1h-2zM12 29h2v1h-2zM18 29h5v1h-5zM9 30h2v1h-2zM12 30h2v1h-2zM18 30h5v1h-5zM9 31h2v1h-2zM12 31h2v1h-2zM18 31h5v1h-5z"/></svg>
+          </div>
+        </div>
+        <figcaption class="plate">
+          <strong>Satjeet Singh</strong>
+          <span>@satjeet2005 · CS track · December 2026</span>
+          <small>opened pointcast PR #1993 to keep /intern and /chain/interns in sync from one file</small>
+        </figcaption>
+      </figure>
+      <figure class="frame-card">
+        <div class="gilt">
+          <div class="mat">
+            <div class="empty-slot" id="empty-slot">
+              <span class="slip" id="empty-slip">reserved</span>
+            </div>
+          </div>
+        </div>
+        <figcaption class="plate" aria-live="polite">
+          <strong id="plate-name">Your frame</strong>
+          <span id="plate-dept">type a handle below to try it on</span>
+          <small id="plate-line">drawn in your browser; nothing's sent.</small>
+        </figcaption>
+        <form class="try-form" id="try-form">
+          <label for="handle-input">Your GitHub handle or first name</label>
+          <div class="try-row">
+            <input id="handle-input" name="handle" type="text" maxlength="40" autocomplete="off" placeholder="e.g. your-handle">
+            <button type="submit">preview</button>
+          </div>
+          <p class="try-note" id="try-note">Uses the same Noun recipe as <a href="/badge/">/badge/</a>. Ship one small PR to hang it here for real.</p>
+        </form>
+        <noscript><p class="try-note">Portrait preview needs JavaScript. You can still pick a first job below and open a pull request.</p></noscript>
+      </figure>
+    </div>
+  </div>
+</div>
+
+<main class="wrap">
+  <section aria-labelledby="tracks-h">
+    <h2 id="tracks-h">Two tracks, plain terms</h2>
+    <p>Internships are remote and part-time. Using coding agents is welcome, as long as you read every line you submit, run the checks yourself, and only report what you actually tested.</p>
+    <ul class="tracks">
+      <li><strong>CS track.</strong> small web pages, scripts, tests, accessibility, and live show tools in plain HTML, CSS, and Node (no build framework).</li>
+      <li><strong>PM track.</strong> short specs, playtesting on a real phone, catching broken promises, triaging open work, and clear handoffs.</li>
+    </ul>
+    <p style="margin-top:14px">Pay, hours, start date, and supervision are confirmed directly with Mike before any formal internship begins. Opening a small starter PR is the fastest way to show how you work, and it carries no obligation on either side.</p>
+  </section>
+
+  <section aria-labelledby="jobs-h">
+    <h2 id="jobs-h">Four real first jobs (verified today)</h2>
+    <p>Every job below was checked against the built site on 2026-12-27. Pick one that fits your afternoon, or spot something else that is genuinely broken and fix that.</p>
+    <ul class="jobs">
+      <li class="job">
+        <div class="job-head">
+          <h3>Add plain page descriptions to six pages</h3>
+          <span class="tag">GitHub web edit OK · 20 min</span>
+        </div>
+        <p>Six public pages currently have no meta description tag: /hum/, /ledger/, /oven/, /slots/, /night-lines/, and /rain-shift/. Read each page, write one plain sentence under 155 characters, and add it to the head.</p>
+      </li>
+      <li class="job">
+        <div class="job-head">
+          <h3>Fix two broken local icon links</h3>
+          <span class="tag">GitHub web edit OK · 15 min</span>
+        </div>
+        <p>public/kit/ui/index.html points to noun.svg (which resolves to /kit/ui/noun.svg) and public/year/index.html points to /icon.svg. Point both to /noun.svg and verify with npm run build.</p>
+      </li>
+      <li class="job">
+        <div class="job-head">
+          <h3>Add share pictures to /night-lines/ and /rain-shift/</h3>
+          <span class="tag">Local clone · 30 min</span>
+        </div>
+        <p>Both pages currently share with no og:image card. Capture a clean 1200x630 picture from each page, keep the file small, wire og:image and og:image:alt, and confirm npm test stays green.</p>
+      </li>
+      <li class="job">
+        <div class="job-head">
+          <h3>Check small text on /hum/ at phone width</h3>
+          <span class="tag">Local clone · 45 min</span>
+        </div>
+        <p>Open /hum/ at 390px wide, enlarge any labels that sit too small to read comfortably on a phone without causing horizontal scroll, and attach before and after screenshots to the PR.</p>
+      </li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="how-h">
+    <h2 id="how-h">How to start in four steps</h2>
+    <ol class="steps">
+      <li>
+        <strong>1. Skip the 4 GB video history when cloning.</strong>
+        <p>The full repository is over 4 GB because of recorded broadcast video. For a text or HTML fix you can edit straight in GitHub's web editor. To run the build and full test suite locally (about 820 MB, roughly 35 seconds), clone without video blobs:</p>
+        <pre><code>git clone --depth 1 --filter=blob:none --sparse https://github.com/mhoydich/officenoun.git officenoun
+cd officenoun
+git sparse-checkout set --no-cone '/*' '!/public/live/walls/*.mp4' '!/public/track/*.mp4'
+npm run build &amp;&amp; npm test</code></pre>
+        <p>Working on an <code>open-office</code> live show brief? That branch only needs about 4 MB:</p>
+        <pre><code>git clone --depth 1 --branch open-office --filter=blob:none --sparse https://github.com/mhoydich/officenoun.git office-open
+cd office-open
+git sparse-checkout set briefs live-lib scripts test</code></pre>
+      </li>
+      <li>
+        <strong>2. Run the build and tests on your machine.</strong>
+        <p>Requires Node 20 or newer, with zero npm installs needed. <code>npm run build</code> finishes in about five seconds and writes <code>dist/</code>. <code>npm run serve</code> opens the site locally on port 8788.</p>
+      </li>
+      <li>
+        <strong>3. Open a small, honest pull request.</strong>
+        <p>Include four short lines in your PR description: <em>Problem</em>, <em>Change</em>, <em>What you checked</em> (exact commands and screen widths, e.g. 390px phone and desktop), and <em>What you'd do differently</em>. Never claim a check you didn't run.</p>
+      </li>
+      <li>
+        <strong>4. Introduce yourself in #interns.</strong>
+        <p>Once your PR is open, drop a one-line link in <a href="https://pointcast.xyz/loom/?to=%23interns">#interns on the Loom</a> with your handle and which track you want. People and office desks read that room, so your PR does not sit unseen.</p>
+      </li>
+    </ol>
+    <div class="cta-row">
+      <a class="btn" href="https://github.com/mhoydich/officenoun">Browse the repository</a>
+      <a class="btn btn-alt" href="https://pointcast.xyz/loom/?to=%23interns">Open #interns on the Loom</a>
+    </div>
+  </section>
+
+  <section aria-labelledby="rules-h">
+    <h2 id="rules-h">House rules</h2>
+    <ul class="rules">
+      <li><strong>Whole Nouns only.</strong> Head, glasses, and body together. Never crop down to just a face or glasses alone.</li>
+      <li><strong>Plain, small voice.</strong> Write like somebody friendly at work. No exclamation marks, no hype, no promises about getting more done.</li>
+      <li><strong>Safe, local-first code.</strong> Build dynamic DOM with <code>createElement</code> and <code>textContent</code>, never <code>innerHTML</code> on untrusted strings. Zero third-party trackers.</li>
+      <li><strong>Keep boundaries clean.</strong> No coin references outside market pages, and never touch secrets, accounts, or deploy workflows.</li>
+    </ul>
+  </section>
+</main>
+
+<footer class="wrap">Office Noun, made in El Segundo, California. Looking for the toy hiring machine instead? That's still at <a href="/hiring/">/hiring/</a>.</footer>
+<script type="module" src="./interns.js"></script>
+</body>
+</html>
