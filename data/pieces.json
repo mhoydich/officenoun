@@ -3,6 +3,86 @@
  "film": "https://walls-tv.officenoun.pages.dev",
  "pieces": [
   {
+   "slug": "meow-the-croco-rider",
+   "c": "KT1Qz9Wu3QX5BBKy8FGzsgYiceTaqbZmXZJc",
+   "t": "36",
+   "name": "Meow - The Croco Rider.",
+   "by": "P1",
+   "x": [
+    "PWITHTHEONE"
+   ],
+   "link": "https://objkt.com/tokens/KT1Qz9Wu3QX5BBKy8FGzsgYiceTaqbZmXZJc/36",
+   "shop": "https://objkt.com/users/tz2CxkyjP6w2wWXpX1FW8y6o3C5GDyxB8g7H",
+   "site": null,
+   "on": "2026-12-27",
+   "how": "bought",
+   "kind": "cat",
+   "line": "he's got a crocodile on a skateboard and a fish on a string.",
+   "know": "they jump right over a duck and her three ducklings. nobody's hurt.",
+   "pic": "qz9wu3qx-36.webp",
+   "soon": true
+  },
+  {
+   "slug": "rat-race",
+   "c": "KT1Qz9Wu3QX5BBKy8FGzsgYiceTaqbZmXZJc",
+   "t": "47",
+   "name": "Rat Race",
+   "by": "P1",
+   "x": [
+    "PWITHTHEONE"
+   ],
+   "link": "https://objkt.com/tokens/KT1Qz9Wu3QX5BBKy8FGzsgYiceTaqbZmXZJc/47",
+   "shop": "https://objkt.com/users/tz2CxkyjP6w2wWXpX1FW8y6o3C5GDyxB8g7H",
+   "site": null,
+   "on": "2026-12-27",
+   "how": "bought",
+   "kind": "animal",
+   "line": "two bins, neck and neck. there's a rat driving each one.",
+   "know": "p1 made it for teztrash, in december 2022.",
+   "pic": "qz9wu3qx-47.webp",
+   "soon": true
+  },
+  {
+   "slug": "flamercy",
+   "c": "KT1VVEv27tVURxSQYJpMgpuZxc4NKTQoNhD6",
+   "t": "4",
+   "name": "Flamercy",
+   "by": "caroxaurio",
+   "x": [
+    "caroxaurio"
+   ],
+   "link": "https://objkt.com/tokens/KT1VVEv27tVURxSQYJpMgpuZxc4NKTQoNhD6/4",
+   "shop": "https://objkt.com/users/tz1UddFaBjqSw6NSpfEue64CUjgb24SkWX7b",
+   "site": null,
+   "on": "2026-12-27",
+   "how": "bought",
+   "kind": "animal",
+   "line": "there's a pigeon and a magic wand, and then there's a flamingo.",
+   "know": "the pigeon's called mercy. watch the floor at the end. still a pigeon.",
+   "pic": "vvev27tv-4.webp",
+   "soon": true
+  },
+  {
+   "slug": "blckwrx-32-transmutation",
+   "c": "KT1ABUhpy4eBgyjBYMWHtjDiaAeomvQo3tpw",
+   "t": "37",
+   "name": "BLCKWRX #32- Transmutation",
+   "by": "Daniel W.",
+   "x": [
+    "danielwponto02"
+   ],
+   "link": "https://objkt.com/tokens/KT1ABUhpy4eBgyjBYMWHtjDiaAeomvQo3tpw/37",
+   "shop": "https://objkt.com/users/tz1NnocCetPcTzSgj1PWJSP4nzYBx5VCkHQ1",
+   "site": "https://linktr.ee/danielw01",
+   "on": "2026-12-27",
+   "how": "bought",
+   "kind": "thing",
+   "line": "the cube goes round, and there's a small fire over the monitor.",
+   "know": "daniel drew all forty-eight frames by hand. it's four seconds long.",
+   "pic": "abuhpy4e-37.webp",
+   "soon": true
+  },
+  {
    "slug": "tetris",
    "c": "KT1XaCf6gkjFnKg3QmPfn6gep53moMvjkj1E",
    "t": "43079",
