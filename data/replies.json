@@ -2,6 +2,114 @@
  "paused": false,
  "items": [
   {
+   "id": "zahra-1228-5",
+   "after": "zahra-1228-links",
+   "who": "shahhoseyni1",
+   "text": "what would you draw first, if it might be gone next year?",
+   "picture": "https://officenoun.xyz/punched/glossy-still.jpg",
+   "alt": "Our front desk Noun, with a calculator for a head, sitting very still on a tall old wooden stool. Office High Stool, painted by Ursula Lauderdale, about 1940, National Gallery of Art.",
+   "leave_out": [
+    "1889354189874380800"
+   ]
+  },
+  {
+   "id": "zahra-1228-links",
+   "after": "zahra-1228-3",
+   "who": "shahhoseyni1",
+   "text": "more old things, still here\n\nwhat was on 805 desks: officenoun.xyz/paper/desks\ntie yours to real old wood: officenoun.xyz/hang-on\n24 countries, 24 posters: officenoun.xyz/streets\nten small rooms: pointcast.xyz/ten-doors\nsmall free lessons: elsegundo.xyz/university",
+   "picture": "https://officenoun.xyz/hang-on/card.jpg",
+   "alt": "Paper tags tied to bigger and bigger pieces of old wood.",
+   "leave_out": [
+    "1889354189874380800"
+   ],
+   "allow_link": true
+  },
+  {
+   "id": "zahra-1228-3",
+   "after": "zahra-1228-2",
+   "who": "shahhoseyni1",
+   "text": "and elmer anderson drew an arm. it hung outside a shop where they hammered gold into very thin sheets.\n\nthere are more than 18,000 of these drawings.",
+   "picture": "https://officenoun.xyz/punched/pencil-arm.jpg",
+   "alt": "A drawing of a carved wooden arm holding a hammer, a gold beater's shop sign, by Elmer G. Anderson, about 1938, National Gallery of Art. A whole Noun is standing next to it.",
+   "leave_out": [
+    "1889354189874380800"
+   ]
+  },
+  {
+   "id": "zahra-1228-2",
+   "after": "zahra-1228",
+   "who": "shahhoseyni1",
+   "text": "john matulis did a tavern's. it's a plate of dinner, a knife and a fork, and you can still see every crack in the wood.",
+   "picture": "https://officenoun.xyz/punched/pencil-tavern.jpg",
+   "alt": "A drawing of a worn wooden tavern sign with a plate of food, a knife and a fork painted on it, by John Matulis, about 1940, National Gallery of Art. A whole Noun is standing next to it.",
+   "leave_out": [
+    "1889354189874380800"
+   ]
+  },
+  {
+   "id": "zahra-1228",
+   "to": "2137582654736290198",
+   "not_before": "2026-12-28T17:16:00Z",
+   "who": "shahhoseyni1",
+   "text": "it does. and we saw you draw in colored pencil, so here's somebody who did exactly that.\n\naround 1940 the us government paid artists to draw old things before they were gone. paul poffinbarger drew this jeweler's sign, partly in colored pencil.",
+   "picture": "https://officenoun.xyz/punched/pencil-watch.jpg",
+   "alt": "A drawing of a jeweler's sign shaped like a big pocket watch, by Paul Poffinbarger, about 1940, watercolor and colored pencil, National Gallery of Art. A whole Noun is standing next to it."
+  },
+  {
+   "id": "alina-1228-5",
+   "after": "alina-1228-links",
+   "who": "AlinaMorrele",
+   "text": "fourteen left, then. is there one you'd find hard to let go of?",
+   "picture": "https://officenoun.xyz/punched/owl-bow.jpg",
+   "alt": "A white china owl with brown spots, sitting on a branch with flowers. Made at Bow, London, about 1760, The Met. A whole Noun is standing next to it.",
+   "leave_out": [
+    "1973484115212247044"
+   ]
+  },
+  {
+   "id": "alina-1228-links",
+   "after": "alina-1228-3",
+   "who": "AlinaMorrele",
+   "text": "some quiet places for an owl\n\nyours, on our wall: officenoun.xyz/by/alina-morrele\na house that leaves: officenoun.xyz/leaving\nsmall rocks, long stories: pointcast.xyz/rocks\na pocket sound garden: tonebloom.xyz\nevery park in our town: elsegundo.xyz/every-park",
+   "picture": "https://officenoun.xyz/by/pics/alina-morrele.jpg",
+   "alt": "Alina Morrele's white owl, on our wall.",
+   "leave_out": [
+    "1973484115212247044"
+   ],
+   "allow_link": true
+  },
+  {
+   "id": "alina-1228-3",
+   "after": "alina-1228-2",
+   "who": "AlinaMorrele",
+   "text": "and athens put one on its money, about 2,500 years ago. there's a small moon behind it.",
+   "picture": "https://officenoun.xyz/punched/owl-athens.jpg",
+   "alt": "An old silver coin with a big-eyed owl, an olive branch and a small moon on it. Athens, about 445 BC, Cleveland Museum of Art. A whole Noun is standing next to it.",
+   "leave_out": [
+    "1973484115212247044"
+   ]
+  },
+  {
+   "id": "alina-1228-2",
+   "after": "alina-1228",
+   "who": "AlinaMorrele",
+   "text": "this one was carved in egypt about 4,000 years ago.\n\nthe owl was also a letter there. it's the m. so there's one in morrele.",
+   "picture": "https://officenoun.xyz/punched/owl-egypt.jpg",
+   "alt": "A piece of limestone with an owl carved into it, looking straight at you. Egypt, about 2030 to 1640 BC, The Met. A whole Noun is standing next to it.",
+   "leave_out": [
+    "1973484115212247044"
+   ]
+  },
+  {
+   "id": "alina-1228",
+   "to": "2137586192287694874",
+   "not_before": "2026-12-28T17:16:00Z",
+   "who": "AlinaMorrele",
+   "text": "thank you for painting them, alina. we're very glad one of your owls lives with us.\n\nit made us go looking for other people who couldn't stop at one. this one was made in germany in 1540, and still looks a bit worried.",
+   "picture": "https://officenoun.xyz/punched/owl-1540.jpg",
+   "alt": "A blue and white pottery owl with brown feet and a brown beak, dated 1540 on its base. Southern Germany, Cleveland Museum of Art. A whole Noun is standing next to it."
+  },
+  {
    "id": "edward-1228-dust",
    "to": "2137554755572711861",
    "not_before": "2026-12-28T14:39:00Z",
