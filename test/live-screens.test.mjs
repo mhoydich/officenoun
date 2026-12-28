@@ -10,10 +10,10 @@ const KT = "KT1QqTVamPvqEHMCKkzvYN8mxsxCCYjQKsdD", row = (o) => ({ name: "A pict
 
 test("every screen is a real page of ours, with something to say before it's heard anything", async () => {
   const tiles = [...live.matchAll(/<li(?: class="big")?><a href="([^"]+)" data-s="(\w+)">.*?<b>([^<]+)<\/b><span data-say>([^<]+)<\/span><\/a><\/li>/g)];
-  assert.equal(tiles.length, 12); assert.equal(new Set(tiles.map((t) => t[2])).size, 12);
+  assert.equal(tiles.length, 14); assert.equal(new Set(tiles.map((t) => t[2])).size, 14);
   for (const [, href, name, , say] of tiles) {
     assert.ok(say.length > 8, name);
-    if (/^https:/.test(href)) { assert.match(href, /^https:\/\/(pointcast|elsegundo)\.xyz\//); continue; }
+    if (/^https:/.test(href)) { assert.match(href, /^https:\/\/((pointcast|elsegundo)\.xyz\/|www\.industrynext\.xyz\/two-bells\/)/); continue; }
     const path = href.replace(/#.*$/, ""); await access(at(`${path.startsWith("/") ? path.slice(1) : `live/${path}`}index.html`));
   }
   for (const [, u] of live.matchAll(/src="(stills\/[^"]+)"/g)) await access(at(`live/${u}`));
