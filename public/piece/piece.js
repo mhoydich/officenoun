@@ -25,7 +25,7 @@ const play = $("toy"); if (play && v) {
   play.onclick = (e) => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); flip(); }; play.onkeydown = (e) => { if (e.key === " ") { e.preventDefault(); flip(); } };
   if (location.hash === "#play") flip();
 }
-if (q) q.oninput = () => { const s = q.value.trim().toLowerCase().replace(/^@/, ""); let n = 0; for (const li of $("folk").children) { li.hidden = !li.dataset.q.includes(s); n += !li.hidden; } $("none").hidden = n > 0; };
+if (q) q.oninput = () => { const s = q.value.trim().toLowerCase().replace(/^@/, ""); let n = 0; for (const li of $("folk").children) { li.hidden = !li.dataset.q.includes(s); n += !li.hidden; } $("none").hidden = n > 0; $("rest").hidden = !!s; /* so whoever you're looking for comes straight up */ };
 
 /* A note to pass on. Only the visitor decides where it goes. */
 const copyNote = $("copy-note");
