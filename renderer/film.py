@@ -3,8 +3,9 @@ from wall import *
 from order import REELS
 F=660; OPEN=240; PAN=36; PW=96                       # frames: one piece, the opener, the walk between two pieces
 ease=lambda t:t*t*(3-2*t)
-OPENERS=[("everything on our walls,","and who made it."),("we didn’t mean to buy","sixteen cats."),("seven of our frogs","have the same hat."),("if you made one of these:","hello."),
- ("the owl works nights.","he’s seen them all."),("twelve skeletons.","none of them are in a hurry."),("ten of these were presents.","thank you."),("most of these artists have never met.","they’re neighbors now.")]
+OPENERS=[("everything on our walls,","and who made it."),("we didn’t mean to buy","this many cats."),("seven of our frogs","have the same hat."),("if you made one of these:","hello."),
+ ("the owl works nights.","he’s seen them all."),("eleven skeletons.","none of them are in a hurry."),("ten of these were presents.","thank you."),("most of these artists have never met.","they’re neighbors now."),
+ ("sixteen more came in on sunday.","the owl stayed late.")]
 # --- the guard: standing, blinking, stepping
 def pose(blink=False,step=0):
     g=[c for c in GUARD]
@@ -65,7 +66,7 @@ def opener(r):
     D=np.clip(dim,0,255).astype(np.uint8); M=np.clip(lit,0,255).astype(np.uint8); a,b=OPENERS[r]; layers=[]
     for k,(t,sz,y) in enumerate(((a,64,262),(b,64,340))):
         im=Image.new('RGBA',(1160,100),(0,0,0,0)); draw_text(im,2,72,t,sz,7,CREAM+(255,)); layers.append((np.asarray(im).astype(np.float32),y-72))
-    im=Image.new('RGBA',(1160,60),(0,0,0,0)); draw_text(im,2,40,f'the office walls, part {r+1} of 8. {len([1 for q in REELS for _ in q])} pieces, bought or given.',28,5,(236,206,150,255)); layers.append((np.asarray(im).astype(np.float32),382)); return D,M,layers
+    im=Image.new('RGBA',(1160,60),(0,0,0,0)); draw_text(im,2,40,f'the office walls, part {r+1}. everything here was bought or given.',28,5,(236,206,150,255)); layers.append((np.asarray(im).astype(np.float32),382)); return D,M,layers
 def lampstate(t):      # how lit it is, t frames after the click
     return 0. if t<0 else (1. if t in(0,1) else .15 if t in(2,3) else min(1.,.45+.11*(t-4)))
 def ramp(n,a,b): return max(0.,min(1.,(n-a)/(b-a)))

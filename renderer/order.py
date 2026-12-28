@@ -19,6 +19,11 @@ def reel(r):
         k=c[0]
     return out
 REELS=[reel(r) for r in range(8)]
+SWAP={(2,12):131}     # one picture came down on december 27. george's lizard has the spot
+WAS={}
+for (r_,s_),i_ in SWAP.items(): WAS[i_]=REELS[r_][s_]; REELS[r_][s_]=i_
+# part nine: everybody on the wall who wasn't in the film yet, one picture each, and george's computer that got outside
+REELS.append([143, 152, 142, 154, 135, 137, 132, 134, 144, 138, 136, 147, 140, 155, 146, 139])
 if __name__=='__main__':
     allp=[i for r in REELS for i in r]; print(len(allp),len(set(allp)),[len(r) for r in REELS]); K=lambda i:D[tuple(L[i]['k'].split('|'))]['kind']
     for r in REELS: print([K(i)[:3]+':'+L[i]['name'][:12] for i in r])

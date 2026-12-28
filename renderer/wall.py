@@ -7,7 +7,7 @@ W,H,FPS=1280,720,30
 L=json.load(open('list.json')); T=json.load(open('tokens.json')); A=json.load(open('artists.json')); LINES={(o['c'],o['t']):o for o in json.load(open('art-lines.json'))['lines']}
 WL={(p['c'],p['t']):p for p in json.load(open('/tmp/pieces.json'))['pieces']}; BUY=json.load(open('buys.json'))
 NOTES=json.load(open('notes-by-piece.json'))
-from order import REELS
+from order import REELS,WAS
 CJK='/usr/share/fonts/opentype/noto/NotoSansCJK-%s.ttc'; EMO='/usr/share/fonts/truetype/noto/NotoColorEmoji.ttf'
 FILES={5:['jost-latin-500.ttf','jost-latin-ext-500.ttf',CJK%'Regular'],7:['jost-latin-700.ttf','jost-latin-ext-700.ttf',CJK%'Bold']}
 def cover(p):
@@ -101,10 +101,11 @@ BYFIX={'signed Kuan':'Kuan','?':''}
 def maker(i):
     x=L[i]; k=tuple(x['k'].split('|')); n=NOTES.get('|'.join(k)) or {}
     v=T.get(x['k']) or {}; c=[y['creator_address'] for y in v.get('creators') or []]; who=(A.get(c[0]) or {}).get('who') if c else {}
-    name={'frog':'the froggos team','skeleton':'John Karel','dozen':'Tez Dozen'}.get(LINES[k]['kind']) or (WL.get(k) or {}).get('by') or (who or {}).get('alias') or ''
+    name={'frog':'drawn by lucas','skeleton':'John Karel','dozen':'Tez Dozen'}.get(LINES[k]['kind']) or (WL.get(k) or {}).get('by') or (who or {}).get('alias') or ''
     name=clean(BYFIX.get(name,name)); h=handle(who)
     if not name and not n.get('name') and c: name,h=c[0][:6]+'…'+c[0][-4:],'signed with a wallet, no name given'
     if n.get('name'): name,h=clean(n['name']),'  '.join('@'+x for x in n['x'])     # the lead checked every one of these on december 27
+    if LINES[k]['kind']=='frog': name='drawn by '+name     # the froggos project put them out. lucas did the drawings, and he told us so himself on december 27
     return name,h
 def when(i):
     x=L[i]; b=BUY.get(x['k']); d=(b[-1][0] if b else (WL.get(tuple(x['k'].split('|'))) or {}).get('at') or '')[:10]
@@ -121,7 +122,7 @@ def nth(i):
     if not _n:
         c={}
         for r in REELS:
-            for j in r: k=LINES[tuple(L[j]['k'].split('|'))]['kind']; c[k]=c.get(k,0)+1; _n[j]=c[k]
+            for j in (WAS.get(j,j) for j in r): k=LINES[tuple(L[j]['k'].split('|'))]['kind']; c[k]=c.get(k,0)+1; _n[j]=c[k]
     return _n[i]
 URL=None
 def url(f):
@@ -159,7 +160,8 @@ def label(i):
         nonlocal y
         more.append((a,y,19,5,(112,96,80))); y+=27; more.append((cut(b,24,5,iw),y,24,5,INK)); y+=36
     k=o['kind']
-    if k=='frog': fact('the set','850 froggos, one of each')
+    if x.get('set'): fact('the set',x['set'])
+    elif k=='frog': fact('the set','850 froggos, one of each')
     elif k=='skeleton': fact('the set','37,807 skeletons, one of each')
     elif k=='dozen': fact('the set','3,360 of them, on 12 teams')
     else:
@@ -167,7 +169,7 @@ def label(i):
             z=o.get(key)
             if z and clean(z['name']) and clean(z['name']).lower()!=clean(x['name']).lower(): fact(f"{a}, {z['when']}",clean(z['name']))
     w=when(i); n,tot=KIND[k]
-    more.append((f"a present from the artist, {w}" if k=='present' else f"{n} {nth(i)} of {tot}" + (f"  ·  {'a present,' if GIFT(i) else 'here since'} {w}" if w else ''),y,19,5,(112,96,80))); y+=14
+    more.append((f"here since {w}" if x['extra'] is True else f"{x['extra']}  ·  here since {w}",y,19,5,(112,96,80)) if x.get('extra') else (f"a present from the artist, {w}" if k=='present' else f"{n} {nth(i)} of {tot}" + (f"  ·  {'a present,' if GIFT(i) else 'here since'} {w}" if w else ''),y,19,5,(112,96,80))); y+=14
     full=y+8; out=[]
     for second in(False,True):
         im=Image.new('RGB',(cw,full),(250,241,222)); d=ImageDraw.Draw(im)
