@@ -1,0 +1,56 @@
+@font-face{font-family:Jost;font-weight:500;src:url(../lights/jost-latin-500-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Jost;font-weight:700;src:url(../lights/jost-latin-700-normal.woff2) format("woff2");font-display:swap}
+*{box-sizing:border-box}[hidden]{display:none!important}html{-webkit-text-size-adjust:100%}
+:root{--ink:#13204d;--sky:#91d5e4;--path:#e9e3d5;--road:#434a61;--cab:#ffc110;--red:#c92c12;--w:min(84vw,50vh,520px);--side:max(clamp(16px,3vw,32px),calc((100vw - 1240px)/2 + 32px));color-scheme:light}
+@supports(height:1svh){:root{--w:min(84vw,50svh,520px)}}
+body{margin:0;background:#fff;color:var(--ink);font:500 20px/1.5 Jost,Futura,"Avenir Next",system-ui,sans-serif}
+a{color:inherit;text-underline-offset:4px}:focus-visible{outline:4px solid var(--red);outline-offset:3px}
+.sky{background:var(--sky);display:flow-root}
+header.sky{display:flex;justify-content:space-between;gap:16px;padding:6px clamp(16px,3vw,32px);font-weight:700}header a{padding:11px 0;text-decoration:none}header a:hover{text-decoration:underline}
+.top,.how,footer{max-width:1240px;margin:0 auto;padding:0 clamp(16px,3vw,32px)}
+h1{margin:0 0 6px;font-size:clamp(46px,8vw,96px);line-height:.92;letter-spacing:-.045em;font-weight:700;text-wrap:balance}
+h2{margin:0 0 10px;font-size:clamp(34px,5vw,60px);line-height:1;letter-spacing:-.035em;font-weight:700}
+.lead{margin:0;font-size:clamp(17px,4.7vw,25px);line-height:1.35;max-width:34em}
+/* the lot, and the squares your finger goes on */
+.scene{position:relative;overflow:hidden;background:var(--sky)}
+#board{display:block;width:100%;height:min(95vw,max(340px,58vh),600px)}@supports(height:1svh){#board{height:min(95vw,max(340px,58svh),600px)}}
+#pad{position:absolute;touch-action:none;cursor:crosshair;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}#pad:focus-visible{outline-offset:-4px}
+.road{background:var(--road);color:#fff;position:relative;padding:24px var(--side) 30px}.road::before{content:"";position:absolute;inset:0 0 auto;height:7px;background:repeating-linear-gradient(90deg,var(--cab) 0 44px,transparent 44px 80px)}
+.road :focus-visible{outline-color:#fff}.road p{margin:0}
+#make{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px clamp(28px,6vw,90px);align-items:start}
+.kit,.papers,.stack{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}.stack{gap:12px}
+#hint{min-height:1.5em;font-weight:700}
+#paints{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px}
+#paints button{min-height:46px;padding:0;border:0}#paints button[aria-pressed=true]{box-shadow:inset 0 0 0 4px #fff,inset 0 0 0 7px var(--road)}#paints button:focus-visible{outline:4px solid #fff;outline-offset:1px;z-index:1}
+#paints button{min-height:44px;padding:0;border:3px solid var(--road);outline:0 solid #fff;position:relative}#paints button[aria-pressed=true]{border-color:var(--road);box-shadow:0 0 0 4px #fff}#paints button:focus-visible{outline:4px solid #fff;outline-offset:4px}
+#paints .none{background:repeating-conic-gradient(#fff 0 25%,#b8bfcf 0 50%) 50%/12px 12px}
+button,.button{touch-action:manipulation;font:700 19px/1.15 Jost,Futura,sans-serif;min-height:50px;padding:8px 18px;border:3px solid var(--cab);background:var(--cab);color:var(--ink);cursor:pointer;text-decoration:none;display:flex;align-items:center;justify-content:center;text-align:center;border-radius:0}
+.four{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}.four button{border-color:#fff;background:none;color:#fff;padding:5px 2px;font-size:18px;min-height:46px}.four button[aria-pressed=true]{background:#fff;color:var(--ink)}
+.small{display:flex;flex-wrap:wrap}.small button{flex:1 1 auto;white-space:nowrap;border-color:transparent;background:#59617c;font-size:16px;min-height:44px;padding:5px 6px}.small button[aria-pressed=true]{border-color:#fff}.small button:disabled{opacity:.45;cursor:default}
+label{font-weight:700;margin-top:6px}label:first-child{margin-top:0}label span{font-weight:500}
+input{font:500 20px/1.3 Jost,Futura,sans-serif;width:100%;min-height:50px;padding:8px 14px;border:3px solid #fff;border-radius:0;background:#fff;color:var(--ink);-webkit-appearance:none;appearance:none}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px}.pair button{background:none;border-color:#fff;color:#fff;font-size:17px;padding:6px 14px}
+#go{margin-top:10px;font-size:22px;min-height:58px}#go[aria-disabled=true]{opacity:.7;cursor:progress}
+#said{color:var(--cab);font-weight:700;padding-top:6px}.stack .first{background:var(--cab);border-color:var(--cab);color:var(--ink)}
+.road .fine{font-size:16px;line-height:1.4;margin-top:4px}
+#after{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:22px clamp(28px,6vw,90px);align-items:start}.far,#far{font-weight:700;font-size:17px;line-height:1.3;color:var(--cab)}
+.big,#title-of{font-weight:700;font-size:clamp(30px,3.6vw,48px);letter-spacing:-.02em;line-height:1.08;overflow-wrap:anywhere}#wait{margin-top:10px;font-size:18px;line-height:1.4;max-width:30em}
+.stack button{background:none;border-color:#fff;color:#fff}
+@media(hover:hover){button:hover,.button:hover,.stack button:hover,.pair button:hover,.four button:not(:disabled):hover{background:#fff;border-color:#fff;color:var(--ink)}.ways button:hover{border-color:var(--ink)}#paints button:hover{background:var(--c)}#paints .none:hover{background:repeating-conic-gradient(#fff 0 25%,#b8bfcf 0 50%) 50%/12px 12px}}
+/* the street so far */
+#street-so-far .top{padding-top:34px}
+.street{display:flex;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;background:linear-gradient(var(--sky) 88.1%,var(--path) 88.1% 98%,#cfc8b8 98%)}.street::-webkit-scrollbar{display:none}.street:focus-visible{outline-offset:-4px}@media(hover:hover){.street{cursor:grab}.street:active{cursor:grabbing}}
+.street::before,.street::after{content:"";flex:none;width:calc((100% - var(--w))/2)}
+.lot{flex:none;width:var(--w);position:relative}.lot img{display:block;width:100%;height:auto;image-rendering:pixelated;-webkit-user-drag:none;user-select:none}
+.lot i{position:absolute;left:67%;bottom:8.4%;width:23.2%;aspect-ratio:1;background:url(../track/nouns.png) 0 0/1600% 400%;image-rendering:pixelated}
+.signs{overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:0 24px;align-items:end;padding:16px clamp(16px,3vw,32px) 0;min-height:176px}
+.sign{align-self:start;padding:12px 0 16px;min-height:168px}#say{font-size:18px;line-height:1.35;margin:6px 0 2px;max-width:27em}
+.me{display:block;width:clamp(118px,13vw,176px);height:auto;margin-bottom:-2px}.go .me{animation:step .5s steps(2,jump-none) infinite alternate}@keyframes step{to{transform:translateY(7px)}}
+.knobs{align-self:start;justify-self:end;display:flex;flex-direction:column;align-items:stretch;gap:10px;padding:18px 0}#walking{background:none;border-color:#fff;color:#fff}
+.inside{fill:#b5e3ed}.tarmac{stroke:var(--road)}.dashes{stroke:var(--cab)}
+.how{padding-top:54px;padding-bottom:30px}.how p{max-width:36em;margin:0 0 14px}.how .fine{margin-top:26px;font-size:17px}
+footer{padding-top:14px;padding-bottom:34px;font-size:17px}
+.quiet{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(max-width:480px){.ways{gap:6px}.ways button{padding:5px 9px;font-size:17px}}
+@media(max-width:760px){#make,#after{grid-template-columns:minmax(0,1fr)}.road{padding-top:15px}.signs{grid-template-columns:auto minmax(0,1fr);gap:0 16px}.sign{grid-column:1/-1;min-height:146px;padding-bottom:4px}.me{width:112px}.knobs{align-self:center;justify-self:stretch;padding:0 0 14px}}
+@media(prefers-reduced-motion:reduce){.me{animation:none!important}}
