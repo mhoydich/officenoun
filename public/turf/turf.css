@@ -19,7 +19,7 @@ h3{margin:0 0 10px;font-size:20px;line-height:1.2;font-weight:700}
 .lot{flex:none;width:var(--w)}.lot img{display:block;width:100%;height:auto;-webkit-user-drag:none;user-select:none}
 .road{position:relative;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:0 24px;align-items:end;background:var(--road);color:#fff;padding:16px clamp(16px,3vw,32px) 0;min-height:176px}
 .road::before{content:"";position:absolute;inset:0 0 auto;height:7px;background:repeating-linear-gradient(90deg,var(--cab) 0 44px,transparent 44px 80px)}
-.sign{align-self:start;padding:12px 0 16px;min-height:158px}.sign p{margin:0}#far{font-weight:700;font-size:17px;line-height:1.3;color:var(--cab)}#name{font-weight:700;font-size:clamp(26px,3vw,42px);letter-spacing:-.02em;line-height:1.08;overflow-wrap:anywhere}#say{font-size:18px;line-height:1.35;margin:6px 0 2px;max-width:27em}#see{display:inline-block;padding:6px 0;font-size:17px}
+.sign{align-self:start;padding:12px 0 16px;min-height:194px}.sign p{margin:0}#far{font-weight:700;font-size:17px;line-height:1.3;color:var(--cab)}#name{font-weight:700;font-size:clamp(26px,3vw,42px);letter-spacing:-.02em;line-height:1.08;overflow-wrap:anywhere}#say{font-size:18px;line-height:1.35;margin:6px 0 2px;max-width:27em}#see{display:inline-block;padding:6px 0;font-size:17px}
 .me{display:block;width:clamp(118px,13vw,176px);height:auto}.go .me{animation:step .5s steps(2,jump-none) infinite alternate}@keyframes step{to{transform:translateY(7px)}}
 .knobs{align-self:start;justify-self:end;display:flex;flex-direction:column;align-items:stretch;gap:10px;padding:18px 0}
 button{font:700 19px/1.15 Jost,Futura,sans-serif;min-height:50px;padding:8px 18px;border:3px solid var(--cab);background:var(--cab);color:var(--ink);cursor:pointer}
@@ -36,5 +36,5 @@ li{break-inside:avoid;border-top:3px solid var(--ink)}li a{display:flex;gap:12px
 .how{padding-top:58px;padding-bottom:34px}.how p{max-width:36em;margin:0 0 14px}.how .fine{margin-top:26px;font-size:17px}
 footer{padding-top:14px;padding-bottom:34px;font-size:17px}
 @media(min-width:861px){#map{position:sticky;top:24px}}@media(max-width:860px){.plan{grid-template-columns:minmax(0,1fr)}#map{max-width:560px}}
-@media(max-width:640px){.road{grid-template-columns:auto minmax(0,1fr);gap:0 16px}.sign{grid-column:1/-1;min-height:172px;padding-bottom:4px}.me{width:112px}.knobs{align-self:center;justify-self:stretch;padding:0 0 14px}}
+@media(max-width:640px){.road{grid-template-columns:auto minmax(0,1fr);gap:0 16px}.sign{grid-column:1/-1;min-height:190px;padding-bottom:4px}.me{width:112px}.knobs{align-self:center;justify-self:stretch;padding:0 0 14px}}
 @media(prefers-reduced-motion:reduce){.me{animation:none!important}}

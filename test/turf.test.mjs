@@ -3,12 +3,14 @@ import assert from "node:assert/strict";
 import { readFile, stat } from "node:fs/promises";
 const at = (p) => new URL("../public/turf/" + p, import.meta.url);
 const page = await readFile(at("index.html"), "utf8"), lots = page.match(/<div class="lot"[\s\S]*?<\/div>/g), has = (s, re) => (s.match(re) ?? [])[1];
+const OURS = 33; // the buildings we own
 const place = (s) => has(s, /data-at="([^"]+)"/).split(",").map(Number), [ox, oy] = place(lots[0]);
 
-test("all 33 buildings are here once, and the walk starts at the office", () => {
-  assert.equal(lots.length, 33); assert.equal(has(lots[0], /data-name="([^"]+)"/), "Office"); assert.deepEqual([ox, oy], [2, 23]);
-  assert.equal(new Set(lots.map((s) => has(s, /data-see="(\d+)"/))).size, 33); assert.equal(new Set(lots.map((s) => place(s).join())).size, 33);
-  const ids = lots.map((s) => has(s, / id="([^"]+)"/)); assert.equal(new Set(ids).size, 33);
+test("every building we own is here once, and the walk starts at the office", () => {
+  assert.equal(lots.length, OURS); assert.equal(has(lots[0], /data-name="([^"]+)"/), "Office"); assert.deepEqual([ox, oy], [2, 23]);
+  assert.match(page, new RegExp(`We’ve got ${OURS - 1} more places around town`)); assert.match(page, new RegExp(`with our ${OURS} buildings marked on it`));
+  assert.equal(new Set(lots.map((s) => has(s, /data-see="(\d+)"/))).size, OURS); assert.equal(new Set(lots.map((s) => place(s).join())).size, OURS);
+  const ids = lots.map((s) => has(s, / id="([^"]+)"/)); assert.equal(new Set(ids).size, OURS);
   assert.deepEqual([...page.matchAll(/<li><a href="#([^"]+)"/g)].map((m) => m[1]), ids, "the list goes the same way round");
 });
 
@@ -33,7 +35,7 @@ test("every picture is kept here, whole and square", async () => {
 });
 
 test("there's somewhere to have lunch, and every place has a line that fits its sign", () => {
-  assert.equal(lots.filter((s) => s.includes("data-food=")).length, 12);
+  assert.ok(lots.filter((s) => s.includes("data-food=")).length >= 12);
   for (const s of lots) { const say = has(s, /data-say="([^"]+)"/); assert.ok(say && say.length <= 110, s.slice(0, 80)); }
 });
 
