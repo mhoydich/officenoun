@@ -33,7 +33,7 @@ def moving(i):
     if n<2: return None
     fr=np.frombuffer(r.stdout[:n*w*h*3],np.uint8).reshape(n,h,w,3); return [mips(np.ascontiguousarray(x)) for x in fr]
 # ---- the same film with a cloth over everything, for places where the people who made the pictures haven't said yes yet ----
-def cloth(w,h,seed,poke=(),sway=0.):
+def cloth(w,h,seed,poke=(),sway=0.,loose=False):
     r=np.random.default_rng(seed); x,y=np.meshgrid(np.linspace(0,1,w,dtype=np.float32),np.linspace(0,1,h,dtype=np.float32)); f=np.zeros((h,w),np.float32); wide=w/h
     for k in range(4): n=(r.uniform(2.2,4.2) if k<2 else r.uniform(5,8))*wide; f+=(.62 if k<2 else .24)*np.sin(2*np.pi*(n*x+r.uniform())+.7*np.sin(2.2*y+r.uniform(0,6))+sway*(.5+y)*(1 if k%2 else -1))
     f*=(.30+.70*y)*np.clip(1-6*(.05-y),0,1); px=h
@@ -41,10 +41,15 @@ def cloth(w,h,seed,poke=(),sway=0.):
     gx=np.gradient(f,axis=1)*px; gy=np.gradient(f,axis=0)*px; s_=.0092*gx+.0125*gy; light=1+np.where(s_>0,.30*np.tanh(s_*.55),.62*np.tanh(s_*.62)); light*=.925+.055*np.clip(f,-1.2,1.6); light*=1+.10*np.exp(-((y-.022)/.018)**2)-.13*np.exp(-((y-.075)/.022)**2)
     light*=1-.10*np.exp(-(x/.03)**2)-.10*np.exp(-((1-x)/.03)**2)
     c=np.array([226,212,186],np.float32)*light[...,None]*(1+.012*r.normal(0,1,(h,w,1)).astype(np.float32)); hem=.935+.022*np.sin(2*np.pi*(3.1*wide*x+r.uniform())+sway)+.010*np.sin(2*np.pi*(6.3*wide*x+r.uniform())); d=(hem-y)*h
-    under=np.array([44,32,28],np.float32)*(1+.5*(y>.985))[...,None]; k=np.clip(d,0,1)[...,None]; sh=np.clip(1+d/(.03*h),.35,1)[...,None]; return np.ascontiguousarray(np.clip(c*k+under*np.where(d[...,None]<0,2-sh-.6*sh,1)*(1-k),0,255).astype(np.uint8))
+    under=np.array([44,32,28],np.float32)*(1+.5*(y>.985))[...,None]; k=np.clip(d,0,1)[...,None]
+    if loose: return np.dstack([np.clip(c,0,255),k*255]).astype(np.uint8)      # just the cloth, with nothing behind it
+    sh=np.clip(1+d/(.03*h),.35,1)[...,None]; return np.ascontiguousarray(np.clip(c*k+under*np.where(d[...,None]<0,2-sh-.6*sh,1)*(1-k),0,255).astype(np.uint8))
+YES={y['name'] for y in json.load(open('/home/claude/station/renderer/tidy/yes.json'))['yes']} if CLOTH else set()      # who said yes, and the post where they said it
 def covered(i):
     """whatever's under there, it keeps still, or it doesn't"""
-    p=P['pieces'][i]; w,h=P['sizes'][i]; big=i<3 or i==LAST; side=620 if big else 300 if i<21 else 200; k=side/max(w,h); w,h=max(2,round(w*k)),max(2,round(h*k)); r=np.random.default_rng(900+i); up=lambda q,a: a*max(0,math.sin(q*2*math.pi*2))*(q<.25)
+    p=P['pieces'][i]; w,h=P['sizes'][i]
+    if p['by'] in YES: return still(i),moving(i)          # they said yes, so theirs comes off
+    big=i<3 or i==LAST; side=620 if big else 300 if i<21 else 200; k=side/max(w,h); w,h=max(2,round(w*k)),max(2,round(h*k)); r=np.random.default_rng(900+i); up=lambda q,a: a*max(0,math.sin(q*2*math.pi*2))*(q<.25)
     if i==0: return None,[mips(cloth(w,h,i,[(.37,.24-up(q/36,.05),.075,.07,3.2),(.63,.24-up(q/36,.05),.075,.07,3.2),(.5,.56-up(q/36,.03),.33,.25,3.0)],.12*math.sin(q/36*2*math.pi))) for q in range(36)]
     if i==1: return None,[mips(cloth(w,h,i,[(.27,.20,.045,.12,3.0),(.73,.20,.045,.12,3.0),(.5+.02*math.sin(q/36*4*math.pi),.50,.17,.26,3.2)],.12*math.sin(q/36*2*math.pi))) for q in range(36)]
     if i==2: return None,[mips(cloth(w,h,i,[(.45,.30,.15,.15,3.4),(.82,.52+.06*math.sin(q/36*6*math.pi),.05,.05,2.6),(.45,.74,.24,.17,2.0)],.12*math.sin(q/36*2*math.pi))) for q in range(36)]

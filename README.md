@@ -13,6 +13,9 @@ This branch is one small station and nothing else. It isn't the website (`main`)
 - the owl tidies up, 37 seconds, made on December 27, 2026: https://walls-tv.officenoun.pages.dev/tidy.mp4 (`renderer/tidy/`)
 - the same film with a cloth over every picture, for places where the people who made them haven't said yes yet: https://walls-tv.officenoun.pages.dev/cloth.mp4 (`CLOTH=1`)
 
+When somebody says yes, from their own account, they go in `renderer/tidy/yes.json` with a link to the post. Then the cloth comes off
+theirs in that film, and `reveal.py <name>` makes them a short one of their own. It won't make one for anybody who isn't in there.
+
 `lib/show.js` is the running order. Names, X names and links are the ones checked on December 27, 2026
 (`data/art-notes.json` on main). The lines are `data/art-lines.json` on the `art-lines` branch.
 
