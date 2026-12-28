@@ -152,3 +152,7 @@ body .on-presence__whisper{min-width:0}
   .cover:not(.air-mail) .cover-info>div{min-width:0}
 }
 #offline{margin-top:22px;background:#f0ede4;border-radius:14px;padding:15px;font-size:15px;color:#454e5c}
+@media (min-width:761px){
+  .links .museum-link{grid-column:1/-1;display:flex;gap:14px;align-items:baseline}
+  .links .museum-link .icon{margin-left:auto;align-self:center}
+}

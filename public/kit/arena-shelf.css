@@ -1,0 +1,17 @@
+/* Office Noun · CC0. Use the script alone for an unstyled list. */
+.arena-shelf { color: inherit; overflow-wrap: anywhere; font: inherit; }
+.arena-shelf > a { font-weight: bold; }
+.arena-shelf small { display: block; font-size: .85em; line-height: 1.5; }
+.arena-shelf a { color: inherit; text-underline-offset: .16em; }
+.arena-shelf a:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+.arena-shelf .arena-cards {
+  padding: 0; margin: 1em 0; list-style: none; display: grid; gap: 1rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 12rem), 1fr));
+}
+.arena-cards li { min-width: 0; padding: .75rem; border: 1px solid; }
+.arena-cards a { display: grid; gap: .6em; margin-bottom: .25em; }
+.arena-cards span {
+  display: grid; place-items: center; overflow: hidden; height: 10rem;
+  font: 1em/1.3 Georgia, serif; background: color-mix(in srgb, currentColor 6%, transparent);
+}
+.arena-cards img { display: block; width: 100%; height: 10rem; object-fit: contain; }

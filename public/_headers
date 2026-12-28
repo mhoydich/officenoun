@@ -19,6 +19,19 @@
   Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src https://pointcast.xyz; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
   Referrer-Policy: no-referrer
 
+/shelf/*
+  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' https://images.are.na; connect-src 'self' https://api.are.na; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+  Referrer-Policy: no-referrer
+
+/kit/arena-shelf.js
+  Access-Control-Allow-Origin: *
+
+/kit/read-limited.js
+  Access-Control-Allow-Origin: *
+
+/kit/arena-shelf.css
+  Access-Control-Allow-Origin: *
+
 /kit/passport/*
   Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' wss://pointcast.xyz; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
   Referrer-Policy: no-referrer
