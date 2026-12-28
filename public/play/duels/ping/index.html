@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f4ede0">
+<meta name="description" content="Radar Ping: a 1v1 stereo acoustic pong duel on one phone or keyboard. Track the sound pulse by ear, strike the sweet spot, or drop the curtain and play eyes closed.">
+<title>Radar Ping · 1v1 Sound Duels · Office Noun</title>
+<link rel="stylesheet" href="../duels.css">
+</head>
+<body>
+<main class="shell">
+  <header class="mast">
+    <nav class="mast-nav" aria-label="Sound Duels navigation">
+      <a href="/">office noun</a>
+      <a href="../">sound duels</a>
+      <a href="../echo/">echo duel</a>
+      <a href="../draw/">high noon hum</a>
+    </nav>
+    <button id="sound-btn" class="pill-btn" type="button" aria-pressed="true">sound on</button>
+  </header>
+
+  <p class="eyebrow">01 / 1v1 stereo acoustic pong</p>
+  <h1>radar <em>ping.</em></h1>
+  <p class="lede">a sound pulse sweeps from ear to ear and rises in pitch as it nears your wall. strike in the zone to smash it back faster, or drop the curtain to play purely by ear.</p>
+
+  <section class="toolbar" aria-label="Match setup">
+    <div class="seg" role="group" aria-label="Players">
+      <button id="mode-2p" type="button" aria-pressed="true">2p duel</button>
+      <button id="mode-1p" type="button" aria-pressed="false">1p vs desk</button>
+    </div>
+    <div id="diff-group" class="seg" role="group" aria-label="Desk bot skill" hidden>
+      <button type="button" data-diff="easy" aria-pressed="false">easy</button>
+      <button type="button" data-diff="office" aria-pressed="true">office</button>
+      <button type="button" data-diff="sharp" aria-pressed="false">sharp</button>
+    </div>
+    <button id="blackout-btn" class="pill-btn" type="button" aria-pressed="false">eyes closed: off</button>
+    <button id="tabletop-btn" class="pill-btn" type="button" aria-pressed="false">face-to-face: off</button>
+  </section>
+
+  <section id="arena" class="arena" aria-label="Radar Ping arena">
+    <div class="player-deck p2">
+      <div class="deck-head">
+        <div class="who">
+          <span id="p2-avatar"></span>
+          <span id="p2-name">player 2</span>
+          <span class="key-cap">L</span>
+        </div>
+        <div id="p2-pips" class="score-pips"></div>
+      </div>
+      <button id="p2-pad" class="strike-pad" type="button" disabled>
+        <span>strike pulse</span>
+        <span>R ear</span>
+      </button>
+    </div>
+
+    <div class="stage-wrap">
+      <canvas id="stage" class="stage-canvas" width="760" height="150" aria-label="Acoustic sonar rail"></canvas>
+    </div>
+
+    <div class="status-bar" role="status" aria-live="polite">
+      <span id="status-msg" class="status-msg">press serve to begin.</span>
+      <span id="status-meta" class="status-meta">rally 0 · best 0</span>
+    </div>
+
+    <div class="controls-row">
+      <button id="serve-btn" class="action-btn" type="button">serve pulse</button>
+      <button id="reset-btn" class="ghost-btn" type="button">new match</button>
+    </div>
+
+    <div class="player-deck p1">
+      <button id="p1-pad" class="strike-pad" type="button" disabled>
+        <span>strike pulse</span>
+        <span>L ear</span>
+      </button>
+      <div class="deck-head">
+        <div class="who">
+          <span id="p1-avatar"></span>
+          <span>player 1</span>
+          <span class="key-cap">A</span>
+        </div>
+        <div id="p1-pips" class="score-pips"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="rules-card" aria-label="How to play">
+    <div>
+      <h2>play by ear</h2>
+      <p>stereo pan tracks position left-to-right; faster ticks and a sharper chime tell you the pulse has entered your strike zone. sweet-spot hits shift timbre from wood to bell to glass.</p>
+    </div>
+    <div>
+      <h2>no button mashing</h2>
+      <p>swinging too early triggers a short whiff cooldown. headphones or a phone laid flat between two players in face-to-face mode work best.</p>
+    </div>
+    <div>
+      <h2>controls</h2>
+      <p>tap your pad on phone, or press <b>A</b> (player 1) and <b>L</b> (player 2) on keyboard. space serves. nothing leaves your device.</p>
+    </div>
+  </section>
+
+  <footer>
+    <span>sound duels · cc0 · browser-local audio, nothing leaves your device</span>
+    <a href="../echo/">next duel: echo duel ↗</a>
+  </footer>
+</main>
+<script src="/office-traits.js"></script>
+<script src="/office-noun.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>
