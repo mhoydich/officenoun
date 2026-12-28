@@ -1,7 +1,7 @@
 // Only known public assets from this arcade. Never cache score links, requests to other
 // origins, API responses or pages from other parts of the office.
 const PREFIX = 'office-noun-arcade-';
-const CACHE = PREFIX + 'v1';
+const CACHE = PREFIX + 'v2';
 const games = ['air-mail', 'pencil-putt', 'night-garden'];
 const classics = ['stamp-rush', 'desk-bells', 'drum-line', 'stamp-merge', 'passport-dash'];
 const assets = new Set([
@@ -18,7 +18,10 @@ const assets = new Set([
 ]);
 
 self.addEventListener('install', event => {
-  event.waitUntil(caches.open(CACHE).then(cache => cache.addAll([...assets])));
+  // The host may keep an earlier HTML or module response fresh for ten minutes.
+  // Install a complete new set without reusing that browser cache.
+  const sources = [...assets].map(path => new Request(new URL(path, self.location.origin), {cache:'reload'}));
+  event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(sources)));
 });
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {
