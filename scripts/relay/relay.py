@@ -48,6 +48,40 @@ def mutter(pipe, out):
 slowest = [0.0]
 
 
+def playable(b):
+    """Reject damaged Floor pieces before they enter the queue or the replay buffer."""
+    if not b or len(b) % 188:
+        return False
+    picture = sound = False
+    for o in range(0, len(b), 188):
+        kind = b[o + 3] >> 4 & 3
+        if b[o] != 0x47 or b[o + 1] & 0x80 or not kind:
+            return False
+        p = o + 4
+        if kind & 2:
+            p += 1 + b[p]
+            if p > o + 188 or (kind & 1 and p == o + 188):
+                return False
+        if not (kind & 1 and b[o + 1] & 0x40):
+            continue
+        # The clock below needs the complete PES timestamps in this packet.
+        if p + 4 > o + 188:
+            return False
+        if b[p:p + 3] != b"\0\0\1" or not 0xC0 <= b[p + 3] <= 0xEF:
+            continue
+        if p + 9 > o + 188:
+            return False
+        flags = b[p + 7] >> 6
+        size = 10 if flags == 3 else 5
+        if not flags & 2 or b[p + 8] < size or p + 9 + size > o + 188:
+            return False
+        if b[p + 3] >= 0xE0:
+            picture = True
+        else:
+            sound = True
+    return picture and sound
+
+
 def fetch(n, until):
     """one piece, asked for once a second until it's too late to be any use"""
     began = time.time()
@@ -55,7 +89,7 @@ def fetch(n, until):
         try:
             with urllib.request.urlopen(urllib.request.Request(URL % n, headers={"User-Agent": "office-relay/2"}), timeout=8) as r:
                 b = r.read()
-            if len(b) > 188 and len(b) % 188 == 0 and b[0] == 0x47:
+            if playable(b):
                 slowest[0] = max(slowest[0], time.time() - began)
                 return b
             why = "not a whole piece"
@@ -224,7 +258,6 @@ def main():
                 round_again += 1
             taken = call.hand(b)
             if taken and tries and call.lasted() > ANSWERED:
-                calls.append(time.time())
                 say("they picked up again. quiet for", int(call.began - gone), "seconds, dialed", tries, "times. that's", len(calls), "this hour")
                 tries = 0
             if taken:
@@ -234,7 +267,7 @@ def main():
                     told, slowest[0] = time.time(), 0.0
                 continue
             why, lasted = call.end(), call.lasted()
-            while calls and time.time() - calls[0] > 3600:
+            while calls and time.monotonic() - calls[0] >= 3600:
                 calls.popleft()
             if not REDIAL or len(calls) >= REDIAL or tries >= len(WAITS):
                 say(why, "after", int(lasted // 60), "minutes.", "not dialing again." if not REDIAL else "that's enough for one hour. stopping." if len(calls) >= REDIAL else "nobody's answering. stopping.")
@@ -244,6 +277,9 @@ def main():
                 say(why, "after", int(lasted // 60), "minutes. dialing again.")
             time.sleep(WAITS[tries])
             tries += 1
+            # A short or refused call still used a dial. Never issue extra
+            # starts just because the receiver didn't stay for 20 seconds.
+            calls.append(time.monotonic())
             call = Call(out)
     except KeyboardInterrupt:
         call.end()

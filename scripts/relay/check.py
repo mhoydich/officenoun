@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """python3 check.py · does the relay's clock put any piece after any other without a break? no network, no ffmpeg."""
-import os, sys
+import io, os, sys
+from unittest.mock import patch
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -60,6 +61,16 @@ assert steps(clocks) == {90000} and pictures[0] - clocks[0] == 900
 assert all((b - a) % 16 == 1 for c in counts.values() for a, b in zip(c, c[1:])), "no packet looks lost"
 assert len(out) == sum(map(len, order)) and clock.end == 10 * 90000 + len(order) * SEG
 print("any piece can follow any other")
+
+good = piece(0)
+assert relay.playable(good)
+for broken in (b"", good[:-1], good[:188], good[188:376], good[:188] + b"!" + good[189:],
+               good[:4] + b"\xff" + good[5:], packet(256, 1, b"\0\0\1\xe0\0\0\x80\xc0\x0a") + good):
+    assert not relay.playable(broken), "never put a bad piece in the minute we keep"
+with patch.object(relay.urllib.request, "urlopen", side_effect=[io.BytesIO(good[:188]), io.BytesIO(good)]) as get, \
+        patch.object(relay.time, "sleep"):
+    assert relay.fetch(1, relay.time.time() + 60) == good and get.call_count == 2
+print("a damaged piece is retried before it can enter the buffer")
 
 there = "rtmps://example.invalid:443/live/made-up-key-123"
 for said in (f"Error opening output file {there}.", "[rtmp] no answer about made-up-key-123", f"[out#0/flv] Error opening output '{there}': refused", "rtmps://somewhere.else/live/another-one"):
@@ -146,3 +157,53 @@ try:
 finally:
     relay.time.time, relay.time.sleep, relay.fetch, relay.pieces, relay.stop, relay.say = orig_time, orig_sleep, orig_fetch, orig_pieces, orig_stop, orig_say
 print("it catches up when it falls behind")
+
+
+def redials(limit, durations):
+    """Use a local fake receiver and clock. A zero means an immediate refusal."""
+    queue, calls, now = _q.Queue(), [], [0]
+    for i in range(40):
+        queue.put((i, good))
+
+    class Receiver:
+        def __init__(self, out):
+            self.began = now[0]
+            self.duration = durations[len(calls)] if len(calls) < len(durations) else 0
+            calls.append(self.began)
+
+        def hand(self, b):
+            if self.duration:
+                now[0] += self.duration
+                self.duration = 0
+                return True
+            return False
+
+        def lasted(self):
+            return now[0] - self.began
+
+        def end(self):
+            return "the other end hung up"
+
+    def wait(seconds):
+        now[0] += seconds
+
+    with patch.dict(os.environ, {"OUT": "local test"}), patch.object(relay, "REDIAL", limit), \
+            patch.object(relay, "pieces", queue), patch.object(relay, "stop", _t.Event()), \
+            patch.object(relay, "Call", Receiver), patch.object(relay, "say"), \
+            patch.object(relay.threading, "Thread"), patch.object(relay.signal, "signal"), \
+            patch.object(relay.time, "monotonic", lambda: now[0]), patch.object(relay.time, "sleep", wait):
+        try:
+            relay.main()
+        except SystemExit as e:
+            assert e.code == 1
+    return calls[1:]  # the initial start has its own approval
+
+
+assert redials(0, []) == []
+assert redials(1, []) == [1]
+assert redials(6, []) == [1, 3, 7, 15, 30, 60]
+assert redials(3, [0, 2, 25, 25]) == [1, 5, 31]  # short, recovered, recovered
+assert redials(1, [0, 3599]) == [1]
+assert redials(1, [0, 3600]) == [1, 3602]
+assert len(redials(20, [])) == len(relay.WAITS)
+print("every dial counts against the hourly limit, even a refusal")
