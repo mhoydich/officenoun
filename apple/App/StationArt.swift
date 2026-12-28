@@ -5,6 +5,11 @@ import SwiftUI
 struct StationArt: View {
     let channel: Channel
     let mascot: CGImage?
+    var mood: SkyMood = .golden
+
+    private var officeUsesLightInk: Bool {
+        channel == .office && mood == .night
+    }
 
     var body: some View {
         Color.clear.aspectRatio(360.0 / 184, contentMode: .fit)
@@ -12,11 +17,12 @@ struct StationArt: View {
                 GeometryReader { proxy in
                     let unit = proxy.size.width / 360
                     let office = channel == .office
-                    let ink = office ? Color.ink : .paper
+                    let ink = (office && !officeUsesLightInk) ? Color.ink : Color.paper
+                    let pillFG = (office && !officeUsesLightInk) ? Color.paper : Color.ink
                     ZStack(alignment: .topLeading) {
                         Canvas { context, _ in
                             context.scaleBy(x: unit, y: unit)
-                            if office { rooftop(&context) } else { gallery(&context) }
+                            if office { rooftop(&context, mood: mood) } else { gallery(&context) }
                         }
                         PixelArt(image: mascot)
                             .frame(width: (office ? 99 : 54) * unit, height: (office ? 99 : 85) * unit)
@@ -38,7 +44,7 @@ struct StationArt: View {
                                 Image(systemName: "play.fill").font(.system(size: 10 * unit))
                                 Text("Watch live").font(.system(size: 12.5 * unit, weight: .heavy, design: .rounded))
                             }
-                            .foregroundStyle(office ? Color.paper : Color.ink)
+                            .foregroundStyle(pillFG)
                             .frame(width: 107 * unit, height: 32 * unit)
                             .background(ink, in: Capsule())
                         }
@@ -52,13 +58,37 @@ struct StationArt: View {
             .accessibilityHidden(true)
     }
 
-    private func rooftop(_ ctx: inout GraphicsContext) {
+    private func rooftop(_ ctx: inout GraphicsContext, mood: SkyMood) {
         func box(_ x: CGFloat, _ y: CGFloat, _ w: CGFloat, _ h: CGFloat, _ color: Color) {
             ctx.fill(Path(CGRect(x: x, y: y, width: w, height: h)), with: .color(color))
         }
-        let sky = Color(rgb: 0xff975b)
-        let glow = Color(rgb: 0xffb568)
-        box(0, 0, 360, 184, sky)
+        let skyColor: Color
+        let rayColor: Color
+        let sunColor: Color
+        let skylineColor: Color
+        switch mood {
+        case .dawn:
+            skyColor = Color(rgb: 0xec8e84)
+            rayColor = Color(rgb: 0xf6ae93)
+            sunColor = Color(rgb: 0xffe6b0)
+            skylineColor = Color(rgb: 0xb95f6f)
+        case .day:
+            skyColor = Color(rgb: 0x73b9e8)
+            rayColor = Color(rgb: 0x8ecbf2)
+            sunColor = Color(rgb: 0xffe995)
+            skylineColor = Color(rgb: 0x4b8ec2)
+        case .golden:
+            skyColor = Color(rgb: 0xff975b)
+            rayColor = Color(rgb: 0xffb568)
+            sunColor = Color(rgb: 0xffde80)
+            skylineColor = Color(rgb: 0xf47447)
+        case .night:
+            skyColor = Color(rgb: 0x162456)
+            rayColor = Color(rgb: 0x1f3068)
+            sunColor = Color(rgb: 0xfff0c4)
+            skylineColor = Color(rgb: 0x0d173b)
+        }
+        box(0, 0, 360, 184, skyColor)
         let hub = CGPoint(x: 268, y: 90)
         for i in 0..<21 {
             let angle = CGFloat(i) * 2 * .pi / 21
@@ -68,38 +98,56 @@ struct StationArt: View {
                 ray.addLine(to: CGPoint(x: hub.x + cos(angle + offset) * 420, y: hub.y + sin(angle + offset) * 420))
             }
             ray.closeSubpath()
-            ctx.fill(ray, with: .color(glow))
+            ctx.fill(ray, with: .color(rayColor))
         }
-        ctx.fill(Path(ellipseIn: CGRect(x: 201, y: 16, width: 131, height: 131)), with: .color(Color(rgb: 0xffde80)))
+        ctx.fill(Path(ellipseIn: CGRect(x: 201, y: 16, width: 131, height: 131)), with: .color(sunColor))
+        if mood == .night {
+            for i in 0..<32 {
+                let sx = CGFloat((i * 89 + 19) % 345 + 8)
+                let sy = CGFloat((i * 53 + 11) % 92 + 6)
+                if hypot(sx - 266, sy - 81) > 72 {
+                    let s: CGFloat = i.isMultiple(of: 4) ? 2.4 : 1.5
+                    box(sx, sy, s, s, i.isMultiple(of: 3) ? .gold : .paper.opacity(0.85))
+                }
+            }
+        }
         for (x, y, w) in [(151, 74, 78), (302, 43, 70), (326, 67, 42), (171, 95, 29)] {
-            box(CGFloat(x), CGFloat(y), CGFloat(w), 3, .paper.opacity(0.8))
-            box(CGFloat(x + 12), CGFloat(y - 3), CGFloat(w / 3), 3, .paper.opacity(0.8))
+            let cloud = mood == .night ? Color(rgb: 0x2d417e).opacity(0.75) : .paper.opacity(0.82)
+            box(CGFloat(x), CGFloat(y), CGFloat(w), 3, cloud)
+            box(CGFloat(x + 12), CGFloat(y - 3), CGFloat(w / 3), 3, cloud)
         }
         for x in stride(from: 138, to: 365, by: 13) {
             let height = 19 + (x * 71 % 53)
-            box(CGFloat(x), CGFloat(184 - height), 15, CGFloat(height), Color(rgb: 0xf47447))
-            box(CGFloat(x + 3), CGFloat(181 - height), 8, 5, Color(rgb: 0xf47447))
+            box(CGFloat(x), CGFloat(184 - height), 15, CGFloat(height), skylineColor)
+            box(CGFloat(x + 3), CGFloat(181 - height), 8, 5, skylineColor)
         }
         for (x, y) in [(166, 38), (189, 30), (181, 51)] {
-            box(CGFloat(x), CGFloat(y), 3, 1.5, .ink)
-            box(CGFloat(x + 3), CGFloat(y + 1), 3, 1.5, .ink)
-            box(CGFloat(x + 6), CGFloat(y - 1), 3, 1.5, .ink)
+            let bird = mood == .night ? Color.silver.opacity(0.7) : .ink
+            box(CGFloat(x), CGFloat(y), 3, 1.5, bird)
+            box(CGFloat(x + 3), CGFloat(y + 1), 3, 1.5, bird)
+            box(CGFloat(x + 6), CGFloat(y - 1), 3, 1.5, bird)
         }
-        box(206, 111, 117, 73, .ink)
-        box(184, 129, 161, 55, .ink)
-        box(161, 151, 207, 33, .ink)
+        let tower = mood == .night ? Color(rgb: 0x0b122b) : .ink
+        box(206, 111, 117, 73, tower)
+        box(184, 129, 161, 55, tower)
+        box(161, 151, 207, 33, tower)
         for row in 0..<8 {
             let columns = row < 2 ? 10 : (row < 4 ? 14 : 18)
             for col in 0..<columns {
                 let x = 265 - CGFloat(columns) * 5.5 + CGFloat(col) * 11
                 let hue = (col * 5 + row * 17 + row * col * 3) % 13
-                let paint: Color = hue < 5 ? .gold : (hue < 8 ? .paper : Color(rgb: 0x3f5489))
+                let paint: Color
+                if mood == .night {
+                    paint = hue < 6 ? .gold : (hue < 9 ? .paper.opacity(0.92) : Color(rgb: 0x263869))
+                } else {
+                    paint = hue < 5 ? .gold : (hue < 8 ? .paper : Color(rgb: 0x3f5489))
+                }
                 box(x, CGFloat(115 + row * 10), 7.5, 5, paint)
             }
         }
-        box(307, 92, 1.5, 20, .ink)
-        box(304, 94, 8, 1.5, .ink)
-        box(302, 98, 12, 1.5, .ink)
+        box(307, 92, 1.5, 20, tower)
+        box(304, 94, 8, 1.5, tower)
+        box(302, 98, 12, 1.5, tower)
     }
 
     private func gallery(_ ctx: inout GraphicsContext) {

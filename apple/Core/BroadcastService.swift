@@ -14,6 +14,8 @@ struct Piece: Decodable, Equatable, Sendable {
         return URL(string: "https://officenoun.xyz/piece/" + slug + "/")
     }
 
+    var creditText: String { "\(name) by \(by)" }
+
     static func creditURL(at playbackDate: Date) -> URL {
         let seconds = Int(floor(playbackDate.timeIntervalSince1970))
         return URL(string: "https://walls-tv.officenoun.pages.dev/now?at=\(seconds)")!
@@ -33,6 +35,15 @@ struct WallMoment: Decodable, Equatable, Sendable {
         now = try values.decodeIfPresent(Piece.self, forKey: .now)
         next = try? values.decode(Piece.self, forKey: .next)
     }
+}
+
+struct GuideCacheStats: Equatable, Sendable {
+    let byteCount: Int
+    let updated: Date?
+    let officeCount: Int
+    let wallsCount: Int
+
+    var totalCount: Int { officeCount + wallsCount }
 }
 
 private final class StationSession: NSObject, URLSessionTaskDelegate {
@@ -65,6 +76,25 @@ actor BroadcastService {
         return guide
     }
 
+    func cacheStats(at date: Date) -> GuideCacheStats {
+        guard let url = cacheURL, let data = try? Data(contentsOf: url),
+              var guide = try? JSONDecoder().decode(Guide.self, from: data) else {
+            return GuideCacheStats(byteCount: 0, updated: nil, officeCount: 0, wallsCount: 0)
+        }
+        guide.discardExpired(at: date)
+        return GuideCacheStats(
+            byteCount: data.count,
+            updated: guide.latestUpdate,
+            officeCount: guide.channels[.office]?.shows.count ?? 0,
+            wallsCount: guide.channels[.walls]?.shows.count ?? 0
+        )
+    }
+
+    func clearCache() {
+        guard let url = cacheURL else { return }
+        try? FileManager.default.removeItem(at: url)
+    }
+
     func store(_ guide: Guide) {
         guard let url = cacheURL, let bytes = try? JSONEncoder().encode(guide) else { return }
         try? FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
@@ -79,9 +109,9 @@ actor BroadcastService {
         return data
     }
 
-    func guide() async throws -> Guide {
+    func guide(at now: Date = Date()) async throws -> Guide {
         let data = try await get(Channel.schedule, limit: GuideReader.maxBytes)
-        return try GuideReader.parse(data, at: Date())
+        return try GuideReader.parse(data, at: now)
     }
 
     func moment(at playbackDate: Date) async throws -> WallMoment {

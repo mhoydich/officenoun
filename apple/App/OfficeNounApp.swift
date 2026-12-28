@@ -2,9 +2,7 @@ import SwiftUI
 
 @main
 struct OfficeNounApp: App {
-    private let library: StationLibrary? = Bundle.main.resourceURL.flatMap {
-        try? StationLibrary(directory: $0.appendingPathComponent("Station", isDirectory: true))
-    }
+    @StateObject private var store = StationBootstrap()
 
     var body: some Scene {
         #if os(macOS)
@@ -12,15 +10,28 @@ struct OfficeNounApp: App {
             content.frame(minWidth: 355, minHeight: 490)
         }
         .windowResizability(.contentMinSize)
-        .defaultSize(width: 1090, height: 770)
+        .defaultSize(width: 1120, height: 780)
+        .commands {
+            if let model = store.model {
+                StationCommands(model: model)
+            }
+        }
+        MenuBarExtra("Office Noun", systemImage: "tv") {
+            if let model = store.model {
+                StationMenuExtra(model: model)
+            }
+        }
         #else
         WindowGroup { content }
+            .commands {
+                StationCommands(model: store.model)
+            }
         #endif
     }
 
     @ViewBuilder private var content: some View {
-        if let library {
-            AppHost(library: library)
+        if let model = store.model {
+            AppHost(model: model)
         } else {
             ContentUnavailableView("The collection didn’t load", systemImage: "shippingbox",
                                    description: Text("Reinstall Office Noun to restore the bundled artwork."))
@@ -28,31 +39,153 @@ struct OfficeNounApp: App {
     }
 }
 
-private struct AppHost: View {
-    @StateObject private var model: StationModel
-    @Environment(\.scenePhase) private var scenePhase
-
-    init(library: StationLibrary) {
-        _model = StateObject(wrappedValue: StationModel(library: library))
+@MainActor
+private final class StationBootstrap: ObservableObject {
+    let model: StationModel?
+    init() {
+        let library = Bundle.main.resourceURL.flatMap {
+            try? StationLibrary(directory: $0.appendingPathComponent("Station", isDirectory: true))
+        }
+        model = library.map { StationModel(library: $0) }
     }
+}
+
+private struct StationCommands: Commands {
+    @ObservedObject var model: StationModel
+
+    var body: some Commands {
+        #if !os(tvOS)
+        CommandMenu("Station") {
+            Button("Live TV") { model.playing = nil; model.section = .live }
+                .keyboardShortcut("1", modifiers: .command)
+            Button("Programme Guide") { model.playing = nil; model.section = .guide }
+                .keyboardShortcut("2", modifiers: .command)
+            Button("Nouns Roster") { model.playing = nil; model.section = .roster }
+                .keyboardShortcut("3", modifiers: .command)
+            Button("Picture School") { model.playing = nil; model.section = .school }
+                .keyboardShortcut("4", modifiers: .command)
+            Divider()
+            Button("Watch The Office") { model.tune(.office) }
+                .keyboardShortcut("1", modifiers: [.command, .shift])
+            Button("Watch The Walls") { model.tune(.walls) }
+                .keyboardShortcut("2", modifiers: [.command, .shift])
+            Button("Refresh Guide") { Task { await model.update() } }
+                .keyboardShortcut("r", modifiers: .command)
+            Divider()
+            Button("Settings…") { model.showSettings = true }
+                .keyboardShortcut(",", modifiers: .command)
+        }
+        CommandMenu("Playback") {
+            Button("Play / Pause") { model.activeCommand = .togglePlayPause }
+                .keyboardShortcut(.space, modifiers: [])
+                .disabled(model.playing == nil)
+            Button("Switch Channel") { model.activeCommand = .switchChannel }
+                .keyboardShortcut("k", modifiers: .command)
+                .disabled(model.playing == nil)
+            Button("Mute / Unmute") { model.activeCommand = .toggleMute }
+                .keyboardShortcut("m", modifiers: .command)
+                .disabled(model.playing == nil)
+            Button("Identify Artwork") { model.activeCommand = .identifyArtwork }
+                .keyboardShortcut("i", modifiers: .command)
+                .disabled(model.playing != .walls)
+            Divider()
+            Menu("Sleep Timer") {
+                Button("Off") { model.activeCommand = .setSleep(.off) }
+                Button("15 minutes") { model.activeCommand = .setSleep(.minutes(15)) }
+                Button("30 minutes") { model.activeCommand = .setSleep(.minutes(30)) }
+                Button("60 minutes") { model.activeCommand = .setSleep(.minutes(60)) }
+            }
+            .disabled(model.playing == nil)
+        }
+        #endif
+    }
+}
+
+#if os(macOS)
+private struct StationMenuExtra: View {
+    @ObservedObject var model: StationModel
+    @Environment(\.openWindow) private var openWindow
+
+    var body: some View {
+        let office = model.guide.current(.office, at: model.now)
+        let walls = model.guide.current(.walls, at: model.now)
+        Text("El Segundo · Day \(model.today)")
+        Text(OfficeCalendar.pacificTimeLabel(at: model.now))
+        Divider()
+        Button("01 The Office" + (office.map { " — \($0.title)" } ?? "")) {
+            openWindow(id: "station")
+            NSApp.activate(ignoringOtherApps: true)
+            model.tune(.office)
+        }
+        Button("02 The Walls" + (walls.map { " — \($0.title)" } ?? "")) {
+            openWindow(id: "station")
+            NSApp.activate(ignoringOtherApps: true)
+            model.tune(.walls)
+        }
+        Divider()
+        Button("Today’s Noun (Day \(model.today))") {
+            openWindow(id: "station")
+            NSApp.activate(ignoringOtherApps: true)
+            model.playing = nil
+            model.selectedDay = nil
+            model.section = .roster
+        }
+        Button("Programme Guide") {
+            openWindow(id: "station")
+            NSApp.activate(ignoringOtherApps: true)
+            model.playing = nil
+            model.section = .guide
+        }
+        Button("Refresh Guide") {
+            Task { await model.update() }
+        }
+        Divider()
+        Button("Open Office Noun") {
+            openWindow(id: "station")
+            NSApp.activate(ignoringOtherApps: true)
+        }
+        Button("Quit Office Noun") {
+            NSApp.terminate(nil)
+        }
+        .keyboardShortcut("q")
+    }
+}
+#endif
+
+private struct AppHost: View {
+    @ObservedObject var model: StationModel
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
         Group {
             #if os(macOS)
             if let playing = model.playing {
-                player(playing).id(playing)
+                player(playing)
             } else {
                 StationScreen(model: model)
             }
             #else
             StationScreen(model: model)
                 .fullScreenCover(item: $model.playing) { playing in
-                    player(playing).id(playing)
+                    player(playing)
                 }
             #endif
         }
         .preferredColorScheme(.dark)
         .onOpenURL(perform: model.open)
+        #if canImport(AppIntents) && !STATION_RENDER
+        .onAppear {
+            if let pending = StationIntentBridge.shared.consumePending() {
+                model.open(pending)
+            }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: StationIntentBridge.openNotification)) { note in
+            if let url = note.object as? URL {
+                _ = StationIntentBridge.shared.consumePending()
+                model.open(url)
+            }
+        }
+        #endif
         .task(id: scenePhase) {
             #if DEBUG
             if ProcessInfo.processInfo.environment["OFFICE_OFFLINE_TEST"] == "1" { return }
@@ -63,6 +196,7 @@ private struct AppHost: View {
             guard scenePhase == .active else { return }
             while !Task.isCancelled {
                 model.now = Date()
+                model.pruneExpiredReminders()
                 let wait = 15 - Date().timeIntervalSince1970.truncatingRemainder(dividingBy: 15)
                 do { try await Task.sleep(for: .seconds(wait)) } catch { return }
             }
@@ -70,7 +204,7 @@ private struct AppHost: View {
     }
 
     private func player(_ channel: Channel) -> some View {
-        PlayerScreen(channel: channel, service: model.service) {
+        PlayerScreen(channel: channel, model: model) {
             model.playing = nil
         }
     }

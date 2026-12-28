@@ -84,8 +84,8 @@ if [[ "${2:-}" == --test ]]; then
         -resultBundlePath "$work/Station.xcresult" -parallel-testing-enabled NO "${flags[@]}" test
     xcrun xcresulttool get test-results summary --path "$work/Station.xcresult" > "$work/summary.json"
     cat "$work/summary.json"
-    expected=5
-    if [[ "$sdk" == appletvos ]]; then expected=6; fi
+    expected=6
+    if [[ "$sdk" == appletvos ]]; then expected=7; fi
     for index in "${!identifiers[@]}"; do
         entry="devicesAndConfigurations.$index"
         test "$(plutil -extract "$entry.passedTests" raw "$work/summary.json")" -ge "$expected"

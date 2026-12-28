@@ -71,7 +71,34 @@ struct CoreChecks {
         saved.toggle(1)
         saved.toggle(127)
         try check(saved.encoded == "127,3", "remember and forget")
-        print("Collection • 800 days, daylight saving changes, \(library.lessons.count) lessons, saved days")
+        try check(saved.departmentsCollected(using: library.roster) == 2, "department collection count")
+
+        // Sky mood, countdown & trait filtering
+        try check(SkyMood.current(pacificHour: 6) == .dawn, "dawn sky")
+        try check(SkyMood.current(pacificHour: 12) == .day, "day sky")
+        try check(SkyMood.current(pacificHour: 17) == .golden, "golden hour sky")
+        try check(SkyMood.current(pacificHour: 22) == .night, "night sky")
+        try check(!OfficeCalendar.countdownToNextDay(at: instant("2026-12-28T20:00:00Z")).isEmpty, "rollover countdown")
+        try check(library.roster.noun(on: 1).isOriginal, "day 1 is original")
+        try check(!library.roster.noun(on: 127).isOriginal, "day 127 is generated")
+        try check(library.roster.noun(on: 127).traitParts.count == 4, "structured traits")
+        try check(library.roster.filteredDays(through: 127, department: "IT", saved: saved).contains(127), "filter by department")
+        try check(library.roster.filteredDays(through: 127, query: "127", saved: saved) == [127], "search by exact day")
+        try check(library.roster.filteredDays(through: 127, originalsOnly: true, saved: saved).count == 10, "filter originals")
+        try check(library.roster.filteredDays(through: 127, savedOnly: true, saved: saved) == [127, 3], "filter saved")
+
+        // Lesson progress, search & empty era kicker fix
+        var done = CompletedLessons("gps,gps,missing,why-el-segundo", validLessons: library.lessons)
+        try check(done.count == 2 && done.contains("gps") && done.contains("why-el-segundo"), "dedupe and validate completed lessons")
+        done.toggle("gps")
+        try check(done.count == 1 && !done.contains("gps"), "unmark lesson")
+        try check(done.firstUnreadIndex(in: library.lessons) == 1, "first unread lesson")
+        let noEra = library.lessons.first(where: { $0.slug == "how-a-noun-is-made" })!
+        try check(!noEra.kicker(index: 11, count: 36).contains("·"), "no dangling separator for empty era")
+        try check(noEra.matches("noun"), "lesson search")
+        try check(tick(0).phaseProgress(.picture) == 0 && tick(9).phaseProgress(.picture) == 1, "phase progress picture")
+        try check(tick(16).phaseProgress(.story) == 0.5 && tick(31).phaseProgress(.challenge) > 0.8, "phase progress story/challenge")
+        print("Collection • 800 days, traits, filters, lessons progress, \(library.lessons.count) lessons, saved days")
     }
 
     static func links(_ library: StationLibrary) throws {
@@ -81,6 +108,8 @@ struct CoreChecks {
         try check(route("officenoun://guide/walls") == .guide(.walls), "guide link")
         try check(route("officenoun://day/127") == .day(127), "day link")
         try check(route("officenoun://school/gps") == .lesson(1), "lesson link")
+        try check(route("officenoun://saved") == .saved, "saved link")
+        try check(route("officenoun://settings") == .settings, "settings link")
         for link in ["https://watch/office", "officenoun://watch/evil", "officenoun://u@watch/office",
                      "officenoun://day/128", "officenoun://day/-1", "officenoun://day/0", "officenoun://school/abc",
                      "officenoun://watch/walls?src=1", "officenoun://watch/walls%2Foffice", "officenoun://watch/office/"] {
@@ -125,6 +154,26 @@ struct CoreChecks {
         try check(guide.next(.office, at: now)?.title == "Two", "next")
         try check(guide.current(.walls, at: now)?.title == "海 • part one", "CDATA")
         try check(guide.current(.walls, at: now)?.matches("lucas") == true, "artist search")
+        try check(guide.current(.walls, at: now)?.featuredArtists == [], "non-standard desc yields no chip")
+        let wallsWithParts = try read("""
+        <programme channel="walls.officenoun" start="20261228185400 +0000" stop="20261228190000 +0000">
+        <title>The walls, part 1 of 2</title><desc>Pictures. In this part: Alice, Bob, alice.</desc></programme>
+        <programme channel="walls.officenoun" start="20261228190000 +0000" stop="20261228190600 +0000">
+        <title>The walls, part 2 of 2</title><desc>Pictures. In this part: Alice, Cara.</desc></programme>
+        """)
+        try check(wallsWithParts.artists(on: .walls, at: now).first == ArtistCount(name: "Alice", count: 2), "artist frequency")
+        let grouped = wallsWithParts.grouped(.walls, at: now, artist: "Bob")
+        try check(grouped.count == 1 && grouped[0].section == .onNow && grouped[0].shows.count == 1, "group and artist filter")
+
+        var reminders = SavedReminders(encoded: "", now: now)
+        let future = wallsWithParts.next(.walls, at: now)!
+        reminders.add(future)
+        reminders.add(future)
+        try check(reminders.count == 1 && reminders.contains(future.id), "dedupe reminders")
+        let reloadedReminders = SavedReminders(encoded: reminders.encoded, now: now)
+        try check(reloadedReminders.count == 1, "persist reminders")
+        let prunedReminders = SavedReminders(encoded: reminders.encoded, now: future.start.addingTimeInterval(1))
+        try check(prunedReminders.count == 0, "prune started reminders")
         try check(guide.current(.office, at: now.addingTimeInterval(720)) == nil, "no invented programme")
         guide.merge(try read(office), at: now)
         try check(guide.current(.walls, at: now) != nil, "partial response keeps good station")
@@ -134,6 +183,12 @@ struct CoreChecks {
         await service.store(guide)
         let cached = await service.cached(at: now)
         try check(cached == guide, "offline cache")
+        let stats = await service.cacheStats(at: now)
+        try check(stats.officeCount == 2 && stats.wallsCount == 1 && stats.byteCount > 0, "cache stats")
+        await service.clearCache()
+        let cleared = await service.cached(at: now)
+        try check(cleared.channels.isEmpty, "clear cache")
+        await service.store(guide)
         let expired = await service.cached(at: now.addingTimeInterval(720))
         try check(expired.channels.isEmpty, "cache expiry")
         for bad in ["", "<tv>", "<tv></tv>", "<wrong>" + office + "</wrong>",

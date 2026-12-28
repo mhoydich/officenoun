@@ -4,7 +4,6 @@ struct StationScreen: View {
     @ObservedObject var model: StationModel
     var television = Layout.isTV
     @Environment(\.dynamicTypeSize) private var textSize
-    @State private var showInfo = false
 
     var body: some View {
         GeometryReader { geometry in
@@ -13,7 +12,7 @@ struct StationScreen: View {
                 header(layout)
                     .frame(width: layout.width)
                     .padding(.top, television ? 0 : 6)
-                    .padding(.bottom, television ? 26 : 10)
+                    .padding(.bottom, television ? 24 : 10)
                 Rule()
                 Group {
                     switch model.section {
@@ -30,14 +29,26 @@ struct StationScreen: View {
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+            .overlay(alignment: .bottom) {
+                if let toast = model.toastMessage {
+                    StationToast(message: toast)
+                        .padding(.bottom, layout.wide ? 28 : 80)
+                        .transition(.move(edge: .bottom).combined(with: .opacity))
+                }
+            }
+            .animation(.spring(response: 0.28, dampingFraction: 0.85), value: model.toastMessage)
         }
         .background(Color.night.ignoresSafeArea())
         .foregroundStyle(Color.paper)
         .tint(.gold)
         .environment(\.stationTV, television)
-        .sheet(isPresented: $showInfo) {
-            AboutScreen { showInfo = false }
+        .sheet(isPresented: $model.showSettings) {
+            SettingsScreen(model: model) { model.showSettings = false }
         }
+        #if os(iOS)
+        .sensoryFeedback(.selection, trigger: model.section)
+        .sensoryFeedback(.impact(weight: .light), trigger: model.playing)
+        #endif
         #if os(tvOS)
         .modifier(ReturnToLive(model: model))
         #endif
@@ -58,20 +69,20 @@ struct StationScreen: View {
                 navigation(layout)
                 Spacer(minLength: 4)
             }
-            Button { showInfo = true } label: {
+            Button { model.showSettings = true } label: {
                 HStack(spacing: 7) {
                     if layout.size.width >= 335 && (!layout.wide || layout.size.width >= 930) {
                         Text("DAY \(model.today)")
                             .font(.system(size: 12 * layout.scale, weight: .bold, design: .monospaced))
                             .tracking(1).foregroundStyle(Color.silver)
                     }
-                    Image(systemName: "info.circle").font(.system(size: 18 * layout.scale))
+                    Image(systemName: "gearshape").font(.system(size: 17 * layout.scale))
                 }
                 .padding(.horizontal, 6)
                 .frame(minWidth: 44, minHeight: 44 * layout.scale)
             }
             .buttonStyle(PosterButton(radius: 12))
-            .accessibilityLabel("About Office Noun, day \(model.today)")
+            .accessibilityLabel("Settings and about Office Noun, day \(model.today)")
         }
     }
 
@@ -123,41 +134,3 @@ private struct ReturnToLive: ViewModifier {
     }
 }
 #endif
-
-struct AboutScreen: View {
-    let close: () -> Void
-    var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 22) {
-                HStack {
-                    Flag(height: 28)
-                    Text("Office Noun").font(.largeTitle.bold())
-                    Spacer()
-                    Button("Done", action: close).buttonStyle(StationButton(active: true))
-                }
-                Text("An office in El Segundo with two television channels, a school and a new colleague every morning.")
-                    .font(.title2.weight(.semibold))
-                Rule()
-                Text("The Office shows short films around the clock. The Walls shows the collection and credits each artist. The guide uses your local time.")
-                Text("A new Noun joins at midnight in Los Angeles. The first ten are the original office drawings. The rest come from the same parts and day numbers as the website.")
-                Text("The University of El Segundo made the picture lessons. The office portraits use CC0 Nouns artwork. Art on The Walls belongs to the credited artists.")
-                Rule()
-                Text("No sign-in. Saved Nouns and the last guide stay on this device. Watching TV connects to Office Noun’s streaming servers. The collection and school work offline.")
-                    .foregroundStyle(Color.silver)
-                #if !os(tvOS)
-                Link("Visit officenoun.xyz", destination: URL(string: "https://officenoun.xyz/")!)
-                #else
-                Text("officenoun.xyz")
-                #endif
-            }
-            .frame(maxWidth: Layout.isTV ? 1300 : 650)
-            .padding(32).frame(maxWidth: .infinity, alignment: .center)
-        }
-        .background(Color.night.ignoresSafeArea())
-        .foregroundStyle(Color.paper)
-        .tint(.gold)
-        #if os(macOS)
-        .frame(minWidth: 480, idealWidth: 560, minHeight: 460, idealHeight: 530)
-        #endif
-    }
-}

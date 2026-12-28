@@ -1,0 +1,107 @@
+import Foundation
+#if canImport(UserNotifications) && !os(tvOS) && !STATION_RENDER
+import UserNotifications
+
+enum ReminderPermission: String, Equatable, Sendable {
+    case notDetermined, authorized, denied, unavailable
+}
+
+/// Local-only show reminders scheduled 60 seconds before airtime. Zero push servers.
+@MainActor
+final class ReminderManager: NSObject, UNUserNotificationCenterDelegate {
+    private var openRouteHandler: ((URL) -> Void)?
+
+    private var canUseCenter: Bool {
+        Bundle.main.bundleIdentifier != nil
+    }
+
+    func attach(onOpenURL: @escaping @MainActor (URL) -> Void) {
+        openRouteHandler = onOpenURL
+        guard canUseCenter else { return }
+        UNUserNotificationCenter.current().delegate = self
+    }
+
+    func permissionStatus() async -> ReminderPermission {
+        guard canUseCenter else { return .unavailable }
+        let settings = await UNUserNotificationCenter.current().notificationSettings()
+        switch settings.authorizationStatus {
+        case .authorized, .provisional, .ephemeral: return .authorized
+        case .denied: return .denied
+        case .notDetermined: return .notDetermined
+        @unknown default: return .unavailable
+        }
+    }
+
+    func requestPermissionIfNeeded() async -> ReminderPermission {
+        guard canUseCenter else { return .unavailable }
+        let status = await permissionStatus()
+        if status == .notDetermined {
+            let granted = (try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound])) ?? false
+            return granted ? .authorized : .denied
+        }
+        return status
+    }
+
+    func schedule(for programme: Programme) async -> ReminderPermission {
+        let status = await requestPermissionIfNeeded()
+        guard status == .authorized else { return status }
+        let content = UNMutableNotificationContent()
+        content.title = "\(programme.channel.name) starts in 1 minute"
+        content.body = programme.title
+        content.sound = .default
+        content.userInfo = ["url": "officenoun://watch/\(programme.channel.rawValue)"]
+
+        let lead = max(5, programme.start.addingTimeInterval(-60).timeIntervalSinceNow)
+        guard programme.start > Date() else { return status }
+        let trigger = UNTimeIntervalNotificationTrigger(timeInterval: lead, repeats: false)
+        let id = ReminderEntry.notificationIdentifier(for: programme.id)
+        let request = UNNotificationRequest(identifier: id, content: content, trigger: trigger)
+        try? await UNUserNotificationCenter.current().add(request)
+        return .authorized
+    }
+
+    func remove(programmeID: String) {
+        guard canUseCenter else { return }
+        UNUserNotificationCenter.current().removePendingNotificationRequests(
+            withIdentifiers: [ReminderEntry.notificationIdentifier(for: programmeID)]
+        )
+    }
+
+    func removeAll() {
+        guard canUseCenter else { return }
+        UNUserNotificationCenter.current().removeAllPendingNotificationRequests()
+    }
+
+    nonisolated func userNotificationCenter(
+        _ center: UNUserNotificationCenter,
+        willPresent notification: UNNotification
+    ) async -> UNNotificationPresentationOptions {
+        [.banner, .sound]
+    }
+
+    nonisolated func userNotificationCenter(
+        _ center: UNUserNotificationCenter,
+        didReceive response: UNNotificationResponse
+    ) async {
+        guard let raw = response.notification.request.content.userInfo["url"] as? String,
+              let url = URL(string: raw) else { return }
+        await MainActor.run {
+            self.openRouteHandler?(url)
+        }
+    }
+}
+#else
+enum ReminderPermission: String, Equatable, Sendable {
+    case notDetermined, authorized, denied, unavailable
+}
+
+@MainActor
+final class ReminderManager {
+    func attach(onOpenURL: @escaping @MainActor (URL) -> Void) {}
+    func permissionStatus() async -> ReminderPermission { .unavailable }
+    func requestPermissionIfNeeded() async -> ReminderPermission { .unavailable }
+    func schedule(for programme: Programme) async -> ReminderPermission { .unavailable }
+    func remove(programmeID: String) {}
+    func removeAll() {}
+}
+#endif

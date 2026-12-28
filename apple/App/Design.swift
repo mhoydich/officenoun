@@ -15,6 +15,7 @@ extension Color {
     static let silver = Color(rgb: 0xb4bed6)
     static let rule = Color(rgb: 0x344265)
     static let well = Color(rgb: 0x1d2b50)
+    static let surface = Color(rgb: 0x172347)
 }
 
 struct Layout {
@@ -58,6 +59,7 @@ struct StationButton: ButtonStyle {
     @Environment(\.isFocused) private var focused
     @Environment(\.isEnabled) private var enabled
     @Environment(\.stationTV) private var tv
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     func makeBody(configuration: Configuration) -> some View {
         let filled = prominent || active || focused
@@ -68,26 +70,64 @@ struct StationButton: ButtonStyle {
             .foregroundStyle(filled ? Color.night : Color.paper)
             .background(focused ? Color.white : (filled ? Color.gold : Color.well), in: Capsule())
             .overlay {
-                if focused { Capsule().strokeBorder(Color.surf, lineWidth: 4) }
+                if focused {
+                    Capsule().strokeBorder(Color.surf, lineWidth: 4)
+                }
             }
             .contentShape(Capsule())
-            .opacity(enabled ? (configuration.isPressed ? 0.68 : 1) : 0.42)
+            .scaleEffect(tv && focused && !reduceMotion ? 1.04 : (configuration.isPressed && !reduceMotion ? 0.97 : 1))
+            .shadow(color: tv && focused ? Color.gold.opacity(0.32) : .clear, radius: 14, y: 6)
+            .animation(reduceMotion ? nil : .spring(response: 0.22, dampingFraction: 0.78), value: focused)
+            .opacity(enabled ? (configuration.isPressed ? 0.74 : 1) : 0.42)
+    }
+}
+
+struct ChipButton: ButtonStyle {
+    var active = false
+    var tint: Color = .gold
+    @Environment(\.isFocused) private var focused
+    @Environment(\.stationTV) private var tv
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(tv ? .system(size: 24, weight: .bold, design: .rounded) : .system(.caption, design: .rounded, weight: .bold))
+            .padding(.horizontal, tv ? 22 : 13)
+            .padding(.vertical, tv ? 12 : 8)
+            .foregroundStyle(focused ? Color.night : (active ? Color.night : Color.silver))
+            .background(focused ? Color.white : (active ? tint : Color.well), in: Capsule())
+            .overlay {
+                if focused {
+                    Capsule().strokeBorder(Color.surf, lineWidth: 3)
+                }
+            }
+            .scaleEffect(tv && focused && !reduceMotion ? 1.04 : 1)
+            .animation(reduceMotion ? nil : .easeOut(duration: 0.14), value: focused)
+            .opacity(configuration.isPressed ? 0.72 : 1)
+            .contentShape(Capsule())
     }
 }
 
 struct PosterButton: ButtonStyle {
     @Environment(\.isFocused) private var focused
+    @Environment(\.stationTV) private var tv
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     var radius: CGFloat = 18
+
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .contentShape(RoundedRectangle(cornerRadius: radius))
             .overlay {
                 if focused {
                     RoundedRectangle(cornerRadius: radius + 6)
-                        .strokeBorder(Color.paper, lineWidth: 5).padding(-8)
+                        .strokeBorder(Color.paper, lineWidth: tv ? 5 : 3)
+                        .padding(tv ? -8 : -4)
                 }
             }
-            .opacity(configuration.isPressed ? 0.75 : 1)
+            .scaleEffect(tv && focused && !reduceMotion ? 1.028 : (configuration.isPressed && !reduceMotion ? 0.985 : 1))
+            .shadow(color: tv && focused ? Color.black.opacity(0.55) : .clear, radius: 24, y: 12)
+            .animation(reduceMotion ? nil : .spring(response: 0.24, dampingFraction: 0.8), value: focused)
+            .opacity(configuration.isPressed ? 0.8 : 1)
     }
 }
 
@@ -109,8 +149,62 @@ struct Kicker: View {
     }
     var body: some View {
         Text(title.uppercased())
-            .font(tv ? .system(size: 23, weight: .bold, design: .monospaced) : .system(.caption2, design: .monospaced, weight: .bold))
-            .tracking(tv ? 2.2 : 1.2).foregroundStyle(tint)
+            .font(tv ? .system(size: 22, weight: .bold, design: .monospaced) : .system(.caption2, design: .monospaced, weight: .bold))
+            .tracking(tv ? 2.1 : 1.2)
+            .foregroundStyle(tint)
+    }
+}
+
+struct LiveBadge: View {
+    var label = "LIVE"
+    var color: Color = .coral
+    var pulsing = true
+    @Environment(\.stationTV) private var tv
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var glow = false
+
+    var body: some View {
+        HStack(spacing: tv ? 8 : 5) {
+            Circle()
+                .fill(color)
+                .frame(width: tv ? 11 : 6, height: tv ? 11 : 6)
+                .opacity(pulsing && !reduceMotion && glow ? 0.45 : 1)
+            Text(label.uppercased())
+                .font(tv ? .system(size: 20, weight: .bold, design: .monospaced) : .system(size: 10, weight: .bold, design: .monospaced))
+                .tracking(tv ? 1.8 : 1.1)
+                .foregroundStyle(color)
+        }
+        .padding(.horizontal, tv ? 14 : 7)
+        .padding(.vertical, tv ? 6 : 3)
+        .background(color.opacity(0.16), in: Capsule())
+        .onAppear {
+            #if !STATION_RENDER
+            if pulsing && !reduceMotion {
+                withAnimation(.easeInOut(duration: 1.15).repeatForever(autoreverses: true)) {
+                    glow = true
+                }
+            }
+            #endif
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(label)
+    }
+}
+
+struct StationToast: View {
+    let message: String
+    var body: some View {
+        HStack(spacing: 8) {
+            Image(systemName: "checkmark.circle.fill").foregroundStyle(Color.surf)
+            Text(message)
+                .font(.system(.subheadline, design: .rounded, weight: .bold))
+                .foregroundStyle(Color.paper)
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 10)
+        .background(Color.surface.opacity(0.96), in: Capsule())
+        .shadow(color: .black.opacity(0.35), radius: 14, y: 6)
+        .accessibilityAddTraits(.isStaticText)
     }
 }
 
@@ -130,7 +224,7 @@ struct PixelArt: View {
 @MainActor
 private let stationImages: NSCache<NSString, CGImage> = {
     let cache = NSCache<NSString, CGImage>()
-    cache.totalCostLimit = 28 * 1024 * 1024
+    cache.totalCostLimit = 36 * 1024 * 1024
     return cache
 }()
 

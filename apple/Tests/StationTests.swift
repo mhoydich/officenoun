@@ -81,9 +81,36 @@ final class StationTests: XCTestCase {
         let playback = Playback(channel: .walls, service: BroadcastService(cacheURL: nil))
         playback.lookup()
         XCTAssertEqual(playback.credit, .missingTimestamp)
+        playback.toggleMute()
+        XCTAssertTrue(playback.isMuted)
+        playback.setSleepTimer(.minutes(15))
+        XCTAssertNotNil(playback.sleepRemaining)
+        playback.switchChannel(to: .office)
+        XCTAssertEqual(playback.channel, .office)
+        XCTAssertEqual(playback.credit, .hidden)
+        XCTAssertTrue(playback.isMuted)
         playback.stop()
         XCTAssertEqual(playback.credit, .hidden)
+        XCTAssertNil(playback.sleepRemaining)
         XCTAssertNil(playback.player.currentItem)
+    }
+
+    @MainActor func testCardExporterAndProgress() async throws {
+        let collection = try library()
+        let noun = collection.roster.noun(on: 127)
+        let portrait = try XCTUnwrap(CardExporter.portraitPNG(roster: collection.roster, noun: noun, side: 256))
+        XCTAssertEqual(portrait.prefix(4), Data([0x89, 0x50, 0x4E, 0x47]))
+        #if !os(tvOS)
+        let card = try XCTUnwrap(CardExporter.cardPNG(roster: collection.roster, noun: noun))
+        XCTAssertEqual(card.prefix(4), Data([0x89, 0x50, 0x4E, 0x47]))
+        #endif
+        let model = StationModel(library: collection, now: OfficeCalendar.date(for: 127), service: BroadcastService(cacheURL: nil))
+        let firstLesson = collection.lessons[0]
+        model.completedLessonsRaw = ""
+        model.toggleLessonComplete(firstLesson)
+        XCTAssertTrue(model.completedLessons.contains(firstLesson.slug))
+        model.toggleLessonComplete(firstLesson)
+        XCTAssertFalse(model.completedLessons.contains(firstLesson.slug))
     }
 
     @MainActor func testGuideSurvivesRelaunchUntilTheLastListingEnds() async throws {
@@ -110,16 +137,18 @@ final class StationTests: XCTestCase {
 
     #if os(tvOS)
     @MainActor func testArtistTabOnlyOnTheWalls() async throws {
+        let model = StationModel(library: try library(), service: BroadcastService(cacheURL: nil))
         for channel in Channel.allCases {
             let playback = Playback(channel: channel, service: BroadcastService(cacheURL: nil))
-            let controller = TelevisionPlayer(playback: playback, channel: channel).makePlayerController()
+            let controller = TelevisionPlayer(playback: playback, model: model).makePlayerController()
             XCTAssertTrue(controller.player === playback.player)
+            let titles = controller.customInfoViewControllers.compactMap(\.title)
             if channel == .walls {
+                XCTAssertEqual(titles, ["Artist", "Up Next"])
                 let tab = try XCTUnwrap(controller.customInfoViewControllers.first)
-                XCTAssertEqual(tab.title, "Artist")
                 XCTAssertGreaterThan(tab.preferredContentSize.height, 0)
             } else {
-                XCTAssertTrue(controller.customInfoViewControllers.isEmpty)
+                XCTAssertEqual(titles, ["Up Next"])
             }
             TelevisionPlayer.dismantleUIViewController(controller, coordinator: ())
             XCTAssertNil(controller.player)

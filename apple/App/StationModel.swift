@@ -14,19 +14,43 @@ enum SectionID: String, CaseIterable, Identifiable {
     }
 }
 
+enum PlayerCommand: Equatable {
+    case togglePlayPause
+    case toggleMute
+    case identifyArtwork
+    case switchChannel
+    case setSleep(SleepOption)
+}
+
 @MainActor
 final class StationModel: ObservableObject {
     let library: StationLibrary
     let service: BroadcastService
+    let reminders = ReminderManager()
+
     @Published var now: Date
     @Published var section = SectionID.live
     @Published var playing: Channel?
     @Published var selectedStation = Channel.office
     @Published var selectedDay: Int?
     @Published var selectedLesson: Int?
+    @Published var showSettings = false
+    @Published var rosterSavedOnly = false
+    @Published var activeCommand: PlayerCommand?
+    @Published var toastMessage: String?
+    @Published var reminderPermission: ReminderPermission = .notDetermined
+    @Published var cacheStats = GuideCacheStats(byteCount: 0, updated: nil, officeCount: 0, wallsCount: 0)
     @Published private(set) var guide = Guide()
     @Published private(set) var updating = false
     @Published private(set) var offline = Set<Channel>()
+
+    @AppStorage(StationPreferenceKey.savedNouns) var savedNounsRaw = ""
+    @AppStorage(StationPreferenceKey.completedLessons) var completedLessonsRaw = ""
+    @AppStorage(StationPreferenceKey.savedReminders) var savedRemindersRaw = ""
+    @AppStorage(StationPreferenceKey.lastChannel) var lastChannel = Channel.office.rawValue
+    @AppStorage(StationPreferenceKey.rememberLastChannel) var rememberLastChannel = true
+
+    private var toastTask: Task<Void, Never>?
 
     init(library: StationLibrary, now: Date = Date(), service: BroadcastService = BroadcastService()) {
         self.library = library
@@ -36,33 +60,157 @@ final class StationModel: ObservableObject {
 
     var today: Int { OfficeCalendar.day(at: now) }
     var day: Int { min(selectedDay ?? today, today) }
+    var savedDays: SavedDays { SavedDays(savedNounsRaw, through: today) }
+    var completedLessons: CompletedLessons { CompletedLessons(completedLessonsRaw, validLessons: library.lessons) }
+    var savedReminders: SavedReminders { SavedReminders(encoded: savedRemindersRaw, now: now) }
+
+    var skyMood: SkyMood {
+        SkyMood.current(pacificHour: OfficeCalendar.pacificHour(at: now))
+    }
 
     #if STATION_RENDER
     func preview(_ schedule: Guide) { guide = schedule }
     #endif
+
+    func showToast(_ message: String) {
+        toastTask?.cancel()
+        toastMessage = message
+        toastTask = Task { [weak self] in
+            do { try await Task.sleep(for: .seconds(2.6)) } catch { return }
+            self?.toastMessage = nil
+        }
+    }
+
+    func tune(_ channel: Channel) {
+        if rememberLastChannel { lastChannel = channel.rawValue }
+        playing = channel
+    }
 
     func schedule(for station: Channel) {
         selectedStation = station
         section = .guide
     }
 
+    func toggleSavedNoun(_ day: Int) {
+        var selection = savedDays
+        let wasSaved = selection.days.contains(day)
+        selection.toggle(day)
+        savedNounsRaw = selection.encoded
+        showToast(wasSaved ? "Removed Day \(day) from Saved" : "Saved Day \(day)")
+    }
+
+    func toggleLessonComplete(_ lesson: Lesson) {
+        var progress = completedLessons
+        let wasDone = progress.contains(lesson.slug)
+        progress.toggle(lesson.slug)
+        completedLessonsRaw = progress.encoded
+        showToast(wasDone ? "Marked unread" : "Lesson completed")
+    }
+
+    func toggleReminder(for programme: Programme) async {
+        var list = savedReminders
+        if list.contains(programme.id) {
+            list.remove(programme.id)
+            savedRemindersRaw = list.encoded
+            reminders.remove(programmeID: programme.id)
+            showToast("Reminder removed")
+            return
+        }
+        guard programme.start > Date() else {
+            showToast("Programme has already started")
+            return
+        }
+        let status = await reminders.schedule(for: programme)
+        reminderPermission = status
+        if status == .authorized {
+            list.add(programme)
+            savedRemindersRaw = list.encoded
+            showToast("Reminder set for \(programme.start.formatted(date: .omitted, time: .shortened))")
+        } else if status == .denied {
+            showToast("Enable notifications in Settings for reminders")
+        } else {
+            showToast("Reminders unavailable on this build")
+        }
+    }
+
+    func clearAllReminders() {
+        reminders.removeAll()
+        savedRemindersRaw = ""
+        showToast("Cleared all reminders")
+    }
+
+    func refreshCacheStats() async {
+        cacheStats = await service.cacheStats(at: now)
+        reminderPermission = await reminders.permissionStatus()
+    }
+
+    func clearGuideCache() async {
+        await service.clearCache()
+        cacheStats = GuideCacheStats(byteCount: 0, updated: nil, officeCount: 0, wallsCount: 0)
+        showToast("Guide cache cleared")
+    }
+
+    func resetSavedCollection() {
+        savedNounsRaw = ""
+        completedLessonsRaw = ""
+        clearAllReminders()
+        showToast("Local saves reset")
+    }
+
     func open(_ url: URL) {
         guard let route = Route(url: url, today: today, lessons: library.lessons) else { return }
         switch route {
         case .watch(let channel):
-            playing = channel
+            showSettings = false
+            tune(channel)
         case .day(let number):
             playing = nil
+            showSettings = false
+            rosterSavedOnly = false
             selectedDay = number == today ? nil : number
             section = .roster
         case .lesson(let index):
             playing = nil
+            showSettings = false
             selectedLesson = index
             section = .school
         case .guide(let channel):
             playing = nil
+            showSettings = false
             schedule(for: channel)
+        case .saved:
+            playing = nil
+            showSettings = false
+            rosterSavedOnly = true
+            section = .roster
+        case .settings:
+            playing = nil
+            showSettings = true
         }
+    }
+
+    func pruneExpiredReminders() {
+        var list = savedReminders
+        let before = list.count
+        list.pruneExpired(at: now)
+        if list.count != before {
+            savedRemindersRaw = list.encoded
+        }
+    }
+
+    func diagnosticSummary() -> String {
+        let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0.0"
+        let build = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "2"
+        return [
+            "Office Noun \(version) (\(build))",
+            "Day: \(today) (El Segundo: \(OfficeCalendar.pacificTimeLabel(at: now)))",
+            "Office listings: \(guide.channels[.office]?.shows.count ?? 0)",
+            "Walls listings: \(guide.channels[.walls]?.shows.count ?? 0)",
+            "Saved Nouns: \(savedDays.days.count)",
+            "Lessons completed: \(completedLessons.count)/\(library.lessons.count)",
+            "Reminders: \(savedReminders.count)",
+            "Offline channels: \(offline.isEmpty ? "none" : offline.map(\.rawValue).sorted().joined(separator: ", "))",
+        ].joined(separator: "\n")
     }
 
     func update() async {
@@ -70,27 +218,35 @@ final class StationModel: ObservableObject {
         updating = true
         defer { updating = false }
         do {
-            let fresh = try await service.guide()
+            let fresh = try await service.guide(at: Date())
             try Task.checkCancellation()
             now = Date()
             guide.merge(fresh, at: now)
             offline = Set(Channel.allCases).subtracting(fresh.channels.keys)
             await service.store(guide)
+            cacheStats = await service.cacheStats(at: now)
         } catch {
             guard !Task.isCancelled else { return }
             now = Date()
             guide.discardExpired(at: now)
             offline = Set(Channel.allCases)
+            cacheStats = await service.cacheStats(at: now)
         }
     }
 
     func listen() async {
         now = Date()
+        pruneExpiredReminders()
+        reminders.attach { [weak self] url in
+            self?.open(url)
+        }
+        reminderPermission = await reminders.permissionStatus()
         if guide.channels.isEmpty {
             let recent = await service.cached(at: now)
             guard !Task.isCancelled else { return }
             if guide.channels.isEmpty { guide = recent }
         }
+        cacheStats = await service.cacheStats(at: now)
         while !Task.isCancelled {
             await update()
             do {
