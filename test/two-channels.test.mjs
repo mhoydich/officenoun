@@ -57,7 +57,7 @@ test("the guide endpoint caches both stations together and lets a missing statio
   assert.match(full.headers.get("content-type"), /xml/);
   assert.equal(await full.text(), guide(list, PARTS, NOW));
   assert.deepEqual(get.mock.calls.map(({ arguments: [url, options] }) => [url, options.redirect]), [
-    [officeUrl, "error"], [wallsUrl, "error"],
+    [officeUrl, "manual"], [wallsUrl, "manual"],
   ]);
   for (const url of [officeUrl, wallsUrl]) {
     const saved = inputs.get(url);
@@ -68,7 +68,11 @@ test("the guide endpoint caches both stations together and lets a missing statio
     assert.equal(await r.text(), guide(inputs.get(officeUrl), inputs.get(wallsUrl), NOW));
     inputs.set(url, saved);
   }
-  for (const unavailable of [async () => Response.json({ guide: [null] }), async () => { throw new Error("no"); }]) {
+  for (const unavailable of [
+    async () => Response.json({ guide: [null] }),
+    async () => Response.redirect("https://outside.example/guide.json", 302),
+    async () => { throw new Error("no"); },
+  ]) {
     get.mock.mockImplementation(unavailable);
     const r = await onRequestGet();
     assert.equal(r.status, 503);

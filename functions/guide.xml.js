@@ -37,7 +37,14 @@ ${programmes.join("\n")}
 export const guide = (list, parts, nowMs = Date.now()) => render([...office(list, nowMs), ...walls(parts)]);
 export async function onRequestGet() {
   const nowMs = Date.now();
-  const get = async (u) => { try { const r = await fetch(u, { redirect: "error", signal: AbortSignal.timeout(8000) }); return r.ok ? await r.json() : null; } catch { return null; } };
+  const get = async (url) => {
+    try {
+      // Older Pages runtimes reject redirect: "error". "manual" exposes the 3xx
+      // here, where the status check drops it without following the new address.
+      const r = await fetch(url, { redirect: "manual", signal: AbortSignal.timeout(8000) });
+      return r.ok ? await r.json() : null;
+    } catch { return null; }
+  };
   const [o, w] = await Promise.all([get(OFFICE), get(WALLS)]);
   const shows = office(o?.guide, nowMs), art = walls(w?.guide);
   // Keep the surviving channel available, but let the missing one recover on the next request.
