@@ -16,7 +16,10 @@ It uses the public HTTPS API; it does not independently verify BLS signatures.
 `totals.json` is the small file visitors read. `numbers.json` preserves the input
 numbers for offline replay in the test. The book reconstructs what the public
 numbers produce, not whether a particular browser saw a race. No invented
-results when drand is unavailable. Updating rules or guest schedules requires
+results when drand is unavailable. The same refresh also writes
+`../ticket/numbers.json`, just the recorded guest races with their fields and
+rounds. An old ticket can replay its own finish even after its horse returns.
+Updating rules or guest schedules requires
 regenerating the snapshot. Publication is a separate reviewed change.
 
 Places mean top three including wins. Best/worst are fastest/slowest elapsed

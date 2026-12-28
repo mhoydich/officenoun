@@ -22,6 +22,26 @@
   }
   const path = (race, guest) => `/track/ticket/#${race.n}-${guest.id}`;
   const record = (guest) => `/track/book/guests/#horse-${guest.id}`;
+  function finish(book, race, guest, now) {
+    if (now < race.end) return;
+    const saved = book?.[race.n], stall = guest.stall - 1;
+    if (!R.isNumber(saved?.number) || saved.round !== R.round(race.n) || !Array.isArray(saved.runs)) return;
+    const field = R.field(race.n).runs;
+    if (saved.runs[stall] !== guest.id || field.length !== saved.runs.length || field.some((id, i) => saved.runs[i] !== id)) return;
+    const run = R.run(race.n, saved.number);
+    const rank = ["First", "Second", "Third", "Fourth", "Fifth", "Sixth", "Seventh", "Eighth"][run.order.indexOf(stall)];
+    const lap = Math.round(run.T[stall] * 100);
+    const seconds = ((lap % 6000) / 100).toFixed(2).padStart(5, "0");
+    return { place: rank + " of eight", time: Math.floor(lap / 6000) + ":" + seconds };
+  }
+  function nextTicket(now, guest) {
+    const next = current(now, guest.id);
+    if (!next || next.end <= now) return;
+    const date = local(next.start, { month: "long", day: "numeric" });
+    return now < next.start
+      ? { href: path(next, guest), label: date + " ticket ↗", until: next.start }
+      : { href: "/track/", label: "Watch now ↗", until: next.end };
+  }
   function read(hash, now) {
     if (!hash) {
       const race = current(now);
@@ -89,5 +109,5 @@
       if (link.textContent !== words) link.textContent = words;
     } catch { link.hidden = true; }
   }
-  window.TICKETS = { races, current, path, record, read, date, printed, parade, day, bell, invite, calendar, download, morning, after };
+  window.TICKETS = { races, current, path, record, finish, nextTicket, read, date, printed, parade, day, bell, invite, calendar, download, morning, after };
 })();

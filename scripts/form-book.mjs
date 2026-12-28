@@ -26,6 +26,17 @@ export function tally(w, numbers, cutoff) {
   }
   return { cutoff: new Date(cutoff).toISOString(), first: end ? 1 : null, last: end, chain: R.CHAIN, horses };
 }
+// Keep the ticket independent of the size of the full book. Pin the field as well
+// as the number so a changed stall can never be mistaken for an old result.
+export function guestNumbers(w, numbers, last) {
+  const races = {};
+  for (const n of Object.keys(w.GUEST_RACES).map(Number)) {
+    if (n > last) continue;
+    if (!w.RACE.isNumber(numbers[n])) throw Error(`Missing or invalid number for guest race ${n}`);
+    races[n] = { round: w.RACE.round(n), runs: w.RACE.field(n).runs, number: numbers[n] };
+  }
+  return races;
+}
 async function main() {
   const w = await rules(), cutoff = process.argv[2] ? Date.parse(process.argv[2]) : Date.now();
   if (!Number.isFinite(cutoff) || cutoff > Date.now()) throw Error('Use a valid cutoff in the past');
@@ -42,9 +53,10 @@ async function main() {
       numbers[n] = data.randomness;
     }));
   }
-  const book = tally(w, numbers, cutoff);
+  const book = tally(w, numbers, cutoff), guests = guestNumbers(w, numbers, book.last);
   await writeFile(new URL('public/track/book/numbers.json', root), JSON.stringify(numbers) + '\n');
   await writeFile(new URL('public/track/book/totals.json', root), JSON.stringify(book) + '\n');
+  await writeFile(new URL('public/track/ticket/numbers.json', root), JSON.stringify(guests) + '\n');
   console.log(`Recorded ${book.last} races through ${book.cutoff}`);
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) await main();

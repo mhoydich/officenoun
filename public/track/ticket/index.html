@@ -22,7 +22,10 @@
         <div class="serial"><span id="stall"></span><span class="tiny">El Segundo, CA</span></div>
         <div aria-live="polite" aria-atomic="true"><h1 id="runner" dir="auto"></h1><p id="owner" class="who"></p></div>
         <p class="note" id="line"></p>
-        <div class="when"><time id="when"></time><p class="details" id="clock"></p><p class="details" hidden id="there"></p></div>
+        <div class="when">
+          <p class="result" id="result" role="status" aria-atomic="true" hidden><span id="place"></span> <strong id="lap"></strong></p>
+          <time id="when"></time><p class="details" id="clock"></p><p class="details" hidden id="there"></p>
+        </div>
       </div>
     </div>
     <div class="choices">
@@ -33,6 +36,7 @@
       <a id="keep" class="keep" hidden><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" aria-hidden="true"><rect x="2" y="4" width="16" height="14" rx="1.3"/><path d="M2 8H18M6 2V6M14 2V6M7 13h6m-3 -3v6"/></svg>Save to calendar</a>
       <button id="invite" type="button" aria-live="polite" hidden>Copy invite</button>
       <a id="go" class="go" href="/track/">Visit the track ↗</a>
+      <a id="next" class="keep" hidden></a>
     </footer>
     <div class="copybox" id="copybox" hidden><label for="words">Select and copy this note</label><textarea id="words" readonly rows="5" spellcheck="false"></textarea></div>
   </article>
