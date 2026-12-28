@@ -125,88 +125,78 @@ test("Open-the-Door vouching verifies both single-QR door passes and direct vouc
   assert.equal(await V.verifyVouch({ ...vouch, guest: (await Badge.make()).address }, { nowSec: now + 60 }), null);
 });
 
-test("Reverse Magic Link (mailto: Knock) verifies aligned DKIM and unlocks single-use", async () => {
-  const store = new Map();
-  const kv = {
-    get: async (k) => (store.has(k) ? store.get(k) : null),
-    put: async (k, v) => { store.set(k, v); },
-    delete: async (k) => { store.delete(k); },
+test("inbound mail stays unavailable without explicit trust, storage and a strong cookie secret", async () => {
+  const request = new Request("https://officenoun.xyz/auth/knock", { method: "POST", headers: { origin: "https://officenoun.xyz" } });
+  const env = { TOWN_KNOCK_KV: {}, TOWN_COOKIE_SECRET: "too short" };
+  const res = await knockPost({ request, env });
+  assert.equal(res.status, 503);
+  assert.equal(res.headers.get("set-cookie"), null);
+  assert.equal((await knockGet({ request, env })).status, 503);
+  await assert.rejects(Knock.sealKnockCookie({ code: "no" }, ""), /unconfigured/);
+  assert.equal(await Knock.unsealKnockCookie("unsigned", ""), null);
+  assert.equal((await Knock.handleIncomingKnockEmail({}, env)).ok, false);
+});
+
+test("verified inbound delivery requires an explicit same-origin claim and allows only one consumer", async () => {
+  // These synchronously conditional mutations model the required atomic store contract.
+  const records = new Map(), now = 1_800_000_000;
+  const store = {
+    begin(code, exp) {
+      if (records.has(code)) return false;
+      records.set(code, { status: "pending", exp });
+      return true;
+    },
+    status(code, at) { const r = records.get(code); return r && r.exp > at ? r : null; },
+    unlock(code, email, at) {
+      const r = this.status(code, at);
+      if (r?.status !== "pending") return false;
+      records.set(code, { ...r, email, status: "unlocked" });
+      return true;
+    },
+    take(code, at) {
+      const r = this.status(code, at);
+      if (r?.status === "unlocked") records.delete(code);
+      return r;
+    },
   };
-  const env = { TOWN_KNOCK_KV: kv, TOWN_COOKIE_SECRET: "super-secret-knock-hmac-key", TOWN_DOOR_EMAIL: "door@officenoun.xyz" };
-  const now = 1_800_000_000;
-
-  // Cross-origin POST refused
-  const csrf = await knockPost({
-    request: new Request("https://officenoun.xyz/auth/knock", { method: "POST", headers: { origin: "https://evil.example" } }),
-    env,
-  });
-  assert.equal(csrf.status, 403);
-
-  // Same-origin POST starts knock session
-  const start = await knockPost(
-    { request: new Request("https://officenoun.xyz/auth/knock", { method: "POST", headers: { origin: "https://officenoun.xyz" } }), env },
-    { nowSec: now },
-  );
+  const origin = "https://officenoun.xyz", url = origin + "/auth/knock";
+  const authenticatedDelivery = {};
+  const env = {
+    TOWN_KNOCK_STORE: store, TOWN_COOKIE_SECRET: crypto.randomUUID(), TOWN_DOOR_EMAIL: "door@example.org",
+    TOWN_INBOUND_VERIFIER: { verify: event => event === authenticatedDelivery ? event : null },
+  };
+  const post = (query = "", cookie = "", from = origin) => knockPost({
+    request: new Request(url + query, { method: "POST", headers: { origin: from, cookie } }), env,
+  }, { nowSec: now + 2 });
+  const get = (cookie, at = now + 3) => knockGet({ request: new Request(url, { headers: { cookie } }), env }, { nowSec: at });
+  assert.equal((await post("", "", "https://other.example")).status, 403);
+  const start = await post();
   assert.equal(start.status, 200);
-  const startJson = await start.json();
-  assert.equal(startJson.ok, true);
-  assert.match(startJson.code, /^[a-z]+-\d{4}$/);
-  assert.ok(startJson.mailto.startsWith("mailto:door@officenoun.xyz?subject=knock%20"));
-  const knockCookie = cookiePairFrom(start.headers.get("set-cookie"), Knock.KNOCK_COOKIE);
+  const header = start.headers.get("set-cookie");
+  assert.match(header, /^__Host-town_knock=/);
+  for (const part of ["Secure", "HttpOnly", "SameSite=Strict", "Path=/"]) assert.ok(header.includes(part));
+  const cookie = cookiePairFrom(header, Knock.KNOCK_COOKIE);
+  const mail = new URL((await start.json()).mailto);
+  const subject = mail.searchParams.get("subject");
+  assert.match(subject, /^knock [a-zA-Z0-9_-]{32}$/);
+  assert.equal(mail.pathname, env.TOWN_DOOR_EMAIL);
+  assert.equal((await get(cookie + "x")).status, 404);
+  assert.equal((await get(cookie, now + 2 + Knock.KNOCK_TTL_SECONDS)).status, 410);
+  assert.equal((await (await get(cookie)).json()).status, "pending");
 
-  // GET before email arrives -> pending
-  const p1 = await knockGet(
-    { request: new Request("https://officenoun.xyz/auth/knock", { headers: { cookie: knockCookie } }), env },
-    { nowSec: now + 5 },
-  );
-  assert.equal((await p1.json()).status, "pending");
-
-  // Spoofed/unaligned DKIM email is rejected
-  const spoof = await Knock.handleIncomingKnockEmail(
-    {
-      from: "mike@gmail.com",
-      headers: new Headers({
-        subject: `knock ${startJson.code}`,
-        "authentication-results": "mx.cloudflare.net; dkim=pass header.d=attacker.evil",
-      }),
-    },
-    { kv, nowSec: now + 10 },
-  );
-  assert.equal(spoof.ok, false);
-  assert.equal(spoof.reason, "dkim-unaligned");
-
-  // Legitimate aligned DKIM=pass email unlocks the session
-  const goodMail = await Knock.handleIncomingKnockEmail(
-    {
-      from: "Mike@Gmail.com",
-      headers: new Headers({
-        subject: `Re: knock ${startJson.code}`,
-        "authentication-results": "mx.cloudflare.net; spf=pass; dkim=pass header.d=gmail.com header.s=20230601",
-      }),
-    },
-    { kv, nowSec: now + 12 },
-  );
-  assert.deepEqual(goodMail, { ok: true, code: startJson.code, email: "mike@gmail.com" });
-
-  // GET now returns unlocked and consumes the knock (single-use)
-  const u1 = await knockGet(
-    { request: new Request("https://officenoun.xyz/auth/knock", { headers: { cookie: knockCookie } }), env },
-    { nowSec: now + 15 },
-  );
-  assert.equal(u1.status, 200);
-  assert.deepEqual(await u1.json(), { ok: true, status: "unlocked", email: "mike@gmail.com", domain: "gmail.com", level: "L2" });
-
-  // Replaying the same cookie fails (single-use consumed!)
-  const u2 = await knockGet(
-    { request: new Request("https://officenoun.xyz/auth/knock", { headers: { cookie: knockCookie } }), env },
-    { nowSec: now + 16 },
-  );
-  assert.equal(u2.status, 410);
-
-  // Tampered cookie fails HMAC verification
-  const tampered = await knockGet(
-    { request: new Request("https://officenoun.xyz/auth/knock", { headers: { cookie: `${knockCookie}x` } }), env },
-    { nowSec: now + 16 },
-  );
-  assert.equal(tampered.status, 404);
+  // Header contents alone are never authoritative.
+  const untrusted = { subject, to: env.TOWN_DOOR_EMAIL, email: "test@example.org",
+    headers: new Headers({ subject, "authentication-results": "mx.example; dkim=pass header.d=example.org" }) };
+  assert.equal((await Knock.handleIncomingKnockEmail(untrusted, env, now + 3)).ok, false);
+  Object.assign(authenticatedDelivery, untrusted, { to: "another@example.org" });
+  assert.equal((await Knock.handleIncomingKnockEmail(authenticatedDelivery, env, now + 3)).ok, false);
+  authenticatedDelivery.to = env.TOWN_DOOR_EMAIL;
+  assert.equal((await Knock.handleIncomingKnockEmail(authenticatedDelivery, env, now + 3)).ok, true);
+  assert.equal((await Knock.handleIncomingKnockEmail(authenticatedDelivery, env, now + 3)).ok, false);
+  assert.deepEqual(await (await get(cookie)).json(), { ok: true, status: "ready" });
+  assert.equal((await post("?action=claim", cookie, "https://other.example")).status, 403);
+  const receipts = await Promise.all([post("?action=claim", cookie), post("?action=claim", cookie)]);
+  assert.deepEqual(receipts.map(r => r.status).sort(), [200, 410]);
+  assert.deepEqual(await receipts.find(r => r.ok).json(), { ok: true, status: "received", email: "test@example.org" });
+  assert.equal((await get(cookie)).status, 410);
 });

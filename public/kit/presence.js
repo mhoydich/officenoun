@@ -136,12 +136,18 @@
 
   function connect(opts) {
     var o = opts || {};
-    var hub = safeWsUrl(o.hub || DEFAULT_HUB);
-    var snapshotUrl = safeHttpsUrl(o.snapshot || DEFAULT_SNAPSHOT);
+    // The office floor is a separate room. A town-wide snapshot would give the wrong headcount.
+    var floor = o.floor === true;
+    var hub = floor ? "wss://pointcast.xyz/api/room" : safeWsUrl(o.hub || DEFAULT_HUB);
+    var snapshotUrl = floor ? "" : safeHttpsUrl(o.snapshot || DEFAULT_SNAPSHOT);
     var site = cleanText(o.site || (root.location && root.location.hostname) || "officenoun.xyz", 80);
     var room = cleanText(o.room || (root.location && root.location.pathname) || "/", 80) || "/";
     var kind = o.kind === "agent" ? "agent" : o.kind === "wallet" ? "wallet" : "human";
-    var sid = o.sid || getSid();
+    var sid = floor ? (root.crypto.randomUUID?.() ||
+      Array.from(root.crypto.getRandomValues(new Uint8Array(16)), function (x) { return x.toString(16).padStart(2, "0"); }).join("")) : o.sid || getSid();
+    var nounId = floor ? Math.floor(Math.random() * 1000) + 1 : null;
+    var joined = 0, latestWave = 0, replyTo = null;
+    var beat = null, timeout = null, epoch = 0;
     var WsCtor = o.WebSocket || root.WebSocket;
     var fetcher = o.fetch || (typeof root.fetch === "function" ? root.fetch.bind(root) : null);
     var pollMs = Math.max(5000, Number(o.pollMs) || 30000);
@@ -179,17 +185,13 @@
       return false;
     }
 
-    async function handleHello(msg) {
+    async function handleHello(msg, socket) {
       var nonce = typeof msg.nonce === "string" ? msg.nonce : "";
-      if (!nonce) return;
+      if (floor || !nonce || nonce.length > 256) return;
       try {
         if (typeof o.authProvider === "function") {
           var frame = await o.authProvider({ site: site, room: room, nonce: nonce });
-          if (frame && (frame.type === "auth" || frame.type === "badge")) { send(frame); return; }
-        }
-        if (root.TownPassport && typeof root.TownPassport.signPresenceFor === "function") {
-          var badgeFrame = await root.TownPassport.signPresenceFor(site, room, nonce);
-          if (badgeFrame) send(badgeFrame);
+          if (ws === socket && frame && (frame.type === "auth" || frame.type === "badge")) send(frame);
         }
       } catch (e) { /* stay L0 anonymous */ }
     }
@@ -197,6 +199,10 @@
     function buildWsUrl() {
       var u = new URL(hub);
       u.searchParams.set("sid", sid);
+      if (floor) {
+        u.searchParams.set("url", "/officenoun/floor");
+        return u.href;
+      }
       u.searchParams.set("kind", kind);
       u.searchParams.set("site", site);
       u.searchParams.set("room", room);
@@ -204,12 +210,13 @@
     }
 
     async function pollOnce() {
-      if (!snapshotUrl || !fetcher || closed) return null;
+      if (!snapshotUrl || !fetcher || closed || hidden()) return null;
+      var turn = epoch;
       try {
         var r = await fetcher(snapshotUrl, { credentials: "omit", cache: "no-store", headers: { accept: "application/json" } });
         if (!r.ok) return null;
         var st = normalizeState(await r.json());
-        if (st) notifyState(st);
+        if (st && !closed && !hidden() && epoch === turn && mode !== "ws") notifyState(st);
         return st;
       } catch (e) {
         return null;
@@ -230,51 +237,102 @@
       if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
     }
 
+    function hidden() { return typeof document !== "undefined" && document.hidden; }
+    function status(value) {
+      mode = value;
+      if (typeof o.onStatus === "function") o.onStatus(value);
+    }
+    function disconnect() {
+      epoch++;
+      stopPolling();
+      clearInterval(beat);
+      clearTimeout(timeout);
+      clearTimeout(retryTimer);
+      var old = ws;
+      ws = beat = timeout = retryTimer = currentState = null;
+      replyTo = null;
+      if (old) { try { old.close(); } catch (e) { /* already closed */ } }
+    }
+    function retry() {
+      disconnect();
+      if (closed || hidden()) return;
+      status("retry");
+      if (++retries >= 3) startPolling();
+      retryTimer = setTimeout(function () {
+        retryTimer = null;
+        openSocket();
+      }, Math.min(30000, 1000 * Math.pow(2, Math.min(retries, 5))));
+    }
     function openSocket() {
-      if (closed) return;
+      if (closed || hidden() || ws || retryTimer) return;
       if (!hub || typeof WsCtor !== "function") {
-        startPolling();
+        if (floor) status("offline");
+        else startPolling();
         return;
       }
       try {
-        ws = new WsCtor(buildWsUrl());
+        var socket = ws = new WsCtor(buildWsUrl());
       } catch (e) {
-        startPolling();
+        if (floor) status("offline");
+        else startPolling();
         return;
       }
+      if (floor) timeout = setTimeout(retry, 12000);
       ws.addEventListener("open", function () {
-        retries = 0;
+        if (ws !== socket) return;
         mode = "ws";
         stopPolling();
+        if (floor) {
+          joined = Date.now();
+          send({ type: "identify", nounId: nounId, kind: "human", currentPath: "/kit/passport/", where: "officenoun" });
+          beat = setInterval(function () { send({ type: "ping" }); }, 30000);
+          return;
+        }
         if (Object.keys(desired).length) send(Object.assign({ type: "state" }, desired));
       });
       ws.addEventListener("message", function (ev) {
+        if (ws !== socket) return;
         var data;
         try { data = JSON.parse(String(ev.data)); } catch (e) { return; }
         if (!data || typeof data !== "object") return;
-        if (data.type === "hello") {
-          handleHello(data);
+        if (floor) {
+          if (!Number.isInteger(data.humans) || data.humans < 0 || !Array.isArray(data.sessions)) return;
+          clearTimeout(timeout);
+          retries = 0;
+          var state = normalizeState(data);
+          state.nounId = nounId;
+          var peers = data.sessions.slice(0, 200).filter(function (s) {
+            return s && s.kind === "human" && Number.isInteger(s.nounId) &&
+              s.nounId > 0 && s.nounId <= 1000 && s.nounId !== nounId;
+          }).map(function (s) { return s.nounId; });
+          // A snapshot repeats recent waves. Accept only new ones from a present visitor to this Noun.
+          var waves = Array.isArray(data.waves) ? data.waves.slice(-20) : [];
+          waves.forEach(function (w) {
+            if (!w || w.toNoun !== nounId || !peers.includes(w.fromNoun) ||
+                !Number.isSafeInteger(w.at) || w.at < joined || w.at <= latestWave || w.at > Date.now() + 8000) return;
+            latestWave = w.at;
+            replyTo = w.fromNoun;
+            notifyPulse({ kind: "wave", nounId: replyTo });
+          });
+          state.peer = peers.includes(replyTo) ? replyTo : peers[0];
+          notifyState(state);
           return;
         }
-        if (data.type === "pulse" && PULSE_KINDS[data.kind]) {
+        if (data.type === "hello") {
+          handleHello(data, socket);
+          return;
+        }
+        if (data.type === "pulse" && Object.hasOwn(PULSE_KINDS, data.kind)) {
           notifyPulse({ kind: data.kind, value: data.value, from: cleanText(data.from, 32) || null, nounId: Number.isInteger(data.nounId) ? data.nounId : null });
           return;
         }
         if (typeof data.humans === "number" || Array.isArray(data.sessions) || Array.isArray(data.rooms)) {
           var st = normalizeState(data);
-          if (st) notifyState(st);
+          if (st) { retries = 0; notifyState(st); }
         }
       });
       ws.addEventListener("close", function () {
-        ws = null;
-        if (closed) return;
-        retries += 1;
-        if (retries >= 3) startPolling();
-        var delay = Math.min(30000, 1000 * Math.pow(2, Math.min(retries, 5)));
-        retryTimer = setTimeout(function () {
-          retryTimer = null;
-          if (typeof document === "undefined" || !document.hidden) openSocket();
-        }, delay);
+        if (ws === socket) retry();
       });
       ws.addEventListener("error", function () {
         /* close event handles fallback/retry */
@@ -282,9 +340,9 @@
     }
 
     function onVisibility() {
-      if (closed || typeof document === "undefined") return;
-      send({ type: "away", hidden: !!document.hidden });
-      if (!document.hidden && !ws && mode !== "closed") openSocket();
+      if (closed || o.autoConnect === false) return;
+      if (hidden()) { disconnect(); status("away"); }
+      else openSocket();
     }
 
     if (typeof document !== "undefined" && typeof document.addEventListener === "function") {
@@ -306,33 +364,33 @@
         return function () { var i = pulseListeners.indexOf(fn); if (i >= 0) pulseListeners.splice(i, 1); };
       },
       setState: function (patch) {
-        if (!patch || typeof patch !== "object") return false;
+        if (floor || !patch || typeof patch !== "object") return false;
         var next = {};
         if (patch.mood != null) next.mood = cleanText(patch.mood, 24);
         if (patch.activity != null) next.activity = cleanText(patch.activity, 40);
         if (Number.isInteger(patch.seat) && patch.seat >= 0 && patch.seat <= 999) next.seat = patch.seat;
         if (typeof patch.done === "boolean") next.done = patch.done;
-        if (VISIBILITY_MODES[patch.visible]) next.visible = patch.visible;
+        if (Object.hasOwn(VISIBILITY_MODES, patch.visible)) next.visible = patch.visible;
         Object.assign(desired, next);
         return send(Object.assign({ type: "state" }, next));
       },
       pulse: function (pulseKind, value) {
-        if (!PULSE_KINDS[pulseKind]) return false;
+        if (!Object.hasOwn(PULSE_KINDS, pulseKind)) return false;
+        if (floor && (pulseKind !== "wave" || !currentState?.peer)) return false;
         var now = Date.now();
         if (now - lastPulseAt < MIN_PULSE_MS) return false;
         lastPulseAt = now;
+        if (floor) return send({ type: "wave", to: currentState.peer, emoji: "👋" });
         return send({ type: "pulse", kind: pulseKind, value: typeof value === "number" && Number.isFinite(value) ? value : 1 });
       },
       refresh: pollOnce,
       close: function () {
         closed = true;
         mode = "closed";
-        stopPolling();
-        if (retryTimer) { clearTimeout(retryTimer); retryTimer = null; }
+        disconnect();
         if (typeof document !== "undefined" && typeof document.removeEventListener === "function") {
           document.removeEventListener("visibilitychange", onVisibility);
         }
-        if (ws) { try { ws.close(); } catch (e) { /* ignore */ } ws = null; }
       },
     };
   }
@@ -345,28 +403,42 @@
     return node;
   }
 
-  function mount(el) {
+  function mount(el, opts) {
     if (!el || el.__townPresenceMounted) return null;
     el.__townPresenceMounted = true;
     el.classList.add("town-presence");
     var site = el.getAttribute("data-site") || (root.location && root.location.hostname) || "officenoun.xyz";
     var room = el.getAttribute("data-room") || (root.location && root.location.pathname) || "/";
+    var floor = opts?.floor === true;
+    var dot = mk("span", "tpr-dot");
+    dot.setAttribute("aria-hidden", "true");
+    var summary = mk("span", "tpr-summary", "looking around...");
+    var waveBtn = mk("button", "tpr-wave", "wave");
+    waveBtn.hidden = true;
     var client = connect({
       hub: el.getAttribute("data-hub") || DEFAULT_HUB,
       snapshot: el.getAttribute("data-snapshot") || DEFAULT_SNAPSHOT,
       site: site,
       room: room,
+      floor: floor,
+      onStatus: function (mode) {
+        dot.dataset.mode = mode;
+        waveBtn.hidden = true;
+        summary.textContent = mode === "offline" ? "room unavailable. you can still take a desk." :
+          mode === "away" ? "away" : "room disconnected. trying again…";
+      },
     });
-
-    var dot = mk("span", "tpr-dot");
-    dot.setAttribute("aria-hidden", "true");
-    var summary = mk("span", "tpr-summary", "looking around...");
-    var waveBtn = mk("button", "tpr-wave", "wave");
+    var resetWave;
+    function waveLabel() {
+      var peer = client.getState()?.peer;
+      return floor && peer ? "wave to № " + peer : "wave";
+    }
     waveBtn.type = "button";
     waveBtn.addEventListener("click", function () {
-      client.pulse("wave", 1);
-      waveBtn.textContent = "waved";
-      setTimeout(function () { waveBtn.textContent = "wave"; }, 1800);
+      if (!client.pulse("wave", 1)) return;
+      waveBtn.textContent = "wave sent";
+      waveBtn.disabled = true;
+      resetWave = setTimeout(function () { waveBtn.textContent = waveLabel(); waveBtn.disabled = false; }, 1800);
     });
     var list = mk("ul", "tpr-rooms");
     list.hidden = true;
@@ -379,7 +451,9 @@
 
     client.onState(function (st, mode) {
       dot.dataset.mode = mode;
-      summary.textContent = formatLine(st, { site: site, room: room });
+      waveBtn.hidden = mode !== "ws" || (floor && !st.peer);
+      if (!waveBtn.disabled) waveBtn.textContent = waveLabel();
+      summary.textContent = formatLine(st, { site: site, room: room }) + (floor ? " · you’re № " + st.nounId : "");
       list.textContent = "";
       if (st && st.rooms && st.rooms.length) {
         list.hidden = false;
@@ -400,12 +474,19 @@
       }
     });
 
+    var close = client.close;
+    client.close = function () {
+      close();
+      clearTimeout(resetWave);
+      el.textContent = "";
+      delete el.__townPresenceMounted;
+    };
     return client;
   }
 
   if (typeof document !== "undefined") {
     var boot = function () {
-      var nodes = document.querySelectorAll("[data-town-presence]");
+      var nodes = document.querySelectorAll("[data-town-presence]:not([data-manual])");
       for (var i = 0; i < nodes.length; i++) mount(nodes[i]);
     };
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);

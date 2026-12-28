@@ -12,6 +12,7 @@
   var MIN_ROUNDS = 100000;
   var MAX_ROUNDS = 2000000;
   var MIN_PASS = 8;
+  var MAX_BYTES = 8 * 1024 * 1024;
   var PNG_SIG = Uint8Array.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
   var enc = new TextEncoder();
   var dec = new TextDecoder();
@@ -56,6 +57,7 @@
 
   function readChunks(bytes) {
     if (!isPng(bytes)) throw new Error("not-a-png");
+    if (bytes.length > MAX_BYTES) throw new Error("picture-too-large");
     var view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
     var pos = 8;
     var chunks = [];
@@ -63,12 +65,14 @@
       var len = view.getUint32(pos, false);
       if (pos + 12 + len > bytes.length) throw new Error("corrupt-png");
       var type = String.fromCharCode(bytes[pos + 4], bytes[pos + 5], bytes[pos + 6], bytes[pos + 7]);
+      if (chunks.length >= 4096 || (!chunks.length && (type !== "IHDR" || len !== 13))) throw new Error("corrupt-png");
+      if ((type === "IEND" && len !== 0) || view.getUint32(pos + 8 + len, false) !== crc32(bytes.subarray(pos + 4, pos + 8 + len))) throw new Error("corrupt-png");
       var data = bytes.subarray(pos + 8, pos + 8 + len);
       chunks.push({ type: type, data: data, raw: bytes.subarray(pos, pos + 12 + len) });
       pos += 12 + len;
       if (type === "IEND") break;
     }
-    if (!chunks.length || chunks[chunks.length - 1].type !== "IEND") throw new Error("corrupt-png");
+    if (pos !== bytes.length || !chunks.some(function (c) { return c.type === "IDAT"; }) || chunks[chunks.length - 1].type !== "IEND") throw new Error("corrupt-png");
     return chunks;
   }
 
@@ -94,21 +98,24 @@
 
   function findKeepsakeEnvelope(bytes) {
     var chunks = readChunks(bytes);
+    var envelope = null;
     for (var i = 0; i < chunks.length; i++) {
       var ch = chunks[i];
       if (ch.type !== "tEXt") continue;
       var nul = ch.data.indexOf(0);
-      if (nul <= 0) continue;
+      if (nul !== CHUNK_KEY.length) continue;
       var key = dec.decode(ch.data.subarray(0, nul));
       if (key !== CHUNK_KEY) continue;
+      if (envelope || ch.data.length > 4096) throw new Error("bad-keepsake");
       try {
         var parsed = JSON.parse(dec.decode(ch.data.subarray(nul + 1)));
-        if (parsed && parsed.kind === "town-keepsake" && parsed.v === VERSION) return parsed;
+        if (!parsed || parsed.kind !== "town-keepsake" || parsed.v !== VERSION) return null;
+        envelope = parsed;
       } catch (e) {
         return null;
       }
     }
-    return null;
+    return envelope;
   }
 
   async function deriveAesKey(passphrase, salt, rounds, usage) {
@@ -176,6 +183,7 @@
 
     var total = 0;
     for (var j = 0; j < parts.length; j++) total += parts[j].length;
+    if (total > MAX_BYTES || parts.length > 4097) throw new Error("picture-too-large");
     var out = new Uint8Array(total);
     var offset = 0;
     for (var k = 0; k < parts.length; k++) { out.set(parts[k], offset); offset += parts[k].length; }
@@ -236,6 +244,7 @@
     version: "1.0.0",
     CHUNK_KEY: CHUNK_KEY,
     MIN_PASS: MIN_PASS,
+    MAX_BYTES: MAX_BYTES,
     embed: embed,
     inspect: inspect,
     extract: extract,

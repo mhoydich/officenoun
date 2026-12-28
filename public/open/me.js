@@ -1,6 +1,6 @@
 /* who you are, as far as this phone knows: your name, your socials, the days you've been in, and your badge (copied/badge.js).
    it's all kept in this browser and none of it is sent anywhere by itself. there's no account, so there's nothing to log in to.
-   if you want to be you on your other devices too, your badge goes in a passkey. that's yours, and we never see it. */
+   a private picture can carry the same badge to another device. old passkeys can still be read here. */
 import { keyOf, make } from "./copied/badge.js";
 import { checkIn } from "./rules.js";
 
@@ -14,7 +14,9 @@ let drawer = null;
 const open = () => drawer ??= new Promise((ok, no) => {
   const r = indexedDB.open("officenoun", 1);
   r.onupgradeneeded = () => r.result.createObjectStore("people", { keyPath: "address" });
-  r.onsuccess = () => ok(r.result); r.onerror = r.onblocked = () => no(r.error);
+  r.onsuccess = () => ok(r.result);
+  r.onerror = () => no(r.error);
+  r.onblocked = () => no(new Error("storage-blocked"));
 });
 async function use(mode, what) {
   const db = await open();
@@ -23,7 +25,11 @@ async function use(mode, what) {
     t.oncomplete = () => ok(r?.result); t.onerror = t.onabort = () => no(t.error);
   });
 }
-const soon = (p, ms = 1500) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error("slow")), ms))]);
+function soon(p, ms = 1500) {
+  let timer;
+  const timeout = new Promise((_, no) => { timer = setTimeout(() => no(new Error("slow")), ms); });
+  return Promise.race([p, timeout]).finally(() => clearTimeout(timer));
+}
 
 /* ---- a handle, tidied. people paste the whole address, or put an @ on it, and both are fine ---- */
 export function handle(raw) {
@@ -57,13 +63,42 @@ export async function everybody() {
   try { const p = tidy(JSON.parse(localStorage.getItem(HINT))); return p ? [p] : []; } catch { return []; }
 }
 export async function keep(p) {
+  let saved = false;
+  if (p.address) {
+    try { await use("readwrite", (s) => s.put({ ...p })); saved = true; } catch { /* this visit only */ }
+  }
   try { localStorage.setItem(HINT, JSON.stringify({ name: p.name })); } catch { /* fine */ }
-  if (!p.address) return;
-  try { await soon(use("readwrite", (s) => s.put({ ...p }))); } catch { /* fine */ }
+  return saved;
+}
+/* Select by public id and preserve this badge's local visits and handles in one transaction.
+   A failed or slow read must never be mistaken for an empty drawer when restoring a picture. */
+export async function rememberBadge(person) {
+  if (!keyOf(person?.address) || !person.keys?.privateKey) throw Error("no-badge");
+  let next;
+  try {
+    await use("readwrite", store => {
+      const lookup = store.getAll();
+      lookup.onsuccess = () => {
+        const rows = lookup.result.map(tidy).filter(Boolean);
+        const previous = rows.find(p => p.address === person.address);
+        const last = rows.reduce((latest, p) => Math.max(latest, p.last + 1), Date.now());
+        next = { ...person, last };
+        if (previous) {
+          next.days = previous.days;
+          next.on = previous.on;
+          next.far = previous.far || person.far;
+        }
+        store.put(next);
+      };
+    });
+  } catch { throw Error("storage-unavailable"); }
+  try { localStorage.setItem(HINT, JSON.stringify({ name: next.name })); } catch { /* optional hint */ }
+  return next;
 }
 export async function forget(p) {
+  if (p?.address) try { await use("readwrite", s => s.delete(p.address)); } catch { return false; }
   try { localStorage.removeItem(HINT); } catch { /* fine */ }
-  if (p?.address) try { await soon(use("readwrite", (s) => s.delete(p.address))); } catch { /* fine */ }
+  return true;
 }
 /* somebody new. an old browser that can't make a key still gets to sit down, it just can't have a badge */
 export async function start(name) {
@@ -72,31 +107,16 @@ export async function start(name) {
   return p;
 }
 
-/* ---- your other devices. the badge's seed and your name go inside a passkey, in the part that's handed back when you use it.
-   face id, touch id or whatever your phone does is what opens it, and it goes wherever your passkeys go. there's nothing to
-   check on a server, because having the badge is the whole point, so the challenge is only there because it has to be. ---- */
-const any = () => crypto.getRandomValues(new Uint8Array(32)), text = new TextEncoder();
+/* Read legacy badges only. WebAuthn user handles are identifiers, not secret storage. */
+const any = () => crypto.getRandomValues(new Uint8Array(32));
 export const canGoFar = async () => { try { return !!window.PublicKeyCredential && await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable(); } catch { return false; } };
-/* 64 bytes at most: the seed, then as much of the name as fits */
-export function packed(seed, name) {
-  const n = [...name];
-  while (text.encode(n.join("")).length > 32) n.pop();
-  return Uint8Array.from([...seed, ...text.encode(n.join(""))]);
-}
-export async function goFar(p) {
-  await navigator.credentials.create({ publicKey: {
-    challenge: any(), rp: { name: "Office Noun" }, user: { id: packed(p.seed, p.name), name: p.name, displayName: p.name }, attestation: "none",
-    pubKeyCredParams: [{ type: "public-key", alg: -7 }, { type: "public-key", alg: -257 }], authenticatorSelection: { residentKey: "required", userVerification: "required" },
-  } });
-  p.far = true; await keep(p);
-}
 /* whoever's in the passkey, or null */
 export async function comeBack() {
   const c = await navigator.credentials.get({ publicKey: { challenge: any(), userVerification: "required" } });
   return unpacked(new Uint8Array(c?.response?.userHandle ?? []));
 }
 export async function unpacked(bytes) {
-  if (bytes.length < 33) return null;
+  if (bytes.length < 33 || bytes.length > 64) return null;
   const { name } = checkIn(new TextDecoder().decode(bytes.slice(32)));
   return name ? { name, ...(await make(bytes.slice(0, 32))), far: true, on: [], days: [], last: Date.now() } : null;
 }

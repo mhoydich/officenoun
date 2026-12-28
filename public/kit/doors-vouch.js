@@ -3,7 +3,7 @@
    1. Open-Door Pass (single QR/link): Host signs a short-lived invite; Guest scans it and
       countersigns with their own did:key. Any verifier checks BOTH signatures + expiry.
    2. Direct Vouch: Host explicitly signs an introduction naming a Guest's did:key.
-   Stops sybil bots without forcing emails, passwords, or OAuth. */
+   Introductions are social receipts. They grant no access and shared links can have multiple guests. */
 (function (root) {
   "use strict";
 
@@ -28,6 +28,7 @@
   }
 
   function keyOf(did) {
+    if (typeof did !== "string") return null;
     var hit = /^did:key:z(6Mk[1-9A-HJ-NP-Za-km-z]{44})$/.exec(did || "");
     if (!hit) return null;
     var all = un58(hit[1]);
@@ -72,15 +73,37 @@
   }
 
   function inviteLines(p) {
-    return ["town door invite 1", p.site, p.room, p.host, p.hostName, p.nonce, String(p.iat), String(p.exp)];
+    var lines = ["town door invite 1", p.site, p.room, p.host, p.hostName, p.nonce, String(p.iat), String(p.exp)];
+    if (p.job !== undefined) lines.push("job " + p.job);
+    return lines;
   }
 
   function claimLines(p) {
-    return ["town door claim 1", p.site, p.room, p.host, p.guest, p.guestName, p.nonce, String(p.iat), String(p.exp)];
+    var lines = ["town door claim 1", p.site, p.room, p.host, p.guest, p.guestName, p.nonce, String(p.iat), String(p.exp)];
+    if (p.job !== undefined) lines.push("job " + p.job);
+    return lines;
   }
 
   function vouchLines(v) {
     return ["town vouch 1", v.site, v.room, v.host, v.hostName, v.guest, v.guestName, v.nonce, String(v.iat), String(v.exp)];
+  }
+
+  function inScope(p, o, maxSeconds) {
+    var now = Number.isInteger(o.nowSec) ? o.nowSec : Math.floor(Date.now() / 1000);
+    return !!p && p.v === 1 && keyOf(p.host) &&
+      typeof p.site === "string" && /^[a-z0-9.-]{1,80}(:[0-9]{1,5})?$/i.test(p.site) &&
+      typeof p.room === "string" && /^\/[A-Za-z0-9._/-]{0,79}$/.test(p.room) &&
+      (!o.site || p.site === o.site) && (!o.room || p.room === o.room) &&
+      typeof p.hostName === "string" && p.hostName === clean(p.hostName, 32) &&
+      (p.job === undefined || (typeof p.job === "string" && p.job && p.job === clean(p.job, 32))) &&
+      typeof p.nonce === "string" && /^[a-z0-9_-]{16}$/i.test(p.nonce) &&
+      Number.isSafeInteger(p.iat) && Number.isSafeInteger(p.exp) && p.iat <= now &&
+      now < p.exp && p.exp - p.iat <= maxSeconds;
+  }
+
+  async function verifyDoorPass(pass, opts) {
+    if (!inScope(pass, opts || {}, MAX_INVITE_TTL) || typeof pass.hostSig !== "string" || pass.hostSig.length !== 86) return false;
+    return edVerify(pass.host, inviteLines(pass), pass.hostSig);
   }
 
   /* ---- 1. Open-Door Pass: Host opens the door for 2 minutes; Guest scans QR & countersigns ---- */
@@ -88,7 +111,7 @@
     var o = opts || {};
     if (!host || !keyOf(host.address) || !host.keys || !host.keys.privateKey) throw new Error("bad-host");
     var now = Number.isInteger(o.nowSec) ? o.nowSec : Math.floor(Date.now() / 1000);
-    var ttl = Math.max(30, Math.min(MAX_INVITE_TTL, Number(o.ttlSeconds) || 120));
+    var ttl = Math.floor(Math.max(30, Math.min(MAX_INVITE_TTL, Number(o.ttlSeconds) || 120)));
     var pass = {
       v: 1,
       site: clean(o.site || "officenoun.xyz", 80),
@@ -99,6 +122,8 @@
       iat: now,
       exp: now + ttl,
     };
+    if (o.job !== undefined) pass.job = o.job;
+    if (!inScope(pass, o, MAX_INVITE_TTL)) throw new Error("bad-scope");
     pass.hostSig = await edSign(host.keys.privateKey, inviteLines(pass));
     return pass;
   }
@@ -109,9 +134,11 @@
 
   function decodeDoorPass(str) {
     try {
+      if (typeof str !== "string" || str.length > 1600) return null;
       var raw = String(str || "").replace(/^#?(?:vouch|door)=/, "").trim();
       var p = JSON.parse(dec.decode(un64u(raw)));
-      if (!p || p.v !== 1 || !keyOf(p.host) || typeof p.hostSig !== "string") return null;
+      if (!p || p.v !== 1 || !keyOf(p.host) || typeof p.hostSig !== "string" ||
+          Object.keys(p).some(function (k) { return !["v","host","hostName","site","room","nonce","iat","exp","hostSig","job"].includes(k); })) return null;
       return p;
     } catch (e) {
       return null;
@@ -124,8 +151,8 @@
     if (!pass || !keyOf(pass.host) || typeof pass.hostSig !== "string") throw new Error("bad-invite");
     if (!guest || !keyOf(guest.address) || !guest.keys || !guest.keys.privateKey) throw new Error("bad-guest");
     if (pass.host === guest.address) throw new Error("self-vouch-refused");
-    if (now > pass.exp) throw new Error("invite-expired");
-    var validHost = await edVerify(pass.host, inviteLines(pass), pass.hostSig);
+    if (now >= pass.exp) throw new Error("invite-expired");
+    var validHost = await verifyDoorPass(pass, o);
     if (!validHost) throw new Error("bad-invite-signature");
 
     var claim = {
@@ -142,6 +169,7 @@
       exp: pass.exp,
       hostSig: pass.hostSig,
     };
+    if (pass.job !== undefined) claim.job = pass.job;
     claim.guestSig = await edSign(guest.keys.privateKey, claimLines(claim));
     return claim;
   }
@@ -153,9 +181,9 @@
     if (!keyOf(claim.host) || !keyOf(claim.guest) || claim.host === claim.guest) return null;
     if (o.site && claim.site !== o.site) return null;
     if (o.room && claim.room !== o.room) return null;
-    if (typeof claim.exp !== "number" || now > claim.exp) return null;
+    if (typeof claim.guestName !== "string" || claim.guestName !== clean(claim.guestName, 32)) return null;
 
-    var hostOk = await edVerify(claim.host, inviteLines(claim), claim.hostSig);
+    var hostOk = await verifyDoorPass(claim, { ...o, nowSec: now });
     if (!hostOk) return null;
     var guestOk = await edVerify(claim.guest, claimLines(claim), claim.guestSig);
     if (!guestOk) return null;
@@ -167,6 +195,7 @@
       hostName: clean(claim.hostName, 32),
       guest: claim.guest,
       guestName: clean(claim.guestName, 32),
+      job: claim.job,
       site: claim.site,
       room: claim.room,
       nonce: claim.nonce,
@@ -181,7 +210,7 @@
     if (!keyOf(guestDid)) throw new Error("bad-guest");
     if (host.address === guestDid) throw new Error("self-vouch-refused");
     var now = Number.isInteger(o.nowSec) ? o.nowSec : Math.floor(Date.now() / 1000);
-    var ttl = Math.max(60, Math.min(MAX_VOUCH_TTL, Number(o.ttlSeconds) || 7 * 24 * 60 * 60));
+    var ttl = Math.floor(Math.max(60, Math.min(MAX_VOUCH_TTL, Number(o.ttlSeconds) || 7 * 24 * 60 * 60)));
     var v = {
       v: 1,
       kind: "direct-vouch",
@@ -204,8 +233,7 @@
     var now = Number.isInteger(o.nowSec) ? o.nowSec : Math.floor(Date.now() / 1000);
     if (!v || v.kind !== "direct-vouch" || v.v !== 1) return null;
     if (!keyOf(v.host) || !keyOf(v.guest) || v.host === v.guest) return null;
-    if (o.site && v.site !== o.site) return null;
-    if (typeof v.exp !== "number" || now > v.exp) return null;
+    if (!inScope(v, { ...o, nowSec: now }, MAX_VOUCH_TTL) || v.guestName !== clean(v.guestName, 32)) return null;
     var ok = await edVerify(v.host, vouchLines(v), v.sig);
     if (!ok) return null;
     return {
@@ -227,6 +255,7 @@
     createDoorPass: createDoorPass,
     encodeDoorPass: encodeDoorPass,
     decodeDoorPass: decodeDoorPass,
+    verifyDoorPass: verifyDoorPass,
     claimDoorPass: claimDoorPass,
     verifyDoorPassClaim: verifyDoorPassClaim,
     createVouch: createVouch,

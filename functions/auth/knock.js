@@ -1,103 +1,47 @@
-/* POST /auth/knock -> starts a Reverse Magic Link (mailto: Knock) session & returns the mailto URL.
-   GET  /auth/knock -> checks whether the visitor's DKIM-verified email unlocked the door, then consumes it once. CC0. */
+/* Preview-only mail handoff. Polling is read-only. A same-origin POST consumes
+   the receipt through a transactional store. This never issues an account session. */
 import { formatCookie, jsonResponse, parseCookies } from "../_lib/town-auth.js";
 import {
-  KNOCK_COOKIE,
-  KNOCK_TTL_SECONDS,
-  buildMailto,
-  generateKnockCode,
-  sealKnockCookie,
-  unsealKnockCookie,
+  KNOCK_COOKIE, KNOCK_TTL_SECONDS, buildMailto, generateKnockCode, knockConfigured,
+  sealKnockCookie, unsealKnockCookie,
 } from "../_lib/town-knock.js";
+
+const cookie = (value, maxAge) => formatCookie(KNOCK_COOKIE, value,
+  { maxAge, path: "/", httpOnly: true, secure: true, sameSite: "Strict" });
+const clear = { "set-cookie": cookie("", 0) };
+const unavailable = () => jsonResponse({ ok: false, reason: "not-configured" }, 503);
+
+async function check(request, env, now, consume) {
+  const raw = parseCookies(request.headers.get("cookie"))[KNOCK_COOKIE];
+  const tx = await unsealKnockCookie(raw, env.TOWN_COOKIE_SECRET);
+  if (!tx) return jsonResponse({ ok: false, reason: "no-knock" }, 404);
+  if (now >= tx.exp) return jsonResponse({ ok: false, reason: "expired" }, 410, clear);
+  const store = env.TOWN_KNOCK_STORE;
+  const result = consume ? await store.take(tx.code, now) : await store.status(tx.code, now);
+  if (!result) return jsonResponse({ ok: false, reason: "expired" }, 410, clear);
+  if (result.status === "pending") return jsonResponse({ ok: true, status: "pending" });
+  if (result.status !== "unlocked") return unavailable();
+  if (!consume) return jsonResponse({ ok: true, status: "ready" });
+  if (typeof result.email !== "string") return unavailable();
+  return jsonResponse({ ok: true, status: "received", email: result.email }, 200, clear);
+}
 
 export async function onRequestPost({ request, env }, { nowSec = Math.floor(Date.now() / 1000) } = {}) {
   const url = new URL(request.url);
-  const origin = request.headers.get("origin");
-  if (!origin || origin !== url.origin) {
-    return jsonResponse({ ok: false, reason: "cross-origin-refused" }, 403);
-  }
+  if (request.headers.get("origin") !== url.origin) return jsonResponse({ ok: false, reason: "cross-origin-refused" }, 403);
+  if (url.protocol !== "https:" || !knockConfigured(env)) return unavailable();
+  if (url.searchParams.get("action") === "claim") return check(request, env, nowSec, true);
+  if (url.search) return jsonResponse({ ok: false, reason: "unknown-action" }, 400);
 
-  const code = generateKnockCode();
-  const exp = nowSec + KNOCK_TTL_SECONDS;
-  const doorAddress = (env && typeof env.TOWN_DOOR_EMAIL === "string" && env.TOWN_DOOR_EMAIL.includes("@"))
-    ? env.TOWN_DOOR_EMAIL.trim()
-    : "door@officenoun.xyz";
-  const secret = (env && typeof env.TOWN_COOKIE_SECRET === "string") ? env.TOWN_COOKIE_SECRET : "";
-  const kv = env && env.TOWN_KNOCK_KV ? env.TOWN_KNOCK_KV : null;
-
-  if (kv) {
-    await kv.put(`knock:${code}`, JSON.stringify({ status: "pending", exp }), { expirationTtl: KNOCK_TTL_SECONDS });
-  }
-
-  const cookieVal = await sealKnockCookie({ code, exp }, secret);
-  const cookie = formatCookie(KNOCK_COOKIE, cookieVal, {
-    maxAge: KNOCK_TTL_SECONDS,
-    path: "/auth",
-    httpOnly: true,
-    secure: url.protocol === "https:",
-    sameSite: "Lax",
-  });
-
-  return jsonResponse(
-    {
-      ok: true,
-      status: "pending",
-      code,
-      mailto: buildMailto(code, doorAddress),
-      expiresIn: KNOCK_TTL_SECONDS,
-      ready: Boolean(kv),
-    },
-    200,
-    { "set-cookie": cookie },
-  );
+  const code = generateKnockCode(), exp = nowSec + KNOCK_TTL_SECONDS;
+  if (await env.TOWN_KNOCK_STORE.begin(code, exp) !== true) return unavailable();
+  const value = await sealKnockCookie({ code, exp }, env.TOWN_COOKIE_SECRET);
+  return jsonResponse({
+    ok: true, status: "pending", mailto: buildMailto(code, env.TOWN_DOOR_EMAIL), expiresIn: KNOCK_TTL_SECONDS,
+  }, 200, { "set-cookie": cookie(value, KNOCK_TTL_SECONDS) });
 }
 
 export async function onRequestGet({ request, env }, { nowSec = Math.floor(Date.now() / 1000) } = {}) {
-  const url = new URL(request.url);
-  const secure = url.protocol === "https:";
-  const clear = formatCookie(KNOCK_COOKIE, "", { maxAge: 0, path: "/auth", httpOnly: true, secure, sameSite: "Lax" });
-  const cookies = parseCookies(request.headers.get("cookie") || "");
-  const secret = (env && typeof env.TOWN_COOKIE_SECRET === "string") ? env.TOWN_COOKIE_SECRET : "";
-  const session = await unsealKnockCookie(cookies[KNOCK_COOKIE], secret);
-
-  if (!session || typeof session.code !== "string" || typeof session.exp !== "number") {
-    return jsonResponse({ ok: false, reason: "no-knock" }, 404);
-  }
-  if (nowSec > session.exp) {
-    return jsonResponse({ ok: false, reason: "expired" }, 410, { "set-cookie": clear });
-  }
-
-  const kv = env && env.TOWN_KNOCK_KV ? env.TOWN_KNOCK_KV : null;
-  if (!kv) {
-    return jsonResponse({ ok: true, status: "pending", code: session.code, ready: false }, 200);
-  }
-
-  const key = `knock:${session.code}`;
-  const raw = await kv.get(key);
-  if (!raw) return jsonResponse({ ok: false, reason: "expired" }, 410, { "set-cookie": clear });
-
-  let record;
-  try {
-    record = JSON.parse(raw);
-  } catch {
-    return jsonResponse({ ok: false, reason: "bad-record" }, 500, { "set-cookie": clear });
-  }
-
-  if (record.status !== "unlocked") {
-    return jsonResponse({ ok: true, status: "pending", code: session.code, ready: true }, 200);
-  }
-
-  /* Single-use: consume immediately so the knock code can never be replayed. */
-  await kv.delete(key);
-  return jsonResponse(
-    {
-      ok: true,
-      status: "unlocked",
-      email: record.email,
-      domain: record.domain || null,
-      level: "L2",
-    },
-    200,
-    { "set-cookie": clear },
-  );
+  if (new URL(request.url).protocol !== "https:" || !knockConfigured(env)) return unavailable();
+  return check(request, env, nowSec, false);
 }

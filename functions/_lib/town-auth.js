@@ -7,15 +7,8 @@ export const MAX_SESSION_SECONDS = 7 * 24 * 60 * 60;
 export const TX_TTL_SECONDS = 10 * 60;
 export const CLOCK_SKEW_SECONDS = 60;
 
-export const DEFAULT_ALLOWED_ISSUERS = [
-  "https://pointcast.xyz",
-  "https://officenoun.xyz",
-  "https://elsegundo.xyz",
-  "https://passportz.xyz",
-  "https://nounsmoney.xyz",
-  "https://tonebloom.xyz",
-  "https://thasher.xyz",
-];
+// A site listed in an example or a directory has no authority by default.
+export const DEFAULT_ALLOWED_ISSUERS = Object.freeze([]);
 
 const enc = new TextEncoder();
 const dec = new TextDecoder();
@@ -57,7 +50,7 @@ export function timingSafeEqual(a, b) {
 }
 
 /* Safe HTTPS issuer origin: blocks IP literals, localhost, credentials, and non-https schemes. */
-export function safeIssuer(raw, allowedIssuers = DEFAULT_ALLOWED_ISSUERS) {
+export function townOrigin(raw) {
   if (typeof raw !== "string" || !raw.trim()) return "";
   let u;
   try {
@@ -65,7 +58,7 @@ export function safeIssuer(raw, allowedIssuers = DEFAULT_ALLOWED_ISSUERS) {
   } catch {
     return "";
   }
-  if (u.protocol !== "https:" || u.username || u.password || u.port) return "";
+  if (u.protocol !== "https:" || u.username || u.password || u.port || u.pathname !== "/" || u.search || u.hash) return "";
   const host = u.hostname.toLowerCase();
   if (
     !host ||
@@ -78,25 +71,26 @@ export function safeIssuer(raw, allowedIssuers = DEFAULT_ALLOWED_ISSUERS) {
   ) {
     return "";
   }
-  const origin = `https://${host}`;
-  if (Array.isArray(allowedIssuers) && !allowedIssuers.includes("*")) {
-    const normalized = new Set(allowedIssuers.map((x) => String(x).trim().replace(/\/+$/, "").toLowerCase()));
-    if (!normalized.has(origin)) return "";
-  }
-  return origin;
+  return u.origin;
+}
+
+export function safeIssuer(raw, allowedIssuers = DEFAULT_ALLOWED_ISSUERS) {
+  const origin = townOrigin(raw);
+  if (!origin || !Array.isArray(allowedIssuers)) return "";
+  return allowedIssuers.some(entry => townOrigin(entry) === origin) ? origin : "";
 }
 
 export function allowedFromEnv(env) {
   const raw = env && typeof env.TOWN_ALLOWED_ISSUERS === "string" ? env.TOWN_ALLOWED_ISSUERS.trim() : "";
-  if (!raw) return DEFAULT_ALLOWED_ISSUERS;
-  return raw.split(",").map((s) => s.trim()).filter(Boolean);
+  // Discovery examples are never authorization to accept a login on this host.
+  return raw.split(",").map(s => s.trim()).filter(s => s && s !== "*");
 }
 
 export function safeReturnTo(raw, fallback = "/") {
   if (typeof raw !== "string" || !raw.startsWith("/") || raw.startsWith("//") || raw.includes("\\")) return fallback;
   try {
     const u = new URL(raw, "https://town.invalid");
-    if (u.origin !== "https://town.invalid") return fallback;
+    if (u.origin !== "https://town.invalid" || u.pathname.startsWith("//")) return fallback;
     return `${u.pathname}${u.search}${u.hash}`;
   } catch {
     return fallback;
@@ -145,7 +139,7 @@ export async function discoverIssuer(issuerOrigin, { fetcher = fetch } = {}) {
   };
   try {
     const r = await fetcher(`${issuerOrigin}/.well-known/town.json`, {
-      signal: AbortSignal.timeout(6000),
+      signal: AbortSignal.timeout(6000), redirect: "error",
       headers: { accept: "application/json", "user-agent": "officenoun-town-auth/1" },
     });
     if (!r.ok) return defaults;
@@ -167,7 +161,7 @@ export async function fetchJwks(jwksUri, { fetcher = fetch, now = Date.now(), fo
   const cached = jwksCache.get(jwksUri);
   if (!forceRefresh && cached && cached.expiresAt > now) return cached.jwks;
   const r = await fetcher(jwksUri, {
-    signal: AbortSignal.timeout(6000),
+    signal: AbortSignal.timeout(6000), redirect: "error",
     headers: { accept: "application/json", "user-agent": "officenoun-town-auth/1" },
   });
   if (!r.ok) throw new Error("jwks-unavailable");
@@ -230,7 +224,7 @@ export async function verifyPassportJwt(token, jwks, { expectedIssuer, expectedA
     const okAud = Array.isArray(aud) ? aud.includes(expectedAudience) : aud === expectedAudience;
     if (!okAud) throw new Error("audience-mismatch");
   }
-  if (expectedNonce && payload.nonce !== undefined && !timingSafeEqual(String(payload.nonce), expectedNonce)) {
+  if (expectedNonce && (typeof payload.nonce !== "string" || !timingSafeEqual(payload.nonce, expectedNonce))) {
     throw new Error("nonce-mismatch");
   }
   if (typeof payload.exp !== "number" || !Number.isFinite(payload.exp)) throw new Error("missing-exp");

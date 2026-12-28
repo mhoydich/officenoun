@@ -1,165 +1,197 @@
-/* Live demo controller for /kit/passport/. Safe DOM only, no inline scripts. CC0. */
-(function () {
-  "use strict";
+/* The visitor chooses a badge here. Only the office's own sit-down button can put it on the board. */
+import * as Me from "../../open/me.js";
+import * as Scene from "../../open/scene.js";
+import { checkIn, SAY } from "../../open/rules.js";
+import { jobs, deskPath, suggestedJob } from "../../open/arrival.js";
+import { backupForm, restoreForm, deskName, rememberBadge } from "../../open/backup.js";
+import { setupKnock } from "./knock.js";
+import { setupInvites } from "./invites.js";
 
-  function makeCardPng(name, did) {
-    var cv = document.createElement("canvas");
-    cv.width = 480;
-    cv.height = 270;
-    var g = cv.getContext("2d");
-    g.fillStyle = "#fbf8f0";
-    g.fillRect(0, 0, cv.width, cv.height);
-    g.strokeStyle = "#171717";
-    g.lineWidth = 4;
-    g.strokeRect(14, 14, cv.width - 28, cv.height - 28);
-    g.fillStyle = "#171717";
-    g.font = "700 28px system-ui, sans-serif";
-    g.fillText(name || "visitor", 34, 82);
-    g.font = "500 13px ui-monospace, monospace";
-    g.fillText((did || "").slice(0, 44), 34, 120);
-    g.fillText("office noun · keepsake key · cc0", 34, 224);
-    return new Promise(function (resolve) {
-      cv.toBlob(function (blob) {
-        blob.arrayBuffer().then(function (buf) { resolve(new Uint8Array(buf)); });
-      }, "image/png");
-    });
+const $ = id => document.getElementById(id);
+const P = window.TownPassport, job = $("job");
+let invitations;
+const fragment = location.hash;
+if (/^#(?:restore|door=|desk=)/.test(fragment)) {
+  try { history.replaceState(null, "", location.pathname); } catch { /* static file */ }
+}
+
+function choose(value) {
+  job.value = jobs.includes(value) ? value : "";
+  $("enter").href = job.value ? deskPath(job.value) : "/open/";
+  $("enter").textContent = job.value ? "review desk · " + job.value + " →" : "go to the office →";
+  $("copy-job").hidden = !job.value;
+  $("job-link").hidden = true;
+  $("job-msg").textContent = "";
+  invitations?.updateJob();
+}
+for (const item of jobs) job.add(new Option(item, item));
+choose(suggestedJob(fragment.replace(/^#restore=/, "#desk=")));
+job.addEventListener("change", () => choose(job.value));
+$("copy-job").onclick = async () => {
+  const url = $("enter").href;
+  try {
+    await navigator.clipboard.writeText(url);
+    $("job-msg").textContent = "job link copied. it contains only the job.";
+  } catch {
+    $("job-link").value = url;
+    $("job-link").hidden = false;
+    $("job-link").select();
+    $("job-msg").textContent = "copy this job link.";
   }
+};
+setupKnock(job, choose);
 
-  function downloadBytes(name, bytes) {
-    var url = URL.createObjectURL(new Blob([bytes], { type: "image/png" }));
-    var a = document.createElement("a");
-    a.href = url;
-    a.download = name;
-    a.click();
-    setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+let person = null, people = [], saving = false;
+const clearCopy = backupForm($("private-copy"), () => ({
+  person,
+  canvas: Scene.keepsake({ name: person.name, job: "my badge", finished: [], date: "town passport" })
+}));
+invitations = setupInvites(fragment, () => person, choose);
+function portrait(preview) {
+  const canvas = $("portrait");
+  const name = preview || person?.name || "visitor";
+  $("plate-name").textContent = name;
+  $("plate-caption").textContent = person && !preview ? "№ " + person.address.slice(-8) : "preview";
+  Scene.desk(canvas.getContext("2d"), 0, 0, 4, name);
+  canvas.setAttribute("aria-label", name + "’s Noun at a desk with the lamp on");
+}
+$("name-in").addEventListener("input", e => {
+  $("name-msg").textContent = "";
+  if (!person) portrait(deskName(e.target.value));
+});
+function render(p) {
+  person = p;
+  clearCopy();
+  $("private-copy").open = false;
+  $("private-copy").hidden = !person?.seed;
+  $("name-form").hidden = !!person;
+  $("chooser").hidden = true;
+  $("switch").textContent = "someone else?";
+  $("switch").setAttribute("aria-expanded", "false");
+  $("switch").hidden = !person;
+  $("forget").open = false;
+  $("forget").hidden = !person;
+  $("forget-warning").textContent = person ? "This removes " + person.name + " · " + person.address.slice(-8) +
+    " and its local history here. Public posts stay up. Save a private picture first if you want to use this badge again." : "";
+  $("badge-summary").textContent = person ? person.name + " · saved here. Anyone using this browser can use this badge." : "Try a name to see your Noun. Save it here without email.";
+  $("name-in").value = "";
+  $("name-msg").textContent = "";
+  portrait();
+  invitations.refresh();
+}
+function saved(p) {
+  people = [p, ...people.filter(q => q.address !== p.address)];
+  render(p);
+  $("name-msg").textContent = "ready for the office. make a private picture if you want to take this badge with you.";
+  if (!$("accept").hidden) $("accept").focus();
+  P?.init();
+}
+restoreForm($("restore"), saved);
+if (fragment.startsWith("#restore")) {
+  $("restore").open = true;
+  $("restore").querySelector("summary").focus();
+}
+if (fragment === "#invite") {
+  $("invite").open = true;
+  $("invite").querySelector("summary").focus();
+}
+$("switch").onclick = () => {
+  if (saving || !person) return;
+  if (!$("name-form").hidden) { render(person); return; }
+  const choices = people.filter(p => p.address !== person.address);
+  $("saved-badges").replaceChildren(...choices.map(p => new Option(p.name + " · " + p.address.slice(-8), p.address)));
+  $("chooser").hidden = !choices.length;
+  $("name-form").hidden = false;
+  $("switch").textContent = "cancel";
+  $("switch").setAttribute("aria-expanded", "true");
+  $("name-msg").textContent = "choose a saved badge or make another. your current badge stays selected until then.";
+  $(choices.length ? "saved-badges" : "name-in").focus();
+};
+$("select-badge").onclick = async () => {
+  const next = people.find(p => p.address === $("saved-badges").value);
+  if (saving || !next) return;
+  saving = true;
+  try { saved(await rememberBadge(next)); }
+  catch { $("name-msg").textContent = "couldn’t change badges on this device."; }
+  finally { saving = false; }
+};
+$("remove").onclick = async () => {
+  if (!person || saving) return;
+  saving = true;
+  try {
+    if (!await Me.forget(person)) { $("name-msg").textContent = "couldn’t remove this badge."; return; }
+    await load();
+    P?.init();
+    $("name-msg").textContent = "badge removed from this browser.";
+    $(person ? "switch" : "name-in").focus();
+  } finally { saving = false; }
+};
+$("name-form").addEventListener("submit", async e => {
+  e.preventDefault();
+  if (saving) return;
+  const value = $("name-in").value, name = deskName(value), message = $("name-msg");
+  if (!name) {
+    const why = checkIn(value).why;
+    message.textContent = typeof SAY[why] === "string" ? SAY[why] : "choose a short nickname for this badge.";
+    $("name-in").focus();
+    return;
   }
+  saving = true;
+  try {
+    const fresh = await Me.start(name);
+    if (!fresh.address) { message.textContent = "this browser can’t make a badge. you can still visit the office."; return; }
+    saved(await rememberBadge(fresh));
+  } catch { message.textContent = "this browser couldn’t keep the badge. you can still take a desk."; }
+  finally { saving = false; }
+});
+$("passkey-btn").onclick = async () => {
+  if (saving) return;
+  saving = true;
+  try {
+    const p = await Me.comeBack();
+    if (!p) throw Error();
+    saved(await rememberBadge(p));
+  } catch (err) {
+    $("name-msg").textContent = err.name === "NotAllowedError" ? "passkey cancelled." : "couldn’t open that passkey. you can use a private picture instead.";
+  } finally { saving = false; }
+};
+Me.canGoFar().then(ok => { $("passkey-btn").hidden = !ok; });
+if (P) {
+  const show = snap => { $("passport-json").textContent = JSON.stringify(snap, null, 2); };
+  P.onChange(show);
+  show(P.get());
+}
 
-  function boot() {
-    var P = window.TownPassport;
-    var K = window.TownKeepsake;
-    var V = window.TownVouch;
-    if (!P) return;
+let room = null;
+function leave() {
+  room?.close();
+  room = null;
+  $("room").hidden = true;
+  $("wave-msg").textContent = "";
+  $("join").textContent = "look in";
+}
+$("join").onclick = () => {
+  if (room) return leave();
+  if (!window.TownPresence) { $("wave-msg").textContent = "the room is unavailable. you can still take a desk."; return; }
+  $("room").hidden = false;
+  room = window.TownPresence.mount($("room"), { floor: true });
+  room.onPulse(({ nounId }) => { $("wave-msg").textContent = "№ " + nounId + " waved to you 👋"; });
+  room.onState(({ peer }) => { if (!peer) $("wave-msg").textContent = ""; });
+  $("join").textContent = "leave the room";
+};
+$("neighbours").addEventListener("toggle", () => { if (!$("neighbours").open) leave(); });
+window.addEventListener("pagehide", leave);
 
-    var out = document.getElementById("passport-json");
-    var form = document.getElementById("name-form");
-    var input = document.getElementById("name-in");
-    var passkeyBtn = document.getElementById("passkey-btn");
-    var ksSave = document.getElementById("keepsake-save-form");
-    var ksOpen = document.getElementById("keepsake-open-form");
-    var ksMsg = document.getElementById("keepsake-msg");
-    var vouchBtn = document.getElementById("vouch-btn");
-    var vouchMsg = document.getElementById("vouch-msg");
-    var knockBtn = document.getElementById("knock-btn");
-    var knockLink = document.getElementById("knock-link");
-    var knockMsg = document.getElementById("knock-msg");
-    var localBadgeCache = null;
-
-    function show(snap) {
-      if (out) out.textContent = JSON.stringify(snap, null, 2);
-      if (input && !input.value && snap && snap.name) input.value = snap.name;
-    }
-
-    P.onChange(show);
-    show(P.get());
-
-    if (form) {
-      form.addEventListener("submit", function (e) {
-        e.preventDefault();
-        var name = input ? input.value.trim() : "";
-        if (!name) return;
-        P.saveName(name).then(show).catch(function () {});
-      });
-    }
-
-    if (passkeyBtn) {
-      P.canPasskey().then(function (ok) {
-        if (!ok) return;
-        passkeyBtn.hidden = false;
-        passkeyBtn.addEventListener("click", function () {
-          P.restorePasskey().then(show).catch(function () {});
-        });
-      });
-    }
-
-    if (ksSave && K) {
-      ksSave.addEventListener("submit", async function (e) {
-        e.preventDefault();
-        var pass = document.getElementById("keepsake-pass").value;
-        var snap = P.get();
-        if (!snap.name) { ksMsg.textContent = "save a name above first so you have a badge."; return; }
-        ksMsg.textContent = "sealing keepsake png...";
-        try {
-          if (!localBadgeCache) localBadgeCache = await P.makeBadge();
-          var basePng = await makeCardPng(snap.name, localBadgeCache.address);
-          var sealed = await K.embed(basePng, { name: snap.name, seed: localBadgeCache.seed, address: localBadgeCache.address }, pass);
-          downloadBytes("town-keepsake-" + snap.name.replace(/\W+/g, "-") + ".png", sealed);
-          ksMsg.textContent = "keepsake png downloaded. drop it below anytime to unlock.";
-        } catch (err) {
-          ksMsg.textContent = err && err.message === "pass-short" ? "passphrase needs 8 characters or more." : "couldn't seal keepsake.";
-        }
-        document.getElementById("keepsake-pass").value = "";
-      });
-    }
-
-    if (ksOpen && K) {
-      ksOpen.addEventListener("submit", async function (e) {
-        e.preventDefault();
-        var file = document.getElementById("keepsake-file").files[0];
-        var pass = document.getElementById("keepsake-unlock").value;
-        if (!file) { ksMsg.textContent = "choose a keepsake png first."; return; }
-        ksMsg.textContent = "checking png locally...";
-        try {
-          var bytes = new Uint8Array(await file.arrayBuffer());
-          var got = await K.extract(bytes, pass);
-          localBadgeCache = await P.makeBadge(got.seed);
-          await P.saveName(got.name || "friend");
-          ksMsg.textContent = "unlocked " + (got.name || "badge") + " (" + localBadgeCache.address.slice(0, 18) + "...).";
-        } catch (err) {
-          ksMsg.textContent = err && err.message === "wrong-pass" ? "that passphrase didn't open that picture." : "no keepsake found in that png.";
-        }
-        document.getElementById("keepsake-unlock").value = "";
-      });
-    }
-
-    if (vouchBtn && V) {
-      vouchBtn.addEventListener("click", async function () {
-        var snap = P.get();
-        try {
-          if (!localBadgeCache) localBadgeCache = await P.makeBadge();
-          var pass = await V.createDoorPass(
-            { address: localBadgeCache.address, keys: localBadgeCache.keys, name: snap.name || "host" },
-            { site: location.hostname || "officenoun.xyz", room: "/kit/passport", ttlSeconds: 120 },
-          );
-          var link = location.origin + location.pathname + "#door=" + V.encodeDoorPass(pass);
-          vouchMsg.textContent = "2-minute door pass ready: " + link.slice(0, 64) + "...";
-          if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(link).then(function () {
-              vouchMsg.textContent = "2-minute door pass copied to clipboard.";
-            }).catch(function () {});
-          }
-        } catch (err) {
-          vouchMsg.textContent = "couldn't create a door pass.";
-        }
-      });
-    }
-
-    if (knockBtn) {
-      knockBtn.addEventListener("click", async function () {
-        knockMsg.textContent = "preparing knock link...";
-        try {
-          var r = await fetch("/auth/knock", { method: "POST", credentials: "include" });
-          var j = await r.json();
-          if (!r.ok || !j.ok) { knockMsg.textContent = "knock endpoint isn't live here yet."; return; }
-          knockLink.href = j.mailto;
-          knockLink.hidden = false;
-          knockMsg.textContent = "code " + j.code + (j.ready ? " · waiting for your email..." : " · mailto ready (bind TOWN_KNOCK_KV + Email Routing to unlock).");
-        } catch (err) {
-          knockMsg.textContent = "couldn't reach /auth/knock.";
-        }
-      });
-    }
-  }
-
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
-  else boot();
-})();
+async function load() {
+  const list = await Me.everybody();
+  people = list.filter(p => p.address && p.keys?.privateKey);
+  render(people[0] || null);
+  if (!person && list[0]) { $("name-in").value = list[0].name; portrait(list[0].name); }
+}
+await load();
+await invitations.open();
+window.addEventListener("pageshow", e => { if (e.persisted) load(); });
+window.addEventListener("storage", e => {
+  if (e.key !== "officenoun.me" && e.key !== null) return;
+  if (!saving) load();
+});

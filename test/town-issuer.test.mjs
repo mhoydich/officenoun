@@ -15,36 +15,54 @@ function cookiePairFrom(header, name) {
 }
 
 test("verifyClientMetadata validates URL Client IDs and blocks unregistered redirects or SSRF", async () => {
-  const townJson = JSON.parse(await readFile(new URL("../public/.well-known/town.json", import.meta.url), "utf8"));
+  const townJson = JSON.parse(await readFile(new URL("../docs/town-client.example.json", import.meta.url), "utf8"));
   const fetcher = async (url) => {
     if (String(url) === "https://officenoun.xyz/.well-known/town.json") return Response.json(townJson);
     return new Response("", { status: 404 });
   };
+  const trustedOrigins = ["https://officenoun.xyz"];
   const ok = await Issuer.verifyClientMetadata(
     "https://officenoun.xyz/.well-known/town.json",
     "https://officenoun.xyz/auth/callback",
-    { fetcher },
+    { fetcher, trustedOrigins },
   );
   assert.equal(ok.site, "https://officenoun.xyz");
   assert.equal(ok.name, "Office Noun");
   assert.equal(ok.trusted, true);
 
   await assert.rejects(
-    Issuer.verifyClientMetadata("https://officenoun.xyz/.well-known/town.json", "https://officenoun.xyz/evil", { fetcher }),
+    Issuer.verifyClientMetadata("https://officenoun.xyz/.well-known/town.json", "https://officenoun.xyz/evil", { fetcher, trustedOrigins }),
     /redirect-not-allowed/,
   );
   await assert.rejects(
-    Issuer.verifyClientMetadata("https://officenoun.xyz/.well-known/town.json", "https://evil.com/auth/callback", { fetcher }),
+    Issuer.verifyClientMetadata("https://officenoun.xyz/.well-known/town.json", "https://evil.com/auth/callback", { fetcher, trustedOrigins }),
     /redirect-origin-mismatch/,
   );
   await assert.rejects(
-    Issuer.verifyClientMetadata("https://127.0.0.1/.well-known/town.json", "https://127.0.0.1/auth/callback", { fetcher }),
+    Issuer.verifyClientMetadata("https://127.0.0.1/.well-known/town.json", "https://127.0.0.1/auth/callback", { fetcher, trustedOrigins }),
     /bad-client-id/,
   );
   await assert.rejects(
-    Issuer.verifyClientMetadata("https://officenoun.xyz/other.json", "https://officenoun.xyz/auth/callback", { fetcher }),
+    Issuer.verifyClientMetadata("https://officenoun.xyz/other.json", "https://officenoun.xyz/auth/callback", { fetcher, trustedOrigins }),
     /bad-client-id/,
   );
+});
+
+test("the issuer and room never contact a peer without explicit trust", async () => {
+  const client = "https://officenoun.xyz";
+  const issuer = "https://pointcast.xyz";
+  const kp = await crypto.subtle.generateKey({ name: "Ed25519" }, true, ["sign", "verify"]);
+  const token = await Issuer.mintPassport({ sub: "example" },
+    { issuer, audience: client, privateKey: kp.privateKey, nonce: "hello-nonce" });
+  let requests = 0;
+  const fetcher = async () => { requests++; return new Response("", { status: 404 }); };
+  for (const policy of [undefined, null, ["*"], [], ["https://other.example"]]) {
+    await assert.rejects(Issuer.verifyClientMetadata(client + "/.well-known/town.json", client + "/auth/callback",
+      { fetcher, trustedOrigins: policy }), /bad-client-id/);
+    assert.equal(await Issuer.verifyPresenceHandshake({ type: "auth", token },
+      { site: "officenoun.xyz", room: "/open", nonce: "hello-nonce", fetcher, allowedIssuers: policy }), null);
+  }
+  assert.equal(requests, 0);
 });
 
 test("stateless Email Magic Link + 6-digit OTP verifies both paths and rejects wrong/expired codes", async () => {
@@ -78,7 +96,7 @@ test("stateless Email Magic Link + 6-digit OTP verifies both paths and rejects w
 
 test("end-to-end two-town federation with PKCE, nonce binding, and live JWKS key rotation", async () => {
   Auth.clearJwksCache();
-  const townJson = JSON.parse(await readFile(new URL("../public/.well-known/town.json", import.meta.url), "utf8"));
+  const townJson = JSON.parse(await readFile(new URL("../docs/town-client.example.json", import.meta.url), "utf8"));
   const key1 = await crypto.subtle.generateKey({ name: "Ed25519" }, true, ["sign", "verify"]);
   const key2 = await crypto.subtle.generateKey({ name: "Ed25519" }, true, ["sign", "verify"]);
   let activeKey = { pair: key1, kid: "pc-k1" };
@@ -134,7 +152,7 @@ test("end-to-end two-town federation with PKCE, nonce binding, and live JWKS key
 
   // Step 1: officenoun.xyz starts PKCE + nonce transaction
   const startRes = await authStart(
-    { request: new Request("https://officenoun.xyz/auth/start?issuer=https://pointcast.xyz&returnTo=/kit/passport/") },
+    { env: { TOWN_ALLOWED_ISSUERS: "https://pointcast.xyz" }, request: new Request("https://officenoun.xyz/auth/start?issuer=https://pointcast.xyz&returnTo=/kit/passport/") },
     { fetcher: network },
   );
   assert.equal(startRes.status, 302);
@@ -145,7 +163,7 @@ test("end-to-end two-town federation with PKCE, nonce binding, and live JWKS key
   const client = await Issuer.verifyClientMetadata(
     authz.searchParams.get("client_id"),
     authz.searchParams.get("redirect_uri"),
-    { fetcher: network },
+    { fetcher: network, trustedOrigins: ["https://officenoun.xyz"] },
   );
   assert.equal(client.trusted, true);
   pendingCodes.set("code-rot-1", {
@@ -156,7 +174,7 @@ test("end-to-end two-town federation with PKCE, nonce binding, and live JWKS key
 
   // Step 3: Callback completes exchange and sets first-party HttpOnly cookie
   const cbRes = await authCallback(
-    {
+    { env: { TOWN_ALLOWED_ISSUERS: "https://pointcast.xyz" },
       request: new Request(
         `https://officenoun.xyz/auth/callback?code=code-rot-1&state=${encodeURIComponent(authz.searchParams.get("state"))}`,
         { headers: { cookie: txCookie } },
@@ -170,7 +188,7 @@ test("end-to-end two-town federation with PKCE, nonce binding, and live JWKS key
 
   // Step 4: Verify session works with k1 (warms JWKS cache)
   const s1 = await authSessionGet(
-    { request: new Request("https://officenoun.xyz/auth/session", { headers: { cookie: sessionCookie } }) },
+    { env: { TOWN_ALLOWED_ISSUERS: "https://pointcast.xyz" }, request: new Request("https://officenoun.xyz/auth/session", { headers: { cookie: sessionCookie } }) },
     { fetcher: network, nowSec: now + 5 },
   );
   assert.equal(s1.status, 200);
@@ -184,7 +202,7 @@ test("end-to-end two-town federation with PKCE, nonce binding, and live JWKS key
     { issuer: "https://pointcast.xyz", audience: "https://officenoun.xyz", privateKey: key2.privateKey, kid: "pc-k2", nowSec: now + 10 },
   );
   const s2 = await authSessionGet(
-    { request: new Request("https://officenoun.xyz/auth/session", { headers: { cookie: `${Auth.SESSION_COOKIE}=${k2Token}` } }) },
+    { env: { TOWN_ALLOWED_ISSUERS: "https://pointcast.xyz" }, request: new Request("https://officenoun.xyz/auth/session", { headers: { cookie: `${Auth.SESSION_COOKIE}=${k2Token}` } }) },
     { fetcher: network, nowSec: now + 15 },
   );
   assert.equal(s2.status, 200);
@@ -197,7 +215,7 @@ test("end-to-end two-town federation with PKCE, nonce binding, and live JWKS key
     nonce: "wrong-nonce",
   });
   const badNonceRes = await authCallback(
-    {
+    { env: { TOWN_ALLOWED_ISSUERS: "https://pointcast.xyz" },
       request: new Request(
         `https://officenoun.xyz/auth/callback?code=code-bad-nonce&state=${encodeURIComponent(authz.searchParams.get("state"))}`,
         { headers: { cookie: txCookie } },
@@ -240,17 +258,22 @@ test("verifyPresenceHandshake authenticates both keyless did:key badges and fede
   const now = Math.floor(Date.now() / 1000);
   const jwt = await Issuer.mintPassport(
     { sub: b.address, handle: "mike@pointcast.xyz", name: "mike", nounId: 453, level: "L2", proofs: ["x:mhoydich"] },
-    { issuer: "https://pointcast.xyz", audience: "https://officenoun.xyz", privateKey: kp.privateKey, kid: "pres-1", nowSec: now },
+    { issuer: "https://pointcast.xyz", audience: "https://officenoun.xyz", privateKey: kp.privateKey, kid: "pres-1", nonce: "hello-nonce-2", nowSec: now },
   );
   const fetcher = async (url) => {
     if (String(url).endsWith("/.well-known/town.json")) return Response.json({ issuer: { jwks_uri: "https://pointcast.xyz/.well-known/jwks.json" } });
     if (String(url).endsWith("/.well-known/jwks.json")) return Response.json(jwks);
     return new Response("", { status: 404 });
   };
+  const allowedIssuers = ["https://pointcast.xyz"];
   const jwtOk = await Issuer.verifyPresenceHandshake(
     { type: "auth", token: jwt },
-    { site: "officenoun.xyz", room: "/open", nonce: "hello-nonce-2", fetcher, nowSec: now + 1 },
+    { site: "officenoun.xyz", room: "/open", nonce: "hello-nonce-2", fetcher, allowedIssuers, nowSec: now + 1 },
   );
+  assert.equal(await Issuer.verifyPresenceHandshake(
+    { type: "auth", token: jwt },
+    { site: "officenoun.xyz", room: "/open", nonce: "other-nonce", fetcher, allowedIssuers, nowSec: now + 1 },
+  ), null);
   assert.equal(jwtOk.verified, true);
   assert.equal(jwtOk.level, "L2");
   assert.equal(jwtOk.handle, "mike@pointcast.xyz");

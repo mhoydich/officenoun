@@ -1,7 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import vm from "node:vm";
 
 import * as Badge from "../live-lib/open/badge.js";
 import * as Auth from "../functions/_lib/town-auth.js";
@@ -25,8 +24,8 @@ function cookiePairFrom(setCookieHeader, name) {
   return match ? `${name}=${match[1]}` : "";
 }
 
-test("public/.well-known/town.json declares the federated town manifest", async () => {
-  const doc = JSON.parse(await readFile(new URL("../public/.well-known/town.json", import.meta.url), "utf8"));
+test("the draft fixture declares the proposed federated town manifest", async () => {
+  const doc = JSON.parse(await readFile(new URL("../docs/town-client.example.json", import.meta.url), "utf8"));
   assert.equal(doc.schema, "pointcast.town/v1");
   assert.equal(doc.site, "https://officenoun.xyz");
   assert.ok(doc.redirect_uris.includes("https://officenoun.xyz/auth/callback"));
@@ -36,14 +35,16 @@ test("public/.well-known/town.json declares the federated town manifest", async 
 });
 
 test("safeIssuer and safeReturnTo block SSRF and open redirects", () => {
-  assert.equal(Auth.safeIssuer("https://pointcast.xyz/"), "https://pointcast.xyz");
+  assert.equal(Auth.safeIssuer("https://pointcast.xyz/"), "");
+  assert.equal(Auth.safeIssuer("https://pointcast.xyz/", ["https://PointCast.xyz"]), "https://pointcast.xyz");
+  assert.equal(Auth.safeIssuer("https://pointcast.xyz/other", ["https://pointcast.xyz"]), "");
   assert.equal(Auth.safeIssuer("https://ELSE-NOPE.evil.com"), "");
-  assert.equal(Auth.safeIssuer("https://evil.example", ["*"]), "https://evil.example");
+  assert.equal(Auth.safeIssuer("https://evil.example", ["*"]), "");
   for (const bad of ["http://pointcast.xyz", "https://localhost", "https://127.0.0.1", "https://10.0.0.1", "https://a.local", "https://u:p@pointcast.xyz", "https://pointcast.xyz:8443", "javascript:alert(1)"]) {
-    assert.equal(Auth.safeIssuer(bad, ["*"]), "", bad);
+    assert.equal(Auth.townOrigin(bad), "", bad);
   }
   assert.equal(Auth.safeReturnTo("/open/?me=1#top"), "/open/?me=1#top");
-  for (const bad of ["//evil.com", "https://evil.com/x", "/\\evil.com", "javascript:alert(1)", ""]) {
+  for (const bad of ["//evil.com", "/foo/..//evil.com", "https://evil.com/x", "/\\evil.com", "javascript:alert(1)", ""]) {
     assert.equal(Auth.safeReturnTo(bad, "/"), "/", bad);
   }
 });
@@ -74,6 +75,8 @@ test("Ed25519 Passport JWT verifies valid claims and rejects alg tricks, tamperi
   assert.equal(ok.handle, "mike@pointcast.xyz");
   assert.equal(ok.nounId, 453);
   assert.deepEqual(ok.proofs, ["x:mhoydich", "tezos:tz1UWibBbQXvuSkThsLUGAaL4R5j7X3PSCKj"]);
+
+  await assert.rejects(Auth.verifyPassportJwt(jwt, jwks, { expectedNonce: "required", nowSec: now }), /nonce-mismatch/);
 
   // Tampered payload fails
   const parts = jwt.split(".");
@@ -125,6 +128,7 @@ test("full stateless PKCE round-trip: /auth/start -> /auth/callback -> /auth/ses
           kind: "human",
           level: "L2",
           proofs: ["x:mhoydich"],
+          nonce: authz.searchParams.get("nonce"),
           iat: now,
           exp: now + 3600,
         },
@@ -141,7 +145,7 @@ test("full stateless PKCE round-trip: /auth/start -> /auth/callback -> /auth/ses
 
   // 1. Start PKCE
   const startRes = await authStart(
-    { request: new Request("https://officenoun.xyz/auth/start?issuer=https://pointcast.xyz&returnTo=/open/") },
+    { env: { TOWN_ALLOWED_ISSUERS: "https://pointcast.xyz" }, request: new Request("https://officenoun.xyz/auth/start?issuer=https://pointcast.xyz&returnTo=/open/") },
     { fetcher: mockFetch },
   );
   assert.equal(startRes.status, 302);
@@ -158,14 +162,14 @@ test("full stateless PKCE round-trip: /auth/start -> /auth/callback -> /auth/ses
 
   // 2. Callback rejects wrong state
   const badState = await authCallback(
-    { request: new Request("https://officenoun.xyz/auth/callback?code=abc-code-123&state=wrong", { headers: { cookie: txCookie } }) },
+    { env: { TOWN_ALLOWED_ISSUERS: "https://pointcast.xyz" }, request: new Request("https://officenoun.xyz/auth/callback?code=abc-code-123&state=wrong", { headers: { cookie: txCookie } }) },
     { fetcher: mockFetch, nowSec: now },
   );
   assert.equal(badState.status, 400);
 
   // 3. Callback succeeds and sets first-party HttpOnly session cookie
   const cbRes = await authCallback(
-    { request: new Request(`https://officenoun.xyz/auth/callback?code=abc-code-123&state=${encodeURIComponent(state)}`, { headers: { cookie: txCookie } }) },
+    { env: { TOWN_ALLOWED_ISSUERS: "https://pointcast.xyz" }, request: new Request(`https://officenoun.xyz/auth/callback?code=abc-code-123&state=${encodeURIComponent(state)}`, { headers: { cookie: txCookie } }) },
     { fetcher: mockFetch, nowSec: now },
   );
   assert.equal(cbRes.status, 302);
@@ -176,7 +180,7 @@ test("full stateless PKCE round-trip: /auth/start -> /auth/callback -> /auth/ses
 
   // 4. GET /auth/session statelessly verifies cookie
   const sessRes = await authSessionGet(
-    { request: new Request("https://officenoun.xyz/auth/session", { headers: { cookie: sessionCookie } }) },
+    { env: { TOWN_ALLOWED_ISSUERS: "https://pointcast.xyz" }, request: new Request("https://officenoun.xyz/auth/session", { headers: { cookie: sessionCookie } }) },
     { fetcher: mockFetch, nowSec: now + 5 },
   );
   assert.equal(sessRes.status, 200);
@@ -186,7 +190,7 @@ test("full stateless PKCE round-trip: /auth/start -> /auth/callback -> /auth/ses
   assert.equal(sessJson.passport.name, "mike");
 
   // 5. POST /auth/session logout blocks cross-origin CSRF, succeeds same-origin
-  const csrfRes = await authSessionPost({
+  const csrfRes = await authSessionPost({ env: { TOWN_ALLOWED_ISSUERS: "https://pointcast.xyz" },
     request: new Request("https://officenoun.xyz/auth/session", {
       method: "POST",
       headers: { origin: "https://evil.example", "content-type": "application/json" },
@@ -195,7 +199,7 @@ test("full stateless PKCE round-trip: /auth/start -> /auth/callback -> /auth/ses
   });
   assert.equal(csrfRes.status, 403);
 
-  const outRes = await authSessionPost({
+  const outRes = await authSessionPost({ env: { TOWN_ALLOWED_ISSUERS: "https://pointcast.xyz" },
     request: new Request("https://officenoun.xyz/auth/session", {
       method: "POST",
       headers: { origin: "https://officenoun.xyz", "content-type": "application/json" },
@@ -231,7 +235,7 @@ test("POST /auth/session accepts a verified FedCM token", async () => {
     return new Response("", { status: 404 });
   };
   const res = await authSessionPost(
-    {
+    { env: { TOWN_ALLOWED_ISSUERS: "https://pointcast.xyz" },
       request: new Request("https://officenoun.xyz/auth/session", {
         method: "POST",
         headers: { origin: "https://officenoun.xyz", "content-type": "application/json" },
@@ -261,7 +265,9 @@ test("functions/open/post.js verifies keyless github and personal site proofs", 
     const ghRes = await (await postCheck({ request: new Request(`https://officenoun.pages.dev/open/post?on=github&who=mhoydich&badge=${encodeURIComponent(b.address)}`) })).json();
     assert.deepEqual(ghRes, { ok: true, on: "github", who: "mhoydich", id: "bio" });
 
-    const siteRes = await (await postCheck({ request: new Request(`https://officenoun.pages.dev/open/post?on=site&who=mike.example.com&badge=${encodeURIComponent(b.address)}`) })).json();
+    const blocked = await postCheck({ request: new Request(`https://officenoun.pages.dev/open/post?on=site&who=mike.example.com&badge=${encodeURIComponent(b.address)}`) });
+    assert.equal((await blocked.json()).ok, false);
+    const siteRes = await (await postCheck({ env: { TOWN_PROOF_SITES: "mike.example.com" }, request: new Request(`https://officenoun.pages.dev/open/post?on=site&who=mike.example.com&badge=${encodeURIComponent(b.address)}`) })).json();
     assert.deepEqual(siteRes, { ok: true, on: "site", who: "mike.example.com", id: "well-known" });
 
     const badLocal = await (await postCheck({ request: new Request(`https://officenoun.pages.dev/open/post?on=site&who=127.0.0.1&badge=${encodeURIComponent(b.address)}`) })).json();
@@ -271,105 +277,16 @@ test("functions/open/post.js verifies keyless github and personal site proofs", 
   }
 });
 
-test("public/kit/passport.js stays wire-compatible with badge.js, bridges TezosDoor, and signs presence", async () => {
-  const code = await readFile(new URL("../public/kit/passport.js", import.meta.url), "utf8");
-  assert.doesNotMatch(code, /innerHTML|insertAdjacentHTML|document\.write|\beval\(/);
-
-  const storage = new Map();
-  const rows = new Map();
-  const target = new EventTarget();
-  const sandbox = {
-    crypto,
-    TextEncoder,
-    TextDecoder,
-    URL,
-    CustomEvent,
-    btoa,
-    atob,
-    Uint8Array,
-    Array,
-    BigInt,
-    Date,
-    Math,
-    Number,
-    String,
-    Object,
-    JSON,
-    Promise,
-    encodeURIComponent,
-    location: { origin: "https://officenoun.xyz", pathname: "/open/", search: "", hash: "" },
-    localStorage: {
-      getItem: (k) => (storage.has(k) ? storage.get(k) : null),
-      setItem: (k, v) => storage.set(k, String(v)),
-      removeItem: (k) => storage.delete(k),
-    },
-    indexedDB: {
-      open() {
-        const req = {};
-        queueMicrotask(() => {
-          req.result = {
-            objectStoreNames: { contains: () => true },
-            transaction() {
-              const t = {
-                objectStore: () => ({
-                  getAll: () => ({ result: Array.from(rows.values()) }),
-                  put: (v) => { rows.set(v.address, v); return {}; },
-                  delete: (k) => { rows.delete(k); return {}; },
-                }),
-              };
-              queueMicrotask(() => t.oncomplete());
-              return t;
-            },
-          };
-          req.onsuccess();
-        });
-        return req;
-      },
-    },
-    addEventListener: target.addEventListener.bind(target),
-    dispatchEvent: target.dispatchEvent.bind(target),
-    fetch: async () => new Response("{}", { status: 401 }),
-  };
-  sandbox.window = sandbox;
-  vm.runInNewContext(code, sandbox);
-  const P = sandbox.TownPassport;
-
-  // Wire compatibility with live-lib/open/badge.js
-  const seed = crypto.getRandomValues(new Uint8Array(32));
-  const fromKit = await P.makeBadge(seed);
-  const fromBadge = await Badge.make(seed);
-  assert.equal(fromKit.address, fromBadge.address);
-  assert.equal(await P.pass(fromKit.address, "x", "mhoydich"), await Badge.pass(fromBadge.address, "x", "mhoydich"));
-
-  // Passkey binary packing matches /open/me.js
-  const packed = P._test.packPasskey(seed, "mike");
-  const unpacked = await P._test.unpackPasskey(packed);
-  assert.equal(unpacked.name, "mike");
-  assert.equal(unpacked.address, fromBadge.address);
-
-  // saveName creates badge + writes officenoun.me + signs presence challenge
-  const snap = await P.saveName("mike");
-  assert.equal(snap.name, "mike");
-  assert.equal(snap.level, "L1");
-  assert.equal(JSON.parse(storage.get("officenoun.me")).name, "mike");
-  const frame = await P.signPresenceFor("officenoun.xyz", "/open", "nonce-123");
-  assert.equal(frame.type, "badge");
-  assert.equal(await P.verifyPresence(frame.did, "officenoun.xyz", "/open", "nonce-123", frame.sig), true);
-  assert.equal(await P.verifyPresence(frame.did, "officenoun.xyz", "/open", "other-nonce", frame.sig), false);
-
-  // TezosDoor connect event upgrades level to L3 and attaches proof
-  target.dispatchEvent(new CustomEvent("tezosdoor:connect", { detail: { address: "tz1UWibBbQXvuSkThsLUGAaL4R5j7X3PSCKj" } }));
-  const afterWallet = P.get();
-  assert.equal(afterWallet.level, "L3");
-  assert.ok(afterWallet.proofs.includes("tezos:tz1UWibBbQXvuSkThsLUGAaL4R5j7X3PSCKj"));
-});
-
-test("public/kit/passport/ showcase page uses safe scripts and mounts both kits", async () => {
-  const html = await readFile(new URL("../public/kit/passport/index.html", import.meta.url), "utf8");
-  const demo = await readFile(new URL("../public/kit/passport/demo.js", import.meta.url), "utf8");
-  assert.match(html, /data-town-passport/);
-  assert.match(html, /data-town-presence/);
-  assert.match(html, /href="\/\.well-known\/town\.json"/);
-  assert.doesNotMatch(html, /<script(?![^>]*\bsrc=)/);
-  assert.doesNotMatch(demo, /innerHTML|insertAdjacentHTML|document\.write|\beval\(/);
+test("an unconfigured preview advertises local badges and never attempts issuer discovery", async () => {
+  const doc = JSON.parse(await readFile(new URL("../public/.well-known/town.json", import.meta.url), "utf8"));
+  assert.equal(doc.auth.mode, "local");
+  assert.deepEqual(doc.redirect_uris, []);
+  let calls = 0;
+  for (const env of [{}, { TOWN_ALLOWED_ISSUERS: "*" }]) {
+    const r = await authStart({ env, request: new Request("https://officenoun.xyz/auth/start") },
+      { fetcher: async () => { calls++; return new Response(); } });
+    assert.equal(r.status, 400);
+    assert.equal(r.headers.get("set-cookie"), null);
+  }
+  assert.equal(calls, 0);
 });

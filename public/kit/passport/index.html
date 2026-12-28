@@ -3,100 +3,134 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <title>Town Passport &amp; Presence · Office Noun Kit</title>
-  <meta name="description" content="One federated passport and ambient WebSocket presence across Office Noun, PointCast, and any peer town. CC0, zero dependencies.">
+  <link rel="icon" href="/noun.svg" type="image/svg+xml">
+  <meta name="theme-color" content="#101e45">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' wss://pointcast.xyz; base-uri 'none'; form-action 'none'">
+  <title>Town Passport · Office Noun</title>
+  <meta name="description" content="Take a desk, save your badge in a private picture, or send a friend a two-minute invitation. You can walk in without an account.">
   <link rel="canonical" href="https://officenoun.xyz/kit/passport/">
-  <link rel="stylesheet" href="../office-ui.css">
   <link rel="stylesheet" href="../town-kit.css">
-</head>
-<body class="ou">
-  <header class="ou-bar">
-    <a href="/kit/">office noun · kit</a>
-    <a href="/.well-known/town.json">town.json</a>
-  </header>
-
-  <main class="ou-wrap">
-    <p class="ou-eyebrow">federated auth &amp; presence · cc0</p>
-    <h1 class="ou-h1">town passport. <span>and who's here.</span></h1>
-    <p class="ou-lede">One identity across PointCast, Office Noun, and any peer town—local did:key badge, passkey, Home Town PKCE/FedCM, keyless social proofs, and wallets—plus live WebSocket presence.</p>
-
-    <section class="ou-card tp-stack" aria-labelledby="h-passport">
-      <h2 id="h-passport">1. your passport</h2>
-      <div data-town-passport data-issuer="https://pointcast.xyz" data-check-session="true"></div>
-      <form class="tp-form" id="name-form">
-        <label class="ou-sr" for="name-in">what should we call you?</label>
-        <input id="name-in" maxlength="32" placeholder="type a name for a local did:key badge" autocomplete="off" spellcheck="false">
-        <button class="ou-btn" type="submit">remember me here</button>
-        <button class="ou-btn ou-ghost" type="button" id="passkey-btn" hidden>restore passkey</button>
-      </form>
-      <pre class="tp-pre" id="passport-json" aria-live="polite">loading...</pre>
-    </section>
-
-    <section class="ou-card tp-stack" aria-labelledby="h-presence">
-      <h2 id="h-presence">2. who's here right now</h2>
-      <p class="tp-meta">Connected to <code>wss://pointcast.xyz/api/presence</code> for room <code>/kit/passport</code>. Tokens and badge signatures only go inside the socket after <code>hello</code>, never in URLs.</p>
-      <div data-town-presence data-room="/kit/passport"></div>
-    </section>
-
-    <section class="ou-card tp-stack" aria-labelledby="h-doors">
-      <h2 id="h-doors">3. new ways through the door</h2>
-
-      <div class="tp-stack">
-        <h3>keepsake-as-key (png card)</h3>
-        <p class="tp-meta">Hide your encrypted badge seed inside a valid PNG (PBKDF2 + AES-256-GCM). Drop the PNG back on any device to restore your badge—nothing is uploaded.</p>
-        <form class="tp-form" id="keepsake-save-form">
-          <label class="ou-sr" for="keepsake-pass">keepsake passphrase</label>
-          <input id="keepsake-pass" type="password" minlength="8" placeholder="8+ character passphrase" autocomplete="new-password">
-          <button class="ou-btn" type="submit">download keepsake png</button>
-        </form>
-        <form class="tp-form" id="keepsake-open-form">
-          <label class="ou-sr" for="keepsake-file">keepsake png file</label>
-          <input id="keepsake-file" type="file" accept="image/png">
-          <label class="ou-sr" for="keepsake-unlock">unlock passphrase</label>
-          <input id="keepsake-unlock" type="password" placeholder="passphrase to unlock" autocomplete="off">
-          <button class="ou-btn ou-ghost" type="submit">restore from png</button>
-        </form>
-        <p class="tp-meta" id="keepsake-msg" role="status"></p>
-      </div>
-
-      <div class="tp-stack">
-        <h3>open the door (room vouch)</h3>
-        <p class="tp-meta">Sign a 2-minute Ed25519 door pass so a friend's fresh browser can countersign and step straight in.</p>
-        <div class="tp-form">
-          <button class="ou-btn ou-ghost" type="button" id="vouch-btn">mint 2-minute door pass</button>
-          <p class="tp-meta" id="vouch-msg" role="status"></p>
-        </div>
-      </div>
-
-      <div class="tp-stack">
-        <h3>knock by email (reverse magic link)</h3>
-        <p class="tp-meta">Tap one <code>mailto:</code> link and hit send from your own Mail app. No spam folder, no broken iOS in-app browser.</p>
-        <div class="tp-form">
-          <button class="ou-btn ou-ghost" type="button" id="knock-btn">get a knock link</button>
-          <a class="ou-btn" id="knock-link" hidden>open mail to knock</a>
-          <p class="tp-meta" id="knock-msg" role="status"></p>
-        </div>
-      </div>
-    </section>
-
-    <section class="ou-card tp-stack" aria-labelledby="h-dropin">
-      <h2 id="h-dropin">4. drop it on any site</h2>
-      <pre class="tp-pre"><code>&lt;link rel="stylesheet" href="https://officenoun.xyz/kit/town-kit.css"&gt;
-&lt;script src="https://officenoun.xyz/kit/passport.js" defer&gt;&lt;/script&gt;
-&lt;script src="https://officenoun.xyz/kit/presence.js" defer&gt;&lt;/script&gt;
-&lt;script src="https://officenoun.xyz/kit/keepsake-key.js" defer&gt;&lt;/script&gt;
-&lt;script src="https://officenoun.xyz/kit/doors-vouch.js" defer&gt;&lt;/script&gt;
-
-&lt;div data-town-passport data-issuer="https://pointcast.xyz"&gt;&lt;/div&gt;
-&lt;div data-town-presence data-room="/open"&gt;&lt;/div&gt;</code></pre>
-      <p class="tp-meta">Publish <code>/.well-known/town.json</code> on your domain and copy <code>functions/auth/</code> for stateless first-party PKCE + FedCM + mailto-knock auth with zero database.</p>
-    </section>
-  </main>
-
+  <link rel="stylesheet" href="desk.css">
   <script src="../passport.js" defer></script>
   <script src="../presence.js" defer></script>
-  <script src="../keepsake-key.js" defer></script>
   <script src="../doors-vouch.js" defer></script>
-  <script src="demo.js" defer></script>
+  <script type="module" src="demo.js"></script>
+</head>
+<body>
+  <header class="bar"><a href="/open/">office noun</a><span>visitor desk</span><a href="/kit/">kits ↗</a></header>
+  <main>
+    <h1>town passport<span>.</span></h1>
+    <p class="intro">Pick a job and walk in. A badge lets you come back as the same Noun.</p>
+    <noscript><p>The badge and the desk need JavaScript.</p></noscript>
+    <section id="invitation" class="invite" hidden aria-labelledby="welcome">
+      <h2 id="welcome" tabindex="-1">a friend opened the door</h2>
+      <p id="invite-text" role="status"></p>
+      <button id="accept" type="button" class="main" hidden>accept with my badge</button>
+      <button id="decline" type="button" class="link">dismiss</button>
+    </section>
+    <div class="ticket">
+      <div class="portrait">
+        <div class="stamp"><span>OFFICE NOUN</span><span>01 / VISITOR</span></div>
+        <canvas id="portrait" width="640" height="416" role="img" aria-label="a visitor’s Noun at a desk"></canvas>
+        <div class="plate"><strong id="plate-name">visitor</strong><span id="plate-caption">preview</span></div>
+      </div>
+      <div class="stub">
+        <div class="kicker">your desk</div>
+        <label for="job">What are you working on?</label>
+        <select id="job"><option value="">choose at the office</option></select>
+        <a class="main" id="enter" href="/open/">go to the office →</a>
+        <p class="small">You’ll choose when to sit down. Your desk name and job will be public.</p>
+        <button type="button" id="copy-job" class="link" hidden>copy a link for this job</button>
+        <input id="job-link" readonly hidden aria-label="prepared desk link">
+        <p id="job-msg" class="small" role="status"></p>
+      </div>
+    </div>
+    <div class="bodygrid">
+      <section aria-labelledby="badge-title">
+        <h2 id="badge-title">your badge</h2>
+        <p id="badge-summary" class="small">Try a name to see your Noun. No email needed.</p>
+        <div id="chooser" hidden>
+          <label for="saved-badges">another badge on this device</label>
+          <select id="saved-badges"></select>
+          <button type="button" class="plain" id="select-badge">use this badge</button>
+        </div>
+        <form id="name-form" hidden>
+          <label for="name-in">desk name · up to 10 letters</label>
+          <div class="inline"><input id="name-in" required maxlength="20" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="nickname">
+          <button class="main" type="submit">save badge</button></div>
+        </form>
+        <div class="minor"><button type="button" class="link" id="switch" aria-expanded="false" aria-controls="chooser name-form" hidden>someone else?</button><button type="button" id="passkey-btn" class="link" hidden>use an earlier passkey</button></div>
+        <p id="name-msg" role="status"></p>
+        <details id="restore">
+          <summary>bring back a badge</summary>
+          <p class="small">Use a private picture you made here or when leaving the office. The file and phrase stay on this device.</p>
+        </details>
+        <details id="private-copy" hidden>
+          <summary>save a private picture</summary>
+          <p class="small">The picture shows your name. A passphrase locks the badge key inside. Anyone with both can use your badge. Keep them separate. We can’t recover a lost phrase.</p>
+        </details>
+        <details id="invite">
+          <summary>invite a friend</summary>
+          <p class="small">The link includes your desk name and public badge ID. Anyone with it can accept for two minutes. Your friend keeps their own badge.</p>
+          <label id="offer" hidden><input type="checkbox" id="offer-job"><span id="offer-label"></span></label>
+          <button class="plain" type="button" id="vouch-btn" disabled>open the door</button>
+          <div id="pass-card" hidden>
+            <canvas id="qr" role="img" aria-label="scan this invitation with another device"></canvas>
+            <label for="pass-link">invitation link</label>
+            <input id="pass-link" readonly>
+            <div class="minor"><button id="copy-pass" type="button" class="link">copy link</button><span id="countdown" role="timer" aria-live="off"></span></div>
+          </div>
+          <p id="vouch-msg" role="status">Make or restore a badge first.</p>
+        </details>
+        <details id="forget" hidden>
+          <summary>remove this badge</summary>
+          <p id="forget-warning" class="small"></p>
+          <button id="remove" type="button" class="plain">remove from this browser</button>
+        </details>
+      </section>
+      <section aria-labelledby="side-title">
+        <h2 id="side-title">at the door</h2>
+        <details id="knock">
+          <summary>make a four-note knock</summary>
+          <p class="small">Pick a job above. Tap four notes to give it a shortcut on this device. It’s a tune, never a password.</p>
+          <div id="keys" role="group" aria-label="play four notes">
+            <button type="button" data-note="1">do</button>
+            <button type="button" data-note="2">mi</button>
+            <button type="button" data-note="3">sol</button>
+            <button type="button" data-note="4">la</button>
+          </div>
+          <output id="notes" aria-live="polite">– · – · – · –</output>
+          <div class="minor">
+            <button id="reset" class="link" type="button">start over</button>
+            <button id="sound" class="link" type="button" aria-pressed="false">sound off</button>
+            <button id="forget-knock" class="link" type="button" hidden>forget tune</button>
+          </div>
+          <button id="save-knock" class="plain" type="button" hidden>remember this tune</button>
+          <p id="knock-msg" role="status"></p>
+        </details>
+        <details id="neighbours">
+          <summary>who’s in the office?</summary>
+          <p class="small">Join the shared office room on PointCast as a random Noun. Your badge and desk name stay here.</p>
+          <button type="button" class="plain" id="join">look in</button>
+          <div id="room" role="status" data-room="/kit/passport/" data-town-presence data-manual hidden></div>
+          <p id="wave-msg" class="small" role="status"></p>
+        </details>
+        <details id="helpers">
+          <summary>send my AI ahead</summary>
+          <p class="small">Ask your assistant for a link to a job, like <a href="/open/#desk=writing">writing</a>. The link only suggests a job. Opening it won’t sign you in or post anything.</p>
+          <a href="/open/desk.json">desk link instructions for assistants</a>
+        </details>
+        <details id="technical">
+          <summary>for builders</summary>
+          <p class="small">This badge belongs to this browser. PointCast accounts are separate. The public page has no email login.</p>
+          <div data-town-passport></div>
+          <pre id="passport-json"></pre>
+          <p><a href="/kit/passport/town.json">town.json</a> · <a href="/kit/passport.js">passport.js</a> · <a href="/kit/presence.js">presence.js</a></p>
+        </details>
+      </section>
+    </div>
+  </main>
+  <footer><a href="/privacy/">privacy</a><span>office noun · cc0</span><a href="/open/">take a desk →</a></footer>
 </body>
 </html>

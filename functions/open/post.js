@@ -72,14 +72,18 @@ async function site({ who, badge }) {
   return has(text, await pass(badge, "site", host)) ? say({ ok: true, on: "site", who: host, id: "well-known" }, 3600) : no("no badge", { who: host });
 }
 
-export async function onRequestGet({ request }) {
+export async function onRequestGet({ request, env }) {
   const q = new URL(request.url).searchParams, on = q.get("on"), who = q.get("who") ?? "", id = q.get("id") ?? "", badge = q.get("badge") ?? "";
   if (!keyOf(badge)) return no("no badge");
   try {
     if (on === "x" && /^\w{1,15}$/.test(who) && /^\d{5,25}$/.test(id)) return await x({ who, id, badge });
     if (on === "bluesky" && /^[\w.:-]{3,80}$/.test(who) && /^\w{8,20}$/.test(id)) return await bluesky({ who, id, badge });
     if (on === "github" && /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?$/.test(who) && (!id || /^[a-f0-9]{20,40}$/i.test(id))) return await github({ who, id, badge });
-    if (on === "site" && who.length >= 4 && who.length <= 120) return await site({ who, badge });
+    if (on === "site" && who.length >= 4 && who.length <= 120) {
+      const peers = String(env?.TOWN_PROOF_SITES || "").toLowerCase().split(",").map(s => s.trim());
+      if (!peers.includes(who.toLowerCase())) return no("not a post");
+      return await site({ who, badge });
+    }
   } catch { return no("busy"); }
   return no("not a post");
 }

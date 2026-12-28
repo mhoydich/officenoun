@@ -1,7 +1,5 @@
-/* Reference Home Town Issuer & Federated Presence Verifier · v1 · CC0 · zero dependencies.
-   Drop into any Cloudflare Worker / Pages Function (pointcast.xyz, officenoun.xyz, or a peer town)
-   to issue federated Ed25519 Passports (URL Client IDs + PKCE + Email 6-digit code/magic link + FedCM)
-   and verify in-band WebSocket presence handshakes (did:key badge OR federated Passport JWT). */
+/* Experimental issuer helpers and presence verifier. No live issuer is configured.
+   Callers must authenticate subjects, limit attempts and atomically consume challenges. CC0. */
 
 import {
   DEFAULT_ALLOWED_ISSUERS,
@@ -14,6 +12,7 @@ import {
   sanitizePassport,
   signPassportJwt,
   timingSafeEqual,
+  townOrigin,
   verifyWithJwksRefresh,
 } from "./town-auth.js";
 
@@ -53,31 +52,31 @@ export async function verifyClientMetadata(clientId, redirectUri, { fetcher = fe
   } catch {
     throw new Error("bad-client-url");
   }
-  const clientOrigin = safeIssuer(cUrl.origin, ["*"]);
-  if (!clientOrigin || cUrl.pathname !== "/.well-known/town.json" || cUrl.search || cUrl.hash) {
+  const clientOrigin = safeIssuer(cUrl.origin, trustedOrigins);
+  if (!clientOrigin || cUrl.username || cUrl.password || cUrl.pathname !== "/.well-known/town.json" || cUrl.search || cUrl.hash) {
     throw new Error("bad-client-id");
   }
-  if (rUrl.origin !== clientOrigin || rUrl.protocol !== "https:") {
+  if (rUrl.origin !== clientOrigin || rUrl.protocol !== "https:" || rUrl.username || rUrl.password || rUrl.hash) {
     throw new Error("redirect-origin-mismatch");
   }
 
   const res = await fetcher(cUrl.href, {
+    redirect: "error",
     signal: AbortSignal.timeout(6000),
     headers: { accept: "application/json", "user-agent": "pointcast-town-issuer/1" },
   });
   if (!res.ok) throw new Error("client-metadata-unreachable");
   const doc = await res.json();
-  if (!doc || doc.schema !== "pointcast.town/v1") throw new Error("bad-client-schema");
+  if (!doc || doc.site !== clientOrigin || doc.schema !== "pointcast.town/v1") throw new Error("bad-client-schema");
   const allowedRedirects = Array.isArray(doc.redirect_uris) ? doc.redirect_uris : [];
   if (!allowedRedirects.includes(rUrl.href)) throw new Error("redirect-not-allowed");
 
-  const trustedSet = new Set((trustedOrigins || []).map((x) => String(x).trim().replace(/\/+$/, "").toLowerCase()));
   return {
     clientId: cUrl.href,
     site: clientOrigin,
     name: typeof doc.name === "string" ? doc.name.replace(/[\u0000-\u001f\u007f]+/g, " ").trim().slice(0, 64) : cUrl.hostname,
     redirectUri: rUrl.href,
-    trusted: trustedSet.has(clientOrigin),
+    trusted: true, // The exact client origin was required before fetching metadata.
   };
 }
 
@@ -89,7 +88,7 @@ export async function verifyPkce(verifier, challenge) {
   return timingSafeEqual(computed, challenge);
 }
 
-/* ---- 3. Stateless Email Magic Link + 6-digit OTP (fixes iOS in-app browser link drops) ---- */
+/* ---- 3. Email code and link comparison only. No delivery, attempt limits or single-use store. ---- */
 function randomSixDigits() {
   const limit = Math.floor(0x100000000 / 1_000_000) * 1_000_000;
   const buf = new Uint32Array(1);
@@ -166,9 +165,9 @@ export async function exportPublicJwks(publicKey, kid = "town-ed25519-1") {
 }
 
 export async function mintPassport(subject, { issuer, audience, privateKey, kid = "town-ed25519-1", nonce, ttlSeconds = 3600, nowSec = Math.floor(Date.now() / 1000) }) {
-  const safeIss = safeIssuer(issuer, ["*"]);
+  const safeIss = townOrigin(issuer);
   if (!safeIss) throw new Error("bad-issuer");
-  const safeAud = safeIssuer(audience, ["*"]);
+  const safeAud = townOrigin(audience);
   if (!safeAud) throw new Error("bad-audience");
   const clean = sanitizePassport({ ...subject, iss: safeIss, iat: nowSec, exp: nowSec + Math.max(60, Math.min(7 * 86400, ttlSeconds)) });
   if (!clean) throw new Error("bad-subject");
@@ -179,7 +178,7 @@ export async function mintPassport(subject, { issuer, audience, privateKey, kid 
 
 /* ---- 5. FedCM manifest builder (/fedcm.json) ---- */
 export function fedcmConfig(issuerOrigin, { name = "PointCast", iconUrl = "" } = {}) {
-  const origin = safeIssuer(issuerOrigin, ["*"]);
+  const origin = townOrigin(issuerOrigin);
   if (!origin) throw new Error("bad-issuer");
   return {
     accounts_endpoint: `${origin}/api/fedcm/accounts`,
@@ -227,6 +226,7 @@ export async function verifyPresenceHandshake(frame, { site, room, nonce, allowe
       const passport = await verifyWithJwksRefresh(frame.token, meta.jwksUri, {
         expectedIssuer: issuer,
         expectedAudience: `https://${site}`,
+        expectedNonce: nonce,
         fetcher,
         nowSec,
       });

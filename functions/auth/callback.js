@@ -52,7 +52,7 @@ export async function onRequestGet({ request, env }, { fetcher = fetch, nowSec =
   }
 
   const issuer = safeIssuer(tx?.issuer, allowedFromEnv(env));
-  if (!issuer || !tx?.verifier) {
+  if (!issuer || !tx?.verifier || typeof tx.nonce !== "string" || !tx.nonce) {
     return jsonResponse({ ok: false, reason: "bad-transaction" }, 400, { "set-cookie": clearHeader });
   }
   if (typeof tx.exp !== "number" || nowSec > tx.exp) {
@@ -83,6 +83,7 @@ export async function onRequestGet({ request, env }, { fetcher = fetch, nowSec =
   try {
     tokenRes = await fetcher(tokenUrl.href, {
       method: "POST",
+      redirect: "error",
       signal: AbortSignal.timeout(8000),
       headers: {
         "content-type": "application/x-www-form-urlencoded",
@@ -115,7 +116,7 @@ export async function onRequestGet({ request, env }, { fetcher = fetch, nowSec =
     passport = await verifyWithJwksRefresh(jwt, jwksUrl.href, {
       expectedIssuer: issuer,
       expectedAudience: siteOrigin,
-      expectedNonce: typeof tx.nonce === "string" ? tx.nonce : undefined,
+      expectedNonce: tx.nonce,
       fetcher,
       nowSec,
     });

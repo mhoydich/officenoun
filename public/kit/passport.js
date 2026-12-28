@@ -3,11 +3,9 @@
 
    Unifies every identity a visitor brings onto any federated site:
    - L0: remembered name in localStorage["officenoun.me"]
-   - L1: non-extractable Ed25519 did:key badge in IndexedDB ("officenoun" / "people", shared with /open/me.js)
-         plus passkey portability (WebAuthn resident key userHandle)
-   - L2: federated Home Town session (OAuth 2.0 PKCE + FedCM via /auth/start & /auth/session)
-         and keyless public proofs (X, Bluesky, GitHub, personal site)
-   - L3: linked wallets (OfficePocket + TezosDoor events)
+   - L1: Ed25519 did:key badge in IndexedDB ("officenoun" / "people", shared with /open/me.js)
+   - Optional issuer claims when a relying site explicitly enables its own /auth routes.
+   - Social handles and connected addresses are local hints, never verified proofs.
 
    Never inserts untrusted data as HTML. Never sends keys off the device. */
 (function (root) {
@@ -90,7 +88,8 @@
   }
 
   async function makeBadge(seed) {
-    var s = seed && seed.length === 32 ? Uint8Array.from(seed) : root.crypto.getRandomValues(new Uint8Array(32));
+    if (seed !== undefined && (!(seed instanceof Uint8Array) || seed.length !== 32)) throw new Error("bad-seed");
+    var s = seed ? Uint8Array.from(seed) : root.crypto.getRandomValues(new Uint8Array(32));
     var der = Uint8Array.from(PKCS8_PREFIX.concat(Array.from(s)));
     var ed = { name: "Ed25519" };
     var open = await root.crypto.subtle.importKey("pkcs8", der, ed, true, ["sign"]);
@@ -150,7 +149,8 @@
           }
         };
         req.onsuccess = function () { ok(req.result); };
-        req.onerror = req.onblocked = function () { no(req.error); };
+        req.onerror = function () { no(req.error); };
+        req.onblocked = function () { no(new Error("storage-blocked")); };
       });
     }
     return drawerPromise;
@@ -207,7 +207,7 @@
   async function saveName(rawName) {
     var name = cleanName(rawName);
     if (!name) throw new Error("bad-name");
-    writeHint(name);
+    if (!state.local) await loadLocal();
     var p = state.local && state.local.address
       ? Object.assign({}, state.local, { name: name, last: Date.now() })
       : { name: name, address: "", keys: null, seed: null, far: false, on: [], days: [], last: Date.now() };
@@ -223,20 +223,15 @@
     if (p.address) {
       try { await idbUse("readwrite", function (s) { return s.put(Object.assign({}, p)); }); } catch (e) { /* ignore */ }
     }
+    writeHint(name);
     emit();
     broadcastSync("local");
     return snapshot();
   }
 
-  /* ---- Passkey backup/restore (same binary format as /open/me.js: 32-byte seed + UTF-8 name <= 32 bytes) ---- */
-  function packPasskey(seed, name) {
-    var chars = Array.from(cleanName(name));
-    while (enc.encode(chars.join("")).length > 32) chars.pop();
-    return Uint8Array.from(Array.from(seed).concat(Array.from(enc.encode(chars.join("")))));
-  }
-
+  /* ---- Legacy passkey restore only. Never enroll new credentials with a secret in a user handle. ---- */
   async function unpackPasskey(bytes) {
-    if (!bytes || bytes.length < 33) return null;
+    if (!bytes || bytes.length < 33 || bytes.length > 64) return null;
     var name = cleanName(dec.decode(bytes.slice(32)));
     if (!name) return null;
     var b = await makeBadge(bytes.slice(0, 32));
@@ -259,10 +254,14 @@
     var handle = new Uint8Array((cred && cred.response && cred.response.userHandle) || []);
     var p = await unpackPasskey(handle);
     if (!p) throw new Error("bad-passkey");
+    var all = await idbUse("readonly", function (s) { return s.getAll(); });
+    var old = all.find(function (v) { return v.address === p.address; });
+    if (old) { p.days = old.days || []; p.on = old.on || []; }
+    await idbUse("readwrite", function (s) { return s.put(Object.assign({}, p)); });
     state.local = p;
     writeHint(p.name);
-    try { await idbUse("readwrite", function (s) { return s.put(Object.assign({}, p)); }); } catch (e) { /* ignore */ }
     emit();
+    broadcastSync("local");
     return snapshot();
   }
 
@@ -328,7 +327,7 @@
           if (kind === "signout") {
             state.federated = null;
             loadLocal().then(emit);
-          } else if (kind === "session") {
+          } else if (kind === "session" && state.checkedSession) {
             checkSession();
           } else {
             loadLocal().then(emit);
@@ -342,16 +341,23 @@
   function safeHttpsOrigin(raw) {
     try {
       var u = new URL(String(raw || "").trim());
-      return u.protocol === "https:" ? u.origin : "";
+      return u.protocol === "https:" && !u.username && !u.password && u.pathname === "/" && !u.search && !u.hash ? u.origin : "";
     } catch (e) {
       return "";
     }
   }
 
+  function localEndpoint(raw, fallback) {
+    var u = new URL(raw || fallback, root.location.origin);
+    if (u.origin !== root.location.origin || u.username || u.password || u.search || u.hash ||
+        u.pathname.startsWith("//")) throw new Error("bad-endpoint");
+    return u.pathname;
+  }
+
   async function checkSession(endpoint) {
-    var url = endpoint || "/auth/session";
+    var url = localEndpoint(endpoint, "/auth/session");
     try {
-      var r = await root.fetch(url, { credentials: "include", cache: "no-store", headers: { accept: "application/json" } });
+      var r = await root.fetch(url, { credentials: "same-origin", redirect: "error", cache: "no-store", headers: { accept: "application/json" } });
       state.checkedSession = true;
       if (!r.ok) {
         state.federated = null;
@@ -361,11 +367,11 @@
       var j = await r.json();
       if (j && j.ok && j.passport) {
         state.federated = j.passport;
-        if (j.passport.name) writeHint(j.passport.name);
       } else {
         state.federated = null;
       }
     } catch (e) {
+      state.federated = null;
       state.checkedSession = true;
     }
     emit();
@@ -375,7 +381,7 @@
   async function tryFedCM(issuerOrigin, sessionEndpoint) {
     if (!root.IdentityCredential || !root.navigator || !root.navigator.credentials) return null;
     try {
-      var metaRes = await root.fetch(issuerOrigin + "/.well-known/town.json", { headers: { accept: "application/json" } });
+      var metaRes = await root.fetch(issuerOrigin + "/.well-known/town.json", { credentials: "omit", redirect: "error", headers: { accept: "application/json" } });
       if (!metaRes.ok) return null;
       var meta = await metaRes.json();
       var configURL = meta && meta.issuer && meta.issuer.fedcm_config;
@@ -385,9 +391,9 @@
         identity: { providers: [{ configURL: configURL, clientId: clientId }] },
       });
       if (!cred || !cred.token) return null;
-      var res = await root.fetch(sessionEndpoint || "/auth/session", {
+      var res = await root.fetch(localEndpoint(sessionEndpoint, "/auth/session"), {
         method: "POST",
-        credentials: "include",
+        credentials: "same-origin", redirect: "error",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ action: "fedcm", issuer: issuerOrigin, token: cred.token }),
       });
@@ -395,7 +401,6 @@
       var j = await res.json();
       if (j && j.ok && j.passport) {
         state.federated = j.passport;
-        if (j.passport.name) writeHint(j.passport.name);
         emit();
         return snapshot();
       }
@@ -411,9 +416,9 @@
       var fed = await tryFedCM(origin, o.sessionEndpoint);
       if (fed) return fed;
     }
-    var startUrl = (o.startEndpoint || "/auth/start") +
+    var startUrl = localEndpoint(o.startEndpoint, "/auth/start") +
       "?issuer=" + encodeURIComponent(origin) +
-      "&returnTo=" + encodeURIComponent(o.returnTo || (root.location.pathname + root.location.search + root.location.hash));
+      "&returnTo=" + encodeURIComponent(o.returnTo || root.location.pathname);
     if (typeof o.navigate === "function") o.navigate(startUrl);
     else root.location.assign(startUrl);
     return null;
@@ -423,9 +428,9 @@
     var o = opts || {};
     state.federated = null;
     try {
-      await root.fetch(o.sessionEndpoint || "/auth/session", {
+      await root.fetch(localEndpoint(o.sessionEndpoint, "/auth/session"), {
         method: "POST",
-        credentials: "include",
+        credentials: "same-origin", redirect: "error",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ action: "logout" }),
       });
@@ -447,33 +452,9 @@
   function snapshot() {
     var f = state.federated;
     var l = state.local;
-    var proofs = [];
-    if (f && Array.isArray(f.proofs)) proofs = proofs.concat(f.proofs);
-    if (l && Array.isArray(l.on)) {
-      l.on.forEach(function (o) {
-        if (o && o.on && o.who) {
-          var tag = o.on + ":" + o.who;
-          if (proofs.indexOf(tag) < 0) proofs.push(tag);
-        }
-      });
-    }
-    if (state.wallets.tezos) {
-      var tz = "tezos:" + state.wallets.tezos;
-      if (proofs.indexOf(tz) < 0) proofs.push(tz);
-    }
-    if (state.wallets.solana) {
-      var sol = "solana:" + state.wallets.solana;
-      if (proofs.indexOf(sol) < 0) proofs.push(sol);
-    }
-    if (state.wallets.evm) {
-      var evm = "evm:" + state.wallets.evm;
-      if (proofs.indexOf(evm) < 0) proofs.push(evm);
-    }
-
-    var level = "L0";
-    if (state.wallets.tezos || state.wallets.solana || state.wallets.evm) level = "L3";
-    else if (f || (l && l.on && l.on.length)) level = "L2";
-    else if (l && l.address) level = "L1";
+    var proofs = f && Array.isArray(f.proofs) ? f.proofs.slice() : [];
+    var level = l && l.address && l.keys && l.keys.privateKey ? "L1" : "L0";
+    if (f) level = ["L0", "L1", "L2", "L3"].includes(f.level) ? f.level : "L0";
 
     var sources = [];
     if (l && l.address) sources.push("local-badge");
@@ -516,9 +497,10 @@
 
   async function signPresenceFor(site, room, nonce) {
     if (!state.local) await loadLocal();
-    if (!state.local || !state.local.keys || !state.local.address) return null;
-    var sig = await signPresence(state.local.keys, site, room, nonce);
-    return { type: "badge", did: state.local.address, name: state.local.name || "", sig: sig };
+    var p = state.local;
+    if (!p || !p.keys || !p.address) return null;
+    var sig = await signPresence(p.keys, site, room, nonce);
+    return state.local === p ? { type: "badge", did: p.address, name: p.name || "", sig: sig } : null;
   }
 
   /* ---- Calm drop-in widget: <div data-town-passport data-issuer="https://pointcast.xyz"></div> ---- */
@@ -532,7 +514,7 @@
   function mount(el) {
     if (!el || el.__townPassportMounted) return;
     el.__townPassportMounted = true;
-    var issuer = safeHttpsOrigin(el.getAttribute("data-issuer")) || DEFAULT_ISSUER;
+    var issuer = safeHttpsOrigin(el.getAttribute("data-issuer"));
     var sessionEndpoint = el.getAttribute("data-session") || "/auth/session";
     var startEndpoint = el.getAttribute("data-start") || "/auth/start";
     el.classList.add("town-passport");
@@ -541,7 +523,9 @@
       el.textContent = "";
       var line = mk("p", "tp-status");
       var actions = mk("div", "tp-actions");
-      if (snap.handle) {
+      if (!issuer) {
+        line.textContent = snap.badge ? "badge · " + snap.badge.address.slice(-8) : "you can start without a badge.";
+      } else if (snap.issuer) {
         line.textContent = "hi " + (snap.name || snap.handle) + " · " + snap.handle + " (" + snap.level + ")";
         var outBtn = mk("button", "tp-btn tp-quiet", "sign out");
         outBtn.type = "button";
@@ -565,13 +549,13 @@
     }
 
     onChange(render);
-    init({ checkSession: el.getAttribute("data-check-session") === "true", sessionEndpoint: sessionEndpoint }).then(render);
+    init({ checkSession: !!issuer && el.getAttribute("data-check-session") === "true", sessionEndpoint: sessionEndpoint }).then(render);
   }
 
   async function init(opts) {
     var o = opts || {};
     await loadLocal();
-    await syncPocket();
+    if (o.syncPocket === true) await syncPocket();
     if (o.checkSession) await checkSession(o.sessionEndpoint);
     else emit();
     return snapshot();
@@ -611,7 +595,6 @@
     signPresenceFor: signPresenceFor,
     mount: mount,
     _test: {
-      packPasskey: packPasskey,
       unpackPasskey: unpackPasskey,
       cleanName: cleanName,
       reset: function () {

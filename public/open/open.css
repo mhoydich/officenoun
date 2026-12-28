@@ -78,6 +78,14 @@ input[aria-invalid="true"] { border-color: #ff5f3f; }
 .told:empty { display: none; }
 .nudge { border-color: #ffb81f; }
 .nudge button { width: 100%; }
+.backup { border-top: 2px solid #33488f; }
+.backup summary { padding: 12px 0; color: #ffb81f; cursor: pointer; font-weight: 700; }
+.backup p, .backup form { margin-bottom: 10px; }
+.backup input { min-width: 0; font: inherit; }
+.backup .stack { grid-template-columns: minmax(0, 1fr); }
+#prepared { padding-bottom: 14px; border-bottom: 2px solid #33488f; }
+#passport-links a { display: inline-block; padding: 10px 0; }
+a.link { padding-top: 10px; }
 
 /* done and leave stay under the thumb */
 .moves { position: sticky; bottom: 0; padding: 10px 14px max(10px, env(safe-area-inset-bottom)); background: #0b1533; border-top: 2px solid #33488f; }
