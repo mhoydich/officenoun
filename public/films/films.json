@@ -1,0 +1,196 @@
+{
+  "title": "Office Noun · Films",
+  "version": 1,
+  "rights": "Original scores, Metal shaders, and cinematography are CC0. Every museum artwork and archival photograph is verified Public Domain or CC0; see each film's provenance links.",
+  "programs": [
+    { "id": "all", "label": "All films" },
+    { "id": "meditation", "label": "Meditations" },
+    { "id": "story", "label": "Moving stories" },
+    { "id": "booster", "label": "Energy boosters" }
+  ],
+  "films": [
+    {
+      "id": "four-lights",
+      "program": "meditation",
+      "programLabel": "After Hours · Meditation",
+      "title": "Four Lights",
+      "subtitle": "Vermeer, Monet, Smithsonian & Tiffany — one quiet breath from morning light to midnight glass.",
+      "duration": "3:00",
+      "durationIso": "PT3M",
+      "seconds": 180,
+      "aspect": "16:9",
+      "width": 1280,
+      "height": 720,
+      "src": "clips/four-lights.mp4",
+      "poster": "posters/four-lights.jpg",
+      "alt": "Clara Wolcott Driscoll's Tiffany Wisteria Lamp glowing cobalt and amber in velvet darkness beside the title Four Lights.",
+      "sound": "Original acoustic score: felt upright piano, glass marimba, breathy wooden flute, plucked silk strings, and bronze singing bowls (−16.5 LUFS).",
+      "chapters": [
+        { "t": 0,   "label": "Prelude" },
+        { "t": 8,   "label": "I. The Milkmaid · Vermeer" },
+        { "t": 49,  "label": "“A painter’s blue”" },
+        { "t": 54,  "label": "II. Water Lilies · Monet" },
+        { "t": 96,  "label": "“A flower opens”" },
+        { "t": 101, "label": "III. Night-Blooming Cereus" },
+        { "t": 142, "label": "“Blooming after dark”" },
+        { "t": 147, "label": "IV. Wisteria Lamp · Tiffany" }
+      ],
+      "credits": [
+        { "work": "The Milkmaid, c. 1660", "by": "Johannes Vermeer · Rijksmuseum", "rights": "Public domain", "href": "https://www.rijksmuseum.nl/en/collection/object/The-Milkmaid--42dd0e658c2979aec8e144d2357c55c0" },
+        { "work": "Water Lilies, 1906", "by": "Claude Monet · Art Institute of Chicago", "rights": "CC0", "href": "https://www.artic.edu/artworks/16568/water-lilies" },
+        { "work": "Night-Blooming Cereus", "by": "Color woodcut · Smithsonian American Art Museum", "rights": "CC0", "href": "https://americanart.si.edu/artwork/night-blooming-cereus-24994" },
+        { "work": "“Pony” Wisteria Lamp, c. 1902–10", "by": "Clara Wolcott Driscoll · Cleveland Museum of Art", "rights": "CC0", "href": "https://www.clevelandart.org/art/2018.261" }
+      ]
+    },
+    {
+      "id": "someone-waited",
+      "program": "story",
+      "programLabel": "Moving Story · 01",
+      "title": "Someone Waited for You",
+      "subtitle": "People come and go from their chairs. Across twenty-three centuries, the small ones stayed beside us.",
+      "duration": "2:15",
+      "durationIso": "PT2M15S",
+      "seconds": 135,
+      "aspect": "16:9",
+      "width": 1280,
+      "height": 720,
+      "src": "clips/someone-waited.mp4",
+      "poster": "posters/someone-waited.jpg",
+      "alt": "Socks the tuxedo cat sitting upright in the black leather chair behind the President's desk with rain outside the tall Oval Office windows.",
+      "sound": "Original chamber score: solo cello, antique bronze bowls, guzheng silk strings, felt piano, Parisian 3/4 waltz, rain on glass, and four-voice string swell (−16.0 LUFS).",
+      "chapters": [
+        { "t": 0,   "label": "Title" },
+        { "t": 6,   "label": "332 BCE · Egypt" },
+        { "t": 31,  "label": "12th Century · Jin Dynasty" },
+        { "t": 54,  "label": "c. 1640 · Amsterdam" },
+        { "t": 76,  "label": "1869 · Paris" },
+        { "t": 97,  "label": "Jan 7, 1994 · A Rainy Morning" },
+        { "t": 121, "label": "Coda" }
+      ],
+      "credits": [
+        { "work": "Cat Statuette, 332–30 BCE", "by": "Egypt · The Metropolitan Museum of Art", "rights": "CC0", "href": "https://www.metmuseum.org/art/collection/search/544118" },
+        { "work": "Tiger-Shaped Pillow, 12th–13th c.", "by": "Jin dynasty · Art Institute of Chicago", "rights": "CC0", "href": "https://www.artic.edu/artworks/21702" },
+        { "work": "Sleeping Puppy, c. 1640", "by": "Rembrandt van Rijn · National Gallery of Art", "rights": "Public domain", "href": "https://www.nga.gov/artworks/36520-sleeping-puppy" },
+        { "work": "The Cats (Les chats), 1869", "by": "Édouard Manet · National Gallery of Art", "rights": "Public domain", "href": "https://www.nga.gov/artworks/41992-cats-les-chats" },
+        { "work": "Socks behind the President’s Desk, 1994", "by": "White House Photograph Office · U.S. National Archives", "rights": "Public domain", "href": "https://commons.wikimedia.org/wiki/File:Photograph_of_Socks_the_Cat_Sitting_Behind_the_President%27s_Desk_in_the_Oval_Office_-_DPLA_-_f4177e993c655cfb4831c4786a60412a.jpg" }
+      ]
+    },
+    {
+      "id": "the-night-shift",
+      "program": "story",
+      "programLabel": "Moving Story · 02",
+      "title": "The Night Shift",
+      "subtitle": "A century of desks after everyone went home (1905–2017). The tools changed. The light didn’t.",
+      "duration": "2:08",
+      "durationIso": "PT2M8S",
+      "seconds": 128,
+      "aspect": "16:9",
+      "width": 1280,
+      "height": 720,
+      "src": "clips/the-night-shift.mp4",
+      "poster": "posters/the-night-shift.jpg",
+      "alt": "An ultrawide monitor showing a glowing spiral galaxy bathed in violet desk light.",
+      "sound": "Original score: muffled wooden desk clock, upright felt piano, vintage Rhodes chords, sunlit harp arpeggios, cosmic sub-bass, and a forgiving solo piano lullaby (−16.0 LUFS).",
+      "chapters": [
+        { "t": 0,   "label": "Title" },
+        { "t": 6,   "label": "1905 · After Six" },
+        { "t": 26,  "label": "1950 · The Big Chair" },
+        { "t": 46,  "label": "2005 · South Cubicle" },
+        { "t": 64,  "label": "2015 · By the Window" },
+        { "t": 83,  "label": "Late · Past Midnight" },
+        { "t": 105, "label": "Going Home" }
+      ],
+      "credits": [
+        { "work": "White House Desk, 1905–45", "by": "Harris & Ewing · Library of Congress", "rights": "Public domain", "href": "https://www.loc.gov/pictures/item/2016855772" },
+        { "work": "Oval Office behind Truman’s Desk, 1950", "by": "Abbie Rowe · U.S. National Archives", "rights": "Public domain", "href": "https://commons.wikimedia.org/wiki/File:Photograph_of_the_Oval_Office,_as_seen_from_behind_President_Truman%27s_desk._-_NARA_-_200234.jpg" },
+        { "work": "Clean Cubicle South, 2005", "by": "AlainV · Wikimedia Commons", "rights": "Public domain", "href": "https://commons.wikimedia.org/wiki/File:CleancubicleSouth20050109.jpg" },
+        { "work": "Laptop and Lamp on Table, 2015", "by": "Tatiana Lapina · Unsplash", "rights": "CC0", "href": "https://commons.wikimedia.org/wiki/File:Laptop_and_lamp_on_table_(Unsplash).jpg" },
+        { "work": "Desktop Purple Neon Light, 2017", "by": "Redd Angelo · Unsplash", "rights": "CC0", "href": "https://commons.wikimedia.org/wiki/File:Desktop_purple_neon_light_(Unsplash).jpg" },
+        { "work": "Desktop After Work, 2017", "by": "Luca Bravo · Unsplash", "rights": "CC0", "href": "https://commons.wikimedia.org/wiki/File:Desktop_after_work_(Unsplash).jpg" }
+      ]
+    },
+    {
+      "id": "first-cup-of-light",
+      "program": "booster",
+      "programLabel": "Energy Booster · 108 BPM",
+      "title": "First Cup of Light",
+      "subtitle": "Open the window. Warm cup. Clean page. A 100-second sunlit acoustic morning boost.",
+      "duration": "1:40",
+      "durationIso": "PT1M40S",
+      "seconds": 100,
+      "aspect": "16:9",
+      "width": 1280,
+      "height": 720,
+      "src": "clips/first-cup-of-light.mp4",
+      "poster": "posters/first-cup-of-light.jpg",
+      "alt": "Golden morning sunlight pouring across an oak desk beside a laptop and a steaming dark coffee mug.",
+      "sound": "Original 108 BPM sunlit groove: warm acoustic kick, swung shaker, marimba ostinato, bouncy Major 9 Rhodes chords, melodic bass, plucked harp, and octave strings (−14.7 LUFS).",
+      "chapters": [
+        { "t": 0,  "label": "Title" },
+        { "t": 5,  "label": "Morning Window" },
+        { "t": 24, "label": "First Pour" },
+        { "t": 46, "label": "Golden Hour Globe" },
+        { "t": 70, "label": "Full Sun on the Water" }
+      ],
+      "credits": [
+        { "work": "Laptop and Lamp on Table, 2015", "by": "Tatiana Lapina · Unsplash", "rights": "CC0", "href": "https://commons.wikimedia.org/wiki/File:Laptop_and_lamp_on_table_(Unsplash).jpg" },
+        { "work": "Laptop and a Mug, 2017", "by": "Ryan Riggins · Unsplash", "rights": "CC0", "href": "https://commons.wikimedia.org/wiki/File:Laptop_and_a_mug_(Unsplash).jpg" },
+        { "work": "Oval Office Morning Window, 1970s", "by": "U.S. National Archives · Office Noun desk study", "rights": "Public domain", "href": "https://officenoun.xyz/paper/desks/" },
+        { "work": "Water Lilies, 1906", "by": "Claude Monet · Art Institute of Chicago", "rights": "CC0", "href": "https://www.artic.edu/artworks/16568/water-lilies" }
+      ]
+    },
+    {
+      "id": "prism-breath",
+      "program": "booster",
+      "programLabel": "Energy Booster · 116 BPM",
+      "title": "Prism Breath",
+      "subtitle": "Drop your shoulders. Breathe in light. Real-time generative prism optics synced to a 116 BPM kinetic score.",
+      "duration": "1:36",
+      "durationIso": "PT1M36S",
+      "seconds": 96,
+      "aspect": "16:9",
+      "width": 1280,
+      "height": 720,
+      "src": "clips/prism-breath.mp4",
+      "poster": "posters/prism-breath.jpg",
+      "alt": "Luminous turquoise, gold, coral, and sapphire prism light ribbons with floating champagne bokeh.",
+      "sound": "Original 116 BPM kinetic score in E Major / A Lydian: four-on-the-floor warm pulse, stereo polyrhythmic marimba/kalimba, radiant Rhodes, and soaring octave strings (−15.1 LUFS).",
+      "chapters": [
+        { "t": 0,  "label": "Title" },
+        { "t": 4,  "label": "Dawn Horizon" },
+        { "t": 22, "label": "Harmonic Ripples" },
+        { "t": 46, "label": "Solar Prism" },
+        { "t": 72, "label": "Clear Sky" }
+      ],
+      "credits": [
+        { "work": "Generative Optical Prism Shaders", "by": "Office Noun · Real-time Metal linear-light cinema", "rights": "CC0", "href": "https://officenoun.xyz/films/" }
+      ]
+    },
+    {
+      "id": "blooming-after-dark",
+      "program": "meditation",
+      "programLabel": "Vertical Short · 9:16",
+      "title": "Blooming After Dark",
+      "subtitle": "Monet’s rippling Water Lilies dissolving into Clara Wolcott Driscoll’s glowing Wisteria Lamp.",
+      "duration": "0:36",
+      "durationIso": "PT36S",
+      "seconds": 36,
+      "aspect": "9:16",
+      "width": 720,
+      "height": 1280,
+      "src": "clips/blooming-after-dark.mp4",
+      "poster": "posters/blooming-after-dark.jpg",
+      "alt": "Vertical portrait of Tiffany's glowing blue-and-green Wisteria Lamp floating in midnight darkness.",
+      "sound": "Original vertical-cut mix: glass marimba water droplets modulating into bronze singing bowls and felt piano (−16.1 LUFS).",
+      "chapters": [
+        { "t": 0,  "label": "Water Lilies · Monet" },
+        { "t": 17, "label": "“Blooming after dark”" },
+        { "t": 20, "label": "Wisteria Lamp · Tiffany" }
+      ],
+      "credits": [
+        { "work": "Water Lilies, 1906", "by": "Claude Monet · Art Institute of Chicago", "rights": "CC0", "href": "https://www.artic.edu/artworks/16568/water-lilies" },
+        { "work": "“Pony” Wisteria Lamp, c. 1902–10", "by": "Clara Wolcott Driscoll · Cleveland Museum of Art", "rights": "CC0", "href": "https://www.clevelandart.org/art/2018.261" }
+      ]
+    }
+  ]
+}
