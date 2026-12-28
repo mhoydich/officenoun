@@ -356,6 +356,38 @@ test("presence: switching to solo before the socket opens cancels even a pending
   assert.equal(w.jobs.length, 0);
 });
 
+test("presence: the dock clears a wave without CSS animation or another room update", async () => {
+  const P = await loadPresence(), w = fakeWindow("officenoun.xyz", "", "/arcade/");
+  function element() {
+    return {
+      children: [], setAttribute() {}, addEventListener() {},
+      appendChild(child) { this.children.push(child); child.parentNode = this; },
+      get firstChild() { return this.children[0]; },
+      removeChild(child) { this.children.splice(this.children.indexOf(child), 1); child.parentNode = null; },
+      remove() { this.parentNode?.removeChild(this); }
+    };
+  }
+  Object.assign(w.document, { body: element(), createElement: element, getElementById: () => null });
+  const waves = (node) => [...node.children.flatMap(waves), node]
+    .filter((item) => item.className === "on-presence__wave");
+  w.sessionStorage.setItem("on:presence:noun", "14");
+  P.mount(w);
+  const sock = w.socks[0];
+  sock.onopen();
+  await w.run(0);
+  const packet = { data: JSON.stringify({
+    humans: 2, agents: 0, sessions: [{ nounId: 14 }, { nounId: 3 }],
+    waves: [{ fromNoun: 3, toNoun: 14, at: 1700000000000 }]
+  }) };
+  sock.onmessage(packet);
+  assert.equal(waves(w.document.body).length, 1);
+  await w.run(1000);
+  sock.onmessage(packet);
+  assert.equal(waves(w.document.body).length, 1);
+  await w.run(1300);
+  assert.equal(waves(w.document.body).length, 0, "a redraw must not extend a greeting forever");
+});
+
 test("presence: static security invariants and template wiring", async () => {
   const js = await read("public/presence/office-presence.js");
   const css = await read("public/presence/office-presence.css");

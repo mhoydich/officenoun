@@ -692,6 +692,8 @@
             bubble.setAttribute("aria-hidden", "true");
             bubble.textContent = "👋";
             li.appendChild(bubble);
+            // A page can disable all animations. Keep the original expiry across redraws.
+            w.setTimeout(function () { bubble.remove(); }, until - now);
           }
 
           li.appendChild(btn);

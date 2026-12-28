@@ -25,3 +25,5 @@ The root HTML file opens in solo mode. To check the controls, turn on sound, pre
 The screenshots below use local test data and an emulated phone.
 
 [Desktop welcome](welcome.png) · [Phone welcome](phone.png) · [Stamp tray](stamps.png) · [Visitor card](card.png)
+
+On [desktop](dock.png) and [phone](dock-phone.png), check the small dock with a wave in progress. The hand and both labels should fit above the portraits. With reduced motion enabled the hand should stay still and clear after about two seconds, even in a quiet room.
