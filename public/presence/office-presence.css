@@ -54,9 +54,10 @@
   font-weight: bold;
 }
 @media (max-width: 400px) {
-  .on-presence .on-presence__status { font-size: 11px; gap: 4px; white-space: normal; }
+  .on-presence__top { gap: 4px; }
+  .on-presence .on-presence__status { font-size: 11px; gap: 4px; letter-spacing: normal; white-space: normal; }
+  .on-presence .on-presence__status span:nth-child(2) { text-wrap: balance; }
   .on-presence .on-presence__status span:last-child { white-space: nowrap; }
-  .on-presence__whisper:not(:empty) { position: absolute; bottom: 100%; right: 0; background: inherit; padding: 3px; }
 }
 .on-presence .on-presence__status:focus-visible {
   outline: 2px solid currentColor;
@@ -125,7 +126,8 @@
   align-items: flex-end;
   gap: 0.28rem;
   margin: 0;
-  padding: 0 0.1rem;
+  /* Horizontal scrolling also clips vertically. Leave room for labels and the whole wave. */
+  padding: 1.25rem 0.14rem 0.1rem;
   list-style: none;
   overflow-x: auto;
   max-width: min(26rem, calc(100vw - 3.4rem));
@@ -194,13 +196,14 @@
 
 .on-presence__tag {
   position: absolute;
-  top: -0.46rem;
+  top: -0.9rem;
   left: 50%;
   transform: translateX(-50%);
   padding: 0.04rem 0.24rem;
   background: #17171b;
   color: #f7f3e9;
-  font-size: 0.54rem;
+  font-size: 0.6rem;
+  line-height: 1.2;
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: lowercase;
@@ -209,12 +212,13 @@
 }
 
 .on-presence__tag--you {
-  background: #e9265c;
+  background: #c9184c;
 }
 
 .on-presence__wave {
   position: absolute;
-  top: -1.25rem;
+  z-index: 1;
+  top: -1rem;
   left: 50%;
   transform: translateX(-50%);
   padding: 0.08rem 0.28rem;
@@ -280,11 +284,11 @@
   }
   80% {
     opacity: 1;
-    transform: translate(-50%, -4px) scale(1);
+    transform: translate(-50%, -0.16rem) scale(1);
   }
   100% {
     opacity: 0;
-    transform: translate(-50%, -10px) scale(0.95);
+    transform: translate(-50%, -0.24rem) scale(0.95);
   }
 }
 
@@ -332,6 +336,16 @@
     right: 0.55rem;
     bottom: 0.55rem;
     max-width: calc(100vw - 1.1rem);
+  }
+  .on-presence__top { background: inherit; }
+  .on-presence__whisper:not(:empty) {
+    position: absolute;
+    bottom: 100%;
+    right: -2px;
+    padding: 0.15rem 0.35rem;
+    border: 2px solid currentColor;
+    background: inherit;
+    pointer-events: none;
   }
   .on-presence__card {
     padding: 0.42rem 0.52rem 0.38rem;
