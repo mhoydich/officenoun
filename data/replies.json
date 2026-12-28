@@ -2,6 +2,60 @@
  "paused": false,
  "items": [
   {
+   "id": "ema-1227",
+   "to": "2137390985638506676",
+   "who": "ts41660730",
+   "text": "絵馬に書いて、掛けておきました！\n\nほかの馬も書きました。\n鰻は、土用の丑の日が心配だそうです。",
+   "picture": "https://officenoun.xyz/punched/ema-rack.jpg",
+   "alt": "Seven wooden wishing tablets hanging on red rails, the kind people leave at a shrine in Japan. The big one has 東京ゴジラ on it and Tomoya's wish in Japanese: let the dice come up right next time. Six more horses have written their own. One wants another blue ribbon, the eel hopes eel day never comes, the coffee hopes it won't go cold, one hopes the paper won't jam, one wants every day to be Friday and the copper one hopes it won't rust.",
+   "not_before": "2026-12-28T04:52:00Z"
+  },
+  {
+   "id": "ema-1227-2",
+   "after": "ema-1227",
+   "who": "ts41660730",
+   "text": "絵馬の大先輩です。\n1649年のものです。\n\n右に「絵馬」と書いてあるのに、描いてあるのは獅子です。\n\n馬でなくてもいいなら、東京ゴジラでも大丈夫だと思います。",
+   "picture": "https://officenoun.xyz/punched/ema-old.jpg",
+   "alt": "A real wooden votive tablet from Japan, 1649, at the Metropolitan Museum of Art. The writing down the right side says it's a picture horse, but the painting is a green and orange lion with big teeth under a peony. 東京ゴジラ and its rider are standing in front of it.",
+   "leave_out": [
+    "1252780051117961216"
+   ]
+  },
+  {
+   "id": "ema-1227-3",
+   "after": "ema-1227-2",
+   "who": "ts41660730",
+   "text": "サイコロの大先輩にも、お願いしてきました。\n二千年以上前のエジプトのものです。\n\n1.5センチしかないので、小さい声でお願いしました。",
+   "picture": "https://officenoun.xyz/punched/old-die.jpg",
+   "alt": "A small worn die made of pale faience, from Egypt, 332 to 30 BCE, at the Metropolitan Museum of Art, shown very large. 東京ゴジラ and its rider are standing under it. The Japanese next to them says: please. The real one is 1.5 centimeters.",
+   "leave_out": [
+    "1252780051117961216"
+   ]
+  },
+  {
+   "id": "ema-1227-4",
+   "after": "ema-1227-3",
+   "who": "ts41660730",
+   "text": "当たりは毎回8分の1で、八頭ともおなじです。\n\n毎週走ると、六回目の2月8日には、一度は勝つ確率が55%になります。\n\n気長に応援してください。",
+   "picture": "https://officenoun.xyz/punched/ema-odds.jpg",
+   "alt": "A staircase chart in Japanese: the chance of having won at least once, if it runs every week. January 4 is 12.5%, then 23%, 33%, 41% and 49%, and February 8 is 55%, over the 50% line. 東京ゴジラ is running along the top step.",
+   "leave_out": [
+    "1252780051117961216"
+   ]
+  },
+  {
+   "id": "ema-1227-links",
+   "after": "ema-1227-4",
+   "who": "ts41660730",
+   "text": "お参りの帰りに、どうぞ\n\n招き猫をなでる: pointcast.xyz/lucky-cat\n凧をあげる: pointcast.xyz/kite-line\n小さな部屋が十: pointcast.xyz/ten-doors\n馬に名前をつける: officenoun.xyz/track/bring\nカエルの池: elsegundo.xyz/froggos\nぜんぶの入口: officenoun.xyz/links",
+   "picture": "https://officenoun.xyz/track/card.jpg",
+   "alt": "Our race track in pixels, with the horses running and whole Nouns on their backs.",
+   "leave_out": [
+    "1252780051117961216"
+   ],
+   "allow_link": true
+  },
+  {
    "id": "kohaku-1227",
    "to": "2137390750249984257",
    "who": "ts41660730",
