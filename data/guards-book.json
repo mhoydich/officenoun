@@ -1,6 +1,16 @@
 {
  "about": "The book the guards write in, one line for each picture on our walls. A line says something true about that picture, kindly. \"words\" are the artist's own, copied exactly from what they wrote about the piece or about themselves; scripts/walls.mjs checks that they are.",
  "lines": {
+  "KT1XaCf6gkjFnKg3QmPfn6gep53moMvjkj1E/43079": {
+   "line": "somebody lives behind that. i’ve heard the turntable.",
+   "words": "clean vector art"
+  },
+  "KT1XaCf6gkjFnKg3QmPfn6gep53moMvjkj1E/43157": {
+   "line": "i told them to put the cigarette out. that was one picture ago."
+  },
+  "KT1XaCf6gkjFnKg3QmPfn6gep53moMvjkj1E/43169": {
+   "line": "the photo’s smiling. the little yellow one isn’t so sure."
+  },
   "KT1AFq5XorPduoYyWxs5gEyrFK6fVjJVbtCj/12414": {
    "line": "i called it at nine. it’s been to five and back all morning and hasn’t stopped here once.",
    "words": "There must be a missing elevator button"

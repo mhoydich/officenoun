@@ -1035,14 +1035,20 @@
    "x": "Pedro_Jurubis",
    "wallet": "tz1gATqXt3YpuocWuRiRBoCZD7QHMi8Q14ea",
    "pieces": [
-    "still-life-n-1"
+    "still-life-n-1",
+    "tetris",
+    "tetris-2",
+    "tetris-3"
    ],
-   "hi": "hi pedro. it's up.",
+   "hi": "hi pedro. all four are up.",
    "row": [
-    "trashcan",
+    "cone",
     "saguaro",
+    "boombox",
+    "garlic",
+    "trashcan",
     "owl",
-    "boombox"
+    "island"
    ],
    "at": [
     641,

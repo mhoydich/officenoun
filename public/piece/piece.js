@@ -10,7 +10,7 @@ if (v) {
   }).catch(() => {});
 }
 /* the real one, running where the film was. it's somebody else's program, so the frame's sealed off: it can't read this page, or anything of yours. without this script the button just opens it on its own */
-const play = $("play"); if (play && v) {
+const play = $("toy"); if (play && v) {
   const box = v.parentElement, says = play.textContent, size = Number(play.dataset.size); let real = null;
   /* some of them are always the same number of pixels across. they get shrunk or grown until the whole of it fits */
   const fit = () => { if (!real || !size) return; const k = Math.min(box.clientWidth, innerHeight * .78) / size; real.style.cssText += `;width:${size}px;height:${size}px;transform-origin:0 0;transform:translateX(${(box.clientWidth - size * k) / 2}px) scale(${k})`; box.style.height = size * k + "px"; };
