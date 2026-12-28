@@ -90,6 +90,13 @@ struct CoreChecks {
         try check(Piece(slug: "three-3", name: "A", by: "B", line: nil).page?.absoluteString ==
                   "https://officenoun.xyz/piece/three-3/", "first party page")
         try check(Piece.creditURL(at: Date(timeIntervalSince1970: 123.99)).query == "at=123", "playback date")
+        let gap = Data(#"{"now":null,"next":{"slug":"frame-2","name":"Two","by":"Artist"}}"#.utf8)
+        let moment = try JSONDecoder().decode(WallMoment.self, from: gap)
+        try check(moment.now == nil && moment.next?.name == "Two", "never credit the next artist early")
+        let art = Data(#"{"now":{"slug":"frame-1","name":"One","by":"Artist"},"next":null}"#.utf8)
+        let selected = try JSONDecoder().decode(WallMoment.self, from: art)
+        try check(selected.now?.name == "One" && selected.next == nil, "selection independent of next work")
+        try check((try? JSONDecoder().decode(WallMoment.self, from: Data("{}".utf8))) == nil, "missing response")
         print("Routes • allowlisted channels, bounded dates, known lessons, artwork page")
     }
 

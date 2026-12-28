@@ -20,6 +20,21 @@ struct Piece: Decodable, Equatable, Sendable {
     }
 }
 
+/// The channel inserts title cards between works. "next" never describes the selected frame.
+struct WallMoment: Decodable, Equatable, Sendable {
+    let now: Piece?
+    let next: Piece?
+
+    private enum CodingKeys: CodingKey { case now, next }
+
+    init(from decoder: Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        guard values.contains(.now) else { throw StationError.badResponse }
+        now = try values.decodeIfPresent(Piece.self, forKey: .now)
+        next = try? values.decode(Piece.self, forKey: .next)
+    }
+}
+
 private final class StationSession: NSObject, URLSessionTaskDelegate {
     func urlSession(_ session: URLSession, task: URLSessionTask,
                     willPerformHTTPRedirection response: HTTPURLResponse, newRequest request: URLRequest,
@@ -69,9 +84,8 @@ actor BroadcastService {
         return try GuideReader.parse(data, at: Date())
     }
 
-    func piece(at playbackDate: Date) async throws -> Piece? {
-        struct Moment: Decodable { let now: Piece? }
+    func moment(at playbackDate: Date) async throws -> WallMoment {
         let data = try await get(Piece.creditURL(at: playbackDate), limit: 64_000)
-        return try JSONDecoder().decode(Moment.self, from: data).now
+        return try JSONDecoder().decode(WallMoment.self, from: data)
     }
 }

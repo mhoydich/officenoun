@@ -3,6 +3,9 @@ import SwiftUI
 struct LiveScreen: View {
     @ObservedObject var model: StationModel
     let layout: Layout
+    private var portraitTablet: Bool {
+        layout.wide && layout.size.height >= 820 && layout.size.height > layout.size.width
+    }
     #if os(tvOS)
     @Namespace private var channels
     #endif
@@ -102,9 +105,8 @@ struct LiveScreen: View {
                 model.selectedDay = nil
                 model.section = .roster
             } label: {
-                teaser("Today’s Noun", title: "Day \(model.today) · \(noun.department)") {
-                    PixelArt(image: model.library.roster.portrait(noun))
-                        .background(Color(rgb: 0xd7dae8))
+                teaser("Today’s Noun", title: "Day \(model.today) · \(noun.department)", fill: Color(rgb: 0xd7dae8)) {
+                    PixelArt(image: model.library.roster.portrait(noun, side: portraitTablet ? 1024 : 256))
                 }
             }
             .buttonStyle(PosterButton(radius: 10))
@@ -112,24 +114,34 @@ struct LiveScreen: View {
                 model.selectedLesson = index
                 model.section = .school
             } label: {
-                teaser("Picture lesson", title: lesson.title) {
-                    LessonImage(library: model.library, lesson: lesson)
+                teaser("Picture lesson", title: lesson.title, fill: .well) {
+                    LessonImage(library: model.library, lesson: lesson, maxPixels: portraitTablet ? 1100 : 460)
                 }
             }
             .buttonStyle(PosterButton(radius: 10))
         }
     }
 
-    private func teaser(_ label: String, title: String, @ViewBuilder art: () -> some View) -> some View {
-        HStack(spacing: 15) {
-            art().frame(width: 62, height: 68).clipShape(RoundedRectangle(cornerRadius: 7))
-            VStack(alignment: .leading, spacing: 4) {
-                Kicker(label)
-                Text(title).font(.system(.headline, design: .rounded, weight: .bold))
-                    .multilineTextAlignment(.leading)
+    private func teaser(_ label: String, title: String, fill: Color, @ViewBuilder art: () -> some View) -> some View {
+        let flow = portraitTablet ? AnyLayout(VStackLayout(alignment: .leading, spacing: 16))
+                                  : AnyLayout(HStackLayout(spacing: 15))
+        return flow {
+            if portraitTablet {
+                art().frame(height: min(350, layout.size.height * 0.29, (layout.width - layout.gap) / 2))
+                    .frame(maxWidth: .infinity)
+                    .background(fill, in: RoundedRectangle(cornerRadius: 16))
+            } else {
+                art().background(fill).frame(width: 62, height: 68).clipShape(RoundedRectangle(cornerRadius: 7))
             }
-            Spacer(minLength: 2)
-            Image(systemName: "arrow.up.right").foregroundStyle(Color.silver)
+            HStack {
+                VStack(alignment: .leading, spacing: 4) {
+                    Kicker(label)
+                    Text(title).font(.system(portraitTablet ? .title2 : .headline, design: .rounded, weight: .bold))
+                        .multilineTextAlignment(.leading)
+                }
+                Spacer(minLength: 2)
+                Image(systemName: "arrow.up.right").foregroundStyle(Color.silver)
+            }
         }
         .foregroundStyle(Color.paper)
         .frame(maxWidth: .infinity, alignment: .leading)

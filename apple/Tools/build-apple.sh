@@ -68,6 +68,9 @@ if [[ "${2:-}" == --test ]]; then
     fi
     grep -F "id:$id" "$work/destinations"
     xcodebuild -quiet "${project[@]}" -configuration Debug -destination "id=$id" \
-        -parallel-testing-enabled NO "${flags[@]}" test
+        -resultBundlePath "$work/Station.xcresult" -parallel-testing-enabled NO "${flags[@]}" test
+    xcrun xcresulttool get test-results summary --path "$work/Station.xcresult" > "$work/summary.json"
+    cat "$work/summary.json"
+    test "$(plutil -extract passedTests raw "$work/summary.json")" -ge 4
     echo "Hosted tests passed on $platform Simulator."
 fi

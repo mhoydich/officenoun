@@ -48,7 +48,11 @@ struct LiveChecks {
         var frames = 0
         var dimensions = ""
         var played = 0.0
-        for _ in 0..<400 {
+        // The longer Walls segments run for 30 seconds. Check for decoded video on both sides.
+        let duration = station == .walls ? 36.0 : 14.0
+        var firstFrame: Double?
+        var lastFrame: Double?
+        for _ in 0..<800 {
             if controller.phase == .failed || controller.phase == .stalled {
                 throw Unavailable("Playback \(controller.phase) • \(item.error?.localizedDescription ?? "no response")")
             }
@@ -59,29 +63,47 @@ struct LiveChecks {
                 if output.hasNewPixelBuffer(forItemTime: time),
                    let frame = output.copyPixelBuffer(forItemTime: time, itemTimeForDisplay: nil) {
                     frames += 1
+                    if firstFrame == nil { firstFrame = time.seconds }
+                    lastFrame = time.seconds
                     dimensions = "\(CVPixelBufferGetWidth(frame))×\(CVPixelBufferGetHeight(frame))"
                 }
-                if played >= 7 && frames >= 2 { break }
+                if let firstFrame, let lastFrame, lastFrame - firstFrame >= duration { break }
             }
             try await Task.sleep(for: .milliseconds(100))
         }
-        guard played >= 7, frames >= 2, let date = item.currentDate() else {
+        guard let firstFrame, let lastFrame, lastFrame - firstFrame >= duration,
+              let date = item.currentDate() else {
             throw Unavailable("Only \(played)s, \(frames) frames, date \(String(describing: item.currentDate()))")
         }
         print("\(station.name) • \(dimensions), \(frames) decoded samples, \(String(format: "%.1f", played))s, playhead \(date)")
         if station == .walls {
-            controller.lookup()
-            for _ in 0..<180 where controller.lookingUp {
-                try await Task.sleep(for: .milliseconds(100))
+            // A title card is a valid moment. Sample a later frame instead of guessing its artist.
+            for attempt in 1...4 {
+                controller.lookup()
+                for _ in 0..<185 where controller.credit == .loading {
+                    try await Task.sleep(for: .milliseconds(100))
+                }
+                guard case .selection(let moment) = controller.credit else {
+                    throw Unavailable("Credit service or playback time unavailable")
+                }
+                if let piece = moment.now {
+                    guard !piece.by.isEmpty, piece.page != nil else { throw Unavailable("Bad credit") }
+                    print("Artwork • \(piece.name) by \(piece.by)")
+                    break
+                }
+                guard attempt < 4 else { throw Unavailable("No artwork after four samples") }
+                print("Between works • checking again in four seconds")
+                try await Task.sleep(for: .seconds(4))
             }
-            guard let piece = controller.credit, !piece.by.isEmpty, piece.page != nil else {
-                throw Unavailable("No artist credit at playback timestamp")
-            }
-            print("Artwork • \(piece.name) by \(piece.by)")
         }
-        controller.stop()
-        guard controller.player.currentItem == nil, controller.player.rate == 0 else {
-            throw Unavailable("Player did not release its item")
+        controller.player.pause()
+        try await Task.sleep(for: .milliseconds(500))
+        controller.suspend()
+        guard controller.phase == .suspended, controller.player.currentItem == nil,
+              controller.player.rate == 0, controller.credit == .hidden else {
+            throw Unavailable("Player did not preserve pause and release its item and credit")
         }
+        controller.prepareRetry()
+        guard controller.phase == .tuning else { throw Unavailable("Cannot retry") }
     }
 }

@@ -6,11 +6,12 @@ import Foundation
 @MainActor
 final class Playback: ObservableObject {
     enum Phase: Equatable { case tuning, ready, suspended, stalled, failed }
+    enum Credit: Equatable {
+        case hidden, loading, selection(WallMoment), missingTimestamp, unavailable
+    }
     @Published private(set) var player = AVPlayer()
     @Published private(set) var phase: Phase = .tuning
-    @Published private(set) var credit: Piece?
-    @Published private(set) var lookingUp = false
-    @Published private(set) var missingCredit = false
+    @Published private(set) var credit: Credit = .hidden
     private var creditTask: Task<Void, Never>?
     #if os(iOS) || os(tvOS)
     private var ownsAudioSession = false
@@ -86,27 +87,24 @@ final class Playback: ObservableObject {
 
     func lookup() {
         clearCredit()
+        guard channel == .walls else { return }
         // An HLS player can be minutes behind the schedule. Never attribute by wall clock.
         guard let date = player.currentItem?.currentDate() else {
-            missingCredit = true
+            credit = .missingTimestamp
             return
         }
-        lookingUp = true
+        credit = .loading
         creditTask = Task { [weak self, service] in
-            let piece = try? await service.piece(at: date)
+            let moment = try? await service.moment(at: date)
             guard !Task.isCancelled, let self else { return }
-            self.lookingUp = false
-            self.credit = piece
-            self.missingCredit = piece == nil
+            self.credit = moment.map(Credit.selection) ?? .unavailable
         }
     }
 
     func clearCredit() {
         creditTask?.cancel()
         creditTask = nil
-        credit = nil
-        lookingUp = false
-        missingCredit = false
+        credit = .hidden
     }
 
     func suspend() {

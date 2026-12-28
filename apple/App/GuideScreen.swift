@@ -95,6 +95,7 @@ struct GuideScreen: View {
                 .buttonStyle(.plain).accessibilityLabel("Clear search")
             }
         }
+        .font(layout.television ? .system(size: 28) : .body)
         .padding(.horizontal, 14)
         .frame(minHeight: layout.buttonHeight)
         .background(Color.well, in: RoundedRectangle(cornerRadius: 12))
@@ -124,7 +125,8 @@ struct GuideScreen: View {
                 .frame(minWidth: layout.television ? 183 : 76, alignment: .leading)
                 VStack(alignment: .leading, spacing: 6) {
                     Text(show.title)
-                        .font(.system(.headline, design: .rounded, weight: .bold))
+                        .font(layout.television ? .system(size: 33, weight: .bold, design: .rounded)
+                                                : .system(.headline, design: .rounded, weight: .bold))
                         .foregroundStyle(live ? accent : Color.paper)
                     if !show.information.isEmpty {
                         Text(show.information.components(separatedBy: "In this part: ").last ?? show.information)
@@ -140,7 +142,7 @@ struct GuideScreen: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 Image(systemName: live ? "play.circle.fill" : (open ? "chevron.up" : "chevron.down"))
-                    .font(live ? .title2 : .body)
+                    .font(layout.television ? .system(size: live ? 41 : 28) : (live ? .title2 : .body))
                     .foregroundStyle(live ? accent : Color.silver)
             }
             .foregroundStyle(Color.paper)

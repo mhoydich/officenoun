@@ -20,7 +20,7 @@ Start a [Cloud task](https://learn.chatgpt.com/docs/cloud) with the Apple projec
 
 ## Using the station
 
-- **Live TV** starts playback when you select a channel. AVKit handles transport and external playback. On iPhone, iPad and Mac, select Artist on The Walls for the credit at the player's broadcast timestamp. Stream latency can put that frame behind the guide.
+- **Live TV** starts playback when you select a channel. AVKit handles transport and external playback. On The Walls, select Artist for the credit at the player's broadcast timestamp. On Apple TV, open the Artist tab in the playback controls and choose Identify this frame. A gap between works shows the next artist separately. Stream latency can put the selected frame behind the guide.
 - **Guide** shows scheduled start times in the viewer's time zone. Choose the current row to watch. Select a future row to read details. Search The Walls by artist. A dated cache can cover a short outage, and expired listings disappear.
 - **Nouns** rolls over at midnight in Los Angeles. The first ten portraits use the original drawings. Later days use the site's seeded layer order. Saved days stay on this device. Use Share on iPhone, iPad or Mac to send the whole portrait.
 - **School** follows a shared 32-second clock. Hold or choose a lesson for as long as you like. Join class returns to the clock. With Reduce Motion or VoiceOver on, class begins on hold.

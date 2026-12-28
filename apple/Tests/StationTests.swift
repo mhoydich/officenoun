@@ -79,10 +79,9 @@ final class StationTests: XCTestCase {
     @MainActor func testNoAttributionWithoutBroadcastTime() async {
         let playback = Playback(channel: .walls, service: BroadcastService(cacheURL: nil))
         playback.lookup()
-        XCTAssertTrue(playback.missingCredit)
-        XCTAssertNil(playback.credit)
+        XCTAssertEqual(playback.credit, .missingTimestamp)
         playback.stop()
-        XCTAssertFalse(playback.missingCredit)
+        XCTAssertEqual(playback.credit, .hidden)
         XCTAssertNil(playback.player.currentItem)
     }
 }

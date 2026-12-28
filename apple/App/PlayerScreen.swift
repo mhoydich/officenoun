@@ -25,8 +25,13 @@ struct PlayerScreen: View {
                 } else if playback.phase == .failed || playback.phase == .stalled {
                     failure
                 } else {
+                    #if os(tvOS)
+                    TelevisionPlayer(playback: playback, channel: channel)
+                        .accessibilityIdentifier("station-player")
+                    #else
                     VideoPlayer(player: playback.player)
                         .accessibilityIdentifier("station-player")
+                    #endif
                     if playback.phase == .tuning {
                         ProgressView("Tuning in to \(channel.name)…")
                             .padding(20).background(.black.opacity(0.7), in: RoundedRectangle(cornerRadius: 15))
@@ -35,7 +40,7 @@ struct PlayerScreen: View {
                 }
             }.frame(maxWidth: .infinity, maxHeight: .infinity)
             #if !os(tvOS)
-            if playback.lookingUp || playback.missingCredit || playback.credit != nil {
+            if playback.credit != .hidden {
                 creditPanel
             }
             #endif
@@ -118,18 +123,7 @@ struct PlayerScreen: View {
 
     private var creditPanel: some View {
         HStack(alignment: .top, spacing: 16) {
-            if let piece = playback.credit {
-                VStack(alignment: .leading, spacing: 5) {
-                    Kicker("Your selection", tint: .surf)
-                    Text(piece.name).font(.headline)
-                    Text("By " + piece.by)
-                    if let page = piece.page { Link("See the artwork", destination: page) }
-                }
-            } else if playback.lookingUp {
-                ProgressView("Finding the artist…")
-            } else {
-                Text("No credit for that moment. Try another frame.")
-            }
+            CreditDetails(playback: playback)
             Spacer()
             Button(action: playback.clearCredit) { Image(systemName: "xmark").frame(width: 44, height: 44) }
                 .buttonStyle(.plain).accessibilityLabel("Close credit")
@@ -138,3 +132,88 @@ struct PlayerScreen: View {
     }
     #endif
 }
+
+private struct CreditDetails: View {
+    @ObservedObject var playback: Playback
+    var body: some View {
+        switch playback.credit {
+        case .selection(let moment):
+            VStack(alignment: .leading, spacing: 5) {
+                if let piece = moment.now {
+                    Kicker("Your selection", tint: .surf)
+                    Text(piece.name).font(.headline)
+                    Text("By " + piece.by)
+                    #if !os(tvOS)
+                    if let page = piece.page { Link("See the artwork", destination: page) }
+                    #endif
+                } else {
+                    Kicker("Between works", tint: .surf)
+                    if let next = moment.next {
+                        Text("Up next • \(next.name) by \(next.by)")
+                    }
+                    #if !os(tvOS)
+                    Button("Check this frame", action: playback.lookup)
+                    #endif
+                }
+            }
+        case .loading:
+            ProgressView("Finding the artist…")
+        case .missingTimestamp:
+            Text("The broadcast time is missing. Try another frame.")
+        case .unavailable:
+            Text("Couldn’t reach the artist credits. Please try again.")
+        case .hidden:
+            EmptyView()
+        }
+    }
+}
+
+#if os(tvOS)
+/// The system controls keep remote navigation, audio tracks and accessibility intact.
+private struct TelevisionPlayer: UIViewControllerRepresentable {
+    @ObservedObject var playback: Playback
+    let channel: Channel
+
+    func makeUIViewController(context: Context) -> AVPlayerViewController {
+        let controller = AVPlayerViewController()
+        controller.player = playback.player
+        if channel == .walls {
+            let artist = UIHostingController(rootView: TelevisionCredit(playback: playback))
+            artist.title = "Artist"
+            artist.preferredContentSize = CGSize(width: 1440, height: 250)
+            artist.view.backgroundColor = .clear
+            controller.customInfoViewControllers = [artist]
+        }
+        return controller
+    }
+
+    func updateUIViewController(_ controller: AVPlayerViewController, context: Context) {
+        if controller.player !== playback.player { controller.player = playback.player }
+    }
+
+    static func dismantleUIViewController(_ controller: AVPlayerViewController, coordinator: ()) {
+        controller.player = nil
+        controller.customInfoViewControllers = []
+    }
+}
+
+private struct TelevisionCredit: View {
+    @ObservedObject var playback: Playback
+    var body: some View {
+        HStack(spacing: 40) {
+            if playback.credit == .hidden {
+                Text("Find the artist behind the work on screen. You can pause to pick a frame.")
+            } else {
+                CreditDetails(playback: playback).lineLimit(3)
+            }
+            Spacer()
+            Button("Identify this frame", action: playback.lookup)
+                .disabled(playback.phase != .ready || playback.credit == .loading)
+                .accessibilityIdentifier("identify-frame")
+        }
+        .foregroundStyle(Color.paper)
+        .padding(36)
+        .onDisappear { playback.clearCredit() }
+    }
+}
+#endif
