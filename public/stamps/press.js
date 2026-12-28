@@ -66,7 +66,7 @@ const SFX=(function(){
 })();
 setSound(true);
 const INKS=[["Red","#c62a1e"],["Pink","#d94a7c"],["Marigold","#df8d12"],["Green","#1d6b46"],["Blue","#1f3fae"],["Violet","#5b2a86"],["Black","#1a1814"],["White","#f6f1e4"]];
-const SHEETS=[["Cream","#fbf8f0"],["Kraft","#d9c39a"],["Blush","#f4d9d6"],["Night","#17181f"]];
+const SHEETS=[["Cream","#fbf8f0"],["Kraft","#d9c39a"],["Blush","#f4d9d6"],["Night","#17181f"],["Passport","#e8f1e9"]];
 const SHAPES=[["Wide",2400,1600],["Tall",1600,2200],["Square",2000,2000]];
 root.StampPress={fontsReady,freshSeed,wake,SFX,FX,paper,savePNG,INKS,SHEETS,SHAPES};
 })(globalThis);
