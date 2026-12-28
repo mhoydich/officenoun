@@ -2,6 +2,193 @@
  "about": "One row for each person on our walls, for the pages at /by/. The pieces are slugs in data/pieces.json. The wallet finds the same person in public/live/walls/art.json, which knows their first and newest work and who owns whose. row is who's standing in the photo, left to right. words is only here when we picked a different line of theirs than the live walls did. scripts/by.mjs makes the pages. shelf is for somebody art.json doesn't have yet: their first, their newest, who they own something by and who owns something of theirs. more is other work of theirs to show, and began is what to call the first one. also is links that come after a person's own. moved is for addresses that used to be somebody's page. aside is one line about what somebody collects.",
  "people": [
   {
+   "slug": "masterhanger",
+   "name": "masterhanger",
+   "x": null,
+   "wallet": "tz1UvCExdW2hfEoedCpixLBT7743aSZjhHS2",
+   "pieces": [
+    "im-going-upstairs"
+   ],
+   "hi": "hi masterhanger. it's up.",
+   "at": [
+    103,
+    641,
+    33,
+    78
+   ],
+   "row": [
+    "wall",
+    "skilift",
+    "owl",
+    "mouse"
+   ],
+   "words": "Do you think your ShowRoom exhibition room is not BLING -BLING enough?"
+  },
+  {
+   "slug": "peter-javidpour",
+   "name": "Peter Javidpour",
+   "x": "peterjavidpour",
+   "wallet": "tz1dy6DgvAjeBZpfRE3NoL84BRm4tupyKfFf",
+   "pieces": [
+    "horatio"
+   ],
+   "hi": "hi peter. he's up.",
+   "at": [
+    161,
+    641,
+    78,
+    78
+   ],
+   "row": [
+    "duck",
+    "owl",
+    "watch",
+    "frog"
+   ],
+   "aside": "peter has five of john karel's, and john has eight of peter's."
+  },
+  {
+   "slug": "rona",
+   "name": "Rona",
+   "x": null,
+   "wallet": "tz2HWULysdt7gCLBhUomvboU8ebxbBghn7aM",
+   "pieces": [
+    "working-cat"
+   ],
+   "hi": "hi rona. he's up.",
+   "at": [
+    241,
+    641,
+    78,
+    78
+   ],
+   "row": [
+    "bonsai",
+    "owl",
+    "cat",
+    "laptop"
+   ],
+   "words": "No one can disturb Plant-Cat looking at plants, even on your doorstep."
+  },
+  {
+   "slug": "yajishis-teeth",
+   "name": "YAJISHI's teeth",
+   "x": null,
+   "wallet": "tz1gzN9uqY8Ru2Frhqny5Gr2aQRuLT133ad2",
+   "pieces": [
+    "niu-niu-meow"
+   ],
+   "hi": "hi yajishi's teeth. he's up.",
+   "at": [
+    321,
+    645,
+    78,
+    69
+   ],
+   "row": [
+    "tooth",
+    "egg",
+    "owl",
+    "cat"
+   ]
+  },
+  {
+   "slug": "glyph-alt",
+   "name": "Glyph Alt",
+   "x": "Glyph_Alt",
+   "wallet": "tz1Xw8Fb1YfdVK7eYmCgu9LjeQ5hZCZpebJh",
+   "pieces": [
+    "zero-spelled-in-frog"
+   ],
+   "hi": "hi glyph. he's up.",
+   "at": [
+    401,
+    641,
+    78,
+    78
+   ],
+   "row": [
+    "rgb",
+    "owl",
+    "pencil-tip",
+    "frog"
+   ],
+   "words": "Writing in a script only I can read."
+  },
+  {
+   "slug": "ivy-sirena",
+   "name": "Ivy Sirena",
+   "x": "ivysirenanft",
+   "wallet": "tz1hvRvzke27MGtp8CsSvsafxyyMWSVYM1ut",
+   "pieces": [
+    "computer-on"
+   ],
+   "hi": "hi ivy. it's up, and it's on.",
+   "at": [
+    481,
+    641,
+    78,
+    78
+   ],
+   "row": [
+    "tornado",
+    "owl",
+    "fan",
+    "laptop"
+   ],
+   "words": "Ivy Sirena is an artist and musician residing in the metaverse"
+  },
+  {
+   "slug": "mrcarlos",
+   "name": "MrCarlos",
+   "x": "carloslavara",
+   "wallet": "tz2KwM1japNAqs3HNv5SJAYGHDJK7SrdaLPD",
+   "pieces": [
+    "personal-computer",
+    "floppy-disk-drive"
+   ],
+   "hi": "hi mrcarlos. they're both up.",
+   "at": [
+    561,
+    641,
+    78,
+    78
+   ],
+   "row": [
+    "diamond-blue",
+    "calculator",
+    "skilift",
+    "cassettetape",
+    "owl",
+    "crt-bsod",
+    "satellite"
+   ],
+   "words": "Just happy to be here"
+  },
+  {
+   "slug": "moonzi",
+   "name": "Moonzi",
+   "x": "mo0n_zi",
+   "wallet": "tz1hFqWvb8gKMkKcBnAnCtFnypC4EzqtbZF2",
+   "pieces": [
+    "cutie-frog-1"
+   ],
+   "hi": "hi moonzi. he's up.",
+   "at": [
+    641,
+    641,
+    78,
+    78
+   ],
+   "row": [
+    "frog",
+    "owl",
+    "flower",
+    "moon"
+   ],
+   "words": "A tiny cutie Frog is here to say hi to you!"
+  },
+  {
    "slug": "dananthonykelly",
    "name": "dananthonykelly",
    "x": "dananthonykelly",
@@ -41,39 +228,7 @@
      "t": "166",
      "name": "Robot Dog II"
     }
-   ],
-   "shelf": {
-    "at": "2026-12-27",
-    "first": {
-     "c": "KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton",
-     "t": "576355",
-     "name": "Wacky Waving Dog",
-     "at": "2021-12-07"
-    },
-    "last": {
-     "c": "KT1R3d5NViiK4sLbtPHy33PU7gijzmkBSqSi",
-     "t": "172",
-     "name": "Big Bark Dog",
-     "at": "2026-12-18"
-    },
-    "has": [
-     "slothzine",
-     "francoise-gamma",
-     "paraxenod",
-     "tamas-antal",
-     "mumu-the-stan",
-     "jakestudyos",
-     "jsooyooo"
-    ],
-    "by": [
-     "guruguruhyena",
-     "pixelsushirobot",
-     "george-goodwin",
-     "stampfigang",
-     "sansfomo",
-     "tamas-antal"
-    ]
-   }
+   ]
   },
   {
    "slug": "emirhan-serveren",
@@ -107,26 +262,7 @@
      "t": "7",
      "name": "helloween"
     }
-   ],
-   "shelf": {
-    "at": "2026-12-27",
-    "first": {
-     "c": "KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton",
-     "t": "477040",
-     "name": "Night Shift",
-     "at": "2021-10-26"
-    },
-    "last": {
-     "c": "KT1F7R7pmBnPrbbhxSF94uuwT8vYm6qp4RjE",
-     "t": "4",
-     "name": "smiling to hide the pain inside",
-     "at": "2023-05-30"
-    },
-    "has": [],
-    "by": [
-     "sansfomo"
-    ]
-   }
+   ]
   },
   {
    "slug": "george-goodwin",
@@ -148,48 +284,6 @@
     "dino"
    ],
    "words": "conceptually rich densely detailed fantasy worlds and characters",
-   "shelf": {
-    "at": "2026-12-27",
-    "first": {
-     "c": "KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton",
-     "t": "16905",
-     "name": "We'll Never Meet But Know That I Think Of You.",
-     "at": "2021-03-29"
-    },
-    "last": {
-     "c": "KT1SzMEKsvHJJYAZSjaLqyCbsHmoHGNBjWgQ",
-     "t": "5",
-     "name": "Breakfast Buffet",
-     "at": "2026-12-14"
-    },
-    "has": [
-     "john-karel",
-     "frederik-vanhoutte",
-     "slothzine",
-     "tamas-antal",
-     "recollapse",
-     "leftsilverhand",
-     "mumu-the-stan",
-     "guruguruhyena",
-     "spogelsesmaskinen",
-     "eloy",
-     "francoise-gamma",
-     "jsooyooo",
-     "jon-burgerman",
-     "texadelic",
-     "that-pinball-guy",
-     "lucas"
-    ],
-    "by": [
-     "pixelsushirobot",
-     "inspireencrypt",
-     "mumu-the-stan",
-     "tamas-antal",
-     "guruguruhyena",
-     "texadelic",
-     "frederik-vanhoutte"
-    ]
-   },
    "at": [
     721,
     561,
@@ -205,6 +299,7 @@
    "pieces": [
     "froggos-431",
     "default-cat",
+    "sniffing-something-this-way",
     "froggos-1114",
     "froggos-119",
     "froggos-1155",
@@ -222,7 +317,7 @@
     "froggos-110",
     "froggos-279"
    ],
-   "hi": "hi lucas. all eighteen are up.",
+   "hi": "hi lucas. all nineteen are up.",
    "at": [
     1,
     1,
@@ -232,9 +327,9 @@
    "row": [
     "cat",
     "owl",
-    "helicopter",
+    "treasurechest",
     "laptop",
-    "snowman",
+    "dog",
     "frog",
     "mug"
    ],
@@ -332,6 +427,7 @@
    "wallet": "tz1iZ2TPEShFC8TqHsXLA9RXdV7tSv8E3aLe",
    "pieces": [
     "skeleton-1",
+    "window-still-life-068",
     "skeleton-2",
     "skeleton-3",
     "skeleton-4",
@@ -343,14 +439,14 @@
     "skeleton-10",
     "skeleton-11"
    ],
-   "hi": "hi john. all eleven of them made it in.",
+   "hi": "hi john. all eleven skeletons made it in, and so did the pigeons.",
    "row": [
-    "pizza",
-    "duck",
     "noodles",
     "owl",
-    "lint",
     "cordlessphone",
+    "raven",
+    "lint",
+    "duck",
     "moon"
    ],
    "at": [
@@ -358,7 +454,8 @@
     1,
     78,
     78
-   ]
+   ],
+   "aside": "john has eight of peter javidpour's, and peter has five of john's."
   },
   {
    "slug": "eloy",
