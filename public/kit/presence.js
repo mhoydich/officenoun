@@ -18,6 +18,7 @@
   var VISIBILITY_MODES = { noun: 1, name: 1, badge: 1 };
   var SID_KEY = "town:presence:sid";
   var MIN_PULSE_MS = 400;
+  var FLOOR_WAVE_MS = 2600; // PointCast allows four waves per rolling ten seconds.
 
   function cleanText(raw, max) {
     return String(raw == null ? "" : raw).replace(/[\u0000-\u001f\u007f]+/g, " ").replace(/\s+/g, " ").trim().slice(0, max);
@@ -156,7 +157,7 @@
     var retries = 0;
     var retryTimer = null;
     var pollTimer = null;
-    var lastPulseAt = 0;
+    var lastPulseAt = -FLOOR_WAVE_MS;
     var currentState = null;
     var desired = { visible: "noun" };
     var stateListeners = [];
@@ -378,10 +379,12 @@
         if (!Object.hasOwn(PULSE_KINDS, pulseKind)) return false;
         if (floor && (pulseKind !== "wave" || !currentState?.peer)) return false;
         var now = Date.now();
-        if (now - lastPulseAt < MIN_PULSE_MS) return false;
+        if (now - lastPulseAt < (floor ? FLOOR_WAVE_MS : MIN_PULSE_MS)) return false;
+        var frame = floor ? { type: "wave", to: currentState.peer, emoji: "👋" } :
+          { type: "pulse", kind: pulseKind, value: typeof value === "number" && Number.isFinite(value) ? value : 1 };
+        if (!send(frame)) return false;
         lastPulseAt = now;
-        if (floor) return send({ type: "wave", to: currentState.peer, emoji: "👋" });
-        return send({ type: "pulse", kind: pulseKind, value: typeof value === "number" && Number.isFinite(value) ? value : 1 });
+        return true;
       },
       refresh: pollOnce,
       close: function () {
@@ -438,7 +441,7 @@
       if (!client.pulse("wave", 1)) return;
       waveBtn.textContent = "wave sent";
       waveBtn.disabled = true;
-      resetWave = setTimeout(function () { waveBtn.textContent = waveLabel(); waveBtn.disabled = false; }, 1800);
+      resetWave = setTimeout(function () { waveBtn.textContent = waveLabel(); waveBtn.disabled = false; }, floor ? FLOOR_WAVE_MS : 1800);
     });
     var list = mk("ul", "tpr-rooms");
     list.hidden = true;

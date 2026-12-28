@@ -155,11 +155,22 @@ test("presence: connects on officenoun.xyz, identifies, waves with rate limit, h
   assert.equal(states.length, 1);
   assert.equal(states[0].total, 2);
 
-  // Wave rate limit (2.5s)
+  // PointCast's applyWave reads patch.to and publishes {fromNoun, toNoun} in the snapshot.
+  assert.equal(api.wave(14), false);
+  const send = sock.send;
+  sock.send = () => { throw Error("socket closing"); };
+  assert.equal(api.wave(3), false);
+  sock.send = send;
   assert.equal(api.wave(3), true);
   assert.equal(api.wave(3), false);
-  assert.deepEqual(sock.sent[1], { type: "wave", toNoun: 3, emoji: "👋" });
-  await w.run(2600);
+  const wave = sock.sent[1];
+  assert.deepEqual(wave, { type: "wave", to: 3, emoji: "👋" });
+  sock.onmessage({ data: JSON.stringify({ humans: 2, agents: 0, sessions: states[0].sessions,
+    waves: [{ fromNoun: 14, toNoun: wave.to, emoji: wave.emoji, at: 1700000000000 }] }) });
+  assert.equal(states.at(-1).waves[0].toNoun, 3);
+  await w.run(2500);
+  assert.equal(api.wave(3), false);
+  await w.run(100);
   assert.equal(api.wave(3), true);
 
   // Switch noun re-identifies
