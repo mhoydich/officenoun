@@ -28,6 +28,7 @@ h1 { font-size: 22px; line-height: 1.2; font-weight: 700; color: #fffdf6; }
 /* the clock */
 .time { margin: 0 14px; display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 12px; border-top: 2px solid #33488f; padding-top: 8px; }
 #phase { font-weight: 700; color: #fffdf6; }
+#phase a { display: inline-block; padding: 6px 0; margin: -6px 0; }
 #turns { color: #aab0c4; grid-row: 2; }
 #count { grid-row: 1 / 3; grid-column: 2; font-weight: 700; font-size: 44px; line-height: 1; color: #ffb81f; font-variant-numeric: tabular-nums; }
 
