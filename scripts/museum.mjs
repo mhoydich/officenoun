@@ -4,6 +4,7 @@
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import path from "node:path";
 import { museumGames } from "../public/shelf/editions.js";
+import { paperDeck } from "./museum-cards.mjs";
 
 const escape = s => s.replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;");
 
@@ -53,7 +54,7 @@ export function museumEntrance(shell,catalog,site) {
     .replace(/<span id="prompt">[^<]+/,'<span id="prompt">Sixteen pictures, sixteen games. Pick a print or play today’s three.')
     .replace('<div id="desk">','<div id="desk" hidden>')
     .replace(/<section id="museum-tables"[^>]*><\/section>/,() =>
-      '<section id="museum-tables" aria-label="Museum games"><div class="print-rack">' + cards + '</div></section>')
+      '<section id="museum-tables" aria-label="Museum games"><a class="deck-link" href="cards/">4 paper games ↗</a><div class="print-rack">' + cards + '</div></section>')
     .replace(/<noscript>[\s\S]*?<\/noscript>/, '<noscript><p>Turn on JavaScript to play. Each maker’s name opens the original record.</p></noscript>');
   if (!html.includes('data-entrance="games"') || !html.includes('class="print-rack"')) throw Error("Check the museum entrance against the shelf markup");
   return {html,games};
@@ -62,9 +63,12 @@ export function museumEntrance(shell,catalog,site) {
 export async function buildMuseum(dist,site) {
   const shelf = path.join(dist,"shelf");
   const [source,records] = await Promise.all(["index.html","catalog.json"].map(file => readFile(path.join(shelf,file),"utf8")));
-  const {html,games} = museumEntrance(source,JSON.parse(records),site);
+  const catalog = JSON.parse(records);
+  const {html,games} = museumEntrance(source,catalog,site);
   const directory = path.join(shelf,"games");
   await mkdir(directory,{recursive:true});
   await writeFile(path.join(directory,"index.html"),html);
   await writeFile(path.join(directory,"games.json"),JSON.stringify({version:1,games},null,2)+"\n");
+  await mkdir(path.join(directory,"cards"),{recursive:true});
+  await writeFile(path.join(directory,"cards","index.html"),paperDeck(catalog,site));
 }

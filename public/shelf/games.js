@@ -82,7 +82,10 @@ export function createMuseum(catalog, speak) {
     }
     filterRack();
     const tally = node("span",stamps.size + " / 16 stamped","stamp-total");
-    const picks = box("rack-tools",nav,tally);
+    const portable = location.protocol === "file:";
+    const cards = gameLink(portable ? "Paper deck online ↗" : "4 paper games ↗",
+      (portable ? "https://officenoun.xyz" : "") + "/shelf/games/cards/","deck-link");
+    const picks = box("rack-tools",nav,box("rack-extras",cards,tally));
     const bottom = box("collect-note",node("p","Your stamps stay here until you reload or close this tab. The tour changes at midnight UTC."));
     if (stamps.size) bottom.append(saveTicket());
     root.append(tourCard,picks,grid,bottom);
@@ -220,6 +223,8 @@ export function createMuseum(catalog, speak) {
       }
       deal();
       dialog.onclose = () => {
+        // The close event is queued. A new deal may already be on the table.
+        if (dialog.open) return;
         rack.replaceChildren();
         $("pairs-about").textContent = "";
         dialog.onclose = null;

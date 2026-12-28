@@ -5,6 +5,7 @@ A visitor starts with a picture of Socks at the president’s desk and a job. Ge
 ## What to try
 
 - [Museum games](https://officenoun.xyz/shelf/games/) offers 16 games with the same 16 objects. Pick one or take the daily three-stop tour. [The JSON directory](https://officenoun.xyz/shelf/games/games.json) includes the rules, direct links and sources. The printed directory works without JavaScript. Turn it on to play.
+- [Museum cards](https://officenoun.xyz/shelf/games/cards/) adds four games for the table. [Download the Letter PDF](https://officenoun.xyz/shelf/museum-cards.pdf) or print the page on Letter or A4. Each of the two sheets has eight pictures and a rule card.
 - `/shelf/` has four challenges. Each local object has three connections. The shortest route to the cactus goes through Vermeer’s Milkmaid and Monet’s Water Lilies. The puppy can get milk in three different ways in three hops. Hints and route counts come from the graph. A backtrack undoes the last step. The challenge picker can recover the previous walk.
 - `/shelf/#play/arena-influences` starts a free walk. Follow a public block into a different channel that contains it. Look through that folder with **Next card**. Walking into a new folder adds a line to the slip. Browsing within it changes that line. Save the PNG or copy the full credits and source links. The PNG uses type and lines only. The optional chime varies with the object, proportions and connection count when available.
 - `/shelf/#read` is a clock for the starter pictures. `/shelf/#arena-influences` and `/shelf/#read/arena-influences` use the same public channel. Readers with the same time and channel order see the same slot. Pause, rejoin or follow that card into a walk. There is no room server. Clocks can differ, and an edit on Are.na can take time to reach everyone.
@@ -28,6 +29,14 @@ A visitor starts with a picture of Socks at the president’s desk and a job. Ge
 **Use a keyboard.** All boards use native buttons or sliders. Night Mail also uses arrow keys. Type the letters directly in Lost Type, or use Backspace. Number keys pick the prints in The Vault and Cat Nap. Space operates the focused stack button. P pauses or resumes a timed round. Switching tabs pauses a live clock. Cat Nap has a no-clock option and In Tray has a slider. Both default to these controls with reduced motion. Sound starts off.
 
 The game controllers, deal generator and museum directory share the same catalog. The build generates `/shelf/games/` from the shelf page and [game list](../public/shelf/editions.js). There is a separate [print and credit record](../public/shelf/catalog.json). Keep game slugs and seed behavior stable when adjusting existing games. The photo games use local museum, archive and individually credited photographs only.
+
+## At the table
+
+Round Trip asks for a loop through every picture using the matching file labels. It also plays on screen. The board reads the cut-out cards directly. It starts at Socks, treats a reversed loop as the same discovery and keeps the list until reload. The hint searches for the fewest moves to undo before a new loop is possible. End of the Line is a two-player strategy game. Fresh Ink asks for original labels. Art Heist tests visual memory.
+
+Keep the card letters tied to exhibit numbers and preserve the order of the 24 files in the catalog so two copies of a deck can play together. The test walks every legal path from Socks and checks that all 13 loops can be discovered. Run it with `node --test test/museum-cards.test.mjs`.
+
+If the printed content changes, regenerate `public/shelf/museum-cards.pdf` from the built card page in a browser. Wait for images and fonts, print in portrait at 100% on Letter with browser headers and footers off, and preserve the document links. The grid is 180 × 240 mm. Check both sheets against A4 as well. Scan the two codes from the rendered pages, one for the loop and one for the gallery. Keep the PDF under 4 MB by compressing embedded photographs if needed.
 
 ## Editorial choices
 
@@ -74,7 +83,7 @@ These commands only print drafts. They never read credentials, fetch data or pub
 ## Verification and review
 
 ```sh
-node --test test/arena.test.mjs test/museum-games.test.mjs
+node --test test/arena.test.mjs test/museum-games.test.mjs test/museum-cards.test.mjs
 npm run build
 node --test --test-concurrency=1 test/*.test.mjs
 node scripts/arena-portable.mjs > /tmp/Misfiled.html
