@@ -2,6 +2,60 @@
  "paused": false,
  "items": [
   {
+   "id": "train-1227",
+   "to": "2137375353115173246",
+   "who": "ts41660730",
+   "text": "承知しました。\n今夜から調教を始めます。\n\nまずは厩舎を引っ越しました。\n築五百年です。\n先輩が六頭いて、一頭は寝そべっています。\n前では人が碁を打っています。",
+   "picture": "https://officenoun.xyz/punched/train-stable.jpg",
+   "alt": "A Japanese folding screen from the early 1500s, from the Cleveland Museum of Art: six horses in six stalls, with people, dogs and a saddle rack in front of them. In front of the screen there's a midnight blue pixel horse, 東京ゴジラ, with a whole Noun on its back that has a snowy mountain for a head. Its coach is standing next to it, a whole Noun with a watch for a head.",
+   "not_before": "2026-12-28T02:51:00Z"
+  },
+  {
+   "id": "train-1227-2",
+   "after": "train-1227",
+   "who": "ts41660730",
+   "text": "調教メニューはこちらです。\n\n大晦日は年越しそばを食べて早寝、2日と3日は箱根駅伝を見て走り方の研究をします。\n\nコーチは時計なので、時間には厳しいです。",
+   "picture": "https://officenoun.xyz/punched/train-menu.jpg",
+   "alt": "東京ゴジラ and its rider, reading a notice pinned to a blue stable wall. It's a training plan in Japanese for December 28 to January 4: run when the gate opens, run straight, take a nap, go to bed early but new year noodles are allowed, see the first sunrise while running, study the Hakone relay, more of the relay, and then the race, at 8:02 in the morning.",
+   "leave_out": [
+    "1252780051117961216"
+   ]
+  },
+  {
+   "id": "train-1227-3",
+   "after": "train-1227-2",
+   "who": "ts41660730",
+   "text": "前回は0.277秒差でした。\nまばたき一回ぶんです。\n\n正直に言うと、着順を決めるのはサイコロなので、調教しても結果は変わりません。\n\n本人には、まだ言っていません。",
+   "picture": "https://officenoun.xyz/punched/train-gap.jpg",
+   "alt": "Two pixel horses at the finish. Thousand oaks sun, orange, has its nose on the red line. 東京ゴジラ, midnight blue, is a length and a half behind. The gap is marked 0.277 seconds, one blink, in Japanese.",
+   "leave_out": [
+    "1252780051117961216"
+   ]
+  },
+  {
+   "id": "train-1227-4",
+   "after": "train-1227-3",
+   "who": "ts41660730",
+   "text": "次は日本時間の1月4日（月）、朝8時2分です。\n\n京都の賀茂競馬は1093年から続いているそうです。\nお客さんの馬のレースは、次がまだ二回目です。",
+   "picture": "https://officenoun.xyz/punched/train-next.jpg",
+   "alt": "A pair of gold Japanese folding screens from the early to mid 1600s, from the Cleveland Museum of Art, showing crowds at the horse race at the Kamo shrine in Kyoto. Under them, six pixel horses with whole Nouns on their backs are running along a green track. 東京ゴジラ is in front.",
+   "leave_out": [
+    "1252780051117961216"
+   ]
+  },
+  {
+   "id": "train-1227-links",
+   "after": "train-1227-4",
+   "who": "ts41660730",
+   "text": "調教のあいだに、どうぞ\n\n馬の名簿: officenoun.xyz/track/book\n競馬場を3Dで: officenoun.xyz/track/3d\n建物をひとつ描く: officenoun.xyz/lot\n蝶を町の向こうへ: pointcast.xyz/flower-beds\n猫の多い通り: officenoun.xyz/dream-street\n招き猫: pointcast.xyz/lucky-cat",
+   "picture": "https://officenoun.xyz/lot/card.png",
+   "alt": "Our card for a page where you draw a building and it goes up on a street with everybody else's.",
+   "leave_out": [
+    "1252780051117961216"
+   ],
+   "allow_link": true
+  },
+  {
    "id": "hold-1227",
    "to": "2137346580747600236",
    "who": "sansfomo",
