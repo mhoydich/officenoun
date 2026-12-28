@@ -17,7 +17,9 @@
 <script>
 (function (d) {
   d.classList.add("js");
-  if (Date.now() >= Date.parse("2027-01-01T00:00:00-08:00") || /[?&]early=1(&|$)/.test(location.search)) d.classList.remove("early");
+  const opens = Date.parse("2027-01-01T00:00:00-08:00");
+  if (Date.now() >= opens || /[?&]early=1(&|$)/.test(location.search)) d.classList.remove("early");
+  else d.dataset.opens = opens;
 })(document.documentElement);
 </script>
 </head>

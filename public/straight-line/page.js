@@ -187,7 +187,13 @@ addEventListener("resize", () => {
   draw(); wide = r.width; tall = r.height;
 });
 addEventListener("keydown", () => document.documentElement.classList.add("keys"), { once: true });
-const open = () => { draw(); wide = pen.clientWidth; tall = pen.clientHeight; };
-if (!document.documentElement.classList.contains("early")) open();
-/* somebody waiting up for it */
-else if (R.OPENS - Date.now() < 864e5) setTimeout(() => { document.documentElement.classList.remove("early"); open(); }, R.OPENS - Date.now());
+/* Someone may leave this tab open for more than one night. */
+(function openSheet() {
+  const d = document.documentElement;
+  if (d.classList.contains("early")) {
+    const left = R.OPENS - Date.now();
+    if (left > 0) return setTimeout(openSheet, Math.min(left, 86400000));
+    d.classList.remove("early");
+  }
+  draw(); wide = pen.clientWidth; tall = pen.clientHeight;
+})();

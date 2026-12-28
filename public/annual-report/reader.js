@@ -1,8 +1,14 @@
 /* turning the pages. the scrolling is the browser's own; this keeps count. */
-(function () {
+(function readReport() {
   const d = document.documentElement, book = document.getElementById("book"), sheets = [...book.querySelectorAll(".sheet")];
   const prev = document.getElementById("prev"), next = document.getElementById("next"), told = document.getElementById("told"), link = document.getElementById("astext");
-  if (d.classList.contains("early") || !sheets.length) return;
+  if (!sheets.length) return;
+  if (d.classList.contains("early")) {
+    const left = Number(d.dataset.opens) - Date.now();
+    if (!Number.isFinite(left)) return;
+    if (left > 0) return setTimeout(readReport, Math.min(left, 86400000));
+    d.classList.remove("early");
+  }
   const still = matchMedia("(prefers-reduced-motion: reduce)");
   let on = 1, waiting = 0, moved = false;
 

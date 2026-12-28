@@ -33,6 +33,14 @@ export function sheets(data, colors) {
 
 export function fill(page, data, colors, now = Date.now()) {
   let html = page.replace("<!--pages-->", () => sheets(data, colors));
+  // Keep the printed report tied to its own count, even as the site grows.
+  const day = data.measured?.split(" ")[0];
+  if (day) {
+    const stamp = new Date(day + "T00:00:00Z");
+    if (!Number.isFinite(+stamp) || stamp.toISOString().slice(0, 10) !== day) throw new Error("bad annual report date");
+    const label = stamp.toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" }).toLowerCase();
+    html = html.replace("<!--measured-->", ' <time datetime="' + day + '">counted ' + label + '</time>');
+  }
   /* before the day: at the printer's, and not for the lists */
   if (now >= OUT_ON) html = html.replace('<html lang="en" class="early">', '<html lang="en">').replace('<meta name="robots" content="noindex">\n', "")
     .replace('loading="lazy"', 'loading="eager"');
