@@ -1,4 +1,4 @@
-import { USDC, SOL, PUMP, CASH, OURS, POOL, OFFICE, isKey, ends, money, held, price, brief, count, percent, change, facts, trade, note, since, noteWords, downWords, tidy, fault, pack, unpack, quilt, came, signed, namesakes, standing, insideThen, moneyIn, curveHas, vaultsOf, holds, addUp, paintOn, painted, curveOf, paid, lastOf, accountsOf, poolsOf, worthOf, amountIn, RUDE } from './numbers.js';
+import { USDC, SOL, PUMP, CASH, OURS, POOL, OFFICE, isKey, ends, money, held, price, brief, count, percent, change, facts, trade, note, since, noteWords, downWords, tidy, fault, pack, unpack, quilt, came, signed, namesakes, standing, insideThen, moneyIn, curveHas, vaultsOf, holds, addUp, paintOn, painted, curveOf, paid, lastOf, accountsOf, poolsOf, worthOf, amountIn, rightsOf, onAWebsite, RUDE } from './numbers.js';
 const JUP = 'https://lite-api.jup.ag', RPC = 'https://solana-rpc.publicnode.com';
 const WORDS = JSON.parse(document.getElementById('words').textContent), LANG = WORDS.lang;
 /* in a right-to-left line, a number keeps its dollar sign on the left */
@@ -116,7 +116,7 @@ function sameName(f, still, all = false) {
 
 function coin(f, still, named = true) {
   const gets = [100, 1000, 5000].map((d) => ({ d, cell: el('td', { class: 'n' }, '…'), lost: el('td', { class: 'n' }, '') }));
-  const flags = el('li', {}, say('rug_asking')), edge = el('p', { class: 'edge', hidden: '' }), asked = el('p', { class: 'small', hidden: '' }), paint = el('p', { class: 'small', hidden: '' });
+  const flags = el('li', {}, say('rug_asking')), edge = el('p', { class: 'edge', hidden: '' }), asked = el('p', { class: 'small', hidden: '' }), paint = el('p', { class: 'small', hidden: '' }), itsName = el('li', { hidden: '' }), itsPicture = el('li', { hidden: '' });
   const share = el('button', { type: 'button', on: async () => { try { await navigator.clipboard.writeText(location.href); share.textContent = say('copied'); } catch { share.textContent = location.href; } } }, say('copy'));
   open(
     el('div', { class: 'who' }, icon(f.icon, 68), el('div', {}, el('h2', {}, f.name), el('p', {}, f.symbol + ' · ' + f.id))),
@@ -132,12 +132,18 @@ function coin(f, still, named = true) {
     el('div', { class: 'touch' }, el('h3', {}, say('touch')), el('ul', { class: 'plain' },
         el('li', { class: f.more ? 'warn' : null }, say(f.more === null ? 'more_unknown' : f.more ? 'more_yes' : 'more_no')),
         el('li', { class: f.freeze ? 'warn' : null }, say(f.freeze === null ? 'freeze_unknown' : f.freeze ? 'freeze_yes' : 'freeze_no')),
+        itsName, itsPicture,
         Number.isFinite(f.top) && el('li', {}, say('top', { percent: percent(f.top / 100) }) + gap + (f.holders ? say('holders', { n: count(f.holders) }) : '')),
         Number.isFinite(f.made) && el('li', {}, f.made <= 1 ? say('made_one') : say('made_many', { n: count(f.made) })),
         flags,
         f.maker === OFFICE && el('li', {}, say(f.id === OURS ? 'ours' : 'ours_too')))),
     talk(f),
     el('div', { class: 'act' }, keeper(f), share, el('a', { href: 'https://dexscreener.com/solana/' + f.id, target: '_blank', rel: 'noopener' }, say('chart')), el('a', { href: 'https://rugcheck.xyz/tokens/' + f.id, target: '_blank', rel: 'noopener' }, say('report'))));
+  /* whether it can still be renamed, and who could swap its picture, off the chain. nothing's said when nobody answers */
+  rightsOf(rpc, f.id).then((r) => {
+    if (!still() || !r || r.name === null) return; itsName.textContent = say(r.name ? 'name_yes' : 'name_no'); itsName.hidden = false;
+    if (!r.name && onAWebsite(r.picture)) { itsPicture.textContent = say('pic_site'); itsPicture.hidden = false; }
+  }).catch(() => {});
   (async () => { for (const g of gets) { const got = g.got = paid(await selling(f, g.d), f.inside); if (!still()) return; g.cell.textContent = got === null ? say('no_way_out') : money(got); g.lost.textContent = got === null ? '' : percent(Math.max(0, 1 - got / g.d)); if (got !== null && got < g.d * 0.8) g.lost.className = 'n warn'; }
     const last = lastOf(gets[2].got, gets[2].got === null ? null : await selling(f, 4900), gets[0].got); if (!still()) return;
     asked.textContent = say('asked', { time: new Date().toLocaleTimeString(LANG, { hour: 'numeric', minute: '2-digit', second: '2-digit' }) }); asked.hidden = last === null;
