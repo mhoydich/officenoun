@@ -9,7 +9,8 @@ Check the Office Noun feeds first. A working feed, a local relay heartbeat, and 
 | Office channel (ch 1) | `https://live.officenoun.pages.dev/live/office.m3u8` | `live` (`live-next` staging) · X desk | 6-second MPEG-TS pieces indexed by wall clock (`START = 1797940800`, Dec 22 2026 04:00 PT). |
 | Floor feed (pump.fun source) | `https://live.officenoun.pages.dev/live/floor.m3u8` | `live` (`live-next` staging) · X desk | Live-painted price and trades (`reels 124, 125`), no third-party art. Pieces live at `floor/<seq>.ts`. |
 | The walls (ch 2) | `https://walls-tv.officenoun.pages.dev/walls.m3u8` | `walls-tv` · Second shift | 30-second pieces, with artist credits and no coin content. |
-| Watch page | `https://officenoun.xyz/live/` | `main` · X desk | Plays channels 1 and 2, lists `tv.m3u` and direct HLS addresses. |
+| Watch page | `https://officenoun.xyz/live/` | `main` · X desk | Opens Office by default. Use `#walls` for channel 2 or `#floor` for the separate Floor feed. |
+| Floor player | `https://officenoun.xyz/live/#floor` | `main` | Plays Office Noun's source directly. The clock follows the video when the player supplies a timestamp. The pump.fun link opens the coin page only when selected. |
 | IPTV playlist | `https://officenoun.xyz/tv.m3u` | `main` (`public/tv.m3u`) | Works in VLC, Apple TV, Android TV, Fire TV. |
 | XMLTV guide | `https://officenoun.pages.dev/guide.xml` | `main` (`functions/guide.xml.js`) | The office lists changes at `/live/now`. The walls lists each six-minute part at `/guide.json`. The separate `/pieces.json` catalogue includes art waiting for a slot. |
 | Now-playing + 24h guide | `https://live.officenoun.pages.dev/live/now` | `live` / `live-next` | JSON state for the current reel and the next 24 hours of transitions. |
@@ -41,7 +42,9 @@ The schedule check warns about a single title or a title lasting 18 hours. Check
 ### 7. Verify the media and the local sender separately
 The checker only contacts the five listed Office Noun HTTPS origins. It rejects redirects and unexpected segment addresses. It checks consecutive sequence numbers, clock drift and the sync byte of every 188-byte packet in the latest piece. Fetch times of 2.5 seconds trigger a warning and 5.5 seconds a failure. A single sample cannot establish uninterrupted playback.
 
-Use `--relay-log` on the operator's machine to read the last 64 KiB of a regular relay log. Only parsed events and counters appear in reports. Jump and redial counts cover the visible part of the current run. A startup line can precede the first successful write. A heartbeat more than 15 minutes old, a reconnect, or repeated footage needs a look. A lag of 15 minutes warns and 19 minutes fails. Check the destination in person to confirm public playback. Keep platform APIs, account lookups and thumbnails out of this checker.
+Use `--relay-log` on the operator's machine to read the last 64 KiB of a regular relay log. Only parsed events and counters appear in reports. Counts cover the visible part of the current run. `redials` counts successful recoveries. `attempts` includes refused connections and is null when there are no attempt records, including in older logs. A startup line can precede the first successful write. A heartbeat more than 15 minutes old, a reconnect, or repeated footage needs a look. A lag of 15 minutes warns and 19 minutes fails.
+
+For a manual comparison, open [the Floor](https://officenoun.xyz/live/#floor) and select **check pump.fun**. Look for moving pictures on both screens. Compare the Pacific times in the video when the numbers panel is visible. The player here can keep going during a relay outage. A working Floor, a clock in the player, or a working link alone cannot confirm public playback. Keep platform APIs, account lookups and thumbnails out of the checker.
 
 ## Runbook
 

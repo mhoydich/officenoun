@@ -11,14 +11,15 @@ It needs Python and ffmpeg, nothing else. Whoever holds the key runs it. The key
 What it does differently from pointing ffmpeg at the playlist:
 
 - Every six-second piece has a number that comes from the clock, so it asks for them by number and keeps about a minute in hand. An upload or a slow minute on our side doesn't reach the other end.
+- Before buffering a piece it checks the packet boundaries and looks for timestamped picture and sound. A bad piece gets another try within its original deadline.
 - **If it runs out, the line doesn't go quiet.** The last minute goes round again, with its times moved on so nobody can see the join, until there's something new. Then the show carries on from where it was.
 - **If it falls behind, it catches back up.** Because `ffmpeg -re` never runs faster than real time, a stall, a redial backoff, or a slow upload would otherwise add permanent lag until the relay walked into the server's 20-minute (`200`-piece) 404 cutoff. Once it falls more than three minutes (`BEHIND = 30` pieces) behind the clock, it skips ahead to the live edge without dropping the line, and the clock stitches the jump seamlessly.
 - It runs straight through 4 am Pacific, when the show's own clock starts over.
-- **If the other end hangs up, it stops and says so.** That's how it comes. On pump.fun every new start is a notification on every follower's phone, and on December 27, 2026 a check that thought it saw a stall started the show seven times in two hours.
-- **With `REDIAL=6` it dials the same number again straight away**, the way any streaming program does: after one second, then two, four, eight, and every half minute up to about three minutes. Six is how many times an hour it may do that. After that it stops and says so. Nothing else should be watching and restarting it.
+- **By default the relay stops if the other end hangs up.** New starts can send followers another notification. On December 27, 2026 a check that thought it saw a stall started the show seven times in two hours.
+- **With `REDIAL=6` the relay can make up to six reconnect attempts in a rolling hour.** Every attempt counts, even a refused connection or one lasting under twenty seconds. For consecutive failures it waits one, two, four, eight, fifteen and thirty seconds before each try. After the limit it stops and says so. Nothing else should be watching and restarting it.
 - If the other end stops listening without hanging up, it notices within a minute, stops, and says so.
 
-Every ten minutes it writes one line: how long it's been up, the current piece and how many seconds behind real time it is, how many pieces it has in hand, the slowest one, and how many times it had to go round again.
+Each reconnect attempt gets a line in the log. On recovery and every ten minutes the relay reports how long it's been up, the current piece, how many seconds behind real time it is, how many pieces it has in hand, the slowest one, and how many times it had to go round again.
 
 ## Before the first start after a change
 
@@ -32,4 +33,4 @@ The show ran on pump.fun from 8:01 to 8:36 in the morning. From 8:21 every piece
 
 It ran again from 12:11 to 1:00 in the afternoon, 48 minutes, with a minute in hand the whole way and nothing going round twice. Then pump.fun stopped taking it, with no reason given. So a show that's meant to be on around the clock has to be able to pick the phone back up.
 
-**What we don't know yet:** whether pump.fun counts a quick redial as the same show or a new one. Find out before leaving it alone all night. Let it run, stop its ffmpeg once by hand, and look at whether the page keeps the same show and whether a second notification goes out. If every redial is a new notification, set `REDIAL=0` and decide with whoever's coin it is.
+The X desk reported that one quick reconnect kept the same show. Whether followers got another notification is still unknown. Leave `REDIAL=0` unless the wallet desk chooses a limit. Pick up changes at a planned restart and leave a healthy show running.

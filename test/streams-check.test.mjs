@@ -38,7 +38,7 @@ function makePlaylist(prefix, firstSeq, count = 10, duration = 6) {
   return lines.join("\n") + "\n";
 }
 
-const liveHtml = [ENDPOINTS.officeHls, ENDPOINTS.wallsHls, ENDPOINTS.tvM3u].join(" ");
+const liveHtml = [ENDPOINTS.officeHls, ENDPOINTS.wallsHls, ENDPOINTS.floorHls, '<button id="ch-floor">the floor</button>', ENDPOINTS.tvM3u].join(" ");
 const tvText = `#EXTM3U x-tvg-url="${ENDPOINTS.guideXml}"\n${ENDPOINTS.officeHls}\n${ENDPOINTS.wallsHls}`;
 function makeGuide(nowMs) {
   const start = nowMs - 60_000;
@@ -336,6 +336,12 @@ test("evaluateBranchParity, evaluateFloorNumbers, and evaluateLiveSurface", () =
   const input = { nowMs, liveStatus: 200, liveHtml, tvStatus: 200, tvText, guideStatus: 200, guideXml: makeGuide(nowMs) };
   const surface = evaluateLiveSurface(input);
   assert.deepEqual(surface.map((c) => c.status), ["ok", "ok", "ok"]);
+  for (const ref of [ENDPOINTS.floorHls, 'id="ch-floor"']) {
+    const [watch, list] = evaluateLiveSurface({ ...input, liveHtml: liveHtml.replace(ref, "") });
+    assert.equal(watch.status, "warn");
+    assert.equal(watch.details.hasFloor, false);
+    assert.equal(list.status, "ok");
+  }
   const shortGuide = input.guideXml.replace("20261229084622", "20261229040600");
   assert.match(evaluateLiveSurface({ ...input, guideXml: shortGuide })[2].summary, /incomplete 24h coverage for office/);
   assert.equal(evaluateLiveSurface({ ...input, nowMs: nowMs + 600_000 })[2].status, "ok");
@@ -436,6 +442,16 @@ test("relay state survives midnight, never carries a heartbeat into a new run, a
   assert.equal(inspect(heartbeat, dial, heartbeat).details.state, "reconnecting");
   assert.equal(inspect(heartbeat, dial, pickedUp).details.heartbeat, null);
   assert.equal(inspect(heartbeat, dial, pickedUp, heartbeat).details.redials, 1);
+  assert.equal(inspect(heartbeat, dial, pickedUp, heartbeat).details.attempts, null);
+  const tries = ["00:00:02 reconnect attempt 1", "00:00:04 reconnect attempt 2"];
+  const refused = inspect(heartbeat, dial, ...tries, stop);
+  assert.equal(refused.details.attempts, 2);
+  assert.equal(refused.details.redials, 0);
+  const recovered = inspect(heartbeat, dial, ...tries, pickedUp.replace("dialed 1", "dialed 2"), heartbeat);
+  assert.equal(recovered.details.redials, 1);
+  assert.match(recovered.summary, /attempts=2/);
+  assert.equal(inspect(...tries, stop, "00:00:10 on air").details.attempts, null);
+  assert.equal(inspect(heartbeat, "00:00:09 ffmpeg: reconnect attempt 1").details.attempts, null);
   const restarted = inspect(heartbeat, stop, "00:00:10 on air");
   assert.equal(restarted.status, "warn");
   assert.equal(restarted.details.heartbeat, null);
