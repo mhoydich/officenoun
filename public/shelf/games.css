@@ -34,6 +34,8 @@
 .filter-tab:hover,.filter-tab[aria-pressed=true]{color:var(--rust)}
 .filter-tab[aria-pressed=true]{border-color:var(--rust)}
 .stamp-total{font:700 13px var(--mono);color:var(--teal)}
+.rack-extras{display:flex;flex-wrap:wrap;align-items:center;gap:0 20px}
+.deck-link{display:inline-flex;align-items:center;min-height:44px;font-size:14px;font-weight:700;color:var(--rust)}
 .print-rack{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:25px 20px}
 .print-game{--tint:#ffda89;display:flex;position:relative;min-width:0;flex-direction:column;text-decoration:none;background:var(--white);border-radius:4px;border:1px solid #bdb5a4;padding:10px;box-shadow:0 2px 0 #d6cebc,0 5px 9px #482a1020}
 .tone-0{--tint:#ffc0ac}.tone-2{--tint:#98d8bd}.tone-3{--tint:#bdd6ff}
@@ -274,6 +276,8 @@
   .game-filter{width:100%;justify-content:space-between;gap:0 6px}
   .filter-tab{font-size:13px;min-height:42px}
   .stamp-total{order:-1;font-size:12px}
+  .rack-extras{width:100%;order:-1;justify-content:space-between;gap:0 8px}
+  .deck-link{font-size:13px}
   .print-rack{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 12px}
   .print-game{padding:7px}
   .game-icon{width:31px;bottom:6px;right:6px}

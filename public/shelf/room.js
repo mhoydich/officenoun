@@ -447,7 +447,9 @@ async function start() {
     };
   }
   for (const button of document.querySelectorAll("[data-close]")) button.onclick = () => button.closest("dialog").close();
-  $("lightbox").addEventListener("close", () => $("large").replaceChildren());
+  $("lightbox").addEventListener("close", event => {
+    if (!event.currentTarget.open) $("large").replaceChildren();
+  });
   document.addEventListener("visibilitychange", clock);
   window.addEventListener("hashchange", () => onAddress());
   document.querySelector(".skip").onclick = event => {
