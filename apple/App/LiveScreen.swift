@@ -251,6 +251,7 @@ struct LiveScreen: View {
                 }
                 if model.savedReminders.count > 0 {
                     Button {
+                        model.guideFilterReminders = true
                         model.section = .guide
                     } label: {
                         Label("\(model.savedReminders.count) reminder\(model.savedReminders.count == 1 ? "" : "s")", systemImage: "bell.fill")

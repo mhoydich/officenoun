@@ -36,7 +36,9 @@ struct PlayerScreen: View {
             ZStack {
                 if playback.phase == .suspended {
                     VStack(spacing: 18) {
-                        Image(systemName: "pause.circle").font(.system(size: 52)).foregroundStyle(Color.silver)
+                        Image(systemName: playback.sleptNotice != nil ? "moon.zzz.fill" : "pause.circle")
+                            .font(.system(size: 52))
+                            .foregroundStyle(playback.sleptNotice != nil ? Color.gold : Color.silver)
                         Text(playback.sleptNotice ?? "Playback paused while away.")
                             .font(.title3.bold())
                             .multilineTextAlignment(.center)
@@ -50,7 +52,7 @@ struct PlayerScreen: View {
                     failure
                 } else {
                     #if os(tvOS)
-                    TelevisionPlayer(playback: playback, model: model)
+                    TelevisionPlayer(playback: playback, model: model, onSwitchChannel: switchChannel)
                         .accessibilityIdentifier("station-player")
                     #elseif os(iOS)
                     MobileVideoPlayer(playback: playback)
@@ -89,7 +91,7 @@ struct PlayerScreen: View {
                 onPlay: { playback.play(); updateNowPlaying() },
                 onPause: { playback.pause(); updateNowPlaying() },
                 onToggle: { playback.togglePlayPause(); updateNowPlaying() },
-                onSwitchChannel: { switchChannel(to: channel.other) }
+                onSwitchChannel: { switchChannel(to: playback.channel.other) }
             )
             updateNowPlaying()
         }
@@ -539,6 +541,16 @@ private struct WindowFloatController: NSViewRepresentable {
 struct TelevisionPlayer: UIViewControllerRepresentable {
     @ObservedObject var playback: Playback
     @ObservedObject var model: StationModel
+    var onSwitchChannel: ((Channel) -> Void)?
+
+    final class Coordinator {
+        var channel: Channel
+        init(channel: Channel) { self.channel = channel }
+    }
+
+    func makeCoordinator() -> Coordinator {
+        Coordinator(channel: playback.channel)
+    }
 
     func makeUIViewController(context: Context) -> AVPlayerViewController {
         makePlayerController()
@@ -547,6 +559,11 @@ struct TelevisionPlayer: UIViewControllerRepresentable {
     func makePlayerController() -> AVPlayerViewController {
         let controller = AVPlayerViewController()
         controller.player = playback.player
+        configureTabs(on: controller)
+        return controller
+    }
+
+    private func configureTabs(on controller: AVPlayerViewController) {
         playback.updateExternalMetadata(programme: model.guide.current(playback.channel, at: model.now))
         var tabs: [UIViewController] = []
         if playback.channel == .walls {
@@ -556,20 +573,25 @@ struct TelevisionPlayer: UIViewControllerRepresentable {
             artist.view.backgroundColor = .clear
             tabs.append(artist)
         }
-        let schedule = UIHostingController(rootView: TelevisionScheduleTab(playback: playback, model: model))
+        let schedule = UIHostingController(
+            rootView: TelevisionScheduleTab(playback: playback, model: model, onSwitchChannel: onSwitchChannel)
+        )
         schedule.title = "Up Next"
-        schedule.preferredContentSize = CGSize(width: 1440, height: 240)
+        schedule.preferredContentSize = CGSize(width: 1440, height: 260)
         schedule.view.backgroundColor = .clear
         tabs.append(schedule)
         controller.customInfoViewControllers = tabs
-        return controller
     }
 
     func updateUIViewController(_ controller: AVPlayerViewController, context: Context) {
         if controller.player !== playback.player { controller.player = playback.player }
+        if context.coordinator.channel != playback.channel {
+            context.coordinator.channel = playback.channel
+            configureTabs(on: controller)
+        }
     }
 
-    static func dismantleUIViewController(_ controller: AVPlayerViewController, coordinator: ()) {
+    static func dismantleUIViewController(_ controller: AVPlayerViewController, coordinator: Coordinator) {
         controller.player = nil
         controller.customInfoViewControllers = []
     }
@@ -604,6 +626,7 @@ private struct TelevisionCredit: View {
 private struct TelevisionScheduleTab: View {
     @ObservedObject var playback: Playback
     @ObservedObject var model: StationModel
+    var onSwitchChannel: ((Channel) -> Void)?
 
     var body: some View {
         HStack(spacing: 40) {
@@ -617,11 +640,18 @@ private struct TelevisionScheduleTab: View {
                 }
             }
             Spacer()
-            Menu("Sleep: \(playback.sleepOption.label)") {
-                Button("Off") { playback.setSleepTimer(.off) }
-                Button("15 min") { playback.setSleepTimer(.minutes(15)) }
-                Button("30 min") { playback.setSleepTimer(.minutes(30)) }
-                Button("60 min") { playback.setSleepTimer(.minutes(60)) }
+            HStack(spacing: 18) {
+                if let onSwitchChannel {
+                    Button("Switch to \(playback.channel.other.shortName)") {
+                        onSwitchChannel(playback.channel.other)
+                    }
+                }
+                Menu("Sleep: \(playback.sleepOption.label)") {
+                    Button("Off") { playback.setSleepTimer(.off) }
+                    Button("15 min") { playback.setSleepTimer(.minutes(15)) }
+                    Button("30 min") { playback.setSleepTimer(.minutes(30)) }
+                    Button("60 min") { playback.setSleepTimer(.minutes(60)) }
+                }
             }
         }
         .foregroundStyle(Color.paper)

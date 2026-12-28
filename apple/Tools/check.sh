@@ -15,7 +15,7 @@ case "${1:-offline}" in
         else
             "$work/core" "$station"
         fi
-        plutil -lint Configuration/*.plist Configuration/*.entitlements Resources/PrivacyInfo.xcprivacy \
+        plutil -lint Configuration/*.plist Configuration/*.entitlements Release/*.plist Resources/PrivacyInfo.xcprivacy \
             OfficeNoun.xcodeproj/project.pbxproj
         xmllint --noout --nonet OfficeNoun.xcodeproj/xcshareddata/xcschemes/*.xcscheme
         ;;
@@ -39,5 +39,13 @@ case "${1:-offline}" in
             "$work/render" "$station" "${2:-Local/Previews}"
         fi
         ;;
-    *) echo "Usage: Tools/check.sh [offline|live|parity [repository]|render [output]]" >&2; exit 2 ;;
+    screenshots)
+        sources=()
+        for file in App/*.swift; do
+            if [[ "$file" != App/OfficeNounApp.swift ]]; then sources+=("$file"); fi
+        done
+        "${swift[@]}" -D STATION_RENDER Core/*.swift "${sources[@]}" Tests/Render.swift -o "$work/render"
+        "$work/render" "$station" "${2:-Local/AppStore-Screenshots}" --screenshots
+        ;;
+    *) echo "Usage: Tools/check.sh [offline|live|parity [repository]|render [output]|screenshots [output]]" >&2; exit 2 ;;
 esac

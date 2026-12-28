@@ -313,12 +313,7 @@ final class Playback: ObservableObject {
                 guard let self, let deadline = self.sleepDeadline else { return }
                 let left = Int(ceil(deadline.timeIntervalSinceNow))
                 if left <= 0 {
-                    self.sleepDeadline = nil
-                    self.sleepRemaining = nil
-                    self.sleepOption = .off
-                    self.pause()
-                    self.sleptNotice = "Sleep timer ended playback."
-                    self.onSleepTriggered?()
+                    self.suspendForSleep()
                     return
                 }
                 self.sleepRemaining = left
@@ -352,6 +347,13 @@ final class Playback: ObservableObject {
         creditTask = nil
         credit = .hidden
         lastAutoCreditSecond = nil
+    }
+
+    func suspendForSleep() {
+        stop(preserveSleep: false)
+        phase = .suspended
+        sleptNotice = "Sleep timer ended playback."
+        onSleepTriggered?()
     }
 
     func suspend() {

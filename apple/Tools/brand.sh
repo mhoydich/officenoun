@@ -3,6 +3,6 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 work=$(mktemp -d "${TMPDIR:-/tmp}/officenoun-art.XXXXXXXX")
 trap 'rm -rf "$work"' EXIT
-swiftc -parse-as-library -swift-version 6 -module-cache-path "${OFFICE_MODULE_CACHE:-$work/cache}" Core/Collection.swift Tools/Brand.swift -o "$work/brand"
+swiftc -parse-as-library -swift-version 6 -module-cache-path "${OFFICE_MODULE_CACHE:-$work/cache}" Core/Channel.swift Core/Collection.swift Tools/Brand.swift -o "$work/brand"
 "$work/brand" "$PWD/Resources" "$work/OfficeNoun.iconset"
 iconutil -c icns "$work/OfficeNoun.iconset" -o Resources/OfficeNoun.icns

@@ -173,24 +173,22 @@ struct RosterScreen: View {
 
                 #if !os(tvOS)
                 if !layout.television {
+                    let cardItem = NounExportItem(roster: roster, noun: noun, style: .card)
+                    let portraitItem = NounExportItem(roster: roster, noun: noun, style: .portrait)
                     Menu {
-                        if let cardData = CardExporter.cardPNG(roster: roster, noun: noun) {
-                            let card = StationPNG(data: cardData, filename: "office-noun-day-\(noun.day)-card.png")
-                            ShareLink(item: card, preview: SharePreview("Office Noun · Day \(noun.day) Card")) {
-                                Label("Share collector card (PNG)", systemImage: "rectangle.portrait.on.rectangle.portrait")
-                            }
+                        ShareLink(item: cardItem, preview: SharePreview("Office Noun · Day \(noun.day) Card")) {
+                            Label("Share collector card (PNG)", systemImage: "rectangle.portrait.on.rectangle.portrait")
                         }
-                        if let portraitData = CardExporter.portraitPNG(roster: roster, noun: noun, side: 1024) {
-                            let portrait = StationPNG(data: portraitData, filename: "office-noun-day-\(noun.day).png")
-                            ShareLink(item: portrait, preview: SharePreview("Office Noun · Day \(noun.day) Portrait")) {
-                                Label("Share portrait (PNG)", systemImage: "square")
-                            }
-                            Button {
+                        ShareLink(item: portraitItem, preview: SharePreview("Office Noun · Day \(noun.day) Portrait")) {
+                            Label("Share portrait (PNG)", systemImage: "square")
+                        }
+                        Button {
+                            if let portraitData = CardExporter.portraitPNG(roster: roster, noun: noun, side: 1024) {
                                 StationClipboard.copyPNG(portraitData)
                                 model.showToast("Copied Day \(noun.day) portrait")
-                            } label: {
-                                Label("Copy portrait image", systemImage: "doc.on.doc")
                             }
+                        } label: {
+                            Label("Copy portrait image", systemImage: "doc.on.doc")
                         }
                     } label: {
                         Image(systemName: "square.and.arrow.up")

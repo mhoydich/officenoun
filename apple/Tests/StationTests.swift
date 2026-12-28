@@ -89,9 +89,13 @@ final class StationTests: XCTestCase {
         XCTAssertEqual(playback.channel, .office)
         XCTAssertEqual(playback.credit, .hidden)
         XCTAssertTrue(playback.isMuted)
+        playback.suspendForSleep()
+        XCTAssertEqual(playback.phase, .suspended)
+        XCTAssertNotNil(playback.sleptNotice)
+        XCTAssertNil(playback.sleepRemaining)
+        XCTAssertNil(playback.player.currentItem)
         playback.stop()
         XCTAssertEqual(playback.credit, .hidden)
-        XCTAssertNil(playback.sleepRemaining)
         XCTAssertNil(playback.player.currentItem)
     }
 
@@ -111,6 +115,12 @@ final class StationTests: XCTestCase {
         XCTAssertTrue(model.completedLessons.contains(firstLesson.slug))
         model.toggleLessonComplete(firstLesson)
         XCTAssertFalse(model.completedLessons.contains(firstLesson.slug))
+        model.section = .roster
+        model.selectedDay = nil
+        model.stepActiveItem(-1)
+        XCTAssertEqual(model.day, 126)
+        model.stepActiveItem(1)
+        XCTAssertEqual(model.day, 127)
     }
 
     @MainActor func testGuideSurvivesRelaunchUntilTheLastListingEnds() async throws {
@@ -140,7 +150,9 @@ final class StationTests: XCTestCase {
         let model = StationModel(library: try library(), service: BroadcastService(cacheURL: nil))
         for channel in Channel.allCases {
             let playback = Playback(channel: channel, service: BroadcastService(cacheURL: nil))
-            let controller = TelevisionPlayer(playback: playback, model: model).makePlayerController()
+            let tvPlayer = TelevisionPlayer(playback: playback, model: model)
+            let coordinator = tvPlayer.makeCoordinator()
+            let controller = tvPlayer.makePlayerController()
             XCTAssertTrue(controller.player === playback.player)
             let titles = controller.customInfoViewControllers.compactMap(\.title)
             if channel == .walls {
@@ -150,7 +162,7 @@ final class StationTests: XCTestCase {
             } else {
                 XCTAssertEqual(titles, ["Up Next"])
             }
-            TelevisionPlayer.dismantleUIViewController(controller, coordinator: ())
+            TelevisionPlayer.dismantleUIViewController(controller, coordinator: coordinator)
             XCTAssertNil(controller.player)
             XCTAssertTrue(controller.customInfoViewControllers.isEmpty)
         }

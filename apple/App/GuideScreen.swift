@@ -91,6 +91,18 @@ struct GuideScreen: View {
                 await model.update()
             }
         }
+        .onAppear {
+            if model.guideFilterReminders {
+                filter = .reminders
+                model.guideFilterReminders = false
+            }
+        }
+        .onChange(of: model.guideFilterReminders) { _, requested in
+            if requested {
+                filter = .reminders
+                model.guideFilterReminders = false
+            }
+        }
         .onChange(of: station) { _, _ in
             expanded = nil
             selectedArtist = nil
@@ -145,19 +157,15 @@ struct GuideScreen: View {
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 8 * layout.scale) {
                     ForEach(FilterMode.allCases) { mode in
-                        #if os(tvOS)
-                        if mode == .reminders { EmptyView() }
-                        else {
-                            Button(mode.rawValue) { filter = mode }
+                        if mode == .reminders && layout.television {
+                            EmptyView()
+                        } else {
+                            let label = mode == .reminders && model.savedReminders.count > 0
+                                ? "Reminders (\(model.savedReminders.count))"
+                                : mode.rawValue
+                            Button(label) { filter = mode }
                                 .buttonStyle(ChipButton(active: filter == mode, tint: station == .office ? .gold : .surf))
                         }
-                        #else
-                        let label = mode == .reminders && model.savedReminders.count > 0
-                            ? "Reminders (\(model.savedReminders.count))"
-                            : mode.rawValue
-                        Button(label) { filter = mode }
-                            .buttonStyle(ChipButton(active: filter == mode, tint: station == .office ? .gold : .surf))
-                        #endif
                     }
                     if station == .walls && !artists.isEmpty {
                         Rectangle().fill(Color.rule).frame(width: 1, height: layout.television ? 30 : 20).padding(.horizontal, 4)
@@ -302,7 +310,20 @@ struct GuideScreen: View {
             .buttonStyle(PosterButton(radius: 12))
             .accessibilityHint(live ? "Watch live" : (open ? "Hide details" : "Show programme details"))
 
-            if open && !live {
+            if live && !show.featuredArtists.isEmpty {
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 8 * layout.scale) {
+                        ForEach(show.featuredArtists, id: \.self) { artist in
+                            Button(artist) {
+                                selectedArtist = selectedArtist == artist ? nil : artist
+                            }
+                            .buttonStyle(ChipButton(active: selectedArtist == artist, tint: .surf))
+                        }
+                    }
+                }
+                .padding(.leading, layout.accessible ? 0 : (layout.television ? 199 : 94))
+                .padding(.bottom, 14)
+            } else if open && !live {
                 VStack(alignment: .leading, spacing: 12) {
                     if !show.featuredArtists.isEmpty {
                         Text("Featured artists").font(.caption.bold()).foregroundStyle(Color.surf)

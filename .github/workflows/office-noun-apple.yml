@@ -19,7 +19,7 @@ jobs:
     name: Unsigned ${{ matrix.platform }}
     # The standard Intel image has both simulator runtimes and cross-compiles arm64 device builds.
     runs-on: macos-26-intel
-    timeout-minutes: 25
+    timeout-minutes: 35
     strategy:
       fail-fast: false
       matrix:
@@ -36,6 +36,10 @@ jobs:
         run: apple/Tools/check.sh
       - name: Compile both SDKs and run hosted tests
         run: apple/Tools/build-apple.sh ${{ matrix.platform }} --test
-      - name: Check the shared Mac target
-        if: matrix.platform == 'ios'
-        run: apple/Tools/build-apple.sh macos
+      - name: Verify App Store archive dry-run
+        run: apple/Tools/publish-apple.sh ${{ matrix.platform }}
+      - name: Check the shared Mac target and archive
+        if: matrix.platform == 'tvos'
+        run: |
+          apple/Tools/build-apple.sh macos
+          apple/Tools/publish-apple.sh macos

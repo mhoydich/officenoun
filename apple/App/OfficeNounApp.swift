@@ -76,6 +76,13 @@ private struct StationCommands: Commands {
             Button("Refresh Guide") { Task { await model.update() } }
                 .keyboardShortcut("r", modifiers: .command)
             Divider()
+            Button("Previous Day / Lesson") { model.stepActiveItem(-1) }
+                .keyboardShortcut("[", modifiers: .command)
+                .disabled(model.playing != nil || model.section == .live)
+            Button("Next Day / Lesson") { model.stepActiveItem(1) }
+                .keyboardShortcut("]", modifiers: .command)
+                .disabled(model.playing != nil || model.section == .live)
+            Divider()
             Button("Settings…") { model.showSettings = true }
                 .keyboardShortcut(",", modifiers: .command)
         }
@@ -113,21 +120,22 @@ private struct StationMenuExtra: View {
     var body: some View {
         let office = model.guide.current(.office, at: model.now)
         let walls = model.guide.current(.walls, at: model.now)
-        Text("El Segundo · Day \(model.today)")
-        Text(OfficeCalendar.pacificTimeLabel(at: model.now))
+        let todayNoun = model.library.roster.noun(on: model.today)
+        Text("El Segundo · Day \(model.today) (\(todayNoun.department))")
+        Text(OfficeCalendar.pacificTimeLabel(at: model.now) + " · " + model.skyMood.label)
         Divider()
-        Button("01 The Office" + (office.map { " — \($0.title)" } ?? "")) {
+        Button("01 The Office" + (office.map { " — \($0.title) (\($0.remainingLabel(at: model.now)))" } ?? "")) {
             openWindow(id: "station")
             NSApp.activate(ignoringOtherApps: true)
             model.tune(.office)
         }
-        Button("02 The Walls" + (walls.map { " — \($0.title)" } ?? "")) {
+        Button("02 The Walls" + (walls.map { " — \($0.title) (\($0.remainingLabel(at: model.now)))" } ?? "")) {
             openWindow(id: "station")
             NSApp.activate(ignoringOtherApps: true)
             model.tune(.walls)
         }
         Divider()
-        Button("Today’s Noun (Day \(model.today))") {
+        Button("Today’s Noun — Day \(model.today) · \(todayNoun.department)") {
             openWindow(id: "station")
             NSApp.activate(ignoringOtherApps: true)
             model.playing = nil

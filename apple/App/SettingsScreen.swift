@@ -11,7 +11,7 @@ struct SettingsScreen: View {
 
     private var versionString: String {
         let short = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0.0"
-        let build = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "2"
+        let build = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "3"
         return "\(short) (\(build))"
     }
 
@@ -106,12 +106,21 @@ struct SettingsScreen: View {
                             Label("Copy diagnostics", systemImage: "doc.on.doc")
                         }
                         .buttonStyle(ChipButton(active: false, tint: .surf))
-                        Link("officenoun.xyz", destination: URL(string: "https://officenoun.xyz/")!)
-                            .font(.subheadline.bold())
-                        #else
-                        Text("officenoun.xyz")
                         #endif
                     }
+                    #if !os(tvOS)
+                    HStack(spacing: 18) {
+                        Link("Website", destination: URL(string: "https://officenoun.xyz/")!)
+                        Link("Privacy Policy", destination: URL(string: "https://officenoun.xyz/privacy/")!)
+                        Link("Support", destination: URL(string: "https://officenoun.xyz/about/")!)
+                    }
+                    .font(.subheadline.bold())
+                    .padding(.top, 2)
+                    #else
+                    Text("officenoun.xyz  ·  officenoun.xyz/privacy")
+                        .font(.footnote)
+                        .foregroundStyle(Color.silver)
+                    #endif
                 }
             }
             .frame(maxWidth: Layout.isTV ? 1320 : 650)

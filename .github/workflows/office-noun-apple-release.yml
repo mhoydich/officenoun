@@ -1,0 +1,60 @@
+name: Publish Office Noun Apple Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      platform:
+        description: Target Apple platform
+        type: choice
+        default: all
+        options:
+          - all
+          - ios
+          - tvos
+          - macos
+      mode:
+        description: Dry-run unsigned archive or upload signed build to App Store Connect / TestFlight
+        type: choice
+        default: verify-archive
+        options:
+          - verify-archive
+          - upload-testflight
+
+permissions:
+  contents: read
+
+concurrency:
+  group: office-noun-apple-release-${{ inputs.platform }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: ${{ inputs.mode }} (${{ matrix.platform }})
+    runs-on: macos-26-intel
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        platform: [ios, tvos, macos]
+    if: inputs.platform == 'all' || inputs.platform == matrix.platform
+    steps:
+      - name: Check out the native app only
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /apple/
+          fetch-depth: 1
+      - name: Verify models, offline resources and property lists
+        run: apple/Tools/check.sh offline
+      - name: Archive unsigned dry-run
+        if: inputs.mode == 'verify-archive'
+        run: apple/Tools/publish-apple.sh ${{ matrix.platform }}
+      - name: Archive and upload to App Store Connect / TestFlight
+        if: inputs.mode == 'upload-testflight'
+        env:
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: apple/Tools/publish-apple.sh ${{ matrix.platform }} --upload

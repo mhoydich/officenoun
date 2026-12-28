@@ -31,19 +31,39 @@ enum StationClipboard {
     }
 }
 
-struct StationPNG: Transferable, Sendable {
-    let data: Data
-    let filename: String
+struct NounExportItem: Transferable, Sendable {
+    enum Style: String, Sendable { case portrait, card }
+    let roster: Roster
+    let noun: Noun
+    let style: Style
+
+    var filename: String {
+        style == .card ? "office-noun-day-\(noun.day)-card.png" : "office-noun-day-\(noun.day).png"
+    }
 
     static var transferRepresentation: some TransferRepresentation {
         DataRepresentation(exportedContentType: .png) { item in
-            item.data
+            let data = await MainActor.run { () -> Data? in
+                switch item.style {
+                case .portrait: CardExporter.portraitPNG(roster: item.roster, noun: item.noun, side: 1024)
+                case .card: CardExporter.cardPNG(roster: item.roster, noun: item.noun)
+                }
+            }
+            guard let data else { throw StationError.badCollection }
+            return data
         }
         .suggestedFileName { $0.filename }
     }
 }
 
-/// Renders crisp nearest-neighbor PNG portraits and framed collector cards for sharing.
+@MainActor
+private let exportCache: NSCache<NSString, NSData> = {
+    let cache = NSCache<NSString, NSData>()
+    cache.countLimit = 16
+    return cache
+}()
+
+/// Renders crisp nearest-neighbor PNG portraits and framed collector cards lazily on demand.
 enum CardExporter {
     static let fillPalette: [UInt32] = [0xffc446, 0x81ddc7, 0xff704e, 0xb8b8ef, 0x82baf2]
 
@@ -58,11 +78,16 @@ enum CardExporter {
     }
 
     @MainActor static func portraitPNG(roster: Roster, noun: Noun, side: Int = 1024) -> Data? {
-        guard let cg = roster.portrait(noun, side: side) else { return nil }
-        return encodePNG(cg)
+        let key = "portrait-\(noun.day)-\(side)" as NSString
+        if let cached = exportCache.object(forKey: key) { return cached as Data }
+        guard let cg = roster.portrait(noun, side: side), let data = encodePNG(cg) else { return nil }
+        exportCache.setObject(data as NSData, forKey: key)
+        return data
     }
 
     @MainActor static func cardPNG(roster: Roster, noun: Noun) -> Data? {
+        let key = "card-\(noun.day)" as NSString
+        if let cached = exportCache.object(forKey: key) { return cached as Data }
         guard let portrait = roster.portrait(noun, side: 960) else { return nil }
         let width = 1080
         let height = 1350
@@ -76,8 +101,9 @@ enum CardExporter {
         .frame(width: CGFloat(width), height: CGFloat(height))
         let renderer = ImageRenderer(content: view)
         renderer.scale = 1
-        guard let rendered = renderer.cgImage else { return nil }
-        return encodePNG(rendered)
+        guard let rendered = renderer.cgImage, let data = encodePNG(rendered) else { return nil }
+        exportCache.setObject(data as NSData, forKey: key)
+        return data
     }
 
     @MainActor static func lessonShareText(_ lesson: Lesson, index: Int, count: Int) -> String {

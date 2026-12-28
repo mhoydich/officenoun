@@ -36,6 +36,7 @@ final class StationModel: ObservableObject {
     @Published var selectedLesson: Int?
     @Published var showSettings = false
     @Published var rosterSavedOnly = false
+    @Published var guideFilterReminders = false
     @Published var activeCommand: PlayerCommand?
     @Published var toastMessage: String?
     @Published var reminderPermission: ReminderPermission = .notDetermined
@@ -88,7 +89,24 @@ final class StationModel: ObservableObject {
 
     func schedule(for station: Channel) {
         selectedStation = station
+        guideFilterReminders = false
         section = .guide
+    }
+
+    func stepActiveItem(_ delta: Int) {
+        switch section {
+        case .roster:
+            let next = max(1, min(today, day + delta))
+            selectedDay = next == today ? nil : next
+        case .school:
+            let count = max(1, library.lessons.count)
+            let base = selectedLesson ?? LessonClock(date: now, count: count).index
+            selectedLesson = (base + delta + count) % count
+        case .guide:
+            selectedStation = selectedStation.other
+        case .live:
+            break
+        }
     }
 
     func toggleSavedNoun(_ day: Int) {
@@ -200,7 +218,7 @@ final class StationModel: ObservableObject {
 
     func diagnosticSummary() -> String {
         let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0.0"
-        let build = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "2"
+        let build = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "3"
         return [
             "Office Noun \(version) (\(build))",
             "Day: \(today) (El Segundo: \(OfficeCalendar.pacificTimeLabel(at: now)))",

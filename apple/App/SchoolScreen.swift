@@ -30,6 +30,7 @@ struct SchoolScreen: View {
     @State private var search = ""
     @State private var filter: StatusFilter = .all
     @State private var zoomedLesson: Lesson?
+    @State private var liveClockIndex = 0
 
     private var lessons: [Lesson] { model.library.lessons }
     private var count: Int { lessons.count }
@@ -58,6 +59,12 @@ struct SchoolScreen: View {
                         flow {
                             card(current)
                             details(current, index: index, clock: clock)
+                        }
+                        .onChange(of: clock.index) { _, updated in
+                            if liveClockIndex != updated { liveClockIndex = updated }
+                        }
+                        .onAppear {
+                            if liveClockIndex != clock.index { liveClockIndex = clock.index }
                         }
                     }
                     .id("projector")
@@ -259,7 +266,8 @@ struct SchoolScreen: View {
                             LessonImage(library: model.library, lesson: lesson)
                                 .clipShape(RoundedRectangle(cornerRadius: 8))
                                 .overlay {
-                                    if model.selectedLesson == index {
+                                    let active = (model.selectedLesson ?? liveClockIndex) == index
+                                    if active {
                                         RoundedRectangle(cornerRadius: 8).strokeBorder(Color.gold, lineWidth: 3)
                                     }
                                 }
