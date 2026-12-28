@@ -396,17 +396,23 @@
   async function tryFedCM(issuerOrigin, sessionEndpoint) {
     if (!root.IdentityCredential || !root.navigator || !root.navigator.credentials) return null;
     try {
-      var metaRes = await root.fetch(issuerOrigin + "/.well-known/town.json", { credentials: "omit", redirect: "error", headers: { accept: "application/json" } });
-      if (!metaRes.ok) return null;
-      var meta = await metaRes.json();
-      var configURL = meta && meta.issuer && meta.issuer.fedcm_config;
-      if (typeof configURL !== "string" || !configURL.startsWith(issuerOrigin + "/")) return null;
+      var endpoint = localEndpoint(sessionEndpoint, "/auth/session");
+      var start = await root.fetch(endpoint, {
+        method: "POST", credentials: "same-origin", redirect: "error",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ action: "fedcm_begin", issuer: issuerOrigin }),
+      });
+      if (!start.ok) return null;
+      var tx = await start.json();
+      if (!tx || !tx.ok || typeof tx.nonce !== "string" || !/^[\w-]{32}$/.test(tx.nonce)) return null;
+      var config = new URL(tx.configURL);
+      if (config.origin !== issuerOrigin || config.username || config.password || config.hash) return null;
       var clientId = root.location.origin + "/.well-known/town.json";
       var cred = await root.navigator.credentials.get({
-        identity: { providers: [{ configURL: configURL, clientId: clientId }] },
+        identity: { providers: [{ configURL: config.href, clientId: clientId, params: { nonce: tx.nonce } }] },
       });
       if (!cred || !cred.token) return null;
-      var res = await root.fetch(localEndpoint(sessionEndpoint, "/auth/session"), {
+      var res = await root.fetch(endpoint, {
         method: "POST",
         credentials: "same-origin", redirect: "error",
         headers: { "content-type": "application/json" },
@@ -419,7 +425,10 @@
         emit();
         return snapshot();
       }
-    } catch (e) { /* fall back to PKCE redirect */ }
+    } catch (e) {
+      // Closing the browser prompt must not open a second sign-in page.
+      if (e?.name === "NotAllowedError" || e?.name === "AbortError") return snapshot();
+    }
     return null;
   }
 

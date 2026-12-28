@@ -78,6 +78,15 @@ input[aria-invalid="true"] { border-color: #ff5f3f; }
 .told:empty { display: none; }
 .nudge { border-color: #ffb81f; }
 .nudge button { width: 100%; }
+.bio { border-top: 2px solid #33488f; overflow-wrap: anywhere; }
+.bio summary { color: #ffb81f; font-weight: 700; cursor: pointer; padding: 12px 0; }
+.bio .stack { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.bio input { min-width: 0; font-size: 20px; }
+.bio-link { background: #0b1533; padding: 10px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: center; border-radius: 6px; }
+.bio-link code { user-select: all; font-size: 15px; line-height: 1.5; }
+.bio-link button { min-height: 46px; }
+.bio .told { margin-top: 8px; }
+@media (max-width: 480px) { .bio-link { grid-template-columns: minmax(0, 1fr); } }
 .backup { border-top: 2px solid #33488f; }
 .backup summary { padding: 12px 0; color: #ffb81f; cursor: pointer; font-weight: 700; }
 .backup p, .backup form { margin-bottom: 10px; }
