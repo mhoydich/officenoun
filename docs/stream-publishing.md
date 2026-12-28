@@ -7,6 +7,7 @@ Checked December 28, 2026. Use [the stream runbook](live-247.md) for diagnosis, 
 | What people want | Where to send them | What to say |
 | --- | --- | --- |
 | Office Noun TV | [The Office](https://officenoun.xyz/live/) | The current show and the next day’s programme. Check the guide before naming an airtime. |
+| The story with the lantern | [One lantern. Five doors.](https://officenoun.xyz/live/five-doors/) | Two minutes on demand, with English and Traditional Chinese captions. Use “Copy scene link” for a particular visit. |
 | The two films with market figures | [The Floor](https://officenoun.xyz/live/floor/) | Two recorded six-minute films alternate. Figures update during playback and can lag. |
 | The gallery | [The Walls](https://officenoun.xyz/live/#walls) | Keep names and links with the art. Get artist permission before rebroadcasting elsewhere. Keep this feed out of coin promotions. |
 | The show on pump.fun | **Check pump.fun** in the Floor player | A person should confirm motion and sound there before announcing a live broadcast. |
@@ -47,6 +48,14 @@ Across 120 source pieces, stereo AAC averaged 129.1 and 129.3 kbps excluding tra
 ## Publish a site update
 
 Check the exact PR preview first. After merge, verify [the public watch URL](https://officenoun.xyz/live/floor/), the player script, stylesheet and card together. Check the Floor link on a narrow screen and switch back to Office. The Pages workflow can cancel an older build after another merge. If that happens, verify the replacement commit contains the change and the canonical site serves it before sending an invitation. Use the [station promotion procedure](live-247.md#promoting-live-next-to-live) separately for the on-air branches.
+
+### Make a live scene available after airtime
+
+Give the recording a [dedicated watch page](https://developers.google.com/search/docs/appearance/video) with a poster, duration and a transcript. Keep the film playable without JavaScript. Use the same scene boundaries for the links, captions and [VideoObject chapters](https://developers.google.com/search/docs/appearance/structured-data/video). Mark recordings clearly and keep the risk and ownership lines with coin footage.
+
+For Five Doors, use the first 20 six-second pieces of reel 125. They end before the price panel. The 18-second Wire edit is a separate portrait cut. Both files have their MP4 index at the front. On Cloudflare, two file-specific [Pages Functions](https://developers.cloudflare.com/pages/functions/api-reference/) serve [byte ranges](https://developers.cloudflare.com/workers/static-assets/billing-and-limitations/#range-requests) so a player can jump to the requested door. The main GitHub Pages site handles ranges itself.
+
+Check both hosts. Open [the fourth watch](https://officenoun.xyz/live/five-doors/?t=60), press play and look for the goat at 1:00. Seek back to the first door, switch captions and try a copied scene link. A request for bytes 0–1 of the MP4 should return HTTP 206, two bytes and a matching Content-Range. Check the full clip with sound too.
 
 ## Find a time people return
 
