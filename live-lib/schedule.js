@@ -1,6 +1,7 @@
 /* the programme: which reel is on, by Pacific time. Edit freely; this is only data.
 
      { at: "06:00", reel: 7 }                      every day from 6 am, until the next line's time
+     { at: "06:00", reel: 7, from: "2026-12-31" }  every day starting on that date, unless a dated show takes over
      { at: "18:00", reel: 8, on: "2026-12-24" }    that date only: from 6 pm it takes over for the rest of the day
                                                    (add more lines with the same date to change again that day)
 
@@ -215,4 +216,6 @@ export default [
   ...turns("01:36", 224, [124, 125], "2026-12-27"), /* and the street with five doors, every other trip */
   /* monday to wednesday: everything we've made by day, the art hour by night. the coin and other people's pictures never share an hour */
   ...["2026-12-28", "2026-12-29", "2026-12-30"].flatMap((on) => [...turns("06:00", 140, [124, 125], on), { at: "20:00", reel: 9, on }]),
+  /* keep those hours when no special is booked. a dated line can still take over for the day */
+  ...[...turns("06:00", 140, [124, 125]), { at: "20:00", reel: 9 }].map((slot) => ({ ...slot, from: "2026-12-31" })),
 ];
