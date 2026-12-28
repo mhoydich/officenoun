@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import * as B from "../public/open/copied/badge.js";
 import { HIDE, ROOM, seats } from "../public/open/copied/seats.js";
+import { checkBio } from "../public/open/github-check.js";
 import { validLogin, matches } from "../public/open/github.js";
 import { linkTo } from "../public/open/rules.js";
 import { onRequestGet as check } from "../functions/open/post.js";
@@ -24,6 +25,32 @@ test("profile input accepts only a single GitHub handle or profile, and response
     assert.equal(matches(answer, profile.who), false);
   }
   assert.equal(B.page(profile), "https://github.com/paper-clip");
+});
+
+test("a browser bio check sends only the username to GitHub with no cookies, referrer or redirects", async () => {
+  const a = await B.make(), url = linkTo("", await B.pass(a.address, "github", profile.who));
+  const calls = [];
+  const query = (body, status = 200, headers = {}) => checkBio(profile.who, a.address, async (path, init) => {
+    calls.push([path, init]);
+    return Response.json(body, { status, headers });
+  });
+  assert.deepEqual(await query({ ...owner, bio: url }), { ok: true, ...profile });
+  const [path, init] = calls[0];
+  assert.equal(path, "https://api.github.com/users/paper-clip");
+  assert.equal(init.credentials, "omit");
+  assert.equal(init.referrerPolicy, "no-referrer");
+  assert.equal(init.cache, "no-store");
+  assert.equal(init.redirect, "manual");
+  assert.deepEqual(init.headers, { accept: "application/json" });
+  assert.equal(init.body, undefined);
+  assert.equal((await query({}, 429)).why, "limited");
+  assert.equal((await query({}, 403, { "x-ratelimit-remaining": "0" })).why, "limited");
+  assert.equal((await query({ ...owner, bio: url }, 302, { location: "https://example.org" })).ok, false);
+  for (const name of ["owner/page", "https://example.net", "@somebody", ""]) {
+    const result = await checkBio(name, a.address, () => calls.push("unexpected"));
+    assert.equal(result.ok, false);
+  }
+  assert.equal(calls.length, 4);
 });
 
 test("the checker binds the exact bio link to this account and badge without following redirects", async t => {

@@ -1,5 +1,5 @@
-/* A public GitHub bio can link to one office badge. Checking is private to
-   the visitor and the checker. Only "show on this visit" signs a board note. */
+/* A visitor chooses when to contact GitHub and when to publish a board note. */
+import { checkBio } from "./github-check.js";
 import { githubName, pass } from "./copied/badge.js";
 import { linkTo, rude } from "./rules.js";
 
@@ -9,6 +9,54 @@ export const validLogin = value => {
 };
 export const matches = (answer, name) => answer?.ok === true && answer.on === "github" &&
   answer.id === "bio" && answer.who === name && !!name && validLogin(name) === name;
+
+/* A signed note is a claim. Check it before showing a link, and never send
+   someone to GitHub just because they opened the board. */
+export function profileLinks(redraw) {
+  const checked = new Map();
+  const key = (name, badge) => badge + "/" + name;
+  async function check(name, badge) {
+    const answer = await checkBio(name, badge);
+    if (matches(answer, name)) {
+      const id = key(name, badge), until = Date.now() + 60_000;
+      checked.set(id, until);
+      setTimeout(() => {
+        if (checked.get(id) !== until) return;
+        checked.delete(id);
+        redraw();
+      }, 60_000);
+    }
+    return answer;
+  }
+  function line(person, claim, entry) {
+    if (checked.get(key(claim.who, person.badge)) > Date.now()) return entry(person, claim);
+    const li = document.createElement("li"), button = document.createElement("button");
+    button.className = "link";
+    button.type = "button";
+    button.textContent = "check " + person.name + "’s profile with GitHub";
+    const message = document.createElement("span");
+    message.setAttribute("role", "status");
+    button.onclick = async () => {
+      if (button.hasAttribute("aria-disabled")) return;
+      button.setAttribute("aria-disabled", "true");
+      message.textContent = "checking the public bio…";
+      const answer = await check(claim.who, person.badge);
+      if (!li.isConnected) return;
+      if (matches(answer, claim.who)) {
+        const next = entry(person, claim), focused = document.activeElement === button;
+        li.replaceWith(next);
+        if (focused) next.querySelector("a").focus();
+      } else {
+        button.removeAttribute("aria-disabled");
+        message.textContent = answer.why === "no badge" || answer.why === "gone"
+          ? "couldn’t match this profile to the badge." : "couldn’t check GitHub just now. try again later.";
+      }
+    };
+    li.append(button, message);
+    return li;
+  }
+  return { check, line };
+}
 
 export function setupProfile({ check, publish }) {
   const $ = id => document.getElementById(id);

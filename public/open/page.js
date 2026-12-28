@@ -229,13 +229,15 @@ $("before").addEventListener("click", async () => {
 });
 
 /* The GitHub link is a choice for this tab's visit. Never attach it to the saved badge. */
-let showProfile = null;
+let showProfile = null, githubLinks = null;
 function profileVisit() {
   return (at === "in" || at === "finished") && self?.keys?.privateKey && me?.badge === self.address ? me : null;
 }
-if ($("github") && B.githubName) import("./github.js").then(({ setupProfile }) => {
+if ($("github") && B.githubName) import("./github.js").then(({ setupProfile, profileLinks }) => {
+  const redraw = () => { drawn = ""; look(); };
+  githubLinks = profileLinks(redraw);
   showProfile = setupProfile({
-    check: (who, badge) => looked({ on: "github", who, id: "bio" }, badge, true),
+    check: githubLinks.check,
     publish(visit, name) {
       if (!visit || visit !== profileVisit()) return;
       visit.github = name;
@@ -245,26 +247,19 @@ if ($("github") && B.githubName) import("./github.js").then(({ setupProfile }) =
     },
   });
   showProfile(profileVisit());
+  redraw();
 }).catch(() => { /* an optional link must never block a desk */ });
 
-/* Share in-flight checks between renders. A GitHub bio may change during a visit. */
+/* Only X and Bluesky posts use the shared public checker. */
 const answers = new Map();
-async function looked({ on, who, id }, badge, fresh = false) {
-  const q = new URLSearchParams({ on, who, id, badge }).toString(), gh = on === "github";
-  let entry = answers.get(q);
-  if (fresh || !entry || entry.until <= Date.now()) {
-    const result = ask(`${Q.check(location.hostname)}?${q}`, gh ? { cache: "no-store" } : {}, true)
-      .catch(() => ({ ok: false, why: "busy" }));
-    entry = { result, until: gh ? Date.now() + 60_000 : Infinity };
+async function looked({ on, who, id }, badge) {
+  const q = new URLSearchParams({ on, who, id, badge }).toString();
+  if (!answers.has(q)) {
     if (answers.size >= 256) answers.delete(answers.keys().next().value);
-    answers.set(q, entry);
+    answers.set(q, ask(`${Q.check(location.hostname)}?${q}`, {}, true).catch(() => ({ ok: false, why: "busy" })));
   }
-  const j = await entry.result;
-  if (gh && (!j?.ok || j.on !== on || j.who !== who || j.id !== id)) {
-    if (answers.get(q) === entry) answers.delete(q);
-    return { ok: false, why: j?.why || "busy" };
-  }
-  if (!j?.ok && answers.get(q) === entry) answers.delete(q);
+  const j = await answers.get(q);
+  if (!j?.ok) answers.delete(q);
   return j ?? { ok: false, why: "busy" };
 }
 
@@ -423,9 +418,8 @@ function look() {
   $("from").hidden = !sent || !!me;
   if (sent) put("from", `${sent.name}'s at desk ${sent.seat}, and there's room.`);
   /* the page with your desk on it, or the first one */
-  const bios = list.some(p => p.on?.some(c => c.on === "github"));
   const page = Math.floor(((my?.seat ?? 1) - 1) / 8), line = Q.boardLine(list);
-  const now = JSON.stringify([page, list, bios && Math.floor(t / 60_000)]);
+  const now = JSON.stringify([page, list]);
   if (now === drawn) return;
   drawn = now;
   Scene.board($("board"), list, page);
@@ -445,7 +439,10 @@ function look() {
     li.append(`find ${p.name} on ${c.on}: `, Object.assign(document.createElement("a"), { href: B.page(c), textContent: c.who, target: "_blank", rel: "nofollow ugc noopener noreferrer" }));
     return li;
   };
-  Promise.all(list.flatMap((p) => (p.on ?? []).filter((c) => !Q.rude(c.who)).map(async (c) => ((await looked(c, p.badge)).ok ? entry(p, c) : null)))).then((all) => {
+  Promise.all(list.flatMap((p) => (p.on ?? []).filter((c) => !Q.rude(c.who)).map(async (c) => {
+    if (c.on === "github") return githubLinks?.line(p, c, entry);
+    return (await looked(c, p.badge)).ok ? entry(p, c) : null;
+  }))).then((all) => {
     if (now !== drawn) return;
     $("folk").replaceChildren(...all.filter(Boolean));
     $("folk").hidden = !$("folk").children.length;

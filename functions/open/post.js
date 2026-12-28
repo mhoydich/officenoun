@@ -2,6 +2,7 @@
    Did that public post or profile contain the link for this badge? A match is a directory entry only.
    Results are cacheable for a short time. The checker never signs anyone in. CC0 */
 import { githubName, keyOf, pass } from "../../public/open/copied/badge.js";
+import { checkBio } from "../../public/open/github-check.js";
 import { readJson, readLimited } from "../_lib/read-limited.js";
 
 const HEAD = { "access-control-allow-origin": "*", "content-type": "application/json; charset=utf-8", "x-robots-tag": "noindex" };
@@ -53,21 +54,22 @@ async function bluesky({ who, id, badge }) {
 /* Public profiles and gists are directory links only. A matching string alone
    does not establish who owns a gist, and a redirect can change the author. */
 async function github({ who, id, badge }) {
-  const bio = !id || id === "bio";
-  const url = bio ? "https://api.github.com/users/" + who : "https://api.github.com/gists/" + id;
-  const r = await get(url);
+  if (!id || id === "bio") {
+    const result = await checkBio(who, badge, url => get(url));
+    return say(result, result.ok ? 60 : 20);
+  }
+  const r = await get("https://api.github.com/gists/" + id);
   if (r.status === 404 || r.status === 410) return no("gone");
   if (!r.ok) return no("busy");
-  const data = await readJson(r, bio ? 32 * 1024 : 128 * 1024);
-  const owner = bio ? data : data?.owner;
+  const data = await readJson(r, 128 * 1024), owner = data?.owner;
   if (owner?.type !== "User" || typeof owner.login !== "string" || owner.login.toLowerCase() !== who)
     return no("no badge");
   const letters = await pass(badge, "github", who);
   const proof = "https://officenoun.xyz/open/?me=" + letters;
   const matches = value => typeof value === "string" && value.split(/\s+/).includes(proof);
-  const verified = bio ? matches(data.bio) : data.public === true && data.id === id &&
+  const verified = data.public === true && data.id === id &&
     Object.values(data.files ?? {}).some(file => !file?.truncated && matches(file?.content));
-  return verified ? say({ ok: true, on: "github", who, id: bio ? "bio" : id }, 60) : no("no badge", { who });
+  return verified ? say({ ok: true, on: "github", who, id }, 60) : no("no badge", { who });
 }
 
 /* personal site: checks https://<domain>/.well-known/officenoun.txt. blocks IP literals and local domains. */
