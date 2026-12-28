@@ -3,12 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<base href="/live/">
+<!-- watch card -->
 <title>On the air · Office Noun</title>
 <meta name="description" content="Watch the office channel, see the pictures on our walls with the people who made them, or tune in to the trading floor.">
 <meta property="og:title" content="office noun, on the air">
 <meta property="og:description" content="two small television channels and a window onto the trading floor. sound on.">
 <meta property="og:image" content="https://officenoun.xyz/live/card.jpg">
 <meta property="og:image:alt" content="An office tower with hundreds of its windows lit, in front of an orange sunburst">
+<!-- watch card -->
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="live.css">
 </head>
@@ -29,8 +32,10 @@
     <button type="button" id="sound">turn the sound on</button>
     <div class="show"><h1 id="on">On the air</h1><p id="next">around the clock. sound on.</p></div>
     <div id="floor-note" hidden>
+      <p>Two six-minute films take turns. We add <a href="/market/floor/">prices and trades</a> as they play. The numbers can run late.</p>
       <p id="floor-source">This is the feed we use for pump.fun. It plays here even when we're off the air there.</p>
-      <p>We made OFFICENOUN and hold some. <a href="/market/floor/">The numbers</a> can run late. <a href="/desk/">Facts and risk</a>.</p>
+      <p>We made OFFICENOUN, hold some and receive creator fees. You can lose everything you put in. <a href="/desk/">Facts and risk</a>.</p>
+      <p class="watch-link"><a href="/live/floor/">officenoun.xyz/live/floor/</a><button id="copy-watch" type="button">copy watch link</button></p>
     </div>
   </section>
   <section class="screens" id="also">
@@ -70,12 +75,12 @@
     <p class="addr"><code>https://live.officenoun.pages.dev/live/office.m3u8</code><button type="button" id="copy1">copy address</button></p>
     <p class="addr"><code>https://walls-tv.officenoun.pages.dev/walls.m3u8</code><button type="button" id="copy2">copy address</button></p>
     <h2>The floor</h2>
-    <p><a href="#floor" id="watch-floor">Watch the trading floor</a> on its own. It has a separate feed, outside the two-channel TV list.</p>
+    <p><a href="/live/floor/" id="watch-floor">Watch the trading floor</a> on its own. It has a separate feed, outside the two-channel TV list.</p>
     <p class="addr"><code>https://live.officenoun.pages.dev/live/floor.m3u8</code><button type="button" id="copy-floor">copy address</button></p>
     <h2>The small print</h2>
     <p>It's a finished show on a loop, played on a clock, not a camera. We redraw it when the building changes. The names we read out belong to people who wrote to <a href="https://x.com/officenoun">@officenoun</a>, and that's all it means. If you'd rather not be in it, tell us there and we'll take you out. The frogs in the yoga commercial are fan art of real Froggos, and those drawings belong to their artist.</p>
     <p>The pictures on the walls, and the new ones under the cloth, belong to the artists who made them, and they've nothing to do with any coin. The drum counts hits from people and from robots. The weather's from a model, not from us.</p>
-    <p>OFFICENOUN is a memecoin this office made. It entitles you to nothing, and you could lose all of what you put in. The office holds some, and on some days trades it on a timer. <a href="/desk/">Facts and risk</a>.</p>
+    <p>OFFICENOUN is a memecoin this office made. It entitles you to nothing, and you could lose all of what you put in. The office holds some, receives creator fees and on some days trades it on a timer. <a href="/desk/">Facts and risk</a>.</p>
   </section>
 </main>
 <footer>cc0. official Nouns art, not affiliated with Nouns DAO. player: hls.js, <a href="hls-LICENSE.txt">Apache 2.0</a>.</footer>

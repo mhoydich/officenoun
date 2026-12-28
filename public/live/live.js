@@ -6,11 +6,13 @@
   var CH = { office: AIR, walls: WALLS + "walls.m3u8", floor: HOME + "floor.m3u8" };
   var labels = { office: "The office channel", walls: "The walls", floor: "The trading floor" };
   var descriptions = { office: "around the clock. sound on.", walls: "everything we've collected, one at a time.", floor: "the office's own feed. prices and trades can be delayed." };
-  var ch = selected() || "office", saw = 0, piece = "", session = 0, offline = false;
+  var ch = selected() || landing(), saw = 0, piece = "", session = 0, offline = false;
   var pacific = new Intl.DateTimeFormat("en-US", { timeZone: "America/Los_Angeles", hour: "numeric", minute: "2-digit", second: "2-digit" });
+  function landing() { return /^\/live\/floor(?:\/(?:index\.html)?)?$/.test(location.pathname) ? "floor" : "office"; }
   function selected() {
     var hash = location.hash;
-    if (hash === "" || hash === "#office") return "office";
+    if (hash === "") return landing();
+    if (hash === "#office") return "office";
     if (hash === "#walls" || hash === "#floor") return hash.slice(1);
   }
   function mark(s) { return Math.floor(s / 60) + ":" + String(Math.floor(s % 60)).padStart(2, "0"); }
@@ -68,6 +70,8 @@
   function load() {
     session++;
     identify();
+    document.title = (ch === "floor" ? "The trading floor" : "On the air") + " · Office Noun";
+    tv.poster = ch === "floor" ? "/live/floor-poster.png" : "/live/poster.jpg";
     tv.setAttribute("aria-label", labels[ch]);
     $("office-guide").hidden = ch !== "office";
     $("floor-note").hidden = ch !== "floor";
@@ -83,7 +87,7 @@
     if (!name || name === ch) return;
     ch = name;
     load();
-    try { history.replaceState(null, "", location.pathname + location.search + (ch === "office" ? "" : "#" + ch)); } catch (e) { /* the address stays as it was */ }
+    try { history.replaceState(null, "", (ch === "floor" ? "/live/floor/" : "/live/") + location.search + (ch === "walls" ? "#walls" : "")); } catch (e) { /* the address stays as it was */ }
   }
   function tick() {
     if (document.hidden) return;
@@ -125,9 +129,17 @@
     hls.attachMedia(tv);
   }
   $("sound").addEventListener("click", function () { if (tv.paused) go(); tv.muted = !tv.muted; soundLabel(); });
-  function copies(id, what) { $(id).addEventListener("click", function () { var b = this, say = function (t) { b.textContent = t; setTimeout(function () { b.textContent = "copy address"; }, 1800); }; if (!navigator.clipboard) return say("select and copy it"); navigator.clipboard.writeText(what).then(function () { say("copied"); }, function () { say("select and copy it"); }); }); }
+  function copies(id, what) {
+    var b = $(id), label = b.textContent;
+    function say(t) { b.textContent = t; setTimeout(function () { b.textContent = label; }, 1800); }
+    b.addEventListener("click", function () {
+      if (!navigator.clipboard) return say("select and copy it");
+      navigator.clipboard.writeText(what).then(function () { say("copied"); }, function () { say("select and copy it"); });
+    });
+  }
   copies("copy", "https://officenoun.xyz/tv.m3u"); copies("copy1", AIR); copies("copy2", CH.walls);
   copies("copy-floor", CH.floor);
+  copies("copy-watch", "https://officenoun.xyz/live/floor/");
   Object.keys(CH).forEach(function (k) { $("ch-" + k).addEventListener("click", function () { tune(k); }); });
   window.addEventListener("hashchange", function () { tune(selected()); });
   $("watch-floor").addEventListener("click", function (e) {

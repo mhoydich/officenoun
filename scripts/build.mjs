@@ -6,6 +6,7 @@ import { renderCharterPage, renderDeskPage, renderHomeDeskCallout } from "./desk
 import { buildHorsePages } from "./horse-pages.mjs";
 import { buildStore } from "./store.mjs";
 import { buildDiscovery } from "./discovery.mjs";
+import { buildFloorWatch } from "./streams/watch.mjs";
 import { buildReceipts } from "./receipts.mjs";
 import { buildWire } from "./wire.mjs";
 import { visit } from "./weekly-visit.mjs";
@@ -551,6 +552,7 @@ await buildLanguages(root, publicDir);
 await rm(distDir, { force: true, recursive: true });
 await mkdir(distDir, { recursive: true });
 await cp(publicDir, distDir, { recursive: true });
+await buildFloorWatch(distDir);
 await buildStore(distDir);
 // The time clock reads our own desks from data/desks.json.
 await cp(path.join(root, "data/desks.json"), path.join(distDir, "clock/desks.json"));

@@ -55,6 +55,11 @@ footer{padding:18px clamp(18px,6vw,90px);font-size:16px}
 #ch-floor:hover,#ch-floor[aria-pressed=true]{background:var(--mint);color:var(--ink);box-shadow:none}
 #floor-note{flex:1 1 100%;padding-top:16px;border-top:2px solid #364676;font-size:18px}
 #floor-note p{max-width:68ch}
+#floor-note p+p{margin-top:6px}
+#floor-note .watch-link{display:flex;align-items:center;flex-wrap:wrap;gap:4px 16px;margin-top:16px}
+.watch-link a{overflow-wrap:anywhere;color:var(--mint)}
+.watch-link button{min-height:44px;padding:0 14px;background:none;color:var(--mint);box-shadow:inset 0 0 0 2px var(--mint)}
+.watch-link button:hover{color:var(--ink);background:var(--mint)}
 #pump-page{display:flex;align-items:center;justify-content:center;min-height:48px;gap:6px;font-weight:700;color:var(--mint)}
 #pump-page:hover{color:var(--cream)}
 @media (max-height:480px){.set{width:min(100%,100vh * 16 / 9)}}
