@@ -12,12 +12,28 @@ export const dayLabel = key => toDate(key).toLocaleDateString('en-US', {
   month: 'short', day: 'numeric', timeZone: 'UTC', ...(key.slice(0, 4) !== dateKey().slice(0, 4) && {year: 'numeric'})
 });
 
+// Work in UTC so crossing a daylight saving boundary never drops or repeats a day.
+export function recentDays(today = dateKey()) {
+  const end = toDate(today).getTime();
+  return Array.from({length:7}, (_, i) => dateKey(new Date(end - (6 - i) * 86400000)));
+}
+
+function validDay(day) {
+  const d = toDate(day);
+  return Number.isFinite(d.valueOf()) && dateKey(d) === day && day <= dateKey();
+}
+
+// A saved link keeps working even after its date leaves the seven-day picker.
+export function replayDay(hash) {
+  const match = /^#day=(20\d{6})$/.exec(hash);
+  return match && validDay(match[1]) ? match[1] : null;
+}
+
 export function challenge(hash, game) {
   const match = /^#c=(20\d{6})-(\d{1,7})$/.exec(hash);
   if (!match) return null;
   const [, day, raw] = match;
-  const d = toDate(day);
-  if (!Number.isFinite(d.valueOf()) || dateKey(d) !== day || day > dateKey()) return null;
+  if (!validDay(day)) return null;
   const score = Number(raw);
   if (!daily.includes(game) || score < (game === 'pencil-putt' ? 3 : 1)) return null;
   // Even a perfect 30-ring flight has a finite score. The first ten rings build the streak.
@@ -57,6 +73,32 @@ export function write(key, value) {
     volatile.set(key, value);
     return false;
   }
+}
+
+// Older installs stored just one {day, ...} per game. On the next write, retain it
+// alongside other dates. Completed scores have a separate, longer history.
+function rounds(key) {
+  const data = read(key);
+  if (!data || typeof data !== 'object') return {};
+  return typeof data.day === 'string' ? {[data.day]:data} : data;
+}
+
+export function readRound(key, day) {
+  if (!recentDays().includes(day)) return null;
+  const item = rounds(key)[day];
+  return item?.day === day ? item : null;
+}
+
+export function saveRound(key, day, value) {
+  const active = recentDays();
+  if (!active.includes(day) || (value !== null && value?.day !== day)) return false;
+  const previous = rounds(key);
+  const next = {};
+  for (const date of active) {
+    const item = date === day ? value : previous[date];
+    if (item?.day === date) next[date] = item;
+  }
+  return write(key, Object.keys(next).length ? next : null);
 }
 
 const valid = score => Number.isSafeInteger(score) && score > 0 && score < 1e7;

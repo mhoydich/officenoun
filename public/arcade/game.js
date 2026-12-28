@@ -1,5 +1,5 @@
 import './offline.js';
-import {best, beats, record, dateKey, dayLabel, games, format, challenge, shiftChallenge, nextGame, stamps} from './records.js';
+import {best, beats, record, dateKey, dayLabel, games, format, challenge, shiftChallenge, replayDay, readRound, nextGame, stamps} from './records.js';
 import {bindSound, wake, tap, win} from './sound.js';
 import {saveCard, shareScore} from './cards.js';
 
@@ -66,17 +66,23 @@ export function confirmRestart(label, detail, reset) {
   show(keep);
 }
 
+function roundLabel(day, rival) {
+  const name = rival ? 'Challenge' : day === dateKey() ? 'Daily shift' : 'Replay';
+  return name + ' · ' + dayLabel(day);
+}
+
 export function setup(game) {
   bindSound();
   const title = games[game].title;
   const shift = shiftChallenge(location.hash);
-  const hash = shift ? location.hash : '';
+  const archive = replayDay(location.hash);
+  const hash = shift || archive ? location.hash : '';
   const rival = shift ? {day:shift.day, score:shift.targets[game]} : challenge(location.hash, game);
-  if (shift) document.querySelector('.back').href = '/arcade/' + hash;
+  if (hash) document.querySelector('.back').href = '/arcade/' + hash;
   addEventListener('hashchange', () => {
-    if (shift || rival || challenge(location.hash, game) || shiftChallenge(location.hash)) location.reload();
+    if (hash || rival || replayDay(location.hash) || challenge(location.hash, game) || shiftChallenge(location.hash)) location.reload();
   });
-  const day = rival?.day || dateKey();
+  const day = rival?.day || archive || dateKey();
   const dated = dayLabel(day);
   let receipt;
   // A result can be reopened after the closing animation or a trip to the help sheet.
@@ -94,7 +100,7 @@ export function setup(game) {
     const target = isDaily && rival ? 'Beat ' + format(game, rival.score) : '';
     $('best').textContent = target || (previous ? 'Best · ' + format(game, previous) : '');
     $('best').hidden = !$('best').textContent;
-    $('round-date').textContent = isDaily ? (rival ? 'Challenge' : 'Daily shift') + ' · ' + dated : 'Practice';
+    $('round-date').textContent = isDaily ? roundLabel(day, rival) : 'Practice';
   }
   const help = $('help');
   help.onclick = () => {
@@ -121,10 +127,13 @@ export function setup(game) {
     else if (result.improved && result.previous != null) messages.push('New best. Previously ' + format(game, result.previous) + '.');
     else if (result.best !== score && result.best) messages.push('Your best · ' + format(game, result.best));
     if (isDaily && !score && game === 'air-mail') messages.push('Fly through at least one ring to earn a stamp.');
-    if (game === 'air-mail' && isDaily && result.saved && result.improved && day === dateKey()) {
+    if (game === 'air-mail' && isDaily && result.saved && result.improved && readRound('flight-path', day)) {
       messages.push('Open Flights to fly beside your best run.');
     }
-    if (isDaily && result.saved && (shift || day === dateKey())) {
+    // Carry the original shift through a replay or a round that crossed UTC midnight.
+    const onShift = isDaily && (shift || !rival || day === dateKey());
+    const onward = hash || (onShift && day !== dateKey() ? '#day=' + day : '');
+    if (onShift && result.saved) {
       const count = stamps(day).length;
       messages.push((shift ? 'Challenge' : 'Daily shift') + ' · ' + count + ' of 3 complete');
     }
@@ -144,12 +153,11 @@ export function setup(game) {
       row.append(share, button('Save card', () => saveCard(game, day, score, detail, note), 'action', 'card'));
       content.append(row, note);
     }
-    const onShift = isDaily && (shift || day === dateKey());
     const next = onShift ? nextGame(game, day) : null;
     const full = onShift && result.saved && stamps(day).length === 3;
     const more = el('a', full ? (shift ? 'See the results' : 'Get your shift card') :
       next ? 'Next · ' + games[next].title : 'Back to Arcade', 'more-link');
-    more.href = next ? '/arcade/' + next + '/' + hash : '/arcade/' + (hash || (full ? '#scores' : ''));
+    more.href = next ? '/arcade/' + next + '/' + onward : '/arcade/' + (onward || (full ? '#scores' : ''));
     more.append(icon('go'));
     if (isDaily && day !== dateKey()) {
       const fresh = el('a', 'Play today’s ' + title, 'action wide');
@@ -164,10 +172,10 @@ export function setup(game) {
 }
 
 // Course picker with a separate daily run. All practice levels are available from the start.
-export function picker({game, day, total, noun, current, choose, title, levels}) {
+export function picker({game, day, rival, total, noun, current, choose, title, levels}) {
   const {show, close, content} = sheet(games[game].title, title);
   const pick = number => { close(); tap(); choose(number); };
-  const today = button((day === dateKey() ? 'Daily shift · ' : 'Challenge · ') + dayLabel(day), () => pick(0), 'action wide', game);
+  const today = button(roundLabel(day, rival), () => pick(0), 'action wide', game);
   today.setAttribute('aria-pressed', String(current === 0));
   content.append(today);
   if (day !== dateKey()) {

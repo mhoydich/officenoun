@@ -3,6 +3,7 @@ import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { createCanvas, svgToGrid } from "./png.mjs";
 import { renderCharterPage, renderDeskPage, renderHomeDeskCallout } from "./desk-pages.mjs";
+import { buildHorsePages } from "./horse-pages.mjs";
 import { buildDiscovery } from "./discovery.mjs";
 import { buildReceipts } from "./receipts.mjs";
 import { buildWire } from "./wire.mjs";
@@ -28,6 +29,7 @@ import { buildLinkedin } from "./linkedin-page.mjs";
 import { renderSwing } from "./swing.mjs";
 import { buildDirectory } from "./directory.mjs";
 import { buildBlock } from "./block.mjs";
+import { buildLongDesk } from "./long-desk.mjs";
 import { buildInterns } from "./interns.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -243,6 +245,8 @@ try {
 const NAV_DOT = '\n      <span aria-hidden="true">·</span>\n      ';
 const navExtra = dashboardTemplate === null ? "" : `${NAV_DOT}<a href="../dashboard/index.html">dashboard</a>`;
 const languages = await frontDoor(root);
+const deskScene = await buildLongDesk(root);
+await writeFile(path.join(publicDir, "presence/long-desk.js"), deskScene.script);
 const renderPage = (assetPrefix, kitHref, todayHref, orgHref, daoHref, dashboardHref, badgeHref, deskHref) =>
   template
     .replaceAll("{{DAO_HREF}}", daoHref)
@@ -268,7 +272,8 @@ const renderPage = (assetPrefix, kitHref, todayHref, orgHref, daoHref, dashboard
     .replaceAll("{{LANGUAGE_HEAD}}", languages.head)
     .replaceAll("{{LANGUAGE_LIST}}", languages.list)
     .replaceAll("{{SNAPSHOT}}", () => snapshotJson)
-    .replaceAll("{{DAYBOOK}}", daybook);
+    .replaceAll("{{DAYBOOK}}", daybook)
+    .replace("{{LONG_DESK}}", () => deskScene.template);
 
 // Today's Noun for the hero image and the social card (both also land in public/ so the root index.html works).
 const canonSvg = noun.canon ? await readFile(path.join(publicDir, noun.svgPath), "utf8") : null;
@@ -571,6 +576,7 @@ await buildDirectory(root, distDir);
 await buildBlock(root, distDir, config.siteUrl);
 await buildInterns(root, distDir);
 await buildLinkedin(root, distDir, config.siteUrl);
+await buildHorsePages(distDir, config.siteUrl);
 await buildDiscovery(distDir, config.siteUrl, JSON.parse(await readFile(path.join(root, "data", "search.json"), "utf8")).pages, languages.all);
 
 // Inject live Office Noun presence dock across the built HTML pages in dist/, but not everywhere.
@@ -578,7 +584,7 @@ await buildDiscovery(distDir, config.siteUrl, JSON.parse(await readFile(path.joi
 // and some have something standing where the dock would go. A new page like that belongs on this list;
 // one that makes the promise in its own words is left alone by itself.
 const UNSEEN = new Set(["arcade/air-mail", "arcade/pencil-putt", "arcade/night-garden", "kit/passport", "open", "agree", "badge", "block", "build", "chess", "doors", "ducks", "fire", "floor-three", "grievances", "hum", "interns", "just-now", "leaving", "links", "live/new", "live/walls", "lot", "network", "paper", "paper-chain", "paper-noun", "pets", "photo", "by", "piece", "printer", "privacy",
-  "settle", "sit", "straight-line", "stretch", "strike", "thanks", "track/3d", "track/book", "track/bulletin", "track/ticket", "tree", "tv", "twelve", "two", "useful", "walk", "window"]);
+  "settle", "sit", "straight-line", "stretch", "strike", "thanks", "track/3d", "track/book", "track/bulletin", "track/horse", "track/ticket", "tree", "tv", "twelve", "two", "useful", "walk", "window"]);
 const PROMISE = /nobody.{0,3}s counting|no tracking|nothing(?:.{0,3}s| is) (?:sent|kept|stored)|nothing leaves|not? track you/i;
 const unseen = (file) => { const parts = path.relative(distDir, path.dirname(file)).split(path.sep); return parts.some((_, i) => UNSEEN.has(parts.slice(0, i + 1).join("/"))); };
 // Pages with a strict script-src 'self' CSP in public/_headers stay off the external counter too.

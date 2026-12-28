@@ -1,5 +1,5 @@
 import {setup, $, el, icon, button, sheet, fitCanvas, ticker, calm} from '../game.js';
-import {best, dayLabel, dateKey, read, write} from '../records.js';
+import {best, dayLabel, dateKey, read, write, readRound, saveRound} from '../records.js';
 import {wake, chime, tap} from '../sound.js';
 import {begin, advance, courseFor, duration, replay, places, leg, HZ} from './model.js';
 import {painter} from './art.js';
@@ -15,7 +15,7 @@ const loop = ticker(tick, render, HZ);
 let state, course, practice, phase, held, pointer, keyboard, pulse;
 let ghost, switches, last, event, paint, showGhost;
 const rivalRun = () => {
-  const saved = read('flight-path');
+  const saved = readRound('flight-path', day);
   if (practice || saved?.day !== day) return null;
   return replay(course,saved.switches,best(game,day));
 };
@@ -91,8 +91,8 @@ function tick() {
     $('flight-action').textContent = 'View score';
     climb.querySelector('use').setAttribute('href','/arcade/icons.svg#trophy');
     $('guide').textContent = 'Flight complete.';
-    if (!practice && day === dateKey() && state.score > (best(game,day) ?? 0)) {
-      write('flight-path',{day,switches});
+    if (!practice && state.score > (best(game,day) ?? 0)) {
+      saveRound('flight-path', day, {day,switches});
     }
     report();
     return false;

@@ -4,6 +4,7 @@ dist/
 node_modules/
 .wrangler/
 public/today.svg
+public/presence/long-desk.js
 public/card.png
 public/nouns/day/
 public/org/index.html

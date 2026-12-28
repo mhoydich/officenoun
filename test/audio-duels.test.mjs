@@ -206,6 +206,7 @@ test('all 1v1 sound duel files remain local-only, storage-free, and safe DOM onl
   const files = [
     'duels.css',
     'audio.js',
+    'controls.js',
     'nouns.js',
     'hub.js',
     'index.html',

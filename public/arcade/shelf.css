@@ -1,6 +1,6 @@
 .shelf{
   max-width:1180px;margin:auto;
-  padding:max(18px,env(safe-area-inset-top)) max(32px,env(safe-area-inset-right)) max(110px,env(safe-area-inset-bottom)) max(32px,env(safe-area-inset-left))
+  padding:max(18px,env(safe-area-inset-top)) max(32px,env(safe-area-inset-right)) max(28px,env(safe-area-inset-bottom)) max(32px,env(safe-area-inset-left))
 }
 .toolbar{padding-bottom:15px;border-bottom:1px solid var(--rule)}
 .brand{display:flex;align-items:center;gap:11px;min-height:44px;font-size:20px;font-weight:750;letter-spacing:-.05em}
@@ -45,6 +45,24 @@ footer p{margin-top:6px}
 footer summary{display:list-item;margin-top:10px;min-height:44px;padding-top:10px}
 .supplies{display:flex;flex-wrap:wrap;gap:0 20px}
 .supplies a{padding-block:9px;text-decoration:underline;text-underline-offset:3px}
+/* The site appends a visitor panel after the shelf. Keep it reachable without ever
+   putting it over the game links, including when expanded or rotated. */
+body .on-presence{position:static;width:fit-content;max-width:calc(100% - 36px);margin:0 auto max(30px,env(safe-area-inset-bottom))}
+body .on-presence__card{max-width:100%}
+body .on-presence__pill,body .on-presence__tuck{min-width:44px;min-height:44px}
+body .on-presence__whisper{min-width:0}
+#week-title{font-size:15px;margin:2px 0 12px}
+#week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+#week button{display:grid;justify-items:center;align-items:center;gap:4px;min-height:66px;
+  border-radius:14px;background:#edeae2;color:#4d5460;font-size:11px;font-weight:600;letter-spacing:-.025em;padding:7px 0}
+#week b{font-size:18px;color:var(--ink);line-height:1.12;letter-spacing:-.04em}
+#week button[aria-pressed=true]{background:#105847;color:#fff}
+#week [aria-pressed=true] b{color:#fff}
+.dots{display:flex;gap:3px}
+.dots i{display:block;width:5px;height:5px;border-radius:50%;border:1px solid currentColor;opacity:.55}
+.dots i.earned{background:#105847;border-color:#105847;opacity:1}
+[aria-pressed=true] .dots i.earned{background:#f9d078;border-color:#f9d078}
+@media(max-width:370px){#week{gap:2px}#week button{font-size:10px;border-radius:11px}}
 .book-list a{display:grid;grid-template-columns:34px auto max-content;align-items:center;gap:11px;padding:7px 0;border-bottom:1px solid var(--rule);font-size:16px;letter-spacing:-.02em}
 .book-list img{border-radius:9px;display:block;width:34px;height:34px}
 .book-list b{font-weight:600;font-size:15px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
@@ -70,7 +88,7 @@ footer summary{display:list-item;margin-top:10px;min-height:44px;padding-top:10p
   .marks span{width:34px;height:34px}
 }
 @media(max-width:740px){
-  .shelf{max-width:600px;padding:max(12px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(88px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+  .shelf{max-width:600px;padding:max(12px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
   .toolbar{padding-bottom:9px}
   .brand{font-size:17px;gap:7px}
   .brand img{width:32px;height:32px}

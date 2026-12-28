@@ -1,5 +1,5 @@
 import {setup, $, picker, el, icon, confirmRestart} from '../game.js';
-import {read, write, dateKey} from '../records.js';
+import {readRound, saveRound} from '../records.js';
 import {tap, chime} from '../sound.js';
 import {COUNT, garden, leaf, movable, rotate, reach, hint, sizeAt, neighbor, DIRECTIONS} from './model.js';
 import {tileArt} from './art.js';
@@ -53,7 +53,7 @@ function load(number, resume = false) {
     controls.push(btn);
     grid.append(btn);
   }
-  const saved = resume && !number && read(backup);
+  const saved = resume && !number && readRound(backup, day);
   if (saved?.day === day && Array.isArray(saved.moves) && saved.moves.length <= 4096 &&
       saved.moves.every(i => movable(plan, i))) {
     for (const i of saved.moves) apply(i);
@@ -69,7 +69,7 @@ function load(number, resume = false) {
 }
 
 function save() {
-  if (!level && day === dateKey()) write(backup, done || !moves.length ? null : {day, moves:moves.slice()});
+  if (!level) saveRound(backup, day, done || !moves.length ? null : {day, moves:moves.slice()});
 }
 
 function apply(i) {
@@ -163,7 +163,7 @@ $('hint').onclick = () => {
 };
 $('choose').onclick = () => {
   picker({
-    game, day, total:COUNT, title:'Choose a garden', noun:'garden', current:level,
+    game, day, rival:ui.rival, total:COUNT, title:'Choose a garden', noun:'garden', current:level,
     levels:n => sizeAt(n) + ' by ' + sizeAt(n),
     choose:n => { if (n !== level || done) load(n, true); }
   });

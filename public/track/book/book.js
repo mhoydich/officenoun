@@ -27,6 +27,9 @@
         const link = el('a', 'Public number');
         link.href = `https://api.drand.sh/${book.chain}/public/${run.round}`; p.append(link); card.append(p);
       }
+      const visit = el('a', 'Visit and race ' + h.name + ' →');
+      visit.href = '/track/horse/' + (h.id + 1) + '/';
+      card.append(visit);
       $('cards').append(card);
     }
     $('sort').addEventListener('change', draw); draw();

@@ -37,13 +37,30 @@
   gap: 0.6rem;
 }
 
-.on-presence__status {
+.on-presence .on-presence__status {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
   display: inline-flex;
   align-items: center;
   gap: 0.42rem;
   font-weight: 700;
   letter-spacing: 0.01em;
   white-space: nowrap;
+}
+
+.on-presence .on-presence__status span:last-child {
+  color: inherit;
+  font-weight: bold;
+}
+@media (max-width: 400px) {
+  .on-presence .on-presence__status { font-size: 11px; gap: 4px; white-space: normal; }
+  .on-presence .on-presence__status span:last-child { white-space: nowrap; }
+  .on-presence__whisper:not(:empty) { position: absolute; bottom: 100%; right: 0; background: inherit; padding: 3px; }
+}
+.on-presence .on-presence__status:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
 }
 
 .on-presence__dot {

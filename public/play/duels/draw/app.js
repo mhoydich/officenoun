@@ -7,6 +7,7 @@ import {
   playTapeGroan,
   playUnisonBloom,
 } from '../audio.js';
+import { bindPad, duelKey } from '../controls.js';
 import { drawNounOn, nounCanvas, renderPips } from '../nouns.js';
 import { armRound, createMatch, pullKey, sampleTrajectory } from './model.js';
 
@@ -150,21 +151,8 @@ function resetMatch(overrides = {}) {
   updateUI();
 }
 
-function bindPad(button, player) {
-  button.addEventListener('pointerdown', (e) => {
-    e.preventDefault();
-    if (button.disabled) return;
-    button.classList.add('pressed');
-    handlePull(player);
-  });
-  const off = () => button.classList.remove('pressed');
-  button.addEventListener('pointerup', off);
-  button.addEventListener('pointercancel', off);
-  button.addEventListener('pointerleave', off);
-}
-
-bindPad(p1Pad, 1);
-bindPad(p2Pad, 2);
+bindPad(p1Pad, () => handlePull(1));
+bindPad(p2Pad, () => handlePull(2));
 
 armBtn.addEventListener('click', () => beginRound());
 resetBtn.addEventListener('click', () => {
@@ -197,8 +185,7 @@ tabletopBtn.addEventListener('click', () => {
 });
 
 window.addEventListener('keydown', (e) => {
-  if (e.repeat) return;
-  const k = e.key.toLowerCase();
+  const k = duelKey(e);
   if (k === 'a' || k === 'z') {
     e.preventDefault();
     handlePull(1);
