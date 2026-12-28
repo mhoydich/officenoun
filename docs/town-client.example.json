@@ -1,0 +1,43 @@
+{
+  "schema": "pointcast.town/v1",
+  "site": "https://officenoun.xyz",
+  "name": "Office Noun",
+  "redirect_uris": [
+    "https://officenoun.xyz/auth/callback",
+    "https://officenoun.pages.dev/auth/callback"
+  ],
+  "auth": {
+    "default_issuer": "https://pointcast.xyz",
+    "accept_issuers": [
+      "https://pointcast.xyz",
+      "https://officenoun.xyz",
+      "https://elsegundo.xyz",
+      "https://passportz.xyz",
+      "https://nounsmoney.xyz",
+      "https://tonebloom.xyz",
+      "https://thasher.xyz"
+    ],
+    "allow_did_key": true,
+    "session_endpoint": "https://officenoun.xyz/auth/session"
+  },
+  "presence": {
+    "hub": "wss://pointcast.xyz/api/presence",
+    "snapshot": "https://pointcast.xyz/api/presence/snapshot",
+    "rooms": [
+      { "path": "/open", "label": "the open office" },
+      { "path": "/live", "label": "the channel" },
+      { "path": "/just-now", "label": "just now" },
+      { "path": "/slot-floor", "label": "slot floor" },
+      { "path": "/greenhouse", "label": "the greenhouse" }
+    ]
+  },
+  "loom": "https://pointcast.xyz/api/loom",
+  "peers": [
+    "https://pointcast.xyz/.well-known/town.json",
+    "https://elsegundo.xyz/.well-known/town.json",
+    "https://passportz.xyz/.well-known/town.json",
+    "https://nounsmoney.xyz/.well-known/town.json",
+    "https://tonebloom.xyz/.well-known/town.json",
+    "https://thasher.xyz/.well-known/town.json"
+  ]
+}

@@ -74,8 +74,30 @@
     </form>
     <p id="on" class="small" hidden></p>
     <button type="button" id="add" class="link">add your socials</button>
-    <button type="button" id="far" class="link" hidden></button>
-    <p id="far-told" class="small" role="status" hidden></p>
+    <details id="github" class="bio" hidden>
+      <summary id="gh-title">link a GitHub profile</summary>
+      <form id="gh-form" class="stack" novalidate>
+        <label for="gh-name">your GitHub username</label>
+        <input id="gh-name" type="text" placeholder="@name or profile URL" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="100" aria-describedby="gh-status">
+        <div class="stack" id="gh-step" hidden>
+          <p class="small">Put this link on its own line in your <a href="https://github.com/settings/profile" target="_blank" rel="noopener noreferrer">GitHub bio</a> and save it there.</p>
+          <div class="bio-link"><code id="gh-url"></code><button class="plain" id="gh-copy" type="button">copy link</button></div>
+          <p class="small">Your bio is public. Checking asks GitHub for this username. Your browser checks the link without sending GitHub your badge ID.</p>
+          <button class="plain" type="submit" id="gh-check">check my bio</button>
+        </div>
+        <div class="stack" id="gh-ready" hidden>
+          <p id="gh-result"></p>
+          <p class="small">Sharing posts a signed note on the public board. The profile leaves your desk when you leave. The note stays public.</p>
+          <button class="main" type="button" id="gh-show">show on this visit</button>
+        </div>
+      </form>
+      <div class="stack" id="gh-active" hidden>
+        <p class="small">Hiding sends a desk update without your GitHub name. Earlier notes stay public. You can remove the link from your bio too.</p>
+        <button class="plain" type="button" id="gh-hide">hide from my desk</button>
+      </div>
+      <p id="gh-status" class="told" role="status"></p>
+    </details>
+    <p id="far" class="small" hidden>when you leave, you can save your badge in a private picture.</p>
   </section>
 
   <form id="socials" class="card" aria-labelledby="socials-q" novalidate hidden>
@@ -96,9 +118,15 @@
   </div>
 
   <section id="ask" class="card" aria-labelledby="ask-q" hidden>
+    <p id="badge-change" class="small" role="status" hidden>this badge is no longer available here. choose a job to start again.</p>
     <p id="hi" class="hi" hidden><span id="hi-words"></span> <button type="button" id="not-me" class="link"></button></p>
+    <div id="prepared" class="stack" hidden>
+      <p class="small">here’s your suggested job. take it or choose another below.</p>
+      <button type="button" class="main" id="take-job"></button>
+    </div>
     <h2 id="ask-q" tabindex="-1">what are you working on?</h2>
     <div id="jobs" class="jobs" role="group" aria-labelledby="ask-q"></div>
+    <p class="small" id="passport-links"><a href="/kit/passport/#restore">bring back a badge</a> · <a href="/kit/passport/#invite">invite a friend</a></p>
   </section>
 
   <form id="name-form" class="card" aria-labelledby="name-q" novalidate hidden>
@@ -110,7 +138,8 @@
       <button type="button" id="back" class="plain">back</button>
       <button type="submit" id="sit" class="main">sit down</button>
     </div>
-    <button type="button" id="before" class="link" hidden>i've been here before, on another device</button>
+    <button type="button" id="before" class="link" hidden>use an earlier office passkey</button>
+    <a class="link" id="restore-at-desk" href="/kit/passport/#restore">use a private picture</a>
   </form>
 
   <section id="careful" class="card" tabindex="-1" aria-label="we're not going to put that on a plate" hidden>
@@ -124,15 +153,20 @@
   <section id="left" class="card" aria-labelledby="left-q" hidden>
     <h2 id="left-q" tabindex="-1">here's a picture to keep.</h2>
     <img id="picture" width="1200" height="675" alt="">
-    <p class="small">it was made on this page. nothing was uploaded.</p>
+    <p class="small">this picture has no key in it. your name, work and any handles on it are visible.</p>
     <div class="row">
       <button type="button" id="return" class="plain">sit down again</button>
       <a id="save" class="main" download="the-office.png">save it</a>
       <button type="button" id="share" class="main" hidden>share or save it</button>
     </div>
+    <details class="backup" id="private-copy" hidden>
+      <summary>take my badge to another device</summary>
+      <p class="small">make a separate, private png of this desk. it holds your name and a locked copy of your badge. anyone with the file and phrase can use your badge.</p>
+      <p class="small">use a new phrase you’ll remember. we can’t recover it. keep the file private and open it at <a href="/kit/passport/#restore">town passport</a>.</p>
+    </details>
   </section>
 
-  <p id="notice" class="notice">your name and your job show up on a public video and a public board. so does where else you are, once you've posted from there.</p>
+  <p id="notice" class="notice">your name and your job show up on a public video and a public board. the profiles you choose to share go on the board too.</p>
 
   <div id="moves" class="moves" role="group" aria-label="your desk" hidden>
     <button type="button" id="leave" class="plain">leave</button>
