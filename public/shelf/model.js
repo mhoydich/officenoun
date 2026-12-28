@@ -1,3 +1,4 @@
+import { gameAddress } from "./editions.js";
 import { channelKey } from "../kit/arena-shelf.js";
 
 export const perPage = 12;
@@ -8,6 +9,11 @@ export function route(hash) {
   const raw = hash.replace(/^#/, "");
   if (!raw) return { mode: "play", key: "" };
   const [mode, key = "", ...rest] = raw.split("/");
+  if (mode === "games") {
+    const ticket = [key,...rest].join("/");
+    gameAddress(ticket);
+    return { mode, key: ticket };
+  }
   if (rest.length || (mode === "kit" && key) || (mode === "sources" && !["", "lists", "guide"].includes(key))) {
     throw new Error("Unknown shelf link.");
   }

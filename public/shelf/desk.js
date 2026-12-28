@@ -1,3 +1,4 @@
+import { museumGames } from "./editions.js";
 import { external } from "../kit/arena-shelf.js";
 
 export const $ = id => document.getElementById(id);
@@ -141,15 +142,22 @@ export function showSources(catalog, lists, openCard) {
       external(card.rights + " ↗", card.href));
     if (card.also) li.append(" · ", external(card.also.includes("unsplash.com/") ? "Unsplash ↗" : "Record ↗", card.also));
     li.append(node("br"), action("Open card " + pad(index + 1), () => openCard(card)));
+    const game = museumGames.find(g => g.art === card.id);
+    if (game) {
+      const play = node("a","Play " + game.title + " →","related-game");
+      play.href = "#games/" + game.id;
+      li.append(play);
+    }
     $("records").append(li);
   });
 }
 
-export function createPins() {
+export function createPins(onChange) {
   const pins = new Map();
   let active;
   function refresh() {
     if (active) mark(active);
+    onChange([...pins.values()]);
     $("pins").replaceChildren();
     $("empty").hidden = pins.size > 0;
     for (const [key, card] of [...pins].reverse()) {

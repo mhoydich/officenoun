@@ -1,6 +1,8 @@
 import { arena, channelKey, external, mount, showShelf } from "../kit/arena-shelf.js";
 import { clockSlot, directions, enter, hop, lines, localFiles, maxHops, otherFolders, perPage, roomCard, route, same } from "./model.js";
 import { $, action, choice, copy, createPins, displayCard, node, showSources, status } from "./desk.js";
+import { gameAddress } from "./editions.js";
+import { createMuseum } from "./games.js";
 import { chime, saveSlip, sound } from "./slip.js";
 
 async function localFile(name) {
@@ -15,7 +17,6 @@ async function localFile(name) {
 async function start() {
   const [catalog, lists] = await Promise.all([localFile("catalog.json"), localFile("sources.json")]);
   const local = id => catalog.cards.find(card => card.id === id);
-  const pin = createPins();
   const challenges = new Map(catalog.assignments.map(mission => [
     mission, { ...directions(catalog, local(mission.start), mission.goal), found: new Set() }
   ]));
@@ -27,6 +28,10 @@ async function start() {
   const address = (mode, key) => "#" + mode + (key ? "/" + key : "");
   const speak = (card, count) => { if (audible && !document.hidden) chime(card, trail.length, count); };
 
+  const museum = createMuseum(catalog, speak);
+  const pin = createPins(items => museum.pairButton($("pin-pairs"),items));
+  const originalTitle = document.title;
+
   function result() {
     const { distance, ways, found } = challenges.get(assignment);
     const moves = trail.length - 1;
@@ -37,11 +42,19 @@ async function start() {
 
   function layOut(mode, key = "", focus = false) {
     clearTimeout(timer);
+    if (view.mode === "games") museum.stop();
+    if ($("pairs-dialog").open) $("pairs-dialog").close();
     view = { mode, key };
+    const games = mode === "games", game = games && gameAddress(key).game;
+    document.title = games ? (game?.title || "Museum games") + " · Office Noun" : originalTitle;
+    document.body.classList.toggle("museum",games);
+    $("arcade-door").hidden = mode !== "play";
+    $("all-games").hidden = !game;
     const reading = mode === "read", playing = mode === "play";
     $("desk").hidden = !(playing || reading);
     $("turns").hidden = $("trail").hidden = !playing;
     $("clock").hidden = $("rooms").hidden = !reading;
+    $("museum-tables").hidden = !games;
     for (const section of ["board", "sources", "kit"]) $(section).hidden = section !== mode;
     $("read-folder").hidden = !playing || !current().folder;
     if (playing && current().folder) $("to-room").href = address("read", current().folder.key);
@@ -49,8 +62,9 @@ async function start() {
     $("switch").hidden = !playing;
     $("switch").textContent = current().folder ? "Play the Office trails" : "Change challenge";
     $("channel").hidden = !["board", "play", "read"].includes(mode);
-    $("title").textContent = { play: "Misfiled", read: "Reading room", board: "Pinboard", sources: "Sources", kit: "Shelf kit" }[mode];
+    $("title").textContent = { games: game?.title || "Museum games", play: "Misfiled", read: "Reading room", board: "Pinboard", sources: "Sources", kit: "Shelf kit" }[mode];
     $("prompt").textContent = {
+      games: game?.rules || "Sixteen pictures, sixteen games. Pick a print or play today’s three.",
       play: won() ? result()
         : assignment?.prompt || "One object, different folders. Pick a label to see what’s beside it.",
       read: "One picture or passage, changing on the minute.",
@@ -96,6 +110,7 @@ async function start() {
   function play(focus = false, moving = false) {
     const { folder, page, card } = current();
     const challenge = challenges.get(assignment);
+    if (won()) museum.mark("misfiled");
     if (won() && trail.length - 1 === challenge.distance) {
       challenge.found.add(trail.map(step => step.card.id).join("/"));
     }
@@ -236,12 +251,17 @@ async function start() {
     $("local-board").hidden = !!board;
     $("remote-board").hidden = $("board-link").hidden = !board;
     $("office-board").hidden = !lists.board.channel;
-    if (!board) return;
+    if (!board) {
+      $("community").replaceChildren();
+      museum.pairButton($("channel-pairs"),[]);
+      return;
+    }
     const { folder, page } = board;
     $("read-board").href = address("read", folder.key);
     $("play-board").href = address("play", folder.key);
     const invitation = folder.open ? "Add a block on Are.na ↗" : "View on Are.na ↗";
     $("contribute").replaceChildren(folder.open ? "Pin your own work or a credited link. " : "Only collaborators can add to this channel. ", external(invitation, folder.href));
+    museum.pairButton($("channel-pairs"),page.items,folder);
     showShelf($("community"), folder, page.items);
     $("earlier").disabled = page.number === 1;
     $("later").disabled = !page.more;
@@ -252,6 +272,12 @@ async function start() {
   async function openView(mode, key = "", focus = true, fresh = false, pageNumber = 1) {
     const token = ++task;
     clearTimeout(timer);
+    if (mode === "games") {
+      if (key === "misfiled") return reset(catalog.assignments[0]);
+      const fromGame = view.mode === "games" && !!view.key;
+      layOut(mode,key,focus);
+      return museum.open(key,fromGame);
+    }
     if (key && mode !== "sources") status("Opening " + key + " on Are.na…");
     try {
       if (mode === "play" && (fresh || key !== (trail[0].folder?.key || ""))) {

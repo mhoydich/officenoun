@@ -29,11 +29,12 @@ export function portable() {
   const opening = catalog.cards[0].image;
   for (const card of catalog.cards) card.image = data(card.image);
 
-  const css = [text("../kit/arena-shelf.css"),text("shelf.css")].join("\n")
+  const css = [text("../kit/arena-shelf.css"),text("shelf.css"),text("games.css")].join("\n")
     .replace(/url\((\.\.\/[^)]+\.woff2)\)/g, (_, file) => "url(" + data(file) + ")");
   // These modules have one-line named imports and no aliases. Fail on a new
   // import shape rather than silently leaving the file dependent on its folder.
-  const modules = ["../kit/read-limited.js","../kit/arena-shelf.js","model.js","desk.js","slip.js","room.js"];
+  const modules = ["../kit/read-limited.js","../kit/arena-shelf.js","editions.js","model.js","desk.js","slip.js",
+    "boards.js","museum-ui.js","gallery.js","puzzles.js","action.js","souvenir.js","games.js","room.js"];
   const code = modules.map(file => text(file)
     .replace(/^import \{ [\w$, ]+ \} from "\..+?";\n/gm,"")
     .replace(/^export (?=(?:async )?(?:const|function) )/gm,"")).join("\n") +
