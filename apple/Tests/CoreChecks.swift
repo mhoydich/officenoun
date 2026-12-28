@@ -1,0 +1,139 @@
+import Foundation
+
+private struct Failure: Error, CustomStringConvertible {
+    var description: String
+    init(_ message: String) { description = message }
+}
+
+private func check(_ passed: Bool, _ message: String, line: Int = #line) throws {
+    guard passed else { throw Failure("Check \(line) failed • \(message)") }
+}
+
+private func instant(_ text: String) -> Date {
+    ISO8601DateFormatter().date(from: text)!
+}
+
+@main
+struct CoreChecks {
+    static func main() async throws {
+        let root = URL(fileURLWithPath: CommandLine.arguments[1], isDirectory: true)
+        let library = try StationLibrary(directory: root)
+        try collection(library)
+        try links(library)
+        try await listings()
+        if let path = CommandLine.arguments.dropFirst(2).first {
+            let data = try Data(contentsOf: URL(fileURLWithPath: path))
+            let now = ProcessInfo.processInfo.environment["OFFICE_DATE"].map(instant) ?? Date()
+            let guide = try GuideReader.parse(data, at: now)
+            for station in Channel.allCases {
+                guard let schedule = guide.channels[station], let live = schedule.current(at: now) else {
+                    throw Failure("Missing current show on \(station.name)")
+                }
+                let count = schedule.shows.count
+                let through = schedule.shows.last!.end
+                try check(through.timeIntervalSince(now) > 22 * 3600, "short horizon")
+                try check(zip(schedule.shows, schedule.shows.dropFirst()).allSatisfy { $0.end == $1.start }, "gap between shows")
+                print("\(station.name) • \(live.title) • \(count) listings through \(through)")
+            }
+        }
+        print("Core checks passed")
+    }
+
+    static func collection(_ library: StationLibrary) throws {
+        try check(OfficeCalendar.day(at: instant("2025-01-01T00:00:00Z")) == 1, "before opening")
+        try check(OfficeCalendar.day(at: instant("2026-08-25T06:59:59Z")) == 1, "end of day one")
+        try check(OfficeCalendar.day(at: instant("2026-08-25T07:00:00Z")) == 2, "summer midnight")
+        try check(OfficeCalendar.day(at: instant("2026-12-28T07:59:59Z")) == 126, "winter midnight")
+        try check(OfficeCalendar.day(at: instant("2026-12-28T08:00:00Z")) == 127, "day of launch fixture")
+        for day in 1...800 {
+            let date = OfficeCalendar.date(for: day)
+            try check(OfficeCalendar.day(at: date) == day, "round trip at Pacific midnight")
+            try check(OfficeCalendar.day(at: date.addingTimeInterval(-1)) == max(1, day - 1), "DST transitions")
+            let noun = library.roster.noun(on: day)
+            try check(noun.pixels.count == 1024 && noun.pixels.contains(where: { $0 != 0 }), "complete portrait")
+            try check(noun == library.roster.noun(on: day), "stable portrait")
+        }
+        try check(library.roster.noun(on: 1).traits == "Calendar head. Office ID.", "first drawing")
+        try check(library.roster.noun(on: 127).department == "IT", "department order")
+        try check(library.lessons.count == 36, "bundled lessons")
+        for lesson in library.lessons {
+            let path = library.directory.appendingPathComponent("cards/" + lesson.card)
+            let data = try Data(contentsOf: path)
+            try check(data.count > 50 && data[8..<12] == Data("WEBP".utf8), "missing card " + lesson.card)
+        }
+        let tick = { (s: Int) in LessonClock(date: Date(timeIntervalSince1970: Double(s)), count: 36) }
+        try check(tick(0).phase == .picture && tick(8).phase == .picture, "picture length")
+        try check(tick(9).phase == .story && tick(22).phase == .story, "story length")
+        try check(tick(23).phase == .challenge && tick(31).remaining == 1, "try it")
+        try check(tick(32).index == 1 && tick(32 * 36).index == 0 && tick(-1).index == 35, "projector wraps")
+        var saved = SavedDays("1,1,0,nan,-2,128,3", through: 127)
+        try check(saved.days == [1, 3], "filter damaged local preferences")
+        saved.toggle(1)
+        saved.toggle(127)
+        try check(saved.encoded == "127,3", "remember and forget")
+        print("Collection • 800 days, daylight saving changes, \(library.lessons.count) lessons, saved days")
+    }
+
+    static func links(_ library: StationLibrary) throws {
+        let route = { (s: String) in URL(string: s).flatMap { Route(url: $0, today: 127, lessons: library.lessons) } }
+        try check(route("officenoun://watch/office") == .watch(.office), "office link")
+        try check(route("officenoun://watch/walls") == .watch(.walls), "walls link")
+        try check(route("officenoun://guide/walls") == .guide(.walls), "guide link")
+        try check(route("officenoun://day/127") == .day(127), "day link")
+        try check(route("officenoun://school/gps") == .lesson(1), "lesson link")
+        for link in ["https://watch/office", "officenoun://watch/evil", "officenoun://u@watch/office",
+                     "officenoun://day/128", "officenoun://day/-1", "officenoun://day/0", "officenoun://school/abc",
+                     "officenoun://watch/walls?src=1", "officenoun://watch/walls%2Foffice", "officenoun://watch/office/"] {
+            try check(route(link) == nil, link)
+        }
+        try check(Piece(slug: "../bad", name: "A", by: "B", line: nil).page == nil, "untrusted slug")
+        try check(Piece(slug: "three-3", name: "A", by: "B", line: nil).page?.absoluteString ==
+                  "https://officenoun.xyz/piece/three-3/", "first party page")
+        try check(Piece.creditURL(at: Date(timeIntervalSince1970: 123.99)).query == "at=123", "playback date")
+        print("Routes • allowlisted channels, bounded dates, known lessons, artwork page")
+    }
+
+    static func listings() async throws {
+        let now = instant("2026-12-28T18:54:00Z")
+        let office = """
+        <programme channel="office.officenoun" start="20261228190000 +0000" stop="20261228190600 +0000"><title>Two</title></programme>
+        <programme channel="office.officenoun" start="20261228105400 -0800" stop="20261228110000 -0800"><title>Sun &amp; Sea</title></programme>
+        <programme channel="office.officenoun" start="20261228190000 +0000" stop="20261228190600 +0000"><title>Two</title></programme>
+        <programme channel="office.officenoun" start="20261228184800 +0000" stop="20261228185400 +0000"><title>Over</title></programme>
+        <programme channel="office.officenoun" start="20261228190000 +0000" stop="20261228185900 +0000"><title>Broken</title></programme>
+        <programme channel="other" start="20261228190000 +0000" stop="20261228190600 +0000"><title>Other</title></programme>
+        """
+        let walls = """
+        <programme channel="walls.officenoun" start="20261228185400 +0000" stop="20261228190000 +0000">
+        <title><![CDATA[海 • part one]]></title><desc>Art by Erwän, lucas &amp; P1</desc></programme>
+        """
+        func read(_ body: String) throws -> Guide {
+            try GuideReader.parse(Data(("<tv>" + body + "</tv>").utf8), at: now)
+        }
+        var guide = try read(office + walls)
+        try check(guide.channels[.office]?.shows.count == 2, "sort, drop expired, reversed, duplicate and unrelated rows")
+        try check(guide.current(.office, at: now)?.title == "Sun & Sea", "XML fragments and time offset")
+        try check(guide.current(.office, at: now)?.progress(at: now.addingTimeInterval(180)) == 0.5, "progress")
+        try check(guide.current(.office, at: now.addingTimeInterval(360))?.title == "Two", "half-open boundary")
+        try check(guide.next(.office, at: now)?.title == "Two", "next")
+        try check(guide.current(.walls, at: now)?.title == "海 • part one", "CDATA")
+        try check(guide.current(.walls, at: now)?.matches("lucas") == true, "artist search")
+        try check(guide.current(.office, at: now.addingTimeInterval(720)) == nil, "no invented programme")
+        guide.merge(try read(office), at: now)
+        try check(guide.current(.walls, at: now) != nil, "partial response keeps good station")
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let service = BroadcastService(cacheURL: directory.appendingPathComponent("guide.json"))
+        await service.store(guide)
+        let cached = await service.cached(at: now)
+        try check(cached == guide, "offline cache")
+        let expired = await service.cached(at: now.addingTimeInterval(720))
+        try check(expired.channels.isEmpty, "cache expiry")
+        for bad in ["", "<tv>", "<tv></tv>", "<wrong>" + office + "</wrong>",
+                    "<!DOCTYPE tv><tv>" + office + "</tv>", "<tv>" + office + "</tv><bad/>",
+                    String(repeating: "X", count: GuideReader.maxBytes + 1)] {
+            try check((try? GuideReader.parse(Data(bad.utf8), at: now)) == nil, "malformed guide")
+        }
+        print("Guide • partial feeds, XML, boundaries, expiry and file cache")
+    }
+}

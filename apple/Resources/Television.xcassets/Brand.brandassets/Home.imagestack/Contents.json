@@ -1,0 +1,17 @@
+{
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
+  },
+  "layers" : [
+    {
+      "filename" : "Clerk.imagestacklayer"
+    },
+    {
+      "filename" : "Windows.imagestacklayer"
+    },
+    {
+      "filename" : "Sun.imagestacklayer"
+    }
+  ]
+}

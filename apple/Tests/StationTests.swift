@@ -1,0 +1,88 @@
+import XCTest
+import SwiftUI
+import UIKit
+import AVFoundation
+@testable import OfficeNoun
+
+/// Hosted tests use the built product's resources on the target platform.
+final class StationTests: XCTestCase {
+    private func library() throws -> StationLibrary {
+        let root = try XCTUnwrap(Bundle.main.resourceURL)
+        return try StationLibrary(directory: root.appendingPathComponent("Station"))
+    }
+
+    @MainActor func testBundledArtwork() async throws {
+        let collection = try library()
+        XCTAssertEqual(collection.lessons.count, 36)
+        for path in ["Office.png", "Owl.png"] + collection.lessons.map({ "cards/" + $0.card }) {
+            let art = try XCTUnwrap(collection.art(path), path)
+            XCTAssertGreaterThan(art.width, 0)
+            XCTAssertGreaterThan(art.height, 0)
+        }
+        let noun = collection.roster.noun(on: 127)
+        XCTAssertEqual(noun.department, "IT")
+        XCTAssertEqual(collection.roster.portrait(noun, side: 1024)?.width, 1024)
+    }
+
+    @MainActor func testNavigationAndRollover() async throws {
+        let today = OfficeCalendar.date(for: 127)
+        let model = StationModel(library: try library(), now: today, service: BroadcastService(cacheURL: nil))
+        func route(_ url: String) throws { model.open(try XCTUnwrap(URL(string: url))) }
+        try route("officenoun://watch/walls")
+        XCTAssertEqual(model.playing, .walls)
+        try route("officenoun://watch/missing")
+        XCTAssertEqual(model.playing, .walls)
+        try route("officenoun://guide/office")
+        XCTAssertNil(model.playing)
+        XCTAssertEqual(model.section, .guide)
+        XCTAssertEqual(model.selectedStation, .office)
+        try route("officenoun://school/gps")
+        XCTAssertEqual(model.section, .school)
+        XCTAssertEqual(model.selectedLesson, 1)
+        try route("officenoun://day/1")
+        XCTAssertEqual(model.section, .roster)
+        model.now = OfficeCalendar.date(for: 128)
+        XCTAssertEqual(model.day, 1)
+        try route("officenoun://day/128")
+        model.now = OfficeCalendar.date(for: 129)
+        XCTAssertEqual(model.day, 129)
+    }
+
+    @MainActor func testPlatformLayout() async throws {
+        #if os(tvOS)
+        XCTAssertTrue(Layout.isTV)
+        let widths: [CGFloat] = [1720, 1920]
+        #else
+        XCTAssertFalse(Layout.isTV)
+        let widths: [CGFloat] = [320, 390, 768, 1024]
+        #endif
+        let model = StationModel(library: try library(), service: BroadcastService(cacheURL: nil))
+        model.selectedLesson = 0
+        for width in widths {
+            let size = CGSize(width: width, height: Layout.isTV ? 960 : 844)
+            let layout = Layout(size: size, television: Layout.isTV, accessible: false)
+            XCTAssertEqual(layout.wide, width >= 710)
+            XCTAssertLessThan(layout.width, width)
+            for section in SectionID.allCases {
+                model.section = section
+                let host = UIHostingController(rootView: StationScreen(model: model))
+                host.loadViewIfNeeded()
+                host.view.frame = CGRect(origin: .zero, size: size)
+                host.view.layoutIfNeeded()
+                let fit = host.sizeThatFits(in: size)
+                XCTAssertGreaterThan(fit.height, 0)
+                XCTAssertLessThanOrEqual(fit.width, size.width + 1, section.rawValue)
+            }
+        }
+    }
+
+    @MainActor func testNoAttributionWithoutBroadcastTime() async {
+        let playback = Playback(channel: .walls, service: BroadcastService(cacheURL: nil))
+        playback.lookup()
+        XCTAssertTrue(playback.missingCredit)
+        XCTAssertNil(playback.credit)
+        playback.stop()
+        XCTAssertFalse(playback.missingCredit)
+        XCTAssertNil(playback.player.currentItem)
+    }
+}

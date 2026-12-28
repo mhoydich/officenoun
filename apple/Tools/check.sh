@@ -1,0 +1,43 @@
+#!/bin/bash
+# The default checks use bundled files and a synthetic XMLTV fixture, entirely offline.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+work=$(mktemp -d "${TMPDIR:-/tmp}/officenoun-check.XXXXXXXX")
+trap 'rm -rf "$work"' EXIT
+swift=(swiftc -j 4 -parse-as-library -swift-version 6 -warnings-as-errors
+       -module-cache-path "${OFFICE_MODULE_CACHE:-$work/modules}")
+station="$PWD/Resources/Station"
+case "${1:-offline}" in
+    offline)
+        "${swift[@]}" Core/*.swift Tests/CoreChecks.swift -o "$work/core"
+        if [[ -n "${OFFICE_GUIDE:-}" ]]; then
+            "$work/core" "$station" "$OFFICE_GUIDE"
+        else
+            "$work/core" "$station"
+        fi
+        plutil -lint Configuration/*.plist Configuration/*.entitlements Resources/PrivacyInfo.xcprivacy \
+            OfficeNoun.xcodeproj/project.pbxproj
+        xmllint --noout --nonet OfficeNoun.xcodeproj/xcshareddata/xcschemes/*.xcscheme
+        ;;
+    live)
+        "${swift[@]}" Core/*.swift App/Playback.swift Tests/LiveChecks.swift -o "$work/live"
+        "$work/live"
+        ;;
+    parity)
+        "${swift[@]}" Core/*.swift Tests/RosterDump.swift -o "$work/dump"
+        "$work/dump" "$station" | node Tests/parity.mjs "${2:-..}"
+        ;;
+    render)
+        sources=()
+        for file in App/*.swift; do
+            if [[ "$file" != App/OfficeNounApp.swift ]]; then sources+=("$file"); fi
+        done
+        "${swift[@]}" -D STATION_RENDER Core/*.swift "${sources[@]}" Tests/Render.swift -o "$work/render"
+        if [[ -n "${OFFICE_GUIDE:-}" ]]; then
+            "$work/render" "$station" "${2:-Local/Previews}" "$OFFICE_GUIDE"
+        else
+            "$work/render" "$station" "${2:-Local/Previews}"
+        fi
+        ;;
+    *) echo "Usage: Tools/check.sh [offline|live|parity [repository]|render [output]]" >&2; exit 2 ;;
+esac
