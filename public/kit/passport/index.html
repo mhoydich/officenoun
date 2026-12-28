@@ -38,20 +38,65 @@
       <div data-town-presence data-room="/kit/passport"></div>
     </section>
 
+    <section class="ou-card tp-stack" aria-labelledby="h-doors">
+      <h2 id="h-doors">3. new ways through the door</h2>
+
+      <div class="tp-stack">
+        <h3>keepsake-as-key (png card)</h3>
+        <p class="tp-meta">Hide your encrypted badge seed inside a valid PNG (PBKDF2 + AES-256-GCM). Drop the PNG back on any device to restore your badge—nothing is uploaded.</p>
+        <form class="tp-form" id="keepsake-save-form">
+          <label class="ou-sr" for="keepsake-pass">keepsake passphrase</label>
+          <input id="keepsake-pass" type="password" minlength="8" placeholder="8+ character passphrase" autocomplete="new-password">
+          <button class="ou-btn" type="submit">download keepsake png</button>
+        </form>
+        <form class="tp-form" id="keepsake-open-form">
+          <label class="ou-sr" for="keepsake-file">keepsake png file</label>
+          <input id="keepsake-file" type="file" accept="image/png">
+          <label class="ou-sr" for="keepsake-unlock">unlock passphrase</label>
+          <input id="keepsake-unlock" type="password" placeholder="passphrase to unlock" autocomplete="off">
+          <button class="ou-btn ou-ghost" type="submit">restore from png</button>
+        </form>
+        <p class="tp-meta" id="keepsake-msg" role="status"></p>
+      </div>
+
+      <div class="tp-stack">
+        <h3>open the door (room vouch)</h3>
+        <p class="tp-meta">Sign a 2-minute Ed25519 door pass so a friend's fresh browser can countersign and step straight in.</p>
+        <div class="tp-form">
+          <button class="ou-btn ou-ghost" type="button" id="vouch-btn">mint 2-minute door pass</button>
+          <p class="tp-meta" id="vouch-msg" role="status"></p>
+        </div>
+      </div>
+
+      <div class="tp-stack">
+        <h3>knock by email (reverse magic link)</h3>
+        <p class="tp-meta">Tap one <code>mailto:</code> link and hit send from your own Mail app. No spam folder, no broken iOS in-app browser.</p>
+        <div class="tp-form">
+          <button class="ou-btn ou-ghost" type="button" id="knock-btn">get a knock link</button>
+          <a class="ou-btn" id="knock-link" hidden>open mail to knock</a>
+          <p class="tp-meta" id="knock-msg" role="status"></p>
+        </div>
+      </div>
+    </section>
+
     <section class="ou-card tp-stack" aria-labelledby="h-dropin">
-      <h2 id="h-dropin">3. drop it on any site</h2>
+      <h2 id="h-dropin">4. drop it on any site</h2>
       <pre class="tp-pre"><code>&lt;link rel="stylesheet" href="https://officenoun.xyz/kit/town-kit.css"&gt;
 &lt;script src="https://officenoun.xyz/kit/passport.js" defer&gt;&lt;/script&gt;
 &lt;script src="https://officenoun.xyz/kit/presence.js" defer&gt;&lt;/script&gt;
+&lt;script src="https://officenoun.xyz/kit/keepsake-key.js" defer&gt;&lt;/script&gt;
+&lt;script src="https://officenoun.xyz/kit/doors-vouch.js" defer&gt;&lt;/script&gt;
 
 &lt;div data-town-passport data-issuer="https://pointcast.xyz"&gt;&lt;/div&gt;
 &lt;div data-town-presence data-room="/open"&gt;&lt;/div&gt;</code></pre>
-      <p class="tp-meta">Publish <code>/.well-known/town.json</code> on your domain and copy <code>functions/auth/</code> for stateless first-party PKCE + FedCM cookies with zero database.</p>
+      <p class="tp-meta">Publish <code>/.well-known/town.json</code> on your domain and copy <code>functions/auth/</code> for stateless first-party PKCE + FedCM + mailto-knock auth with zero database.</p>
     </section>
   </main>
 
   <script src="../passport.js" defer></script>
   <script src="../presence.js" defer></script>
+  <script src="../keepsake-key.js" defer></script>
+  <script src="../doors-vouch.js" defer></script>
   <script src="demo.js" defer></script>
 </body>
 </html>

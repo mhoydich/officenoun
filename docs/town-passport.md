@@ -136,4 +136,9 @@ Any page on any domain can adopt both in two script tags (live demo at `/kit/pas
 ### Reference modules in this repository
 - **Relying site (any domain, zero DB):** `functions/_lib/town-auth.js`, `functions/auth/start.js`, `functions/auth/callback.js`, `functions/auth/session.js` — re-discovers issuer metadata on callback, checks PKCE (`S256`) + `state` + `nonce`, auto-refreshes JWKS on key rotation, and enforces `Vary: Cookie` + same-origin CSRF checks.
 - **Home Town issuer & presence hub:** `functions/_lib/town-issuer.js` — URL Client ID metadata verification, PKCE `S256` verify, stateless HMAC-sealed Email Magic Link + 6-digit OTP, Ed25519 JWKS export + Passport JWT minting, `/fedcm.json` builder, and in-band WebSocket presence handshake verifier (`did:key` badge or federated Passport JWT).
+- **New low-friction onboarding doors:**
+  - **Keepsake-as-Key (`public/kit/keepsake-key.js`):** PBKDF2-SHA256 (600k rounds) + AES-256-GCM encrypted badge seed embedded in a standard PNG `tEXt` chunk (`town-passport`), restored locally by dropping the picture onto any device.
+  - **Open the Door (`public/kit/doors-vouch.js`):** Short-lived Ed25519-signed door passes (single QR/link, guest countersigns with their own `did:key`) and direct vouches—zero-server web-of-trust (`L1.5`).
+  - **Reverse Magic Link (`functions/_lib/town-knock.js`, `functions/auth/knock.js`):** Visitor taps `mailto:door@officenoun.xyz?subject=knock%20<word-nnnn>` from their own Mail app; Cloudflare Email Worker verifies aligned `dkim=pass` and unlocks the already-open tab (zero outbound email cost, zero spam folder, never breaks in iOS in-app browsers).
+
 
