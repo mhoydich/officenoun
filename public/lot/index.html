@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Draw a building · Office Noun</title>
+<meta name="description" content="There’s an empty lot on Anybody Street. Draw a building with your finger, 32 squares by 32, and it goes up next to everybody else’s. Somebody moves in.">
+<meta property="og:title" content="there’s an empty lot on anybody street">
+<meta property="og:description" content="draw a building with your finger. it goes up next to everybody else’s, and somebody moves in.">
+<meta property="og:url" content="https://officenoun.xyz/lot/">
+<meta property="og:image" content="https://officenoun.xyz/lot/card.png">
+<meta property="og:image:alt" content="A street of pixel buildings: a toaster, a wedge of cheese and a big potted plant, each with a front door. There’s one empty lot with a sign in it that says YOURS, and a Noun with a house for a head is standing next to it.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#91d5e4">
+<link rel="stylesheet" href="../ways/ways.css">
+<link rel="stylesheet" href="lot.css">
+</head>
+<body>
+<header class="sky"><a href="/">office noun</a><a href="#street-so-far">Anybody Street</a></header>
+<main>
+  <section id="lot" aria-labelledby="title">
+    <div class="sky"><div class="top">
+      <h1 id="title">Draw a building</h1>
+      <p class="lead" id="lead">There’s an empty lot. Put something on it.</p>
+    </div></div>
+    <div class="scene"><canvas id="board" aria-hidden="true"></canvas><div id="pad" tabindex="0" role="application" aria-label="The empty lot, 32 squares across and 32 up. You can use the arrow keys and the space bar." aria-describedby="hint"></div></div>
+    <div class="road">
+      <noscript><p class="wide">Drawing needs JavaScript. You can still tell @officenoun on X what you’d build, and we’ll draw it.</p></noscript>
+      <form class="wide" id="make" hidden>
+        <div class="kit" id="kit">
+          <p id="hint" role="status"></p>
+          <div id="paints" role="group" aria-label="Paint"></div>
+          <div class="four" id="tools" role="group" aria-label="What to draw with">
+            <button type="button" data-tool="block">Block</button><button type="button" data-tool="pen">Pen</button><button type="button" data-tool="door">Door</button><button type="button" data-tool="pane">Window</button>
+          </div>
+          <div class="four small"><button type="button" id="both" aria-pressed="false">Both sides</button><button type="button" id="undo">Undo</button><button type="button" id="clear">Clear it</button><button type="button" id="start">Start me off</button></div>
+        </div>
+        <div class="papers">
+          <label for="name">What is it?</label>
+          <div class="pair"><input id="name" type="text" maxlength="60" autocomplete="off" autocapitalize="sentences" enterkeyhint="done"><button type="button" id="give">Give me one</button></div>
+          <label for="by">Who built it? <span>You can leave this out.</span></label>
+          <input id="by" type="text" maxlength="60" autocomplete="off" autocapitalize="off" enterkeyhint="done">
+          <p id="said" role="alert" hidden></p>
+          <button type="submit" id="go">Put it on the street</button>
+          <p class="fine">It’ll be up where anybody can see it, and anybody can use it, because the whole street’s CC0. The front desk looks at each one first, and the front desk is an AI. So nothing rude, please, and no real people or real logos.</p>
+        </div>
+      </form>
+      <div class="wide" id="after" hidden>
+        <div class="plate" role="status"><p class="far" id="where"></p><p class="big" id="what"></p><p id="whose"></p><p id="wait"></p></div>
+        <div class="stack"><a class="button" id="tell" target="_blank" rel="noopener">Tell somebody on X</a><button type="button" id="save">Save the picture</button><button type="button" id="copy">Copy the link</button><button type="button" id="again">Draw another</button></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="street-so-far" aria-labelledby="so-far" hidden>
+    <div class="sky"><div class="top">
+      <h2 id="so-far">Anybody Street</h2>
+      <p class="lead" id="count"></p>
+    </div></div>
+    <div id="walk">
+    <div class="ways" id="ways" role="group" aria-label="Ways to look at the street" hidden>
+      <button type="button" data-way="walk" aria-pressed="true">Walk</button>
+      <button type="button" data-way="all" aria-pressed="false" data-far="Oldest first" data-name="The whole street" data-say="Tap one and you’ll be standing outside it.">All</button>
+      <button type="button" data-way="height" aria-pressed="false" data-far="By height" data-name="Short to tall" data-say="Nobody asked them to line up. They just do.">Height</button>
+      <button type="button" data-way="color" aria-pressed="false" data-far="By color" data-name="Red to black" data-say="It goes by whichever paint there’s most of.">Color</button>
+      <button type="button" data-way="wheel" aria-pressed="false">Wheel</button>
+    </div>
+    <div class="view" id="view" data-way="walk">
+      <div class="street" id="street" tabindex="0" role="group" aria-label="The buildings side by side. Scroll sideways to walk along."></div>
+      <div class="stage" id="stage" hidden></div>
+    </div>
+    <div class="road signs">
+      <div class="sign" aria-live="polite"><p id="far"></p><p id="title-of"></p><p id="say"></p></div>
+      <img class="me" src="house.svg" width="320" height="320" alt="A Noun with a house for a head, out for a walk.">
+      <div class="knobs"><button type="button" id="walking">Walk</button><button type="button" id="mine">Draw one</button></div>
+    </div>
+    </div>
+  </section>
+
+  <section class="how">
+    <h2>How it works</h2>
+    <p>Every lot’s 32 squares across and 32 up, the same as a Noun. You draw the building, and a Noun moves in. We don’t pick which one, and neither do you. It comes out of the drawing, so if you move one brick you might get a different neighbor.</p>
+    <p>The first twelve are ours, so nobody had to go first.</p>
+    <p>We got the idea from <a href="https://gradient.horse">gradient.horse</a>, by Michail Rybakov. You draw a horse there, and it runs off along the horizon with everybody else’s. Go and draw a horse as well.</p>
+    <p>We’ve also got <a href="/dream-street/">a street on Tezos</a> and <a href="/turf/">an office on Ethereum</a>. Other people drew those, and we bought them.</p>
+    <p class="fine">The buildings are CC0, so anybody can use them for anything. If one’s yours and you’d like it taken down, or it shouldn’t have gone up, tell <a href="https://x.com/officenoun">@officenoun</a> and we’ll take it down.</p>
+  </section>
+</main>
+<footer>Nouns are CC0, and so’s this. Not affiliated with Nouns DAO.</footer>
+<script type="module" src="lot.js"></script>
+</body>
+</html>

@@ -2,6 +2,79 @@
  "about": "One row for each person on our walls, for the pages at /by/. The pieces are slugs in data/pieces.json. The wallet finds the same person in public/live/walls/art.json, which knows their first and newest work and who owns whose. row is who's standing in the photo, left to right. words is only here when we picked a different line of theirs than the live walls did. scripts/by.mjs makes the pages. shelf is for somebody art.json doesn't have yet: their first, their newest, who they own something by and who owns something of theirs. more is other work of theirs to show, and began is what to call the first one. also is links that come after a person's own. moved is for addresses that used to be somebody's page. aside is one line about what somebody collects.",
  "people": [
   {
+   "slug": "p1",
+   "name": "P1",
+   "x": "PWITHTHEONE",
+   "wallet": "tz2CxkyjP6w2wWXpX1FW8y6o3C5GDyxB8g7H",
+   "pieces": [
+    "rat-race",
+    "meow-the-croco-rider"
+   ],
+   "hi": "hi p1. they're both up.",
+   "at": [
+    721,
+    641,
+    78,
+    78
+   ],
+   "row": [
+    "macaroni",
+    "cat",
+    "trashcan",
+    "croc-hat",
+    "cordlessphone",
+    "owl",
+    "skateboard"
+   ],
+   "words": "Hi, I’m P1. I do pixel art. Pleased to meet you."
+  },
+  {
+   "slug": "caroxaurio",
+   "name": "caroxaurio",
+   "x": "caroxaurio",
+   "wallet": "tz1UddFaBjqSw6NSpfEue64CUjgb24SkWX7b",
+   "pieces": [
+    "flamercy"
+   ],
+   "hi": "hi caroxaurio. it's up. so's the pigeon.",
+   "at": [
+    1,
+    721,
+    78,
+    78
+   ],
+   "row": [
+    "wizardhat",
+    "pizza",
+    "owl",
+    "flamingo"
+   ],
+   "words": "Why fly when you can ride on a slice of pizza?"
+  },
+  {
+   "slug": "daniel-w",
+   "name": "Daniel W.",
+   "x": "danielwponto02",
+   "wallet": "tz1NnocCetPcTzSgj1PWJSP4nzYBx5VCkHQ1",
+   "pieces": [
+    "blckwrx-32-transmutation"
+   ],
+   "hi": "hi daniel. it's up, and it's still on fire.",
+   "at": [
+    81,
+    721,
+    78,
+    78
+   ],
+   "row": [
+    "lightning-bolt",
+    "owl",
+    "crt-bsod",
+    "volcano"
+   ],
+   "words": "The CMYK wizard. Sometimes black and white."
+  },
+  {
    "slug": "masterhanger",
    "ps": "the ski lift wants to know how you do five floors without snow.",
    "name": "masterhanger",

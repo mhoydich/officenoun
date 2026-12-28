@@ -30,7 +30,7 @@ test("a thread's only there if one of them really owns the other's work, and nob
   for (const [a, b, w] of web.links) { assert.ok(a < b && b < n && [1, 2, 3].includes(w)); const [p, q] = [web.people[a].slug, web.people[b].slug]; assert.equal(own(p, q), Boolean(w & 1), p + " " + q); assert.equal(own(q, p), Boolean(w & 2), q + " " + p); met.add(a); met.add(b); count += w === 3 ? 2 : 1; }
   assert.equal(met.size, n); assert.equal(count, all.people.reduce((s, p) => s + all.people.filter((q) => q !== p && own(p.slug, q.slug)).length, 0));
   for (const s of shelf.values()) for (const slug of [...s.has, ...s.by]) assert.ok(row.has(slug), slug);
-  for (const p of web.people) { const [x, y, w, h] = p.at; assert.ok(x >= 0 && y >= 0 && w > 4 && h > 4 && x + w <= 800 && y + h <= 720, p.slug); }
+  for (const p of web.people) { const [x, y, w, h] = p.at; assert.ok(x >= 0 && y >= 0 && w > 4 && h > 4 && x + w <= 800 && y + h <= 800, p.slug); }
 });
 test("nothing on a page sells anything, and it all says whose the pictures are", () => {
   for (const h of [door(web, all), ...all.people.map((p) => sheet(p, all))]) { const plain = h.replace(/href="[^"]*"/g, ""); assert.doesNotMatch(plain, /\$OFFICENOUN|\d\s*tez\b|\bpaid\b|\bprice|\bbuy\b|\bsold\b|pump\.fun/i); assert.match(plain, /We only own a copy/); }

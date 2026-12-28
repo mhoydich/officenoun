@@ -1,6 +1,22 @@
 {
  "about": "The book the guards write in, one line for each picture on our walls. A line says something true about that picture, kindly. \"words\" are the artist's own, copied exactly from what they wrote about the piece or about themselves; scripts/walls.mjs checks that they are.",
  "lines": {
+  "KT1Qz9Wu3QX5BBKy8FGzsgYiceTaqbZmXZJc/36": {
+   "line": "he’s promised that fish to the crocodile four times now.",
+   "words": "LEGGO CROCO !"
+  },
+  "KT1Qz9Wu3QX5BBKy8FGzsgYiceTaqbZmXZJc/47": {
+   "line": "bins go out on sunday night. these two went early.",
+   "words": "3 2 1 GO !"
+  },
+  "KT1VVEv27tVURxSQYJpMgpuZxc4NKTQoNhD6/4": {
+   "line": "i was a pigeon once, for a party. it’s harder than it looks.",
+   "words": "A dream come true."
+  },
+  "KT1ABUhpy4eBgyjBYMWHtjDiaAeomvQo3tpw/37": {
+   "line": "there’s a small fire over that computer. i’ve told facilities.",
+   "words": "The CMYK wizard. Sometimes black and white."
+  },
   "KT1XaCf6gkjFnKg3QmPfn6gep53moMvjkj1E/43079": {
    "line": "somebody lives behind that. i’ve heard the turntable.",
    "words": "clean vector art"
