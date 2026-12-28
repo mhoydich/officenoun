@@ -1,0 +1,40 @@
+@font-face{font-family:Jost;font-weight:500;src:url(../lights/jost-latin-500-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Jost;font-weight:700;src:url(../lights/jost-latin-700-normal.woff2) format("woff2");font-display:swap}
+*{box-sizing:border-box}[hidden]{display:none!important}html{-webkit-text-size-adjust:100%}
+/* the sky's the same blue in every one of their pictures, so the page just carries it on */
+:root{--ink:#13204d;--sky:#91d5e4;--road:#434a61;--cab:#ffc110;--red:#c92c12;--w:min(84vw,50vh,540px);color-scheme:light}
+@supports(height:1svh){:root{--w:min(84vw,50svh,540px)}}
+body{margin:0;background:#fff;color:var(--ink);font:500 20px/1.5 Jost,Futura,"Avenir Next",system-ui,sans-serif}
+a{color:inherit;text-underline-offset:4px}:focus-visible{outline:4px solid var(--red);outline-offset:3px}
+.sky{background:var(--sky);display:flow-root}
+header.sky{display:flex;justify-content:space-between;gap:16px;padding:8px clamp(16px,3vw,32px);font-weight:700}header a{padding:12px 0;text-decoration:none}header a:hover{text-decoration:underline}
+.top,.under,.around,.how,footer{max-width:1240px;margin:0 auto;padding:0 clamp(16px,3vw,32px)}
+h1{margin:6px 0 14px;font-size:clamp(50px,9vw,104px);line-height:.9;letter-spacing:-.045em;font-weight:700;text-wrap:balance}
+h2{margin:0 0 10px;font-size:clamp(34px,5vw,60px);line-height:1;letter-spacing:-.035em;font-weight:700}
+h3{margin:0 0 10px;font-size:20px;line-height:1.2;font-weight:700}
+.lead{margin:0;font-size:clamp(20px,2.2vw,27px);line-height:1.35;max-width:34em}
+.street{display:flex;overflow-x:auto;overflow-y:hidden;background:var(--sky);scrollbar-width:none;-webkit-overflow-scrolling:touch}.street::-webkit-scrollbar{display:none}.street:focus-visible{outline-offset:-4px}@media(hover:hover){.street{cursor:grab}.street:active{cursor:grabbing}}
+/* room at both ends, so the office starts in the middle and the last place finishes there */
+.street::before,.street::after{content:"";flex:none;width:calc((100% - var(--w))/2)}
+.lot{flex:none;width:var(--w)}.lot img{display:block;width:100%;height:auto;-webkit-user-drag:none;user-select:none}
+.road{position:relative;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:0 24px;align-items:end;background:var(--road);color:#fff;padding:16px clamp(16px,3vw,32px) 0;min-height:176px}
+.road::before{content:"";position:absolute;inset:0 0 auto;height:7px;background:repeating-linear-gradient(90deg,var(--cab) 0 44px,transparent 44px 80px)}
+.sign{align-self:start;padding:12px 0 16px;min-height:158px}.sign p{margin:0}#far{font-weight:700;font-size:17px;line-height:1.3;color:var(--cab)}#name{font-weight:700;font-size:clamp(26px,3vw,42px);letter-spacing:-.02em;line-height:1.08;overflow-wrap:anywhere}#say{font-size:18px;line-height:1.35;margin:6px 0 2px;max-width:27em}#see{display:inline-block;padding:6px 0;font-size:17px}
+.me{display:block;width:clamp(118px,13vw,176px);height:auto}.go .me{animation:step .5s steps(2,jump-none) infinite alternate}@keyframes step{to{transform:translateY(7px)}}
+.knobs{align-self:start;justify-self:end;display:flex;flex-direction:column;align-items:stretch;gap:10px;padding:18px 0}
+button{font:700 19px/1.15 Jost,Futura,sans-serif;min-height:50px;padding:8px 18px;border:3px solid var(--cab);background:var(--cab);color:var(--ink);cursor:pointer}
+#go{background:none;border-color:#fff;color:#fff}@media(hover:hover){button:hover,#go:hover{background:#fff;border-color:#fff;color:var(--ink)}}.road :focus-visible{outline-color:#fff}
+.quiet{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.under{padding-top:14px;font-size:19px}
+.around{padding-top:54px}.around>p{margin:0 0 20px;max-width:36em}
+.plan{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:28px 48px;align-items:start}
+#map{display:block;width:100%;height:auto;background:#e6f4f8;cursor:pointer;touch-action:manipulation}
+#plots rect{fill:#bfdfe8}.ours{fill:var(--red)}.home{fill:var(--cab);stroke:var(--ink);stroke-width:.7}#map text{font:700 3.6px Jost,Futura,sans-serif;fill:var(--ink);stroke:#e6f4f8;stroke-width:1.1px;paint-order:stroke;stroke-linejoin:round}
+#way{fill:none;stroke:var(--ink);stroke-width:.8;stroke-linejoin:round}#dot{fill:none;stroke:var(--ink);stroke-width:.8}
+ol{list-style:none;margin:0;padding:0;columns:230px;column-gap:36px}
+li{break-inside:avoid;border-top:3px solid var(--ink)}li a{display:flex;gap:12px;padding:8px 0;font-weight:700;line-height:1.35;text-decoration:none}li a:hover{color:var(--red)}li span{min-width:1.6em;font-weight:500;font-variant-numeric:tabular-nums}li.here a{color:var(--red)}
+.how{padding-top:58px;padding-bottom:34px}.how p{max-width:36em;margin:0 0 14px}.how .fine{margin-top:26px;font-size:17px}
+footer{padding-top:14px;padding-bottom:34px;font-size:17px}
+@media(min-width:861px){#map{position:sticky;top:24px}}@media(max-width:860px){.plan{grid-template-columns:minmax(0,1fr)}#map{max-width:560px}}
+@media(max-width:640px){.road{grid-template-columns:auto minmax(0,1fr);gap:0 16px}.sign{grid-column:1/-1;min-height:172px;padding-bottom:4px}.me{width:112px}.knobs{align-self:center;justify-self:stretch;padding:0 0 14px}}
+@media(prefers-reduced-motion:reduce){.me{animation:none!important}}
