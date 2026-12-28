@@ -112,14 +112,21 @@ $("select-badge").onclick = async () => {
   if (saving || !next) return;
   saving = true;
   try { saved(await rememberBadge(next)); }
-  catch { $("name-msg").textContent = "couldn’t change badges on this device."; }
+  catch (error) {
+    if (error.message === "badge-removed") await load();
+    $("name-msg").textContent = "couldn’t change badges on this device.";
+  }
   finally { saving = false; }
 };
 $("remove").onclick = async () => {
   if (!person || saving) return;
   saving = true;
   try {
-    if (!await Me.forget(person)) { $("name-msg").textContent = "couldn’t remove this badge."; return; }
+    if (!await Me.forget(person)) {
+      await load();
+      $("name-msg").textContent = "couldn’t remove this badge. check the badges saved here.";
+      return;
+    }
     await load();
     P?.init();
     $("name-msg").textContent = "badge removed from this browser.";
@@ -182,16 +189,17 @@ $("join").onclick = () => {
 $("neighbours").addEventListener("toggle", () => { if (!$("neighbours").open) leave(); });
 window.addEventListener("pagehide", leave);
 
-async function load() {
+async function load(refresh = false) {
+  const before = person;
   const list = await Me.everybody();
-  people = list.filter(p => p.address && p.keys?.privateKey);
+  if (refresh && (before !== person || saving)) return;
+  const next = list.filter(p => p.address && p.keys?.privateKey);
+  // Returning from a file picker or password manager should leave the current form intact.
+  if (refresh && next.length === people.length && next.every((p, i) => p.address === people[i].address && p.name === people[i].name)) return;
+  people = next;
   render(people[0] || null);
   if (!person && list[0]) { $("name-in").value = list[0].name; portrait(list[0].name); }
 }
 await load();
 await invitations.open();
-window.addEventListener("pageshow", e => { if (e.persisted) load(); });
-window.addEventListener("storage", e => {
-  if (e.key !== "officenoun.me" && e.key !== null) return;
-  if (!saving) load();
-});
+Me.watchBadges(() => load(true));

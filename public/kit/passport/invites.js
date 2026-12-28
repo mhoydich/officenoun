@@ -1,4 +1,5 @@
 import { deskName } from "../../open/backup.js";
+import { stillHere } from "../../open/me.js";
 import { jobs } from "../../open/arrival.js";
 
 const $ = id => document.getElementById(id);
@@ -68,6 +69,8 @@ export function setupInvites(fragment, current, choose) {
     const p = current(), turn = revision;
     if (!p || !V) return;
     try {
+      if (!await stillHere(p)) throw Error("badge-removed");
+      if (turn !== revision) return;
       const job = $("offer-job").checked && jobs.includes($("job").value) ? $("job").value : undefined;
       const pass = await V.createDoorPass(p, { ...scope, ttlSeconds: 120, job });
       if (turn !== revision) return;
@@ -126,6 +129,8 @@ export function setupInvites(fragment, current, choose) {
     if (!p) { $("name-in").focus(); return; }
     accept.disabled = true;
     try {
+      if (!await stillHere(p)) throw Error("badge-removed");
+      if (pass !== incoming || p !== current()) return;
       const claim = await V.claimDoorPass(pass, p, scope);
       const checked = await V.verifyDoorPassClaim(claim, scope);
       if (!checked || checked.guest !== p.address) throw Error();

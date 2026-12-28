@@ -1,7 +1,7 @@
 /* The private copy and the public picture have different canvases, filenames and click paths. CC0. */
 import { make } from "./copied/badge.js";
 import { checkIn } from "./rules.js";
-import { rememberBadge } from "./me.js";
+import { rememberBadge, stillHere } from "./me.js";
 export { rememberBadge };
 import "../kit/keepsake-key.js";
 
@@ -110,6 +110,7 @@ export function backupForm(panel, current) {
     try {
       const { person, canvas } = current();
       const sealed = await sealPicture(await privateCanvas(canvas), person, pass);
+      if (!await stillHere(person)) throw Error("badge-removed");
       if (turn !== revision || !panel.open) return;
       url = URL.createObjectURL(new Blob([sealed], { type: "image/png" }));
       link.href = url;

@@ -31,6 +31,7 @@
   };
   var listeners = [];
   var drawerPromise = null;
+  var stored = new WeakSet();
   var channel = null;
 
   var WALLET_RE = {
@@ -197,6 +198,7 @@
       .sort(function (a, b) { return (Number(b.last) || 0) - (Number(a.last) || 0); });
     if (valid.length) {
       state.local = valid[0];
+      stored.add(state.local);
       return state.local;
     }
     var hint = readHint();
@@ -208,6 +210,7 @@
     var name = cleanName(rawName);
     if (!name) throw new Error("bad-name");
     if (!state.local) await loadLocal();
+    var existing = stored.has(state.local);
     var p = state.local && state.local.address
       ? Object.assign({}, state.local, { name: name, last: Date.now() })
       : { name: name, address: "", keys: null, seed: null, far: false, on: [], days: [], last: Date.now() };
@@ -219,10 +222,21 @@
         p.seed = b.seed;
       } catch (e) { /* older browser: keep name only */ }
     }
-    state.local = p;
     if (p.address) {
-      try { await idbUse("readwrite", function (s) { return s.put(Object.assign({}, p)); }); } catch (e) { /* ignore */ }
+      try {
+        var written = await idbUse("readwrite", function (s) {
+          if (!existing) return s.put(Object.assign({}, p));
+          var key = s.getKey(p.address);
+          key.onsuccess = function () { if (key.result === p.address) s.put(Object.assign({}, p)); };
+          return key;
+        });
+        if (written !== p.address) throw new Error("badge-removed");
+        stored.add(p);
+      } catch (e) {
+        if (existing) { await loadLocal(); emit(); throw e; }
+      }
     }
+    state.local = p;
     writeHint(name);
     emit();
     broadcastSync("local");
@@ -258,6 +272,7 @@
     var old = all.find(function (v) { return v.address === p.address; });
     if (old) { p.days = old.days || []; p.on = old.on || []; }
     await idbUse("readwrite", function (s) { return s.put(Object.assign({}, p)); });
+    stored.add(p);
     state.local = p;
     writeHint(p.name);
     emit();
@@ -499,6 +514,13 @@
     if (!state.local) await loadLocal();
     var p = state.local;
     if (!p || !p.keys || !p.address) return null;
+    if (stored.has(p)) {
+      try {
+        if (await idbUse("readonly", function (s) { return s.getKey(p.address); }) !== p.address) {
+          await loadLocal(); emit(); return null;
+        }
+      } catch (e) { return null; }
+    }
     var sig = await signPresence(p.keys, site, room, nonce);
     return state.local === p ? { type: "badge", did: p.address, name: p.name || "", sig: sig } : null;
   }
