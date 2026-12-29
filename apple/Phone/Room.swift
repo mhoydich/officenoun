@@ -49,7 +49,7 @@ struct Room: View {
                 }
                 .opacity(1 - min(1, camera.closer * 2.4))
                 .allowsHitTesting(!close)
-                .accessibilityHidden(close) // iOS still reads out things you can't see
+                .accessibilityHidden(close)
                 card(plan)
             }
             .frame(width: plan.size.width, height: plan.size.height, alignment: .topLeading)
@@ -277,24 +277,25 @@ struct Room: View {
         return .init(top: to.maxY + Plan.frame * to.width / plan.box(shape).width + 16, floor: plan.size.height - max(14, plan.bottom), roof: plan.top + 8)
     }
 
-    @ViewBuilder private func card(_ plan: Plan) -> some View {
-        if close, let picture = museum.picture, let hung = hung(plan) {
-            let shown = camera.zoom < 1.03 && !museum.walking
-            Card(picture: picture, note: museum.notes(picture), hung: hung, lift: lift, whole: $whole, onLift: { read(lift < 0.5, was: lift > 0.5) }, onBack: stepBack)
-                .frame(width: plan.size.width - plan.margin * 2, alignment: .leading)
-                .offset(x: plan.margin, y: hung.y(whole, lift) + (shown ? 0 : 26))
-                .opacity(shown ? min(1, max(0, (camera.closer - 0.5) * 2.2)) : 0)
-                .allowsHitTesting(shown)
-                .accessibilityHidden(!shown)
-                .animation(.easeOut(duration: 0.25), value: shown)
-                .transition(.asymmetric(insertion: .offset(y: 70).combined(with: .opacity), removal: .opacity.animation(.easeOut(duration: 0.12))))
-                .id(picture.id)
+    /// What you can't see isn't there at all. Something that's only invisible, iOS still reads out, whatever it's been told.
+    private func card(_ plan: Plan) -> some View {
+        let shown = close && camera.zoom < 1.03 && !museum.walking
+        return ZStack(alignment: .topLeading) {
+            if shown, let picture = museum.picture, let hung = hung(plan) {
+                Card(picture: picture, note: museum.notes(picture), hung: hung, lift: lift, whole: $whole, onLift: { read(lift < 0.5, was: lift > 0.5) }, onBack: stepBack)
+                    .frame(width: plan.size.width - plan.margin * 2, alignment: .leading)
+                    .offset(x: plan.margin, y: hung.y(whole, lift))
+                    .opacity(min(1, max(0, (camera.closer - 0.5) * 2.2)))
+                    .transition(.asymmetric(insertion: .offset(y: 70).combined(with: .opacity), removal: .opacity.animation(.easeOut(duration: 0.12))))
+                    .id(picture.id)
+            }
         }
+        .animation(Self.step, value: shown)
     }
 
     /// Where the owl was standing, once you've gone off on your own.
     private func back(_ plan: Plan) -> some View {
-        let away = museum.toOwl, lost = !museum.owlHere && !museum.walking && !museum.asleep
+        let away = museum.toOwl, lost = !museum.owlHere && !museum.walking && !museum.asleep && !close
         return ZStack(alignment: .leading) {
             if lost {
                 Button { museum.join() } label: {
@@ -324,22 +325,25 @@ struct Room: View {
     }
 
     private func buttons(_ plan: Plan) -> some View {
-        HStack(spacing: 2) {
-            Button(action: onSound) {
-                Image(systemName: senses.sounding ? "speaker.wave.2.fill" : "speaker.slash.fill").contentTransition(.symbolEffect(.replace)).frame(width: 48, height: 48).contentShape(Rectangle())
+        ZStack {
+            if !close, !museum.asleep {
+                HStack(spacing: 2) {
+                    Button(action: onSound) {
+                        Image(systemName: senses.sounding ? "speaker.wave.2.fill" : "speaker.slash.fill").contentTransition(.symbolEffect(.replace)).frame(width: 48, height: 48).contentShape(Rectangle())
+                    }
+                    .accessibilityLabel(senses.sounding ? "Sound off" : "Sound on")
+                    Button(action: onTelevision) { Image(systemName: "tv").frame(width: 48, height: 48).contentShape(Rectangle()) }
+                        .accessibilityLabel("Watch it on television")
+                    Button(action: onHours) { Image(systemName: "moon.fill").frame(width: 48, height: 48).contentShape(Rectangle()) }
+                        .accessibilityLabel("After hours. Games for a real room")
+                }
+                .transition(.opacity)
             }
-            .accessibilityLabel(senses.sounding ? "Sound off" : "Sound on")
-            Button(action: onTelevision) { Image(systemName: "tv").frame(width: 48, height: 48).contentShape(Rectangle()) }
-                .accessibilityLabel("Watch it on television")
-            Button(action: onHours) { Image(systemName: "moon.fill").frame(width: 48, height: 48).contentShape(Rectangle()) }
-                .accessibilityLabel("After hours. Games for a real room")
         }
         .buttonStyle(Pressed())
         .font(.system(size: 18, weight: .semibold))
         .foregroundStyle(Look.cream.opacity(0.75))
         .position(x: plan.size.width / 2, y: plan.size.height - max(plan.bottom, 14) - 30)
-        .opacity(museum.asleep ? 0 : 1)
-        .accessibilityHidden(museum.asleep)
         .animation(.easeOut(duration: 0.6).delay(0.5), value: museum.asleep)
     }
 
