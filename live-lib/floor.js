@@ -9,7 +9,9 @@ import { check, look } from "./floor/state.js";
 export const LIVE = [124, 125]; /* the ones with a panel to write on. 123 was the first night's, with the numbers filmed. 125 starts with two minutes of the street with five doors */
 /* the list and the street, turn about */
 const both = (from, trips, on) => Array.from({ length: trips }, (_, i) => { const m = Number(from.slice(0, 2)) * 60 + Number(from.slice(3)) + i * 6; return { at: `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`, reel: LIVE[i % 2], on }; });
-export const schedule = [...both("00:00", 240), { at: "00:00", reel: 123, on: "2026-12-26" }, { at: "00:00", reel: 123, on: "2026-12-27" }, { at: "01:06", reel: 124, on: "2026-12-27" }, ...both("01:36", 224, "2026-12-27")];
+export const schedule = [...both("00:00", 240), { at: "00:00", reel: 123, on: "2026-12-26" }, { at: "00:00", reel: 123, on: "2026-12-27" }, { at: "01:06", reel: 124, on: "2026-12-27" }, ...both("01:36", 224, "2026-12-27"),
+  /* tuesday's special: one night at the office, every other trip from noon to two, with the prices in between */
+  ...both("00:00", 240, "2026-12-29").map((l, i) => (l.at >= "12:00" && l.at < "14:00" && i % 2 === 0 ? { ...l, reel: 126 } : l))];
 const cors = { "access-control-allow-origin": "*" }, unit = reels[123]; /* every reel has the same seg and n */
 export const list = () => new Response(playlist(Date.now() / 1000, unit).replaceAll("\ns/", "\nfloor/"), { headers: { "content-type": "application/vnd.apple.mpegurl", "cache-control": "public, max-age=1, s-maxage=1", ...cors } });
 
