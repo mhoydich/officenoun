@@ -165,8 +165,9 @@ function ask(why) {
 	hangUp()
 	since.away = 0
 	Object.assign(line, { why, number: '', asking: false })
-	if (why === 'wrong') { feel(why); find('.tag')?.animate([0, -11, 9, -9, 6, 0].map(x => ({ transform: `translateX(${x}px)` })), 430) }
+	if (why === 'wrong') { feel(why); find('.tag')?.animate([0, -11, 9, -9, 6, 0].map(x => ({ transform: `translateX(${calm.matches ? 0 : x}px)` })), 430) }
 	go('number')
+	if (mouse) find('.tag').focus()
 }
 /** So that a reload doesn't cost you your seat. */
 function remember() { try { sessionStorage.you = JSON.stringify([line.code, line.number, you, people[0], seated]) } catch {} }
@@ -226,7 +227,7 @@ function drummed(x = innerWidth * (stride % 2 ? 0.7 : 0.3), y = innerHeight * 0.
 	touched('hoof')
 	if (part.is !== 'race') return
 	drum.touch(since.touched)
-	stride++
+	stride++ || turn()
 }
 function pick(id) {
 	if (part.count == null) tell('selectGame', game)
@@ -311,7 +312,7 @@ const foyer = () => [looks() && $('i.beam'), $('div.under', {}, speak(...{
 	full: [['the room’s full.', 'eight’s as many as it holds, and the television’s one of them.'], press('try again', again)],
 	lost: [['i’ve lost the television.', 'it’s probably only the wi-fi.'], press('look again', again)],
 	number: [[line.asking ? 'one moment.' : { old: 'that’s an old number. look at the television again.', wrong: 'not that one. have another look.' }[line.why] ?? 'what’s the number on the television?'],
-		$('input.tag', { value: line.number, placeholder: '······', inputMode: 'numeric', maxLength: 6, autocomplete: 'off', ariaLabel: 'the number', oninput() {
+		$('input.tag', { value: line.number, placeholder: '······', inputMode: 'numeric', maxLength: 6, ariaLabel: 'the number', oninput() {
 			line.number = this.value = this.value.replace(/\D/g, '')
 			feel('key')
 			if (line.number.length === 6) { line.asking = true; join(); turn() }
@@ -321,7 +322,7 @@ const foyer = () => [looks() && $('i.beam'), $('div.under', {}, speak(...{
 const stable = () => [$('h1.heading.fit', {}, part.count == null ? 'pick a horse.' : 'quick. they’re going.'), $('div.yard', {}, Q.derby(world.derby, players).stalls.map(({ horse: id, others }, i) =>
 	$('button.stall', { onclick: () => pick(id), keys: [i + 1 + ''], ariaLabel: Q.horse(id).join(', ') + (others.length ? ` ${others.length} behind this one.` : '') },
 		room('head', [28, 16], sprite((it, t) => draw(it, `/horse/${id}/still/0.png`, blinks(t, i), { left: 14, top: 10, change: dots => { dots[595] = 0 } }), 28, 22)), $('i.lamp'),
-		$('div.door.fit', {}, $('b', {}, Q.horse(id)[0]), lights(others)))))]
+		$('div.door.fit', {}, $('b', {}, Q.horse(id)[0]), $('i.ledge', {}, lights(others))))))]
 
 function stand() {
 	const { is, place, stall, count, winner } = part, { day } = people[0], race = Q.busy(part), id = part.horse ?? stall?.horse ?? winner, [name, card] = Q.horse(id ?? 0), ears = over(day), word = count ? [, 'drum', 'up', 'look'][count] : place && Q.placed(place)
@@ -330,11 +331,12 @@ function stand() {
 	return [word && big(word), room('who', id == null ? [32, 32 - ears] : [42, winner == null ? 41 - ears : 34], sprite((it, t) => {
 		if (id == null) return draw(it, `/face/${day}.png`, blinks(t))
 		const step = is === 'race' && stride ? stride & 3 : 'still'
+		it.style.transform = `translateY(calc(var(--sq) * ${!race && !calm.matches && t % 5.9 < 0.3 ? 0.5 : 0}))`
 		draw(it, `/horse/${id}/${step}/${winner == null ? day : 0}.png`, race ? count === 2 ? 'up' : '' : !calm.matches && t % 7.3 < 1.1 ? 'up' : blinks(t), { heads: [[14, 10], [-2, 5]] })
 		if (race) it.parentNode.style.setProperty('--far', -far + 'px')
 	}, ...id == null ? [] : [42, 45])), race ? $('button.pad', { land: drummed, tabIndex: -1, ariaLabel: 'drum. the faster you go, the harder your horse tries.' }) : $('div.under', {}, !stall ? speak(says, begins()) : [
 		$('h1.name', {}, $('span', {}, name), lights(stall.others)), $('p', {}, card), $('div.row', {}, $('button.link', { onclick() { choosing = true } }, 'another one'), begins())
-	]), race && mouse && $('p.hint', {}, 'any key will do.')]
+	]), race && mouse && !stride && $('p.hint', {}, 'any key will do.')]
 }
 
 const LEFT = 'asdfghjkl;'
@@ -357,11 +359,12 @@ function plates() {
 }
 
 const games = () => [[['derby', 'sunset downs', 'six horses. drum for yours.'], ['jam', 'el segundo jam', 'everybody plays something.'], ['bells', 'desk bell choir', 'ring it back, one at a time.'], ['quiz', 'office blitz', 'four plates. one’s right.']].map(([id, name, how]) =>
-	$(id === game ? 'button.on' : 'button', { onclick() { bill = false; feel('gate'); tell('selectGame', id) } }, $('b', {}, name), $('span', {}, how))), $('button', { onclick() { page = 'you' } }, $('span', {}, `you’re ${called().toLowerCase()}. `), $('u', {}, 'be somebody else'))]
+	$(id === game ? 'button.on' : 'button', { onclick() { bill = false; feel('gate'); tell('selectGame', id) } }, $('b', {}, name), $('span', {}, how))), $('button', { onclick() { bill = !(page = 'you') } }, $('span', {}, `you’re ${called().toLowerCase()}. `), $('u', {}, 'be somebody else'))]
 
 const PAGES = { you: mirror, up: mirror, stable, glass, bells: choir, plates, nothing: () => [] }, go = to => { page = to; turn() }
 function turn() {
 	if (!people[0]) return
+	for (const { id } of world?.derby.runners ?? []) picture(`/horse/${id}/still/0.png`)
 	const seat = page === 'seat', on = PAGES[page] ?? (!seat ? foyer : bill ? games : choosing ? stable : PAGES[part.is] ?? stand), name = on === stand ? game : on.name
 	if (scene.name !== name) {
 		const old = scene
@@ -371,7 +374,7 @@ function turn() {
 		stage.append(scene)
 		if (old.contains(document.activeElement)) scene.focus({ preventScroll: true })
 	}
-	scene.className = `page ${on.name} ${page} ${seat ? part.is + ' ' + part.how : ''} ${seat && !bill && Q.bright(part) && 'dark'}`
+	scene.className = `page ${on.name} ${page} ${seat ? part.is + ' ' + part.how : ''} ${(seat ? !bill && Q.bright(part) : page === 'up') && 'dark'}`
 	scene.style.setProperty('--tint', ink(me.colorHex))
 	fill(scene, [on(), seat && $(bill ? 'button.way.shut' : 'button.way', { onclick() { bill = !bill }, keys: ['Escape'], ariaLabel: bill ? 'close' : 'another game' }, on === stand && $('span', {}, 'another game'), $('i', {}, bill && '×'))])
 	settle()
@@ -387,14 +390,13 @@ function frame(ms) {
 	if (line.latest) { const { _0 } = JSON.parse(line.latest).worldSnapshot; line.latest = null; hear(_0) }
 	mind(t)
 	if (!swiping) pull *= exp(-gone * 13)
-	if (part.is === 'race') far += gone * drum.loud * 1500
+	if (part.is === 'race' && !calm.matches) far += gone * drum.loud * 1500
 	shine.rests = page === 'seat' ? choosing ? 0.2 : Q.rests(part, drum?.loud) : looks() ? 0.16 : { up: 0.92, you: line.token ? 0.4 : 0.06 }[page] ?? 0.05
 	shine.calm = calm.matches
 	const lit = shine.lit(t), key = [round(lit.much * 400), round(lit.hot * 400), lit.color ?? me.colorHex, far] + ''
 	if (key !== painted) {
 		painted = key
 		shines(lit)
-		// The browser's own bars are in the light as well.
 		if (t - barred > 0.15) { barred = t; document.body.style.background = find('[name=theme-color]').content = `rgb(${lamp.getImageData(light.width >> 1, 0, 1, 1).data.slice(0, 3)})` }
 	}
 	for (const it of all('canvas')) it.step(it, t)
@@ -411,13 +413,13 @@ function mind(t) {
 		tell('updateAvatar', { name: called(), nounDay: people[0].day })
 		remember()
 	}
-	const much = part.is === 'race' && drum.cheer(t), most = Q.patience(world), ignored = since.asked && t - since.asked > 3
+	const much = part.is === 'race' && drum.cheer(t), waits = Q.patience(world) ?? (since.asked && 3)
 	if (much) tell('derbyCheer', much)
 	if (nudge.due(world, you.id, t)) tell('quizNext')
 	// If nobody answers it's the line, and if they do it's stopped.
-	if (!line.pinged && t - line.heard > (most ? 1.2 : 6)) { line.pinged = t; send({ ping: { _0: 1 } }) }
-	if (line.pinged && t - line.pinged > 2 || page === 'stopped' && ignored) return dropped()
-	if (page === 'seat' && (most && t - line.told > most || ignored)) { since.asked = 0; go('stopped') }
+	if (!line.pinged && t - line.heard > (waits ? 1.2 : 6)) { line.pinged = t; send({ ping: { _0: 1 } }) }
+	if (line.pinged ? t - line.pinged > 2 : page === 'stopped' && since.asked && t - since.asked > 3) return dropped()
+	if (page === 'seat' && !line.pinged && waits && t - max(line.told, since.asked || 0) > waits) { since.asked = 0; go('stopped') }
 }
 
 const under = target => target.closest?.('button, a, input')

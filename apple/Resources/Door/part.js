@@ -62,7 +62,7 @@ export function bellsFor(you, players) {
 	return dealt.get(you).sort()
 }
 
-export const LETTERS = ['C', 'D', 'E', 'G', 'A', 'C′'], INSTRUMENTS = ['marimba', 'bass', 'drums', 'bells', 'lead']
+export const LETTERS = [...'CDEGA', 'C′'], INSTRUMENTS = ['marimba', 'bass', 'drums', 'bells', 'lead']
 export const instrument = (you, players) => max(0, phones(players).indexOf(you)) % 5
 
 const SCALES = [[60, 62, 64, 67, 69, 72, 74, 76], [60, 62, 64, 65, 67, 69, 71, 72], [57, 60, 62, 64, 67, 69, 72, 74]]
@@ -175,7 +175,7 @@ export class Watch {
 	}
 }
 
-/** The light goes up all at once and comes down slowly, and never goes up more than three times in a second. */
+/** Up all at once, down slowly, and never more than three times in a second. */
 export class Shine {
 	rests = 0; rest = 0; since = -9; left = [0, 0]
 	flare(flare, time) {
