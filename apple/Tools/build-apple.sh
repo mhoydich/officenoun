@@ -1,15 +1,17 @@
 #!/bin/bash
 # Build unsigned products in a disposable directory. Uses only installed SDKs.
+#   --test       build for the device and the simulator, then run the tests
+#   --only-test  just run the tests, for a machine that leaves the builds to another one
 set -euo pipefail
 cd "$(dirname "$0")/.."
 case "${1:-}" in
     ios)   scheme=OfficeNoun;   platform=iOS;  sdk=iphoneos;  sim=iphonesimulator; family=iPhone ;;
     tvos)  scheme=OfficeNounTV; platform=tvOS; sdk=appletvos; sim=appletvsimulator; family='Apple TV' ;;
     macos) scheme=OfficeNounMac; platform=macOS; sdk=macosx; sim='' ;;
-    *) echo "Usage: Tools/build-apple.sh ios|tvos|macos [--test]" >&2; exit 2 ;;
+    *) echo "Usage: Tools/build-apple.sh ios|tvos|macos [--test|--only-test]" >&2; exit 2 ;;
 esac
-if [[ $# -gt 2 || ( $# -eq 2 && ( "$2" != --test || -z "$sim" ) ) ]]; then
-    echo "Use --test only with ios or tvos." >&2
+if [[ $# -gt 2 || ( $# -eq 2 && ( ( "$2" != --test && "$2" != --only-test ) || -z "$sim" ) ) ]]; then
+    echo "Use --test or --only-test, and only with ios or tvos." >&2
     exit 2
 fi
 if ! xcodebuild -version; then
@@ -60,11 +62,13 @@ build_product() {
     file "$binary"
     echo "Verified $sdkName app executable, privacy manifest and all bundled files."
 }
-build_product "$platform" "$sdk" Release
-if [[ -n "$sim" ]]; then
-    build_product "$platform Simulator" "$sim" Debug
+if [[ "${2:-}" != --only-test ]]; then
+    build_product "$platform" "$sdk" Release
+    if [[ -n "$sim" ]]; then
+        build_product "$platform Simulator" "$sim" Debug
+    fi
 fi
-if [[ "${2:-}" == --test ]]; then
+if [[ -n "${2:-}" ]]; then
     # Use the installed simulator destinations reported by this scheme.
     xcodebuild "${project[@]}" -showdestinations > "$work/destinations"
     find_destination() {
@@ -83,10 +87,25 @@ if [[ "${2:-}" == --test ]]; then
         exit 1
     fi
     grep -F "id:$id" "$work/destinations"
-    # Say what happened to each test whether or not they all passed.
+    # Building the tests and waking the simulator don't need each other.
+    xcrun simctl boot "$id" 2>/dev/null &
+    waking=$!
+    xcodebuild -quiet "${project[@]}" -configuration Debug -destination "id=$id" "${flags[@]}" build-for-testing
+    wait "$waking" || true
+    xcrun simctl bootstatus "$id" -b >/dev/null || true
+    echo "Built the tests and woke the simulator in ${SECONDS}s."
+    # Say what happened to each test whether or not they all passed. One that gets stuck fails by name after four minutes.
     result=0
     xcodebuild -quiet "${project[@]}" -configuration Debug -destination "id=$id" \
-        -resultBundlePath "$work/Station.xcresult" -parallel-testing-enabled NO "${flags[@]}" test || result=$?
+        -resultBundlePath "$work/Station.xcresult" -parallel-testing-enabled NO \
+        -test-timeouts-enabled YES -default-test-execution-time-allowance 240 -maximum-test-execution-time-allowance 240 \
+        "${flags[@]}" test-without-building || result=$?
+    xcrun xcresulttool get test-results tests --path "$work/Station.xcresult" | python3 -c '
+import json, sys
+def walk(node):
+    if node.get("nodeType") == "Test Case": print(node.get("result"), node.get("duration", ""), node.get("name"))
+    for child in node.get("children", []): walk(child)
+for node in json.load(sys.stdin).get("testNodes", []): walk(node)' || true
     xcrun xcresulttool get test-results summary --path "$work/Station.xcresult" > "$work/summary.json"
     cat "$work/summary.json"
     if [[ "$result" -ne 0 ]]; then exit "$result"; fi

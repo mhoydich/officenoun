@@ -27,7 +27,7 @@ jobs:
   practice:
     name: Practice ${{ matrix.platform }}
     if: inputs.mode == 'verify-archive'
-    runs-on: macos-26-intel
+    runs-on: macos-26
     timeout-minutes: 30
     strategy:
       fail-fast: false
@@ -51,7 +51,7 @@ jobs:
   upload:
     name: Upload ${{ matrix.platform }}
     if: inputs.mode == 'upload-testflight'
-    runs-on: macos-26-intel
+    runs-on: macos-26
     timeout-minutes: 90
     # The secrets live in this environment, which only the release branch can use.
     environment: testflight
