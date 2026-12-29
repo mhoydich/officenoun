@@ -62,7 +62,6 @@ function shines({ much, hot, color }) {
 		fall.addColorStop(out, ink(out < 0.35 ? mix(tint, WHITE, min(1, 0.12 + 0.88 * hot) * (1 - out / 0.35)) : mix(tint, dark, min(1, out * 2.5 - 0.875)), min(1, 1.55 * much) * exp(-3.5 * out * out) * (i < 12)))
 	}
 	for (const style of ['#05060c', ink(mix(tint, WHITE, 0.7 * hot * hot), much ** 2.4), fall]) paint(style, 0, 0, w, h)
-	// The wind
 	for (let i = 0; i < 18 && race; i++) {
 		const seed = i * 0.618, near = 0.45 + 0.55 * (seed * 7.13 % 1), long = w * (0.15 + 0.45 * near * race), x = w * 1.6 - (seed * 977 + far * near * 0.3) % (w * 2.2), tail = lamp.createLinearGradient(x, 0, x + long, 0)
 		tail.addColorStop(0, ink(WHITE, 0.8 * near * race))
@@ -129,11 +128,11 @@ function join() {
 		const { challenge, authAccepted, authRejected, ping } = JSON.parse(data), why = authRejected && Q.snag(authRejected.reason)
 		if (ping) send({ pong: ping })
 		if (challenge) {
-			const { nonce, roomCode: code } = challenge, { number } = line, old = line.code && line.code !== code, name = called(), { day } = people[0]
+			const { nonce, roomCode: code } = challenge, { number } = line, old = line.code && line.code !== code
 			line.code = code
 			// It's a new number every time the room's opened.
 			if (old || !number) return ask(old && 'old')
-			send(Q.hello({ code, number, nonce, id: you.id, name, day }))
+			send(Q.hello({ code, number, nonce, id: you.id, name: called(), day: people[0].day }))
 		}
 		if (authAccepted) arrived(authAccepted)
 		if (why === 'number') return ask('wrong')
@@ -266,11 +265,13 @@ function swipe(way) {
 	announce(called())
 }
 function sit() {
+	const who = find('.who'), foot = () => who.offsetTop + who.offsetHeight, from = foot()
 	seated = true
 	since.up = clock()
 	feel('gate')
 	remember()
-	page = 'up'
+	go('up')
+	who.animate([{ transform: `translateY(${from - foot()}px)`, offset: 0 }], { duration: calm.matches ? 0 : 350, easing: 'ease-in-out' })
 }
 /** It doesn't say if it's gone back to its own front page, so it's asked for the game as well. */
 function start() {
@@ -359,7 +360,7 @@ function plates() {
 }
 
 const games = () => [[['derby', 'sunset downs', 'six horses. drum for yours.'], ['jam', 'el segundo jam', 'everybody plays something.'], ['bells', 'desk bell choir', 'ring it back, one at a time.'], ['quiz', 'office blitz', 'four plates. one’s right.']].map(([id, name, how]) =>
-	$(id === game ? 'button.on' : 'button', { onclick() { bill = false; feel('gate'); tell('selectGame', id) } }, $('b', {}, name), $('span', {}, how))), $('button', { onclick() { bill = !(page = 'you') } }, $('span', {}, `you’re ${called().toLowerCase()}. `), $('u', {}, 'be somebody else'))]
+	$(id === game ? 'button.on' : 'button', { onclick() { bill = false; feel('gate'); tell('selectGame', id) } }, $('b', {}, name), $('span', {}, id === game ? 'it’s on now.' : how))), $('button', { onclick() { bill = !(page = 'you') } }, $('span', {}, `you’re ${called().toLowerCase()}. `), $('u', {}, 'be somebody else'))]
 
 const PAGES = { you: mirror, up: mirror, stable, glass, bells: choir, plates, nothing: () => [] }, go = to => { page = to; turn() }
 function turn() {
@@ -374,7 +375,7 @@ function turn() {
 		stage.append(scene)
 		if (old.contains(document.activeElement)) scene.focus({ preventScroll: true })
 	}
-	scene.className = `page ${on.name} ${page} ${seat ? part.is + ' ' + part.how : ''} ${(seat ? !bill && Q.bright(part) : page === 'up') && 'dark'}`
+	scene.className = `page ${on.name} ${page} ${seat && !bill ? part.is + ' ' + part.how : ''} ${(seat ? !bill && Q.bright(part) : page === 'up') && 'dark'}`
 	scene.style.setProperty('--tint', ink(me.colorHex))
 	fill(scene, [on(), seat && $(bill ? 'button.way.shut' : 'button.way', { onclick() { bill = !bill }, keys: ['Escape'], ariaLabel: bill ? 'close' : 'another game' }, on === stand && $('span', {}, 'another game'), $('i', {}, bill && '×'))])
 	settle()
@@ -433,10 +434,9 @@ function lifted(finger) {
 	fingers.delete(finger)
 	if (![...fingers.values()].includes(it)) it?.removeAttribute('down')
 }
-stage.onpointerdown = ({ target, pointerId, clientX: x, clientY: y, button }) => {
+stage.onpointerdown = ({ target, pointerId, clientX: x, clientY: y }) => {
 	const it = under(target)
 	warm = true
-	if (button) return
 	if (it?.land) land(pointerId, it, x, y)
 	if (!it && page === 'you') swiping = { x, pull }
 }
@@ -455,7 +455,7 @@ onpointerup = onpointercancel = ({ pointerId, target, clientX: x }) => {
 // Or an iPhone gets out its magnifying glass.
 stage.addEventListener('touchstart', event => { const it = under(event.target); if (!it || it.land) event.preventDefault() }, { passive: false })
 stage.onclick = ({ target, detail }) => { if (!detail) under(target)?.land?.(); turn() }
-for (const kind of ['gesturestart', 'contextmenu']) addEventListener(kind, event => event.preventDefault())
+oncontextmenu = event => event.preventDefault()
 onkeydown = onkeyup = event => {
 	const { key, type, repeat, target } = event, down = type === 'keydown', it = all('button').find(one => one.keys?.includes(key)) ?? (key.length === 1 && find('.pad')), way = { ArrowRight: 1, ArrowLeft: -1 }[key]
 	if (event.metaKey || event.ctrlKey || event.altKey || target.localName === 'input') return
@@ -483,6 +483,7 @@ onhashchange = () => { leave(); invited(); again() }
 addEventListener('focusout', () => scrollTo(0, 0))
 
 async function begin() {
+	find('#old').remove()
 	const wait = ms => new Promise(done => setTimeout(done, ms))
 	invited()
 	try {

@@ -12,7 +12,7 @@ main::after { inset: 0; background: url(/plaster.png); opacity: .045 }
 #aloud, #old { position: fixed; z-index: -1 }
 #old { inset: 40% 24px; font: 22px sans-serif; animation: come 1s 6s both }
 
-.page { z-index: 1; inset: 0; padding: calc(var(--top) + 52px) var(--side) var(--foot); font: 500 clamp(16px, max(1em, 2.6vmin), 27px)/1.25 Jost, sans-serif; outline: 0; transition: color .4s }
+.page { z-index: 1; inset: 0; padding: calc(var(--top) + 52px) var(--side) var(--foot); font: 500 clamp(16px, max(1em, 2.6vmin), 27px)/1.25 Jost, sans-serif; outline: 0 }
 .page > *, .room, .plate > *, button, .door { position: relative }
 .page, *::before, *::after, i, .room canvas, .bell span { content: ""; position: absolute }
 i, canvas { display: block; pointer-events: none }
@@ -51,7 +51,7 @@ button:active { transform: scale(.92); transition-duration: .07s }
 .stand .who::before { inset: auto 3em -1em 0; margin: auto; width: 28em; height: 1.6em; border-radius: 50%; background: #0008; box-shadow: 0 0 10px 8px #0008 }
 .race .who::after { inset: auto -50vw -14px; height: 5px; background: linear-gradient(90deg, #05060c 46px, #0000 0) var(--far) / 82px; opacity: .4 }
 .under { grid-area: under; margin-bottom: calc(var(--foot) * -1); --size: 1em; text-wrap: balance }
-.under::after { position: static; flex: none; height: var(--foot) }
+.under::after { position: static; min-height: var(--foot) }
 .under > :first-child { margin-top: auto }
 .under p { font-size: 1.12em; opacity: .75 }
 .under > p:first-child { font-size: 1.5em; opacity: 1 }
@@ -64,7 +64,7 @@ button:active { transform: scale(.92); transition-duration: .07s }
 .name ~ p { padding: 4px 0 8px }
 .link { min-height: 48px; font-size: 1.1em; opacity: .7 }
 .link, u { text-decoration: underline; text-underline-offset: 3px }
-.rail::before, .quiz::before, .home:not(.dark)::before, .podium:not(.dark)::before { inset: 58% 0 0; background: linear-gradient(#0000, #05060c 45%) }
+.stand:not(.paddock, .gate, .race, .dark)::before { inset: 58% 0 0; background: linear-gradient(#0000, #05060c 45%) }
 .pad { position: absolute; z-index: 2; inset: 0 }
 .wave { z-index: 2; width: 184px; height: 184px; margin: -92px; border: 3px solid #fffb; border-radius: 50%; background: radial-gradient(closest-side, #fff8, #fff2); animation: wave .42s ease-out both }
 @keyframes wave { from { transform: scale(.33) } to { opacity: 0 } }
@@ -96,7 +96,7 @@ button:active { transform: scale(.92); transition-duration: .07s }
 .stall { overflow: hidden; border: 2px solid #6b4c30; background: radial-gradient(circle at 50% 8%, #ffecb49e, #c98a3e42 45%, #0000 80%), linear-gradient(#2a1d13, #0d0a0b) }
 .stall .lamp { inset: -5px 33% auto }
 .head { flex: 1; margin-top: 24px }
-.door { height: 36%; display: flex; align-items: center; justify-content: center; --size: 1.05em; border-top: 9px solid #96653b; background: repeating-linear-gradient(90deg, #0000 0 calc(100% / 6 - 1.5px), #2a180f 0 calc(100% / 6)), linear-gradient(#7a4e2c, #46291a) }
+.door { height: 36%; display: flex; align-items: center; justify-content: center; --size: 1.05em; border-top: 9px solid #96653b; background: linear-gradient(90deg, #2a180f 1.5px, #0000 0) 0 / 16.7%, linear-gradient(#7a4e2c, #46291a) }
 .ledge { inset: -10px 0 auto; display: flex; justify-content: center; gap: 5px }
 .door b { padding: 3px 9px; background: #f6ead0; line-height: 1.12; box-shadow: 0 2px 3px #0008 }
 
@@ -154,8 +154,7 @@ button:active { transform: scale(.92); transition-duration: .07s }
 	.mirror, .stand { grid: "who word" 26vh "who under" 1fr / 54% 1fr }
 	.mirror { grid-template-rows: 0 1fr }
 	.mirror.up { grid: "who word" 1fr / 54% 1fr }
-	.mirror .under { justify-content: center; gap: 4vh }
-	.mirror .tag { margin: 0 }
+	.mirror .tag { margin: 17vh 0 4vh }
 	.who { margin-right: 0 }
 	.yard { grid: 1fr 1fr / repeat(3, 1fr) }
 	.rack { flex-direction: row }
@@ -172,7 +171,7 @@ button:active { transform: scale(.92); transition-duration: .07s }
 	.four { grid: 1fr / repeat(4, 1fr) }
 	.who { margin-top: -44px }
 	.mirror .lamp { display: none }
-	.mirror .under { justify-content: space-between }
+	.mirror .tag { margin: 0 0 auto }
 }
 @media (prefers-reduced-motion: reduce) {
 	.beam, .under span, .owl ~ .press { animation: none }
