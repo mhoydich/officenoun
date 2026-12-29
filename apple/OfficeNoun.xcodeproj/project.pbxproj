@@ -78,6 +78,7 @@
 		4E5B28E98FF5ADD5B407C899 /* PuckNight.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8DABC2D8A6CA6CBA73A85C49 /* PuckNight.swift */; };
 		4ED4A26C3218400804D21DA1 /* AirFieldUmpire.swift in Sources */ = {isa = PBXBuildFile; fileRef = FAD36E09FF58778B8C3454B0 /* AirFieldUmpire.swift */; };
 		4F8F6AD13B1F0B279485429B /* Minute.swift in Sources */ = {isa = PBXBuildFile; fileRef = 036105726762B4C02AE7EFE9 /* Minute.swift */; };
+		4FFD9FC16A523B4C92DB6AAC /* ArcadeTypes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7AD4DD0B5477602CFC423788 /* ArcadeTypes.swift */; };
 		52EC2137C01F3DAE3B47D81A /* Lights.swift in Sources */ = {isa = PBXBuildFile; fileRef = 303DD8ACB3748D39AFBDD1BE /* Lights.swift */; };
 		55147D7A3343BE0D814D26BC /* RosterScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 325E7C9C96DABC009B92CA26 /* RosterScreen.swift */; };
 		55663700134D4EDAF8C0E11D /* Nap.swift in Sources */ = {isa = PBXBuildFile; fileRef = 38F984E92ACB6181C0CDA8B6 /* Nap.swift */; };
@@ -1015,6 +1016,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				4FFD9FC16A523B4C92DB6AAC /* ArcadeTypes.swift in Sources */,
 				FBDC13D6F450944F914F9A79 /* Channel.swift in Sources */,
 				58F6937415A8BBF088EF9BB0 /* Collection.swift in Sources */,
 				6E2ED8CF20CA24D460E68857 /* Gallery.swift in Sources */,

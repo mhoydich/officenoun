@@ -185,6 +185,7 @@ targets:
     type: app-extension
     platform: iOS
     sources:
+      - path: Core/ArcadeTypes.swift
       - path: Core/Collection.swift
       - path: Core/Channel.swift
       - path: Core/Gallery.swift
