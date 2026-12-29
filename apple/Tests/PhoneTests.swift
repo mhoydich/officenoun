@@ -622,6 +622,52 @@ final class PhoneTests: XCTestCase {
         XCTAssertFalse(page.prefersHomeIndicatorAutoHidden)
     }
 
+    // MARK: The back of the magazine
+
+    @MainActor func testEverybodyAtTheBackIsInTheApp() throws {
+        let folder = try phone(), issue = Issue(folder: folder, roster: try library().roster), table = Array(Squad.suits.joined())
+        for name in table + ["cow", "book"] { XCTAssertTrue(issue.everybody.contains(name), "nobody’s called \(name)") }
+        for name in table + ["cow", "owl", Squad.you] { XCTAssertNotNil(Cutouts.of(name, issue), name) }
+        XCTAssertNotNil(Props.opened(issue))
+        XCTAssertNotNil(Props.reader(issue))
+        XCTAssertNotNil(Props.office(issue), "he’s in with the television’s drawings")
+        for small in ["chair", "chair-out", "chair-back", "pen", "lead", "rubber"] + DoorStage.sounds {
+            XCTAssertNoThrow(try AVAudioPlayer(contentsOf: folder.appendingPathComponent("Sounds/\(small).m4a")), small)
+        }
+    }
+
+    /// Whatever somebody's drawn on page 13 is still there tomorrow, on this phone and nowhere else.
+    @MainActor func testTheDrawingIsStillThereTomorrow() async throws {
+        let usual = Drawer.file
+        Drawer.file = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { Drawer.file = usual }
+        await Drawer.shut()
+        XCTAssertTrue(Drawer.look() == nil, "nobody’s drawn anything")
+
+        var sketch = Sketch(fine: 3)
+        sketch.press(CGPoint(x: -120, y: 380), at: 0)
+        for step in 1...200 { sketch.move(CGPoint(x: -120 + Double(step) * 1.2, y: 380 + 90 * sin(Double(step) / 9)), at: Double(step) / 60) }
+        sketch.lift()
+        let folded = try XCTUnwrap(sketch.folded)
+        Drawer.put(sketch)
+        await Drawer.shut()
+        XCTAssertTrue(Drawer.look()?.patches.mapValues(\.lead) == sketch.patches.mapValues(\.lead), "it’s come back different")
+        XCTAssertEqual(try Drawer.file.resourceValues(forKeys: [.isExcludedFromBackupKey]).isExcludedFromBackup, true, "it’d turn up on their next phone")
+
+        sketch.rubOut()
+        Drawer.put(sketch)
+        await Drawer.shut()
+        XCTAssertTrue(Drawer.look() == nil, "it’s been rubbed out")
+        XCTAssertFalse(FileManager.default.fileExists(atPath: Drawer.file.path), "and it isn’t there underneath")
+
+        // Something's happened to the file. It's a blank page, and not half a drawing.
+        try folded.dropLast(40).write(to: Drawer.file)
+        await Drawer.shut()
+        XCTAssertTrue(Drawer.look() == nil, "half a drawing")
+        try FileManager.default.removeItem(at: Drawer.file)
+        await Drawer.shut()
+    }
+
     // MARK: Paper
 
     @MainActor func testThePassCanBeSentToSomebody() throws {
