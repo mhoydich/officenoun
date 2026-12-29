@@ -867,7 +867,7 @@ private final class Seen { var whole: CGFloat = 0 }
 }
 
 /// Hands over whatever's in the bag, and a picture for anything else. He keeps count.
-private final class Postman: URLProtocol, @unchecked Sendable {
+private final class Postman: URLProtocol {
     static let bag = OSAllocatedUnfairLock<[URL: Data]>(initialState: [:]), picture = OSAllocatedUnfairLock(initialState: Data()), sent = OSAllocatedUnfairLock<[URL]>(initialState: [])
 
     override class func canInit(with request: URLRequest) -> Bool { true }
