@@ -22,7 +22,7 @@ export function part({ room: { activeGame: game, players }, derby: race, bells, 
 		const all = players.filter(one => !one.isBot && (!one.isHost || streaks.has(one.id))), points = id => scores.get(id) ?? 0
 		return { is: 'podium', place: all.filter(one => points(one.id) > points(you)).length + 1, of: all.length || 1 }
 	}
-	// However early the answer comes, it stays in here until everybody can see it.
+	// The answer stays in here until everybody can see it.
 	return question?.options.length ? { is: 'plates', round: quiz.roundIndex, answers: question.options.slice(0, 4), yours: answers.get(you) ?? null, right: phase === 'reveal' ? question.correctIndex : null } : NOTHING
 }
 
@@ -47,12 +47,12 @@ export const bright = part => rests(part) > 0.6
 /** How long the television can say nothing before something's wrong. */
 export const patience = ({ room, derby, jam, bells, quiz }) => ({ derby: ['countdown', 'racing'].includes(derby.phase) && 2.5, jam: jam.isPlaying && 3, bells: !['idle', 'playing'].includes(bells.phase) && 3, quiz: ['question', 'reveal'].includes(quiz.phase) && 4 })[room.activeGame] || null
 
-/** Swift puts words in order by their letters, however they were typed. */
+/** Swift puts words in order by their letters, however they're typed. */
 const spelt = ({ name, id }) => [...name.normalize()].map(letter => letter.codePointAt(0).toString(16).padStart(6, 0)).join('') + ' ' + id
 
 export const phones = players => players.filter(one => !one.isHost && !one.isBot).map(one => one.id)
 
-/** The television keeps some bells for itself. They're dealt out again, or nobody could finish the tune. */
+/** The television keeps some bells for itself. They're dealt out again, or nobody could finish a tune. */
 export function bellsFor(you, players) {
 	const dealt = new Map(players.filter(one => !one.isBot).sort((a, b) => spelt(a) < spelt(b) ? -1 : 1).map(one => [one.id, []])), all = [...dealt.values()], hands = phones(players)
 	if (!hands.includes(you)) return []
@@ -61,6 +61,9 @@ export function bellsFor(you, players) {
 	for (let bell = 0; bell < 6; bell++) if (!held.some(one => one.includes(bell))) held.reduce((least, one) => one.length < least.length ? one : least).push(bell)
 	return dealt.get(you).sort()
 }
+
+// It's a department, not a thing.
+export const spoken = name => name.toLowerCase().replace(/^it$/, 'i.t.')
 
 export const LETTERS = [...'CDEGA', 'C′'], INSTRUMENTS = ['marimba', 'bass', 'drums', 'bells', 'lead']
 export const instrument = (you, players) => max(0, phones(players).indexOf(you)) % 5

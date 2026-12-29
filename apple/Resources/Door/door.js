@@ -79,7 +79,7 @@ function draw(it, path, eyes = '', { heads = [[0, 0]], left = 0, top = 0, pose =
 	on.clearRect(0, 0, w, h)
 	on.drawImage(image, -left, -top)
 	const squares = on.getImageData(0, 0, w, h), dots = new Uint32Array(squares.data.buffer)
-	// Everybody's eyes are in the same place, except for a few drawn by hand.
+	// Everybody's eyes are in the same place, but for a few drawn by hand.
 	if (eyes) for (const [x, y] of heads) for (const eye of [11, 18]) {
 		const at = (y + 12) * w + x + eye, white = dots[at], black = dots[at + 3], rim = dots[at + 1 - w]
 		if (white !== black && white === dots[at + 1 + w]) for (let i = 0; i < 16; i++) dots[at + (i >> 2) * w + i % 4] = eyes === 'up' ? i < 8 ? black : white : i >> 2 === 2 ? dim(rim) : rim
@@ -230,14 +230,14 @@ function drummed(x = innerWidth * (stride % 2 ? 0.7 : 0.3), y = innerHeight * 0.
 	stride++ || turn()
 }
 function pick(id) {
-	if (part.count == null) tell('selectGame', game)
+	if (part.count == null) play()
 	tell('derbyPickHorse', id)
 	choosing = false
 	feel('key')
 }
 function strike(i, { voice, note }) {
 	const t = clock()
-	if (!(t - since.touched < 20)) tell('selectGame', game)
+	if (!(t - since.touched < 20)) play()
 	if (!strum.lets(i, t)) return
 	tell('jamPlayNote', { voice, note, velocity: 0.85 })
 	flash(i)
@@ -274,9 +274,10 @@ function sit() {
 	go('up')
 	who.animate([{ transform: `translateY(${from - foot()}px)`, offset: 0 }], { duration: calm.matches ? 0 : 350, easing: 'ease-in-out' })
 }
-/** It doesn't say if it's gone back to its own front page, so ask for the game too. */
+/** It might be on its own front page, so ask for the game too. */
+const play = () => tell('selectGame', game)
 function start() {
-	tell('selectGame', game)
+	play()
 	tell(Q.button(part)[1])
 	feel('gate')
 }
@@ -297,20 +298,20 @@ function speak(lines, thing) {
 }
 
 function mirror() {
-	const up = page === 'up', name = called().toLowerCase()
+	const up = page === 'up', name = Q.spoken(called())
 	return [up ? big('look', 'up') : $('i.lamp'), room('who', [32, up ? 32 : 30], [0, 1, -1].map(way => sprite((it, t) => {
 		const { day } = people[(way + people.length) % people.length], walks = abs(pull) > 9 && !calm.matches, foot = walks ? floor(t * 5) & 1 : ''
 		it.style.transform = `translate(${way * innerWidth + pull}px, calc(var(--sq) * ${walks && floor(t * 10) & 1 ? -1 : 0}))`
 		draw(it, `/${up ? 'up' : 'face'}/${day}.png`, up || walks || way ? '' : blinks(t), { pose: foot, change: dots => { for (let i = 928; i < 1024 && walks; i++) if (i % 32 < 16 === !foot) dots[i] = 0 } })
 	}))), !up && $('div.under', {},
 		$('input.tag', { value: you.typed ?? '', placeholder: people[0].name, ariaLabel: 'your name', maxLength: 18, autocomplete: 'off', spellcheck: false, enterKeyHint: 'done', oninput() { you.typed = this.value; since.changed = clock(); turn() }, onkeydown({ key }) { if (key === 'Enter') this.blur() } }),
-		$('div.row', {}, $('div', {}, $('p', {}, players.some(one => one.id !== me.id && one.name.toLowerCase() === name) ? `there’s another ${name} in here.` : (mouse ? 'press' : 'swipe') + ' to be somebody else.'),
+		$('div.row', {}, $('div', {}, $('p', {}, players.some(one => one.id !== me.id && Q.spoken(one.name) === name) ? `there’s another ${name} in here.` : (mouse ? 'press' : 'swipe') + ' to be somebody else.'),
 			/iPhone/.test(navigator.userAgent) && $('a', { href: `officenoun://join/${line.code}/${line.number}`, onclick() { leave(); setTimeout(wake, 2500) } }, 'got the app? play in that instead.')), press('that’s me', sit)))]
 }
 
 const foyer = () => [looks() && $('i.beam'), $('div.under', {}, speak(...{
 	back: [[since.late ? 'it was here a minute ago.' : 'where were we?']],
-	stopped: [['the television’s stopped.', 'somebody might have the remote.'], press('carry on', () => tell('selectGame', game))],
+	stopped: [['the television’s stopped.', 'somebody might have the remote.'], press('carry on', play)],
 	full: [['the room’s full.', 'eight’s as many as it holds, and the television’s one of them.'], press('try again', again)],
 	lost: [['i’ve lost the television.', 'it’s probably only the wi-fi.'], press('look again', again)],
 	number: [[line.asking ? 'one moment.' : { old: 'that’s an old number. look at the television again.', wrong: 'not that one. have another look.' }[line.why] ?? 'what’s the number on the television?'],
@@ -470,7 +471,7 @@ onkeydown = onkeyup = event => {
 
 function leave() { send({ leave: { _0: you.id } }); hangUp() }
 let resting
-/** A phone that's been asleep doesn't know its line's been cut, so always get a new one. */
+/** A phone that's been asleep doesn't know its line's been cut. */
 function wake() {
 	clearTimeout(resting)
 	fingers.clear()

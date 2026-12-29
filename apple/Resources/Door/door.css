@@ -12,7 +12,7 @@ main::after { inset: 0; background: url(/plaster.png); opacity: .045 }
 #aloud, #old { position: fixed; z-index: -1 }
 #old { inset: 40% 24px; font: 22px sans-serif; animation: come 1s 6s both }
 
-.page { z-index: 1; inset: 0; padding: calc(var(--top) + 52px) var(--side) var(--foot); font: 500 clamp(16px, max(1em, 2.6vmin), 27px)/1.25 Jost, sans-serif; outline: 0; animation: come .28s .13s both }
+.page { z-index: 1; inset: 0; padding: calc(var(--top) + 52px) var(--side) var(--foot); font: 500 clamp(16px, max(1em, 2.6vmin), 27px)/1.25 Jost, sans-serif; text-wrap: balance; outline: 0; animation: come .28s .13s backwards }
 .page > *, .room, .plate > *, button, .door { position: relative }
 .page, *::before, *::after, i, .room canvas, .bell span { content: ""; position: absolute }
 i, canvas { display: block; pointer-events: none }
@@ -44,22 +44,22 @@ button:active { transform: scale(.92); transition-duration: .07s }
 
 /* It's all in one place from the paddock to the ribbon, so he never moves. */
 .mirror, .stand { display: grid; grid: "word" 15vh "who" 1fr "under" 31% / 100%; gap: 1vh }
-.big { animation: come .16s both }
+.big { animation: come .16s }
 .big svg { font: 700 100px Jost; text-anchor: middle; fill: currentColor }
 .who { grid-area: who; margin: 0 calc(8px - var(--side)) }
 .stand .who::before, .bell { font-size: var(--sq) }
 .stand .who::before { inset: auto 3em -2em 0; margin: auto; width: calc(var(--wide) * .66em); height: 3.4em; border-radius: 50%; background: #0008; filter: blur(6px) }
 .race .who::after { inset: auto -50vw -14px; height: 5px; background: linear-gradient(90deg, #05060c 46px, #0000 0) var(--far) / 82px; opacity: .4 }
-.under { grid-area: under; margin-bottom: calc(var(--foot) * -1); --size: 1em; text-wrap: balance }
+.under { grid-area: under; margin-bottom: calc(var(--foot) * -1); --size: 1em }
 .under::after { position: static; min-height: var(--foot) }
 .under > :first-child { margin-top: auto }
 .under p { font-size: 1.12em; line-height: 1.4; opacity: .75 }
 .under > p:first-child { font-size: 1.5em; opacity: 1 }
-.under span { animation: come .24s calc(var(--i) * .105s) both }
+.under span { animation: come .24s calc(var(--i) * .105s) backwards }
 .row { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-top: 8px }
 .row :not(.tag) { min-width: auto }
 .owl { width: min(96px, 33vw); height: 96px; margin: 0 0 calc(var(--foot) * -1) -14px }
-.owl ~ .press { animation: come .3s 1.1s both }
+.owl ~ .press { animation: come .3s 1.1s backwards }
 .stopped .owl { filter: brightness(.5) }
 .name { display: flex; align-items: center; gap: 9px; font-size: 2.2em; line-height: 1.1 }
 .name ~ p { padding: 4px 0 8px }
@@ -82,7 +82,7 @@ button:active { transform: scale(.92); transition-duration: .07s }
 .tag:focus::placeholder { opacity: .4 }
 .row a { display: block; padding-top: 8px; font-size: .88em; opacity: .6 }
 .mirror.up { grid: "word" 1fr "who" 54% / 100%; padding: calc(var(--top) + 14px) var(--side) 0 }
-.up .big { animation: swell .35s ease-out both, leave .5s 1.55s ease-in forwards }
+.up .big { animation: swell .35s ease-out, leave .5s 1.55s ease-in forwards }
 @keyframes swell { from { opacity: 0; transform: scale(1.12) } }
 @keyframes leave { to { transform: translateY(-110%) } }
 
@@ -108,10 +108,10 @@ button:active { transform: scale(.92); transition-duration: .07s }
 .rod::before { background: linear-gradient(#fff4, #0000 60%, #0005), var(--tint); opacity: .42 }
 .rod::after { inset: -5px -50vw }
 .lit { opacity: 0; transition: opacity .3s }
-.rod .lit { background: linear-gradient(#fff, #fff8 55%, #0000), var(--tint); box-shadow: 0 0 60px var(--tint) }
+.rod .lit { z-index: 1; background: linear-gradient(#fff, #fff8 55%, #0000), var(--tint); box-shadow: 0 0 60px var(--tint) }
 .rod[down] .lit { opacity: .7 }
 .edge { box-shadow: inset 0 0 0 1px #fff5, inset 0 4px 3px -2px #fff6; background: radial-gradient(circle at 17px, #05060c99 3px, #0000 4px) 0 / calc(100% - 34px) }
-.edge b { opacity: .55 }
+.edge b { font-size: 1.5em }
 .drift { background: linear-gradient(90deg, currentColor, #0000 14% 86%, currentColor); animation: go .8s both }
 
 .choir .rack { flex: 1; display: grid; grid: auto-flow 1fr / repeat(var(--across), 1fr); gap: 0; place-items: stretch }
@@ -130,13 +130,13 @@ button:active { transform: scale(.92); transition-duration: .07s }
 .bell .dome { inset: 23.5% 14% 13%; padding-top: 23%; border-radius: 50% / 67% 67% 14% 14%; background: linear-gradient(#fff6, #fff1 30%, #0004 58%, #0000 76%, #ffe2a480), linear-gradient(90deg, #6d4d1e, #c99c4c 17%, #ffefc6 30%, #d9b063 47%, #96702f 75%, #5a3f18 94%, #94703a); box-shadow: inset 0 -.08em #ffe9b8; color: #2a1a08c0; font-size: 1.45em }
 .dome::before { inset: 16% 72% 50% 17%; background: linear-gradient(#fffe, #fff1); transform: rotate(24deg) }
 .foot { height: 92px }
-.foot h1 { font-size: 2.4em; animation: come .35s both }
+.foot h1 { font-size: 2.4em; animation: come .35s }
 
 .four { grid: 1fr 1fr / 1fr 1fr }
 .plate { align-items: center; padding: 10px; border-radius: 20px; background: #05060c }
 .plate::before { background: radial-gradient(circle at 50% 38%, #fff4, #0000 60%), linear-gradient(#0000 40%, #0003), var(--tint); box-shadow: inset 0 0 0 1.5px #fff5, 0 0 46px -6px var(--tint); opacity: calc(.1 + .9 * var(--lit)); transition: opacity .3s }
 .plate b { flex: 1; font-size: min(26vw, 17vh); line-height: 1 }
-.plate span { width: 100%; height: 2.6em; --size: max(1.05em, 2.4vh); line-height: 1.16 }
+.plate span { width: 100%; height: 2.6em; --size: max(1.05em, 2.4vh, 2vw); line-height: 1.16 }
 .off { color: var(--tint) }
 .off > * { opacity: .75 }
 
@@ -175,6 +175,6 @@ button:active { transform: scale(.92); transition-duration: .07s }
 }
 @media (prefers-reduced-motion) {
 	.beam, .under span, .owl ~ .press { animation: none }
-	.up .big { animation: come .3s both, go .4s 1.55s forwards }
+	.up .big { animation: come .3s, go .4s 1.55s forwards }
 	@keyframes wave { to { opacity: 0 } }
 }
