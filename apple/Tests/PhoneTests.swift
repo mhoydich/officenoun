@@ -183,6 +183,26 @@ final class PhoneTests: XCTestCase {
         }
     }
 
+    // MARK: After hours
+
+    @MainActor func testTheOwlDropsOffAndHisLampMakesANoise() throws {
+        let folder = try phone(), pieces = try XCTUnwrap(Sitter.Pieces(folder.appendingPathComponent("Guard.png")))
+        for piece in [pieces.head, pieces.body, pieces.frames] { XCTAssertEqual(piece?.width, 384) }
+        var heard: Band?
+        Band.byHand = { heard = $0 }
+        defer { Band.byHand = nil }
+        let shift = Shift(band: Band(folder: folder.appendingPathComponent("Sounds")))
+        shift.begin()
+        XCTAssertTrue(shift.idle && shift.part == .hello && shift.line == Shift.rules[0])
+        XCTAssertGreaterThan(try XCTUnwrap(heard).pull(4800).left.map(abs).max() ?? 0, 0.05, "the lamp’s click")
+        shift.touched()
+        XCTAssertEqual(shift.part, .hello, "you can’t win before he’s asleep")
+        shift.goodnight()
+        XCTAssertTrue(!shift.idle && shift.part == .goodnight)
+        shift.leave()
+        XCTAssertTrue(shift.part == .hello && heard?.playing == false, "and he’s quiet when you go home")
+    }
+
     // MARK: Paper
 
     @MainActor func testThePassCanBeSentToSomebody() throws {

@@ -68,6 +68,7 @@
 		8CF91781B7A552C7CC05A472 /* ReminderManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 910278F56A8C09E8559AA6B3 /* ReminderManager.swift */; };
 		913635A442F603186734FE26 /* Mobile.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = DC7978A26EA724F654324234 /* Mobile.xcassets */; };
 		92C00A9D0FE82DE470793C26 /* Gallery.swift in Sources */ = {isa = PBXBuildFile; fileRef = C53F2DC729A63816F2203FDA /* Gallery.swift */; };
+		9322CE4CED8AF5117FBB2104 /* Hours.swift in Sources */ = {isa = PBXBuildFile; fileRef = 79D13C081DD6EC36FBE8825D /* Hours.swift */; };
 		977927B290254BF07345D8CB /* Gallery.swift in Sources */ = {isa = PBXBuildFile; fileRef = C53F2DC729A63816F2203FDA /* Gallery.swift */; };
 		9CF076E8128330E21A17A7AB /* Postcards.swift in Sources */ = {isa = PBXBuildFile; fileRef = 666373198E11BEFB1F5527DA /* Postcards.swift */; };
 		9D35D4BAC9F047D8A137A9ED /* OfficeNounApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 613F358B60D284BE456A3684 /* OfficeNounApp.swift */; };
@@ -182,6 +183,7 @@
 		6F1D26476FB5DB12607773CA /* AirView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AirView.swift; sourceTree = "<group>"; };
 		6F61FA089CD7AE7E45E42A6A /* BroadcastService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BroadcastService.swift; sourceTree = "<group>"; };
 		72FCA04D7BEA454374BB503A /* Moving.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Moving.swift; sourceTree = "<group>"; };
+		79D13C081DD6EC36FBE8825D /* Hours.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Hours.swift; sourceTree = "<group>"; };
 		7E7D7176E993D3C232BB3E33 /* SchoolScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SchoolScreen.swift; sourceTree = "<group>"; };
 		7EC4FD32C1591D06C36240DD /* Band.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Band.swift; sourceTree = "<group>"; };
 		80C6FE17578B6FA501AF5996 /* PlayerScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayerScreen.swift; sourceTree = "<group>"; };
@@ -341,6 +343,7 @@
 				6F1D26476FB5DB12607773CA /* AirView.swift */,
 				7EC4FD32C1591D06C36240DD /* Band.swift */,
 				238292C6BF8B4BE964A18DB0 /* Card.swift */,
+				79D13C081DD6EC36FBE8825D /* Hours.swift */,
 				EAB0CD4044FE4E1C1A654279 /* House.swift */,
 				F345C76555909D282FFB86DE /* Leaflet.swift */,
 				D467E87B81AD51F75F50FE69 /* Look.swift */,
@@ -648,6 +651,7 @@
 				D272F43FC3CD481DF2B7F56D /* Collection.swift in Sources */,
 				92C00A9D0FE82DE470793C26 /* Gallery.swift in Sources */,
 				F91BD6BD978081B56289044E /* GuideReader.swift in Sources */,
+				9322CE4CED8AF5117FBB2104 /* Hours.swift in Sources */,
 				672546ED5AF1682A05333F5E /* House.swift in Sources */,
 				AFC2196434A666695CC2A107 /* Leaflet.swift in Sources */,
 				F9D29E36E854F9B0EA273F2F /* Look.swift in Sources */,

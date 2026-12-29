@@ -2,6 +2,7 @@ import SwiftUI
 
 @main
 struct PhoneApp: App {
+    @UIApplicationDelegateAdaptor private var doorman: Doorman
     @State private var house = PhoneApp.build()
     var body: some Scene {
         WindowGroup {

@@ -8,6 +8,7 @@ struct Room: View {
     var day = 1
     var onSound: () -> Void = {}
     var onTelevision: () -> Void = {}
+    var onHours: () -> Void = {}
     var onMap: () -> Void = {}
     var onYou: () -> Void = {}
     @State private var camera = Camera()
@@ -283,13 +284,15 @@ struct Room: View {
     }
 
     private func buttons(_ plan: Plan) -> some View {
-        HStack(spacing: 4) {
+        HStack(spacing: 2) {
             Button(action: onSound) {
                 Image(systemName: senses.sounding ? "speaker.wave.2.fill" : "speaker.slash.fill").contentTransition(.symbolEffect(.replace)).frame(width: 48, height: 48).contentShape(Rectangle())
             }
             .accessibilityLabel(senses.sounding ? "Sound off" : "Sound on")
             Button(action: onTelevision) { Image(systemName: "tv").frame(width: 48, height: 48).contentShape(Rectangle()) }
                 .accessibilityLabel("Watch it on television")
+            Button(action: onHours) { Image(systemName: "moon.fill").frame(width: 48, height: 48).contentShape(Rectangle()) }
+                .accessibilityLabel("After hours. Games for a real room")
         }
         .buttonStyle(Pressed())
         .font(.system(size: 18, weight: .semibold))

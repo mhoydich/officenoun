@@ -9,12 +9,14 @@ final class House {
     let museum: Museum
     let senses: Senses
     let library: StationLibrary
+    /// Resources/Phone, where the owl and the sounds are.
+    let folder: URL
     private(set) var day: Int
     /// What you said about the sound, or yes if you've never said.
     private(set) var wantsSound: Bool
     @ObservationIgnored private var asked = false
     @ObservationIgnored private var inside = false
-    @ObservationIgnored private var watching = false
+    @ObservationIgnored private var elsewhere = false
     @ObservationIgnored private var volume: NSKeyValueObservation?
     @ObservationIgnored private var lastTouch = Date.now
     @ObservationIgnored private let memory: UserDefaults
@@ -22,6 +24,7 @@ final class House {
     init(library: StationLibrary, folder: URL, museum: Museum? = nil, memory: UserDefaults = .standard) {
         let museum = museum ?? Museum()
         self.library = library
+        self.folder = folder
         self.museum = museum
         self.memory = memory
         senses = Senses(folder: folder.appendingPathComponent("Sounds", isDirectory: true))
@@ -74,7 +77,7 @@ final class House {
     // MARK: Sound
 
     func flipSound() {
-        wantsSound = watching ? !wantsSound : !senses.sounding
+        wantsSound = elsewhere ? !wantsSound : !senses.sounding
         asked = wantsSound
         memory.set(wantsSound, forKey: "sound")
         settleSound()
@@ -82,20 +85,22 @@ final class House {
 
     /// Turning it up is asking for it, whatever the ring switch says.
     private func louder() {
-        guard inside, wantsSound, !watching, !asked else { return }
+        guard inside, wantsSound, !elsewhere, !asked else { return }
         asked = true
         settleSound()
     }
 
-    /// The television has its own sound, so the room keeps quiet for it. Somebody else's music comes before either, unless you've asked.
+    /// The television and the games have sounds of their own, so the room keeps quiet for them. Somebody else's music comes before either, unless you've asked.
     func settleSound() {
         guard inside else { return }
-        senses.sound(wantsSound && !watching && (asked || !Sounds.quietPlease), asked: asked)
+        senses.sound(wantsSound && !elsewhere && (asked || !Sounds.quietPlease), asked: asked)
     }
 
-    func watch(_ on: Bool) {
-        guard on != watching else { return }
-        watching = on
+    /// You're at the television, or playing something.
+    func away(_ on: Bool) {
+        guard on != elsewhere else { return }
+        elsewhere = on
+        touched()
         settleSound()
     }
 
@@ -115,31 +120,38 @@ final class House {
     }
 }
 
-/// The room, the television if you turn the phone on its side, and whatever bit of paper you're holding.
+/// The room, the television if you turn the phone on its side, a game if you're playing one, and whatever bit of paper you're holding.
 struct Front: View {
     let house: House
     @Environment(\.scenePhase) private var phase
     @Environment(\.accessibilityReduceMotion) private var still
     @State private var holding: Paper?
+    @State private var game: Game?
     @State private var sideways = false
     @State private var upright = false
 
-    enum Paper: String, Identifiable { case map, you, cards; var id: Self { self } }
+    enum Paper: String, Identifiable { case map, you, cards, hours; var id: Self { self } }
 
     var body: some View {
         ZStack {
             Color.black.ignoresSafeArea()
-            if sideways || upright {
+            if let game {
+                game.play(folder: house.folder, roster: house.library.roster) { self.game = nil }
+                    .transition(.opacity)
+                    .onAppear { house.away(true); Doorman.upright = true }
+                    .onDisappear { house.away(false); Doorman.upright = false }
+            } else if sideways || upright {
                 Television(museum: house.museum, senses: house.senses, sounding: house.wantsSound, onSound: house.flipSound, onClose: roomAgain)
                     .transition(.opacity)
-                    .onAppear { house.watch(true) }
-                    .onDisappear { house.watch(false) }
+                    .onAppear { house.away(true) }
+                    .onDisappear { house.away(false) }
             } else {
-                Room(museum: house.museum, senses: house.senses, day: house.day, onSound: house.flipSound, onTelevision: television, onMap: { holding = .map }, onYou: { holding = .you })
+                Room(museum: house.museum, senses: house.senses, day: house.day, onSound: house.flipSound, onTelevision: television, onHours: { holding = .hours }, onMap: { holding = .map }, onYou: { holding = .you })
                     .transition(.opacity)
             }
         }
         .animation(.easeInOut(duration: 0.35), value: sideways || upright)
+        .animation(.easeInOut(duration: 0.5), value: game)
         .onGeometryChange(for: Bool.self) { $0.size.width > $0.size.height } action: { now in
             if !now, sideways { upright = false }
             sideways = now
@@ -151,7 +163,7 @@ struct Front: View {
         .sheet(item: $holding) { paper in
             sheet(paper)
                 .presentationDragIndicator(.visible)
-                .presentationBackground(Look.paper)
+                .presentationBackground(paper == .hours ? Color(rgb: 0x07070f) : Look.paper)
                 .presentationCornerRadius(6)
         }
         .onChange(of: holding) { before, now in if (before == nil) != (now == nil) { house.senses.paper(now != nil) } }
@@ -181,20 +193,29 @@ struct Front: View {
             }, postcards: { holding = .cards }, help: { open("https://officenoun.xyz/support/") }, privacy: { open("https://officenoun.xyz/privacy/") })
         case .you: Pass(roster: house.library.roster)
         case .cards: Postcards(library: house.library)
+        case .hours: Hours(folder: house.folder, roster: house.library.roster) { start($0) }
         }
+    }
+
+    private func start(_ next: Game?) {
+        holding = nil
+        upright = false
+        game = next
     }
 
     private func open(_ page: String) { URL(string: page).map { UIApplication.shared.open($0) } }
 
-    /// Links from the widget, and from anybody else who knows the address.
+    /// Links from the widget, and from anybody else who knows the address. A link to a game plays it, and any other puts it away.
     private func visit(_ link: URL) {
         guard link.scheme == "officenoun" else { return }
+        start(link.host().flatMap(Game.init))
         switch link.host() {
         case "you": holding = .you
         case "map": holding = .map
         case "cards": holding = .cards
-        case "tv", "walls": holding = nil; television()
-        default: holding = nil
+        case "hours": holding = .hours
+        case "tv", "walls": television()
+        default: break
         }
     }
 
