@@ -43,6 +43,9 @@ final class PartyRoom: ObservableObject {
     private var roll: Task<Void, Never>?
     /// How many times in a row it's stopped listening.
     private var deaf = 0
+    /// When everybody was last told what's happening, and whether they're about to be.
+    private var told = ContinuousClock.now
+    private var telling: Task<Void, Never>?
 
     deinit {
         roll?.cancel()
@@ -235,8 +238,9 @@ final class PartyRoom: ObservableObject {
         stopDiscovery()
         #if !STATION_RENDER
         roll?.cancel()
+        telling?.cancel()
         listener?.cancel()
-        (roll, listener, deaf) = (nil, nil, 0)
+        (roll, telling, listener, deaf) = (nil, nil, nil, 0)
         for peer in peers.values { peer.cancel() }
         peers.removeAll()
         if let server {
@@ -267,15 +271,33 @@ final class PartyRoom: ObservableObject {
         outgoing.room = publicRoom(game: snapshot.room.activeGame)
         latest = outgoing
         #if !STATION_RENDER
+        // Seven people drumming would be ninety of these a second, and thirty's as many as anybody can use. What happens in between goes in the next one.
+        guard telling == nil else { return }
+        let wait = told + .milliseconds(30) - .now
+        guard wait > .zero else {
+            tell()
+            return
+        }
+        telling = Task { [weak self] in
+            do { try await Task.sleep(for: wait) } catch { return }
+            self?.telling = nil
+            self?.tell()
+        }
+        #endif
+    }
+
+    #if !STATION_RENDER
+    private func tell() {
+        told = .now
         let recipients = peers.values.filter { $0.token != nil }
-        guard !recipients.isEmpty else { return }
-        guard let frame = try? RoomCodec.encode(.worldSnapshot(outgoing)) else {
+        guard let latest, !recipients.isEmpty else { return }
+        guard let frame = try? RoomCodec.encode(.worldSnapshot(latest)) else {
             statusNote = "Couldn’t encode the game update."
             return
         }
         for peer in recipients { push(frame, to: peer) }
-        #endif
     }
+    #endif
 
     func sendAction(_ action: ArcadeAction) {
         if role == .controller {
