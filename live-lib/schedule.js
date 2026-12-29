@@ -216,6 +216,7 @@ export default [
   ...turns("01:36", 224, [124, 125], "2026-12-27"), /* and the street with five doors, every other trip */
   /* monday to wednesday: everything we've made by day, the art hour by night. the coin and other people's pictures never share an hour */
   ...["2026-12-28", "2026-12-29", "2026-12-30"].flatMap((on) => [...turns("06:00", 140, [124, 125], on), { at: "20:00", reel: 9, on }]),
-  /* keep those hours when no special is booked. a dated line can still take over for the day */
-  ...[...turns("06:00", 140, [124, 125]), { at: "20:00", reel: 9 }].map((slot) => ({ ...slot, from: "2026-12-31" })),
+  /* keep those hours when no special is booked. a dated line can still take over for the day.
+     from new year's eve the roll call (126) takes every third trip: all 130 of the year's Nouns, and nothing about the coin */
+  ...[...turns("06:00", 140, [124, 125, 126]), { at: "20:00", reel: 9 }].map((slot) => ({ ...slot, from: "2026-12-31" })),
 ];

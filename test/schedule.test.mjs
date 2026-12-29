@@ -70,7 +70,7 @@ test("the daily guide keeps daytime shows and art in separate hours through New 
     const start = when(date, "06:00");
     for (let i = 0; i < 140; i++) {
       assert.equal(Date.parse(g[i + 1].at) / 1000, start + i * 360);
-      assert.equal(g[i + 1].title, reels[124 + i % 2].title);
+      assert.equal(g[i + 1].title, reels[124 + i % 3].title); /* the list, the street, the roll call */
     }
     assert.equal(Date.parse(g.at(-1).at) / 1000, when(date, "20:00"));
     assert.equal(g.at(-1).title, reels[9].title);
