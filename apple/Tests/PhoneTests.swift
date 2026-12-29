@@ -1,0 +1,210 @@
+import AVFoundation
+import Metal
+import SwiftUI
+import UIKit
+import XCTest
+@testable import OfficeNoun
+
+/// Runs inside the finished app, on the phone it was built for, with nothing from the internet.
+final class PhoneTests: XCTestCase {
+    private var resources: URL { get throws { try XCTUnwrap(Bundle.main.resourceURL) } }
+    private func library() throws -> StationLibrary { try StationLibrary(directory: resources.appendingPathComponent("Station")) }
+    private func phone() throws -> URL { try resources.appendingPathComponent("Phone") }
+
+    /// A museum with our own drawings on the walls: two rooms, and the clock wherever we like.
+    @MainActor private func museum(at moment: Date, folder: URL) throws -> Museum {
+        let kinds = Picture.Kind.allCases
+        let rooms = (0..<2).map { room in
+            (0..<Round.perRoom).map { place in
+                let i = room * Round.perRoom + place
+                return Picture(id: "p\(i)", name: "Picture \(i)", by: "Somebody \(i % 5)", kind: kinds[i % kinds.count], gift: false, line: "it’s number \(i).", know: "they made it.",
+                               words: i == 0 ? "three two one go" : nil, year: 2026, site: URL(string: "https://example.com"), page: URL(string: "https://officenoun.xyz"),
+                               small: URL(string: "https://officenoun.xyz/wall/art/p\(i).webp")!, large: nil, width: [400, 300, 640][i % 3], height: [400, 500, 280][i % 3])
+            }
+        }
+        let gallery = Gallery(rooms: rooms, round: Round(stretches: [.init(trip: 0, shift: 0, rooms: 2)]), read: moment)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        try JSONEncoder().encode(gallery).write(to: folder.appendingPathComponent("gallery.json"))
+        let began = Date()
+        let museum = Museum(store: GalleryStore(folder: folder), clock: { moment.addingTimeInterval(Date().timeIntervalSince(began)) })
+        for picture in rooms.joined() { museum.art.hang(Self.drawing(picture), for: picture.small) }
+        return museum
+    }
+
+    @MainActor private static func drawing(_ picture: Picture) -> CGImage {
+        UIGraphicsImageRenderer(size: CGSize(width: picture.width, height: picture.height)).image { page in
+            UIColor(red: 0.85, green: 0.45, blue: 0.2, alpha: 1).setFill()
+            page.fill(CGRect(x: 0, y: 0, width: picture.width, height: picture.height))
+        }.cgImage!
+    }
+
+    private func folder() -> URL { FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true) }
+    /// Three seconds into the fourth picture of a room, by the owl's clock.
+    private var midPicture: Date { Round.start(of: 34 * 20 + 4).addingTimeInterval(Round.delay + 3) }
+
+    // MARK: What's in the box
+
+    @MainActor func testEverythingTheMuseumNeedsIsInTheApp() throws {
+        let library = try library()
+        XCTAssertEqual(library.lessons.count, 36)
+        for lesson in library.lessons {
+            let card = try XCTUnwrap(library.art("cards/" + lesson.card, maxPixels: 600), lesson.card)
+            XCTAssertGreaterThan(card.height, 300)
+        }
+        Look.bringFonts(from: try phone())
+        XCTAssertNotNil(UIFont(name: "Jost-Medium", size: 20))
+        XCTAssertNotNil(UIFont(name: "Jost-Bold", size: 20))
+        let sounds = try phone().appendingPathComponent("Sounds")
+        let score = try JSONDecoder().decode(Score.self, from: Data(contentsOf: sounds.appendingPathComponent("Score.json")))
+        for kind in Picture.Kind.allCases {
+            let tune = try AVAudioPlayer(contentsOf: sounds.appendingPathComponent(kind.rawValue + ".m4a"))
+            let notes = try XCTUnwrap(score.tunes[kind.rawValue], kind.rawValue)
+            XCTAssertEqual(tune.duration, Round.each, accuracy: 0.2, kind.rawValue)
+            XCTAssertTrue(notes.count > 8 && notes.allSatisfy { $0.at >= 0 && $0.at < tune.duration }, kind.rawValue)
+            for key in try XCTUnwrap(score.glass[kind.rawValue]) { XCTAssertNoThrow(try AVAudioPlayer(contentsOf: sounds.appendingPathComponent("glass-\(key).m4a"))) }
+        }
+        for small in Sounds.Small.allCases.map(\.rawValue) + (0..<4).map({ "step-\($0)" }) + ["air"] {
+            XCTAssertNoThrow(try AVAudioPlayer(contentsOf: sounds.appendingPathComponent(small + ".m4a")), small)
+        }
+        XCTAssertNotNil(Bundle.main.url(forResource: "PrivacyInfo", withExtension: "xcprivacy"))
+        let plugins = try XCTUnwrap(Bundle.main.builtInPlugInsURL)
+        XCTAssertTrue(FileManager.default.fileExists(atPath: plugins.appendingPathComponent("OfficeNounWidget.appex/Roster.json").path), "the widget brings its own list of visitors")
+    }
+
+    @MainActor func testEverybodyCanWalkAndBlink() throws {
+        Cast.folder = try phone()
+        Cast.roster = try library().roster
+        let owl = try XCTUnwrap(Cast.owl)
+        for pose in [owl.standing, owl.left, owl.right, owl.glasses, owl.lids] { XCTAssertEqual(pose?.width, 384) }
+        for day in [1, 60, 127, 128, 400] {
+            let visitor = try XCTUnwrap(Cast.visitor(on: day), "day \(day)")
+            XCTAssertTrue(visitor.standing != nil && visitor.left != nil && visitor.right != nil && visitor.glasses != nil, "day \(day)")
+        }
+    }
+
+    // MARK: The light
+
+    @MainActor func testTheLightIsBuiltAndPaints() async throws {
+        let built = await AirPainter.kit.value
+        guard let kit = built else {
+            // A machine with no graphics card at all still opens the museum. A phone always has one.
+            return XCTAssertNil(MTLCreateSystemDefaultDevice(), "the light didn’t compile")
+        }
+        let plan = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: AirPainter.format, width: 201, height: 437, mipmapped: false)
+        plan.usage = [.renderTarget, .shaderRead]
+        plan.storageMode = .shared
+        let paper = try XCTUnwrap(kit.device.makeTexture(descriptor: plan)), painter = AirPainter(kit: kit)
+        func brightness(lit: Bool) -> Float {
+            let hung = AirScene.Hung(place: 1, box: CGRect(x: 40, y: 200, width: 320, height: 320), bulb: CGPoint(x: 200, y: 174), half: 50, lit: lit, wall: SIMD3(0.3, 0.2, 0.4), still: nil)
+            let scene = AirScene(size: CGSize(width: 402, height: 874), floor: 790, you: 1, hung: [hung])
+            for frame in 0..<3 { painter.paint(scene, Breeze(), headroom: 1, onto: paper, at: 100 + Double(frame) * 3 + (lit ? 0 : 30)) { $0.commit(); $0.waitUntilCompleted() } }
+            var row = [Float16](repeating: 0, count: 201 * 4)
+            paper.getBytes(&row, bytesPerRow: 201 * 8, from: MTLRegionMake2D(0, 91, 201, 1), mipmapLevel: 0)
+            return row.enumerated().filter { $0.offset % 4 != 3 }.reduce(0) { $0 + Float($1.element) }
+        }
+        let on = brightness(lit: true), off = brightness(lit: false)
+        XCTAssertGreaterThan(on, 1)
+        XCTAssertLessThan(off, on * 0.4)
+    }
+
+    // MARK: The round, and wandering off
+
+    @MainActor func testYouGoWithTheOwlUntilYouDont() async throws {
+        let walls = folder()
+        defer { try? FileManager.default.removeItem(at: walls) }
+        let museum = try museum(at: midPicture, folder: walls)
+        var heard: [Museum.Cue] = []
+        museum.tell = { heard.append($0) }
+        let opening = Task { await museum.open() }
+        for _ in 0..<60 where museum.asleep { try await Task.sleep(for: .milliseconds(100)) }
+        XCTAssertFalse(museum.asleep, "the lamp comes on with the list the phone already has")
+        XCTAssertTrue(museum.withOwl && museum.lit(museum.stop))
+        XCTAssertNotNil(museum.says)
+        XCTAssertTrue(heard.contains { if case .lamp(_, mine: false) = $0 { true } else { false } })
+
+        let start = museum.stop
+        museum.walk(by: 1)
+        try await Task.sleep(for: .milliseconds(600))
+        XCTAssertEqual(museum.stop, start + 1)
+        XCTAssertFalse(museum.together)
+        XCTAssertEqual(museum.toOwl, -1)
+        XCTAssertTrue(museum.lit(start + 1), "your own lamp, where you stopped")
+
+        museum.flick()
+        XCTAssertFalse(museum.lit(start + 1))
+        museum.flick()
+        XCTAssertTrue(museum.lit(start + 1))
+
+        museum.join()
+        try await Task.sleep(for: .milliseconds(600))
+        XCTAssertTrue(museum.withOwl)
+        opening.cancel()
+        museum.close()
+    }
+
+    // MARK: Every size of phone, and every size of type
+
+    @MainActor func testTheRoomFitsEveryPhone() async throws {
+        let walls = folder(), memory = try XCTUnwrap(UserDefaults(suiteName: "room")), resources = try phone(), library = try library()
+        defer { try? FileManager.default.removeItem(at: walls); memory.removePersistentDomain(forName: "room") }
+        for size in [CGSize(width: 320, height: 568), CGSize(width: 375, height: 667), CGSize(width: 393, height: 852), CGSize(width: 440, height: 956)] {
+            for type: CGFloat in [0.82, 1, 1.35, 3] {
+                let plan = Plan(size: size, top: size.height > 700 ? 59 : 20, bottom: size.height > 700 ? 34 : 0, type: min(2.2, type))
+                for shape in [0.4, 0.72, 1, 1.5, 2.6] {
+                    let box = plan.box(shape), close = plan.close(shape), screen = CGRect(origin: .zero, size: size)
+                    XCTAssertTrue(screen.contains(box.insetBy(dx: -Plan.frame, dy: -Plan.frame)), "\(size) \(type) \(shape)")
+                    XCTAssertLessThan(box.maxY + Plan.frame + plan.label, plan.speechBottom + 1, "\(size) \(type) \(shape): the label has room")
+                    XCTAssertEqual(box.width / box.height, shape, accuracy: shape * 0.05, "never stretched")
+                    XCTAssertTrue(close.minX >= -1 && close.maxX <= size.width + 1 && close.maxY < size.height, "\(size) \(type) \(shape) up close")
+                }
+            }
+            let museum = try museum(at: midPicture, folder: walls)
+            let kept = await museum.store.kept()
+            museum.hang(try XCTUnwrap(kept))
+            museum.pose(owl: Double(museum.owlStop), you: Double(museum.owlStop), step: .know)
+            let house = House(library: library, folder: resources, museum: museum, memory: memory)
+            let views: [(String, AnyView)] = [
+                ("room", AnyView(Room(museum: museum, senses: house.senses, day: 127))),
+                ("map", AnyView(Leaflet(museum: museum, visitor: nil, go: { _ in }, postcards: {}, help: {}, privacy: {}))),
+                ("pass", AnyView(Pass(roster: library.roster))),
+                ("cards", AnyView(Postcards(library: library)))
+            ]
+            for (name, view) in views {
+                for type in [DynamicTypeSize.large, .accessibility3] {
+                    let host = UIHostingController(rootView: view.dynamicTypeSize(type))
+                    host.view.frame = CGRect(origin: .zero, size: size)
+                    host.view.layoutIfNeeded()
+                    let fit = host.sizeThatFits(in: size)
+                    XCTAssertLessThanOrEqual(fit.width, size.width + 1, "\(name) at \(size) \(type)")
+                }
+            }
+        }
+    }
+
+    // MARK: Paper
+
+    @MainActor func testThePassCanBeSentToSomebody() throws {
+        Look.bringFonts(from: try phone())
+        let picture = PassPicture(roster: try library().roster, day: 127, now: OfficeCalendar.date(for: 127).addingTimeInterval(3600))
+        let image = try XCTUnwrap(UIImage(data: picture.pngData())?.cgImage)
+        XCTAssertEqual(image.width, 1200)
+        XCTAssertEqual(image.height, 1500)
+    }
+
+    /// The paper cards once had a line at the foot asking for a wallet. It doesn't come with them.
+    @MainActor func testTheFootOfEveryCardIsClear() throws {
+        let library = try library()
+        for lesson in library.lessons {
+            let card = try XCTUnwrap(library.art("cards/" + lesson.card, maxPixels: 640)), high = card.height * 8 / 100
+            let foot = try XCTUnwrap(card.cropping(to: CGRect(x: 0, y: card.height - high, width: card.width, height: high)))
+            var bytes = [UInt8](repeating: 0, count: foot.width * foot.height * 4)
+            let page = try XCTUnwrap(CGContext(data: &bytes, width: foot.width, height: foot.height, bitsPerComponent: 8, bytesPerRow: foot.width * 4,
+                                               space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
+            page.draw(foot, in: CGRect(x: 0, y: 0, width: foot.width, height: foot.height))
+            for channel in 0..<3 {
+                let values = stride(from: channel, to: bytes.count, by: 4).map { bytes[$0] }
+                XCTAssertLessThan(Int(values.max()!) - Int(values.min()!), 14, lesson.card)
+            }
+        }
+    }
+}

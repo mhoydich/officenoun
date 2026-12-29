@@ -1,11 +1,11 @@
 import Foundation
 
-private struct Failure: Error, CustomStringConvertible {
+struct Failure: Error, CustomStringConvertible {
     var description: String
     init(_ message: String) { description = message }
 }
 
-private func check(_ passed: Bool, _ message: String, line: Int = #line) throws {
+func check(_ passed: Bool, _ message: String, line: Int = #line) throws {
     guard passed else { throw Failure("Check \(line) failed • \(message)") }
 }
 
@@ -21,6 +21,7 @@ struct CoreChecks {
         try collection(library)
         try links(library)
         try await listings()
+        try await GalleryChecks.run()
         if let path = CommandLine.arguments.dropFirst(2).first {
             let data = try Data(contentsOf: URL(fileURLWithPath: path))
             let now = ProcessInfo.processInfo.environment["OFFICE_DATE"].map(instant) ?? Date()

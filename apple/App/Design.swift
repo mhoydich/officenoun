@@ -2,10 +2,6 @@ import SwiftUI
 import ImageIO
 
 extension Color {
-    init(rgb value: UInt32) {
-        self.init(.sRGB, red: Double((value >> 16) & 255) / 255,
-                  green: Double((value >> 8) & 255) / 255, blue: Double(value & 255) / 255)
-    }
     static let night = Color(rgb: 0x101938)
     static let ink = Color(rgb: 0x13204d)
     static let paper = Color(rgb: 0xfff3d8)
@@ -218,51 +214,5 @@ struct PixelArt: View {
         if let image {
             Image(decorative: image, scale: 1).resizable().interpolation(.none).scaledToFit()
         }
-    }
-}
-
-@MainActor
-private let stationImages: NSCache<NSString, CGImage> = {
-    let cache = NSCache<NSString, CGImage>()
-    cache.totalCostLimit = 36 * 1024 * 1024
-    return cache
-}()
-
-extension StationLibrary {
-    @MainActor func art(_ file: String, maxPixels: Int = 1200) -> CGImage? {
-        let path = directory.appendingPathComponent(file)
-        let key = (path.path + "#\(maxPixels)") as NSString
-        if let image = stationImages.object(forKey: key) { return image }
-        guard let source = CGImageSourceCreateWithURL(path as CFURL, nil) else { return nil }
-        let options: [CFString: Any] = [
-            kCGImageSourceCreateThumbnailFromImageAlways: true,
-            kCGImageSourceThumbnailMaxPixelSize: maxPixels,
-            kCGImageSourceShouldCacheImmediately: true
-        ]
-        guard let image = CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary) else { return nil }
-        stationImages.setObject(image, forKey: key, cost: image.bytesPerRow * image.height)
-        return image
-    }
-}
-
-extension Roster {
-    // Pre-render integer pixels. Image interpolation alone is lost by some SwiftUI compositors.
-    @MainActor func portrait(_ noun: Noun, side: Int = 256) -> CGImage? {
-        let key = "portrait-\(noun.day)-\(side)" as NSString
-        if let image = stationImages.object(forKey: key) { return image }
-        let scale = side / 32
-        guard scale >= 1, side.isMultiple(of: 32),
-              let context = CGContext(data: nil, width: side, height: side, bitsPerComponent: 8,
-                                      bytesPerRow: 0, space: CGColorSpaceCreateDeviceRGB(),
-                                      bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return nil }
-        for (index, pixel) in noun.pixels.enumerated() where pixel != 0 {
-            let color = palette[Int(pixel)]
-            context.setFillColor(red: CGFloat(color >> 16) / 255, green: CGFloat((color >> 8) & 255) / 255,
-                                 blue: CGFloat(color & 255) / 255, alpha: 1)
-            context.fill(CGRect(x: index % 32 * scale, y: (31 - index / 32) * scale, width: scale, height: scale))
-        }
-        guard let image = context.makeImage() else { return nil }
-        stationImages.setObject(image, forKey: key, cost: image.bytesPerRow * image.height)
-        return image
     }
 }

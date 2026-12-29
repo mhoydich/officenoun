@@ -1,0 +1,377 @@
+import SwiftUI
+
+/// The whole app, most of the time: one picture, the owl, and you.
+/// Swipe to walk. Touch the picture to step up to it, the owl for his map, yourself for your pass, the lamp for trouble, and the wall for a note.
+struct Room: View {
+    let museum: Museum
+    let senses: Senses
+    var day = 1
+    var onSound: () -> Void = {}
+    var onTelevision: () -> Void = {}
+    var onMap: () -> Void = {}
+    var onYou: () -> Void = {}
+    @State private var camera = Camera()
+    @State private var drag: CGFloat = 0
+    @State private var hand = Hand()
+    @GestureState private var touching = false
+    @ScaledMetric(relativeTo: .body) private var type: CGFloat = 1
+
+    /// What a finger's in the middle of.
+    private struct Hand {
+        enum Way { case walk, step, look }
+        var way: Way?
+        var from = Camera()
+        var pinch: Camera?
+        var tapped: (at: CGPoint, when: Date)?
+    }
+
+    static let step = Animation.spring(response: 0.52, dampingFraction: 0.86)
+    private var close: Bool { camera.closer > 0.5 }
+
+    var body: some View {
+        GeometryReader { space in
+            let whole = CGSize(width: space.size.width, height: space.size.height + space.safeAreaInsets.top + space.safeAreaInsets.bottom)
+            let plan = Plan(size: whole, top: space.safeAreaInsets.top, bottom: space.safeAreaInsets.bottom, type: min(2.2, type))
+            ZStack(alignment: .topLeading) {
+                Corridor(you: museum.you - drag / plan.size.width, owl: museum.owl, camera: camera, led: hand.way == .walk, day: day, museum: museum, senses: senses, plan: plan)
+                Group {
+                    speech(plan)
+                    back(plan)
+                    buttons(plan)
+                }
+                .opacity(1 - min(1, camera.closer * 2.4))
+                .allowsHitTesting(!close)
+                card(plan)
+            }
+            .frame(width: plan.size.width, height: plan.size.height, alignment: .topLeading)
+            .clipped()
+            .contentShape(Rectangle())
+            .gesture(DragGesture(minimumDistance: 7).updating($touching) { _, on, _ in on = true }.onChanged { pull($0, plan) }.onEnded { release($0, plan) })
+            .simultaneousGesture(MagnifyGesture().onChanged { pinch($0, plan) }.onEnded { unpinch($0, plan) })
+            .onTapGesture { tap($0, plan) }
+            .overlay(alignment: .topLeading) { spoken(plan) }
+            .ignoresSafeArea()
+            .onChange(of: touching) { if !touching { dropped(plan) } }
+            .onChange(of: museum.asleep) { if museum.asleep { camera = Camera() } }
+        }
+        .background(Color.black)
+    }
+
+    // MARK: Hands
+
+    private func shape() -> Double? { museum.picture.map { museum.art.shape($0) } }
+
+    private func pull(_ move: DragGesture.Value, _ plan: Plan) {
+        senses.breeze.finger = (move.location, move.velocity)
+        guard hand.pinch == nil, !museum.asleep else { return }
+        if hand.way == nil {
+            hand.from = camera
+            hand.way = camera.zoom > 1.01 ? .look : abs(move.translation.width) >= abs(move.translation.height) ? .walk : .step
+        }
+        var live = Transaction()
+        live.tracksVelocity = true
+        withTransaction(live) {
+            switch hand.way {
+            case .walk: drag = move.translation.width / (close ? 1.25 : 1)
+            case .look: camera.pan = CGSize(width: hand.from.pan.width + move.translation.width, height: hand.from.pan.height + move.translation.height)
+            case .step where museum.picture != nil:
+                let by = move.translation.height / 420
+                camera.closer = hand.from.closer > 0.5 ? 1 - give(by) : -give(by)
+            default: break
+            }
+        }
+    }
+
+    /// Easy one way, stiff the other.
+    private func give(_ by: Double) -> Double { by > 0 ? (hand.from.closer > 0.5 ? by : by * 0.12) : (hand.from.closer > 0.5 ? by * 0.12 : max(-1.08, by)) }
+
+    private func release(_ move: DragGesture.Value, _ plan: Plan) {
+        let way = hand.way, thrown = move.predictedEndTranslation
+        hand.way = nil
+        senses.breeze.finger = nil
+        switch way {
+        case .walk: walk(thrown.width < -plan.size.width * 0.38 ? 1 : thrown.width > plan.size.width * 0.38 ? -1 : 0)
+        case .step where hand.from.closer > 0.5: thrown.height > 170 ? stepBack() : stepUp(again: true)
+        case .step: thrown.height < -170 ? stepUp() : stepBack()
+        case .look:
+            guard let shape = shape() else { return }
+            var end = camera
+            end.pan = CGSize(width: hand.from.pan.width + move.translation.width + (thrown.width - move.translation.width) * 0.55,
+                             height: hand.from.pan.height + move.translation.height + (thrown.height - move.translation.height) * 0.55)
+            end.settle(plan.close(shape), in: plan.size)
+            withAnimation(.spring(response: 0.5, dampingFraction: 0.95)) { camera = end }
+        case nil: break
+        }
+    }
+
+    /// The phone can take a finger away without telling anybody.
+    private func dropped(_ plan: Plan) {
+        senses.breeze.finger = nil
+        guard hand.way != nil else { return }
+        hand.way = nil
+        withAnimation(Self.step) {
+            drag = 0
+            if camera.zoom <= 1.01 { camera = Camera(closer: camera.closer > 0.5 ? 1 : 0) }
+        }
+    }
+
+    /// Two fingers walk you up to the picture, and on into it. The other way takes you back out, as far as the map.
+    private func pinch(_ move: MagnifyGesture.Value, _ plan: Plan) {
+        guard !museum.asleep, let shape = shape() else { return }
+        let to = plan.close(shape), from = plan.box(shape), start = hand.pinch ?? camera
+        if hand.pinch == nil {
+            hand.pinch = camera
+            hand.way = nil
+            withAnimation(Self.step) { drag = 0 }
+        }
+        let reach = max(1.3, to.width / from.width), size = pow(reach, start.closer) * start.zoom * move.magnification
+        var now = Camera()
+        now.closer = size < 1 ? max(-0.5, log(size) / log(reach) * 0.35) : min(1, log(size) / log(reach))
+        now.zoom = max(1, size / reach)
+        // What was under your fingers stays under your fingers.
+        let was = start.middle(from: from, to: to), base = now.middle(from: from, to: to), grown = now.zoom / start.zoom
+        if now.zoom > 1 {
+            now.pan = CGSize(width: move.startLocation.x + (was.x - move.startLocation.x) * grown - base.x, height: move.startLocation.y + (was.y - move.startLocation.y) * grown - base.y)
+        }
+        camera = now
+    }
+
+    private func unpinch(_ move: MagnifyGesture.Value, _ plan: Plan) {
+        guard let start = hand.pinch, let shape = shape() else { return }
+        hand.pinch = nil
+        if start.closer < 0.5, move.magnification < 0.84 {
+            withAnimation(Self.step) { camera = Camera() }
+            return onMap()
+        }
+        guard camera.closer > (start.closer > 0.5 ? 0.75 : 0.3) else { return stepBack() }
+        var end = camera
+        end.closer = 1
+        end.settle(plan.close(shape), in: plan.size)
+        if start.closer < 0.5 { arrive() }
+        withAnimation(Self.step) { camera = end }
+    }
+
+    private func tap(_ spot: CGPoint, _ plan: Plan) {
+        guard !museum.asleep else { return }
+        if close, let shape = shape() {
+            let to = plan.close(shape)
+            guard camera.zoom > 1.01 || to.contains(spot) else { return stepBack() }
+            // Twice for a closer look.
+            if let last = hand.tapped, last.when.timeIntervalSinceNow > -0.34, hypot(last.at.x - spot.x, last.at.y - spot.y) < 44 {
+                hand.tapped = nil
+                var end = Camera(closer: 1)
+                if camera.zoom <= 1.01 {
+                    end.zoom = 2.6
+                    end.pan = CGSize(width: (to.midX - spot.x) * (end.zoom - 1), height: (to.midY - spot.y) * (end.zoom - 1))
+                    end.settle(to, in: plan.size)
+                }
+                withAnimation(Self.step) { camera = end }
+            } else {
+                hand.tapped = (spot, .now)
+            }
+            return
+        }
+        if museum.owlHere, plan.owl.insetBy(dx: 0, dy: -8).contains(spot) {
+            senses.hoot()
+            return onMap()
+        }
+        if plan.visitor.insetBy(dx: 0, dy: -8).contains(spot) { return onYou() }
+        if museum.atDoor {
+            if spot.y > plan.lintel, spot.y < plan.floor { walk(1) } else { senses.ring(at: spot, in: plan.size) }
+            return
+        }
+        guard let shape = shape() else { return }
+        let box = plan.box(shape), bulb = Plan.bulb(box)
+        if abs(spot.x - bulb.x) < Plan.lamp(box) / 2 + 14, abs(spot.y - bulb.y + 6) < 22 { return museum.flick() }
+        let label = CGRect(x: box.minX - Plan.frame, y: box.maxY, width: min(250, box.width), height: 96)
+        if box.insetBy(dx: -Plan.frame, dy: -Plan.frame).contains(spot) || label.contains(spot) { return stepUp() }
+        senses.ring(at: spot, in: plan.size)
+    }
+
+    // MARK: Feet
+
+    private func walk(_ steps: Int) {
+        guard steps != 0 else { return withAnimation(.spring(response: 0.4, dampingFraction: 0.84)) { drag = 0 } }
+        let near = close, door = Round.isDoor(museum.stop + steps)
+        museum.walk(by: steps) {
+            drag = 0
+            if door { camera = Camera() }
+        }
+        // Up close, he doesn't get to walk you off.
+        if near, !door { museum.stay() }
+    }
+
+    private func stepUp(again: Bool = false) {
+        guard museum.picture != nil else { return }
+        if !again { arrive() }
+        withAnimation(Self.step) { camera = Camera(closer: 1) }
+    }
+
+    private func arrive() {
+        museum.stay()
+        senses.closer()
+    }
+
+    private func stepBack() {
+        if close || hand.from.closer > 0.5 { senses.footfall(mine: true) }
+        hand.from = Camera()
+        museum.rejoin()
+        withAnimation(Self.step) { camera = Camera() }
+    }
+
+    // MARK: Words
+
+    private func speech(_ plan: Plan) -> some View {
+        let step: CGFloat = museum.atDoor ? 16 : 0 // inside the doorframe
+        return ZStack(alignment: .bottomLeading) {
+            if let says = museum.says {
+                Spoken(text: says, size: museum.withOwl || museum.remark != nil ? 22 : 19, still: museum.still)
+                    .id(says)
+                    .transition(.opacity)
+            } else if museum.dark {
+                Spoken(text: "no signal in here. i’ll keep trying the switch.", size: 22, still: museum.still).transition(.opacity)
+            }
+        }
+        .frame(width: plan.size.width - (plan.margin + step) * 2, height: plan.speech, alignment: .bottomLeading)
+        .offset(x: plan.margin + step, y: plan.speechBottom - plan.speech)
+        .animation(.easeInOut(duration: 0.3), value: museum.says)
+        .allowsHitTesting(false)
+    }
+
+    @ViewBuilder private func card(_ plan: Plan) -> some View {
+        if close, let picture = museum.picture {
+            let shape = museum.art.shape(picture), to = plan.close(shape), shown = camera.zoom < 1.03 && !museum.walking
+            let top = to.maxY + Plan.frame * to.width / plan.box(shape).width + 16 // clear of the frame
+            Card(picture: picture, note: museum.notes(picture), onBack: stepBack)
+                .frame(width: plan.size.width - plan.margin * 2, alignment: .leading)
+                .frame(maxHeight: plan.size.height - top - max(14, plan.bottom), alignment: .top)
+                .offset(x: plan.margin, y: top + (shown ? 0 : 26))
+                .opacity(shown ? min(1, max(0, (camera.closer - 0.5) * 2.2)) : 0)
+                .allowsHitTesting(shown)
+                .animation(.easeOut(duration: 0.25), value: shown)
+                .transition(.asymmetric(insertion: .offset(y: 70).combined(with: .opacity), removal: .opacity.animation(.easeOut(duration: 0.12))))
+                .id(picture.id)
+        }
+    }
+
+    /// Where the owl was standing, once you've gone off on your own.
+    private func back(_ plan: Plan) -> some View {
+        let away = museum.toOwl
+        return Button { museum.join() } label: {
+            HStack(spacing: 7) {
+                if away < 0 { Image(systemName: "arrow.left") }
+                Text("the owl")
+                if away > 0 { Image(systemName: "arrow.right") }
+            }
+            .font(Look.bold(17, .body))
+            .foregroundStyle(Look.ink)
+            .padding(.horizontal, 15)
+            .frame(minHeight: 44)
+            .background(Look.cream, in: Capsule())
+        }
+        .buttonStyle(Pressed())
+        .fixedSize()
+        .frame(width: plan.size.width - plan.margin * 2, height: 48, alignment: .leading)
+        .offset(x: plan.margin, y: plan.size.height - max(plan.bottom, 14) - 54)
+        .opacity(museum.owlHere || museum.walking || museum.asleep ? 0 : 1)
+        .animation(.easeOut(duration: 0.25), value: museum.owlHere || museum.walking)
+        .allowsHitTesting(!museum.owlHere)
+        .accessibilityHidden(museum.owlHere)
+        .accessibilityLabel("Go back to the owl")
+    }
+
+    private func buttons(_ plan: Plan) -> some View {
+        HStack(spacing: 4) {
+            Button(action: onSound) {
+                Image(systemName: senses.sounding ? "speaker.wave.2.fill" : "speaker.slash.fill").contentTransition(.symbolEffect(.replace)).frame(width: 48, height: 48).contentShape(Rectangle())
+            }
+            .accessibilityLabel(senses.sounding ? "Sound off" : "Sound on")
+            Button(action: onTelevision) { Image(systemName: "tv").frame(width: 48, height: 48).contentShape(Rectangle()) }
+                .accessibilityLabel("Watch it on television")
+        }
+        .buttonStyle(Pressed())
+        .font(.system(size: 18, weight: .semibold))
+        .foregroundStyle(Look.cream.opacity(0.75))
+        .position(x: plan.size.width / 2, y: plan.size.height - max(plan.bottom, 14) - 30)
+        .opacity(museum.asleep ? 0 : 1)
+        .animation(.easeOut(duration: 0.6).delay(0.5), value: museum.asleep)
+    }
+
+    // MARK: For VoiceOver, which has no use for a picture of a room
+
+    private func spoken(_ plan: Plan) -> some View {
+        ZStack(alignment: .topLeading) {
+            if !close, !museum.asleep {
+                if let picture = museum.picture {
+                    let box = plan.box(museum.art.shape(picture))
+                    place(box, picture.by.isEmpty ? picture.name : "\(picture.name), by \(picture.by)", "Steps up to it") { stepUp() }
+                        .accessibilityAdjustableAction { walk($0 == .increment ? 1 : -1) }
+                        .accessibilitySortPriority(3)
+                } else {
+                    place(CGRect(x: plan.sill, y: plan.lintel, width: plan.size.width - plan.sill * 2, height: plan.floor - plan.lintel), "The door to room \(museum.gallery?.room(at: museum.stop).number ?? 1)", "Goes in") { walk(1) }
+                        .accessibilityAdjustableAction { walk($0 == .increment ? 1 : -1) }
+                        .accessibilitySortPriority(3)
+                }
+                if museum.owlHere { place(plan.owl, "The owl", "Gives you his map", onMap) }
+                place(plan.visitor, "You", "Shows your visitor’s pass", onYou)
+            }
+        }
+        .allowsHitTesting(false)
+    }
+
+    private func place(_ at: CGRect, _ name: String, _ hint: String, _ act: @escaping () -> Void) -> some View {
+        Color.clear.frame(width: at.width, height: at.height)
+            .accessibilityElement()
+            .accessibilityLabel(name)
+            .accessibilityHint(hint)
+            .accessibilityAddTraits(.isButton)
+            .accessibilityAction { act() }
+            .offset(x: at.minX, y: at.minY)
+    }
+}
+
+/// Things give a little when they're pressed.
+struct Pressed: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .scaleEffect(configuration.isPressed ? 0.9 : 1)
+            .opacity(configuration.isPressed ? 0.75 : 1)
+            .animation(.spring(response: 0.24, dampingFraction: 0.6), value: configuration.isPressed)
+    }
+}
+
+/// He says it a word at a time.
+struct Spoken: View {
+    let text: String
+    let size: CGFloat
+    let still: Bool
+    @State private var started = Date.now
+    @State private var said = false
+    private static let word = 0.105
+
+    var body: some View {
+        TimelineView(.animation(minimumInterval: 1 / 30, paused: said || still)) { time in
+            Text(line(after: said || still ? .infinity : time.date.timeIntervalSince(started)))
+                .font(Look.medium(size))
+                .lineSpacing(1)
+                .minimumScaleFactor(0.6)
+                .shadow(color: .black.opacity(0.45), radius: 5, y: 1)
+        }
+        .accessibilityLabel(text)
+        .task {
+            started = .now
+            try? await Task.sleep(for: .seconds(Double(text.count(where: { $0 == " " }) + 1) * Self.word + 0.4))
+            said = true
+        }
+    }
+
+    private func line(after age: TimeInterval) -> AttributedString {
+        var line = AttributedString()
+        for (i, word) in text.split(separator: " ").enumerated() {
+            var next = AttributedString((i == 0 ? "" : " ") + word)
+            next.foregroundColor = Look.cream.opacity(min(1, max(0, (age - Double(i) * Self.word) / 0.24)))
+            line += next
+        }
+        return line
+    }
+}

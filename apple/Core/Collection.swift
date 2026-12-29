@@ -242,6 +242,15 @@ struct Roster: Decodable, Sendable {
         )
     }
 
+    /// Only the glasses, for when the lights are out. The first ten were drawn in one piece.
+    func glasses(on day: Int) -> [UInt8]? {
+        guard day > canon.count else { return nil }
+        var picker = Picker(state: UInt32(truncatingIfNeeded: day) &* 2_654_435_761)
+        _ = picker.pick(bodies)
+        _ = picker.pick(accessories)
+        return Array(picker.pick(glasses).pixels)
+    }
+
     func filteredDays(
         through today: Int,
         department: String? = nil,

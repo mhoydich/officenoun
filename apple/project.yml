@@ -71,16 +71,39 @@ targetTemplates:
         PRODUCT_NAME: $(TARGET_NAME)
         PRODUCT_MODULE_NAME: OfficeNoun
 targets:
+  # The iPhone app is the museum: Phone and Core, and one file of App's. The TV and Mac apps are the station.
   OfficeNounTests:
-    templates: [StationTests]
+    type: bundle.unit-test
     platform: iOS
+    sources: [Tests/PhoneTests.swift]
     dependencies:
       - target: OfficeNoun
     settings:
       base:
+        PRODUCT_NAME: $(TARGET_NAME)
+        PRODUCT_BUNDLE_IDENTIFIER: xyz.officenoun.tv.tests
+        GENERATE_INFOPLIST_FILE: YES
+        BUNDLE_LOADER: $(TEST_HOST)
+        LD_RUNPATH_SEARCH_PATHS: "$(inherited) @loader_path/Frameworks @executable_path/Frameworks"
         SDKROOT: iphoneos
         SUPPORTED_PLATFORMS: iphoneos iphonesimulator
-        TARGETED_DEVICE_FAMILY: "1,2"
+        TARGETED_DEVICE_FAMILY: "1"
+  OfficeNounHands:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [Tests/PhoneHands.swift]
+    dependencies:
+      - target: OfficeNoun
+    settings:
+      base:
+        PRODUCT_NAME: $(TARGET_NAME)
+        PRODUCT_BUNDLE_IDENTIFIER: xyz.officenoun.tv.hands.tests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: OfficeNoun
+        LD_RUNPATH_SEARCH_PATHS: "$(inherited) @loader_path/Frameworks @executable_path/Frameworks"
+        SDKROOT: iphoneos
+        SUPPORTED_PLATFORMS: iphoneos iphonesimulator
+        TARGETED_DEVICE_FAMILY: "1"
   OfficeNounTVTests:
     templates: [StationTests]
     platform: tvOS
@@ -92,36 +115,88 @@ targets:
         SUPPORTED_PLATFORMS: appletvos appletvsimulator
         TARGETED_DEVICE_FAMILY: "3"
   OfficeNoun:
-    templates: [Station]
+    type: application
     platform: iOS
     sources:
+      - path: Core
+      - path: App/Pixels.swift
+      - path: Phone
+      - path: Resources/Station
+        type: folder
+        buildPhase: resources
+      - path: Resources/Phone
+        type: folder
+        buildPhase: resources
+      - path: Resources/PrivacyInfo.xcprivacy
+        buildPhase: resources
       - path: Resources/Mobile.xcassets
+    dependencies:
+      - target: OfficeNounWidget
+        embed: true
     info:
       path: Configuration/iOS.plist
       properties:
+        CFBundleDisplayName: Office Noun
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleURLTypes:
+          - CFBundleURLName: xyz.officenoun.tv
+            CFBundleURLSchemes: [officenoun]
+        ITSAppUsesNonExemptEncryption: false
+        NSHumanReadableCopyright: Office Noun
         UILaunchScreen:
           UIColorName: LaunchBackground
+        UIUserInterfaceStyle: Dark
         UIBackgroundModes:
           - audio
-        NSPhotoLibraryAddUsageDescription: Save the Noun portraits and cards you choose to your photo library.
+        NSPhotoLibraryAddUsageDescription: So you can keep your visitor’s pass in your photos.
         UIApplicationSceneManifest:
           UIApplicationSupportsMultipleScenes: false
+        UIStatusBarHidden: true
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
           - UIInterfaceOrientationLandscapeLeft
           - UIInterfaceOrientationLandscapeRight
-        UISupportedInterfaceOrientations~ipad:
-          - UIInterfaceOrientationPortrait
-          - UIInterfaceOrientationPortraitUpsideDown
-          - UIInterfaceOrientationLandscapeLeft
-          - UIInterfaceOrientationLandscapeRight
     settings:
       base:
+        PRODUCT_NAME: $(TARGET_NAME)
+        PRODUCT_MODULE_NAME: OfficeNoun
         SDKROOT: iphoneos
         SUPPORTED_PLATFORMS: iphoneos iphonesimulator
-        TARGETED_DEVICE_FAMILY: "1,2"
+        TARGETED_DEVICE_FAMILY: "1"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         SUPPORTS_MACCATALYST: NO
+  # Today's visitor, on the Home Screen and the Lock Screen.
+  OfficeNounWidget:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: Core/Collection.swift
+      - path: Core/Channel.swift
+      - path: Core/Gallery.swift
+      - path: App/Pixels.swift
+      - path: Phone/Look.swift
+      - path: Widget
+        excludes: [Info.plist]
+      - path: Resources/Station/Roster.json
+        buildPhase: resources
+      - path: Resources/Phone/Jost-Bold.ttf
+        buildPhase: resources
+      - path: Resources/Phone/Jost-Medium.ttf
+        buildPhase: resources
+      - path: Resources/PrivacyInfo.xcprivacy
+        buildPhase: resources
+    settings:
+      base:
+        PRODUCT_NAME: $(TARGET_NAME)
+        PRODUCT_BUNDLE_IDENTIFIER: xyz.officenoun.tv.widget
+        INFOPLIST_FILE: Widget/Info.plist
+        SDKROOT: iphoneos
+        SUPPORTED_PLATFORMS: iphoneos iphonesimulator
+        TARGETED_DEVICE_FAMILY: "1"
+        SKIP_INSTALL: YES
+        APPLICATION_EXTENSION_API_ONLY: YES
+        LD_RUNPATH_SEARCH_PATHS: "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks"
   OfficeNounTV:
     templates: [Station]
     platform: tvOS
@@ -166,9 +241,7 @@ schemes:
       targets:
         OfficeNoun: all
     test:
-      targets: [OfficeNounTests]
-      environmentVariables:
-        OFFICE_OFFLINE_TEST: "1"
+      targets: [OfficeNounTests, OfficeNounHands]
   OfficeNounTV:
     build:
       targets:
