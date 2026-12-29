@@ -2,10 +2,11 @@
 # Build unsigned products in a disposable directory. Uses only installed SDKs.
 #   --test       build for the device and the simulator, then run the tests
 #   --only-test  just run the tests, for a machine that leaves the builds to another one
+# OFFICE_DEVICE=iPad runs the iPhone app's tests on an iPad, where Apple's reviewers like to try it.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 case "${1:-}" in
-    ios)   scheme=OfficeNoun;   platform=iOS;  sdk=iphoneos;  sim=iphonesimulator; family=iPhone ;;
+    ios)   scheme=OfficeNoun;   platform=iOS;  sdk=iphoneos;  sim=iphonesimulator; family="${OFFICE_DEVICE:-iPhone}" ;;
     tvos)  scheme=OfficeNounTV; platform=tvOS; sdk=appletvos; sim=appletvsimulator; family='Apple TV' ;;
     macos) scheme=OfficeNounMac; platform=macOS; sdk=macosx; sim='' ;;
     *) echo "Usage: Tools/build-apple.sh ios|tvos|macos [--test|--only-test]" >&2; exit 2 ;;
