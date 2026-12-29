@@ -110,7 +110,7 @@ struct Corridor: View, Animatable {
                 if abs(owl - you) < 1.2 {
                     Owl(museum: museum, plan: plan).offset(x: (owl - you) * plan.size.width)
                 }
-                Visitor(poses: Cast.visitor(on: day), museum: museum, plan: plan, led: led)
+                Visitor(poses: Cast.visitor(on: day), museum: museum, plan: plan, led: led).opacity(museum.expecting ? 0 : 1)
             }
             .modifier(Leaning(tilt: senses.tilt, depth: 9))
             // They stand back when you step up.
@@ -357,7 +357,7 @@ struct Label: View {
     }
 }
 
-/// The way through to the next room, with its number over it and its first picture waiting in the dark.
+/// The way through to the next room, with its number over it, its first picture waiting in the dark, and a sign to read while he waits for you.
 struct Doorway: View {
     let place: Int
     let museum: Museum
@@ -385,6 +385,9 @@ struct Doorway: View {
             .frame(height: opening.height, alignment: .top)
             .mask(Rectangle().padding([.horizontal, .top], -40))
             .offset(x: sill, y: top)
+            if let sign = museum.sign(at: place) {
+                Signpost(sign: sign, place: place, museum: museum, plan: plan).modifier(Leaning(tilt: senses.tilt, depth: 4))
+            }
         }
         .frame(width: plan.size.width, height: plan.size.height, alignment: .topLeading)
         .accessibilityElement(children: .ignore)
