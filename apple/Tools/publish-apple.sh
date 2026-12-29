@@ -7,8 +7,8 @@
 #   APPLE_TEAM_ID, ASC_KEY_ID, ASC_ISSUER_ID  the account, and an Admin team key for it
 #   ASC_KEY_PATH or ASC_KEY_P8                that key, as a file or as its contents
 #
-# OFFICE_COIN=1 puts the office's own coin in the iPhone's gift shop. Apple is told that build is for internal
-# testing only, so it can't go to outside testers or the store.
+# OFFICE_COIN=1 puts the office's own coin in the iPhone's gift shop, and channel one on its television. Apple is
+# told that build is for internal testing only, so it can't go to outside testers or the store.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 

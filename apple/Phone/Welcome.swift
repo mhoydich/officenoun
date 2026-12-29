@@ -6,7 +6,7 @@ import UIKit
 @MainActor
 final class Welcome {
     /// In this order, and never two on the same picture.
-    enum Thing: Int { case hello, walk, lamp, you, games, done }
+    enum Thing: Int { case hello, walk, lamp, you, games, desk, done }
 
     private let museum: Museum
     private let memory: UserDefaults
@@ -54,6 +54,11 @@ final class Welcome {
             (next, last) = (.games, here)
         case (.games, .line) where here != last:
             museum.say("anybody else there? we play after hours.", for: 3.8, winking: true)
+            (next, last) = (.desk, here)
+        case (.desk, _) where memory.bool(forKey: "desk"):
+            next = .done // you've found it
+        case (.desk, .line) where here != last:
+            museum.say("pull down and you’re at the front desk. you can see everything from there.", for: 4.2)
             (next, last) = (.done, here)
         case (.done, .lamp) where seen == 3 && memory.integer(forKey: "joked") != OfficeCalendar.day(at: .now):
             joke() // once a day's plenty

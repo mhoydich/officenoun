@@ -1,46 +1,54 @@
 import AVKit
 import SwiftUI
 
-/// The channel, held a minute behind the clock, so it always shows the picture you were just standing in front of.
+/// Whichever channel's on. The Walls is held a minute behind the clock, so it always shows the picture you were just standing in front of. The Office is whatever they're showing.
 @MainActor @Observable
 final class Broadcast {
-    static let stream = URL(string: "https://walls-tv.officenoun.pages.dev/walls.m3u8")!
-    let player = AVPlayer()
+    /// Nobody's got one until they turn it on.
+    @ObservationIgnored private(set) lazy var player = AVPlayer()
     /// What time it is for everybody, which isn't always what this phone says.
     @ObservationIgnored var clock: () -> Date = Date.init
     private(set) var on = false
     private(set) var trouble = false
+    @ObservationIgnored private var channel = Channel.walls
 
     /// Stays with it until the task is cancelled, and tunes in again if the picture goes.
-    func stayTuned() async {
-        var tries = 0
+    func stayTuned(to channel: Channel = .walls) async {
+        self.channel = channel
+        trouble = false
+        var tries = 0, item: AVPlayerItem?
         while !Task.isCancelled {
             on = false
-            let item = AVPlayerItem(url: Self.stream)
-            player.replaceCurrentItem(with: item)
-            if await ready(item) {
-                await catchUp(item)
-                if await watch(item) { tries = 0 }
+            let next = AVPlayerItem(url: channel.stream)
+            item = next
+            player.replaceCurrentItem(with: next)
+            if await ready(next) {
+                await start(next)
+                if await watch(next) { tries = 0 }
             }
             guard !Task.isCancelled else { break }
             tries += 1
             trouble = tries > 1
             try? await Task.sleep(for: .seconds(min(10, 1 << tries)))
         }
+        // Somebody may have turned over already, and then it's not ours to switch off.
+        guard player.currentItem === item else { return }
         player.pause()
         player.replaceCurrentItem(with: nil)
         on = false
     }
 
     /// The phone stops the picture by itself, for a lock, a call or a pulled headphone, and there's no play button here.
-    /// Come back or touch it and it's going again, a minute behind the clock.
+    /// Come back or touch it and it's going again, where everybody else has got to.
     func carryOn() async {
         guard let item = player.currentItem, item.status == .readyToPlay, player.timeControlStatus == .paused else { return }
-        await catchUp(item)
+        if channel == .office { _ = await item.seek(to: .positiveInfinity) }
+        await start(item)
     }
 
-    private func catchUp(_ item: AVPlayerItem) async {
-        _ = await item.seek(to: clock().addingTimeInterval(-Round.delay))
+    private func start(_ item: AVPlayerItem) async {
+        if channel == .walls { _ = await item.seek(to: clock().addingTimeInterval(-Round.delay)) }
+        guard player.currentItem === item else { return }
         player.play()
     }
 
@@ -52,7 +60,7 @@ final class Broadcast {
     /// True if there was a picture at all. Waiting is fine for a while; paused is somebody's choice.
     private func watch(_ item: AVPlayerItem) async -> Bool {
         var waiting = 0.0, seen = false
-        while !Task.isCancelled, item.status != .failed, player.status != .failed, waiting < 15 {
+        while !Task.isCancelled, player.currentItem === item, item.status != .failed, player.status != .failed, waiting < 15 {
             switch player.timeControlStatus {
             case .playing:
                 waiting = 0
@@ -69,73 +77,194 @@ final class Broadcast {
 }
 
 #if os(iOS)
+/// Both channels, if this copy's got both. Push the picture sideways and there's the other one behind it, or there's a dial at the top.
 struct Television: View {
     let museum: Museum
     let senses: Senses
+    let lobby: Lobby
     let sounding: Bool
     let onSound: () -> Void
     let onClose: () -> Void
+    @Binding var channel: Channel
     @Binding var floating: Bool
-    @State private var channel = Broadcast()
+    @State private var broadcast = Broadcast()
     @State private var controls = true
     @State private var hiding: Task<Void, Never>?
+    /// How far you've pushed it, and whether it's between channels.
+    @State private var push: CGFloat = 0
+    @State private var snowing = false
+    @State private var turning: Task<Void, Never>?
 
     var body: some View {
-        ZStack {
-            Color.black
-            Warming(museum: museum, senses: senses).opacity(channel.on ? 0 : 1)
-            Screen(player: channel.player, floating: $floating).opacity(channel.on ? 1 : 0)
-            if channel.trouble {
-                Text("no picture. i’ll keep trying.").font(Look.medium(20)).foregroundStyle(Look.cream).padding(20).background(.black.opacity(0.6))
+        // The picture goes right to the edges, so somebody outside it has to say where the camera is.
+        GeometryReader { phone in set(under: phone.safeAreaInsets.top) }
+    }
+
+    private func set(under camera: CGFloat) -> some View {
+        GeometryReader { space in
+            ZStack {
+                Color.black
+                if !museum.still, snowing || push != 0 { Snow() }
+                ZStack {
+                    Group { if channel == .walls { Warming(museum: museum, senses: senses) } else { Bars() } }.opacity(broadcast.on ? 0 : 1)
+                    Screen(player: broadcast.player, floating: $floating).opacity(broadcast.on ? 1 : 0)
+                }
+                .offset(x: push)
+                .opacity(snowing ? 0 : 1)
+                if broadcast.trouble {
+                    Text("no picture. i’ll keep trying.").font(Look.medium(20)).foregroundStyle(Look.cream).padding(20).background(.black.opacity(0.6))
+                }
+                Group {
+                    listing
+                    buttons(space.size.width > space.size.height, camera)
+                }
+                .opacity(controls ? 1 : 0)
+                .allowsHitTesting(controls)
             }
-            buttons.opacity(controls ? 1 : 0).allowsHitTesting(controls)
+            .contentShape(Rectangle())
+            .onTapGesture {
+                show(!controls)
+                Task { await broadcast.carryOn() }
+            }
+            .gesture(DragGesture(minimumDistance: 18).onChanged { shove($0.translation.width) }.onEnded { letGo($0, space.size.width) })
         }
         .ignoresSafeArea()
-        .contentShape(Rectangle())
-        .onTapGesture {
-            show(!controls)
-            Task { await channel.carryOn() }
-        }
-        .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in Task { await channel.carryOn() } }
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in Task { await broadcast.carryOn() } }
         .onReceive(NotificationCenter.default.publisher(for: AVAudioSession.interruptionNotification)) { note in
             guard note.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt == AVAudioSession.InterruptionType.ended.rawValue else { return }
-            Task { await channel.carryOn() }
+            Task { await broadcast.carryOn() }
         }
-        .animation(.easeOut(duration: 0.5), value: channel.on)
+        .animation(.easeOut(duration: 0.5), value: broadcast.on)
         .persistentSystemOverlays(controls ? .automatic : .hidden)
         .statusBarHidden()
         .task {
             show(true)
-            channel.clock = { [museum] in museum.time }
-            channel.player.isMuted = !sounding
-            channel.player.allowsExternalPlayback = true
+            broadcast.clock = { [museum] in museum.time }
+            broadcast.player.isMuted = !sounding
+            broadcast.player.allowsExternalPlayback = true
             try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .moviePlayback, options: sounding ? [] : .mixWithOthers)
-            await channel.stayTuned()
+            await lobby.keepUp() // so it's right about what's on
         }
+        .task(id: channel) { await broadcast.stayTuned(to: channel) }
         .onChange(of: sounding) {
-            channel.player.isMuted = !sounding
+            broadcast.player.isMuted = !sounding
             try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .moviePlayback, options: sounding ? [] : .mixWithOthers)
             show(true)
-            Task { await channel.carryOn() } // it was stopped if you put some music on, and there's no need to stay stopped
+            Task { await broadcast.carryOn() } // it was stopped if you put some music on, and there's no need to stay stopped
         }
     }
 
-    private var buttons: some View {
-        HStack(spacing: 6) {
+    // MARK: Turning over
+
+    private var both: Bool { lobby.channels.count > 1 }
+
+    private func shove(_ by: CGFloat) {
+        guard both, !museum.still, !snowing else { return }
+        push = by
+    }
+
+    /// There are only two, so either way's the other one.
+    private func letGo(_ move: DragGesture.Value, _ wide: CGFloat) {
+        let thrown = move.predictedEndTranslation.width
+        guard both, abs(thrown) > max(120, wide * 0.3), abs(thrown) > abs(move.predictedEndTranslation.height) else {
+            return withAnimation(.spring(response: 0.36, dampingFraction: 0.86)) { push = 0 }
+        }
+        turn(to: channel.other, off: thrown < 0 ? -wide : wide)
+    }
+
+    private func turn(to next: Channel, off: CGFloat = 0) {
+        show(true)
+        guard next != channel else { return }
+        senses.dial()
+        turning?.cancel()
+        turning = Task {
+            guard !museum.still else { return withAnimation(.easeInOut(duration: 0.3)) { channel = next } }
+            if off != 0 {
+                withAnimation(.easeOut(duration: 0.18)) { push = off }
+                try? await Task.sleep(for: .seconds(0.16))
+            }
+            (snowing, push, channel) = (true, 0, next)
+            try? await Task.sleep(for: .seconds(0.3))
+            guard !Task.isCancelled else { return }
+            withAnimation(.easeOut(duration: 0.25)) { snowing = false }
+        }
+    }
+
+    // MARK: What's round the edge
+
+    /// On its side, the dial's at the end of the wall where they never hang anything, because nothing goes over a picture. Upright the picture's a long way down, so it's in the middle, under the camera.
+    private func buttons(_ sideways: Bool, _ camera: CGFloat) -> some View {
+        let top = sideways ? 14 : max(14, camera)
+        return HStack(spacing: 6) {
             Button(action: onClose) { Image(systemName: "xmark").frame(width: 48, height: 48) }.accessibilityLabel("Back to the room")
-            Spacer()
+            Spacer(minLength: 0)
+            if both, sideways { dial(true).padding(.trailing, 8) }
             Button(action: onSound) { Image(systemName: sounding ? "speaker.wave.2.fill" : "speaker.slash.fill").frame(width: 48, height: 48) }
                 .accessibilityLabel(sounding ? "Turn the sound off" : "Turn the sound on")
             AirPlay().frame(width: 48, height: 48).accessibilityLabel("AirPlay")
+        }
+        .overlay {
+            // The names go if there isn't the room for them.
+            if both, !sideways { ViewThatFits(in: .horizontal) { dial(true); dial(false) }.padding(.horizontal, 54) }
         }
         .buttonStyle(.plain)
         .font(.system(size: 18, weight: .semibold))
         .foregroundStyle(Look.cream)
         .padding(.horizontal, 24)
-        .padding(.top, 14)
+        .padding(.top, top)
         .safeAreaPadding(.horizontal)
         .frame(maxHeight: .infinity, alignment: .top)
-        .background(alignment: .top) { LinearGradient(colors: [.black.opacity(0.65), .clear], startPoint: .top, endPoint: .bottom).frame(height: 110).allowsHitTesting(false) }
+        .background(alignment: .top) { LinearGradient(colors: [.black.opacity(0.65), .clear], startPoint: .top, endPoint: .bottom).frame(height: top + 96).allowsHitTesting(false) }
+    }
+
+    private func dial(_ named: Bool) -> some View {
+        HStack(spacing: 2) {
+            ForEach(lobby.channels) { each in
+                let on = each == channel
+                Button { turn(to: each) } label: {
+                    HStack(spacing: 6) {
+                        Text(each.number).font(.custom("Jost-Bold", fixedSize: 15)).monospacedDigit()
+                        if named { Text(each.name.lowercased()).font(.custom("Jost-Medium", fixedSize: 15)) }
+                    }
+                    .foregroundStyle(on ? Look.ink : Look.cream)
+                    .padding(.horizontal, 12)
+                    .frame(height: 32)
+                    .background { if on { Capsule(style: .circular).fill(Look.cream) } }
+                    .frame(minWidth: 44, minHeight: 48)
+                    .contentShape(Rectangle())
+                }
+                .fixedSize()
+                .accessibilityLabel("Channel \(each == .office ? "one" : "two"), \(each.name)")
+                .accessibilityAddTraits(on ? .isSelected : [])
+            }
+        }
+        .padding(.horizontal, 3)
+        .background { Capsule(style: .circular).fill(.black.opacity(0.45)).overlay { Capsule(style: .circular).strokeBorder(Look.cream.opacity(0.18), lineWidth: 1) }.frame(height: 38) }
+        .animation(museum.still ? nil : .spring(response: 0.3, dampingFraction: 0.8), value: channel)
+    }
+
+    /// What's on, and what's after it. The Walls has a label of its own by every picture, and there's no need to say it twice.
+    private var listing: some View {
+        TimelineView(.periodic(from: .now, by: 1)) { _ in
+            let showing = lobby.showing(channel, at: lobby.now)
+            if channel == .office, let title = showing.title {
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(title).font(Look.bold(22)).lineLimit(2)
+                    if let next = showing.next { Text("then " + next + (showing.nextAt.map { ", at " + TimeCard.time($0) } ?? "")).font(Look.medium(15, .subheadline)).foregroundStyle(Look.cream.opacity(0.8)).lineLimit(2) }
+                }
+                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                .frame(maxWidth: 560, alignment: .leading)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .accessibilityElement(children: .combine)
+                .padding(.horizontal, 34)
+                .padding(.bottom, 26)
+                .safeAreaPadding(.horizontal)
+                .background(alignment: .bottom) { LinearGradient(colors: [.clear, .black.opacity(0.75)], startPoint: .top, endPoint: .bottom).frame(height: 170).allowsHitTesting(false) }
+            }
+        }
+        .foregroundStyle(Look.cream)
+        .frame(maxHeight: .infinity, alignment: .bottom)
+        .allowsHitTesting(false)
     }
 
     private func show(_ on: Bool) {
@@ -148,6 +277,29 @@ struct Television: View {
             withAnimation(.easeOut(duration: 0.5)) { controls = false }
         }
     }
+}
+
+/// Between one channel and the other.
+private struct Snow: View {
+    var body: some View {
+        TimelineView(.animation(minimumInterval: 1 / 24)) { time in
+            let beat = Int(time.date.timeIntervalSinceReferenceDate * 24)
+            if let plaster = Look.plaster {
+                Image(decorative: plaster, scale: 0.5).resizable(resizingMode: .tile).interpolation(.none)
+                    .padding(-320)
+                    .offset(x: CGFloat(beat * 137 % 320) - 160, y: CGFloat(beat * 211 % 320) - 160)
+                    .contrast(1.9).brightness(-0.12)
+            }
+        }
+        .clipped()
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+}
+
+/// While channel one's warming up. It's the same shape the film will be.
+private struct Bars: View {
+    var body: some View { TestCard().aspectRatio(16 / 9, contentMode: .fit).frame(maxWidth: .infinity, maxHeight: .infinity).allowsHitTesting(false).accessibilityHidden(true) }
 }
 
 private struct AirPlay: UIViewRepresentable {
