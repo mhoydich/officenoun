@@ -22,6 +22,11 @@ final class Touch {
     static let paper = [Bump(strength: 0.24, sharpness: 0.6), Bump(at: 0.05, strength: 0.17, sharpness: 0.7), Bump(at: 0.11, strength: 0.12, sharpness: 0.7)]
     static let hoot = [Bump(at: 0.02, strength: 0.3, sharpness: 0.05, lasts: 0.14), Bump(at: 0.34, strength: 0.24, sharpness: 0.05, lasts: 0.1), Bump(at: 0.5, strength: 0.36, sharpness: 0.05, lasts: 0.28)]
 
+    /// The magazine: a page landing, one of a lot of them going past, and all of it being put down on the table.
+    static let page = [Bump(strength: 0.34, sharpness: 0.35)]
+    static let leaf = [Bump(strength: 0.16, sharpness: 0.6)]
+    static let pat = [Bump(strength: 0.5, sharpness: 0.15), Bump(at: 0.035, strength: 0.2, sharpness: 0.4)]
+
     private var engine: CHHapticEngine?
     private let can = CHHapticEngine.capabilitiesForHardware().supportsHaptics
 

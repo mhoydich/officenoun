@@ -98,6 +98,12 @@ final class Band {
         mixer.hum(pitch: 440 * pow(2, (key - 69) / 12), volume: volume, side: side)
     }
 
+    /// Paper on the move, as fast as you like. 0 is holding still.
+    func rustle(_ speed: Double, side: Float = 0) {
+        guard playing || speed == 0 else { return }
+        mixer.rustle(Float(speed), side: side)
+    }
+
     /// Everything that hasn't been heard yet, never mind. What's still ringing stops as quickly as a hand would stop it.
     func hush(_ time: Double = 0.012) { mixer.damp(time) }
 
@@ -167,9 +173,25 @@ final class Mixer: Sendable {
         var turn = 0.0
     }
 
+    /// Dry paper is hundreds of little clicks, no two alike, and more of them the faster it goes. It hasn't got a note.
+    private struct Rustle {
+        /// One crackle dying away: how far round it goes each sample, how much is left, and where it's got to.
+        struct Click { var turn: Float = 0, fades: Float = 0, now: Float = 0, before: Float = 0, side: Float = 0 }
+        var clicks = [Click](repeating: Click(), count: 8)
+        var speed: Float = 0, want: Float = 0, side: Float = 0
+        var next = 0, low: Float = 0, lower: Float = 0, uneven: Float = 0.5
+        var dice: UInt64 = 2027
+        /// Anything from 0 up to 1.
+        mutating func roll() -> Float {
+            dice = dice &* 6_364_136_223_846_793_005 &+ 1_442_695_040_888_963_407
+            return Float(dice >> 40) / Float(1 << 24)
+        }
+    }
+
     private struct Desk {
         var voices: [Voice] = []
         var hum = Hum()
+        var rustle = Rustle()
     }
 
     private let desk = OSAllocatedUnfairLock(uncheckedState: Desk())
@@ -195,6 +217,10 @@ final class Mixer: Sendable {
         }
     }
 
+    func rustle(_ speed: Float, side: Float) {
+        desk.withLockUnchecked { desk in (desk.rustle.want, desk.rustle.side) = (max(0, min(16, speed)), side) }
+    }
+
     func damp(_ time: Double) {
         let fades = Float(exp(-1 / (time * Self.rate)))
         desk.withLockUnchecked { desk in
@@ -208,6 +234,7 @@ final class Mixer: Sendable {
         desk.withLockUnchecked { desk in
             desk.voices.removeAll(keepingCapacity: true)
             desk.hum.wantVolume = 0
+            desk.rustle.want = 0
         }
     }
 
@@ -218,6 +245,7 @@ final class Mixer: Sendable {
             for i in desk.voices.indices { Self.add(&desk.voices[i], frames, left, right) }
             desk.voices.removeAll { $0.waits <= 0 && (Int($0.at) >= $0.sample.left.count - 1 || $0.still < 0.001) }
             Self.add(&desk.hum, frames, left, right)
+            Self.add(&desk.rustle, frames, left, right)
         }
         // Loud on loud bends over instead of breaking.
         for i in 0..<frames {
@@ -249,6 +277,40 @@ final class Mixer: Sendable {
         }
         voice.at = max(at, voice.at + 0.0001)
         voice.still = still
+    }
+
+    private static func add(_ rustle: inout Rustle, _ frames: Int, _ left: UnsafeMutablePointer<Float>, _ right: UnsafeMutablePointer<Float>) {
+        guard rustle.speed > 0.01 || rustle.want > 0 else { return }
+        let pan = max(-1, min(1, rustle.side))
+        for i in 0..<frames {
+            // It starts and stops as quickly as a hand does.
+            rustle.speed += (rustle.want - rustle.speed) * (rustle.want > rustle.speed ? 0.0012 : 0.0007)
+            let speed = rustle.speed, chance = (speed * 48 + speed * speed * 6) / Float(rate)
+            if rustle.roll() < chance {
+                // Most of them are tiny, and now and then there's a big one, if it's going fast enough to make one.
+                let size = 0.016 * min(9, 4 + speed, pow(rustle.roll() + 0.004, -0.62)) * min(1, 0.6 + speed / 16), pitch = 2100 + 6900 * pow(rustle.roll(), 1.25)
+                var click = Rustle.Click(turn: 2 * .pi * pitch / Float(rate), fades: exp(-1 / (Float(rate) * (0.00007 + 0.00055 * rustle.roll() * rustle.roll()))), side: rustle.roll() * 1.2 - 0.6)
+                click.now = size * (rustle.roll() < 0.5 ? -1 : 1)
+                rustle.clicks[rustle.next] = click
+                rustle.next = (rustle.next + 1) % rustle.clicks.count
+            }
+            // And the air it pushes about, which is only a breath.
+            if i & 63 == 0 { rustle.uneven += (rustle.roll() - rustle.uneven) * 0.22 }
+            let air = rustle.roll() - 0.5
+            rustle.low += (air - rustle.low) * 0.62
+            rustle.lower += (rustle.low - rustle.lower) * 0.24
+            let breath = (rustle.low - rustle.lower) * speed * speed * 0.00052 * (0.4 + 1.2 * rustle.uneven)
+            var l = breath * (1 - max(0, pan)), r = breath * (1 + min(0, pan))
+            for k in rustle.clicks.indices where abs(rustle.clicks[k].now) + abs(rustle.clicks[k].before) > 0.00001 {
+                let click = rustle.clicks[k], next = 2 * click.fades * cos(click.turn) * click.now - click.fades * click.fades * click.before
+                (rustle.clicks[k].before, rustle.clicks[k].now) = (click.now, next)
+                let side = max(-1, min(1, pan + click.side))
+                l += click.now * (1 - max(0, side))
+                r += click.now * (1 + min(0, side))
+            }
+            left[i] += l
+            right[i] += r
+        }
     }
 
     private static func add(_ hum: inout Hum, _ frames: Int, _ left: UnsafeMutablePointer<Float>, _ right: UnsafeMutablePointer<Float>) {

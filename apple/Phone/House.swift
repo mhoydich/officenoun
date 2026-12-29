@@ -134,7 +134,7 @@ final class House {
     }
 }
 
-/// The room, the television if you turn the phone on its side, a game if you're playing one, the gift shop on the way out, and whatever bit of paper you're holding.
+/// The room, the television if you turn the phone on its side, a game if you're playing one, the gift shop on the way out, the magazine off the rack, and whatever bit of paper you're holding.
 struct Front: View {
     let house: House
     @Environment(\.scenePhase) private var phase
@@ -142,6 +142,7 @@ struct Front: View {
     @State private var holding: Paper?
     @State private var game: Game?
     @State private var shopping = false
+    @State private var issue: Issue?
     @State private var sideways = false
     @State private var upright = false
     @State private var floating = false
@@ -157,6 +158,8 @@ struct Front: View {
                 game.play(folder: house.folder, roster: house.library.roster) { self.game = nil }.transition(.opacity)
             } else if shopping {
                 Shop(folder: house.folder, breeze: house.senses.breeze) { shopping = false }.transition(.opacity)
+            } else if let issue {
+                Magazine(issue: issue, breeze: house.senses.breeze) { if self.issue === issue { self.issue = nil } }.id(ObjectIdentifier(issue)).transition(.opacity)
             } else if watching {
                 Television(museum: house.museum, senses: house.senses, sounding: house.sounding, onSound: house.flipSound, onClose: roomAgain, floating: $floating).transition(.opacity)
             } else {
@@ -167,6 +170,7 @@ struct Front: View {
         .animation(.easeInOut(duration: 0.35), value: watching)
         .animation(.easeInOut(duration: 0.5), value: game)
         .animation(.easeInOut(duration: 0.5), value: shopping)
+        .animation(.easeInOut(duration: 0.5), value: issue == nil)
         .onChange(of: busy || holding != nil) { _, stay in Doorman.upright = stay }
         .onChange(of: busy || watching) { _, out in house.away(out) }
         .onChange(of: busy || watching || holding != nil) { _, elsewhere in house.museum.watched = !elsewhere }
@@ -205,7 +209,7 @@ struct Front: View {
     }
 
     /// Doing something that wants the phone the right way up.
-    private var busy: Bool { game != nil || shopping }
+    private var busy: Bool { game != nil || shopping || issue != nil }
 
     @ViewBuilder private func sheet(_ paper: Paper) -> some View {
         switch paper {
@@ -217,7 +221,7 @@ struct Front: View {
                     try? await Task.sleep(for: .seconds(0.35))
                     house.museum.walk(to: stop)
                 }
-            }, postcards: { holding = .cards }, shop: { start(nil); shopping = true }, help: { open("https://officenoun.xyz/support/") }, privacy: { open("https://officenoun.xyz/privacy/#app") })
+            }, postcards: { holding = .cards }, magazine: { read(1) }, shop: { start(nil); shopping = true }, help: { open("https://officenoun.xyz/support/") }, privacy: { open("https://officenoun.xyz/privacy/#app") })
         case .you: Pass(roster: house.library.roster)
         case .cards: Postcards(library: house.library)
         case .hours: Hours(folder: house.folder, roster: house.library.roster, sounding: house.sounding, onSound: house.flipSound) { start($0) }
@@ -226,8 +230,15 @@ struct Front: View {
 
     private func start(_ next: Game?) {
         holding = nil
-        (upright, shopping) = (false, false)
+        (upright, shopping, issue) = (false, false, nil)
         game = next
+    }
+
+    /// If it's already in your hand, it only has to find the page.
+    private func read(_ page: Int) {
+        if let issue, !issue.putBack { return issue.wanted = page }
+        start(nil)
+        issue = Issue(folder: house.folder, roster: house.library.roster, page: page)
     }
 
     private func open(_ page: String) { URL(string: page).map { UIApplication.shared.open($0) } }
@@ -235,6 +246,7 @@ struct Front: View {
     /// Links from the widget, and from anybody else who knows the address. A link to a game plays it, and any other puts it away.
     private func visit(_ link: URL) {
         guard link.scheme == "officenoun" else { return }
+        if link.host() == "magazine" { return read(Int(link.lastPathComponent) ?? 1) }
         start(link.host().flatMap(Game.init))
         switch link.host() {
         case "you": holding = .you

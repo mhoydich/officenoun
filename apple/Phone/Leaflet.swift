@@ -6,6 +6,7 @@ struct Leaflet: View {
     let visitor: CGImage?
     let go: (Int) -> Void
     let postcards: () -> Void
+    let magazine: () -> Void
     let shop: () -> Void
     let help: () -> Void
     let privacy: () -> Void
@@ -58,7 +59,10 @@ struct Leaflet: View {
             .scrollPosition(id: $scrollID, anchor: .top)
             .coordinateSpace(.named("map"))
         }
-        .onAppear { openAt(youRoom, proxy) }
+        .onAppear {
+            openAt(youRoom, proxy)
+            _ = PaperPainter.kit // so there's no waiting for the magazine, if you take one
+        }
         .onChange(of: museum.gallery != nil) { _, ready in
             if ready { openAt(youRoom, proxy) }
         }
@@ -291,6 +295,8 @@ struct Leaflet: View {
             Text("the way out is through the gift shop").font(Look.medium(13, .caption)).foregroundStyle(Look.pencil).padding(.top, 14)
             layout { shelf(36, "postcards", "free, from el segundo", "take one", "36 free postcards about el segundo, take one", postcards) }.padding(.top, 8).padding(.bottom, 14)
             Rectangle().fill(Look.ink.opacity(0.2)).frame(height: 1)
+            layout { shelf(1, "magazine", "free, the winter issue", "take one", "one magazine, free, the winter issue, take one", magazine) }.padding(.vertical, 14)
+            Rectangle().fill(Look.ink.opacity(0.2)).frame(height: 1)
             layout { shelf(1, "coin", "not for sale", "flick it", "one coin, not for sale, flick it", shop) }.padding(.top, 14).padding(.bottom, 20)
             Rectangle().fill(Look.ink.opacity(0.2)).frame(height: 1)
             HStack(spacing: 0) { desk; Spacer(minLength: 0) }.padding(.top, 4)
@@ -299,7 +305,7 @@ struct Leaflet: View {
 
     @ViewBuilder private func shelf(_ count: Int, _ what: String, _ note: String, _ offer: String, _ spoken: String, _ act: @escaping () -> Void) -> some View {
         HStack(alignment: .center, spacing: 12) {
-            // The two numbers are as wide as each other, so the words line up.
+            // The numbers are all as wide as the widest, so the words line up.
             Text("36").hidden().overlay(alignment: .leading) { Text("\(count)") }.font(Look.bold(44, .largeTitle)).foregroundStyle(Look.ink).monospacedDigit()
             VStack(alignment: .leading, spacing: 1) {
                 Text(what).font(Look.bold(19, .headline)).foregroundStyle(Look.ink).lineLimit(1).minimumScaleFactor(0.5)

@@ -1,0 +1,498 @@
+import SwiftUI
+import UIKit
+
+/// Sits beside you and turns the pages.
+/// The one you touch is always the real one. The moment you take hold of the paper a picture of it goes up on the glass in the same place, and the real one comes back when it's landed.
+final class PageTurner: UIViewController {
+    private let issue: Issue, breeze: Breeze
+    private var table = Tabletop(size: .zero, top: 0, bottom: 0)
+    private var turning: Turning
+    private let real: RealPages, cloth = Cloth()
+    private var glass: PaperView?
+    private(set) var press: Press?
+    private var still = false
+    private var onGone: () -> Void = {}
+
+    /// Where it's got to: still on the rack, on its way up the table, lying there, on its way back, or gone.
+    private enum Place { case rack, coming(since: Double), here, going(since: Double), gone }
+    private var place = Place.rack
+    private var hand = Hand.off
+    private enum Hand {
+        case off
+        /// It's the paper's finger, but it hasn't said which way.
+        case waiting(CGPoint)
+        /// On the very edge, which has come up to meet it.
+        case edge(since: Double)
+        case pulling
+    }
+
+    private var link: CADisplayLink?
+    private var last = 0.0, now = 0.0
+    /// How far the hole in the glass is open. All the way, and it's the real page you can see.
+    private var hole = 0.0
+    /// How many more frames until it starts to open. The page needs to have been on the screen behind the glass first.
+    private var wait = 0
+    /// Something's changed that the glass hasn't shown yet.
+    private var owed = true
+    private var painted = SIMD2<Double>.zero
+    /// When the last page landed, when somebody last put a finger down, and when it'll be all right to do something slow.
+    private var landed = 0.0, touched = -9.0, quiet = 0.0
+    private var stirred = false
+    /// Pages that have changed since their picture was taken.
+    private var stale: Set<Int> = []
+    /// What was on the blank page when this finger came down. If there's more on it now, it's a pencil.
+    private var drawn: Sketch?
+
+    init(issue: Issue, breeze: Breeze) {
+        (self.issue, self.breeze) = (issue, breeze)
+        turning = Turning(size: SIMD2(1, 1), page: issue.page, count: Issue.count)
+        real = RealPages(issue: issue)
+        super.init(nibName: nil, bundle: nil)
+    }
+    @available(*, unavailable) required init?(coder: NSCoder) { fatalError() }
+
+    override func loadView() { view = Desk(turner: self) }
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        real.tapped = { [weak self] in self?.tapped($0) }
+        real.asked = { [weak self] in self?.asked($0) }
+        for one in [real, cloth] { view.addSubview(one) }
+        view.addGestureRecognizer(Grip(hands: self))
+        listen()
+        Task { [weak self] in
+            let kit = await PaperPainter.kit.value
+            self?.lamp(kit)
+        }
+    }
+
+    /// The painter's here. On a phone without one the pages just lie there and fade over, which is still a magazine.
+    private func lamp(_ kit: PaperPainter.Kit?) {
+        guard let kit else { return lie() }
+        let papers = (1...Issue.count).map { page in
+            let ink = Stock.of(page).paper.resolve(in: EnvironmentValues())
+            return SIMD3(ink.red, ink.green, ink.blue)
+        }
+        let glass = PaperView(painter: PaperPainter(kit: kit, papers: papers))
+        glass.alpha = 0
+        (press, self.glass) = (Press(kit: kit), glass)
+        view.addSubview(glass)
+        view.setNeedsLayout()
+    }
+
+    func set(_ pages: Pages, _ values: EnvironmentValues) {
+        (still, onGone) = (pages.still, pages.onGone)
+        let different = real.set(values)
+        if different || pages.table != table {
+            table = pages.table
+            // A different shape of phone, or bigger lettering, is a different piece of paper.
+            putDown()
+            turning = Turning(size: SIMD2(table.page.width, table.page.height), page: turning.top, count: Issue.count)
+            press?.forget()
+            owed = true
+            view.setNeedsLayout()
+        }
+    }
+
+    override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+        guard table.page.width > 0 else { return }
+        real.frame = table.page
+        for one in [cloth, glass].compactMap(\.self) where one.frame != view.bounds { one.frame = view.bounds }
+        if real.pages.isEmpty { bring(turning.top) }
+    }
+
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        guard link == nil else { return }
+        let link = CADisplayLink(target: Weakly(self), selector: #selector(Weakly.tick))
+        link.add(to: .main, forMode: .common)
+        self.link = link
+        NotificationCenter.default.addObserver(self, selector: #selector(putDown), name: UIApplication.willResignActiveNotification, object: nil)
+    }
+
+    func stop() {
+        link?.invalidate()
+        link = nil
+        NotificationCenter.default.removeObserver(self)
+    }
+
+    // MARK: Pages and pictures of them
+
+    private func bring(_ page: Int) {
+        real.slip(page, self)
+        real.bring(page)
+    }
+
+    /// Everything's flat, and this is the page you're looking at now.
+    private func rest(on page: Int) {
+        bring(page)
+        (landed, wait, owed) = (now, 2, true)
+        guard page != issue.page else { return }
+        issue.page = page
+        UIAccessibility.post(notification: .pageScrolled, argument: "page \(page) of \(Issue.count)")
+    }
+
+    /// The page in your hand, exactly as it was. Then the glass shuts.
+    private func shut() {
+        guard hole > 0, let view = real[issue.page] else { return }
+        press?.print(issue.page, from: view, fresh: false)
+        stale.remove(issue.page)
+        (hole, owed) = (0, true)
+    }
+
+    private func print(_ page: Int, sharp: Bool = true) {
+        guard let view = real[page] else { return }
+        press?.print(page, from: view, fresh: true, sharp: sharp)
+        stale.remove(page)
+    }
+
+    /// There's nothing else going on, so get the next ones ready. One thing at a time, and nobody notices.
+    private func prepare() {
+        guard let press, now > quiet, case .off = hand, !issue.held, real[issue.page]?.scroller?.isMoving != true else { return }
+        let top = issue.page
+        quiet = now + 0.05
+        for page in (1...Issue.count).sorted(by: { abs($0 - top) < abs($1 - top) }) where page != top {
+            let near = abs(page - top) == 1, sharp = abs(page - top) <= Press.near
+            if press.has(page, sharp: sharp), !stale.contains(page), !near || real[page] != nil { continue }
+            guard real[page] != nil else { return real.slip(page, self) }
+            print(page, sharp: sharp)
+            return real.clear(around: top)
+        }
+        press.tidy(around: top)
+        quiet = now + 0.5
+    }
+
+    /// Anything on a page can change while you're looking at it, and somebody on one can ask for another.
+    private func listen() {
+        withObservationTracking {
+            _ = (issue.wanted, issue.putBack, issue.reader, issue.choosing, issue.fortnight, issue.tuesday, issue.squad, issue.doors, issue.sketch)
+        } onChange: { [weak self] in
+            Task { @MainActor in
+                self?.heard()
+                self?.listen()
+            }
+        }
+    }
+
+    private func heard() {
+        stale.formUnion(real.pages)
+        quiet = max(quiet, now + 0.4)
+        if issue.putBack { return putBack() }
+        guard isHere, let page = issue.wanted else { return }
+        issue.wanted = nil
+        go(to: page)
+    }
+
+    // MARK: Turning
+
+    private var isHere: Bool { if case .here = place { true } else { false } }
+    /// Whether the paper goes over, or one page fades into the next.
+    private var flies: Bool { !still && glass != nil && !UIAccessibility.isVoiceOverRunning }
+
+    /// A touch by the side of the page, on nothing in particular.
+    private func tapped(_ spot: CGPoint) {
+        let way = spot.x > table.page.width - 44 ? 1 : spot.x < 44 ? -1 : 0
+        guard way != 0, isHere else { return }
+        guard flies else { return fade(to: issue.page + way) }
+        turning.tap(at: SIMD2(spot.x, spot.y), leftward: way > 0)
+        if !turning.isFlat { shut(); lift(way > 0) }
+    }
+
+    private func asked(_ way: Int) { fade(to: issue.page + way) }
+
+    private func go(to page: Int) {
+        let page = min(Issue.count, max(1, page))
+        guard page != turning.top, isHere else { return }
+        guard flies else { return fade(to: page) }
+        shut()
+        // The one it's going to is the only one anybody gets a proper look at.
+        if press?.has(page, sharp: true) != true || stale.contains(page) {
+            real.slip(page, self)
+            print(page)
+        }
+        turning.riffle(to: page)
+        lift(page > issue.page)
+        last = 0
+    }
+
+    /// For anybody who'd rather things didn't fly about: this one goes, and that one comes.
+    private func fade(to page: Int) {
+        guard (1...Issue.count).contains(page), page != issue.page, isHere else { return }
+        turning = Turning(size: turning.size, page: page, count: Issue.count)
+        hand = .off
+        rest(on: page)
+        (hole, wait) = (1, 0)
+        real.wake(page)
+        let view = real[page]
+        view?.alpha = 0
+        UIView.animate(withDuration: 0.2, delay: 0, options: [.curveEaseInOut, .allowUserInteraction]) { view?.alpha = 1 }
+        quiet = now + 0.3
+        land(.init(page: page, over: true, speed: 6, last: true))
+    }
+
+    /// The phone's ringing, or it's on its side, or you've gone somewhere else. Nothing's left standing up.
+    @objc private func putDown() {
+        hand = .off
+        guard !turning.isFlat else { return }
+        turning.settle()
+        issue.band.rustle(0)
+        rest(on: turning.top)
+        paint()
+    }
+
+    private func putBack() {
+        switch place {
+        case .going, .gone: return
+        // It never got as far as the light.
+        case .rack: return gone()
+        case .coming(let since): place = .going(since: now - Self.away * max(0, 1 - (now - since) / Self.long))
+        // Anything that's still in the air comes down on the way.
+        case .here:
+            hand = .off
+            turning.letGo(speed: .zero)
+            shut()
+            place = .going(since: now)
+        }
+        guard flies else { return gone() }
+        issue.band.play("away", 0.4)
+    }
+
+    private func gone() {
+        place = .gone
+        issue.band.rustle(0)
+        let done = onGone
+        Task { done() }
+    }
+
+    // MARK: Time
+
+    fileprivate func tick(_ link: CADisplayLink) {
+        let next = link.targetTimestamp, time = last == 0 ? 0 : min(0.1, max(0, next - last))
+        (last, now) = (next, next)
+        guard let glass, table.page.width > 0 else { return }
+        var pace: Float = 120
+        switch place {
+        case .rack: fetch()
+        case .coming(let since): come(min(1, max(0, now - since) / Self.long))
+        case .here where !turning.isFlat: fly(time)
+        case .here where hole < 1: open(time)
+        case .here: pace = now - touched < 1 ? 120 : 30; idle()
+        case .going(let since): leave(min(1, (now - since) / Self.away), time)
+        case .gone: return
+        }
+        if glass.alpha == 0, !owed { UIView.animate(withDuration: 0.2) { glass.alpha = 1 } }
+        look(pace)
+    }
+
+    /// How many times a second. Not often when there's nothing going on, and as often as the phone can when there is.
+    private func look(_ pace: Float) {
+        guard let link, link.preferredFrameRateRange.preferred != pace else { return }
+        link.preferredFrameRateRange = .init(minimum: pace / 2, maximum: max(60, pace), preferred: pace)
+    }
+
+    /// Nothing comes up the table until there's something to bring.
+    private func fetch() {
+        guard view.window != nil else { return }
+        paint(slide: far)
+        guard ready() else { return }
+        place = .coming(since: flies ? now + 0.05 : now - Self.long)
+        if flies { issue.band.play("slide", 0.6, after: 0.05) }
+    }
+
+    /// Whether there's a picture of the one on top and the one under it. If there isn't, that's one thing nearer.
+    private func ready() -> Bool {
+        guard let press else { return false }
+        for page in [turning.top, turning.top + 1] where page <= Issue.count && !press.has(page, sharp: true) {
+            if real[page] == nil { real.slip(page, self) } else { print(page) }
+            return false
+        }
+        return true
+    }
+
+    private static let long = 0.62, away = 0.44
+    private var far: Double { table.size.height - table.page.minY + 30 }
+
+    /// It's been given a push, and the table slows it down.
+    private func come(_ part: Double) {
+        // If the phone was on its side when it set off, it isn't the same shape any more.
+        _ = ready()
+        let left = 1 - part
+        paint(slide: left * left * far, skew: 0.055 * pow(left, 1.6))
+        guard part >= 1 else { return }
+        if flies { issue.band.play("pat", 0.8); issue.touch.feel(Touch.pat) }
+        lie()
+    }
+
+    /// It's on the table, and it's yours.
+    private func lie() {
+        view.sendSubviewToBack(cloth)
+        place = .here
+        rest(on: turning.top)
+        UIAccessibility.post(notification: .screenChanged, argument: real[turning.top])
+        if glass == nil { hole = 1; real.wake(turning.top) }
+        // Somebody asked for a page while it was on its way.
+        if issue.wanted != nil { heard() }
+    }
+
+    private func fly(_ time: Double) {
+        for one in turning.step(time) { land(one) }
+        issue.band.rustle(turning.bustle)
+        if turning.isFlat { rest(on: turning.top) }
+        paint()
+    }
+
+    /// It's landed. The picture gives way to the page, which looks just like it.
+    private func open(_ time: Double) {
+        if wait > 0 { wait -= 1 } else {
+            real.wake(issue.page)
+            hole = min(1, hole + time / 0.1)
+        }
+        paint()
+    }
+
+    private func idle() {
+        let tilt = breeze.tilt - painted
+        if owed || (tilt * tilt).sum() > 0.00002 { paint() }
+        // Left alone, the cover catches a draught, just the once.
+        if !stirred, issue.page == 1, flies, now - landed > 0.9 {
+            stirred = true
+            shut()
+            return turning.stir()
+        }
+        if now - landed > 0.15 { prepare() }
+    }
+
+    private func leave(_ part: Double, _ time: Double) {
+        _ = turning.step(time)
+        issue.band.rustle(turning.bustle)
+        paint(slide: part * part * far, skew: -0.03 * part * part)
+        if part >= 1 { gone() }
+    }
+
+    private func land(_ one: Turning.Landing) {
+        // In a riffle they're quick and light, and no two come down the same.
+        let hard = min(1, max(0.25, one.speed / 16)) * (one.last ? 0.9 : .random(in: 0.52...0.8)) * (one.over ? 1 : 0.7)
+        issue.band.play("page", Float(hard), bend: one.last ? .random(in: 0.92...1.08) : .random(in: 1.05...1.4), side: one.over ? -0.3 : 0.2)
+        issue.touch.feel(one.last ? Touch.page : Touch.leaf)
+    }
+
+    private func lift(_ over: Bool) { issue.band.play("leaf", 0.5, bend: .random(in: 0.9...1.1), side: over ? 0.3 : -0.3) }
+
+    private func paint(slide: Double = 0, skew: Double = 0) {
+        guard let glass, let press else { return }
+        var scene = PaperScene(table: table)
+        scene.lying = turning.lying
+        scene.sheets = turning.sheets.map { .init(page: $0.page, fold: Fold(grab: $0.grab, hand: $0.hand, size: turning.size), gone: $0.gone) }
+        (scene.tilt, scene.slide, scene.skew, scene.open) = (breeze.tilt, slide, skew, hole)
+        painted = breeze.tilt
+        glass.rough = scene.sheets.count > 2
+        owed = !glass.paint(scene) { press.picture($0) }
+    }
+
+    /// A display link holds on to whatever it calls. This lets go.
+    private final class Weakly: NSObject {
+        weak var turner: PageTurner?
+        init(_ turner: PageTurner) { self.turner = turner }
+        @MainActor @objc func tick(_ link: CADisplayLink) { turner?.tick(link) }
+    }
+}
+
+// MARK: Your hands
+
+extension PageTurner: Grip.Hands {
+    private func onPaper(_ spot: CGPoint) -> CGPoint { CGPoint(x: spot.x - table.page.minX, y: spot.y - table.page.minY) }
+
+    func mine(_ spot: CGPoint) -> Bool {
+        guard isHere, table.page.insetBy(dx: -table.page.minX, dy: 0).contains(spot) else { return false }
+        let x = onPaper(spot).x
+        return turning.isTurning || x < Leaf.margin || x > table.page.width - Leaf.margin
+    }
+
+    /// Nothing on the page hears a thing until it's lying there.
+    fileprivate func takes(_ spot: CGPoint) -> Bool { mine(spot) || !isHere }
+
+    func busy(_ spot: CGPoint) -> Bool { !isHere || !table.page.contains(spot) || issue.held || drawn != issue.sketch }
+
+    func scrolls(_ spot: CGPoint) -> Bool { real[issue.page]?.scroller != nil }
+
+    func touch(_ spot: CGPoint) {
+        drawn = issue.sketch
+        quiet = max(quiet, now + 0.5)
+        (stirred, touched) = (true, now)
+        look(120)
+    }
+
+    func hold(from: CGPoint, to: CGPoint) {
+        hand = .waiting(from)
+        guard from == to else { return pull(to: to) }
+        // At an edge there's only one way it can go, so the edge lifts to meet you.
+        let x = onPaper(from).x, over = x > table.page.width - Leaf.margin
+        guard flies, over || (x < Leaf.margin && turning.top > 1) else { return }
+        take(from, leftward: over, lift: over ? 7 : 9)
+        if case .pulling = hand { hand = .edge(since: CACurrentMediaTime()) }
+    }
+
+    private func take(_ spot: CGPoint, leftward: Bool, lift: Double = 0) {
+        let spot = onPaper(spot)
+        guard turning.take(at: SIMD2(spot.x, spot.y), leftward: leftward, lift: lift) else { return hand = .off }
+        hand = .pulling
+        shut()
+    }
+
+    func pull(to spot: CGPoint) {
+        if case .waiting(let from) = hand {
+            let gone = spot.x - from.x
+            guard abs(gone) > 8 else { return }
+            guard flies else { hand = .off; return fade(to: issue.page + (gone < 0 ? 1 : -1)) }
+            take(from, leftward: gone < 0)
+        }
+        let spot = onPaper(spot)
+        turning.pull(to: SIMD2(spot.x, spot.y))
+    }
+
+    func letGo(_ spot: CGPoint, speed: CGVector, moved: Bool) {
+        let was = hand
+        hand = .off
+        switch was {
+        case .off: break
+        case .waiting(let from): if !moved { tapped(onPaper(from)) }
+        // A quick touch turns it. A long one was only having a look.
+        case .edge(let since) where !moved: turning.letGo(speed: .zero, tapped: CACurrentMediaTime() - since < 0.5)
+        case .edge, .pulling: turning.letGo(speed: SIMD2(speed.dx, speed.dy))
+        }
+    }
+}
+
+/// The table under it all. The paper's own touches stop here, so nothing on the page ever hears about them.
+private final class Desk: UIView {
+    private weak var turner: PageTurner?
+    init(turner: PageTurner) {
+        self.turner = turner
+        super.init(frame: .zero)
+        accessibilityContainerType = .semanticGroup
+    }
+    @available(*, unavailable) required init?(coder: NSCoder) { fatalError() }
+
+    override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
+        turner?.takes(point) == true ? self : super.hitTest(point, with: event)
+    }
+}
+
+/// The same table the paper's painted on, only plainer, for the moment before it is. It's over the pages until they've been brought.
+private final class Cloth: UIView {
+    override class var layerClass: AnyClass { CAGradientLayer.self }
+    init() {
+        super.init(frame: .zero)
+        guard let light = layer as? CAGradientLayer else { return }
+        let steps = stride(from: 0.0, through: 1, by: 0.125).map { $0 }
+        light.type = .radial
+        (light.startPoint, light.endPoint) = (CGPoint(x: 0.5, y: 0.26), CGPoint(x: 1.65, y: 1.06))
+        light.locations = steps.map { NSNumber(value: $0) }
+        light.colors = steps.map { far in
+            let glow = exp(-far * far * 2.6)
+            return UIColor(red: 0.082 + 0.218 * glow, green: 0.054 + 0.151 * glow, blue: 0.037 + 0.103 * glow, alpha: 1).cgColor
+        }
+    }
+    @available(*, unavailable) required init?(coder: NSCoder) { fatalError() }
+}

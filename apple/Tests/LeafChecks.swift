@@ -1,12 +1,250 @@
 import Foundation
 
-/// The paper: where it folds, and that there are sixteen of them.
+/// The paper: where it lies, how it folds, and how it falls. All with made-up fingers.
 enum LeafChecks {
+    private typealias Spot = SIMD2<Double>
+    /// The page on the smallest phone, a middling one and the biggest.
+    private static let sizes = [Spot(355, 587), Spot(382, 740), Spot(420, 822)]
+
     static func run() throws {
+        try table()
+        try folds()
+        try reaches()
+        try taps()
+        try flicks()
+        try riffles()
+        try rustles()
+        try catches()
+        try fidgets()
+        print("The magazine • thirty thousand folds, staples that hold, every riffle there is, and four hundred people who can’t sit still")
+    }
+
+    /// The same luck every time, so when something goes wrong it goes wrong again.
+    private struct Luck: RandomNumberGenerator {
+        var state: UInt64
+        mutating func next() -> UInt64 {
+            state &+= 0x9E37_79B9_7F4A_7C15
+            var z = state
+            z = (z ^ (z >> 30)) &* 0xBF58_476D_1CE4_E5B9
+            z = (z ^ (z >> 27)) &* 0x94D0_49BB_1331_11EB
+            return z ^ (z >> 31)
+        }
+        mutating func from(_ low: Double, _ high: Double) -> Double { Double.random(in: low...high, using: &self) }
+    }
+
+    // MARK: Where it lies
+
+    private static func table() throws {
         for (width, height, top, bottom) in [(320.0, 568.0, 20.0, 0.0), (375, 667, 20, 0), (402, 874, 62, 34), (440, 956, 62, 34), (744, 1000, 20, 0)] {
             let table = Tabletop(size: CGSize(width: width, height: height), top: top, bottom: bottom)
             try check(CGRect(origin: .zero, size: table.size).contains(table.page) && table.page.minY >= top + 44, "the page is on the table, under the cross")
             try check(table.page.height > table.page.width * 1.3, "it's the shape of a magazine")
+        }
+    }
+
+    // MARK: How it folds
+
+    /// Anywhere on the page, to anywhere at all, on the phone or off it.
+    private static func folds() throws {
+        var luck = Luck(state: 16)
+        for i in 0..<30_000 {
+            let size = sizes[i % 3], grab = Spot(luck.from(1, size.x), luck.from(0, size.y)), hand = Spot(luck.from(-900, 1300), luck.from(-900, 1700))
+            let fold = Fold(grab: grab, hand: hand, size: size), which = "grab \(grab) hand \(hand) on \(size)"
+            try check([fold.line, fold.radius, fold.turn, fold.near, fold.eye.x, fold.eye.y, fold.way.x, fold.way.y].allSatisfy(\.isFinite) && fold.radius >= 0 && (0...(.pi)).contains(fold.turn), "a fold's a fold: \(which)")
+            for y in [0, 0.5, 1] {
+                let at = fold.place(Spot(0, size.y * y))
+                try check(Fold.long(Spot(at.x, at.y - size.y * y)) + at.z < 0.000001, "it's come off the staples: \(which)")
+            }
+            let held = fold.place(grab), goal = Fold.within(hand, of: grab, tall: size.y)
+            try check(Fold.long(Spot(held.x, held.y) - goal) < 0.000001, "it isn't where the finger put it: \(which)")
+            try check(abs(goal.x - min(grab.x, max(-grab.x, hand.x))) < 0.000001, "it always goes as far across as you do: \(which)")
+            // Paper doesn't stretch. Two bits of it that are next to each other stay as far apart as they were, unless there's a tight bend between them.
+            let one = Spot(luck.from(0, size.x - 2), luck.from(2, size.y - 2)), two = one + Spot(1, luck.from(-1, 1))
+            let apart = solid(fold, one) - solid(fold, two), more = (apart * apart).sum().squareRoot() - Fold.long(one - two)
+            try check(more < 0.0001 && (more > -0.02 || fold.radius < 5), "it's stretched by \(more): \(which)")
+        }
+        // The finger moves by a hair, and so does all of the paper.
+        for i in 0..<3000 {
+            let size = sizes[i % 3], grab = Spot(luck.from(24, size.x), luck.from(0, size.y)), hand = Spot(luck.from(-600, 700), luck.from(-500, 1300)), way = luck.from(0, 2 * .pi)
+            let one = Fold(grab: grab, hand: hand, size: size), two = Fold(grab: grab, hand: hand + Spot(cos(way), sin(way)) * 0.0001, size: size)
+            for x in [0.25, 0.5, 0.75, 1] {
+                for y in [0, 0.33, 0.67, 1] {
+                    let spot = size * Spot(x, y), apart = one.place(spot) - two.place(spot)
+                    try check((apart * apart).sum().squareRoot() < 0.1, "it jumped: \(grab) \(hand) on \(size)")
+                }
+            }
+        }
+    }
+
+    /// Where a bit of paper really is, without it looking bigger for being nearer.
+    private static func solid(_ fold: Fold, _ spot: Spot) -> SIMD3<Double> {
+        let at = fold.place(spot), flat = Spot(at.x, at.y) * (1 - at.z * fold.near) + fold.eye * (at.z * fold.near)
+        return SIMD3(flat.x, flat.y, at.z)
+    }
+
+    /// Straight across, it's under your finger all the way to the other side. Up and down it gives way a bit at a time.
+    private static func reaches() throws {
+        for size in sizes {
+            for grab in [Spot(size.x - 6, 40), Spot(size.x - 6, size.y - 40), Spot(size.x / 2, size.y / 2)] {
+                for x in stride(from: grab.x, through: -grab.x, by: -7) { try check(Fold.long(Fold.within(Spot(x, grab.y), of: grab, tall: size.y) - Spot(x, grab.y)) < 0.000001, "straight across from \(grab)") }
+                var last = 0.0
+                for down in stride(from: 0.0, through: 900, by: 3) {
+                    let gone = Fold.within(Spot(grab.x - 150, grab.y + down), of: grab, tall: size.y).y - grab.y
+                    try check(gone >= last && gone <= down && gone - last <= 3.000001, "it gives way, and never the wrong way")
+                    last = gone
+                }
+            }
+        }
+    }
+
+    // MARK: How it falls
+
+    private static func paper(_ page: Int, _ size: Spot = sizes[1]) -> Turning { Turning(size: size, page: page, count: 16) }
+
+    /// Lets everything come down, and says how long that took and what landed when.
+    private static func fall(_ paper: inout Turning) throws -> (time: Double, landed: [(at: Double, what: Turning.Landing)], most: Int) {
+        var time = 0.0, landed: [(at: Double, what: Turning.Landing)] = [], most = 0
+        while !paper.isFlat {
+            time += 1 / 120.0
+            landed += paper.step(1 / 120.0).map { (time, $0) }
+            most = max(most, paper.sheets.count)
+            try check(time < 3, "it never came down")
+        }
+        return (time, landed, most)
+    }
+
+    private static func taps() throws {
+        for page in 1...16 {
+            for over in [true, false] {
+                var one = paper(page)
+                one.tap(at: Spot(over ? 370 : 12, 400), leftward: over)
+                let goal = min(16, max(1, page + (over ? 1 : -1))), turned = goal != page
+                try check(one.top == goal, "it knows where it's going from page \(page)")
+                let came = try fall(&one)
+                try check(one.lying == goal && came.landed.count == (turned ? 1 : 0), "a touch at the side of page \(page)")
+                if turned { try check((0.4...0.5).contains(came.time), "a bit under half a second, not \(came.time)") }
+            }
+        }
+        var cover = paper(1)
+        cover.stir()
+        try check(!cover.isFlat && !cover.isTurning && cover.top == 1, "a draught isn't somebody turning it")
+        let settled = try fall(&cover)
+        try check(cover.lying == 1 && settled.landed.isEmpty && settled.time < 1.3, "and it settles where it was")
+    }
+
+    private static func flicks() throws {
+        /// Take it here, get it there, and let go of it this fast.
+        func turn(_ page: Int, from: Double, to: Double, speed: Double) throws -> Int {
+            var one = paper(page)
+            guard one.take(at: Spot(from, 500), leftward: to < from) else { return page }
+            for i in 1...20 { one.pull(to: Spot(from + (to - from) * Double(i) / 20, 500)); _ = one.step(1 / 60.0) }
+            one.letGo(speed: Spot(speed, 0))
+            _ = try fall(&one)
+            return one.lying
+        }
+        try check(try turn(5, from: 370, to: 350, speed: -900) == 6, "a flick turns it however little you've moved")
+        try check(try turn(5, from: 370, to: 230, speed: 0) == 5, "let go early and it falls back")
+        try check(try turn(5, from: 370, to: 120, speed: 0) == 6, "let go late and it goes over")
+        try check(try turn(5, from: 370, to: 120, speed: 900) == 5, "unless it was on its way back")
+        try check(try turn(5, from: 12, to: 40, speed: 900) == 4, "and the same from the left")
+        try check(try turn(5, from: 12, to: 90, speed: 0) == 5, "where early's early")
+        try check(try turn(5, from: 12, to: 300, speed: 0) == 4, "and late's late")
+        try check(try turn(16, from: 370, to: -200, speed: -3000) == 16, "there's nothing under the back cover")
+        try check(try turn(1, from: 12, to: 300, speed: 3000) == 1, "or before the front one")
+    }
+
+    /// From any page to any other in under a second and a half, one after another, and slower for the last.
+    private static func riffles() throws {
+        for from in 1...16 {
+            for to in 1...16 where to != from {
+                var one = paper(from)
+                one.riffle(to: to)
+                try check(one.top == to, "it knows where it's going")
+                let came = try fall(&one), pages = came.landed.map(\.what.page), many = abs(to - from)
+                try check(one.lying == to && came.time < 1.5, "\(from) to \(to) took \(came.time)")
+                try check(pages == (to > from ? Array(from..<to) : Array((to..<from).reversed())), "every page between \(from) and \(to), in order")
+                try check(came.landed.allSatisfy { $0.what.over == (to > from) } && came.landed.map(\.what.last) == (1...many).map { $0 == many }, "and only one of them's the last")
+                if many > 4 { try check(came.most > 2, "there's more than one in the air") }
+                if many > 5 {
+                    let gaps = zip(came.landed.dropFirst(), came.landed).map { $0.at - $1.at }
+                    try check(gaps[many - 2] > gaps[0] * 1.4, "it slows down for the last")
+                }
+            }
+        }
+    }
+
+    /// It only makes a noise while it's moving, and more of one the faster it goes. Fifteen of them going past make no more noise than one good flick.
+    private static func rustles() throws {
+        var one = paper(5), x = 370.0
+        _ = one.take(at: Spot(x, 500), leftward: true)
+        func pull(_ fast: Double) -> Double {
+            for _ in 0..<20 { x -= fast / 60; one.pull(to: Spot(x, 500)); _ = one.step(1 / 60.0) }
+            return one.bustle
+        }
+        let slow = pull(100), quick = pull(400)
+        try check(slow > 0.1 && quick > slow * 2, "faster is louder: \(slow) and \(quick)")
+        try check(pull(0) < 0.01, "held still, it's quiet")
+        func loudest(_ go: (inout Turning) -> Void) -> Double {
+            var one = paper(1), most = 0.0
+            go(&one)
+            while !one.isFlat { _ = one.step(1 / 120.0); most = max(most, one.bustle) }
+            return most
+        }
+        let flick = loudest { _ = $0.take(at: Spot(370, 500), leftward: true); $0.letGo(speed: Spot(-3000, 0)) }, riffle = loudest { $0.riffle(to: 16) }
+        try check(riffle < flick && riffle > 3, "a riffle's \(riffle) and a flick's \(flick)")
+    }
+
+    /// Somebody changes their mind while it's falling, or can't wait for it.
+    private static func catches() throws {
+        var one = paper(5)
+        one.tap(at: Spot(370, 400), leftward: true)
+        _ = one.step(0.15)
+        try check(one.take(at: Spot(200, 400), leftward: false) && one.sheets.map(\.page) == [5], "it's the same one, caught on the way over")
+        one.pull(to: Spot(360, 400))
+        _ = one.step(0.3)
+        one.letGo(speed: Spot(700, 0))
+        _ = try fall(&one)
+        try check(one.lying == 5, "and put back")
+        one.tap(at: Spot(370, 400), leftward: true)
+        _ = one.step(0.12)
+        one.tap(at: Spot(370, 400), leftward: true)
+        try check(one.sheets.map(\.page) == [5, 6] && one.top == 7, "the next one doesn't wait for the last one")
+        _ = try fall(&one)
+        try check(one.lying == 7, "and they both get there")
+        one.riffle(to: 16)
+        _ = one.step(0.5)
+        one.settle()
+        try check(one.isFlat && one.lying == 16, "the phone rings, and it's flat on the page it was going to")
+    }
+
+    /// Four hundred people doing anything they like with it, on phones that stutter.
+    private static func fidgets() throws {
+        var luck = Luck(state: 2027)
+        for person in 0..<400 {
+            let size = sizes[person % 3]
+            var one = paper(Int(luck.from(1, 16.99)), size)
+            func spot(_ luck: inout Luck) -> Spot { Spot(luck.from(-60, size.x + 60), luck.from(-100, size.y + 100)) }
+            for _ in 0..<60 {
+                switch Int(luck.from(0, 9.99)) {
+                case 0, 1: _ = one.take(at: spot(&luck), leftward: luck.from(0, 1) < 0.6, lift: luck.from(0, 1) < 0.5 ? 8 : 0)
+                case 2, 3, 4: one.pull(to: spot(&luck))
+                case 5: one.letGo(speed: Spot(luck.from(-6000, 6000), luck.from(-6000, 6000)), tapped: luck.from(0, 1) < 0.2)
+                case 6: one.tap(at: spot(&luck), leftward: luck.from(0, 1) < 0.6)
+                case 7: one.riffle(to: Int(luck.from(-2, 20)))
+                case 8: one.stir()
+                default: break
+                }
+                _ = one.step([0, 0.004, 1 / 60.0, 1 / 60.0, 0.09, 2][Int(luck.from(0, 5.99))])
+                let pages = one.sheets.map(\.page)
+                try check(pages.allSatisfy { (1...16).contains($0) } && (1...16).contains(one.top) && (1...17).contains(one.lying), "person \(person) lost a page")
+                try check(zip(pages.dropFirst(), pages).allSatisfy { $0 == $1 + 1 } && (pages.last.map { $0 + 1 == one.lying } ?? true), "person \(person) has them out of order: \(pages) on \(one.lying)")
+                try check(one.sheets.allSatisfy { ($0.hand.x + $0.hand.y + $0.spin + $0.climb).isFinite && (0...(.pi)).contains($0.turn) }, "person \(person) has paper that isn't anywhere")
+                try check(zip(one.sheets.dropFirst(), one.sheets).allSatisfy { $0.turn <= $1.turn + 0.000001 }, "person \(person) has paper going through paper")
+            }
+            one.letGo(speed: .zero)
+            let goal = one.top
+            _ = try fall(&one)
+            try check(one.lying == goal, "person \(person) ended up on \(one.lying) and not \(goal)")
         }
     }
 }

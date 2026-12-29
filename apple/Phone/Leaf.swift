@@ -99,13 +99,13 @@ struct Printed<Rest: View>: View {
 /// The little line along the top of a page. Touch the name and you're back at the cover.
 struct Running: View {
     let number: Int
-    @Environment(\.stock) private var stock
+    @Environment(\.cover) private var cover
     private static let stories = ["get in", "pathways", "9 to 5", "squads", "exits"]
     static func story(_ page: Int) -> String? { (3...12).contains(page) ? stories[(page - 3) / 2] : nil }
 
     var body: some View {
         HStack {
-            Text(Self.story(number) ?? "")
+            Text(Self.story(number) ?? "").padding(14).contentShape(Rectangle()).onTapGesture(perform: cover).padding(-14)
             Spacer()
             Text("\(number)").monospacedDigit()
         }
@@ -207,7 +207,10 @@ extension EnvironmentValues {
     var leaf: CGSize { get { self[Leaf.self] } set { self[Leaf.self] = newValue } }
     /// Whether it's the page you're looking at. It isn't for a picture of one, or for the one underneath, and those keep still and keep quiet.
     var onTop: Bool { get { self[Issue.self] } set { self[Issue.self] = newValue } }
+    /// Back to the front.
+    var cover: () -> Void { get { self[Cover.self] } set { self[Cover.self] = newValue } }
 }
+private struct Cover: EnvironmentKey { nonisolated(unsafe) static let defaultValue: () -> Void = {} }
 extension Stock: EnvironmentKey { static let defaultValue = Stock.cream }
 extension Leaf: EnvironmentKey { nonisolated static let defaultValue = CGSize(width: 382, height: 740) }
 extension Issue: EnvironmentKey { nonisolated static let defaultValue = false }
