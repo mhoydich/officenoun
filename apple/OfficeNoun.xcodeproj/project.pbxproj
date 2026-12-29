@@ -187,6 +187,7 @@
 		A0776A2AA72CDF56E7D1090A /* JamScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = D60C17D2E97375DCED802679 /* JamScreen.swift */; };
 		A07CC0C0174BA81236F4CD90 /* PuckFingers.swift in Sources */ = {isa = PBXBuildFile; fileRef = 16511EE96FC1117470D5DC0D /* PuckFingers.swift */; };
 		A093993F69B7886EA8509BD6 /* PuckFingers.swift in Sources */ = {isa = PBXBuildFile; fileRef = 16511EE96FC1117470D5DC0D /* PuckFingers.swift */; };
+		A2F1DCCB2E60EA1685774FB6 /* BigPeople.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0C25C544783F86BCCD51600D /* BigPeople.swift */; };
 		A4344004DEEFAA7FD8ADDB43 /* PuckNight.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8DABC2D8A6CA6CBA73A85C49 /* PuckNight.swift */; };
 		A4956C451AAA8D90E91FA9BA /* People.swift in Sources */ = {isa = PBXBuildFile; fileRef = 178BCA25FC9AC683C4BCAE46 /* People.swift */; };
 		A55EA030AA8D911D46BBB9E5 /* ChoirAndQuizScreens.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9D250F72DEFA17601AC138E5 /* ChoirAndQuizScreens.swift */; };
@@ -260,6 +261,7 @@
 		F109992E9FFC6B75748F9F58 /* Channel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 82DCB869B6719764E20220CE /* Channel.swift */; };
 		F1D4E2541B1A9276D3EEF2C1 /* PuckSpot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E32A2204818B98718219D18 /* PuckSpot.swift */; };
 		F260EAEE5A0A0D5F5F668027 /* Nudge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E37782944C162F93B10CDEE /* Nudge.swift */; };
+		F320EBDF7FE698B3D37E149F /* BigPeople.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0C25C544783F86BCCD51600D /* BigPeople.swift */; };
 		F5253CAED29E580D04571752 /* PuckWalls.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8DD9B3B440D45B38EC6BD16B /* PuckWalls.swift */; };
 		F57CD28D9393D3B8922F4866 /* PuckWalls.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8DD9B3B440D45B38EC6BD16B /* PuckWalls.swift */; };
 		F6C266891416F5B653E250DC /* PhoneTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5F2B1DBE4A020B46F30FB572 /* PhoneTests.swift */; };
@@ -329,6 +331,7 @@
 		09F3F606DD7F8F8F96DB87ED /* Snag.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Snag.swift; sourceTree = "<group>"; };
 		0A8863F1C8547B8517A24B77 /* OfficeNoun.icns */ = {isa = PBXFileReference; lastKnownFileType = image.icns; path = OfficeNoun.icns; sourceTree = "<group>"; };
 		0AAF88A86CE57B8D2FD5CD59 /* Coin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Coin.swift; sourceTree = "<group>"; };
+		0C25C544783F86BCCD51600D /* BigPeople.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BigPeople.swift; sourceTree = "<group>"; };
 		13386A356B209FFB404AC00F /* Museum.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Museum.swift; sourceTree = "<group>"; };
 		1395D9D46B12E2FF51738844 /* Air.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Air.swift; sourceTree = "<group>"; };
 		16511EE96FC1117470D5DC0D /* PuckFingers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PuckFingers.swift; sourceTree = "<group>"; };
@@ -561,6 +564,7 @@
 				4E39CA10C26D8C9D3A2998DF /* Big.swift */,
 				D1CDBA00D6F1C4065FE08DF5 /* BigBells.swift */,
 				E001C55CE0C67C9E7A03D02F /* BigLights.swift */,
+				0C25C544783F86BCCD51600D /* BigPeople.swift */,
 				7B6C2CB0997458EBA3371A74 /* BigPieces.swift */,
 				8877E97544518DC58BCCE18B /* BigQuiz.swift */,
 				D0D04016BEB999887701BC07 /* BigRace.swift */,
@@ -968,6 +972,7 @@
 				4853DCAFA84C65596BFCDE6C /* Big.swift in Sources */,
 				166762CF7AB24F17B6E06DDC /* BigBells.swift in Sources */,
 				36687CEB1079C083A96E1561 /* BigLights.swift in Sources */,
+				F320EBDF7FE698B3D37E149F /* BigPeople.swift in Sources */,
 				96986F90992F47A687577199 /* BigPieces.swift in Sources */,
 				4EC1A1E79A90C14C0B053B44 /* BigQuiz.swift in Sources */,
 				A6FE358E09B9707F68F7F216 /* BigRace.swift in Sources */,
@@ -1166,6 +1171,7 @@
 				BB74514EED80C9DC620C0B21 /* Big.swift in Sources */,
 				30BB3B5383A79D177BB4DACC /* BigBells.swift in Sources */,
 				1E717F5AA54DBE9E6327FA95 /* BigLights.swift in Sources */,
+				A2F1DCCB2E60EA1685774FB6 /* BigPeople.swift in Sources */,
 				7BB2119F9178EEB9BD3B25AA /* BigPieces.swift in Sources */,
 				440F5C1B535B4A9390DD4C57 /* BigQuiz.swift in Sources */,
 				670A9161AEA86E81F1FBBE3D /* BigRace.swift in Sources */,

@@ -6,13 +6,8 @@ struct BigQuiz: View {
 
     var body: some View {
         ZStack {
-            BigWall()
-            BigGlow(size: CGSize(width: 1500, height: 900), lit: true).offset(y: -160)
-            BigLamp(lit: true).offset(y: -330)
-            BigWords(text: "Office Blitz".lowercased(), size: CGSize(width: 1200, height: 200)).offset(y: -140)
-            HStack(spacing: 40) { ForEach(evening.people) { BigPerson(day: $0.nounDay, square: 7, still: evening.still) } }.offset(y: 300)
-            BigOwl(square: 6, still: evening.still).offset(x: 760, y: 320)
-            BigNumber(evening: evening)
+            let who = evening.phones.first ?? evening.me
+            BigWinner(name: evening.name(who.id), line: "knows everything.", tint: who.colorHex) { BigPerson(day: who.nounDay, square: 18, still: evening.still).offset(y: 110) }
             BigButton(name: "leave", says: "Leave", first: true, act: { evening.turn(.back) }) { BigPlate(text: "leave") }.offset(y: 460)
         }
     }

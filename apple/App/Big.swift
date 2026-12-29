@@ -112,6 +112,9 @@ struct BigHouse: View {
     }
 
     private var evening: Evening {
+        #if STATION_RENDER
+        let still = still || Pretend.shared.still
+        #endif
         let room = coordinator.room, open = room.role == .host
         return Evening(world: coordinator.displayedWorld, people: coordinator.displayedPlayers, me: room.localPlayer, library: library,
                        door: open ? (room.roomCode, room.pairingPIN, coordinator.pairingURLString) : nil, stuck: room.role == .solo && !room.statusNote.isEmpty,

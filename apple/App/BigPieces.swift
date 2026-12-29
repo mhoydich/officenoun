@@ -79,6 +79,8 @@ final class Pretend: ObservableObject {
     static let shared = Pretend()
     @Published var at: String?
     @Published var pushed = false
+    /// As if somebody had asked for less moving about.
+    var still = false
 }
 #endif
 
@@ -269,8 +271,8 @@ struct BigPlate: View {
         Text(text).font(Big.bold(size)).lineLimit(1).fixedSize()
             .foregroundStyle(aimed ? Look.ink : Look.cream)
             .padding(.horizontal, size * 0.8).frame(height: size * 1.9)
-            .background { Capsule().fill(Look.cream).opacity(aimed ? 1 : 0).shadow(color: Look.bulb.opacity(aimed ? 0.5 : 0), radius: 30) }
-            .overlay { Capsule().strokeBorder(Look.cream.opacity(aimed ? 0 : 0.35), lineWidth: 2) }
+            .background { Capsule(style: .circular).fill(Look.cream).opacity(aimed ? 1 : 0).shadow(color: Look.bulb.opacity(aimed ? 0.5 : 0), radius: 30) }
+            .overlay { Capsule(style: .circular).strokeBorder(Look.cream.opacity(aimed ? 0 : 0.35), lineWidth: 2) }
             .scaleEffect(pushed ? 0.96 : 1)
             .animation(.easeOut(duration: 0.12), value: aimed)
             .animation(.easeOut(duration: 0.08), value: pushed)
