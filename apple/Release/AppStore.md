@@ -2,7 +2,8 @@
 
 **Version** `1.0.0`, and every upload gets its own build number.
 **Bundle identifiers** `xyz.officenoun.tv` for the app and `xyz.officenoun.tv.widget` for its widget. Both are permanent after the first upload.
-**First** iPhone only, iOS 17 or later. An app can add iPad later but can never take it away again, so it isn't in the first build. Apple TV and Mac join the same record when they're ready.
+**First** iPhone only, iOS 17 or later. An app can add iPad later but can never take it away again, so it isn't in the first build. Apple TV and Mac join the same record.
+**Together** The fourth game, look up, happens on the television. Don't put out an iPhone version that has it before the Apple TV or Mac app is out as well, or it's a door that opens onto nothing.
 **Encryption** `ITSAppUsesNonExemptEncryption = NO`. It only uses ordinary HTTPS.
 
 ## Getting a build to TestFlight
@@ -84,7 +85,7 @@ If the app ever needs an entitlement, archive with `CODE_SIGN_STYLE=Manual CODE_
 - **Apple's contact for the review**: a name, an email address and a phone number with its country code. Type them into App Store Connect and nowhere in here. This repository is public.
 
 **Promotional text** (170)
-> It's dark, and an owl finds the switch. Walk round a small museum with him, all day and all night. After hours there are three games for whoever's in the room.
+> It's dark, and an owl finds the switch. Walk round a small museum with him, all day and all night. After hours there are four games for whoever's in the room.
 
 **Keywords** (100)
 > museum,art,gallery,owl,pixel art,nouns,night,party game,charades,air hockey,widget,el segundo
@@ -104,14 +105,16 @@ If the app ever needs an entitlement, archive with `CODE_SIGN_STYLE=Manual CODE_
 > Turn the phone on its side and it's a channel, with the same pictures on it all day and all night.
 >
 > AFTER HOURS
-> Tap the moon. There are three games for people in the same room, and one phone is enough. Stand it on a shelf and try to creep up on the owl. Lay it flat between two of you and play air hockey in the dark, with one lamp for a puck. Or hold it to your forehead and guess who you are while everybody else acts.
+> Tap the moon. There are four games for people in the same room, and three of them only need the one phone. Stand it on a shelf and try to creep up on the owl. Lay it flat between two of you and play air hockey in the dark, with one lamp for a puck. Or hold it to your forehead and guess who you are while everybody else acts.
+>
+> The fourth is on your television. With Office Noun on an Apple TV or a Mac, everybody's phone gets a part in it. Pick a horse and drum on the glass, and he runs up there.
 >
 > THE WAY OUT
 > There's a gift shop with one thing in it, and it isn't for sale. Flick it when you can't decide.
 >
 > No sign-in, no ads, nothing to buy, and nobody's tracking you.
 
-**App privacy**: "No, we do not collect data from this app." No tracking. The one required-reason API is `UserDefaults` (`CA92.1`), for what you've chosen in the app.
+**App privacy**: "No, we do not collect data from this app." No tracking. What look up sends stays on your own Wi-Fi, between the phone and the television. The one required-reason API is `UserDefaults` (`CA92.1`), for what you've chosen in the app.
 
 ## Age rating: 13+
 
@@ -131,7 +134,7 @@ Answer from the walls as they are on the day. As of December 28, 2026:
 | Graphic sexual content | None |
 | Cartoon, realistic and graphic violence | None |
 | Guns or other weapons | Infrequent (a sword in "Arpijeez Pirate #015", the dive-bomber postcard) |
-| Gambling, simulated gambling, contests, loot boxes | No, None, None, No |
+| Gambling, simulated gambling, contests, loot boxes | No, None, None, No (Sunset Downs is a horse race with no bets, odds or prizes) |
 
 Screenshots have to suit a four-year-old whatever the rating is, so nothing with smoking in it, and nothing whose artist hasn't said yes.
 
@@ -143,8 +146,9 @@ Screenshots have to suit a four-year-old whatever the rating is, so nothing with
 > 2. Tap the owl for his map: the rooms, the pictures, 36 free postcards, help and privacy. At the foot of it is a gift shop with a drawing of a brass coin, for heads or tails. Nothing is sold there and nothing is bet on it.
 > 3. Tap the visitor, bottom right, for today's pass. There's a new visitor at midnight in Los Angeles.
 > 4. Turn the phone on its side, or tap the TV button, for the channel (https://walls-tv.officenoun.pages.dev/walls.m3u8). Go to the Home Screen and it carries on in a small window.
-> 5. Tap the moon for three games. They're played by people in the same room on one phone, and nothing is sent anywhere. The third is held to the forehead: tip it down for a right answer and up for a miss, or tap the bottom and top halves of the screen.
-> 6. The widget shows today's visitor.
+> 5. Tap the moon for four games. The first three are played by people in the same room on one phone, and nothing is sent anywhere. New here is held to the forehead: tip it down for a right answer and up for a miss, or tap the bottom and top halves of the screen.
+> 6. The fourth, look up, needs Office Noun on an Apple TV or a Mac on the same Wi-Fi. Open its games there, then "look up" on the phone, and type the six digits from the television. That's when iOS asks about the local network. The phone tells the television a name you've chosen and what your fingers are doing, and it talks to nothing else. Nobody bets on the horses and there's nothing to win.
+> 7. The widget shows today's visitor.
 >
 > Background audio is used for Picture in Picture and AirPlay. Start the channel and go to the Home Screen to see it.
 >

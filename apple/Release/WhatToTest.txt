@@ -11,8 +11,10 @@ Then, if you've got time:
 6. Tap the visitor, bottom right. That's you today. Send your pass to somebody.
 7. Turn the phone on its side for the television. Then go to the Home Screen and see if it carries on in a small window.
 8. Put the Office Noun widget on your Home Screen. It should show today's visitor.
+9. Got an Apple TV or a Mac? Put Office Noun on that too, on the same Wi-Fi, and open its games. Then tap the moon on your phone and pick "look up". It asks for the number on the television. Everybody brings a phone.
 
 What we'd most like to hear:
+- In "look up", how long was it from opening it to being in the game?
 - In "new here", did it ever count a nod you didn't mean, or miss one you did?
 - After a game, did your screen go back to how bright it was?
 - What did you do first, and what did you never find?

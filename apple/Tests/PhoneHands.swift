@@ -79,7 +79,7 @@ final class PhoneHands: XCTestCase {
     /// Nobody gets stuck in a game.
     @MainActor func testYouCanLeaveEveryGame() {
         let app = enter()
-        for name in ["wake the owl", "air field", "new here"] {
+        for name in ["wake the owl", "air field", "new here", "look up"] {
             app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'After hours'")).firstMatch.tap()
             let poster = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", name)).firstMatch, out = app.buttons["Back to the museum"]
             XCTAssertTrue(poster.waitForExistence(timeout: ages), "\(name); \(only(app))")
