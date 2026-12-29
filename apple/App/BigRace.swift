@@ -71,8 +71,9 @@ private struct RaceRun: View {
     private static let table = Color(rgb: 0x0a080c)
 
     private var gate: [RaceNames.Sign] {
-        evening.world.derby.runners.prefix(6).enumerated().map { lane, one in
-            let q = RaceReel.squares[lane], nose = 960 - RaceReel.scale(RaceReel.rows[lane]) * RaceCamera.gate + RacePainter.apart * (Double(lane) - 2.5)
+        let runners = evening.world.derby.runners.prefix(6), nearest = evening.behind(runners.first?.id).count
+        return runners.enumerated().map { lane, one in
+            let q = RaceReel.squares[lane], nose = 960 - RaceReel.scale(RaceReel.rows[lane]) * RaceCamera.gate + RacePainter.apart * (Double(lane) - 2.5) + RacePainter.room(nearest, Double(lane))
             let on = evening.behind(one.id)
             return .init(id: one.id, x: nose - 14 * q, y: RacePainter.stalls[lane] - (on.count > 4 ? 58 : 47) * q - 8, names: on.map { evening.name($0.id) })
         }

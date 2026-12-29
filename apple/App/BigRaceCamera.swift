@@ -12,8 +12,8 @@ struct RaceCamera {
     static let gate = -128.0
     /// When they're all together, this is where the first of them is on the sheet.
     private static let first = 1180.0
-    /// Nobody's tail goes nearer the edge than this, and nobody's nose.
-    static let tail = 84.0, nose = 1800.0
+    /// And nobody's tail wants to be further back than this. Some televisions cut the edge off.
+    private static let tail = 170.0
 
     /// A long lens. Two close together are as far apart as they really are, and however badly it's going for somebody, they're still in the picture.
     static func behind(_ gap: Double, late: Double) -> Double {
@@ -21,8 +21,8 @@ struct RaceCamera {
         return gap <= near ? gap : near + (most - near) * (1 - exp(-(gap - near) / (most - near)))
     }
 
-    /// Where somebody's nose is, how big things are there, and how much further over it looks than it is.
-    struct Nose { let x: Double, scale: Double, over: Double }
+    /// Where his nose is, how big things are there, how much further over it looks than it is, and how far back whoever's last on him is.
+    struct Nose { let x: Double, scale: Double, over: Double, long: Double }
 
     /// `row` is one in the gate, and nothing once the camera's come round.
     mutating func follow(_ horses: [Nose], row: Double, for time: Double) {
@@ -51,7 +51,7 @@ struct RaceCamera {
     static func best(_ horses: [Nose], _ row: Double) -> Double {
         guard !horses.isEmpty else { return gate }
         // In the gate the furthest of them's a long way over to the right already, and that comes off as the camera comes round.
-        let front = horses.map { $0.x - (first - 960 - $0.over) / $0.scale }.max()! * (1 - row) + (horses.map(\.x).max()! + gate) * row, back = horses.map { $0.x - (tail + 294 * $0.scale - 960 - $0.over) / $0.scale }.min()!
+        let front = horses.map { $0.x - (first - 960 - $0.over) / $0.scale }.max()! * (1 - row) + (horses.map(\.x).max()! + gate) * row, back = horses.map { $0.x - (tail + $0.long - 960 - $0.over) / $0.scale }.min()!
         return least(least(front, back, 70), course - (RaceReel.post - 960), 190)
     }
 

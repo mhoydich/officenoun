@@ -31,7 +31,11 @@ struct RacePainter: RaceInk {
     func scale(_ deep: Double) -> Double { RaceReel.scale(Self.along(RaceReel.rows, Self.back, deep)) }
     func across(_ x: Double, _ deep: Double) -> Double { 960 + scale(deep) * (x - camera) + turned(deep) }
     /// Anything a long way off only goes over while the camera's coming round.
-    func turned(_ deep: Double) -> Double { Self.apart * (deep > 6 ? (1 - reel.lean) * (1 - swing) : reel.row) * (deep - 2.5) }
+    func turned(_ deep: Double) -> Double {
+        deep > 6 ? Self.apart * (1 - reel.lean) * (1 - swing) * (deep - 2.5) : Self.apart * reel.row * (deep - 2.5) + Self.room(reel.runners.first?.riders.count ?? 1, deep) * (1 - swing)
+    }
+    /// If there's a few of them on the nearest one they stand closer together in the gate, or the last of them's off the side.
+    static func room(_ riders: Int, _ deep: Double) -> Double { (RaceReel.long(riders) - 41) * 8 * (1 - deep / 5) }
 
     var left: Double { -spill }
     var right: Double { 1920 + spill }

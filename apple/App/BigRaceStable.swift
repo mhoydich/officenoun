@@ -59,7 +59,7 @@ struct RaceStable: View {
     /// They're at his door, with their phone in their hand. If there's a lot of them they spread out until they get to somebody else's.
     private func stand(_ chosen: [[PlayerIdentity]], _ i: Int) -> (middle: CGFloat, apart: CGFloat) {
         let taken = chosen.indices.filter { !chosen[$0].isEmpty }, many = CGFloat(chosen[i].count - 1)
-        let low = taken.last { $0 < i }.map { (middle($0) + middle(i)) / 2 } ?? Big.side, high = taken.first { $0 > i }.map { (middle($0) + middle(i)) / 2 } ?? Big.size.width - Big.side
+        let low = taken.last { $0 < i }.map { (middle($0) + middle(i)) / 2 } ?? Big.side + 20, high = taken.first { $0 > i }.map { (middle($0) + middle(i)) / 2 } ?? Big.size.width - Big.side
         let apart = many > 0 ? min(124, (high - low - 120) / many) : 0, half = apart * many / 2 + 60
         return (min(high - half, max(low + half, middle(i))), apart)
     }

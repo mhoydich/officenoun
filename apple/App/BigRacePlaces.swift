@@ -177,7 +177,8 @@ extension RacePainter {
         let out = out(one)
         guard out >= 1 else { return Color(rgb: 0x0b0912).opacity((0.9 - 0.84 * lit(one.lane)) * (1 - out) + dusk.much * out) }
         let post = 1 - 0.7 * max(0, 1 - abs(one.x - 150 - RaceCamera.course) / 800)
-        guard let tint = one.lights.first?.tint else { return dusk[.air].opacity(dusk.much * 1.2 * post) }
+        // Whoever's riding one that nobody chose might look just like you, so they're never as bright.
+        guard let tint = one.lights.first?.tint else { return dusk[.air].opacity(max(0.4, dusk.much * 1.2) * post) }
         return RaceDusk.color(dusk.value(.air) * 0.65 + RaceDusk.parts(RaceLight.deep(tint)) * 0.35).opacity(dusk.much * 0.72 * post)
     }
 

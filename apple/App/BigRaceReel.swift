@@ -17,6 +17,8 @@ final class RaceReel {
         fileprivate var heard = 0.0, speed = 0.0, energy = 0.0, beats = 0.0
 
         var square: Double { RaceReel.squares[lane] }
+        /// From his nose to the back of the last of them.
+        var long: Double { RaceReel.long(riders.count) * square }
         var scale: Double { RaceReel.scale(RaceReel.rows[lane]) }
         /// In his own squares, so his feet keep up with the ground.
         var gone: Double { x * scale / square + start }
@@ -29,6 +31,7 @@ final class RaceReel {
     nonisolated static let squares: [Double] = [8, 8, 7, 7, 6, 6]
     /// How far down the sheet each of them runs, and how big things are that far down. It's the same amount smaller for every unit up, so a straight line across the track stays straight.
     nonisolated static let rows: [Double] = [1004, 884, 773, 672, 582, 502]
+    nonisolated static func long(_ riders: Int) -> Double { riders < 2 ? 42 : riders < 3 ? 54 : 58 }
     nonisolated static func scale(_ row: Double) -> Double { 6.0 / 7 + (row - 502) / 502 * 2 / 7 }
 
     private(set) var runners: [Runner] = []
@@ -95,7 +98,7 @@ final class RaceReel {
             if still { camera = .post } else if camera.off(noses, row: 1 - swing) > 200 { camera.cut(noses, row: 1 - swing) }
         }
     }
-    var noses: [RaceCamera.Nose] { runners.map { .init(x: $0.x, scale: $0.scale, over: over($0)) } }
+    var noses: [RaceCamera.Nose] { runners.map { .init(x: $0.x, scale: $0.scale, over: over($0), long: $0.long) } }
     private func over(_ one: Runner) -> Double { RacePainter.apart * lean * (1 + (1 - settled) * swing) * (Double(one.lane) - 2.5) }
 
     // MARK: What there is to see
@@ -131,7 +134,7 @@ final class RaceReel {
         let lead = evening
         lean = 0.24 - 0.127 * lead * lead * lead
         // If the camera's staying where it is, there's less room behind them until they've come some of the way.
-        let first = still ? RaceCamera.course - 700 * (1 - lead) : lead * RaceCamera.course, room = still ? min(1, 0.27 + 0.8 * lead) : 1
+        let first = still ? RaceCamera.course - 640 * (1 - lead) : lead * RaceCamera.course, room = still ? min(1, 0.22 + 0.78 * lead) : 1
         for i in runners.indices { runners[i].x = first - room * RaceCamera.behind((lead - runners[i].far) * RaceCamera.course, late: lead) }
     }
 
@@ -142,7 +145,7 @@ final class RaceReel {
         let order = runners.sorted { $0.x > $1.x }, gap = order[0].x - order[1].x
         var want = 1 + 0.15 * Self.ease(1.35 - gap / 260) * Self.ease((evening - 0.82) / 0.14)
         for one in runners where !one.lights.isEmpty {
-            let tail = 960 + one.scale * (one.x - camera.at) + over(one) - 50 * one.square
+            let tail = 960 + one.scale * (one.x - camera.at) + over(one) - one.long - 8 * one.square
             want = min(want, max(1, (Self.post - 24) / max(1, Self.post - tail)))
         }
         closer += (want - closer) * (1 - exp(-time / 0.4))
