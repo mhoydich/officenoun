@@ -16,6 +16,7 @@ final class ArcadeCoordinator: ObservableObject {
     private var engine: ArcadeEngine
     private var today: Int
     private var clockTask: Task<Void, Never>?
+    private var ticking: ArcadeGameID?
     private var roomCancellable: AnyCancellable?
     private var botCounter = 0
 
@@ -190,6 +191,8 @@ final class ArcadeCoordinator: ObservableObject {
             startClockIfNeeded()
             return
         }
+        // Somebody's phone has started without the television, so that's what's on.
+        if activeGame == nil, let game = action.game { (selectedGame, activeGame) = (game, game) }
         let cues = engine.apply(action, from: playerID, players: room.players, lessons: library.lessons, today: today)
         play(cues)
         publishHostSnapshot()
@@ -250,61 +253,49 @@ final class ArcadeCoordinator: ObservableObject {
         clockTask = nil
     }
 
+    /// Everything anybody does comes through here, so a clock that's already going is left alone. Winding it up again would tick it:
+    /// every note a phone played would push the beat on, and four people drumming would make the race go faster.
     private func startClockIfNeeded() {
+        #if !STATION_RENDER
+        guard !isControllerMode, let game = activeGame else { return stopClock() }
+        guard clockTask == nil || ticking != game, ProcessInfo.processInfo.environment["OFFICE_OFFLINE_TEST"] != "1" else { return }
         stopClock()
-        guard !isControllerMode, let game = activeGame else { return }
-        #if STATION_RENDER
-        return
-        #else
-        if ProcessInfo.processInfo.environment["OFFICE_OFFLINE_TEST"] == "1" { return }
+        ticking = game
         clockTask = Task { [weak self] in
-            while !Task.isCancelled {
-                guard let self, self.activeGame == game, !self.isControllerMode else { return }
-                switch game {
-                case .derby:
-                    let phase = self.engine.derby.phase
-                    if phase == .countdown || phase == .racing {
-                        let cues = self.engine.tickDerby(dt: 1.0 / 30.0, players: self.room.players)
-                        self.play(cues)
-                        self.publishHostSnapshot()
-                        do { try await Task.sleep(for: .milliseconds(33)) } catch { return }
-                    } else {
-                        return
-                    }
-                case .jam:
-                    if self.engine.jam.isPlaying {
-                        let cues = self.engine.tickJamStep()
-                        self.play(cues)
-                        self.publishHostSnapshot()
-                        let stepSeconds = 60.0 / Double(max(60, self.engine.jam.bpm)) / 4.0
-                        do { try await Task.sleep(for: .seconds(stepSeconds)) } catch { return }
-                    } else {
-                        return
-                    }
-                case .bells:
-                    let phase = self.engine.bells.phase
-                    if phase == .listening || phase == .celebrating || phase == .missed {
-                        let cues = self.engine.tickBellPlayback()
-                        self.play(cues)
-                        self.publishHostSnapshot()
-                        do { try await Task.sleep(for: .milliseconds(520)) } catch { return }
-                    } else {
-                        return
-                    }
-                case .quiz:
-                    let phase = self.engine.quiz.phase
-                    if phase == .question || phase == .reveal {
-                        let cues = self.engine.tickQuizSecond(players: self.room.players)
-                        self.play(cues)
-                        self.publishHostSnapshot()
-                        do { try await Task.sleep(for: .seconds(1)) } catch { return }
-                    } else {
-                        return
-                    }
-                }
+            let clock = ContinuousClock()
+            var due = clock.now
+            while !Task.isCancelled, let wait = self?.tick(game) {
+                // From when the last one was due, not from when it was done, or a tune would always run a little slow.
+                due = max(due + wait, clock.now)
+                do { try await clock.sleep(until: due, tolerance: .zero) } catch { return }
             }
+            if !Task.isCancelled { self?.clockTask = nil }
         }
         #endif
+    }
+
+    /// Moves whatever's running on by one, and says how long it is until the next. If it's waiting for somebody, there isn't one.
+    private func tick(_ game: ArcadeGameID) -> Duration? {
+        guard activeGame == game, !isControllerMode else { return nil }
+        let cues: [ArcadeSoundCue], wait: Double
+        switch game {
+        case .derby:
+            guard engine.derby.phase == .countdown || engine.derby.phase == .racing else { return nil }
+            (cues, wait) = (engine.tickDerby(dt: 1 / 30, players: room.players), 1 / 30)
+        case .jam:
+            guard engine.jam.isPlaying else { return nil }
+            cues = engine.tickJamStep()
+            wait = 15 / Double(max(60, engine.jam.bpm))
+        case .bells:
+            guard engine.bells.phase != .idle, engine.bells.phase != .playing else { return nil }
+            (cues, wait) = (engine.tickBellPlayback(), 0.52)
+        case .quiz:
+            guard engine.quiz.phase == .question || engine.quiz.phase == .reveal else { return nil }
+            (cues, wait) = (engine.tickQuizSecond(players: room.players), 1)
+        }
+        play(cues)
+        publishHostSnapshot()
+        return .seconds(wait)
     }
 }
 
