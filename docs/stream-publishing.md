@@ -8,6 +8,7 @@ Checked December 28, 2026. Use [the stream runbook](live-247.md) for diagnosis, 
 | --- | --- | --- |
 | Office Noun TV | [The Office](https://officenoun.xyz/live/) | The current show and the next day’s programme. Check the guide before naming an airtime. |
 | The story with the lantern | [One lantern. Five doors.](https://officenoun.xyz/live/five-doors/) | Two minutes on demand, with English and Traditional Chinese captions. Use “Copy scene link” for a particular visit. |
+| Everybody from 2026 | [Roll call](https://officenoun.xyz/live/roll-call/) | Six minutes on demand: all 130 daily Nouns walk to their desks. It has nothing about the coin in it, so it can be shared anywhere. Use “Copy scene link” for a month. |
 | The two films with market figures | [The Floor](https://officenoun.xyz/live/floor/) | Two recorded six-minute films alternate. Figures update during playback and can lag. |
 | The gallery | [The Walls](https://officenoun.xyz/live/#walls) | Keep names and links with the art. Get artist permission before rebroadcasting elsewhere. Keep this feed out of coin promotions. |
 | The show on pump.fun | **Check pump.fun** in the Floor player | A person should confirm motion and sound there before announcing a live broadcast. |
