@@ -12,6 +12,13 @@ on:
       device:
         description: What to try the iPhone app on
         default: iPad
+      mac:
+        description: Which of GitHub's Macs to use. The newest are often all busy.
+        type: choice
+        default: macos-26
+        options:
+          - macos-26
+          - macos-15
 
 permissions:
   contents: read
@@ -51,9 +58,9 @@ jobs:
         run: ${{ matrix.run }}
 
   elsewhere:
-    name: iPhone app on ${{ inputs.device }}
+    name: ${{ github.event_name == 'push' && 'By hand only' || format('iPhone app on {0}', inputs.device) }}
     if: github.event_name == 'workflow_dispatch'
-    runs-on: macos-26
+    runs-on: ${{ inputs.mac || 'macos-26' }}
     timeout-minutes: 30
     steps:
       - name: Check out the native app only
