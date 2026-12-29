@@ -115,16 +115,16 @@ enum LookUpChecks {
         let room = Room(library, phones: 7), horses = room.engine.derby.runners.map(\.id)
         /// Who's behind which of them, and the order they came home in. You're the first phone.
         func says(_ behind: [Int: Int], _ home: [Int], over: Bool = true) -> String? {
-            var race = room.world.derby
-            race.picks = Dictionary(uniqueKeysWithValues: behind.map { (room.players[$0.key].id, horses[$0.value]) })
-            (race.standings, race.phase) = (home.map { horses[$0] }, over ? .finished : .racing)
-            return Remark.rival(race, room.players, you: room.you)
+            var world = room.world
+            world.derby.picks = Dictionary(uniqueKeysWithValues: behind.map { (room.players[$0.key].id, horses[$0.value]) })
+            (world.derby.standings, world.derby.phase) = (home.map { horses[$0] }, over ? .finished : .racing)
+            return Remark.rival(world, you: room.you)
         }
         for (behind, home, over, said) in [
             ([1: 0, 2: 3], [3, 0], false, "binding got there first."),
             ([1: 0, 2: 3, 3: 3], [3, 0], false, "binding and morale got there first."),
-            ([1: 0, 2: 3, 3: 3, 4: 3], [3, 0], true, "binding and two more got there first."),
-            ([1: 0, 0: 3, 2: 3, 3: 3, 4: 3, 5: 3, 6: 3, 7: 3], [3, 0], true, "the remote and six more got there first."),
+            ([1: 0, 2: 3, 3: 3, 4: 3], [3, 0], true, "binding and two others got there first."),
+            ([1: 0, 0: 3, 2: 3, 3: 3, 4: 3, 5: 3, 6: 3, 7: 3], [3, 0], true, "the remote and six others got there first."),
             // The best of them, whoever won it.
             ([1: 0, 2: 3, 3: 4], [5, 4, 3, 0], true, "morale got there first."),
             ([1: 0, 6: 3], [3, 0], true, "i.t. got there first."),
@@ -138,6 +138,26 @@ enum LookUpChecks {
         ] as [([Int: Int], [Int], Bool, String?)] {
             try check(says(behind, home, over: over) == said, "\(behind) came home \(home): \(says(behind, home, over: over) ?? "nothing")")
         }
+        // And the same for who knew what.
+        var quizzed = room
+        quizzed.game = .quiz
+        func knows(_ points: [Int: Int], phase: QuizSnapshot.Phase = .podium, only phones: Int = 7) -> String? {
+            var world = quizzed.world
+            world.room = RoomInfo(code: "KEY5", pin: "", hostName: "", activeGame: .quiz, players: Array(quizzed.players.prefix(phones + 1)))
+            world.quiz.phase = phase
+            world.quiz.scores = Dictionary(uniqueKeysWithValues: points.map { (quizzed.players[$0.key].id, $0.value) })
+            // The television only counts if somebody's been answering for it.
+            world.quiz.streaks = Dictionary(uniqueKeysWithValues: points.keys.map { (quizzed.players[$0].id, 0) })
+            return Remark.rival(world, you: quizzed.you)
+        }
+        for (points, phones, said) in [
+            ([1: 300, 2: 500], 2, "binding knew more."), ([1: 300, 2: 500, 3: 500], 3, "binding and morale knew more."), ([1: 0, 2: 400, 3: 700], 3, "morale knew more."),
+            ([1: 500, 2: 500], 2, "binding knew just as much."), ([1: 500, 2: 100, 3: 400], 3, "morale wants another go."), ([1: 500, 2: 100, 3: 100], 3, "binding and morale want another go."),
+            ([1: 500], 1, nil), ([1: 500, 0: 900], 1, "the remote knew more."), ([1: 500, 0: 100], 1, "the remote wants another go."), ([:], 2, "binding knew just as much.")
+        ] as [([Int: Int], Int, String?)] {
+            try check(knows(points, only: phones) == said, "\(points): \(knows(points, only: phones) ?? "nothing")")
+        }
+        try check(knows([1: 300, 2: 500], phase: .reveal, only: 2) == nil, "not until it's over")
         var somebody = room.players[2]
         for (name, said) in [("Grandma Jo", "grandma jo"), ("O'Brien", "o’brien"), ("", "somebody"), (" \n", "somebody"), ("\u{202e}left", "left"), (String(repeating: "long ", count: 400), "long long long lon")] { somebody.name = name; try check(Remark.who(somebody) == said, "\(name) is \(Remark.who(somebody))") }
     }

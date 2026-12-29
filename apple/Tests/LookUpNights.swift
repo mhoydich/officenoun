@@ -376,13 +376,13 @@ enum LookUpNights {
             var said: [String] = []
             switch part {
             case .stable(let stalls, let count): try check((1...6).contains(stalls.count) && Set(stalls.map(\.horse)).count == stalls.count && stalls.allSatisfy { (0..<12).contains($0.horse) } && (1...3).contains(count ?? 1), "horses there are")
-            case .home(let horse, let place, _): said = [Remark.home(place, race: now.derby.raceNumber), Remark.card(horse), Remark.rival(now.derby, now.room.players, you: you.id)].compactMap(\.self)
+            case .home(let horse, let place, _): said = [Remark.home(place, race: now.derby.raceNumber), Remark.card(horse), Remark.rival(now, you: you.id)].compactMap(\.self)
             case .rail(let winner?, _): said = [Remark.name(winner)]
             case .bells(let bells, _): try check(bells.allSatisfy { (0..<6).contains($0) }, "bells there are")
             case .plates(let plates):
                 try check((1...4).contains(plates.answers.count) && plates.answers.allSatisfy { $0.count <= 80 }, "four plates, and what's on them fits")
                 if let right = plates.right { said = [Remark.answer(yours: plates.yours, right: right, round: plates.round)] }
-            case .podium(let place, let many): said = [Remark.podium(place, of: many)]
+            case .podium(let place, let many): said = [Remark.podium(place, of: many), Remark.rival(now, you: you.id)].compactMap(\.self)
             default: break
             }
             try check(said.allSatisfy { !$0.isEmpty && $0.count < 80 }, "he's still got something to say")

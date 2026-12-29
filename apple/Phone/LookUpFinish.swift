@@ -62,7 +62,7 @@ extension LookUp {
         private var winner: Int? { if case .rail(let winner, over: true) = usher.part { winner } else { nil } }
         private var says: [String] {
             switch usher.part {
-            case .podium(let place, let many): [Remark.podium(place, of: many)]
+            case .podium(let place, let many): [Remark.podium(place, of: many), usher.rival].compactMap(\.self)
             case .rail(let winner?, over: true): ["\(Remark.name(winner)) got there first.", "you can have a horse in the next one."]
             case .quiz: ["i’ve got eight questions.", "they’re not all about owls."]
             default: ["they’ve gone.", "you can have a horse in the next one."]

@@ -19,8 +19,16 @@ enum Remark {
         return some[abs(race) % some.count]
     }
 
-    /// Who else was in it: whoever beat you, or, once they're all home, whoever you beat. If it was only you and some horses, there's nothing to say.
-    static func rival(_ race: DerbySnapshot, _ players: [PlayerIdentity], you: UUID) -> String? {
+    /// Who else was in it: whoever beat you, or, when it's all over, whoever you beat. If there was only you, there's nothing to say.
+    static func rival(_ world: ArcadeWorldSnapshot, you: UUID) -> String? {
+        switch world.room.activeGame {
+        case .derby: rival(world.derby, world.room.players, you)
+        case .quiz: rival(world.quiz, world.room.players, you)
+        case .jam, .bells: nil
+        }
+    }
+
+    private static func rival(_ race: DerbySnapshot, _ players: [PlayerIdentity], _ you: UUID) -> String? {
         guard let mine = race.picks[you], let place = race.standings.firstIndex(of: mine) else { return nil }
         /// The people behind the first of these that's got any.
         func behind(_ horses: ArraySlice<Int>) -> [String]? {
@@ -28,14 +36,24 @@ enum Remark {
         }
         if let them = behind(race.standings[..<place]) { return "\(all(them)) got there first." }
         guard race.phase == .finished, let them = behind(race.standings[(place + 1)...]) else { return nil }
-        return place > 0 ? "you beat \(all(them)), though." : "\(all(them)) want\(them.count > 1 ? "" : "s") another go."
+        return place > 0 ? "you beat \(all(them)), though." : again(them)
     }
+
+    private static func rival(_ quiz: QuizSnapshot, _ players: [PlayerIdentity], _ you: UUID) -> String? {
+        guard quiz.phase == .podium else { return nil }
+        let points = quiz.scores[you] ?? 0, others = quiz.playing(players).filter { $0.id != you }.map { (name: who($0), points: quiz.scores[$0.id] ?? 0) }
+        guard let best = others.map(\.points).max() else { return nil }
+        let them = others.filter { $0.points == best }.map(\.name)
+        return best > points ? "\(all(them)) knew more." : best == points ? "\(all(them)) knew just as much." : again(them)
+    }
+
+    private static func again(_ names: [String]) -> String { "\(all(names)) want\(names.count > 1 ? "" : "s") another go." }
     private static func all(_ names: [String]) -> String {
         let numbers = ["two", "three", "four", "five", "six"]
         return switch names.count {
         case ...1: names.first ?? "nobody"
         case 2: names[0] + " and " + names[1]
-        default: names[0] + " and " + (numbers.indices.contains(names.count - 3) ? numbers[names.count - 3] + " more" : "everybody else")
+        default: names[0] + " and " + (numbers.indices.contains(names.count - 3) ? numbers[names.count - 3] + " others" : "everybody else")
         }
     }
 

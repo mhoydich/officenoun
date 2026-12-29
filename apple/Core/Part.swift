@@ -99,8 +99,7 @@ enum Part: Equatable, Sendable {
             // The television sends the answer along with the question. It stays in here until everybody can see it.
             return .plates(Plates(round: quiz.roundIndex, answers: Array(question.options.prefix(4)), yours: quiz.answers[you], right: quiz.phase == .reveal ? question.correctIndex : nil))
         case .podium:
-            // The television's down as playing, but it only counts if somebody's been answering for it.
-            let everybody = players.filter { !$0.isBot && (!$0.isHost || quiz.streaks[$0.id] != nil) }, points = quiz.scores[you] ?? 0
+            let everybody = quiz.playing(players), points = quiz.scores[you] ?? 0
             return .podium(place: everybody.count { $0.id != you && (quiz.scores[$0.id] ?? 0) > points } + 1, of: max(1, everybody.count))
         }
     }
@@ -126,6 +125,11 @@ enum Part: Equatable, Sendable {
         default: false
         }
     }
+}
+
+extension QuizSnapshot {
+    /// The television's down as playing, but it only counts if somebody's been answering for it.
+    func playing(_ players: [PlayerIdentity]) -> [PlayerIdentity] { players.filter { !$0.isBot && (!$0.isHost || streaks[$0.id] != nil) } }
 }
 
 extension ArcadeWorldSnapshot {
