@@ -230,6 +230,7 @@
 		CAF91E2837A47166AA31E72B /* PartyRoom.swift in Sources */ = {isa = PBXBuildFile; fileRef = C4DAE1E3E944E893C2BB2B1F /* PartyRoom.swift */; };
 		CD078D3000737D3A97B0801F /* Pass.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9CC50A835D1B680C532FA021 /* Pass.swift */; };
 		CDC5663C05DC2A5DE20F59AF /* LookUpBells.swift in Sources */ = {isa = PBXBuildFile; fileRef = F081974329274EA34AB0DEBC /* LookUpBells.swift */; };
+		CF8EC0D554391B3CE07BC67B /* TelevisionHands.swift in Sources */ = {isa = PBXBuildFile; fileRef = EABD64A5B5BE90E1B92D6B86 /* TelevisionHands.swift */; };
 		D0BA80825BC4D169CE1DB0FC /* PuckOwl.swift in Sources */ = {isa = PBXBuildFile; fileRef = FDF0BA2BB38C95F783143CE8 /* PuckOwl.swift */; };
 		D10C710CE27E61A2C60D026C /* Raise.swift in Sources */ = {isa = PBXBuildFile; fileRef = 07FE0F03B0FC1DA4D4F60E00 /* Raise.swift */; };
 		D1DBD2BC3DD1A94D1A28D2C0 /* VisitorWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 97C141FBAAD9897CEF9CA6A7 /* VisitorWidget.swift */; };
@@ -296,6 +297,13 @@
 			proxyType = 1;
 			remoteGlobalIDString = 5B1EF2D6676F3D0F22E7B7F4;
 			remoteInfo = OfficeNoun;
+		};
+		96E68ED5C634DB332D7A980C /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 70BFCE405607D225B12EC320 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 1593355F624CDAD6F10EDAA7;
+			remoteInfo = OfficeNounTV;
 		};
 		99A3D3B0DDDE33E655352FA5 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
@@ -405,6 +413,7 @@
 		8F4C7BFD5CACECBC471BE364 /* StationModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StationModel.swift; sourceTree = "<group>"; };
 		910278F56A8C09E8559AA6B3 /* ReminderManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReminderManager.swift; sourceTree = "<group>"; };
 		91C46E2B710FF1541AD9056C /* ArcadeGames.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArcadeGames.swift; sourceTree = "<group>"; };
+		9205E40A055EE142EB33A93A /* OfficeNounTVHands.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = OfficeNounTVHands.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		94AF304C32DC0F675FB0FD76 /* Clicks.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Clicks.swift; sourceTree = "<group>"; };
 		95735C484DC648788B048818 /* Sounds.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sounds.swift; sourceTree = "<group>"; };
 		97C141FBAAD9897CEF9CA6A7 /* VisitorWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VisitorWidget.swift; sourceTree = "<group>"; };
@@ -459,6 +468,7 @@
 		E40C0B89D3197C0BFF0B00FD /* LookUpKeys.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LookUpKeys.swift; sourceTree = "<group>"; };
 		E9502DAF1ACC735158079F36 /* Palms.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Palms.swift; sourceTree = "<group>"; };
 		EAB0CD4044FE4E1C1A654279 /* House.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = House.swift; sourceTree = "<group>"; };
+		EABD64A5B5BE90E1B92D6B86 /* TelevisionHands.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TelevisionHands.swift; sourceTree = "<group>"; };
 		EB6A8DA2D92DC61111766C01 /* AirFieldPeople.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AirFieldPeople.swift; sourceTree = "<group>"; };
 		EDEB83D44AA9684312C4DEF3 /* Parade.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Parade.swift; sourceTree = "<group>"; };
 		F081974329274EA34AB0DEBC /* LookUpBells.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LookUpBells.swift; sourceTree = "<group>"; };
@@ -604,6 +614,7 @@
 				5A950C43428498C19E0831CD /* OfficeNounMac.app */,
 				3D1E13D2573CBFB613EF33AE /* OfficeNounTests.xctest */,
 				1BD04A91F12F503CD1CD96D2 /* OfficeNounTV.app */,
+				9205E40A055EE142EB33A93A /* OfficeNounTVHands.xctest */,
 				C53C0F4A8575201070CCCCC9 /* OfficeNounTVTests.xctest */,
 				C4F7821024BB722A2C359ED9 /* OfficeNounWidget.appex */,
 			);
@@ -646,6 +657,7 @@
 				4B1AC8D104ED366094A3F4BF /* PhoneHands.swift */,
 				5F2B1DBE4A020B46F30FB572 /* PhoneTests.swift */,
 				1FF724665897D161DB6B055A /* StationTests.swift */,
+				EABD64A5B5BE90E1B92D6B86 /* TelevisionHands.swift */,
 			);
 			path = Tests;
 			sourceTree = "<group>";
@@ -799,6 +811,24 @@
 			productReference = 5A950C43428498C19E0831CD /* OfficeNounMac.app */;
 			productType = "com.apple.product-type.application";
 		};
+		58DE2430FC12063DFC6C5DC3 /* OfficeNounTVHands */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 24FC70E8EDE4F0E6D370221D /* Build configuration list for PBXNativeTarget "OfficeNounTVHands" */;
+			buildPhases = (
+				12559555763B17B00D9B8C2E /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				DCC1BD1F02EA6346F4424595 /* PBXTargetDependency */,
+			);
+			name = OfficeNounTVHands;
+			packageProductDependencies = (
+			);
+			productName = OfficeNounTVHands;
+			productReference = 9205E40A055EE142EB33A93A /* OfficeNounTVHands.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
 		5B1EF2D6676F3D0F22E7B7F4 /* OfficeNoun */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = AF0CAA462191463813808B93 /* Build configuration list for PBXNativeTarget "OfficeNoun" */;
@@ -877,6 +907,10 @@
 					40DE8BEE5FBDE8F80B41B239 = {
 						ProvisioningStyle = Automatic;
 					};
+					58DE2430FC12063DFC6C5DC3 = {
+						ProvisioningStyle = Automatic;
+						TestTargetID = 1593355F624CDAD6F10EDAA7;
+					};
 					5B1EF2D6676F3D0F22E7B7F4 = {
 						ProvisioningStyle = Automatic;
 					};
@@ -906,6 +940,7 @@
 				2BF2F218241301DFCE95D422 /* OfficeNounHands */,
 				40DE8BEE5FBDE8F80B41B239 /* OfficeNounMac */,
 				1593355F624CDAD6F10EDAA7 /* OfficeNounTV */,
+				58DE2430FC12063DFC6C5DC3 /* OfficeNounTVHands */,
 				0437BF94008876A0EB66449B /* OfficeNounTVTests */,
 				F762437F05B1E066DA09A690 /* OfficeNounTests */,
 				67A960B25C39F0A1DD0C23A5 /* OfficeNounWidget */,
@@ -961,6 +996,14 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		12559555763B17B00D9B8C2E /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				CF8EC0D554391B3CE07BC67B /* TelevisionHands.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		47351B6E2740A6E470F5AAF5 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -1281,6 +1324,11 @@
 			target = 67A960B25C39F0A1DD0C23A5 /* OfficeNounWidget */;
 			targetProxy = 2BB85DB3A4E9B2FBDF8C459A /* PBXContainerItemProxy */;
 		};
+		DCC1BD1F02EA6346F4424595 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 1593355F624CDAD6F10EDAA7 /* OfficeNounTV */;
+			targetProxy = 96E68ED5C634DB332D7A980C /* PBXContainerItemProxy */;
+		};
 /* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
@@ -1381,6 +1429,20 @@
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				TARGETED_DEVICE_FAMILY = 1;
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/OfficeNoun.app/OfficeNoun";
+			};
+			name = Debug;
+		};
+		4FC6967D11AAB5B3FFFE2923 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @loader_path/Frameworks @executable_path/Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = xyz.officenoun.tv.hands.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = appletvos;
+				SUPPORTED_PLATFORMS = "appletvos appletvsimulator";
+				TARGETED_DEVICE_FAMILY = 3;
+				TEST_TARGET_NAME = OfficeNounTV;
 			};
 			name = Debug;
 		};
@@ -1527,6 +1589,20 @@
 			};
 			name = Release;
 		};
+		F0B7463B30DD492CBEE083C4 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @loader_path/Frameworks @executable_path/Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = xyz.officenoun.tv.hands.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = appletvos;
+				SUPPORTED_PLATFORMS = "appletvos appletvsimulator";
+				TARGETED_DEVICE_FAMILY = 3;
+				TEST_TARGET_NAME = OfficeNounTV;
+			};
+			name = Release;
+		};
 		FA24A55D4F96EE0BAF91CDD7 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -1545,6 +1621,15 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
+		24FC70E8EDE4F0E6D370221D /* Build configuration list for PBXNativeTarget "OfficeNounTVHands" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				4FC6967D11AAB5B3FFFE2923 /* Debug */,
+				F0B7463B30DD492CBEE083C4 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
 		6C4BA43DCC7ABA58C985B6D8 /* Build configuration list for PBXNativeTarget "OfficeNounTests" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (

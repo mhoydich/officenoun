@@ -128,6 +128,22 @@ targets:
         SDKROOT: appletvos
         SUPPORTED_PLATFORMS: appletvos appletvsimulator
         TARGETED_DEVICE_FAMILY: "3"
+  OfficeNounTVHands:
+    type: bundle.ui-testing
+    platform: tvOS
+    sources: [Tests/TelevisionHands.swift]
+    dependencies:
+      - target: OfficeNounTV
+    settings:
+      base:
+        PRODUCT_NAME: $(TARGET_NAME)
+        PRODUCT_BUNDLE_IDENTIFIER: xyz.officenoun.tv.hands.tests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: OfficeNounTV
+        LD_RUNPATH_SEARCH_PATHS: "$(inherited) @loader_path/Frameworks @executable_path/Frameworks"
+        SDKROOT: appletvos
+        SUPPORTED_PLATFORMS: appletvos appletvsimulator
+        TARGETED_DEVICE_FAMILY: "3"
   OfficeNoun:
     type: application
     platform: iOS
@@ -277,6 +293,13 @@ schemes:
       targets: [OfficeNounTVTests]
       environmentVariables:
         OFFICE_OFFLINE_TEST: "1"
+  # A thumb on a remote, going round the games. It takes a while, so it's only run by hand.
+  OfficeNounTVHands:
+    build:
+      targets:
+        OfficeNounTV: all
+    test:
+      targets: [OfficeNounTVHands]
   OfficeNounMac:
     build:
       targets:
