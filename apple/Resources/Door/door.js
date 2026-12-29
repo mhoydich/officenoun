@@ -42,7 +42,7 @@ function big(...lines) {
 	return $('h1.big', { key: text, ariaLabel: lines.join(' '), innerHTML: `<svg viewBox="${-wide / 2} 0 ${wide} ${tall}">${text}</svg>` })
 }
 
-/** Drawings come in whole dots, so that the squares stay square. */
+/** Drawings come in whole dots, so the squares stay square. */
 function settle() {
 	for (const it of all('.room')) it.style.setProperty('--sq', (floor(min(it.clientWidth / it.room[0], it.clientHeight / it.room[1]) * devicePixelRatio) || 1) / devicePixelRatio + 'px')
 	for (const it of all('.fit, .under')) for (let much = 1; much > 0.5; much -= 0.05) {
@@ -117,13 +117,13 @@ function hangUp() {
 function join() {
 	hangUp()
 	const it = line.socket = new WebSocket(`ws://${location.host}/room`)
-	// Some phones never say that it didn't work.
+	// Some phones never say it didn't work.
 	line.next = setTimeout(dropped, 8000)
 	it.onclose = dropped
 	it.onmessage = ({ data }) => {
 		line.heard = clock()
 		line.pinged = 0
-		// There are thirty of these a second, and only the last one matters.
+		// There are thirty a second, and only the last one matters.
 		if (data.startsWith('{"world')) return line.latest = data
 		const { challenge, authAccepted, authRejected, ping } = JSON.parse(data), why = authRejected && Q.snag(authRejected.reason)
 		if (ping) send({ pong: ping })
@@ -168,7 +168,7 @@ function ask(why) {
 	go('number')
 	if (mouse) find('.tag').focus()
 }
-/** So that a reload doesn't cost you your seat. */
+/** So a reload doesn't cost you your seat. */
 function remember() { try { sessionStorage.you = JSON.stringify([line.code, line.number, you, people[0], seated]) } catch {} }
 
 function hear(next) {
@@ -273,7 +273,7 @@ function sit() {
 	go('up')
 	who.animate([{ transform: `translateY(${from - foot()}px)`, offset: 0 }], { duration: calm.matches ? 0 : 350, easing: 'ease-in-out' })
 }
-/** It doesn't say if it's gone back to its own front page, so it's asked for the game as well. */
+/** It doesn't say if it's gone back to its own front page, so ask for the game as well. */
 function start() {
 	tell('selectGame', game)
 	tell(Q.button(part)[1])
@@ -286,7 +286,7 @@ function retry() {
 }
 const again = () => { retry(); go(seated ? 'back' : 'you') }
 const press = (says, onclick) => $('button.press', { onclick, keys: ['Enter'] }, says), begins = ([says] = Q.button(part)) => says && press(says, start), lights = colors => colors.map(color => $('i.dot', { '--tint': ink(color) }))
-const room = (name, room, ...inside) => $('div.room.' + name, { room }, ...inside), sprite = (step, width = 32, height = 32) => $('canvas', { width, height, step, '--wide': width })
+const room = (name, room, ...inside) => $('div.room.' + name, { room, '--wide': room[0] }, ...inside), sprite = (step, width = 32, height = 32) => $('canvas', { width, height, step })
 const TORCH = '00111110022222002222200033300004440550444055554400555540000444000044400003330', SHADES = [, 0xffb4ecff, 0xff6eb0d4, 0xff346a8a, 0xff37292c, 0xff2383db], looks = () => page === 'back' || page === 'number'
 const torch = dots => [...TORCH].forEach((one, i) => { if (+one) dots[598 + (i / 7 | 0) * 32 + i % 7] = looks() ? SHADES[one] : dim(SHADES[one]) })
 function speak(lines, thing) {
@@ -453,7 +453,7 @@ onpointerup = onpointercancel = ({ pointerId, target, clientX: x }) => {
 	if (abs(went) > 40 || abs(went) < 8 && target.closest?.('.who')) swipe(went > 40 ? -1 : 1)
 }
 // Or an iPhone gets out its magnifying glass.
-stage.addEventListener('touchstart', event => { const it = under(event.target); if (!it || it.land) event.preventDefault() }, { passive: false })
+stage.addEventListener('touchstart', event => { const it = under(event.target); if (!bill && (!it || it.land)) event.preventDefault() }, { passive: false })
 stage.onclick = ({ target, detail }) => { if (!detail) under(target)?.land?.(); turn() }
 oncontextmenu = event => event.preventDefault()
 onkeydown = onkeyup = event => {
@@ -468,7 +468,7 @@ onkeydown = onkeyup = event => {
 
 function leave() { send({ leave: { _0: you.id } }); hangUp() }
 let resting
-/** A phone that's been asleep doesn't know its line's been cut, so it's always a new one. */
+/** A phone that's been asleep doesn't know its line's been cut, so always get a new one. */
 function wake() {
 	clearTimeout(resting)
 	fingers.clear()
@@ -479,7 +479,7 @@ onpagehide = leave
 onpageshow = event => { if (event.persisted) wake() }
 const invited = () => { [, line.code, line.number] = location.hash.toUpperCase().match(/^#([A-Z0-9]{4})(\d{6})$/) ?? [] }
 onhashchange = () => { leave(); invited(); again() }
-// An iPhone doesn't always put the page back where it was after the keyboard's gone.
+// An iPhone doesn't always put the page back after the keyboard's gone.
 addEventListener('focusout', () => scrollTo(0, 0))
 
 async function begin() {

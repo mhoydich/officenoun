@@ -1,4 +1,4 @@
-// The app's rules, for a phone that hasn't got the app. Tests/door.test.mjs holds the two of them to the same answers.
+// The app's rules, for a phone without the app. Tests/door.test.mjs holds them to the same answers.
 const { min, max, exp } = Math, NOTHING = { is: 'nothing' }, clamp = (low, x, high) => min(high, max(low, x))
 
 /** Swift writes a dictionary of people as a list: person, thing, person, thing. */
@@ -22,7 +22,7 @@ export function part({ room: { activeGame: game, players }, derby: race, bells, 
 		const all = players.filter(one => !one.isBot && (!one.isHost || streaks.has(one.id))), points = id => scores.get(id) ?? 0
 		return { is: 'podium', place: all.filter(one => points(one.id) > points(you)).length + 1, of: all.length || 1 }
 	}
-	// The answer comes along with the question, and stays in here until everybody can see it.
+	// The answer comes with the question, and stays in here until everybody can see it.
 	return question?.options.length ? { is: 'plates', round: quiz.roundIndex, answers: question.options.slice(0, 4), yours: answers.get(you) ?? null, right: phase === 'reveal' ? question.correctIndex : null } : NOTHING
 }
 
@@ -36,7 +36,7 @@ export function derby({ phase, runners, picks, countdown, standings, winnerHorse
 }
 
 export const button = ({ is, over, how }) => is === 'paddock' ? ['they’re off', 'derbyStartRace'] : over ? ['again', 'derbyReset'] : how === 'quiet' ? ['play us a tune', 'bellStart'] : is === 'quiz' ? ['ask us something', 'quizStart'] : is === 'podium' ? ['again', 'quizStart'] : []
-export const busy = part => part.is === 'gate' || part.is === 'race'
+export const busy = ({ is }) => is === 'gate' || is === 'race'
 
 export function rests({ is, place, how, right, yours }, loud = 0) {
 	const won = place === 1 ? 0.88 : 0.32
@@ -73,7 +73,7 @@ export function bars(one, scale) {
 	const pitches = new Map(), bass = one === 1 && 12
 	for (let note = 15; note >= 0; note--) pitches.set(midi(note, scale) - bass, note)
 	const all = [...pitches].sort((a, b) => a[0] - b[0])
-	// Over fifteen it's a note by its number, which gets a bass down where a bass goes.
+	// Over fifteen it's a note by its number, which is how a bass gets down there.
 	return (one > 2 ? all.slice(-10) : all.slice(0, 10)).map(([pitch, note]) => ({ voice: [3, 2, 4, 0, 1][one], note: bass ? pitch : note, name: 'C C# D D# E F F# G G# A A# B'.split(' ')[pitch % 12] + ((pitch / 12 | 0) - 1) }))
 }
 
@@ -115,7 +115,7 @@ export class Strum {
 	}
 }
 
-/** Once every phone's answered, the first of them tells the television not to wait for itself. Twice would skip the answer. */
+/** Once every phone's answered, the first tells the television not to wait for itself. Twice would skip the answer. */
 export class Nudge {
 	due({ room: { activeGame, players }, quiz: { phase, question, roundIndex, answers, streaks, secondsRemaining } }, you, time) {
 		const now = activeGame === 'quiz' && phase === 'question' && question && roundIndex + question.id, all = phones(players), host = players.find(one => one.isHost)?.id
@@ -129,7 +129,7 @@ export class Nudge {
 	}
 }
 
-/** The television only ever says how things are, so this works out what's happened. */
+/** The television only says how things are, so this works out what's happened. */
 export class Watch {
 	pull = 1
 	clear() { this.pull = 1; this.surge = this.front = false }
@@ -175,7 +175,7 @@ export class Watch {
 	}
 }
 
-/** Up all at once, down slowly, and never more than three times in a second. */
+/** Up all at once, down slowly, and never more than three times a second. */
 export class Shine {
 	rests = 0; rest = 0; since = -9; left = [0, 0]
 	flare(flare, time) {
@@ -251,7 +251,7 @@ export function tidy(name = '') {
 const letters = text => new TextEncoder().encode(text)
 export const somebody = () => '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, one => (one ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> one / 4).toString(16)).toUpperCase()
 
-// A page that hasn't come over https isn't given one of these, so here's one.
+// Without https a page isn't given one of these, so here's one.
 const primes = []
 for (let n = 2; primes.length < 64; n++) if (primes.every(one => n % one)) primes.push(n)
 const bits = root => root % 1 * 2 ** 32 | 0, ROUND = primes.map(n => bits(Math.cbrt(n))), turn = (x, n) => x >>> n | x << 32 - n
