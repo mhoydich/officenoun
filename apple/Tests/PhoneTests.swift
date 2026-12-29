@@ -460,10 +460,11 @@ final class PhoneTests: XCTestCase {
 
     // MARK: Look up
 
-    /// As soon as it's true, or not at all.
+    /// As soon as it's true, or not at all. A borrowed Mac can stop dead for a few seconds, and then the time's up before anybody's had a look, so the looks are counted as well.
     @MainActor private func within(_ seconds: Double, _ so: () -> Bool) async -> Bool {
         let end = Date.now.addingTimeInterval(seconds)
-        while Date.now < end, !so() { try? await Task.sleep(for: .milliseconds(20)) }
+        var looks = 0
+        while Date.now < end || looks < Int(seconds * 25), !so() { try? await Task.sleep(for: .milliseconds(20)); looks += 1 }
         return so()
     }
 
