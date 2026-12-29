@@ -4,7 +4,9 @@ import Foundation
 /// People hold it up to read it as well, so it has to have been swung there from somewhere.
 struct Raise: Sendable {
     private(set) var smooth: SIMD3<Double>?
-    private var last: TimeInterval?, began: TimeInterval?, swung: TimeInterval?
+    private var last: TimeInterval?, began: TimeInterval?
+    /// When it last looked as if it was on its way somewhere.
+    private(set) var swung: TimeInterval?
     /// How it's been held up to now.
     private var usual: SIMD3<Double>?
     private var calm = Stillness(5.5), wide = Stillness(9)

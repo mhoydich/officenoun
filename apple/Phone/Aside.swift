@@ -18,21 +18,23 @@ struct Aside: View {
     private static let goes = Animation.easeOut(duration: 0.14)
 
     var body: some View {
-        // If the words need all the room, he goes and stands somewhere else.
+        // If the words need all the room, he goes and stands somewhere else. If they need more than that, they all get smaller together.
         ViewThatFits(in: .vertical) {
             VStack(alignment: .leading, spacing: 8) {
-                words
+                words(1)
                 HStack(alignment: .bottom, spacing: 0) {
                     Example(side: spot.whole(spot.size.height > 780 ? 128 : 88), lit: up, shows: shows, nods: nods, still: still).offset(x: -14).padding(.top, 4)
                     Spacer(minLength: 0)
                     if up { button }
                 }
             }
-            VStack(alignment: .leading, spacing: 8) {
-                words
-                if up { button.frame(maxWidth: .infinity, alignment: .trailing) }
+            ForEach([1, 0.92, 0.84, 0.76, 0.68], id: \.self) { much in
+                VStack(alignment: .leading, spacing: 8) {
+                    words(much)
+                    if up { button.frame(maxWidth: .infinity, alignment: .trailing) }
+                }
+                .padding(.bottom, up ? 0 : max(spot.margin, spot.bottom))
             }
-            .padding(.bottom, up ? 0 : max(spot.margin, spot.bottom))
         }
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         .frame(width: spot.size.width - spot.margin * 2, height: up ? spot.size.height - spot.split(type) + 14 : spot.size.height * 0.58, alignment: .bottomLeading)
@@ -43,9 +45,9 @@ struct Aside: View {
         .animation(says.isEmpty ? Self.goes : .easeInOut(duration: 0.3).delay(0.16), value: says)
     }
 
-    private var words: some View {
+    private func words(_ much: CGFloat) -> some View {
         ForEach(Array(says.enumerated()), id: \.element) { i, line in
-            let size: CGFloat = i == 0 ? 25 : 19
+            let size = (i == 0 ? 25 : 19) * much
             ZStack(alignment: .topLeading) {
                 Text(line).font(Look.medium(size)).lineSpacing(1).minimumScaleFactor(0.6).hidden()
                 if i < said { Spoken(text: line, size: size, still: still).opacity(i == 0 ? 1 : 0.72).transition(.opacity) }
