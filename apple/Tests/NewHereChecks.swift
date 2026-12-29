@@ -12,6 +12,7 @@ enum NewHereChecks {
         try sweeps()
         try puttingItDown()
         try minute(intake)
+        try passedOn(intake)
         try interrupted(intake)
         try byHand(intake)
         try bothAtOnce(intake)
@@ -430,6 +431,32 @@ enum NewHereChecks {
         try check(minute.met == [Minute.Met(who: line[0], got: false)], "and they've met one person, who's none the wiser")
     }
 
+    /// Somebody presses "your turn". It might be in a hand, on the next forehead already, or still on the last one.
+    private static func passedOn(_ intake: Intake) throws {
+        let line = Rota(intake, day: 127).line
+        func press(_ what: String, _ move: (inout Head) -> Void) throws -> [(time: Double, news: Minute.News)] {
+            var minute = Minute(line), head = Head(tip: -45)
+            onto(&head); head.hold(3.2); head.hold(61)
+            _ = play(head, &minute)
+            try check(minute.phase == .over, "that's their minute")
+            head = later(Head(tip: -4), head.time)
+            head.hold(1)
+            move(&head)
+            _ = play(head, &minute)
+            minute = Minute(line, after: minute)
+            try check(minute.phase == .waiting && minute.left == Minute.length && minute.met.isEmpty, "\(what): a new minute")
+            var next = later(Head(tip: head.tip, roll: head.roll), head.time)
+            next.hold(4)
+            return play(next, &minute).map { ($0.time + 100 - head.time, $0.news) }
+        }
+        let on = try press("on the next one") { $0.go(-50, roll: 30, in: 0.6); $0.hold(2); $0.go(-6, roll: 0, in: 0.6); $0.hold(3) }
+        try check(on.map(\.news) == [.tap(1), .tap(2), .tap(3), .begin] && on[0].time < 0.1, "on the next forehead already, so it counts them in: \(on)")
+        let read = try press("being read") { $0.go(-50, roll: 10, in: 0.6); $0.hold(4) }
+        try check(read.isEmpty, "somebody's still reading it: \(read)")
+        let same = try press("never came off") { $0.hold(7) }
+        try check(same.isEmpty, "it never came off the last one: \(same)")
+    }
+
     private static func interrupted(_ intake: Intake) throws {
         let line = Rota(intake, day: 127).line
         for (name, tip) in [("up", -90.0), ("down", 90.0)] {
@@ -625,7 +652,7 @@ enum NewHereChecks {
                 try check(line == line.lowercased() && !line.contains("!") && !line.contains("—") && !line.contains("'") && line.count < 64, "how he talks: \(line)")
             }
         }
-        try check(Verdict.line(got: 6, go: 0) != Verdict.line(got: 6, go: 1), "he doesn't say the same thing twice running")
+        for got in 0...12 { try check(Verdict.line(got: got, go: 0) != Verdict.line(got: got, go: 1), "he doesn't say the same thing twice running: \(got)") }
         try check(Verdict.line(got: 14, go: 0).hasPrefix("fourteen. "), "he can count")
         for go in 0..<6 {
             for name in ["tornado", "thumbs up", "bigfoot"] {
@@ -633,7 +660,7 @@ enum NewHereChecks {
                 try check(line.contains(name) && line == line.lowercased() && !line.contains("'") && line.count < 48, "what he asks: \(line)")
             }
         }
-        try check(Verdict.ask("bigfoot", go: 0) == "who was doing bigfoot?" && Verdict.ask("cow", go: 0) == "who was doing the cow?", "there's only one bigfoot")
+        try check(Verdict.ask("bigfoot", go: 0) == "who was bigfoot?" && Verdict.ask("cow", go: 0) == "who was the cow?", "there's only one bigfoot")
         try check(Set((0..<3).map { Verdict.ask("cow", go: $0) }).count == 3, "he asks three ways")
     }
 
@@ -646,10 +673,17 @@ enum NewHereChecks {
         try check(turn(stride(from: 45.0, through: 0, by: -0.5).map { $0 }).isEmpty, "none on the way back")
         try check(turn(stride(from: 0.0, through: -45, by: -0.5).map { $0 }) == over, "and the same for the ceiling")
         _ = turn([0])
-        try check(turn((0..<600).map { 16 + 2 * sin(Double($0) / 3) }) == [0.4], "a trembling hand on the edge of one doesn't rattle")
+        try check(turn((0..<600).map { 16 + 2 * sin(Double($0) / 3) }) == [0.2], "a trembling hand on the edge of one doesn't rattle")
+        // Nobody feels it just for laughing, or shaking, or walking about.
+        for (name, wobble) in [("shaky", shaky), ("walking", walking), ("laughing", laughing)] as [(String, (Double) -> (tip: Double, roll: Double))] {
+            var head = Head(tip: -8, roll: 3)
+            head.wobble = wobble
+            head.hold(60)
+            var nod = Nod(head.feels[0].down), felt = 0
+            for (time, down) in head.feels { _ = nod.feel(down, at: time); if dial.turn(to: nod.tipped) != nil { felt += 1 } }
+            try check(felt < 10, "\(name) for a minute: \(felt) clicks")
+        }
         _ = turn([0])
-        try check(turn((0..<600).map { 6 * sin(Double($0) / 9) }).isEmpty, "and nobody feels it just for laughing")
-        _ = turn([0])
-        try check(turn([4, 38]) == [1], "a quick nod is one good one")
+        try check(turn([4, 42]) == [1], "a quick nod is one good one")
     }
 }

@@ -5,7 +5,7 @@ extension AirField {
     /// Runs the match. The rink says what happened, and this decides what it sounds, feels and looks like.
     @MainActor @Observable
     final class Umpire {
-        /// Nobody's touching it, and nobody has for a second.
+        /// Nobody's touched it for a second, or somebody's won. The way out's there.
         private(set) var alone = true
         /// The score, for anybody who can't see it.
         private(set) var said = ""
@@ -52,6 +52,8 @@ extension AirField {
         @ObservationIgnored private var fresh = true
         @ObservationIgnored private var owed = 0.0
         @ObservationIgnored private var fingers = Rink.Both(near: false, far: false)
+        /// Where somebody's put a finger down for another match before the bow was over. They don't have to do it twice.
+        @ObservationIgnored private var waiting = Rink.Both<Rink.Spot?>(near: nil, far: nil)
         @ObservationIgnored private var quiet = 0.0
         /// When the phone was last asked for the sound.
         @ObservationIgnored private var asked = 0.0
@@ -133,17 +135,23 @@ extension AirField {
             rink.land(side, at: spot)
             if case .serving(_, _, 0) = rink.phase, rink.phase != before { begin(side, at: spot) }
             if alone, !finished { alone = false }
+            waiting[side] = finished ? spot : nil
         }
+
+        /// Another of their fingers has got the ring.
+        func take(_ side: Rink.Side, at spot: Rink.Spot) { rink.take(side, at: spot) }
 
         private var finished: Bool { if case .over = rink.phase { true } else { false } }
 
         func move(_ side: Rink.Side, to spot: Rink.Spot) {
             fingers[side] = true
+            if waiting[side] != nil { waiting[side] = spot }
             rink.move(side, to: spot)
         }
 
         func lift(_ side: Rink.Side) {
             fingers[side] = false
+            waiting[side] = nil
             rink.lift(side)
         }
 
@@ -183,6 +191,8 @@ extension AirField {
             rink.run(beats)
             for news in rink.hearNews() { hear(news) }
             if rink.phase == .dark, was != .dark { goneHome() }
+            // That's the bow over. Whoever lost goes first.
+            if case .over(let side, Rink.bow...) = rink.phase { for next in [side.other, side] { if let spot = waiting[next] { land(next, at: spot) } } }
             sit()
             shuffle(gone)
             follow(gone)
@@ -278,7 +288,7 @@ extension AirField {
                 lamp = (true, now)
                 wave(at, 0.3, warm)
                 band.play("on", 0.55, side: ear(at))
-                touch.feel(Touch.lamp)
+                touch.feel(Feel.lamp())
             case .hand(let side, let at, let hard):
                 struck[side] = Knock(at: now, hard: hard)
                 wave(at, 0.18 + 0.6 * hard, color(side))

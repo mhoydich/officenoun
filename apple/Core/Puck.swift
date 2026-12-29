@@ -23,7 +23,7 @@ struct Rink: Equatable, Sendable {
     static let quick = 960.0
     /// How many beats whoever won gets to themselves, before a touch starts another.
     static let bow = 1920
-    /// How long the other chair's kept for a real person, and then how long the owl gets to sit down in it.
+    /// How long the other chair's kept for a real person, and how long they've got to sit down in it. And how long the owl needs.
     static let chair = 720, sitting = 120
 
     enum Side: Sendable, CaseIterable {
@@ -92,6 +92,8 @@ struct Rink: Equatable, Sendable {
     private var clock = 0
     /// How long this match has been waiting to start. Nothing, once it has.
     private var early: Int? = 0
+    /// When somebody last sat down.
+    private var sat = 0
     /// Whose way it rolls if it stops dead on the line.
     private(set) var last = Side.near
     /// When it last touched a hand, or something else, and what. A push is one bump and not fifty.
@@ -112,6 +114,7 @@ struct Rink: Equatable, Sendable {
         seats = Both(near: .person, far: .person)
         phase = .playing
         early = nil
+        sat = -Self.chair
         self.puck = puck
     }
 
@@ -125,11 +128,19 @@ struct Rink: Equatable, Sendable {
         default: break
         }
         if seats[side] != .person {
+            // He's won, and he's taking his bow. They can have his chair in a moment.
+            if seats[side] == .owl, case .over(side, _) = phase { return }
             if seats[side] == .owl { news.append(.owlWent(side)) }
             seats[side] = .person
             hands[side] = nil
+            sat = clock
         }
-        // Put it back down on your own ring and you've got hold of it again. Anywhere else, you get a new one.
+        take(side, at: spot)
+    }
+
+    /// Another of their fingers has got the ring now. Put one back down on your own ring and you've got hold of it again. Anywhere else, you get a new one.
+    mutating func take(_ side: Side, at spot: Spot) {
+        guard seats[side] == .person else { return }
         let at = reach(side, spot)
         if hands[side].map({ ($0.at - at).length > Size.hand }) ?? true { hands[side] = Hand(at: at) }
         move(side, to: at)
@@ -185,15 +196,16 @@ struct Rink: Equatable, Sendable {
             seats[side] = .owl
             hands[side] = Hand(at: home(side))
             owl.settle(home(.near))
+            sat = clock
             news.append(.owlCame(side))
         }
     }
 
-    /// He's got his feet under the table. People don't need as long.
-    private var settled: Bool {
-        guard let early, seats.near == .owl || seats.far == .owl else { return true }
-        return early > Self.chair + Self.sitting
-    }
+    /// Whoever sat down last has had time to. The owl's quicker.
+    private var settled: Bool { clock - sat > (seats.near == .owl || seats.far == .owl ? Self.sitting : Self.chair) }
+
+    /// It doesn't start until there's a hand at both ends.
+    private var ready: Bool { early == nil || Side.allCases.allSatisfy { seats[$0] == .owl || hands[$0]?.down == true } }
 
     private mutating func goal(in side: Side) {
         let by = side.other
@@ -255,15 +267,15 @@ struct Rink: Equatable, Sendable {
             // It comes back off somebody's glasses, slower and slower, and goes under anything in its way.
             puck.at = to + (from - to) * (left * left * left)
             phase = .serving(side, from: from, beats: beats + 1)
-            guard left == 0, seats.near != .empty, seats.far != .empty, settled, !missing(.near), !missing(.far), clear(puck.at) || Double(beats) > whole + 160 else { break }
+            guard left == 0, seats.near != .empty, seats.far != .empty, settled, ready, !missing(.near), !missing(.far), clear(puck.at) || Double(beats) > whole + 160 else { break }
             uncover()
             early = nil
             last = side
             phase = .playing
             news.append(.lamp(puck.at))
         case .playing:
-            // Somebody's gone to get a drink. Everything slows down and waits for them.
-            if missing(.near) || missing(.far) { pace = max(0, pace - 1.0 / 300); break }
+            // Somebody's gone to get a drink, or they've only just come. Everything slows down and waits for them.
+            if missing(.near) || missing(.far) || !settled { pace = max(0, pace - 1.0 / 300); break }
             if pace == 0 { uncover() }
             pace = min(1, pace + 1.0 / 240)
         }

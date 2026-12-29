@@ -40,7 +40,6 @@ struct NewHere: View {
                 Palms(spare: leaving ? spot.way : .null) { desk.touched(top: $0.y < spot.size.height / 2) }.accessibilityHidden(true).allowsHitTesting(desk.phase != .over)
                 Aside(says: desk.says, said: desk.said, up: desk.phase == .over, shows: desk.phase == .waiting || desk.phase == .paused, nods: desk.nods, done: desk.done, spot: spot, still: still, pass: desk.pass)
                     .opacity(desk.sideways ? 0 : 1).animation(.easeOut(duration: 0.2).delay(desk.sideways ? 0 : 0.16), value: desk.sideways)
-                    .allowsHitTesting(desk.done)
                 spoken(spot)
                 way(spot)
             }
