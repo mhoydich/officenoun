@@ -426,6 +426,7 @@ function mind(t) {
 const under = target => target.closest?.('button, a, input')
 function land(finger, it, ...at) {
 	fingers.set(finger, it)
+	since.land = now
 	it.toggleAttribute('down', true)
 	it.land(...at)
 }
@@ -454,7 +455,7 @@ onpointerup = onpointercancel = ({ pointerId, target, clientX: x }) => {
 }
 // Or an iPhone gets out its magnifying glass.
 stage.addEventListener('touchstart', event => { const it = under(event.target); if (!bill && (!it || it.land)) event.preventDefault() }, { passive: false })
-stage.onclick = ({ target, detail }) => { if (!detail) under(target)?.land?.(); turn() }
+stage.onclick = ({ target, detail }) => { if (!detail && since.land !== now) under(target)?.land?.(); turn() }
 oncontextmenu = event => event.preventDefault()
 onkeydown = onkeyup = event => {
 	const { key, type, repeat, target } = event, down = type === 'keydown', it = all('button').find(one => one.keys?.includes(key)) ?? (key.length === 1 && find('.pad')), way = { ArrowRight: 1, ArrowLeft: -1 }[key]

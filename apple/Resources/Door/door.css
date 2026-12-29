@@ -4,15 +4,15 @@
 * { box-sizing: border-box; min-width: 0; min-height: 0; margin: 0; padding: 0; border: 0; background: none; font: inherit; color: inherit; -webkit-tap-highlight-color: transparent }
 html, body { overflow: hidden; overscroll-behavior: none; background: #05060c; color: #fff0d6; -webkit-text-size-adjust: 100%; -webkit-user-select: none; -webkit-touch-callout: none }
 main { position: fixed; inset: 0; overflow: hidden; touch-action: none }
-/* An iPhone only says how big somebody likes their letters if it's asked this way. */
+/* It's how an iPhone says how big somebody likes their letters. */
 @supports (-webkit-touch-callout: none) { main { font: -apple-system-body } }
 main > canvas, .big svg { width: 100%; height: 100% }
-/* Without some old paint on it, light falling off a dark wall shows up in rings. */
+/* Without some old paint on it, light on a dark wall shows up in rings. */
 main::after { inset: 0; background: url(/plaster.png); opacity: .045 }
 #aloud, #old { position: fixed; z-index: -1 }
 #old { inset: 40% 24px; font: 22px sans-serif; animation: come 1s 6s both }
 
-.page { z-index: 1; inset: 0; padding: calc(var(--top) + 52px) var(--side) var(--foot); font: 500 clamp(16px, max(1em, 2.6vmin), 27px)/1.25 Jost, sans-serif; outline: 0 }
+.page { z-index: 1; inset: 0; padding: calc(var(--top) + 52px) var(--side) var(--foot); font: 500 clamp(16px, max(1em, 2.6vmin), 27px)/1.25 Jost, sans-serif; outline: 0; animation: come .28s .13s both }
 .page > *, .room, .plate > *, button, .door { position: relative }
 .page, *::before, *::after, i, .room canvas, .bell span { content: ""; position: absolute }
 i, canvas { display: block; pointer-events: none }
@@ -25,7 +25,6 @@ b, .press, .name, .tag, .dome, .foot h1 { font-weight: 700 }
 button { cursor: pointer; transition: transform .24s cubic-bezier(.3, 1.7, .6, 1), opacity .3s }
 button:active { transform: scale(.92); transition-duration: .07s }
 :focus-visible { outline: 3px solid #ffecb4; outline-offset: 3px }
-.page { animation: come .28s .13s both }
 .gone { animation: go .14s both; pointer-events: none }
 @keyframes come { from { opacity: 0; pointer-events: none } }
 @keyframes go { to { opacity: 0 } }
@@ -44,7 +43,7 @@ button:active { transform: scale(.92); transition-duration: .07s }
 
 /* It's all in one place from the paddock to the ribbon, so he never moves. */
 .mirror, .stand { display: grid; grid: "word" 15vh "who" 1fr "under" 31% / 100%; gap: 1vh }
-.big { grid-area: word; animation: come .16s both }
+.big { animation: come .16s both }
 .big svg { font: 700 100px Jost; text-anchor: middle; fill: currentColor }
 .who { grid-area: who; margin: 0 calc(8px - var(--side)) }
 .stand .who::before, .bell { font-size: var(--sq) }
@@ -57,6 +56,7 @@ button:active { transform: scale(.92); transition-duration: .07s }
 .under > p:first-child { font-size: 1.5em; opacity: 1 }
 .under span { animation: come .24s calc(var(--i) * .105s) both }
 .row { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-top: 8px }
+.row :not(.tag) { min-width: auto }
 .owl { width: min(96px, 33vw); height: 96px; margin: 0 0 calc(var(--foot) * -1) -14px }
 .owl ~ .press { animation: come .3s 1.1s both }
 .stopped .owl { filter: brightness(.5) }
@@ -73,7 +73,7 @@ button:active { transform: scale(.92); transition-duration: .07s }
 
 .mirror { grid-template-rows: 0 1fr max(34%, 126px); gap: 0 }
 .mirror .lamp { grid-area: who; place-self: start center; top: -34px; width: 42% }
-.tag { height: min(74px, 14vh); background: linear-gradient(#fdf3dd, #ecdcbf); box-shadow: 0 5px 14px #0008; caret-color: #b24426; text-align: center; font-size: 2.1em; outline: 0; -webkit-user-select: text }
+.tag { height: min(74px, 14vh); background: linear-gradient(#fdf3dd, #ecdcbf); box-shadow: 0 5px 14px #0008; caret-color: #b24426; text-align: center; font-size: min(2.1em, 9vh); outline: 0; -webkit-user-select: text }
 .under > *, .games > *, .press, .owl { flex: none }
 .row .tag { flex: 1 }
 .under > .tag { margin: 0 0 auto }
@@ -158,7 +158,7 @@ button:active { transform: scale(.92); transition-duration: .07s }
 	.who { margin-right: 0 }
 	.yard { grid: 1fr 1fr / repeat(3, 1fr) }
 	.rack { flex-direction: row }
-	.rod { width: auto; height: calc(100% * var(--long)) }
+	.rod { height: calc(100% * var(--long)) }
 	.rod::after { inset: -50vh -5px }
 	.edge { background: none }
 	.choir .rack { display: flex }
@@ -171,7 +171,6 @@ button:active { transform: scale(.92); transition-duration: .07s }
 	.four { grid: 1fr / repeat(4, 1fr) }
 	.who { margin-top: -44px }
 	.mirror .lamp { display: none }
-	.mirror .tag { margin: 0 0 auto }
 }
 @media (prefers-reduced-motion: reduce) {
 	.beam, .under span, .owl ~ .press { animation: none }

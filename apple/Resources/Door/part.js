@@ -22,7 +22,7 @@ export function part({ room: { activeGame: game, players }, derby: race, bells, 
 		const all = players.filter(one => !one.isBot && (!one.isHost || streaks.has(one.id))), points = id => scores.get(id) ?? 0
 		return { is: 'podium', place: all.filter(one => points(one.id) > points(you)).length + 1, of: all.length || 1 }
 	}
-	// The answer comes with the question, and stays in here until everybody can see it.
+	// However early the answer comes, it stays in here until everybody can see it.
 	return question?.options.length ? { is: 'plates', round: quiz.roundIndex, answers: question.options.slice(0, 4), yours: answers.get(you) ?? null, right: phase === 'reveal' ? question.correctIndex : null } : NOTHING
 }
 
