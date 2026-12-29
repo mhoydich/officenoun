@@ -27,7 +27,7 @@ final class Band {
 
     /// The television's. It looks in the first folder first, it's got room for more at once, and it's all `level` times as loud.
     /// Nothing's opened when it's wanted, so `open` everything before that.
-    init(folders: [URL], most: Int, level: Float) { (self.folders, mixer, ahead) = (folders, Mixer(most: most, level: level), true) }
+    init(folders: [URL], most: Int, level: Float) { (self.folders, mixer, ahead) = (folders, Mixer(most: most, level: level, crowded: true), true) }
 
     /// The same way the museum was.
     func start() { if !playing { begin(Self.manners) } }
@@ -39,7 +39,7 @@ final class Band {
         guard manners != .silent else { return }
         let first = !playing
         playing = true
-        if first { began = .now }
+        if began == nil { began = .now }
         if let byHand = Self.byHand { return first ? byHand(self) : () }
         #if os(iOS)
         try? AVAudioSession.sharedInstance().setCategory(manners == .asked ? .playback : .ambient, options: .mixWithOthers)
@@ -138,21 +138,24 @@ final class Band {
         var at: Double?
         /// Whose it is, so theirs can be stopped without stopping anybody else's. 0 is nobody's.
         var whose = 0
-        /// How many of theirs can be going at once. If there's one too many, their oldest lets go.
+        /// How many of theirs can be going at once. If this one's one too many, their oldest lets go when it starts.
         var atOnce = Int.max
         /// It's the beat, so it's never the one that makes room.
         var kept = false
     }
 
-    /// When it started, by the clock on the wall.
-    private(set) var began = ContinuousClock.now
+    /// When it first started, by the clock on the wall. By hand, nothing's been pulled out of it before then.
+    private(set) var began: ContinuousClock.Instant?
+
+    /// It's been started, and nothing outside has stopped it since.
+    var isGoing: Bool { playing && (Self.byHand != nil || engine.isRunning) }
 
     /// What time it is for the band. It counts in the sound card's seconds. By hand, it's how much has been pulled out so far.
     var now: Double { Self.byHand == nil ? Self.card(mach_absolute_time()) : mixer.now }
 
     /// When that is, or was, in the band's own seconds.
     func moment(_ when: ContinuousClock.Instant) -> Double {
-        if Self.byHand != nil { return began.duration(to: when) / .seconds(1) }
+        if Self.byHand != nil, let began { return began.duration(to: when) / .seconds(1) }
         // Two clocks, read one straight after the other. If something got in between them that pair's no good, so it's the closest of three.
         let pairs = (0..<3).map { _ in (before: now, wall: ContinuousClock.now, after: now) }, pair = pairs.min { $0.after - $0.before < $1.after - $1.before }!
         return Self.moment(when, wall: pair.wall, card: (pair.before + pair.after) / 2)
@@ -249,8 +252,16 @@ final class Mixer: Sendable {
     static let rate = 48_000.0
     /// How many things there's room for at once, and how loud it all is together.
     private let most: Int, level: Float
+    /// Eight people at once, so room's made when somebody starts and not when they're asked to, and whoever makes it lets go instead of stopping dead.
+    private let crowded: Bool
+    /// More than this waiting and something's wrong, so that's that.
+    private static let line = 400
 
-    init(most: Int = 40, level: Float = 1) { (self.most, self.level) = (most, level) }
+    init(most: Int = 40, level: Float = 1, crowded: Bool = false) {
+        (self.most, self.level, self.crowded) = (most, level, crowded)
+        // So nobody's looking for somewhere to put them while the sound card's waiting.
+        if crowded { desk.withLockUnchecked { $0.voices.reserveCapacity(Self.line) } }
+    }
 
     struct Sample: Sendable {
         let left: [Float], right: [Float]
@@ -303,7 +314,7 @@ final class Mixer: Sendable {
         var still: Float = 1, fades: Float = 1
         /// The moment it's for, if there is one. It isn't known how many samples away that is until the sound card says what time it is.
         var due: Double?
-        var whose = 0, kept = false
+        var whose = 0, atOnce = Int.max, kept = false
         /// Nobody's heard any of it yet.
         var waiting: Bool { waits > 0 || due != nil }
     }
@@ -334,11 +345,18 @@ final class Mixer: Sendable {
         /// How many times running the card's said something else.
         var doubts = 0
 
-        /// Of the ones like that, which has been going longest, and how many there are.
-        func oldest(where like: (Voice) -> Bool) -> (place: Int, many: Int)? {
-            var found: (place: Int, many: Int)?
-            for i in voices.indices where like(voices[i]) { found = found.map { (voices[i].at > voices[$0.place].at ? i : $0.place, $0.many + 1) } ?? (i, 1) }
-            return found
+        /// Somebody's about to start. If they've got too many going already, their oldest lets go. If there are too many altogether it's the oldest there is, but never the beat.
+        mutating func makeRoom(for new: Int, _ most: Int) {
+            let (whose, atOnce) = (voices[new].whose, voices[new].atOnce)
+            var all = 0, theirs = 0, oldest: Int?, their: Int?
+            for i in voices.indices where voices[i].at > 0 && voices[i].fades == 1 {
+                all += 1
+                if !voices[i].kept, oldest.map({ voices[i].at > voices[$0].at }) ?? true { oldest = i }
+                guard voices[i].whose == whose else { continue }
+                theirs += 1
+                if their.map({ voices[i].at > voices[$0].at }) ?? true { their = i }
+            }
+            if theirs >= atOnce, let their { voices[their].fades = Mixer.letGo } else if all >= most, let oldest { voices[oldest].fades = Mixer.letGo }
         }
 
         /// What the card says wobbles a bit, so it's followed slowly, or two notes would land a hair further apart than they should.
@@ -370,13 +388,14 @@ final class Mixer: Sendable {
         let turn = (max(-1, min(1, side)) + 1) * .pi / 4, waits = max(0, Int(delay * Self.rate))
         // 1.414, so something in the middle is as loud as it was on its own.
         let loud: Float = volume * 1.414
-        let voice = Voice(sample: sample, step: bend * sample.rate / Self.rate, left: loud * cos(turn), right: loud * sin(turn), waits: waits, due: due, whose: whose, kept: kept)
+        let voice = Voice(sample: sample, step: bend * sample.rate / Self.rate, left: loud * cos(turn), right: loud * sin(turn), waits: waits, due: due, whose: whose, atOnce: atOnce, kept: kept)
         desk.withLockUnchecked { desk in
-            if atOnce < .max, let (old, many) = desk.oldest(where: { $0.whose == whose && $0.fades == 1 }), many >= atOnce {
-                if desk.voices[old].waiting { desk.voices.remove(at: old) } else { desk.voices[old].fades = Self.letGo }
+            if crowded {
+                guard desk.voices.count < Self.line else { return }
+            } else if desk.voices.count >= most, let old = desk.voices.indices.max(by: { desk.voices[$0].at < desk.voices[$1].at }) {
+                // Forty at once is plenty. The one that's been going longest makes room.
+                desk.voices.remove(at: old)
             }
-            // Forty at once is plenty. The one that's been going longest makes room, but never the beat.
-            if desk.voices.count >= most, let (old, _) = desk.oldest(where: { !$0.kept }) { desk.voices.remove(at: old) }
             desk.voices.append(voice)
         }
     }
@@ -436,6 +455,7 @@ final class Mixer: Sendable {
                     desk.voices[i].waits = waits
                     if waits < frames { desk.voices[i].due = nil }
                 }
+                if crowded, desk.voices[i].at == 0, desk.voices[i].waits < frames { desk.makeRoom(for: i, most) }
                 Self.add(&desk.voices[i], frames, left, right)
             }
             desk.voices.removeAll { !$0.waiting && (Int($0.at) >= $0.sample.left.count - 1 || $0.still < 0.001) }
