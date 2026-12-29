@@ -13,7 +13,7 @@ final class PhoneHands: XCTestCase {
 
     @MainActor func testWalkStepUpAndComeBack() {
         let app = enter(), back = app.buttons["Go back to the owl"]
-        XCTAssertFalse(back.isHittable)
+        XCTAssertFalse(back.exists)
         app.swipeLeft()
         XCTAssertTrue(back.waitForExistence(timeout: 5), "one swipe, one picture on, and he stays where he was")
         // A door's not something you can step up to, so walk on through it.
@@ -28,7 +28,7 @@ final class PhoneHands: XCTestCase {
         sleep(1)
         if stepBack.exists { stepBack.tap() }
         XCTAssertTrue(app.buttons["The owl"].exists || back.waitForExistence(timeout: 5))
-        if back.isHittable { back.tap() }
+        if back.exists { back.tap() }
         XCTAssertTrue(app.buttons["The owl"].waitForExistence(timeout: 8), "and back with him")
     }
 

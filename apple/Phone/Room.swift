@@ -256,28 +256,30 @@ struct Room: View {
 
     /// Where the owl was standing, once you've gone off on your own.
     private func back(_ plan: Plan) -> some View {
-        let away = museum.toOwl
-        return Button { museum.join() } label: {
-            HStack(spacing: 7) {
-                if away < 0 { Image(systemName: "arrow.left") }
-                Text("the owl")
-                if away > 0 { Image(systemName: "arrow.right") }
+        let away = museum.toOwl, lost = !museum.owlHere && !museum.walking && !museum.asleep
+        return ZStack(alignment: .leading) {
+            if lost {
+                Button { museum.join() } label: {
+                    HStack(spacing: 7) {
+                        if away < 0 { Image(systemName: "arrow.left") }
+                        Text("the owl")
+                        if away > 0 { Image(systemName: "arrow.right") }
+                    }
+                    .font(Look.bold(17, .body))
+                    .foregroundStyle(Look.ink)
+                    .padding(.horizontal, 15)
+                    .frame(minHeight: 44)
+                    .background(Look.cream, in: Capsule())
+                }
+                .buttonStyle(Pressed())
+                .fixedSize()
+                .accessibilityLabel("Go back to the owl")
+                .transition(.opacity)
             }
-            .font(Look.bold(17, .body))
-            .foregroundStyle(Look.ink)
-            .padding(.horizontal, 15)
-            .frame(minHeight: 44)
-            .background(Look.cream, in: Capsule())
         }
-        .buttonStyle(Pressed())
-        .fixedSize()
         .frame(width: plan.size.width - plan.margin * 2, height: 48, alignment: .leading)
         .offset(x: plan.margin, y: plan.size.height - max(plan.bottom, 14) - 54)
-        .opacity(museum.owlHere || museum.walking || museum.asleep ? 0 : 1)
-        .animation(.easeOut(duration: 0.25), value: museum.owlHere || museum.walking)
-        .allowsHitTesting(!museum.owlHere)
-        .accessibilityHidden(museum.owlHere)
-        .accessibilityLabel("Go back to the owl")
+        .animation(.easeOut(duration: 0.25), value: lost)
     }
 
     private func buttons(_ plan: Plan) -> some View {

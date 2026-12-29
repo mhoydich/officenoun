@@ -78,7 +78,9 @@ final class PhoneTests: XCTestCase {
         for pose in [owl.standing, owl.left, owl.right, owl.glasses, owl.lids] { XCTAssertEqual(pose?.width, 384) }
         for day in [1, 60, 127, 128, 400] {
             let visitor = try XCTUnwrap(Cast.visitor(on: day), "day \(day)")
-            XCTAssertTrue(visitor.standing != nil && visitor.left != nil && visitor.right != nil && visitor.glasses != nil, "day \(day)")
+            XCTAssertTrue(visitor.standing != nil && visitor.left != nil && visitor.right != nil, "day \(day)")
+            // The first ten were drawn in one piece, so there's no taking their glasses off.
+            XCTAssertEqual(visitor.glasses != nil, day > 10, "day \(day)")
         }
     }
 
