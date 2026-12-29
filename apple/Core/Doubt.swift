@@ -7,6 +7,7 @@ extension ArcadeWorldSnapshot {
         // Half a dozen horses, all of them ours, and never the same one twice.
         it.derby.runners = Array(derby.runners.filter { RaceHorse.catalog.indices.contains($0.id) && known.insert($0.id).inserted }.prefix(ArcadeEngine.derbyFieldSize))
         it.derby.raceNumber = max(0, derby.raceNumber)
+        it.derby.winnerHorseID = derby.winnerHorseID.flatMap { RaceHorse.catalog.indices.contains($0) ? $0 : nil }
         it.jam.recentNotes = jam.recentNotes.filter { (0..<ArcadeEngine.jamDrumVoiceBase + 5).contains($0.voice) }.suffix(32)
         it.bells.highlightedBell = bells.highlightedBell.flatMap { (0..<ArcadeEngine.bellCount).contains($0) ? $0 : nil }
         it.quiz.roundIndex = max(0, quiz.roundIndex)

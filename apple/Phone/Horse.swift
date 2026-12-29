@@ -40,9 +40,8 @@ enum Horse {
     /// The twelve who live here, and then whoever's been brought to run with them.
     static func coat(_ horse: Int) -> (body: UInt32, dark: UInt32) {
         let guests: [(UInt32, UInt32)] = [(0xf58a2b, 0x5b2f16), (0x4a5f8f, 0x1b2442), (0x8fdc3c, 0x2f6b23), (0xfbf8f0, 0x13204d), (0x8fdc3c, 0x2f6b23), (0x4a5f8f, 0x1b2442), (0x8a4b26, 0x3b2214), (0x5b97ff, 0x17307c)]
-        let guest = horse - RaceHorse.catalog.count
-        if guests.indices.contains(guest) { return guests[guest] }
-        let ours = RaceHorse.horse(horse)
+        let ours = RaceHorse.horse(horse), here = RaceHorse.catalog.count
+        if (here..<here + guests.count).contains(horse) { return guests[horse - here] }
         return (ours.bodyHex, ours.darkHex)
     }
 
@@ -73,7 +72,7 @@ enum Horse {
         let coat = coat(horse), light = mix(coat.body, 0xffffff, 0.72), warm = mix(coat.body, 0xffffff, 0.12)
         let dye: [UInt32: UInt32] = [0xffe939: light, 0xd4a015: warm, 0xd08b11: coat.body, 0xc16710: coat.dark, 0: 0x0b0b10]
         var cells = bare.map { $0.map { dye[$0] ?? $0 } }
-        if let roster = Cast.roster, let worn = roster.glasses.first(where: { $0.label == glasses[horse % glasses.count] + " noggles" }) {
+        if let roster = Cast.roster, let worn = roster.glasses.first(where: { $0.label == glasses[RaceHorse.horse(horse).id % glasses.count] + " noggles" }) {
             for (i, color) in worn.pixels.enumerated() where color != 0 && cells.indices.contains(i) { cells[i] = roster.palette[Int(color)] }
         }
         return looking(cells, eyes)

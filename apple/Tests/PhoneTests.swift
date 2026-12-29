@@ -453,7 +453,7 @@ final class PhoneTests: XCTestCase {
     /// Nor does running a finger up the glass, and the lowest bar's right at the foot of the phone.
     @MainActor func testARunUpTheGlassDoesntSendYouHome() async throws {
         let was = Usher.cable
-        Usher.cable = { _ in Wire() }
+        Usher.cable = { _ in TinCan() }
         defer { Usher.cable = was }
         try await stays(LookUp { })
     }
@@ -506,7 +506,7 @@ final class PhoneTests: XCTestCase {
     }
 
     /// An usher with nothing to remember, and somebody to send him home afterwards.
-    @MainActor private func hired(_ wire: Wire) throws -> (Usher, home: () -> Void) {
+    @MainActor private func hired(_ wire: TinCan) throws -> (Usher, home: () -> Void) {
         let was = Usher.cable, box = "look-up-" + UUID().uuidString, memory = try XCTUnwrap(UserDefaults(suiteName: box))
         Usher.cable = { _ in wire }
         let usher = Usher(memory: memory), going = Task { await usher.open() }
@@ -515,7 +515,7 @@ final class PhoneTests: XCTestCase {
 
     /// It was the one upstairs all along, and they only found out by trying the number.
     @MainActor func testYouCanGoBackForTheOtherTelevision() async throws {
-        let wire = Wire(), (usher, home) = try hired(wire)
+        let wire = TinCan(), (usher, home) = try hired(wire)
         defer { home() }
         let here = DiscoveredHost(id: "a", serviceName: "a", roomCode: "KEY5", hostName: "The living room"), there = DiscoveredHost(id: "b", serviceName: "b", roomCode: "B2WX", hostName: "Upstairs")
         usher.press()
@@ -545,7 +545,7 @@ final class PhoneTests: XCTestCase {
 
     /// The number's wrong, and then it's right, and then the Wi-Fi goes, and then the television does.
     @MainActor func testHeKeepsYourSeat() async throws {
-        let wire = Wire(), (usher, home) = try hired(wire)
+        let wire = TinCan(), (usher, home) = try hired(wire)
         defer { home() }
 
         XCTAssertEqual(usher.page, .ask)
@@ -595,7 +595,7 @@ final class PhoneTests: XCTestCase {
     }
 
     /// In by the square, and you're happy with who you are.
-    @MainActor private func seat(_ usher: Usher, _ wire: Wire, _ engine: ArcadeEngine, _ game: ArcadeGameID) async {
+    @MainActor private func seat(_ usher: Usher, _ wire: TinCan, _ engine: ArcadeEngine, _ game: ArcadeGameID) async {
         usher.invited(Invitation(code: "KEY5", number: "482915"))
         wire.say(engine, game)
         wire.line = .on
@@ -608,7 +608,7 @@ final class PhoneTests: XCTestCase {
 
     /// Somebody's pressed home on the remote. The line's still open, and there's nobody at the other end of it.
     @MainActor func testNobodyIsLeftPressingAButtonThatDoesNothing() async throws {
-        let wire = Wire(), (usher, home) = try hired(wire)
+        let wire = TinCan(), (usher, home) = try hired(wire)
         defer { home() }
         let engine = ArcadeEngine(lessons: try library().lessons, today: 127), horse = engine.derby.runners[0].id
         await seat(usher, wire, engine, .derby)
@@ -638,11 +638,11 @@ final class PhoneTests: XCTestCase {
 
     /// The Wi-Fi went just as you answered. If the television never heard it, you haven't answered.
     @MainActor func testAnAnswerThatNeverGotThereCanBeGivenAgain() async throws {
-        let wire = Wire(), (usher, home) = try hired(wire)
+        let wire = TinCan(), (usher, home) = try hired(wire)
         defer { home() }
         let lessons = try library().lessons
         var engine = ArcadeEngine(lessons: lessons, today: 127)
-        _ = engine.apply(.quizStart, from: wire.me.id, players: [Wire.television, wire.me], lessons: lessons, today: 127)
+        _ = engine.apply(.quizStart, from: wire.me.id, players: [TinCan.television, wire.me], lessons: lessons, today: 127)
         await seat(usher, wire, engine, .quiz)
 
         usher.choose(2)
@@ -662,7 +662,7 @@ final class PhoneTests: XCTestCase {
 
     /// If you go off somewhere while he's looking he stops, and he takes it up again when you're back. He's never lost one he hadn't found.
     @MainActor func testHeDoesntLookBehindYourBack() async throws {
-        let wire = Wire(), (usher, home) = try hired(wire)
+        let wire = TinCan(), (usher, home) = try hired(wire)
         defer { home() }
         func gone() async { usher.hold(gone: true); let going = Task { await usher.open() }; try? await Task.sleep(for: .milliseconds(60)); going.cancel() }
 
@@ -693,7 +693,7 @@ final class PhoneTests: XCTestCase {
 
     /// You're in one room, and somebody shows you the square for another. If the number's no good, it's the other one's number you're asked for.
     @MainActor func testTheSquareIsForTheOtherTelevision() async throws {
-        let wire = Wire(), (usher, home) = try hired(wire)
+        let wire = TinCan(), (usher, home) = try hired(wire)
         defer { home() }
         let engine = ArcadeEngine(lessons: try library().lessons, today: 127), there = Invitation(code: "B2WX", number: "111111")
         usher.press()
@@ -715,7 +715,7 @@ final class PhoneTests: XCTestCase {
 
     /// The television hung up without saying why. He has another go, and if that's no better it might be the number, so you get to look at the keys again.
     @MainActor func testYouCanAlwaysTypeAnotherNumber() async throws {
-        let wire = Wire(), (usher, home) = try hired(wire), wrong = Invitation(code: "KEY5", number: "111111")
+        let wire = TinCan(), (usher, home) = try hired(wire), wrong = Invitation(code: "KEY5", number: "111111")
         defer { home() }
         usher.invited(wrong)
         for _ in 1...2 {
@@ -732,7 +732,7 @@ final class PhoneTests: XCTestCase {
     /// Anybody can say they're a television. If it's talking rubbish, everything still draws and he's still there afterwards.
     @MainActor func testAPhoneOnlyShrugsAtRubbish() async throws {
         (Cast.folder, Cast.roster) = (try phone(), try library().roster)
-        let wire = Wire(), (usher, home) = try hired(wire)
+        let wire = TinCan(), (usher, home) = try hired(wire)
         defer { home() }
         let window = UIWindow(windowScene: try XCTUnwrap(UIApplication.shared.connectedScenes.first as? UIWindowScene)), spot = Spot(size: CGSize(width: 375, height: 667), top: 20, bottom: 0, dots: 2)
         window.rootViewController = UIHostingController(rootView: ZStack { LookUp.Glow(usher: usher); LookUp.Seat(usher: usher, spot: spot, still: false) })
@@ -749,7 +749,7 @@ final class PhoneTests: XCTestCase {
             for phase in [DerbySnapshot.Phase.paddock, .countdown, .racing, .finished] { engine.derby.phase = phase; wire.say(engine, .derby); try await Task.sleep(for: .milliseconds(120)) }
         }
         for voice in [Int.max, .min, 9, 3] {
-            engine.jam.recentNotes = (0..<400).map { _ in JamNoteEvent(id: UUID(), playerID: Wire.television.id, voice: voice, note: .max, timestamp: 0) }
+            engine.jam.recentNotes = (0..<400).map { _ in JamNoteEvent(id: UUID(), playerID: TinCan.television.id, voice: voice, note: .max, timestamp: 0) }
             wire.say(engine, .jam)
             try await Task.sleep(for: .milliseconds(120))
         }
@@ -839,7 +839,7 @@ final class PhoneTests: XCTestCase {
 private final class Seen { var whole: CGFloat = 0 }
 
 /// A television that isn't there. It does as it's told.
-@MainActor private final class Wire: Cable {
+@MainActor private final class TinCan: Cable {
     var line = Line.quiet, rooms: [DiscoveredHost] = [], asked: [Invitation] = []
     private(set) var left = 0
     private(set) var me = PlayerIdentity(id: UUID(), name: "Accounts", nounDay: 2, colorHex: PlayerIdentity.palette[1], device: .phone, isHost: false, isBot: false, isVerified: true, isReady: false)
