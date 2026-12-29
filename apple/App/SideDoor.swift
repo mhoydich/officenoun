@@ -122,7 +122,8 @@ final class SideDoor: ObservableObject {
         }
         listener.newConnectionHandler = { [weak listener] caller in
             let place = "\(home):\(listener?.port?.rawValue ?? 0)"
-            Task { await doorman.meet(caller, at: place) }
+            // However many there are at the door, the games come first.
+            Task(priority: .utility) { await doorman.meet(caller, at: place) }
         }
         listener.start(queue: doorman.step)
     }
@@ -147,13 +148,7 @@ final class SideDoor: ObservableObject {
 
     fileprivate func thing(at path: String) -> DoorTalk.Thing? { DoorTalk.thing(at: path, last: last, here: here) }
     fileprivate func welcome(_ caller: NWConnection) { room.welcome(caller) }
-
-    fileprivate func people() -> Data? {
-        struct Somebody: Encodable { let day: Int, name: String }
-        var dice = SystemRandomNumberGenerator()
-        let some = DoorTalk.people(upTo: last, days: Set(room.players.map(\.nounDay)), names: Set(room.players.map(\.name)), using: &dice)
-        return try? JSONEncoder().encode(some.map { Somebody(day: $0.day, name: $0.name) })
-    }
+    fileprivate func crowd() -> (last: Int, players: [PlayerIdentity]) { (last, room.players) }
 
     /// The ones the television draws for itself as well.
     fileprivate func picture(of thing: DoorTalk.Thing) -> CGImage? {
@@ -251,7 +246,7 @@ private actor Doorman {
         case .room: nil
         case .file(let name): file("Door/" + name)
         case .lettering(let name): file("Phone/" + name)
-        case .people: await inside?.people().map { DoorTalk.Answer(kind: "application/json", body: $0, keeps: false) }
+        case .people: await people()
         case .face(let day): drawn[thing] ?? keep(somebody(day), as: thing)
         case .up(let day): drawn[thing] ?? keep(somebody(day, up: true), as: thing)
         case .plaster, .owl, .horse: if let known = drawn[thing] { known } else { await borrow(thing) }
@@ -263,6 +258,16 @@ private actor Doorman {
         let kind = ["html": "text/html; charset=utf-8", "css": "text/css; charset=utf-8", "js": "text/javascript; charset=utf-8", "png": "image/png", "ttf": "font/ttf"][file.pathExtension]
         guard let kind, let body = try? Data(contentsOf: file) else { return nil }
         return DoorTalk.Answer(kind: kind, body: body, keeps: !kind.hasPrefix("text/"))
+    }
+
+    /// People they might be, who aren't anybody that's here.
+    private func people() async -> DoorTalk.Answer? {
+        struct Somebody: Encodable { let day: Int, name: String }
+        guard let (last, players) = await inside?.crowd() else { return nil }
+        var dice = SystemRandomNumberGenerator()
+        let some = DoorTalk.people(upTo: last, days: Set(players.map(\.nounDay)), names: Set(players.map(\.name)), using: &dice)
+        guard let body = try? JSONEncoder().encode(some.map { Somebody(day: $0.day, name: $0.name) }) else { return nil }
+        return DoorTalk.Answer(kind: "application/json", body: body, keeps: false)
     }
 
     /// The television's busy with the same pencils. So it's one at a time, and then a rest that's longer than the drawing took.
