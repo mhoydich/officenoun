@@ -36,6 +36,8 @@ struct Figure: View {
     let hops: Bool
     /// And he doesn't always get there.
     var tries = 0
+    /// Not on a page nobody's looking at.
+    var blinks = true
     @State private var blinking = false
     @State private var hopped: Date?
 
@@ -58,8 +60,8 @@ struct Figure: View {
         .animation(.lamp(lit), value: lit)
         .onChange(of: lit) { if lit, hops, !still { hopped = .now } }
         .onChange(of: tries) { if hops, !still { hopped = .now } }
-        .task {
-            while !Task.isCancelled {
+        .task(id: blinks) {
+            while blinks, !Task.isCancelled {
                 try? await Task.sleep(for: .seconds(.random(in: 2.2...5.6)))
                 for _ in 0..<(Int.random(in: 0..<4) == 0 ? 2 : 1) {
                     blinking = true

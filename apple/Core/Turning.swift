@@ -62,6 +62,8 @@ struct Turning: Sendable {
     var isFlat: Bool { sheets.isEmpty && queue.isEmpty }
     /// Somebody's turning it. A corner caught in a draught doesn't count.
     var isTurning: Bool { !queue.isEmpty || sheets.contains { $0.stirred == nil } }
+    /// Every page there's something to see of before it's all come down: what's underneath, then the ones still to go, and last the ones that are already on their way.
+    var seen: [Int] { ([lying] + queue.map(\.page) + [top] + sheets.map(\.page)).filter { $0 <= count } }
     /// How much there is to hear. It's the quickest of them, and the more there are the less air there is between them, or a riffle would only be a hiss.
     var bustle: Double {
         let each = sheets.map { min(26, abs($0.spin)) * sin(min(.pi, max(0, $0.turn)) * 0.9 + 0.15) }
@@ -111,7 +113,8 @@ struct Turning: Sendable {
         guard let i = sheets.firstIndex(where: { $0.page == held.page }) else { return }
         if tapped { return turnOver(i, leftward: !held.bend) }
         let sheet = sheets[i], quick = abs(speed.x) > 280
-        let past = held.bend ? held.finger.x - held.from.x < (size.x - held.from.x) / 2 : sheet.hand.x < sheet.grab.x / 2
+        // It's where the finger got to that counts. The paper might still be a frame behind.
+        let past = held.bend ? held.finger.x - held.from.x < (size.x - held.from.x) / 2 : Self.place(held, sheet.grab, size, last: false).x < sheet.grab.x / 2
         sheets[i].over = sheet.page < count && (quick ? speed.x < 0 : past)
         let far = sheet.grab.x * max(0.35, sin(sheet.turn)), most = 21.0
         sheets[i].spin = min(most, max(-most, -speed.x * (held.bend ? 2 : 1) / far))

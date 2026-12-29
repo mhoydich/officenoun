@@ -383,6 +383,19 @@ final class PhoneTests: XCTestCase {
         }
     }
 
+    @MainActor private func until(_ done: () -> Bool) async throws { for _ in 0..<400 where !done() { try await Task.sleep(for: .milliseconds(50)) } }
+
+    /// The magazine on a table of its own, and whoever's turning the pages, once they've got something printed.
+    @MainActor private func open(_ issue: Issue, _ size: CGSize, onDone: @escaping () -> Void = {}) async throws -> (window: UIWindow, turner: PageTurner) {
+        let window = UIWindow(windowScene: try XCTUnwrap(UIApplication.shared.connectedScenes.first as? UIWindowScene))
+        window.frame = CGRect(origin: .zero, size: size)
+        window.rootViewController = UIHostingController(rootView: Magazine(issue: issue, breeze: Breeze(), onDone: onDone))
+        window.isHidden = false
+        func find(_ from: UIViewController?) -> PageTurner? { from as? PageTurner ?? from?.children.lazy.compactMap(find).first }
+        try await until { find(window.rootViewController)?.press?.has(issue.page + 1, sharp: true) == true }
+        return (window, try XCTUnwrap(find(window.rootViewController)))
+    }
+
     /// A page printed by hand, so we know what's on it: a check, and a red patch where somebody's going to take hold.
     private func printed(_ table: Tabletop, _ ink: SIMD3<UInt8>, red: CGPoint, on device: MTLDevice) throws -> (art: MTLTexture, dots: [UInt8]) {
         let wide = Int(table.page.width), high = Int(table.page.height)
@@ -453,17 +466,10 @@ final class PhoneTests: XCTestCase {
         Band.byHand = { heard = $0 }
         defer { Band.byHand = nil }
         let issue = Issue(folder: try phone(), roster: try library().roster, page: 3)
-        let window = UIWindow(windowScene: try XCTUnwrap(UIApplication.shared.connectedScenes.first as? UIWindowScene))
-        window.frame = CGRect(x: 0, y: 0, width: 852, height: 393)
-        window.rootViewController = UIHostingController(rootView: Magazine(issue: issue, breeze: Breeze()) { home = true })
-        window.isHidden = false
+        let (window, turner) = try await open(issue, CGSize(width: 852, height: 393)) { home = true }
         defer { window.isHidden = true }
-        func until(_ done: () -> Bool) async throws { for _ in 0..<400 where !done() { try await Task.sleep(for: .milliseconds(50)) } }
-        func find(_ from: UIViewController?) -> PageTurner? { from as? PageTurner ?? from?.children.lazy.compactMap(find).first }
 
         // The phone's on its side when it sets off, and somebody stands it up on the way. It's a different piece of paper, but it isn't a blank one.
-        try await until { find(window.rootViewController)?.press?.has(4, sharp: true) == true }
-        let turner = try XCTUnwrap(find(window.rootViewController))
         window.frame = CGRect(x: 0, y: 0, width: 393, height: 852)
         window.layoutIfNeeded()
         // And they ask for another page before it's got there.
@@ -500,6 +506,42 @@ final class PhoneTests: XCTestCase {
         issue.putBack = true
         try await until { home }
         XCTAssertTrue(home, "and it’s back on the rack")
+    }
+
+    /// Somebody can be quicker than the printer, and they still don't get shown a page with nothing on it.
+    @MainActor func testNobodyGetsABlankPage() async throws {
+        let built = await PaperPainter.kit.value
+        guard built != nil else { return XCTAssertNil(MTLCreateSystemDefaultDevice(), "the paper didn’t compile") }
+        Band.byHand = { _ in }
+        defer { Band.byHand = nil }
+        let issue = Issue(folder: try phone(), roster: try library().roster, page: 5)
+        let (window, turner) = try await open(issue, CGSize(width: 393, height: 852)), press = try XCTUnwrap(turner.press)
+        defer { window.isHidden = true }
+        let edge = CGPoint(x: 377, y: 500)
+        func touch(_ times: Int) {
+            for _ in 0..<times {
+                turner.hold(from: edge, to: edge)
+                turner.letGo(edge, speed: .zero, moved: false)
+                XCTAssertEqual(turner.turning.seen.filter { press.picture($0) == nil }, [], "there’s nothing on these")
+            }
+        }
+
+        // Three quick touches the moment it's down. There are only two pages printed by then.
+        try await until { turner.mine(edge) }
+        touch(3)
+        try await until { issue.page == 8 }
+        XCTAssertEqual(issue.page, 8)
+
+        // A page can say something's changed as often as it likes. If nothing has, the rest of them get done all the same.
+        func again(_ same: inout Fortnight) {}
+        try await until { again(&issue.fortnight); return (1...Issue.count).allSatisfy { press.has($0, sharp: false) } }
+        XCTAssertEqual((1...Issue.count).filter { !press.has($0, sharp: false) }, [], "these never got printed")
+
+        // The ones a long way off only have small pictures. It doesn't land on one of those.
+        XCTAssertFalse(press.has(12, sharp: true))
+        touch(4)
+        try await until { issue.page == 12 }
+        XCTAssertTrue(issue.page == 12 && press.has(12, sharp: true), "it came down on a small one")
     }
 
     // MARK: The air field

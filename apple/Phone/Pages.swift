@@ -90,9 +90,9 @@ final class RealPages: UIView {
         for one in [before, page].compactMap(\.self) { dress(one) }
     }
 
-    /// Takes away the ones that aren't next to this one.
-    func clear(around page: Int) {
-        for (far, one) in hosts where abs(far - page) > 1 {
+    /// Takes away the ones that aren't next to any of these.
+    func clear(around pages: Int...) {
+        for (far, one) in hosts where !pages.contains(where: { abs(far - $0) <= 1 }) {
             one.willMove(toParent: nil)
             one.view.removeFromSuperview()
             one.removeFromParent()

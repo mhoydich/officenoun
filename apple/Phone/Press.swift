@@ -2,7 +2,7 @@ import Metal
 import UIKit
 
 /// Where the pages get printed: a picture of each one, for when it's on its way over and can't be the real thing.
-/// The one you're looking at is printed the moment you take hold of it, so it looks the way it did. The ones either side are done beforehand.
+/// The one you're looking at is printed the moment you take hold of it, so it looks the way it did. The rest are done beforehand, the nearest first.
 @MainActor
 final class Press {
     private struct Print { let art: MTLTexture, sharp: Bool }

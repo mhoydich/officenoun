@@ -6,7 +6,7 @@ import UIKit
 final class PageTurner: UIViewController {
     private let issue: Issue, breeze: Breeze
     private var table = Tabletop(size: .zero, top: 0, bottom: 0)
-    private var turning: Turning
+    private(set) var turning: Turning
     private let real: RealPages, cloth = Cloth()
     private var glass: PaperView?
     private(set) var press: Press?
@@ -38,13 +38,13 @@ final class PageTurner: UIViewController {
     /// When the last page landed, when somebody last put a finger down, and when it'll be all right to do something slow.
     private var landed = 0.0, touched = -9.0, quiet = 0.0
     private var stirred = false
-    /// Pages that have changed since their picture was taken.
-    private var stale: Set<Int> = []
+    /// Pages that have changed since their picture was taken, and what had been done to them all the last time anybody said.
+    private var stale: Set<Int> = [], done: Doings
     /// What was on the blank page when this finger came down. If there's more on it now, it's a pencil.
     private var drawn: Sketch?
 
     init(issue: Issue, breeze: Breeze) {
-        (self.issue, self.breeze) = (issue, breeze)
+        (self.issue, self.breeze, done) = (issue, breeze, Doings(issue))
         turning = Turning(size: SIMD2(1, 1), page: issue.page, count: Issue.count)
         real = RealPages(issue: issue)
         super.init(nibName: nil, bundle: nil)
@@ -127,6 +127,9 @@ final class PageTurner: UIViewController {
     /// Everything's flat, and this is the page you're looking at now.
     private func rest(on page: Int) {
         bring(page)
+        // If it came down with only a small picture on it, this is the time for a proper one. Nothing's moving.
+        if flies, press?.has(page, sharp: true) != true { print(page) }
+        press?.tidy(around: page)
         (landed, wait, owed) = (now, 2, true)
         guard page != issue.page else { return }
         issue.page = page
@@ -147,26 +150,40 @@ final class PageTurner: UIViewController {
         stale.remove(page)
     }
 
-    /// There's nothing else going on, so get the next ones ready. One thing at a time, and nobody notices.
-    private func prepare() {
-        guard let press, now > quiet, case .off = hand, !issue.held, real[issue.page]?.scroller?.isMoving != true else { return }
+    /// Nobody gets shown a page with nothing on it. If they're quicker than the printer, it's done now.
+    private func have(_ page: Int, sharp: Bool, fresh: Bool = false) {
+        guard let press, (1...Issue.count).contains(page), !press.has(page, sharp: sharp) || (fresh && stale.contains(page)) else { return }
+        real.slip(page, self)
+        print(page)
+    }
+
+    /// Which of these to see to next. One that's been fetched already gets finished, or it'd have been fetched for nothing.
+    private func next(_ pages: [Int]) -> Int? { pages.first { real[$0] != nil } ?? pages.first }
+
+    /// The nearest page there's something to do about. The ones either side have to be here themselves, and all of them need a picture.
+    private var due: Int? {
         let top = issue.page
-        quiet = now + 0.05
-        for page in (1...Issue.count).sorted(by: { abs($0 - top) < abs($1 - top) }) where page != top {
-            let near = abs(page - top) == 1, sharp = abs(page - top) <= Press.near
-            if press.has(page, sharp: sharp), !stale.contains(page), !near || real[page] != nil { continue }
-            guard real[page] != nil else { return real.slip(page, self) }
-            print(page, sharp: sharp)
-            return real.clear(around: top)
+        func far(_ page: Int) -> Int { abs(page - top) * 2 - (page > top ? 1 : 0) }
+        return next((1...Issue.count).sorted { far($0) < far($1) }.filter { page in
+            if abs(page - top) == 1, real[page] == nil { return true }
+            return page != top && flies && (stale.contains(page) || press?.has(page, sharp: abs(page - top) <= Press.near) != true)
+        })
+    }
+
+    /// One thing at a time, and nobody notices: the page itself, and next time a picture of it. Then there's a frame for everybody else.
+    private func prepare(_ page: Int) {
+        let began = CACurrentMediaTime()
+        if real[page] != nil { print(page, sharp: abs(page - turning.top) <= Press.near) } else {
+            real.clear(around: issue.page, turning.top)
+            real.slip(page, self)
         }
-        press.tidy(around: top)
-        quiet = now + 0.5
+        quiet = now + CACurrentMediaTime() - began + 0.008
     }
 
     /// Anything on a page can change while you're looking at it, and somebody on one can ask for another.
     private func listen() {
         withObservationTracking {
-            _ = (issue.wanted, issue.putBack, issue.reader, issue.choosing, issue.fortnight, issue.tuesday, issue.squad, issue.doors, issue.sketch)
+            _ = (issue.wanted, issue.putBack, Doings(issue))
         } onChange: { [weak self] in
             Task { @MainActor in
                 self?.heard()
@@ -176,8 +193,12 @@ final class PageTurner: UIViewController {
     }
 
     private func heard() {
-        stale.formUnion(real.pages)
-        quiet = max(quiet, now + 0.4)
+        let doings = Doings(issue)
+        if doings != done {
+            done = doings
+            stale.formUnion(real.pages)
+            quiet = max(quiet, now + 0.4)
+        }
         if issue.putBack { return putBack() }
         guard isHere, let page = issue.wanted else { return }
         issue.wanted = nil
@@ -195,6 +216,7 @@ final class PageTurner: UIViewController {
         let way = spot.x > table.page.width - 44 ? 1 : spot.x < 44 ? -1 : 0
         guard way != 0, isHere else { return }
         guard flies else { return fade(to: issue.page + way) }
+        have(turning.top + way, sharp: turning.isFlat)
         turning.tap(at: SIMD2(spot.x, spot.y), leftward: way > 0)
         if !turning.isFlat { shut(); lift(way > 0) }
     }
@@ -207,10 +229,7 @@ final class PageTurner: UIViewController {
         guard flies else { return fade(to: page) }
         shut()
         // The one it's going to is the only one anybody gets a proper look at.
-        if press?.has(page, sharp: true) != true || stale.contains(page) {
-            real.slip(page, self)
-            print(page)
-        }
+        have(page, sharp: true, fresh: true)
         turning.riffle(to: page)
         lift(page > issue.page)
         last = 0
@@ -277,7 +296,7 @@ final class PageTurner: UIViewController {
         case .coming(let since): come(min(1, max(0, now - since) / Self.long))
         case .here where !turning.isFlat: fly(time)
         case .here where hole < 1: open(time)
-        case .here: pace = now - touched < 1 ? 120 : 30; idle()
+        case .here: pace = idle()
         case .going(let since): leave(min(1, (now - since) / Self.away), time)
         case .gone: return
         }
@@ -338,6 +357,8 @@ final class PageTurner: UIViewController {
     private func fly(_ time: Double) {
         for one in turning.step(time) { land(one) }
         issue.band.rustle(turning.bustle)
+        // Somebody's off through them all before they've all been printed. The next one's done on the way.
+        if let page = next(turning.seen.filter { press?.picture($0) == nil }) { prepare(page) }
         if turning.isFlat { rest(on: turning.top) }
         paint()
     }
@@ -351,16 +372,20 @@ final class PageTurner: UIViewController {
         paint()
     }
 
-    private func idle() {
-        let tilt = breeze.tilt - painted
+    /// There's nothing going on, so get the other pages ready. It says how often it'd like to be asked.
+    private func idle() -> Float {
+        let tilt = breeze.tilt - painted, page = due
         if owed || (tilt * tilt).sum() > 0.00002 { paint() }
-        // Left alone, the cover catches a draught, just the once.
-        if !stirred, issue.page == 1, flies, now - landed > 0.9 {
+        if now > quiet, now - landed > 0.15, case .off = hand, !issue.held, real[issue.page]?.scroller?.isMoving != true {
+            if let page { prepare(page) } else { real.clear(around: issue.page); quiet = now + 0.5 }
+        }
+        // Left alone, the cover catches a draught, just the once. By then they've all been printed, wherever somebody goes next.
+        if page == nil, !stirred, issue.page == 1, flies, now - landed > 0.9 {
             stirred = true
             shut()
-            return turning.stir()
+            turning.stir()
         }
-        if now - landed > 0.15 { prepare() }
+        return page != nil || now - touched < 1 ? 120 : 30
     }
 
     private func leave(_ part: Double, _ time: Double) {
@@ -418,6 +443,7 @@ extension PageTurner: Grip.Hands {
 
     func touch(_ spot: CGPoint) {
         drawn = issue.sketch
+        // It might be about to draw something. If it turns out to be the paper's, that's over when it lets go.
         quiet = max(quiet, now + 0.5)
         (stirred, touched) = (true, now)
         look(120)
@@ -435,6 +461,7 @@ extension PageTurner: Grip.Hands {
 
     private func take(_ spot: CGPoint, leftward: Bool, lift: Double = 0) {
         let spot = onPaper(spot)
+        have(turning.top + (leftward ? 1 : -1), sharp: turning.isFlat)
         guard turning.take(at: SIMD2(spot.x, spot.y), leftward: leftward, lift: lift) else { return hand = .off }
         hand = .pulling
         shut()
@@ -453,7 +480,7 @@ extension PageTurner: Grip.Hands {
 
     func letGo(_ spot: CGPoint, speed: CGVector, moved: Bool) {
         let was = hand
-        hand = .off
+        (hand, quiet) = (.off, now)
         switch was {
         case .off: break
         case .waiting(let from): if !moved { tapped(onPaper(from)) }
@@ -461,6 +488,15 @@ extension PageTurner: Grip.Hands {
         case .edge(let since) where !moved: turning.letGo(speed: .zero, tapped: CACurrentMediaTime() - since < 0.5)
         case .edge, .pulling: turning.letGo(speed: SIMD2(speed.dx, speed.dy))
         }
+    }
+}
+
+/// Everything anybody's done to the pages. A page can say something's changed when nothing has, and that isn't worth printing them again for.
+private struct Doings: Equatable {
+    let reader: Reader, choosing: Choosing, fortnight: Fortnight, tuesday: Tuesday, squad: Squad, doors: Doors, sketch: Sketch
+    @MainActor init(_ issue: Issue) {
+        (reader, choosing, fortnight, tuesday) = (issue.reader, issue.choosing, issue.fortnight, issue.tuesday)
+        (squad, doors, sketch) = (issue.squad, issue.doors, issue.sketch)
     }
 }
 

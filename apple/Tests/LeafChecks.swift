@@ -151,6 +151,17 @@ enum LeafChecks {
         try check(try turn(5, from: 12, to: 300, speed: 0) == 4, "and late's late")
         try check(try turn(16, from: 370, to: -200, speed: -3000) == 16, "there's nothing under the back cover")
         try check(try turn(1, from: 12, to: 300, speed: 3000) == 1, "or before the front one")
+        // The phone's busy, and hasn't drawn anything since the finger got past the middle. It still got there.
+        for (to, page) in [(190.0, 5), (180, 6)] {
+            var one = paper(5)
+            _ = one.take(at: Spot(370, 500), leftward: true)
+            one.pull(to: Spot(220, 500))
+            _ = one.step(1 / 60.0)
+            one.pull(to: Spot(to, 500))
+            one.letGo(speed: .zero)
+            _ = try fall(&one)
+            try check(one.lying == page, "let go of at \(to), it's on \(one.lying)")
+        }
     }
 
     /// From any page to any other in under a second and a half, one after another, and slower for the last.
@@ -160,6 +171,11 @@ enum LeafChecks {
                 var one = paper(from)
                 one.riffle(to: to)
                 try check(one.top == to, "it knows where it's going")
+                // Somebody has to print them, so it says which ones they'll be before it goes.
+                let said = Set(one.seen)
+                var shown: Set<Int> = [], ahead = one
+                while !ahead.isFlat { _ = ahead.step(1 / 60.0); shown.formUnion([ahead.lying] + ahead.sheets.map(\.page)) }
+                try check(shown.isSubset(of: said), "\(shown.subtracting(said)) turned up on the way from \(from) to \(to)")
                 let came = try fall(&one), pages = came.landed.map(\.what.page), many = abs(to - from)
                 try check(one.lying == to && came.time < 1.5, "\(from) to \(to) took \(came.time)")
                 try check(pages == (to > from ? Array(from..<to) : Array((to..<from).reversed())), "every page between \(from) and \(to), in order")

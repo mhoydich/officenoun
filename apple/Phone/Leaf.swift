@@ -187,13 +187,14 @@ struct Somebody: View {
     let poses: Cast.Poses?
     let side: CGFloat
     @State private var hops = 0
+    @Environment(\.onTop) private var onTop
     @Environment(\.accessibilityReduceMotion) private var still
     @Environment(\.displayScale) private var dots
 
     var body: some View {
         // Every square is a whole number of dots, or some of them come out fatter than others.
         let side = (side * dots / 32).rounded(.down) * 32 / dots
-        Figure(poses: poses, side: side, walking: false, lit: true, asleep: false, still: still, hops: true, tries: hops)
+        Figure(poses: poses, side: side, walking: false, lit: true, asleep: false, still: still, hops: true, tries: hops, blinks: onTop)
             .contentShape(Rectangle())
             .onTapGesture { hops += 1 }
             .accessibilityHidden(true)
