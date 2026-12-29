@@ -6,11 +6,17 @@ struct Room: View {
     let museum: Museum
     let senses: Senses
     var day = 1
+    /// You're standing in it. From the desk it's a picture on a screen, and behind your card on the way in you can't see it yet. Either way there's nothing in it to press, or to be read out.
+    var here = true
     var onSound: () -> Void = {}
     var onTelevision: () -> Void = {}
     var onHours: () -> Void = {}
     var onMap: () -> Void = {}
     var onYou: () -> Void = {}
+    /// Pulling down takes you a step back from the picture, and that's where the desk is. How far you've pulled, and then how far you meant to.
+    var onPull: (CGFloat) -> Void = { _ in }
+    var onLetGo: (CGFloat) -> Void = { _ in }
+    var onDesk: () -> Void = {}
     @State private var camera = Camera()
     @State private var drag: CGFloat = 0
     @State private var hand = Hand()
@@ -46,6 +52,7 @@ struct Room: View {
                     speech(plan)
                     back(plan)
                     buttons(plan)
+                    desk(plan)
                 }
                 .opacity(1 - min(1, camera.closer * 2.4))
                 .allowsHitTesting(!close)
@@ -55,7 +62,8 @@ struct Room: View {
             .frame(width: plan.size.width, height: plan.size.height, alignment: .topLeading)
             .clipped()
             .contentShape(Rectangle())
-            .gesture(DragGesture(minimumDistance: 7).updating($touching) { _, on, _ in on = true }.onChanged { pull($0, plan) }.onEnded { release($0, plan) })
+            // Measured on the glass, because the room itself gets smaller when you step back from it.
+            .gesture(DragGesture(minimumDistance: 7, coordinateSpace: .global).updating($touching) { _, on, _ in on = true }.onChanged { pull($0, plan) }.onEnded { release($0, plan) })
             .simultaneousGesture(MagnifyGesture().onChanged { pinch($0, plan) }.onEnded { unpinch($0, plan) })
             .onTapGesture { tap($0, plan) }
             .overlay(alignment: .topLeading) { spoken(plan) }
@@ -72,11 +80,12 @@ struct Room: View {
 
     private func pull(_ move: DragGesture.Value, _ plan: Plan) {
         senses.breeze.finger = (move.location, move.velocity)
-        guard hand.pinch == nil, !hand.spent, !museum.asleep else { return }
+        // With no signal there's nowhere to walk to, but there's always somebody's desk.
+        guard hand.pinch == nil, !hand.spent, !museum.asleep || museum.dark else { return }
         if hand.way == nil {
             (hand.from, hand.lift) = (camera, lift)
             let up = move.translation.height < 0, card = close ? hung(plan)?.isLong(whole) == true : false
-            hand.way = camera.zoom > 1.01 ? .look : abs(move.translation.width) >= abs(move.translation.height) ? .walk : card && up == (lift < 0.5) ? .read : .step
+            hand.way = museum.asleep ? .step : camera.zoom > 1.01 ? .look : abs(move.translation.width) >= abs(move.translation.height) ? .walk : card && up == (lift < 0.5) ? .read : .step
         }
         var live = Transaction()
         live.tracksVelocity = true
@@ -85,7 +94,11 @@ struct Room: View {
             case .walk: drag = move.translation.width / (close ? 1.25 : 1)
             case .look: camera.pan = CGSize(width: hand.from.pan.width + move.translation.width, height: hand.from.pan.height + move.translation.height)
             case .read: lift = min(1, max(0, hand.lift - move.translation.height / max(1, hung(plan)?.travel(whole) ?? 1)))
+            case .step where hand.from.closer < 0.5 && (move.translation.height > 0 || museum.asleep):
+                camera.closer = 0
+                onPull(max(0, move.translation.height))
             case .step where museum.picture != nil:
+                onPull(0)
                 let by = move.translation.height / 420
                 camera.closer = hand.from.closer > 0.5 ? 1 - give(by) : -give(by)
             default: break
@@ -94,13 +107,17 @@ struct Room: View {
     }
 
     /// Easy one way, stiff the other.
-    private func give(_ by: Double) -> Double { by > 0 ? (hand.from.closer > 0.5 ? by : by * 0.12) : (hand.from.closer > 0.5 ? by * 0.12 : max(-1.08, by)) }
+    private func give(_ by: Double) -> Double { hand.from.closer > 0.5 ? (by > 0 ? by : by * 0.12) : max(-1.08, by) }
 
     private func release(_ move: DragGesture.Value, _ plan: Plan) {
         if hand.way == nil { pull(move, plan) } // over before the phone had time to say it had begun
         let way = hand.way, thrown = move.predictedEndTranslation
         (hand.way, hand.spent) = (nil, false)
         senses.breeze.finger = nil
+        if way == .step, hand.from.closer < 0.5 {
+            onLetGo(max(0, thrown.height))
+            if move.translation.height > 0 || museum.asleep { return }
+        }
         switch way {
         case .walk: walk(thrown.width < -plan.size.width * 0.3 ? 1 : thrown.width > plan.size.width * 0.3 ? -1 : 0)
         case .read: read(abs(thrown.height) > 60 ? thrown.height < 0 : hand.lift > 0.5, was: hand.lift > 0.5)
@@ -125,6 +142,7 @@ struct Room: View {
         hand.way = nil
         withAnimation(Self.step) {
             drag = 0
+            if way == .step { onLetGo(0) }
             if way == .read { lift = hand.lift }
             if camera.zoom <= 1.01 { camera = Camera(closer: camera.closer > 0.5 ? 1 : 0) }
         }
@@ -281,7 +299,7 @@ struct Room: View {
 
     /// What you can't see isn't there at all. Something that's only invisible, iOS still reads out, whatever it's been told.
     private func card(_ plan: Plan) -> some View {
-        let shown = close && camera.zoom < 1.03 && !museum.walking
+        let shown = here && close && camera.zoom < 1.03 && !museum.walking
         return ZStack(alignment: .topLeading) {
             if shown, let picture = museum.picture, let hung = hung(plan) {
                 Card(picture: picture, note: museum.notes(picture), hung: hung, lift: lift, whole: $whole, onLift: { read(lift < 0.5, was: lift > 0.5) }, onBack: stepBack)
@@ -301,7 +319,7 @@ struct Room: View {
         let away = museum.toOwl, lost = !museum.owlHere && !museum.walking && !museum.asleep && !close
         return ZStack(alignment: .leading) {
             if lost {
-                Button { museum.join() } label: {
+                InReach(here, "Go back to the owl") { museum.join() } label: {
                     HStack(spacing: 6) {
                         if away < 0 { Image(systemName: "arrow.left") }
                         if let owl = Cast.owl?.standing {
@@ -318,7 +336,6 @@ struct Room: View {
                 }
                 .buttonStyle(Pressed())
                 .fixedSize()
-                .accessibilityLabel("Go back to the owl")
                 .transition(.opacity)
             }
         }
@@ -334,13 +351,10 @@ struct Room: View {
             if !close, !museum.asleep || shut {
                 HStack(spacing: 2) {
                     if !shut {
-                        Button(action: onSound) { Sign("sound") { Image(systemName: senses.sounding ? "speaker.wave.2.fill" : "speaker.slash.fill").contentTransition(.symbolEffect(.replace)) } }
-                            .accessibilityLabel(senses.sounding ? "Sound off" : "Sound on")
-                        Button(action: onTelevision) { Sign("tv") { Image(systemName: "tv") } }
-                            .accessibilityLabel("Watch it on television")
+                        InReach(here, senses.sounding ? "Sound off" : "Sound on", act: onSound) { Sign("sound") { Image(systemName: senses.sounding ? "speaker.wave.2.fill" : "speaker.slash.fill").contentTransition(.symbolEffect(.replace)) } }
+                        InReach(here, "Watch it on television", act: onTelevision) { Sign("tv") { Image(systemName: "tv") } }
                     }
-                    Button(action: onHours) { Sign("games", winks: museum.winks, still: museum.still) { Image(systemName: "moon.fill") } }
-                        .accessibilityLabel("After hours. Games for a real room")
+                    InReach(here, "After hours. Games for a real room", act: onHours) { Sign("games", winks: museum.winks, still: museum.still) { Image(systemName: "moon.fill") } }
                 }
                 .transition(.opacity)
             }
@@ -352,18 +366,34 @@ struct Room: View {
         .animation(.easeOut(duration: 0.6), value: shut)
     }
 
+    /// For anybody who doesn't know about pulling down, or can't.
+    private func desk(_ plan: Plan) -> some View {
+        ZStack {
+            if !close, !museum.asleep || museum.dark {
+                InReach(here, "The front desk", hint: "Everything the office is doing right now. Pulling down takes you there too", act: onDesk) { Sign("desk") { Image(systemName: "lamp.desk.fill") } }
+                    .transition(.opacity)
+            }
+        }
+        .buttonStyle(Pressed())
+        .foregroundStyle(Look.cream.opacity(0.78))
+        .position(x: plan.size.width - plan.margin - 14, y: max(plan.top, Look.ceiling) + 24)
+        .animation(.easeOut(duration: 0.6).delay(0.5), value: museum.asleep)
+    }
+
     // MARK: For VoiceOver, which has no use for a picture of a room
 
     private func spoken(_ plan: Plan) -> some View {
         ZStack(alignment: .topLeading) {
-            if !close, !museum.asleep {
+            if !here {
+                EmptyView()
+            } else if !close, !museum.asleep {
                 if let picture = museum.picture {
                     let box = plan.box(museum.art.shape(picture))
                     place(box, picture.by.isEmpty ? picture.name : "\(picture.name), by \(picture.by)", "Steps up to it") { stepUp() }
                         .accessibilityAdjustableAction { walk($0 == .increment ? 1 : -1) }
                         .accessibilitySortPriority(3)
                 } else {
-                    place(CGRect(x: plan.sill, y: plan.lintel, width: plan.size.width - plan.sill * 2, height: plan.floor - plan.lintel), "The door to room \(museum.gallery?.room(at: museum.stop).number ?? 1)", "Goes in") { walk(1) }
+                    place(CGRect(x: plan.sill, y: plan.lintel, width: plan.size.width - plan.sill * 2, height: plan.floor - plan.lintel), "The door to room \(museum.gallery?.room(at: museum.stop).number ?? 1)" + (museum.sign(at: museum.stop).map { ". " + $0.spoken } ?? ""), "Goes in") { walk(1) }
                         .accessibilityAdjustableAction { walk($0 == .increment ? 1 : -1) }
                         .accessibilitySortPriority(3)
                 }
@@ -387,6 +417,28 @@ struct Room: View {
             .accessibilityAddTraits(.isButton)
             .accessibilityAction { act() }
             .offset(x: at.minX, y: at.minY)
+    }
+}
+
+/// Something to press, as long as you're here to press it. From further off it's only part of the picture.
+/// Hiding it isn't enough. iOS lists a button however well it's hidden, so there isn't one.
+private struct InReach<Label: View>: View {
+    let here: Bool
+    let name: String
+    let hint: String
+    let act: () -> Void
+    let label: Label
+
+    init(_ here: Bool, _ name: String, hint: String = "", act: @escaping () -> Void, @ViewBuilder label: () -> Label) {
+        (self.here, self.name, self.hint, self.act, self.label) = (here, name, hint, act, label())
+    }
+
+    var body: some View {
+        if here {
+            Button(action: act) { label }.accessibilityLabel(name).accessibilityHint(hint).transition(.identity)
+        } else {
+            label.accessibilityHidden(true).transition(.identity)
+        }
     }
 }
 
