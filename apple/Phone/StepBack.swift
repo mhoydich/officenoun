@@ -26,22 +26,20 @@ struct StepBack<Place: View, Desk: View>: View {
         GeometryReader { space in
             let whole = CGSize(width: space.size.width, height: space.size.height + space.safeAreaInsets.top + space.safeAreaInsets.bottom)
             let counter = Counter(size: whole, top: space.safeAreaInsets.top, bottom: space.safeAreaInsets.bottom, type: type, special: special)
-            let slot = counter.slot, least = slot.width / max(1, whole.width), scale = 1 + (least - 1) * part, x = slot.minX * part, y = slot.minY * part
+            let slot = counter.slot, least = slot.width / max(1, whole.width), scale = 1 + (least - 1) * part
             ZStack(alignment: .topLeading) {
                 Color.black
                 if laid || back {
                     // It's one place, seen from further off. At nought the screen's as big as the phone.
                     desk(counter)
                         .frame(width: whole.width, height: whole.height, alignment: .topLeading)
-                        .scaleEffect(scale / least, anchor: .topLeading)
-                        .offset(x: x - slot.minX * scale / least, y: y - slot.minY * scale / least)
+                        .modifier(Distance(slot: slot, least: least, desk: true, part: part).ignoredByLayout())
                         .allowsHitTesting(back && !pulling)
                 }
                 place({ pull($0, whole) }, { letGo($0) })
                     .frame(width: whole.width, height: whole.height)
                     .clipShape(RoundedRectangle(cornerRadius: part == 0 ? 0 : ((space.safeAreaInsets.bottom > 0 ? 38 : 0) * (1 - part) + Counter.corner * part) / scale, style: .continuous))
-                    .scaleEffect(scale, anchor: .topLeading)
-                    .offset(x: x, y: y)
+                    .modifier(Distance(slot: slot, least: least, desk: false, part: part).ignoredByLayout())
                     .allowsHitTesting(!back)
                 if back, part > 0.5 {
                     Button { go(false) } label: { Color.clear.contentShape(Rectangle()) }
@@ -107,6 +105,24 @@ struct StepBack<Place: View, Desk: View>: View {
             return
         }
         withAnimation(.spring(response: 0.5, dampingFraction: 0.88)) { part = to ? 1 : 0 } completion: { if !back, !pulling { laid = false } }
+    }
+}
+
+/// How far off you're standing, for the room and for the desk it's on. Nought's in the room, and one's at the desk.
+/// It's only the drawing that gets smaller. If the room knew, it'd measure itself against the edges of the phone again on every step, and everything in it would jump.
+private struct Distance: GeometryEffect {
+    let slot: CGRect
+    let least: CGFloat
+    let desk: Bool
+    var part: Double
+    nonisolated var animatableData: Double {
+        get { part }
+        set { part = newValue }
+    }
+    nonisolated func effectValue(size: CGSize) -> ProjectionTransform {
+        let room = 1 + (least - 1) * CGFloat(part), x = slot.minX * CGFloat(part), y = slot.minY * CGFloat(part), whole = room / least
+        let step = desk ? CGAffineTransform(a: whole, b: 0, c: 0, d: whole, tx: x - slot.minX * whole, ty: y - slot.minY * whole) : CGAffineTransform(a: room, b: 0, c: 0, d: room, tx: x, ty: y)
+        return ProjectionTransform(step)
     }
 }
 

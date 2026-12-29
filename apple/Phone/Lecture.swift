@@ -6,7 +6,7 @@ struct Lecture: View {
     let library: StationLibrary
     let onClose: () -> Void
 
-    private let fixedDate: Date?
+    private let clock: () -> Date
     @State private var browsingIndex: Int?
     @State private var slideForward = true
     @State private var showingSyllabus = false
@@ -17,11 +17,11 @@ struct Lecture: View {
     @Environment(\.accessibilityReduceMotion) private var still
     @Environment(\.dynamicTypeSize) private var typeSize
 
-    /// Opens the hall in sync with everyone else on the shared thirty-two-second clock.
-    init(library: StationLibrary, onClose: @escaping () -> Void) {
+    /// Opens the hall in sync with everyone else on the shared thirty-two-second clock. The door on the desk goes by the same one, so it's the lesson you saw through it.
+    init(library: StationLibrary, clock: @escaping () -> Date = Date.init, onClose: @escaping () -> Void) {
         self.library = library
         self.onClose = onClose
-        self.fixedDate = nil
+        self.clock = clock
         _browsingIndex = State(initialValue: nil)
     }
 
@@ -29,7 +29,7 @@ struct Lecture: View {
     init(library: StationLibrary, at date: Date?, browsing: Int? = nil, onClose: @escaping () -> Void) {
         self.library = library
         self.onClose = onClose
-        self.fixedDate = date
+        self.clock = { date ?? Date() }
         _browsingIndex = State(initialValue: browsing)
     }
 
@@ -41,9 +41,8 @@ struct Lecture: View {
     private static let slideTick = [Touch.Bump(strength: 0.3, sharpness: 0.72)]
 
     var body: some View {
-        TimelineView(.periodic(from: .now, by: 1)) { context in
-            let now = fixedDate ?? context.date
-            let clock = LessonClock(date: now, count: count)
+        TimelineView(.periodic(from: .now, by: 1)) { _ in
+            let clock = LessonClock(date: clock(), count: count)
             let activeIndex = browsingIndex.map { ($0 % count + count) % count } ?? clock.index
             let lesson = lessons[activeIndex]
 

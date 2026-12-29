@@ -170,7 +170,7 @@ struct Front: View {
 
     var body: some View {
         ZStack {
-            Color.black.ignoresSafeArea()
+            Color.clear
             if let next {
                 room(next).transition(.room(house.doors, still: still)).zIndex(1)
             } else if let game {
@@ -183,6 +183,8 @@ struct Front: View {
                 inside.transition(.desk(house.doors, still: still))
             }
         }
+        // Behind all of them, and not one of them: whatever's leaving goes to the back of the pile, and it would leave from behind this.
+        .background { Color.black.ignoresSafeArea() }
         .animation(.easeInOut(duration: 0.35), value: watching)
         .animation(.easeInOut(duration: 0.5), value: game)
         .animation(.easeInOut(duration: 0.5), value: shopping)
@@ -302,7 +304,7 @@ struct Front: View {
         }
         switch door {
         case .colleagues: Colleagues(roster: house.library.roster, today: house.day, onClose: out)
-        case .lecture: Lecture(library: house.library, onClose: out)
+        case .lecture: Lecture(library: house.library, clock: { [museum = house.museum] in museum.time }, onClose: out)
         case .films: Screening(folder: URL.cachesDirectory.appendingPathComponent("Films", isDirectory: true), sounding: house.sounding, onSound: house.flipSound, onClose: out)
         case .track: Trackside(roster: house.library.roster, today: house.day, lobby: house.lobby, clock: { [museum = house.museum] in museum.time }, onClose: out)
         }

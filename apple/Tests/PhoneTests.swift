@@ -597,15 +597,16 @@ final class PhoneTests: XCTestCase {
     }
 
     /// In by the square, and you're happy with who you are.
+    /// The television goes on talking all the while, the way they do. If it only said something once, and this Mac stopped to think for a few seconds, the phone would be right to say it's gone.
     @MainActor private func seat(_ usher: Usher, _ wire: TinCan, _ engine: ArcadeEngine, _ game: ArcadeGameID) async {
         usher.invited(Invitation(code: "KEY5", number: "482915"))
         wire.say(engine, game)
         wire.line = .on
-        let inside = await within(3) { usher.page == .you }
-        XCTAssertTrue(inside)
+        let inside = await within(3) { wire.say(engine, game); return usher.page == .you }
+        XCTAssertTrue(inside, "asked who you are: \(usher.page)")
         usher.press()
-        let seated = await within(5) { usher.page == .seat }
-        XCTAssertTrue(seated)
+        let seated = await within(5) { wire.say(engine, game); return usher.page == .seat }
+        XCTAssertTrue(seated, "sat down: \(usher.page)")
     }
 
     /// Somebody's pressed home on the remote. The line's still open, and there's nobody at the other end of it.
@@ -653,11 +654,11 @@ final class PhoneTests: XCTestCase {
         XCTAssertEqual(usher.chosen?.plate, 2, "you only get one")
         wire.line = .off(.lost)
         let trying = await within(3) { wire.asked.count == 2 }
-        XCTAssertTrue(trying)
+        XCTAssertTrue(trying, "has another go: \(wire.asked.count), \(usher.page)")
         wire.say(engine, .quiz)
         wire.line = .on
-        let back = await within(3) { usher.page == .seat && usher.chosen == nil }
-        XCTAssertTrue(back)
+        let back = await within(3) { wire.say(engine, .quiz); return usher.page == .seat && usher.chosen == nil }
+        XCTAssertTrue(back, "back where you were: \(usher.page), \(String(describing: usher.chosen))")
         usher.choose(1)
         XCTAssertEqual(usher.chosen?.plate, 1)
     }

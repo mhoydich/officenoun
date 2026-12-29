@@ -114,7 +114,7 @@ extension AnyTransition {
     @MainActor static func room(_ doors: Doorways, still: Bool) -> AnyTransition {
         guard !still else { return .opacity }
         let walk = AnyTransition.modifier(active: Through(doors: doors, part: 0), identity: Through(doors: doors, part: 1))
-        return .asymmetric(insertion: walk.combined(with: .opacity.animation(.easeOut(duration: 0.18))), removal: walk.combined(with: .opacity.animation(.easeIn(duration: 0.16).delay(0.24))))
+        return .asymmetric(insertion: walk.combined(with: .opacity.animation(.easeOut(duration: 0.12))), removal: walk.combined(with: .opacity.animation(.easeIn(duration: 0.12).delay(0.3))))
     }
     /// For the desk, while you're on your way in or out of one.
     @MainActor static func desk(_ doors: Doorways, still: Bool) -> AnyTransition {

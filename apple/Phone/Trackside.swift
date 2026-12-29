@@ -251,7 +251,8 @@ private struct Course: View {
         // A lot happens in seventy seconds, and not much does the rest of the time.
         let busy = into > Track.off - 1 && into < Track.off + 90
         TimelineView(.animation(minimumInterval: still ? 2.5 : busy ? 1 / 60 : 1 / 12)) { _ in
-            Canvas { context, size in draw(&context, size) }
+            // All of it, whatever shows. On your way in through the door, only the part you could see from the desk would be drawn, and it would stay like that until you'd stopped.
+            Canvas { context, size in draw(&context, size) }.compositingGroup()
         }
     }
 

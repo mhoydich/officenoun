@@ -195,6 +195,41 @@ final class FrontTests: XCTestCase {
     }
 
     /// You go in through the door you touched, wherever it is on the desk, and there's never a gap round the edge of anything.
+    /// You step back and the room gets smaller, and that's only the drawing of it. When the room was told, it measured itself against the edges of the phone on every step, and the lamp jumped.
+    @MainActor func testTheRoomDoesntKnowYouveSteppedBack() async throws {
+        let way = Way(), page = UIHostingController(rootView: Stood(way: way))
+        let window = UIWindow(windowScene: try XCTUnwrap(UIApplication.shared.connectedScenes.first as? UIWindowScene))
+        page.additionalSafeAreaInsets = UIEdgeInsets(top: 59, left: 0, bottom: 34, right: 0)
+        window.rootViewController = page
+        window.isHidden = false
+        defer { window.isHidden = true }
+        try await Task.sleep(for: .milliseconds(400))
+        let room = try XCTUnwrap(way.sizes.last)
+        (way.sizes, way.steps) = ([], 0)
+        for back in [true, false] {
+            way.back = back
+            try await Task.sleep(for: .milliseconds(1100))
+        }
+        XCTAssertGreaterThanOrEqual(way.steps, 2, "there and back again")
+        XCTAssertEqual(way.sizes.filter { $0 != room }, [], "it was \(room)")
+    }
+    @MainActor @Observable final class Way {
+        var back = false
+        @ObservationIgnored var sizes: [[CGFloat]] = []
+        @ObservationIgnored var steps = 0
+    }
+    struct Stood: View {
+        @Bindable var way: Way
+        var body: some View {
+            StepBack(back: $way.back, still: false, type: 1, special: false, onStep: { way.steps += 1 }) { _, _ in
+                GeometryReader { space in
+                    let now = [space.size.width, space.size.height, space.safeAreaInsets.top, space.safeAreaInsets.bottom]
+                    Color.orange.onChange(of: now, initial: true) { way.sizes.append(now) }
+                }
+            } desk: { _ in Color.blue }
+        }
+    }
+
     func testYouWalkInThroughTheDoorYouTouched() {
         for phone in Self.phones {
             let glass = CGRect(origin: .zero, size: phone), top = Self.top(phone), room = CGRect(x: 0, y: top, width: phone.width, height: phone.height - top - Self.bottom(phone))
