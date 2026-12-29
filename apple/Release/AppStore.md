@@ -77,6 +77,9 @@ If the app ever needs an entitlement, archive with `CODE_SIGN_STYLE=Manual CODE_
 - **Support**: `https://officenoun.xyz/support/`
 - **Marketing**: `https://officenoun.xyz/`
 - **Privacy policy**: `https://officenoun.xyz/privacy/`
+- **Copyright**: the year and the account holder's name. Apple adds the ©.
+- **Content rights**: yes, it shows other people's work and we have the right to. That's only true once the artists have said so.
+- **Apple's contact for the review**: a name, an email address and a phone number with its country code. Type them into App Store Connect and nowhere in here. This repository is public.
 
 **Promotional text** (170)
 > It's dark, and an owl finds the switch. Walk round a small museum with him, all day and all night. After hours, stand the phone on a shelf and try to creep up on him.

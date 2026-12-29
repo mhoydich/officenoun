@@ -114,7 +114,17 @@ cp Release/ExportOptions-AppStore.plist "$work/ExportOptions.plist"
 plutil -insert teamID -string "$APPLE_TEAM_ID" "$work/ExportOptions.plist"
 if [[ -n "$coin" ]]; then plutil -insert testFlightInternalTestingOnly -bool YES "$work/ExportOptions.plist"; fi
 
+# These logs are public, so nobody's name, address or token goes into them.
+private() {
+    LC_ALL=C sed -l -E \
+        -e 's/eyJ[A-Za-z0-9_.-]+/(token)/g' \
+        -e 's/[^[:space:]"<>]+@[^[:space:]"<>]+/(email)/g' \
+        -e 's/(Distribution|Development|Developer|Installer|Application): [^("]+\(/\1: (name) (/g' \
+        -e 's/("[A-Za-z]*[Nn]ame"[[:space:]]*:[[:space:]]*)"[^"]*"/\1"(name)"/g'
+}
+
 echo "Signing and uploading $version ($build)..."
+status=0
 xcodebuild -exportArchive \
     -archivePath "$archive" \
     -exportPath "$work/export" \
@@ -122,5 +132,13 @@ xcodebuild -exportArchive \
     -allowProvisioningUpdates \
     -authenticationKeyPath "$key" \
     -authenticationKeyID "$ASC_KEY_ID" \
-    -authenticationKeyIssuerID "$ASC_ISSUER_ID"
+    -authenticationKeyIssuerID "$ASC_ISSUER_ID" 2>&1 | private || status=$?
+if [[ "$status" -ne 0 ]]; then
+    # That can be one vague line. Apple's own reason is in the log Xcode leaves behind.
+    echo "From Xcode's own log:" >&2
+    { find "${TMPDIR:-/tmp}" -maxdepth 2 -path '*.xcdistributionlogs/*' -name '*.log' -exec \
+        grep -hiE 'error domain|error:|denied|forbidden|permission|agreement|missingApp|ITMS-' {} + \
+        | private | cut -c1-400 | awk '!seen[$0]++' | tail -n 40; } >&2 || true
+    exit "$status"
+fi
 echo "Sent $version ($build) to App Store Connect."
