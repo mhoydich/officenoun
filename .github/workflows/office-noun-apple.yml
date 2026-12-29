@@ -24,7 +24,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: office-noun-apple-test-${{ github.ref }}-${{ github.event_name }}
+  group: office-noun-apple-test-${{ github.ref }}-${{ github.event_name }}-${{ inputs.device }}
   cancel-in-progress: true
 
 jobs:
