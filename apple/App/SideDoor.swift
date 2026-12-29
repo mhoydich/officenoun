@@ -95,7 +95,6 @@ final class SideDoor: ObservableObject {
         let tcp = NWProtocolTCP.Options()
         (tcp.noDelay, tcp.enableKeepalive, tcp.keepaliveIdle, tcp.keepaliveInterval, tcp.keepaliveCount) = (true, true, 15, 5, 3)
         let parameters = NWParameters(tls: nil, tcp: tcp)
-        parameters.acceptLocalOnly = true
         parameters.allowLocalEndpointReuse = true
         parameters.requiredLocalEndpoint = .hostPort(host: NWEndpoint.Host(home), port: port)
         guard let listener = try? NWListener(using: parameters) else { return }
@@ -197,7 +196,7 @@ private actor Doorman {
     }
 
     func meet(_ caller: NWConnection, at place: String) async {
-        guard working else { return caller.forceCancel() }
+        guard working, Neighbours.have(caller.caller) else { return caller.forceCancel() }
         guests.removeAll { switch $0.state { case .cancelled, .failed: true; default: false } }
         callers.append(caller)
         defer { callers.removeAll { $0 === caller } }
