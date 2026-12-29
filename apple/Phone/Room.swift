@@ -41,6 +41,7 @@ struct Room: View {
             let plan = Plan(size: whole, top: space.safeAreaInsets.top, bottom: space.safeAreaInsets.bottom, type: min(2.2, type))
             ZStack(alignment: .topLeading) {
                 Corridor(you: museum.you - drag / max(1, plan.size.width), owl: museum.owl, camera: camera, led: hand.way == .walk, day: day, museum: museum, senses: senses, plan: plan)
+                    .accessibilityHidden(true) // `spoken` has all of it, once
                 Group {
                     speech(plan)
                     back(plan)
@@ -95,6 +96,7 @@ struct Room: View {
     private func give(_ by: Double) -> Double { by > 0 ? (hand.from.closer > 0.5 ? by : by * 0.12) : (hand.from.closer > 0.5 ? by * 0.12 : max(-1.08, by)) }
 
     private func release(_ move: DragGesture.Value, _ plan: Plan) {
+        if hand.way == nil { pull(move, plan) } // over before the phone had time to say it had begun
         let way = hand.way, thrown = move.predictedEndTranslation
         (hand.way, hand.spent) = (nil, false)
         senses.breeze.finger = nil
@@ -149,6 +151,7 @@ struct Room: View {
     }
 
     private func unpinch(_ move: MagnifyGesture.Value, _ plan: Plan) {
+        if hand.pinch == nil { pinch(move, plan) }
         guard let start = hand.pinch, let shape = shape() else { return }
         (hand.pinch, hand.spent) = (nil, touching)
         if start.closer < 0.5, move.magnification < 0.84 {
@@ -354,6 +357,8 @@ struct Room: View {
                 }
                 if museum.owlHere { place(plan.owl, "The owl", "Gives you his map", onMap) }
                 place(plan.visitor, "You", "Shows your visitor’s pass", onYou)
+            } else if close, camera.zoom > 1.03, let picture = museum.picture {
+                place(CGRect(origin: .zero, size: plan.size), "\(picture.name), very close", "Brings the card back") { withAnimation(Self.step) { camera = Camera(closer: 1) } }
             } else if museum.dark, museum.asleep {
                 place(plan.owl, "The owl", "Gives you his map", onMap)
                 place(plan.visitor, "You", "Shows your visitor’s pass", onYou)
