@@ -82,10 +82,10 @@ If the app ever needs an entitlement, archive with `CODE_SIGN_STYLE=Manual CODE_
 - **Apple's contact for the review**: a name, an email address and a phone number with its country code. Type them into App Store Connect and nowhere in here. This repository is public.
 
 **Promotional text** (170)
-> It's dark, and an owl finds the switch. Walk round a small museum with him, all day and all night. After hours, stand the phone on a shelf and try to creep up on him.
+> It's dark, and an owl finds the switch. Walk round a small museum with him, all day and all night. After hours there are three games for whoever's in the room.
 
 **Keywords** (100)
-> museum,art,gallery,owl,pixel art,nouns,night,party game,family,couch,widget,el segundo
+> museum,art,gallery,owl,pixel art,nouns,night,party game,charades,air hockey,widget,el segundo
 
 **Description**
 > It's dark. An owl finds the switch, and you're standing in front of a picture.
@@ -102,7 +102,7 @@ If the app ever needs an entitlement, archive with `CODE_SIGN_STYLE=Manual CODE_
 > Turn the phone on its side and it's a channel, with the same pictures on it all day and all night.
 >
 > AFTER HOURS
-> Tap the moon for games to play with people who are in the room with you. One phone is enough.
+> Tap the moon. There are three games for people in the same room, and one phone is enough. Stand it on a shelf and try to creep up on the owl. Lay it flat between two of you and play air hockey in the dark, with one lamp for a puck. Or hold it to your forehead and guess who you are while everybody else acts.
 >
 > THE WAY OUT
 > There's a gift shop with one thing in it, and it isn't for sale. Flick it when you can't decide.
@@ -141,7 +141,7 @@ Screenshots have to suit a four-year-old whatever the rating is, so nothing with
 > 2. Tap the owl for his map: the rooms, the pictures, 36 free postcards, help and privacy. At the foot of it is a gift shop with a drawing of a brass coin, for heads or tails. Nothing is sold there and nothing is bet on it.
 > 3. Tap the visitor, bottom right, for today's pass. There's a new visitor at midnight in Los Angeles.
 > 4. Turn the phone on its side, or tap the TV button, for the channel (https://walls-tv.officenoun.pages.dev/walls.m3u8). Go to the Home Screen and it carries on in a small window.
-> 5. Tap the moon for games played by people in the same room. They use one phone, and nothing is sent anywhere.
+> 5. Tap the moon for three games. They're played by people in the same room on one phone, and nothing is sent anywhere. The third is held to the forehead: tip it down for a right answer and up for a miss, or tap the bottom and top halves of the screen.
 > 6. The widget shows today's visitor.
 >
 > Background audio is used for Picture in Picture and AirPlay. Start the channel and go to the Home Screen to see it.

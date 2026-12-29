@@ -68,6 +68,20 @@ final class PhoneHands: XCTestCase {
         XCTAssertTrue(app.buttons["The owl"].waitForExistence(timeout: 15), "and he's back at work")
     }
 
+    /// Nobody gets stuck in a game.
+    @MainActor func testYouCanLeaveEveryGame() {
+        let app = enter()
+        for name in ["wake the owl", "air field", "new here"] {
+            app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'After hours'")).firstMatch.tap()
+            let poster = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", name)).firstMatch, out = app.buttons["Back to the museum"]
+            XCTAssertTrue(poster.waitForExistence(timeout: 8), "\(name); \(only(app))")
+            poster.tap()
+            XCTAssertTrue(out.waitForExistence(timeout: 12), "a way out of \(name); \(only(app))")
+            out.tap()
+            XCTAssertTrue(app.buttons["The owl"].waitForExistence(timeout: 15), "and back from \(name); \(only(app))")
+        }
+    }
+
     @MainActor func testTheWayOutIsThroughTheGiftShop() {
         let app = enter()
         app.buttons["The owl"].tap()

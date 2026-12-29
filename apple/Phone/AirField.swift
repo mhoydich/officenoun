@@ -47,7 +47,7 @@ struct AirField: View {
             Image(systemName: "xmark").font(.system(size: 13, weight: .semibold)).foregroundStyle(Look.cream.opacity(0.55)).frame(width: 44, height: 44).contentShape(.rect)
         }
         .buttonStyle(Pressed())
-        .accessibilityLabel("Leave the game")
+        .accessibilityLabel("Back to the museum")
     }
 }
 
