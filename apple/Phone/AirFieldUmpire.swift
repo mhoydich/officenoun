@@ -53,6 +53,8 @@ extension AirField {
         @ObservationIgnored private var owed = 0.0
         @ObservationIgnored private var fingers = Rink.Both(near: false, far: false)
         @ObservationIgnored private var quiet = 0.0
+        /// When the phone was last asked for the sound.
+        @ObservationIgnored private var asked = 0.0
         @ObservationIgnored private var foot = 0
         /// Sounds and notes that haven't been got out yet.
         @ObservationIgnored private var packed: [String] = []
@@ -77,7 +79,8 @@ extension AirField {
         func lay(_ ground: Ground) {
             guard ground != self.ground, ground.size.width > 0 else { return }
             self.ground = ground
-            tonight()
+            // Somebody's won and they're holding it up to show you. Leave it be.
+            if rink.phase == .dark { tonight() }
         }
 
         func open() {
@@ -98,10 +101,10 @@ extension AirField {
             band.stop()
         }
 
-        /// New rings and new people at midnight, but not in the middle of a match.
+        /// New rings and new people at midnight, but not in the middle of a match. The same if somebody turns the phone on its side.
         private func tonight() {
             let today = Self.tonight(), busy = if case .over = rink.phase { false } else { rink.phase != .dark }
-            guard ground.size.width > 0, rink.end != ground.end || (today != day && !busy) else { return }
+            guard ground.size.width > 0, !busy, rink.end != ground.end || today != day else { return }
             if today != day {
                 // Yesterday's, or whoever was last in with glasses you could tell from today's in the dark.
                 let near = Keeper.visitor(on: today, roster), lately = (1...9).lazy.map { [roster] in Keeper.visitor(on: today - $0, roster) }
@@ -112,6 +115,7 @@ extension AirField {
             rink = Rink(night: Rink.Night(day: today, end: ground.end), end: ground.end)
             rung = rink.night.rings.map { _ in Knock() }
             notes = rink.night.rings.map(\.key) + [0, 4, 7, 12, 14, 16, 19, 21].map { rink.night.home + 24 + $0 }
+            wipe()
             sayScore()
         }
 
@@ -141,9 +145,14 @@ extension AirField {
             rink.lift(side)
         }
 
-        private func begin(_ side: Rink.Side, at spot: Rink.Spot) {
+        /// Nobody's got any points and nobody's won.
+        private func wipe() {
             lenses = Rink.Both(near: [], far: [])
             won = nil
+        }
+
+        private func begin(_ side: Rink.Side, at spot: Rink.Spot) {
+            wipe()
             wave(spot, 0.45, color(side))
             knock(rink.night.home + 12, 0.4, spot)
             touch.feel(Touch.step)
@@ -159,6 +168,11 @@ extension AirField {
             let gone = min(0.1, max(0, time - now))
             now = time
             guard gone > 0 else { return }
+            // The phone stops the sound for a call, or when the headphones come out. Asking for it back can take a moment, so not every frame.
+            if now > asked + 1 {
+                asked = now
+                band.carryOn()
+            }
             unpack()
             owed += gone / Rink.beat
             let beats = Int(owed + 0.2)
@@ -256,8 +270,6 @@ extension AirField {
 
         private func hear(_ news: Rink.News) {
             let home = rink.night.home, warm = SIMD3<Float>(1, 0.72, 0.36)
-            // The phone stops the sound for a call, or when the headphones come out. The next hit brings it back.
-            band.carryOn()
             switch news {
             case .lamp(let at):
                 lamp = (true, now)
@@ -324,8 +336,7 @@ extension AirField {
         /// They've left it on the table and gone home.
         private func goneHome() {
             lamp = (false, now)
-            lenses = Rink.Both(near: [], far: [])
-            won = nil
+            wipe()
             band.play("off", 0.5)
             sayScore()
         }

@@ -22,7 +22,7 @@ struct AirField: View {
                     .accessibilityLabel("Air field")
                     .accessibilityValue(umpire.said)
                     .accessibilityHint("Keep a finger on your half and hit the puck. You can hear where it is.")
-                    .accessibilityDirectTouch(true, options: .silentOnTouch)
+                    .accessibilityDirectTouch(true, options: [.silentOnTouch, .requiresActivation])
                 if umpire.alone {
                     leave.position(ground.out).transition(.opacity)
                 }

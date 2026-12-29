@@ -91,7 +91,7 @@ struct Rink: Equatable, Sendable {
     /// How long this match has been waiting to start. Nothing, once it has.
     private var early: Int? = 0
     /// Whose way it rolls if it stops dead on the line.
-    private var last = Side.near
+    private(set) var last = Side.near
     /// When it last touched a hand, or something else, and what. A push is one bump and not fifty.
     private var felt = Both(near: -999, far: -999), knocked = -999, knockedOn: Int?
     /// How much further it can be squeezed along before the next beat. Without this it's under one side of a hand and then out at the other.
@@ -115,7 +115,7 @@ struct Rink: Equatable, Sendable {
 
     // MARK: Fingers
 
-    /// A finger comes down. The first one starts a match, and whoever's isn't there yet has the owl.
+    /// A finger comes down. The first one starts a match. If there's never a second, it's against the owl.
     mutating func land(_ side: Side, at spot: Spot) {
         switch phase {
         case .dark: begin(side)
@@ -128,13 +128,9 @@ struct Rink: Equatable, Sendable {
             hands[side] = nil
         }
         // Put it back down on your own ring and you've got hold of it again. Anywhere else, you get a new one.
-        let spot = reach(side, spot)
-        var hand = hands[side] ?? Hand(at: spot)
-        if (hand.at - spot).length > Size.hand { hand = Hand(at: spot) }
-        hand.want = spot
-        hand.down = true
-        hand.gone = 0
-        hands[side] = hand
+        let at = reach(side, spot)
+        if hands[side].map({ ($0.at - at).length > Size.hand }) ?? true { hands[side] = Hand(at: at) }
+        move(side, to: at)
     }
 
     /// If it's moving, it's there, whatever we'd heard.
@@ -158,24 +154,6 @@ struct Rink: Equatable, Sendable {
             hands[side]?.gone = 3 * 480
         }
     }
-
-    /// Your ring stays on your own half, and on the field.
-    func reach(_ side: Side, _ spot: Spot) -> Spot {
-        guard spot.x.isFinite, spot.y.isFinite else { return hands[side]?.at ?? home(side) }
-        let wide = Size.half - Size.hand, deep = end - Size.hand, turn = Size.bend - Size.hand
-        var x = min(wide, max(-wide, spot.x)), y = min(deep, max(Size.hand, spot.y * side.way))
-        let over = Spot(abs(x) - (wide - turn), y - (deep - turn))
-        if over.x > 0, over.y > 0, over.length > turn {
-            let corner = over * (turn / over.length)
-            x = (x < 0 ? -1 : 1) * (wide - turn + corner.x)
-            y = deep - turn + corner.y
-        }
-        // A thousandth of a unit is plenty, and it keeps the sums exact.
-        return Spot((x * 1024).rounded() / 1024, (y * side.way * 1024).rounded() / 1024)
-    }
-
-    func home(_ side: Side) -> Spot { Spot(0, side.way * (end - 104)) }
-    func serve(_ side: Side) -> Spot { Spot(0, side.way * 62) }
 
     /// Somebody who's playing, and hasn't been seen for a few seconds.
     func missing(_ side: Side, for seconds: Int = 3) -> Bool {
@@ -334,8 +312,7 @@ struct Rink: Equatable, Sendable {
         }
     }
 
-    /// It runs on for a good while. When it's nearly stopped it rolls off the middle line and away from the walls,
-    /// to somewhere a hand can get at it, because the field isn't quite flat.
+    /// It runs on for a good while. When it's nearly stopped it goes wherever the field's leaning.
     private mutating func glide() {
         let speed = puck.speed.length
         if speed < 160 { puck.speed += lean() * ((1 - speed / 160) * Self.beat * pace) }
@@ -343,22 +320,6 @@ struct Rink: Equatable, Sendable {
         guard now > 0 else { return }
         let slower = max(0, now - (0.36 * now + 18) * Self.beat * pace)
         puck.speed = puck.speed * (slower / now)
-    }
-
-    private func lean() -> Spot {
-        let x = abs(puck.at.x), y = abs(puck.at.y), rest = end * 0.42
-        // It's downhill into the goals, so nothing hangs about on the edge of one.
-        if x < Size.goal - Size.puck, y > end - 44 { return Spot(0, puck.at.y > 0 ? 300 : -300) }
-        // Dead on the line, it goes to whoever's turn it was.
-        let way = puck.at.y > 0 ? 1.0 : puck.at.y < 0 ? -1 : last.way
-        func slope(_ over: Double) -> Double { min(1, max(0, over / 30)) * 45 }
-        var lean = Spot((puck.at.x < 0 ? 1 : -1) * slope(x - 120), way * (slope(rest - 40 - y) - slope(y - rest - 40)))
-        // It's a little higher round the rings, so it doesn't lean on one all night.
-        for ring in night.rings {
-            let away = puck.at - ring.at, far = away.length, gap = far - ring.size - Size.puck
-            if gap < 20 { lean += away * (45 * (1 - max(0, gap) / 20) / far) }
-        }
-        return lean
     }
 
     /// Everything moves a very little, and then nothing's allowed to be on top of anything else.
@@ -408,35 +369,7 @@ struct Rink: Equatable, Sendable {
     }
     private func clear(_ spot: Spot) -> Bool { under(.near, spot) <= Self.hair && under(.far, spot) <= Self.hair }
 
-    // MARK: Walls, posts and glass
-
-    private struct Edge {
-        /// How far over it the puck is, and which way is back.
-        var over: Double, out: Spot
-        /// Which ring, if it's a ring.
-        var ring: Int?
-    }
-
-    /// The closest edge of anything that doesn't move.
-    private func edge(_ spot: Spot) -> Edge {
-        let x = abs(spot.x), y = abs(spot.y), sx = spot.x < 0 ? -1.0 : 1, sy = spot.y < 0 ? -1.0 : 1
-        let inside = Size.bend - Size.puck, corner = Spot(x - (Size.half - Size.bend), y - (end - Size.bend))
-        var best: Edge
-        if corner.x > 0, corner.y > 0 {
-            let far = corner.length
-            best = Edge(over: far - inside, out: Spot(-sx * corner.x / far, -sy * corner.y / far))
-        } else {
-            best = Edge(over: x - (Size.half - Size.puck), out: Spot(-sx, 0))
-            if x >= Size.goal, y - end + Size.puck > best.over { best = Edge(over: y - end + Size.puck, out: Spot(0, -sy)) }
-            let post = Spot(x - Size.goal - Size.post, y - end), far = max(post.length, 1e-9), over = Size.post + Size.puck - far
-            if over > best.over { best = Edge(over: over, out: Spot(sx * post.x / far, sy * post.y / far)) }
-        }
-        for i in 0..<night.rings.count {
-            let ring = night.rings[i], away = spot - ring.at, far = max(away.length, 1e-9), over = ring.size + Size.puck - far
-            if over > best.over { best = Edge(over: over, out: away * (1 / far), ring: i) }
-        }
-        return best
-    }
+    // MARK: Off the walls and the glass
 
     private mutating func bounce(_ edge: Edge, at spot: Spot) {
         let into = -puck.speed.dot(edge.out), fresh = clock - knocked > 14 || edge.ring != knockedOn

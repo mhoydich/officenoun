@@ -24,6 +24,11 @@ extension AirField {
 
         private func spot(_ touch: UITouch) -> Rink.Spot { Ground(size: bounds.size).spot(touch.location(in: self)) }
 
+        /// Whatever the game's hung inside doesn't get to join in. If it did, the second person's finger would never get here.
+        override func gestureRecognizerShouldBegin(_ gesture: UIGestureRecognizer) -> Bool { false }
+        /// Three fingers is two people playing. It isn't somebody who wants to undo something.
+        override var editingInteractionConfiguration: UIEditingInteractionConfiguration { .none }
+
         /// There's a hole in it where the way out is, when there is one.
         override func point(inside point: CGPoint, with event: UIEvent?) -> Bool {
             let out = Ground(size: bounds.size).out

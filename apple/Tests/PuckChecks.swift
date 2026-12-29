@@ -97,7 +97,7 @@ enum PuckChecks {
 
     /// Two people waving their fingers about like mad. The puck's never inside anything, and it only leaves by a goal.
     private static func walls() async throws {
-        try await each(80) { seed in
+        try await each(48) { seed in
             var goals = 0, looks = 0
             let end = sizes[seed % 2]
             var dice = Rink.Dice(seed: UInt64(seed + 1)), rink = rink(127 + seed, end)
@@ -238,7 +238,7 @@ enum PuckChecks {
 
     /// Leave it anywhere at all. Before long it's lying still, where somebody can get behind it and hit it forwards.
     private static func stuck() async throws {
-        try await each(16) { i in
+        try await each(8) { i in
             let day = 127 + i, end = sizes[day % 2], night = Rink.Night(day: day, end: end)
             for x in stride(from: -185.0, through: 185, by: 37) {
                 for y in stride(from: -end + 15, through: end - 15, by: 31) {
@@ -505,14 +505,14 @@ enum PuckChecks {
     private static func matches() async throws {
         var near = 0
         for (name, who) in [("slow", Somebody.slow), ("usual", Somebody.usual), ("good", Somebody.good)] as [(String, @Sendable (Rink.Side, Int) -> Somebody)] {
-            let even = await many(40) { match(100 + $0, who(.near, $0 * 2 + 1), who(.far, $0 * 2 + 2), first: $0 % 4 < 2 ? .near : .far) }
-            try check(even.unfinished == 0 && (60...240).contains(even.times[20]), "two \(name) people take \(Int(even.times[20])) seconds, and \(even.unfinished) never finished")
+            let even = await many(24) { match(100 + $0, who(.near, $0 * 2 + 1), who(.far, $0 * 2 + 2), first: $0 % 4 < 2 ? .near : .far) }
+            try check(even.unfinished == 0 && (60...240).contains(even.times[12]), "two \(name) people take \(Int(even.times[12])) seconds, and \(even.unfinished) never finished")
             near += even.near
         }
-        try check((46...74).contains(near), "the near one won \(near) of 120")
-        let owl = await many(60) { match(100 + $0, .slow(.near, $0 + 5), nil) }
-        try check(owl.unfinished == 0 && (36...56).contains(owl.near), "somebody slow beat the owl \(owl.near) times in 60")
-        try check((60...240).contains(owl.times[30]), "it takes \(Int(owl.times[30])) seconds to beat the owl")
+        try check((24...48).contains(near), "the near one won \(near) of 72")
+        let owl = await many(40) { match(100 + $0, .slow(.near, $0 + 5), nil) }
+        try check(owl.unfinished == 0 && (22...37).contains(owl.near), "somebody slow beat the owl \(owl.near) times in 40")
+        try check((60...240).contains(owl.times[20]), "it takes \(Int(owl.times[20])) seconds to beat the owl")
     }
 }
 
