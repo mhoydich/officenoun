@@ -26,7 +26,14 @@ final class ArcadeCoordinator: ObservableObject {
         self.today = max(1, today)
         let party = PartyRoom(nounDay: max(1, today))
         self.room = party
+        // A new evening gets its own races, tunes and questions. The pictures and the tests keep the one they've always had.
+        #if STATION_RENDER
         let eng = ArcadeEngine(lessons: library.lessons, today: max(1, today))
+        #else
+        let eng = ProcessInfo.processInfo.environment["OFFICE_OFFLINE_TEST"] == "1"
+            ? ArcadeEngine(lessons: library.lessons, today: max(1, today))
+            : ArcadeEngine(lessons: library.lessons, today: max(1, today), seed: .random(in: 1...UInt64.max))
+        #endif
         self.engine = eng
         let info = RoomInfo(code: party.roomCode, pin: party.pairingPIN, hostName: party.hostName,
                             activeGame: .derby, players: party.players)

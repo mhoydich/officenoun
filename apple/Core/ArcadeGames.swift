@@ -273,6 +273,11 @@ struct ArcadeEngine: Sendable {
 
         case .derbyStartRace:
             guard derby.phase == .paddock else { return [] }
+            for bot in players where bot.isBot && derby.picks[bot.id] == nil && !derby.runners.isEmpty {
+                let lane = Int(rng.next() % UInt64(derby.runners.count))
+                derby.picks[bot.id] = derby.runners[lane].id
+                derby.runners[lane].supporterIDs.append(bot.id)
+            }
             derby.phase = .countdown
             derby.countdown = 3
             countdownClock = 0
@@ -289,6 +294,8 @@ struct ArcadeEngine: Sendable {
 
         case .derbyReset:
             guard derby.phase != .countdown else { return [] }
+            // Anybody can ask for the next race once this one's over. Only the host can scrap one people are still picking for or watching.
+            guard derby.phase == .finished || players.first(where: { $0.id == playerID })?.isHost ?? false else { return [] }
             derby.raceNumber += derby.phase == .finished ? 1 : 0
             derby.phase = .paddock
             derby.countdown = 3
@@ -459,6 +466,7 @@ struct ArcadeEngine: Sendable {
         calloutClock += dt
         var speedSum = 0.0
         var running = 0
+        var crossed: [(id: Int, lane: Int, at: Double)] = []
         for lane in derby.runners.indices {
             var runner = derby.runners[lane]
             var trait = form[lane]
@@ -486,25 +494,29 @@ struct ArcadeEngine: Sendable {
             speedSum += runner.speed
             running += 1
             if runner.progress >= 1 {
-                let overshoot = (runner.progress - 1) / max(runner.speed, 0.0001)
-                runner.finishSeconds = (derby.elapsed - overshoot).rounded(toPlaces: 2)
-                derby.standings.append(runner.id)
-                if derby.winnerHorseID == nil {
-                    derby.winnerHorseID = runner.id
-                    firstFinish = derby.elapsed
-                    derby.callout = "\(RaceHorse.horse(runner.id).name) wins it at Sunset Downs!"
-                    lastCallout = derby.callout
-                    calloutClock = -2.5
-                    cues.append(.fanfare)
-                } else if derby.standings.count == 2, let first = firstFinish {
-                    let margin = derby.elapsed - first
-                    derby.callout = "\(RaceHorse.horse(derby.standings[0]).name) by \(Self.marginLabel(margin)) over \(RaceHorse.horse(runner.id).name)!"
-                    lastCallout = derby.callout
-                    calloutClock = -2
-                }
+                let at = derby.elapsed - (runner.progress - 1) / max(runner.speed, 0.0001)
+                runner.finishSeconds = at.rounded(toPlaces: 2)
+                crossed.append((runner.id, lane, at))
             }
             derby.runners[lane] = runner
             form[lane] = trait
+        }
+
+        // Several can cross inside one tick. Whoever got there first is first, whatever lane they're in; a dead heat goes to the rail.
+        for (id, _, at) in crossed.sorted(by: { ($0.at, $0.lane) < ($1.at, $1.lane) }) {
+            derby.standings.append(id)
+            if derby.winnerHorseID == nil {
+                derby.winnerHorseID = id
+                firstFinish = at
+                derby.callout = "\(RaceHorse.horse(id).name) wins it at Sunset Downs!"
+                lastCallout = derby.callout
+                calloutClock = -2.5
+                cues.append(.fanfare)
+            } else if derby.standings.count == 2, let first = firstFinish {
+                derby.callout = "\(RaceHorse.horse(derby.standings[0]).name) by \(Self.marginLabel(at - first)) over \(RaceHorse.horse(id).name)!"
+                lastCallout = derby.callout
+                calloutClock = -2
+            }
         }
 
         if running > 0, hoofClock >= 0.22 {
@@ -829,6 +841,7 @@ struct ArcadeEngine: Sendable {
                 quiz.scores[player, default: 0] += 0
             }
         }
+        for player in quiz.streaks.keys where quiz.answers[player] == nil { quiz.streaks[player] = 0 }
         return allCorrect && quiz.answers.count > 1 ? [.quizTick(true), .fanfare] : [.quizTick(anyCorrect)]
     }
 

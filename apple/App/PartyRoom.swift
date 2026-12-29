@@ -246,6 +246,14 @@ final class PartyRoom: ObservableObject {
         #if !STATION_RENDER
         let recipients = peers.values.filter { $0.token != nil }
         guard !recipients.isEmpty else { return }
+        // While a question's open each phone gets its own copy, without the answer or anybody else's pick.
+        guard outgoing.quiz.phase != .question else {
+            for peer in recipients {
+                guard let viewer = peer.playerID, let frame = try? RoomCodec.encode(.worldSnapshot(outgoing.sealed(for: viewer))) else { continue }
+                push(frame, to: peer)
+            }
+            return
+        }
         guard let frame = try? RoomCodec.encode(.worldSnapshot(outgoing)) else {
             statusNote = "Couldn’t encode the game update."
             return
@@ -546,7 +554,7 @@ private extension PartyRoom {
             return
         }
         snapshot.room = publicRoom(game: snapshot.room.activeGame)
-        send(.authAccepted(sessionToken: token, player: player, snapshot: snapshot), to: peer)
+        send(.authAccepted(sessionToken: token, player: player, snapshot: snapshot.sealed(for: player.id)), to: peer)
         // Existing peers need the joined roster. The new peer already has this exact frame.
         broadcast(snapshot)
         peer.token = token

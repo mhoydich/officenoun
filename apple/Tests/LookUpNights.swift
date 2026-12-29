@@ -126,6 +126,7 @@ enum LookUpNights {
             case .plates(let plates):
                 game = .quiz
                 try check(plates.yours == now.quiz.answers[you] && (plates.right == nil) == (now.quiz.phase == .question), "it's your answer, and nobody's told till everybody is")
+                try check(now.quiz.phase != .question || now.quiz.question?.correctIndex == -1 && now.quiz.answers.allSatisfy { $0.key == you || $0.value == -1 }, "and there's nothing in your phone to find it out from")
             case .podium(let place, let many):
                 game = .quiz
                 try check((1...many).contains(place), "somewhere on the list: \(place) of \(many)")
@@ -206,7 +207,7 @@ enum LookUpNights {
             television.players.append(PlayerIdentity(id: id, name: Roster.departments[Int(dice.next() % 10)], nounDay: everybody, colorHex: color, device: .phone, isHost: false, isBot: false, isVerified: true, isReady: false))
             var phone = Phone(you: id, drums: [0, 5, 8, 11].randomElement(using: &dice)!)
             // You're told how things are in the same breath as being let in.
-            phone.post = [(time, television.said, television.world)]
+            phone.post = [(time, television.said, television.world.sealed(for: phone.you))]
             phones.append(phone)
             television.say()
         }
@@ -249,10 +250,10 @@ enum LookUpNights {
                     for (i, world) in television.saying.enumerated() {
                         // Nobody's ever told how things were before they came in.
                         guard dice.unit() > 0.3, world.room.players.contains(where: { $0.id == phones[who].you }) else { continue }
-                        for _ in 0..<(dice.unit() < 0.2 ? 2 : 1) { phones[who].post.append((time + dice.range(0, dice.unit() < 0.1 ? 1.6 : 0.2), television.said - television.saying.count + 1 + i, world)) }
+                        for _ in 0..<(dice.unit() < 0.2 ? 2 : 1) { phones[who].post.append((time + dice.range(0, dice.unit() < 0.1 ? 1.6 : 0.2), television.said - television.saying.count + 1 + i, world.sealed(for: phones[who].you))) }
                     }
                 } else {
-                    phones[who].post = phones[who].post.filter { $0.at < time + 0.1 } + [(max(time + dice.range(0.005, 0.09), phones[who].post.last?.at ?? 0), television.said, last)]
+                    phones[who].post = phones[who].post.filter { $0.at < time + 0.1 } + [(max(time + dice.range(0.005, 0.09), phones[who].post.last?.at ?? 0), television.said, last.sealed(for: phones[who].you))]
                 }
             }
             television.saying = []
