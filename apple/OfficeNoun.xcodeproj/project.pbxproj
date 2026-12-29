@@ -163,6 +163,7 @@
 		C6D4CA33C80975E2C3479C6E /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 0020D6210259BA0FF31ACFB9 /* PrivacyInfo.xcprivacy */; };
 		C7E9A80EA9A9CB516E52AAF0 /* ArcadeTypes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7AD4DD0B5477602CFC423788 /* ArcadeTypes.swift */; };
 		C817DF900B9D1C86CBE4A7B0 /* GuideScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7F5F09E9BEA31D5EF092A25 /* GuideScreen.swift */; };
+		CAF91E2837A47166AA31E72B /* PartyRoom.swift in Sources */ = {isa = PBXBuildFile; fileRef = C4DAE1E3E944E893C2BB2B1F /* PartyRoom.swift */; };
 		CD078D3000737D3A97B0801F /* Pass.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9CC50A835D1B680C532FA021 /* Pass.swift */; };
 		D0BA80825BC4D169CE1DB0FC /* PuckOwl.swift in Sources */ = {isa = PBXBuildFile; fileRef = FDF0BA2BB38C95F783143CE8 /* PuckOwl.swift */; };
 		D10C710CE27E61A2C60D026C /* Raise.swift in Sources */ = {isa = PBXBuildFile; fileRef = 07FE0F03B0FC1DA4D4F60E00 /* Raise.swift */; };
@@ -916,6 +917,7 @@
 				30DFA9A677E8DDE57EFEDA5A /* Nod.swift in Sources */,
 				8A58DB32B0B2F84CC6416131 /* Palms.swift in Sources */,
 				E0FBA872FDB3D806B7D01A65 /* Parade.swift in Sources */,
+				CAF91E2837A47166AA31E72B /* PartyRoom.swift in Sources */,
 				CD078D3000737D3A97B0801F /* Pass.swift in Sources */,
 				A4956C451AAA8D90E91FA9BA /* People.swift in Sources */,
 				2F6911695F2DBA53A021BE36 /* Perch.swift in Sources */,

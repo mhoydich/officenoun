@@ -76,7 +76,7 @@ targetTemplates:
         PRODUCT_NAME: $(TARGET_NAME)
         PRODUCT_MODULE_NAME: OfficeNoun
 targets:
-  # The iPhone app is the museum: Phone and Core, and one file of App's. The TV and Mac apps are the station.
+  # The iPhone app is the museum: Phone and Core, and two files of App's. The TV and Mac apps are the station.
   OfficeNounTests:
     type: bundle.unit-test
     platform: iOS
@@ -125,6 +125,7 @@ targets:
     sources:
       - path: Core
       - path: App/Pixels.swift
+      - path: App/PartyRoom.swift
       - path: Phone
       - path: Resources/Station
         type: folder
