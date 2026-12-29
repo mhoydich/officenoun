@@ -231,7 +231,8 @@ extension StationTests {
             try file.write(from: page)
         }
         var heard: Band?
-        Band.byHand = { heard = $0 }
+        // The first one's ours, whoever else might want to play something.
+        Band.byHand = { heard = heard ?? $0 }
         defer { Band.byHand = nil }
         let synth = StationSynth(first: [folder], seed: 5)
         synth.isUp = true
