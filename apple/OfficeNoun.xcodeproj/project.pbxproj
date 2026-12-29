@@ -342,6 +342,7 @@
 		FA7E58C482CE9F24387EDD6A /* PuckFingers.swift in Sources */ = {isa = PBXBuildFile; fileRef = 16511EE96FC1117470D5DC0D /* PuckFingers.swift */; };
 		FBDC13D6F450944F914F9A79 /* Channel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 82DCB869B6719764E20220CE /* Channel.swift */; };
 		FC3E6E261401A95E055BB434 /* Awake.swift in Sources */ = {isa = PBXBuildFile; fileRef = A28D54FF70D5C50793F1E63B /* Awake.swift */; };
+		FC860EBE1C7261FC9B278720 /* WalkIn.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B549430082ECA47CCFF7653 /* WalkIn.swift */; };
 		FE8EAEB9095D2A9CFEDCF34F /* Card.swift in Sources */ = {isa = PBXBuildFile; fileRef = 238292C6BF8B4BE964A18DB0 /* Card.swift */; };
 		FF2BD04FA149F96235BD9805 /* Flip.swift in Sources */ = {isa = PBXBuildFile; fileRef = C8555D281D76E0FAA60E4728 /* Flip.swift */; };
 		FF607A48DB250E69BC8A77AA /* Drum.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5EF873937010974E2DDEE1CF /* Drum.swift */; };
@@ -432,6 +433,7 @@
 		1395D9D46B12E2FF51738844 /* Air.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Air.swift; sourceTree = "<group>"; };
 		16511EE96FC1117470D5DC0D /* PuckFingers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PuckFingers.swift; sourceTree = "<group>"; };
 		178BCA25FC9AC683C4BCAE46 /* People.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = People.swift; sourceTree = "<group>"; };
+		1B549430082ECA47CCFF7653 /* WalkIn.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WalkIn.swift; sourceTree = "<group>"; };
 		1BD04A91F12F503CD1CD96D2 /* OfficeNounTV.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = OfficeNounTV.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		1C2285904ABC861C23A4E243 /* AirFieldFingers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AirFieldFingers.swift; sourceTree = "<group>"; };
 		1C3529E9716CCC0953085333 /* Wire.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Wire.swift; sourceTree = "<group>"; };
@@ -889,6 +891,7 @@
 				FD5437A84EDE0731EBD3A12C /* Trackside.swift */,
 				3316A4CF3E6F2D156F24A2C8 /* Usher.swift */,
 				F439A2A0E01706E096FB7C3E /* UsherHands.swift */,
+				1B549430082ECA47CCFF7653 /* WalkIn.swift */,
 				282BC1D206D666A9C4DF483C /* Wall.swift */,
 				ABD56C3FCEED2220A9394E86 /* WayOut.swift */,
 				9A09742758A55C86C5316F22 /* Welcome.swift */,
@@ -1462,6 +1465,7 @@
 				80CAC0E4E2F8AD1CFA36FAF3 /* Usher.swift in Sources */,
 				AAA47DE6528CAB59A666CDB7 /* UsherHands.swift in Sources */,
 				D2CAB42CB7EEF893A73F0970 /* Verdict.swift in Sources */,
+				FC860EBE1C7261FC9B278720 /* WalkIn.swift in Sources */,
 				27B18E0E78600B337B74913B /* Wall.swift in Sources */,
 				8AD5076BA349606BECEDC422 /* WayOut.swift in Sources */,
 				11AAAE84E8237A46AA46656D /* Welcome.swift in Sources */,

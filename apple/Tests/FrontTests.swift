@@ -194,6 +194,27 @@ final class FrontTests: XCTestCase {
         return nil
     }
 
+    /// You go in through the door you touched, wherever it is on the desk, and there's never a gap round the edge of anything.
+    func testYouWalkInThroughTheDoorYouTouched() {
+        for phone in Self.phones {
+            let glass = CGRect(origin: .zero, size: phone), top = Self.top(phone), room = CGRect(x: 0, y: top, width: phone.width, height: phone.height - top - Self.bottom(phone))
+            let wide = (phone.width - 45) / 2
+            for tile in [CGRect(x: 20, y: phone.height - 220, width: wide, height: 92), CGRect(x: 25 + wide, y: phone.height - 84, width: wide, height: 92), CGRect(x: 20, y: 300, width: phone.width - 40, height: 170)] {
+                let way = Approach(tile: tile, glass: glass, room: room)
+                func drawn(_ rect: CGRect, _ how: CGAffineTransform) -> CGRect { rect.offsetBy(dx: -room.minX, dy: -room.minY).applying(how).offsetBy(dx: room.minX, dy: room.minY) }
+                func same(_ a: CGRect, _ b: CGRect) -> Bool { abs(a.minX - b.minX) + abs(a.minY - b.minY) + abs(a.maxX - b.maxX) + abs(a.maxY - b.maxY) < 0.01 }
+                XCTAssertTrue(same(way.doorway(0), tile), "it starts as the door on the desk")
+                XCTAssertTrue(same(way.doorway(1), glass) && same(drawn(glass, way.inside(1)), glass), "and then you’re in")
+                XCTAssertTrue(same(drawn(glass, way.outside(0)), glass), "the desk’s where it was until you go")
+                for part in stride(from: 0.0, through: 1, by: 0.05) {
+                    let door = way.doorway(part).insetBy(dx: 0.01, dy: 0.01)
+                    XCTAssertTrue(drawn(glass, way.inside(part)).contains(door), "there’s a room behind all of the doorway, \(part) of the way into \(tile) on \(phone)")
+                    XCTAssertTrue(drawn(glass, way.outside(part)).contains(glass.insetBy(dx: 0.01, dy: 0.01)), "and a desk behind all of that")
+                }
+            }
+        }
+    }
+
     @MainActor func testThePaperAndTheTrackFitEveryPhone() throws {
         let office = try Office(at: Self.busy)
         defer { office.shut() }

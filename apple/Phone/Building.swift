@@ -56,6 +56,7 @@ struct Building: View {
         .accessibilityHint("Goes in")
         .accessibilityAddTraits(.isButton)
         .accessibilityAction { go(door) }
+        .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { house.doors.places[door] = $0 }
     }
 
     private func status(_ door: NextDoor) -> String {

@@ -30,6 +30,7 @@ struct FrontDesk: View {
                 }
             }
         }
+        .onChange(of: counter.scrolls, initial: true) { house.doors.scrolled = counter.scrolls }
         .task(id: there) { if there { await lobby.mind() } }
         .foregroundStyle(Look.cream)
     }

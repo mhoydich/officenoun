@@ -21,6 +21,8 @@ final class House {
     @ObservationIgnored private var asked = false
     /// Who's in, what's on and what's in the paper.
     let lobby: Lobby
+    /// The ones off the desk.
+    let doors = Doorways()
     @ObservationIgnored private let welcome: Welcome
     @ObservationIgnored private var inside = false
     @ObservationIgnored private var elsewhere = false
@@ -170,7 +172,7 @@ struct Front: View {
         ZStack {
             Color.black.ignoresSafeArea()
             if let next {
-                room(next).transition(.opacity)
+                room(next).transition(.room(house.doors, still: still)).zIndex(1)
             } else if let game {
                 game.play(folder: house.folder, roster: house.library.roster, invitation: invitation) { (self.game, invitation) = (nil, nil) }.transition(.opacity)
             } else if shopping {
@@ -178,7 +180,7 @@ struct Front: View {
             } else if watching {
                 Television(museum: house.museum, senses: house.senses, lobby: house.lobby, sounding: house.sounding, onSound: house.flipSound, onClose: roomAgain, channel: $channel, floating: $floating).transition(.opacity)
             } else {
-                inside.transition(.opacity)
+                inside.transition(.desk(house.doors, still: still))
             }
         }
         .animation(.easeInOut(duration: 0.35), value: watching)
@@ -187,6 +189,7 @@ struct Front: View {
         .onChange(of: busy || holding != nil) { _, stay in Doorman.upright = stay }
         .onChange(of: busy || watching || next != nil) { _, out in house.away(out) }
         .onChange(of: busy || watching || holding != nil || next != nil || desk || house.lobby.arrival != nil) { _, elsewhere in house.museum.watched = !elsewhere }
+        .onGeometryChange(for: Doorways.Glass.self) { Doorways.Glass($0) } action: { house.doors.glass = $0 }
         .onGeometryChange(for: Bool.self) { $0.size.width > $0.size.height } action: { now in
             if !now, sideways { upright = false }
             sideways = now
@@ -219,7 +222,7 @@ struct Front: View {
         .task(id: phase == .background) { if phase != .background { await house.mindTheLights() } }
         .onReceive(NotificationCenter.default.publisher(for: AVAudioSession.interruptionNotification)) { _ in house.settleSound() }
         .onReceive(NotificationCenter.default.publisher(for: AVAudioSession.silenceSecondaryAudioHintNotification)) { _ in house.settleSound() }
-        .animation(.easeInOut(duration: 0.4), value: next)
+        .animation(still ? .easeInOut(duration: 0.4) : .smooth(duration: 0.46), value: next)
         .onChange(of: next) { Doorman.indoors = next != nil && next != .films } // the films can lie down
         .onChange(of: watching) { if !watching { channel = .walls } }
         .onAppear { house.lobby.exchange.picked = come }
@@ -293,7 +296,10 @@ struct Front: View {
 
     /// The rooms off the desk all have the same lamp in the same corner, and it's always the desk you're back at.
     @ViewBuilder private func room(_ door: NextDoor) -> some View {
-        let out = { (next, desk) = (nil, true) }
+        let out = {
+            if house.doors.scrolled { house.doors.through = nil }
+            (next, desk) = (nil, true)
+        }
         switch door {
         case .colleagues: Colleagues(roster: house.library.roster, today: house.day, onClose: out)
         case .lecture: Lecture(library: house.library, onClose: out)
@@ -310,6 +316,7 @@ struct Front: View {
             television()
         case .visit(let door):
             house.senses.doorway()
+            house.doors.through = desk ? door : nil
             next = door
         case .you: holding = .you
         case .paper: holding = .news
@@ -331,6 +338,7 @@ struct Front: View {
         guard link.scheme == "officenoun" else { return }
         house.lobby.sent()
         let errand = Errand(link, channels: house.lobby.channels)
+        house.doors.through = nil
         (next, desk) = (nil, errand == .desk)
         visit(link)
         switch errand {
