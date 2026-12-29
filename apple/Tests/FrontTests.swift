@@ -194,7 +194,6 @@ final class FrontTests: XCTestCase {
         return nil
     }
 
-    /// You go in through the door you touched, wherever it is on the desk, and there's never a gap round the edge of anything.
     /// You step back and the room gets smaller, and that's only the drawing of it. When the room was told, it measured itself against the edges of the phone on every step, and the lamp jumped.
     @MainActor func testTheRoomDoesntKnowYouveSteppedBack() async throws {
         let way = Way(), page = UIHostingController(rootView: Stood(way: way))
@@ -230,6 +229,39 @@ final class FrontTests: XCTestCase {
         }
     }
 
+    /// The lamp's the way out of every room, so it has to be where it looks like it is, for anybody who's listening instead of looking. Even in a room that opens with nothing else in it yet.
+    @MainActor func testTheLampIsWhereItLooksLikeItIs() async throws {
+        let office = try Office(at: Self.busy)
+        defer { office.shut() }
+        let library = office.house.library
+        let rooms: [(String, AnyView)] = [
+            ("colleagues", AnyView(Colleagues(roster: library.roster, today: 128, onClose: {}))),
+            ("the lecture hall", AnyView(Lecture(library: library, clock: { Self.busy }, onClose: {}))),
+            ("the track", AnyView(Trackside(roster: library.roster, today: 128, clock: { Self.busy }, onClose: {}))),
+            ("an empty one", AnyView(Color.black.wayOut {}.accessibilityAction(.escape) {}))
+        ]
+        let window = UIWindow(windowScene: try XCTUnwrap(UIApplication.shared.connectedScenes.first as? UIWindowScene))
+        defer { (window.isHidden, window.rootViewController) = (true, nil) }
+        for (name, room) in rooms {
+            window.rootViewController = UIHostingController(rootView: room)
+            window.isHidden = false
+            var lamp: NSObject?
+            let found = await within { lamp = Self.heard("Back to the desk", in: window); return lamp != nil }
+            guard found, let place = lamp?.accessibilityFrame else { XCTFail("nobody could find the lamp in \(name)"); continue }
+            XCTAssertTrue(place.width < 80 && place.height < 80, "in \(name) it says it’s \(place)")
+            XCTAssertTrue(place.midX > window.bounds.width * 0.8 && place.midY < window.bounds.height * 0.2, "in \(name) it says it’s \(place)")
+        }
+    }
+    /// The first thing that's called this, out of everything VoiceOver could read.
+    @MainActor private static func heard(_ name: String, in thing: NSObject, _ depth: Int = 0) -> NSObject? {
+        guard depth < 60, !thing.accessibilityElementsHidden else { return nil }
+        if thing.isAccessibilityElement { return thing.accessibilityLabel == name ? thing : nil }
+        let inside = (thing.accessibilityElements ?? []).compactMap { $0 as? NSObject } + ((thing as? UIView)?.subviews ?? [])
+        for one in inside { if let found = heard(name, in: one, depth + 1) { return found } }
+        return nil
+    }
+
+    /// You go in through the door you touched, wherever it is on the desk, and there's never a gap round the edge of anything.
     func testYouWalkInThroughTheDoorYouTouched() {
         for phone in Self.phones {
             let glass = CGRect(origin: .zero, size: phone), top = Self.top(phone), room = CGRect(x: 0, y: top, width: phone.width, height: phone.height - top - Self.bottom(phone))

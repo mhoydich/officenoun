@@ -16,6 +16,8 @@ extension View {
                 }
             }
         }
+        // Said to be a page with things on it. Without this, a room that opens with nothing on it but the lamp makes the two of them one thing, and the lamp says it's as big as the room.
+        .accessibilityElement(children: .contain)
     }
 }
 
