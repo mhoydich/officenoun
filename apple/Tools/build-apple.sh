@@ -15,6 +15,7 @@ if [[ $# -gt 2 || ( $# -eq 2 && ( ( "$2" != --test && "$2" != --only-test ) || -
     echo "Use --test or --only-test, and only with ios or tvos." >&2
     exit 2
 fi
+source Tools/xcode.sh
 if ! xcodebuild -version; then
     echo "Select full Xcode with this platform installed. For a local Mac build, use Tools/build-mac.sh." >&2
     exit 1

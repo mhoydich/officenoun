@@ -35,8 +35,9 @@ final class PhoneHands: XCTestCase {
         XCTAssertTrue(stepBack.waitForExistence(timeout: 5), "touch it and you’ve got the card back; \(only(app))")
         app.pinch(withScale: 0.4, velocity: -2)
         XCTAssertTrue(stepBack.waitForNonExistence(timeout: 5), "two fingers walk you back out; \(only(app))")
-        XCTAssertTrue(app.buttons["The owl"].waitForExistence(timeout: 5) || back.waitForExistence(timeout: 5), only(app))
-        if back.exists { back.tap() }
+        // He may be catching you up at this very moment, so it's one question and not two.
+        XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label IN {'The owl', 'Go back to the owl'}")).firstMatch.waitForExistence(timeout: 10), only(app))
+        if let there = try? back.snapshot().frame { app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: there.midX, dy: there.midY)).tap() }
         XCTAssertTrue(app.buttons["The owl"].waitForExistence(timeout: 8), "and back with him")
     }
 

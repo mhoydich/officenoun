@@ -51,6 +51,7 @@ if [[ -n "${BUILD_NUMBER:-}" && ! "$BUILD_NUMBER" =~ ^[1-9][0-9]{0,17}$ ]]; then
     exit 1
 fi
 
+source Tools/xcode.sh
 if ! xcodebuild -version >/dev/null 2>&1; then
     echo "Full Xcode is required to archive and upload Apple platforms." >&2
     exit 1

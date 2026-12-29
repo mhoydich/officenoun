@@ -27,6 +27,13 @@ on:
         description: Send it even if this exact version hasn't passed its tests on GitHub
         type: boolean
         default: false
+      mac:
+        description: Which of GitHub's Macs to use. The newest are often all busy.
+        type: choice
+        default: macos-26
+        options:
+          - macos-26
+          - macos-15
 
 permissions:
   contents: read
@@ -35,7 +42,7 @@ jobs:
   practice:
     name: Practice ${{ matrix.platform }}
     if: inputs.mode == 'verify-archive'
-    runs-on: macos-26
+    runs-on: ${{ inputs.mac || 'macos-26' }}
     timeout-minutes: 30
     strategy:
       fail-fast: false
@@ -60,7 +67,7 @@ jobs:
   upload:
     name: Upload ${{ matrix.platform }}
     if: inputs.mode == 'upload-testflight'
-    runs-on: macos-26
+    runs-on: ${{ inputs.mac || 'macos-26' }}
     timeout-minutes: 90
     # The secrets live in this environment, which only the release branch can use.
     environment: testflight
