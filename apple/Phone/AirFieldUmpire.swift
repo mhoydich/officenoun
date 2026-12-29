@@ -53,6 +53,8 @@ extension AirField {
         @ObservationIgnored private var owed = 0.0
         @ObservationIgnored private var fingers = Rink.Both(near: false, far: false)
         @ObservationIgnored private var quiet = 0.0
+        /// When the phone was last asked for the sound.
+        @ObservationIgnored private var asked = 0.0
         @ObservationIgnored private var foot = 0
         /// Sounds and notes that haven't been got out yet.
         @ObservationIgnored private var packed: [String] = []
@@ -77,7 +79,8 @@ extension AirField {
         func lay(_ ground: Ground) {
             guard ground != self.ground, ground.size.width > 0 else { return }
             self.ground = ground
-            tonight()
+            // Somebody's won and they're holding it up to show you. Leave it be.
+            if rink.phase == .dark { tonight() }
         }
 
         func open() {
@@ -93,22 +96,26 @@ extension AirField {
         func close() {
             guard awake else { return }
             awake = false
-            for side in Rink.Side.allCases { lift(side) }
+            fingers = Rink.Both(near: false, far: false)
+            rink.pause()
             band.stop()
         }
 
-        /// New rings and new people at midnight, but not in the middle of a match.
+        /// New rings and new people at midnight, but not in the middle of a match. The same if somebody turns the phone on its side.
         private func tonight() {
             let today = Self.tonight(), busy = if case .over = rink.phase { false } else { rink.phase != .dark }
-            guard ground.size.width > 0, rink.end != ground.end || (today != day && !busy) else { return }
+            guard ground.size.width > 0, !busy, rink.end != ground.end || today != day else { return }
             if today != day {
-                visitors = Rink.Both(near: .visitor(on: today, roster), far: .visitor(on: today - 1, roster))
+                // Yesterday's, or whoever was last in with glasses you could tell from today's in the dark.
+                let near = Keeper.visitor(on: today, roster), lately = (1...9).lazy.map { [roster] in Keeper.visitor(on: today - $0, roster) }
+                visitors = Rink.Both(near: near, far: lately.first { !$0.clashes(with: near) } ?? .visitor(on: today - 1, roster))
                 owl = owl ?? .owl(folder)
             }
             day = today
             rink = Rink(night: Rink.Night(day: today, end: ground.end), end: ground.end)
             rung = rink.night.rings.map { _ in Knock() }
             notes = rink.night.rings.map(\.key) + [0, 4, 7, 12, 14, 16, 19, 21].map { rink.night.home + 24 + $0 }
+            wipe()
             sayScore()
         }
 
@@ -125,19 +132,29 @@ extension AirField {
             fingers[side] = true
             rink.land(side, at: spot)
             if case .serving(_, _, 0) = rink.phase, rink.phase != before { begin(side, at: spot) }
-            if alone { alone = false }
+            if alone, !finished { alone = false }
         }
 
-        func move(_ side: Rink.Side, to spot: Rink.Spot) { rink.move(side, to: spot) }
+        private var finished: Bool { if case .over = rink.phase { true } else { false } }
+
+        func move(_ side: Rink.Side, to spot: Rink.Spot) {
+            fingers[side] = true
+            rink.move(side, to: spot)
+        }
 
         func lift(_ side: Rink.Side) {
             fingers[side] = false
             rink.lift(side)
         }
 
-        private func begin(_ side: Rink.Side, at spot: Rink.Spot) {
+        /// Nobody's got any points and nobody's won.
+        private func wipe() {
             lenses = Rink.Both(near: [], far: [])
             won = nil
+        }
+
+        private func begin(_ side: Rink.Side, at spot: Rink.Spot) {
+            wipe()
             wave(spot, 0.45, color(side))
             knock(rink.night.home + 12, 0.4, spot)
             touch.feel(Touch.step)
@@ -153,6 +170,11 @@ extension AirField {
             let gone = min(0.1, max(0, time - now))
             now = time
             guard gone > 0 else { return }
+            // The phone stops the sound for a call, or when the headphones come out. Asking for it back can take a moment, so not every frame.
+            if now > asked + 1 {
+                asked = now
+                band.carryOn()
+            }
             unpack()
             owed += gone / Rink.beat
             let beats = Int(owed + 0.2)
@@ -167,7 +189,8 @@ extension AirField {
             hum()
             let touched = fingers.near || fingers.far
             quiet = touched ? 0 : quiet + gone
-            let nobody = !touched && (alone || quiet > 1.2)
+            // Whoever's won is waving their hands about, and the way out's there anyway.
+            let nobody = finished || (!touched && (alone || quiet > 1.2))
             if alone != nobody { alone = nobody }
             glass += ((rink.phase == .dark ? 0 : 1) - glass) * (1 - exp(-gone * 3))
             gap += ((alone ? 1 : 0) - gap) * (1 - exp(-gone * (alone ? 5 : 16)))
@@ -184,8 +207,9 @@ extension AirField {
                 ahead = tail[i]
             }
             for side in Rink.Side.allCases {
-                let held = fingers[side] || rink.seats[side] == .owl ? 1.0 : 0.4
-                grip[side] += ((rink.hands[side] == nil ? 0 : held) - grip[side]) * (1 - exp(-gone * 9))
+                // With nobody there, there's one waiting for them.
+                let held = rink.hands[side] == nil ? 0.45 : fingers[side] || rink.seats[side] == .owl ? 1 : 0.4
+                grip[side] += (held - grip[side]) * (1 - exp(-gone * 9))
             }
         }
 
@@ -196,16 +220,16 @@ extension AirField {
             return keeper.map { ($0.left + $0.right) / 2 } ?? SIMD3(1, 0.9, 0.7)
         }
 
-        /// Whoever's playing at an end is stood in the goal there.
+        /// There's a visitor stood in each goal, unless the owl's playing at that end. They come once the light's on.
         private func sit() {
+            guard now > opened + 0.3 else { return }
             for side in Rink.Side.allCases {
-                let there = rink.seats[side] != .empty, owl = rink.seats[side] == .owl
-                guard there != goalies[side].there || (there && owl != goalies[side].owl) else { continue }
-                let before = goalies[side]
+                let before = goalies[side], owl = rink.seats[side] == .owl
+                guard !before.there || owl != before.owl else { continue }
                 goalies[side].wasOwl = before.owl
                 goalies[side].was = before.there
                 goalies[side].owl = owl
-                goalies[side].there = there
+                goalies[side].there = true
                 goalies[side].since = now
                 goalies[side].blink = now + 1.4
             }
@@ -249,8 +273,6 @@ extension AirField {
 
         private func hear(_ news: Rink.News) {
             let home = rink.night.home, warm = SIMD3<Float>(1, 0.72, 0.36)
-            // The phone stops the sound for a call, or when the headphones come out. The next hit brings it back.
-            band.carryOn()
             switch news {
             case .lamp(let at):
                 lamp = (true, now)
@@ -317,8 +339,7 @@ extension AirField {
         /// They've left it on the table and gone home.
         private func goneHome() {
             lamp = (false, now)
-            lenses = Rink.Both(near: [], far: [])
-            won = nil
+            wipe()
             band.play("off", 0.5)
             sayScore()
         }

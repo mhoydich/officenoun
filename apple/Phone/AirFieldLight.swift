@@ -96,19 +96,24 @@ extension AirField {
             // The lamp. A bit brighter the faster it goes, and dimmer while it's waiting for somebody.
             let age = now - umpire.lamp.since, speed = rink.phase == .playing ? rink.puck.speed.length * rink.pace / Rink.quick : 0
             let level = umpire.lamp.on ? strike(age) * (0.82 + 0.4 * speed) * (0.22 + 0.78 * rink.pace) : 0.8 * Strike.off(age)
-            var there = 0.0
-            if case .serving(_, _, let beats) = rink.phase { there = min(1, Double(beats) / 160) } else if rink.phase == .playing { there = 1 }
+            let on = strike(now - umpire.opened)
+            var there = 1.0
+            switch rink.phase {
+            case .dark: there = min(1, on)
+            case .serving(_, let from, let beats): if from != .zero { there = min(1, Double(beats) / 160) }
+            case .playing: break
+            case .over: there = 0
+            }
             u[2] = four(umpire.puck.x, umpire.puck.y, level, there)
             u[3] = four(umpire.tail[0].x, umpire.tail[0].y, umpire.tail[1].x, umpire.tail[1].y)
             u[4] = four(umpire.tail[2].x, umpire.tail[2].y, umpire.tail[3].x, umpire.tail[3].y)
             let paint = Look.wall(rink.night.paint)
             u[5] = four(pow(paint.x, 2.2), pow(paint.y, 2.2), pow(paint.z, 2.2), umpire.glass)
 
-            hand(.near, 6, umpire, now)
-            hand(.far, 9, umpire, now)
-
             // The lines come on when you walk in, breathe a bit while nobody's here, and jump with a goal.
-            let on = strike(now - umpire.opened), breath = rink.phase == .dark && !calm ? 0.12 * sin(now * 2 * .pi / 5.5) : 0
+            let breath = rink.phase == .dark && !calm ? 0.12 * sin(now * 2 * .pi / 5.5) : 0
+            hand(.near, 6, umpire, now, on, breath)
+            hand(.far, 9, umpire, now, on, breath)
             let jump = 0.9 * exp(-max(0, now - umpire.chord) * 3.4)
             let playing = rink.phase == .dark ? 1 : 0.62
             u[12] = four(on * (playing + breath + jump), on * (playing * 0.8 + breath + jump), on * (playing * 0.8 + breath + jump), umpire.gap)
@@ -146,12 +151,11 @@ extension AirField {
             score(.far, 50, umpire, now, dots)
         }
 
-        private func hand(_ side: Rink.Side, _ at: Int, _ umpire: Umpire, _ now: Double) {
-            guard let hand = umpire.rink.hands[side], let keeper = keeper(side, umpire) else { return u[at] = .zero }
-            // It opens a hair too wide and settles.
-            let open = hand.open, wide = open < 1 ? sin(open * .pi / 2) : 1
-            let waiting = umpire.rink.missing(side) ? 0.25 * sin(now * 4) : 0
-            u[at] = SIMD4(Float(hand.at.x), Float(hand.at.y), Float(Rink.Size.hand * wide), Float(max(0, umpire.grip[side] + waiting)))
+        private func hand(_ side: Rink.Side, _ at: Int, _ umpire: Umpire, _ now: Double, _ on: Double, _ breath: Double) {
+            guard let keeper = keeper(side, umpire) else { return u[at] = .zero }
+            let rink = umpire.rink, spot = rink.hands[side]?.at ?? rink.home(side), open = rink.hands[side]?.open ?? 1
+            let waiting = rink.missing(side) ? 0.25 * sin(now * 4) : breath
+            u[at] = SIMD4(Float(spot.x), Float(spot.y), Float(Rink.Size.hand * sin(open * .pi / 2)), Float(max(0, umpire.grip[side] + waiting) * min(1, on)))
             let struck = umpire.struck[side], age = now - struck.at, hit = (0.2 + struck.hard) * exp(-max(0, age) * 6)
             u[at + 1] = SIMD4(keeper.left, Float(hit))
             u[at + 2] = SIMD4(keeper.right, 0)
@@ -191,7 +195,9 @@ extension AirField {
             let middle = SIMD2((size.width * dots / 2).rounded(), (size.height * dots / 2).rounded())
             let way = side.way
             u[at] = SIMD4(Float(middle.x + way * across * square), Float(middle.y + way * (end + up * square)), Float(square), Float(owl ? 2 : side == .near ? 0 : 1))
-            u[at + 1] = SIMD4(Float(eyes), Float(who.look), Float(1.4 * exp(-max(0, hit) * 5)), Float(up + 14))
+            // Their glasses are lit up a bit while they're waiting for somebody.
+            let lit = umpire.rink.phase == .dark ? 0.2 : 1.4 * exp(-max(0, hit) * 5)
+            u[at + 1] = SIMD4(Float(eyes), Float(who.look), Float(lit), Float(up + 14))
             u[at + 2] = SIMD4(keeper.lids.left, 0)
             u[at + 3] = SIMD4(keeper.lids.right, 0)
         }
@@ -200,10 +206,11 @@ extension AirField {
         private func score(_ side: Rink.Side, _ at: Int, _ umpire: Umpire, _ now: Double, _ dots: Double) {
             let ground = umpire.ground, size = ground.size, way = side.way
             guard let keeper = keeper(side, umpire), umpire.rink.phase != .dark else { return u[at] = .zero }
-            let square = (2.6 * ground.unit * dots).rounded(.down), room = size.height / 2 - rinkEnd(umpire) * ground.unit
+            // On a short phone there's no room under the goal post, so they stop before they get to it.
+            let room = size.height / 2 - rinkEnd(umpire) * ground.unit, square = ((room < 40 ? 2.3 : 3.1) * ground.unit * dots).rounded(.down)
             let middle = SIMD2((size.width * dots / 2).rounded(), (size.height * dots / 2).rounded())
-            // Between the post and the corner, and clear of the line.
-            let left = -(Rink.Size.goal + Rink.Size.half) / 2 * ground.unit * dots - 18.5 * square
+            // As big as will go between the edge of the phone and whoever's in goal, and clear of the line.
+            let left = max(-Rink.Size.half * ground.unit * dots + 2 * square, -(Rink.Size.goal + Rink.Size.half) / 2 * ground.unit * dots - 18.5 * square)
             let top = (rinkEnd(umpire) * ground.unit + min(13, (room - 6 * square / dots) / 2)) * dots
             u[at] = SIMD4(Float(middle.x + way * left.rounded()), Float(middle.y + way * top.rounded()), Float(square), 1)
             func lens(_ i: Int) -> Float {

@@ -176,7 +176,8 @@ struct Front: View {
         }
         .simultaneousGesture(DragGesture(minimumDistance: 0).onChanged { _ in house.touched() })
         .statusBarHidden()
-        .persistentSystemOverlays(.hidden)
+        // Without the bar at the foot, one push up from your own goal on the air field sends you both home.
+        .persistentSystemOverlays(game == .field ? .automatic : .hidden)
         .preferredColorScheme(.dark)
         .sheet(item: $holding) { paper in
             sheet(paper)

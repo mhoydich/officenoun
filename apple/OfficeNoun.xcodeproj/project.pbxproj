@@ -27,6 +27,7 @@
 		19F23D214B736C3A12A1AFCD /* StationScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01C0D74D07B62833C4333BB4 /* StationScreen.swift */; };
 		1A6F98ED40E09911D8ABB431 /* StationModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8F4C7BFD5CACECBC471BE364 /* StationModel.swift */; };
 		1EDABF63396CAD4D13B165F5 /* Channel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 82DCB869B6719764E20220CE /* Channel.swift */; };
+		1F9D0496E6E4D1DBCF8A77DC /* PuckWalls.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8DD9B3B440D45B38EC6BD16B /* PuckWalls.swift */; };
 		20442E75516E567CB031B501 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 0020D6210259BA0FF31ACFB9 /* PrivacyInfo.xcprivacy */; };
 		204D726067EC076721AE20AB /* SchoolScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E7D7176E993D3C232BB3E33 /* SchoolScreen.swift */; };
 		26294B7B17B1B9800CE1E7F9 /* NowPlaying.swift in Sources */ = {isa = PBXBuildFile; fileRef = 595C3C573EC74ED24A3BE975 /* NowPlaying.swift */; };
@@ -109,6 +110,8 @@
 		9CF076E8128330E21A17A7AB /* Postcards.swift in Sources */ = {isa = PBXBuildFile; fileRef = 666373198E11BEFB1F5527DA /* Postcards.swift */; };
 		9D35D4BAC9F047D8A137A9ED /* OfficeNounApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 613F358B60D284BE456A3684 /* OfficeNounApp.swift */; };
 		9F88BC989023F7F9F7CF4479 /* Verdict.swift in Sources */ = {isa = PBXBuildFile; fileRef = F9737291D76D953CE1F4A42C /* Verdict.swift */; };
+		A07CC0C0174BA81236F4CD90 /* PuckFingers.swift in Sources */ = {isa = PBXBuildFile; fileRef = 16511EE96FC1117470D5DC0D /* PuckFingers.swift */; };
+		A093993F69B7886EA8509BD6 /* PuckFingers.swift in Sources */ = {isa = PBXBuildFile; fileRef = 16511EE96FC1117470D5DC0D /* PuckFingers.swift */; };
 		A4344004DEEFAA7FD8ADDB43 /* PuckNight.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8DABC2D8A6CA6CBA73A85C49 /* PuckNight.swift */; };
 		A4956C451AAA8D90E91FA9BA /* People.swift in Sources */ = {isa = PBXBuildFile; fileRef = 178BCA25FC9AC683C4BCAE46 /* People.swift */; };
 		A7FB2985AFB8B46C009F0783 /* CoinView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5BB570DD51A7F7E56B115A2 /* CoinView.swift */; };
@@ -149,10 +152,13 @@
 		EA767A2D44EB29930B0971AC /* Minute.swift in Sources */ = {isa = PBXBuildFile; fileRef = 036105726762B4C02AE7EFE9 /* Minute.swift */; };
 		F109992E9FFC6B75748F9F58 /* Channel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 82DCB869B6719764E20220CE /* Channel.swift */; };
 		F1D4E2541B1A9276D3EEF2C1 /* PuckSpot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E32A2204818B98718219D18 /* PuckSpot.swift */; };
+		F5253CAED29E580D04571752 /* PuckWalls.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8DD9B3B440D45B38EC6BD16B /* PuckWalls.swift */; };
+		F57CD28D9393D3B8922F4866 /* PuckWalls.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8DD9B3B440D45B38EC6BD16B /* PuckWalls.swift */; };
 		F6C266891416F5B653E250DC /* PhoneTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5F2B1DBE4A020B46F30FB572 /* PhoneTests.swift */; };
 		F9158820282FB83C4D8CDFDC /* GuideReader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9CCF3845DA3878C8A7854820 /* GuideReader.swift */; };
 		F91BD6BD978081B56289044E /* GuideReader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9CCF3845DA3878C8A7854820 /* GuideReader.swift */; };
 		F9D29E36E854F9B0EA273F2F /* Look.swift in Sources */ = {isa = PBXBuildFile; fileRef = D467E87B81AD51F75F50FE69 /* Look.swift */; };
+		FA7E58C482CE9F24387EDD6A /* PuckFingers.swift in Sources */ = {isa = PBXBuildFile; fileRef = 16511EE96FC1117470D5DC0D /* PuckFingers.swift */; };
 		FBDC13D6F450944F914F9A79 /* Channel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 82DCB869B6719764E20220CE /* Channel.swift */; };
 		FE8EAEB9095D2A9CFEDCF34F /* Card.swift in Sources */ = {isa = PBXBuildFile; fileRef = 238292C6BF8B4BE964A18DB0 /* Card.swift */; };
 		FF2BD04FA149F96235BD9805 /* Flip.swift in Sources */ = {isa = PBXBuildFile; fileRef = C8555D281D76E0FAA60E4728 /* Flip.swift */; };
@@ -213,6 +219,7 @@
 		0AAF88A86CE57B8D2FD5CD59 /* Coin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Coin.swift; sourceTree = "<group>"; };
 		13386A356B209FFB404AC00F /* Museum.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Museum.swift; sourceTree = "<group>"; };
 		1395D9D46B12E2FF51738844 /* Air.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Air.swift; sourceTree = "<group>"; };
+		16511EE96FC1117470D5DC0D /* PuckFingers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PuckFingers.swift; sourceTree = "<group>"; };
 		178BCA25FC9AC683C4BCAE46 /* People.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = People.swift; sourceTree = "<group>"; };
 		1BD04A91F12F503CD1CD96D2 /* OfficeNounTV.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = OfficeNounTV.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		1C2285904ABC861C23A4E243 /* AirFieldFingers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AirFieldFingers.swift; sourceTree = "<group>"; };
@@ -256,6 +263,7 @@
 		82DD9D946B2F18FE8E40F4BC /* Playback.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Playback.swift; sourceTree = "<group>"; };
 		853EFF1096B9955784545346 /* AirFieldLight.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AirFieldLight.swift; sourceTree = "<group>"; };
 		8DABC2D8A6CA6CBA73A85C49 /* PuckNight.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PuckNight.swift; sourceTree = "<group>"; };
+		8DD9B3B440D45B38EC6BD16B /* PuckWalls.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PuckWalls.swift; sourceTree = "<group>"; };
 		8F4C7BFD5CACECBC471BE364 /* StationModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StationModel.swift; sourceTree = "<group>"; };
 		910278F56A8C09E8559AA6B3 /* ReminderManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReminderManager.swift; sourceTree = "<group>"; };
 		95735C484DC648788B048818 /* Sounds.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sounds.swift; sourceTree = "<group>"; };
@@ -361,9 +369,11 @@
 				38F984E92ACB6181C0CDA8B6 /* Nap.swift */,
 				E2BBC4157496068BCFBE176E /* Nod.swift */,
 				71773AEDB19ABD137BEBB0D5 /* Puck.swift */,
+				16511EE96FC1117470D5DC0D /* PuckFingers.swift */,
 				8DABC2D8A6CA6CBA73A85C49 /* PuckNight.swift */,
 				FDF0BA2BB38C95F783143CE8 /* PuckOwl.swift */,
 				1E32A2204818B98718219D18 /* PuckSpot.swift */,
+				8DD9B3B440D45B38EC6BD16B /* PuckWalls.swift */,
 				5D1F62374961C493A91D6E04 /* Starters.swift */,
 				F9737291D76D953CE1F4A42C /* Verdict.swift */,
 			);
@@ -760,9 +770,11 @@
 				16800DDC983770A85553593F /* Playback.swift in Sources */,
 				8A79E7DF8BA41FF092AE8BC2 /* PlayerScreen.swift in Sources */,
 				0F69AF6CD7BBE21661648A79 /* Puck.swift in Sources */,
+				FA7E58C482CE9F24387EDD6A /* PuckFingers.swift in Sources */,
 				A4344004DEEFAA7FD8ADDB43 /* PuckNight.swift in Sources */,
 				D0BA80825BC4D169CE1DB0FC /* PuckOwl.swift in Sources */,
 				F1D4E2541B1A9276D3EEF2C1 /* PuckSpot.swift in Sources */,
+				1F9D0496E6E4D1DBCF8A77DC /* PuckWalls.swift in Sources */,
 				8CF91781B7A552C7CC05A472 /* ReminderManager.swift in Sources */,
 				412D38FCF1CC08AF4B429B63 /* RosterScreen.swift in Sources */,
 				7F75363A58AD2CBA8B02A463 /* SchoolScreen.swift in Sources */,
@@ -834,9 +846,11 @@
 				9CF076E8128330E21A17A7AB /* Postcards.swift in Sources */,
 				07824E85C61BF520CDE6C63E /* Posters.swift in Sources */,
 				58A59B8C9FAD0704F7B58EA3 /* Puck.swift in Sources */,
+				A07CC0C0174BA81236F4CD90 /* PuckFingers.swift in Sources */,
 				5F960598F4A4E036293B2700 /* PuckNight.swift in Sources */,
 				8E4A93A1323201B2034D116D /* PuckOwl.swift in Sources */,
 				BB39FAACDED457009F1F384A /* PuckSpot.swift in Sources */,
+				F57CD28D9393D3B8922F4866 /* PuckWalls.swift in Sources */,
 				45599261FD44DE6B72BB4BB4 /* Reception.swift in Sources */,
 				34C14C2405EDD5F753FB9D15 /* Room.swift in Sources */,
 				D68093E58083573D5ECF88BF /* Senses.swift in Sources */,
@@ -883,9 +897,11 @@
 				09CFBD5BB1C3EBC80F50AAB4 /* Playback.swift in Sources */,
 				2CDA90E51EEFDD632883D4C6 /* PlayerScreen.swift in Sources */,
 				0DF3EFC4A9C350225B34CBD6 /* Puck.swift in Sources */,
+				A093993F69B7886EA8509BD6 /* PuckFingers.swift in Sources */,
 				4E5B28E98FF5ADD5B407C899 /* PuckNight.swift in Sources */,
 				871E856CAB9FAF0A983804FB /* PuckOwl.swift in Sources */,
 				70A43258465F95027FCE63B2 /* PuckSpot.swift in Sources */,
+				F5253CAED29E580D04571752 /* PuckWalls.swift in Sources */,
 				58397ABE834A9D2FBB794378 /* ReminderManager.swift in Sources */,
 				55147D7A3343BE0D814D26BC /* RosterScreen.swift in Sources */,
 				204D726067EC076721AE20AB /* SchoolScreen.swift in Sources */,

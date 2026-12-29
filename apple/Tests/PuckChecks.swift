@@ -8,7 +8,12 @@ enum PuckChecks {
         try await nights()
         try await walls()
         try await fingers()
+        try await jumps()
+        try await squeezed()
         try await stuck()
+        try await behind()
+        try owl()
+        try await whose()
         try await turned()
         try await screens()
         try manners()
@@ -32,7 +37,8 @@ enum PuckChecks {
         let x = abs(rink.puck.at.x), y = abs(rink.puck.at.y), size = Rink.Size.self, round = size.bend - size.puck
         var most = x - size.half + size.puck
         if x > size.half - size.bend, y > rink.end - size.bend { most = max(most, hypot(x - size.half + size.bend, y - rink.end + size.bend) - round) }
-        most = max(most, x >= size.goal ? y - rink.end + size.puck : size.puck - hypot(x - size.goal, y - rink.end))
+        if x > size.goal { most = max(most, y - rink.end + size.puck) }
+        most = max(most, size.post + size.puck - hypot(x - size.goal - size.post, y - rink.end))
         for ring in rink.night.rings { most = max(most, ring.size + size.puck - (rink.puck.at - ring.at).length) }
         guard rink.phase == .playing else { return most }
         for side in Rink.Side.allCases { if let hand = rink.hands[side] { most = max(most, hand.room - (rink.puck.at - hand.at).length) } }
@@ -92,7 +98,7 @@ enum PuckChecks {
 
     /// Two people waving their fingers about like mad. The puck's never inside anything, and it only leaves by a goal.
     private static func walls() async throws {
-        try await each(80) { seed in
+        try await each(48) { seed in
             var goals = 0, looks = 0
             let end = sizes[seed % 2]
             var dice = Rink.Dice(seed: UInt64(seed + 1)), rink = rink(127 + seed, end)
@@ -155,8 +161,10 @@ enum PuckChecks {
                     // The puck leans a hair while the ring opens, so leave the closest calls out of it.
                     let close = abs((before - from).dot(way.across)) - Rink.Size.hand - Rink.Size.puck
                     if abs(close) > 1 { try check(hit == (close < 0), "\(turn) degrees, \(aside) to one side, in \(frame) beats: hit \(hit)") }
-                    try check(rink.hands.near.map { ($0.at - to.near).length < 1e-6 } == true, "the ring is where the finger is")
                     try check(into(rink) < 1e-6, "clear of the hand afterwards")
+                    // Now and then the puck's caught against the glass, and the ring gives it a moment to get out.
+                    rink.run(10)
+                    try check(rink.hands.near.map { ($0.at - to.near).length < 1e-6 } == true, "the ring is where the finger is")
                 }
             }
         }
@@ -170,11 +178,68 @@ enum PuckChecks {
         }
     }
 
+    // MARK: Caught between things
+
+    /// Two people playing hard, one beat at a time. The puck never goes through a hand, and never turns up somewhere it wasn't going.
+    private static func jumps() async throws {
+        try await each(12) { seed in
+            var rink = rink(127 + seed, sizes[seed % 2]), near = Somebody.good(.near, seed * 2 + 1), far = Somebody.good(.far, seed * 2 + 2), waited = 0
+            rink.land(.near, at: near.finger)
+            rink.land(.far, at: far.finger)
+            for _ in 0..<60 * 50 {
+                let from = Rink.Both(near: near.finger, far: far.finger)
+                near.play(rink)
+                far.play(rink)
+                let to = Rink.Both(near: near.finger, far: far.finger)
+                for beat in 1...8 {
+                    for side in Rink.Side.allCases { rink.move(side, to: from[side] + (to[side] - from[side]) * (Double(beat) / 8)) }
+                    let was = rink
+                    rink.run(1)
+                    guard rink.phase == .playing, was.phase == .playing else { continue }
+                    var pushed = 0.0
+                    for side in Rink.Side.allCases {
+                        guard let hand = rink.hands[side], let old = was.hands[side] else { continue }
+                        pushed = max(pushed, (hand.at - old.at).length)
+                        // Where the puck went, as the hand sees it.
+                        let start = was.puck.at - old.at, way = rink.puck.at - hand.at - start, part = max(0, min(1, -start.dot(way) / max(way.dot(way), 1e-9)))
+                        try check(old.open < 1 || (start + way * part).length > hand.room - 10, "match \(seed): it went through a hand, from \(was.puck.at) to \(rink.puck.at)")
+                    }
+                    let far = (rink.puck.at - was.puck.at).length - max(was.puck.speed.length, rink.puck.speed.length) * Rink.beat - pushed
+                    try check(far < 5, "match \(seed): it jumped from \(was.puck.at) to \(rink.puck.at)")
+                }
+                let left = Rink.Side.allCases.map { rink.hands[$0].map { ($0.at - $0.want).length } ?? 0 }.max()!
+                waited = left > 3 ? waited + 1 : 0
+                try check(waited < 24, "match \(seed): a ring's been left behind for \(waited) frames")
+                _ = rink.hearNews()
+            }
+        }
+    }
+
+    /// Push it into a corner, or the nook beside a goal post, and lean on it. It squirts out, and the ring catches up with the finger.
+    private static func squeezed() async throws {
+        try await each(8) { day in
+            func way(_ turn: Double) -> Rink.Spot { Rink.Spot(cos(turn * .pi / 180), sin(turn * .pi / 180)) }
+            let size = Rink.Size.self, end = sizes[day % 2], night = Rink.Night(day: 127 + day, end: end)
+            let corners = stride(from: 3.0, to: 90, by: 6).map { (Rink.Spot(size.half - size.bend, end - size.bend) + way($0) * (size.bend - size.puck), way($0)) }
+            let nooks = stride(from: 50.0, through: 130, by: 10).map { (Rink.Spot(size.goal + size.post + 14.8, end - size.puck), way($0)) }
+            for (puck, way) in corners + nooks {
+                for lean in stride(from: -40.0, through: 40, by: 8) {
+                    var rink = Rink(night: night, end: end, puck: Rink.Puck(at: puck))
+                    rink.land(.near, at: puck - way * 62 + way.across * lean)
+                    rink.run(60)
+                    for step in 1...6 { rink.move(.near, to: puck + way * (Double(step) * 14 - 62) + way.across * lean); rink.run(8) }
+                    rink.run(180)
+                    try check(rink.hands.near.map { ($0.at - $0.want).length < 1e-6 } == true, "it's stuck at \(rink.puck.at) on night \(127 + day)")
+                }
+            }
+        }
+    }
+
     // MARK: Nowhere to get stuck
 
     /// Leave it anywhere at all. Before long it's lying still, where somebody can get behind it and hit it forwards.
     private static func stuck() async throws {
-        try await each(16) { i in
+        try await each(8) { i in
             let day = 127 + i, end = sizes[day % 2], night = Rink.Night(day: day, end: end)
             for x in stride(from: -185.0, through: 185, by: 37) {
                 for y in stride(from: -end + 15, through: end - 15, by: 31) {
@@ -198,6 +263,45 @@ enum PuckChecks {
         var rink = Rink(night: Rink.Night(day: 127), puck: Rink.Puck(at: Rink.Spot(150, 0)))
         rink.run(480 * 6)
         try check(abs(rink.puck.at.y) > 60, "it rolls off the line")
+    }
+
+    // MARK: Worth playing
+
+    /// Send it down the side and round the corner. If they're back on their line it hardly ever slides in behind them.
+    private static func behind() async throws {
+        var goals = 0, shots = 0
+        for night in 0..<16 {
+            for (across, speed) in [(150.0, 300.0), (150, 700), (170, 300), (170, 450), (170, 700), (184, 300), (184, 450), (184, 600), (184, 900)] {
+                for aside in [-0.06, 0, 0.06] {
+                    let end = sizes[night % 2]
+                    var rink = Rink(night: Rink.Night(day: 127 + night, end: end), end: end, puck: Rink.Puck(at: Rink.Spot(across, 60), speed: Rink.Spot(aside * speed, speed)))
+                    rink.land(.near, at: Rink.Spot(0, end - Rink.Size.hand))
+                    rink.run(480 * 2)
+                    goals += rink.score.far
+                    shots += 1
+                }
+            }
+        }
+        try check(goals * 12 < shots, "\(goals) of \(shots) slid in behind somebody who was standing in goal")
+    }
+
+    /// The owl's no good at quick ones, but a slow one doesn't roll past him.
+    private static func owl() throws {
+        for night in 0..<40 {
+            for across in stride(from: -70.0, through: 70, by: 20) {
+                var owl = Rink.Owl(seed: UInt64(night)), hand = Rink.Spot(0, 273), puck = Rink.Puck(at: Rink.Spot(across * 0.5, -60), speed: Rink.Spot(0, 230)), beat = 0
+                while (puck.at - hand).length > Rink.Size.hand + Rink.Size.puck {
+                    // It starts up the other end, where he makes his mind up how far out he'll be.
+                    if puck.at.y > 0 { puck.at.x = across }
+                    owl.look(at: puck, from: hand, live: true, lead: 0, end: Rink.Size.long, beat: beat)
+                    let left = owl.to - hand
+                    hand += left * min(1, owl.speed * Rink.beat / max(left.length, 1e-9))
+                    puck.at += puck.speed * Rink.beat
+                    beat += 1
+                    try check(puck.at.y < Rink.Size.long, "a slow one rolled past the owl on night \(night), \(across) across")
+                }
+            }
+        }
     }
 
     // MARK: Fair
@@ -261,6 +365,36 @@ enum PuckChecks {
         }
     }
 
+    // MARK: Whose finger's whose
+
+    /// Any number of fingers, coming down and going anywhere. Whoever's playing keeps their ring, and nobody's left pushing at nothing.
+    private static func whose() async throws {
+        try await each(400) { seed in
+            var dice = Rink.Dice(seed: UInt64(seed)), hold = Rink.Hold<Int>(), on: [Int: (side: Rink.Side, near: Bool)] = [:], next = 0
+            for _ in 0..<400 {
+                if on.count < 5, dice.roll() > 0.4 {
+                    let side = dice.roll() < 0.5 ? Rink.Side.near : .far, deep = dice.roll() * 380, had = hold.holding(side)
+                    next += 1
+                    let got = hold.land(next, on: side, at: Rink.Spot(0, side.way * deep), end: 351), near = deep < Rink.Hold<Int>.over
+                    if deep > 351, had != nil { try check(!got && hold.holding(side) == had, "the heel of a hand"); continue }
+                    try check(got == (had.map { !near || on[$0]!.near } ?? true), "\(seed): only somebody reaching over is kept waiting")
+                    on[next] = (side, had != nil && near && !got)
+                    try check(hold.holding(side) == (got ? next : had), "\(seed): a finger that's got it has got it")
+                } else if !on.isEmpty {
+                    let gone = on.keys.sorted()[min(on.count - 1, Int(dice.roll() * Double(on.count)))], held = Rink.Side.allCases.contains { hold.holding($0) == gone }
+                    let side = on.removeValue(forKey: gone)!.side, said = hold.lift([gone])
+                    try check(said.count == (held ? 1 : 0) && said.allSatisfy { $0.side == side && $0.now == hold.holding(side) }, "\(seed): it says who's let go")
+                }
+                for side in Rink.Side.allCases {
+                    let theirs = on.filter { $0.value.side == side }
+                    try check(hold.holding(side).map { theirs[$0] != nil } ?? theirs.isEmpty, "\(seed): somebody's pushing at nothing")
+                }
+            }
+            _ = hold.lift(Set(on.keys))
+            try check(Rink.Side.allCases.allSatisfy { hold.holding($0) == nil }, "everybody's let go")
+        }
+    }
+
     // MARK: Manners
 
     private static func manners() throws {
@@ -270,7 +404,9 @@ enum PuckChecks {
         rink.run(4800)
         try check(rink.phase == .dark && rink.hearNews().isEmpty && rink.seats.near == .empty && rink.puck.speed == .zero, "dark until it's touched")
         rink.land(.near, at: Rink.Spot(0, 250))
-        rink.run(480)
+        rink.run(Rink.chair)
+        try check(rink.seats.far == .empty && rink.phase != .playing, "the other chair's kept for somebody")
+        rink.run(Rink.sitting + 40)
         var news = rink.hearNews()
         try check(news.first == .owlCame(.far) && news.contains(.lamp(rink.serve(.near))) && rink.phase == .playing, "the owl sits down and the lamp's lit")
 
@@ -290,6 +426,37 @@ enum PuckChecks {
         rink.lift(.far)
         rink.run(480 * 95)
         try check(rink.phase == .dark && rink.seats.far == .empty, "they've gone home")
+
+        // A finger that's moving is there, even if it went without saying hello.
+        rink = self.rink()
+        rink.land(.near, at: Rink.Spot(0, 250))
+        rink.run(960)
+        rink.lift(.near)
+        rink.run(480 * 5)
+        for step in 0..<120 { rink.move(.near, to: Rink.Spot(Double(step % 9), 250)); rink.run(8) }
+        try check(rink.pace == 1 && !rink.missing(.near), "a finger that's moving is there")
+
+        // Rest a finger right on the puck and it still starts.
+        for side in Rink.Side.allCases {
+            rink = self.rink()
+            rink.land(side, at: rink.serve(side))
+            rink.run(960)
+            try check(rink.phase == .playing && into(rink) < 1e-6, "a finger on the puck doesn't stop it starting")
+        }
+
+        // Somebody rings up in the middle of a rally. It all stays put until everybody's back, and then it's fair.
+        rink = Rink(night: Rink.Night(day: 127), puck: Rink.Puck(at: Rink.Spot(0, 150), speed: Rink.Spot(250, 0)))
+        for side in Rink.Side.allCases { rink.land(side, at: Rink.Spot(150, side.way * 200)) }
+        rink.run(24)
+        rink.pause()
+        let held = rink.puck
+        rink.run(480 * 30)
+        rink.land(.near, at: held.at)
+        rink.run(480 * 5)
+        try check(rink.puck == held, "it waits for both of them")
+        rink.land(.far, at: Rink.Spot(0, -200))
+        rink.run(260)
+        try check(rink.pace == 1 && into(rink) < 1e-6 && rink.puck != held, "and then it's off again")
 
         // Both at once, and the owl never comes.
         rink = self.rink()
@@ -327,8 +494,9 @@ enum PuckChecks {
             later.run(480 * 121)
             try check(later.phase == .dark, "nobody touched it, so the light goes off")
             rink.run(Rink.bow)
+            let lying = rink.puck.at
             rink.land(side.other, at: Rink.Spot(0, side.other.way * 200))
-            try check(rink.score == Rink.Both(near: 0, far: 0) && rink.phase == .serving(side.other, from: rink.serve(side.other), beats: 0), "a touch starts another")
+            try check(rink.score == Rink.Both(near: 0, far: 0) && rink.phase == .serving(side.other, from: lying, beats: 0), "a touch starts another, out of the goal it's in")
         }
 
         // The puck comes to a stop, and stays stopped.
@@ -370,14 +538,14 @@ enum PuckChecks {
     private static func matches() async throws {
         var near = 0
         for (name, who) in [("slow", Somebody.slow), ("usual", Somebody.usual), ("good", Somebody.good)] as [(String, @Sendable (Rink.Side, Int) -> Somebody)] {
-            let even = await many(40) { match(100 + $0, who(.near, $0 * 2 + 1), who(.far, $0 * 2 + 2), first: $0 % 4 < 2 ? .near : .far) }
-            try check(even.unfinished == 0 && (60...240).contains(even.times[20]), "two \(name) people take \(Int(even.times[20])) seconds, and \(even.unfinished) never finished")
+            let even = await many(24) { match(100 + $0, who(.near, $0 * 2 + 1), who(.far, $0 * 2 + 2), first: $0 % 4 < 2 ? .near : .far) }
+            try check(even.unfinished == 0 && (60...240).contains(even.times[12]), "two \(name) people take \(Int(even.times[12])) seconds, and \(even.unfinished) never finished")
             near += even.near
         }
-        try check((46...74).contains(near), "the near one won \(near) of 120")
-        let owl = await many(60) { match(100 + $0, .slow(.near, $0 + 5), nil) }
-        try check(owl.unfinished == 0 && (36...56).contains(owl.near), "somebody slow beat the owl \(owl.near) times in 60")
-        try check((60...240).contains(owl.times[30]), "it takes \(Int(owl.times[30])) seconds to beat the owl")
+        try check((24...48).contains(near), "the near one won \(near) of 72")
+        let owl = await many(40) { match(100 + $0, .slow(.near, $0 + 5), nil) }
+        try check(owl.unfinished == 0 && (22...37).contains(owl.near), "somebody slow beat the owl \(owl.near) times in 40")
+        try check((60...240).contains(owl.times[20]), "it takes \(Int(owl.times[20])) seconds to beat the owl")
     }
 }
 

@@ -356,6 +356,63 @@ final class PhoneTests: XCTestCase {
         XCTAssertEqual(heard?.playing, false)
     }
 
+    // MARK: The air field
+
+    @MainActor private func umpire(on day: Int = 129) throws -> AirField.Umpire {
+        Band.byHand = { _ in }
+        AirField.Umpire.tonight = { day }
+        let umpire = AirField.Umpire(folder: try phone(), roster: try library().roster)
+        umpire.lay(AirField.Ground(size: CGSize(width: 402, height: 874)))
+        return umpire
+    }
+
+    @MainActor func testTheAirFieldKeepsItsMatch() async throws {
+        let built = await AirField.Painter.kit.value
+        XCTAssertTrue(built != nil || MTLCreateSystemDefaultDevice() == nil, "the light didn’t compile")
+        let umpire = try umpire()
+        umpire.open()
+        umpire.land(.near, at: Rink.Spot(30, 200))
+        umpire.land(.far, at: Rink.Spot(30, -200))
+        for frame in 0...120 { umpire.run(to: 10 + Double(frame) / 60) }
+        XCTAssertEqual(umpire.rink.phase, .playing)
+        let end = umpire.rink.end
+        umpire.lay(AirField.Ground(size: CGSize(width: 874, height: 402)))
+        XCTAssertEqual(umpire.rink.phase, .playing, "somebody’s turned the phone on its side")
+        XCTAssertEqual(umpire.rink.end, end)
+        umpire.close()
+        XCTAssertEqual(umpire.rink.pace, 0, "somebody’s rung up")
+        umpire.run(to: 20)
+        XCTAssertEqual(umpire.rink.phase, .playing)
+    }
+
+    @MainActor func testTwoPeopleCanTellTheirRingsApart() throws {
+        for day in 127..<187 {
+            let umpire = try umpire(on: day), apart = umpire.color(.near) - umpire.color(.far)
+            XCTAssertGreaterThan((apart * apart).sum().squareRoot(), 0.2, "night \(day)")
+        }
+    }
+
+    /// The museum listens for touches too. If it got hold of the first finger, the second person's would never arrive.
+    @MainActor func testNothingTakesAFingerOffTheAirField() throws {
+        let pad = AirField.Pad(umpire: try umpire())
+        XCTAssertTrue(pad.isMultipleTouchEnabled)
+        XCTAssertFalse(pad.gestureRecognizerShouldBegin(UIPanGestureRecognizer()))
+        XCTAssertEqual(pad.editingInteractionConfiguration, .none)
+    }
+
+    /// Pushing up from the bottom edge is also how you leave the app. The phone waits for a second push, but only while its bar's there to see.
+    @MainActor func testAPushFromYourOwnGoalDoesntSendYouHome() async throws {
+        Band.byHand = { _ in }
+        let window = UIWindow(windowScene: try XCTUnwrap(UIApplication.shared.connectedScenes.first as? UIWindowScene))
+        let page = UIHostingController(rootView: AirField(folder: try phone(), roster: try library().roster) { })
+        window.rootViewController = page
+        window.isHidden = false
+        defer { window.isHidden = true }
+        for _ in 0..<40 where page.preferredScreenEdgesDeferringSystemGestures != .all { try await Task.sleep(for: .milliseconds(50)) }
+        XCTAssertEqual(page.preferredScreenEdgesDeferringSystemGestures, .all)
+        XCTAssertFalse(page.prefersHomeIndicatorAutoHidden)
+    }
+
     // MARK: Paper
 
     @MainActor func testThePassCanBeSentToSomebody() throws {

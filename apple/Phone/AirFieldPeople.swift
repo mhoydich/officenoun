@@ -33,6 +33,12 @@ extension AirField {
             self.lids = (Self.fours(lids.0 ?? 0x888888), Self.fours(lids.1 ?? 0x888888))
         }
 
+        /// Two rings nobody could tell apart. It'd happen about one night in eight.
+        func clashes(with other: Keeper) -> Bool {
+            let far = (left + right).squareRoot() - (other.left + other.right).squareRoot()
+            return (far * far).sum() < 0.26
+        }
+
         /// Glasses as light. Black ones have something in them that isn't, or else they're cream.
         private static func light(_ glasses: Squares?, _ columns: ClosedRange<Int>) -> SIMD3<Float> {
             var best = SIMD3<Float>(1, 0.94, 0.84), most: Float = 0
