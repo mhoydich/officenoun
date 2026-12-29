@@ -13,11 +13,12 @@ on:
         description: What to try the iPhone app on
         default: iPad
       mac:
-        description: Which of GitHub's Macs to use. The newest are often all busy.
+        description: Which of GitHub's Macs to use. The newest are often all busy. The Intel ones are slower, and usually free.
         type: choice
         default: macos-26
         options:
           - macos-26
+          - macos-26-intel
           - macos-15
 
 permissions:
@@ -32,17 +33,20 @@ jobs:
     name: ${{ matrix.name }}
     if: github.event_name == 'push'
     # Apple's own chips, with the iPhone and Apple TV simulators. Four jobs side by side, because they don't need each other, and a fifth waits too long for a machine.
-    runs-on: macos-26
-    timeout-minutes: 30
+    runs-on: ${{ matrix.mac || 'macos-26' }}
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
         include:
           - name: iPhone tests
             run: apple/Tools/build-apple.sh ios --only-test
+          # These two can have an Intel Mac, and there's nearly always one of those free. It's only too slow for a test that taps its way through an app.
           - name: iPhone builds and archives
+            mac: macos-26-intel
             run: apple/Tools/build-apple.sh ios && apple/Tools/publish-apple.sh ios && OFFICE_COIN=1 apple/Tools/publish-apple.sh ios
           - name: Apple TV
+            mac: macos-26-intel
             run: apple/Tools/build-apple.sh tvos --test && apple/Tools/publish-apple.sh tvos
           - name: Mac and the offline checks
             run: apple/Tools/check.sh && apple/Tools/build-apple.sh macos && apple/Tools/publish-apple.sh macos
@@ -61,7 +65,7 @@ jobs:
     name: ${{ github.event_name == 'push' && 'By hand only' || format('iPhone app on {0}', inputs.device) }}
     if: github.event_name == 'workflow_dispatch'
     runs-on: ${{ inputs.mac || 'macos-26' }}
-    timeout-minutes: 30
+    timeout-minutes: ${{ inputs.mac == 'macos-26-intel' && 90 || 30 }}
     steps:
       - name: Check out the native app only
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
