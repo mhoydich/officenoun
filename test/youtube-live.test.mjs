@@ -16,7 +16,7 @@ test("the key on its own and the whole address with the key in it come to the sa
 test("what's typed in is checked before it's used, and only one of these runs at a time", () => {
   assert.match(y, /"\$MINUTES" =~ \^\[0-9\]\{1,3\}\$/); assert.match(y, /"\$BASE" =~ \^\[0-9\]\{0,9\}\$/); assert.match(y, /group: youtube\n\s+cancel-in-progress: false/); assert.doesNotMatch(y.split("run: |")[1], /\$\{\{/);
 });
-test("twitch gets the copy with no coin address on it, and nobody gets to read the key", async () => {
-  const w = await readFile(new URL("../.github/workflows/twitch.yml", import.meta.url), "utf8"); assert.match(w, /live\/plain\.m3u8/); assert.doesNotMatch(w, /window\.m3u8/); assert.match(w, /secrets\.TWITCH_STREAM_KEY/); assert.match(w, /group: twitch\n\s+cancel-in-progress: false/);
-  assert.doesNotMatch(w, /echo[^\n]*\$KEY|set -x/); assert.match(w, /sed -u "s#\$KEY#\(the key\)#g"/); assert.match(w, /-c copy/); assert.doesNotMatch(w, /schedule:|push:/);
+test("twitch gets one finished film we name, never the feed with the coin's address, and nobody gets to read the key", async () => {
+  const w = await readFile(new URL("../.github/workflows/twitch.yml", import.meta.url), "utf8"); assert.match(w, /"\$FILM" =~ \^\[0-9a-f\]\{7,40\}/); assert.doesNotMatch(w, /\.m3u8/); assert.equal((w.match(/secrets\./g) || []).length, 1); assert.match(w, /KEY: \$\{\{ secrets\.TWITCH_STREAM_KEY \}\}/); assert.match(w, /group: twitch\n\s+cancel-in-progress: false/);
+  assert.doesNotMatch(w.replace('echo "::add-mask::$KEY"', ""), /echo[^\n]*\$KEY|set -x/); assert.match(w, /live\.twitch\.tv\/app\/\$KEY" >\/dev\/null 2>&1/); assert.match(w, /-c copy/); assert.doesNotMatch(w, /schedule:|push:|pull_request/); assert.doesNotMatch(w.split("run: |")[1], /\$\{\{/);
 });
