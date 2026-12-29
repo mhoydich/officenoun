@@ -16,7 +16,7 @@ enum Horse {
     static func picture(_ horse: Int, rider: Int? = nil, _ pose: Pose = .standing, eyes: Eyes = .ahead) -> CGImage? {
         let key = Key(horse: horse, rider: rider, pose: pose, eyes: eyes)
         if let known = drawn[key] { return known }
-        if drawn.count > 60 { drawn = [:] }
+        if drawn.count > 160 { drawn = [:] } // a race and everybody watching it is about sixty
         drawn[key] = paint(horse, rider, pose, eyes).image()
         return drawn[key]
     }
@@ -37,12 +37,21 @@ enum Horse {
 
     // MARK: The paint
 
+    /// The twelve who live here, and then whoever's been brought to run with them.
+    static func coat(_ horse: Int) -> (body: UInt32, dark: UInt32) {
+        let guests: [(UInt32, UInt32)] = [(0xf58a2b, 0x5b2f16), (0x4a5f8f, 0x1b2442), (0x8fdc3c, 0x2f6b23), (0xfbf8f0, 0x13204d), (0x8fdc3c, 0x2f6b23), (0x4a5f8f, 0x1b2442), (0x8a4b26, 0x3b2214), (0x5b97ff, 0x17307c)]
+        let guest = horse - RaceHorse.catalog.count
+        if guests.indices.contains(guest) { return guests[guest] }
+        let ours = RaceHorse.horse(horse)
+        return (ours.bodyHex, ours.darkHex)
+    }
+
     private static func paint(_ horse: Int, _ rider: Int?, _ pose: Pose, _ eyes: Eyes) -> Sheet {
-        let coat = RaceHorse.horse(horse), frame: Int? = if case .running(let i) = pose { i & 3 } else { nil }
+        let coat = coat(horse), frame: Int? = if case .running(let i) = pose { i & 3 } else { nil }
         let up = frame.map { [1, 0, 1, 0][$0] } ?? 0, nod = frame.map { [0, -1, 0, 1][$0] } ?? 0, top = 14 - up
         let legs = frame.map { gallop[$0] } ?? stand, tail = frame.map { tails[$0] } ?? hanging
-        let near: [Character: UInt32] = ["c": coat.bodyHex, "s": mix(coat.bodyHex, coat.darkHex, 0.45), "m": coat.darkHex, "h": mix(coat.darkHex, 0, 0.35)]
-        let far: [Character: UInt32] = ["s": mix(coat.bodyHex, coat.darkHex, 0.75), "h": mix(coat.darkHex, 0, 0.5)]
+        let near: [Character: UInt32] = ["c": coat.body, "s": mix(coat.body, coat.dark, 0.45), "m": coat.dark, "h": mix(coat.dark, 0, 0.35)]
+        let far: [Character: UInt32] = ["s": mix(coat.body, coat.dark, 0.75), "h": mix(coat.dark, 0, 0.5)]
         var sheet = Sheet(wide, tall)
         sheet.lay(legs.far, far, top)
         sheet.lay(tail, near, top)
@@ -61,10 +70,10 @@ enum Horse {
 
     /// The horse out of New Here, in this one's colours and this one's glasses.
     private static func head(_ horse: Int, _ eyes: Eyes) -> [UInt32?] {
-        let coat = RaceHorse.horse(horse), light = mix(coat.bodyHex, 0xffffff, 0.72), warm = mix(coat.bodyHex, 0xffffff, 0.12)
-        let dye: [UInt32: UInt32] = [0xffe939: light, 0xd4a015: warm, 0xd08b11: coat.bodyHex, 0xc16710: coat.darkHex, 0: 0x0b0b10]
+        let coat = coat(horse), light = mix(coat.body, 0xffffff, 0.72), warm = mix(coat.body, 0xffffff, 0.12)
+        let dye: [UInt32: UInt32] = [0xffe939: light, 0xd4a015: warm, 0xd08b11: coat.body, 0xc16710: coat.dark, 0: 0x0b0b10]
         var cells = bare.map { $0.map { dye[$0] ?? $0 } }
-        if let roster = Cast.roster, let worn = roster.glasses.first(where: { $0.label == glasses[coat.id % glasses.count] + " noggles" }) {
+        if let roster = Cast.roster, let worn = roster.glasses.first(where: { $0.label == glasses[horse % glasses.count] + " noggles" }) {
             for (i, color) in worn.pixels.enumerated() where color != 0 && cells.indices.contains(i) { cells[i] = roster.palette[Int(color)] }
         }
         return looking(cells, eyes)

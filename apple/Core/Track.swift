@@ -5,8 +5,8 @@ import Foundation
 struct Track: Sendable {
     static let names = ["true copper", "second coffee", "reply all", "casual friday", "out of office", "paper jam",
                         "per my last email", "lost badge", "fire drill", "the other monday", "snack drawer", "quick question",
-                        "thousand oaks sun", "東京ゴジラ", "gbabysl1me", "unagi"]
-    static let guests = [877: [12, 13, 14, 2, 4, 6, 8, 9], 2893: [12, 13, 14, 15, 0, 1, 3, 5]]
+                        "thousand oaks sun", "東京ゴジラ", "gbabysl1me", "unagi", "back in five", "nearly friday", "stewball", "refinery blues"]
+    static let guests = [877: [12, 13, 14, 2, 4, 6, 8, 9], 2893: [12, 13, 14, 15, 16, 17, 18, 19]]
     private static let epoch = 1_798_149_600.0
     private static let genesis = 1_692_803_367
     static let off = 115.0
