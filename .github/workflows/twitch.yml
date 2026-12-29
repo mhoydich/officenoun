@@ -1,43 +1,44 @@
-# hands the holiday window on to twitch, all day. it's the copy with a link where the coin's address is.
-# nothing's drawn here: ffmpeg reads the finished pieces off our own server and passes them along as they are.
+# plays one finished film on twitch, round and round, for as long as you say. it's a rerun, so the title says [Rerun].
+# nothing's drawn or encoded here: ffmpeg reads the film off a branch and hands it on as it is. no coin address in it.
 # the stream key lives in this repo's secrets as TWITCH_STREAM_KEY and isn't printed or kept anywhere.
 name: twitch
 on:
   workflow_dispatch:
     inputs:
       minutes:
-        description: how long to keep going (it starts the next one itself)
-        default: "345"
+        description: how long to keep going
+        default: "60"
+      film:
+        description: the commit and file of the film, like 0123abc/show.mp4
+        required: true
 permissions:
-  actions: write
   contents: read
 concurrency:
   group: twitch
   cancel-in-progress: false
 jobs:
-  window:
+  show:
     runs-on: ubuntu-latest
-    timeout-minutes: 358
+    timeout-minutes: 350
     steps:
       - name: something to send it with
         run: command -v ffmpeg >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null; }
-      - name: pass it along
+      - name: on with the show
         env:
           KEY: ${{ secrets.TWITCH_STREAM_KEY }}
           MINUTES: ${{ inputs.minutes }}
-          GH_TOKEN: ${{ github.token }}
-          FEED: https://live.officenoun.pages.dev/live/plain.m3u8
+          FILM: ${{ inputs.film }}
         run: |
           [ -n "$KEY" ] || { echo "there's no stream key yet"; exit 1; }
-          KEY=$(tr -d '[:space:]' <<<"$KEY" | sed -E 's#.*/app/##')
-          [[ "$MINUTES" =~ ^[0-9]{1,3}$ && "$KEY" =~ ^[A-Za-z0-9_-]{16,120}$ ]] || { echo "that isn't a key, or the minutes aren't a number"; exit 1; }
-          end=$((SECONDS + MINUTES * 60)); bad=0
-          while [ $SECONDS -lt $end ]; do
-            if curl -sf -m 20 "$FEED" | grep -q ENDLIST; then echo "that's friday finished"; exit 0; fi
-            began=$SECONDS
-            timeout $((end - SECONDS)) ffmpeg -hide_banner -nostdin -loglevel error -i "$FEED" -c copy -bsf:a aac_adtstoasc -flvflags no_duration_filesize -f flv "rtmp://live.twitch.tv/app/$KEY" 2>&1 | sed -u "s#$KEY#(the key)#g" | head -40 || true
-            [ $((SECONDS - began)) -gt 120 ] && bad=0 || bad=$((bad + 1))
-            [ $bad -lt 20 ] || { echo "twenty in a row went wrong"; exit 1; }
-            echo "it stopped after $((SECONDS - began)) seconds. again."; sleep 5
+          KEY=$(tr -d '[:space:]' <<<"$KEY" | sed -E 's#.*/app/##'); echo "::add-mask::$KEY"
+          [[ "$KEY" =~ ^[A-Za-z0-9_-]{16,120}$ && "$MINUTES" =~ ^[0-9]{1,3}$ && "$FILM" =~ ^[0-9a-f]{7,40}/[a-z0-9-]+\.mp4$ ]] || { echo "that isn't a key, or a film we know"; exit 1; }
+          curl -sfL "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$FILM" -o film.mp4
+          end=$((SECONDS + MINUTES * 60)); tries=0; good=0
+          while [ $((end - SECONDS)) -gt 20 ] && [ $tries -lt 6 ]; do
+            tries=$((tries + 1)); echo "go $tries, $(((end - SECONDS) / 60)) minutes left"
+            ffmpeg -hide_banner -nostdin -loglevel fatal -re -stream_loop -1 -i film.mp4 -t $((end - SECONDS)) -c copy \
+              -flvflags no_duration_filesize -f flv "rtmp://live.twitch.tv/app/$KEY" >/dev/null 2>&1 && { good=1; break; }
+            echo "it stopped. trying again"; sleep 5
           done
-          gh workflow run twitch.yml -R "$GITHUB_REPOSITORY" -f minutes="$MINUTES"
+          [ $good = 1 ] || { echo "twitch wouldn't take it"; exit 1; }
+          echo "that's the show"
