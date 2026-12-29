@@ -3,6 +3,8 @@ import SwiftUI
 /// Whoever won it, and him. Everybody else comes in behind, in the order they came.
 struct RaceHome: View {
     let evening: Evening
+    /// Somebody's thumb might still be drumming when he comes in, and that's not them asking to go again.
+    @State private var ready = false
 
     private struct Place: Identifiable { let id: Int, people: [PlayerIdentity] }
 
@@ -32,7 +34,8 @@ struct RaceHome: View {
                     .saidAloud("Nobody saw it coming. \(horse). \(says)")
                 BigNumber(evening: evening)
             }
-            BigNext(name: "race.again", words: "again") { evening.send(.derbyReset) }
+            BigNext(name: "race.again", words: "again") { if ready { evening.send(.derbyReset) } }
+                .task { try? await Task.sleep(for: .seconds(0.6)); ready = true }
         }
         .frame(width: Big.size.width, height: Big.size.height)
     }

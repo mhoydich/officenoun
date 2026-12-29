@@ -36,9 +36,9 @@ enum RaceDowns {
 
     struct Layer { let images: [CGImage?], wide: Int, tall: Int }
 
-    /// The hills across the bay, the refinery, and the water tower.
+    /// The hills across the bay, the refinery, and the water tower. Nothing's any taller than this, because what he's saying goes just above it.
     static let far: Layer = {
-        let wide = 800, tall = 52
+        let wide = 800, tall = 36
         var it = RaceStencil(wide, tall, tones: 3)
         // Palos Verdes, going down into the sea.
         for x in 0..<230 { let up = 4 + 7 * exp(-pow(Double(x - 60) / 62, 2)) + 3.5 * exp(-pow(Double(x - 128) / 30, 2)) + sin(Double(x) / 5) * 0.5 - Double(max(0, x - 150)) * 0.09; it.box(0, x, 0, 1, max(0, Int(up.rounded()))) }
@@ -53,7 +53,7 @@ enum RaceDowns {
         return Layer(images: it.images(), wide: wide, tall: tall)
     }()
     /// Where the flame is on it, and how far up.
-    static let flame = (x: 409, up: 41)
+    static let flame = (x: 409, up: 33)
 
     private static func works(_ it: inout RaceStencil, at x: Int) {
         func tank(_ dx: Int, _ across: Int, _ high: Int) { it.box(1, x + dx, 0, across, high); it.box(1, x + dx + 1, high, across - 2, 1); it.box(1, x + dx + across / 2 - 1, high + 1, 2, 1) }
@@ -71,8 +71,8 @@ enum RaceDowns {
         for up in [6, 12, 18, 24] { it.box(1, x + 88, up, 16, 1) }
         for up in [0, 12] { it.line(1, (x + 88, up), (x + 93, up + 6)); it.line(1, (x + 98, up + 6), (x + 103, up)) }
         // The flare. There's always a flame on it.
-        it.box(1, x + 78, 0, 2, 38); it.box(1, x + 77, 38, 4, 1); it.box(1, x + 78, 39, 2, 2)
-        it.line(1, (x + 72, 0), (x + 78, 22)); it.line(1, (x + 85, 0), (x + 80, 22))
+        it.box(1, x + 78, 0, 2, 30); it.box(1, x + 77, 30, 4, 1); it.box(1, x + 78, 31, 2, 2)
+        it.line(1, (x + 72, 0), (x + 78, 17)); it.line(1, (x + 85, 0), (x + 80, 17))
         // Pipes along the bottom, and two more tanks at the end.
         it.box(1, x + 30, 5, 62, 1); it.box(1, x + 30, 3, 62, 1)
         for i in 0..<13 { it.box(1, x + 31 + i * 5, 0, 1, 5) }
@@ -80,14 +80,14 @@ enum RaceDowns {
     }
 
     private static func tower(_ it: inout RaceStencil, at x: Int) {
-        for (top, foot) in [(-7, -10), (7, 10)] { for thick in 0..<2 { it.line(1, (x + foot + thick, 0), (x + top + thick, 24)) } }
-        it.box(1, x - 2, 0, 1, 24); it.box(1, x + 4, 0, 1, 24); it.box(1, x, 0, 3, 24)
-        for up in [8, 16] { it.box(1, x - 9, up, 20, 1) }
+        for (top, foot) in [(-8, -10), (8, 10)] { for thick in 0..<2 { it.line(1, (x + foot + thick, 0), (x + top + thick, 16)) } }
+        it.box(1, x - 2, 0, 1, 16); it.box(1, x + 4, 0, 1, 16); it.box(1, x, 0, 3, 16)
+        it.box(1, x - 9, 8, 20, 1)
         it.line(1, (x - 9, 0), (x + 9, 8)); it.line(1, (x + 9, 0), (x - 8, 8)); it.line(1, (x - 8, 8), (x + 8, 16)); it.line(1, (x + 9, 8), (x - 7, 16))
-        it.box(1, x - 11, 24, 24, 1)
-        it.round(1, Double(x) + 0.5, 30.5, 11, 6.5)
-        for up in 0..<5 { it.box(1, x - 9 + up * 2, 36 + up, 20 - up * 4, 1) }
-        it.box(1, x, 41, 2, 2)
+        it.box(1, x - 11, 16, 24, 1)
+        it.round(1, Double(x) + 0.5, 22.5, 11, 6.5)
+        for up in 0..<5 { it.box(1, x - 9 + up * 2, 28 + up, 20 - up * 4, 1) }
+        it.box(1, x, 33, 2, 2)
     }
 
     // MARK: Nearer

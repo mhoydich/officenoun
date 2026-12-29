@@ -81,6 +81,9 @@ struct BigWalk<Inside: View>: View {
 }
 
 extension View {
+    /// For a big canvas. If it shares a layer with anything that comes and goes, it's drawn all over again every time, and an old television stumbles.
+    func byItself() -> some View { compositingGroup() }
+
     /// Everybody blinks, and never all at once.
     func blinks(_ shut: Binding<Bool>, still: Bool) -> some View {
         task(id: still) {

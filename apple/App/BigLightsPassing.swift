@@ -228,6 +228,7 @@ extension BigLights {
                 }
                 .frame(width: Big.size.width + Self.out * 2, height: Self.tall)
             }
+            .byItself()
             .position(x: Big.size.width / 2, y: Self.top + Self.tall / 2)
             .task(id: playing) {
                 fading = true

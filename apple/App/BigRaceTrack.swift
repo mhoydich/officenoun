@@ -48,14 +48,11 @@ struct RacePainter: RaceInk {
     func paint(_ c: GraphicsContext) {
         var c = c
         c.translateBy(x: spill, y: spill)
-        if reel.closer > 1.0005 {
-            c.translateBy(x: RaceReel.post, y: reel.toward)
-            c.scaleBy(x: reel.closer, y: reel.closer)
-            c.translateBy(x: -RaceReel.post, y: -reel.toward)
-        }
+        // Everybody in the stand's a long way off, so they hardly come any closer, and the roof stays out of what's being said.
+        var land = closer(c, 1 + (reel.closer - 1) * 0.3)
+        c = closer(c, reel.closer)
         let dusk = RaceDusk.at(reel.evening), lift = down(5.6) - Self.back
         if swing > 0 {
-            var land = c
             land.translateBy(x: 0, y: lift)
             sky(land, dusk, lift)
             far(land, dusk)
@@ -74,6 +71,15 @@ struct RacePainter: RaceInk {
         nearRail(c, dusk)
         // The lights go out on one and come up on the other.
         if reel.still, let opened = reel.opened, reel.clock - opened < 0.6 { box(c, Color(rgb: 0x0d0a0e).opacity(1 - RaceReel.ease((reel.clock - opened) / 0.6)), left, -spill, right - left, foot + spill) }
+    }
+
+    private func closer(_ c: GraphicsContext, _ much: Double) -> GraphicsContext {
+        guard much > 1.0005 else { return c }
+        var c = c
+        c.translateBy(x: RaceReel.post, y: reel.toward)
+        c.scaleBy(x: much, y: much)
+        c.translateBy(x: -RaceReel.post, y: -reel.toward)
+        return c
     }
 
     // MARK: The grass

@@ -60,15 +60,19 @@ extension RacePainter {
     // MARK: The town, and the palms
 
     func far(_ c: GraphicsContext, _ dusk: RaceDusk) {
-        let q = Double(RaceDowns.square), gone = camera - RaceCamera.gate
-        func lay(_ layer: RaceDowns.Layer, _ paints: [Color], _ x: Double, _ foot: Double) {
-            for (image, color) in zip(layer.images, paints) { stamp(c, image, color, x, foot - Double(layer.tall) * q, Double(layer.wide) * q, Double(layer.tall) * q) }
+        let q = Double(RaceDowns.square), gone = camera - RaceCamera.gate, town = 960 - gone * 0.1 + turned(8.5) - 1560
+        func lay(_ image: CGImage?, _ color: Color, _ layer: RaceDowns.Layer, _ x: Double, _ foot: Double, on c: GraphicsContext) {
+            stamp(c, image, color, x, foot - Double(layer.tall) * q, Double(layer.wide) * q, Double(layer.tall) * q)
         }
-        let town = 960 - gone * 0.1 + turned(8.5) - 1560
-        lay(RaceDowns.far, [dusk[.hills], dusk[.works], Look.bulb.opacity(dusk.lamps * 0.9)], town, 372)
+        for (image, color) in zip(RaceDowns.far.images, [dusk[.hills], dusk[.works], Look.bulb.opacity(dusk.lamps * 0.9)]) { lay(image, color, RaceDowns.far, town, 372, on: c) }
         flame(c, town + Double(RaceDowns.flame.x) * q, 372 - Double(RaceDowns.flame.up) * q, dusk)
         box(c, dusk[.hedge], left, 366, right - left, 90)
-        lay(RaceDowns.palms, [dusk[.palms]], 960 - gone * 0.3 + turned(7.5) - 1160, 420)
+        // There's no telling what's behind the stand, so nothing is.
+        for (a, b) in [(left, min(right, sat(Self.starts))), (max(left, sat(Self.stops)), right)] where a < b {
+            var c = c
+            c.clip(to: Path(CGRect(x: a, y: 0, width: b - a, height: 420)))
+            lay(RaceDowns.palms.images[0], dusk[.palms], RaceDowns.palms, 960 - gone * 0.3 + turned(7.5) - 1160, 420, on: c)
+        }
         box(c, dusk[.palms], left, 414, right - left, 40)
     }
 
@@ -93,21 +97,23 @@ extension RacePainter {
     private static var starts: Double { 8900 }
     private static var stops: Double { 15_400 }
 
+    /// It goes by a bit slower than they do.
+    private static var speed: Double { 0.74 }
+    private func sat(_ x: Double) -> Double { 960 + (x - camera) * Self.speed + turned(6.3) }
+
     /// All of us. Everybody gets up as they come past.
     func stand(_ c: GraphicsContext, _ dusk: RaceDusk) {
-        let q = Double(RaceDowns.square), speed = 0.74
-        func at(_ x: Double) -> Double { 960 + (x - camera) * speed + turned(6.3) }
-        let from = at(Self.starts), to = at(Self.stops)
+        let q = Double(RaceDowns.square), from = sat(Self.starts), to = sat(Self.stops)
         guard from < right, to > left else { return }
-        let a = max(left, from), b = min(right, to), top = 150.0
-        box(c, dusk[.stand], a, top, b - a, 270)
+        let a = max(left, from), b = min(right, to), top = 174.0
+        box(c, dusk[.stand], a, top, b - a, 246)
         let wide = 128.0, apart = 100.0, front = reel.front, lights = dusk.lamps
         for row in (0..<3).reversed() {
-            let head = 300.0 - Double(row) * 62, first = from + 20 + Double(row % 2) * apart / 2
+            let head = 324.0 - Double(row) * 62, first = from + 20 + Double(row % 2) * apart / 2
             box(c, dusk[.seats], a, head + 74, b - a, 62)
             var seat = max(0, Int(((left - wide - first) / apart).rounded(.up)))
             while first + Double(seat) * apart < min(right, to - 90) {
-                let who = seat &* 7 &+ row &* 31, x = first + Double(seat) * apart, along = Self.starts + (x + 64 - from) / speed
+                let who = seat &* 7 &+ row &* 31, x = first + Double(seat) * apart, along = Self.starts + (x + 64 - from) / Self.speed
                 // How close they are, and how close they are to the end of it.
                 let near = max(0, 1 - abs(along - front + 200) / 1500), keen = max(near, min(1, max(0, (reel.evening - 0.9) / 0.06)))
                 let beat = reel.clock * (2.3 + Double(who % 5) * 0.17) + Double(who % 11) / 11, jump = keen > 0.05 && !reel.still ? (abs(sin(beat * .pi)) * 4 * keen).rounded() : 0
@@ -116,15 +122,17 @@ extension RacePainter {
             }
         }
         // It's darkest at the bottom, behind the ones who are running.
-        c.fill(Path(CGRect(x: a, y: top, width: b - a, height: 270)), with: .linearGradient(Gradient(colors: [dusk[.stand].opacity(dusk.crowd), dusk[.stand].opacity(min(0.94, dusk.crowd + 0.26))]), startPoint: CGPoint(x: 0, y: top), endPoint: CGPoint(x: 0, y: top + 240)))
+        c.fill(Path(CGRect(x: a, y: top, width: b - a, height: 246)), with: .linearGradient(Gradient(colors: [dusk[.stand].opacity(dusk.crowd), dusk[.stand].opacity(min(0.94, dusk.crowd + 0.26))]), startPoint: CGPoint(x: 0, y: top), endPoint: CGPoint(x: 0, y: top + 240)))
+        // There's a wall in front of them, or all you'd see under the rail is feet.
+        box(c, dusk[.palms], a, 396, b - a, 60)
         let bay = Double(RaceDowns.roof.wide) * q, roof = zip(RaceDowns.roof.images, [dusk[.roof], dusk[.stand], Look.bulb.opacity(0.25 + 0.75 * lights)]).map { ink(c, $0, $1) }
         var x = from + max(0, ((left - from) / bay).rounded(.down)) * bay
         while x < min(right, to) {
-            for it in roof { put(c, it, x, 114, bay, 54) }
-            box(c, dusk[.roof], x, 162, 2 * q, 250)
+            for it in roof { put(c, it, x, 138, bay, 54) }
+            box(c, dusk[.roof], x, 186, 2 * q, 226)
             x += bay
         }
-        glow(c, Self.warm.opacity(0.22 * lights), (a + b) / 2, 170, (b - a) * 1.5, 320)
+        glow(c, Self.warm.opacity(0.22 * lights), (a + b) / 2, 194, (b - a) * 1.5, 320)
     }
 
     // MARK: The post
@@ -147,10 +155,10 @@ extension RacePainter {
         }
         c.fill(white, with: .color(Look.cream))
         c.fill(black, with: .color(Look.ink))
-        // It stops short of what's being said along the top.
-        box(c, Look.cream, x - 1.5 * q, foot - 40 * q, 3 * q, 40 * q)
-        glow(c, Self.warm.opacity(0.35 + 0.35 * bright), x, foot - 44 * q, 520, 520)
-        stamp(c, RaceDowns.sun, Look.bulb, x - 5.5 * q, foot - 49.5 * q, 11 * q, 11 * q)
+        // It stops short of what's being said along the top, however close you are.
+        box(c, Look.cream, x - 1.5 * q, foot - 31 * q, 3 * q, 31 * q)
+        glow(c, Self.warm.opacity(0.35 + 0.35 * bright), x, foot - 35 * q, 520, 520)
+        stamp(c, RaceDowns.sun, Look.bulb, x - 5.5 * q, foot - 40.5 * q, 11 * q, 11 * q)
     }
 
     // MARK: The gate

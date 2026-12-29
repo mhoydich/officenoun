@@ -64,7 +64,8 @@ private struct RaceRun: View {
                 .animation(evening.still ? .easeInOut(duration: 0.3) : .spring(response: 0.34, dampingFraction: 0.74), value: taken)
             // This is when you find yourself. They're over everybody's head for as long as the count takes.
             if waiting { RaceNames(signs: gate).animation(evening.still ? nil : .easeInOut(duration: 0.34), value: places).transition(.asymmetric(insertion: .opacity.animation(.easeOut(duration: 0.3)), removal: .opacity.animation(.easeOut(duration: 0.1)))) }
-            line(waiting || taken ? "" : evening.said(derby.callout))
+            // They're running out into the sun, and nobody needs telling. He starts when there's something to say.
+            line(waiting || taken || derby.elapsed < 1.55 ? "" : evening.said(derby.callout))
             BigButton(name: "race.drum", says: says(derby), first: true, act: { evening.send(.derbyCheer(0.5)) }) { Color.clear.frame(width: Big.size.width, height: Big.size.height) }
         }
         .frame(width: Big.size.width, height: Big.size.height)
@@ -119,11 +120,12 @@ private struct RaceTape: View {
     #endif
 
     var body: some View {
-        TimelineView(.animation(paused: taken)) { _ in
+        TimelineView(.animation(minimumInterval: 1 / 60, paused: taken)) { _ in
             let _ = reel.step(to: CACurrentMediaTime()), painter = RacePainter(reel: reel, spill: Double(spill), clock: reel.clock)
             Canvas(opaque: true) { c, _ in painter.paint(c) }
         }
         .frame(width: Big.size.width + spill * 2, height: Big.size.height + spill * 2)
+        .byItself()
         .accessibilityHidden(true)
     }
 }

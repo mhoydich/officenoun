@@ -114,6 +114,7 @@ extension BigLights {
                 }
                 .frame(width: Big.size.width + Self.out * 2, height: Plan.roof + Self.out)
             }
+            .byItself()
             .position(x: Big.size.width / 2, y: (Plan.roof - Self.out) / 2)
             .allowsHitTesting(false)
             .accessibilityHidden(true)
