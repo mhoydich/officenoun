@@ -1,7 +1,7 @@
 # Office Noun · App Store Connect Release Pack
 
-**Version:** `1.0.0` (Build `3`)  
-**Bundle Identifier:** `xyz.officenoun.tv` (register under your Apple Developer Team before uploading)  
+**Version:** `1.0.0` (each upload gets its own build number)  
+**Bundle Identifier:** `xyz.officenoun.tv` (permanent once the first build is uploaded)  
 **Platforms:** iPhone, iPad, Apple TV, Mac  
 **Minimum OS:** iOS 17.0, iPadOS 17.0, tvOS 17.0, macOS 14.0  
 **Export Compliance:** `ITSAppUsesNonExemptEncryption = NO` (standard HTTPS only)
@@ -15,6 +15,7 @@
 - **Primary Category:** `Entertainment`
 - **Secondary Category:** `Education`
 - **Age Rating:** `4+` (No objectionable content, no user-generated feeds, no accounts, no ads, no in-app purchases)
+- **Newer age questions:** Social media: No. Shared Location: No. Dating and Relationships: No. (Check these against the finished app before submitting.)
 - **Price:** Free
 - **Support URL:** `https://officenoun.xyz/about/`
 - **Marketing URL:** `https://officenoun.xyz/`
@@ -24,7 +25,7 @@
 > Watch The Office and The Walls live, browse the local-time guide with artist filters, meet a new El Segundo Noun every morning, and explore 36 picture lessons offline.
 
 ### Keywords (100 chars max)
-> live tv,art gallery,pixel art,nouns,short films,el segundo,picture lessons,tv guide,apple tv
+> live tv,art gallery,pixel art,nouns,short films,el segundo,picture lessons
 
 ### Description
 > Office Noun brings the El Segundo broadcast desk, gallery wall, daily roster, and picture school to iPhone, iPad, Apple TV, and Mac.
@@ -73,25 +74,48 @@
 
 ---
 
-## Publishing Steps
+## Getting a build to TestFlight
 
-### Option A: Automated Upload via GitHub Actions (`Publish Apple Release`)
-1. In Apple Developer Portal, register bundle ID `xyz.officenoun.tv` (or choose your own in `apple/project.yml`).
-2. In App Store Connect, create the **Office Noun** app record with platforms iOS, tvOS, and macOS.
-3. In App Store Connect → **Users and Access → Integrations → App Store Connect API**, create a key with **App Manager** access and download the `.p8` file.
-4. Add four repository secrets to `mhoydich/officenoun`:
-   - `APPLE_TEAM_ID` — 10-character Apple Developer Team ID
-   - `ASC_KEY_ID` — App Store Connect API Key ID
-   - `ASC_ISSUER_ID` — App Store Connect Issuer UUID
-   - `ASC_KEY_P8` — Contents of the `AuthKey_<KEY_ID>.p8` file
-5. In GitHub Actions, run **Publish Apple Release** (`office-noun-apple-release.yml`) with `destination: testflight` and select `all` (or `ios`, `tvos`, `macos`).
+GitHub builds, signs and uploads. The Mac you work from doesn't need Xcode.
 
-### Option B: Local Xcode Archive & Upload
+### Set up once
+
+1. **Agreement.** In App Store Connect → **Business**, the account holder accepts the latest agreement.
+2. **Key.** In App Store Connect → **Users and Access → Integrations**, the account holder presses **Request Access** if it's there. Then, under **Team Keys**, make a key with **Admin** access and download its `.p8` file. Apple allows one download, and a key's role can't be changed later.
+3. **App ID.** Run `node Tools/connect.mjs prepare` with `ASC_KEY_ID`, `ASC_ISSUER_ID` and `ASC_KEY_PATH` set. It registers `xyz.officenoun.tv`.
+4. **App record.** Apple only lets a person make this. App Store Connect → **Apps → + → New App**: iOS, `Office Noun`, English (U.S.), `xyz.officenoun.tv`, SKU `office-noun`. Add Apple TV and Mac to the same record later.
+5. **Testers.** Run `prepare` again. It makes an internal group called The office, which gets every build without a review, and adds the account holder to it.
+6. **Secrets.** Keep them in a GitHub environment that only the release branch can use. Don't add them as repository secrets too.
+
 ```sh
-cd apple
-xcodegen generate --spec project.yml
-open OfficeNoun.xcodeproj
+gh api -X PUT repos/mhoydich/officenoun/environments/testflight --input - <<< '{"deployment_branch_policy":{"protected_branches":false,"custom_branch_policies":true}}'
+gh api -X POST repos/mhoydich/officenoun/environments/testflight/deployment-branch-policies -f name='apple/testflight'
+for name in APPLE_TEAM_ID ASC_KEY_ID ASC_ISSUER_ID ASC_KEY_P8; do gh secret set "$name" --env testflight -R mhoydich/officenoun; done
 ```
-1. Select your **Team** under **Signing & Capabilities** on `OfficeNoun`, `OfficeNounTV`, and `OfficeNounMac`.
-2. Choose **Product → Archive** for each scheme (`Any iOS Device (arm64)`, `Any tvOS Device (arm64)`, `Any Mac (Apple Silicon, Intel)`).
-3. In **Organizer**, click **Distribute App → App Store Connect → Upload**.
+
+### Send a build
+
+Say what's new in `Release/WhatToTest.txt`, push `apple/testflight`, then:
+
+```sh
+gh workflow run office-noun-apple-release.yml --ref apple/testflight -f platform=ios -f mode=upload-testflight
+```
+
+The run goes green when testers can install the build. Leave out `mode` for a practice run that stops before signing. The build number is the run number × 100, plus the attempt.
+
+### When it doesn't work
+
+| The run says | What it means |
+| --- | --- |
+| `isn't registered yet`, `no app record`, `no "The office" tester group` | A setup step above is missing. |
+| `Cloud signing permission error` | The key isn't an Admin team key. |
+| `Error Downloading App Information` | The app record is missing or the key can't see it. Apple also says this by mistake sometimes, so run it once more first. |
+| `bundle version must be higher` | That build number has been used. Start a new run. |
+| `Apple turned down …` | Apple's own reason is on the next line. |
+
+If a build is in TestFlight but no invitation arrives, open a case with Apple Developer Support under TestFlight. Developers have reported this on accounts opened since October 2026.
+
+### Before the App Store
+
+- The account holder answers the EU trader question under **Business → Compliance**. A trader's address, phone and email are shown to customers in the EU.
+- From April 2027, uploads need the iOS 27 SDK and submissions need iPhone Duo screenshots.

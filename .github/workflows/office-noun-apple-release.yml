@@ -4,16 +4,16 @@ on:
   workflow_dispatch:
     inputs:
       platform:
-        description: Target Apple platform
+        description: Which app
         type: choice
-        default: all
+        default: ios
         options:
-          - all
           - ios
           - tvos
           - macos
+          - all
       mode:
-        description: Dry-run unsigned archive or upload signed build to App Store Connect / TestFlight
+        description: Practice the archive, or send a signed build to TestFlight
         type: choice
         default: verify-archive
         options:
@@ -23,16 +23,18 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: office-noun-apple-release-${{ inputs.platform }}
-  cancel-in-progress: false
-
 jobs:
-  ios:
-    name: iOS (${{ inputs.mode }})
-    if: inputs.platform == 'all' || inputs.platform == 'ios'
+  practice:
+    name: Practice ${{ matrix.platform }}
+    if: inputs.mode == 'verify-archive'
     runs-on: macos-26-intel
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        platform: ${{ fromJSON(inputs.platform == 'all' && '["ios","tvos","macos"]' || format('["{0}"]', inputs.platform)) }}
+    env:
+      PLATFORM: ${{ matrix.platform }}
     steps:
       - name: Check out the native app only
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
@@ -43,23 +45,25 @@ jobs:
           fetch-depth: 1
       - name: Verify models, offline resources and property lists
         run: apple/Tools/check.sh offline
-      - name: Archive unsigned dry-run
-        if: inputs.mode == 'verify-archive'
-        run: apple/Tools/publish-apple.sh ios
-      - name: Archive and upload to App Store Connect / TestFlight
-        if: inputs.mode == 'upload-testflight'
-        env:
-          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
-          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
-          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
-          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
-        run: apple/Tools/publish-apple.sh ios --upload
+      - name: Archive without signing
+        run: BUILD_NUMBER=$((GITHUB_RUN_NUMBER * 100 + GITHUB_RUN_ATTEMPT)) apple/Tools/publish-apple.sh "$PLATFORM"
 
-  tvos:
-    name: tvOS (${{ inputs.mode }})
-    if: inputs.platform == 'all' || inputs.platform == 'tvos'
+  upload:
+    name: Upload ${{ matrix.platform }}
+    if: inputs.mode == 'upload-testflight'
     runs-on: macos-26-intel
-    timeout-minutes: 30
+    timeout-minutes: 90
+    # The secrets live in this environment, which only the release branch can use.
+    environment: testflight
+    strategy:
+      fail-fast: false
+      matrix:
+        platform: ${{ fromJSON(inputs.platform == 'all' && '["ios","tvos","macos"]' || format('["{0}"]', inputs.platform)) }}
+    concurrency:
+      group: office-noun-apple-upload-${{ matrix.platform }}
+      cancel-in-progress: false
+    env:
+      PLATFORM: ${{ matrix.platform }}
     steps:
       - name: Check out the native app only
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
@@ -68,43 +72,26 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: /apple/
           fetch-depth: 1
+      - name: Ask Apple if the account is ready
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: node apple/Tools/connect.mjs status
       - name: Verify models, offline resources and property lists
         run: apple/Tools/check.sh offline
-      - name: Archive unsigned dry-run
-        if: inputs.mode == 'verify-archive'
-        run: apple/Tools/publish-apple.sh tvos
-      - name: Archive and upload to App Store Connect / TestFlight
-        if: inputs.mode == 'upload-testflight'
+      - name: Choose a build number Apple hasn't seen
+        run: echo "BUILD_NUMBER=$((GITHUB_RUN_NUMBER * 100 + GITHUB_RUN_ATTEMPT))" >> "$GITHUB_ENV"
+      - name: Archive, sign and upload
         env:
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
           ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
-        run: apple/Tools/publish-apple.sh tvos --upload
-
-  macos:
-    name: macOS (${{ inputs.mode }})
-    if: inputs.platform == 'all' || inputs.platform == 'macos'
-    runs-on: macos-26-intel
-    timeout-minutes: 30
-    steps:
-      - name: Check out the native app only
-        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
-        with:
-          persist-credentials: false
-          sparse-checkout-cone-mode: false
-          sparse-checkout: /apple/
-          fetch-depth: 1
-      - name: Verify models, offline resources and property lists
-        run: apple/Tools/check.sh offline
-      - name: Archive unsigned dry-run
-        if: inputs.mode == 'verify-archive'
-        run: apple/Tools/publish-apple.sh macos
-      - name: Archive and upload to App Store Connect / TestFlight
-        if: inputs.mode == 'upload-testflight'
+        run: apple/Tools/publish-apple.sh "$PLATFORM" --upload
+      - name: Wait until testers can install it
         env:
-          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
           ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
-        run: apple/Tools/publish-apple.sh macos --upload
+        run: node apple/Tools/connect.mjs finish "$PLATFORM" "$BUILD_NUMBER"

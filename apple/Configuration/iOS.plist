@@ -35,6 +35,8 @@
 	<false/>
 	<key>NSHumanReadableCopyright</key>
 	<string>Office Noun</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>Save the Noun portraits and cards you choose to your photo library.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

@@ -10,7 +10,7 @@ Open [OfficeNoun.xcodeproj](OfficeNoun.xcodeproj) in Xcode, pick a shared scheme
 | `OfficeNounTV` | Apple TV | tvOS 17 |
 | `OfficeNounMac` | Mac | macOS 14 |
 
-Use a recent Xcode with Swift 6 and the relevant platform and simulator runtime installed. A simulator needs no developer account. The identifier `xyz.officenoun.tv` is a development choice. Device distribution requires a team and a registered identifier.
+Use a recent Xcode with Swift 6 and the relevant platform and simulator runtime installed. A simulator needs no developer account. Installing on a device needs an Apple Developer team. The identifier `xyz.officenoun.tv` becomes permanent with the first upload to App Store Connect.
 
 ## Try the iPhone app in Codex Cloud
 
@@ -51,7 +51,7 @@ Optional checks and release helpers run separately.
 - `Tools/check.sh live` connects to both public broadcasts, silently checks decoded frames and looks up the credit for a frame from The Walls.
 - `Tools/check.sh render` renders the production SwiftUI views into offscreen Mac windows in five sizes (`Local/Previews/`).
 - `Tools/check.sh screenshots` generates exact App Store Connect display-size PNG screenshots for 6.9" iPhone (`1320×2868`), 13" iPad (`2064×2752`), Apple TV (`1920×1080`), and macOS (`2560×1600`) in `Local/AppStore-Screenshots/`.
-- `Tools/publish-apple.sh ios|tvos|macos [--upload]` validates unsigned `.xcarchive` builds locally or uploads cloud-signed builds to App Store Connect / TestFlight when `APPLE_TEAM_ID`, `ASC_KEY_ID`, `ASC_ISSUER_ID`, and `ASC_KEY_P8` (or `ASC_KEY_PATH`) are set. See [Release/AppStore.md](Release/AppStore.md) for the complete App Store Connect submission pack.
+- `Tools/publish-apple.sh ios|tvos|macos [--upload]` makes a release archive, and with `--upload` signs it and sends it to TestFlight. `Tools/connect.mjs` asks App Store Connect whether the account is ready and waits until testers can install a build. [Release/AppStore.md](Release/AppStore.md) has the steps.
 - Set `OFFICE_GUIDE` to an absolute path to a saved XMLTV file and `OFFICE_DATE` to its capture instant in ISO 8601 UTC, e.g. `2026-12-28T18:55:00Z`, to check a guide snapshot or include its listings in the renders.
 - `Tools/check.sh parity /path/to/officenoun` checks the first 1,024 days against the website's JavaScript renderer using Node.js. It compares captions and every pixel.
 

@@ -103,6 +103,7 @@ targets:
           UIColorName: LaunchBackground
         UIBackgroundModes:
           - audio
+        NSPhotoLibraryAddUsageDescription: Save the Noun portraits and cards you choose to your photo library.
         UIApplicationSceneManifest:
           UIApplicationSupportsMultipleScenes: false
         UISupportedInterfaceOrientations:

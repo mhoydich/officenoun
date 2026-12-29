@@ -2,7 +2,7 @@ name: Office Noun Apple builds
 
 on:
   push:
-    branches: [apple/native-station-test]
+    branches: ["apple/**"]
     paths:
       - apple/**
       - .github/workflows/office-noun-apple.yml
@@ -11,7 +11,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: office-noun-apple-test
+  group: office-noun-apple-test-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:

@@ -18,6 +18,11 @@ case "${1:-offline}" in
         plutil -lint Configuration/*.plist Configuration/*.entitlements Release/*.plist Resources/PrivacyInfo.xcprivacy \
             OfficeNoun.xcodeproj/project.pbxproj
         xmllint --noout --nonet OfficeNoun.xcodeproj/xcshareddata/xcschemes/*.xcscheme
+        if command -v node >/dev/null; then
+            node --test Tests/connect.test.mjs
+        else
+            echo "Skipped the App Store Connect checks: they need Node."
+        fi
         ;;
     live)
         "${swift[@]}" Core/*.swift App/Playback.swift Tests/LiveChecks.swift -o "$work/live"
