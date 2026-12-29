@@ -13,7 +13,8 @@ struct BigRoom: View {
             HStack(spacing: 0) { ForEach(evening.playing(false)) { BigGuest(player: $0, evening: evening) } }.offset(y: 330)
             BigOwl(square: 6, still: evening.still).offset(x: 760, y: 320)
             BigNumber(evening: evening)
-            BigButton(name: "leave", says: "Leave", first: true, act: { evening.turn(.back) }) { BigPlate(text: "leave") }.offset(y: 460)
+            if let door = evening.door { QRCodeView(text: door.link, foreground: .night, background: .paper).frame(width: 460, height: 460).offset(x: -600, y: -60) }
+            BigButton(name: "room.derby", says: "Leave", first: true, act: { evening.turn(.back) }) { BigPlate(text: "leave") }.offset(y: 460)
         }
     }
 }
