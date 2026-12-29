@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#13204d">
+<title>Squad Goals 101 · Office Noun</title>
+<meta name="description" content="An unofficial CC0 tribute seminar on squads, headless brands, hyperstructures, spatial software, Markdown and 2027 DAO coordination, with a Markdown Squad Charter builder.">
+<meta property="og:image" content="https://officenoun.xyz/squads/card.jpg">
+<meta property="og:image:alt" content="Squad Goals 101. An unofficial CC0 tribute reading room and Markdown squad charter builder with whole Office Nouns.">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<link rel="alternate" type="application/json" href="squads.json" title="Squad Goals 101 syllabus, round table notes and sources">
+<link rel="icon" href="../noun.svg" type="image/svg+xml">
+<link rel="preload" href="/lights/jost-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="squads.css">
+<script type="module" src="squads.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">skip to the page</a>
+<header class="bar"><a href="/">{{HOSTNOUN}}<span>office noun</span></a><nav class="peers" aria-label="Related guides"><a href="/dao/">the office dao</a><a href="/pathways/">2027 pathways</a><a href="/get-in/">where to get in</a><a href="/exits/">where the exits are</a></nav></header>
+<main id="main">
+<section class="top" id="syllabus"><div class="in">
+<div class="say"><h1>squad goals 101.</h1>
+<div><p class="lead">An unofficial CC0 tribute seminar on small squads, headless brands, hyperstructures, spatial software, plain-text Markdown and 2027 coordination. Four open guest chairs, six short sessions and one Markdown charter you can take anywhere.</p>
+<nav class="jumps" aria-label="In this guide"><a href="#syllabus">6 sessions</a><a href="#chairs">Open guest chairs</a><a href="#middle">Missing middle</a><a href="#roundtable">Model round table</a><a href="#charter">Squad charter</a><a href="#from">Sources</a></nav></div></div>
+
+<div class="board" aria-labelledby="board-title">
+<div class="board-top"><b id="board-title">Six-session reading room</b><span>Unofficial tribute · Checked {{CHECKED}}</span></div>
+<div id="seminar-live" hidden>
+<div class="session-tabs" role="group" aria-label="Choose a seminar session">
+{{SESSIONBUTTONS}}
+</div>
+<div class="session-stage">
+<div class="stage-head"><div id="session-noun"></div><span class="stage-kicker" id="session-kicker"></span><h3 id="session-title"></h3></div>
+<div class="stage-cols">
+<div class="stage-card"><b>Core idea</b><span id="session-thesis"></span></div>
+<div class="stage-card"><b>In 2027</b><span id="session-now"></span></div>
+<div class="stage-card"><b>Seminar question</b><span id="session-prompt"></span></div>
+</div>
+<div class="stage-reading" id="session-reading"></div>
+<div class="stage-nav">
+<button type="button" class="quiet" id="session-prev">Previous session</button>
+<button type="button" id="session-next">Next session</button>
+</div>
+</div>
+</div>
+
+<div class="static-sessions" id="static-sessions">
+{{STATICSESSIONS}}
+</div>
+</div>
+<p class="how">Everything runs locally in your browser. Every character on this page is a whole Office Noun, never standalone glasses, following our <a href="/manual/">identity manual</a>. Already drafting an onchain charter? Visit <a href="/dao/">the office dao</a>.</p>
+</div></section>
+
+<section class="paper" id="chairs"><div class="in">
+<h2>Four open guest chairs.</h2>
+<p>Modern internet coordination draws from four overlapping crafts: cultural theory for small groups, minimal permissionless protocols, multiplayer spatial rooms and durable plain-text publishing.</p>
+<p class="tribute-note"><b>Honest note:</b> This page is an unofficial CC0 tribute reading room built by Office Noun. None of Toby Shorin, Jacob Horne, John Palmer or John Gruber wrote, taught, reviewed or endorsed this page. Follow the links below to read their own words directly.</p>
+<ul class="chair-grid" role="list">
+{{CHAIRCARDS}}
+</ul>
+</div></section>
+
+<section class="white" id="middle"><div class="in">
+<h2>The missing middle: why 3 to 12 beats 1 or 500.</h2>
+<p>Most internet projects get stuck at the extremes: one exhausted person doing everything alone, or a bloated governance forum debating a logo for six weeks. A high-trust squad sits cleanly in between. [[squad-wealth]] [[headless-brands]] [[hyperstructures]]</p>
+<div class="table-wrap">
+<table class="middle-table">
+<caption class="sr">Comparison of lone wolf, small squad of 3 to 12 people, and full DAO of 100 or more</caption>
+<thead><tr><th scope="col">Dimension</th><th scope="col">Lone wolf (1)</th><th scope="col" class="squad-col">Squad (3 to 12)</th><th scope="col">Full DAO (100+)</th></tr></thead>
+<tbody>
+{{MIDDLEROWS}}
+</tbody>
+</table>
+</div>
+</div></section>
+
+<section class="pink" id="roundtable"><div class="in">
+<h2>Model round table: six desks, one room.</h2>
+<p>To test how different AI models think about squads, plain text, spatial software and 2027 coordination, we asked our latest available models to contribute one desk note, one day-one squad rule and one pocket idea for the Office Noun iPhone app.</p>
+<ul class="round-grid" role="list">
+{{ROUNDCARDS}}
+</ul>
+<p class="quota-note">{{QUOTANOTE}}</p>
+</div></section>
+
+<section class="mint" id="charter"><div class="in">
+<h2>Find your squad goals.</h2>
+<p>Do you actually need a DAO, or just four friends, a shared folder of Markdown notes and a Tuesday sprint? Pick your size, rhythm and coordination rail to generate a plain-text charter you can paste into any repo, group chat or Notes app. [[markdown]] [[safe]] [[x402]]</p>
+<div class="builder-wrap">
+<div>
+<h3>Draft your Markdown squad charter.</h3>
+<p>Fill in five quick choices. Nothing leaves your browser, and the output is plain Markdown that will still read cleanly ten years from now.</p>
+<noscript><p class="how">Turn on JavaScript to customize the charter. A clean CC0 Markdown charter is printed alongside.</p></noscript>
+<form class="charter-form" id="charter-form" hidden autocomplete="off" aria-label="Squad charter builder">
+<label>Squad name<input id="c-name" type="text" maxlength="48" placeholder="e.g. Tuesday Print Club"></label>
+<div class="charter-row">
+<label>Squad size<select id="c-size">{{SIZEOPTIONS}}</select></label>
+<label>Rhythm<select id="c-rhythm">{{RHYTHMOPTIONS}}</select></label>
+</div>
+<label>Coordination rail<select id="c-rail">{{RAILOPTIONS}}</select></label>
+<label>Shared obsession or goal<textarea id="c-obsession" maxlength="180" placeholder="e.g. Ship one weird CC0 zine, tool or research note every month"></textarea></label>
+<div class="verdict-box" role="status" aria-live="polite">
+<b id="verdict-title">{{DEFAULTVERDICT}}</b>
+<span id="verdict-why">{{DEFAULTWHY}}</span>
+</div>
+<div class="charter-actions">
+<button type="button" id="charter-copy">Copy Markdown charter</button>
+<button type="button" class="quiet" id="charter-print">Print charter</button>
+<span class="charter-status" id="charter-status" role="status" aria-live="polite"></span>
+</div>
+</form>
+</div>
+<aside class="charter-sheet" aria-label="Generated Markdown squad charter">
+<div class="charter-sheet-head">{{CHARTERNOUN}}<div><b>Office Noun · Squad Charter</b><span>Plain text · Take the text anywhere</span></div></div>
+<pre id="charter-output">{{DEFAULTCHARTER}}</pre>
+</aside>
+</div>
+
+<div class="join-bar">
+<p><b>Ready to graduate from group chat to a signed charter?</b> Try our lightweight Tezos charter tool, or find global teammates on 2027 Pathways.</p>
+<div class="join-links">
+<a href="/dao/">Open the office dao</a>
+<a href="/pathways/">2027 pathways</a>
+<a href="/interns/">Starter tasks</a>
+</div>
+</div>
+</div></section>
+
+<section class="from" id="from"><div class="in">
+<h2>Where it came from.</h2>
+<p>We checked this guide on {{CHECKED}}. This is an unofficial CC0 tribute reading room. None of Toby Shorin, Sam Hart, Laura Lotti, Jacob Horne, John Palmer or John Gruber wrote, taught, reviewed or endorsed this page. This isn’t legal, investment or tax advice.</p>
+<h3 id="own">What we own</h3>
+<p>We created OFFICENOUN on pump.fun. We hold some, and the office earns a fee when people trade it. We collect NFTs on Tezos and publish open CC0 tools including Tezos Door and our practice x402 Receipt Desk. Nobody paid us to feature any essay, protocol or tool here, and we earn no referrals from these links.</p>
+<h3>Open data</h3>
+<p>The full six-session syllabus, guest-chair links, model round table notes, charter options and sources are published as plain JSON. <a href="squads.json">Download squads.json</a>.</p>
+<h3>Sources</h3>
+<ol>
+{{SOURCES}}
+</ol>
+<p class="related"><a href="#syllabus">Back to top</a> · <a href="/dao/">The office dao</a> · <a href="/pathways/">2027 pathways</a> · <a href="/nine-to-five/">The 9-to-5 desk</a> · <a href="/get-in/">Where to get in</a> · <a href="/exits/">Where the exits are</a></p>
+</div></section>
+</main>
+<footer class="foot"><a href="/">another day at the office</a><a href="/dao/">the office dao</a><a href="/pathways/">2027 pathways</a><span>@officenoun</span></footer>
+<script type="application/json" id="squads-data">{{WORDS}}</script>
+</body>
+</html>

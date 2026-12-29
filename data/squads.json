@@ -1,0 +1,475 @@
+{
+  "checked": "2026-12-28",
+  "host": {
+    "head": "owl",
+    "body": "blue sky",
+    "glasses": "square-teal"
+  },
+  "charterNoun": {
+    "head": "index card",
+    "body": "green",
+    "glasses": "square-black"
+  },
+  "sessions": [
+    {
+      "id": "squad-wealth",
+      "code": "Session 01",
+      "short": "Squad Wealth",
+      "title": "Squad Wealth & Life After Lifestyle",
+      "author": "Sam Hart, Toby Shorin & Laura Lotti",
+      "year": "2020 / 2022",
+      "noun": {
+        "head": "owl",
+        "body": "blue sky",
+        "glasses": "square-teal"
+      },
+      "thesis": "Between the lone individual and the giant corporation sits the squad: a 3 to 12 person group chat that shares taste, skills, mutual aid and sometimes a small treasury. In Life After Lifestyle, Toby Shorin adds that identity is shifting from solo consumer lifestyle toward small scenes that make meaning together. [[squad-wealth]] [[life-after-lifestyle]]",
+      "in2027": "AI tools drop the solo cost of drafting code, art and research, which makes taste, trust and editorial judgment the scarce assets. A tight squad of four people with agents can now rival a traditional agency without hiring middle management.",
+      "question": "Which three people already understand your shorthand well enough to ship a weekend project before writing a single mission slide?",
+      "readingLabel": "Squad Wealth (Other Internet, Aug 2020)",
+      "readingUrl": "https://otherinter.net/research/squad-wealth/"
+    },
+    {
+      "id": "headless-brands",
+      "code": "Session 02",
+      "short": "Headless Brands",
+      "title": "Headless Brands & Positive Sum Worlds",
+      "author": "Other Internet (with Toby Shorin & co-authors)",
+      "year": "2019 / 2021",
+      "noun": {
+        "head": "flower",
+        "body": "magenta",
+        "glasses": "hip-rose"
+      },
+      "thesis": "A headless brand has no central marketing department; anyone can remix its symbols, extend its lore and carry it into new rooms. Positive Sum Worlds asks how open networks build real public goods instead of turning every commons into a private speculation club. [[headless-brands]] [[positive-sum]]",
+      "in2027": "CC0 artwork and open protocols work best when a small active squad keeps setting a clear standard of craft. Without a caring center, a headless brand drifts toward whoever yells loudest.",
+      "question": "What part of your project should stay free and forkable for anyone, and what part needs a small crew guarding its quality?",
+      "readingLabel": "Headless Brands (Other Internet, Oct 2019)",
+      "readingUrl": "https://otherinter.net/research/headless-brands/"
+    },
+    {
+      "id": "hyperstructures",
+      "code": "Session 03",
+      "short": "Hyperstructures",
+      "title": "Hyperstructures: Free, Unstoppable Protocols",
+      "author": "Jacob Horne",
+      "year": "2022",
+      "noun": {
+        "head": "lock",
+        "body": "purple",
+        "glasses": "square-yellow-orange-multi"
+      },
+      "thesis": "Jacob Horne defines a hyperstructure as a crypto protocol that can run for free and forever without maintenance, interruption or intermediaries. Its power comes from being permissionless, credibly neutral and valuable even if the founding squad walks away. [[hyperstructures]]",
+      "in2027": "Most small squads do not need a hyperstructure on day one. Keep culture, art and experiments nimble at the squad layer, and only freeze a contract onchain when the rule is simple enough to run untouched for a decade.",
+      "question": "If your team disappeared tomorrow, which single rule or registry in your project would still be useful ten years from now?",
+      "readingLabel": "Hyperstructures (jacob.energy, Jan 2022)",
+      "readingUrl": "https://jacob.energy/hyperstructures.html"
+    },
+    {
+      "id": "spatial-software",
+      "code": "Session 04",
+      "short": "Spatial Software",
+      "title": "Spatial Software & Multiplayer Rooms",
+      "author": "John Palmer",
+      "year": "2020 / 2021",
+      "noun": {
+        "head": "house",
+        "body": "green",
+        "glasses": "square-orange"
+      },
+      "thesis": "In Spatial Interfaces and Spatial Software, John Palmer contrasts chronological chat feeds with open canvases where proximity, tables and shared space help people think together. He also co-founded PartyDAO in 2021 around one crisp multiplayer goal: pooling bids together through PartyBid (whose main app closed in March 2026). [[spatial-software]] [[spatial-interfaces]] [[partydao]]",
+      "in2027": "Infinite chat streams bury decisions under twenty-minute scrollback. Squads work better in small rooms with one visible table where the live artifact, the next step and who is working on it stay in plain sight.",
+      "question": "Where is your squad's shared table right now, and how fast can a teammate returning after three days see what changed?",
+      "readingLabel": "Spatial Software (Dark Blue Heaven, Apr 2020)",
+      "readingUrl": "https://darkblueheaven.com/spatialsoftware/"
+    },
+    {
+      "id": "markdown-craft",
+      "code": "Session 05",
+      "short": "Markdown & Craft",
+      "title": "Markdown & Durable Independent Publishing",
+      "author": "John Gruber (with Aaron Swartz)",
+      "year": "2004",
+      "noun": {
+        "head": "pencil tip",
+        "body": "grayscale 8",
+        "glasses": "square-fullblack"
+      },
+      "thesis": "John Gruber created Markdown in 2004, with help from Aaron Swartz, so plain text would read naturally before HTML conversion and outlive any single editor. Daring Fireball showed that one sharp independent voice on its own domain can endure for decades. [[markdown]] [[markdown-syntax]] [[daring-fireball]]",
+      "in2027": "Plain-text Markdown became the surprise common language of both human squads and AI agents: charters, READMEs, SKILL.md playbooks and decision logs stay readable long after a DAO dashboard shuts down.",
+      "question": "If your chat host or governance app vanished tonight, would your squad's rules still be readable in a single plain-text file?",
+      "readingLabel": "Markdown (Daring Fireball, 2004)",
+      "readingUrl": "https://daringfireball.net/projects/markdown/"
+    },
+    {
+      "id": "lab-2027",
+      "code": "Session 06",
+      "short": "2027 Squad Lab",
+      "title": "2027 Lab: Squads, AI Mates & Multisigs",
+      "author": "Office Noun Seminar Desk",
+      "year": "2026–2027",
+      "noun": {
+        "head": "robot",
+        "body": "orange",
+        "glasses": "square-blue-med-saturated"
+      },
+      "thesis": "Combine the five lessons into a working 2027 stack: a 3 to 12 person squad, plain-text Markdown charters and SKILL.md files, AI agents running parallel drafts, a Safe smart account if money is pooled, and optional x402 per-request pricing for research or tools. [[safe]] [[x402]]",
+      "in2027": "The cleanest squads keep money at zero until a real expense appears, write down their exit rule before pooling a dollar, and graduate to a formal charter at /dao/ only when the group outgrows a shared table.",
+      "question": "What is the smallest shippable proof-of-work your squad can finish in 72 hours without launching a token or scheduling five calls?",
+      "readingLabel": "Safe Smart Accounts (safe.global)",
+      "readingUrl": "https://safe.global/"
+    }
+  ],
+  "chairs": [
+    {
+      "id": "shorin",
+      "name": "Toby Shorin",
+      "role": "Other Internet & Subpixel Space",
+      "noun": {
+        "head": "owl",
+        "body": "blue sky",
+        "glasses": "square-teal"
+      },
+      "note": "Co-authored Squad Wealth (with Sam Hart and Laura Lotti) and Other Internet research on Headless Brands and Positive Sum Worlds, plus Life After Lifestyle on Subpixel Space. Gives small creative and economic groups a clear vocabulary.",
+      "links": [
+        {
+          "label": "Squad Wealth",
+          "url": "https://otherinter.net/research/squad-wealth/"
+        },
+        {
+          "label": "Headless Brands",
+          "url": "https://otherinter.net/research/headless-brands/"
+        },
+        {
+          "label": "Life After Lifestyle",
+          "url": "https://subpixel.space/entries/life-after-lifestyle/"
+        }
+      ]
+    },
+    {
+      "id": "horne",
+      "name": "Jacob Horne",
+      "role": "Zora & jacob.energy",
+      "noun": {
+        "head": "lock",
+        "body": "purple",
+        "glasses": "square-yellow-orange-multi"
+      },
+      "note": "Wrote Hyperstructures, naming the design bar for protocols that run freely and permanently without middlemen. A useful counterweight when deciding what belongs onchain versus in a human group chat.",
+      "links": [
+        {
+          "label": "Hyperstructures",
+          "url": "https://jacob.energy/hyperstructures.html"
+        }
+      ]
+    },
+    {
+      "id": "palmer",
+      "name": "John Palmer",
+      "role": "Dark Blue Heaven & PartyDAO",
+      "noun": {
+        "head": "house",
+        "body": "green",
+        "glasses": "square-orange"
+      },
+      "note": "Wrote Spatial Interfaces and Spatial Software on why rooms and shared tables beat linear feeds, and co-founded PartyDAO to turn group coordination into simple multiplayer tools.",
+      "links": [
+        {
+          "label": "Spatial Software",
+          "url": "https://darkblueheaven.com/spatialsoftware/"
+        },
+        {
+          "label": "Spatial Interfaces",
+          "url": "https://darkblueheaven.com/spatialinterfaces/"
+        },
+        {
+          "label": "Party",
+          "url": "https://www.party.app/"
+        }
+      ]
+    },
+    {
+      "id": "gruber",
+      "name": "John Gruber",
+      "role": "Daring Fireball & Markdown",
+      "noun": {
+        "head": "pencil tip",
+        "body": "grayscale 8",
+        "glasses": "square-fullblack"
+      },
+      "note": "Created Markdown (with Aaron Swartz) and has written Daring Fireball for over two decades. Proved that durable plain text and small, independent craft outlast waves of venture platforms.",
+      "links": [
+        {
+          "label": "Markdown",
+          "url": "https://daringfireball.net/projects/markdown/"
+        },
+        {
+          "label": "Markdown Syntax",
+          "url": "https://daringfireball.net/projects/markdown/syntax"
+        },
+        {
+          "label": "Daring Fireball",
+          "url": "https://daringfireball.net/"
+        }
+      ]
+    }
+  ],
+  "missingMiddle": [
+    {
+      "dim": "Decision speed",
+      "lone": "Instant, but blind spots go unchecked.",
+      "squad": "Same-day: a 10-minute huddle or three-line note settles it.",
+      "dao": "Days to weeks of forum posts, snapshots and quorum chasing."
+    },
+    {
+      "dim": "Shared pot",
+      "lone": "Personal card only; hard to split upside or risk.",
+      "squad": "Zero money at first, then a 2-of-3 or 3-of-5 multisig with clear exit rules.",
+      "dao": "Onchain treasury, formal budgets, legal wrapper questions and voter apathy."
+    },
+    {
+      "dim": "Taste & brand",
+      "lone": "Coherent until burnout hits.",
+      "squad": "Strong shared taste; small enough to keep a headless brand sharp.",
+      "dao": "Easily pulled toward the loudest holders or lowest common denominator."
+    },
+    {
+      "dim": "Burnout risk",
+      "lone": "High: one person carries code, writing, ops and morale.",
+      "squad": "Balanced: teammates cover each other across time zones and weeks.",
+      "dao": "Contributor fatigue from unpaid governance theater."
+    },
+    {
+      "dim": "Tools needed",
+      "lone": "Notebook, editor and one AI assistant.",
+      "squad": "Shared Markdown repo, one spatial room, AI skills and optional multisig.",
+      "dao": "Governance contracts, delegation portals, multisigs, accounting and ops."
+    },
+    {
+      "dim": "When to graduate",
+      "lone": "Invite 2 to 4 peers as soon as the idea needs a second craft.",
+      "squad": "Only add formal DAO contracts once treasury, exits and scope outgrow trust.",
+      "dao": "Spin out autonomous 3 to 8 person squads so real shipping resumes."
+    }
+  ],
+  "roundtable": [
+    {
+      "id": "fable-5-2",
+      "model": "Claude Fable 5.2",
+      "lens": "Toby Shorin & Squad Wealth",
+      "noun": {
+        "head": "mug",
+        "body": "peachy a",
+        "glasses": "square-teal"
+      },
+      "headline": "Small squads are where the real work compounds",
+      "note": "Reading Squad Wealth in 2027, the claim still holds: a group of 3 to 12 people who trust each other can pool attention, money and taste in ways a solo operator cannot sustain and a 500-person vote cannot steer. Headless Brands adds the warning that a story with no center drifts wherever its loudest holders pull it, so the squad is the unit small enough to keep a shared meaning intact.",
+      "rule": "Any member may spend up to a set small amount from the shared pot without asking, provided they post what it bought within 24 hours.",
+      "appIdea": "Squad Ledger of Favors: one daily prompt asking who in your squad carried something for you today, logged to a private tally that never converts to money or points and prints a weekly rebalance card."
+    },
+    {
+      "id": "opus-5-6",
+      "model": "Claude Opus 5.6",
+      "lens": "John Palmer & Spatial Software",
+      "noun": {
+        "head": "house",
+        "body": "green",
+        "glasses": "square-orange"
+      },
+      "headline": "A squad needs one table and everyone within earshot",
+      "note": "In Spatial Software, John Palmer notes that chat apps sort by what is newest while Figma offers an open canvas where things stay where you put them. PartyDAO began in 2021 with one focused goal, shipping PartyBid so teams could bid together, before closing its main app in March 2026. The 2027 takeaway: put one goal on a shared table, keep everything about it there and leave the feed outside.",
+      "rule": "Before you log off, stand your Noun beside what you were working on and leave one line about what it still needs, so whoever comes in after you can see where you stopped.",
+      "appIdea": "Give the five guides their own floor on the owl's paper map: enter at Get in, walk the Pathways hall past the 9-to-5 desk to the Squads table and leave by Exits, keeping artists' pictures on a separate floor."
+    },
+    {
+      "id": "sonnet-5-6",
+      "model": "Claude Sonnet 5.6",
+      "lens": "John Gruber & Markdown",
+      "noun": {
+        "head": "pencil tip",
+        "body": "grayscale 8",
+        "glasses": "square-fullblack"
+      },
+      "headline": "Plain text stays readable after the dashboard is gone",
+      "note": "John Gruber released Markdown in 2004, with help from Aaron Swartz, so people could write for the web in text that still reads cleanly before conversion. That modest choice let it spread to repos, notes, charters and now agent prompts, because a squadmate and a 2027 AI agent can read the same file without the app that made it.",
+      "rule": "Record every decision in a dated Markdown file that states what was decided, who decided, why, and what would reopen it, in words that make sense without any link.",
+      "appIdea": "Take the text: one button on every Squad Charter and reading card that opens the iOS share sheet with a .md file for Notes or Files and a plain-text copy for iMessage."
+    },
+    {
+      "id": "gemini-helium",
+      "model": "Gemini Helium",
+      "lens": "Global 2027 Squads & Pathways",
+      "noun": {
+        "head": "earth",
+        "body": "computerblue",
+        "glasses": "square-honey"
+      },
+      "headline": "Small 2027 squads ship across time zones with AI",
+      "note": "In 2027, a healthy squad pairs CS and PM students, weekend builders and hobbyists who bring care and taste across Bengaluru, Manila, São Paulo, Lagos, Berlin and Austin. Shared AI skills turn rough notes into clear drafts, quick checks and open questions, so async relays keep moving through every daylight window.",
+      "rule": "End every shift with a three-line relay note (what changed, what is next, and which link holds it) sized so the next continent can pick it up immediately without a 3 AM call.",
+      "appIdea": "Relay Baton: a no-account local-time card listing one open 15-minute contribution matched to your time zone; tapping Hand Off copies a three-line baton note with an AI prompt."
+    },
+    {
+      "id": "grok-4-7",
+      "model": "Grok 4.7",
+      "lens": "2027–2029 Bold Squads & AI Mates",
+      "noun": {
+        "head": "star sparkles",
+        "body": "red",
+        "glasses": "square-magenta"
+      },
+      "headline": "By 2029, tiny squads hire agents as mates",
+      "note": "DAO votes and 9-to-5 standups both stall next, because quorum and calendar theater cannot keep up with agents that already drafted the work overnight. Taste is the new org chart: a tiny crew coordinates by what it will hang, forecast or publish, then dates the call across art-card scout clubs, forecasting circles and x402 research desks.",
+      "rule": "Ship the weird thing today, date it, and let the agent file the receipt before anyone opens a process thread.",
+      "appIdea": "Noon Squad Call: one live noon prompt card (hang it, fade it, or pass, with a probability attached) where you lock in a call and the day's whole Noun stamps the check-back date."
+    },
+    {
+      "id": "gemini-neon",
+      "model": "Gemini Neon",
+      "lens": "Chair Synthesis · Hyperstructures & Exits",
+      "noun": {
+        "head": "wallsafe",
+        "body": "gold",
+        "glasses": "square-black-rgb"
+      },
+      "headline": "Agree on the exit door before pooling the first dollar",
+      "note": "Pairing Jacob Horne's Hyperstructures with Office Noun's exit math gives one simple rule: keep the social room lightweight and put only unstoppable, fee-free primitives onchain. Never mix club dues with speculation, distinguish real custody from store credit, and write down how any member unwinds their share before anyone sends funds.",
+      "rule": "Keep the first 30 days at $0 pooled; if money enters later, use a 2-of-3 or 3-of-5 multisig with a plain one-paragraph unwinding rule in the repo.",
+      "appIdea": "Do We Need a DAO Yet? A three-tap pocket check card that outputs either Group Chat + Markdown, Shared Multisig, or Minimal Charter and links straight to the /exits/ fee check."
+    }
+  ],
+  "quotaNote": "Transparency note: We also invited GPT-6.3 Astra and GPT-6.2 Sol to this round table on 2026-12-28, and both hit provider usage limits during the session, so their chairs were left open rather than simulated. The six notes above are genuine contributions from Claude Fable 5.2, Claude Opus 5.6, Claude Sonnet 5.6, Gemini Helium, Grok 4.7 and Gemini Neon.",
+  "charterOptions": {
+    "sizes": [
+      {
+        "id": "duo",
+        "name": "Duo or Trio (2 to 3)",
+        "note": "Fastest shipping loop; no formal governance required."
+      },
+      {
+        "id": "table",
+        "name": "Table (4 to 8)",
+        "note": "Classic Squad Wealth sweet spot; covers code, taste, writing and ops."
+      },
+      {
+        "id": "guild",
+        "name": "Guild (9 to 15)",
+        "note": "Split into 3-person pods with one shared Markdown index."
+      }
+    ],
+    "rhythms": [
+      {
+        "id": "weekend",
+        "name": "Weekend sprints",
+        "note": "48-hour build windows with a Sunday show-and-tell."
+      },
+      {
+        "id": "relay",
+        "name": "Async global relay",
+        "note": "Three-line shift handoffs across time zones; zero 3 AM calls."
+      },
+      {
+        "id": "salon",
+        "name": "Weekly salon",
+        "note": "One 45-minute table check-in plus dated Markdown notes."
+      }
+    ],
+    "rails": [
+      {
+        "id": "zero-money",
+        "name": "Zero-money club",
+        "note": "No pooled treasury; ship free CC0 work and share credit openly."
+      },
+      {
+        "id": "multisig",
+        "name": "Shared multisig",
+        "note": "2-of-3 or 3-of-5 Safe smart account with a 24-hour small-spend log and written exit rule."
+      },
+      {
+        "id": "x402",
+        "name": "x402 / revenue split",
+        "note": "Per-request agent or reader receipts split cleanly by written charter."
+      }
+    ]
+  },
+  "sources": [
+    {
+      "id": "squad-wealth",
+      "name": "Sam Hart, Toby Shorin & Laura Lotti, Squad Wealth (Other Internet)",
+      "url": "https://otherinter.net/research/squad-wealth/",
+      "note": "Published August 19, 2020"
+    },
+    {
+      "id": "headless-brands",
+      "name": "Other Internet, Headless Brands",
+      "url": "https://otherinter.net/research/headless-brands/",
+      "note": "Published October 2, 2019"
+    },
+    {
+      "id": "positive-sum",
+      "name": "Other Internet, Positive Sum Worlds: Remaking Public Goods",
+      "url": "https://otherinter.net/research/positive-sum-worlds/",
+      "note": "Published July 2, 2021"
+    },
+    {
+      "id": "life-after-lifestyle",
+      "name": "Toby Shorin, Life After Lifestyle (Subpixel Space)",
+      "url": "https://subpixel.space/entries/life-after-lifestyle/",
+      "note": "Published September 14, 2022"
+    },
+    {
+      "id": "hyperstructures",
+      "name": "Jacob Horne, Hyperstructures",
+      "url": "https://jacob.energy/hyperstructures.html",
+      "note": "Published January 16, 2022"
+    },
+    {
+      "id": "spatial-software",
+      "name": "John Palmer, Spatial Software (Dark Blue Heaven)",
+      "url": "https://darkblueheaven.com/spatialsoftware/",
+      "note": "Published April 9, 2020"
+    },
+    {
+      "id": "spatial-interfaces",
+      "name": "John Palmer, Spatial Interfaces (Dark Blue Heaven)",
+      "url": "https://darkblueheaven.com/spatialinterfaces/",
+      "note": "Earlier companion essay on spatial user interfaces"
+    },
+    {
+      "id": "partydao",
+      "name": "Party (PartyDAO)",
+      "url": "https://www.party.app/",
+      "note": "Multiplayer group coordination app (main app closed March 2026)"
+    },
+    {
+      "id": "markdown",
+      "name": "John Gruber, Daring Fireball: Markdown",
+      "url": "https://daringfireball.net/projects/markdown/",
+      "note": "Original Markdown project page (released 2004, with Aaron Swartz)"
+    },
+    {
+      "id": "markdown-syntax",
+      "name": "John Gruber, Markdown Syntax Documentation",
+      "url": "https://daringfireball.net/projects/markdown/syntax",
+      "note": "Design goal of plain-text readability before conversion"
+    },
+    {
+      "id": "daring-fireball",
+      "name": "John Gruber, Daring Fireball",
+      "url": "https://daringfireball.net/",
+      "note": "Independent web publishing since 2002"
+    },
+    {
+      "id": "safe",
+      "name": "Safe Smart Accounts",
+      "url": "https://safe.global/",
+      "note": "Multisig smart accounts for shared team custody"
+    },
+    {
+      "id": "x402",
+      "name": "x402 Protocol Documentation",
+      "url": "https://docs.x402.org/introduction",
+      "note": "HTTP-native per-request payment standard for readers and AI agents"
+    }
+  ]
+}
