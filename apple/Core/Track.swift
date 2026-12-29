@@ -210,6 +210,7 @@ actor TrackStore {
 
     func race(at date: Date = Date()) async -> Track {
         let n = Track.number(at: date)
+        let opening = current == nil && date.timeIntervalSince(Track.release(n)) > 0.2
         if let current, current.number == n {
             guard !current.moment(at: date).known, date >= again else { return current }
         } else {
@@ -225,7 +226,8 @@ actor TrackStore {
         guard current?.number == n else { return pending }
         let seen = date.addingTimeInterval(Date().timeIntervalSince(began))
         if let hex {
-            let race = Track(number: n, hex: hex, seen: seen)
+            // When opening mid-race there was no previous picture to blend from.
+            let race = Track(number: n, hex: hex, seen: opening ? nil : seen)
             current = race
             return race
         }

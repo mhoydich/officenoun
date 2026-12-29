@@ -26,9 +26,10 @@ struct Wire: Equatable, Sendable {
 
     /// Err on the quiet side, even when somebody's just holding a door.
     static func suitable(_ text: String) -> Bool {
-        let folded = text.folding(options: [.diacriticInsensitive, .widthInsensitive, .caseInsensitive], locale: Locale(identifier: "en_US_POSIX"))
+        let folded = text.replacingOccurrences(of: "_", with: "-")
+            .folding(options: [.diacriticInsensitive, .widthInsensitive, .caseInsensitive], locale: Locale(identifier: "en_US_POSIX"))
             .replacingOccurrences(of: #"\p{Cf}"#, with: "", options: .regularExpression)
-        let terms = #"[\p{Sc}%]|\b(?:tokens?\w*|\w*coins?\w*|pric\w*|fees?|hold\w*|held|buy\w*|bought|earn\w*|los[est]\w*|losing|money|cash|cents?|dollars?|usd\w*|sol(?:ana)?|tezos|tez|eth(?:ereum)?|btc|xtz|wallet\w*|nfts?|crypto\w*|mint\w*|blockchain\w*|trade\w*|trading|sales?|sell\w*|sold|purchas\w*|invest\w*|profit\w*|paid|pay\w*|costs?|spent|spend\w*|worth|market\w*|chart\w*|guaranteed to go up)\b"#
+        let terms = #"[\p{Sc}%]|\b(?:\w*token\w*|\w*coins?\w*|pric\w*|fees?|hodl\w*|hold\w*|held|buy\w*|bought|earn\w*|los[est]\w*|losing|money|cash|cents?|dollars?|usd\w*|sol(?:ana)?|tezos|tez|eth(?:ereum)?|btc|xtz|wallet\w*|nfts?|crypto\w*|mint\w*|blockchain\w*|trade\w*|trading|sales?|sell\w*|sold|purchas\w*|invest\w*|profit\w*|paid|pay\w*|costs?|spent|spend\w*|worth|market\w*|chart\w*|guaranteed to go up)\b"#
         return folded.range(of: terms, options: .regularExpression) == nil
     }
 
@@ -40,10 +41,10 @@ struct Wire: Equatable, Sendable {
     }
 
     private static func link(_ raw: String?) -> URL? {
-        guard let raw, let url = GalleryReader.web(raw), url.password == nil,
+        guard let raw, let url = GalleryReader.web(raw), url.password() == nil,
               let host = url.host()?.lowercased(), ["officenoun.xyz", "elsegundo.xyz", "pointcast.xyz"].contains(host),
               url.port == nil || url.port == 443, let decoded = raw.removingPercentEncoding,
-              !decoded.contains("%"), suitable(decoded.replacingOccurrences(of: "_", with: "-")) else { return nil }
+              !decoded.contains("%"), suitable(decoded) else { return nil }
         return url
     }
 
@@ -53,7 +54,8 @@ struct Wire: Equatable, Sendable {
         let items = feed.items.compactMap { story -> Item? in
             guard let key = story.id, !key.isEmpty, let title = clean(story.title),
                   let content = story.content_text else { return nil }
-            let paragraphs = content.replacingOccurrences(of: #"\R[ \t]*\R+"#, with: "\n\n", options: .regularExpression)
+            let paragraphs = content.replacingOccurrences(of: "\r\n", with: "\n")
+                .replacingOccurrences(of: #"\R[ \t]*\R+"#, with: "\n\n", options: .regularExpression)
                 .components(separatedBy: "\n\n").compactMap { clean($0, most: 2000) }
             guard !paragraphs.isEmpty, seen.insert(key).inserted else { return nil }
             let files = (story.attachments ?? []).compactMap { file -> Attachment? in
