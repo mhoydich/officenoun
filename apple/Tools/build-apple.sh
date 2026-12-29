@@ -74,23 +74,25 @@ if [[ "${2:-}" == --test ]]; then
         tablet=$(find_destination iPad)
         if [[ -n "$tablet" ]]; then identifiers+=("$tablet"); fi
     fi
-    destinations=()
-    for device in "${identifiers[@]}"; do
-        grep -F "id:$device" "$work/destinations"
-        destinations+=(-destination "id=$device")
-    done
-    xcodebuild -quiet "${project[@]}" -configuration Debug "${destinations[@]}" \
-        -maximum-concurrent-test-simulator-destinations 1 \
-        -resultBundlePath "$work/Station.xcresult" -parallel-testing-enabled NO "${flags[@]}" test
-    xcrun xcresulttool get test-results summary --path "$work/Station.xcresult" > "$work/summary.json"
-    cat "$work/summary.json"
+    xcodebuild -quiet "${project[@]}" -configuration Debug -destination "id=${identifiers[0]}" \
+        "${flags[@]}" build-for-testing
     expected=7
     if [[ "$sdk" == appletvos ]]; then expected=8; fi
-    for index in "${!identifiers[@]}"; do
-        entry="devicesAndConfigurations.$index"
-        test "$(plutil -extract "$entry.passedTests" raw "$work/summary.json")" -ge "$expected"
-        test "$(plutil -extract "$entry.failedTests" raw "$work/summary.json")" = 0
-        test "$(plutil -extract "$entry.skippedTests" raw "$work/summary.json")" = 0
+    for device in "${identifiers[@]}"; do
+        grep -F "id:$device" "$work/destinations"
+        xcrun simctl boot "$device" >/dev/null 2>&1 || true
+        xcrun simctl bootstatus "$device" -b
+        rm -rf "$work/Station.xcresult"
+        xcodebuild -quiet "${project[@]}" -configuration Debug -destination "id=$device" \
+            -resultBundlePath "$work/Station.xcresult" -parallel-testing-enabled NO \
+            -test-timeouts-enabled YES -default-test-execution-time-allowance 120 \
+            "${flags[@]}" test-without-building
+        xcrun xcresulttool get test-results summary --path "$work/Station.xcresult" > "$work/summary.json"
+        cat "$work/summary.json"
+        test "$(plutil -extract "devicesAndConfigurations.0.passedTests" raw "$work/summary.json")" -ge "$expected"
+        test "$(plutil -extract "devicesAndConfigurations.0.failedTests" raw "$work/summary.json")" = 0
+        test "$(plutil -extract "devicesAndConfigurations.0.skippedTests" raw "$work/summary.json")" = 0
+        xcrun simctl shutdown "$device" >/dev/null 2>&1 || true
     done
     echo "Hosted tests passed on $platform Simulator."
 fi
