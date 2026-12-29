@@ -173,7 +173,7 @@ final class CoinPainter {
         }.value
     }
 
-    private nonisolated static func texture<T>(_ format: MTLPixelFormat, _ values: [T], row: Int, on device: MTLDevice, _ queue: MTLCommandQueue) -> MTLTexture? {
+    private nonisolated static func texture<T: BitwiseCopyable>(_ format: MTLPixelFormat, _ values: [T], row: Int, on device: MTLDevice, _ queue: MTLCommandQueue) -> MTLTexture? {
         // Not every phone can smooth thirty-two bits of height. They can all smooth sixteen.
         let sixteen = format == .r32Float, side = Die.side
         let plan = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: sixteen ? .r16Float : format, width: side, height: side, mipmapped: true)
