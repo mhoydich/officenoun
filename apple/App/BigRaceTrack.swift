@@ -110,7 +110,7 @@ struct RacePainter: RaceInk {
     // MARK: Along the rail
 
     private func rail(_ c: GraphicsContext, _ dusk: RaceDusk) {
-        let q = Double(RaceDowns.square), wide = 48 * q, y = down(5.6) + q, light = ink(c, RaceDowns.rail.images[0], dusk[.rail]), shade = ink(c, RaceDowns.rail.images[1], dusk[.railShade])
+        let q = Double(RaceDowns.square), wide = Double(RaceDowns.rail.wide) * q, y = down(5.6) + q, light = ink(c, RaceDowns.rail.images[0], dusk[.rail]), shade = ink(c, RaceDowns.rail.images[1], dusk[.railShade])
         var x = across(0, 5.6)
         x += ((left - x) / wide).rounded(.down) * wide
         while x < right { put(c, shade, x, y - 9 * q, wide, 9 * q); put(c, light, x, y - 9 * q, wide, 9 * q); x += wide }

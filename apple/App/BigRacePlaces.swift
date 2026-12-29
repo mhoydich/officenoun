@@ -117,15 +117,12 @@ extension RacePainter {
         }
         // It's darkest at the bottom, behind the ones who are running.
         c.fill(Path(CGRect(x: a, y: top, width: b - a, height: 270)), with: .linearGradient(Gradient(colors: [dusk[.stand].opacity(dusk.crowd), dusk[.stand].opacity(min(0.94, dusk.crowd + 0.26))]), startPoint: CGPoint(x: 0, y: top), endPoint: CGPoint(x: 0, y: top + 240)))
-        // The roof's folded like paper, the way they did it in 1961.
-        let fold = ink(c, RaceDowns.roof.images[0], dusk[.roof]), under = ink(c, RaceDowns.roof.images[1], dusk[.stand])
-        for i in 0...Int((Self.stops - Self.starts) * speed / 96) {
-            let x = from + Double(i) * 96
-            guard x > left - 100, x < min(right, to) else { continue }
-            put(c, fold, x, 114, 96, 48)
-            put(c, under, x, 114, 96, 48)
-            if i % 6 == 0 { box(c, dusk[.roof], x, 162, 2 * q, 250) }
-            box(c, Look.bulb.opacity(0.25 + 0.75 * lights), x + 36, 162, 24, 6)
+        let bay = Double(RaceDowns.roof.wide) * q, roof = zip(RaceDowns.roof.images, [dusk[.roof], dusk[.stand], Look.bulb.opacity(0.25 + 0.75 * lights)]).map { ink(c, $0, $1) }
+        var x = from + max(0, ((left - from) / bay).rounded(.down)) * bay
+        while x < min(right, to) {
+            for it in roof { put(c, it, x, 114, bay, 54) }
+            box(c, dusk[.roof], x, 162, 2 * q, 250)
+            x += bay
         }
         glow(c, Self.warm.opacity(0.22 * lights), (a + b) / 2, 170, (b - a) * 1.5, 320)
     }

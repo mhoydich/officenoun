@@ -147,11 +147,12 @@ enum RaceDowns {
 
     // MARK: On the rail
 
-    /// One length of rail. It's the same all the way.
+    /// Four lengths of rail. It's the same all the way.
     static let rail: Layer = {
-        var it = RaceStencil(48, 9, tones: 2)
-        it.box(0, 0, 7, 48, 2); it.box(1, 0, 6, 48, 1); it.box(0, 0, 3, 48, 1); it.box(0, 22, 0, 2, 7); it.box(1, 24, 0, 1, 6)
-        return Layer(images: it.images(), wide: 48, tall: 9)
+        var it = RaceStencil(192, 9, tones: 2)
+        it.box(0, 0, 7, 192, 2); it.box(1, 0, 6, 192, 1); it.box(0, 0, 3, 192, 1)
+        for x in stride(from: 22, to: 192, by: 48) { it.box(0, x, 0, 2, 7); it.box(1, x + 2, 0, 1, 6) }
+        return Layer(images: it.images(), wide: 192, tall: 9)
     }()
 
     /// What there is on the ground, for something to go by. A different bit for every lane.
@@ -170,11 +171,12 @@ enum RaceDowns {
         return Layer(images: it.images(), wide: 15, tall: 46)
     }()
 
-    /// One fold of the roof over the stand.
+    /// The roof over the stand from one post to the next, and the lights under it. It's folded like paper, the way they did it in 1961.
     static let roof: Layer = {
-        var it = RaceStencil(16, 8, tones: 2)
-        for x in 0..<16 { let up = x < 8 ? x / 2 : (15 - x) / 2; it.box(0, x, up + 1, 1, 3); it.box(1, x, 0, 1, up + 1) }
-        return Layer(images: it.images(), wide: 16, tall: 8)
+        var it = RaceStencil(96, 9, tones: 3)
+        for x in 0..<96 { let up = min(x % 16, 15 - x % 16) / 2; it.box(0, x, up + 2, 1, 3); it.box(1, x, 1, 1, up + 1) }
+        for x in stride(from: 6, to: 96, by: 16) { it.box(2, x, 0, 4, 1) }
+        return Layer(images: it.images(), wide: 96, tall: 9)
     }()
 
     /// Everybody who's come to watch. There are forty of them, and they sit in a different order every time you look along a row.
