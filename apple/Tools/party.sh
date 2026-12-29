@@ -77,6 +77,11 @@ done
 for told in "$table"/*; do
     case "$told" in *.jpg|*/door*) ;; *) echo "$(basename "$told"): $(head -c 200 "$told")" ;; esac
 done
-if [[ -n "$keep" ]]; then mkdir -p "$keep"; find "$table" -name '*.jpg' -exec cp {} "$keep"/ \;; fi
+# What each of them said goes with the pictures, because GitHub sometimes loses a log.
+if [[ -n "$keep" ]]; then
+    mkdir -p "$keep"
+    find "$table" -name '*.jpg' -exec cp {} "$keep"/ \;
+    for guest in tv one two; do cp "$work/$guest.json" "$keep"/ 2>/dev/null || true; tail -n 400 "$work/$guest.log" > "$keep/$guest.txt" 2>/dev/null || true; done
+fi
 if [[ "$result" -ne 0 ]]; then exit 1; fi
 echo "A television and two phones played all four games together."
