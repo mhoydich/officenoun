@@ -180,6 +180,7 @@ function status(){
   $("undo").disabled=table ? !roomState.canUndo : !(n||past);
   $("redo").disabled=!undone.length;
   $("reink").disabled=!n||!!table;
+  if($("signself"))$("signself").disabled=!n||!!table||!!page.photo||!!page.counter;
   $("nextspread").hidden=!!table || !page.example || page.tour==null;
   $("desk").inert=$("together").disabled=!ready||loading;
   $("desk").setAttribute("aria-busy",String(!ready||loading));
@@ -389,6 +390,20 @@ for(const [items,key,box] of [[SHEETS,"sheet","sheets"],[SHAPES,"shape","shapes"
     }));
   });
 }
+const welcomedKey="on-stamp-welcomed";
+function hideWelcome(persist=true){
+  const bar=$("welcome-bar");
+  if(bar)bar.hidden=true;
+  if(persist){try{localStorage.setItem(welcomedKey,"1")}catch{}}
+}
+if($("hide-welcome"))$("hide-welcome").onclick=()=>hideWelcome(true);
+if($("try-welcome"))$("try-welcome").onclick=()=>hideWelcome(true);
+if($("signself"))$("signself").onclick=()=>{
+  if(table||page.photo||!page.log.length||page.counter)return;
+  showLetter("Sign & date this sheet. ","Add a circular received seal with your name and time.",true);
+  $("who")?.focus();
+  $("letter").scrollIntoView({block:"nearest",behavior:FX.calm?"auto":"smooth"});
+};
 $("reink").onclick=()=>{
   if(!ready||loading||table||!page.log.length)return;
   const delta=1+freshSeed()%6;
@@ -426,6 +441,7 @@ function hover({x,y}){
 }
 function press(p,ev,angle){
   if(!canPress())return;
+  if($("welcome-bar")&&!$("welcome-bar").hidden)hideWelcome(true);
   const trail=angle!=null;
   if(page.log.length>=MAX){say("Sheet full.","Keep it and start a new one.");return}
   const e={k:pick.kind,d:today(),g:generator(),i:colour(),...p,reverse:pick.reverse,
@@ -547,10 +563,38 @@ function proofButtons(){
 
 // The tour displays large impressions from the same masks as the tray. Page
 // turns never mark the paper. Only a kept paper link adds a stop to the count.
-const {stops,spreads,spread}=StampVisits;
+const {stops,spreads,spread,welcome}=StampVisits;
+const chapters=[
+  ["Studio",0,5],
+  ["Froggos",6,7],
+  ["Tezzardz",8,9],
+  ["Buildings",10,11],
+  ["Full pond",12,13]
+];
 let leaf=0,leafRequest=0,kept=new Set();
+function rankFor(n,total){
+  if(n===0)return "Fresh book";
+  if(n>=total)return "Complete passport";
+  if(n>=60)return "Seasoned traveler";
+  if(n>=30)return "Collector";
+  if(n>=12)return "Regular";
+  return "First steps";
+}
+if($("chapters")){
+  chapters.forEach(([label,start])=>{
+    $("chapters").append(button(label,"",()=>turn(start)));
+  });
+}
+function syncChapters(){
+  const box=$("chapters");
+  if(!box)return;
+  chapters.forEach(([,start,end],i)=>{
+    if(box.children[i])toggle(box.children[i],leaf>=start&&leaf<=end);
+  });
+}
 function countStops(){
-  $("collected").textContent=kept.size+" / "+stops.length+" kept";
+  $("collected").textContent=kept.size+" / "+stops.length+" kept · "+rankFor(kept.size,stops.length);
+  if($("progfill"))$("progfill").style.width=Math.round(kept.size*100/stops.length)+"%";
   for(const b of $("stops").children){
     const saved=kept.has(b.dataset.stop);
     b.classList.toggle("collected",saved);
@@ -580,6 +624,7 @@ async function turn(n){
   }
   if(request!==leafRequest)return;
   leaf=next;
+  syncChapters();
   grid.removeAttribute("aria-busy");
   $("folio").textContent=(leaf+1)+" / "+spreads.length;
   $("tourline").textContent=spreads[leaf]+" · Pick a stamp or use all six.";
@@ -629,10 +674,46 @@ async function openSpread(n,fromAddress=false,single=null) {
     if(request===viewRequest){loading=false;status()}
   }
 }
+async function openWelcome(theme="office",fromAddress=false){
+  if(table||loading||!ready)return;
+  const pack=welcome(theme,today(),index);
+  if(!pack)return;
+  const want=index(pack.pick);
+  const request=++viewRequest;
+  loading=true;status();
+  try{
+    await prepare([...pack.marks.map(e=>e.k),want].filter(k=>k>=0));
+    if(request!==viewRequest||table)return;
+    const chosen=want>=0?want:pack.marks[0].k;
+    const kind=LIB[chosen];
+    if(!await choose(kind.tray,"",false,chosen) || request!==viewRequest || table)return;
+    replace({...blank(),sheet:4,log:pack.marks,example:true},!fromAddress);
+    hideWelcome(true);
+    showLetter("Office Noun started the left page for you. ","Stamp the right side, add your seal, then keep it or send the link to a friend.");
+    say(pack.title+".","Your side is on the right. Tap anywhere to stamp.");
+    if(fromAddress)window.scrollTo({top:0});
+    else comeBack();
+  }catch{
+    if(request===viewRequest)failure();
+  }finally{
+    if(request===viewRequest){loading=false;status()}
+  }
+}
 $("nextspread").onclick=()=>{if(page.tour!=null)openSpread((page.tour+1)%spreads.length)};
 $("prevpage").onclick=()=>turn(leaf-1);
 $("nextpage").onclick=()=>turn(leaf+1);
 $("openpage").onclick=()=>openSpread(leaf);
+if($("nextunkept"))$("nextunkept").onclick=async()=>{
+  if(table||loading||!ready)return;
+  const pool=stops.filter(s=>!kept.has(s.id));
+  const list=pool.length?pool:stops;
+  const pickStop=list[freshSeed()%list.length];
+  const k=index(pickStop.name);
+  if(await choose(pickStop.tray,"",false,k)){
+    say(pickStop.name+".",pool.length?"Uncollected stop. Press it and choose Keep it to log it in your passport.":"All "+stops.length+" stops collected. Press another impression.");
+    comeBack();
+  }
+};
 $("tourstart").onclick=()=>{
   if($("tourbook").hidden)turn(leaf);
   $("tourtitle").focus({preventScroll:true});
@@ -743,27 +824,31 @@ $("mint").onclick=async()=>{
   await copy(text,"Ticket copied. Post to #mint-queue on the Loom if you want to request an edition.");
   $("ticket").textContent=text;$("ticket").hidden=false;SFX.ratchet(8);
 };
-function showLetter(){
-  if(portable)return;
+function showLetter(heading="Someone stamped you something. ",body="Add a stamp or two, then sign and send it back.",allowPortable=false){
+  if(portable&&!allowPortable)return;
   const box=$("letter");
   box.hidden=false;box.replaceChildren();
   if(page.counter){
-    box.append(element("b","","Countersigned by "+page.counter.name+". "),"Keep this sheet or send it back.");
+    box.append(element("b","","Countersigned by "+page.counter.name+". "),portable?"Save an image or keep a copy.":"Keep this sheet or send it back.");
     return;
   }
-  box.append(element("b","","Someone stamped you something. "),"Add a stamp or two, then sign and send it back.");
+  box.append(element("b","",heading),body);
   const row=element("form","row"),who=element("input","field");
   who.id="who";who.placeholder="Your name";who.maxLength=24;who.setAttribute("aria-label","Your name");
+  try{who.value=(localStorage.getItem("on-visitor-name")||"").slice(0,24)}catch{}
   const sign=element("button","go","Countersign");sign.id="sign";sign.type="submit";
   row.append(who,sign);box.append(row);
   row.onsubmit=ev=>{
     ev.preventDefault();
     if(page.photo||table)return;
-    const name=who.value.slice(0,24).replace(/[\u0000-\u001f\ud800-\udfff]/gu," ").trim()||"a friend";
+    const raw=who.value.slice(0,24).replace(/[\u0000-\u001f\ud800-\udfff]/gu," ").trim();
+    const name=raw||"a friend";
+    if(raw){try{localStorage.setItem("on-visitor-name",raw)}catch{}}
     wake();page.counter={name,t:Math.floor(Date.now()/1000),seed:freshSeed()};
-    drawCounter();history.replaceState(null,"","#"+encode(page));
+    drawCounter();if(!portable)history.replaceState(null,"","#"+encode(page));
     SFX.creak();SFX.crunch(.15);SFX.thunk(.18,1.3);SFX.bell(.4);
-    showLetter();say("Countersigned.","Tap Send to a friend to return it.");
+    status();showLetter(heading,body,allowPortable);
+    say("Countersigned.",portable?"Save an image or keep it in your passport.":"Tap Send to a friend to pass it on.");
   };
 }
 async function readAddress(){
@@ -779,7 +864,8 @@ async function readAddress(){
   }
   const route=StampVisits.route(hash,index);
   if(route){
-    await openSpread(route.n,true,route.single);
+    if(route.welcome)await openWelcome(route.welcome,true);
+    else await openSpread(route.n,true,route.single);
     return true;
   }
   const sheet=decode(hash,LIB);
@@ -855,6 +941,7 @@ function openTable(key){
 }
 function tableMode(on){
   document.body.classList.toggle("at-table",on);
+  if(on)hideWelcome(false);
   for(const id of ["together","redo","fresh","stock","maker","passport","samples","tourbook"])$(id).hidden=on;
   $("mint").hidden=on||portable;
   $("trays").querySelector('option[value="Make"]').disabled=on;
@@ -884,6 +971,10 @@ function stopTable(restore=true){
 }
 $("together").onclick=()=>openTable();
 $("cancel").onclick=()=>$("tablebox").close();
+if($("passhalf"))$("passhalf").onclick=()=>{
+  $("tablebox").close();
+  openWelcome("office");
+};
 $("tablebox").onclose=()=>{
   if($("tablebox").open)return;
   ++joinRequest;
@@ -974,7 +1065,7 @@ async function installOffline(){
 }
 if(portable){
   // Open this file directly in a browser. It needs no asset host or worker.
-  for(const id of ["paper-guide","ticket-guide","mint","send","download","install"])$(id).hidden=true;
+  for(const id of ["paper-guide","ticket-guide","mint","send","download","install","welcome-bar","passalong"])if($(id))$(id).hidden=true;
   $("offline").textContent="This file holds all the trays. Print solo offline, or go online to stamp together. The links below open websites.";
   $("invite").textContent="Copy code";
   $("address").setAttribute("aria-label","Table code");
@@ -1011,6 +1102,11 @@ async function boot(){
   status();
   addEventListener("hashchange",readAddress);
   if(location.hash)await readAddress();
+  else if(!portable){
+    let seen=false;
+    try{seen=localStorage.getItem(welcomedKey)==="1"}catch{}
+    if(!seen&&$("welcome-bar"))$("welcome-bar").hidden=false;
+  }
 }
 window.__stamp={LIB,face,prepare};
 boot();
