@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		0441CC5A68376DFC01591E51 /* AirFieldPeople.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB6A8DA2D92DC61111766C01 /* AirFieldPeople.swift */; };
+		07824E85C61BF520CDE6C63E /* Posters.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC2C233D8AD5E6C60CB05B41 /* Posters.swift */; };
 		09CFBD5BB1C3EBC80F50AAB4 /* Playback.swift in Sources */ = {isa = PBXBuildFile; fileRef = 82DD9D946B2F18FE8E40F4BC /* Playback.swift */; };
 		0DF3EFC4A9C350225B34CBD6 /* Puck.swift in Sources */ = {isa = PBXBuildFile; fileRef = 71773AEDB19ABD137BEBB0D5 /* Puck.swift */; };
 		0F69AF6CD7BBE21661648A79 /* Puck.swift in Sources */ = {isa = PBXBuildFile; fileRef = 71773AEDB19ABD137BEBB0D5 /* Puck.swift */; };
@@ -240,6 +241,7 @@
 		B40CAC2EF8E14AEF85168CC7 /* Room.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Room.swift; sourceTree = "<group>"; };
 		B5BB570DD51A7F7E56B115A2 /* CoinView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoinView.swift; sourceTree = "<group>"; };
 		B7F5F09E9BEA31D5EF092A25 /* GuideScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GuideScreen.swift; sourceTree = "<group>"; };
+		BC2C233D8AD5E6C60CB05B41 /* Posters.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Posters.swift; sourceTree = "<group>"; };
 		C474F90D0565A6A26ABF5BED /* Collection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Collection.swift; sourceTree = "<group>"; };
 		C4F7821024BB722A2C359ED9 /* OfficeNounWidget.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = OfficeNounWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		C53C0F4A8575201070CCCCC9 /* OfficeNounTVTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = OfficeNounTVTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -409,6 +411,7 @@
 				DF13E7DB2B09C816B6AE4641 /* Perch.swift */,
 				5D94FC80A84284739B9CD009 /* PhoneApp.swift */,
 				666373198E11BEFB1F5527DA /* Postcards.swift */,
+				BC2C233D8AD5E6C60CB05B41 /* Posters.swift */,
 				B40CAC2EF8E14AEF85168CC7 /* Room.swift */,
 				CD6B8CB315A648AD412BFB5F /* Senses.swift */,
 				448CFDDCACAC72C905C68204 /* Shift.swift */,
@@ -735,6 +738,7 @@
 				AF167DB824CB7B3559208C93 /* PhoneApp.swift in Sources */,
 				B76E71709470CE0B04FF353E /* Pixels.swift in Sources */,
 				9CF076E8128330E21A17A7AB /* Postcards.swift in Sources */,
+				07824E85C61BF520CDE6C63E /* Posters.swift in Sources */,
 				58A59B8C9FAD0704F7B58EA3 /* Puck.swift in Sources */,
 				5F960598F4A4E036293B2700 /* PuckNight.swift in Sources */,
 				8E4A93A1323201B2034D116D /* PuckOwl.swift in Sources */,
