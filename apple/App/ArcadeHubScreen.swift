@@ -2,7 +2,7 @@ import Combine
 import SwiftUI
 
 /// Drives all four living-room games, synchronizes authenticated phone controllers over Bonjour,
-/// and routes pure engine sound cues to `StationSynth`.
+/// and tells `StationSynth` what the engine had to say, who did it, and when it was due.
 @MainActor
 final class ArcadeCoordinator: ObservableObject {
     let library: StationLibrary
@@ -32,6 +32,7 @@ final class ArcadeCoordinator: ObservableObject {
         let info = RoomInfo(code: party.roomCode, pin: party.pairingPIN, hostName: party.hostName,
                             activeGame: .derby, players: party.players)
         self.world = eng.snapshot(room: info)
+        StationSynth.shared.follow(party)
 
         party.onHostReceiveAction = { [weak self] playerID, action in
             self?.handleHostAction(playerID: playerID, action: action)
@@ -194,8 +195,7 @@ final class ArcadeCoordinator: ObservableObject {
         // Somebody's phone has started without the television, so that's what's on.
         if activeGame == nil, let game = action.game { (selectedGame, activeGame) = (game, game) }
         let cues = engine.apply(action, from: playerID, players: room.players, lessons: library.lessons, today: today)
-        play(cues)
-        publishHostSnapshot()
+        publishHostSnapshot(cues, by: playerID)
         startClockIfNeeded()
     }
 
@@ -224,27 +224,13 @@ final class ArcadeCoordinator: ObservableObject {
         engine.snapshot(room: currentRoomInfo())
     }
 
-    private func publishHostSnapshot() {
+    /// How things are now goes to the sound, the wall and the phones, in that order. A sound that's late is worse than a picture that is.
+    private func publishHostSnapshot(_ cues: [ArcadeSoundCue] = [], by who: UUID? = nil, due: ContinuousClock.Instant? = nil) {
         let snap = currentHostSnapshot()
+        StationSynth.shared.hear(cues, by: who, due: due, in: snap, game: activeGame)
         world = snap
         if room.role == .host {
             room.broadcast(snap)
-        }
-    }
-
-    private func play(_ cues: [ArcadeSoundCue]) {
-        guard !cues.isEmpty else { return }
-        let synth = StationSynth.shared
-        for cue in cues {
-            switch cue {
-            case .drum(let track, let velocity): synth.playDrum(track, velocity: velocity)
-            case .note(let voice, let midi, let velocity): synth.playNote(voice: voice, midi: midi, velocity: velocity)
-            case .bell(let index): synth.playBell(index)
-            case .gateBell: synth.playGateBell()
-            case .hoof(let intensity): synth.playHoof(intensity: intensity)
-            case .fanfare: synth.playFanfare()
-            case .quizTick(let correct): synth.playQuizTick(correct: correct)
-            }
         }
     }
 
@@ -264,7 +250,7 @@ final class ArcadeCoordinator: ObservableObject {
         clockTask = Task { [weak self] in
             let clock = ContinuousClock()
             var due = clock.now
-            while !Task.isCancelled, let wait = self?.tick(game) {
+            while !Task.isCancelled, let wait = self?.tick(game, due) {
                 // From when the last one was due, not from when it was done, or a tune would always run a little slow.
                 due = max(due + wait, clock.now)
                 do { try await clock.sleep(until: due, tolerance: .zero) } catch { return }
@@ -275,7 +261,7 @@ final class ArcadeCoordinator: ObservableObject {
     }
 
     /// Moves whatever's running on by one, and says how long it is until the next. If it's waiting for somebody, there isn't one.
-    private func tick(_ game: ArcadeGameID) -> Duration? {
+    private func tick(_ game: ArcadeGameID, _ due: ContinuousClock.Instant) -> Duration? {
         guard activeGame == game, !isControllerMode else { return nil }
         let cues: [ArcadeSoundCue], wait: Double
         switch game {
@@ -293,8 +279,7 @@ final class ArcadeCoordinator: ObservableObject {
             guard engine.quiz.phase == .question || engine.quiz.phase == .reveal else { return nil }
             (cues, wait) = (engine.tickQuizSecond(players: room.players), 1)
         }
-        play(cues)
-        publishHostSnapshot()
+        publishHostSnapshot(cues, due: due)
         return .seconds(wait)
     }
 }

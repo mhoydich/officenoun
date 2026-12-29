@@ -40,8 +40,8 @@ final class StationModel: ObservableObject {
     let arcade: ArcadeCoordinator
 
     @Published var now: Date
-    @Published var section = SectionID.live
-    @Published var playing: Channel?
+    @Published var section = SectionID.live { didSet { settleSound() } }
+    @Published var playing: Channel? { didSet { settleSound() } }
     @Published var selectedStation = Channel.office
     @Published var selectedDay: Int?
     @Published var selectedLesson: Int?
@@ -85,6 +85,9 @@ final class StationModel: ObservableObject {
     #if STATION_RENDER
     func preview(_ schedule: Guide) { guide = schedule }
     #endif
+
+    /// The games are only heard while they're what's on.
+    private func settleSound() { StationSynth.shared.isUp = section == .arcade && playing == nil }
 
     func showToast(_ message: String) {
         toastTask?.cancel()
