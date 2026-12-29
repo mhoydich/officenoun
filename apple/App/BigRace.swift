@@ -5,6 +5,7 @@ import SwiftUI
 struct BigRace: View {
     let evening: Evening
     @State private var reel = RaceReel()
+    @State private var places: [RaceReel.Place] = []
     /// Everybody's had a look at the photograph.
     @State private var home = false
 
@@ -16,7 +17,7 @@ struct BigRace: View {
             case .paddock: RaceStable(evening: evening).transition(.asymmetric(insertion: .lights, removal: .identity))
             // If you've only just come in there isn't a photograph.
             case .finished where home || reel.opened == nil: RaceHome(evening: evening).transition(.opacity.animation(.easeOut(duration: 0.5)))
-            default: RaceRun(evening: evening, reel: reel).transition(.asymmetric(insertion: .identity, removal: .opacity.animation(.linear(duration: 0.1).delay(0.5))))
+            default: RaceRun(evening: evening, reel: reel, places: places).transition(.asymmetric(insertion: .identity, removal: .opacity.animation(.linear(duration: 0.1).delay(0.5))))
             }
         }
         .animation(.linear(duration: 0.6), value: derby.phase == .paddock)
@@ -33,13 +34,17 @@ struct BigRace: View {
         }
     }
 
-    private func hear() { reel.hear(derby, evening.people, still: evening.still, at: CACurrentMediaTime()) }
+    private func hear() {
+        reel.hear(derby, evening.people, still: evening.still, at: CACurrentMediaTime())
+        if places != reel.places { places = reel.places }
+    }
 }
 
 /// From the gate to the photograph. It's all one picture, and there's never more than a line of words on it.
 private struct RaceRun: View {
     let evening: Evening
     let reel: RaceReel
+    let places: [RaceReel.Place]
 
     var body: some View {
         let derby = evening.world.derby, taken = derby.winnerHorseID != nil, waiting = derby.phase == .countdown
@@ -52,7 +57,7 @@ private struct RaceRun: View {
                 .rotationEffect(.degrees(taken && !evening.still ? -2.2 : 0))
                 .animation(evening.still ? .easeInOut(duration: 0.3) : .spring(response: 0.34, dampingFraction: 0.74), value: taken)
             // This is when you find yourself. They're over everybody's head for as long as the count takes.
-            if waiting { RaceNames(signs: gate).transition(.asymmetric(insertion: .opacity.animation(.easeOut(duration: 0.3)), removal: .opacity.animation(.easeOut(duration: 0.1)))) }
+            if waiting { RaceNames(signs: gate).animation(evening.still ? nil : .easeInOut(duration: 0.34), value: places).transition(.asymmetric(insertion: .opacity.animation(.easeOut(duration: 0.3)), removal: .opacity.animation(.easeOut(duration: 0.1)))) }
             line(waiting || taken ? "" : evening.said(derby.callout))
             BigButton(name: "race.drum", says: says(derby), first: true, act: { evening.send(.derbyCheer(0.5)) }) { Color.clear.frame(width: Big.size.width, height: Big.size.height) }
         }
@@ -71,11 +76,10 @@ private struct RaceRun: View {
     private static let table = Color(rgb: 0x0a080c)
 
     private var gate: [RaceNames.Sign] {
-        let runners = evening.world.derby.runners.prefix(6), on = runners.map { evening.behind($0.id) }, places = RaceReel.gate(runners.map(\.supporterIDs.count))
-        return runners.enumerated().map { lane, one in
+        places.prefix(6).enumerated().map { lane, one in
             // Over the top of whatever's highest, which is their phones unless there's somebody on their shoulders.
-            let q = RaceReel.squares[lane], top = on[lane].count > 2 ? 61 : 47 + RacePainter.held(0, of: 1, aim: places[lane].aim).up
-            return .init(id: one.id, x: places[lane].nose - 14 * q, y: RacePainter.stalls[lane] - top * q - 8, names: on[lane].map { evening.name($0.id) })
+            let q = RaceReel.squares[lane], on = evening.behind(one.id), top = on.count > 2 ? 61 : 47 + RacePainter.held(0, of: 1, aim: one.aim).up
+            return .init(id: one.id, x: one.nose - 14 * q, y: RacePainter.stalls[lane] - top * q - 8, names: on.map { evening.name($0.id) })
         }
     }
 

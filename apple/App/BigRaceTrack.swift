@@ -34,7 +34,7 @@ struct RacePainter: RaceInk {
     func turned(_ deep: Double) -> Double {
         let left = 1 - swing
         if deep > 6 { return Self.apart * (1 - reel.lean) * left * (deep - 2.5) }
-        return Self.apart * reel.row * (deep - 2.5) + (left > 0 ? Self.room(reel.runners.first?.riders.count ?? 1, deep) * left : 0)
+        return Self.apart * reel.row * (deep - 2.5) + (left > 0 ? Self.room(reel.near, deep) * left : 0)
     }
     /// If there's a few of them on the nearest one they stand closer together in the gate, or the last of them's off the side.
     static func room(_ riders: Int, _ deep: Double) -> Double { (RaceReel.long(riders) - 41) * 8 * (1 - deep / 5) }
@@ -155,7 +155,7 @@ struct RacePainter: RaceInk {
     }
 
     private func seat(_ one: RaceReel.Runner) -> RaceSeat {
-        RaceSeat(square: one.square, nose: across(one.x, Double(one.lane)), ground: down(Double(one.lane)), rise: (one.loud * 1.2 + one.beat * 1.4).rounded(), beat: one.beat, aim: one.aim)
+        RaceSeat(square: one.square, nose: across(one.x, Double(one.lane)), ground: down(Double(one.lane)) - one.off * one.square, rise: (one.loud * 1.2 + one.beat * 1.4).rounded(), beat: one.beat, aim: one.aim)
     }
 
     /// The one you're looking over.

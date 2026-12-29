@@ -6,12 +6,15 @@ import SwiftUI
 final class RaceReel {
     struct Light: Equatable { let tint: UInt32, remote: Bool }
     struct Runner {
-        let id: Int, lane: Int
+        let id: Int
+        /// Nought's the nearest.
+        fileprivate(set) var lane: Int
         var riders: [Int] = [], lights: [Light] = []
         /// How far he's got, out of one, and how far that is along the straight.
         var far = 0.0, x = 0.0
-        /// Where he stands in the gate, which isn't quite level with the rest of them.
-        var stood = 0.0
+        /// Where he stands in the gate, which isn't quite level with the rest of them, and how far off the ground he is if he's on his way over.
+        var stood = 0.0, off = 0.0
+        fileprivate var over: (from: Double, to: Double, since: Double)?
         var loud = 0.0, beat = 0.0
         /// Which way whoever's on him is holding their phone, and which way they've decided to.
         var aim = 0.0, want = 0.0
@@ -58,14 +61,20 @@ final class RaceReel {
         return on.indices.map { i in (at[i], i < 5 && (on[i + 1] > 1 || at[i + 1] - at[i] < need[i] - 1) ? 0.375 : 0) }
     }
 
+    /// The nearest one first.
     private(set) var runners: [Runner] = []
+    /// Where everybody is in the gate, so their names can be over them.
+    struct Place: Equatable { let id: Int, nose: Double, aim: Double }
+    private(set) var places: [Place] = []
+    /// How many were on the nearest one when they lined up.
+    private(set) var near = 1
     private(set) var camera = RaceCamera()
     private(set) var clock = 0.0
     private(set) var lamps: [Double] = [], opened: Double?
     private(set) var won: Double?, winner: Int?
     /// Somebody's asked for less moving about, so the camera stays by the post and they come to it.
     private(set) var still = false
-    private var told = 0.0, looked = 0.0, race = -1
+    private var told = 0.0, looked = 0.0, race = -1, field: [Int] = [], stood: [Int] = []
 
     /// How far round the camera's come since the gate. In the gate it's looking at them all in a row.
     var swing: Double { still ? (opened == nil ? 0 : 1) : round(0, 1.25) }
@@ -84,12 +93,13 @@ final class RaceReel {
 
     func hear(_ derby: DerbySnapshot, _ people: [PlayerIdentity], still: Bool = false, at now: Double) {
         self.still = still
-        if derby.raceNumber != race || derby.runners.map(\.id) != runners.map(\.id) || (derby.phase == .paddock && opened != nil) {
-            race = derby.raceNumber
+        if derby.raceNumber != race || derby.runners.map(\.id) != field || (derby.phase == .paddock && opened != nil) {
+            (race, field, stood, places) = (derby.raceNumber, derby.runners.map(\.id), [], [])
             runners = derby.runners.enumerated().map { i, one in Runner(id: one.id, lane: min(i, 5), start: Double((one.id * 29 + i * 11) % 64)) }
             (camera, lamps, opened, won, winner, clock) = (RaceCamera(), [], nil, nil, nil, now)
         }
-        for (i, one) in derby.runners.enumerated() where i < runners.count {
+        for one in derby.runners {
+            guard let i = runners.firstIndex(where: { $0.id == one.id }) else { continue }
             let backing = one.supporterIDs.compactMap { id in people.first { $0.id == id } }
             // Somebody who's gone home is still up there, but their light's out.
             if !backing.isEmpty { runners[i].riders = backing.prefix(4).map(\.nounDay) } else if runners[i].riders.isEmpty || derby.phase == .paddock { runners[i].riders = [one.jockeyDay] }
@@ -99,7 +109,8 @@ final class RaceReel {
             (runners[i].heard, runners[i].speed, runners[i].energy) = (one.progress, one.speed, one.cheerEnergy)
         }
         if derby.phase == .countdown || (derby.phase == .racing && opened == nil) {
-            if lamps.isEmpty { stand(derby.runners.map(\.supporterIDs.count)) }
+            if lamps.isEmpty { lineUp() }
+            stand()
             while lamps.count < min(3, 4 - derby.countdown) {
                 // They sit up when their light comes on.
                 for i in runners.indices where i / 2 == lamps.count { runners[i].beat = 1 }
@@ -109,16 +120,16 @@ final class RaceReel {
         if derby.phase == .racing, opened == nil {
             opened = now - derby.elapsed
             // Somebody's come back to it in the middle.
-            if derby.elapsed > 0.2 { for i in runners.indices { runners[i].far = derby.runners[i].progress }; place(); camera.cut(noses) }
+            if derby.elapsed > 0.2 { for i in runners.indices { runners[i].far = runners[i].heard }; place(); camera.cut(noses) }
             if still { camera = .post }
         }
         told = now
         if winner == nil, let first = derby.winnerHorseID, let i = runners.firstIndex(where: { $0.id == first }) {
             (winner, won) = (first, now)
             // Back to the moment his nose got there.
-            let one = derby.runners[i], over = max(0, one.progress - 1) / max(one.speed, 0.001)
+            let over = max(0, runners[i].heard - 1) / max(runners[i].speed, 0.001)
             // Two can get there between one word and the next. Whoever it says won, his nose is in front.
-            for j in runners.indices { runners[j].far = min(derby.runners[j].progress - derby.runners[j].speed * over, j == i ? 1 : 0.9995) }
+            for j in runners.indices { runners[j].far = min(runners[j].heard - runners[j].speed * over, j == i ? 1 : 0.9995) }
             place()
             if still { camera = .post } else if camera.off(noses, row: 1 - swing) > 200 { camera.cut(noses, row: 1 - swing) }
         }
@@ -136,6 +147,14 @@ final class RaceReel {
         for i in runners.indices {
             var one = runners[i]
             one.beat *= exp(-time / 0.13)
+            if !one.lights.isEmpty { one.aim += min(4 * time, max(-4 * time, (one.want - one.aim) * (1 - exp(-time / 0.1)))) }
+            if let way = one.over {
+                let much = min(1, (clock - way.since) / 0.34)
+                one.stood = way.from + (way.to - way.from) * Self.ease(much)
+                one.off = abs(way.to - way.from) > 5 ? (2 * sin(.pi * much)).rounded() : 0
+                if much == 1 { one.over = nil }
+                if opened == nil { one.x = one.stood }
+            }
             if opened != nil {
                 one.far += one.speed * time
                 one.far += (one.heard + one.speed * min(0.1, now - told) - one.far) * (late ? 1 : 1 - exp(-time / 0.09))
@@ -152,7 +171,7 @@ final class RaceReel {
         guard opened != nil else { return }
         place()
         if !still { if late { camera.cut(noses, row: 1 - swing) } else { camera.follow(noses, row: 1 - swing, for: time) } }
-        reach(for: time)
+        reach()
         come(closer: time)
     }
 
@@ -164,18 +183,29 @@ final class RaceReel {
         for i in runners.indices { runners[i].x = first - room * RaceCamera.behind((lead - runners[i].far) * RaceCamera.course, late: lead) + runners[i].stood * (1 - swing) }
     }
 
-    /// They're all in their places, with their phones up, before the first lamp comes on.
-    private func stand(_ on: [Int]) {
-        let paint = RacePainter(reel: self, spill: 0)
-        for (i, his) in Self.gate(on).enumerated() {
-            runners[i].stood = (his.nose - paint.across(0, Double(i))) / runners[i].scale
-            (runners[i].x, runners[i].aim, runners[i].want) = (runners[i].stood, his.aim, his.aim)
+    /// The way you'd line up for a photograph. Anybody who's riding on their own is at the front, then the ones with a few of you on, and the ones nobody chose are at the back, where they're not in front of anybody.
+    private func lineUp() {
+        func row(_ one: Runner) -> (Int, Int) { one.lights.isEmpty ? (9, -one.lane) : (one.lights.count, one.lane) }
+        runners.sort { row($0) < row($1) }
+        for i in runners.indices { runners[i].lane = min(i, 5) }
+        near = runners.first?.riders.count ?? 1
+    }
+
+    /// They're all in their places, with their phones up, before the first lamp comes on. If somebody gets on after that, they hop over to make room.
+    private func stand() {
+        let on = runners.map(\.lights.count)
+        guard on != stood else { return }
+        let paint = RacePainter(reel: self, spill: 0), late = !places.isEmpty && !still
+        (stood, places) = (on, zip(runners, Self.gate(on)).map { Place(id: $0.id, nose: $1.nose, aim: $1.aim) })
+        for (i, his) in places.enumerated() {
+            let to = (his.nose - paint.across(0, Double(i))) / runners[i].scale
+            runners[i].want = his.aim
+            if late { runners[i].over = (runners[i].stood, to, clock) } else { (runners[i].stood, runners[i].x, runners[i].aim) = (to, to, his.aim) }
         }
     }
 
     /// Nobody holds their phone up in front of somebody else if they can help it, or where somebody nearer's in front of it.
-    private func reach(for time: Double) {
-        for i in runners.indices where !runners[i].lights.isEmpty { runners[i].aim += min(4 * time, max(-4 * time, (runners[i].want - runners[i].aim) * (1 - exp(-time / 0.1)))) }
+    private func reach() {
         // Fifteen times a second's often enough to look for a gap.
         guard clock - looked > 0.06 else { return }
         looked = clock
