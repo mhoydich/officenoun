@@ -22,6 +22,10 @@
     {
       "id": "nocturne",
       "label": "Deep focus & nocturnes"
+    },
+    {
+      "id": "trip",
+      "label": "Field trips"
     }
   ],
   "films": [
@@ -525,6 +529,166 @@
         },
         {
           "work": "Midnight Harbor · original sleep-drift score, harbor horn and tidal foley",
+          "by": "Office Noun",
+          "rights": "CC0",
+          "href": "https://officenoun.xyz/films/"
+        }
+      ]
+    },
+    {
+      "id": "four-stations",
+      "program": "trip",
+      "programLabel": "Field Trip · 01",
+      "title": "Fifty-Three Stations, Four of Them",
+      "subtitle": "A day's walk down the old Tokaido road in four Hiroshige prints: mist at dawn, rain on the hill, snow at dusk, the moon coming up.",
+      "duration": "3:00",
+      "durationIso": "PT3M",
+      "seconds": 180,
+      "aspect": "16:9",
+      "width": 1280,
+      "height": 720,
+      "src": "clips/four-stations.mp4",
+      "poster": "posters/four-stations.jpg",
+      "alt": "Hiroshige's woodblock print Numazu: Twilight: three travellers walk a riverside path between tall dark trees toward a village and a bridge, under a full moon in a deep blue sky.",
+      "sound": "Original score at a walking 72 beats a minute: plucked silk strings, breathy wooden flute, soft hand drum and bronze bowls, changing scale at each station (D yo for the mist, D in for the rain, A hirajoshi for the snow, D major pentatonic for the moon), with quiet rain and footsteps in snow (−16.0 LUFS).",
+      "chapters": [
+        {
+          "t": 0,
+          "label": "Title"
+        },
+        {
+          "t": 10,
+          "label": "Mishima · Morning Mist"
+        },
+        {
+          "t": 50,
+          "label": "Shono · Driving Rain"
+        },
+        {
+          "t": 90,
+          "label": "Kanbara · Evening Snow"
+        },
+        {
+          "t": 130,
+          "label": "Numazu · Twilight"
+        },
+        {
+          "t": 168,
+          "label": "Credits"
+        }
+      ],
+      "credits": [
+        {
+          "work": "Mishima: Morning Mist, c. 1833/34",
+          "by": "Utagawa Hiroshige · Art Institute of Chicago, 1932.170",
+          "rights": "Public domain",
+          "href": "https://www.artic.edu/artworks/10926"
+        },
+        {
+          "work": "Shono: Driving Rain, c. 1833-34",
+          "by": "Utagawa Hiroshige · Art Institute of Chicago, 1925.3553",
+          "rights": "Public domain",
+          "href": "https://www.artic.edu/artworks/25761"
+        },
+        {
+          "work": "Kanbara: Evening Snow, c. 1833/34",
+          "by": "Utagawa Hiroshige · Art Institute of Chicago, 1925.3517",
+          "rights": "Public domain",
+          "href": "https://www.artic.edu/artworks/25613"
+        },
+        {
+          "work": "Numazu: Twilight, c. 1833/34",
+          "by": "Utagawa Hiroshige · Art Institute of Chicago, 1925.3513",
+          "rights": "Public domain",
+          "href": "https://www.artic.edu/artworks/25594"
+        },
+        {
+          "work": "Fifty-Three Stations, Four of Them · weather shaders, film and original score",
+          "by": "Office Noun",
+          "rights": "CC0",
+          "href": "https://officenoun.xyz/films/"
+        }
+      ]
+    },
+    {
+      "id": "weather-report",
+      "program": "trip",
+      "programLabel": "Field Trip · 02",
+      "title": "Weather Report",
+      "subtitle": "One day of sky in five paintings: Monet's clear morning, Van Gogh's gathering cloud, Constable's rain, Cole's clearing, Church's evening.",
+      "duration": "2:56",
+      "durationIso": "PT2M56S",
+      "seconds": 176,
+      "aspect": "16:9",
+      "width": 1280,
+      "height": 720,
+      "src": "clips/weather-report.mp4",
+      "poster": "posters/weather-report.jpg",
+      "alt": "Thomas Cole's painting The Oxbow: a dark thunderstorm moves off to the left over a wooded hill with a broken tree, while sunlight returns to a wide river bend and farmland on the right.",
+      "sound": "Original score at 76 beats a minute that lifts through the day: harp-like plucked strings, felt piano, wooden flute and a small string section, from C major through A minor and a D minor shower into D major and a G major evening, with soft wind and rain (−16.0 LUFS).",
+      "chapters": [
+        {
+          "t": 0,
+          "label": "Title"
+        },
+        {
+          "t": 10,
+          "label": "Clear · Monet"
+        },
+        {
+          "t": 41,
+          "label": "Building cloud · Van Gogh"
+        },
+        {
+          "t": 73,
+          "label": "Rain · Constable"
+        },
+        {
+          "t": 104,
+          "label": "Clearing · Cole"
+        },
+        {
+          "t": 136,
+          "label": "Evening · Church"
+        },
+        {
+          "t": 166,
+          "label": "Credits"
+        }
+      ],
+      "credits": [
+        {
+          "work": "Cliff Walk at Pourville, 1882",
+          "by": "Claude Monet · Art Institute of Chicago, 1933.443",
+          "rights": "Public domain",
+          "href": "https://www.artic.edu/artworks/14620"
+        },
+        {
+          "work": "Wheat Field with Cypresses, 1889",
+          "by": "Vincent van Gogh · The Metropolitan Museum of Art, 1993.132",
+          "rights": "Public domain",
+          "href": "https://www.metmuseum.org/art/collection/search/436535"
+        },
+        {
+          "work": "Branch Hill Pond, Hampstead, 1828",
+          "by": "John Constable · The Cleveland Museum of Art, 1972.48",
+          "rights": "CC0",
+          "href": "https://clevelandart.org/art/1972.48"
+        },
+        {
+          "work": "View from Mount Holyoke, Northampton, Massachusetts, after a Thunderstorm—The Oxbow, 1836",
+          "by": "Thomas Cole · The Metropolitan Museum of Art, 08.228",
+          "rights": "Public domain",
+          "href": "https://www.metmuseum.org/art/collection/search/10497"
+        },
+        {
+          "work": "Twilight in the Wilderness, 1860",
+          "by": "Frederic Edwin Church · The Cleveland Museum of Art, 1965.233",
+          "rights": "CC0",
+          "href": "https://clevelandart.org/art/1965.233"
+        },
+        {
+          "work": "Weather Report · weather shaders, film and original score",
           "by": "Office Noun",
           "rights": "CC0",
           "href": "https://officenoun.xyz/films/"
