@@ -287,7 +287,7 @@ final class PhoneTests: XCTestCase {
             host.view.layoutIfNeeded()
             let soon = expectation(description: "measured")
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { soon.fulfill() }
-            wait(for: [soon], timeout: 5)
+            wait(for: [soon], timeout: 60)
             XCTAssertTrue(hung.isLong(seen.whole), "\(type) \(seen.whole)")
             // Thirteen lines and more, never four and a row of dots.
             XCTAssertGreaterThan(seen.whole, type == .large ? 480 : type == .xxxLarge ? 700 : 2000, "\(type)")

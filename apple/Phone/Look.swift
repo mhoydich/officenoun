@@ -16,6 +16,8 @@ enum Look {
     static let wood = Color(rgb: 0x221914)
     static let edge = Color(rgb: 0x5c4632)
     static let boards = Color(rgb: 0x281b16)
+    /// An iPad puts its own clock over the top of an iPhone app and doesn't say so. Nothing you'd want to read or press goes any higher than this.
+    static let ceiling: CGFloat = 20
 
     static func wall(_ kind: Picture.Kind?) -> SIMD3<Double> {
         let value = (kind ?? .thing).wall

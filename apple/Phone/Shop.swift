@@ -30,7 +30,7 @@ struct Shop: View {
 
     var body: some View {
         GeometryReader { space in
-            let spot = Flip.Spot(size: CGSize(width: space.size.width, height: space.size.height + space.safeAreaInsets.top + space.safeAreaInsets.bottom), top: space.safeAreaInsets.top, bottom: space.safeAreaInsets.bottom)
+            let spot = Flip.Spot(size: CGSize(width: space.size.width, height: space.size.height + space.safeAreaInsets.top + space.safeAreaInsets.bottom), top: max(Look.ceiling, space.safeAreaInsets.top), bottom: space.safeAreaInsets.bottom)
             ZStack(alignment: .topLeading) {
                 room(spot)
                 CoinView(flip: flip, spot: spot, breeze: breeze, still: still, kit: kit).frame(width: spot.stage.width, height: spot.stage.height).accessibilityHidden(true)

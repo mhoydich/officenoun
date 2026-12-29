@@ -22,7 +22,7 @@ struct Perch: View {
 
     var body: some View {
         GeometryReader { space in
-            let spot = Spot(size: CGSize(width: space.size.width, height: space.size.height + space.safeAreaInsets.top + space.safeAreaInsets.bottom), top: space.safeAreaInsets.top, bottom: space.safeAreaInsets.bottom)
+            let spot = Spot(size: CGSize(width: space.size.width, height: space.size.height + space.safeAreaInsets.top + space.safeAreaInsets.bottom), top: max(Look.ceiling, space.safeAreaInsets.top), bottom: space.safeAreaInsets.bottom)
             ZStack(alignment: .topLeading) {
                 TimelineView(.animation) { _ in room(spot, shift.sight(at: CACurrentMediaTime(), still: still)) }
                 words(spot)
