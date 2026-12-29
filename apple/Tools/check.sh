@@ -28,6 +28,10 @@ case "${1:-offline}" in
         "${swift[@]}" Core/*.swift App/Playback.swift Tests/LiveChecks.swift -o "$work/live"
         "$work/live"
         ;;
+    track)
+        "${swift[@]}" Core/Track.swift Tests/TrackDump.swift -o "$work/track"
+        "$work/track" | node Tests/track.mjs
+        ;;
     parity)
         "${swift[@]}" Core/*.swift Tests/RosterDump.swift -o "$work/dump"
         "$work/dump" "$station" | node Tests/parity.mjs "${2:-..}"
@@ -52,5 +56,5 @@ case "${1:-offline}" in
         "${swift[@]}" -D STATION_RENDER Core/*.swift "${sources[@]}" Tests/Render.swift -o "$work/render"
         "$work/render" "$station" "${2:-Local/AppStore-Screenshots}" --screenshots
         ;;
-    *) echo "Usage: Tools/check.sh [offline|live|parity [repository]|render [output]|screenshots [output]]" >&2; exit 2 ;;
+    *) echo "Usage: Tools/check.sh [offline|live|track|parity [repository]|render [output]|screenshots [output]]" >&2; exit 2 ;;
 esac
