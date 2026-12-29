@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>$OFFICEDESK: the four real addresses · Office Noun</title>
+<meta name="description" content="The four real $OFFICEDESK addresses, on Ethereum, Base, BNB Chain and Robinhood Chain, and what to know about each one.">
+<link rel="canonical" href="https://officenoun.xyz/officedesk/">
+<meta property="og:title" content="$OFFICEDESK: the four real addresses">
+<meta property="og:description" content="The four real $OFFICEDESK addresses, on Ethereum, Base, BNB Chain and Robinhood Chain, and what to know about each one.">
+<meta property="og:url" content="https://officenoun.xyz/officedesk/">
+<meta property="og:image" content="https://officenoun.xyz/officedesk/card.jpg">
+<meta property="og:image:alt" content="Four clocks on an office wall, for ethereum, base, bnb chain and robinhood chain. All of them say nine.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/noun.svg">
+<link rel="stylesheet" href="../emoji/emoji.css">
+<style>
+section{border-radius:18px;padding:18px 20px;margin:16px 0;color:#13204d}section h2{margin:0 0 4px}section p{margin:0 0 12px}
+code{display:block;background:#fbf8f0;border-radius:12px;padding:14px;font:600 16px/1.5 ui-monospace,Menlo,monospace;overflow-wrap:anywhere;user-select:all}
+.do{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:12px 0 0!important}.do button{font:700 17px Jost,sans-serif;min-height:44px;padding:0 20px;border:0;border-radius:12px;background:#13204d;color:#ffeecb;cursor:pointer}.do a{color:#13204d;padding:10px 0}
+</style>
+</head>
+<body>
+<header><a href="/">Office Noun</a></header>
+<main>
+<h1>The four real addresses</h1>
+<p class="lead">$OFFICEDESK is a memecoin for an office that’s open all night. It’s on four networks. If an address isn’t on this page, it isn’t ours.</p>
+<section style="background:#b79bff"><h2>Ethereum</h2><p>The pool’s liquidity isn’t locked. The office wallet holds it, so it could be taken out.</p><code id="a0">0x6c42F53da48E1BE0E58a6fCB09dB8f5c26375141</code><p class="do"><button data-a="a0">Copy</button><a href="https://etherscan.io/token/0x6c42F53da48E1BE0E58a6fCB09dB8f5c26375141" rel="noopener">Etherscan</a></p></section><section style="background:#8fb4ff"><h2>Base</h2><p>Launched on Clanker.</p><code id="a1">0xF96cf55B53FAF7075c8B90a40f4d663E46C1CCCc</code><p class="do"><button data-a="a1">Copy</button><a href="https://www.clanker.world/clanker/0xF96cf55B53FAF7075c8B90a40f4d663E46C1CCCc" rel="noopener">Clanker</a><a href="https://basescan.org/token/0xF96cf55B53FAF7075c8B90a40f4d663E46C1CCCc" rel="noopener">BaseScan</a></p></section><section style="background:#ffb81f"><h2>BNB Chain</h2><p>Every trade pays a 1% tax, and it goes to the office.</p><code id="a2">0x5E66Fd62679aD783FCBA41a7165A985231A17777</code><p class="do"><button data-a="a2">Copy</button><a href="https://flap.sh/bnb/0x5E66Fd62679aD783FCBA41a7165A985231A17777" rel="noopener">Flap</a><a href="https://bscscan.com/token/0x5E66Fd62679aD783FCBA41a7165A985231A17777" rel="noopener">BscScan</a></p></section><section style="background:#79d3bd"><h2>Robinhood Chain</h2><p>Launched on Pons.</p><code id="a3">0xAf3316C86C926D21CE0D256c5f3DAB212d187248</code><p class="do"><button data-a="a3">Copy</button><a href="https://ponsfamily.com/launchpad/0xAf3316C86C926D21CE0D256c5f3DAB212d187248" rel="noopener">Pons</a><a href="https://robinhoodchain.blockscout.com/token/0xAf3316C86C926D21CE0D256c5f3DAB212d187248" rel="noopener">Blockscout</a></p></section>
+<h2>What to know</h2>
+<ul>
+<li>The office made it and holds some on every network. Some of the trades are ours. It promises nothing, and it can go to zero.</li>
+<li>These are four separate coins with one name. They aren’t joined up, so a coin on one network can’t move to another.</li>
+<li>None of them is $OFFICENOUN, our first coin, which is on Solana.</li>
+<li>It isn’t a share in anything. The networks and launch sites have nothing to do with us.</li>
+<li>Nobody from the office will message you first, or ask for your secret words.</li>
+</ul>
+</main>
+<script>
+document.querySelectorAll("button[data-a]").forEach((b) => b.addEventListener("click", async () => {
+  const t = document.getElementById(b.dataset.a).textContent;
+  try { await navigator.clipboard.writeText(t); b.textContent = "Copied"; } catch { getSelection().selectAllChildren(document.getElementById(b.dataset.a)); b.textContent = "Selected"; }
+  setTimeout(() => (b.textContent = "Copy"), 1800);
+}));
+</script>
+</body>
+</html>
