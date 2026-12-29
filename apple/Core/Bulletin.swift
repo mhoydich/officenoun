@@ -124,9 +124,10 @@ actor BulletinStore {
 
     func kept() -> Bulletin { Bulletin(office: office.kept(), walls: walls.kept()) }
 
-    func refresh(at now: Date = Date()) async -> Bulletin {
-        async let one = try? office.refresh(at: now)
-        async let two = try? walls.refresh(at: now)
+    /// Nobody's rung about a channel you haven't got.
+    func refresh(at now: Date = Date(), channels: [Channel] = Channel.allCases) async -> Bulletin {
+        async let one = channels.contains(.office) ? try? office.refresh(at: now) : nil
+        async let two = channels.contains(.walls) ? try? walls.refresh(at: now) : nil
         return await Bulletin(office: one, walls: two)
     }
 }

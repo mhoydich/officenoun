@@ -1,6 +1,7 @@
 import Foundation
 
 /// The office paper. Only the words and addresses fit to put on screen leave the reader.
+/// A story with money anywhere in it isn't one for this paper. Take the money out and what's left says something nobody meant.
 struct Wire: Equatable, Sendable {
     struct Attachment: Equatable, Sendable {
         let url: URL
@@ -56,15 +57,16 @@ struct Wire: Equatable, Sendable {
                   let content = story.content_text else { return nil }
             let paragraphs = content.replacingOccurrences(of: "\r\n", with: "\n")
                 .replacingOccurrences(of: #"\R[ \t]*\R+"#, with: "\n\n", options: .regularExpression)
-                .components(separatedBy: "\n\n").compactMap { clean($0, most: 2000) }
-            guard !paragraphs.isEmpty, seen.insert(key).inserted else { return nil }
+                .components(separatedBy: "\n\n").filter { !GalleryReader.plain($0, most: 1).isEmpty }
+            let words = paragraphs.compactMap { clean($0, most: 2000) }
+            guard !words.isEmpty, words.count == paragraphs.count, seen.insert(key).inserted else { return nil }
             let files = (story.attachments ?? []).compactMap { file -> Attachment? in
                 guard let url = link(file.url) else { return nil }
                 return Attachment(url: url, mimeType: clean(file.mime_type))
             }
             // Feed IDs can themselves be links to places we don't open.
             let id = key.utf8.map { String(format: "%02x", $0) }.joined()
-            return Item(id: id, title: title, text: paragraphs.joined(separator: "\n\n"),
+            return Item(id: id, title: title, text: words.joined(separator: "\n\n"),
                         url: link(story.url), externalURL: link(story.external_url), image: link(story.image),
                         published: story.date_published.flatMap(OfficeFeed<Wire>.date), attachments: files)
         }

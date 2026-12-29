@@ -20,11 +20,13 @@ enum PocketChecks {
     static let paper = #"""
     {"items":[
     {"id":"https://officenoun.xyz/wire/#2026-12-28-five-doors","url":"https://officenoun.xyz/wire/#2026-12-28-five-doors","external_url":"https://officenoun.xyz/live/floor/","title":"One lantern. Five doors. Who’s behind the next one?","content_text":"One lantern. Five doors. Who’s behind the next one?\n\nTwo six-minute films alternate on Office Noun TV. Prices can lag.\n\nWe made OFFICENOUN, hold some and receive creator fees. You can lose everything you put in.","image":"https://officenoun.xyz/live/clips/five-doors.jpg","date_published":"2026-12-28T12:12:16-08:00","attachments":[{"url":"https://officenoun.xyz/live/clips/five-doors.mp4","mime_type":"video/mp4"}]},
-    {"id":"track","title":"there's a horse track now, and it doesn't close.","content_text":"there's a horse track now, and it doesn't close.\n\nthere's a race every five minutes. everybody sees the same one, and nobody knows who's got it until the bell.\n\nit's got a stable, for afterwards. when there's a race on, eight of the stalls are empty."},
-    {"id":"money","title":"it rang.","content_text":"it rang.\n\nour coin spent $99 of its own money on an ad, and in the next hour people traded 3.4 times as much of it as the hour before. the price went down 8%.\n\nwe don't know what to tell you.\n\nwe made the coin and we hold it. it promises nothing.","url":"https://officenoun.xyz/%62uy","image":"https://officenoun.xyz.evil.example/a","external_url":"http://pointcast.xyz/","attachments":[{"url":"https://elsegundo.xyz/fees"},{"url":"https://example.com"},{"url":"https://pointcast.xyz/film","mime_type":"token"}]},
+    {"id":"track","title":"there's a horse track now, and it doesn't close.","content_text":"there's a horse track now, and it doesn't close.\n\nthere's a race every five minutes. everybody sees the same one, and nobody knows who's got it until the bell.\n\nit's got a stable, for afterwards. when there's a race on, eight of the stalls are empty.","url":"https://officenoun.xyz/wire/#2026-12-24-the-track","external_url":"https://officenoun.xyz/track/","date_published":"2026-12-24T12:12:16-08:00","attachments":[{"url":"https://officenoun.xyz/live/clips/the-track.mp4","mime_type":"video/mp4"}]},
+    {"id":"money","title":"it rang.","content_text":"it rang.\n\nour coin spent $99 of its own money on an ad, and in the next hour people traded 3.4 times as much of it as the hour before. the price went down 8%.\n\nwe don't know what to tell you.\n\nwe made the coin and we hold it. it promises nothing."},
+    {"id":"links","title":"we've opened a window.","content_text":"we've opened a window.\n\nnothing much happens. then eight cows go by.","url":"https://officenoun.xyz/%62uy","image":"https://officenoun.xyz.evil.example/a","external_url":"http://pointcast.xyz/","attachments":[{"url":"https://elsegundo.xyz/fees"},{"url":"https://example.com"},{"url":"https://pointcast.xyz/film","mime_type":"token"}]},
     {"id":"a","title":"holding","content_text":"nice"},
     {"id":"b","title":"quiet","content_text":"buying\n\nearnings\n\nlosing money"},
-    {"id":"c","title":"quiet","content_text":"hello\r\n \r\nbuy now\r\n\r\nthere","url":"https://elsegundo.xyz/","external_url":"https://user@officenoun.xyz/"}
+    {"id":"c","title":"quiet","content_text":"hello\r\n \r\n\r\n\r\nthere","url":"https://elsegundo.xyz/","external_url":"https://user@officenoun.xyz/"},
+    {"id":"d","title":"quiet","content_text":"hello\r\n \r\nbuy now\r\n\r\nthere"}
     ]}
     """#
 
@@ -40,12 +42,12 @@ enum PocketChecks {
         let loop = try Bulletin.parseOffice(Data(#"{"T":10,"chapters":[{"at":0,"name":"a"},{},{"at":8,"name":"b"}]}"#.utf8), read: start)
         try check(loop.moment(at: start.addingTimeInterval(19))?.next?.name == "a", "round again")
         let wire = try Wire.parse(Data(paper.utf8), read: start)
-        try check(wire.items.count == 4, "whole stories left out")
-        let one = wire.items[0], three = wire.items[2], four = wire.items[3]
-        try check(one.text == one.title && one.published != nil && one.attachments.first?.mimeType == "video/mp4", "one good paragraph and film")
-        try check(wire.items[1].text.contains("eight of the stalls") && three.text.contains("don't know"), "keep the good paragraphs")
-        try check(three.url == nil && three.image == nil && three.externalURL == nil && three.attachments.count == 1 &&
-                  three.attachments.first?.mimeType == nil && four.url != nil && four.externalURL == nil && four.text == "hello\n\nthere", "links and line breaks")
+        // Half of what somebody said isn't what they said.
+        try check(wire.items.map(\.title) == ["there's a horse track now, and it doesn't close.", "we've opened a window.", "quiet"], "a story with money in it's left out, all of it")
+        let one = wire.items[0], two = wire.items[1], three = wire.items[2]
+        try check(one.text.contains("eight of the stalls") && one.published != nil && one.attachments.first?.mimeType == "video/mp4", "every paragraph, and the film")
+        try check(two.url == nil && two.image == nil && two.externalURL == nil && two.attachments.count == 1 &&
+                  two.attachments.first?.mimeType == nil && three.url != nil && three.externalURL == nil && three.text == "hello\n\nthere", "links and line breaks")
         let output = String(describing: wire.items).lowercased()
         for word in ["token", "coin", "price", "fees", "hold", "buy", "earn", "losing", "lose", "money", "$"] {
             let pattern = word == "$" ? #"\$"# : #"\b"# + word + #"\w*\b"#
@@ -83,6 +85,8 @@ enum PocketChecks {
         let bulletin = await BulletinStore(folder: folder, session: online).refresh(at: start)
         let paper = try await WireStore(folder: folder, session: online).refresh(at: start)
         try check(bulletin.walls?.now?.by == "Turon" && bulletin.office != nil, "both channels")
+        let one = await BulletinStore(folder: nil, session: online).refresh(at: start, channels: [.walls])
+        try check(one.walls == bulletin.walls && one.office == nil, "a copy with only the one channel")
         let saved = await BulletinStore(folder: folder, session: offline).refresh()
         let kept = try await WireStore(folder: folder, session: offline).refresh()
         try check(saved == bulletin && kept == paper, "both stores open offline")
