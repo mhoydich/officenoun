@@ -67,8 +67,8 @@ button:active { transform: scale(.92); transition-duration: .07s }
 .link, u { text-decoration: underline; text-underline-offset: 3px }
 .stand:not(.paddock, .gate, .race, .dark)::before { inset: 58% 0 0; background: linear-gradient(#0000, #05060c 45%) }
 .pad { position: absolute; z-index: 2; inset: 0 }
-.wave { z-index: 2; width: 184px; height: 184px; margin: -92px; border: 3px solid #fffb; border-radius: 50%; background: radial-gradient(closest-side, #fff8, #fff2); animation: wave .42s ease-out both }
-@keyframes wave { from { transform: scale(.33) } to { opacity: 0 } }
+.wave { z-index: 2; width: 184px; height: 184px; margin: -92px; border: 4px solid #fffb; border-radius: 50%; background: radial-gradient(closest-side, #fff8, #fff2); animation: wave .42s ease-out, go .42s linear both }
+@keyframes wave { from { transform: scale(.33) } }
 .gate .big { margin-top: -44px }
 .hint { grid-area: under; place-self: center }
 
@@ -176,5 +176,5 @@ button:active { transform: scale(.92); transition-duration: .07s }
 @media (prefers-reduced-motion) {
 	.beam, .under span, .owl ~ .press { animation: none }
 	.up .big { animation: come .3s, go .4s 1.55s forwards }
-	@keyframes wave { to { opacity: 0 } }
+	@keyframes wave {}
 }
