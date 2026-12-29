@@ -91,7 +91,7 @@ if [[ "${2:-}" == --test ]]; then
     cat "$work/summary.json"
     if [[ "$result" -ne 0 ]]; then exit "$result"; fi
     expected=7
-    if [[ "$sdk" == iphoneos ]]; then expected=12; fi
+    if [[ "$sdk" == iphoneos ]]; then expected=13; fi
     test "$(plutil -extract devicesAndConfigurations.0.passedTests raw "$work/summary.json")" -ge "$expected"
     test "$(plutil -extract devicesAndConfigurations.0.failedTests raw "$work/summary.json")" = 0
     test "$(plutil -extract devicesAndConfigurations.0.skippedTests raw "$work/summary.json")" = 0

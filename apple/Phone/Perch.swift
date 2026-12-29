@@ -109,6 +109,7 @@ struct Perch: View {
             .position(x: spot.size.width - 34, y: spot.words.minY + 14)
         }
         .buttonStyle(Pressed())
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         .transition(.opacity)
     }
 

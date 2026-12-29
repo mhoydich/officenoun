@@ -1,29 +1,87 @@
 import SwiftUI
 
 /// The label on the wall, now you're near enough to read all of it.
+/// Nothing on it is ever shortened. When it's longer than the space under the picture, the rest waits below the edge until you pull it up.
 struct Card: View {
     let picture: Picture
     let note: String?
+    let hung: Hung
+    /// How far it's been pulled up, from 0 to 1.
+    let lift: Double
+    @Binding var whole: CGFloat
+    let onLift: () -> Void
     let onBack: () -> Void
+    @State private var page: CGFloat = 0
+    @State private var foot: CGFloat = 0
+
+    /// Where it hangs, and how much of it there's room to see.
+    struct Hung: Equatable {
+        /// Under the picture, as low as it goes, and as high as it comes.
+        let top: CGFloat, floor: CGFloat, roof: CGFloat
+        func isLong(_ whole: CGFloat) -> Bool { whole > floor - top + 1 }
+        /// Longer than the phone. This one you have to read a bit at a time.
+        func isEndless(_ whole: CGFloat) -> Bool { whole > floor - roof + 1 }
+        func travel(_ whole: CGFloat) -> CGFloat { isLong(whole) ? top - max(roof, floor - whole) : 0 }
+        func y(_ whole: CGFloat, _ lift: Double) -> CGFloat { top - travel(whole) * lift }
+        func height(_ whole: CGFloat, _ lift: Double) -> CGFloat { max(0, min(whole, floor - y(whole, lift))) }
+    }
+
+    private static let head: CGFloat = 13, gap: CGFloat = 11, hem: CGFloat = 5
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 11) {
+        let long = hung.isLong(whole), endless = hung.isEndless(whole)
+        let room = max(0, hung.height(whole, lift) - Self.head - Self.gap - foot - Self.hem)
+        VStack(alignment: .leading, spacing: Self.gap) {
+            Group {
+                if endless { ScrollView { writing }.scrollDisabled(lift < 1).scrollIndicators(lift < 1 ? .hidden : .automatic) } else { writing }
+            }
+            .frame(height: min(page, room), alignment: .top)
+            .clipped()
+            .mask { VStack(spacing: 0) { Rectangle(); LinearGradient(colors: [.black, .black.opacity(long ? endless ? 0 : lift : 1)], startPoint: .top, endPoint: .bottom).frame(height: 24) } }
+            feet.onGeometryChange(for: CGFloat.self) { $0.size.height } action: { foot = $0 }
+        }
+        .padding(.horizontal, 18)
+        .padding(.top, Self.head)
+        .padding(.bottom, Self.hem)
+        .background { Rectangle().fill(Look.paper).shadow(color: .black.opacity(0.45), radius: 10, x: 1, y: 6) }
+        .overlay(alignment: .top) { if long { handle } }
+        .contentShape(Rectangle())
+        .onTapGesture { if long { onLift() } } // it's not the wall
+        .onChange(of: page + foot, initial: true) { if page > 0, foot > 0 { whole = Self.head + page + Self.gap + foot + Self.hem } }
+    }
+
+    private var handle: some View {
+        Button(action: onLift) {
+            Capsule().fill(Look.ink.opacity(0.2)).frame(width: 34, height: 4).frame(maxWidth: .infinity, minHeight: 26, alignment: .top).padding(.top, 5).contentShape(Rectangle())
+        }
+        .buttonStyle(Pressed())
+        .accessibilityLabel(lift > 0.5 ? "Put the card down" : "Read all of the card")
+    }
+
+    private var writing: some View {
+        VStack(alignment: .leading, spacing: Self.gap) {
             VStack(alignment: .leading, spacing: 0) {
-                Text(picture.name).font(Look.bold(picture.name.count > 30 ? 22 : picture.name.count > 18 ? 24 : 28)).foregroundStyle(Look.ink).lineLimit(3).minimumScaleFactor(0.7)
+                Text(picture.name).font(Look.bold(picture.name.count > 30 ? 22 : picture.name.count > 18 ? 24 : 28)).foregroundStyle(Look.ink)
                 let by = [picture.by.isEmpty ? nil : picture.by, picture.year.map(String.init)].compactMap(\.self).joined(separator: ", ")
-                if !by.isEmpty { Text(by).font(Look.medium(19)).foregroundStyle(Look.pencil).lineLimit(2).minimumScaleFactor(0.7) }
+                if !by.isEmpty { Text(by).font(Look.medium(19)).foregroundStyle(Look.pencil) }
             }
             .accessibilityElement(children: .combine)
             .accessibilityAddTraits(.isHeader)
-            if let words = picture.words {
-                Text("“\(words)”").font(Look.medium(18)).foregroundStyle(Look.ink).lineLimit(4).minimumScaleFactor(0.8)
-            }
+            if let words = picture.words { Text("“\(words)”").font(Look.medium(18)).foregroundStyle(Look.ink) }
             if let note {
                 HStack(alignment: .top, spacing: 9) {
                     if let owl = Cast.owl?.standing { Image(decorative: owl, scale: 1).resizable().interpolation(.none).frame(width: 32, height: 32) }
-                    Text(note).font(Look.medium(17)).foregroundStyle(Look.pencil).lineLimit(5).minimumScaleFactor(0.8).padding(.top, 5).accessibilityLabel("The owl says: \(note)")
+                    Text(note).font(Look.medium(17)).foregroundStyle(Look.pencil).padding(.top, 5).accessibilityLabel("The owl says: \(note)")
                 }
             }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .fixedSize(horizontal: false, vertical: true)
+        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { page = $0 }
+    }
+
+    private var feet: some View {
+        VStack(alignment: .leading, spacing: Self.gap) {
             Rectangle().fill(Look.ink.opacity(0.18)).frame(height: 1)
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: 22) { links; Spacer(minLength: 0); back }
@@ -33,13 +91,8 @@ struct Card: View {
             .buttonStyle(Pressed())
             .tint(Look.rust)
             .foregroundStyle(Look.rust)
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1) // leave some of the card for reading
         }
-        .padding(.horizontal, 18)
-        .padding(.top, 13)
-        .padding(.bottom, 5)
-        .background { Rectangle().fill(Look.paper).shadow(color: .black.opacity(0.45), radius: 10, x: 1, y: 6) }
-        .contentShape(Rectangle())
-        .onTapGesture {} // it's not the wall
     }
 
     @ViewBuilder private var links: some View {

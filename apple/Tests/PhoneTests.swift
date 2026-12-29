@@ -158,6 +158,17 @@ final class PhoneTests: XCTestCase {
                     XCTAssertLessThan(box.maxY + Plan.frame + plan.label, plan.speechBottom + 1, "\(size) \(type) \(shape): the label has room")
                     XCTAssertEqual(box.width / box.height, shape, accuracy: shape * 0.05, "never stretched")
                     XCTAssertTrue(close.minX >= -1 && close.maxX <= size.width + 1 && close.maxY < size.height, "\(size) \(type) \(shape) up close")
+                    // The card stays on the phone, however much there is to read, and there's always some of it to read.
+                    let hung = Card.Hung(top: close.maxY + Plan.frame * close.width / box.width + 16, floor: size.height - max(14, plan.bottom), roof: plan.top + 8)
+                    for whole: CGFloat in [150, 260, 420, 900, 3000] {
+                        for lift in [0, 0.5, 1] {
+                            let y = hung.y(whole, lift), height = hung.height(whole, lift)
+                            XCTAssertGreaterThanOrEqual(y, min(hung.top, hung.roof) - 0.5, "\(size) \(type) \(shape) \(whole)")
+                            XCTAssertLessThanOrEqual(y + height, hung.floor + 0.5, "\(size) \(type) \(shape) \(whole)")
+                            XCTAssertGreaterThanOrEqual(height, min(whole, 150), "\(size) \(type) \(shape) \(whole)")
+                        }
+                        XCTAssertTrue(hung.isEndless(whole) || hung.height(whole, 1) == whole, "all of it, once it's up")
+                    }
                 }
             }
             let museum = try museum(at: midPicture, folder: walls)
@@ -180,6 +191,28 @@ final class PhoneTests: XCTestCase {
                     XCTAssertLessThanOrEqual(fit.width, size.width + 1, "\(name) at \(size) \(type)")
                 }
             }
+        }
+    }
+
+    /// The longest name and the most words there could ever be, on the smallest phone, with the largest type. None of it's shortened.
+    @MainActor func testTheCardHasAllOfItOn() throws {
+        Look.bringFonts(from: try phone())
+        let words = String(repeating: "a small figure in a red coat ", count: 13), here = try XCTUnwrap(URL(string: "https://officenoun.xyz/"))
+        let picture = Picture(id: "one", name: "three holes in the body and one beside it, painted twice", by: "somebody with rather a long name of their own", kind: .place, gift: false, line: nil, know: nil,
+                              words: words, year: 2026, site: here, page: here, small: here, large: nil, width: 3, height: 4)
+        for type in [DynamicTypeSize.large, .xxxLarge, .accessibility5] {
+            let hung = Card.Hung(top: 380, floor: 653, roof: 28), seen = Seen()
+            let card = Card(picture: picture, note: "he’s only looking. probably.", hung: hung, lift: 0, whole: Binding { seen.whole } set: { seen.whole = $0 }, onLift: {}, onBack: {})
+            let host = UIHostingController(rootView: card.frame(width: 331).dynamicTypeSize(type)), window = UIWindow(frame: CGRect(x: 0, y: 0, width: 375, height: 667))
+            window.rootViewController = host
+            window.isHidden = false
+            host.view.layoutIfNeeded()
+            let soon = expectation(description: "measured")
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { soon.fulfill() }
+            wait(for: [soon], timeout: 5)
+            XCTAssertTrue(hung.isLong(seen.whole), "\(type) \(seen.whole)")
+            // Thirteen lines and more, never four and a row of dots.
+            XCTAssertGreaterThan(seen.whole, type == .large ? 480 : type == .xxxLarge ? 700 : 2000, "\(type)")
         }
     }
 
@@ -230,3 +263,5 @@ final class PhoneTests: XCTestCase {
         }
     }
 }
+
+private final class Seen { var whole: CGFloat = 0 }

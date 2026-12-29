@@ -14,14 +14,18 @@ struct Room: View {
     @State private var camera = Camera()
     @State private var drag: CGFloat = 0
     @State private var hand = Hand()
+    /// How tall the card is, all of it, and how far you've pulled it up.
+    @State private var whole: CGFloat = 0
+    @State private var lift = 0.0
     @GestureState private var touching = false
     @ScaledMetric(relativeTo: .body) private var type: CGFloat = 1
 
     /// What a finger's in the middle of.
     private struct Hand {
-        enum Way { case walk, step, look }
+        enum Way { case walk, step, look, read }
         var way: Way?
         var from = Camera()
+        var lift = 0.0
         var pinch: Camera?
         var tapped: (at: CGPoint, when: Date)?
     }
@@ -66,8 +70,9 @@ struct Room: View {
         senses.breeze.finger = (move.location, move.velocity)
         guard hand.pinch == nil, !museum.asleep else { return }
         if hand.way == nil {
-            hand.from = camera
-            hand.way = camera.zoom > 1.01 ? .look : abs(move.translation.width) >= abs(move.translation.height) ? .walk : .step
+            (hand.from, hand.lift) = (camera, lift)
+            let up = move.translation.height < 0, card = close ? hung(plan)?.isLong(whole) == true : false
+            hand.way = camera.zoom > 1.01 ? .look : abs(move.translation.width) >= abs(move.translation.height) ? .walk : card && up == (lift < 0.5) ? .read : .step
         }
         var live = Transaction()
         live.tracksVelocity = true
@@ -75,6 +80,7 @@ struct Room: View {
             switch hand.way {
             case .walk: drag = move.translation.width / (close ? 1.25 : 1)
             case .look: camera.pan = CGSize(width: hand.from.pan.width + move.translation.width, height: hand.from.pan.height + move.translation.height)
+            case .read: lift = min(1, max(0, hand.lift - move.translation.height / max(1, hung(plan)?.travel(whole) ?? 1)))
             case .step where museum.picture != nil:
                 let by = move.translation.height / 420
                 camera.closer = hand.from.closer > 0.5 ? 1 - give(by) : -give(by)
@@ -92,6 +98,7 @@ struct Room: View {
         senses.breeze.finger = nil
         switch way {
         case .walk: walk(thrown.width < -plan.size.width * 0.38 ? 1 : thrown.width > plan.size.width * 0.38 ? -1 : 0)
+        case .read: read(abs(thrown.height) > 60 ? thrown.height < 0 : hand.lift > 0.5, was: hand.lift > 0.5)
         case .step where hand.from.closer > 0.5: thrown.height > 170 ? stepBack() : stepUp(again: true)
         case .step: thrown.height < -170 ? stepUp() : stepBack()
         case .look:
@@ -108,10 +115,11 @@ struct Room: View {
     /// The phone can take a finger away without telling anybody.
     private func dropped(_ plan: Plan) {
         senses.breeze.finger = nil
-        guard hand.way != nil else { return }
+        guard let way = hand.way else { return }
         hand.way = nil
         withAnimation(Self.step) {
             drag = 0
+            if way == .read { lift = hand.lift }
             if camera.zoom <= 1.01 { camera = Camera(closer: camera.closer > 0.5 ? 1 : 0) }
         }
     }
@@ -123,7 +131,7 @@ struct Room: View {
         if hand.pinch == nil {
             hand.pinch = camera
             hand.way = nil
-            withAnimation(Self.step) { drag = 0 }
+            withAnimation(Self.step) { (drag, lift) = (0, 0) }
         }
         let reach = max(1.3, to.width / from.width), size = pow(reach, start.closer) * start.zoom * move.magnification
         var now = Camera()
@@ -155,6 +163,7 @@ struct Room: View {
     private func tap(_ spot: CGPoint, _ plan: Plan) {
         guard !museum.asleep else { return }
         if close, let shape = shape() {
+            if lift > 0.5 { return read(false, was: true) }
             let to = plan.close(shape)
             guard camera.zoom > 1.01 || to.contains(spot) else { return stepBack() }
             // Twice for a closer look.
@@ -195,7 +204,7 @@ struct Room: View {
         guard steps != 0 else { return withAnimation(.spring(response: 0.4, dampingFraction: 0.84)) { drag = 0 } }
         let near = close, door = Round.isDoor(museum.stop + steps)
         museum.walk(by: steps) {
-            drag = 0
+            (drag, lift) = (0, 0)
             if door { camera = Camera() }
         }
         // Up close, he doesn't get to walk you off.
@@ -217,7 +226,13 @@ struct Room: View {
         if close || hand.from.closer > 0.5 { senses.footfall(mine: true) }
         hand.from = Camera()
         museum.rejoin()
-        withAnimation(Self.step) { camera = Camera() }
+        withAnimation(Self.step) { (camera, lift) = (Camera(), 0) }
+    }
+
+    /// Up with the card, to read all of it, and down again.
+    private func read(_ on: Bool, was: Bool) {
+        if on != was { senses.paper(on) }
+        withAnimation(.spring(response: 0.42, dampingFraction: 0.9)) { lift = on ? 1 : 0 }
     }
 
     // MARK: Words
@@ -239,14 +254,19 @@ struct Room: View {
         .allowsHitTesting(false)
     }
 
+    /// Where the card goes: under the picture, and clear of its frame.
+    private func hung(_ plan: Plan) -> Card.Hung? {
+        guard let shape = shape() else { return nil }
+        let to = plan.close(shape)
+        return .init(top: to.maxY + Plan.frame * to.width / plan.box(shape).width + 16, floor: plan.size.height - max(14, plan.bottom), roof: plan.top + 8)
+    }
+
     @ViewBuilder private func card(_ plan: Plan) -> some View {
-        if close, let picture = museum.picture {
-            let shape = museum.art.shape(picture), to = plan.close(shape), shown = camera.zoom < 1.03 && !museum.walking
-            let top = to.maxY + Plan.frame * to.width / plan.box(shape).width + 16 // clear of the frame
-            Card(picture: picture, note: museum.notes(picture), onBack: stepBack)
+        if close, let picture = museum.picture, let hung = hung(plan) {
+            let shown = camera.zoom < 1.03 && !museum.walking
+            Card(picture: picture, note: museum.notes(picture), hung: hung, lift: lift, whole: $whole, onLift: { read(lift < 0.5, was: lift > 0.5) }, onBack: stepBack)
                 .frame(width: plan.size.width - plan.margin * 2, alignment: .leading)
-                .frame(maxHeight: plan.size.height - top - max(14, plan.bottom), alignment: .top)
-                .offset(x: plan.margin, y: top + (shown ? 0 : 26))
+                .offset(x: plan.margin, y: hung.y(whole, lift) + (shown ? 0 : 26))
                 .opacity(shown ? min(1, max(0, (camera.closer - 0.5) * 2.2)) : 0)
                 .allowsHitTesting(shown)
                 .animation(.easeOut(duration: 0.25), value: shown)
@@ -261,15 +281,18 @@ struct Room: View {
         return ZStack(alignment: .leading) {
             if lost {
                 Button { museum.join() } label: {
-                    HStack(spacing: 7) {
+                    HStack(spacing: 6) {
                         if away < 0 { Image(systemName: "arrow.left") }
-                        Text("the owl")
+                        if let owl = Cast.owl?.standing {
+                            // From the top of his head to the bottom of his glasses.
+                            Image(decorative: owl, scale: 1).resizable().interpolation(.none).frame(width: 64, height: 64).offset(x: -14, y: -4).frame(width: 40, height: 32, alignment: .topLeading).clipped()
+                        }
                         if away > 0 { Image(systemName: "arrow.right") }
                     }
-                    .font(Look.bold(17, .body))
+                    .font(.system(size: 17, weight: .bold))
                     .foregroundStyle(Look.ink)
-                    .padding(.horizontal, 15)
-                    .frame(minHeight: 44)
+                    .padding(.horizontal, 11)
+                    .frame(height: 44)
                     .background(Look.cream, in: Capsule())
                 }
                 .buttonStyle(Pressed())
@@ -359,7 +382,8 @@ struct Spoken: View {
             Text(line(after: said || still ? .infinity : time.date.timeIntervalSince(started)))
                 .font(Look.medium(size))
                 .lineSpacing(1)
-                .minimumScaleFactor(0.6)
+                .minimumScaleFactor(0.4)
+                .dynamicTypeSize(...DynamicTypeSize.accessibility2) // any bigger and the long ones don't fit
                 .shadow(color: .black.opacity(0.45), radius: 5, y: 1)
         }
         .accessibilityLabel(text)

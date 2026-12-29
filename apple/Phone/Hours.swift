@@ -36,7 +36,7 @@ struct Hours: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 HStack(alignment: .firstTextBaseline) {
-                    Text("after hours").font(Look.bold(30, .title)).accessibilityAddTraits(.isHeader)
+                    Text("after hours").font(Look.bold(30, .title)).lineLimit(1).minimumScaleFactor(0.5).layoutPriority(1).accessibilityAddTraits(.isHeader)
                     Spacer()
                     Button("close") { dismiss() }.font(Look.medium(16)).foregroundStyle(Look.cream.opacity(0.6)).frame(minWidth: 44, minHeight: 44, alignment: .trailing)
                 }

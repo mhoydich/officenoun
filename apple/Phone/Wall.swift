@@ -16,7 +16,7 @@ struct Plan: Equatable {
     var visitor: CGRect { CGRect(x: size.width - margin + 14 - person, y: size.height - person, width: person, height: person) }
     var speechBottom: CGFloat { size.height - person - 14 }
     var speech: CGFloat { min(size.height * 0.24, 88 * type) }
-    var label: CGFloat { min(size.height * 0.2, 70 * type) }
+    var label: CGFloat { min(size.height * 0.2, 86 * type) }
     /// The wall a picture can have, lamp and frame included.
     var hanging: CGRect {
         let y = top + 50, end = speechBottom - speech - label - 34
@@ -39,9 +39,9 @@ struct Plan: Equatable {
     static func bulb(_ box: CGRect) -> CGPoint { CGPoint(x: box.midX, y: box.minY - frame - 15) }
     static func lamp(_ box: CGRect) -> CGFloat { min(150, max(64, box.width * 0.34)) }
 
-    /// Where the same picture is once you've stepped right up to it, with room under it for the card.
+    /// Where the same picture is once you've stepped right up to it, with room under it for the name, a line or two and the buttons.
     func close(_ shape: Double) -> CGRect {
-        let least = min(size.height * 0.42, 214 * type), tall = size.height - top - 10 - least
+        let least = min(size.height * 0.46, 249 * type) + max(14, bottom), tall = size.height - top - 10 - least
         let w = min(size.width, tall * shape), h = w / shape
         return CGRect(x: (size.width - w) / 2, y: top + 10 + max(0, min(34, (tall - h) * 0.3)), width: w, height: h)
     }
@@ -215,8 +215,14 @@ struct Labelled: View {
     var body: some View {
         if !Round.isDoor(place), let picture = museum.gallery?.picture(at: place) {
             let box = plan.box(museum.art.shape(picture)), shown = museum.labelled(place)
-            Label(picture: picture, width: plan.hanging.width)
-                .offset(x: min(box.minX - Plan.frame, plan.size.width - plan.margin - 250), y: box.maxY + Plan.frame + 22)
+            ZStack(alignment: .topLeading) {
+                Color.clear
+                // In line with the frame, unless it's too long for that.
+                Label(picture: picture, width: plan.hanging.width)
+                    .alignmentGuide(.leading) { label in -max(plan.margin, min(box.minX - Plan.frame, plan.size.width - plan.margin - label.width)) }
+            }
+                .frame(width: plan.size.width, height: plan.size.height)
+                .offset(y: box.maxY + Plan.frame + 22)
                 .opacity(shown ? 1 : 0)
                 .animation(.easeOut(duration: 0.4), value: shown)
         }
@@ -310,7 +316,7 @@ struct Label: View {
     let width: CGFloat
     var body: some View {
         VStack(alignment: .leading, spacing: 1) {
-            Text(picture.name).font(Look.bold(21)).foregroundStyle(Look.ink).lineLimit(2).minimumScaleFactor(0.7)
+            Text(picture.name).font(Look.bold(picture.name.count > 20 ? 18 : 21)).foregroundStyle(Look.ink).lineLimit(2).minimumScaleFactor(0.7)
             if !picture.by.isEmpty {
                 Text(picture.by).font(Look.medium(17)).foregroundStyle(Look.pencil).lineLimit(1).minimumScaleFactor(0.7)
             }
@@ -321,6 +327,7 @@ struct Label: View {
         .background { Rectangle().fill(LinearGradient(colors: [Color(rgb: 0xfdf3dd), Color(rgb: 0xf0e2c8)], startPoint: .top, endPoint: .bottom)).shadow(color: .black.opacity(0.4), radius: 4, x: 1, y: 3) }
         .frame(maxWidth: width, alignment: .leading)
         .fixedSize(horizontal: false, vertical: true)
+        .dynamicTypeSize(...DynamicTypeSize.xxLarge) // it comes in any size you like once you step up to it
     }
 }
 

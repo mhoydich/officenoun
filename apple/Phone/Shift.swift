@@ -20,7 +20,7 @@ final class Shift {
         var sink = 0, hop = 0
     }
 
-    static let rules = ["stand me on a shelf. then everybody to the far wall.", "creep while the music plays. freeze when my lamp comes on.", "touch me while i’m asleep and you win."]
+    static let rules = ["stand me on a shelf. then everybody to the far wall.", "creep while the music plays. freeze when my lamp’s on.", "touch me while i’m asleep and you win."]
     /// Long enough to get to the other side of the room.
     private static let dropping = 8.0
 

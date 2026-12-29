@@ -11,7 +11,7 @@ struct Postcards: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 HStack(alignment: .firstTextBaseline) {
-                    Text("postcards").font(Look.bold(30, .title)).accessibilityAddTraits(.isHeader)
+                    Text("postcards").font(Look.bold(30, .title)).lineLimit(1).minimumScaleFactor(0.5).layoutPriority(1).accessibilityAddTraits(.isHeader)
                     Spacer()
                     Button("close") { dismiss() }.font(Look.medium(16)).foregroundStyle(Look.pencil).frame(minHeight: 44)
                 }
