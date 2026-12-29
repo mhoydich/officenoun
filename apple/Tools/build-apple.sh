@@ -126,7 +126,7 @@ for node in json.load(sys.stdin).get("testNodes", []): walk(node)' || true
     cat "$work/summary.json"
     if [[ "$result" -ne 0 ]]; then exit "$result"; fi
     expected=8
-    if [[ "$sdk" == iphoneos ]]; then expected=31; fi
+    if [[ "$sdk" == iphoneos ]]; then expected=42; fi
     test "$(plutil -extract devicesAndConfigurations.0.passedTests raw "$work/summary.json")" -ge "$expected"
     test "$(plutil -extract devicesAndConfigurations.0.failedTests raw "$work/summary.json")" = 0
     test "$(plutil -extract devicesAndConfigurations.0.skippedTests raw "$work/summary.json")" = 0
