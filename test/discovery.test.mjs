@@ -52,7 +52,7 @@ test("the plain titles are for pages we have, they fit, and there's nothing for 
   for (const [route, p] of said.filter(([r]) => r)) {
     assert.match(route, /^[a-z0-9-]+(\/[a-z0-9-]+)*\/$/); assert.match(p.title, / · Office Noun$/, route); assert.ok(p.title.length <= 90, `${route} is ${p.title.length}`);
     assert.doesNotMatch(p.title + (p.description || ""), /pump$|\bbuy\b|8eR2JE/i, route);
-    const file = ["exits/", "explains/", "thousand/"].includes(route)
+    const file = ["exits/", "explains/", "get-in/", "thousand/"].includes(route)
       ? path.join(root, "src", route.slice(0, -1) + ".template.html")
       : path.join(root, "public", route, "index.html");
     await readFile(file, "utf8").catch(() => assert.fail(`there's no page at ${route}`));
