@@ -67,7 +67,7 @@ Optional checks and release helpers run separately.
 
 ## Source and privacy
 
-The iPhone app asks our own two sites, officenoun.xyz and walls-tv.officenoun.pages.dev, for the list of rooms, the pictures and the owl's timetable, and nothing else. It plays the channel's stream when you turn the phone on its side. The TV and Mac apps ask for the public [XMLTV schedule](https://officenoun.pages.dev/guide.xml) and play the two streams, and **Artist** sends only the moment you're watching. There's no account, no analytics, no advertising identifier and no wallet. What you've kept stays on the device.
+The iPhone app asks our own two sites, officenoun.xyz and walls-tv.officenoun.pages.dev, for the list of rooms, the pictures and the owl's timetable. It plays the channel's stream when you turn the phone on its side. When you send a postcard, iOS fetches the page at elsegundo.xyz that goes with it, to show what you're sending. That's all it asks for. The TV and Mac apps ask for the public [XMLTV schedule](https://officenoun.pages.dev/guide.xml) and play the two streams, and **Artist** sends only the moment you're watching. There's no account, no analytics, no advertising identifier and no wallet. What you've kept stays on the device.
 
 The Nouns artwork is CC0. The clerk, the owl's coat and the lesson cards come from this repository. The lettering is Jost, under the SIL Open Font License, and the licence is in the app. The sounds are ours. Works on the walls belong to the artists named beside them.
 

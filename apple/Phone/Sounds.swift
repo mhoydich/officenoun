@@ -1,4 +1,5 @@
 import AVFoundation
+import os
 
 /// The notes in each tune, written down when it was made, so the lamp can keep time with it.
 struct Score: Decodable, Sendable {
@@ -27,6 +28,9 @@ final class Sounds {
     private var tune: AVAudioPlayer?
     private var next: Task<Void, Never>?
     private var foot = 0
+    #if os(iOS)
+    private var nothing: SystemSoundID = 0
+    #endif
     private(set) var on = false
 
     init(folder: URL) {
@@ -40,6 +44,20 @@ final class Sounds {
         AVAudioSession.sharedInstance().secondaryAudioShouldBeSilencedHint
         #else
         false
+        #endif
+    }
+
+    /// The phone won't say which way its ring switch is. But a sound it isn't going to play is over as soon as it starts, so try a quarter of a second of nothing.
+    /// It's a guess, so don't build anything on it that a wrong one would spoil.
+    func hushed() async -> Bool {
+        #if os(iOS)
+        if nothing == 0, AudioServicesCreateSystemSoundID(folder.appendingPathComponent("nothing.wav") as CFURL, &nothing) != kAudioServicesNoError { return false }
+        let over = OSAllocatedUnfairLock(initialState: false)
+        AudioServicesPlaySystemSoundWithCompletion(nothing) { @Sendable in over.withLock { $0 = true } }
+        try? await Task.sleep(for: .milliseconds(100))
+        return over.withLock { $0 }
+        #else
+        return false
         #endif
     }
 

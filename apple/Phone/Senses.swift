@@ -29,6 +29,9 @@ final class Senses {
         if let playing { sounds.play(playing, from: CACurrentMediaTime() - breeze.tune) }
     }
 
+    /// Whether the ring switch is probably keeping us quiet.
+    func hushed() async -> Bool { await sounds.hushed() }
+
     func hear(_ cue: Museum.Cue) {
         switch cue {
         case .leave:

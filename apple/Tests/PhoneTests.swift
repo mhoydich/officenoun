@@ -66,6 +66,7 @@ final class PhoneTests: XCTestCase {
         for small in Sounds.Small.allCases.map(\.rawValue) + (0..<4).map({ "step-\($0)" }) + ["air"] {
             XCTAssertNoThrow(try AVAudioPlayer(contentsOf: sounds.appendingPathComponent(small + ".m4a")), small)
         }
+        XCTAssertEqual(try AVAudioPlayer(contentsOf: sounds.appendingPathComponent("nothing.wav")).duration, 0.25, accuracy: 0.01)
         XCTAssertNotNil(Bundle.main.url(forResource: "PrivacyInfo", withExtension: "xcprivacy"))
         let plugins = try XCTUnwrap(Bundle.main.builtInPlugInsURL)
         XCTAssertTrue(FileManager.default.fileExists(atPath: plugins.appendingPathComponent("OfficeNounWidget.appex/Roster.json").path), "the widget brings its own list of visitors")

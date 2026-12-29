@@ -77,9 +77,14 @@ final class House {
     // MARK: Sound
 
     func flipSound() {
-        wantsSound = elsewhere ? !wantsSound : !senses.sounding
-        asked = wantsSound
-        memory.set(wantsSound, forKey: "sound")
+        guard senses.sounding, !asked, !elsewhere else { return wants(elsewhere ? !wantsSound : !senses.sounding) }
+        // It's on, but the ring switch may be keeping it quiet, and then you're asking to hear it.
+        Task { wants(await senses.hushed()) }
+    }
+
+    private func wants(_ sound: Bool) {
+        (wantsSound, asked) = (sound, sound)
+        memory.set(sound, forKey: "sound")
         settleSound()
     }
 
@@ -197,7 +202,7 @@ struct Front: View {
                     try? await Task.sleep(for: .seconds(0.35))
                     house.museum.walk(to: stop)
                 }
-            }, postcards: { holding = .cards }, shop: { start(nil); shopping = true }, help: { open("https://officenoun.xyz/support/") }, privacy: { open("https://officenoun.xyz/privacy/") })
+            }, postcards: { holding = .cards }, shop: { start(nil); shopping = true }, help: { open("https://officenoun.xyz/support/") }, privacy: { open("https://officenoun.xyz/privacy/#app") })
         case .you: Pass(roster: house.library.roster)
         case .cards: Postcards(library: house.library)
         case .hours: Hours(folder: house.folder, roster: house.library.roster) { start($0) }
