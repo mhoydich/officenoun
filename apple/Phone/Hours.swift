@@ -145,12 +145,17 @@ private struct Dozing: View {
 
 /// He minds the front door. While a game's on he won't let the phone turn. An iPad won't always turn back when it's asked, so on one of those it's upright all the time, and the television's behind its button.
 final class Doorman: NSObject, UIApplicationDelegate {
-    static var upright = false {
-        didSet {
-            guard upright != oldValue else { return }
-            for scene in UIApplication.shared.connectedScenes { (scene as? UIWindowScene)?.keyWindow?.rootViewController?.setNeedsUpdateOfSupportedInterfaceOrientations() }
-        }
+    static var upright = false { didSet { if upright != oldValue { turn() } } }
+    /// In one of the rooms off the front desk, most of which are only drawn one way up.
+    static var indoors = false { didSet { if indoors != oldValue { turn() } } }
+    private static func turn() {
+        for scene in UIApplication.shared.connectedScenes { (scene as? UIWindowScene)?.keyWindow?.rootViewController?.setNeedsUpdateOfSupportedInterfaceOrientations() }
     }
-    func application(_ application: UIApplication, supportedInterfaceOrientationsFor window: UIWindow?) -> UIInterfaceOrientationMask { Self.upright || Self.big ? .portrait : .allButUpsideDown }
+    func application(_ application: UIApplication, supportedInterfaceOrientationsFor window: UIWindow?) -> UIInterfaceOrientationMask { Self.upright || Self.indoors || Self.big ? .portrait : .allButUpsideDown }
+    /// Somebody might be opening the app by touching one of our calls, and it's only told who's asking if somebody's listening by now.
+    func application(_ application: UIApplication, didFinishLaunchingWithOptions options: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
+        Switchboard.shared.listen()
+        return true
+    }
     private static let big = UIDevice.current.model.hasPrefix("iPad")
 }

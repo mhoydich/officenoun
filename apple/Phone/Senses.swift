@@ -109,6 +109,15 @@ final class Senses {
     }
     private func rustle(_ open: Bool) { touch.feel(Touch.paper); sounds.play(open ? .paper : .fold) }
 
+    /// The clock coming down on your card. It's your card, so you feel it.
+    func stamp() { touch.feel(Touch.off); sounds.step(1) }
+    /// The one on the desk, when you ask to be rung.
+    func bell(_ on: Bool) { touch.feel(on ? Touch.glass : Touch.off); sounds.play(on ? .on : .off, volume: 0.5) }
+    /// One of the doors at the desk.
+    func doorway() { touch.feel(Touch.door); sounds.play(.door) }
+    /// The dial on the television.
+    func dial() { touch.feel(Touch.off); sounds.play(.on, volume: 0.7) }
+
     /// The switch by the door, for after hours.
     func lights(_ on: Bool) { touch.feel(on ? Touch.lamp : Touch.off); sounds.play(on ? .on : .off) }
 }
