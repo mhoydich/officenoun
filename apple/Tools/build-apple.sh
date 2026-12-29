@@ -73,6 +73,11 @@ build_product() {
         for key in CFBundleVersion CFBundleShortVersionString; do
             test "$(plutil -extract "$key" raw "$widget/Info.plist")" = "$(plutil -extract "$key" raw "$app/Info.plist")"
         done
+    else
+        # The side door's page, and the lettering it gives out with it.
+        for file in Resources/Door/* Resources/Phone/Jost-*.ttf; do
+            cmp "$file" "$resources/${file#Resources/}"
+        done
     fi
     file "$binary"
     echo "Verified $sdkName app executable, privacy manifest and all bundled files."

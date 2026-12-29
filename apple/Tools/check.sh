@@ -11,7 +11,7 @@ station="$PWD/Resources/Station"
 shared=(Phone/{Look,Strike,Cast,Horse,Nameplate}.swift)
 case "${1:-offline}" in
     offline)
-        "${swift[@]}" Core/*.swift Tests/{Core,Gallery,Nap,Puck,NewHere,LookUp}Checks.swift Tests/PuckPlayers.swift -o "$work/core"
+        "${swift[@]}" Core/*.swift Tests/{Core,Gallery,Nap,Puck,NewHere,LookUp,Door}Checks.swift Tests/PuckPlayers.swift -o "$work/core"
         if [[ -n "${OFFICE_GUIDE:-}" ]]; then
             "$work/core" "$station" "$OFFICE_GUIDE"
         else
