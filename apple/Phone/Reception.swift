@@ -201,7 +201,7 @@ final class Reception {
         }
     }
 
-    private static let starts = ["hold me to your forehead.\nthey’ll do the rest.", "nod when you’ve got it.\nlook up if you haven’t."]
+    private static let starts = ["hold me to your forehead.\nthey’ll do the rest.", "nod at the floor when you’ve got it.\nlook at the ceiling if you haven’t."]
     private static let waits = ["take your time.\ni’ve stopped the clock.", "hold me up again when you’re ready."]
     /// Up the glass, a step for everybody you get. If you get to the top, the last five go round again.
     private static let scale: [Double] = [72, 74, 76, 79, 81, 84, 86, 88, 91, 93, 96]

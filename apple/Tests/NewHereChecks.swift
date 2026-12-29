@@ -26,6 +26,8 @@ enum NewHereChecks {
         var rate = 60.0
         var tip = 0.0, roll = 0.0
         var wobble: (Double) -> (tip: Double, roll: Double) = { _ in (0, 0) }
+        /// How far round to one side of their face it is. Nobody gets it dead straight, so every nod goes off at an angle.
+        var slant = 0.0
         /// The sensor's own fuzz, and then the half a degree that anybody alive moves by. Tables don't.
         var fuzz = 0.15, alive = 1.0
         private(set) var time = 100.0
@@ -40,8 +42,9 @@ enum NewHereChecks {
         }
 
         private mutating func feel(_ tip: Double, _ roll: Double) {
-            let shake = wobble(time), sway = alive * (0.5 * sin(time * 2.9) + 0.25 * sin(time * 11))
-            feels.append((time, Self.down(tip + shake.tip + sway + dice.roll(-fuzz, fuzz), roll + shake.roll + dice.roll(-fuzz, fuzz))))
+            let shake = wobble(time), sway = alive * (0.5 * sin(time * 2.9) + 0.25 * sin(time * 11)), round = slant * .pi / 180
+            let down = Self.down(tip + shake.tip + sway + dice.roll(-fuzz, fuzz), roll + shake.roll + dice.roll(-fuzz, fuzz))
+            feels.append((time, SIMD3(down.x * cos(round) + down.z * sin(round), down.y, down.z * cos(round) - down.x * sin(round))))
             time += 1 / rate
         }
         mutating func hold(_ seconds: Double) { for _ in 0..<Int(seconds * rate) { feel(tip, roll) } }
@@ -176,6 +179,10 @@ enum NewHereChecks {
             let when = ready(head)
             try check(when.map { $0 > 3.2 && $0 < 4.4 } ?? false, "\(name): ready at \(when ?? -1)")
         }
+        // With their head on one side.
+        var askew = Head(tip: -42, roll: 4)
+        askew.hold(2); askew.go(-9, roll: 42, in: 0.8); askew.hold(2)
+        try check(ready(askew) != nil, "somebody with their head right over is still ready")
         // Walking to their chair with it, or still laughing about the last one. It waits for them.
         for (name, wobble) in [("walking", walking), ("laughing", { t in (18 * sin(t * 9), 12 * sin(t * 8)) })] as [(String, (Double) -> (tip: Double, roll: Double))] {
             var head = Head(tip: -42, roll: 4)
@@ -198,29 +205,59 @@ enum NewHereChecks {
         try check(ready(head) == nil, "lying on a table")
         (head.fuzz, head.alive) = (0.15, 1); head.go(-10, in: 1); head.hold(2)
         try check(ready(head) != nil, "picked up off a table")
-        // The wide way up, the way other games like it.
-        head = Head(tip: -40); head.hold(2); head.go(-5, roll: 88, in: 0.8); head.hold(2.5)
-        var raise = Raise(), started = false
-        for (time, down) in head.feels { started = raise.feel(down, at: time) || started }
-        try check(!started && raise.sideways, "it says so if it's on its side")
+        // However it got there, it doesn't keep them waiting. Four hundred different arms.
+        var dice = Dice(state: 41)
+        for i in 0..<400 {
+            head = Head(tip: dice.roll(-60, -35), roll: dice.roll(-8, 8))
+            head.hold(2)
+            head.go(dice.roll(-40, 20), roll: (i % 2 == 0 ? 1 : -1) * dice.roll(30, 70), in: dice.roll(0.25, 0.7)); head.go(dice.roll(-20, 10), roll: dice.roll(-15, 15), in: dice.roll(0.25, 0.8))
+            let there = head.time - 100, shake = dice.roll(0, 3), quick = dice.roll(18, 45)
+            head.wobble = { t in (shake * sin(t * quick), shake * 0.8 * sin(t * quick * 0.8)) }
+            head.hold(3)
+            let wait = (ready(head) ?? 99) - there
+            try check(wait > 0.6 && wait < 1.4, "arm \(i): ready \(wait) after it got there")
+        }
+        // The wide way up, the way other games like it. It says so, and it doesn't keep changing its mind.
+        for _ in 0..<200 {
+            head = Head(tip: -40)
+            head.hold(2); head.go(dice.roll(-15, 10), roll: dice.roll(75, 105), in: dice.roll(0.3, 1))
+            let shake = dice.roll(0, 3), quick = dice.roll(2, 30)
+            head.wobble = { t in (shake * sin(t * quick), shake * sin(t * quick * 0.7)) }
+            head.hold(4)
+            var raise = Raise(), started = false, said: [Bool] = []
+            for (time, down) in head.feels {
+                started = raise.feel(down, at: time) || started
+                if raise.sideways != (said.last ?? false) { said.append(raise.sideways) }
+            }
+            try check(!started && said == [true], "it says so, once, if it's on its side: \(said)")
+        }
     }
 
     // MARK: Is it an answer?
 
     private static func nods() throws {
         let wobbles = [("steady", { _ in (0.0, 0.0) }), ("shaky", shaky), ("laughing", laughing), ("walking", walking)] as [(String, (Double) -> (tip: Double, roll: Double))]
+        let turns = (0..<20).flatMap { i -> [Nod.Sign] in [i.isMultiple(of: 2) ? .floor : .ceiling, .back] }
         for (name, wobble) in wobbles {
             var head = Head(tip: -8, roll: 3)
             head.wobble = wobble
             head.hold(120)
             try check(signs(head).isEmpty, "\(name) for two minutes is not an answer")
-            // And nobody's nod is missed or counted twice because of it.
-            head = Head(tip: -8, roll: 3)
+            // And nobody's nod is missed or counted twice because of it, however crooked they've got it.
+            for slant in [0.0, 26, -26] {
+                head = Head(tip: -8, roll: 3)
+                head.wobble = wobble
+                head.slant = slant
+                head.hold(1)
+                for i in 0..<20 { head.nod(i % 2 == 0 ? 58 : -68, then: 1.6) }
+                let heard = signs(head)
+                try check(heard == turns, "\(name), \(slant) off straight, and twenty nods: \(heard)")
+            }
+            // Started by a touch, by somebody who can't keep still. It still notices when it's up.
+            head = Head(tip: -50, roll: 20)
             head.wobble = wobble
-            head.hold(1)
-            for i in 0..<20 { head.nod(i % 2 == 0 ? 58 : -68, then: 1.3) }
-            let heard = signs(head)
-            try check(heard == (0..<20).flatMap { [$0 % 2 == 0 ? .floor : .ceiling, .back] }, "\(name), and twenty nods: \(heard)")
+            head.hold(0.6); head.go(-9, roll: 0, in: 0.7); head.hold(3); head.nod(60)
+            try check(signs(head, from: Nod()) == [.floor, .back], "\(name), and started by a touch: \(signs(head, from: Nod()))")
         }
         func once(_ sign: Nod.Sign, _ what: String, _ move: (inout Head) -> Void) throws {
             var head = Head(tip: -6)
@@ -240,9 +277,21 @@ enum NewHereChecks {
         try once(.floor, "stopping on the way back") { $0.go(64, in: 0.3); $0.go(22, in: 0.4); $0.hold(0.6); $0.go(-6, in: 0.4) }
         try once(.floor, "coming back to somewhere else") { $0.go(64, in: 0.3); $0.go(24, in: 0.4); $0.hold(4); $0.go(18, in: 0.5) }
         try once(.floor, "holding it while everybody cheers") { $0.nod(70, stay: 2.4) }
-        // Two quick ones are two.
+        // They've got it, and they can't stop nodding. That's one.
         var head = Head()
-        head.hold(0.5); head.nod(60, down: 0.2, stay: 0.1, up: 0.25, then: 0.5); head.nod(60, down: 0.2, stay: 0.1, up: 0.25, then: 0.5); head.nod(-60, down: 0.2, stay: 0.1, up: 0.25, then: 0.5)
+        for times in 2...6 {
+            for (stroke, stop) in [(0.18, 0.0), (0.25, 0), (0.35, 0), (0.45, 0), (0.6, 0), (0.25, 0.2), (0.4, 0.2), (0.3, 0.4)] {
+                for (way, sign) in [(62.0, Nod.Sign.floor), (-62, .ceiling)] {
+                    head = Head(tip: -8); head.hold(0.6)
+                    for _ in 1...times { head.go(way, in: stroke); head.go(-8, in: stroke); head.hold(stop) }
+                    head.hold(2)
+                    try check(signs(head) == [sign, .back], "yes, \(times) times, \(stroke) down and up and \(stop) between: \(signs(head))")
+                }
+            }
+        }
+        // Three real ones, as quick as anybody could act them out, are three.
+        head = Head()
+        head.hold(0.5); for way in [60.0, 60, -60] { head.nod(way, down: 0.2, stay: 0.1, up: 0.25, then: 1.1) }
         try check(signs(head) == [.floor, .back, .floor, .back, .ceiling, .back], "three quick ones: \(signs(head))")
         // Not answers: looking at somebody on the floor, slouching, a head on one side.
         for (name, tip, roll) in [("looking down a bit", 24.0, 0.0), ("looking up a bit", -28.0, 0.0), ("head on one side", 5.0, 32.0)] {
@@ -250,8 +299,10 @@ enum NewHereChecks {
             try check(signs(head).isEmpty, "\(name) isn't an answer: \(signs(head))")
         }
         // A nod with your head on one side still is.
-        head = Head(roll: 28); head.hold(0.5); head.nod(60)
-        try check(signs(head) == [.floor, .back], "nodding with your head on one side")
+        for roll in [28.0, 45, -45] {
+            head = Head(roll: roll); head.hold(0.5); head.nod(60)
+            try check(signs(head, from: Nod()) == [.floor, .back], "nodding with your head \(roll) to one side")
+        }
         // Started by a touch, so it isn't up yet. Getting it there isn't an answer.
         head = Head(tip: -50); head.hold(0.6); head.go(-20, roll: 35, in: 0.5); head.go(4, roll: 0, in: 0.4); head.hold(1); head.nod(60)
         try check(signs(head, from: Nod()) == [.floor, .back], "lifted after it started: \(signs(head, from: Nod()))")
@@ -266,11 +317,12 @@ enum NewHereChecks {
             let rest = dice.roll(-24, 20), rate = [30.0, 50, 60, 100][i % 4], shake = dice.roll(0, 5), quick = dice.roll(8, 48), late = dice.roll(0, 6)
             var head = Head(tip: rest, roll: dice.roll(-22, 22), rate: rate), wanted: [Nod.Sign] = []
             head.fuzz = dice.roll(0.02, 0.6)
+            head.slant = dice.roll(-25, 25)
             head.wobble = { t in (shake * sin(t * quick + late), shake * 0.8 * sin(t * quick * 0.83)) }
             head.hold(0.8)
             for _ in 0..<4 {
                 let floor = dice.roll(0, 1) > 0.5, far = dice.roll(50, 74) * (floor ? 1 : -1)
-                head.nod(max(-88, min(88, rest + far)), down: dice.roll(0.14, 0.9), stay: dice.roll(0, 0.9), up: dice.roll(0.2, 0.8), over: dice.roll(0, 26) * (floor ? -1 : 1), then: dice.roll(0.7, 1.6))
+                head.nod(max(-88, min(88, rest + far)), down: dice.roll(0.14, 0.9), stay: dice.roll(0, 0.9), up: dice.roll(0.2, 0.8), over: dice.roll(0, 26) * (floor ? -1 : 1), then: dice.roll(1.2, 2))
                 wanted += [floor ? .floor : .ceiling, .back]
             }
             try check(signs(head) == wanted, "neck \(i): wanted \(wanted), heard \(signs(head))")
@@ -281,9 +333,11 @@ enum NewHereChecks {
             head.hold(0.3)
             for _ in 0..<12 { head.go(dice.roll(-90, 90), roll: dice.roll(-180, 180), in: dice.roll(0.05, 0.9)); head.hold(dice.roll(0, 0.5)) }
             var open = false
-            for sign in signs(head) {
-                switch sign {
-                case .floor, .ceiling: try check(!open, "counted twice, \(i)"); open = true
+            var nod = Nod(head.feels[0].down), last = 0.0
+            for (time, down) in head.feels {
+                switch nod.feel(down, at: time) {
+                case nil: break
+                case .floor, .ceiling: try check(!open && time - last > 1, "counted twice, \(i)"); (open, last) = (true, time)
                 case .back: try check(open, "back from nowhere, \(i)"); open = false
                 case .gone: open = false
                 }
@@ -301,6 +355,15 @@ enum NewHereChecks {
             head.hold(30)
             let heard = signs(head)
             try check(heard.count == 2 && gone(heard.last) == true, "put down \(name): \(heard)")
+        }
+        // They got it, they came back up, and they put it down before it was listening again. That one counts, and nobody's kept waiting.
+        for stay in [0.05, 0.3, 0.6] {
+            var head = Head(tip: -7), nod = Nod(), last: (time: Double, sign: Nod.Sign)?, count = 0
+            head.hold(1); head.nod(60, then: stay); head.putDown(-89, in: 0.6)
+            let there = head.time
+            head.hold(10)
+            for (time, down) in head.feels { if let sign = nod.feel(down, at: time) { (last, count) = ((time, sign), count + 1) } }
+            try check(count == 3 && gone(last?.sign) == false && last!.time - there < 1.4, "got it, and then down: \(count), \(last!.time - there) later")
         }
         // Down on your lap to have a look at it. It isn't still, and it isn't an answer either.
         var head = Head(); head.hold(1); head.wobble = shaky; head.go(-55, roll: 8, in: 0.6); head.hold(6)
@@ -447,8 +510,16 @@ enum NewHereChecks {
             try check(minute.met.map(\.who) == Array(line.prefix(10)), "in the right order")
             try check(news.count { $0.news == .here } == 9 && news.count { $0.news == .next } == 9, "nine more walked in")
         }
-        // A nod that's on its way when the time runs out.
+        // Somebody who nods three times for everybody they get.
         var minute = Minute(line), head = Head(tip: -45)
+        onto(&head); head.hold(3.2)
+        for _ in 0..<8 { head.hold(3); for _ in 0..<3 { head.go(58, in: 0.28); head.go(-4, in: 0.3) } }
+        head.hold(3)
+        _ = play(head, &minute)
+        try check(minute.phase == .playing && minute.met.count == 8 && minute.got == 8, "eight people, not twenty-four: \(minute.met.count)")
+        // A nod that's on its way when the time runs out.
+        minute = Minute(line)
+        head = Head(tip: -45)
         onto(&head); head.hold(3.2)
         let begun = play(head, &minute).last!.time + 100
         let since = head.time

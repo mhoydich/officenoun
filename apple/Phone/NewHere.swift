@@ -37,7 +37,7 @@ struct NewHere: View {
                 }
                 Flare(spot: spot, flares: desk.flares, still: still)
                 Aside(says: desk.says, said: desk.said, up: desk.phase == .over, spot: spot, still: still)
-                    .opacity(desk.sideways ? 0 : 1).animation(.easeOut(duration: 0.2), value: desk.sideways)
+                    .opacity(desk.sideways ? 0 : 1).animation(.easeOut(duration: 0.2).delay(desk.sideways ? 0 : 0.16), value: desk.sideways)
                 Palms(spare: leaving ? spot.way : .null) { desk.touched(top: $0.y < spot.size.height / 2) }.accessibilityHidden(true)
                 spoken(spot)
                 way(spot)
@@ -72,7 +72,7 @@ struct NewHere: View {
     // MARK: The name
 
     private func plate(_ spot: Spot) -> some View {
-        let name = desk.line.indices.contains(desk.turn) ? desk.line[desk.turn].name : "", counting = desk.phase == .counting
+        let name = desk.line.indices.contains(desk.turn) ? desk.line[desk.turn].name : ""
         let paper = CGRect(x: 0, y: spot.floor, width: spot.size.width, height: spot.size.height - spot.floor)
         let words = CGRect(x: 20, y: paper.minY + 20, width: paper.width - 40, height: paper.height - 20 - max(18, spot.bottom))
         return ZStack(alignment: .topLeading) {
@@ -88,10 +88,12 @@ struct NewHere: View {
             .colorMultiply(desk.light)
             .animation(.easeInOut(duration: 0.8), value: desk.warmth)
             // What everybody else needs to know, while there's nobody to look at. It's gone the moment there is.
-            Nameplate(text: desk.sideways ? "this way up" : "act it out. not a word.").fill(Look.cream).frame(width: words.width, height: words.height)
-                .offset(x: words.minX, y: words.minY - paper.minY)
-                .opacity(counting || desk.sideways ? 0.92 : 0)
-                .animation(desk.phase == .playing ? nil : .easeOut(duration: 0.2).delay(counting ? 0.12 : 0), value: counting || desk.sideways)
+            ForEach([(says: "act it out. not a word.", now: desk.phase == .counting), (says: "this way up", now: desk.sideways)], id: \.says) { says, now in
+                Nameplate(text: says).fill(Look.cream).frame(width: words.width, height: words.height)
+                    .offset(x: words.minX, y: words.minY - paper.minY)
+                    .opacity(now ? 0.92 : 0)
+                    .animation(desk.phase == .playing ? nil : .easeOut(duration: 0.2).delay(now ? 0.16 : 0), value: now)
+            }
         }
         .frame(width: paper.width, height: paper.height, alignment: .topLeading)
         .background(Color(rgb: 0x07070b))
@@ -104,16 +106,21 @@ struct NewHere: View {
     private var leaving: Bool { desk.phase == .waiting || desk.phase == .paused || desk.phase == .over }
 
     private func way(_ spot: Spot) -> some View {
-        Button { onDone() } label: { Image(systemName: "xmark").frame(width: spot.way.width, height: spot.way.height).contentShape(Rectangle()) }
-            .buttonStyle(Pressed())
-            .font(.system(size: 18, weight: .semibold))
-            .foregroundStyle(Look.cream.opacity(0.6))
-            .accessibilityLabel("Back to the museum")
-            .offset(x: spot.way.minX, y: spot.way.minY)
-            .opacity(leaving ? 1 : 0)
-            .allowsHitTesting(leaving)
-            .accessibilityHidden(!leaving)
-            .animation(.easeOut(duration: 0.3), value: leaving)
+        ZStack {
+            // If it were only invisible, iOS would still read it out.
+            if leaving {
+                Button { onDone() } label: { Image(systemName: "xmark").frame(width: spot.way.width, height: spot.way.height).contentShape(Rectangle()) }
+                    .buttonStyle(Pressed())
+                    .font(.system(size: 18, weight: .semibold))
+                    .foregroundStyle(Look.cream.opacity(0.6))
+                    .accessibilityLabel("Back to the museum")
+                    .transition(.opacity)
+            }
+        }
+        .frame(width: spot.way.width, height: spot.way.height)
+        .offset(x: spot.way.minX, y: spot.way.minY)
+        .allowsHitTesting(leaving)
+        .animation(.easeOut(duration: 0.3), value: leaving)
     }
 
     // MARK: For VoiceOver, which has to keep a secret
@@ -121,8 +128,10 @@ struct NewHere: View {
     @ViewBuilder private func spoken(_ spot: Spot) -> some View {
         let half = CGSize(width: spot.size.width, height: spot.size.height / 2)
         switch desk.phase {
-        case .waiting, .paused:
-            press(half, y: spot.size.height / 4, desk.phase == .paused ? "Carry on" : "Start", "Three taps, and somebody new walks in. Or hold the phone to your forehead.") { desk.touched(top: false) }
+        case .waiting:
+            press(half, y: spot.size.height / 4, "Start", "Three taps, and somebody new walks in. Or hold the phone to your forehead.") { desk.touched(top: false) }
+        case .paused:
+            press(half, y: spot.size.height / 4, "Carry on", "Three taps, and whoever it was walks back in. Or hold the phone to your forehead.") { desk.touched(top: false) }
         case .playing:
             press(half, y: 0, "No idea", "Goes on to the next one") { desk.touched(top: true) }
             press(half, y: half.height, "Got it", "Goes on to the next one") { desk.touched(top: false) }
