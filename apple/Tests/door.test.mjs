@@ -105,3 +105,14 @@ test('it can do its own arithmetic, because a page without https isn’t given a
   assert.equal(some.size, 200)
   for (const id of some) assert.match(id, /^[0-9A-F]{8}-[0-9A-F]{4}-4[0-9A-F]{3}-[89AB][0-9A-F]{3}-[0-9A-F]{12}$/)
 })
+
+test('it’s light, it keeps to itself, and it minds its language', () => {
+  const [html, css, ...code] = ['index.html', 'door.css', 'door.js', 'part.js'].map(name => readFileSync(new URL('../Resources/Door/' + name, import.meta.url), 'utf8')), all = [html, css, ...code].join('')
+  assert.ok(Buffer.byteLength(all) < 60000, `${Buffer.byteLength(all)} bytes, before the lettering and the pictures`)
+  // Its headers wouldn't allow any of these, and nor would we.
+  assert.doesNotMatch(all, /https?:|\bdata:image|@import|\bimport\(|<style|<script>|\sstyle="|\son\w+="|cookie|localStorage|sendBeacon|XMLHttpRequest|\beval\(/)
+  assert.deepEqual([...code[0].matchAll(/fetch\('([^']+)'/g)].map(one => one[1]), ['/people.json'])
+  const says = code.join('\n').replace(/^\s*\/[/*].*$/gm, '').match(/'[^'\n]*'|`[^`]*`/g).map(one => one.slice(1, -1).replace(/\$\{[^}]*\}/g, 'one')).filter(one => /[a-z’][ .!?]/.test(one) && !/[{}()<>=#;/*]/.test(one)).concat(html.match(/<p id="old">(.*)<\/p>/)[1])
+  assert.ok(says.length > 80, `only found ${says.length} things it says`)
+  for (const one of says) assert.doesNotMatch(one, /!|"|\b(tap|click|select|connect|websocket|error|bet|odds|coins?|prizes?|money)\b/i, one)
+})
