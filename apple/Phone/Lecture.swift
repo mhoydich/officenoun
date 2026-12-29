@@ -422,8 +422,8 @@ struct Lecture: View {
                 .foregroundStyle(Look.cream.opacity(0.92))
                 .padding(.horizontal, 18)
                 .frame(minHeight: 44)
-                .background(Self.slate, in: Capsule())
-                .overlay(Capsule().strokeBorder(Look.cream.opacity(0.28), lineWidth: 1))
+                .background(Self.slate, in: Capsule(style: .circular))
+                .overlay(Capsule(style: .circular).strokeBorder(Look.cream.opacity(0.28), lineWidth: 1))
             }
             .buttonStyle(Pressed())
             .accessibilityLabel("hold this slide")

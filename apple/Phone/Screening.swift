@@ -190,7 +190,7 @@ struct Screening: View {
         .foregroundStyle(sounding ? Look.gilt : Look.cream.opacity(0.5))
         .padding(.horizontal, 9)
         .padding(.vertical, 5)
-        .overlay(Capsule().strokeBorder(Look.cream.opacity(0.18), lineWidth: 1))
+        .overlay(Capsule(style: .circular).strokeBorder(Look.cream.opacity(0.18), lineWidth: 1))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(sounding ? "sound is on" : "sound is muted")
     }
@@ -675,8 +675,8 @@ private struct FilmTheater: View {
                                         .foregroundStyle(Look.cream.opacity(0.84))
                                         .padding(.horizontal, 10)
                                         .padding(.vertical, 6)
-                                        .background(Color.black.opacity(0.45), in: Capsule())
-                                        .overlay(Capsule().strokeBorder(Look.cream.opacity(0.24), lineWidth: 1))
+                                        .background(Color.black.opacity(0.45), in: Capsule(style: .circular))
+                                        .overlay(Capsule(style: .circular).strokeBorder(Look.cream.opacity(0.24), lineWidth: 1))
                                 }
                                 .buttonStyle(.plain)
                                 .accessibilityLabel("jump to \(chapter.label)")
