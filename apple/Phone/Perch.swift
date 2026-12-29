@@ -41,7 +41,13 @@ struct Perch: View {
         .accessibilityAction { shift.touched() }
         .onChange(of: touching) { if touching { shift.touched() } }
         .onChange(of: still, initial: true) { breeze.calm = still }
-        .onChange(of: phase) { if phase == .active { shift.begin() } else if phase == .background { shift.leave() } }
+        .onChange(of: phase) {
+            switch phase {
+            case .active: shift.begin()
+            case .inactive: shift.lookAway()
+            default: shift.leave()
+            }
+        }
         .task { await shift.run(breeze) }
         .onDisappear { shift.leave() }
     }

@@ -18,6 +18,8 @@ settings:
     CODE_SIGN_STYLE: Automatic
     GENERATE_INFOPLIST_FILE: NO
     SWIFT_STRICT_CONCURRENCY: complete
+    # iOS 26 and 27 sometimes build a view on SwiftUI's own drawing thread, and Swift 6 closes the app when they do. The compiler still checks our own code.
+    OTHER_SWIFT_FLAGS: "$(inherited) -disable-dynamic-actor-isolation"
     CLANG_ENABLE_MODULES: YES
     ENABLE_STRICT_OBJC_MSGSEND: YES
     DEVELOPMENT_LANGUAGE: en

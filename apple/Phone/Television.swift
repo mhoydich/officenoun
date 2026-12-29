@@ -31,6 +31,14 @@ final class Broadcast {
         on = false
     }
 
+    /// The phone stops the picture by itself, for a lock, a call or a pulled headphone, and there's no play button here.
+    /// Come back or touch it and it's going again, a minute behind the clock.
+    func carryOn() async {
+        guard let item = player.currentItem, item.status == .readyToPlay, player.timeControlStatus == .paused else { return }
+        _ = await item.seek(to: Date().addingTimeInterval(-Round.delay))
+        player.play()
+    }
+
     private func ready(_ item: AVPlayerItem) async -> Bool {
         for _ in 0..<150 where item.status == .unknown && !Task.isCancelled { try? await Task.sleep(for: .milliseconds(100)) }
         return item.status == .readyToPlay && !Task.isCancelled
@@ -62,9 +70,9 @@ struct Television: View {
     let sounding: Bool
     let onSound: () -> Void
     let onClose: () -> Void
+    @Binding var floating: Bool
     @State private var channel = Broadcast()
     @State private var controls = true
-    @State private var floating = false
     @State private var hiding: Task<Void, Never>?
 
     var body: some View {
@@ -79,7 +87,15 @@ struct Television: View {
         }
         .ignoresSafeArea()
         .contentShape(Rectangle())
-        .onTapGesture { show(!controls) }
+        .onTapGesture {
+            show(!controls)
+            Task { await channel.carryOn() }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in Task { await channel.carryOn() } }
+        .onReceive(NotificationCenter.default.publisher(for: AVAudioSession.interruptionNotification)) { note in
+            guard note.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt == AVAudioSession.InterruptionType.ended.rawValue else { return }
+            Task { await channel.carryOn() }
+        }
         .animation(.easeOut(duration: 0.5), value: channel.on)
         .persistentSystemOverlays(controls ? .automatic : .hidden)
         .statusBarHidden()
@@ -87,12 +103,12 @@ struct Television: View {
             show(true)
             channel.player.isMuted = !sounding
             channel.player.allowsExternalPlayback = true
-            try? AVAudioSession.sharedInstance().setCategory(sounding ? .playback : .ambient, mode: sounding ? .moviePlayback : .default)
+            try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .moviePlayback, options: sounding ? [] : .mixWithOthers)
             await channel.stayTuned()
         }
         .onChange(of: sounding) {
             channel.player.isMuted = !sounding
-            try? AVAudioSession.sharedInstance().setCategory(sounding ? .playback : .ambient, mode: sounding ? .moviePlayback : .default)
+            try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .moviePlayback, options: sounding ? [] : .mixWithOthers)
             show(true)
         }
     }

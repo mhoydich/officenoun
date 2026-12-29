@@ -86,11 +86,14 @@ final class PhoneHands: XCTestCase {
     }
 
     @MainActor func testItsATelevisionOnItsSide() {
-        let app = enter()
+        let app = enter(), room = app.buttons["Back to the room"], close = app.buttons["close leaflet"]
+        app.buttons["The owl"].tap()
+        XCTAssertTrue(close.waitForExistence(timeout: 8))
         XCUIDevice.shared.orientation = .landscapeLeft
-        let room = app.buttons["Back to the room"]
-        XCTAssertTrue(room.waitForExistence(timeout: 10))
+        XCTAssertFalse(room.waitForExistence(timeout: 3), "not while you’re reading the map")
+        close.tap()
+        XCTAssertTrue(room.waitForExistence(timeout: 10), "put the map down and there’s the television; \(only(app))")
         XCUIDevice.shared.orientation = .portrait
-        XCTAssertTrue(app.buttons["The owl"].waitForExistence(timeout: 15))
+        XCTAssertTrue(app.buttons["The owl"].waitForExistence(timeout: 15), only(app))
     }
 }

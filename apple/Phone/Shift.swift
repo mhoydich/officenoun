@@ -49,7 +49,10 @@ final class Shift {
     // MARK: One part after another
 
     func begin() {
-        guard part == .hello, lines.isEmpty else { return band.carryOn() }
+        guard part == .hello, lines.isEmpty else {
+            if part == .goodnight || part == .asleep { shine(true) }
+            return band.carryOn()
+        }
         band.start()
         band.warm(["on", "off", "hoot"] + [65, 67, 69, 70, 72, 74, 76, 77, 79, 81, 82, 84, 86, 88, 89].map { "glass-\(max(72, $0))" })
         go(.hello, Self.rules)
@@ -94,6 +97,9 @@ final class Shift {
             try? await Task.sleep(for: .milliseconds(33))
         }
     }
+
+    /// Give the phone its own brightness back before it shows anybody anything else. Once we're in the background it won't take it.
+    func lookAway() { shine(false) }
 
     func leave() {
         band.stop()

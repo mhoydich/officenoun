@@ -28,7 +28,7 @@ struct Leaflet: View {
         guard let gallery else { return list + [.empty, .wayOut] }
         if largeType { list.append(.key) }
         list.append(.plan)
-        for (room, pics) in gallery.rooms.enumerated() {
+        for (room, pics) in gallery.open(from: museum.stop).enumerated() {
             list += stride(from: 0, to: pics.count, by: wallCols).map { .row(room: room, base: $0) }
         }
         return list + [.wayOut]
@@ -79,7 +79,7 @@ struct Leaflet: View {
                 Rectangle().fill(Look.ink.opacity(0.25)).frame(height: 1)
             }
         case .plan:
-            if let gallery { floorPlan(gallery.rooms.count, youRoom: youRoom, owlRoom: owlRoom, proxy: proxy) }
+            if let gallery { floorPlan(gallery.open(from: museum.stop).count, youRoom: youRoom, owlRoom: owlRoom, proxy: proxy) }
         case .empty:
             Text("the rooms are still opening.").font(Look.medium(17, .body)).foregroundStyle(Look.pencil).padding(.vertical, 48)
         case .row(let room, let base):
@@ -158,7 +158,7 @@ struct Leaflet: View {
             HStack(alignment: .center, spacing: 8) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("office noun").font(Look.bold(26, .title2)).foregroundStyle(Look.ink)
-                    Text(gallery.map { "\($0.rooms.count) rooms · \($0.count) pictures" } ?? "open all night")
+                    Text(gallery.map { $0.open(from: museum.stop) }.map { "\($0.count) rooms · \($0.joined().count) pictures" } ?? "open all night")
                         .font(Look.medium(14, .footnote)).foregroundStyle(Look.pencil)
                 }
                 Spacer(minLength: 4)

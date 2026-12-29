@@ -118,7 +118,14 @@ final class Museum {
         if gallery == nil, let kept = await store.kept() { hang(kept) }
         begin()
         let old = gallery.map { $0.read.timeIntervalSince(clock()) < -600 } ?? true
-        if gallery == nil { await refresh() }
+        if gallery == nil {
+            let slow = Task { [weak self] in
+                try? await Task.sleep(for: .seconds(5))
+                if !Task.isCancelled, let self, gallery == nil { dark = true }
+            }
+            await refresh()
+            slow.cancel()
+        }
         await wake()
         if old, gallery != nil { await refresh() }
         while dark, !Task.isCancelled {

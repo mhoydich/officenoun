@@ -134,6 +134,9 @@ struct Gallery: Codable, Equatable, Sendable {
         return rooms[room][place]
     }
 
+    /// The rooms you can walk to from here. A new one is on the list for a day before the owl first goes in.
+    func open(from stop: Int) -> ArraySlice<[Picture]> { rooms.prefix(round.rooms(trip: Round.split(stop).trip)) }
+
     /// Which room a place is in, counted the way a person would.
     func room(at stop: Int) -> (number: Int, of: Int) {
         let trip = Round.split(stop).trip

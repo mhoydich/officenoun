@@ -85,7 +85,7 @@ final class House {
 
     /// Turning it up is asking for it, whatever the ring switch says.
     private func louder() {
-        guard inside, wantsSound, !elsewhere, !asked else { return }
+        guard inside, wantsSound, !elsewhere, !asked, !Sounds.quietPlease else { return }
         asked = true
         settleSound()
     }
@@ -130,6 +130,9 @@ struct Front: View {
     @State private var shopping = false
     @State private var sideways = false
     @State private var upright = false
+    @State private var floating = false
+    /// Not while you're holding a bit of paper, and not away from a picture that's floating over another app.
+    private var watching: Bool { upright || floating || (sideways && holding == nil) }
 
     enum Paper: String, Identifiable { case map, you, cards, hours; var id: Self { self } }
 
@@ -140,18 +143,18 @@ struct Front: View {
                 game.play(folder: house.folder, roster: house.library.roster) { self.game = nil }.transition(.opacity)
             } else if shopping {
                 Shop(folder: house.folder, breeze: house.senses.breeze, sounding: house.wantsSound) { shopping = false }.transition(.opacity)
-            } else if sideways || upright {
-                Television(museum: house.museum, senses: house.senses, sounding: house.wantsSound, onSound: house.flipSound, onClose: roomAgain).transition(.opacity)
+            } else if watching {
+                Television(museum: house.museum, senses: house.senses, sounding: house.wantsSound, onSound: house.flipSound, onClose: roomAgain, floating: $floating).transition(.opacity)
             } else {
                 Room(museum: house.museum, senses: house.senses, day: house.day, onSound: house.flipSound, onTelevision: television, onHours: { holding = .hours }, onMap: { holding = .map }, onYou: { holding = .you })
                     .transition(.opacity)
             }
         }
-        .animation(.easeInOut(duration: 0.35), value: sideways || upright)
+        .animation(.easeInOut(duration: 0.35), value: watching)
         .animation(.easeInOut(duration: 0.5), value: game)
         .animation(.easeInOut(duration: 0.5), value: shopping)
-        .onChange(of: busy) { Doorman.upright = busy }
-        .onChange(of: busy || sideways || upright) { _, out in house.away(out) }
+        .onChange(of: busy || holding != nil) { _, stay in Doorman.upright = stay }
+        .onChange(of: busy || watching) { _, out in house.away(out) }
         .onGeometryChange(for: Bool.self) { $0.size.width > $0.size.height } action: { now in
             if !now, sideways { upright = false }
             sideways = now
@@ -178,6 +181,7 @@ struct Front: View {
         .task(id: phase == .background) { if phase != .background { await house.watchTheCalendar() } }
         .task(id: phase == .background) { if phase != .background { await house.mindTheLights() } }
         .onReceive(NotificationCenter.default.publisher(for: AVAudioSession.interruptionNotification)) { _ in house.settleSound() }
+        .onReceive(NotificationCenter.default.publisher(for: AVAudioSession.silenceSecondaryAudioHintNotification)) { _ in house.settleSound() }
     }
 
     /// Doing something that wants the phone the right way up.
@@ -228,11 +232,13 @@ struct Front: View {
     private var scene: UIWindowScene? { UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first { $0.activationState != .background } }
 
     private func television() {
+        Doorman.upright = false
         upright = true // and it stays on if the phone won't turn
         scene?.requestGeometryUpdate(.iOS(interfaceOrientations: .landscapeRight)) { _ in }
     }
     private func roomAgain() {
         upright = false
+        floating = false
         if sideways { scene?.requestGeometryUpdate(.iOS(interfaceOrientations: .portrait)) { _ in } }
     }
 }

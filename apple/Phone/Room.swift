@@ -40,7 +40,7 @@ struct Room: View {
             let whole = CGSize(width: space.size.width, height: space.size.height + space.safeAreaInsets.top + space.safeAreaInsets.bottom)
             let plan = Plan(size: whole, top: space.safeAreaInsets.top, bottom: space.safeAreaInsets.bottom, type: min(2.2, type))
             ZStack(alignment: .topLeading) {
-                Corridor(you: museum.you - drag / plan.size.width, owl: museum.owl, camera: camera, led: hand.way == .walk, day: day, museum: museum, senses: senses, plan: plan)
+                Corridor(you: museum.you - drag / max(1, plan.size.width), owl: museum.owl, camera: camera, led: hand.way == .walk, day: day, museum: museum, senses: senses, plan: plan)
                 Group {
                     speech(plan)
                     back(plan)
@@ -166,6 +166,11 @@ struct Room: View {
     }
 
     private func tap(_ spot: CGPoint, _ plan: Plan) {
+        // No signal. Your pass, the postcards and the help are on the phone already.
+        if museum.dark, museum.asleep {
+            if plan.owl.contains(spot) { onMap() } else if plan.visitor.contains(spot) { onYou() }
+            return
+        }
         guard !museum.asleep else { return }
         if close, let shape = shape() {
             if lift > 0.5 { return read(false, was: true) }
@@ -348,6 +353,9 @@ struct Room: View {
                         .accessibilitySortPriority(3)
                 }
                 if museum.owlHere { place(plan.owl, "The owl", "Gives you his map", onMap) }
+                place(plan.visitor, "You", "Shows your visitor’s pass", onYou)
+            } else if museum.dark, museum.asleep {
+                place(plan.owl, "The owl", "Gives you his map", onMap)
                 place(plan.visitor, "You", "Shows your visitor’s pass", onYou)
             }
         }

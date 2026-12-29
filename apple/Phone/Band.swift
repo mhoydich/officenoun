@@ -10,6 +10,7 @@ final class Band {
     private var speaker: AVAudioSourceNode?
     private var samples: [String: Mixer.Sample] = [:]
     private(set) var playing = false
+    private var ears: [any NSObjectProtocol] = []
     /// For tests and films. Set this and nothing comes out of the speaker. Whoever set it gets the band, and pulls the sound out by hand.
     static var byHand: ((Band) -> Void)?
     /// The glass we have, low to high. Anything between two of them is bent to fit.
@@ -34,6 +35,7 @@ final class Band {
             engine.connect(node, to: engine.mainMixerNode, format: format)
             speaker = node
         }
+        listen()
         engine.prepare()
         try? engine.start()
     }
@@ -41,14 +43,31 @@ final class Band {
     func stop() {
         guard playing else { return }
         playing = false
+        ears.forEach(NotificationCenter.default.removeObserver)
+        ears = []
         mixer.clear()
         engine.stop()
     }
 
-    /// The phone stops the music for a call. Come back and it's playing again.
+    /// The phone stops the music for a call, and so does a speaker that's just been switched on. Nobody starts it again but us.
     func carryOn() {
         guard playing, Self.byHand == nil, !engine.isRunning else { return }
+        mixer.clear() // or everything struck while nobody could hear it comes out at once
+        #if os(iOS)
+        try? AVAudioSession.sharedInstance().setActive(true)
+        #endif
         try? engine.start()
+    }
+
+    /// The engine says so from a thread of its own.
+    private func listen() {
+        ears = [NotificationCenter.default.addObserver(forName: .AVAudioEngineConfigurationChange, object: nil, queue: nil) { [weak self] _ in Task { @MainActor in self?.carryOn() } }]
+        #if os(iOS)
+        ears.append(NotificationCenter.default.addObserver(forName: AVAudioSession.interruptionNotification, object: nil, queue: nil) { [weak self] note in
+            guard note.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt == AVAudioSession.InterruptionType.ended.rawValue else { return }
+            Task { @MainActor in self?.carryOn() }
+        })
+        #endif
     }
 
     /// One note on the glass. 72 is the C above the middle one, and half a step is one.
