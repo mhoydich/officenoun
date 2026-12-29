@@ -1,0 +1,255 @@
+{
+  "checked": "2026-12-28",
+  "host": {
+    "head": "earth",
+    "body": "blue sky",
+    "glasses": "square-yellow-orange-multi"
+  },
+  "stampNoun": {
+    "head": "plane",
+    "body": "orange",
+    "glasses": "square-blue-med-saturated"
+  },
+  "tracks": [
+    {
+      "id": "cs",
+      "name": "Computer Science",
+      "tagline": "Ship small, tested systems across web, auth, onchain data and AI tools.",
+      "noun": { "head": "laptop", "body": "computerblue", "glasses": "square-black-rgb" },
+      "days1": "Days 1–4 · Read-only onchain + tests: Build a tiny plain HTML/JS tool that queries a public API (like TzKT for Tezos) with zero frameworks, strict input validation and Node unit tests. [[tzkt]]",
+      "days2": "Days 5–9 · Auth fast + AI guardrails: Implement signature sign-in with a server-issued nonce (or WebAuthn passkeys) and wire one read-only MCP tool so an agent inspects data without ever touching private keys. [[eip4361]] [[webauthn]] [[mcp]]",
+      "days3": "Days 10–14 · T3 workflow + real PR: Use isolated git worktrees per task, turn a repeated check into a short SKILL.md playbook, verify at 320px and 1280px, and ship a clean PR with screenshots to a public repo."
+    },
+    {
+      "id": "pm",
+      "name": "Product Management",
+      "tagline": "Write executable specs, playtest on real phones and orchestrate AI delivery.",
+      "noun": { "head": "backpack", "body": "gold", "glasses": "square-teal" },
+      "days1": "Days 1–4 · Executable 1-page specs: Replace vague user stories with exact inputs, edge cases, failure states, no-JS fallbacks and measurable acceptance checks that both engineers and coding agents can run.",
+      "days2": "Days 5–9 · Trust boundaries + phone audits: Map every step that moves money vs. read-only flows (wallet sign-in, Stripe, x402), audit every external claim and playtest live pages on a real phone on mobile data. [[x402]]",
+      "days3": "Days 10–14 · Orchestrate skills + ship: Break a feature into parallel research vs. focused build branches, review diffs and before/after screenshots, and document the team’s quality bar as a reusable skill."
+    },
+    {
+      "id": "hobbies",
+      "name": "Free time, hobbies & care",
+      "tagline": "Bring your AI, your outside interests and thirty minutes of genuine attention.",
+      "noun": { "head": "heart", "body": "darkpink", "glasses": "hip-rose" },
+      "days1": "Days 1–4 · Start from what you love: Pick something you already care about (music, maps, stamps, cooking, sports, local history, languages or photography) and sketch one small interactive page or dataset around it.",
+      "days2": "Days 5–9 · Pair with your AI carefully: Use your AI assistant to scaffold plain HTML/CSS/JS while you own the taste, verify every fact yourself and check how it feels on a phone screen.",
+      "days3": "Days 10–14 · Leave one clean gift: Fix a broken icon, translate a welcome note into your home language, test a page for accessibility or open a small starter PR on an open-source project you enjoy."
+    }
+  ],
+  "regions": [
+    {
+      "id": "india",
+      "name": "India & South Asia",
+      "tz": "IST (UTC+5:30)",
+      "overlap": "Best live window with US West Coast is 8:00–10:30 PM IST (or 7:30–9:30 AM IST); full morning overlap with Europe and APAC.",
+      "edge": "Thousands of strong students send identical PDF résumés. Stand out immediately with a 20-minute merged PR, a clear 4-line summary and real Android/4G mobile screenshots.",
+      "special": "Bring context Bay Area teams miss: multilingual copy, fast low-bandwidth layouts and crisp async handoffs that land ready to merge while maintainers wake up.",
+      "compliance": "Open-source PRs cost $0. For paid bounties or onchain work, check local Indian tax and Virtual Digital Asset (VDA) reporting rules before receiving crypto."
+    },
+    {
+      "id": "latam",
+      "name": "South America / LATAM",
+      "tz": "BRT / ART / COT (UTC-5 to -3)",
+      "overlap": "Huge natural advantage: 4 to 7 hours of direct daytime overlap with US East and West Coast teams plus morning overlap with Europe.",
+      "edge": "Pair real-time responsiveness during US afternoons with strong public shipping habits: short Spanish/Portuguese/English demos, live preview links and clean git history.",
+      "special": "Bring deep real-world intuition for cross-border payments, instant rails and mobile-first UX that US-only teams rarely understand firsthand.",
+      "compliance": "Open-source participation is free anywhere. For international stipends or onchain grants, verify local invoicing and tax rules in your country."
+    },
+    {
+      "id": "apac",
+      "name": "APAC & East Asia",
+      "tz": "SGT / JST / KST / AEST (UTC+8 to +11)",
+      "overlap": "Morning hours align with US West Coast late afternoon; afternoons overlap cleanly with India and Europe.",
+      "edge": "Run a relay baton workflow: pick up an open issue at your morning desk, ship a tested branch with screenshots before dinner, and hand a clean PR to US/EU reviewers.",
+      "special": "Bring high craft in typography, mobile polish, design systems, local art scenes and bilingual documentation.",
+      "compliance": "Open-source work requires no upfront fees. Check local regulations and tax treatment before accepting token prizes or onchain payments."
+    },
+    {
+      "id": "emea",
+      "name": "Europe & Africa",
+      "tz": "GMT / CET / WAT / EAT (UTC+0 to +3)",
+      "overlap": "Morning overlap with India and APAC; afternoon overlap with North and South America.",
+      "edge": "Position yourself as the bridge builder: triage issues early, verify edge cases across locales and devices, and leave crisp written specs.",
+      "special": "Bring sharp privacy habits, accessibility care, multilingual localization and pragmatic lightweight web engineering.",
+      "compliance": "Check local freelance invoicing, VAT or digital-asset tax rules if taking paid bounties or grants."
+    },
+    {
+      "id": "na",
+      "name": "North America",
+      "tz": "PST / EST (UTC-8 to -5)",
+      "overlap": "Direct daytime overlap with LATAM and morning overlap with Europe.",
+      "edge": "Skip generic cover letters and cold DMs. Ship a live URL, a tested PR or a documented playtest before asking for a call.",
+      "special": "Learn to work asynchronously with global teammates: write clear specs, keep starter issues self-contained and never require 2 AM meetings.",
+      "compliance": "Keep records of any prizes, grants or freelance income for standard tax reporting."
+    }
+  ],
+  "stacks": [
+    {
+      "id": "static",
+      "name": "Static guide, portfolio or art site",
+      "auth": "None needed (zero sign-in removes 90% of friction)",
+      "hosting": "GitHub Pages or Cloudflare Pages (free, instant PR previews) [[gh-pages]] [[cf-pages]]",
+      "data": "Plain JSON and Markdown in git (100% auditable, zero database ops)",
+      "chain": "Optional read-only calls to public APIs like TzKT [[tzkt]]",
+      "payments": "None, or link out cleanly to marketplaces without hidden referrals",
+      "why": "Fastest way to ship something durable that survives for years with zero server bills."
+    },
+    {
+      "id": "crypto",
+      "name": "Crypto-native app or collector tool",
+      "auth": "Wallet sign-in (ERC-4361 SIWE or Tezos Beacon) with server-issued nonce and signature check [[eip4361]]",
+      "hosting": "Cloudflare Pages + Workers for edge nonce and signature verification [[cf-pages]]",
+      "data": "Indexer APIs (TzKT, Helius, Alchemy) plus minimal Postgres for app state [[tzkt]]",
+      "chain": "Read-only queries on page load; explicit user wallet prompts for any write",
+      "payments": "Native chain transfers or x402 for micro-actions; never touch user seed phrases [[x402]]",
+      "why": "Zero password database to leak, while keeping signing keys strictly inside the user’s wallet."
+    },
+    {
+      "id": "webapp",
+      "name": "Consumer or B2B web app",
+      "auth": "Passkeys (WebAuthn) and OAuth via a managed auth layer like Supabase Auth [[webauthn]] [[supabase-auth]]",
+      "hosting": "Cloudflare Pages/Workers or standard managed container host [[cf-pages]]",
+      "data": "Managed Postgres with branchable dev databases and row-level access rules [[supabase-auth]]",
+      "chain": "Add blockchain only where public verification or 24/7 settlement actually helps",
+      "payments": "Standard card billing for subscriptions; optional stablecoin rails for global payouts",
+      "why": "Do not hand-roll password resets or session rotation; spend your week on the product itself."
+    },
+    {
+      "id": "agent",
+      "name": "AI agent tool or paid data API",
+      "auth": "Stateless HTTP 402 (x402) per request, or scoped read-only API tokens [[x402]]",
+      "hosting": "Edge worker or lightweight Node service with strict request validation [[cf-pages]]",
+      "data": "Structured JSON endpoints plus an MCP server exposing clean, typed tools [[mcp]]",
+      "chain": "Read-only chain tools for the agent; hard spending caps and facilitator verification for x402 [[x402]]",
+      "payments": "x402 pay-per-request stablecoin settlement with 0 built-in protocol fees [[x402]]",
+      "why": "Software clients pay per call without creating accounts, while deterministic code enforces every limit."
+    }
+  ],
+  "t3Rules": [
+    {
+      "title": "One worktree per task",
+      "say": "Branch every job cleanly from origin/main in its own worktree so parallel agents and humans never overwrite each other’s files."
+    },
+    {
+      "title": "Fan out reads, serialize writes",
+      "say": "Run research, source checks and code reviews in parallel; keep final integration, tests and merges tight on one clear branch."
+    },
+    {
+      "title": "Turn tribal knowledge into SKILL.md",
+      "say": "Whenever you explain a workflow twice, write a short skill file: trigger, exact commands, hard invariants and what done looks like."
+    },
+    {
+      "title": "Verify with code, not vibes",
+      "say": "Pair every AI agent with deterministic unit tests, build checks, link checks and real 320px/1280px screenshots before opening a PR."
+    },
+    {
+      "title": "Keep keys and merges gated",
+      "say": "Agents draft code, tests and PRs; CI checks pass first and a human owns production secrets, signing keys and final release calls."
+    }
+  ],
+  "hobbies": [
+    {
+      "id": "art",
+      "label": "Art, design or photography",
+      "idea": "Design a 1200x630 share card, audit typography on a 390px phone or build a small visual room with whole Office Nouns."
+    },
+    {
+      "id": "languages",
+      "label": "Languages & local culture",
+      "idea": "Translate a welcome guide into your home language, check right-to-left or script rendering or add regional examples nobody in San Francisco knows."
+    },
+    {
+      "id": "music",
+      "label": "Music, audio or games",
+      "idea": "Compose a small Web Audio loop, test a game’s keyboard and touch controls or write a crisp 1-page playtest report."
+    },
+    {
+      "id": "data",
+      "label": "Research, maps or history",
+      "idea": "Verify primary sources, fact-check a fee table, add an open JSON dataset or map a neighborhood story."
+    },
+    {
+      "id": "ai",
+      "label": "AI agents, MCP or bots",
+      "idea": "Wrap a clean public JSON feed into an MCP tool, write a deterministic verification script or document a reusable SKILL.md."
+    },
+    {
+      "id": "care",
+      "label": "Care, QA & small fixes",
+      "idea": "Fix a missing meta description, catch a clipped button on a small Android phone or write clearer alt text for screen readers."
+    }
+  ],
+  "scalePlaybook": [
+    {
+      "side": "For global applicants",
+      "points": [
+        "Skip cold messages that only say 'please see my resume.' Lead with one link to something you shipped or fixed.",
+        "Pick a 20-minute public starter issue, test it on your phone, include before/after screenshots and explain what changed in three plain bullets.",
+        "Write async-first: state your time zone, what you tested and one clear question so reviewers can respond in a single pass.",
+        "Bring your own taste and background: local context, non-US devices and outside hobbies make your contribution unmistakable."
+      ]
+    },
+    {
+      "side": "For teams scaling global intake",
+      "points": [
+        "Publish 15-to-45-minute starter issues with exact files, commands and acceptance tests so anyone worldwide can prove skill without an intro.",
+        "Judge merged diffs, clear specs and playtest notes rather than university brand names or time-zone proximity.",
+        "Run automated CI checks on every PR so maintainers review substance instead of formatting.",
+        "Credit contributors publicly by name and link to their merged work so every small PR helps their career even if no full-time seat is open."
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "id": "eip4361",
+      "name": "ERC-4361: Sign-In with Ethereum specification",
+      "url": "https://eips.ethereum.org/EIPS/eip-4361",
+      "note": "Standard format for off-chain wallet authentication using domain-bound messages, nonces and expirations."
+    },
+    {
+      "id": "webauthn",
+      "name": "W3C Web Authentication (WebAuthn) Level 2",
+      "url": "https://www.w3.org/TR/webauthn-2/",
+      "note": "Open web standard behind passkeys and phishing-resistant public-key sign-in."
+    },
+    {
+      "id": "mcp",
+      "name": "Model Context Protocol (MCP) introduction",
+      "url": "https://modelcontextprotocol.io/docs/2026-07-28/getting-started/intro",
+      "note": "Open protocol connecting AI agents to external tools, data sources and workflows."
+    },
+    {
+      "id": "x402",
+      "name": "x402 open payment standard documentation",
+      "url": "https://docs.x402.org/introduction",
+      "note": "Apache-2.0 HTTP 402 Payment Required standard with zero built-in protocol fees for stateless machine payments."
+    },
+    {
+      "id": "tzkt",
+      "name": "TzKT API documentation (Tezos)",
+      "url": "https://api.tzkt.io/",
+      "note": "Public read-only REST API for inspecting Tezos accounts, tokens and transactions."
+    },
+    {
+      "id": "cf-pages",
+      "name": "Cloudflare Pages documentation",
+      "url": "https://developers.cloudflare.com/pages/",
+      "note": "Static hosting and edge functions with automatic pull-request preview deployments."
+    },
+    {
+      "id": "gh-pages",
+      "name": "GitHub Pages documentation",
+      "url": "https://docs.github.com/en/pages",
+      "note": "Static site hosting directly from a GitHub repository and Actions workflow."
+    },
+    {
+      "id": "supabase-auth",
+      "name": "Supabase Auth documentation",
+      "url": "https://supabase.com/docs/guides/auth",
+      "note": "Managed OAuth, passkey and row-level Postgres authentication patterns."
+    }
+  ]
+}
