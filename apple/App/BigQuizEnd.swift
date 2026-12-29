@@ -21,6 +21,7 @@ struct BigQuizEnd: View {
         let square: CGFloat, x: CGFloat, room: CGFloat
         var id: UUID { who.id }
     }
+    private struct Spots { let owl: CGFloat, square: CGFloat, big: [Spot], small: [Spot] }
 
     init(evening: Evening, order: [PlayerIdentity]) {
         (self.evening, self.order) = (evening, order)
@@ -33,15 +34,12 @@ struct BigQuizEnd: View {
 
     var body: some View {
         let sorted = there.enumerated().sorted { a, b in points(a.element) == points(b.element) ? a.offset < b.offset : points(a.element) > points(b.element) }.map(\.element)
-        let most = sorted.first.map(points) ?? 0, best = most > 0 ? sorted.filter { points($0) == most } : [], rest = sorted.filter { one in !best.contains(one) }
+        let most = sorted.first.map(points) ?? 0, best = most > 0 ? sorted.filter { points($0) == most } : [], all = spots(best, sorted.filter { one in !best.contains(one) })
         ZStack {
             // If nobody knew any of them, somebody has to have.
-            BigWinner(name: best.isEmpty ? "the owl" : names(best, of: sorted.count), line: best.isEmpty ? "it was all on the clipboard." : best.count > 1 ? "there’s only one torch." : Remark.podium(1, of: sorted.count),
-                      tint: best.first?.colorHex ?? 0xf39d44) { people(best, rest) }
-            // Their name goes right across, so it's under that, and it's dark because all the lights are on.
-            BigNumber(evening: evening).colorMultiply(Look.ink).opacity(named ? 0.9 : 0).animation(.easeOut(duration: 0.4), value: named).offset(y: 226)
-            BigButton(name: "quiz.again", says: "Again", first: true) { evening.send(.quizStart) } inside: { BigPlate(text: "again", size: 48) }
-                .frame(width: 300, alignment: .trailing).offset(x: 960 - Big.side - 150, y: 1000 - 540)
+            BigWinner(evening: evening, name: best.isEmpty ? "the owl" : names(best, of: sorted.count), line: best.isEmpty ? "it was all on the clipboard." : best.count > 1 ? "there’s only one torch." : Remark.podium(1, of: sorted.count),
+                      tint: best.first.map(evening.light) ?? 0xf39d44, at: Big.size.width / 2 + (best.isEmpty ? all.owl : all.big.map(\.x).reduce(0, +) / CGFloat(best.count))) { people(best, all) }
+            BigNext(name: "quiz.again", words: "again") { evening.send(.quizStart) }
         }
         .task { soft = await BigQuizSoft.made() }
         .onChange(of: order) { _, now in
@@ -76,14 +74,14 @@ struct BigQuizEnd: View {
     }
 
     /// The owl, whoever won, and then the others going along, each a square smaller than whoever they're behind.
-    private func spots(_ best: [PlayerIdentity], _ rest: [PlayerIdentity]) -> (owl: CGFloat, square: CGFloat, big: [Spot], small: [Spot]) {
+    private func spots(_ best: [PlayerIdentity], _ rest: [PlayerIdentity]) -> Spots {
         let him: CGFloat = best.isEmpty ? 18 : 8, gap: CGFloat = rest.isEmpty ? 0 : 20, whole = Big.size.width - Big.side * 2 - gap, most: CGFloat = [18, 15, 12, 10][min(3, max(0, best.count - 1))]
         let square = min(most, ((whole - him * 24 - CGFloat(rest.count) * 138) / CGFloat(max(1, best.count)) / 23.5).rounded(.down)), wide = square * 23.5
         let left = him * 24 + CGFloat(best.count) * wide, room = whole - left
         var above: [Int] = []
         for one in rest where above.last != points(one) { above.append(points(one)) }
         // Everybody has twenty-three squares across, and whoever's got a longer name needs a bit more, within reason.
-        let names = rest.map { min(244, BigQuizNames.wide(BigQuizNames.short(called($0), 0)) + 24) }, tops = stride(from: CGFloat(13), through: 6, by: -1)
+        let names = rest.map { min(244, Big.wide(BigNames.fit(called($0), 0), BigNames.size) + 24) }, tops = stride(from: CGFloat(13), through: 6, by: -1)
         func sized(_ top: CGFloat) -> [CGFloat] { rest.map { max(6, top - CGFloat(above.firstIndex(of: points($0)) ?? 0)) } }
         func more(_ sizes: [CGFloat]) -> [CGFloat] { zip(names, sizes).map { max(0, $0 - $1 * 23) } }
         let sizes = sized(tops.first { top in sized(top).reduce(0, +) * 23 + more(sized(top)).reduce(0, +) <= room } ?? tops.first { sized($0).reduce(0, +) * 23 <= room } ?? 6), needs = more(sizes)
@@ -104,16 +102,16 @@ struct BigQuizEnd: View {
         for one in best { big.append(Spot(who: one, square: square, x: x + square * 13, room: wide)); x += wide }
         x += gap
         for (i, one) in rest.enumerated() { small.append(Spot(who: one, square: sizes[i], x: (x + shares[i] / 2).rounded(), room: shares[i] - 24)); x += shares[i] }
-        return (owl, him, big, small)
+        return Spots(owl: owl, square: him, big: big, small: small)
     }
 
-    @ViewBuilder private func people(_ best: [PlayerIdentity], _ rest: [PlayerIdentity]) -> some View {
-        let all = spots(best, rest), floor: CGFloat = 936 - 540
+    @ViewBuilder private func people(_ best: [PlayerIdentity], _ all: Spots) -> some View {
+        let floor: CGFloat = 936 - 540
         ZStack {
             if all.big.count > 1 { shared(all.big) }
             BigQuizOwl(square: all.square, hops: hops, still: evening.still).equatable().offset(x: all.owl, y: floor - all.square * 16)
             // If it only says how many of them there are, then it says who they are as well.
-            ForEach(all.big) { one in guest(one, .init(eyes: .up, turned: false, phone: 1), hops, 0.45, named: best.count > 1 && (rest.isEmpty || best.count > 3)) }
+            ForEach(all.big) { one in guest(one, .init(eyes: .up, turned: false, phone: 1), hops, 0.45, named: best.count > 1 && (all.small.isEmpty || best.count > 3)) }
             ForEach(all.small) { one in guest(one, .init(eyes: .ahead, turned: true, phone: 1), 0, 0.3, named: true) }
         }
         .frame(width: Big.size.width, height: Big.size.height)
@@ -125,7 +123,7 @@ struct BigQuizEnd: View {
         func across(_ mix: UInt32, _ much: Double) -> LinearGradient {
             var stops: [Gradient.Stop] = []
             for (i, one) in big.enumerated() {
-                let color = Color(rgb: Horse.mix(one.who.colorHex, mix, much))
+                let color = Color(rgb: Horse.mix(evening.light(one.who), mix, much))
                 func at(_ x: CGFloat) -> CGFloat { (x + far / 2) / far }
                 if i > 0 { stops.append(.init(color: color, location: at((big[i - 1].x + one.x) / 2 + 34 - one.square * 1.5))) }
                 if i + 1 < big.count { stops.append(.init(color: color, location: at((one.x + big[i + 1].x) / 2 - 34 - one.square * 1.5))) }
@@ -135,7 +133,7 @@ struct BigQuizEnd: View {
         return ZStack {
             across(0xffffff, 0.1).frame(width: far, height: high).offset(y: 936 - 540 - high / 2)
             if let halo = soft?.halo { Image(decorative: halo, scale: 1).resizable().renderingMode(.template).foregroundStyle(Color(rgb: 0xfffaf0)).frame(width: 2100, height: 1100).offset(y: 20).opacity(0.62) }
-            across(0x000000, 0.42).frame(width: far, height: foot).offset(y: 936 - 540 + foot / 2)
+            across(0x000000, BigWinner<EmptyView>.shade).frame(width: far, height: foot).offset(y: 936 - 540 + foot / 2)
         }
     }
 
@@ -145,10 +143,10 @@ struct BigQuizEnd: View {
             var how = manner
             if going != 0 { (how.eyes, how.turned) = (.ahead, going < 0) }
             return ZStack {
-                BigQuizGuest(day: one.who.nounDay, name: "", room: 10, tint: one.id == evening.me.id ? nil : one.who.colorHex, square: one.square, manner: how, hops: hops, halo: soft?.halo, hot: hot, still: evening.still).equatable()
+                BigQuizGuest(day: one.who.nounDay, tint: one.id == evening.me.id ? nil : one.who.colorHex, square: one.square, manner: how, hops: hops, halo: soft?.halo, hot: hot, still: evening.still).equatable()
                     .accessibilityLabel(called(one.who))
                 if named {
-                    Text(BigQuizNames.short(called(one.who), one.room)).font(Big.bold(BigQuizNames.size)).foregroundStyle(Look.ink).lineLimit(1).truncationMode(.tail).frame(width: one.room, height: 48)
+                    Text(BigNames.fit(called(one.who), one.room)).font(Big.bold(BigNames.size)).foregroundStyle(Look.ink).lineLimit(1).truncationMode(.tail).frame(width: one.room, height: 48)
                         .offset(y: one.square * CGFloat(BigQuizHead.over(one.who.nounDay) - 16) - 34)
                         .opacity(self.named ? 1 : 0).animation(.easeOut(duration: 0.4), value: self.named)
                         .accessibilityHidden(true)

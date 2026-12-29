@@ -80,7 +80,7 @@ final class BigRoomVoice: ObservableObject {
     /// If it takes two rows it's broken where he'd take a breath, or in the middle if he wouldn't.
     private static func broken(_ line: String) -> String {
         let room = BigRoomNear.paper.maxX - Big.side, words = line.split(separator: " ")
-        func wide(_ row: String) -> CGFloat { BigRoomPeople.measure(row, "Jost-Medium", 44) }
+        func wide(_ row: String) -> CGFloat { Big.wide(row, 44, bold: false) }
         guard words.count > 1, wide(line) > room else { return line }
         let breaks = (1..<words.count).map { i in
             let rows = [words.prefix(i), words.dropFirst(i)].map { $0.joined(separator: " ") }, long = rows.map(wide).max() ?? 0

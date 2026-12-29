@@ -22,20 +22,11 @@ struct RaceStable: View {
             ForEach(Array(derby.runners.prefix(6).enumerated()), id: \.element.id) { i, _ in people(chosen, i) }
             // From the right, so whoever's nearest the plate gets the first line.
             RaceNames(signs: derby.runners.prefix(6).enumerated().reversed().map { i, one in .init(id: one.id, x: stand(chosen, i).middle, y: Self.feet + 4, names: chosen[i].map { evening.name($0.id) }) }, size: 40, up: false,
-                      not: ready ? [CGRect(x: 1540, y: 934, width: 284, height: 84)] : [])
+                      not: ready ? [CGRect(x: 1540, y: Big.foot - 39, width: 284, height: 78)] : [])
                 .animation(.easeOut(duration: 0.25), value: chosen)
-            HStack {
-                Spacer()
-                if ready {
-                    BigButton(name: "race.go", says: "They’re off. Starts the race for everybody.", act: { evening.send(.derbyStartRace) }) { BigPlate(text: "they’re off") }
-                        .focused($going)
-                        .transition(.opacity)
-                }
+            ZStack {
+                if ready { BigNext(name: "race.go", words: "they’re off", says: "They’re off. Starts the race for everybody.", first: false, going: $going) { evening.send(.derbyStartRace) }.transition(.opacity) }
             }
-            .frame(width: Big.size.width - Big.side * 2, height: 84)
-            // It's in the corner, and down gets you there from anywhere.
-            .focusSection()
-            .position(x: Big.size.width / 2, y: Big.size.height - Big.edge + 2 - 42)
             .animation(.easeOut(duration: 0.25), value: ready)
             BigNumber(evening: evening)
         }
@@ -157,7 +148,9 @@ private struct RaceStall: View {
 
     /// What he's called, and what it says on his card. It's right over his lamp, and it goes whichever way there's room.
     private var card: some View {
-        let near = place < 3, words = Remark.card(horse), room: CGFloat = near ? 1440 - CGFloat(place) * RaceStable.wide : min(1440, CGFloat(place + 1) * RaceStable.wide)
+        // Over on the right it stops short of the number, or it reads like one long name.
+        let near = place < 3, words = Remark.card(horse), far = Big.size.width - Big.side * 2 - BigNumber.room
+        let room = near ? 1440 - CGFloat(place) * RaceStable.wide : min(far, CGFloat(place + 1) * RaceStable.wide)
         // One of them's got a lot to say, and he backs up for it.
         let long = words.count > 60 ? max(room, 1080) : room
         return VStack(alignment: near ? .leading : .trailing, spacing: -2) {
@@ -166,7 +159,7 @@ private struct RaceStall: View {
         }
         .foregroundStyle(Look.cream)
         .frame(width: long, alignment: near ? .topLeading : .topTrailing)
-        .offset(x: near ? room - long : place == 5 ? -RaceStable.wide : 0)
+        .offset(x: near ? room - long : min(0, far - CGFloat(place + 1) * RaceStable.wide))
         .opacity(aimed ? 1 : 0)
         // The last one's gone before this one comes.
         .animation(aimed ? .easeOut(duration: 0.16).delay(0.07) : .linear(duration: 0.07), value: aimed)

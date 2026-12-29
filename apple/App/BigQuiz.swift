@@ -32,6 +32,7 @@ struct BigQuiz: View {
         self.evening = evening
         // They might only have been to look at something else, and then it's the way they left it.
         if quiz.phase == .question || quiz.phase == .reveal { _night = State(initialValue: BigQuizNight(people, quiz.scores)) }
+        _over = State(initialValue: quiz.phase == .podium)
     }
 
     private var quiz: QuizSnapshot { evening.world.quiz }
@@ -40,13 +41,8 @@ struct BigQuiz: View {
     private var people: [UUID] { evening.playing(remote).map(\.id) }
 
     var body: some View {
-        ZStack {
-            if over {
-                BigQuizEnd(evening: evening, order: evening.playing(remote)).opacity(out ? 0 : 1).transition(.asymmetric(insertion: .opacity.animation(.easeOut(duration: 0.45)), removal: .opacity.animation(.easeOut(duration: 0.2))))
-            } else {
-                // By then there's nothing on, so there's nothing to fade.
-                wall.transition(.asymmetric(insertion: .opacity.animation(.easeOut(duration: 0.3)), removal: .identity))
-            }
+        BigBlackout(scene: over, cut: !over && quiz.phase == .question) { over in
+            if over { BigQuizEnd(evening: evening, order: evening.playing(remote)).dark(out) } else { wall }
         }
         .frame(width: Big.size.width, height: Big.size.height)
         .task { soft = await BigQuizSoft.made() }
@@ -74,11 +70,6 @@ struct BigQuiz: View {
     private func go() async {
         switch quiz.phase {
         case .lobby:
-            if over {
-                withAnimation(.easeOut(duration: 0.14)) { out = true }
-                try? await Task.sleep(for: .seconds(0.2))
-                if Task.isCancelled { return }
-            }
             (shown, plates, step, level) = (nil, 0, 0, 1)
             (told, out, over) = (false, false, false)
             night.begin()
@@ -116,13 +107,7 @@ struct BigQuiz: View {
                 if next == 3 { night.settle(quiz.scores) }
                 step = next
             }
-        case .podium:
-            if shown != nil {
-                withAnimation(.easeOut(duration: 0.1)) { (level, plates, out) = (0, 0, true) }
-                try? await Task.sleep(for: .seconds(0.12))
-                if Task.isCancelled { return }
-            }
-            (shown, step, told, over, out) = (nil, 0, false, true, false)
+        case .podium: (shown, plates, step, told, over, out) = (nil, 0, 0, false, true, false)
         }
     }
 
@@ -163,13 +148,13 @@ struct BigQuiz: View {
             }
         } else { waiting.opacity(out ? 0 : 1) }
         best(places)
-        BigQuizRow(places: places, evening: evening, hops: night.hops, climbing: night.climbing, leaving: night.leaving, halo: soft?.halo) { place in
+        BigQuizRow(places: places, right: shown == nil ? 1390 - 960 : Big.size.width / 2 - Big.side, evening: evening, hops: night.hops, climbing: night.climbing, leaving: night.leaving, halo: soft?.halo) { place in
             var how = manner(place, places)
             if out { how.light *= 0.2 }
             return how
         }
         // There's only one of him. The big one's gone before the small one's there.
-        BigQuizOwl(square: 15, light: out ? 0.2 : 1, still: evening.still).equatable().offset(x: 275 - 960, y: 936 - 240 - 540).opacity(shown == nil ? 1 : 0).animation(.easeOut(duration: 0.1), value: shown == nil)
+        BigQuizOwl(square: 15, light: out ? 0.2 : 1, still: evening.still).equatable().offset(x: 275 - 960, y: 936 - 240 - 540).opacity(shown == nil ? 1 : 0)
         BigBellsWalk(to: places.owl, square: 8, still: evening.still) { _ in BigQuizOwl(square: 8, light: out ? 0.2 : 1, hops: night.hops[Self.owl] ?? 0, still: evening.still).equatable() }.id(shown == nil)
             .offset(y: 936 - 128 - 540).opacity(shown == nil ? 0 : 1).animation(.easeOut(duration: 0.1), value: shown == nil)
         let number = !out && (quiz.phase == .lobby || told && step >= 2)
@@ -214,7 +199,7 @@ struct BigQuiz: View {
         }
     }
 
-    private static let waiting = CGRect(x: 560, y: 190, width: 1264, height: 270)
+    private static let waiting = CGRect(x: 560, y: 236, width: 1264, height: 270)
     @ViewBuilder private var waiting: some View {
         BigQuizText(words: BigQuizWords.set("i’ve got eight questions. they’re not all about owls.", Self.waiting.width, Self.waiting.height, most: 120)).foregroundStyle(Look.cream).placed(Self.waiting).transition(.opacity.animation(.easeOut(duration: 0.16)))
     }
@@ -278,8 +263,7 @@ struct BigQuiz: View {
 
     @ViewBuilder private func buttons(_ board: BigQuizBoard) -> some View {
         if quiz.phase == .lobby {
-            BigButton(name: "quiz.start", says: "Ask us something", first: true) { evening.send(.quizStart) } inside: { BigPlate(text: "ask us something", size: 48) }
-                .offset(x: Self.waiting.midX - 960, y: 560 - 540)
+            BigNext(name: "quiz.start", words: "ask us something") { evening.send(.quizStart) }
         } else {
             let options = (quiz.question ?? shown)?.options ?? []
             ForEach(options.indices, id: \.self) { i in

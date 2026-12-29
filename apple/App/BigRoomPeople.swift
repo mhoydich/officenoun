@@ -1,4 +1,3 @@
-import CoreText
 import SwiftUI
 
 private typealias Dots = BigRoomDots
@@ -26,10 +25,10 @@ struct BigRoomPeople: View {
                     .zIndex(guest.leaving ? -1 : 0)
                     .transition(still ? .opacity.animation(.easeInOut(duration: 0.4)) : .identity)
             }
-            ForEach(names, id: \.id) { name in
-                Text(name.text).font(Big.bold(40)).foregroundStyle(Look.cream.opacity(lit ? 1 : 0.4)).lineLimit(1).truncationMode(.tail)
-                    .frame(width: name.wide, height: 48)
-                    .position(x: name.x, y: name.y)
+            ForEach(names, id: \.id) { _, sign in
+                Text(sign.text).font(Big.bold(BigNames.size)).foregroundStyle(Look.cream.opacity(lit ? 1 : 0.4)).lineLimit(1).truncationMode(.tail)
+                    .frame(width: sign.room, height: BigNames.high)
+                    .position(x: sign.x, y: BigNames.down(sign))
                     // It goes out with their phone, because everybody else's is about to be where it was.
                     .transition(.asymmetric(insertion: fade, removal: still ? fade : .identity))
                     .accessibilityHidden(true)
@@ -43,50 +42,11 @@ struct BigRoomPeople: View {
         }
     }
 
-    private struct Name { let id: UUID, text: String, y: CGFloat; var x: CGFloat, wide: CGFloat }
-
-    /// Everybody's name is under them, in one row if they'll go and in two if they won't. Whoever's got a long one gets what the others can spare.
-    private var names: [Name] {
-        let square = BigRoomFloor.square, left: CGFloat = 856, right = Big.size.width - Big.side, air: CGFloat = 24
-        let here = floor.guests.filter { $0.named && !$0.leaving }.sorted { $0.x < $1.x }, gap = CGFloat(BigRoomFloor.gap(here.count, still: still)) * square
-        // They can stand a little to one side of whoever they belong to, but not so far that you'd wonder.
-        let tight = zip(here, here.dropFirst()).reduce(0) { $0 + max(0, (Self.width($1.0.name) + Self.width($1.1.name)) / 2 + air - gap) }
-        return [0, 1].flatMap { row -> [Name] in
-            var names = here.filter { (tight > 64 ? $0.row : 0) == row }.map { guest in
-                Name(id: guest.id, text: guest.name, y: row == 1 ? 1001 : 964, x: CGFloat(guest.x) * square, wide: Self.width(guest.name) + 4)
-            }
-            // The longest gives way first, until there's room for all of them.
-            let room = right - left - air * CGFloat(max(0, names.count - 1))
-            var most = names.map(\.wide).max() ?? 0
-            while most > 80, names.reduce(0, { $0 + min($1.wide, most) }) > room { most -= 4 }
-            for i in names.indices { names[i].wide = min(names[i].wide, most) }
-            // Everybody shuffles along a bit, and then nobody goes past the ends.
-            for _ in 0..<8 {
-                for i in names.indices.dropFirst() {
-                    let short = (names[i - 1].wide + names[i].wide) / 2 + air - (names[i].x - names[i - 1].x)
-                    if short > 0 { names[i - 1].x -= short / 2; names[i].x += short / 2 }
-                }
-            }
-            var edge = left
-            for i in names.indices { names[i].x = max(names[i].x, edge + names[i].wide / 2); edge = names[i].x + names[i].wide / 2 + air }
-            edge = right
-            for i in names.indices.reversed() { names[i].x = min(names[i].x, edge - names[i].wide / 2); edge = names[i].x - names[i].wide / 2 - air }
-            return names
-        }
-    }
-
-    private static var widths: [String: CGFloat] = [:]
-    private static func width(_ name: String) -> CGFloat {
-        if let known = widths[name] { return known }
-        if widths.count > 60 { widths = [:] }
-        widths[name] = measure(name, "Jost-Bold", 40)
-        return widths[name] ?? 0
-    }
-
-    /// How wide some words are going to be.
-    static func measure(_ words: String, _ font: String, _ size: CGFloat) -> CGFloat {
-        let line = NSAttributedString(string: words, attributes: [kCTFontAttributeName as NSAttributedString.Key: CTFontCreateWithName(font as CFString, size, nil)])
-        return CGFloat(CTLineGetTypographicBounds(CTLineCreateWithAttributedString(line), nil, nil, nil)).rounded(.up)
+    /// The furthest along is always in the first row, so nobody's changes when somebody comes in behind them.
+    private var names: [(id: UUID, sign: BigNames.Sign)] {
+        let square = BigRoomFloor.square, here = floor.guests.filter { $0.named && !$0.leaving }.sorted { $0.x > $1.x }
+        let signs = BigNames.set(here.map { ($0.id, $0.name, CGFloat($0.x) * square) }, from: 856, to: Big.size.width - Big.side, apart: CGFloat(BigRoomFloor.gap(here.count, still: still)) * square)
+        return here.compactMap { guest in signs[guest.id].map { (guest.id, $0) } }
     }
 }
 

@@ -10,18 +10,24 @@ struct BigRace: View {
     @State private var home = false
 
     private var derby: DerbySnapshot { evening.world.derby }
+    private enum Part { case stable, run, home }
+    private var part: Part {
+        switch derby.phase {
+        case .paddock: .stable
+        // If you've only just come in there isn't a photograph.
+        case .finished where home || reel.opened == nil: .home
+        default: .run
+        }
+    }
 
     var body: some View {
-        ZStack {
-            switch derby.phase {
-            case .paddock: RaceStable(evening: evening).transition(.asymmetric(insertion: .lights, removal: .identity))
-            // If you've only just come in there isn't a photograph.
-            case .finished where home || reel.opened == nil: RaceHome(evening: evening).transition(.opacity.animation(.easeOut(duration: 0.5)))
-            default: RaceRun(evening: evening, reel: reel, places: places).transition(.asymmetric(insertion: .identity, removal: .opacity.animation(.linear(duration: 0.1).delay(0.5))))
+        BigBlackout(scene: part, cut: part == .run) { part in
+            switch part {
+            case .stable: RaceStable(evening: evening)
+            case .run: RaceRun(evening: evening, reel: reel, places: places)
+            case .home: RaceHome(evening: evening)
             }
         }
-        .animation(.linear(duration: 0.6), value: derby.phase == .paddock)
-        .animation(.linear(duration: 0.6), value: home)
         .onChange(of: derby, initial: true) { hear() }
         .onChange(of: evening.people) { hear() }
         .task(id: derby.raceNumber) { await RaceGallop.ready(derby.runners.map(\.id)) }

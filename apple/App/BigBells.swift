@@ -52,8 +52,7 @@ struct BigBells: View {
             buttons(plan)
         }
         .frame(width: Big.size.width, height: Big.size.height)
-        .opacity(things == nil && !waited ? 0 : 1)
-        .animation(.easeOut(duration: 0.4), value: things == nil && !waited)
+        .overlay { Color.clear.dark(things == nil && !waited).animation(.easeOut(duration: 0.4), value: things == nil && !waited).allowsHitTesting(false) }
         .animation(.easeInOut(duration: 0.4), value: quiet)
         .task { if things == nil { things = await BigBellsThings.made(dots >= 1.5 ? 2 : 1) } }
         .task { try? await Task.sleep(for: .seconds(2)); waited = true }
@@ -147,7 +146,7 @@ struct BigBells: View {
             guard quick, plan.order.indices.contains(at + step) else { return 0 }
             return 0.75 * lights[plan.order[at + step]]
         }
-        return BigBellsBell(things: things, bell: i, wide: plan.wide, lit: lights[i], quick: quick, rung: night.rung[i], down: pushed == i, phone: own.map { ($0.tint ?? 0xffe2b0, 0.9 * $0.much) }, left: beside(-1), right: beside(1), still: evening.still)
+        return BigBellsBell(things: things, bell: i, wide: plan.wide, lit: lights[i], quick: quick, rung: night.rung[i], down: pushed == i, phone: own.map { ($0.tint ?? Big.remote, 0.9 * $0.much) }, left: beside(-1), right: beside(1), still: evening.still)
     }
 
     /// The phones up here are as bright as the ones in people's hands.
@@ -223,9 +222,7 @@ struct BigBells: View {
 
     @ViewBuilder private func buttons(_ plan: BigBellsPlan) -> some View {
         if night.phase == .idle {
-            BigButton(name: "bells.start", says: "Play us a tune", first: true) { evening.send(.bellStart) } inside: { BigPlate(text: "play us a tune") }
-                .offset(x: 1240 - 960, y: 966 - 540)
-                .transition(.opacity.animation(.easeOut(duration: 0.2)))
+            BigNext(name: "bells.start", words: "play us a tune") { evening.send(.bellStart) }.transition(.opacity.animation(.easeOut(duration: 0.2)))
         } else {
             ForEach(plan.order, id: \.self) { i in
                 BigButton(name: "bells.\(i)", says: "The \(ArcadeEngine.bellNoteNames[i]) bell", first: i == plan.order.first) { evening.send(.bellRing(i)) } inside: {

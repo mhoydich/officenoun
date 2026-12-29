@@ -137,7 +137,7 @@ struct BigBellsTop: View {
         let soft: CGImage?
 
         var body: some View {
-            let color = Color(rgb: pool.tint ?? 0xffe2b0)
+            let color = Color(rgb: pool.tint ?? Big.remote)
             ZStack {
                 if let soft {
                     let light = Image(decorative: soft, scale: 1).resizable().renderingMode(.template).foregroundStyle(color)

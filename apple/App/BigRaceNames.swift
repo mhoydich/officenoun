@@ -1,4 +1,3 @@
-import CoreText
 import SwiftUI
 
 /// Everybody's name, over their head or under their feet. When they're long they step out of each other's way, and nobody's is ever too small to read.
@@ -28,7 +27,7 @@ struct RaceNames: View {
         // Every other one goes down first, and then the ones in between find somewhere.
         for sign in stride(from: 0, to: signs.count, by: 2).map({ signs[$0] }) + stride(from: 1, to: signs.count, by: 2).map({ signs[$0] }) where !sign.names.isEmpty {
             let words = sign.names.count > 3 ? sign.names.prefix(2) + ["and \(sign.names.count - 2) more"] : sign.names, row = size * 1.12
-            let wides = words.map { min(Self.most, Self.wide($0, size)) + 4 }, half = wides.max()! / 2
+            let wides = words.map { min(Self.most, Big.wide($0, size)) + 4 }, half = wides.max()! / 2
             var x = max(within.lowerBound + half, min(within.upperBound - half, sign.x)), y = up ? sign.y - row * CGFloat(words.count) : sign.y
             func at(_ i: Int) -> CGRect { CGRect(x: x - wides[i] / 2, y: y + row * CGFloat(i), width: wides[i], height: row) }
             func hits(_ other: CGRect) -> Int? { words.indices.first { other.insetBy(dx: -Self.gap, dy: 1).intersects(at($0)) } }
@@ -58,10 +57,5 @@ struct RaceNames: View {
         .frame(width: Big.size.width, height: Big.size.height)
         .allowsHitTesting(false)
         .accessibilityHidden(true)
-    }
-
-    private static func wide(_ words: String, _ size: CGFloat) -> CGFloat {
-        let font = CTFontCreateWithName("Jost-Bold" as CFString, size, nil), text = NSAttributedString(string: words, attributes: [NSAttributedString.Key(kCTFontAttributeName as String): font])
-        return CTLineGetTypographicBounds(CTLineCreateWithAttributedString(text), nil, nil, nil)
     }
 }

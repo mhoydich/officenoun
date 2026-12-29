@@ -103,7 +103,7 @@ final class RaceReel {
             let backing = one.supporterIDs.compactMap { id in people.first { $0.id == id } }
             // Somebody who's gone home is still up there, but their light's out.
             if !backing.isEmpty { runners[i].riders = backing.prefix(4).map(\.nounDay) } else if runners[i].riders.isEmpty || derby.phase == .paddock { runners[i].riders = [one.jockeyDay] }
-            let lights = backing.map { Light(tint: $0.colorHex, remote: $0.isHost) }
+            let lights = backing.map { Light(tint: $0.isHost ? Big.remote : $0.colorHex, remote: $0.isHost) }
             if lights != runners[i].lights { runners[i].lights = lights }
             if one.cheerEnergy > runners[i].energy + 0.004 { runners[i].beats += one.cheerEnergy - runners[i].energy }
             (runners[i].heard, runners[i].speed, runners[i].energy) = (one.progress, one.speed, one.cheerEnergy)
@@ -284,5 +284,5 @@ extension Evening {
         guard let one = world.derby.runners.first(where: { $0.id == horse }) else { return [] }
         return one.supporterIDs.compactMap(who)
     }
-    func lights(_ some: [PlayerIdentity]) -> [RaceReel.Light] { some.map { .init(tint: $0.colorHex, remote: $0.id == me.id) } }
+    func lights(_ some: [PlayerIdentity]) -> [RaceReel.Light] { some.map { .init(tint: light($0), remote: $0.id == me.id) } }
 }

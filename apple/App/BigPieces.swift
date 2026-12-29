@@ -223,34 +223,19 @@ struct BigWords: View {
     }
 }
 
-/// A card on the wall, or on the floor in front of somebody, with their name on it.
-struct BigCard: View {
-    let text: String
-    var size: CGFloat = 40
-    /// Whose light it is, if it's anybody's.
-    var tint: UInt32?
-
-    var body: some View {
-        HStack(spacing: 14) {
-            if let tint { Circle().fill(Color(rgb: tint)).frame(width: size * 0.42, height: size * 0.42).shadow(color: Color(rgb: tint), radius: 8) }
-            Text(text).font(Big.bold(size)).foregroundStyle(Look.ink).lineLimit(1)
-        }
-        .padding(.horizontal, size * 0.5).padding(.vertical, size * 0.18)
-        .background(Look.paper)
-        .shadow(color: .black.opacity(0.5), radius: 10, y: 6)
-        .fixedSize()
-    }
-}
-
 /// The number to get in with, for anybody who's only just come. It goes wherever there's a moment to use it, in the same corner every time.
 struct BigNumber: View {
     let evening: Evening
+    /// It's on something bright, so it's dark.
+    var ink = false
+    /// How much of the corner it wants to itself.
+    static let room: CGFloat = 330
 
     var body: some View {
         if let door = evening.door {
             VStack(alignment: .trailing, spacing: 0) {
-                Text(Big.number(door.number)).font(Big.bold(54)).monospacedDigit().foregroundStyle(Look.gilt)
-                Text("to come in").font(Big.medium(36)).foregroundStyle(Look.cream.opacity(0.6))
+                Text(Big.number(door.number)).font(Big.bold(54)).monospacedDigit().foregroundStyle(ink ? Look.ink : Look.gilt)
+                Text("to come in").font(Big.medium(36)).foregroundStyle(ink ? Look.ink.opacity(0.75) : Look.cream.opacity(0.6))
             }
             .fixedSize()
             .frame(width: Big.size.width - Big.side * 2, height: Big.size.height - Big.edge * 2, alignment: .topTrailing)
@@ -270,12 +255,33 @@ struct BigPlate: View {
     var body: some View {
         Text(text).font(Big.bold(size)).lineLimit(1).fixedSize()
             .foregroundStyle(aimed ? Look.ink : Look.cream)
-            .padding(.horizontal, size * 0.8).frame(height: size * 1.9)
-            .background { Capsule(style: .circular).fill(Look.cream).opacity(aimed ? 1 : 0).shadow(color: Look.bulb.opacity(aimed ? 0.5 : 0), radius: 30) }
+            .padding(.horizontal, size * 0.8).frame(height: size * 1.75)
+            // It comes on all at once, like a lamp. Halfway between the two, nobody could read the words.
+            .background { Capsule(style: .circular).fill(aimed ? Look.cream : .clear).shadow(color: aimed ? Look.bulb.opacity(0.5) : .clear, radius: 30) }
             .overlay { Capsule(style: .circular).strokeBorder(Look.cream.opacity(aimed ? 0 : 0.35), lineWidth: 2) }
+            .transaction { $0.animation = nil }
             .scaleEffect(pushed ? 0.96 : 1)
-            .animation(.easeOut(duration: 0.12), value: aimed)
             .animation(.easeOut(duration: 0.08), value: pushed)
+    }
+}
+
+/// Whatever's next. There's only ever one, and it's always in the same corner, so nobody has to go looking for it.
+struct BigNext: View {
+    let name: String, words: String
+    var says: String?
+    var first = true
+    /// Set it and the remote goes there by itself.
+    var going: FocusState<Bool>.Binding?
+    let act: () -> Void
+
+    var body: some View {
+        let button = BigButton(name: name, says: says ?? words, first: first, act: act) { BigPlate(text: words) }
+        ZStack { if let going { button.focused(going) } else { button } }
+            .frame(width: Big.size.width - Big.side * 2, height: 84, alignment: .trailing)
+            // Down gets you there from anywhere along the way.
+            .focusSection()
+            .position(x: Big.size.width / 2, y: Big.foot)
+            .frame(width: Big.size.width, height: Big.size.height)
     }
 }
 

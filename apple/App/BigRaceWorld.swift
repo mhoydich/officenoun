@@ -128,8 +128,9 @@ enum RaceDowns {
             for up in 0..<high { it.box(0, x + Int((Double(lean) * pow(Double(up) / Double(high), 2)).rounded()), up, up < 6 ? 3 : 2, 1) }
             it.draw(0, crowns[which], x + lean - 11, high - 6, turned: which == 0 ? lean > 0 : lean < 0)
         }
-        let standing: [(Int, Int, Int, Int)] = [(58, 40, 0, 2), (78, 48, 1, 3), (196, 45, 0, -3), (262, 38, 1, 2), (276, 50, 0, 4), (291, 42, 1, -2), (402, 47, 0, 3), (468, 41, 1, -3), (484, 52, 0, 2),
-                                                (590, 44, 1, 3), (604, 37, 0, -2), (706, 50, 0, 3), (722, 43, 1, 2), (846, 46, 1, -3), (960, 49, 0, 2), (978, 40, 1, 3), (1100, 46, 0, 2), (1180, 42, 1, -2)]
+        // None of them's so tall that it gets into what he's saying.
+        let standing: [(Int, Int, Int, Int)] = [(58, 33, 0, 2), (78, 40, 1, 3), (196, 37, 0, -3), (262, 31, 1, 2), (276, 41, 0, 4), (291, 34, 1, -2), (402, 39, 0, 3), (468, 33, 1, -3), (484, 42, 0, 2),
+                                                (590, 36, 1, 3), (604, 30, 0, -2), (706, 41, 0, 3), (722, 35, 1, 2), (846, 38, 1, -3), (960, 40, 0, 2), (978, 32, 1, 3), (1100, 38, 0, 2), (1180, 34, 1, -2)]
         for (x, high, which, lean) in standing { palm(x, high, which, lean) }
         for x in [130, 540, 900] { hut(&it, at: x) }
         for x in 0..<wide { it.box(0, x, 0, 1, 2 + Int((1.1 + sin(Double(x) / 7) * 0.9 + sin(Double(x) / 2.3) * 0.8).rounded())) }

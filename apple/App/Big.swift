@@ -1,3 +1,4 @@
+import CoreText
 import SwiftUI
 
 /// The television's half of the games: one picture at a time, as big as the wall.
@@ -6,15 +7,31 @@ enum Big {
     static let size = CGSize(width: 1920, height: 1080)
     /// Nothing anybody has to read or press goes nearer the edge than this. Some televisions still cut it off.
     static let side: CGFloat = 96, edge: CGFloat = 64
+    /// Where most walls stop and the floor starts, and the line underneath that the last of the words go along.
+    static let floor: CGFloat = 936, foot: CGFloat = 986
     /// How much further than the sheet the paint goes, for windows that aren't the shape of a television.
     static let spill: CGFloat = 700
     static let night = Color(rgb: 0x05060c)
     /// The games' own colours. The phones have the same ones in the same order.
     static let tints: [UInt32] = [0xff704e, 0xffc446, 0x81ddc7, 0xb8b8ef, 0xff9fb0, 0x9de07c]
+    /// A remote hasn't got a colour of its own, so whoever's got it is in ordinary lamplight.
+    static let remote: UInt32 = 0xffe2b0
 
     /// From the sofa, nothing under 36 can be read.
     static func bold(_ size: CGFloat) -> Font { .custom("Jost-Bold", fixedSize: size) }
     static func medium(_ size: CGFloat) -> Font { .custom("Jost-Medium", fixedSize: size) }
+    /// How wide some words are going to be.
+    @MainActor static func wide(_ words: String, _ size: CGFloat, bold: Bool = true) -> CGFloat {
+        let key = bold ? words : words + "\n"
+        if let known = widths[key] { return known * size / 100 }
+        if widths.count > 200 { widths = [:] }
+        let line = NSAttributedString(string: words, attributes: [NSAttributedString.Key(kCTFontAttributeName as String): CTFontCreateWithName((bold ? "Jost-Bold" : "Jost-Medium") as CFString, 100, nil)])
+        let wide = CGFloat(CTLineGetTypographicBounds(CTLineCreateWithAttributedString(line), nil, nil, nil))
+        widths[key] = wide
+        return wide * size / 100
+    }
+    /// At a hundred to the letter.
+    @MainActor private static var widths: [String: CGFloat] = [:]
 
     /// The engine talks like a man with a megaphone. Up here everything's said the way the rest of the museum says it.
     static func quietly(_ words: String) -> String {
@@ -52,6 +69,8 @@ struct Evening {
     func playing(_ remote: Bool) -> [PlayerIdentity] { remote || phones.isEmpty ? [me] + phones : phones }
     func who(_ id: UUID?) -> PlayerIdentity? { people.first { $0.id == id } }
     func name(_ id: UUID?) -> String { id == me.id ? "the remote" : who(id)?.name.lowercased() ?? "somebody" }
+    /// The colour of the light in somebody's hand.
+    func light(_ one: PlayerIdentity) -> UInt32 { one.id == me.id ? Big.remote : one.colorHex }
     /// Something the engine's said, said quietly, about the remote rather than the television.
     func said(_ words: String) -> String { Big.quietly(words.replacing(me.name, with: "the remote")) }
 }
@@ -90,16 +109,15 @@ struct BigHouse: View {
     var body: some View {
         let evening = evening
         BigSheet {
-            ZStack {
-                switch coordinator.displayedGame {
-                case nil: BigRoom(evening: evening).transition(.lights)
-                case .derby: BigRace(evening: evening).transition(.lights)
-                case .jam: BigLights(evening: evening).transition(.lights)
-                case .bells: BigBells(evening: evening).transition(.lights)
-                case .quiz: BigQuiz(evening: evening).transition(.lights)
+            BigBlackout(scene: coordinator.displayedGame) { game in
+                switch game {
+                case nil: BigRoom(evening: evening)
+                case .derby: BigRace(evening: evening)
+                case .jam: BigLights(evening: evening)
+                case .bells: BigBells(evening: evening)
+                case .quiz: BigQuiz(evening: evening)
                 }
             }
-            .animation(.linear(duration: 0.6), value: coordinator.displayedGame)
         }
         #if os(tvOS)
         .environment(\.bigRoom, room)
@@ -150,9 +168,42 @@ struct BigHouse: View {
     }
 }
 
-extension AnyTransition {
-    /// The lights go down on one before they come up on the next.
-    static var lights: AnyTransition { .asymmetric(insertion: .opacity.animation(.easeOut(duration: 0.4).delay(0.25)), removal: .opacity.animation(.easeIn(duration: 0.25))) }
+/// One picture at a time. When there's another one to show the lights go down, it's changed while nobody can see, and they come back up.
+/// It's the dark that comes and goes. If the pictures faded you'd see through everybody in them, and an old television would have two to draw at once.
+struct BigBlackout<Scene: Equatable, Inside: View>: View {
+    let scene: Scene
+    /// It starts in the dark anyway, so there's nothing to hide.
+    var cut = false
+    @ViewBuilder let inside: (Scene) -> Inside
+    @State private var shown: Scene?
+    @State private var dark = false
+    @State private var kept = Kept()
+
+    /// The way it was, because by the time the lights are down the world's moved on.
+    private final class Kept { var last: Inside? }
+
+    var body: some View {
+        let picture = cut || (shown ?? scene) == scene ? inside(scene) : kept.last ?? inside(scene)
+        let _ = kept.last = picture
+        picture.dark(dark).task(id: scene) {
+            guard shown != nil, !cut else { return (shown, dark) = (scene, false) }
+            if shown != scene {
+                withAnimation(.easeIn(duration: 0.25)) { dark = true }
+                try? await Task.sleep(for: .seconds(0.26))
+                if Task.isCancelled { return }
+                shown = scene
+                // An old one might want a moment to hang the next picture.
+                try? await Task.sleep(for: .seconds(0.06))
+                if Task.isCancelled { return }
+            }
+            if dark { withAnimation(.easeOut(duration: 0.4)) { dark = false } }
+        }
+    }
+}
+
+extension View {
+    /// All the lights are off, as far as there's any window.
+    func dark(_ dark: Bool) -> some View { overlay { Big.night.padding(-Big.spill).opacity(dark ? 1 : 0).allowsHitTesting(false).accessibilityHidden(true) } }
 }
 
 #if os(macOS)
@@ -198,32 +249,4 @@ struct BigSheet<Picture: View>: View {
         .ignoresSafeArea()
         .environment(\.colorScheme, .dark)
     }
-}
-
-/// The engine says where things are thirty times a second, or less, and a television draws sixty. This fills in the ones between.
-/// Ask it every time you draw, with whatever was last heard.
-@MainActor
-final class Glides {
-    struct Track {
-        private(set) var from: Double, to: Double, since: TimeInterval, lasts = 1 / 30.0
-        init(_ value: Double, _ now: TimeInterval) { (from, to, since) = (value, value, now) }
-
-        func value(_ now: TimeInterval) -> Double { from + (to - from) * min(1, max(0, (now - since) / lasts)) }
-        mutating func hear(_ value: Double, _ now: TimeInterval, _ most: TimeInterval) {
-            guard value != to else { return }
-            let here = self.value(now)
-            lasts = min(most, max(1 / 120, now - since))
-            (from, to, since) = (here, value, now)
-        }
-    }
-    private var tracks: [String: Track] = [:]
-
-    /// `most` is the longest it'll take to get anywhere. A jump bigger than `jump` is somewhere new, and it just goes there.
-    func follow(_ name: String, _ heard: Double, _ now: TimeInterval, most: TimeInterval = 0.12, jump: Double = .infinity) -> Double {
-        var track = tracks[name] ?? Track(heard, now)
-        if abs(track.to - heard) > jump { track = Track(heard, now) } else { track.hear(heard, now, most) }
-        tracks[name] = track
-        return track.value(now)
-    }
-    func forget() { tracks = [:] }
 }

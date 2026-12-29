@@ -23,10 +23,10 @@ struct BigQuizPlaces: Equatable {
         self.square = square
     }
 
-    /// Before anybody's asked anything there's only a big owl, and they're standing to one side of him.
+    /// Before anybody's asked anything there's only a big owl, and they're standing between him and the plate.
     init(waiting order: [UUID]) {
-        let many = order.count, square: CGFloat = many < 6 ? 8 : many < 8 ? 7 : 6, from: CGFloat = 540 - 960 + square * 11.5, to = Big.size.width / 2 - Big.side - square * 11.5
-        each = min(square * 31, (to - from) / CGFloat(max(1, many - 1)))
+        let many = order.count, square: CGFloat = many < 5 ? 8 : many < 6 ? 7 : 6, from: CGFloat = 530 - 960 + square * 11.5, to: CGFloat = 1390 - 960 - square * 11.5
+        each = min(square * 28, (to - from) / CGFloat(max(1, many - 1)))
         owl = -Big.size.width
         let start = (from + to) / 2 - each * CGFloat(many - 1) / 2
         for (i, id) in order.enumerated() { people.append(Place(id: id, x: (start + CGFloat(i) * each).rounded())) }
@@ -34,47 +34,6 @@ struct BigQuizPlaces: Equatable {
     }
 
     func x(_ id: UUID?) -> CGFloat? { people.first { $0.id == id }?.x }
-}
-
-/// What everybody's called, on the floor in front of them. It's never any smaller than this, so if there isn't room it's shorter instead.
-@MainActor
-enum BigQuizNames {
-    static let size: CGFloat = 40
-    /// Any closer than this and two of them look like one.
-    private static let gap: CGFloat = 28
-    private static var known: [String: CGFloat] = [:]
-
-    static func wide(_ text: String) -> CGFloat {
-        if let wide = known[text] { return wide }
-        if known.count > 60 { known = [:] }
-        let wide = (BigQuizWords.measure(text) * size / 100).rounded(.up) + 2
-        known[text] = wide
-        return wide
-    }
-
-    /// As many whole words of it as there's room for, and if there isn't room for them all then “the” and “mr.” are the ones to do without.
-    static func short(_ whole: String, _ room: CGFloat) -> String {
-        guard wide(whole) > room else { return whole }
-        var words = whole.split(separator: " ")
-        while words.count > 1, words[0] == "the" || words[0].hasSuffix(".") { words.removeFirst() }
-        while words.count > 1, wide(words.joined(separator: " ")) > room { words.removeLast() }
-        return words.isEmpty ? whole : words.joined(separator: " ")
-    }
-
-    /// Everybody's, going along. A long one can lean over whoever's next to it if theirs is short, so nearly always it says the same wherever they're standing.
-    static func along(_ places: BigQuizPlaces, _ called: (UUID) -> String) -> [UUID: (text: String, room: CGFloat)] {
-        let all = places.people, texts = all.map { short(called($0.id), min(300, places.each - gap)) }, wants = texts.map(wide)
-        func room(_ i: Int, _ half: (Int) -> CGFloat) -> CGFloat {
-            var room = Big.size.width / 2 - Big.side - abs(all[i].x)
-            if i > 0 { room = min(room, all[i].x - all[i - 1].x - half(i - 1)) }
-            if i + 1 < all.count { room = min(room, all[i + 1].x - all[i].x - half(i + 1)) }
-            return room * 2
-        }
-        // Everybody has what's theirs first.
-        var got = all.indices.map { i in min(wants[i], room(i) { j in (abs(all[i].x - all[j].x) + gap) / 2 }) }
-        for i in all.indices where wants[i] > got[i] { got[i] = max(got[i], min(wants[i], room(i) { j in gap + got[j] / 2 })) }
-        return Dictionary(all.indices.map { i in (all[i].id, (text: short(texts[i], got[i]), room: got[i])) }) { one, _ in one }
-    }
 }
 
 /// One of them, with their phone in their hand. You can see whether they're still thinking.
@@ -93,7 +52,8 @@ struct BigQuizGuest: View, Equatable {
         var named = true
     }
     let day: Int
-    let name: String, room: CGFloat
+    /// What they're called, and how far to one side of them that is.
+    var name = BigNames.Sign()
     /// Nothing, if it's the remote they've got.
     let tint: UInt32?
     let square: CGFloat
@@ -107,11 +67,11 @@ struct BigQuizGuest: View, Equatable {
     @State private var glance: (eyes: Horse.Eyes, turned: Bool)?
 
     nonisolated static func == (a: Self, b: Self) -> Bool {
-        a.day == b.day && a.name == b.name && a.room == b.room && a.tint == b.tint && a.square == b.square && a.manner == b.manner && a.hops == b.hops && a.hot == b.hot && a.still == b.still
+        a.day == b.day && a.name == b.name && a.tint == b.tint && a.square == b.square && a.manner == b.manner && a.hops == b.hops && a.hot == b.hot && a.still == b.still
     }
 
     var body: some View {
-        let turned = glance?.turned ?? manner.turned, side = square * 32, color = Color(rgb: tint.map { Horse.mix($0, 0xffffff, max(0, hot - 0.12)) } ?? 0xffe2b0)
+        let turned = glance?.turned ?? manner.turned, side = square * 32, color = Color(rgb: tint.map { Horse.mix($0, 0xffffff, max(0, hot - 0.12)) } ?? Big.remote)
         ZStack {
             BigBellsPerson(day: day, square: square, eyes: glance?.eyes ?? manner.eyes, turned: turned, light: manner.light, hops: hops, high: manner.high, still: still).equatable()
             ZStack {
@@ -123,7 +83,8 @@ struct BigQuizGuest: View, Equatable {
             if let said = manner.said {
                 BigQuizSaid(i: said, right: manner.right).offset(x: square * -11.5, y: square * -12).transition(.offset(y: 18).combined(with: .opacity).animation(.easeOut(duration: still ? 0.3 : 0.12)))
             }
-            Text(name).font(Big.bold(BigQuizNames.size)).foregroundStyle(Look.cream).lineLimit(1).truncationMode(.tail).contentTransition(.identity).frame(width: room, height: 48).opacity(manner.named ? 0.5 + 0.42 * manner.light : 0).offset(y: side / 2 + 36)
+            Text(name.text).font(Big.bold(BigNames.size)).foregroundStyle(Look.cream).lineLimit(1).truncationMode(.tail).contentTransition(.identity).frame(width: name.room, height: BigNames.high)
+                .opacity(manner.named ? 0.5 + 0.42 * manner.light : 0).offset(x: name.x, y: side / 2 + BigNames.down(name) - Big.floor)
         }
         .animation(.easeInOut(duration: 0.3), value: manner.light)
         .animation(.easeInOut(duration: 0.3), value: manner.phone)
@@ -140,7 +101,7 @@ struct BigQuizGuest: View, Equatable {
             }
         }
         .accessibilityElement()
-        .accessibilityLabel(name)
+        .accessibilityLabel(name.text)
     }
 
     @ViewBuilder private var phone: some View {
@@ -162,6 +123,8 @@ struct BigQuizGuest: View, Equatable {
 /// Everybody along the foot. They walk in, they walk out, and they walk past each other.
 struct BigQuizRow: View {
     let places: BigQuizPlaces
+    /// How far along there's floor for a name.
+    var right = Big.size.width / 2 - Big.side
     let evening: Evening
     let hops: [UUID: Int]
     /// Whoever's gone past somebody, and they go in front.
@@ -176,13 +139,13 @@ struct BigQuizRow: View {
     @State private var faces: [UUID: PlayerIdentity] = [:]
 
     var body: some View {
-        let names = BigQuizNames.along(places, called)
+        let names = BigNames.set(places.people.map { ($0.id, called($0.id), $0.x) }, from: Big.side - Big.size.width / 2, to: right)
         ZStack {
             ForEach(places.people + (evening.still ? [] : leaving.map { BigQuizPlaces.Place(id: $0, x: Self.door) })) { place in
-                let off = leaving.contains(place.id), player = evening.who(place.id) ?? faces[place.id], name = names[place.id] ?? ("", 0)
+                let off = leaving.contains(place.id), player = evening.who(place.id) ?? faces[place.id], name = sign(names[place.id], place.x)
                 let how = off ? BigQuizGuest.Manner(eyes: .ahead, light: 0.8, phone: 0) : manner(place)
                 BigBellsWalk(to: place.x, square: places.square, from: open ? Self.door : nil, still: evening.still) { going in
-                    BigQuizGuest(day: player?.nounDay ?? 0, name: name.text, room: name.room, tint: place.id == evening.me.id ? nil : player?.colorHex, square: places.square,
+                    BigQuizGuest(day: player?.nounDay ?? 0, name: name, tint: place.id == evening.me.id ? nil : player?.colorHex, square: places.square,
                                  manner: going == 0 ? how : walking(how, going), hops: hops[place.id] ?? 0, halo: halo, still: evening.still).equatable().accessibilityLabel(called(place.id)).geometryGroup()
                         .offset(y: climbing.contains(place.id) && going != 0 ? 14 : 0)
                 }
@@ -193,6 +156,12 @@ struct BigQuizRow: View {
         }
         .task { try? await Task.sleep(for: .seconds(0.8)); open = true }
         .onChange(of: places.people.map(\.id), initial: true) { for one in places.people { faces[one.id] = evening.who(one.id) ?? faces[one.id] } }
+    }
+
+    private func sign(_ sign: BigNames.Sign?, _ x: CGFloat) -> BigNames.Sign {
+        var sign = sign ?? .init()
+        sign.x -= x
+        return sign
     }
 
     /// Whoever's gone is still called what they were called.

@@ -205,11 +205,14 @@ extension RacePainter {
         }
         c.fill(dark, with: .color(Color(rgb: 0x0d0a0e).opacity(0.88)))
         if open < 1 { crack(c, 1 - open, from: CGPoint(x: across(Self.wall, 0), y: down(0)), to: CGPoint(x: edge, y: foot)) }
-        box(c, night, left, -spill - 10, edge - left, foot + spill + 10)
+        // The wall, and the door while it's shut. You only ever see the door in a very wide window.
         var gaps = Path()
-        var x = across(Self.wall - 6000, 5.6)
-        x += ((left - x) / 96).rounded(.down) * 96
-        while x < edge { gaps.addRect(CGRect(x: x, y: -spill, width: 6, height: foot + spill)); x += 96 }
+        for (from, to) in [(left, min(edge, right)), (max(left, open < 1 ? edge + open * open * 3000 : right), right)] where to > from {
+            box(c, night, from, -spill - 10, to - from, foot + spill + 10)
+            var x = across(Self.wall - 6000, 5.6)
+            x += ((from - x) / 96).rounded(.up) * 96
+            while x < to { gaps.addRect(CGRect(x: x, y: -spill, width: 6, height: foot + spill)); x += 96 }
+        }
         c.fill(gaps, with: .color(Color(rgb: 0x0b0809)))
         for i in 0..<3 {
             let deep = 0.5 + Double(i) * 2, x = across(-150, deep), y = 250 - Double(i) * 36, lit = lit(i * 2)

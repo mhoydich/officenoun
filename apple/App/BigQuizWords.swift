@@ -1,4 +1,3 @@
-import CoreText
 import SwiftUI
 
 /// Words set as big as they'll go in the room there is, in lines as even as they can be. A question's four words or forty, and either way it's the first thing you read.
@@ -31,13 +30,6 @@ struct BigQuizWords: Equatable, Sendable {
         }.joined(separator: " ")
     }
 
-    /// How wide some words are, at a hundred to the letter.
-    static func measure(_ text: String, bold: Bool = true) -> CGFloat {
-        let font = CTFontCreateWithName((bold ? "Jost-Bold" : "Jost-Medium") as CFString, 100, nil)
-        let line = CTLineCreateWithAttributedString(NSAttributedString(string: text, attributes: [kCTFontAttributeName as NSAttributedString.Key: font]))
-        return CGFloat(CTLineGetTypographicBounds(line, nil, nil, nil))
-    }
-
     /// A short number goes with whatever's in front of it, and so does the II in Apple II.
     private static func together(_ text: String) -> [String] {
         var words: [String] = []
@@ -48,8 +40,8 @@ struct BigQuizWords: Equatable, Sendable {
         return words
     }
 
-    private static func best(_ text: String, _ wide: CGFloat, _ tall: CGFloat, _ most: CGFloat, _ bold: Bool, _ corner: CGFloat) -> BigQuizWords {
-        let words = together(text), space = measure(" ", bold: bold), widths = words.map { measure($0, bold: bold) }, first = wide / (wide - corner)
+    @MainActor private static func best(_ text: String, _ wide: CGFloat, _ tall: CGFloat, _ most: CGFloat, _ bold: Bool, _ corner: CGFloat) -> BigQuizWords {
+        let words = together(text), space = Big.wide(" ", 100, bold: bold), widths = words.map { Big.wide($0, 100, bold: bold) }, first = wide / (wide - corner)
         guard !words.isEmpty else { return BigQuizWords(lines: [], size: most) }
         // How wide it is from the start to the end of each word, so any run of them is a sum.
         var ends: [CGFloat] = [0]

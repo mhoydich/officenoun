@@ -14,7 +14,9 @@ struct RaceHome: View {
             if let one = on.first {
                 // Past three of them their names won't go up there, so it's his, and theirs are over their heads.
                 let all = on.map { evening.name($0.id) }, names = all.count > 1 ? all.dropLast().joined(separator: ", ") + " and " + all.last! : all[0], theirs = on.count < 4 && names.count < 45
-                BigWinner(name: theirs ? names : horse, line: theirs ? "on \(horse). \(says)" : "\(Self.many[min(8, on.count)]) of you had him. \(says)", tint: one.colorHex) { field(first, on, rest, named: !theirs, dark: false) }
+                BigWinner(evening: evening, name: theirs ? names : horse, line: theirs ? "on \(horse). \(says)" : "\(Self.many[min(8, on.count)]) of you had him. \(says)", tint: evening.light(one),
+                          // It's all one colour in here and he might be the same one, so the light's behind him. The pale ones don't want it.
+                          at: [4, 5].contains(first) ? Big.size.width / 2 : Line(on.count, rest.count, dark: false).nose - 20 * Line.square) { field(first, on, rest, named: !theirs, dark: false) }
             } else {
                 // It isn't anybody's colour. It's one lamp and one horse.
                 ZStack {
@@ -26,23 +28,39 @@ struct RaceHome: View {
                 field(first, [], rest, named: false, dark: true)
                 BigWords(text: "nobody saw it coming", size: CGSize(width: 1040, height: 150)).position(x: Big.side + 520, y: Big.edge + 75)
                 Text("\(horse). \(says)").font(Big.medium(54)).foregroundStyle(Look.cream).lineLimit(1).minimumScaleFactor(0.7)
-                    .frame(width: 1040, height: 80, alignment: .leading).position(x: Big.side + 520, y: 1000)
+                    .frame(width: 1240, height: 80, alignment: .leading).position(x: Big.side + 620, y: Big.foot)
                     .saidAloud("Nobody saw it coming. \(horse). \(says)")
+                BigNumber(evening: evening)
             }
-            BigButton(name: "race.again", says: "Again", first: true, act: { evening.send(.derbyReset) }) { BigPlate(text: "again") }
-                .frame(width: Big.size.width - Big.side * 2, alignment: .trailing).position(x: Big.size.width / 2, y: 1000)
+            BigNext(name: "race.again", words: "again") { evening.send(.derbyReset) }
         }
         .frame(width: Big.size.width, height: Big.size.height)
     }
 
     private static let many = ["none", "one", "two", "three", "four", "five", "six", "seven", "all"]
 
-    /// He's as big as he'll go, with two of them up on him and anybody else who chose him standing behind, and then the others. All of them together are in the middle of the light.
+    /// He's as big as he'll go, with two of them up on him and anybody else who chose him standing behind, and then the others. All of them together are in the middle.
+    private struct Line {
+        static let square: CGFloat = 14
+        /// The end of his nose, the back of him, and where the others start.
+        let nose: CGFloat, back: CGFloat, end: CGFloat
+        /// How much room there is for each horse, and for each friend.
+        let each: CGFloat, next: CGFloat
+
+        init(_ on: Int, _ rest: Int, dark: Bool) {
+            let friends = CGFloat(max(0, on - 2)), rest = CGFloat(rest), big = 42 * Self.square + (on > 1 ? 13 : 2) * Self.square
+            let less = min(1, (Big.size.width - Big.side * 2 - big - (friends > 0 ? 48 : 24)) / max(1, friends * 230 + rest * 280))
+            (each, next) = (280 * less, 230 * less)
+            let all = big + next * friends + each * rest
+            nose = dark ? 1804 : (Big.size.width + all) / 2 - (all > big ? 10 : 0)
+            back = nose - big
+            end = back - next * friends
+        }
+    }
+
     private func field(_ first: Int, _ on: [PlayerIdentity], _ rest: [Place], named: Bool, dark: Bool) -> some View {
-        let q: CGFloat = 14, floor: CGFloat = 936, up = on.prefix(2), friends = Array(on.dropFirst(2)), big = 42 * q + (up.count > 1 ? 13 * q : 2 * q)
-        let less = min(1, (Big.size.width - Big.side * 2 - big - (friends.isEmpty ? 24 : 48)) / max(1, CGFloat(friends.count) * 230 + CGFloat(rest.count) * 280)), each = 280 * less, next = 230 * less
-        let small: CGFloat = each >= 226 ? 5 : 4, person: CGFloat = next >= 200 ? 10 : next >= 150 ? 8 : 6, all = big + next * CGFloat(friends.count) + each * CGFloat(rest.count)
-        let nose = dark ? 1804 : (Big.size.width + all) / 2 - (all > big ? 10 : 0), back = nose - big, end = back - next * CGFloat(friends.count)
+        let line = Line(on.count, rest.count, dark: dark), (nose, back, end, each, next) = (line.nose, line.back, line.end, line.each, line.next)
+        let q = Line.square, floor = Big.floor, up = on.prefix(2), friends = Array(on.dropFirst(2)), small: CGFloat = each >= 226 ? 5 : 4, person: CGFloat = next >= 200 ? 10 : next >= 150 ? 8 : 6
         func x(_ i: Int) -> CGFloat { end - each * (CGFloat(i) + 0.5) }
         func beside(_ i: Int) -> CGFloat { back - next * (CGFloat(i) + 0.5) }
         var signs = rest.enumerated().map { i, place in RaceNames.Sign(id: place.id, x: x(i) + small * 2, y: floor - (place.people.count > 2 ? 61 : 47) * small - 8, names: place.people.map { evening.name($0.id) }) }
@@ -60,14 +78,6 @@ struct RaceHome: View {
             RaceNames(signs: signs, size: 40, color: dark ? Look.cream : Look.ink, within: Big.side...max(Big.side + 1, named ? nose - 12 * q : back - 8))
         }
         .frame(width: Big.size.width, height: Big.size.height)
-        .background {
-            // It's all one colour in here and he might be the same one, so there's a bit more light behind him. The pale ones don't want it.
-            if !dark, let falls = RaceLight.falls, ![4, 5].contains(first) {
-                Image(decorative: falls, scale: 1).renderingMode(.template).resizable().interpolation(.medium).foregroundStyle(Color(rgb: 0xfffaf0).opacity(0.8))
-                    .frame(width: 1900, height: 1500).position(x: Big.spill + nose - 20 * q, y: Big.spill + floor - 20 * q)
-                    .frame(width: Big.size.width + Big.spill * 2, height: Big.spill + floor).clipped().offset(y: (floor - Big.spill - Big.size.height) / 2)
-            }
-        }
     }
 }
 
