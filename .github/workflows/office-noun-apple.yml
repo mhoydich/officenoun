@@ -34,18 +34,19 @@ jobs:
     if: github.event_name == 'push'
     # Apple's own chips, with the iPhone and Apple TV simulators. Four jobs side by side, because they don't need each other, and a fifth waits too long for a machine.
     runs-on: ${{ matrix.mac || 'macos-26' }}
-    timeout-minutes: 45
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
         include:
           - name: iPhone tests
             run: apple/Tools/build-apple.sh ios --only-test
-          # Nothing has to run in this one, so it can have an Intel Mac. There's nearly always one free.
+          # These two can have an Intel Mac, and there's nearly always one of those free. It's only too slow for a test that taps its way through an app.
           - name: iPhone builds and archives
             mac: macos-26-intel
             run: apple/Tools/build-apple.sh ios && apple/Tools/publish-apple.sh ios && OFFICE_COIN=1 apple/Tools/publish-apple.sh ios
           - name: Apple TV
+            mac: macos-26-intel
             run: apple/Tools/build-apple.sh tvos --test && apple/Tools/publish-apple.sh tvos
           - name: Mac and the offline checks
             run: apple/Tools/check.sh && apple/Tools/build-apple.sh macos && apple/Tools/publish-apple.sh macos
