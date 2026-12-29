@@ -23,11 +23,11 @@ final class SideDoor: ObservableObject {
     #else
     private static let usual: NWEndpoint.Port = 8127
     private var listener: NWListener?
-    private var host: String?, port = usual
+    private var host: String?, port = usual, stood = false
     private var doorman: Doorman?
     private var road: NWPathMonitor?
     private var minding: Task<Void, Never>?
-    private var looked = ContinuousClock.now
+    private var looked = ContinuousClock.now, canary: Canary?
     /// Everybody who's been in tonight, by their day. They can still be on a horse after they've gone home.
     private var here: Set<Int> = []
     private var arriving: AnyCancellable?
@@ -43,7 +43,7 @@ final class SideDoor: ObservableObject {
     func open() {
         guard minding == nil else { return }
         BigHouse.unpack(library)
-        doorman = Doorman(library, inside: self)
+        (doorman, canary, looked, port) = (Doorman(library, inside: self), Canary(), .now, Self.usual)
         arriving = room.$players.sink { [weak self] all in
             guard let self else { return }
             // Nobody's been this many people, unless they're only trying to fill it up.
@@ -69,23 +69,27 @@ final class SideDoor: ObservableObject {
         road?.cancel()
         listener?.cancel()
         if let doorman { Task { await doorman.goHome() } }
-        (minding, road, arriving, listener, doorman, host, place, here) = (nil, nil, nil, nil, nil, nil, nil, [])
+        (minding, road, arriving, listener, doorman, canary, host, place, here) = (nil, nil, nil, nil, nil, nil, nil, nil, [])
     }
 
     /// Is the door still where the square says it is? If it isn't, it's hung again somewhere else.
     private func look() {
         guard minding != nil else { return }
-        let now = ContinuousClock.now, slept = now - looked > .seconds(8)
+        let now = ContinuousClock.now, slept = now - looked > .seconds(8) || canary?.isDead == true
         looked = now
+        if slept {
+            canary = Canary()
+            room.wake()
+        }
         let liked = road?.currentPath.availableInterfaces.filter { $0.type == .wifi || $0.type == .wiredEthernet }.map(\.name) ?? []
         let home = Self.only ?? DoorTalk.home(among: Self.addresses(), liking: liked)
         let hung = switch listener?.state { case .setup, .waiting, .ready: true; default: false }
         if home != host || slept || home != nil && !hung { hang(at: home, port) }
     }
 
-    private func hang(at home: String?, _ port: NWEndpoint.Port) {
+    private func hang(at home: String?, _ port: NWEndpoint.Port, goes: Int = 5) {
         listener?.cancel()
-        (listener, host) = (nil, home)
+        (listener, host, stood) = (nil, home, false)
         if place != nil, home == nil || place?.hasPrefix(home! + ":") == false { place = nil }
         guard let home, let doorman else { return }
         let tcp = NWProtocolTCP.Options()
@@ -102,12 +106,16 @@ final class SideDoor: ObservableObject {
                 switch state {
                 case .ready:
                     guard let port = listener.port else { return }
-                    self.port = port
+                    (self.port, stood) = (port, true)
                     let place = "\(home):\(port)"
                     if self.place != place { self.place = place }
                 case .failed:
-                    // Something else has got our number, so any other will do.
-                    if port != .any { self.hang(at: home, .any) } else { self.place = nil }
+                    // If it's been open it's only been asleep, and it's hung again at the next look.
+                    if stood { return }
+                    // The last one takes a moment to let go of our number. If it's something else that's got it, any other will do.
+                    if port != .any { try? await Task.sleep(for: .milliseconds(100)) }
+                    guard self.listener === listener else { return }
+                    if port != .any { self.hang(at: home, goes > 1 ? port : .any, goes: goes - 1) } else { self.place = nil }
                 default: break
                 }
             }
@@ -160,6 +168,16 @@ final class SideDoor: ObservableObject {
 }
 
 #if !STATION_RENDER
+/// A line that doesn't go anywhere. A sleep cuts every line an app's got, and the ones that matter don't always say so.
+private final class Canary {
+    private let line = socket(AF_INET, SOCK_DGRAM, 0)
+    deinit { close(line) }
+    var isDead: Bool {
+        var word: UInt8 = 0
+        return line >= 0 && (recv(line, &word, 1, MSG_PEEK | MSG_DONTWAIT) >= 0 || errno != EAGAIN)
+    }
+}
+
 /// He's on the step, seeing to whoever's there. He isn't in the room, so nobody out here can get in the way of a race.
 private actor Doorman {
     nonisolated let step = DispatchQueue(label: "xyz.officenoun.door")

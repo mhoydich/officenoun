@@ -141,6 +141,11 @@ final class PartyRoom: ObservableObject {
         peer.frames = DoorTalk.Frames()
         meet(peer)
     }
+
+    /// It's been asleep, and nobody can get through any more.
+    func wake() {
+        if listener != nil { listen() }
+    }
     #endif
 
     func startDiscovery() {
@@ -522,16 +527,12 @@ private extension PartyRoom {
     /// A phone in somebody's pocket doesn't say goodbye. If it's been asked four times and hasn't said anything, somebody else can sit there.
     func callRoll() {
         roll = Task { [weak self] in
-            var last = ContinuousClock.now
             while !Task.isCancelled {
                 do { try await Task.sleep(for: .seconds(5)) } catch { return }
                 guard let self else { return }
                 for peer in self.peers.values where peer.token != nil {
                     if peer.silent < 4 { self.ask(peer) } else { self.drop(peer) }
                 }
-                // It's been asleep, and it isn't always told that nobody can get through any more.
-                if .now - last > .seconds(15), self.listener != nil { self.listen() }
-                last = .now
             }
         }
     }
