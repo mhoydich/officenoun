@@ -98,7 +98,8 @@ private struct RaceStall: View {
     private let square: CGFloat = 12
 
     var body: some View {
-        let lit = aimed || chosen, wide = RaceStable.wide, tall = RaceStable.tall, door = RaceStable.door
+        // Somebody's lamp stays on, but it's never as bright as the one the remote's on.
+        let him = RaceHorse.horse(horse), lit = aimed || chosen, much = aimed ? 1 : chosen ? 0.6 : 0, wide = RaceStable.wide, tall = RaceStable.tall, door = RaceStable.door
         ZStack(alignment: .bottom) {
             ZStack {
                 Color(rgb: 0x0c090b)
@@ -106,27 +107,29 @@ private struct RaceStall: View {
                     LinearGradient(colors: [Color(rgb: 0x2a1d13), Color(rgb: 0x0d0a0b)], startPoint: .top, endPoint: .bottom)
                     RadialGradient(stops: Self.fall, center: UnitPoint(x: 0.5, y: 0), startRadius: 0, endRadius: tall * 0.74)
                 }
-                .opacity(lit ? 1 : 0)
+                .opacity(much)
             }
             .frame(width: wide - 28, height: tall)
-            // He's resting his chin on it with his nose out past the post, and he looks up when it's him you want.
+            // He's resting his chin on it with his nose out past the post, and he looks up when it's him you want. That's when you can see he's got a neck.
+            Color(rgb: Horse.mix(him.bodyHex, him.darkHex, 0.7)).frame(width: square * 10, height: door + square * 3).opacity(lit ? 1 : 0)
             ZStack {
                 drawn(Horse.face(horse, eyes: blink && lit ? .shut : .ahead)).opacity(lit ? 1 : 0)
                 drawn(RaceGallop.glasses(horse)).opacity(lit ? 0 : 1)
             }
-            .offset(x: square, y: -door + square * (pushed ? 9 : 10))
+            .offset(x: square, y: -door + square * (10 - (aimed ? 1 : 0) - (pushed ? 1 : 0)))
             .frame(width: wide + 28, height: tall, alignment: .bottom).clipped()
-            RaceDoor(lit: lit).frame(width: wide - 28, height: door)
+            RaceDoor(much: much).frame(width: wide - 28, height: door)
         }
         .frame(width: wide, height: tall)
         .background {
-            fallen(560, 640, lit ? aimed ? 0.3 : 0.2 : 0).offset(y: -170)
+            fallen(560, 640, 0.32 * much).offset(y: -170)
             // And what gets out over the door.
-            fallen(620, 210, lit ? aimed ? 0.26 : 0.16 : 0).offset(y: tall / 2 + 34)
+            fallen(620, 210, 0.28 * much).offset(y: tall / 2 + 34)
         }
         .overlay(alignment: .top) { BigLamp(width: 170, lit: lit).overlay { RaceBarn.paint.opacity(lit ? 0 : 0.4) }.offset(y: -46) }
         .overlay(alignment: place < 3 ? .topLeading : .topTrailing) { card.offset(y: -RaceStable.top + Big.edge - 14) }
         .animation(.lamp(lit), value: lit)
+        .animation(.easeOut(duration: 0.12), value: aimed)
         .task(id: still) {
             while !still, !Task.isCancelled {
                 try? await Task.sleep(for: .seconds(.random(in: 1.8...6)))
@@ -165,7 +168,8 @@ private struct RaceStall: View {
         .frame(width: long, alignment: near ? .topLeading : .topTrailing)
         .offset(x: near ? room - long : place == 5 ? -RaceStable.wide : 0)
         .opacity(aimed ? 1 : 0)
-        .animation(.easeOut(duration: aimed ? 0.2 : 0.08), value: aimed)
+        // The last one's gone before this one comes.
+        .animation(aimed ? .easeOut(duration: 0.16).delay(0.07) : .linear(duration: 0.07), value: aimed)
         .allowsHitTesting(false)
         .accessibilityHidden(true)
     }
@@ -173,7 +177,7 @@ private struct RaceStall: View {
 
 /// The bottom half of a door. It's the phone's.
 private struct RaceDoor: View {
-    let lit: Bool
+    let much: Double
 
     var body: some View {
         ZStack(alignment: .top) {
@@ -181,7 +185,7 @@ private struct RaceDoor: View {
             HStack(spacing: 3) { ForEach(0..<6, id: \.self) { i in LinearGradient(colors: [Color(rgb: i % 2 == 0 ? 0x7a4e2c : 0x71472a), Color(rgb: 0x46291a)], startPoint: .top, endPoint: .bottom) } }
             LinearGradient(colors: [Color(rgb: 0xb07a48), Color(rgb: 0x7a4e2c)], startPoint: .top, endPoint: .bottom).frame(height: 18)
         }
-        .overlay { Color(rgb: 0x0c090b).opacity(lit ? 0 : 0.84) }
+        .overlay { Color(rgb: 0x0c090b).opacity(0.84 * (1 - much)) }
     }
 }
 

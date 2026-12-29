@@ -45,9 +45,9 @@ struct RaceHome: View {
         let nose = dark ? 1804 : (Big.size.width + all) / 2 - (all > big ? 10 : 0), back = nose - big, end = back - next * CGFloat(friends.count)
         func x(_ i: Int) -> CGFloat { end - each * (CGFloat(i) + 0.5) }
         func beside(_ i: Int) -> CGFloat { back - next * (CGFloat(i) + 0.5) }
-        var signs = rest.enumerated().map { i, place in RaceNames.Sign(id: place.id, x: x(i) + small * 2, y: floor - (place.people.count > 4 ? 58 : 47) * small - 8, names: place.people.map { evening.name($0.id) }) }
+        var signs = rest.enumerated().map { i, place in RaceNames.Sign(id: place.id, x: x(i) + small * 2, y: floor - (place.people.count > 2 ? 61 : 47) * small - 8, names: place.people.map { evening.name($0.id) }) }
         if named {
-            signs = up.enumerated().map { i, one in .init(id: -1 - i, x: nose - (28 + CGFloat(i) * 13) * q, y: floor - 41 * q - 8, names: [evening.name(one.id)]) } + friends.enumerated().map { i, one in .init(id: -3 - i, x: beside(i), y: floor - 28 * person - 8, names: [evening.name(one.id)]) } + signs
+            signs = up.enumerated().map { i, one in .init(id: -1 - i, x: nose - (28 + CGFloat(i) * 13) * q, y: floor - (41 + CGFloat(i) * 1.5) * q - 8, names: [evening.name(one.id)]) } + friends.enumerated().map { i, one in .init(id: -3 - i, x: beside(i), y: floor - 28 * person - 8, names: [evening.name(one.id)]) } + signs
         }
         return ZStack {
             RaceMount(horse: first, riders: up.map(\.nounDay), lights: evening.lights(Array(up)), square: q, still: evening.still, hops: true).position(x: nose - 21 * q, y: floor - 21 * q)
@@ -90,7 +90,9 @@ struct RaceMount: View {
         Canvas { c, size in
             let pen = Pen(left: 0, right: size.width)
             pen.stamp(c, RaceLight.falls, .black.opacity(0.6), room, room + 43 * q, 40 * q, 5 * q, smooth: true)
-            pen.mount(c, horse, nil, riders, lights, q: q, nose: room + wide, ground: room + (45 - Double(up)) * q, rise: Double(up), beat: up > 0 ? 1 : 0, air: dark ? Color(rgb: 0x0b0912).opacity(0.5) : nil, halo: dark ? 0.55 : 0, shut: blink)
+            let seat = RaceSeat(square: q, nose: room + wide, ground: room + (45 - Double(up)) * q, rise: Double(up), beat: up > 0 ? 1 : 0)
+            if dark { pen.shine(c, lights, seat, 0.55) }
+            pen.mount(c, horse, nil, riders, lights, seat, air: dark ? Color(rgb: 0x0b0912).opacity(0.5) : nil, halo: dark ? 0.3 : 0, shut: blink)
         }
         .frame(width: wide + room * 2, height: tall + room * 2)
         // It's measured from the ground, and there's room round it for the light.

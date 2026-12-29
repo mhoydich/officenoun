@@ -11,6 +11,8 @@ final class RaceReel {
         /// How far he's got, out of one, and how far that is along the straight.
         var far = 0.0, x = 0.0
         var loud = 0.0, beat = 0.0
+        /// Which way whoever's on him is holding their phone, and which way they've decided to.
+        var aim = 0.0, want = 0.0
         /// How far he is into his stride when he starts, so they're not all in step.
         let start: Double
         var rings: [Ring] = []
@@ -31,7 +33,7 @@ final class RaceReel {
     nonisolated static let squares: [Double] = [8, 8, 7, 7, 6, 6]
     /// How far down the sheet each of them runs, and how big things are that far down. It's the same amount smaller for every unit up, so a straight line across the track stays straight.
     nonisolated static let rows: [Double] = [1004, 884, 773, 672, 582, 502]
-    nonisolated static func long(_ riders: Int) -> Double { riders < 2 ? 42 : riders < 3 ? 54 : 58 }
+    nonisolated static func long(_ riders: Int) -> Double { riders < 2 ? 42 : 54 }
     nonisolated static func scale(_ row: Double) -> Double { 6.0 / 7 + (row - 502) / 502 * 2 / 7 }
 
     private(set) var runners: [Runner] = []
@@ -127,6 +129,7 @@ final class RaceReel {
         guard opened != nil else { return }
         place()
         if !still { if late { camera.cut(noses, row: 1 - swing) } else { camera.follow(noses, row: 1 - swing, for: time) } }
+        reach(for: time)
         come(closer: time)
     }
 
@@ -136,6 +139,44 @@ final class RaceReel {
         // If the camera's staying where it is, there's less room behind them until they've come some of the way.
         let first = still ? RaceCamera.course - 640 * (1 - lead) : lead * RaceCamera.course, room = still ? min(1, 0.22 + 0.78 * lead) : 1
         for i in runners.indices { runners[i].x = first - room * RaceCamera.behind((lead - runners[i].far) * RaceCamera.course, late: lead) }
+    }
+
+    /// Nobody holds their phone up in front of somebody else if they can help it, or where somebody nearer's in front of it.
+    private func reach(for time: Double) {
+        /// `deep` is how far back it is, and it's only worth keeping clear of if it's somebody's who's here.
+        struct Thing { let deep: Double, box: CGRect, dear: Bool }
+        func nose(_ one: Runner) -> Double { one.scale * (one.x - camera.at) + over(one) }
+        func phone(_ i: Int, _ one: Runner, _ aim: Double) -> CGRect {
+            let q = one.square, it = RacePainter.held(i, of: min(8, one.lights.count), aim: aim)
+            return CGRect(x: nose(one) - (42 - it.x) * q, y: Self.rows[one.lane] - (47 + it.up) * q, width: 6 * q, height: 10 * q)
+        }
+        var things: [Thing] = []
+        for one in runners {
+            let q = one.square, deep = Double(one.lane)
+            for i in one.riders.indices {
+                let at = RacePainter.sits(i, of: one.riders.count)
+                things.append(Thing(deep: deep, box: CGRect(x: nose(one) - (37 + at.back) * q, y: Self.rows[one.lane] - (38 + at.up) * q, width: 18 * q, height: 18 * q), dear: !one.lights.isEmpty))
+            }
+            for i in one.lights.indices.prefix(8) { things.append(Thing(deep: deep - 0.1, box: phone(i, one, one.aim), dear: true)) }
+        }
+        for (k, one) in runners.enumerated() where !one.lights.isEmpty {
+            let mine = Double(one.lane), some = things.filter { $0.deep >= mine ? $0.dear : $0.deep < mine - 0.5 }
+            var best = (aim: 0.0, bother: Double.infinity)
+            for aim in stride(from: -0.75, through: 1, by: 0.125) {
+                // They'd sooner keep still, and they'd sooner have it halfway.
+                var bother = 0.05 * abs(aim) + 0.1 * abs(aim - one.want)
+                for i in one.lights.indices.prefix(8) {
+                    let phone = phone(i, one, aim)
+                    for thing in some where thing.box.intersects(phone) {
+                        let both = thing.box.intersection(phone)
+                        bother += both.width * both.height / (phone.width * phone.height)
+                    }
+                }
+                if bother < best.bother { best = (aim, bother) }
+            }
+            runners[k].want = best.aim
+            runners[k].aim += min(4 * time, max(-4 * time, (best.aim - one.aim) * (1 - exp(-time / 0.1))))
+        }
     }
 
     /// When there's nothing in it at the end, it goes in closer, as long as nobody with a light goes out of the picture.

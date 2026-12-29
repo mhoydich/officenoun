@@ -38,30 +38,53 @@ extension RaceInk {
 
     // MARK: A horse, and whoever's on him
 
-    /// `nose` and `ground` are where the end of his nose is and what he's standing on. `rise` is how far they're up out of the saddle, `beat` is a thumb that's just come down,
-    /// `air` is what the light's doing to them, and `halo` is how much of their own light you can see round the phone.
-    func mount(_ c: GraphicsContext, _ horse: Int, _ step: Int?, _ riders: [Int], _ lights: [RaceReel.Light], q: Double, nose: Double, ground: Double, rise: Double = 0, beat: Double = 0, air: Color? = nil, halo: Double = 0.5, shut: Bool = false) {
-        let him = RaceGallop.horse(horse, step, shut: shut), x = (nose - Double(RaceGallop.nose) * q).rounded(), top = (ground - Double(RaceGallop.ground) * q).rounded(), wide = Double(RaceGallop.wide) * q, tall = Double(RaceGallop.tall) * q
+    func mount(_ c: GraphicsContext, _ horse: Int, _ step: Int?, _ riders: [Int], _ lights: [RaceReel.Light], _ seat: RaceSeat, air: Color? = nil, halo: Double = 0, shut: Bool = false) {
+        let q = seat.square, him = RaceGallop.horse(horse, step, shut: shut), x = seat.left, top = seat.top, wide = Double(RaceGallop.wide) * q, tall = Double(RaceGallop.tall) * q
         func layer(_ image: CGImage?, _ x: Double, _ y: Double, _ wide: Double, _ tall: Double) { draw(c, image, x, y, wide, tall); if let air { stamp(c, image, air, x, y, wide, tall) } }
         layer(him.behind, x, top, wide, tall)
-        let apart = Self.apart(riders.count)
-        for (i, day) in riders.enumerated().reversed() { layer(RaceGallop.rider(day, shut: shut), x - (2 + Double(i) * apart).rounded() * q, top + (5 - Double(him.up) - (i == 0 ? rise : 0)) * q, 32 * q, 32 * q) }
-        phones(c, lights, riders.first.map(RaceGallop.sleeve) ?? 0, x, top - rise * q, q, beat, halo)
+        for (i, day) in riders.enumerated().reversed() {
+            let at = Self.sits(i, of: riders.count)
+            layer(RaceGallop.rider(day, shut: shut), x - at.back * q, top + (5 - Double(him.up) - at.up - (i == 0 ? seat.rise : 0)) * q, 32 * q, 32 * q)
+        }
+        if riders.count > 1 {
+            // There's only room for one on a horse, so there's a plank.
+            let left = x - (Self.sits(1, of: riders.count).back - 7) * q, y = top + (37 - Double(him.up) - Self.sits(1, of: riders.count).up) * q
+            box(c, Color(rgb: 0xb07a48), left, y, 16 * q, q)
+            box(c, Color(rgb: 0x71472a), left, y + q, 16 * q, q)
+            if let air { box(c, air, left, y, 16 * q, 2 * q) }
+        }
+        phones(c, lights, riders.first.map(RaceGallop.sleeve) ?? 0, seat, halo)
         layer(him.front, x, top, wide, tall)
     }
-    /// How far back everybody else on him is sitting.
-    static func apart(_ riders: Int) -> Double { riders > 2 ? 16 / Double(riders - 1) : 12 }
+    /// How far back everybody's sitting, and how far up. The second one's looking over the first one's shoulder, and after that they're on their shoulders.
+    static func sits(_ i: Int, of many: Int) -> (back: Double, up: Double) { i < 1 ? (2, 0) : i < 2 ? (14, 4) : many < 4 ? (8, 20) : i < 3 ? (3, 20) : (15, 23) }
 
     /// Where somebody's holding theirs, in his squares. It's clear of whoever's in front, and past four of them the rest are over the top.
-    static func held(_ i: Int, of many: Int) -> (x: Double, up: Double) { many < 2 ? (34, 0) : (30 + Double(i % 4) * (many < 3 ? 8 : 5) + (i < 4 ? 0 : 2), i < 4 ? 0 : 11) }
+    /// `aim` is which way their arm goes: one's straight up, nought's halfway, and less than that's further out in front.
+    static func held(_ i: Int, of many: Int, aim: Double = 0) -> (x: Double, up: Double) {
+        let way = (1 - aim) * .pi / 4, x = many < 2 ? 34 : 30 + Double(i % 4) * (many < 3 ? 8 : 5) + (i < 4 ? 0 : 2)
+        return (x + (15.5 * sin(way) - 11).rounded(), (i < 4 ? 0 : 11) + (15.5 * cos(way) - 11).rounded())
+    }
+
+    /// Their light on whatever's behind them. It goes down before anybody does, so it's never in somebody else's face.
+    func shine(_ c: GraphicsContext, _ lights: [RaceReel.Light], _ seat: RaceSeat, _ much: Double, _ wide: Double = 34, _ tall: Double = 34) {
+        for (i, light) in lights.prefix(8).enumerated() {
+            let it = Self.held(i, of: min(8, lights.count), aim: seat.aim), q = seat.square
+            glow(c, Color(rgb: RaceLight.deep(light.tint)).opacity(min(1, much * (1 + seat.beat)) / (lights.count > 4 ? 1.6 : 1)), seat.left + (it.x + 3) * q, seat.top + (5 - seat.rise - it.up) * q, wide * q, tall * q)
+        }
+    }
 
     /// They're holding it out in front of them, over his head, and it's the same colour as the one in their hand. Whoever's got the remote's holding that.
-    private func phones(_ c: GraphicsContext, _ lights: [RaceReel.Light], _ sleeve: UInt32, _ x: Double, _ top: Double, _ q: Double, _ beat: Double, _ halo: Double) {
+    private func phones(_ c: GraphicsContext, _ lights: [RaceReel.Light], _ sleeve: UInt32, _ seat: RaceSeat, _ halo: Double) {
+        let q = seat.square, beat = seat.beat, many = min(8, lights.count)
+        // There's a bit of it close round the phone, whoever that's in front of.
+        if halo > 0 { shine(c, lights, seat, halo, 16, 20) }
         for (i, light) in lights.prefix(8).enumerated().reversed() {
-            let it = Self.held(i, of: min(8, lights.count)), at = x + it.x * q, top = top - it.up * q
-            if halo > 0 { glow(c, Color(rgb: RaceLight.deep(light.tint)).opacity(min(1, halo * (1 + beat)) / (lights.count > 4 ? 1.6 : 1)), at + 3 * q, top + 5 * q, 34 * q, 34 * q) }
+            let from = Self.held(i, of: many), it = Self.held(i, of: many, aim: seat.aim), at = seat.left + it.x * q, top = seat.top - (seat.rise + it.up) * q
+            // From their shoulder to the corner of it, a square at a time.
+            let along = it.x - from.x + 10 + (2 * max(0, seat.aim)).rounded(), high = it.up - from.up + 10, steps = max(along, high)
             var arm = Path()
-            for step in 0..<11 { arm.addRect(CGRect(x: at - Double(11 - step) * q, y: top + Double(20 - step) * q, width: 3 * q, height: 2 * q)) }
+            for step in 0...Int(steps) { arm.addRect(CGRect(x: at + (from.x - it.x - 11 + (along * Double(step) / steps).rounded()) * q, y: top + (10 + high - (high * Double(step) / steps).rounded()) * q, width: 3 * q, height: 2 * q)) }
             c.fill(arm, with: .color(Color(rgb: Horse.mix(sleeve, 0x100c18, 0.35))))
             if light.remote {
                 box(c, Color(rgb: 0x0b0b10), at + q, top - q, 4 * q, 11 * q)
@@ -72,6 +95,16 @@ extension RaceInk {
             }
         }
     }
+}
+
+/// Where a horse is, and what whoever's on him is up to. `nose` and `ground` are where the end of his nose is and what he's standing on, `rise` is how far they're up out of the saddle,
+/// `beat` is a thumb that's just come down, and `aim` is which way they're holding their phone.
+struct RaceSeat {
+    let square: Double, nose: Double, ground: Double
+    var rise = 0.0, beat = 0.0, aim = 0.0
+
+    var left: Double { (nose - Double(RaceGallop.nose) * square).rounded() }
+    var top: Double { (ground - Double(RaceGallop.ground) * square).rounded() }
 }
 
 /// The shapes light makes. Each of them's one small soft picture, and it's stretched.
