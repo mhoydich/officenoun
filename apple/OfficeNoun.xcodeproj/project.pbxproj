@@ -28,6 +28,7 @@
 		178489CF5318B8E2DE1B1394 /* Station in Resources */ = {isa = PBXBuildFile; fileRef = A05F0EABAC5E6B18FBB68D52 /* Station */; };
 		1792B26E5F745390008FE8ED /* StationScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01C0D74D07B62833C4333BB4 /* StationScreen.swift */; };
 		17BD259170CFFADDCBAA8601 /* StationArt.swift in Sources */ = {isa = PBXBuildFile; fileRef = B36C8006C375F5AE025FA183 /* StationArt.swift */; };
+		17D6A8A1E011868DF51C6F96 /* LeavesFrontLino.swift in Sources */ = {isa = PBXBuildFile; fileRef = BAF4D769E5D06EA21BEA8241 /* LeavesFrontLino.swift */; };
 		185CD6CDFA464739A8CCCEA3 /* Nod.swift in Sources */ = {isa = PBXBuildFile; fileRef = E2BBC4157496068BCFBE176E /* Nod.swift */; };
 		19F23D214B736C3A12A1AFCD /* StationScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01C0D74D07B62833C4333BB4 /* StationScreen.swift */; };
 		1A14257D864D170A7C14472C /* Tabletop.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12A66E65E9B4F29E9F8ADB90 /* Tabletop.swift */; };
@@ -42,6 +43,7 @@
 		261208CBEE133D3A0271E1B8 /* LeafHang.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0EB5C4E49C852C6E22B1D88D /* LeafHang.swift */; };
 		26294B7B17B1B9800CE1E7F9 /* NowPlaying.swift in Sources */ = {isa = PBXBuildFile; fileRef = 595C3C573EC74ED24A3BE975 /* NowPlaying.swift */; };
 		27B18E0E78600B337B74913B /* Wall.swift in Sources */ = {isa = PBXBuildFile; fileRef = 282BC1D206D666A9C4DF483C /* Wall.swift */; };
+		296BF0DFC660CDCF3BE5A08C /* LeafTuesdayNight.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6527B0322D9316AD75FA57B9 /* LeafTuesdayNight.swift */; };
 		297A421D001B8072F6FA051E /* Nameplate.swift in Sources */ = {isa = PBXBuildFile; fileRef = D741A6F9F978C708C95C9DAC /* Nameplate.swift */; };
 		29BD926FE13C928C57B4A397 /* LeafSquad.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6C7DE1C29ACAED4466D8D3EA /* LeafSquad.swift */; };
 		2CDA90E51EEFDD632883D4C6 /* PlayerScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 80C6FE17578B6FA501AF5996 /* PlayerScreen.swift */; };
@@ -80,6 +82,7 @@
 		4D91A3699B73424E2F1B3F17 /* BroadcastService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6F61FA089CD7AE7E45E42A6A /* BroadcastService.swift */; };
 		4E5B28E98FF5ADD5B407C899 /* PuckNight.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8DABC2D8A6CA6CBA73A85C49 /* PuckNight.swift */; };
 		4ED4A26C3218400804D21DA1 /* AirFieldUmpire.swift in Sources */ = {isa = PBXBuildFile; fileRef = FAD36E09FF58778B8C3454B0 /* AirFieldUmpire.swift */; };
+		4EDD46AEF56568CF786AEA72 /* LeafCoverOwl.swift in Sources */ = {isa = PBXBuildFile; fileRef = E49709DC98BE8DDC2CB1E64C /* LeafCoverOwl.swift */; };
 		4F8F6AD13B1F0B279485429B /* Minute.swift in Sources */ = {isa = PBXBuildFile; fileRef = 036105726762B4C02AE7EFE9 /* Minute.swift */; };
 		52EC2137C01F3DAE3B47D81A /* Lights.swift in Sources */ = {isa = PBXBuildFile; fileRef = 303DD8ACB3748D39AFBDD1BE /* Lights.swift */; };
 		55147D7A3343BE0D814D26BC /* RosterScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 325E7C9C96DABC009B92CA26 /* RosterScreen.swift */; };
@@ -89,6 +92,7 @@
 		58A59B8C9FAD0704F7B58EA3 /* Puck.swift in Sources */ = {isa = PBXBuildFile; fileRef = 71773AEDB19ABD137BEBB0D5 /* Puck.swift */; };
 		58E89034DE33FFAB4E3E700F /* Starters.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D1F62374961C493A91D6E04 /* Starters.swift */; };
 		58F6937415A8BBF088EF9BB0 /* Collection.swift in Sources */ = {isa = PBXBuildFile; fileRef = C474F90D0565A6A26ABF5BED /* Collection.swift */; };
+		59F890F578363DFC8A2C8062 /* LeafHangFrame.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6CB70B9FA6056186EA1FD642 /* LeafHangFrame.swift */; };
 		5E86A7858C3C34085B0B84FC /* StationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1FF724665897D161DB6B055A /* StationTests.swift */; };
 		5F960598F4A4E036293B2700 /* PuckNight.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8DABC2D8A6CA6CBA73A85C49 /* PuckNight.swift */; };
 		60CE9CE7E34E3BA341393C58 /* StationModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8F4C7BFD5CACECBC471BE364 /* StationModel.swift */; };
@@ -127,6 +131,7 @@
 		8A79E7DF8BA41FF092AE8BC2 /* PlayerScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 80C6FE17578B6FA501AF5996 /* PlayerScreen.swift */; };
 		8AA0A88F33E7A72B9BE2F450 /* Reader.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD05971A5E303F6AC667899D /* Reader.swift */; };
 		8B61139BC1F5DAD6758BD0B9 /* Tuesday.swift in Sources */ = {isa = PBXBuildFile; fileRef = 75FFAACC00986ACE890DF3B7 /* Tuesday.swift */; };
+		8C658E1DD1A4617437C6AA80 /* LeafFortnightPencil.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7265F9F8E5D6DF6D32AE5D43 /* LeafFortnightPencil.swift */; };
 		8CF91781B7A552C7CC05A472 /* ReminderManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 910278F56A8C09E8559AA6B3 /* ReminderManager.swift */; };
 		8E4A93A1323201B2034D116D /* PuckOwl.swift in Sources */ = {isa = PBXBuildFile; fileRef = FDF0BA2BB38C95F783143CE8 /* PuckOwl.swift */; };
 		8F849C242AEB628A59B8ED7C /* AirFieldShader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01FF92561DADD374ADCC283E /* AirFieldShader.swift */; };
@@ -152,6 +157,7 @@
 		A4344004DEEFAA7FD8ADDB43 /* PuckNight.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8DABC2D8A6CA6CBA73A85C49 /* PuckNight.swift */; };
 		A4956C451AAA8D90E91FA9BA /* People.swift in Sources */ = {isa = PBXBuildFile; fileRef = 178BCA25FC9AC683C4BCAE46 /* People.swift */; };
 		A4DFBF977C890303E09C5D51 /* Magazine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 774EF6EA7C202D602F3D6E41 /* Magazine.swift */; };
+		A4F3FD59CEC256AB4E978EB4 /* LeavesFrontCast.swift in Sources */ = {isa = PBXBuildFile; fileRef = 757AB84D884C4D69D25C3CE2 /* LeavesFrontCast.swift */; };
 		A50FDD1A4891E3BD8FAA9DB7 /* Tuesday.swift in Sources */ = {isa = PBXBuildFile; fileRef = 75FFAACC00986ACE890DF3B7 /* Tuesday.swift */; };
 		A72FD8D68753A33CF0E88D3F /* LeafBlank.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4DD358FFDAC28FFD52F81942 /* LeafBlank.swift */; };
 		A7FB2985AFB8B46C009F0783 /* CoinView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5BB570DD51A7F7E56B115A2 /* CoinView.swift */; };
@@ -166,6 +172,7 @@
 		B02789B5FA8E4EBB8874236E /* LiveScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = B29ADA5D2A74FF7C56680BE5 /* LiveScreen.swift */; };
 		B272BC4FCCA9888E65A826DD /* Collection.swift in Sources */ = {isa = PBXBuildFile; fileRef = C474F90D0565A6A26ABF5BED /* Collection.swift */; };
 		B575FF7274E115107B034B9D /* Air.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1395D9D46B12E2FF51738844 /* Air.swift */; };
+		B6260E0A73596353A49692BC /* LeafTuesdaySky.swift in Sources */ = {isa = PBXBuildFile; fileRef = 295DA8FA8751038F8247B7CD /* LeafTuesdaySky.swift */; };
 		B74377B5D7FD01EC0078B8DF /* Nap.swift in Sources */ = {isa = PBXBuildFile; fileRef = 38F984E92ACB6181C0CDA8B6 /* Nap.swift */; };
 		B75692B4DCDA1488C5EA5690 /* Band.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7EC4FD32C1591D06C36240DD /* Band.swift */; };
 		B76E71709470CE0B04FF353E /* Pixels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 607F0C879D546BB445B981D2 /* Pixels.swift */; };
@@ -191,6 +198,8 @@
 		D68093E58083573D5ECF88BF /* Senses.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD6B8CB315A648AD412BFB5F /* Senses.swift */; };
 		D684A9A2E617A41A91854A6F /* SettingsScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = A50A8F7251F40A664DDD8416 /* SettingsScreen.swift */; };
 		D712CBAEA3CD53F96833AC52 /* Sounds.swift in Sources */ = {isa = PBXBuildFile; fileRef = 95735C484DC648788B048818 /* Sounds.swift */; };
+		D8827CAFCB4A537C92CA09E1 /* LeafFortnightCross.swift in Sources */ = {isa = PBXBuildFile; fileRef = 952001FCDD43CA4923FD71EE /* LeafFortnightCross.swift */; };
+		D88637344AC445765A5EA12E /* LeafTuesdayClock.swift in Sources */ = {isa = PBXBuildFile; fileRef = 196F33C3F745A47296D20C8F /* LeafTuesdayClock.swift */; };
 		DA3FCE9D9AD69602C0C8CB29 /* Press.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1A9C3E455F730CA85B4744C /* Press.swift */; };
 		DBE7D3E4C7F8EE55C49333E1 /* Clicks.swift in Sources */ = {isa = PBXBuildFile; fileRef = 94AF304C32DC0F675FB0FD76 /* Clicks.swift */; };
 		DC31085D8B2ECCBE01DDF845 /* Coin.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0AAF88A86CE57B8D2FD5CD59 /* Coin.swift */; };
@@ -286,6 +295,7 @@
 		1395D9D46B12E2FF51738844 /* Air.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Air.swift; sourceTree = "<group>"; };
 		16511EE96FC1117470D5DC0D /* PuckFingers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PuckFingers.swift; sourceTree = "<group>"; };
 		178BCA25FC9AC683C4BCAE46 /* People.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = People.swift; sourceTree = "<group>"; };
+		196F33C3F745A47296D20C8F /* LeafTuesdayClock.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LeafTuesdayClock.swift; sourceTree = "<group>"; };
 		1BD04A91F12F503CD1CD96D2 /* OfficeNounTV.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = OfficeNounTV.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		1C2285904ABC861C23A4E243 /* AirFieldFingers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AirFieldFingers.swift; sourceTree = "<group>"; };
 		1E16B95572BAC70AB9AB9984 /* Paper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Paper.swift; sourceTree = "<group>"; };
@@ -294,6 +304,7 @@
 		1FF724665897D161DB6B055A /* StationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StationTests.swift; sourceTree = "<group>"; };
 		238292C6BF8B4BE964A18DB0 /* Card.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Card.swift; sourceTree = "<group>"; };
 		282BC1D206D666A9C4DF483C /* Wall.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Wall.swift; sourceTree = "<group>"; };
+		295DA8FA8751038F8247B7CD /* LeafTuesdaySky.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LeafTuesdaySky.swift; sourceTree = "<group>"; };
 		303DD8ACB3748D39AFBDD1BE /* Lights.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Lights.swift; sourceTree = "<group>"; };
 		317BC9C51C5A9011EE3667E8 /* CardExporter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CardExporter.swift; sourceTree = "<group>"; };
 		325E7C9C96DABC009B92CA26 /* RosterScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RosterScreen.swift; sourceTree = "<group>"; };
@@ -319,16 +330,20 @@
 		5F2B1DBE4A020B46F30FB572 /* PhoneTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhoneTests.swift; sourceTree = "<group>"; };
 		607F0C879D546BB445B981D2 /* Pixels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Pixels.swift; sourceTree = "<group>"; };
 		613F358B60D284BE456A3684 /* OfficeNounApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OfficeNounApp.swift; sourceTree = "<group>"; };
+		6527B0322D9316AD75FA57B9 /* LeafTuesdayNight.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LeafTuesdayNight.swift; sourceTree = "<group>"; };
 		666373198E11BEFB1F5527DA /* Postcards.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Postcards.swift; sourceTree = "<group>"; };
 		679B22C814A727038322524C /* Sketch.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sketch.swift; sourceTree = "<group>"; };
 		6C7DE1C29ACAED4466D8D3EA /* LeafSquad.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LeafSquad.swift; sourceTree = "<group>"; };
+		6CB70B9FA6056186EA1FD642 /* LeafHangFrame.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LeafHangFrame.swift; sourceTree = "<group>"; };
 		6F048126F574CE23553B4BB6 /* LeafDoors.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LeafDoors.swift; sourceTree = "<group>"; };
 		6F1D26476FB5DB12607773CA /* AirView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AirView.swift; sourceTree = "<group>"; };
 		6F61FA089CD7AE7E45E42A6A /* BroadcastService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BroadcastService.swift; sourceTree = "<group>"; };
 		71773AEDB19ABD137BEBB0D5 /* Puck.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Puck.swift; sourceTree = "<group>"; };
+		7265F9F8E5D6DF6D32AE5D43 /* LeafFortnightPencil.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LeafFortnightPencil.swift; sourceTree = "<group>"; };
 		72EA11276683F1DE70655AB4 /* AirFieldView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AirFieldView.swift; sourceTree = "<group>"; };
 		72FCA04D7BEA454374BB503A /* Moving.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Moving.swift; sourceTree = "<group>"; };
 		7328C9BB661B2C4AC22E3009 /* LeafFortnight.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LeafFortnight.swift; sourceTree = "<group>"; };
+		757AB84D884C4D69D25C3CE2 /* LeavesFrontCast.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LeavesFrontCast.swift; sourceTree = "<group>"; };
 		75FFAACC00986ACE890DF3B7 /* Tuesday.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Tuesday.swift; sourceTree = "<group>"; };
 		774EF6EA7C202D602F3D6E41 /* Magazine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Magazine.swift; sourceTree = "<group>"; };
 		78468EA2E4CA559EEE39BC21 /* PaperView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaperView.swift; sourceTree = "<group>"; };
@@ -346,6 +361,7 @@
 		8F85D466923F26BC6B8F6F52 /* Grip.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Grip.swift; sourceTree = "<group>"; };
 		910278F56A8C09E8559AA6B3 /* ReminderManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReminderManager.swift; sourceTree = "<group>"; };
 		94AF304C32DC0F675FB0FD76 /* Clicks.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Clicks.swift; sourceTree = "<group>"; };
+		952001FCDD43CA4923FD71EE /* LeafFortnightCross.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LeafFortnightCross.swift; sourceTree = "<group>"; };
 		95735C484DC648788B048818 /* Sounds.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sounds.swift; sourceTree = "<group>"; };
 		97C141FBAAD9897CEF9CA6A7 /* VisitorWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VisitorWidget.swift; sourceTree = "<group>"; };
 		9A09742758A55C86C5316F22 /* Welcome.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Welcome.swift; sourceTree = "<group>"; };
@@ -366,6 +382,7 @@
 		B40CAC2EF8E14AEF85168CC7 /* Room.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Room.swift; sourceTree = "<group>"; };
 		B5BB570DD51A7F7E56B115A2 /* CoinView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoinView.swift; sourceTree = "<group>"; };
 		B7F5F09E9BEA31D5EF092A25 /* GuideScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GuideScreen.swift; sourceTree = "<group>"; };
+		BAF4D769E5D06EA21BEA8241 /* LeavesFrontLino.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LeavesFrontLino.swift; sourceTree = "<group>"; };
 		BB8F29F9888E1E4B1CC0ADF0 /* Lineup.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Lineup.swift; sourceTree = "<group>"; };
 		BC2C233D8AD5E6C60CB05B41 /* Posters.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Posters.swift; sourceTree = "<group>"; };
 		BC4A007F3B8878D010D24ED4 /* Aside.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Aside.swift; sourceTree = "<group>"; };
@@ -389,6 +406,7 @@
 		DF13E7DB2B09C816B6AE4641 /* Perch.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Perch.swift; sourceTree = "<group>"; };
 		DF30EB5646CE97F323290133 /* Spot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Spot.swift; sourceTree = "<group>"; };
 		E2BBC4157496068BCFBE176E /* Nod.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Nod.swift; sourceTree = "<group>"; };
+		E49709DC98BE8DDC2CB1E64C /* LeafCoverOwl.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LeafCoverOwl.swift; sourceTree = "<group>"; };
 		E5F64262019E1642F1F2BFDA /* Squad.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Squad.swift; sourceTree = "<group>"; };
 		E9502DAF1ACC735158079F36 /* Palms.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Palms.swift; sourceTree = "<group>"; };
 		E9E2BC270408D50F71413FE7 /* Doors.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Doors.swift; sourceTree = "<group>"; };
@@ -588,14 +606,23 @@
 				D4D127F647DCCD400EDCF9F1 /* Leaf.swift */,
 				4DD358FFDAC28FFD52F81942 /* LeafBlank.swift */,
 				ED25152C148AC71422C7464A /* LeafCover.swift */,
+				E49709DC98BE8DDC2CB1E64C /* LeafCoverOwl.swift */,
 				6F048126F574CE23553B4BB6 /* LeafDoors.swift */,
 				7328C9BB661B2C4AC22E3009 /* LeafFortnight.swift */,
+				952001FCDD43CA4923FD71EE /* LeafFortnightCross.swift */,
+				7265F9F8E5D6DF6D32AE5D43 /* LeafFortnightPencil.swift */,
 				0EB5C4E49C852C6E22B1D88D /* LeafHang.swift */,
+				6CB70B9FA6056186EA1FD642 /* LeafHangFrame.swift */,
 				F345C76555909D282FFB86DE /* Leaflet.swift */,
 				6C7DE1C29ACAED4466D8D3EA /* LeafSquad.swift */,
 				0016AFD178B786FD53725E76 /* LeafTuesday.swift */,
+				196F33C3F745A47296D20C8F /* LeafTuesdayClock.swift */,
+				6527B0322D9316AD75FA57B9 /* LeafTuesdayNight.swift */,
+				295DA8FA8751038F8247B7CD /* LeafTuesdaySky.swift */,
 				0615BAC321F3F84DC0B54CA4 /* LeavesBack.swift */,
 				35540A39E93E4DAA3BE7FE48 /* LeavesFront.swift */,
+				757AB84D884C4D69D25C3CE2 /* LeavesFrontCast.swift */,
+				BAF4D769E5D06EA21BEA8241 /* LeavesFrontLino.swift */,
 				303DD8ACB3748D39AFBDD1BE /* Lights.swift */,
 				BB8F29F9888E1E4B1CC0ADF0 /* Lineup.swift */,
 				D467E87B81AD51F75F50FE69 /* Look.swift */,
@@ -969,15 +996,24 @@
 				FAD385FF068BEA0FC6F7F983 /* Leaf.swift in Sources */,
 				A72FD8D68753A33CF0E88D3F /* LeafBlank.swift in Sources */,
 				216190CABE0A388C5980340B /* LeafCover.swift in Sources */,
+				4EDD46AEF56568CF786AEA72 /* LeafCoverOwl.swift in Sources */,
 				FED604107062BB4DAB73CA24 /* LeafDoors.swift in Sources */,
 				FB6F0DB09BB5D8AC80A4B237 /* LeafFortnight.swift in Sources */,
+				D8827CAFCB4A537C92CA09E1 /* LeafFortnightCross.swift in Sources */,
+				8C658E1DD1A4617437C6AA80 /* LeafFortnightPencil.swift in Sources */,
 				261208CBEE133D3A0271E1B8 /* LeafHang.swift in Sources */,
+				59F890F578363DFC8A2C8062 /* LeafHangFrame.swift in Sources */,
 				29BD926FE13C928C57B4A397 /* LeafSquad.swift in Sources */,
 				977C87C67DB6487543F9CDBF /* LeafTuesday.swift in Sources */,
+				D88637344AC445765A5EA12E /* LeafTuesdayClock.swift in Sources */,
+				296BF0DFC660CDCF3BE5A08C /* LeafTuesdayNight.swift in Sources */,
+				B6260E0A73596353A49692BC /* LeafTuesdaySky.swift in Sources */,
 				AFC2196434A666695CC2A107 /* Leaflet.swift in Sources */,
 				4821981B9CF4237788E51300 /* Lean.swift in Sources */,
 				11D705BA69D73E78EDBF6D4E /* LeavesBack.swift in Sources */,
 				C6C8F204ED1DD75BF4C4C6C9 /* LeavesFront.swift in Sources */,
+				A4F3FD59CEC256AB4E978EB4 /* LeavesFrontCast.swift in Sources */,
+				17D6A8A1E011868DF51C6F96 /* LeavesFrontLino.swift in Sources */,
 				52EC2137C01F3DAE3B47D81A /* Lights.swift in Sources */,
 				1371BFFF5AD7F37E9981FDFA /* Lineup.swift in Sources */,
 				F9D29E36E854F9B0EA273F2F /* Look.swift in Sources */,

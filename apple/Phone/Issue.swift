@@ -37,6 +37,7 @@ final class Issue {
         self.page = min(Self.count, max(1, page))
         band = Band(folder: folder.appendingPathComponent("Sounds", isDirectory: true))
         intake = try? Intake(reading: folder.appendingPathComponent("Heads.json"))
+        fortnight = Fortnight(saved: memory.string(forKey: "fortnight") ?? "")
     }
 
     /// Everybody who could be in it, by what a stranger would call them.
