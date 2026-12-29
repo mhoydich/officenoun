@@ -44,9 +44,9 @@ enum BigRoomScene: Int, CaseIterable {
     private static func dark(_ color: UInt32) -> UInt32 {
         if color == 0xffd05e { return 0x6a4d26 }
         let r = Double(color >> 16 & 255) / 255, g = Double(color >> 8 & 255) / 255, b = Double(color & 255) / 255
-        let light = 0.3 * r + 0.55 * g + 0.15 * b, dye = 0.085
+        let light = 0.3 * r + 0.55 * g + 0.15 * b, dye = 0.1
         func part(_ value: Double, _ shift: UInt32) -> UInt32 { UInt32(max(0, min(255, value * 255))) << shift }
-        return part(0.03 + light * 0.19 + (r - light) * dye, 16) | part(0.028 + light * 0.18 + (g - light) * dye, 8) | part(0.055 + light * 0.235 + (b - light) * dye, 0)
+        return part(0.03 + light * 0.235 + (r - light) * dye, 16) | part(0.028 + light * 0.222 + (g - light) * dye, 8) | part(0.055 + light * 0.28 + (b - light) * dye, 0)
     }
 
     // MARK: Six horses and the sun going down
@@ -68,7 +68,8 @@ enum BigRoomScene: Int, CaseIterable {
         for x in 0..<5 { page.fill(x * 16 - (run * 4) % 16, level + 1, 1, 4, 0xffe7c0) }
         for (i, x) in [0, 13, 31, 47, 60, 78].enumerated() { page.fill((x - run * 6 % 96 + 192) % 96 - 6, 51 + (i * 5) % 12, 5, 1, 0xe98a55) }
 
-        let stride = Double(run % 8) / 8 + 0.36
+        // They're asleep with their legs out, so that in the dark they're still horses.
+        let stride = Double(run % 8) / 8 + 0.485
         for (x, y, size, off, coat) in [
             (31.5, 24.0, 0.80, 0.55, Coat(near: 0xa4445a, far: 0x853653, mane: 0x7a2c4f, glasses: 0xff9fb0, rim: 0xffbd70)),
             (23.5, 32.5, 0.92, 0.25, Coat(near: 0x6f2b48, far: 0x57213e, mane: 0x451934, glasses: 0x81ddc7, rim: 0xffb75e)),

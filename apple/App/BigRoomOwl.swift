@@ -18,7 +18,7 @@ final class BigRoomVoice: ObservableObject {
     static let shut = "the door’s shut.\nit opens from this side."
     static let stuck = "the door’s stuck.\nsee if the wi-fi’s on."
     static let open = "point a phone at the square."
-    static let house = "that’s everybody the floor will hold."
+    static let house = "no more room on the floor."
 
     /// NAME is whoever it's about. If they've got a very long one he leaves it out.
     private static let lines: [About: [String]] = [
@@ -45,10 +45,10 @@ final class BigRoomVoice: ObservableObject {
             let now = ContinuousClock.now
             arrivals = arrivals.filter { now - $0 < .seconds(4) } + [now]
             greets.toggle()
-            if crowd == 7 { say(.full) } else if arrivals.count == 3 { say(.crowd) } else if arrivals.count < 3, greets || crowd == 1 { say(.came, who.name) }
+            if crowd == BigRoomFloor.holds { say(.full) } else if arrivals.count == 3 { say(.crowd) } else if arrivals.count < 3, greets || crowd == 1 { say(.came, who.name) }
         case .bumped(let who):
             // Either he's said hello to them or he says this. Both would be going on about it.
-            if !greets, arrivals.count < 3, crowd < 7 { say(.bumped, who.name) }
+            if !greets, arrivals.count < 3, crowd < BigRoomFloor.holds { say(.bumped, who.name) }
         case .went(let who): say(.went, who.name)
         case .back(let who): say(.back, who.name)
         }
@@ -79,14 +79,15 @@ final class BigRoomVoice: ObservableObject {
 
     /// If it takes two rows it's broken where he'd take a breath, or in the middle if he wouldn't.
     private static func broken(_ line: String) -> String {
-        let most = 28, words = line.split(separator: " ")
-        guard line.count > most else { return line }
-        let breaks = (1..<max(2, words.count)).map { (words.prefix($0).joined(separator: " "), words.dropFirst($0).joined(separator: " ")) }
-        func cost(_ rows: (String, String)) -> Int {
-            let long = max(rows.0.count, rows.1.count), breath = [".": 20, "?": 20, ",": 12][String(rows.0.suffix(1))] ?? 0
-            return long - (long <= most ? breath : 0)
+        let room = BigRoomNear.paper.maxX - Big.side, words = line.split(separator: " ")
+        func wide(_ row: String) -> CGFloat { BigRoomPeople.measure(row, "Jost-Medium", 44) }
+        guard words.count > 1, wide(line) > room else { return line }
+        let breaks = (1..<words.count).map { i in
+            let rows = [words.prefix(i), words.dropFirst(i)].map { $0.joined(separator: " ") }, long = rows.map(wide).max() ?? 0
+            let breath: CGFloat = [".": 400, "?": 400, ",": 240][rows[0].suffix(1)] ?? 0
+            return (rows: rows, cost: long - (long <= room ? breath : 0))
         }
-        return breaks.min { cost($0) < cost($1) }.map { "\($0.0)\n\($0.1)" } ?? line
+        return breaks.min { $0.cost < $1.cost }?.rows.joined(separator: "\n") ?? line
     }
 
     private func speak(_ words: String) {
@@ -172,7 +173,7 @@ struct BigRoomKeeper: View {
         page.fill(1, 1, 11, 13, 0x7a4a22)
         page.fill(2, 2, 9, 11, 0xfaf1de)
         page.fill(5, 0, 3, 2, 0xc49e54)
-        for i in 0..<8 {
+        for i in 0..<BigRoomFloor.holds {
             let x = 3 + i / 4 * 4, y = 4 + i % 4 * 2
             page.fill(x, y, 3, 1, 0xd8ccb4)
             if i < ticks.count { page.fill(x, y - 1, 3, 2, Horse.mix(ticks[i], 0x1b1e2e, 0.12)) }

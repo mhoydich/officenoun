@@ -39,7 +39,7 @@ struct BigRoomPicture: View {
     let scene: BigRoomScene
     let lit: Bool
     let still: Bool
-    let told: () -> Void
+    let told: () -> Void, pressed: () -> Void
     @Environment(\.aimed) private var aimed
     @Environment(\.pushed) private var pushed
 
@@ -52,9 +52,10 @@ struct BigRoomPicture: View {
             BigRoomAwake(scene: scene, lit: lit, still: still).equatable()
         }
         .frame(width: place.width, height: place.height)
-        .brightness(pushed ? 0.08 : 0)
+        .brightness(pushed ? 0.05 : 0)
         .overlay(alignment: .top) { BigLamp(width: place.width * 0.62, lit: lit).opacity(lit ? 1 : 0.4).animation(.lamp(lit), value: lit).offset(y: -62) }
         .onChange(of: aimed, initial: true) { if aimed { told() } }
+        .onChange(of: pushed) { if pushed { pressed() } }
     }
 }
 
@@ -70,7 +71,7 @@ private struct BigRoomAwake: View, Equatable {
     var body: some View {
         TimelineView(.animation(minimumInterval: 1 / BigRoomScene.pace, paused: !lit || still || since == nil)) { time in
             // If nobody's to move about, it's a good moment out of the middle of it.
-            BigRoomHung(image: scene.image(still ? 36 : since.map { Int(max(0, time.date.timeIntervalSince($0)) * BigRoomScene.pace) } ?? 0))
+            BigRoomHung(image: scene.image(still ? 38 : since.map { Int(max(0, time.date.timeIntervalSince($0)) * BigRoomScene.pace) } ?? 0))
         }
         .opacity(lit ? 1 : 0)
         .animation(.lamp(lit), value: lit)
@@ -84,15 +85,15 @@ struct BigRoomTitle: View {
     let lit: Bool
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
+        VStack(alignment: .leading, spacing: 8) {
             Text(scene.bill.name).font(Big.bold(140)).foregroundStyle(Look.cream).lineLimit(1).fixedSize().frame(height: 146)
             Text(scene.bill.line).font(Big.medium(44)).foregroundStyle(Look.cream.opacity(0.82)).lineLimit(1).fixedSize().frame(height: 50).padding(.leading, 6)
         }
-        .frame(width: 1098, height: 196, alignment: .topLeading)
+        .frame(width: 1098, height: 204, alignment: .topLeading)
         .opacity(lit ? 1 : 0)
         // The last one's gone before this one's here. They're in the same place.
         .animation(lit ? .lamp(true).delay(0.07) : .linear(duration: 0.06), value: lit)
-        .position(x: 726 + 549 - 6, y: 634)
+        .position(x: 726 + 549 - 6, y: 638)
         .accessibilityHidden(true)
     }
 }

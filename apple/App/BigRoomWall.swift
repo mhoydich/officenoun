@@ -11,6 +11,8 @@ struct BigRoomNear: View {
     let up: Int
     /// The remote's on the cloth.
     let aimed: Bool
+    /// There's no room for anybody else.
+    let full: Bool
     /// What the owl's saying.
     let line: String?
     let told: () -> Void
@@ -22,13 +24,13 @@ struct BigRoomNear: View {
     /// The paper the square's on, and that's including the quiet all round it.
     static let paper = CGRect(x: 56, y: 138, width: 594, height: 594)
 
-    init(evening: Evening, up: Int, aimed: Bool, line: String?, told: @escaping () -> Void) {
-        (self.evening, self.up, self.aimed, self.line, self.told) = (evening, up, aimed, line, told)
+    init(evening: Evening, up: Int, aimed: Bool, full: Bool, line: String?, told: @escaping () -> Void) {
+        (self.evening, self.up, self.aimed, self.full, self.line, self.told) = (evening, up, aimed, full, line, told)
         _cloth = State(initialValue: evening.door == nil ? .up : .off)
     }
 
     private var open: Bool { evening.door != nil }
-    private var lit: Bool { up > 0 && (open || aimed) }
+    private var lit: Bool { up > 0 && (open ? !full : aimed) }
     /// He doesn't talk while it's coming down.
     private var words: String { open && cloth != .off ? "" : line ?? "" }
 
@@ -59,7 +61,7 @@ struct BigRoomNear: View {
             .transition(.opacity.animation(.easeInOut(duration: 0.18)))
             .position(x: (paper.maxX + Big.side) / 2, y: 963)
             .animation(.default, value: words)
-            if cloth != .off { hiding.transition(.opacity.animation(.easeInOut(duration: evening.still ? 0.4 : 0))) }
+            if cloth != .off { hiding.transition(.asymmetric(insertion: .opacity.animation(.easeOut(duration: 0.3)), removal: .opacity.animation(evening.still ? .easeInOut(duration: 0.4) : nil))) }
             BigLamp(width: 330, lit: lit).opacity(lit ? 1 : 0.4).animation(.lamp(lit), value: lit).position(x: paper.midX, y: 87)
         }
         .frame(width: Big.size.width, height: Big.size.height)

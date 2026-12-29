@@ -6,6 +6,8 @@ import SwiftUI
 @MainActor
 final class BigRoomFloor: ObservableObject {
     static let square: CGFloat = 6
+    /// How many phones the door lets in, and then it's shut till somebody goes.
+    static let holds = 7
     /// Where they come out from, behind the near wall, and how far along they can stand.
     static let door = 104, near = 152, far = 285
     /// As near as two people can be without one of them saying something.
@@ -90,6 +92,13 @@ final class BigRoomFloor: ObservableObject {
         let order = line.sorted { abs(at($0) - Double(lamp)) < abs(at($1) - Double(lamp)) }
         for (i, id) in order.enumerated() { minds[id]?.since = now + 0.06 + 0.09 * Double(i) }
         settle(now)
+    }
+
+    /// Somebody's pressed it, and it's about to start.
+    func jump(now: TimeInterval) {
+        guard !still, !line.isEmpty else { return }
+        for (i, id) in line.enumerated() { minds[id]?.hopped = now + 0.03 * Double(i) }
+        restless = true
     }
 
     // MARK: Coming and going

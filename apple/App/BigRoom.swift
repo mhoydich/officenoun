@@ -31,12 +31,16 @@ struct BigRoom: View {
             }
             ForEach(BigRoomScene.allCases, id: \.self) { scene in
                 BigButton(name: scene.button, says: "\(scene.bill.name). \(scene.bill.line)", first: scene == first, act: { evening.turn(.play(scene.game)) }) {
-                    BigRoomPicture(scene: scene, lit: up > 1 && spot == .picture(scene), still: evening.still) { at = .picture(scene) }
+                    BigRoomPicture(scene: scene, lit: up > 1 && spot == .picture(scene), still: evening.still, told: { at = .picture(scene) }) {
+                        // It's about to start, and they all know it.
+                        floor.jump(now: ProcessInfo.processInfo.systemUptime)
+                        hops += 1
+                    }
                 }
                 .position(x: scene.place.midX, y: scene.place.midY)
             }
             BigRoomPeople(floor: floor, lit: up > 1, still: evening.still)
-            BigRoomNear(evening: evening, up: up, aimed: spot == .door, line: line) { at = .door }
+            BigRoomNear(evening: evening, up: up, aimed: spot == .door, full: crowd >= BigRoomFloor.holds, line: line) { at = .door }
             BigRoomKeeper(ticks: evening.phones.map(\.colorHex), lit: up > 0, hops: hops, says: voice.line, still: evening.still).position(x: 616 + 128, y: 1012 - 128)
         }
         .frame(width: Big.size.width, height: Big.size.height)
@@ -48,7 +52,8 @@ struct BigRoom: View {
             }
             meet()
             move()
-            try? await Task.sleep(for: .seconds(0.45))
+            // If there's just been a game on, the lights have to come back up first.
+            try? await Task.sleep(for: .seconds(Self.been ? 0.65 : 0.45))
             up = 1
             try? await Task.sleep(for: .seconds(0.4))
             up = 2
@@ -76,7 +81,7 @@ struct BigRoom: View {
     private var line: String? {
         // On a television the door's open before anybody could have read that it was shut.
         guard evening.door != nil else { return up > 1 ? (evening.stuck ? BigRoomVoice.stuck : BigRoomVoice.shut) : nil }
-        return voice.line ?? (up > 2 ? (crowd > 6 ? BigRoomVoice.house : BigRoomVoice.open) : nil)
+        return voice.line ?? (up > 2 ? (crowd >= BigRoomFloor.holds ? BigRoomVoice.house : BigRoomVoice.open) : nil)
     }
 
     private func meet() { floor.hear(evening.phones, still: evening.still, now: ProcessInfo.processInfo.systemUptime) }

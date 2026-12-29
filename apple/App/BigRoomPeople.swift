@@ -79,10 +79,14 @@ struct BigRoomPeople: View {
     private static func width(_ name: String) -> CGFloat {
         if let known = widths[name] { return known }
         if widths.count > 60 { widths = [:] }
-        let words = NSAttributedString(string: name, attributes: [kCTFontAttributeName as NSAttributedString.Key: CTFontCreateWithName("Jost-Bold" as CFString, 40, nil)])
-        let wide = CGFloat(CTLineGetTypographicBounds(CTLineCreateWithAttributedString(words), nil, nil, nil)).rounded(.up)
-        widths[name] = wide
-        return wide
+        widths[name] = measure(name, "Jost-Bold", 40)
+        return widths[name] ?? 0
+    }
+
+    /// How wide some words are going to be.
+    static func measure(_ words: String, _ font: String, _ size: CGFloat) -> CGFloat {
+        let line = NSAttributedString(string: words, attributes: [kCTFontAttributeName as NSAttributedString.Key: CTFontCreateWithName(font as CFString, size, nil)])
+        return CGFloat(CTLineGetTypographicBounds(CTLineCreateWithAttributedString(line), nil, nil, nil)).rounded(.up)
     }
 }
 
