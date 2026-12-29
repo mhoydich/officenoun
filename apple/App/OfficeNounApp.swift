@@ -1,7 +1,21 @@
 import SwiftUI
 
+#if os(iOS)
+/// iOS hands over a tapped reminder during launch, so its delegate has to be in place before launch ends.
+private final class StationAppDelegate: NSObject, UIApplicationDelegate {
+    func application(_ application: UIApplication,
+                     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
+        ReminderManager.shared.attach { StationIntentBridge.shared.enqueue($0) }
+        return true
+    }
+}
+#endif
+
 @main
 struct OfficeNounApp: App {
+    #if os(iOS)
+    @UIApplicationDelegateAdaptor(StationAppDelegate.self) private var appDelegate
+    #endif
     @StateObject private var store = StationBootstrap()
 
     var body: some Scene {
@@ -178,23 +192,27 @@ private struct AppHost: View {
             }
             #else
             StationScreen(model: model)
-                .fullScreenCover(item: $model.playing) { playing in
-                    player(playing)
+                .fullScreenCover(isPresented: Binding(
+                    get: { model.playing != nil },
+                    set: { if !$0 { model.playing = nil } }
+                )) {
+                    // Not `item:`. A new item closes the cover and opens another, which stops the new stream.
+                    player(model.playing ?? .office)
                 }
             #endif
         }
         .preferredColorScheme(.dark)
-        .onOpenURL(perform: model.open)
+        .onOpenURL(perform: open)
         #if canImport(AppIntents) && !STATION_RENDER
         .onAppear {
             if let pending = StationIntentBridge.shared.consumePending() {
-                model.open(pending)
+                open(pending)
             }
         }
         .onReceive(NotificationCenter.default.publisher(for: StationIntentBridge.openNotification)) { note in
             if let url = note.object as? URL {
                 _ = StationIntentBridge.shared.consumePending()
-                model.open(url)
+                open(url)
             }
         }
         #endif
@@ -213,6 +231,12 @@ private struct AppHost: View {
                 do { try await Task.sleep(for: .seconds(wait)) } catch { return }
             }
         }
+    }
+
+    /// The clock stops in the background. Without this, today's Noun is "tomorrow" on the first link of the morning.
+    private func open(_ url: URL) {
+        model.now = Date()
+        model.open(url)
     }
 
     private func player(_ channel: Channel) -> some View {

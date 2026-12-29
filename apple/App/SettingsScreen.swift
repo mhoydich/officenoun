@@ -51,7 +51,7 @@ struct SettingsScreen: View {
                     HStack {
                         Text("Notification permission")
                         Spacer()
-                        Text(model.reminderPermission.rawValue.capitalized)
+                        Text(model.reminderPermission.label)
                             .foregroundStyle(Color.silver)
                     }
                     if model.savedReminders.count > 0 {
@@ -126,6 +126,10 @@ struct SettingsScreen: View {
             .frame(maxWidth: Layout.isTV ? 1320 : 650)
             .padding(32)
             .frame(maxWidth: .infinity, alignment: .center)
+        }
+        .overlay(alignment: .bottom) {
+            // The main screen draws its message under this sheet, where nobody can see it.
+            if let toast = model.toastMessage { StationToast(message: toast).padding(.bottom, 28) }
         }
         .background(Color.night.ignoresSafeArea())
         .foregroundStyle(Color.paper)

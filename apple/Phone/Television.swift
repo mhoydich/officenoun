@@ -110,6 +110,7 @@ struct Television: View {
             channel.player.isMuted = !sounding
             try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .moviePlayback, options: sounding ? [] : .mixWithOthers)
             show(true)
+            Task { await channel.carryOn() } // it was stopped if you put some music on, and there's no need to stay stopped
         }
     }
 
@@ -180,6 +181,7 @@ private struct Screen: UIViewControllerRepresentable {
         init(floating: Binding<Bool>) { _floating = floating }
         func playerViewControllerWillStartPictureInPicture(_ screen: AVPlayerViewController) { floating = true }
         func playerViewControllerDidStopPictureInPicture(_ screen: AVPlayerViewController) { floating = false }
+        func playerViewController(_ screen: AVPlayerViewController, failedToStartPictureInPictureWithError error: any Error) { floating = false }
         func playerViewController(_ screen: AVPlayerViewController, restoreUserInterfaceForPictureInPictureStopWithCompletionHandler done: @escaping (Bool) -> Void) { done(true) }
     }
 }

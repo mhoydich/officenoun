@@ -49,6 +49,7 @@ struct Room: View {
                 }
                 .opacity(1 - min(1, camera.closer * 2.4))
                 .allowsHitTesting(!close)
+                .accessibilityHidden(close) // iOS still reads out things you can't see
                 card(plan)
             }
             .frame(width: plan.size.width, height: plan.size.height, alignment: .topLeading)
@@ -284,6 +285,7 @@ struct Room: View {
                 .offset(x: plan.margin, y: hung.y(whole, lift) + (shown ? 0 : 26))
                 .opacity(shown ? min(1, max(0, (camera.closer - 0.5) * 2.2)) : 0)
                 .allowsHitTesting(shown)
+                .accessibilityHidden(!shown)
                 .animation(.easeOut(duration: 0.25), value: shown)
                 .transition(.asymmetric(insertion: .offset(y: 70).combined(with: .opacity), removal: .opacity.animation(.easeOut(duration: 0.12))))
                 .id(picture.id)
@@ -337,6 +339,7 @@ struct Room: View {
         .foregroundStyle(Look.cream.opacity(0.75))
         .position(x: plan.size.width / 2, y: plan.size.height - max(plan.bottom, 14) - 30)
         .opacity(museum.asleep ? 0 : 1)
+        .accessibilityHidden(museum.asleep)
         .animation(.easeOut(duration: 0.6).delay(0.5), value: museum.asleep)
     }
 

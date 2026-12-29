@@ -14,6 +14,10 @@ final class House {
     private(set) var day: Int
     /// What you said about the sound, or yes if you've never said.
     private(set) var wantsSound: Bool
+    /// You've got music of your own on, and you haven't said you'd rather have ours.
+    private(set) var polite = false
+    /// Whether there should be any sound of ours, wherever you are.
+    var sounding: Bool { wantsSound && !polite }
     @ObservationIgnored private var asked = false
     @ObservationIgnored private var inside = false
     @ObservationIgnored private var elsewhere = false
@@ -57,6 +61,11 @@ final class House {
         senses.sound(false, asked: false)
         senses.tilt.stop()
         UIApplication.shared.isIdleTimerDisabled = false
+        guard !elsewhere else { return } // the television goes on in a small window
+        Task {
+            try? await Task.sleep(for: .seconds(0.5))
+            if !inside { await Sounds.handBack() }
+        }
     }
 
     /// The first time through the door, and never again.
@@ -77,7 +86,7 @@ final class House {
     // MARK: Sound
 
     func flipSound() {
-        guard senses.sounding, !asked, !elsewhere else { return wants(elsewhere ? !wantsSound : !senses.sounding) }
+        guard sounding, !asked, !elsewhere else { return wants(!sounding) }
         // It's on, but the ring switch may be keeping it quiet, and then you're asking to hear it.
         Task { wants(await senses.hushed()) }
     }
@@ -98,7 +107,8 @@ final class House {
     /// The television and the games have sounds of their own, so the room keeps quiet for them. Somebody else's music comes before either, unless you've asked.
     func settleSound() {
         guard inside else { return }
-        senses.sound(wantsSound && !elsewhere && (asked || !Sounds.quietPlease), asked: asked)
+        polite = !asked && Sounds.quietPlease
+        senses.sound(sounding && !elsewhere, asked: asked)
     }
 
     /// You're at the television, or playing something.
@@ -147,9 +157,9 @@ struct Front: View {
             if let game {
                 game.play(folder: house.folder, roster: house.library.roster) { self.game = nil }.transition(.opacity)
             } else if shopping {
-                Shop(folder: house.folder, breeze: house.senses.breeze, sounding: house.wantsSound) { shopping = false }.transition(.opacity)
+                Shop(folder: house.folder, breeze: house.senses.breeze, sounding: house.sounding) { shopping = false }.transition(.opacity)
             } else if watching {
-                Television(museum: house.museum, senses: house.senses, sounding: house.wantsSound, onSound: house.flipSound, onClose: roomAgain, floating: $floating).transition(.opacity)
+                Television(museum: house.museum, senses: house.senses, sounding: house.sounding, onSound: house.flipSound, onClose: roomAgain, floating: $floating).transition(.opacity)
             } else {
                 Room(museum: house.museum, senses: house.senses, day: house.day, onSound: house.flipSound, onTelevision: television, onHours: { holding = .hours }, onMap: { holding = .map }, onYou: { holding = .you })
                     .transition(.opacity)
@@ -178,7 +188,7 @@ struct Front: View {
         .onChange(of: still, initial: true) {
             house.museum.still = still
             house.senses.breeze.calm = still
-            if still { house.senses.tilt.stop() }
+            if still { house.senses.tilt.stop() } else if phase != .background { house.senses.tilt.start() }
         }
         .onOpenURL(perform: visit)
         .task(id: phase == .background) { if phase == .background { house.close() } else { await house.open(still: still) } }
@@ -239,11 +249,11 @@ struct Front: View {
     private func television() {
         Doorman.upright = false
         upright = true // and it stays on if the phone won't turn
-        scene?.requestGeometryUpdate(.iOS(interfaceOrientations: .landscapeRight)) { _ in }
+        scene?.requestGeometryUpdate(.iOS(interfaceOrientations: .landscapeRight)) { @Sendable _ in }
     }
     private func roomAgain() {
         upright = false
         floating = false
-        if sideways { scene?.requestGeometryUpdate(.iOS(interfaceOrientations: .portrait)) { _ in } }
+        if sideways { scene?.requestGeometryUpdate(.iOS(interfaceOrientations: .portrait)) { @Sendable _ in } }
     }
 }

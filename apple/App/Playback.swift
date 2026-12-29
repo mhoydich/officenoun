@@ -35,6 +35,16 @@ final class Playback: ObservableObject {
     var autoReconnect = true
     var onSleepTriggered: (() -> Void)?
 
+    /// iOS pauses the player by itself when the phone is locked or a call comes in. Only the viewer's own pause should last.
+    private var viewerPaused = false
+    private var pausedAt: ContinuousClock.Instant?
+    private var interrupted = false
+    var isInFront = true { didSet { if !isInFront { forgiveRecentPause() } } }
+    #if os(iOS)
+    private var interruptionObserver: NSObjectProtocol?
+    #endif
+
+    private var monitorTask: Task<Void, Never>?
     private var creditTask: Task<Void, Never>?
     private var sleepTask: Task<Void, Never>?
     private var sleepDeadline: Date?
@@ -104,11 +114,72 @@ final class Playback: ObservableObject {
         }
     }
 
+    /// Owned here instead of by a view's `.task`, which ends whenever AVKit's full screen covers the view.
+    /// Starts at once: one hop later, AVKit opens with its controls over the picture.
+    func tune() {
+        monitorTask?.cancel()
+        #if os(iOS)
+        watchInterruptions()
+        #endif
+        if let sleepDeadline, sleepDeadline <= Date() { return suspendForSleep() }
+        start()
+        monitorTask = Task { [weak self] in await self?.monitor(started: true) }
+    }
+
+    func close() {
+        monitorTask?.cancel()
+        monitorTask = nil
+        #if os(iOS)
+        if let interruptionObserver { NotificationCenter.default.removeObserver(interruptionObserver) }
+        interruptionObserver = nil
+        #endif
+        stop()
+    }
+
+    private func forgetPause() {
+        viewerPaused = false
+        pausedAt = nil
+        interrupted = false
+    }
+
+    /// iOS pauses the player a moment before it says why, so a pause from the last second was its own.
+    private func forgiveRecentPause() {
+        if let pausedAt, pausedAt.duration(to: .now) < .seconds(1) { viewerPaused = false }
+    }
+
+    #if os(iOS)
+    private func watchInterruptions() {
+        guard interruptionObserver == nil else { return }
+        interruptionObserver = NotificationCenter.default.addObserver(
+            forName: AVAudioSession.interruptionNotification,
+            object: nil,
+            queue: .main
+        ) { [weak self] note in
+            let type = (note.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt).flatMap(AVAudioSession.InterruptionType.init(rawValue:))
+            let options = AVAudioSession.InterruptionOptions(rawValue: note.userInfo?[AVAudioSessionInterruptionOptionKey] as? UInt ?? 0)
+            Task { @MainActor in self?.interruption(type, mayResume: options.contains(.shouldResume)) }
+        }
+    }
+
+    private func interruption(_ type: AVAudioSession.InterruptionType?, mayResume: Bool) {
+        if type == .began {
+            interrupted = true
+            forgiveRecentPause()
+        } else if type == .ended, interrupted {
+            interrupted = false
+            guard mayResume, !viewerPaused else { return viewerPaused = true }
+            try? AVAudioSession.sharedInstance().setActive(true)
+            play()
+        }
+    }
+    #endif
+
     private func start(reconnectingAttempt: Int? = nil) {
-        stop(preserveSleep: reconnectingAttempt != nil)
+        stop(preserveSleep: true, releaseAudio: false)
         sleptNotice = nil
         phase = reconnectingAttempt.map { .reconnecting($0) } ?? .tuning
         isPaused = false
+        forgetPause()
         lagSeconds = nil
         // Replacing the item cannot recover a player which has itself failed.
         if player.status == .failed { player = AVPlayer() }
@@ -150,11 +221,13 @@ final class Playback: ObservableObject {
     }
     #endif
 
-    func monitor() async {
+    func monitor(started: Bool = false) async {
         guard !Task.isCancelled else { return }
         var attempt = 0
+        var running = started
         while !Task.isCancelled {
-            start(reconnectingAttempt: attempt == 0 ? nil : attempt)
+            if !running { start(reconnectingAttempt: attempt == 0 ? nil : attempt) }
+            running = false
             guard let item = player.currentItem else { return }
             var waitingSince = ContinuousClock.now
             var hasPlayed = false
@@ -174,12 +247,16 @@ final class Playback: ObservableObject {
                     stalledFlag = false
                     waitingSince = .now
                     if phase != .ready { phase = .ready }
-                    if isPaused { isPaused = false }
+                    if isPaused { isPaused = false; forgetPause() }
                     refreshPlayheadMetrics(for: item)
                 } else if player.timeControlStatus == .paused && hasPlayed {
                     // Pausing with the system controls isn't a network failure.
                     waitingSince = .now
-                    if !isPaused { isPaused = true }
+                    if !isPaused {
+                        isPaused = true
+                        pausedAt = .now
+                        viewerPaused = isInFront && !interrupted
+                    }
                     refreshPlayheadMetrics(for: item)
                 } else {
                     let threshold: Duration = stalledFlag ? .seconds(12) : .seconds(25)
@@ -205,7 +282,7 @@ final class Playback: ObservableObject {
                 do { try await Task.sleep(for: .seconds(delaySeconds)) } catch { return }
                 continue
             } else {
-                stop()
+                stop(preserveSleep: true)
                 phase = failurePhase
                 return
             }
@@ -214,7 +291,10 @@ final class Playback: ObservableObject {
 
     private func refreshPlayheadMetrics(for item: AVPlayerItem) {
         if let playDate = item.currentDate() {
-            let delta = max(0, Int(Date().timeIntervalSince(playDate).rounded()))
+            // Playing a few segments back is normal: 18 s on The Office, 90 s on The Walls. Count only what is beyond that.
+            let normal = item.recommendedTimeOffsetFromLive
+            let expected = normal.isNumeric ? normal.seconds : 0
+            let delta = max(0, Int((Date().timeIntervalSince(playDate) - expected).rounded()))
             lagSeconds = delta
             if autoIdentify && channel == .walls && phase == .ready && !isPaused {
                 let bucket = Int(floor(playDate.timeIntervalSince1970)) / 8
@@ -253,18 +333,12 @@ final class Playback: ObservableObject {
     }
 
     func togglePlayPause() {
-        guard player.currentItem != nil else { return }
-        if player.timeControlStatus == .playing {
-            player.pause()
-            isPaused = true
-        } else {
-            player.play()
-            isPaused = false
-        }
+        if player.timeControlStatus == .playing { pause() } else { play() }
     }
 
     func play() {
         guard player.currentItem != nil else { return }
+        forgetPause()
         player.play()
         isPaused = false
     }
@@ -273,6 +347,8 @@ final class Playback: ObservableObject {
         guard player.currentItem != nil else { return }
         player.pause()
         isPaused = true
+        viewerPaused = true
+        pausedAt = nil
     }
 
     func jumpToLive() {
@@ -360,9 +436,10 @@ final class Playback: ObservableObject {
         // Keep streaming when the viewer popped into Picture in Picture or AirPlay.
         if isPiPActive || player.isExternalPlaybackActive { return }
         guard player.currentItem != nil else { return }
-        // Don't start audio on a return to the app if the viewer had paused.
-        phase = phase == .ready && player.timeControlStatus == .paused ? .suspended : .tuning
-        stop()
+        // Don't start audio on a return to the app if the viewer had paused, or if a call is still going.
+        // Don't ask the player: AVKit has already paused it when the phone is locked.
+        phase = phase == .ready && (viewerPaused || interrupted) ? .suspended : .tuning
+        stop(preserveSleep: true)
     }
 
     func prepareRetry() {
@@ -371,7 +448,7 @@ final class Playback: ObservableObject {
         phase = .tuning
     }
 
-    func stop(preserveSleep: Bool = false) {
+    func stop(preserveSleep: Bool = false, releaseAudio: Bool = true) {
         clearCredit()
         clearItemObservers()
         if !preserveSleep {
@@ -387,7 +464,7 @@ final class Playback: ObservableObject {
         isPaused = false
         isExternalPlaybackActive = false
         #if os(iOS) || os(tvOS)
-        guard ownsAudioSession else { return }
+        guard releaseAudio, ownsAudioSession else { return }
         ownsAudioSession = false
         try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
         #endif

@@ -1,4 +1,15 @@
 import Foundation
+extension ReminderPermission {
+    var label: String {
+        switch self {
+        case .notDetermined: "Not asked yet"
+        case .authorized: "On"
+        case .denied: "Off"
+        case .unavailable: "Unavailable"
+        }
+    }
+}
+
 #if canImport(UserNotifications) && !os(tvOS) && !STATION_RENDER
 import UserNotifications
 
@@ -9,6 +20,7 @@ enum ReminderPermission: String, Equatable, Sendable {
 /// Local-only show reminders scheduled 60 seconds before airtime. Zero push servers.
 @MainActor
 final class ReminderManager: NSObject, UNUserNotificationCenterDelegate {
+    static let shared = ReminderManager()
     private var openRouteHandler: ((URL) -> Void)?
 
     private var canUseCenter: Bool {
@@ -72,21 +84,26 @@ final class ReminderManager: NSObject, UNUserNotificationCenterDelegate {
         UNUserNotificationCenter.current().removeAllPendingNotificationRequests()
     }
 
+    // The async versions of these two methods answer iOS on a background thread. Developers report iOS closing the app for it.
     nonisolated func userNotificationCenter(
         _ center: UNUserNotificationCenter,
-        willPresent notification: UNNotification
-    ) async -> UNNotificationPresentationOptions {
-        [.banner, .sound]
+        willPresent notification: UNNotification,
+        withCompletionHandler completionHandler: @escaping @Sendable (UNNotificationPresentationOptions) -> Void
+    ) {
+        DispatchQueue.main.async { completionHandler([.banner, .sound]) }
     }
 
     nonisolated func userNotificationCenter(
         _ center: UNUserNotificationCenter,
-        didReceive response: UNNotificationResponse
-    ) async {
-        guard let raw = response.notification.request.content.userInfo["url"] as? String,
-              let url = URL(string: raw) else { return }
-        await MainActor.run {
-            self.openRouteHandler?(url)
+        didReceive response: UNNotificationResponse,
+        withCompletionHandler completionHandler: @escaping @Sendable () -> Void
+    ) {
+        let raw = response.notification.request.content.userInfo["url"] as? String
+        DispatchQueue.main.async {
+            MainActor.assumeIsolated {
+                if let url = raw.flatMap(URL.init(string:)) { self.openRouteHandler?(url) }
+                completionHandler()
+            }
         }
     }
 }
@@ -97,6 +114,7 @@ enum ReminderPermission: String, Equatable, Sendable {
 
 @MainActor
 final class ReminderManager {
+    static let shared = ReminderManager()
     func attach(onOpenURL: @escaping @MainActor (URL) -> Void) {}
     func permissionStatus() async -> ReminderPermission { .unavailable }
     func requestPermissionIfNeeded() async -> ReminderPermission { .unavailable }

@@ -11,7 +11,6 @@ struct PlayerScreen: View {
     let close: () -> Void
     @StateObject private var playback: Playback
     @State private var nowPlaying = NowPlayingBridge()
-    @State private var attempt = 0
     @State private var copiedCredit = false
     @Environment(\.scenePhase) private var scenePhase
     @AppStorage(StationPreferenceKey.autoIdentifyWalls) private var autoIdentifyPref = false
@@ -28,7 +27,7 @@ struct PlayerScreen: View {
         _playback = StateObject(wrappedValue: Playback(channel: channel, service: model.service))
     }
 
-    var body: some View {
+    private var screen: some View {
         VStack(spacing: 0) {
             #if !os(tvOS)
             toolbar
@@ -81,22 +80,26 @@ struct PlayerScreen: View {
         .background(Color.black.ignoresSafeArea())
         .foregroundStyle(Color.paper)
         .tint(.gold)
+    }
+
+    var body: some View {
+        screen
         .onAppear {
             playback.autoReconnect = autoReconnectPref
             playback.setAutoIdentify(autoIdentifyPref && channel == .walls)
             playback.onSleepTriggered = {
                 updateNowPlaying()
             }
-            nowPlaying.configure(
-                onPlay: { playback.play(); updateNowPlaying() },
-                onPause: { playback.pause(); updateNowPlaying() },
-                onToggle: { playback.togglePlayPause(); updateNowPlaying() },
-                onSwitchChannel: { switchChannel(to: playback.channel.other) }
-            )
-            updateNowPlaying()
+            configureNowPlaying()
+            if scenePhase == .active, playback.phase == .tuning { playback.tune() }
+        }
+        .onChange(of: model.playing) { _, target in
+            // A link, reminder or shortcut can pick the other channel, or close the player, while it is open.
+            guard let target else { return shutDown() }
+            switchChannel(to: target)
         }
         .onChange(of: autoReconnectPref) { _, value in playback.autoReconnect = value }
-        .onChange(of: playback.phase) { _, _ in updateNowPlaying() }
+        .onChange(of: playback.phase) { _, _ in syncNowPlaying() }
         .onChange(of: playback.isPaused) { _, _ in updateNowPlaying() }
         .onChange(of: playback.credit) { _, _ in updateNowPlaying() }
         .onChange(of: model.now) { _, _ in
@@ -125,21 +128,13 @@ struct PlayerScreen: View {
                 model.activeCommand = nil
             }
         }
-        .task(id: "\(channel.id)-\(attempt)") {
-            if scenePhase == .active, playback.phase == .tuning {
-                await playback.monitor()
-            }
-        }
-        .onChange(of: scenePhase) { _, phase in
-            if phase == .background {
-                playback.suspend()
-            } else if phase == .active && playback.phase == .tuning && playback.player.currentItem == nil {
-                attempt += 1
-            }
-        }
+        .onChange(of: scenePhase) { _, phase in moved(to: phase) }
         .onDisappear {
-            nowPlaying.teardown()
-            playback.stop()
+            #if !os(macOS)
+            // AVKit's full screen covers this view without closing it. Keep playing.
+            guard model.playing == nil else { return }
+            #endif
+            shutDown()
         }
         #if os(tvOS)
         .ignoresSafeArea()
@@ -167,8 +162,41 @@ struct PlayerScreen: View {
         model.playing = target
         model.lastChannel = target.rawValue
         playback.setAutoIdentify(autoIdentifyPref && target == .walls)
-        attempt += 1
+        playback.tune()
         updateNowPlaying()
+    }
+
+    private func configureNowPlaying() {
+        nowPlaying.configure(
+            onPlay: { playback.play(); updateNowPlaying() },
+            onPause: { playback.pause(); updateNowPlaying() },
+            onToggle: { playback.togglePlayPause(); updateNowPlaying() },
+            onSwitchChannel: { switchChannel(to: playback.channel.other) }
+        )
+        updateNowPlaying()
+    }
+
+    private func moved(to phase: ScenePhase) {
+        playback.isInFront = phase == .active
+        if phase == .background {
+            playback.suspend()
+        } else if phase == .active && playback.phase == .tuning && playback.player.currentItem == nil {
+            playback.tune()
+        }
+        syncNowPlaying()
+    }
+
+    /// Lock-screen buttons only while there is a stream for them to control.
+    private func syncNowPlaying() {
+        guard playback.isLiveOrRecovering, scenePhase == .active || playback.player.currentItem != nil else {
+            return nowPlaying.teardown()
+        }
+        if nowPlaying.isActive { updateNowPlaying() } else { configureNowPlaying() }
+    }
+
+    private func shutDown() {
+        nowPlaying.teardown()
+        playback.close()
     }
 
     private func updateNowPlaying() {
@@ -184,42 +212,85 @@ struct PlayerScreen: View {
 
     private func retry() {
         playback.prepareRetry()
-        attempt += 1
+        playback.tune()
     }
 
     private func dismiss() {
-        nowPlaying.teardown()
-        playback.stop()
+        shutDown()
         close()
     }
 
     private var failure: some View {
+        ViewThatFits(in: .vertical) {
+            failureMessage
+            ScrollView { failureMessage }
+        }
+    }
+
+    @ViewBuilder private var failureActions: some View {
+        Button("Try again", action: retry).buttonStyle(StationButton(prominent: true))
+        Button("Watch \(channel.other.shortName)") { switchChannel(to: channel.other) }
+            .buttonStyle(StationButton())
+        Button("Channels", action: dismiss).buttonStyle(StationButton())
+    }
+
+    private var failureMessage: some View {
         VStack(spacing: 22) {
             Image(systemName: "tv.slash").font(.system(size: 46)).foregroundStyle(Color.coral)
             Text(playback.phase == .stalled ? "The broadcast is taking a while." : "We couldn’t tune in to \(channel.name).")
                 .font(.title2.bold()).multilineTextAlignment(.center)
             Text("Check your connection and try again, or switch to \(channel.other.name).")
                 .font(.subheadline).foregroundStyle(Color.silver).multilineTextAlignment(.center)
-            HStack(spacing: 14) {
-                Button("Try again", action: retry).buttonStyle(StationButton(prominent: true))
-                Button("Watch \(channel.other.shortName)") { switchChannel(to: channel.other) }
-                    .buttonStyle(StationButton())
-                Button("Channels", action: dismiss).buttonStyle(StationButton())
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 14) { failureActions }
+                VStack(spacing: 12) { failureActions }
             }
         }
         .padding(26)
+        .frame(maxWidth: .infinity)
     }
 
     #if !os(tvOS)
     private var toolbar: some View {
-        HStack(spacing: 8) {
-            Button(action: dismiss) {
-                Image(systemName: "chevron.down").frame(width: 40, height: 40)
+        // In one row this needs 436 pt on The Office and up to 596 on The Walls. An upright iPhone has 375 to 440.
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 8) {
+                closeButton
+                channelSwitcher
+                liveStatus
+                Spacer(minLength: 4)
+                toolbarActions
             }
-            .accessibilityLabel("Close player")
-            .accessibilityIdentifier("close-player")
+            VStack(spacing: 0) {
+                HStack(spacing: 8) {
+                    closeButton
+                    channelSwitcher
+                    Spacer(minLength: 0)
+                }
+                HStack(spacing: 8) {
+                    liveStatus
+                    Spacer(minLength: 4)
+                    toolbarActions
+                }
+            }
+        }
+        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+        .buttonStyle(.plain)
+        .padding(.horizontal, 10)
+        .padding(.vertical, 6)
+        .background(Color.night.opacity(0.92))
+    }
 
-            // Instant in-player channel switcher
+    private var closeButton: some View {
+        Button(action: dismiss) {
+            Image(systemName: "chevron.down").frame(width: 40, height: 40)
+        }
+        .accessibilityLabel("Close player")
+        .accessibilityIdentifier("close-player")
+    }
+
+    // Instant in-player channel switcher
+    private var channelSwitcher: some View {
             HStack(spacing: 2) {
                 ForEach(Channel.allCases) { target in
                     let active = target == channel
@@ -228,6 +299,7 @@ struct PlayerScreen: View {
                     } label: {
                         Text("\(target.number) \(target.shortName)")
                             .font(.system(.caption, design: .rounded, weight: .bold))
+                            .lineLimit(1).fixedSize()
                             .padding(.horizontal, 10)
                             .padding(.vertical, 6)
                             .background(active ? (target == .office ? Color.gold : Color.surf) : .clear, in: Capsule())
@@ -240,27 +312,32 @@ struct PlayerScreen: View {
             }
             .padding(3)
             .background(Color.well, in: Capsule())
+    }
 
-            if playback.phase == .ready && !playback.isPaused {
-                if let lag = playback.lagSeconds, lag > 45 {
+    @ViewBuilder private var liveStatus: some View {
+        let playing = playback.phase == .ready && !playback.isPaused
+                if playing, let lag = playback.lagSeconds, lag > 45 {
                     Button {
                         playback.jumpToLive()
                     } label: {
-                        Text("\(lag)s behind · Live")
+                        Text("\(lag)s behind")
                             .font(.system(size: 11, weight: .bold, design: .monospaced))
+                            .lineLimit(1).fixedSize()
                             .foregroundStyle(Color.gold)
                             .padding(.horizontal, 8).padding(.vertical, 4)
                             .background(Color.gold.opacity(0.14), in: Capsule())
                     }
                     .buttonStyle(.plain)
+                    .accessibilityLabel("\(lag) seconds behind. Go to live")
                     .help("Catch up to live edge")
                 } else {
-                    LiveBadge(label: "LIVE", color: .coral)
+                    // Keeps its space while tuning, so the toolbar doesn't jump when the picture starts.
+                    LiveBadge(label: "LIVE", color: .coral).fixedSize()
+                        .opacity(playing ? 1 : 0).accessibilityHidden(!playing)
                 }
-            }
+    }
 
-            Spacer(minLength: 4)
-
+    @ViewBuilder private var toolbarActions: some View {
             if channel == .walls {
                 Menu {
                     Button {
@@ -320,11 +397,6 @@ struct PlayerScreen: View {
                 Image(systemName: "square.and.arrow.up").frame(width: 36, height: 36)
             }
             .accessibilityLabel("Share \(channel.name)")
-        }
-        .buttonStyle(.plain)
-        .padding(.horizontal, 10)
-        .padding(.vertical, 6)
-        .background(Color.night.opacity(0.92))
     }
 
     private var sleepMenu: some View {
@@ -345,6 +417,7 @@ struct PlayerScreen: View {
                 Image(systemName: playback.sleepRemaining == nil ? "moon.zzz" : "moon.zzz.fill")
                 if let text = playback.sleepBadgeText {
                     Text(text).font(.system(size: 11, weight: .bold, design: .monospaced)).monospacedDigit()
+                        .lineLimit(1).fixedSize()
                 }
             }
             .foregroundStyle(playback.sleepRemaining == nil ? Color.paper : Color.gold)
@@ -480,6 +553,14 @@ private struct MobileVideoPlayer: UIViewControllerRepresentable {
             let playback = self.playback
             Task { @MainActor in playback.isPiPActive = true }
         }
+        func playerViewController(_ playerViewController: AVPlayerViewController,
+                                  failedToStartPictureInPictureWithError error: any Error) {
+            let playback = self.playback
+            Task { @MainActor in playback.isPiPActive = false }
+        }
+        func playerViewControllerShouldAutomaticallyDismissAtPictureInPictureStart(_ playerViewController: AVPlayerViewController) -> Bool {
+            false
+        }
         func playerViewControllerDidStopPictureInPicture(_ playerViewController: AVPlayerViewController) {
             let playback = self.playback
             Task { @MainActor in playback.isPiPActive = false }
@@ -501,6 +582,7 @@ private struct MobileVideoPlayer: UIViewControllerRepresentable {
         controller.allowsPictureInPicturePlayback = true
         controller.canStartPictureInPictureAutomaticallyFromInline = true
         controller.entersFullScreenWhenPlaybackBegins = false
+        controller.updatesNowPlayingInfoCenter = false
         controller.showsPlaybackControls = true
         return controller
     }

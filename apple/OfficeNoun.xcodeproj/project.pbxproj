@@ -143,6 +143,7 @@
 		DC3F99A4B3252CF86185C56D /* OfficeNounWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = C4F7821024BB722A2C359ED9 /* OfficeNounWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		DE70764999BEDEE27946F3CE /* Television.swift in Sources */ = {isa = PBXBuildFile; fileRef = 50B67FB926CB2EF24828D7CF /* Television.swift */; };
 		E0FBA872FDB3D806B7D01A65 /* Parade.swift in Sources */ = {isa = PBXBuildFile; fileRef = EDEB83D44AA9684312C4DEF3 /* Parade.swift */; };
+		E1AEFAAE7141A8D422338A54 /* AVKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 068C440E748C439C24317FC0 /* AVKit.framework */; };
 		E6D596EB40297655FC7E7F0A /* Verdict.swift in Sources */ = {isa = PBXBuildFile; fileRef = F9737291D76D953CE1F4A42C /* Verdict.swift */; };
 		EA767A2D44EB29930B0971AC /* Minute.swift in Sources */ = {isa = PBXBuildFile; fileRef = 036105726762B4C02AE7EFE9 /* Minute.swift */; };
 		F109992E9FFC6B75748F9F58 /* Channel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 82DCB869B6719764E20220CE /* Channel.swift */; };
@@ -206,6 +207,7 @@
 		01C0D74D07B62833C4333BB4 /* StationScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StationScreen.swift; sourceTree = "<group>"; };
 		01FF92561DADD374ADCC283E /* AirFieldShader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AirFieldShader.swift; sourceTree = "<group>"; };
 		036105726762B4C02AE7EFE9 /* Minute.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Minute.swift; sourceTree = "<group>"; };
+		068C440E748C439C24317FC0 /* AVKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = AVKit.framework; path = System/Library/Frameworks/AVKit.framework; sourceTree = SDKROOT; };
 		0A8863F1C8547B8517A24B77 /* OfficeNoun.icns */ = {isa = PBXFileReference; lastKnownFileType = image.icns; path = OfficeNoun.icns; sourceTree = "<group>"; };
 		0AAF88A86CE57B8D2FD5CD59 /* Coin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Coin.swift; sourceTree = "<group>"; };
 		13386A356B209FFB404AC00F /* Museum.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Museum.swift; sourceTree = "<group>"; };
@@ -300,6 +302,17 @@
 		FAD36E09FF58778B8C3454B0 /* AirFieldUmpire.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AirFieldUmpire.swift; sourceTree = "<group>"; };
 		FDF0BA2BB38C95F783143CE8 /* PuckOwl.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PuckOwl.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		AF63154886F0D12169DA8140 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				E1AEFAAE7141A8D422338A54 /* AVKit.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
 		28F48B9DEC14FE3716208725 /* Station */ = {
@@ -401,6 +414,14 @@
 			path = Widget;
 			sourceTree = "<group>";
 		};
+		B5AA6D93C51BD66C30C740E9 /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				068C440E748C439C24317FC0 /* AVKit.framework */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
 		CEDBEB2EB5E1B12BA44571AA = {
 			isa = PBXGroup;
 			children = (
@@ -410,6 +431,7 @@
 				3443C3A641F8B57427292810 /* Resources */,
 				D9C1C138654660E6C4CE4D73 /* Tests */,
 				A08CEEC20077AA76DAB8A5A4 /* Widget */,
+				B5AA6D93C51BD66C30C740E9 /* Frameworks */,
 				967283BA09885F022556770B /* Products */,
 			);
 			sourceTree = "<group>";
@@ -540,6 +562,7 @@
 			buildPhases = (
 				47351B6E2740A6E470F5AAF5 /* Sources */,
 				CC8B4B92B528F52690B0D5B8 /* Resources */,
+				AF63154886F0D12169DA8140 /* Frameworks */,
 			);
 			buildRules = (
 			);
