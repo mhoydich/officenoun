@@ -24,6 +24,7 @@ struct CoreChecks {
         try FairPlayChecks.run(library)
         try await listings()
         try await GalleryChecks.run()
+        try await PocketChecks.run(library)
         try NapChecks.run()
         try await PuckChecks.run()
         try NewHereChecks.run(library)
