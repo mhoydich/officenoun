@@ -254,8 +254,8 @@ test("the help page answers what people will ask, and has somewhere to write to"
   assert.ok(words.includes("in the app, tap the owl, and scroll to the top of his map. help and privacy are there. if your letters are set very big, they’re at the bottom."));
   assert.deepEqual([...support.matchAll(/<h2>([^<]*)<\/h2>/g)].map((found) => found[1]), ["if it stays dark", "if the channel won’t play", "if there’s no sound", "the widget", "to start again", "if one of the pictures is yours"]);
   assert.match(words, /if it stays dark it needs a signal the first time, to fetch the pictures\. after that it opens with the ones it has\./);
-  // With the ring switch on silent the app thinks it's already making a noise, so the first press turns it off.
-  assert.match(words, /ring switch .* has a line through it, press it\. if it hasn’t, press it twice, or turn the volume up\./);
+  // With the ring switch on silent the app has to guess, and a wrong guess takes one more press.
+  assert.match(words, /ring switch .* press the little speaker in the room, or turn the volume up\. if the speaker gets a line through it, press it once more\./);
   assert.match(words, /tap the screen, press the x to go back to the room/, "the x hides after a few seconds");
   assert.match(words, /to start again delete the app and install it again\./);
   assert.match(words, /if one’s yours and you’d rather it wasn’t there, write to us and it comes down the same day\./);
