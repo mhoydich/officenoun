@@ -150,14 +150,18 @@ final class SideDoor: ObservableObject {
     fileprivate func welcome(_ caller: NWConnection) { room.welcome(caller) }
     fileprivate func crowd() -> (last: Int, players: [PlayerIdentity]) { (last, room.players) }
 
-    /// The ones the television draws for itself as well.
-    fileprivate func picture(of thing: DoorTalk.Thing) -> CGImage? {
-        switch thing {
-        case .plaster: Look.plaster
-        case .owl(let blinking): Doorman.small([Cast.owl?.standing, blinking ? Cast.owl?.lids : nil], 32, 32)
-        case .horse(let horse, let frame, let rider): Horse.picture(horse, rider: rider == 0 ? nil : rider, frame.map { .running($0) } ?? .standing)
-        default: nil
+    /// The ones the television draws for itself as well, and how long it was kept from everything else.
+    fileprivate func picture(of thing: DoorTalk.Thing) -> (CGImage?, Duration) {
+        var picture: CGImage?
+        let took = ContinuousClock().measure {
+            picture = switch thing {
+            case .plaster: Look.plaster
+            case .owl(let blinking): Doorman.small([Cast.owl?.standing, blinking ? Cast.owl?.lids : nil], 32, 32)
+            case .horse(let horse, let frame, let rider): Horse.picture(horse, rider: rider == 0 ? nil : rider, frame.map { .running($0) } ?? .standing)
+            default: nil
+            }
         }
+        return (picture, took)
     }
     #endif
 }
@@ -276,11 +280,10 @@ private actor Doorman {
         let mine = Task { () -> (DoorTalk.Answer?, Duration) in
             await before?.value
             if let known = drawn[thing] { return (known, .zero) }
-            let began = ContinuousClock.now
-            let picture = await inside?.picture(of: thing)
-            return (keep(picture, as: thing), ContinuousClock.now - began)
+            guard let (picture, took) = await inside?.picture(of: thing) else { return (nil, .zero) }
+            return (keep(picture, as: thing), took * 4)
         }
-        pencil = Task { try? await Task.sleep(for: min(mine.value.1 * 4, .milliseconds(200))) }
+        pencil = Task { try? await Task.sleep(for: min(mine.value.1, .milliseconds(200))) }
         return await mine.value.0
     }
 
