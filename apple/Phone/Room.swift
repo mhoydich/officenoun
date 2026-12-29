@@ -27,6 +27,8 @@ struct Room: View {
         var from = Camera()
         var lift = 0.0
         var pinch: Camera?
+        /// Two fingers have had this one already, so whichever's left on the glass doesn't go for a walk.
+        var spent = false
         var tapped: (at: CGPoint, when: Date)?
     }
 
@@ -68,7 +70,7 @@ struct Room: View {
 
     private func pull(_ move: DragGesture.Value, _ plan: Plan) {
         senses.breeze.finger = (move.location, move.velocity)
-        guard hand.pinch == nil, !museum.asleep else { return }
+        guard hand.pinch == nil, !hand.spent, !museum.asleep else { return }
         if hand.way == nil {
             (hand.from, hand.lift) = (camera, lift)
             let up = move.translation.height < 0, card = close ? hung(plan)?.isLong(whole) == true : false
@@ -94,7 +96,7 @@ struct Room: View {
 
     private func release(_ move: DragGesture.Value, _ plan: Plan) {
         let way = hand.way, thrown = move.predictedEndTranslation
-        hand.way = nil
+        (hand.way, hand.spent) = (nil, false)
         senses.breeze.finger = nil
         switch way {
         case .walk: walk(thrown.width < -plan.size.width * 0.38 ? 1 : thrown.width > plan.size.width * 0.38 ? -1 : 0)
@@ -115,6 +117,7 @@ struct Room: View {
     /// The phone can take a finger away without telling anybody.
     private func dropped(_ plan: Plan) {
         senses.breeze.finger = nil
+        hand.spent = false
         guard let way = hand.way else { return }
         hand.way = nil
         withAnimation(Self.step) {
@@ -147,7 +150,7 @@ struct Room: View {
 
     private func unpinch(_ move: MagnifyGesture.Value, _ plan: Plan) {
         guard let start = hand.pinch, let shape = shape() else { return }
-        hand.pinch = nil
+        (hand.pinch, hand.spent) = (nil, touching)
         if start.closer < 0.5, move.magnification < 0.84 {
             withAnimation(Self.step) { camera = Camera() }
             return onMap()
@@ -155,6 +158,8 @@ struct Room: View {
         guard camera.closer > (start.closer > 0.5 ? 0.75 : 0.3) else { return stepBack() }
         var end = camera
         end.closer = 1
+        // Nearly out is out: the card comes back, and it's got the way home on it.
+        if end.zoom < (move.magnification < 1 ? 1.5 : 1.12) { end = Camera(closer: 1) }
         end.settle(plan.close(shape), in: plan.size)
         if start.closer < 0.5 { arrive() }
         withAnimation(Self.step) { camera = end }
@@ -164,17 +169,19 @@ struct Room: View {
         guard !museum.asleep else { return }
         if close, let shape = shape() {
             if lift > 0.5 { return read(false, was: true) }
+            // With your nose against it there's only the picture. Touch it and you've got the card back.
+            if camera.zoom > 1.01 {
+                hand.tapped = nil
+                return withAnimation(Self.step) { camera = Camera(closer: 1) }
+            }
             let to = plan.close(shape)
-            guard camera.zoom > 1.01 || to.contains(spot) else { return stepBack() }
+            guard to.contains(spot) else { return stepBack() }
             // Twice for a closer look.
             if let last = hand.tapped, last.when.timeIntervalSinceNow > -0.34, hypot(last.at.x - spot.x, last.at.y - spot.y) < 44 {
                 hand.tapped = nil
-                var end = Camera(closer: 1)
-                if camera.zoom <= 1.01 {
-                    end.zoom = 2.6
-                    end.pan = CGSize(width: (to.midX - spot.x) * (end.zoom - 1), height: (to.midY - spot.y) * (end.zoom - 1))
-                    end.settle(to, in: plan.size)
-                }
+                var end = Camera(closer: 1, zoom: 2.6)
+                end.pan = CGSize(width: (to.midX - spot.x) * (end.zoom - 1), height: (to.midY - spot.y) * (end.zoom - 1))
+                end.settle(to, in: plan.size)
                 withAnimation(Self.step) { camera = end }
             } else {
                 hand.tapped = (spot, .now)
