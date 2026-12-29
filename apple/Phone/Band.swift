@@ -204,7 +204,11 @@ final class Band {
     func has(_ name: String) -> Bool { samples[name] != nil }
     /// How long it is, in seconds.
     func length(_ name: String) -> Double { samples[name].map { Double($0.left.count) / $0.rate } ?? 0 }
-    func forget(_ name: String) { samples[name] = nil }
+    /// It comes off the desk first, so the last of a big sound is let go of here and never by the sound card.
+    func forget(_ name: String) { mixer.drop(name); samples[name] = nil }
+
+    /// How far ahead of itself the sound card's asking. Anything wanted sooner than this may already have been handed over without it. By hand it's nothing.
+    var reach: Double { mixer.reach }
 
     /// How many things can be heard, and how many are still to come.
     var busy: (heard: Int, waiting: Int) { mixer.busy }
@@ -242,10 +246,10 @@ final class Band {
         return AVAudioSourceNode(format: format) { _, time, frames, list in
             guard list.pointee.mNumberBuffers > 1 else { return noErr }
             // When the first of these will be heard. If the card doesn't say, it's about now.
-            let says = Double(time.pointee.mFlags.contains(.hostTimeValid) ? time.pointee.mHostTime : mach_absolute_time()) * tick
+            let asked = Double(mach_absolute_time()) * tick, says = time.pointee.mFlags.contains(.hostTimeValid) ? Double(time.pointee.mHostTime) * tick : asked
             withUnsafeMutablePointer(to: &list.pointee.mBuffers) { ears in
                 guard let left = ears[0].mData?.assumingMemoryBound(to: Float.self), let right = ears[1].mData?.assumingMemoryBound(to: Float.self) else { return }
-                mixer.render(Int(frames), at: says, left, right)
+                mixer.render(Int(frames), at: says, asked: asked, left, right)
             }
             return noErr
         }
@@ -349,6 +353,8 @@ final class Mixer: Sendable {
         var now = 0.0, told = false
         /// How many times running the card's said something else.
         var doubts = 0
+        /// How long after it asks the last of what it's given is heard. It goes up at once and comes down slowly.
+        var reach = 0.0
 
         /// Somebody's about to start. If they've got too many going already, their oldest lets go. If there are too many altogether it's the oldest there is, but never the beat.
         mutating func makeRoom(for new: Int, _ most: Int) {
@@ -383,6 +389,7 @@ final class Mixer: Sendable {
     var now: Double { desk.withLockUnchecked { $0.now } }
     /// How long ago the sound card ought to have asked for that. If it's never asked for anything, it isn't late.
     func late(_ now: Double) -> Double { desk.withLockUnchecked { $0.told ? now - $0.now : 0 } }
+    var reach: Double { desk.withLockUnchecked { $0.reach } }
     var busy: (heard: Int, waiting: Int) {
         desk.withLockUnchecked { desk in
             let waiting = desk.voices.count { $0.waiting }
@@ -422,6 +429,8 @@ final class Mixer: Sendable {
         }
     }
 
+    func drop(_ name: String) { desk.withLockUnchecked { $0.beds.removeAll { $0.name == name } } }
+
     func hum(pitch: Double, volume: Float, side: Float) {
         desk.withLockUnchecked { desk in
             if desk.hum.volume < 0.0005 { desk.hum.pitch = pitch } // starting from quiet, start in tune
@@ -433,7 +442,8 @@ final class Mixer: Sendable {
 
     /// Everybody's, or only one person's.
     func damp(_ time: Double, whose: Int? = nil) {
-        let fades = Self.fades(time)
+        // The sum the phone's always done, so a hand that comes down in no time at all still stops it dead.
+        let fades = Float(exp(-1 / (time * Self.rate)))
         desk.withLockUnchecked { desk in
             desk.voices.removeAll { $0.waiting && (whose == nil || $0.whose == whose) }
             for i in desk.voices.indices where whose == nil || desk.voices[i].whose == whose { desk.voices[i].fades = fades }
@@ -452,12 +462,18 @@ final class Mixer: Sendable {
         }
     }
 
-    /// `says` is when the first of them will be heard, by the sound card's own clock, if it knows.
-    func render(_ frames: Int, at says: Double? = nil, _ left: UnsafeMutablePointer<Float>, _ right: UnsafeMutablePointer<Float>) {
+    /// `says` is when the first of them will be heard, by the sound card's own clock, if it knows. `asked` is what that clock says now.
+    func render(_ frames: Int, at says: Double? = nil, asked: Double? = nil, _ left: UnsafeMutablePointer<Float>, _ right: UnsafeMutablePointer<Float>) {
         left.update(repeating: 0, count: frames)
         right.update(repeating: 0, count: frames)
         desk.withLockUnchecked { desk in
-            let now = desk.pass(frames, says)
+            let was = desk.told ? desk.now : nil, now = desk.pass(frames, says)
+            // The card stopped asking for a bit, and now it's carrying on. Whatever was struck while nobody could hear it is left out, or it all comes out at once.
+            if crowded, let was, now - was > 0.1 { desk.voices.removeAll { $0.at == 0 && ($0.due.map { $0 < now - 0.05 } ?? ($0.waits == 0)) } }
+            if let says, let asked {
+                let far = says + Double(frames) / Self.rate - asked
+                desk.reach = far > desk.reach ? far : desk.reach + (far - desk.reach) * 0.01
+            }
             for i in desk.voices.indices {
                 if let due = desk.voices[i].due {
                     let waits = max(0, Int(((due - now) * Self.rate).rounded()))
@@ -512,7 +528,8 @@ final class Mixer: Sendable {
                 for i in 0..<frames {
                     if at >= Double(last) {
                         guard bed.loops, last > 0 else { bed.done = true; break }
-                        at -= Double(last)
+                        // However small it is. A loop of two samples can be gone round twice in one step.
+                        at = at.truncatingRemainder(dividingBy: Double(last))
                     }
                     let k = Int(at), part = Float(at - Double(k))
                     volume += (want - volume) * slides

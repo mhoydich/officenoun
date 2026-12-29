@@ -477,4 +477,73 @@ extension StationTests {
             XCTAssertTrue(zip(said, said.dropFirst()).allSatisfy { $1.at - $0.at > 0.04 && $0.which != $1.which })
         }
     }
+
+    /// Seven phones find the Wi-Fi again in the same breath. They come through the door one at a time, and three's enough.
+    @MainActor func testEverybodyComesBackAtOnce() async throws {
+        let players = room(7)
+        try await listen(with: ["come-in": Self.click, "hoot": Self.nothing]) { synth, band in
+            synth.hear([], in: world(ArcadeEngine(lessons: [], today: 1, seed: 1), [players[0]], .derby), game: nil)
+            synth.room([players[0]], open: true)
+            for i in 1...7 { synth.room(Array(players[...i]), open: true) }
+            let found = clicks(pull(band, 2))
+            XCTAssertEqual(found.count, 3)
+            XCTAssertTrue(zip(found, found.dropFirst()).allSatisfy { $1 - $0 > 12_000 }, "\(found)")
+        }
+    }
+
+    /// The television goes off to somebody else's room in the middle of a race, and nobody tells the sound. The stand doesn't stay behind.
+    @MainActor func testTheStandGoesHomeWhenTheRaceStopsBeingRun() async throws {
+        let players = room(2)
+        try await listen(with: ["stand": [Float](repeating: 0.3, count: 9_600), "air": Self.nothing]) { synth, band in
+            var world = world(ArcadeEngine(lessons: [], today: 1, seed: 1), players, .derby)
+            world.derby.phase = .racing
+            for _ in 0..<30 { synth.hear([], in: world, game: .derby); _ = pull(band, 1.0 / 30) }
+            XCTAssertGreaterThan(loudest(pull(band, 0.5)), 0.02)
+            await synth.breathe()
+            XCTAssertGreaterThan(loudest(pull(band, 1.2)), 0.02, "a second without a word isn’t the end of a race")
+            await synth.breathe()
+            _ = pull(band, 1.5)
+            XCTAssertLessThan(loudest(pull(band, 0.2)), 0.001)
+        }
+    }
+
+    /// A game that's put on and started by the same thumb gets one lamp. Two at once is one that's twice as loud.
+    @MainActor func testOneLampForAGameThatsPutOnAndStartedAtOnce() async throws {
+        let players = room(1)
+        try await listen(with: ["on": Self.click, "off": Self.click]) { synth, band in
+            var engine = ArcadeEngine(lessons: [], today: 1, seed: 1)
+            _ = engine.apply(.jamTogglePlay, from: players[1].id, players: players, lessons: [], today: 1)
+            synth.hear([], in: world(engine, players, .jam), game: nil)
+            let cues = engine.apply(.jamTogglePlay, from: players[1].id, players: players, lessons: [], today: 1)
+            synth.hear(cues, by: players[1].id, in: world(engine, players, .jam), game: .jam)
+            let lamp = loudest(pull(band, 0.2))
+            XCTAssertGreaterThan(lamp, 0.2)
+            XCTAssertLessThan(lamp, 0.5)
+        }
+    }
+
+    /// A loop that's too small to be one, and a sound card that asks a long way ahead. Neither's the end of anything.
+    func testALoopOfTwoSamplesAndACardThatAsksAhead() {
+        let mixer = Mixer(most: 64, level: 1, crowded: true), tiny = Mixer.Sample(left: [0.5, -0.5], right: [0.5, -0.5], rate: 96_000).ready(.loop)
+        var left = [Float](repeating: 0, count: 1_024), right = left
+        mixer.bed("tiny", tiny, volume: 1, side: 0, loops: true, over: 0.001)
+        for i in 0..<20 {
+            mixer.render(1_024, at: 5 + Double(i) * 1_024 / 48_000, asked: 5 + Double(i - 1) * 1_024 / 48_000, &left, &right)
+            XCTAssertTrue(left.allSatisfy { $0.isFinite && abs($0) < 0.51 })
+        }
+        XCTAssertEqual(mixer.reach, 2 * 1_024 / 48_000, accuracy: 0.001)
+    }
+
+    /// The sound card stops asking for a second and a half, and then carries on. What was struck in between isn't all let out at once.
+    func testNothingPilesUpWhileTheCardIsntAsking() {
+        let mixer = Mixer(most: 64, level: 1, crowded: true), knock = Mixer.Sample(left: Self.click, right: Self.click, rate: 48_000)
+        var left = [Float](repeating: 0, count: 512), right = left
+        mixer.render(512, at: 10, asked: 10, &left, &right)
+        for i in 0..<40 { mixer.strike(knock, volume: 1, bend: 1, side: 0, at: 10.1 + Double(i) * 0.03) }
+        mixer.strike(knock, volume: 1, bend: 1, side: 0)
+        mixer.strike(knock, volume: 1, bend: 1, side: 0, at: 11.6)
+        mixer.render(512, at: 11.5, asked: 11.5, &left, &right)
+        XCTAssertLessThan(left.map(abs).max() ?? 1, 0.001)
+        XCTAssertEqual(mixer.busy.waiting, 1, "the one that’s still to come is still to come")
+    }
 }

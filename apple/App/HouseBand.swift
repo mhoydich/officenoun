@@ -10,6 +10,9 @@ final class HouseBand {
 
     /// Whoever's looking after the clock is often a few thousandths of a second late, and twenty when there's a lot to draw. So everything the clock plays is this much after it was due, and then it's never late at all.
     static let lead = 0.045
+    /// A sound card that asks a long way ahead has already been given the next 45 thousandths of a second, and then every note would be late and none of them evenly.
+    /// So on one of those everything the clock plays waits a bit longer. It only ever gets longer, until another game's put on, or the beat would jump.
+    private var leads = HouseBand.lead
     /// Most people are early by about this much. If the next beat's nearer than this, it's what they meant.
     static let early = 0.045
     /// Everybody's rail has its own note, in half steps, from left to right. It's how you find yourself among eight people.
@@ -30,8 +33,10 @@ final class HouseBand {
     /// The last sixteenth, when it was to be heard, and how long one is.
     private var beat: (step: Int, at: Double, long: Double)?
     /// Somebody's won, and everybody else keeps it down until then. And they've got three right with the bells, so there's a tune.
-    private var tuneEnds = 0.0, best = false
+    private var tuneEnds = 0.0, best = false, justOn = false
     private var hooted = -10.0
+    /// When the door's next free, and when the stand was last told how loud to be.
+    private var doorFree = 0.0, stood: Double?
     /// What's on next door and when it's over, what's next, and when it can start.
     private var tune: (name: String, ends: Double)?, next: String?, rest = 0.0
     private var tunes: [String] = []
@@ -64,8 +69,10 @@ final class HouseBand {
         let old = self.world ?? world, was = self.game
         (self.world, self.game) = (world, game)
         guard !quiet else { beat = nil; return }
-        if game != was { turn(from: was, to: game) }
-        let when = due.map { band.moment($0) + Self.lead }
+        justOn = game != was
+        if justOn { turn(from: was, to: game) }
+        if band.reach + 0.016 > leads { leads = band.reach + 0.024 }
+        let when = due.map { band.moment($0) + leads }
         switch game {
         case .derby: race(cues, who, when, old.derby, world)
         case .jam: lights(cues, who, when, old.jam, world)
@@ -88,22 +95,34 @@ final class HouseBand {
         var here = world
         here.room = RoomInfo(code: "", pin: "", hostName: "", activeGame: world.room.activeGame, players: people)
         let far = game == nil ? 1 : 0.6
-        for (i, one) in came.prefix(3).enumerated() {
+        for one in came {
+            guard let at = throughTheDoor(0.3) else { break }
             // Phones lose the Wi-Fi and find it again. That isn't an occasion.
-            let back = now - (gone[one.id] ?? -100) < 20, at = i == 0 ? nil : now + 0.3 * Double(i)
+            let back = now - (gone[one.id] ?? -100) < 20
             play(.comeIn, loud: back ? far * 0.5 : far, side: game == nil ? HousePlaces.door : HousePlaces.side(of: one.id, in: here, game), at: at)
             guard game == nil, !back, now - hooted > 1.5 else { continue }
             hooted = now
-            play(.hoot, side: HousePlaces.owl(nil, in: world), at: now + 0.95, whose: Whose.owl, atOnce: 1)
+            play(.hoot, side: HousePlaces.owl(nil, in: world), at: at + 0.95, whose: Whose.owl, atOnce: 1)
         }
-        for (i, one) in went.prefix(2).enumerated() {
-            play(.goodbye, loud: far, side: game == nil ? HousePlaces.door : HousePlaces.side(of: one.id, in: world, game), at: i == 0 ? nil : now + 0.4)
+        for one in went {
+            guard let at = throughTheDoor(0.4) else { break }
+            play(.goodbye, loud: far, side: game == nil ? HousePlaces.door : HousePlaces.side(of: one.id, in: world, game), at: at)
         }
+    }
+
+    /// One at a time through the door, however many phones lose the Wi-Fi or find it at the same moment. This is when the next one's heard.
+    /// With three on their way already, there isn't a fourth.
+    private func throughTheDoor(_ gap: Double) -> Double? {
+        let now = band.now
+        guard doorFree - now < 0.75 else { return nil }
+        let at = max(now, doorFree)
+        doorFree = at + gap
+        return at
     }
 
     /// Another game, or back to the front page.
     private func turn(from old: ArcadeGameID?, to new: ArcadeGameID?) {
-        (beat, tuneEnds, best) = (nil, 0, false)
+        (beat, tuneEnds, best, leads) = (nil, 0, false, Self.lead)
         if old != nil { band.hush(Self.quickly) } else { nextDoorStops() }
         play(new == nil ? .turnOff : .turnOn)
         rest = band.now + 4
@@ -119,7 +138,7 @@ final class HouseBand {
                 derby.picks.isEmpty ? play(.again) : play(.pick, lane, side: HousePlaces.side(of: who, in: world, .derby), whose: whose(who), atOnce: 3)
             case .drum(3, _):
                 // The first of the three is somebody's thumb. It waits as long as the clock's do, and then they're a second apart to the hair.
-                let at = when ?? now + Self.lead
+                let at = when ?? now + leads
                 play(.count, 3 - derby.countdown, at: at, kept: true)
                 if when == nil { play(.call, at: at, whose: Whose.tune, kept: true) }
             case .gateBell:
@@ -151,8 +170,10 @@ final class HouseBand {
             let keen = derby.runners.flatMap { one in one.supporterIDs.map { _ in one.cheerEnergy } }, all = keen.isEmpty ? 0 : keen.reduce(0, +) / Double(keen.count)
             let near = pow(max(0, min(1, (first - 0.35) / 0.65)), 2)
             bed(.stand, derby.winnerHorseID == nil ? 0.2 * pow(1.8, all) * pow(2.8, near) : 0.25, over: 0.4)
+            stood = now
         } else if was.phase == .racing {
             bed(.stand, 0, over: 1)
+            stood = nil
         }
     }
 
@@ -198,7 +219,8 @@ final class HouseBand {
             for cue in cues { tone(cue, loud: 0.8, side: HousePlaces.window(step), at: tap(jam), whose: whose(who), atOnce: 6) }
         } else if jam.isPlaying != was.isPlaying {
             // It isn't a drum, because the first beat's right behind it and they'd trip over each other.
-            play(jam.isPlaying ? .turnOn : .turnOff)
+            // If the game's only just been put on, that was a lamp already, and two at once is one that's too loud.
+            if !justOn { play(jam.isPlaying ? .turnOn : .turnOff) }
         } else if jam.scaleIndex != was.scaleIndex {
             let notes = JamScale(rawValue: jam.scaleIndex)?.midiNotes ?? []
             for (i, note) in [0, 2, 4].compactMap({ notes.indices.contains($0) ? notes[$0] : nil }).enumerated() { tone(.note(0, note + 12, 0.7), side: 0, at: band.now + 0.09 * Double(i), whose: whose(who)) }
@@ -245,15 +267,17 @@ final class HouseBand {
 
     /// A drum, or a note on one of the four instruments. Twice as hard is more than twice as loud.
     func tone(_ cue: ArcadeSoundCue, on kit: Kit = theirs, loud: Double = 1, side: Float = 0, at: Double? = nil, whose: Int = 0, atOnce: Int = .max, kept: Bool = false) {
+        // As hard as it goes is 1, whoever's asking.
+        func so(_ hard: Double) -> Double { pow(max(0, min(1, hard)), 1.5) }
         switch cue {
         case .drum(let which, let hard):
             guard kit.drums.indices.contains(which) else { return }
-            play(kit.drums[which], loud: loud * pow(hard, 1.5), side: side, at: at, whose: whose, atOnce: atOnce, kept: kept)
+            play(kit.drums[which], loud: loud * so(hard), side: side, at: at, whose: whose, atOnce: atOnce, kept: kept)
         case .note(let voice, let midi, let hard):
             guard kit.notes.indices.contains(voice) else { return }
             // A bass is one string, so the last note stops when there's another. Glass rings for so long that it turns into a drone, so there's a hand on that: the building has one at a time, and people have three.
             let (them, most, letsGo) = voice == 2 ? (Whose.strings + whose, 1, 0.022) : voice == 0 ? (Whose.glass + whose, kept ? 1 : 3, 0.1) : (whose, atOnce, 0.03)
-            note(kit.notes[voice], Double(midi), loud: loud * pow(hard, 1.5), side: side, at: at, whose: them, atOnce: most, letsGo: letsGo, kept: kept)
+            note(kit.notes[voice], Double(midi), loud: loud * so(hard), side: side, at: at, whose: them, atOnce: most, letsGo: letsGo, kept: kept)
         default: break
         }
     }
@@ -364,6 +388,8 @@ final class HouseBand {
 
     /// Once a second. The museum's tunes, one after another, with ten seconds between them. They're only opened when they're wanted, a tune at a time.
     func breathe() async {
+        // The stand's told how loud to be thirty times a second. If nobody's said anything for this long the race has stopped being run, and a crowd with nothing to shout at goes home.
+        if let last = stood, band.now - last > 1.5 { bed(.stand, 0, over: 1); stood = nil }
         if !quiet { bed(.air, open || game != nil ? 1 : 0, over: 2) }
         if let old = tune, band.now >= old.ends { band.forget(old.name); (tune, rest) = (nil, max(rest, old.ends + 9)) }
         guard isFrontPage, tune == nil, band.now >= rest - 3 else { return }
@@ -390,7 +416,7 @@ final class HouseBand {
     /// One thing off the list. If it doesn't say which, it's any of them but the last one.
     func play(_ what: HouseSound, _ which: Int? = nil, loud: Double = 1, bend: Double = 0, side: Float = 0, at: Double? = nil, whose: Int = 0, atOnce: Int = .max, kept: Bool = false) {
         guard !quiet, let line = HouseSound.list[what] else { return }
-        let one = which.map { max(0, min(line.files.count - 1, $0)) } ?? another(line.files), give = line.give > 0 ? dice.range(-line.give, line.give) : 0
+        let one = which.map { max(0, min(line.files.count - 1, $0)) } ?? another(line.files), give = (line.give > 0 ? dice.range(-line.give, line.give) : 0) + (HouseSound.tuned[what] ?? 0)
         before[line.files[0]] = one
         strike(turn(line.files[one]), line.loud * Float(loud), bend: bend + give, side: side, at: at, whose: whose, atOnce: atOnce, kept: kept)
     }
@@ -422,7 +448,7 @@ final class HouseBand {
     private func note(_ what: HouseSound, _ midi: Double, loud: Double, side: Float, at: Double?, whose: Int, atOnce: Int, letsGo: Double, kept: Bool) {
         guard !quiet, let line = HouseSound.list[what] else { return }
         guard let near = have(line.files).min(by: { abs(Double(line.keys[$0]) - midi) < abs(Double(line.keys[$1]) - midi) }) else { return }
-        strike(line.files[near], line.loud * Float(loud), bend: midi - Double(line.keys[near]), side: side, at: at, whose: whose, atOnce: atOnce, letsGo: letsGo, kept: kept)
+        strike(line.files[near], line.loud * Float(loud), bend: midi - Double(line.keys[near]) + (HouseSound.tuned[what] ?? 0), side: side, at: at, whose: whose, atOnce: atOnce, letsGo: letsGo, kept: kept)
     }
 
     private func strike(_ file: String, _ loud: Float, bend: Double, side: Float, at: Double?, whose: Int, atOnce: Int, letsGo: Double = 0.03, kept: Bool) {

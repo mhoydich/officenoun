@@ -7,6 +7,7 @@ import Foundation
 /// The second is how loud. 1 is exactly as loud as the file is, and half that is 6 dB quieter.
 /// The third is how far either side of its own note it's allowed to land, in half steps, so nothing's ever quite the same twice.
 /// When there are several and it doesn't matter which, it's any of them, but never the same one twice running.
+/// If something's too dull or too shrill, `tuned` is underneath the list: it moves a whole line up or down by so many half steps.
 enum HouseSound: CaseIterable {
     /// Everything at once. This is the last thing that happens to it.
     static let level: Float = 0.7
@@ -102,6 +103,9 @@ enum HouseSound: CaseIterable {
         case .podium:    ("podium",                                       1.30,  0)
         }
     }
+
+    /// Anything that ought to be higher or lower than its files are, in half steps. Higher is brighter, and a bit shorter. `.gallop: 2` is hooves that are less dull.
+    static let tuned: [HouseSound: Double] = [:]
 
     // MARK: Who stands in for whom
 
