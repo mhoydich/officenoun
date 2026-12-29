@@ -23,7 +23,7 @@ struct LeafBlank: View {
             VStack(alignment: .leading, spacing: 0) {
                 Running(number: 13).padding(.top, 14)
                 Big(words: "left blank on purpose.").padding(.top, 22)
-                Text("you’ve got a finger.").story().padding(.top, 12)
+                Text("you’ve got a finger.").story().padding(.top, Leaf.gap)
             }
             .padding(.horizontal, Leaf.margin)
             Lead(sketch: ahead ?? sketch, page: leaf)
@@ -48,6 +48,7 @@ struct LeafBlank: View {
             await issue.warm(["lead", "rubber"])
         }
         .onDisappear { putAway() }
+        .onChange(of: onTop) { if !onTop { putAway() } }
         .onChange(of: phase) { if phase != .active { putAway() } }
     }
 
@@ -73,7 +74,7 @@ struct LeafBlank: View {
             issue.sketch = now
             issue.sketch.duck(at: CACurrentMediaTime())
             issue.sketch.press(last.at, at: last.time)
-            issue.band.play("lead", 0.2, bend: .random(in: 0.9...1.1))
+            issue.band.play("lead", 0.14, bend: .random(in: 0.9...1.1))
             stirs += 1
         case .along:
             guard issue.sketch.rub == nil else { return }
@@ -96,7 +97,7 @@ struct LeafBlank: View {
     private func scratch(_ far: Double, over time: Double) {
         grains += far
         guard grains > 16 else { return }
-        issue.band.play("lead", Float(min(0.5, 0.12 + far * 0.02)), bend: .random(in: 0.86...1.16))
+        issue.band.play("lead", Float(min(0.35, 0.085 + far * 0.014)), bend: .random(in: 0.86...1.16))
         grains = 0
     }
 
@@ -210,13 +211,14 @@ private struct Marks: View, Equatable {
 private struct Peeking: View {
     let issue: Issue
     let peek: Sketch.Peek?
+    @State private var about = false
     @Environment(\.leaf) private var leaf
     @Environment(\.displayScale) private var dots
     @Environment(\.accessibilityReduceMotion) private var still
 
     var body: some View {
         if let peek, let owl = Cutouts.of("owl", issue) {
-            TimelineView(.animation(paused: peek.up(at: CACurrentMediaTime()) == 0 && CACurrentMediaTime() > peek.since)) { _ in
+            TimelineView(.animation(paused: !about)) { _ in
                 let up = still ? peek.up(at: CACurrentMediaTime()).rounded() : peek.up(at: CACurrentMediaTime())
                 // His beak's on the edge.
                 let square = (leaf.width / 74 * dots).rounded(.down) / dots, shows = 21
@@ -230,6 +232,11 @@ private struct Peeking: View {
             }
             .allowsHitTesting(false)
             .accessibilityHidden(true)
+            .task(id: peek) {
+                about = true
+                try? await Task.sleep(for: .seconds(max(0, peek.until - CACurrentMediaTime()) + 0.1))
+                if !Task.isCancelled { about = false }
+            }
         }
     }
 

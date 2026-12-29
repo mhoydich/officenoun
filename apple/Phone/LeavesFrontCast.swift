@@ -51,10 +51,17 @@ extension Issue {
     /// Anybody, with nothing in their hands. The cat, the stapler and the pencil have got pages of their own, and this isn't how they look there.
     func plain(_ name: String) -> Linocut? { Linocut.once("just the \(name)") { Lino(who(name)?.poses.standing).flatMap { Linocut($0, shut: $0.shut()) } } }
 
-    /// 8. The robot does the words, and he does the sums. He's who you'd be if you came to the museum on one of the tuesdays in 2027.
-    var sums: Linocut? {
-        Linocut.once("sums") {
-            Lino(Squares(roster.noun(on: 142).pixels.map { $0 == 0 ? nil : roster.palette[Int($0)] }).image()).flatMap { Linocut($0, shut: $0.shut()) }
-        }
+    /// 8 and 16. The office's own Noun, with a calculator for a head, so he does the sums. He's in with the television's drawings,
+    /// and nobody's drawn his eyelids, so they're the colour of his frames.
+    var office: Cast.Poses? {
+        if let known = Self.known { return known }
+        let file = folder.deletingLastPathComponent().appendingPathComponent("Station/Office.png")
+        guard let squares = Look.sprite(file).flatMap(Squares.init) else { return nil }
+        let rim = squares[11, 12] ?? 0x9cb4b8
+        Self.known = Cast.poses(squares, glasses: squares, lid: rim, line: Squares.darker(rim))
+        return Self.known
     }
+    private static var known: Cast.Poses?
+
+    var sums: Linocut? { Linocut.once("sums") { Lino(office?.standing).flatMap { Linocut($0, shut: $0.shut()) } } }
 }

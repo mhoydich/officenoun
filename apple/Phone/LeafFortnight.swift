@@ -15,7 +15,7 @@ struct LeafFortnight: View {
 
     var body: some View {
         Printed(number: 6, big: "make one thing in fourteen days.", size: 40) {
-            Line(says: before ?? issue.fortnight.says, all: ["one. the pencil works. come back tomorrow."]).padding(.top, 12)
+            Line(says: before ?? issue.fortnight.says, all: ["one. the pencil works. come back tomorrow."])
             // On a little phone with big lettering there wouldn't be any boxes left.
             ViewThatFits(in: .vertical) {
                 ForEach([20, 17, 15], id: \.self) { rows(words: $0) }
@@ -23,6 +23,7 @@ struct LeafFortnight: View {
             .padding(.bottom, 24)
         }
         .onAppear { issue.fortnight.wake() }
+        .onChange(of: onTop) { if !onTop { (doing, before) = (.hanging, nil) } }
         .task(id: doing) {
             guard before != nil else { return }
             try? await Task.sleep(for: .seconds(Pencil.strokes[1] + Pencil.stroke))
@@ -93,7 +94,7 @@ struct LeafFortnight: View {
         let box = issue.fortnight.days.count - 1
         doing = went ? .crossing(issue.fortnight.cross(in: box), box: box, since: .now) : .refusing(box: min(13, box + 1), since: .now)
         if went {
-            for (i, at) in Pencil.strokes.enumerated() { issue.band.play("cross", 0.5, bend: i == 0 ? 0.94 : 1.06, after: still ? Double(i) * 0.2 : at) }
+            for (i, at) in Pencil.strokes.enumerated() { issue.band.play("cross", 0.42, bend: i == 0 ? 0.94 : 1.06, after: still ? Double(i) * 0.2 : at) }
             issue.touch.feel(Touch.scratch)
         }
         if before == nil { AccessibilityNotification.Announcement(issue.fortnight.says).post() }

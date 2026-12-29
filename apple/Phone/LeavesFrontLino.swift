@@ -25,8 +25,8 @@ struct Lino {
 
     /// The paper edition's eight, then black and white, the desk, and what the owl and the cat are made of.
     private static let inks: [Character: UInt32] = [
-        "n": 0x13204d, "y": 0xffb81f, "r": 0xc92c12, "m": 0x79d3bd, "p": 0xff9fb0, "C": 0xffeecb, "W": 0xfbf8f0, "s": 0xc3ccef,
-        "k": 0x000000, "w": 0xffffff, "h": 0xa3522f, "H": 0xb8673a,
+        "n": Ink.navy, "y": Ink.gold, "r": Ink.red, "m": Ink.mint, "p": Ink.rose, "C": Ink.cream, "W": Ink.bright, "s": Ink.sky,
+        "k": 0x000000, "w": 0xffffff, "h": Ink.wood, "H": Ink.edge,
         "a": 0xf39d44, "b": 0xeeb78c, "c": 0xf9f5e9, "d": 0x5d3500, "e": 0xdb8323, "f": 0xd19a54, "i": 0x5648ed, "j": 0xeab118,
         "K": 0x1f1d29, "o": 0xf98f30, "g": 0x807f7e, "l": 0xa3baed
     ]
@@ -166,7 +166,7 @@ struct Standing: View {
             }
         }
         .accessibilityHidden(true)
-        .task(id: onTop) { if onTop { await blinking { shut = $0 } } }
+        .task(id: onTop) { if onTop { await Figure.blink { shut = $0 } } }
     }
 
     /// Two squares, up and down, in three tenths of a second, like everybody else.
@@ -201,17 +201,4 @@ struct After<Moving: View>: View {
 struct Printing: View {
     let image: CGImage
     var body: some View { Image(decorative: image, scale: 1).resizable().interpolation(.none) }
-}
-
-/// Now and then, for as long as somebody's looking.
-@MainActor func blinking(_ shut: (Bool) -> Void) async {
-    while !Task.isCancelled {
-        try? await Task.sleep(for: .seconds(.random(in: 2.2...5.6)))
-        for _ in 0..<(Int.random(in: 0..<4) == 0 ? 2 : 1) where !Task.isCancelled {
-            shut(true)
-            try? await Task.sleep(for: .milliseconds(120))
-            shut(false)
-            try? await Task.sleep(for: .milliseconds(150))
-        }
-    }
 }

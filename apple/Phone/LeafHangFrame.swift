@@ -27,9 +27,9 @@ struct Hung: View {
 
     private func drawn(_ now: Date) -> some View {
         ZStack(alignment: .topLeading) {
-            block(0x13204d, x: Double(Self.wide) / 2 - 1, y: 0, 2, 3)
-            block(0xa3522f, x: 0, y: Self.nail, Self.wide, Self.high - Self.nail)
-            block(0xb8673a, x: 1, y: Self.nail + 1, Self.wide - 2, Self.high - Self.nail - 2)
+            block(Ink.navy, x: Double(Self.wide) / 2 - 1, y: 0, 2, 3)
+            block(Ink.wood, x: 0, y: Self.nail, Self.wide, Self.high - Self.nail)
+            block(Ink.edge, x: 1, y: Self.nail + 1, Self.wide - 2, Self.high - Self.nail - 2)
             Standing(who: who, square: square, up: -sunk, hops: false)
                 .frame(width: CGFloat(Self.wide - Self.rail * 2) * square, height: CGFloat(Self.inside) * square)
                 .background(Color(rgb: ink)).clipped()

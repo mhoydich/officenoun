@@ -60,21 +60,24 @@ struct Figure: View {
         .animation(.lamp(lit), value: lit)
         .onChange(of: lit) { if lit, hops, !still { hopped = .now } }
         .onChange(of: tries) { if hops, !still { hopped = .now } }
-        .task(id: blinks) {
-            while blinks, !Task.isCancelled {
-                try? await Task.sleep(for: .seconds(.random(in: 2.2...5.6)))
-                for _ in 0..<(Int.random(in: 0..<4) == 0 ? 2 : 1) {
-                    blinking = true
-                    try? await Task.sleep(for: .milliseconds(120))
-                    blinking = false
-                    try? await Task.sleep(for: .milliseconds(150))
-                }
-            }
-        }
+        .task(id: blinks) { if blinks { await Self.blink { blinking = $0 } } }
         .task(id: hopped) {
             guard hopped != nil else { return }
             try? await Task.sleep(for: .seconds(0.4))
             if !Task.isCancelled { hopped = nil }
+        }
+    }
+
+    /// Now and then, for as long as somebody's looking, and sometimes twice. Nobody's left with their eyes shut.
+    static func blink(every wait: @autoclosure () -> Double = .random(in: 2.2...5.6), _ shut: (Bool) -> Void) async {
+        while !Task.isCancelled {
+            try? await Task.sleep(for: .seconds(wait()))
+            for _ in 0..<(Int.random(in: 0..<4) == 0 ? 2 : 1) where !Task.isCancelled {
+                shut(true)
+                try? await Task.sleep(for: .milliseconds(120))
+                shut(false)
+                try? await Task.sleep(for: .milliseconds(150))
+            }
         }
     }
 

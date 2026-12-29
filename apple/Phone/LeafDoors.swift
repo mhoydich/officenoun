@@ -11,18 +11,17 @@ struct LeafDoors: View {
             if type.isAccessibilitySize {
                 // The words come after, or they'd be all there was on the page.
                 stage.frame(minHeight: 340)
-                if let out = issue.doors.out { said(out).padding(.vertical, 16) }
+                said(issue.doors.out).padding(.vertical, 16)
             } else {
                 AtMost(height: leaf.height * 0.2) {
                     Snug { much in
                         ZStack(alignment: .topLeading) {
                             // There's always room for the longest, so the floor stays where it is.
                             ForEach(Doors.Kind.allCases, id: \.self) { said($0, much).hidden().accessibilityHidden(true) }
-                            if let out = issue.doors.out { said(out, much) }
+                            said(issue.doors.out, much)
                         }
                     }
                 }
-                .padding(.top, 6)
                 stage
             }
         }

@@ -112,6 +112,10 @@ enum LeavesBackChecks {
                 try hold(squad.guests.filter { $0.place != place }.allSatisfy { other in before.guests.contains(other) }, "nobody else was asked to move")
                 try adds(squad, now)
             }
+            // Turn the page on them, and they've all got there by the time you're back.
+            var turned = squad
+            turned.finish(at: now)
+            try hold(turned.guests.allSatisfy { $0.staying ? $0.seated(at: now) : $0.unseen(at: now) } && turned.sits(after: now) == nil && turned.count == squad.count, "nobody's left standing about")
             // Leave them alone, and everybody ends up where he was going.
             let settled = squad.settled
             now = max(now, settled) + 0.01
@@ -150,7 +154,7 @@ enum LeavesBackChecks {
                         try check(reach[place].minX - seating.over >= 24 && reach[place].maxX - seating.over <= wide - 23, "clear of the edges, \(name)")
                         // The smallest phone there is with everything zoomed in is the only one that's tight.
                         try check(reach[place].height >= (wide < 355 ? 30 : 35) && reach[place].width >= 44, "big enough for a thumb, \(name): \(reach[place])")
-                        for row in sat.contains(place) ? 5...26 : 18...26 { try check(reach[place].contains(CGPoint(x: middle, y: (CGFloat(seat.y + row) + 0.5) * seating.square)), "his face and his front, or the back of the chair, \(name)") }
+                        for row in sat.contains(place) ? 8...30 : 18...30 { try check(reach[place].contains(CGPoint(x: middle, y: (CGFloat(seat.y + row) + 0.5) * seating.square)), "his face and his front, or the back of the chair and the edge of the seat, \(name)") }
                         for other in 0..<place { try check(!reach[place].insetBy(dx: 0.01, dy: 0.01).intersects(reach[other]), "and nobody else's, \(name)") }
                         if !sat.contains(place) {
                             let then = seating.reach(place, margin: 24) { $0 == place || sat.contains($0) }
@@ -215,7 +219,7 @@ enum LeavesBackChecks {
                         for frame in 0...Int((to - from) * 120) {
                             let now = from + Double(frame) / 120, scene = doors.scene(at: now)
                             moments += 1
-                            try sound(scene, doors.out!, outside)
+                            try sound(scene, doors.out, outside)
                             if let last, last.place != .gone, scene.place != .gone {
                                 try hold(abs(scene.x - last.x) < 3 && abs(scene.up - last.up) < 2.6, "he's never anywhere else all of a sudden: \(first) then \(second) at \(now - began), \(last.x) \(last.up) to \(scene.x) \(scene.up)")
                             }
@@ -247,6 +251,8 @@ enum LeavesBackChecks {
             try check(rises(play.steps.map(\.by)) && rises(play.swings.map(\.by)) && rises(play.cues.map(\.at)), "one thing and then the next: \(kind)")
             try check(play.steps[0].by == 0 && play.steps[0].x == Doors.mark && play.cues.allSatisfy { $0.at > 0 && $0.at < play.long + 0.1 }, "from his mark, and nothing's heard once it's over: \(kind)")
             var doors = Doors(), heard = 700.0, cues: [Doors.Cue] = []
+            // The first one's up there already, so it has to go back before anybody can hear it come.
+            doors.touch(kind == .revolving ? .ordinary : .revolving, at: heard - 60, outside: -70)
             doors.touch(kind, at: heard, outside: -70)
             while let next = doors.cue(after: heard) { heard = next.at; cues.append(next.cue) }
             try check(cues.first == .floor && cues.filter { $0 != .floor && $0 != .tick } == play.cues.map(\.cue), "it all gets heard: \(kind) \(cues)")
@@ -311,7 +317,19 @@ enum LeavesBackChecks {
             try check(seen.count == 2, "with less motion there's one picture and then there's another: \(kind) \(seen.count)")
             try check(doors.cue(after: 100)?.cue != nil && doors.cue(after: 101) == nil, "and one noise")
         }
-        try check(Doors().scene(at: 5) == Doors.Scene() && Doors().cue(after: 0) == nil && Doors().settled == 0, "nobody's touched anything")
+        // Nobody's touched anything, or somebody has and then turned the page.
+        for kind in Doors.Kind.allCases {
+            for later in [0.1, 0.9, 2.2, 60] {
+                var doors = Doors()
+                try check(doors.out == .revolving && doors.isFirst, "that's the door the page before was about")
+                if kind != .revolving || later > 1 { doors.touch(kind, at: 500, outside: -70); doors.finish() }
+                let scene = doors.scene(at: 500 + later)
+                try check(scene.x == Doors.mark && scene.up == 0 && scene.doing == .standing && scene.place != .gone && scene.risen == 1 && scene.sunk == 0, "he's ready to go: \(kind)")
+                try check(doors.out == kind || later < 1, "at the same door")
+                try check(doors.cue(after: 0) == nil && doors.settled == 0, "and nobody's making a noise")
+                try check(doors.isFirst == (kind == .revolving), "he's stopped looking down at the others: \(kind)")
+            }
+        }
     }
 
     // MARK: The blank page

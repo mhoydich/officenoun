@@ -1,6 +1,15 @@
 import SwiftUI
 import UIKit
 
+/// The paper edition's inks, as numbers, for colouring in squares with.
+enum Ink {
+    static let navy: UInt32 = 0x13204d, night: UInt32 = 0x0b1330, gold: UInt32 = 0xffb81f, red: UInt32 = 0xc92c12, mint: UInt32 = 0x79d3bd, rose: UInt32 = 0xff9fb0
+    static let cream: UInt32 = 0xffeecb, bright: UInt32 = 0xfbf8f0, sky: UInt32 = 0xc3ccef
+    /// The brown of the desk, the edge of it that catches the light, and the side that doesn't.
+    static let wood: UInt32 = 0xa3522f, edge: UInt32 = 0xb5663f, shade: UInt32 = 0x7e3e29
+    static let steel: UInt32 = 0x8b90a0
+}
+
 /// The paper edition's own papers, and what's printed on each of them.
 enum Stock {
     case navy, red, yellow, mint, pink, cream, white
@@ -11,17 +20,17 @@ enum Stock {
     var paper: Color {
         switch self {
         case .navy: Self.blue
-        case .red: Color(rgb: 0xc92c12)
+        case .red: Color(rgb: Ink.red)
         case .yellow: Self.gold
-        case .mint: Color(rgb: 0x79d3bd)
+        case .mint: Color(rgb: Ink.mint)
         case .pink: Self.rose
-        case .cream: Color(rgb: 0xffeecb)
+        case .cream: Color(rgb: Ink.cream)
         case .white: Self.bright
         }
     }
     var ink: Color { dark ? Self.bright : Self.blue }
     var dark: Bool { self == .navy || self == .red }
-    static let blue = Color(rgb: 0x13204d), gold = Color(rgb: 0xffb81f), rose = Color(rgb: 0xff9fb0), sky = Color(rgb: 0xc3ccef), bright = Color(rgb: 0xfbf8f0)
+    static let blue = Color(rgb: Ink.navy), gold = Color(rgb: Ink.gold), rose = Color(rgb: Ink.rose), sky = Color(rgb: Ink.sky), bright = Color(rgb: Ink.bright)
 }
 
 /// One page, as big as it's given. It doesn't know it's on paper. It's drawn once for real, and again as a picture of itself whenever it's turned.
@@ -30,6 +39,8 @@ struct Leaf: View {
     let issue: Issue
     /// Nothing you can touch is any nearer the sides than this. That's where people take hold of the paper.
     static let margin: CGFloat = 24
+    /// How much air there is under the big line, and between one thing and the next.
+    static let gap: CGFloat = 14
 
     var body: some View {
         let stock = Stock.of(number)
@@ -88,7 +99,7 @@ struct Printed<Rest: View>: View {
     private var page: some View {
         VStack(alignment: .leading, spacing: 0) {
             Running(number: number).padding(.top, 14)
-            Big(words: big, size: size).padding(.top, 22)
+            Big(words: big, size: size).padding(.top, 22).padding(.bottom, Leaf.gap)
             rest
         }
         .padding(.horizontal, Leaf.margin)
@@ -165,10 +176,46 @@ struct Big: View {
 }
 
 extension View {
-    /// What a page has to say for itself, under the big line.
-    func story() -> some View { font(Look.medium(20, .body)).fixedSize(horizontal: false, vertical: true) }
+    /// What a page has to say for itself, under the big line. `much` is how much of its proper size there's room for.
+    func story(_ much: CGFloat = 1) -> some View { font(Look.medium(20 * much, .body)).modifier(Balanced()) }
     /// The small print.
-    func small() -> some View { font(Look.bold(13, .caption)).tracking(0.3).fixedSize(horizontal: false, vertical: true) }
+    func small(_ much: CGFloat = 1) -> some View { font(Look.bold(13 * much, .caption)).tracking(0.3).fixedSize(horizontal: false, vertical: true) }
+}
+
+/// Not with the very biggest lettering. There are only two or three words to a line, and they're better off filling it.
+private struct Balanced: ViewModifier {
+    @Environment(\.dynamicTypeSize) private var type
+    func body(content: Content) -> some View {
+        if type.isAccessibilitySize { content.fixedSize(horizontal: false, vertical: true) } else { Even { content } }
+    }
+}
+
+/// Words set by somebody who minds: as narrow as they'll go without needing another line, so there's never one left on its own at the end.
+struct Even: Layout {
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        subviews.first.map { size($0, narrowest($0, proposal.width)) } ?? .zero
+    }
+
+    func placeSubviews(in room: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        subviews.first?.place(at: room.origin, proposal: ProposedViewSize(width: narrowest(subviews[0], proposal.width), height: nil))
+    }
+
+    func explicitAlignment(of guide: VerticalAlignment, in room: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGFloat? {
+        subviews.first.map { $0.dimensions(in: ProposedViewSize(width: narrowest($0, proposal.width), height: nil))[guide] }
+    }
+
+    private func size(_ words: LayoutSubview, _ wide: CGFloat?) -> CGSize { words.sizeThatFits(ProposedViewSize(width: wide, height: nil)) }
+
+    private func narrowest(_ words: LayoutSubview, _ wide: CGFloat?) -> CGFloat? {
+        guard let wide, wide.isFinite, wide > 0 else { return wide }
+        let high = size(words, wide).height
+        var least = wide * 0.7, most = wide
+        for _ in 0..<6 {
+            let half = (least + most) / 2
+            if size(words, half).height > high { least = half } else { most = half }
+        }
+        return most
+    }
 }
 
 /// The one kind of button there is in it: a block of ink.

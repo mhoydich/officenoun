@@ -33,10 +33,11 @@ struct LeafCover: View {
                 Text("issue 01 · winter 2027")
             }
             .small().lineLimit(1).minimumScaleFactor(0.6).padding(.top, 14)
-            // Three lines on nearly any phone. A short one's better off with two, right the way across.
-            Title(lines: leaf.height > leaf.width * 1.8 && !huge ? 3 : 2, wide: leaf.width - Leaf.margin * 2, whole: huge).padding(.top, 14).layoutPriority(1)
+            // Three lines on nearly any phone, and everybody else moves up for them. A short one's better off with two, right the way across.
+            let three = leaf.height > leaf.width * 1.8 && !huge
+            Title(lines: three ? 3 : 2, wide: leaf.width - Leaf.margin * 2, whole: huge).padding(.top, 14).layoutPriority(1)
             Text("five short guides to work and money.").told().padding(.top, 8)
-            Six(issue: issue, wide: leaf.width - Leaf.margin * 2).padding(.top, 18).padding(.bottom, 16)
+            Six(issue: issue, wide: leaf.width - Leaf.margin * 2, squares: three ? 33 : 30).padding(.top, 18).padding(.bottom, 16)
         }
         .padding(.horizontal, Leaf.margin)
     }
@@ -86,6 +87,8 @@ private struct Title: View {
 private struct Six: View {
     let issue: Issue
     let wide: CGFloat
+    /// How many it is across a frame.
+    let squares: CGFloat
     @Environment(\.displayScale) private var dots
     @Environment(\.dynamicTypeSize) private var type
     @ScaledMetric(relativeTo: .body) private var grown: CGFloat = 1
@@ -97,7 +100,7 @@ private struct Six: View {
         let columns = type.isAccessibilitySize ? 2 : 3, rows = 6 / columns
         let across = (wide - gap * CGFloat(columns - 1)) / CGFloat(columns), name = 24 * grown
         // Everybody's squares are the same size, or somebody would look like he was standing further off. The bin's the tallest.
-        let square = (across / 30 * dots).rounded(.down) / dots, least = square * 41
+        let square = (across / squares * dots).rounded(.down) / dots, least = square * 41
         GeometryReader { room in
             let tall = max(least, (room.size.height - gap * CGFloat(rows - 1)) / CGFloat(rows) - name)
             VStack(spacing: gap) {
@@ -179,7 +182,7 @@ private struct Hushing: ViewModifier {
 
     private func heard(_ pose: Reader.Pose) {
         if issue.reader.hushing {
-            issue.band.play("shh", 0.5, bend: pose == .round ? 0.93 : 1)
+            issue.band.play("shh", 0.3, bend: pose == .round ? 0.93 : 1)
             issue.touch.feel(Touch.shush)
             AccessibilityNotification.Announcement("shh.").post()
         } else if pose == .back, issue.reader.asked == 3 {

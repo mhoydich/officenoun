@@ -4,13 +4,15 @@ import SwiftUI
 struct DoorStage: View {
     let issue: Issue
     @State private var lively = false
+    /// When you got here. The clock over the door stops when nobody's looking, and it's always the same time when you come back.
+    @State private var came = 0.0
     @State private var heard = 0.0
     @State private var glance = false
     @State private var blinking = false
-    @State private var hopped = -1.0
     @Environment(\.onTop) private var onTop
     @Environment(\.displayScale) private var dots
     @Environment(\.accessibilityReduceMotion) private var still
+    @Environment(\.accessibilityVoiceOverEnabled) private var spoken
 
     var body: some View {
         GeometryReader { room in
@@ -18,7 +20,7 @@ struct DoorStage: View {
             ZStack(alignment: .topLeading) {
                 Stock.sky.frame(width: room.size.width, height: room.size.height - set.line).offset(y: set.line)
                 TimelineView(.animation(minimumInterval: lively ? 1 / 60 : 1 / 4, paused: !onTop)) { _ in
-                    let now = CACurrentMediaTime()
+                    let now = onTop ? now : Self.start
                     ZStack(alignment: .topLeading) {
                         crisp(stage(set, at: now), set.square).offset(x: set.left, y: set.line - CGFloat(set.high) * set.square)
                         ForEach(Doors.Kind.allCases, id: \.self) { kind in
@@ -43,7 +45,13 @@ struct DoorStage: View {
         .task(id: onTop ? issue.doors : nil) { await listen() }
         .task(id: onTop) { await wait() }
         .task(id: onTop) { if onTop { await issue.warm(Self.sounds) } }
+        .task(id: onTop) { await show() }
+        .onChange(of: onTop) { if onTop { (came, heard) = (CACurrentMediaTime(), 0) } else { issue.doors.finish() } }
     }
+
+    /// Everything on this page goes by its own clock. It says a couple of seconds past when you turn to it, and the door under it opens at the top.
+    private static let start = 2.0
+    private var now: Double { CACurrentMediaTime() - came + Self.start }
 
     private func crisp(_ paper: SquaredPaper, _ square: CGFloat) -> some View {
         Group { if let image = paper.image { Image(decorative: image, scale: 1).resizable().interpolation(.none).frame(width: CGFloat(paper.wide) * square, height: CGFloat(paper.high) * square) } }
@@ -52,24 +60,28 @@ struct DoorStage: View {
     // MARK: Fingers
 
     private func tried(_ kind: Doors.Kind, _ set: Setting) {
-        issue.doors.touch(kind, at: CACurrentMediaTime(), outside: set.outside, still: still)
+        issue.doors.touch(kind, at: now, outside: set.outside, still: still)
         let i = kind.rawValue
         AccessibilityNotification.Announcement("\(Doors.names[i]). \(Doors.lines[i]) \(Doors.told[i])").post()
     }
 
-    /// Touch the big one and he has another go. If there isn't one yet, it's only him, and he hops.
-    private func again(_ set: Setting) {
-        if let out = issue.doors.out { return issue.doors.touch(out, at: CACurrentMediaTime(), outside: set.outside, still: still) }
-        if !still { hopped = CACurrentMediaTime() }
-    }
+    /// Touch the big one and he has another go.
+    private func again(_ set: Setting) { issue.doors.touch(issue.doors.out, at: now, outside: set.outside, still: still) }
 
     // MARK: Things that happen by themselves
+
+    /// He's on his way through the first one when you get here, so nobody has to tell you what they're for.
+    private func show() async {
+        guard onTop, issue.doors.isFirst, !still, !spoken else { return }
+        try? await Task.sleep(for: .seconds(0.7))
+        if !Task.isCancelled, issue.doors.since == nil { issue.doors.touch(.revolving, at: now, outside: 0) }
+    }
 
     private func listen() async {
         guard onTop else { return }
         lively = true
         let doors = issue.doors
-        while let next = doors.cue(after: max(heard, CACurrentMediaTime() - 0.05)) {
+        while let next = doors.cue(after: max(heard, now - 0.05)) {
             guard await pause(until: next.at) else { return }
             heard = next.at
             sound(next.cue, next.much)
@@ -78,35 +90,31 @@ struct DoorStage: View {
         // After that there's only the clock. The door under it opens now and then whether anybody's there or not.
         while !Task.isCancelled {
             lively = false
-            guard await pause(until: Doors.opens(after: CACurrentMediaTime()) - 0.05) else { return }
+            guard await pause(until: Doors.opens(after: now) - 0.05) else { return }
             lively = true
-            guard await pause(until: CACurrentMediaTime() + 1.8) else { return }
+            guard await pause(until: now + 1.8) else { return }
         }
     }
 
     private func pause(until moment: Double) async -> Bool {
-        try? await Task.sleep(for: .seconds(max(0, moment - CACurrentMediaTime())))
+        try? await Task.sleep(for: .seconds(max(0, moment - now)))
         return !Task.isCancelled
     }
 
-    /// He blinks, and until you've touched one he keeps looking down at them.
+    /// He blinks, and until you've touched one of the others he keeps looking down at them.
     private func wait() async {
         guard onTop else { return }
         var turn = 0
-        while !Task.isCancelled {
-            try? await Task.sleep(for: .seconds(.random(in: 1.2...2.2)))
-            turn += 1
-            glance = issue.doors.out == nil && turn % 2 == 1
-            blinking = true
-            try? await Task.sleep(for: .milliseconds(120))
-            blinking = false
+        await Figure.blink(every: .random(in: 1.2...2.2)) { shut in
+            if shut { turn += 1; glance = issue.doors.isFirst && now > issue.doors.settled && turn % 2 == 1 }
+            blinking = shut
         }
     }
 
     /// Everything there is to hear. The feet are the museum's.
     static let sounds = Doors.Cue.allCases.filter { $0 != .step }.map { "door-" + $0.rawValue } + (0...3).map { "step-\($0)" }
 
-    /// Very quietly. It's a page.
+    /// Very quietly. It's a page, and nothing on one's any louder than the page itself coming down.
     private func sound(_ cue: Doors.Cue, _ much: Double) {
         let much = Float(much)
         func play(_ volume: Float, bend: Double = 1) { issue.band.play("door-" + cue.rawValue, volume * much, bend: bend) }
@@ -117,12 +125,13 @@ struct DoorStage: View {
         // Lower and lower, all the way down.
         case .squeak: play(0.34, bend: 1.5 - Double(much) * 0.6)
         case .slide: play(0.38, bend: 0.8 + Double(much) * 0.25)
-        case .tick: play(0.6, bend: Doors.hand(at: CACurrentMediaTime()) % 2 == 0 ? 1 : 0.87)
+        case .tick: play(0.9, bend: Doors.hand(at: now) % 2 == 0 ? 1 : 0.87)
         case .rattle: play(0.42); issue.touch.feel(Touch.handle)
-        case .bonk: play(0.5); issue.touch.feel(Touch.head)
-        case .meet, .flop: play(0.62)
+        case .bonk: play(0.4); issue.touch.feel(Touch.head)
+        case .meet, .flop: play(0.5)
+        case .shut, .splat: play(0.43)
         case .pop: play(0.28)
-        default: play(0.5)
+        case .latch: play(0.5)
         }
     }
 
@@ -138,25 +147,21 @@ struct DoorStage: View {
             doors.over(before)
         }
         doors.sunk = Int((50 * (1 - scene.risen)).rounded())
-        if let out = issue.doors.out {
-            doors.spill(out, scene)
-            doors.back(out, scene)
-            let deep = scene.place == .round && scene.door.truncatingRemainder(dividingBy: 1) > 0.5
-            if deep || scene.place == .behind || scene.place == .doorway { him(scene, set, now, on: &doors.paper) }
-            doors.front(out, scene, hand: hand)
-            if !deep, scene.place == .round || scene.place == .front { him(scene, set, now, on: &doors.paper) }
-            doors.over(out)
-        } else {
-            him(scene, set, now, on: &doors.paper)
-        }
+        let out = issue.doors.out
+        doors.spill(out, scene)
+        doors.back(out, scene)
+        let deep = scene.place == .round && scene.door.truncatingRemainder(dividingBy: 1) > 0.5
+        if deep || scene.place == .behind || scene.place == .doorway { him(scene, set, now, on: &doors.paper) }
+        doors.front(out, scene, hand: hand)
+        if !deep, scene.place == .round || scene.place == .front { him(scene, set, now, on: &doors.paper) }
+        doors.over(out)
         return doors.paper
     }
 
     private func him(_ scene: Doors.Scene, _ set: Setting, _ now: Double, on paper: inout SquaredPaper) {
         guard let cow = Cutouts.of("cow", issue) else { return }
-        let hop = now - hopped < 0.3 ? 2 * sin((now - hopped) / 0.3 * .pi) : 0
         // Flat on his back he's eight squares off the bottom of his own box.
-        let middle = set.middle + Int(scene.x.rounded()), foot = set.high - Int((scene.up + hop).rounded()) + (scene.doing == .lying ? 8 : scene.doing == .walking && Int(now * 10) % 2 == 1 ? -1 : 0)
+        let middle = set.middle + Int(scene.x.rounded()), foot = set.high - Int(scene.up.rounded()) + (scene.doing == .lying ? 8 : scene.doing == .walking && Int(now * 10) % 2 == 1 ? -1 : 0)
         let pose = scene.doing == .walking ? cow.walking(now * 1.4) : scene.doing == .wrist || (glance && onTop) ? cow.down : blinking ? cow.shut : cow.standing
         let gap: (Int, Int, Int, Int)? = switch scene.place {
         case .doorway: (set.middle - 10, 0, set.middle + 10, set.high)

@@ -17,10 +17,21 @@ struct Turning: Sendable {
         var rise = 0.0, climb = 0.0
         /// Which way it goes if nobody's holding it, and how hard it's pushed.
         var over: Bool, push = Turning.push
-        /// The corner's caught a draught, and this is how long ago.
-        var stirred: Double?
+        /// The corner's caught a draught.
+        var stirred: Draught?
+        /// The edge has come up to meet somebody's thumb, and that's all that's happened to it.
+        var lifted = false
         /// How far over it is, from 0 to 1.
         var gone: Double { (1 - cos(turn)) / 2 }
+    }
+
+    /// Up on a breath of air, and down again slower.
+    struct Draught: Equatable, Sendable {
+        var age = 0.0
+        /// Somebody's put a finger on the page, so that's the end of it.
+        var done = false
+        /// How high it's got the corner.
+        var up: Double { age < 0.42 ? 1 - pow(1 - age / 0.42, 2.2) : pow(max(0, cos((age - 0.42) / 0.75 * .pi / 2)), 1.7) }
     }
 
     /// What just happened, for anything that makes a noise.
@@ -60,8 +71,8 @@ struct Turning: Sendable {
         return sheets.first { !goes($0) }?.page ?? lying
     }
     var isFlat: Bool { sheets.isEmpty && queue.isEmpty }
-    /// Somebody's turning it. A corner caught in a draught doesn't count.
-    var isTurning: Bool { !queue.isEmpty || sheets.contains { $0.stirred == nil } }
+    /// Somebody's turning it. A corner caught in a draught doesn't count, and neither does an edge that's only being held.
+    var isTurning: Bool { !queue.isEmpty || sheets.contains { $0.stirred == nil && !$0.lifted } }
     /// Every page there's something to see of before it's all come down: what's underneath, then the ones still to go, and last the ones that are already on their way.
     var seen: [Int] { ([lying] + queue.map(\.page) + [top] + sheets.map(\.page)).filter { $0 <= count } }
     /// How much there is to hear. It's the quickest of them, and the more there are the less air there is between them, or a riffle would only be a hiss.
@@ -82,7 +93,7 @@ struct Turning: Sendable {
             if let i = sheets.firstIndex(where: { !$0.over || $0.stirred != nil }) { catchIt(i, finger, bend: false, lift); return true }
             guard lying <= count else { return false }
             let grab = Spot(min(size.x, max(24, finger.x)), min(size.y, max(0, finger.y)))
-            sheets.append(Sheet(page: lying, grab: grab, hand: grab, over: false))
+            sheets.append(Sheet(page: lying, grab: grab, hand: grab, over: false, lifted: lift > 0))
             lying += 1
             catchIt(sheets.count - 1, finger, bend: false, lift)
         } else {
@@ -90,7 +101,7 @@ struct Turning: Sendable {
             let page = (sheets.first?.page ?? lying) - 1
             guard page >= 1 else { return false }
             let grab = Spot(size.x - 12, min(size.y, max(0, finger.y)))
-            sheets.insert(Sheet(page: page, grab: grab, hand: Spot(-grab.x, grab.y), turn: .pi, over: true), at: 0)
+            sheets.insert(Sheet(page: page, grab: grab, hand: Spot(-grab.x, grab.y), turn: .pi, over: true, lifted: lift > 0), at: 0)
             catchIt(0, finger, bend: true, lift)
         }
         return true
@@ -103,9 +114,12 @@ struct Turning: Sendable {
         hold = Hold(page: sheet.page, from: finger, finger: finger, slack: at - finger.x, low: sheet.hand.y - finger.y, bend: bend, lift: lift)
     }
 
-    mutating func pull(to finger: Spot) { hold?.finger = finger }
+    mutating func pull(to finger: Spot) {
+        hold?.finger = finger
+        if let held = hold, abs(finger.x - held.from.x) > 8, let i = sheets.firstIndex(where: { $0.page == held.page }) { sheets[i].lifted = false }
+    }
 
-    /// It falls whichever way it was going. If it wasn't really going anywhere, it's whether it got past halfway.
+    /// It falls whichever way it was going. If it was hardly going at all, it's whether it would have got past halfway.
     /// Somebody who only tapped it wants it turned.
     mutating func letGo(speed: Spot, tapped: Bool = false) {
         guard let held = hold else { return }
@@ -113,8 +127,9 @@ struct Turning: Sendable {
         guard let i = sheets.firstIndex(where: { $0.page == held.page }) else { return }
         if tapped { return turnOver(i, leftward: !held.bend) }
         let sheet = sheets[i], quick = abs(speed.x) > 280
-        // It's where the finger got to that counts. The paper might still be a frame behind.
-        let past = held.bend ? held.finger.x - held.from.x < (size.x - held.from.x) / 2 : Self.place(held, sheet.grab, size, last: false).x < sheet.grab.x / 2
+        // It's where the finger got to that counts, and a bit further if it was still on its way there. The paper might be a frame behind.
+        let on = speed.x * 0.3
+        let past = held.bend ? held.finger.x + on - held.from.x < (size.x - held.from.x) / 2 : Self.place(held, sheet.grab, size, last: false).x + on < sheet.grab.x / 2
         sheets[i].over = sheet.page < count && (quick ? speed.x < 0 : past)
         let far = sheet.grab.x * max(0.35, sin(sheet.turn)), most = 21.0
         sheets[i].spin = min(most, max(-most, -speed.x * (held.bend ? 2 : 1) / far))
@@ -127,16 +142,26 @@ struct Turning: Sendable {
     }
 
     private mutating func turnOver(_ i: Int, leftward: Bool) {
+        sheets[i].lifted = false
         // There's only a table under the back cover, so it lifts to show you, and that's all.
-        if sheets[i].page == count { (sheets[i].over, sheets[i].stirred) = (false, 0) } else { sheets[i].over = leftward }
+        if sheets[i].page == count { (sheets[i].over, sheets[i].stirred) = (false, Draught()) } else { sheets[i].over = leftward }
     }
 
     /// The bottom corner lifts a little by itself, once, as if somebody'd walked past.
     mutating func stir() {
         guard isFlat, lying <= count else { return }
         let grab = Spot(size.x - 5, size.y - 9)
-        sheets = [Sheet(page: lying, grab: grab, hand: grab, over: false, stirred: 0)]
+        sheets = [Sheet(page: lying, grab: grab, hand: grab, over: false, stirred: Draught())]
         lying += 1
+    }
+
+    /// Straight back down with it. Somebody's touched something on the page, and they'd like to see it.
+    mutating func quieten() {
+        for i in sheets.indices {
+            guard let one = sheets[i].stirred, !one.done else { continue }
+            // If it was still on its way up, this is when it's as high as that on the way down.
+            sheets[i].stirred = Draught(age: one.age < 0.42 ? 0.42 + 0.75 * acos(pow(one.up, 1 / 1.7)) * 2 / .pi : one.age, done: true)
+        }
     }
 
     // MARK: A long way at once
@@ -156,7 +181,7 @@ struct Turning: Sendable {
         }
         // Anything that's still up goes the same way as the rest.
         for i in sheets.indices where queue.contains(where: { $0.page == sheets[i].page }) {
-            sheets[i].over = over
+            (sheets[i].over, sheets[i].lifted) = (over, false)
             queue.removeAll { $0.page == sheets[i].page }
         }
     }
@@ -203,12 +228,10 @@ struct Turning: Sendable {
             sheet.turn = acos(min(1, max(-1, sheet.hand.x / sheet.grab.x)))
             sheet.spin += ((sheet.turn - was) / time - sheet.spin) * min(1, time * 40)
             sheet.rise = sheet.hand.y - sheet.grab.y
-        } else if let age = sheet.stirred {
-            // Up on a breath of air, and down again slower.
-            let up = age < 0.42 ? 1 - pow(1 - age / 0.42, 2.2) : pow(max(0, cos((age - 0.42) / 0.75 * .pi / 2)), 1.7)
-            let far = Spot(30, 21) * up
-            sheet.stirred = age + time
-            sheet.hand = sheet.grab - far
+        } else if var draught = sheet.stirred {
+            draught.age += draught.done ? time * 7 : time
+            sheet.stirred = draught
+            sheet.hand = sheet.grab - Spot(30, 21) * draught.up
             let was = sheet.turn
             sheet.turn = acos(min(1, max(-1, sheet.hand.x / sheet.grab.x)))
             sheet.spin = (sheet.turn - was) / time
@@ -285,7 +308,7 @@ struct Turning: Sendable {
             sheets.removeFirst()
             down.append(Landing(page: first.page, over: true, speed: first.fastest, last: isFlat))
         }
-        while let last = sheets.last, hold?.page != last.page, !last.over, last.stirred.map({ $0 > 1.17 }) ?? (last.turn <= 0.004) {
+        while let last = sheets.last, hold?.page != last.page, !last.over, last.stirred.map({ $0.age > 1.17 }) ?? (last.turn <= 0.004) {
             sheets.removeLast()
             lying -= 1
             if last.stirred == nil { down.append(Landing(page: last.page, over: false, speed: last.fastest, last: isFlat)) }

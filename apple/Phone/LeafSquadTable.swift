@@ -28,8 +28,10 @@ struct LongTable: View {
         }
         .accessibilityElement(children: .contain)
         .task(id: onTop ? issue.squad : nil) { await listen() }
-        .task(id: onTop) { await blink() }
+        // One of them at a time, and the more there are the sooner it's somebody.
+        .task(id: onTop) { if onTop { await Figure.blink(every: .random(in: 2...5) / Double(max(1, issue.squad.guests.count))) { blinking = $0 ? issue.squad.guests.randomElement()?.name : nil } } }
         .task(id: onTop) { if onTop { await issue.warm(["chair", "chair-out", "chair-back", "pen"]) } }
+        .onChange(of: onTop) { if !onTop { issue.squad.finish(at: CACurrentMediaTime()) } }
     }
 
     // MARK: Fingers
@@ -74,9 +76,11 @@ struct LongTable: View {
         moving = true
         while let guest = squad.sits(after: max(heard, CACurrentMediaTime() - 0.05)) {
             guard await wait(until: guest.arrives) else { return }
+            // Two of them at the same moment aren't twice as loud as one.
+            let much = Float(min(1, 0.3 + (guest.arrives - heard) * 6))
             heard = guest.arrives
             if guest.place == Squad.end { issue.band.play("pen", 0.7) } else {
-                issue.band.play("chair", 0.72, bend: bend(guest.place), side: guest.place % 2 == 0 ? -0.4 : 0.4)
+                issue.band.play("chair", 0.5 * much, bend: bend(guest.place), side: guest.place % 2 == 0 ? -0.4 : 0.4)
                 issue.touch.feel(Touch.chair)
             }
         }
@@ -90,17 +94,6 @@ struct LongTable: View {
     private func wait(until moment: Double) async -> Bool {
         try? await Task.sleep(for: .seconds(max(0, moment - CACurrentMediaTime())))
         return !Task.isCancelled
-    }
-
-    /// One of them at a time, and the more there are the sooner it's somebody.
-    private func blink() async {
-        guard onTop else { return }
-        while !Task.isCancelled {
-            try? await Task.sleep(for: .seconds(.random(in: 2...5) / Double(max(1, issue.squad.guests.count))))
-            blinking = issue.squad.guests.randomElement()?.name
-            try? await Task.sleep(for: .milliseconds(120))
-            blinking = nil
-        }
     }
 
     // MARK: Drawing it

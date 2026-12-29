@@ -46,7 +46,7 @@ struct Pile: View {
             }
             Link(destination: Self.page("magazine")) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("there’s a paper one too. sixteen big pages, and you print it\u{a0}yourself.").small(much)
+                    Even { Text("there’s a paper one too. sixteen big pages, and you print it yourself.").small(much) }
                     Text("print the big one").font(Look.bold(19 * much, .body)).fixedSize(horizontal: false, vertical: true)
                 }
                 .padding(.top, 12).padding(.bottom, 14).frame(maxWidth: .infinity, alignment: .leading)

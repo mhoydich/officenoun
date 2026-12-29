@@ -33,7 +33,7 @@ struct Pencil: View {
                     path.addLine(to: feet)
                 }
                 .stroke(Stock.blue, lineWidth: max(1.5, square * 0.5))
-                Color(rgb: 0xc92c12).frame(width: square * 3, height: square * 3).position(pin)
+                Color(rgb: Ink.red).frame(width: square * 3, height: square * 3).position(pin)
                 Printing(image: shut ? who.shut : who.open)
                     .frame(width: CGFloat(who.wide) * square, height: CGFloat(who.high) * square)
                     .rotationEffect(.radians(now.lean), anchor: UnitPoint(x: Issue.point, y: 1))
@@ -45,7 +45,7 @@ struct Pencil: View {
         .task(id: onTop) {
             guard onTop else { return }
             if !still { arrived = .now }
-            await blinking { shut = $0 }
+            await Figure.blink { shut = $0 }
         }
     }
 

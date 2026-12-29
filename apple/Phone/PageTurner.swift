@@ -20,10 +20,14 @@ final class PageTurner: UIViewController {
     private enum Hand {
         case off
         /// It's the paper's finger, but it hasn't said which way.
-        case waiting(CGPoint)
+        case waiting(CGPoint, since: Double)
         /// On the very edge, which has come up to meet it.
-        case edge(since: Double)
+        case edge(CGPoint, since: Double)
+        /// It's been there a while, so it's only somebody's thumb, holding the magazine. If it goes anywhere after all, so does the page.
+        case resting(CGPoint)
         case pulling
+        /// Whether the paper's still got anything to wait for.
+        var isFree: Bool { switch self { case .off, .resting: true; default: false } }
     }
 
     private var link: CADisplayLink?
@@ -132,6 +136,9 @@ final class PageTurner: UIViewController {
         press?.tidy(around: page)
         (landed, wait, owed) = (now, 2, true)
         guard page != issue.page else { return }
+        // The last one stops whatever it was doing, and the picture of it is from when it was still at it.
+        real.wake(nil)
+        stale.insert(issue.page)
         issue.page = page
         UIAccessibility.post(notification: .pageScrolled, argument: "page \(page) of \(Issue.count)")
     }
@@ -195,8 +202,8 @@ final class PageTurner: UIViewController {
     private func heard() {
         let doings = Doings(issue)
         if doings != done {
+            stale.formUnion(doings.pages(since: done))
             done = doings
-            stale.formUnion(real.pages)
             quiet = max(quiet, now + 0.4)
         }
         if issue.putBack { return putBack() }
@@ -214,9 +221,9 @@ final class PageTurner: UIViewController {
     /// A touch by the side of the page, on nothing in particular.
     private func tapped(_ spot: CGPoint) {
         let way = spot.x > table.page.width - 44 ? 1 : spot.x < 44 ? -1 : 0
-        guard way != 0, isHere else { return }
+        guard way != 0, isHere, !issue.held else { return }
         guard flies else { return fade(to: issue.page + way) }
-        have(turning.top + way, sharp: turning.isFlat)
+        have(turning.top + way, sharp: turning.isFlat, fresh: true)
         turning.tap(at: SIMD2(spot.x, spot.y), leftward: way > 0)
         if !turning.isFlat { shut(); lift(way > 0) }
     }
@@ -339,7 +346,7 @@ final class PageTurner: UIViewController {
         let left = 1 - part
         paint(slide: left * left * far, skew: 0.055 * pow(left, 1.6))
         guard part >= 1 else { return }
-        if flies { issue.band.play("pat", 0.8); issue.touch.feel(Touch.pat) }
+        if flies { issue.band.play("pat", 0.7); issue.touch.feel(Touch.pat) }
         lie()
     }
 
@@ -355,6 +362,7 @@ final class PageTurner: UIViewController {
     }
 
     private func fly(_ time: Double) {
+        if case .edge(let from, let since) = hand, now - since > 1 { hand = .resting(from); turning.letGo(speed: .zero) }
         for one in turning.step(time) { land(one) }
         issue.band.rustle(turning.bustle)
         // Somebody's off through them all before they've all been printed. The next one's done on the way.
@@ -376,7 +384,7 @@ final class PageTurner: UIViewController {
     private func idle() -> Float {
         let tilt = breeze.tilt - painted, page = due
         if owed || (tilt * tilt).sum() > 0.00002 { paint() }
-        if now > quiet, now - landed > 0.15, case .off = hand, !issue.held, real[issue.page]?.scroller?.isMoving != true {
+        if now > quiet, now - landed > 0.15, hand.isFree, !issue.held, real[issue.page]?.scroller?.isMoving != true {
             if let page { prepare(page) } else { real.clear(around: issue.page); quiet = now + 0.5 }
         }
         // Left alone, the cover catches a draught, just the once. By then they've all been printed, wherever somebody goes next.
@@ -429,7 +437,7 @@ extension PageTurner: Grip.Hands {
     private func onPaper(_ spot: CGPoint) -> CGPoint { CGPoint(x: spot.x - table.page.minX, y: spot.y - table.page.minY) }
 
     func mine(_ spot: CGPoint) -> Bool {
-        guard isHere, table.page.insetBy(dx: -table.page.minX, dy: 0).contains(spot) else { return false }
+        guard isHere, !issue.held, table.page.insetBy(dx: -table.page.minX, dy: 0).contains(spot) else { return false }
         let x = onPaper(spot).x
         return turning.isTurning || x < Leaf.margin || x > table.page.width - Leaf.margin
     }
@@ -446,33 +454,37 @@ extension PageTurner: Grip.Hands {
         // It might be about to draw something. If it turns out to be the paper's, that's over when it lets go.
         quiet = max(quiet, now + 0.5)
         (stirred, touched) = (true, now)
+        turning.quieten()
         look(120)
     }
 
     func hold(from: CGPoint, to: CGPoint) {
-        hand = .waiting(from)
+        hand = .waiting(from, since: CACurrentMediaTime())
         guard from == to else { return pull(to: to) }
         // At an edge there's only one way it can go, so the edge lifts to meet you.
         let x = onPaper(from).x, over = x > table.page.width - Leaf.margin
         guard flies, over || (x < Leaf.margin && turning.top > 1) else { return }
         take(from, leftward: over, lift: over ? 7 : 9)
-        if case .pulling = hand { hand = .edge(since: CACurrentMediaTime()) }
+        if case .pulling = hand { hand = .edge(from, since: CACurrentMediaTime()) }
     }
 
     private func take(_ spot: CGPoint, leftward: Bool, lift: Double = 0) {
         let spot = onPaper(spot)
-        have(turning.top + (leftward ? 1 : -1), sharp: turning.isFlat)
+        have(turning.top + (leftward ? 1 : -1), sharp: turning.isFlat, fresh: true)
         guard turning.take(at: SIMD2(spot.x, spot.y), leftward: leftward, lift: lift) else { return hand = .off }
         hand = .pulling
         shut()
     }
 
     func pull(to spot: CGPoint) {
-        if case .waiting(let from) = hand {
+        switch hand {
+        case .waiting(let from, _), .resting(let from):
             let gone = spot.x - from.x
             guard abs(gone) > 8 else { return }
             guard flies else { hand = .off; return fade(to: issue.page + (gone < 0 ? 1 : -1)) }
             take(from, leftward: gone < 0)
+        case .edge(let from, _): if abs(spot.x - from.x) > 8 { hand = .pulling }
+        case .off, .pulling: break
         }
         let spot = onPaper(spot)
         turning.pull(to: SIMD2(spot.x, spot.y))
@@ -482,21 +494,30 @@ extension PageTurner: Grip.Hands {
         let was = hand
         (hand, quiet) = (.off, now)
         switch was {
-        case .off: break
-        case .waiting(let from): if !moved { tapped(onPaper(from)) }
+        case .off, .resting: break
         // A quick touch turns it. A long one was only having a look.
-        case .edge(let since) where !moved: turning.letGo(speed: .zero, tapped: CACurrentMediaTime() - since < 0.5)
+        case .waiting(let from, let since): if !moved, CACurrentMediaTime() - since < 0.5 { tapped(onPaper(from)) }
+        case .edge(_, let since) where !moved: turning.letGo(speed: .zero, tapped: CACurrentMediaTime() - since < 0.5)
         case .edge, .pulling: turning.letGo(speed: SIMD2(speed.dx, speed.dy))
         }
     }
 }
 
-/// Everything anybody's done to the pages. A page can say something's changed when nothing has, and that isn't worth printing them again for.
+/// Everything anybody's done to the pages. A page can say something's changed when nothing has, and that isn't worth printing it again for.
 private struct Doings: Equatable {
     let reader: Reader, choosing: Choosing, fortnight: Fortnight, tuesday: Tuesday, squad: Squad, doors: Doors, sketch: Sketch
     @MainActor init(_ issue: Issue) {
         (reader, choosing, fortnight, tuesday) = (issue.reader, issue.choosing, issue.fortnight, issue.tuesday)
         (squad, doors, sketch) = (issue.squad, issue.doors, issue.sketch)
+    }
+
+    /// The pages that look different because of it.
+    func pages(since old: Doings) -> [Int] {
+        let all = [
+            (1, reader != old.reader), (4, choosing != old.choosing), (6, fortnight != old.fortnight), (7, tuesday != old.tuesday),
+            (9, squad != old.squad), (12, doors != old.doors), (13, sketch != old.sketch)
+        ]
+        return all.filter(\.1).map(\.0)
     }
 }
 

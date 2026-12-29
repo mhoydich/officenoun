@@ -17,7 +17,9 @@ final class Grip: UIGestureRecognizer {
     }
     weak var hands: Hands?
     private var finger: UITouch?
-    private var from = CGPoint.zero, holding = false, tall = false, asked = false
+    /// Whether the paper's got it, and whether it's gone anywhere since.
+    private var ours = false, holding = false
+    private var from = CGPoint.zero, tall = false, asked = false
     private var trail: [(at: CGPoint, when: TimeInterval)] = []
     /// How far a finger goes before it means something.
     private static let slop: CGFloat = 12, still: CGFloat = 6
@@ -30,19 +32,25 @@ final class Grip: UIGestureRecognizer {
 
     override func reset() {
         super.reset()
-        (finger, holding, tall, asked, trail) = (nil, false, false, false, [])
+        (finger, ours, holding) = (nil, false, false)
     }
 
     override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent) {
         // The phone always says when a finger's gone. If it ever forgot to, the paper would wait for that one for good.
         if let finger, event.allTouches?.contains(finger) != true { return giveUp() }
-        for touch in touches where finger != nil || touch !== touches.first { ignore(touch, for: event) }
-        guard finger == nil, let touch = touches.first, let hands else { return }
-        finger = touch
-        from = touch.location(in: view)
-        trail = [(from, touch.timestamp)]
-        hands.touch(from)
-        if hands.mine(from) { state = .began; hands.hold(from: from, to: from) } else { tall = hands.scrolls(from) }
+        // One that's gone somewhere has got the paper, and nobody else has.
+        guard let touch = touches.first, let hands, finger == nil || !holding else { return touches.forEach { ignore($0, for: event) } }
+        for other in touches where other !== touch { ignore(other, for: event) }
+        let spot = touch.location(in: view), mine = hands.mine(spot)
+        // One that hasn't is a thumb, holding the magazine. The new one's the one that means something.
+        if let finger {
+            if ours { hands.letGo(from, speed: .zero, moved: true) }
+            ignore(finger, for: event)
+        }
+        (finger, ours, holding, from) = (touch, mine, false, spot)
+        (tall, asked, trail) = (!mine && hands.scrolls(spot), false, [(spot, touch.timestamp)])
+        hands.touch(spot)
+        if mine { hands.hold(from: spot, to: spot) }
     }
 
     override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent) {
@@ -50,16 +58,17 @@ final class Grip: UIGestureRecognizer {
         let spot = finger.location(in: view)
         for one in event.coalescedTouches(for: finger) ?? [finger] { trail.append((one.location(in: view), one.timestamp)) }
         trail.removeAll { finger.timestamp - $0.when > 0.09 }
-        if state != .possible {
+        if ours {
             if !holding, hypot(spot.x - from.x, spot.y - from.y) > Self.still { holding = true }
-            state = .changed
+            // Until then it might be a thumb, and what the other hand's doing is none of its business.
+            if holding { state = state == .possible ? .began : .changed }
             hands.pull(to: spot)
         } else if let sideways = decide(spot) {
             guard sideways else { state = .failed; return }
             // Whatever's printed there gets one more moment to say it's theirs.
             guard asked else { asked = true; return }
             guard !hands.busy(from) else { state = .failed; return }
-            holding = true
+            (ours, holding) = (true, true)
             state = .began
             letTheOthersGo()
             hands.hold(from: from, to: spot)
@@ -77,16 +86,14 @@ final class Grip: UIGestureRecognizer {
         guard let finger, touches.contains(finger), let hands else { return }
         let spot = finger.location(in: view)
         trail.append((spot, finger.timestamp))
-        if state == .possible {
+        if !ours {
             // So quick there was only a start and an end.
             guard decide(spot) == true, !hands.busy(from) else { state = .failed; return }
             holding = true
             letTheOthersGo()
             hands.hold(from: from, to: spot)
-            state = .ended
-        } else {
-            state = .ended
         }
+        state = .ended
         hands.letGo(spot, speed: speed(at: finger.timestamp), moved: holding)
     }
 
@@ -96,9 +103,9 @@ final class Grip: UIGestureRecognizer {
 
     /// Nobody meant to let go, so it only falls.
     private func giveUp() {
-        let held = state == .began || state == .changed, spot = finger?.location(in: view) ?? from
-        state = held ? .cancelled : .failed
-        if held { hands?.letGo(spot, speed: .zero, moved: true) }
+        let had = ours, spot = finger?.location(in: view) ?? from
+        state = state == .possible ? .failed : .cancelled
+        if had { hands?.letGo(spot, speed: .zero, moved: true) }
     }
 
     /// Over the last bit, because it's how it was going when it left that counts. If it had stopped, it had stopped.

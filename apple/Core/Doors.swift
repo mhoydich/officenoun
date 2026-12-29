@@ -1,13 +1,14 @@
 import Foundation
 
 /// Six doors, and somebody to try them. Whichever one you touch comes up on to the stage, and he goes at it.
+/// The revolving one's up there to start with. He's got a pack of cards on the page before, and that's the door it goes back through.
 /// What happens then is written down in DoorPlays.swift. Everything here only works out how far through it he's got.
 struct Doors: Equatable, Sendable {
     enum Kind: Int, CaseIterable, Sendable { case revolving, ordinary, sliding, window, clock, locked }
 
-    /// The one that's out, and when you touched it.
-    private(set) var out: Kind?
-    private(set) var since = 0.0
+    /// The one that's out, and when he last had a go at it, if he has.
+    private(set) var out = Kind.revolving
+    private(set) var since: Double?
     /// The one it took over from, on its way back down.
     private(set) var before: Kind?
     /// How he was, and how the door was, when you touched it.
@@ -21,7 +22,7 @@ struct Doors: Equatable, Sendable {
         enum Doing: Equatable, Sendable { case standing, walking, wrist, lying, flat }
         /// In front of the door, behind the glass, in the doorway, in with the revolving one, or nowhere at all.
         enum Place: Equatable, Sendable { case front, behind, doorway, round, gone }
-        var x = Doors.alone, up = 0.0
+        var x = Doors.mark, up = 0.0
         /// How wide and how tall he looks, next to how he really is.
         var wide = 1.0, tall = 1.0
         var doing = Doing.standing, place = Place.front
@@ -35,8 +36,10 @@ struct Doors: Equatable, Sendable {
         var shake = 0
     }
 
-    /// Where he waits before anybody's touched anything, and where he starts from once they have.
-    static let alone = -15.0, mark = -32.0
+    /// Where he starts from.
+    static let mark = -32.0
+    /// Nobody's touched any of the others yet.
+    var isFirst: Bool { out == .revolving && before == nil }
 
     // MARK: Trying one
 
@@ -50,26 +53,29 @@ struct Doors: Equatable, Sendable {
         (out, since, self.still) = (kind, now, still)
     }
 
+    /// Somebody's turned the page. When they come back he's ready for another go.
+    mutating func finish() { since = nil }
+
     /// How long he takes to get to his mark, from where he was or from outside, while the door comes up.
     var entrance: Double { from.place == .gone ? 0.6 : 0.38 }
     /// Which moment of the play a moment of real time is.
-    private func time(at now: Double) -> Double { max(0, now - since - entrance) }
+    private func time(at now: Double) -> Double { since.map { max(0, now - $0 - entrance) } ?? 0 }
 
     func scene(at now: Double) -> Scene {
-        guard let out else { return Scene() }
         let play = play(out)
+        guard let since else { return play.ready(clock: now) }
         if still { return play.byClock ? play.held(time(at: now), clock: now) : play.scene(play.poses[now - since < 1 ? 0 : 1], clock: now) }
-        let since = now - since
-        guard since < entrance else { return play.scene(time(at: now), clock: now) }
+        let gone = now - since
+        guard gone < entrance else { return play.scene(time(at: now), clock: now) }
         // Whatever he was in the middle of, he drops it and walks over.
-        let part = max(0, since / entrance)
+        let part = max(0, gone / entrance)
         var scene = play.scene(0, clock: now)
         scene.x = from.x + (Self.mark - from.x) * part
         scene.up = from.up * max(0, 1 - part * 3)
         scene.back = Self.mark < from.x - 1
         scene.doing = abs(Self.mark - from.x) > 1 ? .walking : .standing
-        scene.risen = from.risen + (1 - from.risen) * min(1, max(0, (since - 0.08) / 0.24))
-        scene.sunk = before == nil ? 0 : max(0, 1 - since / 0.15)
+        scene.risen = from.risen + (1 - from.risen) * min(1, max(0, (gone - 0.08) / 0.24))
+        scene.sunk = before == nil ? 0 : max(0, 1 - gone / 0.15)
         if from.risen > 0, !play.byClock {
             // The same door again. A quarter turn of the revolving one looks the same as none.
             let was = out == .revolving ? from.door.truncatingRemainder(dividingBy: 0.25) : from.door
@@ -80,18 +86,19 @@ struct Doors: Equatable, Sendable {
 
     /// The clock door keeps its own time, so how long he waits for it depends on when you ask him to.
     private func play(_ kind: Kind) -> Play {
-        kind == .clock ? .clock(waits: Self.opens(after: since + entrance + 2.6) - since - entrance) : Play.all[kind.rawValue]
+        guard kind == .clock, let since else { return Play.all[kind.rawValue] }
+        return .clock(waits: Self.opens(after: since + entrance + 2.6) - since - entrance)
     }
 
     /// When there's nothing left to happen, apart from the clock.
-    var settled: Double { out.map { since + (still && $0 != .clock ? 1.1 : entrance + play($0).long) } ?? 0 }
+    var settled: Double { since.map { $0 + (still && out != .clock ? 1.1 : entrance + play(out).long) } ?? 0 }
 
     // MARK: What you hear
 
     enum Cue: String, CaseIterable, Sendable { case floor, brush, latch, shut, slide, meet, step, splat, squeak, pop, tick, rattle, bonk, flop }
     /// The first thing you'd hear after a moment.
     func cue(after moment: Double) -> (at: Double, cue: Cue, much: Double)? {
-        guard let out else { return nil }
+        guard let since else { return nil }
         let play = play(out), starts = since + entrance
         if still, !play.byClock { return since + 1 > moment ? play.main.map { (since + 1, $0, 1) } : nil }
         var next = play.cues.first { starts + $0.at > moment }.map { (at: starts + $0.at, cue: $0.cue, much: $0.much) }

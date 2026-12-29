@@ -16,10 +16,10 @@ struct LeafTuesday: View {
 
     var body: some View {
         Printed(number: 7, big: "a tuesday in 2027.") {
-            Now(day: day).padding(.top, 10)
+            Now(day: day)
             Office(issue: issue, day: day, calm: calm)
                 .frame(minHeight: type.isAccessibilitySize ? leaf.width * 1.25 : 0)
-                .padding(.top, 14).padding(.horizontal, -Leaf.margin)
+                .padding(.top, Leaf.gap).padding(.horizontal, -Leaf.margin)
         }
         // With the biggest lettering the page goes up and down, but not while somebody's got hold of the clock.
         .scrollDisabled(issue.tuesday.held)
@@ -131,7 +131,7 @@ private struct Office: View {
                 issue.band.play("tick", 0.32)
                 issue.touch.feel(Touch.minute)
             case .tock:
-                issue.band.play("tock", 0.6)
+                issue.band.play("tock", 0.28)
                 issue.touch.feel(Touch.hour)
             case .on, .off:
                 issue.band.play(ring == .on ? "on" : "off", 0.9)

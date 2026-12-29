@@ -362,7 +362,7 @@ final class PhoneTests: XCTestCase {
     @MainActor func testEverythingTheMagazineNeedsIsInTheApp() async throws {
         XCTAssertTrue(Issue.count == 16 && Issue.count % 4 == 0, "or there’s nothing to put the staples through")
         let folder = try phone(), issue = Issue(folder: folder, roster: try library().roster)
-        for small in ["slide", "pat", "leaf", "page", "away"] {
+        for small in ["slide", "pat", "leaf", "page", "away", "cross", "plate", "shh", "tick", "tock"] {
             XCTAssertNoThrow(try AVAudioPlayer(contentsOf: folder.appendingPathComponent("Sounds/\(small).m4a")), small)
         }
         XCTAssertGreaterThan(issue.everybody.count, 100)
@@ -630,7 +630,7 @@ final class PhoneTests: XCTestCase {
         for name in table + ["cow", "owl", Squad.you] { XCTAssertNotNil(Cutouts.of(name, issue), name) }
         XCTAssertNotNil(Props.opened(issue))
         XCTAssertNotNil(Props.reader(issue))
-        XCTAssertNotNil(Props.office(issue), "he’s in with the television’s drawings")
+        XCTAssertNotNil(issue.office, "he’s in with the television’s drawings")
         for small in ["chair", "chair-out", "chair-back", "pen", "lead", "rubber"] + DoorStage.sounds {
             XCTAssertNoThrow(try AVAudioPlayer(contentsOf: folder.appendingPathComponent("Sounds/\(small).m4a")), small)
         }

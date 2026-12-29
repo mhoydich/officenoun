@@ -22,7 +22,7 @@ struct NightShift: View {
             .clipped()
             .allowsHitTesting(false)
             .accessibilityHidden(true)
-            .task(id: onTop) { if onTop { await blinking { blinks = $0 ? .random(in: 0...1) : nil } } }
+            .task(id: onTop) { if onTop { await Figure.blink { blinks = $0 ? .random(in: 0...1) : nil } } }
             .onChange(of: spots.foot) { step() }
     }
 
@@ -98,13 +98,13 @@ private struct Spots: Equatable {
             let way = blinks == i ? nil : others[i]
             dark.lay(Self.looking(glasses, way), x, Self.high - 32)
             light.lay(Self.looking(whole, way), x, Self.high - 32)
-            light.lay(i == 0 ? Self.hat : Self.hat.mirrored.inked(0xff9fb0, 0x79d3bd).inked(0xfbf8f0, 0x13204d).inked(0xc92c12, 0xfbf8f0), x + (i == 0 ? 13 : 11), Self.high - 40)
+            light.lay(i == 0 ? Self.hat : Self.hat.mirrored.inked(Ink.rose, Ink.mint).inked(Ink.bright, Ink.navy).inked(Ink.red, Ink.bright), x + (i == 0 ? 13 : 11), Self.high - 40)
         }
         guard let him else { return dark }
         // The light's round, near enough, and nothing past the edge of it gets any.
         let flame = (x: him + lamp + 4, y: Self.high - 14 - up)
         for y in 0..<Self.high {
-            for x in 0..<across where hypot(Double(x - flame.x), Double(y - flame.y)) < 22.4 { dark[x, y] = light[x, y] ?? 0xffb81f }
+            for x in 0..<across where hypot(Double(x - flame.x), Double(y - flame.y)) < 22.4 { dark[x, y] = light[x, y] ?? Ink.gold }
         }
         if let owl = Self.owl(foot) {
             let bob = foot % 2

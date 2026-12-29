@@ -83,13 +83,14 @@ struct Seating: Equatable, Sendable {
         } ? 1 : 0
     }
 
-    /// Where a finger means this place and not the next, in points on the page. It starts at the top of his head, or the back of the chair if he isn't there, and goes down to the next one's.
+    /// Where a finger means this place and not the next, in points on the page. It starts in his hat, or at the back of the chair if he isn't there, and goes down to the next one's.
+    /// Not at the very top of the hat, because that's right where the seat of the chair behind is, and people point at the seat.
     /// Nobody's changes for the worse when somebody comes to sit in it, so the same spot twice is always the same chair.
     func reach(_ place: Int, margin: CGFloat, taken: (Int) -> Bool) -> CGRect {
         let side = CGFloat(wide) * square
         if place == Squad.end { return CGRect(x: side / 2 - 10 * square, y: CGFloat(far - 32) * square, width: 20 * square, height: 32 * square) }
-        func top(_ place: Int) -> Int { seat(place).y + (taken(place) ? 4 : 12) }
-        let from = top(place) - (place < 2 ? 6 : 0), to = place > 9 ? high : top(place + 2)
+        func top(_ place: Int) -> Int { seat(place).y + (taken(place) ? 8 : 12) }
+        let from = top(place) - (place < 2 ? 8 : 0), to = place > 9 ? high : top(place + 2)
         let near = margin + over, far = side / 2 - 11 * square
         return CGRect(x: place % 2 == 0 ? near : side - far, y: CGFloat(from) * square, width: far - near, height: CGFloat(to - from) * square)
     }

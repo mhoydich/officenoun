@@ -70,8 +70,8 @@ struct Sketch: Equatable, Sendable {
     mutating func stopRubbing(at now: Double) { if rub?.ended == nil { rub?.ended = now } }
     /// It's all come back, so that never happened.
     mutating func forget() { rub = nil }
-    /// The page has gone, whatever the finger was in the middle of. Nothing's half rubbed out when it comes back.
-    mutating func leave() { lift(); rub = nil }
+    /// The page has gone, whatever the finger was in the middle of. When it comes back nothing's half rubbed out, and nobody's looking over the edge.
+    mutating func leave() { lift(); (rub, peek) = (nil, nil) }
 
     // MARK: Is that me?
 

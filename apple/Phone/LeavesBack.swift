@@ -1,7 +1,6 @@
 import SwiftUI
 
 // The pages at the back with nothing on them to play with, apart from a few buttons.
-// A space written \u{a0} is one that won't let go of the next word, so nobody's left on a line by himself.
 
 /// 10. What the thirteenth's got on his clipboard.
 struct LeafOnePage: View {
@@ -12,8 +11,8 @@ struct LeafOnePage: View {
             Snug { much in
                 VStack(alignment: .leading, spacing: 0) {
                     Clipboard(much: much)
-                    Text("answer the last one first, before anybody puts money\u{a0}in.").story(much).padding(.top, 14)
-                    ShareLink(item: issue.squad.page(on: .now)) { Text("take a copy").whole() }.buttonStyle(Block()).padding(.top, 14).padding(.bottom, Leaf.margin)
+                    Text("answer the last one first, before anybody puts money in.").story(much).padding(.top, Leaf.gap)
+                    ShareLink(item: issue.squad.page(on: .now)) { Text("take a copy").whole() }.buttonStyle(Block()).padding(.top, Leaf.gap).padding(.bottom, Leaf.margin)
                 }
             }
         }
@@ -46,7 +45,7 @@ private struct Clipboard: View {
         .background(Color(rgb: Ink.wood))
         .overlay(alignment: .top) { clip(square) }
         // The clip sticks up over the top of it.
-        .padding(.top, square * 2 + 16)
+        .padding(.top, square * 2)
     }
 
     @ViewBuilder private func clip(_ square: CGFloat) -> some View {
@@ -63,8 +62,8 @@ struct LeafWayOut: View {
         Printed(number: 11, big: "where’s the door?") {
             Snug { much in
                 VStack(alignment: .leading, spacing: 0) {
-                    Text("you open a $100 pack of cards. by lunch you’ve changed your mind. how much of it walks back out with\u{a0}you?").story(much).padding(.top, 16)
-                    Text("depends on the door.").story(much).padding(.top, 14)
+                    Text("you open a $100 pack of cards. by lunch you’ve changed your mind. how much of it walks back out with you?").story(much)
+                    Text("depends on the door.").story(much).padding(.top, Leaf.gap)
                     GeometryReader { room in
                         // There are six rows of nothing over his head, and they can go behind the words.
                         Somebody(poses: Props.opened(issue), side: min(room.size.width - 8, room.size.height * 32 / 26))
@@ -85,7 +84,7 @@ struct LeafLong: View {
         Printed(number: 14, big: "this is the short one.") {
             Snug { much in
                 VStack(alignment: .leading, spacing: 0) {
-                    Text("the long ones are on the web, for grown\u{2011}ups. they cover money, crypto and odds, and they say what\u{a0}we\u{a0}own.").story(much).padding(.top, 14)
+                    Text("the long ones are on the web, for grown\u{2011}ups. they cover money, crypto and odds, and they say what we own.").story(much)
                     Pile(issue: issue, much: much)
                 }
             }
@@ -98,13 +97,14 @@ struct LeafCredits: View {
     let issue: Issue
 
     var body: some View {
+        // Nobody's name goes over the end of a line.
         Printed(number: 15, big: "nobody paid to be in here.") {
             Snug { much in
                 VStack(alignment: .leading, spacing: 0) {
-                    Text("nothing in it is advice, not even the rules. the words and the Nouns are free to copy, so copy\u{a0}away.").story(much).padding(.top, 14)
-                    Text("six AIs gave us notes: Claude Fable 5.2, Claude Opus 5.6, Claude Sonnet 5.6, Gemini Helium, Gemini Neon and Grok 4.7. december 2026.").small(much).padding(.top, 14)
-                    Text("for squads we read Sam Hart, Toby Shorin, Laura Lotti, Jacob Horne, John Palmer and John Gruber. none of them wrote or endorsed any\u{a0}of\u{a0}this.").small(much).padding(.top, 8)
-                    Taped().frame(minHeight: 110, idealHeight: 110).padding(.top, 14)
+                    Text("nothing in it is advice, not even the rules. the words and the Nouns are free to copy, so copy away.").story(much)
+                    Even { Text("six AIs gave us notes: Claude\u{a0}Fable\u{a0}5.2, Claude\u{a0}Opus\u{a0}5.6, Claude\u{a0}Sonnet\u{a0}5.6, Gemini\u{a0}Helium, Gemini\u{a0}Neon and Grok\u{a0}4.7. december 2026.").small(much) }.padding(.top, Leaf.gap)
+                    Even { Text("for squads we read Sam\u{a0}Hart, Toby\u{a0}Shorin, Laura\u{a0}Lotti, Jacob\u{a0}Horne, John\u{a0}Palmer and John\u{a0}Gruber. none of them wrote or endorsed any of this.").small(much) }.padding(.top, 8)
+                    Taped().frame(minHeight: 110, idealHeight: 110).padding(.top, Leaf.gap)
                     Text("signed, the night guard.").story(much).padding(.top, 8).padding(.bottom, Leaf.margin - 6)
                 }
             }
@@ -160,8 +160,8 @@ struct LeafBack: View {
             Desk(issue: issue).frame(minHeight: 180, idealHeight: 180)
             VStack(alignment: .leading, spacing: 0) {
                 Big(words: "another day at the office.", size: 46 * much).foregroundStyle(Stock.gold)
-                Text("the owl’s read it twice.").story(much).padding(.top, 8)
-                ShareLink(item: Self.page, message: Text("the owl’s read it twice.")) { Text("send it to somebody").whole() }.buttonStyle(Block()).padding(.top, 14)
+                Text("the owl’s read it twice.").story(much).padding(.top, Leaf.gap)
+                ShareLink(item: Self.page, message: Text("the owl’s read it twice.")) { Text("send it to somebody").whole() }.buttonStyle(Block()).padding(.top, Leaf.gap)
                 Button { issue.putBack = true } label: { Text("put it back").whole() }.buttonStyle(Block()).padding(.top, 8)
             }
             .padding(.horizontal, Leaf.margin).padding(.top, 24).padding(.bottom, Leaf.margin)
@@ -170,24 +170,24 @@ struct LeafBack: View {
     }
 }
 
-/// The office's own Noun at its desk, and the owl on his way past.
+/// The office's own Noun, still at the desk he was at on page 8, and the owl on his way past.
 private struct Desk: View {
     let issue: Issue
     @Environment(\.displayScale) private var dots
 
     var body: some View {
         GeometryReader { room in
-            let square = max(1, (min(9, room.size.width / 52, room.size.height / 38) * dots).rounded(.down)) / dots
+            // From his elbow to the end of the owl's wing they're forty-two squares across, and as big as that'll go.
+            let square = max(1, (min((room.size.width - 20) / 42, room.size.height / 38) * dots).rounded(.down)) / dots
             let wide = Int((room.size.width / square).rounded(.up)), side = square * 32 + 0.01, floor = room.size.height - square
-            // They keep together, in the middle.
-            let left = max(0, Int(((room.size.width / square - 52) / 2).rounded(.down)))
+            let left = (room.size.width / square - 42) / 2
             ZStack(alignment: .topLeading) {
                 // He's sat a bit lower than the top of it, so there's no daylight under him when he hops.
-                Somebody(poses: Props.office(issue), side: side).offset(x: CGFloat(left + 1) * square, y: floor - 40 * square)
-                if let image = furniture(wide, left + 34).image {
+                Somebody(poses: issue.office, side: side).offset(x: (left - 6) * square, y: floor - 40 * square)
+                if let image = furniture(wide, Int(left) + 27).image {
                     Image(decorative: image, scale: 1).resizable().interpolation(.none).frame(width: CGFloat(wide) * square, height: 11 * square).offset(y: floor - 10 * square).allowsHitTesting(false)
                 }
-                Somebody(poses: Props.reader(issue), side: side).offset(x: CGFloat(left + 22) * square, y: floor - 32 * square)
+                Somebody(poses: Props.reader(issue), side: side).offset(x: (left + 15) * square, y: floor - 32 * square)
             }
             .frame(width: room.size.width, height: room.size.height, alignment: .topLeading)
         }

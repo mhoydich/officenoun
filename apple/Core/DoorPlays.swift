@@ -58,6 +58,13 @@ struct Play: Sendable {
         return scene
     }
 
+    /// On his mark, and waiting to be told.
+    func ready(clock now: Double) -> Doors.Scene {
+        var scene = scene(0, clock: now)
+        put(steps[0], &scene)
+        return scene
+    }
+
     /// The same, but he's always where he was going, and never on the way.
     func held(_ time: Double, clock now: Double) -> Doors.Scene {
         var scene = scene(0, clock: now)

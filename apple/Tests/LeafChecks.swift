@@ -15,6 +15,7 @@ enum LeafChecks {
         try riffles()
         try rustles()
         try catches()
+        try thumbs()
         try fidgets()
         print("The magazine • thirty thousand folds, staples that hold, every riffle there is, and four hundred people who can’t sit still")
     }
@@ -130,6 +131,22 @@ enum LeafChecks {
         try check(!cover.isFlat && !cover.isTurning && cover.top == 1, "a draught isn't somebody turning it")
         let settled = try fall(&cover)
         try check(cover.lying == 1 && settled.landed.isEmpty && settled.time < 1.3, "and it settles where it was")
+        // Touch something on the page and the corner's straight down again, from wherever it had got to, so you can see what you've done.
+        for early in 1...110 {
+            var one = paper(1)
+            one.stir()
+            for _ in 0..<early { _ = one.step(0.01) }
+            var high = one.sheets.first?.gone ?? 0, time = 0.0
+            one.quieten()
+            while !one.isFlat, time < 1 {
+                try check(one.step(1 / 240.0).isEmpty && !one.isTurning, "nobody hears it, and it still isn't somebody turning it")
+                time += 1 / 240.0
+                let now = one.sheets.first?.gone ?? 0
+                try check(now <= high + 0.0002, "it only comes down")
+                high = now
+            }
+            try check(time < 0.12 && one.lying == 1, "the draught's over in no time, \(early): \(time)")
+        }
     }
 
     private static func flicks() throws {
@@ -146,6 +163,10 @@ enum LeafChecks {
         try check(try turn(5, from: 370, to: 230, speed: 0) == 5, "let go early and it falls back")
         try check(try turn(5, from: 370, to: 120, speed: 0) == 6, "let go late and it goes over")
         try check(try turn(5, from: 370, to: 120, speed: 900) == 5, "unless it was on its way back")
+        try check(try turn(5, from: 370, to: 215, speed: -240) == 6, "a slow thumb that's still going gets there")
+        try check(try turn(5, from: 370, to: 150, speed: 200) == 5, "and one that's changed its mind doesn't")
+        try check(try turn(5, from: 370, to: 300, speed: -200) == 5, "a look's only a look")
+        try check(try turn(5, from: 12, to: 160, speed: 240) == 4 && turn(5, from: 12, to: 230, speed: -200) == 5, "slowly from the left, both ways")
         try check(try turn(5, from: 12, to: 40, speed: 900) == 4, "and the same from the left")
         try check(try turn(5, from: 12, to: 90, speed: 0) == 5, "where early's early")
         try check(try turn(5, from: 12, to: 300, speed: 0) == 4, "and late's late")
@@ -231,6 +252,30 @@ enum LeafChecks {
         _ = one.step(0.5)
         one.settle()
         try check(one.isFlat && one.lying == 16, "the phone rings, and it's flat on the page it was going to")
+    }
+
+    /// You hold it by the edge. That isn't the same as turning it.
+    private static func thumbs() throws {
+        for over in [true, false] {
+            var one = paper(5)
+            let edge = Spot(over ? 375 : 7, 500)
+            try check(one.take(at: edge, leftward: over, lift: 8), "there's an edge to hold")
+            one.pull(to: edge + Spot(3, -4))
+            _ = one.step(0.4)
+            try check(!one.isFlat && !one.isTurning && one.top == 5, "it's come up a bit, and nobody's turning it")
+            one.letGo(speed: .zero)
+            try check(!one.isTurning, "nor when they let go of it")
+            _ = try fall(&one)
+            try check(one.lying == 5, "and it's where it was")
+            _ = one.take(at: edge, leftward: over, lift: 8)
+            one.letGo(speed: .zero, tapped: true)
+            try check(one.isTurning, "a tap's a turn")
+            _ = try fall(&one)
+            let there = one.lying
+            _ = one.take(at: edge, leftward: !over, lift: 8)
+            one.pull(to: edge + Spot(over ? -20 : 20, 0))
+            try check(there == (over ? 6 : 4) && one.isTurning, "and so's a pull")
+        }
     }
 
     /// Four hundred people doing anything they like with it, on phones that stutter.

@@ -83,7 +83,8 @@ final class RealPages: UIView {
         }
     }
 
-    func wake(_ page: Int) {
+    /// Or nobody, while one's landing on another.
+    func wake(_ page: Int?) {
         guard page != awake else { return }
         let before = awake
         awake = page

@@ -65,6 +65,9 @@ struct Squad: Equatable, Sendable {
         }
     }
 
+    /// Somebody's turned the page. By the time they're back, everybody's where they were going.
+    mutating func finish(at now: Double) { for i in guests.indices { guests[i].since = min(guests[i].since, now - guests[i].long - 1) } }
+
     /// When somebody with no chair comes to see what's going on, if they've all got one and he hasn't been told.
     var next: Double? {
         let sat = guests.filter { $0.staying }

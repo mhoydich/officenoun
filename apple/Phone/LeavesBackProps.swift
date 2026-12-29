@@ -20,16 +20,6 @@ enum Props {
         keep("owl") { Cutouts.of("owl", issue)?.holding(copy, 2, 17, ["w": Ink.bright, "r": Ink.rose, "n": Ink.navy, "c": Ink.cream, "y": Ink.gold], back: true) }
     }
 
-    /// The office's own Noun. It's in with the television's drawings, and nobody's drawn its eyelids, so they're the colour of its frames.
-    static func office(_ issue: Issue) -> Cast.Poses? {
-        keep("office") {
-            let file = issue.folder.deletingLastPathComponent().appendingPathComponent("Station/Office.png")
-            guard let squares = Look.sprite(file).flatMap(Squares.init) else { return nil }
-            let rim = squares[11, 12] ?? 0x9cb4b8
-            return Cast.poses(squares, glasses: squares, lid: rim, line: Squares.darker(rim))
-        }
-    }
-
     /// Torn open, with three of them out of it.
     private static let pack = [
         ".....wwww.....",
@@ -153,9 +143,6 @@ struct AtMost: Layout {
 }
 
 extension View {
-    /// The two sizes of lettering under the big line, with a bit taken off if there isn't room.
-    func story(_ much: CGFloat) -> some View { font(Look.medium(20 * much, .body)).fixedSize(horizontal: false, vertical: true) }
-    func small(_ much: CGFloat) -> some View { font(Look.bold(13 * much, .caption)).tracking(0.3).fixedSize(horizontal: false, vertical: true) }
     /// What it says on a button, all of it, on two lines if it has to be.
     func whole() -> some View { multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true).padding(.vertical, 8) }
 }

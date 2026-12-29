@@ -22,7 +22,6 @@ struct LeafHang: View {
                 .accessibilityHidden(true)
                 // This is the one that gets heard. If the line had it, there'd be a hole in a picture of the page.
                 .overlay { Color.clear.accessibilityElement().accessibilityLabel(issue.choosing.says).accessibilityFocused($listening) }
-                .padding(.top, 12)
             wall.frame(height: type.isAccessibilitySize ? leaf.width * 1.3 : nil).padding(.top, 16).padding(.bottom, 22)
         }
         .onChange(of: issue.choosing.step) { step(issue.choosing.step) }
@@ -90,8 +89,8 @@ struct LeafHang: View {
         case .plate, .reply, .both:
             hammered[step == .reply ? .second : .first] = .now
             // Both sides sound the same, on purpose.
-            issue.band.play("plate", 0.42)
-            issue.band.play("plate", 0.5, bend: 1.05, after: Hung.second)
+            issue.band.play("plate", 0.32)
+            issue.band.play("plate", 0.38, bend: 1.05, after: Hung.second)
             issue.touch.feel(Touch.plate)
             if step == .both { listening = true }
         case .handover:
@@ -139,7 +138,7 @@ struct Portrait { let who: Linocut?, ink: UInt32 }
 extension Issue {
     /// Whichever ink's furthest from the colours round the edge of them, but not the one next door's got. Never the yellow, or you'd lose the plates.
     func portrait(_ name: String, besides other: UInt32?) -> Portrait {
-        Portrait(who: plain(name), ink: Self.inks(for: name) { Lino(who(name)?.poses.standing) }.first { $0 != other } ?? 0xc3ccef)
+        Portrait(who: plain(name), ink: Self.inks(for: name) { Lino(who(name)?.poses.standing) }.first { $0 != other } ?? Ink.sky)
     }
 
     private static var picked: [String: [UInt32]] = [:]
@@ -153,7 +152,7 @@ extension Issue {
             }.sorted()
             return all.prefix(max(1, all.count / 3)).reduce(0, +)
         }
-        let made = [UInt32](arrayLiteral: 0x79d3bd, 0xc92c12, 0xff9fb0, 0xc3ccef, 0x13204d).map { ($0, far($0)) }.sorted { $0.1 > $1.1 }.map(\.0)
+        let made = [Ink.mint, Ink.red, Ink.rose, Ink.sky, Ink.navy].map { ($0, far($0)) }.sorted { $0.1 > $1.1 }.map(\.0)
         picked[name] = made
         return made
     }

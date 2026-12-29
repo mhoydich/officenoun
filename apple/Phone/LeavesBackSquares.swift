@@ -1,15 +1,6 @@
 import CoreGraphics
 import SwiftUI
 
-/// The paper edition's inks as numbers, for colouring in squares with. Stock has the same ones as colours.
-enum Ink {
-    static let navy: UInt32 = 0x13204d, night: UInt32 = 0x0b1330, gold: UInt32 = 0xffb81f, red: UInt32 = 0xc92c12, mint: UInt32 = 0x79d3bd, rose: UInt32 = 0xff9fb0
-    static let cream: UInt32 = 0xffeecb, bright: UInt32 = 0xfbf8f0, sky: UInt32 = 0xc3ccef
-    /// The brown of the desk, the edge of it that catches the light, and the side that doesn't.
-    static let wood: UInt32 = 0xa3522f, edge: UInt32 = 0xb5663f, shade: UInt32 = 0x7e3e29
-    static let steel: UInt32 = 0x8b90a0
-}
-
 /// Squared paper, as big as you like. You colour squares in, and it's blown up on the page with every one of them crisp.
 /// Whatever moves in the back half is done on this, a whole square at a time, so a Noun and his chair can't help belonging to each other.
 struct SquaredPaper {
