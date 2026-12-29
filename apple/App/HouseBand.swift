@@ -23,8 +23,8 @@ final class HouseBand {
     private var world: ArcadeWorldSnapshot?
     private var game: ArcadeGameID?
     private var phones: [PlayerIdentity] = [], open = false
-    /// When people went, in case they come straight back, and when anybody's hit anything in the last second.
-    private var gone: [UUID: Double] = [:], lately: [Double] = []
+    /// When people went, in case they come straight back, and who's hit anything in the last second.
+    private var gone: [UUID: Double] = [:], lately: [(at: Double, who: UUID)] = []
     /// Which of them it was last time, by the name of the first. If two people hit the same drum at once it's two different hits. And if there are two of a bell, whether it was the first.
     private var before: [String: Int] = [:], turns: Set<String> = []
     /// The last sixteenth, when it was to be heard, and how long one is.
@@ -159,16 +159,23 @@ final class HouseBand {
     /// It's hands, not a hit. One of these is a fifth of a second of them, two or three and never evenly, so one's enough. The harder somebody drums, the more often it's one of the hard ones.
     private func cheer(_ who: UUID, _ hard: Double, _ world: ArcadeWorldSnapshot) {
         let place = HousePlaces.rail(world).firstIndex(of: who) ?? 0, now = band.now
-        play(dice.unit() < 0.15 + 0.85 * hard ? .hard : .soft, loud: among(5) * (0.6 + 0.4 * hard) * (now < tuneEnds ? 0.5 : 1), bend: Self.rails[place % 8],
+        play(dice.unit() < 0.15 + 0.85 * hard ? .hard : .soft, loud: among(5, who) * near(place) * dice.range(0.8, 1.1) * (0.6 + 0.4 * hard) * (now < tuneEnds ? 0.5 : 1), bend: Self.rails[place % 8],
              side: HousePlaces.side(of: who, in: world, .derby), at: now + dice.range(0, 0.012), whose: whose(who), atOnce: 5)
     }
 
     /// The more that's going on, the less each of them has to be heard. Eight people are louder than one, but they aren't eight times as loud.
     /// `one` is about how many of these somebody gets through in a second when they're on their own.
-    private func among(_ one: Double) -> Double {
+    private func among(_ one: Double, _ who: UUID) -> Double {
         let now = band.now
-        lately = lately.filter { now - $0 < 1 } + [now]
+        lately = lately.filter { now - $0.at < 1 } + [(now, who)]
         return pow(max(1, Double(lately.count) / one), -0.33)
+    }
+
+    /// Eight people who are all as loud as each other aren't a crowd, they're a helicopter. So when there are more than four of them they come and go, every two or three seconds and never together, and at any moment two or three of them are near you.
+    /// It's as loud altogether as it would have been.
+    private func near(_ place: Int) -> Double {
+        let crowd = max(0, min(1, Double(Set(lately.map(\.who)).count - 4) / 4)), long = 1.6 + 1.4 * (Double(place) * 0.618).truncatingRemainder(dividingBy: 1)
+        return 1 + crowd * (1.35 * pow(0.5 + 0.5 * sin(2 * .pi * (band.now / long + Double(place) * 0.382)), 3) - 0.55)
     }
 
     // MARK: The lights
@@ -198,7 +205,7 @@ final class HouseBand {
         } else if jam.bpm != was.bpm {
             play(.tempo)
         } else {
-            for cue in cues { tone(cue, loud: among(3), side: HousePlaces.side(of: who, in: world, .jam), at: tap(jam), whose: whose(who), atOnce: 6) }
+            for cue in cues { tone(cue, loud: among(3, who), side: HousePlaces.side(of: who, in: world, .jam), at: tap(jam), whose: whose(who), atOnce: 6) }
         }
     }
 
