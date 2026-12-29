@@ -169,17 +169,18 @@ extension RacePainter {
     }
 
     /// How far out of there he is, and how dark it is where he's got to.
-    private func out(_ one: RaceReel.Runner) -> Double { min(1, max(0, (one.x - Self.wall + 120) / 420)) }
+    private func out(_ one: RaceReel.Runner) -> Double { min(1, max(0, (one.x - one.stood * (1 - reel.swing) - Self.wall + 120) / 420)) }
     func dark(_ one: RaceReel.Runner, _ dusk: RaceDusk) -> Double { max(1 - out(one), min(1, max(0, (reel.evening - 0.3) / 0.5))) }
 
     /// What the light's doing to them. Anybody with a light of their own is a bit the colour of it by the time it's dark, and at the post you can see everybody.
     func shade(_ one: RaceReel.Runner, _ dusk: RaceDusk) -> Color {
-        let out = out(one)
-        guard out >= 1 else { return Color(rgb: 0x0b0912).opacity((0.9 - 0.84 * lit(one.lane)) * (1 - out) + dusk.much * out) }
-        let post = 1 - 0.7 * max(0, 1 - abs(one.x - 150 - RaceCamera.course) / 800)
+        let out = out(one), post = 1 - 0.7 * max(0, 1 - abs(one.x - 150 - RaceCamera.course) / 800)
         // Whoever's riding one that nobody chose might look just like you, so they're never as bright.
-        guard let tint = one.lights.first?.tint else { return dusk[.air].opacity(max(0.4, dusk.much * 1.2) * post) }
-        return RaceDusk.color(dusk.value(.air) * 0.65 + RaceDusk.parts(RaceLight.deep(tint)) * 0.35).opacity(dusk.much * 0.72 * post)
+        var air = dusk.value(.air), much = max(0.4, dusk.much * 1.2) * post, lamp = 0.5
+        if let tint = one.lights.first?.tint { (air, much, lamp) = (air * 0.65 + RaceDusk.parts(RaceLight.deep(tint)) * 0.35, dusk.much * 0.72 * post, 0.84) }
+        // The dark first, and the evening over the top of it once they're nearly out.
+        let dark = (0.9 - lamp * lit(one.lane)) * (1 - out), light = much * out * out * out, both = 1 - (1 - dark) * (1 - light)
+        return RaceDusk.color((RaceDusk.parts(0x0b0912) * dark * (1 - light) + air * light) / max(0.001, both)).opacity(both)
     }
 
     /// There's a bit of the evening coming in under the door.

@@ -71,11 +71,11 @@ private struct RaceRun: View {
     private static let table = Color(rgb: 0x0a080c)
 
     private var gate: [RaceNames.Sign] {
-        let runners = evening.world.derby.runners.prefix(6), nearest = evening.behind(runners.first?.id).count
+        let runners = evening.world.derby.runners.prefix(6), on = runners.map { evening.behind($0.id) }, places = RaceReel.gate(runners.map(\.supporterIDs.count))
         return runners.enumerated().map { lane, one in
-            let q = RaceReel.squares[lane], nose = 960 - RaceReel.scale(RaceReel.rows[lane]) * RaceCamera.gate + RacePainter.apart * (Double(lane) - 2.5) + RacePainter.room(nearest, Double(lane))
-            let on = evening.behind(one.id)
-            return .init(id: one.id, x: nose - 14 * q, y: RacePainter.stalls[lane] - (on.count > 2 ? 61 : 47) * q - 8, names: on.map { evening.name($0.id) })
+            // Over the top of whatever's highest, which is their phones unless there's somebody on their shoulders.
+            let q = RaceReel.squares[lane], top = on[lane].count > 2 ? 61 : 47 + RacePainter.held(0, of: 1, aim: places[lane].aim).up
+            return .init(id: one.id, x: places[lane].nose - 14 * q, y: RacePainter.stalls[lane] - top * q - 8, names: on[lane].map { evening.name($0.id) })
         }
     }
 

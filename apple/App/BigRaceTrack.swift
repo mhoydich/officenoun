@@ -70,7 +70,7 @@ struct RacePainter: RaceInk {
         post(c, dusk)
         ground(c, dusk)
         for one in reel.runners { shine(c, one.lights, seat(one), 0.12 + 0.42 * dark(one, dusk)) }
-        for one in reel.runners.reversed() { mount(c, one.id, one.x > 0 ? RaceGallop.step(one.gone) : nil, one.riders, one.lights, seat(one), air: shade(one, dusk), halo: 0.5 * dark(one, dusk)) }
+        for one in reel.runners.reversed() { mount(c, one.id, one.far > 0 ? RaceGallop.step(one.gone) : nil, one.riders, one.lights, seat(one), air: shade(one, dusk), halo: 0.5 * dark(one, dusk)) }
         nearRail(c, dusk)
         // The lights go out on one and come up on the other.
         if reel.still, let opened = reel.opened, reel.clock - opened < 0.6 { box(c, Color(rgb: 0x0d0a0e).opacity(1 - RaceReel.ease((reel.clock - opened) / 0.6)), left, -spill, right - left, foot + spill) }

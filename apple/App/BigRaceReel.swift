@@ -10,6 +10,8 @@ final class RaceReel {
         var riders: [Int] = [], lights: [Light] = []
         /// How far he's got, out of one, and how far that is along the straight.
         var far = 0.0, x = 0.0
+        /// Where he stands in the gate, which isn't quite level with the rest of them.
+        var stood = 0.0
         var loud = 0.0, beat = 0.0
         /// Which way whoever's on him is holding their phone, and which way they've decided to.
         var aim = 0.0, want = 0.0
@@ -35,6 +37,26 @@ final class RaceReel {
     nonisolated static let rows: [Double] = [1004, 884, 773, 672, 582, 502]
     nonisolated static func long(_ riders: Int) -> Double { riders < 2 ? 42 : 54 }
     nonisolated static func scale(_ row: Double) -> Double { 6.0 / 7 + (row - 502) / 502 * 2 / 7 }
+    /// Where their noses are in the gate, with this many people on each of them, and which way they're holding their phones. The more of you there are on one, the more room he gets, so nobody's face is behind the next horse along.
+    static func gate(_ on: [Int]) -> [(nose: Double, aim: Double)] {
+        func even(_ lane: Int) -> Double { 960 - scale(rows[lane]) * RaceCamera.gate + RacePainter.apart * (Double(lane) - 2.5) + RacePainter.room(on[0], Double(lane)) }
+        guard on.count == 6 else { return on.indices.map { (even($0), 0) } }
+        /// However far their phones stick out past his nose.
+        func out(_ i: Int) -> Double { squares[i] * (on[i] > 3 ? 9 : on[i] > 1 ? 4 : 0) }
+        // From his nose to the back of the last face, and the phones on the one before. If nobody chose him it doesn't matter so much.
+        let need: [Double] = (1..<6).map { i in out(i - 1) + squares[i] * (on[i] > 1 ? 51 : on[i] > 0 ? 37 : 24) }
+        // They shuffle along until there's room, or until everybody's as short of it as everybody else. The two on the ends stay where they are.
+        var at = on.indices.map(even)
+        at[5] -= out(5)
+        for _ in 0..<120 {
+            for i in 1..<6 {
+                let push = max(0, need[i - 1] - at[i] + at[i - 1]) * 0.3
+                if i > 1 { at[i - 1] -= push }
+                if i < 5 { at[i] = min(at[i] + push, even(i) + 150) }
+            }
+        }
+        return on.indices.map { i in (at[i], i < 5 && (on[i + 1] > 1 || at[i + 1] - at[i] < need[i] - 1) ? 0.375 : 0) }
+    }
 
     private(set) var runners: [Runner] = []
     private(set) var camera = RaceCamera()
@@ -77,6 +99,7 @@ final class RaceReel {
             (runners[i].heard, runners[i].speed, runners[i].energy) = (one.progress, one.speed, one.cheerEnergy)
         }
         if derby.phase == .countdown || (derby.phase == .racing && opened == nil) {
+            if lamps.isEmpty { stand(derby.runners.map(\.supporterIDs.count)) }
             while lamps.count < min(3, 4 - derby.countdown) {
                 // They sit up when their light comes on.
                 for i in runners.indices where i / 2 == lamps.count { runners[i].beat = 1 }
@@ -100,7 +123,7 @@ final class RaceReel {
             if still { camera = .post } else if camera.off(noses, row: 1 - swing) > 200 { camera.cut(noses, row: 1 - swing) }
         }
     }
-    var noses: [RaceCamera.Nose] { runners.map { .init(x: $0.x, scale: $0.scale, over: over($0), long: $0.long) } }
+    var noses: [RaceCamera.Nose] { runners.map { .init(x: $0.x - $0.stood * (1 - swing), scale: $0.scale, over: over($0), long: $0.long) } }
     private func over(_ one: Runner) -> Double { RacePainter.apart * lean * (1 + (1 - settled) * swing) * (Double(one.lane) - 2.5) }
 
     // MARK: What there is to see
@@ -138,24 +161,35 @@ final class RaceReel {
         lean = 0.24 - 0.127 * lead * lead * lead
         // If the camera's staying where it is, there's less room behind them until they've come some of the way.
         let first = still ? RaceCamera.course - 640 * (1 - lead) : lead * RaceCamera.course, room = still ? min(1, 0.22 + 0.78 * lead) : 1
-        for i in runners.indices { runners[i].x = first - room * RaceCamera.behind((lead - runners[i].far) * RaceCamera.course, late: lead) }
+        for i in runners.indices { runners[i].x = first - room * RaceCamera.behind((lead - runners[i].far) * RaceCamera.course, late: lead) + runners[i].stood * (1 - swing) }
+    }
+
+    /// They're all in their places, with their phones up, before the first lamp comes on.
+    private func stand(_ on: [Int]) {
+        let paint = RacePainter(reel: self, spill: 0)
+        for (i, his) in Self.gate(on).enumerated() {
+            runners[i].stood = (his.nose - paint.across(0, Double(i))) / runners[i].scale
+            (runners[i].x, runners[i].aim, runners[i].want) = (runners[i].stood, his.aim, his.aim)
+        }
     }
 
     /// Nobody holds their phone up in front of somebody else if they can help it, or where somebody nearer's in front of it.
     private func reach(for time: Double) {
         /// `deep` is how far back it is, and it's only worth keeping clear of if it's somebody's who's here.
         struct Thing { let deep: Double, box: CGRect, dear: Bool }
-        func nose(_ one: Runner) -> Double { one.scale * (one.x - camera.at) + over(one) }
+        let paint = RacePainter(reel: self, spill: 0)
+        func nose(_ one: Runner) -> Double { paint.across(one.x, Double(one.lane)) }
+        func foot(_ one: Runner) -> Double { paint.down(Double(one.lane)) }
         func phone(_ i: Int, _ one: Runner, _ aim: Double) -> CGRect {
             let q = one.square, it = RacePainter.held(i, of: min(8, one.lights.count), aim: aim)
-            return CGRect(x: nose(one) - (42 - it.x) * q, y: Self.rows[one.lane] - (47 + it.up) * q, width: 6 * q, height: 10 * q)
+            return CGRect(x: nose(one) - (42 - it.x) * q, y: foot(one) - (47 + it.up) * q, width: 6 * q, height: 10 * q)
         }
         var things: [Thing] = []
         for one in runners {
             let q = one.square, deep = Double(one.lane)
             for i in one.riders.indices {
                 let at = RacePainter.sits(i, of: one.riders.count)
-                things.append(Thing(deep: deep, box: CGRect(x: nose(one) - (37 + at.back) * q, y: Self.rows[one.lane] - (38 + at.up) * q, width: 18 * q, height: 18 * q), dear: !one.lights.isEmpty))
+                things.append(Thing(deep: deep, box: CGRect(x: nose(one) - (37 + at.back) * q, y: foot(one) - (38 + at.up) * q, width: 18 * q, height: 18 * q), dear: !one.lights.isEmpty))
             }
             for i in one.lights.indices.prefix(8) { things.append(Thing(deep: deep - 0.1, box: phone(i, one, one.aim), dear: true)) }
         }
