@@ -1,10 +1,10 @@
 import SwiftUI
 import UIKit
 
-/// What goes on after hours: games for real rooms, with real people in them. One phone does for everybody.
-/// The one you can start by yourself comes first, and the one that wants a shelf and a quiet house comes last.
+/// What goes on after hours: games for real rooms, with real people in them. One phone does for everybody, apart from the last one, which wants a television as well.
+/// The one you can start by yourself comes first, and the ones that want a shelf and a quiet house, or a television, come last.
 enum Game: String, CaseIterable, Identifiable {
-    case field, here, owl
+    case field, here, owl, up
     var id: Self { self }
 
     var name: String {
@@ -12,6 +12,7 @@ enum Game: String, CaseIterable, Identifiable {
         case .owl: "don’t wake the owl"
         case .field: "air field"
         case .here: "new here"
+        case .up: "look up"
         }
     }
     /// What you do.
@@ -20,6 +21,7 @@ enum Game: String, CaseIterable, Identifiable {
         case .owl: "creep up on him. freeze when he looks."
         case .field: "air hockey in the dark."
         case .here: "they act it out. you guess who you are."
+        case .up: "horses on the television. drum for yours."
         }
     }
     /// Where, and how many of you it takes.
@@ -28,14 +30,16 @@ enum Game: String, CaseIterable, Identifiable {
         case .owl: "across a room. two or more."
         case .field: "across a table. two of you, or you and the owl."
         case .here: "on the couch. two or more."
+        case .up: "round the television. a phone each."
         }
     }
 
-    @MainActor @ViewBuilder func play(folder: URL, roster: Roster, onDone: @escaping () -> Void) -> some View {
+    @MainActor @ViewBuilder func play(folder: URL, roster: Roster, invitation: Invitation? = nil, onDone: @escaping () -> Void) -> some View {
         switch self {
         case .owl: Perch(folder: folder, onDone: onDone)
         case .field: AirField(folder: folder, roster: roster, onDone: onDone)
         case .here: NewHere(folder: folder, roster: roster, onDone: onDone)
+        case .up: LookUp(invitation: invitation, onDone: onDone)
         }
     }
 }
@@ -61,7 +65,7 @@ struct Hours: View {
                         .foregroundStyle(Look.cream.opacity(0.6)).accessibilityLabel(sounding ? "Sound off" : "Sound on")
                     Button("close") { dismiss() }.font(Look.medium(16)).foregroundStyle(Look.cream.opacity(0.6)).frame(minWidth: 44, minHeight: 44, alignment: .trailing).fixedSize()
                 }
-                Text("three games. one phone is enough.").font(Look.medium(17)).foregroundStyle(Look.cream.opacity(0.6))
+                Text("four games. three only need one phone.").font(Look.medium(17)).foregroundStyle(Look.cream.opacity(0.6))
                 VStack(spacing: 14) { ForEach(Game.allCases) { poster($0) } }.padding(.top, 20)
             }
             .padding(.horizontal, 20)
@@ -101,6 +105,7 @@ struct Hours: View {
         case .owl: Dozing(folder: folder, still: still)
         case .field: Rally(still: still)
         case .here: Arrival(folder: folder, roster: roster, still: still)
+        case .up: Lookers(still: still)
         }
     }
 }

@@ -141,6 +141,8 @@ struct Front: View {
     @Environment(\.accessibilityReduceMotion) private var still
     @State private var holding: Paper?
     @State private var game: Game?
+    /// What the camera read off the television, if that's how you got here.
+    @State private var invitation: Invitation?
     @State private var shopping = false
     @State private var sideways = false
     @State private var upright = false
@@ -154,7 +156,7 @@ struct Front: View {
         ZStack {
             Color.black.ignoresSafeArea()
             if let game {
-                game.play(folder: house.folder, roster: house.library.roster) { self.game = nil }.transition(.opacity)
+                game.play(folder: house.folder, roster: house.library.roster, invitation: invitation) { (self.game, invitation) = (nil, nil) }.transition(.opacity)
             } else if shopping {
                 Shop(folder: house.folder, breeze: house.senses.breeze) { shopping = false }.transition(.opacity)
             } else if watching {
@@ -176,8 +178,8 @@ struct Front: View {
         }
         .simultaneousGesture(DragGesture(minimumDistance: 0).onChanged { _ in house.touched() })
         .statusBarHidden()
-        // Without the bar at the foot, one push up from your own goal on the air field sends you both home.
-        .persistentSystemOverlays(game == .field ? .automatic : .hidden)
+        // Without the bar at the foot, one push up from your own goal on the air field sends you both home, and so does a run up the glass.
+        .persistentSystemOverlays(game == .field || game == .up ? .automatic : .hidden)
         .preferredColorScheme(.dark)
         .sheet(item: $holding) { paper in
             sheet(paper)
@@ -235,7 +237,10 @@ struct Front: View {
     /// Links from the widget, and from anybody else who knows the address. A link to a game plays it, and any other puts it away.
     private func visit(_ link: URL) {
         guard link.scheme == "officenoun" else { return }
-        start(link.host().flatMap(Game.init))
+        let asked = Invitation(link)
+        start(asked != nil ? .up : link.host().flatMap(Game.init))
+        // Pointing the camera at the same one again means have another go.
+        if asked != nil, asked == invitation { invitation = nil; Task { invitation = asked } } else { invitation = asked }
         switch link.host() {
         case "you": holding = .you
         case "map": holding = .map

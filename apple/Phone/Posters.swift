@@ -114,3 +114,63 @@ struct Arrival: View {
         if let image { Image(decorative: image, scale: 1).resizable().interpolation(.none).frame(width: square * 32, height: square * 32) }
     }
 }
+
+/// Five of them on a sofa in the dark, all looking at their phones. Then something happens on the television.
+struct Lookers: View {
+    let still: Bool
+    @State private var up = false
+    /// Who's in tonight, and the colour the television gave them.
+    private static let people: [(day: Int, color: UInt32)] = [(71, 0xff704e), (54, 0x81ddc7), (67, 0xffc446), (38, 0xb8b8ef), (30, 0x9de07c)]
+
+    var body: some View {
+        GeometryReader { space in
+            let square = (space.size.width / 104 * 2).rounded() / 2, apart = space.size.width / 5.4
+            ZStack(alignment: .topLeading) {
+                Color(rgb: 0x05060c)
+                // Whatever that was, it lit up the whole room.
+                EllipticalGradient(colors: [Color(rgb: 0x9cc4ff).opacity(0.62), Color(rgb: 0x4c6cc0).opacity(0.24), .clear], center: .center, startRadiusFraction: 0, endRadiusFraction: 0.5)
+                    .frame(width: space.size.width * 1.5, height: space.size.height * 1.5).position(x: space.size.width / 2, y: 0).opacity(up ? 1 : 0.16)
+                ForEach(Array(Self.people.enumerated()), id: \.offset) { i, who in
+                    Looker(day: who.day, color: who.color, up: up, square: square).offset(x: space.size.width / 2 + (Double(i) - 2) * apart - square * 14.5, y: i.isMultiple(of: 2) ? 8 : 15)
+                }
+            }
+            .frame(width: space.size.width, height: space.size.height, alignment: .topLeading)
+        }
+        .task {
+            guard !still else { return up = true }
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .seconds(3.6))
+                withAnimation(.easeOut(duration: 0.08)) { up = true }
+                try? await Task.sleep(for: .seconds(1.7))
+                withAnimation(.easeInOut(duration: 0.9)) { up = false }
+            }
+        }
+    }
+
+    /// One of them, lit by whatever they're looking at.
+    private struct Looker: View {
+        let day: Int, color: UInt32
+        let up: Bool
+        let square: CGFloat
+
+        var body: some View {
+            ZStack {
+                Circle().fill(RadialGradient(colors: [Color(rgb: color).opacity(0.7), Color(rgb: color).opacity(0.2), .clear], center: .center, startRadius: 0, endRadius: square * 17)).frame(width: square * 34, height: square * 34).offset(y: square * 9)
+                face(up ? .up : .down).overlay {
+                    ZStack {
+                        LinearGradient(stops: [.init(color: Color(rgb: Horse.mix(color, 0x05060c, 0.86)), location: 0.1), .init(color: Color(rgb: color), location: 0.66)], startPoint: .top, endPoint: .bottom).opacity(up ? 0 : 1)
+                        LinearGradient(stops: [.init(color: Color(rgb: 0xdcebff), location: 0.2), .init(color: Color(rgb: Horse.mix(color, 0x203060, 0.4)), location: 0.75)], startPoint: .top, endPoint: .bottom).opacity(up ? 1 : 0)
+                    }
+                    .mask { face(.ahead) }
+                    .blendMode(.multiply)
+                }
+                .compositingGroup()
+            }
+            .frame(width: square * 32, height: square * 32)
+        }
+
+        @ViewBuilder private func face(_ eyes: Horse.Eyes) -> some View {
+            if let drawn = Horse.noun(day, eyes: eyes) { Image(decorative: drawn, scale: 1).resizable().interpolation(.none) }
+        }
+    }
+}

@@ -442,6 +442,7 @@ struct Spoken: View {
     let text: String
     let size: CGFloat
     let still: Bool
+    var color = Look.cream
     @State private var started = Date.now
     @State private var said = false
     private static let word = 0.105
@@ -453,7 +454,7 @@ struct Spoken: View {
                 .lineSpacing(1)
                 .minimumScaleFactor(0.4)
                 .dynamicTypeSize(...DynamicTypeSize.accessibility2) // any bigger and the long ones don't fit
-                .shadow(color: .black.opacity(0.45), radius: 5, y: 1)
+                .shadow(color: .black.opacity(color == Look.cream ? 0.45 : 0), radius: 5, y: 1)
         }
         .accessibilityLabel(text)
         .task {
@@ -467,7 +468,7 @@ struct Spoken: View {
         var line = AttributedString()
         for (i, word) in text.split(separator: " ").enumerated() {
             var next = AttributedString((i == 0 ? "" : " ") + word)
-            next.foregroundColor = Look.cream.opacity(min(1, max(0, (age - Double(i) * Self.word) / 0.24)))
+            next.foregroundColor = color.opacity(min(1, max(0, (age - Double(i) * Self.word) / 0.24)))
             line += next
         }
         return line

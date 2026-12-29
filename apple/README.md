@@ -6,7 +6,7 @@ Open [OfficeNoun.xcodeproj](OfficeNoun.xcodeproj) in Xcode, pick a shared scheme
 
 | Scheme | Destination | Minimum | Made from |
 | --- | --- | --- | --- |
-| `OfficeNoun` | iPhone, with a widget | iOS 17 | `Phone`, `Core` |
+| `OfficeNoun` | iPhone, with a widget | iOS 17 | `Phone`, `Core`, two files of `App` |
 | `OfficeNounTV` | Apple TV | tvOS 17 | `App`, `Core` |
 | `OfficeNounMac` | Mac | macOS 14 | `App`, `Core` |
 
@@ -19,13 +19,13 @@ Use Xcode 26 with the simulator you want installed. A simulator needs no develop
 - **You.** Somebody new every day from midnight in Los Angeles, the same for everybody. Tap yourself for a visitor's pass you can send. The widget shows who it is today.
 - **The television.** Turn the phone on its side. It has Picture in Picture and AirPlay.
 - **The gift shop.** It's on the way out, at the foot of the map. It has one coin in it, which isn't for sale. Flick it when you can't decide.
-- **After hours.** The moon opens three games for people in the same room, and one phone is enough. In **don't wake the owl** it stands on a shelf and you creep up on him. **Air field** is air hockey in the dark: it lies flat between two of you, and the puck's the only lamp. In **new here** you hold it to your forehead and everybody else acts out who you are.
+- **After hours.** The moon opens four games for people in the same room, and three of them only need one phone. In **don't wake the owl** it stands on a shelf and you creep up on him. **Air field** is air hockey in the dark: it lies flat between two of you, and the puck's the only lamp. In **new here** you hold it to your forehead and everybody else acts out who you are. **Look up** is your half of the games on the television, and it wants a phone each. Yours is a drum for your horse, a run of glass to play, a desk bell to ring or four plates to press, lit in the colour the television gave you.
 - **Sound and touch.** Every sound moves the light, though never on a picture: those stay as they were made. Anything you do yourself you can feel. It keeps quiet for the ring switch unless you ask it not to. Reduce Motion, VoiceOver and larger type all work.
-- **Links.** `officenoun://you`, `map`, `cards`, `shop`, `hours`, `tv`, and one for each game: `owl`, `field` and `here`. Anything else opens the front door.
+- **Links.** `officenoun://you`, `map`, `cards`, `shop`, `hours`, `tv`, and one for each game: `owl`, `field`, `here` and `up`. The square on the television says `join`, with the room's letters and its number after that, and goes straight in. Anything else opens the front door.
 
 The rooms come from the same public files as officenoun.xyz and are kept on the phone, so they're there without a signal. The pictures aren't in this repository. They belong to the artists, hang whole with the name beside them, and are never put next to a coin.
 
-Where things are: `Core` knows the rules and nothing about the screen. In `Phone`, `Museum` says what happened, `Senses` decides what that sounds, feels and looks like, `Room` and `Wall` draw it, and `Air` is the light. `Welcome` is what he tells you on your first few pictures. `Band` is the instrument the games play on. `Coin` paints the coin and `Flip` decides which way it lands.
+Where things are: `Core` knows the rules and nothing about the screen. In `Phone`, `Museum` says what happened, `Senses` decides what that sounds, feels and looks like, `Room` and `Wall` draw it, and `Air` is the light. `Welcome` is what he tells you on your first few pictures. `Band` is the instrument the games play on. `Coin` paints the coin and `Flip` decides which way it lands. `LookUp` is your half of the television's games: `Part` works out what your phone's for from the last thing the television said, `Usher` gets you in and keeps the light in step, and `Cable` is all he knows about what's on the other end.
 
 The coin has two versions. The one for the store has the owl on it and says nothing about any other kind of coin. With `OFFICE_COIN` set, which it is in Debug, it's the office's own, with its address. [Release/AppStore.md](Release/AppStore.md) says who can have that one.
 
@@ -67,7 +67,7 @@ Optional checks and release helpers run separately.
 
 ## Source and privacy
 
-The iPhone app asks our own two sites, officenoun.xyz and walls-tv.officenoun.pages.dev, for the list of rooms, the pictures and the owl's timetable. It plays the channel's stream when you turn the phone on its side. When you send a postcard, iOS fetches the page at elsegundo.xyz that goes with it, to show what you're sending. That's all it asks for. The TV and Mac apps ask for the public [XMLTV schedule](https://officenoun.pages.dev/guide.xml) and play the two streams, and **Artist** sends only the moment you're watching. There's no account, no analytics, no advertising identifier and no wallet. What you've kept stays on the device.
+The iPhone app asks our own two sites, officenoun.xyz and walls-tv.officenoun.pages.dev, for the list of rooms, the pictures and the owl's timetable. It plays the channel's stream when you turn the phone on its side. When you send a postcard, iOS fetches the page at elsegundo.xyz that goes with it, to show what you're sending. That's all it asks the internet for. **Look up** talks to a television on your own Wi-Fi, once you've asked it to look for one or pointed the camera at the square on it. It tells the television your name there, your Noun and what your hands are doing, and none of that goes any further. The TV and Mac apps ask for the public [XMLTV schedule](https://officenoun.pages.dev/guide.xml) and play the two streams, and **Artist** sends only the moment you're watching. There's no account, no analytics, no advertising identifier and no wallet. What you've kept stays on the device.
 
 The Nouns artwork is CC0. The clerk, the owl's coat and the lesson cards come from this repository. The lettering is Jost, under the SIL Open Font License, and the licence is in the app. The sounds are ours. Works on the walls belong to the artists named beside them.
 
