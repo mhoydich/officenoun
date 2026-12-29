@@ -1,6 +1,7 @@
 @font-face{font-family:Jost;font-weight:700;src:url(/lights/jost-latin-700-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Jost;font-weight:500;src:url(/lights/jost-latin-500-normal.woff2) format("woff2");font-display:swap}
 *{box-sizing:border-box}
-body{margin:0;background:#ffeecb;color:#13204d;font:18px/1.5 Jost,"Avenir Next",Futura,sans-serif}
+body{margin:0;background:#ffeecb;color:#13204d;font:500 18px/1.5 Jost,"Avenir Next",Futura,sans-serif}
 header,main,footer{max-width:1080px;margin:0 auto;padding:18px 20px}
 header{display:flex;justify-content:space-between;font-weight:700}
 a{color:inherit}
