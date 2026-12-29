@@ -12,10 +12,11 @@ enum HouseSound: CaseIterable {
     static let level: Float = 0.7
 
     // The front page
-    case comeIn, hoot, goodbye, turnOn, turnOff, nextDoor
+    case air, comeIn, hoot, goodbye, turnOn, turnOff, nextDoor
     // Sunset Downs
     case pick, again, count, call, gate, gallop, soft, hard, stand, flash, roar, home, placed
     // The lights
+    case floorKick, floorSnare, floorHat, floorBass, floorBell
     case kick, snare, hat, tom, clap, bell, lead, bass, wood, windowOff, page, tempo
     // The desk bells
     case desk, damp, huh, key, done
@@ -24,6 +25,8 @@ enum HouseSound: CaseIterable {
 
     private var line: (files: String, loud: Float, give: Double) {
         switch self {
+        // The room's never quite silent, or some televisions stop listening, and then they miss the start of whatever's next.
+        case .air:       ("air",                                          1.50,  0)
         // Somebody's phone comes in, he says hello, and they go home.
         case .comeIn:    ("come-in",                                      1.00,  0.3)
         case .hoot:      ("hoot",                                         0.70,  0.3)
@@ -33,7 +36,7 @@ enum HouseSound: CaseIterable {
         case .turnOff:   ("off",                                          1.00,  0.2)
         // The museum's still open, and you can hear it through the wall.
         case .nextDoor:  ("frog cat skeleton dozen animal place thing present frog-2 cat-2 skeleton-2 dozen-2 animal-2 place-2 thing-2 present-2 frog-3 cat-3 animal-3 place-3 thing-3",
-                                                                          0.12,  0)
+                                                                          0.20,  0)
 
         // Somebody's picked a horse. That's his bell, and he gets it again if he comes second.
         case .pick:      ("desk-0…5",                                     0.40,  0)
@@ -41,28 +44,36 @@ enum HouseSound: CaseIterable {
         case .again:     ("desk-0",                                       0.40,  0)
         // Three lamps, and the gates.
         case .count:     ("count-0…2",                                    1.00,  0)
-        case .call:      ("call",                                         0.50,  0)
+        case .call:      ("call",                                         0.65,  0)
         case .gate:      ("gate",                                         0.80,  0)
-        case .gallop:    ("run-0…7",                                      1.00,  0.2)
+        // These go round in order, because it takes two of them for all four feet to come down.
+        case .gallop:    ("run-0…7",                                      1.30,  0.2)
         // Somebody's hands on their own bit of the rail.
+        // Each of these is a fifth of a second of it, two or three of them and never evenly.
         case .soft:      ("rail-soft-0…3",                                1.00,  0.4)
         case .hard:      ("rail-hard-0…5",                                1.00,  0.4)
-        case .stand:     ("stand",                                        1.25,  0)
+        case .stand:     ("stand",                                        1.80,  0)
         // The photograph, the shout, and the tune.
         case .flash:     ("flash",                                        0.90,  0)
-        case .roar:      ("roar",                                         1.10,  0)
-        case .home:      ("home",                                         1.10,  0)
+        case .roar:      ("roar",                                         1.00,  0)
+        case .home:      ("home",                                         1.20,  0)
 
-        // The kit, and the four instruments.
-        case .kick:      ("kick-0…3",                                     1.15,  0.1)
-        case .snare:     ("snare-0…3",                                    0.75,  0.2)
-        case .hat:       ("hat-0…3",                                      0.42,  0.4)
-        case .tom:       ("tom-0…3",                                      0.90,  0.2)
-        case .clap:      ("clap-0…3",                                     0.50,  0.3)
-        case .bell:      ("glass-72…77 glass-79…89 glass-91",             0.65,  0)
-        case .lead:      ("lead-60…90/3",                                 0.85,  0)
-        case .bass:      ("bass-40…64/3",                                 0.75,  0)
-        case .wood:      ("wood-57…90/3",                                 1.15,  0)
+        // The building plays by itself, one thing on each floor. This is how loud those are against each other.
+        case .floorKick: ("kick-0…3",                                     0.61,  0.1)
+        case .floorSnare: ("snare-0…3",                                   0.31,  0.2)
+        case .floorHat:  ("hat-0…3",                                      0.20,  0.4)
+        case .floorBass: ("bass-40…64/3",                                 0.61,  0)
+        case .floorBell: ("glass-72…77 glass-79…89 glass-91",             0.28,  0)
+        // And this is anybody with a phone. They're louder than the building, because everybody wants to hear themselves.
+        case .kick:      ("kick-0…3",                                     0.95,  0.1)
+        case .snare:     ("snare-0…3",                                    0.70,  0.2)
+        case .hat:       ("hat-0…3",                                      0.52,  0.4)
+        case .tom:       ("tom-0…3",                                      0.82,  0.2)
+        case .clap:      ("clap-0…3",                                     0.52,  0.3)
+        case .bell:      ("glass-72…77 glass-79…89 glass-91",             0.56,  0)
+        case .lead:      ("lead-60…90/3",                                 0.74,  0)
+        case .bass:      ("bass-40…64/3",                                 0.82,  0)
+        case .wood:      ("wood-57…90/3",                                 0.82,  0)
         // A window that's gone dark, another page of music, and a bit quicker.
         case .windowOff: ("off",                                          0.70,  1.0)
         case .page:      ("paper",                                        1.00,  0.5)
@@ -105,14 +116,21 @@ enum HouseSound: CaseIterable {
 
     /// By the file's name, or by its name without the number. The crowd hasn't got anybody to stand in for it, so that's silence.
     /// They're only as loud as the real ones ought to be. When every one of those is in the app, this and everything under it can go.
-    private static let standIns: [String: [Part]] = [
+    private static let standIns: [String: [Part]] = {
+        var some = most
+        for (i, note) in [72.0, 74, 76, 79, 81, 84].enumerated() { some["desk-\(i)"] = [Part("glass", 0.75, note: note)] }
+        // Every second one of these is when he's in the air.
+        for i in [1, 3, 5, 7] { some["run-\(i)"] = [Part("step-1", 0.12, bend: 6, after: 0.09)] }
+        return some
+    }()
+    private static let most: [String: [Part]] = [
         "come-in":   [Part("knock", 0.36, bend: -7), Part("step-0", 0.43, bend: 4, after: 0.34), Part("step-1", 0.43, bend: 5, after: 0.62)],
         "goodbye":   [Part("step-2", 0.42, bend: 5), Part("step-3", 0.42, bend: 4, after: 0.28), Part("knock", 0.35, bend: -9, after: 0.62)],
         "count":     [Part("on", 2.6, bend: -5), Part("knock", 0.32, bend: -3)],
         "gate":      (0..<6).map { Part("clink", 0.32, bend: 5, after: 0.07 * Double($0)) } + [Part("knock", 0.52, bend: -5, after: 0.46), Part("knock", 0.46, bend: -8, after: 0.5), Part("knock", 0.4, bend: -3, after: 0.53)],
         "run":       [Part("step-0", 0.66, bend: 7), Part("step-1", 0.46, bend: 9, after: 0.07), Part("step-2", 0.6, bend: 6, after: 0.13), Part("step-3", 0.53, bend: 8, after: 0.21)],
-        "rail-soft": [Part("knock", 0.21, bend: -4), Part("step-1", 0.42, bend: 8)],
-        "rail-hard": [Part("knock", 0.32, bend: -1)],
+        "rail-soft": [Part("knock", 0.16, bend: -4), Part("step-1", 0.36, bend: 8, after: 0.08)],
+        "rail-hard": [Part("knock", 0.25, bend: -1), Part("knock", 0.17, bend: -3, after: 0.09)],
         "flash":     [Part("off", 3.2, bend: -7), Part("fold", 6, bend: 5, after: 0.01), Part("off", 2.2, bend: -2, after: 0.09)],
         "home":      winners,
         "podium":    winners + [Part("glass", 0.5, after: 1.4, note: 91)],
@@ -123,9 +141,9 @@ enum HouseSound: CaseIterable {
         "tom":       [Part("knock", 0.64, bend: -8)],
         "clap":      [Part("fold", 5, bend: 4), Part("fold", 4.3, bend: 6, after: 0.012), Part("knock", 0.5, bend: 7)],
         "lead":      [Part("glass", 1)],
-        "bass":      [Part("glass", 1)],
-        "wood":      [Part("glass", 0.9), Part("knock", 0.15, bend: 6)],
-        "damp":      [Part("on", 1.6, bend: -7), Part("knock", 0.4, bend: -1, after: 0.02)],
+        "bass":      [Part("glass", 0.9)],
+        "wood":      [Part("glass", 0.62), Part("knock", 0.12, bend: 6)],
+        "damp":      [Part("on", 1.6), Part("knock", 0.4, bend: 1, after: 0.02)],
         "huh":       [Part("hoot", 1, bend: 9)],
         "hoo":       [Part("hoot", 1, bend: 12)],
         "ha":        [Part("hoot", 0.8, bend: 12), Part("hoot", 0.7, bend: 11, after: 0.17), Part("hoot", 0.6, bend: 10, after: 0.34)],
@@ -133,7 +151,7 @@ enum HouseSound: CaseIterable {
         "tick":      [Part("off", 2.5, bend: 3)],
         "right":     [Part("on", 1), Part("glass", 0.36, after: 0.07, note: 84), Part("glass", 0.36, after: 0.17, note: 88)],
         "wrong":     [Part("knock", 0.3, bend: -2), Part("knock", 0.27, bend: -6, after: 0.17)]
-    ].merging([72, 74, 76, 79, 81, 84].enumerated().map { ("desk-\($0)", [Part("glass", 1, note: $1)]) }) { $1 }
+    ]
     private static let winners = [(72, 0.5, 0), (76, 0.54, 0.13), (79, 0.57, 0.26), (84, 0.72, 0.39), (81, 0.57, 0.78), (84, 0.72, 0.95), (88, 0.72, 1.12), (76, 0.43, 1.12), (79, 0.43, 1.12)]
         .map { Part("glass", $1, after: $2, note: $0) }
 
@@ -177,9 +195,10 @@ enum HouseSound: CaseIterable {
     }
 
     /// Whatever's wanted, in the order it'll be wanted in. The loops have to be joined up, and the museum's only opened a tune at a time.
-    static let loops = [Self.stand].flatMap { list[$0]!.files }
+    static let loops = [Self.stand, .air].flatMap { list[$0]!.files }
     static let plain: [String] = {
         var seen = Set(loops)
-        return allCases.filter { $0 != .nextDoor }.flatMap { list[$0]!.files }.filter { seen.insert($0).inserted }
+        // There might be a second one of each of the bells.
+        return allCases.filter { $0 != .nextDoor }.flatMap { list[$0]!.files + ($0 == .desk ? list[$0]!.files.map { $0 + "b" } : []) }.filter { seen.insert($0).inserted }
     }()
 }

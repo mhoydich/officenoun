@@ -34,20 +34,22 @@ enum HouseOwl {
 
     private static func spoken(_ all: [Syllable], _ said: [Int], _ dice: ArcadeRandom) -> [Hoo] {
         var dice = dice, hoos: [Hoo] = [], at = 0.0, owed = 0.0, since = 0.0, last = -1
-        // There's only so long anybody's going to wait for him.
-        let hurry = 1.1 - 0.02 * Double(said.count)
+        // There's only so long anybody's going to wait for him, and he doesn't get more than a second of it for breathing.
+        let hurry = 1.1 - 0.02 * Double(said.count), breath = hurry / max(1, all.dropLast().map(\.rest).reduce(0, +))
         for i in all.indices {
             if said.contains(i) {
                 let one = all[i], end = i == said.last, matters = one.part == .matters
                 if owed > 0 { (at, since) = (at + owed, 0) }
-                var which = end ? 2 : matters ? [4, 1, 5][one.name % 3] : [0, 3, 6][one.name % 3]
-                if which == last { which = matters ? [1, 4, 4][one.name % 3] : [3, 6, 0][one.name % 3] }
+                // Never the same one twice running, or it isn't talking.
+                let some = end ? [2] : matters ? [4, 1, 5] : [0, 3, 6], usual = some[one.name % some.count]
+                let which = usual == last ? some.filter { $0 != last }[dice.unit() < 0.5 ? 0 : 1] : usual
                 let high = (1.1 - 0.2 * Double(hoos.count) / Double(said.count - 1) + 0.05 * exp(-since / 1.5)) * (matters ? 1.07 : 0.95) * (end ? 1.18 : 1) * dice.range(0.975, 1.025)
                 hoos.append(Hoo(which: which, at: at, bend: 12 * log2(high), loud: end ? 0.85 : matters ? dice.range(0.88, 1) : dice.range(0.35, 0.55)))
-                at += takes[which] / high * hurry * (matters ? dice.range(1.1, 1.32) + 0.2 : dice.range(0.95, 1.1))
+                // Any slower than this and he's an instrument, and any quicker and he's a pigeon.
+                at += (takes[which] / high * (matters ? dice.range(1.1, 1.32) : dice.range(0.92, 1.08)) + (one.part == .little ? 0.012 : 0.07)) * hurry
                 (last, owed, since) = (which, 0, since + 1)
             }
-            owed = max(owed, all[i].rest * hurry)
+            owed = max(owed, all[i].rest * breath)
         }
         return hoos
     }
@@ -58,7 +60,7 @@ enum HouseOwl {
         for word in question.split(separator: " ") {
             let bare = word.lowercased().filter { $0.isLetter || $0.isNumber }
             // A dash on its own is somewhere to breathe. So's a comma, and a full stop's more of one.
-            let stop = word.last { !"”’\"'".contains($0) }, rest = bare.isEmpty || stop.map(",;:".contains) == true ? 0.2 : stop.map(".?!".contains) == true ? 0.32 : 0
+            let stop = word.last { !"”’\"'".contains($0) }, rest = bare.isEmpty || stop.map(",;:".contains) == true ? 0.22 : stop.map(".?!".contains) == true ? 0.4 : 0
             if !bare.isEmpty {
                 let name = bare.unicodeScalars.enumerated().reduce(0) { $0 + Int($1.element.value) * ($1.offset + 3) }
                 all.append(Syllable(part: little.contains(bare) ? .little : .matters, name: name))

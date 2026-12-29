@@ -10,12 +10,14 @@ enum HousePlaces {
     /// The door on the front page: everybody comes in and goes out by it. It's where the museum's heard from as well. (`BigRoomFloor.door`, square 104, six to a square.)
     static let door = side(624)
 
-    /// The owl. He's on the door at first (`BigRoomOwl`), and behind his desk for the bells (`BigBells`).
-    static func owl(_ game: ArcadeGameID?) -> Float {
+    /// The owl. He's on the door at first (`BigRoomKeeper`), and behind his desk for the bells (`BigBells`).
+    /// For the questions he's big, and off to one side, and once they've started he's at the left end of the row (`BigQuiz`).
+    static func owl(_ game: ArcadeGameID?, in world: ArcadeWorldSnapshot) -> Float {
         switch game {
         case nil: side(744)
         case .bells: side(864)
-        case .derby, .jam, .quiz: 0
+        case .quiz: side(world.quiz.phase == .lobby ? 275 : questions(answering(world).count).owl)
+        case .derby, .jam: 0
         }
     }
 
@@ -37,25 +39,58 @@ enum HousePlaces {
         guard let who, let game else { return 0 }
         switch game {
         case .derby:
-            // At the door of whichever horse they've picked. The doors are 288 wide, and two people at one of them are at most 124 apart. (`BigRaceStable`)
-            guard let door = world.derby.runners.firstIndex(where: { $0.supporterIDs.contains(who) }) else { return 0 }
-            let there = world.derby.runners[door].supporterIDs.filter { one in players.contains { $0.id == one } }
-            return side(96 + 288 * (Double(door) + 0.5) + row(there.firstIndex(of: who) ?? 0, of: there.count, 124, within: 330))
-        case .jam, .quiz:
-            // Along the roof, in the order they came in. (`BigLightsRoof`.) The questions are the same until somebody's drawn them.
-            let phones = Shares.phones(players).map(\.id)
-            return side(964 + (phones.firstIndex(of: who).map { row($0, of: phones.count, 250, within: 1180) } ?? 0))
+            return stable(who, in: world)
+        case .jam:
+            // Along the roof, in the order they came in. If there's a lot of them they start further left, to keep out of the way of the number. (`BigLightsRoof`)
+            let phones = Shares.phones(players), wide = min(250 * Double(phones.count - 1), 1150)
+            return phones.firstIndex { $0.id == who }.map { side(min(964, 1500 - wide / 2) + row($0, of: phones.count, 250, within: 1150)) } ?? 0
         case .bells:
             let own = Shares.bells(for: who, among: players)
             return own.isEmpty ? 0 : own.reduce(0) { $0 + bell($1, among: players) } / Float(own.count)
+        case .quiz:
+            let all = answering(world), asked = questions(all.count)
+            guard let place = all.firstIndex(of: who) else { return 0 }
+            guard world.quiz.phase == .lobby else { return side(asked.first + asked.apart * Double(place)) }
+            // Until he's asked them something they're standing to one side of him. (`BigQuizPlaces`)
+            let square = all.count < 6 ? 8.0 : all.count < 8 ? 7 : 6
+            return side(1182 + row(place, of: all.count, square * 31, within: 1284 - square * 23))
         }
+    }
+
+    /// At the door of whichever horse they've picked, and that's where they stay when he's running. The doors are 288 wide, and people are at most 124 apart.
+    /// If there's a lot of them they spread out until they get to somebody else's. (`RaceStable.stand`)
+    private static func stable(_ who: UUID, in world: ArcadeWorldSnapshot) -> Float {
+        let here = Set(world.room.players.map(\.id)), doors = world.derby.runners.prefix(6).map { $0.supporterIDs.filter(here.contains) }
+        guard let door = doors.firstIndex(where: { $0.contains(who) }), let place = doors[door].firstIndex(of: who) else { return 0 }
+        func middle(_ i: Int) -> Double { 96 + 288 * (Double(i) + 0.5) }
+        let taken = doors.indices.filter { !doors[$0].isEmpty }, many = doors[door].count
+        let low = taken.last { $0 < door }.map { (middle($0) + middle(door)) / 2 } ?? 96, high = taken.first { $0 > door }.map { (middle($0) + middle(door)) / 2 } ?? 1824
+        let room = high - low - 120, half = min(124 * Double(many - 1), room) / 2 + 60
+        return side(min(high - half, max(low + half, middle(door))) + row(place, of: many, 124, within: room))
+    }
+
+    /// Everybody with a horse, from left to right.
+    static func rail(_ world: ArcadeWorldSnapshot) -> [UUID] { world.derby.runners.flatMap(\.supporterIDs) }
+
+    /// Whoever's answering, and whoever's winning is next to the owl. The remote's only one of them if it's said something, or there's nobody else. (`BigQuizNight`)
+    private static func answering(_ world: ArcadeWorldSnapshot) -> [UUID] {
+        let quiz = world.quiz, alone = Shares.phones(world.room.players).isEmpty
+        let some = world.room.players.filter { !$0.isBot && (!$0.isHost || alone || quiz.answers[$0.id] != nil || quiz.streaks[$0.id] != nil) }.map(\.id)
+        return some.enumerated().sorted { a, b in
+            let (one, other) = (quiz.scores[a.element] ?? 0, quiz.scores[b.element] ?? 0)
+            return one == other ? a.offset < b.offset : one > other
+        }.map(\.element)
+    }
+
+    /// The owl, then the first of them, and how far it is from each to the next. (`BigQuizPlaces`, but there two people who are level stand a bit closer, and nobody'll hear that.)
+    private static func questions(_ many: Int) -> (owl: Double, first: Double, apart: Double) {
+        let square = many < 8 ? 8.0 : 7, half = square * 11.5, first = 104 + half + square * (many < 7 ? 5 : 3), gaps = Double(max(0, many - 1))
+        let apart = min(square * 31, (1648 - first - half) / max(1, gaps)), owl = 1040 - (80 + first + gaps * apart + half) / 2
+        return (owl, owl + first, apart)
     }
 
     /// How far from the middle somebody in a row is.
     private static func row(_ place: Int, of count: Int, _ gap: Double, within: Double) -> Double {
         (Double(place) - Double(count - 1) / 2) * min(gap, within / Double(max(1, count - 1)))
     }
-
-    /// Everybody with a horse, from left to right.
-    static func rail(_ world: ArcadeWorldSnapshot) -> [UUID] { world.derby.runners.flatMap(\.supporterIDs) }
 }
