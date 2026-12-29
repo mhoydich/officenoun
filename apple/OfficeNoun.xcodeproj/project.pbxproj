@@ -179,6 +179,7 @@
 		8A58DB32B0B2F84CC6416131 /* Palms.swift in Sources */ = {isa = PBXBuildFile; fileRef = E9502DAF1ACC735158079F36 /* Palms.swift */; };
 		8A79E7DF8BA41FF092AE8BC2 /* PlayerScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 80C6FE17578B6FA501AF5996 /* PlayerScreen.swift */; };
 		8B784E16C2AAF856AB67742A /* LookUpGlass.swift in Sources */ = {isa = PBXBuildFile; fileRef = 46B73E817CD601B13B537781 /* LookUpGlass.swift */; };
+		8BB9341755184401048EB1E7 /* Awake.swift in Sources */ = {isa = PBXBuildFile; fileRef = A28D54FF70D5C50793F1E63B /* Awake.swift */; };
 		8CF91781B7A552C7CC05A472 /* ReminderManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 910278F56A8C09E8559AA6B3 /* ReminderManager.swift */; };
 		8DF22CB781EB20F48B09A301 /* Wireless.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D035E6617419631617199CF /* Wireless.swift */; };
 		8E4A93A1323201B2034D116D /* PuckOwl.swift in Sources */ = {isa = PBXBuildFile; fileRef = FDF0BA2BB38C95F783143CE8 /* PuckOwl.swift */; };
@@ -286,6 +287,7 @@
 		F9D29E36E854F9B0EA273F2F /* Look.swift in Sources */ = {isa = PBXBuildFile; fileRef = D467E87B81AD51F75F50FE69 /* Look.swift */; };
 		FA7E58C482CE9F24387EDD6A /* PuckFingers.swift in Sources */ = {isa = PBXBuildFile; fileRef = 16511EE96FC1117470D5DC0D /* PuckFingers.swift */; };
 		FBDC13D6F450944F914F9A79 /* Channel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 82DCB869B6719764E20220CE /* Channel.swift */; };
+		FC3E6E261401A95E055BB434 /* Awake.swift in Sources */ = {isa = PBXBuildFile; fileRef = A28D54FF70D5C50793F1E63B /* Awake.swift */; };
 		FE8EAEB9095D2A9CFEDCF34F /* Card.swift in Sources */ = {isa = PBXBuildFile; fileRef = 238292C6BF8B4BE964A18DB0 /* Card.swift */; };
 		FF2BD04FA149F96235BD9805 /* Flip.swift in Sources */ = {isa = PBXBuildFile; fileRef = C8555D281D76E0FAA60E4728 /* Flip.swift */; };
 		FF607A48DB250E69BC8A77AA /* Drum.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5EF873937010974E2DDEE1CF /* Drum.swift */; };
@@ -460,6 +462,7 @@
 		9F3410C7A511EAD468A169F0 /* Jost-Medium.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Jost-Medium.ttf"; sourceTree = "<group>"; };
 		A05F0EABAC5E6B18FBB68D52 /* Station */ = {isa = PBXFileReference; lastKnownFileType = folder; name = Station; path = Resources/Station; sourceTree = SOURCE_ROOT; };
 		A11C87BDFAD98CF1A4AD4974 /* Television.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Television.xcassets; sourceTree = "<group>"; };
+		A28D54FF70D5C50793F1E63B /* Awake.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Awake.swift; sourceTree = "<group>"; };
 		A4CC2309DA776B1885FA4348 /* AirField.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AirField.swift; sourceTree = "<group>"; };
 		A50A8F7251F40A664DDD8416 /* SettingsScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsScreen.swift; sourceTree = "<group>"; };
 		ACF1CC16516E4AAC06E2E14A /* NewHere.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NewHere.swift; sourceTree = "<group>"; };
@@ -612,6 +615,7 @@
 			isa = PBXGroup;
 			children = (
 				5BAE8456AF2D533B3E5E22F3 /* ArcadeHubScreen.swift */,
+				A28D54FF70D5C50793F1E63B /* Awake.swift */,
 				4E39CA10C26D8C9D3A2998DF /* Big.swift */,
 				D1CDBA00D6F1C4065FE08DF5 /* BigBells.swift */,
 				E001C55CE0C67C9E7A03D02F /* BigLights.swift */,
@@ -1120,6 +1124,7 @@
 				BB9200A4AADD610E8FAD9129 /* ArcadeGames.swift in Sources */,
 				74EEFB75EE9C049415543BB6 /* ArcadeHubScreen.swift in Sources */,
 				2B09CDB094FE0F0DF26E5A4C /* ArcadeTypes.swift in Sources */,
+				8BB9341755184401048EB1E7 /* Awake.swift in Sources */,
 				13A19FC56EC015F8CBB6BA84 /* Badge.swift in Sources */,
 				4853DCAFA84C65596BFCDE6C /* Big.swift in Sources */,
 				166762CF7AB24F17B6E06DDC /* BigBells.swift in Sources */,
@@ -1326,6 +1331,7 @@
 				27EEEAABDF724BE5B0689672 /* ArcadeGames.swift in Sources */,
 				1772E91A31B90D4416474DC2 /* ArcadeHubScreen.swift in Sources */,
 				C7E9A80EA9A9CB516E52AAF0 /* ArcadeTypes.swift in Sources */,
+				FC3E6E261401A95E055BB434 /* Awake.swift in Sources */,
 				46AEAF12CFAAAF10970EAEEF /* Badge.swift in Sources */,
 				BB74514EED80C9DC620C0B21 /* Big.swift in Sources */,
 				30BB3B5383A79D177BB4DACC /* BigBells.swift in Sources */,
