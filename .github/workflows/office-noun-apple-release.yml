@@ -23,6 +23,10 @@ on:
         description: Our own coin in the iPhone's gift shop. Apple keeps that build to our own testers.
         type: boolean
         default: false
+      untested:
+        description: Send it even if this exact version hasn't passed its tests on GitHub
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -60,6 +64,9 @@ jobs:
     timeout-minutes: 90
     # The secrets live in this environment, which only the release branch can use.
     environment: testflight
+    permissions:
+      contents: read
+      checks: read
     strategy:
       fail-fast: false
       matrix:
@@ -78,6 +85,18 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: /apple/
           fetch-depth: 1
+      - name: Make sure this exact version has passed its tests
+        if: ${{ !inputs.untested }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CHECK: ${{ matrix.platform == 'ios' && 'iPhone tests' || matrix.platform == 'tvos' && 'Apple TV' || 'Mac and the offline checks' }}
+        run: |
+          passed=$(gh api --method GET "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/check-runs" \
+              -f check_name="$CHECK" -f filter=all --jq '[.check_runs[] | select(.conclusion == "success")] | length')
+          if [[ "$passed" -eq 0 ]]; then
+              echo "::error::\"$CHECK\" hasn't passed on this version. Wait for it or run it again. To send it anyway, add -f untested=true."
+              exit 1
+          fi
       - name: Ask Apple if the account is ready
         env:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}

@@ -37,6 +37,8 @@ The run goes green when testers can install the build. Leave out `mode` for a pr
 
 Add `-f coin=true` for a build with our own coin in the gift shop. Apple is told it's for internal testing only and won't let it go to outside testers or the store, and the notes testers read say so at the top. Leave it out for anything that might go further: that build has the owl on the coin, and the script stops if it finds our coin's address in it.
 
+It won't send a version whose tests haven't passed on GitHub. If GitHub is short of Macs and you've tested it another way, add `-f untested=true`.
+
 Keep the first builds internal. Nobody at Apple reviews those. A build for outside testers is reviewed, and every rule below applies to it.
 
 ### When it doesn't work
