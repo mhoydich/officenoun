@@ -82,9 +82,11 @@ final class PartyRoom: ObservableObject {
             let listener = try NWListener(using: parameters)
             self.listener = listener
             listener.service = advertisement
+            listener.serviceRegistrationUpdateHandler = { @Sendable change in Task { @MainActor in Self.saw("sign \(change)") } }
             listener.stateUpdateHandler = { @Sendable [weak self, weak listener] state in
                 Task { @MainActor [weak self, weak listener] in
                     guard let self, let listener, self.listener === listener else { return }
+                    Self.saw("door \(state) port \(listener.port.map { "\($0)" } ?? "none")")
                     switch state {
                     case .ready:
                         self.state = .hosting
@@ -135,6 +137,7 @@ final class PartyRoom: ObservableObject {
         browser.stateUpdateHandler = { @Sendable [weak self, weak browser] state in
             Task { @MainActor [weak self, weak browser] in
                 guard let self, let browser, self.browser === browser else { return }
+                Self.saw("looking \(state)")
                 switch state {
                 case .waiting(let error):
                     self.statusNote = "Waiting for local network access. \(error.localizedDescription)"
@@ -147,6 +150,7 @@ final class PartyRoom: ObservableObject {
         browser.browseResultsChangedHandler = { @Sendable [weak self, weak browser] results, _ in
             Task { @MainActor [weak self, weak browser] in
                 guard let self, let browser, self.browser === browser else { return }
+                Self.saw("sees \(results.map { "\($0.endpoint) \($0.metadata)" }.joined(separator: ", "))")
                 self.found(results)
             }
         }

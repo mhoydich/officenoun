@@ -624,9 +624,20 @@ final class PhoneTests: XCTestCase {
         func world() -> ArcadeWorldSnapshot { engine.snapshot(room: RoomInfo(code: television.roomCode, pin: "", hostName: television.hostName, activeGame: .derby, players: television.players)) }
         television.currentSnapshotProvider = { world() }
         television.startHosting(activeGame: .derby, initialSnapshot: world())
+        PartyRoom.from = .now
         guard await within(10, { television.state == .hosting }) else { return XCTFail("no room") }
-        var told: [String] = []
-        for i in 0..<12 {
+        // As long as it takes to hang the sign up.
+        try? await Task.sleep(for: .seconds(4))
+        var told: [String] = ["the door: " + PartyRoom.seen.joined(separator: " / ")]
+        // Somebody with the right number first, as it is in the real test.
+        (PartyRoom.seen, PartyRoom.from) = ([], .now)
+        let zoe = Wireless(Badge(day: 71))
+        zoe.join(Invitation(code: television.roomCode, number: television.pairingPIN))
+        _ = await within(25) { if case .off = zoe.line { true } else { zoe.line == .on } }
+        told.append("the right number \(zoe.line) after \(String(format: "%.1f", Date.now.timeIntervalSince(PartyRoom.from))) s: " + PartyRoom.seen.suffix(14).joined(separator: " / "))
+        zoe.leave()
+        try? await Task.sleep(for: .milliseconds(500))
+        for i in 0..<8 {
             PartyRoom.patient = i % 2 == 1
             (PartyRoom.seen, PartyRoom.from) = ([], .now)
             let stranger = Wireless(Badge(day: 38 + i))
