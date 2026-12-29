@@ -28,7 +28,9 @@ final class SideDoor: ObservableObject {
     private var road: NWPathMonitor?
     private var minding: Task<Void, Never>?
     private var looked = ContinuousClock.now
-    private var drawn: [DoorTalk.Thing: DoorTalk.Answer] = [:]
+    /// Everybody who's been in tonight, by their day. They can still be on a horse after they've gone home.
+    private var here: Set<Int> = []
+    private var arriving: AnyCancellable?
 
     deinit {
         minding?.cancel()
@@ -41,6 +43,13 @@ final class SideDoor: ObservableObject {
     func open() {
         guard minding == nil else { return }
         BigHouse.unpack(library)
+        doorman = Doorman(library, inside: self)
+        arriving = room.$players.sink { [weak self] all in
+            guard let self else { return }
+            // Nobody's been this many people, unless they're only trying to fill it up.
+            if here.count > 500 { here = [] }
+            here.formUnion(all.map(\.nounDay))
+        }
         let road = NWPathMonitor()
         road.pathUpdateHandler = { [weak self] _ in Task { @MainActor [weak self] in self?.look() } }
         road.start(queue: .main)
@@ -59,8 +68,8 @@ final class SideDoor: ObservableObject {
         minding?.cancel()
         road?.cancel()
         listener?.cancel()
-        if let doorman { Task { await doorman.shut() } }
-        (minding, road, listener, doorman, host, place) = (nil, nil, nil, nil, nil, nil)
+        if let doorman { Task { await doorman.goHome() } }
+        (minding, road, arriving, listener, doorman, host, place, here) = (nil, nil, nil, nil, nil, nil, nil, [])
     }
 
     /// Is the door still where the square says it is? If it isn't, it's hung again somewhere else.
@@ -69,26 +78,24 @@ final class SideDoor: ObservableObject {
         let now = ContinuousClock.now, slept = now - looked > .seconds(8)
         looked = now
         let liked = road?.currentPath.availableInterfaces.filter { $0.type == .wifi || $0.type == .wiredEthernet }.map(\.name) ?? []
-        let here = Self.only ?? DoorTalk.home(among: Self.addresses(), liking: liked)
+        let home = Self.only ?? DoorTalk.home(among: Self.addresses(), liking: liked)
         let hung = switch listener?.state { case .setup, .waiting, .ready: true; default: false }
-        if here != host || slept || here != nil && !hung { hang(at: here, port) }
+        if home != host || slept || home != nil && !hung { hang(at: home, port) }
     }
 
-    private func hang(at here: String?, _ port: NWEndpoint.Port) {
+    private func hang(at home: String?, _ port: NWEndpoint.Port) {
         listener?.cancel()
-        (listener, host) = (nil, here)
-        if place != nil, here == nil || place?.hasPrefix(here! + ":") == false { place = nil }
-        guard let here else { return }
+        (listener, host) = (nil, home)
+        if place != nil, home == nil || place?.hasPrefix(home! + ":") == false { place = nil }
+        guard let home, let doorman else { return }
         let tcp = NWProtocolTCP.Options()
         (tcp.noDelay, tcp.enableKeepalive, tcp.keepaliveIdle, tcp.keepaliveInterval, tcp.keepaliveCount) = (true, true, 15, 5, 3)
         let parameters = NWParameters(tls: nil, tcp: tcp)
         parameters.acceptLocalOnly = true
         parameters.allowLocalEndpointReuse = true
-        parameters.requiredLocalEndpoint = .hostPort(host: NWEndpoint.Host(here), port: port)
+        parameters.requiredLocalEndpoint = .hostPort(host: NWEndpoint.Host(home), port: port)
         guard let listener = try? NWListener(using: parameters) else { return }
         self.listener = listener
-        let doorman = doorman ?? Doorman(box: library.directory.deletingLastPathComponent(), inside: self)
-        self.doorman = doorman
         listener.stateUpdateHandler = { [weak self, weak listener] state in
             Task { @MainActor [weak self, weak listener] in
                 guard let self, let listener, self.listener === listener else { return }
@@ -96,17 +103,17 @@ final class SideDoor: ObservableObject {
                 case .ready:
                     guard let port = listener.port else { return }
                     self.port = port
-                    let place = "\(here):\(port)"
+                    let place = "\(home):\(port)"
                     if self.place != place { self.place = place }
                 case .failed:
                     // Something else has got our number, so any other will do.
-                    if port != .any { self.hang(at: here, .any) } else { self.place = nil }
+                    if port != .any { self.hang(at: home, .any) } else { self.place = nil }
                 default: break
                 }
             }
         }
         listener.newConnectionHandler = { [weak listener] caller in
-            let place = "\(here):\(listener?.port?.rawValue ?? 0)"
+            let place = "\(home):\(listener?.port?.rawValue ?? 0)"
             Task { await doorman.meet(caller, at: place) }
         }
         listener.start(queue: doorman.step)
@@ -126,64 +133,28 @@ final class SideDoor: ObservableObject {
         }
     }
 
-    // MARK: What there is to give out
+    // MARK: What only the room knows
 
-    /// Everybody there's been so far, up to today.
     private var last: Int { max(Roster.departments.count, OfficeCalendar.day(at: .now)) }
 
-    /// Whatever's at that path, if there's anything there.
-    fileprivate func thing(at path: String) -> DoorTalk.Thing? {
-        DoorTalk.thing(at: path) { day in day <= last || room.players.contains { $0.nounDay == day } }
-    }
-
+    fileprivate func thing(at path: String) -> DoorTalk.Thing? { DoorTalk.thing(at: path, last: last, here: here) }
     fileprivate func welcome(_ caller: NWConnection) { room.welcome(caller) }
 
-    fileprivate func make(_ thing: DoorTalk.Thing) -> DoorTalk.Answer? {
-        if let known = drawn[thing] { return known }
-        let picture: CGImage?
-        switch thing {
-        case .people: return people()
-        case .plaster: picture = Look.plaster
-        case .owl(let blinking): picture = Self.small([Cast.owl?.standing, blinking ? Cast.owl?.lids : nil], 32, 32)
-        case .face(let day): picture = Squares(person(day)).image(side: 32)
-        case .up(let day): picture = Self.small([Horse.noun(day, eyes: .up)], 32, 32)
-        case .horse(let horse, let frame, let rider):
-            picture = Self.small([Horse.picture(horse, rider: rider == 0 ? nil : rider, frame.map { .running($0) } ?? .standing)], Horse.wide, Horse.tall)
-        case .file, .lettering, .room: return nil
-        }
-        guard let png = picture.flatMap(Self.png) else { return nil }
-        if drawn.count >= 400 { drawn = [:] }
-        drawn[thing] = DoorTalk.Answer(kind: "image/png", body: png)
-        return drawn[thing]
-    }
-
-    private func person(_ day: Int) -> [UInt32?] {
-        library.roster.noun(on: day).pixels.map { $0 == 0 ? nil : library.roster.palette[Int($0)] }
-    }
-
-    /// Two dozen people you might be. None of them's here already, and neither is anybody from their department, if that can be helped.
-    private func people() -> DoorTalk.Answer? {
+    fileprivate func people() -> Data? {
         struct Somebody: Encodable { let day: Int, name: String }
-        let here = Set(room.players.map(\.nounDay)), names = Set(room.players.map(\.name))
-        let free = (1...last).filter { !here.contains($0) }.map { Badge(day: $0) }
-        let new = free.filter { !names.contains($0.department) }
-        let some = (new.count >= 24 ? new : free).shuffled().prefix(24)
-        return (try? JSONEncoder().encode(some.map { Somebody(day: $0.day, name: $0.name) })).map { DoorTalk.Answer(kind: "application/json", body: $0, keeps: false) }
+        var dice = SystemRandomNumberGenerator()
+        let some = DoorTalk.people(upTo: last, days: Set(room.players.map(\.nounDay)), names: Set(room.players.map(\.name)), using: &dice)
+        return try? JSONEncoder().encode(some.map { Somebody(day: $0.day, name: $0.name) })
     }
 
-    /// The app draws a square twelve dots wide. The page makes them bigger by itself, so one's enough.
-    private static func small(_ pictures: [CGImage?], _ wide: Int, _ tall: Int) -> CGImage? {
-        guard let page = CGContext(data: nil, width: wide, height: tall, bitsPerComponent: 8, bytesPerRow: 0, space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return nil }
-        page.interpolationQuality = .none
-        for picture in pictures { if let picture { page.draw(picture, in: CGRect(x: 0, y: 0, width: wide, height: tall)) } }
-        return page.makeImage()
-    }
-
-    private static func png(_ picture: CGImage) -> Data? {
-        let data = NSMutableData()
-        guard let out = CGImageDestinationCreateWithData(data, "public.png" as CFString, 1, nil) else { return nil }
-        CGImageDestinationAddImage(out, picture, nil)
-        return CGImageDestinationFinalize(out) ? data as Data : nil
+    /// The ones the television draws for itself as well.
+    fileprivate func picture(of thing: DoorTalk.Thing) -> CGImage? {
+        switch thing {
+        case .plaster: Look.plaster
+        case .owl(let blinking): Doorman.small([Cast.owl?.standing, blinking ? Cast.owl?.lids : nil], 32, 32)
+        case .horse(let horse, let frame, let rider): Horse.picture(horse, rider: rider == 0 ? nil : rider, frame.map { .running($0) } ?? .standing)
+        default: nil
+        }
     }
     #endif
 }
@@ -192,25 +163,32 @@ final class SideDoor: ObservableObject {
 /// He's on the step, seeing to whoever's there. He isn't in the room, so nobody out here can get in the way of a race.
 private actor Doorman {
     nonisolated let step = DispatchQueue(label: "xyz.officenoun.door")
-    /// Everything the app came with.
-    private let box: URL
+    private let library: StationLibrary
     private weak var inside: SideDoor?
-    private var callers: [ObjectIdentifier: NWConnection] = [:]
+    private var working = true
+    /// In the order they came.
+    private var callers: [NWConnection] = []
     /// The ones who've stayed to talk. They're the room's now, but there's only so many of them.
     private var guests: [NWConnection] = []
     private static let mostCallers = 64, mostGuests = 16
 
-    init(box: URL, inside: SideDoor) { (self.box, self.inside) = (box, inside) }
+    init(_ library: StationLibrary, inside: SideDoor) { (self.library, self.inside) = (library, inside) }
 
-    func shut() {
-        for caller in callers.values { caller.forceCancel() }
+    func goHome() {
+        working = false
+        for caller in callers { caller.forceCancel() }
     }
 
     func meet(_ caller: NWConnection, at place: String) async {
+        guard working else { return caller.forceCancel() }
         guests.removeAll { switch $0.state { case .cancelled, .failed: true; default: false } }
-        guard callers.count + guests.count < Self.mostCallers else { return caller.forceCancel() }
-        callers[ObjectIdentifier(caller)] = caller
-        defer { callers[ObjectIdentifier(caller)] = nil }
+        callers.append(caller)
+        defer { callers.removeAll { $0 === caller } }
+        // In a crowd, whoever's brought the most people sends one home, and it's the one who's been standing there longest.
+        if callers.count + guests.count > Self.mostCallers, let one = Dictionary(grouping: callers, by: \.caller).values.max(by: { $0.count < $1.count })?.first {
+            callers.removeAll { $0 === one }
+            one.forceCancel()
+        }
         caller.start(queue: step)
         var patience = Self.wait(5, for: caller), asking = DoorTalk.Asking()
         defer { patience.cancel() }
@@ -218,7 +196,7 @@ private actor Doorman {
             switch asking.hear(said) {
             case .more: continue
             case .nonsense: return caller.forceCancel()
-            case .all(let request, _):
+            case .all(let request):
                 patience.cancel()
                 patience = Self.wait(15, for: caller)
                 return await answer(request, to: caller, at: place)
@@ -236,25 +214,87 @@ private actor Doorman {
     }
 
     private func answer(_ request: DoorTalk.Request, to caller: NWConnection, at place: String) async {
-        // Only for somebody who came here on purpose. A page from anywhere else has a different name for us, or for itself.
+        // Only for somebody who came here on purpose. A page from anywhere else has another name for us, or for itself.
         guard request.method == "GET", request.host == place, let thing = await inside?.thing(at: request.path) else { return await caller.finish(DoorTalk.say(nil, at: place)) }
+        guard thing == .room else { return await caller.finish(DoorTalk.say(find(thing), at: place)) }
+        guard let key = request.key, request.origin == "http://" + place, guests.count < Self.mostGuests else { return await caller.finish(DoorTalk.say(nil, at: place)) }
+        guests.append(caller)
+        guard await caller.say(DoorTalk.welcome(key)) else { return caller.forceCancel() }
+        await inside?.welcome(caller)
+    }
+
+    // MARK: What there is to give out
+
+    private var drawn: [DoorTalk.Thing: DoorTalk.Answer] = [:]
+    private var pencil: Task<Void, Never>?
+
+    private func find(_ thing: DoorTalk.Thing) async -> DoorTalk.Answer? {
         switch thing {
-        case .file(let name): await caller.finish(DoorTalk.say(file("Door/" + name), at: place))
-        case .lettering(let name): await caller.finish(DoorTalk.say(file("Phone/" + name), at: place))
-        case .room:
-            guard let key = request.key, request.origin == "http://" + place, guests.count < Self.mostGuests else { return await caller.finish(DoorTalk.say(nil, at: place)) }
-            guests.append(caller)
-            guard await caller.say(DoorTalk.welcome(key)) else { return caller.forceCancel() }
-            await inside?.welcome(caller)
-        default: await caller.finish(DoorTalk.say(inside?.make(thing), at: place))
+        case .room: nil
+        case .file(let name): file("Door/" + name)
+        case .lettering(let name): file("Phone/" + name)
+        case .people: await inside?.people().map { DoorTalk.Answer(kind: "application/json", body: $0, keeps: false) }
+        case .face(let day): drawn[thing] ?? keep(somebody(day), as: thing)
+        case .up(let day): drawn[thing] ?? keep(somebody(day, up: true), as: thing)
+        case .plaster, .owl, .horse: if let known = drawn[thing] { known } else { await borrow(thing) }
         }
     }
 
     private func file(_ name: String) -> DoorTalk.Answer? {
-        let file = box.appendingPathComponent(name)
+        let file = library.directory.deletingLastPathComponent().appendingPathComponent(name)
         let kind = ["html": "text/html; charset=utf-8", "css": "text/css; charset=utf-8", "js": "text/javascript; charset=utf-8", "png": "image/png", "ttf": "font/ttf"][file.pathExtension]
         guard let kind, let body = try? Data(contentsOf: file) else { return nil }
         return DoorTalk.Answer(kind: kind, body: body, keeps: !kind.hasPrefix("text/"))
+    }
+
+    /// The television's busy with the same pencils. So it's one at a time, and then a rest that's longer than the drawing took.
+    private func borrow(_ thing: DoorTalk.Thing) async -> DoorTalk.Answer? {
+        let before = pencil
+        let mine = Task { () -> (DoorTalk.Answer?, Duration) in
+            await before?.value
+            if let known = drawn[thing] { return (known, .zero) }
+            let began = ContinuousClock.now
+            let picture = await inside?.picture(of: thing)
+            return (keep(picture, as: thing), ContinuousClock.now - began)
+        }
+        pencil = Task { try? await Task.sleep(for: min(mine.value.1 * 4, .milliseconds(200))) }
+        return await mine.value.0
+    }
+
+    /// Somebody from one of the days. If they're looking up, the black halves of their eyes are at the top, the way `Horse` does it.
+    private func somebody(_ day: Int, up: Bool = false) -> CGImage? {
+        var cells = library.roster.noun(on: day).pixels.map { $0 == 0 ? nil : library.roster.palette[Int($0)] }
+        for left in up ? [11, 18] : [] {
+            let white = cells[12 * 32 + left], black = cells[12 * 32 + left + 3]
+            for i in 0..<16 { cells[(12 + i / 4) * 32 + left + i % 4] = i < 8 ? black : white }
+        }
+        return Squares(cells).image(side: 32)
+    }
+
+    private func keep(_ picture: CGImage?, as thing: DoorTalk.Thing) -> DoorTalk.Answer? {
+        guard var picture else { return nil }
+        // The app draws a square twelve dots wide. The page makes them bigger by itself, so one's enough.
+        if case .horse = thing, let small = Self.small([picture], picture.width / 12, picture.height / 12) { picture = small }
+        guard let png = Self.png(picture) else { return nil }
+        // Enough for everybody there's been, and every horse with a full room on him.
+        if drawn.count >= 1_500 { drawn = [:] }
+        let answer = DoorTalk.Answer(kind: "image/png", body: png)
+        drawn[thing] = answer
+        return answer
+    }
+
+    static func small(_ pictures: [CGImage?], _ wide: Int, _ tall: Int) -> CGImage? {
+        guard let page = CGContext(data: nil, width: wide, height: tall, bitsPerComponent: 8, bytesPerRow: 0, space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return nil }
+        page.interpolationQuality = .none
+        for picture in pictures { if let picture { page.draw(picture, in: CGRect(x: 0, y: 0, width: wide, height: tall)) } }
+        return page.makeImage()
+    }
+
+    private static func png(_ picture: CGImage) -> Data? {
+        let data = NSMutableData()
+        guard let out = CGImageDestinationCreateWithData(data, "public.png" as CFString, 1, nil) else { return nil }
+        CGImageDestinationAddImage(out, picture, nil)
+        return CGImageDestinationFinalize(out) ? data as Data : nil
     }
 }
 

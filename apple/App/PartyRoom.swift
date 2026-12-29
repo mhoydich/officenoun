@@ -27,6 +27,8 @@ final class PartyRoom: ObservableObject {
     private static let capacity = 8
     private static let serviceType = "_officenoun._tcp"
     private var latest: ArcadeWorldSnapshot?
+    /// What colour everybody's been tonight, so somebody who comes back is still themselves.
+    private var colors: [UUID: UInt32] = [:]
 
     #if !STATION_RENDER
     private var listener: NWListener?
@@ -36,8 +38,14 @@ final class PartyRoom: ObservableObject {
     private var discoveryTimeout: Task<Void, Never>?
     private var peers: [UUID: Peer] = [:]
     private var server: Peer?
+    private var brake = Brake()
+    /// Asks everybody now and then whether they're still there.
+    private var roll: Task<Void, Never>?
+    /// How many times in a row it's stopped listening.
+    private var deaf = 0
 
     deinit {
+        roll?.cancel()
         discoveryTimeout?.cancel()
         browser?.cancel()
         listener?.cancel()
@@ -71,6 +79,16 @@ final class PartyRoom: ObservableObject {
         initial.room = publicRoom(game: activeGame)
         latest = initial
         #if !STATION_RENDER
+        listen()
+        callRoll()
+        #else
+        state = .hosting
+        #endif
+    }
+
+    #if !STATION_RENDER
+    private func listen() {
+        listener?.cancel()
         do {
             let parameters = Self.tcp()
             parameters.acceptLocalOnly = true
@@ -82,19 +100,20 @@ final class PartyRoom: ObservableObject {
                     guard let self, let listener, self.listener === listener else { return }
                     switch state {
                     case .ready:
+                        self.deaf = 0
                         self.state = .hosting
                         self.statusNote = "Room open on the local network."
                     case .waiting(let error):
                         self.statusNote = "Waiting for the local network. \(error.localizedDescription)"
                     case .failed(let error):
-                        self.fail("Couldn’t open the room. \(error.localizedDescription)")
+                        self.stoppedListening(error)
                     default: break
                     }
                 }
             }
             listener.newConnectionHandler = { @Sendable [weak self, weak listener] connection in
                 Task { @MainActor [weak self, weak listener] in
-                    guard let self, let listener, self.listener === listener, self.peers.count < 16 else {
+                    guard let self, let listener, self.listener === listener else {
                         connection.cancel()
                         return
                     }
@@ -105,10 +124,8 @@ final class PartyRoom: ObservableObject {
         } catch {
             fail("Couldn’t open the room. \(error.localizedDescription)")
         }
-        #else
-        state = .hosting
-        #endif
     }
+    #endif
 
     func stopHosting() {
         if role == .host { disconnect() }
@@ -117,10 +134,6 @@ final class PartyRoom: ObservableObject {
     #if !STATION_RENDER
     /// Somebody's phone, by the side door. They've still got to know the number.
     func welcome(_ connection: NWConnection) {
-        guard role == .host else {
-            connection.cancel()
-            return
-        }
         let peer = Peer(connection)
         peer.frames = DoorTalk.Frames()
         meet(peer)
@@ -221,8 +234,9 @@ final class PartyRoom: ObservableObject {
     func disconnect() {
         stopDiscovery()
         #if !STATION_RENDER
+        roll?.cancel()
         listener?.cancel()
-        listener = nil
+        (roll, listener, deaf) = (nil, nil, 0)
         for peer in peers.values { peer.cancel() }
         peers.removeAll()
         if let server {
@@ -234,6 +248,7 @@ final class PartyRoom: ObservableObject {
         role = .solo
         state = .idle
         latest = nil
+        colors = [:]
         remoteSnapshot = nil
         statusNote = ""
         localPlayer.isHost = true
@@ -306,7 +321,15 @@ final class PartyRoom: ObservableObject {
     }
 
     private var nextColor: UInt32 {
-        PlayerIdentity.palette.first { color in !players.contains { $0.colorHex == color } } ?? 0xffc446
+        let free = PlayerIdentity.palette.filter { color in !players.contains { $0.colorHex == color } }
+        // One nobody's had yet, if there is one. Whoever had the others might be back.
+        return free.first { !colors.values.contains($0) } ?? free.first ?? 0xffc446
+    }
+
+    private func color(for id: UUID) -> UInt32 {
+        let theirs = colors[id].flatMap { color in players.contains { $0.colorHex == color } ? nil : color } ?? nextColor
+        colors[id] = theirs
+        return theirs
     }
 
     private func replaceLocalPlayer() {
@@ -328,6 +351,11 @@ final class PartyRoom: ObservableObject {
 }
 
 #if !STATION_RENDER
+extension NWConnection {
+    /// Where they're calling from.
+    var caller: NWEndpoint.Host? { if case .hostPort(let host, _) = endpoint { host } else { nil } }
+}
+
 private extension PartyRoom {
     @MainActor
     final class Peer {
@@ -335,7 +363,10 @@ private extension PartyRoom {
         let connection: NWConnection
         /// A browser came in by the side door. It says what the app says, in frames instead of lines.
         var frames: DoorTalk.Frames?
+        /// It's on purpose, and there's no need to come back.
         var leaving = false
+        /// How many times they've been asked if they're still there, and haven't said.
+        var silent = 0
         var buffer = Data()
         var timeout: Task<Void, Never>?
         var nonce: String?
@@ -348,16 +379,22 @@ private extension PartyRoom {
 
         func cancel() {
             timeout?.cancel()
-            connection.cancel()
+            guard frames != nil else {
+                connection.cancel()
+                return
+            }
+            // A browser's told properly, or it would think it was the Wi-Fi and keep trying.
+            connection.send(content: DoorTalk.goodbye, contentContext: .finalMessage, isComplete: true,
+                            completion: .contentProcessed { [connection] _ in connection.cancel() })
         }
 
         func finish(_ message: RoomWireMessage?) {
             timeout?.cancel()
             guard let message, let frame = try? RoomCodec.encode(message) else {
-                connection.cancel()
+                if leaving { cancel() } else { connection.cancel() }
                 return
             }
-            connection.send(content: worded(frame), contentContext: .finalMessage, isComplete: true,
+            connection.send(content: worded(frame) + (frames == nil ? Data() : DoorTalk.goodbye), contentContext: .finalMessage, isComplete: true,
                             completion: .contentProcessed { [connection] _ in connection.cancel() })
         }
 
@@ -445,7 +482,49 @@ private extension PartyRoom {
         }
     }
 
+    /// It's the same room with the same number, so if it was listening before, it just starts again. A television that's been asleep wakes up like this.
+    func stoppedListening(_ error: NWError) {
+        guard state == .hosting, deaf < 10 else {
+            fail("Couldn’t open the room. \(error.localizedDescription)")
+            return
+        }
+        let wait = deaf
+        (listener, deaf) = (nil, deaf + 1)
+        Task { [weak self] in
+            try? await Task.sleep(for: .seconds(min(1, wait)))
+            guard let self, self.role == .host, self.listener == nil else { return }
+            self.listen()
+        }
+    }
+
+    /// A phone in somebody's pocket doesn't say goodbye. If it's been asked four times and hasn't said anything, somebody else can sit there.
+    func callRoll() {
+        roll = Task { [weak self] in
+            var last = ContinuousClock.now
+            while !Task.isCancelled {
+                do { try await Task.sleep(for: .seconds(5)) } catch { return }
+                guard let self else { return }
+                for peer in self.peers.values where peer.token != nil {
+                    if peer.silent < 4 { self.ask(peer) } else { self.drop(peer) }
+                }
+                // It's been asleep, and it isn't always told that nobody can get through any more.
+                if .now - last > .seconds(15), self.listener != nil { self.listen() }
+                last = .now
+            }
+        }
+    }
+
+    func ask(_ peer: Peer) {
+        peer.silent += 1
+        send(.ping(Double(peer.silent)), to: peer)
+    }
+
     func meet(_ peer: Peer) {
+        // There's only so much room on the step, and nobody can have more than half of it.
+        guard role == .host, peers.count < 16, peers.values.filter({ $0.token == nil && $0.connection.caller == peer.connection.caller }).count < 8 else {
+            peer.connection.cancel()
+            return
+        }
         peers[peer.id] = peer
         start(peer)
         let nonce = RoomAuth.generateNonce()
@@ -477,6 +556,7 @@ private extension PartyRoom {
             Task { @MainActor [weak self, weak peer] in
                 guard let self, let peer, self.active(peer) else { return }
                 if let data {
+                    peer.silent = 0
                     guard let messages = peer.hear(data) else {
                         self.drop(peer)
                         return
@@ -535,21 +615,25 @@ private extension PartyRoom {
 
     func hostReceived(_ message: RoomWireMessage, from peer: Peer) {
         guard let id = peer.playerID, let token = peer.token else {
-            guard case .authRequest(let player, let proof) = message, let nonce = peer.nonce,
-                  RoomAuth.verifyProof(proof, roomCode: roomCode, pin: pairingPIN, nonce: nonce,
-                                       playerID: player.id, playerName: player.name) else {
+            guard case .authRequest(let player, let proof) = message, let nonce = peer.nonce else {
                 drop(peer, reason: "Pairing failed. Check the PIN.", reject: true)
                 return
             }
-            guard players.count < Self.capacity else {
-                drop(peer, reason: "The room is full.", reject: true)
-                return
+            // One go each, and it's answered when the brake says so.
+            peer.nonce = nil
+            let right = RoomAuth.verifyProof(proof, roomCode: roomCode, pin: pairingPIN, nonce: nonce,
+                                             playerID: player.id, playerName: player.name)
+            let wait = brake.wait(right: right)
+            peer.timeout?.cancel()
+            peer.timeout = Task { [weak self, weak peer] in
+                do { try await Task.sleep(for: wait) } catch { return }
+                guard let self, let peer, self.active(peer) else { return }
+                if right {
+                    await self.seat(player, on: peer)
+                } else {
+                    self.drop(peer, reason: "Pairing failed. Check the PIN.", reject: true)
+                }
             }
-            guard !players.contains(where: { $0.id == player.id }) else {
-                drop(peer, reason: "This player is already in the room.", reject: true)
-                return
-            }
-            accept(player, on: peer)
             return
         }
 
@@ -572,14 +656,41 @@ private extension PartyRoom {
             onHostReceiveAction?(id, verified)
         case .ping(let time): send(.pong(time), to: peer)
         case .pong: break
-        case .leave(let leaving) where leaving == id: drop(peer)
+        case .leave(let leaving) where leaving == id:
+            peer.leaving = true
+            drop(peer)
         default: drop(peer, reason: "Invalid session.")
         }
     }
 
+    /// They know the number. If they've been in before, their old seat's theirs, as long as nobody's in it.
+    func seat(_ player: PlayerIdentity, on peer: Peer) async {
+        if let old = peers.values.first(where: { $0.playerID == player.id }) {
+            // A line can be dead without anybody knowing, so it gets asked, unless it's missed two already.
+            if old.silent < 2 {
+                ask(old)
+                for _ in 0..<12 where old.silent > 0 && active(old) { try? await Task.sleep(for: .milliseconds(100)) }
+            }
+            guard active(peer) else { return }
+            if old.silent > 0 {
+                old.leaving = true
+                drop(old)
+            }
+        }
+        guard !players.contains(where: { $0.id == player.id }) else {
+            drop(peer, reason: "This player is already in the room.", reject: true)
+            return
+        }
+        guard players.count < Self.capacity else {
+            drop(peer, reason: "The room is full.", reject: true)
+            return
+        }
+        accept(player, on: peer)
+    }
+
     func accept(_ request: PlayerIdentity, on peer: Peer) {
         let player = PlayerIdentity(id: request.id, name: PlayerIdentity.sanitizedName(request.name),
-                                    nounDay: max(1, request.nounDay), colorHex: nextColor, device: request.device,
+                                    nounDay: max(1, request.nounDay), colorHex: color(for: request.id), device: request.device,
                                     isHost: false, isBot: false, isVerified: true, isReady: false)
         let token = RoomAuth.makeSessionToken(roomCode: roomCode, pin: pairingPIN, playerID: player.id)
         peer.timeout?.cancel()

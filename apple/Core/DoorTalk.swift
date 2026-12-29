@@ -19,7 +19,7 @@ enum DoorTalk {
 
     /// What somebody at the door has said so far. They haven't finished until there's an empty line.
     struct Asking: Sendable {
-        enum Heard: Equatable, Sendable { case more, nonsense, all(Request, extra: Data) }
+        enum Heard: Equatable, Sendable { case more, nonsense, all(Request) }
         private var said: [UInt8] = [], looked = 0
 
         mutating func hear(_ more: Data) -> Heard {
@@ -29,7 +29,8 @@ enum DoorTalk {
             guard (65...90).contains(first) else { return .nonsense }
             while looked + 4 <= min(said.count, mostAsked) {
                 if said[looked] == 13, said[looked + 1] == 10, said[looked + 2] == 13, said[looked + 3] == 10 {
-                    return DoorTalk.read(said[..<looked]).map { .all($0, extra: Data(said[(looked + 4)...])) } ?? .nonsense
+                    // Nobody has any more to say until they've had an answer.
+                    return said.count == looked + 4 ? DoorTalk.read(said[..<looked]).map(Heard.all) ?? .nonsense : .nonsense
                 }
                 looked += 1
             }
@@ -74,8 +75,8 @@ enum DoorTalk {
         case room
     }
 
-    /// `days` is everybody there's a drawing of.
-    static func thing(at path: String, days: (Int) -> Bool) -> Thing? {
+    /// There's a drawing of everybody up to today, which is `last`. Only somebody who's been in the room tonight has been on a horse.
+    static func thing(at path: String, last: Int, here: Set<Int>) -> Thing? {
         switch path {
         case "/": return .file("index.html")
         case "/door.css", "/door.js", "/part.js", "/icon.png": return .file(String(path.dropFirst()))
@@ -94,12 +95,25 @@ enum DoorTalk {
             guard (1...9).contains(part.utf8.count), part.utf8.allSatisfy({ (48...57).contains($0) }), part == "0" || part.first != "0" else { return nil }
             return Int(part)
         }
-        if parts.count == 2, parts[0] == "face" || parts[0] == "up", let day = number(parts[1]), day > 0, days(day) { return parts[0] == "up" ? .up(day) : .face(day) }
-        if parts.count == 4, parts[0] == "horse", let horse = number(parts[1]), RaceHorse.catalog.indices.contains(horse), let day = number(parts[3]), day == 0 || days(day) {
+        if parts.count == 2, parts[0] == "face" || parts[0] == "up", let day = number(parts[1]), day > 0, day <= last || here.contains(day) { return parts[0] == "up" ? .up(day) : .face(day) }
+        if parts.count == 4, parts[0] == "horse", let horse = number(parts[1]), RaceHorse.catalog.indices.contains(horse), let day = number(parts[3]), day == 0 || here.contains(day) {
             if parts[2] == "still" { return .horse(horse, frame: nil, rider: day) }
             if let frame = number(parts[2]), (0...3).contains(frame) { return .horse(horse, frame: frame, rider: day) }
         }
         return nil
+    }
+
+    /// Two dozen people you might be, going round the departments so there are never two from the same one together.
+    /// Nobody who's here already, and nobody with the same name as somebody who is.
+    static func people(upTo last: Int, days: Set<Int>, names: Set<String>, using dice: inout some RandomNumberGenerator) -> [Badge] {
+        let free = (1...last).filter { !days.contains($0) }.map { Badge(day: $0) }, new = free.filter { !names.contains($0.name) }
+        var departments = Dictionary(grouping: new.isEmpty ? free : new, by: \.department).values.map { $0.shuffled(using: &dice) }.shuffled(using: &dice)
+        var people: [Badge] = []
+        while people.count < 24, !departments.isEmpty {
+            people += departments.compactMap(\.last)
+            departments = departments.map { $0.dropLast() }.filter { !$0.isEmpty }
+        }
+        return Array(people.prefix(24))
     }
 
     /// Which of its addresses a television should give out: one on a private network, on whatever it's really using if there's a choice.
@@ -167,9 +181,14 @@ enum DoorTalk {
         private var bytes: [UInt8] = []
         /// Something they haven't finished saying.
         private var part: Data?
+        /// It comes back faster than anybody's thumbs can use it up.
+        private var breath = 480.0, before: ContinuousClock.Instant?
 
-        /// Nothing at all if it isn't talking the way a browser talks, and there's no making up after that.
-        mutating func hear(_ more: Data) -> [Heard]? {
+        /// Nothing at all if it isn't talking the way a browser talks, or it won't stop, and there's no making up after that.
+        mutating func hear(_ more: Data, at now: ContinuousClock.Instant = .now) -> [Heard]? {
+            breath = min(480, breath + (before.map { (now - $0) / .seconds(1) } ?? 0) * 120) - 1
+            before = now
+            guard breath >= 0 else { return nil }
             bytes += more
             var heard: [Heard] = [], at = 0
             defer { bytes.removeFirst(at) }
@@ -186,6 +205,8 @@ enum DoorTalk {
                 let mask = bytes[(at + head - 4)..<(at + head)], from = at + head
                 let words = Data((0..<long).map { bytes[from + $0] ^ mask[mask.startIndex + $0 & 3] })
                 at = from + long
+                breath -= 1
+                guard breath >= 0 else { return nil }
                 switch code {
                 case 0, 1:
                     // A new one can't start in the middle of another, and there's no carrying on with one that hasn't started.
