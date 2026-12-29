@@ -1,0 +1,332 @@
+{
+  "checked": "2026-12-28",
+  "host": {
+    "head": "mug",
+    "body": "grayscale-8",
+    "glasses": "square-teal"
+  },
+  "happyHourNoun": {
+    "head": "wine",
+    "body": "darkpink",
+    "glasses": "square-magenta"
+  },
+  "shift": [
+    {
+      "id": "bot-queue",
+      "time": "8:45 AM",
+      "title": "The overnight bot queue",
+      "room": "Treasury ops",
+      "noun": { "head": "robot", "body": "computerblue", "glasses": "square-black-rgb" },
+      "scene": "Your reconciliation agent matched 94% of yesterday’s bank and wallet entries before coffee. Eleven exceptions sit in the queue, including a regular design vendor asking to be paid in USDC for the first time.",
+      "rule": "Never send funds to a newly emailed wallet address without out-of-band vendor verification and treasury policy sign-off.",
+      "choices": [
+        {
+          "label": "Call the vendor on their known phone number and verify the wallet before queuing a test transfer",
+          "delta": { "audit": 12, "velocity": 4, "sanity": 4 },
+          "outcome": "Good catch. Voice callback confirms the address and stops invoice-spoofing before anything leaves the account."
+        },
+        {
+          "label": "Pay the full invoice in USDC right away so the vendor stays happy",
+          "delta": { "audit": -20, "velocity": 12, "sanity": -8 },
+          "outcome": "Fast, and dangerous. Onchain transfers cannot be recalled if a compromised email thread swapped the address."
+        },
+        {
+          "label": "Push the vendor back to standard ACH until Legal updates the master agreement next quarter",
+          "delta": { "audit": 8, "velocity": -8, "sanity": 2 },
+          "outcome": "Safe on controls, slow on operations. You avoid immediate risk, though the vendor keeps asking why settlement takes days."
+        }
+      ]
+    },
+    {
+      "id": "llm-deck",
+      "time": "10:30 AM",
+      "title": "The $42,000 subtotal drift",
+      "room": "FP&A standup",
+      "noun": { "head": "calculator", "body": "gold", "glasses": "square-black" },
+      "scene": "An analyst pasted an AI-drafted variance table straight into the CFO’s board pack. The narrative reads cleanly, yet one regional subtotal is off by $42,000 because the model summed rounded display figures instead of ledger lines.",
+      "rule": "Let language models draft commentary from clean inputs; keep every subtotal, tax schedule and FX rounding in deterministic code or audited formulas.",
+      "choices": [
+        {
+          "label": "Pull the table, wire the numbers back to deterministic model cells and keep only the AI-drafted commentary",
+          "delta": { "audit": 14, "velocity": -2, "sanity": 6 },
+          "outcome": "The deck ships fifteen minutes later with numbers that reconcile to the penny. The analyst learns the split between prose and math."
+        },
+        {
+          "label": "Fix the one $42,000 subtotal by hand and send the pack before the CFO notices",
+          "delta": { "audit": -10, "velocity": 8, "sanity": -10 },
+          "outcome": "You make the meeting, yet another rounded footnote still disagrees with the trial balance when the board asks a follow-up."
+        },
+        {
+          "label": "Ban AI tools across FP&A completely for the rest of the quarter",
+          "delta": { "audit": 4, "velocity": -14, "sanity": -6 },
+          "outcome": "Shadow AI starts by lunch. Clear guardrails work better than blanket bans."
+        }
+      ]
+    },
+    {
+      "id": "two-rail-sweep",
+      "time": "1:15 PM",
+      "title": "The weekend yield question",
+      "room": "Cash management",
+      "noun": { "head": "bank", "body": "green", "glasses": "square-honey" },
+      "scene": "Operations wants to park $2 million of idle settlement cash in payment stablecoins over a three-day weekend to earn yield. Under the GENIUS Act, permitted payment stablecoins cannot pay interest.",
+      "rule": "Split 24/7 operational settlement cash (0%-yield payment stablecoins) from yield-bearing vehicles (tokenized Treasuries or bank money-market sweeps) under written custody rules.",
+      "choices": [
+        {
+          "label": "Keep working settlement balance in stablecoins and route surplus cash into an approved Treasury sweep or tokenized T-bill wrapper",
+          "delta": { "audit": 10, "velocity": 10, "sanity": 6 },
+          "outcome": "Clean separation. You keep instant settlement liquidity ready while earning Treasury yield through an eligible vehicle."
+        },
+        {
+          "label": "Leave the full $2 million in payment stablecoins and chase an unapproved DeFi lending pool for weekend yield",
+          "delta": { "audit": -22, "velocity": 6, "sanity": -12 },
+          "outcome": "Treasury policy violation. Smart-contract and counterparty risk blow past what the board approved for corporate cash."
+        },
+        {
+          "label": "Leave everything in a zero-interest checking account until Tuesday morning",
+          "delta": { "audit": 6, "velocity": -8, "sanity": 4 },
+          "outcome": "Zero surprises for audit, though you give up weekend yield and stay stuck behind banking hours."
+        }
+      ]
+    },
+    {
+      "id": "auditor-call",
+      "time": "3:30 PM",
+      "title": "The external auditor checks in",
+      "room": "Audit committee prep",
+      "noun": { "head": "gavel", "body": "darkbrown", "glasses": "square-fullblack" },
+      "scene": "External audit reviews your automated daily accrual workflow. They do not object to using AI, yet under PCAOB internal control standards they want proof of data lineage, deterministic logic and named human sign-off.",
+      "rule": "Management owns every reported figure whether a human or an agent drafted it. Keep ERP ledger posting hard-gated behind named human approval.",
+      "choices": [
+        {
+          "label": "Walk them through the NIST AI RMF control log: source docs, versioned script math and timestamped controller approvals",
+          "delta": { "audit": 14, "velocity": 4, "sanity": 8 },
+          "outcome": "Audit signs off on the control design. Clean lineage turns automation into an advantage instead of a finding."
+        },
+        {
+          "label": "Explain that the AI vendor handles accuracy under its enterprise terms",
+          "delta": { "audit": -18, "velocity": 2, "sanity": -10 },
+          "outcome": "Auditors flag a control deficiency. You can outsource software, never accountability for financial reporting."
+        },
+        {
+          "label": "Turn off automated accruals and promise to key every entry manually before close",
+          "delta": { "audit": 6, "velocity": -12, "sanity": -8 },
+          "outcome": "Audit accepts the manual fallback, and your team spends the next three weekends keying entries by hand."
+        }
+      ]
+    },
+    {
+      "id": "wire-cutoff",
+      "time": "4:45 PM",
+      "title": "Fifteen minutes before cutoff",
+      "room": "Payments desk",
+      "noun": { "head": "watch", "body": "red", "glasses": "square-yellow-orange-multi" },
+      "scene": "An overseas supplier finishes an urgent shipment and misses your bank’s international wire cutoff. They are already onboarded on your pre-approved stablecoin rail, and dual multisig signers are still in the building.",
+      "rule": "When a counterparty is already vetted, whitelisted and within limits, 24/7 rails solve Friday afternoon bottlenecks cleanly.",
+      "choices": [
+        {
+          "label": "Route through the pre-approved stablecoin rail with dual sign-off and log the transaction hash directly to the ERP subledger",
+          "delta": { "audit": 8, "velocity": 14, "sanity": 8 },
+          "outcome": "Settled in minutes with a permanent onchain receipt and a clean ERP reference. Shipment releases on time."
+        },
+        {
+          "label": "Tell the supplier to wait until the next banking day so every payment stays on one legacy rail",
+          "delta": { "audit": 4, "velocity": -12, "sanity": -4 },
+          "outcome": "Paperwork stays familiar, yet the shipment sits idle over the weekend and operations is furious."
+        },
+        {
+          "label": "Ask a colleague to approve with your hardware key while you run downstairs to beat traffic",
+          "delta": { "audit": -24, "velocity": 6, "sanity": -6 },
+          "outcome": "Segregation of duties broken in one afternoon. Sharing signer credentials wrecks the entire control model."
+        }
+      ]
+    },
+    {
+      "id": "happy-hour",
+      "time": "5:30 PM",
+      "title": "Happy hour on the corner",
+      "room": "Two blocks from the office",
+      "noun": { "head": "beer", "body": "purple", "glasses": "hip-rose" },
+      "scene": "Over the first round, a sales lead mentions they already promised an enterprise buyer pay-per-call x402 billing starting next month. Legal has not seen it, and the controller is standing two stools away.",
+      "rule": "The real early-warning system in finance is still human trust. Listen calmly at 5:30, take one note, and solve it cleanly at 9 AM.",
+      "choices": [
+        {
+          "label": "Thank sales for the heads-up, invite them and Legal to a 20-minute scoping huddle tomorrow morning, and enjoy your drink",
+          "delta": { "audit": 8, "velocity": 10, "sanity": 12 },
+          "outcome": "Best move of the day. You turn a surprise commitment into a scoped pilot without poisoning the room."
+        },
+        {
+          "label": "Lecture sales at the bar about revenue recognition and compliance policy in front of the whole team",
+          "delta": { "audit": 2, "velocity": -6, "sanity": -14 },
+          "outcome": "Next time sales pitches something weird, they will keep it quiet until the contract is already signed."
+        },
+        {
+          "label": "Ignore it completely and hope the deal falls through before quarter end",
+          "delta": { "audit": -12, "velocity": -4, "sanity": -4 },
+          "outcome": "It closes on the 29th of the month, and nobody has a billing rail or tax treatment ready."
+        }
+      ]
+    }
+  ],
+  "rails": [
+    {
+      "name": "Bank wire (Fedwire)",
+      "hours": "Mon–Fri business hours (22x6 planned 2028–2029)",
+      "yield": "Depends on bank sweep",
+      "speed": "Same day before cutoff",
+      "catch": "Weekends and bank holidays freeze movement; international wires add correspondent hops. [[frb-hours]]"
+    },
+    {
+      "name": "U.S. securities (T+1)",
+      "hours": "Market and clearing windows",
+      "yield": "Asset dependent",
+      "speed": "One business day after trade",
+      "catch": "Shortened from T+2 in May 2024, leaving less room for manual funding or allocation errors. [[sec-t1]]"
+    },
+    {
+      "name": "Payment stablecoin",
+      "hours": "24/7/365",
+      "yield": "No yield permitted (GENIUS Act)",
+      "speed": "Seconds to minutes",
+      "catch": "1:1 liquid reserves (dollars or Treasuries up to 93 days), irreversible transfers, wallet custody risk. [[genius]]"
+    },
+    {
+      "name": "Tokenized Treasury / MMF",
+      "hours": "24/7 peer-to-peer transfers (whitelisted)",
+      "yield": "Short-term Treasury yield",
+      "speed": "Near-instant token transfer; redemption rules vary",
+      "catch": "Eligible institutional onboarding, transfer whitelists and subledger valuation tracking. [[securitize]]"
+    },
+    {
+      "name": "Machine rail (x402)",
+      "hours": "24/7 over plain HTTP",
+      "yield": "None (payment per call)",
+      "speed": "Per HTTP request",
+      "catch": "Open Apache-2.0 standard with 0 protocol fees; early buyer adoption and tax recordkeeping still required. [[x402]]"
+    }
+  ],
+  "skills": [
+    {
+      "slug": "split",
+      "name": "Deterministic vs. generative",
+      "tag": "Core habit",
+      "noun": { "head": "calculator", "body": "gold", "glasses": "square-black" },
+      "what": "Separate language work from arithmetic. Use language models to parse messy vendor PDFs, summarize contracts and draft variance commentary; keep every ledger sum, accrual formula, tax schedule and FX rounding in deterministic code or audited spreadsheets.",
+      "tradfi": "Stops rounded-table errors from leaking into CFO packs, board slides and regulatory filings.",
+      "onchain": "Smart contracts, checksummed addresses and reproducible scripts verify token balances and fees without model guesses.",
+      "check": "If an agent wrote a number in prose, trace it back to a deterministic cell or script before sending."
+    },
+    {
+      "slug": "two-rails",
+      "name": "Two-rail cash management",
+      "tag": "Treasury",
+      "noun": { "head": "bank", "body": "green", "glasses": "square-honey" },
+      "what": "Run corporate liquidity across legacy 9-to-5 bank accounts and 24/7 digital rails at the same time. Because the GENIUS Act bars yield on regulated payment stablecoins, treasurers pair stablecoins for settlement with bank sweeps or tokenized Treasuries for idle cash. [[genius]] [[securitize]]",
+      "tradfi": "Fedwire cutoffs and T+1 funding timelines still dictate when cash must land inside clearing banks. [[frb-hours]] [[sec-t1]]",
+      "onchain": "Whitelisted wallets, stablecoin settlement caps and tokenized money-market transfers bridge weekends without stranding working capital. [[securitize]]",
+      "check": "Document key-holder succession, daily caps and exact ERP subledger mapping before moving real balances."
+    },
+    {
+      "slug": "controls",
+      "name": "Gated controls and audit trails",
+      "tag": "Audit & ICFR",
+      "noun": { "head": "gavel", "body": "darkbrown", "glasses": "square-fullblack" },
+      "what": "Design AI workflows to survive an integrated financial audit. Map policies to the NIST AI Risk Management Framework (Govern, Map, Measure, Manage) and keep ERP ledger writes gated behind named human sign-off under PCAOB AS 2201 expectations. [[nist-ai]] [[pcaob-2201]]",
+      "tradfi": "Management owns the financial statements whether an analyst or an agent drafted the entry. Substantive human review leaves dated evidence. [[pcaob-2201]]",
+      "onchain": "Multisig signers, transaction hashes, contract version pinning and proof-of-reserve checks make onchain flows auditable.",
+      "check": "Treat every unvetted spreadsheet copilot or shadow bot touching material accounts as an IT control risk. [[nist-ai]]"
+    },
+    {
+      "slug": "triage",
+      "name": "Exception triage and lineage",
+      "tag": "Daily ops",
+      "noun": { "head": "robot", "body": "computerblue", "glasses": "square-black-rgb" },
+      "what": "Move from month-end crunch to daily exception handling. Agents reconcile 90%+ of routine traffic overnight; your value is diagnosing the remaining exceptions across ERP, billing, bank feeds and onchain explorers.",
+      "tradfi": "Trace broken data pipelines, duplicate invoices, bank fee mismatches and timing cutoffs before close week.",
+      "onchain": "Reconcile weekend onchain timestamps to Monday bank statements, track gas or facilitator costs and catch address-spoofing.",
+      "check": "Clean data lineage beats clever prompts. Fix the upstream schema when the same exception repeats twice."
+    },
+    {
+      "slug": "politics",
+      "name": "Desk politics and pushback",
+      "tag": "Human edge",
+      "noun": { "head": "beer", "body": "purple", "glasses": "hip-rose" },
+      "what": "Hold the line without becoming the department of no. AI can draft a 20-page policy memo; it cannot read a tense boardroom, talk sales out of an unapproved payout promise or earn a controller’s trust.",
+      "tradfi": "Push back on hockey-stick forecasts and rushed quarter-end bookings while giving operators a workable path forward.",
+      "onchain": "Translate regulatory and custody constraints into plain business options when product teams pitch stablecoins or x402 billing. [[x402]]",
+      "check": "Show up to the hallway chat and the 5:30 PM happy hour. Most operational fires start as casual promises."
+    }
+  ],
+  "guardrails": [
+    { "id": "read-feeds", "group": "read", "label": "Read bank feeds, ERP actuals and onchain explorers (read-only keys)", "defaultOn": true },
+    { "id": "read-docs", "group": "read", "label": "Parse vendor PDFs, invoices and remittance emails for exceptions", "defaultOn": true },
+    { "id": "draft-flux", "group": "draft", "label": "Draft variance commentary and board-pack summaries with cell citations", "defaultOn": true },
+    { "id": "draft-je", "group": "draft", "label": "Stage daily reconciliation packets and unposted journal entries", "defaultOn": true },
+    { "id": "gate-math", "group": "gate", "label": "Keep all ledger totals, tax schedules and FX rounding in deterministic code", "defaultOn": true },
+    { "id": "gate-post", "group": "gate", "label": "Require named human approval before any ERP posting or wire release", "defaultOn": true },
+    { "id": "gate-wallet", "group": "gate", "label": "Require out-of-band callback plus dual sign-off for any new vendor wallet", "defaultOn": true },
+    { "id": "gate-weekend", "group": "gate", "label": "Cap weekend stablecoin settlement to pre-whitelisted suppliers only", "defaultOn": true }
+  ],
+  "happyHourRules": [
+    {
+      "title": "Listen for unapproved promises",
+      "say": "Half of next month’s compliance headaches get mentioned casually over drinks before anyone opens a ticket. Catch them kindly at 5:30 and scope them at 9 AM."
+    },
+    {
+      "title": "Ask what audit actually cares about",
+      "say": "Compliance and audit leads will tell you plainly which control is keeping them up at night once the status meeting ends."
+    },
+    {
+      "title": "Credit the person who caught the bug",
+      "say": "In an AI-run desk, catching a $42,000 drift before the board sees it is the highest-leverage work on the floor. Say it out loud."
+    },
+    {
+      "title": "Leave the 24/7 rail on its guardrails",
+      "say": "Blockchains run all night so humans do not have to. Set caps, alerts and pause switches so you can close the laptop at 5:30."
+    }
+  ],
+  "sources": [
+    {
+      "id": "genius",
+      "name": "Public Law 119-27: Guiding and Establishing National Innovation for U.S. Stablecoins (GENIUS) Act",
+      "url": "https://www.govinfo.gov/app/details/PLAW-119publ27",
+      "note": "Enacted July 18, 2025. Establishes 1:1 liquid reserve requirements (including Treasuries up to 93 days) and prohibits yield on permitted payment stablecoins."
+    },
+    {
+      "id": "frb-hours",
+      "name": "Federal Reserve Financial Services: Fedwire Funds Service and NSS Operating Hours",
+      "url": "https://www.frbservices.org/resources/financial-services/wires/fedwire-funds-service-national-settlement-service-operating-hours/",
+      "note": "Current Monday–Friday Fedwire schedule and Docket OP-1831 path toward 22x6 expansion targeted for 2028–2029."
+    },
+    {
+      "id": "sec-t1",
+      "name": "SEC Investor.gov Bulletin: New T+1 Settlement Cycle",
+      "url": "https://www.investor.gov/introduction-investing/general-resources/news-alerts/alerts-bulletins/investor-bulletins/new-t1-settlement-cycle-what-investors-need-know-investor-bulletin",
+      "note": "Shortened standard U.S. securities settlement from T+2 to T+1 effective May 28, 2024."
+    },
+    {
+      "id": "securitize",
+      "name": "Securitize tokenization platform",
+      "url": "https://securitize.io/",
+      "note": "Institutional tokenization infrastructure supporting 24/7 whitelisted transfers for tokenized Treasury and money-market funds such as BlackRock BUIDL."
+    },
+    {
+      "id": "nist-ai",
+      "name": "NIST AI Risk Management Framework (AI RMF)",
+      "url": "https://www.nist.gov/itl/ai-risk-management-framework",
+      "note": "Govern, Map, Measure and Manage functions widely mapped into enterprise AI governance and internal controls."
+    },
+    {
+      "id": "pcaob-2201",
+      "name": "PCAOB Auditing Standard AS 2201: Internal Control Over Financial Reporting",
+      "url": "https://pcaobus.org/oversight/standards/auditing-standards/details/AS2201",
+      "note": "Framework governing external audit evaluation of management’s internal controls over financial reporting."
+    },
+    {
+      "id": "x402",
+      "name": "x402 open payment standard documentation",
+      "url": "https://docs.x402.org/introduction",
+      "note": "Open Apache-2.0 HTTP 402 Payment Required standard with zero built-in protocol fees for pay-per-request machine billing."
+    }
+  ]
+}

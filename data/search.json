@@ -30,6 +30,7 @@
     "market/floor/": {"title": "What is a Solana coin really worth? Paste an address · Office Noun", "description": "Real numbers for any coin on Solana: how much money is actually in it, what you would get for it today, who can still change it, and how much of its trading is not bots. Free, no sign-in."},
     "market/floor/names/": {"title": "How many coins copy a famous coin's name? We counted · Office Noun", "description": "Hundreds of Solana coins use the name of one of the 49 biggest that started on pump.fun, and about three out of four have less than $5 in them. Coin by coin, with the data."},
     "memo/": { "title": "Office memo maker: write one, get a picture · Office Noun" },
+    "nine-to-five/": { "title": "The 9-to-5 desk: how finance operates in 2027 with AI and 24/7 rails · Office Noun", "description": "Run a 2027 finance shift from 8:45 AM to 5:30 PM happy hour, compare 9-to-5 bank cutoffs with 24/7 onchain rails, and build an AI guardrails policy." },
     "paper-chain/": { "title": "A paper chain that works like a blockchain. Add a strip · Office Noun" },
     "passport-dash/": { "title": "Passport Dash, a free geography tapping game · Office Noun" },
     "pets/": { "title": "Make a work badge for your pet, free · Office Noun" },
