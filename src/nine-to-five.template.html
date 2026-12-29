@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffeecb">
+<title>The 9-to-5 desk · Office Noun</title>
+<meta name="description" content="How finance teams operate in 2027: AI-run first passes, 9-to-5 bank cutoffs meeting 24/7 blockchain rails, audit guardrails, desk drama and 5:30 PM happy hour.">
+<meta property="og:image" content="https://officenoun.xyz/nine-to-five/card.jpg">
+<meta property="og:image:alt" content="The 9-to-5 desk. Whole Office Nouns running a 2027 finance shift from 8:45 AM to 5:30 PM happy hour.">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<link rel="alternate" type="application/json" href="desk.json" title="2027 finance shift scenarios, rails, skills and sources">
+<link rel="icon" href="../noun.svg" type="image/svg+xml">
+<link rel="preload" href="/lights/jost-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="nine-to-five.css">
+<script type="module" src="nine-to-five.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">skip to the page</a>
+<header class="bar"><a href="/">{{HOSTNOUN}}<span>office noun</span></a><nav class="peers" aria-label="Finance guides"><a href="/exits/">where the exits are</a><a href="/get-in/">where to get in</a></nav></header>
+<main id="main">
+<section class="top" id="shift"><div class="in">
+<div class="say"><h1>The <span class="nowrap">9-to-5</span> desk.</h1>
+<div><p class="lead">How people in finance operate in 2027. AI drafts the first pass, blockchain rails run all weekend, the bank still closes at five, and half the real intelligence arrives at happy hour.</p>
+<nav class="jumps" aria-label="In this guide"><a href="#shift">Run the shift</a><a href="#clocks">Two clocks</a><a href="#skills">Five skills</a><a href="#guardrails">AI guardrails</a><a href="#happy-hour">Happy hour</a><a href="#from">Sources</a></nav></div></div>
+
+<div class="board" aria-labelledby="board-title">
+<div class="board-top"><b id="board-title">A Tuesday in 2027 · 8:45 AM to 5:30 PM</b><span id="shift-progress">6 desk calls · Checked {{CHECKED}}</span></div>
+<div class="meters" aria-label="Shift gauges">
+<div class="meter" data-kind="audit"><div class="meter-row"><span>Audit trail</span><span id="m-audit">70/100</span></div><div class="meter-bar"><i id="b-audit"></i></div></div>
+<div class="meter" data-kind="velocity"><div class="meter-row"><span>Cash velocity</span><span id="m-velocity">70/100</span></div><div class="meter-bar"><i id="b-velocity"></i></div></div>
+<div class="meter" data-kind="sanity"><div class="meter-row"><span>Desk sanity</span><span id="m-sanity">70/100</span></div><div class="meter-bar"><i id="b-sanity"></i></div></div>
+</div>
+
+<div id="shift-live" hidden>
+<div class="clock-tabs" id="clock-tabs" role="navigation" aria-label="Shift hours"></div>
+<div class="stage">
+<div class="stage-head"><div id="stage-noun"></div><span class="stage-kicker" id="stage-kicker"></span><h3 id="stage-title"></h3></div>
+<p class="stage-scene" id="stage-scene"></p>
+<ul class="choices" id="stage-choices" role="list"></ul>
+<div class="feedback" id="stage-feedback" role="status" aria-live="polite" hidden>
+<p id="stage-outcome"></p>
+<p><b id="stage-rule"></b></p>
+<div class="next-row"><button type="button" id="stage-next">Next call</button></div>
+</div>
+<div class="tab-card" id="tab-card" hidden>
+<div class="tab-head">{{HAPPYNOUN}}<div><span>5:30 PM Happy Hour Tab</span><h3 id="tab-title"></h3></div></div>
+<p id="tab-line"></p>
+<p class="tab-scores" id="tab-scores"></p>
+<div class="tab-actions">
+<button type="button" id="tab-copy">Copy shift receipt</button>
+<button type="button" class="quiet" id="tab-restart">Run Tuesday again</button>
+<span class="tab-status" id="tab-status" role="status" aria-live="polite"></span>
+</div>
+</div>
+</div>
+</div>
+
+<ol class="shift-list" id="shift-static">
+{{SHIFTLIST}}
+</ol>
+</div>
+<p class="how">Everything stays in this tab. Every character on this page is a whole Office Noun, never standalone glasses, following our <a href="/manual/">identity manual</a>. <a href="#own">What the office owns.</a></p>
+</div></section>
+
+<section class="night" id="clocks"><div class="in">
+<h2>Two clocks, one treasury.</h2>
+<p>The defining operational friction of 2027 finance is running one balance sheet across two calendars. Fedwire still closes on weekends and bank holidays, with the Federal Reserve targeting a 22x6 Sunday–Friday expansion in 2028 or 2029. [[frb-hours]] U.S. securities settlement compressed to T+1 in May 2024. [[sec-t1]]</p>
+<p>Meanwhile, the GENIUS Act (Public Law 119-27, enacted July 18, 2025) requires permitted payment stablecoins to hold 1:1 liquid reserves in dollars, demand deposits or Treasuries up to 93 days and bars them from paying yield. [[genius]] Corporate treasuries therefore split onchain cash: payment stablecoins for 24/7 settlement, and tokenized Treasury vehicles for yield on idle funds. [[securitize]]</p>
+<div class="table-wrap">
+<table class="rails-table">
+<caption class="sr">Comparison of traditional and blockchain settlement rails in 2027</caption>
+<thead><tr><th scope="col">Rail</th><th scope="col">Hours</th><th scope="col">Yield</th><th scope="col">Settlement</th><th scope="col">Where the catch sits</th></tr></thead>
+<tbody>
+{{RAILS}}
+</tbody>
+</table>
+</div>
+<p class="clock-note">Want to walk through a live HTTP 402 payment exchange without connecting a wallet? Try our practice <a href="/loom/x402/">Receipt Desk</a>.</p>
+</div></section>
+
+<section class="white" id="skills"><div class="in">
+<h2>Five skills that pay in 2027.</h2>
+<p>When AI agents reconcile overnight queues and assemble draft decks before 8:45 AM, the desk job shifts from manual assembly to owning math boundaries, dual-rail cash and audit-ready judgment.</p>
+<div class="cards">
+{{SKILLS}}
+</div>
+</div></section>
+
+<section class="mint" id="guardrails"><div class="in">
+<h2>The AI-on-the-desk checklist.</h2>
+<p>External auditors do not give bots a pass. Toggle the controls below to generate a plain one-page AI guardrails policy for your team, mapped to NIST AI RMF and PCAOB internal control expectations. [[nist-ai]] [[pcaob-2201]]</p>
+<div class="policy-wrap">
+<div>
+<h3>Configure your desk rules.</h3>
+<noscript><p class="how">JavaScript is off, so the standard default policy is printed alongside. Turn JavaScript on to customize and copy it.</p></noscript>
+<div class="policy-controls" id="policy-controls" hidden>
+<label class="team-field">Team or desk name
+<input id="team-name" type="text" maxlength="60" value="Finance Desk"></label>
+<ul class="check-list" role="list">
+{{GUARDRAILS}}
+</ul>
+<div class="policy-actions">
+<button type="button" id="policy-copy">Copy policy text</button>
+<button type="button" class="quiet" id="policy-print">Print policy</button>
+</div>
+<p class="policy-status" id="policy-status" role="status" aria-live="polite"></p>
+</div>
+</div>
+<aside class="policy-sheet" aria-label="Generated AI guardrails policy">
+<pre id="policy-output">{{DEFAULTPOLICY}}</pre>
+</aside>
+</div>
+</div></section>
+
+<section class="rosy" id="happy-hour"><div class="in">
+<h2>5:30 PM: what never gets automated.</h2>
+<p>The bot clears 94% of the ledger before breakfast. The remaining 6% is people, incentives, unapproved sales pitches and knowing who actually carries the risk when something breaks.</p>
+<ol class="hh-grid">
+{{HAPPYRULES}}
+</ol>
+<div class="trilogy">
+<p><b>Part three of Office Noun’s modern markets set.</b> Check the math on leaving, the doors open now, and how the desk runs from 9 to 5.</p>
+<div class="trilogy-links">
+<a href="/exits/">Where the exits are</a>
+<a href="/get-in/">Where to get in</a>
+</div>
+</div>
+</div></section>
+
+<section class="from" id="from"><div class="in">
+<h2>Where it came from.</h2>
+<p>We checked this guide on {{CHECKED}}. Regulatory schedules, operating hours and platform terms can change. This isn’t advice about investments, accounting, tax or law.</p>
+<h3 id="own">What we own</h3>
+<p>We created OFFICENOUN on pump.fun. We hold some, and the office earns a fee when people trade it. We collect NFTs on Tezos and run our own practice x402 Receipt Desk. Our tokens and collectibles can lose their value too. Nobody paid us to write this guide, and we earn no referrals from links on this page.</p>
+<h3>Open data</h3>
+<p>Every shift scenario, rail comparison, guardrail default and source citation is published as plain JSON. <a href="desk.json">Download desk.json</a>.</p>
+<h3>Sources</h3>
+<ol>
+{{SOURCES}}
+</ol>
+<p class="related"><a href="#shift">Back to 8:45 AM</a> · <a href="/exits/">Where the exits are</a> · <a href="/get-in/">Where to get in</a> · <a href="https://x.com/intent/post?text=%40officenoun%20about%20the%209-to-5%20desk%3A%20">Send a correction</a></p>
+</div></section>
+</main>
+<footer class="foot"><a href="/">another day at the office</a><a href="/exits/">where the exits are</a><a href="/get-in/">where to get in</a><span>@officenoun</span></footer>
+<script type="application/json" id="desk-data">{{WORDS}}</script>
+</body>
+</html>
