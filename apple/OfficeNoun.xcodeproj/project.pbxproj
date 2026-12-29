@@ -41,6 +41,7 @@
 		19F23D214B736C3A12A1AFCD /* StationScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01C0D74D07B62833C4333BB4 /* StationScreen.swift */; };
 		1A6F98ED40E09911D8ABB431 /* StationModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8F4C7BFD5CACECBC471BE364 /* StationModel.swift */; };
 		1C3D4CCA63FFDA5A2C35CCFC /* Aside.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC4A007F3B8878D010D24ED4 /* Aside.swift */; };
+		1D94983F679C04B7A2F8BD0C /* Party.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED71C4C053D6C4783B24865F /* Party.swift */; };
 		1DCA4A24E5A7CFA8C7FB2D62 /* DerbyScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = B13C527FBBA86ADF86E50EEF /* DerbyScreen.swift */; };
 		1E717F5AA54DBE9E6327FA95 /* BigLights.swift in Sources */ = {isa = PBXBuildFile; fileRef = E001C55CE0C67C9E7A03D02F /* BigLights.swift */; };
 		1EDABF63396CAD4D13B165F5 /* Channel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 82DCB869B6719764E20220CE /* Channel.swift */; };
@@ -152,6 +153,7 @@
 		7991DB330A4C2BFDC4F6EB69 /* Channel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 82DCB869B6719764E20220CE /* Channel.swift */; };
 		7AB4AC24A7653DDA8164920A /* Collection.swift in Sources */ = {isa = PBXBuildFile; fileRef = C474F90D0565A6A26ABF5BED /* Collection.swift */; };
 		7BB2119F9178EEB9BD3B25AA /* BigPieces.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B6C2CB0997458EBA3371A74 /* BigPieces.swift */; };
+		7D67774F79AA8E5ECBEA0A90 /* Party.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED71C4C053D6C4783B24865F /* Party.swift */; };
 		7D925E4F1FFE939188F28F96 /* AirView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6F1D26476FB5DB12607773CA /* AirView.swift */; };
 		7DA68429BCE99B057D56D8EB /* Shine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8E7D4164049C9FDA6C52F7A5 /* Shine.swift */; };
 		7F75363A58AD2CBA8B02A463 /* SchoolScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E7D7176E993D3C232BB3E33 /* SchoolScreen.swift */; };
@@ -291,6 +293,13 @@
 			remoteGlobalIDString = 5B1EF2D6676F3D0F22E7B7F4;
 			remoteInfo = OfficeNoun;
 		};
+		7E73762F8698E1214691B3A4 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 70BFCE405607D225B12EC320 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 1593355F624CDAD6F10EDAA7;
+			remoteInfo = OfficeNounTV;
+		};
 		936E7D831780EB59996B9C2A /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = 70BFCE405607D225B12EC320 /* Project object */;
@@ -311,6 +320,13 @@
 			proxyType = 1;
 			remoteGlobalIDString = 1593355F624CDAD6F10EDAA7;
 			remoteInfo = OfficeNounTV;
+		};
+		B50247C50D59A81318CC1717 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 70BFCE405607D225B12EC320 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 5B1EF2D6676F3D0F22E7B7F4;
+			remoteInfo = OfficeNoun;
 		};
 /* End PBXContainerItemProxy section */
 
@@ -417,6 +433,7 @@
 		94AF304C32DC0F675FB0FD76 /* Clicks.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Clicks.swift; sourceTree = "<group>"; };
 		95735C484DC648788B048818 /* Sounds.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sounds.swift; sourceTree = "<group>"; };
 		97C141FBAAD9897CEF9CA6A7 /* VisitorWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VisitorWidget.swift; sourceTree = "<group>"; };
+		98E33827CAAA33D764A3EF5D /* OfficeNounTVParty.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = OfficeNounTVParty.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		9946C8D8E9A0DD355B007DE7 /* Cable.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Cable.swift; sourceTree = "<group>"; };
 		9A09742758A55C86C5316F22 /* Welcome.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Welcome.swift; sourceTree = "<group>"; };
 		9A3CF41E2D1FE9C4E5266BDE /* Plumb.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Plumb.swift; sourceTree = "<group>"; };
@@ -450,6 +467,7 @@
 		C932CBFA5DCDB042F289C305 /* Phone */ = {isa = PBXFileReference; lastKnownFileType = folder; name = Phone; path = Resources/Phone; sourceTree = SOURCE_ROOT; };
 		C98D2A1EB2F710605F20E623 /* LookUpFoyer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LookUpFoyer.swift; sourceTree = "<group>"; };
 		CD6B8CB315A648AD412BFB5F /* Senses.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Senses.swift; sourceTree = "<group>"; };
+		CF095B5DF04D43DB1BA3EBC2 /* OfficeNounParty.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = OfficeNounParty.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		CF7617BBD0835AD2EDEACEE4 /* StationIntents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StationIntents.swift; sourceTree = "<group>"; };
 		D0D04016BEB999887701BC07 /* BigRace.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BigRace.swift; sourceTree = "<group>"; };
 		D1CDBA00D6F1C4065FE08DF5 /* BigBells.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BigBells.swift; sourceTree = "<group>"; };
@@ -470,6 +488,7 @@
 		EAB0CD4044FE4E1C1A654279 /* House.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = House.swift; sourceTree = "<group>"; };
 		EABD64A5B5BE90E1B92D6B86 /* TelevisionHands.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TelevisionHands.swift; sourceTree = "<group>"; };
 		EB6A8DA2D92DC61111766C01 /* AirFieldPeople.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AirFieldPeople.swift; sourceTree = "<group>"; };
+		ED71C4C053D6C4783B24865F /* Party.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Party.swift; sourceTree = "<group>"; };
 		EDEB83D44AA9684312C4DEF3 /* Parade.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Parade.swift; sourceTree = "<group>"; };
 		F081974329274EA34AB0DEBC /* LookUpBells.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LookUpBells.swift; sourceTree = "<group>"; };
 		F1820CC1990E93F2C452F57D /* Cast.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Cast.swift; sourceTree = "<group>"; };
@@ -612,9 +631,11 @@
 				C85A90B7D53B955604529CFE /* OfficeNoun.app */,
 				DB18D7E872F4F83EA966FFF0 /* OfficeNounHands.xctest */,
 				5A950C43428498C19E0831CD /* OfficeNounMac.app */,
+				CF095B5DF04D43DB1BA3EBC2 /* OfficeNounParty.xctest */,
 				3D1E13D2573CBFB613EF33AE /* OfficeNounTests.xctest */,
 				1BD04A91F12F503CD1CD96D2 /* OfficeNounTV.app */,
 				9205E40A055EE142EB33A93A /* OfficeNounTVHands.xctest */,
+				98E33827CAAA33D764A3EF5D /* OfficeNounTVParty.xctest */,
 				C53C0F4A8575201070CCCCC9 /* OfficeNounTVTests.xctest */,
 				C4F7821024BB722A2C359ED9 /* OfficeNounWidget.appex */,
 			);
@@ -654,6 +675,7 @@
 		D9C1C138654660E6C4CE4D73 /* Tests */ = {
 			isa = PBXGroup;
 			children = (
+				ED71C4C053D6C4783B24865F /* Party.swift */,
 				4B1AC8D104ED366094A3F4BF /* PhoneHands.swift */,
 				5F2B1DBE4A020B46F30FB572 /* PhoneTests.swift */,
 				1FF724665897D161DB6B055A /* StationTests.swift */,
@@ -811,6 +833,24 @@
 			productReference = 5A950C43428498C19E0831CD /* OfficeNounMac.app */;
 			productType = "com.apple.product-type.application";
 		};
+		470BCF13E04D5E8DD345A3CE /* OfficeNounParty */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = B029B4477846EC3F225A2506 /* Build configuration list for PBXNativeTarget "OfficeNounParty" */;
+			buildPhases = (
+				19500BC750CAA6B4424DA076 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				A6B3D776E2CECF009A51E026 /* PBXTargetDependency */,
+			);
+			name = OfficeNounParty;
+			packageProductDependencies = (
+			);
+			productName = OfficeNounParty;
+			productReference = CF095B5DF04D43DB1BA3EBC2 /* OfficeNounParty.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
 		58DE2430FC12063DFC6C5DC3 /* OfficeNounTVHands */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = 24FC70E8EDE4F0E6D370221D /* Build configuration list for PBXNativeTarget "OfficeNounTVHands" */;
@@ -867,6 +907,24 @@
 			productReference = C4F7821024BB722A2C359ED9 /* OfficeNounWidget.appex */;
 			productType = "com.apple.product-type.app-extension";
 		};
+		C8BDB7D279E58293308F6418 /* OfficeNounTVParty */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 9029D39193D96889815A8CE7 /* Build configuration list for PBXNativeTarget "OfficeNounTVParty" */;
+			buildPhases = (
+				2A7C6E837764F346A0FA1FF3 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				34DD8C345DBC420CCA97AAC6 /* PBXTargetDependency */,
+			);
+			name = OfficeNounTVParty;
+			packageProductDependencies = (
+			);
+			productName = OfficeNounTVParty;
+			productReference = 98E33827CAAA33D764A3EF5D /* OfficeNounTVParty.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
 		F762437F05B1E066DA09A690 /* OfficeNounTests */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = 6C4BA43DCC7ABA58C985B6D8 /* Build configuration list for PBXNativeTarget "OfficeNounTests" */;
@@ -907,6 +965,10 @@
 					40DE8BEE5FBDE8F80B41B239 = {
 						ProvisioningStyle = Automatic;
 					};
+					470BCF13E04D5E8DD345A3CE = {
+						ProvisioningStyle = Automatic;
+						TestTargetID = 5B1EF2D6676F3D0F22E7B7F4;
+					};
 					58DE2430FC12063DFC6C5DC3 = {
 						ProvisioningStyle = Automatic;
 						TestTargetID = 1593355F624CDAD6F10EDAA7;
@@ -916,6 +978,10 @@
 					};
 					67A960B25C39F0A1DD0C23A5 = {
 						ProvisioningStyle = Automatic;
+					};
+					C8BDB7D279E58293308F6418 = {
+						ProvisioningStyle = Automatic;
+						TestTargetID = 1593355F624CDAD6F10EDAA7;
 					};
 					F762437F05B1E066DA09A690 = {
 						ProvisioningStyle = Automatic;
@@ -939,8 +1005,10 @@
 				5B1EF2D6676F3D0F22E7B7F4 /* OfficeNoun */,
 				2BF2F218241301DFCE95D422 /* OfficeNounHands */,
 				40DE8BEE5FBDE8F80B41B239 /* OfficeNounMac */,
+				470BCF13E04D5E8DD345A3CE /* OfficeNounParty */,
 				1593355F624CDAD6F10EDAA7 /* OfficeNounTV */,
 				58DE2430FC12063DFC6C5DC3 /* OfficeNounTVHands */,
+				C8BDB7D279E58293308F6418 /* OfficeNounTVParty */,
 				0437BF94008876A0EB66449B /* OfficeNounTVTests */,
 				F762437F05B1E066DA09A690 /* OfficeNounTests */,
 				67A960B25C39F0A1DD0C23A5 /* OfficeNounWidget */,
@@ -1001,6 +1069,22 @@
 			buildActionMask = 2147483647;
 			files = (
 				CF8EC0D554391B3CE07BC67B /* TelevisionHands.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		19500BC750CAA6B4424DA076 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				7D67774F79AA8E5ECBEA0A90 /* Party.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		2A7C6E837764F346A0FA1FF3 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				1D94983F679C04B7A2F8BD0C /* Party.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -1314,6 +1398,11 @@
 			target = 5B1EF2D6676F3D0F22E7B7F4 /* OfficeNoun */;
 			targetProxy = 3D1A3146AF2E9557FECE8A00 /* PBXContainerItemProxy */;
 		};
+		34DD8C345DBC420CCA97AAC6 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 1593355F624CDAD6F10EDAA7 /* OfficeNounTV */;
+			targetProxy = 7E73762F8698E1214691B3A4 /* PBXContainerItemProxy */;
+		};
 		39448F1891A6F85D53A46148 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			target = 5B1EF2D6676F3D0F22E7B7F4 /* OfficeNoun */;
@@ -1323,6 +1412,11 @@
 			isa = PBXTargetDependency;
 			target = 67A960B25C39F0A1DD0C23A5 /* OfficeNounWidget */;
 			targetProxy = 2BB85DB3A4E9B2FBDF8C459A /* PBXContainerItemProxy */;
+		};
+		A6B3D776E2CECF009A51E026 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 5B1EF2D6676F3D0F22E7B7F4 /* OfficeNoun */;
+			targetProxy = B50247C50D59A81318CC1717 /* PBXContainerItemProxy */;
 		};
 		DCC1BD1F02EA6346F4424595 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
@@ -1460,6 +1554,20 @@
 			};
 			name = Debug;
 		};
+		5ADE8DC0076B59FB715E433B /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @loader_path/Frameworks @executable_path/Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = xyz.officenoun.tv.party.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = appletvos;
+				SUPPORTED_PLATFORMS = "appletvos appletvsimulator";
+				TARGETED_DEVICE_FAMILY = 3;
+				TEST_TARGET_NAME = OfficeNounTV;
+			};
+			name = Debug;
+		};
 		5AE11678548A05549697C9F6 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -1472,6 +1580,20 @@
 				SUPPORTED_PLATFORMS = "appletvos appletvsimulator";
 				TARGETED_DEVICE_FAMILY = 3;
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/OfficeNounTV.app/OfficeNounTV";
+			};
+			name = Release;
+		};
+		904BAF43B20A7B8E53422BF8 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @loader_path/Frameworks @executable_path/Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = xyz.officenoun.tv.party.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = appletvos;
+				SUPPORTED_PLATFORMS = "appletvos appletvsimulator";
+				TARGETED_DEVICE_FAMILY = 3;
+				TEST_TARGET_NAME = OfficeNounTV;
 			};
 			name = Release;
 		};
@@ -1547,6 +1669,20 @@
 			};
 			name = Debug;
 		};
+		BF9DEE977BC673A5CDF19CC5 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @loader_path/Frameworks @executable_path/Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = xyz.officenoun.tv.party.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_TARGET_NAME = OfficeNoun;
+			};
+			name = Debug;
+		};
 		D763CF542C2516BCC1C14DFC /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -1600,6 +1736,20 @@
 				SUPPORTED_PLATFORMS = "appletvos appletvsimulator";
 				TARGETED_DEVICE_FAMILY = 3;
 				TEST_TARGET_NAME = OfficeNounTV;
+			};
+			name = Release;
+		};
+		F5CCE61C57259FD35F48E965 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @loader_path/Frameworks @executable_path/Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = xyz.officenoun.tv.party.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_TARGET_NAME = OfficeNoun;
 			};
 			name = Release;
 		};
@@ -1657,11 +1807,29 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;
 		};
+		9029D39193D96889815A8CE7 /* Build configuration list for PBXNativeTarget "OfficeNounTVParty" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				5ADE8DC0076B59FB715E433B /* Debug */,
+				904BAF43B20A7B8E53422BF8 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
 		AF0CAA462191463813808B93 /* Build configuration list for PBXNativeTarget "OfficeNoun" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				9AB39FF76AC4387CCD08AA48 /* Debug */,
 				39FF743293996AEA9CE47065 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		B029B4477846EC3F225A2506 /* Build configuration list for PBXNativeTarget "OfficeNounParty" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				BF9DEE977BC673A5CDF19CC5 /* Debug */,
+				F5CCE61C57259FD35F48E965 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;
