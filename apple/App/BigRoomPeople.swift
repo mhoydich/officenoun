@@ -11,7 +11,7 @@ struct BigRoomPeople: View {
     let still: Bool
 
     var body: some View {
-        let square = BigRoomFloor.square, names = names
+        let square = BigRoomFloor.square, names = names, fade = AnyTransition.opacity.animation(.easeOut(duration: 0.25))
         ZStack {
             // The light from their phones falls on the wall and the boards, and it goes behind everybody.
             ForEach(floor.guests) { guest in
@@ -30,8 +30,8 @@ struct BigRoomPeople: View {
                 Text(name.text).font(Big.bold(40)).foregroundStyle(Look.cream.opacity(lit ? 1 : 0.4)).lineLimit(1).truncationMode(.tail)
                     .frame(width: name.wide, height: 48)
                     .position(x: name.x, y: name.y)
-                    .animation(.easeOut(duration: 0.2), value: name.y)
-                    .transition(.opacity.animation(.easeOut(duration: 0.25)))
+                    // It goes out with their phone, because everybody else's is about to be where it was.
+                    .transition(.asymmetric(insertion: fade, removal: still ? fade : .identity))
                     .accessibilityHidden(true)
             }
         }

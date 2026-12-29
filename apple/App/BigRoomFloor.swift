@@ -10,6 +10,8 @@ final class BigRoomFloor: ObservableObject {
     static let holds = 7
     /// Where they come out from, behind the near wall, and how far along they can stand.
     static let door = 104, near = 152, far = 285
+    /// They leave some room by the door, or nobody'd see it when the next one walks into them. If it's crowded they have to use it.
+    private static func front(_ count: Int) -> Int { count > 6 ? near : 164 }
     /// As near as two people can be without one of them saying something.
     private static let close = 18.0
     /// How much room there is for each of them, when there are this many.
@@ -157,7 +159,7 @@ final class BigRoomFloor: ObservableObject {
     /// Where they all ought to be. They stay in whatever order they're really in, or two of them could stand there waiting for each other all night.
     private func place() {
         line.sort { at($0) > at($1) }
-        let gap = Self.gap(line.count, still: false), long = gap * max(0, line.count - 1), left = max(Self.near, min(Self.far - long, lamp - long / 2))
+        let gap = Self.gap(line.count, still: false), long = gap * max(0, line.count - 1), left = max(Self.front(line.count), min(Self.far - long, lamp - long / 2))
         for (i, id) in line.enumerated() { minds[id]?.target = left + long - i * gap }
     }
     private func at(_ id: UUID) -> Double { minds[id]?.at ?? 0 }
@@ -274,7 +276,7 @@ final class BigRoomFloor: ObservableObject {
     /// Everybody else who's on their feet in there and not on the way out.
     private func others(_ all: [Guest], _ id: UUID) -> [UUID] { all.filter { $0.id != id && !$0.leaving && isIn($0.id) }.map(\.id) }
     private func isIn(_ id: UUID) -> Bool { if case .waiting? = minds[id]?.doing { false } else { true } }
-    private func target(for id: UUID) -> Int { line.isEmpty ? max(Self.near, min(Self.far, lamp)) : (minds[line[line.count - 1]]?.target ?? Self.near) }
+    private func target(for id: UUID) -> Int { line.isEmpty ? max(Self.front(1), min(Self.far, lamp)) : (minds[line[line.count - 1]]?.target ?? Self.near) }
 
     private func bump(_ id: UUID, into other: UUID, _ mind: inout Mind, _ now: TimeInterval) {
         mind.doing = .oh(until: now + 0.6)
