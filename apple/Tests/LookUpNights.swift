@@ -376,7 +376,7 @@ enum LookUpNights {
             var said: [String] = []
             switch part {
             case .stable(let stalls, let count): try check((1...6).contains(stalls.count) && Set(stalls.map(\.horse)).count == stalls.count && stalls.allSatisfy { (0..<12).contains($0.horse) } && (1...3).contains(count ?? 1), "horses there are")
-            case .home(let horse, let place, _): said = [Remark.home(place, race: now.derby.raceNumber), Remark.card(horse)]
+            case .home(let horse, let place, _): said = [Remark.home(place, race: now.derby.raceNumber), Remark.card(horse), Remark.rival(now.derby, now.room.players, you: you.id)].compactMap(\.self)
             case .rail(let winner?, _): said = [Remark.name(winner)]
             case .bells(let bells, _): try check(bells.allSatisfy { (0..<6).contains($0) }, "bells there are")
             case .plates(let plates):

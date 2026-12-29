@@ -121,7 +121,7 @@ extension LookUp {
             }
         }
 
-        private func land(_ finger: Int, _ point: CGPoint) {
+        private func land(_ finger: Int, _ point: CGPoint, _: TimeInterval) {
             guard let bar = bar(at: point) else { return }
             on[finger] = bar
             usher.strike(bar)

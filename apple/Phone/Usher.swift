@@ -33,6 +33,8 @@ final class Usher {
     private(set) var stalls: [Part.Stall] = []
     /// Which race it is. The owl likes to say something different every time.
     private(set) var race = 0
+    /// Who beat you, or who you beat.
+    private(set) var rival: String?
 
     // What your hands are up to.
     var stride = 0
@@ -209,6 +211,8 @@ final class Usher {
         if now.room.players != players { players = now.room.players }
         if now.room.activeGame != game { (game, choosing, since.stirred) = (now.room.activeGame, false, time) }
         if now.derby.raceNumber != race { race = now.derby.raceNumber }
+        let rival = Remark.rival(now.derby, now.room.players, you: me.id)
+        if rival != self.rival { self.rival = rival }
         if let scale = JamScale(rawValue: now.jam.scaleIndex), scale != self.scale { self.scale = scale }
         // Everybody who's behind each of them, and that's you as well.
         if case .stable(let all, _) = Part.derby(now.derby, now.room.players, UUID()), all != stalls { stalls = all }

@@ -37,7 +37,7 @@ extension LookUp {
                 Mount(horse: horse, rider: usher.badge.day, square: stand.square, ground: stand.ground, pose: pose, eyes: running ? (count == 2 ? .up : .ahead) : nil, spot: spot, still: still)
                 switch usher.part {
                 case .paddock(let stall): Card(usher: usher, stall: stall, ground: stand.ground, spot: spot).transition(.page)
-                case .home(_, let place, _): Verdict(usher: usher, place: place, says: [Remark.home(place, race: usher.race)], ground: stand.ground, spot: spot, still: still).transition(.page)
+                case .home(_, let place, _): Verdict(usher: usher, place: place, says: [Remark.home(place, race: usher.race), usher.rival].compactMap(\.self), ground: stand.ground, spot: spot, still: still).transition(.page)
                 default: EmptyView()
                 }
                 if let count { word(count, stand).transition(.opacity) }
@@ -59,10 +59,10 @@ extension LookUp {
         }
 
         private var drum: some View {
-            Thumbs(spare: usher.hands ? [] : [spot.way, spot.way.offsetBy(dx: spot.size.width - spot.way.maxX - spot.way.minX, dy: 0)]) { _, point in usher.drummed(at: point) }
+            Thumbs(spare: usher.hands ? [] : [spot.way, spot.way.offsetBy(dx: spot.size.width - spot.way.maxX - spot.way.minX, dy: 0)]) { _, point, time in usher.drummed(at: point, time) }
                 .accessibilityElement()
                 .accessibilityLabel("Drum")
-                .accessibilityHint("Two thumbs, anywhere. The faster you go, the harder your horse tries.")
+                .accessibilityHint("Two thumbs, anywhere. The quicker and steadier you are, the harder your horse tries.")
                 .accessibilityDirectTouch(true, options: [.silentOnTouch])
         }
     }

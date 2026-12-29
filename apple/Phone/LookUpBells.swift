@@ -25,7 +25,7 @@ extension LookUp {
                 }
                 .allowsHitTesting(false)
                 .accessibilityHidden(true)
-                Thumbs(spare: [CGRect(x: 0, y: 0, width: spot.size.width, height: spot.way.maxY)] + (how == .quiet ? [foot] : []), land: { finger, point in
+                Thumbs(spare: [CGRect(x: 0, y: 0, width: spot.size.width, height: spot.way.maxY)] + (how == .quiet ? [foot] : []), land: { finger, point, _ in
                     guard let bell = nearest(point, places) else { return }
                     down[finger] = bell
                     usher.push(bell)

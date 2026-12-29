@@ -14,15 +14,15 @@ extension Usher {
         stir(CACurrentMediaTime(), busy: false)
     }
 
-    /// A thumb's come down. It's a hoof.
-    func drummed(at point: CGPoint) {
+    /// A thumb's come down. It's a hoof. If the phone was a bit slow about saying so, that's no reason to think you can't keep time.
+    func drummed(at point: CGPoint, _ when: TimeInterval) {
         let time = CACurrentMediaTime()
         count += 1
         rings = rings.filter { time - $0.when < 0.6 } + [Ring(id: count, at: point, when: time)]
         touch.feel(Touch.hoof)
         stir(time)
         guard case .race = part else { return }
-        drum.touch(at: time)
+        drum.touch(at: min(time, max(time - 0.2, when)))
         stride += 1
     }
 
