@@ -544,6 +544,27 @@ final class PhoneTests: XCTestCase {
         XCTAssertTrue(issue.page == 12 && press.has(12, sharp: true), "it came down on a small one")
     }
 
+    /// The phone always says when a finger's gone. If it ever forgot to, nobody could turn another page.
+    @MainActor func testAFingerThatGoesMissingLetsGo() {
+        final class Reader: Grip.Hands {
+            var holding = false
+            func mine(_ spot: CGPoint) -> Bool { true }
+            func busy(_ spot: CGPoint) -> Bool { false }
+            func scrolls(_ spot: CGPoint) -> Bool { false }
+            func touch(_ spot: CGPoint) {}
+            func hold(from: CGPoint, to: CGPoint) { holding = true }
+            func pull(to spot: CGPoint) {}
+            func letGo(_ spot: CGPoint, speed: CGVector, moved: Bool) { holding = false }
+        }
+        let reader = Reader(), grip = Grip(hands: reader), page = UIView()
+        page.addGestureRecognizer(grip)
+        grip.touchesBegan([UITouch()], with: UIEvent())
+        XCTAssertTrue(reader.holding)
+        // Nobody hears from that one again, and here comes another.
+        grip.touchesBegan([UITouch()], with: UIEvent())
+        XCTAssertFalse(reader.holding, "it’s still waiting for the first one")
+    }
+
     // MARK: The air field
 
     @MainActor private func umpire(on day: Int = 129) throws -> AirField.Umpire {

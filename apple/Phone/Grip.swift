@@ -34,6 +34,8 @@ final class Grip: UIGestureRecognizer {
     }
 
     override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent) {
+        // The phone always says when a finger's gone. If it ever forgot to, the paper would wait for that one for good.
+        if let finger, event.allTouches?.contains(finger) != true { return giveUp() }
         for touch in touches where finger != nil || touch !== touches.first { ignore(touch, for: event) }
         guard finger == nil, let touch = touches.first, let hands else { return }
         finger = touch
@@ -89,10 +91,14 @@ final class Grip: UIGestureRecognizer {
     }
 
     override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent) {
-        guard let finger, touches.contains(finger) else { return }
-        let held = state == .began || state == .changed
+        if let finger, touches.contains(finger) { giveUp() }
+    }
+
+    /// Nobody meant to let go, so it only falls.
+    private func giveUp() {
+        let held = state == .began || state == .changed, spot = finger?.location(in: view) ?? from
         state = held ? .cancelled : .failed
-        if held { hands?.letGo(finger.location(in: view), speed: .zero, moved: true) }
+        if held { hands?.letGo(spot, speed: .zero, moved: true) }
     }
 
     /// Over the last bit, because it's how it was going when it left that counts. If it had stopped, it had stopped.
