@@ -25,6 +25,11 @@ final class PartyRoom: ObservableObject {
     var currentSnapshotProvider: (() -> ArcadeWorldSnapshot)?
 
     private static let capacity = 8
+    /// Only for finding out. How the television hangs up on somebody, and what the phone saw, in order.
+    static var patient = false
+    static var seen: [String] = []
+    static var from = Date.now
+    static func saw(_ what: String) { seen.append(String(format: "%.2f ", Date.now.timeIntervalSince(from)) + what) }
     private static let serviceType = "_officenoun._tcp"
     private var latest: ArcadeWorldSnapshot?
 
@@ -346,8 +351,17 @@ private extension PartyRoom {
                 connection.cancel()
                 return
             }
-            connection.send(content: frame, contentContext: .finalMessage, isComplete: true,
-                            completion: .contentProcessed { [connection] _ in connection.cancel() })
+            PartyRoom.saw("tv says no")
+            guard PartyRoom.patient else {
+                connection.send(content: frame, contentContext: .finalMessage, isComplete: true,
+                                completion: .contentProcessed { [connection] _ in connection.cancel() })
+                return
+            }
+            connection.send(content: frame, contentContext: .finalMessage, isComplete: true, completion: .contentProcessed { _ in })
+            Task { [connection] in
+                try? await Task.sleep(for: .seconds(3))
+                connection.cancel()
+            }
         }
     }
 
@@ -419,6 +433,8 @@ private extension PartyRoom {
             self.drop(peer, reason: "Pairing timed out. Check Wi-Fi and try again.")
         }
         peer.connection.stateUpdateHandler = { @Sendable [weak self, weak peer] state in
+            let words = "\(state)"
+            Task { @MainActor [weak self, weak peer] in if let self, let peer { PartyRoom.saw((self.server === peer ? "phone " : "tv ") + words) } }
             guard case .failed(let error) = state else { return }
             Task { @MainActor [weak self, weak peer] in
                 guard let self, let peer else { return }
@@ -433,6 +449,7 @@ private extension PartyRoom {
         peer.connection.receive(minimumIncompleteLength: 1, maximumLength: 16_384) {
             @Sendable [weak self, weak peer] data, _, complete, error in
             Task { @MainActor [weak self, weak peer] in
+                if let self, let peer { PartyRoom.saw("\(self.server === peer ? "phone" : "tv") hears \(data?.count ?? -1) bytes, over: \(complete), \(error.map { "\($0)" } ?? "fine"), still here: \(self.active(peer))") }
                 guard let self, let peer, self.active(peer) else { return }
                 if let data {
                     peer.buffer.append(data)

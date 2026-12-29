@@ -616,6 +616,30 @@ final class PhoneTests: XCTestCase {
     }
 
     /// A real television and two real phones, and they're all in here. Only on the simulator, because a phone in somebody's hand would stop and ask them about the network.
+    @MainActor func testWhatAWrongNumberIsTold() async throws {
+        #if targetEnvironment(simulator)
+        let television = PartyRoom(localName: "The test card")
+        defer { television.disconnect() }
+        let engine = ArcadeEngine(lessons: try library().lessons, today: 127)
+        func world() -> ArcadeWorldSnapshot { engine.snapshot(room: RoomInfo(code: television.roomCode, pin: "", hostName: television.hostName, activeGame: .derby, players: television.players)) }
+        television.currentSnapshotProvider = { world() }
+        television.startHosting(activeGame: .derby, initialSnapshot: world())
+        guard await within(10, { television.state == .hosting }) else { return XCTFail("no room") }
+        var told: [String] = []
+        for i in 0..<12 {
+            PartyRoom.patient = i % 2 == 1
+            (PartyRoom.seen, PartyRoom.from) = ([], .now)
+            let stranger = Wireless(Badge(day: 38 + i))
+            stranger.join(Invitation(code: television.roomCode, number: television.pairingPIN == "000000" ? "111111" : "000000"))
+            _ = await within(25) { if case .off = stranger.line { true } else { false } }
+            told.append("#\(i) \(PartyRoom.patient ? "patient" : "as it is") \(stranger.line) after \(String(format: "%.1f", Date.now.timeIntervalSince(PartyRoom.from))) s: " + PartyRoom.seen.suffix(14).joined(separator: " / "))
+            stranger.leave()
+            try? await Task.sleep(for: .milliseconds(300))
+        }
+        XCTFail("HERE IT IS\n" + told.joined(separator: "\n"))
+        #endif
+    }
+
     @MainActor func testTheRightNumberGetsYouInAndTheWrongOneDoesnt() async throws {
         #if targetEnvironment(simulator)
         let television = PartyRoom(localName: "The test card"), zoe = Wireless(Badge(day: 71, typed: "Zoë")), stranger = Wireless(Badge(day: 38))
