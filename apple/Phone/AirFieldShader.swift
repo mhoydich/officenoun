@@ -179,6 +179,22 @@ fragment half4 field(Page in [[stage_in]], constant float4 *u [[buffer(0)]], tex
         c += (middle + rim * 1.9h) * all;
     }
 
+    // The score. Whoever's in goal stands in front of it.
+    for (int i = 0; i < 2; i++) {
+        float4 k = u[46 + i * 4];
+        float2 at = (i == 0 ? in.at.xy - k.xy : k.xy - in.at.xy) / k.z;
+        if (k.w < .5 || any(at < 0) || at.x >= 37 || at.y >= 6) continue;
+        int x = int(at.x) - 3, y = int(at.y), n = x / 7, l = x - n * 7;
+        float4 four = u[47 + i * 4], last = u[48 + i * 4];
+        half3 color = half3(n % 2 == 0 ? last.rgb : u[49 + i * 4].rgb);
+        half lit = half(x < 0 ? four.x : n < 4 ? four[n] : last.w), next = half(n < 3 ? four[min(n + 1, 3)] : last.w);
+        bool arm = x < 0 && (y == 2 || (x == -3 && y > 2 && y < 5)), bridge = x >= 0 && l == 6 && y == 2, frame = x >= 0 && l < 6;
+        bool eye = frame && l > 0 && l < 5 && y > 0 && y < 5;
+        if (bridge) lit = max(lit, next);
+        if (eye) c = l < 3 ? half3(.95, .93, .88) * (min(lit, 2.h) * .8h) : 0;
+        else if (arm || bridge || frame) c = color * (.035h * lines + lit * .55h + all);
+    }
+
     // Whoever's in goal.
     for (int i = 0; i < 2; i++) {
         float4 head = u[38 + i * 4];
@@ -199,22 +215,6 @@ fragment half4 field(Page in [[stage_in]], constant float4 *u [[buffer(0)]], tex
         }
         bool glasses = paint.a > .9h;
         c = two.rgb * .6h + paint.rgb * (all * 2.2h + (glasses ? .11h : .016h) * lines + half(how.z) * (glasses ? 1.3h : .25h));
-    }
-
-    // The score.
-    for (int i = 0; i < 2; i++) {
-        float4 k = u[46 + i * 4];
-        float2 at = (i == 0 ? in.at.xy - k.xy : k.xy - in.at.xy) / k.z;
-        if (k.w < .5 || any(at < 0) || at.x >= 37 || at.y >= 6) continue;
-        int x = int(at.x) - 3, y = int(at.y), n = x / 7, l = x - n * 7;
-        float4 four = u[47 + i * 4], last = u[48 + i * 4];
-        half3 color = half3(n % 2 == 0 ? last.rgb : u[49 + i * 4].rgb);
-        half lit = half(x < 0 ? four.x : n < 4 ? four[n] : last.w), next = half(n < 3 ? four[min(n + 1, 3)] : last.w);
-        bool arm = x < 0 && (y == 2 || (x == -3 && y > 2 && y < 5)), bridge = x >= 0 && l == 6 && y == 2, frame = x >= 0 && l < 6;
-        bool eye = frame && l > 0 && l < 5 && y > 0 && y < 5;
-        if (bridge) lit = max(lit, next);
-        if (eye) c = l < 3 ? half3(.95, .93, .88) * (min(lit, 2.h) * .8h) : 0;
-        else if (arm || bridge || frame) c = color * (.035h * lines + lit * .55h + all);
     }
 
     // The hands.

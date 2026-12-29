@@ -367,23 +367,31 @@ enum PuckChecks {
 
     // MARK: Whose finger's whose
 
-    /// Any number of fingers, coming down and going anywhere. Whoever's playing keeps their ring, and nobody's left pushing at nothing.
+    /// Any number of fingers, coming down and going anywhere. The newest always gets a ring, and it's only the other person's if they'd let go of it and it's just over the line.
     private static func whose() async throws {
         try await each(400) { seed in
-            var dice = Rink.Dice(seed: UInt64(seed)), hold = Rink.Hold<Int>(), on: [Int: (side: Rink.Side, near: Bool)] = [:], next = 0
+            var dice = Rink.Dice(seed: UInt64(seed)), hold = Rink.Hold<Int>(), rink = rink(), on: [Int: (side: Rink.Side, at: Rink.Spot)] = [:], resting = Set<Int>(), next = 0
+            for side in Rink.Side.allCases { rink.land(side, at: Rink.Spot(0, side.way * 200)); rink.lift(side) }
             for _ in 0..<400 {
+                rink.run(1)
+                func free(_ side: Rink.Side) -> Bool { hold.holding(side).map(resting.contains) ?? true }
                 if on.count < 5, dice.roll() > 0.4 {
-                    let side = dice.roll() < 0.5 ? Rink.Side.near : .far, deep = dice.roll() * 380, had = hold.holding(side)
+                    let half = dice.roll() < 0.5 ? Rink.Side.near : .far, deep = dice.roll() * 380, at = Rink.Spot(0, half.way * deep), had = hold.holding(half)
+                    let over = deep < Rink.Hold<Int>.over && deep < abs(rink.hands[half]!.at.y) && !free(half) && free(half.other), was = hold.holding(over ? half.other : half)
                     next += 1
-                    let got = hold.land(next, on: side, at: Rink.Spot(0, side.way * deep), end: 351), near = deep < Rink.Hold<Int>.over
-                    if deep > 351, had != nil { try check(!got && hold.holding(side) == had, "the heel of a hand"); continue }
-                    try check(got == (had.map { !near || on[$0]!.near } ?? true), "\(seed): only somebody reaching over is kept waiting")
-                    on[next] = (side, had != nil && near && !got)
-                    try check(hold.holding(side) == (got ? next : had), "\(seed): a finger that's got it has got it")
+                    let got = hold.land(next, at: at, in: rink)
+                    if deep > 351, had != nil { try check(got == nil && hold.holding(half) == had, "the heel of a hand"); continue }
+                    try check(got == (over ? half.other : half), "\(seed): somebody reaching over gets their own ring")
+                    try check(hold.holding(got!) == next, "\(seed): the newest finger's got it")
+                    on[next] = (got!, at)
+                    if let was { resting.insert(was) }
+                    if deep > 351 { resting.insert(next) }
+                    rink.land(got!, at: at)
                 } else if !on.isEmpty {
                     let gone = on.keys.sorted()[min(on.count - 1, Int(dice.roll() * Double(on.count)))], held = Rink.Side.allCases.contains { hold.holding($0) == gone }
                     let side = on.removeValue(forKey: gone)!.side, said = hold.lift([gone])
                     try check(said.count == (held ? 1 : 0) && said.allSatisfy { $0.side == side && $0.now == hold.holding(side) }, "\(seed): it says who's let go")
+                    for (side, now) in said { if let now { rink.take(side, at: on[now]!.at) } else { rink.lift(side) } }
                 }
                 for side in Rink.Side.allCases {
                     let theirs = on.filter { $0.value.side == side }
@@ -392,6 +400,11 @@ enum PuckChecks {
             }
             _ = hold.lift(Set(on.keys))
             try check(Rink.Side.allCases.allSatisfy { hold.holding($0) == nil }, "everybody's let go")
+        }
+        // The first one in goes for the lamp. They're at the near end, whichever side of the line they touched, unless they went all the way over to the other ring.
+        for (at, side) in [(Rink.Spot(3, -6), Rink.Side.near), (Rink.Spot(0, -80), .near), (Rink.Spot(3, 6), .near), (Rink.Spot(0, -200), .far)] {
+            var hold = Rink.Hold<Int>()
+            try check(hold.land(1, at: at, in: rink()) == side && hold.holding(side) == 1, "somebody on their own, at \(at.y)")
         }
     }
 
@@ -414,8 +427,8 @@ enum PuckChecks {
         rink.land(.far, at: Rink.Spot(20, -250))
         try check(hears(&rink, .owlWent(.far)) && rink.seats.far == .person, "he hops off")
         rink.lift(.far)
-        rink.run(480 * 2)
-        try check(rink.pace == 1 && !rink.missing(.far), "two seconds is nothing")
+        rink.run(480 * 5 / 2)
+        try check(rink.pace == 1 && !rink.missing(.far), "two and a half seconds is nothing")
         rink.run(480 * 3)
         let still = rink.puck.at
         rink.run(480 * 20)

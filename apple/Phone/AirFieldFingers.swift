@@ -35,10 +35,7 @@ extension AirField {
         }
 
         override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
-            for touch in touches {
-                let spot = spot(touch), side = spot.y < 0 ? Rink.Side.far : .near
-                if fingers.land(touch, on: side, at: spot, end: umpire.rink.end) { umpire.land(side, at: spot) }
-            }
+            for touch in touches { if let side = fingers.land(touch, at: spot(touch), in: umpire.rink) { umpire.land(side, at: spot(touch)) } }
         }
 
         override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent?) {
@@ -50,7 +47,7 @@ extension AirField {
 
         private func lift(_ touches: Set<UITouch>) {
             // If there's another finger still there, the ring goes back to that one.
-            for (side, now) in fingers.lift(touches) { if let now { umpire.land(side, at: spot(now)) } else { umpire.lift(side) } }
+            for (side, now) in fingers.lift(touches) { if let now { umpire.take(side, at: spot(now)) } else { umpire.lift(side) } }
         }
     }
 }

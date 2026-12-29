@@ -61,7 +61,7 @@ extension AirField {
 
         fileprivate func tick(_ link: CADisplayLink) {
             // As quick as the phone goes, unless there's nobody here.
-            let quick: Float = umpire.alone ? 60 : 120
+            let quick: Float = umpire.alone && umpire.won == nil ? 60 : 120
             if link.preferredFrameRateRange.preferred != quick { link.preferredFrameRateRange = .init(minimum: 60, maximum: quick, preferred: quick) }
             umpire.run(to: link.targetTimestamp)
             fit()
