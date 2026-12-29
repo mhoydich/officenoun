@@ -473,6 +473,18 @@ struct SavedReminders: Equatable, Sendable {
         entries.removeAll { $0.id == id }
     }
 
+    /// Reminders whose programme isn't at its old time any more, each with where it went, if that is within two hours.
+    func moved(in guide: Guide, at now: Date) -> [(old: ReminderEntry, new: Programme?)] {
+        entries.compactMap { entry in
+            guard entry.notifyDate > now, let shows = guide.channels[entry.channel]?.shows,
+                  let last = shows.last, entry.start < last.end,
+                  !shows.contains(where: { $0.id == entry.id && $0.title == entry.title }) else { return nil }
+            func distance(_ show: Programme) -> TimeInterval { abs(show.start.timeIntervalSince(entry.start)) }
+            let near = shows.filter { $0.title == entry.title && $0.start > now && distance($0) <= 7200 }
+            return (entry, near.min { distance($0) < distance($1) })
+        }
+    }
+
     mutating func pruneExpired(at now: Date) {
         entries.removeAll { $0.start <= now }
     }

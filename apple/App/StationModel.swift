@@ -26,7 +26,7 @@ enum PlayerCommand: Equatable {
 final class StationModel: ObservableObject {
     let library: StationLibrary
     let service: BroadcastService
-    let reminders = ReminderManager()
+    let reminders = ReminderManager.shared
 
     @Published var now: Date
     @Published var section = SectionID.live
@@ -57,6 +57,7 @@ final class StationModel: ObservableObject {
         self.library = library
         self.now = now
         self.service = service
+        if rememberLastChannel, let last = Channel(rawValue: lastChannel) { selectedStation = last }
     }
 
     var today: Int { OfficeCalendar.day(at: now) }
@@ -241,6 +242,7 @@ final class StationModel: ObservableObject {
             now = Date()
             guide.merge(fresh, at: now)
             offline = Set(Channel.allCases).subtracting(fresh.channels.keys)
+            await followMovedReminders(in: fresh)
             await service.store(guide)
             cacheStats = await service.cacheStats(at: now)
         } catch {
@@ -252,12 +254,27 @@ final class StationModel: ObservableObject {
         }
     }
 
+    /// A programme that moves is a new listing, so its old reminder would announce whatever took its place.
+    private func followMovedReminders(in fresh: Guide) async {
+        for (old, new) in savedReminders.moved(in: fresh, at: now) {
+            reminders.remove(programmeID: old.id)
+            var followed: Programme?
+            if let new, reminderPermission == .authorized, await reminders.schedule(for: new) == .authorized { followed = new }
+            var list = savedReminders
+            list.remove(old.id)
+            if let followed { list.add(followed) }
+            savedRemindersRaw = list.encoded
+        }
+    }
+
     func listen() async {
         now = Date()
         pruneExpiredReminders()
+        #if !os(iOS)
         reminders.attach { [weak self] url in
             self?.open(url)
         }
+        #endif
         reminderPermission = await reminders.permissionStatus()
         if guide.channels.isEmpty {
             let recent = await service.cached(at: now)

@@ -226,6 +226,9 @@ targets:
     sources:
       - path: Resources/OfficeNoun.icns
         buildPhase: resources
+    dependencies:
+      # SwiftUI's own player for the Mac isn't linked by itself.
+      - sdk: AVKit.framework
     info:
       path: Configuration/macOS.plist
       properties:

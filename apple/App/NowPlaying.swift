@@ -12,7 +12,7 @@ import AppKit
 @MainActor
 final class NowPlayingBridge {
     private var commandTargets: [(MPRemoteCommand, Any)] = []
-    private var isActive = false
+    private(set) var isActive = false
 
     func configure(
         onPlay: @escaping @MainActor () -> Void,
@@ -31,7 +31,7 @@ final class NowPlayingBridge {
         ]
         for (command, action) in commands {
             command.isEnabled = true
-            let token = command.addTarget { _ in
+            let token = command.addTarget { @Sendable _ in
                 Task { @MainActor in action() }
                 return .success
             }
@@ -60,10 +60,10 @@ final class NowPlayingBridge {
             let size = CGSize(width: artwork.width, height: artwork.height)
             #if canImport(UIKit)
             let image = UIImage(cgImage: artwork)
-            info[MPMediaItemPropertyArtwork] = MPMediaItemArtwork(boundsSize: size) { _ in image }
+            info[MPMediaItemPropertyArtwork] = MPMediaItemArtwork(boundsSize: size) { @Sendable _ in image }
             #elseif canImport(AppKit)
             let image = NSImage(cgImage: artwork, size: size)
-            info[MPMediaItemPropertyArtwork] = MPMediaItemArtwork(boundsSize: size) { _ in image }
+            info[MPMediaItemPropertyArtwork] = MPMediaItemArtwork(boundsSize: size) { @Sendable _ in image }
             #endif
         }
         MPNowPlayingInfoCenter.default().nowPlayingInfo = info
@@ -89,6 +89,7 @@ final class NowPlayingBridge {
 #else
 @MainActor
 final class NowPlayingBridge {
+    let isActive = false
     func configure(
         onPlay: @escaping @MainActor () -> Void,
         onPause: @escaping @MainActor () -> Void,
