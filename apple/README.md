@@ -1,35 +1,42 @@
 # Office Noun for Apple devices
 
-Watch **The Office** and **The Walls**, look up an artist in the local-time guide, save a daily Noun or take a picture lesson from the University of El Segundo.
+On iPhone it's a museum at night. It opens in the dark, an owl finds the switch, and he walks you round by the clock. On Apple TV and Mac it's the station: two live channels, a guide, a new Noun every day and 36 picture lessons.
 
-Open [OfficeNoun.xcodeproj](OfficeNoun.xcodeproj) in Xcode, pick a shared scheme and press Run. The project includes all 36 lesson cards and the art needed to draw every daily Noun. It has no third-party runtime dependencies.
+Open [OfficeNoun.xcodeproj](OfficeNoun.xcodeproj) in Xcode, pick a shared scheme and press Run. Everything it needs to start is in the project, and there's no third-party code in the app.
 
-| Scheme | Destination | Minimum |
-| --- | --- | --- |
-| `OfficeNoun` | iPhone and iPad | iOS 17 |
-| `OfficeNounTV` | Apple TV | tvOS 17 |
-| `OfficeNounMac` | Mac | macOS 14 |
+| Scheme | Destination | Minimum | Made from |
+| --- | --- | --- | --- |
+| `OfficeNoun` | iPhone, with a widget | iOS 17 | `Phone`, `Core` |
+| `OfficeNounTV` | Apple TV | tvOS 17 | `App`, `Core` |
+| `OfficeNounMac` | Mac | macOS 14 | `App`, `Core` |
 
-Use a recent Xcode with Swift 6 and the relevant platform and simulator runtime installed. A simulator needs no developer account. Installing on a device needs an Apple Developer team. The identifier `xyz.officenoun.tv` becomes permanent with the first upload to App Store Connect.
+Use Xcode 26 with the simulator you want installed. A simulator needs no developer account. A real device needs an Apple Developer team.
 
-## Try the iPhone app in Codex Cloud
+## The museum (iPhone)
 
-Start a [Cloud task](https://learn.chatgpt.com/docs/cloud) with the Apple project from this branch or the extracted source archive. If native iPhone preview is available, use this prompt.
+- **The room.** One picture at a time, under its own lamp. Swipe to walk, tap the picture to step closer, pinch to step closer still, tap the lamp to turn it off, tap the wall for a note.
+- **The owl.** He does the same rounds as the television channel, a minute behind it, so everybody who's in with him is at the same picture. Tap him for the map. Wander off and there's a way back to him.
+- **You.** Somebody new every day from midnight in Los Angeles, the same for everybody. Tap yourself for a visitor's pass you can send. The widget shows who it is today.
+- **The television.** Turn the phone on its side. It has Picture in Picture and AirPlay.
+- **After hours.** The moon opens the games. They're for people in the same room, and one phone is enough.
+- **Sound and touch.** Every sound moves the light, and anything you do yourself you can feel. It keeps quiet for the ring switch unless you ask it not to. Reduce Motion, VoiceOver and larger type all work.
+- **Links.** `officenoun://you`, `map`, `cards`, `hours`, `tv` and `owl`. Anything else opens the front door.
 
-> Open the existing OfficeNoun.xcodeproj in the apple folder or at the root of the extracted archive. Use the OfficeNoun scheme for a live iPhone preview. Run the hosted tests. Start on Live TV, open The Walls, try the Artist button, then save a Noun and hold a picture lesson. If the streams are unreachable, still test the offline screens. Report the device, runtime and any missing capabilities. Leave signing, releases and website files alone.
+The rooms come from the same public files as officenoun.xyz and are kept on the phone, so they're there without a signal. The pictures aren't in this repository. They belong to the artists, hang whole with the name beside them, and are never put next to a coin.
 
-## Using the station
+Where things are: `Core` knows the rules and nothing about the screen. In `Phone`, `Museum` says what happened, `Senses` decides what that sounds, feels and looks like, `Room` and `Wall` draw it, and `Air` is the light. `Band` is the instrument the games play on.
 
-- **Live TV** starts playback when you select a channel. AVKit handles transport, Picture in Picture (iOS/iPadOS), AirPlay and Now Playing system controls. Flip directly between **01 Office** and **02 Walls** inside the player, set a **Sleep Timer** (`15 / 30 / 60 min` or end of programme), jump back to the live edge if behind, mute, or rely on graceful auto-reconnect on stalls. On **The Walls**, choose **Artist** (or enable opt-in **Auto-ID**) to identify the work at the player's broadcast timestamp, copy the credit, or open the artwork page. On Apple TV, swipe down to open **Artist** (The Walls) or **Up Next** (both channels, with Sleep Timer). On Mac, use the **Menu Bar** companion, **Float on Top** pin button, and keyboard shortcuts (`⌘1–4`, `⇧⌘1–2`, `⌘K`, `⌘M`, `⌘I`, `⌘R`, `⌘,`, `Space`, `Escape`). The Office rooftop sky shifts softly with El Segundo's time of day.
-- **Guide** groups listings into **On now**, **Coming up**, **Later today**, and **Tomorrow** in your local time zone (with optional El Segundo Pacific time inside expanded details). Filter **The Walls** with tappable artist chips, search programmes or artists, jump back to On now, share listings, and schedule local 1-minute **Remind me** notifications (iOS, iPadOS, macOS). A dated cache covers outages and expires automatically.
-- **Nouns** rolls over at midnight in Los Angeles with a live countdown. Swipe the portrait left/right to browse, shuffle for a random colleague, search by day/department/trait, filter by **All**, **Saved**, **Originals (1–10)** or department chips, and export crisp **collector card PNG** or **portrait PNG** files via Share or Copy Image. Saved days stay on this device.
-- **School** follows a shared 32-second projector clock across **Look**, **Story**, and **Try it** phases. Hold or choose any lesson, mark lessons **Completed** with progress tracking and **Next unread**, filter/search the 36 cards, tap a card to zoom full screen, or share a lesson. With Reduce Motion or VoiceOver on, class begins on hold.
-- **Shortcuts & Links**: Includes Siri / App Intents (`WatchChannelIntent`, `OpenTodaysNounIntent`, `OpenGuideIntent`) and strict `officenoun://` deep links: `officenoun://watch/office`, `officenoun://guide/walls`, `officenoun://day/1`, `officenoun://school/gps`, `officenoun://saved`, and `officenoun://settings`. Unknown channels, future days, arbitrary media URLs and forwarded query parameters are rejected.
-- **Settings**: Tap the gear icon for Playback, Display & Time, local Reminder status, live Guide Cache stats & clearing, Reset local saves confirmation, privacy info, and Copy Diagnostics.
+## The station (Apple TV and Mac)
+
+- **Live TV** plays **01 Office** and **02 Walls**, with a sleep timer, a way back to live, and reconnection when a stream stalls. On The Walls, **Artist** looks up who made the picture that's on. On Mac there's a menu bar companion, a window that floats on top, and keyboard shortcuts (`⌘1–4`, `⇧⌘1–2`, `⌘K`, `⌘M`, `⌘I`, `⌘R`, `⌘,`, `Space`, `Escape`).
+- **Guide** lists what's on in your own time zone, with a filter for artists and one-minute reminders on Mac. A dated copy covers outages.
+- **Nouns** has one for every day since the office opened. Search them, keep the ones you like and save a portrait.
+- **School** has the 36 lessons, on a shared 32-second clock or at your own pace.
+- **Links** go to `officenoun://watch/office`, `guide/walls`, `day/1`, `school/gps`, `saved` and `settings`. Unknown channels, days that haven't happened and other people's media addresses are turned away.
 
 ## Build and verify
 
-Run in the directory containing this README. The unsigned build checks use temporary Derived Data and remove it on exit. The hosted tests use installed Xcode simulator destinations. The iOS command includes iPad when available and runs one simulator at a time.
+Run these in the folder this README is in. They build without signing, in a temporary folder that's removed afterwards. The iPhone tests run inside the finished app, and then real taps walk round the museum that's open tonight, so they need the internet.
 
 ```sh
 Tools/check.sh
@@ -49,16 +56,16 @@ open "Local/Office Noun.app"
 Optional checks and release helpers run separately.
 
 - `Tools/check.sh live` connects to both public broadcasts, silently checks decoded frames and looks up the credit for a frame from The Walls.
-- `Tools/check.sh render` renders the production SwiftUI views into offscreen Mac windows in five sizes (`Local/Previews/`).
-- `Tools/check.sh screenshots` generates exact App Store Connect display-size PNG screenshots for 6.9" iPhone (`1320×2868`), 13" iPad (`2064×2752`), Apple TV (`1920×1080`), and macOS (`2560×1600`) in `Local/AppStore-Screenshots/`.
+- `Tools/check.sh render` draws the station's screens into Mac windows nobody sees, in five sizes (`Local/Previews/`).
+- `Tools/check.sh screenshots` makes App Store pictures of the station for Apple TV (`1920×1080`) and Mac (`2560×1600`) in `Local/AppStore-Screenshots/`. The iPhone and iPad ones it makes are of the old app, so don't use them.
 - `Tools/publish-apple.sh ios|tvos|macos [--upload]` makes a release archive, and with `--upload` signs it and sends it to TestFlight. `Tools/connect.mjs` asks App Store Connect whether the account is ready and waits until testers can install a build. [Release/AppStore.md](Release/AppStore.md) has the steps.
 - Set `OFFICE_GUIDE` to an absolute path to a saved XMLTV file and `OFFICE_DATE` to its capture instant in ISO 8601 UTC, e.g. `2026-12-28T18:55:00Z`, to check a guide snapshot or include its listings in the renders.
 - `Tools/check.sh parity /path/to/officenoun` checks the first 1,024 days against the website's JavaScript renderer using Node.js. It compares captions and every pixel.
 
 ## Source and privacy
 
-The app requests the public [XMLTV schedule](https://officenoun.pages.dev/guide.xml) while active. It streams the two HLS channels from the Office Noun playlist on request. Selecting Artist sends only the playback timestamp as the lookup parameter to the Walls service. The schedule cache and bookmarked day numbers are local. There is no account, analytics SDK, advertising identifier or wallet integration.
+The iPhone app asks our own two sites, officenoun.xyz and walls-tv.officenoun.pages.dev, for the list of rooms, the pictures and the owl's timetable, and nothing else. It plays the channel's stream when you turn the phone on its side. The TV and Mac apps ask for the public [XMLTV schedule](https://officenoun.pages.dev/guide.xml) and play the two streams, and **Artist** sends only the moment you're watching. There's no account, no analytics, no advertising identifier and no wallet. What you've kept stays on the device.
 
-The original Nouns artwork is CC0. The Office Noun clerk, gallery guard and lesson cards come from this repository. Works shown by The Walls remain with their credited artists. The app does not bundle copies of those works.
+The Nouns artwork is CC0. The clerk, the owl's coat and the lesson cards come from this repository. The lettering is Jost, under the SIL Open Font License, and the licence is in the app. The sounds are ours. Works on the walls belong to the artists named beside them.
 
 The checked-in Xcode project is generated from `project.yml` using XcodeGen 2.45.4. After changing targets or adding files, run `xcodegen generate --spec project.yml`. To intentionally refresh the bundled art from a full site checkout, use `node Tools/import-station.mjs /path/to/officenoun`, then `Tools/brand.sh` and the parity check. These tools are only needed to refresh generated files.

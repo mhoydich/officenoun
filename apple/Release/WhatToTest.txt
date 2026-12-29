@@ -1,10 +1,12 @@
 Thanks for trying Office Noun.
 
 Please try these:
-1. Live TV: open The Office, then switch to The Walls. Lock the phone and see if the sound keeps going. Try Picture in Picture.
-2. The Walls: tap Artist to see who made the picture on screen.
-3. Guide: set a reminder for something coming up.
-4. Nouns: find today's Noun and share its card.
-5. School: open a lesson. Then turn on Airplane Mode and open another one.
+1. It opens in front of a picture. Swipe to walk, or wait and the owl walks you round. Tap a picture to step closer, then pinch.
+2. Tap the owl for his map, and walk to a room a long way off.
+3. Tap the visitor, bottom right. That's you today. Send your pass to somebody.
+4. Turn the phone on its side for the television. Then go to the Home Screen and see if it carries on in a small window.
+5. Tap the moon and play a game with somebody who's in the room with you.
+6. Put the Office Noun widget on your Home Screen. It should show today's visitor.
+7. Turn the sound up, even if you usually keep it off.
 
 If something breaks, take a screenshot and choose Share Beta Feedback.

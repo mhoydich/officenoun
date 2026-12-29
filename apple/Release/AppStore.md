@@ -1,78 +1,9 @@
-# Office Noun · App Store Connect Release Pack
+# Office Noun, from here to the App Store
 
-**Version:** `1.0.0` (each upload gets its own build number)  
-**Bundle Identifier:** `xyz.officenoun.tv` (permanent once the first build is uploaded)  
-**Platforms:** iPhone, iPad, Apple TV, Mac  
-**Minimum OS:** iOS 17.0, iPadOS 17.0, tvOS 17.0, macOS 14.0  
-**Export Compliance:** `ITSAppUsesNonExemptEncryption = NO` (standard HTTPS only)
-
----
-
-## Listing Copy
-
-- **App Name (30 chars max):** `Office Noun`
-- **Subtitle (30 chars max):** `Live TV, Daily Nouns & School`
-- **Primary Category:** `Entertainment`
-- **Secondary Category:** `Education`
-- **Age Rating:** `4+` (No objectionable content, no user-generated feeds, no accounts, no ads, no in-app purchases)
-- **Newer age questions:** Social media: No. Shared Location: No. Dating and Relationships: No. (Check these against the finished app before submitting.)
-- **Price:** Free
-- **Support URL:** `https://officenoun.xyz/about/`
-- **Marketing URL:** `https://officenoun.xyz/`
-- **Privacy Policy URL:** `https://officenoun.xyz/privacy/`
-
-### Promotional Text (170 chars max)
-> Watch The Office and The Walls live, browse the local-time guide with artist filters, meet a new El Segundo Noun every morning, and explore 36 picture lessons offline.
-
-### Keywords (100 chars max)
-> live tv,art gallery,pixel art,nouns,short films,el segundo,picture lessons
-
-### Description
-> Office Noun brings the El Segundo broadcast desk, gallery wall, daily roster, and picture school to iPhone, iPad, Apple TV, and Mac.
->
-> **TWO LIVE CHANNELS**
-> - **01 The Office:** Short films and bumpers from El Segundo around the clock.
-> - **02 The Walls:** Art from the collection, one piece at a time, with playhead-accurate artist credits and an optional Auto-ID mode.
-> - Flip channels directly inside the player, set a sleep timer (15, 30, or 60 minutes, or end of programme), stream with AirPlay, watch in Picture in Picture on iPhone and iPad, or pin the player on top on Mac.
->
-> **LOCAL-TIME PROGRAMME GUIDE**
-> - Grouped into On Now, Coming Up, Later Today, and Tomorrow in your local time zone (with optional El Segundo Pacific time in details).
-> - Filter The Walls by featured artist chips, search upcoming slots, and set local 1-minute reminders before a programme starts.
-> - A dated local cache keeps listings available during brief outages.
->
-> **DAILY NOUNS ROSTER (WORKS OFFLINE)**
-> - A new colleague joins every midnight Pacific time, matching officenoun.xyz pixel for pixel.
-> - Browse back to Day 1, filter by department, trait, originals (Days 1–10), or saved favorites, and export crisp PNG portraits or framed collector cards.
->
-> **UNIVERSITY OF EL SEGUNDO SCHOOL (WORKS OFFLINE)**
-> - Explore all 36 bundled illustrated picture lessons synced to the shared 32-second projector clock (Look, Story, Try it) or hold any card at your own pace.
-> - Track completed lessons, search by era or topic, and tap any card to inspect it full screen.
->
-> **PRIVATE BY DESIGN**
-> - No sign-in, no accounts, no analytics SDKs, no ads, and no wallet integration. Saved Nouns, completed lessons, reminders, and the schedule cache stay on your device.
-
----
-
-## App Privacy (App Store Connect Nutrition Labels)
-
-- **Data Not Collected:** Yes — check **"No, we do not collect data from this app."**
-- **Tracking:** No (`NSPrivacyTracking = false`, declared in `PrivacyInfo.xcprivacy`).
-- **Required Reason APIs:** `UserDefaults` (`CA92.1` — app-only local preferences and saved lists, declared in `PrivacyInfo.xcprivacy`).
-
----
-
-## App Review Notes
-
-> No sign-in or demo account is required.
->
-> 1. Launch on **Live TV** and tap **The Office** or **The Walls** to watch the public HLS broadcasts (`live.officenoun.pages.dev` and `walls-tv.officenoun.pages.dev`).
-> 2. While watching **The Walls**, tap **Artist** (or swipe down on Apple TV to open the **Artist** tab) to look up the artist for the current broadcast frame.
-> 3. Open **Guide** to browse local-time listings, filter The Walls by artist chips, or expand an upcoming programme to test local **Remind me** notifications.
-> 4. Open **Nouns** and **School** to verify full offline functionality, including portrait/collector-card PNG sharing and lesson completion tracking.
->
-> The app contains no account creation, no subscriptions, no ads, and no cryptocurrency or wallet functionality. Original Nouns artwork is CC0; works shown on The Walls remain credited to their respective artists via public stream metadata.
-
----
+**Version** `1.0.0`, and every upload gets its own build number.
+**Bundle identifiers** `xyz.officenoun.tv` for the app and `xyz.officenoun.tv.widget` for its widget. Both are permanent after the first upload.
+**First** iPhone only, iOS 17 or later. An app can add iPad later but can never take it away again, so it isn't in the first build. Apple TV and Mac join the same record when they're ready.
+**Encryption** `ITSAppUsesNonExemptEncryption = NO`. It only uses ordinary HTTPS.
 
 ## Getting a build to TestFlight
 
@@ -81,16 +12,17 @@ GitHub builds, signs and uploads. The Mac you work from doesn't need Xcode.
 ### Set up once
 
 1. **Agreement.** In App Store Connect → **Business**, the account holder accepts the latest agreement.
-2. **Key.** In App Store Connect → **Users and Access → Integrations**, the account holder presses **Request Access** if it's there. Then, under **Team Keys**, make a key with **Admin** access and download its `.p8` file. Apple allows one download, and a key's role can't be changed later.
-3. **App ID.** Run `node Tools/connect.mjs prepare` with `ASC_KEY_ID`, `ASC_ISSUER_ID` and `ASC_KEY_PATH` set. It registers `xyz.officenoun.tv`.
-4. **App record.** Apple only lets a person make this. App Store Connect → **Apps → + → New App**: iOS, `Office Noun`, English (U.S.), `xyz.officenoun.tv`, SKU `office-noun`. Add Apple TV and Mac to the same record later.
+2. **Key.** In App Store Connect → **Users and Access → Integrations**, the account holder presses **Request Access** as soon as the membership is active. Then, under **Team Keys**, make a key with **Admin** access and download its `.p8` file. Apple allows one download, and a key's role can't be changed later.
+3. **Identifiers.** Run `node Tools/connect.mjs prepare` with `ASC_KEY_ID`, `ASC_ISSUER_ID` and `ASC_KEY_PATH` set. It registers the app and the widget.
+4. **App record.** Apple only lets a person make this. App Store Connect → **Apps → + → New App**: iOS, `Office Noun`, English (U.S.), `xyz.officenoun.tv`, SKU `office-noun`.
 5. **Testers.** Run `prepare` again. It makes an internal group called The office, which gets every build without a review, and adds the account holder to it.
-6. **Secrets.** Keep them in a GitHub environment that only the release branch can use. Don't add them as repository secrets too.
+6. **Secrets.** Keep them in a GitHub environment that only the release branch can use, and make that environment before the first upload. Don't add them as repository secrets too.
 
 ```sh
 gh api -X PUT repos/mhoydich/officenoun/environments/testflight --input - <<< '{"deployment_branch_policy":{"protected_branches":false,"custom_branch_policies":true}}'
 gh api -X POST repos/mhoydich/officenoun/environments/testflight/deployment-branch-policies -f name='apple/testflight'
-for name in APPLE_TEAM_ID ASC_KEY_ID ASC_ISSUER_ID ASC_KEY_P8; do gh secret set "$name" --env testflight -R mhoydich/officenoun; done
+for name in APPLE_TEAM_ID ASC_KEY_ID ASC_ISSUER_ID; do gh secret set "$name" --env testflight -R mhoydich/officenoun; done
+gh secret set ASC_KEY_P8 --env testflight -R mhoydich/officenoun < AuthKey_KEYID.p8
 ```
 
 ### Send a build
@@ -103,19 +35,109 @@ gh workflow run office-noun-apple-release.yml --ref apple/testflight -f platform
 
 The run goes green when testers can install the build. Leave out `mode` for a practice run that stops before signing. The build number is the run number × 100, plus the attempt.
 
+Keep the first builds internal. Nobody at Apple reviews those. A build for outside testers is reviewed, and every rule below applies to it.
+
 ### When it doesn't work
 
 | The run says | What it means |
 | --- | --- |
 | `isn't registered yet`, `no app record`, `no "The office" tester group` | A setup step above is missing. |
-| `Cloud signing permission error` | The key isn't an Admin team key. |
-| `Error Downloading App Information` | The app record is missing or the key can't see it. Apple also says this by mistake sometimes, so run it once more first. |
+| `Cloud signing permission error` | Usually the key isn't an Admin team key. If it is, open a case with Apple Developer Support and attach the log. |
+| `Error Downloading App Information` | The app record is missing, or the key can't see it because it isn't Admin. Apple also says this by mistake sometimes, so run it once more first. |
 | `bundle version must be higher` | That build number has been used. Start a new run. |
 | `Apple turned down …` | Apple's own reason is on the next line. |
 
-If a build is in TestFlight but no invitation arrives, open a case with Apple Developer Support under TestFlight. Developers have reported this on accounts opened since October 2026.
+Run `node Tools/connect.mjs status` after an upload. If a build is in TestFlight and a tester is stuck at Invited, send the invitation once more, then open a case under TestFlight. Developers have reported this on accounts opened since October 2026.
 
-### Before the App Store
+If the app ever needs an entitlement, archive with `CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY=- AD_HOC_CODE_SIGNING_ALLOWED=YES`, or the entitlement is lost before signing. Never publish that ad hoc build anywhere.
 
-- The account holder answers the EU trader question under **Business → Compliance**. A trader's address, phone and email are shown to customers in the EU.
-- From April 2027, uploads need the iOS 27 SDK and submissions need iPhone Duo screenshots.
+## Before outside testers
+
+- `https://officenoun.xyz/support/` is live, with a way to reach us, and the privacy page says what the app does.
+- Don't give testers coins, free cards or anything else for testing.
+
+## Before the App Store
+
+- **The artists.** The pictures are theirs. Ask before this goes further than our own testers. If somebody would rather not be in it, their picture comes out the same day.
+- **Countries.** Start with the United States. Links to sites that sell art are only allowed there, so take out "more of theirs" (`Phone/Card.swift`) before adding others. Leave China unticked.
+- **Age checks.** From January 1, 2027, California wants an app from a store to ask the phone for an age range when it's first opened, with or without a sign-in. Texas has a law like it. Apple's `AgeRangeService.isEligibleForAgeFeatures` says when to ask. It needs its own entitlement. This isn't built yet, and it wants a lawyer's eye first.
+- **Seller.** With a personal account the store shows the account holder's legal name. Changing to a company later is slow, and once people sign in with Apple it means moving every account.
+- **EU.** The account holder answers the trader question under **Business → Compliance**. A trader's address, phone and email are shown to customers there.
+- **Dates.** New age-rating questions are due by January 12, 2027. From April 2027, uploads need the iOS 27 SDK and submissions need iPhone Duo screenshots.
+- **What it says about money.** The review notes and the description say there's no cryptocurrency in the app. Anything that changes that has to change them in the same submission.
+
+## The listing
+
+- **Name** (30 letters at most): `Office Noun`
+- **Subtitle** (30): `A small museum with an owl`
+- **Category**: Entertainment, then Education
+- **Price**: free
+- **Support**: `https://officenoun.xyz/support/`
+- **Marketing**: `https://officenoun.xyz/`
+- **Privacy policy**: `https://officenoun.xyz/privacy/`
+
+**Promotional text** (170)
+> It's dark, and an owl finds the switch. Walk round a small museum with him, all day and all night. After hours, stand the phone on a shelf and try to creep up on him.
+
+**Keywords** (100)
+> museum,art,gallery,owl,pixel art,nouns,night,party game,family,couch,widget,el segundo
+
+**Description**
+> It's dark. An owl finds the switch, and you're standing in front of a picture.
+>
+> Office Noun is a small museum on your phone, and it's open all night. The pictures are by people who make things on computers. There are cats, frogs, skeletons and more office clerks than you'd expect. The owl does his rounds by the clock, one picture after another. Walk with him, or wander off.
+>
+> THE ROOMS
+> Swipe to walk. Tap a picture to step closer, and pinch to step closer still. Every note of the music moves the light. The pictures hang whole, with their names and who made them. Tap the owl for his map.
+>
+> YOUR PASS
+> You're somebody new every day, from midnight in El Segundo, California. Send your visitor's pass to a friend, or keep today's visitor on your Home Screen.
+>
+> THE TELEVISION
+> Turn the phone on its side and it's a channel, with the same pictures on it all day and all night.
+>
+> AFTER HOURS
+> Tap the moon for games to play with people who are in the room with you. One phone is enough.
+>
+> No sign-in, no ads, nothing to buy, and nobody's tracking you.
+
+**App privacy**: "No, we do not collect data from this app." No tracking. The one required-reason API is `UserDefaults` (`CA92.1`), for what you've chosen in the app.
+
+## Age rating: 13+
+
+Answer from the walls as they are on the day. As of December 28, 2026:
+
+| Question | Answer |
+| --- | --- |
+| Parental controls, age assurance | No |
+| Unrestricted web access, user content, social media, messaging, shared location, advertising | No |
+| Profanity or crude humor | None |
+| Horror or fear | Infrequent (skeletons, "Pigment Descent", "Dystopic #2") |
+| Alcohol, tobacco or drugs | Infrequent ("Wind Unknown", "Tez Dozen" #212 and #358, "Still Life n.1"). This one makes it 13+. |
+| Dating and relationships | No |
+| Medical information, health and wellness | None, No |
+| Mature or suggestive themes | Infrequent ("Love Burns") |
+| Sexual content or nudity | Look at "The Anatomy of Control" and "Quam COL2" before saying None |
+| Graphic sexual content | None |
+| Cartoon, realistic and graphic violence | None |
+| Guns or other weapons | Infrequent (a sword in "Arpijeez Pirate #015", the dive-bomber postcard) |
+| Gambling, simulated gambling, contests, loot boxes | No, None, None, No |
+
+Screenshots have to suit a four-year-old whatever the rating is, so nothing with smoking in it, and nothing whose artist hasn't said yes.
+
+## Notes for Apple's reviewer
+
+> There's no sign-in and no demo account.
+>
+> 1. The app opens in front of a picture. Swipe to walk, or wait and the owl walks you round. Tap a picture to step closer.
+> 2. Tap the owl for his map: the rooms, the pictures, 36 free postcards, help and privacy.
+> 3. Tap the visitor, bottom right, for today's pass. There's a new visitor at midnight in Los Angeles.
+> 4. Turn the phone on its side, or tap the TV button, for the channel (https://walls-tv.officenoun.pages.dev/walls.m3u8). Go to the Home Screen and it carries on in a small window.
+> 5. Tap the moon for games played by people in the same room. They use one phone, and nothing is sent anywhere.
+> 6. The widget shows today's visitor.
+>
+> Background audio is used for Picture in Picture and AirPlay. Start the channel and go to the Home Screen to see it.
+>
+> The app works the same in every region. It's for a general audience and isn't aimed at children.
+>
+> There are no accounts, purchases, ads or wallets. Some labels on the wall name the network an artwork was made on, such as Tezos or Solana, and one picture has joke prices drawn into it. None of it can be bought in the app. The Nouns artwork is CC0, and the works on the walls belong to the artists named beside them.
