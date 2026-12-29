@@ -3,19 +3,21 @@ import UIKit
 
 /// What goes on after hours: games for real rooms, with real people in them. One phone does for everybody.
 enum Game: String, CaseIterable, Identifiable {
-    case owl, field
+    case owl, field, here
     var id: Self { self }
 
     var name: String {
         switch self {
         case .owl: "don’t wake the owl"
         case .field: "air field"
+        case .here: "new here"
         }
     }
     var room: String {
         switch self {
         case .owl: "across a room. two of you or more."
         case .field: "across a table. two of you, and one lamp."
+        case .here: "on the couch. as many as fit."
         }
     }
 
@@ -23,6 +25,7 @@ enum Game: String, CaseIterable, Identifiable {
         switch self {
         case .owl: Perch(folder: folder, onDone: onDone)
         case .field: AirField(folder: folder, roster: roster, onDone: onDone)
+        case .here: NewHere(folder: folder, roster: roster, onDone: onDone)
         }
     }
 }
@@ -77,6 +80,7 @@ struct Hours: View {
         switch game {
         case .owl: Dozing(folder: folder, still: still)
         case .field: Rally(still: still)
+        case .here: Arrival(folder: folder, roster: roster, still: still)
         }
     }
 }

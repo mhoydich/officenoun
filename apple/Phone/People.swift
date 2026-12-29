@@ -120,7 +120,7 @@ enum Cast {
         return made
     }
 
-    private static func poses(_ all: Squares, glasses: Squares?, lid: UInt32, line: UInt32) -> Poses {
+    static func poses(_ all: Squares, glasses: Squares?, lid: UInt32, line: UInt32) -> Poses {
         // The eyes are the same four by four squares on everybody.
         func eye(_ row: Int, _ column: Int) -> Bool { (12...15).contains(row) && ((11...14).contains(column) || (18...21).contains(column)) }
         // One foot, then the other.

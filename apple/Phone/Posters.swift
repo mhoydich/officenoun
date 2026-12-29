@@ -65,3 +65,53 @@ struct Rally: View {
         canvas.fill(Path(ellipseIn: CGRect(x: lamp.x - puck, y: lamp.y - puck, width: puck * 2, height: puck * 2)), with: .radialGradient(Gradient(colors: [.white, warm]), center: lamp, startRadius: 0, endRadius: puck))
     }
 }
+
+/// Somebody's glasses in the dark. Then the lamp comes on, and it's a watermelon.
+struct Arrival: View {
+    let still: Bool
+    private let people: [Newcomer]
+    @State private var turn = 0
+    @State private var lit = true
+
+    init(folder: URL, roster: Roster, still: Bool) {
+        self.still = still
+        let intake = try? Intake(reading: folder.appendingPathComponent("Heads.json"))
+        people = ["watermelon", "trash can", "piano", "cactus", "robot"].compactMap { name in intake.flatMap { all in all.heads.first { $0.name == name }.map { Newcomer($0, all, roster) } } }
+    }
+
+    var body: some View {
+        GeometryReader { space in
+            let square = (space.size.height / 25).rounded(), middle = CGPoint(x: (space.size.width * 0.7).rounded(), y: 12)
+            ZStack(alignment: .topLeading) {
+                Color(rgb: 0x05060c)
+                if people.indices.contains(turn) {
+                    let who = people[turn], columns = Double(who.columns.lowerBound + who.columns.upperBound + 1) / 2
+                    let place = CGPoint(x: middle.x - columns * square, y: middle.y + 22 - Double(who.top) * square)
+                    RadialGradient(colors: [Look.color(who.wall * 1.9 + 0.05), Look.color(who.wall * 0.7), .clear], center: UnitPoint(x: middle.x / space.size.width, y: 0.3), startRadius: 0, endRadius: space.size.width * 0.52).opacity(lit ? 1 : 0)
+                    drawn(who.poses.standing, square).offset(x: place.x, y: place.y).opacity(lit ? 1 : 0)
+                    // It's all there is of anybody until the lamp's on.
+                    drawn(who.secret.standing, square).offset(x: place.x, y: place.y).opacity(lit ? 0 : 0.8)
+                }
+                Lamp(width: 120, lit: lit).position(x: middle.x, y: middle.y - 1)
+                LinearGradient(colors: [.clear, Color(rgb: 0x05060c).opacity(0.85)], startPoint: UnitPoint(x: 0.5, y: 0.45), endPoint: .bottom)
+            }
+            .frame(width: space.size.width, height: space.size.height, alignment: .topLeading)
+            .animation(still ? nil : .lamp(lit), value: lit)
+        }
+        .task {
+            guard !still, !people.isEmpty else { return }
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .seconds(2.7))
+                lit = false
+                try? await Task.sleep(for: .seconds(0.5))
+                turn = (turn + 1) % people.count
+                try? await Task.sleep(for: .seconds(1.1))
+                lit = true
+            }
+        }
+    }
+
+    @ViewBuilder private func drawn(_ image: CGImage?, _ square: CGFloat) -> some View {
+        if let image { Image(decorative: image, scale: 1).resizable().interpolation(.none).frame(width: square * 32, height: square * 32) }
+    }
+}
