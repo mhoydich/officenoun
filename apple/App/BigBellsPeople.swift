@@ -76,7 +76,8 @@ struct BigBellsShaded: View {
         if let image {
             let one = Image(decorative: image, scale: 1).resizable().interpolation(.none)
             ZStack {
-                if light < 1 { one.renderingMode(.template).foregroundStyle(Color(rgb: shade)).contentTransition(.identity).transition(.identity) }
+                // Always, even in full light, or for a moment on the way up to it you could see the wall through them.
+                one.renderingMode(.template).foregroundStyle(Color(rgb: shade)).contentTransition(.identity)
                 one.contentTransition(.identity).opacity(min(1, max(0, light)))
             }
             .frame(width: size.width, height: size.height)

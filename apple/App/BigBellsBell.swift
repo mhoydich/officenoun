@@ -57,9 +57,9 @@ struct BigBellsBell: View, Equatable {
     /// When he plays one it's lit the moment you hear it, and then it dies away.
     private var light: Animation? { quick ? (lit > 0.5 ? nil : .easeOut(duration: 0.55)) : .lamp(lit > 0.5) }
 
-    /// It's cut into the brass, so there's a bit of light along the bottom of it.
+    /// It's cut into the brass, so there's a bit of light along the bottom of it. However small the bell is, you can still read it.
     private func letter(_ h: CGFloat) -> some View {
-        let text = Text(ArcadeEngine.bellNoteNames[bell % ArcadeEngine.bellNoteNames.count]).font(Big.bold(h * 0.14))
+        let text = Text(ArcadeEngine.bellNoteNames[bell % ArcadeEngine.bellNoteNames.count]).font(Big.bold(max(h * 0.14, 38 * Self.full / wide)))
         return ZStack {
             text.foregroundStyle(Color(rgb: 0xffe7ad).opacity(0.5 * lit)).offset(x: 0.8, y: 1.6)
             text.foregroundStyle(Color(rgb: 0x2a1a08).opacity(0.45 + 0.45 * lit))

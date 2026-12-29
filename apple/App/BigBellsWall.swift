@@ -38,6 +38,7 @@ struct BigBellsWall: View, Equatable {
                     .opacity(0.3 * lit)
             }
             BigLamp(width: 760, lit: lit > 0.5).offset(y: 70 - 540).opacity(0.14 + 0.86 * lit)
+            Look.brass.opacity(0.08 + 0.62 * lit).background(Color(rgb: 0x070908)).frame(width: 6, height: Big.spill + 73).offset(y: (73 - Big.spill) / 2 - 540)
         }
         .animation(.lamp(lit > 0.5), value: lit)
         .allowsHitTesting(false)

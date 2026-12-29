@@ -37,7 +37,10 @@ struct BigBells: View {
             BigBellsRow(plan: plan, evening: evening, hops: night.hops, manner: { manner($0, plan) })
             if let things {
                 BigBellsTop(things: things, plan: plan, lit: 0.05 + 0.95 * room, own: lights.map { max(0, $0 - room) }, phones: plan.people.map { pool($0) })
-                ForEach(0..<ArcadeEngine.bellCount, id: \.self) { i in bell(i, plan, lights, things).equatable().offset(x: plan.bells[i], y: 752 - 540 - plan.wide * BigBellsBrass.shape * 0.432).animation(shuffle, value: plan.bells) }
+                // If they're changing places, the one that's lit goes in front.
+                ZStack {
+                    ForEach(0..<ArcadeEngine.bellCount, id: \.self) { i in bell(i, plan, lights, things).equatable().offset(x: plan.bells[i], y: 752 - 540 - plan.wide * BigBellsBrass.shape * 0.432).animation(shuffle, value: plan.bells).zIndex(lights[i] == 1 ? 1 : 0) }
+                }
                 BigBellsFootlights(many: phase == .idle ? 0 : choir.sequence.count, on: phase == .celebrating ? choir.sequence.count : phase == .playing ? choir.entered.count : 0, soft: things.desk.halo, room: room).equatable()
             }
             if let things { BigBellsUnder(desk: things.desk, lit: 0.05 + 0.95 * room, shade: false) }
@@ -265,56 +268,34 @@ struct BigBellsRow: View {
     let hops: [UUID: Int]
     let manner: (BigBellsPlan.Place) -> Manner
     /// High enough up that nobody's got a bell in front of their face.
-    fileprivate static let longer = 6
-    fileprivate static func stands(_ square: CGFloat) -> CGFloat { BigBellsDesk.back - 540 - square * 16 - (square > 8 ? 4 : 5) * square }
+    private static let longer = 6
+    private static func stands(_ square: CGFloat) -> CGFloat { BigBellsDesk.back - 540 - square * 16 - (square > 8 ? 4 : 5) * square }
     /// Nobody walks in when the picture first goes up. They were there already.
     @State private var open = false
-    @State private var days: [UUID: Int] = [:]
-    @State private var gone: [Gone] = []
-    private struct Gone: Identifiable, Equatable { let id = UUID(), day: Int, x: CGFloat, square: CGFloat }
+    /// What everybody looks like and where they were, because whoever's gone still has to walk off.
+    @State private var seen: [UUID: Seen] = [:]
+    private struct Seen { let day: Int, place: BigBellsPlan.Place }
 
     var body: some View {
+        let gone = evening.still ? [] : seen.values.map(\.place).filter { one in !plan.people.contains { $0.id == one.id } }.sorted { $0.x < $1.x }
         ZStack {
-            ForEach(gone) { one in Leaving(day: one.day, x: one.x, square: one.square, still: evening.still) }
-            ForEach(plan.people) { place in
-                let how = manner(place), day = evening.who(place.id)?.nounDay ?? days[place.id] ?? 0
-                BigBellsWalk(to: place.x, square: plan.square, from: open ? (place.x < 0 ? -1160 : 1160) : nil, still: evening.still) { going in
-                    BigBellsPerson(day: day, square: plan.square, eyes: going == 0 ? how.eyes : .ahead, turned: going == 0 ? how.turned : going < 0, light: how.light, tint: how.tint, hops: hops[place.id] ?? 0, high: how.high, sunk: how.sunk, longer: Self.longer, still: evening.still).equatable()
+            ForEach(plan.people + gone) { place in
+                let how = manner(place), off = gone.contains(place), door: CGFloat = place.x < 0 ? -1160 : 1160
+                BigBellsWalk(to: off ? door : place.x, square: plan.square, from: open ? door : nil, still: evening.still) { going in
+                    BigBellsPerson(day: evening.who(place.id)?.nounDay ?? seen[place.id]?.day ?? 0, square: plan.square, eyes: going == 0 ? how.eyes : .ahead, turned: going == 0 ? how.turned : going < 0, light: how.light, tint: how.tint, hops: hops[place.id] ?? 0, high: how.high, sunk: how.sunk, longer: Self.longer, still: evening.still).equatable()
                         .animation(how.quick ? (how.light > 0 ? nil : .easeOut(duration: 0.5)) : .easeInOut(duration: 0.3), value: how.light)
                 }
                 .offset(y: Self.stands(plan.square))
+                .zIndex(off ? -1 : 0)
                 .transition(.opacity.animation(.easeOut(duration: evening.still ? 0.4 : 0.01)))
             }
         }
         .task { try? await Task.sleep(for: .seconds(0.8)); open = true }
-        .onChange(of: plan.people.map(\.id), initial: true) { old, new in
-            for one in plan.people { days[one.id] = evening.who(one.id)?.nounDay }
-        }
-        .onChange(of: plan) { old, new in
-            let left = old.people.filter { one in !new.people.contains { $0.id == one.id } }.map { Gone(day: days[$0.id] ?? 0, x: $0.x, square: old.square) }
-            guard !left.isEmpty else { return }
-            gone += left
-            Task {
-                try? await Task.sleep(for: .seconds(1.8))
-                gone.removeAll { one in left.contains(one) }
-            }
-        }
-    }
-
-    private struct Leaving: View {
-        let day: Int
-        let x: CGFloat, square: CGFloat
-        let still: Bool
-        @State private var off = false
-
-        var body: some View {
-            BigBellsWalk(to: off ? (x < 0 ? -1160 : 1160) : x, square: square, still: still) { going in
-                BigBellsPerson(day: day, square: square, turned: going < 0, light: 0.8, longer: BigBellsRow.longer, still: still).equatable()
-            }
-            .offset(y: BigBellsRow.stands(square))
-            .opacity(still && off ? 0 : 1)
-            .animation(.easeOut(duration: 0.4), value: off)
-            .onAppear { off = true }
+        .onChange(of: plan.people, initial: true) { for one in plan.people { seen[one.id] = Seen(day: evening.who(one.id)?.nounDay ?? 0, place: one) } }
+        .task(id: gone.map(\.id)) {
+            guard !gone.isEmpty else { return }
+            try? await Task.sleep(for: .seconds(1.8))
+            if !Task.isCancelled { for one in gone { seen[one.id] = nil } }
         }
     }
 }
