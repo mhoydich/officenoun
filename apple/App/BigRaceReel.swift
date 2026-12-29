@@ -65,7 +65,7 @@ final class RaceReel {
     private(set) var won: Double?, winner: Int?
     /// Somebody's asked for less moving about, so the camera stays by the post and they come to it.
     private(set) var still = false
-    private var told = 0.0, race = -1
+    private var told = 0.0, looked = 0.0, race = -1
 
     /// How far round the camera's come since the gate. In the gate it's looking at them all in a row.
     var swing: Double { still ? (opened == nil ? 0 : 1) : round(0, 1.25) }
@@ -175,8 +175,12 @@ final class RaceReel {
 
     /// Nobody holds their phone up in front of somebody else if they can help it, or where somebody nearer's in front of it.
     private func reach(for time: Double) {
+        for i in runners.indices where !runners[i].lights.isEmpty { runners[i].aim += min(4 * time, max(-4 * time, (runners[i].want - runners[i].aim) * (1 - exp(-time / 0.1)))) }
+        // Fifteen times a second's often enough to look for a gap.
+        guard clock - looked > 0.06 else { return }
+        looked = clock
         /// `deep` is how far back it is, and it's only worth keeping clear of if it's somebody's who's here.
-        struct Thing { let deep: Double, box: CGRect, dear: Bool }
+        struct Thing { let deep: Double, box: CGRect, dear: Bool; var worth = 1.0 }
         let paint = RacePainter(reel: self, spill: 0)
         func nose(_ one: Runner) -> Double { paint.across(one.x, Double(one.lane)) }
         func foot(_ one: Runner) -> Double { paint.down(Double(one.lane)) }
@@ -184,12 +188,19 @@ final class RaceReel {
             let q = one.square, it = RacePainter.held(i, of: min(8, one.lights.count), aim: aim)
             return CGRect(x: nose(one) - (42 - it.x) * q, y: foot(one) - (47 + it.up) * q, width: 6 * q, height: 10 * q)
         }
+        /// From their shoulder to the corner of it, in three pieces.
+        func arm(_ i: Int, _ one: Runner, _ aim: Double) -> [CGRect] {
+            let q = one.square, many = min(8, one.lights.count), from = RacePainter.held(i, of: many), to = phone(i, one, aim)
+            let x = nose(one) - (53 - from.x) * q, y = foot(one) - (27 + from.up) * q, along = (to.minX - x) / 3, high = (y - to.maxY) / 3
+            return (0..<3).map { k in CGRect(x: x + along * Double(k), y: y - high * Double(k + 1), width: max(3 * q, along), height: high) }
+        }
         var things: [Thing] = []
         for one in runners {
             let q = one.square, deep = Double(one.lane)
             for i in one.riders.indices {
-                let at = RacePainter.sits(i, of: one.riders.count)
-                things.append(Thing(deep: deep, box: CGRect(x: nose(one) - (37 + at.back) * q, y: foot(one) - (38 + at.up) * q, width: 18 * q, height: 18 * q), dear: !one.lights.isEmpty))
+                // Whoever's behind somebody has only got this side of their face showing, so it's worth more.
+                let at = RacePainter.sits(i, of: one.riders.count), side = i % 2 == 1
+                things.append(Thing(deep: deep, box: CGRect(x: nose(one) - (37 + at.back) * q, y: foot(one) - (38 + at.up) * q, width: (side ? 12 : 18) * q, height: 18 * q), dear: !one.lights.isEmpty, worth: side ? 2 : 1))
             }
             for i in one.lights.indices.prefix(8) { things.append(Thing(deep: deep - 0.1, box: phone(i, one, one.aim), dear: true)) }
         }
@@ -200,16 +211,20 @@ final class RaceReel {
                 // They'd sooner keep still, and they'd sooner have it halfway.
                 var bother = 0.05 * abs(aim) + 0.1 * abs(aim - one.want)
                 for i in one.lights.indices.prefix(8) {
-                    let phone = phone(i, one, aim)
+                    let phone = phone(i, one, aim), whole = phone.width * phone.height
                     for thing in some where thing.box.intersects(phone) {
                         let both = thing.box.intersection(phone)
-                        bother += both.width * both.height / (phone.width * phone.height)
+                        bother += thing.worth * both.width * both.height / whole
                     }
+                    // And their arm's in the way as well.
+                    for piece in arm(i, one, aim) { for thing in some where thing.deep >= mine && thing.box.intersects(piece) {
+                        let both = thing.box.intersection(piece)
+                        bother += 0.7 * thing.worth * both.width * both.height / whole
+                    } }
                 }
                 if bother < best.bother { best = (aim, bother) }
             }
             runners[k].want = best.aim
-            runners[k].aim += min(4 * time, max(-4 * time, (best.aim - one.aim) * (1 - exp(-time / 0.1))))
         }
     }
 
