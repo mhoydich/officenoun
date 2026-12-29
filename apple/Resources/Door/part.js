@@ -38,7 +38,6 @@ export function derby({ phase, runners, picks, countdown, standings, winnerHorse
 export const button = ({ is, over, how }) => is === 'paddock' ? ['they’re off', 'derbyStartRace'] : over ? ['again', 'derbyReset'] : how === 'quiet' ? ['play us a tune', 'bellStart'] : is === 'quiz' ? ['ask us something', 'quizStart'] : is === 'podium' ? ['again', 'quizStart'] : []
 export const busy = part => part.is === 'gate' || part.is === 'race'
 
-/** How bright it is here with nothing going on. */
 export function rests({ is, place, how, right, yours }, loud = 0) {
 	const won = place === 1 ? 0.88 : 0.32
 	return { stable: 0.2, quiz: 0.2, paddock: 0.4, gate: 0.1, race: 0.2 + 0.74 * loud, home: won, podium: won, glass: 0.24, bells: { quiet: 0.26, listen: 0.08, ring: 0.5, lovely: 0.75, oops: 0.04 }[how], plates: right != null && right === yours ? 0.7 : 0.12 }[is] ?? 0.3
@@ -69,7 +68,6 @@ export const instrument = (you, players) => max(0, phones(players).indexOf(you))
 const SCALES = [[60, 62, 64, 67, 69, 72, 74, 76], [60, 62, 64, 65, 67, 69, 71, 72], [57, 60, 62, 64, 67, 69, 72, 74]]
 const midi = (note, scale) => note > 15 ? clamp(24, note, 108) : SCALES[scale][max(0, note) % 8] + 12 * (max(0, note) >> 3)
 
-/** Lowest first. The television's second octave starts before its first one's finished. */
 export function bars(one, scale) {
 	if (one === 2) return ['kick', 'tom', 'snare', 'clap', 'hi-hat'].map((name, i) => ({ voice: [4, 7, 5, 8, 6][i], note: 0, name }))
 	const pitches = new Map(), bass = one === 1 && 12
@@ -79,15 +77,14 @@ export function bars(one, scale) {
 	return (one > 2 ? all.slice(-10) : all.slice(0, 10)).map(([pitch, note]) => ({ voice: [3, 2, 4, 0, 1][one], note: bass ? pitch : note, name: 'C C# D D# E F F# G G# A A# B'.split(' ')[pitch % 12] + ((pitch / 12 | 0) - 1) }))
 }
 
-/** How loud you are is how hard he tries, and how bright your phone is. */
 export class Drum {
-	loud = 0; given = 0; beats = 0; last = -9; sent = -9
+	given = 0; beats = 0; last = -9; sent = -9
+	get loud() { return 1 - exp(-((this.beats / 4.2) ** 1.3)) }
 	touch(time) {
 		this.pass(time)
 		if (time - this.last <= 0.035) return
 		this.last = time
 		this.beats += 1 / 0.9
-		this.hear()
 	}
 	cheer(time) {
 		this.pass(time)
@@ -102,9 +99,7 @@ export class Drum {
 		this.clock = max(this.clock ?? time, time)
 		this.beats *= exp(-gone / 0.9)
 		this.given = max(0, this.given - gone * 0.32)
-		this.hear()
 	}
-	hear() { this.loud = 1 - exp(-((this.beats / 4.2) ** 1.3)) }
 }
 
 /** A handful at once is a chord. After that it's ten a second. */
@@ -120,11 +115,10 @@ export class Strum {
 	}
 }
 
-/** Once every phone's answered, whoever's been here longest tells the television not to wait for itself. Twice would skip the answer. */
+/** Once every phone's answered, the first of them tells the television not to wait for itself. Twice would skip the answer. */
 export class Nudge {
 	due({ room: { activeGame, players }, quiz: { phase, question, roundIndex, answers, streaks, secondsRemaining } }, you, time) {
 		const now = activeGame === 'quiz' && phase === 'question' && question && roundIndex + question.id, all = phones(players), host = players.find(one => one.isHost)?.id
-		// If somebody's ever answered with the remote, they get as long as anybody.
 		const waits = now && this.asked !== now && all[0] === you && secondsRemaining > 1 && all.every(id => answers.has(id)) && host && !answers.has(host) && !streaks.has(host)
 		this.since = waits ? this.since ?? time : null
 		if (!now) this.asked = null
@@ -138,12 +132,13 @@ export class Nudge {
 /** The television only ever says how things are, so this works out what's happened. */
 export class Watch {
 	pull = 1
+	clear() { this.pull = 1; this.surge = this.front = false }
 	see(now, you) {
 		const { before, heard } = this, news = [], tell = (is, more) => { news.push({ is, ...more }) }, { recentNotes: notes, currentStep: step } = now.jam, game = now.room.activeGame
 		this.before = now
 		this.heard = new Set(notes.map(one => one.id))
 		if (!before) return news
-		if (before.room.activeGame !== game) { this.pull = 1; this.surge = this.front = false; tell('game') }
+		if (before.room.activeGame !== game) { this.clear(); tell('game') }
 		else if (game !== 'jam') this[game](before[game], now[game], you, tell, now)
 		else {
 			if (now.jam.isPlaying && step % 4 === 0 && before.jam.currentStep !== step) tell('beat')
@@ -155,7 +150,7 @@ export class Watch {
 	derby(before, now, you, tell) {
 		const { phase, runners, countdown, elapsed } = now, ran = race => race.runners.find(one => one.id === now.picks.get(you)), mine = ran(now), fresh = before.phase !== phase
 		if (phase === 'countdown') return (fresh || before.countdown !== countdown) && tell('knock', { count: clamp(1, countdown, 3) })
-		if (phase === 'racing' && fresh) { this.pull = 1; this.surge = this.front = false; tell('gate') }
+		if (phase === 'racing' && fresh) { this.clear(); tell('gate') }
 		if (!mine || phase === 'paddock') return
 		if (mine.finishSeconds != null) return ran(before)?.finishSeconds == null && tell('home', { place: derby(now, [], you).place })
 		const others = runners.filter(one => one !== mine && one.finishSeconds == null), turns = (is, up, down) => { if (!this[is] && up) tell(is); this[is] = this[is] ? !down : up }
@@ -219,7 +214,7 @@ const HOME = [
 	['he stopped to say hello.', 'he saw a friend.'],
 	['nobody told him it was a race.', 'he’s only here for the grass.']
 ]
-export const placed = place => ['first.', 'second.', 'third.', 'fourth.', 'fifth.', 'sixth.', 'seventh.', 'eighth.'][place - 1] ?? 'home.'
+export const placed = place => ('first second third fourth fifth sixth seventh eighth'.split(' ')[place - 1] ?? 'home') + '.'
 export const homely = (place, race) => pick(HOME[clamp(1, place, 6) - 1], race)
 export function answer(yours, right, round) {
 	const it = `it was ${'abcd'[right] ?? 'none of them'}.`
@@ -228,34 +223,32 @@ export function answer(yours, right, round) {
 export const podium = (place, many) => many < 2 ? 'you’re the best in the room.' : place === 1 ? 'you can hold the torch next time.' : place === 2 ? 'that’s nearly all of them.' : place === many ? 'you were very good company.' : 'that’s better than i did.'
 
 const HORSES = [
-	['true copper', 'first horse in, first name on the wall. goes a little green in the rain.'],
-	['second coffee', 'the first one didn’t take. this one has.'],
-	['reply all', 'doesn’t like going anywhere on its own.'],
-	['casual friday', 'owns one shirt with a collar and won’t be wearing it.'],
-	['out of office', 'limited access to email. shows up anyway.'],
-	['paper jam', 'runs fine until somebody’s watching.'],
-	['per my last email', 'isn’t upset. it’s said so twice.'],
-	['lost badge', 'somebody had to let it in this morning.'],
-	['fire drill', 'leaves in a hurry, then stands in the parking lot.'],
-	['the other monday', 'no, not that one. the other one.'],
-	['snack drawer', 'second one down. everybody knows, nobody says.'],
-	['quick question', 'it’s never quick, and there’s usually two.']
+	'true copper: first horse in, first name on the wall. goes a little green in the rain.',
+	'second coffee: the first one didn’t take. this one has.',
+	'reply all: doesn’t like going anywhere on its own.',
+	'casual friday: owns one shirt with a collar and won’t be wearing it.',
+	'out of office: limited access to email. shows up anyway.',
+	'paper jam: runs fine until somebody’s watching.',
+	'per my last email: isn’t upset. it’s said so twice.',
+	'lost badge: somebody had to let it in this morning.',
+	'fire drill: leaves in a hurry, then stands in the parking lot.',
+	'the other monday: no, not that one. the other one.',
+	'snack drawer: second one down. everybody knows, nobody says.',
+	'quick question: it’s never quick, and there’s usually two.'
 ]
-export const horse = id => HORSES[(id % 12 + 12) % 12]
+export const horse = id => HORSES[(id % 12 + 12) % 12].split(': ')
 
 export const say = (what, how = {}) => ({ [what]: typeof how === 'object' ? how : { _0: how } })
-/** Who you are, and that you know the number, without saying what it is. */
 export function hello({ code, number, nonce, id, name, day }) {
-	const key = sha256(letters(code.toUpperCase() + ':' + number)), pad = by => Array.from({ length: 64 }, (_, i) => key[i] ^ by), proof = hex(sha256([...pad(0x5c), ...sha256([...pad(0x36), ...letters(nonce + ':' + id + ':' + name)])]))
+	const key = sha256(letters(code.toUpperCase() + ':' + number)), pad = by => Array.from({ length: 64 }, (_, i) => key[i] ^ by), proof = [...sha256([...pad(0x5c), ...sha256([...pad(0x36), ...letters(nonce + ':' + id + ':' + name)])])].map(byte => byte.toString(16).padStart(2, 0)).join('')
 	return { authRequest: { player: { id, name, nounDay: day, colorHex: 0, device: 'phone', isHost: false, isBot: false, isVerified: false, isReady: false }, proof } }
 }
 export const snag = reason => reason.includes('PIN') ? 'number' : reason.includes('full') ? 'full' : reason.includes('already in the room') ? 'twice' : 'lost'
-/** A name, the way the television would tidy it up. */
 export function tidy(name = '') {
 	const trim = (text, spaces) => text.replace(RegExp(`^[${spaces}]+|[${spaces}]+$`, 'gu'), '')
 	return trim([...trim(name, '\\p{Z}\\t-\\r\\x85\\u200b').replace(/[\p{Cc}\p{Cf}\p{Cs}]/gu, '')].slice(0, 18).join(''), '\\p{Zs}\\t') || null
 }
-const hex = bytes => [...bytes].map(byte => byte.toString(16).padStart(2, 0)).join(''), letters = text => new TextEncoder().encode(text)
+const letters = text => new TextEncoder().encode(text)
 export const somebody = () => '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, one => (one ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> one / 4).toString(16)).toUpperCase()
 
 // A page that hasn't come over https isn't given one of these, so here's one.
@@ -263,19 +256,20 @@ const primes = []
 for (let n = 2; primes.length < 64; n++) if (primes.every(one => n % one)) primes.push(n)
 const bits = root => root % 1 * 2 ** 32 | 0, ROUND = primes.map(n => bits(Math.cbrt(n))), turn = (x, n) => x >>> n | x << 32 - n
 export function sha256(some) {
-	const { length } = some, bytes = new Uint8Array((length + 8 >> 6) + 1 << 6), view = new DataView(bytes.buffer), state = primes.slice(0, 8).map(n => bits(Math.sqrt(n))), w = []
+	const { length } = some, bytes = new Uint8Array((length + 8 >> 6) + 1 << 6), view = new DataView(bytes.buffer), w = []
+	let state = primes.slice(0, 8).map(n => bits(Math.sqrt(n)))
 	bytes.set(some)
 	bytes[length] = 128
 	view.setUint32(bytes.length - 4, length * 8)
 	for (let block = 0; block < bytes.length; block += 64) {
-		let [a, b, c, d, e, f, g, h] = state
+		let now = state
 		for (let i = 0; i < 64; i++) {
-			const x = w[i - 15], y = w[i - 2]
+			const [a, b, c, d, e, f, g, h] = now, x = w[i - 15], y = w[i - 2]
 			w[i] = i < 16 ? view.getInt32(block + i * 4) : w[i - 16] + (turn(x, 7) ^ turn(x, 18) ^ x >>> 3) + w[i - 7] + (turn(y, 17) ^ turn(y, 19) ^ y >>> 10) | 0
-			const one = h + (turn(e, 6) ^ turn(e, 11) ^ turn(e, 25)) + (e & f ^ ~e & g) + ROUND[i] + w[i] | 0, two = (turn(a, 2) ^ turn(a, 13) ^ turn(a, 22)) + (a & b ^ a & c ^ b & c);
-			[a, b, c, d, e, f, g, h] = [one + two | 0, a, b, c, d + one | 0, e, f, g]
+			const one = h + (turn(e, 6) ^ turn(e, 11) ^ turn(e, 25)) + (e & f ^ ~e & g) + ROUND[i] + w[i] | 0, two = (turn(a, 2) ^ turn(a, 13) ^ turn(a, 22)) + (a & b ^ a & c ^ b & c)
+			now = [one + two | 0, a, b, c, d + one | 0, e, f, g]
 		}
-		[a, b, c, d, e, f, g, h].forEach((x, i) => { state[i] = state[i] + x | 0 })
+		state = state.map((x, i) => x + now[i] | 0)
 	}
 	state.forEach((x, i) => view.setInt32(i * 4, x))
 	return bytes.slice(0, 32)

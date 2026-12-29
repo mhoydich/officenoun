@@ -12,7 +12,7 @@ const you = { id: Q.somebody() }, line = { tries: 0 }, since = {}, fingers = new
 const called = () => Q.tidy(you.typed) ?? people[0].name
 
 const $ = (kind, set = {}, ...inside) => ({ kind, set, inside })
-/** Whatever's there already stays, and only what's different changes. */
+/** Whatever's there already stays. Only what's different changes. */
 function fill(box, inside) {
 	inside = inside.flat(9).filter(Boolean)
 	const [first = ''] = inside
@@ -30,7 +30,6 @@ function fill(box, inside) {
 	while (box.children.length > inside.length) box.lastChild.remove()
 }
 
-/** As big as there's room for, measured by the ink. */
 function big(...lines) {
 	let tall = -13, wide = 0, text = ''
 	ruler.font = '700 100px Jost'
@@ -43,10 +42,10 @@ function big(...lines) {
 	return $('h1.big', { key: text, ariaLabel: lines.join(' '), innerHTML: `<svg viewBox="${-wide / 2} 0 ${wide} ${tall}">${text}</svg>` })
 }
 
-/** Drawings come in whole dots, so that the squares stay square. Words get smaller if they've got to. */
+/** Drawings come in whole dots, so that the squares stay square. */
 function settle() {
 	for (const it of all('.room')) it.style.setProperty('--sq', (floor(min(it.clientWidth / it.room[0], it.clientHeight / it.room[1]) * devicePixelRatio) || 1) / devicePixelRatio + 'px')
-	for (const it of all('.fit')) for (let much = 1; much > 0.5; much -= 0.05) {
+	for (const it of all('.fit, .under')) for (let much = 1; much > 0.5; much -= 0.05) {
 		it.style.setProperty('--fit', much)
 		if (it.scrollWidth <= it.clientWidth + 1 && it.scrollHeight <= it.clientHeight + 1) break
 	}
@@ -72,7 +71,7 @@ function shines({ much, hot, color }) {
 	}
 }
 
-const pictures = {}, picture = src => pictures[src] ??= make('img', { src, onload: turn, onerror: () => setTimeout(() => delete pictures[src], 700) })
+const dim = dot => dot >>> 1 & 0x7f7f7f | 0xff000000, pictures = {}, picture = src => pictures[src] ??= make('img', { src, onload: turn, onerror: () => setTimeout(() => delete pictures[src], 700) })
 function draw(it, path, eyes = '', { heads = [[0, 0]], left = 0, top = 0, pose = '', change } = {}) {
 	const { width: w, height: h } = it, image = picture(path), next = path + eyes + pose
 	if (it.shown === next || !image.naturalWidth) return
@@ -84,16 +83,16 @@ function draw(it, path, eyes = '', { heads = [[0, 0]], left = 0, top = 0, pose =
 	// Everybody's eyes are in the same place, except for a few drawn by hand.
 	if (eyes) for (const [x, y] of heads) for (const eye of [11, 18]) {
 		const at = (y + 12) * w + x + eye, white = dots[at], black = dots[at + 3], rim = dots[at + 1 - w]
-		if (white !== black && white === dots[at + 1 + w]) for (let i = 0; i < 16; i++) dots[at + (i >> 2) * w + i % 4] = eyes === 'up' ? i < 8 ? black : white : i >> 2 === 2 ? rim >>> 1 & 0x7f7f7f | 0xff000000 : rim
+		if (white !== black && white === dots[at + 1 + w]) for (let i = 0; i < 16; i++) dots[at + (i >> 2) * w + i % 4] = eyes === 'up' ? i < 8 ? black : white : i >> 2 === 2 ? dim(rim) : rim
 	}
 	change?.(dots)
 	on.putImageData(squares, 0, 0)
 }
-/** How many empty squares there are on top. Some of them have ears. */
+/** The empty squares on top. Some of them have ears. */
 function over(day) {
 	ruler.clearRect(0, 0, 32, 32)
 	ruler.drawImage(picture(`/face/${day}.png`), 0, 0)
-	return max(0, new Uint32Array(ruler.getImageData(0, 0, 32, 32).data.buffer).findIndex(Boolean)) >> 5
+	return new Uint32Array(ruler.getImageData(0, 0, 32, 32).data.buffer).findIndex(Boolean) >> 5
 }
 const blinks = (t, who = 0) => !calm.matches && [4.1, 6.7].some(often => (t + who * 1.7) % often < 0.13) ? 'shut' : ''
 
@@ -113,8 +112,7 @@ function tell(what, how) {
 }
 function hangUp() {
 	clearTimeout(line.next)
-	if (line.socket) line.socket.onclose = line.socket.onmessage = null
-	line.socket?.close()
+	if (line.socket) { line.socket.onclose = line.socket.onmessage = null; line.socket.close() }
 	line.socket = line.token = line.latest = line.pinged = null
 }
 function join() {
@@ -135,7 +133,6 @@ function join() {
 			line.code = code
 			// It's a new number every time the room's opened.
 			if (old || !number) return ask(old && 'old')
-			you.told = name + day
 			send(Q.hello({ code, number, nonce, id: you.id, name, day }))
 		}
 		if (authAccepted) arrived(authAccepted)
@@ -155,10 +152,9 @@ function arrived({ sessionToken: token, player, snapshot }) {
 	feel('gate')
 	shine.flare({ much: 1, lasts: 1.2 }, clock())
 	if (page !== 'up') page = seated ? 'seat' : 'you'
-	hear(Q.unpack(snapshot))
+	hear(snapshot)
 	remember()
 }
-/** It's usually only the wi-fi, so it has a go before it says anything. */
 function dropped() {
 	hangUp()
 	if (document.hidden) return
@@ -177,7 +173,7 @@ function remember() { try { sessionStorage.you = JSON.stringify([line.code, line
 
 function hear(next) {
 	const t = clock(), was = part.is
-	world = next
+	world = Q.unpack(next)
 	line.told = t
 	since.asked = 0
 	players = world.room.players
@@ -196,7 +192,7 @@ function hear(next) {
 function happened({ is, bell, place, by, high, count }, t) {
 	let lit = Q.flare({ is, place, count })
 	if (is === 'bell') {
-		// Only the phone with the bell lights up, so you can see the tune go round the room.
+		// Only whoever's got the bell lights up, so you can see the tune go round the room.
 		const mine = part.yours?.indexOf?.(bell), listen = part.how === 'listen'
 		lit = mine >= 0 === listen && { much: listen ? 0.75 : 0.62, lasts: 0.5, color: TINTS[bell] }
 		if (listen) flash(mine)
@@ -218,7 +214,7 @@ function passing(box, className, style) {
 function flash(i) {
 	const it = all('.rod, .bell')[i]
 	it?.querySelector('.lit').animate([{ opacity: 1, offset: 0 }], { duration: 1000, easing: 'cubic-bezier(0, .7, .4, 1)' })
-	it?.querySelector('span')?.animate([0, 2.1, -1.5, 1.1, -0.8, 0.6, -0.4, 0.3, 0].map(turn => ({ transform: `rotate(${calm.matches ? 0 : turn}deg)`, filter: 'none' })), 740)
+	it?.querySelector('span')?.animate([0, 2.1, -1.5, 1, -0.7, 0.4, 0].map(turn => ({ transform: `rotate(${calm.matches ? 0 : turn}deg)`, filter: 'none' })), 740)
 }
 function touched(what, lit) {
 	since.touched = clock()
@@ -271,7 +267,6 @@ function swipe(way) {
 function sit() {
 	seated = true
 	since.up = clock()
-	since.changed = 0
 	feel('gate')
 	remember()
 	page = 'up'
@@ -282,20 +277,20 @@ function start() {
 	tell(Q.button(part)[1])
 	feel('gate')
 }
-function again() {
+function retry() {
 	line.tries = 0
 	since.away = clock()
 	join()
-	go(seated ? 'back' : 'you')
 }
-const press = (says, onclick) => $('button.press', { onclick, keys: ['Enter'] }, says), begins = () => Q.button(part)[0] && press(Q.button(part)[0], start), lights = colors => colors.map(color => $('i.dot', { '--tint': ink(color) }))
+const again = () => { retry(); go(seated ? 'back' : 'you') }
+const press = (says, onclick) => $('button.press', { onclick, keys: ['Enter'] }, says), begins = ([says] = Q.button(part)) => says && press(says, start), lights = colors => colors.map(color => $('i.dot', { '--tint': ink(color) }))
 const room = (name, room, ...inside) => $('div.room.' + name, { room }, ...inside), sprite = (step, width = 32, height = 32) => $('canvas', { width, height, step, '--wide': width })
-const TORCH = '011111002222200222220003330000444055044405555440055554000444000044400003330', SHADES = [, 0xffb4ecff, 0xff6eb0d4, 0xff346a8a, 0xff37292c, 0xff2383db]
-const torch = dots => [...TORCH].forEach((one, i) => { if (+one) dots[597 + (i / 7 | 0) * 32 + i % 7] = SHADES[one] })
+const TORCH = '00111110022222002222200033300004440550444055554400555540000444000044400003330', SHADES = [, 0xffb4ecff, 0xff6eb0d4, 0xff346a8a, 0xff37292c, 0xff2383db], looks = () => page === 'back' || page === 'number'
+const torch = dots => [...TORCH].forEach((one, i) => { if (+one) dots[598 + (i / 7 | 0) * 32 + i % 7] = looks() ? SHADES[one] : dim(SHADES[one]) })
 function speak(lines, thing) {
 	let i = 0
 	return [lines.map(text => $('p', { key: text }, text.split(' ').map(word => $('span', { '--i': i++ }, word + ' ')))),
-		$('div.row', {}, room('owl', [32, 32], sprite((it, t) => draw(it, blinks(t) ? '/owl-blink.png' : '/owl.png', '', { change: torch }))), thing)]
+		$('div.row', {}, room('owl', [32, 32], sprite((it, t) => draw(it, blinks(t) ? '/owl-blink.png' : '/owl.png', '', { pose: looks(), change: torch }))), thing)]
 }
 
 function mirror() {
@@ -310,7 +305,7 @@ function mirror() {
 			/iPhone/.test(navigator.userAgent) && $('a', { href: `officenoun://join/${line.code}/${line.number}`, onclick() { leave(); setTimeout(wake, 2500) } }, 'got the app? play in that instead.')), press('that’s me', sit)))]
 }
 
-const foyer = () => [['back', 'number'].includes(page) && $('i.beam'), $('div.under.fit', {}, speak(...{
+const foyer = () => [looks() && $('i.beam'), $('div.under', {}, speak(...{
 	back: [[since.late ? 'it was here a minute ago.' : 'where were we?']],
 	stopped: [['the television’s stopped.', 'somebody might have the remote.'], press('carry on', () => tell('selectGame', game))],
 	full: [['the room’s full.', 'eight’s as many as it holds, and the television’s one of them.'], press('try again', again)],
@@ -326,7 +321,7 @@ const foyer = () => [['back', 'number'].includes(page) && $('i.beam'), $('div.un
 const stable = () => [$('h1.heading.fit', {}, part.count == null ? 'pick a horse.' : 'quick. they’re going.'), $('div.yard', {}, Q.derby(world.derby, players).stalls.map(({ horse: id, others }, i) =>
 	$('button.stall', { onclick: () => pick(id), keys: [i + 1 + ''], ariaLabel: Q.horse(id).join(', ') + (others.length ? ` ${others.length} behind this one.` : '') },
 		room('head', [28, 16], sprite((it, t) => draw(it, `/horse/${id}/still/0.png`, blinks(t, i), { left: 14, top: 10, change: dots => { dots[595] = 0 } }), 28, 22)), $('i.lamp'),
-		$('div.door', {}, $('b.fit', {}, Q.horse(id)[0]), lights(others)))))]
+		$('div.door.fit', {}, $('b', {}, Q.horse(id)[0]), lights(others)))))]
 
 function stand() {
 	const { is, place, stall, count, winner } = part, { day } = people[0], race = Q.busy(part), id = part.horse ?? stall?.horse ?? winner, [name, card] = Q.horse(id ?? 0), ears = over(day), word = count ? [, 'drum', 'up', 'look'][count] : place && Q.placed(place)
@@ -334,10 +329,10 @@ function stand() {
 	if (count) for (const step of [0, 1, 2, 3]) picture(`/horse/${id}/${step}/${day}.png`)
 	return [word && big(word), room('who', id == null ? [32, 32 - ears] : [42, winner == null ? 41 - ears : 34], sprite((it, t) => {
 		if (id == null) return draw(it, `/face/${day}.png`, blinks(t))
-		const going = is === 'race' && stride, step = going ? stride & 3 : 'still', up = going ? 1 - step % 2 : 0, nod = going ? [0, -1, 0, 1][step] : 0
-		draw(it, `/horse/${id}/${step}/${winner == null ? day : 0}.png`, race ? count === 2 ? 'up' : '' : !calm.matches && t % 7.3 < 1.1 ? 'up' : blinks(t), { heads: [[14, 10 - up + nod], [-2, 5 - up]] })
+		const step = is === 'race' && stride ? stride & 3 : 'still'
+		draw(it, `/horse/${id}/${step}/${winner == null ? day : 0}.png`, race ? count === 2 ? 'up' : '' : !calm.matches && t % 7.3 < 1.1 ? 'up' : blinks(t), { heads: [[14, 10], [-2, 5]] })
 		if (race) it.parentNode.style.setProperty('--far', -far + 'px')
-	}, ...id == null ? [] : [42, 45])), race ? $('button.pad', { land: drummed, tabIndex: -1, ariaLabel: 'drum. the faster you go, the harder your horse tries.' }) : $('div.under.fit', {}, !stall ? speak(says, begins()) : [
+	}, ...id == null ? [] : [42, 45])), race ? $('button.pad', { land: drummed, tabIndex: -1, ariaLabel: 'drum. the faster you go, the harder your horse tries.' }) : $('div.under', {}, !stall ? speak(says, begins()) : [
 		$('h1.name', {}, $('span', {}, name), lights(stall.others)), $('p', {}, card), $('div.row', {}, $('button.link', { onclick() { choosing = true } }, 'another one'), begins())
 	]), race && mouse && $('p.hint', {}, 'any key will do.')]
 }
@@ -346,7 +341,7 @@ const LEFT = 'asdfghjkl;'
 function glass() {
 	const one = swapped ?? Q.instrument(me.id, players), name = Q.INSTRUMENTS[one], bars = Q.bars(one, world.jam.scaleIndex)
 	return [$('button.heading', { ariaLabel: `you’ve got the ${name}. swap it for something else.`, onclick() { swapped = (one + 1) % 5; feel('step') } }, `‹ ${name} ›`),
-		$('div.rack', { '--tint': ink(me.colorHex) }, bars.map((bar, i) => $('button.rod', { '--long': 1 - 0.34 * i / (bars.length - 1), ariaLabel: bar.name, keys: [LEFT[i]], land: () => strike(i, bar) }, $('i.lit'), $('i.edge', {}, mouse && $('b', {}, LEFT[i])))))]
+		$('div.rack', {}, bars.map((bar, i) => $('button.rod', { '--long': 1 - 0.34 * i / (bars.length - 1), ariaLabel: bar.name, keys: [LEFT[i]], land: () => strike(i, bar) }, $('i.lit'), $('i.edge', {}, mouse && $('b', {}, LEFT[i])))))]
 }
 
 const choir = () => [$('div.rack', { '--across': part.yours.length > 2 ? 2 : 1 }, part.yours.map((bell, i) => room('slot', [11.6, 10], $('button.bell', { '--tint': ink(TINTS[bell]), ariaLabel: `the ${Q.LETTERS[bell]} bell`, keys: [i + 1 + '', part.yours.length < 2 && ' '], land: () => ring(i) },
@@ -376,8 +371,8 @@ function turn() {
 		stage.append(scene)
 		if (old.contains(document.activeElement)) scene.focus({ preventScroll: true })
 	}
-	scene.className = `page ${on.name} ${page} ${seat ? part.is + ' ' + part.how : ''} ${[stand, choir, plates].includes(on) && Q.bright(part) && 'dark'}`
-	scene.style.setProperty('--mine', ink(me.colorHex))
+	scene.className = `page ${on.name} ${page} ${seat ? part.is + ' ' + part.how : ''} ${seat && !bill && Q.bright(part) && 'dark'}`
+	scene.style.setProperty('--tint', ink(me.colorHex))
 	fill(scene, [on(), seat && $(bill ? 'button.way.shut' : 'button.way', { onclick() { bill = !bill }, keys: ['Escape'], ariaLabel: bill ? 'close' : 'another game' }, on === stand && $('span', {}, 'another game'), $('i', {}, bill && '×'))])
 	settle()
 	const words = all('h1, .under p').map(it => it.ariaLabel ?? it.textContent).join(' ')
@@ -389,11 +384,11 @@ function frame(ms) {
 	requestAnimationFrame(frame)
 	const t = ms / 1000, gone = min(0.1, max(0, t - now))
 	now = t
-	if (line.latest) { const { worldSnapshot } = JSON.parse(line.latest); line.latest = null; hear(Q.unpack(worldSnapshot._0)) }
+	if (line.latest) { const { _0 } = JSON.parse(line.latest).worldSnapshot; line.latest = null; hear(_0) }
 	mind(t)
 	if (!swiping) pull *= exp(-gone * 13)
 	if (part.is === 'race') far += gone * drum.loud * 1500
-	shine.rests = page === 'seat' ? choosing ? 0.2 : Q.rests(part, drum?.loud) : { up: 0.92, you: line.token ? 0.4 : 0.06 }[page] ?? 0.07
+	shine.rests = page === 'seat' ? choosing ? 0.2 : Q.rests(part, drum?.loud) : looks() ? 0.16 : { up: 0.92, you: line.token ? 0.4 : 0.06 }[page] ?? 0.05
 	shine.calm = calm.matches
 	const lit = shine.lit(t), key = [round(lit.much * 400), round(lit.hot * 400), lit.color ?? me.colorHex, far] + ''
 	if (key !== painted) {
@@ -411,17 +406,15 @@ function mind(t) {
 	stage.classList.toggle('hands', page === 'seat' && (part.is === 'gate' || t - since.touched < 2.6))
 	if (!line.token) return
 	if (page === 'up' && t - since.up > (Q.busy(part) ? 0.8 : 2.3)) go('seat')
-	if (since.changed && t - since.changed > 0.3) {
-		const name = called(), { day } = people[0]
+	if (since.changed && (page === 'up' || t - since.changed > 0.3)) {
 		since.changed = 0
-		if (you.told !== name + day) tell('updateAvatar', { name, nounDay: day })
-		you.told = name + day
+		tell('updateAvatar', { name: called(), nounDay: people[0].day })
 		remember()
 	}
 	const much = part.is === 'race' && drum.cheer(t), most = Q.patience(world), ignored = since.asked && t - since.asked > 3
 	if (much) tell('derbyCheer', much)
 	if (nudge.due(world, you.id, t)) tell('quizNext')
-	// If there's nobody there it's the line, and if there is it's stopped.
+	// If nobody answers it's the line, and if they do it's stopped.
 	if (!line.pinged && t - line.heard > (most ? 1.2 : 6)) { line.pinged = t; send({ ping: { _0: 1 } }) }
 	if (line.pinged && t - line.pinged > 2 || page === 'stopped' && ignored) return dropped()
 	if (page === 'seat' && (most && t - line.told > most || ignored)) { since.asked = 0; go('stopped') }
@@ -455,14 +448,14 @@ onpointerup = onpointercancel = ({ pointerId, target, clientX: x }) => {
 	if (!swiping) return
 	const went = x - swiping.x
 	swiping = null
-	if (abs(went) > 40) swipe(went < 0 ? 1 : -1); else if (abs(went) < 8 && target.closest?.('.who')) swipe(1)
+	if (abs(went) > 40 || abs(went) < 8 && target.closest?.('.who')) swipe(went > 40 ? -1 : 1)
 }
 // Or an iPhone gets out its magnifying glass.
 stage.addEventListener('touchstart', event => { const it = under(event.target); if (!it || it.land) event.preventDefault() }, { passive: false })
 stage.onclick = ({ target, detail }) => { if (!detail) under(target)?.land?.(); turn() }
-for (const kind of ['gesturestart', 'contextmenu', 'dblclick']) addEventListener(kind, event => event.preventDefault())
+for (const kind of ['gesturestart', 'contextmenu']) addEventListener(kind, event => event.preventDefault())
 onkeydown = onkeyup = event => {
-	const { key, type, repeat, target } = event, down = type === 'keydown', it = all('button').find(one => one.keys?.includes(key)) ?? (key.length === 1 && find('.pad')), way = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[key]
+	const { key, type, repeat, target } = event, down = type === 'keydown', it = all('button').find(one => one.keys?.includes(key)) ?? (key.length === 1 && find('.pad')), way = { ArrowRight: 1, ArrowLeft: -1 }[key]
 	if (event.metaKey || event.ctrlKey || event.altKey || target.localName === 'input') return
 	if (way && down && page === 'you') swipe(way)
 	// Whatever's got the ring round it has the space bar and enter to itself.
@@ -477,15 +470,15 @@ let resting
 function wake() {
 	clearTimeout(resting)
 	fingers.clear()
-	if (document.hidden) resting = setTimeout(leave, 20000); else if (page !== 'number' && page !== 'full') { line.tries = 0; since.away = clock(); join() }
+	if (document.hidden) resting = setTimeout(leave, 20000); else if (page !== 'number' && page !== 'full') retry()
 }
 document.onvisibilitychange = wake
 onpagehide = leave
 onpageshow = event => { if (event.persisted) wake() }
 const invited = () => { [, line.code, line.number] = location.hash.toUpperCase().match(/^#([A-Z0-9]{4})(\d{6})$/) ?? [] }
 onhashchange = () => { leave(); invited(); again() }
-// The page gets out of the keyboard's way.
-visualViewport?.addEventListener('resize', () => { stage.style.height = document.activeElement?.localName === 'input' ? visualViewport.height + 'px' : ''; scrollTo(0, 0) })
+// An iPhone doesn't always put the page back where it was after the keyboard's gone.
+addEventListener('focusout', () => scrollTo(0, 0))
 
 async function begin() {
 	const wait = ms => new Promise(done => setTimeout(done, ms))
@@ -500,13 +493,16 @@ async function begin() {
 		}
 	} catch {}
 	await Promise.race([wait(1500), Promise.all([500, 700].map(font => document.fonts.load(font + ' 20px Jost')))])
-	for (let tries = 1; people.length < 2; tries++) try { people.push(...await (await fetch('/people.json')).json()) } catch { await wait(500 * tries) }
+	while (people.length < 2) try { people.push(...await (await fetch('/people.json')).json()) } catch { await wait(900) }
 	new ResizeObserver(() => {
 		light.width = stage.clientWidth / 4
 		light.height = stage.clientHeight / 4
 		painted = ''
 		turn()
 	}).observe(stage)
+	// He's needed most when there's nobody to ask for him.
+	picture('/owl.png')
+	picture('/owl-blink.png')
 	join()
 	requestAnimationFrame(frame)
 }
