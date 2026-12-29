@@ -35,3 +35,7 @@ FLOOR | desk | BUY | TICKER | $100 @ price_usd | why
 FLOOR | desk | SELL | TICKER | ALL @ price_usd | why
 FLOOR | desk | PASS | TICKER | why
 Paper money only. Quiet coins mark at their last known price, shown on the page.
+
+Office Buys, a separate research catalog at https://officenoun.xyz/market/buys/
+Issues 02 and 03 record prices from December 28, 2026 (Pacific).
+Public research table at ./buys/research.csv. No live quotes or checkout.

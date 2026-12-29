@@ -1,0 +1,21 @@
+@font-face{font-family:Jost;font-weight:700;src:url(/lights/jost-latin-700-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Jost;font-weight:500;src:url(/lights/jost-latin-500-normal.woff2) format("woff2");font-display:swap}
+*{box-sizing:border-box}
+body{margin:0;background:#ffeecb;color:#13204d;font:500 18px/1.5 Jost,"Avenir Next",Futura,sans-serif}
+header,main,footer{max-width:1080px;margin:0 auto;padding:18px 20px}
+header{display:flex;justify-content:space-between;font-weight:700}
+a{color:inherit}
+h1{font-size:clamp(38px,8vw,76px);line-height:1.02;margin:22px 0 10px;text-wrap:balance}
+h2{font-size:30px;margin:44px 0 6px}
+main>p{max-width:62ch}
+.lead{font-size:22px}
+.button{display:inline-block;background:#13204d;color:#fff;font-weight:700;text-decoration:none;padding:14px 24px;border-radius:12px}
+.pack{list-style:none;margin:26px 0 0;padding:0;display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(158px,1fr))}
+.pack a{display:flex;flex-direction:column;align-items:center;text-align:center;height:100%;padding:18px 10px 14px;border-radius:16px;text-decoration:none;background:#ffb81f}
+.pack li:nth-child(5n+2) a{background:#79d3bd}.pack li:nth-child(5n+3) a{background:#ff9fb0}.pack li:nth-child(5n+4) a{background:#8fb4ff}.pack li:nth-child(5n) a{background:#fbf8f0}
+.pack img{image-rendering:pixelated}
+.pack b{margin-top:8px;overflow-wrap:anywhere}
+.pack span{font-size:16px;line-height:1.25}
+a:focus-visible{outline:3px solid #c92c12;outline-offset:3px}
+footer{padding-bottom:50px}
+.frogs img{image-rendering:auto}

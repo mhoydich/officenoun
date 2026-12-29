@@ -1,5 +1,5 @@
 // Pages serves a static MP4 in full even when a player asks for a byte range.
-// Only the two Five Doors routes use this handler. Keep normal asset requests
+// Only the Five Doors and Roll Call routes use this handler. Keep normal asset requests
 // and conditional responses intact, and never buffer the film in the Worker.
 export async function serveFilm({ request, env, next, waitUntil }, fileBytes) {
   const match = /^bytes=(\d*)-(\d*)$/i.exec(request.headers.get("range") || "");

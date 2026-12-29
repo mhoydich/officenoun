@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { statSync } from "node:fs";
 import { onRequestGet as feature } from "../functions/live/clips/five-doors-full.mp4.js";
 import { onRequestGet as short } from "../functions/live/clips/five-doors.mp4.js";
+import { onRequestGet as roll } from "../functions/live/clips/roll-call.mp4.js";
 
 const movie = "0123456789abcdef";
 const type = { "content-length": String(movie.length), "content-type": "video/mp4", etag: '"film"' };
@@ -69,7 +70,7 @@ test("the two MP4s serve exact single ranges across stream chunks and stop readi
 });
 
 test("when Pages omits Content-Length, each route knows the actual size without reading the entire movie", async () => {
-  for (const [name, handler] of [["five-doors-full", feature], ["five-doors", short]]) {
+  for (const [name, handler] of [["five-doors-full", feature], ["five-doors", short], ["roll-call", roll]]) {
     const size = statSync(new URL("../public/live/clips/" + name + ".mp4", import.meta.url)).size;
     const asset = () => new Response("unused", { headers: { "content-type": "video/mp4" } });
     const { response } = await serve("bytes=999999999-", { handler, asset });

@@ -1,0 +1,483 @@
+{
+ "name": "Office Noun signals",
+ "version": 1,
+ "license": "CC0-1.0",
+ "page": "https://officenoun.xyz/emoji/language/",
+ "download": "https://officenoun.xyz/emoji/language/office-noun-language.zip",
+ "rules_for_an_ai": [
+  "React with a signal instead of sending a message whenever a signal says it all.",
+  "You are an AI, so always use the version that starts with ai-. It has a violet mark in the corner.",
+  "Only a person can say yes-go. If it came from a bot, or from somebody who is not in charge of the thing, it is not a yes.",
+  "Before you send, spend, delete or publish anything, use ai-need-a-yes and wait.",
+  "Use ai-not-checked on your own work until somebody else has looked at it.",
+  "Do not use ai-live until you have looked and seen it. Until then it is ai-not-sent.",
+  "If anybody uses no-stop, stop first and ask why second.",
+  "One signal per message. If it matters, or if somebody is upset, use words."
+ ],
+ "shapes": {
+  "circle": "This is where I am.",
+  "square": "This is what I know about the thing.",
+  "diamond": "I need something from you.",
+  "hexagon": "Here's my answer.",
+  "flower": "Just being nice."
+ },
+ "colors": {
+  "blue": "moving",
+  "green": "settled",
+  "yellow": "waiting",
+  "red": "stop and read it",
+  "orange": "your turn",
+  "pink": "kind",
+  "navy": "just so you know",
+  "violet": "an AI is speaking"
+ },
+ "signals": [
+  {
+   "name": "seen",
+   "ai_name": "ai-seen",
+   "shape": "circle",
+   "color": "blue",
+   "means": "I've read it.",
+   "who": "both",
+   "picture": "https://officenoun.xyz/emoji/language/pack/seen.png"
+  },
+  {
+   "name": "on-it",
+   "ai_name": "ai-on-it",
+   "shape": "circle",
+   "color": "blue",
+   "means": "I've started.",
+   "who": "both",
+   "picture": "https://officenoun.xyz/emoji/language/pack/on-it.png"
+  },
+  {
+   "name": "looking",
+   "ai_name": "ai-looking",
+   "shape": "circle",
+   "color": "blue",
+   "means": "I'm finding out.",
+   "who": "both",
+   "picture": "https://officenoun.xyz/emoji/language/pack/looking.png"
+  },
+  {
+   "name": "halfway",
+   "ai_name": "ai-halfway",
+   "shape": "circle",
+   "color": "blue",
+   "means": "Still going.",
+   "who": "both",
+   "picture": "https://officenoun.xyz/emoji/language/pack/halfway.png"
+  },
+  {
+   "name": "done",
+   "ai_name": "ai-done",
+   "shape": "circle",
+   "color": "green",
+   "means": "Finished.",
+   "who": "both",
+   "picture": "https://officenoun.xyz/emoji/language/pack/done.png"
+  },
+  {
+   "name": "handed-over",
+   "ai_name": "ai-handed-over",
+   "shape": "circle",
+   "color": "green",
+   "means": "It's somebody else's now.",
+   "who": "both",
+   "picture": "https://officenoun.xyz/emoji/language/pack/handed-over.png"
+  },
+  {
+   "name": "waiting",
+   "ai_name": "ai-waiting",
+   "shape": "circle",
+   "color": "yellow",
+   "means": "I'm waiting on something.",
+   "who": "both",
+   "picture": "https://officenoun.xyz/emoji/language/pack/waiting.png"
+  },
+  {
+   "name": "later",
+   "ai_name": "ai-later",
+   "shape": "circle",
+   "color": "yellow",
+   "means": "Not now, but I will.",
+   "who": "both",
+   "picture": "https://officenoun.xyz/emoji/language/pack/later.png"
+  },
+  {
+   "name": "paused",
+   "ai_name": "ai-paused",
+   "shape": "circle",
+   "color": "yellow",
+   "means": "I've stopped for now.",
+   "who": "both",
+   "picture": "https://officenoun.xyz/emoji/language/pack/paused.png"
+  },
+  {
+   "name": "blocked",
+   "ai_name": "ai-blocked",
+   "shape": "circle",
+   "color": "red",
+   "means": "I can't go on.",
+   "who": "both",
+   "picture": "https://officenoun.xyz/emoji/language/pack/blocked.png"
+  },
+  {
+   "name": "quiet",
+   "ai_name": "ai-quiet",
+   "shape": "circle",
+   "color": "navy",
+   "means": "No pings, please.",
+   "who": "both",
+   "picture": "https://officenoun.xyz/emoji/language/pack/quiet.png"
+  },
+  {
+   "name": "back",
+   "ai_name": "ai-back",
+   "shape": "circle",
+   "color": "green",
+   "means": "I'm here again.",
+   "who": "both",
+   "picture": "https://officenoun.xyz/emoji/language/pack/back.png"
+  },
+  {
+   "name": "draft",
+   "ai_name": "ai-draft",
+   "shape": "square",
+   "color": "navy",
+   "means": "Not ready yet.",
+   "who": "both",
+   "picture": "https://officenoun.xyz/emoji/language/pack/draft.png"
+  },
+  {
+   "name": "live",
+   "ai_name": "ai-live",
+   "shape": "square",
+   "color": "green",
+   "means": "People can see it now.",
+   "who": "both",
+   "picture": "https://officenoun.xyz/emoji/language/pack/live.png"
+  },
+  {
+   "name": "not-sent",
+   "ai_name": "ai-not-sent",
+   "shape": "square",
+   "color": "yellow",
+   "means": "It's approved, but it hasn't gone out.",
+   "who": "both",
+   "picture": "https://officenoun.xyz/emoji/language/pack/not-sent.png"
+  },
+  {
+   "name": "changed",
+   "ai_name": "ai-changed",
+   "shape": "square",
+   "color": "navy",
+   "means": "It's different from before.",
+   "who": "both",
+   "picture": "https://officenoun.xyz/emoji/language/pack/changed.png"
+  },
+  {
+   "name": "checked",
+   "ai_name": "ai-checked",
+   "shape": "square",
+   "color": "green",
+   "means": "Somebody else looked at it too.",
+   "who": "both",
+   "picture": "https://officenoun.xyz/emoji/language/pack/checked.png"
+  },
+  {
+   "name": "not-checked",
+   "ai_name": "ai-not-checked",
+   "shape": "square",
+   "color": "red",
+   "means": "Nobody's checked this.",
+   "who": "both",
+   "picture": "https://officenoun.xyz/emoji/language/pack/not-checked.png"
+  },
+  {
+   "name": "source",
+   "ai_name": "ai-source",
+   "shape": "square",
+   "color": "navy",
+   "means": "Here's where it's from.",
+   "who": "both",
+   "picture": "https://officenoun.xyz/emoji/language/pack/source.png"
+  },
+  {
+   "name": "guess",
+   "ai_name": "ai-guess",
+   "shape": "square",
+   "color": "yellow",
+   "means": "My best guess, not a fact.",
+   "who": "both",
+   "picture": "https://officenoun.xyz/emoji/language/pack/guess.png"
+  },
+  {
+   "name": "counted-twice",
+   "ai_name": "ai-counted-twice",
+   "shape": "square",
+   "color": "green",
+   "means": "I got the same number two ways.",
+   "who": "both",
+   "picture": "https://officenoun.xyz/emoji/language/pack/counted-twice.png"
+  },
+  {
+   "name": "private",
+   "ai_name": "ai-private",
+   "shape": "square",
+   "color": "red",
+   "means": "Don't pass it on.",
+   "who": "both",
+   "picture": "https://officenoun.xyz/emoji/language/pack/private.png"
+  },
+  {
+   "name": "can-undo",
+   "ai_name": "ai-can-undo",
+   "shape": "square",
+   "color": "green",
+   "means": "We can take it back.",
+   "who": "both",
+   "picture": "https://officenoun.xyz/emoji/language/pack/can-undo.png"
+  },
+  {
+   "name": "no-undo",
+   "ai_name": "ai-no-undo",
+   "shape": "square",
+   "color": "red",
+   "means": "Once it's done, it's done.",
+   "who": "both",
+   "picture": "https://officenoun.xyz/emoji/language/pack/no-undo.png"
+  },
+  {
+   "name": "costs-money",
+   "ai_name": "ai-costs-money",
+   "shape": "square",
+   "color": "yellow",
+   "means": "This one spends something.",
+   "who": "both",
+   "picture": "https://officenoun.xyz/emoji/language/pack/costs-money.png"
+  },
+  {
+   "name": "by-ai",
+   "shape": "square",
+   "color": "violet",
+   "means": "An AI made this.",
+   "who": "ai only",
+   "picture": "https://officenoun.xyz/emoji/language/pack/by-ai.png"
+  },
+  {
+   "name": "by-hand",
+   "shape": "square",
+   "color": "navy",
+   "means": "A person made this.",
+   "who": "people only",
+   "picture": "https://officenoun.xyz/emoji/language/pack/by-hand.png"
+  },
+  {
+   "name": "question",
+   "ai_name": "ai-question",
+   "shape": "diamond",
+   "color": "orange",
+   "means": "I've got a question.",
+   "who": "both",
+   "picture": "https://officenoun.xyz/emoji/language/pack/question.png"
+  },
+  {
+   "name": "your-call",
+   "ai_name": "ai-your-call",
+   "shape": "diamond",
+   "color": "orange",
+   "means": "You decide.",
+   "who": "both",
+   "picture": "https://officenoun.xyz/emoji/language/pack/your-call.png"
+  },
+  {
+   "name": "need-a-yes",
+   "ai_name": "ai-need-a-yes",
+   "shape": "diamond",
+   "color": "orange",
+   "means": "I won't go without your yes.",
+   "who": "both",
+   "picture": "https://officenoun.xyz/emoji/language/pack/need-a-yes.png"
+  },
+  {
+   "name": "need-a-person",
+   "ai_name": "ai-need-a-person",
+   "shape": "diamond",
+   "color": "orange",
+   "means": "A person should answer this one.",
+   "who": "both",
+   "picture": "https://officenoun.xyz/emoji/language/pack/need-a-person.png"
+  },
+  {
+   "name": "help",
+   "ai_name": "ai-help",
+   "shape": "diamond",
+   "color": "orange",
+   "means": "I could use a hand.",
+   "who": "both",
+   "picture": "https://officenoun.xyz/emoji/language/pack/help.png"
+  },
+  {
+   "name": "please-look",
+   "ai_name": "ai-please-look",
+   "shape": "diamond",
+   "color": "orange",
+   "means": "Look at this when you can.",
+   "who": "both",
+   "picture": "https://officenoun.xyz/emoji/language/pack/please-look.png"
+  },
+  {
+   "name": "which-one",
+   "ai_name": "ai-which-one",
+   "shape": "diamond",
+   "color": "orange",
+   "means": "Pick one.",
+   "who": "both",
+   "picture": "https://officenoun.xyz/emoji/language/pack/which-one.png"
+  },
+  {
+   "name": "by-when",
+   "ai_name": "ai-by-when",
+   "shape": "diamond",
+   "color": "orange",
+   "means": "When do you need it?",
+   "who": "both",
+   "picture": "https://officenoun.xyz/emoji/language/pack/by-when.png"
+  },
+  {
+   "name": "yes-go",
+   "shape": "hexagon",
+   "color": "green",
+   "means": "Go ahead. Only a person can say this one.",
+   "who": "people only",
+   "picture": "https://officenoun.xyz/emoji/language/pack/yes-go.png"
+  },
+  {
+   "name": "no-stop",
+   "ai_name": "ai-no-stop",
+   "shape": "hexagon",
+   "color": "red",
+   "means": "Don't do it.",
+   "who": "both",
+   "picture": "https://officenoun.xyz/emoji/language/pack/no-stop.png"
+  },
+  {
+   "name": "not-yet",
+   "ai_name": "ai-not-yet",
+   "shape": "hexagon",
+   "color": "yellow",
+   "means": "It's a yes, but later.",
+   "who": "both",
+   "picture": "https://officenoun.xyz/emoji/language/pack/not-yet.png"
+  },
+  {
+   "name": "either-is-fine",
+   "ai_name": "ai-either-is-fine",
+   "shape": "hexagon",
+   "color": "navy",
+   "means": "Both are good.",
+   "who": "both",
+   "picture": "https://officenoun.xyz/emoji/language/pack/either-is-fine.png"
+  },
+  {
+   "name": "same-here",
+   "ai_name": "ai-same-here",
+   "shape": "hexagon",
+   "color": "green",
+   "means": "I think so too.",
+   "who": "both",
+   "picture": "https://officenoun.xyz/emoji/language/pack/same-here.png"
+  },
+  {
+   "name": "i-see-it-differently",
+   "ai_name": "ai-i-see-it-differently",
+   "shape": "hexagon",
+   "color": "navy",
+   "means": "I don't agree, and I'll say why.",
+   "who": "both",
+   "picture": "https://officenoun.xyz/emoji/language/pack/i-see-it-differently.png"
+  },
+  {
+   "name": "thanks",
+   "ai_name": "ai-thanks",
+   "shape": "flower",
+   "color": "pink",
+   "means": "Thank you.",
+   "who": "both",
+   "picture": "https://officenoun.xyz/emoji/language/pack/thanks.png"
+  },
+  {
+   "name": "nice-work",
+   "ai_name": "ai-nice-work",
+   "shape": "flower",
+   "color": "pink",
+   "means": "That was good.",
+   "who": "both",
+   "picture": "https://officenoun.xyz/emoji/language/pack/nice-work.png"
+  },
+  {
+   "name": "sorry",
+   "ai_name": "ai-sorry",
+   "shape": "flower",
+   "color": "pink",
+   "means": "I'm sorry.",
+   "who": "both",
+   "picture": "https://officenoun.xyz/emoji/language/pack/sorry.png"
+  },
+  {
+   "name": "my-mistake",
+   "ai_name": "ai-my-mistake",
+   "shape": "flower",
+   "color": "pink",
+   "means": "That was me.",
+   "who": "both",
+   "picture": "https://officenoun.xyz/emoji/language/pack/my-mistake.png"
+  },
+  {
+   "name": "no-rush",
+   "ai_name": "ai-no-rush",
+   "shape": "flower",
+   "color": "pink",
+   "means": "Take your time.",
+   "who": "both",
+   "picture": "https://officenoun.xyz/emoji/language/pack/no-rush.png"
+  },
+  {
+   "name": "well-done-us",
+   "ai_name": "ai-well-done-us",
+   "shape": "flower",
+   "color": "pink",
+   "means": "We did it.",
+   "who": "both",
+   "picture": "https://officenoun.xyz/emoji/language/pack/well-done-us.png"
+  },
+  {
+   "name": "thinking-of-you",
+   "ai_name": "ai-thinking-of-you",
+   "shape": "flower",
+   "color": "pink",
+   "means": "No answer needed.",
+   "who": "both",
+   "picture": "https://officenoun.xyz/emoji/language/pack/thinking-of-you.png"
+  },
+  {
+   "name": "good-morning",
+   "ai_name": "ai-good-morning",
+   "shape": "flower",
+   "color": "pink",
+   "means": "Hello, I'm here.",
+   "who": "both",
+   "picture": "https://officenoun.xyz/emoji/language/pack/good-morning.png"
+  },
+  {
+   "name": "good-night",
+   "ai_name": "ai-good-night",
+   "shape": "flower",
+   "color": "pink",
+   "means": "Done for today.",
+   "who": "both",
+   "picture": "https://officenoun.xyz/emoji/language/pack/good-night.png"
+  }
+ ]
+}

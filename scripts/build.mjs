@@ -18,6 +18,11 @@ import { buildExplains } from "./explains.mjs";
 import { buildThousand } from "./thousand.mjs";
 import { buildExits } from "./exits.mjs";
 import { buildGetIn } from "./get-in.mjs";
+import { buildOfficeBuys } from "./office-buys.mjs";
+import { buildNineToFive } from "./nine-to-five.mjs";
+import { buildPathways } from "./pathways.mjs";
+import { buildSquads } from "./squads.mjs";
+import { buildMagazine } from "./magazine.mjs";
 import { buildPresents } from "./presents.mjs";
 import { buildReturns } from "./returns.mjs";
 import { buildSoFar } from "./2027.mjs";
@@ -572,7 +577,12 @@ await buildExplains(root, distDir);
 await buildThousand(root, distDir);
 await buildExits(root, distDir);
 await buildGetIn(root, distDir);
+await buildNineToFive(root, distDir);
 await buildPresents(root, distDir);
+await buildOfficeBuys(publicDir, distDir);
+await buildPathways(root, distDir);
+await buildSquads(root, distDir);
+await buildMagazine(root, distDir);
 await buildReturns(root, distDir);
 await buildSoFar(root, distDir);
 await buildAnnualReport(root, distDir);
@@ -593,7 +603,7 @@ await buildDiscovery(distDir, config.siteUrl, JSON.parse(await readFile(path.joi
 // Some pages promise that nothing's sent or that nobody's counting, some are for sitting quietly, some get printed,
 // and some have something standing where the dock would go. A new page like that belongs on this list;
 // one that makes the promise in its own words is left alone by itself.
-const UNSEEN = new Set(["arcade/air-mail", "arcade/pencil-putt", "arcade/night-garden", "films", "kit/passport", "open", "agree", "app", "badge", "block", "build", "chess", "countersign", "doors", "ducks", "fire", "floor-three", "grievances", "hum", "interns", "just-now", "leaving", "links", "live/five-doors", "live/new", "live/walls", "lot", "network", "paper", "paper-chain", "paper-noun", "pets", "photo", "by", "piece", "printer", "privacy",
+const UNSEEN = new Set(["arcade/air-mail", "arcade/pencil-putt", "arcade/night-garden", "films", "kit/passport", "open", "agree", "app", "badge", "block", "build", "chess", "countersign", "doors", "ducks", "fire", "floor-three", "grievances", "hum", "interns", "just-now", "leaving", "links", "live/five-doors", "live/roll-call", "live/new", "live/walls", "lot", "network", "paper", "paper-chain", "paper-noun", "pets", "photo", "by", "piece", "printer", "privacy",
   "settle", "shelf", "sit", "straight-line", "stretch", "strike", "support", "thanks", "track/3d", "track/book", "track/bulletin", "track/horse", "track/ticket", "tree", "tv", "twelve", "two", "useful", "walk", "window", "wire/paid", "wire/media-kit", "wire/case-study"]);
 const PROMISE = /nobody.{0,3}s counting|no tracking|nothing(?:.{0,3}s| is) (?:sent|kept|stored)|nothing leaves|not? track you/i;
 const unseen = (file) => { const parts = path.relative(distDir, path.dirname(file)).split(path.sep); return parts.some((_, i) => UNSEEN.has(parts.slice(0, i + 1).join("/"))); };
