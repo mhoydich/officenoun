@@ -646,7 +646,8 @@ private extension PartyRoom {
             peer.nonce = nil
             let right = RoomAuth.verifyProof(proof, roomCode: roomCode, pin: pairingPIN, nonce: nonce,
                                              playerID: player.id, playerName: player.name)
-            let wait = brake.wait(right: right)
+            // Somebody who's been in tonight isn't guessing, and there might be a race on.
+            let wait = right && colors[player.id] != nil ? .zero : brake.wait(right: right)
             peer.timeout?.cancel()
             peer.timeout = Task { [weak self, weak peer] in
                 do { try await Task.sleep(for: wait) } catch { return }
