@@ -15,7 +15,6 @@ struct RacePainter: RaceInk {
     static let stalls: [Double] = [950, 926, 902, 878, 854, 830]
     /// The back of the grass, where the rail is.
     private static let back = 444.0, backAtGate = 806.0
-    /// How far apart they stand in the gate.
     static let apart = 272.0
 
     var swing: Double { reel.swing }
@@ -29,9 +28,7 @@ struct RacePainter: RaceInk {
         let near = Int(deep)
         return rows[near] + (rows[near + 1] - rows[near]) * (deep - Double(near))
     }
-    /// How big things are there.
     func scale(_ deep: Double) -> Double { RaceReel.scale(Self.along(RaceReel.rows, Self.back, deep)) }
-    /// How far across the sheet.
     func across(_ x: Double, _ deep: Double) -> Double { 960 + scale(deep) * (x - camera) + turned(deep) }
     func turned(_ deep: Double) -> Double { Self.apart * reel.row * (deep - 2.5) }
 
@@ -111,7 +108,6 @@ struct RacePainter: RaceInk {
         while x < right { put(c, shade, x, y - 9 * q, wide, 9 * q); put(c, light, x, y - 9 * q, wide, 9 * q); x += wide }
     }
 
-    /// What a warm lamp does to grass, and to everything else.
     static let lawn = Color(rgb: 0xa8843a), warm = Color(rgb: 0xffa84a)
 
     /// They come on one after another as it gets dark, the way street lamps do.

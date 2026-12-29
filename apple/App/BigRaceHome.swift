@@ -12,8 +12,9 @@ struct RaceHome: View {
         let says = Remark.home(1, race: derby.raceNumber), horse = Remark.name(first)
         ZStack {
             if let one = on.first {
-                let names = on.map { evening.name($0.id) }
-                BigWinner(name: on.count > 2 ? horse : names.joined(separator: " and "), line: on.count > 2 ? "\(on.count) of you had him. \(says)" : "on \(horse). \(says)", tint: one.colorHex) { field(first, on, rest, dark: false) }
+                // Past three of them their names won't go up there, so it's his, and theirs are over their heads.
+                let all = on.map { evening.name($0.id) }, names = all.count > 1 ? all.dropLast().joined(separator: ", ") + " and " + all.last! : all[0], theirs = on.count < 4 && names.count < 45
+                BigWinner(name: theirs ? names : horse, line: theirs ? "on \(horse). \(says)" : "\(Self.many[min(8, on.count)]) of you had him. \(says)", tint: one.colorHex) { field(first, on, rest, named: !theirs, dark: false) }
             } else {
                 // It isn't anybody's colour. It's one lamp and one horse.
                 ZStack {
@@ -22,7 +23,7 @@ struct RaceHome: View {
                     BigLamp(width: 420, lit: true).offset(x: 1496 - 960, y: 300 - 540)
                 }
                 .frame(width: Big.size.width, height: Big.size.height)
-                field(first, [], rest, dark: true)
+                field(first, [], rest, named: false, dark: true)
                 BigWords(text: "nobody saw it coming", size: CGSize(width: 1040, height: 150)).position(x: Big.side + 520, y: Big.edge + 75)
                 Text("\(horse). \(says)").font(Big.medium(54)).foregroundStyle(Look.cream).lineLimit(1).minimumScaleFactor(0.7)
                     .frame(width: 1040, height: 80, alignment: .leading).position(x: Big.side + 520, y: 1000)
@@ -34,21 +35,39 @@ struct RaceHome: View {
         .frame(width: Big.size.width, height: Big.size.height)
     }
 
-    /// The first of them's as big as he'll go, and all of them together are in the middle of the light.
-    private func field(_ first: Int, _ on: [PlayerIdentity], _ rest: [Place], dark: Bool) -> some View {
-        let q: CGFloat = 14, floor: CGFloat = 936, big = 42 * q + (on.count > 1 ? 13 * q : 2 * q), space = Big.size.width - Big.side * 2 - big - 24
-        let each = min(280, space / CGFloat(max(1, rest.count))), small: CGFloat = each >= 226 ? 5 : 4, all = big + each * CGFloat(rest.count)
-        let nose = dark ? 1804 : (Big.size.width + all) / 2 - (rest.isEmpty ? 0 : 10), back = nose - big
-        func x(_ i: Int) -> CGFloat { back - each * (CGFloat(i) + 0.5) }
+    private static let many = ["none", "one", "two", "three", "four", "five", "six", "seven", "all"]
+
+    /// He's as big as he'll go, with two of them up on him and anybody else who chose him standing behind, and then the others. All of them together are in the middle of the light.
+    private func field(_ first: Int, _ on: [PlayerIdentity], _ rest: [Place], named: Bool, dark: Bool) -> some View {
+        let q: CGFloat = 14, floor: CGFloat = 936, up = on.prefix(2), friends = Array(on.dropFirst(2)), big = 42 * q + (up.count > 1 ? 13 * q : 2 * q)
+        let less = min(1, (Big.size.width - Big.side * 2 - big - (friends.isEmpty ? 24 : 48)) / max(1, CGFloat(friends.count) * 230 + CGFloat(rest.count) * 280)), each = 280 * less, next = 230 * less
+        let small: CGFloat = each >= 226 ? 5 : 4, person: CGFloat = next >= 200 ? 10 : next >= 150 ? 8 : 6, all = big + next * CGFloat(friends.count) + each * CGFloat(rest.count)
+        let nose = dark ? 1804 : (Big.size.width + all) / 2 - (all > big ? 10 : 0), back = nose - big, end = back - next * CGFloat(friends.count)
+        func x(_ i: Int) -> CGFloat { end - each * (CGFloat(i) + 0.5) }
+        func beside(_ i: Int) -> CGFloat { back - next * (CGFloat(i) + 0.5) }
+        var signs = rest.enumerated().map { i, place in RaceNames.Sign(id: place.id, x: x(i) + small * 2, y: floor - (place.people.count > 4 ? 58 : 47) * small - 8, names: place.people.map { evening.name($0.id) }) }
+        if named {
+            signs = up.enumerated().map { i, one in .init(id: -1 - i, x: nose - (28 + CGFloat(i) * 13) * q, y: floor - 41 * q - 8, names: [evening.name(one.id)]) } + friends.enumerated().map { i, one in .init(id: -3 - i, x: beside(i), y: floor - 28 * person - 8, names: [evening.name(one.id)]) } + signs
+        }
         return ZStack {
-            RaceMount(horse: first, riders: on.prefix(4).map(\.nounDay), lights: evening.lights(on), square: q, still: evening.still, hops: true).position(x: nose - 21 * q, y: floor - 21 * q)
+            RaceMount(horse: first, riders: up.map(\.nounDay), lights: evening.lights(Array(up)), square: q, still: evening.still, hops: true).position(x: nose - 21 * q, y: floor - 21 * q)
+            ForEach(Array(friends.enumerated()), id: \.element.id) { i, one in
+                BigGuest(player: one, evening: evening, square: person, hops: 1, room: nil).position(x: beside(i), y: floor - 16 * person)
+            }
             ForEach(Array(rest.enumerated()), id: \.element.id) { i, place in
                 RaceMount(horse: place.id, riders: place.people.prefix(4).map(\.nounDay), lights: evening.lights(place.people), square: small, still: evening.still, dark: dark).position(x: x(i), y: floor - 21 * small)
             }
-            // The second one's name goes down first, so it's the ones at the back that have to climb.
-            RaceNames(signs: rest.enumerated().map { i, place in .init(id: place.id, x: x(i) + small * 2, y: floor - 47 * small - 8, names: place.people.map { evening.name($0.id) }) }, size: 40, color: dark ? Look.cream : Look.ink, within: Big.side...max(Big.side + 1, back - 8))
+            RaceNames(signs: signs, size: 40, color: dark ? Look.cream : Look.ink, within: Big.side...max(Big.side + 1, named ? nose - 12 * q : back - 8))
         }
         .frame(width: Big.size.width, height: Big.size.height)
+        .background {
+            // It's all one colour in here and he might be the same one, so there's a bit more light behind him. The pale ones don't want it.
+            if !dark, let falls = RaceLight.falls, ![4, 5].contains(first) {
+                Image(decorative: falls, scale: 1).renderingMode(.template).resizable().interpolation(.medium).foregroundStyle(Color(rgb: 0xfffaf0).opacity(0.8))
+                    .frame(width: 1900, height: 1500).position(x: Big.spill + nose - 20 * q, y: Big.spill + floor - 20 * q)
+                    .frame(width: Big.size.width + Big.spill * 2, height: Big.spill + floor).clipped().offset(y: (floor - Big.spill - Big.size.height) / 2)
+            }
+        }
     }
 }
 

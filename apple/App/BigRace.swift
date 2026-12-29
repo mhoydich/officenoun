@@ -1,3 +1,4 @@
+import QuartzCore
 import SwiftUI
 
 /// Sunset Downs. Six horses, and you're on one. They start in the dark and run out into the last of the sun, and by the time they're home the only light left on the track is yours.
@@ -72,7 +73,8 @@ private struct RaceRun: View {
     private var gate: [RaceNames.Sign] {
         evening.world.derby.runners.prefix(6).enumerated().map { lane, one in
             let q = RaceReel.squares[lane], nose = 960 - RaceReel.scale(RaceReel.rows[lane]) * RaceCamera.gate + RacePainter.apart * (Double(lane) - 2.5)
-            return .init(id: one.id, x: nose - 14 * q, y: RacePainter.stalls[lane] - 47 * q - 8, names: evening.behind(one.id).map { evening.name($0.id) })
+            let on = evening.behind(one.id)
+            return .init(id: one.id, x: nose - 14 * q, y: RacePainter.stalls[lane] - (on.count > 4 ? 58 : 47) * q - 8, names: on.map { evening.name($0.id) })
         }
     }
 
@@ -84,10 +86,11 @@ private struct RaceRun: View {
     /// He says one thing at a time, over their heads.
     private func line(_ words: String) -> some View {
         ZStack {
-            Text(words).font(Big.bold(54)).foregroundStyle(Look.cream).lineLimit(1).minimumScaleFactor(0.67)
-                .id(words).transition(.opacity)
+            Text(words).font(Big.bold(54)).foregroundStyle(Look.cream).multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.67)
+                // One goes before the other comes, or for a moment you can't read either of them.
+                .id(words).transition(.asymmetric(insertion: .opacity.animation(.easeOut(duration: 0.2).delay(0.12)), removal: .opacity.animation(.linear(duration: 0.12))))
         }
-        .frame(width: 1560, height: 72)
+        .frame(width: 1560, height: 116)
         .animation(.easeInOut(duration: 0.22), value: words)
         .offset(y: Big.edge + 36 - Big.size.height / 2)
         .accessibilityHidden(true)

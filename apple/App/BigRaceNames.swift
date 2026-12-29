@@ -21,36 +21,38 @@ struct RaceNames: View {
 
     private static let least: CGFloat = 36, most: CGFloat = 600, gap: CGFloat = 26
 
-    private struct Placed: Identifiable { let id: Int, lines: [String], at: CGRect }
+    private struct Line: Identifiable { let id: Int, words: String, at: CGRect }
 
-    private var placed: [Placed] {
-        var some: [Placed] = []
+    private var placed: [Line] {
+        var some: [Line] = []
         // Every other one goes down first, and then the ones in between find somewhere.
         for sign in stride(from: 0, to: signs.count, by: 2).map({ signs[$0] }) + stride(from: 1, to: signs.count, by: 2).map({ signs[$0] }) where !sign.names.isEmpty {
-            let lines = sign.names.count > 2 ? [sign.names[0], "and \(sign.names.count - 1) more"] : sign.names, row = size * 1.12
-            let wide = min(Self.most, lines.map { Self.wide($0, size) }.max() ?? 0) + 4, tall = row * CGFloat(lines.count)
-            let x = max(within.lowerBound + wide / 2, min(within.upperBound - wide / 2, sign.x))
-            var at = CGRect(x: x - wide / 2, y: up ? sign.y - tall : sign.y, width: wide, height: tall)
-            func hits(_ other: CGRect) -> Bool { other.insetBy(dx: -Self.gap, dy: 1).intersects(at) }
+            let words = sign.names.count > 3 ? sign.names.prefix(2) + ["and \(sign.names.count - 2) more"] : sign.names, row = size * 1.12
+            let wides = words.map { min(Self.most, Self.wide($0, size)) + 4 }, half = wides.max()! / 2
+            var x = max(within.lowerBound + half, min(within.upperBound - half, sign.x)), y = up ? sign.y - row * CGFloat(words.count) : sign.y
+            func at(_ i: Int) -> CGRect { CGRect(x: x - wides[i] / 2, y: y + row * CGFloat(i), width: wides[i], height: row) }
+            func hits(_ other: CGRect) -> Int? { words.indices.first { other.insetBy(dx: -Self.gap, dy: 1).intersects(at($0)) } }
             // It goes round a button, and over the top of another name, or under it.
             while true {
-                if let button = not.first(where: hits) { at.origin.x = button.minX - Self.gap - wide } else if let other = some.map(\.at).first(where: hits) { at.origin.y = up ? other.minY - tall : other.maxY } else { break }
+                if let button = not.first(where: { hits($0) != nil }) {
+                    x = (button.minX - Self.gap - half).rounded(.down) - 1
+                } else if let other = some.first(where: { hits($0.at) != nil })?.at, let mine = hits(other) {
+                    y = up ? other.minY - row * CGFloat(mine + 1) : other.maxY - row * CGFloat(mine)
+                } else { break }
             }
-            some.append(Placed(id: sign.id, lines: lines, at: at))
+            some += words.indices.map { Line(id: sign.id * 8 + $0, words: words[$0], at: at($0)) }
         }
         return some
     }
 
     var body: some View {
         ZStack {
-            ForEach(placed) { sign in
-                VStack(spacing: 0) {
-                    ForEach(Array(sign.lines.enumerated()), id: \.offset) { _, line in
-                        Text(line).font(Big.bold(size)).foregroundStyle(color).lineLimit(1).minimumScaleFactor(Self.least / size).frame(width: sign.at.width, height: size * 1.12)
-                    }
-                }
-                .position(x: sign.at.midX, y: sign.at.midY)
-                .transition(.opacity)
+            ForEach(placed) { line in
+                Text(line.words).font(Big.bold(size)).foregroundStyle(color).lineLimit(1).minimumScaleFactor(Self.least / size)
+                    // The rows are closer than the font would like, and it'd make itself smaller to fit.
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(width: line.at.width, height: line.at.height).position(x: line.at.midX, y: line.at.midY)
+                    .transition(.opacity)
             }
         }
         .frame(width: Big.size.width, height: Big.size.height)

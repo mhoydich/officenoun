@@ -7,11 +7,9 @@ final class RaceReel {
     struct Light: Equatable { let tint: UInt32, remote: Bool }
     struct Runner {
         let id: Int, lane: Int
-        /// Whoever's up on him, and what everybody who chose him is holding.
         var riders: [Int] = [], lights: [Light] = []
         /// How far he's got, out of one, and how far that is along the straight.
         var far = 0.0, x = 0.0
-        /// How hard they're drumming, and whether that was one just now.
         var loud = 0.0, beat = 0.0
         /// How far he is into his stride when he starts, so they're not all in step.
         let start: Double
@@ -19,7 +17,6 @@ final class RaceReel {
         fileprivate var heard = 0.0, speed = 0.0, energy = 0.0, beats = 0.0
 
         var square: Double { RaceReel.squares[lane] }
-        /// How many units there are to one along the straight, where he is.
         var scale: Double { RaceReel.scale(RaceReel.rows[lane]) }
         /// In his own squares, so his feet keep up with the ground.
         var gone: Double { x * scale / square + start }
@@ -28,7 +25,7 @@ final class RaceReel {
     struct Ring { let x: Double, born: Double, much: Double }
     nonisolated static let ringing = 0.5
 
-    /// Six lanes. The first's along the rail that's nearest you, and it's nearest you all the way.
+    /// The first lane's along the rail that's nearest you.
     nonisolated static let squares: [Double] = [8, 8, 7, 7, 6, 6]
     /// How far down the sheet each of them runs, and how big things are that far down. It's the same amount smaller for every unit up, so a straight line across the track stays straight.
     nonisolated static let rows: [Double] = [1004, 884, 773, 672, 582, 502]
@@ -37,9 +34,7 @@ final class RaceReel {
     private(set) var runners: [Runner] = []
     private(set) var camera = RaceCamera()
     private(set) var clock = 0.0
-    /// When the lamps came on over the gate, one at a time, and when it opened.
     private(set) var lamps: [Double] = [], opened: Double?
-    /// When the first of them got there.
     private(set) var won: Double?, winner: Int?
     /// Somebody's asked for less moving about, so the camera stays by the post and they come to it.
     private(set) var still = false
@@ -48,12 +43,11 @@ final class RaceReel {
     /// How far round the camera's come since the gate. In the gate it's looking at them all in a row.
     var swing: Double { still ? (opened == nil ? 0 : 1) : round(0, 1.25) }
     /// And how much of that row's left. It goes on for a while, so they've had time to get away from each other before they're side by side.
-    var row: Double { still ? 1 - swing : 1 - 0.8 * round(0, 1.25) - 0.2 * round(0.6, 4) }
+    var row: Double { still ? 1 - 0.76 * swing : 1 - 0.8 * round(0, 1.25) - 0.2 * round(0.6, 4) }
     private func round(_ from: Double, _ to: Double) -> Double { opened.map { Self.ease((clock - $0 - from) / (to - from)) } ?? 0 }
     nonisolated static func ease(_ time: Double) -> Double { let t = min(1, max(0, time)); return t * t * t * (t * (t * 6 - 15) + 10) }
 
     var front: Double { runners.map(\.x).max() ?? 0 }
-    /// How late in the evening it is.
     var evening: Double { min(1, max(0, runners.map(\.far).max() ?? 0)) }
 
     // MARK: What the engine says
@@ -129,11 +123,11 @@ final class RaceReel {
         come(closer: time)
     }
 
-    /// Puts them on the straight, the way a long lens would.
     private func place() {
         let lead = min(1, runners.map(\.far).max() ?? 0)
-        let first = still ? RaceCamera.course - 880 * (1 - lead) : lead * RaceCamera.course
-        for i in runners.indices { runners[i].x = first - RaceCamera.behind((lead - runners[i].far) * RaceCamera.course, late: lead) }
+        // If the camera's staying where it is, there's less room behind them until they've come some of the way.
+        let first = still ? RaceCamera.course - 700 * (1 - lead) : lead * RaceCamera.course, room = still ? min(1, 0.27 + 0.8 * lead) : 1
+        for i in runners.indices { runners[i].x = first - room * RaceCamera.behind((lead - runners[i].far) * RaceCamera.course, late: lead) }
     }
 
     /// When there's nothing in it at the end, it goes in closer, as long as nobody with a light goes out of the picture.
@@ -149,7 +143,6 @@ final class RaceReel {
         closer += (want - closer) * (1 - exp(-time / 0.4))
         toward += (min(780, max(650, (Self.rows[order[0].lane] + Self.rows[order[1].lane]) / 2 - 120)) - toward) * (1 - exp(-time / 0.5))
     }
-    /// It goes in on the post.
     nonisolated static let post = 1500.0
 }
 

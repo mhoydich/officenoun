@@ -19,9 +19,9 @@ struct RaceStable: View {
                 }
             }
             .frame(width: Self.wide * 6, height: Self.tall).position(x: Big.size.width / 2, y: Self.top + Self.tall / 2)
-            ForEach(Array(derby.runners.prefix(6).enumerated()), id: \.element.id) { i, _ in people(chosen[i], i) }
+            ForEach(Array(derby.runners.prefix(6).enumerated()), id: \.element.id) { i, _ in people(chosen, i) }
             // From the right, so whoever's nearest the plate gets the first line.
-            RaceNames(signs: derby.runners.prefix(6).enumerated().reversed().map { i, one in .init(id: one.id, x: middle(i), y: Self.feet + 4, names: chosen[i].map { evening.name($0.id) }) }, size: 40, up: false,
+            RaceNames(signs: derby.runners.prefix(6).enumerated().reversed().map { i, one in .init(id: one.id, x: stand(chosen, i).middle, y: Self.feet + 4, names: chosen[i].map { evening.name($0.id) }) }, size: 40, up: false,
                       not: ready ? [CGRect(x: 1540, y: 934, width: 284, height: 84)] : [])
                 .animation(.easeOut(duration: 0.25), value: chosen)
             HStack {
@@ -56,12 +56,17 @@ struct RaceStable: View {
         return "\(him.name). \(him.bio)" + (names.isEmpty ? "" : " Chosen by \(names.formatted(.list(type: .and))).")
     }
 
-    /// They're at his door, with their phone in their hand.
-    private func people(_ some: [PlayerIdentity], _ i: Int) -> some View {
-        let apart = some.count > 1 ? min(124, 330 / CGFloat(some.count - 1)) : 0, half = apart * CGFloat(some.count - 1) / 2 + 60
-        let middle = min(Big.size.width - Big.side - half, max(Big.side + half, middle(i)))
+    /// They're at his door, with their phone in their hand. If there's a lot of them they spread out until they get to somebody else's.
+    private func stand(_ chosen: [[PlayerIdentity]], _ i: Int) -> (middle: CGFloat, apart: CGFloat) {
+        let taken = chosen.indices.filter { !chosen[$0].isEmpty }, many = CGFloat(chosen[i].count - 1)
+        let low = taken.last { $0 < i }.map { (middle($0) + middle(i)) / 2 } ?? Big.side, high = taken.first { $0 > i }.map { (middle($0) + middle(i)) / 2 } ?? Big.size.width - Big.side
+        let apart = many > 0 ? min(124, (high - low - 120) / many) : 0, half = apart * many / 2 + 60
+        return (min(high - half, max(low + half, middle(i))), apart)
+    }
+    private func people(_ chosen: [[PlayerIdentity]], _ i: Int) -> some View {
+        let (middle, apart) = stand(chosen, i)
         return ZStack {
-            ForEach(Array(some.enumerated()), id: \.element.id) { j, one in Arrival(player: one, evening: evening).position(x: middle + apart * (CGFloat(j) - CGFloat(some.count - 1) / 2), y: Self.feet - 96) }
+            ForEach(Array(chosen[i].enumerated()), id: \.element.id) { j, one in Arrival(player: one, evening: evening).position(x: middle + apart * (CGFloat(j) - CGFloat(chosen[i].count - 1) / 2), y: Self.feet - 96) }
         }
         .frame(width: Big.size.width, height: Big.size.height)
         .allowsHitTesting(false)
@@ -153,7 +158,7 @@ private struct RaceStall: View {
         // One of them's got a lot to say, and he backs up for it.
         let long = words.count > 60 ? max(room, 1080) : room
         return VStack(alignment: near ? .leading : .trailing, spacing: -2) {
-            Text(Remark.name(horse)).font(Big.bold(92)).lineLimit(1).minimumScaleFactor(0.7).frame(height: 108)
+            Text(Remark.name(horse)).font(Big.bold(92)).lineLimit(1).minimumScaleFactor(0.7).fixedSize(horizontal: false, vertical: true).frame(height: 108)
             Text(words).font(Big.medium(40)).opacity(0.75).lineLimit(1).minimumScaleFactor(0.9)
         }
         .foregroundStyle(Look.cream)

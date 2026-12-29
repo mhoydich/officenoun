@@ -52,12 +52,14 @@ extension RaceInk {
     /// How far back everybody else on him is sitting.
     static func apart(_ riders: Int) -> Double { riders > 2 ? 16 / Double(riders - 1) : 12 }
 
+    /// Where somebody's holding theirs, in his squares. It's clear of whoever's in front, and past four of them the rest are over the top.
+    static func held(_ i: Int, of many: Int) -> (x: Double, up: Double) { many < 2 ? (34, 0) : (30 + Double(i % 4) * (many < 3 ? 8 : 5) + (i < 4 ? 0 : 2), i < 4 ? 0 : 11) }
+
     /// They're holding it out in front of them, over his head, and it's the same colour as the one in their hand. Whoever's got the remote's holding that.
     private func phones(_ c: GraphicsContext, _ lights: [RaceReel.Light], _ sleeve: UInt32, _ x: Double, _ top: Double, _ q: Double, _ beat: Double, _ halo: Double) {
-        let some = min(4, lights.count)
-        for i in 0..<some {
-            let light = lights[i], at = x + (34 + (Double(i) - Double(some - 1) / 2) * 8).rounded() * q
-            if halo > 0 { glow(c, Color(rgb: RaceLight.deep(light.tint)).opacity(min(1, halo * (1 + beat))), at + 3 * q, top + 5 * q, 34 * q, 34 * q) }
+        for (i, light) in lights.prefix(8).enumerated().reversed() {
+            let it = Self.held(i, of: min(8, lights.count)), at = x + it.x * q, top = top - it.up * q
+            if halo > 0 { glow(c, Color(rgb: RaceLight.deep(light.tint)).opacity(min(1, halo * (1 + beat)) / (lights.count > 4 ? 1.6 : 1)), at + 3 * q, top + 5 * q, 34 * q, 34 * q) }
             var arm = Path()
             for step in 0..<11 { arm.addRect(CGRect(x: at - Double(11 - step) * q, y: top + Double(20 - step) * q, width: 3 * q, height: 2 * q)) }
             c.fill(arm, with: .color(Color(rgb: Horse.mix(sleeve, 0x100c18, 0.35))))
