@@ -1,3 +1,4 @@
+import UIKit
 import XCTest
 
 /// Real fingers on a real screen, walking round the museum that's open tonight. It needs the internet, like a visitor does.
@@ -25,9 +26,11 @@ final class PhoneHands: XCTestCase {
         let middle = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.34)), stepBack = app.buttons["step back"]
         middle.tap()
         XCTAssertTrue(stepBack.waitForExistence(timeout: 5), "touch the picture and you’re in front of it")
+        let hours = app.buttons["After hours. Games for a real room"]
+        XCTAssertTrue(hours.waitForNonExistence(timeout: 3), "what you can’t see isn’t there; \(only(app))")
         app.pinch(withScale: 2.4, velocity: 2)
         XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label ENDSWITH 'very close'")).firstMatch.waitForExistence(timeout: 5), "two fingers take you right into it; \(only(app))")
-        XCTAssertFalse(stepBack.exists, "and then there’s only the picture")
+        XCTAssertTrue(stepBack.waitForNonExistence(timeout: 3), "and then there’s only the picture; \(only(app))")
         middle.tap()
         XCTAssertTrue(stepBack.waitForExistence(timeout: 5), "touch it and you’ve got the card back; \(only(app))")
         app.pinch(withScale: 0.4, velocity: -2)
@@ -88,6 +91,13 @@ final class PhoneHands: XCTestCase {
 
     @MainActor func testItsATelevisionOnItsSide() {
         let app = enter(), room = app.buttons["Back to the room"], close = app.buttons["close leaflet"]
+        // An iPad stays upright, so there it's behind its button.
+        if UIDevice.current.model.hasPrefix("iPad") {
+            app.buttons["Watch it on television"].tap()
+            XCTAssertTrue(room.waitForExistence(timeout: 10), only(app))
+            room.tap()
+            return XCTAssertTrue(app.buttons["The owl"].waitForExistence(timeout: 15), only(app))
+        }
         app.buttons["The owl"].tap()
         XCTAssertTrue(close.waitForExistence(timeout: 8))
         XCUIDevice.shared.orientation = .landscapeLeft
