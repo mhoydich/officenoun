@@ -1,5 +1,6 @@
 import AVFoundation
 import Metal
+import os
 import SwiftUI
 import UIKit
 import XCTest
@@ -217,6 +218,35 @@ final class PhoneTests: XCTestCase {
     }
 
     // MARK: Every size of phone, and every size of type
+
+    /// What's on the walls comes in four small letters. They're only sent for once, and not at all if they've just been read.
+    @MainActor func testTheListIsOnlySentForOnce() async throws {
+        let folder = folder(), setup = URLSessionConfiguration.ephemeral, rooms = 0..<2, places = 0..<rooms.count * Round.perRoom
+        defer { try? FileManager.default.removeItem(at: folder) }
+        setup.protocolClasses = [Postman.self]
+        func letter(_ name: String, _ lines: [[String: Any]]) throws -> Data { try JSONSerialization.data(withJSONObject: [name: lines]) }
+        let bag = [
+            GalleryReader.show: try letter("pieces", places.map { ["slug": "p\($0)", "c": "KT1", "t": "\($0)", "name": "Picture \($0)", "by": "Somebody", "kind": "cat", "how": "bought", "line": "it's a cat.", "know": "they made it.", "part": $0 / Round.perRoom + 1] }),
+            GalleryReader.guide: try letter("guide", rooms.map { ["at": Date(timeIntervalSince1970: Round.opening + Double(100 + $0) * 360).formatted(Date.ISO8601FormatStyle(includingFractionalSeconds: true)), "part": $0 + 1, "of": rooms.count] }),
+            GalleryReader.sizes: try letter("pieces", places.map { ["c": "KT1", "t": "\($0)", "pic": "kt1-\($0).webp", "w": 400, "h": 400] }),
+            GalleryReader.notes: try letter("pieces", [["c": "KT1", "t": "0", "year": 2022]])
+        ]
+        let picture = UIImage(cgImage: Self.drawing(8, 8)).pngData()!, began = Date()
+        Postman.bag.withLock { $0 = bag }
+        Postman.picture.withLock { $0 = picture }
+        func visit(after wait: TimeInterval) async -> Int {
+            Postman.sent.withLock { $0 = [] }
+            let museum = Museum(store: GalleryStore(folder: folder, session: URLSession(configuration: setup)), clock: { began.addingTimeInterval(wait) })
+            await museum.open()
+            museum.close()
+            XCTAssertEqual(museum.gallery?.count, places.count, "and there are pictures")
+            return Postman.sent.withLock { $0.count { bag[$0] != nil } }
+        }
+        let first = await visit(after: 0), again = await visit(after: 60), later = await visit(after: 3600)
+        XCTAssertEqual(first, 4, "there's nothing up yet")
+        XCTAssertEqual(again, 0, "they've only just been read")
+        XCTAssertEqual(later, 4, "somebody may have rehung it")
+    }
 
     @MainActor func testTheRoomFitsEveryPhone() async throws {
         let walls = folder(), memory = try XCTUnwrap(UserDefaults(suiteName: "room")), resources = try phone(), library = try library()
@@ -808,4 +838,20 @@ private final class Seen { var whole: CGFloat = 0 }
     func called(_ badge: Badge) { (me.name, me.nounDay) = (badge.name, badge.day) }
     func send(_ action: ArcadeAction) {}
     func leave() { (line, left) = (.quiet, left + 1) }
+}
+
+/// Hands over whatever's in the bag, and a picture for anything else. He keeps count.
+private final class Postman: URLProtocol, @unchecked Sendable {
+    static let bag = OSAllocatedUnfairLock<[URL: Data]>(initialState: [:]), picture = OSAllocatedUnfairLock(initialState: Data()), sent = OSAllocatedUnfairLock<[URL]>(initialState: [])
+
+    override class func canInit(with request: URLRequest) -> Bool { true }
+    override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
+    override func stopLoading() {}
+    override func startLoading() {
+        let url = request.url!
+        Self.sent.withLock { $0.append(url) }
+        client?.urlProtocol(self, didReceive: HTTPURLResponse(url: url, statusCode: 200, httpVersion: nil, headerFields: nil)!, cacheStoragePolicy: .notAllowed)
+        client?.urlProtocol(self, didLoad: Self.bag.withLock { $0[url] } ?? Self.picture.withLock { $0 })
+        client?.urlProtocolDidFinishLoading(self)
+    }
 }

@@ -138,7 +138,8 @@ final class Museum {
         left = nil
         if gallery == nil, let kept = await store.kept() { hang(kept) }
         begin()
-        let old = gallery.map { $0.read.timeIntervalSince(clock()) < -600 } ?? true
+        // If there's nothing on the walls it's about to be read, and once is enough.
+        let old = gallery.map { $0.read.timeIntervalSince(clock()) < -600 } ?? false
         if gallery == nil {
             let slow = Task { [weak self] in
                 try? await Task.sleep(for: .seconds(5))
