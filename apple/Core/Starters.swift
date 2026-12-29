@@ -106,7 +106,8 @@ struct Rota: Sendable {
         self.day = day
         tens = intake.tens(on: day)
         let parts = saved.split(separator: ":", maxSplits: 1), known = Set(intake.heads.map(\.name))
-        met = parts.count == 2 && Int(parts[0]) == day ? parts[1].split(separator: ",").map(String.init).filter(known.contains) : []
+        guard parts.count == 2, Int(parts[0]) == day else { met = []; return }
+        met = parts[1].split(separator: ",").map(String.init).filter(known.contains)
     }
 
     var saved: String { "\(day):" + met.joined(separator: ",") }

@@ -79,11 +79,13 @@ private struct Shelves {
     private let count: Int
     private let middle: CGFloat, top: CGFloat, tall: CGFloat
     private static let font = UIFont(name: "Jost-Medium", size: 100) ?? .systemFont(ofSize: 100)
+    /// How long a word is, for every point of lettering.
+    private static func long(_ word: Substring) -> CGFloat { NSString(string: String(word)).size(withAttributes: [.font: font]).width / 100 }
 
     init(names: [String], spot: Spot, type: CGFloat) {
         let count = max(1, names.count), start = max(spot.top, 12) + 26
         let room = CGRect(x: 10, y: start, width: spot.size.width - 20, height: spot.split(type) - start)
-        let longest = names.flatMap { $0.split(separator: " ") }.map { (String($0) as NSString).size(withAttributes: [.font: Self.font]).width / 100 }.max() ?? 1
+        let words = names.flatMap { $0.split(separator: " ") }, longest = words.map(Self.long).max() ?? 1
         let lines: CGFloat = names.contains { $0.contains(" ") } ? 2 : 1
         func under(_ letters: CGFloat) -> CGFloat { letters == 0 ? 3 : letters * 1.32 * lines + 4 }
         var best = (side: -CGFloat.infinity, letters: CGFloat(0), rows: 0, across: 1)

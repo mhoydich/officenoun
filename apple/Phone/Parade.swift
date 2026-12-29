@@ -22,7 +22,7 @@ struct Parade: View, Animatable {
     var body: some View {
         let first = max(0, Int(turn.rounded(.down))), last = Int(turn.rounded(.up)), part = turn - Double(first)
         let places = (first...last).compactMap { place in who(place).map { (place: place, who: $0) } }
-        let a = places.first?.who.wall ?? Look.wall(.thing), wall = a + ((places.last?.who.wall ?? a) - a) * part
+        let a = places.first?.who.wall ?? Look.wall(.thing), b = places.last?.who.wall ?? a, wall = a + (b - a) * part
         ZStack(alignment: .topLeading) {
             Backdrop(wall: wall, spot: spot, lit: desk.lit, warmth: desk.warmth, still: still)
             Burning(desk: desk, spot: spot, warmth: desk.warmth)

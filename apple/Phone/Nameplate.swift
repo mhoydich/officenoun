@@ -7,8 +7,9 @@ struct Nameplate: Shape {
     let text: String
 
     func path(in rect: CGRect) -> Path {
-        let words = text.split(separator: " ").map(String.init)
-        let ways = [[text]] + (1..<max(1, words.count)).map { [words[..<$0].joined(separator: " "), words[$0...].joined(separator: " ")] }
+        let words = text.split(separator: " ")
+        var ways = [[text]]
+        for cut in words.indices.dropFirst() { ways.append([words[..<cut].joined(separator: " "), words[cut...].joined(separator: " ")]) }
         var best = Path(), size = 0.0
         for way in ways {
             let set = Self.set(way), ink = set.boundingBoxOfPath
