@@ -21,8 +21,11 @@ struct RaceCamera {
         return gap <= near ? gap : near + (most - near) * (1 - exp(-(gap - near) / (most - near)))
     }
 
-    /// `horses` is where every nose is, and how big things are there. `row` is how much of the row they had in the gate is left.
-    mutating func follow(_ horses: [(x: Double, scale: Double)], row: Double, for time: Double) {
+    /// Where somebody's nose is, how big things are there, and how much further over it looks than it is.
+    struct Nose { let x: Double, scale: Double, over: Double }
+
+    /// `row` is one in the gate, and nothing once the camera's come round.
+    mutating func follow(_ horses: [Nose], row: Double, for time: Double) {
         guard time > 0 else { return }
         let want = Self.best(horses, row), pack = self.pack ?? want
         self.pack = want
@@ -39,16 +42,16 @@ struct RaceCamera {
     }
     private var pack: Double?, wanted = 0.0
 
-    mutating func cut(_ horses: [(x: Double, scale: Double)], row: Double = 0) { at = Self.best(horses, row); pack = at }
-    func off(_ horses: [(x: Double, scale: Double)], row: Double) -> Double { abs(Self.best(horses, row) - at) }
+    mutating func cut(_ horses: [Nose], row: Double = 0) { at = Self.best(horses, row); pack = at }
+    func off(_ horses: [Nose], row: Double) -> Double { abs(Self.best(horses, row) - at) }
     static let post: RaceCamera = { var it = RaceCamera(); it.at = course - (RaceReel.post - 960); return it }()
     private static let pull = 3.2
 
     /// As far ahead as you can be and still see the last one's tail.
-    static func best(_ horses: [(x: Double, scale: Double)], _ row: Double) -> Double {
+    static func best(_ horses: [Nose], _ row: Double) -> Double {
         guard !horses.isEmpty else { return gate }
         // In the gate the furthest of them's a long way over to the right already, and that comes off as the camera comes round.
-        let front = horses.map { $0.x - (first - 960) / $0.scale }.max()! * (1 - row) + (horses.map(\.x).max()! + gate) * row, back = horses.map { $0.x - (tail + 294 * $0.scale - 960) / $0.scale }.min()!
+        let front = horses.map { $0.x - (first - 960 - $0.over) / $0.scale }.max()! * (1 - row) + (horses.map(\.x).max()! + gate) * row, back = horses.map { $0.x - (tail + 294 * $0.scale - 960 - $0.over) / $0.scale }.min()!
         return least(least(front, back, 70), course - (RaceReel.post - 960), 190)
     }
 

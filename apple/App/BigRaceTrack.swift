@@ -30,7 +30,8 @@ struct RacePainter: RaceInk {
     }
     func scale(_ deep: Double) -> Double { RaceReel.scale(Self.along(RaceReel.rows, Self.back, deep)) }
     func across(_ x: Double, _ deep: Double) -> Double { 960 + scale(deep) * (x - camera) + turned(deep) }
-    func turned(_ deep: Double) -> Double { Self.apart * reel.row * (deep - 2.5) }
+    /// Anything a long way off only goes over while the camera's coming round.
+    func turned(_ deep: Double) -> Double { Self.apart * (deep > 6 ? (1 - reel.lean) * (1 - swing) : reel.row) * (deep - 2.5) }
 
     var left: Double { -spill }
     var right: Double { 1920 + spill }

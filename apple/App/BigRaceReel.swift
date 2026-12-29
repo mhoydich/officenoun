@@ -42,13 +42,16 @@ final class RaceReel {
 
     /// How far round the camera's come since the gate. In the gate it's looking at them all in a row.
     var swing: Double { still ? (opened == nil ? 0 : 1) : round(0, 1.25) }
-    /// And how much of that row's left. It goes on for a while, so they've had time to get away from each other before they're side by side.
-    var row: Double { still ? 1 - 0.76 * swing : 1 - 0.8 * round(0, 1.25) - 0.2 * round(0.6, 4) }
+    /// And how much of that row's left. It goes slowly, so they've had time to get away from each other, and some of it never goes, so when they're level you can still see who's who.
+    var row: Double { 1 - (1 - lean * 2) * swing - lean * settled }
+    private var settled: Double { still ? swing : round(0.6, 4.5) }
+    /// By the time they're home the camera's square with the post. The line goes straight up and down, so a nose that's on it looks as if it is.
+    private(set) var lean = 0.24
     private func round(_ from: Double, _ to: Double) -> Double { opened.map { Self.ease((clock - $0 - from) / (to - from)) } ?? 0 }
     nonisolated static func ease(_ time: Double) -> Double { let t = min(1, max(0, time)); return t * t * t * (t * (t * 6 - 15) + 10) }
 
-    var front: Double { runners.map(\.x).max() ?? 0 }
-    var evening: Double { min(1, max(0, runners.map(\.far).max() ?? 0)) }
+    var front: Double { runners.lazy.map(\.x).max() ?? 0 }
+    var evening: Double { min(1, max(0, runners.lazy.map(\.far).max() ?? 0)) }
 
     // MARK: What the engine says
 
@@ -89,10 +92,11 @@ final class RaceReel {
             // Two can get there between one word and the next. Whoever it says won, his nose is in front.
             for j in runners.indices { runners[j].far = min(derby.runners[j].progress - derby.runners[j].speed * over, j == i ? 1 : 0.9995) }
             place()
-            if still { camera = .post } else if camera.off(noses, row: row) > 200 { camera.cut(noses, row: row) }
+            if still { camera = .post } else if camera.off(noses, row: 1 - swing) > 200 { camera.cut(noses, row: 1 - swing) }
         }
     }
-    private var noses: [(x: Double, scale: Double)] { runners.map { ($0.x, $0.scale) } }
+    var noses: [RaceCamera.Nose] { runners.map { .init(x: $0.x, scale: $0.scale, over: over($0)) } }
+    private func over(_ one: Runner) -> Double { RacePainter.apart * lean * (1 + (1 - settled) * swing) * (Double(one.lane) - 2.5) }
 
     // MARK: What there is to see
 
@@ -119,12 +123,13 @@ final class RaceReel {
         }
         guard opened != nil else { return }
         place()
-        if !still { if late { camera.cut(noses, row: row) } else { camera.follow(noses, row: row, for: time) } }
+        if !still { if late { camera.cut(noses, row: 1 - swing) } else { camera.follow(noses, row: 1 - swing, for: time) } }
         come(closer: time)
     }
 
     private func place() {
-        let lead = min(1, runners.map(\.far).max() ?? 0)
+        let lead = evening
+        lean = 0.24 - 0.127 * lead * lead * lead
         // If the camera's staying where it is, there's less room behind them until they've come some of the way.
         let first = still ? RaceCamera.course - 700 * (1 - lead) : lead * RaceCamera.course, room = still ? min(1, 0.27 + 0.8 * lead) : 1
         for i in runners.indices { runners[i].x = first - room * RaceCamera.behind((lead - runners[i].far) * RaceCamera.course, late: lead) }
@@ -137,7 +142,7 @@ final class RaceReel {
         let order = runners.sorted { $0.x > $1.x }, gap = order[0].x - order[1].x
         var want = 1 + 0.15 * Self.ease(1.35 - gap / 260) * Self.ease((evening - 0.82) / 0.14)
         for one in runners where !one.lights.isEmpty {
-            let tail = 960 + one.scale * (one.x - camera.at) - 50 * one.square
+            let tail = 960 + one.scale * (one.x - camera.at) + over(one) - 50 * one.square
             want = min(want, max(1, (Self.post - 24) / max(1, Self.post - tail)))
         }
         closer += (want - closer) * (1 - exp(-time / 0.4))

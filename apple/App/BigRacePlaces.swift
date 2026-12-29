@@ -143,7 +143,7 @@ extension RacePainter {
             var y = high
             while y < low {
                 let tall = min(side, low - y), first = Int((y - high) / side) + row
-                for i in 0..<2 { let at = CGRect(x: x + Double(i) * side, y: y, width: side, height: tall); if (first + i) % 2 == 0 { white.addRect(at) } else { black.addRect(at) } }
+                for i in 0..<2 { let at = CGRect(x: x + Double(i - 1) * side, y: y, width: side, height: tall); if (first + i) % 2 == 0 { white.addRect(at) } else { black.addRect(at) } }
                 y += side
             }
             row += Int(((low - high) / side).rounded(.up))
@@ -151,9 +151,9 @@ extension RacePainter {
         c.fill(white, with: .color(Look.cream))
         c.fill(black, with: .color(Look.ink))
         // It stops short of what's being said along the top.
-        box(c, Look.cream, x, foot - 40 * q, 3 * q, 40 * q)
-        glow(c, Self.warm.opacity(0.35 + 0.35 * bright), x + 1.5 * q, foot - 44 * q, 520, 520)
-        stamp(c, RaceDowns.sun, Look.bulb, x - 4 * q, foot - 49.5 * q, 11 * q, 11 * q)
+        box(c, Look.cream, x - 1.5 * q, foot - 40 * q, 3 * q, 40 * q)
+        glow(c, Self.warm.opacity(0.35 + 0.35 * bright), x, foot - 44 * q, 520, 520)
+        stamp(c, RaceDowns.sun, Look.bulb, x - 5.5 * q, foot - 49.5 * q, 11 * q, 11 * q)
     }
 
     // MARK: The gate
