@@ -12,6 +12,9 @@ final class ArcadeCoordinator: ObservableObject {
     @Published private(set) var world: ArcadeWorldSnapshot
     @Published var showJoinSheet = false
     @Published var showAvatarSheet = false
+    /// Whether the games are what's on. If somebody puts a channel on, or goes to look at the guide, everything stays where it was until they're back.
+    /// Nobody wants to win a race the room couldn't see.
+    var isUp = true { didSet { if isUp != oldValue { startClockIfNeeded() } } }
 
     private var engine: ArcadeEngine
     private var today: Int
@@ -135,11 +138,6 @@ final class ArcadeCoordinator: ObservableObject {
         room.sendAction(action)
     }
 
-    func stopAllAudio() {
-        stopClock()
-        StationSynth.shared.stopAll()
-    }
-
     #if STATION_RENDER
     func previewHostRace() {
         addBot()
@@ -193,7 +191,10 @@ final class ArcadeCoordinator: ObservableObject {
             return
         }
         // Somebody's phone has started without the television, so that's what's on.
-        if activeGame == nil, let game = action.game { (selectedGame, activeGame) = (game, game) }
+        if activeGame == nil, let game = action.game {
+            guard action.asks else { return }
+            (selectedGame, activeGame) = (game, game)
+        }
         let cues = engine.apply(action, from: playerID, players: room.players, lessons: library.lessons, today: today)
         publishHostSnapshot(cues, by: playerID)
         startClockIfNeeded()
@@ -243,7 +244,7 @@ final class ArcadeCoordinator: ObservableObject {
     /// every note a phone played would push the beat on, and four people drumming would make the race go faster.
     private func startClockIfNeeded() {
         #if !STATION_RENDER
-        guard !isControllerMode, let game = activeGame else { return stopClock() }
+        guard isUp, !isControllerMode, let game = activeGame else { return stopClock() }
         guard clockTask == nil || ticking != game, ProcessInfo.processInfo.environment["OFFICE_OFFLINE_TEST"] != "1" else { return }
         stopClock()
         ticking = game

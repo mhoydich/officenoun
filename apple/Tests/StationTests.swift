@@ -162,6 +162,35 @@ final class StationTests: XCTestCase {
         XCTAssertNil(model.arcade.activeGame)
     }
 
+    /// Somebody puts a channel on in the middle of a game. It's where they left it when they come back.
+    @MainActor func testTheGamesWaitWhileSomethingElseIsOn() async throws {
+        let model = StationModel(library: try library(), service: BroadcastService(cacheURL: nil)), arcade = model.arcade
+        XCTAssertFalse(arcade.isUp)
+        model.open(try XCTUnwrap(URL(string: "officenoun://play/jam")))
+        XCTAssertTrue(arcade.isUp)
+        model.tune(.walls)
+        XCTAssertFalse(arcade.isUp)
+        XCTAssertEqual(arcade.activeGame, .jam)
+        XCTAssertTrue(arcade.world.jam.isPlaying)
+        model.playing = nil
+        XCTAssertTrue(arcade.isUp)
+        model.section = .guide
+        XCTAssertFalse(arcade.isUp)
+    }
+
+    /// Whoever's got the remote has gone back to the wall, and there's somebody still drumming. That isn't a reason to go back to the race. Picking a horse is.
+    @MainActor func testWhatsLeftOfAGameDoesntBringItBack() async throws {
+        let arcade = StationModel(library: try library(), service: BroadcastService(cacheURL: nil)).arcade
+        arcade.openGame(.derby)
+        arcade.leaveGame()
+        for left in [ArcadeAction.derbyCheer(0.2), .jamPlayNote(voice: 0, note: 72, velocity: 0.8), .bellRing(1), .quizAnswer(0), .quizNext] {
+            arcade.send(left)
+            XCTAssertNil(arcade.activeGame, "\(left)")
+        }
+        arcade.send(.derbyPickHorse(try XCTUnwrap(arcade.world.derby.runners.first).id))
+        XCTAssertEqual(arcade.activeGame, .derby)
+    }
+
     @MainActor func testGuideSurvivesRelaunchUntilTheLastListingEnds() async throws {
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: directory) }
