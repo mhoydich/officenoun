@@ -13,7 +13,7 @@ struct Postcards: View {
                 HStack(alignment: .firstTextBaseline) {
                     Text("postcards").font(Look.bold(30, .title)).lineLimit(1).minimumScaleFactor(0.5).layoutPriority(1).accessibilityAddTraits(.isHeader)
                     Spacer()
-                    Button("close") { dismiss() }.font(Look.medium(16)).foregroundStyle(Look.pencil).frame(minHeight: 44)
+                    Button("close") { dismiss() }.font(Look.medium(16)).foregroundStyle(Look.pencil).frame(minHeight: 44).fixedSize()
                 }
                 Text("take as many as you like.").font(Look.medium(17)).foregroundStyle(Look.pencil)
                 LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 14, alignment: .top), count: type.isAccessibilitySize ? 1 : 2), spacing: 20) {

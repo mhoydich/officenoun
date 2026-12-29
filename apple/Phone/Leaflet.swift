@@ -164,7 +164,7 @@ struct Leaflet: View {
                 Spacer(minLength: 4)
                 if largeType || gallery == nil {
                     Button { dismiss() } label: {
-                        Text("close").font(Look.medium(16, .body)).foregroundStyle(Look.pencil).frame(minWidth: 44, minHeight: 44, alignment: .trailing)
+                        Text("close").font(Look.medium(16, .body)).foregroundStyle(Look.pencil).frame(minWidth: 44, minHeight: 44, alignment: .trailing).fixedSize()
                     }.buttonStyle(.plain).accessibilityLabel("close leaflet")
                 } else {
                     desk
