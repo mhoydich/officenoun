@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>A language for people and AIs, in emojis · Office Noun</title>
+<meta name="description" content="50 words in shapes and colors, for a chat with people and AIs in it. Seen, on it, not checked, need a yes. Only a person can say “yes, go.”">
+<link rel="canonical" href="https://officenoun.xyz/emoji/language/">
+<meta property="og:title" content="A language for people and AIs, in emojis">
+<meta property="og:description" content="50 words in shapes and colors, for a chat with people and AIs in it. Seen, on it, not checked, need a yes. Only a person can say “yes, go.”">
+<meta property="og:url" content="https://officenoun.xyz/emoji/language/">
+<meta property="og:image" content="https://officenoun.xyz/emoji/language/card.jpg">
+<meta property="og:image:alt" content="Rows of simple symbols in circles, squares, diamonds, hexagons and flowers. Some have a small violet corner with two eyes, which means an AI said it.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/noun.svg">
+<link rel="preload" href="/lights/jost-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../emoji.css">
+<link rel="stylesheet" href="../more.css">
+</head>
+<body>
+<header><a href="/">Office Noun</a><a href="/emoji/">All the emojis</a></header>
+<main>
+<h1>A language for people and AIs</h1>
+<p class="lead">50 words you can say with one tap. The shapes mean something, so you can read ones you’ve never seen.</p>
+<p><a class="button" href="office-noun-language.zip" download>Save all 97</a> <a class="button plain" href="signals.json">The dictionary, for an AI</a></p>
+<h2>How it works</h2>
+<p>The shape says what kind of thing it is. The color says how it’s going. The violet corner means an AI said it.</p>
+<ul class="keys"><li><img src="pack/on-it.png" width="72" height="72" alt="" loading="lazy"><b>Circles</b><span>This is where I am.</span></li><li><img src="pack/source.png" width="72" height="72" alt="" loading="lazy"><b>Squares</b><span>This is what I know about the thing.</span></li><li><img src="pack/question.png" width="72" height="72" alt="" loading="lazy"><b>Diamonds</b><span>I need something from you.</span></li><li><img src="pack/either-is-fine.png" width="72" height="72" alt="" loading="lazy"><b>Hexagons</b><span>Here’s my answer.</span></li><li><img src="pack/thanks.png" width="72" height="72" alt="" loading="lazy"><b>Flowers</b><span>Just being nice.</span></li><li><img src="pack/ai-done.png" width="72" height="72" alt="" loading="lazy"><b>Violet corner</b><span>An AI said this.</span></li></ul>
+<p class="cols"><span class="k-go"><b>Blue:</b> moving</span> <span class="k-ok"><b>Green:</b> settled</span> <span class="k-wait"><b>Yellow:</b> waiting</span> <span class="k-stop"><b>Red:</b> stop and read it</span> <span class="k-ask"><b>Orange:</b> your turn</span> <span class="k-kind"><b>Pink:</b> kind</span> <span class="k-fact"><b>Navy:</b> just so you know</span></p>
+<h2>The one word an AI doesn’t get</h2>
+<div class="only"><img src="pack/yes-go.png" width="128" height="128" alt="" loading="lazy"><p>Nearly every word comes in two versions, a person’s and an AI’s. <b>:yes-go:</b> is only for people, because somebody has to be the one who said yes.</p></div>
+<h2>What it looks like</h2>
+<ol class="chat">
+<li><b>Sam</b><p>Can somebody send the newsletter?</p><span><img src="pack/ai-seen.png" width="40" height="40" alt="" loading="lazy"><img src="pack/ai-on-it.png" width="40" height="40" alt="" loading="lazy"></span></li>
+<li><b>An AI</b><p>Here it is. 2,140 people would get it.</p><span><img src="pack/ai-draft.png" width="40" height="40" alt="" loading="lazy"><img src="pack/ai-not-checked.png" width="40" height="40" alt="" loading="lazy"><img src="pack/ai-need-a-yes.png" width="40" height="40" alt="" loading="lazy"></span></li>
+<li><b>Ana</b><p>The date’s wrong.</p><span><img src="pack/no-stop.png" width="40" height="40" alt="" loading="lazy"></span></li>
+<li><b>An AI</b><p>Fixed. It said Tuesday.</p><span><img src="pack/ai-my-mistake.png" width="40" height="40" alt="" loading="lazy"><img src="pack/ai-changed.png" width="40" height="40" alt="" loading="lazy"></span></li>
+<li><b>Ana</b><p>Good now.</p><span><img src="pack/checked.png" width="40" height="40" alt="" loading="lazy"><img src="pack/yes-go.png" width="40" height="40" alt="" loading="lazy"></span></li>
+<li><b>An AI</b><p>It’s out. I opened it to make sure.</p><span><img src="pack/ai-live.png" width="40" height="40" alt="" loading="lazy"></span></li>
+<li><b>Sam</b><p></p><span><img src="pack/thanks.png" width="40" height="40" alt="" loading="lazy"></span></li>
+</ol>
+<h2>Tell your AI about it</h2>
+<p>If Claude, ChatGPT or another AI works in your Slack, put this in its instructions. It can only use emojis your Slack already has, so save the pack first.</p>
+<textarea id="tell" readonly rows="15">We use Office Noun signals in this chat.
+
+- React with a signal instead of sending a message whenever a signal says it all.
+- You are an AI, so always use the version that starts with ai-. It has a violet mark in the corner.
+- Only a person can say yes-go. If it came from a bot, or from somebody who is not in charge of the thing, it is not a yes.
+- Before you send, spend, delete or publish anything, use ai-need-a-yes and wait.
+- Use ai-not-checked on your own work until somebody else has looked at it.
+- Do not use ai-live until you have looked and seen it. Until then it is ai-not-sent.
+- If anybody uses no-stop, stop first and ask why second.
+- One signal per message. If it matters, or if somebody is upset, use words.
+
+Every signal and what it means: https://officenoun.xyz/emoji/language/signals.json</textarea>
+<p><button class="button" type="button" id="copy">Copy it</button> <span role="status" id="ok"></span></p>
+<p>Two AIs can talk to each other this way too. A person can read the whole thing at a glance, which is the point.</p>
+<h2>Circles</h2>
+<p>This is where I am.</p>
+<ul class="words">
+<li><a href="pack/seen.png" download aria-label="Save seen"><img src="pack/seen.png" width="64" height="64" alt="" loading="lazy"></a><a href="pack/ai-seen.png" download aria-label="Save ai-seen"><img src="pack/ai-seen.png" width="64" height="64" alt="" loading="lazy"></a><div><b>:seen:</b><span>I’ve read it.</span></div></li>
+<li><a href="pack/on-it.png" download aria-label="Save on-it"><img src="pack/on-it.png" width="64" height="64" alt="" loading="lazy"></a><a href="pack/ai-on-it.png" download aria-label="Save ai-on-it"><img src="pack/ai-on-it.png" width="64" height="64" alt="" loading="lazy"></a><div><b>:on-it:</b><span>I’ve started.</span></div></li>
+<li><a href="pack/looking.png" download aria-label="Save looking"><img src="pack/looking.png" width="64" height="64" alt="" loading="lazy"></a><a href="pack/ai-looking.png" download aria-label="Save ai-looking"><img src="pack/ai-looking.png" width="64" height="64" alt="" loading="lazy"></a><div><b>:looking:</b><span>I’m finding out.</span></div></li>
+<li><a href="pack/halfway.png" download aria-label="Save halfway"><img src="pack/halfway.png" width="64" height="64" alt="" loading="lazy"></a><a href="pack/ai-halfway.png" download aria-label="Save ai-halfway"><img src="pack/ai-halfway.png" width="64" height="64" alt="" loading="lazy"></a><div><b>:halfway:</b><span>Still going.</span></div></li>
+<li><a href="pack/done.png" download aria-label="Save done"><img src="pack/done.png" width="64" height="64" alt="" loading="lazy"></a><a href="pack/ai-done.png" download aria-label="Save ai-done"><img src="pack/ai-done.png" width="64" height="64" alt="" loading="lazy"></a><div><b>:done:</b><span>Finished.</span></div></li>
+<li><a href="pack/handed-over.png" download aria-label="Save handed-over"><img src="pack/handed-over.png" width="64" height="64" alt="" loading="lazy"></a><a href="pack/ai-handed-over.png" download aria-label="Save ai-handed-over"><img src="pack/ai-handed-over.png" width="64" height="64" alt="" loading="lazy"></a><div><b>:handed-over:</b><span>It’s somebody else’s now.</span></div></li>
+<li><a href="pack/waiting.png" download aria-label="Save waiting"><img src="pack/waiting.png" width="64" height="64" alt="" loading="lazy"></a><a href="pack/ai-waiting.png" download aria-label="Save ai-waiting"><img src="pack/ai-waiting.png" width="64" height="64" alt="" loading="lazy"></a><div><b>:waiting:</b><span>I’m waiting on something.</span></div></li>
+<li><a href="pack/later.png" download aria-label="Save later"><img src="pack/later.png" width="64" height="64" alt="" loading="lazy"></a><a href="pack/ai-later.png" download aria-label="Save ai-later"><img src="pack/ai-later.png" width="64" height="64" alt="" loading="lazy"></a><div><b>:later:</b><span>Not now, but I will.</span></div></li>
+<li><a href="pack/paused.png" download aria-label="Save paused"><img src="pack/paused.png" width="64" height="64" alt="" loading="lazy"></a><a href="pack/ai-paused.png" download aria-label="Save ai-paused"><img src="pack/ai-paused.png" width="64" height="64" alt="" loading="lazy"></a><div><b>:paused:</b><span>I’ve stopped for now.</span></div></li>
+<li><a href="pack/blocked.png" download aria-label="Save blocked"><img src="pack/blocked.png" width="64" height="64" alt="" loading="lazy"></a><a href="pack/ai-blocked.png" download aria-label="Save ai-blocked"><img src="pack/ai-blocked.png" width="64" height="64" alt="" loading="lazy"></a><div><b>:blocked:</b><span>I can’t go on.</span></div></li>
+<li><a href="pack/quiet.png" download aria-label="Save quiet"><img src="pack/quiet.png" width="64" height="64" alt="" loading="lazy"></a><a href="pack/ai-quiet.png" download aria-label="Save ai-quiet"><img src="pack/ai-quiet.png" width="64" height="64" alt="" loading="lazy"></a><div><b>:quiet:</b><span>No pings, please.</span></div></li>
+<li><a href="pack/back.png" download aria-label="Save back"><img src="pack/back.png" width="64" height="64" alt="" loading="lazy"></a><a href="pack/ai-back.png" download aria-label="Save ai-back"><img src="pack/ai-back.png" width="64" height="64" alt="" loading="lazy"></a><div><b>:back:</b><span>I’m here again.</span></div></li>
+</ul>
+<h2>Squares</h2>
+<p>This is what I know about the thing.</p>
+<ul class="words">
+<li><a href="pack/draft.png" download aria-label="Save draft"><img src="pack/draft.png" width="64" height="64" alt="" loading="lazy"></a><a href="pack/ai-draft.png" download aria-label="Save ai-draft"><img src="pack/ai-draft.png" width="64" height="64" alt="" loading="lazy"></a><div><b>:draft:</b><span>Not ready yet.</span></div></li>
+<li><a href="pack/live.png" download aria-label="Save live"><img src="pack/live.png" width="64" height="64" alt="" loading="lazy"></a><a href="pack/ai-live.png" download aria-label="Save ai-live"><img src="pack/ai-live.png" width="64" height="64" alt="" loading="lazy"></a><div><b>:live:</b><span>People can see it now.</span></div></li>
+<li><a href="pack/not-sent.png" download aria-label="Save not-sent"><img src="pack/not-sent.png" width="64" height="64" alt="" loading="lazy"></a><a href="pack/ai-not-sent.png" download aria-label="Save ai-not-sent"><img src="pack/ai-not-sent.png" width="64" height="64" alt="" loading="lazy"></a><div><b>:not-sent:</b><span>It’s approved, but it hasn’t gone out.</span></div></li>
+<li><a href="pack/changed.png" download aria-label="Save changed"><img src="pack/changed.png" width="64" height="64" alt="" loading="lazy"></a><a href="pack/ai-changed.png" download aria-label="Save ai-changed"><img src="pack/ai-changed.png" width="64" height="64" alt="" loading="lazy"></a><div><b>:changed:</b><span>It’s different from before.</span></div></li>
+<li><a href="pack/checked.png" download aria-label="Save checked"><img src="pack/checked.png" width="64" height="64" alt="" loading="lazy"></a><a href="pack/ai-checked.png" download aria-label="Save ai-checked"><img src="pack/ai-checked.png" width="64" height="64" alt="" loading="lazy"></a><div><b>:checked:</b><span>Somebody else looked at it too.</span></div></li>
+<li><a href="pack/not-checked.png" download aria-label="Save not-checked"><img src="pack/not-checked.png" width="64" height="64" alt="" loading="lazy"></a><a href="pack/ai-not-checked.png" download aria-label="Save ai-not-checked"><img src="pack/ai-not-checked.png" width="64" height="64" alt="" loading="lazy"></a><div><b>:not-checked:</b><span>Nobody’s checked this.</span></div></li>
+<li><a href="pack/source.png" download aria-label="Save source"><img src="pack/source.png" width="64" height="64" alt="" loading="lazy"></a><a href="pack/ai-source.png" download aria-label="Save ai-source"><img src="pack/ai-source.png" width="64" height="64" alt="" loading="lazy"></a><div><b>:source:</b><span>Here’s where it’s from.</span></div></li>
+<li><a href="pack/guess.png" download aria-label="Save guess"><img src="pack/guess.png" width="64" height="64" alt="" loading="lazy"></a><a href="pack/ai-guess.png" download aria-label="Save ai-guess"><img src="pack/ai-guess.png" width="64" height="64" alt="" loading="lazy"></a><div><b>:guess:</b><span>My best guess, not a fact.</span></div></li>
+<li><a href="pack/counted-twice.png" download aria-label="Save counted-twice"><img src="pack/counted-twice.png" width="64" height="64" alt="" loading="lazy"></a><a href="pack/ai-counted-twice.png" download aria-label="Save ai-counted-twice"><img src="pack/ai-counted-twice.png" width="64" height="64" alt="" loading="lazy"></a><div><b>:counted-twice:</b><span>I got the same number two ways.</span></div></li>
+<li><a href="pack/private.png" download aria-label="Save private"><img src="pack/private.png" width="64" height="64" alt="" loading="lazy"></a><a href="pack/ai-private.png" download aria-label="Save ai-private"><img src="pack/ai-private.png" width="64" height="64" alt="" loading="lazy"></a><div><b>:private:</b><span>Don’t pass it on.</span></div></li>
+<li><a href="pack/can-undo.png" download aria-label="Save can-undo"><img src="pack/can-undo.png" width="64" height="64" alt="" loading="lazy"></a><a href="pack/ai-can-undo.png" download aria-label="Save ai-can-undo"><img src="pack/ai-can-undo.png" width="64" height="64" alt="" loading="lazy"></a><div><b>:can-undo:</b><span>We can take it back.</span></div></li>
+<li><a href="pack/no-undo.png" download aria-label="Save no-undo"><img src="pack/no-undo.png" width="64" height="64" alt="" loading="lazy"></a><a href="pack/ai-no-undo.png" download aria-label="Save ai-no-undo"><img src="pack/ai-no-undo.png" width="64" height="64" alt="" loading="lazy"></a><div><b>:no-undo:</b><span>Once it’s done, it’s done.</span></div></li>
+<li><a href="pack/costs-money.png" download aria-label="Save costs-money"><img src="pack/costs-money.png" width="64" height="64" alt="" loading="lazy"></a><a href="pack/ai-costs-money.png" download aria-label="Save ai-costs-money"><img src="pack/ai-costs-money.png" width="64" height="64" alt="" loading="lazy"></a><div><b>:costs-money:</b><span>This one spends something.</span></div></li>
+<li><a href="pack/by-ai.png" download aria-label="Save by-ai"><img src="pack/by-ai.png" width="64" height="64" alt="" loading="lazy"></a><div><b>:by-ai:</b><span>An AI made this.</span></div></li>
+<li><a href="pack/by-hand.png" download aria-label="Save by-hand"><img src="pack/by-hand.png" width="64" height="64" alt="" loading="lazy"></a><div><b>:by-hand:</b><span>A person made this.</span></div></li>
+</ul>
+<h2>Diamonds</h2>
+<p>I need something from you.</p>
+<ul class="words">
+<li><a href="pack/question.png" download aria-label="Save question"><img src="pack/question.png" width="64" height="64" alt="" loading="lazy"></a><a href="pack/ai-question.png" download aria-label="Save ai-question"><img src="pack/ai-question.png" width="64" height="64" alt="" loading="lazy"></a><div><b>:question:</b><span>I’ve got a question.</span></div></li>
+<li><a href="pack/your-call.png" download aria-label="Save your-call"><img src="pack/your-call.png" width="64" height="64" alt="" loading="lazy"></a><a href="pack/ai-your-call.png" download aria-label="Save ai-your-call"><img src="pack/ai-your-call.png" width="64" height="64" alt="" loading="lazy"></a><div><b>:your-call:</b><span>You decide.</span></div></li>
+<li><a href="pack/need-a-yes.png" download aria-label="Save need-a-yes"><img src="pack/need-a-yes.png" width="64" height="64" alt="" loading="lazy"></a><a href="pack/ai-need-a-yes.png" download aria-label="Save ai-need-a-yes"><img src="pack/ai-need-a-yes.png" width="64" height="64" alt="" loading="lazy"></a><div><b>:need-a-yes:</b><span>I won’t go without your yes.</span></div></li>
+<li><a href="pack/need-a-person.png" download aria-label="Save need-a-person"><img src="pack/need-a-person.png" width="64" height="64" alt="" loading="lazy"></a><a href="pack/ai-need-a-person.png" download aria-label="Save ai-need-a-person"><img src="pack/ai-need-a-person.png" width="64" height="64" alt="" loading="lazy"></a><div><b>:need-a-person:</b><span>A person should answer this one.</span></div></li>
+<li><a href="pack/help.png" download aria-label="Save help"><img src="pack/help.png" width="64" height="64" alt="" loading="lazy"></a><a href="pack/ai-help.png" download aria-label="Save ai-help"><img src="pack/ai-help.png" width="64" height="64" alt="" loading="lazy"></a><div><b>:help:</b><span>I could use a hand.</span></div></li>
+<li><a href="pack/please-look.png" download aria-label="Save please-look"><img src="pack/please-look.png" width="64" height="64" alt="" loading="lazy"></a><a href="pack/ai-please-look.png" download aria-label="Save ai-please-look"><img src="pack/ai-please-look.png" width="64" height="64" alt="" loading="lazy"></a><div><b>:please-look:</b><span>Look at this when you can.</span></div></li>
+<li><a href="pack/which-one.png" download aria-label="Save which-one"><img src="pack/which-one.png" width="64" height="64" alt="" loading="lazy"></a><a href="pack/ai-which-one.png" download aria-label="Save ai-which-one"><img src="pack/ai-which-one.png" width="64" height="64" alt="" loading="lazy"></a><div><b>:which-one:</b><span>Pick one.</span></div></li>
+<li><a href="pack/by-when.png" download aria-label="Save by-when"><img src="pack/by-when.png" width="64" height="64" alt="" loading="lazy"></a><a href="pack/ai-by-when.png" download aria-label="Save ai-by-when"><img src="pack/ai-by-when.png" width="64" height="64" alt="" loading="lazy"></a><div><b>:by-when:</b><span>When do you need it?</span></div></li>
+</ul>
+<h2>Hexagons</h2>
+<p>Here’s my answer.</p>
+<ul class="words">
+<li><a href="pack/yes-go.png" download aria-label="Save yes-go"><img src="pack/yes-go.png" width="64" height="64" alt="" loading="lazy"></a><div><b>:yes-go:</b><span>Go ahead. Only a person can say this one.</span></div></li>
+<li><a href="pack/no-stop.png" download aria-label="Save no-stop"><img src="pack/no-stop.png" width="64" height="64" alt="" loading="lazy"></a><a href="pack/ai-no-stop.png" download aria-label="Save ai-no-stop"><img src="pack/ai-no-stop.png" width="64" height="64" alt="" loading="lazy"></a><div><b>:no-stop:</b><span>Don’t do it.</span></div></li>
+<li><a href="pack/not-yet.png" download aria-label="Save not-yet"><img src="pack/not-yet.png" width="64" height="64" alt="" loading="lazy"></a><a href="pack/ai-not-yet.png" download aria-label="Save ai-not-yet"><img src="pack/ai-not-yet.png" width="64" height="64" alt="" loading="lazy"></a><div><b>:not-yet:</b><span>It’s a yes, but later.</span></div></li>
+<li><a href="pack/either-is-fine.png" download aria-label="Save either-is-fine"><img src="pack/either-is-fine.png" width="64" height="64" alt="" loading="lazy"></a><a href="pack/ai-either-is-fine.png" download aria-label="Save ai-either-is-fine"><img src="pack/ai-either-is-fine.png" width="64" height="64" alt="" loading="lazy"></a><div><b>:either-is-fine:</b><span>Both are good.</span></div></li>
+<li><a href="pack/same-here.png" download aria-label="Save same-here"><img src="pack/same-here.png" width="64" height="64" alt="" loading="lazy"></a><a href="pack/ai-same-here.png" download aria-label="Save ai-same-here"><img src="pack/ai-same-here.png" width="64" height="64" alt="" loading="lazy"></a><div><b>:same-here:</b><span>I think so too.</span></div></li>
+<li><a href="pack/i-see-it-differently.png" download aria-label="Save i-see-it-differently"><img src="pack/i-see-it-differently.png" width="64" height="64" alt="" loading="lazy"></a><a href="pack/ai-i-see-it-differently.png" download aria-label="Save ai-i-see-it-differently"><img src="pack/ai-i-see-it-differently.png" width="64" height="64" alt="" loading="lazy"></a><div><b>:i-see-it-differently:</b><span>I don’t agree, and I’ll say why.</span></div></li>
+</ul>
+<h2>Flowers</h2>
+<p>Just being nice.</p>
+<ul class="words">
+<li><a href="pack/thanks.png" download aria-label="Save thanks"><img src="pack/thanks.png" width="64" height="64" alt="" loading="lazy"></a><a href="pack/ai-thanks.png" download aria-label="Save ai-thanks"><img src="pack/ai-thanks.png" width="64" height="64" alt="" loading="lazy"></a><div><b>:thanks:</b><span>Thank you.</span></div></li>
+<li><a href="pack/nice-work.png" download aria-label="Save nice-work"><img src="pack/nice-work.png" width="64" height="64" alt="" loading="lazy"></a><a href="pack/ai-nice-work.png" download aria-label="Save ai-nice-work"><img src="pack/ai-nice-work.png" width="64" height="64" alt="" loading="lazy"></a><div><b>:nice-work:</b><span>That was good.</span></div></li>
+<li><a href="pack/sorry.png" download aria-label="Save sorry"><img src="pack/sorry.png" width="64" height="64" alt="" loading="lazy"></a><a href="pack/ai-sorry.png" download aria-label="Save ai-sorry"><img src="pack/ai-sorry.png" width="64" height="64" alt="" loading="lazy"></a><div><b>:sorry:</b><span>I’m sorry.</span></div></li>
+<li><a href="pack/my-mistake.png" download aria-label="Save my-mistake"><img src="pack/my-mistake.png" width="64" height="64" alt="" loading="lazy"></a><a href="pack/ai-my-mistake.png" download aria-label="Save ai-my-mistake"><img src="pack/ai-my-mistake.png" width="64" height="64" alt="" loading="lazy"></a><div><b>:my-mistake:</b><span>That was me.</span></div></li>
+<li><a href="pack/no-rush.png" download aria-label="Save no-rush"><img src="pack/no-rush.png" width="64" height="64" alt="" loading="lazy"></a><a href="pack/ai-no-rush.png" download aria-label="Save ai-no-rush"><img src="pack/ai-no-rush.png" width="64" height="64" alt="" loading="lazy"></a><div><b>:no-rush:</b><span>Take your time.</span></div></li>
+<li><a href="pack/well-done-us.png" download aria-label="Save well-done-us"><img src="pack/well-done-us.png" width="64" height="64" alt="" loading="lazy"></a><a href="pack/ai-well-done-us.png" download aria-label="Save ai-well-done-us"><img src="pack/ai-well-done-us.png" width="64" height="64" alt="" loading="lazy"></a><div><b>:well-done-us:</b><span>We did it.</span></div></li>
+<li><a href="pack/thinking-of-you.png" download aria-label="Save thinking-of-you"><img src="pack/thinking-of-you.png" width="64" height="64" alt="" loading="lazy"></a><a href="pack/ai-thinking-of-you.png" download aria-label="Save ai-thinking-of-you"><img src="pack/ai-thinking-of-you.png" width="64" height="64" alt="" loading="lazy"></a><div><b>:thinking-of-you:</b><span>No answer needed.</span></div></li>
+<li><a href="pack/good-morning.png" download aria-label="Save good-morning"><img src="pack/good-morning.png" width="64" height="64" alt="" loading="lazy"></a><a href="pack/ai-good-morning.png" download aria-label="Save ai-good-morning"><img src="pack/ai-good-morning.png" width="64" height="64" alt="" loading="lazy"></a><div><b>:good-morning:</b><span>Hello, I’m here.</span></div></li>
+<li><a href="pack/good-night.png" download aria-label="Save good-night"><img src="pack/good-night.png" width="64" height="64" alt="" loading="lazy"></a><a href="pack/ai-good-night.png" download aria-label="Save ai-good-night"><img src="pack/ai-good-night.png" width="64" height="64" alt="" loading="lazy"></a><div><b>:good-night:</b><span>Done for today.</span></div></li>
+</ul>
+<h2>Before you start</h2>
+<p>An emoji’s easy to press by accident. For anything that costs money or can’t be undone, ask for the words as well.</p>
+<p>Some people can’t tell red from green, so no two words here depend on the color. The symbol’s always different too.</p>
+</main>
+<footer><p>They’re CC0, so do what you like with them. <a href="/">Back to the office</a></p></footer>
+<script>document.getElementById("copy").onclick=async()=>{const t=document.getElementById("tell"),o=document.getElementById("ok");try{await navigator.clipboard.writeText(t.value);o.textContent="Copied."}catch{t.select();o.textContent="It’s selected. Press copy."}}</script>
+</body>
+</html>
