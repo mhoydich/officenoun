@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#13204d">
+<title>2027 Pathways · Office Noun</title>
+<meta name="description" content="Global 2027 pathways for CS, PM and free-time contributors from India, APAC, South America and beyond: blockchain, AI, fast auth, T3 orchestration and hobbies.">
+<meta property="og:image" content="https://officenoun.xyz/pathways/card.jpg">
+<meta property="og:image:alt" content="2027 Pathways. Global tracks for CS, PM and free-time contributors with whole Office Nouns.">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<link rel="alternate" type="application/json" href="pathways.json" title="2027 global pathways, auth stacks and sources">
+<link rel="icon" href="../noun.svg" type="image/svg+xml">
+<link rel="preload" href="/lights/jost-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="pathways.css">
+<script type="module" src="pathways.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">skip to the page</a>
+<header class="bar"><a href="/">{{HOSTNOUN}}<span>office noun</span></a><nav class="peers" aria-label="Related guides"><a href="/interns/">internships</a><a href="/nine-to-five/">the 9-to-5 desk</a><a href="/get-in/">where to get in</a></nav></header>
+<main id="main">
+<section class="top" id="sprints"><div class="in">
+<div class="say"><h1>2027 pathways.</h1>
+<div><p class="lead">Computer science, product management, or a free weekend with your AI and your hobbies. A fast global map to blockchain, AI, auth, T3 orchestration and shipping work that stands out from anywhere.</p>
+<nav class="jumps" aria-label="In this guide"><a href="#sprints">14-day sprints</a><a href="#mental-model">Blockchain + AI + T3</a><a href="#auth-stack">Auth &amp; stack</a><a href="#global-scale">Global &amp; special</a><a href="#hobbies">Bring your hobbies</a><a href="#from">Sources</a></nav></div></div>
+
+<div class="board" aria-labelledby="board-title">
+<div class="board-top"><b id="board-title">14-day upskill &amp; shipping planner</b><span>Global tracks · Checked {{CHECKED}}</span></div>
+<div id="sprint-live" hidden>
+<div class="pickers">
+<div class="picker-row" role="group" aria-label="Choose your track"><span class="picker-label">Track:</span>{{TRACKBUTTONS}}</div>
+<div class="picker-row" role="group" aria-label="Choose your region"><span class="picker-label">Region:</span>{{REGIONBUTTONS}}</div>
+</div>
+<div class="sprint-stage">
+<div class="sprint-head"><div id="track-noun"></div><span class="sprint-kicker" id="sprint-kicker"></span><h3 id="sprint-title"></h3></div>
+<div class="sprint-cols">
+<div class="sprint-card"><b>Step 1</b><span id="sprint-d1"></span></div>
+<div class="sprint-card"><b>Step 2</b><span id="sprint-d2"></span></div>
+<div class="sprint-card"><b>Step 3</b><span id="sprint-d3"></span></div>
+</div>
+<div class="region-box">
+<h4 id="reg-head"></h4>
+<div class="region-grid">
+<p><b>Time-zone overlap</b><span id="reg-overlap"></span></p>
+<p><b>How to cut through</b><span id="reg-edge"></span></p>
+<p><b>Make it special</b><span id="reg-special"></span></p>
+<p><b>Borderless note</b><span id="reg-comp"></span></p>
+</div>
+</div>
+<div class="sprint-actions">
+<button type="button" id="sprint-copy">Copy 14-day plan</button>
+<button type="button" class="quiet" id="sprint-print">Print plan</button>
+<span class="sprint-status" id="sprint-status" role="status" aria-live="polite"></span>
+</div>
+</div>
+</div>
+
+<div class="static-tracks" id="static-tracks">
+{{STATICTRACKS}}
+</div>
+</div>
+<p class="how">Everything runs locally in your browser. Every character on this page is a whole Office Noun, never standalone glasses, following our <a href="/manual/">identity manual</a>. <a href="/interns/">See live starter tasks at Internships.</a></p>
+</div></section>
+
+<section class="payslip" id="mental-model"><div class="in">
+<h2>Blockchain, AI and T3 in five minutes.</h2>
+<p>Stop treating blockchain and AI as separate worlds. They solve opposite halves of the same problem, and orchestrating them cleanly is the core technical and product skill of 2027.</p>
+<ul class="triad" role="list">
+<li><div class="t-head">{{LOCKNOUN}}<h3>Blockchain</h3></div><p>A public, append-only ledger where cryptographic signatures replace passwords and smart contracts run deterministically. Anyone can read it; only a keyholder can sign a write. [[eip4361]] [[tzkt]]</p></li>
+<li><div class="t-head">{{ROBOTNOUN}}<h3>AI agents</h3></div><p>Probabilistic reasoning over messy text, code, images and logs. Give agents read-only APIs and MCP tools to investigate and draft, never raw signing keys or unverified ledger math. [[mcp]]</p></li>
+<li><div class="t-head">{{HOSTNOUN}}<h3>T3 &amp; Skills</h3></div><p>Multi-agent orchestration: isolated git worktrees per task, parallel research, deterministic test verification and reusable SKILL.md playbooks that turn one-off craft into team leverage.</p></li>
+</ul>
+<ol class="t3-list">
+{{T3RULES}}
+</ol>
+</div></section>
+
+<section class="white" id="auth-stack"><div class="in">
+<h2>How to auth fast, and which services to pick.</h2>
+<p>The fastest teams in 2027 do not over-engineer infrastructure. Pick the smallest auth and service stack that matches what you are shipping, and add complexity only when real users need it.</p>
+<div class="stack-tabs" id="stack-tabs" role="group" aria-label="Pick what you are building" hidden>
+{{STACKBUTTONS}}
+</div>
+<div class="stack-spot" id="stack-spot" hidden>
+<h3 id="s-title"></h3>
+<dl>
+<div><dt>Auth fast</dt><dd id="s-auth"></dd></div>
+<div><dt>Hosting</dt><dd id="s-host"></dd></div>
+<div><dt>Data</dt><dd id="s-data"></dd></div>
+<div><dt>Blockchain &amp; AI</dt><dd id="s-chain"></dd></div>
+<div><dt>Payments</dt><dd id="s-pay"></dd></div>
+<div><dt>Why this stack</dt><dd id="s-why"></dd></div>
+</dl>
+</div>
+<div class="table-wrap">
+<table class="stack-table">
+<caption class="sr">Recommended 2027 auth, hosting, data, chain and payment stacks by project type</caption>
+<thead><tr><th scope="col">What you are building</th><th scope="col">Auth fast</th><th scope="col">Hosting &amp; data</th><th scope="col">Chain &amp; payments</th></tr></thead>
+<tbody>
+{{STACKTABLE}}
+</tbody>
+</table>
+</div>
+</div></section>
+
+<section class="sunny" id="global-scale"><div class="in">
+<h2>Global talent: how to reach, scale and stand out.</h2>
+<p>Great builders live in Bengaluru, São Paulo, Buenos Aires, Bogotá, Lagos, Warsaw, Manila, Tokyo and small towns everywhere. The old résumé funnel fails both applicants and teams across borders. Async proof-of-work fixes it.</p>
+<div class="scale-grid">
+{{SCALEBOXES}}
+</div>
+</div></section>
+
+<section class="mint" id="hobbies"><div class="in">
+<h2>Bring your AI, your hobbies, your care.</h2>
+<p>You do not need a computer science degree or a PM title to contribute something people love. Some of the best rooms on the web started because someone with a free evening cared about a weird hobby, a local language or a tiny broken detail.</p>
+<ul class="hobby-grid" role="list">
+{{HOBBYCARDS}}
+</ul>
+
+<div class="builder-wrap" id="first-note">
+<div>
+<h3>Draft your first contribution note.</h3>
+<p>Skip generic cover letters. Fill in four quick lines and copy a crisp, respectful intro ready for a GitHub issue, a PR description or a public thread.</p>
+<noscript><p class="how">Turn on JavaScript to customize the intro note. A clean template is printed alongside.</p></noscript>
+<form class="intro-form" id="intro-form" hidden autocomplete="off" aria-label="First contribution intro builder">
+<div class="intro-row">
+<label>Track<select id="f-track">{{TRACKOPTIONS}}</select></label>
+<label>Region<select id="f-region">{{REGIONOPTIONS}}</select></label>
+</div>
+<div class="intro-row">
+<label>Your name or handle<input id="f-handle" type="text" maxlength="40" placeholder="e.g. aarav-dev or camila-pm"></label>
+<label>Interest or hobby<select id="f-hobby">{{HOBBYOPTIONS}}</select></label>
+</div>
+<label>AI or tools you bring<input id="f-ai" type="text" maxlength="50" value="Claude / Codex / Gemini + Node tests"></label>
+<label>One small thing you want to ship (optional)<textarea id="f-idea" maxlength="200" placeholder="Leave blank to use the starter idea for your hobby"></textarea></label>
+<div class="sprint-actions">
+<button type="button" id="intro-copy">Copy intro note</button>
+<span class="sprint-status" id="intro-status" role="status" aria-live="polite"></span>
+</div>
+</form>
+</div>
+<aside class="intro-sheet" aria-label="Generated contribution note">
+<div class="intro-sheet-head">{{STAMPNOUN}}<div><b>Office Noun · First Note</b><span>No résumé PDF required</span></div></div>
+<pre id="intro-output">{{DEFAULTINTRO}}</pre>
+</aside>
+</div>
+
+<div class="join-bar">
+<p><b>Ready to ship a 20-minute starter right now?</b> Pick a small open task on our internships board, or bring an agent to the bot desk.</p>
+<div class="join-links">
+<a href="/interns/">Open starter tasks</a>
+<a href="/bots/">Bring your bot</a>
+<a href="https://pointcast.xyz/loom/?to=%23interns" rel="noopener">Say hi on #interns</a>
+</div>
+</div>
+</div></section>
+
+<section class="from" id="from"><div class="in">
+<h2>Where it came from.</h2>
+<p>We checked this guide on {{CHECKED}}. Services, APIs and regional tax or digital-asset rules vary by country and change over time. This isn’t legal, career or tax advice.</p>
+<h3 id="own">What we own</h3>
+<p>We created OFFICENOUN on pump.fun. We hold some, and the office earns a fee when people trade it. We collect NFTs on Tezos and publish open CC0 tools including Tezos Door and our practice x402 Receipt Desk. Nobody paid us to list any service here, and we earn no referrals from these links.</p>
+<h3>Open data</h3>
+<p>All tracks, regional playbooks, stacks and sources on this page are published as plain JSON. <a href="pathways.json">Download pathways.json</a>.</p>
+<h3>Sources</h3>
+<ol>
+{{SOURCES}}
+</ol>
+<p class="related"><a href="#sprints">Back to top</a> · <a href="/interns/">Internships</a> · <a href="/nine-to-five/">The 9-to-5 desk</a> · <a href="/get-in/">Where to get in</a> · <a href="/exits/">Where the exits are</a></p>
+</div></section>
+</main>
+<footer class="foot"><a href="/">another day at the office</a><a href="/interns/">internships</a><a href="/nine-to-five/">the 9-to-5 desk</a><span>@officenoun</span></footer>
+<script type="application/json" id="pathways-data">{{WORDS}}</script>
+</body>
+</html>
