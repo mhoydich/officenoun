@@ -1,0 +1,101 @@
+import SwiftUI
+
+/// The five long ones lying on their sides, on top of the big paper one. Touch one and it comes out of the pile a little, and then the web has it.
+struct Pile: View {
+    let issue: Issue
+    let much: CGFloat
+    @Environment(\.leaf) private var leaf
+    @Environment(\.dynamicTypeSize) private var type
+
+    private struct Book: Identifiable {
+        let id: String, name: String, paper: Color, ink: Color
+        /// How far in it's been put down, and how long it is.
+        let along: CGFloat, long: CGFloat
+    }
+    private static let books = [
+        Book(id: "get-in", name: "where to get in", paper: Stock.mint.paper, ink: Stock.blue, along: 8, long: 272),
+        Book(id: "pathways", name: "2027 pathways", paper: Stock.bright, ink: Stock.blue, along: 20, long: 256),
+        Book(id: "nine-to-five", name: "the 9\u{2011}to\u{2011}5 desk", paper: Stock.blue, ink: Stock.bright, along: 0, long: 292),
+        Book(id: "squads", name: "squad goals 101", paper: Stock.rose, ink: Stock.blue, along: 16, long: 280),
+        Book(id: "exits", name: "where the exits are", paper: Stock.red.paper, ink: Stock.bright, along: 4, long: 303)
+    ]
+    private static func page(_ name: String) -> URL { URL(string: "https://officenoun.xyz/\(name)/")! }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            GeometryReader { room in
+                // There's somebody on top if there's room for him.
+                let side = min(150, room.size.height - 8)
+                if side > 70 {
+                    Somebody(poses: issue.who("book")?.poses, side: side)
+                        .frame(width: side, height: room.size.height, alignment: .bottomLeading).offset(x: 270 - side * 0.72)
+                }
+            }
+            .frame(minHeight: 12, idealHeight: 12)
+            ForEach(Self.books) { book in
+                Link(destination: Self.page(book.id)) {
+                    Text(book.name).font(Look.bold(19 * much, .body)).multilineTextAlignment(.leading).lineLimit(type.isAccessibilitySize ? nil : 1).minimumScaleFactor(0.7)
+                        .fixedSize(horizontal: false, vertical: true)
+                        // They're thinner on the smallest phone there is, or the last of them's off the page.
+                        .padding(.horizontal, 20).frame(maxWidth: .infinity, minHeight: type.isAccessibilitySize ? 44 : min(44, leaf.height * 0.075), alignment: .leading).fixedSize(horizontal: false, vertical: true)
+                }
+                .buttonStyle(Spine(paper: book.paper, ink: book.ink))
+                .frame(width: min(book.long, leaf.width - Leaf.margin * 2 - book.along))
+                .padding(.leading, book.along)
+                .accessibilityHint("opens the web")
+            }
+            Link(destination: Self.page("magazine")) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("there’s a paper one too. sixteen big pages, and you print it\u{a0}yourself.").small(much)
+                    Text("print the big one").font(Look.bold(19 * much, .body)).fixedSize(horizontal: false, vertical: true)
+                }
+                .padding(.top, 12).padding(.bottom, 14).frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .buttonStyle(Flat())
+            .accessibilityHint("opens the web")
+        }
+    }
+}
+
+/// The back of a book, with a band near each end of it.
+private struct Spine: ButtonStyle {
+    let paper: Color, ink: Color
+    @Environment(\.accessibilityReduceMotion) private var still
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .foregroundStyle(ink)
+            .background {
+                HStack(spacing: 0) {
+                    ink.opacity(0.28).frame(width: 4).padding(.leading, 8)
+                    Spacer(minLength: 0)
+                    ink.opacity(0.28).frame(width: 4).padding(.trailing, 8)
+                }
+                .background(paper)
+            }
+            .contentShape(Rectangle())
+            .offset(x: configuration.isPressed && !still ? 12 : 0)
+            .opacity(configuration.isPressed && still ? 0.8 : 1)
+            .animation(.snappy(duration: 0.16), value: configuration.isPressed)
+    }
+}
+
+/// The paper one, face down at the bottom of the pile. It's too big for the page, near enough.
+private struct Flat: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .foregroundStyle(Stock.blue.opacity(configuration.isPressed ? 0.6 : 1))
+            .contentShape(Rectangle())
+            .background(alignment: .bottomTrailing) {
+                ZStack(alignment: .bottomTrailing) {
+                    Stock.cream.paper
+                    // The edges of the pages.
+                    VStack(alignment: .trailing, spacing: 4) {
+                        ForEach([54, 47, 40], id: \.self) { Stock.blue.opacity(0.22).frame(width: $0, height: 2) }
+                    }
+                    .padding(.bottom, 6)
+                }
+                .padding(.horizontal, -12)
+            }
+    }
+}

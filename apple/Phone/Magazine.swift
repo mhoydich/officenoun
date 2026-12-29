@@ -42,6 +42,7 @@ struct Magazine: View {
         }
         .background(Color.black)
         .onChange(of: issue.wanted) { if let page = issue.wanted { (issue.page, issue.wanted) = (page, nil) } }
+        .onChange(of: issue.putBack) { if issue.putBack { onDone() } }
     }
 
     private func edge(_ what: String, _ way: Int) -> some View {

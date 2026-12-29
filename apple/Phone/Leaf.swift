@@ -177,7 +177,8 @@ struct Block: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(Look.bold(17, .body)).foregroundStyle(stock.paper)
-            .padding(.horizontal, 20).frame(minHeight: 50)
+            // All of what it says, however little room there is.
+            .padding(.horizontal, 20).frame(minHeight: 50).fixedSize(horizontal: false, vertical: true)
             .background(stock.ink.opacity(configuration.isPressed ? 0.75 : 1))
     }
 }
