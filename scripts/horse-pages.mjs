@@ -20,7 +20,7 @@ export function register(horses) {
   });
 }
 
-function frame({ site, title, description, content, data = "", picture, privatePage = false, neighbors = "" }) {
+function frame({ site, title, description, content, data = "", picture, privatePage = false, neighbors = "", styles = "" }) {
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -34,7 +34,7 @@ function frame({ site, title, description, content, data = "", picture, privateP
 ${privatePage ? '<meta name="robots" content="noindex">' : '<link rel="alternate" type="application/json" href="/track/horse/chain.json" title="The horse register">'}
 ${neighbors}
 <link rel="icon" href="/favicon.ico">
-<link rel="stylesheet" href="/track/horse/horse.css">
+<link rel="stylesheet" href="/track/horse/horse.css">${styles}
 </head>
 <body ${data}>
 <header><a class="brand" href="/track/"><svg viewBox="0 0 22 20" aria-hidden="true"><path d="M1 1H8V4H7V11H9V13H13V11H15V4H14V1H21V4H20V13H18V16H15V18H7V16H4V13H2V4H1Z"/><path fill="#0b1533" d="M4 5H6V7H4ZM4 9H6V11H4ZM7 13H9V15H7ZM16 5H18V7H16ZM16 9H18V11H16ZM13 13H15V15H13Z"/></svg>the track</a>
@@ -136,6 +136,7 @@ function horsePage(site, horses, entries, book, id, artwork, descriptions) {
         <p id="care-log"></p><p id="best"></p>
       </div>
       <div class="share"><button id="copy">Copy horse link</button><button id="save">Save picture ↓</button></div>
+      <a class="more" id="extras" href="${own ? root + "yours/" : link(n)}extras/">Pictures, cards, emojis and printables →</a>
       <input id="address" aria-label="Horse link" readonly hidden>
       <p id="response" role="status" hidden></p>
     </section>
@@ -147,6 +148,51 @@ function horsePage(site, horses, entries, book, id, artwork, descriptions) {
 </div>
 ${scripts(["horses", "guests", "race", "calls", "track", "tickets", ...(own ? ["bring/choices"] : []), "horse/practice", "horse/scenes", "horse/page"])}`
   });
+}
+
+// Things to take home. Every one of them is drawn in the visitor's browser from the same horse.
+const sheets = [["color", "Color it in"], ["sign", "Stall sign"], ["stickers", "Sticker sheet"], ["stand", "Desk stand"]];
+function extrasPage(site, horses, id, artwork) {
+  const h = horses[id], own = !h, n = id + 1, name = h?.name || "Your horse", home = own ? root + "yours/" : link(n);
+  return frame({ site, title: own ? "Extras for your horse" : `${name} · Extras`, picture: own ? "" : artwork(id), privatePage: own,
+    description: `Fresh pictures, twelve cards, Slack emojis and things to print${own ? "" : ", all of " + name}. Free, with no sign-up.`,
+    data: `data-id="${own ? "yours" : id}"`, styles: '<link rel="stylesheet" href="/track/extras/extras.css">', content: `<div class="top">
+  <h1 id="name" dir="auto">${esc(name)}</h1>
+  <p>Pictures, cards, emojis and things to print. <a id="stall" href="${home}">Back to the stall</a></p>
+</div>
+<p id="loading">Getting the pens out…</p>
+<noscript><style>#loading{display:none}</style><p>These are drawn in your browser, so they need JavaScript. <a href="${home}">Visit the horse</a> instead.</p></noscript>
+<div id="all" hidden>
+<section class="shot" aria-label="Pictures">
+  <canvas id="picture" width="1000" height="1000" role="img"></canvas>
+  <div>
+    <p id="caption"></p>
+    <button class="primary" id="again">New picture</button>
+    <div class="pair"><button id="save-picture">Save picture</button><button id="save-card">Save as a card</button></div>
+    <p id="said" role="status"></p>
+  </div>
+</section>
+<section>
+  <h2>Cards <span id="tally"></span></h2>
+  <p>Each new picture is one of twelve cards. The gold one turns up about once in 24. They’re only pictures, and there’s nothing to buy.</p>
+  <ol id="album"></ol>
+</section>
+<section>
+  <h2>Slack emojis</h2>
+  <p>Pick one to save it, or take all eight. Two of them move.</p>
+  <ul id="emojis"></ul>
+  <button class="outline" id="zip">Save all eight</button>
+  <ol class="steps"><li>In Slack, open the emoji picker and choose Add Emoji.</li><li>Upload the picture. The name’s already on the file.</li><li>If you don’t see Add Emoji, your workspace saves that for admins.</li></ol>
+</section>
+<section>
+  <h2>Things to print</h2>
+  <p>One page each. Letter or A4.</p>
+  <ul id="prints">${sheets.map(([key, label]) => `<li data-print="${key}"><canvas width="510" height="660" role="img" aria-label="${label}"></canvas><b>${label}</b><div class="pair"><button aria-label="Print: ${label}">Print</button><button aria-label="Save: ${label}">Save</button></div></li>`).join("")}</ul>
+</section>
+<p class="fine" id="kept">Your cards stay in this browser.</p>
+</div>
+<div id="paper"></div>
+${scripts(["horses", "guests", "race", "calls", "track", ...(own ? ["bring/choices"] : []), "extras/files", "extras/extras"])}` });
 }
 
 export async function buildHorsePages(dist, site) {
@@ -165,5 +211,7 @@ export async function buildHorsePages(dist, site) {
     const folder = path.join(dir, i === horses.length ? "yours" : String(i + 1));
     await mkdir(folder, { recursive: true });
     await writeFile(path.join(folder, "index.html"), horsePage(site, horses, entries, book, i, artwork, descriptions));
+    await mkdir(path.join(folder, "extras"), { recursive: true });
+    await writeFile(path.join(folder, "extras", "index.html"), extrasPage(site, horses, i, artwork));
   }
 }

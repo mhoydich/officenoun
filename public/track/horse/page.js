@@ -22,6 +22,7 @@
     key = "track.practice.v1." + choices.params(choice);
     $("name").textContent = choice.name;
     $("by").textContent = choice.by ? "brought by " + choice.by : H[id].hue;
+    $("extras").href += "#" + choices.params(choice);
     $("edit").href += "#" + choices.params(choice);
     document.title = choice.name + " · Practice · Office Noun";
   }

@@ -1,0 +1,43 @@
+/* Sits on top of horse.css. */
+.top{padding:26px 0 18px}.top h1{font-size:clamp(36px,6vw,64px);line-height:1;letter-spacing:-.03em;overflow-wrap:anywhere}
+.top p{margin-top:10px;font-size:20px;color:var(--pale)}
+main section{padding:34px 0;border-top:2px solid var(--rule)}
+section h2{font-size:clamp(27px,3.4vw,38px);line-height:1.1;margin-bottom:6px;letter-spacing:-.02em}
+section>p{color:var(--pale);max-width:60ch}
+.shot{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:center;border-top:0;padding-top:0}
+#picture{display:block;width:100%;height:auto;border:5px solid #e6ac40}
+#caption{font-size:24px;color:var(--cream);margin:12px 0 18px;min-height:3.9em}
+#said{min-height:2.7em;margin-top:14px;color:#91f9bb}
+.pair button,.outline{border:2px solid var(--blue);min-height:56px;padding:6px 14px}
+.outline{margin-top:18px}
+#album,#emojis,#prints{list-style:none;margin:18px 0 0;padding:0;display:grid;gap:14px}
+#album{grid-template-columns:repeat(6,minmax(0,1fr))}
+#album button{display:block;width:100%;text-align:left}
+#album canvas{display:block;width:100%;height:auto;border:3px solid var(--cream)}
+#album .gold canvas{border-color:var(--gold)}
+#album span{display:block;font-size:16px;line-height:1.2;margin-top:6px}
+.blank{color:var(--pale)}.blank b{display:grid;place-items:center;aspect-ratio:1;border:3px dashed var(--rule);font-size:30px;color:var(--blue)}
+#emojis{grid-template-columns:repeat(4,minmax(0,1fr))}
+#emojis button{width:100%;height:100%;background:var(--paper);color:var(--night);padding:14px 10px;line-height:1.25}
+#emojis button:hover{background:#fff}
+#emojis div{display:flex;align-items:end;justify-content:center;gap:10px;min-height:96px}
+#emojis img{image-rendering:pixelated}
+#emojis span{display:block;margin-top:8px}
+code{font:500 14px/1.2 ui-monospace,Menlo,monospace;overflow-wrap:anywhere;color:#4a5679}
+#prints{grid-template-columns:repeat(4,minmax(0,1fr))}
+#prints canvas{display:block;width:100%;height:auto;background:#fff}
+#prints b{display:block;margin:10px 0 8px;font-size:20px}
+#prints .pair{margin:0}
+.steps{color:var(--pale);padding-left:1.3em;margin:14px 0 0}
+#paper{display:none}
+@media(max-width:760px){
+  main,header,footer{width:min(100% - 32px,1110px)}
+  .shot{grid-template-columns:minmax(0,1fr)}#caption{min-height:2.7em;font-size:21px}
+  #album{grid-template-columns:repeat(3,minmax(0,1fr))}#emojis,#prints{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #prints .pair{flex-direction:column}#prints .pair button{min-height:46px}
+}
+@page{size:auto;margin:0}
+@media print{
+  body{background:#fff}body>:not(main),main>:not(#paper){display:none!important}
+  main{width:100%;margin:0}#paper{display:block}#paper img{display:block;width:100%;max-height:100vh;object-fit:contain}
+}
