@@ -94,9 +94,10 @@ final class Reception {
         if gone { band.stop() }
     }
 
+    /// Stopping in the middle gives him something to say, so he's hushed last.
     func close() {
-        talk?.cancel()
         hold(gone: true)
+        talk?.cancel()
     }
 
     func carryOn() { band.carryOn() }
@@ -112,7 +113,7 @@ final class Reception {
         (phase, turn, steps, lit, last, met, shown, asked, done) = (.waiting, 0, 0, false, nil, [], 0, nil, false)
         (front, stood) = (nil, [:])
         changed = CACurrentMediaTime()
-        say(Self.starts, then: "or touch me.\nlow for yes, high for no.")
+        say(Self.starts)
         drawn = [:]
         ready(2)
     }
@@ -214,7 +215,7 @@ final class Reception {
         }
     }
 
-    private static let starts = ["hold me to your forehead.\nthey’ll do the rest.", "nod at the floor when you’ve got it.\nlook at the ceiling if you haven’t."]
+    private static let starts = ["hold me to your forehead.\nthey’ll do the rest.", "nod at the floor when you’ve got it.\nlook at the ceiling if you haven’t.", "or touch me.\nlow for yes, high for no."]
     /// He's telling you about nodding.
     var nods: Bool { phase == .waiting && said > 1 && says == Self.starts }
     private static let waits = ["take your time.\ni’ve stopped the clock.", "hold me up again when you’re ready."]
@@ -322,15 +323,16 @@ final class Reception {
         return !Task.isCancelled
     }
 
-    /// One line, and then another one under it. If they're still here after that, one more thing.
-    private func say(_ lines: [String], then more: String? = nil) {
+    /// One line, and then another one under it, for as long as they're still listening.
+    /// If it's how to play he gets on with it, or somebody quick would have it on their forehead already.
+    private func say(_ lines: [String]) {
         talk?.cancel()
         (says, said) = (lines, 1)
         talk = Task {
-            guard await after(2.4) else { return }
-            said = lines.count
-            guard let more, await after(8) else { return }
-            says = [lines[0], more]
+            for pause in lines == Self.starts ? [1.4, 8] : [2.4] {
+                guard await after(pause) else { return }
+                said += 1
+            }
         }
     }
 

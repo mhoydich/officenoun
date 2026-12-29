@@ -40,7 +40,7 @@ const PICKED = {
     horse-deepfried   | horse          | sky           | animal
     kangaroo          | kangaroo       | orange        | frog
     laptop            | laptop         | red           | dozen
-    ape               | monkey         | grass         | present
+    lightning-bolt    | lightning      | magenta       | place
     moose             | moose          | yellow        | cat
     pencil-tip        | pencil         | deep teal     | cat
     piano             | piano          | watermelon    | dozen
@@ -102,7 +102,7 @@ const PICKED = {
     microwave         | microwave      | orange        | thing
     mirror            | mirror         | red           | animal
     mouse             | mouse          | yellow        | present
-    onion             | onion          | frog green    | place
+    mushroom          | mushroom       | blue          | animal
     panda             | panda          | watermelon    | place
     pie               | pie            | rose          | thing
     pyramid           | pyramid        | pink-purple   | animal
@@ -118,7 +118,7 @@ const PICKED = {
     whale-alive       | whale          | orange        | thing
   `,
   "middling silly": `
-    bagpipe           | bagpipe        | yellow        | present
+    bagpipe           | bagpipes       | yellow        | present
     egg               | egg            | red           | place
     gnome             | garden gnome   | magenta       | cat
     chilli            | hot pepper     | teal          | animal
@@ -132,14 +132,14 @@ const PICKED = {
     hair              | wig            | blue          | frog
   `,
   "hard": `
-    chart-bars        | bar chart      | deep teal     | dozen
+    chart-bars        | bar graph      | deep teal     | dozen
     blackhole         | black hole     | grass         | thing
     capybara          | capybara       | teal          | animal
     chameleon         | chameleon      | rose          | skeleton
     hanger            | coat hanger    | watermelon    | place
-    curling-stone     | curling stone  | orange        | dozen
-    fax-machine       | fax machine    | magenta       | present
     firehydrant       | fire hydrant   | frog green    | animal
+    garlic            | garlic         | pink-purple   | cat
+    maze              | maze           | yellow        | place
     pickle            | pickle         | guava         | skeleton
     potato            | potato         | yellow        | present
     satellite         | satellite      | deep teal     | skeleton

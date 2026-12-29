@@ -17,6 +17,8 @@ struct Lean: Sendable {
     /// nobody nods dead straight, and a nod that goes off at an angle ends up looking like a phone on its side.
     var upright: Bool { abs(tip) <= 35 && abs(roll) <= 50 }
     var sideways: Bool { abs(tip) <= 35 && abs(roll) > 50 }
+    /// Lying back in a chair, or down on the floor looking up at everybody. Or reading it, which is the same from in here.
+    var back: Bool { tip < -35 && tip > -55 && abs(roll) <= 50 }
 }
 
 /// How long it's been since the phone moved by more than this many degrees.
