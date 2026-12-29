@@ -75,6 +75,11 @@ final class PhoneHands: XCTestCase {
         // Nobody has to find a button. Down's always been back.
         app.swipeDown()
         XCTAssertTrue(room.waitForExistence(timeout: ages), "pull down and you’re there; \(only(app))")
+        room.tap()
+        XCTAssertTrue(owl.waitForExistence(timeout: ages), only(app))
+        // And if you pinch the whole room, it goes where you're putting it.
+        glass(app).pinch(withScale: 0.4, velocity: -2)
+        XCTAssertTrue(room.waitForExistence(timeout: ages), "two fingers put the room on the desk; \(only(app))")
     }
 
     /// There's a way out of every room off the desk, and it's back to the desk.

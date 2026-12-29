@@ -24,6 +24,7 @@ struct Room: View {
     @State private var whole: CGFloat = 0
     @State private var lift = 0.0
     @GestureState private var touching = false
+    @GestureState private var pinching = false
     @ScaledMetric(relativeTo: .body) private var type: CGFloat = 1
 
     /// What a finger's in the middle of.
@@ -64,11 +65,12 @@ struct Room: View {
             .contentShape(Rectangle())
             // Measured on the glass, because the room itself gets smaller when you step back from it.
             .gesture(DragGesture(minimumDistance: 7, coordinateSpace: .global).updating($touching) { _, on, _ in on = true }.onChanged { pull($0, plan) }.onEnded { release($0, plan) })
-            .simultaneousGesture(MagnifyGesture().onChanged { pinch($0, plan) }.onEnded { unpinch($0, plan) })
+            .simultaneousGesture(MagnifyGesture().updating($pinching) { _, on, _ in on = true }.onChanged { pinch($0, plan) }.onEnded { unpinch($0, plan) })
             .onTapGesture { tap($0, plan) }
             .overlay(alignment: .topLeading) { spoken(plan) }
             .ignoresSafeArea()
             .onChange(of: touching) { if !touching { dropped(plan) } }
+            .onChange(of: pinching) { if !pinching, hand.pinch != nil { unpinched() } }
             .onChange(of: museum.asleep) { if museum.asleep { camera = Camera() } }
         }
         .background(Color.black)
@@ -148,18 +150,22 @@ struct Room: View {
         }
     }
 
-    /// Two fingers walk you up to the picture, and on into it. The other way takes you back out, as far as the map.
+    /// Two fingers walk you up to the picture, and on into it. The other way takes you back to the wall, and the next one back to the desk, with the whole room getting smaller between your fingers.
     private func pinch(_ move: MagnifyGesture.Value, _ plan: Plan) {
-        guard !museum.asleep, let shape = shape() else { return }
-        let to = plan.close(shape), from = plan.box(shape), start = hand.pinch ?? camera
+        guard !museum.asleep || museum.dark else { return }
+        let start = hand.pinch ?? camera
         if hand.pinch == nil {
             hand.pinch = camera
             hand.way = nil
             withAnimation(Self.step) { (drag, lift) = (0, 0) }
         }
-        let reach = max(1.3, to.width / from.width), size = pow(reach, start.closer) * start.zoom * move.magnification
+        // The room's about a third of its size by the time it's on his screen, and half the glass is all the way there.
+        if start.closer < 0.5 { onPull(max(0, 1 - move.magnification) / 0.66 * plan.size.height / 2) }
+        guard !museum.asleep, let shape = shape() else { return }
+        let to = plan.close(shape), from = plan.box(shape)
+        let reach = max(1.3, to.width / from.width), size = pow(reach, max(0, start.closer)) * start.zoom * move.magnification
         var now = Camera()
-        now.closer = size < 1 ? max(-0.5, log(size) / log(reach) * 0.35) : min(1, log(size) / log(reach))
+        now.closer = size >= 1 ? min(1, log(size) / log(reach)) : start.closer < 0.5 ? 0 : max(-0.5, log(size) / log(reach) * 0.35)
         now.zoom = max(1, size / reach)
         // What was under your fingers stays under your fingers.
         let was = start.middle(from: from, to: to), base = now.middle(from: from, to: to), grown = now.zoom / start.zoom
@@ -171,12 +177,13 @@ struct Room: View {
 
     private func unpinch(_ move: MagnifyGesture.Value, _ plan: Plan) {
         if hand.pinch == nil { pinch(move, plan) }
-        guard let start = hand.pinch, let shape = shape() else { return }
+        guard let start = hand.pinch else { return }
         (hand.pinch, hand.spent) = (nil, touching)
-        if start.closer < 0.5, move.magnification < 0.84 {
+        if start.closer < 0.5, move.magnification < 1 {
             withAnimation(Self.step) { camera = Camera() }
-            return onMap()
+            return onLetGo(move.magnification < 0.84 ? 1000 : 0)
         }
+        guard !museum.asleep, let shape = shape() else { return }
         guard camera.closer > (start.closer > 0.5 ? 0.75 : 0.3) else { return stepBack() }
         var end = camera
         end.closer = 1
@@ -185,6 +192,14 @@ struct Room: View {
         end.settle(plan.close(shape), in: plan.size)
         if start.closer < 0.5 { arrive() }
         withAnimation(Self.step) { camera = end }
+    }
+
+    /// Both fingers gone, and nobody said where they'd got to.
+    private func unpinched() {
+        hand.pinch = nil
+        onLetGo(0)
+        guard camera.zoom <= 1.01 else { return }
+        withAnimation(Self.step) { camera = Camera(closer: camera.closer > 0.5 ? 1 : 0) }
     }
 
     private func tap(_ spot: CGPoint, _ plan: Plan) {
