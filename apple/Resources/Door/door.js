@@ -12,7 +12,7 @@ const you = { id: Q.somebody() }, line = { tries: 0 }, since = {}, fingers = new
 const called = () => Q.tidy(you.typed) ?? people[0].name
 
 const $ = (kind, set = {}, ...inside) => ({ kind, set, inside })
-/** Whatever's there already stays. Only what's different changes. */
+/** Whatever's there already stays. */
 function fill(box, inside) {
 	inside = inside.flat(9).filter(Boolean)
 	const [first = ''] = inside

@@ -32,6 +32,7 @@ button:active { transform: scale(.92); transition-duration: .07s }
 .press { min-height: 54px; padding: 0 1.35em; border-radius: 40px; background: #fff0d6; font-size: 1.2em; white-space: nowrap }
 .way, .heading { position: absolute; z-index: 3; top: calc(var(--top) + 2px); height: 48px }
 .way { right: calc(var(--edge) + 6px); min-width: 48px; padding-right: 31px; font-size: .92em; opacity: .75 }
+.dark :is(p, .way) { color: #05060c; opacity: 1 }
 .way i { right: 9px; top: 16px; width: 7px; height: 7px; background: currentColor; box-shadow: 9px 0, 0 9px, 9px 9px }
 .shut i { font-size: 34px; line-height: 0; background: none; box-shadow: none }
 .heading { left: 72px; right: 72px; text-align: center; line-height: 1.1; --size: 1.15em }
@@ -69,7 +70,7 @@ button:active { transform: scale(.92); transition-duration: .07s }
 .wave { z-index: 2; width: 184px; height: 184px; margin: -92px; border: 3px solid #fffb; border-radius: 50%; background: radial-gradient(closest-side, #fff8, #fff2); animation: wave .42s ease-out both }
 @keyframes wave { from { transform: scale(.33) } to { opacity: 0 } }
 .gate .big { margin-top: -44px }
-.hint { grid-area: under; place-self: center; opacity: .7 }
+.hint { grid-area: under; place-self: center }
 
 .mirror { grid-template-rows: 0 1fr max(34%, 126px); gap: 0 }
 .mirror .lamp { grid-area: who; place-self: start center; top: -34px; width: 42% }
