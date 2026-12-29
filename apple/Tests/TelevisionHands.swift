@@ -8,7 +8,7 @@ final class TelevisionHands: XCTestCase {
     /// Everything before this is somebody else's screen.
     private var inside = false
     override func setUp() { continueAfterFailure = false }
-    @MainActor override func tearDown() async throws { if inside, testRun?.hasSucceeded == false { picture("stopped-" + name.filter(\.isLetter)) } }
+    @MainActor override func tearDown() async throws { if inside, (testRun?.totalFailureCount ?? 0) > 0 { picture("stopped-" + name.filter(\.isLetter)) } }
 
     /// Straight to the wall with the four posters on it.
     @MainActor private func enter() -> XCUIApplication {

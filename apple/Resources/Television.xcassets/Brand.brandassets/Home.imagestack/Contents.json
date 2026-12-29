@@ -5,13 +5,13 @@
   },
   "layers" : [
     {
-      "filename" : "Clerk.imagestacklayer"
+      "filename" : "Him.imagestacklayer"
     },
     {
-      "filename" : "Windows.imagestacklayer"
+      "filename" : "Lamp.imagestacklayer"
     },
     {
-      "filename" : "Sun.imagestacklayer"
+      "filename" : "Wall.imagestacklayer"
     }
   ]
 }

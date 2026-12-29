@@ -1,14 +1,9 @@
 {
   "images" : [
     {
-      "filename" : "Clerk-1x.png",
+      "filename" : "Wall-1x.png",
       "idiom" : "tv",
       "scale" : "1x"
-    },
-    {
-      "filename" : "Clerk-2x.png",
-      "idiom" : "tv",
-      "scale" : "2x"
     }
   ],
   "info" : {
