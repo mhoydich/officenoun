@@ -59,7 +59,8 @@ final class Usher {
     @ObservationIgnored var count = 0
 
     /// When you got to this page, when the television last said anything, when anything last happened, when your hands were last on it, and when there was last something new to look at.
-    private struct Since { var began = 0.0, told = 0.0, stirred = 0.0, touched = -99.0, changed = 0.0 }
+    /// And when you asked it for something, if it hasn't said a word since.
+    private struct Since { var began = 0.0, told = 0.0, stirred = 0.0, touched = -99.0, changed = 0.0, asked: TimeInterval? }
 
     /// On the stage it's a made-up room.
     static var cable: (Badge) -> any Cable = { Wireless($0) }
@@ -102,7 +103,7 @@ final class Usher {
     func open() async {
         let now = CACurrentMediaTime()
         grace?.cancel()
-        (since.began, since.told, since.stirred) = (now, now, now)
+        (since.began, since.told, since.stirred, since.asked) = (now, now, now, nil)
         // They've been to settings. It's worth another look.
         if page == .trouble(.notAllowed) { look() }
         if sat, cable.line == .quiet, let asked { again(asked) }
@@ -166,8 +167,22 @@ final class Usher {
         if badge != told, time - since.changed > 0.3 { cable.called(badge); told = badge }
         if case .race = part, let cheer = drum.cheer(at: time) { cable.send(.derbyCheer(cheer)) }
         if nudge.due(world, you: me.id, at: time) { cable.send(.quizNext) }
-        // It was in the middle of something, and it's gone quiet.
-        if page == .seat, let patience = world.patience, time - since.told > patience { page = .stopped }
+        let quiet = world.patience.map { time - since.told > $0 } ?? false, ignored = since.asked.map { time - $0 > 3 } ?? false
+        switch page {
+        // It was in the middle of something, or you asked it for something, and it's gone quiet.
+        case .seat where quiet || ignored: (page, since.asked) = (.stopped, nil)
+        // It isn't even listening, so he goes out and comes in again.
+        case .stopped where ignored:
+            cable.leave()
+            turnedAway(.lost)
+        default: break
+        }
+    }
+
+    /// Ask the television for something. It always says something back.
+    func tell(_ action: ArcadeAction) {
+        cable.send(action)
+        since.asked = since.asked ?? CACurrentMediaTime()
     }
 
     /// They're in the gate, so there's nothing to look at down here.
@@ -182,7 +197,7 @@ final class Usher {
     }
 
     private func hear(_ now: ArcadeWorldSnapshot, _ time: TimeInterval) {
-        (since.told, world) = (time, now)
+        (since.told, since.asked, world) = (time, nil, now)
         if cable.me != me { me = cable.me }
         if now.room.players != players { players = now.room.players }
         if now.room.activeGame != game { (game, choosing, since.stirred) = (now.room.activeGame, false, time) }
@@ -221,7 +236,7 @@ final class Usher {
 
     private func arrived(_ time: TimeInterval) {
         if let asked { remember(asked, "lookup.room"); kept = asked }
-        (since.told, since.stirred, tries, told) = (time, time, 0, nil)
+        (since.told, since.stirred, since.asked, tries, told) = (time, time, nil, 0, nil)
         players = cable.world?.room.players ?? []
         me = cable.me
         // It'll say if it got your answer. If it doesn't, you can have another go.
@@ -334,7 +349,7 @@ final class Usher {
         case .trouble(.notAllowed): URL(string: UIApplication.openSettingsURLString).map { UIApplication.shared.open($0) }
         case .trouble: if let asked { tries = 1; again(asked) } else { look() }
         case .you: sit()
-        case .stopped: cable.send(.selectGame(game))
+        case .stopped: tell(.selectGame(game))
         case .seat: if let does = part.button?.does { start(does) }
         case .looking, .pick, .number, .up, .back: break
         }
@@ -342,14 +357,14 @@ final class Usher {
 
     /// If the television's gone back to its own front page it doesn't say so, so it's asked for the game as well.
     func start(_ action: ArcadeAction) {
-        cable.send(.selectGame(game))
-        cable.send(action)
+        tell(.selectGame(game))
+        tell(action)
         touch.feel(Touch.gate)
     }
 
     func put(on game: ArcadeGameID) {
         since.stirred = CACurrentMediaTime()
-        cable.send(.selectGame(game))
+        tell(.selectGame(game))
         touch.feel(Touch.gate)
     }
 

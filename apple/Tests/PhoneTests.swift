@@ -549,6 +549,48 @@ final class PhoneTests: XCTestCase {
         XCTAssertEqual(usher.badge.name, "Grandma Jo")
     }
 
+    /// In by the square, and you're happy with who you are.
+    @MainActor private func seat(_ usher: Usher, _ wire: Wire, _ engine: ArcadeEngine, _ game: ArcadeGameID) async {
+        usher.invited(Invitation(code: "KEY5", number: "482915"))
+        wire.say(engine, game)
+        wire.line = .on
+        let inside = await within(3) { usher.page == .you }
+        XCTAssertTrue(inside)
+        usher.press()
+        let seated = await within(5) { usher.page == .seat }
+        XCTAssertTrue(seated)
+    }
+
+    /// Somebody's pressed home on the remote. The line's still open, and there's nobody at the other end of it.
+    @MainActor func testNobodyIsLeftPressingAButtonThatDoesNothing() async throws {
+        let wire = Wire(), (usher, home) = try hired(wire)
+        defer { home() }
+        let engine = ArcadeEngine(lessons: try library().lessons, today: 127), horse = engine.derby.runners[0].id
+        await seat(usher, wire, engine, .derby)
+        // It's got nothing to say when nobody's asked it for anything, and that's all right.
+        let fine = await within(3.5) { usher.page != .seat }
+        XCTAssertFalse(fine)
+
+        usher.pick(horse)
+        let told = await within(5) { usher.page == .stopped }
+        XCTAssertTrue(told)
+        wire.say(engine, .derby)
+        let back = await within(2) { usher.page == .seat }
+        XCTAssertTrue(back, "one word from it and you’re back")
+
+        usher.pick(horse)
+        let again = await within(5) { usher.page == .stopped }
+        XCTAssertTrue(again)
+        let waits = await within(3.5) { usher.page != .stopped }
+        XCTAssertFalse(waits, "it’s up to you when to carry on")
+        usher.press()
+        let trying = await within(5) { usher.page == .back && wire.asked.count == 2 }
+        XCTAssertTrue(trying, "\(usher.page)")
+        wire.line = .on
+        let seated = await within(3) { usher.page == .seat }
+        XCTAssertTrue(seated)
+    }
+
     /// The Wi-Fi went just as you answered. If the television never heard it, you haven't answered.
     @MainActor func testAnAnswerThatNeverGotThereCanBeGivenAgain() async throws {
         let wire = Wire(), (usher, home) = try hired(wire)
@@ -556,14 +598,7 @@ final class PhoneTests: XCTestCase {
         let lessons = try library().lessons
         var engine = ArcadeEngine(lessons: lessons, today: 127)
         _ = engine.apply(.quizStart, from: wire.me.id, players: [Wire.television, wire.me], lessons: lessons, today: 127)
-        usher.invited(Invitation(code: "KEY5", number: "482915"))
-        wire.say(engine, .quiz)
-        wire.line = .on
-        let inside = await within(3) { usher.page == .you }
-        XCTAssertTrue(inside)
-        usher.press()
-        let seated = await within(5) { usher.page == .seat }
-        XCTAssertTrue(seated)
+        await seat(usher, wire, engine, .quiz)
 
         usher.choose(2)
         XCTAssertEqual(usher.chosen?.plate, 2)

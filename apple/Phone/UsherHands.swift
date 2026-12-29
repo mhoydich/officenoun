@@ -7,8 +7,8 @@ extension Usher {
 
     func pick(_ horse: Int) {
         // The first one to choose might be what brings the television round.
-        if case .stable(_, nil) = part { cable.send(.selectGame(.derby)) }
-        cable.send(.derbyPickHorse(horse))
+        if case .stable(_, nil) = part { tell(.selectGame(.derby)) }
+        tell(.derbyPickHorse(horse))
         choosing = false
         touch.feel(Touch.key)
         stir(CACurrentMediaTime(), busy: false)
@@ -41,9 +41,9 @@ extension Usher {
         guard bars.indices.contains(bar) else { return }
         held.insert(bar)
         // If nobody's played anything for a while, the television might be on its front page.
-        if time - (rung.values.max() ?? -.infinity) > 20 { cable.send(.selectGame(.jam)) }
+        if time - (rung.values.max() ?? -.infinity) > 20 { tell(.selectGame(.jam)) }
         guard strum.lets(bar, at: time) else { return }
-        cable.send(.jamPlayNote(voice: bars[bar].voice, note: bars[bar].note, velocity: 0.85))
+        tell(.jamPlayNote(voice: bars[bar].voice, note: bars[bar].note, velocity: 0.85))
         rung[bar] = time
         shine.flare(.init(much: 0.5, lasts: 0.5), at: time)
         touch.feel(Touch.bar)
@@ -57,7 +57,7 @@ extension Usher {
         let time = CACurrentMediaTime()
         held.insert(bell)
         guard case .bells(_, .ring) = part else { return touch.feel(Touch.step) }
-        cable.send(.bellRing(bell))
+        tell(.bellRing(bell))
         rung[bell] = time
         touch.feel(Touch.bell)
         shine.flare(.init(much: 0.85, lasts: 0.6, color: LookUp.tints[bell % 6]), at: time)
@@ -69,7 +69,7 @@ extension Usher {
     func choose(_ plate: Int) {
         guard case .plates(let plates) = part, plates.yours == nil, plates.right == nil, chosen == nil, plates.answers.indices.contains(plate) else { return }
         chosen = (plates.round, plate)
-        cable.send(.quizAnswer(plate))
+        tell(.quizAnswer(plate))
         touch.feel(Touch.key)
         shine.flare(.init(much: 0.6, lasts: 0.6, color: LookUp.tints[plate]), at: CACurrentMediaTime())
         stir(CACurrentMediaTime(), busy: false)
