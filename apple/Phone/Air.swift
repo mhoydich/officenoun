@@ -228,8 +228,9 @@ final class AirPainter {
             mote.speed.y += abs(gust) * 0.5 * sin(s * 5 + t)
             if let finger = breeze.finger {
                 let away = mote.at - SIMD2(Float(finger.at.x), Float(finger.at.y)), far = max(1, (away * away).sum().squareRoot())
-                let near = max(0, 1 - far / 120)
-                mote.speed += (away / far * 46 + SIMD2(Float(finger.speed.width), Float(finger.speed.height)) * 0.05) * near * step * 6
+                let push: Float = max(0, 1 - far / 120) * step * 6
+                let brush = SIMD2<Float>(Float(finger.speed.width), Float(finger.speed.height)) * 0.05
+                mote.speed += (away * (46 / far) + brush) * push
             }
             mote.at += mote.speed * step
             let edge: Float = 40, wide = size.x + edge * 2, tall = size.y + edge

@@ -165,7 +165,8 @@ final class Mixer: Sendable {
     func strike(_ sample: Sample, volume: Float, bend: Double, side: Float, after delay: TimeInterval) {
         let turn = (max(-1, min(1, side)) + 1) * .pi / 4, waits = max(0, Int(delay * Self.rate))
         // 1.414, so something in the middle is as loud as it was on its own.
-        let voice = Voice(sample: sample, step: bend * sample.rate / Self.rate, left: volume * cos(turn) * 1.414, right: volume * sin(turn) * 1.414, waits: waits)
+        let loud: Float = volume * 1.414
+        let voice = Voice(sample: sample, step: bend * sample.rate / Self.rate, left: loud * cos(turn), right: loud * sin(turn), waits: waits)
         desk.withLockUnchecked { desk in
             // Forty at once is plenty. The one that's been going longest makes room.
             if desk.voices.count >= Self.most, let old = desk.voices.indices.max(by: { desk.voices[$0].at < desk.voices[$1].at }) { desk.voices.remove(at: old) }
