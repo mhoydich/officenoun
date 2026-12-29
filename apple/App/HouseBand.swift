@@ -233,8 +233,8 @@ final class HouseBand {
 
     /// What there is to play: the kit, and then the notes. The building's got its own.
     struct Kit { let drums: [HouseSound], notes: [HouseSound] }
-    private static let theirs = Kit(drums: [.kick, .snare, .hat, .tom, .clap], notes: [.bell, .lead, .bass, .wood])
-    private static let floors = Kit(drums: [.floorKick, .floorSnare, .floorHat, .tom, .clap], notes: [.floorBell, .lead, .floorBass, .wood])
+    private nonisolated static let theirs = Kit(drums: [.kick, .snare, .hat, .tom, .clap], notes: [.bell, .lead, .bass, .wood])
+    private nonisolated static let floors = Kit(drums: [.floorKick, .floorSnare, .floorHat, .tom, .clap], notes: [.floorBell, .lead, .floorBass, .wood])
 
     /// A drum, or a note on one of the four instruments. Twice as hard is more than twice as loud.
     func tone(_ cue: ArcadeSoundCue, on kit: Kit = theirs, loud: Double = 1, side: Float = 0, at: Double? = nil, whose: Int = 0, atOnce: Int = .max, kept: Bool = false) {
