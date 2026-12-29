@@ -102,23 +102,39 @@ struct BigLamp: View {
     }
 }
 
-/// What a lamp does to the wall under it. It falls away the way light does, so there's no edge to it anywhere.
+/// Some light on something dark, from a lamp or a phone. It's only laid over what's there: adding light up looks the same in here, and an old television can't do much of it.
 struct BigGlow: View {
     let size: CGSize
-    let lit: Bool
-    var color = Color(rgb: 0xffc98a)
-    var strength = 0.34
-
-    private static let fall: [(Double, Double)] = (0...14).map { i in let d = Double(i) / 14 * 2.1; return (Double(i) / 14, i == 14 ? 0 : exp(-1.25 * d * d)) }
+    var color: UInt32 = 0xffc98a
+    /// How much of it there is.
+    let much: Double
 
     var body: some View {
-        EllipticalGradient(stops: Self.fall.map { .init(color: color.opacity(strength * $0.1), location: $0.0) }, center: .center, startRadiusFraction: 0, endRadiusFraction: 0.5)
+        ZStack { if let fall = BigSoft.fall { Image(decorative: fall, scale: 1).renderingMode(.template).resizable().interpolation(.medium).foregroundStyle(Color(rgb: color)) } }
             .frame(width: size.width, height: size.height)
-            .blendMode(.plusLighter)
-            .opacity(lit ? 1 : 0)
-            .animation(.lamp(lit), value: lit)
+            .opacity(much)
             .allowsHitTesting(false)
             .accessibilityHidden(true)
+    }
+}
+
+/// Something in squares, with only so much light on it. Its shadow's always there, and it comes up out of that, which is less work for an old television than changing its colours.
+struct BigShaded: View {
+    let image: CGImage?
+    let size: CGSize
+    let light: Double
+    var shade: UInt32 = 0x08080c
+
+    var body: some View {
+        if let image {
+            let one = Image(decorative: image, scale: 1).resizable().interpolation(.none)
+            ZStack {
+                // Always, even in full light, or for a moment on the way up to it you could see the wall through them.
+                one.renderingMode(.template).foregroundStyle(Color(rgb: shade)).contentTransition(.identity)
+                one.contentTransition(.identity).opacity(min(1, max(0, light)))
+            }
+            .frame(width: size.width, height: size.height)
+        }
     }
 }
 
@@ -141,73 +157,6 @@ struct BigWall: View {
         .allowsHitTesting(false)
         .accessibilityHidden(true)
     }
-}
-
-/// One of us, standing up. A square's always a whole number, so nobody goes soft.
-struct BigPerson: View {
-    let day: Int
-    var square: CGFloat = 8
-    var eyes = Horse.Eyes.ahead
-    /// When the light's off there's only glasses.
-    var lit = true
-    /// Facing the other way.
-    var turned = false
-    /// Change it and they hop.
-    var hops = 0
-    var still = false
-    @State private var blinking = false
-    @State private var hopped: Date?
-
-    var body: some View {
-        let side = square * 32
-        TimelineView(.animation(minimumInterval: 1 / 30, paused: hopped == nil)) { time in
-            ZStack {
-                drawn(Horse.noun(day, eyes: blinking && lit ? .shut : eyes), side).colorMultiply(lit ? .white : Color(rgb: 0x100f18))
-                if !lit { drawn(Cast.visitor(on: day)?.glasses, side) }
-            }
-            .scaleEffect(x: turned ? -1 : 1, y: 1)
-            .offset(y: -up(time.date) * square)
-        }
-        .frame(width: side, height: side)
-        .animation(.lamp(lit), value: lit)
-        .onChange(of: hops) { if !still { hopped = .now } }
-        .task(id: still) {
-            while !still, !Task.isCancelled {
-                try? await Task.sleep(for: .seconds(.random(in: 2.2...5.6)))
-                blinking = true
-                try? await Task.sleep(for: .milliseconds(120))
-                blinking = false
-            }
-        }
-        .task(id: hopped) {
-            guard hopped != nil else { return }
-            try? await Task.sleep(for: .seconds(0.4))
-            if !Task.isCancelled { hopped = nil }
-        }
-        .accessibilityHidden(true)
-    }
-
-    @ViewBuilder private func drawn(_ image: CGImage?, _ side: CGFloat) -> some View {
-        if let image { Image(decorative: image, scale: 1).resizable().interpolation(.none).contentTransition(.identity).frame(width: side, height: side) }
-    }
-
-    /// Two squares, up and down, in three tenths of a second.
-    private func up(_ time: Date) -> Double {
-        guard let hopped else { return 0 }
-        let age = time.timeIntervalSince(hopped) / 0.3
-        return age > 0 && age < 1 ? (2 * sin(age * .pi)).rounded() : 0
-    }
-}
-
-/// The owl. In the dark there's only his glasses.
-struct BigOwl: View {
-    var square: CGFloat = 8
-    var lit = true
-    /// Change it and he hops.
-    var hops = 0
-    var still = false
-
-    var body: some View { Figure(poses: Cast.owl, side: square * 32, walking: false, lit: lit, asleep: false, still: still, hops: true, tries: hops).accessibilityHidden(true) }
 }
 
 /// Words as big as they'll go in the room there is, measured by their ink.

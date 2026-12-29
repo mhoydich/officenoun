@@ -4,7 +4,7 @@ import SwiftUI
 struct BigQuiz: View {
     let evening: Evening
     @State private var night = BigQuizNight()
-    @State private var soft: BigQuizSoft?
+    @State private var soft: BigLight?
     /// What's up on the wall. It's changed in the dark, a moment after they've been told.
     @State private var shown: QuizQuestion?
     @State private var room = 0
@@ -45,7 +45,7 @@ struct BigQuiz: View {
             if over { BigQuizEnd(evening: evening, order: evening.playing(remote)).dark(out) } else { wall }
         }
         .frame(width: Big.size.width, height: Big.size.height)
-        .task { soft = await BigQuizSoft.made() }
+        .task { soft = await BigLight.made() }
         .task(id: used) {
             guard used != nil else { return }
             try? await Task.sleep(for: .seconds(12))
@@ -148,14 +148,14 @@ struct BigQuiz: View {
             }
         } else { waiting.opacity(out ? 0 : 1) }
         best(places)
-        BigQuizRow(places: places, right: shown == nil ? 1390 - 960 : Big.size.width / 2 - Big.side, evening: evening, hops: night.hops, climbing: night.climbing, leaving: night.leaving, halo: soft?.halo) { place in
+        BigQuizRow(places: places, right: shown == nil ? 1390 - 960 : Big.size.width / 2 - Big.side, evening: evening, hops: night.hops, climbing: night.climbing, leaving: night.leaving) { place in
             var how = manner(place, places)
             if out { how.light *= 0.2 }
             return how
         }
         // There's only one of him. The big one's gone before the small one's there.
-        BigQuizOwl(square: 15, light: out ? 0.2 : 1, still: evening.still).equatable().offset(x: 275 - 960, y: 936 - 240 - 540).opacity(shown == nil ? 1 : 0)
-        BigBellsWalk(to: places.owl, square: 8, still: evening.still) { _ in BigQuizOwl(square: 8, light: out ? 0.2 : 1, hops: night.hops[Self.owl] ?? 0, still: evening.still).equatable() }.id(shown == nil)
+        BigOwl(held: .questions, square: 15, light: out ? 0.2 : 1, still: evening.still).equatable().offset(x: 275 - 960, y: 936 - 240 - 540).opacity(shown == nil ? 1 : 0)
+        BigWalk(to: places.owl, square: 8, still: evening.still) { _ in BigOwl(held: .questions, light: out ? 0.2 : 1, hops: night.hops[Self.owl] ?? 0, still: evening.still).equatable() }.id(shown == nil)
             .offset(y: 936 - 128 - 540).opacity(shown == nil ? 0 : 1).animation(.easeOut(duration: 0.1), value: shown == nil)
         let number = !out && (quiz.phase == .lobby || told && step >= 2)
         BigNumber(evening: evening).opacity(number ? 1 : 0).animation(number ? .easeOut(duration: 0.3).delay(0.1) : .easeOut(duration: 0.1), value: number)

@@ -1,7 +1,5 @@
 import SwiftUI
 
-private typealias Dots = BigRoomDots
-
 /// What the owl's got to say in here. He says one thing at a time, he never says it twice running, and mostly he doesn't say anything.
 @MainActor
 final class BigRoomVoice: ObservableObject {
@@ -132,26 +130,14 @@ struct BigRoomKeeper: View {
     /// And if he's got something to say he comes up a square to say it.
     let says: String?
     let still: Bool
-    @State private var hopped: Date?
     @State private var speaking = false
     static let square: CGFloat = 8
 
     var body: some View {
-        BigOwl(square: Self.square, lit: lit, hops: hops, still: still)
-            .overlay(alignment: .topLeading) {
-                TimelineView(.animation(minimumInterval: 1 / 30, paused: hopped == nil)) { time in
-                    BigRoomHung(image: Self.board(ticks)).colorMultiply(lit ? .white : Color(rgb: 0x2c2a38)).animation(.lamp(lit), value: lit).offset(x: Self.square * 15, y: Self.square * (17 - up(time.date)))
-                }
-            }
+        BigOwl(held: .init(image: Self.board(ticks), place: CGRect(x: 15, y: 17, width: 14, height: 14)), square: Self.square, light: lit ? 1 : 0, hops: hops, still: still).equatable()
             .offset(y: speaking ? -Self.square : 0)
-            .onChange(of: hops) { if !still { hopped = .now } }
-            .task(id: hopped) {
-                guard hopped != nil else { return }
-                try? await Task.sleep(for: .seconds(0.4))
-                if !Task.isCancelled { hopped = nil }
-            }
             .task(id: says) {
-                guard says != nil, hopped == nil, !still else { return }
+                guard says != nil, !still else { return }
                 speaking = true
                 try? await Task.sleep(for: .seconds(0.11))
                 speaking = false
@@ -159,17 +145,11 @@ struct BigRoomKeeper: View {
             .accessibilityHidden(true)
     }
 
-    private func up(_ time: Date) -> Double {
-        guard let hopped else { return 0 }
-        let age = time.timeIntervalSince(hopped) / 0.3
-        return age > 0 && age < 1 ? (2 * sin(age * .pi)).rounded() : 0
-    }
-
     private static var kept: [[UInt32]: CGImage] = [:]
     private static func board(_ ticks: [UInt32]) -> CGImage? {
         if let known = kept[ticks] { return known }
         if kept.count > 30 { kept = [:] }
-        var page = Dots(14, 14)
+        var page = BigDots(14, 14)
         page.fill(1, 1, 11, 13, 0x7a4a22)
         page.fill(2, 2, 9, 11, 0xfaf1de)
         page.fill(5, 0, 3, 2, 0xc49e54)

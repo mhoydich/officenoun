@@ -3,15 +3,15 @@ import SwiftUI
 /// El Segundo, from the straight. Every layer's one long drawing in squares, made once. They're only stencils: the light decides what colour they are.
 struct RaceStencil {
     let wide: Int, tall: Int
-    private var tones: [RaceGrid]
+    private var tones: [BigDots]
 
-    init(_ wide: Int, _ tall: Int, tones: Int) { (self.wide, self.tall, self.tones) = (wide, tall, Array(repeating: RaceGrid(wide, tall), count: tones)) }
+    init(_ wide: Int, _ tall: Int, tones: Int) { (self.wide, self.tall, self.tones) = (wide, tall, Array(repeating: BigDots(wide, tall), count: tones)) }
 
     /// Everything's measured up from the ground.
     mutating func dot(_ tone: Int, _ x: Int, _ up: Int) {
-        for i in tones.indices { if i == tone { tones[i].put(0xffffff, x, tall - 1 - up) } else { tones[i].rub(x, tall - 1 - up) } }
+        for i in tones.indices { tones[i][x, tall - 1 - up] = i == tone ? 0xffffff : nil }
     }
-    mutating func rub(_ x: Int, _ up: Int) { for i in tones.indices { tones[i].rub(x, tall - 1 - up) } }
+    mutating func rub(_ x: Int, _ up: Int) { for i in tones.indices { tones[i][x, tall - 1 - up] = nil } }
     mutating func box(_ tone: Int, _ x: Int, _ up: Int, _ wide: Int, _ tall: Int) { for a in 0..<max(0, wide) { for b in 0..<max(0, tall) { dot(tone, x + a, up + b) } } }
     /// Rows of a drawing, top one first, standing on `up`.
     mutating func draw(_ tone: Int, _ rows: [String], _ x: Int, _ up: Int, turned: Bool = false) {
@@ -184,7 +184,7 @@ enum RaceDowns {
     static func crowd(_ seat: Int) -> CGImage? {
         let who = seat % 40
         if let known = sitting[who] { return known }
-        sitting[who] = Horse.noun(1 + (who * 37 + 5) % 127, eyes: .ahead).flatMap { RaceGrid($0, 32, 32) }?.image(2)
+        sitting[who] = Horse.noun(1 + (who * 37 + 5) % 127, eyes: .ahead).flatMap { BigDots($0, 32, 32) }?.image(2)
         return sitting[who]
     }
     private static var sitting: [Int: CGImage] = [:]

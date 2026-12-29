@@ -33,7 +33,7 @@ extension RaceInk {
     func glow(_ c: GraphicsContext, _ color: Color, _ x: Double, _ y: Double, _ wide: Double, _ tall: Double) {
         var light = c
         light.blendMode = .plusLighter
-        stamp(light, RaceLight.falls, color, x - wide / 2, y - tall / 2, wide, tall, smooth: true)
+        stamp(light, BigSoft.fall, color, x - wide / 2, y - tall / 2, wide, tall, smooth: true)
     }
 
     // MARK: A horse, and whoever's on him
@@ -110,15 +110,13 @@ struct RaceSeat {
 /// The shapes light makes. Each of them's one small soft picture, and it's stretched.
 @MainActor
 enum RaceLight {
-    /// It falls away the way light does.
-    static let falls = soft(96, 96) { x, y in let d = hypot(x * 2 - 1, y * 2 - 1); return d >= 1 ? 0 : exp(-1.25 * pow(d * 2.1, 2)) - 0.004 }
     /// Somebody's phone, on the grass. It's round behind them, and it goes on ahead.
-    static let pool = soft(192, 64) { x, y in
+    static let pool = BigSoft.light(192, 64) { x, y in
         let ahead = x > 0.32, d = ahead ? (x - 0.32) / 0.68 : (0.32 - x) / 0.32, off = (y * 2 - 1) / (ahead ? 1 - 0.45 * d : max(0.05, (1 - d * d).squareRoot()))
         return (ahead ? pow(1 - d, 1.3) : pow(1 - d * d, 0.8)) * max(0, exp(-2.7 * off * off) - 0.06)
     }
     /// And one of the lamps over the gate, on the wall behind them.
-    static let cone = soft(96, 128) { x, y in
+    static let cone = BigSoft.light(96, 128) { x, y in
         let off = (x * 2 - 1) / (0.3 + 0.7 * y)
         return min(1, y / 0.03) * pow(1 - y, 0.85) * max(0, exp(-2.6 * off * off) - 0.06)
     }
@@ -126,7 +124,7 @@ enum RaceLight {
     static let rings: [(image: CGImage?, wide: Int, tall: Int)] = (5...27).map { across in
         let down = max(2, Int((Double(across) * 0.3).rounded())), wide = across * 2 + 1, tall = down * 2 + 1
         func inside(_ x: Double, _ y: Double, _ a: Double, _ b: Double) -> Bool { a > 0 && b > 0 && pow(x / a, 2) + pow(y / b, 2) <= 1 }
-        return (soft(wide, tall) { x, y in
+        return (BigSoft.light(wide, tall) { x, y in
             let x = x * Double(wide) - Double(across) - 0.5, y = y * Double(tall) - Double(down) - 0.5
             guard inside(x, y, Double(across) + 0.4, Double(down) + 0.4) else { return 0 }
             return inside(x, y, Double(across) - 1.6, Double(down) - 0.6) ? 0.2 : 1
@@ -139,14 +137,5 @@ enum RaceLight {
         guard top > low else { return tint }
         let much = (top - low) / top, more = min(1, much * 1.5 + 0.12) / much
         return parts.reduce(0) { sum, part in sum << 8 | UInt32((max(0, top - (top - part) * more) * 0.86 * 255).rounded()) }
-    }
-
-    private static func soft(_ wide: Int, _ tall: Int, _ much: (Double, Double) -> Double) -> CGImage? {
-        var bytes = [UInt8](repeating: 0, count: wide * tall * 4)
-        for y in 0..<tall { for x in 0..<wide {
-            let value = UInt8((min(1, max(0, much((Double(x) + 0.5) / Double(wide), (Double(y) + 0.5) / Double(tall)))) * 255).rounded())
-            for i in 0..<4 { bytes[(y * wide + x) * 4 + i] = value }
-        } }
-        return bytes.withUnsafeMutableBytes { CGContext(data: $0.baseAddress, width: wide, height: tall, bitsPerComponent: 8, bytesPerRow: wide * 4, space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)?.makeImage() }
     }
 }

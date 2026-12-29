@@ -1,25 +1,11 @@
 import SwiftUI
 
-/// Light with no edges to it, painted once, off to one side.
-struct BigQuizSoft: @unchecked Sendable {
-    let lamp: CGImage?, halo: CGImage?
-    @MainActor private static var kept: BigQuizSoft?
-
-    @MainActor
-    static func made() async -> BigQuizSoft {
-        if let kept { return kept }
-        let soft = await Task.detached(priority: .userInitiated) { BigQuizSoft(lamp: BigBellsSoft.lamp(), halo: BigBellsSoft.halo()) }.value
-        kept = soft
-        return soft
-    }
-}
-
 /// A room in the museum, and the lamp in it. The lamp's the clock: it goes down for fifteen seconds, and what's left at the end is red.
 struct BigQuizWall: View {
     /// The paint with the lamp on it, and what it's like right up by the lamp.
     struct Room { let paint: UInt32, near: UInt32 }
 
-    let soft: BigQuizSoft?
+    let soft: BigLight?
     let room: Room
     /// Where the lamp hangs, from the middle, and how long it is.
     let x: CGFloat, wide: CGFloat
@@ -40,7 +26,7 @@ struct BigQuizWall: View {
         let low = out ? 0 : max(0, 1 - level / 0.4), far = Big.size.width + Big.spill * 2, foot = Big.size.height - 936 + Big.spill
         ZStack {
             Color(rgb: Horse.mix(room.paint, 0x04050a, 0.9)).frame(width: far, height: Big.size.height + Big.spill * 2)
-            BigBellsMoving(since: still ? nil : shook, lasts: 0.7) { age in
+            BigMoving(since: still ? nil : shook, lasts: 0.7) { age in
                 let dip = age.isFinite ? 1 - 0.6 * exp(-age * 7) : 1, swing = age.isFinite ? sin(age * 24) * exp(-age * 5) * 1.6 : 0
                 ZStack {
                     light(3100, Self.tall, room.paint).scaleEffect(0.4 + 0.6 * level, anchor: UnitPoint(x: 0.5, y: Self.up)).opacity(level)

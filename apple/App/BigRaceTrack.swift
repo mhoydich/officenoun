@@ -128,7 +128,7 @@ struct RacePainter: RaceInk {
             stamp(c, RaceDowns.lamp.images[0], dusk[.palms], x - 7 * q, foot - 46 * q, 15 * q, 46 * q)
             stamp(c, RaceDowns.lamp.images[1], Look.bulb.opacity(lit), x - 7 * q, foot - 46 * q, 15 * q, 46 * q)
             guard lit > 0 else { continue }
-            stamp(c, RaceLight.falls, Self.lawn.opacity(0.6 * lit), x - 420, foot - 40, 840, 170, smooth: true)
+            stamp(c, BigSoft.fall, Self.lawn.opacity(0.6 * lit), x - 420, foot - 40, 840, 170, smooth: true)
             glow(c, Self.warm.opacity(0.42 * lit), x, foot - 38 * q, 300, 300)
         }
     }
@@ -146,7 +146,7 @@ struct RacePainter: RaceInk {
                 let side = (Double(i) - (some - 1) / 2) * 5 * q / max(1, some - 1), much = min(1, 0.52 + 0.38 * one.loud + 0.3 * one.beat) / some.squareRoot()
                 stamp(light, RaceLight.pool, Color(rgb: RaceLight.deep(it.tint)).opacity(much), middle - 27 * q, y - 9 * q + side, (78 + 74 * one.loud) * q, 18 * q, smooth: true)
             }
-            stamp(c, RaceLight.falls, .black.opacity(one.lights.isEmpty ? 0.7 : 0.5), middle - 21 * q, y - 3.4 * q, 43 * q, 7 * q, smooth: true)
+            stamp(c, BigSoft.fall, .black.opacity(one.lights.isEmpty ? 0.7 : 0.5), middle - 21 * q, y - 3.4 * q, 43 * q, 7 * q, smooth: true)
             for (i, ring) in one.rings.enumerated() where !one.lights.isEmpty {
                 let age = min(1, (reel.clock - ring.born) / RaceReel.ringing), it = RaceLight.rings[min(RaceLight.rings.count - 1, Int(Double(RaceLight.rings.count) * (1 - pow(1 - age, 2))))], x = (across(ring.x, deep) / q).rounded() * q
                 stamp(c, it.image, Color(rgb: Horse.mix(one.lights[i % one.lights.count].tint, 0xffffff, 0.12)).opacity(pow(1 - age, 0.8) * ring.much), x - Double(it.wide / 2) * q, y - Double(it.tall / 2 + 1) * q, Double(it.wide) * q, Double(it.tall) * q)

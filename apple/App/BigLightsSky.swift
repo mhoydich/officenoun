@@ -9,14 +9,14 @@ extension BigLights {
             let falls: [(Double, UInt32)] = [(-700, 0x04050b), (0, 0x060914), (170, 0x0a0e20), (290, 0x13142a), (400, 0x261a31), (520, 0x402533), (720, 0x643833), (936, 0x7f4d36)]
             func fall(_ y: Double) -> SIMD3<Double> {
                 let i = max(1, falls.firstIndex { $0.0 >= y } ?? falls.count - 1), (a, b) = (falls[i - 1], falls[i]), much = min(1, max(0, (y - a.0) / (b.0 - a.0)))
-                return Dots.parts(a.1) * (1 - much) + Dots.parts(b.1) * much
+                return BigSoft.parts(a.1) * (1 - much) + BigSoft.parts(b.1) * much
             }
             func hump(_ x: Double, _ middle: Double, _ width: Double) -> Double { exp(-(x - middle) * (x - middle) / (width * width)) }
             let wide = Int(size.width / 4), tall = Int(size.height / 4)
             // The runway lights, on the underside of the weather.
-            let paint = (0..<tall).map { fall((Double($0) + 0.5) * 4 - Big.spill) }, glow = Dots.parts(0xff9d5c)
+            let paint = (0..<tall).map { fall((Double($0) + 0.5) * 4 - Big.spill) }, glow = BigSoft.parts(0xff9d5c)
             let x = (0..<wide).map { hump((Double($0) + 0.5) * 4 - Big.spill, 1400, 720) }, y = (0..<tall).map { hump((Double($0) + 0.5) * 4 - Big.spill, 620, 270) }
-            return Dots.soft(wide, tall) { u, v in
+            return BigSoft.paint(wide, tall) { u, v in
                 let i = Int(u * Double(wide)), j = Int(v * Double(tall)), much = 0.32 * x[i] * y[j]
                 return (paint[j] * (1 - much) + glow * much, 1)
             }
@@ -27,7 +27,7 @@ extension BigLights {
         static let width = (Big.size.width - Plan.size.width) / 2 + Big.spill + 24 * Plan.square, high = 160
 
         /// Whoever's telling the planes what to do. It's a mile off, so it's nearly the colour of the sky.
-        static let tower = Tiles([
+        static let tower = BigDots([
             "....r....",
             "....s....",
             "..sssss..",
@@ -36,10 +36,10 @@ extension BigLights {
             "..sssss..",
             ".sssssss.",
             "...sss..."
-        ] + Array(repeating: "...sss...", count: 14), ["s": 0x17121f, "g": 0x55553f, "r": 0xb8442f]).image()
+        ] + Array(repeating: "...sss...", count: 14), ["s": 0x17121f, "g": 0x55553f, "r": 0xb8442f]).image(4)
 
         private static func next(door seed: UInt64, roof: Int, from start: Int, palms: [(x: Int, top: Int)]) -> CGImage? {
-            var page = Tiles(Int(width / Plan.square), high), dice = ArcadeRandom(seed: seed)
+            var page = BigDots(Int(width / Plan.square), high), dice = ArcadeRandom(seed: seed)
             for (x, top) in palms { palm(x, top, &page, &dice) }
             var x = start - Int(dice.next() % 20)
             while x < page.wide {
@@ -50,10 +50,10 @@ extension BigLights {
                 for row in stride(from: top + 9, to: high - 10, by: 13) { for column in stride(from: x + 6, to: x + wide - 8, by: 11) { page.fill(column, row, 5, 6, dice.unit() < 0.05 ? 0x6b4a30 : 0x08080f) } }
                 x += wide
             }
-            return page.image()
+            return page.image(4)
         }
 
-        private static func palm(_ x: Int, _ top: Int, _ page: inout Tiles, _ dice: inout ArcadeRandom) {
+        private static func palm(_ x: Int, _ top: Int, _ page: inout BigDots, _ dice: inout ArcadeRandom) {
             for y in top..<high { page.fill(x + Int((2.4 * sin(Double(y - top) / 34)).rounded()), y, 2, 1, 0x0a0811) }
             for i in 0..<9 {
                 let turn = Double(i) / 8 * .pi * 1.24 - 0.12 * .pi, long = 15 + dice.unit() * 5
@@ -102,14 +102,14 @@ extension BigLights {
 
     /// Somebody coming home, a long way off.
     private struct Plane: View {
-        @MainActor static let picture = Tiles([
+        @MainActor static let picture = BigDots([
             "...........tt",
             "..........ttt",
             ".bbbbbbbbbbbb",
             "bbbbbbbbbbbb.",
             ".....www.....",
             "......ww....."
-        ], ["b": 0x1c1e33, "t": 0x24263f, "w": 0x12142a]).image()
+        ], ["b": 0x1c1e33, "t": 0x24263f, "w": 0x12142a]).image(4)
 
         var body: some View {
             ZStack {

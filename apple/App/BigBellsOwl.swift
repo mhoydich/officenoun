@@ -208,20 +208,20 @@ struct BigBellsConductor: View, Equatable {
 
     var body: some View {
         let w = CGFloat(BigBellsOwl.wide) * square, h = CGFloat(BigBellsOwl.tall) * square
-        BigBellsMoving(since: hopped, lasts: 0.4) { up in
+        BigMoving(since: hopped, lasts: 0.4) { up in
             ZStack {
                 // The pencil's behind his hand, and his hand's on his arm.
-                BigBellsMoving(since: [baton.since, beat ?? .distantPast].max(), lasts: 0.6) { age in
+                BigMoving(since: [baton.since, beat ?? .distantPast].max(), lasts: 0.6) { age in
                     let now = age.isFinite ? Date.now : .distantFuture, since = beat.map { now.timeIntervalSince($0) } ?? 99, flick = since >= 0 && since < 0.2 && !still ? sin(since / 0.2 * .pi) : 0
                     let angle = still ? baton.to : baton.angle(now) + (baton.to > 90 ? 1 : -1) * 12 * flick, side = CGFloat(BigBellsOwl.reach * 2 + 1) * square, hand = arms.hand
-                    BigBellsShaded(image: BigBellsOwl.pencil(angle), size: CGSize(width: side, height: side), light: max(lit, 0.6))
+                    BigShaded(image: BigBellsOwl.pencil(angle), size: CGSize(width: side, height: side), light: max(lit, 0.6))
                         .offset(x: (CGFloat(hand.x) + 0.5) * square - w / 2, y: (CGFloat(hand.y) + 0.5 + (flick > 0.5 ? 1 : 0)) * square - h / 2)
                 }
-                BigBellsMoving(since: still ? nil : turned, lasts: 0.3) { age in
+                BigMoving(since: still ? nil : turned, lasts: 0.3) { age in
                     let part = min(1, age / 0.26), steps = Int((Double(BigBellsOwl.steps) * (facing ? part : 1 - part)).rounded())
                     ZStack {
-                        BigBellsShaded(image: BigBellsOwl.foot(arms), size: CGSize(width: w, height: square * 40), light: lit).offset(y: h / 2 + square * 19)
-                        BigBellsShaded(image: BigBellsOwl.picture(steps, arms, shut: shut), size: CGSize(width: w, height: h), light: lit)
+                        BigShaded(image: BigBellsOwl.foot(arms), size: CGSize(width: w, height: square * 40), light: lit).offset(y: h / 2 + square * 19)
+                        BigShaded(image: BigBellsOwl.picture(steps, arms, shut: shut), size: CGSize(width: w, height: h), light: lit)
                         // In the dark he's only what the bell shows of him.
                         rim(w, h).opacity(glow.much).animation(glow.much > 0 ? nil : .easeOut(duration: 0.55), value: glow.much)
                     }

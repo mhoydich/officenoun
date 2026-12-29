@@ -5,6 +5,7 @@ struct BigBells: View {
     let evening: Evening
     @State private var night = BigBellsNight()
     @State private var things: BigBellsThings?
+    @State private var soft: BigLight?
     @State private var baton = BigBellsBaton()
     /// Whoever's got the next bell. Everybody knows who, and nobody says which.
     @State private var thinking: Set<UUID> = []
@@ -27,21 +28,21 @@ struct BigBells: View {
         let choir = choir, plan = BigBellsPlan(evening.playing(night.remote), evening), phase = night.phase
         let lights = lights(plan), room = room
         ZStack {
-            BigBellsWall(light: things?.desk.wall, lit: room).equatable()
+            BigBellsWall(light: things == nil ? nil : soft?.lamp, lit: room).equatable()
             BigBellsKeys(keys: night.keys, best: choir.bestStreak, lit: says == nil ? room : 0, hung: night.hung?.0, from: plan.people.first { $0.id == night.hung?.1 }?.x ?? 0, still: evening.still).equatable()
-            if let things {
+            if things != nil {
                 ForEach(0..<ArcadeEngine.bellCount, id: \.self) { i in
-                    BigBellsHalo(light: things.desk.halo, tint: Big.tints[i], lit: phase == .listening ? lights[i] : 0, rung: night.rung[i], still: evening.still).equatable().offset(x: plan.bells[i], y: 560 - 540).animation(shuffle, value: plan.bells)
+                    BigBellsHalo(light: soft?.halo, tint: Big.tints[i], lit: phase == .listening ? lights[i] : 0, rung: night.rung[i], still: evening.still).equatable().offset(x: plan.bells[i], y: 560 - 540).animation(shuffle, value: plan.bells)
                 }
             }
             BigBellsRow(plan: plan, evening: evening, hops: night.hops, manner: { manner($0, plan) })
             if let things {
-                BigBellsTop(things: things, plan: plan, lit: 0.05 + 0.95 * room, own: lights.map { max(0, $0 - room) }, phones: plan.people.map { pool($0) })
+                BigBellsTop(things: things, soft: soft?.halo, plan: plan, lit: 0.05 + 0.95 * room, own: lights.map { max(0, $0 - room) }, phones: plan.people.map { pool($0) })
                 // If they're changing places, the one that's lit goes in front.
                 ZStack {
                     ForEach(0..<ArcadeEngine.bellCount, id: \.self) { i in bell(i, plan, lights, things).equatable().offset(x: plan.bells[i], y: 752 - 540 - plan.wide * BigBellsBrass.shape * 0.432).animation(shuffle, value: plan.bells).zIndex(lights[i] == 1 ? 1 : 0) }
                 }
-                BigBellsFootlights(many: phase == .idle ? 0 : choir.sequence.count, on: phase == .celebrating ? choir.sequence.count : phase == .playing ? choir.entered.count : 0, soft: things.desk.halo, room: room).equatable()
+                BigBellsFootlights(many: phase == .idle ? 0 : choir.sequence.count, on: phase == .celebrating ? choir.sequence.count : phase == .playing ? choir.entered.count : 0, soft: soft?.halo, room: room).equatable()
             }
             if let things { BigBellsUnder(desk: things.desk, lit: 0.05 + 0.95 * room, shade: false) }
             BigBellsConductor(arms: phase == .idle ? .rest : phase == .playing || phase == .missed ? .up : .point, facing: phase != .listening && shoes < 3, shut: shoes == 1 || shoes == 2, baton: baton, beat: night.beat, hops: night.hung == nil ? 0 : night.keys, lit: max(0.06, room), glow: glow(plan, lights), still: evening.still).equatable()
@@ -54,7 +55,7 @@ struct BigBells: View {
         .frame(width: Big.size.width, height: Big.size.height)
         .overlay { Color.clear.dark(things == nil && !waited).animation(.easeOut(duration: 0.4), value: things == nil && !waited).allowsHitTesting(false) }
         .animation(.easeInOut(duration: 0.4), value: quiet)
-        .task { if things == nil { things = await BigBellsThings.made(dots >= 1.5 ? 2 : 1) } }
+        .task { (soft, things) = (await BigLight.made(), await BigBellsThings.made(dots >= 1.5 ? 2 : 1)) }
         .task { try? await Task.sleep(for: .seconds(2)); waited = true }
         .task(id: used) {
             guard used != nil else { return }
@@ -278,8 +279,8 @@ struct BigBellsRow: View {
         ZStack {
             ForEach(plan.people + gone) { place in
                 let how = manner(place), off = gone.contains(place), door: CGFloat = place.x < 0 ? -1160 : 1160
-                BigBellsWalk(to: off ? door : place.x, square: plan.square, from: open ? door : nil, still: evening.still) { going in
-                    BigBellsPerson(day: evening.who(place.id)?.nounDay ?? seen[place.id]?.day ?? 0, square: plan.square, eyes: going == 0 ? how.eyes : .ahead, turned: going == 0 ? how.turned : going < 0, light: how.light, tint: how.tint, hops: hops[place.id] ?? 0, high: how.high, sunk: how.sunk, longer: Self.longer, still: evening.still).equatable()
+                BigWalk(to: off ? door : place.x, square: plan.square, from: open ? door : nil, still: evening.still) { going in
+                    BigPerson(day: evening.who(place.id)?.nounDay ?? seen[place.id]?.day ?? 0, square: plan.square, eyes: going == 0 ? how.eyes : .ahead, turned: going == 0 ? how.turned : going < 0, light: how.light, tint: how.tint, hops: hops[place.id] ?? 0, high: how.high, sunk: how.sunk, longer: Self.longer, still: evening.still).equatable()
                         .animation(how.quick ? (how.light > 0 ? nil : .easeOut(duration: 0.5)) : .easeInOut(duration: 0.3), value: how.light)
                 }
                 .offset(y: Self.stands(plan.square))

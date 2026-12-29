@@ -1,7 +1,5 @@
 import SwiftUI
 
-private typealias Dots = BigRoomDots
-
 /// Everybody who's in, along the foot of the wall, with their names on the floor.
 struct BigRoomPeople: View {
     @ObservedObject var floor: BigRoomFloor
@@ -61,18 +59,11 @@ struct BigRoomGuest: View, Equatable {
 
     var body: some View {
         let square = BigRoomFloor.square
-        BigRoomHung(image: BigRoomFigure.image(.init(day: guest.who.nounDay, eyes: blinking && guest.eyes != .down ? .shut : guest.eyes, leg: guest.leg, phone: guest.phone, tint: guest.who.colorHex, lit: lit)))
+        BigHung(image: BigRoomFigure.image(.init(day: guest.who.nounDay, eyes: blinking && guest.eyes != .down ? .shut : guest.eyes, leg: guest.leg, phone: guest.phone, tint: guest.who.colorHex, lit: lit)))
         .frame(width: square * 32, height: square * 32)
         .scaleEffect(x: guest.turned ? -1 : 1, y: 1)
         .offset(y: CGFloat(-guest.up) * square)
-        .task(id: still) {
-            while !still, !Task.isCancelled {
-                try? await Task.sleep(for: .seconds(.random(in: 2.4...6)))
-                blinking = true
-                try? await Task.sleep(for: .milliseconds(120))
-                blinking = false
-            }
-        }
+        .blinks($blinking, still: still)
         .accessibilityElement()
         .accessibilityLabel(guest.who.name)
         .accessibilityHidden(guest.leaving)
@@ -92,7 +83,7 @@ enum BigRoomFigure {
         if kept.count > 120 { kept = [:] }
         let drawn = Squares(roster.noun(on: key.day).pixels.map { $0 == 0 ? nil : roster.palette[Int($0)] }), rim = drawn[11, 12] ?? 0x888888
         let them = drawn.looking(key.eyes, lid: rim, line: Squares.darker(rim)), feet = (0..<32).filter { them[31, $0] != nil }, middle = ((feet.first ?? 9) + (feet.last ?? 22)) / 2
-        var page = Dots(32, 32)
+        var page = BigDots(32, 32)
         page.lay(them, 0, 0) { row, column, color in
             guard row < 29 || key.leg == 0 || (column > middle) == (key.leg == 1) else { return nil }
             guard key.lit else { return Horse.mix(0x100f18, color, (11...16).contains(row) && (11...21).contains(column) ? 0.4 : 0.07) }

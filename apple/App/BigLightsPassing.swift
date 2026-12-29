@@ -163,18 +163,18 @@ extension BigLights {
     @MainActor enum Beam {
         static let size = CGSize(width: 480, height: Moving.tall)
         /// Somebody's headlights, going by. There's less of it the higher up you look, and it's widest on the road.
-        static let passing: CGImage? = Dots.soft(Int(size.width) / 2, Int(size.height) / 2) { x, y in
+        static let passing: CGImage? = BigSoft.paint(Int(size.width) / 2, Int(size.height) / 2) { x, y in
             let street = Double(Plan.size.height / size.height), up = max(0, 1 - y / street), down = max(0, (y - street) / (1 - street))
             let wide = 0.15 + 0.035 * up + 0.09 * down, dx = (x - 0.5) / wide
             return (.one, max(0, exp(-dx * dx) - 0.012) * (y < street ? 0.95 - 0.45 * up : 0.95 * (1 - down * down)))
         }
         /// The one in your hand. It's the same all over until you get to the edge, the way a good torch is, and then there's a bit that gets away.
-        static let torch: CGImage? = Dots.soft(330, 310) { x, y in
+        static let torch: CGImage? = BigSoft.paint(330, 310) { x, y in
             let far = 2 * ((x - 0.5) * (x - 0.5) + (y - 0.5) * (y - 0.5)).squareRoot(), edge = min(1, max(0, (0.72 - far) / 0.16))
             return (.one, 0.84 * edge * edge * (3 - 2 * edge) + 0.16 * max(0, 1 - far * far))
         }
         /// The same one, a long way down the road. It lands at an angle, so it hasn't got an edge.
-        static let puddle: CGImage? = Dots.soft(560, 200) { x, y in
+        static let puddle: CGImage? = BigSoft.paint(560, 200) { x, y in
             let far = 2 * ((x - 0.5) * (x - 0.5) + (y - 0.5) * (y - 0.5)).squareRoot()
             return (.one, max(0, exp(-3.2 * pow(far, 1.9)) - 0.041))
         }
@@ -309,7 +309,7 @@ extension BigLights {
         private static func picture(_ which: Int) -> CGImage? {
             let which = which % 3
             if let known = drawn[which] { return known }
-            var page = Tiles(54, 28)
+            var page = BigDots(54, 28)
             let body: UInt32 = [0x15131f, 0x1b1118, 0x101a1f][which], top: UInt32 = [0x3a3650, 0x4d2a38, 0x26444c][which], black: UInt32 = 0x07070c
             // Whoever's driving. In the dark they're only glasses.
             let who = Staff.person([4, 2, 1][which], [15, 13, 9][which])
@@ -328,7 +328,7 @@ extension BigLights {
             }
             page.fill(1, 16, 2, 2, 0xff5a3c)
             page.fill(51, 16, 2, 3, 0xfff6dc)
-            drawn[which] = page.image()
+            drawn[which] = page.image(4)
             return drawn[which]
         }
     }

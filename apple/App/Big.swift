@@ -185,7 +185,8 @@ struct BigBlackout<Scene: Equatable, Inside: View>: View {
     var body: some View {
         let picture = cut || (shown ?? scene) == scene ? inside(scene) : kept.last ?? inside(scene)
         let _ = kept.last = picture
-        picture.dark(dark).task(id: scene) {
+        // In one piece, or everything in it gets a dark of its own.
+        ZStack { picture }.dark(dark).task(id: scene) {
             guard shown != nil, !cut else { return (shown, dark) = (scene, false) }
             if shown != scene {
                 withAnimation(.easeIn(duration: 0.25)) { dark = true }

@@ -41,7 +41,7 @@ struct BigQuizHung: View {
     let picture: BigQuizPicture
     let library: StationLibrary
     let square: CGFloat
-    let soft: BigQuizSoft?
+    let soft: BigLight?
     /// Its own lamp, if there's room for one.
     var lamp = true
     /// How much of the big one there is.
@@ -92,6 +92,6 @@ struct BigQuizHung: View {
         }
     }
     @ViewBuilder private func drawn(_ image: CGImage?) -> some View {
-        if let image { Image(decorative: image, scale: 1).resizable().interpolation(.none).frame(width: square * 32, height: square * 32) }
+        BigHung(image: image, size: CGSize(width: square * 32, height: square * 32))
     }
 }

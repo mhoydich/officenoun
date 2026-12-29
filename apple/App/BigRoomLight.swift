@@ -13,39 +13,24 @@ enum BigRoomLight {
         if let known = kept[key] { return known }
         if kept.count > 40 { kept = [:] }
         let (wide, tall) = [(320, 330), (280, 60), (68, 68)][kind.rawValue]
-        var seed: UInt32 = 77, dots = [UInt32](repeating: 0, count: wide * tall)
-        for y in 0..<tall {
-            for x in 0..<wide {
-                let across = (Double(x) + 0.5) / Double(wide) * 2 - 1, down = (Double(y) + 0.5) / Double(tall)
-                let light: Double, hot: Double
-                switch kind {
-                case .wall:
-                    // It's brightest just under the bulb, and it opens out as it comes down.
-                    let from = down - 0.2, spread = 0.2 + 0.42 * max(0, from + 0.16), drop = from < 0 ? from * 6.5 : from * 1.75
-                    light = 0.74 * exp(-across * across / (2 * spread * spread) - drop * drop)
-                    hot = exp(-across * across * 26 - pow(from * 11, 2))
-                case .floor:
-                    let r = across * across + pow(down * 2 - 1, 2)
-                    (light, hot) = (0.5 * exp(-3.6 * r), 0)
-                case .phone:
-                    let r = across * across + pow(down * 2 - 1, 2)
-                    (light, hot) = (0.72 * exp(-4.6 * r), 0)
-                }
-                // It has to get to nothing before it gets to the edge.
-                let edge = min(1, (1 - abs(across)) * 5) * min(1, min(down, 1 - down) * 10)
-                seed = seed &* 1_664_525 &+ 1_013_904_223
-                // Plaster. Without it, light falling off a dark wall shows up in rings on a good screen.
-                let grain = (Double(seed >> 24) / 255 - 0.5) * (kind == .phone ? 0 : 0.016)
-                let much = max(0, min(1, light * edge * (1 + grain * 3) + grain * min(1, light * 12) * edge))
-                let paint = Horse.mix(color, 0xfff0c8, hot * 0.75), alpha = UInt32(much * 255 + Double(seed >> 16 & 255) / 255)
-                let r = (paint >> 16 & 255) * alpha / 255, g = (paint >> 8 & 255) * alpha / 255, b = (paint & 255) * alpha / 255
-                dots[y * wide + x] = min(255, alpha) << 24 | r << 16 | g << 8 | b
+        let bulb = BigSoft.parts(0xfff0c8), tint = BigSoft.parts(color)
+        var dice = ArcadeRandom(seed: 77)
+        kept[key] = BigSoft.paint(wide, tall) { x, y in
+            let across = x * 2 - 1, r = across * across + pow(y * 2 - 1, 2), light: Double, hot: Double
+            switch kind {
+            case .wall:
+                // It's brightest just under the bulb, and it opens out as it comes down.
+                let from = y - 0.2, spread = 0.2 + 0.42 * max(0, from + 0.16), drop = from < 0 ? from * 6.5 : from * 1.75
+                light = 0.74 * exp(-across * across / (2 * spread * spread) - drop * drop)
+                hot = exp(-across * across * 26 - pow(from * 11, 2))
+            case .floor: (light, hot) = (0.5 * exp(-3.6 * r), 0)
+            case .phone: (light, hot) = (0.72 * exp(-4.6 * r), 0)
             }
-        }
-        let data = dots.withUnsafeBufferPointer { Data(buffer: $0) }
-        kept[key] = CGDataProvider(data: data as CFData).flatMap {
-            CGImage(width: wide, height: tall, bitsPerComponent: 8, bitsPerPixel: 32, bytesPerRow: wide * 4, space: CGColorSpace(name: CGColorSpace.sRGB)!,
-                    bitmapInfo: CGBitmapInfo(rawValue: CGImageAlphaInfo.premultipliedFirst.rawValue | CGBitmapInfo.byteOrder32Little.rawValue), provider: $0, decode: nil, shouldInterpolate: true, intent: .defaultIntent)
+            // It has to get to nothing before it gets to the edge.
+            let edge = min(1, (1 - abs(across)) * 5) * min(1, min(y, 1 - y) * 10)
+            // It's plaster it's landing on.
+            let grain = kind == .phone ? 0 : (dice.unit() - 0.5) * 0.016
+            return (tint + (bulb - tint) * hot * 0.75, max(0, light * edge * (1 + grain * 3) + grain * min(1, light * 12) * edge))
         }
         return kept[key]
     }

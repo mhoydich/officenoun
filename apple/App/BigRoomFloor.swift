@@ -30,8 +30,6 @@ final class BigRoomFloor: ObservableObject {
         fileprivate(set) var up = 0, leg = 0
         fileprivate(set) var turned = false, named = false, leaving = false
         fileprivate(set) var eyes = Horse.Eyes.up, phone = Phone.side
-        /// Which of the two rows their name's in, if it takes two.
-        fileprivate(set) var row = 0
     }
 
     enum News: Equatable { case came(PlayerIdentity), bumped(PlayerIdentity), went(PlayerIdentity), back(PlayerIdentity) }
@@ -171,7 +169,7 @@ final class BigRoomFloor: ObservableObject {
             for i in guests.indices {
                 guard let x = minds[guests[i].id]?.target else { continue }
                 minds[guests[i].id] = Mind(at: Double(x), target: x, pace: 1)
-                guests[i] = Guest(who: guests[i].who, x: x, named: true, row: (x - Self.near) / 19 % 2)
+                guests[i] = Guest(who: guests[i].who, x: x, named: true)
             }
             return
         }
@@ -179,9 +177,9 @@ final class BigRoomFloor: ObservableObject {
         restless = !guests.isEmpty
         guard !met else { return }
         for i in guests.indices {
-            guard let place = line.firstIndex(of: guests[i].id), let x = minds[guests[i].id]?.target else { continue }
+            guard line.contains(guests[i].id), let x = minds[guests[i].id]?.target else { continue }
             minds[guests[i].id]?.at = Double(x)
-            (guests[i].x, guests[i].row, guests[i].turned) = (x, place % 2, x > lamp)
+            (guests[i].x, guests[i].turned) = (x, x > lamp)
         }
     }
 
@@ -265,7 +263,6 @@ final class BigRoomFloor: ObservableObject {
             // Up a square on every other step, the way everybody in here walks.
             next[i].leg = walking ? 1 + Int(mind.walked / 6) % 2 : 0
             next[i].up = (walking && Int(mind.walked / 3) % 2 == 1 ? 1 : 0) + (hop > 0 && hop < 1 ? Int((2 * sin(hop * .pi)).rounded()) : 0)
-            if let place = line.firstIndex(of: id) { next[i].row = place % 2 }
             minds[id] = mind
         }
         for id in gone { minds[id] = nil; next.removeAll { $0.id == id } }

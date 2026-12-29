@@ -13,7 +13,7 @@ struct BigQuizEnd: View {
     @State private var late: Set<UUID> = []
     @State private var hops = 0
     @State private var named = false
-    @State private var soft: BigQuizSoft?
+    @State private var soft: BigLight?
 
     /// Where somebody is, how big they are, and how much room there is for their name.
     private struct Spot: Identifiable {
@@ -41,7 +41,7 @@ struct BigQuizEnd: View {
                       tint: best.first.map(evening.light) ?? 0xf39d44, at: Big.size.width / 2 + (best.isEmpty ? all.owl : all.big.map(\.x).reduce(0, +) / CGFloat(best.count))) { people(best, all) }
             BigNext(name: "quiz.again", words: "again") { evening.send(.quizStart) }
         }
-        .task { soft = await BigQuizSoft.made() }
+        .task { soft = await BigLight.made() }
         .onChange(of: order) { _, now in
             let new = now.filter { one in !there.contains { $0.id == one.id } }
             late.formUnion(new.map(\.id))
@@ -109,10 +109,10 @@ struct BigQuizEnd: View {
         let floor: CGFloat = 936 - 540
         ZStack {
             if all.big.count > 1 { shared(all.big) }
-            BigQuizOwl(square: all.square, hops: hops, still: evening.still).equatable().offset(x: all.owl, y: floor - all.square * 16)
+            BigOwl(held: .questions, square: all.square, hops: hops, still: evening.still).equatable().offset(x: all.owl, y: floor - all.square * 16)
             // If it only says how many of them there are, then it says who they are as well.
-            ForEach(all.big) { one in guest(one, .init(eyes: .up, turned: false, phone: 1), hops, 0.45, named: best.count > 1 && (all.small.isEmpty || best.count > 3)) }
-            ForEach(all.small) { one in guest(one, .init(eyes: .ahead, turned: true, phone: 1), 0, 0.3, named: true) }
+            ForEach(all.big) { one in guest(one, .init(eyes: .up, turned: false, phone: 1), hops, won: true, named: best.count > 1 && (all.small.isEmpty || best.count > 3)) }
+            ForEach(all.small) { one in guest(one, .init(eyes: .ahead, turned: true, phone: 1), 0, named: true) }
         }
         .frame(width: Big.size.width, height: Big.size.height)
     }
@@ -138,12 +138,12 @@ struct BigQuizEnd: View {
     }
 
     /// Anybody who comes in now walks in on the end, and whoever's in the way moves up.
-    private func guest(_ one: Spot, _ manner: BigQuizGuest.Manner, _ hops: Int, _ hot: Double, named: Bool) -> some View {
-        BigBellsWalk(to: one.x, square: one.square, from: late.contains(one.id) ? 1160 : nil, still: evening.still) { going in
+    private func guest(_ one: Spot, _ manner: BigQuizGuest.Manner, _ hops: Int, won: Bool = false, named: Bool) -> some View {
+        BigWalk(to: one.x, square: one.square, from: late.contains(one.id) ? 1160 : nil, still: evening.still) { going in
             var how = manner
             if going != 0 { (how.eyes, how.turned) = (.ahead, going < 0) }
             return ZStack {
-                BigQuizGuest(day: one.who.nounDay, tint: one.id == evening.me.id ? nil : one.who.colorHex, square: one.square, manner: how, hops: hops, halo: soft?.halo, hot: hot, still: evening.still).equatable()
+                BigQuizGuest(day: one.who.nounDay, tint: one.id == evening.me.id ? nil : one.who.colorHex, square: one.square, manner: how, hops: hops, won: won, still: evening.still).equatable()
                     .accessibilityLabel(called(one.who))
                 if named {
                     Text(BigNames.fit(called(one.who), one.room)).font(Big.bold(BigNames.size)).foregroundStyle(Look.ink).lineLimit(1).truncationMode(.tail).frame(width: one.room, height: 48)

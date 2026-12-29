@@ -261,7 +261,7 @@ struct BigBellsBrass: @unchecked Sendable {
                     for part in 0..<3 { bytes[i + part] = Self.seen(got[part], grain) }
                 }
             }
-            guard let image = Self.image(bytes, across, down) else { return }
+            guard let image = BigDots.image(bytes, across, down) else { return }
             page.saveGState()
             page.addPath(cut)
             page.clip()
@@ -277,13 +277,6 @@ struct BigBellsBrass: @unchecked Sendable {
         private static func seen(_ light: Float, _ grain: Float) -> UInt8 {
             let at = min(4095.9, max(0, light * 1024)), i = Int(at), a = shown[i]
             return UInt8(min(255, max(0, a + (shown[i + 1] - a) * (at - Float(i)) + grain)))
-        }
-
-        private static func image(_ bytes: [UInt8], _ wide: Int, _ tall: Int) -> CGImage? {
-            CGDataProvider(data: Data(bytes) as CFData).flatMap {
-                CGImage(width: wide, height: tall, bitsPerComponent: 8, bitsPerPixel: 32, bytesPerRow: wide * 4, space: CGColorSpace(name: CGColorSpace.sRGB)!,
-                        bitmapInfo: CGBitmapInfo(rawValue: CGImageAlphaInfo.premultipliedLast.rawValue), provider: $0, decode: nil, shouldInterpolate: true, intent: .defaultIntent)
-            }
         }
 
         private var page: CGContext? {
@@ -328,7 +321,7 @@ struct BigBellsBrass: @unchecked Sendable {
                 let much = UInt8(min(255, (1 - exp(-1.2 * got)) * 255))
                 for part in 0..<4 { bytes[i * 4 + part] = much }
             }
-            guard let image = Self.image(bytes, across, down) else { return nil }
+            guard let image = BigDots.image(bytes, across, down) else { return nil }
             page.addPath(Dome.path(w, h))
             page.clip()
             page.draw(image, in: box)
@@ -373,7 +366,7 @@ struct BigBellsBrass: @unchecked Sendable {
                     }
                 }
             }
-            return Self.image(bytes, wide, tall)
+            return BigDots.image(bytes, wide, tall)
         }
     }
 

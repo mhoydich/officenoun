@@ -37,20 +37,19 @@ extension BigLights {
         static let size = CGSize(width: CGFloat(wide) * Plan.square, height: CGFloat(tall) * Plan.square)
         static let middle = CGPoint(x: Big.size.width / 2, y: Plan.foot + size.height / 2)
         static let tar: UInt32 = 0x0c0b12
-        static let night = paint(path: 0x1b1a25, join: 0x13121b, kerb: 0x2d2b3b, drop: 0x07070c, tar: tar, line: 0x1a1921, rough: 0.02).image()
+        static let night = paint(path: 0x1b1a25, join: 0x13121b, kerb: 0x2d2b3b, drop: 0x07070c, tar: tar, line: 0x1a1921, rough: 0.02).image(4)
         static let bright = paint(path: 0xa08a6e, join: 0x6d5b48, kerb: 0xf0dcb8, drop: 0x3a2f28, tar: 0x54483f, line: 0xd9c49a, rough: 0.07)
-        static let lamplight = bright.image()
+        static let lamplight = bright.image(4)
 
-        private static func paint(path: UInt32, join: UInt32, kerb: UInt32, drop: UInt32, tar: UInt32, line: UInt32, rough: Double) -> Tiles {
-            var page = Tiles(wide, tall), dice = ArcadeRandom(seed: 5)
+        private static func paint(path: UInt32, join: UInt32, kerb: UInt32, drop: UInt32, tar: UInt32, line: UInt32, rough: Double) -> BigDots {
+            var page = BigDots(wide, tall), dice = ArcadeRandom(seed: 5)
             page.fill(0, 0, wide, 5, path)
             for slab in stride(from: 4, to: wide, by: 14) { page.fill(slab, 0, 1, 5, join) }
             page.fill(0, 5, wide, 1, kerb)
             page.fill(0, 6, wide, 1, drop)
             page.fill(0, 7, wide, tall - 7, tar)
             for dash in stride(from: 10, to: wide, by: 44) { page.fill(dash, 30, 24, 1, line) }
-            page.change { _, _, color in Horse.mix(color, dice.unit() < 0.5 ? 0 : 0xffffff, dice.unit() * rough) }
-            return page
+            return page.changed { Horse.mix($0, dice.unit() < 0.5 ? 0 : 0xffffff, dice.unit() * rough) }
         }
     }
 

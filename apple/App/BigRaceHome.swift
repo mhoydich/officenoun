@@ -21,7 +21,7 @@ struct RaceHome: View {
                 // It isn't anybody's colour. It's one lamp and one horse.
                 ZStack {
                     BigWall(paint: 0x100d12)
-                    BigGlow(size: CGSize(width: 1150, height: 1250), lit: true, strength: 0.42).offset(x: 1496 - 960, y: 80)
+                    BigGlow(size: CGSize(width: 1150, height: 1250), much: 0.42).offset(x: 1496 - 960, y: 80)
                     BigLamp(width: 420, lit: true).offset(x: 1496 - 960, y: 300 - 540)
                 }
                 .frame(width: Big.size.width, height: Big.size.height)
@@ -70,7 +70,7 @@ struct RaceHome: View {
         return ZStack {
             RaceMount(horse: first, riders: up.map(\.nounDay), lights: evening.lights(Array(up)), square: q, still: evening.still, hops: true).position(x: nose - 21 * q, y: floor - 21 * q)
             ForEach(Array(friends.enumerated()), id: \.element.id) { i, one in
-                BigGuest(player: one, evening: evening, square: person, hops: 1, room: nil).position(x: beside(i), y: floor - 16 * person)
+                BigGuest(player: one, evening: evening, square: person, hops: 1).position(x: beside(i), y: floor - 16 * person)
             }
             ForEach(Array(rest.enumerated()), id: \.element.id) { i, place in
                 RaceMount(horse: place.id, riders: place.people.prefix(4).map(\.nounDay), lights: evening.lights(place.people), square: small, still: evening.still, dark: dark).position(x: x(i), y: floor - 21 * small)
@@ -99,7 +99,7 @@ struct RaceMount: View {
         let q = Double(square), wide = 42 * q, tall = 48 * q, room = 20 * q
         Canvas { c, size in
             let pen = Pen(left: 0, right: size.width)
-            pen.stamp(c, RaceLight.falls, .black.opacity(0.6), room, room + 43 * q, 40 * q, 5 * q, smooth: true)
+            pen.stamp(c, BigSoft.fall, .black.opacity(0.6), room, room + 43 * q, 40 * q, 5 * q, smooth: true)
             let seat = RaceSeat(square: q, nose: room + wide, ground: room + (45 - Double(up)) * q, rise: Double(up), beat: up > 0 ? 1 : 0)
             if dark { pen.shine(c, lights, seat, 0.55) }
             pen.mount(c, horse, nil, riders, lights, seat, air: dark ? Color(rgb: 0x0b0912).opacity(0.5) : nil, halo: dark ? 0.3 : 0, shut: blink)
@@ -114,14 +114,7 @@ struct RaceMount: View {
                 try? await Task.sleep(for: .milliseconds(160))
             }
         }
-        .task {
-            while !still, !Task.isCancelled {
-                try? await Task.sleep(for: .seconds(.random(in: 2...5.5)))
-                blink = true
-                try? await Task.sleep(for: .milliseconds(130))
-                blink = false
-            }
-        }
+        .blinks($blink, still: still)
         .accessibilityHidden(true)
     }
 }

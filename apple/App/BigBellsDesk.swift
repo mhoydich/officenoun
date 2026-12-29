@@ -9,8 +9,6 @@ struct BigBellsDesk: @unchecked Sendable {
     let under: CGImage?
     /// Only the bit of it round one bell, so that can be lit by itself.
     let patch: CGImage?
-    /// Light on the wall, from the lamp down, and light off a bell, which can be any colour.
-    let wall: CGImage?, halo: CGImage?
 
     /// Where it starts and stops, down the sheet.
     static let back: CGFloat = 640, edge: CGFloat = 842, lip: CGFloat = 16, foot: CGFloat = 1080
@@ -21,8 +19,6 @@ struct BigBellsDesk: @unchecked Sendable {
         desk = shop.desk()
         under = desk.flatMap { $0.cropping(to: CGRect(x: 0, y: $0.height - 1, width: $0.width, height: 1)) }
         patch = shop.patch()
-        wall = BigBellsSoft.lamp()
-        halo = BigBellsSoft.halo()
     }
 
     private struct Shop {
@@ -107,45 +103,7 @@ struct BigBellsDesk: @unchecked Sendable {
                     bytes[i + 3] = UInt8(alpha * 255)
                 }
             }
-            return CGDataProvider(data: Data(bytes) as CFData).flatMap {
-                CGImage(width: wide, height: tall, bitsPerComponent: 8, bitsPerPixel: 32, bytesPerRow: wide * 4, space: CGColorSpace(name: CGColorSpace.sRGB)!,
-                        bitmapInfo: CGBitmapInfo(rawValue: CGImageAlphaInfo.premultipliedLast.rawValue), provider: $0, decode: nil, shouldInterpolate: true, intent: .defaultIntent)
-            }
-        }
-    }
-}
-
-/// Light with no edge to it anywhere, and no colour of its own yet. The questions have it on their wall as well.
-enum BigBellsSoft {
-    /// Down off a long lamp. It spreads out as it goes, and it's all gone before the edge of the picture.
-    static func lamp() -> CGImage? {
-        paint(480, 300) { x, y in
-            let across = (x - 0.5) * 2, spread = 0.4 + 0.42 * y, fall = exp(-pow(abs(across) / spread, 2.4) * 1.1) * (1 - pow(abs(across), 6)), top = min(1, y / 0.13), foot = 1 - y
-            let down = exp(-pow(max(0, y - 0.13) / 0.6, 1.6)) * top * top * (3 - 2 * top) * min(1, foot * foot * 6)
-            return fall * down
-        }
-    }
-
-    /// Off something small, every way at once.
-    static func halo() -> CGImage? {
-        paint(256, 256) { x, y in
-            let far = hypot(x - 0.5, y - 0.5) * 2
-            return far >= 1 ? 0 : exp(-3.1 * far * far) * (1 - far * far)
-        }
-    }
-
-    private static func paint(_ wide: Int, _ tall: Int, _ much: (Double, Double) -> Double) -> CGImage? {
-        var bytes = [UInt8](repeating: 0, count: wide * tall * 4), seed: UInt32 = 11
-        for row in 0..<tall {
-            for column in 0..<wide {
-                seed = seed &* 1_664_525 &+ 1_013_904_223
-                let shake = Double(seed >> 24) / 255, value = UInt8(min(255, max(0, much((Double(column) + 0.5) / Double(wide), (Double(row) + 0.5) / Double(tall)) * 254 + shake)))
-                for part in 0..<4 { bytes[(row * wide + column) * 4 + part] = value }
-            }
-        }
-        return CGDataProvider(data: Data(bytes) as CFData).flatMap {
-            CGImage(width: wide, height: tall, bitsPerComponent: 8, bitsPerPixel: 32, bytesPerRow: wide * 4, space: CGColorSpace(name: CGColorSpace.sRGB)!,
-                    bitmapInfo: CGBitmapInfo(rawValue: CGImageAlphaInfo.premultipliedLast.rawValue), provider: $0, decode: nil, shouldInterpolate: true, intent: .defaultIntent)
+            return BigDots.image(bytes, wide, tall)
         }
     }
 }

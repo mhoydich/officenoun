@@ -1,8 +1,6 @@
 import CoreImage.CIFilterBuiltins
 import SwiftUI
 
-private typealias Dots = BigRoomDots
-
 /// The end of the near wall, and the way in: a square for a phone to look at, and a number for anybody whose phone would rather be told.
 /// It's nearer than the wall with the pictures on, so people come in from behind it.
 struct BigRoomNear: View {
@@ -102,7 +100,7 @@ struct BigRoomNear: View {
             // It isn't white. In a dark room a white square's all anybody would see, and that goes for a camera too.
             Color(rgb: 0xbfb08f).frame(width: paper.width, height: paper.height)
             LinearGradient(colors: [Color(rgb: 0xfff0d6).opacity(0.62), .clear], startPoint: .top, endPoint: UnitPoint(x: 0.5, y: 0.7)).frame(width: paper.width, height: paper.height)
-            if let code = evening.door.flatMap({ Self.code($0.link) }) { BigRoomHung(image: code) }
+            if let code = evening.door.flatMap({ Self.code($0.link) }) { BigHung(image: code) }
         }
         .overlay { Color(rgb: 0x0c090d).opacity(lit ? 0 : 0.8).animation(.lamp(lit), value: lit) }
         .position(x: paper.midX, y: paper.midY)
@@ -139,7 +137,7 @@ struct BigRoomNear: View {
         // It comes with a little quiet of its own round it. The paper has plenty.
         guard let first = bytes.firstIndex(where: { $0 < 128 }) else { return nil }
         let quiet = first / wide, side = wide - quiet * 2
-        var page = Dots(side, side)
+        var page = BigDots(side, side)
         for y in 0..<side { for x in 0..<side where bytes[(y + quiet) * wide + x + quiet] < 128 { page[x, y] = 0x1b1e2e } }
         // As big as they'll go with four of them left clear all the way round.
         guard let code = page.image(Int(paper.width) / (side + 8)) else { return nil }
@@ -169,17 +167,17 @@ private struct BigRoomCloth: View {
     let lit: Bool
     let since: Date?
     static let takes = 0.7
-    private static let wide = 104, tall = 160, frames = 16
+    private static let wide = 104, tall = 160, frames = 16, size = CGSize(width: 104 * 6, height: 160 * 6)
 
     var body: some View {
         TimelineView(.animation(minimumInterval: 1 / 24, paused: since == nil)) { time in
             let frame = since.map { Int(min(1, max(0, time.date.timeIntervalSince($0) / Self.takes)) * Double(Self.frames)) } ?? 0
-            ZStack(alignment: .top) {
-                if frame == 0 { BigRoomHung(image: Self.image(-1)) }
-                BigRoomHung(image: Self.image(frame), dot: frame > 0 ? 6 : 1).opacity(lit ? 1 : 0).animation(.lamp(lit), value: lit)
+            ZStack {
+                if frame == 0 { BigHung(image: Self.image(-1), size: Self.size) }
+                BigHung(image: Self.image(frame), size: Self.size).opacity(lit ? 1 : 0).animation(.lamp(lit), value: lit)
             }
         }
-        .frame(width: CGFloat(Self.wide) * 6, height: CGFloat(Self.tall) * 6, alignment: .top)
+        .frame(width: Self.size.width, height: Self.size.height)
         .offset(y: CGFloat(Self.tall - Self.wide) * 3)
         .allowsHitTesting(false)
         .accessibilityHidden(true)
@@ -195,8 +193,8 @@ private struct BigRoomCloth: View {
         return kept[frame]
     }
 
-    private static func paint(_ t: Double) -> Dots {
-        var page = Dots(wide, tall)
+    private static func paint(_ t: Double) -> BigDots {
+        var page = BigDots(wide, tall)
         // How far down each top corner's got.
         let left = 260 * pow(max(0, t - 0.02), 1.9), right = 420 * pow(max(0, t - 0.3), 1.9)
         for x in 0..<wide {

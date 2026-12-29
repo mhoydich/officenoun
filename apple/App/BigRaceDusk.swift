@@ -24,7 +24,6 @@ struct RaceDusk {
     func value(_ paint: Paint) -> SIMD3<Double> { colors[paint.rawValue] }
     subscript(_ paint: Paint) -> Color { Self.color(colors[paint.rawValue]) }
     static func color(_ value: SIMD3<Double>) -> Color { Color(.sRGB, red: value.x, green: value.y, blue: value.z) }
-    static func parts(_ rgb: UInt32) -> SIMD3<Double> { SIMD3(Double((rgb >> 16) & 255), Double((rgb >> 8) & 255), Double(rgb & 255)) / 255 }
 
     /// Gold, copper, rose, violet, blue. In the order they're listed up there.
     private static let hours: [(at: Double, much: Double, crowd: Double, paints: [UInt32])] = [
@@ -50,7 +49,7 @@ struct RaceDusk {
         let next = max(1, Self.hours.firstIndex { $0.at >= time } ?? Self.hours.count - 1), a = Self.hours[next - 1], b = Self.hours[next]
         let far = (time - a.at) / (b.at - a.at)
         func between(_ a: Double, _ b: Double) -> Double { a + (b - a) * far }
-        colors = zip(a.paints, b.paints).map { Self.parts($0) + (Self.parts($1) - Self.parts($0)) * far }
+        colors = zip(a.paints, b.paints).map { BigSoft.parts($0) + (BigSoft.parts($1) - BigSoft.parts($0)) * far }
         (much, crowd) = (between(a.much, b.much), between(a.crowd, b.crowd))
         lamps = min(1, max(0, (time - 0.5) / 0.4))
         stars = min(1, max(0, (time - 0.74) / 0.26))
@@ -67,10 +66,10 @@ struct RaceDusk {
 
     /// One square wide, and as many rows as that. It's stretched the whole way across.
     private static func rows(_ count: Int, _ color: (Double) -> SIMD3<Double>) -> CGImage? {
-        var grid = RaceGrid(1, count)
+        var grid = BigDots(1, count)
         for row in 0..<count {
             let value = color(Double(row) / Double(count - 1)) * 255
-            grid.put(UInt32(value.x.rounded()) << 16 | UInt32(value.y.rounded()) << 8 | UInt32(value.z.rounded()), 0, row)
+            grid[0, row] = UInt32(value.x.rounded()) << 16 | UInt32(value.y.rounded()) << 8 | UInt32(value.z.rounded())
         }
         return grid.image(1)
     }

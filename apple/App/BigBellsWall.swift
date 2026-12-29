@@ -70,7 +70,7 @@ struct BigBellsKeys: View, Equatable {
             // More than a rowful, and they go two to a hook.
             ForEach(Array(0..<min(keys, Self.hooks * 3)), id: \.self) { i in
                 let newest = i == keys - 1
-                BigBellsMoving(since: newest && !still ? hung : nil, lasts: 2.4) { age in
+                BigMoving(since: newest && !still ? hung : nil, lasts: 2.4) { age in
                     let (x, y, turn) = way(i, age)
                     drawn(Self.key, 8, 17).rotationEffect(.degrees(turn), anchor: UnitPoint(x: 0.5, y: 0.2)).offset(x: x, y: y + 42)
                 }
@@ -93,11 +93,11 @@ struct BigBellsKeys: View, Equatable {
     }
 
     @ViewBuilder private func drawn(_ image: CGImage?, _ wide: CGFloat, _ tall: CGFloat) -> some View {
-        if let image { Image(decorative: image, scale: 1).resizable().interpolation(.none).frame(width: wide * Self.square, height: tall * Self.square) }
+        BigHung(image: image, size: CGSize(width: wide * Self.square, height: tall * Self.square))
     }
 
     private static let metal: [Character: UInt32] = ["l": 0xffe9b0, "b": 0xd9ac4e, "d": 0x94682a]
-    private static let key = Sheet(["..lbbb..", ".lbbbbd.", "lbb..bbd", "lb....bd", "lb....bd", "lbb..bbd", ".lbbbbd.", "..bbdd..", "...lb...", "...lb...", "...lb...", "...lbbd.", "...lbbd.", "...lb...", "...lbbd.", "...lbbd.", "...bd..."], metal).image(scale: 10)
+    private static let key = BigDots(["..lbbb..", ".lbbbbd.", "lbb..bbd", "lb....bd", "lb....bd", "lbb..bbd", ".lbbbbd.", "..bbdd..", "...lb...", "...lb...", "...lb...", "...lbbd.", "...lbbd.", "...lb...", "...lbbd.", "...lbbd.", "...bd..."], metal).image(10)
 
     /// A plate with two screws in it, and a hook that comes out at you.
     private struct Hook: View {

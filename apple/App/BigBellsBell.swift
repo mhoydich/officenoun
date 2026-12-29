@@ -26,7 +26,7 @@ struct BigBellsBell: View, Equatable {
         ZStack {
             drawn(brass.below, w, h).offset(y: h * BigBellsBrass.starts).opacity(0.1 + 0.9 * lit).animation(light, value: lit)
             Ellipse().fill(RadialGradient(colors: [.black.opacity(0.75), .clear], center: .center, startRadius: w * 0.3, endRadius: w * 0.47)).frame(width: w * 0.94, height: w * 0.94).scaleEffect(x: 1, y: 0.16).offset(y: h * 0.4)
-            BigBellsMoving(since: rung, lasts: 2) { age in
+            BigMoving(since: rung, lasts: 2) { age in
                 let rings = age.isFinite ? exp(-age / 0.45) : 0, swings = still || !age.isFinite || age > 1.4 ? 0 : sin(age * 34) * exp(-age * 3.4) * 2.4
                 ZStack {
                     drawn(brass.dark, w, h)
@@ -88,7 +88,7 @@ struct BigBellsHalo: View, Equatable {
     nonisolated static func == (a: Self, b: Self) -> Bool { a.tint == b.tint && a.lit == b.lit && a.rung == b.rung && a.still == b.still }
 
     var body: some View {
-        BigBellsMoving(since: rung, lasts: 2) { age in
+        BigMoving(since: rung, lasts: 2) { age in
             let rings = age.isFinite ? exp(-age / 0.45) : 0, out = age.isFinite && !still ? 1 - exp(-age / 0.3) : 1
             if let light {
                 ZStack {
@@ -105,6 +105,7 @@ struct BigBellsHalo: View, Equatable {
 /// The desk, and all the light that falls on it.
 struct BigBellsTop: View {
     let things: BigBellsThings
+    let soft: CGImage?
     let plan: BigBellsPlan
     let lit: Double
     /// How much of its own light each bell's got, over what the room has.
@@ -121,7 +122,7 @@ struct BigBellsTop: View {
             ForEach(own.indices, id: \.self) { i in
                 piece(desk.patch, 760, 218).offset(x: plan.bells[i], y: BigBellsDesk.back + 109 - 540).opacity(own[i]).animation(own[i] > 0 ? nil : .easeOut(duration: 0.55), value: own[i])
             }
-            ForEach(phones) { pool in Lying(pool: pool, soft: desk.halo) }
+            ForEach(phones) { pool in Lying(pool: pool, soft: soft) }
         }
         .allowsHitTesting(false)
         .accessibilityHidden(true)

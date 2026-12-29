@@ -163,8 +163,8 @@ extension BigLights {
             if let light { (bulb, wall, corner) = (hot ? Horse.mix(light, 0xfffaf0, 0.9) : Horse.mix(light, 0xfffaf0, 0.3), hot ? Horse.mix(light, 0xfffaf0, 0.5) : Horse.mix(light, 0, 0.12), Horse.mix(light, 0, hot ? 0.05 : 0.52)) } else {
                 (bulb, wall, corner) = hot ? (0xfffbee, 0xffe9ae, 0xffc768) : (0xf6c677, 0xd98d3e, 0x8a4322)
             }
-            let (a, b, c) = (Dots.parts(bulb), Dots.parts(wall), Dots.parts(corner))
-            rooms[key] = Dots.soft(Int(Plan.pane.width), Int(Plan.pane.height)) { x, y in
+            let (a, b, c) = (BigSoft.parts(bulb), BigSoft.parts(wall), BigSoft.parts(corner))
+            rooms[key] = BigSoft.paint(Int(Plan.pane.width), Int(Plan.pane.height)) { x, y in
                 let dx = (x - 0.5) * 1.25, dy = y * 1.02 + 0.03, far = (dx * dx + dy * dy).squareRoot()
                 let first = min(1, max(0, far / 0.5)), second = min(1, max(0, (far - 0.42) / 0.72))
                 return ((a * (1 - first) + b * first) * (1 - second) + c * second, 1)
@@ -189,19 +189,19 @@ extension BigLights {
             if halos.count > 160 { halos = [:] }
             let glass = Plan.glass, side = Int(Plan.square), wide = glass.wide + reach.x * 2, tall = glass.tall + reach.y * 2, line = wide * side
             let x0 = Plan.end + step * Plan.bay + glass.x - reach.x, y0 = Plan.coping + (Plan.floors - 1 - floor) * Plan.storey + glass.y - reach.y
-            let lamp = light.map { Dots.parts(Horse.mix($0, 0xffffff, 0.2)) * 1.15 } ?? SIMD3(1.2, 0.86, 0.52)
+            let lamp = light.map { BigSoft.parts(Horse.mix($0, 0xffffff, 0.2)) * 1.15 } ?? SIMD3(1.2, 0.86, 0.52)
             var page = [UInt32](repeating: 0, count: line * tall * side), dice = ArcadeRandom(seed: 9)
             for y in 0..<tall {
                 for x in 0..<wide where !Front.isGlass(x0 + x, y0 + y) {
                     guard let wall = y0 + y < Plan.tall ? Front.bright[x0 + x, y0 + y] : Road.bright[x0 + x + Road.out, y0 + y - Plan.tall] else { continue }
-                    let color = (Dots.parts(wall) * lamp).clamped(lowerBound: .zero, upperBound: .one)
+                    let color = (BigSoft.parts(wall) * lamp).clamped(lowerBound: .zero, upperBound: .one)
                     for dot in 0..<side * side {
                         let i = (y * side + dot / side) * line + x * side + dot % side
-                        if falls[i] > 0 { page[i] = Dots.dot(color, falls[i], dice.unit()) }
+                        if falls[i] > 0 { page[i] = BigSoft.dot(color, falls[i], dice.unit()) }
                     }
                 }
             }
-            halos[spot] = Dots.image(page, line, tall * side)
+            halos[spot] = BigDots.image(page, line, tall * side)
             return halos[spot]
         }
     }

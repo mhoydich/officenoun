@@ -52,15 +52,15 @@ extension BigLights {
             if let known = drawn[key] { return known }
             // Nobody'll ever have this many of them in the air at once.
             if drawn.count > 400 { drawn = [:] }
-            var page = Tiles(Plan.glass.wide, Plan.glass.tall)
+            var page = BigDots(Plan.glass.wide, Plan.glass.tall)
             // The lamp's over their heads, so there's less of it the lower down you look.
             draw(person(floor, step), up: up, shut: shut, on: &page, 0, 0) { color, _, row in Horse.mix(Horse.mix(color, light ?? 0xffd9a0, 0.1), light.map { Horse.mix($0, 0, 0.75) } ?? 0x3a1608, (hot ? 0 : 0.12) + (hot ? 0.2 : 0.32) * Double(row * row) / 289) }
-            drawn[key] = page.image()
+            drawn[key] = page.image(4)
             return drawn[key]
         }
 
         /// From the tops of their heads to their collars, with the glasses in the middle of the glass.
-        static func draw(_ cells: [UInt32?], up: Int = 0, shut: Bool = false, on page: inout Tiles, _ x: Int, _ y: Int, _ color: (UInt32, Int, Int) -> UInt32) {
+        static func draw(_ cells: [UInt32?], up: Int = 0, shut: Bool = false, on page: inout BigDots, _ x: Int, _ y: Int, _ color: (UInt32, Int, Int) -> UInt32) {
             guard cells.count == 1024 else { return }
             let rim = cells[11 * 32 + 12] ?? 0x888888
             for row in 0..<Plan.glass.tall {

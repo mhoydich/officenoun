@@ -1,6 +1,5 @@
 import SwiftUI
 
-private typealias Dots = BigRoomDots
 private typealias P = SIMD2<Double>
 
 /// What's in the four frames. Each is a little scene, painted a frame at a time as it's wanted, and then kept.
@@ -30,7 +29,7 @@ enum BigRoomScene: Int, CaseIterable {
     /// The owl spends most of his time holding still, so most of his frames are one he's done already.
     private func held(_ frame: Int) -> Int { frame > 0 && pose(frame) == pose(frame - 1) ? held(frame - 1) : frame }
 
-    private func paint(_ frame: Int?) -> Dots {
+    private func paint(_ frame: Int?) -> BigDots {
         let on = (frame ?? 0) - wakes
         switch self {
         case .race: return race(frame, on)
@@ -53,9 +52,9 @@ enum BigRoomScene: Int, CaseIterable {
 
     private struct Coat { let near: UInt32, far: UInt32, mane: UInt32, glasses: UInt32, rim: UInt32 }
 
-    private func race(_ frame: Int?, _ on: Int) -> Dots {
+    private func race(_ frame: Int?, _ on: Int) -> BigDots {
         let run = max(0, on), asleep = (frame ?? 0) < 4
-        var page = Dots(wide, Self.tall)
+        var page = BigDots(wide, Self.tall)
         let level = 45, sky: [UInt32] = [0x33184f, 0x4c1d5b, 0x6e2560, 0x943060, 0xbd4258, 0xde5b48, 0xf47a3c, 0xfd9a42]
         for y in 0..<level { page.fill(0, y, wide, 1, sky[y * sky.count / level]) }
         page.limb(P(24, 31), P(24, 31), 21.5, 21.5, 0xffe7a3)
@@ -89,7 +88,7 @@ enum BigRoomScene: Int, CaseIterable {
         return at + P(17.0 * k, bob - 8.0 * k - pitch * 0.5 + nod)
     }
 
-    private func gallop(_ page: inout Dots, _ at: P, _ k: Double, _ stride: Double, _ coat: Coat, asleep: Bool) {
+    private func gallop(_ page: inout BigDots, _ at: P, _ k: Double, _ stride: Double, _ coat: Coat, asleep: Bool) {
         let bob = (sin(2 * .pi * (stride + 0.05)) * 1.1 * k).rounded(), pitch = sin(2 * .pi * (stride + 0.3)) * 0.9 * k
         let here = at + P(0, bob), hip = here + P(-8.6 * k, 0.4 * k + pitch * 0.5), chest = here + P(7.4 * k, 0.2 * k - pitch * 0.5), ground = at.y + 14 * k
         func leg(_ joint: P, _ turn: Double, _ ahead: Double, _ behind: Double, _ upper: Double, _ lower: Double, _ bend: Double, _ thick: Double, _ color: UInt32) {
@@ -123,7 +122,7 @@ enum BigRoomScene: Int, CaseIterable {
     }
 
     /// His ears, and the square glasses everybody in this building's got.
-    private func wear(_ page: inout Dots, _ at: P, _ k: Double, _ stride: Double, _ coat: Coat, asleep: Bool) {
+    private func wear(_ page: inout BigDots, _ at: P, _ k: Double, _ stride: Double, _ coat: Coat, asleep: Bool) {
         let head = poll(at, k, stride), x = Int((head.x - 1.4 * k).rounded()), y = Int((head.y - 1.8 * k).rounded())
         page.lay(["..r.", ".rn.", "ffnn", "ffnn", ".fnn"], ["f": coat.far, "n": coat.near, "r": coat.rim], Int((head.x - 4.4 * k).rounded()), Int((head.y - 2.6 * k).rounded()) - 4)
         page.fill(x - 5, y + 1, 5, 1, coat.glasses)
@@ -152,8 +151,8 @@ enum BigRoomScene: Int, CaseIterable {
 
     // MARK: Everybody working late
 
-    private func lights(_ frame: Int?, _ on: Int) -> Dots {
-        var page = Dots(wide, Self.tall)
+    private func lights(_ frame: Int?, _ on: Int) -> BigDots {
+        var page = BigDots(wide, Self.tall)
         let sky: [UInt32] = [0x14205a, 0x1b2b6e, 0x243a86, 0x314b9c, 0x4460b0, 0x5f76bd]
         for y in 0..<Self.tall { page.fill(0, y, wide, 1, sky[min(5, y * 7 / Self.tall)]) }
         for (x, y) in [(3, 5), (8, 11), (14, 3), (20, 8), (1, 16), (33, 17)] { page.fill(x, y, 1, 1, 0xc8d2ff) }
@@ -191,7 +190,7 @@ enum BigRoomScene: Int, CaseIterable {
     }
 
     /// One of us, as small as we go: a head, square glasses and a shirt.
-    private func somebody(_ page: inout Dots, _ x: Int, _ y: Int, _ who: Int) {
+    private func somebody(_ page: inout BigDots, _ x: Int, _ y: Int, _ who: Int) {
         let head = [0x8a4a2a, 0x3a4fa8, 0x8b3f6b, 0xc8503a, 0x2f7a68, 0x5a4a8a][who] as UInt32, glasses = [0xff4438, 0x2b83f6, 0xffffff, 0x1c1c28, 0xff638d, 0x1c1c28][who] as UInt32
         page.fill(x + 1, y, 5, 6, head)
         page.fill(x, y + 2, 7, 2, glasses)
@@ -202,8 +201,8 @@ enum BigRoomScene: Int, CaseIterable {
 
     private static let tune = [0, 2, 4, 5, 4, 2, 1, 3, 5, 3, 0, nil]
 
-    private func bells(_ frame: Int?, _ on: Int) -> Dots {
-        var page = Dots(wide, Self.tall)
+    private func bells(_ frame: Int?, _ on: Int) -> BigDots {
+        var page = BigDots(wide, Self.tall)
         func wall(_ y: Int) -> UInt32 { Horse.mix(0x8d2b43, 0x4a1428, Double(y) / 62) }
         for y in 0..<Self.tall { page.fill(0, y, wide, 1, wall(y)) }
         // How long ago each of them was rung.
@@ -228,7 +227,7 @@ enum BigRoomScene: Int, CaseIterable {
         return page
     }
 
-    private func bell(_ page: inout Dots, _ x: Int, _ y: Int, _ tint: UInt32, _ hot: Double) {
+    private func bell(_ page: inout BigDots, _ x: Int, _ y: Int, _ tint: UInt32, _ hot: Double) {
         func warm(_ color: UInt32) -> UInt32 { Horse.mix(color, 0xfff3c4, hot * 0.4) }
         for row in 0..<10 {
             let half = 7.6 * (1 - pow(1 - Double(row + 1) / 10.5, 2.3)).squareRoot(), from = Int((8 - half).rounded()), to = Int((8 + half).rounded())
@@ -271,8 +270,8 @@ enum BigRoomScene: Int, CaseIterable {
     }
 
     /// He holds up the question, and then all four answers, and he isn't going to tell you.
-    private func owl(_ frame: Int?) -> Dots {
-        var page = Dots(wide, Self.tall)
+    private func owl(_ frame: Int?) -> BigDots {
+        var page = BigDots(wide, Self.tall)
         let pose = pose(frame)
         // The wall behind him goes round when the card does.
         for y in 0..<Self.tall { for x in 0..<wide {

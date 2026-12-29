@@ -71,7 +71,7 @@ struct RaceStable: View {
         @State private var here = false
 
         var body: some View {
-            BigGuest(player: player, evening: evening, lit: here, hops: here ? 1 : 0, room: nil)
+            BigGuest(player: player, evening: evening, lit: here, hops: here ? 1 : 0)
                 .transition(.opacity)
                 .task { here = true }
         }
@@ -113,27 +113,15 @@ private struct RaceStall: View {
         }
         .frame(width: wide, height: tall)
         .background {
-            fallen(560, 640, 0.32 * much).offset(y: -170)
+            BigGlow(size: CGSize(width: 560, height: 640), much: 0.32 * much).offset(y: -170)
             // And what gets out over the door.
-            fallen(620, 210, 0.28 * much).offset(y: tall / 2 + 34)
+            BigGlow(size: CGSize(width: 620, height: 210), much: 0.28 * much).offset(y: tall / 2 + 34)
         }
         .overlay(alignment: .top) { BigLamp(width: 170, lit: lit).overlay { RaceBarn.paint.opacity(lit ? 0 : 0.4) }.offset(y: -46) }
         .overlay(alignment: place < 3 ? .topLeading : .topTrailing) { card.offset(y: -RaceStable.top + Big.edge - 14) }
         .animation(.lamp(lit), value: lit)
         .animation(.easeOut(duration: 0.12), value: aimed)
-        .task(id: still) {
-            while !still, !Task.isCancelled {
-                try? await Task.sleep(for: .seconds(.random(in: 1.8...6)))
-                blink = true
-                try? await Task.sleep(for: .milliseconds(130))
-                blink = false
-            }
-        }
-    }
-
-    /// It's on top of something dark, so it only has to be laid over it. There are twelve of them.
-    private func fallen(_ wide: CGFloat, _ high: CGFloat, _ much: Double) -> some View {
-        ZStack { if let falls = RaceLight.falls { Image(decorative: falls, scale: 1).renderingMode(.template).resizable().interpolation(.medium).foregroundStyle(Color(rgb: 0xffc98a).opacity(much)) } }.frame(width: wide, height: high)
+        .blinks($blink, still: still)
     }
 
     /// White where the bulb is, then brass, then nothing, and no edge to it anywhere.
@@ -143,7 +131,7 @@ private struct RaceStall: View {
     }
 
     private func drawn(_ image: CGImage?) -> some View {
-        ZStack { if let image { Image(decorative: image, scale: 1).resizable().interpolation(.none).contentTransition(.identity) } }.frame(width: square * 32, height: square * 32)
+        BigHung(image: image, size: CGSize(width: square * 32, height: square * 32)).frame(width: square * 32, height: square * 32)
     }
 
     /// What he's called, and what it says on his card. It's right over his lamp, and it goes whichever way there's room.
@@ -187,10 +175,10 @@ private struct RaceBarn: View {
     static let paint = Color(rgb: 0x14100f)
     /// There's some straw about, mostly by the doors.
     private static let straw: CGImage? = {
-        var some = RaceGrid(320, 42), dice = ArcadeRandom(seed: 23)
+        var some = BigDots(320, 42), dice = ArcadeRandom(seed: 23)
         for _ in 0..<170 {
             let x = Int(dice.range(0, 316)), y = Int(pow(dice.unit(), 3) * 41), long = 2 + Int(dice.next() % 4), color: UInt32 = [0x42311d, 0x4e3b22, 0x37291b][Int(dice.next() % 3)]
-            for i in 0..<long { some.put(color, x + i, y + (dice.unit() < 0.18 ? 1 : 0)) }
+            for i in 0..<long { some[x + i, y + (dice.unit() < 0.18 ? 1 : 0)] = color }
         }
         return some.image(3)
     }()
@@ -199,7 +187,7 @@ private struct RaceBarn: View {
         let floor = RaceStable.top + RaceStable.tall
         ZStack {
             BigWall(paint: 0x14100f, floor: floor)
-            if let straw = Self.straw { Image(decorative: straw, scale: 1).resizable().interpolation(.none).frame(width: 1920, height: 252).position(x: 960, y: floor + 131) }
+            BigHung(image: Self.straw, size: CGSize(width: 1920, height: 252)).position(x: 960, y: floor + 131)
             // Posts between the stalls.
             ForEach(0..<7, id: \.self) { i in Color(rgb: 0x241911).frame(width: 28, height: RaceStable.tall).position(x: Big.side + RaceStable.wide * CGFloat(i), y: RaceStable.top + RaceStable.tall / 2) }
             Color(rgb: 0x2b1e14).frame(width: RaceStable.wide * 6 + 28, height: 14).position(x: Big.size.width / 2, y: RaceStable.top - 7)

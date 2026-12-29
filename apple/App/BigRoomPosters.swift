@@ -48,7 +48,7 @@ struct BigRoomPicture: View {
         ZStack {
             Look.wood
             Rectangle().strokeBorder(Look.gilt, lineWidth: 2).padding(5).opacity(lit ? 1 : 0.28).animation(.lamp(lit), value: lit)
-            BigRoomHung(image: scene.image(nil))
+            BigHung(image: scene.image(nil))
             BigRoomAwake(scene: scene, lit: lit, still: still).equatable()
         }
         .frame(width: place.width, height: place.height)
@@ -71,7 +71,7 @@ private struct BigRoomAwake: View, Equatable {
     var body: some View {
         TimelineView(.animation(minimumInterval: 1 / BigRoomScene.pace, paused: !lit || still || since == nil)) { time in
             // If nobody's to move about, it's a good moment out of the middle of it.
-            BigRoomHung(image: scene.image(still ? 38 : since.map { Int(max(0, time.date.timeIntervalSince($0)) * BigRoomScene.pace) } ?? 0))
+            BigHung(image: scene.image(still ? 38 : since.map { Int(max(0, time.date.timeIntervalSince($0)) * BigRoomScene.pace) } ?? 0))
         }
         .opacity(lit ? 1 : 0)
         .animation(.lamp(lit), value: lit)

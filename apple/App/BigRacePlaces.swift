@@ -133,7 +133,7 @@ extension RacePainter {
     func post(_ c: GraphicsContext, _ dusk: RaceDusk) {
         let q = Double(RaceDowns.square), foot = down(5.6) + q, x = across(RaceCamera.course, 5.6), bright = min(1, max(0, (reel.evening - 0.55) / 0.3))
         guard x < right + 1100 else { return }
-        stamp(c, RaceLight.falls, Self.lawn.opacity(0.95 * bright), across(RaceCamera.course, 2.5) - 1050, down(5.6) - 160, 2100, 900, smooth: true)
+        stamp(c, BigSoft.fall, Self.lawn.opacity(0.95 * bright), across(RaceCamera.course, 2.5) - 1050, down(5.6) - 160, 2100, 900, smooth: true)
         var white = Path(), black = Path(), row = 0
         eachRow { high, low, deep in
             let side = 15 * scale(deep), x = across(RaceCamera.course, deep)
@@ -174,10 +174,10 @@ extension RacePainter {
         let out = out(one), post = 1 - 0.7 * max(0, 1 - abs(one.x - 150 - RaceCamera.course) / 800)
         // Whoever's riding one that nobody chose might look just like you, so they're never as bright.
         var air = dusk.value(.air), much = max(0.4, dusk.much * 1.2) * post, lamp = 0.5
-        if let tint = one.lights.first?.tint { (air, much, lamp) = (air * 0.65 + RaceDusk.parts(RaceLight.deep(tint)) * 0.35, dusk.much * 0.72 * post, 0.84) }
+        if let tint = one.lights.first?.tint { (air, much, lamp) = (air * 0.65 + BigSoft.parts(RaceLight.deep(tint)) * 0.35, dusk.much * 0.72 * post, 0.84) }
         // The dark first, and the evening over the top of it once they're nearly out.
         let dark = (0.9 - lamp * lit(one.lane)) * (1 - out), light = much * out * out * out, both = 1 - (1 - dark) * (1 - light)
-        return RaceDusk.color((RaceDusk.parts(0x0b0912) * dark * (1 - light) + air * light) / max(0.001, both)).opacity(both)
+        return RaceDusk.color((BigSoft.parts(0x0b0912) * dark * (1 - light) + air * light) / max(0.001, both)).opacity(both)
     }
 
     /// There's a bit of the evening coming in under the door.

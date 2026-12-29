@@ -187,7 +187,7 @@ extension BigLights {
                 if reels.count >= 10, let old = reels.min(by: { $0.value.shown < $1.value.shown })?.key { reels[old] = nil }
                 reels[key] = Reel(shown: CACurrentMediaTime())
             }
-            if reels[key]?.pictures[frame] == nil { reels[key]?.pictures[frame] = Dots.image(dots.page, dots.side, dots.side) }
+            if reels[key]?.pictures[frame] == nil { reels[key]?.pictures[frame] = BigDots.image(dots.page, dots.side, dots.side) }
         }
         static func put(_ picture: CGImage, at middle: CGPoint, on page: GraphicsContext) {
             let wide = CGFloat(picture.width) * half
@@ -240,7 +240,7 @@ extension BigLights {
             // It lights up its own smoke.
             let smoke = 0.3 * exp(-when / 0.6) * (1 - exp(-when / 0.05)), wide = size * (0.35 + 0.65 * (1 - exp(-way.drag * when)))
             var page = [UInt32](repeating: 0, count: dots * dots), dice = ArcadeRandom(seed: 3)
-            let tint = Dots.parts(key.color), hot = Dots.parts(Horse.mix(key.color, 0xfffaf0, 0.85)), soft = Dots.parts(Horse.mix(key.color, 0xfff4dc, 0.6))
+            let tint = BigSoft.parts(key.color), hot = BigSoft.parts(Horse.mix(key.color, 0xfffaf0, 0.85)), soft = BigSoft.parts(Horse.mix(key.color, 0xfff4dc, 0.6))
             for y in 0..<dots {
                 for x in 0..<dots {
                     let i = y * dots + x, dx = Double(x) + 0.5 - middle, dy = Double(y) + 0.5 - middle, far = (dx * dx + dy * dy) / (wide * wide)
@@ -277,8 +277,8 @@ extension BigLights {
 
         static func glow(_ color: UInt32) -> CGImage? {
             if let known = glows[color] { return known }
-            let tint = Dots.parts(color), pale = Dots.parts(Horse.mix(color, 0xffffff, 0.85))
-            glows[color] = Dots.soft(128, 128) { x, y in
+            let tint = BigSoft.parts(color), pale = BigSoft.parts(Horse.mix(color, 0xffffff, 0.85))
+            glows[color] = BigSoft.paint(128, 128) { x, y in
                 let far = 2 * ((x - 0.5) * (x - 0.5) + (y - 0.5) * (y - 0.5)).squareRoot(), core = exp(-60 * far * far)
                 return (tint * (1 - core) + pale * core, max(0, exp(-4.4 * far * far) - 0.0123) * 0.7 + 0.3 * core)
             }
@@ -287,8 +287,8 @@ extension BigLights {
         /// The same light, a long way up, on whatever there is up there for it to be on. There's nothing sharp in it, so it's drawn small.
         static func haze(_ color: UInt32) -> CGImage? {
             if let known = hazes[color] { return known }
-            let tint = Dots.parts(color)
-            hazes[color] = Dots.soft(180, 125) { x, y in
+            let tint = BigSoft.parts(color)
+            hazes[color] = BigSoft.paint(180, 125) { x, y in
                 let far = 2 * ((x - 0.5) * (x - 0.5) + (y - 0.5) * (y - 0.5)).squareRoot()
                 return (tint, max(0, exp(-3.9 * far * far) - 0.0203) * 0.8)
             }
@@ -297,8 +297,8 @@ extension BigLights {
         /// And the same light again, along the edge of the roof.
         static func edge(_ color: UInt32) -> CGImage? {
             if let known = edges[color] { return known }
-            let tint = Dots.parts(Horse.mix(color, 0xffffff, 0.15))
-            edges[color] = Dots.soft(560, 44) { x, y in
+            let tint = BigSoft.parts(Horse.mix(color, 0xffffff, 0.15))
+            edges[color] = BigSoft.paint(560, 44) { x, y in
                 let off = (x - 0.5) * 2, row = Int(y * 11)
                 // The top of the roof gets most of it, and there's a ledge a bit further down.
                 return (tint, max(0, exp(-4 * off * off) - 0.0183) * (row == 0 ? 0.95 : row < 5 ? 0.34 : row == 8 ? 0.6 : row > 8 ? 0.2 : 0.1))
@@ -307,8 +307,8 @@ extension BigLights {
         }
         static func thread(_ color: UInt32) -> CGImage? {
             if let known = threads[color] { return known }
-            let tint = Dots.parts(Horse.mix(color, 0xffffff, 0.35))
-            threads[color] = Dots.soft(24, 128) { x, y in
+            let tint = BigSoft.parts(Horse.mix(color, 0xffffff, 0.35))
+            threads[color] = BigSoft.paint(24, 128) { x, y in
                 let off = (x - 0.5) * 2
                 return (tint, (0.9 * exp(-off * off / 0.03) + 0.22 * exp(-off * off / 0.2)) * (1 - 0.85 * y))
             }

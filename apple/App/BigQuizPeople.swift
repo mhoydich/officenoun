@@ -59,27 +59,21 @@ struct BigQuizGuest: View, Equatable {
     let square: CGFloat
     let manner: Manner
     var hops = 0
-    let halo: CGImage?
-    /// How white the light in their phone is.
-    var hot = 0.12
+    /// It's them.
+    var won = false
     var still = false
     /// They look at the plates, and at each other, and at nothing.
     @State private var glance: (eyes: Horse.Eyes, turned: Bool)?
 
     nonisolated static func == (a: Self, b: Self) -> Bool {
-        a.day == b.day && a.name == b.name && a.tint == b.tint && a.square == b.square && a.manner == b.manner && a.hops == b.hops && a.hot == b.hot && a.still == b.still
+        a.day == b.day && a.name == b.name && a.tint == b.tint && a.square == b.square && a.manner == b.manner && a.hops == b.hops && a.won == b.won && a.still == b.still
     }
 
     var body: some View {
-        let turned = glance?.turned ?? manner.turned, side = square * 32, color = Color(rgb: tint.map { Horse.mix($0, 0xffffff, max(0, hot - 0.12)) } ?? Big.remote)
+        let turned = glance?.turned ?? manner.turned, side = square * 32
         ZStack {
-            BigBellsPerson(day: day, square: square, eyes: glance?.eyes ?? manner.eyes, turned: turned, light: manner.light, hops: hops, high: manner.high, still: still).equatable()
-            ZStack {
-                if let halo { Image(decorative: halo, scale: 1).resizable().renderingMode(.template).foregroundStyle(color).frame(width: square * 27, height: square * 27).opacity((tint == nil ? 0.25 : 0.62) * manner.phone) }
-                phone
-            }
-            .offset(x: square * (turned ? 10 : -10), y: square * 10)
-            .animation(nil, value: turned)
+            BigPerson(day: day, square: square, eyes: glance?.eyes ?? manner.eyes, turned: turned, light: manner.light, hops: hops, high: manner.high, still: still).equatable()
+            BigPhone(tint: tint, square: square, light: manner.phone, bright: won).offset(BigPhone.hand(square, turned: turned)).animation(nil, value: turned)
             if let said = manner.said {
                 BigQuizSaid(i: said, right: manner.right).offset(x: square * -11.5, y: square * -12).transition(.offset(y: 18).combined(with: .opacity).animation(.easeOut(duration: still ? 0.3 : 0.12)))
             }
@@ -103,21 +97,6 @@ struct BigQuizGuest: View, Equatable {
         .accessibilityElement()
         .accessibilityLabel(name.text)
     }
-
-    @ViewBuilder private var phone: some View {
-        if let tint {
-            ZStack {
-                Color(rgb: 0x0b0b10).frame(width: square * 6, height: square * 10)
-                Color(rgb: Horse.mix(tint, 0xffffff, hot)).frame(width: square * 4, height: square * 8).opacity(0.35 + 0.65 * manner.phone)
-                if hot > 0.4 { Color(rgb: Horse.mix(tint, 0xffffff, 0.94)).frame(width: square * 2, height: square * 6) }
-            }
-        } else {
-            ZStack {
-                Color(rgb: 0x0b0b10).frame(width: square * 4, height: square * 11)
-                Look.cream.frame(width: square * 2, height: square * 2).offset(y: square * -3.5).opacity(0.35 + 0.65 * manner.phone)
-            }
-        }
-    }
 }
 
 /// Everybody along the foot. They walk in, they walk out, and they walk past each other.
@@ -131,9 +110,8 @@ struct BigQuizRow: View {
     let climbing: Set<UUID>
     /// Whoever's on their way out, from wherever they'd got to.
     let leaving: [UUID]
-    let halo: CGImage?
     let manner: (BigQuizPlaces.Place) -> BigQuizGuest.Manner
-    private static let floor: CGFloat = 936 - 540, door: CGFloat = 1160
+    private static let floor = Big.floor - 540, door: CGFloat = 1160
     /// Nobody walks in when the picture first goes up. They were there already.
     @State private var open = false
     @State private var faces: [UUID: PlayerIdentity] = [:]
@@ -144,9 +122,9 @@ struct BigQuizRow: View {
             ForEach(places.people + (evening.still ? [] : leaving.map { BigQuizPlaces.Place(id: $0, x: Self.door) })) { place in
                 let off = leaving.contains(place.id), player = evening.who(place.id) ?? faces[place.id], name = sign(names[place.id], place.x)
                 let how = off ? BigQuizGuest.Manner(eyes: .ahead, light: 0.8, phone: 0) : manner(place)
-                BigBellsWalk(to: place.x, square: places.square, from: open ? Self.door : nil, still: evening.still) { going in
+                BigWalk(to: place.x, square: places.square, from: open ? Self.door : nil, still: evening.still) { going in
                     BigQuizGuest(day: player?.nounDay ?? 0, name: name, tint: place.id == evening.me.id ? nil : player?.colorHex, square: places.square,
-                                 manner: going == 0 ? how : walking(how, going), hops: hops[place.id] ?? 0, halo: halo, still: evening.still).equatable().accessibilityLabel(called(place.id)).geometryGroup()
+                                 manner: going == 0 ? how : walking(how, going), hops: hops[place.id] ?? 0, still: evening.still).equatable().accessibilityLabel(called(place.id)).geometryGroup()
                         .offset(y: climbing.contains(place.id) && going != 0 ? 14 : 0)
                 }
                 .offset(y: Self.floor - places.square * 16)
@@ -174,18 +152,9 @@ struct BigQuizRow: View {
     }
 }
 
-/// He's got the questions on a clipboard, and he isn't going to let you see it.
-struct BigQuizOwl: View, Equatable {
-    let square: CGFloat
-    var light = 1.0
-    var hops = 0
-    var still = false
-    @State private var blinking = false
-    @State private var hopped: Date?
-
-    nonisolated static func == (a: Self, b: Self) -> Bool { a.square == b.square && a.light == b.light && a.hops == b.hops && a.still == b.still }
-
-    @MainActor private static let board = Sheet([
+extension BigOwl.Held {
+    /// He's got the questions on a clipboard, and he isn't going to let you see it.
+    @MainActor static let questions = BigOwl.Held(image: BigDots([
         "...mmm....",
         ".bbmmmbbb.",
         ".bppppppb.",
@@ -197,41 +166,5 @@ struct BigQuizOwl: View, Equatable {
         "aaplllppb.",
         "aaeppppbb.",
         "aabbbbbbb.",
-        ".ii......."], ["m": 0xb9b4a8, "b": 0x8a5a34, "p": 0xfaf1de, "l": 0xb7a891, "a": 0xf39d44, "e": 0xdb8323, "i": 0x4338c4]).image()
-
-    var body: some View {
-        let side = square * 32
-        TimelineView(.animation(minimumInterval: 1 / 60, paused: hopped == nil)) { time in
-            ZStack {
-                BigBellsShaded(image: Cast.owl?.standing, size: CGSize(width: side, height: side), light: light)
-                if blinking, light > 0.3 { BigBellsShaded(image: Cast.owl?.lids, size: CGSize(width: side, height: side), light: light) }
-                BigBellsShaded(image: Self.board, size: CGSize(width: square * 10, height: square * 12), light: light).offset(x: square * 8, y: square * 8)
-            }
-            .offset(y: -up(time.date) * square)
-        }
-        .frame(width: side, height: side)
-        .animation(.lamp(light > 0.5), value: light)
-        .onChange(of: hops) { if !still { hopped = .now } }
-        .task(id: still) {
-            while !still, !Task.isCancelled {
-                try? await Task.sleep(for: .seconds(.random(in: 2.4...5.4)))
-                blinking = true
-                try? await Task.sleep(for: .milliseconds(130))
-                blinking = false
-            }
-        }
-        .task(id: hopped) {
-            guard hopped != nil else { return }
-            try? await Task.sleep(for: .seconds(0.45))
-            if !Task.isCancelled { hopped = nil }
-        }
-        .accessibilityElement()
-        .accessibilityLabel("The owl")
-    }
-
-    private func up(_ time: Date) -> Double {
-        guard let hopped else { return 0 }
-        let age = time.timeIntervalSince(hopped) / 0.3
-        return age > 0 && age < 1 ? (2 * sin(age * .pi)).rounded() : 0
-    }
+        ".ii......."], ["m": 0xb9b4a8, "b": 0x8a5a34, "p": 0xfaf1de, "l": 0xb7a891, "a": 0xf39d44, "e": 0xdb8323, "i": 0x4338c4]).image(8), place: CGRect(x: 19, y: 18, width: 10, height: 12))
 }

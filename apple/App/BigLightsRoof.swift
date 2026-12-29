@@ -29,7 +29,7 @@ extension BigLights {
             if let known = drawn[key] { return known }
             if drawn.count > 90 { drawn = [:] }
             guard let noun = Horse.noun(day, eyes: eyes), let cells = Squares(noun) else { return nil }
-            var page = Tiles(32, 32)
+            var page = BigDots(32, 32)
             for row in 0..<32 {
                 for column in 0..<32 {
                     guard let color = cells[row, column] else { continue }
@@ -37,12 +37,12 @@ extension BigLights {
                     page[column, row] = light.map { Horse.mix(color, $0, 0.1 + 0.1 * Double(row) / 31) } ?? Horse.mix(color, 0x0e0d1c, worn ? 0.34 : 0.58)
                 }
             }
-            drawn[key] = page.image()
+            drawn[key] = page.image(4)
             return drawn[key]
         }
 
         static let tank: CGImage? = {
-            var page = Tiles(46, 50)
+            var page = BigDots(46, 50)
             let wood: UInt32 = 0x100d16, plank: UInt32 = 0x1a1520, hoop: UInt32 = 0x0a080e, rim: UInt32 = 0x3a2831
             for row in 0..<11 { page.fill(22 - row * 2, row, 2 + row * 4, 1, wood); page.fill(22 + row * 2, row, 2, 1, rim) }
             page.fill(22, 0, 2, 1, rim)
@@ -53,17 +53,17 @@ extension BigLights {
             page.fill(1, 35, 44, 1, rim)
             for x in [4, 16, 28, 39] { page.fill(x, 37, 3, 13, wood); page.fill(x + 2, 37, 1, 13, rim) }
             for i in 0..<12 { for x in [7, 19, 30] { page.fill(x + i * 3 / 4, 37 + i, 1, 1, wood); page.fill(x + 8 - i * 3 / 4, 37 + i, 1, 1, wood) } }
-            return page.image()
+            return page.image(4)
         }()
 
-        static let lamp: CGImage? = Dots.soft(180, 180) { x, y in
+        static let lamp: CGImage? = BigSoft.paint(180, 180) { x, y in
             let far = 2 * ((x - 0.5) * (x - 0.5) + (y - 0.5) * (y - 0.5)).squareRoot()
-            return (Dots.parts(0xffb35c), max(0, exp(-5 * far) - 0.0067) * 0.55 * (0.45 + 0.55 * min(1, max(0, (y - 0.36) / 0.2))))
+            return (BigSoft.parts(0xffb35c), max(0, exp(-5 * far) - 0.0067) * 0.55 * (0.45 + 0.55 * min(1, max(0, (y - 0.36) / 0.2))))
         }
 
         /// The top of the stairs. They come out round the side, where the lamp is.
         static let hut: CGImage? = {
-            var page = Tiles(48, 42)
+            var page = BigDots(48, 42)
             page.fill(30, 0, 1, 6, 0x15131e)
             page.fill(26, 1, 9, 1, 0x15131e)
             page.fill(2, 6, 46, 2, 0x35324a)
@@ -75,7 +75,7 @@ extension BigLights {
             page.fill(1, 14, 4, 1, 0x6b5430)
             page.fill(0, 15, 3, 2, 0x8a6a34)
             page.fill(0, 17, 3, 1, 0xffd48a)
-            return page.image()
+            return page.image(4)
         }()
     }
 
@@ -212,14 +212,7 @@ extension BigLights {
                 try? await Task.sleep(for: .seconds(3.4))
                 if !Task.isCancelled { settled = played }
             }
-            .task(id: still) {
-                while !still, !Task.isCancelled {
-                    try? await Task.sleep(for: .seconds(.random(in: 2.2...5.6)))
-                    blinking = true
-                    try? await Task.sleep(for: .milliseconds(120))
-                    blinking = false
-                }
-            }
+            .blinks($blinking, still: still)
             .accessibilityHidden(true)
         }
 
