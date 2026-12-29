@@ -106,6 +106,10 @@ targets:
         SDKROOT: iphoneos
         SUPPORTED_PLATFORMS: iphoneos iphonesimulator
         TARGETED_DEVICE_FAMILY: "1"
+      configs:
+        Debug:
+          # The same as the app they run inside.
+          SWIFT_ACTIVE_COMPILATION_CONDITIONS: DEBUG OFFICE_COIN
   OfficeNounHands:
     type: bundle.ui-testing
     platform: iOS

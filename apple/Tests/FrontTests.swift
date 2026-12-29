@@ -291,7 +291,9 @@ final class FrontTests: XCTestCase {
 
     /// The store's copy of the app hasn't got channel one. So nothing in it asks about it, says it's on, or rings about it.
     @MainActor func testACopyWithOnlyTheWallsKeepsToThem() async throws {
-        #if !OFFICE_COIN
+        #if OFFICE_COIN
+        XCTAssertEqual(Lobby.everything, Channel.allCases)
+        #else
         XCTAssertEqual(Lobby.everything, [.walls])
         #endif
         let start = Self.busy.addingTimeInterval(-60), noon = Self.busy.addingTimeInterval(3600)

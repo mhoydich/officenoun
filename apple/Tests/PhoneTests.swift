@@ -345,6 +345,7 @@ final class PhoneTests: XCTestCase {
         for piece in [pieces.head, pieces.body, pieces.frames] { XCTAssertEqual(piece?.width, 384) }
         var heard: Band?
         Band.byHand = { heard = $0 }
+        Band.manners = .asked // whoever had the museum last may have left the sound off
         defer { Band.byHand = nil }
         let shift = Shift(band: Band(folder: folder.appendingPathComponent("Sounds")))
         shift.begin()
@@ -365,6 +366,7 @@ final class PhoneTests: XCTestCase {
         Look.bringFonts(from: folder)
         var heard: Band?
         Band.byHand = { heard = $0 }
+        Band.manners = .asked // whoever had the museum last may have left the sound off
         Flip.fixed = [false, false, true]
         defer { (Band.byHand, Flip.fixed) = (nil, []) }
         let flip = Flip(band: Band(folder: folder.appendingPathComponent("Sounds")))
