@@ -67,7 +67,8 @@ struct Minute: Sendable {
     mutating func touch(top: Bool, at time: TimeInterval) -> [News] {
         switch phase {
         case .waiting, .paused: count(from: time, held: false)
-        case .playing: answer(!top, at: time)
+        // They nodded, and a friend touched it as well. It's still the last answer.
+        case .playing: time - arrives > 0.3 ? answer(!top, at: time) : []
         case .counting, .over: []
         }
     }
@@ -102,8 +103,8 @@ struct Minute: Sendable {
         nextTap += held ? 0.62 : 0.9
         guard taps > 3 else { return [.tap(taps)] }
         phase = .playing
-        nod = held ? Nod(raise.smooth) : Nod()
-        (here, away, counted, leaves) = (true, false, false, nil)
+        nod = held ? Nod(raise.smooth) : Nod(reading: raise.swung == nil)
+        (here, arrives, away, counted, leaves) = (true, time, false, false, nil)
         return [.begin]
     }
 
@@ -112,12 +113,11 @@ struct Minute: Sendable {
     private mutating func play(_ step: TimeInterval, _ time: TimeInterval, _ down: SIMD3<Double>?) -> [News] {
         var news: [News] = []
         left -= step
-        switch down.flatMap({ nod.feel($0, at: time) }) {
-        case .floor:
-            news = answer(true, at: time)
-            (away, counted) = (true, !news.isEmpty)
-        case .ceiling:
-            news = answer(false, at: time)
+        let sign = down.flatMap { nod.feel($0, at: time) }
+        switch sign {
+        case .floor, .ceiling:
+            // Nobody's guessed in half a second. If it started before that, it's a friend's touch being nodded at.
+            if nod.upright - arrives > 0.5 { news = answer(sign == .floor, at: time) }
             (away, counted) = (true, !news.isEmpty)
         case .back:
             (away, counted) = (false, false)
@@ -134,7 +134,7 @@ struct Minute: Sendable {
             if left > arrives - time { news.append(.next) }
         }
         if !here, !away, time >= arrives {
-            here = true
+            (here, arrives) = (true, time)
             news.append(.here)
         }
         let second = Int(left.rounded(.up))

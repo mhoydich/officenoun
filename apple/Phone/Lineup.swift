@@ -141,13 +141,15 @@ struct Aside: View {
     private static let goes = Animation.easeOut(duration: 0.14)
 
     var body: some View {
-        // If the words need all the room, he goes and stands somewhere else.
+        // If the words need all the room, he goes and stands somewhere else. If they need more than that, they all get smaller together.
         ViewThatFits(in: .vertical) {
             VStack(alignment: .leading, spacing: 8) {
-                words
+                words(1)
                 Figure(poses: Cast.owl, side: spot.whole(spot.size.height > 780 ? 128 : 88), walking: false, lit: up, asleep: true, still: still, hops: true).offset(x: -14).padding(.top, 4)
             }
-            VStack(alignment: .leading, spacing: 8) { words }.padding(.bottom, max(spot.margin, spot.bottom))
+            ForEach([1, 0.92, 0.84, 0.76, 0.68], id: \.self) { much in
+                VStack(alignment: .leading, spacing: 8) { words(much) }.padding(.bottom, max(spot.margin, spot.bottom))
+            }
         }
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         .frame(width: spot.size.width - spot.margin * 2, height: up ? spot.size.height - spot.split(type) + 14 : spot.size.height * 0.58, alignment: .bottomLeading)
@@ -159,9 +161,9 @@ struct Aside: View {
         .allowsHitTesting(false)
     }
 
-    private var words: some View {
+    private func words(_ much: CGFloat) -> some View {
         ForEach(Array(says.enumerated()), id: \.element) { i, line in
-            let size: CGFloat = i == 0 ? 25 : 19
+            let size = (i == 0 ? 25 : 19) * much
             ZStack(alignment: .topLeading) {
                 Text(line).font(Look.medium(size)).lineSpacing(1).minimumScaleFactor(0.6).hidden()
                 if i < said { Spoken(text: line, size: size, still: still).opacity(i == 0 ? 1 : 0.72).transition(.opacity) }

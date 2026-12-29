@@ -14,6 +14,8 @@ enum NewHereChecks {
         try minute(intake)
         try interrupted(intake)
         try byHand(intake)
+        try bothAtOnce(intake)
+        try lyingBack(intake)
         try wholeGo(intake)
         try verdicts()
         print("New Here • \(intake.heads.count) people, twelve nights of ten, nods, wobbles, handovers and tables")
@@ -236,6 +238,8 @@ enum NewHereChecks {
     // MARK: Is it an answer?
 
     private static func nods() throws {
+        // Apple says a phone on its back reads 0, 0, -1. On a forehead that's the ceiling, so it's the one for no idea.
+        try check(Lean(SIMD3(0, 0, -1)).tip == -90 && Lean(SIMD3(0, 0, 1)).tip == 90 && Lean(SIMD3(0, -1, 0)).tip == 0, "which way is down")
         let wobbles = [("steady", { _ in (0.0, 0.0) }), ("shaky", shaky), ("laughing", laughing), ("walking", walking)] as [(String, (Double) -> (tip: Double, roll: Double))]
         let turns = (0..<20).flatMap { i -> [Nod.Sign] in [i.isMultiple(of: 2) ? .floor : .ceiling, .back] }
         for (name, wobble) in wobbles {
@@ -274,6 +278,10 @@ enum NewHereChecks {
         try once(.floor, "a flick that swings back too far") { $0.nod(62, down: 0.12, stay: 0, up: 0.2, over: -38) }
         try once(.ceiling, "a flick the other way") { $0.nod(-66, down: 0.12, stay: 0, up: 0.2, over: 40) }
         try once(.floor, "a flick and a wobble") { $0.nod(60, down: 0.1, stay: 0, up: 0.16, over: -30); $0.go(12, in: 0.12); $0.go(-6, in: 0.15) }
+        for quick in [0.12, 0.16, 0.2, 0.25] {
+            try once(.floor, "a flick in \(quick) that doesn't go far") { $0.nod(41, down: quick, stay: 0, up: 0.2) }
+            try once(.ceiling, "and the other way in \(quick)") { $0.nod(-53, down: quick, stay: 0, up: 0.2) }
+        }
         try once(.floor, "stopping on the way back") { $0.go(64, in: 0.3); $0.go(22, in: 0.4); $0.hold(0.6); $0.go(-6, in: 0.4) }
         try once(.floor, "coming back to somewhere else") { $0.go(64, in: 0.3); $0.go(24, in: 0.4); $0.hold(4); $0.go(18, in: 0.5) }
         try once(.floor, "holding it while everybody cheers") { $0.nod(70, stay: 2.4) }
@@ -425,7 +433,7 @@ enum NewHereChecks {
         let line = Rota(intake, day: 127).line
         for (name, tip) in [("up", -90.0), ("down", 90.0)] {
             var minute = Minute(line), head = Head(tip: -45)
-            onto(&head); head.hold(3.2)
+            onto(&head); head.hold(3.8)
             head.nod(60); head.nod(-60); head.nod(60)
             _ = play(head, &minute)
             try check(minute.met.map(\.got) == [true, false, true], "two and a miss")
@@ -440,10 +448,10 @@ enum NewHereChecks {
             // Picked up again. Same person, and what was left of the minute.
             let left = minute.left
             head = later(Head(tip: tip), 300)
-            head.go(-20, roll: 40, in: 0.6); head.go(-4, roll: 0, in: 0.4); head.hold(3.2); head.nod(62)
+            head.go(-20, roll: 40, in: 0.6); head.go(-4, roll: 0, in: 0.4); head.hold(3.8); head.nod(62)
             news = play(head, &minute)
             try check(news.prefix(4).map(\.news) == [.tap(1), .tap(2), .tap(3), .begin] && minute.met.count == 4 && minute.met[3] == Minute.Met(who: line[3], got: true), "carried on: \(news)")
-            try check(left - minute.left < 2.6, "nobody lost any time")
+            try check(left - minute.left < 3.2, "nobody lost any time")
         }
         // A phone call.
         var minute = Minute(line)
@@ -480,10 +488,12 @@ enum NewHereChecks {
         try check(minute.met.count == 1 && all == [.next], "one touch, one answer: \(all)")
         wait(0.4)
         try check(all == [.next, .here] && minute.now == line[1], "the next one walks in")
+        try check(minute.touch(top: false, at: now) == [], "and that's a late touch for the last one")
+        wait(0.35)
         try check(minute.touch(top: true, at: now) == [.missed] && minute.met.map(\.got) == [true, false], "the top half is no idea")
         // As fast as anybody can go, for the whole minute.
         while minute.phase == .playing { wait(0.05); _ = minute.touch(top: false, at: now) }
-        try check(minute.got > 70 && minute.got < 95 && Set(minute.met.map(\.who.name)).count == minute.met.count, "\(minute.got) different people is the most there could be")
+        try check(minute.got > 50 && minute.got < 65 && Set(minute.met.map(\.who.name)).count == minute.met.count, "\(minute.got) different people is the most there could be")
         try check(minute.touch(top: false, at: now) == [] && minute.left == 0, "when it's over it's over")
         // Everybody in the building, in case somebody finds a way.
         minute = Minute(Array(line.prefix(3)))
@@ -491,6 +501,73 @@ enum NewHereChecks {
         wait(3)
         for _ in 0..<9 { _ = minute.touch(top: false, at: now); wait(0.8) }
         try check(minute.now == line[2], "it runs out of people without falling over")
+    }
+
+    /// They nod, and a friend touches it for them. Whoever's first, and however slow the other one is, that's one answer.
+    private static func bothAtOnce(_ intake: Intake) throws {
+        let line = Rota(intake, day: 127).line
+        func answers(down: Double, stay: Double, late: Double) -> Int {
+            var minute = Minute(line), head = Head(tip: -8), touched = false
+            _ = minute.touch(top: false, at: head.time)
+            head.hold(6)
+            let touch = head.time + late
+            head.nod(60, down: down, stay: stay, then: 3)
+            for (time, lean) in head.feels {
+                if time >= touch, !touched { touched = true; _ = minute.touch(top: false, at: time) }
+                _ = minute.pass(to: time, down: lean)
+            }
+            return minute.met.count
+        }
+        for down in [0.15, 0.3, 0.6, 1] {
+            for late in stride(from: -0.8, through: 0.9, by: 0.1) { try check(answers(down: down, stay: 0.25, late: late) == 1, "a nod in \(down), and a touch \(late) after it set off") }
+        }
+        for late in stride(from: 0.5, through: 2.1, by: 0.1) { try check(answers(down: 0.3, stay: 1.4, late: late) == 1, "a long nod, and a touch \(late) after it set off") }
+        // Another touch as the light goes on isn't an answer either.
+        var minute = Minute(line), now = 0.0
+        _ = minute.touch(top: false, at: now)
+        while minute.phase == .counting { now += 1 / 60; _ = minute.pass(to: now) }
+        try check(minute.touch(top: false, at: now + 0.2) == [] && minute.touch(top: false, at: now + 0.4) == [.got], "nobody's got it before they've looked")
+        // Everybody gets comfortable. They come back lower than they went, and the next one still counts.
+        minute = Minute(line)
+        var head = Head(tip: -14)
+        _ = minute.touch(top: false, at: head.time)
+        head.hold(5)
+        for rest in [4.0, -14, 4, -14] { head.go(60, in: 0.35); head.hold(0.1); head.go(rest, in: 0.4); head.hold(1.4) }
+        _ = play(head, &minute)
+        try check(minute.got == 4, "a different way up every time: \(minute.met.count)")
+    }
+
+    /// Right back in a chair, or on the floor looking up at everybody. It can't start by itself from there, so somebody touches it.
+    private static func lyingBack(_ intake: Intake) throws {
+        let line = Rota(intake, day: 127).line
+        for back in [-38.0, -44, -50] {
+            var minute = Minute(line), head = Head(tip: -15)
+            _ = minute.touch(top: false, at: head.time)
+            head.hold(0.6); head.go(10, roll: 40, in: 0.5); head.go(back, roll: 0, in: 0.5); head.hold(4.5)
+            // The ceiling's three quarters of the way to straight up.
+            for way in [62.0, 62, -0.75 * (90 + back), 62] { head.nod(back + way, stay: 0.4, then: 2) }
+            head.wobble = laughing; head.hold(20)
+            _ = play(head, &minute)
+            try check(minute.met.map(\.got) == [true, true, false, true] && minute.phase == .playing, "lying back at \(back): \(minute.met.map(\.got)), \(minute.phase)")
+        }
+        // They started off sitting up. It's that sort of sofa.
+        var sunk = Head(tip: -20)
+        sunk.hold(1); sunk.go(-52, in: 9); sunk.wobble = laughing; sunk.hold(10)
+        for _ in 0..<3 { sunk.nod(-2, stay: 0.1, then: 1.8) }
+        try check(signs(sunk) == [.floor, .back, .floor, .back, .floor, .back], "sunk into the sofa: \(signs(sunk))")
+        // Or they touched it and they're only reading it. Lifting it isn't an answer, and it never stops the clock on them.
+        for long in [0.0, 2, 4, 9] {
+            var minute = Minute(line), head = Head(tip: -45)
+            _ = minute.touch(top: false, at: head.time)
+            head.hold(2.7 + long); head.go(-20, roll: 30, in: 0.5); head.go(-8, roll: 0, in: 0.4); head.hold(8)
+            _ = play(head, &minute)
+            try check(minute.phase == .playing && minute.met.count <= (long < 5 ? 0 : 1), "read it for \(long) and then put it up: \(minute.met.count), \(minute.phase)")
+            let met = minute.met.count
+            head = later(Head(tip: -8), head.time)
+            head.nod(60)
+            _ = play(head, &minute)
+            try check(minute.met.count == met + 1, "and then it's listening")
+        }
     }
 
     private static func wholeGo(_ intake: Intake) throws {
