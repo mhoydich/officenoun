@@ -1,157 +1,19 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import vm from "node:vm";
-import { createHash } from "node:crypto";
 import { readFile, readdir } from "node:fs/promises";
 import { inflateSync } from "node:zlib";
 import { CARD, LAYERS, OWL, PAINT, dots } from "../scripts/app-card.mjs";
 
-// The pages the iPhone app needs: what it is, help, what it keeps, and the way back in after PointCast.
+// The pages the iPhone app needs: what it is, help, and what it keeps.
 
 const open = (file, how = "utf8") => readFile(new URL(`../${file}`, import.meta.url), how);
-const [app, signed, support, privacy] = await Promise.all(["app", "app/signed-in", "support", "privacy"].map((page) => open(`public/${page}/index.html`)));
+const [app, support, privacy] = await Promise.all(["app", "support", "privacy"].map((page) => open(`public/${page}/index.html`)));
 
 /** The words somebody reads, without the markup. */
 const seen = (html) => html.slice(Math.max(0, html.indexOf("<body>"))).replace(/<(script|style)\b[\s\S]*?<\/\1>|<!--[\s\S]*?-->/g, " ").replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim();
 const scriptIn = (html) => /<script>([\s\S]*?)<\/script>/.exec(html)[1];
 const appPart = privacy.slice(privacy.indexOf('<h2 id="app">'), privacy.indexOf("<h2>when you use this website</h2>"));
-
-// ---- the way back in ----
-
-const code = "Zk3_-".repeat(9).slice(0, 43), state = "0a1b2c3d4e5f".repeat(4);
-const worked = `?pc_state=${state}&pc_code=${code}`, saidNo = `?pc_state=${state}&pc_error=denied`;
-
-/** Somebody turns up at the door. The page can only reach what's handed to it here, and anything else throws. */
-function arrive(search, { framed = false } = {}) {
-  const did = [], on = {}, timers = [], window = {};
-  const listen = (name, tell) => { on[name] = tell; };
-  const go = { hidden: true, addEventListener: listen, removeAttribute: (name) => { delete go[name]; } };
-  const part = { what: {}, how: {}, go };
-  let now = 1_800_000_000_000;
-  window.top = framed ? {} : window;
-  vm.runInNewContext(scriptIn(signed), {
-    window, URLSearchParams, Date: { now: () => now },
-    location: { search, pathname: "/app/signed-in/", replace: (to) => did.push(`went ${to}`) },
-    history: { replaceState: (_, title, to) => did.push(`cleaned ${to}`) },
-    document: { getElementById: (id) => part[id], addEventListener: listen },
-    addEventListener: listen, setTimeout: (tell, wait) => timers.push({ tell, wait })
-  });
-  return {
-    did, on, timers, go, part,
-    later: (ms) => { now += ms; },
-    /** Whether pressing the button would take you anywhere. */
-    press: () => { let goes = true; on.click({ preventDefault: () => { goes = false; } }); return goes; }
-  };
-}
-
-test("somebody who signed in goes straight back to the app, and their code's out of the address first", () => {
-  for (const search of [worked, `?pc_code=${code}&pc_state=${state}`]) {
-    const { did, go, part, press } = arrive(search), link = `officenoun://signed-in?pc_code=${code}&pc_state=${state}`;
-    assert.deepEqual(did, ["cleaned /app/signed-in/", `went ${link}`]);
-    assert.equal(go.href, link, "the button goes to the same place");
-    assert.equal(go.hidden, false);
-    assert.equal(press(), true);
-    assert.equal(part.what.textContent, "that worked.");
-    assert.match(part.how.textContent, /if it doesn’t, press this\.$/);
-  }
-});
-
-test("somebody who said no goes back too, and is told nothing was shared", () => {
-  const { did, go, part } = arrive(saidNo), link = `officenoun://signed-in?pc_error=denied&pc_state=${state}`;
-  assert.deepEqual(did, ["cleaned /app/signed-in/", `went ${link}`]);
-  assert.equal(go.href, link);
-  assert.equal(go.hidden, false);
-  assert.equal(part.what.textContent, "no harm done.");
-  assert.match(part.how.textContent, /nothing was shared/);
-});
-
-test("anything that isn't exactly PointCast's answer stays here, and still comes out of the address", () => {
-  const odd = [
-    "", "?", "?hello", "?pc_code", "?pc_state", `?pc_code=${code}`, `?pc_state=${state}`, "?pc_error=denied",
-    // the wrong length
-    `?pc_code=&pc_state=${state}`, `?pc_code=${code}&pc_state=`, `?pc_code=${"a".repeat(31)}&pc_state=${state}`, `?pc_code=${"a".repeat(65)}&pc_state=${state}`,
-    `?pc_code=${code}&pc_state=${"a".repeat(31)}`, `?pc_code=${code}&pc_state=${"a".repeat(65)}`, `?pc_error=denied&pc_state=${"a".repeat(5000)}`,
-    // letters that don't belong
-    ...["%20", "+", "%0A", "%00", ".", "/", "=", "%26", "%23", "%25", "%3Cb%3E", "%C3%A9", "%EF%BC%91"].flatMap((x) => [`?pc_code=${code}${x}&pc_state=${state}`, `?pc_code=${x}${code}&pc_state=${state}`, saidNo.replace(state, state + x)]),
-    `?pc_code=%3Cscript%3Ealert(1)%3C%2Fscript%3Eaaaaaaaaaa&pc_state=${state}`, `?pc_code=javascript:alert(1)aaaaaaaaaaaaaaaa&pc_state=${state}`,
-    // an error it doesn't have
-    ...["", "Denied", "denied%20", "access_denied", "expired", "%3Cb%3Eno%3C%2Fb%3E"].map((x) => `?pc_error=${x}&pc_state=${state}`),
-    // two answers, the same thing twice, or something extra
-    `${worked}&pc_error=denied`, `${worked}&pc_error=`, `${worked}&pc_code=${code}`, `${saidNo}&pc_error=denied`, `${saidNo}&pc_state=${state}`,
-    `?pc_code=${code}&pc_code=${code}`, `?pc_state=${state}&pc_state=${state}`, `${worked}&next=https://example.org/`, `${worked}&=`,
-    // nearly the right names
-    `?PC_CODE=${code}&PC_STATE=${state}`, `?pc_code[]=${code}&pc_state=${state}`, `?code=${code}&state=${state}`, `?pc%5Fcodes=${code}&pc_state=${state}`
-  ];
-  for (const search of odd) {
-    const { did, go, part, on, timers } = arrive(search);
-    assert.deepEqual(did, ["cleaned /app/signed-in/"], search);
-    assert.deepEqual([go.hidden, go.href, part.what.textContent, part.how.textContent], [true, undefined, undefined, undefined], search);
-    assert.deepEqual([Object.keys(on), timers.length], [[], 0], search);
-  }
-});
-
-test("inside somebody else's page it doesn't go anywhere", () => {
-  for (const search of [worked, saidNo]) {
-    const { did, go } = arrive(search, { framed: true });
-    assert.deepEqual(did, ["cleaned /app/signed-in/"]);
-    assert.equal(go.hidden, true);
-  }
-});
-
-test("a code lasts two minutes, and the button goes when it does", () => {
-  const ways = { click: (door) => door.press(), visibilitychange: (door) => door.on.visibilitychange(), pageshow: (door) => door.on.pageshow(), waiting: (door) => door.timers[0].tell() };
-  for (const [name, notice] of Object.entries(ways)) {
-    const door = arrive(worked);
-    door.later(119_999);
-    notice(door);
-    assert.equal(door.go.hidden, false, name);
-    door.later(1);
-    notice(door);
-    assert.deepEqual([door.go.hidden, door.go.href, door.press()], [true, undefined, false], name);
-    assert.equal(door.part.what.textContent, "that took too long.");
-    assert.equal(door.did.length, 2, "and it doesn't try again by itself");
-  }
-  assert.ok(arrive(worked).timers[0].wait >= 120_000);
-
-  const door = arrive(saidNo);
-  door.later(86_400_000);
-  door.timers[0].tell();
-  assert.equal(door.press(), true, "no is still no tomorrow");
-});
-
-/** The policy's in the page, because GitHub won't send one, so it has to match the page letter for letter. */
-function strict(html) {
-  const policy = /<meta http-equiv="Content-Security-Policy" content="([^"]*)">/.exec(html);
-  for (const tag of ["script", "style"]) {
-    const [inside, ...others] = [...html.matchAll(new RegExp(`<${tag}\\b[^>]*>([\\s\\S]*?)</${tag}>`, "g"))].map((found) => found[1]);
-    const hash = `'sha256-${createHash("sha256").update(inside).digest("base64")}'`;
-    assert.equal(others.length, 0, `one ${tag} and no more`);
-    assert.ok(policy[1].includes(`${tag}-src ${hash};`), `the ${tag} has changed, so its line in the policy is now ${tag}-src ${hash}`);
-  }
-  assert.equal(policy[1].replace(/'sha256-[^']+'/g, "#"), "default-src 'none'; script-src #; style-src #; img-src data:; base-uri 'none'; form-action 'none'");
-  assert.ok(policy.index < html.search(/<(?:style|script|link|title)\b/), "a policy only covers what comes after it");
-  assert.match(html, /<meta name="referrer" content="no-referrer">/);
-  assert.match(html, /<meta name="robots" content="noindex/);
-  assert.deepEqual([...html.matchAll(/\b(?:src|href|action|data)="([^"]*)"/g)].map((found) => found[1]), ["data:,", "/", "/app/"], "two links, and nothing to fetch");
-  assert.doesNotMatch(html.replace(scriptIn(html), ""), /\s(?:style|on[a-z]+)=/, "the policy would block these");
-}
-
-test("the way back asks for nothing, counts nobody and says so in its policy", async () => {
-  strict(signed);
-  assert.doesNotMatch(scriptIn(signed), /fetch|XMLHttp|sendBeacon|WebSocket|import|Storage|indexedDB|cookie|innerHTML|insertAdjacent|\.write|eval|postMessage|console|https?:/);
-  const rules = /^\/app\/signed-in\/\*\r?\n((?:[ \t]+.+\r?\n)+)/m.exec(await open("public/_headers"))[1];
-  assert.match(rules, /Content-Security-Policy: frame-ancestors 'none'/);
-  assert.match(rules, /Referrer-Policy: no-referrer/);
-  // Whatever the build adds to other pages, it mustn't add here.
-  try { strict(await open("dist/app/signed-in/index.html")); } catch (error) { if (error.code !== "ENOENT") throw error; }
-});
-
-test("somebody who lands on the way back by accident is told what it is, with or without javascript", () => {
-  assert.match(signed, /<h1 id="what">this is a doorway\.<\/h1>/);
-  assert.match(seen(signed), /it’s the way back into our iphone app, for somebody who’s just signed in\. .* if you didn’t, there’s nothing to do here\./);
-  assert.match(signed, /<noscript><p>it needs javascript to take you back\.<\/p><\/noscript>/);
-  assert.match(signed, /<a class="go" id="go" hidden>back to the app<\/a>/);
-});
 
 // ---- the app's own page ----
 
@@ -223,13 +85,10 @@ test("he's the same owl everywhere, square for square, and nobody else's picture
   const rule = (html, start) => html.slice(html.indexOf(start), html.indexOf("}", html.indexOf(start)));
   for (const [name, rows] of Object.entries(LAYERS)) assert.deepEqual(drawn(rule(app, `.owl .${name}{`)), painted(rows), `${name}: node scripts/app-card.mjs prints it`);
   assert.deepEqual(drawn(rule(app, ".owl .shade{")), painted(OWL));
-  assert.deepEqual(drawn(rule(signed, ".owl{")), painted(OWL));
 
-  for (const html of [app, signed]) {
-    assert.doesNotMatch(html, /<(?:img|picture|video|iframe|canvas|svg)\b/);
-    const fetched = [...html.matchAll(/url\(([^)]*)\)/g)].map((found) => found[1]).filter((place) => !place.startsWith("data:image/png;base64,") && !place.startsWith("#"));
-    for (const place of fetched) assert.match(place, /^\/lights\/jost-latin-[57]00-normal\.woff2$/);
-  }
+  assert.doesNotMatch(app, /<(?:img|picture|video|iframe|canvas|svg)\b/);
+  const fetched = [...app.matchAll(/url\(([^)]*)\)/g)].map((found) => found[1]).filter((place) => !place.startsWith("data:image/png;base64,") && !place.startsWith("#"));
+  for (const place of fetched) assert.match(place, /^\/lights\/jost-latin-[57]00-normal\.woff2$/);
 });
 
 test("a link to the app's page has a picture, and it's the one the script draws", async () => {
@@ -306,13 +165,12 @@ test("with big letters, nothing long gets pushed off the side", async () => {
   // The email address and the tv station's are the longest words on these pages. A phone at 150% has room for about half of one.
   assert.match(await open("public/privacy/paper.css"), /p,li\{[^}]*overflow-wrap:anywhere/);
   for (const page of [support, privacy]) assert.match(page, /<link rel="stylesheet" href="(?:\/privacy\/)?paper\.css">/);
-  assert.match(signed, /main\{width:100%;/);
 });
 
 test("the app's pages lead to each other, and nowhere that isn't there", async () => {
   const links = (html) => [...html.matchAll(/<a [^>]*href="([^"]+)"/g)].map((found) => found[1]);
   assert.deepEqual([...new Set(links(support))].sort(), ["/", "/app/", "/privacy/#app", "mailto:hello@officenoun.xyz"]);
-  for (const to of [app, signed, support, appPart].flatMap(links)) {
+  for (const to of [app, support, appPart].flatMap(links)) {
     if (to === "/" || to === "mailto:hello@officenoun.xyz") continue;
     const [place, id] = to.split("#"), there = await open(`public${place}index.html`);
     assert.ok(!id || there.includes(`<h2 id="${id}">`), to);
@@ -322,18 +180,17 @@ test("the app's pages lead to each other, and nowhere that isn't there", async (
 test("nobody's counting on the app's pages, and the dock stays off them", async () => {
   const quiet = JSON.parse(`[${/const UNSEEN = new Set\(\[([\s\S]*?)\]\)/.exec(await open("scripts/build.mjs"))[1]}]`);
   for (const page of ["app", "support", "privacy"]) assert.ok(quiet.includes(page), page);
-  for (const html of [app, signed, support]) assert.doesNotMatch(html, /<script[^>]+src=|visits\.js|office-presence/);
+  for (const html of [app, support]) assert.doesNotMatch(html, /<script[^>]+src=|visits\.js|office-presence/);
 });
 
 test("they sound like the office", () => {
-  const spoken = [...scriptIn(signed).matchAll(/say\(([^;]*)\);/g), ...scriptIn(app).matchAll(/lines = \[(.*)\]/g)].map((found) => found[1]).join(" ");
-  assert.match(spoken, /that worked/);
+  const spoken = /lines = \[(.*)\]/.exec(scriptIn(app))[1];
   assert.match(spoken, /who did that/);
-  for (const [name, words] of Object.entries({ app: seen(app), signed: seen(signed), support: seen(support), privacy: seen(appPart), spoken })) {
+  for (const [name, words] of Object.entries({ app: seen(app), support: seen(support), privacy: seen(appPart), spoken })) {
     assert.equal(words, words.toLowerCase(), name);
     assert.doesNotMatch(words, /[!\u2014\u2013]|seamless|simply|effortless|unlock|elevate/, name);
     assert.doesNotMatch(words, /coin|token|\$/, name);
   }
   assert.doesNotMatch(seen(privacy), /[\u2014\u2013]/);
-  for (const html of [app, signed, support, privacy]) for (const [address] of html.replace(/base64,[^)]*/g, "").matchAll(/[\w.+-]+@[\w-]+\.\w+/g)) assert.equal(address, "hello@officenoun.xyz");
+  for (const html of [app, support, privacy]) for (const [address] of html.replace(/base64,[^)]*/g, "").matchAll(/[\w.+-]+@[\w-]+\.\w+/g)) assert.equal(address, "hello@officenoun.xyz");
 });

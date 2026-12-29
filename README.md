@@ -158,9 +158,7 @@ The lot counts on the page ("81 office nouns queued...") come from `lots` in `si
 
 To take a picture out of the app, hang another in its place. The app only takes a list with sixteen pictures in every room, so if there's a gap, phones keep the old list and the old picture with it. Add the new one to `public/wall/pieces.json` and `public/live/walls/art.json` here first, then swap the two in `lib/show.js` on the `walls-tv` branch, then take the old one out here. A phone deletes its copy the next time it gets the list.
 
-`/app/signed-in/` is the way back into the app after somebody signs in through PointCast. Ask PointCast for `client=https://officenoun.xyz`, `scope=card`, `mode=redirect`, `redirect_uri=https://officenoun.xyz/app/signed-in/` and a `state` of 32 to 64 letters, numbers, dashes or underscores. The page opens `officenoun://signed-in` with `pc_state` and either `pc_code` or `pc_error=denied`, and the app has to check that the state is the one it made. GitHub Pages doesn't send a content policy, so the page carries its own. If you edit it, `npm test` says which line of the policy to change.
-
-`node scripts/app-card.mjs` draws the link preview again and prints the owl for the two pages he stands in.
+`node scripts/app-card.mjs` draws the link preview again and prints the owl for the page he stands in.
 
 ## Unfurls
 
