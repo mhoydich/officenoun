@@ -15,7 +15,7 @@ enum DoorMoments {
         for seed in 1...14 {
             var evening = Evening(library, game: ArcadeGameID.allCases[seed % 4], phones: seed % 7 + 1, seed: UInt64(seed) &+ 900)
             (evening.restless, evening.remote) = (true, seed.isMultiple(of: 3))
-            evening.play(300)
+            evening.play(evening.game == .derby ? 640 : 280)
             lines += evening.lines
             lines += evening.worlds.enumerated().filter { $0.offset.isMultiple(of: 3) }.map { moment(broken($0.element, &dice), alone: true) }
         }
@@ -34,7 +34,7 @@ enum DoorMoments {
         var remote = false
         var lines: [String] = [], worlds: [ArcadeWorldSnapshot] = []
         private var dice: ArcadeRandom, time = 100.0, come = 0
-        private var watches: [UUID: Watch] = [:], nudges: [UUID: Nudge] = [:]
+        private var watches: [UUID: Watch] = [:], nudges: [UUID: Nudge] = [:], away: [PlayerIdentity] = []
         private let library: StationLibrary
 
         init(_ library: StationLibrary, game: ArcadeGameID, phones: Int, seed: UInt64) {
@@ -62,6 +62,8 @@ enum DoorMoments {
                 if restless { fidget() }
                 tick(beat)
                 let now = world
+                // A phone that's lost the line and come back only knows what it's seen since.
+                (watches, nudges) = (watches.filter { players.map(\.id).contains($0.key) }, nudges.filter { players.map(\.id).contains($0.key) })
                 for one in players { watches[one.id, default: Watch()] = watches[one.id] ?? Watch() }
                 var sparks: [UUID: [Spark]] = [:], due: Set<UUID> = []
                 for one in players {
@@ -127,7 +129,8 @@ enum DoorMoments {
 
         private mutating func fidget() {
             if chance(0.03) { arrive() }
-            if chance(0.025), players.count > 1 { players.remove(at: Int(dice.range(1, Double(players.count)))) }
+            if chance(0.025), players.count > 1 { away.append(players.remove(at: Int(dice.range(1, Double(players.count))))) }
+            if chance(0.08), players.count < 8, let back = away.popLast() { players.append(back) }
             if chance(0.03), players.count > 1 { players[Int(dice.range(1, Double(players.count)))].name = called() }
             if chance(0.008), let who = players.last { does(.selectGame(ArcadeGameID.allCases[Int(dice.range(0, 4))]), who.id) }
         }

@@ -33,12 +33,13 @@ test('every moment is the same in both', { skip }, () => {
     evening({ called }) { evening = called; watches = new Map(); nudges = new Map() },
     moment({ wire, at, alone, who, patience, phones }) {
       const world = rules.unpack(wire.worldSnapshot._0), { players } = world.room, about = `${evening}, ${at}`
+      if (!alone) for (const id of watches.keys()) if (!players.some(one => one.id === id)) { watches.delete(id); nudges.delete(id) }
       assert.equal(rules.patience(world), patience, about)
-      same(rules.phones(players).map(one => one.id), phones, about)
+      same(rules.phones(players), phones, about)
       for (const { id, part, button, busy, bright, rests, bells, instrument, sparks, due } of who) {
         const mine = rules.part(world, id)
         same(mine, part, `${about}, ${id}`)
-        same(rules.button(mine), button, about)
+        same(rules.button(mine), button ? [button.says, Object.keys(button.does)[0]] : [], about)
         assert.equal(rules.busy(mine), busy, about)
         assert.equal(rules.bright(mine), bright, about)
         same([0, 0.3, 1].map(loud => rules.rests(mine, loud)), rests, about)
@@ -79,7 +80,7 @@ test('every moment is the same in both', { skip }, () => {
     snag({ reason, snag }) { assert.equal(rules.snag(reason), snag, reason) },
     tidy({ from, to }) { assert.equal(rules.tidy(from), to, JSON.stringify(from)) },
     hello({ wire, ...you }) { same(rules.hello(you), wire, `hello from ${you.name}`) },
-    say({ say, with: words, wire }) { same(rules.say[say](...words), wire, say) }
+    say({ say, wire }) { const [[what, how]] = Object.entries(wire); same(rules.say(what, '_0' in how ? how._0 : how), wire, say) }
   }
   for (const row of readFileSync(moments, 'utf8').split('\n')) {
     const { is, ...fact } = JSON.parse(row)
