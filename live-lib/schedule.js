@@ -216,8 +216,8 @@ export default [
   ...turns("01:36", 224, [124, 125], "2026-12-27"), /* and the street with five doors, every other trip */
   /* monday to wednesday: everything we've made by day, the art hour by night. the coin and other people's pictures never share an hour */
   ...["2026-12-28", "2026-12-29", "2026-12-30"].flatMap((on) => [...turns("06:00", 140, [124, 125], on).map((l) => (on === "2026-12-29" && l.at >= "12:00" && l.at < "12:30" ? { ...l, reel: 126 } : l)), { at: "20:00", reel: 9, on }]),
-  /* one night at the office: tonight's work, all of it ours and no coin on it. twice at half past eleven, then five times at tuesday noon */
-  { at: "23:30", reel: 126, on: "2026-12-28" }, { at: "23:42", reel: 9, on: "2026-12-28" },
+  /* one night at the office: tonight's work, all of it ours and no coin on it. twice around midnight, then five times at tuesday noon */
+  { at: "23:54", reel: 126, on: "2026-12-28" }, { at: "00:06", reel: 9, on: "2026-12-29" },
   /* keep those hours when no special is booked. a dated line can still take over for the day */
   ...[...turns("06:00", 140, [124, 125]), { at: "20:00", reel: 9 }].map((slot) => ({ ...slot, from: "2026-12-31" })),
 ];
