@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b1533">
+<title>He only drinks wine · Office Noun</title>
+<meta name="description" content="Stewball won’t touch the water. Pick a bottle, hold to pour, and stop at the line.">
+<link rel="canonical" href="https://officenoun.xyz/track/stewball/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Office Noun">
+<meta property="og:url" content="https://officenoun.xyz/track/stewball/">
+<meta property="og:title" content="He only drinks wine.">
+<meta property="og:description" content="Stewball won’t touch the water. Pour him a glass and stop at the line.">
+<meta property="og:image" content="https://officenoun.xyz/track/stewball/card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Stewball the racehorse looking at a big glass of red wine by the rail, with a glass of wine riding on his back.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://officenoun.xyz/track/stewball/card.png">
+<link rel="stylesheet" href="stewball.css">
+</head>
+<body>
+<main>
+  <h1>He only drinks wine.</h1>
+  <canvas id="scene" width="1000" height="800" role="img" aria-label="Stewball, a brown and white horse, with an empty wine glass by the rail."></canvas>
+  <p id="say" role="status">Pick a bottle. Hold to pour, and stop at the line.</p>
+  <div id="bottles" role="group" aria-label="What he’s having">
+    <button type="button" data-pour="red" aria-pressed="true">Red</button>
+    <button type="button" data-pour="white" aria-pressed="false">White</button>
+    <button type="button" data-pour="pink" aria-pressed="false">Pink</button>
+    <button type="button" data-pour="water" aria-pressed="false">Water</button>
+  </div>
+  <button type="button" id="pour">Hold to pour</button>
+  <p id="count"></p>
+  <nav aria-label="More at the track">
+    <a href="/track/horse/19/">Visit Stewball’s stall</a>
+    <a href="/track/bring/">Bring your own horse</a>
+  </nav>
+  <small>He’s a cartoon. Real horses drink water.</small>
+  <noscript>The pouring needs JavaScript. <a href="/track/horse/19/">Visit Stewball</a> instead.</noscript>
+</main>
+<script src="stewball.js" defer></script>
+</body>
+</html>
