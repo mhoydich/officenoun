@@ -30,8 +30,8 @@ final class ArcadeCoordinator: ObservableObject {
         self.library = library
         self.today = max(1, today)
         let party = PartyRoom(nounDay: max(1, today))
-        self.room = party
         self.sideDoor = SideDoor(library: library, room: party)
+        self.room = party
         let eng = ArcadeEngine(lessons: library.lessons, today: max(1, today))
         self.engine = eng
         let info = RoomInfo(code: party.roomCode, pin: party.pairingPIN, hostName: party.hostName,

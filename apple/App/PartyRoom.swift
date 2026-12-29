@@ -293,10 +293,11 @@ final class PartyRoom: ObservableObject {
 
     #if !STATION_RENDER
     private func tell() {
+        guard let outgoing = latest else { return }
         told = .now
         let recipients = peers.values.filter { $0.token != nil }
-        guard let latest, !recipients.isEmpty else { return }
-        guard let frame = try? RoomCodec.encode(.worldSnapshot(latest)) else {
+        guard !recipients.isEmpty else { return }
+        guard let frame = try? RoomCodec.encode(.worldSnapshot(outgoing)) else {
             statusNote = "Couldn’t encode the game update."
             return
         }
