@@ -17,3 +17,4 @@ main>p{max-width:62ch}
 .pack span{font-size:16px;line-height:1.25}
 a:focus-visible{outline:3px solid #c92c12;outline-offset:3px}
 footer{padding-bottom:50px}
+.frogs img{image-rendering:auto}
