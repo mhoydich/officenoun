@@ -57,13 +57,16 @@ final class PhoneTests: XCTestCase {
         XCTAssertNotNil(UIFont(name: "Jost-Bold", size: 20))
         let sounds = try phone().appendingPathComponent("Sounds")
         let score = try JSONDecoder().decode(Score.self, from: Data(contentsOf: sounds.appendingPathComponent("Score.json")))
-        for kind in Picture.Kind.allCases {
-            let tune = try AVAudioPlayer(contentsOf: sounds.appendingPathComponent(kind.rawValue + ".m4a"))
-            let notes = try XCTUnwrap(score.tunes[kind.rawValue], kind.rawValue)
-            XCTAssertEqual(tune.duration, Round.each, accuracy: 0.2, kind.rawValue)
-            XCTAssertTrue(notes.count > 8 && notes.allSatisfy { $0.at >= 0 && $0.at < tune.duration }, kind.rawValue)
-            for key in try XCTUnwrap(score.glass[kind.rawValue]) { XCTAssertNoThrow(try AVAudioPlayer(contentsOf: sounds.appendingPathComponent("glass-\(key).m4a"))) }
+        for (name, notes) in score.tunes {
+            let tune = try AVAudioPlayer(contentsOf: sounds.appendingPathComponent(name + ".m4a"))
+            XCTAssertEqual(tune.duration, Round.each, accuracy: 0.2, name)
+            XCTAssertTrue(notes.count > 8 && notes.allSatisfy { $0.at >= 0 && $0.at < tune.duration }, name)
+            for key in try XCTUnwrap(score.glass[name], name) { XCTAssertNoThrow(try AVAudioPlayer(contentsOf: sounds.appendingPathComponent("glass-\(key).m4a"))) }
         }
+        // They take turns, and between them every one of them gets played.
+        let band = Sounds(folder: sounds), turns = Picture.Kind.allCases.flatMap { kind in (0..<12).map { band.tune(for: kind, turn: $0) } }
+        XCTAssertEqual(Set(turns), Set(score.tunes.keys))
+        XCTAssertTrue(Picture.Kind.allCases.allSatisfy { band.tune(for: $0, turn: 0) == $0.rawValue })
         for small in Sounds.Small.allCases.map(\.rawValue) + (0..<4).map({ "step-\($0)" }) + ["air"] {
             XCTAssertNoThrow(try AVAudioPlayer(contentsOf: sounds.appendingPathComponent(small + ".m4a")), small)
         }

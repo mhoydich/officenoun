@@ -39,7 +39,7 @@ final class House {
         Look.bringFonts(from: folder)
         Cast.folder = folder
         Cast.roster = library.roster
-        museum.tell = { [senses] in senses.hear($0) }
+        museum.tell = { [senses, weak museum] in senses.hear($0, turn: museum?.turn ?? 0) }
     }
 
     // MARK: Coming and going

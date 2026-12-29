@@ -14,6 +14,7 @@ struct Score: Decodable, Sendable {
             key = try row.decode(Int.self)
         }
     }
+    /// `frog`, and then `frog-2` and `frog-3` if there are any.
     let tunes: [String: [Note]]
     /// The glass notes that go with each tune, low to high.
     let glass: [String: [Int]]
@@ -87,13 +88,19 @@ final class Sounds {
         air.setVolume(1, fadeDuration: 2)
     }
 
+    /// Some kinds of picture have two or three tunes, and they take turns, so a room full of frogs isn't the same one all the way along.
+    func tune(for kind: Picture.Kind, turn: Int) -> String {
+        let more = (2...9).lazy.map { "\(kind.rawValue)-\($0)" }.prefix { self.score?.tunes[$0] != nil }
+        return ([kind.rawValue] + more)[Round.wrap(turn, more.count + 1)]
+    }
+
     /// A tune goes with a picture. Come in halfway and it's halfway through.
-    func play(_ kind: Picture.Kind, from start: TimeInterval) {
+    func play(_ name: String, from start: TimeInterval) {
         hush(0.3)
         guard on else { return }
         next = Task { [weak self] in
             if start < 0 { try? await Task.sleep(for: .seconds(-start)) }
-            guard !Task.isCancelled, let self, let player = player(kind.rawValue) else { return }
+            guard !Task.isCancelled, let self, let player = player(name) else { return }
             player.currentTime = max(0, start)
             player.volume = start > 0.5 ? 0 : 1
             player.play()
@@ -122,8 +129,8 @@ final class Sounds {
     }
 
     /// One glass note, in tune with whatever's playing. Higher up the wall is higher up the scale.
-    func glass(_ kind: Picture.Kind, height: Double, side: Double) {
-        guard let scale = score?.glass[kind.rawValue], !scale.isEmpty else { return }
+    func glass(_ tune: String, height: Double, side: Double) {
+        guard let scale = score?.glass[tune], !scale.isEmpty else { return }
         let key = scale[min(scale.count - 1, max(0, Int(height * Double(scale.count))))]
         strike("glass-\(key)", volume: 0.9, side: Float(side) * 0.7)
     }

@@ -134,6 +134,14 @@ struct Gallery: Codable, Equatable, Sendable {
         return rooms[room][place]
     }
 
+    /// Which of its kind a picture is, counted all the way along the walls. There can be more than one tune for a kind, and this is how they take turns.
+    /// It's the same for everybody, and every time he's been right round it moves on by one.
+    func turn(at stop: Int) -> Int {
+        guard let kind = picture(at: stop)?.kind else { return 0 }
+        let (trip, place) = Round.split(stop), room = round.room(trip: trip), laps = (trip - room) / max(1, round.rooms(trip: trip))
+        return rooms.prefix(room).joined().filter { $0.kind == kind }.count + rooms[room].prefix(place).filter { $0.kind == kind }.count + laps
+    }
+
     /// The rooms you can walk to from here. A new one is on the list for a day before the owl first goes in.
     func open(from stop: Int) -> ArraySlice<[Picture]> { rooms.prefix(round.rooms(trip: Round.split(stop).trip)) }
 

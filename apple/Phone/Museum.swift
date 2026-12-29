@@ -81,6 +81,8 @@ final class Museum {
     /// His lamp, his timing.
     var withOwl: Bool { owlHere && together }
     var picture: Picture? { gallery?.picture(at: stop) }
+    /// Which of its kind it is, for when there's more than one tune.
+    var turn: Int { gallery?.turn(at: stop) ?? 0 }
     /// How far off he is. Below zero, he's behind you.
     var toOwl: Int { owlStop - stop }
 
