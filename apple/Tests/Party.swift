@@ -18,6 +18,13 @@ final class Party: XCTestCase {
         note("over")
     }
 
+    /// The app, told where the table is. The television leaves a note on it saying which door it's behind, because a simulator can't look round the network.
+    @MainActor private func officeNoun() -> XCUIApplication {
+        let app = XCUIApplication()
+        app.launchEnvironment["OFFICE_TABLE"] = table.path
+        return app
+    }
+
     // MARK: Notes, and what it looked like
 
     private func note(_ name: String, _ words: String = "") { try? words.write(to: table.appendingPathComponent(name), atomically: true, encoding: .utf8) }
@@ -40,7 +47,7 @@ final class Party: XCTestCase {
 
     #if os(tvOS)
     @MainActor func testTheTelevisionHasCompany() throws {
-        let app = XCUIApplication()
+        let app = officeNoun()
         for door in ["door", "door-again"] {
             app.launch()
             app.open(URL(string: "officenoun://play")!)
@@ -57,6 +64,7 @@ final class Party: XCTestCase {
             XCTAssertNotNil(read(end) ?? read("over"), "nobody ever went home")
             picture("last")
             app.terminate()
+            try? FileManager.default.removeItem(at: table.appendingPathComponent("door.json"))
             if read("over") != nil { return }
         }
     }
@@ -93,7 +101,7 @@ final class Party: XCTestCase {
     }
 
     @MainActor func testAPhoneComesRound() throws {
-        let app = XCUIApplication(), link = try hear("door", within: 600)
+        let app = officeNoun(), link = try hear("door", within: 600)
         if first {
             // The camera's read the square, and the app wasn't even open.
             app.open(try XCTUnwrap(URL(string: link)))
