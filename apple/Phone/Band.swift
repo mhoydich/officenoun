@@ -226,7 +226,8 @@ final class Band {
     }
 
     private nonisolated static func read(_ name: String, in folders: [URL]) -> Mixer.Sample? {
-        let places = folders.map { $0.appendingPathComponent(name + ".m4a") }
+        // Nearly all of them are m4a. A loop's better off as a wav, because an m4a can have a bit of nothing at either end.
+        let places = folders.flatMap { folder in [".m4a", ".wav"].map { folder.appendingPathComponent(name + $0) } }
         guard let place = places.first(where: { FileManager.default.fileExists(atPath: $0.path) }), let file = try? AVAudioFile(forReading: place), file.length > 0,
               let page = AVAudioPCMBuffer(pcmFormat: file.processingFormat, frameCapacity: AVAudioFrameCount(file.length)), (try? file.read(into: page)) != nil,
               let channels = page.floatChannelData else { return nil }

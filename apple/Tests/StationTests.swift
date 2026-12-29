@@ -223,8 +223,8 @@ extension StationTests {
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: folder) }
         for (name, sound) in some.flatMap({ one in ["", "-0", "-1", "-2", "-3"].map { (one.key + $0, one.value) } }) {
-            let file = try AVAudioFile(forWriting: folder.appendingPathComponent(name + ".m4a"),
-                                       settings: [AVFormatIDKey: kAudioFormatAppleLossless, AVSampleRateKey: Self.rate, AVNumberOfChannelsKey: 1, AVEncoderBitDepthHintKey: 24])
+            let file = try AVAudioFile(forWriting: folder.appendingPathComponent(name + ".wav"),
+                                       settings: [AVFormatIDKey: kAudioFormatLinearPCM, AVSampleRateKey: Self.rate, AVNumberOfChannelsKey: 1, AVLinearPCMBitDepthKey: 32, AVLinearPCMIsFloatKey: true])
             let page = try XCTUnwrap(AVAudioPCMBuffer(pcmFormat: file.processingFormat, frameCapacity: AVAudioFrameCount(sound.count)))
             page.frameLength = AVAudioFrameCount(sound.count)
             for (i, x) in sound.enumerated() { page.floatChannelData?[0][i] = x }
