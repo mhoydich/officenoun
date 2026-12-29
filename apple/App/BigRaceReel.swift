@@ -177,10 +177,14 @@ final class RaceReel {
 
     private func place() {
         let lead = evening
-        lean = 0.24 - 0.127 * lead * lead * lead
-        // If the camera's staying where it is, there's less room behind them until they've come some of the way.
-        let first = still ? RaceCamera.course - 640 * (1 - lead) : lead * RaceCamera.course, room = still ? min(1, 0.22 + 0.78 * lead) : 1
-        for i in runners.indices { runners[i].x = first - room * RaceCamera.behind((lead - runners[i].far) * RaceCamera.course, late: lead) + runners[i].stood * (1 - swing) }
+        lean = still ? 0.113 : 0.24 - 0.127 * lead * lead * lead
+        // If the camera's staying where it is, they're slow to begin with and quicker towards the post, and the gaps only open as fast as that. Otherwise whoever's losing would be running backwards.
+        let near = exp(2 * lead - 2), first = still ? RaceCamera.course - 971 * (1 - near) : lead * RaceCamera.course, room = still ? 0.555 * near : 1
+        for i in runners.indices {
+            // And the further away they are the further along they start, the way runners do on a bend, so they're not all on top of each other.
+            let more = still ? 50 * Double(i) * (1 - near) : runners[i].stood * (1 - swing)
+            runners[i].x = first - room * RaceCamera.behind((lead - runners[i].far) * RaceCamera.course, late: still ? 1 : lead) + more
+        }
     }
 
     /// The way you'd line up for a photograph. Anybody who's riding on their own is at the front, then the ones with a few of you on, and the ones nobody chose are at the back, where they're not in front of anybody.
