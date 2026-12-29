@@ -7,9 +7,11 @@ trap 'rm -rf "$work"' EXIT
 swift=(swiftc -j 4 -parse-as-library -swift-version 6 -warnings-as-errors
        -module-cache-path "${OFFICE_MODULE_CACHE:-$work/modules}")
 station="$PWD/Resources/Station"
+# What the television and the Mac have got from the phone.
+shared=(Phone/{Look,Strike,Cast,Horse,Nameplate}.swift)
 case "${1:-offline}" in
     offline)
-        "${swift[@]}" Core/*.swift Tests/{Core,FairPlay,Gallery,Nap,Puck,NewHere,LookUp,Pocket,Rooms,Front}Checks.swift Tests/PuckPlayers.swift Tests/LookUpNights.swift -o "$work/core"
+        "${swift[@]}" Core/*.swift Tests/{Core,FairPlay,Gallery,Nap,Puck,NewHere,LookUp,Pocket,Rooms,Front,Door}Checks.swift Tests/PuckPlayers.swift Tests/LookUpNights.swift -o "$work/core"
         if [[ -n "${OFFICE_GUIDE:-}" ]]; then
             "$work/core" "$station" "$OFFICE_GUIDE"
         else
@@ -37,7 +39,7 @@ case "${1:-offline}" in
         "$work/dump" "$station" | node Tests/parity.mjs "${2:-..}"
         ;;
     render)
-        sources=()
+        sources=("${shared[@]}")
         for file in App/*.swift; do
             if [[ "$file" != App/OfficeNounApp.swift ]]; then sources+=("$file"); fi
         done
@@ -49,7 +51,7 @@ case "${1:-offline}" in
         fi
         ;;
     screenshots)
-        sources=()
+        sources=("${shared[@]}")
         for file in App/*.swift; do
             if [[ "$file" != App/OfficeNounApp.swift ]]; then sources+=("$file"); fi
         done

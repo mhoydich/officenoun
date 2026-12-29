@@ -3,6 +3,8 @@
 #   --test       build for the device and the simulator, then run the tests
 #   --only-test  just run the tests, for a machine that leaves the builds to another one
 # OFFICE_DEVICE=iPad runs the iPhone app's tests on an iPad, where Apple's reviewers like to try it.
+# OFFICE_HANDS=1 with tvos goes round the television's games with a remote instead.
+# OFFICE_PICTURES=<folder> keeps the pictures that test took.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 case "${1:-}" in
@@ -22,6 +24,10 @@ if ! xcodebuild -version; then
 fi
 work=$(mktemp -d "${TMPDIR:-/tmp}/office-build.XXXXXXXX")
 trap 'rm -rf "$work"' EXIT
+tests="$scheme"
+expected=9
+if [[ "$sdk" == iphoneos ]]; then expected=47; fi
+if [[ "$sdk" == appletvos && -n "${OFFICE_HANDS:-}" ]]; then tests=OfficeNounTVHands; expected=5; fi
 project=(-project OfficeNoun.xcodeproj -scheme "$scheme")
 flags=(-derivedDataPath "$work/derived" CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO
        "CODE_SIGN_IDENTITY=" DEVELOPMENT_TEAM= SWIFT_TREAT_WARNINGS_AS_ERRORS=YES)
@@ -67,6 +73,11 @@ build_product() {
         for key in CFBundleVersion CFBundleShortVersionString; do
             test "$(plutil -extract "$key" raw "$widget/Info.plist")" = "$(plutil -extract "$key" raw "$app/Info.plist")"
         done
+    else
+        # The side door's page, and the lettering it gives out with it.
+        for file in Resources/Door/* Resources/Phone/Jost-*.ttf; do
+            cmp "$file" "$resources/${file#Resources/}"
+        done
     fi
     file "$binary"
     echo "Verified $sdkName app executable, privacy manifest and all bundled files."
@@ -78,6 +89,7 @@ if [[ "${2:-}" != --only-test ]]; then
     fi
 fi
 if [[ -n "${2:-}" ]]; then
+    project=(-project OfficeNoun.xcodeproj -scheme "$tests")
     find_destination() {
         awk -v platform="$platform Simulator" -v family="$1" '
             index($0, "platform:" platform ",") && index($0, "name:" family) && !/error:/ {
@@ -110,11 +122,13 @@ if [[ -n "${2:-}" ]]; then
     wait "$waking" || true
     xcrun simctl bootstatus "$id" -b >/dev/null || true
     echo "Built the tests and woke the simulator in ${SECONDS}s."
-    # Say what happened to each test whether or not they all passed. One that gets stuck fails by name after four minutes.
+    # Say what happened to each test whether or not they all passed. One that gets stuck fails by name after four minutes, or ten if it's got a whole game to play.
     result=0
+    longest=240
+    if [[ "$tests" == OfficeNounTVHands ]]; then longest=600; fi
     xcodebuild -quiet "${project[@]}" -configuration Debug -destination "id=$id" \
         -resultBundlePath "$work/Station.xcresult" -parallel-testing-enabled NO \
-        -test-timeouts-enabled YES -default-test-execution-time-allowance 240 -maximum-test-execution-time-allowance 240 \
+        -test-timeouts-enabled YES -default-test-execution-time-allowance "$longest" -maximum-test-execution-time-allowance "$longest" \
         "${flags[@]}" test-without-building || result=$?
     xcrun xcresulttool get test-results tests --path "$work/Station.xcresult" | python3 -c '
 import json, sys
@@ -122,11 +136,22 @@ def walk(node):
     if node.get("nodeType") == "Test Case": print(node.get("result"), node.get("duration", ""), node.get("name"))
     for child in node.get("children", []): walk(child)
 for node in json.load(sys.stdin).get("testNodes", []): walk(node)' || true
+    if [[ -n "${OFFICE_PICTURES:-}" ]]; then
+        # Only the ones a test took on purpose. Xcode takes its own when something goes wrong, and there could be anything in those.
+        xcrun xcresulttool export attachments --path "$work/Station.xcresult" --output-path "$work/pictures" >/dev/null || true
+        python3 -c '
+import json, os, shutil, sys
+source, out = sys.argv[1:]
+os.makedirs(out, exist_ok=True)
+for test in json.load(open(os.path.join(source, "manifest.json"))):
+    for taken in test["attachments"]:
+        name = taken.get("suggestedHumanReadableName", "")
+        if name.startswith("tv-"): shutil.copy(os.path.join(source, taken["exportedFileName"]), os.path.join(out, name.split("_")[0] + os.path.splitext(name)[1]))
+' "$work/pictures" "$OFFICE_PICTURES" || true
+    fi
     xcrun xcresulttool get test-results summary --path "$work/Station.xcresult" > "$work/summary.json"
     cat "$work/summary.json"
     if [[ "$result" -ne 0 ]]; then exit "$result"; fi
-    expected=8
-    if [[ "$sdk" == iphoneos ]]; then expected=47; fi
     test "$(plutil -extract devicesAndConfigurations.0.passedTests raw "$work/summary.json")" -ge "$expected"
     test "$(plutil -extract devicesAndConfigurations.0.failedTests raw "$work/summary.json")" = 0
     test "$(plutil -extract devicesAndConfigurations.0.skippedTests raw "$work/summary.json")" = 0

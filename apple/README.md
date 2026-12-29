@@ -7,8 +7,8 @@ Open [OfficeNoun.xcodeproj](OfficeNoun.xcodeproj) in Xcode, pick a shared scheme
 | Scheme | Destination | Minimum | Made from |
 | --- | --- | --- | --- |
 | `OfficeNoun` | iPhone, with a widget | iOS 17 | `Phone`, `Core`, two files of `App` |
-| `OfficeNounTV` | Apple TV | tvOS 17 | `App`, `Core` |
-| `OfficeNounMac` | Mac | macOS 14 | `App`, `Core` |
+| `OfficeNounTV` | Apple TV | tvOS 17 | `App`, `Core`, five files of `Phone` |
+| `OfficeNounMac` | Mac | macOS 14 | `App`, `Core`, five files of `Phone` |
 
 Use Xcode 26 with the simulator you want installed. A simulator needs no developer account. A real device needs an Apple Developer team.
 
@@ -23,9 +23,9 @@ Use Xcode 26 with the simulator you want installed. A simulator needs no develop
 - **Being rung.** There's a bell by today's card, and by anything that isn't on every day. Nobody's asked about notifications until they've touched one. The phone works them out by itself, a week at a time, so if you stop coming by it stops ringing.
 - **The television.** Turn the phone on its side. It has Picture in Picture and AirPlay.
 - **The gift shop.** It's on the way out, at the foot of the map. It has one coin in it, which isn't for sale. Flick it when you can't decide.
-- **After hours.** The moon opens four games for people in the same room, and three of them only need one phone. In **don't wake the owl** it stands on a shelf and you creep up on him. **Air field** is air hockey in the dark: it lies flat between two of you, and the puck's the only lamp. In **new here** you hold it to your forehead and everybody else acts out who you are. **Look up** is your half of the games on the television, and it wants a phone each. Yours is a drum for your horse, a run of glass to play, a desk bell to ring or four plates to press, lit in the colour the television gave you.
+- **After hours.** The moon opens four games for people in the same room, and three of them only need one phone. In **don't wake the owl** it stands on a shelf and you creep up on him. **Air field** is air hockey in the dark: it lies flat between two of you, and the puck's the only lamp. In **new here** you hold it to your forehead and everybody else acts out who you are. **Look up** is your half of the games on the television, and it wants a phone each. Yours is a drum for your horse, a run of glass to play, a desk bell to ring or four plates to press, lit in the colour the television gave you. Nobody needs the app to join in: the square on the television opens the same thing in any phone's browser.
 - **Sound and touch.** Every sound moves the light, though never on a picture: those stay as they were made. Anything you do yourself you can feel. It keeps quiet for the ring switch unless you ask it not to. Reduce Motion, VoiceOver and larger type all work.
-- **Links.** `officenoun://you`, `map`, `cards`, `shop`, `hours`, `tv`, and one for each game: `owl`, `field`, `here` and `up`. The square on the television says `join`, with the room's letters and its number after that, and goes straight in. Anything else opens the front door.
+- **Links.** `officenoun://you`, `map`, `cards`, `shop`, `hours`, `tv`, and one for each game: `owl`, `field`, `here` and `up`. `join`, with a room's letters and its number after that, goes straight in, and it's what the square on the television says when the television hasn't got a side door. Anything else opens the front door.
 
 The rooms come from the same public files as officenoun.xyz and are kept on the phone, so they're there without a signal. The pictures aren't in this repository. They belong to the artists, hang whole with the name beside them, and are never put next to a coin.
 
@@ -43,6 +43,7 @@ Channel one goes with it. The film on **01 Office** has that coin's numbers on t
 - **Guide** lists what's on in your own time zone, with a filter for artists and one-minute reminders on Mac. A dated copy covers outages.
 - **Nouns** has one for every day since the office opened. Search them, keep the ones you like and save a portrait.
 - **School** has the 36 lessons, on a shared 32-second clock or at your own pace.
+- **After hours** is four games for everybody in the room, and you play them with your phones. For the ones that haven't got the app, the television has a side door: a very small web server that gives a phone's browser one page, the app's own drawings and a seat. It's only for phones on the same Wi-Fi, it needs no internet, and it's only open while the room is.
 - **Links** go to `officenoun://watch/office`, `guide/walls`, `day/1`, `school/gps`, `saved` and `settings`. Unknown channels, days that haven't happened and other people's media addresses are turned away.
 
 ## Build and verify
@@ -75,7 +76,7 @@ Optional checks and release helpers run separately.
 
 ## Source and privacy
 
-The iPhone app asks our own two sites, officenoun.xyz and walls-tv.officenoun.pages.dev, for the list of rooms, the pictures, the owl's timetable, what's on, the office paper and the films. It plays the channel's stream when you turn the phone on its side. A version with channel one in it asks live.officenoun.pages.dev for that. At the track it asks [drand](https://drand.love), a public source of random numbers, for the one that decides the race, which is how it's the same race for everybody. When you send a postcard, iOS fetches the page at elsegundo.xyz that goes with it, to show what you're sending. That's all it asks the internet for. Being rung is between you and your phone: nothing about it's sent anywhere, and we can't tell who's asked. **Look up** talks to a television on your own Wi-Fi, once you've asked it to look for one or pointed the camera at the square on it. It tells the television your name there, your Noun and what your hands are doing, and none of that goes any further. The TV and Mac apps ask for the public [XMLTV schedule](https://officenoun.pages.dev/guide.xml) and play the two streams, and **Artist** sends only the moment you're watching. There's no account, no analytics, no advertising identifier and no wallet. What you've kept stays on the device.
+The iPhone app asks our own two sites, officenoun.xyz and walls-tv.officenoun.pages.dev, for the list of rooms, the pictures, the owl's timetable, what's on, the office paper and the films. It plays the channel's stream when you turn the phone on its side. A version with channel one in it asks live.officenoun.pages.dev for that. At the track it asks [drand](https://drand.love), a public source of random numbers, for the one that decides the race, which is how it's the same race for everybody. When you send a postcard, iOS fetches the page at elsegundo.xyz that goes with it, to show what you're sending. That's all it asks the internet for. Being rung is between you and your phone: nothing about it's sent anywhere, and we can't tell who's asked. **Look up** talks to a television on your own Wi-Fi, once you've asked it to look for one or pointed the camera at the square on it. It tells the television your name there, your Noun and what your hands are doing, and none of that goes any further. A browser at the side door tells it the same, and gets everything it needs from the television. The TV and Mac apps ask for the public [XMLTV schedule](https://officenoun.pages.dev/guide.xml) and play the two streams, and **Artist** sends only the moment you're watching. There's no account, no analytics, no advertising identifier and no wallet. What you've kept stays on the device.
 
 The Nouns artwork is CC0. The clerk, the owl's coat and the lesson cards come from this repository. The lettering is Jost, under the SIL Open Font License, and the licence is in the app. The sounds are ours. Works on the walls belong to the artists named beside them.
 

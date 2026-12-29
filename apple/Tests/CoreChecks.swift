@@ -32,6 +32,7 @@ struct CoreChecks {
         try LookUpNights.run(library)
         try await RoomsChecks.run(library)
         try FrontChecks.run(library)
+        try DoorChecks.run()
         if let path = CommandLine.arguments.dropFirst(2).first {
             let data = try Data(contentsOf: URL(fileURLWithPath: path))
             let now = ProcessInfo.processInfo.environment["OFFICE_DATE"].map(instant) ?? Date()

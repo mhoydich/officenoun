@@ -5,7 +5,20 @@ struct StationScreen: View {
     var television = Layout.isTV
     @Environment(\.dynamicTypeSize) private var textSize
 
+    /// The games want the whole wall. A phone that's come to play has its own half of them, so it's only the television and the Mac that do.
+    private var big: Bool {
+        #if os(macOS)
+        model.section == .arcade
+        #else
+        model.section == .arcade && television
+        #endif
+    }
+
     var body: some View {
+        if big { BigHouse(coordinator: model.arcade, library: model.library) { model.section = .live } } else { station }
+    }
+
+    private var station: some View {
         GeometryReader { geometry in
             let layout = Layout(size: geometry.size, television: television, accessible: textSize.isAccessibilitySize)
             VStack(spacing: 0) {

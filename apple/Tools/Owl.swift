@@ -8,9 +8,9 @@ import UniformTypeIdentifiers
 
 struct Owl {
     enum Light { case on, off, grey }
-    private typealias Paint = SIMD3<Float>
+    typealias Paint = SIMD3<Float>
     private static let side = 1024
-    private let squares: [Paint?]
+    let squares: [Paint?]
 
     /// His thirty-two squares by thirty-two, as they are in the app.
     init(_ file: URL) throws {
@@ -27,8 +27,8 @@ struct Owl {
         }
     }
 
-    private static func linear(_ c: Paint) -> Paint { Paint(pow(c.x, 2.2), pow(c.y, 2.2), pow(c.z, 2.2)) }
-    private static func paint(_ rgb: Int) -> Paint { linear(Paint(Float(rgb >> 16), Float((rgb >> 8) & 255), Float(rgb & 255)) / 255) }
+    static func linear(_ c: Paint) -> Paint { Paint(pow(c.x, 2.2), pow(c.y, 2.2), pow(c.z, 2.2)) }
+    static func paint(_ rgb: Int) -> Paint { linear(Paint(Float(rgb >> 16), Float((rgb >> 8) & 255), Float(rgb & 255)) / 255) }
 
     // Where he stands, in dots from the top left. His glasses are the middle of the picture.
     private static let square = 40, left = 512 - 15 * 40 - 4, top = 184
@@ -42,12 +42,12 @@ struct Owl {
         return squares[row * 32 + column].map { (row, column, $0) }
     }
 
-    private static func isGlasses(_ row: Int, _ column: Int, _ color: Paint) -> Bool {
+    static func isGlasses(_ row: Int, _ column: Int, _ color: Paint) -> Bool {
         (11...16).contains(row) && (7...22).contains(column) && [paint(0xd19a54), paint(0xffffff), paint(0x000000)].contains { simd_distance($0, color) < 0.004 }
     }
 
     /// How much light lands on the wall at a point.
-    private static func fall(_ x: Float, _ y: Float) -> Float {
+    static func fall(_ x: Float, _ y: Float) -> Float {
         let across = max(0, abs(x - 512) - bar.half * 0.5), down = y - tube
         guard down > 0 else { return exp(-pow(across / 120, 2)) * exp(down / 60) }
         let spread = 120 + down * 0.62
@@ -115,7 +115,7 @@ struct Owl {
     private static func eye(_ column: Float) -> Float { Float(left) + (column + 0.5) * Float(square) }
     private static let eyeLine = Float(top) + 14 * Float(square)
     /// Points around one point, for a soft edge.
-    private static let around: [(Int, Int)] = (0..<40).map { i in
+    static let around: [(Int, Int)] = (0..<40).map { i in
         let far = 46 * (Double(i) / 40).squareRoot(), turn = Double(i) * 2.399963
         return (Int(far * cos(turn)), Int(far * sin(turn)))
     }
