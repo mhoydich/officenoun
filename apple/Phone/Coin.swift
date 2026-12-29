@@ -363,12 +363,12 @@ fragment float4 coin(Page in [[stage_in]], constant float4 *u [[buffer(0)]],
         float2 s = float2(p.x - home.x, home.y - rise - p.y), exact = (s + nudge / u[0].w * float2(1, -1)) / radius;
         if (dot(exact, exact) < 1.12) sum += look(exact, m, dots, u, highA, paintA, highB, paintB);
         s /= radius;
-        // Its shadow's on the wall, lower down, and softer the further off it is.
-        float up = max(rise, 0.0) / radius;
-        float2 under = (s + float2(0, .34 + up * .10)) / float2(1.02, max(.16, abs(m[2].z)) * 1.02);
+        // Its shadow's on the wall, lower down, and softer the further off it is. Head over heels it goes flat, and round like a door it goes thin.
+        float up = max(rise, 0.0) / radius, thin = max(.16, abs(m[2].z));
+        float2 under = (s + float2(0, .34 + up * .10)) / (u[3].x > .5 ? float2(1.02, thin * 1.02) : float2(thin * 1.02, 1.02));
         shadow += (1 - smoothstep(.55, 1.25 + up * .2, length(under))) / (1 + up * .5);
         // The one on the counter's darkest where it stands, and all but gone by the time it's up.
-        float2 foot = float2(p.x - home.x, p.y - u[4].z - 6) / float2(radius * (.52 + up * .4), 6 + up * 6);
+        float2 foot = float2(p.x - home.x, p.y - u[4].z - 6) / float2(radius * (u[3].x > .5 ? .52 + up * .4 : .14 + .38 * thin), 6 + up * 6);
         stood += exp(-dot(foot, foot) * 1.15) / (1 + up * up * 8);
         // And whichever side has its back to you throws the lamp at the wall.
         float3 back = m[2].z < 0 ? m[2] : -m[2];
