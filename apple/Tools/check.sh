@@ -9,7 +9,7 @@ swift=(swiftc -j 4 -parse-as-library -swift-version 6 -warnings-as-errors
 station="$PWD/Resources/Station"
 case "${1:-offline}" in
     offline)
-        "${swift[@]}" Core/*.swift Tests/{Core,FairPlay,Gallery,Nap,Puck,NewHere,LookUp,Pocket,Rooms}Checks.swift Tests/PuckPlayers.swift -o "$work/core"
+        "${swift[@]}" Core/*.swift Tests/{Core,FairPlay,Gallery,Nap,Puck,NewHere,LookUp,Pocket,Rooms,Front}Checks.swift Tests/PuckPlayers.swift -o "$work/core"
         if [[ -n "${OFFICE_GUIDE:-}" ]]; then
             "$work/core" "$station" "$OFFICE_GUIDE"
         else
