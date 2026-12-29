@@ -152,6 +152,14 @@ CC0. Copy it.
 
 The lot counts on the page ("81 office nouns queued...") come from `lots` in `site.config.json`.
 
+## The iPhone app's pages
+
+`/app/` says what the app is, `/support/` is help, and `/privacy/#app` is what the app keeps. When the app starts keeping or sending something new, change that part of the privacy page before the app goes out.
+
+`/app/signed-in/` is the way back into the app after somebody signs in through PointCast. Ask PointCast for `client=https://officenoun.xyz`, `scope=card`, `mode=redirect`, `redirect_uri=https://officenoun.xyz/app/signed-in/` and a `state` of 32 to 64 letters, numbers, dashes or underscores. The page opens `officenoun://signed-in` with `pc_state` and either `pc_code` or `pc_error=denied`, and the app has to check that the state is the one it made. GitHub Pages doesn't send a content policy, so the page carries its own. If you edit it, `npm test` says which line of the policy to change.
+
+`node scripts/app-card.mjs` draws the link preview again and prints the owl for the two pages he stands in.
+
 ## Unfurls
 
 The build renders today's day number, Noun and trait line into the static HTML, and writes `today.svg` (the hero image) and `card.png` (1200×630, for og:image and twitter:image) into `dist/` and `public/`. Both are gitignored. `siteUrl` in `site.config.json` sets the absolute card URL.
