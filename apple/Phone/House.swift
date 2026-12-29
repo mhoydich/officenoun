@@ -148,6 +148,7 @@ struct Front: View {
     let house: House
     @Environment(\.scenePhase) private var phase
     @Environment(\.accessibilityReduceMotion) private var still
+    @Environment(\.accessibilityDimFlashingLights) private var dimmed
     @State private var holding: Paper?
     @State private var game: Game?
     /// What the camera read off the television, if that's how you got here.
@@ -217,6 +218,7 @@ struct Front: View {
             house.senses.breeze.calm = still
             if still { house.senses.tilt.stop() } else if phase != .background { house.senses.tilt.start() }
         }
+        .onChange(of: dimmed, initial: true) { house.museum.dimmed = dimmed }
         .onOpenURL(perform: come)
         .task(id: phase == .background) { if phase == .background { house.close() } else { await house.open(still: still) } }
         .task(id: phase == .background) { if phase != .background { await house.greet() } }

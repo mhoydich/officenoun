@@ -92,6 +92,8 @@ final class PhoneHands: XCTestCase {
             XCTAssertTrue(door.waitForExistence(timeout: ages), "\(name); \(only(app))")
             door.tap()
             XCTAssertTrue(out.waitForExistence(timeout: ages), "a way out of \(name); \(only(app))")
+            // A finger lands in the middle of whatever a thing says it is. If the lamp says it's the whole room, that's the wrong place.
+            XCTAssertTrue(out.frame.width < glass(app).frame.width * 0.25 && out.frame.midX > glass(app).frame.width * 0.75, "in \(name) the lamp says it's \(out.frame)")
             out.tap()
             XCTAssertTrue(room.waitForExistence(timeout: ages), "and back from \(name); \(only(app))")
         }

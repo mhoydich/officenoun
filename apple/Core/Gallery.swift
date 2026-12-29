@@ -39,6 +39,11 @@ struct Picture: Codable, Equatable, Identifiable, Sendable {
     let height: Int
 
     var moves: Bool { large?.pathExtension.lowercased() == "mp4" }
+    /// One of them has so many things falling past that a quarter of it goes light and dark together more than three times a second. That isn't safe for everybody, so it keeps still.
+    /// `Tools/Flashes.swift` is how we know, and it's what to run when something new that moves goes up.
+    var flashes: Bool { large.map { Self.restless.contains($0.deletingPathExtension().lastPathComponent) } ?? false }
+    /// By the film and not by its number on the wall, because the film's what was measured. This is skeleton 10, by John Karel, with the footballs coming down.
+    static let restless: Set<String> = ["hzvd9cjc-1014073669330649"]
     var shape: Double { Double(width) / Double(height) }
 }
 

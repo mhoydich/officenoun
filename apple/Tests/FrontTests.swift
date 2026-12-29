@@ -229,10 +229,24 @@ final class FrontTests: XCTestCase {
         }
     }
 
+    /// One of the pictures goes light and dark too fast for some people to look at safely. It keeps still, and they all do for anybody who's asked their phone to go easy on that.
+    @MainActor func testWhatFlashesKeepsStill() throws {
+        let pictures = ["calm", "hzvd9cjc-1014073669330649"].map {
+            Picture(id: $0, name: "Picture", by: "Somebody", kind: .skeleton, gift: false, line: nil, know: nil, words: nil, year: nil, site: nil, page: nil, small: URL(string: "https://officenoun.xyz/p.webp")!, large: URL(string: "https://officenoun.xyz/\($0).mp4"), width: 400, height: 400)
+        }
+        let office = try Office(at: Self.busy), calm = pictures[0]
+        defer { office.shut() }
+        XCTAssertEqual(pictures.map(office.museum.moving), [true, false], "just the one of them")
+        office.museum.dimmed = true
+        XCTAssertFalse(office.museum.moving(calm), "and then none of them")
+    }
+
     /// The lamp's the way out of every room, so it has to be where it looks like it is, for anybody who's listening instead of looking. Even in a room that opens with nothing else in it yet.
     @MainActor func testTheLampIsWhereItLooksLikeItIs() async throws {
         let office = try Office(at: Self.busy)
         defer { office.shut() }
+        Self.listening(true)
+        defer { Self.listening(false) }
         let library = office.house.library
         let rooms: [(String, AnyView)] = [
             ("colleagues", AnyView(Colleagues(roster: library.roster, today: 128, onClose: {}))),
@@ -251,6 +265,12 @@ final class FrontTests: XCTestCase {
             XCTAssertTrue(place.width < 80 && place.height < 80, "in \(name) it says it’s \(place)")
             XCTAssertTrue(place.midX > window.bounds.width * 0.8 && place.midY < window.bounds.height * 0.2, "in \(name) it says it’s \(place)")
         }
+    }
+    /// A phone only says where things are when there's somebody to say it to. In a test there isn't, unless you tell it there is, and this is how the test kits do it.
+    @MainActor private static func listening(_ on: Bool) {
+        let root = ProcessInfo.processInfo.environment["IPHONE_SIMULATOR_ROOT"] ?? ""
+        guard let library = dlopen(root + "/usr/lib/libAccessibility.dylib", RTLD_LAZY), let place = dlsym(library, "_AXSSetAutomationEnabled") else { return }
+        unsafeBitCast(place, to: (@convention(c) (Int32) -> Void).self)(on ? 1 : 0)
     }
     /// The first thing that's called this, out of everything VoiceOver could read.
     @MainActor private static func heard(_ name: String, in thing: NSObject, _ depth: Int = 0) -> NSObject? {

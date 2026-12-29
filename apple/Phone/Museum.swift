@@ -46,6 +46,9 @@ final class Museum {
     private var flicks = 0
     private var saying: Task<Void, Never>?
     var still = false // Reduce Motion
+    var dimmed = false // Dim Flashing Lights
+    /// Whether a picture that moves should.
+    func moving(_ picture: Picture) -> Bool { !still && !dimmed && !picture.flashes }
     /// Somebody's looking at the room, and not at a bit of paper, a game or the television.
     @ObservationIgnored var watched = true
     /// You've gone somewhere on your own two feet, so nobody needs to tell you how.

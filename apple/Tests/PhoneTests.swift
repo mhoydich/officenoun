@@ -379,7 +379,13 @@ final class PhoneTests: XCTestCase {
         XCTAssertGreaterThan(heard?.pull(4800).left.map(abs).max() ?? 0, 0.05, "it lands")
         await flip.toss(0, still: true)
         XCTAssertTrue(!flip.dark && !flip.headsUp && flip.run == 2)
-        await flip.toss(0, still: false)
+        let up = Flip.Spot(size: CGSize(width: 393, height: 852), top: 59, bottom: 34), last = Task { await flip.toss(0, still: false) }
+        _ = await within(3) { flip.flying }
+        // Gold, brown, gold, brown, eight times a second, isn't safe for everybody. So it's a blur until it comes down, with the whole of the light and the dark in it.
+        let left = CACurrentMediaTime(), seen = (1...6).map { flip.scene(up, at: left + Double($0) * 0.1, shutter: 0, tilt: .zero, still: false) }.filter(\.tossed)
+        XCTAssertTrue(seen.count > 3 && seen.allSatisfy { $0.turn.y - $0.turn.x > .pi * 0.99 }, "in the air it’s a blur")
+        XCTAssertEqual([0, 0.5, 1].map(Flip.blur), [0, 1, 0], "and not before, or after")
+        await last.value
         XCTAssertTrue(flip.headsUp && flip.run == 1)
 
         let art = try XCTUnwrap(Look.sprite(folder.appendingPathComponent("Guard.png"))), glasses = try XCTUnwrap(Look.sprite(folder.appendingPathComponent("Glasses.png")))

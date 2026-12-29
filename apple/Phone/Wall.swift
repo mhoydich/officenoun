@@ -327,7 +327,7 @@ struct Frame: View {
                     if let still = museum.art.still(picture) {
                         Image(decorative: still, scale: 1).resizable().interpolation(.high).aspectRatio(picture.shape, contentMode: .fit).transition(.opacity)
                     }
-                    if lit, !museum.still, let film = museum.art.film(picture) { Moving(film: film).transition(.opacity) }
+                    if lit, museum.moving(picture), let film = museum.art.film(picture) { Moving(film: film).transition(.opacity) }
                 }
             }
             .frame(width: size.width, height: size.height)
