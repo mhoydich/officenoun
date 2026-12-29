@@ -25,12 +25,12 @@ static half line(float far, float wide, float hair) { return half(saturate((wide
 static half fade(float far, float reach) { float k = reach * reach / (far * far + reach * reach); return half(k * k); }
 static float along(float2 p, float2 a, float2 b) { float2 d = b - a, e = p - a - d * saturate(dot(p - a, d) / max(dot(d, d), 1e-4)); return dot(e, e); }
 
-/// How far it is to the edge of the field, and to the line that's drawn there, which has a gap in it at each end.
+/// How far it is to the edge of the field, and to the line that's drawn there, which stops at a bead of glass each side of a goal.
 static float2 edges(float2 q, float end, float goal) {
     float2 corner = abs(q) - float2(200, end) + 60;
-    float wall = min(max(corner.x, corner.y), 0.0) + length(max(corner, 0.0)) - 60;
-    bool gap = abs(q.x) < goal && abs(q.y) > 60;
-    return float2(wall, gap ? length(float2(goal - abs(q.x), abs(q.y) - end + .8)) : abs(wall + .8));
+    float wall = min(max(corner.x, corner.y), 0.0) + length(max(corner, 0.0)) - 60, post = length(abs(q) - float2(goal + 6, end)) - 6;
+    bool gap = post < 0 || (abs(q.x) < goal && abs(q.y) > 60);
+    return float2(wall, gap ? abs(post + .8) : min(abs(wall + .8), abs(post + .8)));
 }
 
 /// The lamp over the end somebody's won at.

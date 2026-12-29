@@ -93,7 +93,8 @@ extension AirField {
         func close() {
             guard awake else { return }
             awake = false
-            for side in Rink.Side.allCases { lift(side) }
+            fingers = Rink.Both(near: false, far: false)
+            rink.pause()
             band.stop()
         }
 
@@ -102,7 +103,9 @@ extension AirField {
             let today = Self.tonight(), busy = if case .over = rink.phase { false } else { rink.phase != .dark }
             guard ground.size.width > 0, rink.end != ground.end || (today != day && !busy) else { return }
             if today != day {
-                visitors = Rink.Both(near: .visitor(on: today, roster), far: .visitor(on: today - 1, roster))
+                // Yesterday's, or whoever was last in with glasses you could tell from today's in the dark.
+                let near = Keeper.visitor(on: today, roster), lately = (1...9).lazy.map { [roster] in Keeper.visitor(on: today - $0, roster) }
+                visitors = Rink.Both(near: near, far: lately.first { !$0.clashes(with: near) } ?? .visitor(on: today - 1, roster))
                 owl = owl ?? .owl(folder)
             }
             day = today
@@ -128,7 +131,10 @@ extension AirField {
             if alone { alone = false }
         }
 
-        func move(_ side: Rink.Side, to spot: Rink.Spot) { rink.move(side, to: spot) }
+        func move(_ side: Rink.Side, to spot: Rink.Spot) {
+            fingers[side] = true
+            rink.move(side, to: spot)
+        }
 
         func lift(_ side: Rink.Side) {
             fingers[side] = false
@@ -184,8 +190,9 @@ extension AirField {
                 ahead = tail[i]
             }
             for side in Rink.Side.allCases {
-                let held = fingers[side] || rink.seats[side] == .owl ? 1.0 : 0.4
-                grip[side] += ((rink.hands[side] == nil ? 0 : held) - grip[side]) * (1 - exp(-gone * 9))
+                // With nobody there, there's one waiting for them.
+                let held = rink.hands[side] == nil ? 0.45 : fingers[side] || rink.seats[side] == .owl ? 1 : 0.4
+                grip[side] += (held - grip[side]) * (1 - exp(-gone * 9))
             }
         }
 
@@ -196,16 +203,16 @@ extension AirField {
             return keeper.map { ($0.left + $0.right) / 2 } ?? SIMD3(1, 0.9, 0.7)
         }
 
-        /// Whoever's playing at an end is stood in the goal there.
+        /// There's a visitor stood in each goal, unless the owl's playing at that end. They come once the light's on.
         private func sit() {
+            guard now > opened + 0.3 else { return }
             for side in Rink.Side.allCases {
-                let there = rink.seats[side] != .empty, owl = rink.seats[side] == .owl
-                guard there != goalies[side].there || (there && owl != goalies[side].owl) else { continue }
-                let before = goalies[side]
+                let before = goalies[side], owl = rink.seats[side] == .owl
+                guard !before.there || owl != before.owl else { continue }
                 goalies[side].wasOwl = before.owl
                 goalies[side].was = before.there
                 goalies[side].owl = owl
-                goalies[side].there = there
+                goalies[side].there = true
                 goalies[side].since = now
                 goalies[side].blink = now + 1.4
             }
