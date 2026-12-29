@@ -78,7 +78,8 @@ final class Band {
 
     /// The phone stops the music for a call, and so does a speaker that's just been switched on. Nobody starts it again but us.
     func carryOn() {
-        guard playing, Self.byHand == nil, !engine.isRunning else { return }
+        guard playing, Self.byHand == nil, !engine.isRunning || isStuck else { return }
+        if isStuck { engine.stop() }
         mixer.clear() // or everything struck while nobody could hear it comes out at once
         #if os(iOS) || os(tvOS)
         try? AVAudioSession.sharedInstance().setActive(true)
@@ -138,8 +139,8 @@ final class Band {
         var at: Double?
         /// Whose it is, so theirs can be stopped without stopping anybody else's. 0 is nobody's.
         var whose = 0
-        /// How many of theirs can be going at once. If this one's one too many, their oldest lets go when it starts.
-        var atOnce = Int.max
+        /// How many of theirs can be going at once. If this one's one too many, their oldest lets go when it starts, and this is how quickly.
+        var atOnce = Int.max, letsGo = 0.03
         /// It's the beat, so it's never the one that makes room.
         var kept = false
     }
@@ -148,7 +149,10 @@ final class Band {
     private(set) var began: ContinuousClock.Instant?
 
     /// It's been started, and nothing outside has stopped it since.
-    var isGoing: Bool { playing && (Self.byHand != nil || engine.isRunning) }
+    var isGoing: Bool { playing && (Self.byHand != nil || engine.isRunning && !isStuck) }
+
+    /// Sometimes the engine thinks it's running, but the sound card hasn't asked for anything in a while.
+    private var isStuck: Bool { ahead && mixer.late(now) > 3 }
 
     /// What time it is for the band. It counts in the sound card's seconds. By hand, it's how much has been pulled out so far.
     var now: Double { Self.byHand == nil ? Self.card(mach_absolute_time()) : mixer.now }
@@ -169,7 +173,7 @@ final class Band {
     func strike(_ stroke: Stroke) -> Bool {
         guard let sample = sample(stroke.name) else { return false }
         guard playing, stroke.volume > 0 else { return true }
-        mixer.strike(sample, volume: stroke.volume, bend: stroke.bend, side: stroke.side, at: stroke.at, whose: stroke.whose, atOnce: stroke.atOnce, kept: stroke.kept)
+        mixer.strike(sample, volume: stroke.volume, bend: stroke.bend, side: stroke.side, at: stroke.at, whose: stroke.whose, atOnce: stroke.atOnce, letsGo: stroke.letsGo, kept: stroke.kept)
         return true
     }
 
@@ -236,8 +240,8 @@ final class Band {
         let tick = tick
         return AVAudioSourceNode(format: format) { _, time, frames, list in
             guard list.pointee.mNumberBuffers > 1 else { return noErr }
-            // When the first of these will be heard.
-            let says = time.pointee.mFlags.contains(.hostTimeValid) ? Double(time.pointee.mHostTime) * tick : nil
+            // When the first of these will be heard. If the card doesn't say, it's about now.
+            let says = Double(time.pointee.mFlags.contains(.hostTimeValid) ? time.pointee.mHostTime : mach_absolute_time()) * tick
             withUnsafeMutablePointer(to: &list.pointee.mBuffers) { ears in
                 guard let left = ears[0].mData?.assumingMemoryBound(to: Float.self), let right = ears[1].mData?.assumingMemoryBound(to: Float.self) else { return }
                 mixer.render(Int(frames), at: says, left, right)
@@ -314,7 +318,7 @@ final class Mixer: Sendable {
         var still: Float = 1, fades: Float = 1
         /// The moment it's for, if there is one. It isn't known how many samples away that is until the sound card says what time it is.
         var due: Double?
-        var whose = 0, atOnce = Int.max, kept = false
+        var whose = 0, atOnce = Int.max, letsGo: Float = 1, kept = false
         /// Nobody's heard any of it yet.
         var waiting: Bool { waits > 0 || due != nil }
     }
@@ -356,7 +360,7 @@ final class Mixer: Sendable {
                 theirs += 1
                 if their.map({ voices[i].at > voices[$0].at }) ?? true { their = i }
             }
-            if theirs >= atOnce, let their { voices[their].fades = Mixer.letGo } else if all >= most, let oldest { voices[oldest].fades = Mixer.letGo }
+            if theirs >= atOnce, let their { voices[their].fades = voices[new].letsGo } else if all >= most, let oldest { voices[oldest].fades = Mixer.letGo }
         }
 
         /// What the card says wobbles a bit, so it's followed slowly, or two notes would land a hair further apart than they should.
@@ -376,6 +380,8 @@ final class Mixer: Sendable {
 
     /// The moment the next sample's for.
     var now: Double { desk.withLockUnchecked { $0.now } }
+    /// How long ago the sound card ought to have asked for that. If it's never asked for anything, it isn't late.
+    func late(_ now: Double) -> Double { desk.withLockUnchecked { $0.told ? now - $0.now : 0 } }
     var busy: (heard: Int, waiting: Int) {
         desk.withLockUnchecked { desk in
             let waiting = desk.voices.count { $0.waiting }
@@ -384,11 +390,11 @@ final class Mixer: Sendable {
     }
 
     /// After so long, or else at a moment on the sound card's own clock.
-    func strike(_ sample: Sample, volume: Float, bend: Double, side: Float, after delay: TimeInterval = 0, at due: Double? = nil, whose: Int = 0, atOnce: Int = .max, kept: Bool = false) {
+    func strike(_ sample: Sample, volume: Float, bend: Double, side: Float, after delay: TimeInterval = 0, at due: Double? = nil, whose: Int = 0, atOnce: Int = .max, letsGo: Double = 0.03, kept: Bool = false) {
         let turn = (max(-1, min(1, side)) + 1) * .pi / 4, waits = max(0, Int(delay * Self.rate))
         // 1.414, so something in the middle is as loud as it was on its own.
         let loud: Float = volume * 1.414
-        let voice = Voice(sample: sample, step: bend * sample.rate / Self.rate, left: loud * cos(turn), right: loud * sin(turn), waits: waits, due: due, whose: whose, atOnce: atOnce, kept: kept)
+        let voice = Voice(sample: sample, step: bend * sample.rate / Self.rate, left: loud * cos(turn), right: loud * sin(turn), waits: waits, due: due, whose: whose, atOnce: atOnce, letsGo: Self.fades(letsGo), kept: kept)
         desk.withLockUnchecked { desk in
             if crowded {
                 guard desk.voices.count < Self.line else { return }
@@ -400,7 +406,9 @@ final class Mixer: Sendable {
         }
     }
     /// Six thousandths of a second. It's quick, and it doesn't click.
-    private static let letGo = Float(exp(-1 / (0.006 * rate)))
+    private static let letGo = fades(0.006)
+    /// What's left after each sample of something that's down to a third in that long.
+    private static func fades(_ seconds: Double) -> Float { Float(exp(-1 / (max(0.0001, seconds) * rate))) }
 
     func bed(_ name: String, _ sample: Sample, volume: Float, side: Float, loops: Bool, over seconds: Double) {
         let slides = Float(1 - exp(-5 / (max(0.001, seconds) * Self.rate))), turn = (max(-1, min(1, side)) + 1) * .pi / 4
@@ -424,7 +432,7 @@ final class Mixer: Sendable {
 
     /// Everybody's, or only one person's.
     func damp(_ time: Double, whose: Int? = nil) {
-        let fades = Float(exp(-1 / (time * Self.rate)))
+        let fades = Self.fades(time)
         desk.withLockUnchecked { desk in
             desk.voices.removeAll { $0.waiting && (whose == nil || $0.whose == whose) }
             for i in desk.voices.indices where whose == nil || desk.voices[i].whose == whose { desk.voices[i].fades = fades }
