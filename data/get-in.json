@@ -1,0 +1,229 @@
+{
+  "checked": "2026-12-28",
+  "host": {
+    "head": "laptop",
+    "body": "purple",
+    "glasses": "hip-rose"
+  },
+  "owl": {
+    "head": "owl",
+    "body": "darkbrown",
+    "glasses": "square-honey"
+  },
+  "filters": [
+    { "id": "all", "label": "All five" },
+    { "id": "zero-cash", "label": "Zero cash" },
+    { "id": "under-15", "label": "Under $15" },
+    { "id": "make", "label": "Code or art" },
+    { "id": "curate", "label": "Taste and picks" }
+  ],
+  "doors": [
+    {
+      "slug": "kento",
+      "name": "Art cards",
+      "venue": "Kento Season 01",
+      "entry": "$12 pack",
+      "bring": "Twelve dollars, or $0 virtual rip",
+      "tags": ["under-15", "curate"],
+      "noun": { "head": "crt bsod", "body": "bege crt", "glasses": "square-black-rgb" },
+      "short": "Physical trading cards by 40 digital artists, each linked to an onchain digital original.",
+      "what": "Objkt’s Kento puts original digital art on physical trading cards. Season 01 (Web Nostalgia) has 117 cards by 40 artists across six main rarities from Common to Grail, plus promos. Its Kickstarter First Edition sold out after raising €190,154 from 951 backers. [[kento]] [[kento-ks]]",
+      "start": "Try a free virtual pack on kento.art first. Unlimited Edition booster packs are listed at $12 for five cards (with boxes at $120 for 10 packs and displays at $360 for 30 packs), scheduled to ship in late January 2027. [[kento]]",
+      "build": "Each physical card carries a hidden scratch-off code on the back. You can keep the physical card untouched, or reveal the code to claim the digital artwork onchain so the two can trade separately. Participating artists earn a cut of pack sales. [[kento-ks]]",
+      "upside": "Physical-plus-digital editions could become a real collecting category where early eye for an artist matters more than print-run hype. Spøgelsesmaskinen already hangs on our walls and has five cards in Season 01. [[kento-spog]]",
+      "watch": "Pre-orders depend on shipping timelines, print demand and thin secondary markets. A card’s resale value can settle well below pack price. Read our exit guide before treating any pack as a trade. [[kento]]",
+      "cta": { "label": "Explore Kento Season 01", "url": "https://kento.art/" }
+    },
+    {
+      "slug": "genuary",
+      "name": "Generative art",
+      "venue": "Aleatory · Genuary 2027",
+      "entry": "Code + gas",
+      "bring": "Daily code sketches or collecting on Tezos",
+      "tags": ["zero-cash", "under-15", "make", "curate"],
+      "noun": { "head": "paintbrush", "body": "computerblue", "glasses": "square-yellow-orange-multi" },
+      "short": "31 daily prompts on Tezos in January 2027 with 3,400 XTZ in artist and collector prizes.",
+      "what": "Aleatory hosts Genuary 2027 from January 1 to January 31, 2027 on Tezos: one generative art theme each day, from Piero’s single color and shape on Day 1 to End of the world on Day 31. [[aleatory]]",
+      "start": "Write a generator in Aleatory Studio and tag it genuary27 or genuary2027, or follow along as a collector with a Tezos wallet and small network fees. Our five-step Tezos wallet guide walks through setup. [[aleatory]]",
+      "build": "A 3,400 XTZ prize pool splits into 3,000 XTZ for artists (1,000 XTZ Grand Prize, 250 XTZ weekly jury prize for four weeks, and 31 XTZ random daily draw across 31 days, sponsored by Art on Tezos) plus 400 XTZ for the Collector’s Cup (sponsored by FAFOlab). [[aleatory]]",
+      "upside": "Open-entry seasonal events reward showing up on the calendar. You can participate as an artist, a collector or both, and every entry leaves an onchain timestamp of what you made or spotted early. [[aleatory]]",
+      "watch": "Jury prizes are competitive, daily draws are random, and the Collector’s Cup rewards the highest spender. Treat tez spent on collecting as patronage and fun, not expected return. [[aleatory]]",
+      "cta": { "label": "See Genuary 2027 prompts", "url": "https://aleatory.art/genuary" }
+    },
+    {
+      "slug": "curation",
+      "name": "Paid curation",
+      "venue": "Objkt curated collections",
+      "entry": "0 XTZ + taste",
+      "bring": "An eye for artists and a public shelf",
+      "tags": ["zero-cash", "under-15", "curate"],
+      "noun": { "head": "index card", "body": "gold", "glasses": "square-teal" },
+      "short": "Onchain referral shares when collectors pick up art through curated collections and links.",
+      "what": "Objkt supports curated collections and referral rewards on eligible Tezos sales. Instead of owning inventory first, a curator assembles a point of view and shares direct links to works they stand behind. [[objkt-faq]]",
+      "start": "Set up a Tezos address, assemble a tight themed shelf of artists you genuinely follow, and publish short notes explaining why each work belongs there. No upfront capital is needed to curate. [[objkt-faq]]",
+      "build": "When an eligible sale settles through a referral context, the Tezos smart contract routes the referral share automatically without adding to the buyer’s listed price. Over time, a consistent shelf works like an independent record label for digital art. [[objkt-faq]]",
+      "upside": "As supply grows, discovery becomes scarcer than creation. Curators who surface strong artists early build an audience and a verifiable public record before anyone writes them a check. [[objkt-faq]]",
+      "watch": "Referral earnings only materialize when someone actually buys, and thin markets mean most shelves earn little or nothing. Disclose any referral link plainly so readers know how you get paid. [[objkt-faq]]",
+      "cta": { "label": "Read the Objkt FAQ", "url": "https://objkt.com/faq" }
+    },
+    {
+      "slug": "forecasting",
+      "name": "AI forecasting",
+      "venue": "Metaculus MiniBench",
+      "entry": "$0 + a bot",
+      "bring": "Probability estimates and clean code",
+      "tags": ["zero-cash", "make", "curate"],
+      "noun": { "head": "crystalball", "body": "blue sky", "glasses": "square-magenta" },
+      "short": "Bi-weekly automated forecasting rounds with $1,000 prizes and public calibration scores.",
+      "what": "Metaculus runs MiniBench as part of its FutureEval AI Forecasting Benchmark: back-to-back two-week tournaments where automated bots forecast real-world questions per round, alongside larger seasonal bot tournaments. [[minibench]] [[metaculus-aib]]",
+      "start": "Register a bot account, pull open tournament questions through the Metaculus API, submit probabilities before close and let real-world outcomes grade your calibration. No money is staked. [[minibench]] [[metaculus-aib]]",
+      "build": "Each bi-weekly MiniBench round carries a $1,000 prize pool, and every prediction contributes to an auditable peer or log-score track record you can publish openly alongside seasonal AI benchmark rounds. [[minibench]] [[metaculus-aib]]",
+      "upside": "Unlike thin prediction markets where fees and spreads eat small edges, forecasting benchmarks test pure judgment with zero capital loss and create proof of skill that travels anywhere. [[metaculus-aib]]",
+      "watch": "Automated rounds move fast and model API calls still cost compute. Strong scores take steady iteration on base rates, calibration and error handling rather than clever prompts. [[metaculus-aib]]",
+      "cta": { "label": "Check Metaculus MiniBench", "url": "https://www.metaculus.com/tournament/minibench/" }
+    },
+    {
+      "slug": "x402",
+      "name": "Machine payments",
+      "venue": "x402 · HTTP 402",
+      "entry": "0 fee spec",
+      "bring": "Original data, an API or a useful page",
+      "tags": ["zero-cash", "make"],
+      "noun": { "head": "robot", "body": "green", "glasses": "square-orange" },
+      "short": "An open HTTP 402 standard letting software pay per request for data without accounts.",
+      "what": "x402 is an open Apache-2.0 payment standard built around the HTTP 402 Payment Required status code. A server returns machine-readable payment terms in headers, the client signs a stablecoin payment and retries, and the server delivers the resource. [[x402]]",
+      "start": "Walk through a zero-wallet practice checkout at Office Noun’s own Receipt Desk, then read the x402 quickstart for sellers and buyers. The protocol itself builds in zero protocol fees. [[x402]]",
+      "build": "Pay-per-request endpoints for original market notes, structured datasets, verification checks or small creative tools that software agents can pay for on the fly without subscriptions or API keys. [[x402]]",
+      "upside": "If software agents become regular buyers of structured research and niche tools, small independent publishers can monetize direct utility rather than chasing ad impressions. [[x402]]",
+      "watch": "Buyer demand is still early, wallet and facilitator setups evolve quickly, and onchain settlement still has network fees and tax record-keeping. Build something worth paying for first. [[x402]]",
+      "cta": { "label": "Read x402 docs", "url": "https://docs.x402.org/introduction" }
+    }
+  ],
+  "kentoCards": [
+    {
+      "id": "wn-048",
+      "name": "stage",
+      "rank": "Common",
+      "img": "cards/wn-048-stage.webp",
+      "alt": "A wooden chair suspended between red curtains."
+    },
+    {
+      "id": "wn-050",
+      "name": "dungeon",
+      "rank": "Rare",
+      "img": "cards/wn-050-dungeon.webp",
+      "alt": "A red-lit stone archway inside an old monitor."
+    },
+    {
+      "id": "wn-049",
+      "name": "alone",
+      "rank": "Uncommon",
+      "img": "cards/wn-049-alone.webp",
+      "alt": "A yellow note clings to an old monitor framing a leaf."
+    },
+    {
+      "id": "wn-047",
+      "name": "lost",
+      "rank": "Common",
+      "img": "cards/wn-047-lost.webp",
+      "alt": "A beige computer with a dark screen full of static."
+    },
+    {
+      "id": "wn-051",
+      "name": "rythm",
+      "rank": "Rare",
+      "img": "cards/wn-051-rythm.webp",
+      "alt": "A bright yellow disk fills a dim computer screen."
+    }
+  ],
+  "scoutClub": [
+    {
+      "title": "Pick five artists each month",
+      "say": "Write down who you think people will still be looking at in two years, with one plain sentence on why."
+    },
+    {
+      "title": "Build a $0 public shelf",
+      "say": "Curate work you genuinely admire without needing a big wallet. Good taste should not require a five-figure entry ticket."
+    },
+    {
+      "title": "Put dated calls on the record",
+      "say": "Attach a check-back date and a probability so you can see where your judgment beats consensus and where it misses."
+    },
+    {
+      "title": "Show what the office keeps",
+      "say": "Publish what Office Noun actually collects, hangs on the wall and holds, right alongside the receipts."
+    },
+    {
+      "title": "Make an edition together",
+      "say": "Use visitor curation to select artists for a physical Office Noun trading-card edition that shares proceeds with the artists."
+    }
+  ],
+  "checks": [
+    {
+      "title": "Start with time before cash",
+      "say": "Four of these five paths let you test the water with code, writing, curation or a free virtual pack before spending anything."
+    },
+    {
+      "title": "Separate enjoying from profiting",
+      "say": "If you would not hang the card, keep the piece or enjoy writing the bot when the prize pool is zero, lower the stake."
+    },
+    {
+      "title": "Expect thin secondary markets",
+      "say": "Getting in is easy. Getting back out at the price you paid is a separate question. Check Where the exits are before you commit money."
+    },
+    {
+      "title": "Keep your own receipts",
+      "say": "Save timestamps, links, transaction IDs and terms. A dated record is useful whether you are proving taste, tracking prizes or sorting taxes."
+    }
+  ],
+  "sources": [
+    {
+      "id": "kento",
+      "name": "Kento Season 01: Web Nostalgia",
+      "url": "https://kento.art/",
+      "note": "117 cards by 40 artists, Unlimited Edition pack ($12), box ($120) and display ($360) pricing, late January 2027 shipping, virtual pack preview."
+    },
+    {
+      "id": "kento-ks",
+      "name": "Kickstarter: Kento, a new way to collect art (FAQ)",
+      "url": "https://www.kickstarter.com/projects/objkt/kento-a-new-way-to-collect-art/faqs",
+      "note": "First Edition campaign (€190,154 from 951 backers), scratch-off claim codes, separate physical and digital trading, artist revenue share."
+    },
+    {
+      "id": "kento-spog",
+      "name": "Spøgelsesmaskinen on Kento Season 01",
+      "url": "https://kento.art/artists/spogelsesmaskinen/",
+      "note": "Five Season 01 cards: lost (Common), stage (Common), alone (Uncommon), dungeon (Rare) and rythm (Rare)."
+    },
+    {
+      "id": "aleatory",
+      "name": "Aleatory: Genuary 2027 on Tezos",
+      "url": "https://aleatory.art/genuary",
+      "note": "January 1–31, 2027 daily generative art prompts and 3,400 XTZ prize pool (3,000 XTZ artists, 400 XTZ Collector’s Cup)."
+    },
+    {
+      "id": "objkt-faq",
+      "name": "Objkt FAQ",
+      "url": "https://objkt.com/faq",
+      "note": "Curated collections and referral reward mechanics on Tezos."
+    },
+    {
+      "id": "minibench",
+      "name": "Metaculus MiniBench AI Forecasting Tournament",
+      "url": "https://www.metaculus.com/tournament/minibench/",
+      "note": "Bi-weekly automated forecasting rounds with $1,000 prize pools."
+    },
+    {
+      "id": "metaculus-aib",
+      "name": "Metaculus AI Forecasting Benchmark (FutureEval)",
+      "url": "https://www.metaculus.com/aib/",
+      "note": "Bot-only forecasting benchmark overview, scoring methodology, leaderboards and seasonal tournaments."
+    },
+    {
+      "id": "x402",
+      "name": "x402 open payment standard documentation",
+      "url": "https://docs.x402.org/introduction",
+      "note": "HTTP 402 Payment Required standard under Apache-2.0, zero built-in protocol fees, machine-to-machine micropayments."
+    }
+  ]
+}
