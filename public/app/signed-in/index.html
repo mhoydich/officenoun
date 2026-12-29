@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex, nofollow, noarchive">
 <!-- This page asks for nothing, from here or anywhere else, so everything it needs is in it. The two hashes stand for the
      style and the script below. Change either and npm test says what the new one is. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-+0RQBBhyV6PBF5jLjkyPSWcJGf2fsRSVlA4nDmN/8iY='; style-src 'sha256-xBNr/lTq18LlMEJffgJUAqgHj62SDt39Udxo7o0If5E='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-OX9e1gVYJeoNX5u5yS6CnK/Fr5rPGJ8pz9Ci7ir7YwU='; style-src 'sha256-J1w0sSsJ6eOuT7j95v8P8dg8zA2H1Q89kyBmGMeSguk='; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#5a5a94">
 <title>Back to the app · Office Noun</title>
@@ -15,8 +15,8 @@
 *{box-sizing:border-box}
 html{background:#1f244b;color:#fff0d6;font:500 1.15rem/1.4 Jost,Futura,"Avenir Next",system-ui,sans-serif;-webkit-text-size-adjust:100%}
 body{display:flex;flex-direction:column;align-items:center;min-height:100vh;min-height:100dvh;margin:0;background:radial-gradient(ellipse max(76vw,62vh) 110vh at 50% 0,#5a5a94,#4e4f83 26%,#40426b 49%,#2f325a 76%,#1f244b)}
-main{max-width:31rem;padding:max(3.2rem,9vh) 1.4rem 2.4rem;text-align:center}
-h1{margin:0 0 .7rem;font-size:clamp(2rem,8vw,3.2rem);font-weight:700;line-height:1.05;letter-spacing:-.018em;text-wrap:balance}
+main{width:100%;max-width:31rem;padding:max(3.2rem,9vh) 1.4rem 2.4rem;text-align:center}
+h1{margin:0 0 .7rem;font-size:clamp(min(2rem,13vw),8vw,3.2rem);font-weight:700;line-height:1.05;letter-spacing:-.018em;text-wrap:balance}
 p{margin:0 0 1rem;text-wrap:balance}
 a{color:inherit;font-weight:700;text-underline-offset:.2em}
 a:focus-visible{outline:3px solid #ffb81f;outline-offset:3px}
@@ -40,7 +40,8 @@ nav a{display:inline-block;padding:.5rem .6rem}
 <script>
 (() => {
   "use strict";
-  // The code in this address works once, for two minutes. It comes out of the bar and the history before anything else happens.
+  // The code in this address works once, for two minutes. It comes out of the address bar, and out of Back and Forward, before
+  // anything else happens. A browser can still keep it in its own list of places you've been.
   const asked = [...new URLSearchParams(location.search)];
   history.replaceState(null, "", location.pathname);
 

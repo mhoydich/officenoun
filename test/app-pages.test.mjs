@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import vm from "node:vm";
 import { createHash } from "node:crypto";
-import { readFile } from "node:fs/promises";
+import { readFile, readdir } from "node:fs/promises";
 import { inflateSync } from "node:zlib";
 import { CARD, LAYERS, OWL, PAINT, dots } from "../scripts/app-card.mjs";
 
@@ -251,10 +251,12 @@ test("a link to the app's page has a picture, and it's the one the script draws"
 test("the help page answers what people will ask, and has somewhere to write to", () => {
   const words = seen(support);
   assert.match(support, /<p class="short">write to us at <a href="mailto:hello@officenoun\.xyz">hello@officenoun\.xyz<\/a>\./, "before anything else");
-  assert.ok(words.includes("in the app, tap the owl. help and privacy are at the top of his map."));
+  assert.ok(words.includes("in the app, tap the owl, and scroll to the top of his map. help and privacy are there. if your letters are set very big, they’re at the bottom."));
   assert.deepEqual([...support.matchAll(/<h2>([^<]*)<\/h2>/g)].map((found) => found[1]), ["if it stays dark", "if the channel won’t play", "if there’s no sound", "the widget", "to start again", "if one of the pictures is yours"]);
   assert.match(words, /if it stays dark it needs a signal the first time, to fetch the pictures\. after that it opens with the ones it has\./);
-  assert.match(words, /ring switch .* pressing the sound button is asking\. so is turning the volume up\./);
+  // With the ring switch on silent the app thinks it's already making a noise, so the first press turns it off.
+  assert.match(words, /ring switch .* has a line through it, press it\. if it hasn’t, press it twice, or turn the volume up\./);
+  assert.match(words, /tap the screen, press the x to go back to the room/, "the x hides after a few seconds");
   assert.match(words, /to start again delete the app and install it again\./);
   assert.match(words, /if one’s yours and you’d rather it wasn’t there, write to us and it comes down the same day\./);
 });
@@ -264,23 +266,47 @@ test("the privacy page has a part for the app, and it says what the app does", (
   assert.match(privacy, /<a href="#app">your part’s further down\.<\/a>/, "the app opens the top of the page");
   for (const line of [
     "there’s nothing to sign in to. it has no ads and no trackers in it.",
-    "it talks to two places: officenoun.xyz, which is this website, and walls-tv.officenoun.pages.dev, which is our tv station.",
+    "by itself it talks to two places: officenoun.xyz, which is this website, and walls-tv.officenoun.pages.dev, which is our tv station.",
+    "a picture or a postcard goes as a link, and your phone fetches the page first, to show you what you’re sending. a picture’s page is on this website. a postcard’s is on elsegundo.xyz, which is ours too.",
     "if the one it has is over ten minutes old",
     "github keeps the internet addresses of people who visit, for security",
     "the live channel comes from the tv station, which is on cloudflare",
-    "when one comes off our walls, your phone deletes its copy the next time it gets the list",
+    "when one comes off our walls, another goes up in its place, and your phone deletes its copy the next time it gets the list",
     "it remembers two things: whether you want the sound on, and that the owl has said hello",
     "it feels which way you’re holding the phone, so it can lean the room a little",
-    "none of that leaves your phone",
+    "it notices how loud you’ve got it, and if you’re plugged in or saving the battery. none of that leaves your phone",
     "we don’t keep the scores",
-    "the app can add that one picture, and it can’t see the others",
+    "a yes lets the app add pictures, and the pass is the only one it adds. it can’t see the ones you’ve got.",
+    "links open in your browser, or in the app they belong to",
     "the widget works by itself on your phone",
     "if you’ve agreed to share with app makers, apple also tells us how often it’s opened and when it crashes",
     "if you’re trying it early through testflight, apple shows us more",
+    "the crash reports come to us too",
+    "which company it’s with, which time zone it’s in and how full the battery is",
     "if you email hello@officenoun.xyz for help, or about anything else, we have your address and what you wrote",
     "ask us to delete them and we will"
   ]) assert.ok(words.includes(line), line);
   assert.match(seen(privacy), /tell @officenoun, or write to hello@officenoun\.xyz, and it comes down/);
+});
+
+test("every address in the app is on the privacy page", async (t) => {
+  const folders = ["Phone", "Widget"].map((name) => new URL(`../apple/${name}/`, import.meta.url));
+  let files;
+  try { files = (await Promise.all(folders.map(async (folder) => (await readdir(folder)).filter((name) => name.endsWith(".swift")).map((name) => new URL(name, folder))))).flat(); } catch (error) {
+    if (error.code !== "ENOENT") throw error;
+    return t.skip("the app isn't in this branch");
+  }
+  files.push(new URL("../apple/Core/Gallery.swift", import.meta.url));
+  const places = new Set((await Promise.all(files.map((file) => readFile(file, "utf8")))).flatMap((code) => [...code.matchAll(/"https?:\/\/([^/"\\]+)/g)].map((found) => found[1])));
+  assert.ok(places.size > 1);
+  for (const place of places) assert.ok(seen(appPart).includes(place), `the app goes to ${place}, and the privacy page doesn't say so`);
+});
+
+test("with big letters, nothing long gets pushed off the side", async () => {
+  // The email address and the tv station's are the longest words on these pages. A phone at 150% has room for about half of one.
+  assert.match(await open("public/privacy/paper.css"), /p,li\{[^}]*overflow-wrap:anywhere/);
+  for (const page of [support, privacy]) assert.match(page, /<link rel="stylesheet" href="(?:\/privacy\/)?paper\.css">/);
+  assert.match(signed, /main\{width:100%;/);
 });
 
 test("the app's pages lead to each other, and nowhere that isn't there", async () => {
@@ -308,5 +334,6 @@ test("they sound like the office", () => {
     assert.doesNotMatch(words, /[!\u2014\u2013]|seamless|simply|effortless|unlock|elevate/, name);
     assert.doesNotMatch(words, /coin|token|\$/, name);
   }
+  assert.doesNotMatch(seen(privacy), /[\u2014\u2013]/);
   for (const html of [app, signed, support, privacy]) for (const [address] of html.replace(/base64,[^)]*/g, "").matchAll(/[\w.+-]+@[\w-]+\.\w+/g)) assert.equal(address, "hello@officenoun.xyz");
 });
