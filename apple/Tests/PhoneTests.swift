@@ -615,6 +615,110 @@ final class PhoneTests: XCTestCase {
         XCTAssertEqual(usher.chosen?.plate, 1)
     }
 
+    /// If you go off somewhere while he's looking he stops, and he takes it up again when you're back. He's never lost one he hadn't found.
+    @MainActor func testHeDoesntLookBehindYourBack() async throws {
+        let wire = Wire(), (usher, home) = try hired(wire)
+        defer { home() }
+        func gone() async { usher.hold(gone: true); let going = Task { await usher.open() }; try? await Task.sleep(for: .milliseconds(60)); going.cancel() }
+
+        usher.hold(gone: true)
+        XCTAssertEqual(wire.left, 0, "he wasn’t looking for anything")
+        usher.press()
+        usher.hold(gone: false)
+        XCTAssertEqual(wire.line, .looking, "somebody’s only pulled the clock down")
+        usher.hold(gone: true)
+        XCTAssertEqual(wire.line, .quiet)
+        await gone()
+        XCTAssertEqual(wire.line, .looking)
+        XCTAssertEqual(usher.page, .looking)
+
+        wire.rooms = [DiscoveredHost(id: "a", serviceName: "a", roomCode: "KEY5", hostName: "The living room")]
+        let found = await within(5) { usher.page == .number }
+        XCTAssertTrue(found)
+        for digit in [4, 8] { usher.key(digit) }
+        await gone()
+        XCTAssertEqual(usher.digits, "48", "it’s where you left it")
+        XCTAssertEqual(usher.page, .number)
+
+        // And if he was halfway in, he tries the same one again.
+        for digit in [2, 9, 1, 5] { usher.key(digit) }
+        await gone()
+        XCTAssertEqual(wire.asked, Array(repeating: Invitation(code: "KEY5", number: "482915"), count: 2))
+    }
+
+    /// You're in one room, and somebody shows you the square for another. If the number's no good, it's the other one's number you're asked for.
+    @MainActor func testTheSquareIsForTheOtherTelevision() async throws {
+        let wire = Wire(), (usher, home) = try hired(wire)
+        defer { home() }
+        let engine = ArcadeEngine(lessons: try library().lessons, today: 127), there = Invitation(code: "B2WX", number: "111111")
+        usher.press()
+        usher.go(DiscoveredHost(id: "a", serviceName: "a", roomCode: "KEY5", hostName: "The living room"))
+        for digit in [4, 8, 2, 9, 1, 5] { usher.key(digit) }
+        wire.say(engine, .derby)
+        // It's said yes, and he hasn't so much as blinked.
+        wire.line = .on
+        usher.invited(there)
+        XCTAssertEqual(wire.left, 1, "out of one before he’s into the other")
+        XCTAssertEqual(wire.asked.last, there)
+        wire.line = .off(.wrongNumber)
+        let shaken = await within(3) { usher.wrong == 1 }
+        XCTAssertTrue(shaken)
+        XCTAssertEqual(usher.page, .number)
+        XCTAssertEqual(usher.room?.roomCode, "B2WX")
+        XCTAssertEqual(usher.digits, "")
+    }
+
+    /// The television hung up without saying why. He has another go, and if that's no better it might be the number, so you get to look at the keys again.
+    @MainActor func testYouCanAlwaysTypeAnotherNumber() async throws {
+        let wire = Wire(), (usher, home) = try hired(wire), wrong = Invitation(code: "KEY5", number: "111111")
+        defer { home() }
+        usher.invited(wrong)
+        for _ in 1...2 {
+            wire.line = .off(.lost)
+            let told = await within(3) { usher.page == .trouble(.lost) }
+            XCTAssertTrue(told, "\(usher.page)")
+            usher.press()
+        }
+        XCTAssertEqual(wire.asked, [wrong, wrong])
+        XCTAssertEqual(usher.page, .looking)
+        XCTAssertEqual(wire.line, .looking)
+    }
+
+    /// Anybody can say they're a television. If it's talking rubbish, everything still draws and he's still there afterwards.
+    @MainActor func testAPhoneOnlyShrugsAtRubbish() async throws {
+        (Cast.folder, Cast.roster) = (try phone(), try library().roster)
+        let wire = Wire(), (usher, home) = try hired(wire)
+        defer { home() }
+        let window = UIWindow(windowScene: try XCTUnwrap(UIApplication.shared.connectedScenes.first as? UIWindowScene)), spot = Spot(size: CGSize(width: 375, height: 667), top: 20, bottom: 0, dots: 2)
+        window.rootViewController = UIHostingController(rootView: ZStack { LookUp.Glow(usher: usher); LookUp.Seat(usher: usher, spot: spot, still: false) })
+        window.isHidden = false
+        defer { window.isHidden = true }
+        let lessons = try library().lessons, long = String(repeating: "Ω", count: 6000)
+        var engine = ArcadeEngine(lessons: lessons, today: 127)
+        await seat(usher, wire, engine, .derby)
+
+        for horse in [2, -1, .max] {
+            let runner = engine.derby.runners[0]
+            engine.derby.runners = (0..<300).map { DerbyRunnerState(id: $0 % 40 - 3, lane: .max, jockeyDay: .min, progress: 1e300, speed: -1e300, strideFrame: .min, cheerEnergy: 9, finishSeconds: 1, supporterIDs: []) } + [runner]
+            (engine.derby.raceNumber, engine.derby.countdown, engine.derby.picks[wire.me.id], engine.derby.winnerHorseID) = (.min, .max, horse, .min)
+            for phase in [DerbySnapshot.Phase.paddock, .countdown, .racing, .finished] { engine.derby.phase = phase; wire.say(engine, .derby); try await Task.sleep(for: .milliseconds(120)) }
+        }
+        for voice in [Int.max, .min, 9, 3] {
+            engine.jam.recentNotes = (0..<400).map { _ in JamNoteEvent(id: UUID(), playerID: Wire.television.id, voice: voice, note: .max, timestamp: 0) }
+            wire.say(engine, .jam)
+            try await Task.sleep(for: .milliseconds(120))
+        }
+        for bell in [-1, Int.min, .max, 6] {
+            for phase in [BellChoirSnapshot.Phase.listening, .playing] { (engine.bells.phase, engine.bells.highlightedBell) = (phase, bell); wire.say(engine, .bells); try await Task.sleep(for: .milliseconds(120)) }
+        }
+        for right in [-1, Int.max] {
+            engine.quiz.question = QuizQuestion(id: long, category: long, prompt: long, options: Array(repeating: long, count: 9), correctIndex: right, explanation: long, lessonCard: nil, nounDay: nil)
+            engine.quiz.roundIndex = .min
+            for phase in [QuizSnapshot.Phase.question, .reveal, .podium] { engine.quiz.phase = phase; wire.say(engine, .quiz); try await Task.sleep(for: .milliseconds(120)) }
+        }
+        XCTAssertEqual(usher.page, .seat)
+    }
+
     /// A real television and two real phones, and they're all in here. Only on the simulator, because a phone in somebody's hand would stop and ask them about the network.
     @MainActor func testTheRightNumberGetsYouInAndTheWrongOneDoesnt() async throws {
         #if targetEnvironment(simulator)
@@ -692,6 +796,7 @@ private final class Seen { var whole: CGFloat = 0 }
 /// A television that isn't there. It does as it's told.
 @MainActor private final class Wire: Cable {
     var line = Line.quiet, rooms: [DiscoveredHost] = [], asked: [Invitation] = []
+    private(set) var left = 0
     private(set) var me = PlayerIdentity(id: UUID(), name: "Accounts", nounDay: 2, colorHex: PlayerIdentity.palette[1], device: .phone, isHost: false, isBot: false, isVerified: true, isReady: false)
     private(set) var world: ArcadeWorldSnapshot?, heard = 0
     static let television = PlayerIdentity(id: UUID(), name: "The living room", nounDay: 1, colorHex: PlayerIdentity.palette[0], device: .tv, isHost: true, isBot: false, isVerified: true, isReady: true)
@@ -702,5 +807,5 @@ private final class Seen { var whole: CGFloat = 0 }
     func join(_ invitation: Invitation) { asked.append(invitation); line = .joining }
     func called(_ badge: Badge) { (me.name, me.nounDay) = (badge.name, badge.day) }
     func send(_ action: ArcadeAction) {}
-    func leave() { line = .quiet }
+    func leave() { (line, left) = (.quiet, left + 1) }
 }

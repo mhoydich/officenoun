@@ -39,10 +39,10 @@ extension Usher {
     func strike(_ bar: Int) {
         let time = CACurrentMediaTime(), bars = bars
         guard bars.indices.contains(bar) else { return }
-        held.insert(bar)
         // If nobody's played anything for a while, the television might be on its front page.
         if time - (rung.values.max() ?? -.infinity) > 20 { tell(.selectGame(.jam)) }
         guard strum.lets(bar, at: time) else { return }
+        held.insert(bar)
         tell(.jamPlayNote(voice: bars[bar].voice, note: bars[bar].note, velocity: 0.85))
         rung[bar] = time
         shine.flare(.init(much: 0.5, lasts: 0.5), at: time)
@@ -135,7 +135,6 @@ private extension Spark {
         case .yours: "Your turn"
         case .lovely: "Lovely"
         case .oops: "Not quite. Listen."
-        case .question: "A question"
         case .right: "That’s right"
         case .wrong: "Not that one"
         default: nil

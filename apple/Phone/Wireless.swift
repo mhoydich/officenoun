@@ -7,8 +7,6 @@ import UIKit
     private var badge: Badge
     private(set) var heard = 0
     private var listening: Set<AnyCancellable> = []
-    /// Where every room was when it was last seen, so a second try at the number goes straight there.
-    private var known: [String: DiscoveredHost] = [:]
     private var wanted: Invitation?
     /// The television thinks we're still there from before. We've been back as somebody new, and that's only worth doing once.
     private var renewed = false
@@ -39,11 +37,10 @@ import UIKit
     }
 
     func join(_ invitation: Invitation) {
-        for host in room.discoveredHosts { known[host.roomCode] = host }
         // Halfway into one room, and then they pointed the camera at another.
         if room.state == .connecting, invitation != wanted { room.disconnect() }
         (wanted, renewed, refusal) = (invitation, false, Refusal())
-        go(invitation)
+        room.join(roomCode: invitation.code, pin: invitation.number)
     }
 
     func called(_ badge: Badge) {
@@ -58,24 +55,22 @@ import UIKit
         room.disconnect()
     }
 
-    private func go(_ invitation: Invitation) {
-        // The one it was found at might not be there any more, so that's only good for one go.
-        if let host = known.removeValue(forKey: invitation.code) { room.join(host: host, pin: invitation.number) } else { room.join(roomCode: invitation.code, pin: invitation.number) }
-    }
-
     private func listen() {
         listening = []
         room.$remoteSnapshot.sink { [weak self] world in if world != nil { self?.heard += 1 } }.store(in: &listening)
         room.$state.sink { [weak self] state in
-            guard let self, case .failed(let reason) = state, Snag(reason) == .twice, !renewed, let wanted else { return }
             // It has to finish failing before it can be let go.
-            Task {
-                self.renewed = true
-                self.room = PartyRoom(localName: self.badge.name, nounDay: self.badge.day)
-                self.listen()
-                self.go(wanted)
-            }
+            if case .failed(let reason) = state, Snag(reason) == .twice { Task { self?.renew() } }
         }.store(in: &listening)
+    }
+
+    /// Back in as somebody new, unless they've given up in the meantime.
+    private func renew() {
+        guard !renewed, let wanted else { return }
+        renewed = true
+        room = PartyRoom(localName: badge.name, nounDay: badge.day)
+        listen()
+        room.join(roomCode: wanted.code, pin: wanted.number)
     }
 
     private func startAgain() {

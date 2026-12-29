@@ -13,6 +13,7 @@ enum LookUpChecks {
         try drums()
         try races()
         try light()
+        try bashed()
         try badges()
         try snags()
         try talk()
@@ -237,9 +238,11 @@ enum LookUpChecks {
             room.does(.quizAnswer(pick))
             guard case .plates(let mine) = room.part else { throw Failure("still four plates") }
             try check(mine.yours == pick && mine.right == nil, "yours stays lit and it still doesn't say")
+            try check(plates.yours(touched: 3) == 3 && plates.yours(touched: nil) == nil && mine.yours(touched: 3) == pick, "it's on as soon as you've touched it")
             room.wait(15)
             guard case .plates(let after) = room.part else { throw Failure("the answer") }
             try check(after.right == question.correctIndex, "now it says")
+            try check(Part.Plates(round: round, answers: question.options, yours: nil, right: question.correctIndex).yours(touched: question.correctIndex) == nil, "too late is too late, even if you were right")
             let news = watch.see(room.world, as: room.you)
             try check(news == [pick == question.correctIndex ? .right : .wrong], "and your phone knows: \(news)")
             room.wait(8.1)
@@ -273,6 +276,12 @@ enum LookUpChecks {
                 try check(remote ? said == 0 : said == rounds.count && said >= 2, "\(phones) of you, \(remote ? "and somebody with the remote" : "and nobody with the remote"): \(said)")
             }
         }
+        // If the television's slow to hear about it, saying it again would skip the answer.
+        var slow = Room(library, phones: 1), nudge = Nudge()
+        slow.game = .quiz
+        slow.does(.quizStart)
+        slow.does(.quizAnswer(0))
+        try check((0..<300).count { nudge.due(slow.world, you: slow.you, at: Double($0) / 30) } == 1, "once is enough, however long it takes")
     }
 
     // MARK: El Segundo Jam
@@ -405,8 +414,27 @@ enum LookUpChecks {
         }
     }
 
+    /// A bar of glass and a bell have got lights of their own, and children hit things.
+    private static func bashed() throws {
+        for rate in stride(from: 0.5, through: 24, by: 0.5) {
+            for down in [0.1, 0.5, 0.9] {
+                var strum = Strum(), hit = -99.0, held = false, next = 0.0, seen: [Double] = []
+                for frame in 0..<900 {
+                    let time = Double(frame) / 60
+                    if time >= next { next += 1 / rate; if strum.lets(4, at: time) { (hit, held) = (time, true) } }
+                    if time >= next - (1 - down) / rate { held = false }
+                    seen.append(Shine.struck(time - hit, held: held, lasts: 0.2))
+                }
+                let flashes = flashes(in: seen)
+                for start in flashes { try check(flashes.count { $0 >= start && $0 < start + 60 } <= 3, "\(rate) a second, and it flashes more than three times in one") }
+                if rate <= 1 { try check(flashes.count >= Int(14 * rate), "it's a light for every time you hit it: \(flashes.count)") }
+            }
+        }
+        try check(Shine.struck(0, lasts: 0.2) == 1 && Shine.struck(3, lasts: 0.35) == 0 && Shine.struck(3, held: true, lasts: 0.2) > 0.5, "on when you hit it, and off again")
+    }
+
     /// Every time it gets a tenth brighter than it's been since the last one, and then a tenth darker.
-    private static func flashes(in seen: [Double]) -> [Int] {
+    static func flashes(in seen: [Double]) -> [Int] {
         var flashes: [Int] = [], low = seen[0], high = seen[0], up = false, began = 0
         for (frame, much) in seen.enumerated() {
             if up { high = max(high, much); if much < high - 0.1 { flashes.append(began); (up, low) = (false, much) } }

@@ -15,6 +15,9 @@ enum Part: Equatable, Sendable {
         let answers: [String]
         /// The one you chose, and, once everybody's allowed to know, the one it was.
         let yours: Int?, right: Int?
+
+        /// Yours goes on as soon as you've touched it. Once everybody's been told, it only counts if the television got it in time.
+        func yours(touched: Int?) -> Int? { yours ?? (right == nil ? touched : nil) }
     }
 
     /// Six to choose from. If they're already in the gate, there's a moment left to choose.

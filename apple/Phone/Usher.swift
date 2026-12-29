@@ -101,12 +101,13 @@ final class Usher {
 
     /// Stays until it's told to stop.
     func open() async {
+        // Somebody can be gone before he's so much as sat up.
+        guard !Task.isCancelled else { return }
         let now = CACurrentMediaTime()
         grace?.cancel()
         (since.began, since.told, since.stirred, since.asked) = (now, now, now, nil)
-        // They've been to settings. It's worth another look.
-        if page == .trouble(.notAllowed) { look() }
-        if sat, cable.line == .quiet, let asked { again(asked) }
+        // They've been to settings, so it's worth another look. Or he'd stopped, because they'd gone.
+        if page == .trouble(.notAllowed) { look() } else if page != .ask, cable.line == .quiet { if let asked { again(asked) } else { cable.look() } }
         while !Task.isCancelled {
             step(CACurrentMediaTime())
             try? await Task.sleep(for: .milliseconds(16))
@@ -117,7 +118,10 @@ final class Usher {
     func hold(gone: Bool) {
         lights.back()
         held = []
-        guard gone, sat, cable.line == .on, grace == nil || grace?.isCancelled == true else { return }
+        guard gone else { return }
+        // If he's still looking for it he stops, or iOS does it for him and it looks as if he'd lost it.
+        if cable.line == .looking || cable.line == .joining { return cable.leave() }
+        guard cable.line == .on, grace == nil || grace?.isCancelled == true else { return }
         let task = UIApplication.shared.beginBackgroundTask()
         grace = Task { [weak self] in
             try? await Task.sleep(for: .seconds(20))
@@ -135,9 +139,12 @@ final class Usher {
 
     /// The camera's read it off the television, so there's nothing to type.
     func invited(_ invitation: Invitation) {
-        guard invitation != asked || line != .on else { return }
-        if line == .on { cable.leave(); sat = false }
-        (page, late, tries) = (.looking, false, 0)
+        let on = cable.line == .on
+        guard invitation != asked || !on else { return }
+        if on { cable.leave(); sat = false }
+        // It might not be the one you were at before.
+        if room?.roomCode != invitation.code { room = nil }
+        (page, digits, late, tries) = (.looking, "", false, 0)
         since.began = CACurrentMediaTime()
         join(invitation)
     }
@@ -152,7 +159,7 @@ final class Usher {
         if page == .back, !late, time - since.began > 4 { late = true }
         if cable.heard != heard, let now = cable.world {
             heard = cable.heard
-            hear(now, time)
+            hear(now.believable, time)
         }
         if page == .up, time - since.began > (part.busy ? 0.8 : 2.3) { page = .seat }
         if line == .on { play(time) }
@@ -212,7 +219,7 @@ final class Usher {
     }
 
     private func turn(to next: Part) {
-        if case .race = next { (drum, stride, since.touched) = (Drum(), 0, CACurrentMediaTime()) }
+        if case .race = next { (stride, since.touched) = (0, CACurrentMediaTime()) }
         switch next {
         case .stable, .paddock: break
         default: choosing = false
@@ -347,6 +354,8 @@ final class Usher {
         switch page {
         case .ask, .trouble(.missing): look()
         case .trouble(.notAllowed): URL(string: UIApplication.openSettingsURLString).map { UIApplication.shared.open($0) }
+        // Twice, with a number that's never worked. It might be the number.
+        case .trouble(.lost) where tries > 0 && asked != kept: look()
         case .trouble: if let asked { tries = 1; again(asked) } else { look() }
         case .you: sit()
         case .stopped: tell(.selectGame(game))

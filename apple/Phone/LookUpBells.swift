@@ -17,7 +17,7 @@ extension LookUp {
                     ZStack(alignment: .topLeading) {
                         ForEach(Array(zip(yours, places)), id: \.0) { bell, place in
                             let age = now - (usher.rung[bell] ?? -99)
-                            Brassy(tint: LookUp.tints[bell % 6], letter: ArcadeEngine.bellNoteNames[bell % 6], lit: how == .ring || how == .lovely ? 1 : how == .quiet ? 0.45 : 0.14, rings: Glass.fades(age, 0.45), down: usher.held.contains(bell),
+                            Brassy(tint: LookUp.tints[bell % 6], letter: ArcadeEngine.bellNoteNames[bell % 6], lit: how == .ring || how == .lovely ? 1 : how == .quiet ? 0.45 : 0.14, rings: Shine.struck(age, lasts: 0.35), down: usher.held.contains(bell),
                                    swings: still || age > 1.4 ? 0 : sin(age * 34) * exp(-age * 3.4) * 2.4, size: place.size)
                                 .position(x: place.midX, y: place.midY)
                         }

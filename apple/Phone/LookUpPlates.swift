@@ -8,7 +8,7 @@ extension LookUp {
         let spot: Spot
         private static let gap: CGFloat = 12
 
-        private var yours: Int? { plates.yours ?? usher.chosen?.plate }
+        private var yours: Int? { plates.yours(touched: usher.chosen?.plate) }
 
         var body: some View {
             let top = spot.way.maxY + 8, tall = spot.size.height - top - max(spot.bottom, 14) - 2
@@ -24,6 +24,8 @@ extension LookUp {
                 .offset(y: top)
             }
             .animation(.easeInOut(duration: 0.3), value: plates)
+            // If you can't see the television, this is the only other place the question is.
+            .announced(usher.world?.quiz.question?.prompt ?? "")
         }
 
         @ViewBuilder private func plate(_ i: Int, _ size: CGSize) -> some View {

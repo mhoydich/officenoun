@@ -14,7 +14,7 @@ extension LookUp {
                     let now = CACurrentMediaTime()
                     ZStack(alignment: .topLeading) {
                         ForEach(Array(rungs.enumerated()), id: \.offset) { i, box in
-                            Bar(size: box.size, color: usher.me.colorHex, lit: max(usher.held.contains(i) ? 0.62 : 0, Self.fades(now - (usher.rung[i] ?? -99), 0.32))).equatable().position(x: box.midX, y: box.midY)
+                            Bar(size: box.size, color: usher.me.colorHex, lit: Shine.struck(now - (usher.rung[i] ?? -99), held: usher.held.contains(i), lasts: 0.2)).equatable().position(x: box.midX, y: box.midY)
                         }
                         ForEach(usher.motes.filter { now - $0.when < 0.8 }) { mote in
                             if !rungs.isEmpty { Drift(box: rungs[min(rungs.count - 1, Int((mote.high * Double(rungs.count - 1)).rounded()))], color: mote.color, age: (now - mote.when) / 0.8, still: still) }
@@ -60,12 +60,6 @@ extension LookUp {
                 let part = count > 1 ? Double(i) / Double(count - 1) : 0, wide = (spot.size.width - 24) * (1 - 0.34 * part)
                 return CGRect(x: (spot.size.width - wide) / 2, y: foot - Double(i + 1) * (high + gap) + gap, width: wide, height: high)
             }
-        }
-
-        /// A bit at a time, and then none at all.
-        static func fades(_ age: TimeInterval, _ lasts: TimeInterval) -> Double {
-            let left = exp(-max(0, age) / lasts)
-            return left < 0.01 ? 0 : left
         }
     }
 

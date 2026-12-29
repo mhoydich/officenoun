@@ -99,6 +99,7 @@
 		4FFD9FC16A523B4C92DB6AAC /* ArcadeTypes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7AD4DD0B5477602CFC423788 /* ArcadeTypes.swift */; };
 		520E5146D6EC46E64B57548E /* Drum.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5EF873937010974E2DDEE1CF /* Drum.swift */; };
 		52EC2137C01F3DAE3B47D81A /* Lights.swift in Sources */ = {isa = PBXBuildFile; fileRef = 303DD8ACB3748D39AFBDD1BE /* Lights.swift */; };
+		5501615EB8791B87A1FF9D8F /* LookUpMirror.swift in Sources */ = {isa = PBXBuildFile; fileRef = F9444946697D4DA855F8932D /* LookUpMirror.swift */; };
 		55147D7A3343BE0D814D26BC /* RosterScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 325E7C9C96DABC009B92CA26 /* RosterScreen.swift */; };
 		55663700134D4EDAF8C0E11D /* Nap.swift in Sources */ = {isa = PBXBuildFile; fileRef = 38F984E92ACB6181C0CDA8B6 /* Nap.swift */; };
 		566B7CAE1918E18E7D4A1C6D /* Remark.swift in Sources */ = {isa = PBXBuildFile; fileRef = 535091ACEC226927C6BB1510 /* Remark.swift */; };
@@ -157,6 +158,7 @@
 		9271F2C590D9D2FFB0F4D0C8 /* AirField.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4CC2309DA776B1885FA4348 /* AirField.swift */; };
 		92C00A9D0FE82DE470793C26 /* Gallery.swift in Sources */ = {isa = PBXBuildFile; fileRef = C53F2DC729A63816F2203FDA /* Gallery.swift */; };
 		9322CE4CED8AF5117FBB2104 /* Hours.swift in Sources */ = {isa = PBXBuildFile; fileRef = 79D13C081DD6EC36FBE8825D /* Hours.swift */; };
+		96FA5F3CF9F1C11C16417D54 /* Doubt.swift in Sources */ = {isa = PBXBuildFile; fileRef = 271E5CCC11FEBCF4BD90FCEF /* Doubt.swift */; };
 		977927B290254BF07345D8CB /* Gallery.swift in Sources */ = {isa = PBXBuildFile; fileRef = C53F2DC729A63816F2203FDA /* Gallery.swift */; };
 		9A1B58356D686B9F2B0D966C /* AirFieldView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 72EA11276683F1DE70655AB4 /* AirFieldView.swift */; };
 		9B20228EAA97AD1EF7D1DBFA /* Lean.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00A7D867BDEFD37CE77C6390 /* Lean.swift */; };
@@ -220,6 +222,7 @@
 		DBE7D3E4C7F8EE55C49333E1 /* Clicks.swift in Sources */ = {isa = PBXBuildFile; fileRef = 94AF304C32DC0F675FB0FD76 /* Clicks.swift */; };
 		DC31085D8B2ECCBE01DDF845 /* Coin.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0AAF88A86CE57B8D2FD5CD59 /* Coin.swift */; };
 		DC3F99A4B3252CF86185C56D /* OfficeNounWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = C4F7821024BB722A2C359ED9 /* OfficeNounWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		DCE8F8775F93144C559CF92F /* Doubt.swift in Sources */ = {isa = PBXBuildFile; fileRef = 271E5CCC11FEBCF4BD90FCEF /* Doubt.swift */; };
 		DD2914135A794E80D36EA46A /* ArcadeTypes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7AD4DD0B5477602CFC423788 /* ArcadeTypes.swift */; };
 		DE70764999BEDEE27946F3CE /* Television.swift in Sources */ = {isa = PBXBuildFile; fileRef = 50B67FB926CB2EF24828D7CF /* Television.swift */; };
 		E0FBA872FDB3D806B7D01A65 /* Parade.swift in Sources */ = {isa = PBXBuildFile; fileRef = EDEB83D44AA9684312C4DEF3 /* Parade.swift */; };
@@ -227,6 +230,7 @@
 		E226C7A1FFA1EFBF45D3320F /* LookUpPlates.swift in Sources */ = {isa = PBXBuildFile; fileRef = 755C472CDDD9663A71A1DDCF /* LookUpPlates.swift */; };
 		E6D596EB40297655FC7E7F0A /* Verdict.swift in Sources */ = {isa = PBXBuildFile; fileRef = F9737291D76D953CE1F4A42C /* Verdict.swift */; };
 		E73AEAC45A5EAF2FF26A28E6 /* PartyRoom.swift in Sources */ = {isa = PBXBuildFile; fileRef = C4DAE1E3E944E893C2BB2B1F /* PartyRoom.swift */; };
+		E742C7BC4B8F64EBD33AB1D2 /* Doubt.swift in Sources */ = {isa = PBXBuildFile; fileRef = 271E5CCC11FEBCF4BD90FCEF /* Doubt.swift */; };
 		EA767A2D44EB29930B0971AC /* Minute.swift in Sources */ = {isa = PBXBuildFile; fileRef = 036105726762B4C02AE7EFE9 /* Minute.swift */; };
 		EC261663DD67140EE68E5B77 /* Horse.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6B57E343958D1DE52B8A4DEB /* Horse.swift */; };
 		F109992E9FFC6B75748F9F58 /* Channel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 82DCB869B6719764E20220CE /* Channel.swift */; };
@@ -311,6 +315,7 @@
 		1F428C27F2CCE424A65B0C08 /* AirFieldFeel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AirFieldFeel.swift; sourceTree = "<group>"; };
 		1FF724665897D161DB6B055A /* StationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StationTests.swift; sourceTree = "<group>"; };
 		238292C6BF8B4BE964A18DB0 /* Card.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Card.swift; sourceTree = "<group>"; };
+		271E5CCC11FEBCF4BD90FCEF /* Doubt.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Doubt.swift; sourceTree = "<group>"; };
 		282BC1D206D666A9C4DF483C /* Wall.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Wall.swift; sourceTree = "<group>"; };
 		303DD8ACB3748D39AFBDD1BE /* Lights.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Lights.swift; sourceTree = "<group>"; };
 		317BC9C51C5A9011EE3667E8 /* CardExporter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CardExporter.swift; sourceTree = "<group>"; };
@@ -426,6 +431,7 @@
 		F081974329274EA34AB0DEBC /* LookUpBells.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LookUpBells.swift; sourceTree = "<group>"; };
 		F345C76555909D282FFB86DE /* Leaflet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Leaflet.swift; sourceTree = "<group>"; };
 		F439A2A0E01706E096FB7C3E /* UsherHands.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UsherHands.swift; sourceTree = "<group>"; };
+		F9444946697D4DA855F8932D /* LookUpMirror.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LookUpMirror.swift; sourceTree = "<group>"; };
 		F9737291D76D953CE1F4A42C /* Verdict.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Verdict.swift; sourceTree = "<group>"; };
 		FAD36E09FF58778B8C3454B0 /* AirFieldUmpire.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AirFieldUmpire.swift; sourceTree = "<group>"; };
 		FC8871F8222ECC5B7C19717A /* LookUpDowns.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LookUpDowns.swift; sourceTree = "<group>"; };
@@ -488,6 +494,7 @@
 				82DCB869B6719764E20220CE /* Channel.swift */,
 				94AF304C32DC0F675FB0FD76 /* Clicks.swift */,
 				C474F90D0565A6A26ABF5BED /* Collection.swift */,
+				271E5CCC11FEBCF4BD90FCEF /* Doubt.swift */,
 				5EF873937010974E2DDEE1CF /* Drum.swift */,
 				C53F2DC729A63816F2203FDA /* Gallery.swift */,
 				9CCF3845DA3878C8A7854820 /* GuideReader.swift */,
@@ -637,6 +644,7 @@
 				C98D2A1EB2F710605F20E623 /* LookUpFoyer.swift */,
 				46B73E817CD601B13B537781 /* LookUpGlass.swift */,
 				E40C0B89D3197C0BFF0B00FD /* LookUpKeys.swift */,
+				F9444946697D4DA855F8932D /* LookUpMirror.swift */,
 				755C472CDDD9663A71A1DDCF /* LookUpPlates.swift */,
 				B0202B9441518C387819D5A3 /* LookUpSeat.swift */,
 				3F2EF6BD1372519DEA903AA6 /* LookUpSets.swift */,
@@ -925,6 +933,7 @@
 				7AB4AC24A7653DDA8164920A /* Collection.swift in Sources */,
 				39A1E6316EB16F937623FE1F /* DerbyScreen.swift in Sources */,
 				45550FD77FD437981165E82A /* Design.swift in Sources */,
+				DCE8F8775F93144C559CF92F /* Doubt.swift in Sources */,
 				FF607A48DB250E69BC8A77AA /* Drum.swift in Sources */,
 				977927B290254BF07345D8CB /* Gallery.swift in Sources */,
 				35328E9C5AB0A5399520A1EE /* GuideReader.swift in Sources */,
@@ -1007,6 +1016,7 @@
 				DC31085D8B2ECCBE01DDF845 /* Coin.swift in Sources */,
 				A7FB2985AFB8B46C009F0783 /* CoinView.swift in Sources */,
 				D272F43FC3CD481DF2B7F56D /* Collection.swift in Sources */,
+				96FA5F3CF9F1C11C16417D54 /* Doubt.swift in Sources */,
 				520E5146D6EC46E64B57548E /* Drum.swift in Sources */,
 				372B4D5A477078F12E2B4407 /* Flare.swift in Sources */,
 				FF2BD04FA149F96235BD9805 /* Flip.swift in Sources */,
@@ -1027,6 +1037,7 @@
 				C5B459274D9DA2374BF118D3 /* LookUpFoyer.swift in Sources */,
 				8B784E16C2AAF856AB67742A /* LookUpGlass.swift in Sources */,
 				5CF1ED311DCFE90792D6BFBA /* LookUpKeys.swift in Sources */,
+				5501615EB8791B87A1FF9D8F /* LookUpMirror.swift in Sources */,
 				E226C7A1FFA1EFBF45D3320F /* LookUpPlates.swift in Sources */,
 				9F76AC61A91BBC81DD145162 /* LookUpSeat.swift in Sources */,
 				777C0C11BEF850DC0BF279A4 /* LookUpSets.swift in Sources */,
@@ -1109,6 +1120,7 @@
 				B272BC4FCCA9888E65A826DD /* Collection.swift in Sources */,
 				1DCA4A24E5A7CFA8C7FB2D62 /* DerbyScreen.swift in Sources */,
 				6BEBE43157D260CA543A2C2E /* Design.swift in Sources */,
+				E742C7BC4B8F64EBD33AB1D2 /* Doubt.swift in Sources */,
 				43109225FF25B89F31E37104 /* Drum.swift in Sources */,
 				7437AF9D786EFC95666A3386 /* Gallery.swift in Sources */,
 				F9158820282FB83C4D8CDFDC /* GuideReader.swift in Sources */,
