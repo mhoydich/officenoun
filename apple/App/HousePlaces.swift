@@ -16,7 +16,7 @@ enum HousePlaces {
         switch game {
         case nil: side(744)
         case .bells: side(864)
-        case .quiz: side(world.quiz.phase == .lobby ? 275 : questions(answering(world).count).owl)
+        case .quiz: side(world.quiz.phase == .lobby ? 275 : questions(answering(world), world.quiz.scores).owl)
         case .derby, .jam: 0
         }
     }
@@ -48,9 +48,9 @@ enum HousePlaces {
             let own = Shares.bells(for: who, among: players)
             return own.isEmpty ? 0 : own.reduce(0) { $0 + bell($1, among: players) } / Float(own.count)
         case .quiz:
-            let all = answering(world), asked = questions(all.count)
+            let all = answering(world)
             guard let place = all.firstIndex(of: who) else { return 0 }
-            guard world.quiz.phase == .lobby else { return side(asked.first + asked.apart * Double(place)) }
+            guard world.quiz.phase == .lobby else { return side(questions(all, world.quiz.scores).people[place]) }
             // Until he's asked them something they're standing to one side of him. (`BigQuizPlaces`)
             let square = all.count < 6 ? 8.0 : all.count < 8 ? 7 : 6
             return side(1182 + row(place, of: all.count, square * 31, within: 1284 - square * 23))
@@ -64,7 +64,7 @@ enum HousePlaces {
         guard let door = doors.firstIndex(where: { $0.contains(who) }), let place = doors[door].firstIndex(of: who) else { return 0 }
         func middle(_ i: Int) -> Double { 96 + 288 * (Double(i) + 0.5) }
         let taken = doors.indices.filter { !doors[$0].isEmpty }, many = doors[door].count
-        let low = taken.last { $0 < door }.map { (middle($0) + middle(door)) / 2 } ?? 96, high = taken.first { $0 > door }.map { (middle($0) + middle(door)) / 2 } ?? 1824
+        let low = taken.last { $0 < door }.map { (middle($0) + middle(door)) / 2 } ?? 116, high = taken.first { $0 > door }.map { (middle($0) + middle(door)) / 2 } ?? 1824
         let room = high - low - 120, half = min(124 * Double(many - 1), room) / 2 + 60
         return side(min(high - half, max(low + half, middle(door))) + row(place, of: many, 124, within: room))
     }
@@ -82,11 +82,12 @@ enum HousePlaces {
         }.map(\.element)
     }
 
-    /// The owl, then the first of them, and how far it is from each to the next. (`BigQuizPlaces`, but there two people who are level stand a bit closer, and nobody'll hear that.)
-    private static func questions(_ many: Int) -> (owl: Double, first: Double, apart: Double) {
-        let square = many < 8 ? 8.0 : 7, half = square * 11.5, first = 104 + half + square * (many < 7 ? 5 : 3), gaps = Double(max(0, many - 1))
-        let apart = min(square * 31, (1648 - first - half) / max(1, gaps)), owl = 1040 - (80 + first + gaps * apart + half) / 2
-        return (owl, owl + first, apart)
+    /// The owl, and then everybody. Two people who are level stand a bit closer together, unless everybody's level. (`BigQuizPlaces`)
+    private static func questions(_ all: [UUID], _ scores: [UUID: Int]) -> (owl: Double, people: [Double]) {
+        let square = all.count < 8 ? 8.0 : 7, half = square * 11.5, first = 104 + half + square * (all.count < 7 ? 5 : 3)
+        let level = zip(all, all.dropFirst()).map { scores[$0] ?? 0 == scores[$1] ?? 0 }, gaps = level.map { $0 && level.contains(false) ? 0.8 : 1 }, wide = gaps.reduce(0, +)
+        let apart = min(square * 31, (1648 - first - half) / max(1, wide)), owl = 1040 - (80 + first + wide * apart + half) / 2
+        return (owl, gaps.reduce(into: [owl + first]) { $0.append($0[$0.count - 1] + $1 * apart) })
     }
 
     /// How far from the middle somebody in a row is.
