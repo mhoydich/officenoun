@@ -1,0 +1,201 @@
+import AVFoundation
+import Observation
+import SwiftUI
+import UIKit
+
+/// Don't Wake the Owl. Stand the phone on a shelf and creep up on him from the far wall.
+/// He sleeps while the music box plays. When it stops his lamp comes on, and nobody had better be moving.
+struct Perch: View {
+    let onDone: () -> Void
+    @State private var shift: Shift
+    @State private var pieces: Sitter.Pieces?
+    @State private var breeze = Breeze()
+    @GestureState private var touching = false
+    @Environment(\.accessibilityReduceMotion) private var still
+    @Environment(\.scenePhase) private var phase
+
+    init(folder: URL, onDone: @escaping () -> Void) {
+        self.onDone = onDone
+        _shift = State(initialValue: Shift(band: Band(folder: folder.appendingPathComponent("Sounds", isDirectory: true))))
+        _pieces = State(initialValue: Sitter.Pieces(folder.appendingPathComponent("Guard.png")))
+    }
+
+    var body: some View {
+        GeometryReader { space in
+            let spot = Spot(size: CGSize(width: space.size.width, height: space.size.height + space.safeAreaInsets.top + space.safeAreaInsets.bottom), top: space.safeAreaInsets.top, bottom: space.safeAreaInsets.bottom)
+            ZStack(alignment: .topLeading) {
+                TimelineView(.animation) { _ in room(spot, shift.sight(at: CACurrentMediaTime(), still: still)) }
+                words(spot)
+                if shift.idle { buttons(spot) }
+            }
+            .frame(width: spot.size.width, height: spot.size.height, alignment: .topLeading)
+            .contentShape(Rectangle())
+            .gesture(DragGesture(minimumDistance: 0).updating($touching) { _, on, _ in on = true })
+            .ignoresSafeArea()
+        }
+        .background(Color.black)
+        .accessibilityElement(children: shift.idle ? .contain : .ignore)
+        .accessibilityLabel("The owl, asleep")
+        .accessibilityHint("Touch him before he wakes up")
+        .accessibilityAddTraits(shift.idle ? [] : .isButton)
+        .accessibilityAction { shift.touched() }
+        .onChange(of: touching) { if touching { shift.touched() } }
+        .onChange(of: still, initial: true) { breeze.calm = still }
+        .onChange(of: phase) { if phase == .active { shift.begin() } else if phase == .background { shift.leave() } }
+        .task { await shift.run(breeze) }
+        .onDisappear { shift.leave() }
+    }
+
+    // MARK: Him, his lamp and his wall
+
+    private static let wall = SIMD3<Double>(0x1c, 0x2c, 0x61) / 255
+
+    private func room(_ spot: Spot, _ sight: Shift.Sight) -> some View {
+        ZStack(alignment: .topLeading) {
+            Paint(wall: Self.wall, plan: spot.plan)
+            Lamplight(wall: Self.wall * 1.5, box: spot.glow, plan: spot.plan).opacity(sight.light)
+            Color(rgb: 0x030409).opacity(0.93 * (1 - min(1, sight.light)))
+            lamp(spot, sight.light)
+            if let pieces {
+                Sitter(pieces: pieces, square: spot.square, sight: sight)
+                    .offset(x: spot.owl.minX, y: spot.owl.minY)
+                    .frame(width: spot.size.width, height: spot.size.height, alignment: .topLeading) // he's wider than the phone, and nothing else is
+            }
+            Air(scene: AirScene(size: spot.size, floor: spot.plan.floor, you: 0, hung: [
+                .init(place: 0, box: .null, bulb: CGPoint(x: spot.bulb.x, y: spot.bulb.y), half: spot.bar / 2 - 6, lit: sight.face.lamp, wall: Self.wall, still: nil, dim: sight.dim)
+            ]), breeze: breeze)
+        }
+        .frame(width: spot.size.width, height: spot.size.height, alignment: .topLeading)
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+
+    private func lamp(_ spot: Spot, _ light: Double) -> some View {
+        VStack(spacing: 0) {
+            Rectangle().fill(Look.brass.opacity(0.75)).frame(width: 5, height: 18)
+            RoundedRectangle(cornerRadius: 2.5).fill(LinearGradient(colors: [Look.gilt, Look.brass, Color(rgb: 0x8a6a34)], startPoint: .top, endPoint: .bottom)).frame(width: spot.bar, height: 14)
+            Rectangle().fill(Look.bulb).frame(width: spot.bar - 14, height: 4).opacity(light).shadow(color: Look.bulb.opacity(0.9 * light), radius: 12, y: 4)
+        }
+        .brightness(-0.42 * (1 - min(1, light)))
+        .position(x: spot.bulb.x, y: spot.bulb.y - 18)
+    }
+
+    // MARK: What he says, and what you say back
+
+    private func words(_ spot: Spot) -> some View {
+        ZStack(alignment: .topLeading) {
+            if let line = shift.line {
+                Spoken(text: line, size: 24, still: still).id(line).transition(.opacity)
+            }
+        }
+        .frame(width: spot.words.width, height: spot.words.height, alignment: .topLeading)
+        .offset(x: spot.words.minX, y: spot.words.minY)
+        .animation(.easeInOut(duration: 0.3), value: shift.line)
+        .allowsHitTesting(false)
+    }
+
+    private func buttons(_ spot: Spot) -> some View {
+        ZStack(alignment: .topLeading) {
+            Button { shift.goodnight() } label: {
+                Text("goodnight").font(Look.bold(20, .body)).foregroundStyle(Look.ink).padding(.horizontal, 26).frame(minHeight: 54).background(Look.cream, in: Capsule())
+            }
+            .accessibilityLabel("Goodnight")
+            .accessibilityHint("He goes to sleep in eight seconds. " + Shift.rules.joined(separator: " "))
+            .position(x: spot.size.width / 2, y: spot.size.height - max(spot.bottom, 16) - 42)
+            Button(action: onDone) {
+                Image(systemName: "xmark").font(.system(size: 18, weight: .semibold)).foregroundStyle(Look.cream.opacity(0.75)).frame(width: 48, height: 48).contentShape(Rectangle())
+            }
+            .accessibilityLabel("Back to the museum")
+            .position(x: spot.size.width - 34, y: spot.words.minY + 14)
+        }
+        .buttonStyle(Pressed())
+        .transition(.opacity)
+    }
+
+    /// Where everything goes, for any phone.
+    struct Spot {
+        let size: CGSize, top: CGFloat, bottom: CGFloat
+        /// One of his thirty-two squares, and he's as big as the phone will take.
+        var square: CGFloat { min(size.width / 20, (size.height - top - 168) / 30).rounded(.down) }
+        var owl: CGRect { CGRect(x: ((size.width - square * 32) / 2).rounded(), y: size.height - square * 32, width: square * 32, height: square * 32) }
+        /// The top of his head is two squares down.
+        var bulb: CGPoint { CGPoint(x: size.width / 2, y: owl.minY + square * 2 - 26) }
+        var bar: CGFloat { (size.width * 0.4).rounded() }
+        var glow: CGRect { CGRect(x: 0, y: bulb.y + 26, width: size.width, height: size.height * 0.52) }
+        var words: CGRect { CGRect(x: plan.margin, y: top + 8, width: size.width - plan.margin * 2 - 40, height: bulb.y - 40 - top) }
+        var plan: Plan { Plan(size: size, top: top, bottom: bottom, type: 1) }
+    }
+}
+
+/// Him, close up, in three pieces, so his head can turn and his eyes can move.
+struct Sitter: View {
+    let pieces: Pieces
+    let square: CGFloat
+    let sight: Shift.Sight
+
+    struct Pieces {
+        let head: CGImage?, body: CGImage?, frames: CGImage?
+        /// The four by four squares behind each half of his glasses.
+        static let lenses = [11, 18]
+
+        /// Lit from above, like everything else in here. The squares behind his glasses are left empty.
+        init?(_ file: URL) {
+            guard let all = Look.sprite(file).flatMap(Squares.init) else { return nil }
+            func lens(_ row: Int, _ column: Int) -> Bool { (12...15).contains(row) && Self.lenses.contains { ($0..<$0 + 4).contains(column) } }
+            let shaded = all.changed { row, _, color in Self.shade(color, 1.05 - 0.013 * Double(max(0, row - 4))) }
+            head = shaded.kept { row, column, _ in row <= 20 && !lens(row, column) }.image()
+            body = shaded.kept { row, _, _ in row > 20 }.image()
+            frames = all.kept { row, _, color in (11...16).contains(row) && color == 0xd19a54 }.image()
+        }
+
+        private static func shade(_ color: UInt32, _ much: Double) -> UInt32 {
+            func part(_ shift: UInt32, _ tint: Double) -> UInt32 { UInt32(min(255, Double((color >> shift) & 255) * much * tint)) << shift }
+            return part(16, 1.02) | part(8, 1) | part(0, 0.95)
+        }
+    }
+
+    var body: some View {
+        let light = min(1, sight.light), night = SIMD3(0.07, 0.066, 0.10) + 0.10 * sight.glow, turned = sight.face.head < 0
+        let tone = Look.color(night + (1 - night) * light), side = square * 32
+        ZStack(alignment: .topLeading) {
+            piece(pieces.body, side).colorMultiply(tone)
+            ZStack(alignment: .topLeading) {
+                piece(pieces.head, side).colorMultiply(tone)
+                // In the dark it's his glasses you see, and the music's what lights them.
+                piece(pieces.frames, side).colorMultiply(Color(white: 0.2 + 0.55 * sight.glow)).opacity(1 - light)
+                ForEach(0..<2) { i in
+                    // His left is whoever's looking at him's left.
+                    eye((turned ? 1 - i : i) == 0 ? sight.face.left : sight.face.right, turned ? 2 - sight.face.eyes : sight.face.eyes, tone)
+                        .offset(x: CGFloat(Pieces.lenses[i]) * square, y: 12 * square)
+                }
+            }
+            .scaleEffect(x: turned ? -1 : 1, y: 1)
+            .offset(y: CGFloat(sight.sink) * square)
+        }
+        .frame(width: side, height: side, alignment: .topLeading)
+        .offset(y: CGFloat(-sight.hop) * square)
+    }
+
+    private func piece(_ image: CGImage?, _ side: CGFloat) -> some View {
+        Group { if let image { Image(decorative: image, scale: 1).resizable().interpolation(.none) } }.frame(width: side, height: side)
+    }
+
+    /// His eyes don't need a lamp. His eyelids do.
+    private func eye(_ lid: Night.Lid, _ from: Int, _ tone: Color) -> some View {
+        ZStack(alignment: .topLeading) {
+            if lid != .shut {
+                Rectangle().fill(Color(white: 0.97))
+                Rectangle().fill(.black).frame(width: square * 2).offset(x: CGFloat(from) * square)
+            }
+            if lid != .open {
+                VStack(spacing: 0) {
+                    Rectangle().fill(Color(rgb: 0xeeb78c)).frame(height: square * (lid == .shut ? 2 : 1))
+                    Rectangle().fill(Color(rgb: 0x5d3500)).frame(height: square)
+                    if lid == .shut { Rectangle().fill(Color(rgb: 0xeeb78c)).frame(height: square) }
+                }
+                .colorMultiply(tone)
+            }
+        }
+        .frame(width: square * 4, height: square * 4, alignment: .topLeading)
+    }
+}

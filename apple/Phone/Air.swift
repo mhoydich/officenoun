@@ -15,6 +15,8 @@ struct AirScene {
         let lit: Bool
         let wall: SIMD3<Double>
         let still: CGImage?
+        /// Turned down, for somebody dropping off.
+        var dim = 1.0
     }
     let size: CGSize
     let floor: CGFloat
@@ -167,7 +169,7 @@ final class AirPainter {
         u[3] = SIMD4(Float(hung.count), 0, 0, 0)
         for (i, one) in hung.enumerated() {
             u[4 + i * 3] = SIMD4(Float(one.box.minX), Float(one.box.minY), Float(one.box.width), Float(one.box.height))
-            u[5 + i * 3] = SIMD4(Float(one.bulb.x), Float(one.bulb.y), Float(one.half), Float(levels[i]))
+            u[5 + i * 3] = SIMD4(Float(one.bulb.x), Float(one.bulb.y), Float(one.half), Float(levels[i] * one.dim))
             u[6 + i * 3] = SIMD4(Float(one.wall.x), Float(one.wall.y), Float(one.wall.z), art[i] == nil ? 0 : 1)
         }
         for (i, ring) in rings.suffix(6).enumerated() {
