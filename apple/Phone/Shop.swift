@@ -189,7 +189,7 @@ struct Shop: View {
     }
     private static let name = "OFFICE NOUN", fills = 1.36
     private static let title = "office noun"
-    private static let story = ["brass and enamel in here. out there it’s a coin on solana.", "we made it on november 12, 2026. we hold some, and some of the trades are ours. it promises nothing, and you could lose everything you put in."]
+    private static let story = ["brass and enamel in here. out there it’s a coin on solana.", "we made it on november 12, 2026. we hold some, some of the trades are ours, and we get a small fee when it’s traded. it promises nothing, and you could lose everything you put in."]
     #else
     private static func heads(_ folder: URL) -> CGImage? { Look.sprite(folder.appendingPathComponent("Guard.png")) }
     private static let name = "THE NIGHT GUARD", fills = 1.30
@@ -199,7 +199,7 @@ struct Shop: View {
 }
 
 #if OFFICE_COIN
-/// Other people have used the name. This is the one we made.
+/// Other coins have the same name, and a few of those are ours too. This is the one on the card.
 private struct Address: View {
     private static let ours = "8eR2JE36nE1J4DDYJugm5yCE4nxEtkfkoS5eCmcg8UKu"
     /// In two even halves, or the phone breaks it with a hyphen that isn't in it.
@@ -208,7 +208,7 @@ private struct Address: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 3) {
-            Text("other coins use the same name. ours is").font(Look.medium(13, .caption)).foregroundStyle(Look.pencil)
+            Text("other coins use the same name. this one is").font(Look.medium(13, .caption)).foregroundStyle(Look.pencil)
             Button {
                 UIPasteboard.general.string = Self.ours
                 copied = true
