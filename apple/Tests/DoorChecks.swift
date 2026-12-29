@@ -1,4 +1,5 @@
 import Foundation
+import Network
 
 /// The side door, with nobody at it: what it makes of everything a browser could say, and everything a browser never would.
 enum DoorChecks {
@@ -8,6 +9,7 @@ enum DoorChecks {
         try things()
         try people()
         try home()
+        try neighbours()
         try answers()
         try frames()
         try rude()
@@ -113,6 +115,25 @@ enum DoorChecks {
         }
         // The example everybody uses.
         try check(String(decoding: DoorTalk.welcome("dGhlIHNhbXBsZSBub25jZQ=="), as: UTF8.self).contains("\r\nSec-WebSocket-Accept: s3pPLMBiTxaQ9kYGzzhZRbK+xOo=\r\n"), "we understood the question")
+    }
+
+    /// Somebody in the same building can come in, and somebody who isn't can't, however their address is written.
+    private static func neighbours() throws {
+        func lets(_ them: String, _ streets: [Neighbours.Street] = []) -> Bool { Neighbours.have(NWEndpoint.Host(them), on: streets) }
+        for them in ["192.168.1.20", "10.0.0.7", "10.255.255.254", "172.16.0.9", "172.20.10.3", "172.31.255.1", "169.254.7.7", "127.0.0.1", "::ffff:192.168.1.20", "::ffff:10.1.2.3", "::1", "fe80::1c2b:3a4d:5e6f:7081", "fe80::1%lo0", "febf::1", "fd12:3456:789a::1", "fc00::1"] { try check(lets(them), "\(them) is in the building") }
+        for them in ["8.8.8.8", "172.15.0.1", "172.32.0.1", "192.167.1.1", "192.169.1.1", "11.0.0.1", "169.253.1.1", "126.0.0.1", "128.0.0.1", "0.0.0.0", "255.255.255.255", "100.64.0.1", "::ffff:8.8.8.8", "::", "::2", "::1:1", "1::1", "::10.0.0.1", "::192.168.1.20", "2001:db8::10.0.0.1", "fec0::1", "ff02::1", "fe7f::1", "fb00::1", "2600:1700:abcd:12::5", "office.example", "localhost", ""] { try check(!lets(them), "\(them) isn't") }
+        try check(!Neighbours.have(nil, on: []), "nobody at all")
+        // Where everybody's address would work from anywhere, it's the ones on our own network.
+        func street(_ address: String, _ bits: Int) -> Neighbours.Street {
+            let bytes = IPv4Address(address).map { Array($0.rawValue) } ?? Array(IPv6Address(address)!.rawValue)
+            return .init(address: bytes, mask: bytes.indices.map { i in UInt8(truncatingIfNeeded: 0xff00 >> min(8, max(0, bits - i * 8))) })
+        }
+        try check(street("1.2.3.4", 26).mask == [255, 255, 255, 192] && street("1.2.3.4", 0).mask == [0, 0, 0, 0], "masks")
+        let campus = [street("18.62.4.9", 22), street("2600:1700:abcd:12::9", 64)]
+        for them in ["18.62.4.200", "18.62.7.1", "::ffff:18.62.5.5", "2600:1700:abcd:12::5", "2600:1700:abcd:12:ffff:1:2:3"] { try check(lets(them, campus), "\(them) is on our network") }
+        for them in ["18.62.8.1", "18.62.3.255", "18.63.4.9", "2600:1700:abcd:13::5", "2600:1700:abce:12::5", "8.8.8.8"] { try check(!lets(them, campus), "\(them) is on somebody else's") }
+        for wide in [street("18.62.4.9", 0), street("18.62.4.9", 7), street("2600:1700:abcd:12::9", 0), street("2600:1700:abcd:12::9", 47)] { try check(!lets("18.62.4.10", [wide]) && !lets("2600:1700:abcd:12::a", [wide]), "that's not a street, it's a country") }
+        try check(!lets("8.8.8.8", [street("2600:1700:abcd:12::9", 64)]) && !lets("2600:1700:abcd:12::9", [street("18.62.4.9", 22)]), "one kind of address isn't the other")
     }
 
     // MARK: Talking

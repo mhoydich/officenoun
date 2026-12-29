@@ -96,7 +96,6 @@ final class PartyRoom: ObservableObject {
         listener?.cancel()
         do {
             let parameters = Self.tcp(), testing = TestTable.note != nil
-            parameters.acceptLocalOnly = true
             if testing { parameters.requiredLocalEndpoint = .hostPort(host: .ipv4(.loopback), port: .any) }
             let listener = try NWListener(using: parameters)
             self.listener = listener
@@ -474,7 +473,7 @@ private extension PartyRoom {
     }
 
     var advertisement: NWListener.Service {
-        NWListener.Service(name: "OfficeNoun-\(roomCode)", type: Self.serviceType,
+        NWListener.Service(name: "OfficeNoun-\(roomCode)", type: Self.serviceType, domain: "local.",
                            txtRecord: NWTXTRecord(["code": roomCode, "host": hostName]))
     }
 
@@ -576,7 +575,7 @@ private extension PartyRoom {
 
     func meet(_ peer: Peer) {
         // There's only so much room on the step, and nobody can have more than half of it.
-        guard role == .host, peers.count < 16, peers.values.filter({ $0.token == nil && $0.connection.caller == peer.connection.caller }).count < 8 else {
+        guard role == .host, Neighbours.have(peer.connection.caller), peers.count < 16, peers.values.filter({ $0.token == nil && $0.connection.caller == peer.connection.caller }).count < 8 else {
             peer.connection.cancel()
             return
         }
