@@ -200,13 +200,24 @@ final class PhoneTests: XCTestCase {
         stand(2, .line)
         XCTAssertEqual(museum.says?.hasPrefix("that’s you"), true)
         stand(3, .line)
-        XCTAssertTrue(welcome.next == .done && museum.winks == 1)
+        XCTAssertTrue(welcome.next == .desk && museum.winks == 1)
+        stand(4, .line)
+        XCTAssertEqual(museum.says?.contains("front desk"), true)
+        XCTAssertEqual(welcome.next, .done)
         // Tomorrow's another joke. Today's has been told.
         for on in 0..<3 { stand(on, .lamp) }
         try await Task.sleep(for: .seconds(1.4))
         XCTAssertNil(museum.switchedOff)
         XCTAssertEqual(Welcome(museum: museum, memory: memory).next, .done, "and he remembers you")
         XCTAssertTrue(museum.regular)
+        // If you've been to the desk already, there's no need to tell you where it is.
+        try await until(5) { museum.says?.contains("front desk") != true }
+        memory.set(Welcome.Thing.desk.rawValue, forKey: "met")
+        memory.set(true, forKey: "desk")
+        let again = Welcome(museum: museum, memory: memory)
+        stand(5, .line)
+        XCTAssertEqual(again.next, .done)
+        XCTAssertNotEqual(museum.says?.contains("front desk"), true)
         museum.close()
     }
 
