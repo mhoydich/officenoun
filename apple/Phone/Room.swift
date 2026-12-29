@@ -32,7 +32,7 @@ struct Room: View {
         var tapped: (at: CGPoint, when: Date)?
     }
 
-    static let step = Animation.spring(response: 0.52, dampingFraction: 0.86)
+    static let step = Animation.spring(response: 0.46, dampingFraction: 0.9)
     private var close: Bool { camera.closer > 0.5 }
 
     var body: some View {
@@ -102,9 +102,9 @@ struct Room: View {
         (hand.way, hand.spent) = (nil, false)
         senses.breeze.finger = nil
         switch way {
-        case .walk: walk(thrown.width < -plan.size.width * 0.38 ? 1 : thrown.width > plan.size.width * 0.38 ? -1 : 0)
+        case .walk: walk(thrown.width < -plan.size.width * 0.3 ? 1 : thrown.width > plan.size.width * 0.3 ? -1 : 0)
         case .read: read(abs(thrown.height) > 60 ? thrown.height < 0 : hand.lift > 0.5, was: hand.lift > 0.5)
-        case .step where hand.from.closer > 0.5: thrown.height > 170 ? stepBack() : stepUp(again: true)
+        case .step where hand.from.closer > 0.5: thrown.height > 130 ? stepBack() : stepUp(again: true)
         case .step: thrown.height < -170 ? stepUp() : stepBack()
         case .look:
             guard let shape = shape() else { return }
@@ -202,6 +202,8 @@ struct Room: View {
             return onMap()
         }
         if plan.visitor.insetBy(dx: 0, dy: -8).contains(spot) { return onYou() }
+        // He's asked you to get the light. Anywhere near it will do.
+        if museum.asking { return museum.flick() }
         if museum.atDoor {
             if spot.y > plan.lintel, spot.y < plan.floor { walk(1) } else { senses.ring(at: spot, in: plan.size) }
             return
@@ -261,7 +263,7 @@ struct Room: View {
                     .id(says)
                     .transition(.opacity)
             } else if museum.dark {
-                Spoken(text: "no signal in here. i’ll keep trying the switch.", size: 22, still: museum.still).transition(.opacity)
+                Spoken(text: "no signal in here. i’ll keep trying the switch. the games still work.", size: 22, still: museum.still).transition(.opacity)
             }
         }
         .frame(width: plan.size.width - (plan.margin + step) * 2, height: plan.speech, alignment: .bottomLeading)
@@ -286,7 +288,8 @@ struct Room: View {
                     .frame(width: plan.size.width - plan.margin * 2, alignment: .leading)
                     .offset(x: plan.margin, y: hung.y(whole, lift))
                     .opacity(min(1, max(0, (camera.closer - 0.5) * 2.2)))
-                    .transition(.asymmetric(insertion: .offset(y: 70).combined(with: .opacity), removal: .opacity.animation(.easeOut(duration: 0.12))))
+                    // You look at the picture first, and then at what it says underneath.
+                    .transition(.asymmetric(insertion: .offset(y: 40).combined(with: .opacity).animation(Self.step.delay(0.07)), removal: .opacity.animation(.easeOut(duration: 0.12))))
                     .id(picture.id)
             }
         }
@@ -325,26 +328,28 @@ struct Room: View {
     }
 
     private func buttons(_ plan: Plan) -> some View {
-        ZStack {
-            if !close, !museum.asleep {
+        // With no signal there's nothing on the walls and nothing on the television. The games are on the phone already.
+        let shut = museum.asleep && museum.dark
+        return ZStack {
+            if !close, !museum.asleep || shut {
                 HStack(spacing: 2) {
-                    Button(action: onSound) {
-                        Image(systemName: senses.sounding ? "speaker.wave.2.fill" : "speaker.slash.fill").contentTransition(.symbolEffect(.replace)).frame(width: 48, height: 48).contentShape(Rectangle())
+                    if !shut {
+                        Button(action: onSound) { Sign("sound") { Image(systemName: senses.sounding ? "speaker.wave.2.fill" : "speaker.slash.fill").contentTransition(.symbolEffect(.replace)) } }
+                            .accessibilityLabel(senses.sounding ? "Sound off" : "Sound on")
+                        Button(action: onTelevision) { Sign("tv") { Image(systemName: "tv") } }
+                            .accessibilityLabel("Watch it on television")
                     }
-                    .accessibilityLabel(senses.sounding ? "Sound off" : "Sound on")
-                    Button(action: onTelevision) { Image(systemName: "tv").frame(width: 48, height: 48).contentShape(Rectangle()) }
-                        .accessibilityLabel("Watch it on television")
-                    Button(action: onHours) { Image(systemName: "moon.fill").frame(width: 48, height: 48).contentShape(Rectangle()) }
+                    Button(action: onHours) { Sign("games", winks: museum.winks, still: museum.still) { Image(systemName: "moon.fill") } }
                         .accessibilityLabel("After hours. Games for a real room")
                 }
                 .transition(.opacity)
             }
         }
         .buttonStyle(Pressed())
-        .font(.system(size: 18, weight: .semibold))
-        .foregroundStyle(Look.cream.opacity(0.75))
-        .position(x: plan.size.width / 2, y: plan.size.height - max(plan.bottom, 14) - 30)
+        .foregroundStyle(Look.cream.opacity(0.78))
+        .position(x: plan.size.width / 2, y: plan.size.height - max(plan.bottom, 14) - 26)
         .animation(.easeOut(duration: 0.6).delay(0.5), value: museum.asleep)
+        .animation(.easeOut(duration: 0.6), value: shut)
     }
 
     // MARK: For VoiceOver, which has no use for a picture of a room
@@ -382,6 +387,43 @@ struct Room: View {
             .accessibilityAddTraits(.isButton)
             .accessibilityAction { act() }
             .offset(x: at.minX, y: at.minY)
+    }
+}
+
+/// One of the three things by the skirting board, with its name under it.
+private struct Sign<Picture: View>: View {
+    let name: String
+    let winks: Int
+    let still: Bool
+    let picture: Picture
+    @State private var bright = false
+
+    init(_ name: String, winks: Int = 0, still: Bool = false, @ViewBuilder picture: () -> Picture) {
+        (self.name, self.winks, self.still, self.picture) = (name, winks, still, picture())
+    }
+
+    var body: some View {
+        VStack(spacing: 3) {
+            picture.font(.system(size: 18, weight: .semibold)).frame(height: 22)
+                .shadow(color: Look.bulb.opacity(bright ? 0.95 : 0), radius: 11)
+                .scaleEffect(bright && !still ? 1.22 : 1)
+            Text(name).font(Look.medium(12, .caption2)).lineLimit(1).fixedSize()
+        }
+        .foregroundStyle(bright ? AnyShapeStyle(Look.bulb) : AnyShapeStyle(.foreground))
+        .frame(width: 50, height: 54)
+        .contentShape(Rectangle())
+        .dynamicTypeSize(...DynamicTypeSize.xLarge) // there's an owl on one side and you on the other
+        .task(id: winks) {
+            // The light catches it, twice.
+            guard winks > 0 else { return }
+            for _ in 0..<2 {
+                withAnimation(.easeOut(duration: 0.28)) { bright = true }
+                try? await Task.sleep(for: .seconds(0.6))
+                withAnimation(.easeIn(duration: 0.5)) { bright = false }
+                try? await Task.sleep(for: .seconds(0.55))
+            }
+            bright = false
+        }
     }
 }
 

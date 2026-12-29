@@ -311,6 +311,8 @@ actor GalleryStore {
     private let folder: URL?
     private let session: URLSession
     private var loading: [String: Task<URL, Error>] = [:]
+    /// How far this phone's clock is ahead of the office's, going by the last answer we had.
+    private(set) var ahead: TimeInterval?
 
     init(folder: URL?, session: URLSession? = nil) {
         self.folder = folder
@@ -351,7 +353,17 @@ actor GalleryStore {
         let status = (answer as? HTTPURLResponse)?.statusCode ?? 0
         guard status == 200 else { throw Trouble.refused(status) }
         guard data.count <= GalleryReader.limit else { throw Trouble.tooBig }
+        if let told = (answer as? HTTPURLResponse)?.value(forHTTPHeaderField: "Date").flatMap(Self.time) { ahead = Date().timeIntervalSince(told) }
         return data
+    }
+
+    /// "Tue, 29 Dec 2026 09:33:55 GMT", the way every web server writes it.
+    static func time(_ text: String) -> Date? {
+        let clock = DateFormatter()
+        clock.locale = Locale(identifier: "en_US_POSIX")
+        clock.timeZone = TimeZone(identifier: "GMT")
+        clock.dateFormat = "EEE, dd MMM yyyy HH:mm:ss 'GMT'"
+        return clock.date(from: text)
     }
 
     private func takeDown(keeping gallery: Gallery) {

@@ -26,7 +26,7 @@ struct Perch: View {
             ZStack(alignment: .topLeading) {
                 TimelineView(.animation) { _ in room(spot, shift.sight(at: CACurrentMediaTime(), still: still)) }
                 words(spot)
-                if shift.idle { buttons(spot) }
+                buttons(spot)
             }
             .frame(width: spot.size.width, height: spot.size.height, alignment: .topLeading)
             .contentShape(Rectangle())
@@ -34,10 +34,10 @@ struct Perch: View {
             .ignoresSafeArea()
         }
         .background(Color.black)
-        .accessibilityElement(children: shift.idle ? .contain : .ignore)
-        .accessibilityLabel("The owl, asleep")
+        .accessibilityElement(children: shift.part == .asleep ? .ignore : .contain)
+        .accessibilityLabel(shift.awake ? "The owl, awake" : "The owl, asleep")
         .accessibilityHint("Touch him before he wakes up")
-        .accessibilityAddTraits(shift.idle ? [] : .isButton)
+        .accessibilityAddTraits(shift.part == .asleep ? .isButton : [])
         .accessibilityAction { shift.touched() }
         .onChange(of: touching) { if touching { shift.touched() } }
         .onChange(of: still, initial: true) { breeze.calm = still }
@@ -48,7 +48,7 @@ struct Perch: View {
             default: shift.leave()
             }
         }
-        .task { await shift.run(breeze) }
+        .task { await shift.run() }
         .onDisappear { shift.leave() }
     }
 
@@ -59,7 +59,7 @@ struct Perch: View {
     private func room(_ spot: Spot, _ sight: Shift.Sight) -> some View {
         ZStack(alignment: .topLeading) {
             Paint(wall: Self.wall, plan: spot.plan)
-            Lamplight(wall: Self.wall * 1.5, box: spot.glow, plan: spot.plan).opacity(sight.light)
+            Lamplight(wall: Self.wall * 1.08, box: spot.glow, plan: spot.plan).opacity(sight.light)
             Color(rgb: 0x030409).opacity(0.93 * (1 - min(1, sight.light)))
             lamp(spot, sight.light)
             if let pieces {
@@ -68,7 +68,7 @@ struct Perch: View {
                     .frame(width: spot.size.width, height: spot.size.height, alignment: .topLeading) // he's wider than the phone, and nothing else is
             }
             Air(scene: AirScene(size: spot.size, floor: spot.plan.floor, you: 0, hung: [
-                .init(place: 0, box: .null, bulb: CGPoint(x: spot.bulb.x, y: spot.bulb.y), half: spot.bar / 2 - 6, lit: sight.face.lamp, wall: Self.wall, still: nil, dim: sight.dim)
+                .init(place: 0, box: CGRect(x: -999, y: -999, width: 1, height: 1), bulb: CGPoint(x: spot.bulb.x, y: spot.bulb.y), half: spot.bar / 2 - 6, lit: sight.face.lamp, wall: Self.wall, still: nil, dim: sight.dim)
             ]), breeze: breeze)
         }
         .frame(width: spot.size.width, height: spot.size.height, alignment: .topLeading)
@@ -91,7 +91,7 @@ struct Perch: View {
     private func words(_ spot: Spot) -> some View {
         ZStack(alignment: .topLeading) {
             if let line = shift.line {
-                Spoken(text: line, size: 24, still: still).id(line).transition(.opacity)
+                Spoken(text: line, size: shift.part == .hello ? 21 : 24, still: still).id(line).transition(.opacity)
             }
         }
         .frame(width: spot.words.width, height: spot.words.height, alignment: .topLeading)
@@ -101,22 +101,40 @@ struct Perch: View {
     }
 
     private func buttons(_ spot: Spot) -> some View {
-        ZStack(alignment: .topLeading) {
-            Button { shift.goodnight() } label: {
-                Text("goodnight").font(Look.bold(20, .body)).foregroundStyle(Look.ink).padding(.horizontal, 26).frame(minHeight: 54).background(Look.cream, in: Capsule())
+        let foot = spot.size.height - max(spot.bottom, 16) - 42
+        return ZStack(alignment: .topLeading) {
+            if shift.idle {
+                Button { shift.goodnight() } label: {
+                    Text("goodnight").font(Look.bold(20, .body)).foregroundStyle(Look.ink).padding(.horizontal, 26).frame(minHeight: 54).background(Look.cream, in: Capsule())
+                }
+                .accessibilityLabel("Goodnight")
+                .accessibilityHint("He goes to sleep in eight seconds. " + Shift.rules.joined(separator: " "))
+                .position(x: spot.size.width / 2, y: foot)
+                .transition(.opacity)
+                if shift.faint {
+                    HStack(spacing: 8) { Image(systemName: "speaker.wave.3.fill").font(.system(size: 14, weight: .semibold)); Text("turn me up. they’ll need to hear me.") }
+                        .font(Look.medium(16, .subheadline)).foregroundStyle(Look.cream)
+                        .padding(.horizontal, 16).frame(minHeight: 36).background(Color(rgb: 0x05060d).opacity(0.72), in: Capsule())
+                        .position(x: spot.size.width / 2, y: foot - 56)
+                        .allowsHitTesting(false)
+                        .transition(.opacity)
+                }
             }
-            .accessibilityLabel("Goodnight")
-            .accessibilityHint("He goes to sleep in eight seconds. " + Shift.rules.joined(separator: " "))
-            .position(x: spot.size.width / 2, y: spot.size.height - max(spot.bottom, 16) - 42)
-            Button(action: onDone) {
-                Image(systemName: "xmark").font(.system(size: 18, weight: .semibold)).foregroundStyle(Look.cream.opacity(0.75)).frame(width: 48, height: 48).contentShape(Rectangle())
+            // Once he's asleep there's only one way to leave him.
+            if shift.idle || shift.part == .goodnight {
+                Button(action: onDone) {
+                    Image(systemName: "xmark").font(.system(size: 18, weight: .semibold)).foregroundStyle(Look.cream.opacity(0.75)).frame(width: 48, height: 48).contentShape(Rectangle())
+                }
+                .accessibilityLabel("Back to the museum")
+                .position(x: spot.size.width - 34, y: spot.words.minY + 14)
+                .transition(.opacity)
             }
-            .accessibilityLabel("Back to the museum")
-            .position(x: spot.size.width - 34, y: spot.words.minY + 14)
         }
         .buttonStyle(Pressed())
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-        .transition(.opacity)
+        .animation(.easeOut(duration: 0.3), value: shift.idle)
+        .animation(.easeOut(duration: 0.3), value: shift.part)
+        .animation(.easeOut(duration: 0.3), value: shift.faint)
     }
 
     /// Where everything goes, for any phone.

@@ -81,7 +81,7 @@ struct Arrival: View {
 
     var body: some View {
         GeometryReader { space in
-            let square = (space.size.height / 25).rounded(), middle = CGPoint(x: (space.size.width * 0.7).rounded(), y: 12)
+            let square = (space.size.height / 28).rounded(), middle = CGPoint(x: (space.size.width * 0.7).rounded(), y: 12)
             ZStack(alignment: .topLeading) {
                 Color(rgb: 0x05060c)
                 if people.indices.contains(turn) {
@@ -93,7 +93,6 @@ struct Arrival: View {
                     drawn(who.secret.standing, square).offset(x: place.x, y: place.y).opacity(lit ? 0 : 0.8)
                 }
                 Lamp(width: 120, lit: lit).position(x: middle.x, y: middle.y - 1)
-                LinearGradient(colors: [.clear, Color(rgb: 0x05060c).opacity(0.85)], startPoint: UnitPoint(x: 0.5, y: 0.45), endPoint: .bottom)
             }
             .frame(width: space.size.width, height: space.size.height, alignment: .topLeading)
             .animation(still ? nil : .lamp(lit), value: lit)
@@ -101,7 +100,7 @@ struct Arrival: View {
         .task {
             guard !still, !people.isEmpty else { return }
             while !Task.isCancelled {
-                try? await Task.sleep(for: .seconds(2.7))
+                try? await Task.sleep(for: .seconds(3.4))
                 lit = false
                 try? await Task.sleep(for: .seconds(0.5))
                 turn = (turn + 1) % people.count

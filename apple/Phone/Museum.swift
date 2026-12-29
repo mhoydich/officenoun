@@ -22,6 +22,12 @@ final class Museum {
     /// Nobody's put a lamp on yet.
     private(set) var asleep = true
     private(set) var switchedOff: Int?
+    /// It went out by itself, he can't reach it, and he's asked you.
+    private(set) var asking = false
+    /// How many times he's jumped for it.
+    private(set) var tries = 0
+    /// How many times he's nodded at the moon, which is where the games are.
+    private(set) var winks = 0
     private(set) var remark: String?
     private var hello: String?
 
@@ -38,7 +44,18 @@ final class Museum {
     private var minding: Task<Void, Never>?
     private var left: Date?
     private var flicks = 0
+    private var saying: Task<Void, Never>?
     var still = false // Reduce Motion
+    /// Somebody's looking at the room, and not at a bit of paper, a game or the television.
+    @ObservationIgnored var watched = true
+    /// You've gone somewhere on your own two feet, so nobody needs to tell you how.
+    @ObservationIgnored private(set) var wandered = false
+    /// Every time the clock moves him on and you're with him. It's for the things he only says once.
+    @ObservationIgnored var beat: ((Round.Step) -> Void)?
+    /// You've been here before, so there's no need to stand in the dark for long, and he can start on the pictures straight away.
+    var regular = true
+    /// How far the phone's clock is ahead of everybody else's.
+    @ObservationIgnored private var ahead: TimeInterval = 0
 
     init(store: GalleryStore = .standard(), clock: @escaping () -> Date = Date.init) {
         self.store = store
@@ -50,6 +67,10 @@ final class Museum {
         you = Double(now.stop)
         together = true
     }
+
+    /// What time it is for everybody. Somebody's phone being five minutes fast is no reason for them to be alone in here.
+    var time: Date { clock().addingTimeInterval(-ahead) }
+    private var moment: Round.Moment { Round.moment(at: time.addingTimeInterval(-Round.delay)) }
 
     // MARK: What you can see from here
 
@@ -78,7 +99,7 @@ final class Museum {
     /// What's being said where you're standing.
     var says: String? {
         if let line = remark ?? hello { return line }
-        guard let gallery, !walking, !asleep else { return nil }
+        guard let gallery, !walking, !asleep, regular else { return nil }
         if atDoor { return door(gallery) }
         guard let picture, switchedOff == nil else { return nil }
         if withOwl {
@@ -138,7 +159,7 @@ final class Museum {
 
     private func wake() async {
         guard asleep, gallery != nil else { return }
-        for i in 0..<60 where i < 22 || (picture.map { art.still($0) == nil } ?? false) { try? await Task.sleep(for: .milliseconds(50)) }
+        for i in 0..<60 where i < (regular ? 11 : 22) || (picture.map { art.still($0) == nil } ?? false) { try? await Task.sleep(for: .milliseconds(50)) }
         guard !Task.isCancelled else { return }
         asleep = false
         if step.lamp, let kind = picture?.kind { tell?(.lamp(kind, mine: false)) }
@@ -148,6 +169,10 @@ final class Museum {
         do {
             hang(try await store.refresh(at: clock()))
             dark = false
+            // The answer has the time on it, to the second, and a phone that's set itself is never out by more than that.
+            let ahead = await store.ahead ?? 0, before = self.ahead
+            self.ahead = abs(ahead) > 3 ? ahead : 0
+            if abs(self.ahead - before) > 1, round != nil { begin() }
         } catch {
             dark = gallery == nil
         }
@@ -161,12 +186,14 @@ final class Museum {
     func close() {
         round?.cancel()
         round = nil
+        hello = nil
+        settle()
         left = clock()
         tell?(.leave)
     }
 
     private func begin() {
-        let now = Round.moment(at: clock().addingTimeInterval(-Round.delay))
+        let now = moment
         step = now.step
         owl = Double(now.stop)
         if together { you = owl }
@@ -183,13 +210,14 @@ final class Museum {
     // MARK: The round
 
     private func lookAtTheClock() -> TimeInterval {
-        let now = Round.moment(at: clock().addingTimeInterval(-Round.delay))
+        let now = moment
         if now.stop != owlStop { owlWalks(to: Double(now.stop)) }
         if now.step != step {
             withAnimation(.easeInOut(duration: 0.35)) { step = now.step }
             if withOwl, !asleep, switchedOff == nil {
                 if now.step == .lamp, let kind = picture?.kind { tell?(.lamp(kind, mine: false)) }
                 if now.step == .leaving { tell?(.out(mine: false)) }
+                if watched { beat?(now.step) }
             }
         }
         return now.untilNext + 0.004
@@ -232,6 +260,8 @@ final class Museum {
         facingBack = Double(place) < from
         walking = true
         leading = true
+        wandered = true
+        (hello, regular) = (nil, true)
         settle()
         tell?(.leave)
         let time = still ? 0 : distance > 1.5 ? min(1.6, 0.6 + 0.1 * distance) : 0.34
@@ -251,7 +281,10 @@ final class Museum {
     func walk(by steps: Int, carrying: () -> Void = {}) { walk(to: stop + steps, carrying: carrying) }
 
     /// Stay with this one while he goes on.
-    func stay() { together = false }
+    func stay() {
+        together = false
+        (hello, regular) = (nil, true)
+    }
     func rejoin() { if owlHere { together = true } }
 
     func join() {
@@ -272,11 +305,13 @@ final class Museum {
     /// There's a switch on the lamp. He'd rather you left it alone.
     func flick() {
         guard !atDoor, !walking, !asleep, let kind = picture?.kind, lit(stop) || switchedOff != nil else { return }
+        let asked = asking
         minding?.cancel()
-        remark = nil
+        (remark, asking) = (nil, false)
         if switchedOff != nil {
             switchedOff = nil
             tell?(.lamp(kind, mine: true))
+            if asked { mutter("thank you.", for: 2.2) }
             return
         }
         switchedOff = stop
@@ -289,27 +324,64 @@ final class Museum {
             try? await Task.sleep(for: .seconds(1.5))
             guard !Task.isCancelled, let self, switchedOff != nil else { return }
             switchedOff = nil
-            remark = line
             tell?(.lamp(kind, mine: false))
-            try? await Task.sleep(for: .seconds(2.8))
-            if !Task.isCancelled { remark = nil }
+            mutter(line, for: 2.8)
         }
     }
 
-    /// Once, the first time you come in.
-    func greet(_ lines: [String]) async {
-        while asleep, !Task.isCancelled { try? await Task.sleep(for: .milliseconds(200)) }
-        try? await Task.sleep(for: .seconds(0.9))
-        for line in lines where !Task.isCancelled {
-            hello = line
-            try? await Task.sleep(for: .seconds(4.4))
+    /// And now and then it goes by itself. He jumps for it, twice, and he can't reach. He does have you, though.
+    /// Leave it and he'll manage. It's his job.
+    func fuse() {
+        guard withOwl, !atDoor, !walking, !asleep, switchedOff == nil, lit(stop), let kind = picture?.kind else { return }
+        minding?.cancel()
+        remark = nil
+        minding = Task { [weak self] in
+            guard await Self.wait(1.1), let self, withOwl, !walking else { return }
+            switchedOff = stop
+            tell?(.out(mine: false))
+            for pause in [0.75, 0.5] {
+                guard await Self.wait(pause) else { return }
+                tries += 1
+                guard await Self.wait(0.12) else { return }
+                tell?(.nothing) // click
+            }
+            guard await Self.wait(0.7) else { return }
+            (remark, asking) = ("would you mind?", true)
+            guard await Self.wait(4.6) else { return }
+            (switchedOff, asking) = (nil, false)
+            tell?(.lamp(kind, mine: false))
+            mutter("never mind. got it.", for: 2.2)
         }
-        hello = nil
+    }
+
+    /// True, unless something else came up.
+    private static func wait(_ time: Double) async -> Bool {
+        try? await Task.sleep(for: .seconds(time))
+        return !Task.isCancelled
+    }
+
+    private func mutter(_ line: String, for time: Double) {
+        remark = line
+        minding = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(time))
+            if !Task.isCancelled { self?.remark = nil }
+        }
+    }
+
+    /// Something he only ever says once. Do anything at all and he'll stop.
+    func say(_ line: String, for time: Double, winking: Bool = false) {
+        (hello, regular) = (line, true)
+        if winking { winks += 1 }
+        saying?.cancel()
+        saying = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(time))
+            if !Task.isCancelled, self?.hello == line { self?.hello = nil }
+        }
     }
 
     private func settle() {
         minding?.cancel()
-        switchedOff = nil
+        (switchedOff, asking) = (nil, false)
         remark = nil
     }
 

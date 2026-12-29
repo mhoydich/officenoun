@@ -27,14 +27,14 @@ final class PhoneTests: XCTestCase {
         try JSONEncoder().encode(gallery).write(to: folder.appendingPathComponent("gallery.json"))
         let began = Date()
         let museum = Museum(store: GalleryStore(folder: folder), clock: { moment.addingTimeInterval(Date().timeIntervalSince(began)) })
-        for picture in rooms.joined() { museum.art.hang(Self.drawing(picture), for: picture.small) }
+        for picture in rooms.joined() { museum.art.hang(Self.drawing(picture.width, picture.height), for: picture.small) }
         return museum
     }
 
-    @MainActor private static func drawing(_ picture: Picture) -> CGImage {
-        UIGraphicsImageRenderer(size: CGSize(width: picture.width, height: picture.height)).image { page in
+    @MainActor private static func drawing(_ width: Int, _ height: Int) -> CGImage {
+        UIGraphicsImageRenderer(size: CGSize(width: width, height: height)).image { page in
             UIColor(red: 0.85, green: 0.45, blue: 0.2, alpha: 1).setFill()
-            page.fill(CGRect(x: 0, y: 0, width: picture.width, height: picture.height))
+            page.fill(CGRect(x: 0, y: 0, width: width, height: height))
         }.cgImage!
     }
 
@@ -108,6 +108,26 @@ final class PhoneTests: XCTestCase {
         let on = brightness(lit: true), off = brightness(lit: false)
         XCTAssertGreaterThan(on, 1)
         XCTAssertLessThan(off, on * 0.4)
+
+        // The light moves and the pictures don't. Whatever you do to the room, nothing lands on one of them.
+        let breeze = Breeze(), art = CGRect(x: 40, y: 200, width: 320, height: 320), now = CACurrentMediaTime()
+        breeze.tilt = SIMD2(0.9, -0.7)
+        for spot in [CGPoint(x: 200, y: 360), CGPoint(x: 30, y: 210), CGPoint(x: 300, y: 540)] { breeze.ring(at: spot) }
+        breeze.finger = (CGPoint(x: 200, y: 400), CGSize(width: 900, height: -400))
+        breeze.notes = try JSONDecoder().decode([Score.Note].self, from: Data("[[0,1,80]]".utf8))
+        breeze.tune = now
+        let hung = AirScene.Hung(place: 1, box: art, bulb: CGPoint(x: 200, y: 174), half: 50, lit: true, wall: SIMD3(0.3, 0.2, 0.4), still: Self.drawing(320, 320))
+        var most: Float16 = 0, beside: Float16 = 0
+        for frame in 0..<40 {
+            painter.paint(AirScene(size: CGSize(width: 402, height: 874), floor: 790, you: 1, hung: [hung]), breeze, headroom: 2, onto: paper, at: now + Double(frame) / 20) { $0.commit(); $0.waitUntilCompleted() }
+            var inside = [Float16](repeating: 0, count: 158 * 158 * 4), under = [Float16](repeating: 0, count: 158 * 4)
+            paper.getBytes(&inside, bytesPerRow: 158 * 8, from: MTLRegionMake2D(21, 101, 158, 158), mipmapLevel: 0)
+            paper.getBytes(&under, bytesPerRow: 158 * 8, from: MTLRegionMake2D(21, 268, 158, 1), mipmapLevel: 0)
+            most = max(most, inside.max() ?? 0)
+            beside = max(beside, under.max() ?? 0)
+        }
+        XCTAssertEqual(most, 0, "not a speck")
+        XCTAssertGreaterThan(beside, 0.02, "and there’s plenty just underneath")
     }
 
     // MARK: The round, and wandering off
@@ -143,6 +163,57 @@ final class PhoneTests: XCTestCase {
         XCTAssertTrue(museum.withOwl)
         opening.cancel()
         museum.close()
+    }
+
+    /// He says one thing at a time, and once is enough.
+    @MainActor func testHeOnlyTellsYouOnce() async throws {
+        let walls = folder(), memory = try XCTUnwrap(UserDefaults(suiteName: "welcome"))
+        memory.removePersistentDomain(forName: "welcome")
+        defer { try? FileManager.default.removeItem(at: walls); memory.removePersistentDomain(forName: "welcome") }
+        let museum = try museum(at: midPicture, folder: walls), kept = await museum.store.kept()
+        museum.hang(try XCTUnwrap(kept))
+        let here = museum.owlStop
+        func stand(_ on: Int, _ step: Round.Step) { museum.pose(owl: Double(here + on), you: Double(here + on), step: step); museum.beat?(step) }
+        func until(_ time: Double, _ done: () -> Bool) async throws { for _ in 0..<Int(time * 20) where !done() { try await Task.sleep(for: .milliseconds(50)) } }
+
+        let welcome = Welcome(museum: museum, memory: memory)
+        museum.pose(owl: Double(here), you: Double(here), step: .line)
+        XCTAssertNil(museum.says, "he says hello before he says anything else")
+        await welcome.hello()
+        XCTAssertEqual(museum.says?.hasPrefix("hello."), true)
+        stand(0, .leaving)
+        XCTAssertEqual(museum.says?.hasPrefix("come with me."), true)
+
+        // The lamp goes, he can't reach it, and you can.
+        stand(1, .lamp)
+        try await until(3) { museum.switchedOff != nil }
+        XCTAssertEqual(museum.switchedOff, here + 1)
+        try await until(5) { museum.asking }
+        XCTAssertTrue(museum.asking && museum.tries == 2)
+        museum.flick()
+        XCTAssertTrue(museum.lit(here + 1) && !museum.asking)
+        XCTAssertEqual(museum.says, "thank you.")
+        try await until(4) { museum.says != "thank you." }
+
+        stand(1, .line)
+        XCTAssertEqual(welcome.next, .you, "never two on the same picture")
+        stand(2, .line)
+        XCTAssertEqual(museum.says?.hasPrefix("that’s you"), true)
+        stand(3, .line)
+        XCTAssertTrue(welcome.next == .done && museum.winks == 1)
+        // Tomorrow's another joke. Today's has been told.
+        for on in 0..<3 { stand(on, .lamp) }
+        try await Task.sleep(for: .seconds(1.4))
+        XCTAssertNil(museum.switchedOff)
+        XCTAssertEqual(Welcome(museum: museum, memory: memory).next, .done, "and he remembers you")
+        XCTAssertTrue(museum.regular)
+        museum.close()
+    }
+
+    /// A phone that's five minutes fast still finds everybody in front of the same picture.
+    @MainActor func testTheClockOnTheWallIsTheOneThatCounts() throws {
+        XCTAssertEqual(GalleryStore.time("Tue, 29 Dec 2026 09:33:55 GMT")?.timeIntervalSince1970, 1_798_536_835)
+        XCTAssertNil(GalleryStore.time("half past nine"))
     }
 
     // MARK: Every size of phone, and every size of type
@@ -233,7 +304,7 @@ final class PhoneTests: XCTestCase {
         defer { Band.byHand = nil }
         let shift = Shift(band: Band(folder: folder.appendingPathComponent("Sounds")))
         shift.begin()
-        XCTAssertTrue(shift.idle && shift.part == .hello && shift.line == Shift.rules[0])
+        XCTAssertTrue(shift.idle && shift.part == .hello && Shift.rules.allSatisfy { shift.line?.contains($0) == true }, "all four rules at once")
         XCTAssertGreaterThan(try XCTUnwrap(heard).pull(4800).left.map(abs).max() ?? 0, 0.05, "the lamp’s click")
         shift.touched()
         XCTAssertEqual(shift.part, .hello, "you can’t win before he’s asleep")

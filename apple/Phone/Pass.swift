@@ -170,12 +170,12 @@ private struct PassFooter: View {
             if let preview { ShareLink(item: picture, preview: SharePreview("office noun · no. \(day)", image: preview)) { label } }
             else { ShareLink(item: picture, preview: SharePreview("office noun · no. \(day)")) { label } }
         }.buttonStyle(.plain)
-        let count = Text("\(day) of \(today)").font(Look.medium(14, .footnote)).monospacedDigit().foregroundStyle(Look.pencil)
+        let others = Text(day == today ? (today > 1 ? "swipe for yesterday’s" : "") : day == today - 1 ? "yesterday" : "\(today - day) days ago").font(Look.medium(14, .footnote)).monospacedDigit().foregroundStyle(Look.pencil)
         VStack(alignment: .leading, spacing: compact ? 6 : 8) {
             Rectangle().fill(Look.ink).frame(height: 1)
-            if typeSize.isAccessibilitySize { VStack(alignment: .leading, spacing: 6) { share; count } }
-            else { HStack(alignment: .center, spacing: 12) { share; Spacer(minLength: 8); count } }
-            Text("home screen: touch and hold, add widget, office noun.")
+            if typeSize.isAccessibilitySize { VStack(alignment: .leading, spacing: 6) { share; others } }
+            else { HStack(alignment: .center, spacing: 12) { share; Spacer(minLength: 8); others } }
+            Text("touch and hold the home screen to add the office noun widget.")
                 .font(Look.medium(12, .caption)).foregroundStyle(Look.pencil).fixedSize(horizontal: false, vertical: true)
         }
     }
@@ -190,7 +190,7 @@ enum PassCopy {
 
     static func details(for noun: Noun) -> String? {
         let parts = [noun.glassesLabel, noun.accessoryLabel].compactMap { $0 }
-            .filter { !$0.isEmpty && $0.lowercased() != "no accessory" }.map(quiet)
+            .filter { !$0.isEmpty && $0.lowercased() != "no accessory" }.map { quiet($0).replacingOccurrences(of: "noggles", with: "glasses") }
         return parts.isEmpty ? nil : parts.joined(separator: " · ")
     }
 

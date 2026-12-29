@@ -15,17 +15,17 @@ Use Xcode 26 with the simulator you want installed. A simulator needs no develop
 ## The museum (iPhone)
 
 - **The room.** One picture at a time, under its own lamp. Swipe to walk, tap the picture to step closer, pinch to step closer still, tap the lamp to turn it off, tap the wall for a note.
-- **The owl.** He does the same rounds as the television channel, a minute behind it, so everybody who's in with him is at the same picture. Tap him for the map. Wander off and there's a way back to him.
+- **The owl.** He does the same rounds as the television channel, a minute behind it, so everybody who's in with him is at the same picture, even on a phone with its clock wrong. He tells you how things work one at a time, as they happen, and only ever once. Tap him for the map. Wander off and there's a way back to him.
 - **You.** Somebody new every day from midnight in Los Angeles, the same for everybody. Tap yourself for a visitor's pass you can send. The widget shows who it is today.
 - **The television.** Turn the phone on its side. It has Picture in Picture and AirPlay.
 - **The gift shop.** It's on the way out, at the foot of the map. It has one coin in it, which isn't for sale. Flick it when you can't decide.
 - **After hours.** The moon opens three games for people in the same room, and one phone is enough. In **don't wake the owl** it stands on a shelf and you creep up on him. **Air field** is air hockey in the dark: it lies flat between two of you, and the puck's the only lamp. In **new here** you hold it to your forehead and everybody else acts out who you are.
-- **Sound and touch.** Every sound moves the light, and anything you do yourself you can feel. It keeps quiet for the ring switch unless you ask it not to. Reduce Motion, VoiceOver and larger type all work.
+- **Sound and touch.** Every sound moves the light, though never on a picture: those stay as they were made. Anything you do yourself you can feel. It keeps quiet for the ring switch unless you ask it not to. Reduce Motion, VoiceOver and larger type all work.
 - **Links.** `officenoun://you`, `map`, `cards`, `shop`, `hours`, `tv`, and one for each game: `owl`, `field` and `here`. Anything else opens the front door.
 
 The rooms come from the same public files as officenoun.xyz and are kept on the phone, so they're there without a signal. The pictures aren't in this repository. They belong to the artists, hang whole with the name beside them, and are never put next to a coin.
 
-Where things are: `Core` knows the rules and nothing about the screen. In `Phone`, `Museum` says what happened, `Senses` decides what that sounds, feels and looks like, `Room` and `Wall` draw it, and `Air` is the light. `Band` is the instrument the games play on. `Coin` paints the coin and `Flip` decides which way it lands.
+Where things are: `Core` knows the rules and nothing about the screen. In `Phone`, `Museum` says what happened, `Senses` decides what that sounds, feels and looks like, `Room` and `Wall` draw it, and `Air` is the light. `Welcome` is what he tells you on your first few pictures. `Band` is the instrument the games play on. `Coin` paints the coin and `Flip` decides which way it lands.
 
 The coin has two versions. The one for the store has the owl on it and says nothing about any other kind of coin. With `OFFICE_COIN` set, which it is in Debug, it's the office's own, with its address. [Release/AppStore.md](Release/AppStore.md) says who can have that one.
 

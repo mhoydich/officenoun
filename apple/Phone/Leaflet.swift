@@ -132,8 +132,8 @@ struct Leaflet: View {
     private func keyPair(_ youRoom: Int, _ youPlace: Int, _ owlRoom: Int, _ owlPlace: Int, _ proxy: ScrollViewProxy) -> some View {
         let layout = typeSize >= .accessibility2 ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6)) : AnyLayout(HStackLayout(spacing: 14))
         return layout {
-            legend(visitor, "you", youPlace < 0 ? "door \(youRoom + 1)" : "\(youRoom + 1) · \(youPlace + 1)", Look.rust, .row(room: youRoom, base: 0), proxy)
-            legend(Cast.owl?.standing, "owl", museum.owlHere ? "with you" : (owlPlace < 0 ? "door \(owlRoom + 1)" : "\(owlRoom + 1) · \(owlPlace + 1)"), Look.ink, .row(room: owlRoom, base: 0), proxy)
+            legend(visitor, "you", youPlace < 0 ? "door \(youRoom + 1)" : "room \(youRoom + 1)", Look.rust, .row(room: youRoom, base: 0), proxy)
+            legend(Cast.owl?.standing, "owl", museum.owlHere ? "with you" : (owlPlace < 0 ? "door \(owlRoom + 1)" : "room \(owlRoom + 1)"), Look.ink, .row(room: owlRoom, base: 0), proxy)
         }
     }
 
@@ -289,7 +289,7 @@ struct Leaflet: View {
         return VStack(alignment: .leading, spacing: 0) {
             Rectangle().fill(Look.ink).frame(height: 2)
             Text("the way out is through the gift shop").font(Look.medium(13, .caption)).foregroundStyle(Look.pencil).padding(.top, 14)
-            layout { shelf(36, "postcards", "free, el segundo", "take one", "36 free postcards about el segundo, take one", postcards) }.padding(.top, 8).padding(.bottom, 14)
+            layout { shelf(36, "postcards", "free, from el segundo", "take one", "36 free postcards about el segundo, take one", postcards) }.padding(.top, 8).padding(.bottom, 14)
             Rectangle().fill(Look.ink.opacity(0.2)).frame(height: 1)
             layout { shelf(1, "coin", "not for sale", "flick it", "one coin, not for sale, flick it", shop) }.padding(.top, 14).padding(.bottom, 20)
             Rectangle().fill(Look.ink.opacity(0.2)).frame(height: 1)

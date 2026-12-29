@@ -19,6 +19,7 @@ final class House {
     /// Whether there should be any sound of ours, wherever you are.
     var sounding: Bool { wantsSound && !polite }
     @ObservationIgnored private var asked = false
+    @ObservationIgnored private let welcome: Welcome
     @ObservationIgnored private var inside = false
     @ObservationIgnored private var elsewhere = false
     @ObservationIgnored private var volume: NSKeyValueObservation?
@@ -32,6 +33,7 @@ final class House {
         self.museum = museum
         self.memory = memory
         senses = Senses(folder: folder.appendingPathComponent("Sounds", isDirectory: true))
+        welcome = Welcome(museum: museum, memory: memory)
         day = OfficeCalendar.day(at: .now)
         wantsSound = memory.object(forKey: "sound") as? Bool ?? true
         Look.bringFonts(from: folder)
@@ -68,12 +70,7 @@ final class House {
         }
     }
 
-    /// The first time through the door, and never again.
-    func greet() async {
-        guard !memory.bool(forKey: "been") else { return }
-        await museum.greet(["hello. i’m the owl. i do the rounds.", "come with me, or swipe and have a wander.", "tap a picture to step closer. tap me for the map."])
-        if !Task.isCancelled { memory.set(true, forKey: "been") }
-    }
+    func greet() async { await welcome.hello() }
 
     /// You're somebody else after midnight in El Segundo.
     func watchTheCalendar() async {
@@ -108,6 +105,7 @@ final class House {
     func settleSound() {
         guard inside else { return }
         polite = !asked && Sounds.quietPlease
+        Band.manners = !sounding ? .silent : asked ? .asked : .polite
         senses.sound(sounding && !elsewhere, asked: asked)
     }
 
@@ -124,12 +122,13 @@ final class House {
     func touched() { lastTouch = .now }
 
     /// He's worth watching without touching anything. So the screen stays on for ten minutes, or for as long as it's plugged in.
+    /// Some of the games go all evening on nods, so they get an hour.
     func mindTheLights() async {
         UIDevice.current.isBatteryMonitoringEnabled = true
         defer { UIDevice.current.isBatteryMonitoringEnabled = false }
         while !Task.isCancelled {
             let plugged = [.charging, .full].contains(UIDevice.current.batteryState)
-            UIApplication.shared.isIdleTimerDisabled = inside && (plugged || lastTouch.timeIntervalSinceNow > -600)
+            UIApplication.shared.isIdleTimerDisabled = inside && (plugged || lastTouch.timeIntervalSinceNow > (elsewhere ? -3600 : -600))
             try? await Task.sleep(for: .seconds(15))
         }
     }
@@ -157,7 +156,7 @@ struct Front: View {
             if let game {
                 game.play(folder: house.folder, roster: house.library.roster) { self.game = nil }.transition(.opacity)
             } else if shopping {
-                Shop(folder: house.folder, breeze: house.senses.breeze, sounding: house.sounding) { shopping = false }.transition(.opacity)
+                Shop(folder: house.folder, breeze: house.senses.breeze) { shopping = false }.transition(.opacity)
             } else if watching {
                 Television(museum: house.museum, senses: house.senses, sounding: house.sounding, onSound: house.flipSound, onClose: roomAgain, floating: $floating).transition(.opacity)
             } else {
@@ -170,6 +169,7 @@ struct Front: View {
         .animation(.easeInOut(duration: 0.5), value: shopping)
         .onChange(of: busy || holding != nil) { _, stay in Doorman.upright = stay }
         .onChange(of: busy || watching) { _, out in house.away(out) }
+        .onChange(of: busy || watching || holding != nil) { _, elsewhere in house.museum.watched = !elsewhere }
         .onGeometryChange(for: Bool.self) { $0.size.width > $0.size.height } action: { now in
             if !now, sideways { upright = false }
             sideways = now
@@ -184,7 +184,11 @@ struct Front: View {
                 .presentationBackground(paper == .hours ? Color(rgb: 0x07070f) : Look.paper)
                 .presentationCornerRadius(6)
         }
-        .onChange(of: holding) { before, now in if (before == nil) != (now == nil) { house.senses.paper(now != nil) } }
+        .onChange(of: holding) { before, now in
+            guard (before == nil) != (now == nil) else { return }
+            // The games aren't on a bit of paper. The lights go out, and unless you've gone to play something they come back on.
+            if (before ?? now) != .hours { house.senses.paper(now != nil) } else if game == nil { house.senses.lights(now == nil) }
+        }
         .onChange(of: still, initial: true) {
             house.museum.still = still
             house.senses.breeze.calm = still
@@ -215,7 +219,7 @@ struct Front: View {
             }, postcards: { holding = .cards }, shop: { start(nil); shopping = true }, help: { open("https://officenoun.xyz/support/") }, privacy: { open("https://officenoun.xyz/privacy/#app") })
         case .you: Pass(roster: house.library.roster)
         case .cards: Postcards(library: house.library)
-        case .hours: Hours(folder: house.folder, roster: house.library.roster) { start($0) }
+        case .hours: Hours(folder: house.folder, roster: house.library.roster, sounding: house.sounding, onSound: house.flipSound) { start($0) }
         }
     }
 

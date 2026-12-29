@@ -196,7 +196,7 @@ struct Hanging: View {
         let picture = museum.gallery?.picture(at: place), box = plan.box(picture.map { museum.art.shape($0) } ?? 1), lit = museum.lit(place)
         ZStack(alignment: .topLeading) {
             Lamplight(wall: Look.wall(picture?.kind), box: box, plan: plan).opacity(lit ? 1 : 0)
-            Lamp(width: Plan.lamp(box), lit: lit).position(x: box.midX, y: box.minY - Plan.frame - 25)
+            Lamp(width: Plan.lamp(box), lit: lit, asks: museum.asking && place == museum.stop, still: museum.still).position(x: box.midX, y: box.minY - Plan.frame - 25)
             Frame(picture: picture, museum: museum, senses: senses, lit: lit, size: box.size)
                 .frame(width: box.width + Plan.frame * 2, height: box.height + Plan.frame * 2)
                 .offset(x: box.minX - Plan.frame, y: box.minY - Plan.frame)
@@ -245,8 +245,8 @@ struct Lamplight: View {
     var body: some View {
         let reach = CGSize(width: plan.size.width * 1.15, height: max(box.height * 1.05, plan.size.height * 0.42))
         ZStack(alignment: .topLeading) {
-            EllipticalGradient(gradient: Self.fall(wall * 1.75 + 0.03, 0.98), center: .center, startRadiusFraction: 0, endRadiusFraction: 0.5)
-                .frame(width: reach.width * 1.9, height: reach.height * 1.9)
+            EllipticalGradient(gradient: Self.fall(wall * 1.6 + 0.012, 0.94), center: .center, startRadiusFraction: 0, endRadiusFraction: 0.5)
+                .frame(width: reach.width * 1.62, height: reach.height * 1.68)
                 .position(x: box.midX, y: box.midY - 20)
             EllipticalGradient(gradient: Self.fall(SIMD3(1, 0.66, 0.26), 0.3), center: .center, startRadiusFraction: 0, endRadiusFraction: 0.5)
                 .frame(width: plan.size.width * 1.7, height: 420)
@@ -270,14 +270,40 @@ struct Lamplight: View {
 struct Lamp: View {
     let width: CGFloat
     let lit: Bool
+    /// It could do with somebody turning it on.
+    var asks = false
+    var still = false
+
     var body: some View {
         VStack(spacing: 0) {
-            Rectangle().fill(Look.brass.opacity(0.75)).frame(width: 3, height: 12)
+            Rectangle().fill(Look.brass.opacity(0.75)).frame(width: 3, height: 12).brightness(lit ? 0 : -0.3)
             RoundedRectangle(cornerRadius: 1.5).fill(LinearGradient(colors: [Look.gilt, Look.brass, Color(rgb: 0x8a6a34)], startPoint: .top, endPoint: .bottom)).frame(width: width, height: 8)
+                .brightness(lit ? 0 : -0.3)
+                .overlay { if asks { Glint(width: width, still: still).transition(.opacity) } }
             Rectangle().fill(Look.bulb).frame(width: width - 10, height: 2).opacity(lit ? 1 : 0).shadow(color: Look.bulb.opacity(0.9), radius: 7, y: 3)
         }
-        .brightness(lit ? 0 : -0.3)
+        .animation(.easeInOut(duration: 0.4), value: asks)
         .accessibilityHidden(true)
+    }
+}
+
+/// The light from somewhere else, running along the brass.
+private struct Glint: View {
+    let width: CGFloat
+    let still: Bool
+
+    var body: some View {
+        TimelineView(.animation(paused: still)) { time in
+            let part = time.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 1.5) / 1.5
+            let along = still ? 0.5 : min(1, part / 0.7) * 1.5 - 0.25
+            ZStack {
+                RoundedRectangle(cornerRadius: 1.5).fill(Look.brass.opacity(0.7))
+                Rectangle().fill(LinearGradient(colors: [.clear, Color(rgb: 0xfff6dc), .clear], startPoint: .leading, endPoint: .trailing)).frame(width: width * 0.36).position(x: width * along, y: 4)
+            }
+            .frame(width: width, height: 8)
+            .clipShape(RoundedRectangle(cornerRadius: 1.5))
+            .shadow(color: Look.bulb.opacity(0.5), radius: 6)
+        }
     }
 }
 

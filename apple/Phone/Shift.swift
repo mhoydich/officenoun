@@ -20,7 +20,9 @@ final class Shift {
         var sink = 0, hop = 0
     }
 
-    static let rules = ["stand me on a shelf. then everybody to the far wall.", "creep while the music plays. freeze when my lamp’s on.", "touch me while i’m asleep and you win."]
+    static let rules = ["stand me on a shelf. everybody to the far wall.", "creep while the music plays.", "freeze when my lamp’s on.", "touch me while i’m asleep and you win."]
+    /// How long he keeps an eye on you after you've tried it with the lamp on.
+    private static let cross = 1.6
     /// Long enough to get to the other side of the room.
     private static let dropping = 8.0
 
@@ -28,6 +30,10 @@ final class Shift {
     private(set) var line: String?
     /// There's nothing going on and you can go home, or have another go.
     private(set) var idle = false
+    /// It's all done with a music box, and they won't hear it from over there.
+    private(set) var faint = false
+    /// For anybody who's listening instead of looking.
+    private(set) var awake = true
     @ObservationIgnored private let band: Band
     @ObservationIgnored private let touch = Touch()
     @ObservationIgnored private var began = CACurrentMediaTime()
@@ -53,16 +59,17 @@ final class Shift {
             if part == .goodnight || part == .asleep { shine(true) }
             return band.carryOn()
         }
-        band.start()
+        band.start() // however they left the room, until somebody says goodnight
         band.warm(["on", "off", "hoot"] + [65, 67, 69, 70, 72, 74, 76, 77, 79, 81, 82, 84, 86, 88, 89].map { "glass-\(max(72, $0))" })
-        go(.hello, Self.rules)
+        go(.hello, [Self.rules.joined(separator: "\n")])
         band.play("on")
         idle = true
     }
 
     func goodnight() {
         guard idle else { return }
-        idle = false
+        (idle, faint) = (false, false)
+        band.insist()
         go(.goodnight, ["goodnight."])
         touch.feel(Touch.lamp)
         band.play("hoot", 0.8, bend: 0.72, after: 2.2)
@@ -71,7 +78,7 @@ final class Shift {
 
     /// Somebody's finger, at any moment at all.
     func touched() {
-        guard part == .asleep, CACurrentMediaTime() - saw > 3 else { return }
+        guard part == .asleep, CACurrentMediaTime() - saw > Self.cross else { return }
         let time = clock
         if night.gets(at: time) {
             let looks = night.looks(by: time - Night.grace)
@@ -90,10 +97,10 @@ final class Shift {
     }
 
     /// Thirty times a second, for as long as he's on the screen.
-    func run(_ breeze: Breeze) async {
+    func run() async {
         begin()
         while !Task.isCancelled {
-            tick(breeze)
+            tick()
             try? await Task.sleep(for: .milliseconds(33))
         }
     }
@@ -104,7 +111,7 @@ final class Shift {
     func leave() {
         band.stop()
         shine(false)
-        idle = false
+        (idle, faint) = (false, false)
         lines = []
         line = nil
         part = .hello
@@ -119,12 +126,13 @@ final class Shift {
         band.hum(47, 0)
     }
 
-    private func tick(_ breeze: Breeze) {
+    private func tick() {
         switch part {
         case .hello, .got, .morning:
-            // One line at a time, round and round, until somebody does something.
+            // One line at a time, round and round, until somebody does something. The rules stay up, all of them.
             if !lines.isEmpty { line = lines[Int(age / 4) % lines.count] }
-            if part == .hello, line == lines.last, AVAudioSession.sharedInstance().outputVolume < 0.35 { line = "and turn me up. they’ll need to hear me." }
+            let quiet = idle && AVAudioSession.sharedInstance().outputVolume < 0.35
+            if faint != quiet { faint = quiet }
             if part != .hello, !idle, age > 1.4 { idle = true; shine(false) } // the hand that got him is still there
         case .goodnight:
             if age > 2.4 { line = nil }
@@ -137,13 +145,14 @@ final class Shift {
             }
         case .asleep:
             if CACurrentMediaTime() - saw > 3 { line = nil }
+            let up = night.face(at: clock).lamp
+            if awake != up { awake = up }
             // Everything in the next tenth of a second or so, each at its own moment.
             let now = clock, soon = now + 130
             func due(_ at: Int) -> Bool { at > played && at <= soon }
             for note in notes where due(note.at) {
                 let wait = Double(note.at - now) / 1000
                 band.glass(Double(note.key), Float(note.strength) * 1.5, side: Float(note.key - 80) / 40, after: wait)
-                if note.sings, !breeze.calm { breeze.ring(at: CGPoint(x: Self.place(note.key), y: 330), 0.3) }
             }
             for nap in night.naps {
                 if due(nap.lamp) { band.play("on", 1, after: Double(nap.lamp - now) / 1000) }
@@ -158,9 +167,6 @@ final class Shift {
             }
         }
     }
-
-    /// Low notes on the left, high ones on the right, like the teeth in a music box.
-    private static func place(_ key: Int) -> CGFloat { CGFloat(40 + (key - 77) * 27) }
 
     /// The lamp has to reach the far wall, so it borrows the whole screen, and gives it back.
     private func shine(_ on: Bool) {

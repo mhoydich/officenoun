@@ -10,6 +10,9 @@ final class Band {
     private var speaker: AVAudioSourceNode?
     private var samples: [String: Mixer.Sample] = [:]
     private(set) var playing = false
+    /// How the museum's sound was left, and so how a game comes in: with none at all, minding the ring switch, or out loud because somebody asked.
+    enum Manners { case silent, polite, asked }
+    static var manners = Manners.asked
     private var ears: [any NSObjectProtocol] = []
     /// For tests and films. Set this and nothing comes out of the speaker. Whoever set it gets the band, and pulls the sound out by hand.
     static var byHand: ((Band) -> Void)?
@@ -19,15 +22,22 @@ final class Band {
     /// The same folder the room's sounds are in.
     init(folder: URL) { self.folder = folder }
 
-    /// When somebody has pressed start, the ring switch doesn't get a say.
-    func start(asked: Bool = true) {
-        guard !playing else { return }
+    /// The same way the museum was.
+    func start() { if !playing { begin(Self.manners) } }
+
+    /// Somebody's pressed start on a game that's all listening, so nothing else gets a say: not the ring switch, and not a room they'd turned down.
+    func insist() { begin(.asked) }
+
+    private func begin(_ manners: Manners) {
+        guard manners != .silent else { return }
+        let first = !playing
         playing = true
-        if let byHand = Self.byHand { return byHand(self) }
+        if let byHand = Self.byHand { return first ? byHand(self) : () }
         #if os(iOS)
-        try? AVAudioSession.sharedInstance().setCategory(asked ? .playback : .ambient, options: .mixWithOthers)
+        try? AVAudioSession.sharedInstance().setCategory(manners == .asked ? .playback : .ambient, options: .mixWithOthers)
         try? AVAudioSession.sharedInstance().setActive(true)
         #endif
+        guard first else { return carryOn() }
         if speaker == nil {
             let format = AVAudioFormat(standardFormatWithSampleRate: Mixer.rate, channels: 2)!
             let node = Self.node(mixer, format)
@@ -88,8 +98,8 @@ final class Band {
         mixer.hum(pitch: 440 * pow(2, (key - 69) / 12), volume: volume, side: side)
     }
 
-    /// Everything that hasn't been heard yet, never mind.
-    func hush() { mixer.clear() }
+    /// Everything that hasn't been heard yet, never mind. What's still ringing stops as quickly as a hand would stop it.
+    func hush(_ time: Double = 0.012) { mixer.damp(time) }
 
     /// Have these open already, so the first one isn't late.
     func warm(_ names: [String]) { for name in names { _ = sample(name) } }
@@ -147,6 +157,8 @@ final class Mixer: Sendable {
         let left: Float, right: Float
         var at = 0.0
         var waits: Int
+        /// How loud it still is, and what's left of that after each sample.
+        var still: Float = 1, fades: Float = 1
     }
 
     private struct Hum {
@@ -183,6 +195,15 @@ final class Mixer: Sendable {
         }
     }
 
+    func damp(_ time: Double) {
+        let fades = Float(exp(-1 / (time * Self.rate)))
+        desk.withLockUnchecked { desk in
+            desk.voices.removeAll { $0.waits > 0 }
+            for i in desk.voices.indices { desk.voices[i].fades = fades }
+            desk.hum.wantVolume = 0
+        }
+    }
+
     func clear() {
         desk.withLockUnchecked { desk in
             desk.voices.removeAll(keepingCapacity: true)
@@ -195,7 +216,7 @@ final class Mixer: Sendable {
         right.update(repeating: 0, count: frames)
         desk.withLockUnchecked { desk in
             for i in desk.voices.indices { Self.add(&desk.voices[i], frames, left, right) }
-            desk.voices.removeAll { $0.waits <= 0 && Int($0.at) >= $0.sample.left.count - 1 }
+            desk.voices.removeAll { $0.waits <= 0 && (Int($0.at) >= $0.sample.left.count - 1 || $0.still < 0.001) }
             Self.add(&desk.hum, frames, left, right)
         }
         // Loud on loud bends over instead of breaking.
@@ -211,20 +232,23 @@ final class Mixer: Sendable {
         guard voice.waits < frames else { return voice.waits -= frames }
         let from = max(0, voice.waits), step = voice.step, last = voice.sample.left.count - 1
         voice.waits = 0
-        var at = voice.at
+        var at = voice.at, still = voice.still
+        let fades = voice.fades
         voice.sample.left.withUnsafeBufferPointer { l in
             voice.sample.right.withUnsafeBufferPointer { r in
                 for i in from..<frames {
                     let k = Int(at)
                     guard k < last else { break }
                     let part = Float(at - Double(k))
-                    left[i] += (l[k] + (l[k + 1] - l[k]) * part) * voice.left
-                    right[i] += (r[k] + (r[k + 1] - r[k]) * part) * voice.right
+                    left[i] += (l[k] + (l[k + 1] - l[k]) * part) * voice.left * still
+                    right[i] += (r[k] + (r[k + 1] - r[k]) * part) * voice.right * still
+                    still *= fades
                     at += step
                 }
             }
         }
         voice.at = max(at, voice.at + 0.0001)
+        voice.still = still
     }
 
     private static func add(_ hum: inout Hum, _ frames: Int, _ left: UnsafeMutablePointer<Float>, _ right: UnsafeMutablePointer<Float>) {

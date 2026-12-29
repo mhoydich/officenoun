@@ -5,7 +5,7 @@ struct Owl: View {
     let museum: Museum
     let plan: Plan
     var body: some View {
-        Figure(poses: Cast.owl, side: plan.person, walking: museum.owlWalking && !museum.still, lit: museum.lit(museum.owlStop), asleep: museum.asleep, still: museum.still, hops: true)
+        Figure(poses: Cast.owl, side: plan.person, walking: museum.owlWalking && !museum.still, lit: museum.lit(museum.owlStop), asleep: museum.asleep, still: museum.still, hops: true, tries: museum.tries)
             .position(x: plan.owl.midX, y: plan.owl.midY)
     }
 }
@@ -34,6 +34,8 @@ struct Figure: View {
     let still: Bool
     /// He has to jump to reach the switch.
     let hops: Bool
+    /// And he doesn't always get there.
+    var tries = 0
     @State private var blinking = false
     @State private var hopped: Date?
 
@@ -55,6 +57,7 @@ struct Figure: View {
         .frame(width: side, height: side)
         .animation(.lamp(lit), value: lit)
         .onChange(of: lit) { if lit, hops, !still { hopped = .now } }
+        .onChange(of: tries) { if hops, !still { hopped = .now } }
         .task {
             while !Task.isCancelled {
                 try? await Task.sleep(for: .seconds(.random(in: 2.2...5.6)))

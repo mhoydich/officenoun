@@ -132,6 +132,8 @@ struct CoinScene {
     var size: CGSize
     var middle: CGPoint
     var radius: CGFloat
+    /// How far down the wall stops and the counter starts.
+    var counter: CGFloat
     var headsUp = true
     /// Head over heels, or round like a door.
     var tossed = false
@@ -211,7 +213,7 @@ final class CoinPainter {
             SIMD4(Float(scene.middle.x), Float(scene.middle.y), Float(scene.radius), fast ? 11 : 5),
             SIMD4(Float(scene.turn.x), Float(scene.turn.y), Float(scene.rise.x), Float(scene.rise.y)),
             SIMD4(scene.tossed ? 1 : 0, scene.headsUp ? 1 : 0, Float(max(1, headroom)), Float(scene.lamp)),
-            SIMD4(Float(scene.tilt.x), Float(scene.tilt.y), 0, 0),
+            SIMD4(Float(scene.tilt.x), Float(scene.tilt.y), Float(scene.counter), 0),
             placed(SIMD3(1, 0, 0)), placed(SIMD3(0, 1, 0)), placed(SIMD3(0, 0, 1))
         ]
         let pass = MTLRenderPassDescriptor()
@@ -233,7 +235,7 @@ final class CoinPainter {
 private let coinShader = """
 #include <metal_stdlib>
 using namespace metal;
-// u: 0 size.xy time dots | 1 middle.xy radius looks | 2 turn from,to rise from,to | 3 tossed headsUp headroom lamp | 4 tilt.xy | 5 6 7 which way the coin's own x, y and z point
+// u: 0 size.xy time dots | 1 middle.xy radius looks | 2 turn from,to rise from,to | 3 tossed headsUp headroom lamp | 4 tilt.xy counter | 5 6 7 which way the coin's own x, y and z point
 // In here x is right, y is up and z is towards you, and the coin's one unit from the middle to the edge.
 constexpr sampler fine(filter::linear, mip_filter::linear, address::clamp_to_edge);
 constant float thick = .062, away = 7;
@@ -246,8 +248,8 @@ static float hash(float2 p) { p = fract(p * float2(123.34, 456.21)); p += dot(p,
 static float3 shop(float3 d, float soft, constant float4 *u) {
     float2 tilt = u[4].xy;
     float lamp = u[3].w;
-    // Dark boards, dark blue wall, and the edge of the counter catching the light between them.
-    float3 c = mix(float3(.075, .040, .020), float3(.020, .027, .058), smoothstep(-.14 - soft, .12 + soft, d.y));
+    // Dark boards, dark green wall, and the edge of the counter catching the light between them.
+    float3 c = mix(float3(.075, .040, .020), float3(.014, .050, .038), smoothstep(-.14 - soft, .12 + soft, d.y));
     float edge = (d.y + .05) / (.045 + soft * .7);
     c += float3(.26, .16, .08) * lamp * exp(-edge * edge) / (1 + soft * 5);
     float high = atan2(d.y, max(length(d.xz), 1e-4)), round = atan2(d.x, d.z);
@@ -353,7 +355,7 @@ fragment float4 coin(Page in [[stage_in]], constant float4 *u [[buffer(0)]],
     float2 p = in.p, home = u[1].xy;
     float radius = u[1].z, dots = u[0].w * radius;
     int looks = int(u[1].w);
-    float4 sum = 0; float3 thrown = 0; float shadow = 0;
+    float4 sum = 0; float3 thrown = 0; float shadow = 0, stood = 0;
     for (int i = 0; i < looks; i++) {
         float when = (float(i) + .5) / float(looks), rise = mix(u[2].z, u[2].w, when);
         float3x3 m = turned(mix(u[2].x, u[2].y, when), u);
@@ -365,6 +367,9 @@ fragment float4 coin(Page in [[stage_in]], constant float4 *u [[buffer(0)]],
         float up = max(rise, 0.0) / radius;
         float2 under = (s + float2(0, .34 + up * .10)) / float2(1.02, max(.16, abs(m[2].z)) * 1.02);
         shadow += (1 - smoothstep(.55, 1.25 + up * .2, length(under))) / (1 + up * .5);
+        // The one on the counter's darkest where it stands, and all but gone by the time it's up.
+        float2 foot = float2(p.x - home.x, p.y - u[4].z - 6) / float2(radius * (.52 + up * .4), 6 + up * 6);
+        stood += exp(-dot(foot, foot) * 1.15) / (1 + up * up * 8);
         // And whichever side has its back to you throws the lamp at the wall.
         float3 back = m[2].z < 0 ? m[2] : -m[2];
         float facing = dot(back, overhead);
@@ -377,6 +382,7 @@ fragment float4 coin(Page in [[stage_in]], constant float4 *u [[buffer(0)]],
         }
     }
     sum /= float(looks); thrown *= u[3].w / float(looks); shadow *= .50 * u[3].w / float(looks);
+    if (p.y > u[4].z) { thrown = 0; shadow = stood * .62 / float(looks); }
     float dark = shadow * (1 - sum.a);
     float3 c = sum.rgb + thrown * (1 - sum.a);
     c = select(1.055 * pow(max(c, 0.0), 1 / 2.4) - .055, c * 12.92, c < .0031308);

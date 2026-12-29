@@ -13,8 +13,6 @@ final class Flip {
     private(set) var dark = true
 
     @ObservationIgnored private let band: Band
-    /// No, if you've turned the museum's sound off.
-    @ObservationIgnored private let sounding: Bool
     @ObservationIgnored private let touch = Touch()
     @ObservationIgnored private var air = Air()
     @ObservationIgnored private var hand = Hand()
@@ -23,20 +21,21 @@ final class Flip {
     /// For films and tests, which want to know what's coming.
     @ObservationIgnored static var fixed: [Bool] = []
 
-    /// The last time it went up.
+    /// The last time it went up. How high is in coins.
     private struct Air { var began = 0.0, lasts = 1.3, halves = 0, high = 0.0 }
     /// Turning it over by hand.
-    private struct Hand { var angle = 0.0, speed = 0.0, held = false, last = 0.0 }
+    private struct Hand { var angle = 0.0, speed = 0.0, held = false, home = true, last = 0.0 }
 
-    init(band: Band, sounding: Bool = true) { (self.band, self.sounding) = (band, sounding) }
+    /// Whether it's doing anything worth watching closely.
+    var lively: Bool { flying || hand.held || hand.angle != 0 || CACurrentMediaTime() - landed < 1.2 }
+
+    init(band: Band) { self.band = band }
 
     // MARK: Opening and closing
 
     func open() async {
-        if sounding {
-            band.start(asked: false)
-            band.warm(["on", "off", "ting", "clink"])
-        }
+        band.start()
+        band.warm(["on", "off", "ting", "clink"])
         guard dark else { return }
         try? await Task.sleep(for: .seconds(0.45))
         guard !Task.isCancelled else { return }
@@ -77,14 +76,14 @@ final class Flip {
             return
         }
         let hard = min(1, max(0, flick))
-        air = Air(began: CACurrentMediaTime(), lasts: 1.05 + 0.45 * hard, halves: 2 * (4 + Int((hard * 3).rounded())) + (next == headsUp ? 0 : 1), high: 200 + 420 * hard)
+        air = Air(began: CACurrentMediaTime(), lasts: 1.05 + 0.45 * hard, halves: 2 * (4 + Int((hard * 3).rounded())) + (next == headsUp ? 0 : 1), high: 1.1 + 2.6 * hard) // a tap stays on the screen, and as hard as you can doesn't
         band.play("ting", 0.9)
         touch.feel(Touch.flick)
         try? await Task.sleep(for: .seconds(air.lasts))
         guard !Task.isCancelled else { return }
         came(next)
         landed = air.began + air.lasts
-        band.hush()
+        band.hush(0.05) // it stops ringing because it's landed
         band.play("clink")
         touch.feel(Touch.landing)
     }
@@ -103,7 +102,7 @@ final class Flip {
     }
 
     func letGo(_ speed: Double) {
-        hand.held = false
+        (hand.held, hand.home) = (false, false)
         hand.speed = speed
     }
 
@@ -117,7 +116,7 @@ final class Flip {
     /// Everything there is to paint, between now and when the shutter closes.
     func scene(_ spot: Spot, at now: CFTimeInterval, shutter: Double, tilt: SIMD2<Double>, still: Bool) -> CoinScene {
         turnOn(now)
-        var scene = CoinScene(size: spot.stage, middle: spot.coin, radius: spot.radius, headsUp: headsUp)
+        var scene = CoinScene(size: spot.stage, middle: spot.coin, radius: spot.radius, counter: spot.counter, headsUp: headsUp)
         let since = now - lampSince
         scene.lamp = dark ? (lampSince == 0 ? 0 : Strike.off(since)) : still ? min(1, since / 0.3) : Strike.level(since)
         scene.tilt = tilt
@@ -126,7 +125,7 @@ final class Flip {
         scene.lean = SIMD3(0.17 + tilt.y * 0.12 + 0.040 * sin(now * 0.9) * sway, tilt.x * 0.20 + 0.075 * sin(now * 0.63) * sway, 0)
         let part = (now - air.began) / air.lasts
         if flying, !still, part >= 0, part < 1 {
-            func at(_ part: Double) -> (Double, Double) { let s = min(1, max(0, part)); return (.pi * Double(air.halves) * s, air.high * 4 * s * (1 - s)) }
+            func at(_ part: Double) -> (Double, Double) { let s = min(1, max(0, part)); return (.pi * Double(air.halves) * s, air.high * spot.radius * 4 * s * (1 - s)) }
             let one = at(part), two = at(part + shutter / air.lasts), arch = sin(.pi * part)
             scene.tossed = true
             scene.turn = SIMD2(one.0, two.0)
@@ -152,6 +151,11 @@ final class Flip {
         let home = ((hand.angle + hand.speed * 0.16) / .pi).rounded() * .pi
         hand.speed += ((home - hand.angle) * 70 - hand.speed * 13) * step
         hand.angle += hand.speed * step
+        if !hand.home, abs(home - hand.angle) < 0.1 {
+            hand.home = true
+            band.play("clink", 0.12 + 0.16 * Float(min(1, abs(hand.speed) / 9)))
+            touch.feel(Touch.stood)
+        }
         if abs(home - hand.angle) < 0.004, abs(hand.speed) < 0.05 { settle() }
     }
 
@@ -164,8 +168,10 @@ final class Flip {
         var coin: CGPoint { CGPoint(x: size.width / 2, y: (bulb.y + 26 + radius).rounded()) }
         /// The top of the counter.
         var counter: CGFloat { (coin.y + radius + 5).rounded() }
+        /// How deep the counter is, seen from here.
+        static let ledge: CGFloat = 20
         /// As far down as the coin can go, or its shadow.
-        var stage: CGSize { CGSize(width: size.width, height: counter + 3) }
+        var stage: CGSize { CGSize(width: size.width, height: counter + Self.ledge) }
         var margin: CGFloat { size.width > 400 ? 26 : 22 }
         var words: CGRect { CGRect(x: margin, y: top + 8, width: size.width - margin * 2 - 44, height: bulb.y - top - 34) }
     }
@@ -173,5 +179,6 @@ final class Flip {
 
 extension Touch {
     static let flick = [Bump(strength: 0.75, sharpness: 1)]
+    static let stood = [Bump(strength: 0.4, sharpness: 0.8)]
     static let landing = [Bump(strength: 0.95, sharpness: 0.45), Bump(at: 0.092, strength: 0.45, sharpness: 0.8), Bump(at: 0.158, strength: 0.28, sharpness: 0.9), Bump(at: 0.204, strength: 0.16, sharpness: 0.9)]
 }

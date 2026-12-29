@@ -69,7 +69,7 @@ final class AirView: UIView {
             buffer.present(drawable)
             buffer.commit()
         }
-        let pace: CAFrameRateRange = painter.busy ? .init(minimum: 60, maximum: 120, preferred: 120) : saving ? .init(minimum: 15, maximum: 24, preferred: 20) : .init(minimum: 24, maximum: 40, preferred: 30)
+        let pace: CAFrameRateRange = saving ? (painter.busy ? .init(minimum: 24, maximum: 60, preferred: 30) : .init(minimum: 15, maximum: 24, preferred: 20)) : painter.busy ? .init(minimum: 60, maximum: 120, preferred: 120) : .init(minimum: 24, maximum: 40, preferred: 30)
         if link.preferredFrameRateRange != pace { link.preferredFrameRateRange = pace }
     }
 

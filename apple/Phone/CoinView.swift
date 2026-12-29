@@ -71,7 +71,8 @@ final class CoinCase: UIView {
             buffer.present(drawable)
             buffer.commit()
         }
-        let pace: CAFrameRateRange = saving ? .init(minimum: 24, maximum: 60, preferred: 30) : .init(minimum: 60, maximum: 120, preferred: 120)
+        // Standing there, it only sways.
+        let pace: CAFrameRateRange = saving ? .init(minimum: 24, maximum: 60, preferred: 30) : coin.flip.lively ? .init(minimum: 60, maximum: 120, preferred: 120) : .init(minimum: 30, maximum: 60, preferred: 60)
         if link.preferredFrameRateRange != pace { link.preferredFrameRateRange = pace }
     }
 

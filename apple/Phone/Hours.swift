@@ -2,8 +2,9 @@ import SwiftUI
 import UIKit
 
 /// What goes on after hours: games for real rooms, with real people in them. One phone does for everybody.
+/// The one you can start by yourself comes first, and the one that wants a shelf and a quiet house comes last.
 enum Game: String, CaseIterable, Identifiable {
-    case owl, field, here
+    case field, here, owl
     var id: Self { self }
 
     var name: String {
@@ -13,11 +14,20 @@ enum Game: String, CaseIterable, Identifiable {
         case .here: "new here"
         }
     }
+    /// What you do.
+    var how: String {
+        switch self {
+        case .owl: "creep up on him. freeze when he looks."
+        case .field: "air hockey in the dark."
+        case .here: "they act it out. you guess who you are."
+        }
+    }
+    /// Where, and how many of you it takes.
     var room: String {
         switch self {
-        case .owl: "across a room. two of you or more."
-        case .field: "across a table. two of you, and one lamp."
-        case .here: "on the couch. as many as fit."
+        case .owl: "across a room. two or more."
+        case .field: "across a table. two of you, or you and the owl."
+        case .here: "on the couch. two or more."
         }
     }
 
@@ -34,6 +44,8 @@ enum Game: String, CaseIterable, Identifiable {
 struct Hours: View {
     let folder: URL
     let roster: Roster
+    var sounding = true
+    var onSound: () -> Void = {}
     let play: (Game) -> Void
     @Environment(\.dismiss) private var dismiss
     @Environment(\.accessibilityReduceMotion) private var still
@@ -44,9 +56,12 @@ struct Hours: View {
                 HStack(alignment: .firstTextBaseline) {
                     Text("after hours").font(Look.bold(30, .title)).lineLimit(1).minimumScaleFactor(0.5).layoutPriority(1).accessibilityAddTraits(.isHeader)
                     Spacer()
+                    // However you've left the room is how the games come in, so you can change your mind here.
+                    Button(action: onSound) { Image(systemName: sounding ? "speaker.wave.2.fill" : "speaker.slash.fill").contentTransition(.symbolEffect(.replace)).font(.system(size: 16, weight: .semibold)).frame(width: 44, height: 44).contentShape(Rectangle()) }
+                        .foregroundStyle(Look.cream.opacity(0.6)).accessibilityLabel(sounding ? "Sound off" : "Sound on")
                     Button("close") { dismiss() }.font(Look.medium(16)).foregroundStyle(Look.cream.opacity(0.6)).frame(minWidth: 44, minHeight: 44, alignment: .trailing).fixedSize()
                 }
-                Text("the office is empty. one phone is enough.").font(Look.medium(17)).foregroundStyle(Look.cream.opacity(0.6))
+                Text("three games. one phone is enough.").font(Look.medium(17)).foregroundStyle(Look.cream.opacity(0.6))
                 VStack(spacing: 14) { ForEach(Game.allCases) { poster($0) } }.padding(.top, 20)
             }
             .padding(.horizontal, 20)
@@ -60,15 +75,20 @@ struct Hours: View {
     private func poster(_ game: Game) -> some View {
         Button { play(game) } label: {
             VStack(alignment: .leading, spacing: 1) {
-                Spacer(minLength: 96)
+                Spacer(minLength: 92)
                 Text(game.name).font(Look.bold(25, .title2)).foregroundStyle(Look.cream)
-                Text(game.room).font(Look.medium(16, .subheadline)).foregroundStyle(Look.cream.opacity(0.66))
+                Text(game.how).font(Look.medium(16, .subheadline)).foregroundStyle(Look.cream.opacity(0.92)).fixedSize(horizontal: false, vertical: true)
+                Text(game.room).font(Look.medium(14, .footnote)).foregroundStyle(Look.cream.opacity(0.6)).fixedSize(horizontal: false, vertical: true)
             }
             .multilineTextAlignment(.leading)
             .shadow(color: .black.opacity(0.7), radius: 6)
             .padding(18)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background { picture(game).accessibilityHidden(true) }
+            .background {
+                // Whatever's on the poster, you can read what's under it.
+                picture(game).accessibilityHidden(true)
+                    .overlay { LinearGradient(stops: [.init(color: .clear, location: 0.46), .init(color: Color(rgb: 0x05060c).opacity(0.88), location: 0.8)], startPoint: .top, endPoint: .bottom) }
+            }
             .clipped()
             .overlay { Rectangle().strokeBorder(Look.edge.opacity(0.8), lineWidth: 1) }
             .contentShape(Rectangle())

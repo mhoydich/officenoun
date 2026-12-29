@@ -18,11 +18,11 @@ struct Shop: View {
     @Environment(\.scenePhase) private var phase
     @Environment(\.dynamicTypeSize) private var typeSize
 
-    init(folder: URL, breeze: Breeze, sounding: Bool = true, onDone: @escaping () -> Void) {
+    init(folder: URL, breeze: Breeze, onDone: @escaping () -> Void) {
         self.folder = folder
         self.breeze = breeze
         self.onDone = onDone
-        _flip = State(initialValue: Flip(band: Band(folder: folder.appendingPathComponent("Sounds", isDirectory: true)), sounding: sounding))
+        _flip = State(initialValue: Flip(band: Band(folder: folder.appendingPathComponent("Sounds", isDirectory: true))))
     }
 
     private static let wall = SIMD3<Double>(0x1f, 0x5b, 0x4c) / 255
@@ -137,12 +137,10 @@ struct Shop: View {
     }
 
     private func counter(_ spot: Flip.Spot) -> some View {
-        let top: CGFloat = 20, tall = spot.size.height - spot.counter
-        return VStack(spacing: 0) {
+        VStack(spacing: 0) {
             // The top of it, polished by a lot of elbows, and then the lip.
-            LinearGradient(colors: [Color(rgb: 0x3a2618), Color(rgb: 0x8a5d38)], startPoint: .top, endPoint: .bottom).frame(height: top)
+            LinearGradient(colors: [Color(rgb: 0x3a2618), Color(rgb: 0x8a5d38)], startPoint: .top, endPoint: .bottom).frame(height: Flip.Spot.ledge)
                 .overlay { EllipticalGradient(colors: [Color(rgb: 0xffd9a0).opacity(0.55), .clear], center: .center, startRadiusFraction: 0, endRadiusFraction: 0.5) }
-                .overlay { Ellipse().fill(.black.opacity(0.5)).frame(width: spot.radius * 1.05, height: 11).blur(radius: 4).offset(y: -4) }
             Rectangle().fill(Color(rgb: 0xb98453)).frame(height: 1.5)
             Rectangle().fill(Color(rgb: 0x5a3922)).frame(height: 7)
             LinearGradient(colors: [Color(rgb: 0x150d08), Color(rgb: 0x2b1b12), Color(rgb: 0x1a110c)], startPoint: .top, endPoint: .bottom)
@@ -152,7 +150,7 @@ struct Shop: View {
                 }
                 .overlay(alignment: .top) { card(spot).padding(.top, spot.size.height > 700 ? 18 : 14) }
         }
-        .frame(width: spot.size.width, height: tall)
+        .frame(width: spot.size.width, height: spot.size.height - spot.counter)
         .offset(y: spot.counter)
     }
 
@@ -226,6 +224,7 @@ private struct Address: View {
             .accessibilityHint("Copies it")
         }
         .padding(.top, 2)
+        .sensoryFeedback(.success, trigger: copied) { _, now in now }
         .task(id: copied) {
             guard copied else { return }
             try? await Task.sleep(for: .seconds(2.6))

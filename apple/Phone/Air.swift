@@ -303,6 +303,15 @@ static float3 color(int i, float2 uv, float blur, texture2d<float> a, texture2d<
 }
 static float3 richer(float3 c, float much) { return max(mix(float3(dot(c, float3(.2126, .7152, .0722))), c, much), 0.0); }
 
+/// Whether this is a picture, or as near to one as `edge`.
+static bool on_art(float2 p, float edge, constant float4 *u) {
+    for (int i = 0; i < int(u[3].x); i++) {
+        float4 box = u[4 + i * 3];
+        if (all(p > box.xy - edge && p < box.xy + box.zw + edge)) return true;
+    }
+    return false;
+}
+
 struct Page { float4 at [[position]]; float2 p; };
 vertex Page whole(uint v [[vertex_id]], constant float4 *u [[buffer(0)]]) {
     float2 c = float2(v == 1 ? 3 : -1, v == 2 ? 3 : -1);
@@ -314,28 +323,27 @@ fragment float4 light(Page in [[stage_in]], constant float4 *u [[buffer(0)]],
     float2 p = in.p, size = u[0].xy;
     float t = u[0].z, floorY = u[1].x, breath = u[1].y, note = u[1].z, high = u[1].w;
     float3 sum = 0;
-    float covered = 0;
+    // The pictures are hung as they were made. No light, no dust and no glint on them, not even from the lamp next door.
+    if (on_art(p, 0, u)) return 0;
     for (int i = 0; i < int(u[3].x); i++) {
         float4 box = u[4 + i * 3], bulb = u[5 + i * 3], wall = u[6 + i * 3];
         float2 low = box.xy - 11, top = box.xy + box.zw + 11, middle = box.xy + box.zw * .5;
         float2 out = max(max(low - p, p - top), 0.0);
         float far = length(out), on = bulb.w;
-        float inside = all(p > box.xy && p < box.xy + box.zw) ? 1 : 0;
-        covered = max(covered, inside);
         if (on < .004) continue;
         float living = .90 + .10 * breath + .24 * note;
 
         // Under the lamp: warm air, with something slow going on in it.
         float haze = .62 + .76 * (clouds(float2(p.x, p.y - t * 6) / 130 + float2(t * .017, 0)) - .5) * 1.6;
-        sum += float3(1, .78, .48) * beam(p, bulb) * haze * on * living * mix(.105, .020, inside);
+        sum += float3(1, .78, .48) * beam(p, bulb) * haze * on * living * .105;
         // The lamp breathes, and every note lifts it.
         float2 near = (p - float2(bulb.x, bulb.y - 6)) / float2(bulb.z * 1.9 + 60, 110);
-        sum += float3(1, .72, .40) * exp(-dot(near, near)) * on * (.030 * breath + .105 * note) * (1 - inside);
+        sum += float3(1, .72, .40) * exp(-dot(near, near)) * on * (.030 * breath + .105 * note);
 
         // The bulb itself, brighter than the screen's white on a phone that can.
         float2 fil = float2(max(abs(p.x - bulb.x) - bulb.z + 3, 0.0), p.y - bulb.y);
         float d2 = dot(fil, fil);
-        sum += float3(1, .88, .62) * on * (exp(-d2 / 7) * (.30 + .9 * (u[2].z - 1)) + exp(-d2 / 240) * (.13 + .10 * note)) * (1 - inside);
+        sum += float3(1, .88, .62) * on * (exp(-d2 / 7) * (.30 + .9 * (u[2].z - 1)) + exp(-d2 / 240) * (.13 + .10 * note));
 
         if (wall.w > .5) {
             // The picture's own light, off its edges and onto the wall.
@@ -363,13 +371,8 @@ fragment float4 light(Page in [[stage_in]], constant float4 *u [[buffer(0)]],
         float age = ring.z, r = length(d), front = 260 * (1 - exp(-age * 1.35)), width = 7 + 26 * age;
         float k = (r - front) / width, wave = exp(-k * k) - .35 * exp(-(k + 1.7) * (k + 1.7));
         float3 paint = int(u[3].x) > 0 ? u[6].rgb : float3(.3, .25, .4);
-        sum += max(wave, 0.0) * exp(-age * 1.9) * ring.w * (paint * .55 + float3(.16, .12, .075)) * (1 - covered) * step(p.y, floorY - 9);
-        sum += exp(-r * r / 260) * exp(-age * 7) * ring.w * float3(.30, .24, .15) * (1 - covered);
-    }
-    // A glint across the glass when the phone tips.
-    if (covered > .5) {
-        float s = (p.x * .82 + p.y * .57) - size.x * (.75 + u[2].x * 1.5 + u[2].y * .6);
-        sum += float3(1, .96, .9) * exp(-s * s / 3600) * .05 * min(1.0, length(u[2].xy) * 1.6);
+        sum += max(wave, 0.0) * exp(-age * 1.9) * ring.w * (paint * .55 + float3(.16, .12, .075)) * step(p.y, floorY - 9);
+        sum += exp(-r * r / 260) * exp(-age * 7) * ring.w * float3(.30, .24, .15);
     }
     // Enough grain that dark light never shows its edges.
     float grain = hash(floor(p * u[0].w) + fract(t * 24) * 173.1) + hash(floor(p * u[0].w) * .5 + fract(t * 24) * 91.7) - 1;
@@ -383,11 +386,14 @@ vertex Speck mote(uint v [[vertex_id]], uint n [[instance_id]], constant float4 
     float4 m = motes[n];
     float2 corner = float2(v & 1 ? 1 : -1, v & 2 ? 1 : -1);
     float close = smoothstep(.8, 1.0, m.z), r = mix(1.1 + 1.5 * m.z, 9.0 + 13.0 * m.w, close);
-    float bright = 0; float3 tint = float3(1, .86, .62);
+    float bright = 0, clear = 1; float3 tint = float3(1, .86, .62);
     for (int i = 0; i < int(u[3].x); i++) {
         float4 box = u[4 + i * 3], bulb = u[5 + i * 3];
         float lit = beam(m.xy, bulb) * bulb.w;
         bright += lit;
+        // It fades on its way to a picture, and it's gone by the time it gets there.
+        float away = length(max(max(box.xy - m.xy, m.xy - box.xy - box.zw), 0.0));
+        clear *= smoothstep(r * 1.6, r * 1.6 + 16, away);
         if (u[6 + i * 3].w > .5) tint = mix(tint, richer(color(i, clamp((m.xy - box.xy) / box.zw, 0.05, .95), 4, a, b, c), 1.4) + .25, .30 * min(1.0, lit * 2));
     }
     float twinkle = .55 + .45 * sin(u[0].z * (.7 + 1.3 * m.w) + m.w * 40);
@@ -396,7 +402,7 @@ vertex Speck mote(uint v [[vertex_id]], uint n [[instance_id]], constant float4 
     o.at = float4(p / u[0].xy * float2(2, -2) + float2(-1, 1), 0, 1);
     o.q = corner * 2.2;
     o.crisp = 1 - close;
-    o.tint = tint * bright * twinkle * mix(.95, .075, close) * (1 + 1.5 * u[1].z + 1.2 * u[1].w) * mix(1.0, u[2].z, .4);
+    o.tint = tint * bright * clear * twinkle * mix(.95, .075, close) * (1 + 1.5 * u[1].z + 1.2 * u[1].w) * mix(1.0, u[2].z, .4);
     return o;
 }
 fragment float4 speck(Speck in [[stage_in]]) {

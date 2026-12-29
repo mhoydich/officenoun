@@ -10,6 +10,8 @@ final class Senses {
     @ObservationIgnored private let sounds: Sounds
     @ObservationIgnored private let touch = Touch()
     @ObservationIgnored private var lastStep = 0.0
+    @ObservationIgnored private var lastFelt = 0.0
+    @ObservationIgnored private var hooted = 0.0
     @ObservationIgnored private var playing: Picture.Kind?
     private(set) var sounding = false
 
@@ -68,7 +70,11 @@ final class Senses {
         guard now - lastStep > 0.1 else { return }
         lastStep = now
         sounds.step(mine ? 1 : 0.7)
-        if mine { touch.feel(Touch.step) }
+        // Ten taps a second is a buzz, and nobody walks like that.
+        if mine, now - lastFelt > 0.17 {
+            lastFelt = now
+            touch.feel(Touch.step)
+        }
     }
 
     /// Touch the wall and it rings, in tune.
@@ -87,6 +93,22 @@ final class Senses {
             sounds.step(0.9)
         }
     }
-    func hoot() { touch.feel(Touch.hoot); sounds.play(.hoot) }
-    func paper(_ open: Bool) { touch.feel(Touch.paper); sounds.play(open ? .paper : .fold) }
+    func hoot() {
+        hooted = CACurrentMediaTime()
+        touch.feel(Touch.hoot)
+        sounds.play(.hoot)
+    }
+
+    func paper(_ open: Bool) {
+        guard CACurrentMediaTime() - hooted < 0.4 else { return rustle(open) }
+        // He says something, and then he hands it to you.
+        Task {
+            try? await Task.sleep(for: .seconds(0.18))
+            rustle(open)
+        }
+    }
+    private func rustle(_ open: Bool) { touch.feel(Touch.paper); sounds.play(open ? .paper : .fold) }
+
+    /// The switch by the door, for after hours.
+    func lights(_ on: Bool) { touch.feel(on ? Touch.lamp : Touch.off); sounds.play(on ? .on : .off) }
 }

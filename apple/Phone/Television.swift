@@ -6,6 +6,8 @@ import SwiftUI
 final class Broadcast {
     static let stream = URL(string: "https://walls-tv.officenoun.pages.dev/walls.m3u8")!
     let player = AVPlayer()
+    /// What time it is for everybody, which isn't always what this phone says.
+    @ObservationIgnored var clock: () -> Date = Date.init
     private(set) var on = false
     private(set) var trouble = false
 
@@ -17,8 +19,7 @@ final class Broadcast {
             let item = AVPlayerItem(url: Self.stream)
             player.replaceCurrentItem(with: item)
             if await ready(item) {
-                _ = await item.seek(to: Date().addingTimeInterval(-Round.delay))
-                player.play()
+                await catchUp(item)
                 if await watch(item) { tries = 0 }
             }
             guard !Task.isCancelled else { break }
@@ -35,7 +36,11 @@ final class Broadcast {
     /// Come back or touch it and it's going again, a minute behind the clock.
     func carryOn() async {
         guard let item = player.currentItem, item.status == .readyToPlay, player.timeControlStatus == .paused else { return }
-        _ = await item.seek(to: Date().addingTimeInterval(-Round.delay))
+        await catchUp(item)
+    }
+
+    private func catchUp(_ item: AVPlayerItem) async {
+        _ = await item.seek(to: clock().addingTimeInterval(-Round.delay))
         player.play()
     }
 
@@ -101,6 +106,7 @@ struct Television: View {
         .statusBarHidden()
         .task {
             show(true)
+            channel.clock = { [museum] in museum.time }
             channel.player.isMuted = !sounding
             channel.player.allowsExternalPlayback = true
             try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .moviePlayback, options: sounding ? [] : .mixWithOthers)

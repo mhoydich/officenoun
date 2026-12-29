@@ -1,0 +1,69 @@
+import Foundation
+import UIKit
+
+/// Your first few pictures. There's no tour: he says one thing at a time, once each, when it's about something that's just happening.
+/// Leave halfway through and he picks it up again next time.
+@MainActor
+final class Welcome {
+    /// In this order, and never two on the same picture.
+    enum Thing: Int { case hello, walk, lamp, you, games, done }
+
+    private let museum: Museum
+    private let memory: UserDefaults
+    /// The picture we were at when he last had something to say.
+    private var last: Int?
+    /// How many pictures you've stood at with him since you came in.
+    private var seen = 0
+
+    init(museum: Museum, memory: UserDefaults) {
+        self.museum = museum
+        self.memory = memory
+        museum.regular = next != .hello
+        museum.beat = { [weak self] in self?.beat($0) }
+    }
+
+    private(set) var next: Thing {
+        get { Thing(rawValue: memory.integer(forKey: "met")) ?? .done }
+        set { memory.set(newValue.rawValue, forKey: "met") }
+    }
+
+    /// The lamp's on and you've had a second to look at it.
+    func hello() async {
+        seen = 0
+        guard next == .hello else { return }
+        while museum.asleep, !Task.isCancelled { try? await Task.sleep(for: .milliseconds(200)) }
+        try? await Task.sleep(for: .seconds(0.9))
+        guard !Task.isCancelled, museum.watched else { return museum.regular = true }
+        museum.say("hello. everybody’s looking at this one right now.", for: 3.8)
+        (next, last) = (.walk, museum.stop)
+    }
+
+    private func beat(_ step: Round.Step) {
+        let here = museum.stop
+        if step == .lamp { seen += 1 }
+        switch (next, step) {
+        case (.walk, .leaving):
+            // The light's just gone out, and he's about to take you with him.
+            if !museum.wandered { museum.say("come with me. or swipe ahead.", for: 3.1) }
+            (next, last) = (.lamp, here)
+        case (.lamp, .lamp) where here != last:
+            joke()
+            (next, last) = (.you, here)
+        case (.you, .line) where here != last:
+            museum.say("that’s you on the right. you’re somebody new every day.", for: 3.8)
+            (next, last) = (.games, here)
+        case (.games, .line) where here != last:
+            museum.say("anybody else there? we play after hours.", for: 3.8, winking: true)
+            (next, last) = (.done, here)
+        case (.done, .lamp) where seen == 3 && memory.integer(forKey: "joked") != OfficeCalendar.day(at: .now):
+            joke() // once a day's plenty
+        default: break
+        }
+    }
+
+    private func joke() {
+        memory.set(OfficeCalendar.day(at: .now), forKey: "joked")
+        // You'd have to see it.
+        if !UIAccessibility.isVoiceOverRunning { museum.fuse() }
+    }
+}
