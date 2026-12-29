@@ -11,11 +11,6 @@ final class PhoneHands: XCTestCase {
         return app
     }
 
-    /// Whatever's hanging in front of you, or the door if it's a door.
-    @MainActor private func inFront(_ app: XCUIApplication) -> XCUIElement {
-        app.buttons.matching(NSPredicate(format: "label CONTAINS ', by ' OR label BEGINSWITH 'The door to room' OR label MATCHES '.+'")).element(boundBy: 0)
-    }
-
     @MainActor func testWalkStepUpAndComeBack() {
         let app = enter(), back = app.buttons["Go back to the owl"]
         XCTAssertFalse(back.isHittable)

@@ -2,7 +2,7 @@
 // and can testers install the one we sent? Needs Node 20 or later and nothing else.
 //
 //   node Tools/connect.mjs status                     what exists and what's missing (changes nothing)
-//   node Tools/connect.mjs prepare                    register the app ID, make the tester group, invite the owner
+//   node Tools/connect.mjs prepare                    register the app IDs, make the tester group, invite the owner
 //   node Tools/connect.mjs finish <platform> <build>  add "What to Test" and wait until testers can install it
 //
 // Reads ASC_KEY_ID, ASC_ISSUER_ID and either ASC_KEY_PATH or ASC_KEY_P8. This repository's run logs
@@ -122,8 +122,18 @@ export function project(text = readFileSync(fileURLToPath(new URL("../project.ym
     if (!found) throw new Error(`project.yml has no ${name}.`);
     return found[1];
   };
-  return { bundleId: field("PRODUCT_BUNDLE_IDENTIFIER"), version: field("MARKETING_VERSION") };
+  const bundleId = field("PRODUCT_BUNDLE_IDENTIFIER");
+  // Anything that travels inside the app, like the widget, needs an identifier of its own at Apple. Tests don't.
+  const all = [...text.matchAll(/^\s+PRODUCT_BUNDLE_IDENTIFIER:\s*"?([^"\n]+?)"?\s*$/gm)].map(found => found[1]);
+  const inside = [...new Set(all)].filter(id => id.startsWith(`${bundleId}.`) && !id.endsWith(".tests"));
+  return { bundleId, inside, version: field("MARKETING_VERSION") };
 }
+
+/** Every identifier Apple has to know before it will sign the app, with the name it's listed under. */
+const identifiers = ({ bundleId, inside = [] }) => [
+  [bundleId, "Office Noun"],
+  ...inside.map(id => [id, `Office Noun ${id.slice(bundleId.length + 1).replaceAll(".", " ")}`]),
+];
 
 const platformOf = name => {
   if (!Object.hasOwn(PLATFORMS, name ?? "")) throw new Error("Say which platform: ios, tvos or macos.");
@@ -138,8 +148,12 @@ const NO_GROUP = `There's no "${GROUP}" tester group yet. "prepare" makes it.`;
 
 /** Says what's there, and answers true once a build would reach someone. */
 export async function status(apple, settings, say) {
-  const bundle = await findBundleId(apple, settings.bundleId);
-  say(bundle ? `App ID: ${settings.bundleId} is registered.` : `App ID: ${settings.bundleId} isn't registered yet. "prepare" does it.`);
+  let registered = true;
+  for (const [identifier] of identifiers(settings)) {
+    const found = await findBundleId(apple, identifier);
+    say(found ? `App ID: ${identifier} is registered.` : `App ID: ${identifier} isn't registered yet. "prepare" does it.`);
+    registered &&= Boolean(found);
+  }
   const app = await findApp(apple, settings.bundleId);
   if (!app) {
     say(NO_APP(settings.bundleId));
@@ -164,19 +178,18 @@ export async function status(apple, settings, say) {
     });
     if (latest) say(`Newest ${name} build: ${latest.attributes.version}, ${latest.attributes.processingState.toLowerCase()}.`);
   }
-  return Boolean(bundle);
+  return registered;
 }
 
 export async function prepare(apple, settings, say) {
-  if (await findBundleId(apple, settings.bundleId)) {
-    say(`App ID: ${settings.bundleId} is already registered.`);
-  } else {
+  for (const [identifier, name] of identifiers(settings)) {
+    if (await findBundleId(apple, identifier)) {
+      say(`App ID: ${identifier} is already registered.`);
+      continue;
+    }
     // Apple's own list has a UNIVERSAL value, but developers report it's refused here. IOS covers every platform.
-    await apple.post("/v1/bundleIds", {
-      type: "bundleIds",
-      attributes: { identifier: settings.bundleId, name: "Office Noun", platform: "IOS" },
-    });
-    say(`App ID: registered ${settings.bundleId}.`);
+    await apple.post("/v1/bundleIds", { type: "bundleIds", attributes: { identifier, name, platform: "IOS" } });
+    say(`App ID: registered ${identifier}.`);
   }
   const app = await findApp(apple, settings.bundleId);
   if (!app) {

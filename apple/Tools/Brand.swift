@@ -1,4 +1,4 @@
-// Generates app-icon catalogs (Light, Dark, Tinted), LaunchBackground color sets, macOS icns and Top Shelf art.
+// Generates the iPhone icons (Light, Dark, Tinted), LaunchBackground color sets, macOS icns and Top Shelf art.
 import Foundation
 import CoreGraphics
 import ImageIO
@@ -9,7 +9,6 @@ private struct Artboard {
     let w: CGFloat
     let h: CGFloat
     static let ink = 0x13204d
-    static let night = 0x101938
     static let cream = 0xffefcc
 
     init(width: Int, height: Int, transparent: Bool) {
@@ -32,9 +31,9 @@ private struct Artboard {
         c.fill(CGRect(x: x.rounded(), y: y.rounded(), width: width.rounded(), height: height.rounded()))
     }
 
-    func sky(nightMode: Bool = false) {
-        rect(0, 0, w, h, nightMode ? Self.night : 0xff7751)
-        color(nightMode ? 0x1c2c61 : 0xff995c)
+    func sky() {
+        rect(0, 0, w, h, 0xff7751)
+        color(0xff995c)
         let center = CGPoint(x: w / 2, y: h * 0.44)
         for i in 0..<21 {
             let theta = CGFloat(i) * .pi * 2 / 21
@@ -46,38 +45,24 @@ private struct Artboard {
             c.closePath()
             c.fillPath()
         }
-        if nightMode {
-            let unit = max(4, (w / 128).rounded())
-            for i in 0..<42 {
-                let x = CGFloat((i * 211 + 53) % 940 + 42) * w / 1024
-                let y = CGFloat((i * 149 + 31) % 620 + 380) * h / 1024
-                let s = i.isMultiple(of: 3) ? unit * 1.5 : unit
-                rect(x, y, s, s, i.isMultiple(of: 2) ? 0xffc446 : Self.cream)
-            }
-        }
-        color(nightMode ? 0xfff0c4 : 0xffdc75)
+        color(0xffdc75)
         c.fillEllipse(in: CGRect(x: w * 0.5 - h * 0.37, y: h * 0.17, width: h * 0.74, height: h * 0.74))
     }
 
-    func skyline(nightMode: Bool = false) {
+    func skyline() {
         let cell = h / 32
         for i in 0...Int(w / (3 * cell)) {
             let x = CGFloat(i) * cell * 3
             let top = (5 + CGFloat(i * 97 % 12)) * cell
-            let back = nightMode ? 0x0b122b : 0xda5138
-            rect(x, 0, 3 * cell + 1, top, back)
-            rect(x + cell * 0.6, top - 1, 1.8 * cell, cell, back)
+            rect(x, 0, 3 * cell + 1, top, 0xda5138)
+            rect(x + cell * 0.6, top - 1, 1.8 * cell, cell, 0xda5138)
         }
-        let tower = nightMode ? 0x090f24 : Self.ink
         for row in 0..<4 {
             let width = CGFloat(12 - 2 * row) * cell * 2.4
-            rect((w - width) / 2, cell * CGFloat(row * 2), width, 2 * cell + 1, tower)
+            rect((w - width) / 2, cell * CGFloat(row * 2), width, 2 * cell + 1, Self.ink)
             for i in 0..<(12 - 2 * row) {
-                let shade = nightMode
-                    ? [0xffc446, 0x263869, Self.cream][(i * 2 + row) % 3]
-                    : [Self.cream, 0x536a9e, 0xffb81f][(i * 2 + row) % 3]
                 rect((w - width) / 2 + cell * (0.5 + CGFloat(i) * 2.4),
-                     cell * (0.45 + CGFloat(row * 2)), cell * 1.45, cell * 1.05, shade)
+                     cell * (0.45 + CGFloat(row * 2)), cell * 1.45, cell * 1.05, [Self.cream, 0x536a9e, 0xffb81f][(i * 2 + row) % 3])
             }
         }
     }
@@ -85,18 +70,6 @@ private struct Artboard {
     func character(_ clerk: CGImage) {
         let size = h * 0.75
         c.draw(clerk, in: CGRect(x: (w - size) * 0.5, y: h * 0.25, width: size, height: size))
-    }
-
-    func tinted(from source: CGImage) {
-        // High-contrast luminance rendering for iOS 18+ tinted home screens.
-        guard let gray = CGContext(data: nil, width: Int(w), height: Int(h), bitsPerComponent: 8,
-                                   bytesPerRow: 0, space: CGColorSpaceCreateDeviceGray(),
-                                   bitmapInfo: CGImageAlphaInfo.none.rawValue) else { return }
-        gray.interpolationQuality = .none
-        gray.draw(source, in: CGRect(x: 0, y: 0, width: w, height: h))
-        if let mono = gray.makeImage() {
-            c.draw(mono, in: CGRect(x: 0, y: 0, width: w, height: h))
-        }
     }
 
     func shelf(_ roster: Roster) {
@@ -155,16 +128,16 @@ struct Brand {
         try writeJSON(folder, json)
     }
 
-    static func writeLaunchBackground(in catalog: URL) throws {
+    static func writeLaunchBackground(in catalog: URL, _ rgb: Int) throws {
         let colorSet = catalog.appendingPathComponent("LaunchBackground.colorset")
         let entry: [String: Any] = [
             "color": [
                 "color-space": "srgb",
                 "components": [
                     "alpha": "1.000",
-                    "blue": "0x38",
-                    "green": "0x19",
-                    "red": "0x10"
+                    "blue": String(format: "0x%02X", rgb & 255),
+                    "green": String(format: "0x%02X", (rgb >> 8) & 255),
+                    "red": String(format: "0x%02X", rgb >> 16)
                 ]
             ],
             "idiom": "universal"
@@ -179,30 +152,15 @@ struct Brand {
         let photo = CGImageSourceCreateWithURL(station.directory.appendingPathComponent("Office.png") as CFURL, nil)!
         let clerk = CGImageSourceCreateImageAtIndex(photo, 0, nil)!
 
-        // iOS / iPadOS icons (Light, Dark, Tinted) + LaunchBackground color set
+        // The iPhone's icons, and the dark it opens in.
         let mobile = root.appendingPathComponent("Mobile.xcassets")
         let icon = mobile.appendingPathComponent("AppIcon.appiconset")
         try contents(mobile)
-        try writeLaunchBackground(in: mobile)
-
-        let original = Artboard(width: 1024, height: 1024, transparent: false)
-        original.sky(nightMode: false)
-        original.skyline(nightMode: false)
-        original.character(clerk)
-        try original.write(icon.appendingPathComponent("Office.png"))
-
-        let dark = Artboard(width: 1024, height: 1024, transparent: false)
-        dark.sky(nightMode: true)
-        dark.skyline(nightMode: true)
-        dark.character(clerk)
-        try dark.write(icon.appendingPathComponent("Office-Dark.png"))
-
-        let tinted = Artboard(width: 1024, height: 1024, transparent: false)
-        if let darkImage = dark.c.makeImage() {
-            tinted.tinted(from: darkImage)
-        }
-        try tinted.write(icon.appendingPathComponent("Office-Tinted.png"))
-
+        try writeLaunchBackground(in: mobile, 0x04040a)
+        let owl = try Owl(root.appendingPathComponent("Phone/Guard.png"))
+        try owl.write(.on, to: icon.appendingPathComponent("Office.png"))
+        try owl.write(.off, to: icon.appendingPathComponent("Office-Dark.png"))
+        try owl.write(.grey, to: icon.appendingPathComponent("Office-Tinted.png"))
         try contents(icon, key: "images", [
             [
                 "idiom": "universal",
@@ -226,6 +184,11 @@ struct Brand {
             ]
         ])
 
+        // The Mac's icon: the station's clerk, up on the roof.
+        let original = Artboard(width: 1024, height: 1024, transparent: false)
+        original.sky()
+        original.skyline()
+        original.character(clerk)
         for size in [16, 32, 128, 256, 512] {
             for factor in 1...2 {
                 let px = size * factor
@@ -245,7 +208,7 @@ struct Brand {
         let tv = root.appendingPathComponent("Television.xcassets")
         let brand = tv.appendingPathComponent("Brand.brandassets")
         try contents(tv)
-        try writeLaunchBackground(in: tv)
+        try writeLaunchBackground(in: tv, 0x101938)
 
         var assets = [[String: Any]]()
         for (name, width, height) in [("Store", 1280, 768), ("Home", 400, 240), ("Shelf", 1920, 720), ("Wide", 2320, 720)] {

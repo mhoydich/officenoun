@@ -7,7 +7,8 @@ import { AppleError, connect, credentials, findApp, findBundleId, finish, prepar
 const { privateKey, publicKey } = generateKeyPairSync("ec", { namedCurve: "P-256" });
 const pem = privateKey.export({ type: "pkcs8", format: "pem" });
 const creds = { keyId: "KEY1234567", issuerId: "11111111-2222-3333-4444-555555555555", key: privateKey };
-const settings = { bundleId: "xyz.officenoun.tv", version: "1.0.0" };
+const settings = { bundleId: "xyz.officenoun.tv", inside: ["xyz.officenoun.tv.widget"], version: "1.0.0" };
+const bundleIds = () => [settings.bundleId, ...settings.inside].map((identifier, i) => ({ id: `b${i}`, attributes: { identifier } }));
 const app = { type: "apps", id: "900", attributes: { name: "Office Noun", bundleId: "xyz.officenoun.tv" } };
 const group = { type: "betaGroups", id: "g1", attributes: { name: "The office" } };
 const owner = { type: "users", id: "u1", attributes: { username: "Owner@Example.com", firstName: "Pat", lastName: "Example" } };
@@ -105,12 +106,19 @@ test("a longer identifier that starts the same way is not ours", async () => {
   assert.equal(await findApp(apps.client, settings.bundleId), null);
 });
 
-test("prepare registers the app ID, then stops where Apple needs a person", async () => {
+test("prepare registers the app and its widget, then stops where Apple needs a person", async () => {
   const fake = apple();
   assert.equal(await prepare(fake.client, settings, fake.say), false);
-  assert.deepEqual(fake.writes().map(c => c.path), ["/v1/bundleIds"]);
-  assert.deepEqual(fake.writes()[0].sent.data.attributes, { identifier: "xyz.officenoun.tv", name: "Office Noun", platform: "IOS" });
+  assert.deepEqual(fake.writes().map(c => c.path), ["/v1/bundleIds", "/v1/bundleIds"]);
+  assert.deepEqual(fake.writes().map(c => c.sent.data.attributes), [
+    { identifier: "xyz.officenoun.tv", name: "Office Noun", platform: "IOS" },
+    { identifier: "xyz.officenoun.tv.widget", name: "Office Noun widget", platform: "IOS" },
+  ]);
   assert.match(fake.said.join("\n"), /Apple only lets a person make one/);
+  // Somebody made only the app's by hand, so only the widget's is missing.
+  const half = apple({ bundleIds: bundleIds().slice(0, 1) });
+  await prepare(half.client, settings, half.say);
+  assert.deepEqual(half.writes().map(c => c.sent.data.attributes.identifier), ["xyz.officenoun.tv.widget"]);
 });
 
 test("prepare makes one group that gets every build, invites the owner, and changes nothing the second time", async () => {
@@ -128,7 +136,7 @@ test("prepare makes one group that gets every build, invites the owner, and chan
 });
 
 test("an owner who already tests something else joins the group instead of being made twice", async () => {
-  const fake = apple({ ...ready, bundleIds: [{ id: "b", attributes: { identifier: settings.bundleId } }],
+  const fake = apple({ ...ready, bundleIds: bundleIds(),
     testers: [{ type: "betaTesters", id: "t9", attributes: { email: "owner@example.com", state: "INSTALLED" }, groups: [] }] });
   await prepare(fake.client, settings, fake.say);
   assert.deepEqual(fake.writes().map(c => c.path), ["/v1/betaGroups/g1/relationships/betaTesters"]);
@@ -136,12 +144,13 @@ test("an owner who already tests something else joins the group instead of being
 });
 
 test("status only reads, and is ready once a build would reach someone", async () => {
-  const bundleIds = [{ id: "b", attributes: { identifier: settings.bundleId } }];
-  for (const [world, expected] of [[{}, false], [{ bundleIds }, false], [{ bundleIds, apps: [app] }, false], [{ bundleIds, ...ready }, true]]) {
+  const both = { bundleIds: bundleIds() }, noWidget = { bundleIds: bundleIds().slice(0, 1) };
+  for (const [world, expected] of [[{}, false], [both, false], [{ ...both, apps: [app] }, false], [{ ...noWidget, ...ready }, false], [{ ...both, ...ready }, true]]) {
     const fake = apple({ ...world, builds: () => [build("VALID", "IN_BETA_TESTING")],
       testers: [{ type: "betaTesters", id: "t1", attributes: { email: "owner@example.com", state: "NOT_INVITED" }, groups: ["g1"] }] });
     assert.equal(await status(fake.client, settings, fake.say), expected);
     assert.equal(fake.writes().length, 0);
+    if (world.bundleIds?.length === 1) assert.match(fake.said.join("\n"), /widget isn't registered yet/);
     if (expected) assert.match(fake.said.join("\n"), /The office, 1 not invited\.[^]*Newest ios build: 301, valid/);
   }
 });
@@ -227,5 +236,6 @@ test("nothing printed carries a token, a name or an email address", async () => 
 test("the project file has the settings the uploader needs", () => {
   const found = project();
   assert.equal(found.bundleId, "xyz.officenoun.tv");
+  assert.deepEqual(found.inside, ["xyz.officenoun.tv.widget"]);
   assert.match(found.version, /^\d+\.\d+\.\d+$/);
 });

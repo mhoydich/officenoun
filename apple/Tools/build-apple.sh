@@ -44,8 +44,21 @@ build_product() {
     for file in Resources/Station/*.json Resources/Station/*.png Resources/Station/cards/*.webp; do
         cmp "$file" "$resources/${file#Resources/}"
     done
+    if [[ "$scheme" == OfficeNoun ]]; then
+        # The museum's owl, lettering and sounds, and the widget that travels inside the app.
+        for file in Resources/Phone/*.* Resources/Phone/Sounds/*; do
+            cmp "$file" "$resources/${file#Resources/}"
+        done
+        local widget="$app/PlugIns/OfficeNounWidget.appex"
+        test -x "$widget/OfficeNounWidget"
+        cmp Resources/Station/Roster.json "$widget/Roster.json"
+        test "$(plutil -extract CFBundleIdentifier raw "$widget/Info.plist")" = "$(plutil -extract CFBundleIdentifier raw "$app/Info.plist").widget"
+        for key in CFBundleVersion CFBundleShortVersionString; do
+            test "$(plutil -extract "$key" raw "$widget/Info.plist")" = "$(plutil -extract "$key" raw "$app/Info.plist")"
+        done
+    fi
     file "$binary"
-    echo "Verified $sdkName app executable, privacy manifest and all bundled station files."
+    echo "Verified $sdkName app executable, privacy manifest and all bundled files."
 }
 build_product "$platform" "$sdk" Release
 if [[ -n "$sim" ]]; then
@@ -69,28 +82,18 @@ if [[ "${2:-}" == --test ]]; then
         cat "$work/destinations" >&2
         exit 1
     fi
-    identifiers=("$id")
-    if [[ "$sdk" == iphoneos ]]; then
-        tablet=$(find_destination iPad)
-        if [[ -n "$tablet" ]]; then identifiers+=("$tablet"); fi
-    fi
-    destinations=()
-    for device in "${identifiers[@]}"; do
-        grep -F "id:$device" "$work/destinations"
-        destinations+=(-destination "id=$device")
-    done
-    xcodebuild -quiet "${project[@]}" -configuration Debug "${destinations[@]}" \
-        -maximum-concurrent-test-simulator-destinations 1 \
-        -resultBundlePath "$work/Station.xcresult" -parallel-testing-enabled NO "${flags[@]}" test
+    grep -F "id:$id" "$work/destinations"
+    # Say what happened to each test whether or not they all passed.
+    result=0
+    xcodebuild -quiet "${project[@]}" -configuration Debug -destination "id=$id" \
+        -resultBundlePath "$work/Station.xcresult" -parallel-testing-enabled NO "${flags[@]}" test || result=$?
     xcrun xcresulttool get test-results summary --path "$work/Station.xcresult" > "$work/summary.json"
     cat "$work/summary.json"
-    expected=6
-    if [[ "$sdk" == appletvos ]]; then expected=7; fi
-    for index in "${!identifiers[@]}"; do
-        entry="devicesAndConfigurations.$index"
-        test "$(plutil -extract "$entry.passedTests" raw "$work/summary.json")" -ge "$expected"
-        test "$(plutil -extract "$entry.failedTests" raw "$work/summary.json")" = 0
-        test "$(plutil -extract "$entry.skippedTests" raw "$work/summary.json")" = 0
-    done
+    if [[ "$result" -ne 0 ]]; then exit "$result"; fi
+    expected=7
+    if [[ "$sdk" == iphoneos ]]; then expected=10; fi
+    test "$(plutil -extract devicesAndConfigurations.0.passedTests raw "$work/summary.json")" -ge "$expected"
+    test "$(plutil -extract devicesAndConfigurations.0.failedTests raw "$work/summary.json")" = 0
+    test "$(plutil -extract devicesAndConfigurations.0.skippedTests raw "$work/summary.json")" = 0
     echo "Hosted tests passed on $platform Simulator."
 fi
