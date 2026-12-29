@@ -69,12 +69,11 @@ extension ArcadeAction {
         }
     }
 
-    /// Whether it's somebody asking for a game, and not what's left of the last one. When whoever's got the remote has gone back to the wall,
-    /// there are still people drumming, and phones that ask for the next question by themselves.
-    var asks: Bool {
+    /// Whether it's somebody in the middle of playing, and not somebody asking for something.
+    var plays: Bool {
         switch self {
-        case .setReady, .updateAvatar, .derbyCheer, .jamPlayNote, .bellRing, .quizAnswer, .quizNext: false
-        default: true
+        case .derbyCheer, .jamPlayNote, .bellRing, .quizAnswer, .quizNext: true
+        default: false
         }
     }
 }

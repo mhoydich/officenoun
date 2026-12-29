@@ -172,8 +172,12 @@ final class StationTests: XCTestCase {
         XCTAssertFalse(arcade.isUp)
         XCTAssertEqual(arcade.activeGame, .jam)
         XCTAssertTrue(arcade.world.jam.isPlaying)
+        arcade.send(.jamPlayNote(voice: 0, note: 72, velocity: 0.8))
+        XCTAssertTrue(arcade.world.jam.recentNotes.isEmpty, "nobody could hear it")
         model.playing = nil
         XCTAssertTrue(arcade.isUp)
+        arcade.send(.jamPlayNote(voice: 0, note: 72, velocity: 0.8))
+        XCTAssertEqual(arcade.world.jam.recentNotes.count, 1)
         model.section = .guide
         XCTAssertFalse(arcade.isUp)
     }

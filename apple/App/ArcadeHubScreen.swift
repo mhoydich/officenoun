@@ -190,11 +190,11 @@ final class ArcadeCoordinator: ObservableObject {
             startClockIfNeeded()
             return
         }
+        // Whoever's got the remote has gone back to the wall, or put a channel on, and there are people still drumming. It doesn't count, and it doesn't bring
+        // the race back. Nobody answers them either, so before long their phones say that the television's stopped, and offer to carry on.
+        if action.plays, activeGame == nil || !isUp { return }
         // Somebody's phone has started without the television, so that's what's on.
-        if activeGame == nil, let game = action.game {
-            guard action.asks else { return }
-            (selectedGame, activeGame) = (game, game)
-        }
+        if activeGame == nil, let game = action.game { (selectedGame, activeGame) = (game, game) }
         let cues = engine.apply(action, from: playerID, players: room.players, lessons: library.lessons, today: today)
         publishHostSnapshot(cues, by: playerID)
         startClockIfNeeded()
