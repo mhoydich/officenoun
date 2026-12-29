@@ -8,7 +8,7 @@ enum FrontChecks {
         try card()
         try signs()
         try links()
-        try desk()
+        try desk(library)
         try calls(library.roster)
         print("Front • a card on the way in, a sign at every door, both channels and the calls you asked for")
     }
@@ -161,9 +161,20 @@ enum FrontChecks {
         for room in NextDoor.allCases { try check(goes("officenoun://" + room.rawValue) == .visit(room), room.rawValue) }
         for other in ["https://desk", "officenoun:", "officenoun://", "officenoun://map", "officenoun://desks"] { try check(goes(other) == nil, other) }
         for errand in [Errand.desk, .paper, .watch(.office), .watch(.walls)] + NextDoor.allCases.map(Errand.visit) { try check(Errand(errand.link) == errand, "\(errand) there and back") }
+        // The magazine's got its own address, and it isn't one of ours.
+        for other in ["officenoun://magazine", "officenoun://magazine/7", "officenoun://join/KEY5/123456"] { try check(goes(other) == nil, other) }
+        // Without channel one, the office is wherever you're standing.
+        try check(Errand(URL(string: "officenoun://office")!, channels: [.walls]) == .desk && Errand(URL(string: "officenoun://walls")!, channels: [.walls]) == .watch(.walls), "a copy with only the one channel")
+
+        // What the paper's about, if it's something in here.
+        func page(_ path: String, _ channels: [Channel] = Channel.allCases) -> Errand? { Errand(page: URL(string: path)!, channels: channels) }
+        try check(page("https://officenoun.xyz/track/") == .visit(.track) && page("https://officenoun.xyz/films") == .visit(.films) && page("https://officenoun.xyz/nouns/") == .visit(.colleagues), "rooms with a page of their own")
+        try check(page("https://officenoun.xyz/live/") == .watch(.office) && page("https://officenoun.xyz/live/#walls") == .watch(.walls), "and both channels")
+        try check(page("https://officenoun.xyz/live/", [.walls]) == nil && page("https://officenoun.xyz/live/#walls", [.walls]) == .watch(.walls), "unless there's only the one")
+        for other in ["https://officenoun.xyz/", "https://officenoun.xyz/live/floor/", "https://officenoun.xyz/lamp/", "https://pointcast.xyz/track/", "http://officenoun.xyz/track/", "https://officenoun.xyz/track/2893/"] { try check(page(other) == nil, other) }
     }
 
-    private static func desk() throws {
+    private static func desk(_ library: StationLibrary) throws {
         let start = at("2026-12-29T18:18:00Z")
         let bulletin = Bulletin(office: try Bulletin.parseOffice(Data(PocketChecks.film.utf8), read: start.addingTimeInterval(273.409)), walls: nil)
         let now = Brief.office(bulletin, at: start.addingTimeInterval(270))
@@ -183,10 +194,15 @@ enum FrontChecks {
         }
         let guide = "{\"T\":360,\"chapters\":[],\"guide\":[" + (0..<30).map(listing).joined(separator: ",") + "]}"
         let day = Bulletin(office: try Bulletin.parseOffice(Data(guide.utf8), read: start), walls: nil), noon = start.addingTimeInterval(12 * 360)
-        try check(Brief.specials(day, at: start) == [.init(channel: .office, at: noon, title: "one night at the office")], "the only one worth ringing about")
-        try check(Brief.specials(day, at: noon.addingTimeInterval(-60)).isEmpty && Brief.special(day, at: noon.addingTimeInterval(-60)) == nil, "too late to ring")
+        let film = Calls.Show(channel: .office, at: noon, title: "one night at the office"), sunday = Calls.Show(channel: nil, at: at("2027-01-03T23:00:00Z"), title: "company at the track")
+        try check(Brief.specials(day, at: start) == [film, sunday], "the only two worth ringing about")
+        try check(Brief.specials(day, at: noon.addingTimeInterval(-60)) == [sunday] && Brief.special(day, at: noon.addingTimeInterval(-60)) == nil, "too late to ring")
+        try check(Brief.when(film, from: start) == TimeCard.time(noon) && Brief.when(sunday, from: start) == "sunday, 3:00 pm", "today, and another day")
         try check(Brief.special(day, at: noon.addingTimeInterval(60)) == "one night at the office", "it's on")
-        try check(Brief.specials(bulletin, at: start).isEmpty, "two listings aren't enough to know")
+        try check(Brief.specials(bulletin, at: start) == [sunday], "two listings aren't enough to know")
+        // Company comes once in a while, and you hear about it the week before.
+        try check(Brief.guests(at: sunday.at.addingTimeInterval(-7 * 86_400 - 1)) == nil && Brief.guests(at: sunday.at.addingTimeInterval(-7 * 86_400 + 1)) == sunday, "not until the week before")
+        try check(Brief.guests(at: sunday.at.addingTimeInterval(-60)) == nil && Track(number: Track.number(at: sunday.at)).runs == Array(12...19), "all eight from out of town")
 
         // The walls are his round, picture for picture.
         let walls = gallery([Array(repeating: .cat, count: 16), Array(repeating: .frog, count: 16)])
@@ -194,12 +210,22 @@ enum FrontChecks {
         try check(third.title == "Picture 2" && third.by == "Maker 2" && third.next == "Picture 3" && third.part == 0.5, "\(third)")
         try check(last.next == "Picture 0" && door.title == "room two" && door.next == "Picture 0" && door.part == 0.5, "over the doorstep")
 
+        // Class is the same for everybody, and it's always on.
+        let lessons = library.lessons, lecture = Brief.lecture(lessons, at: start)
+        try check(lecture.channel == nil && lecture.title == lessons[LessonClock(date: start, count: lessons.count).index].title, "in class: \(lecture)")
+        try check(lecture.nextAt.map { Brief.lecture(lessons, at: $0).title } == lecture.next && Brief.lecture([], at: start) == Showing(), "and what's after it")
+
         let morning = at("2026-12-29T18:47:00Z")
         try check(Brief.note(at: morning, owl: .init(room: 2, here: false), special: nil, race: 130) == "it’s 10:47 am in el segundo. i’m in room two, and there’s a race in two minutes.", "his note")
         try check(Brief.note(at: morning, owl: .init(room: 2, here: true), special: "the art hour", race: -3) == "it’s 10:47 am in el segundo, and the art hour is on. we’re in room two, and they’re off at the track.", "when you're standing next to him")
         try check(Brief.note(at: morning, owl: nil, special: nil, race: nil) == "it’s 10:47 am in el segundo.", "and with nothing to say")
         try check(Brief.hello(now, owl: .init(room: 2, here: true), race: 100) == "on tv, cancel or allow. i’m in room two.", "on the way in")
         try check(Brief.hello(Showing(channel: .office), owl: nil, race: nil) == "come in. mind the step.", "on the way in, with no signal")
+        let street = Showing(channel: .office, title: "the street with five doors, and everything we've made")
+        try check(Brief.hello(street, owl: nil, race: nil) == "on tv, the street with five doors.", "no longer than you've got")
+        let bell = Track.start(1500)
+        try check([0, 100, 115, 180, 186, 299].map { Brief.race(at: bell.addingTimeInterval($0)) } == [115, 15, 0, -65, 229, 116], "how long until they're off")
+        try check(abs(Track(number: 1500).moment(at: bell.addingTimeInterval(20)).next - Brief.race(at: bell.addingTimeInterval(20))) < 0.001, "and the track says the same")
         try check(Brief.missed(1) == "somebody clocked in" && Brief.missed(4) == "four people clocked in", "who you missed")
         // However it goes, there's nothing in it that oughtn't to be.
         for race in [-60.0, 0, 20, 60, 299] { for owl in [nil, Brief.Owl(room: 9, here: true)] { try check(Wire.suitable(Brief.note(at: morning, owl: owl, special: "the art hour", race: race)), "a clean note") } }
@@ -225,6 +251,16 @@ enum FrontChecks {
             try check(call.reminder.title.contains("\(day)") && OfficeCalendar.pacificHour(at: call.reminder.fire) == 9, "whoever's really on that day")
         }
         try check(plan.allSatisfy { Wire.suitable($0.reminder.title + ". " + $0.reminder.body) }, "nothing that oughtn't to be on a lock screen")
+        // One race, not every race, and it's down to be rung in the last minute.
+        let company = Calls.Show(channel: nil, at: at("2027-01-03T23:00:00Z"), title: "company at the track")
+        calls.flip(company)
+        let guests = calls.plan(at: now, roster: roster, answer: .yes, zone: pacific).filter { $0.link == Errand.visit(.track).link }
+        try check(guests.count == 1 && guests[0].reminder.fire == company.at.addingTimeInterval(Track.off - 60) && Wire.suitable(guests[0].reminder.title + guests[0].reminder.body), "company at the track")
+        // If this copy hasn't got channel one, nobody rings about it.
+        var one = calls
+        one.tidy(at: now, channels: [.walls])
+        try check(one.shows == [room, company] && one.mornings, "a channel you haven't got")
+        calls.flip(company)
         calls.flip(noon)
         try check(!calls.wants(noon) && calls.wants(room), "changed your mind")
         calls.tidy(at: room.at)

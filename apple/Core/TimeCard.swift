@@ -87,6 +87,7 @@ enum Opening {
 
     /// Long enough for a link to say it's coming. There's nothing to see until then but a pair of glasses.
     static let hush = 0.3
+    static let speaks = 0.85
     static let stamps = 1.15
     /// When it's all been said and they step down off the card.
     static let leaves = 2.3
@@ -110,15 +111,17 @@ enum Opening {
         sight.walk = part(age, hush + 0.3, 0.5)
         sight.flick = missed ? part(age, hush + 0.3, 0.55) : 1
         sight.stamp = part(age, stamps, 0.12)
-        sight.line = part(age, stamps + 0.1, 0.3) * (1 - part(age, going, length * 0.5))
+        sight.line = part(age, speaks, 0.3) * (1 - part(age, going, length * 0.5))
         sight.step = smooth(off)
         sight.dark = 1 - smooth(part(age, going + length * 0.3, length * 0.7))
         return sight
     }
-    static func isOver(_ age: Double, left: Double?) -> Bool {
+    /// When it's all over, and somebody's standing in the room.
+    static func ends(left: Double? = nil) -> Double {
         let going = min(left ?? leaves, leaves)
-        return age >= going + (left == nil || going == leaves ? handover : hurried)
+        return going + (left == nil || going == leaves ? handover : hurried)
     }
+    static func isOver(_ age: Double, left: Double?) -> Bool { age >= ends(left: left) }
 
     private static func part(_ age: Double, _ from: Double, _ length: Double) -> Double { min(1, max(0, (age - from) / length)) }
     private static func smooth(_ x: Double) -> Double { x * x * (3 - 2 * x) }

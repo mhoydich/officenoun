@@ -1,8 +1,9 @@
 import Foundation
 
-/// What's on one of the two channels, in words short enough to go under a small screen.
+/// What's on, in words short enough to go under a small screen.
 struct Showing: Equatable, Sendable {
-    let channel: Channel
+    /// Which of the two channels, or nothing if it's the lecture hall.
+    var channel: Channel?
     /// Nothing if we can't tell from here.
     var title: String?
     var by: String?
@@ -60,12 +61,30 @@ enum Brief {
         return showing
     }
 
-    /// The two films take turns all day, and nobody needs reminding of those. Now and then there's something else on.
+    /// Everybody's in the same class, and there's a new one every thirty-two seconds.
+    static func lecture(_ lessons: [Lesson], at now: Date) -> Showing {
+        guard !lessons.isEmpty else { return Showing() }
+        let clock = LessonClock(date: now, count: lessons.count)
+        return Showing(title: lessons[clock.index].title, part: clock.lessonProgress, next: lessons[(clock.index + 1) % lessons.count].title, nextAt: now.addingTimeInterval(Double(clock.remaining)))
+    }
+
+    /// The two films take turns all day, and nobody needs reminding of those. Now and then there's something else on, or there's company at the track.
     static func specials(_ bulletin: Bulletin, at now: Date, most: Int = 2) -> [Calls.Show] {
-        guard let office = bulletin.office, office.guide.count > 10, now.timeIntervalSince(office.read) < 86_400 else { return [] }
-        let times = Dictionary(office.guide.map { ($0.title, 1) }, uniquingKeysWith: +)
-        return office.guide.filter { times[$0.title]! <= 2 && named($0.title) != nil && $0.at.timeIntervalSince(now) > 120 }
-            .prefix(most).map { Calls.Show(channel: .office, at: $0.at, title: $0.title) }
+        var shows = [guests(at: now)].compactMap(\.self)
+        if let office = bulletin.office, office.guide.count > 10, now.timeIntervalSince(office.read) < 86_400 {
+            let times = Dictionary(office.guide.map { ($0.title, 1) }, uniquingKeysWith: +)
+            shows += office.guide.filter { times[$0.title]! <= 2 && named($0.title) != nil && $0.at.timeIntervalSince(now) > 120 }.map { Calls.Show(channel: .office, at: $0.at, title: $0.title) }
+        }
+        return Array(shows.sorted { $0.at < $1.at }.prefix(most))
+    }
+    /// Eight from out of town, one race only. It's worth saying so for the week before.
+    static func guests(at now: Date) -> Calls.Show? {
+        Track.guests.keys.map(Track.start).filter { (120..<7 * 86_400).contains($0.timeIntervalSince(now)) }.min().map { Calls.Show(channel: nil, at: $0, title: "company at the track") }
+    }
+    /// "3:00 pm", or "sunday, 3:00 pm" if it isn't today.
+    static func when(_ show: Calls.Show, from now: Date) -> String {
+        guard !OfficeCalendar.calendar.isDate(show.at, inSameDayAs: now) else { return TimeCard.time(show.at) }
+        return show.at.formatted(Date.FormatStyle(locale: Locale(identifier: "en_US"), timeZone: OfficeCalendar.calendar.timeZone).weekday(.wide)).lowercased() + ", " + TimeCard.time(show.at)
     }
     /// One of those, and it's on now.
     static func special(_ bulletin: Bulletin, at now: Date) -> String? {
@@ -94,10 +113,17 @@ enum Brief {
     /// The one line there's time for on the way in.
     static func hello(_ showing: Showing, owl: Owl?, race: TimeInterval?) -> String {
         let place = owl.map { "i’m in room \(Tally.word($0.room))" }
-        if let title = showing.title { return (["on tv, \(title)"] + [place].compactMap(\.self)).joined(separator: ". ") + "." }
+        // There's only a moment to read it, so a long title stops at its first comma.
+        if let title = showing.title.map({ $0.count > 28 ? String($0.prefix { $0 != "," }) : $0 }) { return (["on tv, \(title)"] + [place].compactMap(\.self)).joined(separator: ". ") + "." }
         let running = race.map { $0 <= 0 ? "they’re off at the track" : "there’s a race in \($0 < 45 ? "a moment" : minutes($0))" }
         let both = [place, running].compactMap(\.self).joined(separator: ", and ")
         return both.isEmpty ? "come in. mind the step." : both + "."
+    }
+
+    /// How long until they're off at the track, or nought and under while they're running. Everybody's on the same clock, so there's nothing to look up.
+    static func race(at now: Date) -> TimeInterval {
+        let into = now.timeIntervalSince(Track.start(Track.number(at: now))) - Track.off
+        return into < 70 ? -into : 300 - into
     }
 
     /// What it says on the pink slip.
