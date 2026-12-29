@@ -65,6 +65,10 @@ targetTemplates:
       - path: Resources/Phone
         type: folder
         buildPhase: resources
+      # The page for phones that haven't got the app.
+      - path: Resources/Door
+        type: folder
+        buildPhase: resources
       - path: Resources/PrivacyInfo.xcprivacy
         buildPhase: resources
     info:

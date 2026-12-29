@@ -160,7 +160,7 @@ struct PlayerScreen: View {
         guard target != channel else { return }
         playback.switchChannel(to: target)
         model.playing = target
-        model.lastChannel = target.rawValue
+        if model.rememberLastChannel { model.lastChannel = target.rawValue }
         playback.setAutoIdentify(autoIdentifyPref && target == .walls)
         playback.tune()
         updateNowPlaying()

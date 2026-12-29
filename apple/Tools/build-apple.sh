@@ -25,7 +25,7 @@ fi
 work=$(mktemp -d "${TMPDIR:-/tmp}/office-build.XXXXXXXX")
 trap 'rm -rf "$work"' EXIT
 tests="$scheme"
-expected=8
+expected=9
 if [[ "$sdk" == iphoneos ]]; then expected=31; fi
 if [[ "$sdk" == appletvos && -n "${OFFICE_HANDS:-}" ]]; then tests=OfficeNounTVHands; expected=5; fi
 project=(-project OfficeNoun.xcodeproj -scheme "$scheme")
@@ -72,6 +72,11 @@ build_product() {
         test "$(plutil -extract CFBundleIdentifier raw "$widget/Info.plist")" = "$(plutil -extract CFBundleIdentifier raw "$app/Info.plist").widget"
         for key in CFBundleVersion CFBundleShortVersionString; do
             test "$(plutil -extract "$key" raw "$widget/Info.plist")" = "$(plutil -extract "$key" raw "$app/Info.plist")"
+        done
+    else
+        # The side door's page, and the lettering it gives out with it.
+        for file in Resources/Door/* Resources/Phone/Jost-*.ttf; do
+            cmp "$file" "$resources/${file#Resources/}"
         done
     fi
     file "$binary"

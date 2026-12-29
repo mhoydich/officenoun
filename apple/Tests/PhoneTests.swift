@@ -615,11 +615,15 @@ final class PhoneTests: XCTestCase {
         XCTAssertEqual(usher.chosen?.plate, 1)
     }
 
-    /// A real television and two real phones, and they're all in here. Only on the simulator, because a phone in somebody's hand would stop and ask them about the network.
+    /// A real television and two real phones, all in here, with a table between them so nobody has to look round the network.
     @MainActor func testTheRightNumberGetsYouInAndTheWrongOneDoesnt() async throws {
-        #if targetEnvironment(simulator)
-        let television = PartyRoom(localName: "The test card"), zoe = Wireless(Badge(day: 71, typed: "Zoë")), stranger = Wireless(Badge(day: 38))
-        defer { zoe.leave(); stranger.leave(); television.disconnect() }
+        let table = FileManager.default.temporaryDirectory.appendingPathComponent("table-\(UUID().uuidString)", isDirectory: true)
+        try FileManager.default.createDirectory(at: table, withIntermediateDirectories: true)
+        setenv("OFFICE_TABLE", table.path, 1)
+        defer { unsetenv("OFFICE_TABLE"); try? FileManager.default.removeItem(at: table) }
+
+        let television = PartyRoom(localName: "The test card"), zoe = Wireless(Badge(day: 71, typed: "Zoë"))
+        defer { zoe.leave(); television.disconnect() }
         var engine = ArcadeEngine(lessons: try library().lessons, today: 127)
         func world() -> ArcadeWorldSnapshot { engine.snapshot(room: RoomInfo(code: television.roomCode, pin: "", hostName: television.hostName, activeGame: .derby, players: television.players)) }
         television.currentSnapshotProvider = { world() }
@@ -628,17 +632,25 @@ final class PhoneTests: XCTestCase {
             television.broadcast(world())
         }
         television.startHosting(activeGame: .derby, initialSnapshot: world())
-        guard await within(10, { television.state == .hosting }) else { throw XCTSkip("the simulator wouldn’t open a room, so nobody tried the number. \(television.statusNote)") }
+        let open = await within(10) { television.state == .hosting }
+        XCTAssertTrue(open, television.statusNote)
         zoe.look()
-        guard await within(20, { zoe.rooms.contains { $0.roomCode == television.roomCode } }) else { throw XCTSkip("the simulator can’t find itself on the network, so nobody tried the number. \(zoe.line)") }
+        let found = await within(10) { zoe.rooms.contains { $0.roomCode == television.roomCode } }
+        XCTAssertTrue(found, "\(zoe.line)")
 
+        // Getting it wrong is one thing and being cut off is another, and they get told which, every time.
         let code = television.roomCode, number = television.pairingPIN
-        stranger.join(Invitation(code: code, number: number == "000000" ? "111111" : "000000"))
-        let told = await within(25) { if case .off = stranger.line { true } else { false } }
-        XCTAssertTrue(told, "nobody told them")
-        XCTAssertEqual(stranger.line, .off(.wrongNumber))
-        XCTAssertNil(stranger.world)
-        XCTAssertEqual(television.players.count, 1)
+        for go in 1...5 {
+            let stranger = PartyRoom(localName: "Stranger \(go)", nounDay: 38)
+            stranger.join(roomCode: code, pin: number == "000000" ? "111111" : "000000")
+            var why = ""
+            let told = await within(15) { if case .failed(let reason) = stranger.state { why = reason; return true } else { return false } }
+            XCTAssertTrue(told, "nobody told them, on go \(go). \(stranger.state) \(stranger.statusNote)")
+            XCTAssertEqual(Snag(why), .wrongNumber, "on go \(go) they were told: \(why)")
+            XCTAssertNil(stranger.remoteSnapshot)
+            XCTAssertEqual(television.players.count, 1)
+            stranger.disconnect()
+        }
 
         zoe.join(Invitation(code: code, number: number))
         let joined = await within(25) { zoe.line == .on }
@@ -656,7 +668,6 @@ final class PhoneTests: XCTestCase {
         zoe.leave()
         let gone = await within(10) { television.players.count == 1 }
         XCTAssertTrue(gone)
-        #endif
     }
 
     // MARK: Paper
