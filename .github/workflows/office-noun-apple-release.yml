@@ -28,11 +28,12 @@ on:
         type: boolean
         default: false
       mac:
-        description: Which of GitHub's Macs to use. The newest are often all busy.
+        description: Which of GitHub's Macs to use. The newest are often all busy. The Intel ones are slower, and usually free.
         type: choice
         default: macos-26
         options:
           - macos-26
+          - macos-26-intel
           - macos-15
 
 permissions:
