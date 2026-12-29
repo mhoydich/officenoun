@@ -33,7 +33,7 @@ struct AirField: View {
         .background(Color(rgb: 0x030409), ignoresSafeAreaEdges: .all)
         .animation(.easeOut(duration: umpire.alone ? 0.5 : 0.12), value: umpire.alone)
         .statusBarHidden()
-        .persistentSystemOverlays(.hidden)
+        // The bar at the foot has to stay. Without it, one push up from your own goal sends you both home.
         .defersSystemGestures(on: .all)
         .accessibilityAction(.escape, onDone)
         .onChange(of: still, initial: true) { umpire.calm = still }

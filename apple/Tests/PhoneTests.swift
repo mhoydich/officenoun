@@ -225,6 +225,19 @@ final class PhoneTests: XCTestCase {
         XCTAssertEqual(pad.editingInteractionConfiguration, .none)
     }
 
+    /// Pushing up from the bottom edge is also how you leave the app. The phone waits for a second push, but only while its bar's there to see.
+    @MainActor func testAPushFromYourOwnGoalDoesntSendYouHome() async throws {
+        Band.byHand = { _ in }
+        let window = UIWindow(windowScene: try XCTUnwrap(UIApplication.shared.connectedScenes.first as? UIWindowScene))
+        let page = UIHostingController(rootView: AirField(folder: try phone(), roster: try library().roster) { })
+        window.rootViewController = page
+        window.isHidden = false
+        defer { window.isHidden = true }
+        for _ in 0..<40 where page.preferredScreenEdgesDeferringSystemGestures != .all { try await Task.sleep(for: .milliseconds(50)) }
+        XCTAssertEqual(page.preferredScreenEdgesDeferringSystemGestures, .all)
+        XCTAssertFalse(page.prefersHomeIndicatorAutoHidden)
+    }
+
     // MARK: Paper
 
     @MainActor func testThePassCanBeSentToSomebody() throws {
