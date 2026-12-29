@@ -7,7 +7,7 @@ main { position: fixed; inset: 0; overflow: hidden; touch-action: none }
 /* It's how an iPhone says how big somebody likes their letters. */
 @supports (-webkit-touch-callout: none) { main { font: -apple-system-body } }
 main > canvas, .big svg { width: 100%; height: 100% }
-/* Without some old paint on it, light on a dark wall shows up in rings. */
+/* Without old paint on it, light on a dark wall shows up in rings. */
 main::after { inset: 0; background: url(/plaster.png); opacity: .045 }
 #aloud, #old { position: fixed; z-index: -1 }
 #old { inset: 40% 24px; font: 22px sans-serif; animation: come 1s 6s both }
@@ -55,6 +55,7 @@ button:active { transform: scale(.92); transition-duration: .07s }
 .under > :first-child { margin-top: auto }
 .under p { font-size: 1.12em; line-height: 1.4; opacity: .75 }
 .under > p:first-child { font-size: 1.5em; opacity: 1 }
+.under p + p { margin-top: 1vh }
 .under span { animation: come .24s calc(var(--i) * .105s) backwards }
 .row { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-top: 8px }
 .row :not(.tag) { min-width: auto }

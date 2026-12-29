@@ -213,7 +213,7 @@ function passing(box, className, style) {
 }
 function flash(i) {
 	const it = all('.rod, .bell')[i]
-	// It takes its time to start going, or bashing it would make it flash.
+	// It's slow to start going, or bashing it would make it flash.
 	it?.querySelector('.lit').animate([{ opacity: 1, offset: 0 }, { opacity: 0.9, offset: 0.34, easing: 'cubic-bezier(0, .7, .4, 1)' }], 1000)
 	it?.querySelector('span')?.animate([0, 2.1, -1.5, 1, -0.7, 0.4, 0].map(turn => ({ transform: `rotate(${calm.matches ? 0 : turn}deg)`, filter: 'none' })), 740)
 }
