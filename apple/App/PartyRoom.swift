@@ -98,12 +98,7 @@ final class PartyRoom: ObservableObject {
                         connection.cancel()
                         return
                     }
-                    let peer = Peer(connection)
-                    self.peers[peer.id] = peer
-                    self.start(peer)
-                    let nonce = RoomAuth.generateNonce()
-                    peer.nonce = nonce
-                    self.send(.challenge(nonce: nonce, roomCode: self.roomCode, hostName: self.hostName), to: peer)
+                    self.meet(Peer(connection))
                 }
             }
             listener.start(queue: .main)
@@ -118,6 +113,19 @@ final class PartyRoom: ObservableObject {
     func stopHosting() {
         if role == .host { disconnect() }
     }
+
+    #if !STATION_RENDER
+    /// Somebody's phone, by the side door. They've still got to know the number.
+    func welcome(_ connection: NWConnection) {
+        guard role == .host else {
+            connection.cancel()
+            return
+        }
+        let peer = Peer(connection)
+        peer.frames = DoorTalk.Frames()
+        meet(peer)
+    }
+    #endif
 
     func startDiscovery() {
         guard role == .solo, state != .connecting else { return }
@@ -325,6 +333,9 @@ private extension PartyRoom {
     final class Peer {
         let id = UUID()
         let connection: NWConnection
+        /// A browser came in by the side door. It says what the app says, in frames instead of lines.
+        var frames: DoorTalk.Frames?
+        var leaving = false
         var buffer = Data()
         var timeout: Task<Void, Never>?
         var nonce: String?
@@ -346,8 +357,30 @@ private extension PartyRoom {
                 connection.cancel()
                 return
             }
-            connection.send(content: frame, contentContext: .finalMessage, isComplete: true,
+            connection.send(content: worded(frame), contentContext: .finalMessage, isComplete: true,
                             completion: .contentProcessed { [connection] _ in connection.cancel() })
+        }
+
+        func worded(_ line: Data) -> Data { frames == nil ? line : DoorTalk.frame(line.dropLast()) }
+
+        /// What they've said, or nil if it's nonsense.
+        func hear(_ data: Data) -> [RoomWireMessage]? {
+            guard frames != nil else {
+                buffer.append(data)
+                return RoomCodec.decodeFrames(from: &buffer)
+            }
+            guard let heard = frames?.hear(data) else { return nil }
+            var messages: [RoomWireMessage] = []
+            for one in heard {
+                switch one {
+                case .words(let words):
+                    guard let message = try? JSONDecoder().decode(RoomWireMessage.self, from: words) else { return nil }
+                    messages.append(message)
+                case .ping(let words): connection.send(content: DoorTalk.pong(words), completion: .idempotent)
+                case .bye: leaving = true
+                }
+            }
+            return messages
         }
     }
 
@@ -412,6 +445,14 @@ private extension PartyRoom {
         }
     }
 
+    func meet(_ peer: Peer) {
+        peers[peer.id] = peer
+        start(peer)
+        let nonce = RoomAuth.generateNonce()
+        peer.nonce = nonce
+        send(.challenge(nonce: nonce, roomCode: roomCode, hostName: hostName), to: peer)
+    }
+
     func start(_ peer: Peer) {
         peer.timeout = Task { [weak self, weak peer] in
             do { try await Task.sleep(for: .seconds(12)) } catch { return }
@@ -425,7 +466,8 @@ private extension PartyRoom {
                 self.drop(peer, reason: error.localizedDescription)
             }
         }
-        peer.connection.start(queue: .main)
+        // One from the side door's been talking already.
+        if peer.connection.state == .setup { peer.connection.start(queue: .main) }
         receive(peer)
     }
 
@@ -435,8 +477,11 @@ private extension PartyRoom {
             Task { @MainActor [weak self, weak peer] in
                 guard let self, let peer, self.active(peer) else { return }
                 if let data {
-                    peer.buffer.append(data)
-                    for message in RoomCodec.decodeFrames(from: &peer.buffer) {
+                    guard let messages = peer.hear(data) else {
+                        self.drop(peer)
+                        return
+                    }
+                    for message in messages {
                         if self.server === peer {
                             self.controllerReceived(message, from: peer)
                         } else {
@@ -445,7 +490,7 @@ private extension PartyRoom {
                         guard self.active(peer) else { return }
                     }
                 }
-                if complete || error != nil {
+                if complete || error != nil || peer.leaving {
                     self.drop(peer)
                 } else {
                     self.receive(peer)
@@ -459,7 +504,7 @@ private extension PartyRoom {
             drop(peer, reason: "Couldn’t encode a room message.")
             return
         }
-        peer.connection.send(content: data, completion: .contentProcessed { [weak self, weak peer] error in
+        peer.connection.send(content: peer.worded(data), completion: .contentProcessed { [weak self, weak peer] error in
             guard error != nil else { return }
             Task { @MainActor [weak self, weak peer] in
                 guard let self, let peer else { return }
@@ -475,7 +520,7 @@ private extension PartyRoom {
             return
         }
         peer.sendingSnapshot = true
-        peer.connection.send(content: data, completion: .contentProcessed { [weak self, weak peer] error in
+        peer.connection.send(content: peer.worded(data), completion: .contentProcessed { [weak self, weak peer] error in
             Task { @MainActor [weak self, weak peer] in
                 guard let self, let peer, self.active(peer) else { return }
                 guard error == nil else { self.drop(peer); return }

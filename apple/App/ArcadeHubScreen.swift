@@ -13,11 +13,15 @@ final class ArcadeCoordinator: ObservableObject {
     @Published var showJoinSheet = false
     @Published var showAvatarSheet = false
 
+    /// For phones that haven't got the app.
+    let sideDoor: SideDoor
+
     private var engine: ArcadeEngine
     private var today: Int
     private var clockTask: Task<Void, Never>?
     private var ticking: ArcadeGameID?
     private var roomCancellable: AnyCancellable?
+    private var doorCancellables: Set<AnyCancellable> = []
     private var botCounter = 0
 
     private static let botNames = ["Milo", "Sora", "Hana", "Bucky", "Pip", "Cleo", "Toby"]
@@ -27,6 +31,7 @@ final class ArcadeCoordinator: ObservableObject {
         self.today = max(1, today)
         let party = PartyRoom(nounDay: max(1, today))
         self.room = party
+        self.sideDoor = SideDoor(library: library, room: party)
         let eng = ArcadeEngine(lessons: library.lessons, today: max(1, today))
         self.engine = eng
         let info = RoomInfo(code: party.roomCode, pin: party.pairingPIN, hostName: party.hostName,
@@ -44,6 +49,9 @@ final class ArcadeCoordinator: ObservableObject {
             self.syncFromRoomChange()
             self.objectWillChange.send()
         }
+        // It's open exactly as long as the room is, and the square changes when it does.
+        party.$role.removeDuplicates().sink { [sideDoor] in $0 == .host ? sideDoor.open() : sideDoor.shut() }.store(in: &doorCancellables)
+        sideDoor.objectWillChange.sink { [weak self] _ in self?.objectWillChange.send() }.store(in: &doorCancellables)
     }
 
     var isControllerMode: Bool { room.role == .controller }
@@ -69,8 +77,10 @@ final class ArcadeCoordinator: ObservableObject {
         return activeGame
     }
 
+    /// Any phone can come in by the side door. If there isn't one, it's only the ones with the app.
     var pairingURLString: String {
-        "officenoun://join/\(room.roomCode)/\(room.pairingPIN)"
+        sideDoor.place.map { "http://\($0)/#\(room.roomCode)\(room.pairingPIN)" }
+            ?? "officenoun://join/\(room.roomCode)/\(room.pairingPIN)"
     }
 
     func updateToday(_ day: Int) {
