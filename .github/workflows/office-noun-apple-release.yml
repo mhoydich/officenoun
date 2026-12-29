@@ -28,11 +28,12 @@ on:
         type: boolean
         default: false
       mac:
-        description: Which of GitHub's Macs to use. The newest are often all busy.
+        description: Which of GitHub's Macs to use. The newest are often all busy. The Intel ones are slower, and usually free.
         type: choice
         default: macos-26
         options:
           - macos-26
+          - macos-26-intel
           - macos-15
 
 permissions:
@@ -59,8 +60,6 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: /apple/
           fetch-depth: 1
-      - name: Verify models, offline resources and property lists
-        run: apple/Tools/check.sh offline
       - name: Archive without signing
         run: BUILD_NUMBER=$((GITHUB_RUN_NUMBER * 100 + GITHUB_RUN_ATTEMPT)) apple/Tools/publish-apple.sh "$PLATFORM"
 
@@ -98,19 +97,23 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           CHECK: ${{ matrix.platform == 'ios' && 'iPhone tests' || matrix.platform == 'tvos' && 'Apple TV' || 'Mac and the offline checks' }}
         run: |
-          passed=$(gh api --method GET "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/check-runs" \
-              -f check_name="$CHECK" -f filter=all --jq '[.check_runs[] | select(.conclusion == "success")] | length')
-          if [[ "$passed" -eq 0 ]]; then
-              echo "::error::\"$CHECK\" hasn't passed on this version. Wait for it or run it again. To send it anyway, add -f untested=true."
-              exit 1
-          fi
+          for check in "$CHECK" "Mac and the offline checks"; do
+              passed=$(gh api --method GET "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/check-runs" \
+                  -f check_name="$check" -f filter=all --jq '[.check_runs[] | select(.conclusion == "success")] | length')
+              if [[ "$passed" -eq 0 ]]; then
+                  echo "::error::\"$check\" hasn't passed on this version. Wait for it or run it again. To send it anyway, add -f untested=true."
+                  exit 1
+              fi
+          done
       - name: Ask Apple if the account is ready
         env:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
           ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
         run: node apple/Tools/connect.mjs status
+      # Otherwise they've passed already, and they're very slow on an Intel Mac.
       - name: Verify models, offline resources and property lists
+        if: ${{ inputs.untested }}
         run: apple/Tools/check.sh offline
       - name: Choose a build number Apple hasn't seen
         run: echo "BUILD_NUMBER=$((GITHUB_RUN_NUMBER * 100 + GITHUB_RUN_ATTEMPT))" >> "$GITHUB_ENV"
