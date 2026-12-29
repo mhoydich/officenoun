@@ -21,6 +21,7 @@ struct CoreChecks {
         try collection(library)
         try links(library)
         try arcade(library)
+        try FairPlayChecks.run(library)
         try await listings()
         try await GalleryChecks.run()
         try NapChecks.run()
