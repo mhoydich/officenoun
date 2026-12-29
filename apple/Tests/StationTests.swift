@@ -329,6 +329,43 @@ extension StationTests {
             XCTAssertLessThan(try XCTUnwrap(sides.first), -0.2)
             XCTAssertGreaterThan(try XCTUnwrap(sides.last), 0.2)
         }
+        // And if they've all picked the same horse there's a crowd at his door, but they still aren't all in one place.
+        var stable = world(ArcadeEngine(lessons: [], today: 1, seed: 1), players, .derby)
+        stable.derby.runners[0].supporterIDs = players.dropFirst().map(\.id)
+        let crowd = players.dropFirst().map { HousePlaces.side(of: $0.id, in: stable, .derby) }
+        XCTAssertEqual(crowd, crowd.sorted())
+        XCTAssertGreaterThan(Set(crowd).count, 5)
+    }
+
+    /// For the questions he's at the left end of the row, and whoever's winning is next to him.
+    func testWhoeverIsWinningIsNextToTheOwl() {
+        for many in 1...7 {
+            let players = room(many), phones = players.dropFirst()
+            var world = world(ArcadeEngine(lessons: [], today: 1, seed: 1), players, .quiz)
+            world.quiz.phase = .question
+            // The last one in is winning, and whoever came before them is second.
+            for (i, one) in phones.enumerated() { world.quiz.scores[one.id] = i * 100 }
+            let sides = [HousePlaces.owl(.quiz, in: world)] + phones.reversed().map { HousePlaces.side(of: $0.id, in: world, .quiz) }
+            XCTAssertEqual(sides, sides.sorted(), "\(many) of them")
+            XCTAssertTrue(sides.allSatisfy { abs($0) <= 0.7 })
+        }
+    }
+
+    /// Somebody's rung the wrong one, so there's a hand on all of them.
+    @MainActor func testAWrongBellStopsTheOthers() async throws {
+        let players = room(2), ringing = (0..<96_000).map { 0.3 * sin(Float($0) * 0.05) }
+        try await listen(with: ["desk-4": ringing, "desk-1": Self.nothing, "damp": Self.nothing, "huh": Self.nothing, "on": Self.nothing]) { synth, band in
+            var world = world(ArcadeEngine(lessons: [], today: 1, seed: 1), players, .bells)
+            world.bells.phase = .playing
+            synth.hear([.bell(4)], by: players[1].id, in: world, game: .bells)
+            XCTAssertGreaterThan(loudest(pull(band, 0.2)), 0.1)
+            synth.hear([.bell(1)], by: players[2].id, in: world, game: .bells)
+            XCTAssertGreaterThan(loudest(pull(band, 0.2)), 0.1, "a right one leaves the last one ringing")
+            world.bells.phase = .missed
+            synth.hear([.bell(1), .drum(3, 0.5)], by: players[2].id, in: world, game: .bells)
+            _ = pull(band, 0.1)
+            XCTAssertLessThan(loudest(pull(band, 0.1)), 0.005)
+        }
     }
 
     /// Seven phones and the remote, as fast as thumbs go, with the building playing underneath.
