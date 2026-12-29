@@ -120,13 +120,14 @@ final class House {
     }
 }
 
-/// The room, the television if you turn the phone on its side, a game if you're playing one, and whatever bit of paper you're holding.
+/// The room, the television if you turn the phone on its side, a game if you're playing one, the gift shop on the way out, and whatever bit of paper you're holding.
 struct Front: View {
     let house: House
     @Environment(\.scenePhase) private var phase
     @Environment(\.accessibilityReduceMotion) private var still
     @State private var holding: Paper?
     @State private var game: Game?
+    @State private var shopping = false
     @State private var sideways = false
     @State private var upright = false
 
@@ -136,15 +137,11 @@ struct Front: View {
         ZStack {
             Color.black.ignoresSafeArea()
             if let game {
-                game.play(folder: house.folder, roster: house.library.roster) { self.game = nil }
-                    .transition(.opacity)
-                    .onAppear { house.away(true); Doorman.upright = true }
-                    .onDisappear { house.away(false); Doorman.upright = false }
+                game.play(folder: house.folder, roster: house.library.roster) { self.game = nil }.transition(.opacity)
+            } else if shopping {
+                Shop(folder: house.folder, breeze: house.senses.breeze, sounding: house.wantsSound) { shopping = false }.transition(.opacity)
             } else if sideways || upright {
-                Television(museum: house.museum, senses: house.senses, sounding: house.wantsSound, onSound: house.flipSound, onClose: roomAgain)
-                    .transition(.opacity)
-                    .onAppear { house.away(true) }
-                    .onDisappear { house.away(false) }
+                Television(museum: house.museum, senses: house.senses, sounding: house.wantsSound, onSound: house.flipSound, onClose: roomAgain).transition(.opacity)
             } else {
                 Room(museum: house.museum, senses: house.senses, day: house.day, onSound: house.flipSound, onTelevision: television, onHours: { holding = .hours }, onMap: { holding = .map }, onYou: { holding = .you })
                     .transition(.opacity)
@@ -152,6 +149,9 @@ struct Front: View {
         }
         .animation(.easeInOut(duration: 0.35), value: sideways || upright)
         .animation(.easeInOut(duration: 0.5), value: game)
+        .animation(.easeInOut(duration: 0.5), value: shopping)
+        .onChange(of: busy) { Doorman.upright = busy }
+        .onChange(of: busy || sideways || upright) { _, out in house.away(out) }
         .onGeometryChange(for: Bool.self) { $0.size.width > $0.size.height } action: { now in
             if !now, sideways { upright = false }
             sideways = now
@@ -180,6 +180,9 @@ struct Front: View {
         .onReceive(NotificationCenter.default.publisher(for: AVAudioSession.interruptionNotification)) { _ in house.settleSound() }
     }
 
+    /// Doing something that wants the phone the right way up.
+    private var busy: Bool { game != nil || shopping }
+
     @ViewBuilder private func sheet(_ paper: Paper) -> some View {
         switch paper {
         case .map:
@@ -190,7 +193,7 @@ struct Front: View {
                     try? await Task.sleep(for: .seconds(0.35))
                     house.museum.walk(to: stop)
                 }
-            }, postcards: { holding = .cards }, help: { open("https://officenoun.xyz/support/") }, privacy: { open("https://officenoun.xyz/privacy/") })
+            }, postcards: { holding = .cards }, shop: { start(nil); shopping = true }, help: { open("https://officenoun.xyz/support/") }, privacy: { open("https://officenoun.xyz/privacy/") })
         case .you: Pass(roster: house.library.roster)
         case .cards: Postcards(library: house.library)
         case .hours: Hours(folder: house.folder, roster: house.library.roster) { start($0) }
@@ -199,7 +202,7 @@ struct Front: View {
 
     private func start(_ next: Game?) {
         holding = nil
-        upright = false
+        (upright, shopping) = (false, false)
         game = next
     }
 
@@ -214,6 +217,7 @@ struct Front: View {
         case "map": holding = .map
         case "cards": holding = .cards
         case "hours": holding = .hours
+        case "shop": shopping = true
         case "tv", "walls": television()
         default: break
         }

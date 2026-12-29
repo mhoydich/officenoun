@@ -171,6 +171,11 @@ final class PhoneTests: XCTestCase {
                     }
                 }
             }
+            // The coin's on the counter, under the lamp and over a card you can read.
+            let spot = Flip.Spot(size: size, top: size.height > 700 ? 59 : 20, bottom: size.height > 700 ? 34 : 0)
+            XCTAssertTrue(spot.coin.x - spot.radius > 16 && spot.coin.y - spot.radius > spot.bulb.y && spot.coin.y + spot.radius < spot.counter, "\(size)")
+            XCTAssertGreaterThan(spot.words.height, 54, "\(size): two lines of the owl")
+            XCTAssertGreaterThan(size.height - spot.counter, 220, "\(size)")
             let museum = try museum(at: midPicture, folder: walls)
             let kept = await museum.store.kept()
             museum.hang(try XCTUnwrap(kept))
@@ -178,9 +183,10 @@ final class PhoneTests: XCTestCase {
             let house = House(library: library, folder: resources, museum: museum, memory: memory)
             let views: [(String, AnyView)] = [
                 ("room", AnyView(Room(museum: museum, senses: house.senses, day: 127))),
-                ("map", AnyView(Leaflet(museum: museum, visitor: nil, go: { _ in }, postcards: {}, help: {}, privacy: {}))),
+                ("map", AnyView(Leaflet(museum: museum, visitor: nil, go: { _ in }, postcards: {}, shop: {}, help: {}, privacy: {}))),
                 ("pass", AnyView(Pass(roster: library.roster))),
-                ("cards", AnyView(Postcards(library: library)))
+                ("cards", AnyView(Postcards(library: library))),
+                ("shop", AnyView(Shop(folder: resources, breeze: house.senses.breeze) {}))
             ]
             for (name, view) in views {
                 for type in [DynamicTypeSize.large, .accessibility3] {
@@ -234,6 +240,48 @@ final class PhoneTests: XCTestCase {
         XCTAssertTrue(!shift.idle && shift.part == .goodnight)
         shift.leave()
         XCTAssertTrue(shift.part == .hello && heard?.playing == false, "and he’s quiet when you go home")
+    }
+
+    // MARK: The gift shop
+
+    @MainActor func testTheCoinComesDownOneWayOrTheOther() async throws {
+        let folder = try phone()
+        Look.bringFonts(from: folder)
+        var heard: Band?
+        Band.byHand = { heard = $0 }
+        Flip.fixed = [false, false, true]
+        defer { (Band.byHand, Flip.fixed) = (nil, []) }
+        let flip = Flip(band: Band(folder: folder.appendingPathComponent("Sounds")))
+        await flip.toss(1, still: false)
+        XCTAssertTrue(flip.dark && flip.run == 0, "not until the lamp’s on")
+        await flip.open()
+        _ = try XCTUnwrap(heard).pull(96_000)
+        await flip.toss(0, still: false)
+        XCTAssertTrue(!flip.flying && !flip.headsUp && flip.run == 1)
+        XCTAssertGreaterThan(heard?.pull(4800).left.map(abs).max() ?? 0, 0.05, "it lands")
+        await flip.toss(0, still: true)
+        XCTAssertTrue(!flip.dark && !flip.headsUp && flip.run == 2)
+        await flip.toss(0, still: false)
+        XCTAssertTrue(flip.headsUp && flip.run == 1)
+
+        let art = try XCTUnwrap(Look.sprite(folder.appendingPathComponent("Guard.png"))), glasses = try XCTUnwrap(Look.sprite(folder.appendingPathComponent("Glasses.png")))
+        let built = await CoinPainter.kit(heads: Die(top: "HEADS", bottom: "UP", art: art), tails: Die(top: "TAILS", bottom: "UP", art: glasses, fills: 2.95))
+        guard let kit = built else { return XCTAssertNil(MTLCreateSystemDefaultDevice(), "the coin didn’t compile") }
+        let spot = Flip.Spot(size: CGSize(width: 393, height: 852), top: 59, bottom: 34)
+        let plan = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: CoinPainter.format, width: 393, height: Int(spot.stage.height), mipmapped: false)
+        plan.usage = [.renderTarget, .shaderRead]
+        plan.storageMode = .shared
+        let paper = try XCTUnwrap(kit.device.makeTexture(descriptor: plan)), painter = CoinPainter(kit: kit), now = CACurrentMediaTime() + 5
+        painter.paint(flip.scene(spot, at: now, shutter: 0, tilt: .zero, still: true), headroom: 1, onto: paper, at: now) { $0.commit(); $0.waitUntilCompleted() }
+        func solid(_ x: CGFloat, _ y: CGFloat) -> Float16 {
+            var dot = [Float16](repeating: 0, count: 4)
+            paper.getBytes(&dot, bytesPerRow: 393 * 8, from: MTLRegionMake2D(Int(x), Int(y), 1, 1), mipmapLevel: 0)
+            return dot[3]
+        }
+        XCTAssertGreaterThan(solid(spot.coin.x + 5, spot.coin.y + 5), 0.95, "a coin where the coin is")
+        XCTAssertLessThan(solid(6, 6), 0.05, "and nothing where it isn’t")
+        flip.close()
+        XCTAssertEqual(heard?.playing, false)
     }
 
     // MARK: Paper

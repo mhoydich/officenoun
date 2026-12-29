@@ -18,13 +18,16 @@ Use Xcode 26 with the simulator you want installed. A simulator needs no develop
 - **The owl.** He does the same rounds as the television channel, a minute behind it, so everybody who's in with him is at the same picture. Tap him for the map. Wander off and there's a way back to him.
 - **You.** Somebody new every day from midnight in Los Angeles, the same for everybody. Tap yourself for a visitor's pass you can send. The widget shows who it is today.
 - **The television.** Turn the phone on its side. It has Picture in Picture and AirPlay.
+- **The gift shop.** It's on the way out, at the foot of the map. It has one coin in it, which isn't for sale. Flick it when you can't decide.
 - **After hours.** The moon opens the games. They're for people in the same room, and one phone is enough.
 - **Sound and touch.** Every sound moves the light, and anything you do yourself you can feel. It keeps quiet for the ring switch unless you ask it not to. Reduce Motion, VoiceOver and larger type all work.
-- **Links.** `officenoun://you`, `map`, `cards`, `hours`, `tv` and `owl`. Anything else opens the front door.
+- **Links.** `officenoun://you`, `map`, `cards`, `shop`, `hours`, `tv` and `owl`. Anything else opens the front door.
 
 The rooms come from the same public files as officenoun.xyz and are kept on the phone, so they're there without a signal. The pictures aren't in this repository. They belong to the artists, hang whole with the name beside them, and are never put next to a coin.
 
-Where things are: `Core` knows the rules and nothing about the screen. In `Phone`, `Museum` says what happened, `Senses` decides what that sounds, feels and looks like, `Room` and `Wall` draw it, and `Air` is the light. `Band` is the instrument the games play on.
+Where things are: `Core` knows the rules and nothing about the screen. In `Phone`, `Museum` says what happened, `Senses` decides what that sounds, feels and looks like, `Room` and `Wall` draw it, and `Air` is the light. `Band` is the instrument the games play on. `Coin` paints the coin and `Flip` decides which way it lands.
+
+The coin has two versions. The one for the store has the owl on it and says nothing about any other kind of coin. With `OFFICE_COIN` set, which it is in Debug, it's the office's own, with its address. [Release/AppStore.md](Release/AppStore.md) says who can have that one.
 
 ## The station (Apple TV and Mac)
 

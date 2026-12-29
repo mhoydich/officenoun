@@ -17,7 +17,7 @@ concurrency:
 jobs:
   verify:
     name: ${{ matrix.name }}
-    # Apple's own chips, with the iPhone and Apple TV simulators. Five jobs side by side, because they don't need each other.
+    # Apple's own chips, with the iPhone and Apple TV simulators. Four jobs side by side, because they don't need each other, and a fifth waits too long for a machine.
     runs-on: macos-26
     timeout-minutes: 30
     strategy:
@@ -26,10 +26,8 @@ jobs:
         include:
           - name: iPhone tests
             run: apple/Tools/build-apple.sh ios --only-test
-          - name: iPhone builds
-            run: apple/Tools/build-apple.sh ios
-          - name: iPhone archive
-            run: apple/Tools/publish-apple.sh ios
+          - name: iPhone builds and archives
+            run: apple/Tools/build-apple.sh ios && apple/Tools/publish-apple.sh ios && OFFICE_COIN=1 apple/Tools/publish-apple.sh ios
           - name: Apple TV
             run: apple/Tools/build-apple.sh tvos --test && apple/Tools/publish-apple.sh tvos
           - name: Mac and the offline checks

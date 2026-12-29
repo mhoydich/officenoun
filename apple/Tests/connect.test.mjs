@@ -183,6 +183,19 @@ test("finish rewrites notes that are already there", async () => {
   assert.deepEqual(fake.writes().map(c => `${c.method} ${c.path}`), ["PATCH /v1/betaBuildLocalizations/n1"]);
 });
 
+test("the build with our own coin in it says so, and has to stay with our own testers", async () => {
+  const sent = async audience => {
+    const kept = build("VALID", "IN_BETA_TESTING");
+    if (audience) kept.attributes.buildAudienceType = audience;
+    const fake = apple({ ...ready, builds: () => [kept] });
+    await finish(fake.client, settings, "ios", "301", "Try the coin.", fake.say, { coin: true });
+    return fake.writes()[0].sent.data.attributes.whatsNew;
+  };
+  assert.match(await sent("INTERNAL_ONLY"), /^For our own phones only\.[^]*\n\nTry the coin\.$/);
+  await assert.rejects(sent("APP_STORE_ELIGIBLE"), /would let it go further[^]*Don't send it/);
+  await assert.rejects(sent(), /doesn't say it stops there/);
+});
+
 test("finish gives Apple's own reason when an upload is turned away", async () => {
   const failed = [{ attributes: { state: { state: "FAILED", errors: [{ code: "90683", description: "Missing purpose string. Write to help@apple.com." }] } } }];
   for (const builds of [() => [], () => [build("INVALID", "PROCESSING_EXCEPTION")]]) {

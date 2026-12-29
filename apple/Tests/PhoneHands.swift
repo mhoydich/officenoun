@@ -11,6 +11,9 @@ final class PhoneHands: XCTestCase {
         return app
     }
 
+    /// What there was to press, for when something should have been and wasn't.
+    @MainActor private func only(_ app: XCUIApplication) -> String { "only saw: " + app.buttons.allElementsBoundByIndex.map(\.label).filter { !$0.contains(", by ") }.joined(separator: ", ") }
+
     @MainActor func testWalkStepUpAndComeBack() {
         let app = enter(), back = app.buttons["Go back to the owl"]
         XCTAssertFalse(back.exists)
@@ -23,11 +26,12 @@ final class PhoneHands: XCTestCase {
         middle.tap()
         XCTAssertTrue(stepBack.waitForExistence(timeout: 5), "touch the picture and you’re in front of it")
         app.pinch(withScale: 2.4, velocity: 2)
-        sleep(1)
-        app.pinch(withScale: 0.3, velocity: -2)
-        sleep(1)
-        if stepBack.exists { stepBack.tap() }
-        XCTAssertTrue(app.buttons["The owl"].exists || back.waitForExistence(timeout: 5))
+        XCTAssertTrue(stepBack.waitForNonExistence(timeout: 5), "with your nose against it there’s only the picture")
+        middle.tap()
+        XCTAssertTrue(stepBack.waitForExistence(timeout: 5), "touch it and you’ve got the card back; \(only(app))")
+        app.pinch(withScale: 0.4, velocity: -2)
+        XCTAssertTrue(stepBack.waitForNonExistence(timeout: 5), "two fingers walk you back out; \(only(app))")
+        XCTAssertTrue(app.buttons["The owl"].waitForExistence(timeout: 5) || back.waitForExistence(timeout: 5), only(app))
         if back.exists { back.tap() }
         XCTAssertTrue(app.buttons["The owl"].waitForExistence(timeout: 8), "and back with him")
     }
@@ -61,6 +65,24 @@ final class PhoneHands: XCTestCase {
         XCTAssertTrue(goodnight.exists, "somebody got him")
         app.buttons["Back to the museum"].tap()
         XCTAssertTrue(app.buttons["The owl"].waitForExistence(timeout: 15), "and he's back at work")
+    }
+
+    @MainActor func testTheWayOutIsThroughTheGiftShop() {
+        let app = enter()
+        app.buttons["The owl"].tap()
+        let coin = app.buttons["one coin, not for sale, flick it"]
+        XCTAssertTrue(app.buttons["close leaflet"].waitForExistence(timeout: 8))
+        for _ in 0..<40 where !coin.isHittable { app.swipeUp(velocity: .fast) }
+        XCTAssertTrue(coin.isHittable, "at the foot of his map; \(only(app))")
+        coin.tap()
+        let counter = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'A coin'")).firstMatch
+        XCTAssertTrue(counter.waitForExistence(timeout: 10), only(app))
+        sleep(2)
+        counter.tap()
+        let said = app.descendants(matching: .any).matching(NSPredicate(format: "label == 'heads.' OR label == 'tails.'")).firstMatch
+        XCTAssertTrue(said.waitForExistence(timeout: 8), "it comes down one way or the other")
+        app.buttons["Back to the museum"].tap()
+        XCTAssertTrue(app.buttons["The owl"].waitForExistence(timeout: 15), only(app))
     }
 
     @MainActor func testItsATelevisionOnItsSide() {

@@ -35,6 +35,8 @@ gh workflow run office-noun-apple-release.yml --ref apple/testflight -f platform
 
 The run goes green when testers can install the build. Leave out `mode` for a practice run that stops before signing. The build number is the run number × 100, plus the attempt.
 
+Add `-f coin=true` for a build with our own coin in the gift shop. Apple is told it's for internal testing only and won't let it go to outside testers or the store, and the notes testers read say so at the top. Leave it out for anything that might go further: that build has the owl on the coin, and the script stops if it finds our coin's address in it.
+
 Keep the first builds internal. Nobody at Apple reviews those. A build for outside testers is reviewed, and every rule below applies to it.
 
 ### When it doesn't work
@@ -64,7 +66,7 @@ If the app ever needs an entitlement, archive with `CODE_SIGN_STYLE=Manual CODE_
 - **Seller.** With a personal account the store shows the account holder's legal name. Changing to a company later is slow, and once people sign in with Apple it means moving every account.
 - **EU.** The account holder answers the trader question under **Business → Compliance**. A trader's address, phone and email are shown to customers there.
 - **Dates.** New age-rating questions are due by January 12, 2027. From April 2027, uploads need the iOS 27 SDK and submissions need iPhone Duo screenshots.
-- **What it says about money.** The review notes and the description say there's no cryptocurrency in the app. Anything that changes that has to change them in the same submission.
+- **What it says about money.** The review notes and the description say there's no cryptocurrency in the app, and in the store's version there isn't. Anything that changes that has to change them in the same submission.
 
 ## The listing
 
@@ -99,6 +101,9 @@ If the app ever needs an entitlement, archive with `CODE_SIGN_STYLE=Manual CODE_
 > AFTER HOURS
 > Tap the moon for games to play with people who are in the room with you. One phone is enough.
 >
+> THE WAY OUT
+> There's a gift shop with one thing in it, and it isn't for sale. Flick it when you can't decide.
+>
 > No sign-in, no ads, nothing to buy, and nobody's tracking you.
 
 **App privacy**: "No, we do not collect data from this app." No tracking. The one required-reason API is `UserDefaults` (`CA92.1`), for what you've chosen in the app.
@@ -130,7 +135,7 @@ Screenshots have to suit a four-year-old whatever the rating is, so nothing with
 > There's no sign-in and no demo account.
 >
 > 1. The app opens in front of a picture. Swipe to walk, or wait and the owl walks you round. Tap a picture to step closer.
-> 2. Tap the owl for his map: the rooms, the pictures, 36 free postcards, help and privacy.
+> 2. Tap the owl for his map: the rooms, the pictures, 36 free postcards, help and privacy. At the foot of it is a gift shop with a drawing of a brass coin, for heads or tails. Nothing is sold there and nothing is bet on it.
 > 3. Tap the visitor, bottom right, for today's pass. There's a new visitor at midnight in Los Angeles.
 > 4. Turn the phone on its side, or tap the TV button, for the channel (https://walls-tv.officenoun.pages.dev/walls.m3u8). Go to the Home Screen and it carries on in a small window.
 > 5. Tap the moon for games played by people in the same room. They use one phone, and nothing is sent anywhere.

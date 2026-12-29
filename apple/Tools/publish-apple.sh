@@ -6,6 +6,9 @@
 #   BUILD_NUMBER                              a whole number higher than the last upload
 #   APPLE_TEAM_ID, ASC_KEY_ID, ASC_ISSUER_ID  the account, and an Admin team key for it
 #   ASC_KEY_PATH or ASC_KEY_P8                that key, as a file or as its contents
+#
+# OFFICE_COIN=1 puts the office's own coin in the iPhone's gift shop. Apple is told that build is for internal
+# testing only, so it can't go to outside testers or the store.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -38,6 +41,11 @@ if [[ "$upload" -eq 1 ]]; then
     # Keep the key in this shell. The build has no use for it.
     export -n ASC_KEY_P8
 fi
+coin="${OFFICE_COIN:-}"
+if [[ -n "$coin" && "$scheme" != OfficeNoun ]]; then
+    echo "Only the iPhone app has a gift shop." >&2
+    exit 1
+fi
 if [[ -n "${BUILD_NUMBER:-}" && ! "$BUILD_NUMBER" =~ ^[1-9][0-9]{0,17}$ ]]; then
     echo "BUILD_NUMBER has to be a whole number." >&2
     exit 1
@@ -61,6 +69,7 @@ else
     settings=(CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO "CODE_SIGN_IDENTITY=" DEVELOPMENT_TEAM=)
 fi
 if [[ -n "${BUILD_NUMBER:-}" ]]; then settings+=("CURRENT_PROJECT_VERSION=$BUILD_NUMBER"); fi
+if [[ -n "$coin" ]]; then settings+=(SWIFT_ACTIVE_COMPILATION_CONDITIONS=OFFICE_COIN); fi
 
 echo "Archiving $scheme for $platform..."
 xcodebuild -quiet archive \
@@ -84,7 +93,15 @@ if [[ -n "${BUILD_NUMBER:-}" && "$build" != "$BUILD_NUMBER" ]]; then
     echo "The archive says build $build, not $BUILD_NUMBER." >&2
     exit 1
 fi
-echo "Archived $bundle $version ($build)."
+if [[ "$scheme" == OfficeNoun ]]; then
+    # Look for the coin's address in the finished app. It's in one kind of build and never in the other.
+    address=$(sed -n 's/.*private static let ours = "\([A-Za-z0-9]*\)".*/\1/p' Phone/Shop.swift)
+    found=''
+    if grep -aqF "${address:?The gift shop has no address to look for.}" "$app/$scheme"; then found=1; fi
+    if [[ -n "$coin" && -z "$found" ]]; then echo "Our coin didn't make it into the gift shop." >&2; exit 1; fi
+    if [[ -z "$coin" && -n "$found" ]]; then echo "Our coin has got into the version for the store." >&2; exit 1; fi
+fi
+echo "Archived $bundle $version ($build)${coin:+, with our own coin in the gift shop}."
 if [[ "$upload" -eq 0 ]]; then exit 0; fi
 
 key="${ASC_KEY_PATH:-}"
@@ -95,6 +112,7 @@ fi
 # An unsigned archive doesn't say whose it is, so the export has to.
 cp Release/ExportOptions-AppStore.plist "$work/ExportOptions.plist"
 plutil -insert teamID -string "$APPLE_TEAM_ID" "$work/ExportOptions.plist"
+if [[ -n "$coin" ]]; then plutil -insert testFlightInternalTestingOnly -bool YES "$work/ExportOptions.plist"; fi
 
 echo "Signing and uploading $version ($build)..."
 xcodebuild -exportArchive \

@@ -6,6 +6,7 @@ struct Leaflet: View {
     let visitor: CGImage?
     let go: (Int) -> Void
     let postcards: () -> Void
+    let shop: () -> Void
     let help: () -> Void
     let privacy: () -> Void
 
@@ -287,23 +288,28 @@ struct Leaflet: View {
         let layout = largeType ? AnyLayout(VStackLayout(alignment: .leading, spacing: 14)) : AnyLayout(HStackLayout(spacing: 16))
         return VStack(alignment: .leading, spacing: 0) {
             Rectangle().fill(Look.ink).frame(height: 2)
-            Text("the way out").font(Look.medium(13, .caption)).foregroundStyle(Look.pencil).padding(.top, 14)
-            layout {
-                HStack(alignment: .center, spacing: 12) {
-                    Text("36").font(Look.bold(44, .largeTitle)).foregroundStyle(Look.ink).monospacedDigit()
-                    VStack(alignment: .leading, spacing: 1) {
-                        Text("postcards").font(Look.bold(19, .headline)).foregroundStyle(Look.ink)
-                        Text("free, el segundo").font(Look.medium(14, .subheadline)).foregroundStyle(Look.pencil)
-                    }
-                }
-                if !largeType { Spacer(minLength: 8) }
-                Button(action: postcards) {
-                    Text("take one").font(Look.bold(15, .body)).foregroundStyle(Look.paper).padding(.horizontal, 18).frame(minHeight: 44).background(Look.ink)
-                }.buttonStyle(.plain).accessibilityLabel("36 free postcards about el segundo, take one")
-            }.padding(.top, 8).padding(.bottom, 20)
+            Text("the way out is through the gift shop").font(Look.medium(13, .caption)).foregroundStyle(Look.pencil).padding(.top, 14)
+            layout { shelf(36, "postcards", "free, el segundo", "take one", "36 free postcards about el segundo, take one", postcards) }.padding(.top, 8).padding(.bottom, 14)
+            Rectangle().fill(Look.ink.opacity(0.2)).frame(height: 1)
+            layout { shelf(1, "coin", "not for sale", "flick it", "one coin, not for sale, flick it", shop) }.padding(.top, 14).padding(.bottom, 20)
             Rectangle().fill(Look.ink.opacity(0.2)).frame(height: 1)
             HStack(spacing: 0) { desk; Spacer(minLength: 0) }.padding(.top, 4)
         }.padding(.top, 10)
+    }
+
+    @ViewBuilder private func shelf(_ count: Int, _ what: String, _ note: String, _ offer: String, _ spoken: String, _ act: @escaping () -> Void) -> some View {
+        HStack(alignment: .center, spacing: 12) {
+            // The two numbers are as wide as each other, so the words line up.
+            Text("36").hidden().overlay(alignment: .leading) { Text("\(count)") }.font(Look.bold(44, .largeTitle)).foregroundStyle(Look.ink).monospacedDigit()
+            VStack(alignment: .leading, spacing: 1) {
+                Text(what).font(Look.bold(19, .headline)).foregroundStyle(Look.ink).lineLimit(1).minimumScaleFactor(0.5)
+                Text(note).font(Look.medium(14, .subheadline)).foregroundStyle(Look.pencil)
+            }
+        }
+        if !largeType { Spacer(minLength: 8) }
+        Button(action: act) {
+            Text("take one").hidden().overlay { Text(offer).fixedSize() }.font(Look.bold(15, .body)).foregroundStyle(Look.paper).padding(.horizontal, 18).frame(minHeight: 44).background(Look.ink)
+        }.buttonStyle(.plain).accessibilityLabel(spoken)
     }
 
     /// Help and privacy, at the front desk and again by the way out.

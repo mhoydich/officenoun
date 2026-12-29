@@ -18,13 +18,13 @@ final class Band {
     /// The same folder the room's sounds are in.
     init(folder: URL) { self.folder = folder }
 
-    /// Somebody has pressed start, so the ring switch doesn't get a say.
-    func start() {
+    /// When somebody has pressed start, the ring switch doesn't get a say.
+    func start(asked: Bool = true) {
         guard !playing else { return }
         playing = true
         if let byHand = Self.byHand { return byHand(self) }
         #if os(iOS)
-        try? AVAudioSession.sharedInstance().setCategory(.playback, options: .mixWithOthers)
+        try? AVAudioSession.sharedInstance().setCategory(asked ? .playback : .ambient, options: .mixWithOthers)
         try? AVAudioSession.sharedInstance().setActive(true)
         #endif
         if speaker == nil {

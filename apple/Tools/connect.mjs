@@ -5,6 +5,8 @@
 //   node Tools/connect.mjs prepare                    register the app IDs, make the tester group, invite the owner
 //   node Tools/connect.mjs finish <platform> <build>  add "What to Test" and wait until testers can install it
 //
+// With OFFICE_COIN=1, finish expects the build that has our own coin in it, and checks Apple is keeping it to our own testers.
+//
 // Reads ASC_KEY_ID, ASC_ISSUER_ID and either ASC_KEY_PATH or ASC_KEY_P8. This repository's run logs
 // are public, so nothing here prints the key, a tester's name or an email address.
 import { createPrivateKey, sign } from "node:crypto";
@@ -267,6 +269,9 @@ async function writeNotes(apple, build, notes) {
   }
 }
 
+/** Goes at the top of the notes, so nobody picks this one for the store by mistake. */
+const OURS = "For our own phones only. This one has the office's coin in the gift shop, so it never goes to outside testers or the store.";
+
 const STUCK = {
   MISSING_EXPORT_COMPLIANCE: "Apple wants an answer about encryption. ITSAppUsesNonExemptEncryption should have given it.",
   IN_EXPORT_COMPLIANCE_REVIEW: "Apple is reviewing its encryption answer.",
@@ -274,7 +279,7 @@ const STUCK = {
   EXPIRED: "It has already expired.",
 };
 
-export async function finish(apple, settings, platformName, build, notes, say, { wait = pause, every = 30_000, limit = 60 * 60_000 } = {}) {
+export async function finish(apple, settings, platformName, build, notes, say, { wait = pause, every = 30_000, limit = 60 * 60_000, coin = false } = {}) {
   const platform = platformOf(platformName);
   const app = await findApp(apple, settings.bundleId);
   if (!app) throw new Error(NO_APP(settings.bundleId));
@@ -301,10 +306,16 @@ export async function finish(apple, settings, platformName, build, notes, say, {
     const state = included.find(item => item.type === "buildBetaDetails")?.attributes.internalBuildState;
     if (processing === "VALID") {
       if (!noted) {
-        await writeNotes(apple, found, notes);
+        await writeNotes(apple, found, coin ? `${OURS}\n\n${notes}` : notes);
         noted = true;
       }
-      if (state === "IN_BETA_TESTING") break;
+      if (state === "IN_BETA_TESTING") {
+        const audience = found.attributes.buildAudienceType;
+        if (coin && audience !== "INTERNAL_ONLY") {
+          throw new Error(`${name} is in TestFlight, but Apple ${audience ? "would let it go further" : "doesn't say it stops there"}, and it has our own coin in it. Don't send it to outside testers or the store.`);
+        }
+        break;
+      }
       if (Object.hasOwn(STUCK, state ?? "")) throw new Error(`${name} can't be tested yet. ${STUCK[state]}`);
     }
     const now = !found ? "Apple hasn't listed it yet" : processing === "VALID" ? "processed, going out to testers" : "Apple is processing it";
@@ -328,7 +339,7 @@ async function main([command, platformName, build]) {
   if (command === "prepare") return await prepare(apple, settings, say) ? 0 : 1;
   if (!/^\d+$/.test(build ?? "")) throw new Error("Say which build number to wait for.");
   const notes = readFileSync(fileURLToPath(new URL("../Release/WhatToTest.txt", import.meta.url)), "utf8").trim();
-  await finish(apple, settings, platformName, build, notes, say);
+  await finish(apple, settings, platformName, build, notes, say, { coin: Boolean(process.env.OFFICE_COIN) });
   return 0;
 }
 

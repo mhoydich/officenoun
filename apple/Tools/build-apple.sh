@@ -51,6 +51,13 @@ build_product() {
         for file in Resources/Phone/*.* Resources/Phone/Sounds/*; do
             cmp "$file" "$resources/${file#Resources/}"
         done
+        # The coin in the store's gift shop has the owl on it. Ours is only for our own phones.
+        local address
+        address=$(sed -n 's/.*private static let ours = "\([A-Za-z0-9]*\)".*/\1/p' Phone/Shop.swift)
+        if [[ "$config" == Release ]] && grep -aqF "${address:?The gift shop has no address to look for.}" "$binary"; then
+            echo "Our coin has got into the version for the store." >&2
+            exit 1
+        fi
         local widget="$app/PlugIns/OfficeNounWidget.appex"
         test -x "$widget/OfficeNounWidget"
         cmp Resources/Station/Roster.json "$widget/Roster.json"
@@ -69,8 +76,6 @@ if [[ "${2:-}" != --only-test ]]; then
     fi
 fi
 if [[ -n "${2:-}" ]]; then
-    # Use the installed simulator destinations reported by this scheme.
-    xcodebuild "${project[@]}" -showdestinations > "$work/destinations"
     find_destination() {
         awk -v platform="$platform Simulator" -v family="$1" '
             index($0, "platform:" platform ",") && index($0, "name:" family) && !/error:/ {
@@ -80,10 +85,19 @@ if [[ -n "${2:-}" ]]; then
                 }
             }' "$work/destinations"
     }
-    id=$(find_destination "$family")
+    # A machine that's just been switched on can take a minute or two to find its simulators.
+    id=''
+    for _ in {1..20}; do
+        xcrun simctl list devices available > "$work/simulators" 2>&1 || true
+        xcodebuild "${project[@]}" -showdestinations > "$work/destinations" 2>&1 || true
+        id=$(find_destination "$family")
+        if [[ -n "$id" ]]; then break; fi
+        sleep 8
+    done
     if [[ -z "$id" ]]; then
         echo "Install a $platform Simulator runtime in Xcode to run the hosted tests." >&2
-        cat "$work/destinations" >&2
+        cat "$work/destinations" "$work/simulators" >&2
+        xcrun simctl list runtimes >&2 || true
         exit 1
     fi
     grep -F "id:$id" "$work/destinations"
@@ -110,7 +124,7 @@ for node in json.load(sys.stdin).get("testNodes", []): walk(node)' || true
     cat "$work/summary.json"
     if [[ "$result" -ne 0 ]]; then exit "$result"; fi
     expected=7
-    if [[ "$sdk" == iphoneos ]]; then expected=13; fi
+    if [[ "$sdk" == iphoneos ]]; then expected=15; fi
     test "$(plutil -extract devicesAndConfigurations.0.passedTests raw "$work/summary.json")" -ge "$expected"
     test "$(plutil -extract devicesAndConfigurations.0.failedTests raw "$work/summary.json")" = 0
     test "$(plutil -extract devicesAndConfigurations.0.skippedTests raw "$work/summary.json")" = 0
