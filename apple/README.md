@@ -7,8 +7,8 @@ Open [OfficeNoun.xcodeproj](OfficeNoun.xcodeproj) in Xcode, pick a shared scheme
 | Scheme | Destination | Minimum | Made from |
 | --- | --- | --- | --- |
 | `OfficeNoun` | iPhone, with a widget | iOS 17 | `Phone`, `Core`, two files of `App` |
-| `OfficeNounTV` | Apple TV | tvOS 17 | `App`, `Core`, five files of `Phone` |
-| `OfficeNounMac` | Mac | macOS 14 | `App`, `Core`, five files of `Phone` |
+| `OfficeNounTV` | Apple TV | tvOS 17 | `App`, `Core`, six files of `Phone` |
+| `OfficeNounMac` | Mac | macOS 14 | `App`, `Core`, six files of `Phone` |
 
 Use Xcode 26 with the simulator you want installed. A simulator needs no developer account. A real device needs an Apple Developer team.
 

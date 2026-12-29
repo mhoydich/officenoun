@@ -8,7 +8,7 @@ swift=(swiftc -j 4 -parse-as-library -swift-version 6 -warnings-as-errors
        -module-cache-path "${OFFICE_MODULE_CACHE:-$work/modules}")
 station="$PWD/Resources/Station"
 # What the television and the Mac have got from the phone.
-shared=(Phone/{Look,Strike,Cast,Horse,Nameplate}.swift)
+shared=(Phone/{Look,Strike,Cast,Horse,Nameplate,Band}.swift)
 case "${1:-offline}" in
     offline)
         "${swift[@]}" Core/*.swift Tests/{Core,Gallery,Nap,Puck,NewHere,LookUp}Checks.swift Tests/PuckPlayers.swift -o "$work/core"
