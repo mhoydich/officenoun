@@ -37,7 +37,11 @@ struct Minute: Sendable {
     private var leaves: TimeInterval?, arrives = 0.0
     private var told = 11
 
-    init(_ line: [Starter]) { self.line = line }
+    /// If somebody's put it to the next forehead before anybody's said whose turn it is, that's them ready.
+    init(_ line: [Starter], after last: Minute? = nil) {
+        self.line = line
+        if let last, last.phase == .over { raise = last.raise }
+    }
 
     /// Whoever's in front of you, or on their way.
     var now: Starter { line[min(met.count, line.count - 1)] }
@@ -59,7 +63,9 @@ struct Minute: Sendable {
             if let down { _ = raise.feel(down, at: time) }
             return !held || raise.up ? tap(at: time) : notYet()
         case .playing: return play(step, time, down)
-        case .over: return []
+        case .over:
+            if let down { _ = raise.feel(down, at: time) }
+            return []
         }
     }
 
@@ -145,7 +151,7 @@ struct Minute: Sendable {
         // If they're halfway through a nod, let them finish it.
         guard left <= 0, abs(tipped) < 20 || left < -0.4 else { return news }
         if here { met.append(Met(who: now, got: false)) }
-        (phase, left) = (.over, 0)
+        (phase, left, raise) = (.over, 0, Raise())
         return news + [.over]
     }
 

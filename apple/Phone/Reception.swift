@@ -46,6 +46,8 @@ final class Reception {
     @ObservationIgnored private let lights = Lights()
     @ObservationIgnored private var talk: Task<Void, Never>?
     @ObservationIgnored private var goes = 0
+    /// Somebody's looking at something else.
+    @ObservationIgnored private var away = false
     /// Nobody here's met anybody yet tonight, so it's the ten that every other house is getting.
     @ObservationIgnored private var first = false
     @ObservationIgnored private var changed = 0.0
@@ -65,6 +67,7 @@ final class Reception {
     func open() async {
         if intake == nil { intake = try? Intake(reading: folder.appendingPathComponent("Heads.json")) }
         guard intake != nil else { return }
+        away = false
         band.start()
         band.carryOn()
         band.warm(["step-0", "step-1", "step-2", "step-3", "on", "off", "hoot"] + [72, 74, 76, 79, 81, 84, 86, 88, 91].map { "glass-\($0)" })
@@ -88,6 +91,7 @@ final class Reception {
 
     /// Somebody's looking at something else. If they've put the app away as well, it makes no sound at all.
     func hold(gone: Bool) {
+        away = true
         wait()
         plumb.stop()
         lights.back()
@@ -109,7 +113,7 @@ final class Reception {
         if rota?.day != day { rota = Rota(intake, day: day, saved: memory.string(forKey: Self.key) ?? "") }
         line = rota?.line ?? intake.heads
         first = rota?.met.isEmpty ?? false
-        minute = Minute(line)
+        minute = Minute(line, after: minute)
         (phase, turn, steps, lit, last, met, shown, asked, done) = (.waiting, 0, 0, false, nil, [], 0, nil, false)
         (front, stood) = (nil, [:])
         changed = CACurrentMediaTime()
@@ -134,7 +138,9 @@ final class Reception {
     // MARK: Fingers
 
     func touched(top: Bool) {
-        if !line.isEmpty { hear(minute.touch(top: top, at: CACurrentMediaTime())) }
+        // Somebody who's pressed the button twice hasn't started the next go.
+        guard !line.isEmpty, phase != .waiting || CACurrentMediaTime() - changed > 0.8 else { return }
+        hear(minute.touch(top: top, at: CACurrentMediaTime()))
     }
 
     /// Passed on.
@@ -287,7 +293,7 @@ final class Reception {
             }
             changed = CACurrentMediaTime()
             // Whoever they all tried hardest at and still didn't get. If nobody stood there long enough to be anybody's fault, he lets it go.
-            let same = "it’s the same ten in every house tonight."
+            let same = "same ten in every house tonight."
             let worst = met.indices.filter { !met[$0].got && stood[met[$0].who.name, default: 0] > 2.5 }.max { stood[met[$0].who.name]! < stood[met[$1].who.name]! }
             says = [Verdict.line(got: got, go: goes)] + (worst.map { [Verdict.ask(met[$0].who.name, go: goes - 1)] } ?? (first ? [same] : []))
             said = 1
@@ -317,9 +323,9 @@ final class Reception {
         note(0.5, 72)
     }
 
-    /// False if somebody's moved on in the meantime.
+    /// False if somebody's moved on in the meantime. If nobody's looking he waits until they are.
     private func after(_ seconds: Double) async -> Bool {
-        try? await Task.sleep(for: .seconds(seconds))
+        repeat { try? await Task.sleep(for: .seconds(seconds)) } while away && !Task.isCancelled
         return !Task.isCancelled
     }
 

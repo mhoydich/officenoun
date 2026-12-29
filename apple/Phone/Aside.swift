@@ -70,6 +70,7 @@ struct Aside: View {
         .animation(.easeOut(duration: 0.3), value: done)
         .allowsHitTesting(done)
         .accessibilityHidden(!done)
+        .transition(.opacity.animation(Self.goes))
     }
 }
 
