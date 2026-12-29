@@ -110,7 +110,7 @@ private struct Dozing: View {
     }
 }
 
-/// He minds the front door. While a game's on he won't let the phone turn.
+/// He minds the front door. While a game's on he won't let the phone turn. An iPad won't always turn back when it's asked, so on one of those it's upright all the time, and the television's behind its button.
 final class Doorman: NSObject, UIApplicationDelegate {
     static var upright = false {
         didSet {
@@ -118,5 +118,6 @@ final class Doorman: NSObject, UIApplicationDelegate {
             for scene in UIApplication.shared.connectedScenes { (scene as? UIWindowScene)?.keyWindow?.rootViewController?.setNeedsUpdateOfSupportedInterfaceOrientations() }
         }
     }
-    func application(_ application: UIApplication, supportedInterfaceOrientationsFor window: UIWindow?) -> UIInterfaceOrientationMask { Self.upright ? .portrait : .allButUpsideDown }
+    func application(_ application: UIApplication, supportedInterfaceOrientationsFor window: UIWindow?) -> UIInterfaceOrientationMask { Self.upright || Self.big ? .portrait : .allButUpsideDown }
+    private static let big = UIDevice.current.model.hasPrefix("iPad")
 }

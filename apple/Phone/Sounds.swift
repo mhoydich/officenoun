@@ -47,6 +47,13 @@ final class Sounds {
         #endif
     }
 
+    /// Whatever was playing before we came in can carry on.
+    nonisolated static func handBack() async {
+        #if os(iOS)
+        try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+        #endif
+    }
+
     /// The phone won't say which way its ring switch is. But a sound it isn't going to play is over as soon as it starts, so try a quarter of a second of nothing.
     /// It's a guess, so don't build anything on it that a wrong one would spoil.
     func hushed() async -> Bool {
