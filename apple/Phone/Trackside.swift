@@ -39,7 +39,7 @@ struct Trackside: View {
                 if let race {
                     let moment = race.moment(at: now)
                     VStack(spacing: 0) {
-                        masthead(Downs.status(race, at: now), inset, compact)
+                        masthead(Downs.status(race, at: now), inset, WayOut.level(under: space.safeAreaInsets.top))
                         if type.isAccessibilitySize {
                             ScrollView { VStack(spacing: 0) { course(race).frame(height: 200); under(race, moment, now, inset, compact) } }
                         } else {
@@ -50,6 +50,7 @@ struct Trackside: View {
                 }
             }
         }
+        .wayOut(act: onClose)
         .background(Self.dark.ignoresSafeArea())
         .foregroundStyle(Look.cream)
         .preferredColorScheme(.dark)
@@ -99,19 +100,15 @@ struct Trackside: View {
 
     // MARK: The top, and the course
 
-    private func masthead(_ status: String, _ inset: CGFloat, _ compact: Bool) -> some View {
-        HStack(alignment: .center, spacing: 8) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text("the track").font(Look.bold(24, .title2)).accessibilityAddTraits(.isHeader)
-                Text(status).font(Look.medium(13, .caption)).monospacedDigit().foregroundStyle(Look.gilt).accessibilityAddTraits(.updatesFrequently)
-            }
-            Spacer(minLength: 8)
-            Button(action: onClose) { Image(systemName: "xmark").font(.system(size: 16, weight: .bold)).frame(width: 44, height: 44).contentShape(Rectangle()) }
-                .buttonStyle(Pressed())
-                .accessibilityLabel("Back to the desk")
+    private func masthead(_ status: String, _ inset: CGFloat, _ level: CGFloat) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text("the track").font(Look.bold(24, .title2)).accessibilityAddTraits(.isHeader)
+            Text(status).font(Look.medium(13, .caption)).monospacedDigit().foregroundStyle(Look.gilt).accessibilityAddTraits(.updatesFrequently)
         }
+        .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
+        .padding(.trailing, WayOut.wide)
         .padding(.horizontal, inset)
-        .padding(.top, max(Look.ceiling, compact ? 12 : 16))
+        .padding(.top, level)
         .padding(.bottom, 8)
     }
 

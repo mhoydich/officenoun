@@ -51,7 +51,7 @@ struct Lecture: View {
                 let inset: CGFloat = space.size.width < 350 ? 18 : 22
                 let compact = space.size.height < 640
                 VStack(spacing: 0) {
-                    masthead(activeIndex: activeIndex, clock: clock, inset: inset, compact: compact)
+                    masthead(activeIndex: activeIndex, clock: clock, inset: inset, compact: compact, level: WayOut.level(under: space.safeAreaInsets.top))
                     progressLine(clock: clock, inset: inset)
                     slideStage(lesson: lesson, activeIndex: activeIndex, clock: clock, space: space.size, inset: inset, compact: compact)
                     dock(activeIndex: activeIndex, clock: clock, inset: inset, compact: compact)
@@ -78,8 +78,10 @@ struct Lecture: View {
                 .presentationCornerRadius(6)
             }
         }
+        .wayOut(act: onClose)
         .background(Self.hall.ignoresSafeArea())
         .foregroundStyle(Look.cream)
+        .accessibilityAction(.escape, onClose)
         .preferredColorScheme(.dark)
         .sheet(item: $zoomedLesson) { lesson in
             ZoomedSlide(library: library, lesson: lesson)
@@ -91,27 +93,24 @@ struct Lecture: View {
 
     // MARK: Masthead & Clock Line
 
-    private func masthead(activeIndex: Int, clock: LessonClock, inset: CGFloat, compact: Bool) -> some View {
+    private func masthead(activeIndex: Int, clock: LessonClock, inset: CGFloat, compact: Bool, level: CGFloat) -> some View {
         VStack(spacing: compact ? 8 : 10) {
             ViewThatFits(in: .horizontal) {
                 HStack(alignment: .center, spacing: 8) {
                     hallTitle(activeIndex: activeIndex)
                     Spacer(minLength: 8)
-                    headerButtons
+                    syllabusButton.padding(.trailing, WayOut.wide)
                 }
                 VStack(alignment: .leading, spacing: 6) {
-                    HStack(alignment: .firstTextBaseline) {
-                        hallTitle(activeIndex: activeIndex)
-                        Spacer(minLength: 8)
-                        closeButton
-                    }
-                    syllabusButton
+                    hallTitle(activeIndex: activeIndex).padding(.trailing, WayOut.wide)
+                    syllabusButton.padding(.leading, -10)
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
             Rectangle().fill(Look.cream.opacity(0.16)).frame(height: 1)
         }
         .padding(.horizontal, inset)
-        .padding(.top, max(Look.ceiling, compact ? 12 : 16))
+        .padding(.top, level)
     }
 
     private func hallTitle(activeIndex: Int) -> some View {
@@ -133,13 +132,6 @@ struct Lecture: View {
         }
     }
 
-    private var headerButtons: some View {
-        HStack(spacing: 4) {
-            syllabusButton
-            closeButton
-        }
-    }
-
     private var syllabusButton: some View {
         Button {
             showingSyllabus = true
@@ -155,18 +147,6 @@ struct Lecture: View {
         .buttonStyle(Pressed())
         .accessibilityLabel("all \(count) lessons")
         .accessibilityHint("opens the full list of lessons")
-    }
-
-    private var closeButton: some View {
-        Button(action: onClose) {
-            Text("close")
-                .font(Look.medium(15, .subheadline))
-                .foregroundStyle(Look.cream.opacity(0.62))
-                .frame(minWidth: 44, minHeight: 44, alignment: .trailing)
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel("leave the lecture hall")
     }
 
     /// Slim projector progress line counting down the shared thirty-two-second turn.

@@ -82,8 +82,8 @@ final class PhoneHands: XCTestCase {
         let app = enter(), room = app.buttons["Back to the room"]
         app.buttons["The front desk"].tap()
         XCTAssertTrue(room.waitForExistence(timeout: ages), only(app))
-        for (name, way) in [("colleagues", "close colleagues"), ("lecture hall", "leave the lecture hall"), ("films", "leave the screening room"), ("the track", "Back to the desk")] {
-            let door = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", name + ",")).firstMatch, out = app.buttons[way]
+        for name in ["colleagues", "lecture hall", "films", "the track"] {
+            let door = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", name + ",")).firstMatch, out = app.buttons["Back to the desk"]
             XCTAssertTrue(door.waitForExistence(timeout: ages), "\(name); \(only(app))")
             door.tap()
             XCTAssertTrue(out.waitForExistence(timeout: ages), "a way out of \(name); \(only(app))")

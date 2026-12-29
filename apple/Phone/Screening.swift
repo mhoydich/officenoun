@@ -7,6 +7,7 @@ import SwiftUI
 struct Screening: View {
     let folder: URL?
     let sounding: Bool
+    let onSound: () -> Void
     let onClose: () -> Void
 
     private let store: FilmStore
@@ -25,17 +26,19 @@ struct Screening: View {
     @Environment(\.dynamicTypeSize) private var typeSize
 
     /// Opens the screening room, reading any cached bill from `folder` first and refreshing in the background.
-    init(folder: URL?, sounding: Bool, onClose: @escaping () -> Void) {
+    init(folder: URL?, sounding: Bool, onSound: @escaping () -> Void = {}, onClose: @escaping () -> Void) {
         self.folder = folder
         self.sounding = sounding
+        self.onSound = onSound
         self.onClose = onClose
         self.store = FilmStore(folder: folder)
     }
 
     /// Internal convenience for deterministic renders in previews and tests.
-    init(store: FilmStore, preloaded: FilmBill?, preloadedPosters: [String: CGImage] = [:], sounding: Bool, onClose: @escaping () -> Void) {
+    init(store: FilmStore, preloaded: FilmBill?, preloadedPosters: [String: CGImage] = [:], sounding: Bool, onSound: @escaping () -> Void = {}, onClose: @escaping () -> Void) {
         self.folder = nil
         self.sounding = sounding
+        self.onSound = onSound
         self.onClose = onClose
         self.store = store
         _bill = State(initialValue: preloaded)
@@ -64,6 +67,7 @@ struct Screening: View {
                 FilmTheater(
                     film: film,
                     sounding: sounding,
+                    onSound: onSound,
                     floating: $floating
                 ) {
                     closeTheater()
@@ -76,8 +80,10 @@ struct Screening: View {
                     .transition(still ? .identity : .opacity)
             }
         }
+        .wayOut(watching == nil, act: onClose)
         .animation(still ? nil : .easeInOut(duration: 0.28), value: watching?.id)
         .foregroundStyle(Look.cream)
+        .accessibilityAction(.escape) { if watching == nil { onClose() } else { closeTheater() } }
         .preferredColorScheme(.dark)
         .task {
             await loadBill()
@@ -102,7 +108,7 @@ struct Screening: View {
             let compact = space.size.height < 640
 
             VStack(spacing: 0) {
-                masthead(inset: inset, compact: compact)
+                masthead(inset: inset, compact: compact, level: WayOut.level(under: space.safeAreaInsets.top))
                 if let programs = bill?.programs, programs.count > 1 {
                     programStrip(programs: programs, inset: inset)
                 }
@@ -141,30 +147,24 @@ struct Screening: View {
         )
     }
 
-    private func masthead(inset: CGFloat, compact: Bool) -> some View {
+    private func masthead(inset: CGFloat, compact: Bool, level: CGFloat) -> some View {
         VStack(spacing: compact ? 8 : 10) {
             ViewThatFits(in: .horizontal) {
                 HStack(alignment: .center, spacing: 8) {
                     headingBlock
                     Spacer(minLength: 8)
-                    HStack(spacing: 6) {
-                        soundBadge
-                        closeButton
-                    }
+                    soundButton.padding(.trailing, WayOut.wide)
                 }
                 VStack(alignment: .leading, spacing: 6) {
-                    HStack(alignment: .firstTextBaseline) {
-                        headingBlock
-                        Spacer(minLength: 8)
-                        closeButton
-                    }
-                    soundBadge
+                    headingBlock.padding(.trailing, WayOut.wide)
+                    soundButton.padding(.leading, -11)
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
             Rectangle().fill(Look.cream.opacity(0.16)).frame(height: 1)
         }
         .padding(.horizontal, inset)
-        .padding(.top, max(Look.ceiling, compact ? 12 : 16))
+        .padding(.top, level)
     }
 
     private var headingBlock: some View {
@@ -172,39 +172,27 @@ struct Screening: View {
             Text("screening room")
                 .font(Look.bold(24, .title2))
                 .foregroundStyle(Look.cream)
+                .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
             Text(shownFilms.isEmpty ? "short films from el segundo" : "\(activeIndex + 1) of \(shownFilms.count) · tap a poster to watch")
                 .font(Look.medium(13, .caption))
                 .monospacedDigit()
                 .foregroundStyle(Look.cream.opacity(0.62))
+                .fixedSize(horizontal: false, vertical: true)
         }
     }
 
-    private var soundBadge: some View {
-        HStack(spacing: 5) {
+    private var soundButton: some View {
+        Button(action: onSound) {
             Image(systemName: sounding ? "speaker.wave.2.fill" : "speaker.slash.fill")
-                .font(.system(size: 12, weight: .semibold))
-            Text(sounding ? "sound on" : "muted")
-                .font(Look.medium(12, .caption2))
-        }
-        .foregroundStyle(sounding ? Look.gilt : Look.cream.opacity(0.5))
-        .padding(.horizontal, 9)
-        .padding(.vertical, 5)
-        .overlay(Capsule(style: .circular).strokeBorder(Look.cream.opacity(0.18), lineWidth: 1))
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(sounding ? "sound is on" : "sound is muted")
-    }
-
-    private var closeButton: some View {
-        Button(action: onClose) {
-            Text("close")
-                .font(Look.medium(15, .subheadline))
-                .foregroundStyle(Look.cream.opacity(0.65))
-                .frame(minWidth: 44, minHeight: 44, alignment: .trailing)
+                .contentTransition(.symbolEffect(.replace))
+                .font(.system(size: 16, weight: .semibold))
+                .foregroundStyle(Look.cream.opacity(0.78))
+                .frame(width: 44, height: 44)
                 .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
-        .accessibilityLabel("leave the screening room")
+        .buttonStyle(Pressed())
+        .accessibilityLabel(sounding ? "sound off" : "sound on")
     }
 
     private func programStrip(programs: [FilmProgram], inset: CGFloat) -> some View {
@@ -418,11 +406,8 @@ struct Screening: View {
                         .accessibilityAddTraits(current ? [.isSelected] : [])
                     }
                 }
-                Spacer(minLength: 8)
-                Text("swipe down to leave")
-                    .font(Look.medium(12, .caption2))
-                    .foregroundStyle(Look.cream.opacity(0.48))
             }
+            .frame(maxWidth: .infinity)
             .padding(.horizontal, inset)
             .padding(.bottom, compact ? 10 : 14)
         }
@@ -512,6 +497,7 @@ struct Screening: View {
 private struct FilmTheater: View {
     let film: Film
     let sounding: Bool
+    let onSound: () -> Void
     @Binding var floating: Bool
     let onLeave: () -> Void
 
@@ -622,6 +608,14 @@ private struct FilmTheater: View {
                     }
                 }
                 Spacer(minLength: 8)
+                Button(action: onSound) {
+                    Image(systemName: sounding ? "speaker.wave.2.fill" : "speaker.slash.fill")
+                        .contentTransition(.symbolEffect(.replace))
+                        .font(.system(size: 17, weight: .semibold))
+                        .frame(width: 48, height: 48)
+                        .contentShape(Rectangle())
+                }
+                .accessibilityLabel(sounding ? "sound off" : "sound on")
                 #if os(iOS)
                 ScreeningAirPlay()
                     .frame(width: 48, height: 48)

@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// Every Noun the office has ever had, from today back to day one.
-/// Swipe or scrub with a thumb through time, pinch out to the wall of faces by department, or look up a birthday.
+/// Swipe or scrub with a thumb through time, pinch to see the whole wall of faces by department, or look up a birthday.
 struct Colleagues: View {
     let roster: Roster
     let today: Int
@@ -49,7 +49,7 @@ struct Colleagues: View {
             let inset: CGFloat = space.size.width < 350 ? 18 : 22
             let compact = space.size.height < 640
             VStack(spacing: 0) {
-                masthead(inset: inset, compact: compact)
+                masthead(inset: inset, compact: compact, level: WayOut.level(under: space.safeAreaInsets.top))
                 ZStack {
                     if showingWall {
                         wallView(inset: inset, width: space.size.width)
@@ -81,8 +81,10 @@ struct Colleagues: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(Look.paper.ignoresSafeArea())
         }
+        .wayOut(act: onClose)
         .background(Look.paper.ignoresSafeArea())
         .foregroundStyle(Look.ink)
+        .accessibilityAction(.escape, onClose)
         .environment(\.colorScheme, .light)
         .sheet(isPresented: $findingDate) {
             ColleagueDateSheet(
@@ -103,7 +105,7 @@ struct Colleagues: View {
 
     // MARK: Masthead
 
-    private func masthead(inset: CGFloat, compact: Bool) -> some View {
+    private func masthead(inset: CGFloat, compact: Bool, level: CGFloat) -> some View {
         VStack(spacing: compact ? 8 : 10) {
             ViewThatFits(in: .horizontal) {
                 HStack(alignment: .center, spacing: 6) {
@@ -112,22 +114,19 @@ struct Colleagues: View {
                     headerActions
                 }
                 VStack(alignment: .leading, spacing: 6) {
-                    HStack(alignment: .firstTextBaseline) {
-                        titleBlock
-                        Spacer(minLength: 8)
-                        closeButton
-                    }
+                    titleBlock.padding(.trailing, WayOut.wide)
                     HStack(spacing: 12) {
                         wallToggleButton
                         dateFinderButton
                         Spacer(minLength: 0)
                     }
+                    .padding(.leading, -11)
                 }
             }
             Rectangle().fill(Look.ink).frame(height: 1)
         }
         .padding(.horizontal, inset)
-        .padding(.top, max(Look.ceiling, compact ? 12 : 16))
+        .padding(.top, level)
     }
 
     private var titleBlock: some View {
@@ -147,8 +146,8 @@ struct Colleagues: View {
         HStack(spacing: 2) {
             wallToggleButton
             dateFinderButton
-            closeButton
         }
+        .padding(.trailing, WayOut.wide)
     }
 
     private var wallToggleButton: some View {
@@ -179,18 +178,6 @@ struct Colleagues: View {
         .buttonStyle(Pressed())
         .accessibilityLabel("find a date or birthday")
         .accessibilityHint("picks any day on the calendar to meet its noun")
-    }
-
-    private var closeButton: some View {
-        Button(action: onClose) {
-            Text("close")
-                .font(Look.medium(15, .subheadline))
-                .foregroundStyle(Look.pencil)
-                .frame(minWidth: 44, minHeight: 44, alignment: .trailing)
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel("close colleagues")
     }
 
     private func subtitle(for day: Int) -> String {
@@ -352,7 +339,7 @@ struct Colleagues: View {
         .frame(height: side)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(spokenSummary(for: noun))
-        .accessibilityHint("swipe left for earlier staff, or pinch out for the wall of faces")
+        .accessibilityHint("swipe left for earlier staff, or pinch for the wall of faces")
     }
 
     private func thumbScrubber(inset: CGFloat) -> some View {
@@ -594,7 +581,7 @@ struct Colleagues: View {
                             }
                         }
                     }
-                    Text("pinch in on any colleague to read their card.")
+                    Text("touch anybody to read their card.")
                         .font(Look.medium(13, .caption))
                         .foregroundStyle(Look.pencil)
                         .padding(.top, 4)

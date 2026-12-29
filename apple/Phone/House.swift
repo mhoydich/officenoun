@@ -291,13 +291,13 @@ struct Front: View {
         }
     }
 
-    /// The rooms next door have a way out of their own, and it's back to wherever you came in from.
+    /// The rooms off the desk all have the same lamp in the same corner, and it's always the desk you're back at.
     @ViewBuilder private func room(_ door: NextDoor) -> some View {
-        let out = { next = nil }
+        let out = { (next, desk) = (nil, true) }
         switch door {
         case .colleagues: Colleagues(roster: house.library.roster, today: house.day, onClose: out)
         case .lecture: Lecture(library: house.library, onClose: out)
-        case .films: Screening(folder: URL.cachesDirectory.appendingPathComponent("Films", isDirectory: true), sounding: house.sounding, onClose: out)
+        case .films: Screening(folder: URL.cachesDirectory.appendingPathComponent("Films", isDirectory: true), sounding: house.sounding, onSound: house.flipSound, onClose: out)
         case .track: Trackside(roster: house.library.roster, today: house.day, lobby: house.lobby, clock: { [museum = house.museum] in museum.time }, onClose: out)
         }
     }

@@ -209,6 +209,7 @@
 		8A5164F18F9A624763894EAC /* Shop.swift in Sources */ = {isa = PBXBuildFile; fileRef = 36C86CA643049E5C5B5D5440 /* Shop.swift */; };
 		8A58DB32B0B2F84CC6416131 /* Palms.swift in Sources */ = {isa = PBXBuildFile; fileRef = E9502DAF1ACC735158079F36 /* Palms.swift */; };
 		8A79E7DF8BA41FF092AE8BC2 /* PlayerScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 80C6FE17578B6FA501AF5996 /* PlayerScreen.swift */; };
+		8AD5076BA349606BECEDC422 /* WayOut.swift in Sources */ = {isa = PBXBuildFile; fileRef = ABD56C3FCEED2220A9394E86 /* WayOut.swift */; };
 		8B784E16C2AAF856AB67742A /* LookUpGlass.swift in Sources */ = {isa = PBXBuildFile; fileRef = 46B73E817CD601B13B537781 /* LookUpGlass.swift */; };
 		8BB9341755184401048EB1E7 /* Awake.swift in Sources */ = {isa = PBXBuildFile; fileRef = A28D54FF70D5C50793F1E63B /* Awake.swift */; };
 		8CF91781B7A552C7CC05A472 /* ReminderManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 910278F56A8C09E8559AA6B3 /* ReminderManager.swift */; };
@@ -540,6 +541,7 @@
 		A4CC2309DA776B1885FA4348 /* AirField.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AirField.swift; sourceTree = "<group>"; };
 		A50A8F7251F40A664DDD8416 /* SettingsScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsScreen.swift; sourceTree = "<group>"; };
 		A8969F9E589D060021541FC8 /* TimeCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimeCard.swift; sourceTree = "<group>"; };
+		ABD56C3FCEED2220A9394E86 /* WayOut.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WayOut.swift; sourceTree = "<group>"; };
 		ACF1CC16516E4AAC06E2E14A /* NewHere.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NewHere.swift; sourceTree = "<group>"; };
 		B0202B9441518C387819D5A3 /* LookUpSeat.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LookUpSeat.swift; sourceTree = "<group>"; };
 		B13C527FBBA86ADF86E50EEF /* DerbyScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DerbyScreen.swift; sourceTree = "<group>"; };
@@ -888,6 +890,7 @@
 				3316A4CF3E6F2D156F24A2C8 /* Usher.swift */,
 				F439A2A0E01706E096FB7C3E /* UsherHands.swift */,
 				282BC1D206D666A9C4DF483C /* Wall.swift */,
+				ABD56C3FCEED2220A9394E86 /* WayOut.swift */,
 				9A09742758A55C86C5316F22 /* Welcome.swift */,
 				3D035E6617419631617199CF /* Wireless.swift */,
 			);
@@ -1460,6 +1463,7 @@
 				AAA47DE6528CAB59A666CDB7 /* UsherHands.swift in Sources */,
 				D2CAB42CB7EEF893A73F0970 /* Verdict.swift in Sources */,
 				27B18E0E78600B337B74913B /* Wall.swift in Sources */,
+				8AD5076BA349606BECEDC422 /* WayOut.swift in Sources */,
 				11AAAE84E8237A46AA46656D /* Welcome.swift in Sources */,
 				4ACB757EBF6AF5AEB165C035 /* Wire.swift in Sources */,
 				8DF22CB781EB20F48B09A301 /* Wireless.swift in Sources */,

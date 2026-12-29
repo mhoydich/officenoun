@@ -442,8 +442,8 @@ private struct InReach<Label: View>: View {
     }
 }
 
-/// One of the three things by the skirting board, with its name under it.
-private struct Sign<Picture: View>: View {
+/// One of the three things by the skirting board, or the lamp in the corner, with its name under it.
+struct Sign<Picture: View>: View {
     let name: String
     let winks: Int
     let still: Bool
