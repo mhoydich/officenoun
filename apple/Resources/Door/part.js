@@ -1,7 +1,7 @@
-// The app's rules, for a phone without the app. Tests/door.test.mjs holds them to the same answers.
+// The app's rules, for a phone without the app. Tests/door.test.mjs holds them to it.
 const { min, max, exp } = Math, NOTHING = { is: 'nothing' }, clamp = (low, x, high) => min(high, max(low, x))
 
-/** Swift writes a dictionary of people as a list: person, thing, person, thing. */
+/** Swift writes a dictionary as a list: this, that, this, that. */
 const pairs = (list = []) => new Map(list.flatMap((one, i) => i % 2 ? [[list[i - 1], one]] : []))
 export function unpack(world) {
 	world.derby.picks = pairs(world.derby.picks)
@@ -52,7 +52,7 @@ const spelt = ({ name, id }) => [...name.normalize()].map(letter => letter.codeP
 
 export const phones = players => players.filter(one => !one.isHost && !one.isBot).map(one => one.id)
 
-/** The television keeps some bells for itself. Those are dealt out again, or the tune would never be finished. */
+/** The television keeps some bells for itself. They're dealt out again, or nobody could finish the tune. */
 export function bellsFor(you, players) {
 	const dealt = new Map(players.filter(one => !one.isBot).sort((a, b) => spelt(a) < spelt(b) ? -1 : 1).map(one => [one.id, []])), all = [...dealt.values()], hands = phones(players)
 	if (!hands.includes(you)) return []
@@ -115,7 +115,7 @@ export class Strum {
 	}
 }
 
-/** Once every phone's answered, the first tells the television not to wait for itself. Twice would skip the answer. */
+/** When every phone's answered, the first tells the television to get on with it. Twice would skip the answer. */
 export class Nudge {
 	due({ room: { activeGame, players }, quiz: { phase, question, roundIndex, answers, streaks, secondsRemaining } }, you, time) {
 		const now = activeGame === 'quiz' && phase === 'question' && question && roundIndex + question.id, all = phones(players), host = players.find(one => one.isHost)?.id
@@ -240,7 +240,7 @@ export const horse = id => HORSES[(id % 12 + 12) % 12].split(': ')
 
 export const say = (what, how = {}) => ({ [what]: typeof how === 'object' ? how : { _0: how } })
 export function hello({ code, number, nonce, id, name, day }) {
-	const key = sha256(letters(code.toUpperCase() + ':' + number)), pad = by => Array.from({ length: 64 }, (_, i) => key[i] ^ by), proof = [...sha256([...pad(0x5c), ...sha256([...pad(0x36), ...letters(nonce + ':' + id + ':' + name)])])].map(byte => byte.toString(16).padStart(2, 0)).join('')
+	const key = sha256(letters(code + ':' + number)), pad = by => Array.from({ length: 64 }, (_, i) => key[i] ^ by), proof = [...sha256([...pad(0x5c), ...sha256([...pad(0x36), ...letters(nonce + ':' + id + ':' + name)])])].map(byte => byte.toString(16).padStart(2, 0)).join('')
 	return { authRequest: { player: { id, name, nounDay: day, colorHex: 0, device: 'phone', isHost: false, isBot: false, isVerified: false, isReady: false }, proof } }
 }
 export const snag = reason => reason.includes('PIN') ? 'number' : reason.includes('full') ? 'full' : reason.includes('already in the room') ? 'twice' : 'lost'
@@ -257,7 +257,7 @@ for (let n = 2; primes.length < 64; n++) if (primes.every(one => n % one)) prime
 const bits = root => root % 1 * 2 ** 32 | 0, ROUND = primes.map(n => bits(Math.cbrt(n))), turn = (x, n) => x >>> n | x << 32 - n
 export function sha256(some) {
 	const { length } = some, bytes = new Uint8Array((length + 8 >> 6) + 1 << 6), view = new DataView(bytes.buffer), w = []
-	let state = primes.slice(0, 8).map(n => bits(Math.sqrt(n)))
+	let state = primes.slice(0, 8).map(n => bits(n ** 0.5))
 	bytes.set(some)
 	bytes[length] = 128
 	view.setUint32(bytes.length - 4, length * 8)

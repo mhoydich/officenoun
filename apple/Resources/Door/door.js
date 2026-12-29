@@ -3,7 +3,7 @@ import * as Q from './part.js'
 
 const { min, max, abs, floor, round, exp } = Math, find = name => document.querySelector(name), all = name => [...scene.querySelectorAll(name)], make = (kind, set) => Object.assign(document.createElement(kind), set), clock = () => performance.now() / 1000
 const brush = it => it.getContext('2d', { willReadFrequently: true }), stage = find('main'), light = find('canvas'), lamp = brush(light), ruler = brush(make('canvas'))
-const calm = matchMedia('(prefers-reduced-motion: reduce)'), mouse = matchMedia('(pointer: fine)').matches, TINTS = [0xff704e, 0xffc446, 0x81ddc7, 0xb8b8ef, 0xff9fb0, 0x9de07c]
+const calm = matchMedia('(prefers-reduced-motion)'), mouse = matchMedia('(pointer: fine)').matches, TINTS = [0xff704e, 0xffc446, 0x81ddc7, 0xb8b8ef, 0xff9fb0, 0x9de07c]
 
 // people is everybody you might be, and the first one's you.
 let page = 'you', scene = make('section'), part = {}, game, world, players = [], people = [], me = { colorHex: 0xffecb4 }, watch, drum
@@ -166,7 +166,7 @@ function ask(why) {
 	Object.assign(line, { why, number: '', asking: false })
 	if (why === 'wrong') { feel(why); find('.tag')?.animate([0, -11, 9, -9, 6, 0].map(x => ({ transform: `translateX(${calm.matches ? 0 : x}px)` })), 430) }
 	go('number')
-	if (mouse) find('.tag').focus()
+	if (mouse) all('.tag')[0].focus()
 }
 /** So a reload doesn't cost you your seat. */
 function remember() { try { sessionStorage.you = JSON.stringify([line.code, line.number, you, people[0], seated]) } catch {} }
@@ -192,7 +192,7 @@ function hear(next) {
 function happened({ is, bell, place, by, high, count }, t) {
 	let lit = Q.flare({ is, place, count })
 	if (is === 'bell') {
-		// Only whoever's got the bell lights up, so you can see the tune go round the room.
+		// Only whoever's got the bell lights up, so the tune goes round the room.
 		const mine = part.yours?.indexOf?.(bell), listen = part.how === 'listen'
 		lit = mine >= 0 === listen && { much: listen ? 0.75 : 0.62, lasts: 0.5, color: TINTS[bell] }
 		if (listen) flash(mine)
@@ -213,7 +213,8 @@ function passing(box, className, style) {
 }
 function flash(i) {
 	const it = all('.rod, .bell')[i]
-	it?.querySelector('.lit').animate([{ opacity: 1, offset: 0 }], { duration: 1000, easing: 'cubic-bezier(0, .7, .4, 1)' })
+	// It takes its time to start going, or bashing it would make it flash.
+	it?.querySelector('.lit').animate([{ opacity: 1, offset: 0 }, { opacity: 0.9, offset: 0.34, easing: 'cubic-bezier(0, .7, .4, 1)' }], 1000)
 	it?.querySelector('span')?.animate([0, 2.1, -1.5, 1, -0.7, 0.4, 0].map(turn => ({ transform: `rotate(${calm.matches ? 0 : turn}deg)`, filter: 'none' })), 740)
 }
 function touched(what, lit) {
@@ -273,7 +274,7 @@ function sit() {
 	go('up')
 	who.animate([{ transform: `translateY(${from - foot()}px)`, offset: 0 }], { duration: calm.matches ? 0 : 350, easing: 'ease-in-out' })
 }
-/** It doesn't say if it's gone back to its own front page, so ask for the game as well. */
+/** It doesn't say if it's gone back to its own front page, so ask for the game too. */
 function start() {
 	tell('selectGame', game)
 	tell(Q.button(part)[1])
@@ -352,9 +353,9 @@ const choir = () => [$('div.rack', { '--across': part.yours.length > 2 ? 2 : 1 }
 	$('div.foot', {}, part.how === 'quiet' ? begins() : $('h1', { key: part.how }, { listen: 'listen.', ring: 'your turn.', lovely: 'lovely.', oops: 'not quite.' }[part.how]))]
 
 function plates() {
-	const { round, answers, right } = part, yours = part.yours ?? chosen?.plate
-	return [$('h1.heading.fit', {}, right == null ? '' : Q.answer(yours, right, round)), $('div.four', { key: round }, answers.map((text, i) => {
-		const on = right != null ? i === right ? 1 : i === yours ? 0.3 : 0.06 : yours == null ? 0.8 : i === yours ? 1 : 0.1
+	const { round, answers, right } = part, yours = part.yours ?? chosen?.plate, open = right == null
+	return [$('h1.heading.fit', { ariaLabel: open ? world.quiz.question.prompt : null }, open ? '' : Q.answer(yours, right, round)), $('div.four', { key: round }, answers.map((text, i) => {
+		const on = open ? yours == null ? 0.8 : i === yours ? 1 : 0.1 : i === right ? 1 : i === yours ? 0.3 : 0.06
 		return $(on < 0.45 ? 'button.plate.off' : 'button.plate', { '--lit': on, '--tint': ink(TINTS[i]), land: () => choose(i), keys: ['abcd'[i], i + 1 + ''], ariaLabel: `${'abcd'[i]}, ${text}${i === right ? '. that was it.' : i === yours ? '. yours.' : ''}` }, $('b', {}, 'ABCD'[i]), $('span.fit', {}, text))
 	}))]
 }
