@@ -118,8 +118,9 @@ struct Render {
             let phoneShots: [(String, SectionID, Channel)] = [
                 ("iphone-6.9-1-live", .live, .office),
                 ("iphone-6.9-2-guide", .guide, .walls),
-                ("iphone-6.9-3-nouns", .roster, .office),
-                ("iphone-6.9-4-school", .school, .office),
+                ("iphone-6.9-3-arcade", .arcade, .office),
+                ("iphone-6.9-4-nouns", .roster, .office),
+                ("iphone-6.9-5-school", .school, .office),
             ]
             for (name, section, station) in phoneShots {
                 model.section = section
@@ -139,13 +140,21 @@ struct Render {
             let tvShots: [(String, SectionID, Channel)] = [
                 ("appletv-1-live", .live, .office),
                 ("appletv-2-guide", .guide, .walls),
-                ("appletv-3-nouns", .roster, .office),
+                ("appletv-3-arcade", .arcade, .office),
+                ("appletv-4-nouns", .roster, .office),
             ]
             for (name, section, station) in tvShots {
                 model.section = section
                 model.selectedStation = station
+                if section == .arcade { model.arcade.startHosting() }
                 try capture(StationScreen(model: model, television: true), width: 1920, height: 1080, scale: 1, to: output.appendingPathComponent(name + ".png"))
+                if section == .arcade { model.arcade.stopHosting() }
             }
+            model.section = .arcade
+            model.arcade.previewHostRace()
+            try capture(StationScreen(model: model, television: true), width: 1920, height: 1080, scale: 1, to: output.appendingPathComponent("appletv-5-derby.png"))
+            model.arcade.leaveGame()
+            model.arcade.stopHosting()
             let macShots: [(String, SectionID, Channel)] = [
                 ("macos-1-live", .live, .office),
                 ("macos-2-guide", .guide, .walls),
@@ -192,5 +201,36 @@ struct Render {
             try cardPNG.write(to: output.appendingPathComponent("collector-card-127.png"))
             print("collector-card-127", cardPNG.count)
         }
+
+        // Arcade showcase renders: TV Hosting Hub w/ QR, Sunset Downs mid-race, Jam, Bells, Quiz, and Phone Controller
+        model.section = .arcade
+        model.arcade.previewHostRace()
+        try renderWindow(StationScreen(model: model, television: true), width: 1720, height: 960, to: output.appendingPathComponent("arcade-derby-tv.png"))
+        let phoneLayout = Layout(size: CGSize(width: 390, height: 760), television: false, accessible: false)
+        let phoneController = DerbyScreen(
+            snapshot: model.arcade.world.derby,
+            players: model.arcade.displayedPlayers,
+            localPlayer: model.arcade.room.localPlayer,
+            isControllerMode: true,
+            library: model.library,
+            layout: phoneLayout,
+            onAction: { _ in },
+            onExit: {}
+        )
+        .background(Color.night)
+        .foregroundStyle(Color.paper)
+        try renderWindow(phoneController, width: 390, height: 760, to: output.appendingPathComponent("arcade-derby-phone.png"))
+
+        model.arcade.activeGame = nil
+        try renderWindow(StationScreen(model: model, television: true), width: 1720, height: 960, to: output.appendingPathComponent("arcade-hub-tv.png"))
+
+        model.arcade.previewJam()
+        try renderWindow(StationScreen(model: model, television: false), width: 1090, height: 740, to: output.appendingPathComponent("arcade-jam-wide.png"))
+
+        model.arcade.previewBells()
+        try renderWindow(StationScreen(model: model, television: false), width: 1090, height: 740, to: output.appendingPathComponent("arcade-bells-wide.png"))
+
+        model.arcade.previewQuiz()
+        try renderWindow(StationScreen(model: model, television: false), width: 1090, height: 740, to: output.appendingPathComponent("arcade-quiz-wide.png"))
     }
 }

@@ -33,8 +33,14 @@
 	<string>$(CURRENT_PROJECT_VERSION)</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
+	<key>NSBonjourServices</key>
+	<array>
+		<string>_officenoun._tcp</string>
+	</array>
 	<key>NSHumanReadableCopyright</key>
 	<string>Office Noun</string>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>Office Noun finds nearby Apple TV and Mac living-room games so phones can join together over local Wi-Fi.</string>
 	<key>UILaunchScreen</key>
 	<dict>
 		<key>UIColorName</key>

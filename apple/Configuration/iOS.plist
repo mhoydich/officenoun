@@ -35,8 +35,14 @@
 	<string>$(CURRENT_PROJECT_VERSION)</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
+	<key>NSBonjourServices</key>
+	<array>
+		<string>_officenoun._tcp</string>
+	</array>
 	<key>NSHumanReadableCopyright</key>
 	<string>Office Noun</string>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>So your phone can join the games on your television.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
 	<string>So you can keep your visitor’s pass in your photos.</string>
 	<key>UIApplicationSceneManifest</key>

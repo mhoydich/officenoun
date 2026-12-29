@@ -125,7 +125,7 @@ for node in json.load(sys.stdin).get("testNodes", []): walk(node)' || true
     xcrun xcresulttool get test-results summary --path "$work/Station.xcresult" > "$work/summary.json"
     cat "$work/summary.json"
     if [[ "$result" -ne 0 ]]; then exit "$result"; fi
-    expected=7
+    expected=8
     if [[ "$sdk" == iphoneos ]]; then expected=22; fi
     test "$(plutil -extract devicesAndConfigurations.0.passedTests raw "$work/summary.json")" -ge "$expected"
     test "$(plutil -extract devicesAndConfigurations.0.failedTests raw "$work/summary.json")" = 0

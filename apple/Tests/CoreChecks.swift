@@ -20,6 +20,7 @@ struct CoreChecks {
         let library = try StationLibrary(directory: root)
         try collection(library)
         try links(library)
+        try arcade(library)
         try await listings()
         try await GalleryChecks.run()
         try NapChecks.run()
@@ -114,8 +115,14 @@ struct CoreChecks {
         try check(route("officenoun://school/gps") == .lesson(1), "lesson link")
         try check(route("officenoun://saved") == .saved, "saved link")
         try check(route("officenoun://settings") == .settings, "settings link")
+        try check(route("officenoun://play") == .play(nil), "arcade hub link")
+        try check(route("officenoun://play/derby") == .play(.derby), "derby link")
+        try check(route("officenoun://play/jam") == .play(.jam), "jam link")
+        try check(route("officenoun://join/K7NP/482910") == .join(code: "K7NP", pin: "482910"), "join room link")
         for link in ["https://watch/office", "officenoun://watch/evil", "officenoun://u@watch/office",
                      "officenoun://day/128", "officenoun://day/-1", "officenoun://day/0", "officenoun://school/abc",
+                     "officenoun://play/unknown", "officenoun://join/ABC/123456", "officenoun://join/ABCD/12345",
+                     "officenoun://join/ABCD/123456/extra", "officenoun://join/ABCD/123456?x=1",
                      "officenoun://watch/walls?src=1", "officenoun://watch/walls%2Foffice", "officenoun://watch/office/"] {
             try check(route(link) == nil, link)
         }
@@ -130,7 +137,65 @@ struct CoreChecks {
         let selected = try JSONDecoder().decode(WallMoment.self, from: art)
         try check(selected.now?.name == "One" && selected.next == nil, "selection independent of next work")
         try check((try? JSONDecoder().decode(WallMoment.self, from: Data("{}".utf8))) == nil, "missing response")
-        print("Routes • allowlisted channels, bounded dates, known lessons, artwork page")
+        print("Routes • allowlisted channels, bounded dates, known lessons, artwork page, arcade pairing")
+    }
+
+    static func arcade(_ library: StationLibrary) throws {
+        // RoomAuth HMAC-SHA256 handshake & RoomCodec framing
+        let code = RoomAuth.generateRoomCode()
+        let pin = RoomAuth.generatePIN()
+        let nonce = RoomAuth.generateNonce()
+        try check(RoomAuth.isValidRoomCode(code) && RoomAuth.isValidPIN(pin) && nonce.count == 32, "generated room credentials")
+        try check(!RoomAuth.isValidRoomCode("AB") && !RoomAuth.isValidPIN("12345a"), "reject malformed room credentials")
+        let player = PlayerIdentity(id: UUID(), name: "Alice", nounDay: 7, colorHex: 0xffc446,
+                                    device: .phone, isHost: false, isBot: false, isVerified: false, isReady: true)
+        let proof = RoomAuth.makeProof(roomCode: code, pin: pin, nonce: nonce, playerID: player.id, playerName: player.name)
+        try check(RoomAuth.verifyProof(proof, roomCode: code, pin: pin, nonce: nonce, playerID: player.id, playerName: player.name), "valid HMAC proof")
+        try check(!RoomAuth.verifyProof(proof, roomCode: code, pin: "000000", nonce: nonce, playerID: player.id, playerName: player.name), "wrong PIN rejected")
+        try check(!RoomAuth.verifyProof(proof, roomCode: code, pin: pin, nonce: nonce, playerID: player.id, playerName: "Mallory"), "tampered name rejected")
+
+        let wireA = RoomWireMessage.challenge(nonce: nonce, roomCode: code, hostName: "Living Room TV")
+        let wireB = RoomWireMessage.action(token: "tok", action: .derbyCheer(1.0))
+        var buffer = try RoomCodec.encode(wireA)
+        buffer.append(try RoomCodec.encode(wireB))
+        let decoded = RoomCodec.decodeFrames(from: &buffer)
+        try check(decoded == [wireA, wireB] && buffer.isEmpty, "framed wire codec round-trip")
+        var oversized = Data(repeating: 0x41, count: RoomCodec.maxMessageBytes + 10)
+        oversized.append(0x0a)
+        oversized.append(try RoomCodec.encode(wireA))
+        try check(RoomCodec.decodeFrames(from: &oversized) == [wireA], "oversized frame dropped cleanly")
+
+        // All four Arcade engines
+        try check(RaceHorse.catalog.count == 12, "12 CC0 Office Noun horses")
+        var engine = ArcadeEngine(lessons: library.lessons, today: 127, seed: 42)
+        let players = [player]
+        try check(engine.derby.runners.count == 6, "six-horse heat")
+        _ = engine.apply(.derbyPickHorse(engine.derby.runners[0].id), from: player.id, players: players, lessons: library.lessons, today: 127)
+        _ = engine.apply(.derbyStartRace, from: player.id, players: players, lessons: library.lessons, today: 127)
+        for _ in 0..<700 {
+            if engine.derby.phase == .finished { break }
+            _ = engine.tickDerby(dt: 0.05, players: players)
+            if engine.derby.phase == .racing {
+                _ = engine.apply(.derbyCheer(0.8), from: player.id, players: players, lessons: library.lessons, today: 127)
+            }
+        }
+        try check(engine.derby.phase == .finished && engine.derby.winnerHorseID != nil && engine.derby.standings.count == 6, "derby completes cleanly")
+
+        _ = engine.apply(.jamToggleStep(track: 0, step: 1), from: player.id, players: players, lessons: library.lessons, today: 127)
+        let stepCues = engine.tickJamStep()
+        try check(engine.jam.currentStep == 1 && !stepCues.isEmpty, "jam sequencer advances and emits sound cues")
+
+        _ = engine.apply(.bellStart, from: player.id, players: players, lessons: library.lessons, today: 127)
+        try check(engine.bells.phase == .listening && !engine.bells.sequence.isEmpty, "bell choir starts round")
+
+        _ = engine.apply(.quizStart, from: player.id, players: players, lessons: library.lessons, today: 127)
+        try check(engine.quiz.phase == .question && engine.quiz.question != nil, "quiz builds question from bundled lessons")
+        if let correct = engine.quiz.question?.correctIndex {
+            _ = engine.apply(.quizAnswer(correct), from: player.id, players: players, lessons: library.lessons, today: 127)
+            _ = engine.tickQuizSecond(players: players)
+            try check((engine.quiz.scores[player.id] ?? 0) > 0, "quiz awards score for correct answer")
+        }
+        print("Arcade • HMAC pairing, framed codec, 12 horses, Derby, Jam, Bell Choir, and Quiz")
     }
 
     static func listings() async throws {

@@ -123,6 +123,45 @@ final class StationTests: XCTestCase {
         XCTAssertEqual(model.day, 127)
     }
 
+    @MainActor func testArcadeGamesAndQRCode() async throws {
+        let collection = try library()
+        let model = StationModel(library: collection, now: OfficeCalendar.date(for: 127), service: BroadcastService(cacheURL: nil))
+        let size = CGSize(width: Layout.isTV ? 1920 : 390, height: Layout.isTV ? 1080 : 844)
+        let layout = Layout(size: size, television: Layout.isTV, accessible: false)
+        model.section = .arcade
+        model.arcade.addBot()
+        // Render Arcade hub + all four game stages + QR code
+        let views: [AnyView] = [
+            AnyView(ArcadeHubScreen(coordinator: model.arcade, model: model, layout: layout)),
+            AnyView(DerbyScreen(snapshot: model.arcade.world.derby, players: model.arcade.displayedPlayers,
+                                localPlayer: model.arcade.room.localPlayer, isControllerMode: false,
+                                library: collection, layout: layout, onAction: { _ in }, onExit: {})),
+            AnyView(JamScreen(snapshot: model.arcade.world.jam, players: model.arcade.displayedPlayers,
+                              localPlayer: model.arcade.room.localPlayer, isControllerMode: false,
+                              library: collection, layout: layout, onAction: { _ in }, onExit: {})),
+            AnyView(BellChoirScreen(snapshot: model.arcade.world.bells, players: model.arcade.displayedPlayers,
+                                    localPlayer: model.arcade.room.localPlayer, isControllerMode: false,
+                                    library: collection, layout: layout, onAction: { _ in }, onExit: {})),
+            AnyView(QuizScreen(snapshot: model.arcade.world.quiz, players: model.arcade.displayedPlayers,
+                               localPlayer: model.arcade.room.localPlayer, isControllerMode: false,
+                               library: collection, layout: layout, onAction: { _ in }, onExit: {})),
+            AnyView(QRCodeView(text: "officenoun://join/K7NP/482910").frame(width: 220, height: 220))
+        ]
+        for view in views {
+            let host = UIHostingController(rootView: view)
+            host.loadViewIfNeeded()
+            host.view.frame = CGRect(origin: .zero, size: size)
+            host.view.layoutIfNeeded()
+            XCTAssertGreaterThan(host.sizeThatFits(in: size).height, 0)
+        }
+        // Verify deep-link routing into Play
+        model.open(try XCTUnwrap(URL(string: "officenoun://play/derby")))
+        XCTAssertEqual(model.section, .arcade)
+        XCTAssertEqual(model.arcade.activeGame, .derby)
+        model.arcade.leaveGame()
+        XCTAssertNil(model.arcade.activeGame)
+    }
+
     @MainActor func testGuideSurvivesRelaunchUntilTheLastListingEnds() async throws {
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: directory) }
