@@ -200,9 +200,9 @@ private struct Inside: View {
                 let beat = Int(time.date.timeIntervalSinceReferenceDate / 0.09), along = running ? (time.date.timeIntervalSinceReferenceDate * 120).truncatingRemainder(dividingBy: 26) : 0
                 ZStack(alignment: .bottomTrailing) {
                     // The rail goes by. He doesn't, or we'd lose him.
-                    HStack(spacing: 23) { ForEach(0..<9) { _ in Rectangle().fill(Color(rgb: 0xf4ead4)).frame(width: 3, height: 13) } }.offset(x: along)
+                    HStack(spacing: 23) { ForEach(0..<(Int(size.width) / 26 + 3), id: \.self) { _ in Rectangle().fill(Color(rgb: 0xf4ead4)).frame(width: 3, height: 13) } }.offset(x: along)
                         .background(alignment: .top) { Rectangle().fill(Color(rgb: 0xf4ead4)).frame(height: 3) }
-                        .padding(.bottom, size.height * 0.29)
+                        .padding(.bottom, size.height * 0.22) // any higher and it goes through the words
                     if let drawn = Horse.picture(who % 12, rider: who, running ? .running(beat) : .standing) {
                         Image(decorative: drawn, scale: 1).resizable().interpolation(.none).frame(width: CGFloat(Horse.wide) * side, height: CGFloat(Horse.tall) * side).padding(.trailing, 6).offset(y: CGFloat(Horse.tall - 31) * side * 0.5)
                     }
