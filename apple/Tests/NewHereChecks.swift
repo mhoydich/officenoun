@@ -16,6 +16,7 @@ enum NewHereChecks {
         try byHand(intake)
         try wholeGo(intake)
         try verdicts()
+        try clicks()
         print("New Here • \(intake.heads.count) people, twelve nights of ten, nods, wobbles, handovers and tables")
     }
 
@@ -549,5 +550,29 @@ enum NewHereChecks {
         }
         try check(Verdict.line(got: 6, go: 0) != Verdict.line(got: 6, go: 1), "he doesn't say the same thing twice running")
         try check(Verdict.line(got: 14, go: 0).hasPrefix("fourteen. "), "he can count")
+        for go in 0..<6 {
+            for name in ["tornado", "thumbs up", "bigfoot"] {
+                let line = Verdict.ask(name, go: go)
+                try check(line.contains(name) && line == line.lowercased() && !line.contains("'") && line.count < 48, "what he asks: \(line)")
+            }
+        }
+        try check(Verdict.ask("bigfoot", go: 0) == "who was doing bigfoot?" && Verdict.ask("cow", go: 0) == "who was doing the cow?", "there's only one bigfoot")
+        try check(Set((0..<3).map { Verdict.ask("cow", go: $0) }).count == 3, "he asks three ways")
+    }
+
+    /// What it feels like on the way over.
+    private static func clicks() throws {
+        var dial = Clicks()
+        func turn(_ degrees: [Double]) -> [Double] { degrees.compactMap { dial.turn(to: $0) } }
+        let over = turn(stride(from: 0.0, through: 45, by: 0.5).map { $0 })
+        try check(over.count == 5 && over == over.sorted() && Set(over).count == 5 && over.last == 1, "five on the way over, each harder than the last: \(over)")
+        try check(turn(stride(from: 45.0, through: 0, by: -0.5).map { $0 }).isEmpty, "none on the way back")
+        try check(turn(stride(from: 0.0, through: -45, by: -0.5).map { $0 }) == over, "and the same for the ceiling")
+        _ = turn([0])
+        try check(turn((0..<600).map { 16 + 2 * sin(Double($0) / 3) }) == [0.4], "a trembling hand on the edge of one doesn't rattle")
+        _ = turn([0])
+        try check(turn((0..<600).map { 6 * sin(Double($0) / 9) }).isEmpty, "and nobody feels it just for laughing")
+        _ = turn([0])
+        try check(turn([4, 38]) == [1], "a quick nod is one good one")
     }
 }

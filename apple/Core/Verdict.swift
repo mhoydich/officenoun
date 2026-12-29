@@ -18,6 +18,13 @@ enum Verdict {
         12: ["twelve. i’m running out of lamps."]
     ]
 
+    /// About somebody nobody got. Whoever was doing them is in the room.
+    static func ask(_ name: String, go: Int) -> String {
+        // There's only one of him.
+        let them = name == "bigfoot" ? name : "the " + name
+        return ["who was doing \(them)?", "even i got \(them).", "i’d like a word with \(them)."][abs(go) % 3]
+    }
+
     /// `go` is how many there have been tonight, so he doesn't say the same thing twice running.
     static func line(got: Int, go: Int) -> String {
         if let known = lines[got] { return known[abs(go) % known.count] }

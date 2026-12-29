@@ -24,6 +24,10 @@ final class Reception {
     private(set) var met: [Minute.Met] = []
     /// How many of them have been seen to at the end, one at a time.
     private(set) var shown = 0
+    /// Whoever he's asking about, while their lamp's on.
+    private(set) var asked: Int?
+    /// It's somebody else's turn.
+    private(set) var done = false
     /// What the owl's got to say, and how much of it he's said.
     private(set) var says: [String] = []
     private(set) var said = 0
@@ -45,7 +49,10 @@ final class Reception {
     /// Nobody here's met anybody yet tonight, so it's the ten that every other house is getting.
     @ObservationIgnored private var first = false
     @ObservationIgnored private var changed = 0.0
-    @ObservationIgnored private var leaned = 0.0
+    @ObservationIgnored private var clicks = Clicks()
+    /// Who's in front of them, since when, and how long everybody's stood there.
+    @ObservationIgnored private var front: (name: String, since: TimeInterval)?
+    @ObservationIgnored private var stood: [String: TimeInterval] = [:]
     private static let key = "newhere"
 
     init(folder: URL, roster: Roster, memory: UserDefaults = .standard) {
@@ -67,7 +74,7 @@ final class Reception {
             let now = CACurrentMediaTime()
             hear(minute.pass(to: now, down: plumb.down(at: now)))
             if sideways != minute.sideways { sideways = minute.sideways }
-            tip(at: now)
+            tip()
             lights.keep(on: phase == .counting || phase == .playing, awake: now - changed < 180)
             try? await Task.sleep(for: .milliseconds(16))
         }
@@ -102,7 +109,8 @@ final class Reception {
         line = rota?.line ?? intake.heads
         first = rota?.met.isEmpty ?? false
         minute = Minute(line)
-        (phase, turn, steps, lit, last, met, shown) = (.waiting, 0, 0, false, nil, [], 0)
+        (phase, turn, steps, lit, last, met, shown, asked, done) = (.waiting, 0, 0, false, nil, [], 0, nil, false)
+        (front, stood) = (nil, [:])
         changed = CACurrentMediaTime()
         say(Self.starts, then: "or touch me.\nlow for yes, high for no.")
         drawn = [:]
@@ -125,10 +133,12 @@ final class Reception {
     // MARK: Fingers
 
     func touched(top: Bool) {
-        guard !line.isEmpty else { return }
-        guard phase == .over else { return hear(minute.touch(top: top, at: CACurrentMediaTime())) }
-        // They take it off their forehead by the glass, so the end waits until it's finished.
-        guard shown >= met.count, CACurrentMediaTime() - changed > 1 else { return }
+        if !line.isEmpty { hear(minute.touch(top: top, at: CACurrentMediaTime())) }
+    }
+
+    /// Passed on.
+    func pass() {
+        guard done else { return }
         withAnimation(.easeOut(duration: 0.3)) { again() }
         // And there's somebody else in the dark.
         step(0, 0.8)
@@ -162,6 +172,7 @@ final class Reception {
             strike()
             introduce()
         case .got:
+            leaves()
             flares += 1
             let key = Self.rung(minute.got - 1)
             band.glass(key, 2.2)
@@ -169,6 +180,7 @@ final class Reception {
             note(1, key)
             feel(Touch.got)
         case .missed:
+            leaves()
             lit = false
             band.glass(64, 1.7)
             band.play("off", 2)
@@ -189,6 +201,7 @@ final class Reception {
             feel(Touch.last(near))
         case .paused:
             // The lights go, so nobody sees who it is, and whoever it was steps back and waits.
+            leaves()
             (phase, lit, last) = (.paused, false, nil)
             var quietly = Transaction()
             quietly.disablesAnimations = true
@@ -202,6 +215,8 @@ final class Reception {
     }
 
     private static let starts = ["hold me to your forehead.\nthey’ll do the rest.", "nod at the floor when you’ve got it.\nlook at the ceiling if you haven’t."]
+    /// He's telling you about nodding.
+    var nods: Bool { phase == .waiting && said > 1 && says == Self.starts }
     private static let waits = ["take your time.\ni’ve stopped the clock.", "hold me up again when you’re ready."]
     /// Up the glass, a step for everybody you get. If you get to the top, the last five go round again.
     private static let scale: [Double] = [72, 74, 76, 79, 81, 84, 86, 88, 91, 93, 96]
@@ -223,9 +238,15 @@ final class Reception {
 
     /// They're on show, so they've been met.
     private func introduce() {
+        front = (minute.now.name, CACurrentMediaTime())
         rota?.meet(minute.now)
         memory.set(rota?.saved, forKey: Self.key)
         Task { ready(3) }
+    }
+
+    private func leaves() {
+        if let front { stood[front.name, default: 0] += CACurrentMediaTime() - front.since }
+        front = nil
     }
 
     private func walk(to place: Int) {
@@ -235,6 +256,7 @@ final class Reception {
     }
 
     private func over() {
+        leaves()
         band.hum(60, 0)
         for (i, key) in [84.0, 79, 76, 72].enumerated() { band.glass(key, 1, after: Double(i) * 0.1) }
         band.play("hoot", 2.6, bend: 1.26, after: 0.34)
@@ -246,11 +268,10 @@ final class Reception {
         talk = Task {
             // It's dark for a moment. Then his lamps, one at a time. The ones you got still know their notes,
             // and however many there are, it's one run up the glass.
-            try? await Task.sleep(for: .seconds(1.3))
+            guard await after(1.3) else { return }
             let all = met.count { $0.got }, pace = min(0.17, 2.6 / Double(max(1, met.count)))
             var got = 0, rung = -1
             for one in met {
-                guard !Task.isCancelled else { return }
                 shown += 1
                 let next = one.got ? got * Self.scale.count / max(all, Self.scale.count) : rung
                 if one.got { got += 1 }
@@ -261,12 +282,44 @@ final class Reception {
                     note(0.7, 76)
                     feel(Touch.glass)
                 }
-                try? await Task.sleep(for: .seconds(pace))
+                guard await after(pace) else { return }
             }
-            guard !Task.isCancelled else { return }
             changed = CACurrentMediaTime()
-            say([Verdict.line(got: got, go: goes), first ? "it’s the same ten in every house tonight.\ntouch to pass me on." : "touch to pass me on."])
+            // Whoever they all tried hardest at and still didn't get. If nobody stood there long enough to be anybody's fault, he lets it go.
+            let same = "it’s the same ten in every house tonight."
+            let worst = met.indices.filter { !met[$0].got && stood[met[$0].who.name, default: 0] > 2.5 }.max { stood[met[$0].who.name]! < stood[met[$1].who.name]! }
+            says = [Verdict.line(got: got, go: goes)] + (worst.map { [Verdict.ask(met[$0].who.name, go: goes - 1)] } ?? (first ? [same] : []))
+            said = 1
+            guard await after(2.4) else { return }
+            (said, done) = (says.count, true)
+            guard let worst else { return }
+            // And their lamp tries to come on.
+            guard await after(0.75) else { return }
+            if !breeze.calm {
+                shine(on: worst)
+                guard await after(0.14) else { return }
+                asked = nil
+                guard await after(0.4) else { return }
+            }
+            shine(on: worst)
+            guard await after(2.2) else { return }
+            asked = nil
+            band.play("off", 0.9)
+            guard first, await after(3.5) else { return }
+            says[1] = same
         }
+    }
+
+    private func shine(on one: Int) {
+        asked = one
+        band.play("on", 0.8)
+        note(0.5, 72)
+    }
+
+    /// False if somebody's moved on in the meantime.
+    private func after(_ seconds: Double) async -> Bool {
+        try? await Task.sleep(for: .seconds(seconds))
+        return !Task.isCancelled
     }
 
     /// One line, and then another one under it. If they're still here after that, one more thing.
@@ -274,25 +327,21 @@ final class Reception {
         talk?.cancel()
         (says, said) = (lines, 1)
         talk = Task {
-            try? await Task.sleep(for: .seconds(2.4))
-            guard !Task.isCancelled else { return }
+            guard await after(2.4) else { return }
             said = lines.count
-            guard let more else { return }
-            try? await Task.sleep(for: .seconds(8))
-            guard !Task.isCancelled else { return }
+            guard let more, await after(8) else { return }
             says = [lines[0], more]
         }
     }
 
-    /// The further it's tipped, the more you hear it, feel it and see it. Up and brighter for the floor, down and darker for the ceiling.
-    private func tip(at now: TimeInterval) {
+    /// The further it's tipped, the more you hear it, feel it and see it. Up and brighter for the floor, down and darker for the ceiling,
+    /// and a click every few degrees, so you know it's listening.
+    private func tip() {
         let far = max(0, min(1, (abs(minute.tipped) - 8) / 30)), much = far * far
         band.hum(64 + minute.tipped / 45 * 8, Float(much) * 0.12)
         let lean = minute.tipped < 0 ? -much : much
         if abs(lean - self.lean) > 0.02 || (lean == 0 && self.lean != 0) { self.lean = lean }
-        guard much > 0.1, now - leaned > 0.09 else { return }
-        leaned = now
-        feel(Touch.leaning(Float(much)))
+        if let hard = clicks.turn(to: minute.tipped) { feel(Touch.click(Float(hard))) }
     }
 
     private func feel(_ bumps: [Touch.Bump]) { touch.feel(bumps) }
@@ -317,6 +366,6 @@ extension Touch {
     static let got = [Bump(strength: 1, sharpness: 0.85), Bump(at: 0.075, strength: 0.65, sharpness: 1), Bump(at: 0.15, strength: 0.35, sharpness: 1)]
     static let missed = [Bump(strength: 0.6, sharpness: 0.05, lasts: 0.26), Bump(at: 0.24, strength: 0.35, sharpness: 0.3)]
     static let here = [Bump(strength: 0.4, sharpness: 0.55)]
-    static func leaning(_ much: Float) -> [Bump] { [Bump(strength: 0.08 + 0.3 * much, sharpness: 0.05, lasts: 0.1)] }
+    static func click(_ hard: Float) -> [Bump] { [Bump(strength: 0.28 + 0.42 * hard, sharpness: 0.35 + 0.35 * hard)] }
     static func last(_ near: Float) -> [Bump] { [Bump(strength: 0.45 + 0.55 * near, sharpness: 0.2 + 0.3 * near)] }
 }

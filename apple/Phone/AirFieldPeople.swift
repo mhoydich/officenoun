@@ -59,7 +59,8 @@ extension AirField {
 
         /// A colour as three parts, straight enough to add up as light.
         private static func fours(_ color: UInt32, straight: Bool = true) -> SIMD3<Float> {
-            let value = SIMD3(Float((color >> 16) & 255), Float((color >> 8) & 255), Float(color & 255)) / 255
+            let red = Float((color >> 16) & 255), green = Float((color >> 8) & 255), blue = Float(color & 255)
+            let value = SIMD3<Float>(red, green, blue) / 255
             return straight ? value * value.pow() : value
         }
     }

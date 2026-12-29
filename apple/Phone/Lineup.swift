@@ -6,6 +6,8 @@ struct Lineup: View {
     let met: [Minute.Met]
     /// How many he's seen to so far. He does them one at a time.
     let shown: Int
+    /// Whoever he's asking about. Their lamp comes on for a moment, so everybody can see.
+    let asked: Int?
     let who: (Starter) -> Newcomer?
     let spot: Spot
     let still: Bool
@@ -35,7 +37,7 @@ struct Lineup: View {
         .frame(width: spot.size.width, height: spot.size.height, alignment: .topLeading)
     }
 
-    private func lit(_ i: Int) -> Bool { i < shown && met[i].got }
+    private func lit(_ i: Int) -> Bool { i < shown && met[i].got || i == asked }
     private func change(_ i: Int) -> Animation { still ? .easeOut(duration: 0.3) : .lamp(lit(i)) }
 
     private func one(_ i: Int, _ shelves: Shelves) -> some View {
@@ -125,48 +127,5 @@ private struct Pool: View {
             .init(color: Look.color(wall * 1.2).opacity(0.2), location: 0.8), .init(color: Look.color(wall).opacity(0), location: 1)
         ], center: .center, startRadiusFraction: 0, endRadiusFraction: 0.5)
             .frame(width: side * 1.5, height: side * 1.75)
-    }
-}
-
-/// The owl in his corner, and whatever he's got to say.
-struct Aside: View {
-    let says: [String]
-    /// How many of them he's said. The rest keep their places.
-    let said: Int
-    /// The lamps are on, so you can see him.
-    let up: Bool
-    let spot: Spot
-    let still: Bool
-    @ScaledMetric(relativeTo: .body) private var type: CGFloat = 1
-    private static let goes = Animation.easeOut(duration: 0.14)
-
-    var body: some View {
-        // If the words need all the room, he goes and stands somewhere else.
-        ViewThatFits(in: .vertical) {
-            VStack(alignment: .leading, spacing: 8) {
-                words
-                Figure(poses: Cast.owl, side: spot.whole(spot.size.height > 780 ? 128 : 88), walking: false, lit: up, asleep: true, still: still, hops: true).offset(x: -14).padding(.top, 4)
-            }
-            VStack(alignment: .leading, spacing: 8) { words }.padding(.bottom, max(spot.margin, spot.bottom))
-        }
-        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-        .frame(width: spot.size.width - spot.margin * 2, height: up ? spot.size.height - spot.split(type) + 14 : spot.size.height * 0.58, alignment: .bottomLeading)
-        .frame(height: spot.size.height, alignment: .bottom)
-        .offset(x: spot.margin)
-        .opacity(says.isEmpty ? 0 : 1)
-        // He waits for whatever was there before to go.
-        .animation(says.isEmpty ? Self.goes : .easeInOut(duration: 0.3).delay(0.16), value: says)
-        .allowsHitTesting(false)
-    }
-
-    private var words: some View {
-        ForEach(Array(says.enumerated()), id: \.element) { i, line in
-            let size: CGFloat = i == 0 ? 25 : 19
-            ZStack(alignment: .topLeading) {
-                Text(line).font(Look.medium(size)).lineSpacing(1).minimumScaleFactor(0.6).hidden()
-                if i < said { Spoken(text: line, size: size, still: still).opacity(i == 0 ? 1 : 0.72).transition(.opacity) }
-            }
-            .transition(.asymmetric(insertion: .opacity, removal: .opacity.animation(Self.goes)))
-        }
     }
 }

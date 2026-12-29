@@ -23,7 +23,7 @@ struct NewHere: View {
             ZStack(alignment: .topLeading) {
                 ZStack(alignment: .topLeading) {
                     if desk.phase == .over {
-                        Lineup(met: desk.met, shown: desk.shown, who: desk.newcomer, spot: spot, still: still).transition(.opacity).zIndex(1)
+                        Lineup(met: desk.met, shown: desk.shown, asked: desk.asked, who: desk.newcomer, spot: spot, still: still).transition(.opacity).zIndex(1)
                     } else {
                         Group {
                             Parade(turn: Double(desk.turn), steps: Double(desk.steps), desk: desk, spot: spot, still: still)
@@ -36,9 +36,11 @@ struct NewHere: View {
                     }
                 }
                 Flare(spot: spot, flares: desk.flares, still: still)
-                Aside(says: desk.says, said: desk.said, up: desk.phase == .over, spot: spot, still: still)
+                // At the end there's a button instead.
+                Palms(spare: leaving ? spot.way : .null) { desk.touched(top: $0.y < spot.size.height / 2) }.accessibilityHidden(true).allowsHitTesting(desk.phase != .over)
+                Aside(says: desk.says, said: desk.said, up: desk.phase == .over, shows: desk.phase == .waiting || desk.phase == .paused, nods: desk.nods, done: desk.done, spot: spot, still: still, pass: desk.pass)
                     .opacity(desk.sideways ? 0 : 1).animation(.easeOut(duration: 0.2).delay(desk.sideways ? 0 : 0.16), value: desk.sideways)
-                Palms(spare: leaving ? spot.way : .null) { desk.touched(top: $0.y < spot.size.height / 2) }.accessibilityHidden(true)
+                    .allowsHitTesting(desk.done)
                 spoken(spot)
                 way(spot)
             }
@@ -135,9 +137,7 @@ struct NewHere: View {
         case .playing:
             press(half, y: 0, "No idea", "Goes on to the next one") { desk.touched(top: true) }
             press(half, y: half.height, "Got it", "Goes on to the next one") { desk.touched(top: false) }
-        case .over:
-            press(half, y: half.height, "Pass it on", "Starts again for somebody else") { desk.touched(top: false) }
-        case .counting: EmptyView()
+        case .counting, .over: EmptyView()
         }
     }
 
