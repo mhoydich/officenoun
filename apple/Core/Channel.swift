@@ -221,7 +221,7 @@ struct Guide: Codable, Equatable, Sendable {
 }
 
 enum Route: Equatable {
-    case watch(Channel), day(Int), lesson(Int), guide(Channel), saved, settings
+    case watch(Channel), day(Int), lesson(Int), guide(Channel), saved, settings, play(ArcadeGameID?), join(code: String, pin: String)
 
     init?(url: URL, today: Int, lessons: [Lesson]) {
         guard let parts = URLComponents(url: url, resolvingAgainstBaseURL: false),
@@ -233,6 +233,21 @@ enum Route: Equatable {
         }
         if parts.host == "settings" && (parts.path.isEmpty || parts.path == "/") {
             self = .settings
+            return
+        }
+        if parts.host == "play" && (parts.path.isEmpty || parts.path == "/") {
+            self = .play(nil)
+            return
+        }
+        if parts.host == "join" {
+            let segments = parts.path.split(separator: "/", omittingEmptySubsequences: false)
+            guard segments.count == 3, segments[0].isEmpty else { return nil }
+            let code = String(segments[1]).uppercased()
+            let pin = String(segments[2])
+            let validCode = code.count == 4 && code.unicodeScalars.allSatisfy { CharacterSet.alphanumerics.contains($0) && $0.isASCII }
+            let validPin = pin.count == 6 && pin.unicodeScalars.allSatisfy { CharacterSet.decimalDigits.contains($0) && $0.isASCII }
+            guard validCode && validPin else { return nil }
+            self = .join(code: code, pin: pin)
             return
         }
         guard parts.path.hasPrefix("/"), !parts.path.dropFirst().contains("/") else { return nil }
@@ -247,6 +262,9 @@ enum Route: Equatable {
         case "school":
             guard let index = lessons.firstIndex(where: { $0.slug == value }) else { return nil }
             self = .lesson(index)
+        case "play":
+            guard let game = ArcadeGameID(rawValue: value) else { return nil }
+            self = .play(game)
         default:
             return nil
         }

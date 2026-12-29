@@ -2,12 +2,22 @@ import Foundation
 import SwiftUI
 
 enum SectionID: String, CaseIterable, Identifiable {
-    case live = "Live TV", guide = "Guide", roster = "Nouns", school = "School"
+    case live = "Live TV", guide = "Guide", arcade = "Play", roster = "Nouns", school = "School"
     var id: Self { self }
+    var shortTitle: String {
+        switch self {
+        case .live: "Live"
+        case .guide: "Guide"
+        case .arcade: "Play"
+        case .roster: "Nouns"
+        case .school: "School"
+        }
+    }
     var icon: String {
         switch self {
         case .live: "tv"
         case .guide: "list.bullet.rectangle"
+        case .arcade: "gamecontroller"
         case .roster: "person.2"
         case .school: "book"
         }
@@ -27,6 +37,7 @@ final class StationModel: ObservableObject {
     let library: StationLibrary
     let service: BroadcastService
     let reminders = ReminderManager()
+    let arcade: ArcadeCoordinator
 
     @Published var now: Date
     @Published var section = SectionID.live
@@ -57,6 +68,7 @@ final class StationModel: ObservableObject {
         self.library = library
         self.now = now
         self.service = service
+        self.arcade = ArcadeCoordinator(library: library, today: OfficeCalendar.day(at: now))
     }
 
     var today: Int { OfficeCalendar.day(at: now) }
@@ -83,6 +95,7 @@ final class StationModel: ObservableObject {
     }
 
     func tune(_ channel: Channel) {
+        arcade.stopAllAudio()
         if rememberLastChannel { lastChannel = channel.rawValue }
         playing = channel
     }
@@ -104,7 +117,7 @@ final class StationModel: ObservableObject {
             selectedLesson = (base + delta + count) % count
         case .guide:
             selectedStation = selectedStation.other
-        case .live:
+        case .live, .arcade:
             break
         }
     }
@@ -204,6 +217,19 @@ final class StationModel: ObservableObject {
         case .settings:
             playing = nil
             showSettings = true
+        case .play(let game):
+            playing = nil
+            showSettings = false
+            section = .arcade
+            if let game {
+                arcade.openGame(game)
+            }
+        case .join(let code, let pin):
+            playing = nil
+            showSettings = false
+            section = .arcade
+            arcade.join(code: code, pin: pin)
+            showToast("Joining room \(code)…")
         }
     }
 

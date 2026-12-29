@@ -18,6 +18,7 @@ struct StationScreen: View {
                     switch model.section {
                     case .live: LiveScreen(model: model, layout: layout)
                     case .guide: GuideScreen(model: model, layout: layout)
+                    case .arcade: ArcadeHubScreen(coordinator: model.arcade, model: model, layout: layout)
                     case .roster: RosterScreen(model: model, layout: layout)
                     case .school: SchoolScreen(model: model, layout: layout)
                     }
@@ -102,10 +103,11 @@ struct StationScreen: View {
                                 .foregroundStyle(selected ? Color.night : Color.silver)
                                 .background(selected ? Color.gold : .clear, in: Capsule())
                         } else {
-                            VStack(spacing: 5) {
-                                Image(systemName: tab.icon).font(.system(size: 20, weight: .semibold))
+                            VStack(spacing: 4) {
+                                Image(systemName: tab.icon).font(.system(size: 19, weight: .semibold))
                                     .symbolVariant(selected ? .fill : .none)
-                                Text(tab.rawValue).font(.system(size: 12, weight: .bold, design: .rounded))
+                                Text(tab.shortTitle).font(.system(size: 11, weight: .bold, design: .rounded))
+                                    .lineLimit(1)
                             }
                             .frame(maxWidth: .infinity, minHeight: 50)
                             .foregroundStyle(selected ? Color.gold : Color.silver)
@@ -129,7 +131,13 @@ private struct ReturnToLive: ViewModifier {
         if model.section == .live {
             content
         } else {
-            content.onExitCommand { model.section = .live }
+            content.onExitCommand {
+                if model.section == .arcade && model.arcade.activeGame != nil {
+                    model.arcade.leaveGame()
+                } else {
+                    model.section = .live
+                }
+            }
         }
     }
 }

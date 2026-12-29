@@ -64,10 +64,12 @@ private struct StationCommands: Commands {
                 .keyboardShortcut("1", modifiers: .command)
             Button("Programme Guide") { model.playing = nil; model.section = .guide }
                 .keyboardShortcut("2", modifiers: .command)
-            Button("Nouns Roster") { model.playing = nil; model.section = .roster }
+            Button("Office Arcade") { model.playing = nil; model.section = .arcade }
                 .keyboardShortcut("3", modifiers: .command)
-            Button("Picture School") { model.playing = nil; model.section = .school }
+            Button("Nouns Roster") { model.playing = nil; model.section = .roster }
                 .keyboardShortcut("4", modifiers: .command)
+            Button("Picture School") { model.playing = nil; model.section = .school }
+                .keyboardShortcut("5", modifiers: .command)
             Divider()
             Button("Watch The Office") { model.tune(.office) }
                 .keyboardShortcut("1", modifiers: [.command, .shift])
@@ -135,6 +137,12 @@ private struct StationMenuExtra: View {
             model.tune(.walls)
         }
         Divider()
+        Button("Office Arcade — Sunset Downs & Jam") {
+            openWindow(id: "station")
+            NSApp.activate(ignoringOtherApps: true)
+            model.playing = nil
+            model.section = .arcade
+        }
         Button("Today’s Noun — Day \(model.today) · \(todayNoun.department)") {
             openWindow(id: "station")
             NSApp.activate(ignoringOtherApps: true)
