@@ -24,6 +24,11 @@ final class PartyRoom: ObservableObject {
     var onHostReceiveAction: ((UUID, ArcadeAction) -> Void)?
     var currentSnapshotProvider: (() -> ArcadeWorldSnapshot)?
 
+    /// Only for finding out.
+    static var seen: [String] = []
+    static var from = Date.now
+    static func saw(_ what: String) { seen.append(String(format: "%.3f ", Date.now.timeIntervalSince(from)) + what) }
+
     private static let capacity = 8
     private static let serviceType = "_officenoun._tcp"
     private var latest: ArcadeWorldSnapshot?
@@ -104,6 +109,7 @@ final class PartyRoom: ObservableObject {
             listener.stateUpdateHandler = { @Sendable [weak self, weak listener] state in
                 Task { @MainActor [weak self, weak listener] in
                     guard let self, let listener, self.listener === listener else { return }
+                    Self.saw("door \(state) \(listener.port.map { "\($0)" } ?? "none")")
                     switch state {
                     case .ready:
                         self.deaf = 0
@@ -120,7 +126,9 @@ final class PartyRoom: ObservableObject {
             }
             listener.newConnectionHandler = { @Sendable [weak self, weak listener] connection in
                 Task { @MainActor [weak self, weak listener] in
+                    Self.saw("somebody at the door, \(connection.state) \(connection.endpoint)")
                     guard let self, let listener, self.listener === listener else {
+                        Self.saw("turned away, it isn't our door any more")
                         connection.cancel()
                         return
                     }
@@ -527,7 +535,8 @@ private extension PartyRoom {
 
     func active(_ peer: Peer) -> Bool { server === peer || peers[peer.id] === peer }
 
-    func drop(_ peer: Peer, reason: String = "The room disconnected.", reject: Bool = false) {
+    func drop(_ peer: Peer, reason: String = "The room disconnected.", reject: Bool = false, line: Int = #line) {
+        Self.saw("\(server === peer ? "phone" : "tv") drops it at \(line): \(reason)")
         if server === peer {
             server = nil
             peer.cancel()
@@ -577,6 +586,7 @@ private extension PartyRoom {
     func meet(_ peer: Peer) {
         // There's only so much room on the step, and nobody can have more than half of it.
         guard role == .host, peers.count < 16, peers.values.filter({ $0.token == nil && $0.connection.caller == peer.connection.caller }).count < 8 else {
+            Self.saw("turned away, role \(role) peers \(peers.count)")
             peer.connection.cancel()
             return
         }
@@ -594,6 +604,7 @@ private extension PartyRoom {
             self.drop(peer, reason: "Pairing timed out. Check Wi-Fi and try again.")
         }
         peer.connection.stateUpdateHandler = { @Sendable [weak self, weak peer] state in
+            Task { @MainActor [weak self, weak peer] in Self.saw("\(self?.role == .host ? "tv" : "phone") line \(state) \(peer?.connection.currentPath.map { "\($0)" } ?? "no path")") }
             guard case .failed(let error) = state else { return }
             Task { @MainActor [weak self, weak peer] in
                 // We've told them the number, and they've gone. If they said why, it's on its way in.
@@ -611,6 +622,7 @@ private extension PartyRoom {
         peer.connection.receive(minimumIncompleteLength: 1, maximumLength: 16_384) {
             @Sendable [weak self, weak peer] data, _, complete, error in
             Task { @MainActor [weak self, weak peer] in
+                Self.saw("\(self?.role == .host ? "tv" : "phone") hears \(data.map { "\($0.count)" } ?? "nothing") done \(complete) error \(error.map { "\($0)" } ?? "none") active \(peer.map { self?.active($0) ?? false } ?? false)")
                 guard let self, let peer, self.active(peer) else { return }
                 if let data {
                     peer.silent = 0
@@ -641,7 +653,10 @@ private extension PartyRoom {
             drop(peer, reason: "Couldn’t encode a room message.")
             return
         }
+        let whose = server === peer ? "phone" : "tv"
+        Self.saw("\(whose) says \(data.count)")
         peer.connection.send(content: peer.worded(data), completion: .contentProcessed { [weak self, weak peer] error in
+            Task { @MainActor in Self.saw("\(whose) said \(data.count) error \(error.map { "\($0)" } ?? "none")") }
             guard error != nil else { return }
             Task { @MainActor [weak self, weak peer] in
                 guard let self, let peer else { return }

@@ -641,12 +641,13 @@ final class PhoneTests: XCTestCase {
         // Getting it wrong is one thing and being cut off is another, and they get told which, every time.
         let code = television.roomCode, number = television.pairingPIN
         for go in 1...5 {
+            (PartyRoom.seen, PartyRoom.from) = ([], .now)
             let stranger = PartyRoom(localName: "Stranger \(go)", nounDay: 38)
             stranger.join(roomCode: code, pin: number == "000000" ? "111111" : "000000")
             var why = ""
             let told = await within(15) { if case .failed(let reason) = stranger.state { why = reason; return true } else { return false } }
             XCTAssertTrue(told, "nobody told them, on go \(go). \(stranger.state) \(stranger.statusNote)")
-            XCTAssertEqual(Snag(why), .wrongNumber, "on go \(go) they were told: \(why)")
+            XCTAssertEqual(Snag(why), .wrongNumber, "on go \(go) they were told: \(why)\n" + PartyRoom.seen.joined(separator: "\n"))
             XCTAssertNil(stranger.remoteSnapshot)
             XCTAssertEqual(television.players.count, 1)
             stranger.disconnect()
