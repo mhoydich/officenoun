@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Stamp Everything · Office Noun</title>
-<meta name="description" content="Stamp paper or a photo with 372 designs. Collect 72 dated souvenirs from Froggos, Tezzardz, Turf, Dream Street, Nouns and friends. Stamp together or send a sheet.">
+<meta name="description" content="Stamp paper or a photo with 396 designs. Collect 84 dated souvenirs from Froggos, Tezzardz, Turf, Dream Street, Nouns and friends. Stamp together or send a sheet.">
 <meta property="og:title" content="Stamp Everything · Office Noun">
 <meta property="og:description" content="One sheet, two ends of the table. Pick a stamp, add your own ink and pass it on.">
 <meta property="og:image" content="https://officenoun.xyz/stamps/print.jpg">
@@ -39,16 +39,20 @@
   </header>
   <div class="hero">
     <h1>Stamp Everything</h1>
-    <svg class="cancel" viewBox="0 0 260 112" role="img" aria-label="372 stamps">
+    <svg class="cancel" viewBox="0 0 260 112" role="img" aria-label="396 stamps">
       <g fill="none" stroke="currentColor">
         <circle cx="62" cy="56" r="52" stroke-width="3"/><circle cx="62" cy="56" r="46"/>
         <path d="M33 29H91M33 85H91" stroke-width="2"/>
         <path d="M107 34Q126 46 150 34T200 34T253 34M107 48Q126 60 150 48T200 48T253 48M107 62Q126 74 150 62T200 62T253 62M107 76Q126 88 150 76T200 76T253 76" stroke-width="4"/>
       </g>
-      <g fill="currentColor" text-anchor="middle"><text x="62" y="64" font-size="44" font-weight="900">372</text><text x="62" y="80" font-size="13" font-weight="800" letter-spacing="1">STAMPS</text><path d="M62 12L64 18 71 20 64 22 62 28 60 22 53 20 60 18Z"/></g>
+      <g fill="currentColor" text-anchor="middle"><text x="62" y="64" font-size="44" font-weight="900">396</text><text x="62" y="80" font-size="13" font-weight="800" letter-spacing="1">STAMPS</text><path d="M62 12L64 18 71 20 64 22 62 28 60 22 53 20 60 18Z"/></g>
     </svg>
   </div>
   <noscript>Turn on JavaScript to open the stamp pad.</noscript>
+  <div class="welcome-bar" id="welcome-bar" hidden>
+    <span><strong>First time at Form 87?</strong> Tap anywhere on the sheet, try a <a href="#welcome" id="try-welcome">half-stamped passport</a>, or read the <a href="../welcome/">first-day guide</a>.</span>
+    <button class="tool" id="hide-welcome" type="button" aria-label="Dismiss welcome tip">Got it</button>
+  </div>
   <div class="letter" id="letter" hidden></div>
   <section id="live" class="live" aria-label="Live stamp table" hidden>
     <div><strong id="room" role="status"></strong><span id="roomhint"></span></div>
@@ -111,7 +115,10 @@
         <details><summary>Paper &amp; shape</summary>
           <div id="sheets" class="row"></div>
           <div id="shapes" class="row"></div>
-          <button class="tool" id="reink" disabled>Shuffle sheet inks</button>
+          <div class="row">
+            <button class="tool" id="reink" disabled>Shuffle sheet inks</button>
+            <button class="tool" id="signself" disabled>Sign &amp; date seal</button>
+          </div>
         </details>
         <button class="tool" id="tourstart">Passport tour</button>
         <label class="tool file">Your photo<input type="file" id="photo" accept="image/*" aria-label="Stamp your photo"></label>
@@ -139,12 +146,17 @@
         <button class="tool" id="nextpage" aria-label="Next six stamps">→</button>
       </div>
     </div>
+    <div class="chapters" id="chapters" aria-label="Passport chapters"></div>
     <div class="stopgrid" id="stops" aria-label="Choose a souvenir"></div>
     <div class="tourfoot">
       <button class="go" id="openpage">Use this page</button>
+      <button class="tool" id="nextunkept" type="button">Pick an uncollected stop</button>
       <p class="line" id="tourline">Pick one stamp or put the whole page on your sheet.</p>
-      <a href="../stamps/passport/">All 72 stamps &amp; print edition</a>
-      <span id="collected"></span>
+      <a href="../stamps/passport/">All 84 stamps &amp; print edition</a>
+      <div class="progress-wrap">
+        <span id="collected"></span>
+        <div class="progbar" aria-hidden="true"><i id="progfill"></i></div>
+      </div>
     </div>
   </section>
   <section id="samples" class="wide" aria-labelledby="proofs">
@@ -157,14 +169,14 @@
   </section>
   <details class="guide">
     <summary>About the stamp pad</summary>
-    <p>Open the tray list for all 372 designs. Try Make for a fresh butterfly, a Noun, a monogram or your own words. Reverse cuts the design out of a solid block of ink.</p>
-    <p>The passport tour has twelve pages of souvenirs, including Froggos, Tezzardz and buildings from Turf and Dream Street. Each stamp shows the day you pressed it. Choose <strong>Picture only</strong> to leave off the date. Keep a paper sheet to collect its stops in this browser. The count follows the prints you keep, including pages a friend sends you.</p>
+    <p>Open the tray list for all 396 designs. Try Make for a fresh butterfly, a Noun, a monogram or your own words. Reverse cuts the design out of a solid block of ink. New to Office Noun? Start at the <a href="../welcome/">first-day guide</a>.</p>
+    <p>The passport tour has fourteen pages of souvenirs, including all eighteen office Froggos, Tezzardz, default_cat, and eighteen buildings from Turf and Dream Street. Each stamp shows the day you pressed it. Choose <strong>Picture only</strong> to leave off the date. Keep a paper sheet to collect its stops in this browser. The count follows the prints you keep, including pages a friend sends you.</p>
     <p>Rubber wears a little with every press. Look for a faint second impression, a blend of two inks or a perfectly solid strike. <span id="paper-guide">The paper link remembers them all. Whoever opens it can stamp and countersign a copy.</span></p>
     <p>Photos stay on your device unless you share the image. “Keep it” files a small preview in this browser. You can remove it from your passport. “Save image” downloads the full print. <span id="ticket-guide">A mint ticket is a request you can copy. Making one doesn’t submit it.</span></p>
     <p id="offline">Trays you open online can be used offline once saved by your browser.</p>
     <button class="ghost" id="download">Save all trays offline</button>
     <span id="install"></span>
-    <p>Passport tributes take their cues from art on <a href="../wall/">the office wall</a> and our buildings in <a href="../turf/">Turf</a> and on <a href="../dream-street/">Dream Street</a>: thirteen Froggos by <a href="../by/lucas/">lucas</a>, Tezzardz and <em>Do Computers Dream Of Touching Grass?</em> by <a href="../piece/tezzardz-1188/">George Goodwin</a>, <a href="../piece/tez-dozen-444/">Team λ #444 by Tez Dozen</a>, <a href="../piece/tiny-device-09-teia-logos-viewer/">Teia Logos Viewer by neelts</a>, and six Dream Street storefronts by Meganeko1991. The pictures belong to their artists. These souvenirs are our tributes. Find all 25 places on <a href="../block/">the office map</a>.</p>
+    <p>Passport tributes take their cues from art on <a href="../wall/">the office wall</a> and our buildings in <a href="../turf/">Turf</a> and on <a href="../dream-street/">Dream Street</a>: eighteen Froggos and <em>default_cat</em> by <a href="../by/lucas/">lucas</a>, Tezzardz and <em>Do Computers Dream Of Touching Grass?</em> by <a href="../piece/tezzardz-1188/">George Goodwin</a>, <a href="../piece/tez-dozen-444/">Team λ #444 by Tez Dozen</a>, <a href="../piece/tiny-device-09-teia-logos-viewer/">Teia Logos Viewer by neelts</a>, nine Ethereum buildings in Turf, and nine Dream Street storefronts by Meganeko1991. The pictures belong to their artists. These souvenirs are our tributes. Find all 25 places on <a href="../block/">the office map</a>.</p>
     <p>Print references on Are.na include <a href="https://www.are.na/johanna-schkola/eki-stamps-h737vrs-mcg">station seals</a>, <a href="https://www.are.na/david-s-lee/shopmarks-architectural-stamps">shop marks</a>, <a href="https://www.are.na/andrew-simon-9nh1bjhlm-g/chess-stamps">chess stamps</a> and <a href="https://www.are.na/andrew-mcquiston/form-stamps">animal postage</a>.</p>
   </details>
   <nav class="hall" aria-label="More to play">
@@ -173,7 +185,7 @@
     <a href="https://tonebloom.xyz/bloom/menagerie-press"><span>Tone Bloom</span><strong>Menagerie Press ↗</strong>Play a tune on screenprints.</a>
   </nav>
   <footer><p>Souvenir prints · No cash value. Nouns art from Nouns DAO (CC0).</p>
-    <a href="../press-type/">press type</a> · <a href="../stamp/">stamp</a> · <a href="../riso/">riso</a> · <a href="../punch-clock/">punch clock</a> · <a href="../label-maker/">label maker</a> · <a href="../triplicate/">triplicate</a> · <a href="../seal/">notary seal</a> · <a href="../adding-machine/">adding machine</a> · <a href="../flowers/">flower stamps</a> · <a href="../privacy/">privacy</a>
+    <a href="../welcome/">first day</a> · <a href="../press-type/">press type</a> · <a href="../stamp/">stamp</a> · <a href="../riso/">riso</a> · <a href="../punch-clock/">punch clock</a> · <a href="../label-maker/">label maker</a> · <a href="../triplicate/">triplicate</a> · <a href="../seal/">notary seal</a> · <a href="../adding-machine/">adding machine</a> · <a href="../flowers/">flower stamps</a> · <a href="../privacy/">privacy</a>
   </footer>
 </main>
 <dialog id="tablebox" aria-labelledby="ttitle">
@@ -187,6 +199,10 @@
   </details>
   <div class="row"><button class="go" id="join">Start a table</button><button id="cancel" class="ghost">Stay solo</button></div>
   <p id="joinstatus" role="status"></p>
+  <div class="pass-along" id="passalong">
+    <p><strong>Nobody online right now?</strong> Stamp half a passport and send the link — your friend finishes whenever they open it.</p>
+    <button class="tool" id="passhalf" type="button">Start a pass-along passport</button>
+  </div>
 </dialog>
 </body>
 </html>

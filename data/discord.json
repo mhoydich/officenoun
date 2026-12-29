@@ -50,8 +50,12 @@
                   "quiet": true
                 },
                 {
-                  "label": "the website",
-                  "url": "https://officenoun.xyz"
+                  "label": "first-day guide",
+                  "url": "https://officenoun.xyz/welcome/"
+                },
+                {
+                  "label": "stamp a passport",
+                  "url": "https://officenoun.xyz/stamps/"
                 }
               ],
               "picture": "https://officenoun.xyz/machine/hello.jpg"
@@ -83,8 +87,24 @@
           "pins": [
             {
               "title": "hi",
-              "text": "sit anywhere. tell us what you do, or what you had for lunch.",
-              "picture": "https://officenoun.xyz/machine/kudos.jpg"
+              "text": "sit anywhere. tell us what you do, or what you had for lunch.\n\nfirst time here? grab a desk or stamp a starter passport while the kettle boils.",
+              "picture": "https://officenoun.xyz/machine/kudos.jpg",
+              "buttons": [
+                {
+                  "label": "get a desk",
+                  "emoji": "🪑",
+                  "do": "desk",
+                  "quiet": true
+                },
+                {
+                  "label": "first-day guide",
+                  "url": "https://officenoun.xyz/welcome/"
+                },
+                {
+                  "label": "stamp a passport",
+                  "url": "https://officenoun.xyz/stamps/"
+                }
+              ]
             }
           ]
         },
@@ -134,7 +154,17 @@
           "pins": [
             {
               "title": "show your work",
-              "text": "anything you made counts. finished or not. say one nice true thing about somebody else's."
+              "text": "anything you made counts. finished or not. say one nice true thing about somebody else's.\n\nno project handy? stamp a postcard and pass the link on.",
+              "buttons": [
+                {
+                  "label": "stamp a postcard",
+                  "url": "https://officenoun.xyz/stamps/"
+                },
+                {
+                  "label": "paper chain",
+                  "url": "https://officenoun.xyz/paper-chain/"
+                }
+              ]
             }
           ]
         },
@@ -213,6 +243,14 @@
               "text": "small games and machines, all free, nothing to sign up for. post your score, your card, or the mess you made.",
               "picture": "https://officenoun.xyz/printer/card.jpg",
               "buttons": [
+                {
+                  "label": "stamp everything",
+                  "url": "https://officenoun.xyz/stamps/"
+                },
+                {
+                  "label": "souvenir passport",
+                  "url": "https://officenoun.xyz/stamps/passport/"
+                },
                 {
                   "label": "the phone games",
                   "url": "https://officenoun.xyz/arcade/"
@@ -330,7 +368,25 @@
           "pins": [
             {
               "title": "the art wall",
-              "text": "pieces you made, pieces you like, how you did it. links are fine. sales pitches aren't."
+              "text": "pieces you made, pieces you like, how you did it. links are fine. sales pitches aren't.\n\nall 18 of our froggos, tezzardz, turf and dream street now have rubber stamps in the passport.",
+              "buttons": [
+                {
+                  "label": "the wall",
+                  "url": "https://officenoun.xyz/wall/"
+                },
+                {
+                  "label": "souvenir passport",
+                  "url": "https://officenoun.xyz/stamps/passport/"
+                },
+                {
+                  "label": "dream street",
+                  "url": "https://officenoun.xyz/dream-street/"
+                },
+                {
+                  "label": "turf",
+                  "url": "https://officenoun.xyz/turf/"
+                }
+              ]
             }
           ]
         }

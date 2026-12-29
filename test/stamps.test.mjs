@@ -24,10 +24,10 @@ const oldAlphabet = [
 
 test("the first 76 IDs are frozen and each design has a home tray", () => {
   assert.deepEqual(Array.from(LIB.slice(0, oldAlphabet.length), s => s.n), oldAlphabet);
-  assert.equal(LIB.length, 379);
+  assert.equal(LIB.length, 403);
   assert.equal(new Set(LIB.map(s => s.n)).size, LIB.length);
   const fixed = LIB.filter(s => !s.gen).length;
-  assert.equal(fixed, 372);
+  assert.equal(fixed, 396);
   assert.equal(drawer("Make").length, 7);
   assert.match(read("index.html"), new RegExp('aria-label="' + fixed + ' stamps"'));
   assert.match(read("manifest.webmanifest"), new RegExp(fixed + " designs"));
@@ -38,7 +38,7 @@ test("the first 76 IDs are frozen and each design has a home tray", () => {
   for (const id of drawer("Mix")) assert.ok(!LIB[id].pack || LIB[id].pack === "first");
 });
 
-test("all 206 cuts share their paths with any paired stamps and a failed tray can be retried", async () => {
+test("all 218 cuts share their paths with any paired stamps and a failed tray can be retried", async () => {
   const blocks = new Map();
   for (const file of readdirSync(new URL("blocks/", app))) {
     const pack = "./blocks/" + file;
@@ -48,7 +48,7 @@ test("all 206 cuts share their paths with any paired stamps and a failed tray ca
       assert.match(path, /^M[\d.,a-zA-Z \n-]+[zZ]$/, name);
     }
   }
-  assert.equal(blocks.size, 206);
+  assert.equal(blocks.size, 218);
   const drawn = LIB.filter(s => s.pack && !s.gen);
   assert.equal(new Set(drawn.map(s=>s.block||s.n)).size, blocks.size);
   for (const s of drawn) assert.equal(blocks.get(s.block||s.n), packURL(s.pack), s.n);
@@ -62,8 +62,8 @@ test("all 206 cuts share their paths with any paired stamps and a failed tray ca
   await Promise.all([faces.prepare(drawer("Mix")), faces.prepare(drawer("Mix"))]);
   assert.deepEqual(calls, ["./blocks/first.json", "./blocks/first.json"]);
   await faces.prepare(LIB.flatMap((s, k) => s.gen ? [] : [k]));
-  assert.equal(new Set(calls).size, 18);
-  assert.equal(calls.length, 19);
+  assert.equal(new Set(calls).size, 19);
+  assert.equal(calls.length, 20);
 });
 
 const mark = (k = 196, seed = 100) => ({ k, seed, d: 20815, i: 3, x: 853, y: 805, s: 183, r: -.09 });
@@ -281,8 +281,8 @@ test("offline install, optional drawers and navigation stay inside the stamp pad
     clients: { claim() {} },
   };
   const caches = {
-    async keys() { return ["stamp-v2", "office-noun-stamps-v2", "office-noun-stamps-v3", "office-noun-stamps-v4", "office-noun-stamps-v5", "office-arcade-v1", "other"] },
-    async open(name) { assert.equal(name, "office-noun-stamps-v5"); return cache },
+    async keys() { return ["stamp-v2", "office-noun-stamps-v2", "office-noun-stamps-v3", "office-noun-stamps-v4", "office-noun-stamps-v5", "office-noun-stamps-v6", "office-arcade-v1", "other"] },
+    async open(name) { assert.equal(name, "office-noun-stamps-v6"); return cache },
     async delete(name) { removed.push(name) },
   };
   const fetch = () => { throw new Error("Offline") };
@@ -295,7 +295,7 @@ test("offline install, optional drawers and navigation stay inside the stamp pad
   };
   await fire("install");
   await fire("activate");
-  assert.deepEqual(removed, ["stamp-v2", "office-noun-stamps-v2", "office-noun-stamps-v3", "office-noun-stamps-v4"]);
+  assert.deepEqual(removed, ["stamp-v2", "office-noun-stamps-v2", "office-noun-stamps-v3", "office-noun-stamps-v4", "office-noun-stamps-v5"]);
   assert.deepEqual(groups[0].filter(f => f.includes("blocks/")), ["./blocks/first.json"]);
   for (const f of groups[0]) assert.ok(read(f === "./" ? "index.html" : f).length, f);
   const files = Array.from(new Set(LIB.map(s => s.pack).filter(Boolean)), packURL);
@@ -339,7 +339,7 @@ test("the standalone pad embeds both makers and all traced designs before the fi
   for (const s of scripts.slice(0, 7)) s.runInContext(env);
   assert.ok(env.NOUNS_ALL.bodies.length);
   assert.ok(env.STAMP_MAKERS.Butterfly);
-  assert.equal(Object.keys(env.StampArchive).length, 206);
+  assert.equal(Object.keys(env.StampArchive).length, 218);
   assert.equal(env.StampFaces.LIB.length, LIB.length);
   // The first proof is followed by two more before their trays have ever been visited.
   for (const [k, design] of env.StampFaces.LIB.entries()) {
@@ -358,7 +358,8 @@ test("the visitor book covers the office register, credits collection pieces, an
   assert.equal(LIB[305].n, "Arrival by air");
   assert.equal(LIB[306].n, "Departure by sea");
   assert.equal(LIB[307].n, "Frog in a frog");
-  assert.equal(stops.length, 72);
+  assert.equal(LIB[379].n, "Pink angler");
+  assert.equal(stops.length, 84);
   assert.equal(new Set(stops.map(s=>s.id)).size, stops.length);
   assert.equal(new Set(stops.map(s=>s.cut)).size, stops.length);
   const register = JSON.parse(read("../../data/block.json"));
@@ -382,7 +383,7 @@ test("the visitor book covers the office register, credits collection pieces, an
       if(stop.artist)assert.ok(p.includes(stop.credit.split(" by ").pop()),stop.credit);
     }
   }
-  assert.equal(stops.filter(s=>s.artist).length,40);
+  assert.equal(stops.filter(s=>s.artist).length,52);
   const { portraitCuts }=await import("../scripts/stamps-nouns.mjs");
   const portraits=portraitCuts();
   for(const [name,cut] of Object.entries(portraits)){
@@ -471,9 +472,22 @@ test("the printed album and web gallery lead back to both kinds of stamp", async
       assert.equal(tables.unpack(network,LIB,e.d).k,e.k);
     }
   }
-  for(const hash of ["","tour-","tour-0","tour-13","tour-02","cut-","stamp-test","cut-../froggos","stamp-Froggos","stamp-teia?foo","table-123","v2.54.0."]){
+  for(const hash of ["","tour-","tour-0","tour-15","tour-02","welcome-","welcome-nope","cut-","stamp-test","cut-../froggos","stamp-Froggos","stamp-teia?foo","table-123","v2.54.0."]){
     assert.equal(route(hash,faces.index),null,hash);
+  }
+  for(const [hash, theme] of [["welcome","office"],["welcome-froggos","froggos"],["welcome-tezzardz","tezzardz"],["welcome-buildings","buildings"]]){
+    assert.equal(route(hash,faces.index)?.welcome,theme);
+    const pack=ctx.StampVisits.welcome(theme,20815,faces.index);
+    assert.equal(pack.marks.length,3);
+    assert.ok(faces.index(pack.pick)>=0);
+    for(const m of pack.marks){
+      assert.ok(m.x>0 && m.x<1150, hash+" stays on left page");
+      assert.ok(LIB[m.k] && !LIB[m.k].gen);
+    }
+    const encoded=sheets.encode({serial:223344,shape:0,sheet:4,log:pack.marks});
+    assert.equal(sheets.encode(sheets.decode(encoded,LIB)),encoded);
   }
   const {portableStampPad}=await import("../scripts/stamps-portable.mjs");
   assert.ok(portableStampPad().includes('href="https://officenoun.xyz/stamps/passport/"'));
+  assert.ok(portableStampPad().includes('href="https://officenoun.xyz/welcome/"'));
 });

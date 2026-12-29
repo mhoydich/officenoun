@@ -255,3 +255,22 @@ body.at-table .on-presence{display:none}
   .stock summary,.stock .tool,.stock #tourstart{font-size:12px;padding-inline:5px}
   .bookhead h2{font-size:24px}
 }
+/* Onboarding 2.0: welcome ribbon, async pass-along, tour chapters & progress */
+.welcome-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;margin-bottom:12px;border:1px solid var(--ink);background:#fffdf6;font-size:14px;line-height:1.38}
+.welcome-bar strong{font-weight:800}
+.welcome-bar a{font-weight:700;color:var(--red)}
+.welcome-bar button{flex:none;min-height:32px;padding:4px 10px;font-size:13px}
+.pass-along{margin-top:14px;padding-top:12px;border-top:1px dashed var(--rule);font-size:14px;line-height:1.4;color:var(--soft)}
+.pass-along p{margin:0 0 8px}
+.pass-along strong{color:var(--ink)}
+.chapters{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}
+.chapters button{min-height:32px;padding:5px 10px;font:800 13px/1.15 var(--grot);border:1px solid var(--rule);background:#fffaf48c}
+.chapters button[aria-pressed=true]{background:var(--ink);color:var(--sheet);border-color:var(--ink)}
+.progress-wrap{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;gap:4px;min-width:150px}
+.progbar{width:100%;max-width:190px;height:6px;background:var(--rule);overflow:hidden}
+.progbar i{display:block;height:100%;width:0%;background:var(--red);transition:width .25s ease}
+@media(max-width:540px){
+  .welcome-bar{flex-wrap:wrap;padding:9px 11px;font-size:13px;gap:8px}
+  .progress-wrap{margin-left:0;align-items:flex-start;width:100%}
+  .progbar{max-width:none}
+}

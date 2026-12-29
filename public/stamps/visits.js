@@ -86,6 +86,22 @@
       ["dream-skyship", "Paw Skyship", "Cat blimp", "ring", "/dream-street/#no-12", "No. 12 Paw Skyship by Meganeko1991"],
       ["dream-radio", "Rhapsody Radio", "Boombox house", "shield", "/dream-street/#no-36", "No. 36 Rhapsody Radio House by Meganeko1991"],
       ["dream-catcafe", "Tora Cat Cafe", "Tabby storefront", "oval", "/dream-street/#no-46", "No. 46 Tora Cat Cafe by Meganeko1991"]
+    ]],
+    ["Froggos", "more", [
+      ["froggos-1003", "Pink angler", "Polka cap", "ring", "/piece/froggos-1003/", "Froggos #1003 by lucas"],
+      ["froggos-1507", "Map frog", "Ribbon cap", "octagon", "/piece/froggos-1507/", "Froggos #1507 by lucas"],
+      ["froggos-1950", "Pebble frog", "Spotted cap", "arch", "/piece/froggos-1950/", "Froggos #1950 by lucas"],
+      ["froggos-2086", "Bolt frog", "Lightning cap", "shield", "/piece/froggos-2086/", "Froggos #2086 by lucas"],
+      ["froggos-2379", "Spiked frog", "Pebble horns", "oval", "https://objkt.com/tokens/KT1QqTVamPvqEHMCKkzvYN8mxsxCCYjQKsdD/2379", "Froggos #2379 by lucas"],
+      ["default-cat", "Default cat", "Laptop cat", "ticket", "/piece/default-cat/", "default_cat by lucas"]
+    ]],
+    ["Buildings", "more", [
+      ["turf-fire", "Fire Station", "Water tower bay", "shield", "/turf/#fire-station", "Fire Station #2593 by Turf"],
+      ["turf-shiba", "Shiba Co.", "Shiba storefront", "ring", "/turf/#shiba-co", "Shiba Co. #2390 by Turf"],
+      ["turf-books", "Turf Books", "Bookshop stack", "ticket", "/turf/#book-store", "Book Store #4628 by Turf"],
+      ["dream-teia", "Teia Coffee", "Espresso house", "flower", "/dream-street/#no-25", "No. 25 Teia Coffee by Meganeko1991"],
+      ["dream-ramen", "Nekoramen-Ya", "Cat ramen shop", "octagon", "/dream-street/#no-5", "No. 5 Nekoramen-Ya by Meganeko1991"],
+      ["dream-space", "Space Bar", "XTZ monitor", "arch", "/dream-street/#no-40", "No. 40 Space Bar by Meganeko1991"]
     ]]
   ];
   const stops = routes.flatMap(([tray, pack, entries]) => entries.map(([id,name,cut,frame,url,credit]) => ({
@@ -191,7 +207,7 @@
         arc(title,148,147,41);
         arc(date,148,149,32,true);
         for(const cx of [52,348])spark(cx,200,19,floral?4:5);
-        art(200,198,stop.id==="bell-and-signal"?194:/^(?:froggos-(?:1916|1155|110|279)|turf-(?:donuts|catcafe)|dream-skyship)$/.test(stop.id)?188:211);
+        art(200,198,stop.id==="bell-and-signal"?194:/^(?:froggos-(?:1916|1155|110|279|1003)|turf-(?:donuts|catcafe|shiba)|dream-(?:skyship|teia))$/.test(stop.id)?188:211);
         break;
       }
       case "arch":
@@ -345,7 +361,8 @@
 
   const spreads = [
     "Across the pond","After the bell","South Bay","On the record","Quiet hours","Last train",
-    "Pond roll call","Same hat club","Snazzy fukrs","Lizard lounge","Around Turf","Dream Street"
+    "Pond roll call","Same hat club","Snazzy fukrs","Lizard lounge","Around Turf","Dream Street",
+    "Full pond","Down the street"
   ];
   // The eight positions include two old or new travel marks. Lay out each
   // spread by hand so tall windows and narrow tickets get their own space.
@@ -398,13 +415,22 @@
       [360,495,292,-.12],[890,475,295,.13],[600,1130,302,.06],
       [1505,495,304,-.14],[2040,520,290,.14],[1795,1145,306,-.07],
       [280,1195,184,-.21,"Departure by sea"],[1430,1155,186,.17,"TOKYO"]
+    ],[
+      [385,495,304,-.13],[880,470,296,.14],[615,1135,306,-.06],
+      [1510,495,300,.14],[2045,515,288,-.14],[1810,1145,304,.08],
+      [275,1195,186,-.20,"TEZOS"],[1425,1165,182,.18,"Arrival by air"]
+    ],[
+      [375,495,300,.11],[885,475,296,-.14],[605,1135,304,.07],
+      [1505,495,304,-.13],[2040,515,292,.14],[1805,1145,304,-.08],
+      [280,1195,186,-.19,"EL SEGUNDO CA post"],[1430,1165,184,.18,"Departure by sea"]
     ]
   ];
   const inks = [
     [3,5,0,6,4,1,4,0],[4,0,3,5,3,0,1,6],[0,4,3,5,0,3,4,6],
     [4,0,5,3,6,0,4,5],[6,0,3,4,5,0,3,2],[4,5,3,0,6,4,0,5],
     [3,0,5,4,6,1,5,4],[4,3,0,2,5,1,3,6],[5,1,4,6,0,3,4,0],
-    [6,0,4,5,2,1,0,4],[4,1,0,5,3,6,4,0],[0,4,3,5,6,1,3,0]
+    [6,0,4,5,2,1,0,4],[4,1,0,5,3,6,4,0],[0,4,3,5,6,1,3,0],
+    [1,3,4,2,5,0,4,6],[0,4,3,5,1,6,4,3]
   ];
   const seeds=[987,682,497,2198,4201,545,382,762];
   function spread(n,day,index){
@@ -413,9 +439,62 @@
     }));
   }
 
+  // Half-stamped welcome sheets put Office Noun's marks on the left page and
+  // leave the entire right page open for a first-time visitor or a friend.
+  const welcomePacks = {
+    office: {
+      title: "Welcome passport",
+      pick: "El Segundo",
+      marks: [
+        ["Froggos",3,435,515,310,-.14],
+        ["Office Noun",0,840,545,280,.13],
+        ["Arrival by air",4,610,1115,295,-.09]
+      ]
+    },
+    froggos: {
+      title: "Pond welcome",
+      pick: "Map frog",
+      marks: [
+        ["Froggos",3,420,510,305,-.14],
+        ["Frog in a frog",5,855,545,290,.12],
+        ["Pink angler",1,615,1120,305,-.08]
+      ]
+    },
+    tezzardz: {
+      title: "Lizard lounge welcome",
+      pick: "Cool lizard",
+      marks: [
+        ["Tezzardz",5,425,520,305,-.14],
+        ["Royal lizard",4,855,530,290,.13],
+        ["Touching grass",3,620,1125,295,-.07]
+      ]
+    },
+    buildings: {
+      title: "Street walk welcome",
+      pick: "Nekoramen-Ya",
+      marks: [
+        ["Turf Office",0,430,520,305,-.13],
+        ["Fire Station",4,855,525,285,.14],
+        ["Teia Coffee",1,615,1125,295,-.08]
+      ]
+    }
+  };
+  function welcome(theme,day,index){
+    const spec=welcomePacks[theme]||welcomePacks.office;
+    return {
+      title:spec.title,
+      pick:spec.pick,
+      marks:spec.marks.map(([name,i,x,y,s,r],j)=>({
+        k:index(name),x,y,s,r,i,d:day,seed:seeds[j]
+      }))
+    };
+  }
+
   function route(hash,index){
-    const page=/^tour(?:-([1-9]|1[0-2]))?$/.exec(hash);
+    const page=/^tour(?:-([1-9]|1[0-4]))?$/.exec(hash);
     if(page)return {n:Number(page[1]||1)-1};
+    const greet=/^welcome(?:-(froggos|tezzardz|buildings))?$/.exec(hash);
+    if(greet)return {welcome:greet[1]||"office"};
     const pick=/^(stamp|cut)-([a-z0-9-]+)$/.exec(hash);
     if(!pick)return null;
     const position=stops.findIndex(s=>s.id===pick[2]);
@@ -423,5 +502,5 @@
     const s=stops[position],kind=index(pick[1]==="cut" ? s.cut : s.name);
     return {n:Math.floor(position/6),single:{position,kind}};
   }
-  root.StampVisits={install,stops,dateLine,paper,spreads,spread,route};
+  root.StampVisits={install,stops,dateLine,paper,spreads,spread,welcome,route};
 })(globalThis);

@@ -265,7 +265,7 @@ test("a changed button edits the pin, and only that pin", async () => {
   assert.equal(state.writes.filter((w) => w.startsWith("PATCH /channels/")).length, 1);
   assert.equal(pinOf(state, "the-channel").components[0].components[0].label, "watch");
   const ids = componentsOf(rooms[0].pins[0])[0].components.map((b) => b.custom_id ?? b.url);
-  assert.deepEqual(ids, ["m:desk:q", "m:dice:q", "m:what-is-on:q", "https://officenoun.xyz"]);
+  assert.deepEqual(ids, ["m:desk:q", "m:dice:q", "m:what-is-on:q", "https://officenoun.xyz/welcome/", "https://officenoun.xyz/stamps/"]);
 });
 
 test("pictures are only replaced when asked, and may be missing", async () => {
