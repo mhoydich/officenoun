@@ -56,7 +56,13 @@ Keep the first builds internal. Nobody at Apple reviews those. A build for outsi
 
 Run `node Tools/connect.mjs status` after an upload. If a build is in TestFlight and a tester is stuck at Invited, send the invitation once more, then open a case under TestFlight. Developers have reported this on accounts opened since October 2026.
 
-If the app ever needs an entitlement, archive with `CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY=- AD_HOC_CODE_SIGNING_ALLOWED=YES`, or the entitlement is lost before signing. Never publish that ad hoc build anywhere.
+### When the app needs a permission from Apple
+
+The iPhone app doesn't have any of what Apple calls entitlements yet. The first one goes in a file named after the part it's for: `Configuration/OfficeNoun.entitlements` for the app, `Configuration/OfficeNounWidget.entitlements` for the widget. Point `CODE_SIGN_ENTITLEMENTS` at it in `project.yml` too, so a build from Xcode has it. Write real values in it, not `$(…)`, because nothing fills those in.
+
+The archive isn't signed, and Apple's signing copies permissions from the signature it finds, so they'd be lost without a word. `Tools/allowed.sh` puts them in first. With one in there, an upload signs a copy to keep on that machine, looks at what came out, and stops if anything's missing. The simulators don't check any of this, so try it on a phone.
+
+Apple has to know about it as well, before the upload. A key can switch most of them on, but only a person who's signed in can make an app group (`group.xyz.officenoun.tv`), under **Certificates, Identifiers & Profiles**.
 
 ## Before outside testers
 

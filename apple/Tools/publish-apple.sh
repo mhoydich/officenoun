@@ -102,6 +102,8 @@ if [[ "$scheme" == OfficeNoun ]]; then
     if [[ -n "$coin" && -z "$found" ]]; then echo "Our coin didn't make it into the gift shop." >&2; exit 1; fi
     if [[ -z "$coin" && -n "$found" ]]; then echo "Our coin has got into the version for the store." >&2; exit 1; fi
 fi
+# The Mac app's signed already. The others get what they're allowed to do put in here, for Apple's signing to copy.
+if [[ "$sdk" != macosx ]]; then Tools/allowed.sh put "$app"; fi
 echo "Archived $bundle $version ($build)${coin:+, with our own coin in the gift shop}."
 if [[ "$upload" -eq 0 ]]; then exit 0; fi
 
@@ -124,22 +126,35 @@ private() {
         -e 's/("[A-Za-z]*[Nn]ame"[[:space:]]*:[[:space:]]*)"[^"]*"/\1"(name)"/g'
 }
 
-echo "Signing and uploading $version ($build)..."
-status=0
-xcodebuild -exportArchive \
-    -archivePath "$archive" \
-    -exportPath "$work/export" \
-    -exportOptionsPlist "$work/ExportOptions.plist" \
-    -allowProvisioningUpdates \
-    -authenticationKeyPath "$key" \
-    -authenticationKeyID "$ASC_KEY_ID" \
-    -authenticationKeyIssuerID "$ASC_ISSUER_ID" 2>&1 | private || status=$?
-if [[ "$status" -ne 0 ]]; then
+sign() {    # <options> <folder>
+    local status=0
+    xcodebuild -exportArchive \
+        -archivePath "$archive" \
+        -exportPath "$2" \
+        -exportOptionsPlist "$1" \
+        -allowProvisioningUpdates \
+        -authenticationKeyPath "$key" \
+        -authenticationKeyID "$ASC_KEY_ID" \
+        -authenticationKeyIssuerID "$ASC_ISSUER_ID" 2>&1 | private || status=$?
+    if [[ "$status" -eq 0 ]]; then return; fi
     # That can be one vague line. Apple's own reason is in the log Xcode leaves behind.
     echo "From Xcode's own log:" >&2
     { find "${TMPDIR:-/tmp}" -maxdepth 2 -path '*.xcdistributionlogs/*' -name '*.log' -exec \
         grep -hiE 'error domain|error:|denied|forbidden|permission|agreement|missingApp|ITMS-' {} + \
         | private | cut -c1-400 | awk '!seen[$0]++' | tail -n 40; } >&2 || true
     exit "$status"
+}
+
+if [[ "$sdk" != macosx ]] && Tools/allowed.sh asks "$app"; then
+    # A permission that gets lost on the way doesn't say so. So one's signed to keep here first, and looked at.
+    cp "$work/ExportOptions.plist" "$work/Keep.plist"
+    plutil -replace destination -string export "$work/Keep.plist"
+    echo "Signing one to look at..."
+    sign "$work/Keep.plist" "$work/look"
+    unzip -q "$work"/look/*.ipa -d "$work/look"
+    Tools/allowed.sh look "$work/look/Payload/$scheme.app"
 fi
+
+echo "Signing and uploading $version ($build)..."
+sign "$work/ExportOptions.plist" "$work/export"
 echo "Sent $version ($build) to App Store Connect."

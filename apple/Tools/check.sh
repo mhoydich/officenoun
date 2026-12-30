@@ -20,6 +20,7 @@ case "${1:-offline}" in
         plutil -lint Configuration/*.plist Configuration/*.entitlements Release/*.plist Resources/PrivacyInfo.xcprivacy \
             OfficeNoun.xcodeproj/project.pbxproj
         xmllint --noout --nonet OfficeNoun.xcodeproj/xcshareddata/xcschemes/*.xcscheme
+        bash Tests/allowed.sh
         if command -v node >/dev/null; then
             node --test Tests/connect.test.mjs
         else
