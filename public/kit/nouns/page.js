@@ -3,6 +3,7 @@ import { dress, kit, sheet, trace, decode } from "./derive.js";
 
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const HOME = "https://officenoun.xyz/kit/nouns/", ACROSS = 16;
+const asked = document.getElementById(location.hash.slice(1));      // somebody was sent to one part of the page
 const KINDS = { all: "All", animals: "Animals", food: "Food", machines: "Machines", places: "Places", things: "Things" };
 const WORDS = {
   animals: { eyebrow: "the front step", title: "Visiting hours", line: "Somebody's asleep on the keyboard.", yes: "Say hello", no: "Back away slowly", t1: "Visitors", t2: "Treats left", t2s: "he counted", card: "He came in through the window on Tuesday. He has a badge now.", list: "Who's in", l1: "The quiet one", l1s: "Under the desk.", l2: "The loud one", l2s: "You'll know.", l3: "The new one", l3s: "Hasn't picked a chair.", ask: "What should he call you?", hint: "something short", s1: "Quiet, please", s2: "Leave the door open", c1: "I fed him", c2: "I fed him twice", slide: "How close can you get?", n1: "He's out.", n1s: "Check under the desk.", h1: "Visitor", e1: "Nobody's here.", d1: "Did you bring a snack?" },
@@ -138,5 +139,6 @@ new IntersectionObserver(e => { $("#dock").hidden = e[0].isIntersecting; }).obse
 
 async function arrive() { const h = decodeURIComponent(location.hash.slice(1)).toLowerCase().split("."); if (h.length === 4 && await custom({ head: h[0], body: h[1], glasses: h[2], accessory: h[3] }, true)) return true; return house(h[0], true); }
 if (!await arrive()) house(document.documentElement.dataset.first, true);
-$(`.f[aria-pressed=true]`)?.scrollIntoView({ block: "nearest", inline: "center" }); if (!["#parts", "#take", "#how", "#dress", "#all"].some(h => location.hash === h)) scrollTo(0, 0);
+$(`.f[aria-pressed=true]`)?.scrollIntoView({ block: "nearest", inline: "center" });
+if (asked) asked.scrollIntoView(); else scrollTo(0, 0);
 addEventListener("hashchange", arrive);

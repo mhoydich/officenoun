@@ -120,6 +120,8 @@
 .ou .ou-dialog, .ou.ou-dialog { width: min(420px, calc(100vw - 32px)); padding: 28px; border: 0; background: var(--ou-card); color: var(--ou-ink); text-align: center; }
 .ou .ou-dialog::backdrop, .ou.ou-dialog::backdrop { background: color-mix(in srgb, var(--ou-ink) 55%, transparent); }
 
+.ou .ou-dialog .ou-ctas { justify-content: center; margin: 20px 0 0; }
+
 /* ---- nothing here yet ---- */
 .ou .ou-empty { display: grid; justify-items: center; gap: 4px; padding: 28px 24px 30px; background: var(--ou-gray); text-align: center; }
 .ou .ou-empty::before { content: ""; width: 128px; height: 128px; margin-bottom: 10px; background: var(--n-face) 0 0 / 128px 128px no-repeat; image-rendering: pixelated; }
