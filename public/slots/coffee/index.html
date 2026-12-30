@@ -482,7 +482,7 @@
           headEl.textContent = out.headline;
           metaEl.textContent = out.meta + " · CC0 office game · no wagers";
 
-          const tweet = "pulled the lever on " + ED.osTitle.split(" — ")[0] + " [" + serial + "]:\n" + out.headline + "\n" + out.meta + "\npass the lever -> " + window.location.href + " @officenoun @nounsmoneyxyz";
+          const tweet = "pulled the lever on " + ED.osTitle.split(" — ")[0] + " [" + serial + "]:\n" + out.headline + "\n" + out.meta + "\npass the lever -> " + window.location.href + " @officenoun @frogdotfun";
           tweetBtn.href = "https://x.com/intent/tweet?text=" + encodeURIComponent(tweet);
           const tumblrCap = ED.osTitle.split(" — ")[0] + " [" + serial + "] — " + out.headline + " (" + out.meta + "). Play the CC0 Office Noun x Nouns Money breakroom game (zero cash value, 100% wins): " + window.location.href;
           tumblrBtn.href = "https://www.tumblr.com/widgets/share/tool?canonicalUrl=" + encodeURIComponent(window.location.href) + "&title=" + encodeURIComponent(ED.osTitle) + "&caption=" + encodeURIComponent(tumblrCap) + "&tags=" + encodeURIComponent("nouns money,office noun,cc0,pixel art,breakroom games,tezos");
