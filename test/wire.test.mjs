@@ -209,3 +209,13 @@ test("the rss feed carries the same posts, with pictures, and nothing early", as
   assert.doesNotMatch(tricky, /<b>/);
   assert.equal(wireRss(list, site, 0).includes("<item>"), false);
 });
+
+test("the site's first feed address carries the wire too, without the posts that stay on the wire and X", async (t) => {
+  const dir = await mkdtemp(path.join(tmpdir(), "wire-"));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  await buildWire(root, dir, site, later);
+  const xml = await readFile(path.join(dir, "feed.xml"), "utf8"), out = list.filter((e) => e.distribution !== "wire-and-x");
+  assert.match(xml, /<title>Office Noun<\/title>/); assert.match(xml, /href="https:\/\/officenoun\.xyz\/feed\.xml" rel="self"/);
+  assert.equal(xml.match(/<item>/g).length, out.length);
+  for (const e of list) assert.equal(xml.includes(`/wire/#${e.id}<`), out.includes(e), e.id);
+});

@@ -18,5 +18,5 @@
   {"name": "farcaster", "handle": "officenoun", "url": "https://farcaster.xyz/officenoun", "what": "short notes and pictures.", "colour": "#b79bff", "state": "coming"},
   {"name": "tumblr", "handle": "officenoun.tumblr.com", "url": "https://officenoun.tumblr.com/", "what": "the pictures, filed.", "colour": "#8fb4ff", "state": "coming"},
   {"name": "pinterest", "handle": "officenoun", "url": "https://www.pinterest.com/officenoun/", "what": "the posters.", "colour": "#ff5f3f", "state": "coming"},
-  {"name": "discord", "handle": "office noun", "url": "https://discord.com/", "what": "a room to sit in.", "colour": "#8fb4ff", "state": "coming"}
+  {"name": "discord", "handle": "officenoun.xyz/discord", "url": "https://officenoun.xyz/discord/", "what": "a room to sit in.", "colour": "#8fb4ff", "state": "live"}
 ]

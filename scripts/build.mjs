@@ -8,6 +8,7 @@ import { buildMuseum } from "./museum.mjs";
 import { buildStore } from "./store.mjs";
 import { buildRailPost } from "./rail-post.mjs";
 import { buildDiscovery } from "./discovery.mjs";
+import { changed, fileDates } from "./changed.mjs";
 import { buildFloorWatch } from "./streams/watch.mjs";
 import { buildReceipts } from "./receipts.mjs";
 import { buildWire } from "./wire.mjs";
@@ -599,13 +600,15 @@ await buildInterns(root, distDir);
 await buildLinkedin(root, distDir, config.siteUrl);
 await buildHorsePages(distDir, config.siteUrl);
 buildRailPost(distDir);
-await buildDiscovery(distDir, config.siteUrl, JSON.parse(await readFile(path.join(root, "data", "search.json"), "utf8")).pages, languages.all);
+// The front door, the org chart and today have something new on them every day. The rest go by the last commit that touched them.
+const dates = fileDates(root);
+await buildDiscovery(distDir, config.siteUrl, JSON.parse(await readFile(path.join(root, "data", "search.json"), "utf8")).pages, languages.all, (routes) => changed(dates, routes, ["", "org/", "today/"], dateIso));
 
 // Inject live Office Noun presence dock across the built HTML pages in dist/, but not everywhere.
 // Some pages promise that nothing's sent or that nobody's counting, some are for sitting quietly, some get printed,
 // and some have something standing where the dock would go. A new page like that belongs on this list;
 // one that makes the promise in its own words is left alone by itself.
-const UNSEEN = new Set(["arcade/air-mail", "arcade/pencil-putt", "arcade/night-garden", "films", "kit/passport", "open", "agree", "app", "badge", "block", "build", "chess", "countersign", "doors", "ducks", "fire", "floor-three", "grievances", "hum", "interns", "just-now", "leaving", "links", "live/five-doors", "live/roll-call", "live/new", "live/walls", "lot", "network", "out", "paper", "paper-chain", "paper-noun", "pets", "photo", "by", "pickle", "piece", "printer", "privacy",
+const UNSEEN = new Set(["arcade/air-mail", "arcade/pencil-putt", "arcade/night-garden", "films", "kit/passport", "open", "agree", "app", "badge", "block", "build", "chess", "countersign", "desk", "doors", "ducks", "fire", "floor-three", "grievances", "hum", "interns", "just-now", "leaving", "links", "live/five-doors", "live/roll-call", "live/new", "live/walls", "lot", "network", "out", "paper", "paper-chain", "paper-noun", "pets", "photo", "by", "pickle", "piece", "printer", "privacy",
   "settle", "shelf", "sit", "stamps/603", "stamps/noggles", "stamps/squishies", "straight-line", "stretch", "strike", "support", "thanks", "track/3d", "track/book", "track/bulletin", "track/horse", "track/stewball", "track/ticket", "tree", "tv", "twelve", "two", "useful", "walk", "window", "wire/paid", "wire/media-kit", "wire/case-study"]);
 const PROMISE = /nobody.{0,3}s counting|no tracking|nothing(?:.{0,3}s| is) (?:sent|kept|stored)|nothing leaves|not? track you/i;
 const unseen = (file) => { const parts = path.relative(distDir, path.dirname(file)).split(path.sep); return parts.some((_, i) => UNSEEN.has(parts.slice(0, i + 1).join("/"))); };
@@ -623,7 +626,7 @@ async function injectPresence(dir) {
     const full = path.join(dir, entry.name);
     if (entry.isDirectory()) {
       await injectPresence(full);
-    } else if (entry.isFile() && entry.name.endsWith(".html")) {
+    } else if (entry.isFile() && entry.name.endsWith(".html") && entry.name !== "404.html") {
       const html = await readFile(full, "utf8");
       if (!html.includes("</body>") || unseen(full) || PROMISE.test(html)) continue;
       let next = html;

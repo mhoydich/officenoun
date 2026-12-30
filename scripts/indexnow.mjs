@@ -6,15 +6,41 @@
 export const HOST = "officenoun.xyz", KEY = "a73e6a50bdf412910c89e3fbb30525da";
 const SITE = `https://${HOST}/`;
 
-// which pages do these files belong to? a file belongs to the nearest page above it that's in the sitemap. pictures for posts and data don't count
-export function pagesFor(files, urls) {
-  const routes = urls.map((u) => u.slice(SITE.length)).sort((a, b) => b.length - a.length), out = new Set();
-  for (const f of files) {
-    const m = /^public\/(.+)$/.exec(f); if (!m || /^(punched|receipts|crew)\//.test(m[1])) continue;
-    if (m[1] === "index.html") { out.add(SITE); continue; }
-    const r = routes.find((r) => r && m[1].startsWith(r)); if (r) out.add(SITE + r);
+// Some pages aren't a file under public/. Most of those go by name: src/exits.template.html and data/exits.json make /exits/, and data/words/ja.json makes /ja/.
+// These are the ones that don't. The list lives here because the job that runs this only fetches this one file.
+const MADE = [
+  [/^readouts\/|^src\/index\.template\.html$/, ""],
+  [/^src\/bench-study\.template\.html$/, "bench/study/"],
+  [/^data\/linkedin-queue\.json$|^scripts\/linkedin-page\.mjs$/, "linkedin/"],
+  [/^src\/rail-post\//, "stamps/603/"],
+  [/^data\/paid-wire\.json$/, "wire/paid/", "wire/media-kit/", "wire/case-study/"],
+  [/^data\/paid-wire-receipts\.json$/, "wire/paid/receipt/"],
+  [/^scripts\/museum(-cards)?\.mjs$/, "shelf/games/", "shelf/games/cards/"],
+  [/^scripts\/horse-pages\.mjs$|^public\/track\/book\/totals\.json$/, "track/horse/*"],
+  [/^public\/live\/index\.html$/, "live/floor/"]
+];
+// which pages does this file belong to? the nearest page above it that's in the sitemap, or what it's made into. pictures for posts and data don't count
+export function routesOf(file, routes) {
+  const out = new Set();
+  for (const [pattern, ...targets] of MADE) {
+    if (!pattern.test(file)) continue;
+    for (const target of targets) {
+      if (target.endsWith("*")) {
+        for (const route of routes) if (route.startsWith(target.slice(0, -1))) out.add(route);
+      } else if (routes.includes(target)) out.add(target);
+    }
   }
-  return [...out].sort();
+  const name = /^(?:src|data|data\/words)\/([a-z0-9-]+)(?:\.template\.html|\.json)$/.exec(file)?.[1]; if (name && routes.includes(name + "/")) out.add(name + "/");
+  const m = /^public\/(.+)$/.exec(file);
+  if (m && !/^(punched|receipts|crew)\/(?!index\.html$)/.test(m[1])) {
+    if (m[1] === "index.html" && routes.includes("")) out.add("");
+    else { const near = routes.filter((r) => r && m[1].startsWith(r)).sort((a, b) => b.length - a.length)[0]; if (near) out.add(near); }
+  }
+  return [...out];
+}
+export function pagesFor(files, urls) {
+  const routes = urls.map((u) => u.slice(SITE.length));
+  return [...new Set(files.flatMap((f) => routesOf(f, routes)))].map((r) => SITE + r).sort();
 }
 export const body = (urlList) => ({ host: HOST, key: KEY, keyLocation: `${SITE}${KEY}.txt`, urlList });
 
