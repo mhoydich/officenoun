@@ -1,3 +1,14 @@
 {
-  "read me": "Which pictures belong on each device's page, in order. \"pictures <folder>\" writes this, and \"look\" checks Apple's page against it. There's nothing to change by hand."
+  "read me": "Which pictures belong on each device's page, in order. \"pictures <folder>\" writes this, and \"look\" checks Apple's page against it. There's nothing to change by hand.",
+  "ios": {
+    "1.png": "ec390879b28e142066724b44b1d7ae55",
+    "2.png": "1eed2f48eccc4bee6462f4a494195911",
+    "3.png": "d63eea318a2e295cc30e04a5bb53cd72",
+    "4.png": "9aee57ee85cd8cab11205bad535b51f6",
+    "5.png": "ca220f1430b90e7644ddc82173c76639",
+    "6.png": "be06728194efbf26b3d40642bc9fc4f0",
+    "7.png": "fa62fec39f97a0abb7e8cffb1c227da5",
+    "8.png": "61da410952de017efecda45d2dfd8e25",
+    "9.png": "d3a2d9396f6880384101674de1a9efa0"
+  }
 }
