@@ -14,17 +14,17 @@ struct Signpost: View {
             Color.clear
             // If he's got something to say, that's where he says it, and there isn't a sign until he's finished.
             if !talking {
-                // The biggest one there's room for, and the name's on all of them.
+                // The biggest one there's room for. The name's on all of them, and so is whoever made what's in there: the squares go first.
                 ViewThatFits(in: .vertical) {
-                    card(rows: 2, words: true)
-                    card(rows: 1, words: true)
-                    card(rows: 1, words: false)
-                    card(rows: 0, words: false)
+                    card(rows: 2, all: true)
+                    card(rows: 1, all: true)
+                    card(rows: 1, all: false)
+                    card(rows: 0, all: false)
                 }
                 .frame(width: space.width, height: space.height, alignment: .bottom)
                 .dynamicTypeSize(...DynamicTypeSize.accessibility3)
                 .background(alignment: .bottom) { stand.offset(y: plan.floor + 1 - space.maxY) }
-                .offset(y: space.minY)
+                .offset(x: space.midX - plan.size.width / 2, y: space.minY)
                 .transition(.opacity)
             }
         }
@@ -35,18 +35,19 @@ struct Signpost: View {
 
     /// Under the picture at the far end and over everybody's heads.
     static func space(_ plan: Plan) -> CGRect {
+        if let lying = plan.lying { return lying.beside } // next to the door, so you can see right in
         let height = plan.floor - plan.lintel, top = plan.lintel + 11 + (height - 11) * 0.63 * 0.76 + 14
-        let width = min(plan.size.width - plan.sill * 2 - 22 - 24, 320), end = plan.size.height - plan.person + 2
-        return CGRect(x: (plan.size.width - width) / 2, y: top, width: width, height: max(60, end - top))
+        let width = min(plan.doorway.width - 22 - 24, 320), end = plan.size.height - plan.person + 2
+        return CGRect(x: plan.clear.midX - width / 2, y: top, width: width, height: max(60, end - top))
     }
 
-    private func card(rows: Int, words: Bool) -> some View {
+    func card(rows: Int, all: Bool) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             Text(sign.heading).font(Look.medium(15, .subheadline)).foregroundStyle(sign.occasion == nil ? Look.pencil : Look.rust).lineLimit(1).minimumScaleFactor(0.6)
             Text(sign.name).font(Look.bold(27)).foregroundStyle(Look.ink).lineLimit(1).minimumScaleFactor(0.5).padding(.top, -3)
-            if rows > 0 { Squareful(kinds: sign.kinds, rows: rows, place: place, museum: museum).padding(.top, 7) }
-            if words {
-                Text(sign.credits + (sign.extra.map { " " + $0 } ?? "")).font(Look.medium(14, .footnote)).foregroundStyle(Look.pencil).lineSpacing(1).fixedSize(horizontal: false, vertical: true).padding(.top, 8)
+            if rows > 0 { Squareful(sign: sign, rows: rows, place: place, museum: museum).padding(.top, 7) }
+            if let words = all ? sign.credits + (sign.extra.map { " " + $0 } ?? "") : sign.by {
+                Text(words).font(Look.medium(14, .footnote)).foregroundStyle(Look.pencil).lineSpacing(1).lineLimit(all ? nil : 2).minimumScaleFactor(all ? 1 : 0.5).fixedSize(horizontal: false, vertical: all).padding(.top, rows > 0 ? 8 : 2)
             }
         }
         .padding(.horizontal, 16)
@@ -72,17 +73,17 @@ struct Signpost: View {
 /// A square for every picture, in the colour of the wall it's on and the order you'll come to them.
 /// They fill up while he waits, and when they're all there he goes in.
 private struct Squareful: View {
-    let kinds: [Picture.Kind]
+    let sign: Placard
     let rows: Int
     let place: Int
     let museum: Museum
 
     var body: some View {
-        let across = max(1, (kinds.count + rows - 1) / rows), gap: CGFloat = rows == 1 ? 2 : 4
+        let kinds = sign.kinds, across = max(1, (kinds.count + rows - 1) / rows), gap: CGFloat = rows == 1 ? 2 : 4
         TimelineView(.periodic(from: .now, by: 0.25)) { _ in
             let full = filled
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: gap), count: across), spacing: gap) {
-                ForEach(kinds.indices, id: \.self) { i in square(kinds[i], on: i < full) }
+                ForEach(kinds.indices, id: \.self) { i in square(i, on: i < full) }
             }
             .animation(.easeOut(duration: 0.3), value: full)
         }
@@ -90,15 +91,15 @@ private struct Squareful: View {
 
     /// On your own there's nobody to wait for, and in a doorway you're only passing it's how it'll look when you get there.
     private var filled: Int {
-        guard museum.withOwl, museum.owlStop == place else { return museum.owlStop == place - 1 ? 0 : kinds.count }
-        return Int((museum.elapsed / (Round.hello - 0.6) * Double(kinds.count)).rounded(.down)) + 1
+        guard museum.withOwl, museum.owlStop == place else { return museum.owlStop == place - 1 ? 0 : sign.kinds.count }
+        return Int((museum.elapsed / (Round.hello - 0.6) * Double(sign.kinds.count)).rounded(.down)) + 1
     }
 
-    private func square(_ kind: Picture.Kind, on: Bool) -> some View {
-        Rectangle().fill(Look.color(Look.wall(kind) * 1.12 + 0.02)).opacity(on ? 1 : 0.13)
+    private func square(_ i: Int, on: Bool) -> some View {
+        Rectangle().fill(Look.color(Look.wall(sign.walls[i]) * 1.12 + 0.02)).opacity(on ? 1 : 0.13)
             .aspectRatio(1, contentMode: .fit)
             .overlay {
-                if let drawing = Glyph.image(kind) {
+                if let drawing = Glyph.image(sign.kinds[i]) {
                     GeometryReader { space in
                         Image(decorative: drawing, scale: 1).resizable().interpolation(.none)
                             .frame(width: space.size.width * 0.7, height: space.size.height * 0.7)

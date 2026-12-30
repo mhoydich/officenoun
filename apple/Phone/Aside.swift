@@ -15,6 +15,7 @@ struct Aside: View {
     let still: Bool
     let pass: () -> Void
     @ScaledMetric(relativeTo: .body) private var type: CGFloat = 1
+    @Environment(\.dynamicTypeSize) private var letters
     private static let goes = Animation.easeOut(duration: 0.14)
 
     var body: some View {
@@ -37,7 +38,7 @@ struct Aside: View {
             }
         }
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-        .frame(width: spot.size.width - spot.margin * 2, height: up ? spot.size.height - spot.split(type) + 14 : spot.size.height * 0.58, alignment: .bottomLeading)
+        .frame(width: spot.size.width - spot.margin * 2, height: up ? spot.size.height - spot.split(type) + 14 : spot.size.height * 0.52, alignment: .bottomLeading)
         .frame(height: spot.size.height, alignment: .bottom)
         .offset(x: spot.margin)
         .opacity(says.isEmpty ? 0 : 1)
@@ -49,7 +50,7 @@ struct Aside: View {
         ForEach(Array(says.enumerated()), id: \.element) { i, line in
             let size = (i == 0 ? 25 : 19) * much
             ZStack(alignment: .topLeading) {
-                Text(line).font(Look.medium(size)).lineSpacing(1).minimumScaleFactor(0.6).hidden()
+                Text(Spoken.set(line, big: letters.isAccessibilitySize)).font(Look.medium(size)).lineSpacing(1).minimumScaleFactor(0.6).hidden()
                 if i < said { Spoken(text: line, size: size, still: still).opacity(i == 0 ? 1 : 0.72).transition(.opacity) }
             }
             .transition(.asymmetric(insertion: .opacity, removal: .opacity.animation(Self.goes)))

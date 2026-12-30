@@ -14,6 +14,8 @@ struct Colleagues: View {
     @State private var pickedDate = Date.now
     @State private var scrubDay: Int?
     @State private var swipeOffset: CGFloat = 0
+    @GestureState private var swiping = false
+    @GestureState private var sliding = false
     @State private var pinchScale: CGFloat = 1
     @State private var touch = Touch()
     @State private var lastTick = Date.distantPast
@@ -43,6 +45,9 @@ struct Colleagues: View {
     private var visibleDay: Int { scrubDay ?? selectedDay }
     private var referenceNow: Date { OfficeCalendar.date(for: staffCount).addingTimeInterval(43_200) }
     private static let tick = [Touch.Bump(strength: 0.28, sharpness: 0.88)]
+    /// What's on the wall is cream, and what matters less is a bit less of it. Whoever's in today is gilt.
+    private static let quiet = Look.cream.opacity(0.74), rule = Look.cream.opacity(0.16)
+    fileprivate static let paper = LinearGradient(colors: [Look.paper, Color(rgb: 0xf1e6d0)], startPoint: .top, endPoint: .bottom)
 
     var body: some View {
         GeometryReader { space in
@@ -79,13 +84,15 @@ struct Colleagues: View {
                 )
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(Look.paper.ignoresSafeArea())
         }
         .wayOut(act: onClose)
-        .background(Look.paper.ignoresSafeArea())
-        .foregroundStyle(Look.ink)
+        .background { Indoors(door: .colleagues) }
+        .foregroundStyle(Look.cream)
         .accessibilityAction(.escape, onClose)
-        .environment(\.colorScheme, .light)
+        // If the phone takes the touch away halfway, whatever you were pushing goes home by itself.
+        .onChange(of: swiping) { if !swiping, swipeOffset != 0 { withAnimation(still ? nil : .spring(response: 0.34, dampingFraction: 0.84)) { swipeOffset = 0 } } }
+        .onChange(of: sliding) { if !sliding, let day = scrubDay { (selectedDay, scrubDay) = (day, nil) } }
+        .preferredColorScheme(.dark)
         .sheet(isPresented: $findingDate) {
             ColleagueDateSheet(
                 roster: roster,
@@ -123,7 +130,7 @@ struct Colleagues: View {
                     .padding(.leading, -11)
                 }
             }
-            Rectangle().fill(Look.ink).frame(height: 1)
+            Rectangle().fill(Self.rule).frame(height: 1)
         }
         .padding(.horizontal, inset)
         .padding(.top, level)
@@ -133,12 +140,15 @@ struct Colleagues: View {
         VStack(alignment: .leading, spacing: 1) {
             Text("colleagues")
                 .font(Look.bold(24, .title2))
-                .foregroundStyle(Look.ink)
+                .lineLimit(1)
+                .minimumScaleFactor(0.5)
                 .accessibilityAddTraits(.isHeader)
             Text(showingWall ? "\(String(staffCount)) staff · \(Roster.departments.count) departments" : subtitle(for: visibleDay))
                 .font(Look.medium(13, .caption))
                 .monospacedDigit()
-                .foregroundStyle(visibleDay == staffCount && !showingWall ? Look.rust : Look.pencil)
+                .lineLimit(2)
+                .minimumScaleFactor(0.5)
+                .foregroundStyle(visibleDay == staffCount && !showingWall ? Look.gilt : Self.quiet)
         }
     }
 
@@ -156,7 +166,6 @@ struct Colleagues: View {
         } label: {
             Image(systemName: showingWall ? "rectangle.portrait" : "square.grid.3x3")
                 .font(.system(size: 16, weight: .semibold))
-                .foregroundStyle(Look.ink)
                 .frame(minWidth: 44, minHeight: 44)
                 .contentShape(Rectangle())
         }
@@ -171,7 +180,6 @@ struct Colleagues: View {
         } label: {
             Image(systemName: "calendar")
                 .font(.system(size: 16, weight: .semibold))
-                .foregroundStyle(Look.ink)
                 .frame(minWidth: 44, minHeight: 44)
                 .contentShape(Rectangle())
         }
@@ -196,108 +204,120 @@ struct Colleagues: View {
         let cap = typeSize.isAccessibilitySize
             ? min(184, space.width - inset * 2)
             : compact
-                ? min(160, space.width - inset * 2)
+                ? min(150, space.width - inset * 2)
                 : min(space.width - inset * 2, space.height * 0.34)
-        let portraitSide = max(128, min(288, floor(cap / 32) * 32))
+        let portraitSide = max(128, min(288, floor(cap / 32) * 32)), less = typeSize.isAccessibilitySize ? portraitSide : max(128, portraitSide - 32)
 
-        return VStack(spacing: 0) {
-            ScrollView(.vertical) {
-                VStack(alignment: .leading, spacing: 0) {
-                    portraitCard(noun: noun, side: portraitSide)
-                        .padding(.top, compact ? 12 : 18)
-                        .offset(x: still ? 0 : swipeOffset * 0.28)
-                        .gesture(
-                            DragGesture(minimumDistance: 18)
-                                .onChanged { move in
-                                    guard abs(move.translation.width) > abs(move.translation.height) else { return }
-                                    swipeOffset = max(-84, min(84, move.translation.width))
-                                }
-                                .onEnded { move in
-                                    let dx = move.predictedEndTranslation.width
-                                    withAnimation(still ? nil : .spring(response: 0.34, dampingFraction: 0.84)) {
-                                        swipeOffset = 0
-                                    }
-                                    guard abs(move.translation.width) > abs(move.translation.height) else { return }
-                                    // Today is first; swiping left steps further back in time, swiping right returns toward today.
-                                    if dx < -70 {
-                                        step(by: -1)
-                                    } else if dx > 70 {
-                                        step(by: 1)
-                                    }
-                                }
-                        )
+        // While your thumb's on the ruler there's a note over it, and whichever line is last makes way for that.
+        let scrubbing = scrubDay != nil
 
-                    VStack(alignment: .leading, spacing: compact ? 3 : 5) {
-                        metaPair(
-                            Text("no. \(String(day))")
-                                .font(Look.bold(15, .subheadline))
-                                .monospacedDigit()
-                                .foregroundStyle(isToday ? Look.rust : Look.pencil),
-                            Text(startedCaption(for: day, isToday: isToday, isFuture: isFuture))
-                                .font(Look.medium(14, .subheadline))
-                                .foregroundStyle(Look.pencil)
-                        )
-                        Text(PassCopy.quiet(noun.headLabel))
-                            .font(Look.bold(space.width < 350 ? 24 : 28, .title))
-                            .foregroundStyle(Look.ink)
-                            .fixedSize(horizontal: false, vertical: true)
-                        Text(captionLine(for: noun))
-                            .font(Look.medium(15, .subheadline))
-                            .foregroundStyle(Look.pencil)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                    .padding(.top, compact ? 12 : 16)
-
-                    Rectangle().fill(Look.ink.opacity(0.22)).frame(height: 1).padding(.vertical, compact ? 10 : 13)
-
-                    Button {
-                        activeDepartment = noun.department
-                        setWall(true)
-                    } label: {
-                        metaPair(
-                            Text("department")
-                                .font(Look.medium(14, .footnote))
-                                .foregroundStyle(Look.pencil),
-                            HStack(spacing: 5) {
-                                Text(PassCopy.quiet(noun.department))
-                                    .font(Look.bold(15, .footnote))
-                                    .foregroundStyle(Look.ink)
-                                Image(systemName: "arrow.up.right")
-                                    .font(.system(size: 11, weight: .semibold))
-                                    .foregroundStyle(Look.pencil)
-                                    .accessibilityHidden(true)
+        func page(roll: Bool, side: CGFloat) -> some View {
+            VStack(alignment: .leading, spacing: 0) {
+                portrait(noun: noun, side: side, compact: compact)
+                    .padding(.top, compact ? 8 : 14)
+                    .offset(x: still ? 0 : swipeOffset * 0.28)
+                    .gesture(
+                        DragGesture(minimumDistance: 18)
+                            .updating($swiping) { _, on, _ in on = true }
+                            .onChanged { move in
+                                guard abs(move.translation.width) > abs(move.translation.height) else { return }
+                                swipeOffset = max(-84, min(84, move.translation.width))
                             }
-                        )
-                        .frame(minHeight: 36)
-                        .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel("department, \(PassCopy.quiet(noun.department))")
-                    .accessibilityHint("opens the wall of faces for \(PassCopy.quiet(noun.department))")
+                            .onEnded { move in
+                                let dx = move.predictedEndTranslation.width
+                                withAnimation(still ? nil : .spring(response: 0.34, dampingFraction: 0.84)) {
+                                    swipeOffset = 0
+                                }
+                                guard abs(move.translation.width) > abs(move.translation.height) else { return }
+                                // Today is first; swiping left steps further back in time, swiping right returns toward today.
+                                if dx < -70 {
+                                    step(by: -1)
+                                } else if dx > 70 {
+                                    step(by: 1)
+                                }
+                            }
+                    )
 
-                    Rectangle().fill(Look.ink.opacity(0.14)).frame(height: 1).padding(.vertical, compact ? 8 : 11)
+                VStack(alignment: .leading, spacing: compact ? 3 : 5) {
+                    metaPair(
+                        Text("no. \(String(day))\(noun.isOriginal ? " · original" : "")")
+                            .font(Look.bold(15, .subheadline))
+                            .monospacedDigit()
+                            .foregroundStyle(isToday ? Look.gilt : Self.quiet),
+                        Text("\(isFuture ? "starts" : "started") \(PassCopy.quiet(OfficeCalendar.caption(for: day)))")
+                            .font(Look.medium(14, .subheadline))
+                            .foregroundStyle(Self.quiet)
+                    )
+                    Text(PassCopy.quiet(noun.headLabel))
+                        .font(Look.bold(space.width < 350 ? 24 : 28, .title))
+                        .fixedSize(horizontal: false, vertical: true)
+                    Text(captionLine(for: noun))
+                        .font(Look.medium(15, .subheadline))
+                        .foregroundStyle(Self.quiet)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .padding(.top, compact ? 12 : 16)
+
+                Rectangle().fill(Self.rule).frame(height: 1).padding(.vertical, compact ? 6 : 13)
+
+                Button {
+                    activeDepartment = noun.department
+                    setWall(true)
+                } label: {
+                    metaPair(
+                        Text("department")
+                            .font(Look.medium(14, .footnote))
+                            .foregroundStyle(Self.quiet),
+                        HStack(spacing: 5) {
+                            Text(PassCopy.quiet(noun.department))
+                                .font(Look.bold(15, .footnote))
+                            Image(systemName: "arrow.up.right")
+                                .font(.system(size: 11, weight: .semibold))
+                                .foregroundStyle(Self.quiet)
+                                .accessibilityHidden(true)
+                        }
+                    )
+                    .frame(minHeight: 36)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .opacity(scrubbing && !roll ? 0 : 1)
+                .accessibilityLabel("department, \(PassCopy.quiet(noun.department))")
+                .accessibilityHint("opens the wall of faces for \(PassCopy.quiet(noun.department))")
+
+                if roll {
+                    Rectangle().fill(Self.rule).frame(height: 1).padding(.vertical, compact ? 6 : 11)
 
                     metaPair(
-                        Text(noun.isOriginal ? "original staff" : "staff roll")
+                        Text("staff roll")
                             .font(Look.medium(14, .footnote))
-                            .foregroundStyle(Look.pencil),
+                            .foregroundStyle(Self.quiet),
                         Text(staffNote(for: day, isToday: isToday, isFuture: isFuture))
                             .font(Look.medium(14, .footnote))
                             .monospacedDigit()
-                            .foregroundStyle(isToday ? Look.rust : Look.pencil)
+                            .foregroundStyle(isToday ? Look.gilt : Self.quiet)
                     )
-
-                    if typeSize.isAccessibilitySize {
-                        footerControls(day: day, compact: compact)
-                            .padding(.top, 16)
-                    }
+                    .opacity(scrubbing ? 0 : 1)
                 }
-                .padding(.horizontal, inset)
-                .padding(.bottom, compact ? 10 : 14)
-                .accessibilityElement(children: .contain)
+
+                if typeSize.isAccessibilitySize {
+                    footerControls(day: day, compact: compact)
+                        .padding(.top, 16)
+                }
             }
-            .scrollIndicators(.hidden)
-            .scrollBounceBehavior(.basedOnSize)
+            .padding(.horizontal, inset)
+            .accessibilityElement(children: .contain)
+        }
+
+        return VStack(spacing: 0) {
+            // If there isn't the room for the last line there isn't one, because you've been told when they started. After that the portrait's a size smaller, and after that the page moves.
+            ViewThatFits(in: .vertical) {
+                page(roll: true, side: portraitSide)
+                page(roll: false, side: portraitSide)
+                page(roll: false, side: less)
+                ScrollView(.vertical) { page(roll: true, side: less).padding(.bottom, Indoors.hem) }.scrollIndicators(.hidden).hemmed()
+            }
+            .frame(maxHeight: .infinity, alignment: .top)
             .accessibilityAdjustableAction { direction in
                 if direction == .increment { step(by: 1) } else if direction == .decrement { step(by: -1) }
             }
@@ -313,30 +333,28 @@ struct Colleagues: View {
         }
     }
 
-    private func portraitCard(noun: Noun, side: CGFloat) -> some View {
-        ZStack(alignment: .bottom) {
-            Rectangle().fill(Look.pencil.opacity(0.09))
-            if let image = roster.portrait(noun, side: 512) {
-                Image(decorative: image, scale: 1)
-                    .resizable()
-                    .interpolation(.none)
-                    .frame(width: side, height: side)
+    /// Hung up the way a picture is in the museum, with a lamp over it and the light on the wall behind. Whoever it is, they're on paper of their own.
+    private func portrait(noun: Noun, side: CGFloat, compact: Bool) -> some View {
+        let paint = NextDoor.colleagues.paint
+        return VStack(spacing: compact ? 8 : 14) {
+            Lamp(width: Plan.lamp(CGRect(x: 0, y: 0, width: side, height: side)), lit: true)
+            ZStack {
+                Rectangle().fill(Look.wood).shadow(color: .black.opacity(0.5), radius: 12, y: 10)
+                Rectangle().strokeBorder(Look.edge, lineWidth: 1.5)
+                Rectangle().strokeBorder(Look.gilt, lineWidth: 1).padding(Plan.frame - 3)
+                Rectangle().fill(Self.paper).frame(width: side, height: side)
+                if let image = roster.portrait(noun, side: 512) {
+                    Image(decorative: image, scale: 1)
+                        .resizable()
+                        .interpolation(.none)
+                        .frame(width: side, height: side)
+                }
             }
-            Rectangle().strokeBorder(Look.ink, lineWidth: 1)
+            .frame(width: side + Plan.frame * 2, height: side + Plan.frame * 2)
         }
-        .overlay(alignment: .topLeading) {
-            if noun.isOriginal {
-                Text("original")
-                    .font(Look.bold(11, .caption2))
-                    .foregroundStyle(Look.paper)
-                    .padding(.horizontal, 7)
-                    .padding(.vertical, 3)
-                    .background(Look.ink)
-                    .padding(10)
-            }
-        }
+        .background { EllipticalGradient(colors: [Look.color(paint * 1.6 + 0.05), Look.color(paint).opacity(0)]).frame(width: side * 2.3, height: side * 1.7) }
         .frame(maxWidth: .infinity)
-        .frame(height: side)
+        .contentShape(Rectangle())
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(spokenSummary(for: noun))
         .accessibilityHint("swipe left for earlier staff, or pinch for the wall of faces")
@@ -348,29 +366,6 @@ struct Colleagues: View {
         let active = scrubDay != nil
 
         return VStack(spacing: 5) {
-            if active {
-                let previewNoun = roster.noun(on: clampedDay)
-                HStack(spacing: 8) {
-                    if let thumb = roster.portrait(previewNoun, side: 96) {
-                        Image(decorative: thumb, scale: 1)
-                            .resizable()
-                            .interpolation(.none)
-                            .frame(width: 28, height: 28)
-                            .background(Look.pencil.opacity(0.1))
-                            .overlay(Rectangle().strokeBorder(Look.ink, lineWidth: 0.75))
-                    }
-                    Text("no. \(String(clampedDay)) · \(PassCopy.quiet(OfficeCalendar.caption(for: clampedDay)))")
-                        .font(Look.bold(13, .caption))
-                        .monospacedDigit()
-                        .foregroundStyle(Look.ink)
-                }
-                .padding(.horizontal, 10)
-                .padding(.vertical, 5)
-                .background(Look.paper)
-                .overlay(Rectangle().strokeBorder(Look.ink, lineWidth: 1))
-                .transition(still ? .identity : .opacity)
-            }
-
             GeometryReader { rail in
                 let width = max(1, rail.size.width)
                 let thumbX = width * fraction
@@ -380,7 +375,7 @@ struct Colleagues: View {
                         ForEach(0..<max(1, tickCount), id: \.self) { i in
                             let major = i == 0 || i == tickCount - 1 || i.isMultiple(of: 8)
                             Rectangle()
-                                .fill(Look.ink.opacity(major ? 0.42 : 0.16))
+                                .fill(Look.cream.opacity(major ? 0.62 : 0.3))
                                 .frame(width: 1, height: major ? 14 : 8)
                             if i < tickCount - 1 { Spacer(minLength: 0) }
                         }
@@ -389,10 +384,10 @@ struct Colleagues: View {
 
                     VStack(spacing: 0) {
                         Circle()
-                            .fill(clampedDay == staffCount ? Look.rust : Look.ink)
+                            .fill(clampedDay == staffCount ? Look.gilt : Look.cream)
                             .frame(width: active ? 8 : 6, height: active ? 8 : 6)
                         Rectangle()
-                            .fill(clampedDay == staffCount ? Look.rust : Look.ink)
+                            .fill(clampedDay == staffCount ? Look.gilt : Look.cream)
                             .frame(width: active ? 3 : 2.5, height: active ? 22 : 18)
                     }
                     .offset(x: max(0, min(width - 8, thumbX - 4)))
@@ -401,6 +396,7 @@ struct Colleagues: View {
                 .contentShape(Rectangle())
                 .gesture(
                     DragGesture(minimumDistance: 0)
+                        .updating($sliding) { _, on, _ in on = true }
                         .onChanged { move in
                             let ratio = min(1, max(0, move.location.x / width))
                             let mapped = staffCount - Int((ratio * Double(staffCount - 1)).rounded())
@@ -423,6 +419,29 @@ struct Colleagues: View {
                 )
             }
             .frame(height: 36)
+            // Over your thumb. Nothing on the page moves for it.
+            .overlay(alignment: .top) {
+                if active {
+                    HStack(spacing: 8) {
+                        if let thumb = roster.portrait(roster.noun(on: clampedDay), side: 96) {
+                            Image(decorative: thumb, scale: 1)
+                                .resizable()
+                                .interpolation(.none)
+                                .frame(width: 32, height: 32)
+                        }
+                        Text("no. \(String(clampedDay)) · \(PassCopy.quiet(OfficeCalendar.caption(for: clampedDay)))")
+                            .font(Look.bold(13, .caption))
+                            .monospacedDigit()
+                            .foregroundStyle(Look.ink)
+                    }
+                    .padding(.leading, 5)
+                    .padding(.trailing, 12)
+                    .background { Rectangle().fill(Self.paper).shadow(color: .black.opacity(0.4), radius: 4, y: 3) }
+                    .fixedSize()
+                    .offset(y: -34)
+                    .transition(still ? .identity : .opacity)
+                }
+            }
 
             HStack {
                 Text("today · no. \(String(staffCount))")
@@ -433,7 +452,7 @@ struct Colleagues: View {
             }
             .font(Look.medium(11, .caption2))
             .monospacedDigit()
-            .foregroundStyle(Look.pencil)
+            .foregroundStyle(Self.quiet)
         }
         .padding(.horizontal, inset)
         .accessibilityElement(children: .ignore)
@@ -447,75 +466,81 @@ struct Colleagues: View {
     private func footerControls(day: Int, compact: Bool) -> some View {
         let picture = PassPicture(roster: roster, day: day, now: referenceNow)
         let preview = roster.portrait(roster.noun(on: day), side: 256).map { Image(decorative: $0, scale: 1) }
-        let shareLabel = HStack(spacing: 6) {
-            Image(systemName: "square.and.arrow.up")
-            Text("share colleague")
+        func share(_ words: String) -> some View {
+            let label = HStack(spacing: 6) {
+                Image(systemName: "square.and.arrow.up")
+                Text(words)
+            }
+            .font(Look.bold(15, .subheadline))
+            .frame(minHeight: compact ? 38 : 44)
+            return Group {
+                if let preview {
+                    ShareLink(item: picture, preview: SharePreview("office noun · no. \(day)", image: preview)) { label }
+                } else {
+                    ShareLink(item: picture, preview: SharePreview("office noun · no. \(day)")) { label }
+                }
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("share colleague no. \(day) as a picture")
         }
-        .font(Look.bold(15, .subheadline))
-        .foregroundStyle(Look.ink)
-        .frame(minHeight: compact ? 38 : 44)
+        // The way back to today always has its place, so nothing else in the row moves when you leave.
+        func row(_ words: String) -> some View {
+            HStack(spacing: 10) {
+                share(words)
+                Spacer(minLength: 8)
+                Button { jump(to: staffCount) } label: {
+                    HStack(spacing: 4) {
+                        Text("today")
+                        Image(systemName: "arrow.uturn.left")
+                    }
+                    .font(Look.bold(14, .subheadline))
+                    .foregroundStyle(Look.gilt)
+                    .frame(minHeight: 44)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("back to today, day \(staffCount)")
+                .opacity(day == staffCount ? 0 : 1)
+                .disabled(day == staffCount)
+                .accessibilityHidden(day == staffCount)
+                HStack(spacing: 4) {
+                    Button { step(by: -1) } label: {
+                        Image(systemName: "chevron.left")
+                            .font(.system(size: 14, weight: .semibold))
+                            .foregroundStyle(Look.cream.opacity(day > 1 ? 1 : 0.24))
+                            .frame(width: 40, height: 44)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .disabled(day <= 1)
+                    .accessibilityLabel("earlier colleague")
 
-        let share = Group {
-            if let preview {
-                ShareLink(item: picture, preview: SharePreview("office noun · no. \(day)", image: preview)) { shareLabel }
-            } else {
-                ShareLink(item: picture, preview: SharePreview("office noun · no. \(day)")) { shareLabel }
+                    Button { step(by: 1) } label: {
+                        Image(systemName: "chevron.right")
+                            .font(.system(size: 14, weight: .semibold))
+                            .foregroundStyle(Look.cream.opacity(day < staffCount ? 1 : 0.24))
+                            .frame(width: 40, height: 44)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .disabled(day >= staffCount)
+                    .accessibilityLabel("newer colleague")
+                }
             }
         }
-        .buttonStyle(.plain)
-        .accessibilityLabel("share colleague no. \(day) as a picture")
 
         return VStack(alignment: .leading, spacing: compact ? 6 : 8) {
-            Rectangle().fill(Look.ink).frame(height: 1)
+            Rectangle().fill(Self.rule).frame(height: 1)
             ViewThatFits(in: .horizontal) {
-                HStack(spacing: 10) {
-                    share
-                    Spacer(minLength: 8)
+                row("share colleague")
+                row("share")
+                VStack(alignment: .leading, spacing: 6) {
+                    share("share colleague")
                     if day != staffCount {
                         Button { jump(to: staffCount) } label: {
-                            HStack(spacing: 4) {
-                                Text("today")
-                                Image(systemName: "arrow.uturn.left")
-                            }
-                            .font(Look.bold(14, .subheadline))
-                            .foregroundStyle(Look.rust)
-                            .frame(minHeight: 44)
+                            Text("back to today").font(Look.bold(15, .subheadline)).foregroundStyle(Look.gilt).frame(minHeight: 44).contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
-                        .accessibilityLabel("back to today, day \(staffCount)")
-                    }
-                    HStack(spacing: 4) {
-                        Button { step(by: -1) } label: {
-                            Image(systemName: "chevron.left")
-                                .font(.system(size: 14, weight: .semibold))
-                                .foregroundStyle(day > 1 ? Look.ink : Look.pencil.opacity(0.35))
-                                .frame(width: 40, height: 44)
-                                .contentShape(Rectangle())
-                        }
-                        .buttonStyle(.plain)
-                        .disabled(day <= 1)
-                        .accessibilityLabel("earlier colleague")
-
-                        Button { step(by: 1) } label: {
-                            Image(systemName: "chevron.right")
-                                .font(.system(size: 14, weight: .semibold))
-                                .foregroundStyle(day < staffCount ? Look.ink : Look.pencil.opacity(0.35))
-                                .frame(width: 40, height: 44)
-                                .contentShape(Rectangle())
-                        }
-                        .buttonStyle(.plain)
-                        .disabled(day >= staffCount)
-                        .accessibilityLabel("newer colleague")
-                    }
-                }
-                VStack(alignment: .leading, spacing: 6) {
-                    share
-                    if day != staffCount {
-                        Button("back to today") { jump(to: staffCount) }
-                            .font(Look.bold(15, .subheadline))
-                            .foregroundStyle(Look.rust)
-                            .frame(minHeight: 44)
-                            .buttonStyle(.plain)
                     }
                 }
             }
@@ -528,6 +553,7 @@ struct Colleagues: View {
         let departments = activeDepartment.map { [$0] } ?? Roster.departments
         let columns = typeSize.isAccessibilitySize ? 2 : (width < 350 ? 3 : 4)
         let grid = Array(repeating: GridItem(.flexible(), spacing: 10, alignment: .top), count: columns)
+        let side = max(32, floor(((width - inset * 2 - 10 * CGFloat(columns - 1)) / CGFloat(columns) - 8) / 32) * 32)
 
         return VStack(spacing: 0) {
             ScrollView(.horizontal, showsIndicators: false) {
@@ -544,7 +570,7 @@ struct Colleagues: View {
                 .padding(.horizontal, inset)
                 .padding(.vertical, 8)
             }
-            Rectangle().fill(Look.ink.opacity(0.18)).frame(height: 1)
+            Rectangle().fill(Self.rule).frame(height: 1)
 
             ScrollView(.vertical) {
                 LazyVStack(alignment: .leading, spacing: 22) {
@@ -555,21 +581,23 @@ struct Colleagues: View {
                                 HStack(alignment: .firstTextBaseline) {
                                     Text(PassCopy.quiet(dept))
                                         .font(Look.bold(20, .headline))
-                                        .foregroundStyle(Look.ink)
+                                        .lineLimit(1)
+                                        .minimumScaleFactor(0.5)
                                         .accessibilityAddTraits(.isHeader)
                                     Spacer()
                                     Text("\(days.count)")
                                         .font(Look.medium(13, .caption))
                                         .monospacedDigit()
-                                        .foregroundStyle(Look.pencil)
+                                        .foregroundStyle(Self.quiet)
                                 }
-                                Rectangle().fill(Look.ink.opacity(0.22)).frame(height: 1)
+                                Rectangle().fill(Self.rule).frame(height: 1)
 
                                 LazyVGrid(columns: grid, spacing: 12) {
                                     ForEach(days, id: \.self) { day in
                                         WallTile(
                                             roster: roster,
                                             day: day,
+                                            side: side,
                                             isToday: day == staffCount,
                                             isSelected: day == selectedDay
                                         ) {
@@ -583,7 +611,7 @@ struct Colleagues: View {
                     }
                     Text("touch anybody to read their card.")
                         .font(Look.medium(13, .caption))
-                        .foregroundStyle(Look.pencil)
+                        .foregroundStyle(Self.quiet)
                         .padding(.top, 4)
                 }
                 .padding(.horizontal, inset)
@@ -599,9 +627,9 @@ struct Colleagues: View {
             VStack(spacing: 4) {
                 Text(label)
                     .font(selected ? Look.bold(14, .subheadline) : Look.medium(14, .subheadline))
-                    .foregroundStyle(selected ? Look.ink : Look.pencil)
+                    .foregroundStyle(selected ? Look.cream : Self.quiet)
                 Rectangle()
-                    .fill(selected ? Look.rust : .clear)
+                    .fill(selected ? Look.gilt : .clear)
                     .frame(height: 2)
             }
             .frame(minHeight: 38)
@@ -615,7 +643,7 @@ struct Colleagues: View {
 
     private func setWall(_ on: Bool) {
         guard on != showingWall else { return }
-        touch.feel(Touch.paper)
+        touch.feel(Touch.page)
         if still {
             showingWall = on
         } else {
@@ -665,13 +693,6 @@ struct Colleagues: View {
         }
     }
 
-    private func startedCaption(for day: Int, isToday: Bool, isFuture: Bool) -> String {
-        let dateText = PassCopy.quiet(OfficeCalendar.caption(for: day))
-        if isToday { return "started today · \(dateText)" }
-        if isFuture { return "starts \(dateText)" }
-        return "started \(dateText)"
-    }
-
     private func captionLine(for noun: Noun) -> String {
         if let details = PassCopy.details(for: noun) { return details }
         return PassCopy.quiet(noun.traits)
@@ -691,10 +712,12 @@ struct Colleagues: View {
     }
 }
 
-/// One face on the department wall. Drawn lazily and cached by Roster.portrait.
+/// One face on the wall of everybody, on a small piece of paper with its number. Drawn when it's needed, and kept by Roster.portrait.
 private struct WallTile: View {
     let roster: Roster
     let day: Int
+    /// A whole number of points to a square, whatever's left over.
+    let side: CGFloat
     let isToday: Bool
     let isSelected: Bool
     let onTap: () -> Void
@@ -702,31 +725,21 @@ private struct WallTile: View {
     var body: some View {
         let noun = roster.noun(on: day)
         Button(action: onTap) {
-            VStack(alignment: .leading, spacing: 4) {
-                ZStack(alignment: .bottom) {
-                    Rectangle().fill(Look.pencil.opacity(0.09))
-                    if let face = roster.portrait(noun, side: 128) {
-                        Image(decorative: face, scale: 1)
-                            .resizable()
-                            .interpolation(.none)
-                            .scaledToFit()
-                    }
-                    Rectangle().strokeBorder(
-                        isToday ? Look.rust : (isSelected ? Look.ink : Look.ink.opacity(0.28)),
-                        lineWidth: isToday || isSelected ? 2 : 0.75
-                    )
-                }
-                .aspectRatio(1, contentMode: .fit)
-
-                HStack(spacing: 4) {
-                    Text(isToday ? "today" : "no. \(String(day))")
-                        .font(isToday || isSelected ? Look.bold(11, .caption2) : Look.medium(11, .caption2))
-                        .monospacedDigit()
-                        .foregroundStyle(isToday ? Look.rust : (isSelected ? Look.ink : Look.pencil))
-                        .lineLimit(1)
-                    Spacer(minLength: 0)
-                }
+            VStack(spacing: 0) {
+                Group { if let face = roster.portrait(noun, side: 128) { Image(decorative: face, scale: 1).resizable().interpolation(.none) } }.frame(width: side, height: side)
+                Text(isToday ? "today" : "no. \(String(day))")
+                    .font(isToday || isSelected ? Look.bold(12, .caption2) : Look.medium(12, .caption2))
+                    .monospacedDigit()
+                    .foregroundStyle(isToday ? Look.rust : isSelected ? Look.ink : Look.pencil)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+                    .padding(.vertical, 3)
             }
+            .padding(.top, 5)
+            .padding(.horizontal, 4)
+            .frame(maxWidth: .infinity)
+            .background { Rectangle().fill(.black.opacity(0.3)).offset(y: 2); Rectangle().fill(Colleagues.paper) }
+            .overlay { if isToday || isSelected { Rectangle().strokeBorder(isToday ? Look.rust : Look.ink, lineWidth: 2) } }
             .contentShape(Rectangle())
         }
         .buttonStyle(Pressed())
@@ -757,11 +770,10 @@ private struct ColleagueDateSheet: View {
                         .foregroundStyle(Look.ink)
                         .accessibilityAddTraits(.isHeader)
                     Spacer()
-                    Button("close") { dismiss() }
-                        .font(Look.medium(15, .subheadline))
-                        .foregroundStyle(Look.pencil)
-                        .frame(minWidth: 44, minHeight: 44, alignment: .trailing)
-                        .buttonStyle(.plain)
+                    Button { dismiss() } label: {
+                        Text("close").font(Look.medium(15, .subheadline)).foregroundStyle(Look.pencil).frame(minWidth: 44, minHeight: 44, alignment: .trailing).contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
                 }
                 Text("pick a birthday, or any day on the calendar.")
                     .font(Look.medium(15, .subheadline))

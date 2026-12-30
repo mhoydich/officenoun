@@ -58,6 +58,8 @@ enum FrontChecks {
             try check(over - left < 0.36 || left >= Opening.leaves, "touched at \(left)")
             try check(over <= Opening.whole + 0.011, "touched at \(left), and no longer for it")
             try check(Opening.sight(over, left: left).dark < 0.001 && Opening.sight(over, left: left).card < 0.001, "nothing left behind")
+            // A card that's on its way out goes dark before it goes anywhere, or everybody on it flashes past.
+            if left < Opening.leaves { try check(Opening.sight(left, left: left).lit == 1 && Opening.sight(left + Opening.hurried / 2 + 0.001, left: left).lit < 0.001, "touched at \(left), the light goes first") }
         }
         try check(!Opening.isOver(Opening.whole - 0.01, left: nil) && Opening.isOver(Opening.whole, left: nil), "left alone")
         // No jumps, unless you count the stamp.
@@ -68,6 +70,16 @@ enum FrontChecks {
                 for (a, b) in [(last.card, now.card), (last.walk, now.walk), (last.step, now.step), (last.dark, now.dark), (last.line, now.line)] { try check(abs(a - b) < 0.16, "a jump at frame \(frame)") }
                 last = now
             }
+        }
+        // It's you in the window by the time the clock comes down. It hits the card, the card gives, and a quarter of a second later it's back.
+        func away(_ age: Double, left: Double? = nil, still: Bool = false) -> Opening.Sight { Opening.sight(age, left: left, missed: true, still: still) }
+        let hit = Opening.stamps
+        try check(away(hit - 0.1).flick == 1 && away(hit - 0.1).stamp == 0, "that's somebody else's name")
+        try check(away(hit).stamp == 1 && away(hit - 0.02).give == 0 && away(hit + 0.02).give == 1 && away(hit + 0.25).give == 0, "it didn't feel a thing")
+        for frame in 0...190 {
+            let age = Double(frame) / 60
+            try check(away(age, still: true).give == 0, "nothing moves for some people")
+            try check(away(age, left: hit - 0.1).stamp == 0 && away(age, left: hit - 0.1).give == 0, "it's stamped a card that isn't there")
         }
     }
 
@@ -140,6 +152,7 @@ enum FrontChecks {
         try check(one.place == "room \(Tally.word(one.number)) of nine" && one.name == names[one.number - 1], "which one, of how many")
         try check(one.credits == "sixteen pictures, by Maker 0, Maker 1, Maker 2 and eleven more.", one.credits)
         try check(!one.credits.contains("…") && one.extra == "four of them move.", "nobody's name cut short")
+        try check(one.by == "by Maker 0 and thirteen more.", "and when that's all there's room for: \(one.by ?? "nobody")")
 
         // On the hour, every hour, ten doors apart.
         let clock = OfficeCalendar.calendar.component(.hour, from: Round.start(of: hour))
@@ -165,12 +178,14 @@ enum FrontChecks {
         for other in ["officenoun://magazine", "officenoun://magazine/7", "officenoun://join/KEY5/123456"] { try check(goes(other) == nil, other) }
         // Without channel one, the office is wherever you're standing.
         try check(Errand(URL(string: "officenoun://office")!, channels: [.walls]) == .desk && Errand(URL(string: "officenoun://walls")!, channels: [.walls]) == .watch(.walls), "a copy with only the one channel")
+        try check(Errand(URL(string: "officenoun://office")!, channels: []) == .desk && Errand(URL(string: "officenoun://walls")!, channels: []) == nil && Errand(URL(string: "officenoun://tv")!, channels: []) == nil, "and one with no television")
 
         // What the paper's about, if it's something in here.
         func page(_ path: String, _ channels: [Channel] = Channel.allCases) -> Errand? { Errand(page: URL(string: path)!, channels: channels) }
         try check(page("https://officenoun.xyz/track/") == .visit(.track) && page("https://officenoun.xyz/films") == .visit(.films) && page("https://officenoun.xyz/nouns/") == .visit(.colleagues), "rooms with a page of their own")
         try check(page("https://officenoun.xyz/live/") == .watch(.office) && page("https://officenoun.xyz/live/#walls") == .watch(.walls), "and both channels")
         try check(page("https://officenoun.xyz/live/", [.walls]) == nil && page("https://officenoun.xyz/live/#walls", [.walls]) == .watch(.walls), "unless there's only the one")
+        try check(page("https://officenoun.xyz/live/", []) == nil && page("https://officenoun.xyz/live/#walls", []) == nil && page("https://officenoun.xyz/films/", []) == .visit(.films), "or there isn't one")
         for other in ["https://officenoun.xyz/", "https://officenoun.xyz/live/floor/", "https://officenoun.xyz/lamp/", "https://pointcast.xyz/track/", "http://officenoun.xyz/track/", "https://officenoun.xyz/track/2893/"] { try check(page(other) == nil, other) }
     }
 
@@ -209,11 +224,6 @@ enum FrontChecks {
         let third = Brief.walls(walls, stop: 34 * 20 + 3, elapsed: 11, bulletin: bulletin), last = Brief.walls(walls, stop: 34 * 20 + 16, elapsed: 0, bulletin: bulletin), door = Brief.walls(walls, stop: 34 * 20 + 17, elapsed: 4, bulletin: bulletin)
         try check(third.title == "Picture 2" && third.by == "Maker 2" && third.next == "Picture 3" && third.part == 0.5, "\(third)")
         try check(last.next == "Picture 0" && door.title == "room two" && door.next == "Picture 0" && door.part == 0.5, "over the doorstep")
-
-        // Class is the same for everybody, and it's always on.
-        let lessons = library.lessons, lecture = Brief.lecture(lessons, at: start)
-        try check(lecture.channel == nil && lecture.title == lessons[LessonClock(date: start, count: lessons.count).index].title, "in class: \(lecture)")
-        try check(lecture.nextAt.map { Brief.lecture(lessons, at: $0).title } == lecture.next && Brief.lecture([], at: start) == Showing(), "and what's after it")
 
         let morning = at("2026-12-29T18:47:00Z")
         try check(Brief.note(at: morning, owl: .init(room: 2, here: false), special: nil, race: 130) == "it’s 10:47 am in el segundo. i’m in room two, and there’s a race in two minutes.", "his note")

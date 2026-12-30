@@ -16,7 +16,7 @@ struct Lineup: View {
     var body: some View {
         let shelves = Shelves(names: met.map(\.who.name), spot: spot, type: type)
         ZStack(alignment: .topLeading) {
-            Look.color(Look.wall(.place) * 0.15)
+            Look.color(Look.wall(.place) * 0.15).across(spot)
             // The light goes up first, so nobody's standing in anybody else's.
             ForEach(met.indices, id: \.self) { i in
                 let place = shelves.place(i)

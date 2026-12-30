@@ -2,8 +2,7 @@ import Foundation
 
 /// What's on, in words short enough to go under a small screen.
 struct Showing: Equatable, Sendable {
-    /// Which of the two channels, or nothing if it's the lecture hall.
-    var channel: Channel?
+    let channel: Channel
     /// Nothing if we can't tell from here.
     var title: String?
     var by: String?
@@ -59,13 +58,6 @@ enum Brief {
         }
         showing.next = following?.name
         return showing
-    }
-
-    /// Everybody's in the same class, and there's a new one every thirty-two seconds.
-    static func lecture(_ lessons: [Lesson], at now: Date) -> Showing {
-        guard !lessons.isEmpty else { return Showing() }
-        let clock = LessonClock(date: now, count: lessons.count)
-        return Showing(title: lessons[clock.index].title, part: clock.lessonProgress, next: lessons[(clock.index + 1) % lessons.count].title, nextAt: now.addingTimeInterval(Double(clock.remaining)))
     }
 
     /// The two films take turns all day, and nobody needs reminding of those. Now and then there's something else on, or there's company at the track.

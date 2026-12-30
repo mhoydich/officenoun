@@ -6,6 +6,7 @@
 //   node Tools/connect.mjs finish <platform> <build>  add "What to Test" and wait until testers can install it
 //
 // With OFFICE_COIN=1, finish expects the build that has our own coin in it, and checks Apple is keeping it to our own testers.
+// An iPhone build without it can go to people outside, so that one gets the note in Release/Outside.
 //
 // Reads ASC_KEY_ID, ASC_ISSUER_ID and either ASC_KEY_PATH or ASC_KEY_P8. This repository's run logs
 // are public, so nothing here prints the key, a tester's name or an email address.
@@ -16,7 +17,7 @@ import { setTimeout as pause } from "node:timers/promises";
 
 const API = "https://api.appstoreconnect.apple.com";
 const GROUP = "The office";
-const LOCALE = "en-US";
+export const LOCALE = "en-US";
 export const PLATFORMS = { ios: "IOS", tvos: "TV_OS", macos: "MAC_OS" };
 
 const encode = value => Buffer.from(JSON.stringify(value)).toString("base64url");
@@ -35,22 +36,25 @@ export function credentials(env = process.env, read = path => readFileSync(path,
   const missing = ["ASC_KEY_ID", "ASC_ISSUER_ID"].filter(name => !env[name]?.trim());
   if (!env.ASC_KEY_PATH && !env.ASC_KEY_P8?.trim()) missing.push("ASC_KEY_PATH or ASC_KEY_P8");
   if (missing.length) throw new Error(`Missing ${missing.join(", ")}.`);
-  const pem = env.ASC_KEY_PATH ? read(env.ASC_KEY_PATH) : env.ASC_KEY_P8;
   let key;
   try {
+    const pem = env.ASC_KEY_PATH ? read(env.ASC_KEY_PATH) : env.ASC_KEY_P8;
     key = createPrivateKey(pem.replace(/\\n/g, "\n").trim() + "\n");
   } catch {
-    throw new Error("That isn't a readable App Store Connect .p8 key.");
+    // The path isn't repeated either. Apple puts the key's number in the file's name.
+    throw new Error(env.ASC_KEY_PATH ? "There's no readable App Store Connect .p8 key where ASC_KEY_PATH says." : "That isn't a readable App Store Connect .p8 key.");
   }
   if (key.asymmetricKeyType !== "ec") throw new Error("That key isn't an App Store Connect key.");
   return { keyId: env.ASC_KEY_ID.trim(), issuerId: env.ASC_ISSUER_ID.trim(), key };
 }
 
-const hideEmails = text => text.replace(/[^\s"'<>@]+@[^\s"'<>@]+/g, "(an email address)");
+export const hideEmails = text => text.replace(/[^\s"'<>@]+@[^\s"'<>@]+/g, "(an email address)");
 
 export class AppleError extends Error {
   constructor(status, method, path, errors) {
-    const said = errors.map(e => [e.code, e.detail || e.title].filter(Boolean).join(": ")).join(" / ");
+    // When it turns a version down, what's really wrong is tucked inside the error.
+    const all = errors.flatMap(e => [e, ...Object.values(e.meta?.associatedErrors ?? {}).flat()]);
+    const said = all.map(e => [e.code, e.detail || e.title].filter(Boolean).join(": ")).join(" / ");
     super(`Apple answered ${status} to ${method} ${path.split("?")[0]}${said ? `: ${hideEmails(said)}` : ""}`);
     this.status = status;
   }
@@ -88,8 +92,9 @@ export function connect({ creds, api = API, fetcher = fetch, wait = pause, tries
   }
   return {
     get: (path, query) => call("GET", query ? `${path}?${new URLSearchParams(query)}` : path),
-    post: (path, data) => call("POST", path, { data }),
+    post: (path, data, included) => call("POST", path, { data, included }),
     patch: (path, data) => call("PATCH", path, { data }),
+    remove: path => call("DELETE", path),
   };
 }
 
@@ -142,7 +147,7 @@ const platformOf = name => {
   return PLATFORMS[name];
 };
 
-const NO_APP = bundleId =>
+export const NO_APP = bundleId =>
   `There's no app record for ${bundleId} yet. Apple only lets a person make one: App Store Connect, Apps, +, New App.`;
 const NO_GROUP = `There's no "${GROUP}" tester group yet. "prepare" makes it.`;
 
@@ -270,7 +275,7 @@ async function writeNotes(apple, build, notes) {
 }
 
 /** Goes at the top of the notes, so nobody picks this one for the store by mistake. */
-const OURS = "For our own phones only. This one has the office's coin in the gift shop, so it never goes to outside testers or the store.";
+export const OURS = "For our own phones only. This one has the office's coin in the gift shop, so it never goes to outside testers or the store.";
 
 const STUCK = {
   MISSING_EXPORT_COMPLIANCE: "Apple wants an answer about encryption. ITSAppUsesNonExemptEncryption should have given it.",
@@ -338,8 +343,11 @@ async function main([command, platformName, build]) {
   if (command === "status") return await status(apple, settings, say) ? 0 : 1;
   if (command === "prepare") return await prepare(apple, settings, say) ? 0 : 1;
   if (!/^\d+$/.test(build ?? "")) throw new Error("Say which build number to wait for.");
-  const notes = readFileSync(fileURLToPath(new URL("../Release/WhatToTest.txt", import.meta.url)), "utf8").trim();
-  await finish(apple, settings, platformName, build, notes, say, { coin: Boolean(process.env.OFFICE_COIN) });
+  const coin = Boolean(process.env.OFFICE_COIN);
+  // Apple shows everybody who gets a build the same note, so ours can't go on one that might leave the office.
+  const note = platformName === "ios" && !coin ? "Outside/WhatToTest.txt" : "WhatToTest.txt";
+  const notes = readFileSync(fileURLToPath(new URL(`../Release/${note}`, import.meta.url)), "utf8").trim();
+  await finish(apple, settings, platformName, build, notes, say, { coin });
   return 0;
 }
 

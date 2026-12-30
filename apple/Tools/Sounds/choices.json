@@ -1,0 +1,25 @@
+{
+ "lamp": "h",
+ "door": "g",
+ "paper": "d",
+ "fold": "h",
+ "run": "g",
+
+ "frog": "now",
+ "frog-2": "now",
+ "frog-3": "now",
+ "cat": "now",
+ "cat-3": "now",
+ "skeleton": "was",
+ "skeleton-2": "was",
+ "dozen": "now",
+ "animal": "now",
+ "animal-2": "now",
+ "animal-3": "now",
+ "place": "now",
+ "thing": "now",
+ "thing-2": "now",
+ "thing-3": "was",
+ "present": "now",
+ "present-2": "was"
+}

@@ -12,8 +12,8 @@ settings:
   base:
     SWIFT_VERSION: "6.0"
     ENABLE_USER_SCRIPT_SANDBOXING: YES
-    CURRENT_PROJECT_VERSION: "4"
-    MARKETING_VERSION: "1.1.0"
+    CURRENT_PROJECT_VERSION: "5"
+    MARKETING_VERSION: "1.2.0"
     PRODUCT_BUNDLE_IDENTIFIER: xyz.officenoun.tv
     CODE_SIGN_STYLE: Automatic
     GENERATE_INFOPLIST_FILE: NO
@@ -210,6 +210,10 @@ targets:
       - path: Resources/Phone
         type: folder
         buildPhase: resources
+      # The old pictures that hang in the store's version. Only the phone's got walls of its own.
+      - path: Resources/Walls
+        type: folder
+        buildPhase: resources
       - path: Resources/PrivacyInfo.xcprivacy
         buildPhase: resources
       - path: Resources/Mobile.xcassets
@@ -255,7 +259,7 @@ targets:
         SUPPORTS_MACCATALYST: NO
       configs:
         Debug:
-          # While we're building it, the coin in the gift shop is the office's own, and channel one's on the television. The store's has the owl on its coin, and only The Walls.
+          # While we're building it, the coin in the gift shop is the office's own, our collection's on the walls and both channels are on the television. The store's has the owl on its coin, the old pictures and no television.
           SWIFT_ACTIVE_COMPILATION_CONDITIONS: DEBUG OFFICE_COIN
   # Today's visitor, on the Home Screen and the Lock Screen.
   OfficeNounWidget:

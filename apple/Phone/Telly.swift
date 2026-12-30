@@ -8,18 +8,24 @@ struct Telly<Picture: View>: View {
     let size: CGSize
     /// How tall the words under it can be, or as tall as they like.
     let caption: CGFloat?
+    /// It isn't a television, it's one of the night guard's screens, and it's got the owl on it.
+    var guards = false
     @ViewBuilder let picture: Picture
     let act: () -> Void
 
-    private var name: String { showing.channel?.name ?? "The lecture hall" }
-    /// Who made it, if somebody did, and what's after it.
-    private var small: String? {
-        let words = [showing.by.map { "by " + $0 }, showing.next.map { "then " + $0 }].compactMap(\.self)
-        return words.isEmpty ? nil : words.joined(separator: ", ")
+    private var name: String { showing.channel.name }
+    /// Who made it, if somebody did, and what's after it. If there's only room for one of them it's who made it.
+    @ViewBuilder private var small: some View {
+        let by = showing.by.map { "by " + $0 }, words = [by, showing.next.map { "then " + $0 }].compactMap(\.self).joined(separator: ", ")
+        if let by, caption != nil { ViewThatFits(in: .horizontal) { Text(words); Text(by).minimumScaleFactor(0.5) } } else if !words.isEmpty { Text(guards ? by ?? words : words) }
     }
 
+    /// With only the one there's nothing to tell it from, and a two makes you wonder where the other one went.
+    private var channel: Channel? { Lobby.everything.count > 1 ? showing.channel : nil }
+
     private var spoken: String {
-        var words = name + (showing.channel.map { ", channel \($0 == .office ? "one" : "two")" } ?? "") + ". "
+        if guards { return "The owl’s screen. He’s at " + (showing.title ?? "a picture") + (showing.by.map { ", by \($0)" } ?? "") }
+        var words = name + (channel.map { ", channel \($0 == .office ? "one" : "two")" } ?? "") + ". "
         words += showing.title.map { "On now, \($0)" } ?? "I can’t tell what’s on"
         if let by = showing.by { words += ", by \(by)" }
         if let next = showing.next { words += ". Next, \(next)" }
@@ -33,7 +39,7 @@ struct Telly<Picture: View>: View {
                     .frame(width: size.width, height: size.height)
                     .overlay(alignment: .topTrailing) {
                         // The film never hangs a picture in this corner, and nothing goes over a picture.
-                        if let number = showing.channel?.number { Text(number).font(.custom("Jost-Bold", fixedSize: 13)).foregroundStyle(Look.cream).padding(.horizontal, 5).background(Color(rgb: 0x07070f).opacity(0.72)).padding(6) }
+                        if let number = channel?.number { Text(number).font(.custom("Jost-Bold", fixedSize: 13)).foregroundStyle(Look.cream).padding(.horizontal, 5).background(Color(rgb: 0x07070f).opacity(0.72)).padding(6) }
                     }
                     .overlay(alignment: .bottomLeading) {
                         if let part = showing.part {
@@ -44,12 +50,13 @@ struct Telly<Picture: View>: View {
                     .padding(Counter.rim)
                     .background { RoundedRectangle(cornerRadius: 7).fill(Rim.plastic).overlay { RoundedRectangle(cornerRadius: 7).strokeBorder(.white.opacity(0.13), lineWidth: 1) }.shadow(color: .black.opacity(0.5), radius: 10, y: 7) }
                 VStack(alignment: .leading, spacing: 0) {
-                    Text(showing.title ?? name.lowercased()).font(Look.bold(15, .subheadline)).foregroundStyle(Look.cream)
-                    if let small { Text(small).font(Look.medium(13, .caption)).foregroundStyle(Look.cream.opacity(0.62)) }
+                    Text(showing.title ?? name.lowercased()).font(Look.bold(15, .subheadline)).foregroundStyle(Look.cream).minimumScaleFactor(caption == nil ? 1 : 0.6)
+                    small.font(Look.medium(13, .caption)).foregroundStyle(Look.cream.opacity(0.62))
                 }
                 .lineLimit(caption == nil ? 3 : 1)
                 .minimumScaleFactor(caption == nil ? 1 : 0.75)
                 .multilineTextAlignment(.leading)
+                .contentTransition(.identity) // or you’d read the last one’s name through the next one’s
                 .dynamicTypeSize(...(caption == nil ? DynamicTypeSize.accessibility5 : .xxLarge))
                 .padding(.leading, 1)
                 .padding(.vertical, caption == nil ? 6 : 0)
@@ -60,7 +67,7 @@ struct Telly<Picture: View>: View {
         .buttonStyle(Pressed())
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(spoken)
-        .accessibilityHint(showing.channel == nil ? "Goes in" : "Turns the television on")
+        .accessibilityHint(guards ? "Takes you there, next to him" : "Turns the television on")
         .accessibilityAddTraits(.isButton)
         .accessibilityAction { act() }
     }
@@ -148,45 +155,13 @@ struct TestCard: View {
     private func row(_ colors: [UInt32]) -> some View { HStack(spacing: 0) { ForEach(colors.indices, id: \.self) { Color(rgb: colors[$0]) } } }
 }
 
-/// Whoever's taking the class, on camera. There's one of them in the middle of every card, so it's only a matter of standing closer.
-struct Professor: View {
-    let library: StationLibrary
-    let now: Date
-    let still: Bool
-
-    var body: some View {
-        let lessons = library.lessons, lesson = lessons.isEmpty ? nil : lessons[LessonClock(date: now, count: lessons.count).index]
-        GeometryReader { space in
-            ZStack {
-                if let lesson, let card = library.art("cards/" + lesson.card, maxPixels: 640) {
-                    let wide = space.size.width, tall = wide * CGFloat(card.height) / CGFloat(card.width), square = wide / 45
-                    TimelineView(.periodic(from: .now, by: 0.26)) { time in
-                        // It's a long lecture, and they've a lot to say.
-                        let beat = Int(time.date.timeIntervalSinceReferenceDate / 0.26), talking = !still && beat % 11 < 7 && beat.isMultiple(of: 2)
-                        Image(decorative: card, scale: 1).resizable().interpolation(.high).frame(width: wide, height: tall)
-                            .offset(y: -tall * 0.187 + (talking ? square * 0.5 : 0))
-                            .frame(width: wide, height: space.size.height, alignment: .top)
-                    }
-                    .id(lesson.slug)
-                    .transition(.opacity)
-                } else {
-                    TestCard()
-                }
-            }
-            .clipped()
-            .animation(.easeInOut(duration: still ? 0 : 0.35), value: lesson?.slug)
-        }
-        .accessibilityHidden(true)
-    }
-}
-
 /// The picture everybody's looking at, hung the way the channel hangs it, with him next to it.
 struct Wallpiece: View {
     let museum: Museum
 
     var body: some View {
         GeometryReader { space in
-            let scale = space.size.width / 1280, stop = museum.owlStop, picture = museum.gallery?.picture(at: stop), wall = Look.wall((picture ?? museum.gallery?.picture(at: stop + 1))?.kind)
+            let scale = space.size.width / 1280, stop = museum.owlStop, picture = museum.gallery?.picture(at: stop), wall = Look.wall(picture ?? museum.gallery?.picture(at: stop + 1))
             ZStack(alignment: .topLeading) {
                 Look.color(wall * 0.42)
                 EllipticalGradient(colors: [Look.color(wall * 1.5 + 0.05), Look.color(wall * 0.9), Look.color(wall * 0.42).opacity(0)]).frame(width: 1250 * scale, height: 900 * scale).position(x: 402 * scale, y: 280 * scale)

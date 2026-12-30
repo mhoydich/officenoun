@@ -13,7 +13,7 @@ struct Postcards: View {
                 HStack(alignment: .firstTextBaseline) {
                     Text("postcards").font(Look.bold(30, .title)).lineLimit(1).minimumScaleFactor(0.5).layoutPriority(1).accessibilityAddTraits(.isHeader)
                     Spacer()
-                    Button("close") { dismiss() }.font(Look.medium(16)).foregroundStyle(Look.pencil).frame(minHeight: 44).fixedSize()
+                    Button { dismiss() } label: { Text("close").font(Look.medium(16)).foregroundStyle(Look.pencil).frame(minWidth: 44, minHeight: 44, alignment: .trailing).contentShape(Rectangle()) }.fixedSize()
                 }
                 Text("take as many as you like.").font(Look.medium(17)).foregroundStyle(Look.pencil)
                 LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 14, alignment: .top), count: type.isAccessibilitySize ? 1 : 2), spacing: 20) {
@@ -62,7 +62,7 @@ private struct Postcard: View {
                 Rectangle().fill(Look.ink.opacity(0.18)).frame(height: 1)
                 Text(card.challenge).font(Look.medium(18)).foregroundStyle(Look.pencil).lineSpacing(2)
                 if let page = URL(string: "https://elsegundo.xyz/university/") {
-                    ShareLink(item: page, message: Text(card.title)) { Text("send it").font(Look.bold(17, .body)).foregroundStyle(Look.rust).frame(minHeight: 44) }
+                    ShareLink(item: page, message: Text(card.title)) { Text("send it").font(Look.bold(17, .body)).foregroundStyle(Look.rust).frame(minHeight: 44).contentShape(Rectangle()) }
                 }
             }
             .padding(.horizontal, 24)

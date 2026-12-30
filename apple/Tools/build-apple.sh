@@ -5,6 +5,8 @@
 # OFFICE_DEVICE=iPad runs the iPhone app's tests on an iPad, where Apple's reviewers like to try it.
 # OFFICE_HANDS=1 with tvos goes round the television's games with a remote instead.
 # OFFICE_PICTURES=<folder> keeps the pictures that test took.
+# OFFICE_ONLY=<test or tests> runs just those, by the names Xcode knows them by, such as OfficeNounHands/PhoneHands/testSomebodyGetsTheOwl.
+# OFFICE_MINUTES=<number> stops the tests that long after this started and says how far they got. GitHub throws away the log of a job that runs out of time.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 case "${1:-}" in
@@ -26,8 +28,10 @@ work=$(mktemp -d "${TMPDIR:-/tmp}/office-build.XXXXXXXX")
 trap 'rm -rf "$work"' EXIT
 tests="$scheme"
 expected=36
-if [[ "$sdk" == iphoneos ]]; then expected=51; fi
+if [[ "$sdk" == iphoneos ]]; then expected=89; fi
 if [[ "$sdk" == appletvos && -n "${OFFICE_HANDS:-}" ]]; then tests=OfficeNounTVHands; expected=5; fi
+only=()
+for name in ${OFFICE_ONLY:-}; do only+=("-only-testing:$name"); expected=${#only[@]}; done
 project=(-project OfficeNoun.xcodeproj -scheme "$scheme")
 flags=(-derivedDataPath "$work/derived" CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO
        "CODE_SIGN_IDENTITY=" DEVELOPMENT_TEAM= SWIFT_TREAT_WARNINGS_AS_ERRORS=YES)
@@ -65,8 +69,8 @@ build_product() {
     else
         # What the television sounds like stays on the television.
         test ! -e "$resources/Station/Sounds"
-        # The museum's owl, lettering and sounds, and the widget that travels inside the app.
-        for file in Resources/Phone/*.* Resources/Phone/Sounds/*; do
+        # The museum's owl, lettering and sounds, the old pictures, and the widget that travels inside the app.
+        for file in Resources/Phone/*.* Resources/Phone/Sounds/* Resources/Walls/*; do
             cmp "$file" "$resources/${file#Resources/}"
         done
         # The coin in the store's gift shop has the owl on it. Ours is only for our own phones.
@@ -121,20 +125,34 @@ if [[ -n "${2:-}" ]]; then
     fi
     grep -F "id:$id" "$work/destinations"
     # Building the tests and waking the simulator don't need each other.
-    xcrun simctl boot "$id" 2>/dev/null &
+    wake() { perl -e 'alarm shift; exec @ARGV' "$1" xcrun simctl bootstatus "$id" -b >/dev/null 2>&1; }
+    wake 900 &
     waking=$!
     xcodebuild -quiet "${project[@]}" -configuration Debug -destination "id=$id" "${flags[@]}" build-for-testing
-    wait "$waking" || true
-    xcrun simctl bootstatus "$id" -b >/dev/null || true
-    echo "Built the tests and woke the simulator in ${SECONDS}s."
+    echo "Built the tests in ${SECONDS}s."
+    # Now and then one never wakes up. It's quicker to start it again than to wait for it.
+    if ! wait "$waking"; then
+        echo "The simulator hadn't woken up after ${SECONDS}s, so it's been switched off and on again."
+        xcrun simctl shutdown "$id" 2>/dev/null || true
+        wake 600 || echo "And it still hasn't, after ${SECONDS}s."
+    fi
+    echo "Woke the simulator in ${SECONDS}s."
     # Say what happened to each test whether or not they all passed. One that gets stuck fails by name after four minutes, or ten if it's got a whole game to play or an Intel Mac to do it on, where a finger takes five times as long.
     result=0
     longest=240
     if [[ "$tests" == OfficeNounTVHands || "$(uname -m)" == x86_64 ]]; then longest=600; fi
-    xcodebuild -quiet "${project[@]}" -configuration Debug -destination "id=$id" \
+    if [[ -n "${OFFICE_MINUTES:-}" ]]; then
+        # Asked to stop, Xcode still writes down what it knows.
+        (sleep $((OFFICE_MINUTES * 60 > SECONDS ? OFFICE_MINUTES * 60 - SECONDS : 1)); pkill -INT -P $$ xcodebuild) >/dev/null 2>&1 &
+    fi
+    # One line for each test as it starts and as it ends, so if somebody pulls the plug there's still something to read.
+    set +e
+    xcodebuild "${project[@]}" -configuration Debug -destination "id=$id" \
         -resultBundlePath "$work/Station.xcresult" -parallel-testing-enabled NO \
         -test-timeouts-enabled YES -default-test-execution-time-allowance "$longest" -maximum-test-execution-time-allowance "$longest" \
-        "${flags[@]}" test-without-building || result=$?
+        ${only[@]+"${only[@]}"} "${flags[@]}" test-without-building 2>&1 | grep --line-buffered -E "^Test [Cc]ase .*(started|passed|failed|skipped)|^note: |error:|Testing failed|TEST (EXECUTE )?(SUCCEEDED|FAILED|INTERRUPTED)|Restarting after"
+    result=${PIPESTATUS[0]}
+    set -e
     xcrun xcresulttool get test-results tests --path "$work/Station.xcresult" | python3 -c '
 import json, sys
 def walk(node):

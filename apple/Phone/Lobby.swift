@@ -7,12 +7,13 @@ import UniformTypeIdentifiers
 /// It has a look round when you come in, and keeps looking only while you're standing at the desk.
 @MainActor @Observable
 final class Lobby {
-    /// Channel one has the coin's numbers on the screen all day, and small print to go with them. So it goes where the office's own coin goes, which is on our own phones, and the store's copy of the app is without it. `Shop` has the other half of this.
-    /// It's the one switch. The desk, the television, the bells, the links and the line on the way in all ask here.
+    /// Channel one has the coin's numbers on the screen all day, and small print to go with them. So it goes where the office's own coin goes, which is on our own phones. `Shop` has the other half of this.
+    /// Channel two's a film of our own collection, and most of those artists haven't been asked about anybody else's phone. So the store's copy of the app hasn't got a television, and on its walls are the old pictures that came with it.
+    /// It's the one switch. The walls, the desk, the television, the bells, the links and the line on the way in all ask here.
     #if OFFICE_COIN
     nonisolated static let everything = Channel.allCases
     #else
-    nonisolated static let everything = [Channel.walls]
+    nonisolated static let everything: [Channel] = []
     #endif
     let channels: [Channel]
 
@@ -66,7 +67,7 @@ final class Lobby {
             keep(card, "timecard")
             if step.knock(regular: museum.regular, dark: true, listening: listening) {
                 arrival = stamped
-                museum.expecting = true
+                (museum.expecting, museum.held) = (true, true)
                 // Whatever else is going on, it's over in three seconds.
                 Task { [weak self] in
                     try? await Task.sleep(for: .seconds(Opening.whole + 0.4))
@@ -88,7 +89,7 @@ final class Lobby {
 
     func seen() {
         arrival = nil
-        museum.expecting = false
+        (museum.expecting, museum.held) = (false, false)
     }
 
     func leave() {
@@ -138,7 +139,7 @@ final class Lobby {
         if bill == nil { bill = await films.kept() }
         if bill.map({ now.timeIntervalSince($0.read) > 21_600 }) ?? true, let fresh = try? await films.refresh(at: now) { bill = fresh }
         guard poster == nil, let first = bill?.films.first, let file = try? await films.poster(for: first) else { return }
-        poster = await Task.detached { Look.open(file, most: 520) }.value
+        poster = await Look.opened(file, most: 520, first: false)
     }
 
     /// While there's somebody at the desk.

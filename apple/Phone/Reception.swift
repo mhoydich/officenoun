@@ -70,7 +70,7 @@ final class Reception {
         away = false
         band.start()
         band.carryOn()
-        band.warm(["step-0", "step-1", "step-2", "step-3", "on", "off", "hoot"] + [72, 74, 76, 79, 81, 84, 86, 88, 91].map { "glass-\($0)" })
+        band.warm([.step, .on, .off, .hoot], glass: [72, 74, 76, 79, 81, 84, 86, 88, 91])
         plumb.start()
         if line.isEmpty { again() }
         while !Task.isCancelled {
@@ -148,7 +148,7 @@ final class Reception {
         guard done else { return }
         withAnimation(.easeOut(duration: 0.3)) { again() }
         // And there's somebody else in the dark.
-        step(0, 0.8)
+        band.play(.step, 0.65)
         feel(Touch.step)
         ripple(1.5)
     }
@@ -167,7 +167,7 @@ final class Reception {
             talk?.cancel()
             says = []
             withAnimation(.spring(response: 0.3, dampingFraction: 0.75)) { (phase, steps) = (.counting, count) }
-            step(count, 1)
+            band.play(.step, 0.8)
             band.glass(67, 0.8)
             feel(Touch.knock)
             ripple(2)
@@ -190,7 +190,7 @@ final class Reception {
             leaves()
             lit = false
             band.glass(64, 1.7)
-            band.play("off", 2)
+            band.play(.off, 0.6)
             note(0.5, 64)
             feel(Touch.missed)
         case .next:
@@ -199,11 +199,11 @@ final class Reception {
             if !lit { strike() } else { feel(Touch.here) }
             introduce()
         case .last(let count):
-            // He's on his way down the corridor to tell you.
+            // He's on his way down the corridor to tell you. It's his feet that get louder, and there's a low glass under them.
             last = count
             let near = Float(11 - count) / 10
-            step(count, 0.5 + near)
-            band.glass(count > 3 ? 72 : 79, 0.4 + 0.9 * near)
+            band.play(.step, 0.5 + 1.1 * near)
+            band.glass(count > 3 ? 60 : 67, 0.3 + 0.3 * near)
             note(0.35, 72)
             feel(Touch.last(near))
         case .paused:
@@ -214,7 +214,7 @@ final class Reception {
             quietly.disablesAnimations = true
             withTransaction(quietly) { (turn, walking) = (minute.met.count, false) }
             withAnimation(.easeOut(duration: 0.4)) { steps = 0 }
-            band.play("off", 1.5)
+            band.play(.off, 0.4)
             feel(Touch.off)
             say(Self.waits)
         case .over: over()
@@ -231,16 +231,10 @@ final class Reception {
 
     private func strike() {
         lit = true
-        band.play("on", 2.4)
+        band.play(.on, 1.1)
         if phase == .playing, minute.left == Minute.length { band.glass(72, 1.2) }
         note(0.8, 72)
         feel(Touch.lamp)
-    }
-
-    /// The museum's floor is too low for a phone to say out loud, so there's a knock on top of it.
-    private func step(_ which: Int, _ volume: Float) {
-        band.play("step-\(which % 4)", volume)
-        band.play("step-\(which % 4)", volume * 1.6, bend: 3.2)
     }
 
     /// They're on show, so they've been met.
@@ -259,15 +253,15 @@ final class Reception {
     private func walk(to place: Int) {
         walking = true
         withAnimation(.easeOut(duration: 0.42)) { turn = place } completion: { [weak self] in self?.walking = false }
-        for (i, delay) in [0.03, 0.21].enumerated() { band.play("step-\((place + i) % 4)", 0.8, bend: 2.6, side: 0.4 - 0.4 * Float(i), after: delay) }
+        for (i, delay) in [0.03, 0.21].enumerated() { band.play(.step, 0.6, side: 0.4 - 0.4 * Float(i), after: delay) }
     }
 
     private func over() {
         leaves()
         band.hum(60, 0)
         for (i, key) in [84.0, 79, 76, 72].enumerated() { band.glass(key, 1, after: Double(i) * 0.1) }
-        band.play("hoot", 2.6, bend: 1.26, after: 0.34)
-        feel(Touch.hoot)
+        band.play(.hoot, 1.43, after: 0.34)
+        feel(Touch.hoot.after(0.34))
         withAnimation(.easeOut(duration: 0.45)) { (phase, lit, last, met, shown) = (.over, false, nil, minute.met, 0) }
         goes += 1
         talk?.cancel()
@@ -284,7 +278,7 @@ final class Reception {
                 if one.got { got += 1 }
                 if next != rung {
                     rung = next
-                    band.play("on", 0.7)
+                    band.play(.on, 0.33)
                     band.glass(Self.scale[rung], 1.1)
                     note(0.7, 76)
                     feel(Touch.glass)
@@ -311,7 +305,7 @@ final class Reception {
             shine(on: worst)
             guard await after(2.2) else { return }
             asked = nil
-            band.play("off", 0.9)
+            band.play(.off, 0.25)
             guard first, await after(3.5) else { return }
             says[1] = same
         }
@@ -319,7 +313,7 @@ final class Reception {
 
     private func shine(on one: Int) {
         asked = one
-        band.play("on", 0.8)
+        band.play(.on, 0.38)
         note(0.5, 72)
     }
 

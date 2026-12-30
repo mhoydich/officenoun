@@ -31,7 +31,7 @@ extension LookUp {
         var body: some View {
             let stand = stand, pose: Horse.Pose = running && count == nil && usher.stride > 0 ? .running(usher.stride) : .standing
             ZStack(alignment: .topLeading) {
-                if running { Dash(usher: usher, ground: stand.ground, still: still).transition(.opacity) }
+                if running { Dash(usher: usher, ground: stand.ground, start: -spot.glass.minX, still: still).across(spot).transition(.opacity) }
                 if let place, place != 1 { Dusk(ground: stand.ground, spot: spot).transition(.opacity) }
                 // They know where to look as well.
                 Mount(horse: horse, rider: usher.badge.day, square: stand.square, ground: stand.ground, pose: pose, eyes: running ? (count == 2 ? .up : .ahead) : nil, spot: spot, still: still)
@@ -59,11 +59,12 @@ extension LookUp {
         }
 
         private var drum: some View {
-            Thumbs(spare: usher.hands ? [] : [spot.way, spot.way.offsetBy(dx: spot.size.width - spot.way.maxX - spot.way.minX, dy: 0)]) { _, point, time in usher.drummed(at: point, time) }
+            Thumbs(spot: spot, spare: usher.hands ? [] : [spot.way, spot.way.offsetBy(dx: spot.size.width - spot.way.maxX - spot.way.minX, dy: 0)]) { _, point, time in usher.drummed(at: point, time) }
                 .accessibilityElement()
                 .accessibilityLabel("Drum")
                 .accessibilityHint("Two thumbs, anywhere. The quicker and steadier you are, the harder your horse tries.")
                 .accessibilityDirectTouch(true, options: [.silentOnTouch])
+                .across(spot)
         }
     }
 
@@ -161,6 +162,8 @@ extension LookUp {
     private struct Dash: View {
         let usher: Usher
         let ground: CGFloat
+        /// Your thumbs are counted from the page, and this goes right across the glass.
+        let start: CGFloat
         let still: Bool
         @State private var pace = Pace()
 
@@ -183,7 +186,7 @@ extension LookUp {
                             ForEach(0..<18, id: \.self) { streak($0, space.size.width, far, loud, tint) }
                             ForEach(0..<7, id: \.self) { mark($0, space.size.width, far, loud) }
                         }
-                        ForEach(usher.rings.filter { now - $0.when < 0.42 }) { splash($0.at, max(0, now - $0.when) / 0.42) }
+                        ForEach(usher.rings.filter { now - $0.when < 0.42 }) { splash(CGPoint(x: $0.at.x + start, y: $0.at.y), max(0, now - $0.when) / 0.42) }
                     }
                 }
             }

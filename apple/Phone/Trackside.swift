@@ -14,6 +14,12 @@ struct Trackside: View {
     /// Which stall you're in.
     @State private var mine: Int?
     @State private var touch = Touch()
+    /// When you set off for the desk. The horse stays here.
+    @State private var left = Date.distantPast
+    /// You've read some of the way down, so a pull is for the page.
+    @State private var down = false
+    @State private var from: CGPoint?
+    @State private var pulls = true
     @Environment(\.accessibilityReduceMotion) private var still
     @Environment(\.dynamicTypeSize) private var type
     @Environment(\.scenePhase) private var phase
@@ -33,7 +39,7 @@ struct Trackside: View {
 
     var body: some View {
         GeometryReader { space in
-            let inset: CGFloat = space.size.width < 350 ? 18 : 22, compact = space.size.height < 640
+            let inset: CGFloat = space.size.width < 350 ? 18 : 22, compact = space.size.height < 640, glass = space.glass.width, clear = space.clear
             TimelineView(.periodic(from: .now, by: 0.5)) { _ in
                 let now = clock()
                 if let race {
@@ -41,23 +47,31 @@ struct Trackside: View {
                     VStack(spacing: 0) {
                         masthead(Downs.status(race, at: now), inset, WayOut.level(under: space.safeAreaInsets.top))
                         if type.isAccessibilitySize {
-                            ScrollView { VStack(spacing: 0) { course(race).frame(height: 200); under(race, moment, now, inset, compact) } }
+                            ScrollView {
+                                VStack(spacing: 0) { course(race, glass, clear).frame(height: 200); under(race, moment, now, inset, compact) }
+                                    .onGeometryChange(for: Bool.self) { $0.frame(in: .scrollView(axis: .vertical)).minY < -1 } action: { down = $0 }
+                            }
                         } else {
-                            course(race).frame(maxHeight: .infinity)
+                            course(race, glass, clear).frame(maxHeight: .infinity)
                             under(race, moment, now, inset, compact)
                         }
                     }
                 }
             }
         }
-        .wayOut(act: onClose)
+        .wayOut(act: out)
         .background(Self.dark.ignoresSafeArea())
         .foregroundStyle(Look.cream)
         .preferredColorScheme(.dark)
         .onAppear { if race == nil { race = Track(number: Track.number(at: clock())) } }
         .task(id: phase == .background) { if phase != .background { await follow() } }
         .task(id: mine) { await gallop() }
-        .accessibilityAction(.escape, onClose)
+        .accessibilityAction(.escape, out)
+    }
+
+    private func out() {
+        left = .now
+        onClose()
     }
 
     // MARK: Keeping up with it
@@ -90,7 +104,7 @@ struct Trackside: View {
     private func gallop() async {
         guard let mine else { return }
         while !Task.isCancelled {
-            if running, phase == .active, let race {
+            if running, phase == .active, Date.now.timeIntervalSince(left) > 1, let race {
                 let place = race.moment(at: clock()).order.firstIndex(of: mine) ?? 7, hard = Float(0.62 - Double(place) * 0.06)
                 touch.feel([.init(strength: hard * 0.55, sharpness: 0.15), .init(at: 0.075, strength: hard * 0.7, sharpness: 0.15), .init(at: 0.16, strength: hard, sharpness: 0.1)])
             }
@@ -103,7 +117,7 @@ struct Trackside: View {
     private func masthead(_ status: String, _ inset: CGFloat, _ level: CGFloat) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             Text("the track").font(Look.bold(24, .title2)).accessibilityAddTraits(.isHeader)
-            Text(status).font(Look.medium(13, .caption)).monospacedDigit().foregroundStyle(Look.gilt).accessibilityAddTraits(.updatesFrequently)
+            Text(status).font(Look.medium(13, .caption)).monospacedDigit().lineLimit(2).minimumScaleFactor(0.5).foregroundStyle(Look.gilt).accessibilityAddTraits(.updatesFrequently)
         }
         .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
         .padding(.trailing, WayOut.wide)
@@ -115,12 +129,18 @@ struct Trackside: View {
     /// Whoever's clocked in lately is riding, and if you've picked one that's you.
     private func rider(_ stall: Int) -> Int { stall == mine ? today : max(1, today - 1 - stall) }
 
-    private func course(_ race: Track) -> some View {
+    /// It goes from one side of the glass to the other, behind the clock and the camera if that's where they are.
+    private func course(_ race: Track, _ glass: CGFloat, _ clear: CGRect) -> some View {
         Course(race: race, clock: clock, mine: mine, today: today, rider: rider, still: still)
+            .frame(width: glass)
             .clipped()
             .contentShape(Rectangle())
-            .simultaneousGesture(DragGesture(minimumDistance: 30).onEnded { if $0.translation.height > 90, abs($0.translation.width) < 80 { onClose() } })
+            .simultaneousGesture(DragGesture(minimumDistance: 30)
+                .onChanged { if from != $0.startLocation { (from, pulls) = ($0.startLocation, !down) } }
+                .onEnded { if pulls, $0.translation.height > 90, abs($0.translation.width) < 80 { out() } })
             .accessibilityHidden(true)
+            .offset(x: -clear.minX)
+            .frame(width: clear.width, alignment: .leading)
             .overlay(alignment: .topLeading) { company }
     }
 
@@ -159,7 +179,7 @@ struct Trackside: View {
             }
             .animation(still ? nil : .spring(response: 0.45, dampingFraction: 0.85), value: over)
             Text(mine == nil ? "touch one and you’re on it." : over ? "that’s you, home. there’s another one in a minute." : "that’s you. hang on.")
-                .font(Look.medium(14, .footnote)).foregroundStyle(Look.cream.opacity(0.6)).lineLimit(one ? nil : 1).minimumScaleFactor(0.7)
+                .font(Look.medium(14, .footnote)).foregroundStyle(Look.cream.opacity(0.7)).lineLimit(one ? nil : 1).minimumScaleFactor(0.9).fixedSize(horizontal: false, vertical: true)
         }
         .padding(.horizontal, inset)
         .padding(.top, compact ? 8 : 12)
@@ -175,18 +195,22 @@ struct Trackside: View {
             HStack(spacing: 7) {
                 if let face = Horse.face(horse) { Image(decorative: face, scale: 1).resizable().interpolation(.none).frame(width: 32, height: 32) }
                 VStack(alignment: .leading, spacing: 0) {
-                    Text(Downs.name(horse)).font(Look.bold(15, .subheadline)).lineLimit(type.isAccessibilitySize ? 2 : 1).minimumScaleFactor(0.62)
+                    // As big as there's the room for, and never smaller than what's under it. After that it's two lines.
+                    ViewThatFits(in: .horizontal) {
+                        ForEach([15, 14, 13, 12], id: \.self) { size in Text(Downs.name(horse)).font(Look.bold(size, .subheadline)).lineLimit(1) }
+                        Text(Downs.name(horse)).font(Look.bold(type.isAccessibilitySize ? 15 : 13, .subheadline)).lineLimit(2).minimumScaleFactor(0.9)
+                    }
                     Text(over ? [place, moment.times.map { Downs.time($0[stall]) }].compactMap(\.self).joined(separator: ", ") : place ?? "stall \(Tally.word(stall + 1))")
-                        .font(Look.medium(12, .caption2)).monospacedDigit().opacity(0.72).lineLimit(1).minimumScaleFactor(0.7)
+                        .font(Look.medium(12, .subheadline)).monospacedDigit().opacity(0.72).lineLimit(1).minimumScaleFactor(0.7)
                 }
                 Spacer(minLength: 0)
             }
-            .foregroundStyle(on ? Look.ink : Look.cream)
             .padding(.leading, 6)
             .padding(.trailing, 6)
-            .frame(maxWidth: .infinity, minHeight: compact ? 40 : 46)
-            .background { RoundedRectangle(cornerRadius: 4).fill(on ? AnyShapeStyle(Look.cream) : AnyShapeStyle(.white.opacity(0.07))) }
+            .frame(maxWidth: .infinity, minHeight: compact ? 40 : 46, maxHeight: .infinity)
+            .background { RoundedRectangle(cornerRadius: 4).fill(.white.opacity(on ? 0.16 : 0.07)) }
             .overlay(alignment: .leading) { UnevenRoundedRectangle(topLeadingRadius: 4, bottomLeadingRadius: 4).fill(Color(rgb: Horse.coat(horse).body)).frame(width: 4) }
+            .overlay { if on { RoundedRectangle(cornerRadius: 4).strokeBorder(Look.gilt, lineWidth: 1.5) } }
             .contentShape(Rectangle())
         }
         .buttonStyle(Pressed())

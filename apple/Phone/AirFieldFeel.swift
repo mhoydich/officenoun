@@ -11,6 +11,6 @@ extension AirField {
         }
         /// The lamp, but not until then.
         static func lamp(after wait: Double = 0) -> [Touch.Bump] { Touch.lamp.map { .init(at: $0.at + wait, strength: $0.strength * 0.67, sharpness: $0.sharpness, lasts: $0.lasts) } }
-        static let hopOff: [Touch.Bump] = [.init(strength: 0.3, sharpness: 0.2), .init(at: 0.16, strength: 0.45, sharpness: 0.1)]
+        static let hopOff: [Touch.Bump] = [.init(at: 0.015, strength: 0.3, sharpness: 0.2), .init(at: 0.175, strength: 0.45, sharpness: 0.1)]
     }
 }

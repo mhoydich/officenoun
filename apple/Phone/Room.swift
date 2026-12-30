@@ -8,8 +8,11 @@ struct Room: View {
     var day = 1
     /// You're standing in it. From the desk it's a picture on a screen, and behind your card on the way in you can't see it yet. Either way there's nothing in it to press, or to be read out.
     var here = true
+    /// The phone's on its side, and so's the room. There's a picture, there's him and there's you, and that's all there is.
+    var lying = false
     var onSound: () -> Void = {}
-    var onTelevision: () -> Void = {}
+    /// Not every copy's got one.
+    var onTelevision: (() -> Void)? = {}
     var onHours: () -> Void = {}
     var onMap: () -> Void = {}
     var onYou: () -> Void = {}
@@ -23,6 +26,13 @@ struct Room: View {
     /// How tall the card is, all of it, and how far you've pulled it up.
     @State private var whole: CGFloat = 0
     @State private var lift = 0.0
+    /// Lying down there's nothing to press until you touch the wall, and a few seconds later there isn't again.
+    @State private var stirred = 0
+    @State private var stirring = false
+    /// He was already saying this when you came back up. He doesn't start again.
+    @State private var heard: String?
+    @Environment(\.turned) private var turned
+    @Environment(\.accessibilityVoiceOverEnabled) private var listening
     @GestureState private var touching = false
     @GestureState private var pinching = false
     @ScaledMetric(relativeTo: .body) private var type: CGFloat = 1
@@ -44,21 +54,26 @@ struct Room: View {
 
     var body: some View {
         GeometryReader { space in
-            let whole = CGSize(width: space.size.width, height: space.size.height + space.safeAreaInsets.top + space.safeAreaInsets.bottom)
-            let plan = Plan(size: whole, top: space.safeAreaInsets.top, bottom: space.safeAreaInsets.bottom, type: min(2.2, type))
+            let plan = Plan(size: space.glass, top: space.safeAreaInsets.top, bottom: space.safeAreaInsets.bottom, type: min(2.2, type), clear: space.clear, lying: lying)
             ZStack(alignment: .topLeading) {
                 Corridor(you: museum.you - drag / max(1, plan.size.width), owl: museum.owl, camera: camera, led: hand.way == .walk, day: day, museum: museum, senses: senses, plan: plan)
                     .accessibilityHidden(true) // `spoken` has all of it, once
                 Group {
-                    speech(plan)
-                    back(plan)
-                    buttons(plan)
-                    desk(plan)
+                    if !lying { speech(plan) }
+                    Group {
+                        back(plan)
+                        buttons(plan)
+                        if !lying { desk(plan) }
+                    }
+                    .opacity(lying && !stirring && !listening ? 0 : 1)
+                    // From the desk it's only a picture on a screen, and you can't press a picture.
+                    .opacity(here ? 1 : 0)
+                    .animation(.easeInOut(duration: 0.3), value: here)
                 }
                 .opacity(1 - min(1, camera.closer * 2.4))
-                .allowsHitTesting(!close)
+                .allowsHitTesting(!close && (!lying || stirring))
                 .accessibilityHidden(close)
-                card(plan)
+                if !lying { card(plan) }
             }
             .frame(width: plan.size.width, height: plan.size.height, alignment: .topLeading)
             .clipped()
@@ -72,6 +87,18 @@ struct Room: View {
             .onChange(of: touching) { if !touching { dropped(plan) } }
             .onChange(of: pinching) { if !pinching, hand.pinch != nil { unpinched() } }
             .onChange(of: museum.asleep) { if museum.asleep { camera = Camera() } }
+            // You were right up to it when you turned the phone, so you still are.
+            .onAppear {
+                guard turned else { return }
+                heard = museum.says
+                if museum.staying { camera = Camera(closer: 1) }
+            }
+            .task(id: stirred) {
+                guard stirred > 0 else { return }
+                withAnimation(.easeOut(duration: 0.25)) { stirring = true }
+                try? await Task.sleep(for: .seconds(3.5))
+                if !Task.isCancelled { withAnimation(.easeOut(duration: 0.5)) { stirring = false } }
+            }
         }
         .background(Color.black)
     }
@@ -130,7 +157,7 @@ struct Room: View {
             var end = camera
             end.pan = CGSize(width: hand.from.pan.width + move.translation.width + (thrown.width - move.translation.width) * 0.55,
                              height: hand.from.pan.height + move.translation.height + (thrown.height - move.translation.height) * 0.55)
-            end.settle(plan.close(shape), in: plan.size)
+            end.settle(plan.close(shape), in: plan.clear)
             withAnimation(.spring(response: 0.5, dampingFraction: 0.95)) { camera = end }
         case nil: break
         }
@@ -148,6 +175,7 @@ struct Room: View {
             if way == .read { lift = hand.lift }
             if camera.zoom <= 1.01 { camera = Camera(closer: camera.closer > 0.5 ? 1 : 0) }
         }
+        if way == .step, !close { rejoin() }
     }
 
     /// Two fingers walk you up to the picture, and on into it. The other way takes you back to the wall, and the next one back to the desk, with the whole room getting smaller between your fingers.
@@ -189,7 +217,7 @@ struct Room: View {
         end.closer = 1
         // Nearly out is out: the card comes back, and it's got the way home on it.
         if end.zoom < (move.magnification < 1 ? 1.5 : 1.12) { end = Camera(closer: 1) }
-        end.settle(plan.close(shape), in: plan.size)
+        end.settle(plan.close(shape), in: plan.clear)
         if start.closer < 0.5 { arrive() }
         withAnimation(Self.step) { camera = end }
     }
@@ -200,6 +228,7 @@ struct Room: View {
         onLetGo(0)
         guard camera.zoom <= 1.01 else { return }
         withAnimation(Self.step) { camera = Camera(closer: camera.closer > 0.5 ? 1 : 0) }
+        if !close { rejoin() }
     }
 
     private func tap(_ spot: CGPoint, _ plan: Plan) {
@@ -217,35 +246,41 @@ struct Room: View {
                 return withAnimation(Self.step) { camera = Camera(closer: 1) }
             }
             let to = plan.close(shape)
-            guard to.contains(spot) else { return stepBack() }
+            guard !lying, to.contains(spot) else { return stepBack() }
             // Twice for a closer look.
             if let last = hand.tapped, last.when.timeIntervalSinceNow > -0.34, hypot(last.at.x - spot.x, last.at.y - spot.y) < 44 {
                 hand.tapped = nil
                 var end = Camera(closer: 1, zoom: 2.6)
                 end.pan = CGSize(width: (to.midX - spot.x) * (end.zoom - 1), height: (to.midY - spot.y) * (end.zoom - 1))
-                end.settle(to, in: plan.size)
+                end.settle(to, in: plan.clear)
                 withAnimation(Self.step) { camera = end }
             } else {
                 hand.tapped = (spot, .now)
             }
             return
         }
-        if museum.owlHere, plan.owl.insetBy(dx: 0, dy: -8).contains(spot) {
+        if !lying, museum.owlHere, plan.owl.insetBy(dx: 0, dy: -8).contains(spot) {
             senses.hoot()
             return onMap()
         }
-        if plan.visitor.insetBy(dx: 0, dy: -8).contains(spot) { return onYou() }
+        if !lying, plan.visitor.insetBy(dx: 0, dy: -8).contains(spot) { return onYou() }
         // He's asked you to get the light. Anywhere near it will do.
         if museum.asking { return museum.flick() }
         if museum.atDoor {
-            if spot.y > plan.lintel, spot.y < plan.floor { walk(1) } else { senses.ring(at: spot, in: plan.size) }
+            if spot.y > plan.lintel, spot.y < plan.floor, !lying || plan.doorway.contains(spot) { walk(1) } else { touch(spot, plan) }
             return
         }
         guard let shape = shape() else { return }
         let box = plan.box(shape), bulb = Plan.bulb(box)
         if abs(spot.x - bulb.x) < Plan.lamp(box) / 2 + 14, abs(spot.y - bulb.y + 6) < 22 { return museum.flick() }
-        let label = CGRect(x: box.minX - Plan.frame, y: box.maxY, width: min(250, box.width), height: 96)
+        let label = lying ? .null : CGRect(x: box.minX - Plan.frame, y: box.maxY, width: min(250, box.width), height: 96)
         if box.insetBy(dx: -Plan.frame, dy: -Plan.frame).contains(spot) || label.contains(spot) { return stepUp() }
+        touch(spot, plan)
+    }
+
+    /// Only the wall.
+    private func touch(_ spot: CGPoint, _ plan: Plan) {
+        stirred += 1
         senses.ring(at: spot, in: plan.size)
     }
 
@@ -253,6 +288,7 @@ struct Room: View {
 
     private func walk(_ steps: Int) {
         guard steps != 0 else { return withAnimation(.spring(response: 0.4, dampingFraction: 0.84)) { drag = 0 } }
+        stirred += 1
         let near = close, door = Round.isDoor(museum.stop + steps)
         museum.walk(by: steps) {
             (drag, lift) = (0, 0)
@@ -276,8 +312,17 @@ struct Room: View {
     private func stepBack() {
         if close || hand.from.closer > 0.5 { senses.footfall(mine: true) }
         hand.from = Camera()
-        museum.rejoin()
+        // The whole of his note goes while you still can't see it. He's only saying one line of it.
+        var quietly = Transaction()
+        quietly.disablesAnimations = true
+        withTransaction(quietly) { rejoin() }
         withAnimation(Self.step) { (camera, lift) = (Camera(), 0) }
+    }
+
+    /// Back with him, and with whatever he's in the middle of saying. He doesn't start again from the top.
+    private func rejoin() {
+        museum.rejoin()
+        heard = museum.says
     }
 
     /// Up with the card, to read all of it, and down again.
@@ -292,15 +337,15 @@ struct Room: View {
         let step: CGFloat = museum.atDoor ? 16 : 0 // inside the doorframe
         return ZStack(alignment: .bottomLeading) {
             if let says = museum.says {
-                Spoken(text: says, size: museum.withOwl || museum.remark != nil ? 22 : 19, still: museum.still)
+                Spoken(text: says, size: museum.withOwl || museum.remark != nil ? 22 : 19, still: museum.still || says == heard)
                     .id(says)
-                    .transition(.opacity)
+                    .transition(.said(still: museum.still))
             } else if museum.dark {
                 Spoken(text: "no signal in here. i’ll keep trying the switch. the games still work.", size: 22, still: museum.still).transition(.opacity)
             }
         }
-        .frame(width: plan.size.width - (plan.margin + step) * 2, height: plan.speech, alignment: .bottomLeading)
-        .offset(x: plan.margin + step, y: plan.speechBottom - plan.speech)
+        .frame(width: plan.inner.width - step * 2, height: plan.speech, alignment: .bottomLeading)
+        .offset(x: plan.inner.minX + step, y: plan.speechBottom - plan.speech)
         .animation(.easeInOut(duration: 0.3), value: museum.says)
         .allowsHitTesting(false)
     }
@@ -318,8 +363,8 @@ struct Room: View {
         return ZStack(alignment: .topLeading) {
             if shown, let picture = museum.picture, let hung = hung(plan) {
                 Card(picture: picture, note: museum.notes(picture), hung: hung, lift: lift, whole: $whole, onLift: { read(lift < 0.5, was: lift > 0.5) }, onBack: stepBack)
-                    .frame(width: plan.size.width - plan.margin * 2, alignment: .leading)
-                    .offset(x: plan.margin, y: hung.y(whole, lift))
+                    .frame(width: plan.inner.width, alignment: .leading)
+                    .offset(x: plan.inner.minX, y: hung.y(whole, lift))
                     .opacity(min(1, max(0, (camera.closer - 0.5) * 2.2)))
                     // You look at the picture first, and then at what it says underneath.
                     .transition(.asymmetric(insertion: .offset(y: 40).combined(with: .opacity).animation(Self.step.delay(0.07)), removal: .opacity.animation(.easeOut(duration: 0.12))))
@@ -332,30 +377,35 @@ struct Room: View {
     /// Where the owl was standing, once you've gone off on your own.
     private func back(_ plan: Plan) -> some View {
         let away = museum.toOwl, lost = !museum.owlHere && !museum.walking && !museum.asleep && !close
+        // A phone with everything set larger is as narrow as they come, and there's a button for the sound next to this. On its side there's only the bit of floor between the two of you.
+        let tight = lying || plan.clear.width < 350
         return ZStack(alignment: .leading) {
             if lost {
-                InReach(here, "Go back to the owl") { museum.join() } label: {
-                    HStack(spacing: 6) {
-                        if away < 0 { Image(systemName: "arrow.left") }
-                        if let owl = Cast.owl?.standing {
-                            // From the top of his head to the bottom of his glasses.
-                            Image(decorative: owl, scale: 1).resizable().interpolation(.none).frame(width: 64, height: 64).offset(x: -14, y: -4).frame(width: 40, height: 32, alignment: .topLeading).clipped()
+                // What's inside has its own way of coming and going, so it's this that fades.
+                HStack(spacing: 0) {
+                    InReach(here, "Go back to the owl") { museum.join() } label: {
+                        HStack(spacing: tight ? 3 : 6) {
+                            if away < 0 { Image(systemName: "arrow.left") }
+                            if let owl = Cast.owl?.standing {
+                                // From the top of his head to the bottom of his glasses.
+                                Image(decorative: owl, scale: 1).resizable().interpolation(.none).frame(width: 64, height: 64).offset(x: -14, y: -4).frame(width: 40, height: 32, alignment: .topLeading).clipped()
+                            }
+                            if away > 0 { Image(systemName: "arrow.right") }
                         }
-                        if away > 0 { Image(systemName: "arrow.right") }
+                        .font(.system(size: 17, weight: .bold))
+                        .foregroundStyle(Look.ink)
+                        .padding(.horizontal, tight ? 6 : 11)
+                        .frame(height: 44)
+                        .background(Look.cream, in: Capsule())
                     }
-                    .font(.system(size: 17, weight: .bold))
-                    .foregroundStyle(Look.ink)
-                    .padding(.horizontal, 11)
-                    .frame(height: 44)
-                    .background(Look.cream, in: Capsule())
+                    .buttonStyle(Pressed())
+                    .fixedSize()
                 }
-                .buttonStyle(Pressed())
-                .fixedSize()
                 .transition(.opacity)
             }
         }
-        .frame(width: plan.size.width - plan.margin * 2, height: 48, alignment: .leading)
-        .offset(x: plan.margin, y: plan.size.height - max(plan.bottom, 14) - 54)
+        .frame(width: plan.inner.width, height: 48, alignment: .leading)
+        .offset(x: plan.owl.minX + 14 - (tight && !lying ? 8 : 0), y: plan.size.height - max(plan.bottom, 14) - 54)
         .animation(.easeOut(duration: 0.25), value: lost)
     }
 
@@ -366,17 +416,17 @@ struct Room: View {
             if !close, !museum.asleep || shut {
                 HStack(spacing: 2) {
                     if !shut {
-                        InReach(here, senses.sounding ? "Sound off" : "Sound on", act: onSound) { Sign("sound") { Image(systemName: senses.sounding ? "speaker.wave.2.fill" : "speaker.slash.fill").contentTransition(.symbolEffect(.replace)) } }
-                        InReach(here, "Watch it on television", act: onTelevision) { Sign("tv") { Image(systemName: "tv") } }
+                        InReach(here, senses.sounding ? "Turn the sound off" : "Turn the sound on", act: onSound) { Sign("sound") { Image(systemName: senses.sounding ? "speaker.wave.2.fill" : "speaker.slash.fill").contentTransition(.symbolEffect(.replace)) } }
+                        if !lying, let onTelevision { InReach(here, "Watch it on television", act: onTelevision) { Sign("tv") { Image(systemName: "tv") } } }
                     }
-                    InReach(here, "After hours. Games for a real room", act: onHours) { Sign("games", winks: museum.winks, still: museum.still) { Image(systemName: "moon.fill") } }
+                    if !lying { InReach(here, "After hours. Games for a real room", act: onHours) { Sign("games", winks: museum.winks, still: museum.still) { Image(systemName: "moon.fill") } } }
                 }
                 .transition(.opacity)
             }
         }
         .buttonStyle(Pressed())
         .foregroundStyle(Look.cream.opacity(0.78))
-        .position(x: plan.size.width / 2, y: plan.size.height - max(plan.bottom, 14) - 26)
+        .position(x: (plan.owl.midX + plan.visitor.midX) / 2, y: plan.size.height - max(plan.bottom, 14) - 26)
         .animation(.easeOut(duration: 0.6).delay(0.5), value: museum.asleep)
         .animation(.easeOut(duration: 0.6), value: shut)
     }
@@ -385,13 +435,13 @@ struct Room: View {
     private func desk(_ plan: Plan) -> some View {
         ZStack {
             if !close, !museum.asleep || museum.dark {
-                InReach(here, "The front desk", hint: "Everything the office is doing right now. Pulling down takes you there too", act: onDesk) { Sign("desk") { Image(systemName: "lamp.desk.fill") } }
+                HStack(spacing: 0) { InReach(here, "The front desk", hint: "Everything the office is doing right now. Pulling down takes you there too", act: onDesk) { Sign("desk") { Image(systemName: "lamp.desk.fill") } } }
                     .transition(.opacity)
             }
         }
         .buttonStyle(Pressed())
         .foregroundStyle(Look.cream.opacity(0.78))
-        .position(x: plan.size.width - plan.margin - 14, y: max(plan.top, Look.ceiling) + 24)
+        .position(x: plan.inner.maxX - 14, y: max(plan.top, Look.ceiling) + 24)
         .animation(.easeOut(duration: 0.6).delay(0.5), value: museum.asleep)
     }
 
@@ -401,19 +451,25 @@ struct Room: View {
         ZStack(alignment: .topLeading) {
             if !here {
                 EmptyView()
+            } else if lying, close, let picture = museum.picture {
+                place(CGRect(origin: .zero, size: plan.size), [picture.by.isEmpty ? picture.name : "\(picture.name), by \(picture.by)", museum.notes(picture)].compactMap(\.self).joined(separator: ". "), "Steps back") { stepBack() }
             } else if !close, !museum.asleep {
                 if let picture = museum.picture {
                     let box = plan.box(museum.art.shape(picture))
-                    place(box, picture.by.isEmpty ? picture.name : "\(picture.name), by \(picture.by)", "Steps up to it") { stepUp() }
+                    place(box, (picture.made.isEmpty ? picture.name : "\(picture.name), by \(picture.made)") + (picture.alt.map { ". " + $0 } ?? ""), "Steps up to it") { stepUp() }
                         .accessibilityAdjustableAction { walk($0 == .increment ? 1 : -1) }
                         .accessibilitySortPriority(3)
                 } else {
-                    place(CGRect(x: plan.sill, y: plan.lintel, width: plan.size.width - plan.sill * 2, height: plan.floor - plan.lintel), "The door to room \(museum.gallery?.room(at: museum.stop).number ?? 1)" + (museum.sign(at: museum.stop).map { ". " + $0.spoken } ?? ""), "Goes in") { walk(1) }
+                    place(plan.doorway, "The door to room \(museum.gallery?.room(at: museum.stop).number ?? 1)" + (museum.sign(at: museum.stop).map { ". " + $0.spoken } ?? ""), "Goes in") { walk(1) }
                         .accessibilityAdjustableAction { walk($0 == .increment ? 1 : -1) }
                         .accessibilitySortPriority(3)
                 }
-                if museum.owlHere { place(plan.owl, "The owl", "Gives you his map", onMap) }
-                place(plan.visitor, "You", "Shows your visitor’s pass", onYou)
+                if let lying = plan.lying {
+                    if let says = museum.says { Color.clear.frame(width: lying.beside.width, height: lying.beside.height).accessibilityElement().accessibilityLabel("The owl says: \(says)").accessibilitySortPriority(2).offset(x: lying.beside.minX, y: lying.beside.minY) }
+                } else {
+                    if museum.owlHere { place(plan.owl, "The owl", "Gives you his map", onMap) }
+                    place(plan.visitor, "You", "Shows your visitor’s pass", onYou)
+                }
             } else if close, camera.zoom > 1.03, let picture = museum.picture {
                 place(CGRect(origin: .zero, size: plan.size), "\(picture.name), very close", "Brings the card back") { withAnimation(Self.step) { camera = Camera(closer: 1) } }
             } else if museum.dark, museum.asleep {
@@ -504,6 +560,13 @@ struct Pressed: ButtonStyle {
     }
 }
 
+extension AnyTransition {
+    /// What he said last, and what he's saying now.
+    @MainActor static func said(still: Bool) -> AnyTransition {
+        still ? .asymmetric(insertion: .opacity.animation(.easeOut(duration: 0.3).delay(0.15)), removal: .opacity.animation(.easeIn(duration: 0.15))) : .opacity
+    }
+}
+
 /// He says it a word at a time.
 struct Spoken: View {
     let text: String
@@ -512,14 +575,26 @@ struct Spoken: View {
     var color = Look.cream
     @State private var started = Date.now
     @State private var said = false
+    @Environment(\.dynamicTypeSize) private var type
     private static let word = 0.105
+
+    /// The way he'd break it up himself. The last word doesn't get a row all to itself, and one letter stays with whatever comes after it.
+    static func gap(before i: Int, in words: [Substring], big: Bool) -> String {
+        guard i > 0 else { return "" }
+        let last = i == words.count - 1 && i > 2 && words[i].count + words[i - 1].count < 14
+        return !big && (last || (words[i - 1].count == 1 && words[i].count < 10)) ? "\u{a0}" : " "
+    }
+    static func set(_ text: String, big: Bool) -> String {
+        let words = text.split(separator: " ")
+        return words.indices.map { gap(before: $0, in: words, big: big) + words[$0] }.joined()
+    }
 
     var body: some View {
         TimelineView(.animation(minimumInterval: 1 / 30, paused: said || still)) { time in
             Text(line(after: said || still ? .infinity : time.date.timeIntervalSince(started)))
                 .font(Look.medium(size))
                 .lineSpacing(1)
-                .minimumScaleFactor(0.4)
+                .minimumScaleFactor(0.3)
                 .dynamicTypeSize(...DynamicTypeSize.accessibility2) // any bigger and the long ones don't fit
                 .shadow(color: .black.opacity(color == Look.cream ? 0.45 : 0), radius: 5, y: 1)
         }
@@ -533,8 +608,9 @@ struct Spoken: View {
 
     private func line(after age: TimeInterval) -> AttributedString {
         var line = AttributedString()
-        for (i, word) in text.split(separator: " ").enumerated() {
-            var next = AttributedString((i == 0 ? "" : " ") + word)
+        let words = text.split(separator: " ")
+        for (i, word) in words.enumerated() {
+            var next = AttributedString(Self.gap(before: i, in: words, big: type.isAccessibilitySize) + word)
             next.foregroundColor = color.opacity(min(1, max(0, (age - Double(i) * Self.word) / 0.24)))
             line += next
         }

@@ -91,10 +91,11 @@ extension LookUp {
             let flicker = 0.8 + 0.1 * sin(time * 2.3) + 0.06 * sin(time * 5.1 + 1)
             EllipticalGradient(stops: [.init(color: tint.opacity(0.62), location: 0), .init(color: tint.opacity(0.26), location: 0.42), .init(color: tint.opacity(0.07), location: 0.75), .init(color: .clear, location: 1)], center: .center, startRadiusFraction: 0, endRadiusFraction: 0.5)
                 .frame(width: spot.size.width * 1.9, height: spot.size.height * 0.92)
-                .position(x: spot.size.width / 2, y: -spot.size.height * 0.05)
+                .position(x: spot.size.width / 2 - spot.glass.minX, y: -spot.size.height * 0.05)
                 .opacity(much * flicker)
-                .frame(width: spot.size.width, height: spot.size.height)
+                .frame(width: spot.glass.width, height: spot.size.height)
                 .overlay { if let plaster = Look.plaster { Image(decorative: plaster, scale: 3).resizable(resizingMode: .tile).blendMode(.overlay).opacity(0.12) } }
+                .offset(x: spot.glass.minX)
         }
     }
 

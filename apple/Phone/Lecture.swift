@@ -12,6 +12,9 @@ struct Lecture: View {
     @State private var showingSyllabus = false
     @State private var zoomedLesson: Lesson?
     @State private var swipeOffset: CGFloat = 0
+    /// When you were last pushing the slides along. Letting go of one isn't touching it.
+    @State private var slid = Date.distantPast
+    @GestureState private var touching = false
     @State private var touch = Touch()
 
     @Environment(\.accessibilityReduceMotion) private var still
@@ -36,8 +39,9 @@ struct Lecture: View {
     private var lessons: [Lesson] { library.lessons }
     private var count: Int { max(1, lessons.count) }
     private var synced: Bool { browsingIndex == nil }
-    private static let hall = Color(rgb: 0x0b0c15)
-    private static let slate = Color(rgb: 0x151724)
+    /// The dark end of the wall, for anything that isn't on it.
+    fileprivate static let hall = Look.color(NextDoor.lecture.paint * 0.32)
+    private static let slate = Color.black.opacity(0.28)
     private static let slideTick = [Touch.Bump(strength: 0.3, sharpness: 0.72)]
 
     var body: some View {
@@ -56,7 +60,6 @@ struct Lecture: View {
                     dock(activeIndex: activeIndex, clock: clock, inset: inset, compact: compact)
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .background(Self.hall.ignoresSafeArea())
             }
             .sheet(isPresented: $showingSyllabus) {
                 SyllabusSheet(
@@ -78,7 +81,7 @@ struct Lecture: View {
             }
         }
         .wayOut(act: onClose)
-        .background(Self.hall.ignoresSafeArea())
+        .background { Indoors(door: .lecture) }
         .foregroundStyle(Look.cream)
         .accessibilityAction(.escape, onClose)
         .preferredColorScheme(.dark)
@@ -117,16 +120,20 @@ struct Lecture: View {
             Text("lecture hall")
                 .font(Look.bold(24, .title2))
                 .foregroundStyle(Look.cream)
+                .lineLimit(1)
+                .minimumScaleFactor(0.5)
                 .accessibilityAddTraits(.isHeader)
             HStack(spacing: 6) {
                 Image(systemName: synced ? "circle.fill" : "pause.fill")
                     .font(.system(size: 7))
-                    .foregroundStyle(synced ? Look.gilt : Look.cream.opacity(0.55))
+                    .foregroundStyle(synced ? Look.gilt : Look.cream.opacity(0.68))
                     .accessibilityHidden(true)
                 Text(synced ? "in class · \(activeIndex + 1) of \(count)" : "browsing · \(activeIndex + 1) of \(count)")
                     .font(Look.medium(13, .caption))
                     .monospacedDigit()
                     .foregroundStyle(synced ? Look.gilt : Look.cream.opacity(0.68))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.5)
             }
         }
     }
@@ -175,7 +182,7 @@ struct Lecture: View {
                                 let active = phase == clock.phase
                                 Text(phase.rawValue.lowercased())
                                     .font(active ? Look.bold(12, .caption2) : Look.medium(12, .caption2))
-                                    .foregroundStyle(active ? Look.cream : Look.cream.opacity(0.45))
+                                    .foregroundStyle(active ? Look.cream : Look.cream.opacity(0.64))
                                     .underline(active, color: Look.gilt)
                             }
                         }
@@ -183,19 +190,21 @@ struct Lecture: View {
                         Text("next in \(clock.remaining)s")
                             .font(Look.medium(12, .caption2))
                             .monospacedDigit()
-                            .foregroundStyle(Look.cream.opacity(0.62))
+                            .foregroundStyle(Look.cream.opacity(0.68))
                     } else {
                         Text("class is on no. \(clock.index + 1) · \(clock.remaining)s to the turn")
                             .font(Look.medium(12, .caption2))
                             .monospacedDigit()
-                            .foregroundStyle(Look.cream.opacity(0.55))
+                            .foregroundStyle(Look.cream.opacity(0.68))
                         Spacer(minLength: 0)
                     }
                 }
                 Text(synced ? "\(clock.phase.rawValue.lowercased()) · next in \(clock.remaining)s" : "class is on no. \(clock.index + 1)")
                     .font(Look.medium(12, .caption2))
                     .monospacedDigit()
-                    .foregroundStyle(Look.cream.opacity(0.62))
+                    .foregroundStyle(Look.cream.opacity(0.68))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.5)
             }
         }
         .padding(.horizontal, inset)
@@ -245,11 +254,12 @@ struct Lecture: View {
                 }
                 .padding(.horizontal, inset)
                 .padding(.top, compact ? 6 : 10)
-                .padding(.bottom, 18)
+                .padding(.bottom, Indoors.hem)
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
             .scrollIndicators(.hidden)
             .scrollBounceBehavior(.basedOnSize)
+            .hemmed()
             .id(lesson.slug)
             .transition(slideTransition)
             .offset(x: still ? 0 : swipeOffset * 0.25)
@@ -259,11 +269,13 @@ struct Lecture: View {
         .animation(still ? nil : .spring(response: 0.46, dampingFraction: 0.88), value: activeIndex)
         .simultaneousGesture(
             DragGesture(minimumDistance: 22)
+                .updating($touching) { _, on, _ in on = true }
                 .onChanged { move in
                     guard abs(move.translation.width) > abs(move.translation.height) * 1.2 else { return }
                     swipeOffset = max(-80, min(80, move.translation.width))
                 }
                 .onEnded { move in
+                    slid = .now
                     let dx = move.predictedEndTranslation.width
                     withAnimation(still ? nil : .spring(response: 0.32, dampingFraction: 0.85)) {
                         swipeOffset = 0
@@ -276,6 +288,7 @@ struct Lecture: View {
                     }
                 }
         )
+        .onChange(of: touching) { if !touching, swipeOffset != 0 { withAnimation(still ? nil : .spring(response: 0.32, dampingFraction: 0.85)) { swipeOffset = 0 } } }
         .accessibilityAdjustableAction { direction in
             if direction == .increment {
                 stepOut(to: (activeIndex + 1) % count, forward: true)
@@ -290,6 +303,7 @@ struct Lecture: View {
             ? min(210, space.height * 0.30)
             : compact ? min(186, space.height * 0.30) : min(268, space.height * 0.32)
         return Button {
+            guard swipeOffset == 0, Date.now.timeIntervalSince(slid) > 0.3 else { return }
             zoomedLesson = lesson
         } label: {
             Group {
@@ -298,7 +312,7 @@ struct Lecture: View {
                         .resizable()
                         .scaledToFit()
                         .frame(maxWidth: .infinity, maxHeight: maxHeight)
-                        .shadow(color: .black.opacity(0.65), radius: 14, y: 8)
+                        .shadow(color: Look.bulb.opacity(0.34), radius: 20)
                 } else {
                     Rectangle()
                         .fill(Self.slate)
@@ -356,7 +370,7 @@ struct Lecture: View {
         return VStack(spacing: 0) {
             Rectangle().fill(Look.cream.opacity(0.14)).frame(height: 1)
             ViewThatFits(in: .horizontal) {
-                HStack(spacing: 10) {
+                HStack(spacing: 6) {
                     stepButton(systemName: "chevron.left", label: "previous lesson") {
                         stepOut(to: (activeIndex + count - 1) % count, forward: false)
                     }
@@ -383,7 +397,6 @@ struct Lecture: View {
             .padding(.horizontal, inset)
             .padding(.vertical, compact ? 8 : 12)
         }
-        .background(Self.hall)
     }
 
     @ViewBuilder
@@ -489,11 +502,10 @@ private struct SyllabusSheet: View {
                         .foregroundStyle(Look.cream.opacity(0.6))
                 }
                 Spacer()
-                Button("close") { dismiss() }
-                    .font(Look.medium(15, .subheadline))
-                    .foregroundStyle(Look.cream.opacity(0.65))
-                    .frame(minWidth: 44, minHeight: 44, alignment: .trailing)
-                    .buttonStyle(.plain)
+                Button { dismiss() } label: {
+                    Text("close").font(Look.medium(15, .subheadline)).foregroundStyle(Look.cream.opacity(0.65)).frame(minWidth: 44, minHeight: 44, alignment: .trailing).contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
             }
             .padding(.horizontal, 20)
             .padding(.top, 18)
@@ -512,7 +524,7 @@ private struct SyllabusSheet: View {
                                 Text("\(index + 1)")
                                     .font(Look.bold(14, .footnote))
                                     .monospacedDigit()
-                                    .foregroundStyle(isLive ? Look.gilt : Look.cream.opacity(0.45))
+                                    .foregroundStyle(isLive ? Look.gilt : Look.cream.opacity(0.6))
                                     .frame(width: 26, alignment: .leading)
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text(lesson.title)
@@ -522,7 +534,7 @@ private struct SyllabusSheet: View {
                                     if !lesson.when.isEmpty {
                                         Text(lesson.when.lowercased())
                                             .font(Look.medium(12, .caption))
-                                            .foregroundStyle(Look.cream.opacity(0.55))
+                                            .foregroundStyle(Look.cream.opacity(0.62))
                                     }
                                 }
                                 Spacer(minLength: 8)
@@ -549,7 +561,7 @@ private struct SyllabusSheet: View {
                 .padding(.bottom, 24)
             }
         }
-        .background(Color(rgb: 0x0b0c15).ignoresSafeArea())
+        .background(Lecture.hall.ignoresSafeArea())
         .preferredColorScheme(.dark)
     }
 }
@@ -568,11 +580,10 @@ private struct ZoomedSlide: View {
                     .foregroundStyle(Look.cream)
                     .lineLimit(2)
                 Spacer(minLength: 8)
-                Button("done") { dismiss() }
-                    .font(Look.bold(15, .subheadline))
-                    .foregroundStyle(Look.gilt)
-                    .frame(minWidth: 44, minHeight: 44, alignment: .trailing)
-                    .buttonStyle(.plain)
+                Button { dismiss() } label: {
+                    Text("done").font(Look.bold(15, .subheadline)).foregroundStyle(Look.gilt).frame(minWidth: 44, minHeight: 44, alignment: .trailing).contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
             }
             .padding(.horizontal, 20)
             .padding(.top, 16)
@@ -585,7 +596,7 @@ private struct ZoomedSlide: View {
             }
             Spacer(minLength: 0)
         }
-        .background(Color(rgb: 0x0b0c15).ignoresSafeArea())
+        .background(Lecture.hall.ignoresSafeArea())
         .preferredColorScheme(.dark)
     }
 }

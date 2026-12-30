@@ -3,11 +3,13 @@ import AVKit
 import SwiftUI
 
 /// The screening room. Short films from El Segundo, one poster at a time.
-/// Flick through the bill, tap a poster to watch full-bleed, and swipe down to leave.
+/// Flick through the bill, touch a poster to watch it as big as the phone, and swipe down to leave.
 struct Screening: View {
     let folder: URL?
     let sounding: Bool
     let onSound: () -> Void
+    /// One's on, here or in the small window, and it's got sound of its own.
+    var onFilm: (Bool) -> Void = { _ in }
     let onClose: () -> Void
 
     private let store: FilmStore
@@ -20,16 +22,24 @@ struct Screening: View {
     @State private var watching: Film?
     @State private var floating = false
     @State private var dismissDrag: CGFloat = 0
+    /// The films whose page you've read some way down. Pulling on one of those is for the page. At its top it's for the room.
+    @State private var down: Set<String> = []
+    @State private var from: CGPoint?
+    @State private var pulls = true
+    /// When you last let go of a pull. Letting go of a poster isn't touching it.
+    @State private var slid = Date.distantPast
+    @GestureState private var touching = false
     @State private var touch = Touch()
 
     @Environment(\.accessibilityReduceMotion) private var still
     @Environment(\.dynamicTypeSize) private var typeSize
 
     /// Opens the screening room, reading any cached bill from `folder` first and refreshing in the background.
-    init(folder: URL?, sounding: Bool, onSound: @escaping () -> Void = {}, onClose: @escaping () -> Void) {
+    init(folder: URL?, sounding: Bool, onSound: @escaping () -> Void = {}, onFilm: @escaping (Bool) -> Void = { _ in }, onClose: @escaping () -> Void) {
         self.folder = folder
         self.sounding = sounding
         self.onSound = onSound
+        self.onFilm = onFilm
         self.onClose = onClose
         self.store = FilmStore(folder: folder)
     }
@@ -61,7 +71,7 @@ struct Screening: View {
 
     var body: some View {
         ZStack {
-            Self.dark.ignoresSafeArea()
+            Indoors(door: .films)
 
             if let film = watching {
                 FilmTheater(
@@ -74,10 +84,13 @@ struct Screening: View {
                 }
                 .transition(still ? .identity : .opacity)
             } else {
-                lobby
-                    .offset(y: still ? 0 : max(0, dismissDrag))
-                    .opacity(still ? 1 : max(0.35, 1 - Double(max(0, dismissDrag)) / 420.0))
-                    .transition(still ? .identity : .opacity)
+                // Read out here, where nothing moves. Once the room's off the top of the phone it's told there's no camera.
+                GeometryReader { phone in
+                    lobby(under: phone.safeAreaInsets.top)
+                        .offset(y: still ? 0 : max(0, dismissDrag))
+                        .opacity(still ? 1 : max(0.35, 1 - Double(max(0, dismissDrag)) / 420.0))
+                }
+                .transition(still ? .identity : .opacity)
             }
         }
         .wayOut(watching == nil, act: onClose)
@@ -88,6 +101,8 @@ struct Screening: View {
         .task {
             await loadBill()
         }
+        .onChange(of: touching) { if !touching, dismissDrag != 0 { withAnimation(still ? nil : .spring(response: 0.34, dampingFraction: 0.85)) { dismissDrag = 0 } } }
+        .onChange(of: watching != nil || floating) { _, on in onFilm(on) }
         .onChange(of: activeProgram) { _, _ in
             activeFilmID = shownFilms.first?.id
         }
@@ -102,13 +117,14 @@ struct Screening: View {
 
     // MARK: Lobby (Poster Deck)
 
-    private var lobby: some View {
+    private func lobby(under top: CGFloat) -> some View {
         GeometryReader { space in
             let inset: CGFloat = space.size.width < 350 ? 18 : 22
             let compact = space.size.height < 640
 
             VStack(spacing: 0) {
-                masthead(inset: inset, compact: compact, level: WayOut.level(under: space.safeAreaInsets.top))
+                masthead(inset: inset, compact: compact, level: WayOut.level(under: top))
+                    .dynamicTypeSize(...(space.size.height < 700 ? DynamicTypeSize.accessibility1 : .accessibility5))
                 if let programs = bill?.programs, programs.count > 1 {
                     programStrip(programs: programs, inset: inset)
                 }
@@ -127,15 +143,18 @@ struct Screening: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
         .simultaneousGesture(
-            DragGesture(minimumDistance: 24)
+            DragGesture(minimumDistance: 24, coordinateSpace: .global) // the room moves, and the phone doesn’t
+                .updating($touching) { _, on, _ in on = true }
                 .onChanged { move in
-                    guard move.translation.height > 0,
+                    if from != move.startLocation { (from, pulls) = (move.startLocation, activeFilmID.map { !down.contains($0) } ?? true) }
+                    guard pulls, move.translation.height > 0,
                           move.translation.height > abs(move.translation.width) * 1.4 else { return }
-                    dismissDrag = move.translation.height * 0.65
+                    dismissDrag = max(0, move.translation.height - 24) * 0.65
                 }
                 .onEnded { move in
+                    slid = .now
                     let pulled = move.translation.height > 110 || move.predictedEndTranslation.height > 240
-                    if move.translation.height > abs(move.translation.width) * 1.4, pulled {
+                    if pulls, move.translation.height > abs(move.translation.width) * 1.4, pulled {
                         touch.feel(Touch.off)
                         onClose()
                     } else {
@@ -172,12 +191,13 @@ struct Screening: View {
             Text("screening room")
                 .font(Look.bold(24, .title2))
                 .foregroundStyle(Look.cream)
-                .fixedSize(horizontal: false, vertical: true)
+                .lineLimit(1)
+                .minimumScaleFactor(0.5)
                 .accessibilityAddTraits(.isHeader)
-            Text(shownFilms.isEmpty ? "short films from el segundo" : "\(activeIndex + 1) of \(shownFilms.count) · tap a poster to watch")
+            Text(shownFilms.isEmpty ? "short films from el segundo" : "\(activeIndex + 1) of \(shownFilms.count)")
                 .font(Look.medium(13, .caption))
                 .monospacedDigit()
-                .foregroundStyle(Look.cream.opacity(0.62))
+                .foregroundStyle(Look.cream.opacity(0.74))
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
@@ -213,7 +233,7 @@ struct Screening: View {
                             VStack(spacing: 4) {
                                 Text(program.label.lowercased())
                                     .font(selected ? Look.bold(14, .subheadline) : Look.medium(14, .subheadline))
-                                    .foregroundStyle(selected ? Look.cream : Look.cream.opacity(0.55))
+                                    .foregroundStyle(selected ? Look.cream : Look.cream.opacity(0.74))
                                 Rectangle()
                                     .fill(selected ? Look.gilt : .clear)
                                     .frame(height: 2)
@@ -228,7 +248,7 @@ struct Screening: View {
                 .padding(.horizontal, inset)
                 .padding(.vertical, 6)
             }
-            Rectangle().fill(Look.cream.opacity(0.1)).frame(height: 1)
+            Rectangle().fill(Look.cream.opacity(0.16)).frame(height: 1)
         }
     }
 
@@ -250,6 +270,7 @@ struct Screening: View {
         .scrollTargetBehavior(.viewAligned(limitBehavior: .always))
         .scrollPosition(id: $activeFilmID)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .clipped() // a folded phone’s clock and camera are beside this, and the next film isn’t
     }
 
     private func posterPage(film: Film, space: CGSize, inset: CGFloat, compact: Bool) -> some View {
@@ -261,105 +282,118 @@ struct Screening: View {
             ? maxPosterHeight
             : min(maxPosterHeight, cardWidth / max(0.5, film.aspect))
 
-        return ScrollView(.vertical) {
-            VStack(alignment: .leading, spacing: compact ? 12 : 16) {
-                Button {
-                    openTheater(film)
-                } label: {
-                    ZStack {
-                        Self.cardWell
-                        if let image = posters[film.id] {
-                            Image(decorative: image, scale: 1)
-                                .resizable()
-                                .aspectRatio(contentMode: film.isVertical ? .fit : .fill)
-                                .frame(maxWidth: cardWidth, maxHeight: posterHeight)
-                                .clipped()
-                        } else {
-                            posterPlaceholder(film: film)
-                        }
-
-                        LinearGradient(
-                            stops: [
-                                .init(color: .clear, location: 0.45),
-                                .init(color: Self.dark.opacity(0.65), location: 1.0)
-                            ],
-                            startPoint: .top,
-                            endPoint: .bottom
-                        )
-
-                        Circle()
-                            .fill(Self.dark.opacity(0.72))
-                            .frame(width: 58, height: 58)
-                            .overlay(Circle().strokeBorder(Look.cream.opacity(0.65), lineWidth: 1.2))
-                            .overlay {
-                                Image(systemName: "play.fill")
-                                    .font(.system(size: 21, weight: .semibold))
-                                    .foregroundStyle(Look.cream)
-                                    .offset(x: 2)
+        // Its parts are all on the timeline when you play it, so if there isn't the room for the list of them here there isn't a list.
+        return ViewThatFits(in: .vertical) {
+            notice(film: film, width: cardWidth, height: posterHeight, inset: inset, compact: compact, parts: true)
+            notice(film: film, width: cardWidth, height: posterHeight, inset: inset, compact: compact, parts: false)
+            ScrollView(.vertical) {
+                notice(film: film, width: cardWidth, height: posterHeight, inset: inset, compact: compact, parts: true)
+                    .padding(.bottom, Indoors.hem - 12)
+                    .background {
+                        GeometryReader { page in
+                            Color.clear.onChange(of: page.frame(in: .scrollView(axis: .vertical)).minY < -1, initial: true) { _, read in
+                                if read { down.insert(film.id) } else { down.remove(film.id) }
                             }
-                            .accessibilityHidden(true)
-                    }
-                    .frame(width: cardWidth, height: posterHeight)
-                    .clipped()
-                    .overlay(Rectangle().strokeBorder(Look.edge.opacity(0.85), lineWidth: 1))
-                    .shadow(color: .black.opacity(0.65), radius: 14, y: 8)
-                }
-                .buttonStyle(Pressed())
-                .accessibilityLabel("play \(film.title), \(film.duration)")
-                .accessibilityHint(film.alt.isEmpty ? "plays full screen" : film.alt)
-
-                VStack(alignment: .leading, spacing: 6) {
-                    HStack(alignment: .firstTextBaseline, spacing: 8) {
-                        if !film.programLabel.isEmpty {
-                            Text(film.programLabel.lowercased())
-                                .font(Look.medium(13, .caption))
-                                .foregroundStyle(Look.gilt)
-                        }
-                        Spacer(minLength: 6)
-                        if !film.duration.isEmpty {
-                            Text(film.duration)
-                                .font(Look.bold(13, .caption))
-                                .monospacedDigit()
-                                .foregroundStyle(Look.cream.opacity(0.72))
                         }
                     }
+            }
+            .scrollIndicators(.hidden)
+            .hemmed()
+        }
+        .frame(maxHeight: .infinity, alignment: .top)
+    }
 
-                    Text(film.title)
-                        .font(Look.bold(space.width < 350 ? 24 : 28, .title2))
-                        .foregroundStyle(Look.cream)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .accessibilityAddTraits(.isHeader)
-
-                    if !film.subtitle.isEmpty {
-                        Text(film.subtitle)
-                            .font(Look.medium(16, .subheadline))
-                            .foregroundStyle(Look.cream.opacity(0.82))
-                            .lineSpacing(2)
-                            .fixedSize(horizontal: false, vertical: true)
+    /// One film's poster, and what's written under it.
+    private func notice(film: Film, width cardWidth: CGFloat, height posterHeight: CGFloat, inset: CGFloat, compact: Bool, parts: Bool) -> some View {
+        VStack(alignment: .leading, spacing: compact ? 12 : 16) {
+            Button {
+                guard dismissDrag == 0, Date.now.timeIntervalSince(slid) > 0.3 else { return }
+                openTheater(film)
+            } label: {
+                ZStack {
+                    Self.cardWell
+                    if let image = posters[film.id] {
+                        Image(decorative: image, scale: 1)
+                            .resizable()
+                            .aspectRatio(contentMode: film.isVertical ? .fit : .fill)
+                            .frame(maxWidth: cardWidth, maxHeight: posterHeight)
+                            .clipped()
+                    } else {
+                        posterPlaceholder(film: film)
                     }
-                }
 
-                if !film.chapters.isEmpty {
-                    Rectangle().fill(Look.cream.opacity(0.14)).frame(height: 1)
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text("\(film.chapters.count) parts")
-                            .font(Look.medium(12, .caption2))
-                            .monospacedDigit()
-                            .foregroundStyle(Look.cream.opacity(0.5))
-                        Text(film.chapters.map(\.label).joined(separator: " · "))
+                    Circle()
+                        .fill(Self.dark.opacity(0.72))
+                        .frame(width: 58, height: 58)
+                        .overlay(Circle().strokeBorder(Look.cream.opacity(0.65), lineWidth: 1.2))
+                        .overlay {
+                            Image(systemName: "play.fill")
+                                .font(.system(size: 21, weight: .semibold))
+                                .foregroundStyle(Look.cream)
+                                .offset(x: 2)
+                        }
+                        .accessibilityHidden(true)
+                }
+                .frame(width: cardWidth, height: posterHeight)
+                .clipped()
+                .overlay(Rectangle().strokeBorder(Look.edge.opacity(0.85), lineWidth: 1))
+                .shadow(color: Look.bulb.opacity(0.3), radius: 12)
+            }
+            .buttonStyle(Pressed())
+            .accessibilityLabel("play \(film.title), \(film.duration)")
+            .accessibilityHint(film.alt.isEmpty ? "plays full screen" : film.alt)
+
+            VStack(alignment: .leading, spacing: 6) {
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    if !film.programLabel.isEmpty {
+                        Text(film.programLabel.lowercased())
                             .font(Look.medium(13, .caption))
-                            .foregroundStyle(Look.cream.opacity(0.68))
-                            .fixedSize(horizontal: false, vertical: true)
+                            .foregroundStyle(Look.gilt)
+                            .lineLimit(2)
+                            .minimumScaleFactor(0.5)
                     }
+                    Spacer(minLength: 6)
+                    if !film.duration.isEmpty {
+                        Text(film.duration)
+                            .font(Look.bold(13, .caption))
+                            .monospacedDigit()
+                            .foregroundStyle(Look.cream.opacity(0.72))
+                    }
+                }
+
+                Text(film.title)
+                    .font(Look.bold(inset < 20 ? 24 : 28, .title2))
+                    .foregroundStyle(Look.cream)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityAddTraits(.isHeader)
+
+                if !film.subtitle.isEmpty {
+                    Text(film.subtitle)
+                        .font(Look.medium(16, .subheadline))
+                        .foregroundStyle(Look.cream.opacity(0.82))
+                        .lineSpacing(2)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
             }
-            .padding(.horizontal, inset)
-            .padding(.top, compact ? 14 : 20)
-            .padding(.bottom, 16)
-            .frame(maxWidth: .infinity, alignment: .leading)
+
+            if parts, !film.chapters.isEmpty {
+                Rectangle().fill(Look.cream.opacity(0.16)).frame(height: 1)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("\(film.chapters.count) parts")
+                        .font(Look.medium(12, .caption2))
+                        .monospacedDigit()
+                        .foregroundStyle(Look.cream.opacity(0.74))
+                    Text(film.chapters.map(\.label).joined(separator: " · "))
+                        .font(Look.medium(13, .caption))
+                        .foregroundStyle(Look.cream.opacity(0.74))
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
         }
-        .scrollIndicators(.hidden)
-        .scrollBounceBehavior(.basedOnSize)
+        .padding(.horizontal, inset)
+        .padding(.top, compact ? 14 : 20)
+        .padding(.bottom, 12)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private func posterPlaceholder(film: Film) -> some View {
@@ -381,7 +415,7 @@ struct Screening: View {
 
     private func footerRail(inset: CGFloat, compact: Bool) -> some View {
         VStack(spacing: compact ? 6 : 8) {
-            Rectangle().fill(Look.cream.opacity(0.12)).frame(height: 1)
+            Rectangle().fill(Look.cream.opacity(0.16)).frame(height: 1)
             HStack(spacing: 10) {
                 HStack(spacing: 6) {
                     ForEach(Array(shownFilms.enumerated()), id: \.element.id) { index, film in
@@ -473,10 +507,7 @@ struct Screening: View {
     private func fetchPoster(for film: Film) async {
         guard posters[film.id] == nil else { return }
         guard let file = try? await store.poster(for: film) else { return }
-        let decoded = await Task.detached(priority: .userInitiated) {
-            Look.open(file, most: 1200)
-        }.value
-        if let decoded {
+        if let decoded = await Look.opened(file, most: 1200) {
             posters[film.id] = decoded
         }
     }
@@ -507,48 +538,55 @@ private struct FilmTheater: View {
     @State private var elapsed: Double = 0
     @State private var duration: Double = 0
     @State private var dragDown: CGFloat = 0
+    @GestureState private var touching = false
     @State private var hiding: Task<Void, Never>?
 
     @Environment(\.accessibilityReduceMotion) private var still
 
     var body: some View {
-        ZStack {
-            Color.black.ignoresSafeArea()
+        // Read out here, where nothing moves: the picture goes to the edges, and what you touch stays where the camera and the clock aren’t.
+        GeometryReader { phone in
+            ZStack {
+                Color.black.ignoresSafeArea()
 
-            #if os(iOS)
-            ScreeningStage(player: player, vertical: film.isVertical, floating: $floating)
-                .ignoresSafeArea()
-            #endif
+                #if os(iOS)
+                ScreeningStage(player: player, vertical: film.isVertical, floating: $floating)
+                    .ignoresSafeArea()
+                #endif
 
-            if controls {
-                overlay
-                    .transition(still ? .identity : .opacity)
-            }
-        }
-        .offset(y: still ? 0 : max(0, dragDown))
-        .scaleEffect(still ? 1 : max(0.92, 1 - Double(max(0, dragDown)) / 1800.0))
-        .ignoresSafeArea()
-        .contentShape(Rectangle())
-        .onTapGesture {
-            showControls(!controls)
-        }
-        .gesture(
-            DragGesture(minimumDistance: 20)
-                .onChanged { move in
-                    guard move.translation.height > 0,
-                          move.translation.height > abs(move.translation.width) else { return }
-                    dragDown = move.translation.height * 0.72
+                if controls {
+                    overlay(clear: phone.safeAreaInsets)
+                        .transition(still ? .identity : .opacity)
                 }
-                .onEnded { move in
-                    if move.translation.height > 110 || move.predictedEndTranslation.height > 230 {
-                        onLeave()
-                    } else {
-                        withAnimation(still ? nil : .spring(response: 0.34, dampingFraction: 0.85)) {
-                            dragDown = 0
+            }
+            .offset(y: still ? 0 : max(0, dragDown))
+            .scaleEffect(still ? 1 : max(0.92, 1 - Double(max(0, dragDown)) / 1800.0))
+            .ignoresSafeArea()
+            .contentShape(Rectangle())
+            .onTapGesture {
+                showControls(!controls)
+            }
+            .gesture(
+                DragGesture(minimumDistance: 20)
+                    .updating($touching) { _, on, _ in on = true }
+                    .onChanged { move in
+                        guard move.translation.height > 0,
+                              move.translation.height > abs(move.translation.width) else { return }
+                        // It isn't told until it's clear you aren't only touching it, and by then your finger's well ahead.
+                        withAnimation(still ? nil : .interactiveSpring(response: 0.2, dampingFraction: 0.9)) { dragDown = move.translation.height * 0.72 }
+                    }
+                    .onEnded { move in
+                        if move.translation.height > 110 || move.predictedEndTranslation.height > 230 {
+                            onLeave()
+                        } else {
+                            withAnimation(still ? nil : .spring(response: 0.34, dampingFraction: 0.85)) {
+                                dragDown = 0
+                            }
                         }
                     }
-                }
-        )
+            )
+        }
+        .onChange(of: touching) { if !touching, dragDown != 0 { withAnimation(still ? nil : .spring(response: 0.34, dampingFraction: 0.85)) { dragDown = 0 } } }
         #if os(iOS)
         .statusBarHidden()
         #endif
@@ -584,7 +622,7 @@ private struct FilmTheater: View {
         }
     }
 
-    private var overlay: some View {
+    private func overlay(clear edge: EdgeInsets) -> some View {
         VStack(spacing: 0) {
             HStack(spacing: 8) {
                 Button(action: onLeave) {
@@ -624,11 +662,9 @@ private struct FilmTheater: View {
             }
             .buttonStyle(.plain)
             .foregroundStyle(Look.cream)
-            .padding(.horizontal, 16)
-            .padding(.top, max(Look.ceiling, 14))
-            .safeAreaPadding(.top)
+            .padding(EdgeInsets(top: edge.top + 8, leading: edge.leading + 16, bottom: 24, trailing: edge.trailing + 16))
             .background(
-                LinearGradient(colors: [.black.opacity(0.72), .clear], startPoint: .top, endPoint: .bottom)
+                LinearGradient(colors: [.black.opacity(0.72), .black.opacity(0.6), .clear], startPoint: .top, endPoint: .bottom)
                     .ignoresSafeArea(edges: .top)
             )
 
@@ -679,11 +715,9 @@ private struct FilmTheater: View {
                     }
                 }
             }
-            .padding(.horizontal, 18)
-            .padding(.bottom, 22)
-            .safeAreaPadding(.bottom)
+            .padding(EdgeInsets(top: 32, leading: edge.leading + 18, bottom: edge.bottom + 8, trailing: edge.trailing + 18))
             .background(
-                LinearGradient(colors: [.clear, .black.opacity(0.78)], startPoint: .top, endPoint: .bottom)
+                LinearGradient(stops: [.init(color: .clear, location: 0), .init(color: .black.opacity(0.6), location: 0.35), .init(color: .black.opacity(0.78), location: 1)], startPoint: .top, endPoint: .bottom)
                     .ignoresSafeArea(edges: .bottom)
             )
         }

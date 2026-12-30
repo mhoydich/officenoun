@@ -20,8 +20,7 @@ struct ClockIn: View {
 
     var body: some View {
         GeometryReader { space in
-            let whole = CGSize(width: space.size.width, height: space.size.height + space.safeAreaInsets.top + space.safeAreaInsets.bottom)
-            let plan = Plan(size: whole, top: space.safeAreaInsets.top, bottom: space.safeAreaInsets.bottom, type: min(2.2, type))
+            let plan = Plan(size: space.glass, top: space.safeAreaInsets.top, bottom: space.safeAreaInsets.bottom, type: min(2.2, type), clear: space.clear)
             TimelineView(.animation) { time in scene(sight(time.date.timeIntervalSince(began)), plan) }.ignoresSafeArea()
         }
         .contentShape(Rectangle())
@@ -31,18 +30,25 @@ struct ClockIn: View {
         .task {
             guard await wait(until: Opening.speaks) else { return }
             says = line()
-            guard await wait(until: Opening.stamps + 0.07), left == nil else { return }
+            // On the stamp and not a moment later. If you touch the card a hair after it lands, you still hear it.
+            guard await wait(until: Opening.stamps), left ?? .infinity >= Opening.stamps else { return }
             onStamp()
         }
         .task(id: left) {
-            guard await wait(until: Opening.ends(left: left) - 0.1) else { return }
+            // There's no use him finding the switch while there's still a card in front of it. If nothing's to move, the light comes up under the card as that goes.
+            let over = Opening.ends(left: left)
+            guard await wait(until: still ? left ?? Opening.leaves : over - 0.1) else { return }
             onLanding()
-            guard await wait(until: Opening.ends(left: left)) else { return }
+            guard await wait(until: over) else { return }
             onDone()
         }
     }
 
-    private func sight(_ age: Double) -> Opening.Sight { Opening.sight(age, left: left, missed: arrival.missed != nil, still: still) }
+    private func sight(_ age: Double) -> Opening.Sight {
+        var sight = Opening.sight(age, left: left, missed: arrival.missed != nil, still: still)
+        if let left, left < Opening.hush + 0.8 { sight.step = 0 }
+        return sight
+    }
     private func hurry() { if left == nil { left = max(0, Date.now.timeIntervalSince(began)) } }
     private func wait(until age: Double) async -> Bool {
         try? await Task.sleep(for: .seconds(max(0, age - Date.now.timeIntervalSince(began))))
@@ -58,23 +64,25 @@ struct ClockIn: View {
         let big: Bool
         var side: CGFloat { big ? plan.person : plan.person * 2 }
         var card: CGRect {
-            let wide = min(max(side + 40, 272), plan.size.width - 40)
-            return CGRect(x: (plan.size.width - wide) / 2, y: plan.top + max(8, (plan.size.height - plan.top - 640) * 0.24), width: wide, height: 0)
+            let wide = min(max(side + 40, 272), plan.clear.width - 40)
+            return CGRect(x: plan.clear.midX - wide / 2, y: plan.top + max(8, (plan.size.height - plan.top - 640) * 0.24), width: wide, height: 0)
         }
         /// Where the window is on the card, once the top line's had its room.
         var head: CGFloat { 40 * min(1.5, plan.type) }
-        var window: CGRect { CGRect(x: plan.size.width / 2 - side / 2, y: card.minY + head, width: side, height: side) }
+        var window: CGRect { CGRect(x: plan.clear.midX - side / 2, y: card.minY + head, width: side, height: side) }
     }
 
     private func scene(_ sight: Opening.Sight, _ plan: Plan) -> some View {
-        let at = Place(plan: plan, big: plan.type > 1.6), drop = still ? 0 : (1 - sight.card) * (plan.size.height - at.card.minY + 40), there = still ? sight.card : 1
+        let at = Place(plan: plan, big: plan.type > 1.6 || (arrival.missed != nil && plan.size.height < 600)), drop = still ? 0 : (1 - sight.card) * (plan.size.height - at.card.minY + 40), there = still ? sight.card : 1
         return ZStack(alignment: .topLeading) {
             Color(rgb: 0x030409).opacity(sight.dark)
             // He hasn't found the switch yet.
             Figure(poses: Cast.owl, side: plan.person, walking: false, lit: false, asleep: true, still: still, hops: false).position(x: plan.owl.midX, y: plan.owl.midY).opacity(sight.dark)
             EllipticalGradient(colors: [Look.bulb.opacity(0.2), Look.bulb.opacity(0.06), .clear]).frame(width: plan.size.width * 1.7, height: plan.size.height * 0.9)
-                .position(x: plan.size.width / 2, y: at.card.minY + plan.size.height * 0.2).opacity(sight.card * sight.dark)
-            Timecard(arrival: arrival, roster: roster, sight: sight, at: at, still: still).offset(x: at.card.minX, y: at.card.minY + drop).opacity(there)
+                .position(x: plan.clear.midX, y: at.card.minY + plan.size.height * 0.2).opacity(sight.card * sight.dark * sight.lit)
+            // Nobody's stepping down off this one, so they come up with the light, and the card goes down in front of them.
+            if sight.step == 0, sight.dark < 1, left ?? 1 >= Opening.hush { stepping(1, at).opacity(1 - sight.dark) }
+            Timecard(arrival: arrival, roster: roster, sight: sight, at: at, still: still).offset(x: at.card.minX, y: at.card.minY + drop + 4 * sight.give).opacity(there * sight.lit)
             if sight.step > 0 { stepping(sight.step, at) }
             words(plan).opacity(sight.line)
         }
@@ -96,10 +104,11 @@ struct ClockIn: View {
     /// Where he always says it.
     private func words(_ plan: Plan) -> some View {
         ZStack(alignment: .bottomLeading) {
-            if let says { Spoken(text: says, size: 22, still: true) }
+            // With the biggest lettering a card with a slip on it needs his bit of the wall, and he says the same at the desk.
+            if let says, plan.type <= 1.6 || (arrival.missed == nil && plan.size.width > 350) { Spoken(text: says, size: 22, still: true) }
         }
-        .frame(width: plan.size.width - plan.margin * 2, height: plan.speech, alignment: .bottomLeading)
-        .offset(x: plan.margin, y: plan.speechBottom - plan.speech)
+        .frame(width: plan.inner.width, height: plan.speech, alignment: .bottomLeading)
+        .offset(x: plan.inner.minX, y: plan.speechBottom - plan.speech)
     }
 }
 
@@ -126,8 +135,18 @@ private struct Timecard: View {
             window.frame(maxWidth: .infinity).frame(height: at.side).clipped()
                 .background(Look.pencil.opacity(0.1))
                 .overlay { Rectangle().strokeBorder(Look.ink, lineWidth: 1) }
-            Text(PassCopy.quiet(noun.headLabel)).font(Look.bold(26)).foregroundStyle(Look.ink).lineLimit(1).minimumScaleFactor(0.5).padding(.top, 9)
-            Text(PassCopy.quiet(noun.department)).font(Look.medium(16, .subheadline)).foregroundStyle(Look.pencil).lineLimit(1).minimumScaleFactor(0.5).padding(.top, -2)
+            // If a long name has to be smaller, so does what's under it. And it's not printed until it's them in the window.
+            ViewThatFits(in: .horizontal) {
+                ForEach([1, 0.92, 0.84, 0.77, 0.7, 0.64, 0.58, 0.52, 0.46, 0.4], id: \.self) { much in
+                    VStack(alignment: .leading, spacing: -2) {
+                        Text(PassCopy.quiet(noun.headLabel)).font(Look.bold(26 * much)).foregroundStyle(Look.ink)
+                        Text(PassCopy.quiet(noun.department)).font(Look.medium(16 * much, .subheadline)).foregroundStyle(Look.pencil)
+                    }
+                    .lineLimit(1)
+                }
+            }
+            .padding(.top, 9)
+            .opacity(sight.flick < 1 ? 0 : 1)
             Rectangle().fill(Look.ink.opacity(0.22)).frame(height: 1).padding(.top, 9)
             stamps.padding(.top, 9)
         }
@@ -135,14 +154,14 @@ private struct Timecard: View {
         .padding(.bottom, arrival.missed == nil ? 14 : 22)
         .frame(width: at.card.width, alignment: .leading)
         .background { Paperwork(cut: 20).fill(LinearGradient(colors: [Color(rgb: 0xfdf5e2), Color(rgb: 0xeee0c5)], startPoint: .top, endPoint: .bottom)).shadow(color: .black.opacity(0.6), radius: 16, y: 10) }
-        .overlay(alignment: .bottom) { if let missed = arrival.missed { Slip(missed: missed, roster: roster).rotationEffect(.degrees(-2)).offset(x: 12, y: Slip.height - 7) } }
+        .overlay(alignment: .bottom) { if let missed = arrival.missed { Slip(missed: missed, roster: roster, big: at.plan.type > 1.6).rotationEffect(.degrees(-2)).offset(x: 12, y: Slip.height - 7) } }
         .dynamicTypeSize(...DynamicTypeSize.accessibility3)
     }
 
     /// Whoever's in it. If you've been away, everybody you missed goes by first.
     @ViewBuilder private var window: some View {
         if let missed = arrival.missed, sight.flick < 1 {
-            let last = Array(missed.suffix(9)), who = last[min(last.count - 1, Int(sight.flick * Double(last.count)))]
+            let last = Array(missed.suffix(4)), who = last[min(last.count - 1, Int(sight.flick * Double(last.count)))]
             face(who)
         } else if sight.step == 0 {
             let far = (at.card.width - 32 + at.side) / 2, square = at.side / 32
@@ -169,8 +188,8 @@ private struct Timecard: View {
                 .padding(.horizontal, 9).padding(.vertical, 1)
                 .overlay { RoundedRectangle(cornerRadius: 3).strokeBorder(Look.rust, lineWidth: 2) }
                 .rotationEffect(.degrees(-3))
-                .scaleEffect(still ? 1 : 1.9 - 0.9 * sight.stamp)
-                .opacity(sight.stamp * 0.92)
+                .scaleEffect(still ? 1 : 1.6 - 0.6 * sight.stamp)
+                .opacity(sight.stamp > 0 ? 0.92 : 0)
         }
     }
 }
@@ -190,18 +209,20 @@ struct Paperwork: Shape {
 private struct Slip: View {
     let missed: ClosedRange<Int>
     let roster: Roster
+    /// Bigger type wants the space more than their faces do.
+    let big: Bool
 
     static let height: CGFloat = 64
 
     var body: some View {
-        let some = Array(missed.suffix(3))
+        let some = Array(missed.suffix(big ? 0 : 3))
         HStack(spacing: 8) {
             VStack(alignment: .leading, spacing: 0) {
                 Text("while you were out").font(Look.bold(16, .subheadline)).foregroundStyle(Look.ink)
                 Text(Brief.missed(missed.count)).font(Look.medium(14, .footnote)).foregroundStyle(Look.ink.opacity(0.75))
             }
             .lineLimit(1)
-            .minimumScaleFactor(0.5)
+            .minimumScaleFactor(0.3)
             Spacer(minLength: 0)
             // The last few of them, as far down as their ties.
             HStack(spacing: -14) {

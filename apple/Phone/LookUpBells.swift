@@ -25,12 +25,13 @@ extension LookUp {
                 }
                 .allowsHitTesting(false)
                 .accessibilityHidden(true)
-                Thumbs(spare: [CGRect(x: 0, y: 0, width: spot.size.width, height: spot.way.maxY)] + (how == .quiet ? [foot] : []), land: { finger, point, _ in
+                Thumbs(spot: spot, spare: [spot.top(to: spot.way.maxY)] + (how == .quiet ? [foot] : []), land: { finger, point, _ in
                     guard let bell = nearest(point, places) else { return }
                     down[finger] = bell
                     usher.push(bell)
                 }, lift: { finger in if let bell = down.removeValue(forKey: finger) { usher.letGo(bell) } })
                 .accessibilityHidden(true)
+                .across(spot)
                 words.frame(width: foot.width, height: foot.height).offset(x: foot.minX, y: foot.minY)
                 ForEach(Array(zip(yours, places)), id: \.0) { bell, place in
                     Color.clear.frame(width: place.width, height: place.height)

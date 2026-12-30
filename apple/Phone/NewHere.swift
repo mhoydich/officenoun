@@ -8,6 +8,7 @@ struct NewHere: View {
     @Environment(\.scenePhase) private var scene
     @Environment(\.accessibilityReduceMotion) private var still
     @Environment(\.displayScale) private var dots
+    @Environment(\.verticalSizeClass) private var height
 
     init(folder: URL, roster: Roster, onDone: @escaping () -> Void) {
         _desk = State(initialValue: Reception(folder: folder, roster: roster))
@@ -16,10 +17,10 @@ struct NewHere: View {
 
     var body: some View {
         GeometryReader { space in
-            let edges = space.safeAreaInsets, screen = CGSize(width: space.size.width + edges.leading + edges.trailing, height: space.size.height + edges.top + edges.bottom)
-            // Tip a phone over and it can think it's been turned on its side. It's still the tall way up on somebody's forehead.
-            let turned = screen.width > screen.height, size = turned ? CGSize(width: screen.height, height: screen.width) : screen
-            let spot = Spot(size: size, top: turned ? max(edges.leading, edges.trailing) : edges.top, bottom: turned ? 0 : edges.bottom, dots: max(1, dots))
+            let edges = space.safeAreaInsets, screen = space.glass
+            // Tip a phone over and it can think it's been turned on its side. It's still the tall way up on somebody's forehead. One that unfolds is only wide.
+            let turned = screen.width > screen.height && height == .compact
+            let spot = turned ? Spot(size: CGSize(width: screen.height, height: screen.width), top: max(edges.leading, edges.trailing), bottom: 0, dots: max(1, dots)) : Spot(space, dots: max(1, dots))
             ZStack(alignment: .topLeading) {
                 ZStack(alignment: .topLeading) {
                     if desk.phase == .over {
@@ -27,28 +28,28 @@ struct NewHere: View {
                     } else {
                         Group {
                             Parade(turn: Double(desk.turn), steps: Double(desk.steps), desk: desk, spot: spot, still: still)
-                            Dip(beat: desk.last, still: still)
-                            Swell(desk: desk, spot: spot)
+                            Dip(beat: desk.last, still: still).across(spot)
+                            Swell(desk: desk, spot: spot).across(spot)
                             plate(spot)
                         }
                         // When the shelves go, the next one's already standing there in the dark.
                         .transition(.asymmetric(insertion: .identity, removal: .opacity))
                     }
                 }
-                Flare(spot: spot, flares: desk.flares, still: still)
+                Flare(spot: spot, flares: desk.flares, still: still).across(spot)
                 // At the end there's a button instead.
-                Palms(spare: leaving ? spot.way : .null) { desk.touched(top: $0.y < spot.size.height / 2) }.accessibilityHidden(true).allowsHitTesting(desk.phase != .over)
+                Palms(spare: leaving ? spot.way.offsetBy(dx: -spot.glass.minX, dy: 0) : .null) { desk.touched(top: $0.y < spot.size.height / 2) }.accessibilityHidden(true).allowsHitTesting(desk.phase != .over).across(spot)
                 Aside(says: desk.says, said: desk.said, up: desk.phase == .over, shows: desk.phase == .waiting || desk.phase == .paused, nods: desk.nods, done: desk.done, spot: spot, still: still, pass: desk.pass)
                     .opacity(desk.sideways ? 0 : 1).animation(.easeOut(duration: 0.2).delay(desk.sideways ? 0 : 0.16), value: desk.sideways)
                 spoken(spot)
                 way(spot)
             }
-            .frame(width: spot.size.width, height: spot.size.height, alignment: .topLeading)
+            .laid(spot)
             .clipped()
             .rotationEffect(turned ? Self.upright : .zero)
             .position(x: screen.width / 2, y: screen.height / 2)
             .ignoresSafeArea()
-            .onChange(of: spot, initial: true) { desk.feet = CGPoint(x: spot.lamp.x, y: spot.floor) }
+            .onChange(of: spot, initial: true) { desk.feet = CGPoint(x: spot.lamp.x - spot.glass.minX, y: spot.floor) }
         }
         .background(Color.black)
         .statusBarHidden()
@@ -74,8 +75,8 @@ struct NewHere: View {
 
     private func plate(_ spot: Spot) -> some View {
         let name = desk.line.indices.contains(desk.turn) ? desk.line[desk.turn].name : ""
-        let paper = CGRect(x: 0, y: spot.floor, width: spot.size.width, height: spot.size.height - spot.floor)
-        let words = CGRect(x: 20, y: paper.minY + 20, width: paper.width - 40, height: paper.height - 20 - max(18, spot.bottom))
+        let paper = CGRect(x: spot.glass.minX, y: spot.floor, width: spot.glass.width, height: spot.size.height - spot.floor)
+        let words = CGRect(x: 20 - paper.minX, y: paper.minY + 20, width: spot.size.width - 40, height: paper.height - 20 - max(18, spot.bottom))
         return ZStack(alignment: .topLeading) {
             Group {
                 Rectangle().fill(LinearGradient(colors: [Color(rgb: 0xfdf3dd), Color(rgb: 0xf0e2c8)], startPoint: .top, endPoint: .bottom))
@@ -98,7 +99,7 @@ struct NewHere: View {
         }
         .frame(width: paper.width, height: paper.height, alignment: .topLeading)
         .background(Color(rgb: 0x07070b))
-        .offset(y: paper.minY)
+        .offset(x: paper.minX, y: paper.minY)
         .accessibilityHidden(true)
     }
 

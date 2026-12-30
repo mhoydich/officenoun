@@ -50,7 +50,7 @@ extension LookUp {
                             .shadow(color: Look.bulb.opacity(0.5), radius: 10)
                     }
                     .frame(width: 38)
-                    .animation(.lamp(lit), value: lit)
+                    .animation(still ? .easeOut(duration: 0.3) : .lamp(lit), value: lit)
                 }
             }
             .keyframeAnimator(initialValue: 0.0, trigger: usher.wrong) { lamps, x in lamps.offset(x: still ? 0 : x) } keyframes: { _ in shake }

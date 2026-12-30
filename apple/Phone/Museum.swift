@@ -28,6 +28,8 @@ final class Museum {
     private(set) var tries = 0
     /// How many times he's nodded at the moon, which is where the games are.
     private(set) var winks = 0
+    /// And how many times you've hopped, so you know which one's you.
+    private(set) var hops = 0
     private(set) var remark: String?
     private var hello: String?
 
@@ -35,13 +37,14 @@ final class Museum {
     let store: GalleryStore
     @ObservationIgnored var tell: ((Cue) -> Void)?
     /// What just happened. Somebody else decides what that sounds and feels like.
-    enum Cue: Equatable { case leave, lamp(Picture.Kind, mine: Bool), out(mine: Bool), door(mine: Bool), nothing }
+    enum Cue: Equatable { case leave, lamp(Picture.Kind, mine: Bool), out(mine: Bool), door(mine: Bool), hop, nothing }
 
     private let clock: () -> Date
     private var round: Task<Void, Never>?
     private var arriving: Task<Void, Never>?
     private var owlArriving: Task<Void, Never>?
     private var minding: Task<Void, Never>?
+    private var hopping: Task<Void, Never>?
     private var left: Date?
     private var flicks = 0
     private var saying: Task<Void, Never>?
@@ -53,16 +56,24 @@ final class Museum {
     @ObservationIgnored var watched = true
     /// You've gone somewhere on your own two feet, so nobody needs to tell you how.
     @ObservationIgnored private(set) var wandered = false
+    /// He's just told you what's by the way out, so the next map opens there.
+    @ObservationIgnored var rack = false
+    /// You're having a closer look, so he goes on without you.
+    @ObservationIgnored private(set) var staying = false
     /// Every time the clock moves him on and you're with him. It's for the things he only says once.
     @ObservationIgnored var beat: ((Round.Step) -> Void)?
     /// You've been here before, so there's no need to stand in the dark for long, and he can start on the pictures straight away.
     var regular = true
     /// You're still being clocked in, so you're not standing there yet.
     var expecting = false
+    /// There's a card in front of it, so the lamp can wait for them.
+    @ObservationIgnored var held = false
+    /// The one you heard his lamp come on at. He can get to the switch just before your feet get there, and it only clicks once.
+    @ObservationIgnored private var struck: Int?
     /// How far the phone's clock is ahead of everybody else's.
     @ObservationIgnored private var ahead: TimeInterval = 0
 
-    init(store: GalleryStore = .standard(), clock: @escaping () -> Date = Date.init) {
+    init(store: GalleryStore = .standard(ours: !Lobby.everything.isEmpty), clock: @escaping () -> Date = Date.init) {
         self.store = store
         self.clock = clock
         art = ArtRoom(store: store)
@@ -171,7 +182,7 @@ final class Museum {
 
     private func wake() async {
         guard asleep, gallery != nil else { return }
-        for i in 0..<60 where i < (regular ? 11 : 22) || (picture.map { art.still($0) == nil } ?? false) { try? await Task.sleep(for: .milliseconds(50)) }
+        for i in 0..<66 where held || i < (regular ? 11 : 22) || (picture.map { art.still($0) == nil } ?? false) { try? await Task.sleep(for: .milliseconds(50)) }
         guard !Task.isCancelled else { return }
         asleep = false
         if step.lamp, let kind = picture?.kind { tell?(.lamp(kind, mine: false)) }
@@ -215,7 +226,7 @@ final class Museum {
         round = Task { [weak self] in
             while !Task.isCancelled {
                 guard let wait = self?.lookAtTheClock() else { return }
-                try? await Task.sleep(for: .seconds(wait))
+                try? await Task.sleep(for: .seconds(wait), tolerance: .milliseconds(10))
             }
         }
     }
@@ -226,9 +237,13 @@ final class Museum {
         let now = moment
         if now.stop != owlStop { owlWalks(to: Double(now.stop)) }
         if now.step != step {
-            withAnimation(.easeInOut(duration: 0.35)) { step = now.step }
+            withAnimation(.easeInOut(duration: 0.35)) {
+                step = now.step
+                // He's come to where you're standing, a picture or a doorway, so you're with him again.
+                if step == .line || step == .door, owlHere, !walking, !staying { together = true }
+            }
             if withOwl, !asleep, switchedOff == nil {
-                if now.step == .lamp, let kind = picture?.kind { tell?(.lamp(kind, mine: false)) }
+                if now.step == .lamp, let kind = picture?.kind { struck = stop; tell?(.lamp(kind, mine: false)) }
                 if now.step == .leaving { tell?(.out(mine: false)) }
                 if watched { beat?(now.step) }
             }
@@ -270,6 +285,7 @@ final class Museum {
         let stride = Animation.spring(response: 0.46, dampingFraction: 0.9)
         guard distance > 0, !asleep else { return withAnimation(still ? nil : stride, carrying) }
         together = Double(place) == owl
+        staying = false
         facingBack = Double(place) < from
         walking = true
         leading = true
@@ -295,10 +311,13 @@ final class Museum {
 
     /// Stay with this one while he goes on.
     func stay() {
-        together = false
+        (together, staying) = (false, true)
         (hello, regular) = (nil, true)
     }
-    func rejoin() { if owlHere { together = true } }
+    func rejoin() {
+        staying = false
+        if owlHere { together = true }
+    }
 
     func join() {
         if !owlHere { walk(to: owlStop) }
@@ -310,7 +329,7 @@ final class Museum {
         gather()
         if atDoor {
             if leading { tell?(.door(mine: true)) }
-        } else if lit(stop), let kind = picture?.kind {
+        } else if lit(stop), struck != stop, let kind = picture?.kind {
             tell?(.lamp(kind, mine: leading))
         }
     }
@@ -382,9 +401,10 @@ final class Museum {
     }
 
     /// Something he only ever says once. Do anything at all and he'll stop.
-    func say(_ line: String, for time: Double, winking: Bool = false) {
+    func say(_ line: String, for time: Double, winking: Bool = false, hopping: Bool = false) {
         (hello, regular) = (line, true)
         if winking { winks += 1 }
+        if hopping { hop() }
         saying?.cancel()
         saying = Task { [weak self] in
             try? await Task.sleep(for: .seconds(time))
@@ -392,9 +412,24 @@ final class Museum {
         }
     }
 
+    /// Twice, while he's talking about you.
+    private func hop() {
+        guard !still else { return }
+        hopping?.cancel()
+        hopping = Task { [weak self] in
+            for pause in [0.4, 0.25] {
+                guard await Self.wait(pause), let self, !walking else { return }
+                hops += 1
+                guard await Self.wait(0.3) else { return }
+                tell?(.hop)
+            }
+        }
+    }
+
     private func settle() {
         minding?.cancel()
-        (switchedOff, asking) = (nil, false)
+        hopping?.cancel()
+        (switchedOff, asking, struck) = (nil, false, nil)
         remark = nil
     }
 
@@ -456,7 +491,7 @@ final class ArtRoom {
     func thumbnail(_ picture: Picture) {
         map = map.filter { $0 != picture.small } + [picture.small]
         while map.count > 72 { letGo(map.removeFirst()) }
-        fetch(picture.small, large: false)
+        fetch(picture.small, large: false, first: false)
     }
 
     private func letGo(_ url: URL) {
@@ -465,7 +500,7 @@ final class ArtRoom {
         films[url] = nil
     }
 
-    private func fetch(_ url: URL, large: Bool) {
+    private func fetch(_ url: URL, large: Bool, first: Bool = true) {
         guard stills[url] == nil, films[url] == nil, asked[url] == nil else { return }
         asked[url] = Task { [store, weak self] in
             defer { self?.asked[url] = nil }
@@ -473,7 +508,7 @@ final class ArtRoom {
             if url.pathExtension.lowercased() == "mp4" {
                 guard let shape = await Look.shape(of: file) else { return }
                 self?.keep { $0.films[url] = Film(file: file, shape: shape) }
-            } else if let image = await Task.detached(priority: .userInitiated, operation: { Look.open(file, most: large ? 1600 : 640) }).value {
+            } else if let image = await Look.opened(file, most: large ? 1600 : 640, first: first) {
                 self?.keep { $0.stills[url] = image }
             }
         }

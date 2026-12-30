@@ -57,7 +57,7 @@ struct Newspaper: View {
             HStack(alignment: .firstTextBaseline) {
                 Text("the office paper").font(Look.bold(30, .title)).lineLimit(1).minimumScaleFactor(0.5).layoutPriority(1).accessibilityAddTraits(.isHeader)
                 Spacer()
-                Button("close") { dismiss() }.font(Look.medium(16)).foregroundStyle(Look.pencil).frame(minHeight: 44).fixedSize()
+                Button { dismiss() } label: { Text("close").font(Look.medium(16)).foregroundStyle(Look.pencil).frame(minWidth: 44, minHeight: 44, alignment: .trailing).contentShape(Rectangle()) }.fixedSize()
             }
             VStack(spacing: 2) { Rectangle().fill(Look.ink).frame(height: 2); Rectangle().fill(Look.ink).frame(height: 0.75) }
             line {
@@ -91,8 +91,7 @@ struct Newspaper: View {
     }
 
     private func item(_ story: Wire.Item, first: Bool) -> some View {
-        // The headline's often the first thing it says as well.
-        let words = story.text.components(separatedBy: "\n\n").filter { $0 != story.title }.joined(separator: "\n\n")
+        let words = story.rest
         let place = [story.externalURL, story.url].lazy.compactMap { $0 }.compactMap { Errand(page: $0, channels: channels) }.first
         return VStack(alignment: .leading, spacing: 8) {
             Text(story.title).font(Look.bold(first ? 28 : 20, first ? .title : .title3)).lineSpacing(first ? -3 : -1).fixedSize(horizontal: false, vertical: true)

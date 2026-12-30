@@ -19,9 +19,10 @@ enum Look {
     /// An iPad puts its own clock over the top of an iPhone app and doesn't say so. Nothing you'd want to read or press goes any higher than this.
     static let ceiling: CGFloat = 20
 
-    static func wall(_ kind: Picture.Kind?) -> SIMD3<Double> {
-        let value = (kind ?? .thing).wall
-        return SIMD3(Double((value >> 16) & 255), Double((value >> 8) & 255), Double(value & 255)) / 255
+    static func wall(_ picture: Picture?) -> SIMD3<Double> { wall(picture?.wall ?? Picture.Kind.thing.wall) }
+    static func wall(_ kind: Picture.Kind) -> SIMD3<Double> { wall(kind.wall) }
+    static func wall(_ value: UInt32) -> SIMD3<Double> {
+        SIMD3(Double((value >> 16) & 255), Double((value >> 8) & 255), Double(value & 255)) / 255
     }
 
     static func color(_ value: SIMD3<Double>) -> Color {
@@ -70,6 +71,22 @@ enum Look {
         page.draw(image, in: all)
         return page.makeImage()
     }
+
+    /// The same, for anybody who can't stand and wait. Opening one means waiting for whatever does the unpacking, and there are only a few threads for everything in here that waits its turn.
+    /// If pictures have all of those at once nothing moves again, so pictures have a bench of their own. What's on the wall goes before what's on the map.
+    static func opened(_ file: URL, most: Int, first: Bool = true) async -> CGImage? {
+        await withCheckedContinuation { done in
+            let job = BlockOperation { done.resume(returning: open(file, most: most)) }
+            job.queuePriority = first ? .high : .normal
+            bench.addOperation(job)
+        }
+    }
+    private static let bench: OperationQueue = {
+        let bench = OperationQueue()
+        bench.maxConcurrentOperationCount = 3
+        bench.qualityOfService = .userInitiated
+        return bench
+    }()
 
     /// How wide a film is for its height, or nothing if it won't play.
     static func shape(of film: URL) async -> Double? {

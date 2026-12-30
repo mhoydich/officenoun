@@ -37,15 +37,16 @@ extension Usher {
     }
 
     func strike(_ bar: Int) {
-        let time = CACurrentMediaTime(), bars = bars
+        let time = CACurrentMediaTime(), bars = bars, before = rung.values.max() ?? -.infinity
         guard bars.indices.contains(bar) else { return }
         // If nobody's played anything for a while, the television might be on its front page.
-        if time - (rung.values.max() ?? -.infinity) > 20 { tell(.selectGame(.jam)) }
+        if time - before > 20 { tell(.selectGame(.jam)) }
         guard strum.lets(bar, at: time) else { return }
         held.insert(bar)
         tell(.jamPlayNote(voice: bars[bar].voice, note: bars[bar].note, velocity: 0.85))
         rung[bar] = time
-        shine.flare(.init(much: 0.5, lasts: 0.5), at: time)
+        // The light behind the glass stays up while you play. If it came and went with every note, all of it would flash.
+        shine.flare(.init(much: 0.5, lasts: time - before < 0.6 ? 1.5 : 0.5), at: time)
         touch.feel(Touch.bar)
         stir(time)
     }

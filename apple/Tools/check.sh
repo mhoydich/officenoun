@@ -11,7 +11,7 @@ station="$PWD/Resources/Station"
 shared=(Phone/{Look,Strike,Cast,Horse,Nameplate,Band}.swift)
 case "${1:-offline}" in
     offline)
-        "${swift[@]}" Core/*.swift Tests/{Core,FairPlay,Gallery,Nap,Puck,NewHere,LookUp,Pocket,Rooms,Front,Door}Checks.swift Tests/PuckPlayers.swift Tests/LookUpNights.swift Tests/DoorMoments.swift -o "$work/core"
+        "${swift[@]}" Core/*.swift Tests/{Core,FairPlay,Gallery,Walls,Nap,Puck,NewHere,LookUp,Pocket,Rooms,Front,Door,Leaf,LeavesFront,LeavesBack}Checks.swift Tests/PuckPlayers.swift Tests/LookUpNights.swift Tests/DoorMoments.swift -o "$work/core"
         # The page for phones without the app has the same rules in JavaScript, so this writes down what ours say.
         if command -v node >/dev/null; then export OFFICE_MOMENTS="$work/moments"; fi
         if [[ -n "${OFFICE_GUIDE:-}" ]]; then
@@ -22,8 +22,9 @@ case "${1:-offline}" in
         plutil -lint Configuration/*.plist Configuration/*.entitlements Release/*.plist Resources/PrivacyInfo.xcprivacy \
             OfficeNoun.xcodeproj/project.pbxproj
         xmllint --noout --nonet OfficeNoun.xcodeproj/xcshareddata/xcschemes/*.xcscheme
+        bash Tests/allowed.sh
         if command -v node >/dev/null; then
-            node --test Tests/connect.test.mjs Tests/door.test.mjs
+            node --test Tests/connect.test.mjs Tests/listing.test.mjs Tests/outside.test.mjs Tests/door.test.mjs
         else
             echo "Skipped the App Store Connect and side door checks: they need Node."
         fi

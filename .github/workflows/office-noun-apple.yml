@@ -21,12 +21,15 @@ on:
           - macos-26-intel
           - macos-15
           - xcode-27
+      only:
+        description: Just these tests, such as OfficeNounHands/PhoneHands/testSomebodyGetsTheOwl. Empty is all of them.
+        default: ''
 
 permissions:
   contents: read
 
 concurrency:
-  group: office-noun-apple-test-${{ github.ref }}-${{ github.event_name }}-${{ inputs.device }}
+  group: office-noun-apple-test-${{ github.ref }}-${{ github.event_name }}-${{ inputs.device }}-${{ inputs.only }}
   cancel-in-progress: true
 
 jobs:
@@ -60,6 +63,10 @@ jobs:
           sparse-checkout: /apple/
           fetch-depth: 1
       - name: ${{ matrix.name }}
+        # When the whole job runs out of time GitHub throws away what it said. This stops it a bit sooner.
+        timeout-minutes: 57
+        env:
+          OFFICE_MINUTES: 52
         run: ${{ matrix.run }}
 
   elsewhere:
@@ -76,8 +83,11 @@ jobs:
           sparse-checkout: /apple/
           fetch-depth: 1
       - name: Tap through it
+        timeout-minutes: ${{ inputs.mac == 'macos-26-intel' && 87 || 42 }}
         env:
           OFFICE_DEVICE: ${{ inputs.device }}
+          OFFICE_ONLY: ${{ inputs.only }}
+          OFFICE_MINUTES: ${{ inputs.mac == 'macos-26-intel' && 82 || 38 }}
           OFFICE_HANDS: ${{ inputs.device == 'Apple TV' && '1' || '' }}
           OFFICE_PICTURES: ${{ (inputs.device == 'Apple TV' || inputs.device == 'Party') && format('{0}/pictures', runner.temp) || '' }}
         run: ${{ inputs.device == 'Party' && 'apple/Tools/party.sh "$OFFICE_PICTURES"' || (inputs.device == 'Apple TV' || inputs.device == 'Television') && 'apple/Tools/build-apple.sh tvos --only-test' || 'apple/Tools/build-apple.sh ios --only-test' }}
