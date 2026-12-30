@@ -18,7 +18,7 @@ h1{font-size:clamp(48px,12.4vw,112px);margin-block:14px 12px}h2{font-size:clamp(
 p{margin:0;text-wrap:pretty}
 a{color:inherit;text-underline-offset:3px;text-decoration-thickness:1.5px}
 button{font:inherit;color:inherit;cursor:pointer;border:0;border-radius:0}
-:focus-visible{outline:4px solid var(--ball);outline-offset:3px}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px;box-shadow:0 0 0 7px var(--ball)}
 .in{width:min(1160px,100%);margin:auto;padding-inline:max(16px,4vw)}[hidden]{display:none!important}
 .top{display:flex;justify-content:space-between;align-items:center;gap:0 16px;font-size:16px;color:#cfe0d6;flex-wrap:wrap}.top b{color:var(--line);font-weight:700}.top a{display:inline-flex;align-items:center;min-height:44px}
 .lede{max-width:30em;font-size:clamp(18px,1.9vw,22px);color:#e4eee8}
@@ -39,19 +39,17 @@ footer{background:var(--ink);color:#c9d6ce;padding-block:34px 44px;font-size:16p
 @media(min-width:700px){:root{--px:7px}.say{max-width:270px}}
 @media(min-width:1000px){:root{--px:8px}.screen{padding-block:10px 0}.screen .g{grid-template-columns:1fr 1.06fr;gap:56px;min-height:460px}.stage{margin-top:10px}}
 </style>
+<noscript><style>.stage{display:none}.screen{padding-bottom:32px}</style></noscript>
 </head>
 <body class="door">
 
-<header class="screen" id="screen"><div class="in">
+<main class="screen" id="screen"><div class="in">
   <div class="top"><b><a href="https://elsegundo.xyz/pickle/" rel="noopener">pickleball noun</a></b><span>a page at <a href="https://officenoun.xyz/">office noun</a></span></div>
-  <div class="g"><div><h1>this one's empty.</h1><p class="lede">the pickle's in his other chair, at elsegundo.xyz/pickle. he has one pickleball rally a day, starting friday, january 1. you make the call, then you can ask him what he saw.</p><a class="go" href="https://elsegundo.xyz/pickle/">go and find him</a></div>
+  <div class="g"><div><h1>this one's empty.</h1><p class="lede">the pickle's in his other chair, at elsegundo.xyz/pickle. he has one pickleball rally a day, starting friday, january 1. you make the call, then you can ask him what he saw.</p><a class="go" href="https://elsegundo.xyz/pickle/">find him at the daily rally</a></div>
   </div></div>
   <div class="stage"><div class="scene" id="scene"><canvas id="court" role="img" aria-label="an empty folding chair beside a pickleball court."></canvas></div><p class="say" id="say">gone to the other court.</p></div>
-</header>
-<main>
-
 </main>
-<footer><div class="in"><p>pickleball noun is run by mike, one person in el segundo, california, with a group of ai agents. he isn't part of usa pickleball, any league, or the city of el segundo.</p></div></footer>
+<footer><div class="in"><p>pickleball noun is run by mike, one person in el segundo, california, with a group of ai agents. pickleball noun isn't part of usa pickleball, any league, or the city of el segundo.</p></div></footer>
 <script>
 // the court corner, drawn in the same square pixels as the nouns. no images, no libraries.
 const CW=250,CH=60,GY=26 // GY: where the fence meets the ground
