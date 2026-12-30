@@ -3,7 +3,7 @@ import * as Q from './part.js'
 
 const { min, max, abs, floor, round, exp } = Math, find = name => document.querySelector(name), all = name => [...scene.querySelectorAll(name)], make = (kind, set) => Object.assign(document.createElement(kind), set), clock = () => performance.now() / 1000
 const brush = it => it.getContext('2d', { willReadFrequently: true }), stage = find('main'), light = find('canvas'), lamp = brush(light), ruler = brush(make('canvas'))
-const calm = matchMedia('(prefers-reduced-motion)'), mouse = matchMedia('(pointer: fine)').matches, TINTS = [0xff704e, 0xffc446, 0x81ddc7, 0xb8b8ef, 0xff9fb0, 0x9de07c]
+const still = matchMedia('(prefers-reduced-motion)'), calm = () => still.matches, mouse = matchMedia('(pointer: fine)').matches, TINTS = [0xff704e, 0xffc446, 0x81ddc7, 0xb8b8ef, 0xff9fb0, 0x9de07c]
 
 // people is everybody you might be, you first.
 let page = 'you', scene = make('section'), part = {}, game, world, players = [], people = [], me = { colorHex: 0xffecb4 }, watch, drum
@@ -53,9 +53,8 @@ function settle() {
 
 const parts = color => [color >> 16, color >> 8 & 255, color & 255], ink = (color, much = 1) => `rgba(${color.map ? color : parts(color)}, ${much})`
 const WHITE = [255, 250, 240], mix = (a, b, much) => a.map((one, i) => round(one + (b[i] - one) * much))
-/** It's painted small and made big, so it's cheap. */
 function shines({ much, hot, color }) {
-	const { width: w, height: h } = light, tint = parts(color ?? me.colorHex), top = max(...tint), dark = tint.map(one => max(0, top - (top - one) * 1.6) * 0.86), race = part.is === 'race' && !calm.matches && drum.loud
+	const { width: w, height: h } = light, tint = parts(color ?? me.colorHex), top = max(...tint), dark = tint.map(one => max(0, top - (top - one) * 1.6) * 0.86), race = part.is === 'race' && !calm() && drum.loud
 	const fall = lamp.createRadialGradient(w / 2, h * 0.4, 0, w / 2, h * 0.4, max(h, w * 0.7) * (0.5 + 0.42 * much)), paint = (style, ...box) => { lamp.fillStyle = style; lamp.fillRect(...box) }
 	for (let i = 0; i < 13; i++) {
 		const out = i / 12
@@ -79,7 +78,6 @@ function draw(it, path, eyes = '', { heads = [[0, 0]], left = 0, top = 0, pose =
 	on.clearRect(0, 0, w, h)
 	on.drawImage(image, -left, -top)
 	const squares = on.getImageData(0, 0, w, h), dots = new Uint32Array(squares.data.buffer)
-	// Their eyes are in the same place, but for a few drawn by hand.
 	if (eyes) for (const [x, y] of heads) for (const eye of [11, 18]) {
 		const at = (y + 12) * w + x + eye, white = dots[at], black = dots[at + 3], rim = dots[at + 1 - w]
 		if (white !== black && white === dots[at + 1 + w]) for (let i = 0; i < 16; i++) dots[at + (i >> 2) * w + i % 4] = eyes === 'up' ? i < 8 ? black : white : i >> 2 === 2 ? dim(rim) : rim
@@ -93,7 +91,7 @@ function over(day) {
 	ruler.drawImage(picture(`/face/${day}.png`), 0, 0)
 	return new Uint32Array(ruler.getImageData(0, 0, 32, 32).data.buffer).findIndex(Boolean) >> 5
 }
-const blinks = (t, who = 0) => !calm.matches && [4.1, 6.7].some(often => (t + who * 1.7) % often < 0.13) ? 'shut' : ''
+const blinks = (t, who = 0) => !calm() && [4.1, 6.7].some(often => (t + who * 1.7) % often < 0.13) ? 'shut' : ''
 
 const WON = [45, 50, 45, 380, 60], NO = [14, 110, 18], FEEL = { hoof: 11, key: 9, bar: 7, bell: 16, step: 6, knock: 14, gate: 32, surge: 24, front: 24, yours: 9, question: 9, hurry: 6, lovely: WON, right: WON, first: WON, oops: NO, wrong: NO }
 let warm, saying
@@ -117,7 +115,6 @@ function hangUp() {
 function join() {
 	hangUp()
 	const it = line.socket = new WebSocket(`ws://${location.host}/room`)
-	// Some phones never say it didn't work.
 	line.next = setTimeout(dropped, 8000)
 	it.onclose = dropped
 	it.onmessage = ({ data }) => {
@@ -137,7 +134,6 @@ function join() {
 		if (authAccepted) arrived(authAccepted)
 		if (why === 'number') return ask('wrong')
 		if (why === 'full') { hangUp(); return go(why) }
-		// There's another you in there, so be somebody else.
 		if (why === 'twice') you.id = Q.somebody()
 		if (why) dropped()
 	}
@@ -164,11 +160,10 @@ function ask(why) {
 	hangUp()
 	since.away = 0
 	Object.assign(line, { why, number: '', asking: false })
-	if (why === 'wrong') { feel(why); find('.tag')?.animate([0, -11, 9, -9, 6, 0].map(x => ({ transform: `translateX(${calm.matches ? 0 : x}px)` })), 430) }
+	if (why === 'wrong') { feel(why); find('.tag')?.animate([0, -11, 9, -9, 6, 0].map(x => ({ transform: `translateX(${calm() ? 0 : x}px)` })), 430) }
 	go('number')
 	if (mouse) all('.tag')[0].focus()
 }
-/** So a reload doesn't cost you your seat. */
 function remember() { try { sessionStorage.you = JSON.stringify([line.code, line.number, you, people[0], seated]) } catch {} }
 
 function hear(next) {
@@ -215,7 +210,7 @@ function flash(i) {
 	const it = all('.rod, .bell')[i]
 	// It's slow to start going, or bashing it would make it flash.
 	it?.querySelector('.lit').animate([{ opacity: 1 }, { opacity: 0.9, offset: 0.34, easing: 'cubic-bezier(0, .7, .4, 1)' }], 1000)
-	it?.querySelector('span')?.animate([0, 2.1, -1.5, 1, -0.7, 0.4, 0].map(turn => ({ transform: `rotate(${calm.matches ? 0 : turn}deg)`, filter: 'none' })), 740)
+	it?.querySelector('span')?.animate([0, 2.1, -1.5, 1, -0.7, 0.4, 0].map(turn => ({ transform: `rotate(${calm() ? 0 : turn}deg)`, filter: 'none' })), 740)
 }
 function touched(what, lit) {
 	since.touched = clock()
@@ -226,7 +221,8 @@ function drummed(x = innerWidth * (stride % 2 ? 0.7 : 0.3), y = innerHeight * 0.
 	passing(stage, 'wave', `left: ${x}px; top: ${y}px`)
 	touched('hoof')
 	if (part.is !== 'race') return
-	drum.touch(since.touched)
+	// When it landed, not when we heard.
+	drum.touch(max(since.touched - 0.2, event.timeStamp / 1000))
 	stride++ || turn()
 }
 function pick(id) {
@@ -238,7 +234,7 @@ function pick(id) {
 function strike(i, { voice, note }) {
 	const t = clock()
 	if (!(t - since.touched < 20)) play()
-	// No sound, no light, and the lamp stays up while you play, or bashing it would flash.
+	// No sound, no light, and the lamp stays up, or bashing it would flash.
 	if (!strum.lets(i, t)) return false
 	tell('jamPlayNote', { voice, note, velocity: 0.85 })
 	flash(i)
@@ -273,7 +269,7 @@ function sit() {
 	feel('gate')
 	remember()
 	go('up')
-	who.animate([{ transform: `translateY(${from - foot()}px)`, offset: 0 }], { duration: calm.matches ? 0 : 350, easing: 'ease-in-out' })
+	who.animate([{ transform: `translateY(${from - foot()}px)`, offset: 0 }], { duration: calm() ? 0 : 350, easing: 'ease-in-out' })
 }
 /** It might be on its own front page, so ask for the game too. */
 const play = () => tell('selectGame', game)
@@ -294,14 +290,14 @@ const TORCH = '00111110022222002222200033300004440550444055554400555540000444000
 const torch = dots => [...TORCH].forEach((one, i) => { if (+one) dots[598 + (i / 7 | 0) * 32 + i % 7] = looks() ? SHADES[one] : dim(SHADES[one]) })
 function speak(lines, thing) {
 	let i = 0
-	return [lines.map(text => $('p', { key: text }, text.split(' ').map(word => $('span', { '--i': i++ }, word + ' ')))),
+	return [lines.map(text => text && $('p', { key: text }, text.split(' ').map(word => $('span', { '--i': i++ }, word + ' ')))),
 		$('div.row', {}, room('owl', [32, 32], sprite((it, t) => draw(it, blinks(t) ? '/owl-blink.png' : '/owl.png', '', { pose: looks(), change: torch }))), thing)]
 }
 
 function mirror() {
 	const up = page === 'up', name = Q.spoken(called())
 	return [up ? big('look', 'up') : $('i.lamp'), room('who', [32, up ? 32 : 30], [0, 1, -1].map(way => sprite((it, t) => {
-		const { day } = people[(way + people.length) % people.length], walks = abs(pull) > 9 && !calm.matches, foot = walks ? floor(t * 5) & 1 : ''
+		const { day } = people[(way + people.length) % people.length], walks = abs(pull) > 9 && !calm(), foot = walks ? floor(t * 5) & 1 : ''
 		it.style.transform = `translate(${way * innerWidth + pull}px, calc(var(--sq) * ${walks && floor(t * 10) & 1 ? -1 : 0}))`
 		draw(it, `/${up ? 'up' : 'face'}/${day}.png`, up || walks || way ? '' : blinks(t), { pose: foot, change: dots => { for (let i = 928; i < 1024 && walks; i++) if (i % 32 < 16 === !foot) dots[i] = 0 } })
 	}))), !up && $('div.under', {},
@@ -330,15 +326,15 @@ const stable = () => [$('h1.heading.fit', {}, part.count == null ? 'pick a horse
 
 function stand() {
 	const { is, place, stall, count, winner } = part, { day } = people[0], race = Q.busy(part), id = part.horse ?? stall?.horse ?? winner, [name, card] = Q.horse(id ?? 0), ears = over(day), word = count ? [, 'drum', 'up', 'look'][count] : place && Q.placed(place)
-	const says = is === 'home' ? [Q.homely(place, world.derby.raceNumber)] : is === 'podium' ? [Q.podium(place, part.of)] : is === 'quiz' ? ['i’ve got eight questions.', 'they’re not all about owls.'] : [winner == null ? 'they’ve gone.' : name + ' got there first.', 'you can have a horse in the next one.']
+	const says = place ? [is === 'home' ? Q.homely(place, world.derby.raceNumber) : Q.podium(place, part.of), Q.rival(world, me.id)] : is === 'quiz' ? ['i’ve got eight questions.', 'they’re not all about owls.'] : [winner == null ? 'they’ve gone.' : name + ' got there first.', 'you can have a horse in the next one.']
 	if (count) for (const step of [0, 1, 2, 3]) picture(`/horse/${id}/${step}/${day}.png`)
 	return [word && big(word), room('who', id == null ? [32, 32 - ears] : [42, winner == null ? 41 - ears : 34], sprite((it, t) => {
 		if (id == null) return draw(it, `/face/${day}.png`, blinks(t))
 		const step = is === 'race' && stride ? stride & 3 : 'still'
-		it.style.transform = `translateY(calc(var(--sq) * ${!race && !calm.matches && t % 5.9 < 0.3 ? 0.5 : 0}))`
-		draw(it, `/horse/${id}/${step}/${winner == null ? day : 0}.png`, race ? count === 2 ? 'up' : '' : !calm.matches && t % 7.3 < 1.1 ? 'up' : blinks(t), { heads: [[14, 10], [-2, 5]] })
+		it.style.transform = `translateY(calc(var(--sq) * ${!race && !calm() && t % 5.9 < 0.3 ? 0.5 : 0}))`
+		draw(it, `/horse/${id}/${step}/${winner == null ? day : 0}.png`, race ? count === 2 ? 'up' : '' : !calm() && t % 7.3 < 1.1 ? 'up' : blinks(t), { heads: [[14, 10], [-2, 5]] })
 		if (race) it.parentNode.style.setProperty('--far', -far + 'px')
-	}, ...id == null ? [] : [42, 45])), race ? $('button.pad', { land: drummed, tabIndex: -1, ariaLabel: 'drum. the faster you go, the harder your horse tries.' }) : $('div.under', {}, !stall ? speak(says, begins()) : [
+	}, ...id == null ? [] : [42, 45])), race ? $('button.pad', { land: drummed, tabIndex: -1, ariaLabel: 'drum. the quicker and steadier you are, the harder your horse tries.' }) : $('div.under', {}, !stall ? speak(says, begins()) : [
 		$('h1.name', {}, $('span', {}, name), lights(stall.others)), $('p', {}, card), $('div.row', {}, $('button.link', { onclick() { choosing = true } }, 'another one'), begins())
 	]), race && mouse && !stride && $('p.hint', {}, 'any key will do.')]
 }
@@ -355,7 +351,7 @@ const choir = () => [$('div.rack', { '--across': part.yours.length > 2 ? 2 : 1 }
 	$('div.foot', {}, part.how === 'quiet' ? begins() : $('h1', { key: part.how }, { listen: 'listen.', ring: 'your turn.', lovely: 'lovely.', oops: 'not quite.' }[part.how]))]
 
 function plates() {
-	const { round, answers, right } = part, yours = part.yours ?? chosen?.plate, open = right == null
+	const { round, answers, right } = part, open = right == null, yours = part.yours ?? (open ? chosen?.plate : null)
 	return [$('h1.heading.fit', { ariaLabel: open ? world.quiz.question.prompt : null }, open ? '' : Q.answer(yours, right, round)), $('div.four', { key: round }, answers.map((text, i) => {
 		const on = open ? yours == null ? 0.8 : i === yours ? 1 : 0.1 : i === right ? 1 : i === yours ? 0.3 : 0.06
 		return $(on < 0.45 ? 'button.plate.off' : 'button.plate', { '--lit': on, '--tint': ink(TINTS[i]), land: () => choose(i), keys: ['abcd'[i], i + 1 + ''], ariaLabel: `${'abcd'[i]}, ${text}${i === right ? '. that was it.' : i === yours ? '. yours.' : ''}` }, $('b', {}, 'ABCD'[i]), $('span.fit', {}, text))
@@ -394,9 +390,9 @@ function frame(ms) {
 	if (line.latest) { const { _0 } = JSON.parse(line.latest).worldSnapshot; line.latest = null; hear(_0) }
 	mind(t)
 	if (!swiping) pull *= exp(-gone * 13)
-	if (part.is === 'race' && !calm.matches) far += gone * drum.loud * 1500
+	if (part.is === 'race' && !calm()) far += gone * drum.loud * 1500
 	shine.rests = page === 'seat' ? choosing ? 0.2 : Q.rests(part, drum?.loud) : looks() ? 0.16 : { up: 0.92, you: line.token ? 0.4 : 0.06 }[page] ?? 0.05
-	shine.calm = calm.matches
+	shine.calm = calm()
 	const lit = shine.lit(t), key = [round(lit.much * 400), round(lit.hot * 400), lit.color ?? me.colorHex, far] + ''
 	if (key !== painted) {
 		painted = key
@@ -506,7 +502,7 @@ async function begin() {
 		painted = ''
 		turn()
 	}).observe(stage)
-	// He's needed most when there's nobody to ask for him.
+	// He's needed most when there's nobody to ask.
 	picture('/owl.png')
 	picture('/owl-blink.png')
 	join()

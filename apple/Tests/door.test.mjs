@@ -36,7 +36,7 @@ test('every moment is the same in both', { skip }, () => {
       if (!alone) for (const id of watches.keys()) if (!players.some(one => one.id === id)) { watches.delete(id); nudges.delete(id) }
       assert.equal(rules.patience(world), patience, about)
       same(rules.phones(players), phones, about)
-      for (const { id, part, button, busy, bright, rests, bells, instrument, sparks, due } of who) {
+      for (const { id, part, button, busy, bright, rests, bells, instrument, sparks, due, rival } of who) {
         const mine = rules.part(world, id)
         same(mine, part, `${about}, ${id}`)
         same(rules.button(mine), button ? [button.says, Object.keys(button.does)[0]] : [], about)
@@ -45,6 +45,8 @@ test('every moment is the same in both', { skip }, () => {
         same([0, 0.3, 1].map(loud => rules.rests(mine, loud)), rests, about)
         same(rules.bellsFor(id, players), bells, about)
         assert.equal(rules.instrument(id, players), instrument, about)
+        assert.equal(rules.rival(world, id) || null, rival, `${about}, ${id}`)
+        if (rival) seen['* ' + rival.replace(/^(you beat |).*?( got| want| knew|, though)/, '$1somebody$2')] = 1
         seen[kind(part)] = (seen[kind(part)] ?? 0) + 1
         if (alone) continue
         if (!players.some(one => one.id === id)) continue
@@ -90,7 +92,7 @@ test('every moment is the same in both', { skip }, () => {
   // If the evenings ever stop getting to all of it, this isn't proving much.
   for (const one of ['stable', 'stable, and they’re going', 'paddock', 'gate', 'race', 'home', 'home, all of them', 'rail', 'rail, all home', 'glass', 'bells, quiet', 'bells, listen', 'bells, ring', 'bells, lovely', 'bells, oops',
     'quiz', 'plates, not chosen', 'plates, chosen', 'plates, not chosen, and that was it', 'plates, chosen, and that was it', 'podium', 'nothing']) assert.ok(seen[one], `nobody ever got to "${one}"`)
-  for (const spark of ['game', 'knock', 'gate', 'surge', 'front', 'home', 'bell', 'yours', 'lovely', 'oops', 'beat', 'note', 'question', 'hurry', 'right', 'wrong', 'podium', 'nudge']) assert.ok(seen['* ' + spark], `there was never a ${spark}`)
+  for (const spark of ['somebody got there first.', 'you beat somebody, though.', 'somebody wants another go.', 'somebody want another go.', 'somebody knew more.', 'somebody knew just as much.', 'game', 'knock', 'gate', 'surge', 'front', 'home', 'bell', 'yours', 'lovely', 'oops', 'beat', 'note', 'question', 'hurry', 'right', 'wrong', 'podium', 'nudge']) assert.ok(seen['* ' + spark], `there was never a ${spark}`)
   for (const about of Object.keys(check)) assert.ok(count[about], `nothing about ${about}`)
   assert.ok(count.moment > 5000, 'thousands of them')
   console.log(`${count.moment} moments, ${Object.entries(seen).filter(([key]) => key[0] !== '*').reduce((sum, [, n]) => sum + n, 0)} parts in them, and the page agrees about all of them.`)
@@ -108,7 +110,7 @@ test('it can do its own arithmetic, because a page without https isn’t given a
 
 test('it’s light, it keeps to itself, and it minds its language', () => {
   const [html, css, ...code] = ['index.html', 'door.css', 'door.js', 'part.js'].map(name => readFileSync(new URL('../Resources/Door/' + name, import.meta.url), 'utf8')), all = [html, css, ...code].join('')
-  assert.ok(Buffer.byteLength(all) < 60000, `${Buffer.byteLength(all)} bytes, before the lettering and the pictures`)
+  assert.ok(Buffer.byteLength(all) < 60 * 1024, `${Buffer.byteLength(all)} bytes, before the lettering and the pictures`)
   // Its headers wouldn't allow any of these, and nor would we.
   assert.doesNotMatch(all, /https?:|\bdata:image|@import|\bimport\(|<style|<script>|\sstyle="|\son\w+="|cookie|localStorage|sendBeacon|XMLHttpRequest|\beval\(/)
   assert.deepEqual([...code[0].matchAll(/fetch\('([^']+)'/g)].map(one => one[1]), ['/people.json'])

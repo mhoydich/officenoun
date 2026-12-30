@@ -13,18 +13,19 @@ const HOW = { idle: 'quiet', listening: 'listen', playing: 'ring', celebrating: 
 export function part({ room: { activeGame: game, players }, derby: race, bells, quiz }, you) {
 	if (game === 'derby') return derby(race, players, you)
 	if (game === 'jam') return { is: 'glass' }
-	const { phase, question, answers, scores, streaks } = quiz, yours = game === 'bells' && bellsFor(you, players)
+	const { phase, question, answers, scores } = quiz, yours = game === 'bells' && bellsFor(you, players)
 	if (yours.length) return { is: 'bells', yours, how: HOW[bells.phase] }
 	if (game !== 'quiz') return NOTHING
 	if (phase === 'lobby') return { is: 'quiz' }
 	if (phase === 'podium') {
-		// The television only counts if somebody's been answering for it.
-		const all = players.filter(one => !one.isBot && (!one.isHost || streaks.has(one.id))), points = id => scores.get(id) ?? 0
-		return { is: 'podium', place: all.filter(one => points(one.id) > points(you)).length + 1, of: all.length || 1 }
+		const all = playing(quiz, players)
+		return { is: 'podium', place: all.filter(one => one.points > (scores.get(you) ?? 0)).length + 1, of: all.length || 1 }
 	}
-	// The answer stays in here until everybody can see it.
 	return question?.options.length ? { is: 'plates', round: quiz.roundIndex, answers: question.options.slice(0, 4), yours: answers.get(you) ?? null, right: phase === 'reveal' ? question.correctIndex : null } : NOTHING
 }
+
+/** The television only counts if somebody's been answering for it. */
+const playing = ({ scores, streaks }, players) => players.filter(one => !one.isBot && (!one.isHost || streaks.has(one.id))).map(one => ({ ...one, points: scores.get(one.id) ?? 0 }))
 
 export function derby({ phase, runners, picks, countdown, standings, winnerHorseID }, players, you) {
 	const stalls = runners.map(({ id }) => ({ horse: id, others: players.filter(one => one.id !== you && picks.get(one.id) === id).map(one => one.colorHex) })), stall = stalls.find(one => one.horse === picks.get(you))
@@ -44,7 +45,6 @@ export function rests({ is, place, how, right, yours }, loud = 0) {
 }
 export const bright = part => rests(part) > 0.6
 
-/** How long the television can say nothing before something's wrong. */
 export const patience = ({ room, derby, jam, bells, quiz }) => ({ derby: ['countdown', 'racing'].includes(derby.phase) && 2.5, jam: jam.isPlaying && 3, bells: !['idle', 'playing'].includes(bells.phase) && 3, quiz: ['question', 'reveal'].includes(quiz.phase) && 4 })[room.activeGame] || null
 
 /** Swift puts words in order by their letters, however they're typed. */
@@ -76,18 +76,26 @@ export function bars(one, scale) {
 	const pitches = new Map(), bass = one === 1 && 12
 	for (let note = 15; note >= 0; note--) pitches.set(midi(note, scale) - bass, note)
 	const all = [...pitches].sort((a, b) => a[0] - b[0])
-	// Over fifteen it's a note by its number, which is how a bass gets down there.
 	return (one > 2 ? all.slice(-10) : all.slice(0, 10)).map(([pitch, note]) => ({ voice: [3, 2, 4, 0, 1][one], note: bass ? pitch : note, name: 'C C# D D# E F F# G G# A A# B'.split(' ')[pitch % 12] + ((pitch / 12 | 0) - 1) }))
 }
 
+/** He listens to two beats at a time, because a gallop's long and short. */
 export class Drum {
-	given = 0; beats = 0; last = -9; sent = -9
-	get loud() { return 1 - exp(-((this.beats / 4.2) ** 1.3)) }
+	given = 0; beats = 0; steady = 0; pace = 0; last = -9; sent = -9
+	get loud() { return (1 - exp(-((this.beats / 2.2) ** 1.6))) * (0.8 + 0.2 * this.steady) }
 	touch(time) {
 		this.pass(time)
-		if (time - this.last <= 0.035) return
+		const { gap, pace } = this, gone = time - this.last, two = gap && gap + gone
+		if (gone <= 0.035) return
 		this.last = time
 		this.beats += 1 / 0.9
+		this.gap = gone
+		if (gone > 1.2) { this.gap = this.pace = 0; this.off = 1 }
+		else if (two && pace) {
+			this.off += (min(1, Math.abs(two / pace - 1)) - this.off) * 0.28
+			this.steady = clamp(0, (0.16 - this.off) / 0.11, 1)
+			this.pace += (two - pace) * 0.35
+		} else if (two) this.pace = two
 	}
 	cheer(time) {
 		this.pass(time)
@@ -102,10 +110,10 @@ export class Drum {
 		this.clock = max(this.clock ?? time, time)
 		this.beats *= exp(-gone / 0.9)
 		this.given = max(0, this.given - gone * 0.32)
+		if (time - this.last > 1.2) this.steady = 0
 	}
 }
 
-/** A handful at once is a chord. After that it's ten a second. */
 export class Strum {
 	left = 5; last = {}
 	lets(bar, time) {
@@ -132,7 +140,6 @@ export class Nudge {
 	}
 }
 
-/** The television says how things are, and this works out what's happened. */
 export class Watch {
 	pull = 1
 	clear() { this.pull = 1; this.surge = this.front = false }
@@ -160,7 +167,6 @@ export class Watch {
 		if (phase !== 'racing' || elapsed <= 0.6 || !others.length) return
 		const pace = others.reduce((sum, one) => sum + one.speed, 0) / others.length, ahead = mine.progress - max(...others.map(one => one.progress))
 		if (pace > 0) this.pull += (mine.speed / pace - this.pull) * (1 - exp(-clamp(0, elapsed - before.elapsed, 0.25) / 0.25))
-		// It takes a nose, or they'd be swapping all the way round.
 		turns('surge', this.pull > 1.05, this.pull < 1.01)
 		turns('front', ahead > 0.008, ahead < -0.008)
 	}
@@ -218,12 +224,29 @@ const HOME = [
 	['nobody told him it was a race.', 'he’s only here for the grass.']
 ]
 export const placed = place => ('first second third fourth fifth sixth seventh eighth'.split(' ')[place - 1] ?? 'home') + '.'
-export const homely = (place, race) => pick(HOME[clamp(1, place, 6) - 1], race)
+export const homely = (place, race) => pick([...HOME[clamp(1, place, 6) - 1], ...place > 3 ? ['he says he likes a steady beat.'] : []], race)
 export function answer(yours, right, round) {
 	const it = `it was ${'abcd'[right] ?? 'none of them'}.`
 	return yours == null ? it + ' you were thinking.' : yours === right ? pick(['you knew that.', 'look at you.', 'that’s right.', 'you’ve been reading the labels.'], round) : it + pick(['', ' i’d have said that too.', ' nobody saw.', ' it’s a big museum.'], round)
 }
 export const podium = (place, many) => many < 2 ? 'you’re the best in the room.' : place === 1 ? 'you can hold the torch next time.' : place === 2 ? 'that’s nearly all of them.' : place === many ? 'you were very good company.' : 'that’s better than i did.'
+
+const called = ({ name, isHost }) => isHost ? 'the remote' : spoken(name).replace(/'/g, '’')
+const all = ([one, two, ...more]) => called(one) + (two ? ' and ' + (more[0] ? 'two three four five six'.split(' ')[more.length - 1] + ' others' : called(two)) : '')
+const again = them => `${all(them)} want${them[1] ? '' : 's'} another go.`
+/** Whoever beat you, or whoever you beat. */
+export function rival({ room: { activeGame: game, players }, derby: { phase, picks, standings }, quiz }, you) {
+	const others = (game === 'quiz' ? playing(quiz, players) : players).filter(one => one.id !== you && !one.isBot)
+	if (game === 'derby') {
+		const place = standings.indexOf(picks.get(you)), behind = (...some) => standings.slice(...some).map(horse => others.filter(one => picks.get(one.id) === horse)).find(them => them[0])
+		const first = place > 0 && behind(0, place), last = place >= 0 && phase === 'finished' && behind(place + 1)
+		return first ? all(first) + ' got there first.' : last && (place ? `you beat ${all(last)}, though.` : again(last))
+	}
+	if (game === 'quiz' && quiz.phase === 'podium') {
+		const best = max(...others.map(one => one.points)), them = others.filter(one => one.points === best), more = best - (quiz.scores.get(you) ?? 0)
+		return them[0] && (more < 0 ? again(them) : all(them) + (more ? ' knew more.' : ' knew just as much.'))
+	}
+}
 
 const HORSES = [
 	'true copper: first horse in, first name on the wall. goes a little green in the rain.',

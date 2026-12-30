@@ -184,7 +184,7 @@ enum DoorMoments {
             return ["id": you.uuidString, "part": said(part), "button": part.button.map { ["says": $0.says, "does": json($0.does)] as [String: Any] } ?? none,
                     "busy": part.busy, "bright": part.bright, "rests": [0, 0.3, 1].map { part.rests(loud: $0) },
                     "bells": Shares.bells(for: you, among: players), "instrument": Shares.instrument(for: you, among: players).rawValue,
-                    "sparks": (sparks[you] ?? []).map(said), "due": due.contains(you)] as [String: Any]
+                    "sparks": (sparks[you] ?? []).map(said), "due": due.contains(you), "rival": Remark.rival(world, you: you) ?? none] as [String: Any]
         }
         // The world goes in exactly the way it'd go down the line.
         let wire = String(decoding: try! JSONEncoder().encode(RoomWireMessage.worldSnapshot(world)), as: UTF8.self)
@@ -244,6 +244,18 @@ enum DoorMoments {
                     let much = drum.cheer(at: time)
                     steps.append(["cheer", time, drum.loud, drum.given, much ?? none] as [Any])
                 }
+            }
+            lines.append(line(["is": "drum", "steps": steps]))
+        }
+        // And people who can keep time, more or less, some of them at a gallop. Now and then they stop for a rest.
+        for (beat, uneven, gallop) in [(0.36, 0.0, 0.0), (0.3, 0.02, 0.09), (0.25, 0.05, 0.0), (0.18, 0.1, 0.06), (0.22, 0.3, 0.05)] {
+            var drum = Drum(), time = dice.range(0, 90_000), steps: [Any] = []
+            for i in 0..<400 {
+                time += dice.unit() < 0.01 ? dice.range(1, 3) : beat + (i.isMultiple(of: 2) ? gallop : -gallop) + dice.range(-uneven, uneven) * beat
+                drum.touch(at: time)
+                steps.append(["touch", time, drum.loud, drum.given, none] as [Any])
+                let much = drum.cheer(at: time)
+                steps.append(["cheer", time, drum.loud, drum.given, much ?? none] as [Any])
             }
             lines.append(line(["is": "drum", "steps": steps]))
         }
