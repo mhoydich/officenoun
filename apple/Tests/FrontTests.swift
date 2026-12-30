@@ -118,6 +118,7 @@ final class FrontTests: XCTestCase {
         XCTAssertNil(office.lobby.arrival, "you’ve got somewhere to be")
         let sat = await within { office.memory.bool(forKey: "desk") && !museum.watched }
         XCTAssertTrue(sat, "you’re at the desk")
+        Timeline.say("desk \(office.memory.bool(forKey: "desk")), watched \(museum.watched), window’s screen \(office.window?.windowScene.map { "\($0.activationState.rawValue)" } ?? "none")")
         XCTAssertFalse(Doorman.indoors)
         for room in ["colleagues", "lecture"] {
             try follow("officenoun://" + room)
@@ -133,6 +134,22 @@ final class FrontTests: XCTestCase {
         let home = await within { museum.watched && !Doorman.upright }
         XCTAssertTrue(home)
         XCTAssertNil(office.lobby.arrival, "and it’s never late")
+    }
+
+    @MainActor func testZZAWindowWithNoScreen() async throws {
+        for without in [false, true] {
+            let office = try Office(at: Self.busy, channels: Channel.allCases), museum = office.museum, was = (Doorman.indoors, Doorman.upright)
+            office.open(without: without)
+            let ready = await within(6) { office.bell.picked != nil }
+            Timeline.say("\(without ? "WITHOUT" : "WITH") a screen: ready \(ready)")
+            for (link, so) in [("desk", { office.memory.bool(forKey: "desk") && !museum.watched }), ("colleagues", { Doorman.indoors && !Doorman.upright && !museum.watched }), ("magazine/7", { !Doorman.indoors && Doorman.upright && !museum.watched }), ("home", { museum.watched && !Doorman.upright })] as [(String, () -> Bool)] {
+                office.bell.picked?(try XCTUnwrap(URL(string: "officenoun://" + link)))
+                let came = await within(6, so)
+                Timeline.say("\(without ? "WITHOUT" : "WITH") \(link): \(came) (desk \(office.memory.bool(forKey: "desk")), watched \(museum.watched), indoors \(Doorman.indoors), upright \(Doorman.upright), screen \(office.window?.windowScene != nil))")
+            }
+            office.shut()
+            (Doorman.indoors, Doorman.upright) = was
+        }
     }
 
     // MARK: What you can hear
@@ -844,6 +861,7 @@ final class FrontTests: XCTestCase {
 
     /// The store's copy of the app hasn't got a television. So nothing in it asks what's on, says it's on, or rings about it.
     @MainActor func testACopyWithNoTelevisionNeverAsksWhatsOn() async throws {
+        Timeline.begin()
         #if OFFICE_COIN
         XCTAssertEqual(Lobby.everything, Channel.allCases)
         #else
@@ -1042,9 +1060,11 @@ final class FrontTests: XCTestCase {
     }
 
     /// On the glass, the way the app is.
-    func open() {
+    func open(without: Bool = false) {
+        Timeline.say("making a window")
         let upright = CGRect(x: 0, y: 0, width: 393, height: 852), window = UIWindow(frame: upright)
-        window.windowScene = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first
+        if !without { window.windowScene = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first }
+        Timeline.say("the window \(window.windowScene == nil ? "hasn’t got a screen" : "has a screen")")
         window.frame = upright // any wider and it's lying down, or it's a television
         window.rootViewController = UIHostingController(rootView: Doors(house: house, coming: coming))
         window.isHidden = false
@@ -1122,4 +1142,20 @@ private final class NoAnswer: URLProtocol {
         client?.urlProtocol(self, didFailWithError: URLError(.notConnectedToInternet))
     }
     override func stopLoading() {}
+}
+
+/// Says when the phone gives the app a screen, and what's going on when a window's made.
+@MainActor enum Timeline {
+    private static let began = Date.now
+    private static var ears: [any NSObjectProtocol] = []
+    static func say(_ what: String) {
+        let scenes = UIApplication.shared.connectedScenes.map { "\(type(of: $0)) \($0.activationState.rawValue)" }.joined(separator: ", ")
+        print("note: \(Date.now.timeIntervalSince(began).formatted(.number.precision(.fractionLength(3))))s \(what). screens [\(scenes)], app \(UIApplication.shared.applicationState.rawValue)")
+    }
+    static func begin() {
+        say("the first test’s started")
+        for name in [UIScene.willConnectNotification, UIScene.didActivateNotification, UIScene.willDeactivateNotification, UIScene.didEnterBackgroundNotification, UIScene.willEnterForegroundNotification, UIApplication.didBecomeActiveNotification, UIApplication.didFinishLaunchingNotification] {
+            ears.append(NotificationCenter.default.addObserver(forName: name, object: nil, queue: .main) { _ in MainActor.assumeIsolated { say(name.rawValue) } })
+        }
+    }
 }
