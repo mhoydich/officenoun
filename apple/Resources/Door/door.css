@@ -70,12 +70,12 @@ button:active { transform: scale(.92); transition-duration: .07s }
 .pad { position: absolute; z-index: 2; inset: 0 }
 .wave { z-index: 2; width: 184px; height: 184px; margin: -92px; border: 4px solid #fffb; border-radius: 50%; background: radial-gradient(closest-side, #fff8, #fff2); animation: wave .42s ease-out, go .42s linear both }
 @keyframes wave { from { transform: scale(.33) } }
-.gate .big { margin-top: -44px }
+.gate .big, .race .big { margin-top: -44px }
 .hint { grid-area: under; place-self: center }
 
 .mirror { grid-template-rows: 0 1fr max(34%, 126px); gap: 0 }
 .mirror .lamp { grid-area: who; place-self: start center; top: -34px; width: 42% }
-.tag { height: min(74px, 14vh); background: linear-gradient(#fdf3dd, #ecdcbf); box-shadow: 0 5px 14px #0008; caret-color: #b24426; text-align: center; font-size: min(2.1em, 9vh); outline: 0; -webkit-user-select: text }
+.tag { height: min(74px, 14vh); background: linear-gradient(#fdf3dd, #ecdcbf); box-shadow: 0 5px 14px #0008; caret-color: #b24426; text-align: center; padding: 0 12px; --size: min(2.1em, 9vh); outline: 0; -webkit-user-select: text }
 .under > *, .games > *, .press, .owl { flex: none }
 .row .tag { flex: 1 }
 .under > .tag { margin: 0 0 auto }

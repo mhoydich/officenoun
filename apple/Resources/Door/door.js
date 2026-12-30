@@ -45,7 +45,7 @@ function big(...lines) {
 /** Drawings come in whole dots, so the squares stay square. */
 function settle() {
 	for (const it of all('.room')) it.style.setProperty('--sq', (floor(min(it.clientWidth / it.room[0], it.clientHeight / it.room[1]) * devicePixelRatio) || 1) / devicePixelRatio + 'px')
-	for (const it of all('.fit, .under')) for (let much = 1; much > 0.5; much -= 0.05) {
+	for (const it of all('.fit, .under')) for (let much = 1; much > 0.4; much -= 0.05) {
 		it.style.setProperty('--fit', much)
 		if (it.scrollWidth <= it.clientWidth + 1 && it.scrollHeight <= it.clientHeight + 1) break
 	}
@@ -127,7 +127,7 @@ function join() {
 		if (challenge) {
 			const { nonce, roomCode: code } = challenge, { number } = line, old = line.code && line.code !== code
 			line.code = code
-			// It's a new number every time the room's opened.
+			// It's a new number every time it's opened.
 			if (old || !number) return ask(old && 'old')
 			send(Q.hello({ code, number, nonce, id: you.id, name: called(), day: people[0].day }))
 		}
@@ -208,7 +208,7 @@ function passing(box, className, style) {
 }
 function flash(i) {
 	const it = all('.rod, .bell')[i]
-	// It's slow to start going, or bashing it would make it flash.
+	// It's slow to go, or bashing it would flash.
 	it?.querySelector('.lit').animate([{ opacity: 1 }, { opacity: 0.9, offset: 0.34, easing: 'cubic-bezier(0, .7, .4, 1)' }], 1000)
 	it?.querySelector('span')?.animate([0, 2.1, -1.5, 1, -0.7, 0.4, 0].map(turn => ({ transform: `rotate(${calm() ? 0 : turn}deg)`, filter: 'none' })), 740)
 }
@@ -301,7 +301,7 @@ function mirror() {
 		it.style.transform = `translate(${way * innerWidth + pull}px, calc(var(--sq) * ${walks && floor(t * 10) & 1 ? -1 : 0}))`
 		draw(it, `/${up ? 'up' : 'face'}/${day}.png`, up || walks || way ? '' : blinks(t), { pose: foot, change: dots => { for (let i = 928; i < 1024 && walks; i++) if (i % 32 < 16 === !foot) dots[i] = 0 } })
 	}))), !up && $('div.under', {},
-		$('input.tag', { value: you.typed ?? '', placeholder: people[0].name, ariaLabel: 'your name', maxLength: 18, autocomplete: 'off', spellcheck: false, enterKeyHint: 'done', oninput() { you.typed = this.value; since.changed = clock(); turn() }, onkeydown({ key }) { if (key === 'Enter') this.blur() } }),
+		$('input.tag.fit', { value: you.typed ?? '', placeholder: people[0].name, ariaLabel: 'your name', maxLength: 18, autocomplete: 'off', spellcheck: false, enterKeyHint: 'done', oninput() { you.typed = this.value; since.changed = clock(); turn() }, onkeydown({ key }) { if (key === 'Enter') this.blur() } }),
 		$('div.row', {}, $('div', {}, $('p', {}, players.some(one => one.id !== me.id && Q.spoken(one.name) === name) ? `there’s another ${name} in here.` : (mouse ? 'press' : 'swipe') + ' to be somebody else.'),
 			/iPhone/.test(navigator.userAgent) && $('a', { href: `officenoun://join/${line.code}/${line.number}`, onclick() { leave(); setTimeout(wake, 2500) } }, 'got the app? play in that instead.')), press('that’s me', sit)))]
 }
@@ -312,7 +312,7 @@ const foyer = () => [looks() && $('i.beam'), $('div.under', {}, speak(...{
 	full: [['the room’s full.', 'eight’s as many as it holds, and the television’s one of them.'], press('try again', again)],
 	lost: [['i’ve lost the television.', 'it’s probably only the wi-fi.'], press('look again', again)],
 	number: [[line.asking ? 'one moment.' : { old: 'that’s an old number. look at the television again.', wrong: 'not that one. have another look.' }[line.why] ?? 'what’s the number on the television?'],
-		$('input.tag', { value: line.number, placeholder: '······', inputMode: 'numeric', maxLength: 6, ariaLabel: 'the number', oninput() {
+		$('input.tag.fit', { value: line.number, placeholder: '······', inputMode: 'numeric', maxLength: 6, ariaLabel: 'the number', oninput() {
 			line.number = this.value = this.value.replace(/\D/g, '')
 			feel('key')
 			if (line.number.length === 6) { line.asking = true; join(); turn() }
@@ -325,16 +325,16 @@ const stable = () => [$('h1.heading.fit', {}, part.count == null ? 'pick a horse
 		$('div.door.fit', {}, $('b', {}, Q.horse(id)[0]), $('i.ledge', {}, lights(others))))))]
 
 function stand() {
-	const { is, place, stall, count, winner } = part, { day } = people[0], race = Q.busy(part), id = part.horse ?? stall?.horse ?? winner, [name, card] = Q.horse(id ?? 0), ears = over(day), word = count ? [, 'drum', 'up', 'look'][count] : place && Q.placed(place)
+	const { is, place, stall, count, winner } = part, { day } = people[0], race = Q.busy(part), id = part.horse ?? stall?.horse ?? winner, [name, card] = Q.horse(id ?? 0), ears = over(day), word = race ? ['', 'drum', 'up', 'look'][count ?? +!stride] : place && Q.placed(place)
 	const says = place ? [is === 'home' ? Q.homely(place, world.derby.raceNumber) : Q.podium(place, part.of), Q.rival(world, me.id)] : is === 'quiz' ? ['i’ve got eight questions.', 'they’re not all about owls.'] : [winner == null ? 'they’ve gone.' : name + ' got there first.', 'you can have a horse in the next one.']
 	if (count) for (const step of [0, 1, 2, 3]) picture(`/horse/${id}/${step}/${day}.png`)
-	return [word && big(word), room('who', id == null ? [32, 32 - ears] : [42, winner == null ? 41 - ears : 34], sprite((it, t) => {
+	return [word != null && big(word), room('who', id == null ? [32, 32 - ears] : [42, winner == null ? 41 - ears : 34], sprite((it, t) => {
 		if (id == null) return draw(it, `/face/${day}.png`, blinks(t))
 		const step = is === 'race' && stride ? stride & 3 : 'still'
 		it.style.transform = `translateY(calc(var(--sq) * ${!race && !calm() && t % 5.9 < 0.3 ? 0.5 : 0}))`
 		draw(it, `/horse/${id}/${step}/${winner == null ? day : 0}.png`, race ? count === 2 ? 'up' : '' : !calm() && t % 7.3 < 1.1 ? 'up' : blinks(t), { heads: [[14, 10], [-2, 5]] })
 		if (race) it.parentNode.style.setProperty('--far', -far + 'px')
-	}, ...id == null ? [] : [42, 45])), race ? $('button.pad', { land: drummed, tabIndex: -1, ariaLabel: 'drum. the quicker and steadier you are, the harder your horse tries.' }) : $('div.under', {}, !stall ? speak(says, begins()) : [
+	}, ...id == null ? [] : [42, 45])), race ? $('button.pad', { key: 1, land: drummed, tabIndex: -1, ariaLabel: 'drum. the quicker and steadier you are, the harder your horse tries.' }) : $('div.under', {}, !stall ? speak(says, begins()) : [
 		$('h1.name', {}, $('span', {}, name), lights(stall.others)), $('p', {}, card), $('div.row', {}, $('button.link', { onclick() { choosing = true } }, 'another one'), begins())
 	]), race && mouse && !stride && $('p.hint', {}, 'any key will do.')]
 }
@@ -416,7 +416,7 @@ function mind(t) {
 	const much = part.is === 'race' && drum.cheer(t), waits = Q.patience(world) ?? (since.asked && 3)
 	if (much) tell('derbyCheer', much)
 	if (nudge.due(world, you.id, t)) tell('quizNext')
-	// If nobody answers it's the line, and if they do it's stopped.
+	// If nobody answers it's the line. If they do, it's stopped.
 	if (!line.pinged && t - line.heard > (waits ? 1.2 : 6)) { line.pinged = t; send({ ping: { _0: 1 } }) }
 	if (line.pinged ? t - line.pinged > 2 : page === 'stopped' && since.asked && t - since.asked > 3) return dropped()
 	if (page === 'seat' && !line.pinged && waits && t - max(line.told, since.asked || 0) > waits) { since.asked = 0; go('stopped') }
@@ -459,7 +459,7 @@ onkeydown = onkeyup = event => {
 	const { key, type, repeat, target } = event, down = type === 'keydown', it = all('button').find(one => one.keys?.includes(key)) ?? (key.length === 1 && find('.pad')), way = { ArrowRight: 1, ArrowLeft: -1 }[key]
 	if (event.metaKey || event.ctrlKey || event.altKey || target.localName === 'input') return
 	if (way && down && page === 'you') swipe(way)
-	// Whatever's got the ring round it keeps the space bar and enter.
+	// Whatever's got the ring round it keeps space and enter.
 	if (!it || repeat || under(target) && [' ', 'Enter'].includes(key)) return
 	event.preventDefault()
 	if (!down) lifted(key); else if (it.land) land(key, it); else it.click()
@@ -478,7 +478,7 @@ onpagehide = leave
 onpageshow = event => { if (event.persisted) wake() }
 const invited = () => { [, line.code, line.number] = location.hash.toUpperCase().match(/^#([A-Z0-9]{4})(\d{6})$/) ?? [] }
 onhashchange = () => { leave(); invited(); again() }
-// An iPhone doesn't always put the page back after its keyboard.
+// An iPhone's keyboard can leave the page crooked.
 addEventListener('focusout', () => scrollTo(0, 0))
 
 async function begin() {
@@ -502,7 +502,7 @@ async function begin() {
 		painted = ''
 		turn()
 	}).observe(stage)
-	// He's needed most when there's nobody to ask.
+	// He's needed most with nobody to ask.
 	picture('/owl.png')
 	picture('/owl-blink.png')
 	join()
