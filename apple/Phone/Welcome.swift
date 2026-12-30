@@ -34,8 +34,20 @@ final class Welcome {
         while museum.asleep, !Task.isCancelled { try? await Task.sleep(for: .milliseconds(200)) }
         try? await Task.sleep(for: .seconds(0.9))
         guard !Task.isCancelled, museum.watched else { return museum.regular = true }
-        museum.say("hello. this is a museum. everybody’s looking at this one right now.", for: 4.6)
+        museum.say("hello. this is a museum. everybody’s looking at this one right now.", for: 5)
         (next, last) = (.walk, museum.stop)
+        // Who you are comes next, because that's why you'd come back tomorrow. If he's nearly packing up it keeps until the next picture.
+        try? await Task.sleep(for: .seconds(4.6))
+        if !Task.isCancelled, museum.watched, !told, next == .walk, museum.stop == last, museum.withOwl, museum.step.label, museum.elapsed < 16.5 { you() }
+    }
+
+    /// Whether you know who you are. In the first two versions it was the third picture before anybody told you.
+    private var told: Bool { memory.bool(forKey: "you") || next.rawValue > Thing.you.rawValue }
+
+    private func you() {
+        museum.say("that’s you on the right. you’re somebody new every day.", for: 3.8, hopping: true)
+        memory.set(true, forKey: "you")
+        last = museum.stop
     }
 
     private func beat(_ step: Round.Step) {
@@ -48,12 +60,13 @@ final class Welcome {
             // The light's just gone out, and he's about to take you with him.
             museum.say("come with me. or swipe ahead.", for: 3.1)
             (next, last) = (.lamp, here)
-        case (.lamp, .lamp) where here != last:
+        case (.lamp, .line) where here != last && !told, (.you, .line) where here != last && !told:
+            you()
+        case (.lamp, .lamp) where here != last && told:
             joke()
             (next, last) = (.you, here)
-        case (.you, .line) where here != last:
-            museum.say("that’s you on the right. you’re somebody new every day.", for: 3.8)
-            (next, last) = (.games, here)
+        case (.you, _) where told:
+            next = .games
         case (.games, .line) where here != last:
             museum.say("anybody else there? we play after hours.", for: 3.8, winking: true)
             (next, last) = (.desk, here)

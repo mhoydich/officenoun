@@ -19,6 +19,8 @@ struct PaperScene {
     var tilt = SIMD2<Double>.zero
     /// How far down the table the whole thing still is, and how crooked.
     var slide = 0.0, skew = 0.0
+    /// How much of the light hasn't got to it. It comes up the table out of the dark, or all that lettering goes past so fast that it flashes.
+    var dark = 0.0
     /// How far the hole over the page is open, from 0 to 1. All the way, and it's the real one you see, with only the light painted on it.
     var open = 0.0
 }
@@ -91,7 +93,7 @@ final class PaperPainter {
             SIMD4(Float(first), Float(papers.count), picture(scene.lying) == nil ? 0 : 1, picture(first - 1) == nil ? 0 : 1),
             color(scene.lying, Float(sin(scene.skew))), color(first - 1, Float(cos(scene.skew)))
         ]
-        for page in 1...papers.count { u.append(color(page, 0)) }
+        for page in 1...papers.count { u.append(color(page, page == 1 ? Float(scene.dark) : 0)) }
         var pictures = [MTLTexture](repeating: kit.tooth, count: 3 + Self.most * 2)
         (pictures[1], pictures[2]) = (picture(scene.lying) ?? kit.tooth, picture(first - 1) ?? kit.tooth)
         for (i, sheet) in sheets.enumerated() {
@@ -122,7 +124,7 @@ final class PaperPainter {
 private let paperShader = """
 #include <metal_stdlib>
 using namespace metal;
-// u: 0 size.xy dots open | 1 page.xywh | 2 tilt.xy sheets pile | 3 first last lying? turned? | 4 what the page underneath is printed on, and 5 the last one over, and how crooked it all is | 6 to 21 all sixteen
+// u: 0 size.xy dots open | 1 page.xywh | 2 tilt.xy sheets pile | 3 first last lying? turned? | 4 what the page underneath is printed on, and 5 the last one over, and how crooked it all is | 6 to 21 all sixteen, and with the first of them how dark it is
 // then for each sheet: way.xy line radius | eye.xy near turn | what it's printed on, and whether there's a picture of its front (1) and its back (2), and how many more there are behind it (4 each) | sin and cos of the turn, and how far either side of the line it or its shadow can get
 // Everything's worked out the way the screen adds up its colours, so paper lying flat in here and the real page under a shadow come out the same.
 constexpr sampler fine(filter::linear, mip_filter::linear, max_anisotropy(4), address::clamp_to_edge);
@@ -290,7 +292,9 @@ fragment float4 paper(Place in [[stage_in]], constant float4 *u [[buffer(0)]], A
     float dot1 = 1 / u[0].z;
     int count = int(u[2].z);
     float3 L = lamp(u);
-    float3 c = 0; float left = 1, light = 1;
+    // While it's on its way, the light's only got to the far end of it.
+    float lit = 1 - .9 * u[6].w * smoothstep(.15, .75, p.y / u[0].y);
+    float3 c = 0; float left = 1, light = lit;
     Bit over, rising;
     over.cover = 0; rising.cover = 0;
     float own[10], page = u[3].x;
@@ -385,7 +389,7 @@ fragment float4 paper(Place in [[stage_in]], constant float4 *u [[buffer(0)]], A
     float2 thrown = q - float2((q.x - L.x) * .012, 5 + (q.y - L.y) * .008), mid = wide * .5, off = abs(thrown - mid) - mid;
     float gap = length(max(off, 0.0)) + min(max(off.x, off.y), 0.0);
     wood *= 1 - .5 * exp(-max(gap, 0.0) / 6);
-    c += left * light * wood;
+    c += left * light / lit * wood;
     c += (hash(floor(p * u[0].z)) - .5) / 255 * left;
     return float4(c, 1 - real);
 }

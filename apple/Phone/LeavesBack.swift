@@ -89,7 +89,7 @@ struct LeafLong: View {
                     #if OFFICE_COIN
                     Text("the long ones are on the web, for grown\u{2011}ups. they cover money, crypto and odds, and they say what we own.").story(much)
                     #else
-                    Text("the long ones are on the web, for grown\u{2011}ups.").story(much)
+                    Text("there’s time to go round again. pick a book.").story(much)
                     #endif
                     Pile(issue: issue, much: much)
                 }

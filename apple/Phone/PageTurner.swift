@@ -331,7 +331,7 @@ final class PageTurner: UIViewController {
     /// Nothing comes up the table until there's something to bring.
     private func fetch() {
         guard view.window != nil else { return }
-        paint(slide: far)
+        paint(slide: far, dark: 1)
         guard ready() else { return }
         place = .coming(since: flies ? now + 0.05 : now - Self.long)
         if flies { issue.band.play(.slide, 0.6, after: 0.05) }
@@ -355,7 +355,7 @@ final class PageTurner: UIViewController {
         // If the phone was on its side when it set off, it isn't the same shape any more.
         _ = ready()
         let left = 1 - part
-        paint(slide: left * left * far, skew: 0.055 * pow(left, 1.6))
+        paint(slide: left * left * far, skew: 0.055 * pow(left, 1.6), dark: Turning.smooth(left / 0.45))
         guard part >= 1 else { return }
         if flies { issue.band.play(.pat, 0.7); issue.touch.feel(Touch.pat) }
         lie()
@@ -411,7 +411,7 @@ final class PageTurner: UIViewController {
     private func leave(_ part: Double, _ time: Double) {
         _ = turning.step(time)
         issue.band.rustle(turning.bustle)
-        paint(slide: part * part * far, skew: -0.03 * part * part)
+        paint(slide: part * part * far, skew: -0.03 * part * part, dark: Turning.smooth(part / 0.45))
         if part >= 1 { gone() }
     }
 
@@ -424,12 +424,12 @@ final class PageTurner: UIViewController {
 
     private func lift(_ over: Bool) { issue.band.play(.leaf, 0.5, bend: .random(in: 0.9...1.1), side: over ? 0.3 : -0.3) }
 
-    private func paint(slide: Double = 0, skew: Double = 0) {
+    private func paint(slide: Double = 0, skew: Double = 0, dark: Double = 0) {
         guard let glass, let press else { return }
         var scene = PaperScene(table: table)
         scene.lying = turning.lying
         scene.sheets = turning.onShow
-        (scene.tilt, scene.slide, scene.skew, scene.open) = (breeze.tilt, slide, skew, hole)
+        (scene.tilt, scene.slide, scene.skew, scene.dark, scene.open) = (breeze.tilt, slide, skew, dark, hole)
         painted = breeze.tilt
         glass.rough = scene.sheets.count > 2
         owed = !glass.paint(scene) { press.picture($0) }

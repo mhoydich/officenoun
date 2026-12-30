@@ -304,8 +304,14 @@ final class PhoneTests: XCTestCase {
         let welcome = Welcome(museum: museum, memory: memory)
         museum.pose(owl: Double(here), you: Double(here), step: .line)
         XCTAssertNil(museum.says, "he says hello before he says anything else")
-        await welcome.hello()
+        let hello = Task { await welcome.hello() }
+        try await until(3) { museum.says != nil }
         XCTAssertEqual(museum.says?.hasPrefix("hello."), true)
+        // Who you are comes straight after. You hop, so he can't mean anybody else.
+        try await until(8) { museum.hops == 2 }
+        XCTAssertEqual(museum.says?.hasPrefix("that’s you"), true)
+        XCTAssertEqual(museum.hops, 2)
+        await hello.value
         stand(0, .leaving)
         XCTAssertEqual(museum.says?.hasPrefix("come with me."), true)
 
@@ -321,16 +327,14 @@ final class PhoneTests: XCTestCase {
         try await until(4) { museum.says != "thank you." }
 
         stand(1, .line)
-        XCTAssertEqual(welcome.next, .you, "never two on the same picture")
+        XCTAssertTrue(welcome.next == .games && museum.winks == 0, "never two on the same picture")
         stand(2, .line)
-        XCTAssertEqual(museum.says?.hasPrefix("that’s you"), true)
-        stand(3, .line)
         XCTAssertTrue(welcome.next == .desk && museum.winks == 1)
-        stand(4, .line)
+        stand(3, .line)
         XCTAssertEqual(museum.says?.contains("front desk"), true)
-        stand(4, .line)
+        stand(3, .line)
         XCTAssertEqual(welcome.next, .magazine)
-        stand(5, .line)
+        stand(4, .line)
         XCTAssertEqual(museum.says?.contains("magazine"), true)
         XCTAssertEqual(welcome.next, .done)
         // Tomorrow's another joke. Today's has been told.
@@ -349,6 +353,22 @@ final class PhoneTests: XCTestCase {
         stand(7, .line)
         XCTAssertEqual(again.next, .done)
         XCTAssertNil(museum.says?.firstMatch(of: /front desk|magazine/))
+        // Come in when he's nearly done with a picture, and it's the next one before he tells you who you are. The lamp waits for the one after.
+        memory.set(Welcome.Thing.lamp.rawValue, forKey: "met")
+        memory.removeObject(forKey: "you")
+        let late = Welcome(museum: museum, memory: memory)
+        stand(8, .lamp)
+        XCTAssertEqual(late.next, .lamp)
+        stand(8, .line)
+        XCTAssertEqual(museum.says?.hasPrefix("that’s you"), true)
+        stand(9, .lamp)
+        XCTAssertEqual(late.next, .you)
+        // And if you had to be told in an older version, you've been told.
+        memory.removeObject(forKey: "you")
+        memory.set(Welcome.Thing.magazine.rawValue, forKey: "met")
+        let older = Welcome(museum: museum, memory: memory)
+        stand(10, .line)
+        XCTAssertEqual(older.next, .done)
         museum.close()
     }
 

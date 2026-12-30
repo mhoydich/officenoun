@@ -358,7 +358,7 @@ struct Turning: Sendable {
         return min(edge, bend)
     }
 
-    private static func smooth(_ part: Double) -> Double { let p = min(1, max(0, part)); return p * p * (3 - 2 * p) }
+    static func smooth(_ part: Double) -> Double { let p = min(1, max(0, part)); return p * p * (3 - 2 * p) }
 
     /// Paper doesn't go through paper. A sheet that catches up with the next one pushes it along.
     private mutating func keepOrder() {

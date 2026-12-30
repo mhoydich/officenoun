@@ -58,6 +58,8 @@ final class Senses {
             stop(0.5)
             sounds.play(.door)
             if mine { touch.feel(Touch.door) }
+        case .hop:
+            sounds.play(.step, volume: 0.7)
         case .nothing:
             sounds.play(.off, volume: 0.6)
         }

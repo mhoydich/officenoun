@@ -88,6 +88,8 @@ final class House {
     var greeting: String { welcome.next == .magazine ? "the winter magazine’s in. it’s by the way out." : lobby.hello }
     /// So he needn't tell you there are magazines.
     func tookOne() { memory.set(true, forKey: "magazine") }
+    /// You've had a look at your pass, so you know who you are.
+    func sawYourself() { memory.set(true, forKey: "you") }
 
     /// You're somebody else after midnight in El Segundo.
     func watchTheCalendar() async {
@@ -224,6 +226,7 @@ struct Front: View {
         }
         .onChange(of: holding) { before, now in
             guard before != now else { return }
+            if now == .you { house.sawYourself() }
             // The games aren't on a bit of paper. The lights go out, and unless you've gone to play something they come back on.
             if (before ?? now) == .hours { if game == nil { house.senses.lights(now == nil) } } else if now != nil || !busy { house.senses.paper(now != nil) }
         }

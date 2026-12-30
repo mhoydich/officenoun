@@ -28,6 +28,8 @@ final class Museum {
     private(set) var tries = 0
     /// How many times he's nodded at the moon, which is where the games are.
     private(set) var winks = 0
+    /// And how many times you've hopped, so you know which one's you.
+    private(set) var hops = 0
     private(set) var remark: String?
     private var hello: String?
 
@@ -35,13 +37,14 @@ final class Museum {
     let store: GalleryStore
     @ObservationIgnored var tell: ((Cue) -> Void)?
     /// What just happened. Somebody else decides what that sounds and feels like.
-    enum Cue: Equatable { case leave, lamp(Picture.Kind, mine: Bool), out(mine: Bool), door(mine: Bool), nothing }
+    enum Cue: Equatable { case leave, lamp(Picture.Kind, mine: Bool), out(mine: Bool), door(mine: Bool), hop, nothing }
 
     private let clock: () -> Date
     private var round: Task<Void, Never>?
     private var arriving: Task<Void, Never>?
     private var owlArriving: Task<Void, Never>?
     private var minding: Task<Void, Never>?
+    private var hopping: Task<Void, Never>?
     private var left: Date?
     private var flicks = 0
     private var saying: Task<Void, Never>?
@@ -396,9 +399,10 @@ final class Museum {
     }
 
     /// Something he only ever says once. Do anything at all and he'll stop.
-    func say(_ line: String, for time: Double, winking: Bool = false) {
+    func say(_ line: String, for time: Double, winking: Bool = false, hopping: Bool = false) {
         (hello, regular) = (line, true)
         if winking { winks += 1 }
+        if hopping { hop() }
         saying?.cancel()
         saying = Task { [weak self] in
             try? await Task.sleep(for: .seconds(time))
@@ -406,8 +410,23 @@ final class Museum {
         }
     }
 
+    /// Twice, while he's talking about you.
+    private func hop() {
+        guard !still else { return }
+        hopping?.cancel()
+        hopping = Task { [weak self] in
+            for pause in [0.4, 0.25] {
+                guard await Self.wait(pause), let self, !walking else { return }
+                hops += 1
+                guard await Self.wait(0.3) else { return }
+                tell?(.hop)
+            }
+        }
+    }
+
     private func settle() {
         minding?.cancel()
+        hopping?.cancel()
         (switchedOff, asking) = (nil, false)
         remark = nil
     }
