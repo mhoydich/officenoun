@@ -186,8 +186,8 @@ test("look counts the people outside, and says how many the link's open to", asy
   }
 });
 
-test("look notices when one of our own pages isn't there", async () => {
-  for (const answer of [404, 500, "dead"]) for (const name of ["support", "privacy"]) {
+test("look notices when one of our own pages isn't there, or sends people somewhere else, or is only the front page again", async () => {
+  for (const answer of [404, 500, "dead", "moved", "front"]) for (const name of ["support", "privacy"]) {
     const apple = await ready();
     apple.site[`/${name}/`] = answer;
     const { code, text } = await run(apple, "look");
@@ -422,6 +422,8 @@ test("it stops for anything that isn't ready, and says all of it, a sentence eac
     ["4501", apple => { apple.beta.review.attributes.contactPhone = ""; }, "The contact for Apple's reviewers isn't all there."],
     ["4501", apple => { apple.site["/support/"] = 404; }, "Our support page doesn't answer."],
     ["4501", apple => { apple.site["/privacy/"] = "dead"; }, "Our privacy page doesn't answer."],
+    ["4501", apple => { apple.site["/support/"] = "moved"; }, "Our support page doesn't answer."],
+    ["4501", apple => { apple.site["/privacy/"] = "front"; }, "Our privacy page doesn't answer."],
     ["4502", apple => { apple.beta.words.pop(); apple.beta.review.attributes.contactEmail = null; apple.site = {}; }, `Build 4502 can't go: Apple keeps it to our own testers, because it has the office's coin in it.
 The test information isn't the same as the files: description, address for feedback, web address, privacy policy address.
 The contact for Apple's reviewers isn't all there.
@@ -453,9 +455,13 @@ test("a build's version and device, and whose group it is, are checked here as w
   const friends = apple.newGroup({ name: "Friends" }, 4);
   apple.beta.groups[0].attributes.name = "Visitors";
   assert.match((await run(apple, "send 4601 --yes-send-it")).text, /there's no such build of iPhone 1\.1\.0/);
-  assert.match((await run(apple, "look")).text, /\nVisitors: there's no such group yet\./);
-  assert.match((await run(apple, "link off")).text, /^There's no group called Visitors yet/);
-  apple.beta.groups[0].attributes.name = "The office";
+  // Whether Apple says it's ours or doesn't say.
+  for (const ours of [true, undefined]) {
+    apple.beta.groups[0].attributes.isInternalGroup = ours;
+    assert.match((await run(apple, "look")).text, /\nVisitors: there's no such group yet\./);
+    for (const command of ["link off", "link on 100 --yes-open-it"]) assert.match((await run(apple, command)).text, /^There's no group called Visitors yet/);
+  }
+  Object.assign(apple.beta.groups[0].attributes, { name: "The office", isInternalGroup: true });
   assert.equal((await run(apple, "send 4401 --yes-send-it")).code, 0);
   assert.deepEqual(apple.visitors().builds, [apple.build("4401")]);
   assert.deepEqual([...apple.beta.groups[0].builds, ...friends.builds], []);

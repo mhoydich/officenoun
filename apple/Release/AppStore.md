@@ -66,16 +66,18 @@ Apple has to know about it as well, before the upload. A key can switch most of 
 
 ## Before outside testers
 
-They're a group called Visitors, and they come in by a link. What they're told is in `Release/Outside/`. This uses the same key as `connect.mjs`:
+They're a group called Visitors, and they come in by a link. What they're told is in `Release/Outside/`. These use the same key as `connect.mjs`, and this is the order they go in:
 
 ```sh
-node Tools/outside.mjs look                  # what's ready and what's missing
+node Tools/outside.mjs look                  # what's ready, what's missing, and which builds can go
 node Tools/outside.mjs put                   # make the test information match the files
 node Tools/outside.mjs send <build>          # says what would happen, and sends nothing
 node Tools/outside.mjs link                  # whether the link's open, and what it is
 ```
 
-Sending a build for real takes a person's yes each time, and so does opening the link, with `link on 100` for 100 people. Both say how. Open it once Apple has let a build through. `link off` shuts it. `look` knows whether our two pages answer, and nothing more about them. The rest is up to a person:
+Run `look` again after each one, and do what it says next. Who Apple's reviewers can ring is under **The listing** below. Sending a build for real takes a person's yes each time, and so does opening the link, with `link on 100` for 100 people. Both say how. Open it once `look` says the build has a yes from Apple, and then `link` has the address to give people. `link off` shuts it.
+
+`look` knows whether our two pages answer, and nothing more about them. The rest is up to a person:
 
 - **The artists.** The pictures are theirs. Ask before this goes further than our own testers. If somebody would rather not be in it, their picture comes out the same day.
 - **Our two pages.** `https://officenoun.xyz/support/` needs a way to reach us, and the privacy page has to say everything under **App privacy** and **Notifications** below.

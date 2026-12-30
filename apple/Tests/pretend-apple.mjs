@@ -39,7 +39,7 @@ export const QUESTIONS = {
 /** The reviewers' contact and the copyright line, with two people who don't exist. Nothing the script prints may have any of this in it. */
 export const SOMEBODY = { first: "Pat", last: "Example", email: "Owner@Example.com", phone: "+1 555 010 0199", copyright: "2026 Robin Sample" };
 /** Apple could repeat any of it in an error, and not always the way it was typed. So here it always does. */
-const GOSSIP = [...Object.values(SOMEBODY), "ROBIN SAMPLE", "+15550100199"].join(", ");
+const GOSSIP = [...Object.values(SOMEBODY), "ROBIN SAMPLE", "+15550100199", "(555) 010-0199", "1-555-010-0199"].join(", ");
 
 const md5 = bytes => createHash("md5").update(bytes).digest("hex");
 
@@ -506,15 +506,19 @@ export function pretend({ record = true, version = "1.0", nothing = 404, behind 
   const asked = new Set();
 
   /** Our own pages. They aren't Apple's, so they aren't counted with what it's asked, and they don't go dead with it. */
-  function site(url, headers) {
+  function site(url, { headers, redirect }) {
     const { pathname } = new URL(url);
     if (new Headers(headers).has("authorization")) apple.problems.push("our key went to our own site");
-    if (apple.site[pathname] === "dead") throw new TypeError("fetch failed");
-    return new Response("<h1>office noun</h1>", { status: apple.site[pathname] ?? 404 });
+    const how = pathname === "/" ? 200 : apple.site[pathname] ?? 404;
+    if (how === "dead") throw new TypeError("fetch failed");
+    // Sent on to somewhere else. Unless it's told not to, fetch goes there and comes back with that page.
+    if (how === "moved") return redirect === "manual" ? new Response(null, { status: 302, headers: { location: "https://example.com/" } }) : new Response("<h1>for sale</h1>");
+    // Some sites send their front page for anything they haven't got, and call it a page.
+    return new Response(`<h1>office noun${how === "front" ? "/" : pathname}</h1>`, { status: how === "front" ? 200 : how });
   }
 
   async function fetcher(url, request) {
-    if (url.startsWith(`${OURS}/`)) return site(url, request.headers);
+    if (url.startsWith(`${OURS}/`)) return site(url, request);
     const at = apple.calls.length + 1;
     const { method, headers, body } = request;
     const call = { method, url, path: new URL(url).pathname, sent: typeof body === "string" ? JSON.parse(body) : undefined };
@@ -561,7 +565,7 @@ export function pretend({ record = true, version = "1.0", nothing = 404, behind 
     fetcher, calls: [], problems: [], builds: [], privacyAnswered: true, watch: null,
     // What can be wrong with it: dead at one request, busy, slow with pictures, against some of them, loose with its filters, or behind.
     dead: null, busy: 0, slow: false, dislikes: () => false, loose: false, behind: new Set(behind),
-    // What our own pages answer.
+    // What our own pages answer: a status, or dead, moved somewhere else, or only the front page again.
     site: { "/support/": 200, "/privacy/": 200 },
     /** Everything that tried to change something, with a colon where a name was. */
     writes: () => apple.calls.filter(({ method }) => method !== "GET").map(({ method, path }) => `${method} ${path.replace(/\/\w+-\d+/g, "/:")}`),

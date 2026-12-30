@@ -63,13 +63,14 @@ async function readContact(apple, { review, version }, env) {
   return [await group(apple, "betaAppReviewDetails", () => review, contactWith(from(store))), await contactOn(apple, version, from(here))];
 }
 
-/** Whether one of our own pages is there. It isn't Apple's, so our key doesn't go with this. */
-async function answers(url, fetcher) {
+/** One of our own pages, if it's there itself. Followed, a redirect to somewhere else would look like an answer. It isn't Apple's, so our key doesn't go with this. */
+async function pageAt(url, fetcher) {
   try {
-    const response = await fetcher(url, { signal: AbortSignal.timeout(30_000) });
-    return Boolean(await response.text()) && response.ok;
+    const response = await fetcher(url, { redirect: "manual", signal: AbortSignal.timeout(30_000) });
+    const page = await response.text();
+    return response.status === 200 ? page : "";
   } catch {
-    return false;
+    return "";
   }
 }
 
@@ -77,14 +78,19 @@ async function answers(url, fetcher) {
 async function readFirst(apple, page, files, fetcher) {
   const words = (await readWords(apple, page, files)).flatMap(({ things }) => things);
   const [{ things: contact }] = await readContact(apple, page, {});
+  // A site can send its front page for anything it hasn't got, and that's no answer either.
+  const front = await pageAt(files.marketingUrl, fetcher);
   const pages = [];
-  for (const [name, url] of [["support", files.supportUrl], ["privacy", files.privacyPolicyUrl]]) pages.push({ name, url, there: await answers(url, fetcher) });
+  for (const [name, url] of [["support", files.supportUrl], ["privacy", files.privacyPolicyUrl]]) {
+    const found = await pageAt(url, fetcher);
+    pages.push({ name, url, there: Boolean(found) && found !== front });
+  }
   return { words, contact, pages };
 }
 
-/** The group for people outside. Apple's filters aren't always exact, and our own testers' group must never be taken for this one. */
+/** The group for people outside. Apple's filters aren't always exact, and our own testers' group must never be taken for this one, so Apple has to say it isn't. */
 const findVisitors = async (apple, { app }) => (await all(apple, "/v1/betaGroups", { "filter[app]": app.id, "filter[isInternalGroup]": "false" })).data
-  .find(({ attributes }) => attributes.name === VISITORS && !attributes.isInternalGroup);
+  .find(({ attributes }) => attributes.name === VISITORS && attributes.isInternalGroup === false);
 
 /** How many are in it, and whether more can come. In this list people are only numbers, so nobody's name is even asked for. */
 async function crowd(apple, visitors) {

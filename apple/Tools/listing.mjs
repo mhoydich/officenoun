@@ -104,16 +104,23 @@ const given = env => Object.fromEntries(Object.entries(PRIVATE).map(([key, name]
 /** The same line to Apple, except that its errors never repeat anything private. pageFor reads all of that before anything's changed. */
 function careful(apple, env) {
   const known = new Set();
+  const numbers = new Set();
   const inside = item => Object.keys(PRIVATE).map(key => item?.attributes?.[key]).filter(Boolean);
   const learn = items => {
-    // One name out of a whole line is private too.
-    for (const value of items.flatMap(inside)) for (const words of [value, ...value.match(/\p{L}\S*\p{L}/gu) ?? []]) known.add(words);
+    for (const value of items.flatMap(inside)) {
+      // One name out of a whole line is private too.
+      for (const words of [value, ...value.match(/\p{L}\S*\p{L}/gu) ?? []]) known.add(words);
+      // Apple may write a phone number another way, or leave the country off. Its last seven digits are still there.
+      const digits = value.replace(/\D/g, "");
+      if (digits.length >= 7) numbers.add([...digits.slice(-7)].join("[ ().-]*"));
+    }
   };
   learn([{ attributes: given(env) }]);
+  const dialled = text => [...numbers].reduce((text, tail) => text.replace(new RegExp(`\\+?(?:\\d[ ().-]*)*${tail}`, "g"), "(a phone number)"), text.replace(/\+\d[\d ().-]{6,}\d/g, "(a phone number)"));
   const hide = text => [...known].reduce((text, words) => {
     const exactly = words.replace(/[\\^$.*+?()[\]{}|]/g, "\\$&");
     return text.replace(new RegExp(`(?<![\\p{L}\\d])${exactly}(?![\\p{L}\\d])`, "giu"), "(private)");
-  }, hideEmails(text).replace(/\+\d[\d ().-]{6,}\d/g, "(a phone number)"));
+  }, dialled(hideEmails(text)));
   const ask = verb => async (path, sent, included) => {
     try {
       const answer = await apple[verb](path, sent, included);
