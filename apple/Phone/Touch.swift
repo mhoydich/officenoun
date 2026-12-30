@@ -13,19 +13,26 @@ final class Touch {
         var lasts = 0.0
     }
 
-    static let step = [Bump(strength: 0.36, sharpness: 0.12)]
-    static let lamp = [Bump(strength: 0.42, sharpness: 0.9), Bump(at: 0.03, strength: 0.72, sharpness: 0.62), Bump(at: 0.05, strength: 0.2, sharpness: 0.05, lasts: 0.3)]
-    static let off = [Bump(strength: 0.4, sharpness: 0.7)]
-    static let door = [Bump(strength: 0.6, sharpness: 0.08), Bump(at: 0.1, strength: 0.38, sharpness: 0.08)]
-    static let closer = [Bump(strength: 0.3, sharpness: 0.1), Bump(at: 0.19, strength: 0.48, sharpness: 0.2)]
+    // Every bump that goes with a sound is where that sound's knock is. If the sound changes, look at the file and move it.
+    static let step = [Bump(at: 0.015, strength: 0.36, sharpness: 0.12)]
+    /// The spring gives, and it goes over.
+    static let lamp = [Bump(strength: 0.42, sharpness: 0.9), Bump(at: 0.011, strength: 0.72, sharpness: 0.62)]
+    static let off = [Bump(strength: 0.32, sharpness: 0.75), Bump(at: 0.013, strength: 0.4, sharpness: 0.6)]
+    /// The latch, your foot over the sill, and it shuts behind you.
+    static let door = [Bump(at: 0.125, strength: 0.5, sharpness: 0.5), Bump(at: 1.11, strength: 0.26, sharpness: 0.12), Bump(at: 1.865, strength: 0.6, sharpness: 0.08)]
+    static let closer = [Bump(at: 0.015, strength: 0.3, sharpness: 0.1), Bump(at: 0.215, strength: 0.48, sharpness: 0.2)]
     static let glass = [Bump(strength: 0.3, sharpness: 1)]
-    static let paper = [Bump(strength: 0.24, sharpness: 0.6), Bump(at: 0.05, strength: 0.17, sharpness: 0.7), Bump(at: 0.11, strength: 0.12, sharpness: 0.7)]
-    static let hoot = [Bump(at: 0.02, strength: 0.3, sharpness: 0.05, lasts: 0.14), Bump(at: 0.34, strength: 0.24, sharpness: 0.05, lasts: 0.1), Bump(at: 0.5, strength: 0.36, sharpness: 0.05, lasts: 0.28)]
+    /// You take hold of it, and then it comes up off the table.
+    static let paper = [Bump(strength: 0.17, sharpness: 0.7), Bump(at: 0.24, strength: 0.24, sharpness: 0.5), Bump(at: 0.31, strength: 0.14, sharpness: 0.6)]
+    /// Leaves landing on each other, and a thumb down the crease.
+    static let fold = [Bump(at: 0.095, strength: 0.17, sharpness: 0.7), Bump(at: 0.17, strength: 0.24, sharpness: 0.5), Bump(at: 0.36, strength: 0.12, sharpness: 0.7)]
+    static let stamp = [Bump(strength: 0.5, sharpness: 0.4), Bump(at: 0.24, strength: 0.14, sharpness: 0.6)]
+    static let hoot = [Bump(at: 0.015, strength: 0.26, sharpness: 0.05, lasts: 0.07), Bump(at: 0.51, strength: 0.36, sharpness: 0.05, lasts: 0.4)]
 
     /// The magazine: a page landing, one of a lot of them going past, and all of it being put down on the table.
     static let page = [Bump(strength: 0.34, sharpness: 0.35)]
     static let leaf = [Bump(strength: 0.16, sharpness: 0.6)]
-    static let pat = [Bump(strength: 0.5, sharpness: 0.15), Bump(at: 0.035, strength: 0.2, sharpness: 0.4)]
+    static let pat = [Bump(strength: 0.5, sharpness: 0.15), Bump(at: 0.008, strength: 0.2, sharpness: 0.1, lasts: 0.05)]
 
     private var engine: CHHapticEngine?
     private let can = CHHapticEngine.capabilitiesForHardware().supportsHaptics
@@ -53,6 +60,11 @@ final class Touch {
         do { try engine?.start() } catch { engine = nil }
         return engine
     }
+}
+
+extension [Touch.Bump] {
+    /// The same, but not until then.
+    func after(_ wait: Double) -> Self { map { .init(at: $0.at + wait, strength: $0.strength, sharpness: $0.sharpness, lasts: $0.lasts) } }
 }
 
 /// Which way the phone is leaning, from however you usually hold it. It's what makes the room a room and not a picture of one.

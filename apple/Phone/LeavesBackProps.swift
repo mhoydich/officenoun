@@ -94,9 +94,9 @@ enum Props {
 
 extension Issue {
     /// Opens a page's sounds one at a time, so nobody notices and the first of them isn't late.
-    func warm(_ names: [String]) async {
-        for name in names where !Task.isCancelled {
-            band.warm([name])
+    func warm(_ small: [Small]) async {
+        for one in small where !Task.isCancelled {
+            band.warm([one])
             try? await Task.sleep(for: .milliseconds(30))
         }
     }

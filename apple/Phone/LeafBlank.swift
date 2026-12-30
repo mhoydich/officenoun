@@ -44,7 +44,7 @@ struct LeafBlank: View {
             guard onTop else { return }
             // The paper's tooth takes a moment to grow, and the first touch of the pencil shouldn't have to wait for it.
             Task.detached(priority: .userInitiated) { _ = Sketch.tooth }
-            await issue.warm(["lead", "rubber"])
+            await issue.warm([.lead, .rubber])
         }
         .onDisappear { putAway() }
         .onChange(of: onTop) { if !onTop { putAway() } }
@@ -73,7 +73,7 @@ struct LeafBlank: View {
             issue.sketch = now
             issue.sketch.duck(at: CACurrentMediaTime())
             issue.sketch.press(last.at, at: last.time)
-            issue.band.play("lead", 0.14, bend: .random(in: 0.9...1.1))
+            issue.band.play(.lead, 0.14, bend: .random(in: 0.9...1.1))
             stirs += 1
         case .along:
             guard issue.sketch.rub == nil else { return }
@@ -96,7 +96,7 @@ struct LeafBlank: View {
     private func scratch(_ far: Double, over time: Double) {
         grains += far
         guard grains > 16 else { return }
-        issue.band.play("lead", Float(min(0.35, 0.085 + far * 0.014)), bend: .random(in: 0.86...1.16))
+        issue.band.play(.lead, Float(min(0.35, 0.085 + far * 0.014)), bend: .random(in: 0.86...1.16))
         grains = 0
     }
 
@@ -126,7 +126,7 @@ struct LeafBlank: View {
         (issue.sketch, ahead) = (before, nil)
         issue.sketch.rub(finger, at: CACurrentMediaTime())
         for turn in 0... {
-            issue.band.play("rubber", 0.5, bend: turn % 2 == 0 ? 1 : 0.88)
+            issue.band.play(.rubber, 0.5, bend: turn % 2 == 0 ? 1 : 0.88)
             guard await wait(0.17), let rub = issue.sketch.rub else { return }
             if rub.clean(at: CACurrentMediaTime()) >= 1 { break }
         }

@@ -36,6 +36,6 @@ struct Magazine: View {
 
     private func open() {
         issue.band.start()
-        issue.band.warm(["slide", "pat", "leaf", "page", "away"])
+        issue.band.warm([.slide, .pat, .leaf, .page, .away])
     }
 }

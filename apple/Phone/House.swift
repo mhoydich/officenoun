@@ -77,7 +77,7 @@ final class House {
         guard !elsewhere else { return } // the television goes on in a small window
         Task {
             try? await Task.sleep(for: .seconds(0.5))
-            if !inside { await Sounds.handBack() }
+            if !inside { await senses.handBack() }
         }
     }
 

@@ -39,7 +39,7 @@ struct NightShift: View {
     private func step() {
         guard onTop, !calm, day.owl != nil, Date.now.timeIntervalSince(stepped) > 0.14 else { return }
         stepped = .now
-        issue.band.play("step-\(Int.random(in: 0...3))", 0.16)
+        issue.band.play(.step, 0.2)
     }
 
     /// The whole of it's one drawing, so where the light stops, it stops for everybody.

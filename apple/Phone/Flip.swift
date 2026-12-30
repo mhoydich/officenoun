@@ -35,7 +35,7 @@ final class Flip {
 
     func open() async {
         band.start()
-        band.warm(["on", "off", "ting", "clink"])
+        band.warm([.on, .off, .ting, .clink, .stood])
         guard dark else { return }
         try? await Task.sleep(for: .seconds(0.45))
         guard !Task.isCancelled else { return }
@@ -54,7 +54,7 @@ final class Flip {
     private func light(_ on: Bool) {
         dark = !on
         lampSince = CACurrentMediaTime()
-        band.play(on ? "on" : "off")
+        if on { band.play(.on, 0.47) } else { band.play(.off, 0.28) }
         touch.feel(on ? Touch.lamp : Touch.off)
     }
 
@@ -77,15 +77,14 @@ final class Flip {
         }
         let hard = min(1, max(0, flick))
         air = Air(began: CACurrentMediaTime(), lasts: 1.05 + 0.45 * hard, halves: 2 * (4 + Int((hard * 3).rounded())) + (next == headsUp ? 0 : 1), high: 1.1 + 2.6 * hard) // a tap stays on the screen, and as hard as you can doesn't
-        band.play("ting", 0.9)
+        band.play(.ting, 2.1)
         touch.feel(Touch.flick)
         try? await Task.sleep(for: .seconds(air.lasts))
         guard !Task.isCancelled else { return }
         came(next)
         landed = air.began + air.lasts
         band.hush(0.05) // it stops ringing because it's landed
-        band.play("clink")
-        touch.feel(Touch.landing)
+        touch.feel(Touch.landings[band.play(.clink, 1.8)])
     }
 
     private func came(_ up: Bool) {
@@ -158,7 +157,7 @@ final class Flip {
         hand.angle += hand.speed * step
         if !hand.home, abs(home - hand.angle) < 0.1 {
             hand.home = true
-            band.play("clink", 0.12 + 0.16 * Float(min(1, abs(hand.speed) / 9)))
+            band.play(.stood, 0.36 + 0.48 * Float(min(1, abs(hand.speed) / 9)))
             touch.feel(Touch.stood)
         }
         if abs(home - hand.angle) < 0.004, abs(hand.speed) < 0.05 { settle() }
@@ -196,6 +195,11 @@ final class Flip {
 
 extension Touch {
     static let flick = [Bump(strength: 0.75, sharpness: 1)]
-    static let stood = [Bump(strength: 0.4, sharpness: 0.8)]
-    static let landing = [Bump(strength: 0.95, sharpness: 0.45), Bump(at: 0.092, strength: 0.45, sharpness: 0.8), Bump(at: 0.158, strength: 0.28, sharpness: 0.9), Bump(at: 0.204, strength: 0.16, sharpness: 0.9)]
+    static let stood = [Bump(strength: 0.4, sharpness: 0.8), Bump(at: 0.035, strength: 0.16, sharpness: 0.9)]
+    /// It comes down flat, or on its edge, or on the rim and in. One for each of the clinks.
+    static let landings = [
+        [Bump(strength: 0.95, sharpness: 0.45), Bump(at: 0.13, strength: 0.48, sharpness: 0.8), Bump(at: 0.21, strength: 0.32, sharpness: 0.9), Bump(at: 0.26, strength: 0.15, sharpness: 0.9)],
+        [Bump(strength: 0.95, sharpness: 0.45), Bump(at: 0.152, strength: 0.52, sharpness: 0.8), Bump(at: 0.238, strength: 0.27, sharpness: 0.9), Bump(at: 0.294, strength: 0.2, sharpness: 0.9)],
+        [Bump(strength: 0.8, sharpness: 0.6), Bump(at: 0.106, strength: 0.95, sharpness: 0.45), Bump(at: 0.17, strength: 0.32, sharpness: 0.9), Bump(at: 0.234, strength: 0.21, sharpness: 0.9)]
+    ]
 }

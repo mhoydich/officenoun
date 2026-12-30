@@ -26,7 +26,7 @@ struct LeafTuesday: View {
         .scrollDisabled(issue.tuesday.held)
         .task(id: onTop) {
             guard onTop else { return }
-            issue.band.warm(["tick", "tock", "on", "off", "step-0", "step-1", "step-2", "step-3"])
+            issue.band.warm([.tick, .tock, .on, .off, .step])
             if calm, !issue.tuesday.opened { issue.tuesday = .ready }
         }
     }
@@ -129,14 +129,17 @@ private struct Office: View {
                 let now = CACurrentMediaTime()
                 guard now - rang > 0.03 else { break }
                 rang = now
-                issue.band.play("tick", 0.32)
+                issue.band.play(.tick, 0.32)
                 issue.touch.feel(Touch.minute)
             case .tock:
-                issue.band.play("tock", 0.28)
+                issue.band.play(.tock, 0.28)
                 issue.touch.feel(Touch.hour)
-            case .on, .off:
-                issue.band.play(ring == .on ? "on" : "off", 0.9)
-                issue.touch.feel(ring == .on ? Touch.lamp : Touch.off)
+            case .on:
+                issue.band.play(.on, 0.42)
+                issue.touch.feel(Touch.lamp)
+            case .off:
+                issue.band.play(.off, 0.25)
+                issue.touch.feel(Touch.off)
             }
         }
     }
@@ -167,5 +170,5 @@ struct Pane: Equatable {
 extension Touch {
     /// One tooth of the wheel, and then the catch dropping in at one of the five.
     static let minute = [Bump(strength: 0.34, sharpness: 0.85)]
-    static let hour = [Bump(strength: 0.85, sharpness: 0.45), Bump(at: 0.034, strength: 0.4, sharpness: 0.8)]
+    static let hour = [Bump(strength: 0.85, sharpness: 0.45), Bump(at: 0.008, strength: 0.3, sharpness: 0.3, lasts: 0.06)]
 }

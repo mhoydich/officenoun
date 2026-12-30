@@ -112,16 +112,34 @@ struct DoorStage: View {
     }
 
     /// Everything there is to hear. The feet are the museum's.
-    static let sounds = Doors.Cue.allCases.filter { $0 != .step }.map { "door-" + $0.rawValue } + (0...3).map { "step-\($0)" }
+    static let sounds: [Small] = Doors.Cue.allCases.map(small)
+    private nonisolated static func small(_ cue: Doors.Cue) -> Small {
+        switch cue {
+        case .floor: .doorFloor
+        case .brush: .doorBrush
+        case .latch: .doorLatch
+        case .shut: .doorShut
+        case .slide: .doorSlide
+        case .meet: .doorMeet
+        case .step: .step
+        case .splat: .doorSplat
+        case .squeak: .doorSqueak
+        case .pop: .doorPop
+        case .tick: .doorTick
+        case .rattle: .doorRattle
+        case .bonk: .doorBonk
+        case .flop: .doorFlop
+        }
+    }
 
     /// Very quietly. It's a page, and nothing on one's any louder than the page itself coming down.
     private func sound(_ cue: Doors.Cue, _ much: Double) {
         let much = Float(much)
-        func play(_ volume: Float, bend: Double = 1) { issue.band.play("door-" + cue.rawValue, volume * much, bend: bend) }
+        func play(_ volume: Float, bend: Double = 1) { issue.band.play(Self.small(cue), volume * much, bend: bend) }
         switch cue {
         case .floor: play(0.3)
         case .brush: play(0.34, bend: 0.85 + Double(much) * 0.3)
-        case .step: issue.band.play("step-\(Int.random(in: 0...3))", 0.3 * much, bend: 1.4)
+        case .step: play(0.37, bend: 1.4)
         // Lower and lower, all the way down.
         case .squeak: play(0.34, bend: 1.5 - Double(much) * 0.6)
         case .slide: play(0.38, bend: 0.8 + Double(much) * 0.25)
@@ -233,6 +251,6 @@ struct DoorStage: View {
 
 extension Touch {
     /// One for each time he tries it, so that's two quick ones, and then the door gets his head.
-    static let handle = [Bump(strength: 0.42, sharpness: 0.75)]
+    static let handle = [Bump(strength: 0.42, sharpness: 0.75), Bump(at: 0.045, strength: 0.3, sharpness: 0.75), Bump(at: 0.094, strength: 0.34, sharpness: 0.75)]
     static let head = [Bump(strength: 0.6, sharpness: 0.2)]
 }

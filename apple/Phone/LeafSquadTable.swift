@@ -30,7 +30,7 @@ struct LongTable: View {
         .task(id: onTop ? issue.squad : nil) { await listen() }
         // One of them at a time, and the more there are the sooner it's somebody.
         .task(id: onTop) { if onTop { await Figure.blink(every: .random(in: 2...5) / Double(max(1, issue.squad.guests.count))) { blinking = $0 ? issue.squad.guests.randomElement()?.name : nil } } }
-        .task(id: onTop) { if onTop { await issue.warm(["chair", "chair-out", "chair-back", "pen"]) } }
+        .task(id: onTop) { if onTop { await issue.warm([.chair, .chairOut, .chairBack, .pen]) } }
         .onChange(of: onTop) { if !onTop { issue.squad.finish(at: CACurrentMediaTime()) } }
     }
 
@@ -59,10 +59,10 @@ struct LongTable: View {
         issue.squad.touch(place, at: now, day: today, everybody: everybody, still: still)
         let side: Float = place == Squad.end ? 0 : place % 2 == 0 ? -0.4 : 0.4
         if sat, place != Squad.end {
-            issue.band.play("chair-back", 0.6, bend: bend(place), side: side)
+            issue.band.play(.chairBack, 0.6, bend: bend(place), side: side)
             issue.touch.feel(Touch.scrape)
         } else if issue.squad.guest(place)?.staying == true {
-            issue.band.play("chair-out", 0.45, bend: bend(place), side: side)
+            issue.band.play(.chairOut, 0.45, bend: bend(place), side: side)
         }
         AccessibilityNotification.Announcement(issue.squad.line).post()
     }
@@ -79,8 +79,8 @@ struct LongTable: View {
             // Two of them at the same moment aren't twice as loud as one.
             let much = Float(min(1, 0.3 + (guest.arrives - heard) * 6))
             heard = guest.arrives
-            if guest.place == Squad.end { issue.band.play("pen", 0.7) } else {
-                issue.band.play("chair", 0.5 * much, bend: bend(guest.place), side: guest.place % 2 == 0 ? -0.4 : 0.4)
+            if guest.place == Squad.end { issue.band.play(.pen, 0.7) } else {
+                issue.band.play(.chair, 0.5 * much, bend: bend(guest.place), side: guest.place % 2 == 0 ? -0.4 : 0.4)
                 issue.touch.feel(Touch.chair)
             }
         }

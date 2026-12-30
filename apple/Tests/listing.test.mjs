@@ -4,7 +4,7 @@
 import test, { after } from "node:test";
 import assert from "node:assert/strict";
 import { createHash, generateKeyPairSync } from "node:crypto";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -837,7 +837,7 @@ test("nothing but a person's own command can send it", () => {
   assert.equal(script.match(/(?<!function )\bsend\(/g).length, 1);
   assert.match(script, /if \(command === "send"\) done = await send\(/);
   for (const place of ["../Tools/", "../../.github/workflows/"].map(here).filter(existsSync)) {
-    for (const name of readdirSync(place)) if (name !== "listing.mjs") assert.doesNotMatch(readFileSync(join(place, name), "utf8"), /listing\.mjs send|yes-send-it/, name);
+    for (const name of readdirSync(place, { recursive: true })) if (name !== "listing.mjs" && statSync(join(place, name)).isFile()) assert.doesNotMatch(readFileSync(join(place, name), "utf8"), /listing\.mjs send|yes-send-it/, name);
   }
 });
 

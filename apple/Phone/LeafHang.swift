@@ -88,8 +88,8 @@ struct LeafHang: View {
         case .plate, .reply, .both:
             hammered[step == .reply ? .second : .first] = .now
             // Both sides sound the same, on purpose.
-            issue.band.play("plate", 0.32)
-            issue.band.play("plate", 0.38, bend: 1.05, after: Hung.second)
+            issue.band.play(.plate, 0.32)
+            issue.band.play(.plate, 0.38, bend: 1.05, after: Hung.second)
             issue.touch.feel(Touch.plate)
             if step == .both { listening = true }
         case .handover:

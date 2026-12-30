@@ -181,12 +181,12 @@ private struct Hushing: ViewModifier {
 
     private func heard(_ pose: Reader.Pose) {
         if issue.reader.hushing {
-            issue.band.play("shh", 0.3, bend: pose == .round ? 0.93 : 1)
+            issue.band.play(.shh, 0.3, bend: pose == .round ? 0.93 : 1)
             issue.touch.feel(Touch.shush)
             AccessibilityNotification.Announcement("shh.").post()
         } else if pose == .back, issue.reader.asked == 3 {
-            issue.band.play("step-1", 0.3)
-            issue.band.play("step-2", 0.25, after: 0.13)
+            issue.band.play(.step, 0.37)
+            issue.band.play(.step, 0.34, after: 0.13)
             AccessibilityNotification.Announcement("he’s turned his back on you.").post()
         }
     }

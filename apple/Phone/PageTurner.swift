@@ -292,7 +292,7 @@ final class PageTurner: UIViewController {
             place = .going(since: now)
         }
         guard flies else { return gone() }
-        issue.band.play("away", 0.4)
+        issue.band.play(.away, 0.4)
     }
 
     private func gone() {
@@ -334,7 +334,7 @@ final class PageTurner: UIViewController {
         paint(slide: far)
         guard ready() else { return }
         place = .coming(since: flies ? now + 0.05 : now - Self.long)
-        if flies { issue.band.play("slide", 0.6, after: 0.05) }
+        if flies { issue.band.play(.slide, 0.6, after: 0.05) }
     }
 
     /// Whether there's a picture of the one on top and the one under it. If there isn't, that's one thing nearer.
@@ -357,7 +357,7 @@ final class PageTurner: UIViewController {
         let left = 1 - part
         paint(slide: left * left * far, skew: 0.055 * pow(left, 1.6))
         guard part >= 1 else { return }
-        if flies { issue.band.play("pat", 0.7); issue.touch.feel(Touch.pat) }
+        if flies { issue.band.play(.pat, 0.7); issue.touch.feel(Touch.pat) }
         lie()
     }
 
@@ -417,11 +417,11 @@ final class PageTurner: UIViewController {
     private func land(_ one: Turning.Landing) {
         // In a riffle they're quick and light, and no two come down the same.
         let hard = min(1, max(0.25, one.speed / 16)) * (one.last ? 0.9 : .random(in: 0.52...0.8)) * (one.over ? 1 : 0.7)
-        issue.band.play("page", Float(hard), bend: one.last ? .random(in: 0.92...1.08) : .random(in: 1.05...1.4), side: one.over ? -0.3 : 0.2)
+        issue.band.play(.page, Float(hard), bend: one.last ? .random(in: 0.92...1.08) : .random(in: 1.05...1.4), side: one.over ? -0.3 : 0.2)
         issue.touch.feel(one.last ? Touch.page : Touch.leaf)
     }
 
-    private func lift(_ over: Bool) { issue.band.play("leaf", 0.5, bend: .random(in: 0.9...1.1), side: over ? 0.3 : -0.3) }
+    private func lift(_ over: Bool) { issue.band.play(.leaf, 0.5, bend: .random(in: 0.9...1.1), side: over ? 0.3 : -0.3) }
 
     private func paint(slide: Double = 0, skew: Double = 0) {
         guard let glass, let press else { return }

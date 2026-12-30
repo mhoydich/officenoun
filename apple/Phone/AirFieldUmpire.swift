@@ -57,7 +57,6 @@ extension AirField {
         @ObservationIgnored private var quiet = 0.0
         /// When the phone was last asked for the sound.
         @ObservationIgnored private var asked = 0.0
-        @ObservationIgnored private var foot = 0
         /// Sounds and notes that haven't been got out yet.
         @ObservationIgnored private var packed: [String] = []
         @ObservationIgnored private var notes: [Double] = []
@@ -65,6 +64,8 @@ extension AirField {
         static let crossing = 0.78, ripple = 1.3
         /// How far along the goal their glasses get.
         private static let wide = 52.0
+        /// A knock at your end's a bit higher than one at theirs, so you can tell whose it was without looking.
+        private static let ends = Rink.Both(near: 1.1, far: 0.97)
         /// Which night it is. Films can say it's another one.
         static var tonight = { OfficeCalendar.day(at: .now) }
 
@@ -89,9 +90,9 @@ extension AirField {
             guard !awake else { return }
             awake = true
             fresh = true
-            packed = ["off", "hoot", "step-0", "step-1", "step-2", "step-3", "knock"]
+            packed = [Small.off, .ha, .step, .knock].flatMap(\.files)
             band.start()
-            band.play("on", 0.4, after: 0.35)
+            band.play(.on, 0.19, after: 0.35)
             tonight()
         }
 
@@ -164,7 +165,7 @@ extension AirField {
         private func begin(_ side: Rink.Side, at spot: Rink.Spot) {
             wipe()
             wave(spot, 0.45, color(side))
-            knock(rink.night.home + 12, 0.4, spot)
+            knock(1.4, spot, bend: Self.ends[side])
             touch.feel(Touch.step)
             sayScore()
         }
@@ -271,47 +272,42 @@ extension AirField {
             waves.append(Wave(from: spot, at: now, hard: hard, tint: tint, long: long))
         }
 
-        private func step(_ volume: Double, _ spot: Rink.Spot, bend: Double = 1) {
-            foot = (foot + 1) % 4
-            band.play("step-\(foot)", Float(volume), bend: bend, side: ear(spot))
-        }
-
-        /// Something soft on something hard. The glass goes on for seconds and this doesn't, so it's what gets hit the most.
-        private func knock(_ key: Double, _ volume: Double, _ spot: Rink.Spot) {
-            band.play("knock", Float(volume), bend: pow(2, (key - 60) / 12), side: ear(spot))
+        /// Something soft on something hard. The glass goes on for seconds and this doesn't, so it's what gets hit the most. It's wood and it hasn't got a note, so it isn't in tune with anything.
+        private func knock(_ volume: Double, _ spot: Rink.Spot, bend: Double = 1) {
+            band.play(.knock, Float(volume), bend: bend * .random(in: 0.97...1.03), side: ear(spot))
         }
 
         private func hear(_ news: Rink.News) {
-            let home = rink.night.home, warm = SIMD3<Float>(1, 0.72, 0.36)
+            let warm = SIMD3<Float>(1, 0.72, 0.36)
             switch news {
             case .lamp(let at):
                 lamp = (true, now)
                 wave(at, 0.3, warm)
-                band.play("on", 0.55, side: ear(at))
+                band.play(.on, 0.26, side: ear(at))
                 touch.feel(Feel.lamp())
             case .hand(let side, let at, let hard):
                 struck[side] = Knock(at: now, hard: hard)
                 wave(at, 0.18 + 0.6 * hard, color(side))
-                knock(home + (side == .near ? 12 : 7), 0.2 + 0.6 * hard, at)
-                step(0.2 + 0.4 * hard, at, bend: 1.25)
+                knock(0.7 + 1.5 * hard, at, bend: Self.ends[side])
+                band.play(.step, Float(0.05 + 0.1 * hard), side: ear(at))
                 touch.feel(Feel.knock(rink.seats[side] == .owl ? hard * 0.6 : hard))
             case .ring(let i, let at, let hard):
                 rung[i] = Knock(at: now, hard: hard)
                 wave(at, 0.2 + 0.6 * hard, warm)
                 band.glass(rink.night.rings[i].key, Float(0.4 + 0.8 * hard), side: ear(at))
-                knock(rink.night.rings[i].key, 0.05 + 0.15 * hard, at)
+                knock(0.18 + 0.52 * hard, at)
                 touch.feel(Feel.ringing(hard))
             case .wall(let at, let hard):
                 wave(at, 0.08 + 0.45 * hard, warm)
-                step(0.2 + 0.7 * hard, at, bend: 0.9)
+                knock(0.15 + 0.5 * hard, at, bend: 0.9)
                 touch.feel(Feel.cushion(hard))
             case .goal(let by, let at):
                 goal(by, at)
             case .won(let by):
                 win(by)
             case .owlCame, .owlWent:
-                step(0.5, .zero)
-                step(0.4, .zero, bend: 1.2)
+                band.play(.step, 0.12)
+                band.play(.step, 0.1, after: 0.16)
                 if case .owlWent = news { touch.feel(Feel.hopOff) }
                 sayScore()
             }
@@ -325,7 +321,7 @@ extension AirField {
             if !calm { goalies[by.other].shuffle = min(Self.wide, max(-Self.wide, at.x * by.other.way)) }
             wave(at, 1, color(by), long: true)
             for (i, step) in [24.0, 28, 31, 36].enumerated() { band.glass(home + step, 0.75, side: ear(at), after: Double(i) * 0.045) }
-            if owl { band.play("hoot", 0.9, after: 0.3) }
+            if owl { band.play(.ha, 0.5, after: 0.3) }
             // It goes the whole way up the field, and lights a lens when it gets there.
             lenses[by].append(now + Self.crossing)
             band.glass(home + 36 + Rink.Night.note(score - 1), 0.6, after: Self.crossing)
@@ -336,7 +332,7 @@ extension AirField {
         private func win(_ by: Rink.Side) {
             let start = Self.crossing + 0.5
             won = (by, now + start)
-            band.play("on", 0.9, after: start)
+            band.play(.on, 0.42, after: start)
             touch.feel(Feel.lamp(after: start))
             // Tonight's rings, from the lowest to the highest, all on their own.
             for (i, ring) in rink.night.rings.indices.sorted(by: { rink.night.rings[$0].key < rink.night.rings[$1].key }).enumerated() {
@@ -350,7 +346,7 @@ extension AirField {
         private func goneHome() {
             lamp = (false, now)
             wipe()
-            band.play("off", 0.5)
+            band.play(.off, 0.14)
             sayScore()
         }
 
@@ -358,7 +354,7 @@ extension AirField {
         private func hum() {
             let speed = rink.phase == .playing ? rink.puck.speed.length * rink.pace : 0
             let volume = speed < 6 ? 0 : 0.014 + 0.05 * pow(speed / Rink.quick, 0.8)
-            band.hum(rink.night.home + 12 + 8 * log2(1 + speed / 250), Float(volume), side: ear(puck))
+            band.hum(rink.night.home + 12 + 8 * log2(1 + speed / 250), Float(volume), side: ear(puck), home: rink.night.home)
         }
 
         private func sayScore(spoken: Bool = false) {

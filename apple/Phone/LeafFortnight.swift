@@ -97,7 +97,7 @@ struct LeafFortnight: View {
         let box = issue.fortnight.days.count - 1
         doing = went ? .crossing(issue.fortnight.cross(in: box), box: box, since: .now) : .refusing(box: min(13, box + 1), since: .now)
         if went {
-            for (i, at) in Pencil.strokes.enumerated() { issue.band.play("cross", 0.42, bend: i == 0 ? 0.94 : 1.06, after: still ? Double(i) * 0.2 : at) }
+            for (i, at) in Pencil.strokes.enumerated() { issue.band.play(.cross, 0.42, bend: i == 0 ? 0.94 : 1.06, after: still ? Double(i) * 0.2 : at) }
             issue.touch.feel(Touch.scratch)
         }
         if before == nil { AccessibilityNotification.Announcement(issue.fortnight.says).post() }
