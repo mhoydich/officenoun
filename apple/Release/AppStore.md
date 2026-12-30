@@ -1,6 +1,6 @@
 # Office Noun, from here to the App Store
 
-**Version** `1.1.0`, and every upload gets its own build number.
+**Version** `1.2.0`, and every upload gets its own build number.
 **Bundle identifiers** `xyz.officenoun.tv` for the app and `xyz.officenoun.tv.widget` for its widget. Both are permanent after the first upload.
 **First** iPhone only, iOS 17 or later. An app can add iPad later but can never take it away again, so it isn't in the first build. Apple TV and Mac join the same record.
 **Together** The fourth game, look up, happens on the television. Don't put out an iPhone version that has it before the Apple TV or Mac app is out as well, or it's a door that opens onto nothing.
