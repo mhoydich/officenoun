@@ -7,8 +7,8 @@
 #   APPLE_TEAM_ID, ASC_KEY_ID, ASC_ISSUER_ID  the account, and an Admin team key for it
 #   ASC_KEY_PATH or ASC_KEY_P8                that key, as a file or as its contents
 #
-# OFFICE_COIN=1 puts the office's own coin in the iPhone's gift shop, and channel one on its television. Apple is
-# told that build is for internal testing only, so it can't go to outside testers or the store.
+# OFFICE_COIN=1 puts the office's own coin in the iPhone's gift shop, its own collection on the walls, and a television
+# in the room. Apple is told that build is for internal testing only, so it can't go to outside testers or the store.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -101,6 +101,12 @@ if [[ "$scheme" == OfficeNoun ]]; then
     if grep -aqF "${address:?The gift shop has no address to look for.}" "$app/$scheme"; then found=1; fi
     if [[ -n "$coin" && -z "$found" ]]; then echo "Our coin didn't make it into the gift shop." >&2; exit 1; fi
     if [[ -z "$coin" && -n "$found" ]]; then echo "Our coin has got into the version for the store." >&2; exit 1; fi
+    # Only the games on the television look round the Wi-Fi, and the store's version hasn't got those. So it doesn't say it might.
+    if [[ -z "$coin" ]]; then
+        for key in NSLocalNetworkUsageDescription NSBonjourServices; do
+            if plutil -type "$key" "$info" >/dev/null 2>&1; then plutil -remove "$key" "$info"; fi
+        done
+    fi
 fi
 # The Mac app's signed already. The others get what they're allowed to do put in here, for Apple's signing to copy.
 if [[ "$sdk" != macosx ]]; then Tools/allowed.sh put "$app"; fi

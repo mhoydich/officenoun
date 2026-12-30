@@ -10,14 +10,16 @@ enum NextDoor: String, CaseIterable, Identifiable, Sendable {
 enum Errand: Hashable, Sendable {
     case desk, paper, watch(Channel), visit(NextDoor)
 
-    /// Not every copy of the app has channel one. If you ask one of those for the office, well, you're in it, so it's the front desk.
+    /// Not every copy of the app has the channels. If you ask one of those for the office, well, you're in it, so it's the front desk. And if you ask for the walls, you're in front of one.
     init?(_ link: URL, channels: [Channel] = Channel.allCases) {
         guard link.scheme == "officenoun", let host = link.host() else { return nil }
         switch host {
         case "desk": self = .desk
         case "paper": self = .paper
         case "office": self = channels.contains(.office) ? .watch(.office) : .desk
-        case "walls", "tv": self = .watch(.walls)
+        case "walls", "tv":
+            guard channels.contains(.walls) else { return nil }
+            self = .watch(.walls)
         default:
             guard let room = NextDoor(rawValue: host) else { return nil }
             self = .visit(room)
@@ -31,7 +33,7 @@ enum Errand: Hashable, Sendable {
         case ["track"]: self = .visit(.track)
         case ["films"]: self = .visit(.films)
         case ["nouns"]: self = .visit(.colleagues)
-        case ["live"] where page.fragment() == "walls": self = .watch(.walls)
+        case ["live"] where page.fragment() == "walls" && channels.contains(.walls): self = .watch(.walls)
         case ["live"] where channels.contains(.office): self = .watch(.office)
         default: return nil
         }

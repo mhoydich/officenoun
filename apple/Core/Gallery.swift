@@ -37,7 +37,16 @@ struct Picture: Codable, Equatable, Identifiable, Sendable {
     let large: URL?
     let width: Int
     let height: Int
+    /// The old ones that came with the app know a few more things. When it was made, where the real one lives, and what's in it, for anybody who can't see it.
+    var when: String?
+    var home: String?
+    var alt: String?
+    /// And each has a wall painted just for it.
+    var paint: UInt32?
 
+    var wall: UInt32 { paint ?? kind.wall }
+    /// "Johannes Vermeer, about 1663"
+    var made: String { [by, when ?? ""].filter { !$0.isEmpty }.joined(separator: ", ") }
     var moves: Bool { large?.pathExtension.lowercased() == "mp4" }
     /// One of them has so many things falling past that a quarter of it goes light and dark together more than three times a second. That isn't safe for everybody, so it keeps still.
     /// `Tools/Flashes.swift` is how we know, and it's what to run when something new that moves goes up.
@@ -129,6 +138,9 @@ struct Gallery: Codable, Equatable, Sendable {
     let rooms: [[Picture]]
     let round: Round
     let read: Date
+    /// What the rooms are called and what he says at each door, if somebody's named them.
+    var titles: [Title]?
+    struct Title: Codable, Equatable, Sendable { let name, door: String }
 
     var count: Int { rooms.reduce(0) { $0 + $1.count } }
 
@@ -183,6 +195,8 @@ enum GalleryReader {
     static let notes = URL(string: "https://officenoun.xyz/live/walls/art.json")!
     static let art = URL(string: "https://officenoun.xyz/wall/art/")!
     static let big = URL(string: "https://officenoun.xyz/live/walls/")!
+    /// The office paper. With nothing else to ask for, it's how we find out what time it is.
+    static let clock = URL(string: "https://officenoun.xyz/wire/feed.json")!
     static let limit = 2_000_000
 
     private struct Show: Decodable {
@@ -236,6 +250,36 @@ enum GalleryReader {
         return Gallery(rooms: rooms, round: round, read: read)
     }
 
+    // MARK: The rooms that came with the app
+
+    private struct Crate: Decodable {
+        struct Room: Decodable {
+            let name, door: String
+            let pictures: [Item]
+        }
+        struct Item: Decodable {
+            let id, name, by, when, wall, line, know, alt, home: String
+            let kind: Picture.Kind
+            let record: URL
+            let width, height: Int
+        }
+        let rooms: [Room]
+    }
+
+    /// Old pictures that belong to everybody. They go round and round from the first night on, so whoever's got them is in front of the same one.
+    static func unpack(_ folder: URL, read: Date) throws -> Gallery {
+        let crate = try JSONDecoder().decode(Crate.self, from: Data(contentsOf: folder.appendingPathComponent("walls.json")))
+        let rooms = crate.rooms.map { room in
+            room.pictures.map { item in
+                Picture(id: item.id, name: item.name, by: item.by, kind: item.kind, gift: false, line: item.line, know: item.know, words: nil, year: nil, site: item.record, page: item.record,
+                        small: folder.appendingPathComponent(item.id + "-small.heic"), large: folder.appendingPathComponent(item.id + ".heic"), width: item.width, height: item.height,
+                        when: item.when, home: item.home, alt: item.alt, paint: UInt32(item.wall, radix: 16))
+            }
+        }
+        guard !rooms.isEmpty, rooms.allSatisfy({ $0.count == Round.perRoom }) else { throw StationError.badCollection }
+        return Gallery(rooms: rooms, round: Round(stretches: [.init(trip: 0, shift: 0, rooms: rooms.count)]), read: read, titles: crate.rooms.map { .init(name: $0.name, door: $0.door) })
+    }
+
     private static func round(from entries: [Guide.Entry]) throws -> Round {
         let formatter = ISO8601DateFormatter()
         formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
@@ -260,7 +304,7 @@ enum GalleryReader {
         guard !name.isEmpty, !item.slug.isEmpty else { return nil }
         return Picture(
             id: item.slug, name: name, by: credited(item.by), kind: item.kind.flatMap(Picture.Kind.init) ?? .thing,
-            gift: item.how == "gift", line: said(item.line), know: said(item.know), words: words(note?.words),
+            gift: item.how == "gift", line: said(item.line), know: known(item.know), words: words(note?.words),
             year: note?.year.flatMap { (1900...2100).contains($0) ? $0 : nil },
             site: web(item.site).flatMap { shut($0) ? nil : $0 }, page: web(item.page), small: small,
             large: note?.src.flatMap { file($0, in: big, types: ["webp", "png", "jpg", "mp4"]) }, width: size.w, height: size.h)
@@ -309,6 +353,11 @@ enum GalleryReader {
         return text.isEmpty ? nil : text
     }
 
+    /// Something there is to know about it. Where the money goes when one's sold is for the shop it's sold in, and this isn't that.
+    private static func known(_ text: String?) -> String? {
+        said(text).flatMap { $0.range(of: #"\b(artist’s cut|royalt(y|ies)|proceeds|resales?|sold for)\b"#, options: [.regularExpression, .caseInsensitive]) == nil ? $0 : nil }
+    }
+
     /// The artist's own words, or none at all. We leave out the ones that are about selling, and never change the rest.
     private static func words(_ text: String?) -> String? {
         let text = plain(text ?? "", most: 400)
@@ -322,13 +371,15 @@ actor GalleryStore {
     enum Trouble: Error { case refused(Int), tooBig }
 
     private let folder: URL?
+    /// Where the rooms that came with the app are, if those are the ones that are up.
+    private let crate: URL?
     private let session: URLSession
     private var loading: [String: Task<URL, Error>] = [:]
     /// How far this phone's clock is ahead of the office's, going by the last answer we had.
     private(set) var ahead: TimeInterval?
 
-    init(folder: URL?, session: URLSession? = nil) {
-        self.folder = folder
+    init(folder: URL?, crate: URL? = nil, session: URLSession? = nil) {
+        (self.folder, self.crate) = (folder, crate)
         if let session { self.session = session } else {
             let setup = URLSessionConfiguration.default
             setup.urlCache = nil // these are kept by name instead
@@ -336,21 +387,30 @@ actor GalleryStore {
             setup.httpMaximumConnectionsPerHost = 4
             self.session = URLSession(configuration: setup)
         }
-        if let folder { try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true) }
+        guard let folder else { return }
+        // An earlier copy of the app may have left some artists' pictures here, and this one hasn't asked them.
+        if crate != nil { try? FileManager.default.removeItem(at: folder) } else { try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true) }
     }
 
-    static func standard() -> GalleryStore {
-        GalleryStore(folder: FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first?.appendingPathComponent("Walls", isDirectory: true))
+    /// `ours` is the office's own collection, off our website. Otherwise it's the rooms that came with the app.
+    static func standard(ours: Bool) -> GalleryStore {
+        GalleryStore(folder: FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first?.appendingPathComponent("Walls", isDirectory: true),
+                     crate: ours ? nil : (Bundle.main.resourceURL ?? Bundle.main.bundleURL).appendingPathComponent("Walls", isDirectory: true))
     }
 
     private var list: URL? { folder?.appendingPathComponent("gallery.json") }
 
     func kept() -> Gallery? {
+        if let crate { return try? GalleryReader.unpack(crate, read: .distantPast) }
         guard let list, let data = try? Data(contentsOf: list) else { return nil }
         return try? JSONDecoder().decode(Gallery.self, from: data)
     }
 
     func refresh(at now: Date = Date()) async throws -> Gallery {
+        if let crate {
+            _ = try? await data(GalleryReader.clock, only: "HEAD") // and if nobody answers, the phone's probably right
+            return try GalleryReader.unpack(crate, read: now)
+        }
         async let show = data(GalleryReader.show)
         async let guide = data(GalleryReader.guide)
         async let sizes = data(GalleryReader.sizes)
@@ -361,8 +421,10 @@ actor GalleryStore {
         return gallery
     }
 
-    private func data(_ url: URL) async throws -> Data {
-        let (data, answer) = try await session.data(for: URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData))
+    private func data(_ url: URL, only method: String = "GET") async throws -> Data {
+        var request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData)
+        request.httpMethod = method
+        let (data, answer) = try await session.data(for: request)
         let status = (answer as? HTTPURLResponse)?.statusCode ?? 0
         guard status == 200 else { throw Trouble.refused(status) }
         guard data.count <= GalleryReader.limit else { throw Trouble.tooBig }
@@ -389,6 +451,7 @@ actor GalleryStore {
 
     /// Where a picture is on this phone, fetching it once if it isn't here yet. Large ones wait when Low Data Mode is on.
     func file(for url: URL, large: Bool) async throws -> URL {
+        if url.isFileURL { return url }
         let name = Gallery.keep(url)
         let place = (folder ?? FileManager.default.temporaryDirectory).appendingPathComponent(name)
         if FileManager.default.fileExists(atPath: place.path) { return place }

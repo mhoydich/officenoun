@@ -26,7 +26,7 @@ def shut(seed=3, sec=.62, m=.062):
 # What says "door" is a latch at one end, one thud at the other, and hardly anything in between. Every knock you add in the middle, a second step, a bolt dropping, turns it into somebody walking about, or a horse.
 # There are four goes at it, and they've all got the same latch, at the same moments: b, in old_door.py, and e, g and m in here
 
-SILL = 1.10                    # when he steps over it
+SILL = 1.02                    # when he steps over it. Any later, and on the screen he's been in there for a while
 SHUTS = 1.86                   # and when it's closed behind him
 LATCH = clutter(656, 5760, 16, .060, np.random.default_rng(13), -.35)    # a lump of iron screwed to a plank
 PLANK = clutter(271, 2185, 26, .095, np.random.default_rng(15), -.6)     # the plank
@@ -66,7 +66,7 @@ def through(seed=2, sec=2.6):
     for a, much, ms in ((0, .5, 6.0), (.0048, 1.0, 7.5), (.0105, .6, 6.0), (.0200, .28, 9.0)): landing(push, SHUTS + a, much, 7, 1.4, ms, rng); landing(crack, SHUTS + a, much, 7, 1.8, 1.5, rng); hit(wall, SHUTS + a + .0006, much, ms * 1.5, rng, 2, 6)
     hit(push, SHUTS + .078, .06, 7, rng, 4, 9)
     shuts = oak(push, .92) * .22 + oak(crack, 1.31, 230, 2600) * .15 + frame(wall) * .11
-    return x + air * .011 + turns * .014 + step_in(n, .36) + pan(shuts, .1)
+    return x + air * .011 + turns * .014 + step_in(n, .29) + pan(shuts, .1)
 
 # --- m: b, mended. The handle, the latch and his foot are b's own. The air's half as loud, and lower. And it ends like a door that's shut
 
@@ -87,3 +87,13 @@ def mended(seed=2, sec=2.5):
     """m: b, mended. The thud's twice as loud as it was, so it's a door that shuts and not one that touches, and then the latch drops home, ten decibels under it."""
     n = int(sec * SR); x = opening(n, np.random.default_rng(seed)); thud, latch = home(n, np.random.default_rng([77, seed]))
     return x + breath(n, np.random.default_rng([78, seed])) * .0096 + pan(add(np.zeros(n), old_door.slipper(), SILL, .40) + (thud + latch * .27) * .30, .1)
+
+# --- the same door again, for when you've had a look and you come back out. You're through it sooner, so it's the latch, the last of the swing, and it shuts behind you
+
+SOON = .57                     # when it does
+def behind(latch=.24, over=.05, sec=1.5):
+    """g's own latch, half as loud as it was on the way in, and g's own swing. It shuts the way m does, with a small dull clack after the thud, because from here you'd hear it go home."""
+    whole, y, k = through(), np.zeros((int(sec * SR), 2)), int(over * SR); up = np.sin(np.linspace(0, np.pi / 2, k))[:, None] ** 2
+    a = whole[:int(latch * SR)].copy(); a[-k:] *= up[::-1]; add(y, a, 0, .5)
+    b = whole[int((SHUTS - SOON + latch - over) * SR):int((SHUTS - .006) * SR)].copy(); b[:k] *= up; b[-k // 2:] *= np.linspace(1, 0, k // 2)[:, None]; add(y, b, latch - over, .6)
+    thud, tongue = home(int((SHUTS + sec) * SR), np.random.default_rng([77, 2])); return add(y, pan(thud + tongue * .27, .1)[int((SHUTS - .1) * SR):], SOON - .1, .26)

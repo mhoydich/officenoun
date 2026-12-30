@@ -41,17 +41,19 @@ struct LeafRules: View {
     let issue: Issue
     @Environment(\.leaf) private var leaf
     @Environment(\.dynamicTypeSize) private var type
+    /// Three rules is a lot of words. On the littlest phone there'd be nobody at the desk.
+    private var tight: Bool { Told.tight(leaf, type) || leaf.height < 520 && !type.isAccessibilitySize }
     private static let rules = ["words from the robot, sums from the calculator.", "robots don’t sign. people do.", "new bank details by email? call the old number."]
     var body: some View {
         Printed(number: 8, big: "three rules for the desk.") {
             // The big numbers bring some room of their own with them.
-            VStack(alignment: .leading, spacing: Told.tight(leaf, type) ? -8 : leaf.height < 640 || type > .large ? 0 : 18) {
+            VStack(alignment: .leading, spacing: tight ? -8 : leaf.height < 640 || type > .large ? 0 : 18) {
                 ForEach(Self.rules.indices, id: \.self) { i in
                     // With the very biggest lettering a number needs a line to itself.
                     (type > .accessibility2 ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0)) : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 14))) {
                         // All as wide as the widest, so the rules line up.
                         ZStack(alignment: .leading) { ForEach(1..<4) { Text("\($0)").opacity($0 == i + 1 ? 1 : 0) } }.font(Look.bold(40, .largeTitle)).foregroundStyle(Stock.red.paper)
-                        Text(Self.rules[i]).told()
+                        Text(Self.rules[i]).story(tight ? 0.85 : 1)
                     }
                     .accessibilityElement(children: .combine)
                 }

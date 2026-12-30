@@ -1,13 +1,15 @@
-// A pretend App Store Connect for listing.test.mjs. It holds the whole page in memory, answers the way Apple's API does,
-// refuses what Apple refuses, and can be busy or go dead halfway. Nothing here goes near the network.
+// A pretend App Store Connect for listing.test.mjs and outside.test.mjs. It holds the store's page and TestFlight in memory, answers
+// the way Apple's API does, refuses what Apple refuses, and can be busy or go dead halfway. Nothing here goes near the network.
 //
 // With ASC_SPEC=<openapi.oas.json>, which is Apple's own description of its API, everything that's asked and answered is
 // checked against that as well. It's 8 MB, so it isn't in the repository.
-import { createHash } from "node:crypto";
+import assert from "node:assert/strict";
+import { createHash, generateKeyPairSync } from "node:crypto";
 import { readFileSync } from "node:fs";
 
 const API = "https://api.appstoreconnect.apple.com";
 const UPLOADS = "https://uploads.example";
+const OURS = "https://officenoun.xyz";
 const OPEN = ["PREPARE_FOR_SUBMISSION", "READY_FOR_REVIEW", "DEVELOPER_REJECTED", "REJECTED", "METADATA_REJECTED", "INVALID_BINARY"];
 const OUT = ["READY_FOR_DISTRIBUTION", "REPLACED_WITH_NEW_VERSION", "REPLACED_WITH_NEW_INFO"];
 const OUR_LANGUAGE = "en-US";
@@ -37,7 +39,7 @@ export const QUESTIONS = {
 /** The reviewers' contact and the copyright line, with two people who don't exist. Nothing the script prints may have any of this in it. */
 export const SOMEBODY = { first: "Pat", last: "Example", email: "Owner@Example.com", phone: "+1 555 010 0199", copyright: "2026 Robin Sample" };
 /** Apple could repeat any of it in an error, and not always the way it was typed. So here it always does. */
-const GOSSIP = [...Object.values(SOMEBODY), "ROBIN SAMPLE", "+15550100199"].join(", ");
+const GOSSIP = [...Object.values(SOMEBODY), "ROBIN SAMPLE", "+15550100199", "(555) 010-0199", "1-555-010-0199"].join(", ");
 
 const md5 = bytes => createHash("md5").update(bytes).digest("hex");
 
@@ -45,8 +47,9 @@ const md5 = bytes => createHash("md5").update(bytes).digest("hex");
  * What Apple has once a person's made the app record and a few builds have arrived. `version` is the one Apple makes by itself.
  * There are things about Apple only Apple knows, so it can be either way here: whether it says 404 for something that isn't there
  * or answers with nothing, and whether its lists are up to date. Those in `behind` have nothing in them the first time.
+ * `invitations` are the languages TestFlight has a place for already.
  */
-export function pretend({ record = true, version = "1.0", nothing = 404, behind = [], languages = ["fr-FR", OUR_LANGUAGE] } = {}) {
+export function pretend({ record = true, version = "1.0", nothing = 404, behind = [], languages = ["fr-FR", OUR_LANGUAGE], invitations = ["fr-FR"] } = {}) {
   const known = new Map();
   let count = 0;
   const add = (type, attributes, to = {}, id = `${type}-${++count}`) => {
@@ -114,6 +117,21 @@ export function pretend({ record = true, version = "1.0", nothing = 404, behind 
     return version;
   };
 
+  // TestFlight. Every device shares the words, somebody to ring and the groups.
+  const invitation = { description: null, feedbackEmail: null, marketingUrl: null, privacyPolicyUrl: null, tvOsPrivacyPolicy: null };
+  const beta = { words: invitations.map(locale => add("betaAppLocalizations", { ...invitation, locale })), review: add("betaAppReviewDetails", { ...noReview }), groups: [] };
+  /** A group with some people in it. They have names and addresses here, and nothing that's asked should ever bring those back. */
+  const newGroup = (attributes, people = 0) => {
+    const testers = Array.from({ length: people }, () => add("betaTesters", { firstName: SOMEBODY.first, lastName: SOMEBODY.last, email: SOMEBODY.email }));
+    const group = Object.assign(add("betaGroups", {
+      createdDate: "2026-12-29T12:00:00-08:00", isInternalGroup: false, hasAccessToAllBuilds: false, feedbackEnabled: true,
+      publicLinkEnabled: false, publicLinkLimitEnabled: false, publicLinkLimit: null, publicLink: null, ...attributes,
+    }), { testers, builds: [] });
+    beta.groups.push(group);
+    return group;
+  };
+  newGroup({ name: "The office", isInternalGroup: true, hasAccessToAllBuilds: true }, 1);
+
   const stateOf = item => item.attributes.appVersionState ?? item.attributes.state;
   const isOpen = item => OPEN.includes(stateOf(item));
   const isFirst = version => !versions.some(one => one.attributes.platform === version.attributes.platform && OUT.includes(stateOf(one)));
@@ -122,6 +140,7 @@ export function pretend({ record = true, version = "1.0", nothing = 404, behind 
     for (const [key, value] of Object.entries(attributes)) {
       if (value && BOXES[key] && roomLeft(key, value) < 0) refuse(409, "ENTITY_ERROR.ATTRIBUTE.INVALID.TOO_LONG", `${key} is too long.`);
       if (value && key.endsWith("Url") && !/^https?:\/\//.test(value)) refuse(409, "ENTITY_ERROR.ATTRIBUTE.INVALID", `${key} isn't an address.`);
+      if (value && key.endsWith("Email") && !/^\S+@\S+$/.test(value)) refuse(409, "ENTITY_ERROR.ATTRIBUTE.INVALID", `${key} isn't an address.`);
     }
   };
   const change = (item, { attributes = {} }) => {
@@ -134,6 +153,11 @@ export function pretend({ record = true, version = "1.0", nothing = 404, behind 
   const phones = ({ contactPhone: phone, contactFirstName: name }) => {
     if (phone && !phone.startsWith("+")) refuse(409, "ENTITY_ERROR.ATTRIBUTE.INVALID", `'${phone}' for ${name} isn't a phone number. Tried ${phone.replace(/\D/g, "")}.`);
   };
+
+  /** Only some builds may go to people outside. */
+  const mayGo = ({ attributes: { buildAudienceType, processingState, expired } }) => buildAudienceType === "APP_STORE_ELIGIBLE" && processingState === "VALID" && !expired
+    || refuse(409, "ENTITY_ERROR.RELATIONSHIP.INVALID", "That build can't go to people outside.");
+  const isWith = (build, ...states) => states.includes(build.asked?.attributes.betaReviewState);
 
   /** What's still wrong with a version, the way Apple lists it when somebody tries to send it. */
   const complaints = version => {
@@ -250,7 +274,74 @@ export function pretend({ record = true, version = "1.0", nothing = 404, behind 
     },
 
     "GET /v1/builds": ({ query }) => apple.builds.filter(build => apple.loose || query["filter[app]"] === app.id && build.platform === query["filter[preReleaseVersion.platform]"]
-      && build.number === query["filter[preReleaseVersion.version]"]).sort((a, b) => query.sort === "-uploadedDate" ? b.attributes.uploadedDate.localeCompare(a.attributes.uploadedDate) : 0),
+      && build.number === query["filter[preReleaseVersion.version]"] && [undefined, build.attributes.version].includes(query["filter[version]"]))
+      .sort((a, b) => query.sort === "-uploadedDate" ? b.attributes.uploadedDate.localeCompare(a.attributes.uploadedDate) : 0),
+    "GET /v1/builds/:/betaBuildLocalizations": build => build.notes,
+    "PATCH /v1/betaBuildLocalizations/:": (note, { data }) => change(note, data),
+    "POST /v1/betaBuildLocalizations": ({ data }) => {
+      const { notes } = linked(data, "build");
+      if (notes.some(({ attributes }) => attributes.locale === data.attributes.locale)) taken("one in that language");
+      fits(data.attributes);
+      notes.push(add("betaBuildLocalizations", { ...data.attributes }));
+      return notes.at(-1);
+    },
+    "GET /v1/builds/:/buildBetaDetail": build => build.to.buildBetaDetail,
+    "PATCH /v1/buildBetaDetails/:": (detail, { data }) => change(detail, data),
+
+    "GET /v1/apps/:/betaAppLocalizations": () => beta.words,
+    "PATCH /v1/betaAppLocalizations/:": (words, { data }) => change(words, data),
+    "POST /v1/betaAppLocalizations": ({ data }) => {
+      linked(data, "app");
+      if (beta.words.some(({ attributes }) => attributes.locale === data.attributes.locale)) taken("one in that language");
+      fits(data.attributes);
+      beta.words.push(add("betaAppLocalizations", { ...invitation, ...data.attributes }));
+      return beta.words.at(-1);
+    },
+    "GET /v1/apps/:/betaAppReviewDetail": () => beta.review,
+    "PATCH /v1/betaAppReviewDetails/:": (review, { data }) => {
+      phones(data.attributes);
+      return change(review, data);
+    },
+
+    "GET /v1/betaGroups": ({ query }) => beta.groups.filter(({ attributes }) => apple.loose || query["filter[app]"] === app.id && String(attributes.isInternalGroup) === query["filter[isInternalGroup]"]),
+    "POST /v1/betaGroups": ({ data }) => {
+      linked(data, "app");
+      if (beta.groups.some(({ attributes }) => attributes.name === data.attributes.name)) taken("a group with that name");
+      if (!data.attributes.isInternalGroup && data.attributes.hasAccessToAllBuilds) refuse(409, "ENTITY_ERROR.ATTRIBUTE.INVALID", "Only a group of your own can have every build.");
+      // Apple doesn't say whether people in a new group can send feedback, so here they can't unless somebody asks for it.
+      return newGroup({ feedbackEnabled: false, ...data.attributes });
+    },
+    "PATCH /v1/betaGroups/:": (group, { data }) => {
+      const { publicLinkEnabled, publicLinkLimit } = data.attributes;
+      if (publicLinkLimit !== undefined && !(publicLinkLimit >= 1 && publicLinkLimit <= 10_000)) refuse(409, "ENTITY_ERROR.ATTRIBUTE.INVALID", "The limit has to be from 1 to 10000.");
+      if (publicLinkEnabled && group.attributes.isInternalGroup) refuse(409, "STATE_ERROR", "A group of your own can't have a link.");
+      if (publicLinkEnabled) group.attributes.publicLink ??= "https://testflight.apple.com/join/AbCdEfGh";
+      return change(group, data);
+    },
+    "GET /v1/betaGroups/:/relationships/betaTesters": group => group.testers,
+    "GET /v1/betaGroups/:/relationships/builds": group => group.builds,
+    "POST /v1/betaGroups/:/relationships/builds": (group, { data }) => {
+      const builds = data.map(({ id }) => known.get(id));
+      if (!group.attributes.isInternalGroup) builds.forEach(mayGo);
+      if (builds.some(build => group.builds.includes(build))) taken("that build in the group");
+      group.builds.push(...builds);
+    },
+    "GET /v1/builds/:/betaAppReviewSubmission": build => build.asked,
+    "POST /v1/betaAppReviewSubmissions": ({ data }) => {
+      const build = linked(data, "build");
+      mayGo(build);
+      if (build.asked && !isWith(build, "REJECTED")) taken("a review of that build");
+      if (apple.builds.some(one => one.number === build.number && one.platform === build.platform && isWith(one, "WAITING_FOR_REVIEW", "IN_REVIEW"))) {
+        refuse(422, "ENTITY_UNPROCESSABLE.BETA_CONTRACT.ANOTHER_BUILD_IN_REVIEW", "Another build of that version is with the reviewers.");
+      }
+      const words = beta.words.find(({ attributes }) => attributes.locale === OUR_LANGUAGE)?.attributes ?? {};
+      const needs = { ...beta.review.attributes, description: words.description, feedbackEmail: words.feedbackEmail };
+      for (const key of ["description", "feedbackEmail", "contactFirstName", "contactLastName", "contactPhone", "contactEmail"]) {
+        if (!needs[key]) refuse(422, "ENTITY_UNPROCESSABLE.BETA_TEST_INFORMATION_MISSING", `You must provide a value for '${key}'.`);
+      }
+      build.asked = add("betaAppReviewSubmissions", { betaReviewState: "WAITING_FOR_REVIEW", submittedDate: "2026-12-29T12:00:00-08:00" });
+      return build.asked;
+    },
 
     "GET /v1/apps/:/appPriceSchedule": () => schedule,
     // The real one did this on December 29, 2026: a new app has a schedule with nothing in it, and asking what's in it is a 404.
@@ -391,7 +482,9 @@ export function pretend({ record = true, version = "1.0", nothing = 404, behind 
     const from = Number(query.cursor ?? 0);
     const items = found.slice(from, from + 3);
     if (from + 3 < found.length) links.next = `${API}${path}?${new URLSearchParams({ ...query, cursor: String(from + 3) })}`;
-    return { route, status: 200, body: { data: items.map(item => full(item, include)), ...included(items), links, meta: { paging: { total: found.length, limit: 3 } } } };
+    // Asked only for what's on the other end, Apple sends the names it has for things and nothing else about them.
+    const shown = path.includes("/relationships/") ? short : item => full(item, include);
+    return { route, status: 200, body: { data: items.map(shown), ...included(items), links, meta: { paging: { total: found.length, limit: 3 } } } };
   }
 
   function upload(url, { method, headers, body }) {
@@ -412,7 +505,20 @@ export function pretend({ record = true, version = "1.0", nothing = 404, behind 
   const broken = status => reply(status, { errors: [complaint(status, "UNEXPECTED_ERROR", "Something went wrong.")] });
   const asked = new Set();
 
+  /** Our own pages. They aren't Apple's, so they aren't counted with what it's asked, and they don't go dead with it. */
+  function site(url, { headers, redirect }) {
+    const { pathname } = new URL(url);
+    if (new Headers(headers).has("authorization")) apple.problems.push("our key went to our own site");
+    const how = pathname === "/" ? 200 : apple.site[pathname] ?? 404;
+    if (how === "dead") throw new TypeError("fetch failed");
+    // Sent on to somewhere else. Unless it's told not to, fetch goes there and comes back with that page.
+    if (how === "moved") return redirect === "manual" ? new Response(null, { status: 302, headers: { location: "https://example.com/" } }) : new Response("<h1>for sale</h1>");
+    // Some sites send their front page for anything they haven't got, and call it a page.
+    return new Response(`<h1>office noun${how === "front" ? "/" : pathname}</h1>`, { status: how === "front" ? 200 : how });
+  }
+
   async function fetcher(url, request) {
+    if (url.startsWith(`${OURS}/`)) return site(url, request);
     const at = apple.calls.length + 1;
     const { method, headers, body } = request;
     const call = { method, url, path: new URL(url).pathname, sent: typeof body === "string" ? JSON.parse(body) : undefined };
@@ -459,21 +565,35 @@ export function pretend({ record = true, version = "1.0", nothing = 404, behind 
     fetcher, calls: [], problems: [], builds: [], privacyAnswered: true, watch: null,
     // What can be wrong with it: dead at one request, busy, slow with pictures, against some of them, loose with its filters, or behind.
     dead: null, busy: 0, slow: false, dislikes: () => false, loose: false, behind: new Set(behind),
+    // What our own pages answer: a status, or dead, moved somewhere else, or only the front page again.
+    site: { "/support/": 200, "/privacy/": 200 },
     /** Everything that tried to change something, with a colon where a name was. */
     writes: () => apple.calls.filter(({ method }) => method !== "GET").map(({ method, path }) => `${method} ${path.replace(/\/\w+-\d+/g, "/:")}`),
     /** Forgets what's been asked, so the next thing can be counted by itself. */
     fresh: () => { apple.calls = []; return apple; },
     version: (platform = "IOS") => versions.find(({ attributes }) => attributes.platform === platform),
-    versions, infos, submissions, app, newVersion, newSet, move,
+    versions, infos, submissions, app, beta, newVersion, newSet, newGroup, move,
     words: (platform, locale = OUR_LANGUAGE) => apple.version(platform).words.find(({ attributes }) => attributes.locale === locale),
     front: (locale = OUR_LANGUAGE) => infos[0].words.find(({ attributes }) => attributes.locale === locale),
     pictures: (platform, screen = "APP_IPHONE_67") => apple.words(platform).sets.find(({ attributes }) => attributes.screenshotDisplayType === screen)?.to.appScreenshots ?? [],
     addBuild(version, { number = "1.1.0", platform = "IOS", state = "VALID", audience = "APP_STORE_ELIGIBLE", expired = false } = {}) {
-      const build = add("builds", { version, uploadedDate: `2026-12-29T12:00:00.${version.padStart(6, "0")}-08:00`, expired, processingState: state, buildAudienceType: audience },
-        { preReleaseVersion: add("preReleaseVersions", { version: number, platform }) });
-      apple.builds.push(Object.assign(build, { number, platform }));
+      const build = add("builds", { version, uploadedDate: `2026-12-29T12:00:00.${version.padStart(6, "0")}-08:00`, expired, processingState: state, buildAudienceType: audience }, {
+        preReleaseVersion: add("preReleaseVersions", { version: number, platform }),
+        buildBetaDetail: add("buildBetaDetails", { autoNotifyEnabled: false, internalBuildState: state === "VALID" ? "IN_BETA_TESTING" : "PROCESSING" }),
+      });
+      apple.builds.push(Object.assign(build, { number, platform, notes: [], asked: null }));
       return build;
     },
+    build: (version, number = "1.1.0") => apple.builds.find(build => build.attributes.version === version && build.number === number),
+    visitors: () => beta.groups.find(({ attributes }) => attributes.name === "Visitors"),
+    /** The builds people outside can install. Apple has to have said yes, and they have to go out by themselves, because nobody's there to press anything. */
+    out: () => (apple.visitors()?.builds ?? []).filter(build => isWith(build, "APPROVED") && build.to.buildBetaDetail.attributes.autoNotifyEnabled).map(({ attributes }) => attributes.version),
+    /** Everything that matters about TestFlight, without the names Apple gives things. */
+    testFlight: () => structuredClone({
+      words: beta.words.map(({ attributes }) => attributes), review: beta.review?.attributes,
+      groups: beta.groups.map(({ attributes, testers, builds }) => ({ ...attributes, people: testers.length, builds: builds.map(({ attributes }) => attributes.version) })),
+      builds: apple.builds.map(({ attributes, notes, to, asked }) => [attributes.version, notes.map(({ attributes }) => attributes), to.buildBetaDetail.attributes.autoNotifyEnabled, asked?.attributes.betaReviewState]),
+    }),
     sell(prices, countries, newOnes) {
       schedule = prices && Object.assign(add("appPriceSchedules", undefined), { prices: prices.map(([price, startDate = null, endDate = null]) =>
         add("appPrices", { manual: true, startDate, endDate }, { appPricePoint: points.find(({ attributes }) => Number(attributes.customerPrice) === price) })) });
@@ -517,6 +637,50 @@ export function pretend({ record = true, version = "1.0", nothing = 404, behind 
   apple.addBuild("4503", { state: "PROCESSING", audience: null });
   apple.addBuild("4601", { platform: "TV_OS" });
   return apple;
+}
+
+// --- running a script against it ---
+
+export const SIGN_IN = {
+  ASC_KEY_ID: "KEY1234567", ASC_ISSUER_ID: "11111111-2222-3333-4444-555555555555",
+  ASC_KEY_P8: generateKeyPairSync("ec", { namedCurve: "P-256" }).privateKey.export({ type: "pkcs8", format: "pem" }),
+};
+/** What a person gives to one run, with a space nobody meant to type. */
+export const CONTACT = {
+  COPYRIGHT: `${SOMEBODY.copyright} `, REVIEW_FIRST_NAME: SOMEBODY.first, REVIEW_LAST_NAME: SOMEBODY.last, REVIEW_EMAIL: SOMEBODY.email, REVIEW_PHONE: SOMEBODY.phone,
+};
+
+/** Runs a command the way a person would. Everything it prints, in every test, is checked for what it must never say. */
+export async function runWith(main, apple, command, { env, ...options }) {
+  const said = [];
+  const code = await main(Array.isArray(command) ? command : command.split(" "), {
+    say: line => said.push(line), fetcher: apple.fetcher, wait: async () => {}, env: { ...SIGN_IN, ...env }, ...options,
+  });
+  const text = said.join("\n");
+  assert.deepEqual(apple.problems, []);
+  assert.doesNotMatch(text, /pat\b|example|robin|sample|owner|@|555|0199|KEY1234567|11111111|eyJ|BEGIN/i, "something private was printed");
+  assert.doesNotMatch(text, /undefined|null|NaN|\[object|[!—–]|\p{Extended_Pictographic}/u);
+  return { code, text };
+}
+
+/** Has Apple go dead at every request in turn, before and after it's heard it, and runs the same command again. */
+export async function cutOffEverywhere(run, start, command, check, { between = () => {}, ...options } = {}) {
+  let cuts = 0;
+  for (const how of [{ heard: false }, { heard: true }, { heard: true, how: "timeout" }, { heard: true, how: 500 }, { heard: false, how: 429 }]) for (let at = 1; ; ++at, ++cuts) {
+    const apple = await start();
+    apple.dead = { at, ...how };
+    const { code, text } = await run(apple, command, options);
+    if (apple.calls.length < at) break;
+    assert.equal(code, 1, `request ${at}`);
+    assert.match(text, /Nothing's lost\. Run it again and it carries on\.$/);
+    apple.dead = null;
+    apple.watch = null;
+    await between(apple, text);
+    const again = await run(apple.fresh(), command, options);
+    assert.equal(again.code, 0, `after request ${at}: ${again.text}`);
+    check(apple);
+  }
+  assert(cuts > 5);
 }
 
 // --- Apple's own description of its API ---

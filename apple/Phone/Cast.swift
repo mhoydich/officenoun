@@ -14,6 +14,8 @@ struct Figure: View {
     let hops: Bool
     /// And he doesn't always get there.
     var tries = 0
+    /// Somebody's just pointed at this one.
+    var hopping = 0
     /// Not on a page nobody's looking at.
     var blinks = true
     @State private var blinking = false
@@ -38,6 +40,7 @@ struct Figure: View {
         .animation(still ? .easeOut(duration: 0.4) : .lamp(lit), value: lit)
         .onChange(of: lit) { if lit, hops, !still { hopped = .now } }
         .onChange(of: tries) { if hops, !still { hopped = .now } }
+        .onChange(of: hopping) { if !still { hopped = .now } }
         .task(id: blinks) { if blinks { await Self.blink { blinking = $0 } } }
         .task(id: hopped) {
             guard hopped != nil else { return }

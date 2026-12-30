@@ -64,10 +64,12 @@ struct Card: View {
         VStack(alignment: .leading, spacing: Self.gap) {
             VStack(alignment: .leading, spacing: 0) {
                 Text(picture.name).font(Look.bold(picture.name.count > 30 ? 22 : picture.name.count > 18 ? 24 : 28)).foregroundStyle(Look.ink)
-                let by = [picture.by.isEmpty ? nil : picture.by, picture.year.map(String.init)].compactMap(\.self).joined(separator: ", ")
+                let by = [picture.made.isEmpty ? nil : picture.made, picture.year.map(String.init)].compactMap(\.self).joined(separator: ", ")
                 if !by.isEmpty { Text(by).font(Look.medium(19)).foregroundStyle(Look.pencil) }
+                if let home = picture.home { Text("the real one’s at \(home).").font(Look.medium(14, .footnote)).foregroundStyle(Look.pencil).padding(.top, 3) }
             }
             .accessibilityElement(children: .combine)
+            .accessibilityValue(picture.alt ?? "")
             .accessibilityAddTraits(.isHeader)
             if let words = picture.words { Text("“\(words)”").font(Look.medium(18)).foregroundStyle(Look.ink) }
             if let note {
@@ -106,8 +108,9 @@ struct Card: View {
     }
 
     @ViewBuilder private var links: some View {
-        if let site = picture.site { Link(destination: site) { Text("more of theirs").frame(minHeight: 44).contentShape(Rectangle()) }.accessibilityHint("Opens their own site") }
-        // Our own page about it. The picture stays theirs.
+        let old = picture.home != nil
+        if let site = picture.site { Link(destination: site) { Text(old ? "the real one" : "more of theirs").frame(minHeight: 44).contentShape(Rectangle()) }.accessibilityHint(old ? "Opens the museum’s page about it" : "Opens their own site") }
+        // Our own page about it, or the museum's. The picture stays theirs.
         if let page = picture.page { ShareLink(item: page) { Text("send it").frame(minHeight: 44).contentShape(Rectangle()) }.accessibilityLabel("Send it to somebody") }
     }
     private var back: some View {

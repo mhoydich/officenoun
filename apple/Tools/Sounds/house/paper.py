@@ -1,5 +1,5 @@
 """A sheet of heavy paper picked up off a table, and a pamphlet being closed. There are two goes at each: d, which has a lot to say, and g, which is hardly there.
-The pamphlet's got a third, m: it's d with a third fewer little ticks in it, and the sharpest part of them turned down.
+The pamphlet's got two more. m is d with a third fewer little ticks in it, and the sharpest part of them turned down. h isn't on a table at all: it's folded up in somebody's hands.
 
 Paper that snaps is paper that's being crumpled. A flat sheet that's lifted flat hardly snaps. What it does is this. It comes away from the table a
 bit at a time: small dry grains, hundreds of them a second, very unlike each other. Take the grains out and it isn't paper any more, it's a hiss.
@@ -112,6 +112,25 @@ def leaves(seed=1, calm=False):
     soft = less_sharp if calm else (lambda x: x); x = s.sound(FLOP); x = soft(x / np.abs(x).max())
     x = high(x * .40 + pat(land, 360, 82) * .60 + soft(turning(s.n, lands, rng, calm=calm)) * .55 + soft_crease(s.n, shut + .13, .21, rng) * .28, 220); return pan(cut_in(x), -.05)
 def calmer(seed=1): return leaves(seed, True)
+
+# --- h: a pamphlet that's folded up in somebody's hands. There's nothing under it to land on but itself, and two things tell you that: it breathes, and nothing about it is a knock
+
+def to_the_top(x): return x / (np.abs(x).max() + 1e-12)
+def breath(n, at, rise, fall, lo, hi, rng):
+    """Air that's pushed: more and more of it until the paper gets there, and then it's gone out at the sides."""
+    t = np.arange(n) / SR - at; return to_the_top(band(rng.standard_normal(n), lo, hi, 1) * np.where(t < 0, np.exp(-(np.minimum(0, t) / rise) ** 2), np.exp(-np.maximum(0, t) / fall)))
+def lies_down(n, at, over, rng, many=40, lo=380, hi=2600, touch=(1.2, 3.2), least=.35, how=lambda u: math.sin(math.pi * u) ** .8, dies=.018, tilt=-.7):
+    """Paper lying down on paper. It doesn't land, it goes down from one end to the other, so it's a few dozen small soft touches one after another, and none of them is the one. how: how hard they are, along the way."""
+    x = np.zeros(n)
+    for i in range(many): u = (i + rng.uniform(0, 1)) / many; hit(x, at + over * u, how(u) * rng.uniform(least, 1), rng.uniform(*touch), rng)
+    return to_the_top(signal.fftconvolve(x, skin(lo, dies, 91, hi, tilt))[:n])
+def in_hand(seed=1, sec=.86):
+    """h: three folds, each of them more than the one before, then a palm on it, and a thumb down the crease."""
+    rng = np.random.default_rng([84, seed]); n = int(sec * SR); x = np.zeros(n); t = np.arange(n) / SR
+    for at, hard, over in ((.085, .50, .034), (.190, .72, .038), (.312, 1.0, .046)):
+        x += hard * .62 * (breath(n, at + over * .35, .045, .026, 150, 820, rng) + lies_down(n, at, over, rng, 26, 420, 3000, (.7, 1.9), .4, lambda u: math.sin(math.pi * (.12 + .8 * u)), .016, -.55))
+        w = np.where((t > at - .03) & (t < at + over * 1.8), np.sin(np.pi * np.clip((t - at + .03) / (over * 1.8 + .03), 0, 1)) ** 1.5, 0); x += hard * .155 * band(grains(n, 900 * w + 1, w, rng, 1.9), 900, 5200, 1)
+    return pan(cut_in(high(x + breath(n, .413, .030, .055, 120, 520, rng) * .30 + soft_crease(n, .498, .22, rng) * .30, 140), 1.5), -.05)
 
 # --- g: the same two things, done quietly. Paper that's picked up at night is hardly there: one soft push of air, a few dry ticks, and it's over in under a third of a second
 

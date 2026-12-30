@@ -3,42 +3,29 @@
 // With ASC_SPEC=<openapi.oas.json>, which is Apple's own description of its API, every request is checked against that too.
 import test, { after } from "node:test";
 import assert from "node:assert/strict";
-import { createHash, generateKeyPairSync } from "node:crypto";
+import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { project } from "../Tools/connect.mjs";
 import { listing, main, measure } from "../Tools/listing.mjs";
-import { QUESTIONS, SOMEBODY, pretend, questionsInDescription, roomLeft } from "./pretend-apple.mjs";
+import { CONTACT as contact, QUESTIONS, SOMEBODY, cutOffEverywhere, pretend, questionsInDescription, roomLeft, runWith } from "./pretend-apple.mjs";
 
 const here = path => fileURLToPath(new URL(path, import.meta.url));
-const key = generateKeyPairSync("ec", { namedCurve: "P-256" }).privateKey.export({ type: "pkcs8", format: "pem" });
-const env = { ASC_KEY_ID: "KEY1234567", ASC_ISSUER_ID: "11111111-2222-3333-4444-555555555555", ASC_KEY_P8: key };
-// With a space nobody meant to type.
-const contact = { COPYRIGHT: `${SOMEBODY.copyright} `, REVIEW_FIRST_NAME: SOMEBODY.first, REVIEW_LAST_NAME: SOMEBODY.last, REVIEW_EMAIL: SOMEBODY.email, REVIEW_PHONE: SOMEBODY.phone };
 const settings = { ...project(), version: "1.1.0" };
 const written = listing();
 // The files as they'll be once somebody's looked at the two pictures.
 const files = { ...written, rating: { ...written.rating, sexualContentOrNudity: "NONE" } };
 const undecided = { ...files, rating: { ...files.rating, sexualContentOrNudity: null } };
 
-/** Runs a command the way a person would. Everything it prints, in every test, is checked for what it must never say. */
 async function run(apple, command, options = {}) {
-  const said = [];
-  const args = Array.isArray(command) ? command : command.split(" ");
-  const code = await main(args, {
-    say: line => said.push(line), fetcher: apple.fetcher, wait: async () => {}, settings,
+  const answer = await runWith(main, apple, command, {
     // Every pretend Apple goes with a project of its own, and this is what it has in pictures.json.
-    write: pictures => { apple.wanted = pictures; }, ...options,
-    files: { ...files, ...options.files, pictures: apple.wanted ?? {} }, env: { ...env, ...options.env },
+    settings, write: pictures => { apple.wanted = pictures; }, ...options, files: { ...files, ...options.files, pictures: apple.wanted ?? {} },
   });
-  const text = said.join("\n");
-  assert.deepEqual(apple.problems, []);
-  assert.doesNotMatch(text, /pat\b|example|robin|sample|owner|@|555|0199|KEY1234567|11111111|eyJ|BEGIN/i, "something private was printed");
-  assert.doesNotMatch(text, /undefined|null|NaN|\[object|[!—–]|\p{Extended_Pictographic}/u);
-  if (args[0] !== "send") assert(!apple.calls.some(({ path }) => path.includes("reviewSubmission")), "only send may go near the reviewers");
-  return { code, text };
+  if (!String(command).startsWith("send")) assert(!apple.calls.some(({ path }) => path.includes("reviewSubmission")), "only send may go near the reviewers");
+  return answer;
 }
 
 const room = mkdtempSync(join(tmpdir(), "officenoun-listing-"));
@@ -184,7 +171,8 @@ test("look says where the words part in ours, because Apple's might have a name 
   const words = apple.words().attributes;
   words.description = words.description.replace("Walk with him", `Walk with ${SOMEBODY.first}`);
   words.promotionalText += ` Ring ${SOMEBODY.phone}.`;
-  words.keywords = "museum";
+  const [keyword] = files.keywords.split(",");
+  words.keywords = keyword;
   words.supportUrl = null;
   apple.front().attributes.name = `${SOMEBODY.first}'s museum`;
   const { code, text } = await run(apple, "look");
@@ -193,7 +181,7 @@ test("look says where the words part in ours, because Apple's might have a name 
   Different: name, from "Office Noun" on\\.
   Different: promotional text\\. Apple has more at the end\\.
   Different: description, from "him, or wander off\\." on\\.
-  Different: keywords, from "museum,[^"]{1,33}" on\\.
+  Different: keywords, from "${keyword},[^"]{1,33}" on\\.
   Missing: support address\\.
   "put words" puts that right\\.
   The rest is the same as the files\\.`));
@@ -209,7 +197,7 @@ test("look puts every other kind of difference in words", async () => {
   apple.version().review.attributes.demoAccountRequired = true;
   apple.app.attributes.contentRightsDeclaration = "DOES_NOT_USE_THIRD_PARTY_CONTENT";
   apple.shelve("GAMES", "EDUCATION");
-  Object.assign(apple.infos[0].rating.attributes, { advertising: true, horrorOrFearThemes: "FREQUENT", developerAgeRatingInfoUrl: `https://example.com/${SOMEBODY.first}`, lootBox: null });
+  Object.assign(apple.infos[0].rating.attributes, { advertising: true, contests: "FREQUENT", developerAgeRatingInfoUrl: `https://example.com/${SOMEBODY.first}`, lootBox: null });
   apple.sell([[0.99]], ["CAN", "USA"], true);
   const { text } = await run(apple, "look");
   for (const line of [
@@ -218,7 +206,7 @@ test("look puts every other kind of difference in words", async () => {
     "Different: content rights. Apple has all our own work, the files say other people's work.",
     "Different: first category. Apple has games, the files say entertainment.",
     "Different: advertising. Apple has yes, the files say no.",
-    "Different: horror or fear themes. Apple has frequent, the files say infrequent.",
+    "Different: contests. Apple has frequent, the files say infrequent.",
     "Different: developer age rating info url. Apple has something there, the files say nothing.",
     "Missing: loot box.",
     "Different: price. Apple has 0.99, the files say free.",
@@ -230,7 +218,7 @@ test("look puts every other kind of difference in words", async () => {
 test("the same thing written another way is still the same", async () => {
   const apple = await finished();
   // Apple's older way of saying infrequent, and other line ends.
-  Object.assign(apple.infos[0].rating.attributes, { horrorOrFearThemes: "INFREQUENT_OR_MILD" });
+  Object.assign(apple.infos[0].rating.attributes, { contests: "INFREQUENT_OR_MILD" });
   Object.assign(apple.words().attributes, { description: `${files.description.replaceAll("\n", "\r\n")}\r\n` });
   assert.equal((await run(apple, "look")).code, 0);
 });
@@ -838,36 +826,18 @@ test("nothing but a person's own command can send it", () => {
   assert.equal(script.match(/(?<!function )\bsend\(/g).length, 1);
   assert.match(script, /if \(command === "send"\) done = await send\(/);
   for (const place of ["../Tools/", "../../.github/workflows/"].map(here).filter(existsSync)) {
-    for (const name of readdirSync(place, { recursive: true })) if (name !== "listing.mjs" && statSync(join(place, name)).isFile()) assert.doesNotMatch(readFileSync(join(place, name), "utf8"), /listing\.mjs send|yes-send-it/, name);
+    // The other one sends to people outside, and outside.test.mjs looks into that.
+    const others = readdirSync(place, { recursive: true }).filter(name => !["listing.mjs", "outside.mjs"].includes(name) && statSync(join(place, name)).isFile());
+    for (const name of others) assert.doesNotMatch(readFileSync(join(place, name), "utf8"), /listing\.mjs send|yes-send-it/, name);
   }
 });
 
 // --- when it goes wrong ---
 
-/** Has Apple go dead at every request in turn, before and after it's heard it, and runs the same command again. */
-async function cutOffEverywhere(start, command, check, { between = () => {}, ...options } = {}) {
-  let cuts = 0;
-  for (const how of [{ heard: false }, { heard: true }, { heard: true, how: "timeout" }, { heard: true, how: 500 }, { heard: false, how: 429 }]) for (let at = 1; ; ++at, ++cuts) {
-    const apple = await start();
-    apple.dead = { at, ...how };
-    const { code, text } = await run(apple, command, options);
-    if (apple.calls.length < at) break;
-    assert.equal(code, 1, `request ${at}`);
-    assert.match(text, /Nothing's lost\. Run it again and it carries on\.$/);
-    apple.dead = null;
-    apple.watch = null;
-    await between(apple, text);
-    const again = await run(apple.fresh(), command, options);
-    assert.equal(again.code, 0, `after request ${at}: ${again.text}`);
-    check(apple);
-  }
-  assert(cuts > 5);
-}
-
 test("wherever put is cut off, running it again finishes the page", async () => {
   const whole = pretend({ version: null });
   await run(whole, "put", { env: contact });
-  await cutOffEverywhere(() => pretend({ version: null }), "put", apple => assert.deepEqual(apple.page(), whole.page()), { env: contact });
+  await cutOffEverywhere(run, () => pretend({ version: null }), "put", apple => assert.deepEqual(apple.page(), whole.page()), { env: contact });
 });
 
 test("wherever pictures are cut off, there's a whole set, and running it again finishes them", async () => {
@@ -888,7 +858,7 @@ test("wherever pictures are cut off, there's a whole set, and running it again f
     const { code, text } = await run(apple, "look");
     assert.equal(code, right ? 0 : 1, `${now}\n${text}`);
   };
-  await cutOffEverywhere(start, ["pictures", at], apple => {
+  await cutOffEverywhere(run, start, ["pictures", at], apple => {
     assert.deepEqual(inside(apple), [3, 11, 12]);
     assert(apple.pictures().every(done));
   }, { between });
@@ -900,10 +870,10 @@ test("wherever choose or send is cut off, running it again finishes it, and it o
     apple.version().build = null;
     return apple;
   };
-  await cutOffEverywhere(start, "choose 4501", apple => assert.equal(apple.version().build.attributes.version, "4501"));
+  await cutOffEverywhere(run, start, "choose 4501", apple => assert.equal(apple.version().build.attributes.version, "4501"));
   // It can have gone without us hearing so, and then it mustn't say it hasn't.
   const between = ({ submissions }, text) => assert(submissions[0]?.attributes.state !== "WAITING_FOR_REVIEW" || !/nothing's been sent/i.test(text));
-  await cutOffEverywhere(finished, "send --yes-send-it", apple => assert.deepEqual(apple.page().piles, [["WAITING_FOR_REVIEW", ["READY_FOR_REVIEW"]]]), { between });
+  await cutOffEverywhere(run, finished, "send --yes-send-it", apple => assert.deepEqual(apple.page().piles, [["WAITING_FOR_REVIEW", ["READY_FOR_REVIEW"]]]), { between });
 });
 
 test("if Apple says there's one already, that one will do", async () => {

@@ -199,6 +199,10 @@ targets:
       - path: Resources/Phone
         type: folder
         buildPhase: resources
+      # The old pictures that hang in the store's version. Only the phone's got walls of its own.
+      - path: Resources/Walls
+        type: folder
+        buildPhase: resources
       - path: Resources/PrivacyInfo.xcprivacy
         buildPhase: resources
       - path: Resources/Mobile.xcassets
@@ -244,7 +248,7 @@ targets:
         SUPPORTS_MACCATALYST: NO
       configs:
         Debug:
-          # While we're building it, the coin in the gift shop is the office's own, and channel one's on the television. The store's has the owl on its coin, and only The Walls.
+          # While we're building it, the coin in the gift shop is the office's own, our collection's on the walls and both channels are on the television. The store's has the owl on its coin, the old pictures and no television.
           SWIFT_ACTIVE_COMPILATION_CONDITIONS: DEBUG OFFICE_COIN
   # Today's visitor, on the Home Screen and the Lock Screen.
   OfficeNounWidget:

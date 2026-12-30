@@ -13,9 +13,11 @@ struct FrontDesk: View {
     let go: (Way) -> Void
 
     /// Everywhere you can get to from here.
-    enum Way: Hashable { case watch(Channel), visit(NextDoor), you, paper }
+    enum Way: Hashable { case watch(Channel), owl, visit(NextDoor), you, paper }
 
     private var lobby: Lobby { house.lobby }
+    /// With only the one set there's a gap on the wall under it, and that's where today's card goes.
+    private var pinned: Bool { lobby.channels.count < 2 && !counter.big }
 
     var body: some View {
         ZStack(alignment: .topLeading) {
@@ -86,24 +88,46 @@ struct FrontDesk: View {
 
     private func tellies(_ now: Date) -> some View {
         VStack(alignment: .leading, spacing: 12) {
-            // There are always two sets. Without a channel one there's a class on, and that's as live as anything.
-            if !lobby.channels.contains(.office) {
-                Telly(showing: Brief.lecture(house.library.lessons, at: now), size: counter.telly, caption: counter.big ? nil : counter.caption) {
-                    Professor(library: house.library, now: now, still: house.museum.still || !there)
-                } act: { go(.visit(.lecture)) }
+            if lobby.channels.isEmpty {
+                Telly(showing: lobby.showing(.walls, at: now), size: counter.telly, caption: counter.big ? nil : counter.caption, guards: true) { Wallpiece(museum: house.museum) } act: { go(.owl) }
             }
             ForEach(lobby.channels) { channel in
                 Telly(showing: lobby.showing(channel, at: now), size: counter.telly, caption: counter.big ? nil : counter.caption) {
                     if channel == .office { Peek(on: there && live, still: house.museum.still) } else { Wallpiece(museum: house.museum) }
                 } act: { go(.watch(channel)) }
             }
+            if pinned { Clocked(house: house, big: false, pinned: true) { go(.you) }.frame(width: counter.pin.width, height: counter.pin.height) }
         }
     }
 
     // MARK: Everything that isn't a screen
 
+    /// Which end of the list you start from. It's asked once, when you sit down, and after that it's wherever you've got to.
+    private struct From: ViewModifier {
+        @State private var bottom: Bool
+        init(bottom: Bool) { _bottom = State(initialValue: bottom) }
+        func body(content: Content) -> some View { content.defaultScrollAnchor(bottom ? .bottom : .top) }
+    }
+
+    /// The list. Whatever's gone up behind his screens goes softly, so it looks like there's more of it up there and not like something's been cut in half.
+    private struct Drawer<Things: View>: View {
+        @ViewBuilder let things: Things
+        @State private var gone: CGFloat = 0
+        var body: some View {
+            ScrollView {
+                things.onGeometryChange(for: CGFloat.self) { max(0, min(24, -$0.frame(in: .scrollView(axis: .vertical)).minY)) } action: { gone = $0 }
+            }
+            .mask {
+                VStack(spacing: 0) {
+                    LinearGradient(colors: [.clear, .black], startPoint: .top, endPoint: .bottom).frame(height: gone)
+                    Rectangle()
+                }
+            }
+        }
+    }
+
     private func rest(_ now: Date) -> some View {
-        ScrollView {
+        Drawer {
             VStack(alignment: .leading, spacing: 12) {
                 if counter.big {
                     if !house.museum.owlHere, house.museum.gallery != nil {
@@ -123,8 +147,8 @@ struct FrontDesk: View {
         .scrollIndicators(.hidden)
         .scrollBounceBehavior(.basedOnSize)
         .scrollDisabled(!counter.scrolls)
-        .defaultScrollAnchor(counter.scrolls && house.doors.been ? .bottom : .top)
-        .onChange(of: there) { if !there { house.doors.been = false } }
+        .modifier(From(bottom: counter.scrolls && house.doors.been))
+        .onAppear { house.doors.been = false }
         .frame(width: counter.rest.width, height: counter.rest.height)
         .clipped()
         .offset(y: counter.rest.minY)
@@ -153,8 +177,8 @@ struct FrontDesk: View {
     private var papers: some View {
         let layout = counter.tower ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12)) : AnyLayout(HStackLayout(alignment: .top, spacing: 10)), tall = counter.big ? nil : counter.papers
         return layout {
-            Clocked(house: house, big: counter.big) { go(.you) }.frame(height: tall)
-            Headline(wire: lobby.wire, now: lobby.now, big: counter.big) { go(.paper) }.frame(height: tall)
+            if !pinned { Clocked(house: house, big: counter.big, pinned: false) { go(.you) }.frame(height: tall) }
+            Headline(wire: lobby.wire, now: lobby.now, big: counter.big, wide: pinned) { go(.paper) }.frame(height: tall)
         }
     }
 
@@ -162,28 +186,19 @@ struct FrontDesk: View {
     private struct Clocked: View {
         let house: House
         let big: Bool
+        /// It's got the space of a whole television, so it's the card itself, with the time you came in on it.
+        let pinned: Bool
         let act: () -> Void
         @ScaledMetric(relativeTo: .footnote) private var number: CGFloat = 14
+        private var noun: Noun { house.library.roster.noun(on: house.day) }
 
         var body: some View {
-            let noun = house.library.roster.noun(on: house.day), side: CGFloat = big ? 96 : 64, lobby = house.lobby
+            let lobby = house.lobby
             Button(action: act) {
-                HStack(alignment: .bottom, spacing: 7) {
-                    if let face = house.library.roster.portrait(noun, side: 256) { Image(decorative: face, scale: 1).resizable().interpolation(.none).frame(width: side, height: side) }
-                    VStack(alignment: .leading, spacing: 0) {
-                        Text(PassCopy.quiet(noun.headLabel)).font(Look.bold(17, .headline)).lineSpacing(-3).foregroundStyle(Look.ink).lineLimit(2).minimumScaleFactor(0.6).multilineTextAlignment(.leading)
-                        Text(PassCopy.quiet(noun.department)).font(Look.medium(13, .caption)).foregroundStyle(Look.pencil).lineLimit(big ? 2 : 1).minimumScaleFactor(0.6)
-                    }
-                    .padding(.bottom, 8)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                }
-                .padding(.leading, 8)
-                .padding(.trailing, 6)
-                .padding(.top, big ? max(46, 16 + number * 1.4) : 28) // the bell's up here, and so is the number
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
-                .overlay(alignment: .topLeading) { Text("no. \(house.day)").font(Look.bold(14, .footnote)).monospacedDigit().foregroundStyle(Look.rust).lineLimit(1).padding(.leading, 11).padding(.top, 8) }
-                .background { Paperwork(cut: 0).fill(Rim.paper).shadow(color: .black.opacity(0.4), radius: 6, y: 4) }
-                .clipped()
+                Group { if pinned { card } else { slip } }
+                    .overlay(alignment: .topLeading) { Text("no. \(house.day)").font(Look.bold(14, .footnote)).monospacedDigit().foregroundStyle(Look.rust).lineLimit(1).padding(.leading, 11).padding(.top, 8) }
+                    .background { Paperwork(cut: pinned ? 14 : 0).fill(Rim.paper).shadow(color: .black.opacity(0.4), radius: 6, y: 4) }
+                    .clipped()
             }
             .buttonStyle(Pressed())
             .accessibilityLabel("You’re number \(house.day) today. \(PassCopy.quiet(noun.headLabel)), \(PassCopy.quiet(noun.department))")
@@ -194,6 +209,58 @@ struct FrontDesk: View {
                 }
             }
         }
+
+        private func face(_ side: CGFloat) -> some View {
+            Group { if let face = house.library.roster.portrait(noun, side: 256) { Image(decorative: face, scale: 1).resizable().interpolation(.none) } }.frame(width: side, height: side)
+        }
+        private var name: some View {
+            Text(PassCopy.quiet(noun.headLabel)).font(Look.bold(pinned ? 20 : 17, .headline)).lineSpacing(-3).foregroundStyle(Look.ink).lineLimit(pinned ? 1 : 2).minimumScaleFactor(0.6).multilineTextAlignment(.leading)
+        }
+        private var department: some View {
+            Text(PassCopy.quiet(noun.department)).font(Look.medium(13, .caption)).foregroundStyle(Look.pencil).lineLimit(big ? 2 : 1).minimumScaleFactor(0.6)
+        }
+
+        private var slip: some View {
+            HStack(alignment: .bottom, spacing: 7) {
+                face(big ? 96 : 64)
+                VStack(alignment: .leading, spacing: 0) { name; department }
+                    .padding(.bottom, 8)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .padding(.leading, 8)
+            .padding(.trailing, 6)
+            .padding(.top, big ? max(46, 16 + number * 1.4) : 28) // the bell's up here, and so is the number
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
+        }
+
+        private var card: some View {
+            GeometryReader { space in
+                let side: CGFloat = space.size.width < 180 ? 64 : 96
+                ZStack(alignment: .bottomTrailing) {
+                    face(side).padding(.trailing, 4)
+                    VStack(alignment: .leading, spacing: 0) {
+                        name
+                        department.padding(.top, -2)
+                        Spacer(minLength: 0)
+                        if house.lobby.card.day == house.day, let last = house.lobby.card.stamps.last {
+                            // It goes next to you and never over you, so if it won't fit there it isn't there.
+                            ViewThatFits(in: .horizontal) { stamp(last); Color.clear.frame(width: 0, height: 0) }
+                                .frame(width: max(0, space.size.width - 11 - side * 0.72 - 4), alignment: .leading)
+                        }
+                    }
+                    .padding(EdgeInsets(top: 12 + number * 1.3, leading: 11, bottom: 12, trailing: 11))
+                    .frame(width: space.size.width, height: space.size.height, alignment: .topLeading)
+                }
+            }
+        }
+        /// It's the one the clock put on it by the door.
+        private func stamp(_ time: Date) -> some View {
+            Text(TimeCard.time(time)).font(Look.bold(14, .footnote)).monospacedDigit().foregroundStyle(Look.rust).lineLimit(1).fixedSize()
+                .padding(.horizontal, 7)
+                .overlay { RoundedRectangle(cornerRadius: 3).strokeBorder(Look.rust, lineWidth: 1.5) }
+                .rotationEffect(.degrees(-3))
+                .opacity(0.92)
+        }
     }
 
     /// The front page, folded.
@@ -201,6 +268,8 @@ struct FrontDesk: View {
         let wire: Wire?
         let now: Date
         let big: Bool
+        /// It's got the desk to itself.
+        let wide: Bool
         let act: () -> Void
 
         var body: some View {
@@ -215,18 +284,33 @@ struct FrontDesk: View {
                     }
                     .lineLimit(1)
                     VStack(spacing: 1.5) { Rectangle().fill(Look.ink).frame(height: 1.5); Rectangle().fill(Look.ink).frame(height: 0.5) }
-                    Text(story?.title ?? "it hasn’t come yet.").font(Look.bold(16, .subheadline)).lineSpacing(-2).foregroundStyle(Look.ink).multilineTextAlignment(.leading).lineLimit(big ? 6 : 3).minimumScaleFactor(0.7)
+                    if wide, let opening = story?.opening {
+                        // Smaller letters for a longer headline, if that's what it takes to get the first line in under it.
+                        ViewThatFits(in: .vertical) {
+                            ForEach([20, 17], id: \.self) { size in
+                                VStack(alignment: .leading, spacing: 2) { title(size); Text(opening).font(Look.medium(14, .footnote)).lineSpacing(-1).foregroundStyle(Look.pencil) }
+                            }
+                            title(20)
+                        }
+                        .layoutPriority(1)
+                    } else {
+                        title(wide ? 20 : 16)
+                    }
                     Spacer(minLength: 0)
                 }
+                .multilineTextAlignment(.leading)
                 .padding(.horizontal, 11)
                 .padding(.top, 9)
                 .padding(.bottom, 4)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-                .background { Rectangle().fill(Color(rgb: 0xefe6d2)).shadow(color: .black.opacity(0.4), radius: 6, y: 4) }
+                .background { Rectangle().fill(Color(rgb: wide ? 0xe2d8c1 : 0xefe6d2)).shadow(color: .black.opacity(0.4), radius: 6, y: 4) }
             }
             .buttonStyle(Pressed())
             .accessibilityLabel("Today’s paper. " + (story?.title ?? "It hasn’t come yet"))
             .accessibilityHint("Opens it out")
+        }
+        private func title(_ size: CGFloat) -> some View {
+            Text(wire?.items.first?.title ?? "it hasn’t come yet.").font(Look.bold(size, .subheadline)).lineSpacing(-2).foregroundStyle(Look.ink).lineLimit(big ? 6 : 3).minimumScaleFactor(0.7)
         }
     }
 }

@@ -1,6 +1,7 @@
 import SwiftUI
 
 /// The five long ones lying on their sides, on top of the big paper one. Touch one and it comes out of the pile a little, and then the web has it.
+/// Every one of those pages says we made a coin, so in the store's copy it takes you back to the short one instead.
 struct Pile: View {
     let issue: Issue
     let much: CGFloat
@@ -8,18 +9,27 @@ struct Pile: View {
     @Environment(\.dynamicTypeSize) private var type
 
     private struct Book: Identifiable {
-        let id: String, name: String, paper: Color, ink: Color
+        let id: String, name: String, short: Int, paper: Color, ink: Color
         /// How far in it's been put down, and how long it is.
         let along: CGFloat, long: CGFloat
     }
     private static let books = [
-        Book(id: "get-in", name: "where to get in", paper: Stock.mint.paper, ink: Stock.blue, along: 8, long: 272),
-        Book(id: "pathways", name: "2027 pathways", paper: Stock.bright, ink: Stock.blue, along: 20, long: 256),
-        Book(id: "nine-to-five", name: "the 9\u{2011}to\u{2011}5 desk", paper: Stock.blue, ink: Stock.bright, along: 0, long: 292),
-        Book(id: "squads", name: "squad goals 101", paper: Stock.rose, ink: Stock.blue, along: 16, long: 280),
-        Book(id: "exits", name: "where the exits are", paper: Stock.red.paper, ink: Stock.bright, along: 4, long: 303)
+        Book(id: "get-in", name: "where to get in", short: 3, paper: Stock.mint.paper, ink: Stock.blue, along: 8, long: 272),
+        Book(id: "pathways", name: "2027 pathways", short: 5, paper: Stock.bright, ink: Stock.blue, along: 20, long: 256),
+        Book(id: "nine-to-five", name: "the 9\u{2011}to\u{2011}5 desk", short: 7, paper: Stock.blue, ink: Stock.bright, along: 0, long: 292),
+        Book(id: "squads", name: "squad goals 101", short: 9, paper: Stock.rose, ink: Stock.blue, along: 16, long: 280),
+        Book(id: "exits", name: "where the exits are", short: 11, paper: Stock.red.paper, ink: Stock.bright, along: 4, long: 303)
     ]
+    #if OFFICE_COIN
     private static func page(_ name: String) -> URL { URL(string: "https://officenoun.xyz/\(name)/")! }
+    private func take<Name: View>(_ book: Book, @ViewBuilder name: () -> Name) -> some View {
+        Link(destination: Self.page(book.id), label: name).accessibilityHint("opens the web")
+    }
+    #else
+    private func take<Name: View>(_ book: Book, @ViewBuilder name: () -> Name) -> some View {
+        Button { issue.wanted = book.short } label: { name() }.accessibilityHint("goes back to page \(book.short)")
+    }
+    #endif
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -33,7 +43,7 @@ struct Pile: View {
             }
             .frame(minHeight: 12, idealHeight: 12)
             ForEach(Self.books) { book in
-                Link(destination: Self.page(book.id)) {
+                take(book) {
                     Text(book.name).font(Look.bold(19 * much, .body)).multilineTextAlignment(.leading).lineLimit(type.isAccessibilitySize ? nil : 1).minimumScaleFactor(0.7)
                         .fixedSize(horizontal: false, vertical: true)
                         // They're thinner on the smallest phone there is, or the last of them's off the page.
@@ -42,12 +52,6 @@ struct Pile: View {
                 .buttonStyle(Spine(paper: book.paper, ink: book.ink))
                 .frame(width: min(book.long, leaf.width - Leaf.margin * 2 - book.along))
                 .padding(.leading, book.along)
-                .accessibilityHint("opens the web")
-                // Every one of those pages says we made a coin, so the store's copy has the books and not the way to them.
-                #if !OFFICE_COIN
-                .disabled(true)
-                .accessibilityRepresentation { Text(book.name) }
-                #endif
             }
             #if OFFICE_COIN
             Link(destination: Self.page("magazine")) {

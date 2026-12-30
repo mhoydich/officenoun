@@ -154,9 +154,8 @@ final class PhoneTests: XCTestCase {
     /// You feel a thing when you hear it. Put another sound in, and this says which bumps have to move, and where its knocks are.
     @MainActor func testYouFeelItWhenYouHearIt() throws {
         let sounds = try phone().appendingPathComponent("Sounds")
-        // The clock's second bump is the paper.
         let felt: [(Small, [Touch.Bump])] = [
-            (.step, Touch.step), (.on, Touch.lamp), (.off, Touch.off), (.door, Touch.door), (.paper, Touch.paper), (.fold, Touch.fold), (.knock, Array(Touch.stamp.prefix(1))),
+            (.step, Touch.step), (.on, Touch.lamp), (.off, Touch.off), (.door, Touch.door), (.behind, Touch.behind), (.paper, Touch.paper), (.fold, Touch.fold), (.stamp, Touch.stamp),
             (.hoot, Touch.hoot), (.ow, Touch.ow), (.saw, Touch.saw), (.stood, Touch.stood),
             // And the magazine.
             (.pat, Touch.pat), (.page, Touch.page), (.shh, Touch.shush), (.tick, Touch.minute), (.tock, Touch.hour), (.chair, Touch.chair), (.chairBack, Touch.scrape), (.doorRattle, Touch.handle), (.doorBonk, Touch.head)
@@ -290,6 +289,24 @@ final class PhoneTests: XCTestCase {
         museum.close()
     }
 
+    /// Swipe off before he's said a word and he keeps it for when you're both at the same picture. Nobody says hello to an empty room.
+    @MainActor func testHeKeepsHisHelloForYou() async throws {
+        let walls = folder(), memory = try XCTUnwrap(UserDefaults(suiteName: "hello"))
+        memory.removePersistentDomain(forName: "hello")
+        defer { try? FileManager.default.removeItem(at: walls); memory.removePersistentDomain(forName: "hello") }
+        let museum = try museum(at: midPicture, folder: walls), kept = await museum.store.kept()
+        museum.hang(try XCTUnwrap(kept))
+        let welcome = Welcome(museum: museum, memory: memory), here = museum.owlStop
+        museum.pose(owl: Double(here), you: Double(here + 1), step: .line)
+        await welcome.hello()
+        XCTAssertNotEqual(museum.says?.hasPrefix("hello."), true)
+        XCTAssertEqual(welcome.next, .hello)
+        museum.pose(owl: Double(here + 1), you: Double(here + 1), step: .line)
+        museum.beat?(.line)
+        XCTAssertEqual(museum.says?.hasPrefix("hello."), true)
+        XCTAssertEqual(welcome.next, .walk)
+    }
+
     /// He says one thing at a time, and once is enough.
     @MainActor func testHeOnlyTellsYouOnce() async throws {
         let walls = folder(), memory = try XCTUnwrap(UserDefaults(suiteName: "welcome"))
@@ -304,8 +321,14 @@ final class PhoneTests: XCTestCase {
         let welcome = Welcome(museum: museum, memory: memory)
         museum.pose(owl: Double(here), you: Double(here), step: .line)
         XCTAssertNil(museum.says, "he says hello before he says anything else")
-        await welcome.hello()
+        let hello = Task { await welcome.hello() }
+        try await until(3) { museum.says != nil }
         XCTAssertEqual(museum.says?.hasPrefix("hello."), true)
+        // Who you are comes straight after. You hop, so he can't mean anybody else.
+        try await until(8) { museum.hops == 2 }
+        XCTAssertEqual(museum.says?.hasPrefix("that’s you"), true)
+        XCTAssertEqual(museum.hops, 2)
+        await hello.value
         stand(0, .leaving)
         XCTAssertEqual(museum.says?.hasPrefix("come with me."), true)
 
@@ -321,16 +344,14 @@ final class PhoneTests: XCTestCase {
         try await until(4) { museum.says != "thank you." }
 
         stand(1, .line)
-        XCTAssertEqual(welcome.next, .you, "never two on the same picture")
+        XCTAssertTrue(welcome.next == .games && museum.winks == 0, "never two on the same picture")
         stand(2, .line)
-        XCTAssertEqual(museum.says?.hasPrefix("that’s you"), true)
-        stand(3, .line)
         XCTAssertTrue(welcome.next == .desk && museum.winks == 1)
-        stand(4, .line)
+        stand(3, .line)
         XCTAssertEqual(museum.says?.contains("front desk"), true)
-        stand(4, .line)
+        stand(3, .line)
         XCTAssertEqual(welcome.next, .magazine)
-        stand(5, .line)
+        stand(4, .line)
         XCTAssertEqual(museum.says?.contains("magazine"), true)
         XCTAssertEqual(welcome.next, .done)
         // Tomorrow's another joke. Today's has been told.
@@ -349,7 +370,45 @@ final class PhoneTests: XCTestCase {
         stand(7, .line)
         XCTAssertEqual(again.next, .done)
         XCTAssertNil(museum.says?.firstMatch(of: /front desk|magazine/))
+        // Come in when he's nearly done with a picture, and it's the next one before he tells you who you are. The lamp waits for the one after.
+        memory.set(Welcome.Thing.lamp.rawValue, forKey: "met")
+        memory.removeObject(forKey: "you")
+        let late = Welcome(museum: museum, memory: memory)
+        stand(8, .lamp)
+        XCTAssertEqual(late.next, .lamp)
+        stand(8, .line)
+        XCTAssertEqual(museum.says?.hasPrefix("that’s you"), true)
+        stand(9, .lamp)
+        XCTAssertEqual(late.next, .you)
+        // And if you had to be told in an older version, you've been told.
+        memory.removeObject(forKey: "you")
+        memory.set(Welcome.Thing.magazine.rawValue, forKey: "met")
+        let older = Welcome(museum: museum, memory: memory)
+        stand(10, .line)
+        XCTAssertEqual(older.next, .done)
         museum.close()
+    }
+
+    /// Where the room lies down with the phone he says so, late one evening. If you've found that out by yourself he needn't, and it's no use to you at noon.
+    @MainActor func testHeTellsYouAboutTheBedside() throws {
+        let walls = folder(), memory = try XCTUnwrap(UserDefaults(suiteName: "bedside"))
+        memory.removePersistentDomain(forName: "bedside")
+        defer { try? FileManager.default.removeItem(at: walls); memory.removePersistentDomain(forName: "bedside") }
+        memory.set(Welcome.Thing.done.rawValue, forKey: "met")
+        func told(at hour: Int, lies: Bool = true) throws -> Bool {
+            let museum = try museum(at: XCTUnwrap(Calendar.current.date(bySettingHour: hour, minute: 10, second: 0, of: midPicture)), folder: walls)
+            defer { museum.close() }
+            let welcome = Welcome(museum: museum, memory: memory, lies: lies), here = Double(Round.isDoor(museum.owlStop) ? museum.owlStop + 1 : museum.owlStop)
+            museum.pose(owl: here, you: here, step: .line)
+            museum.beat?(.line)
+            return withExtendedLifetime(welcome) { museum.says?.contains("by the bed") == true }
+        }
+        XCTAssertFalse(try told(at: 12))
+        XCTAssertFalse(try told(at: 22, lies: false), "there’s a television in that one")
+        XCTAssertTrue(try told(at: 22))
+        XCTAssertFalse(try told(at: 22), "once is enough")
+        memory.removeObject(forKey: "side")
+        XCTAssertTrue(try told(at: 1), "it’s still late")
     }
 
     /// A phone that's five minutes fast still finds everybody in front of the same picture.
@@ -651,6 +710,11 @@ final class PhoneTests: XCTestCase {
         }
         XCTAssertLessThan(apart(both, first, from: 15) * 10, apart(both, second, from: 15), "that isn’t the front of the first one")
         XCTAssertLessThan(apart(both, second, from: 145) * 4, apart(both, first, from: 145), "that isn’t the back of the last one")
+        // Even a page as blue as this one has a back that's warm. Paper's never grey.
+        for y in stride(from: 100.0, to: 660, by: 80) {
+            let back = dot(second, 170, y)
+            XCTAssertTrue(back[2] > 180 && back[2] > back[0] + 4, "red \(back[2]), blue \(back[0]), \(y) down")
+        }
     }
 
     @MainActor func testTheMagazineOpensTurnsAndGoesBack() async throws {
@@ -672,6 +736,7 @@ final class PhoneTests: XCTestCase {
         XCTAssertNotNil(turner.press?.picture(3), "it came up the table with nothing on it")
         try await until { issue.page == 5 }
         XCTAssertEqual(issue.page, 5)
+        XCTAssertTrue(issue.down, "or there’s no cross")
         XCTAssertGreaterThan(heard?.pull(48_000).left.map(abs).max() ?? 0, 0.02, "you can hear it")
         let wide = window.bounds.width
         try await Task.sleep(for: .seconds(1))

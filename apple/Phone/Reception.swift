@@ -199,11 +199,11 @@ final class Reception {
             if !lit { strike() } else { feel(Touch.here) }
             introduce()
         case .last(let count):
-            // He's on his way down the corridor to tell you.
+            // He's on his way down the corridor to tell you. It's his feet that get louder, and there's a low glass under them.
             last = count
             let near = Float(11 - count) / 10
-            band.play(.step, 0.4 + 0.8 * near)
-            band.glass(count > 3 ? 72 : 79, 0.4 + 0.9 * near)
+            band.play(.step, 0.5 + 1.1 * near)
+            band.glass(count > 3 ? 60 : 67, 0.3 + 0.3 * near)
             note(0.35, 72)
             feel(Touch.last(near))
         case .paused:

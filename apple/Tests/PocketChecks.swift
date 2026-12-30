@@ -48,6 +48,10 @@ enum PocketChecks {
         try check(one.text.contains("eight of the stalls") && one.published != nil && one.attachments.first?.mimeType == "video/mp4", "every paragraph, and the film")
         try check(two.url == nil && two.image == nil && two.externalURL == nil && two.attachments.count == 1 &&
                   two.attachments.first?.mimeType == nil && three.url != nil && three.externalURL == nil && three.text == "hello\n\nthere", "links and line breaks")
+        // Folded on the desk there's the headline and as much as the first full stop, and "no. 264" hasn't got one in it.
+        func opening(_ text: String) -> String? { Wire.Item(id: "", title: "quiet", text: text, url: nil, externalURL: nil, image: nil, published: nil, attachments: []).opening }
+        try check(one.opening == "there’s a race every five minutes." && two.opening == "nothing much happens." && three.opening == "hello", "the first line of a story, and not the headline again")
+        try check(opening("quiet\n\nno. 264’s out. it’s free.") == "no. 264’s out." && opening("quiet\n\n“is it?” yes.") == "“is it?”" && opening("quiet") == nil && opening("") == nil, "where a first line ends")
         let output = String(describing: wire.items).lowercased()
         for word in ["token", "coin", "price", "fees", "hold", "buy", "earn", "losing", "lose", "money", "$"] {
             let pattern = word == "$" ? #"\$"# : #"\b"# + word + #"\w*\b"#

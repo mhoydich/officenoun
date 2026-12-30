@@ -12,6 +12,15 @@ struct Wire: Equatable, Sendable {
         let url, externalURL, image: URL?
         let published: Date?
         let attachments: [Attachment]
+
+        /// What it says under its headline. The headline's often the first thing it says as well.
+        var rest: String { text.components(separatedBy: "\n\n").filter { $0 != title }.joined(separator: "\n\n") }
+        /// As far as the first full stop, for the bit you can see when it's folded.
+        var opening: String? {
+            let first = rest.components(separatedBy: "\n\n").first ?? ""
+            let end = first.range(of: #"[.?!]+["’”)]*(?=\s+\D|\s*$)"#, options: .regularExpression)?.upperBound ?? first.endIndex
+            return first.isEmpty ? nil : String(first[..<end])
+        }
     }
     let items: [Item]
     let read: Date

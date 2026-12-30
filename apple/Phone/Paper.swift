@@ -19,6 +19,8 @@ struct PaperScene {
     var tilt = SIMD2<Double>.zero
     /// How far down the table the whole thing still is, and how crooked.
     var slide = 0.0, skew = 0.0
+    /// How much of the light hasn't got to it. It comes up the table out of the dark, or all that lettering goes past so fast that it flashes.
+    var dark = 0.0
     /// How far the hole over the page is open, from 0 to 1. All the way, and it's the real one you see, with only the light painted on it.
     var open = 0.0
 }
@@ -91,7 +93,7 @@ final class PaperPainter {
             SIMD4(Float(first), Float(papers.count), picture(scene.lying) == nil ? 0 : 1, picture(first - 1) == nil ? 0 : 1),
             color(scene.lying, Float(sin(scene.skew))), color(first - 1, Float(cos(scene.skew)))
         ]
-        for page in 1...papers.count { u.append(color(page, 0)) }
+        for page in 1...papers.count { u.append(color(page, page == 1 ? Float(scene.dark) : 0)) }
         var pictures = [MTLTexture](repeating: kit.tooth, count: 3 + Self.most * 2)
         (pictures[1], pictures[2]) = (picture(scene.lying) ?? kit.tooth, picture(first - 1) ?? kit.tooth)
         for (i, sheet) in sheets.enumerated() {
@@ -122,7 +124,7 @@ final class PaperPainter {
 private let paperShader = """
 #include <metal_stdlib>
 using namespace metal;
-// u: 0 size.xy dots open | 1 page.xywh | 2 tilt.xy sheets pile | 3 first last lying? turned? | 4 what the page underneath is printed on, and 5 the last one over, and how crooked it all is | 6 to 21 all sixteen
+// u: 0 size.xy dots open | 1 page.xywh | 2 tilt.xy sheets pile | 3 first last lying? turned? | 4 what the page underneath is printed on, and 5 the last one over, and how crooked it all is | 6 to 21 all sixteen, and with the first of them how dark it is
 // then for each sheet: way.xy line radius | eye.xy near turn | what it's printed on, and whether there's a picture of its front (1) and its back (2), and how many more there are behind it (4 each) | sin and cos of the turn, and how far either side of the line it or its shadow can get
 // Everything's worked out the way the screen adds up its colours, so paper lying flat in here and the real page under a shadow come out the same.
 constexpr sampler fine(filter::linear, mip_filter::linear, max_anisotropy(4), address::clamp_to_edge);
@@ -130,7 +132,7 @@ constexpr sampler again(filter::linear, address::repeat);
 constant int sheets = 22;
 /// How much of a sheet's edge you can see past the one on top of it.
 constant float thick = .45;
-constant float3 bare = float3(.957, .945, .910);
+constant float3 bare = float3(.945, .925, .878);
 constant float3 lampHeight = float3(0, 0, 620);
 
 struct Sheet { float2 way; float line, radius; float2 eye; float near, turn; float3 color; bool printed, backed; float more; float2 up, reach; };
@@ -164,8 +166,8 @@ static void look(float2 q, thread const Sheet &s, float2 wide, float2 eye, float
     wide.x += s.more * thick;
     float2 way = s.way, side = float2(-way.y, way.x);
     float x = dot(q, way) - s.line, y = dot(q, side), R = s.radius, a = s.turn, sa = s.up.x, ca = s.up.y;
-    // How much the line leans, by the time it gets here. It's never a lot.
-    float m = (dot(eye, way) - s.line - x) * near, n = sqrt(1 + m * m), lean = m * (1 - m * m * (.333 - m * m * .17));
+    // How much the line leans, by the time it gets here.
+    float m = (dot(eye, way) - s.line - x) * near, n = sqrt(1 + m * m), lean = atan(m);
     float v = (x / R + m) / n, w = clamp(v, -1.0, 1.0), c = sqrt(1 - w * w), rise = asin(w) - lean, fall = M_PI_F - 2 * lean - rise;
     float below = ca - m * sa;
     // How far along the straight part, past the end of the bend.
@@ -185,7 +187,8 @@ static void look(float2 q, thread const Sheet &s, float2 wide, float2 eye, float
                 angle = a; along = R * a + t; high = R * (1 - ca) + t * sa; squash = abs(below);
             }
         } else {
-            if (x <= 0 || rise > a || rise < 0) continue;
+            // If it's gone clean past the bend it hasn't touched it, and rounding shouldn't be left to say so.
+            if (x <= 0 || rise > a || rise < 0 || (!past && v >= 1)) continue;
             float cs = (w * m + c) / n;
             angle = rise; along = R * rise; high = R * (1 - cs); squash = c * n;
         }
@@ -246,6 +249,10 @@ typedef array<texture2d<float>, 23> Art;
 /// What the edges of a lot of paper look like, this far out from the first of them.
 static float3 edges(float at, constant float4 *u) { return u[5 + int(clamp(ceil(at), 1.0, u[3].y))].rgb * (.62 + .25 * fract(at)); }
 
+/// The back of a sheet: bare paper, with a ghost in it of what's on the front. Light that's been through paper comes out browner, so however dark the front is, the back's never grey.
+/// The cover's thicker, and next to nothing gets through that.
+static float3 ghost(float3 ink, float page, constant float4 *u) { return bare * (1 - (page == 1 || page == u[3].y ? .04 : .09) * float3(.75, 1, 1.35) * (1 - ink)); }
+
 /// What a bit of a sheet that's up looks like in this light. If it's a handful, the back's the back of the last one.
 static float3 seen(thread const Bit &b, thread const Sheet &s, float page, float2 p, float2 q, float2 wide, float3 L, constant float4 *u, texture2d<float> art, texture2d<float> tooth) {
     float3 ink = b.back ? u[5 + int(page + s.more)].rgb : s.color;
@@ -255,33 +262,32 @@ static float3 seen(thread const Bit &b, thread const Sheet &s, float page, float
         ink = (edges(at - step, u) + edges(at, u) + edges(at + step, u)) / 3;
     }
     else if (b.back ? s.backed : s.printed) {
-        float2 e = 1 / (u[0].z * wide), stretch = s.way * (1 / max(b.squash, .12) - 1);
+        // What's come through paper is a bit out of focus.
+        float2 e = (b.back ? 2.5 : 1) / (u[0].z * wide), stretch = s.way * (1 / max(b.squash, .12) - 1);
         float2 dx = e * (float2(1, 0) + stretch * s.way.x), dy = e * (float2(0, 1) + stretch * s.way.y);
         ink = art.sample(fine, b.at / wide, gradient2d(dx, dy)).rgb;
     }
     float sn = sin(b.angle), cs = cos(b.angle);
     float3 N = b.back ? float3(s.way * sn, -cs) : float3(-s.way * sn, cs);
     float3 P = float3(q + (s.eye - q) * b.high * s.near, b.high), to = normalize(L - P), away = normalize(L - float3(P.xy, 0));
-    float facing = dot(N, to), lit = (.5 + .5 * max(facing, 0.0)) / (.5 + .5 * away.z);
-    // Light comes through the back of it, and so does what's printed on the front.
-    if (b.back && b.at.x <= wide.x) ink = mix(bare, ink, .15 + .10 * max(-facing, 0.0));
-    // A coated page has a shine where the bend turns to the lamp.
-    float3 H = normalize(to + float3(0, 0, 1)), F = normalize(away + float3(0, 0, 1));
-    float shine = pow(max(dot(N, H), 0.0), 26.0) - pow(F.z, 26.0);
+    // With the lamp on the other side of it, a sheet still glows a bit.
+    float facing = dot(N, to), lit = (.5 + .5 * max(facing, -.4 * facing)) / (.5 + .5 * away.z);
+    if (b.back && b.at.x <= wide.x) ink = ghost(ink, page + s.more, u);
     float grain = tooth.sample(again, b.at / 128).r * 2 - 1;
     float2 shade = flat(p, P.xy, exp(-b.high / 14), grain, u);
-    return saturate(ink * (1 - shade.x) * min(pow(lit * (1 + b.high / 900), .75), 1.12) + shade.y + (b.back ? .5 : 1) * .10 * shine);
+    // It isn't coated, so there's no shine where the bend turns to the lamp. It only gets a little lighter, and then darker.
+    return ink * (1 - shade.x) * min(lit * (1 + b.high / 900), 1.05) + shade.y;
 }
 
-/// How much light is left under a sheet that's up. The lamp throws a shadow, and there's less of everything close underneath.
+/// How much light is left under a sheet that's up. The lamp throws a shadow, as if it hung a good bit lower than it does, so you can see how far up the sheet is. And there's less of everything close underneath.
 /// The second one's only what's under the part that's coming over, because that's all that gets between the lamp and the rest of the same sheet.
 static float2 under(thread const Sheet &s, float2 q, float2 wide, float3 L) {
     Bit a, b;
-    look(q, s, wide, L.xy, 1 / L.z, 1.5, .34, a, b);
+    look(q, s, wide, L.xy, 1 / (L.z * .6), 1.5, .5, a, b);
     float2 hide = float2(max(a.cover, b.cover), a.cover);
-    look(q, s, wide, s.eye, 0, 3, 1.5, a, b);
-    float above = a.cover / (1 + a.high / 160);
-    return (1 - .34 * hide) * (1 - .26 * float2(max(above, b.cover), above));
+    look(q, s, wide, s.eye, 0, 3, 1.2, a, b);
+    float above = a.cover / (1 + a.high / 90);
+    return (1 - .34 * hide) * (1 - .36 * float2(max(above, b.cover), above));
 }
 
 fragment float4 paper(Place in [[stage_in]], constant float4 *u [[buffer(0)]], Art art [[texture(0)]]) {
@@ -290,7 +296,8 @@ fragment float4 paper(Place in [[stage_in]], constant float4 *u [[buffer(0)]], A
     float dot1 = 1 / u[0].z;
     int count = int(u[2].z);
     float3 L = lamp(u);
-    float3 c = 0; float left = 1, light = 1;
+    // While it's on its way, the light's only got to the far end of the table.
+    float3 c = 0; float left = 1, light = 1 - .9 * u[6].w * smoothstep(.15, .75, p.y / u[0].y);
     Bit over, rising;
     over.cover = 0; rising.cover = 0;
     float own[10], page = u[3].x;
@@ -367,10 +374,10 @@ fragment float4 paper(Place in [[stage_in]], constant float4 *u [[buffer(0)]], A
     if (q.x <= 0 && u[3].x > 1) {
         float2 back = float2(-q.x, q.y);
         float cover = saturate(min(q.y, wide.y - q.y) * u[0].z + .5);
-        float3 ink = u[3].w > .5 ? art[2].sample(fine, back / wide, level(0)).rgb : u[5].rgb;
+        float3 ink = u[3].w > .5 ? art[2].sample(fine, back / wide, level(1.3)).rgb : u[5].rgb;
         float2 shade = flat(p, back, 1, 0, u);
         float4 wire = staple(q, wide, u[3].x, u[0].z);
-        thing = mix(bare, ink, .15) * (1 - shade.x) * (1 - wire.a) + wire.rgb; there = cover;
+        thing = ghost(ink, u[3].x, u) * (1 - shade.x) * (1 - wire.a) + wire.rgb; there = cover;
     }
     c += left * there * light * thing;
     left *= 1 - there;

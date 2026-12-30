@@ -356,7 +356,7 @@ struct Warming: View {
             if let picture = museum.gallery?.picture(at: museum.owlStop) {
                 let box = Self.box(picture)
                 ZStack(alignment: .topLeading) {
-                    Look.color(Look.wall(picture.kind) * 0.34)
+                    Look.color(Look.wall(picture) * 0.34)
                     Rectangle().fill(Look.boards).frame(height: 136 * scale).offset(y: 584 * scale)
                     Frame(picture: picture, museum: museum, senses: senses, lit: false, size: CGSize(width: box.width * scale, height: box.height * scale))
                         .frame(width: (box.width + 28) * scale, height: (box.height + 28) * scale)

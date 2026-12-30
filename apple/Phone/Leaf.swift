@@ -151,11 +151,13 @@ struct Big: View {
     /// As big as this, or as big as fits.
     var size: CGFloat = 46
     @Environment(\.leaf) private var leaf
+    @Environment(\.dynamicTypeSize) private var asked
     @ScaledMetric(relativeTo: .largeTitle) private var type: CGFloat = 1
 
     var body: some View {
         let set = Self.set(words, size * type, in: leaf.width - Leaf.margin * 2)
-        VStack(alignment: .leading, spacing: 0) {
+        // With the biggest lettering there's a word to a line, and a tail comes down right on the head of whatever's under it.
+        VStack(alignment: .leading, spacing: asked.isAccessibilitySize ? set.size * 0.08 : 0) {
             ForEach(set.lines, id: \.self) { Text($0).font(.custom("Jost-Bold", fixedSize: set.size)).fixedSize().frame(height: set.size) }
         }
         // Jost keeps some room over its head for hats. This is the top of the letters.

@@ -1,1 +1,1 @@
-museum,art,gallery,owl,pixel art,nouns,night,party game,charades,air hockey,widget,el segundo
+gallery,art history,paintings,night,pixel art,nouns,charades,party game,two player,air hockey,widget

@@ -313,7 +313,7 @@ struct Turning: Sendable {
             sheet.fastest = max(sheet.fastest, abs(sheet.spin))
             // The corner that was pulled comes round in a bit of a curve.
             let curve = -(sheet.grab.y - size.y * 0.42) * 0.16 * sin(sheet.turn)
-            sheet.climb += ((curve - sheet.rise) * 260 - sheet.climb * 26) * time
+            sheet.climb += ((curve - sheet.rise) * 95 - sheet.climb * 19) * time
             sheet.rise += sheet.climb * time
             sheet.hand = Spot(sheet.grab.x * cos(sheet.turn), sheet.grab.y + sheet.rise)
         }
@@ -358,7 +358,7 @@ struct Turning: Sendable {
         return min(edge, bend)
     }
 
-    private static func smooth(_ part: Double) -> Double { let p = min(1, max(0, part)); return p * p * (3 - 2 * p) }
+    static func smooth(_ part: Double) -> Double { let p = min(1, max(0, part)); return p * p * (3 - 2 * p) }
 
     /// Paper doesn't go through paper. A sheet that catches up with the next one pushes it along.
     private mutating func keepOrder() {

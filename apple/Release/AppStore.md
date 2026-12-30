@@ -6,6 +6,23 @@
 **Together** The fourth game, look up, happens on the television. Until the Apple TV or Mac app is in the store as well it's a door that opens onto nothing, so the store's copy hasn't got it (`Game.out` in `Phone/Hours.swift`). When one of them goes out, put it back, with a few words about it in `Release/Listing/` (they were there until December 29, 2026) and a short film of the two together for Apple's reviewer.
 **Encryption** `ITSAppUsesNonExemptEncryption = NO`. It only uses ordinary HTTPS.
 
+## Two museums
+
+There's one app and two copies of it, and `-f coin=true` is the only thing that says which you get.
+
+| | Ours | Everybody else's |
+| --- | --- | --- |
+| How it's built | with `-f coin=true` | without it |
+| Who gets it | the group called The office | outside testers, and the App Store |
+| On the walls | nine rooms by people who are alive, read from our site | four rooms of old pictures that belong to everybody, inside the app (`Resources/Walls`) |
+| Television | The Walls and channel one | none. The second set on the desk is the night guard's, and it shows where the owl is |
+| The phone on its side | the television | the room lies down too (`Phone/Lying.swift`) |
+| The coin in the shop | ours | the owl's on it |
+| After hours | four games | three. Look up needs a television |
+| The books on page 14 | open on the web | go back to their own stories |
+
+When one of the artists says yes to more than our own testers, their pictures can go up in the other copy too. Ask first, and write down what they said.
+
 ## Getting a build to TestFlight
 
 GitHub builds, signs and uploads. The Mac you work from doesn't need Xcode.
@@ -36,7 +53,7 @@ gh workflow run office-noun-apple-release.yml --ref apple/testflight -f platform
 
 The run goes green when testers can install the build. Leave out `mode` for a practice run that stops before signing. The build number is the run number × 100, plus the attempt.
 
-Add `-f coin=true` for a build with our own coin in the gift shop, and channel one on the television, which has that coin's numbers on it for most of the day. Apple is told it's for internal testing only and won't let it go to outside testers or the store, and the notes testers read say so at the top. Leave it out for anything that might go further: that build has the owl on the coin, only The Walls on the television, three games after hours and no way to the web from page 14 of the magazine, and the script stops if it finds our coin's address in it.
+Add `-f coin=true` for our own copy. It has the artists' pictures in it, our coin in the gift shop, and channel one on the television, which has that coin's numbers on it for most of the day. Apple is told it's for internal testing only and won't let it go to outside testers or the store, and the notes testers read say so at the top. Leave it out for anything that might go further. Then the script stops if it finds our coin's address in there, and on the iPhone it gets the note in `Release/Outside/` instead of ours, because Apple shows everybody who has a build the same one.
 
 GitHub is often short of Macs, and gives up on a run that has waited 15 minutes. Add `-f mac=macos-26-intel` then. Those are slower but nearly always free, and what they build is the same.
 
@@ -66,19 +83,34 @@ Apple has to know about it as well, before the upload. A key can switch most of 
 
 ## Before outside testers
 
-- `https://officenoun.xyz/support/` is live, with a way to reach us, and the privacy page says what the app does.
-- Don't give testers coins, free cards or anything else for testing.
+They're a group called Visitors, and they come in by a link. What they're told is in `Release/Outside/`. These use the same key as `connect.mjs`, and this is the order they go in:
+
+```sh
+node Tools/outside.mjs look                  # what's ready, what's missing, and which builds can go
+node Tools/outside.mjs put                   # make the test information match the files
+node Tools/outside.mjs send <build>          # says what would happen, and sends nothing
+node Tools/outside.mjs link                  # whether the link's open, and what it is
+```
+
+Run `look` again after each one, and do what it says next. Who Apple's reviewers can ring is under **The listing** below. Sending a build for real takes a person's yes each time, and so does opening the link, with `link on 100` for 100 people. Both say how. Open it once `look` says the build has a yes from Apple, and then `link` has the address to give people. `link off` shuts it.
+
+`look` knows whether our two pages answer, and nothing more about them. The rest is up to a person:
+
+- **The walls.** Every picture in the copy they get is in the public domain or CC0. `Release/Walls.csv` has the museum's own record for each of the 64, what it says about the rights, and the day somebody looked. If you swap one, look again and write it down there. The artists' pictures stay in our own copy until they've said yes. If somebody would rather not be in it, their picture comes out the same day.
+- **Our two pages.** `https://officenoun.xyz/support/` needs a way to reach us, and the privacy page has to say everything under **App privacy** and **Notifications** below.
+- **Presents.** Don't give testers coins, free cards or anything else for testing.
 
 ## Before the App Store
 
-- **The artists.** The pictures are theirs. Ask before this goes further than our own testers. If somebody would rather not be in it, their picture comes out the same day.
-- **Countries.** Start with the United States. Links to sites that sell art are only allowed there. So before adding others, take out "more of theirs" and "send it" (`Phone/Card.swift`), because our own page about a picture says where it's listed. Leave China unticked.
+The walls and our two pages come first, as above. Then:
+
+- **Countries.** Start with the United States. Nothing in the store's copy opens a site that sells anything, so it can go further whenever somebody decides to. If the artists' rooms ever go up in it, look again: "more of theirs" and "send it" (`Phone/Card.swift`) lead to places that sell art, and Apple only allows that in the United States. Leave China unticked.
 - **Age checks.** From January 1, 2027, California wants an app from a store to ask the phone for an age range when it's first opened, with or without a sign-in. Texas has a law like it. Apple's `AgeRangeService.isEligibleForAgeFeatures` says when to ask. It needs its own entitlement. This isn't built yet, and it wants a lawyer's eye first.
-- **The magazine.** It's about work and money, and it says so on the cover. Page 3 says some of what you can collect costs money, page 11 is about getting your money back out of a $100 pack of cards, and page 14 is about our five longer guides, which are for grown-ups and cover money, crypto and odds. In our own copy they open on the web. Each of those pages says we made a coin, so in the store's copy they're only a picture (`Phone/LeavesBackPile.swift`), and the magazine is whole without them. Nothing in it tells anybody to buy anything.
+- **The magazine.** It's about work and money, and it says so on the cover. Page 3 says some of what you can collect costs money, page 11 is about getting your money back out of a $100 pack of cards, and page 14 is about our five longer guides, which are for grown-ups and cover money, crypto and odds. In our own copy they open on the web. Each of those pages says we made a coin, so in the store's copy each book goes back to that story in here (`Phone/LeavesBackPile.swift`), and the magazine is whole without them. Nothing in it tells anybody to buy anything.
 - **Seller.** With a personal account the store shows the account holder's legal name. Changing to a company later is slow, and once people sign in with Apple it means moving every account.
 - **EU.** The account holder answers the trader question under **Business → Compliance**. A trader's address, phone and email are shown to customers there.
-- **Dates.** New age-rating questions are due by January 12, 2027. From April 2027, uploads need the iOS 27 SDK and submissions need iPhone Duo screenshots. Opened out, a Duo is wider than it's tall. The app takes that for a bigger room, and the television stays behind its button. It hasn't been in anybody's hands yet.
-- **What it says about money.** The app sells nothing, prices nothing and has no wallet, and the review notes say so. There is cryptocurrency on its walls: ONE ETH and ONE BTC hang in rooms one and two, the tree in room seven lists tez and NFTs, and MC SANTA in room eight has a MINT button. The notes name them, and nothing drawn in them does anything. The store's copy leaves out channel one (`Lobby.everything`), which has our own coin's price and address on the screen most of the time. Anything that changes this has to change the notes in the same submission. A story in the office paper with money anywhere in it is left out of every version.
+- **Dates.** New age-rating questions are due by January 12, 2027. From April 2027, uploads need the iOS 27 SDK and submissions need iPhone Duo screenshots. Opened out, a Duo is wider than it's tall. The app takes that for a bigger room. It hasn't been in anybody's hands yet.
+- **What it says about money.** The app sells nothing, prices nothing and has no wallet, and the review notes say so. In the store's copy there's no cryptocurrency on the walls and no channel one. In ours there is: ONE ETH and ONE BTC hang in rooms one and two, the tree in room seven lists tez and NFTs, MC SANTA in room eight has a MINT button, and channel one has our own coin's price and address on the screen most of the time. If any of that ever goes in the store's copy, the notes have to say so in the same submission. A story in the office paper with money anywhere in it is left out of every version.
 
 ## The listing
 
@@ -95,36 +127,38 @@ node Tools/listing.mjs send                  # says what would go to Apple's rev
 They're about the iPhone unless you add `tvos` or `macos`. `pictures` also writes down which ones belong there, in `Release/Listing/pictures.json`. Commit that file with the rest, because `look` and `send` go by it. Sending it for real takes a person's yes each time, and `send` says how. After Apple says yes it waits for somebody to press Release.
 
 - **Copyright**: the year and the account holder's name. Apple adds the ©.
-- **Content rights**: yes, it shows other people's work and we have the right to. That's only true once the artists have said so.
-- **Apple's contact for the review**: a name, an email address and a phone number with its country code. Type them into App Store Connect and nowhere in here. This repository is public. The copyright line is the same. The top of `Tools/listing.mjs` says how to give them to one run instead.
+- **Content rights**: yes, it shows other people's work and we have the right to. All 64 pictures are in the public domain or CC0, and `Release/Walls.csv` says where each museum says so.
+- **Apple's contact for the review**: a name, an email address and a phone number with its country code. Type them into App Store Connect and nowhere in here. This repository is public. The copyright line is the same. The top of `Tools/listing.mjs` says how to give them to one run instead. TestFlight has its own place for the contact, and `outside.mjs put` copies it from either one to the other, so it's only typed once.
 - **What's new** stays empty for the first version, because Apple won't take it. Every one after that needs it.
 
 **App privacy**: "No, we do not collect data from this app." No tracking. What look up sends, in the copies that have it, stays on your own Wi-Fi, between the phone and the television. The one required-reason API is `UserDefaults` (`CA92.1`), for what you've chosen in the app and when you were last in.
 
-**Notifications** are local, and they don't change that answer. The phone makes them itself, a week at a time, from the roster and the timetable it already has. It only asks once somebody's touched a bell. There's no server behind them, nothing about them leaves the phone, and they need no entitlement. The race at the track is run from a public random number (drand), and asking for one says nothing about who's asking. The privacy page has to say all of this before the build goes to outside testers.
+**Notifications** are local, and they don't change that answer. The phone makes them itself, a week at a time, from the roster and the timetable it already has. It only asks once somebody's touched a bell. There's no server behind them, nothing about them leaves the phone, and they need no entitlement. The race at the track is run from a public random number (drand), and asking for one says nothing about who's asking.
 
 ## Age rating: 13+
 
-This is why each answer in `Release/Listing/answers.json` is what it is. Answer from the walls as they are on the day, and from the films and the paper, which come from the site as well. As of December 28, 2026:
+This is why each answer in `Release/Listing/answers.json` is what it is. They're about the store's copy. Its walls only change with a new version, but the films and the paper come from the site, so look at those again on the day. As of December 30, 2026:
 
 | Question | Answer |
 | --- | --- |
 | Parental controls, age assurance | No |
 | Unrestricted web access, user content, social media, messaging, shared location, advertising | No |
 | Profanity or crude humor | None |
-| Horror or fear | Infrequent (skeletons, "Pigment Descent", "Dystopic #2") |
-| Alcohol, tobacco or drugs | Infrequent ("Wind Unknown", "Tez Dozen" #185, #212 and #358, "Still Life n.1"). This one makes it 13+. |
+| Horror or fear | None. There are two bats and a cobra, and none of them mean it. |
+| Alcohol, tobacco or drugs | None |
 | Dating and relationships | No |
 | Medical information, health and wellness | None, No |
-| Mature or suggestive themes | Infrequent ("Love Burns", "The Anatomy of Control") |
-| Sexual content or nudity | None. "The Anatomy of Control" is a body like a shadow, with nothing to see on it. Apple calls that implied nudity, and it goes under mature themes above. "Quam COL2" is somebody walking, made of flat shapes. Look again if the list of pictures changes. |
+| Mature or suggestive themes | Infrequent (the magazine's for grown-ups. It's about work and money, and one story's about how much of a $100 pack of cards you'd ever get back) |
+| Sexual content or nudity | None |
 | Graphic sexual content | None |
 | Cartoon, realistic and graphic violence | None |
-| Guns or other weapons | Infrequent (a sword in "Arpijeez Pirate #015", the dive-bomber postcard) |
-| Contests | Infrequent (the quiz has a podium, the horses have places and air hockey has a winner, and Apple counts those even with nothing to win). This doesn't change the 13+. |
+| Guns or other weapons | Infrequent (the dive-bomber postcard) |
+| Contests | Infrequent (the quiz has a podium, the horses have places and air hockey has a winner, and Apple counts those even with nothing to win) |
 | Gambling, simulated gambling, loot boxes | No, None, No (Sunset Downs is a horse race with no bets, odds or prizes) |
 
-Screenshots have to suit a four-year-old whatever the rating is, so nothing with smoking in it, and nothing whose artist hasn't said yes.
+Those answers come to 9+ by themselves, and we ask for 13+ on top (`ageRatingOverrideV2`). It's made for grown-ups, and so is the magazine. If the artists' rooms go up in the store later, some of their pictures make it 13+ anyway. A rating that goes up after people have the app can mean asking every parent again, so it's better to start there.
+
+Screenshots have to suit a four-year-old whatever the rating is. Take them from the store's copy, never from ours: nothing whose artist hasn't said yes.
 
 ## Notes for Apple's reviewer
 

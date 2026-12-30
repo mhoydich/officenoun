@@ -100,6 +100,25 @@ final class PhoneHands: XCTestCase {
         }
     }
 
+    /// A flick's for the next film. Pulling one about and letting go of it isn't touching it, so it doesn't play.
+    @MainActor func testAFlickGoesToTheNextFilm() {
+        let app = enter(), out = app.buttons["Back to the desk"]
+        func showing(_ number: Int) -> XCUIElement { app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "\(number) of ")).firstMatch }
+        app.buttons["The front desk"].tap()
+        let door = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'films,'")).firstMatch
+        XCTAssertTrue(door.waitForExistence(timeout: ages), only(app))
+        door.tap()
+        XCTAssertTrue(showing(1).waitForExistence(timeout: ages), "the first film; \(only(app))")
+        glass(app).swipeLeft()
+        XCTAssertTrue(showing(2).waitForExistence(timeout: ages), "one flick, one film on; \(only(app))")
+        let poster = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'play '")).firstMatch, from = poster.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.3))
+        from.press(forDuration: 0, thenDragTo: from.withOffset(CGVector(dx: 0, dy: 60)), withVelocity: .slow, thenHoldForDuration: 0.4)
+        sleep(2)
+        XCTAssertTrue(out.exists && showing(2).exists, "letting go of a poster isn’t touching it; \(only(app))")
+        poster.tap()
+        XCTAssertTrue(out.waitForNonExistence(timeout: ages), "and a touch puts the film on; \(only(app))")
+    }
+
     @MainActor func testSomebodyGetsTheOwl() {
         let app = enter()
         app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'After hours'")).firstMatch.tap()

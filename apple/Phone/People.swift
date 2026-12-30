@@ -18,7 +18,7 @@ struct Visitor: View {
     /// Being dragged along by a finger.
     var led = false
     var body: some View {
-        Figure(poses: poses, side: plan.person, walking: (museum.walking || led) && !museum.still, lit: museum.lit(museum.stop) && !museum.walking, asleep: museum.asleep, still: museum.still, hops: false)
+        Figure(poses: poses, side: plan.person, walking: (museum.walking || led) && !museum.still, lit: museum.lit(museum.stop) && !museum.walking, asleep: museum.asleep, still: museum.still, hops: false, hopping: museum.hops)
             .scaleEffect(x: museum.facingBack && museum.walking ? 1 : -1, y: 1)
             .position(x: plan.visitor.midX, y: plan.visitor.midY)
     }
