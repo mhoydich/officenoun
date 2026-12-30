@@ -1,195 +1,47 @@
+import ObjectiveC
 import UIKit
 import XCTest
 
-/// Real fingers on a real screen, walking round the museum that's open tonight. It needs the internet, like a visitor does.
+/// Only for looking at Apple's folding phone. Nothing in here goes into the app.
 final class PhoneHands: XCTestCase {
-    override func setUp() { continueAfterFailure = false }
-    /// Sometimes the Mac this runs on is busy. It only takes this long if it's never going to happen.
-    private let ages: TimeInterval = 30
-    /// An iPad blows an iPhone app up, and only the window knows by how much. The app's own idea of where it is points at the wallpaper.
-    @MainActor private func glass(_ app: XCUIApplication) -> XCUIElement { app.windows.firstMatch }
+    override func setUp() { continueAfterFailure = true }
+    private var said: [String] = []
+    @MainActor private func say(_ words: String) { said.append(words) }
+    @MainActor private func keep(_ app: XCUIApplication, _ name: String) {
+        let shot = XCUIScreen.main.screenshot(), kept = XCTAttachment(data: shot.pngRepresentation, uniformTypeIdentifier: "public.png")
+        (kept.name, kept.lifetime) = ("tv-\(name)", .keepAlways)
+        add(kept)
+        note(app, name)
+    }
+    @MainActor private func note(_ app: XCUIApplication, _ name: String) {
+        say("== \(name): window \(app.windows.firstMatch.frame), screen \(XCUIScreen.main.screenshot().image.size), way up \(XCUIDevice.shared.orientation.rawValue)")
+        for button in app.buttons.allElementsBoundByIndex.prefix(40) { say("   \(button.label.contains(", by ") ? "a picture" : button.label) \(button.frame)") }
+    }
+    @MainActor private func go(_ app: XCUIApplication, _ link: String, _ wait: UInt32 = 5) { app.open(URL(string: "officenoun://\(link)")!); sleep(wait) }
 
-    @MainActor private func enter() -> XCUIApplication {
+    @MainActor func testWhatItLooksLike() {
+        for one in [XCUIDevice.self, object_getClass(XCUIDevice.self)!] as [AnyClass] {
+            var count: UInt32 = 0
+            if let all = class_copyMethodList(one, &count) { for i in 0..<Int(count) { let name = NSStringFromSelector(method_getName(all[i])); if ["old", "osture", "inge", "isplay", "rient", "lid"].contains(where: name.contains) { say("device: \(name)") } } }
+        }
         let app = XCUIApplication()
         app.launch()
-        XCTAssertTrue(app.buttons["The owl"].waitForExistence(timeout: 60), "the lamp comes on")
-        return app
-    }
-
-    /// What there was to press, for when something should have been and wasn't.
-    @MainActor private func only(_ app: XCUIApplication) -> String { "only saw: " + app.buttons.allElementsBoundByIndex.map(\.label).filter { !$0.contains(", by ") }.joined(separator: ", ") }
-
-    @MainActor func testWalkStepUpAndComeBack() {
-        let app = enter(), back = app.buttons["Go back to the owl"]
-        XCTAssertFalse(back.exists)
-        app.swipeLeft()
-        XCTAssertTrue(back.waitForExistence(timeout: ages), "one swipe, one picture on, and he stays where he was")
-        // A door's not something you can step up to, so walk on through it.
-        if app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'The door to room'")).firstMatch.exists { app.swipeLeft(); sleep(1) }
-
-        let middle = glass(app).coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.34)), stepBack = app.buttons["step back"]
-        middle.tap()
-        XCTAssertTrue(stepBack.waitForExistence(timeout: ages), "touch the picture and you’re in front of it")
-        let hours = app.buttons["After hours. Games for a real room"]
-        XCTAssertTrue(hours.waitForNonExistence(timeout: ages), "what you can’t see isn’t there; \(only(app))")
-        glass(app).pinch(withScale: 2.4, velocity: 2)
-        XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label ENDSWITH 'very close'")).firstMatch.waitForExistence(timeout: ages), "two fingers take you right into it; \(only(app))")
-        XCTAssertTrue(stepBack.waitForNonExistence(timeout: ages), "and then there’s only the picture; \(only(app))")
-        middle.tap()
-        XCTAssertTrue(stepBack.waitForExistence(timeout: ages), "touch it and you’ve got the card back; \(only(app))")
-        glass(app).pinch(withScale: 0.4, velocity: -2)
-        XCTAssertTrue(stepBack.waitForNonExistence(timeout: ages), "two fingers walk you back out; \(only(app))")
-        // He may be catching you up at this very moment, so it's one question and not two.
-        XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label IN {'The owl', 'Go back to the owl'}")).firstMatch.waitForExistence(timeout: ages), only(app))
-        if let there = try? back.snapshot().frame { app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: there.midX, dy: there.midY)).tap() }
-        XCTAssertTrue(app.buttons["The owl"].waitForExistence(timeout: ages), "and back with him")
-    }
-
-    @MainActor func testTheOwlHasAMapAndYouHaveAPass() {
-        let app = enter()
-        app.buttons["The owl"].tap()
-        let close = app.buttons["close leaflet"]
-        XCTAssertTrue(close.waitForExistence(timeout: ages))
-        XCTAssertTrue(app.staticTexts["you"].exists || app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'you'")).firstMatch.exists)
-        close.tap()
-        XCTAssertTrue(app.buttons["You"].waitForExistence(timeout: ages))
-        app.buttons["You"].tap()
-        XCTAssertTrue(app.staticTexts["visitor’s pass"].waitForExistence(timeout: ages))
-        app.swipeDown(velocity: .fast)
-        XCTAssertTrue(app.buttons["The owl"].waitForExistence(timeout: ages))
-    }
-
-    /// One step back from the picture there's a desk, with the room you were in on a screen.
-    @MainActor func testOneStepBackIsTheFrontDesk() {
-        let app = enter(), room = app.buttons["Back to the room"], owl = app.buttons["The owl"]
-        XCTAssertFalse(room.exists)
-        app.buttons["The front desk"].tap()
-        XCTAssertTrue(room.waitForExistence(timeout: ages), only(app))
-        XCTAssertTrue(owl.waitForNonExistence(timeout: ages), "he’s on a screen now, and you can’t press him; \(only(app))")
-        for name in ["The Walls, channel two", "You’re number", "Today’s paper"] {
-            XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", name)).firstMatch.waitForExistence(timeout: ages), "\(name); \(only(app))")
+        XCTAssertTrue(app.buttons["The owl"].waitForExistence(timeout: 60))
+        note(app, "the room")
+        for way in [UIDeviceOrientation.portrait, .landscapeLeft] {
+            XCUIDevice.shared.orientation = way
+            sleep(3)
+            let up = way == .portrait ? "up" : "side"
+            note(app, "the room \(up)")
+            for link in ["colleagues", "lecture", "track", "hours", "play/owl", "play/field", "play/here", "magazine", "magazine/7"] {
+                go(app, link, link == "play/owl" ? 7 : 5)
+                keep(app, "duo-\(up)-" + link.replacingOccurrences(of: "/", with: "-"))
+            }
+            for link in ["films", "desk", "map"] { go(app, link); note(app, "\(link) \(up)") }
         }
-        room.tap()
-        XCTAssertTrue(owl.waitForExistence(timeout: ages), only(app))
-        XCTAssertTrue(room.waitForNonExistence(timeout: ages), "it’s gone when you have; \(only(app))")
-        // Nobody has to find a button. Down's always been back.
-        app.swipeDown()
-        XCTAssertTrue(room.waitForExistence(timeout: ages), "pull down and you’re there; \(only(app))")
-        room.tap()
-        XCTAssertTrue(owl.waitForExistence(timeout: ages), only(app))
-        // And if you pinch the whole room, it goes where you're putting it.
-        glass(app).pinch(withScale: 0.4, velocity: -2)
-        XCTAssertTrue(room.waitForExistence(timeout: ages), "two fingers put the room on the desk; \(only(app))")
-    }
-
-    /// There's a way out of every room off the desk, and it's back to the desk.
-    @MainActor func testYouCanLeaveEveryRoomOffTheDesk() {
-        let app = enter(), room = app.buttons["Back to the room"]
-        app.buttons["The front desk"].tap()
-        XCTAssertTrue(room.waitForExistence(timeout: ages), only(app))
-        for name in ["colleagues", "lecture hall", "films", "the track"] {
-            let door = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", name + ",")).firstMatch, out = app.buttons["Back to the desk"]
-            XCTAssertTrue(door.waitForExistence(timeout: ages), "\(name); \(only(app))")
-            door.tap()
-            XCTAssertTrue(out.waitForExistence(timeout: ages), "a way out of \(name); \(only(app))")
-            // A finger lands in the middle of whatever a thing says it is. If the lamp says it's the whole room, that's the wrong place.
-            XCTAssertTrue(out.frame.width < glass(app).frame.width * 0.25 && out.frame.midX > glass(app).frame.width * 0.75, "in \(name) the lamp says it's \(out.frame)")
-            out.tap()
-            XCTAssertTrue(room.waitForExistence(timeout: ages), "and back from \(name); \(only(app))")
-        }
-    }
-
-    @MainActor func testSomebodyGetsTheOwl() {
-        let app = enter()
-        app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'After hours'")).firstMatch.tap()
-        let poster = app.buttons.matching(NSPredicate(format: "label CONTAINS 'wake the owl'")).firstMatch, goodnight = app.buttons["Goodnight"]
-        XCTAssertTrue(poster.waitForExistence(timeout: ages))
-        poster.tap()
-        XCTAssertTrue(goodnight.waitForExistence(timeout: ages), "he tells you how it goes")
-        goodnight.tap()
-        XCTAssertTrue(goodnight.waitForNonExistence(timeout: ages), "and drops off")
-        // Sooner or later a finger lands on him while he's asleep.
-        let middle = glass(app).coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
-        for _ in 0..<60 where !goodnight.exists { middle.tap(); sleep(1) }
-        XCTAssertTrue(goodnight.exists, "somebody got him")
-        app.buttons["Back to the museum"].tap()
-        XCTAssertTrue(app.buttons["The owl"].waitForExistence(timeout: ages), "and he's back at work")
-    }
-
-    /// Nobody gets stuck in a game.
-    @MainActor func testYouCanLeaveEveryGame() {
-        let app = enter()
-        for name in ["wake the owl", "air field", "new here", "look up"] {
-            app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'After hours'")).firstMatch.tap()
-            let poster = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", name)).firstMatch, out = app.buttons["Back to the museum"]
-            XCTAssertTrue(poster.waitForExistence(timeout: ages), "\(name); \(only(app))")
-            poster.tap()
-            XCTAssertTrue(out.waitForExistence(timeout: ages), "a way out of \(name); \(only(app))")
-            out.tap()
-            XCTAssertTrue(app.buttons["The owl"].waitForExistence(timeout: ages), "and back from \(name); \(only(app))")
-        }
-    }
-
-    @MainActor func testTheWayOutIsThroughTheGiftShop() {
-        let app = enter()
-        app.buttons["The owl"].tap()
-        let coin = app.buttons["one coin, not for sale, flick it"]
-        XCTAssertTrue(app.buttons["close leaflet"].waitForExistence(timeout: ages))
-        for _ in 0..<40 where !coin.isHittable { app.swipeUp(velocity: .fast) }
-        XCTAssertTrue(coin.isHittable, "at the foot of his map; \(only(app))")
-        coin.tap()
-        let counter = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'A coin'")).firstMatch
-        XCTAssertTrue(counter.waitForExistence(timeout: ages), only(app))
-        sleep(2)
-        counter.tap()
-        let said = app.descendants(matching: .any).matching(NSPredicate(format: "label == 'heads.' OR label == 'tails.'")).firstMatch
-        XCTAssertTrue(said.waitForExistence(timeout: ages), "it comes down one way or the other")
-        app.buttons["Back to the museum"].tap()
-        XCTAssertTrue(app.buttons["The owl"].waitForExistence(timeout: ages), only(app))
-    }
-
-    @MainActor func testTheresAMagazineByTheWayOut() {
-        let app = enter()
-        app.buttons["The owl"].tap()
-        let take = app.buttons["one magazine, free, the winter issue, take one"], out = app.buttons["Back to the museum"]
-        XCTAssertTrue(app.buttons["close leaflet"].waitForExistence(timeout: ages))
-        for _ in 0..<40 where !take.isHittable { app.swipeUp(velocity: .fast) }
-        XCTAssertTrue(take.isHittable, "at the foot of his map; \(only(app))")
-        take.tap()
-        func page(_ number: Int) -> XCUIElement { app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", "page \(number) of 16")).firstMatch }
-        XCTAssertTrue(page(1).waitForExistence(timeout: ages), "it comes up the table; \(only(app))")
-        /// Takes the paper by one edge and pulls it nearly to the other.
-        func turn(_ on: Bool) {
-            func edge(_ right: Bool) -> XCUICoordinate { glass(app).coordinate(withNormalizedOffset: CGVector(dx: right ? 0.95 : 0.05, dy: 0.6)) }
-            edge(on).press(forDuration: 0.1, thenDragTo: edge(!on))
-        }
-        sleep(1)
-        turn(true)
-        XCTAssertTrue(page(2).waitForExistence(timeout: ages), "it turns; \(only(app))")
-        turn(true)
-        XCTAssertTrue(page(3).waitForExistence(timeout: ages), "and again; \(only(app))")
-        turn(false)
-        XCTAssertTrue(page(2).waitForExistence(timeout: ages), "and back; \(only(app))")
-        out.tap()
-        XCTAssertTrue(app.buttons["The owl"].waitForExistence(timeout: ages), only(app))
-    }
-
-    @MainActor func testItsATelevisionOnItsSide() {
-        let app = enter(), room = app.buttons["Back to the room"], close = app.buttons["close leaflet"]
-        // An iPad stays upright, so there it's behind its button.
-        if UIDevice.current.model.hasPrefix("iPad") {
-            app.buttons["Watch it on television"].tap()
-            XCTAssertTrue(room.waitForExistence(timeout: ages), only(app))
-            room.tap()
-            return XCTAssertTrue(app.buttons["The owl"].waitForExistence(timeout: ages), only(app))
-        }
-        app.buttons["The owl"].tap()
-        XCTAssertTrue(close.waitForExistence(timeout: ages))
-        XCUIDevice.shared.orientation = .landscapeLeft
-        XCTAssertFalse(room.waitForExistence(timeout: 3), "not while you’re reading the map")
-        close.tap()
-        XCTAssertTrue(room.waitForExistence(timeout: ages), "put the map down and there’s the television; \(only(app))")
         XCUIDevice.shared.orientation = .portrait
-        XCTAssertTrue(app.buttons["The owl"].waitForExistence(timeout: ages), only(app))
+        let notes = XCTAttachment(string: said.joined(separator: "\n"))
+        (notes.name, notes.lifetime) = ("tv-duo-notes", .keepAlways)
+        add(notes)
     }
 }

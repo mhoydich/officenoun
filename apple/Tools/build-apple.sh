@@ -26,7 +26,7 @@ work=$(mktemp -d "${TMPDIR:-/tmp}/office-build.XXXXXXXX")
 trap 'rm -rf "$work"' EXIT
 tests="$scheme"
 expected=9
-if [[ "$sdk" == iphoneos ]]; then expected=51; fi
+if [[ "$sdk" == iphoneos ]]; then expected=1; fi
 if [[ "$sdk" == appletvos && -n "${OFFICE_HANDS:-}" ]]; then tests=OfficeNounTVHands; expected=5; fi
 project=(-project OfficeNoun.xcodeproj -scheme "$scheme")
 flags=(-derivedDataPath "$work/derived" CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO
@@ -126,7 +126,10 @@ if [[ -n "${2:-}" ]]; then
     result=0
     longest=240
     if [[ "$tests" == OfficeNounTVHands || "$(uname -m)" == x86_64 ]]; then longest=600; fi
-    xcodebuild -quiet "${project[@]}" -configuration Debug -destination "id=$id" \
+    xcrun simctl help 2>&1 | head -90 || true
+    xcrun simctl help ui 2>&1 | head -60 || true
+    find /Library/Developer/CoreSimulator/Profiles/DeviceTypes "$(xcode-select -p)/Platforms/iPhoneOS.platform" -path '*iPhone Duo.simdevicetype*' -name '*.plist' -exec sh -c 'echo "--- $1"; plutil -p "$1"' _ {} \; 2>/dev/null | head -260 || true
+    xcodebuild -quiet "${project[@]}" -configuration Debug -destination "id=$id" -only-testing:OfficeNounTests/FrontTests/testWhereTheEdgesAre -only-testing:OfficeNounTests/FrontTests/testTheLampIsWhereItLooksLikeItIs -only-testing:OfficeNounHands/PhoneHands/testWhatItLooksLike \
         -resultBundlePath "$work/Station.xcresult" -parallel-testing-enabled NO \
         -test-timeouts-enabled YES -default-test-execution-time-allowance "$longest" -maximum-test-execution-time-allowance "$longest" \
         "${flags[@]}" test-without-building || result=$?

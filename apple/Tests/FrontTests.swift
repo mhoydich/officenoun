@@ -246,6 +246,31 @@ final class FrontTests: XCTestCase {
     }
 
     /// The lamp's the way out of every room, so it has to be where it looks like it is, for anybody who's listening instead of looking. Even in a room that opens with nothing else in it yet.
+    @MainActor func testWhereTheEdgesAre() async throws {
+        let office = try Office(at: Self.busy)
+        defer { office.shut() }
+        Self.listening(true)
+        defer { Self.listening(false) }
+        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.first as? UIWindowScene), window = UIWindow(windowScene: scene), library = office.house.library
+        defer { (window.isHidden, window.rootViewController) = (true, nil) }
+        var said = ["scene \(scene.coordinateSpace.bounds) screen \(scene.screen.bounds) scale \(scene.screen.scale) way up \(scene.interfaceOrientation.rawValue)"]
+        let rooms: [(String, AnyView)] = [
+            ("an empty one", AnyView(Color.black.wayOut {}.accessibilityAction(.escape) {})),
+            ("colleagues", AnyView(Colleagues(roster: library.roster, today: 128, onClose: {}))),
+            ("the lecture hall", AnyView(Lecture(library: library, clock: { Self.busy }, onClose: {}))),
+            ("the track", AnyView(Trackside(roster: library.roster, today: 128, clock: { Self.busy }, onClose: {}))),
+            ("colleagues again", AnyView(Colleagues(roster: library.roster, today: 128, onClose: {})))
+        ]
+        for (name, room) in rooms {
+            window.rootViewController = UIHostingController(rootView: room)
+            window.isHidden = false
+            try await Task.sleep(for: .seconds(2))
+            said.append("\(name): window \(window.bounds) edges \(window.safeAreaInsets) wide \(window.traitCollection.horizontalSizeClass.rawValue) tall \(window.traitCollection.verticalSizeClass.rawValue) lamp \(Self.heard("Back to the desk", in: window)?.accessibilityFrame ?? .zero)")
+        }
+        let notes = XCTAttachment(string: said.joined(separator: "\n"))
+        (notes.name, notes.lifetime) = ("tv-duo-edges", .keepAlways)
+        add(notes)
+    }
     @MainActor func testTheLampIsWhereItLooksLikeItIs() async throws {
         let office = try Office(at: Self.busy)
         defer { office.shut() }
