@@ -199,7 +199,7 @@ private struct Inside: View {
         ZStack(alignment: .bottomTrailing) {
             if let lesson = Self.lesson(house, now), let picture = house.library.art("cards/" + lesson.card, maxPixels: 520) {
                 Image(decorative: picture, scale: 1).resizable().interpolation(.high).scaledToFit()
-                    .frame(maxWidth: size.width * 0.42, maxHeight: size.height - floor - 16)
+                    .frame(maxWidth: size.width * 0.42, maxHeight: size.height - floor - 16, alignment: .bottomTrailing) // hard against the side, so the words know where it starts
                     .shadow(color: Look.bulb.opacity(0.55), radius: 9)
                     .padding(.trailing, 9)
                     .padding(.bottom, floor + 8)
