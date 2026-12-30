@@ -111,13 +111,27 @@ test("the help page answers what people will ask, and has somewhere to write to"
   const words = seen(support);
   assert.match(support, /<p class="short">write to us at <a href="mailto:hello@officenoun\.xyz">hello@officenoun\.xyz<\/a>\./, "before anything else");
   assert.ok(words.includes("in the app, tap the owl, and scroll to the top of his map. help and privacy are there. if your letters are set very big, they’re at the bottom."));
-  assert.deepEqual([...support.matchAll(/<h2>([^<]*)<\/h2>/g)].map((found) => found[1]), ["if it stays dark", "if the channel won’t play", "if there’s no sound", "to get back to where you were", "if a bell never rings", "if your phone can’t find the television", "the widget", "to start again", "if one of the pictures is yours"]);
-  assert.match(words, /if it stays dark it needs a signal the first time, to fetch the pictures\. after that it opens with the ones it has\./);
+  assert.deepEqual([...support.matchAll(/<h2>([^<]*)<\/h2>/g)].map((found) => found[1]), ["if it goes dark", "if there’s no sound", "if nothing happens when you turn the phone", "if the films or the paper won’t come", "to get back to where you were", "if a bell never rings", "the widget", "to start again", "if you know better about a picture", "if you’ve got the office’s own copy"]);
+  assert.match(words, /if it goes dark the lamp over the picture’s a switch, so touch it\./);
+  assert.match(words, /the pictures don’t, because they came with the app\./);
   // With the ring switch on silent the app has to guess, and a wrong guess takes one more press.
   assert.match(words, /ring switch .* press the little speaker in the room, or turn the volume up\. if the speaker gets a line through it, press it once more\./);
-  assert.match(words, /tap the screen, press the x to go back to the room/, "the x hides after a few seconds");
   assert.match(words, /to start again delete the app and install it again\./);
-  assert.match(words, /if one’s yours and you’d rather it wasn’t there, write to us and it comes down the same day\./);
+  assert.match(words, /write to us and we’ll put it right in the next copy\./, "they're built in, so it can't be the same day");
+});
+
+test("what's only in the office's own copy is kept together at the end", () => {
+  const start = support.indexOf("<h2>if you’ve got the office’s own copy</h2>"), all = seen(support.slice(0, start)), ours = seen(`<body>${support.slice(start)}`);
+  assert.ok(start > 0);
+  assert.doesNotMatch(all, /television|channel|local network|look up|signal the first time/, "most people haven't got one of those");
+  assert.match(ours, /it needs a signal the first time\. after that it opens with the ones it has\./);
+  assert.match(ours, /tap the screen, press the x to go back to the room/, "the x hides after a few seconds");
+  assert.match(ours, /find office noun and turn on local network\./);
+  assert.match(ours, /if one’s yours and you’d rather it wasn’t there, write to us and it comes down the same day\./);
+
+  const later = appPart.indexOf("<h3>the office’s own copy</h3>"), first = seen(`<body>${appPart.slice(0, later)}`);
+  assert.ok(later > 0);
+  assert.doesNotMatch(first, /television|channel|pages\.dev|cloudflare(?!\.com)|fourth/);
 });
 
 test("the privacy page has a part for the app, and it says what the app does", () => {
@@ -125,21 +139,22 @@ test("the privacy page has a part for the app, and it says what the app does", (
   assert.match(privacy, /<a href="#app">your part’s further down\.<\/a>/, "the app opens the top of the page");
   for (const line of [
     "there’s nothing to sign in to. it has no ads and no trackers in it.",
-    "by itself it talks to this website, officenoun.xyz, and to our two tv stations, walls-tv.officenoun.pages.dev and live.officenoun.pages.dev. at the track there’s one more, and it’s further down.",
-    "at the front desk it also asks what’s on, and for the office paper and the list of films",
+    "the pictures come with it. by itself it only talks to this website, officenoun.xyz. at the track there’s one more place, and it’s further down.",
+    "it asks this website what time it is, and for the office paper if the one it has is over twenty minutes old. at the front desk it asks for the list of films, and a film comes when you start it.",
+    "it has our two tv stations in it, walls-tv.officenoun.pages.dev and live.officenoun.pages.dev, and it asks them what’s on. they’re on cloudflare.",
     "while you’re there, your phone asks drand.sh for it, or drand.cloudflare.com. they can see your internet address, and that somebody wanted a number.",
     "if you touch a bell, your phone asks if we can send you notifications. it makes them itself, a week at a time. they don’t come from us, and we can’t tell who’s asked for what.",
     "it tells the television the name you picked, which noun you are and what your fingers are doing, and that stays in the room",
-    "a picture or a postcard goes as a link, and your phone fetches the page first, to show you what you’re sending. a picture’s page is on this website. a postcard’s is on elsegundo.xyz, which is ours too.",
+    "one of the pictures, a postcard or the magazine goes as a link, and your phone fetches the page first, to show you what you’re sending. a picture’s page belongs to the museum that has the real one. a postcard’s is on elsegundo.xyz, which is ours too, and the magazine’s is here.",
     "if the one it has is over ten minutes old",
     "github keeps the internet addresses of people who visit, for security",
-    "the live channels come from the tv stations, which are on cloudflare",
     "when one comes off our walls, another goes up in its place, and your phone deletes its copy the next time it gets the list",
-    "it remembers a few things: whether you want the sound on, what the owl’s already told you, when you were last in and how many times you’ve been, which bells you’ve touched, who you’ve had on your forehead that day in new here, and your name for the games on the television",
+    "it remembers a few things: whether you want the sound on, what the owl’s already told you, when you were last in and how many times you’ve been, which bells you’ve touched, and who you’ve had on your forehead that day in new here. in the magazine it’s the days you’ve crossed off and whatever you drew on page thirteen. they’re on your phone and we can’t see them.",
+    "your phone remembers the name for next time",
     "it feels which way you’re holding the phone, so it can lean the room a little",
     "it notices how loud you’ve got it, and if you’re plugged in or saving the battery. none of that leaves your phone",
     "we don’t keep the scores",
-    "a yes lets the app add pictures, and the pass is the only one it adds. it can’t see the ones you’ve got.",
+    "a yes lets the app add pictures, and passes are the only ones it adds. it can’t see the ones you’ve got.",
     "links open in your browser, or in the app they belong to",
     "the widget works by itself on your phone",
     "if you’ve agreed to share with app makers, apple also tells us how often it’s opened and when it crashes",
