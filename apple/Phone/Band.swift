@@ -302,13 +302,13 @@ final class Mixer: Sendable {
         var volume: Float = 0, want: Float = 0, turn: Float = 0, shake: Float = 1, dice: UInt32 = 5
     }
 
-    /// Dry paper is hundreds of little clicks, no two alike, and more of them the faster it goes. It hasn't got a note.
+    /// A page of a magazine is big and soft. Slowly, it's a crinkle here and there, no two alike. Quickly, it's mostly the air it pushes about. It hasn't got a note.
     private struct Rustle {
-        /// One crackle dying away: how far round it goes each sample, how much is left, and where it's got to.
+        /// One crinkle dying away: how far round it goes each sample, how much is left, and where it's got to.
         struct Click { var turn: Float = 0, fades: Float = 0, now: Float = 0, before: Float = 0, side: Float = 0 }
         var clicks = [Click](repeating: Click(), count: 8)
         var speed: Float = 0, want: Float = 0, side: Float = 0
-        var next = 0, low: Float = 0, lower: Float = 0, uneven: Float = 0.5
+        var next = 0, low: Float = 0, lower: Float = 0, soft: Float = 0, uneven: Float = 0.5
         var dice: UInt64 = 2027
         /// Anything from 0 up to 1.
         mutating func roll() -> Float {
@@ -418,21 +418,23 @@ final class Mixer: Sendable {
         for i in 0..<frames {
             // It starts and stops as quickly as a hand does.
             rustle.speed += (rustle.want - rustle.speed) * (rustle.want > rustle.speed ? 0.0012 : 0.0007)
-            let speed = rustle.speed, chance = (speed * 48 + speed * speed * 6) / Float(rate)
+            let speed = rustle.speed, chance = speed * 16 / Float(rate)
             if rustle.roll() < chance {
                 // Most of them are tiny, and now and then there's a big one, if it's going fast enough to make one.
-                let size = 0.016 * min(9, 4 + speed, pow(rustle.roll() + 0.004, -0.62)) * min(1, 0.6 + speed / 16), pitch = 2100 + 6900 * pow(rustle.roll(), 1.25)
-                var click = Rustle.Click(turn: 2 * .pi * pitch / Float(rate), fades: exp(-1 / (Float(rate) * (0.00007 + 0.00055 * rustle.roll() * rustle.roll()))), side: rustle.roll() * 1.2 - 0.6)
-                click.now = size * (rustle.roll() < 0.5 ? -1 : 1)
+                let size = 0.027 * min(6, 3 + speed / 2, pow(rustle.roll() + 0.004, -0.62)), pitch = 500 + 2300 * pow(rustle.roll(), 1.6)
+                var click = Rustle.Click(turn: 2 * .pi * pitch / Float(rate), fades: exp(-1 / (Float(rate) * (0.0003 + 0.0009 * rustle.roll() * rustle.roll()))), side: rustle.roll() * 1.2 - 0.6)
+                // It comes up from nothing, or it's a tick.
+                click.now = size * sin(click.turn) * (rustle.roll() < 0.5 ? -1 : 1)
                 rustle.clicks[rustle.next] = click
                 rustle.next = (rustle.next + 1) % rustle.clicks.count
             }
-            // And the air it pushes about, which is only a breath.
+            // And the air it pushes about, which is only a breath. The faster it goes, the higher that is.
             if i & 63 == 0 { rustle.uneven += (rustle.roll() - rustle.uneven) * 0.22 }
-            let air = rustle.roll() - 0.5
-            rustle.low += (air - rustle.low) * 0.62
-            rustle.lower += (rustle.low - rustle.lower) * 0.24
-            let breath = (rustle.low - rustle.lower) * speed * speed * 0.00052 * (0.4 + 1.2 * rustle.uneven)
+            let air = rustle.roll() - 0.5, high = 0.1 + 0.014 * speed
+            rustle.low += (air - rustle.low) * high
+            rustle.lower += (rustle.low - rustle.lower) * 0.05
+            rustle.soft += (rustle.low - rustle.lower - rustle.soft) * high
+            let breath = rustle.soft * speed / (speed + 6) * 0.5 * (0.1 + 3.6 * rustle.uneven * rustle.uneven)
             var l = breath * (1 - max(0, pan)), r = breath * (1 + min(0, pan))
             for k in rustle.clicks.indices where abs(rustle.clicks[k].now) + abs(rustle.clicks[k].before) > 0.00001 {
                 let click = rustle.clicks[k], next = 2 * click.fades * cos(click.turn) * click.now - click.fades * click.fades * click.before
