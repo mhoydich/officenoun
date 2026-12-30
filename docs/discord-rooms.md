@@ -46,6 +46,27 @@ on the bot's page in Discord's developer portal, under **Bot**.
 Run **Tidy the rooms** with `ROOM/MESSAGE_ID`, a space between each. It's for scams, spam, and secret words somebody
 posted by mistake. Ordinary disagreement stays up.
 
+## keep people safe
+
+**Guard the rooms** looks round every ten minutes (`scripts/discord-guard.mjs`). It takes a message down when it's:
+
+- somebody buying or renting wallets, asking for secret words, or telling you to "verify" or "sync" one
+- a link to a site pretending to be us, Discord, or a wallet; an invite to another server; a program to download
+- the same thing posted three times in an hour, or everybody called to a strange link
+- spelled to get past a filter ("oId waIIet")
+
+It also puts whoever posted it **outside**: a role that can't see any room. Nobody's banned, and it can be undone. Somebody
+who's been here two weeks isn't put outside for a bad link, only for the clear cases. The crew, the front desk and the owner never are.
+Anybody who comes in named like staff goes outside too. A room gets one short note, and not another while that one's in sight.
+
+A short link (bit.ly and so on) comes down with a note saying to put the long one up.
+
+The log says how many and where. Who, what and why are printed sealed: save the log and use `scripts/discord-open.mjs`.
+Each person has a code in there. To let them back in, run it by hand with the code in `back`.
+To put somebody out by hand, give it `ROOM/MESSAGE_ID` in `out`.
+
+It's no match for Discord's own filters, which stop things before they're posted. Those need **Manage Server** on the bot's role.
+
 ## what the chain says
 
 **Tell the rooms** runs every 15 minutes (`scripts/discord-chain.mjs`). It says something when:
