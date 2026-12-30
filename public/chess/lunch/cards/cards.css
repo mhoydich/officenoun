@@ -1,0 +1,31 @@
+@font-face{font-family:"Barlow";font-weight:500;font-display:swap;src:url(../../../pickle/fonts/barlow-500.woff2) format("woff2")}
+@font-face{font-family:"Barlow";font-weight:700;font-display:swap;src:url(../../../pickle/fonts/barlow-700.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:800;font-display:swap;src:url(../../../pickle/fonts/barlow-condensed-800.woff2) format("woff2")}
+*{box-sizing:border-box}body{margin:auto;max-width:1110px;padding:0 clamp(14px,4vw,54px);background:#fcf5e3;color:#142647;font:500 18px/1.4 Barlow,system-ui,sans-serif}
+header,footer,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{margin-top:18px;border-top:4px solid;border-bottom:1px solid;padding:12px 0}
+header strong{font:700 25px Georgia,serif;letter-spacing:-1px}
+small,.tag,footer,nav button{font:700 12px/1.4 Barlow,monospace;text-transform:uppercase;letter-spacing:1.6px}
+.tag{color:#ac301d} h1,h2{font-family:'Barlow Condensed',Impact,sans-serif;font-weight:800;line-height:.95;text-transform:uppercase;margin:0} h1{font-size:clamp(52px,7.3vw,95px);letter-spacing:-.02em}h2{font-size:clamp(36px,4.3vw,57px)}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(28px,6vw,88px);margin:clamp(18px,3vw,40px) 0;align-items:center}
+figure{margin:0;text-align:center;min-width:0}
+button,a{font:inherit;font-weight:700;color:inherit;cursor:pointer;touch-action:manipulation}
+#card{display:block;margin:0 auto;width:min(100%,48vh);border:0;box-shadow:0 2px 0 #142647,0 10px 20px #14264722;aspect-ratio:174/236;padding:0;background:transparent}
+#card img{width:100%;height:auto;display:block}
+button,a:focus-visible,button:focus-visible{outline-offset:3px}
+:focus-visible{outline:3px solid #b52b13}
+figcaption{margin:15px 0 0;font:italic 15px Georgia,serif}
+nav{flex-wrap:nowrap;gap:6px;margin:25px 0;padding:11px 0;border-block:1px solid}
+nav button{min-width:0;flex:1;min-height:48px;border:none;background:none;padding:0 0 4px;letter-spacing:.04em}
+nav img{width:100%;display:block;image-rendering:pixelated;margin-bottom:2px}
+nav button[aria-pressed=true]{background:#142647;color:#fcf5e3;box-shadow:0 0 0 2px #142647}
+#intro{margin:7px 0 0}#copy{font:italic clamp(19px,2.2vw,26px)/1.35 Georgia,serif;margin:14px 0 16px;min-height:2.7em}
+#label{margin:0 0 8px}#move{font-size:16px}
+.row{justify-content:start;gap:9px}
+.row>*{border:2px solid #142647;text-decoration:none;padding:10px 15px;min-height:48px;background:transparent;font-size:16px}
+.row a:first-child{color:#fff8e6;background:#142647}
+.row a:hover,.row button:hover{background:#ffd35b;color:#142647}
+#save{display:inline-block;margin-top:16px;font-size:15px;text-underline-offset:4px}
+footer{border-top:1px solid;padding:14px 0 28px;letter-spacing:.05em}footer a{letter-spacing:0}
+@media(max-width:720px){main{display:flex;flex-direction:column;gap:14px;margin-top:14px}section,figure{width:100%}#card{width:min(69vw,35vh,290px)}header{margin-top:10px;padding:9px 0}header strong{font-size:22px}header small{font-size:11px;letter-spacing:1px}h1{font-size:clamp(32px,10.7vw,54px)}#intro{display:none}nav{margin:11px 0 15px;gap:4px;padding:7px 0}nav button{font-size:11px}#copy{font-size:18px;min-height:0;margin:9px 0}.row>*{padding:9px 11px}figcaption{margin-top:10px}}
+header a{text-decoration:none}#save{margin-right:14px}nav button:focus-visible{outline-offset:3px}

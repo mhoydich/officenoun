@@ -174,7 +174,7 @@
       "coinLabel": "Cleared cuts only",
       "disclosure": "Platform paid-promotion toggle + visible caption label",
       "limit": "9:16 portrait MP4; under 12 hours for YouTube archive rules",
-      "notes": "YouTube is live in data/everywhere.json; TikTok, Reels, and paid vertical placements are still coming. Modeled on the Five Doors and Fourth Watch cuts."
+      "notes": "Listed as coming in data/everywhere.json. Modeled on the Five Doors and Fourth Watch cuts."
     },
     {
       "id": "substack-classified",
