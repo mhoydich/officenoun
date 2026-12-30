@@ -125,6 +125,10 @@ final class FrontTests: XCTestCase {
             let reading = await within { !Doorman.indoors && Doorman.upright && !museum.watched }
             XCTAssertTrue(reading, "out of \(room)")
         }
+        // Anything he's never heard of is the front door.
+        try follow("officenoun://home")
+        let home = await within { museum.watched && !Doorman.upright }
+        XCTAssertTrue(home)
         // This copy's only got the one channel, so the office is the desk.
         office.memory.removeObject(forKey: "desk")
         try follow("officenoun://office")

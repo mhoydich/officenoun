@@ -80,6 +80,8 @@ final class House {
     }
 
     func greet() async { await welcome.hello() }
+    /// So he needn't tell you there are magazines.
+    func tookOne() { memory.set(true, forKey: "magazine") }
 
     /// You're somebody else after midnight in El Segundo.
     func watchTheCalendar() async {
@@ -267,6 +269,7 @@ struct Front: View {
     private func read(_ page: Int) {
         if let issue, !issue.putBack { return issue.wanted = page }
         start(nil)
+        house.tookOne()
         issue = Issue(folder: house.folder, roster: house.library.roster, page: page)
     }
 
