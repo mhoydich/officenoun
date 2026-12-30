@@ -1,0 +1,41 @@
+# Takes scams and dangerous links down, and puts whoever posted them outside. See docs/discord-rooms.md.
+name: Guard the rooms
+
+on:
+  schedule:
+    - cron: "4,14,24,34,44,54 * * * *"
+  workflow_dispatch:
+    inputs:
+      out:
+        description: ROOM/MESSAGE_ID to take down, putting whoever wrote it outside. Or person/MARK
+        required: false
+        type: string
+      back:
+        description: the code from the sealed report, to let somebody back in
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: discord-guard
+  cancel-in-progress: false
+
+jobs:
+  guard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Look round the rooms
+        env:
+          # through the environment, never pasted into the shell line
+          OUT: ${{ inputs.out }}
+          BACK: ${{ inputs.back }}
+          DISCORD_TOKEN: ${{ secrets.DISCORD_TOKEN }}
+          DISCORD_GUILD_ID: ${{ secrets.DISCORD_GUILD_ID }}
+        run: node scripts/discord-guard.mjs
