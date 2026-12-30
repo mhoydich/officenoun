@@ -5,7 +5,7 @@ const { min, max, abs, floor, round, exp } = Math, find = name => document.query
 const brush = it => it.getContext('2d', { willReadFrequently: true }), stage = find('main'), light = find('canvas'), lamp = brush(light), ruler = brush(make('canvas'))
 const calm = matchMedia('(prefers-reduced-motion)'), mouse = matchMedia('(pointer: fine)').matches, TINTS = [0xff704e, 0xffc446, 0x81ddc7, 0xb8b8ef, 0xff9fb0, 0x9de07c]
 
-// people is everybody you might be, and the first one's you.
+// people is everybody you might be, you first.
 let page = 'you', scene = make('section'), part = {}, game, world, players = [], people = [], me = { colorHex: 0xffecb4 }, watch, drum
 let seated, choosing, chosen, swapped, bill, swiping, stride = 0, pull = 0, far = 0, now = 0
 const you = { id: Q.somebody() }, line = { tries: 0 }, since = {}, fingers = new Map(), shine = new Q.Shine(), strum = new Q.Strum(), nudge = new Q.Nudge()
@@ -409,7 +409,7 @@ function frame(ms) {
 function mind(t) {
 	const away = since.away ? t - since.away : 0, late = away > 4.6, next = away > 13 ? 'lost' : seated && away > (page === 'up' ? 3 : 0.6) ? 'back' : page
 	if (page !== 'lost' && (next !== page || late && !since.late)) { since.late = late; go(next) }
-	stage.classList.toggle('hands', page === 'seat' && (part.is === 'gate' || t - since.touched < 2.6))
+	stage.classList.toggle('hands', page === 'seat' && !bill && (part.is === 'gate' || t - since.touched < 2.6))
 	if (!line.token) return
 	if (page === 'up' && t - since.up > (Q.busy(part) ? 0.8 : 2.3)) go('seat')
 	if (since.changed && (page === 'up' || t - since.changed > 0.3)) {
