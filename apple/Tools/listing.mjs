@@ -99,7 +99,7 @@ const keep = pictures => writeFileSync(new URL("pictures.json", LISTING), `${JSO
 
 // What's private on the page, and what each is called when it's given to one run.
 const PRIVATE = { copyright: "COPYRIGHT", contactFirstName: "REVIEW_FIRST_NAME", contactLastName: "REVIEW_LAST_NAME", contactEmail: "REVIEW_EMAIL", contactPhone: "REVIEW_PHONE" };
-const given = env => Object.fromEntries(Object.entries(PRIVATE).map(([key, name]) => [key, env[name]?.trim()]));
+const given = env => Object.fromEntries(Object.entries(PRIVATE).map(([key, name]) => [key, env[name]?.trim()]).filter(([, value]) => value));
 
 /** The same line to Apple, except that its errors never repeat anything private. pageFor reads all of that before anything's changed. */
 function careful(apple, env) {
@@ -314,21 +314,21 @@ function categories(apple, info, [first, second]) {
 }
 
 /** What Apple has stays as it is, and what it hasn't got can only come from a person. */
-async function readContact(apple, { version }, files, env) {
-  const personal = (what, key) => theirs => {
-    const ours = given(env)[key];
-    return { what, key, ours, state: theirs[key] ? "same" : ours ? "missing" : "person" };
-  };
-  return [
-    await group(apple, "appStoreVersions", () => version, [personal("copyright line", "copyright")]),
-    await group(apple, "appStoreReviewDetails", () => reviewOf(apple, version), [
-      personal("first name", "contactFirstName"),
-      personal("last name", "contactLastName"),
-      personal("email address", "contactEmail"),
-      personal("phone number", "contactPhone"),
-    ], { parent: { appStoreVersion: to("appStoreVersions", version?.id) } }),
-  ];
-}
+const personal = (what, key, ours) => theirs => ({ what, key, ours: ours[key], state: theirs[key] ? "same" : ours[key] ? "missing" : "person" });
+
+/** Somebody Apple's reviewers can ring. */
+const contactWith = ours => [
+  personal("first name", "contactFirstName", ours),
+  personal("last name", "contactLastName", ours),
+  personal("email address", "contactEmail", ours),
+  personal("phone number", "contactPhone", ours),
+];
+const contactOn = (apple, version, ours) => group(apple, "appStoreReviewDetails", () => reviewOf(apple, version), contactWith(ours), { parent: { appStoreVersion: to("appStoreVersions", version?.id) } });
+
+const readContact = async (apple, { version }, files, env) => [
+  await group(apple, "appStoreVersions", () => version, [personal("copyright line", "copyright", given(env))]),
+  await contactOn(apple, version, given(env)),
+];
 
 async function readRating(apple, { info }, files) {
   const spaced = key => key.replace(/[A-Z]/g, letter => ` ${letter.toLowerCase()}`);
@@ -416,15 +416,30 @@ const ready = (page, { shared, things }) => shared && page.busy ? [] : things.fi
 const waiting = (page, { shared, things }) => shared && page.busy ? things.filter(isWrong) : [];
 
 /** What no script can settle, or not yet. */
-function leftOver(page, groups) {
+function leftOver(page, groups, command = cue(page, "put contact")) {
   const those = wanted => groups.flatMap(({ things }) => things.filter(({ state }) => state === wanted));
   const [stuck, undecided, personal, box] = [groups.flatMap(group => waiting(page, group)), those("undecided"), those("person"), those("box")];
   return [
     stuck.length && `Has to wait: ${names(stuck)}. Every device shares that, and another one's version is with Apple.`,
     undecided.length && `Still for somebody to decide: ${names(undecided)}. The answer goes in Release/Listing.`,
-    personal.length && `Only a person has these: ${names(personal)}. Type them on Apple's page, or give them to one run of ${cue(page, "put contact")}.`,
+    personal.length && `Only a person has these: ${names(personal)}. Type them on Apple's page, or give them to one run of ${command}.`,
     box.length && `Only a person can change this: ${names(box)}${box[0].how}. It's under Pricing and Availability on Apple's page.`,
   ].filter(Boolean);
+}
+
+/** Says how one part of a page stands, and what to do about it. True if that's nothing. */
+function tell(title, things, same, todo, say) {
+  if (things.every(({ state }) => state === "same")) {
+    say(`${title}: ${same}.`);
+    return true;
+  }
+  say(`${title}:`);
+  for (const { what, how } of things.filter(({ state }) => state === "different")) say(`  Different: ${what}${how}.`);
+  const missing = things.filter(({ state }) => state === "missing");
+  if (missing.length) say(`  Missing: ${names(missing)}.`);
+  for (const line of todo) say(`  ${line}`);
+  if (things.some(({ state }) => state === "same")) say(`  The rest is ${same}.`);
+  return false;
 }
 
 // --- the commands ---
@@ -435,20 +450,9 @@ async function look(apple, page, files, say) {
   let done = Boolean(page.version && WHERE[stateOf(page.version)]);
   for (const [part, { title, read }] of Object.entries(PARTS)) {
     const groups = await read(apple, page, files, {});
-    const things = groups.flatMap(({ things }) => things);
-    const same = part === "contact" ? "there" : "the same as the files";
-    if (things.every(({ state }) => state === "same")) {
-      say(`${title}: ${same}.`);
-      continue;
-    }
-    done = false;
-    say(`${title}:`);
-    for (const { what, how } of things.filter(({ state }) => state === "different")) say(`  Different: ${what}${how}.`);
-    const missing = things.filter(({ state }) => state === "missing");
-    if (missing.length) say(`  Missing: ${names(missing)}.`);
-    if (groups.some(group => ready(page, group).length) && !(page.version && inTheWay(page, part))) say(`  ${cue(page, `put ${part}`)} puts that right.`);
-    for (const line of leftOver(page, groups)) say(`  ${line}`);
-    if (things.some(({ state }) => state === "same")) say(`  The rest is ${same}.`);
+    const able = groups.some(group => ready(page, group).length) && !(page.version && inTheWay(page, part));
+    const todo = [...able ? [`${cue(page, `put ${part}`)} puts that right.`] : [], ...leftOver(page, groups)];
+    done = tell(title, groups.flatMap(({ things }) => things), part === "contact" ? "there" : "the same as the files", todo, say) && done;
   }
   for (const [title, read] of [["Pictures", lookAtPictures], ["Build", lookAtBuild]]) {
     const { fine, line } = await read(apple, page, files);
@@ -866,6 +870,12 @@ export async function main([command, ...rest], { say = line => console.log(line)
     return 1;
   }
 }
+
+// For outside.mjs, which reads and writes the same kinds of things for people who aren't in the store yet.
+export {
+  DEVICES, PRIVATE, WHERE, YES, all, buildsOf, careful, choice, contactOn, contactWith, cue, explain, given, group, inOurs,
+  isWrong, leftOver, make, maybe, names, pageFor, plain, reviewOf, shut, tell, text, thing, to,
+};
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   process.exitCode = await main(process.argv.slice(2));

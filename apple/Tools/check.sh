@@ -22,7 +22,7 @@ case "${1:-offline}" in
         xmllint --noout --nonet OfficeNoun.xcodeproj/xcshareddata/xcschemes/*.xcscheme
         bash Tests/allowed.sh
         if command -v node >/dev/null; then
-            node --test Tests/connect.test.mjs Tests/listing.test.mjs
+            node --test Tests/connect.test.mjs Tests/listing.test.mjs Tests/outside.test.mjs
         else
             echo "Skipped the App Store Connect checks: they need Node."
         fi
