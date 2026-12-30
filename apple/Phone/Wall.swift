@@ -117,7 +117,7 @@ struct Corridor: View, Animatable {
                 if Round.isDoor(place) {
                     Doorway(place: place, museum: museum, senses: senses, plan: plan).offset(x: x)
                 } else {
-                    Hanging(place: place, museum: museum, senses: senses, plan: plan).offset(x: x)
+                    Hanging(place: place, museum: museum, senses: senses, plan: plan, away: away).offset(x: x)
                 }
             }
             // Until he finds the switch there's nothing in here but two pairs of glasses.
@@ -207,12 +207,16 @@ struct Hanging: View {
     let museum: Museum
     let senses: Senses
     let plan: Plan
+    /// How far up to it you've stepped.
+    var away = 0.0
 
     var body: some View {
-        let picture = museum.gallery?.picture(at: place), box = plan.box(picture.map { museum.art.shape($0) } ?? 1), lit = museum.lit(place)
+        let picture = museum.gallery?.picture(at: place), shape = picture.map { museum.art.shape($0) } ?? 1, box = plan.box(shape), to = plan.close(shape), lit = museum.lit(place)
         ZStack(alignment: .topLeading) {
             Lamplight(wall: Look.wall(picture?.kind), box: box, plan: plan).opacity(lit ? 1 : 0)
-            Lamp(width: Plan.lamp(box), lit: lit, asks: museum.asking && place == museum.stop, still: museum.still).position(x: box.midX, y: box.minY - Plan.frame - 25)
+            Lamp(width: Plan.lamp(box), lit: lit, asks: museum.asking && place == museum.stop, still: museum.still)
+                // Up close, a tall picture's lamp is behind the phone's camera. The light's still there, and the brass isn't.
+                .opacity(to.minY - (Plan.frame + 15) * to.width / box.width < plan.top - 4 ? 1 - away : 1).position(x: box.midX, y: box.minY - Plan.frame - 25)
             Frame(picture: picture, museum: museum, senses: senses, lit: lit, size: box.size)
                 .frame(width: box.width + Plan.frame * 2, height: box.height + Plan.frame * 2)
                 .offset(x: box.minX - Plan.frame, y: box.minY - Plan.frame)

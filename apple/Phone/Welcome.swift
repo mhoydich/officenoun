@@ -34,6 +34,7 @@ final class Welcome {
         while museum.asleep, !Task.isCancelled { try? await Task.sleep(for: .milliseconds(200)) }
         try? await Task.sleep(for: .seconds(0.9))
         guard !Task.isCancelled, museum.watched else { return museum.regular = true }
+        guard !museum.wandered else { return (next, last) = (.lamp, museum.stop) } // you've found your feet already, and he isn't here
         museum.say("hello. this is a museum. everybody’s looking at this one right now.", for: 4.6)
         (next, last) = (.walk, museum.stop)
     }

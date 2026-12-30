@@ -318,6 +318,7 @@ struct Front: View {
         .overlay {
             if let arrival {
                 ClockIn(arrival: arrival, roster: house.library.roster, still: still, line: { house.greeting }, onStamp: house.senses.stamp, onLanding: { house.museum.held = false }, onDone: house.lobby.seen)
+                    .transition(.opacity)
             }
         }
     }
@@ -343,6 +344,7 @@ struct Front: View {
             channel = wanted
             television()
         case .visit(let door):
+            guard next == nil else { return }
             house.senses.doorway()
             house.doors.through = desk ? door : nil
             next = door
@@ -364,7 +366,7 @@ struct Front: View {
     /// Somebody's sent you, or he's rung and you've picked up. You've got somewhere to be, so there's no card, and whatever was out is put away.
     private func come(_ link: URL) {
         guard link.scheme == "officenoun" else { return }
-        house.lobby.sent()
+        withAnimation(.easeOut(duration: 0.25)) { house.lobby.sent() }
         let errand = Errand(link, channels: house.lobby.channels)
         house.doors.through = nil
         (next, desk) = (nil, errand == .desk)

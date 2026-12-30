@@ -97,10 +97,10 @@ struct Television: View {
 
     var body: some View {
         // The picture goes right to the edges, so somebody outside it has to say where the camera is.
-        GeometryReader { phone in set(under: phone.safeAreaInsets.top) }
+        GeometryReader { phone in set(under: phone.safeAreaInsets.top, beside: phone.safeAreaInsets.trailing) }
     }
 
-    private func set(under camera: CGFloat) -> some View {
+    private func set(under camera: CGFloat, beside: CGFloat) -> some View {
         GeometryReader { space in
             ZStack {
                 Color.black
@@ -116,7 +116,7 @@ struct Television: View {
                 }
                 Group {
                     listing
-                    buttons(space.size.width > space.size.height, camera)
+                    buttons(space.size.width > space.size.height, camera).padding(.trailing, space.size.width > space.size.height ? 0 : beside)
                 }
                 .opacity(controls ? 1 : 0)
                 .allowsHitTesting(controls)
@@ -196,10 +196,10 @@ struct Television: View {
     private func buttons(_ sideways: Bool, _ camera: CGFloat) -> some View {
         let top = sideways ? 14 : max(14, camera)
         return HStack(spacing: 6) {
-            Button(action: onClose) { Image(systemName: "xmark").frame(width: 48, height: 48) }.accessibilityLabel("Back to the room")
+            Button(action: onClose) { Image(systemName: "xmark").frame(width: 48, height: 48).contentShape(Rectangle()) }.accessibilityLabel("Back to the room")
             Spacer(minLength: 0)
             if both, sideways { dial(true).padding(.trailing, 8) }
-            Button(action: onSound) { Image(systemName: sounding ? "speaker.wave.2.fill" : "speaker.slash.fill").frame(width: 48, height: 48) }
+            Button(action: onSound) { Image(systemName: sounding ? "speaker.wave.2.fill" : "speaker.slash.fill").frame(width: 48, height: 48).contentShape(Rectangle()) }
                 .accessibilityLabel(sounding ? "Turn the sound off" : "Turn the sound on")
             AirPlay().frame(width: 48, height: 48).accessibilityLabel("AirPlay")
         }

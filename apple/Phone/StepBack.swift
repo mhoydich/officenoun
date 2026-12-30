@@ -20,7 +20,14 @@ struct StepBack<Place: View, Desk: View>: View {
     /// There's no desk to be drawn, or found by anybody listening, until you've started back towards it.
     @State private var laid = false
     @State private var pulling = false
+    /// On its way, one way or the other. You can send it back, and take hold of it once it's there.
+    @State private var moving = false
+    /// How far your finger had gone by then.
+    @State private var gone: CGFloat = 0
     @State private var blink = 0.0
+    @State private var turn = 0
+    /// How fast it was going when you let go of it, in whole trips a second.
+    @State private var flung = 0.0
 
     var body: some View {
         GeometryReader { space in
@@ -37,7 +44,7 @@ struct StepBack<Place: View, Desk: View>: View {
                         .allowsHitTesting(back && !pulling)
                     Dusk(part: part).allowsHitTesting(false)
                 }
-                place({ pull($0, whole) }, { letGo($0) })
+                place({ pull($0, whole) }, { letGo($0, whole) })
                     // All of this goes out to the edges of the glass, and whatever's in it is told there aren't any. The room has to know, or the camera's in the picture.
                     .safeAreaPadding(space.safeAreaInsets)
                     .frame(width: whole.width, height: whole.height)
@@ -71,24 +78,33 @@ struct StepBack<Place: View, Desk: View>: View {
     private func share(_ move: CGFloat, _ size: CGSize) -> Double { min(1, max(0, Double(move / (size.height * 0.5)))) }
 
     private func pull(_ move: CGFloat, _ size: CGSize) {
-        guard !still else { return }
+        guard !still, !back else { return }
+        guard !moving else { gone = move; return }
         if move > 0, !laid { laid = true }
-        pulling = move > 0
-        part = share(move, size)
+        pulling = move > gone
+        part = share(move - gone, size)
     }
     /// In the room, on the way back to the desk.
-    private func letGo(_ thrown: CGFloat) {
-        guard pulling || (still && thrown > 200) else { return }
+    private func letGo(_ thrown: CGFloat, _ size: CGSize) {
+        gone = 0
+        guard !back, pulling || ((still || moving) && thrown > 200) else {
+            if !back, !moving, part == 0 { laid = false }
+            return
+        }
+        if pulling { flung = (Double(thrown / (size.height * 0.5)) - part) * 4 }
         go(thrown > 200 || part > 0.5)
     }
 
     private func forward(_ move: DragGesture.Value, _ size: CGSize) {
         guard !still, back else { return }
+        guard !moving else { gone = -move.translation.height; return }
         pulling = true
-        part = 1 - share(max(0, -move.translation.height - 14), size)
+        part = 1 - share(max(0, -move.translation.height - max(14, gone)), size)
     }
     private func ended(_ move: DragGesture.Value, _ size: CGSize) {
+        gone = 0
         guard back else { return }
+        if pulling { flung = Double(move.velocity.height / (size.height * 0.5)) }
         go(move.predictedEndTranslation.height > -200)
     }
 
@@ -107,7 +123,16 @@ struct StepBack<Place: View, Desk: View>: View {
             }
             return
         }
-        withAnimation(.spring(response: 0.5, dampingFraction: 0.88)) { part = to ? 1 : 0 } completion: { if !back, !pulling { laid = false } }
+        turn += 1
+        let mine = turn
+        moving = true
+        let far = (to ? 1 : 0) - part, speed = abs(far) > 0.01 ? min(12, max(-12, flung / far)) : 0
+        flung = 0
+        withAnimation(.interpolatingSpring(duration: 0.5, bounce: 0.12, initialVelocity: speed)) { part = to ? 1 : 0 } completion: {
+            guard mine == turn else { return }
+            moving = false
+            if !back, !pulling { laid = false }
+        }
     }
 }
 

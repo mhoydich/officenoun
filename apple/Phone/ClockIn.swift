@@ -30,11 +30,12 @@ struct ClockIn: View {
         .task {
             guard await wait(until: Opening.speaks) else { return }
             says = line()
-            guard await wait(until: Opening.stamps + 0.07), left == nil else { return }
+            guard await wait(until: Opening.stamps + 0.07), left ?? .infinity >= Opening.stamps else { return }
             onStamp()
         }
         .task(id: left) {
-            guard await wait(until: left ?? Opening.whole - 0.1) else { return }
+            // The lamp when there's light to see it by. If nothing's to move, it comes up under the card as that goes.
+            guard await wait(until: still ? left ?? Opening.leaves : Opening.ends(left: left) - 0.1) else { return }
             onLanding()
             guard await wait(until: Opening.ends(left: left)) else { return }
             onDone()
@@ -77,6 +78,8 @@ struct ClockIn: View {
             Figure(poses: Cast.owl, side: plan.person, walking: false, lit: false, asleep: true, still: still, hops: false).position(x: plan.owl.midX, y: plan.owl.midY).opacity(sight.dark)
             EllipticalGradient(colors: [Look.bulb.opacity(0.2), Look.bulb.opacity(0.06), .clear]).frame(width: plan.size.width * 1.7, height: plan.size.height * 0.9)
                 .position(x: plan.clear.midX, y: at.card.minY + plan.size.height * 0.2).opacity(sight.card * sight.dark)
+            // Nobody's stepping down off this one, so they come up with the light, and the card goes down in front of them.
+            if sight.step == 0, sight.dark < 1, left ?? 1 >= Opening.hush { stepping(1, at).opacity(1 - sight.dark) }
             Timecard(arrival: arrival, roster: roster, sight: sight, at: at, still: still).offset(x: at.card.minX, y: at.card.minY + drop).opacity(there)
             if sight.step > 0 { stepping(sight.step, at) }
             words(plan).opacity(sight.line)
@@ -205,7 +208,7 @@ private struct Slip: View {
                 Text(Brief.missed(missed.count)).font(Look.medium(14, .footnote)).foregroundStyle(Look.ink.opacity(0.75))
             }
             .lineLimit(1)
-            .minimumScaleFactor(0.5)
+            .minimumScaleFactor(0.3)
             Spacer(minLength: 0)
             // The last few of them, as far down as their ties.
             HStack(spacing: -14) {

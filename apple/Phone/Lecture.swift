@@ -12,6 +12,9 @@ struct Lecture: View {
     @State private var showingSyllabus = false
     @State private var zoomedLesson: Lesson?
     @State private var swipeOffset: CGFloat = 0
+    /// When you were last pushing the slides along. Letting go of one isn't touching it.
+    @State private var slid = Date.distantPast
+    @GestureState private var touching = false
     @State private var touch = Touch()
 
     @Environment(\.accessibilityReduceMotion) private var still
@@ -125,7 +128,7 @@ struct Lecture: View {
                     .accessibilityHidden(true)
                 Text(synced ? "in class · \(activeIndex + 1) of \(count)" : "browsing · \(activeIndex + 1) of \(count)")
                     .font(Look.medium(13, .caption))
-                    .monospacedDigit()
+                    .monospacedDigit().lineLimit(1).minimumScaleFactor(0.5)
                     .foregroundStyle(synced ? Look.gilt : Look.cream.opacity(0.68))
             }
         }
@@ -259,11 +262,13 @@ struct Lecture: View {
         .animation(still ? nil : .spring(response: 0.46, dampingFraction: 0.88), value: activeIndex)
         .simultaneousGesture(
             DragGesture(minimumDistance: 22)
+                .updating($touching) { _, on, _ in on = true }
                 .onChanged { move in
                     guard abs(move.translation.width) > abs(move.translation.height) * 1.2 else { return }
                     swipeOffset = max(-80, min(80, move.translation.width))
                 }
                 .onEnded { move in
+                    slid = .now
                     let dx = move.predictedEndTranslation.width
                     withAnimation(still ? nil : .spring(response: 0.32, dampingFraction: 0.85)) {
                         swipeOffset = 0
@@ -276,6 +281,7 @@ struct Lecture: View {
                     }
                 }
         )
+        .onChange(of: touching) { if !touching, swipeOffset != 0 { withAnimation(still ? nil : .spring(response: 0.32, dampingFraction: 0.85)) { swipeOffset = 0 } } }
         .accessibilityAdjustableAction { direction in
             if direction == .increment {
                 stepOut(to: (activeIndex + 1) % count, forward: true)
@@ -290,6 +296,7 @@ struct Lecture: View {
             ? min(210, space.height * 0.30)
             : compact ? min(186, space.height * 0.30) : min(268, space.height * 0.32)
         return Button {
+            guard swipeOffset == 0, Date.now.timeIntervalSince(slid) > 0.3 else { return }
             zoomedLesson = lesson
         } label: {
             Group {

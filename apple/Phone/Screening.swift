@@ -20,6 +20,13 @@ struct Screening: View {
     @State private var watching: Film?
     @State private var floating = false
     @State private var dismissDrag: CGFloat = 0
+    /// The films whose page you've read some way down. Pulling on one of those is for the page. At its top it's for the room.
+    @State private var down: Set<String> = []
+    @State private var from: CGPoint?
+    @State private var pulls = true
+    /// When you last let go of a pull. Letting go of a poster isn't touching it.
+    @State private var slid = Date.distantPast
+    @GestureState private var touching = false
     @State private var touch = Touch()
 
     @Environment(\.accessibilityReduceMotion) private var still
@@ -88,6 +95,7 @@ struct Screening: View {
         .task {
             await loadBill()
         }
+        .onChange(of: touching) { if !touching, dismissDrag != 0 { withAnimation(still ? nil : .spring(response: 0.34, dampingFraction: 0.85)) { dismissDrag = 0 } } }
         .onChange(of: activeProgram) { _, _ in
             activeFilmID = shownFilms.first?.id
         }
@@ -109,6 +117,7 @@ struct Screening: View {
 
             VStack(spacing: 0) {
                 masthead(inset: inset, compact: compact, level: WayOut.level(under: space.safeAreaInsets.top))
+                    .dynamicTypeSize(...(space.size.height < 700 ? DynamicTypeSize.accessibility1 : .accessibility5))
                 if let programs = bill?.programs, programs.count > 1 {
                     programStrip(programs: programs, inset: inset)
                 }
@@ -128,14 +137,17 @@ struct Screening: View {
         }
         .simultaneousGesture(
             DragGesture(minimumDistance: 24)
+                .updating($touching) { _, on, _ in on = true }
                 .onChanged { move in
-                    guard move.translation.height > 0,
+                    if from != move.startLocation { (from, pulls) = (move.startLocation, activeFilmID.map { !down.contains($0) } ?? true) }
+                    guard pulls, move.translation.height > 0,
                           move.translation.height > abs(move.translation.width) * 1.4 else { return }
                     dismissDrag = move.translation.height * 0.65
                 }
                 .onEnded { move in
+                    slid = .now
                     let pulled = move.translation.height > 110 || move.predictedEndTranslation.height > 240
-                    if move.translation.height > abs(move.translation.width) * 1.4, pulled {
+                    if pulls, move.translation.height > abs(move.translation.width) * 1.4, pulled {
                         touch.feel(Touch.off)
                         onClose()
                     } else {
@@ -264,6 +276,7 @@ struct Screening: View {
         return ScrollView(.vertical) {
             VStack(alignment: .leading, spacing: compact ? 12 : 16) {
                 Button {
+                    guard dismissDrag == 0, Date.now.timeIntervalSince(slid) > 0.3 else { return }
                     openTheater(film)
                 } label: {
                     ZStack {
@@ -357,6 +370,13 @@ struct Screening: View {
             .padding(.top, compact ? 14 : 20)
             .padding(.bottom, 16)
             .frame(maxWidth: .infinity, alignment: .leading)
+            .background {
+                GeometryReader { page in
+                    Color.clear.onChange(of: page.frame(in: .scrollView(axis: .vertical)).minY < -1, initial: true) { _, read in
+                        if read { down.insert(film.id) } else { down.remove(film.id) }
+                    }
+                }
+            }
         }
         .scrollIndicators(.hidden)
         .scrollBounceBehavior(.basedOnSize)
@@ -527,7 +547,7 @@ private struct FilmTheater: View {
         }
         .offset(y: still ? 0 : max(0, dragDown))
         .scaleEffect(still ? 1 : max(0.92, 1 - Double(max(0, dragDown)) / 1800.0))
-        .ignoresSafeArea()
+        // The picture goes to the edges by itself. What you touch stays where the camera and the clock aren't.
         .contentShape(Rectangle())
         .onTapGesture {
             showControls(!controls)
@@ -625,8 +645,7 @@ private struct FilmTheater: View {
             .buttonStyle(.plain)
             .foregroundStyle(Look.cream)
             .padding(.horizontal, 16)
-            .padding(.top, max(Look.ceiling, 14))
-            .safeAreaPadding(.top)
+            .padding(.top, 8)
             .background(
                 LinearGradient(colors: [.black.opacity(0.72), .clear], startPoint: .top, endPoint: .bottom)
                     .ignoresSafeArea(edges: .top)
@@ -680,8 +699,7 @@ private struct FilmTheater: View {
                 }
             }
             .padding(.horizontal, 18)
-            .padding(.bottom, 22)
-            .safeAreaPadding(.bottom)
+            .padding(.bottom, 8)
             .background(
                 LinearGradient(colors: [.clear, .black.opacity(0.78)], startPoint: .top, endPoint: .bottom)
                     .ignoresSafeArea(edges: .bottom)

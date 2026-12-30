@@ -14,6 +14,8 @@ struct Colleagues: View {
     @State private var pickedDate = Date.now
     @State private var scrubDay: Int?
     @State private var swipeOffset: CGFloat = 0
+    @GestureState private var swiping = false
+    @GestureState private var scrubbing = false
     @State private var pinchScale: CGFloat = 1
     @State private var touch = Touch()
     @State private var lastTick = Date.distantPast
@@ -85,6 +87,8 @@ struct Colleagues: View {
         .background(Look.paper.ignoresSafeArea())
         .foregroundStyle(Look.ink)
         .accessibilityAction(.escape, onClose)
+        .onChange(of: swiping) { if !swiping, swipeOffset != 0 { withAnimation(still ? nil : .spring(response: 0.34, dampingFraction: 0.84)) { swipeOffset = 0 } } }
+        .onChange(of: scrubbing) { if !scrubbing, let day = scrubDay { (selectedDay, scrubDay) = (day, nil) } }
         .environment(\.colorScheme, .light)
         .sheet(isPresented: $findingDate) {
             ColleagueDateSheet(
@@ -197,7 +201,7 @@ struct Colleagues: View {
             ? min(184, space.width - inset * 2)
             : compact
                 ? min(160, space.width - inset * 2)
-                : min(space.width - inset * 2, space.height * 0.34)
+                : min(space.width - inset * 2, space.height < 700 ? 192 : space.height * 0.34)
         let portraitSide = max(128, min(288, floor(cap / 32) * 32))
 
         return VStack(spacing: 0) {
@@ -208,6 +212,7 @@ struct Colleagues: View {
                         .offset(x: still ? 0 : swipeOffset * 0.28)
                         .gesture(
                             DragGesture(minimumDistance: 18)
+                                .updating($swiping) { _, on, _ in on = true }
                                 .onChanged { move in
                                     guard abs(move.translation.width) > abs(move.translation.height) else { return }
                                     swipeOffset = max(-84, min(84, move.translation.width))
@@ -401,6 +406,7 @@ struct Colleagues: View {
                 .contentShape(Rectangle())
                 .gesture(
                     DragGesture(minimumDistance: 0)
+                        .updating($scrubbing) { _, on, _ in on = true }
                         .onChanged { move in
                             let ratio = min(1, max(0, move.location.x / width))
                             let mapped = staffCount - Int((ratio * Double(staffCount - 1)).rounded())

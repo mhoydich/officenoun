@@ -231,6 +231,11 @@ final class PageTurner: UIViewController {
 
     /// A touch by the side of the page, on nothing in particular.
     private func tapped(_ spot: CGPoint) {
+        // The arrow in the corner says there's more of this page, so that's what it gets you.
+        if let page = real[issue.page]?.scroller, spot.x > table.page.width - 68, spot.y > table.page.height - 62 {
+            let end = page.contentSize.height - page.bounds.height
+            if end > 40, page.contentOffset.y < 24 { return page.setContentOffset(CGPoint(x: 0, y: min(end, page.bounds.height * 0.8)), animated: !still) }
+        }
         let way = spot.x > table.page.width - 44 ? 1 : spot.x < 44 ? -1 : 0
         guard way != 0, isHere, !issue.held else { return }
         guard flies else { return fade(to: issue.page + way) }

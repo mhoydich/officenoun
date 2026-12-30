@@ -221,7 +221,7 @@ final class Museum {
         round = Task { [weak self] in
             while !Task.isCancelled {
                 guard let wait = self?.lookAtTheClock() else { return }
-                try? await Task.sleep(for: .seconds(wait))
+                try? await Task.sleep(for: .seconds(wait), tolerance: .milliseconds(10))
             }
         }
     }

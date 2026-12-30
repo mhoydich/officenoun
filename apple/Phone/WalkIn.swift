@@ -74,7 +74,7 @@ struct Through: ViewModifier {
     let part: Double
     func body(content: Content) -> some View {
         let way = doors.approach
-        content.clipShape(Doorframe(way: way, part: part)).modifier(Footsteps(way: way, inside: true, part: part).ignoredByLayout())
+        content.clipShape(Doorframe(way: way, part: part)).modifier(Footsteps(way: way, inside: true, part: part).ignoredByLayout()).allowsHitTesting(part == 1)
     }
 }
 

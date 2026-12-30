@@ -104,13 +104,13 @@ enum Opening {
         if still {
             // Nothing moves. It's there, and then it's gone.
             let there = part(age, hush, 0.2) * (1 - off)
-            sight = Sight(card: there, walk: 1, flick: 1, stamp: 1, line: there, step: 0, dark: 1 - off)
+            sight = Sight(card: there, walk: 1, flick: 1, stamp: 1, line: there * (1 - part(age, going, length * 0.5)), step: 0, dark: 1 - off)
             return sight
         }
-        sight.card = out(part(age, hush, 0.42)) * (1 - into(off))
+        sight.card = going < hush ? 0 : out(part(age, hush, 0.42)) * (1 - into(off))
         sight.walk = part(age, hush + 0.3, 0.5)
         sight.flick = missed ? part(age, hush + 0.3, 0.55) : 1
-        sight.stamp = part(age, stamps, 0.12)
+        sight.stamp = going < stamps ? 0 : part(age, stamps, 0.12)
         sight.line = part(age, speaks, 0.3) * (1 - part(age, going, length * 0.5))
         sight.step = smooth(off)
         sight.dark = 1 - smooth(part(age, going + length * 0.3, length * 0.7))

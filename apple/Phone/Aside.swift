@@ -37,7 +37,7 @@ struct Aside: View {
             }
         }
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-        .frame(width: spot.size.width - spot.margin * 2, height: up ? spot.size.height - spot.split(type) + 14 : spot.size.height * 0.58, alignment: .bottomLeading)
+        .frame(width: spot.size.width - spot.margin * 2, height: up ? spot.size.height - spot.split(type) + 14 : spot.size.height * 0.52, alignment: .bottomLeading)
         .frame(height: spot.size.height, alignment: .bottom)
         .offset(x: spot.margin)
         .opacity(says.isEmpty ? 0 : 1)

@@ -275,7 +275,10 @@ struct Room: View {
     private func stepBack() {
         if close || hand.from.closer > 0.5 { senses.footfall(mine: true) }
         hand.from = Camera()
-        museum.rejoin()
+        // The whole of his note goes while you still can't see it. He's only saying one line of it.
+        var quietly = Transaction()
+        quietly.disablesAnimations = true
+        withTransaction(quietly) { museum.rejoin() }
         withAnimation(Self.step) { (camera, lift) = (Camera(), 0) }
     }
 
@@ -523,7 +526,7 @@ struct Spoken: View {
             Text(line(after: said || still ? .infinity : time.date.timeIntervalSince(started)))
                 .font(Look.medium(size))
                 .lineSpacing(1)
-                .minimumScaleFactor(0.4)
+                .minimumScaleFactor(0.3)
                 .dynamicTypeSize(...DynamicTypeSize.accessibility2) // any bigger and the long ones don't fit
                 .shadow(color: .black.opacity(color == Look.cream ? 0.45 : 0), radius: 5, y: 1)
         }

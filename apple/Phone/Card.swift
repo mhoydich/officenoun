@@ -18,11 +18,13 @@ struct Card: View {
     struct Hung: Equatable {
         /// Under the picture, as low as it goes, and as high as it comes.
         let top: CGFloat, floor: CGFloat, roof: CGFloat
-        func isLong(_ whole: CGFloat) -> Bool { whole > floor - top + 1 }
+        /// A card that's only just too long hangs a bit higher. There are 16 points between it and the frame.
+        static let give: CGFloat = 12
+        func isLong(_ whole: CGFloat) -> Bool { whole > floor - top + Self.give }
         /// Longer than the phone. This one you have to read a bit at a time.
         func isEndless(_ whole: CGFloat) -> Bool { whole > floor - roof + 1 }
         func travel(_ whole: CGFloat) -> CGFloat { isLong(whole) ? top - max(roof, floor - whole) : 0 }
-        func y(_ whole: CGFloat, _ lift: Double) -> CGFloat { top - travel(whole) * lift }
+        func y(_ whole: CGFloat, _ lift: Double) -> CGFloat { top - (isLong(whole) ? travel(whole) * lift : max(0, whole - (floor - top))) }
         func height(_ whole: CGFloat, _ lift: Double) -> CGFloat { max(0, min(whole, floor - y(whole, lift))) }
     }
 
@@ -104,11 +106,11 @@ struct Card: View {
     }
 
     @ViewBuilder private var links: some View {
-        if let site = picture.site { Link(destination: site) { Text("more of theirs").frame(minHeight: 44) }.accessibilityHint("Opens their own site") }
+        if let site = picture.site { Link(destination: site) { Text("more of theirs").frame(minHeight: 44).contentShape(Rectangle()) }.accessibilityHint("Opens their own site") }
         // Our own page about it. The picture stays theirs.
-        if let page = picture.page { ShareLink(item: page) { Text("send it").frame(minHeight: 44) }.accessibilityLabel("Send it to somebody") }
+        if let page = picture.page { ShareLink(item: page) { Text("send it").frame(minHeight: 44).contentShape(Rectangle()) }.accessibilityLabel("Send it to somebody") }
     }
     private var back: some View {
-        Button(action: onBack) { Text("step back").foregroundStyle(Look.pencil).frame(minHeight: 44) }
+        Button(action: onBack) { Text("step back").foregroundStyle(Look.pencil).frame(minHeight: 44).contentShape(Rectangle()) }
     }
 }

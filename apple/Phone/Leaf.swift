@@ -106,7 +106,7 @@ struct Printed<Rest: View>: View {
             .scrollBounceBehavior(.basedOnSize)
             .overlay(alignment: .bottomTrailing) {
                 Image(systemName: "arrow.down").font(.system(size: 17, weight: .bold)).foregroundStyle(stock.paper)
-                    .frame(width: 36, height: 36).background(stock.ink, in: Circle()).padding(14)
+                    .frame(width: 36, height: 36).background(stock.ink, in: Circle()).padding(.trailing, Leaf.margin).padding(.bottom, 14)
                     .opacity(hint ? 1 : 0).animation(.easeOut(duration: 0.3).delay(hint ? 0.5 : 0), value: hint)
                     .allowsHitTesting(false).accessibilityHidden(true)
             }
