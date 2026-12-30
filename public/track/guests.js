@@ -59,13 +59,44 @@
       line: "Runs a bit messy. There are napkins by the rail.",
       say: { in: ["it came through the window in a paper tray.", "there’s something on its chin.", "extra napkins, please."],
         lead: "animal fries is in front, and now everybody’s hungry.", back: "animal fries is at the back. it went back for sauce.",
-        up: "animal fries is moving up. you can smell it.", first: ["animal fries, first, and still hot.", "it was animal fries. eat them while they’re warm."] } }
+        up: "animal fries is moving up. you can smell it.", first: ["animal fries, first, and still hot.", "it was animal fries. eat them while they’re warm."] } },
+    // six of ours, named after the neighborhood. they’re keeping stalls warm in the second race, and one steps out for every horse somebody brings
+    { name: "el segundo blue", body: "#3f7fe0", dark: "#17233f", hue: "butterfly blue", from: "the neighborhood", rider: 54, yields: true,
+      line: "Named for a butterfly about an inch across. It lives by the runway and it’s fussy about buckwheat.",
+      say: { in: ["it’s named after a butterfly.", "planes don’t bother it.", "it stopped to look at a flower."],
+        lead: "el segundo blue’s in front, and it’s hardly touching the grass.", back: "el segundo blue’s at the back. it saw some buckwheat.",
+        up: "el segundo blue’s fluttering up the outside.", first: ["el segundo blue, first, by a wing.", "it was el segundo blue. mind where you step."] } },
+    { name: "june gloom", body: "#a9b4c6", dark: "#5d6a80", hue: "marine layer", from: "the neighborhood", rider: 21, yields: true,
+      line: "Shows up early, says nothing, leaves by noon.",
+      say: { in: ["it’s january. nobody’s told it.", "it came in off the water.", "you won’t see it until it’s close."],
+        lead: "june gloom’s in front. that’s all we can make out.", back: "june gloom’s at the back, waiting to burn off.",
+        up: "june gloom’s rolling in.", first: ["june gloom, first. it should clear up by noon.", "it was june gloom. we think."] } },
+    { name: "leaf blower at seven", body: "#ff5f3f", dark: "#8f2a18", hue: "extension cord", from: "the neighborhood", rider: 55, yields: true,
+      line: "You’ll hear this one before you see it.",
+      say: { in: ["good morning.", "it moved the leaves to your side.", "it’s seven somewhere."],
+        lead: "leaf blower at seven’s in front, and everybody’s awake.", back: "leaf blower at seven’s at the back. it missed a bit.",
+        up: "leaf blower at seven’s moving up. so are the leaves.", first: ["leaf blower at seven, first, and finally quiet.", "it was leaf blower at seven. go back to bed."] } },
+    { name: "borrowed ladder", body: "#e8cf9a", dark: "#a07c3e", hue: "garage shelf", from: "the neighborhood", rider: 56, yields: true,
+      line: "Due back in October.",
+      say: { in: ["it’s only borrowed.", "there’s a name on the side. it isn’t ours.", "it’s going back this weekend."],
+        lead: "borrowed ladder’s up top.", back: "borrowed ladder’s leaning on the rail.",
+        up: "borrowed ladder’s climbing.", first: ["borrowed ladder, first. somebody give it back.", "it was borrowed ladder, by a rung."] } },
+    { name: "nice dog, what breed", body: "#8a5a33", dark: "#3b2214", hue: "part everything", from: "the neighborhood", rider: 57, yields: true,
+      line: "Knows every dog on the block and none of the people.",
+      say: { in: ["it stopped to say hello.", "it’s met everybody’s dog.", "it’s always got a bag."],
+        lead: "nice dog, what breed is in front. good boy.", back: "nice dog, what breed is at the back, sniffing something.",
+        up: "nice dog, what breed is moving up. somebody dropped the leash.", first: ["nice dog, what breed, first. what a good boy.", "it was nice dog, what breed. part greyhound, we think."] } },
+    { name: "parrots at six", body: "#3dbb5b", dark: "#d8281e", hue: "parrot green", from: "the neighborhood", rider: 2, yields: true,
+      line: "There’s one of it. It sounds like forty.",
+      say: { in: ["you’ve probably heard.", "it started without you.", "it isn’t from here either."],
+        lead: "parrots at six is in front, and telling everybody.", back: "parrots at six is at the back, still talking.",
+        up: "parrots at six is moving up. you can hear it in torrance.", first: ["parrots at six, first, and you’ll be hearing about it.", "it was parrots at six. close the window."] } }
   ];
   const id = {}; for (const g of guests) { id[g.name] = H.length; H.push({ ...g, guest: true, say: g.say || words(g.name) }); }
-  // whose race is whose. eight stalls each, in order. a number under twelve is one of ours, keeping a stall warm until somebody brings a horse for it
+  // whose race is whose. eight stalls each, in order. a number under twelve is one of ours, and so is a horse that yields. they’re keeping a stall warm until somebody brings a horse for it
   window.GUEST_RACES = {
     877: { name: "the first guest race", runs: [id["thousand oaks sun"], id["東京ゴジラ"], id["gbabysl1me"], 2, 4, 6, 8, 9] },      // sunday, december 27, 3:02 pm in el segundo
     2893: { name: "the second guest race", runs: [id["thousand oaks sun"], id["東京ゴジラ"], id["gbabysl1me"], id["unagi"], id["back in five"], id["nearly friday"], id["stewball"], id["refinery blues"]] },      // sunday, january 3, 3:02 pm in el segundo
-    2894: { name: "the third guest race", runs: [id["whizkinator"], id["animal fries"], 0, 1, 3, 5, 7, 10] }      // the same sunday, straight after, at 3:07 pm. the first one filled up
+    2894: { name: "the third guest race", runs: [id["whizkinator"], id["animal fries"], id["el segundo blue"], id["june gloom"], id["leaf blower at seven"], id["borrowed ladder"], id["nice dog, what breed"], id["parrots at six"]] }      // the same sunday, straight after, at 3:07 pm. the first one filled up
   };
 })();

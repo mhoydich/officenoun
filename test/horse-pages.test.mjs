@@ -36,6 +36,9 @@ test("the full January card keeps the old entries, tickets and race number intac
   assert.equal(new Date(second.off).toISOString(),"2027-01-03T23:06:55.000Z");
   assert.equal(second.start,race.end); assert.equal(second.cutoff,race.cutoff);
   assert.deepEqual(plain(second.guests.map(g=>g.horse.name)).slice(0,2),["whizkinator","animal fries"]);
+  // The rest are ours, named after the neighborhood. They step out for anybody who brings a horse, so their stalls still count as free.
+  assert.deepEqual(plain(second.guests.slice(2).map(g=>[g.horse.from,g.horse.yields])),Array(6).fill(["the neighborhood",true]));
+  assert.equal(second.guests.length,8); assert.equal(second.free,6);
   const stew = H[18];
   for (const pose of Object.values(w.HORSE_MAPS).flat()) {
     const colors = pose.map.split("\n").slice(1).flatMap((row,y) => Array.from(row,(k,x) => stew.markings(pose,x,y,k)));

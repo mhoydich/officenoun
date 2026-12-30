@@ -23,7 +23,7 @@ test("each published guest has a stable link to its race, horse and record", () 
   assert.equal(cards.current(before, 0), undefined);
   for (const race of cards.races) {
     const { runs } = RACE.field(race.n);
-    assert.equal(race.free, runs.filter((id) => !HORSES[id].guest).length);
+    assert.equal(race.free, runs.filter((id) => !HORSES[id].guest || HORSES[id].yields).length);
     for (const guest of race.guests) {
       assert.equal(runs[guest.stall - 1], guest.id);
       assert.ok(guest.horse.guest);

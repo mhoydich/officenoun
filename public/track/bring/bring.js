@@ -151,7 +151,7 @@
     const { free, start, cutoff } = next, live = now >= start;
     $("when").textContent = live ? "At the track now" : `The parade starts ${cards.date(start)}`;
     const places = now >= cutoff ? "The field is set for this one." : free
-      ? `${COUNT[free]} of the eight stalls ${free === 1 ? "is" : "are"} still free.`
+      ? `${COUNT[free]} of the eight stalls ${free === 1 ? "is" : "are"} still free.${next.guests.some((g) => g.horse.yields) ? " Our own horses are keeping them warm. One steps out for yours." : ""}`
       : "All eight stalls are taken.";
     $("left").textContent = live ? places : `${cards.parade(next)} ${places}`;
     $("watch").href = live ? "/track/" : "/track/ticket/";
