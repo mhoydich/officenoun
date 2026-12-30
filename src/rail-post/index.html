@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f6f2e7">
+<title>The 6:03 · A souvenir rail passport for 2027 · Office Noun</title>
+<meta name="description" content="Ride from Dream Street to Turf. Choose a Froggo, add a Tezzardz postmark and print six illustrated stops as an eight-page pocket passport.">
+<meta property="og:image" content="https://officenoun.xyz/stamps/603/card.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Froggo 1155 in daisy overalls at Futuristic Farm, with a star-hat Tezzardz postmark and the 12:28 train ticket.">
+<link rel="icon" href="data:image/png;base64,{{icon}}">
+<!-- {{license}} -->
+<style>{{styles}}</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<symbol id="swap" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+<symbol id="audio" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3ZM15 8q4 4 0 8M18 4q8 8 0 16"/></symbol>
+<symbol id="quiet" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3ZM16 9l6 6m0-6l-6 6"/></symbol>
+<symbol id="down" viewBox="0 0 24 24"><path d="M12 2v14m-6-6 6 6 6-6M3 15v6h18v-6"/></symbol>
+<symbol id="letter" viewBox="0 0 24 24"><path d="M2 5h20v14H2zM2 6l10 8L22 6"/></symbol>
+<symbol id="picture" viewBox="0 0 24 24"><path d="M2 4h20v16H2zM2 18l6-7 4 4 3-3 7 7"/><circle cx="16" cy="9" r="2"/></symbol>
+<symbol id="punch" viewBox="0 0 24 24"><path d="M4 21h16M3 17h18v-3l-7-2c-2-2 2-5 2-7a4 4 0 1 0-8 0c0 2 4 5 2 7l-7 2Z"/></symbol>
+</defs>
+</svg>
+<main>
+<header class="mast">
+ <a class="brand" href="https://officenoun.xyz/stamps/" aria-label="Office Noun stamp pad"><svg aria-hidden="true" viewBox="0 0 17 6"><path fill="currentColor" fill-rule="evenodd" d="M0 5V2H2V0H9V2H10V0H17V6H10V3H9V6H2V3H1V5ZM3 1V5H8V1ZM11 1V5H16V1Z"/><path fill="currentColor" d="M5 1h2v4H5zM13 1h2v4h-2z"/></svg>Office Noun<span class="mono">Astra 6.3 &nbsp; / &nbsp; 2027</span></a>
+ <button class="switch" id="sound" aria-label="Station sounds" aria-pressed="false"><svg class="off" aria-hidden="true"><use href="#quiet"/></svg><svg class="on" aria-hidden="true"><use href="#audio"/></svg><span class="words">Sound <span class="off">off</span><span class="on">on</span></span></button>
+</header>
+<section class="desk" aria-label="The 6:03 stamp press">
+ <div class="intro"><div class="kicker">Souvenir passport &nbsp; / &nbsp; 01 Jan 2027</div><h1>The 6:03</h1><p class="lead">Six stops from Dream Street to Turf. Choose a passenger and a postmark, then stamp your passport.</p></div>
+ <figure class="stage">
+  <button class="big" id="art" aria-label="Stamp into passport"><canvas id="front" width="1560" height="1014"></canvas></button>
+  <figcaption class="cap mono"><p id="station"></p><span id="progress"></span></figcaption>
+  <nav class="strip" id="strip" aria-label="Six stations"></nav>
+ </figure>
+ <section class="panel" aria-label="Stamp choices">
+  <div class="picks">
+   <button class="pick" id="traveller" aria-expanded="false" aria-controls="drawer"><canvas width="120" height="120" aria-hidden="true"></canvas><span><small>Passenger</small><strong id="who"></strong></span><svg aria-hidden="true"><use href="#swap"/></svg></button>
+   <button class="pick" id="inspector" aria-expanded="false" aria-controls="drawer"><canvas width="120" height="120" aria-hidden="true"></canvas><span><small>Postmark</small><strong id="whose"></strong></span><svg aria-hidden="true"><use href="#swap"/></svg></button>
+  </div>
+  <button id="press" class="major press"><svg aria-hidden="true"><use href="#punch"/></svg><span id="act">Stamp passport</span></button>
+  <div class="stats"><p id="story"></p></div>
+  <p id="hint"></p>
+ </section>
+</section>
+<div id="reward" hidden><canvas id="train" width="2080" height="390" role="img" aria-label="Six passengers in the carriage on your return ticket"></canvas></div>
+<nav class="tools" aria-label="Take your print">
+ <button id="png" class="link"><svg aria-hidden="true"><use href="#down"/></svg>Save PNG</button>
+ <button id="shareToggle" class="link" aria-expanded="false" aria-controls="drawer"><svg aria-hidden="true"><use href="#letter"/></svg>Pass it on</button>
+ <button id="sources" class="link" aria-expanded="false" aria-controls="drawer"><svg aria-hidden="true"><use href="#picture"/></svg><span id="srcText">Originals &amp; credits</span></button>
+ <button id="paper" class="link" hidden aria-expanded="false" aria-controls="drawer"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5Q8 2 2 4v16q6-2 10 1 4-3 10-1V4q-6-2-10 1v16"/></svg>Print &amp; fold</button>
+ <button id="full" class="link" hidden><svg aria-hidden="true"><use href="#down"/></svg>Full sheet</button>
+</nav>
+<p id="message" role="status" aria-atomic="true"></p>
+<section id="drawer" hidden aria-labelledby="heading">
+ <div class="compass"><h2 id="heading" tabindex="-1"></h2><button id="close" aria-label="Close panel">×</button></div>
+ <div id="chooser" hidden><p id="chooseHelp"></p><div id="options"></div></div>
+ <div id="credits" hidden><div id="originals"></div><p id="creditLine"></p><p class="fine">This is an imagined railway and a souvenir issue dated 1 January 2027. The drawings are interpretations. Artists retain the rights to their work. Links open their collection pages online.</p></div>
+ <div id="fold" hidden>
+  <p>Your booklet includes this design and your saved stamps. The conductor picks passengers for any stops you haven’t visited.</p>
+  <p><strong>1.</strong> Print single-sided on US Letter at actual size. Crease along the dotted lines to make eight panels, then open the sheet flat.</p>
+  <p><strong>2.</strong> Cut the center line between the two red dots. Fold the sheet in half lengthwise with the art facing out.</p>
+  <p><strong>3.</strong> Push the ends together until the slit opens into a diamond. Keep pushing to form a cross. Wrap the pages around until the train is on the cover.</p>
+  <button id="booklet" class="small">Download pocket PDF</button><p id="bookStatus" role="status"></p>
+ </div>
+ <div id="share" hidden>
+  <p>Send a friend this link or code. They can change the passenger and send you a new stamp.</p>
+  <div class="row"><output id="code"></output><button id="copyLink" class="small">Copy link</button><button id="copy" class="small">Copy code</button></div><a id="shareURL" hidden></a>
+  <form id="redeem"><label for="ticket">Open a friend’s code or link</label><div class="row"><input id="ticket" placeholder="ON27-01-119-A" autocorrect="off" spellcheck="false" autocapitalize="characters" maxlength="120" autocomplete="off" required><button class="small">Open code</button></div></form>
+  <p role="status" id="reply"></p>
+  <p class="fine">Only the three design choices travel. Nothing gets posted. If you’d like company, take a PNG to <a href="https://officenoun.xyz/discord/" target="_blank" rel="noopener noreferrer">the Office Noun clubhouse</a> and look for #what-everybody-made.</p>
+ </div>
+</section>
+<footer><span id="privacy">Your passport stays in this browser.</span><nav class="editions" aria-label="More stamps"><a href="https://officenoun.xyz/stamps/">Stamp pad</a><a href="https://officenoun.xyz/stamps/passport/">84-stop passport</a><a href="https://officenoun.xyz/stamps/603/pocket.pdf">Pocket PDF</a><a href="https://officenoun.xyz/stamps/603/" download="The-603.html" id="offline">Save offline</a></nav></footer>
+<noscript>Turn on JavaScript for the stamp press, or use the printable pocket PDF above.</noscript>
+</main>
+
+
+<script>{{vendor}}</script>
+<script>
+"use strict";
+{{scripts}}
+</script>
+</body></html>
