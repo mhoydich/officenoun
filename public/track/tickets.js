@@ -14,7 +14,7 @@
   const races = Object.keys(window.GUEST_RACES || {}).map(Number).sort((a, b) => a - b).map((n) => {
     const runs = R.field(n).runs, start = R.start(n);
     const guests = runs.flatMap((id, i) => H[id]?.guest ? [{ id, stall: i + 1, horse: H[id] }] : []);
-    return { n, start, cutoff: noon(start), end: start + R.EVERY, off: start + R.AT.off * 1000, guests, free: runs.length - guests.length };
+    return { n, start, cutoff: noon(start), end: start + R.EVERY, off: start + R.AT.off * 1000, guests, free: runs.length - guests.filter((g) => !g.horse.yields).length };
   });
   function current(now, id) {
     const cards = id == null ? races : races.filter((race) => race.guests.some((g) => g.id === id));

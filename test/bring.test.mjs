@@ -70,7 +70,7 @@ test("the next race and its empty stalls come from the race list, not from anybo
   // The first race that Sunday is full, so the desk talks about the second.
   const now = Date.UTC(2026, 11, 28, 20), next = w.TICKETS.open(now), free = next.free;
   assert.equal(w.TICKETS.current(now).n, 2893); assert.equal(w.TICKETS.current(now).free, 0); assert.equal(next.n, 2894);
-  assert.equal(free, w.GUEST_RACES[2894].runs.filter((h) => !w.HORSES[h].guest).length);
+  assert.equal(free, w.GUEST_RACES[2894].runs.filter((h) => !w.HORSES[h].guest || w.HORSES[h].yields).length);
   assert.equal(els.when.textContent, "The parade starts Sunday, January 3 at 3:05 pm Pacific");
   assert.match(els.left.textContent, /off just before 3:07 pm/);
   const count = ["None", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight"];

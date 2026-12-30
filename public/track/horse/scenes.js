@@ -47,7 +47,7 @@
   }
 
   // A different time and view of the coast for every horse. The practice light is independent of the live clock.
-  const hours = [16.4,6.8,10,15,12.8,8,17,18,14,6.3,15.7,11,16.65,6.5,13,8,11.8,12.2,16.95,21,17.05,12.5];
+  const hours = [16.4,6.8,10,15,12.8,8,17,18,14,6.3,15.7,11,16.65,6.5,13,8,11.8,12.2,16.95,21,17.05,12.5,10.4,8.3,7.1,15.4,16.2,16.8];
   function seaside(c, id, seconds, scroll, horizon) {
     const hour = hours[id] ?? 13;
     const ms = Date.UTC(2026,11,24,8) + hour*36e5;
@@ -164,6 +164,27 @@
     } else if (id === 21) {
       disc(c, 857, 726, 104, 16, "#10353455");
       pixel(c, 782, 576, 10, [".....y.....y...", "..y..y..y..y...", "..yo.yo.yo.yo.y", "y.yo.yo.yo.yo.y", "yoyo.yo.yo.yoyo", "yoyoyyoyyoyyoyo", "yoyoyyoyyoyyoyo", "rryoyyoyyoyyorr", "rrrryyoyyoyrrrr", "drrrrrrrrrrrrrd", ".rrrwwwwwwwrrr.", ".rrrwwwwwwwrrr.", ".drrrrrrrrrrrd.", "..rrrrrrrrrrr..", "..ddddddddddd.."], { y:"#ffd35c", o:"#e39a2c", r:"#ef543b", d:"#a62f1d", w:white });
+    } else if (id === 22) {
+      // buckwheat, and the one it's named after
+      disc(c, 857, 726, 96, 15, "#10353455");
+      pixel(c, 772, 556, 10, ["...nn....nn.....", "..nbbn..nbbn....", "..nbbbnnbbbn....", "..nbbbknbbbn....", "...nbbknbbn.....", "...nookoon......", "....nnk.nn......", "......f.........", "..ff.fFf..fff...", ".fFfffsff.fFff..", "..ffs.s.ffsff...", "....s.s..s......", "..g.sgs.gs.g....", "..ggsgsggsgg....", "...ggggggggg....", "....gggggg......", "......s........."], { n: "#17233f", b: "#5aa2ff", k: "#0b1533", o: "#ff9a3d", f: "#ffe3e6", F: "#f2a3b3", s: "#7a5a3a", g: "#5f8f4a" });
+    } else if (id === 23) {
+      for (const [x, y, w, a] of [[800, 690, 150, "99"], [900, 712, 170, "aa"], [720, 722, 190, "88"], [860, 668, 110, "66"], [560, 734, 220, "77"]]) disc(c, x, y, w, w * .17, "#eef2f7" + a);
+    } else if (id === 24) {
+      disc(c, 857, 726, 110, 16, "#10353455");
+      pixel(c, 762, 586, 10, [".......o......r.....", "..r.........o.......", ".......y.........o..", "....o........r......", ".........r..........", "............o...y...", ".......y............", "........rro.........", "......yorroy........", ".....orryoorro......", "...ryoorroyorroy....", "..orroyoorroyoorro..", ".yoorroorryoorroyor.", "orroyoorroyoorroorry"], { o: "#e8862e", r: "#c2452a", y: "#ffc93f" });
+    } else if (id === 25) {
+      // it's somebody's
+      disc(c, 866, 726, 84, 13, "#10353455");
+      for (const x of [812, 902]) box(c, x, 418, 14, 306, "#c98a2e");
+      for (let y = 446; y < 712; y += 44) box(c, 812, y, 104, 12, "#e9b04d");
+      box(c, 826, 584, 76, 30, white); c.fillStyle = "#5c0f0b"; c.font = "700 21px Jost,sans-serif"; c.textAlign = "center"; c.fillText("not ours", 864, 606);
+    } else if (id === 26) {
+      disc(c, 857, 726, 104, 16, "#10353455");
+      pixel(c, 772, 640, 10, ["....................", ".........ww..ww.....", "........wwwwwwww....", ".........ww..ww.....", "......rrrrrrrrrrr...", ".yyy..rrrrrrrrrrr...", "yywyy.rRRRRRRRRRr...", "ywyyyrrrrrrrrrrrrr..", ".yyy.ddddddddddddd.."], { w: white, r: "#ef543b", R: "#fff9e9", d: "#a62f1d", y: "#cfe83c" });
+    } else if (id === 27) {
+      // on the rail, all day
+      for (const [x, k] of [[740, 0], [826, 1], [908, 0]]) pixel(c, x, 372 - k * 6, 6, ["..rrr...", ".rrwkr..", ".rrrrcc.", ".gggrc..", "gGgggg..", "gGGggg..", "gGGGgg..", ".gGGgg..", "..gGg...", "..g.g...", "..gg....", "..GG...."], { r: "#e2402f", w: white, k: "#0b1533", c: "#ffd35c", g: "#3dbb5b", G: "#1f8a45" });
     } else if (id === 17) {
       disc(c, 857, 726, 104, 16, "#10353455");
       pixel(c, 776, 600, 10, ["......ssss......",".....s....s.....","..gggwwwwwwggg..",".oooooooooooooo.","soosooooooooosso","soosobbbboooosso","sggsobbbbooogsso","soowooooooowosso","soosoooooowwosso","soosooooooooosso","sggsgggggggggssg",".ssssssssssssss.","..ss........ss.."],colors);
