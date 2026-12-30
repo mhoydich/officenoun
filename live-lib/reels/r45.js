@@ -1,0 +1,2 @@
+/* written by the renderer. T seconds long, n segments, cc = packets per stream in one trip round the reel. */
+export default {"v": 45, "title": "it's 2027 in kiritimati.", "lang": "en", "T": 360, "seg": 6, "n": 60, "cc": {"17": 60, "0": 60, "4096": 60, "256": 32878, "257": 24646}, "holders": 335, "chapters": [{"at": 0, "name": "2027 in kiritimati", "line": "kiritimati has a village called london, one called poland and one called banana. so london's in."}]};
