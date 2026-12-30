@@ -27,7 +27,7 @@ work=$(mktemp -d "${TMPDIR:-/tmp}/office-build.XXXXXXXX")
 trap 'rm -rf "$work"' EXIT
 tests="$scheme"
 expected=9
-if [[ "$sdk" == iphoneos ]]; then expected=51; fi
+if [[ "$sdk" == iphoneos ]]; then expected=63; fi
 if [[ "$sdk" == appletvos && -n "${OFFICE_HANDS:-}" ]]; then tests=OfficeNounTVHands; expected=5; fi
 project=(-project OfficeNoun.xcodeproj -scheme "$scheme")
 flags=(-derivedDataPath "$work/derived" CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO
@@ -117,12 +117,18 @@ if [[ -n "${2:-}" ]]; then
     fi
     grep -F "id:$id" "$work/destinations"
     # Building the tests and waking the simulator don't need each other.
-    xcrun simctl boot "$id" 2>/dev/null &
+    wake() { perl -e 'alarm shift; exec @ARGV' "$1" xcrun simctl bootstatus "$id" -b >/dev/null 2>&1; }
+    wake 900 &
     waking=$!
     xcodebuild -quiet "${project[@]}" -configuration Debug -destination "id=$id" "${flags[@]}" build-for-testing
-    wait "$waking" || true
-    xcrun simctl bootstatus "$id" -b >/dev/null || true
-    echo "Built the tests and woke the simulator in ${SECONDS}s."
+    echo "Built the tests in ${SECONDS}s."
+    # Now and then one never wakes up. It's quicker to start it again than to wait for it.
+    if ! wait "$waking"; then
+        echo "The simulator hadn't woken up after ${SECONDS}s, so it's been switched off and on again."
+        xcrun simctl shutdown "$id" 2>/dev/null || true
+        wake 600 || echo "And it still hasn't, after ${SECONDS}s."
+    fi
+    echo "Woke the simulator in ${SECONDS}s."
     # Say what happened to each test whether or not they all passed. One that gets stuck fails by name after four minutes, or ten if it's got a whole game to play or an Intel Mac to do it on, where a finger takes five times as long.
     result=0
     longest=240
@@ -131,10 +137,14 @@ if [[ -n "${2:-}" ]]; then
         # Asked to stop, Xcode still writes down what it knows.
         (sleep $((OFFICE_MINUTES * 60 > SECONDS ? OFFICE_MINUTES * 60 - SECONDS : 1)); pkill -INT -P $$ xcodebuild) >/dev/null 2>&1 &
     fi
-    xcodebuild -quiet "${project[@]}" -configuration Debug -destination "id=$id" \
+    # One line for each test as it starts and as it ends, so if somebody pulls the plug there's still something to read.
+    set +e
+    xcodebuild "${project[@]}" -configuration Debug -destination "id=$id" \
         -resultBundlePath "$work/Station.xcresult" -parallel-testing-enabled NO \
         -test-timeouts-enabled YES -default-test-execution-time-allowance "$longest" -maximum-test-execution-time-allowance "$longest" \
-        "${flags[@]}" test-without-building || result=$?
+        "${flags[@]}" test-without-building 2>&1 | grep --line-buffered -E "^Test [Cc]ase .*(started|passed|failed|skipped)|^note: |error:|Testing failed|TEST (EXECUTE )?(SUCCEEDED|FAILED|INTERRUPTED)|Restarting after"
+    result=${PIPESTATUS[0]}
+    set -e
     xcrun xcresulttool get test-results tests --path "$work/Station.xcresult" | python3 -c '
 import json, sys
 def walk(node):

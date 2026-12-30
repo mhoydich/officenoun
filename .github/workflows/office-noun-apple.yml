@@ -60,6 +60,8 @@ jobs:
           sparse-checkout: /apple/
           fetch-depth: 1
       - name: ${{ matrix.name }}
+        # When the whole job runs out of time GitHub throws away what it said. This stops it a bit sooner.
+        timeout-minutes: 57
         env:
           OFFICE_MINUTES: 52
         run: ${{ matrix.run }}
@@ -78,6 +80,7 @@ jobs:
           sparse-checkout: /apple/
           fetch-depth: 1
       - name: Tap through it
+        timeout-minutes: ${{ inputs.mac == 'macos-26-intel' && 87 || 42 }}
         env:
           OFFICE_DEVICE: ${{ inputs.device }}
           OFFICE_MINUTES: ${{ inputs.mac == 'macos-26-intel' && 82 || 38 }}
