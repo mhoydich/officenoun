@@ -92,7 +92,7 @@ node Tools/listing.mjs choose <build>        # pick the build that goes to the s
 node Tools/listing.mjs send                  # says what would go to Apple's reviewers, and sends nothing
 ```
 
-They're about the iPhone unless you add `tvos` or `macos`. Sending it for real takes a person's yes each time, and `send` says how. After Apple says yes it waits for somebody to press Release.
+They're about the iPhone unless you add `tvos` or `macos`. `pictures` also writes down which ones belong there, in `Release/Listing/pictures.json`. Commit that file with the rest, because `look` and `send` go by it. Sending it for real takes a person's yes each time, and `send` says how. After Apple says yes it waits for somebody to press Release.
 
 - **Copyright**: the year and the account holder's name. Apple adds the ©.
 - **Content rights**: yes, it shows other people's work and we have the right to. That's only true once the artists have said so.
@@ -121,7 +121,8 @@ This is why each answer in `Release/Listing/answers.json` is what it is. Answer 
 | Graphic sexual content | None |
 | Cartoon, realistic and graphic violence | None |
 | Guns or other weapons | Infrequent (a sword in "Arpijeez Pirate #015", the dive-bomber postcard) |
-| Gambling, simulated gambling, contests, loot boxes | No, None, None, No (Sunset Downs is a horse race with no bets, odds or prizes) |
+| Contests | Infrequent (the quiz has a podium, the horses have places and air hockey has a winner, and Apple counts those even with nothing to win). This doesn't change the 13+. |
+| Gambling, simulated gambling, loot boxes | No, None, No (Sunset Downs is a horse race with no bets, odds or prizes) |
 
 Screenshots have to suit a four-year-old whatever the rating is, so nothing with smoking in it, and nothing whose artist hasn't said yes.
 

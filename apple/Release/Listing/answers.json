@@ -36,7 +36,7 @@
     "gunsOrOtherWeapons": "INFREQUENT",
     "gambling": false,
     "gamblingSimulated": "NONE",
-    "contests": "NONE",
+    "contests": "INFREQUENT",
     "lootBox": false,
     "kidsAgeBand": "",
     "ageRatingOverrideV2": "NONE",

@@ -8,13 +8,14 @@
 //   node Tools/listing.mjs send [ios|tvos|macos] --yes-send-it   send it to Apple's reviewers, once a person has said yes
 //
 // It's the iPhone's page unless you say. It signs in the way connect.mjs does. If it stops halfway, run it again.
+// "pictures" also writes down which ones belong there, in Release/Listing/pictures.json, so "look" can tell if others are up.
 //
 // The copyright line and the reviewer's contact are private, so they're in no file. Type them on Apple's page, or give them
 // to one run of "put contact" as COPYRIGHT, REVIEW_FIRST_NAME, REVIEW_LAST_NAME, REVIEW_EMAIL and REVIEW_PHONE.
 // What Apple has already is left alone. Nothing here prints them, or anything else a person typed on Apple's page.
 import { createHash } from "node:crypto";
-import { readdirSync, readFileSync } from "node:fs";
-import { join } from "node:path";
+import { readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { basename, join } from "node:path";
 import { setTimeout as pause } from "node:timers/promises";
 import { pathToFileURL } from "node:url";
 import { LOCALE, NO_APP, PLATFORMS, connect, credentials, findApp, hideEmails, project } from "./connect.mjs";
@@ -25,6 +26,7 @@ const DEVICES = {
   tvos: { called: "Apple TV", screen: "APP_APPLE_TV", sizes: ["1920 x 1080", "3840 x 2160"] },
   macos: { called: "Mac", screen: "APP_DESKTOP", sizes: ["2560 x 1600", "2880 x 1800", "1440 x 900", "1280 x 800"] },
 };
+const LISTING = new URL("../Release/Listing/", import.meta.url);
 const ROOM = 10;
 const YES = "--yes-send-it";
 const AGAIN = "Nothing's lost. Run it again and it carries on.";
@@ -53,6 +55,7 @@ const WHERE = {
   PENDING_APPLE_RELEASE: "has a yes from Apple, and waits for Apple to put it out",
   PROCESSING_FOR_DISTRIBUTION: "is on its way into the store",
   READY_FOR_DISTRIBUTION: "is in the store",
+  REPLACED_WITH_NEW_VERSION: "was in the store until a newer one took its place",
 };
 const IN_WORDS = {
   "": "nothing", true: "yes", false: "no",
@@ -68,16 +71,19 @@ const cue = ({ name }, command) => `"${command}${name === "ios" ? "" : ` ${name}
 const to = (type, id) => ({ data: { type, id } });
 
 /** The words and answers in Release/Listing. An empty file is something nobody's written yet. */
-export function listing(read = name => readFileSync(new URL(`../Release/Listing/${name}`, import.meta.url), "utf8")) {
+export function listing(read = name => readFileSync(new URL(name, LISTING), "utf8")) {
   const words = name => read(`${name}.txt`).trim() || null;
-  let answers;
-  try {
-    answers = JSON.parse(read("answers.json"));
-  } catch (error) {
-    throw new Error(`Release/Listing/answers.json can't be read. There may be a comma or a quote missing. ${error.message}`);
-  }
+  const answers = name => {
+    const text = read(name);
+    try {
+      return JSON.parse(text);
+    } catch (error) {
+      throw new Error(`Release/Listing/${name} can't be read. There may be a comma or a quote missing. ${error.message}`);
+    }
+  };
   return {
-    ...answers,
+    ...answers("answers.json"),
+    pictures: answers("pictures.json"),
     subtitle: words("Subtitle"),
     promotionalText: words("PromotionalText"),
     description: words("Description"),
@@ -87,29 +93,44 @@ export function listing(read = name => readFileSync(new URL(`../Release/Listing/
   };
 }
 
+const keep = pictures => writeFileSync(new URL("pictures.json", LISTING), `${JSON.stringify(pictures, null, 2)}\n`);
+
 // --- asking Apple ---
 
-const PRIVATE = ["copyright", "contactFirstName", "contactLastName", "contactEmail", "contactPhone"];
+// What's private on the page, and what each is called when it's given to one run.
+const PRIVATE = { copyright: "COPYRIGHT", contactFirstName: "REVIEW_FIRST_NAME", contactLastName: "REVIEW_LAST_NAME", contactEmail: "REVIEW_EMAIL", contactPhone: "REVIEW_PHONE" };
+const given = env => Object.fromEntries(Object.entries(PRIVATE).map(([key, name]) => [key, env[name]?.trim()]));
 
-/** The same line to Apple, except that its errors never repeat anything private. */
-function careful(apple) {
+/** The same line to Apple, except that its errors never repeat anything private. pageFor reads all of that before anything's changed. */
+function careful(apple, env) {
   const known = new Set();
-  const inside = item => PRIVATE.map(key => item?.attributes?.[key]).filter(Boolean);
+  const inside = item => Object.keys(PRIVATE).map(key => item?.attributes?.[key]).filter(Boolean);
+  const learn = items => {
+    // One name out of a whole line is private too.
+    for (const value of items.flatMap(inside)) for (const words of [value, ...value.match(/\p{L}\S*\p{L}/gu) ?? []]) known.add(words);
+  };
+  learn([{ attributes: given(env) }]);
+  const hide = text => [...known].reduce((text, words) => {
+    const exactly = words.replace(/[\\^$.*+?()[\]{}|]/g, "\\$&");
+    return text.replace(new RegExp(`(?<![\\p{L}\\d])${exactly}(?![\\p{L}\\d])`, "giu"), "(private)");
+  }, hideEmails(text).replace(/\+\d[\d ().-]{6,}\d/g, "(a phone number)"));
   const ask = verb => async (path, sent, included) => {
-    const carried = inside(sent);
     try {
       const answer = await apple[verb](path, sent, included);
-      for (const value of [carried, [answer.data].flat().flatMap(inside)].flat()) known.add(value);
+      learn([answer.data, answer.included].flat());
       return answer;
     } catch (error) {
-      if (carried.length && error.status) {
+      if (!error.status) throw error;
+      // Until the page has been read nobody knows what's private on it, so a read only passes on Apple's code for what's wrong.
+      if (verb === "get") error.message = error.message.match(/^[^:]*(: [A-Z\d_.]+(?=:|$))?/)[0];
+      else if (inside(sent).length) {
         error.message = `Apple answered ${error.status}, and didn't take the contact or the copyright line. What it said isn't shown, in case it repeats them. A phone number has to start with + and the country code.`;
       }
-      for (const value of known) error.message = error.message.replaceAll(value, "(private)");
+      error.message = hide(error.message);
       throw error;
     }
   };
-  return { get: ask("get"), post: ask("post"), patch: ask("patch"), remove: ask("remove") };
+  return { get: ask("get"), post: ask("post"), patch: ask("patch"), remove: ask("remove"), hide };
 }
 
 /** Apple's lists come in pages, and each page says where the next one is. */
@@ -147,20 +168,28 @@ async function make(apple, path, data, find) {
 async function pageFor(apple, settings, name) {
   const app = await findApp(apple, settings.bundleId);
   if (!app) throw new Error(NO_APP(settings.bundleId));
-  const versions = (await all(apple, `/v1/apps/${app.id}/appStoreVersions`, { "filter[platform]": PLATFORMS[name] })).data
-    .filter(({ attributes }) => attributes.platform === PLATFORMS[name]);
+  const everyone = (await all(apple, `/v1/apps/${app.id}/appStoreVersions`, { include: "appStoreReviewDetail" })).data;
+  const versions = everyone.filter(({ attributes }) => attributes.platform === PLATFORMS[name]);
   const infos = (await all(apple, `/v1/apps/${app.id}/appInfos`, { include: "primaryCategory,secondaryCategory" })).data;
   const onItsWay = items => items.find(item => !OUT.includes(stateOf(item)));
   const version = onItsWay(versions) ?? versions.find(({ attributes }) => attributes.versionString === settings.version);
+  const info = onItsWay(infos) ?? infos.find(item => stateOf(item) === "READY_FOR_DISTRIBUTION");
+  if (!info) throw new Error("Apple hasn't made this app's page yet. Give it a few minutes, and run it again.");
   return {
-    settings, name, app, version,
+    settings, name, app, version, info,
     called: `${DEVICES[name].called} ${version?.attributes.versionString ?? settings.version}`,
-    info: onItsWay(infos) ?? infos.find(item => stateOf(item) === "READY_FOR_DISTRIBUTION"),
     first: !versions.some(item => item !== version && OUT.includes(stateOf(item))),
+    // Apple has another device's version, and not this one's.
+    busy: !(version && inApplesHands(version)) && everyone.some(inApplesHands),
   };
 }
 
-const where = ({ called, version }) => `${called} ${WHERE[stateOf(version)] ?? `is what Apple calls "${plain(stateOf(version))}"`}.`;
+/** How far a version's got. */
+function where({ called, version }) {
+  const state = stateOf(version);
+  const odd = state ? `is what Apple calls "${plain(state)}"` : "is there, but Apple doesn't say how far it's got";
+  return `${called} ${WHERE[state] ?? `${odd}. Look at it on Apple's page`}.`;
+}
 
 /** Why the version can't be changed, if it can't. */
 function shut(page) {
@@ -189,7 +218,8 @@ const thing = (what, key, ours, differs) => theirs => {
 };
 
 const against = (theirs, ours) => `. Apple has ${theirs}, the files say ${ours}`;
-const choice = (what, key, ours) => thing(what, key, ours, theirs => against(ours === "" ? "something there" : plain(theirs), plain(ours)));
+// Apple's own answers are one word long. Anything else was typed by a person, so it isn't repeated.
+const choice = (what, key, ours) => thing(what, key, ours, theirs => against(/^[\w.]+$/.test(theirs) ? plain(theirs) : "something there", plain(ours)));
 
 /** Says where Apple's words part from ours, and in ours. Somebody may have typed Apple's, and there could be a name in them. */
 const text = (what, key, ours) => thing(what, key, ours, theirs => {
@@ -210,6 +240,7 @@ async function group(apple, type, find, things, { shared, start, parent } = {}) 
     async fill(wrong) {
       const attributes = Object.fromEntries(wrong.map(({ key, ours }) => [key, ours === "" ? null : ours]));
       if (item) return change(item, attributes);
+      if (!parent) throw new Error("Apple hasn't made a place for these yet. Give it a few minutes, and run it again.");
       try {
         await apple.post(`/v1/${type}`, { type, attributes: { ...start, ...attributes }, relationships: parent });
       } catch (error) {
@@ -222,8 +253,9 @@ async function group(apple, type, find, things, { shared, start, parent } = {}) 
   };
 }
 
-const inOurs = async (apple, path) => (await all(apple, path)).data.find(({ attributes }) => attributes.locale === LOCALE);
-const wordsOf = (apple, version) => version && inOurs(apple, `/v1/appStoreVersions/${version.id}/appStoreVersionLocalizations`);
+const inOurs = words => words.find(({ attributes }) => attributes.locale === LOCALE);
+const frontOf = async (apple, info) => (await all(apple, `/v1/appInfos/${info.id}/appInfoLocalizations`)).data;
+const wordsOf = async (apple, version) => version ? (await all(apple, `/v1/appStoreVersions/${version.id}/appStoreVersionLocalizations`)).data : [];
 const reviewOf = (apple, version) => version && maybe(apple, `/v1/appStoreVersions/${version.id}/appStoreReviewDetail`);
 const buildOf = (apple, version) => version && maybe(apple, `/v1/appStoreVersions/${version.id}/build`);
 
@@ -237,12 +269,12 @@ async function readWords(apple, { settings, app, info, version, first }, files) 
     ]),
     await group(apple, "apps", () => app, [choice("content rights", "contentRightsDeclaration", files.contentRights)], { shared: true }),
     categories(apple, info, files.categories),
-    await group(apple, "appInfoLocalizations", () => inOurs(apple, `/v1/appInfos/${info.id}/appInfoLocalizations`), [
+    await group(apple, "appInfoLocalizations", async () => inOurs(await frontOf(apple, info)), [
       text("name", "name", files.name),
       text("subtitle", "subtitle", files.subtitle),
       text("privacy policy address", "privacyPolicyUrl", files.privacyPolicyUrl),
     ], { shared: true, start, parent: { appInfo: to("appInfos", info.id) } }),
-    await group(apple, "appStoreVersionLocalizations", () => wordsOf(apple, version), [
+    await group(apple, "appStoreVersionLocalizations", async () => inOurs(await wordsOf(apple, version)), [
       text("promotional text", "promotionalText", files.promotionalText),
       text("description", "description", files.description),
       text("keywords", "keywords", files.keywords),
@@ -273,17 +305,17 @@ function categories(apple, info, [first, second]) {
 
 /** What Apple has stays as it is, and what it hasn't got can only come from a person. */
 async function readContact(apple, { version }, files, env) {
-  const given = (what, key, name) => theirs => {
-    const ours = env[name]?.trim();
+  const personal = (what, key) => theirs => {
+    const ours = given(env)[key];
     return { what, key, ours, state: theirs[key] ? "same" : ours ? "missing" : "person" };
   };
   return [
-    await group(apple, "appStoreVersions", () => version, [given("copyright line", "copyright", "COPYRIGHT")]),
+    await group(apple, "appStoreVersions", () => version, [personal("copyright line", "copyright")]),
     await group(apple, "appStoreReviewDetails", () => reviewOf(apple, version), [
-      given("first name", "contactFirstName", "REVIEW_FIRST_NAME"),
-      given("last name", "contactLastName", "REVIEW_LAST_NAME"),
-      given("email address", "contactEmail", "REVIEW_EMAIL"),
-      given("phone number", "contactPhone", "REVIEW_PHONE"),
+      personal("first name", "contactFirstName"),
+      personal("last name", "contactLastName"),
+      personal("email address", "contactEmail"),
+      personal("phone number", "contactPhone"),
     ], { parent: { appStoreVersion: to("appStoreVersions", version?.id) } }),
   ];
 }
@@ -331,31 +363,25 @@ async function countries(apple, app, files) {
   const wrong = spots.filter(spot => spot.attributes.available !== wanted(country(spot)));
   const on = spots.filter(({ attributes }) => attributes.available).map(country);
   const later = choice("adding new countries by itself", "availableInNewTerritories", files.newCountriesByThemselves)(there?.attributes ?? {});
+  // Apple only takes an answer to that with a new list of countries. Once there's a list, it's a box on its page.
+  if (there && later.state !== "same") later.state = "box";
   return {
     shared: true,
     things: [{ what: "countries", state: !there ? "missing" : wrong.length ? "different" : "same", how: against(list(on), list(files.countries)) }, later],
     async fill() {
-      if (later.state !== "same") {
-        const { data: world } = await all(apple, "/v1/territories");
-        const spot = ({ id }) => ({ type: "territoryAvailabilities", id: `\${${id}}` });
-        try {
-          await apple.post("/v2/appAvailabilities", {
-            type: "appAvailabilities",
-            attributes: { availableInNewTerritories: files.newCountriesByThemselves },
-            relationships: { app: to("apps", app.id), territoryAvailabilities: { data: world.map(spot) } },
-          }, world.map(one => ({ ...spot(one), attributes: { available: wanted(one.id) }, relationships: { territory: to("territories", one.id) } })));
-          return;
-        } catch (error) {
-          if (!there || error.status !== 409) throw error;
+      if (there) {
+        for (const { id, attributes } of wrong) {
+          await apple.patch(`/v1/territoryAvailabilities/${id}`, { type: "territoryAvailabilities", id, attributes: { available: !attributes.available } });
         }
+        return;
       }
-      // There's a list already, so it's changed one country at a time.
-      for (const { id, attributes } of wrong) {
-        await apple.patch(`/v1/territoryAvailabilities/${id}`, { type: "territoryAvailabilities", id, attributes: { available: !attributes.available } });
-      }
-      if (later.state !== "same") {
-        throw new Error("The countries are right, but only a person can stop Apple adding new ones by itself. It's under Pricing and Availability on Apple's page.");
-      }
+      const { data: world } = await all(apple, "/v1/territories");
+      const spot = ({ id }) => ({ type: "territoryAvailabilities", id: `\${${id}}` });
+      await apple.post("/v2/appAvailabilities", {
+        type: "appAvailabilities",
+        attributes: { availableInNewTerritories: files.newCountriesByThemselves },
+        relationships: { app: to("apps", app.id), territoryAvailabilities: { data: world.map(spot) } },
+      }, world.map(one => ({ ...spot(one), attributes: { available: wanted(one.id) }, relationships: { territory: to("territories", one.id) } })));
     },
   };
 }
@@ -371,16 +397,22 @@ const PARTS = {
 /** What's in the way of changing a part of the page, if anything is. */
 const inTheWay = (page, part) => PARTS[part].onVersion || page.version && inApplesHands(page.version) ? shut(page) : null;
 
+const names = things => list(things.map(({ what }) => what));
 const isWrong = ({ state }) => state === "missing" || state === "different";
-const named = (things, ...states) => list(things.filter(({ state }) => states.includes(state)).map(({ what }) => what));
+// What every device shares has to wait while Apple has another one's version.
+const ready = (page, { shared, things }) => shared && page.busy ? [] : things.filter(isWrong);
+const waiting = (page, { shared, things }) => shared && page.busy ? things.filter(isWrong) : [];
 
-/** The things no script can settle. */
-function forSomebody(page, things) {
-  const some = wanted => things.some(({ state }) => state === wanted);
+/** What no script can settle, or not yet. */
+function leftOver(page, groups) {
+  const those = wanted => groups.flatMap(({ things }) => things.filter(({ state }) => state === wanted));
+  const [stuck, undecided, personal, box] = [groups.flatMap(group => waiting(page, group)), those("undecided"), those("person"), those("box")];
   return [
-    ...some("undecided") ? [`Still for somebody to decide: ${named(things, "undecided")}. The answer goes in Release/Listing.`] : [],
-    ...some("person") ? [`Only a person has these: ${named(things, "person")}. Type them on Apple's page, or give them to one run of ${cue(page, "put contact")}.`] : [],
-  ];
+    stuck.length && `Has to wait: ${names(stuck)}. Every device shares that, and another one's version is with Apple.`,
+    undecided.length && `Still for somebody to decide: ${names(undecided)}. The answer goes in Release/Listing.`,
+    personal.length && `Only a person has these: ${names(personal)}. Type them on Apple's page, or give them to one run of ${cue(page, "put contact")}.`,
+    box.length && `Only a person can change this: ${names(box)}${box[0].how}. It's under Pricing and Availability on Apple's page.`,
+  ].filter(Boolean);
 }
 
 // --- the commands ---
@@ -388,9 +420,10 @@ function forSomebody(page, things) {
 /** Says what Apple has against what's in the files. True when there's nothing left to do. */
 async function look(apple, page, files, say) {
   say(page.version ? where(page) : shut(page));
-  let done = true;
+  let done = Boolean(page.version && WHERE[stateOf(page.version)]);
   for (const [part, { title, read }] of Object.entries(PARTS)) {
-    const things = (await read(apple, page, files, {})).flatMap(group => group.things);
+    const groups = await read(apple, page, files, {});
+    const things = groups.flatMap(({ things }) => things);
     const same = part === "contact" ? "there" : "the same as the files";
     if (things.every(({ state }) => state === "same")) {
       say(`${title}: ${same}.`);
@@ -399,28 +432,38 @@ async function look(apple, page, files, say) {
     done = false;
     say(`${title}:`);
     for (const { what, how } of things.filter(({ state }) => state === "different")) say(`  Different: ${what}${how}.`);
-    if (things.some(({ state }) => state === "missing")) say(`  Missing: ${named(things, "missing")}.`);
-    if (things.some(isWrong) && !(page.version && inTheWay(page, part))) say(`  ${cue(page, `put ${part}`)} puts that right.`);
-    for (const line of forSomebody(page, things)) say(`  ${line}`);
+    const missing = things.filter(({ state }) => state === "missing");
+    if (missing.length) say(`  Missing: ${names(missing)}.`);
+    if (groups.some(group => ready(page, group).length) && !(page.version && inTheWay(page, part))) say(`  ${cue(page, `put ${part}`)} puts that right.`);
+    for (const line of leftOver(page, groups)) say(`  ${line}`);
     if (things.some(({ state }) => state === "same")) say(`  The rest is ${same}.`);
   }
   for (const [title, read] of [["Pictures", lookAtPictures], ["Build", lookAtBuild]]) {
-    const { fine, line } = await read(apple, page);
+    const { fine, line } = await read(apple, page, files);
     say(`${title}: ${line}`);
     done &&= fine;
   }
+  const others = await lookAround(apple, page);
+  if (others.length) say(`Also on the page, and not in the files: ${others.join(", and ")}. They go out with the rest, so somebody should look at them on Apple's page.`);
   say(`App privacy: this can't be seen from here, and only a person can answer it. It should say "No, we do not collect data from this app", and be published.`);
   return done;
 }
 
-async function lookAtPictures(apple, page) {
-  const words = await wordsOf(apple, page.version);
+async function lookAtPictures(apple, page, files) {
+  const words = inOurs(await wordsOf(apple, page.version));
   const set = words && await setOf(apple, page, words);
   const there = set ? await inSet(apple, set) : [];
+  const failed = there.filter(item => progress(item) === "FAILED").length;
   const rest = there.filter(item => progress(item) !== "COMPLETE").length;
-  if (!there.length) return { fine: false, line: `none yet. ${cue(page, "pictures <folder>")} puts them up.` };
-  if (rest) return { fine: false, line: `${there.length}, and Apple hasn't finished with ${rest} of them. Give it a few minutes, or put them up again.` };
-  return { fine: true, line: `${there.length}, and Apple's finished with all of them.` };
+  const sums = there.map(item => item?.attributes.sourceFileChecksum);
+  const command = cue(page, "pictures <folder>");
+  if (!there.length) return { fine: false, line: `none yet. ${command} puts them up.` };
+  if (failed) return { fine: false, line: `${there.length}, and Apple couldn't use ${failed} of them. ${failed === 1 ? "That file has" : "Those files have"} to change, and then ${command} finishes the job.` };
+  if (sums.join() !== Object.values(files.pictures[page.name] ?? {}).join()) {
+    return { fine: false, line: `${there.length}, and they aren't the ones in the files.${shut(page) ? "" : ` ${command} puts that right.`}` };
+  }
+  if (rest) return { fine: false, line: `${there.length}, and Apple hasn't finished with ${rest} of them. Give it a few minutes.` };
+  return { fine: true, line: `${there.length}, the same as the files.` };
 }
 
 async function lookAtBuild(apple, page) {
@@ -429,11 +472,28 @@ async function lookAtBuild(apple, page) {
   const next = best ? `${cue(page, `choose ${best}`)} picks the newest one the store can have.` : `There's no build of ${page.settings.version} in TestFlight that the store can have yet.`;
   const build = await buildOf(apple, page.version);
   if (!build) return { fine: false, line: `none chosen yet. ${next}` };
-  const { version } = build.attributes;
-  if (!OPEN.includes(stateOf(page.version))) return { fine: true, line: `${version}.` };
+  const { version, buildAudienceType } = build.attributes;
+  if (!OPEN.includes(stateOf(page.version))) {
+    // It's been sent, and only our own coin would be worth taking it back for.
+    if (buildAudienceType === "INTERNAL_ONLY") return { fine: false, line: `${version} ${unfit(build)}. Take it back on Apple's page, now.` };
+    return { fine: true, line: `${version}.` };
+  }
   const why = builds.some(({ id }) => id === build.id) ? unfit(build) : `isn't a build of ${page.settings.version}`;
   if (why) return { fine: false, line: `${version} ${why}. ${next}` };
   return { fine: true, line: best === version ? `${version}.` : `${version}. There's a newer one, ${best}.` };
+}
+
+/** What else is on the page. It isn't ours to change, but it goes out with the rest. */
+async function lookAround(apple, page) {
+  const words = await wordsOf(apple, page.version);
+  const sets = inOurs(words) ? await setsOf(apple, inOurs(words)) : [];
+  const languages = new Set([...await frontOf(apple, page.info), ...words].map(({ attributes }) => attributes.locale));
+  languages.delete(LOCALE);
+  const called = new Intl.DisplayNames("en", { type: "language" });
+  return [
+    languages.size && `words in ${list([...languages].map(locale => called.of(locale)))}`,
+    sets.some(set => !isOurs(page, set) && set.relationships?.appScreenshots?.data?.length) && "pictures for another screen",
+  ].filter(Boolean);
 }
 
 /** Makes the page match the files. True unless something was in the way. */
@@ -449,20 +509,15 @@ async function put(apple, page, files, parts, say, env) {
   for (const part of able) {
     say(`${PARTS[part].title}:`);
     const groups = await PARTS[part].read(apple, page, files, env);
-    for (const { shared, things, fill } of groups) {
-      const wrong = things.filter(isWrong);
+    for (const group of groups) {
+      const wrong = ready(page, group);
       if (!wrong.length) continue;
-      if (shared && inApplesHands(page.info)) {
-        say(`  Left alone: ${named(wrong, "missing", "different")}. Every device shares that, and another one's version is with Apple.`);
-        clear = false;
-        continue;
-      }
-      await fill(wrong);
-      say(`  Sent: ${named(wrong, "missing", "different")}.`);
+      await group.fill(wrong);
+      say(`  Sent: ${names(wrong)}.`);
     }
-    const things = groups.flatMap(group => group.things);
-    if (things.every(({ state }) => state === "same")) say(part === "contact" ? "  There already, and left alone." : "  The same already.");
-    for (const line of forSomebody(page, things)) say(`  ${line}`);
+    if (groups.every(({ things }) => things.every(({ state }) => state === "same"))) say(part === "contact" ? "  There already, and left alone." : "  The same already.");
+    for (const line of leftOver(page, groups)) say(`  ${line}`);
+    clear &&= !groups.some(group => waiting(page, group).length);
   }
   return clear;
 }
@@ -481,12 +536,20 @@ async function start(apple, { settings, name, app }, files) {
 
 // --- the build ---
 
-const buildsOf = async (apple, { settings, name, app }) => (await all(apple, "/v1/builds", {
-  "filter[app]": app.id,
-  "filter[preReleaseVersion.platform]": PLATFORMS[name],
-  "filter[preReleaseVersion.version]": settings.version,
-  sort: "-uploadedDate",
-})).data;
+/** The builds of this version for this device, newest first. Apple's filters aren't always exact, so it's checked here as well. */
+async function buildsOf(apple, { settings, name, app }) {
+  const { data, included } = await all(apple, "/v1/builds", {
+    "filter[app]": app.id,
+    "filter[preReleaseVersion.platform]": PLATFORMS[name],
+    "filter[preReleaseVersion.version]": settings.version,
+    include: "preReleaseVersion",
+    sort: "-uploadedDate",
+  });
+  return data.filter(({ relationships }) => {
+    const { version, platform } = included.find(({ id }) => id === relationships.preReleaseVersion.data.id)?.attributes ?? {};
+    return version === settings.version && platform === PLATFORMS[name];
+  });
+}
 
 /** Why the store can't have a build, if it can't. */
 function unfit({ attributes: { buildAudienceType: audience, processingState, expired } }) {
@@ -517,8 +580,9 @@ async function choose(apple, page, number, say) {
 
 // --- the pictures ---
 
-const setOf = async (apple, { name }, words) => (await all(apple, `/v1/appStoreVersionLocalizations/${words.id}/appScreenshotSets`)).data
-  .find(({ attributes }) => attributes.screenshotDisplayType === DEVICES[name].screen);
+const setsOf = async (apple, words) => (await all(apple, `/v1/appStoreVersionLocalizations/${words.id}/appScreenshotSets`, { include: "appScreenshots" })).data;
+const isOurs = ({ name }, { attributes }) => attributes.screenshotDisplayType === DEVICES[name].screen;
+const setOf = async (apple, page, words) => (await setsOf(apple, words)).find(set => isOurs(page, set));
 
 /** The pictures in a set, in the order people see them. */
 async function inSet(apple, set) {
@@ -575,13 +639,22 @@ function gather(folder, { called, sizes }) {
   return files;
 }
 
+/** Keeps which pictures belong on a page. Apple can only say what's there, and a run that stopped halfway leaves some of each. */
+function writeDown({ name }, shots, files, say, { write }) {
+  const ours = Object.fromEntries(shots.map(({ file, sum }) => [file, sum]));
+  if (JSON.stringify(ours) === JSON.stringify(files.pictures[name])) return;
+  write({ ...files.pictures, [name]: ours });
+  say("Wrote down which pictures belong there, in Release/Listing/pictures.json. Keep that with the project.");
+}
+
 /** Puts up new pictures. The old ones stay until Apple's finished with the new ones. */
-async function pictures(apple, page, files, say, line) {
-  const words = !notReady(page) && await wordsOf(apple, page.version);
+async function pictures(apple, page, shots, files, say, outside) {
+  const words = notReady(page) ? null : inOurs(await wordsOf(apple, page.version));
   if (!words) {
     say(notReady(page) ?? `There are no words on ${page.called} yet, and Apple keeps the pictures with them. ${cue(page, "put words")} comes first.`);
     return false;
   }
+  writeDown(page, shots, files, say, outside);
   const set = await setOf(apple, page, words) ?? await make(apple, "/v1/appScreenshotSets", {
     type: "appScreenshotSets",
     attributes: { screenshotDisplayType: DEVICES[page.name].screen },
@@ -589,57 +662,53 @@ async function pictures(apple, page, files, say, line) {
   }, () => setOf(apple, page, words));
   let there = await inSet(apple, set);
   const old = [...there];
-  for (const file of files) {
-    const at = old.findIndex(item => sound(item) && item.attributes.sourceFileChecksum === file.sum);
-    if (at >= 0) file.id = old.splice(at, 1)[0].id;
+  for (const shot of shots) {
+    const at = old.findIndex(item => sound(item) && item.attributes.sourceFileChecksum === shot.sum);
+    if (at >= 0) shot.id = old.splice(at, 1)[0].id;
   }
   const count = ({ length }) => length === 1 ? "1 picture" : `${length} pictures`;
-  if (there.length === files.length && files.every(({ id }, i) => id === there[i].id && progress(there[i]) === "COMPLETE")) {
-    say(`${page.called} has the same ${count(files)} already.`);
+  if (there.length === shots.length && shots.every(({ id }, i) => id === there[i].id && progress(there[i]) === "COMPLETE")) {
+    say(`${page.called} has the same ${count(shots)} already.`);
     return true;
   }
   const takeDown = async item => {
-    try {
-      await apple.remove(`/v1/appScreenshots/${item.id}`);
-    } catch (error) {
-      if (error.status !== 404) throw error;
-    }
+    await apple.remove(`/v1/appScreenshots/${item.id}`);
     old.splice(old.indexOf(item), 1);
   };
   // What a stopped run left half done is no use to anybody.
   for (const item of old.filter(item => !sound(item))) await takeDown(item);
-  const waiting = files.filter(({ id }) => !id);
-  let room = ROOM - (files.length - waiting.length) - old.length;
-  if (waiting.length) say(`Putting up ${count(waiting)}, and waiting until Apple's finished.`);
-  if (waiting.length > room) say("Apple takes ten at most, so the old ones make way one at a time, as the new ones are ready.");
+  const fresh = shots.filter(({ id }) => !id);
+  let room = ROOM - (shots.length - fresh.length) - old.length;
+  if (fresh.length) say(`Putting up ${count(fresh)}, and waiting until Apple's finished.`);
+  if (fresh.length > room) say("Apple takes ten at most, so the old ones make way one at a time, as the new ones are ready.");
   for (;;) {
-    for (; waiting.length && room; --room) {
-      const file = waiting.shift();
-      file.id = await putUp(apple, set, file, line);
-      say(`  ${file.file} is up.`);
+    for (; fresh.length && room; --room) {
+      const shot = fresh.shift();
+      shot.id = await putUp(apple, set, shot, outside);
+      say(`  ${shot.file} is up.`);
     }
-    there = await settle(apple, set, files.filter(({ id }) => id), line);
-    if (!waiting.length) break;
+    there = await settle(apple, set, shots.filter(({ id }) => id), outside);
+    if (!fresh.length) break;
     await takeDown(old.at(-1));
     room = 1;
   }
-  const order = [...files, ...old].map(({ id }) => id);
+  const order = [...shots, ...old].map(({ id }) => id);
   if (there.map(({ id }) => id).join() !== order.join()) {
     await apple.patch(`/v1/appScreenshotSets/${set.id}/relationships/appScreenshots`, order.map(id => ({ type: "appScreenshots", id })));
   }
   for (const item of [...old]) await takeDown(item);
-  say(`${page.called} has its ${count(files)} now.`);
+  say(`${page.called} has its ${count(shots)} now.`);
   return true;
 }
 
 /** Makes a place for a picture, sends its bytes where Apple says, and tells Apple that's all of them. */
-async function putUp(apple, set, { file, bytes, sum }, line) {
+async function putUp(apple, set, { file, bytes, sum }, outside) {
   const { data: { id, attributes } } = await apple.post("/v1/appScreenshots", {
     type: "appScreenshots",
     attributes: { fileName: file, fileSize: bytes.length },
     relationships: { appScreenshotSet: to("appScreenshotSets", set.id) },
   });
-  for (const operation of attributes.uploadOperations) await deliver(file, bytes, operation, line);
+  for (const operation of attributes.uploadOperations) await deliver(file, bytes, operation, outside);
   await apple.patch(`/v1/appScreenshots/${id}`, { type: "appScreenshots", id, attributes: { uploaded: true, sourceFileChecksum: sum } });
   return id;
 }
@@ -660,14 +729,14 @@ async function deliver(file, bytes, { method, url, offset, length, requestHeader
 }
 
 /** Waits until Apple's finished with these pictures, and answers with everything in the set. */
-async function settle(apple, set, files, { wait }, every = 5_000, limit = 15 * 60_000) {
+async function settle(apple, set, shots, { wait }, every = 5_000, limit = 15 * 60_000) {
   for (let waited = 0; ; waited += every) {
     const there = await inSet(apple, set);
-    const now = files.map(({ file, id }) => ({ file, item: there.find(item => item.id === id) }));
+    const now = shots.map(({ file, id }) => ({ file, item: there.find(item => item.id === id) }));
     const failed = now.find(({ item }) => progress(item) === "FAILED");
     if (failed) {
       const why = (failed.item.attributes.assetDeliveryState.errors ?? []).map(({ code, description }) => [code, description].filter(Boolean).join(": "));
-      throw new Error(`Apple couldn't use ${failed.file}. ${hideEmails(why.join(" / ")) || "It didn't say why."}`);
+      throw new Error(`Apple couldn't use ${failed.file}. ${apple.hide(why.join(" / ")) || "It didn't say why."}`);
     }
     if (now.every(({ item }) => progress(item) === "COMPLETE")) return there;
     if (waited >= limit) throw new Error(`Apple's still working on the pictures. ${AGAIN}`);
@@ -679,7 +748,8 @@ async function settle(apple, set, files, { wait }, every = 5_000, limit = 15 * 6
 
 /** Sends it to Apple's reviewers. A person says yes to this each time, so nothing but main ever calls it. */
 async function send(apple, page, files, yes, say, { wait }) {
-  if (page.version && inApplesHands(page.version)) {
+  // If nobody can say how far it's got, look says so, and it isn't sent.
+  if (page.version && inApplesHands(page.version) && WHERE[stateOf(page.version)]) {
     say(`${where(page)} There's nothing to send.`);
     return true;
   }
@@ -740,12 +810,14 @@ async function send(apple, page, files, yes, say, { wait }) {
 
 /** What to tell somebody when it stops short. */
 function explain(error) {
+  // The whole path would have somebody's name in it.
+  if (error.path) return `${basename(error.path)} can't be opened.`;
   const cut = /^(fetch failed|terminated)$/.test(error.message) || error.name === "TimeoutError";
-  const said = cut ? "The line to Apple dropped." : error.message;
+  const said = cut ? "The line to Apple dropped." : error.message.replace(/[^.]$/, "$&.");
   return cut || error.status === 429 || error.status >= 500 ? `${said} ${AGAIN}` : said;
 }
 
-export async function main([command, ...rest], { say = line => console.log(line), env = process.env, fetcher = fetch, wait = pause, settings, files } = {}) {
+export async function main([command, ...rest], { say = line => console.log(line), env = process.env, fetcher = fetch, wait = pause, write = keep, settings, files } = {}) {
   const target = command === "pictures" || command === "choose" ? rest.shift() : undefined;
   const devices = rest.filter(word => Object.hasOwn(DEVICES, word));
   const others = rest.filter(word => !Object.hasOwn(DEVICES, word));
@@ -760,12 +832,12 @@ export async function main([command, ...rest], { say = line => console.log(line)
     return 2;
   }
   const [name = "ios"] = devices;
-  const line = { fetcher, wait };
+  const outside = { fetcher, wait, write };
   try {
     settings ??= project();
     files ??= listing();
     const shots = command === "pictures" && gather(target, DEVICES[name]);
-    const apple = careful(connect({ creds: credentials(env), ...line }));
+    const apple = careful(connect({ creds: credentials(env), fetcher, wait }), env);
     const page = await pageFor(apple, settings, name);
     let done;
     if (command === "look") {
@@ -773,9 +845,9 @@ export async function main([command, ...rest], { say = line => console.log(line)
       say(done ? "Everything that can be seen from here is done." : "There's something left to do.");
     }
     if (command === "put") done = await put(apple, page, files, others, say, env);
-    if (command === "pictures") done = await pictures(apple, page, shots, say, line);
+    if (command === "pictures") done = await pictures(apple, page, shots, files, say, outside);
     if (command === "choose") done = await choose(apple, page, target, say);
-    if (command === "send") done = await send(apple, page, files, others.length === 1 && others[0] === YES, say, line);
+    if (command === "send") done = await send(apple, page, files, others.length === 1 && others[0] === YES, say, outside);
     return done ? 0 : 1;
   } catch (error) {
     say(explain(error));

@@ -1,0 +1,3 @@
+{
+  "read me": "Which pictures belong on each device's page, in order. \"pictures <folder>\" writes this, and \"look\" checks Apple's page against it. There's nothing to change by hand."
+}

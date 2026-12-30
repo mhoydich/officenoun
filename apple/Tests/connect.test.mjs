@@ -95,6 +95,8 @@ test("credentials name what is missing and never repeat the key", () => {
   assert.equal(credentials({ ...env, ASC_KEY_P8: pem }).key.asymmetricKeyType, "ec");
   assert.equal(credentials({ ...env, ASC_KEY_P8: pem.replace(/\n/g, "\\n") }).key.asymmetricKeyType, "ec");
   assert.equal(credentials({ ...env, ASC_KEY_PATH: "/somewhere.p8" }, () => pem).keyId, "K");
+  // The path has the key's number in it, and somebody's name.
+  assert.throws(() => credentials({ ...env, ASC_KEY_PATH: "/Users/somebody/AuthKey_ABC123.p8" }), { message: "There's no readable App Store Connect .p8 key where ASC_KEY_PATH says." });
   const rsa = generateKeyPairSync("rsa", { modulusLength: 2048 }).privateKey.export({ type: "pkcs8", format: "pem" });
   assert.throws(() => credentials({ ...env, ASC_KEY_P8: rsa }), /isn't an App Store Connect key/);
 });

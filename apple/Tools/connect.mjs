@@ -35,12 +35,13 @@ export function credentials(env = process.env, read = path => readFileSync(path,
   const missing = ["ASC_KEY_ID", "ASC_ISSUER_ID"].filter(name => !env[name]?.trim());
   if (!env.ASC_KEY_PATH && !env.ASC_KEY_P8?.trim()) missing.push("ASC_KEY_PATH or ASC_KEY_P8");
   if (missing.length) throw new Error(`Missing ${missing.join(", ")}.`);
-  const pem = env.ASC_KEY_PATH ? read(env.ASC_KEY_PATH) : env.ASC_KEY_P8;
   let key;
   try {
+    const pem = env.ASC_KEY_PATH ? read(env.ASC_KEY_PATH) : env.ASC_KEY_P8;
     key = createPrivateKey(pem.replace(/\\n/g, "\n").trim() + "\n");
   } catch {
-    throw new Error("That isn't a readable App Store Connect .p8 key.");
+    // The path isn't repeated either. Apple puts the key's number in the file's name.
+    throw new Error(env.ASC_KEY_PATH ? "There's no readable App Store Connect .p8 key where ASC_KEY_PATH says." : "That isn't a readable App Store Connect .p8 key.");
   }
   if (key.asymmetricKeyType !== "ec") throw new Error("That key isn't an App Store Connect key.");
   return { keyId: env.ASC_KEY_ID.trim(), issuerId: env.ASC_ISSUER_ID.trim(), key };

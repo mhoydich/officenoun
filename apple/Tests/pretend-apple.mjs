@@ -34,24 +34,19 @@ export const QUESTIONS = {
   developerAgeRatingInfoUrl: null,
 };
 
-/** Somebody who doesn't exist. Nothing the script prints may have any of this in it. */
-export const SOMEBODY = { first: "Pat", last: "Example", email: "Owner@Example.com", phone: "+1 555 010 0199", copyright: "2026 Pat Example" };
+/** The reviewers' contact and the copyright line, with two people who don't exist. Nothing the script prints may have any of this in it. */
+export const SOMEBODY = { first: "Pat", last: "Example", email: "Owner@Example.com", phone: "+1 555 010 0199", copyright: "2026 Robin Sample" };
+/** Apple could repeat any of it in an error, and not always the way it was typed. So here it always does. */
+const GOSSIP = [...Object.values(SOMEBODY), "ROBIN SAMPLE", "+15550100199"].join(", ");
 
 const md5 = bytes => createHash("md5").update(bytes).digest("hex");
-
-/** An error the way Apple writes one, with an email address in it for good measure. */
-const complaint = (status, code, detail) => ({ id: "0", status: String(status), code, title: "Apple's title", detail: `${detail} Ask ${SOMEBODY.email}.` });
-
-function refuse(status, code, detail, associatedErrors) {
-  throw { status, body: { errors: [{ ...complaint(status, code, detail), ...associatedErrors && { meta: { associatedErrors } } }] } };
-}
 
 /**
  * What Apple has once a person's made the app record and a few builds have arrived. `version` is the one Apple makes by itself.
  * There are things about Apple only Apple knows, so it can be either way here: whether it says 404 for something that isn't there
- * or answers with nothing, whether it takes a second list of countries, and whether a new version's words are there straight away.
+ * or answers with nothing, and whether its lists are up to date. Those in `behind` have nothing in them the first time.
  */
-export function pretend({ record = true, version = "1.0", nothing = 404, oneListOfCountries = true, late = false } = {}) {
+export function pretend({ record = true, version = "1.0", nothing = 404, behind = [], languages = ["fr-FR", OUR_LANGUAGE] } = {}) {
   const known = new Map();
   let count = 0;
   const add = (type, attributes, to = {}, id = `${type}-${++count}`) => {
@@ -65,7 +60,8 @@ export function pretend({ record = true, version = "1.0", nothing = 404, oneList
   const apps = record ? [other, app] : [other];
   for (const id of ["GAMES", "ENTERTAINMENT", "EDUCATION"]) add("appCategories", {}, {}, id);
   const world = ["AUS", "BRA", "CAN", "CHN", "FRA", "GBR", "JPN", "USA"].map(id => add("territories", { currency: "USD" }, {}, id));
-  const points = ["0.29", "0.99", "0.0", "1.99"].map(customerPrice => add("appPricePoints", { customerPrice, proceeds: "0.0" }));
+  // Every country has its own list of prices.
+  const points = ["CAN", "USA"].flatMap(country => ["0.29", "0.99", "0.0", "1.99"].map(customerPrice => Object.assign(add("appPricePoints", { customerPrice, proceeds: "0.0" }), { country })));
 
   // The page. Newest first, the way Apple lists it.
   const infos = [];
@@ -74,10 +70,16 @@ export function pretend({ record = true, version = "1.0", nothing = 404, oneList
   let schedule = null;
   let availability = null;
 
+  /** An error the way Apple writes one. */
+  const complaint = (status, code, detail) => ({ id: "0", status: String(status), code, title: "Apple's title", detail: `${detail} Ask ${GOSSIP}.` });
+  function refuse(status, code, detail, associatedErrors) {
+    throw { status, body: { errors: [{ ...complaint(status, code, detail), ...associatedErrors && { meta: { associatedErrors } } }] } };
+  }
+
   const newInfo = (state, from) => {
     const info = add("appInfos", { state }, { primaryCategory: null, secondaryCategory: null, ...from?.to });
     info.rating = add("ageRatingDeclarations", from ? { ...from.rating.attributes } : Object.fromEntries(Object.keys({ ...QUESTIONS, ageRatingOverride: null }).map(key => [key, null])));
-    info.words = (from?.words ?? ["fr-FR", OUR_LANGUAGE].map(locale => ({ attributes: { locale, name: locale === OUR_LANGUAGE ? "Office Noun" : "Le bureau", subtitle: null, privacyPolicyUrl: null, privacyChoicesUrl: null, privacyPolicyText: null } })))
+    info.words = (from?.words ?? languages.map(locale => ({ attributes: { locale, name: locale === OUR_LANGUAGE ? "Office Noun" : "Le bureau", subtitle: null, privacyPolicyUrl: null, privacyChoicesUrl: null, privacyPolicyText: null } })))
       .map(({ attributes }) => Object.assign(add("appInfoLocalizations", { ...attributes }), { info }));
     infos.unshift(info);
     return info;
@@ -99,12 +101,13 @@ export function pretend({ record = true, version = "1.0", nothing = 404, oneList
       platform, versionString, appVersionState: "PREPARE_FOR_SUBMISSION", copyright: last?.attributes.copyright ?? null, reviewType: "APP_STORE",
       releaseType: "AFTER_APPROVAL", earliestReleaseDate: null, downloadable: true, createdDate: "2026-12-29T12:00:00-08:00", ...given,
     });
-    version.words = (last?.words ?? ["fr-FR", OUR_LANGUAGE].map(locale => ({ attributes: { locale, ...blank }, sets: [] }))).map(({ attributes, sets }) => {
+    version.words = (last?.words ?? languages.map(locale => ({ attributes: { locale, ...blank }, sets: [] }))).map(({ attributes, sets }) => {
       const words = Object.assign(add("appStoreVersionLocalizations", { ...attributes, whatsNew: null }), { version, sets: [] });
       for (const set of sets) newSet(words, { ...set.attributes }, set.to.appScreenshots);
       return words;
     });
     version.review = last?.review ? Object.assign(add("appStoreReviewDetails", { ...last.review.attributes }), { version }) : null;
+    version.to = { get appStoreReviewDetail() { return version.review; } };
     version.build = null;
     versions.unshift(version);
     if (!infos.some(isOpen)) newInfo("PREPARE_FOR_SUBMISSION", infos[0]);
@@ -159,8 +162,8 @@ export function pretend({ record = true, version = "1.0", nothing = 404, oneList
     for (const picture of apple.slow ? [] : set.to.appScreenshots) {
       const now = picture.attributes.assetDeliveryState;
       if (now.state !== "UPLOAD_COMPLETE" || --picture.looks > 0) continue;
-      const wrong = apple.dislikes(picture);
-      picture.attributes.assetDeliveryState = wrong ? { errors: [wrong], warnings: [], state: "FAILED" } : { errors: [], warnings: [], state: "COMPLETE" };
+      const wrong = apple.dislikes(picture) && { code: "IMAGE_TOO_ODD", description: `The picture is too odd. Ask ${GOSSIP}.` };
+      picture.attributes.assetDeliveryState = { errors: wrong ? [wrong] : [], warnings: [], state: wrong ? "FAILED" : "COMPLETE" };
     }
     return set;
   };
@@ -171,7 +174,7 @@ export function pretend({ record = true, version = "1.0", nothing = 404, oneList
     "GET /v1/apps": ({ query }) => apps.filter(({ attributes }) => attributes.bundleId.startsWith(query["filter[bundleId]"])),
     "PATCH /v1/apps/:": (app, { data }) => change(app, data),
     "GET /v1/apps/:/appInfos": () => infos,
-    "GET /v1/apps/:/appStoreVersions": (app, { query }) => versions.filter(({ attributes }) => query["filter[platform]"].split(",").includes(attributes.platform)),
+    "GET /v1/apps/:/appStoreVersions": () => versions,
 
     "PATCH /v1/appInfos/:": (info, { data }) => {
       canChange(info);
@@ -201,9 +204,7 @@ export function pretend({ record = true, version = "1.0", nothing = 404, oneList
       const same = versions.filter(one => one.attributes.platform === attributes.platform);
       if (same.some(one => !OUT.includes(stateOf(one)))) refuse(409, "ENTITY_ERROR.RELATIONSHIP.INVALID", "You cannot create a new version of the App in the current state.");
       if (same.some(one => one.attributes.versionString === attributes.versionString)) taken("a version with that number");
-      const version = newVersion(attributes.platform, attributes.versionString, attributes);
-      version.late = late;
-      return version;
+      return newVersion(attributes.platform, attributes.versionString, attributes);
     },
     "GET /v1/appStoreVersions/:": version => {
       if (version.packing && !--version.packing) version.attributes.appVersionState = "READY_FOR_REVIEW";
@@ -217,12 +218,7 @@ export function pretend({ record = true, version = "1.0", nothing = 404, oneList
       if (build.number !== version.attributes.versionString || build.attributes.processingState !== "VALID") refuse(409, "ENTITY_ERROR.RELATIONSHIP.INVALID", "That build can't go on this version.");
       version.build = build;
     },
-    "GET /v1/appStoreVersions/:/appStoreVersionLocalizations": version => {
-      // It may make these a moment after the version.
-      if (!version.late) return version.words;
-      version.late = false;
-      return [];
-    },
+    "GET /v1/appStoreVersions/:/appStoreVersionLocalizations": version => version.words,
     "PATCH /v1/appStoreVersionLocalizations/:": (words, { data }) => {
       canChange(words.version);
       if ("whatsNew" in data.attributes && isFirst(words.version)) refuse(409, "STATE_ERROR", "Attribute 'whatsNew' cannot be edited at this time.");
@@ -253,18 +249,18 @@ export function pretend({ record = true, version = "1.0", nothing = 404, oneList
       return version.review;
     },
 
-    "GET /v1/builds": ({ query }) => apple.builds.filter(build => query["filter[app]"] === app.id && build.platform === query["filter[preReleaseVersion.platform]"]
+    "GET /v1/builds": ({ query }) => apple.builds.filter(build => apple.loose || query["filter[app]"] === app.id && build.platform === query["filter[preReleaseVersion.platform]"]
       && build.number === query["filter[preReleaseVersion.version]"]).sort((a, b) => query.sort === "-uploadedDate" ? b.attributes.uploadedDate.localeCompare(a.attributes.uploadedDate) : 0),
 
     "GET /v1/apps/:/appPriceSchedule": () => schedule,
     "GET /v1/appPriceSchedules/:/manualPrices": () => schedule.prices,
-    "GET /v1/apps/:/appPricePoints": () => points,
+    "GET /v1/apps/:/appPricePoints": (app, { query }) => points.filter(({ country }) => country === (query["filter[territory]"] ?? country)),
     "POST /v1/appPriceSchedules": ({ data, included }) => {
       const prices = data.relationships.manualPrices.data.map(({ id }) => {
         const price = included.find(item => item.id === id) ?? refuse(409, "ENTITY_ERROR.INCLUDED.INVALID_ID", "There's nothing by that name.");
         return add("appPrices", { manual: true, startDate: null, endDate: null, ...price.attributes }, { appPricePoint: linked(price, "appPricePoint") });
       });
-      linked(data, "baseTerritory");
+      if (prices.some(({ to }) => to.appPricePoint.country !== linked(data, "baseTerritory").id)) refuse(409, "ENTITY_ERROR.RELATIONSHIP.INVALID", "That price is another country's.");
       schedule = Object.assign(add("appPriceSchedules", undefined), { prices });
       return schedule;
     },
@@ -274,7 +270,7 @@ export function pretend({ record = true, version = "1.0", nothing = 404, oneList
     "GET /v2/appAvailabilities/:/territoryAvailabilities": () => availability.spots,
     "PATCH /v1/territoryAvailabilities/:": (spot, { data }) => change(spot, data),
     "POST /v2/appAvailabilities": ({ data, included }) => {
-      if (availability && oneListOfCountries) refuse(409, "ENTITY_ERROR.RELATIONSHIP.INVALID", "The app already has a list of countries.");
+      if (availability) refuse(409, "ENTITY_ERROR.RELATIONSHIP.INVALID", "The app already has a list of countries.");
       const spots = data.relationships.territoryAvailabilities.data.map(({ id }) => {
         const spot = included.find(item => item.id === id) ?? refuse(409, "ENTITY_ERROR.INCLUDED.INVALID_ID", "There's nothing by that name.");
         return add("territoryAvailabilities", { ...spot.attributes }, { territory: linked(spot, "territory") });
@@ -349,8 +345,9 @@ export function pretend({ record = true, version = "1.0", nothing = 404, oneList
       return item;
     },
     "PATCH /v1/reviewSubmissions/:": (pile, { data }) => {
-      const [version] = pile.items.map(({ to }) => to.appStoreVersion);
-      if (!data.attributes.submitted || !version || version.packing || pile.items.some(({ attributes }) => attributes.state !== "READY_FOR_REVIEW")) refuse(409, "STATE_ERROR", "This isn't ready to be sent.");
+      const items = pile.items.filter(({ attributes }) => attributes.state !== "REMOVED");
+      const [version] = items.map(({ to }) => to.appStoreVersion);
+      if (!data.attributes.submitted || !version || version.packing || items.some(({ attributes }) => attributes.state !== "READY_FOR_REVIEW")) refuse(409, "STATE_ERROR", "This isn't ready to be sent.");
       Object.assign(pile.attributes, { submittedDate: "2026-12-29T12:00:00-08:00", state: "WAITING_FOR_REVIEW" });
       move(version, "WAITING_FOR_REVIEW");
       return pile;
@@ -379,7 +376,7 @@ export function pretend({ record = true, version = "1.0", nothing = 404, oneList
     const item = known.get(id);
     if (id && item?.type !== path.split("/")[2]) refuse(404, "NOT_FOUND", `There's no ${path}.`);
     if (item === other) apple.problems.push(`${method} ${path} is somebody else's app`);
-    const found = id ? routes[route](item, { query, ...body }) : routes[route]({ query, ...body });
+    const found = apple.behind.delete(route) ? [] : id ? routes[route](item, { query, ...body }) : routes[route]({ query, ...body });
     if (found === undefined) return { route, status: 204 };
     if (found === null && nothing === 404) refuse(404, "NOT_FOUND", `There's no ${path}.`);
     const include = query.include?.split(",") ?? [];
@@ -421,7 +418,11 @@ export function pretend({ record = true, version = "1.0", nothing = 404, oneList
     apple.calls.push(call);
     // The line can go dead at one request, before or after Apple's heard it. Everything after that is dead as well.
     const { at: end = Infinity, heard = false, how = "drop" } = apple.dead ?? {};
-    const dead = () => { if (how === "drop") throw new TypeError("fetch failed"); return broken(how); };
+    const dead = () => {
+      if (how === "drop") throw new TypeError("fetch failed");
+      if (how === "timeout") throw new DOMException("The operation was aborted due to timeout", "TimeoutError");
+      return broken(how);
+    };
     if (at > end || (at === end && !heard)) return dead();
     // A busy Apple turns everything away the first time.
     const again = `${method} ${url} ${typeof body === "string" ? body : ""}`;
@@ -446,15 +447,17 @@ export function pretend({ record = true, version = "1.0", nothing = 404, oneList
       given = { ...error, route: patterns.find(([, pattern]) => pattern.test(`${method} ${call.path}`))?.[0] ?? `${method} ${call.path}` };
     }
     call.status = given.status;
-    if (rules) apple.problems.push(...rules.request(given.route, query, call.sent), ...rules.answer(given.route, given.status, given.body));
     // It's a copy that goes back. What happens here later mustn't change what's been said already.
     const response = reply(given.status, given.body);
+    if (rules) apple.problems.push(...rules.request(given.route, query, call.sent), ...rules.answer(given.route, given.status, given.body && await response.clone().json()));
     if (method !== "GET") apple.watch?.();
     return at === end ? dead() : response;
   }
 
   const apple = {
-    fetcher, calls: [], problems: [], builds: [], privacyAnswered: true, dead: null, busy: 0, slow: false, watch: null, dislikes: () => null,
+    fetcher, calls: [], problems: [], builds: [], privacyAnswered: true, watch: null,
+    // What can be wrong with it: dead at one request, busy, slow with pictures, against some of them, loose with its filters, or behind.
+    dead: null, busy: 0, slow: false, dislikes: () => false, loose: false, behind: new Set(behind),
     /** Everything that tried to change something, with a colon where a name was. */
     writes: () => apple.calls.filter(({ method }) => method !== "GET").map(({ method, path }) => `${method} ${path.replace(/\/\w+-\d+/g, "/:")}`),
     /** Forgets what's been asked, so the next thing can be counted by itself. */
@@ -465,7 +468,8 @@ export function pretend({ record = true, version = "1.0", nothing = 404, oneList
     front: (locale = OUR_LANGUAGE) => infos[0].words.find(({ attributes }) => attributes.locale === locale),
     pictures: (platform, screen = "APP_IPHONE_67") => apple.words(platform).sets.find(({ attributes }) => attributes.screenshotDisplayType === screen)?.to.appScreenshots ?? [],
     addBuild(version, { number = "1.1.0", platform = "IOS", state = "VALID", audience = "APP_STORE_ELIGIBLE", expired = false } = {}) {
-      const build = add("builds", { version, uploadedDate: `2026-12-29T12:00:00.${version.padStart(6, "0")}-08:00`, expired, processingState: state, buildAudienceType: audience });
+      const build = add("builds", { version, uploadedDate: `2026-12-29T12:00:00.${version.padStart(6, "0")}-08:00`, expired, processingState: state, buildAudienceType: audience },
+        { preReleaseVersion: add("preReleaseVersions", { version: number, platform }) });
       apple.builds.push(Object.assign(build, { number, platform }));
       return build;
     },
@@ -482,8 +486,8 @@ export function pretend({ record = true, version = "1.0", nothing = 404, oneList
       countries: availability?.spots.filter(({ attributes }) => attributes.available).map(({ to }) => to.territory.id),
       newOnes: availability?.attributes.availableInNewTerritories,
     }),
-    /** Something that's packed to go to Apple's reviewers, and isn't a version of ours. */
-    pack: () => submissions.push(Object.assign(add("reviewSubmissions", { platform: "IOS", submittedDate: null, state: "READY_FOR_REVIEW" }), { items: [add("reviewSubmissionItems", { state: "READY_FOR_REVIEW" }, { appStoreVersion: null })] })),
+    /** A pile to go to Apple's reviewers, with something in it that isn't a version of ours. */
+    pack: () => Object.assign(add("reviewSubmissions", { platform: "IOS", submittedDate: null, state: "READY_FOR_REVIEW" }), { items: [add("reviewSubmissionItems", { state: "READY_FOR_REVIEW" }, { appStoreVersion: null })] }),
     /** What Apple's reviewers say. */
     reviewed(yes) {
       const pile = submissions.at(-1);
