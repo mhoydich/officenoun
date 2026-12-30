@@ -57,7 +57,7 @@
     if (!notice) return;
     const field = cards.races.find((race) => race.n === Number(notice.dataset.race));
     notice.hidden = !field || s.ms >= field.start;
-    if (field) $("guest-stalls").hidden = !field.free || s.ms >= field.cutoff;
+    $("guest-stalls").hidden = !cards.races.some((race) => race.free && s.ms < race.cutoff);
   }
   function wordsUnder() {
     const s = T.at(now(), numbers), over = s.t >= s.then.photo, r = over && s.known ? s.result : null, name = `Race ${s.n.toLocaleString("en-US")}`; put($("call"), s.call.text);

@@ -49,12 +49,23 @@
       line: "Works nights. Knows a twelve-bar blues in four hoofbeats.",
       say: { in: ["straight from the night shift.", "there’s a sandwich in the tin.", "you can hear this one coming."],
         lead: "refinery blues sets the beat.", back: "refinery blues is on a break.",
-        up: "refinery blues, coming up on the outside of the song.", first: ["refinery blues clocks out first.", "refinery blues, home in time for supper."] } }
+        up: "refinery blues, coming up on the outside of the song.", first: ["refinery blues clocks out first.", "refinery blues, home in time for supper."] } },
+    { name: "whizkinator", body: "#ff9fb0", dark: "#b84a63", hue: "eraser pink", from: "whizke", rider: 29,
+      line: "Came down for a look. Stayed for the grass.",
+      say: { in: ["it landed on the infield.", "it’s only here for the afternoon.", "please don’t point a light back at it."],
+        lead: "whizkinator’s in front, and nobody saw how.", back: "whizkinator’s at the back, hovering.",
+        up: "whizkinator’s moving up. it isn’t using its legs.", first: ["whizkinator, first, and gone again.", "it was whizkinator. there’s a circle in the grass."] } },
+    { name: "animal fries", body: "#ffb81f", dark: "#a86a10", hue: "cheese cracker", from: "a neighbor", rider: 23,
+      line: "Runs a bit messy. There are napkins by the rail.",
+      say: { in: ["it came through the window in a paper tray.", "there’s something on its chin.", "extra napkins, please."],
+        lead: "animal fries is in front, and now everybody’s hungry.", back: "animal fries is at the back. it went back for sauce.",
+        up: "animal fries is moving up. you can smell it.", first: ["animal fries, first, and still hot.", "it was animal fries. eat them while they’re warm."] } }
   ];
   const id = {}; for (const g of guests) { id[g.name] = H.length; H.push({ ...g, guest: true, say: g.say || words(g.name) }); }
   // whose race is whose. eight stalls each, in order. a number under twelve is one of ours, keeping a stall warm until somebody brings a horse for it
   window.GUEST_RACES = {
     877: { name: "the first guest race", runs: [id["thousand oaks sun"], id["東京ゴジラ"], id["gbabysl1me"], 2, 4, 6, 8, 9] },      // sunday, december 27, 3:02 pm in el segundo
-    2893: { name: "the second guest race", runs: [id["thousand oaks sun"], id["東京ゴジラ"], id["gbabysl1me"], id["unagi"], id["back in five"], id["nearly friday"], id["stewball"], id["refinery blues"]] }      // sunday, january 3, 3:02 pm in el segundo
+    2893: { name: "the second guest race", runs: [id["thousand oaks sun"], id["東京ゴジラ"], id["gbabysl1me"], id["unagi"], id["back in five"], id["nearly friday"], id["stewball"], id["refinery blues"]] },      // sunday, january 3, 3:02 pm in el segundo
+    2894: { name: "the third guest race", runs: [id["whizkinator"], id["animal fries"], 0, 1, 3, 5, 7, 10] }      // the same sunday, straight after, at 3:07 pm. the first one filled up
   };
 })();

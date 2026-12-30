@@ -20,6 +20,8 @@
     const cards = id == null ? races : races.filter((race) => race.guests.some((g) => g.id === id));
     return cards.find((race) => race.end > now) ?? cards.at(-1);
   }
+  // Two races can share a Sunday. Somebody bringing a horse wants the one with a stall left.
+  const open = (now) => races.find((race) => race.free && now < race.cutoff) ?? current(now);
   const path = (race, guest) => `/track/ticket/#${race.n}-${guest.id}`;
   const record = (guest) => `/track/book/guests/#horse-${guest.id}`;
   function finish(book, race, guest, now) {
@@ -110,5 +112,5 @@
       if (link.textContent !== words) link.textContent = words;
     } catch { link.hidden = true; }
   }
-  window.TICKETS = { races, current, path, record, finish, nextTicket, read, date, printed, parade, day, bell, invite, calendar, download, morning, after };
+  window.TICKETS = { races, current, open, path, record, finish, nextTicket, read, date, printed, parade, day, bell, invite, calendar, download, morning, after };
 })();

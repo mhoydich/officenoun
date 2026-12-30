@@ -9,7 +9,7 @@ const {RACE:R,TRACK:T,HORSES:H,HORSE_MAPS:M}=w,hex='a7'.repeat(32);
 const plain=x=>x===undefined?undefined:JSON.parse(JSON.stringify(x));
 test('every second of guest race 877 is the flat track, including late and absent numbers',()=>{
   assert.deepEqual([...R.field(877).runs],[12,13,14,2,4,6,8,9]);
-  assert.deepEqual(plain(H.slice(12).map(h=>h.rider)),[48,49,51,50,41,4,52,53]);
+  assert.deepEqual(plain(H.slice(12).map(h=>h.rider)),[48,49,51,50,41,4,52,53,29,23]);
   for(const numbers of [{},{877:hex},{877:{hex,seen:R.start(877)+135000}}])for(let second=0;second<300;second++){
     const ms=R.start(877)+second*1000,a=snapshot(T,ms,numbers),b=T.at(ms,numbers);
     assert.equal(a.n,b.n);assert.deepEqual(plain(a.result),plain(b.result));
