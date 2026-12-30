@@ -6,6 +6,7 @@
 //   node Tools/connect.mjs finish <platform> <build>  add "What to Test" and wait until testers can install it
 //
 // With OFFICE_COIN=1, finish expects the build that has our own coin in it, and checks Apple is keeping it to our own testers.
+// An iPhone build without it can go to people outside, so that one gets the note in Release/Outside.
 //
 // Reads ASC_KEY_ID, ASC_ISSUER_ID and either ASC_KEY_PATH or ASC_KEY_P8. This repository's run logs
 // are public, so nothing here prints the key, a tester's name or an email address.
@@ -274,7 +275,7 @@ async function writeNotes(apple, build, notes) {
 }
 
 /** Goes at the top of the notes, so nobody picks this one for the store by mistake. */
-const OURS = "For our own phones only. This one has the office's coin in the gift shop, so it never goes to outside testers or the store.";
+export const OURS = "For our own phones only. This one has the office's coin in the gift shop, so it never goes to outside testers or the store.";
 
 const STUCK = {
   MISSING_EXPORT_COMPLIANCE: "Apple wants an answer about encryption. ITSAppUsesNonExemptEncryption should have given it.",
@@ -342,8 +343,11 @@ async function main([command, platformName, build]) {
   if (command === "status") return await status(apple, settings, say) ? 0 : 1;
   if (command === "prepare") return await prepare(apple, settings, say) ? 0 : 1;
   if (!/^\d+$/.test(build ?? "")) throw new Error("Say which build number to wait for.");
-  const notes = readFileSync(fileURLToPath(new URL("../Release/WhatToTest.txt", import.meta.url)), "utf8").trim();
-  await finish(apple, settings, platformName, build, notes, say, { coin: Boolean(process.env.OFFICE_COIN) });
+  const coin = Boolean(process.env.OFFICE_COIN);
+  // Apple shows everybody who gets a build the same note, so ours can't go on one that might leave the office.
+  const note = platformName === "ios" && !coin ? "Outside/WhatToTest.txt" : "WhatToTest.txt";
+  const notes = readFileSync(fileURLToPath(new URL(`../Release/${note}`, import.meta.url)), "utf8").trim();
+  await finish(apple, settings, platformName, build, notes, say, { coin });
   return 0;
 }
 

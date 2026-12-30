@@ -36,7 +36,7 @@ gh workflow run office-noun-apple-release.yml --ref apple/testflight -f platform
 
 The run goes green when testers can install the build. Leave out `mode` for a practice run that stops before signing. The build number is the run number × 100, plus the attempt.
 
-Add `-f coin=true` for a build with our own coin in the gift shop, and channel one on the television, which has that coin's numbers on it for most of the day. Apple is told it's for internal testing only and won't let it go to outside testers or the store, and the notes testers read say so at the top. Leave it out for anything that might go further: that build has the owl on the coin, only The Walls on the television, three games after hours, and books on page 14 of the magazine that go back to its own stories and not to the web. The script stops if it finds our coin's address in it.
+Add `-f coin=true` for a build with our own coin in the gift shop, and channel one on the television, which has that coin's numbers on it for most of the day. Apple is told it's for internal testing only and won't let it go to outside testers or the store, and the notes testers read say so at the top. Leave it out for anything that might go further: that build has the owl on the coin, only The Walls on the television, three games after hours, and books on page 14 of the magazine that go back to its own stories and not to the web. The script stops if it finds our coin's address in it. On the iPhone it gets the note in `Release/Outside/` instead of ours, because Apple shows everybody who has a build the same one.
 
 GitHub is often short of Macs, and gives up on a run that has waited 15 minutes. Add `-f mac=macos-26-intel` then. Those are slower but nearly always free, and what they build is the same.
 
@@ -66,12 +66,27 @@ Apple has to know about it as well, before the upload. A key can switch most of 
 
 ## Before outside testers
 
-- `https://officenoun.xyz/support/` is live, with a way to reach us, and the privacy page says what the app does.
-- Don't give testers coins, free cards or anything else for testing.
+They're a group called Visitors, and they come in by a link. What they're told is in `Release/Outside/`. These use the same key as `connect.mjs`, and this is the order they go in:
+
+```sh
+node Tools/outside.mjs look                  # what's ready, what's missing, and which builds can go
+node Tools/outside.mjs put                   # make the test information match the files
+node Tools/outside.mjs send <build>          # says what would happen, and sends nothing
+node Tools/outside.mjs link                  # whether the link's open, and what it is
+```
+
+Run `look` again after each one, and do what it says next. Who Apple's reviewers can ring is under **The listing** below. Sending a build for real takes a person's yes each time, and so does opening the link, with `link on 100` for 100 people. Both say how. Open it once `look` says the build has a yes from Apple, and then `link` has the address to give people. `link off` shuts it.
+
+`look` knows whether our two pages answer, and nothing more about them. The rest is up to a person:
+
+- **The artists.** The pictures are theirs. Ask before this goes further than our own testers. If somebody would rather not be in it, their picture comes out the same day.
+- **Our two pages.** `https://officenoun.xyz/support/` needs a way to reach us, and the privacy page has to say everything under **App privacy** and **Notifications** below.
+- **Presents.** Don't give testers coins, free cards or anything else for testing.
 
 ## Before the App Store
 
-- **The artists.** The pictures are theirs. Ask before this goes further than our own testers. If somebody would rather not be in it, their picture comes out the same day.
+The artists and our two pages come first, as above. Then:
+
 - **Countries.** Start with the United States. Links to sites that sell art are only allowed there. So before adding others, take out "more of theirs" and "send it" (`Phone/Card.swift`), because our own page about a picture says where it's listed. Leave China unticked.
 - **Age checks.** From January 1, 2027, California wants an app from a store to ask the phone for an age range when it's first opened, with or without a sign-in. Texas has a law like it. Apple's `AgeRangeService.isEligibleForAgeFeatures` says when to ask. It needs its own entitlement. This isn't built yet, and it wants a lawyer's eye first.
 - **The magazine.** It's about work and money, and it says so on the cover. Page 3 says some of what you can collect costs money, page 11 is about getting your money back out of a $100 pack of cards, and page 14 is about our five longer guides, which are for grown-ups and cover money, crypto and odds. In our own copy they open on the web. Each of those pages says we made a coin, so in the store's copy each book goes back to that story in here (`Phone/LeavesBackPile.swift`), and the magazine is whole without them. Nothing in it tells anybody to buy anything.
@@ -96,12 +111,12 @@ They're about the iPhone unless you add `tvos` or `macos`. `pictures` also write
 
 - **Copyright**: the year and the account holder's name. Apple adds the ©.
 - **Content rights**: yes, it shows other people's work and we have the right to. That's only true once the artists have said so.
-- **Apple's contact for the review**: a name, an email address and a phone number with its country code. Type them into App Store Connect and nowhere in here. This repository is public. The copyright line is the same. The top of `Tools/listing.mjs` says how to give them to one run instead.
+- **Apple's contact for the review**: a name, an email address and a phone number with its country code. Type them into App Store Connect and nowhere in here. This repository is public. The copyright line is the same. The top of `Tools/listing.mjs` says how to give them to one run instead. TestFlight has its own place for the contact, and `outside.mjs put` copies it from either one to the other, so it's only typed once.
 - **What's new** stays empty for the first version, because Apple won't take it. Every one after that needs it.
 
 **App privacy**: "No, we do not collect data from this app." No tracking. What look up sends, in the copies that have it, stays on your own Wi-Fi, between the phone and the television. The one required-reason API is `UserDefaults` (`CA92.1`), for what you've chosen in the app and when you were last in.
 
-**Notifications** are local, and they don't change that answer. The phone makes them itself, a week at a time, from the roster and the timetable it already has. It only asks once somebody's touched a bell. There's no server behind them, nothing about them leaves the phone, and they need no entitlement. The race at the track is run from a public random number (drand), and asking for one says nothing about who's asking. The privacy page has to say all of this before the build goes to outside testers.
+**Notifications** are local, and they don't change that answer. The phone makes them itself, a week at a time, from the roster and the timetable it already has. It only asks once somebody's touched a bell. There's no server behind them, nothing about them leaves the phone, and they need no entitlement. The race at the track is run from a public random number (drand), and asking for one says nothing about who's asking.
 
 ## Age rating: 13+
 
