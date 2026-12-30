@@ -107,9 +107,12 @@ test("embed.js renders safely with textContent only, respects held items, and re
     setAttribute(k, v) { this.attrs[k] = v; },
     append(...xs) { this.children.push(...xs); }
   });
+  // embed.js asks what time it is, so the test has its own clock. With the real one it stopped passing the day the report opened.
+  const now = Date.parse("2026-12-27T21:00:00Z");
+  class At extends Date { constructor(...a) { if (a.length) super(...a); else super(now); } static now() { return now; } }
   const ctx = vm.createContext({
     URL,
-    Date,
+    Date: At,
     module: { exports: {} },
     document: { createElement: makeNode }
   });
@@ -121,7 +124,6 @@ test("embed.js renders safely with textContent only, respects held items, and re
 
   const shadow = { textContent: "", children: [], append(...xs) { this.children.push(...xs); } };
   const host = { shadowRoot: null, attachShadow() { this.shadowRoot = shadow; return shadow; } };
-  const now = Date.parse("2026-12-27T21:00:00Z");
   render(host, feed(data, "https://officenoun.xyz", now), "officenoun");
   const allNodes = [];
   const walk = (n) => { allNodes.push(n); for (const c of n.children ?? []) walk(c); };
