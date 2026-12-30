@@ -61,6 +61,9 @@ struct Placard: Equatable, Sendable {
         return many + ", by " + (more > 0 ? makers.prefix(3).joined(separator: ", ") + " and \(Tally.word(more)) more." : Tally.list(makers) + ".")
     }
 
+    /// The least of it, for a small phone: "by HiNA and thirteen more."
+    var by: String? { makers.first.map { "by " + $0 + (makers.count > 1 ? " and \(Tally.word(makers.count - 1)) more." : ".") } }
+
     /// "four of them move."
     var extra: String? { moving == 0 ? nil : moving == kinds.count ? "they all move." : moving == 1 ? "one of them moves." : "\(Tally.word(moving)) of them move." }
 

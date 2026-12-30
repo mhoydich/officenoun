@@ -151,10 +151,15 @@ final class FrontTests: XCTestCase {
             XCTAssertEqual(museum.owlStop, Round.moment(at: moment).stop, "nobody’s kept waiting by it")
         }
         // It's inside the doorway, under the picture at the far end and over your head.
+        // And whoever made what's in there is on it: the least it ever says is what the room's called and who that was, and there's always the room for it.
+        let words = try XCTUnwrap(Placard(at: door, in: gallery)), museum = Museum(store: GalleryStore(folder: nil))
+        for says in [words.credits, words.by] { XCTAssertEqual(says?.contains(try XCTUnwrap(words.makers.first)), true, says ?? "nobody") }
         for size in Self.phones {
-            for (_, type) in Self.types {
+            for (name, type) in Self.types {
                 let plan = Plan(size: size, top: Self.top(size), bottom: Self.bottom(size), type: min(2.2, type)), sign = Signpost.space(plan)
                 XCTAssertTrue(plan.doorway.contains(sign) && sign.minY > plan.lintel && sign.maxY < plan.floor, "\(size) \(type) \(sign)")
+                let least = UIHostingController(rootView: Signpost(sign: words, place: door, museum: museum, plan: plan).card(rows: 0, all: false).dynamicTypeSize(min(name, .accessibility3)))
+                XCTAssertLessThanOrEqual(least.sizeThatFits(in: sign.size).height, sign.height, "\(size) \(name)")
             }
         }
     }

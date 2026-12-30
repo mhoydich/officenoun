@@ -14,12 +14,12 @@ struct Signpost: View {
             Color.clear
             // If he's got something to say, that's where he says it, and there isn't a sign until he's finished.
             if !talking {
-                // The biggest one there's room for, and the name's on all of them.
+                // The biggest one there's room for. The name's on all of them, and so is whoever made what's in there: the squares go first.
                 ViewThatFits(in: .vertical) {
-                    card(rows: 2, words: true)
-                    card(rows: 1, words: true)
-                    card(rows: 1, words: false)
-                    card(rows: 0, words: false)
+                    card(rows: 2, all: true)
+                    card(rows: 1, all: true)
+                    card(rows: 1, all: false)
+                    card(rows: 0, all: false)
                 }
                 .frame(width: space.width, height: space.height, alignment: .bottom)
                 .dynamicTypeSize(...DynamicTypeSize.accessibility3)
@@ -40,13 +40,13 @@ struct Signpost: View {
         return CGRect(x: plan.clear.midX - width / 2, y: top, width: width, height: max(60, end - top))
     }
 
-    private func card(rows: Int, words: Bool) -> some View {
+    func card(rows: Int, all: Bool) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             Text(sign.heading).font(Look.medium(15, .subheadline)).foregroundStyle(sign.occasion == nil ? Look.pencil : Look.rust).lineLimit(1).minimumScaleFactor(0.6)
             Text(sign.name).font(Look.bold(27)).foregroundStyle(Look.ink).lineLimit(1).minimumScaleFactor(0.5).padding(.top, -3)
             if rows > 0 { Squareful(kinds: sign.kinds, rows: rows, place: place, museum: museum).padding(.top, 7) }
-            if words {
-                Text(sign.credits + (sign.extra.map { " " + $0 } ?? "")).font(Look.medium(14, .footnote)).foregroundStyle(Look.pencil).lineSpacing(1).fixedSize(horizontal: false, vertical: true).padding(.top, 8)
+            if let words = all ? sign.credits + (sign.extra.map { " " + $0 } ?? "") : sign.by {
+                Text(words).font(Look.medium(14, .footnote)).foregroundStyle(Look.pencil).lineSpacing(1).lineLimit(all ? nil : 2).minimumScaleFactor(all ? 1 : 0.5).fixedSize(horizontal: false, vertical: all).padding(.top, rows > 0 ? 8 : 2)
             }
         }
         .padding(.horizontal, 16)

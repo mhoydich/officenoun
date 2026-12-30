@@ -140,6 +140,7 @@ enum FrontChecks {
         try check(one.place == "room \(Tally.word(one.number)) of nine" && one.name == names[one.number - 1], "which one, of how many")
         try check(one.credits == "sixteen pictures, by Maker 0, Maker 1, Maker 2 and eleven more.", one.credits)
         try check(!one.credits.contains("…") && one.extra == "four of them move.", "nobody's name cut short")
+        try check(one.by == "by Maker 0 and thirteen more.", "and when that's all there's room for: \(one.by ?? "nobody")")
 
         // On the hour, every hour, ten doors apart.
         let clock = OfficeCalendar.calendar.component(.hour, from: Round.start(of: hour))
