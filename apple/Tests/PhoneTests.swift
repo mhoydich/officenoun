@@ -671,6 +671,11 @@ final class PhoneTests: XCTestCase {
         }
         XCTAssertLessThan(apart(both, first, from: 15) * 10, apart(both, second, from: 15), "that isn’t the front of the first one")
         XCTAssertLessThan(apart(both, second, from: 145) * 4, apart(both, first, from: 145), "that isn’t the back of the last one")
+        // Even a page as blue as this one has a back that's warm. Paper's never grey.
+        for y in stride(from: 100.0, to: 660, by: 80) {
+            let back = dot(second, 170, y)
+            XCTAssertTrue(back[2] > 180 && back[2] > back[0] + 4, "red \(back[2]), blue \(back[0]), \(y) down")
+        }
     }
 
     @MainActor func testTheMagazineOpensTurnsAndGoesBack() async throws {
