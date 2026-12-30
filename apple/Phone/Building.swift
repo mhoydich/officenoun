@@ -43,7 +43,7 @@ struct Building: View {
                 .shadow(color: .black.opacity(0.7), radius: 3, y: 1)
                 .padding(.horizontal, 9)
                 .padding(.top, 6)
-                .padding(.trailing, one ? 0 : door == .lecture ? 57 : 6) // and nothing over the slide
+                .padding(.trailing, one ? 0 : door == .lecture ? Inside.slide(tall) + 12 : 6) // and nothing over the slide
                 .padding(.bottom, one ? 80 : 0)
             }
             .frame(maxWidth: .infinity, alignment: .topLeading)
@@ -190,6 +190,9 @@ private struct Inside: View {
         let side: CGFloat = size.height > 100 ? 64 : 46
         return HStack(spacing: -side * 0.44) { ForEach((1...(size.height > 100 ? 4 : 3)).reversed(), id: \.self) { ago in face(house.day - ago, side) } }.padding(.trailing, 2).offset(y: 4)
     }
+
+    /// How wide a slide comes out. They're all four by five, over the floorboards.
+    static func slide(_ tall: CGFloat) -> CGFloat { (tall - 27) * 0.8 }
 
     /// The lesson that's on, for everybody, and somebody at the front pointing at it.
     private func slide(_ size: CGSize, _ floor: CGFloat) -> some View {
