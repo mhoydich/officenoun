@@ -58,6 +58,7 @@
   {"url": "nounsmoney.xyz", "from": "nounsmoney", "say": "notes to pass along", "about": ["art", "make"]},
   {"url": "tonebloom.xyz", "from": "tonebloom", "say": "a pocket sound garden", "about": ["music", "art"]},
   {"url": "passportz.xyz", "from": "tezos", "say": "a passport for moments", "about": ["tezos", "travel"]},
-  {"url": "tez-cast.pages.dev", "from": "tezos", "say": "your wallet, on the air", "about": ["tezos"]}
+  {"url": "tez-cast.pages.dev", "from": "tezos", "say": "your wallet, on the air", "about": ["tezos"]},
+  {"url": "officenoun.xyz/annual-report/appendix", "from": "office", "say": "four pages in three places", "about": ["game", "desk"]}
  ]
 }
