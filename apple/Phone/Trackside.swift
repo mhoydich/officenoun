@@ -35,8 +35,8 @@ struct Trackside: View {
     }
 
     private static let dark = Color(rgb: 0x10231c)
-    /// Any flatter than this and you can't tell who's in front.
-    private static let least: CGFloat = 110
+    /// Any flatter than this and you can't tell who's in front. It's this high when the page scrolls too, so nothing jumps if that starts half way through a race.
+    private var least: CGFloat { type.isAccessibilitySize ? 200 : type > .large ? 150 : 120 }
     private var running: Bool { race.map { let into = clock().timeIntervalSince(Track.start($0.number)) - Track.off; return into > 0 && into < 70 } ?? false }
 
     var body: some View {
@@ -51,10 +51,10 @@ struct Trackside: View {
                         // If the lettering's big and the phone isn't, the whole page goes up and down, so there's always a race to look at.
                         ViewThatFits(in: .vertical) {
                             if !type.isAccessibilitySize {
-                                VStack(spacing: 0) { course(race, glass, clear).frame(minHeight: Self.least, maxHeight: .infinity); under(race, moment, now, inset, compact) }
+                                VStack(spacing: 0) { course(race, glass, clear).frame(minHeight: least, maxHeight: .infinity); under(race, moment, now, inset, compact) }
                             }
                             ScrollView {
-                                VStack(spacing: 0) { course(race, glass, clear).frame(height: type.isAccessibilitySize ? 200 : 170); under(race, moment, now, inset, compact) }
+                                VStack(spacing: 0) { course(race, glass, clear).frame(height: least); under(race, moment, now, inset, compact) }
                                     .onGeometryChange(for: Bool.self) { $0.frame(in: .scrollView(axis: .vertical)).minY < -1 } action: { down = $0 }
                             }
                             .onDisappear { down = false }
