@@ -1,7 +1,7 @@
-"""b: an older door, kept exactly as it was, with a breath of air in it and a slipper on the sill."""
+"""b: an older door, kept as it was, with a breath of air in it and a slipper on the sill."""
 from bits import *
 
-SILL, SHUTS = 1.10, 1.86       # when he steps over it, and when it's closed behind him
+SILL, SHUTS = 1.02, 1.86       # when he steps over it, and when it's closed behind him
 def one(push, notes): x = high(ring(push, notes), 210); return x / np.abs(x).max()
 def slipper():
     """Felt. It's a shower of little touches, thickest where he leans, and the last of it's a shuffle."""

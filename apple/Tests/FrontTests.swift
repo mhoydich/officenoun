@@ -1,3 +1,4 @@
+import AVFoundation
 import SwiftUI
 import UIKit
 import XCTest
@@ -137,6 +138,63 @@ final class FrontTests: XCTestCase {
         let back = await within { office.memory.bool(forKey: "desk") && !Doorman.upright && !museum.watched }
         XCTAssertTrue(back)
         XCTAssertNil(office.lobby.arrival, "and it’s never late")
+    }
+
+    // MARK: What you can hear
+
+    /// It's one building. The room's air is there next door as well, and at the table, and nobody stops it and starts it again to get you there.
+    @MainActor func testItsTheSameAirNextDoor() async throws {
+        let was = (Doorman.indoors, Doorman.upright, Sounds.player, Band.byHand, Band.manners)
+        var air: Unheard?, sofar: [String] = []
+        Sounds.player = { file in
+            let player = try Unheard(contentsOf: file)
+            if file.lastPathComponent == "air.wav" { air = player }
+            return player
+        }
+        Band.byHand = { _ in }
+        let office = try Office(at: Self.busy, sound: true)
+        defer { office.shut(); (Doorman.indoors, Doorman.upright, Sounds.player, Band.byHand, Band.manners) = was }
+        /// What it's told next, and nothing else.
+        func hear(_ next: String..., when: String) async {
+            sofar += next
+            let so = await within { air?.told.count ?? 0 >= sofar.count }
+            XCTAssertTrue(so && air?.told == sofar, "\(when): \(air?.told.suffix(5) ?? [])")
+            sofar = air?.told ?? []
+        }
+        func follow(_ link: String) throws { office.bell.picked?(try XCTUnwrap(URL(string: "officenoun://" + link))) }
+
+        office.open()
+        await hear("play", "1.0 in 2.0", when: "you’ve come in")
+        try follow("colleagues")
+        await hear("0.5 in 0.35", when: "next door")
+        for (link, indoors) in [("lecture", true), ("magazine/7", false), ("track", true)] {
+            try follow(link)
+            let there = await within { Doorman.indoors == indoors && Doorman.upright != indoors }
+            XCTAssertTrue(there, link)
+            await hear(when: "the same distance away: \(link)")
+        }
+        try follow("home")
+        await hear("1.0 in 0.35", when: "back in the room")
+        // The owl's got a whole night of his own to sit through.
+        try follow("owl")
+        await hear("0.0 in 0.35", "stop", when: "a game")
+        try follow("home")
+        await hear("play", "1.0 in 2.0", when: "and there’d been none, so it comes up slowly")
+
+        // Wherever you are, these do what they do in the room.
+        try follow("magazine/7")
+        await hear("0.5 in 0.35", when: "at the table")
+        air?.rung()
+        NotificationCenter.default.post(name: AVAudioSession.interruptionNotification, object: nil)
+        await hear("play", "0.5 in 2.0", when: "somebody rang")
+        for (on, what) in [(false, "off by hand"), (true, "and on")] {
+            office.house.flipSound()
+            if on { await hear("play", "0.5 in 2.0", when: what) } else { await hear("stop", when: what) }
+        }
+        office.coming.phase = .background
+        await hear("stop", when: "you’ve gone")
+        office.coming.phase = .active
+        await hear("play", "0.5 in 2.0", when: "you’re back")
     }
 
     // MARK: The doors
@@ -731,7 +789,7 @@ final class FrontTests: XCTestCase {
 
     static func phone() throws -> URL { try XCTUnwrap(Bundle.main.resourceURL).appendingPathComponent("Phone") }
 
-    init(at moment: Date, channels: [Channel] = Lobby.everything, calls: Calls? = nil, kept: [String: String] = [:]) throws {
+    init(at moment: Date, channels: [Channel] = Lobby.everything, calls: Calls? = nil, kept: [String: String] = [:], sound: Bool = false) throws {
         let library = try StationLibrary(directory: XCTUnwrap(Bundle.main.resourceURL).appendingPathComponent("Station")), clock = Clock(moment)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         let gallery = Self.gallery(read: moment)
@@ -740,7 +798,7 @@ final class FrontTests: XCTestCase {
         memory = try XCTUnwrap(UserDefaults(suiteName: box))
         memory.set(Welcome.Thing.done.rawValue, forKey: "met")
         memory.set(OfficeCalendar.day(at: .now), forKey: "joked")
-        memory.set(false, forKey: "sound")
+        memory.set(sound, forKey: "sound")
         if let calls { memory.set(try JSONEncoder().encode(calls), forKey: "calls") }
         let museum = Museum(store: GalleryStore(folder: folder, session: NoAnswer.session), clock: { clock.now })
         museum.hang(gallery)
@@ -787,6 +845,19 @@ final class FrontTests: XCTestCase {
         UIColor.orange.setFill()
         page.fill(CGRect(x: 0, y: 0, width: 40, height: 40))
     }.cgImage!
+}
+
+/// Something to play it on that nobody can hear. It writes down what it's told.
+private final class Unheard: AVAudioPlayer, @unchecked Sendable {
+    private(set) var told: [String] = []
+    private var going = false
+    override var isPlaying: Bool { going }
+    override func prepareToPlay() -> Bool { true }
+    override func play() -> Bool { told.append("play"); going = true; return true }
+    override func stop() { told.append("stop"); going = false }
+    override func setVolume(_ volume: Float, fadeDuration duration: TimeInterval) { told.append("\(volume) in \(duration)") }
+    /// The phone stops it for a call without telling anybody.
+    func rung() { going = false }
 }
 
 /// A telephone that isn't plugged in. It says what it's told to, and remembers what it was asked.

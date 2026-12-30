@@ -24,10 +24,10 @@ final class Senses {
     /// The lamp comes on, and four tenths of a second later the tune does. With the sound off the light still knows how it goes.
     private static let breath = 0.4
 
-    func sound(_ on: Bool, asked: Bool) {
+    func sound(_ on: Bool, asked: Bool, _ earshot: Earshot = .all) {
         sounding = on
-        sounds.turn(on: on, asked: asked)
-        guard on else { return }
+        sounds.turn(on: on, asked: asked, earshot)
+        guard sounds.on else { return }
         sounds.warm()
         if let playing { sounds.play(playing, from: CACurrentMediaTime() - breeze.tune) }
     }
@@ -113,12 +113,8 @@ final class Senses {
     }
     private func rustle(_ open: Bool) { touch.feel(open ? Touch.paper : Touch.fold); sounds.play(open ? .paper : .fold) }
 
-    /// The clock coming down on your card, and the card coming away from it. It's your card, so you feel it.
-    func stamp() {
-        touch.feel(Touch.stamp)
-        sounds.play(.knock)
-        sounds.play(.paper, volume: 0.6)
-    }
+    /// The clock coming down on your card, and going up again. It's your card, so you feel it.
+    func stamp() { touch.feel(Touch.stamp); sounds.play(.stamp) }
     /// The one on the desk, when you ask to be rung.
     func bell(_ on: Bool) { touch.feel(on ? Touch.glass : Touch.off); sounds.play(on ? .on : .off, volume: 0.5) }
     /// One of the doors at the desk.
