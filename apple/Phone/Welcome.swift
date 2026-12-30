@@ -10,14 +10,15 @@ final class Welcome {
 
     private let museum: Museum
     private let memory: UserDefaults
+    /// Put the phone on its side and the room lies down as well. In the copy with a television it doesn't.
+    private let lies: Bool
     /// The picture we were at when he last had something to say.
     private var last: Int?
     /// How many pictures you've stood at with him since you came in.
     private var seen = 0
 
-    init(museum: Museum, memory: UserDefaults) {
-        self.museum = museum
-        self.memory = memory
+    init(museum: Museum, memory: UserDefaults, lies: Bool = false) {
+        (self.museum, self.memory, self.lies) = (museum, memory, lies)
         museum.regular = next != .hello
         museum.beat = { [weak self] in self?.beat($0) }
     }
@@ -81,10 +82,20 @@ final class Welcome {
             museum.say("touch me for a map. there’s a magazine by the way out, and it’s free.", for: 4.2)
             museum.rack = true
             (next, last) = (.done, here)
+        case (.done, .line) where here != last && lies && late && !memory.bool(forKey: "side"):
+            museum.say("plug the phone in by the bed and lay it on its side. i’m up all night anyway.", for: 4.6)
+            memory.set(true, forKey: "side")
+            last = here
         case (.done, .lamp) where seen == 3 && memory.integer(forKey: "joked") != OfficeCalendar.day(at: .now):
             joke() // once a day's plenty
         default: break
         }
+    }
+
+    /// About when you'd be going up to bed. That's by the clock where you are, and not the one in El Segundo.
+    private var late: Bool {
+        let hour = Calendar.current.component(.hour, from: museum.time)
+        return hour >= 21 || hour < 4
     }
 
     private func joke() {

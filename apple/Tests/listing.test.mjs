@@ -171,7 +171,8 @@ test("look says where the words part in ours, because Apple's might have a name 
   const words = apple.words().attributes;
   words.description = words.description.replace("Walk with him", `Walk with ${SOMEBODY.first}`);
   words.promotionalText += ` Ring ${SOMEBODY.phone}.`;
-  words.keywords = "museum";
+  const [keyword] = files.keywords.split(",");
+  words.keywords = keyword;
   words.supportUrl = null;
   apple.front().attributes.name = `${SOMEBODY.first}'s museum`;
   const { code, text } = await run(apple, "look");
@@ -180,7 +181,7 @@ test("look says where the words part in ours, because Apple's might have a name 
   Different: name, from "Office Noun" on\\.
   Different: promotional text\\. Apple has more at the end\\.
   Different: description, from "him, or wander off\\." on\\.
-  Different: keywords, from "museum,[^"]{1,33}" on\\.
+  Different: keywords, from "${keyword},[^"]{1,33}" on\\.
   Missing: support address\\.
   "put words" puts that right\\.
   The rest is the same as the files\\.`));
@@ -196,7 +197,7 @@ test("look puts every other kind of difference in words", async () => {
   apple.version().review.attributes.demoAccountRequired = true;
   apple.app.attributes.contentRightsDeclaration = "DOES_NOT_USE_THIRD_PARTY_CONTENT";
   apple.shelve("GAMES", "EDUCATION");
-  Object.assign(apple.infos[0].rating.attributes, { advertising: true, horrorOrFearThemes: "FREQUENT", developerAgeRatingInfoUrl: `https://example.com/${SOMEBODY.first}`, lootBox: null });
+  Object.assign(apple.infos[0].rating.attributes, { advertising: true, contests: "FREQUENT", developerAgeRatingInfoUrl: `https://example.com/${SOMEBODY.first}`, lootBox: null });
   apple.sell([[0.99]], ["CAN", "USA"], true);
   const { text } = await run(apple, "look");
   for (const line of [
@@ -205,7 +206,7 @@ test("look puts every other kind of difference in words", async () => {
     "Different: content rights. Apple has all our own work, the files say other people's work.",
     "Different: first category. Apple has games, the files say entertainment.",
     "Different: advertising. Apple has yes, the files say no.",
-    "Different: horror or fear themes. Apple has frequent, the files say infrequent.",
+    "Different: contests. Apple has frequent, the files say infrequent.",
     "Different: developer age rating info url. Apple has something there, the files say nothing.",
     "Missing: loot box.",
     "Different: price. Apple has 0.99, the files say free.",
@@ -217,7 +218,7 @@ test("look puts every other kind of difference in words", async () => {
 test("the same thing written another way is still the same", async () => {
   const apple = await finished();
   // Apple's older way of saying infrequent, and other line ends.
-  Object.assign(apple.infos[0].rating.attributes, { horrorOrFearThemes: "INFREQUENT_OR_MILD" });
+  Object.assign(apple.infos[0].rating.attributes, { contests: "INFREQUENT_OR_MILD" });
   Object.assign(apple.words().attributes, { description: `${files.description.replaceAll("\n", "\r\n")}\r\n` });
   assert.equal((await run(apple, "look")).code, 0);
 });

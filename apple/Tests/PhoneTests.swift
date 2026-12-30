@@ -371,6 +371,28 @@ final class PhoneTests: XCTestCase {
         museum.close()
     }
 
+    /// Where the room lies down with the phone he says so, late one evening. If you've found that out by yourself he needn't, and it's no use to you at noon.
+    @MainActor func testHeTellsYouAboutTheBedside() throws {
+        let walls = folder(), memory = try XCTUnwrap(UserDefaults(suiteName: "bedside"))
+        memory.removePersistentDomain(forName: "bedside")
+        defer { try? FileManager.default.removeItem(at: walls); memory.removePersistentDomain(forName: "bedside") }
+        memory.set(Welcome.Thing.done.rawValue, forKey: "met")
+        func told(at hour: Int, lies: Bool = true) throws -> Bool {
+            let museum = try museum(at: XCTUnwrap(Calendar.current.date(bySettingHour: hour, minute: 10, second: 0, of: midPicture)), folder: walls)
+            defer { museum.close() }
+            let welcome = Welcome(museum: museum, memory: memory, lies: lies), here = Double(Round.isDoor(museum.owlStop) ? museum.owlStop + 1 : museum.owlStop)
+            museum.pose(owl: here, you: here, step: .line)
+            museum.beat?(.line)
+            return withExtendedLifetime(welcome) { museum.says?.contains("by the bed") == true }
+        }
+        XCTAssertFalse(try told(at: 12))
+        XCTAssertFalse(try told(at: 22, lies: false), "there’s a television in that one")
+        XCTAssertTrue(try told(at: 22))
+        XCTAssertFalse(try told(at: 22), "once is enough")
+        memory.removeObject(forKey: "side")
+        XCTAssertTrue(try told(at: 1), "it’s still late")
+    }
+
     /// A phone that's five minutes fast still finds everybody in front of the same picture.
     @MainActor func testTheClockOnTheWallIsTheOneThatCounts() throws {
         XCTAssertEqual(GalleryStore.time("Tue, 29 Dec 2026 09:33:55 GMT")?.timeIntervalSince1970, 1_798_536_835)

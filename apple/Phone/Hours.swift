@@ -164,5 +164,5 @@ final class Doorman: NSObject, UIApplicationDelegate {
         Switchboard.shared.listen()
         return true
     }
-    private static let big = UIDevice.current.model.hasPrefix("iPad")
+    static let big = UIDevice.current.model.hasPrefix("iPad")
 }

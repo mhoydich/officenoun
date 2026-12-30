@@ -39,9 +39,10 @@ final class House {
         self.folder = folder
         self.museum = museum
         self.memory = memory
-        self.lobby = lobby ?? Lobby(museum: museum, roster: library.roster, memory: memory)
+        let lobby = lobby ?? Lobby(museum: museum, roster: library.roster, memory: memory)
+        self.lobby = lobby
         senses = Senses(folder: folder.appendingPathComponent("Sounds", isDirectory: true))
-        welcome = Welcome(museum: museum, memory: memory)
+        welcome = Welcome(museum: museum, memory: memory, lies: lobby.channels.isEmpty && !Doorman.big)
         day = OfficeCalendar.day(at: .now)
         wantsSound = memory.object(forKey: "sound") as? Bool ?? true
         // A link can open something with sounds of its own before the house has opened its door.
@@ -89,6 +90,8 @@ final class House {
     var greeting: String { welcome.next == .magazine ? "the winter magazine’s in. it’s by the way out." : lobby.hello }
     /// So he needn't tell you there are magazines.
     func tookOne() { memory.set(true, forKey: "magazine") }
+    /// Or that the room lies down when the phone does.
+    func laidDown() { memory.set(true, forKey: "side") }
     /// You've had a look at your pass, so you know who you are.
     func sawYourself() { memory.set(true, forKey: "you") }
 
@@ -224,6 +227,7 @@ struct Front: View {
         .onGeometryChange(for: Doorways.Glass.self) { Doorways.Glass($0) } action: { house.doors.glass = $0 }
         .onGeometryChange(for: Bool.self) { $0.size.width > $0.size.height } action: { wide = $0 }
         .onGeometryChange(for: Bool.self) { Lying.fits($0.size) } action: { flat = $0 }
+        .onChange(of: lying) { if lying { house.laidDown() } }
         .onChange(of: lying && house.lobby.arrival != nil, initial: true) { _, card in if card { house.lobby.seen() } } // the card's for somebody standing up
         .onChange(of: sideways) { if !sideways { upright = false } }
         .background { Footfall { house.touched() } }

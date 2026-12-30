@@ -558,6 +558,7 @@ final class FrontTests: XCTestCase {
         XCTAssertTrue(lit && first, "\(names())")
         for name in ["The front desk", "The owl", "You", "After hours", "Watch it"] { XCTAssertFalse(names().contains { $0 == name || $0.hasPrefix(name + ".") }, "\(name) isn’t in here: \(names())") }
         XCTAssertFalse(museum.watched, "he keeps his hints for when you can do something about them")
+        XCTAssertTrue(office.memory.bool(forKey: "side"), "and there’s one he can keep to himself now")
         // On he goes, and you with him.
         let stop = museum.stop, on = await within { museum.stop > stop && !museum.walking }
         XCTAssertTrue(on && museum.together, "\(stop) to \(museum.stop)")
