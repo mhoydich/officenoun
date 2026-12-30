@@ -27,5 +27,7 @@ Daily market letters & feeds:
 
 Desk game: a desk game. hours and memos stay on this device. they are not money, not tokens, and not a prize. localStorage key: officenoun-desk-v1. One click earns one hour; every fifth files a memo. Hours unlock cosmetic coin art. ?clockin=1 clocks in once per load. window.OfficeNounDesk exposes state(), clockIn(), reset(). No API spends real tokens or signs transactions.
 
-Trading floor (paper league): ./floor/
+Trading floor (real numbers for any coin on Solana, not advice): ./floor/
+- An AI can ask for the same facts: https://officenoun.pages.dev/coin?address={mint}&as=text
+Paper league (pretend money, anybody can take a seat): ./floor/paper/
 Office Buys (separate coin-free research catalog): ./buys/
