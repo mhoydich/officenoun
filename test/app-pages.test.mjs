@@ -20,7 +20,7 @@ const appPart = privacy.slice(privacy.indexOf('<h2 id="app">'), privacy.indexOf(
 test("the app's page is dark until you touch the lamp, and the lamp doesn't need javascript", () => {
   assert.match(app, /<body>\s*<input type="checkbox"(?:(?! checked)[^>])* id="lamp"(?:(?! checked)[^>])*>\s*<div class="room">/, "the switch comes just before the room, and it's off");
   assert.match(app, /#lamp:checked~\.room\{--on:1;/);
-  assert.match(app, /<label class="hint" for="lamp"><span id="hint">touch the lamp\.<\/span><\/label>/, "all of the dark is the switch");
+  assert.match(app, /<label class="hint" for="lamp"><span id="hint" aria-hidden="true">touch the lamp\.<\/span><\/label>/, "all of the dark is the switch");
   assert.match(app, /\.room\{[^}]*--on:0;/);
   assert.match(app, /@media \(prefers-reduced-motion:reduce\)\{\.room,#lamp:checked~\.room,#lamp:checked~\.room \.owl,\.owl \.lids\{animation:none;transition:none\}\}/, "everything that moves is on that list");
   assert.equal([...app.matchAll(/animation:(?!none)/g)].length, 3, "if something else moves now, it has to go on the list too");
@@ -110,14 +110,14 @@ test("a link to the app's page has a picture, and it's the one the script draws"
 test("the help page answers what people will ask, and has somewhere to write to", () => {
   const words = seen(support);
   assert.match(support, /<p class="short">write to us at <a href="mailto:hello@officenoun\.xyz">hello@officenoun\.xyz<\/a>\./, "before anything else");
-  assert.ok(words.includes("in the app, tap the owl, and scroll to the top of his map. help and privacy are there. if your letters are set very big, they’re at the bottom."));
+  assert.ok(words.includes("in the app, tap the owl. help and privacy are at the bottom of his map."));
   assert.deepEqual([...support.matchAll(/<h2>([^<]*)<\/h2>/g)].map((found) => found[1]), ["if it goes dark", "if there’s no sound", "if nothing happens when you turn the phone", "if the films or the paper won’t come", "to get back to where you were", "if a bell never rings", "the widget", "to start again", "if you know better about a picture", "if you’ve got the office’s own copy"]);
   assert.match(words, /if it goes dark the lamp over the picture’s a switch, so touch it\./);
   assert.match(words, /the pictures don’t, because they came with the app\./);
   // With the ring switch on silent the app has to guess, and a wrong guess takes one more press.
-  assert.match(words, /ring switch .* press the little speaker in the room, or turn the volume up\. if the speaker gets a line through it, press it once more\./);
+  assert.match(words, /on silent, or you’ve got music on, .* press the little speaker in the room\. if it gets a line through it, press it once more\./);
   assert.match(words, /to start again delete the app and install it again\./);
-  assert.match(words, /write to us and we’ll put it right in the next copy\./, "they're built in, so it can't be the same day");
+  assert.match(words, /write to us and we’ll put it right in the next version\./, "they're built in, so it can't be the same day");
 });
 
 test("what's only in the office's own copy is kept together at the end", () => {
@@ -139,18 +139,18 @@ test("the privacy page has a part for the app, and it says what the app does", (
   assert.match(privacy, /<a href="#app">your part’s further down\.<\/a>/, "the app opens the top of the page");
   for (const line of [
     "there’s nothing to sign in to. it has no ads and no trackers in it.",
-    "the pictures come with it. by itself it only talks to this website, officenoun.xyz. at the track there’s one more place, and it’s further down.",
-    "it asks this website what time it is, and for the office paper if the one it has is over twenty minutes old. at the front desk it asks for the list of films, and a film comes when you start it.",
+    "the pictures come with it. by itself it only talks to this website, officenoun.xyz. at the track it asks somebody else as well, and that’s further down.",
+    "it asks this website what time it is, and for the office paper if the one it has is over twenty minutes old. at the front desk it asks for the list of films and their posters, and a film comes when you start it.",
     "it has our two tv stations in it, walls-tv.officenoun.pages.dev and live.officenoun.pages.dev, and it asks them what’s on. they’re on cloudflare.",
-    "while you’re there, your phone asks drand.sh for it, or drand.cloudflare.com. they can see your internet address, and that somebody wanted a number.",
-    "if you touch a bell, your phone asks if we can send you notifications. it makes them itself, a week at a time. they don’t come from us, and we can’t tell who’s asked for what.",
+    "while you’re there, your phone asks drand.sh for it, or drand.cloudflare.com. they can see your internet address, and that this app wanted a number.",
+    "the first time you touch a bell, your phone asks if we can send you notifications. it makes them itself, a week at a time. they don’t come from us, and we can’t tell who’s asked for what. touch the bell again and it stops.",
     "it tells the television the name you picked, which noun you are and what your fingers are doing, and that stays in the room",
     "one of the pictures, a postcard or the magazine goes as a link, and your phone fetches the page first, to show you what you’re sending. a picture’s page belongs to the museum that has the real one. a postcard’s is on elsegundo.xyz, which is ours too, and the magazine’s is here.",
     "if the one it has is over ten minutes old",
     "github keeps the internet addresses of people who visit, for security",
     "when one comes off our walls, another goes up in its place, and your phone deletes its copy the next time it gets the list",
-    "it remembers a few things: whether you want the sound on, what the owl’s already told you, when you were last in and how many times you’ve been, which bells you’ve touched, and who you’ve had on your forehead that day in new here. in the magazine it’s the days you’ve crossed off and whatever you drew on page thirteen. they’re on your phone and we can’t see them.",
-    "your phone remembers the name for next time",
+    "it remembers a few things: whether you want the sound on, what the owl’s already told you, when you were last in and how many times you’ve been, which bells you’ve touched, and which characters you’ve had that day in new here, the forehead game. in the magazine it’s the days you’ve crossed off and whatever you drew on page thirteen. they’re on your phone and we can’t see them.",
+    "your phone remembers who you were and which television it was, for next time",
     "it feels which way you’re holding the phone, so it can lean the room a little",
     "it notices how loud you’ve got it, and if you’re plugged in or saving the battery. none of that leaves your phone",
     "we don’t keep the scores",
@@ -162,7 +162,8 @@ test("the privacy page has a part for the app, and it says what the app does", (
     "the crash reports come to us too",
     "which company it’s with, which time zone it’s in and how full the battery is",
     "if you email hello@officenoun.xyz for help, or about anything else, we have your address and what you wrote",
-    "ask us to delete them and we will"
+    "we only use this to mend the app, and keep it until you ask us to delete it. we’ve got an ai, made by anthropic, and it reads all of that too",
+    "the ai may read that as well. we use them to answer you, and keep them until you ask us to delete them"
   ]) assert.ok(words.includes(line), line);
   assert.match(seen(privacy), /tell @officenoun, or write to hello@officenoun\.xyz, and it comes down/);
 });

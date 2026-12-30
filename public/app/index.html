@@ -87,7 +87,9 @@ p{margin:0 0 .5em;line-height:1.36;text-wrap:balance}
 .home{left:calc(.85rem + env(safe-area-inset-left));top:calc(.35rem + env(safe-area-inset-top))}
 .help,.kept{bottom:calc(var(--k)*4);transform:translateY(50%)}
 .help{right:calc(100% - var(--x) + var(--k)*8)}
-.kept{left:calc(var(--x) + var(--k)*7.6)}
+.kept{left:min(calc(var(--x) + var(--k)*7.6),calc(100% - 4.4em))}
+.room .home{z-index:6}
+#lamp{max-width:calc((100% - var(--x))*2)}
 
 /* The switch itself lies over the lamp, so a keyboard and a screen reader find it where it looks like it is. */
 #lamp{position:absolute;z-index:5;left:var(--x);top:calc(var(--y) - 2.4rem);width:calc(var(--bar) + 2rem);height:4.4rem;margin:0;transform:translateX(-50%);font:inherit;opacity:0;cursor:pointer}
@@ -120,7 +122,7 @@ a:focus-visible{outline:3px solid #ffb81f;border-radius:.3rem}
 <div class="owl" role="img" aria-label="the owl, in his square glasses"><i class="body"></i><i class="frames"></i><i class="eyes"></i><i class="lids"></i><i class="shade"></i></div>
 <a class="help" href="/support/">help</a>
 <a class="kept" href="/privacy/#app">privacy</a>
-<label class="hint" for="lamp"><span id="hint">touch the lamp.</span></label>
+<label class="hint" for="lamp"><span id="hint" aria-hidden="true">touch the lamp.</span></label>
 </div>
 <script>
 // The lamp works without this. With it, he'd rather you left it alone, the same as in the app.
