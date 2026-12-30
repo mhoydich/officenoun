@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>A museum at night, on your iPhone · Office Noun</title>
+<meta name="description" content="An owl puts a lamp on, shows you a picture and says who made it. It's on its way. You can't get it yet.">
+<meta property="og:image" content="https://officenoun.xyz/app/card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="An owl in square glasses, standing under a brass lamp in a dark blue room.">
+<meta name="theme-color" content="#05060f">
+<style>
+@font-face{font-family:Jost;src:url(/lights/jost-latin-500-normal.woff2);font-weight:500;font-display:swap}
+@font-face{font-family:Jost;src:url(/lights/jost-latin-700-normal.woff2);font-weight:700;font-display:swap}
+
+/* How much light there is, from 0 to 1. The checkbox turns it on, and everything below follows it. */
+@property --on{syntax:"<number>";inherits:true;initial-value:0}
+
+*{box-sizing:border-box}
+html{background:#05060f;color:#fff0d6;font-family:Jost,Futura,system-ui,sans-serif;font-weight:500;-webkit-text-size-adjust:100%}
+body{margin:0;font-size:clamp(1rem,.8rem + .42vw + .4vh,2.6rem);
+  --x:50%;                             /* where the lamp hangs */
+  --y:clamp(3.2rem,11vh,6em);          /* how far down */
+  --bar:clamp(7.5rem,31vw,12em);       /* how wide it is */
+  --words:21em;                        /* how much room the words need */
+  --k:8px}                             /* one of the owl's squares */
+@media (min-width:23rem){body{--words:18.5em}}
+@media (min-width:48rem){body{--words:16.5em}}
+@media (min-width:44rem) and (min-height:44rem){body{--k:12px}}
+@supports (width:round(down,1px,1px)){body{--k:clamp(5px,round(down,min((100svh - var(--words))/31,(50vw - 4.4rem)/11),1px),64px)}}
+
+.room{position:relative;display:flex;flex-direction:column;align-items:center;min-height:100vh;min-height:100dvh;overflow:hidden;
+  --on:0;transition:--on .2s;background:linear-gradient(#05060f,#080a17 70%,#0a0b14)}
+#lamp:checked~.room{--on:1;animation:strike .5s linear}
+@keyframes strike{0%{--on:0}10%{--on:.86}22%{--on:.28}45%{--on:.7}100%{--on:1}}
+
+/* The wall and the floor, with the light on them. */
+.wall,.floor{position:absolute;left:0;right:0;opacity:var(--on)}
+.wall{top:0;bottom:calc(var(--k)*8);background:
+  radial-gradient(ellipse calc(var(--bar)*.78) 2.5em at var(--x) var(--y),#ffe0a066,#ffe0a01f 55%,#ffe0a000),
+  linear-gradient(#101838 calc(var(--y) - 2.2rem),#10183800 calc(var(--y) + 1.8rem)),
+  conic-gradient(from 180deg at var(--x) calc(var(--y) - var(--bar)*.42),#10183800 0 44deg,#1018380e 50deg,#10183838 57deg,#1018387b 65deg,#101838bf 73deg,#101838ed 80deg,#101838 87deg 273deg,#101838ed 280deg,#101838bf 287deg,#1018387b 295deg,#10183838 303deg,#1018380e 310deg,#10183800 316deg),
+  radial-gradient(ellipse max(76vw,62vh) 100vh at var(--x) var(--y),#7e7dba,#6463a0 5%,#5a5a94 14%,#4e4f83 28%,#40426b 49%,#2f325a 74%,#1f244b)}
+.floor{bottom:0;height:calc(var(--k)*8);background:
+  radial-gradient(ellipse 44vmax 130% at var(--x) 0,#e2a0605c,#e2a06000),
+  linear-gradient(#0009,#0000 5%,#0000 21%,#0004 21% 22.5%,#0000 22.5% 52%,#0004 52% 54%,#0000 54%),
+  linear-gradient(#573726,#3a241a 60%,#2a1a14)}
+
+/* A brass rod, a brass bar, and the light underneath it. */
+.lamp{position:absolute;left:var(--x);top:0;width:var(--bar);height:var(--y);transform:translateX(-50%)}
+.lamp i{position:absolute;filter:brightness(calc(.36 + .64*var(--on)))}
+.lamp .rod{left:50%;top:0;bottom:0;width:calc(var(--bar)*.043);transform:translateX(-50%);background:linear-gradient(90deg,#a98b58,#8f774a 60%,#7a6540)}
+.lamp .bar{left:0;right:0;bottom:0;height:calc(var(--bar)*.1);background:linear-gradient(#d9b571,#ffdf9a 30%,#ebd19b 52%,#e7cf9f)}
+.lamp .bulb{left:4%;right:4%;top:100%;height:calc(var(--bar)*.04);background:#fff;filter:brightness(calc(.24 + .76*var(--on)))}
+.lamp .glow{left:4%;right:4%;top:100%;height:calc(var(--bar)*.04);filter:none;opacity:var(--on);box-shadow:0 0 calc(var(--bar)*.08) calc(var(--bar)*.02) #ffecb4cc,0 calc(var(--bar)*.05) calc(var(--bar)*.22) #ffecb480}
+
+main{position:relative;z-index:1;width:100%;max-width:43em;padding:calc(var(--y) + 2.1em) 1.25rem 0;margin-bottom:calc(var(--k)*-1);text-align:center;opacity:var(--on);text-shadow:0 0 .7em #1a1d3fa6}
+h1{margin:0 0 .42em;font-size:1.95em;font-weight:700;line-height:1.04;letter-spacing:-.018em;text-wrap:balance}
+@media (min-width:48rem){h1{font-size:2.3em}}
+p{margin:0 0 .5em;line-height:1.36;text-wrap:balance}
+
+/* All of him, always. In the dark it's his eyes, then his glasses, and only just the rest. */
+.owl{position:relative;z-index:1;flex:none;width:calc(var(--k)*32);height:calc(var(--k)*32);margin-top:auto;pointer-events:none}
+.owl i{position:absolute;inset:0;background:0 0/100% 100% no-repeat;image-rendering:pixelated}
+.owl .body{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgBAMAAACBVGfHAAAAGFBMVEUAAADznUTut4z59eldNQDbgyNWSO3qsRjOKWCsAAAAAXRSTlMAQObYZgAAAI9JREFUeNqN0MENgzAMBVDnQM91EQMAHYDymYBugBT1ygkmKKyPgmhjG4HwLU/fjhOii8WhxNkVoe4RHkAB5AqgoWnxfKtEjdK06BlcAqgjJL7TQz0RVUTuGH77Xm9JNhC3ek6BlwBmAPH1GXNI/Jvc+l0QQrdhrV7BZGD8nCf6YZwNfP2kYbawS+xmmMUELFIML8pZ6PFYAAAAAElFTkSuQmCC);filter:brightness(calc(.09 + .91*var(--on)))}
+.owl .frames{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgBAMAAACBVGfHAAAABlBMVEUAAADRmlTOhBG1AAAAAXRSTlMAQObYZgAAAC1JREFUeNpjYBjiQFBQkFFQUAAhIMDAyAgioYBRUICBURBZAEMFugAWQ0csAADEPwF5D0A2owAAAABJRU5ErkJggg==);filter:brightness(calc(.5 + .5*var(--on)))}
+.owl .eyes{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgBAMAAACBVGfHAAAACVBMVEUAAAD///8AAABzxoNxAAAAAXRSTlMAQObYZgAAABdJREFUeNpjYBhugFFIgUFQiTKBUQADAOjbAZkti3gpAAAAAElFTkSuQmCC)}
+/* The light's above him, so he's brighter at the top. */
+@supports (mask:url(#a) 0 0/100%){.owl .shade{background:linear-gradient(#fff2c833,#fff2c800 34%,#0b0e3a00 46%,#0b0e3a52);mask:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgBAMAAACBVGfHAAAAIVBMVEUAAADznUTut4z59eldNQDbgyPRmlT///8AAABWSO3qsRjsnpaWAAAAAXRSTlMAQObYZgAAAKZJREFUeNpjYCASCIIAEp9RCQQEEAJCxsZKxsaKKALGqAImTsYqzigqjIyV0bSgmiGobGxsbIQQYA0NQjU0NC0tzSwtLREhkF7RZlbeARdgS0uvaEtDFsBQgS7ACjU0ASEQKihsbGyI5AxBQWNjY4TvRQUFQSoM4KEDDi5jJBEGzplgMAFFYCWawKwo/ComzJy1Ck1gaehKVIFV6AIYKjDMQHMYkgAApoFPBS9KXBYAAAAASUVORK5CYII=) 0 0/100% 100%;opacity:var(--on)}}
+.owl .lids{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgBAMAAACBVGfHAAAACVBMVEUAAADut4xdNQBsEDHgAAAAAXRSTlMAQObYZgAAAB9JREFUeNpjYBhugFFQgEFQEJ8Ak5ICg5ISPhWjAAYAlbUBVQ6A2iYAAAAASUVORK5CYII=);filter:brightness(calc(.09 + .91*var(--on)));opacity:0;animation:blink 9.6s steps(1) infinite}
+@keyframes blink{0%{opacity:0}31%{opacity:1}32.3%{opacity:0}58%{opacity:1}59.3%{opacity:0}61.6%{opacity:1}62.9%{opacity:0}94%{opacity:1}95.3%{opacity:0}}
+/* He hops when it comes on, and this is a bit more of his trousers for while he's up there. */
+.owl .body::after{content:"";position:absolute;top:100%;left:0;right:0;height:calc(var(--k)*2);background:linear-gradient(90deg,#0000 calc(var(--k)*9),#3e35b4 calc(var(--k)*9) calc(var(--k)*11),#0000 calc(var(--k)*11) calc(var(--k)*12),#3e35b4 calc(var(--k)*12) calc(var(--k)*23),#0000 calc(var(--k)*23))}
+#lamp:checked~.room .owl{animation:hop .3s .1s ease-in-out}
+@keyframes hop{50%{transform:translateY(calc(var(--k)*-2))}}
+
+.hint{position:absolute;z-index:3;inset:0;cursor:pointer;opacity:calc(1 - var(--on));-webkit-tap-highlight-color:transparent}
+.hint span,.said{position:absolute;left:var(--x);top:calc(var(--y) + 1.7em);width:max-content;transform:translateX(-50%)}
+#lamp:checked~.room .hint{opacity:0;pointer-events:none}
+.said{z-index:2;margin:0;font-size:1.4em;text-shadow:0 0 .6em #1a1d3fa6;opacity:0;pointer-events:none}
+.talking .said{opacity:1}
+.talking main{opacity:0}
+
+.room a{position:absolute;z-index:4;padding:.6rem .4rem;color:inherit;font-size:max(1rem,.86em);font-weight:700;text-decoration:none;opacity:calc(.62 + .38*var(--on))}
+.room a:hover{text-decoration:underline;text-underline-offset:.2em}
+.home{left:calc(.85rem + env(safe-area-inset-left));top:calc(.35rem + env(safe-area-inset-top))}
+.help,.kept{bottom:calc(var(--k)*4);transform:translateY(50%)}
+.help{right:calc(100% - var(--x) + var(--k)*8)}
+.kept{left:min(calc(var(--x) + var(--k)*7.6),calc(100% - 4.4em))}
+.room .home{z-index:6}
+#lamp{max-width:calc((100% - var(--x))*2)}
+
+/* The switch itself lies over the lamp, so a keyboard and a screen reader find it where it looks like it is. */
+#lamp{position:absolute;z-index:5;left:var(--x);top:calc(var(--y) - 2.4rem);width:calc(var(--bar) + 2rem);height:4.4rem;margin:0;transform:translateX(-50%);font:inherit;opacity:0;cursor:pointer}
+#lamp:focus-visible~.room .lamp{outline:3px solid #ffb81f;outline-offset:.9rem;border-radius:2px}
+a:focus-visible{outline:3px solid #ffb81f;border-radius:.3rem}
+
+/* A phone on its side. The words go beside him. */
+@media (max-height:32rem) and (min-width:35rem){
+  body{--x:76%;--y:2.9rem;--bar:9rem;--words:4.6rem}
+  main{align-self:flex-start;width:58%;margin:0;padding:3.6rem 0 1.5rem max(1.25rem,env(safe-area-inset-left));text-align:left}
+  .owl{position:absolute;bottom:0;left:calc(var(--x) - var(--k)*16)}
+  .said{left:max(1.25rem,env(safe-area-inset-left));top:3.6rem;transform:none}
+}
+@media (prefers-reduced-motion:reduce){.room,#lamp:checked~.room,#lamp:checked~.room .owl,.owl .lids{animation:none;transition:none}}
+</style>
+</head>
+<body>
+<input type="checkbox" role="switch" id="lamp" autocomplete="off" aria-labelledby="hint">
+<div class="room">
+<div class="wall"></div>
+<div class="floor"></div>
+<div class="lamp"><i class="rod"></i><i class="glow"></i><i class="bar"></i><i class="bulb"></i></div>
+<a class="home" href="/">office noun</a>
+<main>
+<h1>a museum at night, on your iphone.</h1>
+<p>an owl puts a lamp on, shows you a picture and says who made it. then he walks to the next one. go round with him, or wander off.</p>
+<p>it’s on its way. you can’t get it yet.</p>
+</main>
+<p class="said" role="status"></p>
+<div class="owl" role="img" aria-label="the owl, in his square glasses"><i class="body"></i><i class="frames"></i><i class="eyes"></i><i class="lids"></i><i class="shade"></i></div>
+<a class="help" href="/support/">help</a>
+<a class="kept" href="/privacy/#app">privacy</a>
+<label class="hint" for="lamp"><span id="hint" aria-hidden="true">touch the lamp.</span></label>
+</div>
+<script>
+// The lamp works without this. With it, he'd rather you left it alone, the same as in the app.
+(() => {
+  const lamp = document.getElementById("lamp"), room = document.querySelector(".room"), said = document.querySelector(".said");
+  const lines = ["who did that.", "again.", "that’s my job.", "i can do this all night."];
+  let times = 0, wait;
+  const hush = () => { room.classList.remove("talking"); said.textContent = ""; };
+  lamp.addEventListener("change", () => {
+    clearTimeout(wait);
+    hush();
+    if (lamp.checked) return;
+    wait = setTimeout(() => {
+      lamp.checked = true;
+      said.textContent = lines[times++ % lines.length];
+      room.classList.add("talking");
+      wait = setTimeout(hush, 2800);
+    }, 1500);
+  });
+})();
+</script>
+</body>
+</html>

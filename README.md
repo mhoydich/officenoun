@@ -152,6 +152,16 @@ CC0. Copy it.
 
 The lot counts on the page ("81 office nouns queued...") come from `lots` in `site.config.json`.
 
+## The iPhone app's pages
+
+`/app/` says what the app is, `/support/` is help, and `/privacy/#app` is what the app keeps. When the app starts keeping or sending something new, change that part of the privacy page before the app goes out.
+
+There are two copies of the app. The one for everybody has 64 old pictures built in (`apple/Resources/Walls`), so changing one of those takes a new version. The office's own copy hangs what's on our walls.
+
+To take a picture out of the office's own copy, hang another in its place. The app only takes a list with sixteen pictures in every room, so if there's a gap, phones keep the old list and the old picture with it. Add the new one to `public/wall/pieces.json` and `public/live/walls/art.json` here first, then swap the two in `lib/show.js` on the `walls-tv` branch, then take the old one out here. A phone deletes its copy the next time it gets the list.
+
+`node scripts/app-card.mjs` draws the link preview again and prints the owl for the page he stands in.
+
 ## Unfurls
 
 The build renders today's day number, Noun and trait line into the static HTML, and writes `today.svg` (the hero image) and `card.png` (1200×630, for og:image and twitter:image) into `dist/` and `public/`. Both are gitignored. `siteUrl` in `site.config.json` sets the absolute card URL.
