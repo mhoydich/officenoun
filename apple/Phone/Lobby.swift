@@ -139,7 +139,7 @@ final class Lobby {
         if bill == nil { bill = await films.kept() }
         if bill.map({ now.timeIntervalSince($0.read) > 21_600 }) ?? true, let fresh = try? await films.refresh(at: now) { bill = fresh }
         guard poster == nil, let first = bill?.films.first, let file = try? await films.poster(for: first) else { return }
-        poster = await Task.detached { Look.open(file, most: 520) }.value
+        poster = await Look.opened(file, most: 520, first: false)
     }
 
     /// While there's somebody at the desk.

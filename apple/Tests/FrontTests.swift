@@ -854,6 +854,26 @@ final class FrontTests: XCTestCase {
         }
     }
 
+    /// Opening a picture means waiting for something else to do its bit, and nobody's to be kept waiting with it. GitHub's phones have one thread for everybody, and there a single picture used to stop the lot.
+    @MainActor func testNobodyWaitsForAPicture() async throws {
+        let kept = await GalleryStore(folder: nil, crate: Office.crate).kept(), files = try XCTUnwrap(kept).rooms.joined().compactMap(\.large)
+        let others = Task.detached(priority: .userInitiated) { () -> Int in
+            var turns = 0
+            while !Task.isCancelled { try? await Task.sleep(for: .milliseconds(5)); turns += 1 }
+            return turns
+        }
+        let opened = await withTaskGroup(of: Bool.self) { all in
+            for file in files { all.addTask(priority: .userInitiated) { await Look.opened(file, most: 1600) != nil } }
+            var good = 0
+            for await one in all where one { good += 1 }
+            return good
+        }
+        others.cancel()
+        let turns = await others.value
+        XCTAssertEqual(opened, 64)
+        XCTAssertGreaterThan(turns, 20, "everybody else got on with it")
+    }
+
     /// Nobody answers, whatever you ask. There's a picture in front of you all the same, and nobody's asked for one of the artists'.
     @MainActor func testTheOldPicturesWorkOnAPlane() async throws {
         Self.listening(true)

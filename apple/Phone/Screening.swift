@@ -507,10 +507,7 @@ struct Screening: View {
     private func fetchPoster(for film: Film) async {
         guard posters[film.id] == nil else { return }
         guard let file = try? await store.poster(for: film) else { return }
-        let decoded = await Task.detached(priority: .userInitiated) {
-            Look.open(file, most: 1200)
-        }.value
-        if let decoded {
+        if let decoded = await Look.opened(file, most: 1200) {
             posters[film.id] = decoded
         }
     }

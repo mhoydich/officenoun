@@ -489,7 +489,7 @@ final class ArtRoom {
     func thumbnail(_ picture: Picture) {
         map = map.filter { $0 != picture.small } + [picture.small]
         while map.count > 72 { letGo(map.removeFirst()) }
-        fetch(picture.small, large: false)
+        fetch(picture.small, large: false, first: false)
     }
 
     private func letGo(_ url: URL) {
@@ -498,7 +498,7 @@ final class ArtRoom {
         films[url] = nil
     }
 
-    private func fetch(_ url: URL, large: Bool) {
+    private func fetch(_ url: URL, large: Bool, first: Bool = true) {
         guard stills[url] == nil, films[url] == nil, asked[url] == nil else { return }
         asked[url] = Task { [store, weak self] in
             defer { self?.asked[url] = nil }
@@ -506,7 +506,7 @@ final class ArtRoom {
             if url.pathExtension.lowercased() == "mp4" {
                 guard let shape = await Look.shape(of: file) else { return }
                 self?.keep { $0.films[url] = Film(file: file, shape: shape) }
-            } else if let image = await Task.detached(priority: .userInitiated, operation: { Look.open(file, most: large ? 1600 : 640) }).value {
+            } else if let image = await Look.opened(file, most: large ? 1600 : 640, first: first) {
                 self?.keep { $0.stills[url] = image }
             }
         }
