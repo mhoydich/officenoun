@@ -2,7 +2,7 @@
 
 **Version** `1.2.0`, and every upload gets its own build number.
 **Bundle identifiers** `xyz.officenoun.tv` for the app and `xyz.officenoun.tv.widget` for its widget. Both are permanent after the first upload.
-**First** iPhone only, iOS 17 or later. An app can add iPad later but can never take it away again, so it isn't in the first build. Apple TV and Mac join the same record.
+**First** iPhone and iPad, iOS 17 or later. Build 2101 and everything before it is iPhone only. Once a version for iPad is out, Apple won't let it be taken away again, so somebody has to have held it on a real one first. Apple TV and Mac join the same record.
 **Together** The fourth game, look up, happens on the television. Until the Apple TV or Mac app is in the store as well it's a door that opens onto nothing, so the store's copy hasn't got it (`Game.out` in `Phone/Hours.swift`). When one of them goes out, put it back, with a few words about it in `Release/Listing/` (they were there until December 29, 2026) and a short film of the two together for Apple's reviewer.
 **Encryption** `ITSAppUsesNonExemptEncryption = NO`. It only uses ordinary HTTPS.
 
@@ -16,7 +16,8 @@ There's one app and two copies of it, and `-f coin=true` is the only thing that 
 | Who gets it | the group called The office | outside testers, and the App Store |
 | On the walls | nine rooms by people who are alive, read from our site | four rooms of old pictures that belong to everybody, inside the app (`Resources/Walls`) |
 | Television | The Walls and channel one | none. The second set on the desk is the night guard's, and it shows where the owl is |
-| The phone on its side | the television | the room lies down too (`Phone/Lying.swift`) |
+| An iPhone on its side | the television | the room lies down too (`Phone/Lying.swift`) |
+| An iPad any way up | the same room, laid out for whatever shape the window is. The television's behind its button | the same room |
 | The coin in the shop | ours | the owl's on it |
 | After hours | four games | three. Look up needs a television |
 | The books on page 14 | open on the web | go back to their own stories |
@@ -112,6 +113,7 @@ The walls and our three pages come first, as above. Then:
 - **The magazine.** It's about work and money, and it says so on the cover. Page 3 says some of what you can collect costs money, page 11 is about getting your money back out of a $100 pack of cards, and page 14 is about our five longer guides, which are for grown-ups and cover money, crypto and odds. In our own copy they open on the web. Each of those pages says we made a coin, so in the store's copy each book goes back to that story in here (`Phone/LeavesBackPile.swift`), and the magazine is whole without them. Nothing in it tells anybody to buy anything.
 - **Seller.** With a personal account the store shows the account holder's legal name. Changing to a company later is slow, and once people sign in with Apple it means moving every account.
 - **EU.** The account holder answers the trader question under **Business → Compliance**. A trader's address, phone and email are shown to customers there.
+- **iPad.** Apple wants pictures from a 13-inch one as well (2064 × 2752), of the store's copy and not ours. `Tools/listing.mjs` only knows the iPhone's, so it has to be taught before it can put them up. `UISupportedInterfaceOrientations~ipad` in `project.yml` has all four ways up, because an iPad gets turned round and its windows come in any shape.
 - **Dates.** New age-rating questions are due by January 12, 2027. From April 2027, uploads need the iOS 27 SDK and submissions need iPhone Duo screenshots. Opened out, a Duo is wider than it's tall. The app takes that for a bigger room. It hasn't been in anybody's hands yet.
 - **What it says about money.** The app sells nothing, prices nothing and has no wallet, and the review notes say so. In the store's copy there's no cryptocurrency on the walls and no channel one. In ours there is: ONE ETH and ONE BTC hang in rooms one and two, the tree in room seven lists tez and NFTs, MC SANTA in room eight has a MINT button, and channel one has our own coin's price and address on the screen most of the time. If any of that ever goes in the store's copy, the notes have to say so in the same submission. A story in the office paper with money anywhere in it is left out of every version.
 

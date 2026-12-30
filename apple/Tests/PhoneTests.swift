@@ -476,7 +476,9 @@ final class PhoneTests: XCTestCase {
     @MainActor func testTheRoomFitsEveryPhone() async throws {
         let walls = folder(), memory = try XCTUnwrap(UserDefaults(suiteName: "room")), resources = try phone(), library = try library()
         defer { try? FileManager.default.removeItem(at: walls); memory.removePersistentDomain(forName: "room") }
-        for size in [CGSize(width: 320, height: 568), CGSize(width: 375, height: 667), CGSize(width: 393, height: 852), CGSize(width: 440, height: 956)] {
+        // And the smallest and the biggest iPad, both ways up, and a thin window on one.
+        let phones = [CGSize(width: 320, height: 568), CGSize(width: 375, height: 667), CGSize(width: 393, height: 852), CGSize(width: 440, height: 956)]
+        for size in phones + [CGSize(width: 744, height: 1133), CGSize(width: 1133, height: 744), CGSize(width: 1032, height: 1376), CGSize(width: 1376, height: 1032), CGSize(width: 375, height: 1012)] {
             for type: CGFloat in [0.82, 1, 1.35, 3] {
                 let plan = Plan(size: size, top: size.height > 700 ? 59 : 20, bottom: size.height > 700 ? 34 : 0, type: min(2.2, type))
                 for shape in [0.4, 0.72, 1, 1.5, 2.6] {

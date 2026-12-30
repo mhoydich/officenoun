@@ -42,7 +42,7 @@ struct FrontDesk: View {
     private func note(_ now: Date) -> some View {
         let says = lobby.note(at: now)
         return VStack(alignment: .leading, spacing: 8) {
-            Text(says).font(Look.medium(20)).lineSpacing(1).minimumScaleFactor(0.3)
+            Text(says).font(Look.medium(counter.size.roomy ? 26 : 20)).lineSpacing(1).minimumScaleFactor(0.3)
                 .contentTransition(.opacity)
                 .accessibilityAddTraits(.isHeader)
             if lobby.shut {
@@ -137,7 +137,7 @@ struct FrontDesk: View {
                 }
                 if let show = Brief.specials(lobby.bulletin, at: now, most: 1).first { special(show) }
                 papers
-                Building(house: house, now: now, tall: counter.room, one: counter.tower, there: there) { go(.visit($0)) }
+                Building(house: house, now: now, tall: counter.room, across: counter.across, there: there) { go(.visit($0)) }
             }
             .frame(width: counter.inner.width, alignment: .leading)
             .padding(.leading, counter.inner.minX)
@@ -213,17 +213,17 @@ struct FrontDesk: View {
         private func face(_ side: CGFloat) -> some View {
             Group { if let face = house.library.roster.portrait(noun, side: 256) { Image(decorative: face, scale: 1).resizable().interpolation(.none) } }.frame(width: side, height: side)
         }
-        private var name: some View {
-            Text(PassCopy.quiet(noun.headLabel)).font(Look.bold(pinned ? 20 : 17, .headline)).lineSpacing(-3).foregroundStyle(Look.ink).lineLimit(pinned ? 1 : 2).minimumScaleFactor(0.6).multilineTextAlignment(.leading)
+        private func name(_ size: CGFloat) -> some View {
+            Text(PassCopy.quiet(noun.headLabel)).font(Look.bold(size, .headline)).lineSpacing(-3).foregroundStyle(Look.ink).lineLimit(pinned ? 1 : 2).minimumScaleFactor(0.6).multilineTextAlignment(.leading)
         }
-        private var department: some View {
-            Text(PassCopy.quiet(noun.department)).font(Look.medium(13, .caption)).foregroundStyle(Look.pencil).lineLimit(big ? 2 : 1).minimumScaleFactor(0.6)
+        private func department(_ size: CGFloat) -> some View {
+            Text(PassCopy.quiet(noun.department)).font(Look.medium(size, .caption)).foregroundStyle(Look.pencil).lineLimit(big ? 2 : 1).minimumScaleFactor(0.6)
         }
 
         private var slip: some View {
             HStack(alignment: .bottom, spacing: 7) {
                 face(big ? 96 : 64)
-                VStack(alignment: .leading, spacing: 0) { name; department }
+                VStack(alignment: .leading, spacing: 0) { name(17); department(13) }
                     .padding(.bottom, 8)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
@@ -235,12 +235,13 @@ struct FrontDesk: View {
 
         private var card: some View {
             GeometryReader { space in
-                let side: CGFloat = space.size.width < 180 ? 64 : 96
+                // An iPad's got the space for a big one.
+                let large = space.size.width > 360 && space.size.height > 240, side: CGFloat = large ? 192 : space.size.width < 180 ? 64 : 96
                 ZStack(alignment: .bottomTrailing) {
                     face(side).padding(.trailing, 4)
                     VStack(alignment: .leading, spacing: 0) {
-                        name
-                        department.padding(.top, -2)
+                        name(large ? 28 : 20)
+                        department(large ? 17 : 13).padding(.top, -2)
                         Spacer(minLength: 0)
                         if house.lobby.card.day == house.day, let last = house.lobby.card.stamps.last {
                             // It goes next to you and never over you, so if it won't fit there it isn't there.

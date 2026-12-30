@@ -58,11 +58,11 @@ struct Colleagues: View {
                 masthead(inset: inset, compact: compact, level: WayOut.level(under: space.safeAreaInsets.top))
                 ZStack {
                     if showingWall {
-                        wallView(inset: inset, width: space.size.width)
+                        wallView(inset: inset, width: space.size.width, roomy: space.glass.roomy)
                             .scaleEffect(still ? 1 : max(0.94, min(1.06, pinchScale)))
                             .transition(still ? .identity : .opacity.combined(with: .scale(scale: 0.96)))
                     } else {
-                        singleView(inset: inset, space: space.size, compact: compact)
+                        singleView(inset: space.margin(inset), space: space.size, compact: compact, most: space.glass.roomy ? 448 : 288)
                             .scaleEffect(still ? 1 : max(0.92, min(1.06, pinchScale)))
                             .transition(still ? .identity : .opacity.combined(with: .scale(scale: 1.03)))
                     }
@@ -200,7 +200,7 @@ struct Colleagues: View {
 
     // MARK: Single Colleague
 
-    private func singleView(inset: CGFloat, space: CGSize, compact: Bool) -> some View {
+    private func singleView(inset: CGFloat, space: CGSize, compact: Bool, most: CGFloat) -> some View {
         let day = visibleDay
         let noun = roster.noun(on: day)
         let isToday = day == staffCount
@@ -210,7 +210,7 @@ struct Colleagues: View {
             : compact
                 ? min(150, space.width - inset * 2)
                 : min(space.width - inset * 2, space.height * 0.34)
-        let portraitSide = max(128, min(288, floor(cap / 32) * 32)), less = typeSize.isAccessibilitySize ? portraitSide : max(128, portraitSide - 32)
+        let portraitSide = max(128, min(most, floor(cap / 32) * 32)), less = typeSize.isAccessibilitySize ? portraitSide : max(128, portraitSide - 32)
 
         // While your thumb's on the ruler there's a note over it, and whichever line is last makes way for that.
         let scrubbing = scrubDay != nil
@@ -553,9 +553,10 @@ struct Colleagues: View {
 
     // MARK: Wall of Faces by Department
 
-    private func wallView(inset: CGFloat, width: CGFloat) -> some View {
+    private func wallView(inset: CGFloat, width: CGFloat, roomy: Bool) -> some View {
         let departments = activeDepartment.map { [$0] } ?? Roster.departments
-        let columns = typeSize.isAccessibilitySize ? 2 : (width < 350 ? 3 : 4)
+        // On an iPad there are as many across as there's room for, at the size they are on a big phone.
+        let columns = typeSize.isAccessibilitySize ? 2 : roomy ? Int((width - inset * 2 + 10) / 122) : (width < 350 ? 3 : 4)
         let grid = Array(repeating: GridItem(.flexible(), spacing: 10, alignment: .top), count: columns)
         let side = max(32, floor(((width - inset * 2 - 10 * CGFloat(columns - 1)) / CGFloat(columns) - 8) / 32) * 32)
 

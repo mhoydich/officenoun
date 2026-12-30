@@ -42,7 +42,7 @@
 	<key>NSHumanReadableCopyright</key>
 	<string>Office Noun</string>
 	<key>NSLocalNetworkUsageDescription</key>
-	<string>So your phone can join the games on your television.</string>
+	<string>So you can join the games on your television.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
 	<string>So you can keep your visitor’s pass in your photos.</string>
 	<key>UIApplicationSceneManifest</key>
@@ -64,6 +64,13 @@
 	<key>UISupportedInterfaceOrientations</key>
 	<array>
 		<string>UIInterfaceOrientationPortrait</string>
+		<string>UIInterfaceOrientationLandscapeLeft</string>
+		<string>UIInterfaceOrientationLandscapeRight</string>
+	</array>
+	<key>UISupportedInterfaceOrientations~ipad</key>
+	<array>
+		<string>UIInterfaceOrientationPortrait</string>
+		<string>UIInterfaceOrientationPortraitUpsideDown</string>
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>

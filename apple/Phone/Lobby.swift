@@ -193,7 +193,7 @@ final class Lobby {
             if answer == .notAsked { answer = await exchange.ask() ? .yes : .no }
             guard answer == .yes else {
                 shut = true
-                say("your phone’s asked me not to ring. it’s in its settings, if you change your mind.", for: 9)
+                say("i’ve been asked not to ring. it’s in settings, if you change your mind.", for: 9)
                 return false
             }
         }

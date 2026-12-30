@@ -224,8 +224,11 @@ final class PhoneHands: XCTestCase {
 
     @MainActor func testItsATelevisionOnItsSide() {
         let app = enter(), room = app.buttons["Back to the room"], close = app.buttons["close leaflet"]
-        // An iPad stays upright, so there it's behind its button.
+        // On its side an iPad's only a wider room, so there it's behind its button.
         if UIDevice.current.model.hasPrefix("iPad") {
+            XCUIDevice.shared.orientation = .landscapeLeft
+            defer { XCUIDevice.shared.orientation = .portrait }
+            XCTAssertFalse(room.waitForExistence(timeout: 3), "you’re still in the room; \(only(app))")
             app.buttons["Watch it on television"].tap()
             XCTAssertTrue(room.waitForExistence(timeout: ages), only(app))
             room.tap()

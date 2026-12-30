@@ -72,7 +72,7 @@ struct Hours: View {
                         .foregroundStyle(Look.cream.opacity(0.6)).accessibilityLabel(sounding ? "Turn the sound off" : "Turn the sound on")
                     Button { dismiss() } label: { Text("close").font(Look.medium(16)).foregroundStyle(Look.cream.opacity(0.6)).frame(minWidth: 44, minHeight: 44, alignment: .trailing).contentShape(Rectangle()) }.fixedSize()
                 }
-                Text(Game.out.contains(.up) ? "four games. three only need one phone." : "three games. one phone does for all of them.").font(Look.medium(17)).foregroundStyle(Look.cream.opacity(0.6))
+                Text(Game.out.contains(.up) ? "four games. three only need one screen." : "three games. one screen does for all of them.").font(Look.medium(17)).foregroundStyle(Look.cream.opacity(0.6))
                 VStack(spacing: 14) { ForEach(Game.out) { poster($0) } }.padding(.top, 20)
             }
             .padding(.horizontal, 20)
@@ -130,7 +130,8 @@ private struct Dozing: View {
     var body: some View {
         GeometryReader { space in
             TimelineView(.animation(minimumInterval: 1 / 20, paused: still)) { time in
-                let square = (space.size.width / 26).rounded(), sight = sight(still ? 0 : time.date.timeIntervalSinceReferenceDate)
+                // On a wide poster he keeps to the right, or his eyes would be behind the words.
+                let square = min(Doorman.big ? 15 : .infinity, (space.size.width / 26).rounded()), sight = sight(still ? 0 : time.date.timeIntervalSinceReferenceDate)
                 ZStack(alignment: .topLeading) {
                     LinearGradient(colors: [Color(rgb: 0x0b1024), Color(rgb: 0x05060d)], startPoint: .top, endPoint: .bottom)
                     if let pieces { Sitter(pieces: pieces, square: square, sight: sight).offset(x: space.size.width - square * 24.5, y: -square * 8.5) }
@@ -150,7 +151,7 @@ private struct Dozing: View {
     }
 }
 
-/// He minds the front door. While a game's on he won't let the phone turn. An iPad won't always turn back when it's asked, so on one of those it's upright all the time, and the television's behind its button.
+/// He minds the front door. While a game's on he won't let the phone turn. An iPad goes whichever way up you like and its windows come in any shape, so on one of those he doesn't mind at all.
 final class Doorman: NSObject, UIApplicationDelegate {
     static var upright = false { didSet { if upright != oldValue { turn() } } }
     /// In one of the rooms off the front desk, most of which are only drawn one way up.
@@ -158,11 +159,16 @@ final class Doorman: NSObject, UIApplicationDelegate {
     private static func turn() {
         for scene in UIApplication.shared.connectedScenes { (scene as? UIWindowScene)?.keyWindow?.rootViewController?.setNeedsUpdateOfSupportedInterfaceOrientations() }
     }
-    func application(_ application: UIApplication, supportedInterfaceOrientationsFor window: UIWindow?) -> UIInterfaceOrientationMask { Self.upright || Self.indoors || Self.big ? .portrait : .allButUpsideDown }
+    func application(_ application: UIApplication, supportedInterfaceOrientationsFor window: UIWindow?) -> UIInterfaceOrientationMask { Self.big ? .all : Self.upright || Self.indoors ? .portrait : .allButUpsideDown }
     /// Somebody might be opening the app by touching one of our calls, and it's only told who's asking if somebody's listening by now.
     func application(_ application: UIApplication, didFinishLaunchingWithOptions options: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
         Switchboard.shared.listen()
         return true
     }
     static let big = UIDevice.current.model.hasPrefix("iPad")
+    /// Which way up the picture is, on an iPad. A phone's games are only ever the tall way up, and its room's leant like this since it opened.
+    static var facing: UIInterfaceOrientation {
+        guard big else { return .portrait }
+        return UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first?.effectiveGeometry.interfaceOrientation ?? .portrait
+    }
 }

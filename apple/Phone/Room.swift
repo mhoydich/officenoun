@@ -271,12 +271,12 @@ struct Room: View {
         // He's asked you to get the light. Anywhere near it will do.
         if museum.asking { return museum.flick() }
         if museum.atDoor {
-            if spot.y > plan.lintel, spot.y < plan.floor, !lying || plan.doorway.contains(spot) { walk(1) } else { touch(spot, plan) }
+            if spot.y > plan.lintel, spot.y < plan.floor, !(lying || plan.size.roomy) || plan.doorway.contains(spot) { walk(1) } else { touch(spot, plan) }
             return
         }
         guard let shape = shape() else { return }
         let box = plan.box(shape), bulb = Plan.bulb(box)
-        if abs(spot.x - bulb.x) < Plan.lamp(box) / 2 + 14, abs(spot.y - bulb.y + 6) < 22 { return museum.flick() }
+        if abs(spot.x - bulb.x) < plan.lamp(box) / 2 + 14, abs(spot.y - bulb.y + 6) < 22 { return museum.flick() }
         let label = lying ? .null : CGRect(x: box.minX - Plan.frame, y: box.maxY, width: min(250, box.width), height: 96)
         if box.insetBy(dx: -Plan.frame, dy: -Plan.frame).contains(spot) || label.contains(spot) { return stepUp() }
         touch(spot, plan)
@@ -338,18 +338,18 @@ struct Room: View {
     // MARK: Words
 
     private func speech(_ plan: Plan) -> some View {
-        let step: CGFloat = museum.atDoor ? 16 : 0 // inside the doorframe
+        let at = museum.atDoor ? plan.doorway.insetBy(dx: 22, dy: 0) : plan.inner // inside the doorframe
         return ZStack(alignment: .bottomLeading) {
             if let says = museum.says {
-                Spoken(text: says, size: museum.withOwl || museum.remark != nil ? 22 : 19, still: museum.still || says == heard)
+                Spoken(text: says, size: museum.withOwl || museum.remark != nil ? plan.loud : (plan.loud * 0.86).rounded(), still: museum.still || says == heard)
                     .id(says)
                     .transition(.said(still: museum.still))
             } else if museum.dark {
-                Spoken(text: "no signal in here. i’ll keep trying the switch. the games still work.", size: 22, still: museum.still).transition(.opacity)
+                Spoken(text: "no signal in here. i’ll keep trying the switch. the games still work.", size: plan.loud, still: museum.still).transition(.opacity)
             }
         }
-        .frame(width: plan.inner.width - step * 2, height: plan.speech, alignment: .bottomLeading)
-        .offset(x: plan.inner.minX + step, y: plan.speechBottom - plan.speech)
+        .frame(width: min(at.width, plan.breath), height: plan.speech, alignment: .bottomLeading)
+        .offset(x: at.minX, y: plan.speechBottom - plan.speech)
         .animation(.easeInOut(duration: 0.3), value: museum.says)
         .allowsHitTesting(false)
     }
@@ -363,12 +363,12 @@ struct Room: View {
 
     /// What you can't see isn't there at all. Something that's only invisible, iOS still reads out, whatever it's been told.
     private func card(_ plan: Plan) -> some View {
-        let shown = here && close && camera.zoom < 1.03 && !museum.walking
+        let shown = here && close && camera.zoom < 1.03 && !museum.walking, wide = plan.size.roomy ? min(plan.inner.width, 720) : plan.inner.width
         return ZStack(alignment: .topLeading) {
             if shown, let picture = museum.picture, let hung = hung(plan) {
                 Card(picture: picture, note: museum.notes(picture), hung: hung, lift: lift, whole: $whole, onLift: { read(lift < 0.5, was: lift > 0.5) }, onBack: stepBack)
-                    .frame(width: plan.inner.width, alignment: .leading)
-                    .offset(x: plan.inner.minX, y: hung.y(whole, lift))
+                    .frame(width: wide, alignment: .leading)
+                    .offset(x: plan.clear.midX - wide / 2, y: hung.y(whole, lift))
                     .opacity(min(1, max(0, (camera.closer - 0.5) * 2.2)))
                     // You look at the picture first, and then at what it says underneath.
                     .transition(.asymmetric(insertion: .offset(y: 40).combined(with: .opacity).animation(Self.step.delay(0.11)), removal: .opacity.animation(.easeOut(duration: 0.12))))

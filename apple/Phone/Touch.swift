@@ -91,9 +91,12 @@ final class Tilt {
         guard manager.isDeviceMotionAvailable, !manager.isDeviceMotionActive else { return }
         manager.deviceMotionUpdateInterval = 1 / 60
         manager.startDeviceMotionUpdates(to: .main) { [weak self] motion, _ in
-            guard let g = motion?.gravity else { return }
-            let held = SIMD2(atan2(g.x, (g.y * g.y + g.z * g.z).squareRoot()), atan2(-g.z, -g.y))
-            MainActor.assumeIsolated { self?.held(at: held) }
+            guard let gravity = motion?.gravity else { return }
+            let down = SIMD3(gravity.x, gravity.y, gravity.z)
+            MainActor.assumeIsolated {
+                let g = Plumb.seen(down, from: Doorman.facing)
+                self?.held(at: SIMD2(atan2(g.x, (g.y * g.y + g.z * g.z).squareRoot()), atan2(-g.z, -g.y)))
+            }
         }
     }
 

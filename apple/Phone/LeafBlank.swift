@@ -32,7 +32,7 @@ struct LeafBlank: View {
                 // And a dot by the side of the page is only a dot. It isn't somebody asking for the next one.
                 PencilPad(onMove: moved).onTapGesture {}.allowsHitTesting(!listening).padding(.horizontal, Leaf.margin)
                     .accessibilityElement()
-                    .accessibilityLabel(sketch.isBlank ? "a blank page, for drawing on with a finger. there’s nothing on it yet." : "a blank page with a drawing on it. it’s in pencil, and only this phone has it.")
+                    .accessibilityLabel(sketch.isBlank ? "a blank page, for drawing on with a finger. there’s nothing on it yet." : "a blank page with a drawing on it. it’s in pencil, and it’s nowhere but here.")
                     .accessibilityActions { if !sketch.isBlank { Button("rub it out") { clean() } } }
                     // It's underneath, but the words come first.
                     .accessibilitySortPriority(-1)

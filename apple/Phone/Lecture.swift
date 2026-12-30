@@ -51,13 +51,13 @@ struct Lecture: View {
             let lesson = lessons[activeIndex]
 
             GeometryReader { space in
-                let inset: CGFloat = space.size.width < 350 ? 18 : 22
+                let inset: CGFloat = space.size.width < 350 ? 18 : 22, page = space.margin(inset)
                 let compact = space.size.height < 640
                 VStack(spacing: 0) {
                     masthead(activeIndex: activeIndex, clock: clock, inset: inset, compact: compact, level: WayOut.level(under: space.safeAreaInsets.top))
-                    progressLine(clock: clock, inset: inset)
-                    slideStage(lesson: lesson, activeIndex: activeIndex, clock: clock, space: space.size, inset: inset, compact: compact)
-                    dock(activeIndex: activeIndex, clock: clock, inset: inset, compact: compact)
+                    progressLine(clock: clock, inset: page)
+                    slideStage(lesson: lesson, activeIndex: activeIndex, clock: clock, space: space.size, roomy: space.glass.roomy, inset: page, compact: compact)
+                    dock(activeIndex: activeIndex, clock: clock, inset: page, compact: compact)
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
@@ -218,7 +218,7 @@ struct Lecture: View {
 
     // MARK: Projected Slide
 
-    private func slideStage(lesson: Lesson, activeIndex: Int, clock: LessonClock, space: CGSize, inset: CGFloat, compact: Bool) -> some View {
+    private func slideStage(lesson: Lesson, activeIndex: Int, clock: LessonClock, space: CGSize, roomy: Bool, inset: CGFloat, compact: Bool) -> some View {
         let slideTransition: AnyTransition = still
             ? .identity
             : .asymmetric(
@@ -229,7 +229,7 @@ struct Lecture: View {
         return ZStack {
             ScrollView(.vertical) {
                 VStack(alignment: .leading, spacing: compact ? 12 : 15) {
-                    cardPicture(lesson: lesson, space: space, inset: inset, compact: compact)
+                    cardPicture(lesson: lesson, space: space, roomy: roomy, compact: compact)
 
                     VStack(alignment: .leading, spacing: 4) {
                         if !lesson.when.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
@@ -298,10 +298,10 @@ struct Lecture: View {
         }
     }
 
-    private func cardPicture(lesson: Lesson, space: CGSize, inset: CGFloat, compact: Bool) -> some View {
+    private func cardPicture(lesson: Lesson, space: CGSize, roomy: Bool, compact: Bool) -> some View {
         let maxHeight = typeSize.isAccessibilitySize
             ? min(210, space.height * 0.30)
-            : compact ? min(186, space.height * 0.30) : min(268, space.height * 0.32)
+            : compact ? min(186, space.height * 0.30) : roomy ? min(480, space.height * 0.36) : min(268, space.height * 0.32)
         return Button {
             guard swipeOffset == 0, Date.now.timeIntervalSince(slid) > 0.3 else { return }
             zoomedLesson = lesson

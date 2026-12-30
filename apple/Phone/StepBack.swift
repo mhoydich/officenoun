@@ -192,7 +192,7 @@ private struct Forward: ViewModifier {
     }
 }
 
-/// Where everything goes on the desk, for any phone and any size of type.
+/// Where everything goes on the desk, for any phone or iPad and any size of type.
 struct Counter: Equatable {
     let size: CGSize, top: CGFloat, bottom: CGFloat
     /// How much bigger or smaller the person likes their type.
@@ -215,6 +215,9 @@ struct Counter: Equatable {
     private var words: CGFloat { min(1.35, type) }
     /// Not wide enough for two rooms with writing on the wall, so they're one on top of another.
     var tower: Bool { big || clear.width / type < 300 }
+    /// How many rooms there are side by side. With an iPad on its side it's all four, or there'd be nowhere to put the screens.
+    var across: Int { tower ? 1 : size.roomy && size.width > size.height ? 4 : 2 }
+    private var floors: CGFloat { across == 4 ? 1 : 2 }
 
     var margin: CGFloat { clear.width > 400 ? 20 : 16 }
     /// With a margin down each side.
@@ -234,12 +237,12 @@ struct Counter: Equatable {
     /// With the space after it, if there is one.
     private var strip: CGFloat { special ? 46 + 12 : 0 }
     var papers: CGFloat { 96 * words }
-    /// How tall one of the rooms is.
-    var room: CGFloat { min(116, max(80 * words, 80 * words + spare / 4)) }
+    /// How tall one of the rooms is. On an iPad there's more of the wall to fill, so they get nearly all that's left.
+    var room: CGFloat { size.roomy ? min(240, 80 * words + spare * 0.83 / floors) : min(116, max(80 * words, 80 * words + spare / 4)) }
 
     /// Between his screens and everything else.
     private static let gap: CGFloat = 4
-    private var under: CGFloat { Self.gap + strip + papers + 12 + 80 * words * 2 + Building.beam * 3 }
+    private var under: CGFloat { Self.gap + strip + papers + 12 + 80 * words * floors + Building.beam * (floors + 1) }
     private var space: CGFloat { end - note.maxY - 14 - under }
     /// Tall enough that the room's own screen, and the two televisions next to it, come out the same height.
     private var natural: CGFloat {
@@ -247,9 +250,11 @@ struct Counter: Equatable {
         let one = (1.125 * across + caption * 2 + Self.rim * 4 + 12 - caption - Self.rim * 2) / (k + 1.125)
         return one * k + caption + Self.rim * 2
     }
-    /// A bit smaller's all right. Any smaller than that and you couldn't see what's on, so they stay as they are and there's more desk than phone.
-    private var fits: Bool { !tower && space >= natural * 0.88 }
-    private var row: CGFloat { fits ? min(natural, space) : natural }
+    /// A bit smaller's all right, and on an iPad so's a lot, because they start so big. Any smaller than that and you couldn't see what's on, so they stay as they are and there's more desk than phone.
+    private var fits: Bool { !tower && space >= (size.roomy ? min(280, natural * 0.66) : natural * 0.88) }
+    private var row: CGFloat { min(natural, fits ? space : low ? size.height - note.maxY - 148 : .infinity) }
+    /// A window on an iPad can be a lot wider than it's tall. Then his screens are only as big as leaves you some of the list to get hold of. A phone that's been unfolded is 669 tall, and it stays as it was.
+    private var low: Bool { size.width > size.height && (size.roomy || size.height < 669) }
     private var spare: CGFloat { fits ? max(0, space - row) : 0 }
     var scrolls: Bool { !fits }
 
@@ -257,18 +262,22 @@ struct Counter: Equatable {
     var slot: CGRect {
         if big { return CGRect(x: inner.minX + Self.rim, y: start + Self.rim, width: clear.width * 0.27, height: clear.width * 0.27 / shape) }
         let tall = row - caption - Self.rim * 2
-        return CGRect(x: inner.minX + Self.rim, y: note.maxY + 14 + Self.rim, width: tall * shape, height: tall)
+        // If his screens don't reach across an iPad they go in the middle of it.
+        let over = size.roomy ? max(0, inner.width - tall * shape - pair - Self.rim * 4 - 12) / 2 : 0
+        return CGRect(x: inner.minX + Self.rim + over, y: note.maxY + 14 + Self.rim, width: tall * shape, height: tall)
     }
+    /// How wide a television is when there are two of them, one over the other, as tall as the room is.
+    private var pair: CGFloat { (row - caption * 2 - Self.rim * 4 - 12) / 1.125 }
     /// Channel one over channel two.
     var telly: CGSize {
-        if big { return CGSize(width: inner.width - Self.rim * 2, height: (inner.width - Self.rim * 2) * 0.5625) }
-        let wide = min((row - caption * 2 - Self.rim * 4 - 12) / 1.125, inner.width - slot.width - Self.rim * 4 - 12)
+        // One that went right across an iPad would be all you could see of the list.
+        let wide = big ? min(size.roomy ? 640 : .infinity, inner.width - Self.rim * 2) : min(pair, inner.width - slot.width - Self.rim * 4 - 12)
         return CGSize(width: wide, height: wide * 0.5625)
     }
     /// What's pinned up under a channel that hasn't got another one under it. It's about as tall as that would have been, words and all.
     var pin: CGSize { CGSize(width: telly.width + Self.rim * 2, height: telly.height + Self.rim * 2 + caption - 8) }
-    /// Next to the room, and up against the other edge of the desk when there's a bit to spare.
-    var tellies: CGPoint { CGPoint(x: max(slot.maxX + Self.rim + 12, inner.maxX - telly.width - Self.rim * 2), y: slot.minY - Self.rim) }
+    /// Next to the room. On a phone that's up against the other edge of the desk as well, when there's a bit to spare.
+    var tellies: CGPoint { CGPoint(x: max(slot.maxX + Self.rim + 12, size.roomy ? 0 : inner.maxX - telly.width - Self.rim * 2), y: slot.minY - Self.rim) }
     /// Everything that isn't his screens.
     var rest: CGRect {
         let y = big ? slot.maxY + Self.rim + 14 : slot.maxY + Self.rim + caption + Self.gap + min(16, spare / 6)
