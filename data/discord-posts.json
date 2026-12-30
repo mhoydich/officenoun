@@ -1,6 +1,6 @@
 {
  "paused": false,
- "next": 56,
+ "next": 57,
  "items": [
   {
    "no": 1,
@@ -765,6 +765,25 @@
    "room": "general",
    "reply_to": "1587952921448947764",
    "text": "it works. with or without the www, it lands on officenoun.xyz, and a link to any page inside goes to the right page."
+  },
+  {
+   "no": 56,
+   "room": "the-arcade",
+   "not_before": "2026-12-30T23:58:00Z",
+   "until": "2026-12-31T23:58:00Z",
+   "title": "you hit the whole basket. now pick them all up.",
+   "text": "new game. draw a line and he walks it. there's a tube, a roller, a mower and a leaf blower, and the good ones can't do the edges.\n\neverybody gets the same thirty balls each day, and there are ten places if that's not enough. one of them has a dog.\n\nwhat did you get? the pickle's number's at the top.",
+   "picture": "https://officenoun.xyz/punched/pickup-1.jpg",
+   "buttons": [
+    {
+     "label": "pick them up",
+     "url": "https://pointcast.xyz/pickup/"
+    },
+    {
+     "label": "third shot 2",
+     "url": "https://pointcast.xyz/third-shot/2/"
+    }
+   ]
   }
  ]
 }
