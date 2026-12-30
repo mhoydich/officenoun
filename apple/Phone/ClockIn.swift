@@ -30,7 +30,7 @@ struct ClockIn: View {
         .task {
             guard await wait(until: Opening.speaks) else { return }
             says = line()
-            guard await wait(until: Opening.stamps + 0.07), left == nil else { return }
+            guard await wait(until: Opening.stamps), left == nil else { return }
             onStamp()
         }
         .task(id: left) {
@@ -77,7 +77,7 @@ struct ClockIn: View {
             Figure(poses: Cast.owl, side: plan.person, walking: false, lit: false, asleep: true, still: still, hops: false).position(x: plan.owl.midX, y: plan.owl.midY).opacity(sight.dark)
             EllipticalGradient(colors: [Look.bulb.opacity(0.2), Look.bulb.opacity(0.06), .clear]).frame(width: plan.size.width * 1.7, height: plan.size.height * 0.9)
                 .position(x: plan.clear.midX, y: at.card.minY + plan.size.height * 0.2).opacity(sight.card * sight.dark)
-            Timecard(arrival: arrival, roster: roster, sight: sight, at: at, still: still).offset(x: at.card.minX, y: at.card.minY + drop).opacity(there)
+            Timecard(arrival: arrival, roster: roster, sight: sight, at: at, still: still).offset(x: at.card.minX, y: at.card.minY + drop + 4 * sight.give).opacity(there)
             if sight.step > 0 { stepping(sight.step, at) }
             words(plan).opacity(sight.line)
         }
@@ -130,8 +130,18 @@ private struct Timecard: View {
             window.frame(maxWidth: .infinity).frame(height: at.side).clipped()
                 .background(Look.pencil.opacity(0.1))
                 .overlay { Rectangle().strokeBorder(Look.ink, lineWidth: 1) }
-            Text(PassCopy.quiet(noun.headLabel)).font(Look.bold(26)).foregroundStyle(Look.ink).lineLimit(1).minimumScaleFactor(0.5).padding(.top, 9)
-            Text(PassCopy.quiet(noun.department)).font(Look.medium(16, .subheadline)).foregroundStyle(Look.pencil).lineLimit(1).minimumScaleFactor(0.5).padding(.top, -2)
+            // If a long name has to be smaller, so does what's under it. And it's not printed until it's them in the window.
+            ViewThatFits(in: .horizontal) {
+                ForEach([1, 0.92, 0.84, 0.77, 0.7, 0.64, 0.58, 0.52, 0.46, 0.4], id: \.self) { much in
+                    VStack(alignment: .leading, spacing: -2) {
+                        Text(PassCopy.quiet(noun.headLabel)).font(Look.bold(26 * much)).foregroundStyle(Look.ink)
+                        Text(PassCopy.quiet(noun.department)).font(Look.medium(16 * much, .subheadline)).foregroundStyle(Look.pencil)
+                    }
+                    .lineLimit(1)
+                }
+            }
+            .padding(.top, 9)
+            .opacity(sight.flick < 1 ? 0 : 1)
             Rectangle().fill(Look.ink.opacity(0.22)).frame(height: 1).padding(.top, 9)
             stamps.padding(.top, 9)
         }
@@ -139,7 +149,7 @@ private struct Timecard: View {
         .padding(.bottom, arrival.missed == nil ? 14 : 22)
         .frame(width: at.card.width, alignment: .leading)
         .background { Paperwork(cut: 20).fill(LinearGradient(colors: [Color(rgb: 0xfdf5e2), Color(rgb: 0xeee0c5)], startPoint: .top, endPoint: .bottom)).shadow(color: .black.opacity(0.6), radius: 16, y: 10) }
-        .overlay(alignment: .bottom) { if let missed = arrival.missed { Slip(missed: missed, roster: roster).rotationEffect(.degrees(-2)).offset(x: 12, y: Slip.height - 7) } }
+        .overlay(alignment: .bottom) { if let missed = arrival.missed { Slip(missed: missed, roster: roster, big: at.plan.type > 1.6).rotationEffect(.degrees(-2)).offset(x: 12, y: Slip.height - 7) } }
         .dynamicTypeSize(...DynamicTypeSize.accessibility3)
     }
 
@@ -173,8 +183,8 @@ private struct Timecard: View {
                 .padding(.horizontal, 9).padding(.vertical, 1)
                 .overlay { RoundedRectangle(cornerRadius: 3).strokeBorder(Look.rust, lineWidth: 2) }
                 .rotationEffect(.degrees(-3))
-                .scaleEffect(still ? 1 : 1.9 - 0.9 * sight.stamp)
-                .opacity(sight.stamp * 0.92)
+                .scaleEffect(still ? 1 : 1.6 - 0.6 * sight.stamp)
+                .opacity(sight.stamp > 0 ? 0.92 : 0)
         }
     }
 }
@@ -194,11 +204,13 @@ struct Paperwork: Shape {
 private struct Slip: View {
     let missed: ClosedRange<Int>
     let roster: Roster
+    /// Bigger type wants the space more than their faces do.
+    let big: Bool
 
     static let height: CGFloat = 64
 
     var body: some View {
-        let some = Array(missed.suffix(3))
+        let some = Array(missed.suffix(big ? 0 : 3))
         HStack(spacing: 8) {
             VStack(alignment: .leading, spacing: 0) {
                 Text("while you were out").font(Look.bold(16, .subheadline)).foregroundStyle(Look.ink)
