@@ -1,0 +1,4 @@
+main.one{display:block;max-width:720px}main.one .side{max-width:none;margin:0}
+.rows li button{margin-top:12px}#who{align-self:center;color:#cfd3ea}#soon{border-left:5px solid #ffc52b;padding-left:14px}
+button[hidden],a[hidden],p[hidden]{display:none}button:disabled{opacity:.55;cursor:default}#count{color:#cfd3ea;min-height:1.5em}
+main.one .acts{margin:0 0 22px}#wallet.in{background:#2b3356;color:#f4ecd8}
