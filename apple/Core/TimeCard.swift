@@ -71,6 +71,8 @@ enum Opening {
     struct Sight: Equatable, Sendable {
         /// The card, up from under the floor.
         var card = 0.0
+        /// How much light there is on it. If you've sent it away, that goes first, so nothing on it races past you.
+        var lit = 1.0
         /// How far they've walked into its window.
         var walk = 0.0
         /// Which of the people you missed is in the window. Nought is the first, and one is today's.
@@ -109,6 +111,7 @@ enum Opening {
             return sight
         }
         sight.card = going < hush ? 0 : out(part(age, hush, 0.42)) * (1 - into(off))
+        sight.lit = going == leaves ? 1 : 1 - smooth(part(age, going, length * 0.5))
         sight.walk = part(age, hush + 0.3, 0.5)
         sight.flick = missed ? part(age, hush + 0.2, 0.55) : 1
         // If you've already sent the card away, the clock's got nothing to hit.

@@ -58,6 +58,8 @@ enum FrontChecks {
             try check(over - left < 0.36 || left >= Opening.leaves, "touched at \(left)")
             try check(over <= Opening.whole + 0.011, "touched at \(left), and no longer for it")
             try check(Opening.sight(over, left: left).dark < 0.001 && Opening.sight(over, left: left).card < 0.001, "nothing left behind")
+            // A card that's on its way out goes dark before it goes anywhere, or everybody on it flashes past.
+            if left < Opening.leaves { try check(Opening.sight(left, left: left).lit == 1 && Opening.sight(left + Opening.hurried / 2 + 0.001, left: left).lit < 0.001, "touched at \(left), the light goes first") }
         }
         try check(!Opening.isOver(Opening.whole - 0.01, left: nil) && Opening.isOver(Opening.whole, left: nil), "left alone")
         // No jumps, unless you count the stamp.

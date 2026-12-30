@@ -79,10 +79,10 @@ struct ClockIn: View {
             // He hasn't found the switch yet.
             Figure(poses: Cast.owl, side: plan.person, walking: false, lit: false, asleep: true, still: still, hops: false).position(x: plan.owl.midX, y: plan.owl.midY).opacity(sight.dark)
             EllipticalGradient(colors: [Look.bulb.opacity(0.2), Look.bulb.opacity(0.06), .clear]).frame(width: plan.size.width * 1.7, height: plan.size.height * 0.9)
-                .position(x: plan.clear.midX, y: at.card.minY + plan.size.height * 0.2).opacity(sight.card * sight.dark)
+                .position(x: plan.clear.midX, y: at.card.minY + plan.size.height * 0.2).opacity(sight.card * sight.dark * sight.lit)
             // Nobody's stepping down off this one, so they come up with the light, and the card goes down in front of them.
             if sight.step == 0, sight.dark < 1, left ?? 1 >= Opening.hush { stepping(1, at).opacity(1 - sight.dark) }
-            Timecard(arrival: arrival, roster: roster, sight: sight, at: at, still: still).offset(x: at.card.minX, y: at.card.minY + drop + 4 * sight.give).opacity(there)
+            Timecard(arrival: arrival, roster: roster, sight: sight, at: at, still: still).offset(x: at.card.minX, y: at.card.minY + drop + 4 * sight.give).opacity(there * sight.lit)
             if sight.step > 0 { stepping(sight.step, at) }
             words(plan).opacity(sight.line)
         }
