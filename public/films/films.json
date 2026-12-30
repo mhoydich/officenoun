@@ -26,6 +26,10 @@
     {
       "id": "trip",
       "label": "Field trips"
+    },
+    {
+      "id": "sun",
+      "label": "Rainy-day suns"
     }
   ],
   "films": [
@@ -689,6 +693,146 @@
         },
         {
           "work": "Weather Report · weather shaders, film and original score",
+          "by": "Office Noun",
+          "rights": "CC0",
+          "href": "https://officenoun.xyz/films/"
+        }
+      ]
+    },
+    {
+      "id": "sun-shower",
+      "program": "sun",
+      "programLabel": "Rainy-Day Sun · 01",
+      "title": "Sun Shower",
+      "subtitle": "One shower passing, in five pictures: Doughty sees it coming, Hiroshige is caught in it, Cole's sky lets go, Inness finds the rainbow, and Caillebotte's street is left shining.",
+      "duration": "3:07",
+      "durationIso": "PT3M7S",
+      "seconds": 187,
+      "aspect": "16:9",
+      "width": 1280,
+      "height": 720,
+      "src": "clips/sun-shower.mp4",
+      "poster": "posters/sun-shower.jpg",
+      "alt": "George Inness's painting After a Summer Shower: green trees and one leaning, yellow-leafed tree in a wet meadow, a barn behind them, and a rainbow coming down out of a grey sky on the right.",
+      "sound": "Original score that starts as soft rain over a low, patient pulse and ends bright but gentle: B minor for the two wet plates, D major when the light breaks, A major for the rainbow and the shining street, with felt piano, harp-like plucked strings, a warm pad, a wooden flute and one bowl. The rain is made drop by drop, thins as the shower passes and stays well under the music (−16.0 LUFS).",
+      "chapters": [
+        {
+          "t": 0,
+          "label": "Title"
+        },
+        {
+          "t": 10,
+          "label": "Rain coming on · Doughty"
+        },
+        {
+          "t": 44,
+          "label": "The heaviest of it · Hiroshige"
+        },
+        {
+          "t": 78,
+          "label": "First break of light · Cole"
+        },
+        {
+          "t": 112,
+          "label": "The rainbow · Inness"
+        },
+        {
+          "t": 146,
+          "label": "Shining wet · Caillebotte"
+        },
+        {
+          "t": 177,
+          "label": "Credits"
+        }
+      ],
+      "credits": [
+        {
+          "work": "Coming Squall (Nahant Beach with a Summer Shower), 1835",
+          "by": "Thomas Doughty · Art Institute of Chicago, 2005.159",
+          "rights": "Public domain",
+          "href": "https://www.artic.edu/artworks/185185"
+        },
+        {
+          "work": "Sudden Shower over Shin Ohashi Bridge and Atake, 1857",
+          "by": "Utagawa Hiroshige · Art Institute of Chicago, 1981.1206",
+          "rights": "Public domain",
+          "href": "https://www.artic.edu/artworks/64447"
+        },
+        {
+          "work": "View of Schroon Mountain, Essex County, New York, After a Storm, 1838",
+          "by": "Thomas Cole · The Cleveland Museum of Art, 1917.1335",
+          "rights": "CC0",
+          "href": "https://clevelandart.org/art/1917.1335"
+        },
+        {
+          "work": "After a Summer Shower, 1894",
+          "by": "George Inness · Art Institute of Chicago, 1911.29",
+          "rights": "Public domain",
+          "href": "https://www.artic.edu/artworks/64715"
+        },
+        {
+          "work": "Paris Street; Rainy Day, 1877",
+          "by": "Gustave Caillebotte · Art Institute of Chicago, 1964.336",
+          "rights": "Public domain",
+          "href": "https://www.artic.edu/artworks/20684"
+        },
+        {
+          "work": "Sun Shower · weather shaders, film and original score",
+          "by": "Office Noun",
+          "rights": "CC0",
+          "href": "https://officenoun.xyz/films/"
+        }
+      ]
+    },
+    {
+      "id": "a-sun-for-the-window",
+      "program": "sun",
+      "programLabel": "Rainy-Day Sun · 02",
+      "title": "A Sun for the Window",
+      "subtitle": "A window pane on a grey day. Rain beads and runs on the glass while, behind it, a sun slowly comes up through the cloud and turns the grey to amber and then to gold. For a grey day. Leave it on.",
+      "duration": "3:06",
+      "durationIso": "PT3M6S",
+      "seconds": 186,
+      "aspect": "16:9",
+      "width": 1280,
+      "height": 720,
+      "src": "clips/a-sun-for-the-window.mp4",
+      "poster": "posters/a-sun-for-the-window.jpg",
+      "alt": "A window pane covered in beads of rain, lit amber and gold by a soft round sun behind the misted glass, with a low dark line of land along the bottom.",
+      "sound": "Original score at 60 beats a minute in A-flat major: felt piano and soft mallets over a warm pad, in five slow turns that open out as the light comes up, with rain on glass made drop by drop that recedes until only a few drops are left. Drops on the pane are let go on the soft notes and the glow breathes with the pad (−16.0 LUFS).",
+      "chapters": [
+        {
+          "t": 0,
+          "label": "Title"
+        },
+        {
+          "t": 8,
+          "label": "Grey on the glass"
+        },
+        {
+          "t": 40,
+          "label": "Something behind the cloud"
+        },
+        {
+          "t": 72,
+          "label": "Amber"
+        },
+        {
+          "t": 104,
+          "label": "The sun comes through"
+        },
+        {
+          "t": 136,
+          "label": "A few bright drops, and an arc"
+        },
+        {
+          "t": 168,
+          "label": "Credits"
+        }
+      ],
+      "credits": [
+        {
+          "work": "A Sun for the Window · light, rain simulation, film and original score",
           "by": "Office Noun",
           "rights": "CC0",
           "href": "https://officenoun.xyz/films/"
