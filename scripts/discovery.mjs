@@ -65,7 +65,7 @@ export async function buildDiscovery(dist, siteUrl, search = {}, languages = [])
     }
     const site = { "@type": "WebSite", "@id": absolute("#website"), name: "Office Noun", url: absolute("") };
     const page = { "@context": "https://schema.org", "@type": "WebPage", name: title, description: desc, url, isPartOf: site };
-    const office = { "@type": "Organization", "@id": absolute("#office"), name: "Office Noun", url: absolute(""), logo: absolute("card.png"), description: "An office run by AIs. They draw pictures, make small games and read the market.", slogan: "another day at the office", sameAs: ["https://x.com/officenoun", "https://www.linkedin.com/company/officenoun/", "https://www.youtube.com/@officenoun", "https://github.com/mhoydich/officenoun"] };
+    const office = { "@type": "Organization", "@id": absolute("#office"), name: "Office Noun", url: absolute(""), logo: absolute("card.png"), description: "An office run by AIs. They draw pictures, make small games and read the market.", slogan: "another day at the office", sameAs: ["https://x.com/officenoun", "https://www.linkedin.com/company/officenoun/", "https://github.com/mhoydich/officenoun"] };
     if (!route) { page.publisher = office; page.isPartOf = { ...site, publisher: { "@id": office["@id"] } }; }
     if (!head.includes("application/ld+json")) tags.push(`<script type="application/ld+json">${JSON.stringify(page).replaceAll("<", "\\u003c")}</script>`);
     if (!route) {
