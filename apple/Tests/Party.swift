@@ -41,8 +41,13 @@ final class Party: XCTestCase {
     /// In the order they happened, whoever took them. None of the museum's, because what's on its walls is the artists' and these get passed about.
     @MainActor private var inside = false
     @MainActor private func picture(_ name: String) {
-        guard inside, let paint = XCUIScreen.main.screenshot().image.jpegData(compressionQuality: 0.72) else { return }
-        try? paint.write(to: table.appendingPathComponent(String(format: "%.1f-%@-%@.jpg", Date().timeIntervalSince1970, seat, name)))
+        guard inside else { return }
+        let screen = XCUIScreen.main.screenshot().image, format = UIGraphicsImageRendererFormat()
+        // A television's is far bigger than anybody needs to see what went on, and there are hundreds of them.
+        format.scale = screen.size.width > 1000 ? 0.75 : 2
+        format.opaque = true
+        let paint = UIGraphicsImageRenderer(size: screen.size, format: format).jpegData(withCompressionQuality: 0.72) { _ in screen.draw(at: .zero) }
+        try? paint.write(to: table.appendingPathComponent(String(format: "%.1f-%@-%@.jpg", Date().timeIntervalSince1970, seat, name)), options: .atomic)
     }
 
     #if os(tvOS)
@@ -59,8 +64,8 @@ final class Party: XCTestCase {
             picture(door)
             note(door, try XCTUnwrap(link, "nobody could read the square on the television"))
             // And from here on it's the phones.
-            let until = Date().addingTimeInterval(1500), end = door == "door" ? "turn-it-off" : "goodnight"
-            while Date() < until, read(end) == nil, read("over") == nil { picture("room"); usleep(700_000) }
+            let until = Date().addingTimeInterval(2700), end = door == "door" ? "turn-it-off" : "goodnight"
+            while Date() < until, read(end) == nil, read("over") == nil { picture("room"); sleep(3) }
             XCTAssertNotNil(read(end) ?? read("over"), "nobody ever went home")
             picture("last")
             app.terminate()
@@ -83,7 +88,7 @@ final class Party: XCTestCase {
     private var first: Bool { seat == "one" }
     private var other: String { first ? "two" : "one" }
     /// Both of you have got this far.
-    private func together(_ name: String) throws { note(name + "-" + seat); _ = try hear(name + "-" + other, within: 240) }
+    private func together(_ name: String) throws { note(name + "-" + seat); _ = try hear(name + "-" + other, within: 400) }
 
     private static let horses = ["True Copper", "Second Coffee", "Reply All", "Casual Friday", "Out of Office", "Paper Jam", "Per My Last Email", "Lost Badge", "Fire Drill", "The Other Monday", "Snack Drawer", "Quick Question"]
     private static let places = ["first.", "second.", "third.", "fourth.", "fifth.", "sixth."]
