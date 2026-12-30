@@ -123,10 +123,10 @@ struct Leaflet: View {
                 keyPair(youRoom, youPlace, owlRoom, owlPlace, proxy)
                 Spacer(minLength: 4)
                 Button { jump(.masthead, proxy) } label: {
-                    Text("map").font(Look.medium(15, .subheadline)).foregroundStyle(Look.ink).frame(minWidth: 44, minHeight: 44)
+                    Text("map").font(Look.medium(15, .subheadline)).foregroundStyle(Look.ink).frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
                 }.accessibilityLabel("building map")
                 Button { dismiss() } label: {
-                    Text("close").font(Look.medium(15, .subheadline)).foregroundStyle(Look.pencil).frame(minWidth: 44, minHeight: 44, alignment: .trailing)
+                    Text("close").font(Look.medium(15, .subheadline)).foregroundStyle(Look.pencil).frame(minWidth: 44, minHeight: 44, alignment: .trailing).contentShape(Rectangle())
                 }.accessibilityLabel("close leaflet")
             }
             .buttonStyle(.plain).padding(.horizontal, 18).padding(.vertical, 6)
@@ -169,7 +169,7 @@ struct Leaflet: View {
                 Spacer(minLength: 4)
                 if largeType || gallery == nil {
                     Button { dismiss() } label: {
-                        Text("close").font(Look.medium(16, .body)).foregroundStyle(Look.pencil).frame(minWidth: 44, minHeight: 44, alignment: .trailing).fixedSize()
+                        Text("close").font(Look.medium(16, .body)).foregroundStyle(Look.pencil).frame(minWidth: 44, minHeight: 44, alignment: .trailing).contentShape(Rectangle()).fixedSize()
                     }.buttonStyle(.plain).accessibilityLabel("close leaflet")
                 } else {
                     desk
@@ -328,8 +328,8 @@ struct Leaflet: View {
     /// Help and privacy, at the front desk and again by the way out.
     private var desk: some View {
         HStack(spacing: 18) {
-            Button(action: help) { Text("help").frame(minWidth: 44, minHeight: 44) }
-            Button(action: privacy) { Text("privacy").frame(minWidth: 44, minHeight: 44) }
+            Button(action: help) { Text("help").frame(minWidth: 44, minHeight: 44).contentShape(Rectangle()) }
+            Button(action: privacy) { Text("privacy").frame(minWidth: 44, minHeight: 44).contentShape(Rectangle()) }
         }.font(Look.medium(15, .subheadline)).foregroundStyle(Look.pencil).buttonStyle(.plain)
     }
 

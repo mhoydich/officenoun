@@ -84,10 +84,13 @@ struct Screening: View {
                 }
                 .transition(still ? .identity : .opacity)
             } else {
-                lobby
-                    .offset(y: still ? 0 : max(0, dismissDrag))
-                    .opacity(still ? 1 : max(0.35, 1 - Double(max(0, dismissDrag)) / 420.0))
-                    .transition(still ? .identity : .opacity)
+                // Read out here, where nothing moves. Once the room's off the top of the phone it's told there's no camera.
+                GeometryReader { phone in
+                    lobby(under: phone.safeAreaInsets.top)
+                        .offset(y: still ? 0 : max(0, dismissDrag))
+                        .opacity(still ? 1 : max(0.35, 1 - Double(max(0, dismissDrag)) / 420.0))
+                }
+                .transition(still ? .identity : .opacity)
             }
         }
         .wayOut(watching == nil, act: onClose)
@@ -114,13 +117,13 @@ struct Screening: View {
 
     // MARK: Lobby (Poster Deck)
 
-    private var lobby: some View {
+    private func lobby(under top: CGFloat) -> some View {
         GeometryReader { space in
             let inset: CGFloat = space.size.width < 350 ? 18 : 22
             let compact = space.size.height < 640
 
             VStack(spacing: 0) {
-                masthead(inset: inset, compact: compact, level: WayOut.level(under: space.safeAreaInsets.top))
+                masthead(inset: inset, compact: compact, level: WayOut.level(under: top))
                     .dynamicTypeSize(...(space.size.height < 700 ? DynamicTypeSize.accessibility1 : .accessibility5))
                 if let programs = bill?.programs, programs.count > 1 {
                     programStrip(programs: programs, inset: inset)
@@ -140,13 +143,13 @@ struct Screening: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
         .simultaneousGesture(
-            DragGesture(minimumDistance: 24)
+            DragGesture(minimumDistance: 24, coordinateSpace: .global) // the room moves, and the phone doesn’t
                 .updating($touching) { _, on, _ in on = true }
                 .onChanged { move in
                     if from != move.startLocation { (from, pulls) = (move.startLocation, activeFilmID.map { !down.contains($0) } ?? true) }
                     guard pulls, move.translation.height > 0,
                           move.translation.height > abs(move.translation.width) * 1.4 else { return }
-                    dismissDrag = move.translation.height * 0.65
+                    dismissDrag = max(0, move.translation.height - 24) * 0.65
                 }
                 .onEnded { move in
                     slid = .now
@@ -267,6 +270,7 @@ struct Screening: View {
         .scrollTargetBehavior(.viewAligned(limitBehavior: .always))
         .scrollPosition(id: $activeFilmID)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .clipped() // a folded phone’s clock and camera are beside this, and the next film isn’t
     }
 
     private func posterPage(film: Film, space: CGSize, inset: CGFloat, compact: Bool) -> some View {
@@ -537,48 +541,55 @@ private struct FilmTheater: View {
     @State private var elapsed: Double = 0
     @State private var duration: Double = 0
     @State private var dragDown: CGFloat = 0
+    @GestureState private var touching = false
     @State private var hiding: Task<Void, Never>?
 
     @Environment(\.accessibilityReduceMotion) private var still
 
     var body: some View {
-        ZStack {
-            Color.black.ignoresSafeArea()
+        // Read out here, where nothing moves: the picture goes to the edges, and what you touch stays where the camera and the clock aren’t.
+        GeometryReader { phone in
+            ZStack {
+                Color.black.ignoresSafeArea()
 
-            #if os(iOS)
-            ScreeningStage(player: player, vertical: film.isVertical, floating: $floating)
-                .ignoresSafeArea()
-            #endif
+                #if os(iOS)
+                ScreeningStage(player: player, vertical: film.isVertical, floating: $floating)
+                    .ignoresSafeArea()
+                #endif
 
-            if controls {
-                overlay
-                    .transition(still ? .identity : .opacity)
-            }
-        }
-        .offset(y: still ? 0 : max(0, dragDown))
-        .scaleEffect(still ? 1 : max(0.92, 1 - Double(max(0, dragDown)) / 1800.0))
-        // The picture goes to the edges by itself. What you touch stays where the camera and the clock aren't.
-        .contentShape(Rectangle())
-        .onTapGesture {
-            showControls(!controls)
-        }
-        .gesture(
-            DragGesture(minimumDistance: 20)
-                .onChanged { move in
-                    guard move.translation.height > 0,
-                          move.translation.height > abs(move.translation.width) else { return }
-                    dragDown = move.translation.height * 0.72
+                if controls {
+                    overlay(clear: phone.safeAreaInsets)
+                        .transition(still ? .identity : .opacity)
                 }
-                .onEnded { move in
-                    if move.translation.height > 110 || move.predictedEndTranslation.height > 230 {
-                        onLeave()
-                    } else {
-                        withAnimation(still ? nil : .spring(response: 0.34, dampingFraction: 0.85)) {
-                            dragDown = 0
+            }
+            .offset(y: still ? 0 : max(0, dragDown))
+            .scaleEffect(still ? 1 : max(0.92, 1 - Double(max(0, dragDown)) / 1800.0))
+            .ignoresSafeArea()
+            .contentShape(Rectangle())
+            .onTapGesture {
+                showControls(!controls)
+            }
+            .gesture(
+                DragGesture(minimumDistance: 20)
+                    .updating($touching) { _, on, _ in on = true }
+                    .onChanged { move in
+                        guard move.translation.height > 0,
+                              move.translation.height > abs(move.translation.width) else { return }
+                        // It isn't told until it's clear you aren't only touching it, and by then your finger's well ahead.
+                        withAnimation(still ? nil : .interactiveSpring(response: 0.2, dampingFraction: 0.9)) { dragDown = move.translation.height * 0.72 }
+                    }
+                    .onEnded { move in
+                        if move.translation.height > 110 || move.predictedEndTranslation.height > 230 {
+                            onLeave()
+                        } else {
+                            withAnimation(still ? nil : .spring(response: 0.34, dampingFraction: 0.85)) {
+                                dragDown = 0
+                            }
                         }
                     }
-                }
-        )
+            )
+        }
+        .onChange(of: touching) { if !touching, dragDown != 0 { withAnimation(still ? nil : .spring(response: 0.34, dampingFraction: 0.85)) { dragDown = 0 } } }
         #if os(iOS)
         .statusBarHidden()
         #endif
@@ -614,7 +625,7 @@ private struct FilmTheater: View {
         }
     }
 
-    private var overlay: some View {
+    private func overlay(clear edge: EdgeInsets) -> some View {
         VStack(spacing: 0) {
             HStack(spacing: 8) {
                 Button(action: onLeave) {
@@ -654,10 +665,9 @@ private struct FilmTheater: View {
             }
             .buttonStyle(.plain)
             .foregroundStyle(Look.cream)
-            .padding(.horizontal, 16)
-            .padding(.top, 8)
+            .padding(EdgeInsets(top: edge.top + 8, leading: edge.leading + 16, bottom: 24, trailing: edge.trailing + 16))
             .background(
-                LinearGradient(colors: [.black.opacity(0.72), .clear], startPoint: .top, endPoint: .bottom)
+                LinearGradient(colors: [.black.opacity(0.72), .black.opacity(0.6), .clear], startPoint: .top, endPoint: .bottom)
                     .ignoresSafeArea(edges: .top)
             )
 
@@ -708,10 +718,9 @@ private struct FilmTheater: View {
                     }
                 }
             }
-            .padding(.horizontal, 18)
-            .padding(.bottom, 8)
+            .padding(EdgeInsets(top: 32, leading: edge.leading + 18, bottom: edge.bottom + 8, trailing: edge.trailing + 18))
             .background(
-                LinearGradient(colors: [.clear, .black.opacity(0.78)], startPoint: .top, endPoint: .bottom)
+                LinearGradient(stops: [.init(color: .clear, location: 0), .init(color: .black.opacity(0.6), location: 0.35), .init(color: .black.opacity(0.78), location: 1)], startPoint: .top, endPoint: .bottom)
                     .ignoresSafeArea(edges: .bottom)
             )
         }

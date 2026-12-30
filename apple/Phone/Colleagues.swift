@@ -496,6 +496,7 @@ struct Colleagues: View {
                     .font(Look.bold(14, .subheadline))
                     .foregroundStyle(Look.gilt)
                     .frame(minHeight: 44)
+                    .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("back to today, day \(staffCount)")
@@ -536,11 +537,10 @@ struct Colleagues: View {
                 VStack(alignment: .leading, spacing: 6) {
                     share("share colleague")
                     if day != staffCount {
-                        Button("back to today") { jump(to: staffCount) }
-                            .font(Look.bold(15, .subheadline))
-                            .foregroundStyle(Look.gilt)
-                            .frame(minHeight: 44)
-                            .buttonStyle(.plain)
+                        Button { jump(to: staffCount) } label: {
+                            Text("back to today").font(Look.bold(15, .subheadline)).foregroundStyle(Look.gilt).frame(minHeight: 44).contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
                     }
                 }
             }
@@ -643,7 +643,7 @@ struct Colleagues: View {
 
     private func setWall(_ on: Bool) {
         guard on != showingWall else { return }
-        touch.feel(Touch.paper)
+        touch.feel(Touch.page)
         if still {
             showingWall = on
         } else {
@@ -770,11 +770,10 @@ private struct ColleagueDateSheet: View {
                         .foregroundStyle(Look.ink)
                         .accessibilityAddTraits(.isHeader)
                     Spacer()
-                    Button("close") { dismiss() }
-                        .font(Look.medium(15, .subheadline))
-                        .foregroundStyle(Look.pencil)
-                        .frame(minWidth: 44, minHeight: 44, alignment: .trailing)
-                        .buttonStyle(.plain)
+                    Button { dismiss() } label: {
+                        Text("close").font(Look.medium(15, .subheadline)).foregroundStyle(Look.pencil).frame(minWidth: 44, minHeight: 44, alignment: .trailing).contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
                 }
                 Text("pick a birthday, or any day on the calendar.")
                     .font(Look.medium(15, .subheadline))

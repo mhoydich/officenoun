@@ -189,7 +189,7 @@ final class Flip {
         var inner: CGRect { clear.insetBy(dx: margin, dy: 0) }
         /// The middle of the way out.
         var cross: CGPoint { CGPoint(x: clear.maxX - 34, y: words.minY + 14) }
-        var words: CGRect { CGRect(x: inner.minX, y: top + 8, width: inner.width - 44, height: bulb.y - top - 34) }
+        var words: CGRect { CGRect(x: inner.minX, y: top + 8, width: inner.width - 44, height: bulb.y - top - (clear.width < 350 && size.height > 600 ? 44 : 34)) } // or a narrow phone hangs the lamp off the end of what he says
     }
 }
 

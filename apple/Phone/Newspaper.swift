@@ -57,7 +57,7 @@ struct Newspaper: View {
             HStack(alignment: .firstTextBaseline) {
                 Text("the office paper").font(Look.bold(30, .title)).lineLimit(1).minimumScaleFactor(0.5).layoutPriority(1).accessibilityAddTraits(.isHeader)
                 Spacer()
-                Button("close") { dismiss() }.font(Look.medium(16)).foregroundStyle(Look.pencil).frame(minHeight: 44).fixedSize()
+                Button { dismiss() } label: { Text("close").font(Look.medium(16)).foregroundStyle(Look.pencil).frame(minWidth: 44, minHeight: 44, alignment: .trailing).contentShape(Rectangle()) }.fixedSize()
             }
             VStack(spacing: 2) { Rectangle().fill(Look.ink).frame(height: 2); Rectangle().fill(Look.ink).frame(height: 0.75) }
             line {

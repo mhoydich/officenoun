@@ -502,11 +502,10 @@ private struct SyllabusSheet: View {
                         .foregroundStyle(Look.cream.opacity(0.6))
                 }
                 Spacer()
-                Button("close") { dismiss() }
-                    .font(Look.medium(15, .subheadline))
-                    .foregroundStyle(Look.cream.opacity(0.65))
-                    .frame(minWidth: 44, minHeight: 44, alignment: .trailing)
-                    .buttonStyle(.plain)
+                Button { dismiss() } label: {
+                    Text("close").font(Look.medium(15, .subheadline)).foregroundStyle(Look.cream.opacity(0.65)).frame(minWidth: 44, minHeight: 44, alignment: .trailing).contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
             }
             .padding(.horizontal, 20)
             .padding(.top, 18)
@@ -581,11 +580,10 @@ private struct ZoomedSlide: View {
                     .foregroundStyle(Look.cream)
                     .lineLimit(2)
                 Spacer(minLength: 8)
-                Button("done") { dismiss() }
-                    .font(Look.bold(15, .subheadline))
-                    .foregroundStyle(Look.gilt)
-                    .frame(minWidth: 44, minHeight: 44, alignment: .trailing)
-                    .buttonStyle(.plain)
+                Button { dismiss() } label: {
+                    Text("done").font(Look.bold(15, .subheadline)).foregroundStyle(Look.gilt).frame(minWidth: 44, minHeight: 44, alignment: .trailing).contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
             }
             .padding(.horizontal, 20)
             .padding(.top, 16)

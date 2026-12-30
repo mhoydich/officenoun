@@ -70,7 +70,7 @@ struct Hours: View {
                     // However you've left the room is how the games come in, so you can change your mind here.
                     Button(action: onSound) { Image(systemName: sounding ? "speaker.wave.2.fill" : "speaker.slash.fill").contentTransition(.symbolEffect(.replace)).font(.system(size: 16, weight: .semibold)).frame(width: 44, height: 44).contentShape(Rectangle()) }
                         .foregroundStyle(Look.cream.opacity(0.6)).accessibilityLabel(sounding ? "Turn the sound off" : "Turn the sound on")
-                    Button("close") { dismiss() }.font(Look.medium(16)).foregroundStyle(Look.cream.opacity(0.6)).frame(minWidth: 44, minHeight: 44, alignment: .trailing).fixedSize()
+                    Button { dismiss() } label: { Text("close").font(Look.medium(16)).foregroundStyle(Look.cream.opacity(0.6)).frame(minWidth: 44, minHeight: 44, alignment: .trailing).contentShape(Rectangle()) }.fixedSize()
                 }
                 Text(Game.out.contains(.up) ? "four games. three only need one phone." : "three games. one phone does for all of them.").font(Look.medium(17)).foregroundStyle(Look.cream.opacity(0.6))
                 VStack(spacing: 14) { ForEach(Game.out) { poster($0) } }.padding(.top, 20)

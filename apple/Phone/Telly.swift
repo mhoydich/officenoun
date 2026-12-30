@@ -56,6 +56,7 @@ struct Telly<Picture: View>: View {
                 .lineLimit(caption == nil ? 3 : 1)
                 .minimumScaleFactor(caption == nil ? 1 : 0.75)
                 .multilineTextAlignment(.leading)
+                .contentTransition(.identity) // or you’d read the last one’s name through the next one’s
                 .dynamicTypeSize(...(caption == nil ? DynamicTypeSize.accessibility5 : .xxLarge))
                 .padding(.leading, 1)
                 .padding(.vertical, caption == nil ? 6 : 0)

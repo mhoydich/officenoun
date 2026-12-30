@@ -195,7 +195,7 @@ struct Shop: View {
     private static func heads(_ folder: URL) -> CGImage? { Look.sprite(folder.appendingPathComponent("Guard.png")) }
     private static let name = "THE NIGHT GUARD", fills = 1.30
     private static let title = "a coin"
-    private static let story = ["brass and enamel. el segundo, 2026.", "it’s good for one decision, and then another one. it isn’t for sale."]
+    private static let story = ["brass and enamel. el\u{a0}segundo, 2026.", "it’s good for one decision, and then another one. it isn’t for sale."]
     #endif
 }
 

@@ -131,7 +131,7 @@ struct FrontDesk: View {
             VStack(alignment: .leading, spacing: 12) {
                 if counter.big {
                     if !house.museum.owlHere, house.museum.gallery != nil {
-                        Button { house.museum.join() } label: { Text("catch up with the owl").font(Look.bold(17)).foregroundStyle(Look.gilt).frame(minHeight: 44) }.buttonStyle(Pressed())
+                        Button { house.museum.join() } label: { Text("catch up with the owl").font(Look.bold(17)).foregroundStyle(Look.gilt).frame(minHeight: 44).contentShape(Rectangle()) }.buttonStyle(Pressed())
                     }
                     tellies(now)
                 }

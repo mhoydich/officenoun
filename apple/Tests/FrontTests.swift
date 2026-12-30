@@ -78,8 +78,8 @@ final class FrontTests: XCTestCase {
         let office = try Office(at: Self.busy), lobby = office.lobby, museum = office.museum
         defer { office.shut() }
         office.open()
-        let up = await within { lobby.arrival != nil }
-        XCTAssertTrue(up && museum.asleep && museum.held && !museum.watched, "it’s dark behind it")
+        let up = await within { lobby.arrival != nil && !museum.watched } // the room hears about the card a moment after it's up
+        XCTAssertTrue(up && museum.asleep && museum.held, "it’s dark behind it")
         let began = Date.now, lit = await within { !museum.asleep }
         XCTAssertTrue(lit)
         XCTAssertGreaterThan(Date.now.timeIntervalSince(began), Opening.leaves, "they’re still on the card")
@@ -264,7 +264,7 @@ final class FrontTests: XCTestCase {
                 let plan = Plan(size: size, top: Self.top(size), bottom: Self.bottom(size), type: min(2.2, type)), sign = Signpost.space(plan)
                 XCTAssertTrue(plan.doorway.contains(sign) && sign.minY > plan.lintel && sign.maxY < plan.floor, "\(size) \(type) \(sign)")
                 let least = UIHostingController(rootView: Signpost(sign: words, place: door, museum: museum, plan: plan).card(rows: 0, all: false).dynamicTypeSize(min(name, .accessibility3)))
-                XCTAssertLessThanOrEqual(least.sizeThatFits(in: sign.size).height, sign.height, "\(size) \(name)")
+                XCTAssertLessThanOrEqual(least.sizeThatFits(in: sign.size).height, sign.height + 0.5, "\(size) \(name)") // it's said in whole dots
             }
         }
     }

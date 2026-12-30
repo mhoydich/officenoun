@@ -38,6 +38,8 @@ final class Touch {
     static let pat = [Bump(strength: 0.5, sharpness: 0.15), Bump(at: 0.008, strength: 0.2, sharpness: 0.1, lasts: 0.05)]
 
     private var engine: CHHapticEngine?
+    /// A door, or anything else that takes its time.
+    private var slow: (any CHHapticPatternPlayer)?
     private let can = CHHapticEngine.capabilitiesForHardware().supportsHaptics
 
     func feel(_ bumps: [Bump]) {
@@ -49,6 +51,11 @@ final class Touch {
             ], relativeTime: bump.at, duration: bump.lasts)
         }
         guard let pattern = try? CHHapticPattern(events: events, parameters: []), let player = try? engine.makePlayer(with: pattern) else { return }
+        // Turn round in a doorway and it's only the one you're going through now that you feel.
+        if (bumps.last?.at ?? 0) > 0.5 {
+            try? slow?.stop(atTime: CHHapticTimeImmediate)
+            slow = player
+        }
         try? player.start(atTime: CHHapticTimeImmediate)
     }
 

@@ -569,7 +569,19 @@ struct Spoken: View {
     var color = Look.cream
     @State private var started = Date.now
     @State private var said = false
+    @Environment(\.dynamicTypeSize) private var type
     private static let word = 0.105
+
+    /// The way he'd break it up himself. The last word doesn't get a row all to itself, and one letter stays with whatever comes after it.
+    static func gap(before i: Int, in words: [Substring], big: Bool) -> String {
+        guard i > 0 else { return "" }
+        let last = i == words.count - 1 && i > 2 && words[i].count + words[i - 1].count < 14
+        return !big && (last || (words[i - 1].count == 1 && words[i].count < 10)) ? "\u{a0}" : " "
+    }
+    static func set(_ text: String, big: Bool) -> String {
+        let words = text.split(separator: " ")
+        return words.indices.map { gap(before: $0, in: words, big: big) + words[$0] }.joined()
+    }
 
     var body: some View {
         TimelineView(.animation(minimumInterval: 1 / 30, paused: said || still)) { time in
@@ -590,8 +602,9 @@ struct Spoken: View {
 
     private func line(after age: TimeInterval) -> AttributedString {
         var line = AttributedString()
-        for (i, word) in text.split(separator: " ").enumerated() {
-            var next = AttributedString((i == 0 ? "" : " ") + word)
+        let words = text.split(separator: " ")
+        for (i, word) in words.enumerated() {
+            var next = AttributedString(Self.gap(before: i, in: words, big: type.isAccessibilitySize) + word)
             next.foregroundColor = color.opacity(min(1, max(0, (age - Double(i) * Self.word) / 0.24)))
             line += next
         }

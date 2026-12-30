@@ -14,6 +14,12 @@ struct Trackside: View {
     /// Which stall you're in.
     @State private var mine: Int?
     @State private var touch = Touch()
+    /// When you set off for the desk. The horse stays here.
+    @State private var left = Date.distantPast
+    /// You've read some of the way down, so a pull is for the page.
+    @State private var down = false
+    @State private var from: CGPoint?
+    @State private var pulls = true
     @Environment(\.accessibilityReduceMotion) private var still
     @Environment(\.dynamicTypeSize) private var type
     @Environment(\.scenePhase) private var phase
@@ -41,7 +47,10 @@ struct Trackside: View {
                     VStack(spacing: 0) {
                         masthead(Downs.status(race, at: now), inset, WayOut.level(under: space.safeAreaInsets.top))
                         if type.isAccessibilitySize {
-                            ScrollView { VStack(spacing: 0) { course(race, glass, clear).frame(height: 200); under(race, moment, now, inset, compact) } }
+                            ScrollView {
+                                VStack(spacing: 0) { course(race, glass, clear).frame(height: 200); under(race, moment, now, inset, compact) }
+                                    .onGeometryChange(for: Bool.self) { $0.frame(in: .scrollView(axis: .vertical)).minY < -1 } action: { down = $0 }
+                            }
                         } else {
                             course(race, glass, clear).frame(maxHeight: .infinity)
                             under(race, moment, now, inset, compact)
@@ -50,14 +59,19 @@ struct Trackside: View {
                 }
             }
         }
-        .wayOut(act: onClose)
+        .wayOut(act: out)
         .background(Self.dark.ignoresSafeArea())
         .foregroundStyle(Look.cream)
         .preferredColorScheme(.dark)
         .onAppear { if race == nil { race = Track(number: Track.number(at: clock())) } }
         .task(id: phase == .background) { if phase != .background { await follow() } }
         .task(id: mine) { await gallop() }
-        .accessibilityAction(.escape, onClose)
+        .accessibilityAction(.escape, out)
+    }
+
+    private func out() {
+        left = .now
+        onClose()
     }
 
     // MARK: Keeping up with it
@@ -90,7 +104,7 @@ struct Trackside: View {
     private func gallop() async {
         guard let mine else { return }
         while !Task.isCancelled {
-            if running, phase == .active, let race {
+            if running, phase == .active, Date.now.timeIntervalSince(left) > 1, let race {
                 let place = race.moment(at: clock()).order.firstIndex(of: mine) ?? 7, hard = Float(0.62 - Double(place) * 0.06)
                 touch.feel([.init(strength: hard * 0.55, sharpness: 0.15), .init(at: 0.075, strength: hard * 0.7, sharpness: 0.15), .init(at: 0.16, strength: hard, sharpness: 0.1)])
             }
@@ -121,7 +135,9 @@ struct Trackside: View {
             .frame(width: glass)
             .clipped()
             .contentShape(Rectangle())
-            .simultaneousGesture(DragGesture(minimumDistance: 30).onEnded { if $0.translation.height > 90, abs($0.translation.width) < 80 { onClose() } })
+            .simultaneousGesture(DragGesture(minimumDistance: 30)
+                .onChanged { if from != $0.startLocation { (from, pulls) = ($0.startLocation, !down) } }
+                .onEnded { if pulls, $0.translation.height > 90, abs($0.translation.width) < 80 { out() } })
             .accessibilityHidden(true)
             .offset(x: -clear.minX)
             .frame(width: clear.width, alignment: .leading)
