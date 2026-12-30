@@ -111,7 +111,7 @@ test("the help page answers what people will ask, and has somewhere to write to"
   const words = seen(support);
   assert.match(support, /<p class="short">write to us at <a href="mailto:hello@officenoun\.xyz">hello@officenoun\.xyz<\/a>\./, "before anything else");
   assert.ok(words.includes("in the app, tap the owl, and scroll to the top of his map. help and privacy are there. if your letters are set very big, they’re at the bottom."));
-  assert.deepEqual([...support.matchAll(/<h2>([^<]*)<\/h2>/g)].map((found) => found[1]), ["if it stays dark", "if the channel won’t play", "if there’s no sound", "the widget", "to start again", "if one of the pictures is yours"]);
+  assert.deepEqual([...support.matchAll(/<h2>([^<]*)<\/h2>/g)].map((found) => found[1]), ["if it stays dark", "if the channel won’t play", "if there’s no sound", "to get back to where you were", "if a bell never rings", "if your phone can’t find the television", "the widget", "to start again", "if one of the pictures is yours"]);
   assert.match(words, /if it stays dark it needs a signal the first time, to fetch the pictures\. after that it opens with the ones it has\./);
   // With the ring switch on silent the app has to guess, and a wrong guess takes one more press.
   assert.match(words, /ring switch .* press the little speaker in the room, or turn the volume up\. if the speaker gets a line through it, press it once more\./);
@@ -125,13 +125,17 @@ test("the privacy page has a part for the app, and it says what the app does", (
   assert.match(privacy, /<a href="#app">your part’s further down\.<\/a>/, "the app opens the top of the page");
   for (const line of [
     "there’s nothing to sign in to. it has no ads and no trackers in it.",
-    "by itself it talks to two places: officenoun.xyz, which is this website, and walls-tv.officenoun.pages.dev, which is our tv station.",
+    "by itself it talks to this website, officenoun.xyz, and to our two tv stations, walls-tv.officenoun.pages.dev and live.officenoun.pages.dev. at the track there’s one more, and it’s further down.",
+    "at the front desk it also asks what’s on, and for the office paper and the list of films",
+    "while you’re there, your phone asks drand.sh for it, or drand.cloudflare.com. they can see your internet address, and that somebody wanted a number.",
+    "if you touch a bell, your phone asks if we can send you notifications. it makes them itself, a week at a time. they don’t come from us, and we can’t tell who’s asked for what.",
+    "it tells the television the name you picked, which noun you are and what your fingers are doing, and that stays in the room",
     "a picture or a postcard goes as a link, and your phone fetches the page first, to show you what you’re sending. a picture’s page is on this website. a postcard’s is on elsegundo.xyz, which is ours too.",
     "if the one it has is over ten minutes old",
     "github keeps the internet addresses of people who visit, for security",
-    "the live channel comes from the tv station, which is on cloudflare",
+    "the live channels come from the tv stations, which are on cloudflare",
     "when one comes off our walls, another goes up in its place, and your phone deletes its copy the next time it gets the list",
-    "it remembers two things: whether you want the sound on, and that the owl has said hello",
+    "it remembers a few things: whether you want the sound on, what the owl’s already told you, when you were last in and how many times you’ve been, which bells you’ve touched, who you’ve had on your forehead that day in new here, and your name for the games on the television",
     "it feels which way you’re holding the phone, so it can lean the room a little",
     "it notices how loud you’ve got it, and if you’re plugged in or saving the battery. none of that leaves your phone",
     "we don’t keep the scores",
@@ -155,7 +159,8 @@ test("every address in the app is on the privacy page", async (t) => {
     if (error.code !== "ENOENT") throw error;
     return t.skip("the app isn't in this branch");
   }
-  files.push(new URL("../apple/Core/Gallery.swift", import.meta.url));
+  // Everything the phone's half fetches is written down in these. The guide in Channel.swift is only for the television.
+  files.push(...["Gallery", "Bulletin", "Wire", "Films", "Track"].map((name) => new URL(`../apple/Core/${name}.swift`, import.meta.url)));
   const places = new Set((await Promise.all(files.map((file) => readFile(file, "utf8")))).flatMap((code) => [...code.matchAll(/"https?:\/\/([^/"\\]+)/g)].map((found) => found[1])));
   assert.ok(places.size > 1);
   for (const place of places) assert.ok(seen(appPart).includes(place), `the app goes to ${place}, and the privacy page doesn't say so`);
