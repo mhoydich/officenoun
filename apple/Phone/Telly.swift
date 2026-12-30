@@ -50,7 +50,7 @@ struct Telly<Picture: View>: View {
                     .padding(Counter.rim)
                     .background { RoundedRectangle(cornerRadius: 7).fill(Rim.plastic).overlay { RoundedRectangle(cornerRadius: 7).strokeBorder(.white.opacity(0.13), lineWidth: 1) }.shadow(color: .black.opacity(0.5), radius: 10, y: 7) }
                 VStack(alignment: .leading, spacing: 0) {
-                    Text(showing.title ?? name.lowercased()).font(Look.bold(15, .subheadline)).foregroundStyle(Look.cream)
+                    Text(showing.title ?? name.lowercased()).font(Look.bold(15, .subheadline)).foregroundStyle(Look.cream).minimumScaleFactor(caption == nil ? 1 : 0.6)
                     small.font(Look.medium(13, .caption)).foregroundStyle(Look.cream.opacity(0.62))
                 }
                 .lineLimit(caption == nil ? 3 : 1)
