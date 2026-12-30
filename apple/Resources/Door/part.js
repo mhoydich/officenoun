@@ -1,7 +1,7 @@
 // The app's rules, for a phone without the app. Tests/door.test.mjs holds them to it.
 const { min, max, exp } = Math, NOTHING = { is: 'nothing' }, clamp = (low, x, high) => min(high, max(low, x))
 
-/** Swift writes a dictionary as a list: this, that, this, that. */
+/** Swift writes a dictionary as a list. */
 const pairs = (list = []) => new Map(list.flatMap((one, i) => i % 2 ? [[list[i - 1], one]] : []))
 export function unpack(world) {
 	world.derby.picks = pairs(world.derby.picks)
@@ -52,7 +52,7 @@ const spelt = ({ name, id }) => [...name.normalize()].map(letter => letter.codeP
 
 export const phones = players => players.filter(one => !one.isHost && !one.isBot).map(one => one.id)
 
-/** The television keeps some bells for itself. They're dealt out again, or nobody could finish a tune. */
+/** The television keeps some bells for itself. They're dealt again, or nobody could finish a tune. */
 export function bellsFor(you, players) {
 	const dealt = new Map(players.filter(one => !one.isBot).sort((a, b) => spelt(a) < spelt(b) ? -1 : 1).map(one => [one.id, []])), all = [...dealt.values()], hands = phones(players)
 	if (!hands.includes(you)) return []
@@ -132,7 +132,7 @@ export class Nudge {
 	}
 }
 
-/** The television only says how things are, so this works out what's happened. */
+/** The television says how things are, and this works out what's happened. */
 export class Watch {
 	pull = 1
 	clear() { this.pull = 1; this.surge = this.front = false }
@@ -160,7 +160,7 @@ export class Watch {
 		if (phase !== 'racing' || elapsed <= 0.6 || !others.length) return
 		const pace = others.reduce((sum, one) => sum + one.speed, 0) / others.length, ahead = mine.progress - max(...others.map(one => one.progress))
 		if (pace > 0) this.pull += (mine.speed / pace - this.pull) * (1 - exp(-clamp(0, elapsed - before.elapsed, 0.25) / 0.25))
-		// It takes a nose and a bit, or they'd be swapping all the way round.
+		// It takes a nose, or they'd be swapping all the way round.
 		turns('surge', this.pull > 1.05, this.pull < 1.01)
 		turns('front', ahead > 0.008, ahead < -0.008)
 	}

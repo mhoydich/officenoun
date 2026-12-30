@@ -1,4 +1,4 @@
-// The page: a lamp in your hand, and your part in whatever the television's up to.
+// A lamp in your hand, and your part in whatever the television's up to.
 import * as Q from './part.js'
 
 const { min, max, abs, floor, round, exp } = Math, find = name => document.querySelector(name), all = name => [...scene.querySelectorAll(name)], make = (kind, set) => Object.assign(document.createElement(kind), set), clock = () => performance.now() / 1000
@@ -79,7 +79,7 @@ function draw(it, path, eyes = '', { heads = [[0, 0]], left = 0, top = 0, pose =
 	on.clearRect(0, 0, w, h)
 	on.drawImage(image, -left, -top)
 	const squares = on.getImageData(0, 0, w, h), dots = new Uint32Array(squares.data.buffer)
-	// Everybody's eyes are in the same place, but for a few drawn by hand.
+	// Their eyes are in the same place, but for a few drawn by hand.
 	if (eyes) for (const [x, y] of heads) for (const eye of [11, 18]) {
 		const at = (y + 12) * w + x + eye, white = dots[at], black = dots[at + 3], rim = dots[at + 1 - w]
 		if (white !== black && white === dots[at + 1 + w]) for (let i = 0; i < 16; i++) dots[at + (i >> 2) * w + i % 4] = eyes === 'up' ? i < 8 ? black : white : i >> 2 === 2 ? dim(rim) : rim
@@ -87,7 +87,7 @@ function draw(it, path, eyes = '', { heads = [[0, 0]], left = 0, top = 0, pose =
 	change?.(dots)
 	on.putImageData(squares, 0, 0)
 }
-/** The empty squares on top. Some of them have ears. */
+/** The empty squares on top. Some have ears. */
 function over(day) {
 	ruler.clearRect(0, 0, 32, 32)
 	ruler.drawImage(picture(`/face/${day}.png`), 0, 0)
@@ -123,7 +123,7 @@ function join() {
 	it.onmessage = ({ data }) => {
 		line.heard = clock()
 		line.pinged = 0
-		// There are thirty a second, and only the last one matters.
+		// There are thirty a second, and only the last matters.
 		if (data.startsWith('{"world')) return line.latest = data
 		const { challenge, authAccepted, authRejected, ping } = JSON.parse(data), why = authRejected && Q.snag(authRejected.reason)
 		if (ping) send({ pong: ping })
@@ -137,7 +137,7 @@ function join() {
 		if (authAccepted) arrived(authAccepted)
 		if (why === 'number') return ask('wrong')
 		if (why === 'full') { hangUp(); return go(why) }
-		// There's another one of you in there, so be somebody else.
+		// There's another you in there, so be somebody else.
 		if (why === 'twice') you.id = Q.somebody()
 		if (why) dropped()
 	}
@@ -192,7 +192,7 @@ function hear(next) {
 function happened({ is, bell, place, by, high, count }, t) {
 	let lit = Q.flare({ is, place, count })
 	if (is === 'bell') {
-		// Only whoever's got the bell lights up, so the tune goes round the room.
+		// Only whoever's got it lights up, so the tune goes round the room.
 		const mine = part.yours?.indexOf?.(bell), listen = part.how === 'listen'
 		lit = mine >= 0 === listen && { much: listen ? 0.75 : 0.62, lasts: 0.5, color: TINTS[bell] }
 		if (listen) flash(mine)
@@ -214,13 +214,13 @@ function passing(box, className, style) {
 function flash(i) {
 	const it = all('.rod, .bell')[i]
 	// It's slow to start going, or bashing it would make it flash.
-	it?.querySelector('.lit').animate([{ opacity: 1, offset: 0 }, { opacity: 0.9, offset: 0.34, easing: 'cubic-bezier(0, .7, .4, 1)' }], 1000)
+	it?.querySelector('.lit').animate([{ opacity: 1 }, { opacity: 0.9, offset: 0.34, easing: 'cubic-bezier(0, .7, .4, 1)' }], 1000)
 	it?.querySelector('span')?.animate([0, 2.1, -1.5, 1, -0.7, 0.4, 0].map(turn => ({ transform: `rotate(${calm.matches ? 0 : turn}deg)`, filter: 'none' })), 740)
 }
 function touched(what, lit) {
 	since.touched = clock()
 	feel(what)
-	if (lit) shine.flare({ much: 0.5, lasts: 0.5, ...lit }, since.touched)
+	if (lit) shine.flare(lit, since.touched)
 }
 function drummed(x = innerWidth * (stride % 2 ? 0.7 : 0.3), y = innerHeight * 0.84) {
 	passing(stage, 'wave', `left: ${x}px; top: ${y}px`)
@@ -238,10 +238,11 @@ function pick(id) {
 function strike(i, { voice, note }) {
 	const t = clock()
 	if (!(t - since.touched < 20)) play()
-	if (!strum.lets(i, t)) return
+	// No sound, no light, and the lamp stays up while you play, or bashing it would flash.
+	if (!strum.lets(i, t)) return false
 	tell('jamPlayNote', { voice, note, velocity: 0.85 })
 	flash(i)
-	touched('bar', {})
+	touched('bar', { much: 0.5, lasts: t - since.touched < 0.6 ? 1.5 : 0.5 })
 }
 function ring(i) {
 	const bell = part.yours[i]
@@ -429,8 +430,7 @@ const under = target => target.closest?.('button, a, input')
 function land(finger, it, ...at) {
 	fingers.set(finger, it)
 	since.land = now
-	it.toggleAttribute('down', true)
-	it.land(...at)
+	it.toggleAttribute('down', it.land(...at) !== false)
 }
 function lifted(finger) {
 	const it = fingers.get(finger)
@@ -463,7 +463,7 @@ onkeydown = onkeyup = event => {
 	const { key, type, repeat, target } = event, down = type === 'keydown', it = all('button').find(one => one.keys?.includes(key)) ?? (key.length === 1 && find('.pad')), way = { ArrowRight: 1, ArrowLeft: -1 }[key]
 	if (event.metaKey || event.ctrlKey || event.altKey || target.localName === 'input') return
 	if (way && down && page === 'you') swipe(way)
-	// Whatever's got the ring round it has the space bar and enter to itself.
+	// Whatever's got the ring round it keeps the space bar and enter.
 	if (!it || repeat || under(target) && [' ', 'Enter'].includes(key)) return
 	event.preventDefault()
 	if (!down) lifted(key); else if (it.land) land(key, it); else it.click()
@@ -482,7 +482,7 @@ onpagehide = leave
 onpageshow = event => { if (event.persisted) wake() }
 const invited = () => { [, line.code, line.number] = location.hash.toUpperCase().match(/^#([A-Z0-9]{4})(\d{6})$/) ?? [] }
 onhashchange = () => { leave(); invited(); again() }
-// An iPhone doesn't always put the page back after the keyboard's gone.
+// An iPhone doesn't always put the page back after its keyboard.
 addEventListener('focusout', () => scrollTo(0, 0))
 
 async function begin() {
