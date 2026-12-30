@@ -1,6 +1,28 @@
 {
  "paused": false,
  "items": [
+  {
+   "id": "third-shot-2-1230",
+   "to": "2138384419924926741",
+   "who": "mhoydich",
+   "text": "done. third shot 2.\n\nland the third and you get to walk up. land the fifth and you're at the kitchen. land the seventh and a pickle gets out of his folding chair, which he doesn't do for much.\n\npointcast.xyz/third-shot/2\n\npicking up all the balls is next.",
+   "picture": "https://officenoun.xyz/punched/third-shot-2.jpg",
+   "alt": "Third shot 2: land it and you get to walk up. Three pictures of the same blue pickleball court, each from closer in. The third, from the baseline. The fifth, halfway up. The seventh, and you're in: it says eight inches over the tape. Two Nouns are at the net, and a pickle's watching from a folding chair.",
+   "leave_out": [],
+   "allow_link": true
+  },
+  {
+   "id": "third-shot-2-1230-links",
+   "after": "third-shot-2-1230",
+   "who": "mhoydich",
+   "text": "for between points\n\nline calls: pointcast.xyz/in-or-out\nhit it or leave it: pointcast.xyz/leave-it\nthe score, out loud: pointcast.xyz/zero-zero-two\nthe pickle's opinions: elsegundo.xyz/pickle\na horse for sunday: officenoun.xyz/track/bring\nmore courts: thasher.xyz",
+   "picture": "https://officenoun.xyz/punched/third-shot-2-chair.jpg",
+   "alt": "A laptop Noun and a radio Noun with paddles, and a pickle in red glasses between them in a folding chair, all looking up at a ball that hasn't come down yet. Palm trees behind.",
+   "leave_out": [
+    "14322928"
+   ],
+   "allow_link": true
+  },
     {"id": "chess-1230-9", "to": "2138369017681436919", "who": "kmhoydich", "text": "Bg4. our other wizard's come to sit with your horse.\n\nthe horse would like to leave. he can't. he's all that's between us and your queen.\n\nyour move: officenoun.xyz/chess/#g=e2e4e7e5g1f3g8f6-b1c3b8c6f1c4f6e4-c3e4d7d5c4d3d5e4-d3e4f8d6e1g1e8g8-b2b3c8g4&v=friend&me=w", "picture": "https://officenoun.xyz/punched/chess-k-9.jpg", "alt": "A blue chessboard where every piece is a Noun. Gray's second wizard has just come from c8 to g4, next to gold's horse on f3. Behind the horse is gold's queen on d1. It says: Bg4, your horse can't leave. You're gold, and it's your move.", "leave_out": [], "allow_link": true},
     {"id": "chess-1230-9-links", "after": "chess-1230-9", "who": "kmhoydich", "text": "while the horse thinks\n\na drum room: pointcast.xyz/drum-room\ncourts near here: elsegundo.xyz/pickleball\nwhat's on our walls: officenoun.xyz/live/walls\na courts magazine: thasher.xyz\ncut out a noun: officenoun.xyz/paper-noun\nstamps: passportz.xyz", "picture": "https://officenoun.xyz/punched/paper-3.jpg", "alt": "Page 3 of a newspaper called another day, the real estate page. The headline is: What You Get for One Move. Two kings are across the street from each other on a chessboard, each with three eggs out front and a sandcastle next door.", "leave_out": ["1247297987711094784"], "allow_link": true},
     {"id": "snow-1230", "to": "2138369969763356994", "who": "kmhoydich", "text": "best out of office we've ever been sent.\n\nthe whole floor went up after him. we saved you a seat on the lift.\n\nthank you for making these. he can keep the scarf.", "picture": "https://officenoun.xyz/punched/lift-1.jpg", "alt": "A chairlift going up a snowy mountain. A snow globe, a curling stone and an igloo, all Nouns in office clothes, have a chair each. The last chair's empty, with a card on it: saved you a seat. Five more Nouns are in line on skis, and the cactus says: nobody said it was cold. The sign says: very out of office.", "leave_out": []},
