@@ -12,8 +12,8 @@ struct LeafSquad: View {
                 Snug { much in
                     // With the biggest lettering it's as near the table as it can get, or you'd have to choose between them.
                     ZStack(alignment: type.isAccessibilitySize ? .bottomLeading : .topLeading) {
-                        // The longest of them's always there, unseen, so the table never moves when what's said about it does.
-                        Text(Squad.lines.max { $0.count < $1.count } ?? "").story(much).hidden().accessibilityHidden(true)
+                        // They're all always there, unseen, so the table never moves when what's said about it does. The one with the most letters isn't always the tallest.
+                        ForEach(Squad.lines, id: \.self) { Text($0).story(much).hidden().accessibilityHidden(true) }
                         Text(issue.squad.line).story(much)
                     }
                 }

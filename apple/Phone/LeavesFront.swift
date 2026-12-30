@@ -77,10 +77,11 @@ private struct Told: ViewModifier {
 struct Below<Rest: View>: View {
     @ViewBuilder let rest: Rest
     @Environment(\.leaf) private var leaf
+    @Environment(\.scrolls) private var scrolls
     @Environment(\.dynamicTypeSize) private var type
     var body: some View {
         rest
-            .frame(minHeight: type.isAccessibilitySize ? leaf.width * 0.9 : 0)
+            .frame(minHeight: !scrolls ? 0 : leaf.width * (type.isAccessibilitySize ? 0.9 : 0.4))
             .padding(.top, 20)
             .padding(.horizontal, -Leaf.margin)
     }

@@ -115,16 +115,18 @@ extension Cutout {
     }
 }
 
-/// A page's words as big as they're meant to be, or as big as they'll go. With the very biggest lettering the page scrolls, so then it's always the first.
+/// A page's words as big as they're meant to be, or as big as they'll go. If they won't go at all the page scrolls, and then it's the first.
 struct Snug<Words: View>: View {
     var way = Axis.Set.vertical
     @ViewBuilder let words: (_ much: CGFloat) -> Words
+    @Environment(\.scrolls) private var scrolls
     @Environment(\.dynamicTypeSize) private var type
 
     var body: some View {
         if type.isAccessibilitySize { words(1) } else {
             ViewThatFits(in: way) {
                 ForEach([1, 0.94, 0.88, 0.82, 0.76, 0.7, 0.64, 0.58], id: \.self) { words($0) }
+                if scrolls, way == .vertical { words(1) }
             }
         }
     }

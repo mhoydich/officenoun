@@ -5,6 +5,7 @@ struct LeafTuesday: View {
     let issue: Issue
     @Environment(\.leaf) private var leaf
     @Environment(\.onTop) private var onTop
+    @Environment(\.scrolls) private var scrolls
     @Environment(\.dynamicTypeSize) private var type
     @Environment(\.accessibilityReduceMotion) private var still
     @Environment(\.accessibilityVoiceOverEnabled) private var spoken
@@ -18,7 +19,7 @@ struct LeafTuesday: View {
         Printed(number: 7, big: "a tuesday in 2027.") {
             Now(day: day)
             Office(issue: issue, day: day, calm: calm)
-                .frame(minHeight: type.isAccessibilitySize ? leaf.width * 1.25 : 0)
+                .frame(minHeight: !scrolls ? 0 : leaf.width * (type.isAccessibilitySize ? 1.25 : 0.6))
                 .padding(.top, Leaf.gap).padding(.horizontal, -Leaf.margin)
         }
         // With the biggest lettering the page goes up and down, but not while somebody's got hold of the clock.

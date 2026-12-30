@@ -7,7 +7,9 @@ struct LeafFortnight: View {
     /// What it said before the cross that's being drawn. It doesn't count until it's there.
     @State private var before: String?
     @Environment(\.onTop) private var onTop
+    @Environment(\.scrolls) private var scrolls
     @Environment(\.dynamicTypeSize) private var type
+    @Environment(\.displayScale) private var dots
     @Environment(\.accessibilityReduceMotion) private var still
     private static let rows: [(days: ClosedRange<Int>, says: String, paper: Stock)] = [
         (1...4, "pick something you’d do for nothing.", .mint), (5...9, "build it. an AI can help, but you check the facts.", .yellow), (10...14, "fix something small for a stranger.", .pink)
@@ -16,9 +18,10 @@ struct LeafFortnight: View {
     var body: some View {
         Printed(number: 6, big: "make one thing in fourteen days.", size: 40) {
             Patter(says: before ?? issue.fortnight.says, all: ["one. the pencil works. come back tomorrow."])
-            // On a little phone with big lettering there wouldn't be any boxes left.
+            // On a little phone with big lettering there wouldn't be any boxes left. If they won't go at all the page scrolls, and then it's the first.
             ViewThatFits(in: .vertical) {
                 ForEach([20, 17, 15], id: \.self) { rows(words: $0) }
+                if scrolls { rows(words: 20) }
             }
             .padding(.bottom, 24)
         }
@@ -71,18 +74,18 @@ struct LeafFortnight: View {
             }
         }
         .overlay(alignment: .topLeading) { Text("\(day)").small().lineLimit(1).minimumScaleFactor(0.4).padding(5) }
-        .contentShape(Rectangle())
-        .onTapGesture { mark() }
+        .touched(mark)
         .anchorPreference(key: Boxes.self, value: .bounds) { [day: $0] }
     }
 
     private func hung(_ spots: [Int: CGRect], _ wide: CGFloat) -> some View {
         // He's at the end of the first row, as big as he can be without getting in the way.
         let boxes = (1...14).map { spots[$0] ?? .zero }, foot = boxes[0].maxY, home = Rows.side(wide), top = type.isAccessibilitySize ? boxes[0].minY - Rows.hook : 4
-        let square = max(1, min((foot - top - 20) / CGFloat(Pencil.high), home * 1.24 / 16)), high = CGFloat(Pencil.high) * square
+        // Every square of him is a whole number of dots, or he's a dot different when the picture of the page takes over.
+        let square = (max(1, min((foot - top - 20) / CGFloat(Pencil.high), home * 1.24 / 16)) * dots).rounded(.down) / dots, high = CGFloat(Pencil.high) * square
         return ZStack {
             Pencil(issue: issue, doing: doing, pin: CGPoint(x: wide - home / 2, y: top), string: foot - top - high - 5, square: square, boxes: boxes)
-            Color.clear.frame(width: home, height: high).contentShape(Rectangle()).onTapGesture { mark() }.position(x: wide - home / 2, y: foot - high / 2).accessibilityHidden(true)
+            Color.clear.frame(width: home, height: high).touched(mark).position(x: wide - home / 2, y: foot - high / 2).accessibilityHidden(true)
         }
     }
 

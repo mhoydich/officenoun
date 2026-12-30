@@ -172,6 +172,17 @@ final class PhoneHands: XCTestCase {
         XCTAssertTrue(page(3).waitForExistence(timeout: ages), "and again; \(only(app))")
         turn(false)
         XCTAssertTrue(page(2).waitForExistence(timeout: ages), "and back; \(only(app))")
+        turn(false)
+        XCTAssertTrue(page(1).waitForExistence(timeout: ages), "to the cover; \(only(app))")
+        app.buttons["exits, page 11"].tap()
+        XCTAssertTrue(page(11).waitForExistence(timeout: ages), "a long way at once; \(only(app))")
+        for next in 12...14 {
+            turn(true)
+            XCTAssertTrue(page(next).waitForExistence(timeout: ages), "on to \(next); \(only(app))")
+        }
+        // There's no name at the top of this one. That corner's only the edge of the paper, and it's one page back.
+        glass(app).coordinate(withNormalizedOffset: CGVector(dx: 0.09, dy: 0.15)).tap()
+        XCTAssertTrue(page(13).waitForExistence(timeout: ages), "it went a lot further than that; \(only(app))")
         out.tap()
         XCTAssertTrue(app.buttons["The owl"].waitForExistence(timeout: ages), only(app))
     }

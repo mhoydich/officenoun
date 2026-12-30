@@ -159,8 +159,7 @@ struct Standing: View {
                 After(hopped, 0.3) { time in
                     Printing(image: shut ? who.shut : who.open).frame(width: width, height: height).offset(y: -Self.hop(hopped, at: time) * square)
                 }
-                .contentShape(Rectangle())
-                .onTapGesture { if !still { hopped = .now } }
+                .touched { if !still { hopped = .now } }
                 .allowsHitTesting(hops)
                 .offset(x: ((room.size.width - width) / 2 * dots).rounded() / dots, y: room.size.height - height - CGFloat(up) * square)
             }

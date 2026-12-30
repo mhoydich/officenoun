@@ -602,6 +602,25 @@ final class PhoneTests: XCTestCase {
         XCTAssertTrue(issue.page == 12 && press.has(12, sharp: true), "it came down on a small one")
     }
 
+    /// Somebody picks one of the two on page 4 and lifts the page while the plate's still on. It comes down again for somebody else, so it goes up without it.
+    @MainActor func testThePlateIsOffBeforeThePageIsUp() async throws {
+        let built = await PaperPainter.kit.value
+        guard built != nil else { return XCTAssertNil(MTLCreateSystemDefaultDevice(), "the paper didn’t compile") }
+        Band.byHand = { _ in }
+        defer { Band.byHand = nil }
+        let issue = Issue(folder: try phone(), roster: try library().roster, page: 4), edge = CGPoint(x: 377, y: 500)
+        let (window, turner) = try await open(issue, CGSize(width: 393, height: 852))
+        defer { window.isHidden = true }
+        try await until { turner.mine(edge) }
+        // The picture of it has to have given way to the page.
+        try await Task.sleep(for: .seconds(0.6))
+        issue.choosing.touch(.left)
+        XCTAssertEqual(issue.choosing.step, .plate)
+        turner.hold(from: edge, to: edge)
+        XCTAssertFalse(turner.turning.isFlat, "it’s up")
+        XCTAssertEqual(issue.choosing.step, .handover, "there’s a picture of it with the plate on")
+    }
+
     /// The phone always says when a finger's gone. If it ever forgot to, nobody could turn another page.
     @MainActor func testAFingerThatGoesMissingLetsGo() {
         final class Reader: Grip.Hands {
@@ -1054,6 +1073,67 @@ final class PhoneTests: XCTestCase {
         XCTAssertNotNil(issue.office, "he’s in with the television’s drawings")
         for small in ["chair", "chair-out", "chair-back", "pen", "lead", "rubber"] + DoorStage.sounds {
             XCTAssertNoThrow(try AVAudioPlayer(contentsOf: folder.appendingPathComponent("Sounds/\(small).m4a")), small)
+        }
+    }
+
+    /// The table's always where it was, whatever's being said about it. On a page this narrow one of the shorter things to say takes two lines, the way it does on a wider one with bigger lettering.
+    @MainActor func testTheTableStaysWhereItIs() throws {
+        let folder = try phone(), issue = Issue(folder: folder, roster: try library().roster), size = CGSize(width: 344, height: 740)
+        Look.bringFonts(from: folder)
+        /// How far down the page the end of it is, looking up the middle from halfway along.
+        func end() throws -> Int {
+            let page = try XCTUnwrap(ImageRenderer(content: Leaf(number: 9, issue: issue).frame(width: size.width, height: size.height)).cgImage), middle = try XCTUnwrap(page.cropping(to: CGRect(x: page.width / 2, y: 0, width: 1, height: page.height)))
+            var dots = [UInt8](repeating: 0, count: page.height * 4)
+            let strip = CGContext(data: &dots, width: 1, height: page.height, bitsPerComponent: 8, bytesPerRow: 4, space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)
+            try XCTUnwrap(strip).draw(middle, in: CGRect(x: 0, y: 0, width: 1, height: page.height))
+            // The table's brown and the page is pink.
+            return try XCTUnwrap((0..<page.height * 2 / 3).last { dots[$0 * 4] > 230 })
+        }
+        let bare = try end()
+        XCTAssertGreaterThan(bare, 200, "there’s no table")
+        for place in 0..<Squad.chairs {
+            issue.squad.touch(place, at: 0, day: 1, everybody: issue.everybody, still: true)
+            XCTAssertEqual(try end(), bare, issue.squad.line)
+        }
+    }
+
+    /// The pencil on page 6 is made of squares, and they're all the same size. If they weren't, he'd be a dot different whenever the picture of the page took over.
+    @MainActor func testThePencilIsAllOneSize() throws {
+        let folder = try phone(), issue = Issue(folder: folder, roster: try library().roster)
+        Look.bringFonts(from: folder)
+        for size in [CGSize(width: 327, height: 560), CGSize(width: 354, height: 740), CGSize(width: 392, height: 820)] {
+            let printer = ImageRenderer(content: Leaf(number: 6, issue: issue).frame(width: size.width, height: size.height))
+            printer.scale = 3
+            let page = try XCTUnwrap(printer.cgImage), wide = page.width
+            var dots = [UInt8](repeating: 0, count: wide * page.height * 4)
+            let paper = CGContext(data: &dots, width: wide, height: page.height, bitsPerComponent: 8, bytesPerRow: wide * 4, space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)
+            try XCTUnwrap(paper).draw(page, in: CGRect(x: 0, y: 0, width: wide, height: page.height))
+            // Nothing else on the page is as black as his eyes and his point.
+            var all = Set<Int>(), run = 0
+            for at in 0..<wide * page.height {
+                if dots[at * 4..<at * 4 + 3].allSatisfy({ $0 < 6 }) { run += 1 } else if run > 0 { all.insert(run); run = 0 }
+            }
+            let one = try XCTUnwrap(all.min(), "he’s not there")
+            XCTAssertGreaterThan(one, 5, "\(size)")
+            XCTAssertTrue(all.allSatisfy { $0 % one == 0 }, "\(size): \(all.sorted())")
+        }
+    }
+
+    /// On a phone that shows everything bigger, with bigger lettering as well, there can be more on a page than there's room for. Then it goes up and down, and nothing falls off the bottom.
+    @MainActor func testNothingFallsOffNarrowPaper() throws {
+        let folder = try phone(), issue = Issue(folder: folder, roster: try library().roster)
+        Look.bringFonts(from: folder)
+        let window = UIWindow(windowScene: try XCTUnwrap(UIApplication.shared.connectedScenes.first as? UIWindowScene))
+        // Lettering doesn't grow on a Mac, so the page is short instead.
+        window.frame = CGRect(x: 0, y: 0, width: 300, height: 260)
+        defer { window.isHidden = true }
+        for page in [2, 6, 8, 10, 14, 15] {
+            let leaf = UIHostingController(rootView: Leaf(number: page, issue: issue).dynamicTypeSize(.xLarge))
+            window.rootViewController = leaf
+            window.isHidden = false
+            leaf.view.layoutIfNeeded()
+            let scroller = try XCTUnwrap(leaf.view.scroller, "page \(page) stops at the bottom")
+            XCTAssertGreaterThan(scroller.contentSize.height, 300, "page \(page)")
         }
     }
 

@@ -49,8 +49,7 @@ struct LeafHang: View {
                 ForEach(Choosing.Side.allCases, id: \.self) { side in
                     let one = side == .left ? old.left : old.right, name = issue.everybody[side == .left ? hung.left : hung.right]
                     Hung(who: one.who, ink: one.ink, square: square, sunk: sunk, plates: Choosing.Person.allCases.filter { issue.choosing.shows($0, on: side, looking: onTop && mine) }, hammered: still ? [:] : hammered)
-                        .contentShape(Rectangle())
-                        .onTapGesture { touch(side) }
+                        .touched { touch(side) }
                         .accessibilityElement(children: .ignore)
                         .accessibilityLabel("the " + name)
                         .accessibilityValue(told(side))

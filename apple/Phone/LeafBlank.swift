@@ -12,7 +12,6 @@ struct LeafBlank: View {
     @Environment(\.onTop) private var onTop
     @Environment(\.displayScale) private var dots
     @Environment(\.accessibilityVoiceOverEnabled) private var listening
-    @Environment(\.scenePhase) private var phase
 
     /// What's on the page. Until somebody's touched it, that's whatever was left in the drawer.
     private var sketch: Sketch { issue.sketch.version == 0 ? Drawer.look() ?? issue.sketch : issue.sketch }
@@ -49,7 +48,7 @@ struct LeafBlank: View {
         }
         .onDisappear { putAway() }
         .onChange(of: onTop) { if !onTop { putAway() } }
-        .onChange(of: phase) { if phase != .active { putAway() } }
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.willResignActiveNotification)) { _ in putAway() }
     }
 
     /// Nobody's drawing now, and whatever they did goes in the drawer.

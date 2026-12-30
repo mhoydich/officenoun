@@ -32,7 +32,7 @@ struct LeafCover: View {
                 if !huge { Spacer(minLength: 0) }
                 Text("issue 01 · winter 2027")
             }
-            .small().lineLimit(1).minimumScaleFactor(0.6).padding(.top, 14)
+            .small().lineLimit(1).minimumScaleFactor(0.5).padding(.top, 14)
             // Three lines on nearly any phone, and everybody else moves up for them. A short one's better off with two, right the way across.
             let three = leaf.height > leaf.width * 1.8 && !huge
             Title(lines: three ? 3 : 2, wide: leaf.width - Leaf.margin * 2, whole: huge).padding(.top, 14).layoutPriority(1)
@@ -133,8 +133,7 @@ private struct Six: View {
                 CoverOwl(reader: issue.reader, square: square).frame(height: tall).background(Stock.sky).clipped()
                 Named(name: issue.reader.says, line: name)
             }
-            .contentShape(Rectangle())
-            .onTapGesture { issue.reader.touch() }
+            .touched { issue.reader.touch() }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(issue.reader.pose == .back ? "the owl, with his back to you" : "the owl, reading his own copy")
             .accessibilityAddTraits(.isButton)
