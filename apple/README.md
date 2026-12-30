@@ -7,8 +7,8 @@ Open [OfficeNoun.xcodeproj](OfficeNoun.xcodeproj) in Xcode, pick a shared scheme
 | Scheme | Destination | Minimum | Made from |
 | --- | --- | --- | --- |
 | `OfficeNoun` | iPhone, with a widget | iOS 17 | `Phone`, `Core`, two files of `App` |
-| `OfficeNounTV` | Apple TV | tvOS 17 | `App`, `Core`, five files of `Phone` |
-| `OfficeNounMac` | Mac | macOS 14 | `App`, `Core`, five files of `Phone` |
+| `OfficeNounTV` | Apple TV | tvOS 17 | `App`, `Core`, six files of `Phone` |
+| `OfficeNounMac` | Mac | macOS 14 | `App`, `Core`, six files of `Phone` |
 
 Use Xcode 26 with the simulator you want installed. A simulator needs no developer account. A real device needs an Apple Developer team.
 
@@ -45,6 +45,8 @@ Channel one goes with it. The film on **01 Office** has that coin's numbers on t
 - **School** has the 36 lessons, on a shared 32-second clock or at your own pace.
 - **After hours** is four games for everybody in the room, and you play them with your phones. For the ones that haven't got the app, the television has a side door: a very small web server that gives a phone's browser one page, the app's own drawings and a seat. It's only for phones on the same Wi-Fi, it needs no internet, and it's only open while the room is.
 - **Links** go to `officenoun://watch/office`, `guide/walls`, `day/1`, `school/gps`, `saved` and `settings`. Unknown channels, days that haven't happened and other people's media addresses are turned away.
+
+What the games sound like is all on one page, `HouseSounds` in `App`: which files, and how loud. They're in `Resources/Station/Sounds`, and so is `Feel.json`, which is how the building plays when it's by itself. `HouseBand` decides what's heard, when, and from which side. The iPhone app leaves that folder out.
 
 ## Build and verify
 

@@ -11,7 +11,7 @@ mkdir -p "$contents/MacOS" "$contents/Resources"
 swiftc -swift-version 6 -parse-as-library -warnings-as-errors -target "$(uname -m)-apple-macosx14.0" \
     -O -whole-module-optimization -module-name OfficeNoun \
     -module-cache-path "${OFFICE_MODULE_CACHE:-$work/cache}" \
-    -framework AVKit Core/*.swift App/*.swift Phone/{Look,Strike,Cast,Horse,Nameplate}.swift -o "$contents/MacOS/OfficeNoun"
+    -framework AVKit Core/*.swift App/*.swift Phone/{Look,Strike,Cast,Horse,Nameplate,Band}.swift -o "$contents/MacOS/OfficeNoun"
 cp -R Resources/Station Resources/Phone Resources/Door Resources/PrivacyInfo.xcprivacy Resources/OfficeNoun.icns "$contents/Resources/"
 info="$contents/Info.plist"
 cp Configuration/macOS.plist "$info"

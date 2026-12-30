@@ -25,7 +25,7 @@ fi
 work=$(mktemp -d "${TMPDIR:-/tmp}/office-build.XXXXXXXX")
 trap 'rm -rf "$work"' EXIT
 tests="$scheme"
-expected=9
+expected=36
 if [[ "$sdk" == iphoneos ]]; then expected=51; fi
 if [[ "$sdk" == appletvos && -n "${OFFICE_HANDS:-}" ]]; then tests=OfficeNounTVHands; expected=5; fi
 project=(-project OfficeNoun.xcodeproj -scheme "$scheme")
@@ -54,7 +54,17 @@ build_product() {
     for file in Resources/Station/*.json Resources/Station/*.png Resources/Station/cards/*.webp; do
         cmp "$file" "$resources/${file#Resources/}"
     done
-    if [[ "$scheme" == OfficeNoun ]]; then
+    if [[ "$scheme" != OfficeNoun ]]; then
+        for file in Resources/Station/Sounds/* Resources/Phone/Sounds/*; do
+            cmp "$file" "$resources/${file#Resources/}"
+        done
+        # The side door's page, and the lettering it gives out with it.
+        for file in Resources/Door/* Resources/Phone/Jost-*.ttf; do
+            cmp "$file" "$resources/${file#Resources/}"
+        done
+    else
+        # What the television sounds like stays on the television.
+        test ! -e "$resources/Station/Sounds"
         # The museum's owl, lettering and sounds, and the widget that travels inside the app.
         for file in Resources/Phone/*.* Resources/Phone/Sounds/*; do
             cmp "$file" "$resources/${file#Resources/}"
@@ -72,11 +82,6 @@ build_product() {
         test "$(plutil -extract CFBundleIdentifier raw "$widget/Info.plist")" = "$(plutil -extract CFBundleIdentifier raw "$app/Info.plist").widget"
         for key in CFBundleVersion CFBundleShortVersionString; do
             test "$(plutil -extract "$key" raw "$widget/Info.plist")" = "$(plutil -extract "$key" raw "$app/Info.plist")"
-        done
-    else
-        # The side door's page, and the lettering it gives out with it.
-        for file in Resources/Door/* Resources/Phone/Jost-*.ttf; do
-            cmp "$file" "$resources/${file#Resources/}"
         done
     fi
     file "$binary"

@@ -388,7 +388,7 @@ private struct JamController: View {
 
     private var pads: some View {
         let drums: [(String, String, Int)] = [("Kick", "circle.fill", 0), ("Snare", "burst.fill", 1), ("Hi-Hat", "sparkle", 2),
-                                              ("Tom", "circle.circle.fill", 3), ("Clap", "hands.clap.fill", 4)]
+                                              ("Tom", "circle.circle.fill", 3), ("Snap", "hand.tap.fill", 4)]
         let chords: [(String, [Int])] = [("I", [0, 2, 4]), ("IV", [3, 5, 7]), ("V", [4, 6, 8])]
         return LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
             ForEach(Array(drums.enumerated()), id: \.offset) { index, drum in

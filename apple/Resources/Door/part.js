@@ -72,7 +72,7 @@ const SCALES = [[60, 62, 64, 67, 69, 72, 74, 76], [60, 62, 64, 65, 67, 69, 71, 7
 const midi = (note, scale) => note > 15 ? clamp(24, note, 108) : SCALES[scale][max(0, note) % 8] + 12 * (max(0, note) >> 3)
 
 export function bars(one, scale) {
-	if (one === 2) return ['kick', 'tom', 'snare', 'clap', 'hi-hat'].map((name, i) => ({ voice: [4, 7, 5, 8, 6][i], note: 0, name }))
+	if (one === 2) return ['kick', 'tom', 'snare', 'snap', 'hi-hat'].map((name, i) => ({ voice: [4, 7, 5, 8, 6][i], note: 0, name }))
 	const pitches = new Map(), bass = one === 1 && 12
 	for (let note = 15; note >= 0; note--) pitches.set(midi(note, scale) - bass, note)
 	const all = [...pitches].sort((a, b) => a[0] - b[0])

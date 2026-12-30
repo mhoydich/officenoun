@@ -51,7 +51,7 @@ enum Instrument: Int, CaseIterable, Sendable {
 
     /// What's under your fingers, lowest first. The television's second octave starts before its first one's finished, so they're put in order here.
     func bars(_ scale: JamScale, most: Int = 10) -> [Bar] {
-        if self == .drums { return [(0, "kick"), (3, "tom"), (1, "snare"), (4, "clap"), (2, "hi-hat")].map { Bar(voice: ArcadeEngine.jamDrumVoiceBase + $0, note: 0, name: $1) } }
+        if self == .drums { return [(0, "kick"), (3, "tom"), (1, "snare"), (4, "snap"), (2, "hi-hat")].map { Bar(voice: ArcadeEngine.jamDrumVoiceBase + $0, note: 0, name: $1) } }
         var pitches: [Int: Int] = [:]
         for note in (0..<16).reversed() { pitches[ArcadeEngine.midi(for: note, scale: scale)] = note }
         let all = pitches.sorted { $0.key < $1.key }, some = self == .bell || self == .lead ? all.suffix(most) : all.prefix(most)

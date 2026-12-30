@@ -40,8 +40,8 @@ final class StationModel: ObservableObject {
     let arcade: ArcadeCoordinator
 
     @Published var now: Date
-    @Published var section = SectionID.live
-    @Published var playing: Channel?
+    @Published var section = SectionID.live { didSet { settle() } }
+    @Published var playing: Channel? { didSet { settle() } }
     @Published var selectedStation = Channel.office
     @Published var selectedDay: Int?
     @Published var selectedLesson: Int?
@@ -70,6 +70,7 @@ final class StationModel: ObservableObject {
         self.service = service
         self.arcade = ArcadeCoordinator(library: library, today: OfficeCalendar.day(at: now))
         if rememberLastChannel, let last = Channel(rawValue: lastChannel) { selectedStation = last }
+        settle()
     }
 
     var today: Int { OfficeCalendar.day(at: now) }
@@ -86,6 +87,13 @@ final class StationModel: ObservableObject {
     func preview(_ schedule: Guide) { guide = schedule }
     #endif
 
+    /// The games are only heard while they're what's on, and they only go on then.
+    private func settle() {
+        let up = section == .arcade && playing == nil
+        StationSynth.shared.isUp = up
+        arcade.isUp = up
+    }
+
     func showToast(_ message: String) {
         toastTask?.cancel()
         toastMessage = message
@@ -96,7 +104,6 @@ final class StationModel: ObservableObject {
     }
 
     func tune(_ channel: Channel) {
-        arcade.stopAllAudio()
         if rememberLastChannel { lastChannel = channel.rawValue }
         playing = channel
     }

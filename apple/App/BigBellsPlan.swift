@@ -37,14 +37,14 @@ struct BigBellsPlan: Equatable {
         square = playing.count > 6 ? 8 : 10
         let person = square * 23, gap: CGFloat = [0, 0, 56, 44, 32, 24, 16][min(6, groups.count)], room: CGFloat = 1730
         var apart: CGFloat = 280
-        func width(_ group: (who: [(id: UUID, bells: [Int])], bells: Set<Int>)) -> CGFloat { max(CGFloat(group.bells.count) * apart, CGFloat(group.who.count) * person) }
-        func all() -> CGFloat { groups.reduce(gap * CGFloat(groups.count - 1)) { $0 + width($1) } }
-        while all() > room, apart > 180 { apart -= 1 }
+        func width(_ group: (who: [(id: UUID, bells: [Int])], bells: Set<Int>), _ apart: CGFloat) -> CGFloat { max(CGFloat(group.bells.count) * apart, CGFloat(group.who.count) * person) }
+        func all(_ apart: CGFloat) -> CGFloat { groups.reduce(gap * CGFloat(groups.count - 1)) { $0 + width($1, apart) } }
+        while all(apart) > room, apart > 180 { apart -= 1 }
         wide = min(320, ((apart - 14) / 0.82).rounded())
 
-        var left = -all() / 2
+        var left = -all(apart) / 2
         for group in groups {
-            let side = width(group), own = group.bells.sorted()
+            let side = width(group, apart), own = group.bells.sorted()
             for (i, bell) in own.enumerated() { bells[bell] = (left + side / 2 + (CGFloat(i) - CGFloat(own.count - 1) / 2) * apart).rounded() }
             order += own
             func middle(_ one: (id: UUID, bells: [Int])) -> Double { Double(one.bells.reduce(0, +)) / Double(max(1, one.bells.count)) }

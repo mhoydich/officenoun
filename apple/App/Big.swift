@@ -91,6 +91,14 @@ extension ArcadeAction {
         case .quizStart, .quizAnswer, .quizNext: .quiz
         }
     }
+
+    /// Whether it's somebody in the middle of playing, and not somebody asking for something.
+    var plays: Bool {
+        switch self {
+        case .derbyCheer, .jamPlayNote, .bellRing, .quizAnswer, .quizNext: true
+        default: false
+        }
+    }
 }
 
 /// Whichever picture's up. There's never anything else on the wall with it.
