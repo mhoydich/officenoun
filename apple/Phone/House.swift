@@ -330,7 +330,7 @@ struct Front: View {
     /// The rooms off the desk all have the same lamp in the same corner, and it's always the desk you're back at.
     @ViewBuilder private func room(_ door: NextDoor) -> some View {
         let out = {
-            if house.doors.scrolled { (house.doors.through, house.doors.been) = (nil, true) }
+            if house.doors.scrolled { house.doors.been = true }
             (next, desk) = (nil, true)
             // It shuts behind you. If it didn't, you'd leave for the television through it.
             shutting?.cancel()

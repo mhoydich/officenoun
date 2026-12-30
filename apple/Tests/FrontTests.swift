@@ -193,10 +193,15 @@ final class FrontTests: XCTestCase {
             XCTAssertEqual(museum.owlStop, Round.moment(at: moment).stop, "nobody’s kept waiting by it")
         }
         // It's inside the doorway, under the picture at the far end and over your head.
+        // And whoever made what's in there is on it: the least it ever says is what the room's called and who that was, and there's always the room for it.
+        let words = try XCTUnwrap(Placard(at: door, in: gallery)), museum = Museum(store: GalleryStore(folder: nil))
+        for says in [words.credits, words.by] { XCTAssertEqual(says?.contains(try XCTUnwrap(words.makers.first)), true, says ?? "nobody") }
         for size in Self.phones {
-            for (_, type) in Self.types {
+            for (name, type) in Self.types {
                 let plan = Plan(size: size, top: Self.top(size), bottom: Self.bottom(size), type: min(2.2, type)), sign = Signpost.space(plan)
                 XCTAssertTrue(plan.doorway.contains(sign) && sign.minY > plan.lintel && sign.maxY < plan.floor, "\(size) \(type) \(sign)")
+                let least = UIHostingController(rootView: Signpost(sign: words, place: door, museum: museum, plan: plan).card(rows: 0, all: false).dynamicTypeSize(min(name, .accessibility3)))
+                XCTAssertLessThanOrEqual(least.sizeThatFits(in: sign.size).height, sign.height, "\(size) \(name)")
             }
         }
     }
@@ -571,15 +576,28 @@ final class FrontTests: XCTestCase {
                 let way = Approach(tile: tile, glass: glass, room: room)
                 func drawn(_ rect: CGRect, _ how: CGAffineTransform) -> CGRect { rect.offsetBy(dx: -room.minX, dy: -room.minY).applying(how).offsetBy(dx: room.minX, dy: room.minY) }
                 func same(_ a: CGRect, _ b: CGRect) -> Bool { abs(a.minX - b.minX) + abs(a.minY - b.minY) + abs(a.maxX - b.maxX) + abs(a.maxY - b.maxY) < 0.01 }
-                XCTAssertTrue(same(way.doorway(0), tile), "it starts as the door on the desk")
+                XCTAssertTrue(same(way.doorway(0), tile) && same(way.wood(0), tile), "it starts as the door on the desk, and so does the wood round it")
+                XCTAssertTrue(way.wood(1).insetBy(dx: way.nearer(1), dy: way.nearer(1)).insetBy(dx: -0.01, dy: -0.01).contains(glass), "that’s off the edges by the time you’re in")
                 XCTAssertTrue(same(way.doorway(1), glass) && same(drawn(glass, way.inside(1)), glass), "and then you’re in")
                 XCTAssertTrue(same(drawn(glass, way.outside(0)), glass), "the desk’s where it was until you go")
                 for part in stride(from: 0.0, through: 1, by: 0.05) {
                     let door = way.doorway(part).insetBy(dx: 0.01, dy: 0.01)
                     XCTAssertTrue(drawn(glass, way.inside(part)).contains(door), "there’s a room behind all of the doorway, \(part) of the way into \(tile) on \(phone)")
                     XCTAssertTrue(drawn(glass, way.outside(part)).contains(glass.insetBy(dx: 0.01, dy: 0.01)), "and a desk behind all of that")
+                    if part <= Approach.sill { XCTAssertTrue(same(way.doorway(part), drawn(tile, way.outside(part)).intersection(drawn(glass, way.inside(part)))), "while there’s any of the desk’s own door to see, it’s the same door") }
+                    else { XCTAssertEqual(Approach.there(part), 1, "and then there isn’t") }
                 }
             }
+        }
+        // There's writing on the walls in there. Right under the lamp you can still read the gilt, and the faintest of the cream: four and a half to one.
+        func light(_ value: SIMD3<Double>) -> Double {
+            let each = value.indices.map { value[$0] <= 0.03928 ? value[$0] / 12.92 : pow((value[$0] + 0.055) / 1.055, 2.4) }
+            return 0.2126 * each[0] + 0.7152 * each[1] + 0.0722 * each[2] + 0.05
+        }
+        let cream = SIMD3<Double>(255, 240, 214) / 255, gilt = SIMD3<Double>(212, 176, 110) / 255
+        for (door, faintest) in [(NextDoor.colleagues, 0.74), (.lecture, 0.64), (.films, 0.72)] {
+            let wall = Indoors.brightest(door)
+            for ink in [gilt, cream * faintest + wall * (1 - faintest)] { XCTAssertGreaterThan(light(ink) / light(wall), 4.5, door.name) }
         }
     }
 
