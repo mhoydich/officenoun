@@ -293,7 +293,7 @@ struct Room: View {
             if let says = museum.says {
                 Spoken(text: says, size: museum.withOwl || museum.remark != nil ? 22 : 19, still: museum.still)
                     .id(says)
-                    .transition(.opacity)
+                    .transition(museum.still ? .asymmetric(insertion: .opacity.animation(.easeOut(duration: 0.3).delay(0.15)), removal: .opacity.animation(.easeIn(duration: 0.15))) : .opacity)
             } else if museum.dark {
                 Spoken(text: "no signal in here. i’ll keep trying the switch. the games still work.", size: 22, still: museum.still).transition(.opacity)
             }
@@ -335,23 +335,26 @@ struct Room: View {
         let tight = plan.clear.width < 350
         return ZStack(alignment: .leading) {
             if lost {
-                InReach(here, "Go back to the owl") { museum.join() } label: {
-                    HStack(spacing: tight ? 3 : 6) {
-                        if away < 0 { Image(systemName: "arrow.left") }
-                        if let owl = Cast.owl?.standing {
-                            // From the top of his head to the bottom of his glasses.
-                            Image(decorative: owl, scale: 1).resizable().interpolation(.none).frame(width: 64, height: 64).offset(x: -14, y: -4).frame(width: 40, height: 32, alignment: .topLeading).clipped()
+                // What's inside has its own way of coming and going, so it's this that fades.
+                HStack(spacing: 0) {
+                    InReach(here, "Go back to the owl") { museum.join() } label: {
+                        HStack(spacing: tight ? 3 : 6) {
+                            if away < 0 { Image(systemName: "arrow.left") }
+                            if let owl = Cast.owl?.standing {
+                                // From the top of his head to the bottom of his glasses.
+                                Image(decorative: owl, scale: 1).resizable().interpolation(.none).frame(width: 64, height: 64).offset(x: -14, y: -4).frame(width: 40, height: 32, alignment: .topLeading).clipped()
+                            }
+                            if away > 0 { Image(systemName: "arrow.right") }
                         }
-                        if away > 0 { Image(systemName: "arrow.right") }
+                        .font(.system(size: 17, weight: .bold))
+                        .foregroundStyle(Look.ink)
+                        .padding(.horizontal, tight ? 6 : 11)
+                        .frame(height: 44)
+                        .background(Look.cream, in: Capsule())
                     }
-                    .font(.system(size: 17, weight: .bold))
-                    .foregroundStyle(Look.ink)
-                    .padding(.horizontal, tight ? 6 : 11)
-                    .frame(height: 44)
-                    .background(Look.cream, in: Capsule())
+                    .buttonStyle(Pressed())
+                    .fixedSize()
                 }
-                .buttonStyle(Pressed())
-                .fixedSize()
                 .transition(.opacity)
             }
         }
@@ -386,7 +389,7 @@ struct Room: View {
     private func desk(_ plan: Plan) -> some View {
         ZStack {
             if !close, !museum.asleep || museum.dark {
-                InReach(here, "The front desk", hint: "Everything the office is doing right now. Pulling down takes you there too", act: onDesk) { Sign("desk") { Image(systemName: "lamp.desk.fill") } }
+                HStack(spacing: 0) { InReach(here, "The front desk", hint: "Everything the office is doing right now. Pulling down takes you there too", act: onDesk) { Sign("desk") { Image(systemName: "lamp.desk.fill") } } }
                     .transition(.opacity)
             }
         }

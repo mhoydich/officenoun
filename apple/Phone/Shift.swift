@@ -62,7 +62,7 @@ final class Shift {
         band.start() // however they left the room, until somebody says goodnight
         band.warm([.on, .off, .yawn, .saw, .ow], glass: [65, 67, 69, 70, 72, 74, 76, 77, 79, 81, 82, 84, 86, 88, 89])
         go(.hello, [Self.rules.joined(separator: "\n")])
-        band.play(.on, 0.47)
+        band.play(.on, 0.47, after: 0.25)
         idle = true
     }
 

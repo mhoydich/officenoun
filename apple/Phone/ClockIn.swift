@@ -34,14 +34,18 @@ struct ClockIn: View {
             onStamp()
         }
         .task(id: left) {
-            guard await wait(until: Opening.ends(left: left) - 0.1) else { return }
+            guard await wait(until: left ?? Opening.whole - 0.1) else { return }
             onLanding()
             guard await wait(until: Opening.ends(left: left)) else { return }
             onDone()
         }
     }
 
-    private func sight(_ age: Double) -> Opening.Sight { Opening.sight(age, left: left, missed: arrival.missed != nil, still: still) }
+    private func sight(_ age: Double) -> Opening.Sight {
+        var sight = Opening.sight(age, left: left, missed: arrival.missed != nil, still: still)
+        if let left, left < Opening.hush + 0.8 { sight.step = 0 }
+        return sight
+    }
     private func hurry() { if left == nil { left = max(0, Date.now.timeIntervalSince(began)) } }
     private func wait(until age: Double) async -> Bool {
         try? await Task.sleep(for: .seconds(max(0, age - Date.now.timeIntervalSince(began))))
@@ -142,7 +146,7 @@ private struct Timecard: View {
     /// Whoever's in it. If you've been away, everybody you missed goes by first.
     @ViewBuilder private var window: some View {
         if let missed = arrival.missed, sight.flick < 1 {
-            let last = Array(missed.suffix(9)), who = last[min(last.count - 1, Int(sight.flick * Double(last.count)))]
+            let last = Array(missed.suffix(4)), who = last[min(last.count - 1, Int(sight.flick * Double(last.count)))]
             face(who)
         } else if sight.step == 0 {
             let far = (at.card.width - 32 + at.side) / 2, square = at.side / 32

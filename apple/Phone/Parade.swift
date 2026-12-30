@@ -25,7 +25,7 @@ struct Parade: View, Animatable {
         let a = places.first?.who.wall ?? Look.wall(.thing), b = places.last?.who.wall ?? a, wall = a + (b - a) * part
         ZStack(alignment: .topLeading) {
             Backdrop(wall: wall, spot: spot, lit: desk.lit, warmth: desk.warmth, still: still)
-            Burning(desk: desk, spot: spot, warmth: desk.warmth)
+            Burning(desk: desk, spot: spot, warmth: desk.warmth, still: still)
             // Until the lamp's on there's nothing in here but a pair of glasses.
             Color(rgb: 0x030409).opacity(desk.lit ? 0 : 0.95).animation(still ? .easeOut(duration: 0.3) : .lamp(desk.lit), value: desk.lit).across(spot)
             if let front = part < 0.5 ? places.first : places.last {
@@ -118,6 +118,7 @@ struct Burning: View {
     let desk: Reception
     let spot: Spot
     let warmth: Double
+    let still: Bool
 
     var body: some View {
         let hot = Look.color(SIMD3(1, 0.925, 0.706) * (1 - warmth) + SIMD3(1, 0.36, 0.2) * warmth)
@@ -134,7 +135,7 @@ struct Burning: View {
             .frame(height: 5)
         }
         .brightness(desk.lit ? 0 : -0.3)
-        .animation(.lamp(desk.lit), value: desk.lit)
+        .animation(still ? .easeOut(duration: 0.3) : .lamp(desk.lit), value: desk.lit)
         .animation(.easeInOut(duration: 0.8), value: warmth)
         .frame(width: spot.size.width)
         .offset(y: spot.lamp.y - 19)

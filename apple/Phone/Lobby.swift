@@ -66,7 +66,7 @@ final class Lobby {
             keep(card, "timecard")
             if step.knock(regular: museum.regular, dark: true, listening: listening) {
                 arrival = stamped
-                museum.expecting = true
+                (museum.expecting, museum.held) = (true, true)
                 // Whatever else is going on, it's over in three seconds.
                 Task { [weak self] in
                     try? await Task.sleep(for: .seconds(Opening.whole + 0.4))
@@ -88,7 +88,7 @@ final class Lobby {
 
     func seen() {
         arrival = nil
-        museum.expecting = false
+        (museum.expecting, museum.held) = (false, false)
     }
 
     func leave() {

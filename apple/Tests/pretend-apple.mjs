@@ -253,7 +253,8 @@ export function pretend({ record = true, version = "1.0", nothing = 404, behind 
       && build.number === query["filter[preReleaseVersion.version]"]).sort((a, b) => query.sort === "-uploadedDate" ? b.attributes.uploadedDate.localeCompare(a.attributes.uploadedDate) : 0),
 
     "GET /v1/apps/:/appPriceSchedule": () => schedule,
-    "GET /v1/appPriceSchedules/:/manualPrices": () => schedule.prices,
+    // The real one did this on December 29, 2026: a new app has a schedule with nothing in it, and asking what's in it is a 404.
+    "GET /v1/appPriceSchedules/:/manualPrices": () => schedule.prices.length || nothing !== 404 ? schedule.prices : null,
     "GET /v1/apps/:/appPricePoints": (app, { query }) => points.filter(({ country }) => country === (query["filter[territory]"] ?? country)),
     "POST /v1/appPriceSchedules": ({ data, included }) => {
       const prices = data.relationships.manualPrices.data.map(({ id }) => {
@@ -267,7 +268,7 @@ export function pretend({ record = true, version = "1.0", nothing = 404, behind 
 
     "GET /v1/territories": () => world,
     "GET /v1/apps/:/appAvailabilityV2": () => availability,
-    "GET /v2/appAvailabilities/:/territoryAvailabilities": () => availability.spots,
+    "GET /v2/appAvailabilities/:/territoryAvailabilities": () => availability.spots.length || nothing !== 404 ? availability.spots : null,
     "PATCH /v1/territoryAvailabilities/:": (spot, { data }) => change(spot, data),
     "POST /v2/appAvailabilities": ({ data, included }) => {
       if (availability) refuse(409, "ENTITY_ERROR.RELATIONSHIP.INVALID", "The app already has a list of countries.");

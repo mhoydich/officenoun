@@ -123,6 +123,8 @@ struct FrontDesk: View {
         .scrollIndicators(.hidden)
         .scrollBounceBehavior(.basedOnSize)
         .scrollDisabled(!counter.scrolls)
+        .defaultScrollAnchor(counter.scrolls && house.doors.been ? .bottom : .top)
+        .onChange(of: there) { if !there { house.doors.been = false } }
         .frame(width: counter.rest.width, height: counter.rest.height)
         .clipped()
         .offset(y: counter.rest.minY)

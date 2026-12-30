@@ -85,7 +85,7 @@ struct StepBack<Place: View, Desk: View>: View {
     private func forward(_ move: DragGesture.Value, _ size: CGSize) {
         guard !still, back else { return }
         pulling = true
-        part = 1 - share(-move.translation.height, size)
+        part = 1 - share(max(0, -move.translation.height - 14), size)
     }
     private func ended(_ move: DragGesture.Value, _ size: CGSize) {
         guard back else { return }
@@ -119,8 +119,8 @@ private struct Distance: GeometryEffect {
     let desk: Bool
     var part: Double
     nonisolated var animatableData: Double {
-        get { part }
-        set { part = newValue }
+        get { part * 128 }
+        set { part = newValue / 128 }
     }
     nonisolated func effectValue(size: CGSize) -> ProjectionTransform {
         let room = 1 + (least - 1) * CGFloat(part), x = slot.minX * CGFloat(part), y = slot.minY * CGFloat(part), whole = room / least

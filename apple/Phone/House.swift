@@ -223,9 +223,9 @@ struct Front: View {
                 .presentationCornerRadius(6)
         }
         .onChange(of: holding) { before, now in
-            guard (before == nil) != (now == nil) else { return }
+            guard before != now else { return }
             // The games aren't on a bit of paper. The lights go out, and unless you've gone to play something they come back on.
-            if (before ?? now) != .hours { house.senses.paper(now != nil) } else if game == nil { house.senses.lights(now == nil) }
+            if (before ?? now) == .hours { if game == nil { house.senses.lights(now == nil) } } else if now != nil || !busy { house.senses.paper(now != nil) }
         }
         .onChange(of: still, initial: true) {
             house.museum.still = still
@@ -317,7 +317,7 @@ struct Front: View {
         }
         .overlay {
             if let arrival {
-                ClockIn(arrival: arrival, roster: house.library.roster, still: still, line: { house.greeting }, onStamp: house.senses.stamp, onLanding: { house.museum.expecting = false }, onDone: house.lobby.seen)
+                ClockIn(arrival: arrival, roster: house.library.roster, still: still, line: { house.greeting }, onStamp: house.senses.stamp, onLanding: { house.museum.held = false }, onDone: house.lobby.seen)
             }
         }
     }
@@ -325,7 +325,7 @@ struct Front: View {
     /// The rooms off the desk all have the same lamp in the same corner, and it's always the desk you're back at.
     @ViewBuilder private func room(_ door: NextDoor) -> some View {
         let out = {
-            if house.doors.scrolled { house.doors.through = nil }
+            if house.doors.scrolled { (house.doors.through, house.doors.been) = (nil, true) }
             (next, desk) = (nil, true)
         }
         switch door {

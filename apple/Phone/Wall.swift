@@ -137,7 +137,7 @@ struct Corridor: View, Animatable {
                 Labelled(place: place, museum: museum, plan: plan).offset(x: (Double(place) - you) * plan.size.width).opacity(1 - away * 1.6)
             }
             // Three steps to a picture, and they land when the floor's actually gone by.
-            Color.clear.frame(width: 1, height: 1).onChange(of: Int((you * 3).rounded(.down))) { senses.footfall(mine: museum.leading || led) }
+            Color.clear.frame(width: 1, height: 1).onChange(of: Int((you * 3).rounded())) { senses.footfall(mine: museum.leading || led) }
         }
         .frame(width: plan.size.width, height: plan.size.height, alignment: .topLeading)
         .scaleEffect(scale, anchor: .topLeading)

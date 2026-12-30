@@ -208,6 +208,7 @@ final class FrontTests: XCTestCase {
         defer { window.isHidden = true }
         try await Task.sleep(for: .milliseconds(400))
         let room = try XCTUnwrap(way.sizes.last)
+        XCTAssertEqual(room.suffix(2).map { $0 }, [page.view.safeAreaInsets.top, page.view.safeAreaInsets.bottom], "this is what the room's told: \(room)")
         (way.sizes, way.steps) = ([], 0)
         for back in [true, false] {
             way.back = back

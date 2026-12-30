@@ -63,6 +63,8 @@ final class Museum {
     var regular = true
     /// You're still being clocked in, so you're not standing there yet.
     var expecting = false
+    /// There's a card in front of it, so the lamp can wait for them.
+    @ObservationIgnored var held = false
     /// How far the phone's clock is ahead of everybody else's.
     @ObservationIgnored private var ahead: TimeInterval = 0
 
@@ -175,7 +177,7 @@ final class Museum {
 
     private func wake() async {
         guard asleep, gallery != nil else { return }
-        for i in 0..<60 where i < (regular ? 11 : 22) || (picture.map { art.still($0) == nil } ?? false) { try? await Task.sleep(for: .milliseconds(50)) }
+        for i in 0..<66 where held || i < (regular ? 11 : 22) || (picture.map { art.still($0) == nil } ?? false) { try? await Task.sleep(for: .milliseconds(50)) }
         guard !Task.isCancelled else { return }
         asleep = false
         if step.lamp, let kind = picture?.kind { tell?(.lamp(kind, mine: false)) }

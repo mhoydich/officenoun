@@ -13,6 +13,8 @@ final class Doorways {
 
     /// There's more desk than phone, so it starts again from the top when you come back, and the door won't be where you left it.
     var scrolled = false
+    /// You've just come out of one, so it starts from the doors this time.
+    var been = false
 
     var approach: Approach? {
         guard let through, let tile = places[through], tile.width > 1, tile.height > 1, glass.whole.width > 1, glass.whole.intersects(tile) else { return nil }

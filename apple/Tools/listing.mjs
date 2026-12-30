@@ -153,6 +153,16 @@ async function maybe(apple, path) {
   }
 }
 
+/** A list that might not be there. A new app has a place for its price and nothing in it, and then Apple answers 404 for what's inside. */
+async function any(apple, path, query) {
+  try {
+    return await all(apple, path, query);
+  } catch (error) {
+    if (error.status === 404) return { data: [], included: [] };
+    throw error;
+  }
+}
+
 /** Apple answers 409 if there's one already, and then that one will do. */
 async function make(apple, path, data, find) {
   try {
@@ -330,7 +340,7 @@ const readPrice = async (apple, { app }, files) => [await cost(apple, app, files
 
 async function cost(apple, app, files) {
   const schedule = await maybe(apple, `/v1/apps/${app.id}/appPriceSchedule`);
-  const { data, included } = schedule ? await all(apple, `/v1/appPriceSchedules/${schedule.id}/manualPrices`, { include: "appPricePoint" }) : { data: [] };
+  const { data, included } = schedule ? await any(apple, `/v1/appPriceSchedules/${schedule.id}/manualPrices`, { include: "appPricePoint" }) : { data: [] };
   // A price that's booked for later counts as well, so it can't come as a surprise.
   const today = new Date().toISOString().slice(0, 10);
   const prices = data.filter(({ attributes }) => !attributes.endDate || attributes.endDate > today)
@@ -356,8 +366,10 @@ async function cost(apple, app, files) {
 }
 
 async function countries(apple, app, files) {
-  const there = await maybe(apple, `/v1/apps/${app.id}/appAvailabilityV2`);
-  const spots = there ? (await all(apple, `/v2/appAvailabilities/${there.id}/territoryAvailabilities`, { include: "territory" })).data : [];
+  const made = await maybe(apple, `/v1/apps/${app.id}/appAvailabilityV2`);
+  const spots = made ? (await any(apple, `/v2/appAvailabilities/${made.id}/territoryAvailabilities`, { include: "territory" })).data : [];
+  // A list with no countries on it at all, on or off, hasn't been made yet.
+  const there = spots.length ? made : null;
   const country = spot => spot.relationships.territory.data.id;
   const wanted = id => files.countries.includes(id);
   const wrong = spots.filter(spot => spot.attributes.available !== wanted(country(spot)));

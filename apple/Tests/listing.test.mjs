@@ -459,6 +459,7 @@ test("it ends up free and only in the United States, wherever it starts from", a
   // A price has the day it starts and the day it ends, if there are any. One that's over doesn't count, and one that's booked does.
   const starts = [
     [["price", "countries, adding new countries by itself"], null, null],
+    [["price", "countries, adding new countries by itself"], [], null],
     [["price", "countries"], [[0.99]], "all", true],
     [["price", "countries"], [[0], [0.99, "2999-01-01"]], ["USA", "CAN"], false],
     [["price"], [[0.99, null, "2999-01-01"], [0, "2999-01-01"]], ["USA"], false],

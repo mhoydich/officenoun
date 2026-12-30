@@ -478,7 +478,7 @@ final class PhoneTests: XCTestCase {
         let shift = Shift(band: Band(folder: folder.appendingPathComponent("Sounds")))
         shift.begin()
         XCTAssertTrue(shift.idle && shift.part == .hello && Shift.rules.allSatisfy { shift.line?.contains($0) == true }, "all four rules at once")
-        XCTAssertGreaterThan(try XCTUnwrap(heard).pull(4800).left.map(abs).max() ?? 0, 0.05, "the lamp’s click")
+        XCTAssertGreaterThan(try XCTUnwrap(heard).pull(24_000).left.map(abs).max() ?? 0, 0.05, "the lamp’s click")
         shift.touched()
         XCTAssertEqual(shift.part, .hello, "you can’t win before he’s asleep")
         shift.goodnight()

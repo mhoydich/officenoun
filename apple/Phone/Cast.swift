@@ -35,7 +35,7 @@ struct Figure: View {
             .offset(y: -up)
         }
         .frame(width: side, height: side)
-        .animation(.lamp(lit), value: lit)
+        .animation(still ? .easeOut(duration: 0.4) : .lamp(lit), value: lit)
         .onChange(of: lit) { if lit, hops, !still { hopped = .now } }
         .onChange(of: tries) { if hops, !still { hopped = .now } }
         .task(id: blinks) { if blinks { await Self.blink { blinking = $0 } } }
