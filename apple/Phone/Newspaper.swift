@@ -91,8 +91,7 @@ struct Newspaper: View {
     }
 
     private func item(_ story: Wire.Item, first: Bool) -> some View {
-        // The headline's often the first thing it says as well.
-        let words = story.text.components(separatedBy: "\n\n").filter { $0 != story.title }.joined(separator: "\n\n")
+        let words = story.rest
         let place = [story.externalURL, story.url].lazy.compactMap { $0 }.compactMap { Errand(page: $0, channels: channels) }.first
         return VStack(alignment: .leading, spacing: 8) {
             Text(story.title).font(Look.bold(first ? 28 : 20, first ? .title : .title3)).lineSpacing(first ? -3 : -1).fixedSize(horizontal: false, vertical: true)

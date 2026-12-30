@@ -11,11 +11,11 @@ struct Telly<Picture: View>: View {
     @ViewBuilder let picture: Picture
     let act: () -> Void
 
-    private var name: String { showing.channel?.name ?? "The lecture hall" }
-    /// Who made it, if somebody did, and what's after it.
-    private var small: String? {
-        let words = [showing.by.map { "by " + $0 }, showing.next.map { "then " + $0 }].compactMap(\.self)
-        return words.isEmpty ? nil : words.joined(separator: ", ")
+    private var name: String { showing.channel.name }
+    /// Who made it, if somebody did, and what's after it. If there's only room for one of them it's who made it.
+    @ViewBuilder private var small: some View {
+        let by = showing.by.map { "by " + $0 }, words = [by, showing.next.map { "then " + $0 }].compactMap(\.self).joined(separator: ", ")
+        if let by, caption != nil { ViewThatFits(in: .horizontal) { Text(words); Text(by).minimumScaleFactor(0.5) } } else if !words.isEmpty { Text(words) }
     }
 
     /// With only the one there's nothing to tell it from, and a two makes you wonder where the other one went.
@@ -48,7 +48,7 @@ struct Telly<Picture: View>: View {
                     .background { RoundedRectangle(cornerRadius: 7).fill(Rim.plastic).overlay { RoundedRectangle(cornerRadius: 7).strokeBorder(.white.opacity(0.13), lineWidth: 1) }.shadow(color: .black.opacity(0.5), radius: 10, y: 7) }
                 VStack(alignment: .leading, spacing: 0) {
                     Text(showing.title ?? name.lowercased()).font(Look.bold(15, .subheadline)).foregroundStyle(Look.cream)
-                    if let small { Text(small).font(Look.medium(13, .caption)).foregroundStyle(Look.cream.opacity(0.62)) }
+                    small.font(Look.medium(13, .caption)).foregroundStyle(Look.cream.opacity(0.62))
                 }
                 .lineLimit(caption == nil ? 3 : 1)
                 .minimumScaleFactor(caption == nil ? 1 : 0.75)
@@ -63,7 +63,7 @@ struct Telly<Picture: View>: View {
         .buttonStyle(Pressed())
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(spoken)
-        .accessibilityHint(showing.channel == nil ? "Goes in" : "Turns the television on")
+        .accessibilityHint("Turns the television on")
         .accessibilityAddTraits(.isButton)
         .accessibilityAction { act() }
     }
@@ -149,38 +149,6 @@ struct TestCard: View {
         .background(Color(rgb: 0x14141c))
     }
     private func row(_ colors: [UInt32]) -> some View { HStack(spacing: 0) { ForEach(colors.indices, id: \.self) { Color(rgb: colors[$0]) } } }
-}
-
-/// Whoever's taking the class, on camera. There's one of them in the middle of every card, so it's only a matter of standing closer.
-struct Professor: View {
-    let library: StationLibrary
-    let now: Date
-    let still: Bool
-
-    var body: some View {
-        let lessons = library.lessons, lesson = lessons.isEmpty ? nil : lessons[LessonClock(date: now, count: lessons.count).index]
-        GeometryReader { space in
-            ZStack {
-                if let lesson, let card = library.art("cards/" + lesson.card, maxPixels: 640) {
-                    let wide = space.size.width, tall = wide * CGFloat(card.height) / CGFloat(card.width), square = wide / 45
-                    TimelineView(.periodic(from: .now, by: 0.26)) { time in
-                        // It's a long lecture, and they've a lot to say.
-                        let beat = Int(time.date.timeIntervalSinceReferenceDate / 0.26), talking = !still && beat % 11 < 7 && beat.isMultiple(of: 2)
-                        Image(decorative: card, scale: 1).resizable().interpolation(.high).frame(width: wide, height: tall)
-                            .offset(y: -tall * 0.187 + (talking ? square * 0.5 : 0))
-                            .frame(width: wide, height: space.size.height, alignment: .top)
-                    }
-                    .id(lesson.slug)
-                    .transition(.opacity)
-                } else {
-                    TestCard()
-                }
-            }
-            .clipped()
-            .animation(.easeInOut(duration: still ? 0 : 0.35), value: lesson?.slug)
-        }
-        .accessibilityHidden(true)
-    }
 }
 
 /// The picture everybody's looking at, hung the way the channel hangs it, with him next to it.

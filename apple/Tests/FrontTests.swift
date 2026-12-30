@@ -167,13 +167,13 @@ final class FrontTests: XCTestCase {
         window.rootViewController = host
         window.isHidden = false
         defer { window.isHidden = true }
-        for (moment, special) in [(Self.busy, true), (Self.quiet, false)] {
-            let office = try Office(at: moment)
+        for (moment, special, channels) in [(Self.busy, true, Channel.allCases), (Self.quiet, false, Channel.allCases), (Self.busy, true, [.walls]), (Self.quiet, false, [.walls])] {
+            let office = try Office(at: moment, channels: channels)
             defer { office.shut() }
             XCTAssertEqual(Brief.specials(office.lobby.bulletin, at: moment, most: 1).isEmpty, !special)
             for size in Self.phones {
                 for (name, type) in Self.types {
-                    let desk = Counter(size: size, top: Self.top(size), bottom: Self.bottom(size), type: type, special: special), what = "\(size) \(name) \(special)"
+                    let desk = Counter(size: size, top: Self.top(size), bottom: Self.bottom(size), type: type, special: special), what = "\(size) \(name) \(special) \(channels.count)"
                     let screen = desk.slot.insetBy(dx: -Counter.rim, dy: -Counter.rim)
                     XCTAssertTrue(CGRect(origin: .zero, size: size).contains(screen), what)
                     XCTAssertEqual(desk.slot.width / desk.slot.height, size.width / size.height, accuracy: 0.01, "it’s the whole room, and it isn’t squashed: \(what)")
@@ -181,6 +181,7 @@ final class FrontTests: XCTestCase {
                     XCTAssertGreaterThan(desk.telly.width, 110, "you can see what’s on: \(what)")
                     if !desk.big { XCTAssertTrue(desk.tellies.x >= screen.maxX + 12 && desk.tellies.x + desk.telly.width + Counter.rim * 2 <= size.width - desk.margin + 1, what) }
                     XCTAssertTrue(desk.rest.minY > screen.maxY && desk.rest.height > 150, what)
+                    if !desk.big { XCTAssertTrue(desk.pin.height > 90 && desk.tellies.y + desk.telly.height + Counter.rim * 2 + desk.caption + 12 + desk.pin.height <= desk.rest.minY, "a television, and your card under it: \(what)") }
                     // Either there's room for all of it, or you can get to the rest.
                     window.frame = CGRect(origin: .zero, size: size)
                     host.rootView = AnyView(FrontDesk(house: office.house, counter: desk, there: false, live: false) { _ in }.frame(width: size.width, height: size.height).ignoresSafeArea().dynamicTypeSize(name).id(what))
@@ -188,6 +189,38 @@ final class FrontTests: XCTestCase {
                     let rest = try XCTUnwrap(Self.scroll(in: host.view), what)
                     XCTAssertLessThanOrEqual(rest.contentSize.width, size.width + 1, what)
                     if !desk.scrolls { XCTAssertLessThanOrEqual(rest.contentSize.height, rest.bounds.height + 4, "nothing’s fallen off the end, give or take the margin: \(what)") }
+                }
+            }
+        }
+    }
+    /// There's never the same thing on it twice. With only the one channel there's a gap on the wall under it, and your card goes there and not next to the paper.
+    @MainActor func testEverythingsOnTheDeskOnce() async throws {
+        Look.bringFonts(from: try Office.phone())
+        Self.listening(true)
+        defer { Self.listening(false) }
+        let window = UIWindow(windowScene: try XCTUnwrap(UIApplication.shared.connectedScenes.first as? UIWindowScene))
+        defer { (window.isHidden, window.rootViewController) = (true, nil) }
+        for channels in [Channel.allCases, [.walls]] {
+            let office = try Office(at: Self.busy, channels: channels), house = office.house
+            defer { office.shut() }
+            for size in [CGSize(width: 393, height: 852), CGSize(width: 320, height: 568)] {
+                let desk = Counter(size: size, top: Self.top(size), bottom: Self.bottom(size), type: 1, special: true), what = "\(size) \(channels.count)"
+                window.frame = CGRect(origin: .zero, size: size)
+                window.rootViewController = UIHostingController(rootView: FrontDesk(house: house, counter: desk, there: false, live: false) { _ in }.frame(width: size.width, height: size.height).ignoresSafeArea())
+                window.isHidden = false
+                var all: [(name: String, frame: CGRect)] = []
+                func frames(_ start: String) -> [CGRect] { all.filter { $0.name.hasPrefix(start) }.map(\.frame) }
+                let laid = await within { all = Self.everything(in: window); return !frames("Today’s paper").isEmpty && !frames("You’re number").isEmpty }
+                XCTAssertTrue(laid, "\(what): \(all.map(\.name))")
+                for channel in Channel.allCases { XCTAssertEqual(frames(channel.name).count, channels.contains(channel) ? 1 : 0, "\(channel.name): \(what)") }
+                let cards = frames("You’re number"), papers = frames("Today’s paper"), sets = frames(Channel.walls.name)
+                XCTAssertTrue(cards.count == 1 && papers.count == 1, "\(what): \(all.map(\.name))")
+                guard let card = cards.first, let paper = papers.first, let set = sets.first else { continue }
+                if channels.count == 1 {
+                    XCTAssertTrue(card.minY >= set.maxY && card.maxY < paper.minY && abs(card.minX - set.minX) < 2 && abs(card.maxX - set.maxX) < 2, "under the television: \(what) \(card) \(set)")
+                    XCTAssertGreaterThan(paper.width, size.width * 0.85, "and the paper’s opened out a bit: \(what)")
+                } else {
+                    XCTAssertTrue(abs(card.minY - paper.minY) < 2 && card.maxX < paper.minX, "next to the paper: \(what) \(card) \(paper)")
                 }
             }
         }

@@ -210,11 +210,6 @@ enum FrontChecks {
         try check(third.title == "Picture 2" && third.by == "Maker 2" && third.next == "Picture 3" && third.part == 0.5, "\(third)")
         try check(last.next == "Picture 0" && door.title == "room two" && door.next == "Picture 0" && door.part == 0.5, "over the doorstep")
 
-        // Class is the same for everybody, and it's always on.
-        let lessons = library.lessons, lecture = Brief.lecture(lessons, at: start)
-        try check(lecture.channel == nil && lecture.title == lessons[LessonClock(date: start, count: lessons.count).index].title, "in class: \(lecture)")
-        try check(lecture.nextAt.map { Brief.lecture(lessons, at: $0).title } == lecture.next && Brief.lecture([], at: start) == Showing(), "and what's after it")
-
         let morning = at("2026-12-29T18:47:00Z")
         try check(Brief.note(at: morning, owl: .init(room: 2, here: false), special: nil, race: 130) == "it’s 10:47 am in el segundo. i’m in room two, and there’s a race in two minutes.", "his note")
         try check(Brief.note(at: morning, owl: .init(room: 2, here: true), special: "the art hour", race: -3) == "it’s 10:47 am in el segundo, and the art hour is on. we’re in room two, and they’re off at the track.", "when you're standing next to him")

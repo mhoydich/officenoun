@@ -128,6 +128,9 @@ enum GalleryChecks {
             try check(GalleryReader.web(bad) == nil, "a link we don't open: \(bad)")
         }
         try check(GalleryReader.web("https://example.com/a?b=c") != nil, "a link we do open")
+        // Where the money goes when one's sold isn't something to be told in front of it.
+        let sold = try hang(pieces { p, i in if i == 0 { p["know"] = "half of the artist's cut from this one goes to help." } else if i == 1 { p["know"] = "he cut it out with scissors." } }).rooms[0]
+        try check(sold[0].know == nil && sold[0].line != nil && sold[1].know == "he cut it out with scissors.", "nothing about a sale")
         for path in ["../secret.webp", "big/../x.webp", "https://elsewhere.example/x.webp", "x.html", "a b.webp", "big/", "/etc/x.webp"] {
             var list = sizes(); list[5]["pic"] = path
             try check((try? hang(sizes: list)) == nil, "a picture from somewhere else: \(path)")

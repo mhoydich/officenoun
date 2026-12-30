@@ -233,6 +233,8 @@ struct Counter: Equatable {
         let wide = min((row - caption * 2 - Self.rim * 4 - 12) / 1.125, inner.width - slot.width - Self.rim * 4 - 12)
         return CGSize(width: wide, height: wide * 0.5625)
     }
+    /// What's pinned up under a channel that hasn't got another one under it. It's about as tall as that would have been, words and all.
+    var pin: CGSize { CGSize(width: telly.width + Self.rim * 2, height: telly.height + Self.rim * 2 + caption - 8) }
     /// Next to the room, and up against the other edge of the desk when there's a bit to spare.
     var tellies: CGPoint { CGPoint(x: max(slot.maxX + Self.rim + 12, inner.maxX - telly.width - Self.rim * 2), y: slot.minY - Self.rim) }
     /// Everything that isn't his screens.

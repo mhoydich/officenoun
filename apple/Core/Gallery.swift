@@ -260,7 +260,7 @@ enum GalleryReader {
         guard !name.isEmpty, !item.slug.isEmpty else { return nil }
         return Picture(
             id: item.slug, name: name, by: credited(item.by), kind: item.kind.flatMap(Picture.Kind.init) ?? .thing,
-            gift: item.how == "gift", line: said(item.line), know: said(item.know), words: words(note?.words),
+            gift: item.how == "gift", line: said(item.line), know: known(item.know), words: words(note?.words),
             year: note?.year.flatMap { (1900...2100).contains($0) ? $0 : nil },
             site: web(item.site).flatMap { shut($0) ? nil : $0 }, page: web(item.page), small: small,
             large: note?.src.flatMap { file($0, in: big, types: ["webp", "png", "jpg", "mp4"]) }, width: size.w, height: size.h)
@@ -307,6 +307,11 @@ enum GalleryReader {
     private static func said(_ text: String?) -> String? {
         let text = plain(text ?? "", most: 160).replacingOccurrences(of: "'", with: "’")
         return text.isEmpty ? nil : text
+    }
+
+    /// Something there is to know about it. Where the money goes when one's sold is for the shop it's sold in, and this isn't that.
+    private static func known(_ text: String?) -> String? {
+        said(text).flatMap { $0.range(of: #"\b(artist’s cut|royalt(y|ies)|proceeds|resales?|sold for)\b"#, options: [.regularExpression, .caseInsensitive]) == nil ? $0 : nil }
     }
 
     /// The artist's own words, or none at all. We leave out the ones that are about selling, and never change the rest.
