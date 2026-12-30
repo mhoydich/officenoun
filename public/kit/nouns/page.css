@@ -1,0 +1,81 @@
+/* the page at officenoun.xyz/kit/nouns. everything a kit needs is in noun-parts.css. this is only the shop window. */
+.ou.nk { transition: background-color .25s; padding-bottom: 88px; }
+.ou.nk .ou-section { padding: clamp(52px, 8vw, 96px) 0; }
+.ou.nk pre { margin: 0 0 18px; padding: 20px; background: var(--ou-gray); color: var(--ou-ink); font: 14px/1.6 var(--ou-mono); letter-spacing: 0; white-space: pre-wrap; word-break: break-word; max-height: 340px; overflow: auto; }
+.ou.nk .says { margin: 10px 0 0; color: var(--ou-muted); font-size: 16px; }
+
+.ou.nk .hero { padding: clamp(28px, 5vw, 64px) 0 clamp(20px, 4vw, 44px); }
+.ou.nk .hero > .ou-wrap { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; }
+.ou.nk .hero .ou-h1 { font-size: clamp(32px, 9.5vw, 60px); margin: 0; }
+.ou.nk .hero .ou-ctas { margin: 0; }
+.ou.nk .him { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; margin: 0 -12px; }
+.ou.nk .his { width: min(74vw, 320px); height: min(74vw, 320px); padding: 0; border: 0; background-size: 100% 100%; --px: min(2.1vw, 9px); cursor: pointer; }
+.ou.nk .turn { width: 44px; height: 88px; padding: 0; border: 0; background: none; color: var(--ou-ink); font: 400 44px/1 var(--ou-font); cursor: pointer; justify-self: center; }
+.ou.nk .who { grid-column: 1 / -1; margin: 14px 0 0; text-align: center; }
+.ou.nk .who b { display: block; font-size: 25px; letter-spacing: -.02em; line-height: 1.2; }
+.ou.nk .who span { color: var(--ou-muted); font-size: 15px; }
+@media (min-width: 860px) {
+  .ou.nk .hero > .ou-wrap { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); grid-template-areas: "say him" "more him"; column-gap: 40px; align-items: start; }
+  .ou.nk .say { grid-area: say; align-self: end; } .ou.nk .him { grid-area: him; } .ou.nk .more { grid-area: more; }
+  .ou.nk .his { width: 352px; height: 352px; --px: 10px; }
+  .ou.nk .hero .ou-h1 { font-size: 52px; }
+}
+
+.ou.nk .rail { padding: 6px 0 30px; }
+.ou.nk .strip { display: grid; grid-auto-flow: column; grid-template-rows: repeat(2, 72px); grid-auto-columns: 72px; gap: 8px; padding: 8px max(var(--ou-gutter), calc((100vw - 1024px) / 2 + var(--ou-gutter))); overflow-x: auto; scrollbar-width: thin; }
+.ou.nk .f { width: 72px; height: 72px; padding: 0; border: 0; background-color: var(--ou-noun); background-image: url(faces.png); background-size: 1024px auto; image-rendering: pixelated; cursor: pointer; }
+.ou.nk .f { background-origin: content-box; background-clip: border-box; }
+.ou.nk .f > i { display: block; width: 64px; height: 64px; margin: 8px 4px 0; background: url(faces.png) 0 0 / 1024px auto; image-rendering: pixelated; }
+.ou.nk .f { background-image: none; }
+.ou.nk .f[aria-pressed="true"] { background-color: var(--ou-blue); }
+.ou.nk .f:focus-visible { outline-offset: -3px; border-radius: 0; }
+
+.ou.nk .parts { columns: 3 300px; column-gap: 16px; margin-top: 34px; }
+.ou.nk .part { break-inside: avoid; display: inline-block; width: 100%; margin: 0 0 16px; padding: 18px 20px 22px; background: var(--ou-card); }
+.ou.nk .part .no { margin: 0 0 14px; color: var(--ou-muted); font: 500 12px/1 var(--ou-mono); }
+.ou.nk .part .ou-h2 { font-size: 38px; }
+.ou.nk .part .ou-tiles { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.ou.nk .part .ou-card, .ou.nk .part .ou-group { background: var(--ou-gray); }
+.ou.nk .part .ou-card .ou-art { place-items: end center; }
+.ou.nk .part .ou-card .ou-art img { width: 160px; height: 160px; }
+.ou.nk .part .ou-group li > a:hover { background: var(--ou-card); }
+.ou.nk .part .ou-pill { background-color: var(--fill, color-mix(in srgb, var(--ou-blue) 20%, var(--ou-card))); }
+.ou.nk .part .ou-pill.fill { --fill: var(--ou-blue); } .ou.nk .part .ou-pill.ink { --fill: var(--ou-ink); }
+.ou.nk .tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.ou.nk .stack { display: grid; gap: 10px; }
+.ou.nk .two { display: flex; flex-wrap: wrap; gap: 0 26px; }
+.ou.nk .faces { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; }
+.ou.nk .faces .big { width: 144px; height: 144px; background-size: 128px 128px; }
+.ou.nk .keys { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; color: var(--ou-muted); }
+
+.ou.nk .how { display: grid; gap: 28px; align-items: center; }
+.ou.nk .xray canvas { display: block; width: 320px; height: 320px; max-width: 100%; image-rendering: pixelated; background: var(--ou-noun); }
+.ou.nk .how ol { display: grid; gap: 18px; margin: 0; padding: 0; list-style: none; }
+.ou.nk .how li { display: flex; gap: 16px; align-items: center; color: var(--ou-muted); }
+.ou.nk .how li b { display: block; color: var(--ou-ink); }
+.ou.nk .how li i { --px: 3px; flex: none; display: grid; place-items: center; width: 60px; height: 60px; font-style: normal; font-weight: 700; font-size: 24px; }
+.ou.nk .how li .aa { background: var(--ou-ink); color: var(--ou-bg); }
+.ou.nk .how li .corner { background: var(--ou-blue); --px: 6px; }
+@media (min-width: 860px) { .ou.nk .how { grid-template-columns: 320px 1fr; gap: 56px; } }
+
+.ou.nk .wardrobe { display: grid; gap: 14px; margin: 0 0 24px; }
+.ou.nk .wardrobe > div { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; background: var(--ou-gray); text-align: center; }
+.ou.nk .wardrobe button { height: 64px; padding: 0; border: 0; background: none; color: var(--ou-ink); font: 400 32px/1 var(--ou-font); cursor: pointer; }
+.ou.nk .wardrobe small { display: block; color: var(--ou-muted); font-size: 13px; }
+.ou.nk .wardrobe b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (min-width: 700px) { .ou.nk .wardrobe { grid-template-columns: 1fr 1fr; } }
+
+.ou.nk .wall { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(31%, 150px), 1fr)); gap: 8px; }
+.ou.nk .one { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; align-content: end; gap: 0; height: 132px; padding: 0 6px 12px; border: 0; background: var(--kb); cursor: pointer; content-visibility: auto; contain-intrinsic-size: 132px; font: inherit; }
+.ou.nk .one > i { width: 64px; height: 64px; background: url(faces.png) 0 0 / 1024px auto; image-rendering: pixelated; }
+.ou.nk .one > b { --px: 2px; max-width: 100%; padding: 10px 12px 13px; background: linear-gradient(var(--kl) 0 0) 0 100% / 100% 4px no-repeat, var(--km); color: var(--ko); font-size: 13px; line-height: 1.1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ou.nk .wall:not(.whole) > :nth-child(n + 49) { display: none; }
+.ou.nk .wall + .ou-ctas { margin: 22px 0 0; justify-content: center; }
+.ou.nk .one:focus-visible { outline-offset: -4px; border-radius: 0; }
+
+.ou.nk .dock { --px: 3px; position: fixed; z-index: 30; left: 50%; bottom: calc(14px + env(safe-area-inset-bottom)); transform: translateX(-50%); display: flex; align-items: center; gap: 8px; max-width: calc(100vw - 24px); padding: 10px 12px; background: var(--ou-ink); color: var(--ou-bg); white-space: nowrap; }
+.ou.nk .dock[hidden] { display: none; }
+.ou.nk .dock b { max-width: 34vw; overflow: hidden; text-overflow: ellipsis; padding: 0 4px; font-size: 15px; }
+.ou.nk .dock .ou-pill { min-width: 40px; min-height: 40px; }
+@media (max-width: 520px) { .ou.nk .dock b { max-width: 22vw; } }
+@media (prefers-reduced-motion: reduce) { .ou.nk { transition: none; } }

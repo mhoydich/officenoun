@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>250 free UI kits, one for every Noun</title>
+  <meta name="description" content="Pick a Noun and the whole page changes into his UI kit. The colors come off him and so do the corners. 250 kits, 20 parts each, light and dark. Public domain.">
+  <link rel="canonical" href="https://officenoun.xyz/kit/nouns/">
+  <meta property="og:title" content="250 free UI kits. One for every Noun.">
+  <meta property="og:description" content="The colors come off him, and so do the corners. Public domain. Take one.">
+  <meta property="og:url" content="https://officenoun.xyz/kit/nouns/">
+  <meta property="og:image" content="https://officenoun.xyz/kit/nouns/card.jpg">
+  <meta property="og:image:alt" content="Rows of buttons, each a different color and shape, and each with the Noun it was made from standing on it.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../../noun.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../office-ui.css">
+  <link rel="stylesheet" href="noun-parts.css">
+  <script>
+    // today's Noun, or the one in the address, before anything's drawn
+    (function () {
+      var ids = "aardvark abstract ape bag bagpipe banana bank baseball-gameball basketball bat bear beer beet bell bigfoot-yeti bigfoot blackhole blueberry bomb bonsai boombox boot box boxingglove brain bubble-speech bubblegum burger-dollarmenu cake calculator calendar camcorder cannedham car cash-register cassettetape cat cd chain chainsaw chameleon chart-bars cheese chefhat cherry chicken chilli chipboard chips chocolate cloud clover clutch coffeebean cone console-handheld cookie cordlessphone cottonball cow crab crane croc-hat crown crt-bsod crystalball diamond-blue diamond-red dictionary dino dna dog doughnut drill duck ducky earth egg faberge factory-dark fan fence film-35mm film-strip fir firehydrant flamingo flower fox frog garlic gavel ghost-b glasses-big gnome goat goldcoin goldfish grouper hair hardhat heart helicopter highheel hockeypuck horse-deepfried hotdog house icepop-b igloo island jellyfish jupiter kangaroo ketchup laptop lightning-bolt lint lips lipstick2 lock macaroni mailbox maze microwave milk mirror mixer moon moose mosquito mountain-snowcap mug mushroom mustard nigiri noodles onion orangutan orca otter outlet owl oyster paintbrush panda paperclip peanut pencil-tip piano pickle pie piggybank pill pillow pineapple pipe pirateship pizza plane pop porkbao potato pufferfish pumpkin pyramid queencrown rabbit rainbow rangefinder raven retainer rgb ring road robot rock rosebud ruler-triangular saguaro sailboat sandwich saturn saw scorpion shark shower skateboard skeleton-hat skilift smile snowglobe snowmobile spaghetti sponge squid stapler star-sparkles steak sunset taco-classic taxi thumbsup toaster toiletpaper-full tooth toothbrush-fresh tornado trashcan turing ufo undead unicorn vent volcano volleyball wall wallet wallsafe washingmachine watch watermelon wave weight werewolf whale-alive whale wine wizardhat zebra capybara couch hanger index-card snowman treasurechest vending-machine wine-barrel backpack beanie beluga cotton-candy curling-stone fax-machine satellite tiger tuba sand-castle shrimp-tempura green-snake".split(" "), h = decodeURIComponent(location.hash.slice(1)).split(".")[0].toLowerCase();
+      var day = Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4) / 864e5), id = ids.indexOf(h) >= 0 ? h : ids[day * 97 % ids.length];
+      document.documentElement.setAttribute("data-first", id); document.write('<link id="first" rel="stylesheet" href="' + id + '.css">');
+    })();
+  </script>
+  <noscript><link rel="stylesheet" href="banana.css"></noscript>
+  <link rel="stylesheet" href="page.css">
+  <script src="../office-ui.js" defer></script>
+  <script src="page.js" type="module"></script>
+</head>
+<body class="ou nk">
+  <header class="ou-bar">
+    <div class="ou-wrap">
+      <a class="ou-brand" href="https://officenoun.xyz"><img src="../../noun.svg" alt="">Office Noun</a>
+      <nav aria-label="kits"><a href="#parts">the parts</a><a href="#take">take it</a><a href="#dress">dress your own</a><a href="../ui/">office ui kit</a></nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="ou-wrap">
+        <div class="say">
+          <p class="ou-eyebrow">noun ui kits · public domain</p>
+          <h1 class="ou-h1">250 free UI kits.<br><span class="ou-soft">One for every Noun.</span></h1>
+        </div>
+        <div class="him">
+          <button class="turn" type="button" data-step="-1" aria-label="the one before">‹</button>
+          <button class="ou-face his" type="button" data-step="1" aria-label="the next one"></button>
+          <button class="turn" type="button" data-step="1" aria-label="the next one">›</button>
+          <p class="who" aria-live="polite"><b data-say="name">Banana</b><span data-say="wears">in blue sky, with a robot on it</span></p>
+        </div>
+        <div class="more">
+          <p class="ou-lede">Tap him and this whole page changes into the next one. The colors come off the Noun, and so do the corners. Take one, change it, ship it. You don't have to ask, and you don't have to say where you got it.</p>
+          <div class="ou-ctas"><button class="ou-pill fill" type="button" data-surprise>Surprise me</button><a class="ou-pill" href="#take">Take this one</a></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="rail" aria-label="pick a Noun">
+      <div class="ou-wrap"><nav class="ou-tabs" id="kinds" aria-label="kinds"></nav></div>
+      <div class="strip" id="strip"></div>
+    </section>
+
+    <section class="ou-section gray" id="parts">
+      <div class="ou-wrap">
+        <p class="ou-eyebrow">the parts</p>
+        <h2 class="ou-h2">Twenty parts.<br><span class="ou-soft">All of them wearing <span data-say="low">banana</span>.</span></h2>
+        <div class="parts">
+        <article class="part "><p class="no">1 · headline</p>
+          <p class="ou-eyebrow" data-say="eyebrow">the kitchen</p>
+          <h3 class="ou-h2" style="margin:0"><span data-say="title">Lunch</span><br><span class="ou-soft" data-say="line">Soup's at noon.</span></h3>
+        </article>
+        <article class="part "><p class="no">2 · pills</p>
+          <div class="ou-ctas" style="margin:0"><button class="ou-pill fill" type="button" data-say="yes">Order lunch</button><button class="ou-pill" type="button" data-say="no">Not hungry</button><button class="ou-pill ink" type="button">Ink</button><button class="ou-pill small" type="button">Small</button><button class="ou-pill small" type="button" disabled>Asleep</button></div>
+        </article>
+        <article class="part "><p class="no">3 · tiles</p>
+          <div class="ou-tiles">
+            <div class="ou-tile hot"><span class="k" data-say="t1">Soups left</span><span class="v">2</span><span class="s">it was 9</span></div>
+            <div class="ou-tile two"><span class="k" data-say="t2">Spoons</span><span class="v">41</span><span class="s" data-say="t2s">all of them clean</span></div>
+            <div class="ou-tile"><span class="k">Time</span><span class="v" data-clock>12:04</span><span class="s">where you are</span></div>
+            <div class="ou-tile dark"><span class="k">Queue</span><span class="v">0</span><span class="s">nobody's watching</span></div>
+          </div>
+        </article>
+        <article class="part "><p class="no">4 · card</p>
+          <div class="ou-card">
+            <div class="ou-art"><img data-face src="banana.svg" alt="" width="160" height="160"></div>
+            <h3 class="ou-h3" data-say="name">Banana</h3>
+            <p data-say="card">He's been in the fruit bowl since Monday. He says it's a standing desk.</p>
+            <span class="tags"><span class="ou-tag">second</span> <span class="ou-tag new">third</span> <span class="ou-tag ok">fine</span> <span class="ou-tag warn">hm</span> <span class="ou-tag bad">no</span></span>
+          </div>
+        </article>
+        <article class="part "><p class="no">5 · list</p>
+          <div class="ou-group"><div class="ou-group-h"><span data-say="list">Today's menu</span></div><ul>
+            <li><a href="#parts"><span><b data-say="l1">Soup</b><span data-say="l1s">The same soup.</span></span></a></li>
+            <li><a href="#parts"><span><b data-say="l2">Sandwich</b><span data-say="l2s">Has a name on it. Not yours.</span></span></a></li>
+            <li><a href="#parts"><span><b data-say="l3">Cake</b><span data-say="l3s">Nobody will say whose birthday it is.</span></span></a></li>
+          </ul></div>
+        </article>
+        <article class="part "><p class="no">6 · tabs</p>
+          <nav class="ou-tabs" data-ou-tabs aria-label="example tabs"><a href="#t-am" data-ou-tab="t-am">Morning</a><a href="#t-pm" data-ou-tab="t-pm">Afternoon</a><a href="#t-late" data-ou-tab="t-late">Late</a></nav>
+          <div data-ou-panel="t-am"><p class="says">Coffee. Then more coffee.</p></div>
+          <div data-ou-panel="t-pm" hidden><p class="says">A meeting about the coffee.</p></div>
+          <div data-ou-panel="t-late" hidden><p class="says">Just him and the vacuum.</p></div>
+        </article>
+        <article class="part "><p class="no">7 · field</p>
+          <label class="ou-label" for="f-one" data-say="ask">What are you having?</label>
+          <input class="ou-field" id="f-one" data-hint="hint" placeholder="the usual" autocomplete="off">
+        </article>
+        <article class="part "><p class="no">8 · choices</p>
+          <div class="ou-seg" role="group" aria-label="pick a size"><button type="button" aria-pressed="false"><small>S</small><b>Small</b></button><button type="button" aria-pressed="true"><small>M</small><b>Medium</b></button><button type="button" aria-pressed="false"><small>L</small><b>Everything</b></button></div>
+        </article>
+        <article class="part "><p class="no">9 · switch</p>
+          <label class="ou-switch"><input type="checkbox" role="switch" checked><span data-say="s1">Extra napkins</span></label>
+          <label class="ou-switch"><input type="checkbox" role="switch"><span data-say="s2">Tell the others</span></label>
+        </article>
+        <article class="part "><p class="no">10 · checks</p>
+          <label class="ou-check"><input type="checkbox" checked><span data-say="c1">I washed my hands</span></label>
+          <label class="ou-check"><input type="checkbox"><span data-say="c2">I washed the mug</span></label>
+          <div class="two"><label class="ou-check"><input type="radio" name="r" checked><span>Yes</span></label><label class="ou-check"><input type="radio" name="r"><span>Ask me Monday</span></label></div>
+        </article>
+        <article class="part "><p class="no">11 · slider</p>
+          <label class="ou-label" for="f-two" data-say="slide">How hungry?</label>
+          <input class="ou-range" id="f-two" type="range" min="0" max="100" value="62">
+        </article>
+        <article class="part "><p class="no">12 · progress</p>
+          <div class="ou-progress" role="progressbar" aria-label="example progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="70" style="--at:70%"><span class="ou-track"></span></div>
+          <p class="says">Nearly there. He walked.</p>
+        </article>
+        <article class="part "><p class="no">13 · waiting</p>
+          <div class="ou-wait" role="img" aria-label="A Noun pacing up and down while something loads"></div>
+        </article>
+        <article class="part "><p class="no">14 · notes</p>
+          <div class="stack">
+            <div class="ou-note"><span class="ou-face"></span><span><b data-say="n1">It's hot.</b><span data-say="n1s">Give it a minute.</span></span></div>
+            <div class="ou-note ok"><span><b>Saved.</b>He put it somewhere safe.</span></div>
+            <div class="ou-note warn"><span><b>Low on paper.</b>Print the short version.</span></div>
+            <div class="ou-note bad"><span><b>That didn't work.</b>Nothing's lost. Try it again.</span></div>
+          </div>
+        </article>
+        <article class="part "><p class="no">15 · table</p>
+          <div class="ou-sheet"><table class="ou-table"><thead><tr><th data-say="h1">Dish</th><th>Desk</th><th class="n">Left</th></tr></thead><tbody>
+            <tr><td data-say="l1">Soup</td><td>4</td><td class="n">2</td></tr><tr><td data-say="l2">Sandwich</td><td>11</td><td class="n">1</td></tr><tr><td data-say="l3">Cake</td><td>front</td><td class="n">0</td></tr>
+          </tbody></table></div>
+        </article>
+        <article class="part "><p class="no">16 · faces</p>
+          <div class="faces"><span class="ou-face big" role="img" data-alt></span><span class="ou-face" aria-hidden="true"></span><span class="ou-face small" aria-hidden="true"></span></div>
+        </article>
+        <article class="part "><p class="no">17 · a question</p>
+          <button class="ou-pill fill" type="button" data-open>Ask him something</button>
+        </article>
+        <article class="part "><p class="no">18 · nothing yet</p>
+          <div class="ou-empty"><h3 class="ou-h3" data-say="e1">The fridge is empty.</h3><p>He's looked.</p><button class="ou-pill" type="button">Look again</button></div>
+        </article>
+        <article class="part "><p class="no">19 · something that opens</p>
+          <div class="stack"><details class="ou-fold"><summary>Is it really free?</summary><p>Yes. It's CC0, which means nobody owns it. That includes us.</p></details>
+          <details class="ou-fold"><summary>Do I have to credit anybody?</summary><p>No. He'd like it, but he won't check.</p></details></div>
+        </article>
+        <article class="part "><p class="no">20 · keys</p>
+          <p class="keys"><kbd class="ou-key">←</kbd> <kbd class="ou-key">→</kbd> <span>change the Noun</span></p>
+          <p class="keys"><kbd class="ou-key">S</kbd> <span>surprise me</span></p>
+        </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="ou-section" id="take">
+      <div class="ou-wrap">
+        <p class="ou-eyebrow">take it</p>
+        <h2 class="ou-h2">One link tag.<br><span class="ou-soft">One class.</span></h2>
+        <p class="ou-lede">Light and dark are both in there, and they follow whoever's reading. There's nothing to install, and nothing phones home.</p>
+        <pre id="code" tabindex="0"></pre>
+        <div class="ou-ctas"><button class="ou-pill fill" type="button" data-copy="code">Copy</button><button class="ou-pill" type="button" data-copy="ai">Copy it for an AI</button><button class="ou-pill" type="button" data-save="colors">The colors, as JSON</button><button class="ou-pill" type="button" data-save="svg">The Noun, as SVG</button></div>
+        <p class="ou-fine">The classes are the ones in the <a href="../ui/">office ui kit</a>, plus twelve new ones: ou-face, ou-switch, ou-check, ou-range, ou-progress, ou-wait, ou-note, ou-sheet, ou-fold, ou-dialog, ou-empty and ou-key. Building something that needs all 250? They're in <a href="kits.json">kits.json</a>.</p>
+      </div>
+    </section>
+
+    <section class="ou-section gray" id="how">
+      <div class="ou-wrap">
+        <p class="ou-eyebrow">how it works</p>
+        <h2 class="ou-h2">Nobody picked the colors.<br><span class="ou-soft">He was already wearing them.</span></h2>
+        <div class="how">
+          <div class="xray"><canvas id="xray" width="320" height="320" role="img" aria-label="The Noun, with the outline of the top left of his head marked in steps"></canvas></div>
+          <ol>
+            <li><i class="ou-cut" style="background:var(--ou-blue)"></i><span><b>The head gives the main color.</b>Buttons, tabs, anything you'd press.</span></li>
+            <li><i class="ou-cut" style="background:var(--n-second)"></i><span><b>The body gives the second.</b>Tags and quieter tiles.</span></li>
+            <li><i class="ou-cut" style="background:var(--n-third)"></i><span><b>The glasses give the third.</b>For the one thing that's new.</span></li>
+            <li><i class="corner ou-cut"></i><span><b>The corners are the top of his head.</b>We read the outline one pixel at a time. A laptop gets square buttons. An egg doesn't.</span></li>
+            <li><i class="aa ou-cut">Aa</i><span><b>Then we check you can read it.</b>Any color with words on it gets darker or lighter until they pass, in light and in dark.</span></li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <section class="ou-section" id="dress">
+      <div class="ou-wrap">
+        <p class="ou-eyebrow">or dress your own</p>
+        <h2 class="ou-h2">About 30 million more.<br><span class="ou-soft">We stopped at 250.</span></h2>
+        <p class="ou-lede">Change his head, his shirt, what's on it or his glasses. The kit works itself out again.</p>
+        <div class="wardrobe" id="wardrobe"></div>
+        <div class="ou-ctas"><button class="ou-pill fill" type="button" data-shuffle>Dress him in the dark</button><a class="ou-pill" href="#take">Take this one</a></div>
+      </div>
+    </section>
+
+    <section class="ou-section gray" id="all">
+      <div class="ou-wrap">
+        <p class="ou-eyebrow">all of them</p>
+        <h2 class="ou-h2">The whole floor.<br><span class="ou-soft">Tap one.</span></h2>
+        <div class="wall" id="wall"></div>
+        <div class="ou-ctas"><button class="ou-pill fill" type="button" id="more">Show all 250</button></div>
+        <noscript><p class="ou-lede">The wall needs a script. Every kit is also in <a href="kits.json">kits.json</a>.</p></noscript>
+      </div>
+    </section>
+
+    <section class="ou-section">
+      <div class="ou-wrap">
+        <p class="ou-eyebrow">small print, in large print</p>
+        <h2 class="ou-h2">It's yours.<br><span class="ou-soft">It was before you asked.</span></h2>
+        <p class="ou-lede">Nouns are public domain. The people who draw them for Nouns DAO gave them away, under CC0. We dressed them and worked out the kits, and those are CC0 too.</p>
+        <p class="ou-fine">250 of the 254 official heads are here, with all 30 bodies and all 23 pairs of glasses. We're another day at the office, and we aren't affiliated with Nouns DAO. If you make something with one, <a href="https://x.com/officenoun">show us</a>.</p>
+      </div>
+    </section>
+  </main>
+
+  <div class="dock ou-cut" id="dock" hidden><span class="ou-face small" aria-hidden="true"></span><b data-say="name">Banana</b><button class="ou-pill small" type="button" data-step="-1" aria-label="the one before">‹</button><button class="ou-pill small" type="button" data-step="1" aria-label="the next one">›</button><button class="ou-pill small fill" type="button" data-surprise>Surprise me</button></div>
+
+  <dialog class="ou-dialog" id="ask" aria-labelledby="ask-t"><span class="ou-face big" aria-hidden="true"></span><h3 class="ou-h3" id="ask-t" data-say="d1">Is this your soup?</h3><p class="says">Take your time. He's got all day.</p><form method="dialog" class="ou-ctas"><button class="ou-pill fill">Yes</button><button class="ou-pill">No</button></form></dialog>
+</body>
+</html>
