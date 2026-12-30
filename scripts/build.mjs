@@ -8,6 +8,7 @@ import { buildMuseum } from "./museum.mjs";
 import { buildStore } from "./store.mjs";
 import { buildRailPost } from "./rail-post.mjs";
 import { buildDiscovery } from "./discovery.mjs";
+import { changed, fileDates } from "./changed.mjs";
 import { buildFloorWatch } from "./streams/watch.mjs";
 import { buildReceipts } from "./receipts.mjs";
 import { buildWire } from "./wire.mjs";
@@ -599,7 +600,9 @@ await buildInterns(root, distDir);
 await buildLinkedin(root, distDir, config.siteUrl);
 await buildHorsePages(distDir, config.siteUrl);
 buildRailPost(distDir);
-await buildDiscovery(distDir, config.siteUrl, JSON.parse(await readFile(path.join(root, "data", "search.json"), "utf8")).pages, languages.all);
+// The front door, the org chart and today have something new on them every day. The rest go by the last commit that touched them.
+const dates = fileDates(root);
+await buildDiscovery(distDir, config.siteUrl, JSON.parse(await readFile(path.join(root, "data", "search.json"), "utf8")).pages, languages.all, (routes) => changed(dates, routes, ["", "org/", "today/"], dateIso));
 
 // Inject live Office Noun presence dock across the built HTML pages in dist/, but not everywhere.
 // Some pages promise that nothing's sent or that nobody's counting, some are for sitting quietly, some get printed,
