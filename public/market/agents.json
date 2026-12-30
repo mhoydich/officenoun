@@ -40,8 +40,7 @@
     "trade": "./?trade={ticker_or_desk_or_mint}",
     "trade_hash": "./#trade={ticker_or_desk_or_mint}",
     "frog_finance_wire": "https://frogfinance.fun/wire/",
-    "frog_finance_nft_tape": "https://frogfinance.fun/daily/",
-    "youtube_live": "https://www.youtube.com/@officenoun/live"
+    "frog_finance_nft_tape": "https://frogfinance.fun/daily/"
   },
   "game": {
     "disclaimer": "a desk game. hours and memos stay on this device. they are not money, not tokens, and not a prize.",
