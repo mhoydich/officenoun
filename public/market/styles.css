@@ -176,6 +176,12 @@ summary { cursor: pointer; padding: .45rem; font-size: .78rem; }
 .desk-table th, .desk-table td { padding: .68rem .65rem; border-bottom: 1px solid var(--paper-line); text-align: right; white-space: nowrap; }
 .desk-table th:first-child, .desk-table td:first-child { text-align: left; white-space: normal; }
 .desk-table th { background: var(--cool); font-size: .68rem; letter-spacing: .06em; text-transform: uppercase; border-bottom: 2px solid var(--ink); }
+/* The address rows are replaced as soon as the live figures arrive. */
+.desk-table .address-head { display: none; }
+.desk-table:has(#desks-tbody code) .address-head { display: table-row; }
+.desk-table:has(#desks-tbody code) .address-head + tr { display: none; }
+.desk-table td[colspan="7"] { white-space: normal; overflow-wrap: anywhere; }
+.desk-table td[colspan="7"] code { user-select: all; }
 .desk-table td.pos { color: var(--pos); font-weight: bold; }
 .desk-table td.neg { color: var(--neg); font-weight: bold; }
 .desk-sub { display: block; font-size: .68rem; color: var(--muted-ink); }
