@@ -5,6 +5,7 @@
 # OFFICE_DEVICE=iPad runs the iPhone app's tests on an iPad, where Apple's reviewers like to try it.
 # OFFICE_HANDS=1 with tvos goes round the television's games with a remote instead.
 # OFFICE_PICTURES=<folder> keeps the pictures that test took.
+# OFFICE_MINUTES=<number> stops the tests that long after this started and says how far they got. GitHub throws away the log of a job that runs out of time.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 case "${1:-}" in
@@ -126,6 +127,10 @@ if [[ -n "${2:-}" ]]; then
     result=0
     longest=240
     if [[ "$tests" == OfficeNounTVHands || "$(uname -m)" == x86_64 ]]; then longest=600; fi
+    if [[ -n "${OFFICE_MINUTES:-}" ]]; then
+        # Asked to stop, Xcode still writes down what it knows.
+        (sleep $((OFFICE_MINUTES * 60 > SECONDS ? OFFICE_MINUTES * 60 - SECONDS : 1)); pkill -INT -P $$ xcodebuild) >/dev/null 2>&1 &
+    fi
     xcodebuild -quiet "${project[@]}" -configuration Debug -destination "id=$id" \
         -resultBundlePath "$work/Station.xcresult" -parallel-testing-enabled NO \
         -test-timeouts-enabled YES -default-test-execution-time-allowance "$longest" -maximum-test-execution-time-allowance "$longest" \
