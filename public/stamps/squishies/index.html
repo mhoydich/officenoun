@@ -1,0 +1,1501 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Squish Press · 24 Taba &amp; Mochi Squishy Stamps · Office Noun</title>
+<meta name="description" content="Stamp 24 viral Taba jelly, mochi, and slow-rise bakery squishies with soft-body squish physics, ASMR WebAudio foley, and a live audio-visual beat-loop groove mat.">
+<meta property="og:title" content="Squish Press · Audio-Visual Squishy Stamp Studio · Office Noun">
+<meta property="og:description" content="Hold to squish, release for slow-rise wobble, and press Play Loop to turn your 24 Taba &amp; mochi squishy stamps into a bouncing ASMR audio-visual beat.">
+<meta property="og:image" content="https://officenoun.xyz/stamps/squishies/card.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#fff2f7">
+<link rel="icon" href="../icon-192.png">
+<style>
+:root {
+  --bg: #fff2f7;
+  --card: #fffcfe;
+  --ink: #43284a;
+  --ink-soft: #875e8a;
+  --pink: #e86b9a;
+  --pink-dark: #bc4573;
+  --mint: #53b393;
+  --mint-dark: #37876c;
+  --lilac: #9d7de6;
+  --lilac-dark: #7454bd;
+  --border: #e7bfd3;
+  --border-strong: #c988aa;
+  --shadow: 0 12px 28px rgba(102, 52, 96, 0.13);
+  --font-ui: ui-rounded, "SF Pro Rounded", "Hiragino Maru Gothic ProN", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, monospace;
+}
+* { box-sizing: border-box; }
+html, body {
+  margin: 0; padding: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+body {
+  background-image:
+    radial-gradient(rgba(232, 107, 154, 0.11) 1.5px, transparent 1.5px),
+    radial-gradient(rgba(157, 125, 230, 0.08) 1.5px, #fff2f7 1.5px);
+  background-size: 22px 22px;
+  background-position: 0 0, 11px 11px;
+  min-height: 100vh;
+}
+.app {
+  max-width: 1380px;
+  margin: 0 auto;
+  padding: 12px 16px 28px;
+}
+
+.site-nav {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 8px 14px; margin-bottom: 10px;
+  font-family: var(--font-mono); font-size: 12px; font-weight: 600; color: var(--ink-soft);
+}
+.site-nav a { color: var(--ink); text-decoration: none; border-bottom: 1.5px solid rgba(201, 136, 170, 0.55); }
+.site-nav a:hover { color: var(--pink-dark); border-bottom-color: var(--pink-dark); }
+.site-nav-links { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; }
+
+/* Header */
+.topbar {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 10px 14px;
+  background: var(--card);
+  border: 2.5px solid var(--border-strong);
+  border-radius: 22px;
+  padding: 10px 16px;
+  box-shadow: 0 5px 0 rgba(201, 136, 170, 0.35), var(--shadow);
+}
+.brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.brand-orb {
+  width: 44px; height: 44px; border-radius: 16px; flex: 0 0 auto;
+  background: radial-gradient(circle at 32% 28%, #fff8fb, #ffc1da 55%, #f08cb6 100%);
+  border: 2px solid var(--pink);
+  box-shadow: inset 0 3px 6px rgba(255,255,255,0.9), 0 3px 0 rgba(201, 102, 146, 0.35);
+  display: flex; align-items: center; justify-content: center;
+  overflow: hidden;
+}
+.brand-orb-img {
+  width: 34px; height: 34px;
+  background-repeat: no-repeat; background-size: 600% 400%; background-position: 0% 0%;
+}
+.brand-title h1 { margin: 0; font-size: clamp(18px, 2.3vw, 23px); font-weight: 900; letter-spacing: -0.02em; color: var(--ink); line-height: 1.08; }
+.brand-title span { display: block; font-family: var(--font-mono); font-size: 11px; font-weight: 600; color: var(--ink-soft); text-transform: uppercase; letter-spacing: 0.05em; margin-top: 2px; }
+
+.top-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+.btn {
+  appearance: none;
+  border: 2px solid var(--border-strong);
+  background: var(--card);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: 13px;
+  font-weight: 800;
+  padding: 7px 13px;
+  border-radius: 999px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  box-shadow: 0 3px 0 rgba(186, 122, 158, 0.35);
+  transition: transform 0.14s cubic-bezier(.34,1.56,.64,1), box-shadow 0.12s, background 0.15s;
+  user-select: none;
+  white-space: nowrap;
+}
+.btn:hover { background: #fff4fa; transform: translateY(-1px); }
+.btn:active { transform: translateY(2px) scaleX(1.04) scaleY(0.94); box-shadow: 0 1px 0 rgba(186, 122, 158, 0.35); }
+.btn.pink { background: var(--pink); border-color: var(--pink-dark); color: #fff; box-shadow: 0 3px 0 var(--pink-dark); }
+.btn.pink:hover { background: #f079a6; }
+.btn.mint { background: var(--mint); border-color: var(--mint-dark); color: #fff; box-shadow: 0 3px 0 var(--mint-dark); }
+.btn.mint:hover { background: #5fc2a1; }
+.btn.lilac { background: var(--lilac); border-color: var(--lilac-dark); color: #fff; box-shadow: 0 3px 0 var(--lilac-dark); }
+.btn.lilac:hover { background: #ab8ef0; }
+.btn.active { background: #ffe4f0; border-color: var(--pink-dark); color: #7a2146; }
+.btn.sm { font-size: 12px; padding: 5px 11px; }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+
+.squish-counter {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: linear-gradient(180deg, #fff8fd 0%, #ffe6f2 100%);
+  border: 2px solid #e69ec0;
+  color: #6b2950;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 800;
+}
+
+/* Audio-Visual Groove Transport Bar */
+.groove-bar {
+  margin-top: 12px;
+  background: var(--card);
+  border: 2px solid var(--border-strong);
+  border-radius: 18px;
+  padding: 9px 14px;
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 10px 14px;
+  box-shadow: 0 4px 0 rgba(201, 136, 170, 0.25);
+}
+.groove-left, .groove-right {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px;
+}
+.ctrl-pill {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: #fdf2f8; border: 1.5px solid var(--border); border-radius: 999px;
+  padding: 4px 10px; font-size: 12px; font-weight: 800; color: var(--ink);
+}
+.ctrl-pill label { font-family: var(--font-mono); font-size: 10.5px; text-transform: uppercase; color: var(--ink-soft); }
+.ctrl-pill input[type="range"] { width: 76px; accent-color: var(--pink); cursor: pointer; }
+.seg {
+  display: inline-flex; border: 1.5px solid var(--border-strong); border-radius: 999px; overflow: hidden; background: var(--card);
+}
+.seg button {
+  appearance: none; border: 0; background: transparent; padding: 5px 10px;
+  font-family: var(--font-ui); font-size: 11.5px; font-weight: 800; color: var(--ink); cursor: pointer;
+}
+.seg button + button { border-left: 1px solid rgba(201, 136, 170, 0.45); }
+.seg button.active { background: var(--ink); color: #fff; }
+
+.mat-swatches { display: inline-flex; align-items: center; gap: 6px; }
+.mat-dot {
+  width: 24px; height: 24px; border-radius: 50%; border: 2.5px solid #fff; cursor: pointer;
+  box-shadow: 0 0 0 1.5px var(--border-strong), 0 2px 4px rgba(67,40,74,0.18);
+  transition: transform 0.14s cubic-bezier(.34,1.56,.64,1);
+}
+.mat-dot:hover { transform: scale(1.14); }
+.mat-dot.active { box-shadow: 0 0 0 2.5px var(--pink-dark), 0 3px 6px rgba(67,40,74,0.25); transform: scale(1.15); }
+
+/* Main 2-Column Studio */
+.studio {
+  display: grid;
+  grid-template-columns: minmax(0, 1.48fr) minmax(300px, 0.88fr);
+  gap: 16px;
+  margin-top: 14px;
+  align-items: start;
+}
+@media (max-width: 980px) { .studio { grid-template-columns: 1fr; } }
+
+.mat-panel {
+  background: var(--card);
+  border: 2.5px solid var(--border-strong);
+  border-radius: 24px;
+  padding: 12px;
+  box-shadow: 0 6px 0 rgba(201, 136, 170, 0.3), var(--shadow);
+}
+
+.mat-tip {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+  background: #fff4fa; border: 1.5px dashed var(--border-strong); border-radius: 14px;
+  padding: 6px 12px; margin-bottom: 10px; font-size: 12.5px; color: var(--ink);
+}
+.mat-tip strong { color: var(--pink-dark); }
+
+.canvas-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  border-radius: 18px;
+  overflow: hidden;
+  border: 3px solid var(--border-strong);
+  box-shadow: inset 0 2px 12px rgba(67, 40, 74, 0.14), 0 8px 20px rgba(67, 40, 74, 0.12);
+  touch-action: none;
+  user-select: none;
+}
+#squishCanvas { width: 100%; height: 100%; display: block; cursor: pointer; }
+#squishCanvas.mode-poke { cursor: grab; }
+#squishCanvas.squishing { cursor: grabbing; }
+
+.toast {
+  position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%) translateY(16px);
+  background: rgba(56, 36, 66, 0.92); color: #fff8fc; border: 2px solid #ffbad8;
+  border-radius: 999px; padding: 7px 16px; font-size: 12.5px; font-weight: 800;
+  pointer-events: none; opacity: 0;
+  transition: opacity 0.2s ease, transform 0.26s cubic-bezier(.34,1.56,.64,1);
+  box-shadow: 0 8px 20px rgba(0,0,0,0.28); white-space: nowrap; max-width: calc(100% - 24px);
+  overflow: hidden; text-overflow: ellipsis;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+.inspector {
+  margin-top: 10px; background: #fff5fa; border: 2px solid var(--border); border-radius: 16px;
+  padding: 8px 11px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px;
+}
+.inspector.empty { color: var(--ink-soft); font-size: 12.5px; justify-content: space-between; }
+.insp-group { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 800; color: var(--ink); }
+.insp-group label { font-family: var(--font-mono); font-size: 10.5px; text-transform: uppercase; color: var(--ink-soft); }
+.insp-group input[type="range"] { width: 76px; accent-color: var(--pink); cursor: pointer; }
+
+.stage-footer { margin-top: 10px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.stage-footer-group { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.code-chip {
+  font-family: var(--font-mono); font-size: 11px; background: #fbeaf3; border: 1.5px dashed var(--border-strong);
+  color: var(--ink); padding: 4px 9px; border-radius: 999px; max-width: 185px;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+
+/* Right Column: Squishy Tray */
+.tray-panel {
+  background: var(--card);
+  border: 2.5px solid var(--border-strong);
+  border-radius: 24px;
+  padding: 12px;
+  box-shadow: 0 6px 0 rgba(201, 136, 170, 0.3), var(--shadow);
+}
+.tray-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 9px; }
+.tray-head h2 { margin: 0; font-size: 16.5px; font-weight: 900; color: var(--ink); }
+.tray-head small { display: block; font-size: 11px; color: var(--ink-soft); font-weight: 600; }
+
+.cat-tabs { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 10px; }
+.cat-tab {
+  appearance: none; border: 1.5px solid var(--border-strong); background: #fff6fb; color: var(--ink);
+  font-family: var(--font-ui); font-size: 11.5px; font-weight: 800; padding: 5px 10px; border-radius: 999px; cursor: pointer;
+}
+.cat-tab:hover { background: #ffeaf4; }
+.cat-tab.active { background: var(--ink); border-color: var(--ink); color: #fff; }
+
+.squish-grid {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px;
+  max-height: 550px; overflow-y: auto; padding: 2px 3px 6px 2px;
+}
+@media (max-width: 980px) { .squish-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); max-height: none; } }
+@media (max-width: 520px) { .squish-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+.sq-card {
+  appearance: none; background: #fffafd; border: 2px solid #f0d3e2; border-radius: 16px;
+  padding: 7px 5px 6px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px;
+  transition: transform 0.18s cubic-bezier(.34,1.56,.64,1), border-color 0.15s, box-shadow 0.15s;
+  box-shadow: 0 3px 0 rgba(214, 152, 184, 0.28); position: relative;
+}
+.sq-card:hover { transform: translateY(-3px) scaleX(1.04) scaleY(0.96); border-color: var(--pink); }
+.sq-card.armed {
+  background: #fff0f7; border-color: var(--pink-dark);
+  box-shadow: 0 3px 0 var(--pink-dark), 0 0 0 2.5px rgba(232, 107, 154, 0.24);
+  transform: translateY(-2px);
+}
+.sq-thumb {
+  width: 68px; height: 68px; display: block;
+  background-repeat: no-repeat; background-size: 600% 400%;
+  filter: drop-shadow(0 3px 4px rgba(84, 52, 72, 0.22));
+  pointer-events: none;
+}
+.sq-card span { font-size: 10.5px; font-weight: 800; color: var(--ink); text-align: center; line-height: 1.15; }
+.sq-tag {
+  font-family: var(--font-mono); font-size: 8.5px; text-transform: uppercase;
+  color: var(--ink-soft); background: #fcebf3; padding: 1px 5px; border-radius: 999px;
+}
+
+.armed-bar {
+  margin-top: 9px; padding: 7px 11px; border-radius: 13px; background: #fff0f7;
+  border: 1.5px dashed var(--pink-dark); font-size: 12px; font-weight: 700; color: var(--ink);
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+}
+
+.modal-backdrop {
+  position: fixed; inset: 0; background: rgba(44, 24, 52, 0.56); display: none;
+  align-items: center; justify-content: center; padding: 16px; z-index: 90;
+}
+.modal-backdrop.open { display: flex; }
+.modal-card {
+  width: min(460px, 100%); background: var(--card); border: 3px solid var(--border-strong); border-radius: 22px;
+  padding: 18px; box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+}
+.modal-card h3 { margin: 0 0 6px; font-size: 18px; font-weight: 900; }
+.modal-card p { margin: 0 0 12px; font-size: 13px; color: var(--ink-soft); }
+.modal-card textarea {
+  width: 100%; min-height: 82px; font-family: var(--font-mono); font-size: 12px; padding: 10px;
+  border: 2px solid var(--border-strong); border-radius: 14px; background: #fffafd; color: var(--ink);
+}
+.modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+.kbd-hint { margin-top: 12px; font-size: 11.5px; color: var(--ink-soft); text-align: center; font-family: var(--font-mono); }
+
+@media (max-width: 520px) {
+  .app { padding: 10px 10px 22px; }
+  .topbar, .groove-bar { padding: 9px 11px; }
+  .mat-panel, .tray-panel { padding: 9px; border-radius: 18px; }
+  .sq-thumb { width: 58px; height: 58px; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <nav class="site-nav" aria-label="Office Noun navigation">
+    <div class="site-nav-links">
+      <a href="../../">Office Noun</a><span>·</span>
+      <a href="../">Stamp pad</a><span>·</span>
+      <a href="../passport/">84-stop passport</a><span>·</span>
+      <a href="../603/">The 6:03</a>
+    </div>
+    <div class="site-nav-links">
+      <a href="sheet.jpg">24-Squishy Poster</a><span>·</span>
+      <a href="kit.pdf">Print Sticker Pack (PDF)</a>
+    </div>
+  </nav>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-orb" aria-hidden="true"><span class="brand-orb-img" id="brandOrbImg"></span></div>
+      <div class="brand-title">
+        <h1>Squish Press</h1>
+        <span>24 Taba &amp; Slow-Rise Squishy Stamps · Audio-Visual Groove Mat</span>
+      </div>
+    </div>
+    <div class="top-actions">
+      <span class="squish-counter" title="Total squishes pressed this session">Squishes: <strong id="squishCount">0</strong></span>
+      <button class="btn sm" id="soundBtn" type="button" aria-pressed="true">ASMR Audio: On</button>
+      <button class="btn sm" id="loadCodeBtn" type="button">Load Code</button>
+      <button class="btn sm pink" id="exportPngBtn" type="button">Save 2400×1600 PNG</button>
+    </div>
+  </header>
+
+  <section class="groove-bar" aria-label="Audio-visual squish controls">
+    <div class="groove-left">
+      <button class="btn sm mint" id="playLoopBtn" type="button" aria-pressed="false">▶ Play Loop</button>
+      <span class="ctrl-pill">
+        <label for="bpmSlider">BPM</label>
+        <input id="bpmSlider" type="range" min="70" max="140" value="96">
+        <strong id="bpmVal">96</strong>
+      </span>
+      <span class="ctrl-pill">
+        <label>Feel</label>
+        <span class="seg" id="feelSeg" role="group" aria-label="Squishy physics and ASMR feel">
+          <button type="button" data-feel="jelly" class="active">Taba Jelly</button>
+          <button type="button" data-feel="foam">Slow-Rise</button>
+          <button type="button" data-feel="crinkle">Crinkle Bag</button>
+        </span>
+      </span>
+    </div>
+    <div class="groove-right">
+      <span class="ctrl-pill">
+        <label>Mat</label>
+        <span class="mat-swatches" id="matSwatches"></span>
+      </span>
+      <button class="btn sm lilac" id="presetBtn" type="button" title="Cycle built-in musical squishy layouts">Jam Preset</button>
+    </div>
+  </section>
+
+  <main class="studio">
+    <section class="mat-panel" aria-label="Audio-visual squishy stamping mat">
+      <div class="mat-tip">
+        <span><strong>Hold down</strong> to squish deep &amp; bloom jelly ripples · <strong>Release</strong> for slow-rise rebound · <strong>Height = Pitch</strong> when looping!</span>
+        <button class="btn sm" id="pokeAllBtn" type="button">Squish Wave!</button>
+      </div>
+
+      <div class="canvas-wrap" id="canvasWrap">
+        <canvas id="squishCanvas" width="1200" height="800"></canvas>
+        <div class="toast" id="toast" role="status" aria-live="polite"></div>
+      </div>
+
+      <div class="inspector empty" id="inspector">
+        <span>Hold-stamp any squishy onto the mat — or switch to <strong>Poke &amp; Knead</strong> to drag, squish, and strum placed squishies!</span>
+      </div>
+
+      <div class="stage-footer">
+        <div class="stage-footer-group">
+          <button class="btn sm" id="undoBtn" type="button" disabled>Undo</button>
+          <button class="btn sm" id="surpriseBtn" type="button">Random Drop</button>
+          <button class="btn sm" id="clearBtn" type="button">Clear Mat</button>
+        </div>
+        <div class="stage-footer-group">
+          <span class="code-chip" id="codeChip" title="Shareable Squish Code">SQS1-...</span>
+          <button class="btn sm mint" id="copyCodeBtn" type="button">Copy Link &amp; Code</button>
+        </div>
+      </div>
+    </section>
+
+    <aside class="tray-panel" aria-label="24 Squishy Stamps">
+      <div class="tray-head">
+        <div>
+          <h2>Squishy Capsule Tray</h2>
+          <small>24 Taba silicone, mochi &amp; slow-rise bakery stamps</small>
+        </div>
+        <button class="btn sm" id="pokeModeBtn" type="button" title="Poke, knead, and drag placed squishies">Poke &amp; Knead</button>
+      </div>
+
+      <div class="cat-tabs" id="catTabs" role="tablist"></div>
+      <div class="squish-grid" id="squishGrid"></div>
+
+      <div class="armed-bar" id="armedBar">
+        <span id="armedText">Armed: <strong>Pink Cat Paw</strong> — hold on mat to squish!</span>
+        <button class="btn sm" id="disarmBtn" type="button">Poke Mode</button>
+      </div>
+    </aside>
+  </main>
+
+  <p class="kbd-hint">Shortcuts: Space play/pause loop · Hold to squish deeper · Q/E tilt · [ / ] size · Backspace remove · Cmd/Ctrl+Z undo · 100% local &amp; offline</p>
+</div>
+
+<div class="modal-backdrop" id="loadModal" role="dialog" aria-modal="true" aria-labelledby="loadModalTitle">
+  <div class="modal-card">
+    <h3 id="loadModalTitle">Open a Squish Code</h3>
+    <p>Paste any <code>SQS1-...</code> code or link to restore the exact squishy beat mat locally.</p>
+    <textarea id="codeInput" placeholder="Paste SQS1-... code or URL here"></textarea>
+    <div class="modal-actions">
+      <button class="btn sm" id="cancelLoadBtn" type="button">Cancel</button>
+      <button class="btn sm pink" id="applyLoadBtn" type="button">Load Mat</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  "use strict";
+
+  const CFG = {"spriteUrl":"squishies.webp","squishies":[{"id":"cat-paw","name":"Pink Cat Paw","category":"Taba Paws","mat":"jelly","pitch":4,"accent":"#f7a8c4","subtitle":"Frosted Silicone Toe Beans","width":332,"height":308,"file":"stickers/cat-paw.png","col":0,"row":0,"sx":7,"sy":18,"sw":306,"sh":283},{"id":"mochi-frog","name":"Matcha Mochi Frog","category":"Taba Paws","mat":"mochi","pitch":2,"accent":"#97c987","subtitle":"Dewy Matcha Mochi","width":332,"height":296,"file":"stickers/mochi-frog.png","col":1,"row":0,"sx":327,"sy":24,"sw":306,"sh":272},{"id":"chubby-chick","name":"Butter Chick","category":"Taba Paws","mat":"foam","pitch":5,"accent":"#f9d66b","subtitle":"Flocked Sprout Chick","width":330,"height":335,"file":"stickers/chubby-chick.png","col":2,"row":0,"sx":649,"sy":7,"sw":301,"sh":306},{"id":"berry-bunny","name":"Strawberry Bunny","category":"Taba Paws","mat":"jelly","pitch":6,"accent":"#f89eb6","subtitle":"Milky Jelly Heart Bunny","width":273,"height":350,"file":"stickers/berry-bunny.png","col":3,"row":0,"sx":1001,"sy":7,"sw":238,"sh":306},{"id":"shiba-bun","name":"Sleepy Shiba Bun","category":"Taba Paws","mat":"foam","pitch":1,"accent":"#e2a266","subtitle":"Toasted Steamed Bun","width":342,"height":306,"file":"stickers/shiba-bun.png","col":4,"row":0,"sx":1287,"sy":23,"sw":306,"sh":273},{"id":"lava-axolotl","name":"Lilac Axolotl","category":"Taba Paws","mat":"jelly","pitch":7,"accent":"#cfa5eb","subtitle":"Star-Glitter Gummy","width":354,"height":313,"file":"stickers/lava-axolotl.png","col":5,"row":0,"sx":1607,"sy":25,"sw":306,"sh":270},{"id":"butter-toast","name":"Butter Toast","category":"Bakery","mat":"foam","pitch":0,"accent":"#e5ad5b","subtitle":"Slow-Rise Shokupan","width":309,"height":338,"file":"stickers/butter-toast.png","col":0,"row":1,"sx":20,"sy":327,"sw":279,"sh":306},{"id":"melonpan","name":"Sugar Melonpan","category":"Bakery","mat":"foam","pitch":3,"accent":"#f1c76b","subtitle":"Crystal Crust Bun","width":350,"height":288,"file":"stickers/melonpan.png","col":1,"row":1,"sx":327,"sy":354,"sw":306,"sh":251},{"id":"shortcake","name":"Shortcake Slice","category":"Bakery","mat":"foam","pitch":5,"accent":"#f38ca2","subtitle":"Whipped Jelly Berry","width":313,"height":317,"file":"stickers/shortcake.png","col":2,"row":1,"sx":649,"sy":327,"sw":302,"sh":306},{"id":"bao-dumpling","name":"Steamed Bao","category":"Bakery","mat":"mochi","pitch":4,"accent":"#e6dfd5","subtitle":"Silky Pleated Dim Sum","width":345,"height":291,"file":"stickers/bao-dumpling.png","col":3,"row":1,"sx":967,"sy":351,"sw":306,"sh":258},{"id":"croissant","name":"Golden Croissant","category":"Bakery","mat":"foam","pitch":2,"accent":"#d8954a","subtitle":"Buttery Slow-Rise","width":371,"height":231,"file":"stickers/croissant.png","col":4,"row":1,"sx":1287,"sy":385,"sw":306,"sh":190},{"id":"macaron","name":"Matcha Macaron","category":"Bakery","mat":"mochi","pitch":6,"accent":"#9ec98d","subtitle":"Berry Cream & Pearls","width":308,"height":291,"file":"stickers/macaron.png","col":5,"row":1,"sx":1607,"sy":335,"sw":306,"sh":289},{"id":"boba-cup","name":"Brown Sugar Boba","category":"Sweets","mat":"jelly","pitch":1,"accent":"#d9a277","subtitle":"Silicone Tapioca Cup","width":246,"height":349,"file":"stickers/boba-cup.png","col":0,"row":2,"sx":52,"sy":647,"sw":215,"sh":306},{"id":"milk-carton","name":"Berry Milk Carton","category":"Sweets","mat":"mochi","pitch":5,"accent":"#f7a4be","subtitle":"Plump Strawberry Milk","width":273,"height":331,"file":"stickers/milk-carton.png","col":1,"row":2,"sx":354,"sy":647,"sw":252,"sh":306},{"id":"gummy-bear","name":"Star Gummy Bear","category":"Sweets","mat":"jelly","pitch":7,"accent":"#ffae7a","subtitle":"Translucent Star Jelly","width":242,"height":337,"file":"stickers/gummy-bear.png","col":2,"row":2,"sx":690,"sy":647,"sw":219,"sh":306},{"id":"wafer-cookie","name":"Taba Cream Cookie","category":"Sweets","mat":"crinkle","pitch":0,"accent":"#75d4c5","subtitle":"Mint Cream Sandwich","width":293,"height":279,"file":"stickers/wafer-cookie.png","col":3,"row":2,"sx":967,"sy":654,"sw":306,"sh":291},{"id":"sparkle-donut","name":"Sparkle Donut","category":"Sweets","mat":"foam","pitch":4,"accent":"#f694b8","subtitle":"Glazed Sprinkle Ring","width":312,"height":293,"file":"stickers/sparkle-donut.png","col":4,"row":2,"sx":1287,"sy":656,"sw":306,"sh":287},{"id":"peach-cube","name":"Peachy Jelly Cube","category":"Sweets","mat":"jelly","pitch":6,"accent":"#fcb59d","subtitle":"Frosted Fruit Ice Cube","width":284,"height":288,"file":"stickers/peach-cube.png","col":5,"row":2,"sx":1609,"sy":647,"sw":301,"sh":306},{"id":"mochi-cloud","name":"Rainbow Cloud","category":"Cozy","mat":"mochi","pitch":7,"accent":"#9ed5f5","subtitle":"Cotton-Candy Mochi","width":346,"height":268,"file":"stickers/mochi-cloud.png","col":0,"row":3,"sx":7,"sy":1001,"sw":306,"sh":237},{"id":"star-pillow","name":"Star Pillow","category":"Cozy","mat":"foam","pitch":6,"accent":"#f7dc7e","subtitle":"Flocked Dream Star","width":354,"height":341,"file":"stickers/star-pillow.png","col":1,"row":3,"sx":327,"sy":973,"sw":306,"sh":294},{"id":"blush-peach","name":"Velvet Peach","category":"Cozy","mat":"foam","pitch":3,"accent":"#f9a492","subtitle":"Fuzz Peach & Jelly Leaf","width":314,"height":323,"file":"stickers/blush-peach.png","col":2,"row":3,"sx":651,"sy":967,"sw":297,"sh":306},{"id":"onigiri","name":"Mochi Onigiri","category":"Cozy","mat":"mochi","pitch":2,"accent":"#87969e","subtitle":"Rice Ball & Nori Wrap","width":325,"height":307,"file":"stickers/onigiri.png","col":3,"row":3,"sx":967,"sy":975,"sw":306,"sh":289},{"id":"pastel-pad","name":"Pastel Jelly Pad","category":"Cozy","mat":"crinkle","pitch":5,"accent":"#9bd9c7","subtitle":"Candy-Button Mini Pad","width":378,"height":265,"file":"stickers/pastel-pad.png","col":4,"row":3,"sx":1287,"sy":1013,"sw":306,"sh":214},{"id":"heart-gem","name":"Rose Quartz Heart","category":"Cozy","mat":"jelly","pitch":8,"accent":"#f598b9","subtitle":"Micro-Bead Jelly Gem","width":328,"height":288,"file":"stickers/heart-gem.png","col":5,"row":3,"sx":1607,"sy":986,"sw":306,"sh":268}]};
+  const SQUISHIES = CFG.squishies;
+  const SPRITE_URL = CFG.spriteUrl;
+  const SQ_MAP = new Map(SQUISHIES.map((s, i) => [s.id, { ...s, idx: i }]));
+  const CATEGORIES = ["All", "Taba Paws", "Bakery", "Sweets", "Cozy"];
+  const STORAGE_KEY = "office-noun-squish-press-v1";
+
+  // 5 Tactile Studio Mats (zero external assets, pure rich canvas rendering!)
+  const MATS = [
+    { id: "pink", name: "Milky Pink", bg: "#fff1f6", bg2: "#ffe3ee", grid: "rgba(226, 152, 186, 0.28)", dark: false, dot: "#ffb8d4", wave: "#e86b9a", beam: "rgba(232, 107, 154, 0.42)" },
+    { id: "matcha", name: "Matcha Cream", bg: "#f2f8ef", bg2: "#e1f0dc", grid: "rgba(130, 178, 124, 0.26)", dark: false, dot: "#a6d49b", wave: "#4d9c6b", beam: "rgba(77, 156, 107, 0.40)" },
+    { id: "sky", name: "Sky Jelly", bg: "#eef7ff", bg2: "#dcedff", grid: "rgba(122, 176, 224, 0.26)", dark: false, dot: "#9fd2fa", wave: "#4b95d6", beam: "rgba(75, 149, 214, 0.40)" },
+    { id: "bakery", name: "Bakery Check", bg: "#fff7e8", bg2: "#fcead0", grid: "rgba(216, 166, 104, 0.24)", dark: false, dot: "#f7cd88", wave: "#d68438", beam: "rgba(214, 132, 56, 0.40)" },
+    { id: "midnight", name: "Midnight Glow", bg: "#291e3d", bg2: "#1d142e", grid: "rgba(168, 134, 224, 0.18)", dark: true, dot: "#49346e", wave: "#ff9ed0", beam: "rgba(255, 186, 226, 0.55)" },
+  ];
+
+  // Musical Pentatonic + Lydian Frequencies (C4..E6 — always dreamy & consonant!)
+  const SCALE_HZ = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25, 587.33, 659.25, 783.99, 880.00, 1046.50];
+
+  // 3 Built-In Musical Audio-Visual Jam Presets
+  const PRESETS = [
+    {
+      name: "Mochi Rain", mat: "pink", bpm: 96, feel: "jelly",
+      items: [
+        { id: "cat-paw", x: 0.14, y: 0.62, s: 1.05, r: -6 },
+        { id: "mochi-frog", x: 0.26, y: 0.36, s: 0.96, r: 4 },
+        { id: "butter-toast", x: 0.38, y: 0.68, s: 0.98, r: -3 },
+        { id: "shortcake", x: 0.50, y: 0.42, s: 1.02, r: 3 },
+        { id: "boba-cup", x: 0.62, y: 0.66, s: 0.96, r: -5 },
+        { id: "mochi-cloud", x: 0.74, y: 0.30, s: 1.00, r: 4 },
+        { id: "lava-axolotl", x: 0.86, y: 0.56, s: 1.04, r: 6 },
+      ],
+    },
+    {
+      name: "Bakery Bounce", mat: "bakery", bpm: 104, feel: "foam",
+      items: [
+        { id: "butter-toast", x: 0.14, y: 0.58, s: 1.08, r: -4 },
+        { id: "melonpan", x: 0.28, y: 0.34, s: 0.98, r: 5 },
+        { id: "bao-dumpling", x: 0.41, y: 0.66, s: 1.02, r: -3 },
+        { id: "croissant", x: 0.55, y: 0.42, s: 1.06, r: 3 },
+        { id: "shortcake", x: 0.70, y: 0.64, s: 1.02, r: -4 },
+        { id: "macaron", x: 0.84, y: 0.34, s: 1.02, r: 6 },
+      ],
+    },
+    {
+      name: "Taba Midnight", mat: "midnight", bpm: 92, feel: "crinkle",
+      items: [
+        { id: "cat-paw", x: 0.15, y: 0.54, s: 1.08, r: -7 },
+        { id: "gummy-bear", x: 0.28, y: 0.32, s: 0.96, r: 6 },
+        { id: "wafer-cookie", x: 0.41, y: 0.70, s: 1.04, r: -4 },
+        { id: "peach-cube", x: 0.54, y: 0.42, s: 1.00, r: 5 },
+        { id: "sparkle-donut", x: 0.68, y: 0.66, s: 1.02, r: -3 },
+        { id: "heart-gem", x: 0.79, y: 0.30, s: 0.98, r: 8 },
+        { id: "lava-axolotl", x: 0.88, y: 0.56, s: 1.06, r: -5 },
+      ],
+    },
+  ];
+
+  // Safe localStorage wrapper
+  const store = {
+    get(k) { try { return window.localStorage.getItem(k); } catch { return null; } },
+    set(k, v) { try { window.localStorage.setItem(k, v); } catch {} }
+  };
+
+  // WebAudio ASMR + Musical Synthesizer with Real-Time AnalyserNode
+  let audioCtx = null, masterGain = null, analyser = null, waveData = null;
+  let soundEnabled = true;
+
+  function ensureAudio() {
+    if (!soundEnabled) return null;
+    if (!audioCtx) {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return null;
+      audioCtx = new Ctx();
+      masterGain = audioCtx.createGain();
+      masterGain.gain.value = 0.72;
+      analyser = audioCtx.createAnalyser();
+      analyser.fftSize = 128;
+      waveData = new Uint8Array(analyser.frequencyBinCount);
+      masterGain.connect(analyser);
+      analyser.connect(audioCtx.destination);
+    }
+    if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+    return audioCtx;
+  }
+
+  function noteHzFor(item) {
+    // Higher on mat (smaller y) = higher note in dreamy pentatonic scale
+    const norm = Math.max(0, Math.min(0.999, 1 - (item.y - 0.12) / 0.76));
+    const idx = Math.floor(norm * SCALE_HZ.length);
+    const scaleBias = item.s > 1.25 ? 0.5 : (item.s < 0.72 ? 1.5 : 1.0);
+    return SCALE_HZ[idx] * scaleBias;
+  }
+
+  function playSquishDown(item, feel) {
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    try {
+      // Soft tactile silicone/foam compression noise
+      const dur = feel === "foam" ? 0.16 : 0.10;
+      const buf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * dur), ctx.sampleRate);
+      const ch = buf.getChannelData(0);
+      for (let i = 0; i < ch.length; i++) {
+        const env = Math.sin((Math.PI * i) / ch.length);
+        ch[i] = (Math.random() * 2 - 1) * env * (feel === "crinkle" ? 0.9 : 0.45);
+      }
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      const filt = ctx.createBiquadFilter();
+      filt.type = feel === "crinkle" ? "highpass" : "bandpass";
+      filt.frequency.setValueAtTime(feel === "crinkle" ? 2600 : (feel === "foam" ? 720 : 1100), now);
+      filt.frequency.exponentialRampToValueAtTime(feel === "crinkle" ? 4800 : 420, now + dur);
+      filt.Q.value = feel === "jelly" ? 3.5 : 1.5;
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(feel === "crinkle" ? 0.16 : 0.22, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+      src.connect(filt).connect(g).connect(masterGain);
+      src.start(now);
+
+      // Soft warm sub-thump
+      const osc = ctx.createOscillator();
+      const og = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(145, now);
+      osc.frequency.exponentialRampToValueAtTime(68, now + 0.09);
+      og.gain.setValueAtTime(0.24, now);
+      og.gain.exponentialRampToValueAtTime(0.001, now + 0.10);
+      osc.connect(og).connect(masterGain);
+      osc.start(now); osc.stop(now + 0.11);
+    } catch {}
+  }
+
+  function playCrinkleTick() {
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    try {
+      const buf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * 0.028), ctx.sampleRate);
+      const ch = buf.getChannelData(0);
+      for (let i = 0; i < ch.length; i++) ch[i] = (Math.random() * 2 - 1) * (1 - i / ch.length);
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      const hp = ctx.createBiquadFilter();
+      hp.type = "bandpass";
+      hp.frequency.value = 3400 + Math.random() * 2400;
+      hp.Q.value = 2.2;
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.11, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.028);
+      src.connect(hp).connect(g).connect(masterGain);
+      src.start(now);
+    } catch {}
+  }
+
+  function playSquishPop(item, feel, intensity = 0.85) {
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const hz = noteHzFor(item);
+    try {
+      // 1) Juicy bubble/jelly pitch-bent bloop!
+      const pop = ctx.createOscillator();
+      const pg = ctx.createGain();
+      pop.type = feel === "foam" ? "triangle" : "sine";
+      const startHz = feel === "jelly" ? hz * 0.65 : hz * 0.88;
+      pop.frequency.setValueAtTime(startHz, now);
+      pop.frequency.exponentialRampToValueAtTime(hz, now + (feel === "foam" ? 0.11 : 0.055));
+      pg.gain.setValueAtTime(0.22 * intensity, now);
+      pg.gain.exponentialRampToValueAtTime(0.001, now + (feel === "foam" ? 0.48 : 0.28));
+      pop.connect(pg).connect(masterGain);
+      pop.start(now); pop.stop(now + 0.50);
+
+      // 2) Sparkling kalimba / music-box overtone chime
+      const bell = ctx.createOscillator();
+      const bg = ctx.createGain();
+      bell.type = "sine";
+      bell.frequency.setValueAtTime(hz * 2, now + 0.02);
+      bg.gain.setValueAtTime(0.09 * intensity, now + 0.02);
+      bg.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
+      bell.connect(bg).connect(masterGain);
+      bell.start(now + 0.02); bell.stop(now + 0.36);
+
+      // 3) Slow-rise foam whisper OR cellophane crinkle shimmer
+      if (feel === "foam") {
+        const dur = 0.32;
+        const buf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * dur), ctx.sampleRate);
+        const ch = buf.getChannelData(0);
+        for (let i = 0; i < ch.length; i++) ch[i] = (Math.random() * 2 - 1) * Math.sin((Math.PI * i) / ch.length);
+        const src = ctx.createBufferSource(); src.buffer = buf;
+        const lp = ctx.createBiquadFilter(); lp.type = "bandpass";
+        lp.frequency.setValueAtTime(520, now); lp.frequency.exponentialRampToValueAtTime(1600, now + dur);
+        const ng = ctx.createGain(); ng.gain.setValueAtTime(0.08 * intensity, now); ng.gain.exponentialRampToValueAtTime(0.001, now + dur);
+        src.connect(lp).connect(ng).connect(masterGain); src.start(now);
+      } else if (feel === "crinkle") {
+        playCrinkleTick();
+      }
+    } catch {}
+  }
+
+  // State
+  let uidSeq = 1;
+  function makeItem(raw) {
+    return {
+      uid: uidSeq++,
+      id: raw.id,
+      x: raw.x, y: raw.y,
+      s: raw.s ?? 1.0,
+      r: raw.r ?? 0,
+      // Real-time soft-body spring physics state:
+      press: 0,      // 0..1 current hold compression
+      vel: 0,        // spring velocity for jelly wobble
+      disp: 0,       // displacement (-1..+1): positive = squished flat, negative = tall stretch
+      slowRise: 0,   // 0..1 slow-rise memory-foam dimple recovery
+      glow: 0,       // 0..1 audio-visual highlight flash
+    };
+  }
+
+  const state = {
+    matId: PRESETS[0].mat,
+    feel: PRESETS[0].feel,
+    bpm: PRESETS[0].bpm,
+    presetIdx: 0,
+    category: "All",
+    armedId: "cat-paw",
+    selectedUid: null,
+    playing: false,
+    playhead: 0,
+    lastBeatX: 0,
+    squishCount: 0,
+    items: PRESETS[0].items.map(makeItem),
+    undoStack: [],
+    ripples: [],
+    particles: [],
+    pointer: { x: 0.5, y: 0.5, inside: false },
+  };
+
+  let spriteImg = null;
+  let spriteReady = false;
+
+  function currentMat() { return MATS.find(m => m.id === state.matId) || MATS[0]; }
+  function getSelected() { return state.selectedUid ? state.items.find(it => it.uid === state.selectedUid) || null : null; }
+
+  function pushUndo() {
+    state.undoStack.push(state.items.map(({ id, x, y, s, r }) => ({ id, x, y, s, r })));
+    if (state.undoStack.length > 40) state.undoStack.shift();
+    document.getElementById("undoBtn").disabled = state.undoStack.length === 0;
+  }
+
+  function saveState() {
+    store.set(STORAGE_KEY, JSON.stringify({
+      matId: state.matId, feel: state.feel, bpm: state.bpm, squishCount: state.squishCount,
+      items: state.items.map(({ id, x, y, s, r }) => ({ id, x, y, s, r })),
+    }));
+    updateCodeUI();
+  }
+
+  function loadPersisted() {
+    const raw = store.get(STORAGE_KEY);
+    if (!raw) return;
+    try {
+      const d = JSON.parse(raw);
+      if (MATS.some(m => m.id === d.matId)) state.matId = d.matId;
+      if (["jelly", "foam", "crinkle"].includes(d.feel)) state.feel = d.feel;
+      if (typeof d.bpm === "number") state.bpm = Math.max(70, Math.min(140, d.bpm));
+      if (typeof d.squishCount === "number") state.squishCount = d.squishCount;
+      if (Array.isArray(d.items)) {
+        state.items = d.items.filter(it => SQ_MAP.has(it.id)).map(makeItem);
+      }
+    } catch {}
+  }
+
+  // Shareable Squish Code (SQS1-...)
+  function encodeCode() {
+    const matIdx = Math.max(0, MATS.findIndex(m => m.id === state.matId));
+    const feelIdx = Math.max(0, ["jelly", "foam", "crinkle"].indexOf(state.feel));
+    const rows = state.items.map(it => [
+      SQ_MAP.get(it.id).idx, Math.round(it.x * 1000), Math.round(it.y * 1000),
+      Math.round(it.s * 100), Math.round(it.r),
+    ]);
+    const json = JSON.stringify({ v: 1, m: matIdx, f: feelIdx, b: state.bpm, i: rows });
+    const b64 = btoa(unescape(encodeURIComponent(json))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    return "SQS1-" + b64;
+  }
+
+  function decodeCode(str) {
+    let clean = String(str || "").trim();
+    const h = clean.indexOf("#SQS1-"); if (h >= 0) clean = clean.slice(h + 1);
+    const c = clean.indexOf("SQS1-"); if (c >= 0) clean = clean.slice(c);
+    if (!clean.startsWith("SQS1-")) throw new Error("Code must start with SQS1-");
+    let b64 = clean.slice(5).replace(/-/g, "+").replace(/_/g, "/");
+    while (b64.length % 4) b64 += "=";
+    const d = JSON.parse(decodeURIComponent(escape(atob(b64))));
+    if (!d || d.v !== 1 || !Array.isArray(d.i)) throw new Error("Invalid Squish Code");
+    const items = d.i.map(r => {
+      const sq = SQUISHIES[r[0]]; if (!sq) return null;
+      return makeItem({
+        id: sq.id,
+        x: Math.max(0.04, Math.min(0.96, r[1] / 1000)),
+        y: Math.max(0.06, Math.min(0.94, r[2] / 1000)),
+        s: Math.max(0.45, Math.min(1.85, r[3] / 100)),
+        r: Math.max(-180, Math.min(180, r[4])),
+      });
+    }).filter(Boolean);
+    return {
+      matId: (MATS[d.m] || MATS[0]).id,
+      feel: ["jelly", "foam", "crinkle"][d.f] || "jelly",
+      bpm: Math.max(70, Math.min(140, d.b || 96)),
+      items,
+    };
+  }
+
+  let toastTimer = null;
+  function showToast(msg) {
+    const el = document.getElementById("toast");
+    el.textContent = msg; el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove("show"), 2300);
+  }
+
+  function incSquishCount() {
+    state.squishCount++;
+    document.getElementById("squishCount").textContent = String(state.squishCount);
+  }
+
+  function triggerSquishVisual(item, intensity = 0.85, playAudio = true) {
+    const meta = SQ_MAP.get(item.id);
+    const feel = state.feel;
+    item.glow = 1.0;
+    if (feel === "foam") {
+      item.slowRise = Math.max(item.slowRise, 0.72 * intensity);
+      item.disp = Math.max(item.disp, 0.52 * intensity);
+      item.vel = -0.25 * intensity;
+    } else {
+      item.disp = Math.max(item.disp, 0.44 * intensity);
+      item.vel = -1.65 * intensity;
+    }
+    if (playAudio) playSquishPop(item, feel, intensity);
+
+    // Expanding jelly shockwave rings
+    state.ripples.push({
+      x: item.x * 1200, y: item.y * 800,
+      r: 36 * item.s, maxR: (155 + 75 * intensity) * item.s,
+      color: meta.accent, alpha: 0.75 * intensity, width: 5.5,
+    });
+    if (intensity > 0.65) {
+      state.ripples.push({
+        x: item.x * 1200, y: item.y * 800,
+        r: 20 * item.s, maxR: (110 + 50 * intensity) * item.s,
+        color: "#ffffff", alpha: 0.55 * intensity, width: 3,
+      });
+    }
+
+    // Floating pastel micro-sparkles, hearts & foam bubbles
+    const pCount = Math.round(7 + intensity * 10);
+    const colors = [meta.accent, "#ffffff", "#ffe2f0", "#c9f2e4", "#ffe99e"];
+    for (let i = 0; i < pCount; i++) {
+      const a = (Math.PI * 2 * i) / pCount + (Math.random() - 0.5) * 0.4;
+      const spd = 1.2 + Math.random() * (2.6 + intensity * 2.2);
+      state.particles.push({
+        x: item.x * 1200, y: item.y * 800,
+        vx: Math.cos(a) * spd, vy: Math.sin(a) * spd - 1.1,
+        size: 4 + Math.random() * 5.5,
+        color: colors[i % colors.length],
+        shape: i % 3 === 0 ? "star" : (i % 3 === 1 ? "bubble" : "heart"),
+        life: 1.0, decay: 0.02 + Math.random() * 0.012,
+      });
+    }
+
+    // Sympathetic soft-body wobble on nearby squishies!
+    for (const other of state.items) {
+      if (other.uid === item.uid) continue;
+      const d = Math.hypot(other.x - item.x, other.y - item.y);
+      if (d < 0.28) {
+        const push = (1 - d / 0.28) * 0.28 * intensity;
+        other.vel -= push * 3.0;
+        other.disp = Math.min(0.6, other.disp + push * 0.5);
+      }
+    }
+  }
+
+  function getBox(item) {
+    const meta = SQ_MAP.get(item.id);
+    const base = 188;
+    const ratio = base / Math.max(meta.sw, meta.sh);
+    return { cx: item.x * 1200, cy: item.y * 800, w: meta.sw * ratio * item.s, h: meta.sh * ratio * item.s };
+  }
+
+  function drawStar(c, x, y, r) {
+    c.beginPath();
+    for (let i = 0; i < 8; i++) {
+      const a = (i * Math.PI) / 4;
+      const rad = i % 2 === 0 ? r : r * 0.34;
+      if (i === 0) c.moveTo(x + Math.cos(a) * rad, y + Math.sin(a) * rad);
+      else c.lineTo(x + Math.cos(a) * rad, y + Math.sin(a) * rad);
+    }
+    c.closePath(); c.fill();
+  }
+
+  function drawHeart(c, x, y, r) {
+    c.beginPath();
+    c.moveTo(x, y + r * 0.6);
+    c.bezierCurveTo(x - r, y, x - r, y - r * 0.85, x, y - r * 0.25);
+    c.bezierCurveTo(x + r, y - r * 0.85, x + r, y, x, y + r * 0.6);
+    c.fill();
+  }
+
+  function drawMatBackground(c, W, H, mat) {
+    const grad = c.createLinearGradient(0, 0, 0, H);
+    grad.addColorStop(0, mat.bg);
+    grad.addColorStop(1, mat.bg2);
+    c.fillStyle = grad;
+    c.fillRect(0, 0, W, H);
+
+    // Subtle tactile silicone desk-mat grid (or bakery gingham)
+    const step = W / 24;
+    if (mat.id === "bakery") {
+      c.fillStyle = "rgba(240, 194, 134, 0.14)";
+      for (let gx = 0; gx < 24; gx += 2) c.fillRect(gx * step, 0, step, H);
+      for (let gy = 0; gy < 16; gy += 2) c.fillRect(0, gy * step, W, step);
+    } else {
+      c.strokeStyle = mat.grid;
+      c.lineWidth = Math.max(1, W / 900);
+      c.beginPath();
+      for (let x = step; x < W; x += step) { c.moveTo(x, 0); c.lineTo(x, H); }
+      for (let y = step; y < H; y += step) { c.moveTo(0, y); c.lineTo(W, y); }
+      c.stroke();
+    }
+
+    // Subtle horizontal pitch guide bands (very faint, hints that height = pitch)
+    c.strokeStyle = mat.dark ? "rgba(255,220,245,0.06)" : "rgba(180,120,150,0.08)";
+    c.lineWidth = Math.max(1, W / 800);
+    c.setLineDash([W / 120, W / 90]);
+    for (let i = 1; i <= 4; i++) {
+      const y = (H * i) / 5;
+      c.beginPath(); c.moveTo(0, y); c.lineTo(W, y); c.stroke();
+    }
+    c.setLineDash([]);
+  }
+
+  function drawSquishyOnCtx(c, item, mul = 1, opts = {}) {
+    if (!spriteImg) return;
+    const meta = SQ_MAP.get(item.id);
+    const box = getBox(item);
+
+    // Soft-body squish deformation: combine hold pressure + spring displacement + slow-rise dimple
+    const squash = opts.forExport ? 0 : Math.max(-0.35, Math.min(0.65, item.press * 0.42 + item.disp * 0.34 + item.slowRise * 0.28));
+    const scaleX = 1 + squash * 0.56;
+    const scaleY = 1 - squash * 0.42;
+    const sinkY = squash * 16 * mul;
+
+    c.save();
+    c.translate(box.cx * mul, (box.cy * mul) + sinkY);
+    c.rotate((item.r * Math.PI) / 180);
+
+    // Active glow halo when squished or triggered by playhead
+    if (item.glow > 0.04 && !opts.forExport) {
+      const rad = Math.max(box.w, box.h) * 0.72 * mul;
+      const g = c.createRadialGradient(0, 0, rad * 0.15, 0, 0, rad);
+      g.addColorStop(0, meta.accent + "66");
+      g.addColorStop(1, meta.accent + "00");
+      c.fillStyle = g;
+      c.beginPath(); c.arc(0, 0, rad, 0, Math.PI * 2); c.fill();
+    }
+
+    c.scale(scaleX, scaleY);
+
+    const w = box.w * mul, h = box.h * mul;
+
+    // Soft cushion shadow (flattens & tightens when squished!)
+    c.save();
+    c.shadowColor = currentMat().dark ? "rgba(8, 3, 18, 0.58)" : "rgba(96, 52, 82, 0.28)";
+    c.shadowBlur = Math.max(3, (14 - squash * 12) * mul);
+    c.shadowOffsetX = 2 * mul;
+    c.shadowOffsetY = Math.max(2, (9 - squash * 7) * mul);
+    c.drawImage(spriteImg, meta.sx, meta.sy, meta.sw, meta.sh, -w / 2, -h / 2, w, h);
+    c.restore();
+
+    // Translucent glossy Crinkle Bag cellophane sleeve overlay!
+    if (state.feel === "crinkle") {
+      c.save();
+      c.strokeStyle = "rgba(255, 255, 255, 0.62)";
+      c.fillStyle = "rgba(255, 255, 255, 0.12)";
+      c.lineWidth = 2.2 * mul;
+      c.beginPath();
+      c.roundRect(-w * 0.56, -h * 0.56, w * 1.12, h * 1.12, 18 * mul);
+      c.fill(); c.stroke();
+      // Diagonal glossy cellophane highlight stripe
+      c.strokeStyle = "rgba(255, 255, 255, 0.45)";
+      c.lineWidth = 6 * mul;
+      c.beginPath();
+      c.moveTo(-w * 0.38, -h * 0.44);
+      c.lineTo(w * 0.34, h * 0.42);
+      c.stroke();
+      c.restore();
+    }
+
+    // Glossy jelly wet highlight sheen while pressed
+    if (squash > 0.12 && !opts.forExport) {
+      c.save();
+      c.fillStyle = `rgba(255, 255, 255, ${Math.min(0.42, squash * 0.45)})`;
+      c.beginPath();
+      c.ellipse(-w * 0.16, -h * 0.18, w * 0.24, h * 0.11, -0.35, 0, Math.PI * 2);
+      c.fill();
+      c.restore();
+    }
+
+    // Selection outline
+    if (opts.selected && !opts.forExport) {
+      c.save();
+      c.strokeStyle = "#ffffff"; c.lineWidth = 4 * mul;
+      c.setLineDash([9 * mul, 7 * mul]);
+      c.strokeRect(-w / 2 - 6 * mul, -h / 2 - 6 * mul, w + 12 * mul, h + 12 * mul);
+      c.strokeStyle = "#e86b9a"; c.lineWidth = 2.2 * mul;
+      c.strokeRect(-w / 2 - 6 * mul, -h / 2 - 6 * mul, w + 12 * mul, h + 12 * mul);
+      c.restore();
+    }
+    c.restore();
+  }
+
+  // Main Animation, Physics & Audio-Visual Loop
+  const canvas = document.getElementById("squishCanvas");
+  const ctx = canvas.getContext("2d");
+  let lastTs = performance.now();
+  let activeHold = null; // { item, mode: 'stamp'|'poke', offX, offY, lastCrinkle }
+
+  function tick(now) {
+    const dt = Math.min(0.05, (now - lastTs) / 1000);
+    lastTs = now;
+
+    if (!spriteReady) { requestAnimationFrame(tick); return; }
+
+    // 1) Update hold pressure & spring soft-body physics on every squishy
+    for (const it of state.items) {
+      if (activeHold && activeHold.item.uid === it.uid) {
+        it.press = Math.min(1.0, it.press + dt * 2.1);
+        it.glow = Math.max(it.glow, it.press * 0.75);
+      } else {
+        it.press = Math.max(0, it.press - dt * 6.0);
+      }
+
+      // Harmonic jelly spring physics
+      const stiffness = state.feel === "foam" ? 42 : 145;
+      const damping = state.feel === "foam" ? 11 : 6.2;
+      const acc = -stiffness * it.disp - damping * it.vel;
+      it.vel += acc * dt;
+      it.disp += it.vel * dt;
+      if (Math.abs(it.disp) < 0.002 && Math.abs(it.vel) < 0.002) { it.disp = 0; it.vel = 0; }
+
+      // Luxurious Slow-Rise memory foam recovery (~1.4s smooth expansion!)
+      if (it.slowRise > 0) {
+        it.slowRise = Math.max(0, it.slowRise - dt * 0.68);
+      }
+      if (it.glow > 0) {
+        it.glow = Math.max(0, it.glow - dt * 1.9);
+      }
+    }
+
+    // 2) Update Audio-Visual Beat Loop Playhead
+    if (state.playing) {
+      const barsPerSec = state.bpm / 60 / 4; // 1 full sweep = 4 beats (1 bar)
+      const prevX = state.playhead;
+      state.playhead = (state.playhead + dt * barsPerSec) % 1;
+      for (const it of state.items) {
+        const crossed = state.playhead >= prevX
+          ? (it.x >= prevX && it.x < state.playhead)
+          : (it.x >= prevX || it.x < state.playhead);
+        if (crossed) {
+          triggerSquishVisual(it, 0.82, true);
+        }
+      }
+    }
+
+    // 3) Render Studio Mat
+    const mat = currentMat();
+    drawMatBackground(ctx, 1200, 800, mat);
+
+    // 4) Render expanding jelly shockwave ripples
+    for (let i = state.ripples.length - 1; i >= 0; i--) {
+      const rp = state.ripples[i];
+      rp.r += (rp.maxR - rp.r) * Math.min(1, dt * 6.5) + 45 * dt;
+      rp.alpha -= dt * 1.15;
+      if (rp.alpha <= 0.01) { state.ripples.splice(i, 1); continue; }
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, rp.alpha);
+      ctx.strokeStyle = rp.color;
+      ctx.lineWidth = rp.width * (0.4 + rp.alpha);
+      ctx.beginPath();
+      ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // 5) Render Live Audio Oscilloscope / Jelly Waveform Ribbon along bottom of mat
+    ctx.save();
+    ctx.strokeStyle = mat.wave;
+    ctx.globalAlpha = mat.dark ? 0.65 : 0.45;
+    ctx.lineWidth = 3.5;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    const baseY = 762;
+    if (analyser && waveData) {
+      analyser.getByteTimeDomainData(waveData);
+      for (let i = 0; i < waveData.length; i++) {
+        const x = (i / (waveData.length - 1)) * 1200;
+        const v = (waveData[i] - 128) / 128;
+        const y = baseY + v * 46;
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+    } else {
+      ctx.moveTo(0, baseY); ctx.lineTo(1200, baseY);
+    }
+    ctx.stroke();
+    ctx.restore();
+
+    // 6) Render Playhead Beam when looping
+    if (state.playing) {
+      const px = state.playhead * 1200;
+      const beam = ctx.createLinearGradient(px - 36, 0, px + 8, 0);
+      beam.addColorStop(0, "rgba(255,255,255,0)");
+      beam.addColorStop(1, mat.beam);
+      ctx.fillStyle = beam;
+      ctx.fillRect(px - 36, 0, 44, 800);
+      ctx.fillStyle = mat.dark ? "#ffd4eb" : mat.wave;
+      ctx.fillRect(px - 2, 0, 4, 800);
+    }
+
+    // 7) Render all stamped squishies
+    for (const it of state.items) {
+      drawSquishyOnCtx(ctx, it, 1, { selected: it.uid === state.selectedUid });
+    }
+
+    // 8) Render hover ghost preview when armed in stamp mode
+    if (state.armedId && state.pointer.inside && !activeHold) {
+      ctx.save();
+      ctx.globalAlpha = 0.72;
+      drawSquishyOnCtx(ctx, makeItem({ id: state.armedId, x: state.pointer.x, y: state.pointer.y, s: 1.0, r: 0 }), 1);
+      ctx.restore();
+    }
+
+    // 9) Render sparkle / heart / foam-bubble particles
+    for (let i = state.particles.length - 1; i >= 0; i--) {
+      const p = state.particles[i];
+      p.x += p.vx; p.y += p.vy; p.vy += 0.06; p.life -= p.decay;
+      if (p.life <= 0) { state.particles.splice(i, 1); continue; }
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, p.life);
+      if (p.shape === "star") { ctx.fillStyle = p.color; drawStar(ctx, p.x, p.y, p.size * 1.2); }
+      else if (p.shape === "heart") { ctx.fillStyle = p.color; drawHeart(ctx, p.x, p.y, p.size); }
+      else {
+        ctx.strokeStyle = p.color; ctx.fillStyle = "rgba(255,255,255,0.4)"; ctx.lineWidth = 1.8;
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.size * 0.9, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    requestAnimationFrame(tick);
+  }
+
+  // Hit test topmost squishy
+  function hitTest(nx, ny) {
+    const px = nx * 1200, py = ny * 800;
+    for (let i = state.items.length - 1; i >= 0; i--) {
+      const it = state.items[i];
+      const b = getBox(it);
+      if (Math.hypot(px - b.cx, py - b.cy) <= Math.max(b.w, b.h) * 0.48) return it;
+    }
+    return null;
+  }
+
+  function coords(e) {
+    const r = canvas.getBoundingClientRect();
+    return {
+      nx: Math.max(0.04, Math.min(0.96, (e.clientX - r.left) / r.width)),
+      ny: Math.max(0.06, Math.min(0.92, (e.clientY - r.top) / r.height)),
+    };
+  }
+
+  let strumLastUid = null;
+
+  canvas.addEventListener("pointerdown", (e) => {
+    canvas.setPointerCapture(e.pointerId);
+    const { nx, ny } = coords(e);
+    state.pointer.x = nx; state.pointer.y = ny; state.pointer.inside = true;
+    strumLastUid = null;
+
+    if (state.armedId) {
+      pushUndo();
+      const created = makeItem({
+        id: state.armedId, x: nx, y: ny, s: 1.0, r: Math.round((Math.random() - 0.5) * 10),
+      });
+      state.items.push(created);
+      state.selectedUid = created.uid;
+      activeHold = { item: created, mode: "stamp", offX: 0, offY: 0, lastCrinkle: performance.now() };
+      canvas.classList.add("squishing");
+      playSquishDown(created, state.feel);
+      incSquishCount();
+      renderInspector();
+      saveState();
+      return;
+    }
+
+    const hit = hitTest(nx, ny);
+    if (hit) {
+      state.selectedUid = hit.uid;
+      pushUndo();
+      activeHold = { item: hit, mode: "poke", offX: hit.x - nx, offY: hit.y - ny, lastCrinkle: performance.now() };
+      canvas.classList.add("squishing");
+      playSquishDown(hit, state.feel);
+      incSquishCount();
+      renderInspector();
+    } else {
+      state.selectedUid = null;
+      renderInspector();
+    }
+  });
+
+  canvas.addEventListener("pointermove", (e) => {
+    const { nx, ny } = coords(e);
+    state.pointer.x = nx; state.pointer.y = ny; state.pointer.inside = true;
+    if (activeHold) {
+      if (activeHold.mode === "poke") {
+        activeHold.item.x = Math.max(0.04, Math.min(0.96, nx + activeHold.offX));
+        activeHold.item.y = Math.max(0.06, Math.min(0.92, ny + activeHold.offY));
+      }
+      if (state.feel === "crinkle" && performance.now() - activeHold.lastCrinkle > 90) {
+        activeHold.lastCrinkle = performance.now();
+        playCrinkleTick();
+      }
+    } else if (!state.armedId && e.buttons === 1) {
+      // Strum across squishies!
+      const hit = hitTest(nx, ny);
+      if (hit && hit.uid !== strumLastUid) {
+        strumLastUid = hit.uid;
+        triggerSquishVisual(hit, 0.72, true);
+        incSquishCount();
+      }
+    }
+  });
+
+  function releaseHold() {
+    if (!activeHold) return;
+    const it = activeHold.item;
+    const power = Math.max(0.65, Math.min(1.25, 0.65 + it.press * 0.65));
+    activeHold = null;
+    canvas.classList.remove("squishing");
+    triggerSquishVisual(it, power, true);
+    saveState();
+  }
+
+  canvas.addEventListener("pointerup", releaseHold);
+  canvas.addEventListener("pointercancel", releaseHold);
+  canvas.addEventListener("pointerleave", () => { state.pointer.inside = false; });
+
+  // Export 2400x1600 PNG Postcard
+  function exportPng() {
+    const mat = currentMat();
+    const out = document.createElement("canvas");
+    out.width = 2400; out.height = 1600;
+    const c = out.getContext("2d");
+    drawMatBackground(c, 2400, 1600, mat);
+    // Decorative jelly ripple rings behind every squishy in the saved postcard
+    for (const it of state.items) {
+      const meta = SQ_MAP.get(it.id);
+      c.save();
+      c.strokeStyle = meta.accent; c.globalAlpha = 0.34; c.lineWidth = 6;
+      c.beginPath(); c.arc(it.x * 2400, it.y * 1600, 210 * it.s, 0, Math.PI * 2); c.stroke();
+      c.restore();
+    }
+    for (const it of state.items) drawSquishyOnCtx(c, it, 2, { forExport: true });
+    // Subtle footer watermark pill
+    c.fillStyle = mat.dark ? "rgba(255,245,252,0.75)" : "rgba(67,40,74,0.65)";
+    c.font = "700 24px ui-monospace, Menlo, monospace";
+    c.fillText(`SQUISH PRESS  ·  ${state.items.length} SQUISHIES  ·  OFFICENOUN.XYZ/STAMPS/SQUISHIES/`, 46, 1554);
+
+    const a = document.createElement("a");
+    a.download = `Squish-Press-${mat.id}.png`;
+    a.href = out.toDataURL("image/png");
+    a.click();
+    showToast(`Saved 2400×1600 PNG (${mat.name})!`);
+  }
+
+  // UI Rendering
+  function renderMatSwatches() {
+    const el = document.getElementById("matSwatches");
+    el.innerHTML = "";
+    MATS.forEach(m => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "mat-dot" + (m.id === state.matId ? " active" : "");
+      b.style.background = m.dot;
+      b.title = m.name;
+      b.setAttribute("aria-label", `Mat: ${m.name}`);
+      b.addEventListener("click", () => {
+        state.matId = m.id;
+        renderMatSwatches(); saveState();
+        showToast(`Mat: ${m.name}`);
+      });
+      el.appendChild(b);
+    });
+  }
+
+  function renderCatTabs() {
+    const el = document.getElementById("catTabs");
+    el.innerHTML = "";
+    CATEGORIES.forEach(cat => {
+      const count = cat === "All" ? SQUISHIES.length : SQUISHIES.filter(s => s.category === cat).length;
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "cat-tab" + (state.category === cat ? " active" : "");
+      b.textContent = `${cat} (${count})`;
+      b.addEventListener("click", () => { state.category = cat; renderCatTabs(); renderGrid(); });
+      el.appendChild(b);
+    });
+  }
+
+  function renderGrid() {
+    const grid = document.getElementById("squishGrid");
+    grid.innerHTML = "";
+    const list = state.category === "All" ? SQUISHIES : SQUISHIES.filter(s => s.category === state.category);
+    list.forEach(s => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "sq-card" + (state.armedId === s.id ? " armed" : "");
+      b.title = `${s.name} — ${s.subtitle}`;
+      const bx = (s.col / 5) * 100, by = (s.row / 3) * 100;
+      b.innerHTML = `<span class="sq-thumb" style="background-image:url('${SPRITE_URL}');background-position:${bx}% ${by}%;"></span><span>${s.name}</span><em class="sq-tag">${s.mat}</em>`;
+      b.addEventListener("click", () => {
+        state.armedId = state.armedId === s.id ? null : s.id;
+        playSquishPop(makeItem({ id: s.id, x: 0.5, y: 0.45, s: 1 }), state.feel, 0.55);
+        renderGrid(); updateArmedUI();
+      });
+      grid.appendChild(b);
+    });
+  }
+
+  function updateArmedUI() {
+    const bar = document.getElementById("armedBar");
+    const pokeBtn = document.getElementById("pokeModeBtn");
+    if (state.armedId) {
+      const s = SQ_MAP.get(state.armedId);
+      document.getElementById("armedText").innerHTML = `Armed: <strong>${s.name}</strong> — hold on mat to squish!`;
+      bar.style.display = "flex";
+      canvas.classList.remove("mode-poke");
+      pokeBtn.classList.remove("active");
+    } else {
+      bar.style.display = "none";
+      canvas.classList.add("mode-poke");
+      pokeBtn.classList.add("active");
+    }
+  }
+
+  function updateCodeUI() {
+    const c = encodeCode();
+    const chip = document.getElementById("codeChip");
+    chip.textContent = c; chip.title = c;
+  }
+
+  function renderInspector() {
+    const el = document.getElementById("inspector");
+    const sel = getSelected();
+    if (!sel) {
+      el.className = "inspector empty";
+      el.innerHTML = `<span>Hold-stamp any squishy onto the mat — or switch to <strong>Poke &amp; Knead</strong> to drag, squish, and strum placed squishies!</span>`;
+      return;
+    }
+    const meta = SQ_MAP.get(sel.id);
+    el.className = "inspector";
+    el.innerHTML = `
+      <span class="insp-group"><strong>${meta.name}</strong></span>
+      <span class="insp-group"><label for="sizeSlider">Size</label><input id="sizeSlider" type="range" min="45" max="180" value="${Math.round(sel.s * 100)}"></span>
+      <span class="insp-group"><label for="rotSlider">Tilt</label><input id="rotSlider" type="range" min="-180" max="180" value="${Math.round(sel.r)}"></span>
+      <span class="insp-group">
+        <button class="btn sm" id="squishSelBtn" type="button">Squish!</button>
+        <button class="btn sm" id="dupSelBtn" type="button">Clone</button>
+        <button class="btn sm pink" id="delSelBtn" type="button">Remove</button>
+      </span>
+    `;
+    el.querySelector("#sizeSlider").addEventListener("input", e => { sel.s = Number(e.target.value) / 100; saveState(); });
+    el.querySelector("#rotSlider").addEventListener("input", e => { sel.r = Number(e.target.value); saveState(); });
+    el.querySelector("#squishSelBtn").addEventListener("click", () => { triggerSquishVisual(sel, 1.1, true); incSquishCount(); });
+    el.querySelector("#dupSelBtn").addEventListener("click", () => {
+      pushUndo();
+      const copy = makeItem({ id: sel.id, x: Math.min(0.92, sel.x + 0.08), y: Math.min(0.88, sel.y + 0.05), s: sel.s, r: sel.r });
+      state.items.push(copy); state.selectedUid = copy.uid;
+      triggerSquishVisual(copy, 0.9, true); incSquishCount(); renderInspector(); saveState();
+    });
+    el.querySelector("#delSelBtn").addEventListener("click", removeSelected);
+  }
+
+  function removeSelected() {
+    const sel = getSelected(); if (!sel) return;
+    pushUndo();
+    const idx = state.items.findIndex(it => it.uid === sel.uid);
+    if (idx >= 0) state.items.splice(idx, 1);
+    state.selectedUid = null;
+    renderInspector(); saveState();
+  }
+
+  function doUndo() {
+    if (!state.undoStack.length) return;
+    state.items = state.undoStack.pop().map(makeItem);
+    state.selectedUid = null;
+    document.getElementById("undoBtn").disabled = state.undoStack.length === 0;
+    renderInspector(); saveState();
+  }
+
+  function toggleLoop() {
+    state.playing = !state.playing;
+    const btn = document.getElementById("playLoopBtn");
+    btn.textContent = state.playing ? "⏸ Pause Loop" : "▶ Play Loop";
+    btn.setAttribute("aria-pressed", String(state.playing));
+    btn.classList.toggle("pink", state.playing);
+    btn.classList.toggle("mint", !state.playing);
+    if (state.playing) { ensureAudio(); showToast(`Looping at ${state.bpm} BPM!`); }
+  }
+
+  // Wire controls
+  document.getElementById("playLoopBtn").addEventListener("click", toggleLoop);
+  document.getElementById("bpmSlider").addEventListener("input", (e) => {
+    state.bpm = Number(e.target.value);
+    document.getElementById("bpmVal").textContent = String(state.bpm);
+    saveState();
+  });
+  document.querySelectorAll("#feelSeg button").forEach(btn => btn.addEventListener("click", () => {
+    state.feel = btn.dataset.feel;
+    document.querySelectorAll("#feelSeg button").forEach(b => b.classList.toggle("active", b === btn));
+    saveState();
+    showToast(`Squish feel: ${btn.textContent}`);
+  }));
+  document.getElementById("soundBtn").addEventListener("click", (e) => {
+    soundEnabled = !soundEnabled;
+    e.target.textContent = soundEnabled ? "ASMR Audio: On" : "ASMR Audio: Off";
+    e.target.setAttribute("aria-pressed", String(soundEnabled));
+  });
+  document.getElementById("pokeModeBtn").addEventListener("click", () => { state.armedId = null; renderGrid(); updateArmedUI(); });
+  document.getElementById("disarmBtn").addEventListener("click", () => { state.armedId = null; renderGrid(); updateArmedUI(); });
+  document.getElementById("pokeAllBtn").addEventListener("click", () => {
+    const sorted = state.items.slice().sort((a, b) => a.x - b.x);
+    sorted.forEach((it, i) => setTimeout(() => { triggerSquishVisual(it, 0.95, true); incSquishCount(); }, i * 85));
+  });
+  document.getElementById("presetBtn").addEventListener("click", () => {
+    pushUndo();
+    state.presetIdx = (state.presetIdx + 1) % PRESETS.length;
+    const p = PRESETS[state.presetIdx];
+    state.matId = p.mat; state.bpm = p.bpm; state.feel = p.feel;
+    state.items = p.items.map(makeItem);
+    state.selectedUid = null;
+    document.getElementById("bpmSlider").value = String(state.bpm);
+    document.getElementById("bpmVal").textContent = String(state.bpm);
+    document.querySelectorAll("#feelSeg button").forEach(b => b.classList.toggle("active", b.dataset.feel === state.feel));
+    renderMatSwatches(); renderInspector(); saveState();
+    state.items.forEach((it, i) => setTimeout(() => triggerSquishVisual(it, 0.85, i < 3), i * 60));
+    showToast(`Loaded "${p.name}" preset!`);
+  });
+  document.getElementById("undoBtn").addEventListener("click", doUndo);
+  document.getElementById("clearBtn").addEventListener("click", () => {
+    pushUndo(); state.items = []; state.selectedUid = null; renderInspector(); saveState(); showToast("Cleared squishy mat!");
+  });
+  document.getElementById("surpriseBtn").addEventListener("click", () => {
+    pushUndo();
+    const pool = SQUISHIES.slice().sort(() => Math.random() - 0.5).slice(0, 7);
+    state.items = pool.map((s, i) => makeItem({
+      id: s.id, x: 0.12 + i * 0.125, y: 0.24 + Math.random() * 0.52,
+      s: 0.86 + Math.random() * 0.26, r: Math.round((Math.random() - 0.5) * 16),
+    }));
+    state.selectedUid = null; renderInspector(); saveState();
+    state.items.forEach((it, i) => setTimeout(() => triggerSquishVisual(it, 0.9, true), i * 75));
+    showToast("Dropped 7 fresh squishies!");
+  });
+  document.getElementById("exportPngBtn").addEventListener("click", exportPng);
+  document.getElementById("copyCodeBtn").addEventListener("click", async () => {
+    const code = encodeCode();
+    const shareText = window.location.protocol.startsWith("http")
+      ? `${window.location.origin}${window.location.pathname}#${code}` : code;
+    try { window.history.replaceState(null, "", "#" + code); } catch {}
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(shareText);
+        showToast("Copied Squish Code to clipboard!");
+      } else showToast("Squish Code updated in URL!");
+    } catch { showToast("Squish Code updated in URL!"); }
+  });
+
+  function openModal() { document.getElementById("codeInput").value = ""; document.getElementById("loadModal").classList.add("open"); document.getElementById("codeInput").focus(); }
+  function closeModal() { document.getElementById("loadModal").classList.remove("open"); }
+  document.getElementById("loadCodeBtn").addEventListener("click", openModal);
+  document.getElementById("cancelLoadBtn").addEventListener("click", closeModal);
+  document.getElementById("loadModal").addEventListener("click", (e) => { if (e.target === e.currentTarget) closeModal(); });
+  document.getElementById("applyLoadBtn").addEventListener("click", () => {
+    try {
+      const dec = decodeCode(document.getElementById("codeInput").value);
+      state.matId = dec.matId; state.feel = dec.feel; state.bpm = dec.bpm; state.items = dec.items;
+      state.selectedUid = null; closeModal();
+      document.getElementById("bpmSlider").value = String(state.bpm);
+      document.getElementById("bpmVal").textContent = String(state.bpm);
+      document.querySelectorAll("#feelSeg button").forEach(b => b.classList.toggle("active", b.dataset.feel === state.feel));
+      renderMatSwatches(); renderInspector(); saveState();
+      showToast(`Loaded ${dec.items.length} squishies!`);
+    } catch (err) { showToast(err.message || "Could not read Squish Code"); }
+  });
+
+  window.addEventListener("keydown", (e) => {
+    if (document.getElementById("loadModal").classList.contains("open")) { if (e.key === "Escape") closeModal(); return; }
+    if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA")) return;
+    if (e.key === " ") { e.preventDefault(); toggleLoop(); return; }
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "z") { e.preventDefault(); doUndo(); return; }
+    const sel = getSelected(); if (!sel) return;
+    if (e.key === "q" || e.key === "Q") { sel.r = Math.max(-180, sel.r - 8); renderInspector(); saveState(); }
+    else if (e.key === "e" || e.key === "E") { sel.r = Math.min(180, sel.r + 8); renderInspector(); saveState(); }
+    else if (e.key === "[") { sel.s = Math.max(0.45, +(sel.s - 0.1).toFixed(2)); renderInspector(); saveState(); }
+    else if (e.key === "]") { sel.s = Math.min(1.8, +(sel.s + 0.1).toFixed(2)); renderInspector(); saveState(); }
+    else if (e.key === "Backspace" || e.key === "Delete") { e.preventDefault(); removeSelected(); }
+  });
+
+  window.__SQUISH__ = {
+    getState: () => ({ matId: state.matId, feel: state.feel, bpm: state.bpm, playing: state.playing, count: state.items.length, squishCount: state.squishCount, code: encodeCode() }),
+    encodeCode, decodeCode,
+    exportDataUrl: () => {
+      const out = document.createElement("canvas"); out.width = 2400; out.height = 1600;
+      const c = out.getContext("2d"); drawMatBackground(c, 2400, 1600, currentMat());
+      state.items.forEach(it => drawSquishyOnCtx(c, it, 2, { forExport: true }));
+      return out.toDataURL("image/png");
+    },
+  };
+
+  loadPersisted();
+  if (window.location.hash && window.location.hash.includes("SQS1-")) {
+    try {
+      const dec = decodeCode(window.location.hash);
+      state.matId = dec.matId; state.feel = dec.feel; state.bpm = dec.bpm; state.items = dec.items;
+    } catch {}
+  }
+
+  document.getElementById("brandOrbImg").style.backgroundImage = `url('${SPRITE_URL}')`;
+  document.getElementById("squishCount").textContent = String(state.squishCount);
+  document.getElementById("bpmSlider").value = String(state.bpm);
+  document.getElementById("bpmVal").textContent = String(state.bpm);
+  document.querySelectorAll("#feelSeg button").forEach(b => b.classList.toggle("active", b.dataset.feel === state.feel));
+
+  const img = new Image();
+  img.onload = () => {
+    spriteImg = img; spriteReady = true;
+    renderMatSwatches(); renderCatTabs(); renderGrid(); updateArmedUI(); renderInspector(); updateCodeUI();
+    requestAnimationFrame(tick);
+  };
+  img.src = SPRITE_URL;
+})();
+</script>
+</body>
+</html>
