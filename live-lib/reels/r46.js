@@ -1,0 +1,2 @@
+/* written by the renderer. T seconds long, n segments, cc = packets per stream in one trip round the reel. */
+export default {"v": 46, "title": "it's 2027 in the chatham islands.", "lang": "en", "T": 360, "seg": 6, "n": 60, "cc": {"17": 60, "0": 60, "4096": 60, "256": 33400, "257": 21112}, "holders": 335, "chapters": [{"at": 0, "name": "nearly 2027 in the chatham islands", "line": "three minutes to go."}, {"at": 180, "name": "2027 in the chatham islands", "line": "the chatham islands are forty-five minutes ahead of the rest of new zealand."}]};

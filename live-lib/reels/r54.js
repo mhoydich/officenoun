@@ -1,0 +1,2 @@
+/* written by the renderer. T seconds long, n segments, cc = packets per stream in one trip round the reel. */
+export default {"v": 54, "title": "it's 2027 in eucla.", "lang": "en", "T": 360, "seg": 6, "n": 60, "cc": {"17": 60, "0": 60, "4096": 60, "256": 41257, "257": 21104}, "holders": 335, "chapters": [{"at": 0, "name": "nearly 2027 in eucla", "line": "three minutes to go."}, {"at": 180, "name": "2027 in eucla", "line": "eucla, western australia. thirty-seven people at the last count, and a midnight to themselves."}]};

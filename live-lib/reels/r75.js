@@ -1,0 +1,2 @@
+/* written by the renderer. T seconds long, n segments, cc = packets per stream in one trip round the reel. */
+export default {"v": 75, "title": "it's 2027 in mexico city.", "lang": "en", "T": 360, "seg": 6, "n": 60, "cc": {"17": 60, "0": 60, "4096": 60, "256": 41157, "257": 24656}, "holders": 335, "chapters": [{"at": 0, "name": "2027 in mexico city", "line": "mexico city and chicago. two hours."}]};

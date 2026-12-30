@@ -16,6 +16,16 @@ const turns = (from, trips, reels, on) => Array.from({ length: trips }, (_, i) =
   const m = Number(from.slice(0, 2)) * 60 + Number(from.slice(3)) + i * 6;
   return { at: `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`, reel: reels[i % reels.length], on };
 });
+/* new year's eve, every midnight there is, as it gets there: kiritimati at 2 am here to pago pago at 3 am on the first. each place's
+   six minutes start on its own midnight and count down to the next place, so they go out once and only then. 44 is the six minutes
+   before a midnight. the three places on a quarter hour bring their own last three minutes. in between it's the usual day */
+const EVE = "2026-12-31", FIRST = "2027-01-01", MIDNIGHTS = { [EVE]: ["02:00", "02:12", "03:00", "04:00", "05:00", "05:30", "06:00", "06:30", "07:00", "07:12", "08:00", "09:00", "09:30", "10:00", "10:12", "10:30", "11:00", "11:30",
+  "12:00", "12:30", "13:00", "14:00", "15:00", "16:00", "17:00", "18:00", "19:00", "19:30", "20:00", "21:00", "22:00", "23:00"], [FIRST]: ["00:00", "01:00", "01:30", "02:00", "03:00"] };
+const midnights = (on, first) => {
+  const at = Object.fromEntries(MIDNIGHTS[on].map((t, i) => [t, first + i])), ready = (l) => /(00|30)$/.test(l.at) && at[l.at] !== undefined;
+  const day = turns("00:00", 240, [0], on).map((l, i) => ({ ...l, reel: at[l.at] ?? (i >= 60 && i < 200 ? [124, 125, 127, 126][i % 4] : 9) }));
+  return day.map((l, i) => ({ ...l, reel: at[l.at] === undefined && (day[i + 1] ? ready(day[i + 1]) : on === EVE) ? 44 : l.reel }));
+};
 const EVERYBODY = [26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37], FIRE = [38, 39], FIRE25 = [42, 43]; /* 42 and 43 have the 25th on the calendar. 40 and 41 are for the papers people send in */
 
 export default [
@@ -218,6 +228,7 @@ export default [
   ...["2026-12-28", "2026-12-29", "2026-12-30"].flatMap((on) => [...turns("06:00", 140, [124, 125], on).map((l) => (on === "2026-12-29" && l.at >= "12:00" && l.at < "12:30" ? { ...l, reel: 126 } : l)), { at: "20:00", reel: 9, on }]),
   /* one night at the office: tonight's work, all of it ours and no coin on it. twice around midnight, then five times at tuesday noon */
   { at: "23:54", reel: 126, on: "2026-12-28" }, { at: "00:06", reel: 9, on: "2026-12-29" },
+  ...midnights(EVE, 45), ...midnights(FIRST, 77),
   /* keep those hours when no special is booked. a dated line can still take over for the day.
      from new year's eve the roll call (127) takes every third trip: all 130 of the year's Nouns, and nothing about the coin */
   ...[...turns("06:00", 140, [124, 125, 127]), { at: "20:00", reel: 9 }].map((slot) => ({ ...slot, from: "2026-12-31" })),
