@@ -111,7 +111,10 @@ final class PhoneHands: XCTestCase {
         XCTAssertTrue(showing(1).waitForExistence(timeout: ages), "the first film; \(only(app))")
         glass(app).swipeLeft()
         XCTAssertTrue(showing(2).waitForExistence(timeout: ages), "one flick, one film on; \(only(app))")
-        let poster = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'play '")).firstMatch, from = poster.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.3))
+        // The one you've flicked away is still there, off the edge of the glass.
+        let posters = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'play '")).allElementsBoundByIndex
+        guard let name = posters.first(where: { glass(app).frame.contains(CGPoint(x: $0.frame.midX, y: $0.frame.midY)) })?.label else { return XCTFail("no poster; \(only(app))") }
+        let poster = app.buttons[name], from = poster.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.3))
         from.press(forDuration: 0, thenDragTo: from.withOffset(CGVector(dx: 0, dy: 60)), withVelocity: .slow, thenHoldForDuration: 0.4)
         sleep(2)
         XCTAssertTrue(out.exists && showing(2).exists, "letting go of a poster isn’t touching it; \(only(app))")
