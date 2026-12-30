@@ -24,14 +24,14 @@ final class Touch {
     static let glass = [Bump(strength: 0.3, sharpness: 1)]
     /// You take hold of it, and then it comes up off the table.
     static let paper = [Bump(strength: 0.17, sharpness: 0.7), Bump(at: 0.24, strength: 0.24, sharpness: 0.5), Bump(at: 0.31, strength: 0.14, sharpness: 0.6)]
-    /// Leaves landing on each other, and a thumb down the crease.
-    static let fold = [Bump(at: 0.095, strength: 0.17, sharpness: 0.7), Bump(at: 0.17, strength: 0.24, sharpness: 0.5), Bump(at: 0.36, strength: 0.12, sharpness: 0.7)]
+    /// Three folds, each a bit more than the last, and a thumb down the crease.
+    static let fold = [Bump(at: 0.07, strength: 0.13, sharpness: 0.45), Bump(at: 0.18, strength: 0.18, sharpness: 0.4), Bump(at: 0.31, strength: 0.26, sharpness: 0.35), Bump(at: 0.58, strength: 0.1, sharpness: 0.7)]
     /// The time clock on your card, down and up again.
     static let stamp = [Bump(strength: 0.6, sharpness: 0.25), Bump(at: 0.12, strength: 0.14, sharpness: 0.5)]
     static let hoot = [Bump(at: 0.015, strength: 0.26, sharpness: 0.05, lasts: 0.07), Bump(at: 0.51, strength: 0.36, sharpness: 0.05, lasts: 0.4)]
 
     /// The magazine: a page landing, one of a lot of them going past, and all of it being put down on the table.
-    static let page = [Bump(strength: 0.34, sharpness: 0.35)]
+    static let page = [Bump(at: 0.03, strength: 0.28, sharpness: 0.2)]
     static let leaf = [Bump(strength: 0.16, sharpness: 0.6)]
     static let pat = [Bump(strength: 0.5, sharpness: 0.15), Bump(at: 0.008, strength: 0.2, sharpness: 0.1, lasts: 0.05)]
 
