@@ -144,6 +144,7 @@ test("the privacy page has a part for the app, and it says what the app does", (
     "it has our two tv stations in it, walls-tv.officenoun.pages.dev and live.officenoun.pages.dev, and it asks them what’s on. they’re on cloudflare.",
     "while you’re there, your phone asks drand.sh for it, or drand.cloudflare.com. they can see your internet address, and that this app wanted a number.",
     "the first time you touch a bell, your phone asks if we can send you notifications. it makes them itself, a week at a time. they don’t come from us, and we can’t tell who’s asked for what. touch the bell again and it stops.",
+    "have a law that says an app has to ask your phone roughly how old you are. so it asks the phone if you’re in one. if you are, apple’s own question can come up, once, or your phone answers by itself. it’s the same museum whatever the answer is, so the app drops it and we never see it. all it remembers is that it asked.",
     "it tells the television the name you picked, which noun you are and what your fingers are doing, and that stays in the room",
     "one of the pictures, a postcard or the magazine goes as a link, and your phone fetches the page first, to show you what you’re sending. a picture’s page belongs to the museum that has the real one. a postcard’s is on elsegundo.xyz, which is ours too, and the magazine’s is here.",
     "if the one it has is over ten minutes old",
