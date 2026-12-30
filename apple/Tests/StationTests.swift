@@ -247,8 +247,9 @@ final class StationTests: XCTestCase {
 /// None of this is ever heard. Somebody stands where the sound card would be, and pulls the sound out by hand.
 extension StationTests {
     private static let rate = 48_000.0
-    /// Something that can be found again to the sample, and something that takes up room and can't be heard.
-    private static let click: [Float] = [0.5] + [Float](repeating: 0, count: 2_400), nothing = [Float](repeating: 0, count: 48_000)
+    /// Something that can be found again to the sample, a louder one for whoever's playing softly, and something that takes up room and can't be heard.
+    private static let click = click(0.5), clack = click(5), nothing = [Float](repeating: 0, count: 48_000)
+    private static func click(_ loud: Float, after: Int = 0) -> [Float] { [Float](repeating: 0, count: after) + [loud] + [Float](repeating: 0, count: 2_400) }
 
     /// The television's sound with everything open, and with some of it swapped for sounds that are easier to measure. If there are four of something, all four are.
     @MainActor private func listen(with some: [String: [Float]] = [:], to body: (StationSynth, Band) async throws -> Void) async throws {
@@ -292,28 +293,52 @@ extension StationTests {
     }
     private func loudest(_ sound: [Float]) -> Float { sound.map(abs).max() ?? 0 }
 
-    /// Everything on the list is in the app, or something that is stands in for it. The crowd and the call haven't got anybody, so until they're there it's quiet.
+    /// A name with nothing behind it is only silence, and it doesn't say so. So everything on the list is really there, and nothing's there that nobody asks for.
     @MainActor func testEverySoundOnTheListCanBeOpened() async throws {
+        let app = try XCTUnwrap(Bundle.main.resourceURL), asked = Set(HouseSound.plain + HouseSound.loops)
+        let ours = try FileManager.default.contentsOfDirectory(atPath: app.appendingPathComponent("Station/Sounds").path).filter { $0 != "Feel.json" }
+        XCTAssertEqual(ours.filter { !asked.contains(String($0.prefix { $0 != "." })) }, [], "nobody asks for these")
+        // The museum's tunes are the phone's. Whatever it's got, it can be heard next door.
+        struct Tunes: Decodable { let glass: [String: [Int]] }
+        let tunes = try JSONDecoder().decode(Tunes.self, from: Data(contentsOf: app.appendingPathComponent("Phone/Sounds/Score.json"))).glass.keys.sorted()
+        XCTAssertEqual(tunes.filter { !HouseSound.list[.nextDoor]!.files.contains($0) }, [])
         try await listen { _, band in
-            for (what, line) in HouseSound.list where what != .nextDoor {
-                for file in line.files where !band.has(file) && !["stand", "roar", "call"].contains(file) {
-                    let parts = HouseSound.standsIn(for: file)
-                    XCTAssertTrue(!parts.isEmpty && parts.allSatisfy { $0.file == "glass" || band.has($0.file) }, "there’s nothing to play for \(file)")
-                }
-            }
-            await band.open(["frog", "cat", "skeleton", "dozen", "animal", "place", "thing", "present"])
-            for tune in ["frog", "cat", "skeleton", "dozen", "animal", "place", "thing", "present"] { XCTAssertGreaterThan(band.length(tune), 10, tune) }
+            XCTAssertEqual(asked.filter { !band.has($0) }.sorted(), [], "there’s nothing to play for these")
+            await band.open(tunes, as: .nextDoor)
+            for tune in tunes { XCTAssertGreaterThan(band.length(tune), 10, tune) }
         }
+    }
+
+    /// Whatever else is bent to fit, he never is.
+    @MainActor func testNobodyBendsTheOwl() async throws {
+        for (what, line) in HouseSound.list where line.files.contains(where: { $0.hasPrefix("hoo") || ["huh", "wrong"].contains($0) }) { XCTAssertTrue(HouseSound.his.contains(what), "\(what)") }
+        try await listen(with: ["wrong": Self.click(0.5, after: 4_800) + Self.click]) { synth, band in
+            for _ in 0..<5 {
+                synth.playQuizTick(correct: false)
+                XCTAssertEqual(clicks(pull(band, 0.3)).first, 4_800)
+            }
+        }
+    }
+
+    private func feel() throws -> HouseFeel { try XCTUnwrap(HouseFeel.read(in: [try XCTUnwrap(Bundle.main.resourceURL).appendingPathComponent("Station/Sounds")])) }
+
+    /// All three of the building's tunes have been learned, and anything else is played like the night shift.
+    func testTheBuildingKnowsItsTunes() throws {
+        let feel = try feel(), night = try XCTUnwrap(JamGroove.presets.first { $0.name == "Night Shift" })
+        for one in JamGroove.presets {
+            XCTAssertEqual(feel.tune(one, at: one.bpm)?.bpm, one.bpm, one.name)
+            XCTAssertEqual(feel.tune(one, at: one.bpm + 1)?.bpm, night.bpm)
+        }
+        XCTAssertEqual(feel.tune(nil, at: 96)?.bpm, night.bpm)
     }
 
     /// Whoever's looking after the clock is late every time, and never by the same amount. Nobody can tell.
     @MainActor func testSixteenNotesLandWhereTheyShould() async throws {
-        let players = room(2), step = 15.0 / 96
-        try await listen(with: ["hat": Self.click, "on": Self.nothing]) { synth, band in
+        let players = room(2), step = 15.0 / 96, feel = try feel(), tune = try XCTUnwrap(feel.tune(JamGroove.presets[0], at: 96))
+        try await listen(with: ["hat": Self.clack, "on": Self.nothing]) { synth, band in
             var world = world(ArcadeEngine(lessons: [], today: 1, seed: 1), players, .jam), sound: [Float] = [], now = 0.0
-            (world.jam.isPlaying, world.jam.bpm) = (true, 96)
             for i in 0..<16 {
-                let due = 0.1 + Double(i) * step, late = due + .random(in: 0...0.04)
+                let due = 0.1 + Double(i) * step, late = due + .random(in: 0...0.02)
                 sound += pull(band, late - now)
                 now = late
                 world.jam.currentStep = i
@@ -323,22 +348,44 @@ extension StationTests {
             let found = clicks(sound)
             XCTAssertEqual(found.count, 16)
             for (i, at) in found.enumerated() {
-                // Every second one's a bit late on purpose.
-                XCTAssertEqual(Double(at), (0.1 + HouseBand.lead + (Double(i) + (i % 2 == 0 ? 0 : 0.14)) * step) * Self.rate, accuracy: 1.01, "sixteenth \(i)")
+                // Every one of them's a bit late or a bit early on purpose.
+                XCTAssertEqual(Double(at), (0.1 + HouseBand.lead + (Double(i) + tune.swing[i]) * step + tune.late(.hat, i)) * Self.rate, accuracy: 1.01, "sixteenth \(i)")
             }
+        }
+    }
+
+    /// At the end of every four bars the drums leave some room. But if somebody's lit a window there, they hear it.
+    @MainActor func testTheBuildingLeavesSomeRoom() async throws {
+        let players = room(1), step = 15.0 / 96
+        try await listen(with: ["kick": Self.clack, "on": Self.nothing]) { synth, band in
+            var world = world(ArcadeEngine(lessons: [], today: 1, seed: 1), players, .jam), played = 0
+            /// How many of the next sixteenths have got a drum in them.
+            @MainActor func bars(_ many: Int) throws -> Int {
+                let heard = try (0..<many * 16).map { i in
+                    world.jam.currentStep = i % 16
+                    synth.hear([.drum(0, 0.9)], due: try XCTUnwrap(band.began) + .seconds(Double(played) * step), in: world, game: .jam)
+                    played += 1
+                    return clicks(pull(band, step)).count
+                }
+                return heard.reduce(0, +)
+            }
+            XCTAssertEqual(try bars(4), 57, "nothing after the third beat of the fourth")
+            XCTAssertEqual(try bars(4), 57, "and then it comes round again")
+            world.jam.steps[0][12] = true
+            synth.hear([], by: players[1].id, in: world, game: .jam)
+            XCTAssertEqual(try bars(4), 58)
         }
     }
 
     /// Somebody a little early meant the next one. Somebody a lot early meant now.
     @MainActor func testAThumbThatsNearlyRightIsRight() async throws {
-        let players = room(2), step = 15.0 / 96
+        let players = room(2), step = 15.0 / 96, feel = try feel(), swing = try XCTUnwrap(feel.tune(JamGroove.presets[0], at: 96)).swing
         for (early, waits) in [(0.03, true), (0.06, false)] {
             try await listen(with: ["snare": Self.click, "kick": Self.nothing, "on": Self.nothing]) { synth, band in
                 var world = world(ArcadeEngine(lessons: [], today: 1, seed: 1), players, .jam)
-                (world.jam.isPlaying, world.jam.bpm, world.jam.currentStep) = (true, 96, 0)
+                world.jam.currentStep = 0
                 synth.hear([.drum(0, 0.8)], due: try XCTUnwrap(band.began) + .seconds(0.1), in: world, game: .jam)
-                // Two sixteenths after that one, so there's no swing in it.
-                let next = 0.1 + HouseBand.lead + 2 * step
+                let next = 0.1 + HouseBand.lead + (2 + swing[2]) * step
                 _ = pull(band, next - early)
                 synth.hear([.drum(1, 0.8)], by: players[1].id, in: world, game: .jam)
                 let at = try XCTUnwrap(clicks(pull(band, 0.2)).first)
@@ -350,7 +397,7 @@ extension StationTests {
     /// Shut your eyes and you know who that was.
     @MainActor func testEverybodyIsHeardFromWhereTheyStand() async throws {
         let players = room(7)
-        try await listen(with: ["clap": Self.click, "on": Self.nothing]) { synth, band in
+        try await listen(with: ["snap": Self.click, "on": Self.nothing]) { synth, band in
             let world = world(ArcadeEngine(lessons: [], today: 1, seed: 1), players, .jam)
             var sides: [Float] = []
             for one in players.dropFirst() {
@@ -406,10 +453,9 @@ extension StationTests {
     @MainActor func testEightPeopleFlatOut() async throws {
         let players = room(7), step = 15.0 / 96
         // Everybody's on the toms, and those can't be heard, so what's left is the building's own.
-        for (some, counts) in [(["tom": Self.nothing, "hat": Self.click, "on": Self.nothing], true), ([:], false)] {
+        for (some, counts) in [(["tom": Self.nothing, "hat": Self.clack, "on": Self.nothing], true), ([:], false)] {
             try await listen(with: some) { synth, band in
                 var world = world(ArcadeEngine(lessons: [], today: 1, seed: 1), players, .jam), sound: [Float] = [], most = 0
-                (world.jam.isPlaying, world.jam.bpm) = (true, 96)
                 for i in 0..<16 {
                     world.jam.currentStep = i
                     synth.hear([.drum(2, 0.9)], due: try XCTUnwrap(band.began) + .seconds(0.1 + Double(i) * step), in: world, game: .jam)
@@ -425,6 +471,65 @@ extension StationTests {
                 XCTAssertLessThanOrEqual(most, 72)
                 XCTAssertLessThan(loudest(sound), 1)
             }
+        }
+    }
+
+    /// Three lamps a second apart, and the gates open a second after the last of them. The bell on them's already been ringing for a bit by then.
+    @MainActor func testTheGatesOpenWhenTheySayTheyDo() async throws {
+        let players = room(1), opens = 20_160
+        try await listen(with: ["gate": Self.click(0.5, after: opens), "count": Self.nothing, "call": Self.nothing, "stand": Self.nothing, "on": Self.nothing]) { synth, band in
+            var engine = ArcadeEngine(lessons: [], today: 1, seed: 3), due = 0.0, opened: Double?, sound: [Float] = []
+            synth.hear(engine.apply(.derbyStartRace, from: players[1].id, players: players, lessons: [], today: 1), by: players[1].id, in: world(engine, players, .derby), game: .derby)
+            for _ in 0..<100 {
+                let cues = engine.tickDerby(dt: 1 / 30, players: players)
+                if cues.contains(.gateBell) { opened = due }
+                // The horses are on their way after that, and they'd be in the way.
+                if opened == nil || cues.contains(.gateBell) { synth.hear(cues, due: try XCTUnwrap(band.began) + .seconds(due), in: world(engine, players, .derby), game: .derby) }
+                sound += pull(band, 1.0 / 30)
+                due += 1.0 / 30
+            }
+            XCTAssertEqual(clicks(sound).count, 1)
+            XCTAssertEqual(Double(try XCTUnwrap(clicks(sound).first)), (try XCTUnwrap(opened) + HouseBand.lead) * Self.rate, accuracy: 2)
+        }
+    }
+
+    /// It takes two hooves for all four feet to come down, so they go in order, and they finish the two they're in before it's the last straight. When it's over they don't stop dead.
+    @MainActor func testTheHorsesKeepTheirFeetInOrder() async throws {
+        let players = room(1), stride = 7.0 / 30
+        // Each of them says which it is by how long it waits.
+        var some = ["over": Self.click(0.5, after: 24 * 40), "gate": Self.nothing, "stand": Self.nothing, "on": Self.nothing]
+        for i in 0..<12 { (some["run-\(i)"], some["fast-\(i)"]) = (Self.click(0.5, after: i * 40), Self.click(0.5, after: (12 + i) * 40)) }
+        try await listen(with: some) { synth, band in
+            var world = world(ArcadeEngine(lessons: [], today: 1, seed: 1), players, .derby), sound: [Float] = []
+            world.derby.phase = .racing
+            for i in 0..<20 {
+                world.derby.runners[0].progress = i < 16 ? 0.4 : 0.8
+                synth.hear(i == 0 ? [.gateBell, .hoof(1)] : [.hoof(1)], due: try XCTUnwrap(band.began) + .seconds(Double(i) * stride), in: world, game: .derby)
+                sound += pull(band, stride)
+            }
+            world.derby.phase = .finished
+            synth.hear([], due: try XCTUnwrap(band.began) + .seconds(20 * stride), in: world, game: .derby)
+            sound += pull(band, 0.5)
+            // The first of them's in with the gates.
+            let which = clicks(sound).enumerated().map { i, at in Int(((Double(at) - (HouseBand.lead + Double(i + 1) * stride) * Self.rate) / 40).rounded()) }
+            XCTAssertEqual(which, Array(0..<12) + [0, 1, 2, 3] + [12, 13, 14] + [24])
+        }
+    }
+
+    /// Five people have answered, and three of them were right. That's three small bells, one after another, over the lamp.
+    @MainActor func testEverybodyWhoGotItRightHasABell() async throws {
+        let players = room(5)
+        var some = ["right": Self.nothing, "plate": Self.nothing, "on": Self.nothing]
+        for i in 0..<8 { some["yes-\(i)"] = Self.click(0.5, after: i * 40) }
+        try await listen(with: some) { synth, band in
+            var world = world(ArcadeEngine(lessons: [], today: 1, seed: 1), players, .quiz)
+            world.quiz.phase = .reveal
+            world.quiz.question = QuizQuestion(id: "", category: "", prompt: "", options: ["", ""], correctIndex: 1, explanation: "", lessonCard: nil, nounDay: nil)
+            for (i, one) in players.dropFirst().enumerated() { world.quiz.answers[one.id] = i < 3 ? 1 : 0 }
+            synth.hear([.quizTick(true)], by: players[5].id, in: world, game: .quiz)
+            let found = clicks(pull(band, 2))
+            XCTAssertEqual(found.count, 3)
+            for (i, at) in found.enumerated() { XCTAssertEqual(Double(at), (0.5 + 0.17 * Double(i)) * Self.rate + Double(i * 40), accuracy: 1.01) }
         }
     }
 
@@ -457,7 +562,8 @@ extension StationTests {
             let running = loudest(sound), winning = pull(band, 1.5)
             XCTAssertGreaterThan(running, 0.05)
             XCTAssertGreaterThan(loudest(winning), 0.1)
-            XCTAssertLessThan(max(running, loudest(winning)), 1)
+            // That's a decibel to spare.
+            XCTAssertLessThan(max(running, loudest(winning)), 0.891)
         }
     }
 
@@ -511,16 +617,18 @@ extension StationTests {
         }
     }
 
-    /// Seven phones find the Wi-Fi again in the same breath. They come through the door one at a time, and three's enough.
+    /// Seven phones find the Wi-Fi in the same breath, and there's only one door. He says hello once, and not before it's shut.
     @MainActor func testEverybodyComesBackAtOnce() async throws {
-        let players = room(7)
-        try await listen(with: ["come-in": Self.click, "hoot": Self.nothing]) { synth, band in
+        let players = room(8)
+        try await listen(with: ["come-in": Self.click, "hoot": Self.click(0.5, after: 40)]) { synth, band in
             synth.hear([], in: world(ArcadeEngine(lessons: [], today: 1, seed: 1), [players[0]], .derby), game: nil)
             synth.room([players[0]], open: true)
             for i in 1...7 { synth.room(Array(players[...i]), open: true) }
-            let found = clicks(pull(band, 2))
-            XCTAssertEqual(found.count, 3)
-            XCTAssertTrue(zip(found, found.dropFirst()).allSatisfy { $1 - $0 > 12_000 }, "\(found)")
+            var sound = pull(band, 1.5)
+            // The last of them's nearly in time, so he waits for that as well.
+            synth.room(players, open: true)
+            sound += pull(band, 4)
+            XCTAssertEqual(clicks(sound), [0, 91_200, 91_200 + 115_200 + 40])
         }
     }
 
@@ -565,6 +673,45 @@ extension StationTests {
             XCTAssertTrue(left.allSatisfy { $0.isFinite && abs($0) < 0.51 })
         }
         XCTAssertEqual(mixer.reach, 2 * 1_024 / 48_000, accuracy: 0.001)
+    }
+
+    /// A tenth of a second at a time, and how loud each of them ends up. Everything in these is one long flat note.
+    private func tenths(_ mixer: Mixer, _ many: Int) -> [Float] {
+        (0..<many).map { _ in
+            var left = [Float](repeating: 0, count: 480), right = left
+            for _ in 0..<10 { mixer.render(480, &left, &right) }
+            return left[479]
+        }
+    }
+    private func flat(_ loud: Float, _ seconds: Double = 5) -> Mixer.Sample {
+        let some = [Float](repeating: loud, count: Int(seconds * Self.rate))
+        return Mixer.Sample(left: some, right: some, rate: Self.rate)
+    }
+
+    /// The piano's one note at a time, but three at once is a chord, and all of it stays until there's another.
+    func testAChordStaysTogether() {
+        let mixer = Mixer(most: 64, level: 1, crowded: true)
+        for i in 0..<3 { mixer.strike(flat(0.1), volume: 1, bend: 1, side: 0, after: Double(i) * 0.01, whose: 1, atOnce: 1, letsGo: 0.005) }
+        mixer.strike(flat(0.1), volume: 1, bend: 1, side: 0, after: 0.35, whose: 1, atOnce: 1, letsGo: 0.005)
+        for (was, loud) in zip(tenths(mixer, 5), [0.3, 0.3, 0.3, 0.1, 0.1]) { XCTAssertEqual(was, Float(loud), accuracy: 0.002) }
+    }
+
+    /// There's a hand on it after a bit, even if nobody plays another.
+    func testAHandComesDownByItself() {
+        let mixer = Mixer(most: 64, level: 1, crowded: true)
+        mixer.strike(flat(0.4), volume: 1, bend: 1, side: 0, hand: (after: 0.25, quickly: 0.01))
+        for (was, loud) in zip(tenths(mixer, 4), [0.4, 0.4, 0, 0]) { XCTAssertEqual(was, Float(loud), accuracy: 0.01) }
+    }
+
+    /// While the crowd's at its loudest everybody else is turned down, and then they come back. A tune isn't turned down for anybody.
+    func testEverybodyMakesWay() {
+        let mixer = Mixer(most: 64, level: 1, crowded: true)
+        mixer.strike(flat(0.4), volume: 1, bend: 1, side: 0)
+        mixer.strike(flat(0), volume: 1, bend: 1, side: 0, clears: (to: 0.5, when: 0.2...0.4))
+        for (was, loud) in zip(tenths(mixer, 15).enumerated().filter { [0, 1, 3, 14].contains($0.offset) }.map(\.element), [0.4, 0.4, 0.2, 0.4]) { XCTAssertEqual(was, Float(loud), accuracy: 0.01) }
+        mixer.strike(flat(0.2), volume: 1, bend: 1, side: 0, clears: (to: 1, when: 0...0))
+        mixer.strike(flat(0), volume: 1, bend: 1, side: 0, clears: (to: 0.5, when: 0...1))
+        XCTAssertEqual(tenths(mixer, 2)[1], 0.4, accuracy: 0.01)
     }
 
     /// The sound card stops asking for a second and a half, and then carries on. What was struck in between isn't all let out at once.

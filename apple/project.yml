@@ -186,9 +186,19 @@ targets:
       - path: App/Pixels.swift
       - path: App/PartyRoom.swift
       - path: Phone
+      # Everything the station's got except what it sounds like. That's six megabytes, and it's only for the television.
       - path: Resources/Station
+        excludes: [Sounds, cards]
+        buildPhase:
+          copyFiles:
+            destination: resources
+            subpath: Station
+      - path: Resources/Station/cards
         type: folder
-        buildPhase: resources
+        buildPhase:
+          copyFiles:
+            destination: resources
+            subpath: Station
       - path: Resources/Phone
         type: folder
         buildPhase: resources

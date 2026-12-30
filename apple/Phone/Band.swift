@@ -143,6 +143,10 @@ final class Band {
         var atOnce = Int.max, letsGo = 0.03
         /// It's the beat, so it's never the one that makes room.
         var kept = false
+        /// There's a hand on it after this long, whether or not there's another one, and this is how quickly it stops then.
+        var hand: (after: Double, quickly: Double)?
+        /// While that much of it's being heard, everything else is turned down to this. At 1 nobody is, and nobody turns this one down either.
+        var clears: (to: Float, when: ClosedRange<Double>)?
     }
 
     /// When it first started, by the clock on the wall. By hand, nothing's been pulled out of it before then.
@@ -173,7 +177,7 @@ final class Band {
     func strike(_ stroke: Stroke) -> Bool {
         guard let sample = sample(stroke.name) else { return false }
         guard playing, stroke.volume > 0 else { return true }
-        mixer.strike(sample, volume: stroke.volume, bend: stroke.bend, side: stroke.side, at: stroke.at, whose: stroke.whose, atOnce: stroke.atOnce, letsGo: stroke.letsGo, kept: stroke.kept)
+        mixer.strike(sample, volume: stroke.volume, bend: stroke.bend, side: stroke.side, at: stroke.at, whose: stroke.whose, atOnce: stroke.atOnce, letsGo: stroke.letsGo, kept: stroke.kept, hand: stroke.hand, clears: stroke.clears)
         return true
     }
 
@@ -324,6 +328,10 @@ final class Mixer: Sendable {
         /// The moment it's for, if there is one. It isn't known how many samples away that is until the sound card says what time it is.
         var due: Double?
         var whose = 0, atOnce = Int.max, letsGo: Float = 1, kept = false
+        /// How much of the sample's been heard when the hand comes down, and what's left after each sample from then on.
+        var hand = Double.infinity, dies: Float = 1
+        /// The same, for who's making way for it.
+        var clears: (to: Float, when: ClosedRange<Double>)?
         /// Nobody's heard any of it yet.
         var waiting: Bool { waits > 0 || due != nil }
     }
@@ -355,19 +363,26 @@ final class Mixer: Sendable {
         var doubts = 0
         /// How long after it asks the last of what it's given is heard. It goes up at once and comes down slowly.
         var reach = 0.0
+        /// How far everybody's turned down, for whatever they're making way for.
+        var down: Float = 1
 
         /// Somebody's about to start. If they've got too many going already, their oldest lets go. If there are too many altogether it's the oldest there is, but never the beat.
+        /// Whatever they've only just started is the rest of a chord, and that stays. If the last thing was a chord, all of it goes.
         mutating func makeRoom(for new: Int, _ most: Int) {
             let (whose, atOnce) = (voices[new].whose, voices[new].atOnce)
-            var all = 0, theirs = 0, oldest: Int?, their: Int?
-            for i in voices.indices where voices[i].at > 0 && voices[i].fades == 1 {
-                all += 1
-                if !voices[i].kept, oldest.map({ voices[i].at > voices[$0].at }) ?? true { oldest = i }
-                guard voices[i].whose == whose else { continue }
-                theirs += 1
-                if their.map({ voices[i].at > voices[$0].at }) ?? true { their = i }
-            }
-            if theirs >= atOnce, let their { voices[their].fades = voices[new].letsGo } else if all >= most, let oldest { voices[oldest].fades = Mixer.letGo }
+            var theirs = 0
+            repeat {
+                var all = 0, oldest: Int?, their: Int?
+                theirs = 0
+                for i in voices.indices where voices[i].at > 0 && voices[i].fades == 1 {
+                    all += 1
+                    if !voices[i].kept, oldest.map({ voices[i].at > voices[$0].at }) ?? true { oldest = i }
+                    guard voices[i].whose == whose, voices[i].at > Mixer.chord * voices[i].step else { continue }
+                    theirs += 1
+                    if their.map({ voices[i].at > voices[$0].at }) ?? true { their = i }
+                }
+                if theirs >= atOnce, let their { voices[their].fades = voices[new].letsGo } else if all >= most, let oldest { voices[oldest].fades = Mixer.letGo }
+            } while theirs > atOnce
         }
 
         /// What the card says wobbles a bit, so it's followed slowly, or two notes would land a hair further apart than they should.
@@ -398,11 +413,15 @@ final class Mixer: Sendable {
     }
 
     /// After so long, or else at a moment on the sound card's own clock.
-    func strike(_ sample: Sample, volume: Float, bend: Double, side: Float, after delay: TimeInterval = 0, at due: Double? = nil, whose: Int = 0, atOnce: Int = .max, letsGo: Double = 0.03, kept: Bool = false) {
+    func strike(_ sample: Sample, volume: Float, bend: Double, side: Float, after delay: TimeInterval = 0, at due: Double? = nil, whose: Int = 0, atOnce: Int = .max, letsGo: Double = 0.03, kept: Bool = false,
+                hand: (after: Double, quickly: Double)? = nil, clears: (to: Float, when: ClosedRange<Double>)? = nil) {
         let turn = (max(-1, min(1, side)) + 1) * .pi / 4, waits = max(0, Int(delay * Self.rate))
         // 1.414, so something in the middle is as loud as it was on its own.
         let loud: Float = volume * 1.414
-        let voice = Voice(sample: sample, step: bend * sample.rate / Self.rate, left: loud * cos(turn), right: loud * sin(turn), waits: waits, due: due, whose: whose, atOnce: atOnce, letsGo: Self.fades(letsGo), kept: kept)
+        let step = bend * sample.rate / Self.rate, second = Self.rate * step
+        var voice = Voice(sample: sample, step: step, left: loud * cos(turn), right: loud * sin(turn), waits: waits, due: due, whose: whose, atOnce: atOnce, letsGo: Self.fades(letsGo), kept: kept)
+        if let hand { (voice.hand, voice.dies) = (hand.after * second, Self.fades(hand.quickly)) }
+        if let clears { voice.clears = (clears.to, clears.when.lowerBound * second...clears.when.upperBound * second) }
         desk.withLockUnchecked { desk in
             if crowded {
                 guard desk.voices.count < Self.line else { return }
@@ -415,8 +434,10 @@ final class Mixer: Sendable {
     }
     /// Six thousandths of a second. It's quick, and it doesn't click.
     private static let letGo = fades(0.006)
-    /// What's left after each sample of something that's down to a third in that long.
-    private static func fades(_ seconds: Double) -> Float { Float(exp(-1 / (max(0.0001, seconds) * rate))) }
+    /// Nobody can hear which of two notes came first when they're closer than this.
+    private static let chord = 0.03 * rate
+    /// What's left after each sample of something that's down to a third in that long. It's always a bit less than all of it, or nothing would ever make room.
+    private static func fades(_ seconds: Double) -> Float { Float(exp(-1 / (max(0.0001, min(60, seconds)) * rate))) }
 
     func bed(_ name: String, _ sample: Sample, volume: Float, side: Float, loops: Bool, over seconds: Double) {
         let slides = Float(1 - exp(-5 / (max(0.001, seconds) * Self.rate))), turn = (max(-1, min(1, side)) + 1) * .pi / 4
@@ -458,7 +479,7 @@ final class Mixer: Sendable {
             desk.voices.removeAll(keepingCapacity: true)
             desk.beds.removeAll()
             desk.hum.wantVolume = 0
-            desk.told = false
+            (desk.told, desk.down) = (false, 1)
         }
     }
 
@@ -474,6 +495,7 @@ final class Mixer: Sendable {
                 let far = says + Double(frames) / Self.rate - asked
                 desk.reach = far > desk.reach ? far : desk.reach + (far - desk.reach) * 0.01
             }
+            var down: Float = 1
             for i in desk.voices.indices {
                 if let due = desk.voices[i].due {
                     let waits = max(0, Int(((due - now) * Self.rate).rounded()))
@@ -481,12 +503,20 @@ final class Mixer: Sendable {
                     if waits < frames { desk.voices[i].due = nil }
                 }
                 if crowded, desk.voices[i].at == 0, desk.voices[i].waits < frames { desk.makeRoom(for: i, most) }
-                Self.add(&desk.voices[i], frames, left, right)
+                if desk.voices[i].at > desk.voices[i].hand, desk.voices[i].fades == 1 { desk.voices[i].fades = desk.voices[i].dies }
+                if let clears = desk.voices[i].clears {
+                    if desk.voices[i].waits < frames, clears.when.contains(desk.voices[i].at) { down = min(down, clears.to) }
+                } else {
+                    Self.add(&desk.voices[i], frames, left, right)
+                }
             }
             desk.voices.removeAll { !$0.waiting && (Int($0.at) >= $0.sample.left.count - 1 || $0.still < 0.001) }
             for i in desk.beds.indices { Self.add(&desk.beds[i], frames, left, right) }
             desk.beds.removeAll(where: \.done)
             Self.add(&desk.hum, frames, left, right)
+            // That was everybody. They make way, and then it's whoever they're making way for.
+            Self.turn(&desk.down, to: down, frames, left, right)
+            for i in desk.voices.indices where desk.voices[i].clears != nil { Self.add(&desk.voices[i], frames, left, right) }
         }
         // Loud on loud bends over instead of breaking.
         for i in 0..<frames {
@@ -496,6 +526,19 @@ final class Mixer: Sendable {
     }
 
     private static func soft(_ x: Float) -> Float { abs(x) < 0.7 ? x : (x < 0 ? -1 : 1) * (0.7 + 0.3 * tanh((abs(x) - 0.7) / 0.3)) }
+
+    /// Everything that's been added so far goes down, which is quick, or comes back up, which isn't.
+    private static func turn(_ down: inout Float, to want: Float, _ frames: Int, _ left: UnsafeMutablePointer<Float>, _ right: UnsafeMutablePointer<Float>) {
+        guard down != 1 || want != 1 else { return }
+        let slides = want < down ? makesWay : comesBack
+        for i in 0..<frames {
+            down += (want - down) * slides
+            left[i] *= down
+            right[i] *= down
+        }
+        if want == 1, down > 0.999 { down = 1 }
+    }
+    private static let makesWay = 1 - fades(0.004), comesBack = 1 - fades(0.15)
 
     private static func add(_ voice: inout Voice, _ frames: Int, _ left: UnsafeMutablePointer<Float>, _ right: UnsafeMutablePointer<Float>) {
         guard voice.waits < frames else { return voice.waits -= frames }

@@ -2,12 +2,12 @@ import Foundation
 
 /// How he reads something out, under his breath. It isn't words. It's what words sound like from the next room.
 ///
-/// The ones that matter are higher, louder and slower, and the little ones are mumbled, or left out when there's a lot to get through.
-/// His voice sinks as he goes along, he stops for breath, and at the end it goes up, because it's a question.
+/// The ones that matter are louder and slower, and the little ones are mumbled, or left out when there's a lot to get through.
+/// He stops for breath, and at the end it goes up, because it's a question.
 /// The same question's always the same, so it's what that question sounds like.
 enum HouseOwl {
-    /// One of the eight. How far it's bent is in half steps.
-    struct Hoo { let which: Int, at: Double, bend: Double, loud: Double }
+    /// One of the eight. He says each of them the way he said it, so none of them's ever bent.
+    struct Hoo { let which: Int, at: Double, loud: Double }
 
     /// `hoo-0` to `hoo-7`: how long each of them takes him. 4, 1 and 5 are for words that matter, and 2 goes up.
     private static let takes = [0.080, 0.150, 0.095, 0.090, 0.160, 0.130, 0.070, 0.155]
@@ -33,21 +33,20 @@ enum HouseOwl {
     }
 
     private static func spoken(_ all: [Syllable], _ said: [Int], _ dice: ArcadeRandom) -> [Hoo] {
-        var dice = dice, hoos: [Hoo] = [], at = 0.0, owed = 0.0, since = 0.0, last = -1
+        var dice = dice, hoos: [Hoo] = [], at = 0.0, owed = 0.0, last = -1
         // There's only so long anybody's going to wait for him, and he doesn't get more than a second of it for breathing.
         let hurry = 1.1 - 0.02 * Double(said.count), breath = hurry / max(1, all.dropLast().map(\.rest).reduce(0, +))
         for i in all.indices {
             if said.contains(i) {
                 let one = all[i], end = i == said.last, matters = one.part == .matters
-                if owed > 0 { (at, since) = (at + owed, 0) }
+                at += owed
                 // Never the same one twice running, or it isn't talking.
                 let some = end ? [2] : matters ? [4, 1, 5] : [0, 3, 6], usual = some[one.name % some.count]
                 let which = usual == last ? some.filter { $0 != last }[dice.unit() < 0.5 ? 0 : 1] : usual
-                let high = (1.1 - 0.2 * Double(hoos.count) / Double(said.count - 1) + 0.05 * exp(-since / 1.5)) * (matters ? 1.07 : 0.95) * (end ? 1.18 : 1) * dice.range(0.975, 1.025)
-                hoos.append(Hoo(which: which, at: at, bend: 12 * log2(high), loud: end ? 0.85 : matters ? dice.range(0.88, 1) : dice.range(0.35, 0.55)))
+                hoos.append(Hoo(which: which, at: at, loud: end ? 0.85 : matters ? dice.range(0.88, 1) : dice.range(0.35, 0.55)))
                 // Any slower than this and he's an instrument, and any quicker and he's a pigeon.
-                at += (takes[which] / high * (matters ? dice.range(1.1, 1.32) : dice.range(0.92, 1.08)) + (one.part == .little ? 0.012 : 0.07)) * hurry
-                (last, owed, since) = (which, 0, since + 1)
+                at += (takes[which] * (matters ? dice.range(1.1, 1.32) : dice.range(0.92, 1.08)) + (one.part == .little ? 0.012 : 0.07)) * hurry
+                (last, owed) = (which, 0)
             }
             owed = max(owed, all[i].rest * breath)
         }

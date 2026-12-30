@@ -25,7 +25,7 @@ fi
 work=$(mktemp -d "${TMPDIR:-/tmp}/office-build.XXXXXXXX")
 trap 'rm -rf "$work"' EXIT
 tests="$scheme"
-expected=8
+expected=35
 if [[ "$sdk" == iphoneos ]]; then expected=31; fi
 if [[ "$sdk" == appletvos && -n "${OFFICE_HANDS:-}" ]]; then tests=OfficeNounTVHands; expected=5; fi
 project=(-project OfficeNoun.xcodeproj -scheme "$scheme")
@@ -54,7 +54,13 @@ build_product() {
     for file in Resources/Station/*.json Resources/Station/*.png Resources/Station/cards/*.webp; do
         cmp "$file" "$resources/${file#Resources/}"
     done
-    if [[ "$scheme" == OfficeNoun ]]; then
+    if [[ "$scheme" != OfficeNoun ]]; then
+        for file in Resources/Station/Sounds/* Resources/Phone/Sounds/*; do
+            cmp "$file" "$resources/${file#Resources/}"
+        done
+    else
+        # What the television sounds like stays on the television.
+        test ! -e "$resources/Station/Sounds"
         # The museum's owl, lettering and sounds, and the widget that travels inside the app.
         for file in Resources/Phone/*.* Resources/Phone/Sounds/*; do
             cmp "$file" "$resources/${file#Resources/}"

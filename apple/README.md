@@ -37,6 +37,8 @@ The coin has two versions. The one for the store has the owl on it and says noth
 - **School** has the 36 lessons, on a shared 32-second clock or at your own pace.
 - **Links** go to `officenoun://watch/office`, `guide/walls`, `day/1`, `school/gps`, `saved` and `settings`. Unknown channels, days that haven't happened and other people's media addresses are turned away.
 
+What the games sound like is all on one page, `HouseSounds` in `App`: which files, and how loud. They're in `Resources/Station/Sounds`, and so is `Feel.json`, which is how the building plays when it's by itself. `HouseBand` decides what's heard, when, and from which side. The iPhone app leaves that folder out.
+
 ## Build and verify
 
 Run these in the folder this README is in. They build without signing, in a temporary folder that's removed afterwards. The iPhone tests run inside the finished app, and then real taps walk round the museum that's open tonight, so they need the internet.

@@ -13,7 +13,7 @@ final class StationSynth: ObservableObject {
 
     private let folders: [URL], seed: UInt64
     private lazy var house = {
-        let house = HouseBand(Band(folders: folders, most: 64, level: HouseSound.level), seed: seed)
+        let house = HouseBand(Band(folders: folders, most: 64, level: HouseSound.level), in: folders, seed: seed)
         house.quiet = isMuted || !isUp
         return house
     }()

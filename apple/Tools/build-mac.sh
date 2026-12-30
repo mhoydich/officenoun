@@ -11,8 +11,8 @@ mkdir -p "$contents/MacOS" "$contents/Resources"
 swiftc -swift-version 6 -parse-as-library -warnings-as-errors -target "$(uname -m)-apple-macosx14.0" \
     -O -whole-module-optimization -module-name OfficeNoun \
     -module-cache-path "${OFFICE_MODULE_CACHE:-$work/cache}" \
-    -framework AVKit Core/*.swift App/*.swift -o "$contents/MacOS/OfficeNoun"
-cp -R Resources/Station Resources/PrivacyInfo.xcprivacy Resources/OfficeNoun.icns "$contents/Resources/"
+    -framework AVKit Core/*.swift App/*.swift Phone/{Look,Strike,Cast,Horse,Nameplate,Band}.swift -o "$contents/MacOS/OfficeNoun"
+cp -R Resources/Station Resources/Phone Resources/PrivacyInfo.xcprivacy Resources/OfficeNoun.icns "$contents/Resources/"
 info="$contents/Info.plist"
 cp Configuration/macOS.plist "$info"
 plutil -replace CFBundleDevelopmentRegion -string en "$info"
