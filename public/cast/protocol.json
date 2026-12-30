@@ -1,0 +1,117 @@
+{
+  "schema": "office-cast/v1",
+  "name": "Office Cast",
+  "site": "https://officenoun.xyz",
+  "client": "https://officenoun.xyz/cast/",
+  "why": "https://officenoun.xyz/cast/why/",
+  "agents": "https://officenoun.xyz/cast/agents.md",
+  "license": "CC0-1.0",
+  "identity": {
+    "method": "did:key",
+    "algorithm": "Ed25519",
+    "hkdf_salt": "officenoun.xyz/auth/v1",
+    "derived_capabilities": {
+      "tezos_wallet": "HKDF-SHA256 info='tezos' -> Ed25519 tz1 address + dual-signed wallet proof",
+      "solana_wallet": "HKDF-SHA256 info='solana' -> Ed25519 Base58 address + dual-signed wallet proof",
+      "data_locker": "HKDF-SHA256 info='datastore-aes-gcm' -> AES-256-GCM encrypted per-auth vault (office-vault/v1)"
+    },
+    "magic_links": {
+      "door": "#door=<b64u> (15-minute Ed25519-signed friend invite + QR)",
+      "carry": "#carry=<b64u> (PBKDF2-SHA256 600k + AES-256-GCM passphrase-locked phone handoff in URL fragment)",
+      "channel": "#ch=/<slug>",
+      "cast": "#cast=<64-hex>"
+    },
+    "shared_storage": {
+      "indexeddb": "officenoun",
+      "store": "people",
+      "compatible_with": [
+        "https://officenoun.xyz/open/",
+        "https://officenoun.xyz/kit/passport/"
+      ]
+    },
+    "portable_backup": "town-keepsake-v1 (PNG tEXt chunk, PBKDF2-SHA256 + AES-256-GCM)"
+  },
+  "signing": {
+    "domain_prefix": "office-cast/v1\\n",
+    "canonicalization": "sorted-keys compact JSON",
+    "hash": "SHA-256 lowercase hex (64 chars)",
+    "signature": "Ed25519 base64url unpadded (86 chars)",
+    "wire_token": "oc1:<base64url(JSON([envelope, signature]))>",
+    "author_chain": "each envelope links seq (1..N) and prev (64-hex SHA-256 of prior envelope, or 'genesis')"
+  },
+  "types": [
+    "cast",
+    "delete",
+    "like",
+    "unlike",
+    "recast",
+    "unrecast",
+    "follow",
+    "unfollow",
+    "profile",
+    "vote"
+  ],
+  "limits": {
+    "cast_text_max": 320,
+    "bio_max": 160,
+    "name_max": 32,
+    "handle_max": 24,
+    "poll_options": [2, 4]
+  },
+  "frames": [
+    "poll",
+    "desk",
+    "tezos",
+    "chain",
+    "link"
+  ],
+  "hub": {
+    "loom_api": "https://pointcast.xyz/api/loom",
+    "primary_room": "#office-cast",
+    "bridged_rooms": [
+      "#officenoun",
+      "#officenoun-crew",
+      "#officenoun-open",
+      "#just-now",
+      "#returns"
+    ],
+    "channels": [
+      "/office",
+      "/builders",
+      "/art",
+      "/chain",
+      "/radio",
+      "/coffee",
+      "/watercooler"
+    ]
+  },
+  "bridges": {
+    "shortwave": "https://pointcast.xyz/api/shortwave",
+    "paper_chain": "https://pointcast.xyz/api/paper-chain",
+    "wire_feed": "https://officenoun.xyz/wire/feed.json",
+    "devnet": {
+      "api": "https://pointcast-devnet.mhoydich.workers.dev",
+      "network": "pointcast-devnet-2",
+      "genesis": "a720735b473383057ee11e885b2d32e1565470612364f13c0265c1a1c66f4280",
+      "yard": "https://pointcast.xyz/chain/yard/",
+      "note": "free test network; no value; may reset"
+    },
+    "tezos_mainnet": {
+      "api": "https://api.tzkt.io",
+      "read_only": true,
+      "contracts": {
+        "office_noun_fa2": "KT1QUWUbYFM7f47ZyUtXjxJVUv7GmeboUA6p",
+        "pointcast_profile": "KT1S3BkgEQsW62vqkuatueUhzcTqkTfb4EXs",
+        "pointcast_seal": "KT19DHCY5S9x48npRyAhUCM2SyLWZMNh3yQ1",
+        "pointcast_seal_v2": "KT1UVn9CDToAbyoxARLPfNtVkvKgzCwuroy3",
+        "visit_nouns": "KT1LP1oTBuudRubAYQDErH7i7mSwazVdohxh"
+      }
+    },
+    "presence": {
+      "hub": "wss://pointcast.xyz/api/room",
+      "room": "/officenoun/floor",
+      "opt_in": true,
+      "identity": "random-noun"
+    }
+  }
+}
