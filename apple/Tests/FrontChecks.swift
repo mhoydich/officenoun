@@ -69,6 +69,16 @@ enum FrontChecks {
                 last = now
             }
         }
+        // It's you in the window by the time the clock comes down. It hits the card, the card gives, and a quarter of a second later it's back.
+        func away(_ age: Double, left: Double? = nil, still: Bool = false) -> Opening.Sight { Opening.sight(age, left: left, missed: true, still: still) }
+        let hit = Opening.stamps
+        try check(away(hit - 0.1).flick == 1 && away(hit - 0.1).stamp == 0, "that's somebody else's name")
+        try check(away(hit).stamp == 1 && away(hit - 0.02).give == 0 && away(hit + 0.02).give == 1 && away(hit + 0.25).give == 0, "it didn't feel a thing")
+        for frame in 0...190 {
+            let age = Double(frame) / 60
+            try check(away(age, still: true).give == 0, "nothing moves for some people")
+            try check(away(age, left: hit - 0.1).stamp == 0 && away(age, left: hit - 0.1).give == 0, "it's stamped a card that isn't there")
+        }
     }
 
     private static func card() throws {

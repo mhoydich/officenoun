@@ -15,7 +15,9 @@ struct Magazine: View {
             ZStack(alignment: .topLeading) {
                 Pages(issue: issue, breeze: breeze, table: table, still: still, onGone: onDone)
                 Button { issue.putBack = true } label: {
-                    Image(systemName: "xmark").font(.system(size: 18, weight: .semibold)).foregroundStyle(Look.cream.opacity(0.75)).frame(width: 48, height: 48).contentShape(Rectangle())
+                    // Nobody needs a way out until there's something to get out of. VoiceOver can find it all the same.
+                    Image(systemName: "xmark").font(.system(size: 18, weight: .semibold)).foregroundStyle(Look.cream.opacity(issue.down && !issue.putBack ? 0.75 : 0)).frame(width: 48, height: 48).contentShape(Rectangle())
+                        .animation(.easeInOut(duration: 0.2), value: issue.down)
                 }
                 .buttonStyle(Pressed())
                 .accessibilityLabel("Back to the museum")

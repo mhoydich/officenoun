@@ -313,7 +313,7 @@ struct Turning: Sendable {
             sheet.fastest = max(sheet.fastest, abs(sheet.spin))
             // The corner that was pulled comes round in a bit of a curve.
             let curve = -(sheet.grab.y - size.y * 0.42) * 0.16 * sin(sheet.turn)
-            sheet.climb += ((curve - sheet.rise) * 260 - sheet.climb * 26) * time
+            sheet.climb += ((curve - sheet.rise) * 95 - sheet.climb * 19) * time
             sheet.rise += sheet.climb * time
             sheet.hand = Spot(sheet.grab.x * cos(sheet.turn), sheet.grab.y + sheet.rise)
         }

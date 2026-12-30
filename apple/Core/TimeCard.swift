@@ -75,8 +75,8 @@ enum Opening {
         var walk = 0.0
         /// Which of the people you missed is in the window. Nought is the first, and one is today's.
         var flick = 1.0
-        /// The stamp, coming down and then there.
-        var stamp = 0.0
+        /// The stamp, coming down and then there, and how far the card's given under it.
+        var stamp = 0.0, give = 0.0
         /// The line about what's on.
         var line = 0.0
         /// From the card to their place on the floor.
@@ -88,7 +88,8 @@ enum Opening {
     /// Long enough for a link to say it's coming. There's nothing to see until then but a pair of glasses.
     static let hush = 0.3
     static let speaks = 0.85
-    static let stamps = 1.15
+    /// When the clock hits the card, which is when you hear it and feel it.
+    static let stamps = 1.22
     /// When it's all been said and they step down off the card.
     static let leaves = 2.3
     static let handover = 0.62
@@ -109,8 +110,13 @@ enum Opening {
         }
         sight.card = out(part(age, hush, 0.42)) * (1 - into(off))
         sight.walk = part(age, hush + 0.3, 0.5)
-        sight.flick = missed ? part(age, hush + 0.3, 0.55) : 1
-        sight.stamp = part(age, stamps, 0.12)
+        sight.flick = missed ? part(age, hush + 0.2, 0.55) : 1
+        // If you've already sent the card away, the clock's got nothing to hit.
+        if going > stamps {
+            sight.stamp = into(part(age, stamps - 0.06, 0.06))
+            // Down at once, and back up slower. It's a heavy clock and a small card, so nothing bounces.
+            sight.give = age < stamps ? 0 : min(part(age, stamps - 0.01, 0.03), 1 - smooth(part(age, stamps + 0.03, 0.18)))
+        }
         sight.line = part(age, speaks, 0.3) * (1 - part(age, going, length * 0.5))
         sight.step = smooth(off)
         sight.dark = 1 - smooth(part(age, going + length * 0.3, length * 0.7))
