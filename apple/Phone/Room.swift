@@ -70,7 +70,7 @@ struct Room: View {
                     .opacity(here ? 1 : 0)
                     .animation(.easeInOut(duration: 0.3), value: here)
                 }
-                .opacity(1 - min(1, camera.closer * 2.4))
+                .modifier(Going(closer: camera.closer))
                 .allowsHitTesting(!close && (!lying || stirring))
                 .accessibilityHidden(close)
                 if !lying { card(plan) }
@@ -367,7 +367,7 @@ struct Room: View {
                     .offset(x: plan.inner.minX, y: hung.y(whole, lift))
                     .opacity(min(1, max(0, (camera.closer - 0.5) * 2.2)))
                     // You look at the picture first, and then at what it says underneath.
-                    .transition(.asymmetric(insertion: .offset(y: 40).combined(with: .opacity).animation(Self.step.delay(0.07)), removal: .opacity.animation(.easeOut(duration: 0.12))))
+                    .transition(.asymmetric(insertion: .offset(y: 40).combined(with: .opacity).animation(Self.step.delay(0.11)), removal: .opacity.animation(.easeOut(duration: 0.12))))
                     .id(picture.id)
             }
         }
@@ -565,6 +565,14 @@ extension AnyTransition {
     @MainActor static func said(still: Bool) -> AnyTransition {
         still ? .asymmetric(insertion: .opacity.animation(.easeOut(duration: 0.3).delay(0.15)), removal: .opacity.animation(.easeIn(duration: 0.15))) : .opacity
     }
+}
+
+/// What he's saying and the things on the floor are gone before you've got halfway to the picture, so the card has the place to itself. Left to itself, SwiftUI would fade them evenly all the way there.
+private struct Going: ViewModifier, Animatable {
+    var closer: Double
+    nonisolated var animatableData: Double { get { closer } set { closer = newValue } }
+
+    func body(content: Content) -> some View { content.opacity(1 - min(1, max(0, closer) * 2.4)) }
 }
 
 /// He says it a word at a time.
