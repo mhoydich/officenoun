@@ -44,6 +44,8 @@ extension BigLights {
         private var first = 0
         /// Whoever was going by when it stopped. They don't stop, they're on their way home.
         private var last: (which: Int, place: Double, pace: Double)?
+        /// Who this lot starts with. It's never the one who's still on their way.
+        private var lead = 0
         /// When each window was last got to.
         private var got = Array(repeating: -99.0, count: Plan.steps)
         private(set) var stopped = -99.0
@@ -53,7 +55,7 @@ extension BigLights {
             passing.hear(step, bpm: bpm, at: now, already: already)
             got[step] = now
             // Nobody turns up in the middle of the street, so the first one's the next one.
-            if started { first = Int((passing.place(at: now) / 16).rounded(.up)) }
+            if started { (first, lead) = (Int((passing.place(at: now) / 16).rounded(.up)), last.map { $0.which + 1 } ?? 0) }
         }
         func stop(at now: TimeInterval) {
             guard passing.going else { return }
@@ -73,7 +75,7 @@ extension BigLights {
         func cars(at now: TimeInterval) -> [(which: Int, place: Double)] {
             let here = passing.place(at: now), bar = Int((here / 16).rounded(.down))
             var all = last.map { [($0.which, $0.place + (now - stopped) * $0.pace)] } ?? []
-            for bar in bar - 1...bar + 1 where passing.going && bar >= first && (bar - first) % 6 == 0 { all.append(((bar - first) / 6, here - Double(bar) * 16)) }
+            for bar in bar - 1...bar + 1 where passing.going && bar >= first && (bar - first) % 6 == 0 { all.append((lead + (bar - first) / 6, here - Double(bar) * 16)) }
             return all.filter { $0.1 > -4 && $0.1 < 20.5 }
         }
     }
@@ -216,13 +218,18 @@ extension BigLights {
         let shut: Int?
         nonisolated static let top = Plan.roof, tall = Big.size.height - Plan.roof
         /// It goes a bit further than the sheet, for windows that are wider than a television.
+        #if os(tvOS)
+        private static let out: CGFloat = 0
+        #else
         private static let out: CGFloat = 240
+        #endif
         @State private var fading = false
 
         var body: some View {
             TimelineView(.animation(minimumInterval: 1 / 60, paused: !playing && !fading && !house.busy && !torch.busy && !notes.busy)) { _ in
                 let now = CACurrentMediaTime()
-                Canvas { page, _ in
+                Canvas { page, size in
+                    page.steady(size)
                     page.translateBy(x: Self.out, y: -Self.top)
                     draw(now, on: page)
                 }

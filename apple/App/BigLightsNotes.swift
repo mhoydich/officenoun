@@ -102,12 +102,17 @@ extension BigLights {
         /// Where their heads are, and where their phones are.
         private static let head: CGFloat = Plan.roof - 124, hand: CGFloat = Plan.roof - 24
         /// It goes a bit further than the sheet, for windows that aren't the shape of a television.
+        #if os(tvOS)
+        private static let out: CGFloat = 0
+        #else
         private static let out: CGFloat = 200
+        #endif
 
         var body: some View {
             TimelineView(.animation(minimumInterval: 1 / 60, paused: !notes.busy)) { _ in
                 let now = CACurrentMediaTime()
-                Canvas { page, _ in
+                Canvas { page, size in
+                    page.steady(size)
                     page.translateBy(x: Self.out, y: Self.out)
                     for (who, color) in colors { if let x = roll.x(who) { haze(color, over: x, much: notes.glows[who]?.level(now) ?? 0, on: page) } }
                     for note in notes.up where !note.gone(now) { draw(note, now, on: page) }

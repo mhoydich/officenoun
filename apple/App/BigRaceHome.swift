@@ -42,9 +42,9 @@ struct RaceHome: View {
 
     private static let many = ["none", "one", "two", "three", "four", "five", "six", "seven", "all"]
 
-    /// He's as big as he'll go, with two of them up on him and anybody else who chose him standing behind, and then the others. All of them together are in the middle.
+    /// He's as big as he'll go without hopping into their name, with two of them up on him and anybody else who chose him standing behind, and then the others. All of them together are in the middle.
     private struct Line {
-        static let square: CGFloat = 14
+        static let square: CGFloat = 13
         /// The end of his nose, the back of him, and where the others start.
         let nose: CGFloat, back: CGFloat, end: CGFloat
         /// How much room there is for each horse, and for each friend.
@@ -102,8 +102,9 @@ struct RaceMount: View {
         let q = Double(square), wide = 42 * q, tall = 48 * q, room = 20 * q
         Canvas { c, size in
             let pen = Pen(left: 0, right: size.width)
+            if hops { c.steady(size) }
             pen.stamp(c, BigSoft.fall, .black.opacity(0.6), room, room + 43 * q, 40 * q, 5 * q, smooth: true)
-            let seat = RaceSeat(square: q, nose: room + wide, ground: room + (45 - Double(up)) * q, rise: Double(up), beat: up > 0 ? 1 : 0)
+            let seat = RaceSeat(square: q, nose: room + wide, ground: room + (45 - Double(up)) * q, rise: min(1, Double(up)), beat: up > 0 ? 1 : 0)
             if dark { pen.shine(c, lights, seat, 0.55) }
             pen.mount(c, horse, nil, riders, lights, seat, air: dark ? Color(rgb: 0x0b0912).opacity(0.5) : nil, halo: dark ? 0.3 : 0, shut: blink)
         }

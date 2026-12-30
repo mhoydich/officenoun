@@ -99,7 +99,8 @@ extension BigLights {
         let lit: [Int: UInt32?]
 
         var body: some View {
-            Canvas { page, _ in
+            Canvas { page, size in
+                page.steady(size)
                 page.translateBy(x: 0, y: -Moving.top)
                 for (place, light) in lit { Glass.halo(place, light, on: page, much: Glass.resting) }
                 for (place, light) in lit { Glass.room(place, light, on: page) }

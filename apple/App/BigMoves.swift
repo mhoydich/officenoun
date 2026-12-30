@@ -80,6 +80,11 @@ struct BigWalk<Inside: View>: View {
     }
 }
 
+extension GraphicsContext {
+    /// A canvas's sheet is only as big as what's on it, so every time something moved it'd be a new one. Nobody can see this, and it keeps it the same size.
+    func steady(_ size: CGSize) { fill(Path(CGRect(origin: .zero, size: size)), with: .color(.black.opacity(0.002))) }
+}
+
 extension View {
     /// For a big canvas. If it shares a layer with anything that comes and goes, it's drawn all over again every time, and an old television stumbles.
     func byItself() -> some View { compositingGroup() }
