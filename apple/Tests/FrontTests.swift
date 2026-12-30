@@ -118,7 +118,6 @@ final class FrontTests: XCTestCase {
         XCTAssertNil(office.lobby.arrival, "you’ve got somewhere to be")
         let sat = await within { office.memory.bool(forKey: "desk") && !museum.watched }
         XCTAssertTrue(sat, "you’re at the desk")
-        Timeline.say("desk \(office.memory.bool(forKey: "desk")), watched \(museum.watched), window’s screen \(office.window?.windowScene.map { "\($0.activationState.rawValue)" } ?? "none")")
         XCTAssertFalse(Doorman.indoors)
         for room in ["colleagues", "lecture"] {
             try follow("officenoun://" + room)
@@ -136,19 +135,40 @@ final class FrontTests: XCTestCase {
         XCTAssertNil(office.lobby.arrival, "and it’s never late")
     }
 
-    @MainActor func testZZAWindowWithNoScreen() async throws {
-        for without in [false, true] {
-            let office = try Office(at: Self.busy, channels: Channel.allCases), museum = office.museum, was = (Doorman.indoors, Doorman.upright)
-            office.open(without: without)
-            let ready = await within(6) { office.bell.picked != nil }
-            Timeline.say("\(without ? "WITHOUT" : "WITH") a screen: ready \(ready)")
-            for (link, so) in [("desk", { office.memory.bool(forKey: "desk") && !museum.watched }), ("colleagues", { Doorman.indoors && !Doorman.upright && !museum.watched }), ("magazine/7", { !Doorman.indoors && Doorman.upright && !museum.watched }), ("home", { museum.watched && !Doorman.upright })] as [(String, () -> Bool)] {
-                office.bell.picked?(try XCTUnwrap(URL(string: "officenoun://" + link)))
-                let came = await within(6, so)
-                Timeline.say("\(without ? "WITHOUT" : "WITH") \(link): \(came) (desk \(office.memory.bool(forKey: "desk")), watched \(museum.watched), indoors \(Doorman.indoors), upright \(Doorman.upright), screen \(office.window?.windowScene != nil))")
+    /// Sometimes the bell's what opens the app, and sometimes it's just as your card's going up. Either way you're somewhere else before anything's been drawn, and he has to know you're not in there with him.
+    @MainActor func testHeKnowsWhereYouAreHoweverQuicklyYouGotThere() async throws {
+        let was = (Doorman.indoors, Doorman.upright)
+        defer { (Doorman.indoors, Doorman.upright) = was }
+        // Whether you're looking at his room, whether you're in one of the others, and whether the phone's to stay the right way up.
+        let places: [(String, Bool, Bool, Bool)] = [("home", true, false, false), ("desk", false, false, false), ("track", false, true, false), ("paper", false, false, true), ("magazine/7", false, false, true), ("owl", false, false, true)]
+        for (place, watched, indoors, upright) in places {
+            let link = try XCTUnwrap(URL(string: "officenoun://" + place))
+            for early in [true, false] {
+                (Doorman.indoors, Doorman.upright) = (false, false)
+                let office = try Office(at: Self.busy), lobby = office.lobby, museum = office.museum, how = "\(place), \(early ? "before it was open" : "as the card went up")"
+                var card = false
+                office.bell.telling = { card = lobby.arrival != nil }
+                if early { office.bell.rang = link }
+                office.open()
+                let open = await within { office.bell.picked != nil && office.bell.rang == nil }
+                XCTAssertTrue(open, how)
+                XCTAssertFalse(card, "you’ve got somewhere to be: \(how)")
+                if !early {
+                    lobby.leave()
+                    museum.close()
+                    office.clock.skip += 1800
+                    lobby.arrive(listening: false)
+                    XCTAssertNotNil(lobby.arrival, "you’re back from lunch")
+                    office.bell.picked?(link)
+                }
+                XCTAssertNil(lobby.arrival, how)
+                func so() -> Bool { museum.watched == watched && Doorman.indoors == indoors && Doorman.upright == upright }
+                let known = await within(3, so)
+                XCTAssertTrue(known, "\(how): watched \(museum.watched), indoors \(Doorman.indoors), upright \(Doorman.upright)")
+                try await Task.sleep(for: .milliseconds(100))
+                XCTAssertTrue(so(), "and it stays that way: \(how)")
+                office.shut()
             }
-            office.shut()
-            (Doorman.indoors, Doorman.upright) = was
         }
     }
 
@@ -861,7 +881,6 @@ final class FrontTests: XCTestCase {
 
     /// The store's copy of the app hasn't got a television. So nothing in it asks what's on, says it's on, or rings about it.
     @MainActor func testACopyWithNoTelevisionNeverAsksWhatsOn() async throws {
-        Timeline.begin()
         #if OFFICE_COIN
         XCTAssertEqual(Lobby.everything, Channel.allCases)
         #else
@@ -1060,11 +1079,9 @@ final class FrontTests: XCTestCase {
     }
 
     /// On the glass, the way the app is.
-    func open(without: Bool = false) {
-        Timeline.say("making a window")
+    func open() {
         let upright = CGRect(x: 0, y: 0, width: 393, height: 852), window = UIWindow(frame: upright)
-        if !without { window.windowScene = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first }
-        Timeline.say("the window \(window.windowScene == nil ? "hasn’t got a screen" : "has a screen")")
+        window.windowScene = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first
         window.frame = upright // any wider and it's lying down, or it's a television
         window.rootViewController = UIHostingController(rootView: Doors(house: house, coming: coming))
         window.isHidden = false
@@ -1117,7 +1134,17 @@ private final class Unheard: AVAudioPlayer, @unchecked Sendable {
     var says = Calls.Answer.notAsked, will = true
     private(set) var looked = 0, asked = 0, checked = 0, booked = 0
     private(set) var calls: [Calls.Call] = [], pictures: [String: URL] = [:]
-    var picked: ((URL) -> Void)?
+    /// He's rung already, and nobody was in. The first one who says they're listening gets told, the way the phone's own bell does it.
+    var rang: URL?
+    var telling: (() -> Void)?
+    var picked: ((URL) -> Void)? {
+        didSet {
+            guard let picked, let rang else { return }
+            self.rang = nil
+            telling?()
+            picked(rang)
+        }
+    }
 
     func answer() async -> Calls.Answer { looked += 1; return says }
     func ask() async -> Bool { asked += 1; says = will ? .yes : .no; return will }
@@ -1142,20 +1169,4 @@ private final class NoAnswer: URLProtocol {
         client?.urlProtocol(self, didFailWithError: URLError(.notConnectedToInternet))
     }
     override func stopLoading() {}
-}
-
-/// Says when the phone gives the app a screen, and what's going on when a window's made.
-@MainActor enum Timeline {
-    private static let began = Date.now
-    private static var ears: [any NSObjectProtocol] = []
-    static func say(_ what: String) {
-        let scenes = UIApplication.shared.connectedScenes.map { "\(type(of: $0)) \($0.activationState.rawValue)" }.joined(separator: ", ")
-        print("note: \(Date.now.timeIntervalSince(began).formatted(.number.precision(.fractionLength(3))))s \(what). screens [\(scenes)], app \(UIApplication.shared.applicationState.rawValue)")
-    }
-    static func begin() {
-        say("the first test’s started")
-        for name in [UIScene.willConnectNotification, UIScene.didActivateNotification, UIScene.willDeactivateNotification, UIScene.didEnterBackgroundNotification, UIScene.willEnterForegroundNotification, UIApplication.didBecomeActiveNotification, UIApplication.didFinishLaunchingNotification] {
-            ears.append(NotificationCenter.default.addObserver(forName: name, object: nil, queue: .main) { _ in MainActor.assumeIsolated { say(name.rawValue) } })
-        }
-    }
 }
