@@ -45,3 +45,15 @@ test("Squish Press is linked from the stamp pad, passport album, welcome desk, a
   assert.ok(search.pages["stamps/squishies/"]);
   assert.match(read("scripts/build.mjs"), /"stamps\/squishies"/);
 });
+
+test("Squish Press works on a phone: the first squish is heard, and clips are files a phone can open", () => {
+  const html = read("public/stamps/squishies/index.html");
+  // A touch screen won't start sound when a finger goes down, only when it lifts. Lifting has to ask for it,
+  // and a squish made just before the sound came on has to be kept until it does.
+  assert.match(html, /for \(const type of \["pointerup", "touchend", "click"\]\) window\.addEventListener\(type, \(\) => \{ if \(audio\.ctx && !live\(\)\) ensureAudio\(\); \}, true\)/);
+  assert.match(html, /addEventListener\("statechange", \(\) => \{ if \(live\(\)\) for \(const \[t, play\] of audio\.late\.splice\(0\)\)/);
+  // iPhone Photos doesn't take WebM, so MP4 is tried first.
+  const formats = html.match(/return \[("video\/[^\]]+)\]/)[1].match(/video\/(mp4|webm)/g);
+  assert.equal(formats[0], "video/mp4");
+  assert.ok(formats.includes("video/webm"));
+});
