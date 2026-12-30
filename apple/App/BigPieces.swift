@@ -203,11 +203,10 @@ struct BigPlate: View {
 
     var body: some View {
         Text(text).font(Big.bold(size)).lineLimit(1).fixedSize()
-            .foregroundStyle(aimed ? Look.ink : Look.cream)
+            .foregroundStyle(aimed ? Look.ink : Look.cream.opacity(0.85))
             .padding(.horizontal, size * 0.8).frame(height: size * 1.75)
             // It comes on all at once, like a lamp. Halfway between the two, nobody could read the words.
-            .background { Capsule(style: .circular).fill(aimed ? Look.cream : .clear).shadow(color: aimed ? Look.bulb.opacity(0.5) : .clear, radius: 30) }
-            .overlay { Capsule(style: .circular).strokeBorder(Look.cream.opacity(aimed ? 0 : 0.35), lineWidth: 2) }
+            .background { Capsule(style: .circular).fill(Look.cream.opacity(aimed ? 1 : 0.14)).shadow(color: aimed ? Look.bulb.opacity(0.5) : .clear, radius: 30) }
             .transaction { $0.animation = nil }
             .scaleEffect(pushed ? 0.96 : 1)
             .animation(.easeOut(duration: 0.08), value: pushed)
