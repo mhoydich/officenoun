@@ -42,7 +42,6 @@ button:active { transform: scale(.92); transition-duration: .07s }
 .lamp::after { inset: 20px 5px auto; height: 2px; background: #ffecb4; box-shadow: 0 3px 11px 1px #ffecb4 }
 .dot { position: static; width: 11px; height: 11px; border-radius: 50%; background: var(--tint); box-shadow: 0 0 8px var(--tint) }
 
-/* It's one place from the paddock to the ribbon, so he never moves. */
 .mirror, .stand { display: grid; grid: "word" 15vh "who" 1fr "under" 31% / 100%; gap: 1vh }
 .big { animation: come .16s }
 .big svg { font: 700 100px Jost; text-anchor: middle; fill: currentColor }

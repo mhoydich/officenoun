@@ -5,14 +5,12 @@ const { min, max, abs, floor, round, exp } = Math, find = name => document.query
 const brush = it => it.getContext('2d', { willReadFrequently: true }), stage = find('main'), light = find('canvas'), lamp = brush(light), ruler = brush(make('canvas'))
 const still = matchMedia('(prefers-reduced-motion)'), calm = () => still.matches, mouse = matchMedia('(pointer: fine)').matches, TINTS = [0xff704e, 0xffc446, 0x81ddc7, 0xb8b8ef, 0xff9fb0, 0x9de07c]
 
-// people is everybody you might be, you first.
 let page = 'you', scene = make('section'), part = {}, game, world, players = [], people = [], me = { colorHex: 0xffecb4 }, watch, drum
 let seated, choosing, chosen, swapped, bill, swiping, stride = 0, pull = 0, far = 0, now = 0
 const you = { id: Q.somebody() }, line = { tries: 0 }, since = {}, fingers = new Map(), shine = new Q.Shine(), strum = new Q.Strum(), nudge = new Q.Nudge()
 const called = () => Q.tidy(you.typed) ?? people[0].name
 
 const $ = (kind, set = {}, ...inside) => ({ kind, set, inside })
-/** Whatever's there already stays. */
 function fill(box, inside) {
 	inside = inside.flat(9).filter(Boolean)
 	const [first = ''] = inside
@@ -42,7 +40,6 @@ function big(...lines) {
 	return $('h1.big', { key: text, ariaLabel: lines.join(' '), innerHTML: `<svg viewBox="${-wide / 2} 0 ${wide} ${tall}">${text}</svg>` })
 }
 
-/** Drawings come in whole dots, so the squares stay square. */
 function settle() {
 	for (const it of all('.room')) it.style.setProperty('--sq', (floor(min(it.clientWidth / it.room[0], it.clientHeight / it.room[1]) * devicePixelRatio) || 1) / devicePixelRatio + 'px')
 	for (const it of all('.fit, .under')) for (let much = 1; much > 0.4; much -= 0.05) {
@@ -85,7 +82,6 @@ function draw(it, path, eyes = '', { heads = [[0, 0]], left = 0, top = 0, pose =
 	change?.(dots)
 	on.putImageData(squares, 0, 0)
 }
-/** The empty squares on top. Some have ears. */
 function over(day) {
 	ruler.clearRect(0, 0, 32, 32)
 	ruler.drawImage(picture(`/face/${day}.png`), 0, 0)
@@ -127,7 +123,6 @@ function join() {
 		if (challenge) {
 			const { nonce, roomCode: code } = challenge, { number } = line, old = line.code && line.code !== code
 			line.code = code
-			// It's a new number every time it's opened.
 			if (old || !number) return ask(old && 'old')
 			send(Q.hello({ code, number, nonce, id: you.id, name: called(), day: people[0].day }))
 		}
@@ -221,7 +216,6 @@ function drummed(x = innerWidth * (stride % 2 ? 0.7 : 0.3), y = innerHeight * 0.
 	passing(stage, 'wave', `left: ${x}px; top: ${y}px`)
 	touched('hoof')
 	if (part.is !== 'race') return
-	// When it landed, not when we heard.
 	drum.touch(max(since.touched - 0.2, event.timeStamp / 1000))
 	stride++ || turn()
 }
@@ -422,7 +416,7 @@ function mind(t) {
 	if (page === 'seat' && !line.pinged && waits && t - max(line.told, since.asked || 0) > waits) { since.asked = 0; go('stopped') }
 }
 
-const under = target => target.closest?.('button, a, input')
+const under = target => target.closest?.('button, a, input'), plain = it => !bill && it?.localName === 'button'
 function land(finger, it, ...at) {
 	fingers.set(finger, it)
 	since.land = now
@@ -432,27 +426,31 @@ function lifted(finger) {
 	const it = fingers.get(finger)
 	fingers.delete(finger)
 	if (![...fingers.values()].includes(it)) it?.removeAttribute('down')
+	return it
 }
-stage.onpointerdown = ({ target, pointerId, clientX: x, clientY: y }) => {
+stage.onpointerdown = ({ target, pointerId: id, pointerType, clientX: x, clientY: y }) => {
 	const it = under(target)
 	warm = true
-	if (it?.land) land(pointerId, it, x, y)
-	if (!it && page === 'you') swiping = { x, pull }
+	if (it?.land) land(id, it, x, y)
+	// A browser won't press it while another finger's resting on the glass.
+	else if (plain(it) && pointerType === 'touch') fingers.set(id, it)
+	if (!it && page === 'you') swiping ??= { x, pull, id }
 }
-onpointermove = ({ pointerId, clientX: x, clientY: y }) => {
-	if (swiping) pull = swiping.pull + x - swiping.x
-	const it = fingers.get(pointerId), next = it?.matches('.rod') && document.elementFromPoint(x, y)?.closest('.rod')
-	if (next && next !== it) { lifted(pointerId); land(pointerId, next) }
+onpointermove = ({ pointerId: id, clientX: x, clientY: y }) => {
+	if (swiping?.id === id) pull = swiping.pull + x - swiping.x
+	const it = fingers.get(id), next = it?.matches('.rod') && document.elementFromPoint(x, y)?.closest('.rod')
+	if (next && next !== it) { lifted(id); land(id, next) }
 }
-onpointerup = onpointercancel = ({ pointerId, target, clientX: x }) => {
-	lifted(pointerId)
-	if (!swiping) return
+onpointerup = onpointercancel = ({ pointerId: id, type, target, clientX: x, clientY: y }) => {
+	const it = lifted(id)
+	if (!it?.land && type === 'pointerup' && it?.contains(document.elementFromPoint(x, y))) it.click()
+	if (swiping?.id !== id) return
 	const went = x - swiping.x
 	swiping = null
-	if (abs(went) > 40 || abs(went) < 8 && target.closest?.('.who')) swipe(went > 40 ? -1 : 1)
+	if (page === 'you' && (abs(went) > 40 || abs(went) < 8 && target.closest?.('.who'))) swipe(went > 40 ? -1 : 1)
 }
 // Or an iPhone gets out its magnifying glass.
-stage.addEventListener('touchstart', event => { const it = under(event.target); if (!bill && (!it || it.land)) event.preventDefault() }, { passive: false })
+stage.addEventListener('touchstart', event => { const it = under(event.target); if (!bill && !it || plain(it)) event.preventDefault() }, { passive: false })
 stage.onclick = ({ target, detail }) => { if (!detail && since.land !== now) under(target)?.land?.(); turn() }
 oncontextmenu = event => event.preventDefault()
 onkeydown = onkeyup = event => {
@@ -502,7 +500,6 @@ async function begin() {
 		painted = ''
 		turn()
 	}).observe(stage)
-	// He's needed most with nobody to ask.
 	picture('/owl.png')
 	picture('/owl-blink.png')
 	join()

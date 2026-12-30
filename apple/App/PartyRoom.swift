@@ -412,6 +412,8 @@ private extension PartyRoom {
         var leaving = false
         /// How many times they've been asked if they're still there, and haven't said.
         var silent = 0
+        /// Answers they've been sent and haven't taken yet. Somebody who asks and never listens would fill the television up.
+        var owed = 0
         var buffer = Data()
         var timeout: Task<Void, Never>?
         var nonce: String?
@@ -431,26 +433,34 @@ private extension PartyRoom {
             // A browser's told properly, or it would think it was the Wi-Fi and keep trying.
             connection.send(content: DoorTalk.goodbye, contentContext: .finalMessage, isComplete: true,
                             completion: .contentProcessed { [connection] _ in connection.cancel() })
+            giveUp()
+        }
+
+        /// If they aren't listening it's never said, and the line would stay open for good.
+        private func giveUp() {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 2) { [connection] in connection.forceCancel() }
         }
 
         func finish(_ message: RoomWireMessage?) {
             timeout?.cancel()
             guard let message, let frame = try? RoomCodec.encode(message) else {
-                if leaving { cancel() } else { connection.cancel() }
+                // Nothing's being said, so there's nothing to wait for, and a line that isn't listening would wait for ever.
+                if leaving { cancel() } else { connection.forceCancel() }
                 return
             }
             // Being said isn't being heard. They hang up when they've got it, and if they don't, we do.
             connection.send(content: worded(frame) + (frames == nil ? Data() : DoorTalk.goodbye), contentContext: .finalMessage, isComplete: true,
                             completion: .contentProcessed { [connection] _ in
                 connection.receive(minimumIncompleteLength: 1, maximumLength: 16_384) { _, _, _, _ in connection.cancel() }
-                DispatchQueue.main.asyncAfter(deadline: .now() + 2) { connection.cancel() }
             })
+            giveUp()
         }
 
         func worded(_ line: Data) -> Data { frames == nil ? line : DoorTalk.frame(line.dropLast()) }
 
         /// What they've said, or nil if it's nonsense.
         func hear(_ data: Data) -> [RoomWireMessage]? {
+            guard owed < 64 else { return nil }
             guard frames != nil else {
                 buffer.append(data)
                 return RoomCodec.decodeFrames(from: &buffer)
@@ -462,7 +472,11 @@ private extension PartyRoom {
                 case .words(let words):
                     guard let message = try? JSONDecoder().decode(RoomWireMessage.self, from: words) else { return nil }
                     messages.append(message)
-                case .ping(let words): connection.send(content: DoorTalk.pong(words), completion: .idempotent)
+                case .ping(let words):
+                    owed += 1
+                    connection.send(content: DoorTalk.pong(words), completion: .contentProcessed { [weak self] _ in
+                        Task { @MainActor [weak self] in self?.owed -= 1 }
+                    })
                 case .bye: leaving = true
                 }
             }
@@ -648,11 +662,12 @@ private extension PartyRoom {
             drop(peer, reason: "Couldn’t encode a room message.")
             return
         }
+        peer.owed += 1
         peer.connection.send(content: peer.worded(data), completion: .contentProcessed { [weak self, weak peer] error in
-            guard error != nil else { return }
             Task { @MainActor [weak self, weak peer] in
                 guard let self, let peer else { return }
-                self.drop(peer)
+                peer.owed -= 1
+                if error != nil { self.drop(peer) }
             }
         })
     }
