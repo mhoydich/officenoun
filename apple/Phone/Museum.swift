@@ -59,7 +59,7 @@ final class Museum {
     /// He's just told you what's by the way out, so the next map opens there.
     @ObservationIgnored var rack = false
     /// You're having a closer look, so he goes on without you.
-    @ObservationIgnored private var staying = false
+    @ObservationIgnored private(set) var staying = false
     /// Every time the clock moves him on and you're with him. It's for the things he only says once.
     @ObservationIgnored var beat: ((Round.Step) -> Void)?
     /// You've been here before, so there's no need to stand in the dark for long, and he can start on the pictures straight away.

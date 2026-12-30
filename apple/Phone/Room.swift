@@ -8,6 +8,8 @@ struct Room: View {
     var day = 1
     /// You're standing in it. From the desk it's a picture on a screen, and behind your card on the way in you can't see it yet. Either way there's nothing in it to press, or to be read out.
     var here = true
+    /// The phone's on its side, and so's the room. There's a picture, there's him and there's you, and that's all there is.
+    var lying = false
     var onSound: () -> Void = {}
     var onTelevision: () -> Void = {}
     var onHours: () -> Void = {}
@@ -23,6 +25,13 @@ struct Room: View {
     /// How tall the card is, all of it, and how far you've pulled it up.
     @State private var whole: CGFloat = 0
     @State private var lift = 0.0
+    /// Lying down there's nothing to press until you touch the wall, and a few seconds later there isn't again.
+    @State private var stirred = 0
+    @State private var stirring = false
+    /// He was already saying this when you came back up. He doesn't start again.
+    @State private var heard: String?
+    @Environment(\.turned) private var turned
+    @Environment(\.accessibilityVoiceOverEnabled) private var listening
     @GestureState private var touching = false
     @GestureState private var pinching = false
     @ScaledMetric(relativeTo: .body) private var type: CGFloat = 1
@@ -44,25 +53,26 @@ struct Room: View {
 
     var body: some View {
         GeometryReader { space in
-            let plan = Plan(size: space.glass, top: space.safeAreaInsets.top, bottom: space.safeAreaInsets.bottom, type: min(2.2, type), clear: space.clear)
+            let plan = Plan(size: space.glass, top: space.safeAreaInsets.top, bottom: space.safeAreaInsets.bottom, type: min(2.2, type), clear: space.clear, lying: lying)
             ZStack(alignment: .topLeading) {
                 Corridor(you: museum.you - drag / max(1, plan.size.width), owl: museum.owl, camera: camera, led: hand.way == .walk, day: day, museum: museum, senses: senses, plan: plan)
                     .accessibilityHidden(true) // `spoken` has all of it, once
                 Group {
-                    speech(plan)
+                    if !lying { speech(plan) }
                     Group {
                         back(plan)
                         buttons(plan)
-                        desk(plan)
+                        if !lying { desk(plan) }
                     }
+                    .opacity(lying && !stirring && !listening ? 0 : 1)
                     // From the desk it's only a picture on a screen, and you can't press a picture.
                     .opacity(here ? 1 : 0)
                     .animation(.easeInOut(duration: 0.3), value: here)
                 }
                 .opacity(1 - min(1, camera.closer * 2.4))
-                .allowsHitTesting(!close)
+                .allowsHitTesting(!close && (!lying || stirring))
                 .accessibilityHidden(close)
-                card(plan)
+                if !lying { card(plan) }
             }
             .frame(width: plan.size.width, height: plan.size.height, alignment: .topLeading)
             .clipped()
@@ -76,6 +86,18 @@ struct Room: View {
             .onChange(of: touching) { if !touching { dropped(plan) } }
             .onChange(of: pinching) { if !pinching, hand.pinch != nil { unpinched() } }
             .onChange(of: museum.asleep) { if museum.asleep { camera = Camera() } }
+            // You were right up to it when you turned the phone, so you still are.
+            .onAppear {
+                guard turned else { return }
+                heard = museum.says
+                if museum.staying { camera = Camera(closer: 1) }
+            }
+            .task(id: stirred) {
+                guard stirred > 0 else { return }
+                withAnimation(.easeOut(duration: 0.25)) { stirring = true }
+                try? await Task.sleep(for: .seconds(3.5))
+                if !Task.isCancelled { withAnimation(.easeOut(duration: 0.5)) { stirring = false } }
+            }
         }
         .background(Color.black)
     }
@@ -223,7 +245,7 @@ struct Room: View {
                 return withAnimation(Self.step) { camera = Camera(closer: 1) }
             }
             let to = plan.close(shape)
-            guard to.contains(spot) else { return stepBack() }
+            guard !lying, to.contains(spot) else { return stepBack() }
             // Twice for a closer look.
             if let last = hand.tapped, last.when.timeIntervalSinceNow > -0.34, hypot(last.at.x - spot.x, last.at.y - spot.y) < 44 {
                 hand.tapped = nil
@@ -236,22 +258,28 @@ struct Room: View {
             }
             return
         }
-        if museum.owlHere, plan.owl.insetBy(dx: 0, dy: -8).contains(spot) {
+        if !lying, museum.owlHere, plan.owl.insetBy(dx: 0, dy: -8).contains(spot) {
             senses.hoot()
             return onMap()
         }
-        if plan.visitor.insetBy(dx: 0, dy: -8).contains(spot) { return onYou() }
+        if !lying, plan.visitor.insetBy(dx: 0, dy: -8).contains(spot) { return onYou() }
         // He's asked you to get the light. Anywhere near it will do.
         if museum.asking { return museum.flick() }
         if museum.atDoor {
-            if spot.y > plan.lintel, spot.y < plan.floor { walk(1) } else { senses.ring(at: spot, in: plan.size) }
+            if spot.y > plan.lintel, spot.y < plan.floor, !lying || plan.doorway.contains(spot) { walk(1) } else { touch(spot, plan) }
             return
         }
         guard let shape = shape() else { return }
         let box = plan.box(shape), bulb = Plan.bulb(box)
         if abs(spot.x - bulb.x) < Plan.lamp(box) / 2 + 14, abs(spot.y - bulb.y + 6) < 22 { return museum.flick() }
-        let label = CGRect(x: box.minX - Plan.frame, y: box.maxY, width: min(250, box.width), height: 96)
+        let label = lying ? .null : CGRect(x: box.minX - Plan.frame, y: box.maxY, width: min(250, box.width), height: 96)
         if box.insetBy(dx: -Plan.frame, dy: -Plan.frame).contains(spot) || label.contains(spot) { return stepUp() }
+        touch(spot, plan)
+    }
+
+    /// Only the wall.
+    private func touch(_ spot: CGPoint, _ plan: Plan) {
+        stirred += 1
         senses.ring(at: spot, in: plan.size)
     }
 
@@ -259,6 +287,7 @@ struct Room: View {
 
     private func walk(_ steps: Int) {
         guard steps != 0 else { return withAnimation(.spring(response: 0.4, dampingFraction: 0.84)) { drag = 0 } }
+        stirred += 1
         let near = close, door = Round.isDoor(museum.stop + steps)
         museum.walk(by: steps) {
             (drag, lift) = (0, 0)
@@ -298,9 +327,9 @@ struct Room: View {
         let step: CGFloat = museum.atDoor ? 16 : 0 // inside the doorframe
         return ZStack(alignment: .bottomLeading) {
             if let says = museum.says {
-                Spoken(text: says, size: museum.withOwl || museum.remark != nil ? 22 : 19, still: museum.still)
+                Spoken(text: says, size: museum.withOwl || museum.remark != nil ? 22 : 19, still: museum.still || says == heard)
                     .id(says)
-                    .transition(museum.still ? .asymmetric(insertion: .opacity.animation(.easeOut(duration: 0.3).delay(0.15)), removal: .opacity.animation(.easeIn(duration: 0.15))) : .opacity)
+                    .transition(.said(still: museum.still))
             } else if museum.dark {
                 Spoken(text: "no signal in here. i’ll keep trying the switch. the games still work.", size: 22, still: museum.still).transition(.opacity)
             }
@@ -338,8 +367,8 @@ struct Room: View {
     /// Where the owl was standing, once you've gone off on your own.
     private func back(_ plan: Plan) -> some View {
         let away = museum.toOwl, lost = !museum.owlHere && !museum.walking && !museum.asleep && !close
-        // A phone with everything set larger is as narrow as they come, and there's a button for the sound next to this.
-        let tight = plan.clear.width < 350
+        // A phone with everything set larger is as narrow as they come, and there's a button for the sound next to this. On its side there's only the bit of floor between the two of you.
+        let tight = lying || plan.clear.width < 350
         return ZStack(alignment: .leading) {
             if lost {
                 // What's inside has its own way of coming and going, so it's this that fades.
@@ -366,7 +395,7 @@ struct Room: View {
             }
         }
         .frame(width: plan.inner.width, height: 48, alignment: .leading)
-        .offset(x: plan.inner.minX - (tight ? 8 : 0), y: plan.size.height - max(plan.bottom, 14) - 54)
+        .offset(x: plan.owl.minX + 14 - (tight && !lying ? 8 : 0), y: plan.size.height - max(plan.bottom, 14) - 54)
         .animation(.easeOut(duration: 0.25), value: lost)
     }
 
@@ -378,16 +407,16 @@ struct Room: View {
                 HStack(spacing: 2) {
                     if !shut {
                         InReach(here, senses.sounding ? "Turn the sound off" : "Turn the sound on", act: onSound) { Sign("sound") { Image(systemName: senses.sounding ? "speaker.wave.2.fill" : "speaker.slash.fill").contentTransition(.symbolEffect(.replace)) } }
-                        InReach(here, "Watch it on television", act: onTelevision) { Sign("tv") { Image(systemName: "tv") } }
+                        if !lying { InReach(here, "Watch it on television", act: onTelevision) { Sign("tv") { Image(systemName: "tv") } } }
                     }
-                    InReach(here, "After hours. Games for a real room", act: onHours) { Sign("games", winks: museum.winks, still: museum.still) { Image(systemName: "moon.fill") } }
+                    if !lying { InReach(here, "After hours. Games for a real room", act: onHours) { Sign("games", winks: museum.winks, still: museum.still) { Image(systemName: "moon.fill") } } }
                 }
                 .transition(.opacity)
             }
         }
         .buttonStyle(Pressed())
         .foregroundStyle(Look.cream.opacity(0.78))
-        .position(x: plan.clear.midX, y: plan.size.height - max(plan.bottom, 14) - 26)
+        .position(x: (plan.owl.midX + plan.visitor.midX) / 2, y: plan.size.height - max(plan.bottom, 14) - 26)
         .animation(.easeOut(duration: 0.6).delay(0.5), value: museum.asleep)
         .animation(.easeOut(duration: 0.6), value: shut)
     }
@@ -412,6 +441,8 @@ struct Room: View {
         ZStack(alignment: .topLeading) {
             if !here {
                 EmptyView()
+            } else if lying, close, let picture = museum.picture {
+                place(CGRect(origin: .zero, size: plan.size), [picture.by.isEmpty ? picture.name : "\(picture.name), by \(picture.by)", museum.notes(picture)].compactMap(\.self).joined(separator: ". "), "Steps back") { stepBack() }
             } else if !close, !museum.asleep {
                 if let picture = museum.picture {
                     let box = plan.box(museum.art.shape(picture))
@@ -423,8 +454,12 @@ struct Room: View {
                         .accessibilityAdjustableAction { walk($0 == .increment ? 1 : -1) }
                         .accessibilitySortPriority(3)
                 }
-                if museum.owlHere { place(plan.owl, "The owl", "Gives you his map", onMap) }
-                place(plan.visitor, "You", "Shows your visitor’s pass", onYou)
+                if let lying = plan.lying {
+                    if let says = museum.says { Color.clear.frame(width: lying.beside.width, height: lying.beside.height).accessibilityElement().accessibilityLabel("The owl says: \(says)").accessibilitySortPriority(2).offset(x: lying.beside.minX, y: lying.beside.minY) }
+                } else {
+                    if museum.owlHere { place(plan.owl, "The owl", "Gives you his map", onMap) }
+                    place(plan.visitor, "You", "Shows your visitor’s pass", onYou)
+                }
             } else if close, camera.zoom > 1.03, let picture = museum.picture {
                 place(CGRect(origin: .zero, size: plan.size), "\(picture.name), very close", "Brings the card back") { withAnimation(Self.step) { camera = Camera(closer: 1) } }
             } else if museum.dark, museum.asleep {
@@ -512,6 +547,13 @@ struct Pressed: ButtonStyle {
             .scaleEffect(configuration.isPressed ? 0.9 : 1)
             .opacity(configuration.isPressed ? 0.75 : 1)
             .animation(.spring(response: 0.24, dampingFraction: 0.6), value: configuration.isPressed)
+    }
+}
+
+extension AnyTransition {
+    /// What he said last, and what he's saying now.
+    @MainActor static func said(still: Bool) -> AnyTransition {
+        still ? .asymmetric(insertion: .opacity.animation(.easeOut(duration: 0.3).delay(0.15)), removal: .opacity.animation(.easeIn(duration: 0.15))) : .opacity
     }
 }
 

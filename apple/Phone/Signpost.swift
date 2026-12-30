@@ -35,6 +35,7 @@ struct Signpost: View {
 
     /// Under the picture at the far end and over everybody's heads.
     static func space(_ plan: Plan) -> CGRect {
+        if let lying = plan.lying { return lying.beside } // next to the door, so you can see right in
         let height = plan.floor - plan.lintel, top = plan.lintel + 11 + (height - 11) * 0.63 * 0.76 + 14
         let width = min(plan.doorway.width - 22 - 24, 320), end = plan.size.height - plan.person + 2
         return CGRect(x: plan.clear.midX - width / 2, y: top, width: width, height: max(60, end - top))

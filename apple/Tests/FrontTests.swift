@@ -508,6 +508,70 @@ final class FrontTests: XCTestCase {
         return nil
     }
 
+    // MARK: On its side
+
+    /// What's down either end of the glass, on every phone that lies down: nothing, the camera and its margins, and one that folds, which has them all down one side. Whichever way round you've got it.
+    private static let lain: [(glass: CGSize, ends: [CGFloat])] = [
+        (CGSize(width: 568, height: 320), [0, 0]), (CGSize(width: 667, height: 375), [0, 0]), (CGSize(width: 693, height: 320), [48, 48]), (CGSize(width: 852, height: 393), [59, 59]),
+        (CGSize(width: 874, height: 402), [62, 62]), (CGSize(width: 956, height: 440), [62, 62]), (CGSize(width: 678, height: 466), [84, 0]), (CGSize(width: 678, height: 466), [0, 84])
+    ]
+
+    @MainActor func testTheRoomFitsLyingDown() throws {
+        for (glass, ends) in Self.lain {
+            XCTAssertTrue(Lying.fits(glass) && !Lying.fits(CGSize(width: glass.height, height: glass.width)), "\(glass)")
+            for (_, type) in Self.types {
+                let clear = CGRect(x: ends[0], y: 0, width: glass.width - ends[0] - ends[1], height: glass.height), screen = CGRect(origin: .zero, size: glass)
+                let plan = Plan(size: glass, top: 0, bottom: 21, type: min(2.2, type), clear: clear, lying: true), beside = try XCTUnwrap(plan.lying).beside, how = "\(glass) \(ends) \(type)"
+                func seen(_ person: CGRect) -> CGRect { person.insetBy(dx: 14, dy: 0).intersection(screen) }
+                XCTAssertTrue(clear.contains(beside) && clear.contains(seen(plan.owl)) && clear.contains(seen(plan.visitor)), how)
+                XCTAssertGreaterThan(beside.width, 200, "\(how): there’s room for a word or two")
+                XCTAssertGreaterThan(beside.height, 180, how)
+                XCTAssertLessThan(beside.maxY, plan.owl.minY, "\(how): and it’s over their heads")
+                // Wherever you put your thumb to turn the sound off, it isn't on either of them.
+                XCTAssertGreaterThan(seen(plan.visitor).minX - seen(plan.owl).maxX, 48, how)
+                for shape in [0.4, 0.72, 1, 1.5, 2.6] {
+                    let box = plan.box(shape), hung = box.insetBy(dx: -Plan.frame, dy: -Plan.frame), close = plan.close(shape), bulb = Plan.bulb(box), lamp = Plan.lamp(box) / 2
+                    XCTAssertTrue(clear.contains(hung) && hung.maxY < plan.floor, "\(how) \(shape): \(hung)")
+                    XCTAssertTrue(bulb.y > 14 && bulb.x - lamp >= clear.minX, "\(how) \(shape): the lamp’s on the wall")
+                    XCTAssertTrue(hung.maxX < beside.minX && hung.maxX < seen(plan.owl).minX && bulb.x + lamp < beside.minX, "\(how) \(shape): nothing’s over a picture")
+                    XCTAssertEqual(box.width / box.height, shape, accuracy: shape * 0.05, "never stretched")
+                    XCTAssertEqual(close.width / close.height, shape, accuracy: 0.01, "never stretched")
+                    XCTAssertTrue(clear.insetBy(dx: -0.5, dy: -0.5).contains(close), "\(how) \(shape) up close: \(close)")
+                    XCTAssertTrue(abs(close.height - glass.height) < 1 || abs(close.width - clear.width) < 1, "\(how) \(shape): as big as it goes")
+                }
+                XCTAssertTrue(clear.contains(plan.doorway) && plan.doorway.maxX < Signpost.space(plan).minX, "\(how): the sign’s next to the door")
+            }
+        }
+        // A phone that's been unfolded is only a bigger room.
+        for glass in [CGSize(width: 951, height: 669), CGSize(width: 669, height: 951)] + Self.phones { XCTAssertFalse(Lying.fits(glass), "\(glass)") }
+    }
+
+    /// He doesn't stop for it, and when you're up again everything's where it was.
+    @MainActor func testTheRoomLiesDownWithYou() async throws {
+        let office = try Office(at: Self.busy), museum = office.museum, was = Lying.down
+        Lying.down = true
+        Self.listening(true)
+        defer { office.shut(); Lying.down = was; Self.listening(false) }
+        office.open()
+        let window = try XCTUnwrap(office.window)
+        func names() -> [String] { Self.everything(in: window).map(\.name) }
+        func hears(_ name: String) async -> Bool { await within { names().contains { $0.hasPrefix(name) } } }
+        // Turned before you've even stepped in. Nobody holds up a card for you to read sideways.
+        let carded = await within { office.lobby.arrival != nil }
+        XCTAssertTrue(carded)
+        window.frame = CGRect(x: 0, y: 0, width: 874, height: 402)
+        let lit = await within { !museum.asleep && office.lobby.arrival == nil }, first = await hears("Picture")
+        XCTAssertTrue(lit && first, "\(names())")
+        for name in ["The front desk", "The owl", "You", "After hours", "Watch it"] { XCTAssertFalse(names().contains { $0 == name || $0.hasPrefix(name + ".") }, "\(name) isn’t in here: \(names())") }
+        XCTAssertFalse(museum.watched, "he keeps his hints for when you can do something about them")
+        // On he goes, and you with him.
+        let stop = museum.stop, on = await within { museum.stop > stop && !museum.walking }
+        XCTAssertTrue(on && museum.together, "\(stop) to \(museum.stop)")
+        window.frame = CGRect(x: 0, y: 0, width: 393, height: 852)
+        let up = await hears("The front desk")
+        XCTAssertTrue(up && museum.together && museum.stop >= stop, "\(names())")
+    }
+
     // MARK: A phone that folds
 
     /// It keeps the clock and the camera in a strip down one side. That's where it is shut, open like a book, and open the tall way, where it's along the top.
@@ -823,7 +887,7 @@ final class FrontTests: XCTestCase {
     func open() {
         let upright = CGRect(x: 0, y: 0, width: 393, height: 852), window = UIWindow(frame: upright)
         window.windowScene = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first
-        window.frame = upright // any wider and it's a television
+        window.frame = upright // any wider and it's lying down, or it's a television
         window.rootViewController = UIHostingController(rootView: Doors(house: house, coming: coming))
         window.isHidden = false
         self.window = window
