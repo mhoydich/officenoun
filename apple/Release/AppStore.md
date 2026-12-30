@@ -72,16 +72,17 @@ Keep the first builds internal. Nobody at Apple reviews those. A build for outsi
 | `Error Downloading App Information` | The app record is missing, or the key can't see it because it isn't Admin. Apple also says this by mistake sometimes, so run it once more first. |
 | `bundle version must be higher` | That build number has been used. Start a new run. |
 | `Apple turned down …` | Apple's own reason is on the next line. |
+| `Nothing's been sent. The app asks Apple for a permission called Declared Age Range …` | Somebody has to switch it on, once. It's under **The age question** below. If it's on already, the reason is a few lines further up. |
 
 Run `node Tools/connect.mjs status` after an upload. If a build is in TestFlight and a tester is stuck at Invited, send the invitation once more, then open a case under TestFlight. Developers have reported this on accounts opened since October 2026.
 
 ### When the app needs a permission from Apple
 
-The iPhone app doesn't have any of what Apple calls entitlements yet. The first one goes in a file named after the part it's for: `Configuration/OfficeNoun.entitlements` for the app, `Configuration/OfficeNounWidget.entitlements` for the widget. Point `CODE_SIGN_ENTITLEMENTS` at it in `project.yml` too, so a build from Xcode has it. Write real values in it, not `$(…)`, because nothing fills those in.
+Apple calls them entitlements, and the iPhone app has one: `com.apple.developer.declared-age-range`, for the age question. They go in a file named after the part they're for: `Configuration/OfficeNoun.entitlements` for the app, `Configuration/OfficeNounWidget.entitlements` for the widget, which hasn't got any yet. `CODE_SIGN_ENTITLEMENTS` points at the app's in `project.yml`, so a build from Xcode has it, and the widget's would need the same. Write real values in it, not `$(…)`, because nothing fills those in.
 
 The archive isn't signed, and Apple's signing copies permissions from the signature it finds, so they'd be lost without a word. `Tools/allowed.sh` puts them in first. With one in there, an upload signs a copy to keep on that machine, looks at what came out, and stops if anything's missing. The simulators don't check any of this, so try it on a phone.
 
-Apple has to know about it as well, before the upload. A key can switch most of them on, but only a person who's signed in can make an app group (`group.xyz.officenoun.tv`), under **Certificates, Identifiers & Profiles**.
+Apple has to know about it as well, before the upload. A key can switch most of them on, but only a person who's signed in can switch on Declared Age Range or make an app group (`group.xyz.officenoun.tv`), under **Certificates, Identifiers & Profiles**.
 
 ## Before outside testers
 
@@ -99,7 +100,7 @@ Run `look` again after each one, and do what it says next. Who Apple's reviewers
 `look` knows whether our three pages answer, and nothing more about them. The rest is up to a person:
 
 - **The walls.** Every picture in the copy they get is in the public domain or CC0. `Release/Walls.csv` has the museum's own record for each of the 64, what it says about the rights, and the day somebody looked. If you swap one, look again and write it down there. The artists' pictures stay in our own copy until they've said yes. If somebody would rather not be in it, their picture comes out the same day.
-- **Our three pages.** `https://officenoun.xyz/support/` needs a way to reach us, and the privacy page has to say everything under **App privacy** and **Notifications** below. `https://officenoun.xyz/app/` is where the magazine's back cover sends people, and it's the web address on the store's page too, so there's no coin on it.
+- **Our three pages.** `https://officenoun.xyz/support/` needs a way to reach us, and the privacy page has to say everything under **App privacy**, the age range and the notifications included. `https://officenoun.xyz/app/` is where the magazine's back cover sends people, and it's the web address on the store's page too, so there's no coin on it.
 - **Presents.** Don't give testers coins, free cards or anything else for testing.
 
 ## Before the App Store
@@ -107,7 +108,7 @@ Run `look` again after each one, and do what it says next. Who Apple's reviewers
 The walls and our three pages come first, as above. Then:
 
 - **Countries.** Start with the United States. Nothing in the store's copy opens a site that sells anything, so it can go further whenever somebody decides to. If the artists' rooms ever go up in it, look again: "more of theirs" and "send it" (`Phone/Card.swift`) lead to places that sell art, and Apple only allows that in the United States. Leave China unticked.
-- **Age checks.** From January 1, 2027, California wants an app from a store to ask the phone for an age range when it's first opened, with or without a sign-in. Texas has a law like it. Apple's `AgeRangeService.isEligibleForAgeFeatures` says when to ask. It needs its own entitlement. This isn't built yet, and it wants a lawyer's eye first.
+- **Age checks.** California and Texas want the app to ask the phone for an age range. It does, and before the first build with it goes up a person has to tick a box at Apple. See **The age question** below.
 - **The magazine.** It's about work and money, and it says so on the cover. Page 3 says some of what you can collect costs money, page 11 is about getting your money back out of a $100 pack of cards, and page 14 is about our five longer guides, which are for grown-ups and cover money, crypto and odds. In our own copy they open on the web. Each of those pages says we made a coin, so in the store's copy each book goes back to that story in here (`Phone/LeavesBackPile.swift`), and the magazine is whole without them. Nothing in it tells anybody to buy anything.
 - **Seller.** With a personal account the store shows the account holder's legal name. Changing to a company later is slow, and once people sign in with Apple it means moving every account.
 - **EU.** The account holder answers the trader question under **Business → Compliance**. A trader's address, phone and email are shown to customers there.
@@ -135,9 +136,43 @@ They're about the iPhone unless you add `tvos` or `macos`. `pictures` also write
 - **Apple's contact for the review**: a name, an email address and a phone number with its country code. Type them into App Store Connect and nowhere in here. This repository is public. The copyright line is the same. The top of `Tools/listing.mjs` says how to give them to one run instead. TestFlight has its own place for the contact, and `outside.mjs put` copies it from either one to the other, so it's only typed once.
 - **What's new** stays empty for the first version, because Apple won't take it. Every one after that needs it.
 
-**App privacy**: "No, we do not collect data from this app." No tracking. What look up sends, in the copies that have it, stays on your own Wi-Fi, between the phone and the television. The one required-reason API is `UserDefaults` (`CA92.1`), for what you've chosen in the app and when you were last in.
+**App privacy**: "No, we do not collect data from this app." No tracking. What look up sends, in the copies that have it, stays on your own Wi-Fi, between the phone and the television. The one required-reason API is `UserDefaults` (`CA92.1`), for what you've chosen in the app, when you were last in, and whether you've been asked about your age.
+
+**The age range** doesn't change that answer either. To Apple, collecting is sending something off the phone and keeping it, and this never leaves the phone and isn't kept on it. The privacy page still has to mention it.
 
 **Notifications** are local, and they don't change that answer. The phone makes them itself, a week at a time, from the roster and the timetable it already has. It only asks once somebody's touched a bell. There's no server behind them, nothing about them leaves the phone, and they need no entitlement. The race at the track is run from a public random number (drand), and asking for one says nothing about who's asking.
+
+## The age question
+
+From January 1, 2027, California wants every app from a store to ask the phone for an age range when it's first opened (AB 1043, as changed by AB 1856). There's no way out for being small, free or collecting nothing. Texas has a law like it (SB 2420). This is what the iPhone app does, and it's all in `Phone/Ages.swift`:
+
+- The museum opens the way it always did. Beside that, the app asks the phone whether there's a law like that where this person is. Nearly everywhere the phone says no and nobody sees anything. It asks again every time the app's opened, because an update can change the phone's mind.
+- If it's yes, Apple's own question goes up, once, with California's ages: 13, 16 and 18. Mostly the phone should answer by itself. If Apple does put a page up, the owl waits until it's gone.
+- The answer is thrown away. It's the same museum for everybody. All that's written down is that they've been asked. If the phone couldn't answer, there's a note of the day so it isn't tried twice in one, and that goes once there's been an answer.
+- Nothing waits for any of this. Before iOS 26.2 a phone can't be asked, and isn't. The simulators aren't asked either: they've no age to give, and some of them say yes to everything.
+
+Nobody's asked "just in case". California's law says not to ask where no law wants it, and Apple's agreement only allows it for a law or for something that suits an age.
+
+**The one thing for a person, before the first upload with this in it.** Sign in at [developer.apple.com](https://developer.apple.com/account/resources/identifiers/list), go to **Certificates, Identifiers & Profiles → Identifiers → `xyz.officenoun.tv`**, tick **Declared Age Range** and press **Save**. There's no form to fill in that we could find. The widget doesn't need it. Apple won't let a key do it by name. Without it the upload stops and says so. If it ever got through without, the phone might never answer the question at all, so `Tools/listing.mjs` looks at what Apple found in the build, and won't choose or send one that hasn't got it.
+
+**To try on a real phone.** The tests use a stand-in, so nobody has seen the real thing yet. It needs a phone with iOS 26.4 or later and Developer Mode on. Two other developers found that TestFlight takes no notice of the age picked here, so use a build signed for development if there is one.
+
+1. Settings → Developer → Sandbox Apple Account. Sign in, then Manage → Age Assurance, and pick one of the ages.
+2. Take the app off, put it back and open it. The museum should open just as fast. If a page comes up, the owl should say nothing until it's gone, and then carry on.
+3. Close the app and open it again, today and tomorrow. It shouldn't ask twice.
+4. Do it again with another age, and once more saying no if it lets you. It should be the same museum every time.
+5. With no sandbox account, and in aeroplane mode, there should be nothing to see.
+6. Open it on something older than iOS 26 too. It has to open.
+
+**For a lawyer:**
+
+1. The phone decides who's asked, which is the way Apple describes it. But Apple says California's answers are for accounts made from the end of December 2026 on, and the law talks about every download. Is it enough to go by the phone when it says no to somebody with an older account?
+2. If somebody gets a new phone and fills it from a backup, the app remembers they've been asked and doesn't ask again. The law talks about each device. Is that all right?
+3. Texas wants a store's app to check the age and, for somebody under 18, that a parent agreed. Apple gets the parent's yes before the download. We ask, drop the answer and open for everybody. Is that enough, for a museum that's 13+?
+4. Once we've asked, the law takes it that we know. We collect nothing, so nothing follows from it today. What would have to change first if that ever did?
+5. Which of our updates is a "significant change" in Texas? A new rating is. A parent may have to say yes again.
+
+Look at all this again in the spring. Utah's law starts on May 6, 2027 and Louisiana's on July 1, and Apple's [own page](https://developer.apple.com/support/age-assurance/) says which phones can answer for which state.
 
 ## Age rating: 13+
 
@@ -145,7 +180,8 @@ This is why each answer in `Release/Listing/answers.json` is what it is. They're
 
 | Question | Answer |
 | --- | --- |
-| Parental controls, age assurance | No |
+| Parental controls | No |
+| Age assurance | No. Apple means something that checks an age before it lets you at something. We ask only where a law says to, and nothing in here depends on the answer. Its examples do include the age range, so the review notes say why it's there. A yes wouldn't change the rating |
 | Unrestricted web access, user content, social media, messaging, shared location, advertising | No |
 | Profanity or crude humor | None |
 | Horror or fear | None. There are two bats and a cobra, and none of them mean it. |

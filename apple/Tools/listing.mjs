@@ -20,9 +20,9 @@ import { setTimeout as pause } from "node:timers/promises";
 import { pathToFileURL } from "node:url";
 import { LOCALE, NO_APP, PLATFORMS, connect, credentials, findApp, hideEmails, project } from "./connect.mjs";
 
-// What Apple calls each screen, and the picture sizes it takes for it. Ours come first.
+// What Apple calls each screen, and the picture sizes it takes for it. Ours come first. The iPhone app needs a permission as well, or it can't ask the phone about ages.
 const DEVICES = {
-  ios: { called: "iPhone", screen: "APP_IPHONE_67", sizes: ["1320 x 2868", "2868 x 1320", "1290 x 2796", "2796 x 1290", "1260 x 2736", "2736 x 1260"] },
+  ios: { called: "iPhone", needs: "com.apple.developer.declared-age-range", screen: "APP_IPHONE_67", sizes: ["1320 x 2868", "2868 x 1320", "1290 x 2796", "2796 x 1290", "1260 x 2736", "2736 x 1260"] },
   tvos: { called: "Apple TV", screen: "APP_APPLE_TV", sizes: ["1920 x 1080", "3840 x 2160"] },
   macos: { called: "Mac", screen: "APP_DESKTOP", sizes: ["2560 x 1600", "2880 x 1800", "1440 x 900", "1280 x 800"] },
 };
@@ -501,7 +501,8 @@ async function lookAtBuild(apple, page) {
     if (buildAudienceType === "INTERNAL_ONLY") return { fine: false, line: `${version} ${unfit(build)}. Take it back on Apple's page, now.` };
     return { fine: true, line: `${version}.` };
   }
-  const why = builds.some(({ id }) => id === build.id) ? unfit(build) : `isn't a build of ${page.settings.version}`;
+  const known = builds.find(({ id }) => id === build.id);
+  const why = known ? unfit(known) : `isn't a build of ${page.settings.version}`;
   if (why) return { fine: false, line: `${version} ${why}. ${next}` };
   return { fine: true, line: best === version ? `${version}.` : `${version}. There's a newer one, ${best}.` };
 }
@@ -565,23 +566,31 @@ async function buildsOf(apple, { settings, name, app }) {
     "filter[app]": app.id,
     "filter[preReleaseVersion.platform]": PLATFORMS[name],
     "filter[preReleaseVersion.version]": settings.version,
-    include: "preReleaseVersion",
+    include: "preReleaseVersion,buildBundles",
     sort: "-uploadedDate",
   });
+  const named = ({ id }) => included.find(item => item.id === id)?.attributes ?? {};
   return data.filter(({ relationships }) => {
-    const { version, platform } = included.find(({ id }) => id === relationships.preReleaseVersion.data.id)?.attributes ?? {};
+    const { version, platform } = named(relationships.preReleaseVersion.data);
     return version === settings.version && platform === PLATFORMS[name];
-  });
+  }).map(build => ({
+    ...build,
+    needs: DEVICES[name].needs,
+    // What Apple found in its signature: a list for each program inside, and every answer's a word.
+    allowed: (build.relationships.buildBundles?.data ?? []).flatMap(bundle => Object.values(named(bundle).entitlements ?? {})),
+  }));
 }
 
 /** Why the store can't have a build, if it can't. */
-function unfit({ attributes: { buildAudienceType: audience, processingState, expired } }) {
+function unfit({ attributes: { buildAudienceType: audience, processingState, expired }, needs, allowed }) {
   if (audience === "INTERNAL_ONLY") return "is for our own phones only. It has the office's coin in it, so it must never get near the store";
   if (processingState === "PROCESSING") return "isn't ready. Apple's still working on it";
   if (processingState !== "VALID") return "was turned down by Apple";
   if (expired) return "has expired";
   if (audience !== "APP_STORE_ELIGIBLE") return "might not be one the store can have. Apple doesn't say";
-  return null;
+  if (!needs || allowed.some(one => String(one[needs] ?? false) !== "false")) return null;
+  if (!allowed.length) return `might not be allowed to ask the phone about ages. Apple doesn't say. Look for ${needs} under that build on Apple's page`;
+  return `isn't allowed to ask the phone about ages, and the law wants that. It has to be signed with ${needs}`;
 }
 
 /** Picks the build that goes to the store. */

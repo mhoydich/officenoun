@@ -714,6 +714,28 @@ test("a build with our own coin in it never gets near the store, and neither doe
   assert.deepEqual(apple.writes(), []);
 });
 
+test("a build that can't ask the phone about ages never gets near the store either", async () => {
+  const apple = await finished();
+  const needs = "com.apple.developer.declared-age-range";
+  assert(readFileSync(here("../Configuration/OfficeNoun.entitlements"), "utf8").includes(`<key>${needs}</key>`), "what's looked for is what's asked for");
+  const without = `isn't allowed to ask the phone about ages, and the law wants that. It has to be signed with ${needs}.`;
+  const unsaid = `might not be allowed to ask the phone about ages. Apple doesn't say. Look for ${needs} under that build on Apple's page.`;
+  for (const [version, allowed, why] of [["4801", {}, without], ["4802", { [needs]: "false" }, without], ["4803", null, unsaid]]) {
+    const build = apple.addBuild(version, { allowed });
+    assert.deepEqual(await run(apple, `choose ${version}`), { code: 1, text: `Build ${version} ${why} Nothing's been changed.` });
+    // Somebody can still have picked it on Apple's page.
+    const good = apple.version().build;
+    apple.version().build = build;
+    for (const command of ["look", "send --yes-send-it"]) {
+      const { code, text } = await run(apple, command);
+      assert.equal(code, 1);
+      assert(text.includes(`Build: ${version} ${why} "choose 4501" picks the newest one the store can have.`), text);
+    }
+    apple.version().build = good;
+  }
+  assert.deepEqual(apple.writes(), []);
+});
+
 test("a build's device and version are checked here as well, whatever Apple's list has in it", async () => {
   const apple = await finished();
   apple.loose = true;

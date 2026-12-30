@@ -576,9 +576,12 @@ export function pretend({ record = true, version = "1.0", nothing = 404, behind 
     words: (platform, locale = OUR_LANGUAGE) => apple.version(platform).words.find(({ attributes }) => attributes.locale === locale),
     front: (locale = OUR_LANGUAGE) => infos[0].words.find(({ attributes }) => attributes.locale === locale),
     pictures: (platform, screen = "APP_IPHONE_67") => apple.words(platform).sets.find(({ attributes }) => attributes.screenshotDisplayType === screen)?.to.appScreenshots ?? [],
-    addBuild(version, { number = "1.1.0", platform = "IOS", state = "VALID", audience = "APP_STORE_ELIGIBLE", expired = false } = {}) {
+    /** `allowed` is what's in the app's signature. Apple hasn't looked inside one that it's still working on, and there are times it doesn't say. */
+    addBuild(version, { number = "1.1.0", platform = "IOS", state = "VALID", audience = "APP_STORE_ELIGIBLE", expired = false, allowed = platform === "IOS" ? { "com.apple.developer.declared-age-range": "true" } : {} } = {}) {
+      const entitlements = allowed && { "OfficeNoun.app/OfficeNoun": { "beta-reports-active": "true", ...allowed }, "OfficeNoun.app/PlugIns/OfficeNounWidget.appex/OfficeNounWidget": { "beta-reports-active": "true" } };
       const build = add("builds", { version, uploadedDate: `2026-12-29T12:00:00.${version.padStart(6, "0")}-08:00`, expired, processingState: state, buildAudienceType: audience }, {
         preReleaseVersion: add("preReleaseVersions", { version: number, platform }),
+        buildBundles: state === "PROCESSING" ? [] : [add("buildBundles", { bundleId: "xyz.officenoun.tv", bundleType: "APP", ...entitlements && { entitlements } })],
         buildBetaDetail: add("buildBetaDetails", { autoNotifyEnabled: false, internalBuildState: state === "VALID" ? "IN_BETA_TESTING" : "PROCESSING" }),
       });
       apple.builds.push(Object.assign(build, { number, platform, notes: [], asked: null }));
@@ -699,7 +702,7 @@ function rulebook({ paths, components }) {
   };
 
   function compare(rule, value, at, answer) {
-    const { type, properties = {}, required = [], items, oneOf, enum: allowed, format, maximum = Infinity, nullable, ...rest } = follow(rule);
+    const { type, properties = {}, required = [], items, oneOf, enum: allowed, format, maximum = Infinity, nullable, additionalProperties: others, ...rest } = follow(rule);
     const unread = Object.keys(rest).filter(key => !["title", "deprecated", "discriminator", "description"].includes(key));
     if (unread.length) throw new Error(`The description says ${unread} about ${at}, and nothing here reads that.`);
     // Apple's own answers have nulls in them that the description doesn't mention.
@@ -714,7 +717,7 @@ function rulebook({ paths, components }) {
       if (typeof value !== "object") return [`${at} isn't an object`];
       return [
         ...required.filter(key => !(key in value)).map(key => `${at}.${key} is missing`),
-        ...Object.entries(value).flatMap(([key, one]) => properties[key] ? compare(properties[key], one, `${at}.${key}`, answer) : [`${at}.${key} doesn't exist`]),
+        ...Object.entries(value).flatMap(([key, one]) => properties[key] ?? others ? compare(properties[key] ?? others, one, `${at}.${key}`, answer) : [`${at}.${key} doesn't exist`]),
       ];
     }
     const right = { string: typeof value === "string", boolean: typeof value === "boolean", integer: Number.isInteger(value) && value <= maximum }[type]
