@@ -34,7 +34,7 @@ const style = document.head.appendChild(Object.assign(document.createElement("st
 
 function show(k, face, own, quiet) {
   now = { k, face, own };
-  style.textContent = sheet(k, ".ou", face);
+  style.textContent = sheet(k, ".ou", face); document.body.dataset.voice = k.voice;
   $("#first")?.remove();
   const words = { ...WORDS[k.kind], name: k.name, low: k.name.toLowerCase(), wears: `${SHIRT[k.wears.body] || plain(k.wears.body)} shirt, ${SPECS[k.wears.glasses] || plain(k.wears.glasses)} glasses` };
   $$("[data-say]").forEach(e => { const w = words[e.dataset.say]; if (w != null) e.textContent = w; });
