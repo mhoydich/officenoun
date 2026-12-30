@@ -175,7 +175,7 @@ struct Room: View {
             if way == .read { lift = hand.lift }
             if camera.zoom <= 1.01 { camera = Camera(closer: camera.closer > 0.5 ? 1 : 0) }
         }
-        if way == .step, !close { museum.rejoin() }
+        if way == .step, !close { rejoin() }
     }
 
     /// Two fingers walk you up to the picture, and on into it. The other way takes you back to the wall, and the next one back to the desk, with the whole room getting smaller between your fingers.
@@ -228,7 +228,7 @@ struct Room: View {
         onLetGo(0)
         guard camera.zoom <= 1.01 else { return }
         withAnimation(Self.step) { camera = Camera(closer: camera.closer > 0.5 ? 1 : 0) }
-        if !close { museum.rejoin() }
+        if !close { rejoin() }
     }
 
     private func tap(_ spot: CGPoint, _ plan: Plan) {
@@ -315,8 +315,14 @@ struct Room: View {
         // The whole of his note goes while you still can't see it. He's only saying one line of it.
         var quietly = Transaction()
         quietly.disablesAnimations = true
-        withTransaction(quietly) { museum.rejoin() }
+        withTransaction(quietly) { rejoin() }
         withAnimation(Self.step) { (camera, lift) = (Camera(), 0) }
+    }
+
+    /// Back with him, and with whatever he's in the middle of saying. He doesn't start again from the top.
+    private func rejoin() {
+        museum.rejoin()
+        heard = museum.says
     }
 
     /// Up with the card, to read all of it, and down again.

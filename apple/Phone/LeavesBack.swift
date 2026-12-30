@@ -151,7 +151,12 @@ struct LeafBack: View {
     let issue: Issue
     @Environment(\.leaf) private var leaf
     @Environment(\.dynamicTypeSize) private var type
-    private static let page = URL(string: "https://officenoun.xyz/magazine/")!
+    #if OFFICE_COIN
+    private static let page = URL(string: "https://officenoun.xyz/magazine/")!, note = "the owl’s read it twice."
+    #else
+    // Theirs is in the app, the same as yours.
+    private static let page = URL(string: "https://officenoun.xyz/app/")!, note = "there’s a magazine in here. the owl’s read it twice."
+    #endif
 
     var body: some View {
         if type.isAccessibilitySize {
@@ -167,7 +172,7 @@ struct LeafBack: View {
             VStack(alignment: .leading, spacing: 0) {
                 Big(words: "another day at the office.", size: 46 * much).foregroundStyle(Stock.gold)
                 Text("the owl’s read it twice.").story(much).padding(.top, Leaf.gap)
-                ShareLink(item: Self.page, message: Text("the owl’s read it twice.")) { Text("send it to somebody").whole() }.buttonStyle(Block()).padding(.top, Leaf.gap)
+                ShareLink(item: Self.page, message: Text(Self.note)) { Text("send it to somebody").whole() }.buttonStyle(Block()).padding(.top, Leaf.gap)
                 Button { issue.putBack = true } label: { Text("put it back").whole() }.buttonStyle(Block()).padding(.top, 8)
             }
             .padding(.horizontal, Leaf.margin).padding(.top, 24).padding(.bottom, Leaf.margin)

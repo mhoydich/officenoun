@@ -68,6 +68,8 @@ final class Museum {
     var expecting = false
     /// There's a card in front of it, so the lamp can wait for them.
     @ObservationIgnored var held = false
+    /// The one you heard his lamp come on at. He can get to the switch just before your feet get there, and it only clicks once.
+    @ObservationIgnored private var struck: Int?
     /// How far the phone's clock is ahead of everybody else's.
     @ObservationIgnored private var ahead: TimeInterval = 0
 
@@ -241,7 +243,7 @@ final class Museum {
                 if step == .line || step == .door, owlHere, !walking, !staying { together = true }
             }
             if withOwl, !asleep, switchedOff == nil {
-                if now.step == .lamp, let kind = picture?.kind { tell?(.lamp(kind, mine: false)) }
+                if now.step == .lamp, let kind = picture?.kind { struck = stop; tell?(.lamp(kind, mine: false)) }
                 if now.step == .leaving { tell?(.out(mine: false)) }
                 if watched { beat?(now.step) }
             }
@@ -327,7 +329,7 @@ final class Museum {
         gather()
         if atDoor {
             if leading { tell?(.door(mine: true)) }
-        } else if lit(stop), let kind = picture?.kind {
+        } else if lit(stop), struck != stop, let kind = picture?.kind {
             tell?(.lamp(kind, mine: leading))
         }
     }
@@ -427,7 +429,7 @@ final class Museum {
     private func settle() {
         minding?.cancel()
         hopping?.cancel()
-        (switchedOff, asking) = (nil, false)
+        (switchedOff, asking, struck) = (nil, false, nil)
         remark = nil
     }
 
