@@ -9,10 +9,10 @@ const root = fileURLToPath(new URL("..", import.meta.url));
 const filmsDir = path.join(root, "public", "films");
 const catalog = JSON.parse(readFileSync(path.join(filmsDir, "films.json"), "utf8"));
 
-test("screening room lists all 10 films with valid clips, posters, chapters, credits and <25 MiB Pages budget", () => {
-  assert.equal(catalog.films.length, 10);
+test("screening room lists all 12 films with valid clips, posters, chapters, credits and <25 MiB Pages budget", () => {
+  assert.equal(catalog.films.length, 12);
   const programs = new Set(catalog.films.map(f => f.program));
-  assert.deepEqual([...programs].sort(), ["booster", "meditation", "nocturne", "story", "trip"]);
+  assert.deepEqual([...programs].sort(), ["booster", "meditation", "nocturne", "story", "sun", "trip"]);
 
   for (const film of catalog.films) {
     const mp4 = path.join(filmsDir, film.src);
