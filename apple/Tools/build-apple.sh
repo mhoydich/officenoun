@@ -28,7 +28,7 @@ work=$(mktemp -d "${TMPDIR:-/tmp}/office-build.XXXXXXXX")
 trap 'rm -rf "$work"' EXIT
 tests="$scheme"
 expected=9
-if [[ "$sdk" == iphoneos ]]; then expected=97; fi
+if [[ "$sdk" == iphoneos ]]; then expected=100; fi
 if [[ "$sdk" == appletvos && -n "${OFFICE_HANDS:-}" ]]; then tests=OfficeNounTVHands; expected=5; fi
 only=()
 for name in ${OFFICE_ONLY:-}; do only+=("-only-testing:$name"); expected=${#only[@]}; done
@@ -71,8 +71,9 @@ build_product() {
             exit 1
         fi
         # An iPhone from before iOS 26 hasn't got this, and the app has to open on one all the same.
-        if [[ "$config" == Release ]]; then
-            test "$(otool -l "$binary" | awk '$1 == "cmd" { how = $2 } /DeclaredAgeRange/ { print how }')" = LC_LOAD_WEAK_DYLIB
+        if [[ "$config" == Release && "$(otool -l "$binary" | awk '$1 == "cmd" { how = $2 } /DeclaredAgeRange/ { print how }')" != LC_LOAD_WEAK_DYLIB ]]; then
+            echo "DeclaredAgeRange isn't linked weakly, so the app wouldn't open on an iPhone from before iOS 26." >&2
+            exit 1
         fi
         local widget="$app/PlugIns/OfficeNounWidget.appex"
         test -x "$widget/OfficeNounWidget"

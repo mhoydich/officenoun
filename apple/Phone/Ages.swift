@@ -6,6 +6,7 @@ import UIKit
 /// So the phone's asked whether you're in one of them. Nearly everywhere it says no, and that's the end of it.
 /// If it says yes, Apple's own question goes up, once. Whatever comes of it is thrown away, because it's the same museum for everybody. All that's kept is that you've been asked.
 /// The museum's open already and nothing waits for any of this. Now and then a phone never answers.
+/// It only comes up while you're standing in the room, so never over a game, the card you had stamped, or whatever a bell brought you to.
 @MainActor @Observable
 final class Ages {
     /// Apple's page is up, so you're not looking at the room.
@@ -13,32 +14,62 @@ final class Ages {
     @ObservationIgnored private let clerk: (any Clerk)?
     @ObservationIgnored private let memory: UserDefaults
     @ObservationIgnored private let today: () -> Int
+    /// You're in the room, looking at it.
+    @ObservationIgnored private let here: () -> Bool
+    /// Where it says you've been asked. The law's about each phone, so it isn't copied to your next one.
+    @ObservationIgnored private let note: URL
+    /// Which phone and which app this is. A newer one of either might manage what the last couldn't.
+    @ObservationIgnored private let edition: String
     /// Somebody's gone to find out. If they never come back, nobody's sent after them.
     @ObservationIgnored private var out = false
 
-    init(clerk: (any Clerk)?, memory: UserDefaults, today: @escaping () -> Int) {
-        (self.clerk, self.memory, self.today) = (clerk, memory, today)
+    init(clerk: (any Clerk)?, memory: UserDefaults, notes: URL, edition: String = Ages.edition, here: @escaping () -> Bool, today: @escaping () -> Int) {
+        (self.clerk, self.memory, self.edition, self.here, self.today) = (clerk, memory, edition, here, today)
+        note = notes.appendingPathComponent("asked")
+    }
+
+    static var edition: String { "\(UIDevice.current.systemVersion) \(Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "")" }
+
+    private var asked: Bool { FileManager.default.fileExists(atPath: note.path) }
+
+    private func writeItDown() {
+        try? FileManager.default.createDirectory(at: note.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try? Data().write(to: note)
+        var note = note, stays = URLResourceValues()
+        stays.isExcludedFromBackup = true
+        try? note.setResourceValues(stays)
+    }
+
+    /// It's been tried today, or it's been tried on three days and nothing's any newer.
+    private var enough: Bool {
+        guard let tried = memory.dictionary(forKey: "asking") else { return false }
+        return tried["day"] as? Int == today() || (tried["on"] as? String == edition && (tried["days"] as? Int ?? 0) >= 3)
     }
 
     /// You've come in. It's looked into every time until you've been asked, because the phone can say no today and yes when it's been brought up to date.
     func look() {
-        guard let clerk, !out, !memory.bool(forKey: "asked"), memory.integer(forKey: "asking") != today() else { return }
+        guard let clerk, !out, !asked, !enough else { return }
         out = true
         Task {
             defer { out = false }
             guard await clerk.needed() else { return }
-            // If you've got the map out it can wait until you've put it away, or until next time.
-            for _ in 0..<60 where !clerk.clear { try? await Task.sleep(for: .seconds(0.5)) }
-            guard clerk.clear else { return }
+            // If you've got the map out, or you're in a game, it can wait until you're back in the room, or until next time. One thing often comes straight after another, so you have to have been back for a moment.
+            var still = 0
+            for _ in 0..<1200 where still < 2 {
+                still = clerk.clear && here() ? still + 1 : 0
+                if still < 2 { try? await Task.sleep(for: .seconds(0.5)) }
+            }
+            guard still == 2 else { return }
             // Written down first. If nothing comes of it, that's enough for one day.
-            memory.set(today(), forKey: "asking")
+            let last = memory.dictionary(forKey: "asking"), days = last?["on"] as? String == edition ? last?["days"] as? Int ?? 0 : 0
+            memory.set(["day": today(), "days": days + 1, "on": edition] as [String: Any], forKey: "asking")
             let watch = Task { await mind(clerk) }
             let answered = (try? await clerk.ask()) != nil
             watch.cancel()
             up = false
             guard answered else { return }
             memory.removeObject(forKey: "asking")
-            memory.set(true, forKey: "asked")
+            writeItDown()
         }
     }
 
@@ -85,13 +116,19 @@ final class TownClerk: Clerk {
         try await Self.ask(over: glass)
     }
 
-    /// From iOS 26.4 it says which rules there are, so that settles it. Before that it only knows whether there are any.
+    /// There are two ways of asking whether there's a law, and either one saying yes will do. The list can be missing a new law that the plain question knows about.
+    static func wanted(listed: Bool?, plainly: Bool?) -> Bool { listed == true || plainly == true }
+
+    /// From iOS 26.4 it can say which rules there are. Before that it only knows whether there are any.
     @available(iOS 26.2, *)
     private nonisolated static func required() async -> Bool {
+        var listed: Bool?
         #if compiler(>=6.3) // Xcode 26.3 hasn't heard of this one
-        if #available(iOS 26.4, *), let rules = try? await AgeRangeService.shared.requiredRegulatoryFeatures { return rules.contains(.declaredAgeRangeRequired) }
+        if #available(iOS 26.4, *) { listed = try? await AgeRangeService.shared.requiredRegulatoryFeatures.contains(.declaredAgeRangeRequired) }
         #endif
-        return (try? await AgeRangeService.shared.isEligibleForAgeFeatures) ?? false
+        if listed == true { return true }
+        let plainly = try? await AgeRangeService.shared.isEligibleForAgeFeatures
+        return await wanted(listed: listed, plainly: plainly)
     }
 
     /// The ages are California's own. What it says is dropped here, and never gets as far as the museum.

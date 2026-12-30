@@ -225,17 +225,19 @@ test("put makes the test information match the files, and the second time it doe
     const apple = pretend(options);
     const { code, text } = await run(apple, "put");
     assert.equal(code, 0);
-    assert.equal(text, `Test information:
+    assert.equal(text, `Contact for Apple's reviewers:
+  Only a person has these: first name, last name, email address, phone number. Type them on Apple's page, or give them to one run of "put".
+Test information:
   Sent: description, address for feedback, web address, privacy policy address.
-  Sent: notes for the reviewer, sign-in needed.
-Contact for Apple's reviewers:
-  Only a person has these: first name, last name, email address, phone number. Type them on Apple's page, or give them to one run of "put".`);
+  Apple takes these once it has the contact: notes for the reviewer, sign-in needed.`);
     const { words, review } = apple.testFlight();
     assert.deepEqual(words.map(({ locale }) => locale), [...new Set([...options.invitations ?? ["fr-FR"], "en-US"])]);
     has(words.at(-1), { description: invitation, marketingUrl, privacyPolicyUrl });
-    has(review, { notes, demoAccountRequired: false, contactPhone: null });
+    has(review, { notes: null, contactPhone: null });
+    assert.match((await run(apple, "put", { env: CONTACT })).text, /\nTest information:\n {2}Sent: notes for the reviewer, sign-in needed\.$/);
+    has(apple.testFlight().review, { notes, demoAccountRequired: false, contactPhone: SOMEBODY.phone });
     if (words.length > 1) has(words[0], { locale: "fr-FR", description: null, feedbackEmail: null });
-    assert.match((await run(apple.fresh(), "put")).text, /^Test information:\n {2}The same already\.\n/);
+    assert.match((await run(apple.fresh(), "put")).text, /\nTest information:\n {2}The same already\.$/);
     assert.deepEqual(apple.writes(), []);
   }
 });
@@ -248,15 +250,15 @@ test("the address for feedback is the office's own, and nobody's", async () => {
 test("only what's different is sent", async () => {
   const apple = await ready();
   apple.beta.words.at(-1).attributes.description = "Clocks.";
-  assert.equal((await run(apple, "put")).text, `Test information:
-  Sent: description.
-Contact for Apple's reviewers:
-  There already, and left alone.`);
+  assert.equal((await run(apple, "put")).text, `Contact for Apple's reviewers:
+  There already, and left alone.
+Test information:
+  Sent: description.`);
   assert.deepEqual(apple.calls.filter(({ method }) => method !== "GET").map(({ sent }) => sent.data.attributes), [{ description: invitation }]);
 });
 
 test("nobody types the contact twice: whichever of Apple's places has it gives it to the other", async () => {
-  const contact = async (apple, options) => (await run(apple.fresh(), "put", options)).text.split("Contact for Apple's reviewers:\n")[1];
+  const contact = async (apple, options) => (await run(apple.fresh(), "put", options)).text.split("Contact for Apple's reviewers:\n")[1].split("\nTest information:")[0];
   const four = "first name, last name, email address, phone number";
   const whole = { contactFirstName: SOMEBODY.first, contactLastName: SOMEBODY.last, contactEmail: SOMEBODY.email, contactPhone: SOMEBODY.phone };
   const isWhole = apple => [apple.beta.review, apple.version().review].forEach(({ attributes }) => has(attributes, whole));
@@ -283,8 +285,8 @@ test("nobody types the contact twice: whichever of Apple's places has it gives i
   given.beta.review.attributes.contactPhone = null;
   given.version().review.attributes.contactPhone = null;
   given.beta.review.attributes.contactLastName = null;
-  assert.equal(await contact(given), "  Copied across to TestFlight: last name.\n  Only a person has these: phone number. Type them on Apple's page, or give them to one run of \"put\".");
-  assert.equal(await contact(given, { env: { REVIEW_PHONE: SOMEBODY.phone } }), "  Sent to TestFlight: phone number.\n  Sent to the store's page: phone number.");
+  assert.equal(await contact(given), "  Only a person has these: phone number. Type them on Apple's page, or give them to one run of \"put\".");
+  assert.equal(await contact(given, { env: { REVIEW_PHONE: SOMEBODY.phone } }), "  Sent to TestFlight: phone number.\n  Copied across to TestFlight: last name.\n  Sent to the store's page: phone number.");
   isWhole(given);
 });
 
@@ -292,19 +294,19 @@ test("two people are never made into one", async () => {
   const apple = await ready();
   Object.assign(apple.beta.review.attributes, { contactFirstName: "Robin", contactLastName: null, contactPhone: null });
   const { text } = await run(apple, "put");
-  assert(text.endsWith(`\n  Only a person has these: last name, phone number. Type them on Apple's page, or give them to one run of "put".`), text);
+  assert(text.includes(`\n  Only a person has these: last name, phone number. Type them on Apple's page, or give them to one run of "put".\n`), text);
   assert.deepEqual(apple.writes(), []);
   // Two whole ones are fine as they are. One could be for the store, and the other for this.
   Object.assign(apple.beta.review.attributes, { contactLastName: "Sample", contactPhone: "+1 555 010 0100" });
-  assert.match((await run(apple, "put")).text, /There already, and left alone\.$/);
+  assert.match((await run(apple, "put")).text, /There already, and left alone\.\n/);
   assert.deepEqual(apple.writes(), []);
 });
 
 test("the store's page is left alone while it can't be changed, and gets the contact later", async () => {
   const early = pretend({ version: null });
-  assert.match((await run(early, "put", { env: CONTACT })).text, /\n {2}Sent to TestFlight: [^\n]*\n {2}The store's page can't take it yet\. Run this again once it can\.$/);
+  assert.match((await run(early, "put", { env: CONTACT })).text, /\n {2}Sent to TestFlight: [^\n]*\n {2}The store's page can't take it yet\. Run this again once it can\.\n/);
   early.newVersion("IOS", "1.1.0");
-  assert.match((await run(early, "put")).text, /\n {2}Copied across to the store's page: first name, last name, email address, phone number\.$/);
+  assert.match((await run(early, "put")).text, /\n {2}Copied across to the store's page: first name, last name, email address, phone number\.\n/);
   const apple = await ready();
   apple.move(apple.version(), "IN_REVIEW");
   apple.version().review.attributes.contactPhone = null;
@@ -323,7 +325,7 @@ test("if Apple hasn't made a place for the reviewers' notes yet, it says to wait
   for (const nothing of [404, "empty"]) {
     const apple = pretend({ nothing });
     apple.beta.review = null;
-    const { code, text } = await run(apple, "put");
+    const { code, text } = await run(apple, "put", { env: CONTACT });
     assert.equal(code, 1);
     assert.match(text, /\nApple hasn't made a place for these yet\. Give it a few minutes, and run it again\.$/);
   }

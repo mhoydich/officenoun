@@ -300,6 +300,9 @@ export function pretend({ record = true, version = "1.0", nothing = 404, behind 
     "GET /v1/apps/:/betaAppReviewDetail": () => beta.review,
     "PATCH /v1/betaAppReviewDetails/:": (review, { data }) => {
       phones(data.attributes);
+      // The real one said this on December 30, 2026, to notes that came before there was anybody to call.
+      const missing = ["contactFirstName", "contactLastName", "contactEmail", "contactPhone"].filter(key => !(data.attributes[key] ?? review.attributes[key]));
+      if (missing.length) refuse(409, "ENTITY_ERROR.ATTRIBUTE.REQUIRED", `You must provide a value for the attribute '${missing[0]}' with this request`);
       return change(review, data);
     },
 

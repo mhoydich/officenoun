@@ -167,21 +167,16 @@ async function put(apple, page, files, say, env) {
     if (wrong.length) await fill(wrong);
     return wrong;
   };
-  say("Test information:");
-  const groups = await readWords(apple, page, files);
-  for (const group of groups) {
-    const sent = await putRight(group);
-    if (sent.length) say(`  Sent: ${names(sent)}.`);
-  }
-  if (groups.every(({ things }) => things.every(isSame))) say("  The same already.");
-  for (const line of leftOver(page, groups)) say(`  ${line}`);
-
+  // This goes first: Apple won't take the notes for its reviewers until there's somebody to call.
   say("Contact for Apple's reviewers:");
   const typed = given(env);
   const [here, store] = await readContact(apple, page, env);
   const places = [["TestFlight", here], ...shut(page) ? [] : [["the store's page", store]]];
   if (here.things.every(isSame) && !places.some(([, { things }]) => things.some(isWrong))) say("  There already, and left alone.");
+  // It has to have all four in TestFlight, or it takes none of them.
+  const somebody = here.things.every(thing => isSame(thing) || isWrong(thing));
   for (const [place, group] of places) {
+    if (group === here && !somebody) continue;
     const sent = await putRight(group);
     for (const [how, those] of [["Sent", sent.filter(({ key }) => typed[key])], ["Copied across", sent.filter(({ key }) => !typed[key])]]) {
       if (those.length) say(`  ${how} to ${place}: ${names(those)}.`);
@@ -189,6 +184,19 @@ async function put(apple, page, files, say, env) {
   }
   if (shut(page) && store.things.some(isWrong)) say("  The store's page can't take it yet. Run this again once it can.");
   for (const line of leftOver(page, [here], cue(page, "put"))) say(`  ${line}`);
+
+  say("Test information:");
+  const groups = await readWords(apple, page, files);
+  for (const group of groups) {
+    if (!somebody && group === groups[1] && group.things.some(isWrong)) {
+      say(`  Apple takes these once it has the contact: ${names(group.things.filter(isWrong))}.`);
+      continue;
+    }
+    const sent = await putRight(group);
+    if (sent.length) say(`  Sent: ${names(sent)}.`);
+  }
+  if (groups.every(({ things }) => things.every(isSame))) say("  The same already.");
+  for (const line of leftOver(page, groups)) say(`  ${line}`);
   return true;
 }
 

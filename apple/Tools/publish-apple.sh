@@ -101,6 +101,11 @@ if [[ "$scheme" == OfficeNoun ]]; then
     if grep -aqF "${address:?The gift shop has no address to look for.}" "$app/$scheme"; then found=1; fi
     if [[ -n "$coin" && -z "$found" ]]; then echo "Our coin didn't make it into the gift shop." >&2; exit 1; fi
     if [[ -z "$coin" && -n "$found" ]]; then echo "Our coin has got into the version for the store." >&2; exit 1; fi
+    # Linked the ordinary way, this one would keep the app from opening on an iPhone from before iOS 26.
+    if [[ "$(otool -l "$app/$scheme" 2>/dev/null | awk '$1 == "cmd" { how = $2 } /DeclaredAgeRange/ { print how }')" == LC_LOAD_DYLIB ]]; then
+        echo "DeclaredAgeRange isn't linked weakly, so the app wouldn't open on an iPhone from before iOS 26." >&2
+        exit 1
+    fi
     # Only the games on the television look round the Wi-Fi, and the store's version hasn't got those. So it doesn't say it might.
     if [[ -z "$coin" ]]; then
         for key in NSLocalNetworkUsageDescription NSBonjourServices; do

@@ -35,7 +35,7 @@ final class House {
     @ObservationIgnored private var lastTouch = Date.now
     @ObservationIgnored private let memory: UserDefaults
 
-    init(library: StationLibrary, folder: URL, museum: Museum? = nil, memory: UserDefaults = .standard, lobby: Lobby? = nil, clerk: (any Clerk)? = nil) {
+    init(library: StationLibrary, folder: URL, museum: Museum? = nil, memory: UserDefaults = .standard, lobby: Lobby? = nil, clerk: (any Clerk)? = nil, notes: URL = .applicationSupportDirectory) {
         let museum = museum ?? Museum()
         self.library = library
         self.folder = folder
@@ -43,7 +43,7 @@ final class House {
         self.memory = memory
         let lobby = lobby ?? Lobby(museum: museum, roster: library.roster, memory: memory)
         self.lobby = lobby
-        ages = Ages(clerk: clerk, memory: memory) { [museum] in OfficeCalendar.day(at: museum.time) }
+        ages = Ages(clerk: clerk, memory: memory, notes: notes, here: { [museum, lobby] in museum.watched && lobby.arrival == nil }) { [museum] in OfficeCalendar.day(at: museum.time) }
         senses = Senses(folder: folder.appendingPathComponent("Sounds", isDirectory: true))
         welcome = Welcome(museum: museum, memory: memory, lies: lobby.channels.isEmpty && !Doorman.big)
         day = OfficeCalendar.day(at: .now)

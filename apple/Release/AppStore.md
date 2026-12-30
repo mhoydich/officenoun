@@ -146,9 +146,9 @@ They're about the iPhone unless you add `tvos` or `macos`. `pictures` also write
 
 From January 1, 2027, California wants every app from a store to ask the phone for an age range when it's first opened (AB 1043, as changed by AB 1856). There's no way out for being small, free or collecting nothing. Texas has a law like it (SB 2420). This is what the iPhone app does, and it's all in `Phone/Ages.swift`:
 
-- The museum opens the way it always did. Beside that, the app asks the phone whether there's a law like that where this person is. Nearly everywhere the phone says no and nobody sees anything. It asks again every time the app's opened, because an update can change the phone's mind.
-- If it's yes, Apple's own question goes up, once, with California's ages: 13, 16 and 18. Mostly the phone should answer by itself. If Apple does put a page up, the owl waits until it's gone.
-- The answer is thrown away. It's the same museum for everybody. All that's written down is that they've been asked. If the phone couldn't answer, there's a note of the day so it isn't tried twice in one, and that goes once there's been an answer.
+- The museum opens the way it always did. Beside that, the app asks the phone whether there's a law like that where this person is. Nearly everywhere the phone says no and nobody sees anything. It asks again every time the app's opened, because an update can change the phone's mind. From iOS 26.4 there are two ways of asking, and one yes is enough.
+- If it's yes, Apple's own question goes up, once, with California's ages: 13, 16 and 18. It waits until you're standing in the room, so it's never over a game, the card you had stamped, or something a bell brought you to. Mostly the phone should answer by itself. If Apple does put a page up, the owl waits until it's gone.
+- The answer is thrown away. It's the same museum for everybody. All that's written down is that they've been asked. That note's an empty file that isn't copied in a backup, because the law's about each phone. If the phone couldn't answer, it's tried again another day. After three of those it's left alone until the phone or the app is a newer one.
 - Nothing waits for any of this. Before iOS 26.2 a phone can't be asked, and isn't. The simulators aren't asked either: they've no age to give, and some of them say yes to everything.
 
 Nobody's asked "just in case". California's law says not to ask where no law wants it, and Apple's agreement only allows it for a law or for something that suits an age.
@@ -167,7 +167,7 @@ Nobody's asked "just in case". California's law says not to ask where no law wan
 **For a lawyer:**
 
 1. The phone decides who's asked, which is the way Apple describes it. But Apple says California's answers are for accounts made from the end of December 2026 on, and the law talks about every download. Is it enough to go by the phone when it says no to somebody with an older account?
-2. If somebody gets a new phone and fills it from a backup, the app remembers they've been asked and doesn't ask again. The law talks about each device. Is that all right?
+2. If Apple's plain check says there's a law and its list doesn't mention an age range, we ask. Is that right, when the law says not to ask where nobody wants it?
 3. Texas wants a store's app to check the age and, for somebody under 18, that a parent agreed. Apple gets the parent's yes before the download. We ask, drop the answer and open for everybody. Is that enough, for a museum that's 13+?
 4. Once we've asked, the law takes it that we know. We collect nothing, so nothing follows from it today. What would have to change first if that ever did?
 5. Which of our updates is a "significant change" in Texas? A new rating is. A parent may have to say yes again.

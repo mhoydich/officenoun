@@ -933,7 +933,7 @@ final class FrontTests: XCTestCase {
             await out(of: office, for: 7200)
         }
         XCTAssertTrue(phone.asked == 0 && !office.house.ages.up)
-        XCTAssertTrue(office.kept["asked"] == nil && office.kept["asking"] == nil, "and there’s nothing to remember")
+        XCTAssertTrue(!office.asked && office.kept["asking"] == nil, "and there’s nothing to remember")
     }
 
     /// Somewhere with a law like that it's asked once, over the museum, and he keeps what he was going to say until you're back.
@@ -991,13 +991,52 @@ final class FrontTests: XCTestCase {
         let on = await within { museum.watched }
         XCTAssertTrue(on)
         for _ in 0..<3 { await out(of: office, for: 1800) }
-        XCTAssertTrue(phone.asked == 1 && office.kept["asked"] == nil, "that’s enough for one day")
+        XCTAssertTrue(phone.asked == 1 && !office.asked, "that’s enough for one day")
         phone.broken = false
         await out(of: office, for: 86_400)
-        let again = await within { phone.asked == 2 && office.kept["asked"] != nil }
+        let again = await within { phone.asked == 2 && office.asked }
         XCTAssertTrue(again, "it’s tomorrow")
         await out(of: office, for: 86_400)
         XCTAssertEqual(phone.asked, 2)
+    }
+
+    /// After three days of that it's left alone, until the phone or the app is a newer one.
+    @MainActor func testAPhoneThatNeverCanIsLeftAlone() async throws {
+        let box = "ages-\(UUID().uuidString)", memory = try XCTUnwrap(UserDefaults(suiteName: box)), notes = FileManager.default.temporaryDirectory.appendingPathComponent(box)
+        defer { memory.removePersistentDomain(forName: box) }
+        let phone = Told()
+        (phone.law, phone.broken) = (true, true)
+        for (day, edition, times) in [(1, "26 a", 1), (2, "26 a", 2), (3, "26 a", 3), (4, "26 a", 3), (9, "26 a", 3), (10, "27 a", 4), (10, "27 b", 4), (11, "27 b", 5)] {
+            Ages(clerk: phone, memory: memory, notes: notes, edition: edition, here: { true }) { day }.look()
+            try await Task.sleep(for: .milliseconds(900))
+            XCTAssertEqual(phone.asked, times, "day \(day), \(edition)")
+        }
+        XCTAssertFalse(FileManager.default.fileExists(atPath: notes.appendingPathComponent("asked").path))
+    }
+
+    /// Not over the card you had stamped, and not in a game. It waits until you're standing in the room.
+    @MainActor func testNobodysAskedInTheMiddleOfSomething() async throws {
+        let phone = Told(), office = try Office(at: Self.busy, clerk: phone), museum = office.museum
+        defer { office.shut() }
+        phone.law = true
+        office.open()
+        let card = await within { office.lobby.arrival != nil && !museum.watched }
+        XCTAssertTrue(card)
+        office.bell.picked?(try XCTUnwrap(URL(string: "officenoun://field")))
+        let playing = await within { office.lobby.arrival == nil && !museum.watched }
+        XCTAssertTrue(playing)
+        try await Task.sleep(for: .seconds(2.5))
+        XCTAssertTrue(phone.looked == 1 && phone.asked == 0, "you’re in a game")
+        office.bell.picked?(try XCTUnwrap(URL(string: "officenoun://nowhere"))) // that's the front door
+        let asked = await within { phone.asked == 1 }
+        XCTAssertTrue(asked && museum.watched, "and now you’re back")
+    }
+
+    /// The phone's got two ways of saying there's a law, and one yes is enough.
+    @MainActor func testEitherWayOfSayingYesWillDo() {
+        for (listed, plainly, wanted) in [(true, false, true), (false, true, true), (nil, true, true), (true, nil, true), (false, false, false), (nil, false, false), (nil, nil, false)] as [(Bool?, Bool?, Bool)] {
+            XCTAssertEqual(TownClerk.wanted(listed: listed, plainly: plainly), wanted, "\(String(describing: listed)) \(String(describing: plainly))")
+        }
     }
 
     /// You'd rather not say. That's an answer, so he doesn't ask twice, and it's the same museum.
@@ -1009,7 +1048,7 @@ final class FrontTests: XCTestCase {
         let up = await within { office.house.ages.up }
         XCTAssertTrue(up)
         phone.answer("no")
-        let on = await within { museum.watched && !museum.asleep && office.kept["asked"] != nil }
+        let on = await within { museum.watched && !museum.asleep && office.asked }
         XCTAssertTrue(on)
         XCTAssertTrue(museum.gallery == walls && museum.withOwl && office.lobby.arrival == nil)
         await out(of: office, for: 2 * 86_400)
@@ -1029,12 +1068,14 @@ final class FrontTests: XCTestCase {
                 XCTAssertTrue(up, said)
                 phone.answer(said)
             }
-            let done = await within { !office.museum.asleep && office.lobby.arrival == nil && (said == nil || office.kept["asked"] != nil) && NoAnswer.asked.contains { $0.contains("wire") } }
+            let done = await within { !office.museum.asleep && office.lobby.arrival == nil && (said == nil || office.asked) && NoAnswer.asked.contains { $0.contains("wire") } }
             XCTAssertTrue(done, said ?? "nobody asked")
             guard let plain else { plain = (Set(office.kept.keys), office.files); continue }
-            XCTAssertEqual(Set(office.kept.keys).subtracting(plain.kept), ["asked"], said ?? "")
-            XCTAssertEqual(office.kept["asked"] as? Bool, true)
-            XCTAssertEqual(office.files, plain.files)
+            XCTAssertEqual(Set(office.kept.keys), plain.kept, said ?? "")
+            XCTAssertEqual(office.files.subtracting(plain.files), ["asked"], said ?? "")
+            let note = office.folder.appendingPathComponent("asked")
+            XCTAssertEqual(try Data(contentsOf: note).count, 0, "there’s nothing in it")
+            XCTAssertEqual(try note.resourceValues(forKeys: Set([URLResourceKey.isExcludedFromBackupKey])).isExcludedFromBackup, true, "and it stays on this phone")
         }
     }
 
@@ -1184,7 +1225,8 @@ final class FrontTests: XCTestCase {
     let house: House, bell = Unplugged(), clock: Clock, memory: UserDefaults, coming = Coming()
     var lobby: Lobby { house.lobby }
     var museum: Museum { house.museum }
-    private let box = "front-" + UUID().uuidString, folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+    private let box = "front-" + UUID().uuidString
+    let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
     private(set) var window: UIWindow?
 
     /// The time, and it can be put on.
@@ -1225,11 +1267,12 @@ final class FrontTests: XCTestCase {
         let lobby = Lobby(museum: museum, roster: library.roster, memory: memory, channels: channels, exchange: bell, bulletins: BulletinStore(folder: folder, session: NoAnswer.session),
                           papers: WireStore(folder: folder, session: NoAnswer.session), films: FilmStore(folder: folder, session: NoAnswer.session))
         self.clock = clock
-        house = House(library: library, folder: try Self.phone(), museum: museum, memory: memory, lobby: lobby, clerk: clerk)
+        house = House(library: library, folder: try Self.phone(), museum: museum, memory: memory, lobby: lobby, clerk: clerk, notes: folder)
     }
 
     /// Everything that's been written down since you first came in.
     var kept: [String: Any] { memory.persistentDomain(forName: box) ?? [:] }
+    var asked: Bool { files.contains("asked") }
     var files: Set<String> { Set((try? FileManager.default.subpathsOfDirectory(atPath: folder.path)) ?? []) }
 
     /// On the glass, the way the app is.
