@@ -50,9 +50,14 @@ struct Room: View {
                     .accessibilityHidden(true) // `spoken` has all of it, once
                 Group {
                     speech(plan)
-                    back(plan)
-                    buttons(plan)
-                    desk(plan)
+                    Group {
+                        back(plan)
+                        buttons(plan)
+                        desk(plan)
+                    }
+                    // From the desk it's only a picture on a screen, and you can't press a picture.
+                    .opacity(here ? 1 : 0)
+                    .animation(.easeInOut(duration: 0.3), value: here)
                 }
                 .opacity(1 - min(1, camera.closer * 2.4))
                 .allowsHitTesting(!close)
@@ -147,6 +152,7 @@ struct Room: View {
             if way == .read { lift = hand.lift }
             if camera.zoom <= 1.01 { camera = Camera(closer: camera.closer > 0.5 ? 1 : 0) }
         }
+        if way == .step, !close { museum.rejoin() }
     }
 
     /// Two fingers walk you up to the picture, and on into it. The other way takes you back to the wall, and the next one back to the desk, with the whole room getting smaller between your fingers.
@@ -199,6 +205,7 @@ struct Room: View {
         onLetGo(0)
         guard camera.zoom <= 1.01 else { return }
         withAnimation(Self.step) { camera = Camera(closer: camera.closer > 0.5 ? 1 : 0) }
+        if !close { museum.rejoin() }
     }
 
     private func tap(_ spot: CGPoint, _ plan: Plan) {

@@ -99,6 +99,13 @@ struct FrontDesk: View {
 
     // MARK: Everything that isn't a screen
 
+    /// Which end of the list you start from. It's asked once, when you sit down, and after that it's wherever you've got to.
+    private struct From: ViewModifier {
+        @State private var bottom: Bool
+        init(bottom: Bool) { _bottom = State(initialValue: bottom) }
+        func body(content: Content) -> some View { content.defaultScrollAnchor(bottom ? .bottom : .top) }
+    }
+
     private func rest(_ now: Date) -> some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
@@ -120,8 +127,8 @@ struct FrontDesk: View {
         .scrollIndicators(.hidden)
         .scrollBounceBehavior(.basedOnSize)
         .scrollDisabled(!counter.scrolls)
-        .defaultScrollAnchor(counter.scrolls && house.doors.been ? .bottom : .top)
-        .onChange(of: there) { if !there { house.doors.been = false } }
+        .modifier(From(bottom: counter.scrolls && house.doors.been))
+        .onAppear { house.doors.been = false }
         .frame(width: counter.rest.width, height: counter.rest.height)
         .clipped()
         .offset(y: counter.rest.minY)

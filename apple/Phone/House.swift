@@ -175,6 +175,7 @@ struct Front: View {
     @State private var desk = false
     /// Which of the rooms off it you've gone into.
     @State private var next: NextDoor?
+    @State private var shutting: Task<Void, Never>?
     @ScaledMetric(relativeTo: .body) private var type: CGFloat = 1
     /// Lying down, the way you'd hold it to watch something. A phone that unfolds is wider than it's tall too, but that's only a bigger room.
     private var sideways: Bool { wide && height == .compact }
@@ -271,6 +272,7 @@ struct Front: View {
     }
 
     private func start(_ next: Game?) {
+        house.doors.through = nil // wherever you're off to, it isn't through one of those
         holding = nil
         (upright, shopping, issue) = (false, false, nil)
         game = next
@@ -330,6 +332,9 @@ struct Front: View {
         let out = {
             if house.doors.scrolled { (house.doors.through, house.doors.been) = (nil, true) }
             (next, desk) = (nil, true)
+            // It shuts behind you. If it didn't, you'd leave for the television through it.
+            shutting?.cancel()
+            shutting = Task { try? await Task.sleep(for: .seconds(1)); if !Task.isCancelled { house.doors.through = nil } }
         }
         switch door {
         case .colleagues: Colleagues(roster: house.library.roster, today: house.day, onClose: out)
@@ -347,6 +352,7 @@ struct Front: View {
             television()
         case .visit(let door):
             house.senses.doorway()
+            shutting?.cancel()
             house.doors.through = desk ? door : nil
             next = door
         case .you: holding = .you
@@ -387,6 +393,7 @@ struct Front: View {
     private var scene: UIWindowScene? { UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first { $0.activationState != .background } }
 
     private func television() {
+        house.doors.through = nil
         (Doorman.upright, Doorman.indoors) = (false, false) // wherever you were, you're not in there now
         upright = true // and it stays on if the phone won't turn
         scene?.requestGeometryUpdate(.iOS(interfaceOrientations: .landscapeRight)) { @Sendable _ in }

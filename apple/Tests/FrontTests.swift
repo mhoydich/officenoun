@@ -72,20 +72,16 @@ final class FrontTests: XCTestCase {
         XCTAssertTrue(office.lobby.arrival == nil && !office.museum.expecting, "the card gets out of the way")
     }
 
-    /// All of it together, the way it is when you touch the icon.
-    @MainActor func testTheLampComesOnBehindTheCard() async throws {
+    /// All of it together, the way it is when you touch the icon. He doesn't find the switch until you've stepped down off the card, so you're there to see it.
+    @MainActor func testTheLampWaitsForTheCard() async throws {
         let office = try Office(at: Self.busy), lobby = office.lobby, museum = office.museum
         defer { office.shut() }
         office.open()
         let up = await within { lobby.arrival != nil }
-        XCTAssertTrue(up)
+        XCTAssertTrue(up && museum.asleep && museum.held && !museum.watched, "it’s dark behind it")
         let began = Date.now, lit = await within { !museum.asleep }
         XCTAssertTrue(lit)
-        // If it's taken as long as the card does, the Mac's too busy to say which came first.
-        if Date.now.timeIntervalSince(began) < Opening.leaves {
-            XCTAssertNotNil(lobby.arrival, "he doesn’t wait for the card")
-            XCTAssertFalse(museum.watched, "and you can’t see him yet")
-        }
+        XCTAssertGreaterThan(Date.now.timeIntervalSince(began), Opening.leaves, "they’re still on the card")
         let gone = await within { lobby.arrival == nil && museum.watched }
         XCTAssertTrue(gone && !museum.expecting, "nobody had to touch anything")
         XCTAssertTrue(museum.withOwl, "you’re where everybody else is")
@@ -100,6 +96,12 @@ final class FrontTests: XCTestCase {
             let shown = await within(card ? Self.ages : 1.5) { lobby.arrival != nil }
             XCTAssertEqual(shown, card, "gone for \(Int(time)) seconds")
         }
+        // Put it away yourself and he gets on with it.
+        XCTAssertTrue(museum.held)
+        lobby.seen()
+        XCTAssertFalse(museum.held)
+        let soon = await within { !museum.asleep }
+        XCTAssertTrue(soon)
     }
 
     /// A link's for something, so you're there, and there isn't a card. Nobody else's link does anything it didn't do before.
@@ -138,6 +140,46 @@ final class FrontTests: XCTestCase {
     }
 
     // MARK: The doors
+
+    /// You go in through one and come out of it, and then it's shut. Whatever you leave the desk for after that, it isn't through there.
+    @MainActor func testTheDoorShutsBehindYou() async throws {
+        let office = try Office(at: Self.busy), doors = office.house.doors, was = (Doorman.indoors, Doorman.upright)
+        defer { office.shut(); (Doorman.indoors, Doorman.upright) = was }
+        Self.listening(true)
+        defer { Self.listening(false) }
+        office.open()
+        let ready = await within { office.bell.picked != nil }
+        XCTAssertTrue(ready)
+        office.bell.picked?(try XCTUnwrap(URL(string: "officenoun://desk")))
+        func press(_ name: String) async -> Bool {
+            var pressed = false // once is enough
+            return await within { if !pressed { pressed = office.window.flatMap { Self.heard(name, in: $0) }?.accessibilityActivate() == true }; return pressed }
+        }
+        let into = await press("colleagues, 128 before you")
+        XCTAssertTrue(into && doors.through == .colleagues && !doors.scrolled, "\(office.window.map { Self.everything(in: $0).map(\.name) } ?? [])")
+        let out = await press("Back to the desk")
+        XCTAssertTrue(out)
+        let shut = await within { doors.through == nil }
+        XCTAssertTrue(shut, "somebody’s left it open")
+    }
+
+    /// On a small phone there's more desk than glass. Come out of a room and it starts from the doors, and after that it starts from the top, like it always does.
+    @MainActor func testYouComeBackToTheDoorsOnce() async throws {
+        let office = try Office(at: Self.busy), size = CGSize(width: 320, height: 568), desk = Counter(size: size, top: 0, bottom: 0, type: 1, special: true), doors = office.house.doors
+        defer { office.shut() }
+        XCTAssertTrue(desk.scrolls)
+        let host = UIHostingController(rootView: AnyView(EmptyView())), window = UIWindow(windowScene: try XCTUnwrap(UIApplication.shared.connectedScenes.first as? UIWindowScene))
+        window.frame = CGRect(origin: .zero, size: size)
+        window.rootViewController = host
+        window.isHidden = false
+        defer { (window.isHidden, window.rootViewController) = (true, nil) }
+        doors.been = true
+        for (time, bottom) in [("out of a room", true), ("back from the television", false)] {
+            host.rootView = AnyView(FrontDesk(house: office.house, counter: desk, there: true, live: false) { _ in }.frame(width: size.width, height: size.height).ignoresSafeArea().id(time))
+            let sat = await within { !doors.been && Self.scroll(in: host.view).map { $0.contentSize.height > $0.bounds.height && ($0.contentOffset.y > 20) == bottom } == true }
+            XCTAssertTrue(sat, "\(time): \(String(describing: Self.scroll(in: host.view)?.contentOffset))")
+        }
+    }
 
     /// He waits eight seconds at a door, and that's as long as there's a sign.
     @MainActor func testTheSignGoesWithTheDoor() throws {
@@ -652,7 +694,7 @@ final class FrontTests: XCTestCase {
     var lobby: Lobby { house.lobby }
     var museum: Museum { house.museum }
     private let box = "front-" + UUID().uuidString, folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
-    private var window: UIWindow?
+    private(set) var window: UIWindow?
 
     /// The time, and it can be put on.
     final class Clock {
