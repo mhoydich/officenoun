@@ -20,6 +20,12 @@ enum WallsChecks {
             try check(large == [picture.width, picture.height] && large.max()! <= 1600, "\(id): it says it's \(picture.width) by \(picture.height), and it's \(large)")
             try check(small.max() == min(640, large.max()!) && abs(Double(small[0]) / Double(small[1]) / picture.shape - 1) < 0.01, "\(id): the small one's \(small)")
         }
+        // The room's lit low. A wall has to be as strong as the office's own eight to be a colour at all, and no stronger, or it's brighter than the picture.
+        let walls = pictures.map(\.wall)
+        for (picture, wall) in zip(pictures, walls) {
+            try check((0x4a...0x7e).contains(max((wall >> 16) & 255, (wall >> 8) & 255, wall & 255)), "\(picture.id): a wall you can see, and not one that shouts")
+        }
+        try check(zip(walls, walls.dropFirst() + walls.prefix(1)).allSatisfy { $0 != $1 }, "never the same wall twice running, even round from the last room to the first")
         let files = try Set(FileManager.default.contentsOfDirectory(atPath: folder.path).filter { !$0.hasPrefix(".") })
         try check(files == Set(pictures.flatMap { [$0.id + ".heic", $0.id + "-small.heic"] } + ["walls.json"]), "and nothing that isn't up")
         try round(gallery)
