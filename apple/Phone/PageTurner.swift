@@ -115,6 +115,16 @@ final class PageTurner: UIViewController {
         NotificationCenter.default.addObserver(self, selector: #selector(putDown), name: UIApplication.willResignActiveNotification, object: nil)
     }
 
+    /// If anything ever covers it up, or it's taken away in a hurry, it's lying flat first, and there's nobody turning pages in the dark.
+    override func viewWillDisappear(_ animated: Bool) {
+        super.viewWillDisappear(animated)
+        putDown()
+    }
+    override func viewDidDisappear(_ animated: Bool) {
+        super.viewDidDisappear(animated)
+        stop()
+    }
+
     func stop() {
         link?.invalidate()
         link = nil
@@ -149,14 +159,12 @@ final class PageTurner: UIViewController {
         // All but the first plate on page 4. By the time this is down again, somebody else might have the phone.
         let secret = issue.page == 4 && issue.choosing.step == .plate
         if secret { issue.choosing.next() }
-        press?.print(issue.page, from: view, fresh: secret)
-        stale.remove(issue.page)
+        if press?.print(issue.page, from: view, fresh: secret) != false { stale.remove(issue.page) }
         (hole, owed) = (0, true)
     }
 
     private func print(_ page: Int, sharp: Bool = true) {
-        guard let view = real[page] else { return }
-        press?.print(page, from: view, fresh: true, sharp: sharp)
+        guard let view = real[page], press?.print(page, from: view, fresh: true, sharp: sharp) != false else { return }
         stale.remove(page)
     }
 

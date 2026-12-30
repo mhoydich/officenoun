@@ -621,6 +621,28 @@ final class PhoneTests: XCTestCase {
         XCTAssertEqual(issue.choosing.step, .handover, "there’s a picture of it with the plate on")
     }
 
+    /// Something can cover it up, or take it away, before it's finished printing. A page that isn't on the screen can't be printed, and asking for one stops the app.
+    @MainActor func testNobodyPrintsInTheDark() async throws {
+        let built = await PaperPainter.kit.value
+        guard built != nil else { return XCTAssertNil(MTLCreateSystemDefaultDevice(), "the paper didn’t compile") }
+        Band.byHand = { _ in }
+        defer { Band.byHand = nil }
+        let issue = Issue(folder: try phone(), roster: try library().roster, page: 2), (window, turner) = try await open(issue, CGSize(width: 393, height: 852))
+        defer { (window.isHidden, window.rootViewController) = (true, nil) }
+        let magazine = window.rootViewController
+        try await until { turner.mine(CGPoint(x: 377, y: 500)) }
+        XCTAssertNotEqual(turner.press?.has(9, sharp: false), true, "there’s plenty still to print")
+        window.rootViewController = nil
+        issue.wanted = 9
+        try await Task.sleep(for: .seconds(0.7))
+        XCTAssertNil(turner.view.window)
+        XCTAssertNotEqual(turner.press?.has(9, sharp: false), true, "somebody printed that in the dark")
+        window.rootViewController = magazine
+        try await until { issue.page == 9 && turner.turning.isFlat }
+        XCTAssertEqual(issue.page, 9, "it goes on from where it was")
+        XCTAssertEqual(turner.press?.has(9, sharp: true), true)
+    }
+
     /// The phone always says when a finger's gone. If it ever forgot to, nobody could turn another page.
     @MainActor func testAFingerThatGoesMissingLetsGo() {
         final class Reader: Grip.Hands {

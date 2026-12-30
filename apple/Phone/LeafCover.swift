@@ -58,12 +58,12 @@ private struct Title: View {
         GeometryReader { room in
             let size = min(room.size.width / across, room.size.height / (down * CGFloat(lines))), words = lines == 3 ? ["the", "2027", "desk."] : ["the 2027", "desk."]
             // In the gap that's left beside the shortest of them.
-            let gap = CGPoint(x: (room.size.width + size * (lines == 3 ? 1.62 : 2.6)) / 2, y: size * (lines == 3 ? 0.44 : 1.36))
+            let gap = CGPoint(x: (room.size.width + size * (lines == 3 ? 1.62 : 2.6)) / 2, y: size * (lines == 3 ? 0.44 : 1.3))
             VStack(alignment: .leading, spacing: 0) {
                 ForEach(words, id: \.self) { Text($0).font(.custom("Jost-Bold", fixedSize: size)).fixedSize().frame(height: size * down) }
             }
             .foregroundStyle(Stock.rose)
-            .overlay(alignment: .topLeading) { sticker(lines == 3 ? size : size * 1.35).rotationEffect(.degrees(-7)).position(gap) }
+            .overlay(alignment: .topLeading) { sticker(lines == 3 ? size : size * 1.12).rotationEffect(.degrees(-7)).position(gap) }
         }
         .frame(minHeight: whole ? tall : 0, maxHeight: tall)
         .accessibilityElement(children: .ignore)
