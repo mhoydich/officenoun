@@ -107,11 +107,12 @@ test("embed.js renders safely with textContent only, respects held items, and re
     setAttribute(k, v) { this.attrs[k] = v; },
     append(...xs) { this.children.push(...xs); }
   });
-  // The annual report opens on December 30, so it's always the 27th in here.
+  // embed.js asks what time it is, so the test has its own clock. With the real one it stopped passing the day the report opened.
   const now = Date.parse("2026-12-27T21:00:00Z");
+  class At extends Date { constructor(...a) { if (a.length) super(...a); else super(now); } static now() { return now; } }
   const ctx = vm.createContext({
     URL,
-    Date: { now: () => now, parse: Date.parse },
+    Date: At,
     module: { exports: {} },
     document: { createElement: makeNode }
   });
