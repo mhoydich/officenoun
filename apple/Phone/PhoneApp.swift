@@ -16,6 +16,6 @@ struct PhoneApp: App {
 
     private static func build() -> House? {
         guard let resources = Bundle.main.resourceURL, let library = try? StationLibrary(directory: resources.appendingPathComponent("Station", isDirectory: true)) else { return nil }
-        return House(library: library, folder: resources.appendingPathComponent("Phone", isDirectory: true))
+        return House(library: library, folder: resources.appendingPathComponent("Phone", isDirectory: true), clerk: TownClerk())
     }
 }

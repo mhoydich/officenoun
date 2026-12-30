@@ -177,6 +177,7 @@
 		58397ABE834A9D2FBB794378 /* ReminderManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 910278F56A8C09E8559AA6B3 /* ReminderManager.swift */; };
 		583CF70F9BB3BA8B9EB22E19 /* Reader.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD05971A5E303F6AC667899D /* Reader.swift */; };
 		58A59B8C9FAD0704F7B58EA3 /* Puck.swift in Sources */ = {isa = PBXBuildFile; fileRef = 71773AEDB19ABD137BEBB0D5 /* Puck.swift */; };
+		58C13F3F32BAE3AD00080644 /* DeclaredAgeRange.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A0AE9241AB77B3CFF00AB29B /* DeclaredAgeRange.framework */; settings = {ATTRIBUTES = (Weak, ); }; };
 		58E89034DE33FFAB4E3E700F /* Starters.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D1F62374961C493A91D6E04 /* Starters.swift */; };
 		58F6937415A8BBF088EF9BB0 /* Collection.swift in Sources */ = {isa = PBXBuildFile; fileRef = C474F90D0565A6A26ABF5BED /* Collection.swift */; };
 		59BABD94578A589FAAE94A04 /* Brief.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8FC14AC6177C8E5CE1924027 /* Brief.swift */; };
@@ -375,6 +376,7 @@
 		DD2914135A794E80D36EA46A /* ArcadeTypes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7AD4DD0B5477602CFC423788 /* ArcadeTypes.swift */; };
 		DE70764999BEDEE27946F3CE /* Television.swift in Sources */ = {isa = PBXBuildFile; fileRef = 50B67FB926CB2EF24828D7CF /* Television.swift */; };
 		E0671AECDD30476D39C13A85 /* Calls.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6398515E7EAD0A2FD57322A0 /* Calls.swift */; };
+		E0B25CDDCF006DDFD96FAE45 /* Ages.swift in Sources */ = {isa = PBXBuildFile; fileRef = FDD3739C68E9F194EE65ED93 /* Ages.swift */; };
 		E0FBA872FDB3D806B7D01A65 /* Parade.swift in Sources */ = {isa = PBXBuildFile; fileRef = EDEB83D44AA9684312C4DEF3 /* Parade.swift */; };
 		E15A505B01E46849A8085054 /* Bulletin.swift in Sources */ = {isa = PBXBuildFile; fileRef = 904B232580717CAB646D7C6E /* Bulletin.swift */; };
 		E1AEFAAE7141A8D422338A54 /* AVKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 068C440E748C439C24317FC0 /* AVKit.framework */; };
@@ -646,6 +648,7 @@
 		9EF1E98C7A9FE0DAA5C528B2 /* Design.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Design.swift; sourceTree = "<group>"; };
 		9F3410C7A511EAD468A169F0 /* Jost-Medium.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Jost-Medium.ttf"; sourceTree = "<group>"; };
 		A05F0EABAC5E6B18FBB68D52 /* Station */ = {isa = PBXFileReference; lastKnownFileType = folder; name = Station; path = Resources/Station; sourceTree = SOURCE_ROOT; };
+		A0AE9241AB77B3CFF00AB29B /* DeclaredAgeRange.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = DeclaredAgeRange.framework; path = System/Library/Frameworks/DeclaredAgeRange.framework; sourceTree = SDKROOT; };
 		A11C87BDFAD98CF1A4AD4974 /* Television.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Television.xcassets; sourceTree = "<group>"; };
 		A1A9C3E455F730CA85B4744C /* Press.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Press.swift; sourceTree = "<group>"; };
 		A28D54FF70D5C50793F1E63B /* Awake.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Awake.swift; sourceTree = "<group>"; };
@@ -729,12 +732,21 @@
 		FC8871F8222ECC5B7C19717A /* LookUpDowns.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LookUpDowns.swift; sourceTree = "<group>"; };
 		FD0D2A73C723B9217F89D246 /* Badge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Badge.swift; sourceTree = "<group>"; };
 		FD5437A84EDE0731EBD3A12C /* Trackside.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Trackside.swift; sourceTree = "<group>"; };
+		FDD3739C68E9F194EE65ED93 /* Ages.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Ages.swift; sourceTree = "<group>"; };
 		FDF0BA2BB38C95F783143CE8 /* PuckOwl.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PuckOwl.swift; sourceTree = "<group>"; };
 		FE423BB7534B512B0B400946 /* StationSynth.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StationSynth.swift; sourceTree = "<group>"; };
 		FF3E993871A15A25A8D29452 /* Strike.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Strike.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
+		9661A6DBE2C18F3454449A61 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				58C13F3F32BAE3AD00080644 /* DeclaredAgeRange.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		AF63154886F0D12169DA8140 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
@@ -917,6 +929,7 @@
 			isa = PBXGroup;
 			children = (
 				068C440E748C439C24317FC0 /* AVKit.framework */,
+				A0AE9241AB77B3CFF00AB29B /* DeclaredAgeRange.framework */,
 			);
 			name = Frameworks;
 			sourceTree = "<group>";
@@ -951,6 +964,7 @@
 		E37764DFE00DACD1B6966A85 /* Phone */ = {
 			isa = PBXGroup;
 			children = (
+				FDD3739C68E9F194EE65ED93 /* Ages.swift */,
 				1395D9D46B12E2FF51738844 /* Air.swift */,
 				A4CC2309DA776B1885FA4348 /* AirField.swift */,
 				1F428C27F2CCE424A65B0C08 /* AirFieldFeel.swift */,
@@ -1192,6 +1206,7 @@
 			buildPhases = (
 				A3FA4E4E7E50563FF37348A8 /* Sources */,
 				063736D0CAAC44CF8B00C542 /* Resources */,
+				9661A6DBE2C18F3454449A61 /* Frameworks */,
 				A70D3BFEF3CF528C8B357844 /* Embed Foundation Extensions */,
 			);
 			buildRules = (
@@ -1526,6 +1541,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				E0B25CDDCF006DDFD96FAE45 /* Ages.swift in Sources */,
 				B575FF7274E115107B034B9D /* Air.swift in Sources */,
 				9271F2C590D9D2FFB0F4D0C8 /* AirField.swift in Sources */,
 				8707CDDD05325AAEBE983012 /* AirFieldFeel.swift in Sources */,
@@ -1935,6 +1951,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = Configuration/OfficeNoun.entitlements;
 				INFOPLIST_FILE = Configuration/iOS.plist;
 				PRODUCT_MODULE_NAME = OfficeNoun;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -2064,6 +2081,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = Configuration/OfficeNoun.entitlements;
 				INFOPLIST_FILE = Configuration/iOS.plist;
 				PRODUCT_MODULE_NAME = OfficeNoun;
 				PRODUCT_NAME = "$(TARGET_NAME)";

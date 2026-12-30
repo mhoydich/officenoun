@@ -209,6 +209,9 @@ targets:
     dependencies:
       - target: OfficeNounWidget
         embed: true
+      # iOS 26 is the first that has it. Weak, or the app wouldn't open on anything older.
+      - sdk: DeclaredAgeRange.framework
+        weak: true
     info:
       path: Configuration/iOS.plist
       properties:
@@ -246,6 +249,7 @@ targets:
         TARGETED_DEVICE_FAMILY: "1"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         SUPPORTS_MACCATALYST: NO
+        CODE_SIGN_ENTITLEMENTS: Configuration/OfficeNoun.entitlements
       configs:
         Debug:
           # While we're building it, the coin in the gift shop is the office's own, our collection's on the walls and both channels are on the television. The store's has the owl on its coin, the old pictures and no television.

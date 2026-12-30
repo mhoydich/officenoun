@@ -907,6 +907,156 @@ final class FrontTests: XCTestCase {
         }
     }
 
+    // MARK: How old you are
+
+    /// Away for a while, and back. By the time there's a card up, it's been looked into if it's going to be.
+    @MainActor private func out(of office: Office, for time: TimeInterval) async {
+        office.coming.phase = .background
+        let left = await within { !office.museum.cold } // he knows when you went
+        XCTAssertTrue(left)
+        office.clock.skip += time
+        office.coming.phase = .active
+        let back = await within { office.lobby.arrival != nil }
+        XCTAssertTrue(back)
+        office.lobby.seen()
+        try? await Task.sleep(for: .milliseconds(200))
+    }
+
+    /// That's nearly everybody. The phone says there's no need, and nothing ever comes of it.
+    @MainActor func testNobodysAskedHowOldTheyAreWithoutALaw() async throws {
+        let phone = Told(), office = try Office(at: Self.busy, clerk: phone)
+        defer { office.shut() }
+        office.open()
+        for times in 1...3 {
+            let looked = await within { phone.looked == times }
+            XCTAssertTrue(looked, "it can say something else next time, so it’s looked into every time")
+            await out(of: office, for: 7200)
+        }
+        XCTAssertTrue(phone.asked == 0 && !office.house.ages.up)
+        XCTAssertTrue(office.kept["asked"] == nil && office.kept["asking"] == nil, "and there’s nothing to remember")
+    }
+
+    /// Somewhere with a law like that it's asked once, over the museum, and he keeps what he was going to say until you're back.
+    @MainActor func testSomebodysAskedOnceAndHeWaits() async throws {
+        let phone = Told(), office = try Office(at: Self.busy, clerk: phone), museum = office.museum
+        defer { office.shut() }
+        office.memory.removeObject(forKey: "met")
+        museum.regular = false // your first time in
+        (phone.law, phone.page, phone.covered) = (true, true, true)
+        office.open()
+        let looked = await within { phone.looked == 1 }
+        XCTAssertTrue(looked)
+        try await Task.sleep(for: .milliseconds(700))
+        XCTAssertTrue(phone.asked == 0 && museum.watched, "not while there’s something else in the way")
+        phone.covered = false
+        let up = await within { phone.asked == 1 && !museum.watched }
+        XCTAssertTrue(up, "Apple’s page is over the room")
+        let lit = await within { !museum.asleep && museum.regular } // he's found the switch, and there's nobody to say hello to
+        XCTAssertTrue(lit && museum.says?.hasPrefix("hello.") != true, museum.says ?? "nothing")
+        phone.answer()
+        let back = await within { museum.watched }
+        XCTAssertTrue(back && !office.house.ages.up)
+        museum.beat?(.line)
+        XCTAssertEqual(museum.says?.hasPrefix("hello."), true, "and he goes on from there")
+        for time in [7200.0, 172_800] { await out(of: office, for: time) }
+        XCTAssertTrue(phone.asked == 1 && phone.looked == 1, "once is enough")
+    }
+
+    /// Now and then a phone just doesn't answer. Nobody waits for it, and nobody's sent to see what's keeping it.
+    @MainActor func testNothingWaitsForAPhoneThatNeverAnswers() async throws {
+        for asking in [false, true] {
+            let phone = Told(), office = try Office(at: Self.busy, clerk: phone), museum = office.museum, how = asking ? "asking you" : "asking whether to"
+            defer { phone.giveUp(); office.shut() }
+            office.memory.removeObject(forKey: "met")
+            museum.regular = false
+            (phone.law, phone.silent, phone.mute) = (true, !asking, asking)
+            office.open()
+            let stuck = await within { asking ? phone.asked == 1 : phone.looked == 1 }
+            XCTAssertTrue(stuck, how)
+            let hello = await within { museum.says?.hasPrefix("hello.") == true }
+            XCTAssertTrue(hello && museum.watched && !office.house.ages.up, "he’s got on with it: \(how)")
+            for time in [7200.0, 172_800] { await out(of: office, for: time) }
+            XCTAssertTrue(phone.looked == 1 && phone.asked == (asking ? 1 : 0), "there’s still only the one: \(how)")
+        }
+    }
+
+    /// If the phone couldn't, it might tomorrow. It isn't asked again today, however often you come in.
+    @MainActor func testAPhoneThatCouldntIsAskedAnotherDay() async throws {
+        let phone = Told(), office = try Office(at: Self.busy, clerk: phone), museum = office.museum
+        defer { office.shut() }
+        (phone.law, phone.broken) = (true, true)
+        office.open()
+        let asked = await within { phone.asked == 1 && office.lobby.arrival == nil }
+        XCTAssertTrue(asked)
+        let on = await within { museum.watched }
+        XCTAssertTrue(on)
+        for _ in 0..<3 { await out(of: office, for: 1800) }
+        XCTAssertTrue(phone.asked == 1 && office.kept["asked"] == nil, "that’s enough for one day")
+        phone.broken = false
+        await out(of: office, for: 86_400)
+        let again = await within { phone.asked == 2 && office.kept["asked"] != nil }
+        XCTAssertTrue(again, "it’s tomorrow")
+        await out(of: office, for: 86_400)
+        XCTAssertEqual(phone.asked, 2)
+    }
+
+    /// You'd rather not say. That's an answer, so he doesn't ask twice, and it's the same museum.
+    @MainActor func testNoIsAnAnswer() async throws {
+        let phone = Told(), office = try Office(at: Self.busy, clerk: phone), museum = office.museum, walls = museum.gallery
+        defer { office.shut() }
+        (phone.law, phone.page) = (true, true)
+        office.open()
+        let up = await within { office.house.ages.up }
+        XCTAssertTrue(up)
+        phone.answer("no")
+        let on = await within { museum.watched && !museum.asleep && office.kept["asked"] != nil }
+        XCTAssertTrue(on)
+        XCTAssertTrue(museum.gallery == walls && museum.withOwl && office.lobby.arrival == nil)
+        await out(of: office, for: 2 * 86_400)
+        XCTAssertEqual(phone.asked, 1)
+    }
+
+    /// Whatever anybody says, all that's left of it is that they were asked.
+    @MainActor func testNothingYouSaidIsWrittenDown() async throws {
+        var plain: (kept: Set<String>, files: Set<String>)?
+        for said in [nil, "under thirteen", "eighteen and over", "no"] {
+            let phone = Told(), office = try Office(at: Self.busy, clerk: said == nil ? nil : phone)
+            defer { office.shut() }
+            (phone.law, phone.page) = (true, true)
+            office.open()
+            if let said {
+                let up = await within { office.house.ages.up }
+                XCTAssertTrue(up, said)
+                phone.answer(said)
+            }
+            let done = await within { !office.museum.asleep && office.lobby.arrival == nil && (said == nil || office.kept["asked"] != nil) && NoAnswer.asked.contains { $0.contains("wire") } }
+            XCTAssertTrue(done, said ?? "nobody asked")
+            guard let plain else { plain = (Set(office.kept.keys), office.files); continue }
+            XCTAssertEqual(Set(office.kept.keys).subtracting(plain.kept), ["asked"], said ?? "")
+            XCTAssertEqual(office.kept["asked"] as? Bool, true)
+            XCTAssertEqual(office.files, plain.files)
+        }
+    }
+
+    /// The phone's asked beside everything else. You're in just as soon.
+    @MainActor func testYoureInJustAsSoon() async throws {
+        var took: [Double] = []
+        for phone in [nil, Told()] {
+            let office = try Office(at: Self.busy, clerk: phone)
+            defer { phone?.giveUp(); office.shut() }
+            office.museum.regular = false
+            phone?.silent = true
+            office.house.ages.look()
+            XCTAssertEqual(phone?.looked ?? 0, 0, "nobody stands at the door while it’s asked")
+            let began = Date.now
+            office.open()
+            let lit = await within { !office.museum.asleep }
+            XCTAssertTrue(lit)
+            took.append(Date.now.timeIntervalSince(began))
+        }
+        XCTAssertLessThan(took[1], took[0] + 2, "\(took)")
+    }
+
     // MARK: The old pictures that came with the app
 
     /// Whichever ones are up, they're the right ones, and our own copy still asks for the lists it always did.
@@ -1056,7 +1206,7 @@ final class FrontTests: XCTestCase {
     static let crate = Bundle.main.resourceURL!.appendingPathComponent("Walls", isDirectory: true)
 
     /// `old` is with the pictures that came with the app, and he hangs those himself.
-    init(at moment: Date, channels: [Channel] = Lobby.everything, old: Bool = false, calls: Calls? = nil, kept: [String: String] = [:], sound: Bool = false) throws {
+    init(at moment: Date, channels: [Channel] = Lobby.everything, old: Bool = false, calls: Calls? = nil, kept: [String: String] = [:], sound: Bool = false, clerk: (any Clerk)? = nil) throws {
         let library = try StationLibrary(directory: XCTUnwrap(Bundle.main.resourceURL).appendingPathComponent("Station")), clock = Clock(moment)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         let gallery = Self.gallery(read: moment)
@@ -1075,8 +1225,12 @@ final class FrontTests: XCTestCase {
         let lobby = Lobby(museum: museum, roster: library.roster, memory: memory, channels: channels, exchange: bell, bulletins: BulletinStore(folder: folder, session: NoAnswer.session),
                           papers: WireStore(folder: folder, session: NoAnswer.session), films: FilmStore(folder: folder, session: NoAnswer.session))
         self.clock = clock
-        house = House(library: library, folder: try Self.phone(), museum: museum, memory: memory, lobby: lobby)
+        house = House(library: library, folder: try Self.phone(), museum: museum, memory: memory, lobby: lobby, clerk: clerk)
     }
+
+    /// Everything that's been written down since you first came in.
+    var kept: [String: Any] { memory.persistentDomain(forName: box) ?? [:] }
+    var files: Set<String> { Set((try? FileManager.default.subpathsOfDirectory(atPath: folder.path)) ?? []) }
 
     /// On the glass, the way the app is.
     func open() {
@@ -1150,6 +1304,35 @@ private final class Unheard: AVAudioPlayer, @unchecked Sendable {
     func ask() async -> Bool { asked += 1; says = will ? .yes : .no; return will }
     func booked() async -> Set<String> { checked += 1; return Set(calls.map(\.slip)) }
     func book(_ calls: [Calls.Call], pictures: [String: URL]) async { (self.calls, self.pictures) = (calls, pictures); booked += 1 }
+}
+
+/// A phone that's been told what to say about ages. It can put a page up, or take its time, or never answer at all.
+@MainActor private final class Told: Clerk {
+    /// There's a law like that where you are. Nothing comes back about it, or nothing comes back from you, or it can't ask at all.
+    var law = false, silent = false, mute = false, broken = false
+    /// Asking puts a page up, and it stays there until somebody's answered.
+    var page = false
+    /// Something else is up.
+    var covered = false
+    private(set) var looked = 0, asked = 0
+    private var up = false
+    var clear: Bool { !up && !covered }
+
+    func needed() async -> Bool {
+        looked += 1
+        while silent { try? await Task.sleep(for: .milliseconds(20)) }
+        return law
+    }
+    func ask() async throws {
+        asked += 1
+        up = page
+        while up || mute { try? await Task.sleep(for: .milliseconds(20)) }
+        if broken { throw CancellationError() }
+    }
+    /// It doesn't matter what you say. Nobody's told.
+    func answer(_ words: String = "eighteen and over") { up = false }
+    /// So there's nobody still waiting when the test's over.
+    func giveUp() { (law, broken, silent, mute, up) = (false, true, false, false, false) }
 }
 
 /// Nobody's in, whoever you ring. It writes down who you tried.

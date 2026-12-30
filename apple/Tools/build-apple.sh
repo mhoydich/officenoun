@@ -28,7 +28,7 @@ work=$(mktemp -d "${TMPDIR:-/tmp}/office-build.XXXXXXXX")
 trap 'rm -rf "$work"' EXIT
 tests="$scheme"
 expected=9
-if [[ "$sdk" == iphoneos ]]; then expected=90; fi
+if [[ "$sdk" == iphoneos ]]; then expected=97; fi
 if [[ "$sdk" == appletvos && -n "${OFFICE_HANDS:-}" ]]; then tests=OfficeNounTVHands; expected=5; fi
 only=()
 for name in ${OFFICE_ONLY:-}; do only+=("-only-testing:$name"); expected=${#only[@]}; done
@@ -69,6 +69,10 @@ build_product() {
         if [[ "$config" == Release ]] && grep -aqF "${address:?The gift shop has no address to look for.}" "$binary"; then
             echo "Our coin has got into the version for the store." >&2
             exit 1
+        fi
+        # An iPhone from before iOS 26 hasn't got this, and the app has to open on one all the same.
+        if [[ "$config" == Release ]]; then
+            test "$(otool -l "$binary" | awk '$1 == "cmd" { how = $2 } /DeclaredAgeRange/ { print how }')" = LC_LOAD_WEAK_DYLIB
         fi
         local widget="$app/PlugIns/OfficeNounWidget.appex"
         test -x "$widget/OfficeNounWidget"

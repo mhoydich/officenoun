@@ -148,7 +148,11 @@ sign() {    # <options> <folder>
     { find "${TMPDIR:-/tmp}" -maxdepth 2 -path '*.xcdistributionlogs/*' -name '*.log' -exec \
         grep -hiE 'error domain|error:|denied|forbidden|permission|agreement|missingApp|ITMS-' {} + \
         | private | cut -c1-400 | awk '!seen[$0]++' | tail -n 40; } >&2 || true
-    exit "$status"
+    return "$status"
+}
+# A key can't switch this one on, and what Xcode says about it doesn't help anybody.
+untold() {
+    echo "Nothing's been sent. The app asks Apple for a permission called Declared Age Range, and only a person can switch that on. If nobody has yet, that's why this stopped: sign in at developer.apple.com, go to Certificates, Identifiers & Profiles, then Identifiers, then $bundle, tick Declared Age Range and press Save. Then run this again." >&2
 }
 
 if [[ "$sdk" != macosx ]] && Tools/allowed.sh asks "$app"; then
@@ -156,9 +160,9 @@ if [[ "$sdk" != macosx ]] && Tools/allowed.sh asks "$app"; then
     cp "$work/ExportOptions.plist" "$work/Keep.plist"
     plutil -replace destination -string export "$work/Keep.plist"
     echo "Signing one to look at..."
-    sign "$work/Keep.plist" "$work/look"
-    unzip -q "$work"/look/*.ipa -d "$work/look"
-    Tools/allowed.sh look "$work/look/Payload/$scheme.app"
+    { sign "$work/Keep.plist" "$work/look" \
+        && unzip -q "$work"/look/*.ipa -d "$work/look" \
+        && Tools/allowed.sh look "$work/look/Payload/$scheme.app"; } || { untold; exit 1; }
 fi
 
 echo "Signing and uploading $version ($build)..."
