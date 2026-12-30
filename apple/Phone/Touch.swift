@@ -20,6 +20,8 @@ final class Touch {
     static let off = [Bump(strength: 0.32, sharpness: 0.75), Bump(at: 0.013, strength: 0.4, sharpness: 0.6)]
     /// The latch, your foot over the sill, and it shuts behind you.
     static let door = [Bump(at: 0.125, strength: 0.5, sharpness: 0.5), Bump(at: 1.03, strength: 0.22, sharpness: 0.12), Bump(at: 1.865, strength: 0.6, sharpness: 0.08)]
+    /// The same door on your way back out. You're through it sooner.
+    static let behind = [Bump(at: 0.125, strength: 0.25, sharpness: 0.5), Bump(at: 0.57, strength: 0.45, sharpness: 0.08)]
     static let closer = [Bump(at: 0.015, strength: 0.3, sharpness: 0.1), Bump(at: 0.215, strength: 0.48, sharpness: 0.2)]
     static let glass = [Bump(strength: 0.3, sharpness: 1)]
     /// You take hold of it, and then it comes up off the table.

@@ -34,6 +34,8 @@ final class Sounds {
     /// How much of it there is, or will be in a moment.
     private var breath: Float = 0
     private var tune: AVAudioPlayer?
+    /// The last one, on its way out.
+    private var leaving: AVAudioPlayer?
     private var next: Task<Void, Never>?
     private var rest: Task<Void, Never>?
     #if os(iOS)
@@ -96,7 +98,8 @@ final class Sounds {
             band.start()
             band.carryOn()
         } else {
-            hush(on ? 0.5 : 0.25)
+            // You're walking away from it, so it takes as long as the door does.
+            hush(!on ? 0.25 : earshot == .air ? 1.5 : 0.5)
             // The door you went out by gets to shut behind you.
             rest = Task { [band, air] in
                 try? await Task.sleep(for: .seconds(3))
@@ -106,7 +109,7 @@ final class Sounds {
             }
         }
         guard on else { air?.stop(); return }
-        breathe(earshot == .all ? 1 : earshot == .air ? 0.5 : 0)
+        breathe(earshot == .all ? 1 : earshot == .air ? 0.4 : 0)
     }
 
     /// You can walk away from the lamp and the tune, but it's the same building, so its air never just stops. It comes up out of nothing slowly, and after that it's only ever more or less.
@@ -140,19 +143,21 @@ final class Sounds {
             player.currentTime = max(0, start)
             player.volume = start > 0.5 ? 0 : 1
             player.play()
-            if start > 0.5 { player.setVolume(1, fadeDuration: 0.8) }
+            if start > 0.5 { player.setVolume(1, fadeDuration: 1.2) }
             tune = player
         }
     }
 
+    /// If it was going already, but slowly, it gets a move on.
     func hush(_ time: TimeInterval) {
         next?.cancel()
-        guard let going = tune else { return }
-        tune = nil
+        if let tune { (leaving, self.tune) = (tune, nil) }
+        guard let going = leaving else { return }
         going.setVolume(0, fadeDuration: time)
         Task {
             try? await Task.sleep(for: .seconds(time + 0.05))
-            if going !== tune { going.stop() }
+            going.stop()
+            if going === leaving { leaving = nil }
         }
     }
 
@@ -169,7 +174,7 @@ final class Sounds {
 
     /// Have them open already, so they're there the moment they're wanted.
     func warm() {
-        let house: [Small] = [.on, .off, .step, .door, .hoot, .paper, .fold, .stamp]
+        let house: [Small] = [.on, .off, .step, .door, .behind, .hoot, .paper, .fold, .stamp]
         Task { await band.open(house.flatMap(\.files)) }
     }
 }

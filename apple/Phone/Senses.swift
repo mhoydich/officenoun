@@ -117,8 +117,8 @@ final class Senses {
     func stamp() { touch.feel(Touch.stamp); sounds.play(.stamp) }
     /// The one on the desk, when you ask to be rung.
     func bell(_ on: Bool) { touch.feel(on ? Touch.glass : Touch.off); sounds.play(on ? .on : .off, volume: 0.5) }
-    /// One of the doors at the desk.
-    func doorway() { touch.feel(Touch.door); sounds.play(.door) }
+    /// One of the doors at the desk. When you come back out of it, it shuts behind you.
+    func doorway(back: Bool = false) { touch.feel(back ? Touch.behind : Touch.door); sounds.play(back ? .behind : .door) }
     /// The dial on the television.
     func dial() { touch.feel(Touch.off); sounds.play(.on, volume: 0.7) }
 

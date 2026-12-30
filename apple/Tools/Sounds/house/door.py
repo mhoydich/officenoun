@@ -87,3 +87,13 @@ def mended(seed=2, sec=2.5):
     """m: b, mended. The thud's twice as loud as it was, so it's a door that shuts and not one that touches, and then the latch drops home, ten decibels under it."""
     n = int(sec * SR); x = opening(n, np.random.default_rng(seed)); thud, latch = home(n, np.random.default_rng([77, seed]))
     return x + breath(n, np.random.default_rng([78, seed])) * .0096 + pan(add(np.zeros(n), old_door.slipper(), SILL, .40) + (thud + latch * .27) * .30, .1)
+
+# --- the same door again, for when you've had a look and you come back out. You're through it sooner, so it's the latch, the last of the swing, and it shuts behind you
+
+SOON = .57                     # when it does
+def behind(latch=.24, over=.05, sec=1.5):
+    """g's own latch, half as loud as it was on the way in, and g's own swing. It shuts the way m does, with a small dull clack after the thud, because from here you'd hear it go home."""
+    whole, y, k = through(), np.zeros((int(sec * SR), 2)), int(over * SR); up = np.sin(np.linspace(0, np.pi / 2, k))[:, None] ** 2
+    a = whole[:int(latch * SR)].copy(); a[-k:] *= up[::-1]; add(y, a, 0, .5)
+    b = whole[int((SHUTS - SOON + latch - over) * SR):int((SHUTS - .006) * SR)].copy(); b[:k] *= up; b[-k // 2:] *= np.linspace(1, 0, k // 2)[:, None]; add(y, b, latch - over, .6)
+    thud, tongue = home(int((SHUTS + sec) * SR), np.random.default_rng([77, 2])); return add(y, pan(thud + tongue * .27, .1)[int((SHUTS - .1) * SR):], SOON - .1, .26)

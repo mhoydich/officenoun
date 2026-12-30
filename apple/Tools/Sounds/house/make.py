@@ -41,6 +41,7 @@ sound('near', owl.LOUD, *[(f'hoo-{i}', (lambda i=i: owl.syllable(i)), f'A syllab
 sound('near', lamp.LOUD, *many('on', 3, lambda i: lamp.toggle(True, i + 1), 'The lamp coming on.'), *many('off', 3, lambda i: lamp.toggle(False, i + 1), 'The same lamp going off.'))
 sound('room', steps.LOUD, *many('step', 8, steps.socks, 'His {} foot, in thick socks, on an old wooden floor. The museum and New Here.'), *many('toe', 8, steps.tiptoe, "His {} foot, on tiptoe. Don't Wake the Owl."))
 sound('room', OPENS, ('door', opens, 'From one room of the museum into the next. The latch at .125 s, his foot over the sill at 1.02 s, and it shuts behind him at 1.86 s.'))
+sound('room', door.LOUD - 2.5, ('behind', door.behind, 'The same door, when you come back out: the latch at .125 s, softly, and it shuts behind you at .57 s.'))
 sound('hand', knock.LOUD, *many('knock', 3, knock.knock, 'A plastic puck on glass, going from one hand to the other. Air Field.'))
 sound('near', stamp.LOUD, ('stamp', stamp.chunk, 'The time clock coming down on your card, and the arm going up again.'))
 sound('hand', coin.LOUD, ('ting', coin.ting, 'A coin flicked off a thumb and turning over in the air.'),
