@@ -11,7 +11,9 @@ station="$PWD/Resources/Station"
 shared=(Phone/{Look,Strike,Cast,Horse,Nameplate}.swift)
 case "${1:-offline}" in
     offline)
-        "${swift[@]}" Core/*.swift Tests/{Core,Gallery,Nap,Puck,NewHere,LookUp,Door}Checks.swift Tests/PuckPlayers.swift -o "$work/core"
+        "${swift[@]}" Core/*.swift Tests/{Core,Gallery,Nap,Puck,NewHere,LookUp,Door}Checks.swift Tests/PuckPlayers.swift Tests/DoorMoments.swift -o "$work/core"
+        # The page for phones without the app has the same rules in JavaScript, so this writes down what ours say.
+        if command -v node >/dev/null; then export OFFICE_MOMENTS="$work/moments"; fi
         if [[ -n "${OFFICE_GUIDE:-}" ]]; then
             "$work/core" "$station" "$OFFICE_GUIDE"
         else
@@ -21,9 +23,9 @@ case "${1:-offline}" in
             OfficeNoun.xcodeproj/project.pbxproj
         xmllint --noout --nonet OfficeNoun.xcodeproj/xcshareddata/xcschemes/*.xcscheme
         if command -v node >/dev/null; then
-            node --test Tests/connect.test.mjs
+            node --test Tests/connect.test.mjs Tests/door.test.mjs
         else
-            echo "Skipped the App Store Connect checks: they need Node."
+            echo "Skipped the App Store Connect and side door checks: they need Node."
         fi
         ;;
     live)

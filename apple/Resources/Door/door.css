@@ -1,0 +1,181 @@
+@font-face { font-family: Jost; font-weight: 500; src: url(/jost-medium.ttf) }
+@font-face { font-family: Jost; font-weight: 700; src: url(/jost-bold.ttf) }
+:root { --top: max(env(safe-area-inset-top), 12px); --foot: calc(max(env(safe-area-inset-bottom), 16px) + 14px); --edge: max(14px, env(safe-area-inset-left), env(safe-area-inset-right)); --side: max(24px, var(--edge), 50vw - 310px) }
+* { box-sizing: border-box; min-width: 0; min-height: 0; margin: 0; padding: 0; border: 0; background: none; font: inherit; color: inherit; -webkit-tap-highlight-color: transparent }
+html, body { overflow: hidden; overscroll-behavior: none; background: #05060c; color: #fff0d6; -webkit-text-size-adjust: 100%; -webkit-user-select: none; -webkit-touch-callout: none }
+main { position: fixed; inset: 0; overflow: hidden; touch-action: none }
+/* It's how an iPhone says how big you like your letters. */
+@supports (-webkit-touch-callout: none) { main { font: -apple-system-body } }
+main > canvas, .big svg { width: 100%; height: 100% }
+/* Without old paint on it, light on a dark wall shows up in rings. */
+main::after { inset: 0; background: url(/plaster.png); opacity: .045 }
+#aloud, #old { position: fixed; z-index: -1 }
+#old { inset: 40% 24px; font: 22px sans-serif; animation: come 1s 6s both }
+
+.page { z-index: 1; inset: 0; padding: calc(var(--top) + 52px) var(--side) var(--foot); font: 500 clamp(16px, max(1em, 2.6vmin), 27px)/1.25 Jost, sans-serif; text-wrap: balance; outline: 0; animation: come .28s .13s backwards }
+.page > *, .room, .plate > *, button, .door { position: relative }
+.page, *::before, *::after, i, .room canvas, .bell span { content: ""; position: absolute }
+i, canvas { display: block; pointer-events: none }
+.under, .stall, .choir, .plate, .games { display: flex; flex-direction: column }
+.heading, .edge, .slot, .dome, .foot, .plate b, .plate span { display: grid; place-items: center }
+b, .press, .name, .tag, .dome, .foot h1 { font-weight: 700 }
+.dark, .press, .tag, .door b, .plate { color: #1b1e2e }
+.page:not(.dark) :is(h1, p) { text-shadow: 0 2px 9px #0007 }
+.room canvas { inset: auto 0 0; margin: auto; width: calc(var(--sq) * var(--wide)); image-rendering: pixelated }
+button { cursor: pointer; transition: transform .24s cubic-bezier(.3, 1.7, .6, 1), opacity .3s }
+button:active { transform: scale(.92); transition-duration: .07s }
+:focus-visible { outline: 3px solid #ffecb4; outline-offset: 3px }
+.gone { animation: go .14s both; pointer-events: none }
+@keyframes come { from { opacity: 0; pointer-events: none } }
+@keyframes go { to { opacity: 0 } }
+
+.press { min-height: 54px; padding: 0 1.35em; border-radius: 40px; background: #fff0d6; font-size: 1.2em; white-space: nowrap }
+.way, .heading { position: absolute; z-index: 3; top: calc(var(--top) + 2px); height: 48px }
+.way { right: calc(var(--edge) + 6px); min-width: 48px; padding-right: 31px; font-size: .92em; opacity: .75 }
+.dark :is(p, .way) { color: #05060c; opacity: 1 }
+.way i { right: 9px; top: 16px; width: 7px; height: 7px; background: currentColor; box-shadow: 9px 0, 0 9px, 9px 9px }
+.shut i { font-size: 34px; line-height: 0; background: none; box-shadow: none }
+.heading { left: 72px; right: 72px; text-align: center; line-height: 1.1; --size: 1.15em }
+.heading, .fit, .under { font-size: calc(var(--size) * var(--fit, 1)) }
+.hands .way, .hands .glass .heading { opacity: 0; pointer-events: none }
+.lamp { height: 22px; background: linear-gradient(#c49e54 0 0) 50% 0 / 3px 12px no-repeat, linear-gradient(#d4b06e, #c49e54, #8a6a34) 0 12px / 100% 8px no-repeat }
+.lamp::after { inset: 20px 5px auto; height: 2px; background: #ffecb4; box-shadow: 0 3px 11px 1px #ffecb4 }
+.dot { position: static; width: 11px; height: 11px; border-radius: 50%; background: var(--tint); box-shadow: 0 0 8px var(--tint) }
+
+/* It's one place from the paddock to the ribbon, so he never moves. */
+.mirror, .stand { display: grid; grid: "word" 15vh "who" 1fr "under" 31% / 100%; gap: 1vh }
+.big { animation: come .16s }
+.big svg { font: 700 100px Jost; text-anchor: middle; fill: currentColor }
+.who { grid-area: who; margin: 0 calc(8px - var(--side)) }
+.stand .who::before, .bell { font-size: var(--sq) }
+.stand .who::before { inset: auto 3em -2em 0; margin: auto; width: calc(var(--wide) * .66em); height: 3.4em; border-radius: 50%; background: #0008; filter: blur(6px) }
+.race .who::after { inset: auto -50vw -14px; height: 5px; background: linear-gradient(90deg, #05060c 46px, #0000 0) var(--far) / 82px; opacity: .4 }
+.under { grid-area: under; margin-bottom: calc(var(--foot) * -1); --size: 1em }
+.under::after { position: static; min-height: var(--foot) }
+.under > :first-child { margin-top: auto }
+.under p { font-size: 1.12em; line-height: 1.4; opacity: .75 }
+.under > p:first-child { font-size: 1.5em; opacity: 1 }
+.under p + p { margin-top: 1vh }
+.under span { animation: come .24s calc(var(--i) * .105s) backwards }
+.row { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-top: 8px }
+.row :not(.tag) { min-width: auto }
+.owl { width: min(96px, 33vw); height: 96px; margin: 0 0 calc(var(--foot) * -1) -14px }
+.owl ~ .press { animation: come .3s 1.1s backwards }
+.stopped .owl { filter: brightness(.5) }
+.name { display: flex; align-items: center; gap: 9px; font-size: 2.2em; line-height: 1.1 }
+.name ~ p { padding: 4px 0 8px }
+.link { min-height: 48px; font-size: 1.1em; opacity: .7 }
+.link, u { text-decoration: underline; text-underline-offset: 3px }
+.stand:not(.paddock, .gate, .race, .dark)::before { inset: 58% 0 0; background: linear-gradient(#0000, #05060c 45%) }
+.pad { position: absolute; z-index: 2; inset: 0 }
+.wave { z-index: 2; width: 184px; height: 184px; margin: -92px; border: 4px solid #fffb; border-radius: 50%; background: radial-gradient(closest-side, #fff8, #fff2); animation: wave .42s ease-out, go .42s linear both }
+@keyframes wave { from { transform: scale(.33) } }
+.gate .big { margin-top: -44px }
+.hint { grid-area: under; place-self: center }
+
+.mirror { grid-template-rows: 0 1fr max(34%, 126px); gap: 0 }
+.mirror .lamp { grid-area: who; place-self: start center; top: -34px; width: 42% }
+.tag { height: min(74px, 14vh); background: linear-gradient(#fdf3dd, #ecdcbf); box-shadow: 0 5px 14px #0008; caret-color: #b24426; text-align: center; font-size: min(2.1em, 9vh); outline: 0; -webkit-user-select: text }
+.under > *, .games > *, .press, .owl { flex: none }
+.row .tag { flex: 1 }
+.under > .tag { margin: 0 0 auto }
+.tag::placeholder { color: #1b1e2e; opacity: 1 }
+.tag:focus::placeholder { opacity: .4 }
+.row a { display: block; padding-top: 8px; font-size: .88em; opacity: .6 }
+.mirror.up { grid: "word" 1fr "who" 54% / 100%; padding: calc(var(--top) + 14px) var(--side) 0 }
+.up .big { animation: swell .35s ease-out, leave .5s 1.55s ease-in forwards }
+@keyframes swell { from { opacity: 0; transform: scale(1.12) } }
+@keyframes leave { to { transform: translateY(-110%) } }
+
+.foyer .under { position: absolute; inset: var(--top) var(--side) var(--foot) }
+.beam { --sq: min(3px, 1.03vw); position: absolute; left: calc(var(--side) - 14px + var(--sq) * 26.5); bottom: calc(var(--sq) * 13.6); box-shadow: 0 0 24px 12px #ffecb4b0; transform: rotate(14deg); animation: search 7s ease-in-out infinite }
+.beam::before { inset: auto -19vh 0; height: 60vh; background: conic-gradient(from -16deg at 50% 100%, #0000, #ffecb4 3deg 29deg, #0000 32deg); -webkit-mask: linear-gradient(#0001, #0005) }
+.beam::after { inset: auto -21vh 39vh; height: 42vh; background: radial-gradient(closest-side, #a88f63, #67573f 66%), url(/plaster.png) 0 0 / 53px; background-blend-mode: hard-light; -webkit-mask: radial-gradient(closest-side, #000d 66%, #0003 75%, #0000) }
+@keyframes search { 0%, to { transform: rotate(-4deg) } 18% { transform: rotate(9deg) } 30% { transform: rotate(4deg) } 60% { transform: rotate(33deg) } }
+
+.stable, .plates, .glass, .choir { --side: var(--edge) }
+.yard, .four { height: 100%; display: grid; grid: repeat(3, 1fr) / 1fr 1fr; gap: 12px }
+.stall { overflow: hidden; border: 2px solid #6b4c30; background: radial-gradient(circle at 50% 8%, #ffecb49e, #c98a3e42 45%, #0000 80%), linear-gradient(#2a1d13, #0d0a0b) }
+.stall .lamp { inset: -5px 33% auto }
+.head { flex: 1; margin-top: 24px }
+.door { height: 36%; display: flex; align-items: center; justify-content: center; --size: 1.05em; border-top: 9px solid #96653b; background: linear-gradient(90deg, #2a180f 1.5px, #0000 0) 0 / 16.7%, linear-gradient(#7a4e2c, #46291a) }
+.ledge { inset: -10px 0 auto; display: flex; justify-content: center; gap: 5px }
+.door b { padding: 3px 9px; background: #f6ead0; line-height: 1.12; box-shadow: 0 2px 3px #0008 }
+
+.rack { height: 100%; display: flex; flex-direction: column-reverse; align-items: center; gap: 9px }
+.rod { flex: 1; width: calc(100% * var(--long)); border-radius: 14px }
+.rod:active, .bell:active { transform: none }
+.rod i, .rod::before, .plate::before { inset: 0; border-radius: inherit }
+.rod::before { background: linear-gradient(#fff4, #0000 60%, #0005), var(--tint); opacity: .42 }
+.rod::after { inset: -5px -50vw }
+.lit { opacity: 0; transition: opacity .3s }
+.rod .lit { z-index: 1; background: linear-gradient(#fff, #fff8 55%, #0000), var(--tint); box-shadow: 0 0 60px var(--tint) }
+.rod[down] .lit { opacity: .7 }
+.edge { box-shadow: inset 0 0 0 1px #fff5, inset 0 4px 3px -2px #fff6; background: radial-gradient(circle at 17px, #05060c99 3px, #0000 4px) 0 / calc(100% - 34px) }
+.edge b { font-size: 1.5em }
+.drift { background: linear-gradient(90deg, currentColor, #0000 14% 86%, currentColor); animation: go .8s both }
+
+.choir .rack { flex: 1; display: grid; grid: auto-flow 1fr / repeat(var(--across), 1fr); gap: 0; place-items: stretch }
+.slot:last-child:nth-child(odd) { grid-column: 1 / -1 }
+.bell { width: 11.6em; height: 10em }
+.bell i, .dome::before { border-radius: 50% }
+.bell .lit { inset: -15%; background: radial-gradient(closest-side, var(--tint), #0000) }
+.desk { inset: 85% 7% 3%; background: #0008 }
+.bell span { inset: 0; transform-origin: 50% 85%; filter: brightness(.3); transition: filter .4s; background: linear-gradient(#8a6a34 0 0) 50% 14% / 5.6% 14% no-repeat }
+.quiet .bell span { filter: brightness(.6) }
+.ring .bell span, .lovely .bell span { filter: none }
+.ring .lit, .lovely .lit { opacity: .5 }
+.knob { inset: 5.5% 38.5% 84%; background: linear-gradient(#fff5, #0000), var(--tint); box-shadow: 0 .2em #0006, 0 .2em var(--tint); transition: transform .1s }
+[down] .knob { transform: translateY(45%) }
+.base { inset: 76% 9% 9%; background: linear-gradient(90deg, #9a7534, #d9b56c, #7a5a26); box-shadow: 0 .22em #5f431b }
+.bell .dome { inset: 23.5% 14% 13%; padding-top: 23%; border-radius: 50% / 67% 67% 14% 14%; background: linear-gradient(#fff6, #fff1 30%, #0004 58%, #0000 76%, #ffe2a480), linear-gradient(90deg, #6d4d1e, #c99c4c 17%, #ffefc6 30%, #d9b063 47%, #96702f 75%, #5a3f18 94%, #94703a); box-shadow: inset 0 -.08em #ffe9b8; color: #2a1a08c0; font-size: 1.45em }
+.dome::before { inset: 16% 72% 50% 17%; background: linear-gradient(#fffe, #fff1); transform: rotate(24deg) }
+.foot { height: 92px }
+.foot h1 { font-size: 2.4em; animation: come .35s }
+
+.four { grid: 1fr 1fr / 1fr 1fr }
+.plate { align-items: center; padding: 10px; border-radius: 20px; background: #05060c }
+.plate::before { background: radial-gradient(circle at 50% 38%, #fff4, #0000 60%), linear-gradient(#0000 40%, #0003), var(--tint); box-shadow: inset 0 0 0 1.5px #fff5, 0 0 46px -6px var(--tint); opacity: calc(.1 + .9 * var(--lit)); transition: opacity .3s }
+.plate b { flex: 1; font-size: min(26vw, 17vh); line-height: 1 }
+.plate span { width: 100%; height: 2.6em; --size: max(1.05em, 2.4vh, 2vw); line-height: 1.16 }
+.off { color: var(--tint) }
+.off > * { opacity: .75 }
+
+.games { gap: 28px; padding-top: calc(var(--top) + 78px); background: #05060c; overflow: auto; touch-action: pan-y }
+.games > :not(.way) { text-align: left; min-height: 60px }
+.games b { display: block; font-size: 1.9em; line-height: 1.15; margin-bottom: 4px }
+.games span { opacity: .66 }
+.games .on b { color: var(--tint) }
+
+@media (min-height: 781px) {
+	.owl { width: 128px; height: 128px }
+	.beam { --sq: 4px }
+}
+@media (min-aspect-ratio: 11/10) {
+	:root { --side: max(26px, var(--edge)) }
+	.mirror, .stand { grid: "who word" 26vh "who under" 1fr / 54% 1fr }
+	.mirror { grid-template-rows: 0 1fr }
+	.mirror.up { grid: "who word" 1fr / 54% 1fr }
+	.mirror .tag { margin: 17vh 0 4vh }
+	.who { margin-right: 0 }
+	.yard { grid: 1fr 1fr / repeat(3, 1fr) }
+	.rack { flex-direction: row }
+	.rod { height: calc(100% * var(--long)) }
+	.rod::after { inset: -50vh -5px }
+	.edge { background: none }
+	.choir .rack { display: flex }
+	.slot { flex: 1 }
+	.foot { height: 72px }
+	.games { display: grid; grid: auto-flow max-content / auto auto; place-content: safe center; gap: 24px 9vw; padding-top: var(--foot) }
+}
+@media (min-aspect-ratio: 11/10) and (max-height: 480px) {
+	.yard { grid: 1fr / repeat(6, 1fr) }
+	.four { grid: 1fr / repeat(4, 1fr) }
+	.who { margin-top: -44px }
+	.mirror .lamp { display: none }
+}
+@media (prefers-reduced-motion) {
+	.beam, .under span, .owl ~ .press { animation: none }
+	.up .big { animation: come .3s, go .4s 1.55s forwards }
+	@keyframes wave {}
+}

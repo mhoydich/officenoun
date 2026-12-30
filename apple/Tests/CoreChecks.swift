@@ -43,6 +43,7 @@ struct CoreChecks {
                 print("\(station.name) • \(live.title) • \(count) listings through \(through)")
             }
         }
+        if let path = ProcessInfo.processInfo.environment["OFFICE_MOMENTS"] { try DoorMoments.write(to: path, library) }
         print("Core checks passed")
     }
 
