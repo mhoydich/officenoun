@@ -348,7 +348,14 @@ struct Front: View {
             (next, desk) = (nil, true)
             // It shuts behind you. If it didn't, you'd leave for the television through it.
             shutting?.cancel()
-            shutting = Task { try? await Task.sleep(for: .seconds(1)); if !Task.isCancelled { house.doors.through = nil } }
+            shutting = Task {
+                // You can't hear anything out here until you're through it.
+                try? await Task.sleep(for: .seconds(0.05))
+                guard !Task.isCancelled else { return }
+                house.senses.doorway(back: true)
+                try? await Task.sleep(for: .seconds(0.95))
+                if !Task.isCancelled { house.doors.through = nil }
+            }
         }
         switch door {
         case .colleagues: Colleagues(roster: house.library.roster, today: house.day, onClose: out)

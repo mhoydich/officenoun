@@ -199,10 +199,14 @@ final class FrontTests: XCTestCase {
 
     // MARK: The doors
 
-    /// You go in through one and come out of it, and then it's shut. Whatever you leave the desk for after that, it isn't through there.
+    /// You go in through one and come out of it, and you hear it shut. Whatever you leave the desk for after that, it isn't through there.
     @MainActor func testTheDoorShutsBehindYou() async throws {
-        let office = try Office(at: Self.busy), doors = office.house.doors, was = (Doorman.indoors, Doorman.upright)
-        defer { office.shut(); (Doorman.indoors, Doorman.upright) = was }
+        let was = (Doorman.indoors, Doorman.upright, Sounds.player, Band.byHand, Band.manners)
+        var heard: Band?
+        Sounds.player = { try Unheard(contentsOf: $0) }
+        Band.byHand = { heard = $0 }
+        let office = try Office(at: Self.busy, sound: true), doors = office.house.doors
+        defer { office.shut(); (Doorman.indoors, Doorman.upright, Sounds.player, Band.byHand, Band.manners) = was }
         Self.listening(true)
         defer { Self.listening(false) }
         office.open()
@@ -215,10 +219,16 @@ final class FrontTests: XCTestCase {
         }
         let into = await press("colleagues, 128 before you")
         XCTAssertTrue(into && doors.through == .colleagues && !doors.scrolled, "\(office.window.map { Self.everything(in: $0).map(\.name) } ?? [])")
+        let band = try XCTUnwrap(heard)
+        _ = band.pull(Int(4 * Mixer.rate)) // that was the way in
         let out = await press("Back to the desk")
         XCTAssertTrue(out)
         let shut = await within { doors.through == nil }
         XCTAssertTrue(shut, "somebody’s left it open")
+        let sound = band.pull(Int(Mixer.rate)).left, thud = try XCTUnwrap(Touch.behind.last).at
+        /// How much of it there is, on average, between two times.
+        func much(_ from: Double, _ to: Double) -> Float { let part = sound[Int(from * Mixer.rate)..<Int(to * Mixer.rate)]; return part.reduce(0) { $0 + $1 * $1 } / Float(part.count) }
+        XCTAssertGreaterThan(much(thud - 0.01, thud + 0.05), 5 * much(thud - 0.25, thud - 0.05), "it shuts without a sound")
     }
 
     /// On a small phone there's more desk than glass. Come out of a room and it starts from the doors, and after that it starts from the top, like it always does.
