@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Squish Press · 24 Taba &amp; Mochi Squishy Stamps · Office Noun</title>
-<meta name="description" content="Stamp 24 viral Taba jelly, mochi, and slow-rise bakery squishies with soft-body squish physics, ASMR WebAudio foley, and a live audio-visual beat-loop groove mat.">
-<meta property="og:title" content="Squish Press · Audio-Visual Squishy Stamp Studio · Office Noun">
-<meta property="og:description" content="Hold to squish, release for slow-rise wobble, and press Play Loop to turn your 24 Taba &amp; mochi squishy stamps into a bouncing ASMR audio-visual beat.">
+<title>Squish Press · 48 Taba &amp; Mochi Squishies · Office Noun</title>
+<meta name="description" content="Hold, stamp and loop 48 Taba jelly, mochi and slow-rise squishies on a mat that plays them back as a soft lo-fi beat. Pull capsules, switch scales and save a clip.">
+<meta property="og:title" content="Squish Press · 48 squishies you can play · Office Noun">
+<meta property="og:description" content="Hold to squish, let go to hear it wobble, then loop your mat into a lo-fi beat. 48 Taba and mochi squishies, gacha pulls and clips you can save.">
 <meta property="og:image" content="https://officenoun.xyz/stamps/squishies/card.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -15,1486 +15,1182 @@
 <link rel="icon" href="../icon-192.png">
 <style>
 :root {
-  --bg: #fff2f7;
-  --card: #fffcfe;
-  --ink: #43284a;
-  --ink-soft: #875e8a;
-  --pink: #e86b9a;
-  --pink-dark: #bc4573;
-  --mint: #53b393;
-  --mint-dark: #37876c;
-  --lilac: #9d7de6;
-  --lilac-dark: #7454bd;
-  --border: #e7bfd3;
-  --border-strong: #c988aa;
-  --shadow: 0 12px 28px rgba(102, 52, 96, 0.13);
-  --font-ui: ui-rounded, "SF Pro Rounded", "Hiragino Maru Gothic ProN", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-mono: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, monospace;
+  --bg: #fff2f7; --card: #fffcfe; --ink: #43284a; --soft: #7b5480;
+  --pink: #cb3f7c; --pink-lip: #96265a; --lilac: #7752c6; --lilac-lip: #54359a; --mint: #1f7c5f;
+  --line: #ecc9db; --line-strong: #cf93b3; --well: #fdeff6;
+  --lift: 0 5px 0 rgba(201,136,170,.28), 0 14px 30px rgba(102,52,96,.11);
+  --font: ui-rounded, "SF Pro Rounded", "Hiragino Maru Gothic ProN", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --spring: cubic-bezier(.34,1.56,.64,1);
 }
 * { box-sizing: border-box; }
-html, body {
-  margin: 0; padding: 0;
-  background: var(--bg);
-  color: var(--ink);
-  font-family: var(--font-ui);
-  -webkit-font-smoothing: antialiased;
-  overflow-x: hidden;
-}
+[hidden] { display: none !important; }
+html, body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font); -webkit-font-smoothing: antialiased; }
 body {
-  background-image:
-    radial-gradient(rgba(232, 107, 154, 0.11) 1.5px, transparent 1.5px),
-    radial-gradient(rgba(157, 125, 230, 0.08) 1.5px, #fff2f7 1.5px);
-  background-size: 22px 22px;
-  background-position: 0 0, 11px 11px;
-  min-height: 100vh;
+  min-height: 100vh; overflow-x: hidden;
+  background-image: radial-gradient(rgba(203,63,124,.10) 1.5px, transparent 1.5px), radial-gradient(rgba(119,82,198,.07) 1.5px, transparent 1.5px);
+  background-size: 22px 22px; background-position: 0 0, 11px 11px;
 }
-.app {
-  max-width: 1380px;
-  margin: 0 auto;
-  padding: 12px 16px 28px;
-}
+button, input, textarea { font-family: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--lilac); outline-offset: 2px; }
+.app { max-width: 1380px; margin: 0 auto; padding: 12px 18px 26px; }
 
-.site-nav {
-  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-  gap: 8px 14px; margin-bottom: 10px;
-  font-family: var(--font-mono); font-size: 12px; font-weight: 600; color: var(--ink-soft);
-}
-.site-nav a { color: var(--ink); text-decoration: none; border-bottom: 1.5px solid rgba(201, 136, 170, 0.55); }
-.site-nav a:hover { color: var(--pink-dark); border-bottom-color: var(--pink-dark); }
-.site-nav-links { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; }
+.site-nav { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 20px; font-size: 13px; font-weight: 600; margin-bottom: 10px; }
+.site-nav div { display: flex; flex-wrap: wrap; gap: 4px 18px; }
+.site-nav a { color: var(--soft); text-decoration: none; padding: 3px 0; }
+.site-nav a:hover { color: var(--pink); text-decoration: underline; text-underline-offset: 4px; }
 
-/* Header */
-.topbar {
-  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-  gap: 10px 14px;
-  background: var(--card);
-  border: 2.5px solid var(--border-strong);
-  border-radius: 22px;
-  padding: 10px 16px;
-  box-shadow: 0 5px 0 rgba(201, 136, 170, 0.35), var(--shadow);
-}
+.topbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 20px; margin-bottom: 14px; }
 .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
-.brand-orb {
-  width: 44px; height: 44px; border-radius: 16px; flex: 0 0 auto;
-  background: radial-gradient(circle at 32% 28%, #fff8fb, #ffc1da 55%, #f08cb6 100%);
-  border: 2px solid var(--pink);
-  box-shadow: inset 0 3px 6px rgba(255,255,255,0.9), 0 3px 0 rgba(201, 102, 146, 0.35);
-  display: flex; align-items: center; justify-content: center;
-  overflow: hidden;
-}
-.brand-orb-img {
-  width: 34px; height: 34px;
-  background-repeat: no-repeat; background-size: 600% 400%; background-position: 0% 0%;
-}
-.brand-title h1 { margin: 0; font-size: clamp(18px, 2.3vw, 23px); font-weight: 900; letter-spacing: -0.02em; color: var(--ink); line-height: 1.08; }
-.brand-title span { display: block; font-family: var(--font-mono); font-size: 11px; font-weight: 600; color: var(--ink-soft); text-transform: uppercase; letter-spacing: 0.05em; margin-top: 2px; }
-
-.top-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.brand .spr { width: 54px; height: 54px; flex: none; }
+.brand h1 { margin: 0; font-size: clamp(25px, 3vw, 33px); font-weight: 900; letter-spacing: -.025em; line-height: 1; }
+.brand p { margin: 4px 0 0; font-size: 13.5px; font-weight: 600; color: var(--soft); }
+.top-right { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.meter { display: grid; grid-template-columns: auto auto; gap: 4px 10px; align-items: baseline; font-size: 13px; font-weight: 700; color: var(--soft); min-width: 168px; }
+.meter strong { font-size: 16px; font-weight: 900; color: var(--ink); justify-self: end; font-variant-numeric: tabular-nums; }
+.meter i { grid-column: 1 / -1; height: 7px; border-radius: 9px; background: #f6d9e7; overflow: hidden; }
+.meter b { display: block; height: 100%; width: 0; border-radius: 9px; background: linear-gradient(90deg, #f58fb6, #b495f2 55%, #7bd0c1); transition: width .5s var(--spring); }
+.meter.lit { animation: lit .7s var(--spring); }
+@keyframes lit { 35% { transform: scale(1.09); } }
+.squishes { font-size: 13px; font-weight: 700; color: var(--soft); font-variant-numeric: tabular-nums; }
 
 .btn {
-  appearance: none;
-  border: 2px solid var(--border-strong);
-  background: var(--card);
-  color: var(--ink);
-  font-family: var(--font-ui);
-  font-size: 13px;
-  font-weight: 800;
-  padding: 7px 13px;
-  border-radius: 999px;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  box-shadow: 0 3px 0 rgba(186, 122, 158, 0.35);
-  transition: transform 0.14s cubic-bezier(.34,1.56,.64,1), box-shadow 0.12s, background 0.15s;
-  user-select: none;
-  white-space: nowrap;
+  appearance: none; border: 2px solid var(--line-strong); background: var(--card); border-radius: 999px; min-height: 36px; padding: 6px 14px;
+  font-size: 13.5px; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 7px; white-space: nowrap; user-select: none; -webkit-user-select: none;
+  box-shadow: 0 3px 0 rgba(186,122,158,.32); transition: transform .16s var(--spring), box-shadow .12s, background .15s;
 }
-.btn:hover { background: #fff4fa; transform: translateY(-1px); }
-.btn:active { transform: translateY(2px) scaleX(1.04) scaleY(0.94); box-shadow: 0 1px 0 rgba(186, 122, 158, 0.35); }
-.btn.pink { background: var(--pink); border-color: var(--pink-dark); color: #fff; box-shadow: 0 3px 0 var(--pink-dark); }
-.btn.pink:hover { background: #f079a6; }
-.btn.mint { background: var(--mint); border-color: var(--mint-dark); color: #fff; box-shadow: 0 3px 0 var(--mint-dark); }
-.btn.mint:hover { background: #5fc2a1; }
-.btn.lilac { background: var(--lilac); border-color: var(--lilac-dark); color: #fff; box-shadow: 0 3px 0 var(--lilac-dark); }
-.btn.lilac:hover { background: #ab8ef0; }
-.btn.active { background: #ffe4f0; border-color: var(--pink-dark); color: #7a2146; }
-.btn.sm { font-size: 12px; padding: 5px 11px; }
-.btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+.btn:hover { background: #fff1f8; }
+.btn:active { transform: translateY(3px) scale(1.04,.93); box-shadow: 0 0 0 transparent; }
+.btn:disabled { opacity: .45; cursor: default; transform: none; }
+.btn.big { min-height: 46px; padding: 8px 20px; font-size: 15.5px; }
+.btn.play { background: var(--pink); border-color: var(--pink-lip); color: #fff; box-shadow: 0 4px 0 var(--pink-lip); min-width: 128px; }
+.btn.play:hover { background: #d84e8a; }
+.btn.pull { background: var(--lilac); border-color: var(--lilac-lip); color: #fff; box-shadow: 0 4px 0 var(--lilac-lip); padding-left: 10px; }
+.btn.pull:hover { background: #8662d4; }
+.btn.pull .spr { width: 32px; height: 32px; margin: -4px 0; flex: none; }
+.btn.pull:not(:disabled):hover .spr { animation: rattle .5s; }
+@keyframes rattle { 25% { transform: rotate(-14deg); } 60% { transform: rotate(12deg); } }
+.btn.rec::before { content: ""; width: 11px; height: 11px; border-radius: 50%; background: #dc2f52; transition: border-radius .2s; }
+.btn.rec.on { border-color: #dc2f52; background: #ffe9ee; font-variant-numeric: tabular-nums; }
+.btn.rec.on::before { border-radius: 2px; animation: blink 1s steps(2) infinite; }
+@keyframes blink { 50% { opacity: .3; } }
+.ico { width: 14px; height: 14px; fill: currentColor; flex: none; }
 
-.squish-counter {
-  display: inline-flex; align-items: center; gap: 6px;
-  background: linear-gradient(180deg, #fff8fd 0%, #ffe6f2 100%);
-  border: 2px solid #e69ec0;
-  color: #6b2950;
-  padding: 5px 12px;
-  border-radius: 999px;
-  font-size: 12.5px;
-  font-weight: 800;
-}
+.studio { display: grid; grid-template-columns: minmax(0,1fr) minmax(318px, 372px); grid-template-areas: "stage tray" "dials tray"; gap: 16px; align-items: start; }
+.panel { background: var(--card); border: 2px solid var(--line-strong); border-radius: 26px; padding: 14px; box-shadow: var(--lift); min-width: 0; }
+.stage { grid-area: stage; } .dials { grid-area: dials; }
+.tray { grid-area: tray; align-self: stretch; height: 0; min-height: 100%; display: flex; flex-direction: column; }
 
-/* Audio-Visual Groove Transport Bar */
-.groove-bar {
-  margin-top: 12px;
-  background: var(--card);
-  border: 2px solid var(--border-strong);
-  border-radius: 18px;
-  padding: 9px 14px;
-  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-  gap: 10px 14px;
-  box-shadow: 0 4px 0 rgba(201, 136, 170, 0.25);
-}
-.groove-left, .groove-right {
-  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px;
-}
-.ctrl-pill {
-  display: inline-flex; align-items: center; gap: 6px;
-  background: #fdf2f8; border: 1.5px solid var(--border); border-radius: 999px;
-  padding: 4px 10px; font-size: 12px; font-weight: 800; color: var(--ink);
-}
-.ctrl-pill label { font-family: var(--font-mono); font-size: 10.5px; text-transform: uppercase; color: var(--ink-soft); }
-.ctrl-pill input[type="range"] { width: 76px; accent-color: var(--pink); cursor: pointer; }
-.seg {
-  display: inline-flex; border: 1.5px solid var(--border-strong); border-radius: 999px; overflow: hidden; background: var(--card);
-}
-.seg button {
-  appearance: none; border: 0; background: transparent; padding: 5px 10px;
-  font-family: var(--font-ui); font-size: 11.5px; font-weight: 800; color: var(--ink); cursor: pointer;
-}
-.seg button + button { border-left: 1px solid rgba(201, 136, 170, 0.45); }
-.seg button.active { background: var(--ink); color: #fff; }
+.jams { display: flex; align-items: center; gap: 6px; margin-bottom: 11px; }
+.lab { font-size: 13px; font-weight: 800; color: var(--soft); flex: none; }
+.chips { display: flex; flex-wrap: wrap; gap: 5px; min-width: 0; }
+.chip { appearance: none; border: 0; background: var(--well); border-radius: 999px; min-height: 32px; padding: 5px 12px; font-size: 13px; font-weight: 700; cursor: pointer; white-space: nowrap; transition: transform .16s var(--spring), background .15s; }
+.chip:hover { background: #fbdcea; }
+.chip:active { transform: scale(1.05,.9); }
+.chip[aria-pressed="true"], .chip[aria-checked="true"] { background: var(--ink); color: #fff; }
+.jams .lab { margin-right: 4px; }
 
-.mat-swatches { display: inline-flex; align-items: center; gap: 6px; }
-.mat-dot {
-  width: 24px; height: 24px; border-radius: 50%; border: 2.5px solid #fff; cursor: pointer;
-  box-shadow: 0 0 0 1.5px var(--border-strong), 0 2px 4px rgba(67,40,74,0.18);
-  transition: transform 0.14s cubic-bezier(.34,1.56,.64,1);
-}
-.mat-dot:hover { transform: scale(1.14); }
-.mat-dot.active { box-shadow: 0 0 0 2.5px var(--pink-dark), 0 3px 6px rgba(67,40,74,0.25); transform: scale(1.15); }
+.canvas-wrap { position: relative; aspect-ratio: 3/2; border-radius: 20px; overflow: hidden; background: #ffe3ee; box-shadow: 0 0 0 3px var(--line-strong), 0 9px 22px rgba(67,40,74,.14); }
+#squishCanvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: pointer; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+#squishCanvas.poke { cursor: grab; } #squishCanvas.squishing { cursor: grabbing; }
+#squishCanvas:focus-visible { outline-offset: -5px; } #squishCanvas.touched { outline: none; }
+.toast { position: absolute; left: 50%; top: 14px; transform: translate(-50%,-14px); max-width: calc(100% - 28px); padding: 7px 16px; border-radius: 18px; background: rgba(56,34,64,.93); color: #fff6fb; font-size: 13.5px; font-weight: 700; text-align: center; pointer-events: none; opacity: 0; transition: opacity .2s, transform .3s var(--spring); width: max-content; }
+.toast.show { opacity: 1; transform: translate(-50%,0); }
 
-/* Main 2-Column Studio */
-.studio {
-  display: grid;
-  grid-template-columns: minmax(0, 1.48fr) minmax(300px, 0.88fr);
-  gap: 16px;
-  margin-top: 14px;
-  align-items: start;
-}
-@media (max-width: 980px) { .studio { grid-template-columns: 1fr; } }
+.transport { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 15px; }
+.tempo { display: flex; align-items: center; gap: 9px; margin-left: auto; font-size: 13px; font-weight: 800; color: var(--soft); }
+.tempo output { color: var(--ink); min-width: 56px; font-variant-numeric: tabular-nums; }
+input[type="range"] { -webkit-appearance: none; appearance: none; width: 118px; height: 26px; margin: 0; background: transparent; cursor: pointer; }
+input[type="range"]::-webkit-slider-runnable-track { height: 8px; border-radius: 9px; background: #f3cfe0; }
+input[type="range"]::-moz-range-track { height: 8px; border-radius: 9px; background: #f3cfe0; }
+input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 22px; margin-top: -7px; border-radius: 50%; border: 3px solid #fff; background: var(--pink); box-shadow: 0 1px 5px rgba(67,40,74,.35); transition: transform .15s var(--spring); }
+input[type="range"]::-moz-range-thumb { width: 17px; height: 17px; border-radius: 50%; border: 3px solid #fff; background: var(--pink); box-shadow: 0 1px 5px rgba(67,40,74,.35); }
+input[type="range"]:active::-webkit-slider-thumb { transform: scale(1.18,.88); }
 
-.mat-panel {
-  background: var(--card);
-  border: 2.5px solid var(--border-strong);
-  border-radius: 24px;
-  padding: 12px;
-  box-shadow: 0 6px 0 rgba(201, 136, 170, 0.3), var(--shadow);
-}
+.inspector { margin-top: 13px; min-height: 46px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; font-size: 13.5px; font-weight: 600; color: var(--soft); }
+.inspector strong { color: var(--ink); font-weight: 800; }
+.inspector label { display: inline-flex; align-items: center; gap: 7px; }
+.inspector input { width: 92px; }
+.insp-on { display: contents; }
+.insp-acts { display: flex; gap: 6px; margin-left: auto; }
 
-.mat-tip {
-  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
-  background: #fff4fa; border: 1.5px dashed var(--border-strong); border-radius: 14px;
-  padding: 6px 12px; margin-bottom: 10px; font-size: 12.5px; color: var(--ink);
-}
-.mat-tip strong { color: var(--pink-dark); }
+.dials { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 13px 26px; }
+.dial { min-width: 0; } .dial .lab { display: block; margin: 0 0 6px 3px; }
+.share { grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 14px; border-top: 1.5px solid var(--line); padding-top: 13px; }
+.share div { display: flex; flex-wrap: wrap; gap: 7px; }
+.mats { display: flex; flex-wrap: wrap; gap: 9px; padding: 3px; }
+.mat-dot { appearance: none; width: 30px; height: 30px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 0 0 1.5px var(--line-strong); cursor: pointer; padding: 0; transition: transform .16s var(--spring); }
+.mat-dot:hover { transform: scale(1.12); }
+.mat-dot[aria-checked="true"] { box-shadow: 0 0 0 3px var(--ink); }
 
-.canvas-wrap {
-  position: relative;
-  width: 100%;
-  aspect-ratio: 3 / 2;
-  border-radius: 18px;
-  overflow: hidden;
-  border: 3px solid var(--border-strong);
-  box-shadow: inset 0 2px 12px rgba(67, 40, 74, 0.14), 0 8px 20px rgba(67, 40, 74, 0.12);
-  touch-action: none;
-  user-select: none;
-}
-#squishCanvas { width: 100%; height: 100%; display: block; cursor: pointer; }
-#squishCanvas.mode-poke { cursor: grab; }
-#squishCanvas.squishing { cursor: grabbing; }
+.tray-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 2px 10px; }
+.tray-head h2 { margin: 0; font-size: 18px; font-weight: 900; letter-spacing: -.01em; }
+.btn.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+.tabs { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 11px; }
+.tabs .chip { position: relative; font-size: 12.5px; padding: 4px 10px; min-height: 30px; overflow: hidden; }
+.tabs .chip::after { content: ""; position: absolute; left: 11px; bottom: 3px; height: 2.5px; border-radius: 3px; width: calc((100% - 22px) * var(--p, 0)); background: linear-gradient(90deg, #f58fb6, #a98cf0); transition: width .5s; }
+.grid { flex: 1; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); grid-auto-rows: max-content; gap: 8px; padding: 4px 6px 10px 4px; margin: 0 -8px 0 -4px; scrollbar-width: thin; scrollbar-color: #e2b4cb transparent; }
+.card { appearance: none; position: relative; border: 2px solid transparent; border-radius: 18px; background: #fdf4f8; padding: 7px 3px 8px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 11.5px; font-weight: 700; line-height: 1.15; transition: transform .2s var(--spring), background .15s, border-color .15s; }
+.card:hover { transform: scale(1.04,.97); }
+.card:active { transform: scale(1.1,.86); }
+.card .spr { width: 72px; height: 72px; opacity: .74; transition: opacity .3s; }
+.card.got { background: #fff; border-color: #f4dbe7; } .card.got .spr { opacity: 1; }
+.card.got::after { content: ""; position: absolute; top: 7px; right: 8px; width: 9px; height: 9px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff, #f58fb6 45%, #a98cf0); }
+.card.armed { border-color: var(--pink); background: #ffeaf3; } .card.armed .spr { opacity: 1; }
+.card.fresh { animation: lit .7s var(--spring); }
+.spr { display: block; background-repeat: no-repeat; background-size: 600% 400%; pointer-events: none; }
+.armed-line { margin: 10px 2px 0; font-size: 13px; font-weight: 600; color: var(--soft); min-height: 34px; line-height: 1.3; }
+.armed-line strong { color: var(--ink); }
 
-.toast {
-  position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%) translateY(16px);
-  background: rgba(56, 36, 66, 0.92); color: #fff8fc; border: 2px solid #ffbad8;
-  border-radius: 999px; padding: 7px 16px; font-size: 12.5px; font-weight: 800;
-  pointer-events: none; opacity: 0;
-  transition: opacity 0.2s ease, transform 0.26s cubic-bezier(.34,1.56,.64,1);
-  box-shadow: 0 8px 20px rgba(0,0,0,0.28); white-space: nowrap; max-width: calc(100% - 24px);
-  overflow: hidden; text-overflow: ellipsis;
-}
-.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+.keys { margin: 16px 0 0; text-align: center; font-size: 12.5px; font-weight: 600; color: var(--soft); }
+.keys kbd { font: inherit; font-weight: 800; color: var(--ink); }
 
-.inspector {
-  margin-top: 10px; background: #fff5fa; border: 2px solid var(--border); border-radius: 16px;
-  padding: 8px 11px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px;
-}
-.inspector.empty { color: var(--ink-soft); font-size: 12.5px; justify-content: space-between; }
-.insp-group { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 800; color: var(--ink); }
-.insp-group label { font-family: var(--font-mono); font-size: 10.5px; text-transform: uppercase; color: var(--ink-soft); }
-.insp-group input[type="range"] { width: 76px; accent-color: var(--pink); cursor: pointer; }
+.modal { border: 0; padding: 0; border-radius: 24px; width: min(460px, calc(100vw - 28px)); background: var(--card); color: var(--ink); box-shadow: 0 0 0 3px var(--line-strong), 0 24px 60px rgba(44,24,52,.35); }
+.modal::backdrop { background: rgba(44,24,52,.5); }
+.modal form { padding: 20px; } .modal h3 { margin: 0 0 6px; font-size: 19px; font-weight: 900; }
+.modal p { margin: 0 0 12px; font-size: 14px; color: var(--soft); }
+.modal textarea { width: 100%; min-height: 92px; padding: 11px; border: 2px solid var(--line-strong); border-radius: 15px; background: #fff; font: 13px/1.4 ui-monospace, Menlo, Consolas, monospace; resize: vertical; }
+.modal .err { color: #b01f46; font-weight: 700; min-height: 20px; margin: 6px 0 0; font-size: 13.5px; }
+.modal-acts { display: flex; justify-content: flex-end; gap: 8px; margin-top: 10px; }
 
-.stage-footer { margin-top: 10px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
-.stage-footer-group { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-.code-chip {
-  font-family: var(--font-mono); font-size: 11px; background: #fbeaf3; border: 1.5px dashed var(--border-strong);
-  color: var(--ink); padding: 4px 9px; border-radius: 999px; max-width: 185px;
-  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+@media (max-width: 980px) {
+  .studio { grid-template-columns: minmax(0,1fr); grid-template-areas: "stage" "tray" "dials"; gap: 13px; }
+  .tray { height: auto; min-height: 0; }
+  .tabs { flex-wrap: nowrap; overflow-x: auto; margin: 0 -14px 9px; padding: 3px 14px; scrollbar-width: none; }
+  .tabs::-webkit-scrollbar { display: none; } .tabs .chip { flex: none; min-height: 36px; }
+  .grid { grid-template-columns: none; grid-template-rows: repeat(2, auto); grid-auto-flow: column; grid-auto-columns: 98px; overflow: auto hidden; margin: 0 -14px; padding: 4px 14px 10px; scroll-padding: 14px; }
+  .armed-line { min-height: 0; margin-top: 4px; }
+  .chip { min-height: 36px; }
 }
-
-/* Right Column: Squishy Tray */
-.tray-panel {
-  background: var(--card);
-  border: 2.5px solid var(--border-strong);
-  border-radius: 24px;
-  padding: 12px;
-  box-shadow: 0 6px 0 rgba(201, 136, 170, 0.3), var(--shadow);
+@media (max-width: 600px) {
+  .app { padding: 9px 10px 22px; }
+  .site-nav { font-size: 12.5px; } .site-nav div { gap: 2px 14px; }
+  .panel { padding: 11px; border-radius: 21px; }
+  .tabs, .grid { margin-left: -11px; margin-right: -11px; padding-left: 11px; padding-right: 11px; }
+  .brand .spr { width: 46px; height: 46px; } .top-right { width: 100%; flex-wrap: nowrap; }
+  .squishes { display: none; } .meter { flex: 1; min-width: 0; }
+  .jams { margin: 0 -11px 9px; padding: 0 11px; overflow-x: auto; scrollbar-width: none; } .jams::-webkit-scrollbar { display: none; }
+  .jams .chips { flex-wrap: nowrap; }
+  .transport { gap: 9px; margin-top: 13px; } .transport .btn.big { flex: 1 1 auto; min-width: 0; padding: 8px 10px; font-size: 15px; } .transport .pull .spr { width: 28px; height: 28px; }
+  .transport .rec { order: 3; } .tempo { order: 4; flex: 1 1 130px; min-width: 0; margin-left: 4px; } .tempo input { flex: 1; min-width: 40px; width: 40px; }
+  .tempo .lab { display: none; }
+  .dials { grid-template-columns: minmax(0,1fr); }
+  .share .btn { padding: 6px 12px; } .insp-acts { margin-left: 0; }
+  .keys { display: none; }
 }
-.tray-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 9px; }
-.tray-head h2 { margin: 0; font-size: 16.5px; font-weight: 900; color: var(--ink); }
-.tray-head small { display: block; font-size: 11px; color: var(--ink-soft); font-weight: 600; }
-
-.cat-tabs { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 10px; }
-.cat-tab {
-  appearance: none; border: 1.5px solid var(--border-strong); background: #fff6fb; color: var(--ink);
-  font-family: var(--font-ui); font-size: 11.5px; font-weight: 800; padding: 5px 10px; border-radius: 999px; cursor: pointer;
-}
-.cat-tab:hover { background: #ffeaf4; }
-.cat-tab.active { background: var(--ink); border-color: var(--ink); color: #fff; }
-
-.squish-grid {
-  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px;
-  max-height: 550px; overflow-y: auto; padding: 2px 3px 6px 2px;
-}
-@media (max-width: 980px) { .squish-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); max-height: none; } }
-@media (max-width: 520px) { .squish-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-
-.sq-card {
-  appearance: none; background: #fffafd; border: 2px solid #f0d3e2; border-radius: 16px;
-  padding: 7px 5px 6px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px;
-  transition: transform 0.18s cubic-bezier(.34,1.56,.64,1), border-color 0.15s, box-shadow 0.15s;
-  box-shadow: 0 3px 0 rgba(214, 152, 184, 0.28); position: relative;
-}
-.sq-card:hover { transform: translateY(-3px) scaleX(1.04) scaleY(0.96); border-color: var(--pink); }
-.sq-card.armed {
-  background: #fff0f7; border-color: var(--pink-dark);
-  box-shadow: 0 3px 0 var(--pink-dark), 0 0 0 2.5px rgba(232, 107, 154, 0.24);
-  transform: translateY(-2px);
-}
-.sq-thumb {
-  width: 68px; height: 68px; display: block;
-  background-repeat: no-repeat; background-size: 600% 400%;
-  filter: drop-shadow(0 3px 4px rgba(84, 52, 72, 0.22));
-  pointer-events: none;
-}
-.sq-card span { font-size: 10.5px; font-weight: 800; color: var(--ink); text-align: center; line-height: 1.15; }
-.sq-tag {
-  font-family: var(--font-mono); font-size: 8.5px; text-transform: uppercase;
-  color: var(--ink-soft); background: #fcebf3; padding: 1px 5px; border-radius: 999px;
-}
-
-.armed-bar {
-  margin-top: 9px; padding: 7px 11px; border-radius: 13px; background: #fff0f7;
-  border: 1.5px dashed var(--pink-dark); font-size: 12px; font-weight: 700; color: var(--ink);
-  display: flex; align-items: center; justify-content: space-between; gap: 8px;
-}
-
-.modal-backdrop {
-  position: fixed; inset: 0; background: rgba(44, 24, 52, 0.56); display: none;
-  align-items: center; justify-content: center; padding: 16px; z-index: 90;
-}
-.modal-backdrop.open { display: flex; }
-.modal-card {
-  width: min(460px, 100%); background: var(--card); border: 3px solid var(--border-strong); border-radius: 22px;
-  padding: 18px; box-shadow: 0 20px 50px rgba(0,0,0,0.3);
-}
-.modal-card h3 { margin: 0 0 6px; font-size: 18px; font-weight: 900; }
-.modal-card p { margin: 0 0 12px; font-size: 13px; color: var(--ink-soft); }
-.modal-card textarea {
-  width: 100%; min-height: 82px; font-family: var(--font-mono); font-size: 12px; padding: 10px;
-  border: 2px solid var(--border-strong); border-radius: 14px; background: #fffafd; color: var(--ink);
-}
-.modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
-.kbd-hint { margin-top: 12px; font-size: 11.5px; color: var(--ink-soft); text-align: center; font-family: var(--font-mono); }
-
-@media (max-width: 520px) {
-  .app { padding: 10px 10px 22px; }
-  .topbar, .groove-bar { padding: 9px 11px; }
-  .mat-panel, .tray-panel { padding: 9px; border-radius: 18px; }
-  .sq-thumb { width: 58px; height: 58px; }
-}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; } }
 </style>
 </head>
 <body>
 <div class="app">
-  <nav class="site-nav" aria-label="Office Noun navigation">
-    <div class="site-nav-links">
-      <a href="../../">Office Noun</a><span>·</span>
-      <a href="../">Stamp pad</a><span>·</span>
-      <a href="../passport/">84-stop passport</a><span>·</span>
-      <a href="../603/">The 6:03</a>
-    </div>
-    <div class="site-nav-links">
-      <a href="sheet.jpg">24-Squishy Poster</a><span>·</span>
-      <a href="kit.pdf">Print Sticker Pack (PDF)</a>
-    </div>
+  <nav class="site-nav" aria-label="Office Noun">
+    <div><a href="../../">Office Noun</a><a href="../">Stamp pad</a><a href="../passport/">Passport</a><a href="../603/">The 6:03</a></div>
+    <div><a href="sheet.jpg">Poster</a><a href="kit.pdf">Print the stickers (PDF)</a></div>
   </nav>
 
   <header class="topbar">
     <div class="brand">
-      <div class="brand-orb" aria-hidden="true"><span class="brand-orb-img" id="brandOrbImg"></span></div>
-      <div class="brand-title">
-        <h1>Squish Press</h1>
-        <span>24 Taba &amp; Slow-Rise Squishy Stamps · Audio-Visual Groove Mat</span>
-      </div>
+      <span class="spr" id="brandArt" aria-hidden="true"></span>
+      <div><h1>Squish Press</h1><p>48 squishies to hold, stamp and loop</p></div>
     </div>
-    <div class="top-actions">
-      <span class="squish-counter" title="Total squishes pressed this session">Squishes: <strong id="squishCount">0</strong></span>
-      <button class="btn sm" id="soundBtn" type="button" aria-pressed="true">ASMR Audio: On</button>
-      <button class="btn sm" id="loadCodeBtn" type="button">Load Code</button>
-      <button class="btn sm pink" id="exportPngBtn" type="button">Save 2400×1600 PNG</button>
+    <div class="top-right">
+      <span class="squishes"><span id="squishCount">0</span> squishes</span>
+      <div class="meter" id="meter" role="status"><span>Collected</span><strong id="collectedCount">0/48</strong><i aria-hidden="true"><b id="meterBar"></b></i></div>
+      <button class="btn" id="soundBtn" type="button" aria-pressed="true">Sound on</button>
     </div>
   </header>
 
-  <section class="groove-bar" aria-label="Audio-visual squish controls">
-    <div class="groove-left">
-      <button class="btn sm mint" id="playLoopBtn" type="button" aria-pressed="false">▶ Play Loop</button>
-      <span class="ctrl-pill">
-        <label for="bpmSlider">BPM</label>
-        <input id="bpmSlider" type="range" min="70" max="140" value="96">
-        <strong id="bpmVal">96</strong>
-      </span>
-      <span class="ctrl-pill">
-        <label>Feel</label>
-        <span class="seg" id="feelSeg" role="group" aria-label="Squishy physics and ASMR feel">
-          <button type="button" data-feel="jelly" class="active">Taba Jelly</button>
-          <button type="button" data-feel="foam">Slow-Rise</button>
-          <button type="button" data-feel="crinkle">Crinkle Bag</button>
-        </span>
-      </span>
-    </div>
-    <div class="groove-right">
-      <span class="ctrl-pill">
-        <label>Mat</label>
-        <span class="mat-swatches" id="matSwatches"></span>
-      </span>
-      <button class="btn sm lilac" id="presetBtn" type="button" title="Cycle built-in musical squishy layouts">Jam Preset</button>
-    </div>
-  </section>
-
   <main class="studio">
-    <section class="mat-panel" aria-label="Audio-visual squishy stamping mat">
-      <div class="mat-tip">
-        <span><strong>Hold down</strong> to squish deep &amp; bloom jelly ripples · <strong>Release</strong> for slow-rise rebound · <strong>Height = Pitch</strong> when looping!</span>
-        <button class="btn sm" id="pokeAllBtn" type="button">Squish Wave!</button>
-      </div>
-
+    <section class="panel stage" aria-label="Squishy mat">
+      <div class="jams"><span class="lab" id="jamLab">Jams</span><div class="chips" id="jamChips" role="group" aria-labelledby="jamLab"></div></div>
       <div class="canvas-wrap" id="canvasWrap">
-        <canvas id="squishCanvas" width="1200" height="800"></canvas>
+        <canvas id="squishCanvas" width="1200" height="800" tabindex="0" role="application" aria-label="Squishy mat. Press Enter to stamp the chosen squishy, Tab away to leave, arrow keys to move the selected one."></canvas>
         <div class="toast" id="toast" role="status" aria-live="polite"></div>
       </div>
-
-      <div class="inspector empty" id="inspector">
-        <span>Hold-stamp any squishy onto the mat — or switch to <strong>Poke &amp; Knead</strong> to drag, squish, and strum placed squishies!</span>
+      <div class="transport">
+        <button class="btn big play" id="playLoopBtn" type="button" aria-pressed="false"><svg class="ico" viewBox="0 0 14 14" aria-hidden="true"><path id="playIco" d="M3 1.2 12.6 7 3 12.8z"/></svg><span id="playTxt">Play Loop</span></button>
+        <button class="btn big pull" id="gachaBtn" type="button"><span class="spr" id="gachaArt" aria-hidden="true"></span>Gacha Pull!</button>
+        <button class="btn rec" id="recBtn" type="button" aria-pressed="false"><span id="recTxt">Rec Clip</span></button>
+        <div class="tempo"><label class="lab" for="bpmSlider">Tempo</label><input id="bpmSlider" type="range" min="70" max="140" value="96"><output id="bpmVal" for="bpmSlider">96 BPM</output></div>
       </div>
-
-      <div class="stage-footer">
-        <div class="stage-footer-group">
-          <button class="btn sm" id="undoBtn" type="button" disabled>Undo</button>
-          <button class="btn sm" id="surpriseBtn" type="button">Random Drop</button>
-          <button class="btn sm" id="clearBtn" type="button">Clear Mat</button>
-        </div>
-        <div class="stage-footer-group">
-          <span class="code-chip" id="codeChip" title="Shareable Squish Code">SQS1-...</span>
-          <button class="btn sm mint" id="copyCodeBtn" type="button">Copy Link &amp; Code</button>
+      <div class="inspector" id="inspector">
+        <span id="inspOff">Hold the mat to stamp and squish. Press a squishy to knead or drag it. Higher up plays higher notes.</span>
+        <div class="insp-on" id="inspOn" hidden>
+          <strong id="inspName"></strong>
+          <label>Size <input id="sizeSlider" type="range" min="45" max="180"></label>
+          <label>Tilt <input id="rotSlider" type="range" min="-180" max="180"></label>
+          <span class="insp-acts"><button class="btn" id="cloneBtn" type="button">Clone</button><button class="btn" id="removeBtn" type="button">Remove</button></span>
         </div>
       </div>
     </section>
 
-    <aside class="tray-panel" aria-label="24 Squishy Stamps">
-      <div class="tray-head">
-        <div>
-          <h2>Squishy Capsule Tray</h2>
-          <small>24 Taba silicone, mochi &amp; slow-rise bakery stamps</small>
-        </div>
-        <button class="btn sm" id="pokeModeBtn" type="button" title="Poke, knead, and drag placed squishies">Poke &amp; Knead</button>
-      </div>
-
-      <div class="cat-tabs" id="catTabs" role="tablist"></div>
-      <div class="squish-grid" id="squishGrid"></div>
-
-      <div class="armed-bar" id="armedBar">
-        <span id="armedText">Armed: <strong>Pink Cat Paw</strong> — hold on mat to squish!</span>
-        <button class="btn sm" id="disarmBtn" type="button">Poke Mode</button>
-      </div>
+    <aside class="panel tray" aria-label="Squishy tray">
+      <div class="tray-head"><h2>Squishy tray</h2><button class="btn" id="pokeModeBtn" type="button" aria-pressed="false" title="Play the mat without stamping. Drag across to strum.">Poke only</button></div>
+      <div class="tabs" id="catTabs" role="group" aria-label="Trays"></div>
+      <div class="grid" id="squishGrid"></div>
+      <p class="armed-line" id="armedLine"></p>
     </aside>
+
+    <section class="panel dials" aria-label="Sound and look">
+      <div class="dial"><span class="lab" id="l-feel">Feel</span><div class="chips" id="feelSeg" role="radiogroup" aria-labelledby="l-feel"></div></div>
+      <div class="dial"><span class="lab" id="l-scale">Scale</span><div class="chips" id="scaleSeg" role="radiogroup" aria-labelledby="l-scale"></div></div>
+      <div class="dial"><span class="lab" id="l-visual">Visuals</span><div class="chips" id="visualSeg" role="radiogroup" aria-labelledby="l-visual"></div></div>
+      <div class="dial"><span class="lab" id="l-beat">Beat</span><div class="chips" id="beatSeg" role="radiogroup" aria-labelledby="l-beat"></div></div>
+      <div class="dial"><span class="lab" id="l-mat">Mat</span><div class="mats" id="matSwatches" role="radiogroup" aria-labelledby="l-mat"></div></div>
+      <div class="share">
+        <div>
+          <button class="btn" id="undoBtn" type="button" disabled>Undo</button>
+          <button class="btn" id="waveBtn" type="button">Squish Wave</button>
+          <button class="btn" id="surpriseBtn" type="button">Random Drop</button>
+          <button class="btn" id="clearBtn" type="button">Clear Mat</button>
+        </div>
+        <div>
+          <button class="btn" id="copyCodeBtn" type="button">Copy Link</button>
+          <button class="btn" id="loadCodeBtn" type="button">Open Code</button>
+          <button class="btn" id="exportPngBtn" type="button">Save Postcard</button>
+        </div>
+      </div>
+    </section>
   </main>
-
-  <p class="kbd-hint">Shortcuts: Space play/pause loop · Hold to squish deeper · Q/E tilt · [ / ] size · Backspace remove · Cmd/Ctrl+Z undo · 100% local &amp; offline</p>
+  <p class="keys"><kbd>Space</kbd> loop &nbsp; <kbd>G</kbd> gacha &nbsp; <kbd>Q</kbd> <kbd>E</kbd> tilt &nbsp; <kbd>[</kbd> <kbd>]</kbd> size &nbsp; <kbd>Backspace</kbd> remove &nbsp; <kbd>Cmd/Ctrl Z</kbd> undo</p>
 </div>
 
-<div class="modal-backdrop" id="loadModal" role="dialog" aria-modal="true" aria-labelledby="loadModalTitle">
-  <div class="modal-card">
-    <h3 id="loadModalTitle">Open a Squish Code</h3>
-    <p>Paste any <code>SQS1-...</code> code or link to restore the exact squishy beat mat locally.</p>
-    <textarea id="codeInput" placeholder="Paste SQS1-... code or URL here"></textarea>
-    <div class="modal-actions">
-      <button class="btn sm" id="cancelLoadBtn" type="button">Cancel</button>
-      <button class="btn sm pink" id="applyLoadBtn" type="button">Load Mat</button>
-    </div>
-  </div>
-</div>
+<dialog class="modal" id="loadModal" aria-labelledby="loadTitle">
+  <form method="dialog" id="loadForm">
+    <h3 id="loadTitle">Open a squish code</h3>
+    <p>Paste a link or a code that starts with SQS2 or SQS1.</p>
+    <textarea id="codeInput" aria-label="Squish code or link" spellcheck="false" autocomplete="off"></textarea>
+    <p class="err" id="codeErr" role="alert"></p>
+    <div class="modal-acts"><button class="btn" id="cancelLoadBtn" type="button">Cancel</button><button class="btn play" id="applyLoadBtn" type="submit" style="min-width:0">Open mat</button></div>
+  </form>
+</dialog>
 
 <script>
 (() => {
   "use strict";
+  const CFG = {"spriteUrl":"./squishies.webp","spriteUrls":["./squishies.webp","./squishies-2.webp"],"squishies":[{"id":"cat-paw","name":"Pink Cat Paw","category":"Taba Paws","mat":"jelly","pitch":4,"accent":"#f7a8c4","subtitle":"Frosted Silicone Toe Beans","sheet":0,"col":0,"row":0,"sx":7,"sy":18,"sw":306,"sh":283},{"id":"mochi-frog","name":"Matcha Mochi Frog","category":"Taba Paws","mat":"mochi","pitch":2,"accent":"#97c987","subtitle":"Dewy Matcha Mochi","sheet":0,"col":1,"row":0,"sx":327,"sy":24,"sw":306,"sh":272},{"id":"chubby-chick","name":"Butter Chick","category":"Taba Paws","mat":"foam","pitch":5,"accent":"#f9d66b","subtitle":"Flocked Sprout Chick","sheet":0,"col":2,"row":0,"sx":649,"sy":7,"sw":301,"sh":306},{"id":"berry-bunny","name":"Strawberry Bunny","category":"Taba Paws","mat":"jelly","pitch":6,"accent":"#f89eb6","subtitle":"Milky Jelly Heart Bunny","sheet":0,"col":3,"row":0,"sx":1001,"sy":7,"sw":238,"sh":306},{"id":"shiba-bun","name":"Sleepy Shiba Bun","category":"Taba Paws","mat":"foam","pitch":1,"accent":"#e2a266","subtitle":"Toasted Steamed Bun","sheet":0,"col":4,"row":0,"sx":1287,"sy":23,"sw":306,"sh":273},{"id":"lava-axolotl","name":"Lilac Axolotl","category":"Taba Paws","mat":"jelly","pitch":7,"accent":"#cfa5eb","subtitle":"Star-Glitter Gummy","sheet":0,"col":5,"row":0,"sx":1607,"sy":25,"sw":306,"sh":270},{"id":"butter-toast","name":"Butter Toast","category":"Bakery","mat":"foam","pitch":0,"accent":"#e5ad5b","subtitle":"Slow-Rise Shokupan","sheet":0,"col":0,"row":1,"sx":20,"sy":327,"sw":279,"sh":306},{"id":"melonpan","name":"Sugar Melonpan","category":"Bakery","mat":"foam","pitch":3,"accent":"#f1c76b","subtitle":"Crystal Crust Bun","sheet":0,"col":1,"row":1,"sx":327,"sy":354,"sw":306,"sh":251},{"id":"shortcake","name":"Shortcake Slice","category":"Bakery","mat":"foam","pitch":5,"accent":"#f38ca2","subtitle":"Whipped Jelly Berry","sheet":0,"col":2,"row":1,"sx":649,"sy":327,"sw":302,"sh":306},{"id":"bao-dumpling","name":"Steamed Bao","category":"Bakery","mat":"mochi","pitch":4,"accent":"#e6dfd5","subtitle":"Silky Pleated Dim Sum","sheet":0,"col":3,"row":1,"sx":967,"sy":351,"sw":306,"sh":258},{"id":"croissant","name":"Golden Croissant","category":"Bakery","mat":"foam","pitch":2,"accent":"#d8954a","subtitle":"Buttery Slow-Rise","sheet":0,"col":4,"row":1,"sx":1287,"sy":385,"sw":306,"sh":190},{"id":"macaron","name":"Matcha Macaron","category":"Bakery","mat":"mochi","pitch":6,"accent":"#9ec98d","subtitle":"Berry Cream & Pearls","sheet":0,"col":5,"row":1,"sx":1607,"sy":335,"sw":306,"sh":289},{"id":"boba-cup","name":"Brown Sugar Boba","category":"Sweets","mat":"jelly","pitch":1,"accent":"#d9a277","subtitle":"Silicone Tapioca Cup","sheet":0,"col":0,"row":2,"sx":52,"sy":647,"sw":215,"sh":306},{"id":"milk-carton","name":"Berry Milk Carton","category":"Sweets","mat":"mochi","pitch":5,"accent":"#f7a4be","subtitle":"Plump Strawberry Milk","sheet":0,"col":1,"row":2,"sx":354,"sy":647,"sw":252,"sh":306},{"id":"gummy-bear","name":"Star Gummy Bear","category":"Sweets","mat":"jelly","pitch":7,"accent":"#ffae7a","subtitle":"Translucent Star Jelly","sheet":0,"col":2,"row":2,"sx":690,"sy":647,"sw":219,"sh":306},{"id":"wafer-cookie","name":"Taba Cream Cookie","category":"Sweets","mat":"crinkle","pitch":0,"accent":"#75d4c5","subtitle":"Mint Cream Sandwich","sheet":0,"col":3,"row":2,"sx":967,"sy":654,"sw":306,"sh":291},{"id":"sparkle-donut","name":"Sparkle Donut","category":"Sweets","mat":"foam","pitch":4,"accent":"#f694b8","subtitle":"Glazed Sprinkle Ring","sheet":0,"col":4,"row":2,"sx":1287,"sy":656,"sw":306,"sh":287},{"id":"peach-cube","name":"Peachy Jelly Cube","category":"Sweets","mat":"jelly","pitch":6,"accent":"#fcb59d","subtitle":"Frosted Fruit Ice Cube","sheet":0,"col":5,"row":2,"sx":1609,"sy":647,"sw":301,"sh":306},{"id":"mochi-cloud","name":"Rainbow Cloud","category":"Cozy","mat":"mochi","pitch":7,"accent":"#9ed5f5","subtitle":"Cotton-Candy Mochi","sheet":0,"col":0,"row":3,"sx":7,"sy":1001,"sw":306,"sh":237},{"id":"star-pillow","name":"Star Pillow","category":"Cozy","mat":"foam","pitch":6,"accent":"#f7dc7e","subtitle":"Flocked Dream Star","sheet":0,"col":1,"row":3,"sx":327,"sy":973,"sw":306,"sh":294},{"id":"blush-peach","name":"Velvet Peach","category":"Cozy","mat":"foam","pitch":3,"accent":"#f9a492","subtitle":"Fuzz Peach & Jelly Leaf","sheet":0,"col":2,"row":3,"sx":651,"sy":967,"sw":297,"sh":306},{"id":"onigiri","name":"Mochi Onigiri","category":"Cozy","mat":"mochi","pitch":2,"accent":"#87969e","subtitle":"Rice Ball & Nori Wrap","sheet":0,"col":3,"row":3,"sx":967,"sy":975,"sw":306,"sh":289},{"id":"pastel-pad","name":"Pastel Jelly Pad","category":"Cozy","mat":"crinkle","pitch":5,"accent":"#9bd9c7","subtitle":"Candy-Button Mini Pad","sheet":0,"col":4,"row":3,"sx":1287,"sy":1013,"sw":306,"sh":214},{"id":"heart-gem","name":"Rose Quartz Heart","category":"Cozy","mat":"jelly","pitch":8,"accent":"#f598b9","subtitle":"Micro-Bead Jelly Gem","sheet":0,"col":5,"row":3,"sx":1607,"sy":986,"sw":306,"sh":268},{"id":"melon-slice","name":"Honeydew Slice","category":"Fruit & Ice","mat":"jelly","pitch":5,"accent":"#9fe09a","subtitle":"Translucent Dewy Melon","sheet":1,"col":0,"row":0,"sx":7,"sy":36,"sw":306,"sh":247},{"id":"mango-cube","name":"Mango Jelly Cube","category":"Fruit & Ice","mat":"jelly","pitch":4,"accent":"#ffc95c","subtitle":"Sunny Glitter Cube","sheet":1,"col":1,"row":0,"sx":327,"sy":7,"sw":306,"sh":306},{"id":"grape-cluster","name":"Bubble Grapes","category":"Fruit & Ice","mat":"jelly","pitch":6,"accent":"#bd91e8","subtitle":"Glossy Lavender Cluster","sheet":1,"col":2,"row":0,"sx":666,"sy":7,"sw":267,"sh":306},{"id":"yuzu-wheel","name":"Yuzu Citrus","category":"Fruit & Ice","mat":"jelly","pitch":7,"accent":"#ffe46b","subtitle":"Sparkling Lemon Wheel","sheet":1,"col":3,"row":0,"sx":967,"sy":7,"sw":306,"sh":305},{"id":"berry-pop","name":"Berry Ice Pop","category":"Fruit & Ice","mat":"crinkle","pitch":5,"accent":"#f99db9","subtitle":"Frosted Strawberry Bar","sheet":1,"col":4,"row":0,"sx":1339,"sy":7,"sw":202,"sh":306},{"id":"kakigori","name":"Matcha Kakigori","category":"Fruit & Ice","mat":"foam","pitch":3,"accent":"#a8d88d","subtitle":"Shaved Ice & Red Bean","sheet":1,"col":5,"row":0,"sx":1620,"sy":7,"sw":279,"sh":306},{"id":"baby-seal","name":"Baby Seal Mochi","category":"Sea & Pond","mat":"mochi","pitch":6,"accent":"#dcebf5","subtitle":"Snowy Harp Seal","sheet":1,"col":0,"row":1,"sx":7,"sy":353,"sw":306,"sh":254},{"id":"jellyfish","name":"Jellyfish Bell","category":"Sea & Pond","mat":"jelly","pitch":8,"accent":"#a6ccf8","subtitle":"Iridescent Star Bell","sheet":1,"col":1,"row":1,"sx":344,"sy":327,"sw":272,"sh":306},{"id":"capybara","name":"Yuzu Capybara","category":"Sea & Pond","mat":"foam","pitch":1,"accent":"#d9a679","subtitle":"Flocked Chill Capy","sheet":1,"col":2,"row":1,"sx":685,"sy":327,"sw":229,"sh":306},{"id":"dumbo-octo","name":"Dumbo Octopus","category":"Sea & Pond","mat":"jelly","pitch":5,"accent":"#f8a8c4","subtitle":"Blush Gummy Octo","sheet":1,"col":3,"row":1,"sx":967,"sy":350,"sw":306,"sh":259},{"id":"mochi-duck","name":"Bubble Duckling","category":"Sea & Pond","mat":"mochi","pitch":4,"accent":"#ffe28a","subtitle":"Soap-Bubble Ducky","sheet":1,"col":4,"row":1,"sx":1302,"sy":327,"sw":275,"sh":306},{"id":"starfish","name":"Pearl Starfish","category":"Sea & Pond","mat":"jelly","pitch":7,"accent":"#ffa994","subtitle":"Micro-Pearl Sea Star","sheet":1,"col":5,"row":1,"sx":1607,"sy":335,"sw":306,"sh":289},{"id":"taiyaki","name":"Taiyaki Waffle","category":"Night Market","mat":"foam","pitch":2,"accent":"#e5a967","subtitle":"Berry-Cream Fish Pastry","sheet":1,"col":0,"row":2,"sx":7,"sy":682,"sw":306,"sh":235},{"id":"dango-trio","name":"Hanami Dango","category":"Night Market","mat":"mochi","pitch":5,"accent":"#f5a7c0","subtitle":"Three-Ball Mochi Skewer","sheet":1,"col":1,"row":2,"sx":412,"sy":647,"sw":135,"sh":306},{"id":"takoyaki","name":"Takoyaki Boat","category":"Night Market","mat":"foam","pitch":1,"accent":"#d48c57","subtitle":"Glazed Street-Food Boat","sheet":1,"col":2,"row":2,"sx":647,"sy":681,"sw":306,"sh":237},{"id":"souffle-pancake","name":"Soufflé Pancake","category":"Night Market","mat":"foam","pitch":3,"accent":"#f6c978","subtitle":"Jiggly Maple Stack","sheet":1,"col":3,"row":2,"sx":967,"sy":652,"sw":306,"sh":295},{"id":"purin","name":"Caramel Purin","category":"Night Market","mat":"jelly","pitch":4,"accent":"#f7d47c","subtitle":"Wobbly Custard Pudding","sheet":1,"col":4,"row":2,"sx":1288,"sy":647,"sw":304,"sh":306},{"id":"panda-bento","name":"Panda Rice Ball","category":"Night Market","mat":"mochi","pitch":2,"accent":"#b5bcc4","subtitle":"Chubby Bento Panda","sheet":1,"col":5,"row":2,"sx":1607,"sy":652,"sw":306,"sh":295},{"id":"jelly-moon","name":"Aurora Moon","category":"Magic","mat":"jelly","pitch":7,"accent":"#c7b2f2","subtitle":"Star-Glitter Crescent","sheet":1,"col":0,"row":3,"sx":14,"sy":967,"sw":291,"sh":306},{"id":"slime-jar","name":"Rainbow Slime Jar","category":"Magic","mat":"crinkle","pitch":6,"accent":"#a6e0d4","subtitle":"Swirled Butter Slime","sheet":1,"col":1,"row":3,"sx":365,"sy":967,"sw":230,"sh":306},{"id":"gacha-ball","name":"Gacha Capsule","category":"Magic","mat":"crinkle","pitch":8,"accent":"#f9a4c6","subtitle":"Mystery Star Capsule","sheet":1,"col":2,"row":3,"sx":651,"sy":967,"sw":297,"sh":306},{"id":"sakura-mochi","name":"Sakura Mochi","category":"Magic","mat":"mochi","pitch":5,"accent":"#f7b5c8","subtitle":"Blossom Leaf Mochi","sheet":1,"col":3,"row":3,"sx":967,"sy":977,"sw":306,"sh":285},{"id":"jelly-butterfly","name":"Crystal Butterfly","category":"Magic","mat":"jelly","pitch":9,"accent":"#a8e6e2","subtitle":"Pearl-Flake Gummy","sheet":1,"col":4,"row":3,"sx":1287,"sy":1001,"sw":306,"sh":238},{"id":"daruma-mochi","name":"Lucky Daruma","category":"Magic","mat":"foam","pitch":0,"accent":"#eb6f63","subtitle":"Flocked Lucky Tumbler","sheet":1,"col":5,"row":3,"sx":1613,"sy":967,"sw":293,"sh":306}],"jams":[{"name":"Mochi Rain","mat":"pink","bpm":88,"feel":"jelly","scale":"penta","beat":"soft","visual":"ripples","items":[{"id":"cat-paw","x":0.08,"y":0.5,"s":0.92,"r":-6},{"id":"milk-carton","x":0.1875,"y":0.7073,"s":0.82,"r":4},{"id":"mochi-frog","x":0.25,"y":0.3618,"s":0.86,"r":5},{"id":"bao-dumpling","x":0.3125,"y":0.6382,"s":0.84,"r":-3},{"id":"baby-seal","x":0.4375,"y":0.5,"s":0.88,"r":3},{"id":"mochi-cloud","x":0.5,"y":0.2236,"s":0.9,"r":-4},{"id":"berry-bunny","x":0.5625,"y":0.7073,"s":0.9,"r":4},{"id":"sakura-mochi","x":0.6875,"y":0.3618,"s":0.84,"r":-5},{"id":"macaron","x":0.75,"y":0.6382,"s":0.82,"r":5},{"id":"onigiri","x":0.875,"y":0.5,"s":0.88,"r":-4}]},{"name":"Capybara Pond","mat":"matcha","bpm":76,"feel":"foam","scale":"maj7","beat":"soft","visual":"ripples","items":[{"id":"capybara","x":0.08,"y":0.6382,"s":1.02,"r":-3},{"id":"melon-slice","x":0.1875,"y":0.4309,"s":0.82,"r":5},{"id":"mochi-duck","x":0.25,"y":0.2236,"s":0.84,"r":-5},{"id":"starfish","x":0.3125,"y":0.7073,"s":0.82,"r":8},{"id":"dumbo-octo","x":0.4375,"y":0.4309,"s":0.86,"r":-3},{"id":"yuzu-wheel","x":0.5,"y":0.2236,"s":0.76,"r":6},{"id":"chubby-chick","x":0.5625,"y":0.6382,"s":0.88,"r":3},{"id":"jellyfish","x":0.6875,"y":0.2927,"s":0.9,"r":-4},{"id":"kakigori","x":0.75,"y":0.7073,"s":0.84,"r":3},{"id":"lava-axolotl","x":0.875,"y":0.4309,"s":0.92,"r":5}]},{"name":"Night Market Purin","mat":"dusk","bpm":92,"feel":"jelly","scale":"hira","beat":"bounce","visual":"bokeh","items":[{"id":"purin","x":0.08,"y":0.5691,"s":0.98,"r":-4},{"id":"dango-trio","x":0.1875,"y":0.3618,"s":0.94,"r":8},{"id":"takoyaki","x":0.25,"y":0.7073,"s":0.86,"r":-3},{"id":"shiba-bun","x":0.3125,"y":0.2927,"s":0.82,"r":4},{"id":"panda-bento","x":0.4375,"y":0.5,"s":0.86,"r":-4},{"id":"taiyaki","x":0.5,"y":0.7764,"s":0.88,"r":5},{"id":"gacha-ball","x":0.5625,"y":0.2927,"s":0.8,"r":-5},{"id":"boba-cup","x":0.6875,"y":0.5691,"s":0.9,"r":4},{"id":"souffle-pancake","x":0.75,"y":0.2927,"s":0.84,"r":-3},{"id":"daruma-mochi","x":0.875,"y":0.6382,"s":0.92,"r":5}]},{"name":"Fruit Jelly Pop","mat":"bakery","bpm":112,"feel":"jelly","scale":"lydian","beat":"bounce","visual":"confetti","items":[{"id":"mango-cube","x":0.08,"y":0.5691,"s":0.88,"r":-5},{"id":"grape-cluster","x":0.1875,"y":0.3618,"s":0.88,"r":5},{"id":"peach-cube","x":0.25,"y":0.7073,"s":0.84,"r":4},{"id":"berry-pop","x":0.375,"y":0.4309,"s":0.96,"r":-8},{"id":"melonpan","x":0.5,"y":0.7073,"s":0.88,"r":3},{"id":"sparkle-donut","x":0.5625,"y":0.2927,"s":0.84,"r":-4},{"id":"gummy-bear","x":0.6875,"y":0.5691,"s":0.92,"r":5},{"id":"shortcake","x":0.8125,"y":0.2927,"s":0.84,"r":-3},{"id":"blush-peach","x":0.875,"y":0.7073,"s":0.9,"r":4}]},{"name":"Taba Midnight","mat":"midnight","bpm":84,"feel":"crinkle","scale":"maj7","beat":"soft","visual":"aurora","items":[{"id":"jelly-moon","x":0.08,"y":0.2927,"s":0.92,"r":-6},{"id":"butter-toast","x":0.125,"y":0.7073,"s":0.86,"r":4},{"id":"jelly-butterfly","x":0.25,"y":0.4309,"s":0.92,"r":6},{"id":"pastel-pad","x":0.3125,"y":0.7073,"s":0.88,"r":-5},{"id":"heart-gem","x":0.4375,"y":0.3618,"s":0.88,"r":4},{"id":"croissant","x":0.5625,"y":0.6382,"s":0.92,"r":-4},{"id":"star-pillow","x":0.6875,"y":0.2927,"s":0.9,"r":5},{"id":"wafer-cookie","x":0.75,"y":0.7073,"s":0.84,"r":-3},{"id":"slime-jar","x":0.875,"y":0.4309,"s":0.94,"r":4}]}]};
+  const $ = (id) => document.getElementById(id);
+  const SQ = CFG.squishies, SQ_MAP = new Map(SQ.map((s, i) => [s.id, { ...s, idx: i }]));
+  const TRAYS = [...new Set(SQ.map((s) => s.category))];
+  const W = 1200, H = 800, TAU = Math.PI * 2, MAX_ITEMS = 64;
+  const STORE = "office-noun-squish-press-v2", STORE_V1 = "office-noun-squish-press-v1";
+  const calm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t, rnd = (a = 1, b) => b === undefined ? Math.random() * a : a + Math.random() * (b - a);
+  const smooth = (t) => { t = clamp(t, 0, 1); return t * t * t * (t * (t * 6 - 15) + 10); };
 
-  const CFG = {"spriteUrl":"squishies.webp","squishies":[{"id":"cat-paw","name":"Pink Cat Paw","category":"Taba Paws","mat":"jelly","pitch":4,"accent":"#f7a8c4","subtitle":"Frosted Silicone Toe Beans","width":332,"height":308,"file":"stickers/cat-paw.png","col":0,"row":0,"sx":7,"sy":18,"sw":306,"sh":283},{"id":"mochi-frog","name":"Matcha Mochi Frog","category":"Taba Paws","mat":"mochi","pitch":2,"accent":"#97c987","subtitle":"Dewy Matcha Mochi","width":332,"height":296,"file":"stickers/mochi-frog.png","col":1,"row":0,"sx":327,"sy":24,"sw":306,"sh":272},{"id":"chubby-chick","name":"Butter Chick","category":"Taba Paws","mat":"foam","pitch":5,"accent":"#f9d66b","subtitle":"Flocked Sprout Chick","width":330,"height":335,"file":"stickers/chubby-chick.png","col":2,"row":0,"sx":649,"sy":7,"sw":301,"sh":306},{"id":"berry-bunny","name":"Strawberry Bunny","category":"Taba Paws","mat":"jelly","pitch":6,"accent":"#f89eb6","subtitle":"Milky Jelly Heart Bunny","width":273,"height":350,"file":"stickers/berry-bunny.png","col":3,"row":0,"sx":1001,"sy":7,"sw":238,"sh":306},{"id":"shiba-bun","name":"Sleepy Shiba Bun","category":"Taba Paws","mat":"foam","pitch":1,"accent":"#e2a266","subtitle":"Toasted Steamed Bun","width":342,"height":306,"file":"stickers/shiba-bun.png","col":4,"row":0,"sx":1287,"sy":23,"sw":306,"sh":273},{"id":"lava-axolotl","name":"Lilac Axolotl","category":"Taba Paws","mat":"jelly","pitch":7,"accent":"#cfa5eb","subtitle":"Star-Glitter Gummy","width":354,"height":313,"file":"stickers/lava-axolotl.png","col":5,"row":0,"sx":1607,"sy":25,"sw":306,"sh":270},{"id":"butter-toast","name":"Butter Toast","category":"Bakery","mat":"foam","pitch":0,"accent":"#e5ad5b","subtitle":"Slow-Rise Shokupan","width":309,"height":338,"file":"stickers/butter-toast.png","col":0,"row":1,"sx":20,"sy":327,"sw":279,"sh":306},{"id":"melonpan","name":"Sugar Melonpan","category":"Bakery","mat":"foam","pitch":3,"accent":"#f1c76b","subtitle":"Crystal Crust Bun","width":350,"height":288,"file":"stickers/melonpan.png","col":1,"row":1,"sx":327,"sy":354,"sw":306,"sh":251},{"id":"shortcake","name":"Shortcake Slice","category":"Bakery","mat":"foam","pitch":5,"accent":"#f38ca2","subtitle":"Whipped Jelly Berry","width":313,"height":317,"file":"stickers/shortcake.png","col":2,"row":1,"sx":649,"sy":327,"sw":302,"sh":306},{"id":"bao-dumpling","name":"Steamed Bao","category":"Bakery","mat":"mochi","pitch":4,"accent":"#e6dfd5","subtitle":"Silky Pleated Dim Sum","width":345,"height":291,"file":"stickers/bao-dumpling.png","col":3,"row":1,"sx":967,"sy":351,"sw":306,"sh":258},{"id":"croissant","name":"Golden Croissant","category":"Bakery","mat":"foam","pitch":2,"accent":"#d8954a","subtitle":"Buttery Slow-Rise","width":371,"height":231,"file":"stickers/croissant.png","col":4,"row":1,"sx":1287,"sy":385,"sw":306,"sh":190},{"id":"macaron","name":"Matcha Macaron","category":"Bakery","mat":"mochi","pitch":6,"accent":"#9ec98d","subtitle":"Berry Cream & Pearls","width":308,"height":291,"file":"stickers/macaron.png","col":5,"row":1,"sx":1607,"sy":335,"sw":306,"sh":289},{"id":"boba-cup","name":"Brown Sugar Boba","category":"Sweets","mat":"jelly","pitch":1,"accent":"#d9a277","subtitle":"Silicone Tapioca Cup","width":246,"height":349,"file":"stickers/boba-cup.png","col":0,"row":2,"sx":52,"sy":647,"sw":215,"sh":306},{"id":"milk-carton","name":"Berry Milk Carton","category":"Sweets","mat":"mochi","pitch":5,"accent":"#f7a4be","subtitle":"Plump Strawberry Milk","width":273,"height":331,"file":"stickers/milk-carton.png","col":1,"row":2,"sx":354,"sy":647,"sw":252,"sh":306},{"id":"gummy-bear","name":"Star Gummy Bear","category":"Sweets","mat":"jelly","pitch":7,"accent":"#ffae7a","subtitle":"Translucent Star Jelly","width":242,"height":337,"file":"stickers/gummy-bear.png","col":2,"row":2,"sx":690,"sy":647,"sw":219,"sh":306},{"id":"wafer-cookie","name":"Taba Cream Cookie","category":"Sweets","mat":"crinkle","pitch":0,"accent":"#75d4c5","subtitle":"Mint Cream Sandwich","width":293,"height":279,"file":"stickers/wafer-cookie.png","col":3,"row":2,"sx":967,"sy":654,"sw":306,"sh":291},{"id":"sparkle-donut","name":"Sparkle Donut","category":"Sweets","mat":"foam","pitch":4,"accent":"#f694b8","subtitle":"Glazed Sprinkle Ring","width":312,"height":293,"file":"stickers/sparkle-donut.png","col":4,"row":2,"sx":1287,"sy":656,"sw":306,"sh":287},{"id":"peach-cube","name":"Peachy Jelly Cube","category":"Sweets","mat":"jelly","pitch":6,"accent":"#fcb59d","subtitle":"Frosted Fruit Ice Cube","width":284,"height":288,"file":"stickers/peach-cube.png","col":5,"row":2,"sx":1609,"sy":647,"sw":301,"sh":306},{"id":"mochi-cloud","name":"Rainbow Cloud","category":"Cozy","mat":"mochi","pitch":7,"accent":"#9ed5f5","subtitle":"Cotton-Candy Mochi","width":346,"height":268,"file":"stickers/mochi-cloud.png","col":0,"row":3,"sx":7,"sy":1001,"sw":306,"sh":237},{"id":"star-pillow","name":"Star Pillow","category":"Cozy","mat":"foam","pitch":6,"accent":"#f7dc7e","subtitle":"Flocked Dream Star","width":354,"height":341,"file":"stickers/star-pillow.png","col":1,"row":3,"sx":327,"sy":973,"sw":306,"sh":294},{"id":"blush-peach","name":"Velvet Peach","category":"Cozy","mat":"foam","pitch":3,"accent":"#f9a492","subtitle":"Fuzz Peach & Jelly Leaf","width":314,"height":323,"file":"stickers/blush-peach.png","col":2,"row":3,"sx":651,"sy":967,"sw":297,"sh":306},{"id":"onigiri","name":"Mochi Onigiri","category":"Cozy","mat":"mochi","pitch":2,"accent":"#87969e","subtitle":"Rice Ball & Nori Wrap","width":325,"height":307,"file":"stickers/onigiri.png","col":3,"row":3,"sx":967,"sy":975,"sw":306,"sh":289},{"id":"pastel-pad","name":"Pastel Jelly Pad","category":"Cozy","mat":"crinkle","pitch":5,"accent":"#9bd9c7","subtitle":"Candy-Button Mini Pad","width":378,"height":265,"file":"stickers/pastel-pad.png","col":4,"row":3,"sx":1287,"sy":1013,"sw":306,"sh":214},{"id":"heart-gem","name":"Rose Quartz Heart","category":"Cozy","mat":"jelly","pitch":8,"accent":"#f598b9","subtitle":"Micro-Bead Jelly Gem","width":328,"height":288,"file":"stickers/heart-gem.png","col":5,"row":3,"sx":1607,"sy":986,"sw":306,"sh":268}]};
-  const SQUISHIES = CFG.squishies;
-  const SPRITE_URL = CFG.spriteUrl;
-  const SQ_MAP = new Map(SQUISHIES.map((s, i) => [s.id, { ...s, idx: i }]));
-  const CATEGORIES = ["All", "Taba Paws", "Bakery", "Sweets", "Cozy"];
-  const STORAGE_KEY = "office-noun-squish-press-v1";
-
-  // 5 Tactile Studio Mats (zero external assets, pure rich canvas rendering!)
+  // Order matters: share codes store positions in these lists. Add new entries at the end only.
   const MATS = [
-    { id: "pink", name: "Milky Pink", bg: "#fff1f6", bg2: "#ffe3ee", grid: "rgba(226, 152, 186, 0.28)", dark: false, dot: "#ffb8d4", wave: "#e86b9a", beam: "rgba(232, 107, 154, 0.42)" },
-    { id: "matcha", name: "Matcha Cream", bg: "#f2f8ef", bg2: "#e1f0dc", grid: "rgba(130, 178, 124, 0.26)", dark: false, dot: "#a6d49b", wave: "#4d9c6b", beam: "rgba(77, 156, 107, 0.40)" },
-    { id: "sky", name: "Sky Jelly", bg: "#eef7ff", bg2: "#dcedff", grid: "rgba(122, 176, 224, 0.26)", dark: false, dot: "#9fd2fa", wave: "#4b95d6", beam: "rgba(75, 149, 214, 0.40)" },
-    { id: "bakery", name: "Bakery Check", bg: "#fff7e8", bg2: "#fcead0", grid: "rgba(216, 166, 104, 0.24)", dark: false, dot: "#f7cd88", wave: "#d68438", beam: "rgba(214, 132, 56, 0.40)" },
-    { id: "midnight", name: "Midnight Glow", bg: "#291e3d", bg2: "#1d142e", grid: "rgba(168, 134, 224, 0.18)", dark: true, dot: "#49346e", wave: "#ff9ed0", beam: "rgba(255, 186, 226, 0.55)" },
+    { id: "pink", name: "Milky Pink", bg: "#fff3f8", bg2: "#ffdeeb", line: "rgba(214,120,164,.17)", ink: "#c94a83", dot: "#ffb8d4", dark: false },
+    { id: "matcha", name: "Matcha Cream", bg: "#f5faf0", bg2: "#d9edd2", line: "rgba(92,150,88,.18)", ink: "#3f8f62", dot: "#a6d49b", dark: false },
+    { id: "sky", name: "Sky Jelly", bg: "#f1f9ff", bg2: "#d2e8fd", line: "rgba(80,146,206,.17)", ink: "#3c84c6", dot: "#9fd2fa", dark: false },
+    { id: "bakery", name: "Bakery Check", bg: "#fff9ec", bg2: "#fce7c8", line: "rgba(214,152,76,.13)", ink: "#c67324", dot: "#f7cd88", dark: false },
+    { id: "midnight", name: "Midnight Glow", bg: "#2b2046", bg2: "#171029", line: "rgba(180,150,240,.12)", ink: "#ff9ed0", dot: "#49346e", dark: true },
+    { id: "dusk", name: "Lantern Dusk", bg: "#3a2350", bg2: "#8a4360", line: "rgba(255,190,170,.10)", ink: "#ffc58f", dot: "linear-gradient(160deg,#4b2d66,#d8757a)", dark: true },
   ];
-
-  // Musical Pentatonic + Lydian Frequencies (C4..E6 — always dreamy & consonant!)
-  const SCALE_HZ = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25, 587.33, 659.25, 783.99, 880.00, 1046.50];
-
-  // 3 Built-In Musical Audio-Visual Jam Presets
-  const PRESETS = [
-    {
-      name: "Mochi Rain", mat: "pink", bpm: 96, feel: "jelly",
-      items: [
-        { id: "cat-paw", x: 0.14, y: 0.62, s: 1.05, r: -6 },
-        { id: "mochi-frog", x: 0.26, y: 0.36, s: 0.96, r: 4 },
-        { id: "butter-toast", x: 0.38, y: 0.68, s: 0.98, r: -3 },
-        { id: "shortcake", x: 0.50, y: 0.42, s: 1.02, r: 3 },
-        { id: "boba-cup", x: 0.62, y: 0.66, s: 0.96, r: -5 },
-        { id: "mochi-cloud", x: 0.74, y: 0.30, s: 1.00, r: 4 },
-        { id: "lava-axolotl", x: 0.86, y: 0.56, s: 1.04, r: 6 },
-      ],
-    },
-    {
-      name: "Bakery Bounce", mat: "bakery", bpm: 104, feel: "foam",
-      items: [
-        { id: "butter-toast", x: 0.14, y: 0.58, s: 1.08, r: -4 },
-        { id: "melonpan", x: 0.28, y: 0.34, s: 0.98, r: 5 },
-        { id: "bao-dumpling", x: 0.41, y: 0.66, s: 1.02, r: -3 },
-        { id: "croissant", x: 0.55, y: 0.42, s: 1.06, r: 3 },
-        { id: "shortcake", x: 0.70, y: 0.64, s: 1.02, r: -4 },
-        { id: "macaron", x: 0.84, y: 0.34, s: 1.02, r: 6 },
-      ],
-    },
-    {
-      name: "Taba Midnight", mat: "midnight", bpm: 92, feel: "crinkle",
-      items: [
-        { id: "cat-paw", x: 0.15, y: 0.54, s: 1.08, r: -7 },
-        { id: "gummy-bear", x: 0.28, y: 0.32, s: 0.96, r: 6 },
-        { id: "wafer-cookie", x: 0.41, y: 0.70, s: 1.04, r: -4 },
-        { id: "peach-cube", x: 0.54, y: 0.42, s: 1.00, r: 5 },
-        { id: "sparkle-donut", x: 0.68, y: 0.66, s: 1.02, r: -3 },
-        { id: "heart-gem", x: 0.79, y: 0.30, s: 0.98, r: 8 },
-        { id: "lava-axolotl", x: 0.88, y: 0.56, s: 1.06, r: -5 },
-      ],
-    },
+  const FEELS = [["jelly", "Taba Jelly"], ["foam", "Slow-Rise"], ["crinkle", "Crinkle Bag"]];
+  const BEATS = [["off", "Off"], ["soft", "Soft"], ["bounce", "Bounce"]];
+  const VISUALS = [["ripples", "Ripples"], ["aurora", "Aurora"], ["confetti", "Confetti"], ["bokeh", "Bokeh"]];
+  const SCALES = [
+    { id: "penta", name: "Pentatonic", root: 261.63, steps: [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24] },
+    { id: "hira", name: "Hirajoshi", root: 220, steps: [0, 2, 3, 7, 8, 12, 14, 15, 19, 20, 24] },
+    { id: "maj7", name: "Lo-Fi Maj7", root: 174.61, steps: [0, 4, 7, 11, 12, 14, 16, 19, 23, 24, 26] },
+    { id: "lydian", name: "Sparkle Lydian", root: 293.66, steps: [0, 2, 4, 6, 7, 9, 11, 12, 14, 16, 18] },
   ];
+  const JAMS = CFG.jams;
+  const PASTELS = ["#ff9cc2", "#ffd479", "#8fdcc4", "#93c8fb", "#c0a0f5", "#ffb08f"];
 
-  // Safe localStorage wrapper
   const store = {
-    get(k) { try { return window.localStorage.getItem(k); } catch { return null; } },
-    set(k, v) { try { window.localStorage.setItem(k, v); } catch {} }
+    get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
   };
 
-  // WebAudio ASMR + Musical Synthesizer with Real-Time AnalyserNode
-  let audioCtx = null, masterGain = null, analyser = null, waveData = null;
-  let soundEnabled = true;
-
-  function ensureAudio() {
-    if (!soundEnabled) return null;
-    if (!audioCtx) {
-      const Ctx = window.AudioContext || window.webkitAudioContext;
-      if (!Ctx) return null;
-      audioCtx = new Ctx();
-      masterGain = audioCtx.createGain();
-      masterGain.gain.value = 0.72;
-      analyser = audioCtx.createAnalyser();
-      analyser.fftSize = 128;
-      waveData = new Uint8Array(analyser.frequencyBinCount);
-      masterGain.connect(analyser);
-      analyser.connect(audioCtx.destination);
-    }
-    if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
-    return audioCtx;
+  /* ---------------------------------------------------------------- state */
+  let uid = 1;
+  function makeItem(r) {
+    return { uid: uid++, id: r.id, x: r.x, y: r.y, s: r.s ?? 1, r: r.r ?? 0,
+      press: 0, sq: 0, sqV: 0, px: 0, py: 0, pvx: 0, pvy: 0, rise: 0, riseT: 9, glow: 0, hx: .5, hy: .36, pop: 1, crk: 1, tx: null, ty: null };
   }
-
-  function noteHzFor(item) {
-    // Higher on mat (smaller y) = higher note in dreamy pentatonic scale
-    const norm = Math.max(0, Math.min(0.999, 1 - (item.y - 0.12) / 0.76));
-    const idx = Math.floor(norm * SCALE_HZ.length);
-    const scaleBias = item.s > 1.25 ? 0.5 : (item.s < 0.72 ? 1.5 : 1.0);
-    return SCALE_HZ[idx] * scaleBias;
-  }
-
-  function playSquishDown(item, feel) {
-    const ctx = ensureAudio();
-    if (!ctx) return;
-    const now = ctx.currentTime;
-    try {
-      // Soft tactile silicone/foam compression noise
-      const dur = feel === "foam" ? 0.16 : 0.10;
-      const buf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * dur), ctx.sampleRate);
-      const ch = buf.getChannelData(0);
-      for (let i = 0; i < ch.length; i++) {
-        const env = Math.sin((Math.PI * i) / ch.length);
-        ch[i] = (Math.random() * 2 - 1) * env * (feel === "crinkle" ? 0.9 : 0.45);
-      }
-      const src = ctx.createBufferSource();
-      src.buffer = buf;
-      const filt = ctx.createBiquadFilter();
-      filt.type = feel === "crinkle" ? "highpass" : "bandpass";
-      filt.frequency.setValueAtTime(feel === "crinkle" ? 2600 : (feel === "foam" ? 720 : 1100), now);
-      filt.frequency.exponentialRampToValueAtTime(feel === "crinkle" ? 4800 : 420, now + dur);
-      filt.Q.value = feel === "jelly" ? 3.5 : 1.5;
-      const g = ctx.createGain();
-      g.gain.setValueAtTime(feel === "crinkle" ? 0.16 : 0.22, now);
-      g.gain.exponentialRampToValueAtTime(0.001, now + dur);
-      src.connect(filt).connect(g).connect(masterGain);
-      src.start(now);
-
-      // Soft warm sub-thump
-      const osc = ctx.createOscillator();
-      const og = ctx.createGain();
-      osc.type = "sine";
-      osc.frequency.setValueAtTime(145, now);
-      osc.frequency.exponentialRampToValueAtTime(68, now + 0.09);
-      og.gain.setValueAtTime(0.24, now);
-      og.gain.exponentialRampToValueAtTime(0.001, now + 0.10);
-      osc.connect(og).connect(masterGain);
-      osc.start(now); osc.stop(now + 0.11);
-    } catch {}
-  }
-
-  function playCrinkleTick() {
-    const ctx = ensureAudio();
-    if (!ctx) return;
-    const now = ctx.currentTime;
-    try {
-      const buf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * 0.028), ctx.sampleRate);
-      const ch = buf.getChannelData(0);
-      for (let i = 0; i < ch.length; i++) ch[i] = (Math.random() * 2 - 1) * (1 - i / ch.length);
-      const src = ctx.createBufferSource();
-      src.buffer = buf;
-      const hp = ctx.createBiquadFilter();
-      hp.type = "bandpass";
-      hp.frequency.value = 3400 + Math.random() * 2400;
-      hp.Q.value = 2.2;
-      const g = ctx.createGain();
-      g.gain.setValueAtTime(0.11, now);
-      g.gain.exponentialRampToValueAtTime(0.001, now + 0.028);
-      src.connect(hp).connect(g).connect(masterGain);
-      src.start(now);
-    } catch {}
-  }
-
-  function playSquishPop(item, feel, intensity = 0.85) {
-    const ctx = ensureAudio();
-    if (!ctx) return;
-    const now = ctx.currentTime;
-    const hz = noteHzFor(item);
-    try {
-      // 1) Juicy bubble/jelly pitch-bent bloop!
-      const pop = ctx.createOscillator();
-      const pg = ctx.createGain();
-      pop.type = feel === "foam" ? "triangle" : "sine";
-      const startHz = feel === "jelly" ? hz * 0.65 : hz * 0.88;
-      pop.frequency.setValueAtTime(startHz, now);
-      pop.frequency.exponentialRampToValueAtTime(hz, now + (feel === "foam" ? 0.11 : 0.055));
-      pg.gain.setValueAtTime(0.22 * intensity, now);
-      pg.gain.exponentialRampToValueAtTime(0.001, now + (feel === "foam" ? 0.48 : 0.28));
-      pop.connect(pg).connect(masterGain);
-      pop.start(now); pop.stop(now + 0.50);
-
-      // 2) Sparkling kalimba / music-box overtone chime
-      const bell = ctx.createOscillator();
-      const bg = ctx.createGain();
-      bell.type = "sine";
-      bell.frequency.setValueAtTime(hz * 2, now + 0.02);
-      bg.gain.setValueAtTime(0.09 * intensity, now + 0.02);
-      bg.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
-      bell.connect(bg).connect(masterGain);
-      bell.start(now + 0.02); bell.stop(now + 0.36);
-
-      // 3) Slow-rise foam whisper OR cellophane crinkle shimmer
-      if (feel === "foam") {
-        const dur = 0.32;
-        const buf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * dur), ctx.sampleRate);
-        const ch = buf.getChannelData(0);
-        for (let i = 0; i < ch.length; i++) ch[i] = (Math.random() * 2 - 1) * Math.sin((Math.PI * i) / ch.length);
-        const src = ctx.createBufferSource(); src.buffer = buf;
-        const lp = ctx.createBiquadFilter(); lp.type = "bandpass";
-        lp.frequency.setValueAtTime(520, now); lp.frequency.exponentialRampToValueAtTime(1600, now + dur);
-        const ng = ctx.createGain(); ng.gain.setValueAtTime(0.08 * intensity, now); ng.gain.exponentialRampToValueAtTime(0.001, now + dur);
-        src.connect(lp).connect(ng).connect(masterGain); src.start(now);
-      } else if (feel === "crinkle") {
-        playCrinkleTick();
-      }
-    } catch {}
-  }
-
-  // State
-  let uidSeq = 1;
-  function makeItem(raw) {
-    return {
-      uid: uidSeq++,
-      id: raw.id,
-      x: raw.x, y: raw.y,
-      s: raw.s ?? 1.0,
-      r: raw.r ?? 0,
-      // Real-time soft-body spring physics state:
-      press: 0,      // 0..1 current hold compression
-      vel: 0,        // spring velocity for jelly wobble
-      disp: 0,       // displacement (-1..+1): positive = squished flat, negative = tall stretch
-      slowRise: 0,   // 0..1 slow-rise memory-foam dimple recovery
-      glow: 0,       // 0..1 audio-visual highlight flash
-    };
-  }
-
+  const plain = ({ id, x, y, s, r }) => ({ id, x, y, s, r });
   const state = {
-    matId: PRESETS[0].mat,
-    feel: PRESETS[0].feel,
-    bpm: PRESETS[0].bpm,
-    presetIdx: 0,
-    category: "All",
-    armedId: "cat-paw",
-    selectedUid: null,
-    playing: false,
-    playhead: 0,
-    lastBeatX: 0,
-    squishCount: 0,
-    items: PRESETS[0].items.map(makeItem),
-    undoStack: [],
-    ripples: [],
-    particles: [],
-    pointer: { x: 0.5, y: 0.5, inside: false },
+    matId: "pink", feel: "jelly", bpm: 88, scale: "penta", beat: "soft", visual: "ripples",
+    items: [], collected: new Set(), squishCount: 0, pulls: 0,
+    armedId: "cat-paw", lastArmed: "cat-paw", tray: "All", selected: null, jam: -1,
+    playing: false, phase: 0, undo: [], sound: true,
   };
-
-  let spriteImg = null;
-  let spriteReady = false;
-
-  function currentMat() { return MATS.find(m => m.id === state.matId) || MATS[0]; }
-  function getSelected() { return state.selectedUid ? state.items.find(it => it.uid === state.selectedUid) || null : null; }
-
-  function pushUndo() {
-    state.undoStack.push(state.items.map(({ id, x, y, s, r }) => ({ id, x, y, s, r })));
-    if (state.undoStack.length > 40) state.undoStack.shift();
-    document.getElementById("undoBtn").disabled = state.undoStack.length === 0;
+  const mat = () => MATS.find((m) => m.id === state.matId);
+  const scaleOf = () => SCALES.find((s) => s.id === state.scale);
+  const selected = () => state.items.find((i) => i.uid === state.selected) || null;
+  const SETTINGS = ["matId", "feel", "bpm", "scale", "beat", "visual"];
+  function applySettings(o) {
+    if (MATS.some((m) => m.id === o.matId)) state.matId = o.matId;
+    if (FEELS.some((f) => f[0] === o.feel)) state.feel = o.feel;
+    if (Number.isFinite(o.bpm)) setBpm(clamp(Math.round(o.bpm), 70, 140));
+    if (SCALES.some((s) => s.id === o.scale)) state.scale = o.scale;
+    if (BEATS.some((b) => b[0] === o.beat)) state.beat = o.beat;
+    if (VISUALS.some((v) => v[0] === o.visual)) state.visual = o.visual;
+  }
+  function pushUndo(withSettings) {
+    const snap = { items: state.items.map(plain) };
+    if (withSettings) { snap.set = {}; SETTINGS.forEach((k) => snap.set[k] = state[k]); snap.jam = state.jam; }
+    state.undo.push(snap); if (state.undo.length > 40) state.undo.shift();
+    $("undoBtn").disabled = false;
+  }
+  function save() {
+    const o = { v: 2, items: state.items.map(plain), collected: [...state.collected], squishCount: state.squishCount, pulls: state.pulls };
+    SETTINGS.forEach((k) => o[k] = state[k]);
+    store.set(STORE, o);
+  }
+  function restore() {
+    const d = store.get(STORE), old = d ? null : store.get(STORE_V1), src = d || old;
+    if (!src) return false;
+    if (old) applySettings({ scale: "penta", beat: "off", visual: "ripples" });
+    applySettings(src);
+    if (Number.isFinite(src.squishCount)) state.squishCount = src.squishCount;
+    if (Number.isFinite(src.pulls)) state.pulls = src.pulls;
+    if (Array.isArray(src.collected)) src.collected.forEach((id) => SQ_MAP.has(id) && state.collected.add(id));
+    if (!Array.isArray(src.items)) return false;
+    state.items = src.items.filter((i) => i && SQ_MAP.has(i.id) && [i.x, i.y].every(Number.isFinite)).slice(0, 120).map(makeItem);
+    return true;
   }
 
-  function saveState() {
-    store.set(STORAGE_KEY, JSON.stringify({
-      matId: state.matId, feel: state.feel, bpm: state.bpm, squishCount: state.squishCount,
-      items: state.items.map(({ id, x, y, s, r }) => ({ id, x, y, s, r })),
-    }));
-    updateCodeUI();
-  }
-
-  function loadPersisted() {
-    const raw = store.get(STORAGE_KEY);
-    if (!raw) return;
-    try {
-      const d = JSON.parse(raw);
-      if (MATS.some(m => m.id === d.matId)) state.matId = d.matId;
-      if (["jelly", "foam", "crinkle"].includes(d.feel)) state.feel = d.feel;
-      if (typeof d.bpm === "number") state.bpm = Math.max(70, Math.min(140, d.bpm));
-      if (typeof d.squishCount === "number") state.squishCount = d.squishCount;
-      if (Array.isArray(d.items)) {
-        state.items = d.items.filter(it => SQ_MAP.has(it.id)).map(makeItem);
-      }
-    } catch {}
-  }
-
-  // Shareable Squish Code (SQS1-...)
+  /* ---------------------------------------------------------------- share codes
+     SQS2 is packed bytes: mat, feel, bpm, scale, beat, visual, count, then 8 bytes a squishy, then a checksum.
+     SQS1 (the first edition) was JSON. Both open; new codes are always SQS2. */
+  const b64u = (bin) => btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  const unb64u = (s) => atob(s.replace(/-/g, "+").replace(/_/g, "/"));
+  const at = (list, id) => Math.max(0, list.findIndex((e) => (e.id || e[0]) === id));
+  const sum = (b) => b.reduce((a, v, i) => (a + v * (i % 13 + 1)) & 255, 91);
   function encodeCode() {
-    const matIdx = Math.max(0, MATS.findIndex(m => m.id === state.matId));
-    const feelIdx = Math.max(0, ["jelly", "foam", "crinkle"].indexOf(state.feel));
-    const rows = state.items.map(it => [
-      SQ_MAP.get(it.id).idx, Math.round(it.x * 1000), Math.round(it.y * 1000),
-      Math.round(it.s * 100), Math.round(it.r),
-    ]);
-    const json = JSON.stringify({ v: 1, m: matIdx, f: feelIdx, b: state.bpm, i: rows });
-    const b64 = btoa(unescape(encodeURIComponent(json))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-    return "SQS1-" + b64;
+    const its = state.items.slice(0, 120);
+    const b = [at(MATS, state.matId), at(FEELS, state.feel), state.bpm, at(SCALES, state.scale), at(BEATS, state.beat), at(VISUALS, state.visual), its.length];
+    for (const i of its) {
+      const x = Math.round(i.x * 1e4), y = Math.round(i.y * 1e4), r = Math.round(i.r) + 180;
+      b.push(SQ_MAP.get(i.id).idx, x >> 8, x & 255, y >> 8, y & 255, Math.round(i.s * 100), r >> 8, r & 255);
+    }
+    b.push(sum(b));
+    return "SQS2-" + b64u(String.fromCharCode(...b));
+  }
+  function decodeCode(str) {
+    const m = String(str || "").match(/SQS([12])-([A-Za-z0-9_-]+)/);
+    if (!m) throw new Error("That needs to start with SQS2 or SQS1.");
+    const bad = () => new Error("That code looks cut short. Try copying it again.");
+    const item = (idx, x, y, s, r) => SQ[idx] && [x, y, s, r].every(Number.isFinite)
+      ? { id: SQ[idx].id, x: clamp(x, .04, .96), y: clamp(y, .06, .94), s: clamp(s, .45, 1.85), r: clamp(r, -180, 180) } : null;
+    if (m[1] === "1") {
+      let d; try { d = JSON.parse(decodeURIComponent(escape(unb64u(m[2])))); } catch { throw bad(); }
+      if (!d || d.v !== 1 || !Array.isArray(d.i)) throw bad();
+      return { v: 1, matId: (MATS[d.m] || MATS[0]).id, feel: (FEELS[d.f] || FEELS[0])[0], bpm: clamp(Number(d.b) || 96, 70, 140), scale: "penta", beat: "off", visual: "ripples",
+        items: d.i.slice(0, 120).map((r) => Array.isArray(r) ? item(r[0], r[1] / 1000, r[2] / 1000, r[3] / 100, r[4]) : null).filter(Boolean) };
+    }
+    let b; try { b = [...unb64u(m[2])].map((c) => c.charCodeAt(0)); } catch { throw bad(); }
+    if (b.length < 8 || b.length !== 8 + b[6] * 8 || sum(b.slice(0, -1)) !== b[b.length - 1]) throw bad();
+    const items = [];
+    for (let k = 0; k < b[6]; k++) { const o = 7 + k * 8; items.push(item(b[o], (b[o + 1] << 8 | b[o + 2]) / 1e4, (b[o + 3] << 8 | b[o + 4]) / 1e4, b[o + 5] / 100, (b[o + 6] << 8 | b[o + 7]) - 180)); }
+    return { v: 2, matId: (MATS[b[0]] || MATS[0]).id, feel: (FEELS[b[1]] || FEELS[0])[0], bpm: clamp(b[2], 70, 140), scale: (SCALES[b[3]] || SCALES[0]).id,
+      beat: (BEATS[b[4]] || BEATS[0])[0], visual: (VISUALS[b[5]] || VISUALS[0])[0], items: items.filter(Boolean) };
   }
 
-  function decodeCode(str) {
-    let clean = String(str || "").trim();
-    const h = clean.indexOf("#SQS1-"); if (h >= 0) clean = clean.slice(h + 1);
-    const c = clean.indexOf("SQS1-"); if (c >= 0) clean = clean.slice(c);
-    if (!clean.startsWith("SQS1-")) throw new Error("Code must start with SQS1-");
-    let b64 = clean.slice(5).replace(/-/g, "+").replace(/_/g, "/");
-    while (b64.length % 4) b64 += "=";
-    const d = JSON.parse(decodeURIComponent(escape(atob(b64))));
-    if (!d || d.v !== 1 || !Array.isArray(d.i)) throw new Error("Invalid Squish Code");
-    const items = d.i.map(r => {
-      const sq = SQUISHIES[r[0]]; if (!sq) return null;
-      return makeItem({
-        id: sq.id,
-        x: Math.max(0.04, Math.min(0.96, r[1] / 1000)),
-        y: Math.max(0.06, Math.min(0.94, r[2] / 1000)),
-        s: Math.max(0.45, Math.min(1.85, r[3] / 100)),
-        r: Math.max(-180, Math.min(180, r[4])),
-      });
-    }).filter(Boolean);
+  /* ---------------------------------------------------------------- sound */
+  // Everything is synthesised. makeEngine also runs in an OfflineAudioContext, which is how the voices are tested.
+  function makeEngine(ctx) {
+    const G = (v, to) => { const g = ctx.createGain(); g.gain.value = v; if (to) g.connect(to); return g; };
+    const F = (type, f, q, to) => { const n = ctx.createBiquadFilter(); n.type = type; n.frequency.value = f; n.Q.value = q; if (to) n.connect(to); return n; };
+    const post = G(.95);
+    const glue = ctx.createDynamicsCompressor();
+    glue.threshold.value = -15; glue.knee.value = 14; glue.ratio.value = 4.5; glue.attack.value = .004; glue.release.value = .18; glue.connect(post);
+    const drums = G(.9, glue), warm = F("lowpass", 9200, .3, glue), bus = G(.95, warm);
+    // Tape wow: a short, slowly drifting delay under the dry sound.
+    const wow = ctx.createDelay(.05), wowG = G(.32, warm), lfo = ctx.createOscillator(), depth = G(.0016, wow.delayTime);
+    wow.delayTime.value = .013; lfo.frequency.value = .55; lfo.connect(depth); lfo.start(); bus.connect(wow); wow.connect(wowG);
+    const verb = ctx.createConvolver(), len = Math.floor(ctx.sampleRate * 1.9), ir = ctx.createBuffer(2, len, ctx.sampleRate);
+    for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); let lp = 0; for (let i = 0; i < len; i++) { const t = i / len; lp += (rnd(-1, 1) - lp) * lerp(.55, .08, t); d[i] = lp * Math.pow(1 - t, 2.7); } }
+    verb.buffer = ir; verb.connect(G(.55, glue));
+    const send = G(1, verb);
+    const noiseBuf = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate); { const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = rnd(-1, 1); }
+    // Cellophane is a scatter of tiny sharp snaps, not a hiss.
+    const crackle = [0, 1, 2].map(() => {
+      const n = Math.floor(ctx.sampleRate * .34), b = ctx.createBuffer(1, n, ctx.sampleRate), d = b.getChannelData(0);
+      for (let k = 0; k < 42; k++) { const at = Math.floor(Math.pow(Math.random(), 1.6) * (n - 400)), a = rnd(.25, 1), l = rnd(20, 190); for (let i = 0; i < l * 3 && at + i < n; i++) d[at + i] += rnd(-1, 1) * a * Math.exp(-i / l * 2.4); }
+      return b;
+    });
+    const env = (g, t, a, peak, d) => { g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(Math.max(.0002, peak), t + a); g.gain.exponentialRampToValueAtTime(.0001, t + a + d); };
+    const tone = (type, t, freqs, a, peak, d, to) => {
+      const o = ctx.createOscillator(), g = G(0, to); o.type = type; o.frequency.setValueAtTime(freqs[0], t);
+      for (let i = 1; i < freqs.length; i += 2) o.frequency.exponentialRampToValueAtTime(freqs[i + 1], t + freqs[i]);
+      env(g, t, a, peak, d); o.connect(g); o.start(t); o.stop(t + a + d + .02); return o;
+    };
+    const noise = (t, type, freqs, q, a, peak, d, to, buf) => {
+      const s = ctx.createBufferSource(), f = F(type, freqs[0], q), g = G(0, to); s.buffer = buf || noiseBuf;
+      f.frequency.setValueAtTime(freqs[0], t); for (let i = 1; i < freqs.length; i += 2) f.frequency.exponentialRampToValueAtTime(freqs[i + 1], t + freqs[i]);
+      env(g, t, a, peak, d); s.connect(f); f.connect(g); s.start(t, buf ? 0 : rnd(1.2)); s.stop(t + a + d + .02);
+    };
+    const place = (x, wet) => { const g = G(1); let o = g; if (ctx.createStereoPanner) { o = ctx.createStereoPanner(); o.pan.value = clamp((x - .5) * 1.1, -.6, .6); g.connect(o); } o.connect(bus); o.connect(G(wet, send)); return g; };
+    const crinkleAt = (t, v, to) => noise(t, "highpass", [rnd(2300, 3300)], .8, .002, .5 * v, .28, to, crackle[Math.floor(rnd(3))]);
+
+    const VOICE = {
+      jelly(t, hz, v, to) { // juicy bloop that bends up past the note, then a wet shimmer
+        tone("sine", t, [hz * .5, .05, hz * 1.09, .11, hz], .006, .34 * v, .44, to);
+        const f = F("lowpass", hz, 11, to); f.frequency.setValueAtTime(hz * 1.1, t); f.frequency.exponentialRampToValueAtTime(hz * 5.5, t + .06); f.frequency.exponentialRampToValueAtTime(hz * 1.3, t + .26);
+        tone("triangle", t, [hz * .5, .05, hz], .006, .11 * v, .26, f);
+        tone("sine", t + .05, [hz * 3], .01, .034 * v, .55, to); tone("sine", t + .08, [hz * 4.02], .01, .02 * v, .42, to);
+      },
+      mochi(t, hz, v, to) { // marimba bar and kalimba tine over a soft plop
+        tone("sine", t, [hz], .003, .33 * v, .8, to); tone("sine", t, [hz * 3.93], .002, .12 * v, .11, to); tone("sine", t, [hz * 9.2], .001, .035 * v, .035, to);
+        tone("sine", t, [210, .07, 82], .003, .2 * v, .09, to); noise(t, "lowpass", [620], .7, .002, .1 * v, .05, to);
+      },
+      foam(t, hz, v, to) { // pillow pad that swells late and breathes out
+        const f = F("lowpass", 620, .4, to); f.frequency.setValueAtTime(420, t); f.frequency.linearRampToValueAtTime(1500, t + .22); f.frequency.linearRampToValueAtTime(420, t + 1.1);
+        tone("triangle", t, [hz * .9965], .09, .2 * v, 1.05, f); tone("triangle", t, [hz * 1.0035], .11, .2 * v, 1.05, f); tone("sine", t, [hz / 2], .07, .13 * v, .8, f);
+        noise(t + .02, "bandpass", [460, .5, 1700], .6, .17, .075 * v, .46, to);
+      },
+      crinkle(t, hz, v, to) { // snap of cellophane, then a small bell pops through
+        crinkleAt(t, .75 * v, to);
+        const c = ctx.createOscillator(), g = G(0, to), m = ctx.createOscillator(), mg = G(0, c.frequency), f = hz * 2;
+        c.frequency.value = f; m.frequency.value = f * 2.76; mg.gain.setValueAtTime(f * 1.5, t); mg.gain.exponentialRampToValueAtTime(1, t + .3);
+        env(g, t + .012, .002, .15 * v, .65); m.connect(mg); c.connect(g); c.start(t); m.start(t); c.stop(t + .72); m.stop(t + .72);
+        tone("sine", t, [hz * 1.7, .03, hz], .002, .16 * v, .1, to);
+      },
+    };
+    const wetness = { jelly: .3, mochi: .22, foam: .5, crinkle: .32 };
     return {
-      matId: (MATS[d.m] || MATS[0]).id,
-      feel: ["jelly", "foam", "crinkle"][d.f] || "jelly",
-      bpm: Math.max(70, Math.min(140, d.b || 96)),
-      items,
+      post, input: bus,
+      note(material, t, hz, v, x, feel) {
+        const to = place(x, wetness[material]); VOICE[material](t, hz, v, to);
+        if (feel === "crinkle" && material !== "crinkle") crinkleAt(t, .3 * v, to);
+        if (feel === "foam" && material !== "foam") noise(t + .03, "bandpass", [420, .6, 1500], .6, .2, .05 * v, .6, to);
+        if (feel === "jelly") noise(t, "bandpass", [380, .05, 1600, .12, 520], 5, .008, .1 * v, .12, to);
+      },
+      down(t, x, feel) {
+        const to = place(x, .08); tone("sine", t, [150, .09, 66], .004, .26, .11, to);
+        if (feel === "crinkle") crinkleAt(t, .55, to);
+        else if (feel === "foam") noise(t, "bandpass", [900, .3, 360], .7, .05, .11, .3, to);
+        else noise(t, "bandpass", [1500, .1, 420], 4, .01, .22, .12, to);
+      },
+      grain(t, x, feel, depth) { // little sounds while a squishy is being held or kneaded
+        const to = place(x, .06);
+        if (feel === "crinkle") noise(t, "bandpass", [rnd(3000, 6800)], 1.6, .001, rnd(.12, .34), rnd(.012, .045), to);
+        else if (feel === "foam") noise(t, "bandpass", [rnd(380, 760)], .8, .05, .03 + depth * .035, .14, to);
+        else { const f = rnd(340, 620) * (1 + depth * .8); tone("sine", t, [f, .035, f * rnd(1.4, 2.1)], .004, .05, .045, to); noise(t, "bandpass", [f * 2.4], 7, .004, .05, .04, to); }
+      },
+      kick(t, v, root) { tone("sine", t, [128, .055, root * 1.12, .2, root], .003, .72 * v, .3, drums); noise(t, "lowpass", [900], .5, .001, .07 * v, .02, drums); },
+      snare(t, v) { noise(t, "bandpass", [1750], .55, .014, .27 * v, .15, drums); noise(t + .01, "highpass", [5200], .5, .02, .07 * v, .1, drums); tone("sine", t, [205, .05, 165], .004, .11 * v, .07, drums); },
+      hat(t, v, open) { noise(t, "highpass", [7600], .7, .002, .085 * v, open ? .17 : .036, drums); },
+      thud(t, v) { tone("sine", t, [230, .06, 84], .002, .4 * v, .12, bus); noise(t, "bandpass", [1500], 1.5, .001, .16 * v, .03, bus); },
+      click(t, v) { noise(t, "bandpass", [2500], 5, .001, .3 * v, .018, bus); tone("square", t, [1250, .015, 700], .001, .03 * v, .02, bus); },
+      chime(t, hz, v, x) { const to = place(x, .6); tone("sine", t, [hz], .003, .16 * v, .9, to); tone("sine", t, [hz * 2.76], .002, .045 * v, .4, to); tone("sine", t, [hz * 5.4], .002, .018 * v, .2, to); },
+      sweep(t) { noise(t, "bandpass", [600, .35, 7000], .8, .05, .16, .5, send); noise(t, "highpass", [3000], .5, .004, .12, .25, bus); },
     };
   }
 
-  let toastTimer = null;
-  function showToast(msg) {
-    const el = document.getElementById("toast");
-    el.textContent = msg; el.classList.add("show");
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => el.classList.remove("show"), 2300);
+  const audio = { ctx: null, eng: null, an: null, mute: null, wave: null, freq: null, drift: 0, synced: false };
+  function ensureAudio() {
+    if (!audio.ctx) {
+      const Ctx = window.AudioContext || window.webkitAudioContext; if (!Ctx) return null;
+      try { audio.ctx = new Ctx({ latencyHint: "interactive" }); } catch { return null; }
+      const c = audio.ctx; audio.eng = makeEngine(c);
+      // The analyser listens before the mute switch, so the visuals still follow the music with sound off.
+      audio.an = c.createAnalyser(); audio.an.fftSize = 1024; audio.an.smoothingTimeConstant = .72;
+      audio.wave = new Float32Array(1024); audio.freq = new Uint8Array(512);
+      audio.mute = c.createGain(); audio.mute.gain.value = state.sound ? .9 : 0;
+      audio.eng.post.connect(audio.an); audio.eng.post.connect(audio.mute); audio.mute.connect(c.destination);
+    }
+    if (audio.ctx.state !== "running") audio.ctx.resume().catch(() => {});
+    return audio.eng;
+  }
+  const live = () => audio.eng && audio.ctx.state === "running";
+  const sec = () => performance.now() / 1000;
+
+  function pitchOf(it) {
+    const sc = scaleOf(), n = clamp(Math.floor((1 - (it.y - .12) / .76) * 11), 0, 10);
+    return sc.root * Math.pow(2, sc.steps[n] / 12) * (it.s > 1.25 ? .5 : it.s < .72 ? 2 : 1);
+  }
+  const degree = (n) => { const sc = scaleOf(); return sc.root * Math.pow(2, sc.steps[n % 11] / 12 + (n > 10 ? 1 : 0)); };
+  function sing(it, v, when) {
+    if (!live()) return;
+    audio.eng.note(SQ_MAP.get(it.id).mat, when ?? audio.ctx.currentTime, pitchOf(it), v, it.x, state.feel);
   }
 
-  function incSquishCount() {
-    state.squishCount++;
-    document.getElementById("squishCount").textContent = String(state.squishCount);
+  /* ---------------------------------------------------------------- loop
+     One sweep is one bar. Slot 1 of 16 is the downbeat, so a squishy can sit right on it.
+     With the beat on, stamps lean to the nearest 16th so a loose mat still lands in the pocket. */
+  const PATTERN = {
+    soft: { swing: .1, kick: { 0: 1, 8: .85, 10: .4 }, snare: { 4: .7, 12: .75 }, hat: { 0: .5, 2: .8, 4: .5, 6: .8, 8: .5, 10: .8, 12: .5, 14: .9 } },
+    bounce: { swing: .2, kick: { 0: 1, 3: .55, 6: .85, 10: .9 }, snare: { 4: .95, 12: 1, 15: .3 }, hat: { 0: .7, 1: .3, 2: .9, 3: .4, 4: .6, 5: .3, 6: .9, 7: .45, 8: .7, 9: .3, 10: .9, 11: .4, 12: .6, 13: .35, 14: 1, 15: .5 }, open: 14 },
+  };
+  const loop = { t0: 0, sched: 0, last: 0, timer: 0 };
+  const bar = () => 240 / state.bpm;
+  const slotPhase = (k) => { const p = PATTERN[state.beat]; return (k + (p && k % 2 === 0 ? p.swing : 0)) / 16; };
+  function itemPhase(it) { return state.beat === "off" ? it.x : slotPhase(clamp(Math.round(it.x * 16), 1, 15)); }
+  function setBpm(v) {
+    if (state.playing) { const now = sec(), p = (now - loop.t0) / bar(); state.bpm = v; loop.t0 = now - p * bar(); } else state.bpm = v;
+  }
+  function audioTime(t) {
+    const raw = audio.ctx.currentTime - sec();
+    if (!audio.synced || Math.abs(raw - audio.drift) > .06) { audio.drift = raw; audio.synced = true; } else audio.drift += (raw - audio.drift) * .02;
+    return Math.max(audio.ctx.currentTime, t + audio.drift);
+  }
+  function schedule() {
+    const now = sec(), end = now + (document.hidden ? 1.4 : .13);
+    if (!live()) { loop.sched = now; return; }
+    const from = Math.max(loop.sched, now - .02); if (end <= from) return;
+    const L = bar(), hit = (ph, fn) => { const n = Math.ceil((from - loop.t0) / L - ph), t = loop.t0 + (n + ph) * L; if (t >= from && t < end) fn(audioTime(t)); };
+    const crowd = {}; state.items.forEach((i) => { const k = Math.round(i.x * 16); crowd[k] = (crowd[k] || 0) + 1; });
+    state.items.forEach((i) => hit(itemPhase(i), (t) => sing(i, .8 / Math.sqrt(crowd[Math.round(i.x * 16)]), t)));
+    const p = PATTERN[state.beat];
+    if (p) {
+      let root = scaleOf().root; while (root > 62) root /= 2;
+      for (let s = 0; s < 16; s++) { if (p.kick[s] || p.snare[s] || p.hat[s]) hit(slotPhase(s + 1) % 1, (t) => {
+        if (p.kick[s]) audio.eng.kick(t, p.kick[s] * (state.beat === "soft" ? .72 : 1), root);
+        if (p.snare[s]) audio.eng.snare(t, p.snare[s] * (state.beat === "soft" ? .7 : 1));
+        if (p.hat[s]) audio.eng.hat(t, p.hat[s] * rnd(.8, 1), p.open === s);
+      }); }
+    }
+    loop.sched = end;
+  }
+  function setPlaying(on) {
+    if (on === state.playing) return;
+    state.playing = on;
+    if (on) { ensureAudio(); loop.t0 = sec() + .05 - state.phase * bar(); loop.sched = sec(); loop.last = state.phase; loop.timer = setInterval(schedule, 25); }
+    else clearInterval(loop.timer);
+    $("playTxt").textContent = on ? "Pause" : "Play Loop";
+    $("playIco").setAttribute("d", on ? "M2.5 1.5h3v11h-3zM8.5 1.5h3v11h-3z" : "M3 1.2 12.6 7 3 12.8z");
+    $("playLoopBtn").setAttribute("aria-pressed", String(on));
   }
 
-  function triggerSquishVisual(item, intensity = 0.85, playAudio = true) {
-    const meta = SQ_MAP.get(item.id);
-    const feel = state.feel;
-    item.glow = 1.0;
-    if (feel === "foam") {
-      item.slowRise = Math.max(item.slowRise, 0.72 * intensity);
-      item.disp = Math.max(item.disp, 0.52 * intensity);
-      item.vel = -0.25 * intensity;
-    } else {
-      item.disp = Math.max(item.disp, 0.44 * intensity);
-      item.vel = -1.65 * intensity;
+  /* ---------------------------------------------------------------- squishing */
+  const fx = { rings: [], bits: [], lights: [], impulses: [], energy: 0, kick: 0 };
+  function sparkle(x, y, colors, n, power) {
+    if (calm) n = Math.ceil(n / 4);
+    for (let i = 0; i < n && fx.bits.length < 280; i++) {
+      const a = TAU * i / n + rnd(-.3, .3), v = rnd(90, 190) * power;
+      fx.bits.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 60, s: rnd(4, 9.5), c: colors[i % colors.length], k: i % 3, life: 1, d: rnd(1, 1.7), a: rnd(TAU), va: rnd(-5, 5) });
     }
-    if (playAudio) playSquishPop(item, feel, intensity);
-
-    // Expanding jelly shockwave rings
-    state.ripples.push({
-      x: item.x * 1200, y: item.y * 800,
-      r: 36 * item.s, maxR: (155 + 75 * intensity) * item.s,
-      color: meta.accent, alpha: 0.75 * intensity, width: 5.5,
-    });
-    if (intensity > 0.65) {
-      state.ripples.push({
-        x: item.x * 1200, y: item.y * 800,
-        r: 20 * item.s, maxR: (110 + 50 * intensity) * item.s,
-        color: "#ffffff", alpha: 0.55 * intensity, width: 3,
-      });
+  }
+  function squish(it, power, opt = {}) {
+    const m = SQ_MAP.get(it.id), x = it.x * W, y = it.y * H;
+    it.glow = 1; it.crk = rnd(1e4);
+    if (state.feel === "foam") { it.rise = Math.max(it.rise * (1 - smooth(it.riseT / 1.4)), .78 * power); it.riseT = 0; it.sqV += 1.2 * power; }
+    else it.sqV += (state.feel === "crinkle" ? 5.4 : 7.6) * power;
+    if (opt.sound !== false) sing(it, clamp(.62 + power * .3, .4, 1.05));
+    fx.energy = Math.min(1, fx.energy + .35 * power);
+    fx.rings.push({ x, y, r: 50 * it.s, v: 330 + 130 * power, c: m.accent, a: .85, w: 6 }); if (fx.rings.length > 24) fx.rings.shift();
+    fx.lights.push({ x, y, c: m.accent, a: 1, r: 90 * it.s }); if (fx.lights.length > 14) fx.lights.shift();
+    sparkle(x, y, [m.accent, "#ffffff", "#ffe08a", "#ffd3e6"], Math.round((opt.loop ? 5 : 8) + power * 7), .8 + power * .5);
+    if (state.visual === "confetti") confettiBurst(x, y, m.accent, power);
+    // The wobble travels: neighbours feel it when the ring gets there.
+    for (const o of state.items) {
+      if (o === it) continue;
+      const dx = (o.x - it.x) * W, dy = (o.y - it.y) * H, d = Math.hypot(dx, dy) || 1;
+      if (d < 340) fx.impulses.push({ o, t: d / 900, f: (1 - d / 340) * power * (opt.loop ? .55 : 1), ux: dx / d, uy: dy / d });
     }
+  }
+  function collect(id) {
+    const card = cards.get(id), fresh = !state.collected.has(id);
+    if (!fresh) return false;
+    state.collected.add(id); card.classList.add("got", "fresh"); setTimeout(() => card.classList.remove("fresh"), 800);
+    renderCollected(); $("meter").classList.remove("lit"); void $("meter").offsetWidth; $("meter").classList.add("lit");
+    if (state.collected.size === SQ.length) setTimeout(() => { for (let i = 0; i < 6; i++) sparkle(rnd(150, 1050), rnd(120, 520), PASTELS, 26, 2); toast("All 48 collected. Every tray is full!"); }, 900);
+    return true;
+  }
+  const countSquish = () => { $("squishCount").textContent = String(++state.squishCount); };
 
-    // Floating pastel micro-sparkles, hearts & foam bubbles
-    const pCount = Math.round(7 + intensity * 10);
-    const colors = [meta.accent, "#ffffff", "#ffe2f0", "#c9f2e4", "#ffe99e"];
-    for (let i = 0; i < pCount; i++) {
-      const a = (Math.PI * 2 * i) / pCount + (Math.random() - 0.5) * 0.4;
-      const spd = 1.2 + Math.random() * (2.6 + intensity * 2.2);
-      state.particles.push({
-        x: item.x * 1200, y: item.y * 800,
-        vx: Math.cos(a) * spd, vy: Math.sin(a) * spd - 1.1,
-        size: 4 + Math.random() * 5.5,
-        color: colors[i % colors.length],
-        shape: i % 3 === 0 ? "star" : (i % 3 === 1 ? "bubble" : "heart"),
-        life: 1.0, decay: 0.02 + Math.random() * 0.012,
-      });
+  /* ---------------------------------------------------------------- physics */
+  const holds = new Map();
+  function physics(dt) {
+    const K = { jelly: [190, 6.2, 120, 5], foam: [70, 13, 80, 13], crinkle: [300, 15, 190, 12] }[state.feel];
+    const held = new Set([...holds.values()].map((h) => h.it));
+    for (let i = fx.impulses.length - 1; i >= 0; i--) {
+      const p = fx.impulses[i]; if ((p.t -= dt) > 0) continue;
+      p.o.sqV += 2.8 * p.f; p.o.pvx += p.ux * 420 * p.f; p.o.pvy += p.uy * 260 * p.f; fx.impulses.splice(i, 1);
     }
-
-    // Sympathetic soft-body wobble on nearby squishies!
-    for (const other of state.items) {
-      if (other.uid === item.uid) continue;
-      const d = Math.hypot(other.x - item.x, other.y - item.y);
-      if (d < 0.28) {
-        const push = (1 - d / 0.28) * 0.28 * intensity;
-        other.vel -= push * 3.0;
-        other.disp = Math.min(0.6, other.disp + push * 0.5);
+    for (const it of state.items) {
+      const h = held.has(it), give = SQ_MAP.get(it.id).mat === "jelly" ? .88 : 1;
+      it.press = h ? it.press + (1 - it.press) * (1 - Math.exp(-dt * (state.feel === "foam" ? 3 : 5.5))) : it.press * Math.exp(-dt * 16);
+      it.riseT += dt;
+      if (it.tx !== null) {
+        const nx = lerp(it.x, it.tx, 1 - Math.exp(-dt * 15)), ny = lerp(it.y, it.ty, 1 - Math.exp(-dt * 15));
+        it.pvx += (nx - it.x) * W * 16; it.pvy += (ny - it.y) * H * 16; it.x = nx; it.y = ny;
+        if (!h && Math.hypot((it.tx - nx) * W, (it.ty - ny) * H) < 1) it.tx = it.ty = null;
       }
+      for (let n = 0, s = dt / 2; n < 2; n++) {
+        it.sqV += (-K[0] * give * it.sq - K[1] * give * it.sqV) * s; it.sq = clamp(it.sq + it.sqV * s, -.5, .9);
+        const gx = h && it.gx || 0, gy = h && it.gy || 0;
+        it.pvx += (-K[2] * (it.px - gx) - K[3] * it.pvx) * s; it.pvy += (-K[2] * (it.py - gy) - K[3] * it.pvy) * s;
+        it.px = clamp(it.px + it.pvx * s, -120, 120); it.py = clamp(it.py + it.pvy * s, -120, 120);
+      }
+      it.glow = Math.max(it.press * .7, it.glow - dt * 1.7); it.pop = Math.min(1, it.pop + dt * 5);
     }
   }
+  const riseOf = (it) => it.riseT > 1.6 ? 0 : it.rise * (1 - smooth((it.riseT - .06) / 1.4));
 
-  function getBox(item) {
-    const meta = SQ_MAP.get(item.id);
-    const base = 188;
-    const ratio = base / Math.max(meta.sw, meta.sh);
-    return { cx: item.x * 1200, cy: item.y * 800, w: meta.sw * ratio * item.s, h: meta.sh * ratio * item.s };
+  /* ---------------------------------------------------------------- drawing: squishies */
+  const canvas = $("squishCanvas"), ctx = canvas.getContext("2d");
+  let K = 1, sheets = [];
+  const shadows = new Map(), scratch = document.createElement("canvas"), sctx = scratch.getContext("2d");
+  function boxOf(it) { const m = SQ_MAP.get(it.id), k = 188 / Math.max(m.sw, m.sh) * it.s; return { w: m.sw * k, h: m.sh * k }; }
+  function shadowOf(m) {
+    let c = shadows.get(m.id); if (c) return c;
+    c = document.createElement("canvas"); const pad = 26, k = .5; c.width = m.sw * k + pad * 2; c.height = m.sh * k + pad * 2;
+    const g = c.getContext("2d"); g.shadowColor = "#2c1038"; g.shadowBlur = 11; g.shadowOffsetX = 2000;
+    g.drawImage(sheets[m.sheet], m.sx, m.sy, m.sw, m.sh, pad - 2000, pad, m.sw * k, m.sh * k); c.pad = pad / k; shadows.set(m.id, c); return c;
   }
+  function rr(c, x, y, w, h, r) { c.beginPath(); if (c.roundRect) c.roundRect(x, y, w, h, r); else c.rect(x, y, w, h); }
+  const alpha = (hex, a) => hex + Math.round(clamp(a, 0, 1) * 255).toString(16).padStart(2, "0");
 
-  function drawStar(c, x, y, r) {
-    c.beginPath();
-    for (let i = 0; i < 8; i++) {
-      const a = (i * Math.PI) / 4;
-      const rad = i % 2 === 0 ? r : r * 0.34;
-      if (i === 0) c.moveTo(x + Math.cos(a) * rad, y + Math.sin(a) * rad);
-      else c.lineTo(x + Math.cos(a) * rad, y + Math.sin(a) * rad);
+  // The soft body: the sprite is cut into thin rows that squash, bulge and lean on their own, standing on its base.
+  function drawBody(c, m, w, h, sq, lean, hy, wob, t) {
+    const img = sheets[m.sheet];
+    if (Math.abs(sq) < .012 && Math.abs(lean) < .8 && Math.abs(wob) < .3) { c.drawImage(img, m.sx, m.sy, m.sw, m.sh, -w / 2, -h / 2, w, h); return; }
+    const N = 54, rows = [], sh = m.sh / N; let total = 0;
+    for (let i = 0; i < N; i++) { const v = (i + .5) / N, g = Math.exp(-Math.pow((v - hy) / .27, 2)), k = Math.max(.25, 1 - sq * (.34 + .36 * g)); rows.push(k); total += k; }
+    let y = h / 2 - total * h / N;
+    for (let i = 0; i < N; i++) {
+      const v = (i + .5) / N, wd = w * (1 + sq * (.2 + .44 * Math.sin(Math.PI * Math.pow(v, .85)))), dh = rows[i] * h / N;
+      const dx = lean * Math.pow(1 - v, 1.3) + wob * Math.sin(v * 5.4 - t * 17) * (1 - v * .7), over = i < N - 1 ? 1.3 : 0;
+      c.drawImage(img, m.sx, m.sy + i * sh, m.sw, sh + over, -wd / 2 + dx, y, wd, dh + over * dh / sh); y += dh;
     }
-    c.closePath(); c.fill();
+  }
+  function drawPouch(c, it, w, h, sq, dark) {
+    const pw = w * 1.2 + 14, ph = h * 1.16 + 34, x = -pw / 2, y = -ph / 2, n = 15, zig = 5;
+    c.beginPath(); c.moveTo(x, y);
+    for (let i = 1; i <= n * 2; i++) c.lineTo(x + pw * i / (n * 2), y + (i % 2 ? zig : 0));
+    c.quadraticCurveTo(x + pw + 6 + sq * 18, 0, x + pw, y + ph);
+    for (let i = n * 2 - 1; i >= 0; i--) c.lineTo(x + pw * i / (n * 2), y + ph - (i % 2 ? zig : 0));
+    c.quadraticCurveTo(x - 6 - sq * 18, 0, x, y); c.closePath();
+    const g = c.createLinearGradient(x, y, x + pw, y + ph);
+    g.addColorStop(0, "rgba(255,255,255,.5)"); g.addColorStop(.26, "rgba(236,226,255,.1)"); g.addColorStop(.46, "rgba(255,255,255,.26)"); g.addColorStop(.58, "rgba(222,244,255,.06)"); g.addColorStop(1, "rgba(255,255,255,.36)");
+    c.fillStyle = g; c.fill(); c.lineWidth = 1.6; c.strokeStyle = dark ? "rgba(255,255,255,.55)" : "rgba(146,112,176,.42)"; c.stroke();
+    c.save(); c.clip();
+    c.strokeStyle = dark ? "rgba(255,255,255,.3)" : "rgba(146,112,176,.22)"; c.lineWidth = 1.2;
+    for (const s of [y + 9, y + 14, y + ph - 9, y + ph - 14]) { c.beginPath(); c.moveTo(x, s); c.lineTo(x + pw, s); c.stroke(); }
+    let seed = it.crk + it.uid * 7.3; const r = () => { seed = Math.sin(seed * 91.7 + 13.1) * 4e4; return seed -= Math.floor(seed); };
+    c.lineCap = "round";
+    for (let i = 0; i < 7; i++) { // folds catch the light in a new place each time the bag is touched
+      const cx = i % 2 ? x : x + pw, cy = y + ph * r(), ex = cx + (i % 2 ? 1 : -1) * pw * (.05 + r() * .13), ey = cy + (r() - .5) * ph * .22;
+      c.strokeStyle = `rgba(255,255,255,${.3 + r() * .4})`; c.lineWidth = 1 + r() * 2; c.beginPath(); c.moveTo(cx, cy); c.quadraticCurveTo((cx + ex) / 2, cy + (r() - .5) * 16, ex, ey); c.stroke();
+    }
+    c.strokeStyle = "rgba(255,255,255,.75)"; c.lineWidth = 6; c.beginPath(); c.moveTo(x + 13, y + 30); c.quadraticCurveTo(x + 7, y + ph * .4, x + 14, y + ph * .6); c.stroke();
+    c.lineWidth = 3; c.beginPath(); c.moveTo(x + 23, y + 30); c.lineTo(x + 21, y + ph * .3); c.stroke();
+    c.restore();
+  }
+  function drawSquishy(c, it, still, t) {
+    const m = SQ_MAP.get(it.id), { w, h } = boxOf(it), dark = mat().dark;
+    const rise = still ? 0 : riseOf(it), sq = still ? 0 : clamp(it.press * .47 + it.sq * .6 + rise * .5, -.32, .68);
+    const pull = still ? 0 : Math.hypot(it.px, it.py), e = Math.min(.3, pull / 300), th = Math.atan2(it.py, it.px);
+    const grow = it.pop < 1 && !still ? .5 + .5 * (1 + 1.9 * Math.pow(it.pop - 1, 3) + .9 * Math.pow(it.pop - 1, 2)) : 1;
+    if (it.pop <= 0 && !still) return;
+    c.save(); c.translate(it.x * W + (still ? 0 : it.px * .3), it.y * H + (still ? 0 : it.py * .3));
+    if (it.glow > .03 && !still) {
+      const r = Math.max(w, h) * .82, g = c.createRadialGradient(0, 0, r * .2, 0, 0, r);
+      g.addColorStop(0, alpha(m.accent, it.glow * (dark ? .6 : .5))); g.addColorStop(1, alpha(m.accent, 0)); c.fillStyle = g; c.beginPath(); c.arc(0, 0, r, 0, TAU); c.fill();
+    }
+    if (e > .008) { c.rotate(th); c.scale(1 + e, 1 - e * .55); c.rotate(-th); }
+    c.rotate(it.r * Math.PI / 180); c.scale(grow, grow);
+    const s = shadowOf(m), k = w / m.sw, sw = (m.sw + s.pad * 2) * k * (1 + sq * .4), shh = (m.sh + s.pad * 2) * k * (1 - sq * .5), base = h / 2 + s.pad * k * (1 - sq * .5);
+    c.globalAlpha *= dark ? .62 : .3; c.drawImage(s, -sw / 2 + 2, base - shh + 9 * (1 - clamp(sq, 0, 1) * .8), sw, shh); c.globalAlpha /= dark ? .62 : .3;
+    const wob = still ? 0 : clamp(it.sqV * .85, -5, 5) * (state.feel === "jelly" ? 1 : .3), lean = still ? 0 : clamp(it.px * .24, -24, 24);
+    const wet = still ? 0 : clamp(Math.max(it.press, rise * .8, Math.abs(it.sq) * 1.1), 0, 1);
+    if (wet < .06) drawBody(c, m, w, h, sq, lean, it.hy, wob, t);
+    else {
+      // Light sits on the squishy itself: draw it aside, paint the dimple and gloss only where there is body, then place it.
+      const R = Math.ceil(Math.max(w, h) * 1.05), S = Math.ceil(R * 2 * K);
+      if (scratch.width < S) scratch.width = scratch.height = S;
+      sctx.setTransform(1, 0, 0, 1, 0, 0); sctx.globalCompositeOperation = "source-over"; sctx.clearRect(0, 0, S, S); sctx.setTransform(K, 0, 0, K, S / 2, S / 2);
+      drawBody(sctx, m, w, h, sq, lean, it.hy, wob, t); sctx.globalCompositeOperation = "source-atop";
+      const top = h / 2 - h * (1 - sq * .58), dx = (it.hx - .5) * w, dy = lerp(top, h / 2, it.hy), r = Math.max(w, h) * (.24 + .12 * wet), soft = state.feel === "foam" || m.mat === "foam";
+      const disc = (x, y, r0, r1, stops) => { const g = sctx.createRadialGradient(x, y, r0, x, y, r1); stops.forEach(([o, col]) => g.addColorStop(o, col)); sctx.fillStyle = g; sctx.fillRect(-R, -R, R * 2, R * 2); };
+      if (!soft) disc(-dx * .5, h * .34, 0, w * .62, [[0, alpha(m.accent, .42 * wet)], [1, alpha(m.accent, 0)]]);
+      disc(dx, dy, 0, r, [[0, `rgba(84,24,72,${(soft ? .34 : .26) * wet})`], [.55, `rgba(84,24,72,${.13 * wet})`], [1, "rgba(84,24,72,0)"]]);
+      if (soft) disc(dx, dy + r * .16, r * .72, r * 1.2, [[0, "rgba(255,255,255,0)"], [.5, `rgba(255,250,240,${.34 * wet})`], [1, "rgba(255,255,255,0)"]]);
+      else {
+        disc(dx, dy, r * .74, r * 1.12, [[0, "rgba(255,255,255,0)"], [.5, `rgba(255,255,255,${.5 * wet})`], [1, "rgba(255,255,255,0)"]]);
+        sctx.fillStyle = `rgba(255,255,255,${.62 * wet})`; sctx.beginPath(); sctx.ellipse(-w * .2 + lean * .7, top + h * .17, w * .17, h * .045, -.4, 0, TAU); sctx.fill();
+        sctx.beginPath(); sctx.ellipse(w * .03 + lean * .7, top + h * .125, w * .03, h * .024, -.2, 0, TAU); sctx.fill();
+      }
+      c.drawImage(scratch, 0, 0, S, S, -S / 2 / K, -S / 2 / K, S / K, S / K);
+    }
+    if (state.feel === "crinkle") { c.save(); c.translate(lean * .3, h / 2); c.scale(1 + sq * .34, 1 - sq * .46); c.translate(0, -h / 2); drawPouch(c, it, w, h, sq, dark); c.restore(); }
+    c.restore();
   }
 
-  function drawHeart(c, x, y, r) {
+  /* ---------------------------------------------------------------- drawing: the mat and its four moods */
+  const au = { bass: 0, mid: 0, high: 0, level: 0 };
+  let bgCache = null, bgKey = "";
+  function paintMat(c, scale) {
+    const m = mat(), key = m.id + state.visual + scale;
+    if (key !== bgKey) {
+      bgCache = document.createElement("canvas"); bgCache.width = W * scale; bgCache.height = H * scale; bgKey = key;
+      const b = bgCache.getContext("2d"); b.scale(scale, scale);
+      const g = b.createLinearGradient(0, 0, 0, H); g.addColorStop(0, m.bg); g.addColorStop(1, m.bg2); b.fillStyle = g; b.fillRect(0, 0, W, H);
+      if (m.id === "bakery") { b.fillStyle = m.line; for (let i = 0; i < 24; i += 2) b.fillRect(i * 50, 0, 50, H); for (let i = 0; i < 16; i += 2) b.fillRect(0, i * 50, W, 50); }
+      else if (state.visual !== "ripples") { b.fillStyle = m.line; for (let x = 40; x < W; x += 40) for (let y = 40; y < H; y += 40) { b.beginPath(); b.arc(x, y, 1.8, 0, TAU); b.fill(); } }
+      const l = b.createRadialGradient(W * .3, 0, 0, W * .3, 0, W * .8); l.addColorStop(0, m.dark ? "rgba(255,210,240,.09)" : "rgba(255,255,255,.6)"); l.addColorStop(1, "rgba(255,255,255,0)"); b.fillStyle = l; b.fillRect(0, 0, W, H);
+    }
+    c.drawImage(bgCache, 0, 0, W, H);
+  }
+  function listen(dt) {
+    let b = 0, m = 0, h = 0;
+    if (live()) {
+      audio.an.getFloatTimeDomainData(audio.wave); audio.an.getByteFrequencyData(audio.freq);
+      const f = audio.freq, avg = (a, z) => { let s = 0; for (let i = a; i < z; i++) s += f[i]; return s / (z - a) / 255; };
+      b = Math.pow(avg(1, 5), 1.6); m = avg(5, 34); h = avg(60, 220) * 1.7;
+    }
+    fx.energy *= Math.exp(-dt * 2.6); fx.kick *= Math.exp(-dt * 7);
+    const go = (k, v) => { au[k] += (v - au[k]) * (1 - Math.exp(-dt * (v > au[k] ? 30 : 6))); };
+    go("bass", clamp(b + fx.kick * .25, 0, 1)); go("mid", clamp(m + fx.energy * .2, 0, 1)); go("high", clamp(h, 0, 1)); go("level", clamp(b * .5 + m * .7 + fx.energy * .3, 0, 1));
+  }
+  const waveAt = (u) => live() ? audio.wave[Math.floor(clamp(u, 0, 1) * 1023)] : 0;
+  const binAt = (u) => live() ? audio.freq[Math.floor(2 + Math.pow(clamp(u, 0, 1), 1.8) * 150)] / 255 : 0;
+
+  function drawRings(c, faint) {
+    for (const r of fx.rings) {
+      c.globalAlpha = clamp(r.a, 0, 1) * faint; c.strokeStyle = r.c; c.lineWidth = r.w * (.35 + r.a * .8); c.beginPath();
+      for (let i = 0; i <= 72; i++) { const a = TAU * i / 72, rad = r.r + waveAt(Math.abs(i / 36 - 1) * .5) * 42 * r.a; const x = r.x + Math.cos(a) * rad, y = r.y + Math.sin(a) * rad; i ? c.lineTo(x, y) : c.moveTo(x, y); }
+      c.stroke();
+    }
+    c.globalAlpha = 1;
+  }
+  function vRipples(c) { // the mat as a pool: dots ride each ring as it passes
+    const m = mat(), base = 2.1 + au.bass * 1.7;
+    c.fillStyle = m.ink; const lit = [];
+    c.globalAlpha = m.dark ? .3 : .24; c.beginPath();
+    for (let gy = 0; gy < 20; gy++) for (let gx = 0; gx < 30; gx++) {
+      let x = 20 + gx * 40, y = 20 + gy * 40, best = 0, col = null, ox = 0, oy = 0;
+      for (const r of fx.rings) { const dx = x - r.x, dy = y - r.y, d = Math.sqrt(dx * dx + dy * dy) || 1, q = 1 - Math.abs(d - r.r) / 58; if (q > 0) { const f = q * q * r.a; ox += dx / d * 15 * f; oy += dy / d * 15 * f; if (f > best) { best = f; col = r.c; } } }
+      if (best > .04) lit.push([x + ox, y + oy, base + best * 7.5, col, best]); else { c.moveTo(x + base, y); c.arc(x, y, base, 0, TAU); }
+    }
+    c.fill();
+    for (const [x, y, r, col, a] of lit) { c.globalAlpha = .35 + a * .65; c.fillStyle = col; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill(); }
+    c.globalAlpha = 1; drawRings(c, .8);
+  }
+  const strips = new Map();
+  function strip(hex) {
+    let s = strips.get(hex); if (s) return s;
+    s = document.createElement("canvas"); s.width = 4; s.height = 256; const g = s.getContext("2d"), l = g.createLinearGradient(0, 0, 0, 256);
+    l.addColorStop(0, alpha(hex, 0)); l.addColorStop(.45, alpha(hex, .5)); l.addColorStop(.86, alpha(hex, .95)); l.addColorStop(1, alpha(hex, 0)); g.fillStyle = l; g.fillRect(0, 0, 4, 256); strips.set(hex, s); return s;
+  }
+  function vAurora(c, t) { // curtains whose height is the spectrum itself, low notes on the left
+    const dark = mat().dark, cols = dark ? ["#5df2c4", "#6fb4ff", "#b48bff", "#ff8fcb"] : ["#6fd6b6", "#82b9f7", "#b797f3", "#fb93be"];
+    c.save(); c.globalCompositeOperation = dark ? "lighter" : "source-over";
+    cols.forEach((col, k) => {
+      const s = strip(col), n = 160, cw = W / n;
+      for (let i = 0; i < n; i++) {
+        const u = i / n, f = Math.sin(u * 5.2 + t * (.33 + k * .06) + k * 1.9), g = Math.sin(u * 13 - t * .7 + k * 3.1);
+        const q = u + k * .13, e = binAt(q > 1 ? 2 - q : q), y = 470 + k * 52 + f * 74 + g * 20, h = 170 + 70 * g * f + e * 330 + au.bass * 110;
+        c.globalAlpha = clamp((dark ? .16 : .26) + .09 * Math.sin(u * 31 + t * 1.1 + k * 2) + e * .32 + au.level * .08, .04, .62);
+        const x0 = Math.round(i * cw * K) / K, x1 = Math.round((i + 1) * cw * K) / K; c.drawImage(s, 0, 0, 4, 256, x0, y - h, x1 - x0, h + 60);
+      }
+    });
+    for (const l of fx.lights) { const s = strip(l.c); for (let i = -7; i <= 7; i++) { c.globalAlpha = l.a * Math.exp(-i * i / 14) * .75; c.drawImage(s, 0, 0, 4, 256, Math.round((l.x + i * 12) * K) / K, l.y - 380 * (1.3 - l.a * .3) + i * i * 2, 12, 440); } }
+    c.restore(); drawRings(c, .3);
+  }
+  let paper = null;
+  const newPaper = (x, y) => ({ x: x ?? rnd(W), y: y ?? rnd(-60, H), vx: 0, vy: 0, s: rnd(7, 14), c: PASTELS[Math.floor(rnd(6))], k: Math.floor(rnd(4)), a: rnd(TAU), va: rnd(-2.4, 2.4), f: rnd(TAU), d: rnd(.6, 1.35), extra: 0 });
+  function confettiBurst(x, y, col, power) { if (!paper) return; for (let i = 0; i < (calm ? 4 : 13) && paper.length < 240; i++) { const p = newPaper(x, y), a = rnd(TAU); p.vx = Math.cos(a) * rnd(120, 420) * power; p.vy = Math.sin(a) * rnd(120, 380) * power - 230; if (i % 2) p.c = col; p.extra = 1; paper.push(p); } }
+  function shape(c, k, s) {
     c.beginPath();
-    c.moveTo(x, y + r * 0.6);
-    c.bezierCurveTo(x - r, y, x - r, y - r * 0.85, x, y - r * 0.25);
-    c.bezierCurveTo(x + r, y - r * 0.85, x + r, y, x, y + r * 0.6);
+    if (k === 0) { if (c.roundRect) c.roundRect(-s, -s * .32, s * 2, s * .64, s * .32); else c.rect(-s, -s * .32, s * 2, s * .64); }
+    else if (k === 1) { c.moveTo(0, s * .8); c.bezierCurveTo(-s * 1.5, -s * .2, -s * .7, -s * 1.2, 0, -s * .35); c.bezierCurveTo(s * .7, -s * 1.2, s * 1.5, -s * .2, 0, s * .8); }
+    else if (k === 2) { for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? s * .5 : s; c.lineTo(Math.cos(a) * r, Math.sin(a) * r); } c.closePath(); }
+    else c.arc(0, 0, s * .6, 0, TAU);
     c.fill();
   }
-
-  function drawMatBackground(c, W, H, mat) {
-    const grad = c.createLinearGradient(0, 0, 0, H);
-    grad.addColorStop(0, mat.bg);
-    grad.addColorStop(1, mat.bg2);
-    c.fillStyle = grad;
-    c.fillRect(0, 0, W, H);
-
-    // Subtle tactile silicone desk-mat grid (or bakery gingham)
-    const step = W / 24;
-    if (mat.id === "bakery") {
-      c.fillStyle = "rgba(240, 194, 134, 0.14)";
-      for (let gx = 0; gx < 24; gx += 2) c.fillRect(gx * step, 0, step, H);
-      for (let gy = 0; gy < 16; gy += 2) c.fillRect(0, gy * step, W, step);
-    } else {
-      c.strokeStyle = mat.grid;
-      c.lineWidth = Math.max(1, W / 900);
-      c.beginPath();
-      for (let x = step; x < W; x += step) { c.moveTo(x, 0); c.lineTo(x, H); }
-      for (let y = step; y < H; y += step) { c.moveTo(0, y); c.lineTo(W, y); }
-      c.stroke();
+  function vConfetti(c, t, dt) { // paper drifts down, and the kick bounces it back up
+    if (!paper) paper = Array.from({ length: calm ? 34 : 95 }, () => newPaper());
+    const lift = fx.kick * 620 + au.bass * 90;
+    for (let i = paper.length - 1; i >= 0; i--) {
+      const p = paper[i]; p.vx *= Math.exp(-dt * 2.2); p.vy += (46 * p.d - lift * p.d - p.vy) * (1 - Math.exp(-dt * 3.4));
+      p.x += (p.vx + Math.sin(t * 1.4 + p.f) * 24) * dt; p.y += p.vy * dt; p.a += p.va * dt * (1 + au.high * 6);
+      if (p.y > H + 20) { if (p.extra) { paper.splice(i, 1); continue; } p.y = -16; p.x = rnd(W); } if (p.y < -90) p.y = -90;
+      c.save(); c.translate(p.x, p.y); c.rotate(p.a); c.scale(1, .45 + .55 * Math.abs(Math.cos(t * 2.1 * p.d + p.f))); c.globalAlpha = .88; c.fillStyle = p.c; shape(c, p.k, p.s * (1 + au.mid * .35)); c.restore();
     }
-
-    // Subtle horizontal pitch guide bands (very faint, hints that height = pitch)
-    c.strokeStyle = mat.dark ? "rgba(255,220,245,0.06)" : "rgba(180,120,150,0.08)";
-    c.lineWidth = Math.max(1, W / 800);
-    c.setLineDash([W / 120, W / 90]);
-    for (let i = 1; i <= 4; i++) {
-      const y = (H * i) / 5;
-      c.beginPath(); c.moveTo(0, y); c.lineTo(W, y); c.stroke();
+    drawRings(c, .32);
+  }
+  const discs = new Map();
+  function disc(hex) {
+    let s = discs.get(hex); if (s) return s;
+    s = document.createElement("canvas"); s.width = s.height = 200; const g = s.getContext("2d"), l = g.createRadialGradient(100, 100, 0, 100, 100, 98);
+    l.addColorStop(0, alpha(hex, .5)); l.addColorStop(.8, alpha(hex, .62)); l.addColorStop(.92, alpha(hex, .95)); l.addColorStop(1, alpha(hex, 0)); g.fillStyle = l; g.fillRect(0, 0, 200, 200); discs.set(hex, s); return s;
+  }
+  let orbs = null;
+  function vBokeh(c, t) { // out-of-focus lanterns, each tuned to its own slice of the sound
+    const dark = mat().dark;
+    if (!orbs) orbs = Array.from({ length: 30 }, (_, i) => ({ x: rnd(W), y: rnd(H), z: rnd(.35, 1), c: i % 6, f: rnd(TAU), b: (i % 15) / 15 }));
+    const cols = state.matId === "dusk" ? ["#ffb36b", "#ff8f7a", "#ffd58a", "#ff9ec4", "#ffc48a", "#c79bff"] : PASTELS;
+    c.save(); c.globalCompositeOperation = dark ? "lighter" : "source-over";
+    for (const o of orbs) {
+      const e = binAt(o.b), r = (30 + 62 * o.z) * (1 + e * .55 + au.bass * .28), x = (o.x + t * 11 * o.z) % (W + 240) - 120, y = o.y + Math.sin(t * .5 + o.f) * 26 - au.bass * 22 * o.z;
+      c.globalAlpha = clamp((dark ? .15 : .24) + .07 * Math.sin(t * .9 + o.f * 2) + e * .36, .05, .7); c.drawImage(disc(cols[o.c]), x - r, y - r, r * 2, r * 2);
     }
-    c.setLineDash([]);
+    for (const l of fx.lights) { const r = l.r * (2.3 - l.a); c.globalAlpha = l.a * .7; c.drawImage(disc(l.c), l.x - r, l.y - r, r * 2, r * 2); }
+    c.restore(); drawRings(c, .3);
+  }
+  function drawRibbon(c, t) {
+    const m = mat(), y0 = 744, n = 220, pts = []; let peak = .06, from = 0;
+    if (live()) { for (let i = 0; i < 1024; i++) peak = Math.max(peak, Math.abs(audio.wave[i])); for (let i = 1; i < 400; i++) if (audio.wave[i - 1] < 0 && audio.wave[i] >= 0) { from = i; break; } }
+    const amp = 46 * Math.min(1, peak * 5) / peak;
+    for (let i = 0; i <= n; i++) { const u = i / n, v = live() ? audio.wave[from + Math.floor(u * 620)] : 0; pts.push([u * W, v * amp * Math.pow(Math.sin(Math.PI * u), .55) + Math.sin(u * 9 + t * 1.3) * 2.2]); }
+    const g = c.createLinearGradient(0, 0, W, 0), cols = m.dark ? ["#ff9ed0", "#b79bff", "#7fe7d0", "#ffd08a"] : [m.ink, "#a678e8", "#3da98c", m.ink]; cols.forEach((k, i) => g.addColorStop(i / 3, k));
+    const line = (s) => { c.beginPath(); pts.forEach(([x, v], i) => i ? c.lineTo(x, y0 + v * s) : c.moveTo(x, y0 + v * s)); };
+    c.save(); c.lineJoin = c.lineCap = "round"; c.fillStyle = g; c.strokeStyle = g; c.globalAlpha = m.dark ? .24 : .17;
+    c.beginPath(); pts.forEach(([x, v], i) => i ? c.lineTo(x, y0 - Math.abs(v) * 1.2 - 3) : c.moveTo(x, y0 - 3)); for (let i = n; i >= 0; i--) c.lineTo(pts[i][0], y0 + Math.abs(pts[i][1]) * 1.2 + 3); c.fill();
+    c.globalAlpha = .3; c.lineWidth = 9; line(1); c.stroke(); c.globalAlpha = .95; c.lineWidth = 3.4; line(1); c.stroke();
+    c.globalAlpha = .85; c.lineWidth = 1.1; c.strokeStyle = "#fff"; line(1); c.stroke(); c.restore();
+  }
+  function drawPlayhead(c) {
+    const m = mat(), x = state.phase * W, bead = 9 + fx.kick * 8;
+    for (let b = 0; b < 4; b++) { const bx = W * (1 + b * 4) / 16, near = clamp(1 - Math.abs(x - bx) / 60, 0, 1); c.globalAlpha = state.playing ? .4 + near * .6 : .28; c.fillStyle = m.ink; rr(c, bx - 9 - near * 5, 10, 18 + near * 10, 6, 3); c.fill(); }
+    c.globalAlpha = 1; if (!state.playing) return;
+    const g = c.createLinearGradient(x - 130, 0, x, 0); g.addColorStop(0, alpha(m.ink, 0)); g.addColorStop(1, alpha(m.ink, .26)); c.fillStyle = g; c.fillRect(x - 130, 0, 130, H);
+    c.fillStyle = m.dark ? "#ffe3f1" : m.ink; c.fillRect(x - 1.5, 0, 3, H); c.beginPath(); c.arc(x, 13, bead, 0, TAU); c.arc(x, 787, bead * .7, 0, TAU); c.fill();
+  }
+  function drawBits(c, dt) {
+    for (let i = fx.bits.length - 1; i >= 0; i--) {
+      const p = fx.bits[i]; p.life -= dt * p.d; if (p.life <= 0) { fx.bits.splice(i, 1); continue; }
+      p.vy += 190 * dt; p.vx *= Math.exp(-dt * 1.3); p.x += p.vx * dt; p.y += p.vy * dt; p.a += p.va * dt;
+      c.save(); c.translate(p.x, p.y); c.globalAlpha = Math.min(1, p.life * 1.7); c.fillStyle = p.c;
+      if (p.k === 2) { c.strokeStyle = p.c; c.lineWidth = 2; c.fillStyle = "rgba(255,255,255,.35)"; c.beginPath(); c.arc(0, 0, p.s * .85, 0, TAU); c.fill(); c.stroke(); }
+      else { c.rotate(p.a); shape(c, p.k === 0 ? 2 : 1, p.s); } c.restore();
+    }
   }
 
-  function drawSquishyOnCtx(c, item, mul = 1, opts = {}) {
-    if (!spriteImg) return;
-    const meta = SQ_MAP.get(item.id);
-    const box = getBox(item);
-
-    // Soft-body squish deformation: combine hold pressure + spring displacement + slow-rise dimple
-    const squash = opts.forExport ? 0 : Math.max(-0.35, Math.min(0.65, item.press * 0.42 + item.disp * 0.34 + item.slowRise * 0.28));
-    const scaleX = 1 + squash * 0.56;
-    const scaleY = 1 - squash * 0.42;
-    const sinkY = squash * 16 * mul;
-
-    c.save();
-    c.translate(box.cx * mul, (box.cy * mul) + sinkY);
-    c.rotate((item.r * Math.PI) / 180);
-
-    // Active glow halo when squished or triggered by playhead
-    if (item.glow > 0.04 && !opts.forExport) {
-      const rad = Math.max(box.w, box.h) * 0.72 * mul;
-      const g = c.createRadialGradient(0, 0, rad * 0.15, 0, 0, rad);
-      g.addColorStop(0, meta.accent + "66");
-      g.addColorStop(1, meta.accent + "00");
-      c.fillStyle = g;
-      c.beginPath(); c.arc(0, 0, rad, 0, Math.PI * 2); c.fill();
+  /* ---------------------------------------------------------------- gacha */
+  let pull = null, gachaDone = null;
+  function openSpot() { // the emptiest place on the mat, on a 16th
+    let best = null;
+    for (let s = 2; s <= 14; s++) for (let n = 1; n <= 9; n++) {
+      const x = s / 16, y = .88 - .76 * (n + .5) / 11; let d = Math.min(x * W, (1 - x) * W, y * H, (1 - y) * H) * 1.05;
+      for (const i of state.items) d = Math.min(d, Math.hypot((i.x - x) * W, (i.y - y) * H)); d += rnd(26);
+      if (!best || d > best.d) best = { x, y, d };
     }
-
-    c.scale(scaleX, scaleY);
-
-    const w = box.w * mul, h = box.h * mul;
-
-    // Soft cushion shadow (flattens & tightens when squished!)
-    c.save();
-    c.shadowColor = currentMat().dark ? "rgba(8, 3, 18, 0.58)" : "rgba(96, 52, 82, 0.28)";
-    c.shadowBlur = Math.max(3, (14 - squash * 12) * mul);
-    c.shadowOffsetX = 2 * mul;
-    c.shadowOffsetY = Math.max(2, (9 - squash * 7) * mul);
-    c.drawImage(spriteImg, meta.sx, meta.sy, meta.sw, meta.sh, -w / 2, -h / 2, w, h);
+    return best;
+  }
+  function gachaPull() {
+    if (pull) return Promise.resolve(null);
+    if (state.items.length >= MAX_ITEMS) { toast("The mat is full. Clear a few first."); return Promise.resolve(null); }
+    ensureAudio();
+    const missing = SQ.filter((s) => !state.collected.has(s.id)), pool = missing.length ? missing : SQ, pick = pool[Math.floor(rnd(pool.length))], spot = openSpot();
+    pull = { id: pick.id, x: spot.x * W, y: spot.y * H, cy: -150, v: 0, t: 0, a: rnd(-.5, .5), sq: 0, stage: "drop", hits: 0, tick: 0 };
+    $("gachaBtn").disabled = true;
+    if (live()) { const t = audio.ctx.currentTime; for (let i = 0; i < 6; i++) audio.eng.click(t + i * .055, .7 + i * .06); }
+    return new Promise((res) => { gachaDone = res; });
+  }
+  function gachaStep(dt) {
+    const p = pull; if (!p) return; p.t += dt; p.sq *= Math.exp(-dt * 9);
+    if (p.stage === "drop") {
+      p.v += 4600 * dt; p.cy += p.v * dt; p.a *= Math.exp(-dt * 2);
+      if (p.cy >= p.y) {
+        p.cy = p.y; const hard = Math.min(1, p.v / 2000); p.sq = .5 * hard; p.hits++;
+        if (live()) audio.eng.thud(audio.ctx.currentTime, .35 + hard * .65);
+        fx.rings.push({ x: p.x, y: p.y + 50, r: 60, v: 360, c: "#f9a4c6", a: .75 * hard + .1, w: 6 });
+        for (const o of state.items) { const d = Math.hypot(o.x * W - p.x, o.y * H - p.y); if (d < 420) fx.impulses.push({ o, t: d / 1100, f: (1 - d / 420) * hard * 1.1, ux: 0, uy: -1 }); }
+        p.v *= -.44; p.a += rnd(-.24, .24); if (p.hits >= 4) { p.stage = "wobble"; p.t = 0; p.v = 0; }
+      }
+    } else if (p.stage === "wobble") {
+      p.a = Math.sin(p.t * 21) * .3 * Math.min(1, p.t * 3); p.sq = Math.abs(Math.sin(p.t * 21)) * .06;
+      if (p.t > p.tick) { p.tick += .15; if (live()) audio.eng.click(audio.ctx.currentTime, .4 + p.t * .5); }
+      if (p.t > .92) {
+        pushUndo(); const it = makeItem({ id: p.id, x: p.x / W, y: p.y / H, s: 1, r: Math.round(rnd(-6, 6)) }); it.pop = 0; state.items.push(it); state.selected = null; renderInspector();
+        p.it = it; p.stage = "open"; p.t = 0; state.pulls++; p.isNew = collect(p.id); countSquish(); squish(it, 1.15, { sound: false });
+        sparkle(p.x, p.y, PASTELS.concat("#ffffff"), 34, 2.1); fx.energy = 1;
+        if (live()) { const t = audio.ctx.currentTime; audio.eng.sweep(t); sing(it, 1, t + .02); [0, 2, 4, 5, 7, 9, 10].forEach((n, i) => audio.eng.chime(t + .1 + i * .075, degree(n) * 2, .75, .25 + i * .08)); if (p.isNew) [5, 7, 10].forEach((n) => audio.eng.chime(t + .72, degree(n) * 2, .7, .5)); }
+        toast(p.isNew ? `New! ${SQ_MAP.get(p.id).name}` : `${SQ_MAP.get(p.id).name}, again!`); save();
+        if (gachaDone) { gachaDone({ id: p.id, isNew: p.isNew }); gachaDone = null; }
+      }
+    } else if (p.t > 2.1) { pull = null; }
+    if (pull && p.stage === "open" && p.t > .7) $("gachaBtn").disabled = false;
+    if (!pull) $("gachaBtn").disabled = false;
+  }
+  function drawGachaBack(c) { // holographic rays behind the reveal
+    const p = pull; if (!p || p.stage !== "open") return;
+    const a = Math.min(1, p.t * 7) * clamp((2.1 - p.t) / .9, 0, 1), R = 250 * (1 - Math.pow(1 - clamp(p.t * 2.2, 0, 1), 3)) + 20;
+    c.save(); c.translate(p.x, p.y); c.rotate(p.t * .55);
+    for (let i = 0; i < 16; i++) { const g = c.createRadialGradient(0, 0, 40, 0, 0, R); const h = (i * 45 + p.t * 190) % 360; g.addColorStop(0, `hsla(${h},95%,78%,${.8 * a})`); g.addColorStop(1, `hsla(${h + 50},95%,80%,0)`); c.fillStyle = g; c.beginPath(); c.moveTo(0, 0); c.arc(0, 0, R, i * TAU / 16, (i + .56) * TAU / 16); c.fill(); }
     c.restore();
-
-    // Translucent glossy Crinkle Bag cellophane sleeve overlay!
-    if (state.feel === "crinkle") {
-      c.save();
-      c.strokeStyle = "rgba(255, 255, 255, 0.62)";
-      c.fillStyle = "rgba(255, 255, 255, 0.12)";
-      c.lineWidth = 2.2 * mul;
-      c.beginPath();
-      c.roundRect(-w * 0.56, -h * 0.56, w * 1.12, h * 1.12, 18 * mul);
-      c.fill(); c.stroke();
-      // Diagonal glossy cellophane highlight stripe
-      c.strokeStyle = "rgba(255, 255, 255, 0.45)";
-      c.lineWidth = 6 * mul;
-      c.beginPath();
-      c.moveTo(-w * 0.38, -h * 0.44);
-      c.lineTo(w * 0.34, h * 0.42);
-      c.stroke();
-      c.restore();
-    }
-
-    // Glossy jelly wet highlight sheen while pressed
-    if (squash > 0.12 && !opts.forExport) {
-      c.save();
-      c.fillStyle = `rgba(255, 255, 255, ${Math.min(0.42, squash * 0.45)})`;
-      c.beginPath();
-      c.ellipse(-w * 0.16, -h * 0.18, w * 0.24, h * 0.11, -0.35, 0, Math.PI * 2);
-      c.fill();
-      c.restore();
-    }
-
-    // Selection outline
-    if (opts.selected && !opts.forExport) {
-      c.save();
-      c.strokeStyle = "#ffffff"; c.lineWidth = 4 * mul;
-      c.setLineDash([9 * mul, 7 * mul]);
-      c.strokeRect(-w / 2 - 6 * mul, -h / 2 - 6 * mul, w + 12 * mul, h + 12 * mul);
-      c.strokeStyle = "#e86b9a"; c.lineWidth = 2.2 * mul;
-      c.strokeRect(-w / 2 - 6 * mul, -h / 2 - 6 * mul, w + 12 * mul, h + 12 * mul);
-      c.restore();
-    }
-    c.restore();
   }
-
-  // Main Animation, Physics & Audio-Visual Loop
-  const canvas = document.getElementById("squishCanvas");
-  const ctx = canvas.getContext("2d");
-  let lastTs = performance.now();
-  let activeHold = null; // { item, mode: 'stamp'|'poke', offX, offY, lastCrinkle }
-
-  function tick(now) {
-    const dt = Math.min(0.05, (now - lastTs) / 1000);
-    lastTs = now;
-
-    if (!spriteReady) { requestAnimationFrame(tick); return; }
-
-    // 1) Update hold pressure & spring soft-body physics on every squishy
-    for (const it of state.items) {
-      if (activeHold && activeHold.item.uid === it.uid) {
-        it.press = Math.min(1.0, it.press + dt * 2.1);
-        it.glow = Math.max(it.glow, it.press * 0.75);
-      } else {
-        it.press = Math.max(0, it.press - dt * 6.0);
-      }
-
-      // Harmonic jelly spring physics
-      const stiffness = state.feel === "foam" ? 42 : 145;
-      const damping = state.feel === "foam" ? 11 : 6.2;
-      const acc = -stiffness * it.disp - damping * it.vel;
-      it.vel += acc * dt;
-      it.disp += it.vel * dt;
-      if (Math.abs(it.disp) < 0.002 && Math.abs(it.vel) < 0.002) { it.disp = 0; it.vel = 0; }
-
-      // Luxurious Slow-Rise memory foam recovery (~1.4s smooth expansion!)
-      if (it.slowRise > 0) {
-        it.slowRise = Math.max(0, it.slowRise - dt * 0.68);
-      }
-      if (it.glow > 0) {
-        it.glow = Math.max(0, it.glow - dt * 1.9);
-      }
-    }
-
-    // 2) Update Audio-Visual Beat Loop Playhead
-    if (state.playing) {
-      const barsPerSec = state.bpm / 60 / 4; // 1 full sweep = 4 beats (1 bar)
-      const prevX = state.playhead;
-      state.playhead = (state.playhead + dt * barsPerSec) % 1;
-      for (const it of state.items) {
-        const crossed = state.playhead >= prevX
-          ? (it.x >= prevX && it.x < state.playhead)
-          : (it.x >= prevX || it.x < state.playhead);
-        if (crossed) {
-          triggerSquishVisual(it, 0.82, true);
-        }
-      }
-    }
-
-    // 3) Render Studio Mat
-    const mat = currentMat();
-    drawMatBackground(ctx, 1200, 800, mat);
-
-    // 4) Render expanding jelly shockwave ripples
-    for (let i = state.ripples.length - 1; i >= 0; i--) {
-      const rp = state.ripples[i];
-      rp.r += (rp.maxR - rp.r) * Math.min(1, dt * 6.5) + 45 * dt;
-      rp.alpha -= dt * 1.15;
-      if (rp.alpha <= 0.01) { state.ripples.splice(i, 1); continue; }
-      ctx.save();
-      ctx.globalAlpha = Math.max(0, rp.alpha);
-      ctx.strokeStyle = rp.color;
-      ctx.lineWidth = rp.width * (0.4 + rp.alpha);
-      ctx.beginPath();
-      ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.restore();
-    }
-
-    // 5) Render Live Audio Oscilloscope / Jelly Waveform Ribbon along bottom of mat
-    ctx.save();
-    ctx.strokeStyle = mat.wave;
-    ctx.globalAlpha = mat.dark ? 0.65 : 0.45;
-    ctx.lineWidth = 3.5;
-    ctx.lineCap = "round";
-    ctx.beginPath();
-    const baseY = 762;
-    if (analyser && waveData) {
-      analyser.getByteTimeDomainData(waveData);
-      for (let i = 0; i < waveData.length; i++) {
-        const x = (i / (waveData.length - 1)) * 1200;
-        const v = (waveData[i] - 128) / 128;
-        const y = baseY + v * 46;
-        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-      }
+  function drawGachaFront(c) {
+    const p = pull; if (!p) return; const m = SQ_MAP.get("gacha-ball"), img = sheets[m.sheet], w = 176, h = w * m.sh / m.sw, cut = .46;
+    if (p.stage !== "open") {
+      if (p.cy > -100) { const near = clamp(1 - (p.y - p.cy) / 700, .1, 1); c.save(); c.globalAlpha = (mat().dark ? .5 : .22) * near; c.fillStyle = "#2c1038"; c.beginPath(); c.ellipse(p.x, p.y + h * .5, w * .46 * (.6 + near * .4), 13, 0, 0, TAU); c.fill(); c.restore(); }
+      const st = p.stage === "drop" ? clamp(p.v / 9000, -.1, .2) : 0;
+      c.save(); c.translate(p.x, p.cy + h / 2); c.rotate(p.a); c.scale(1 + p.sq * .6 - st * .5, 1 - p.sq * .6 + st); c.drawImage(img, m.sx, m.sy, m.sw, m.sh, -w / 2, -h, w, h); c.restore();
     } else {
-      ctx.moveTo(0, baseY); ctx.lineTo(1200, baseY);
-    }
-    ctx.stroke();
-    ctx.restore();
-
-    // 6) Render Playhead Beam when looping
-    if (state.playing) {
-      const px = state.playhead * 1200;
-      const beam = ctx.createLinearGradient(px - 36, 0, px + 8, 0);
-      beam.addColorStop(0, "rgba(255,255,255,0)");
-      beam.addColorStop(1, mat.beam);
-      ctx.fillStyle = beam;
-      ctx.fillRect(px - 36, 0, 44, 800);
-      ctx.fillStyle = mat.dark ? "#ffd4eb" : mat.wave;
-      ctx.fillRect(px - 2, 0, 4, 800);
-    }
-
-    // 7) Render all stamped squishies
-    for (const it of state.items) {
-      drawSquishyOnCtx(ctx, it, 1, { selected: it.uid === state.selectedUid });
-    }
-
-    // 8) Render hover ghost preview when armed in stamp mode
-    if (state.armedId && state.pointer.inside && !activeHold) {
-      ctx.save();
-      ctx.globalAlpha = 0.72;
-      drawSquishyOnCtx(ctx, makeItem({ id: state.armedId, x: state.pointer.x, y: state.pointer.y, s: 1.0, r: 0 }), 1);
-      ctx.restore();
-    }
-
-    // 9) Render sparkle / heart / foam-bubble particles
-    for (let i = state.particles.length - 1; i >= 0; i--) {
-      const p = state.particles[i];
-      p.x += p.vx; p.y += p.vy; p.vy += 0.06; p.life -= p.decay;
-      if (p.life <= 0) { state.particles.splice(i, 1); continue; }
-      ctx.save();
-      ctx.globalAlpha = Math.max(0, p.life);
-      if (p.shape === "star") { ctx.fillStyle = p.color; drawStar(ctx, p.x, p.y, p.size * 1.2); }
-      else if (p.shape === "heart") { ctx.fillStyle = p.color; drawHeart(ctx, p.x, p.y, p.size); }
-      else {
-        ctx.strokeStyle = p.color; ctx.fillStyle = "rgba(255,255,255,0.4)"; ctx.lineWidth = 1.8;
-        ctx.beginPath(); ctx.arc(p.x, p.y, p.size * 0.9, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      if (p.t < .75) for (const top of [true, false]) {
+        const q = p.t, dx = (top ? -1 : 1) * 250 * q, dy = (top ? -430 : 60) * q + 900 * q * q * (top ? .75 : 1);
+        c.save(); c.globalAlpha = clamp(1.3 - q * 1.8, 0, 1); c.translate(p.x + dx, p.y + dy + (top ? -h * .2 : h * .24)); c.rotate((top ? -1 : 1) * q * 3.4);
+        c.drawImage(img, m.sx, m.sy + (top ? 0 : m.sh * cut), m.sw, m.sh * (top ? cut : 1 - cut), -w / 2, top ? -h * cut / 2 : -h * (1 - cut) / 2, w, h * (top ? cut : 1 - cut)); c.restore();
       }
-      ctx.restore();
+      if (rec.on) {
+        const txt = (p.isNew ? "New! " : "") + SQ_MAP.get(p.id).name, a = Math.min(1, p.t * 5) * clamp((2.1 - p.t) * 3, 0, 1); c.save(); c.globalAlpha = a; c.font = "800 27px ui-rounded, 'SF Pro Rounded', system-ui, sans-serif"; c.textAlign = "center";
+        const tw = c.measureText(txt).width + 40, x = clamp(p.x, tw / 2 + 12, W - tw / 2 - 12), y = p.y > 600 ? p.y - 150 : p.y + 128; c.fillStyle = "rgba(56,34,64,.93)"; rr(c, x - tw / 2, y - 23, tw, 46, 23); c.fill(); c.fillStyle = "#fff6fb"; c.fillText(txt, x, y + 9); c.restore();
+      }
+      if (p.t < .28) { const a = 1 - p.t / .28; const g = c.createRadialGradient(p.x, p.y, 0, p.x, p.y, 210); g.addColorStop(0, `rgba(255,255,255,${a})`); g.addColorStop(1, "rgba(255,255,255,0)"); c.fillStyle = g; c.fillRect(p.x - 210, p.y - 210, 420, 420); }
+      if (!calm) for (let i = 0; i < 9; i++) { const a = i * TAU / 9 + p.t * .8, r = 118 + 34 * Math.sin(p.t * 3 + i * 2) + p.t * 16, tw = Math.max(0, Math.sin(p.t * 9 + i * 1.7)) * clamp((2 - p.t) / .7, 0, 1); c.save(); c.translate(p.x + Math.cos(a) * r, p.y + Math.sin(a) * r); c.fillStyle = `hsl(${(i * 40 + p.t * 260) % 360},95%,${mat().dark ? 84 : 72}%)`; c.globalAlpha = tw; c.beginPath(); for (let k = 0; k < 8; k++) { const q = k % 2 ? 3 : 15, b = k * Math.PI / 4; c.lineTo(Math.cos(b) * q, Math.sin(b) * q); } c.fill(); c.restore(); }
     }
-
-    requestAnimationFrame(tick);
   }
 
-  // Hit test topmost squishy
-  function hitTest(nx, ny) {
-    const px = nx * 1200, py = ny * 800;
-    for (let i = state.items.length - 1; i >= 0; i--) {
-      const it = state.items[i];
-      const b = getBox(it);
-      if (Math.hypot(px - b.cx, py - b.cy) <= Math.max(b.w, b.h) * 0.48) return it;
+  /* ---------------------------------------------------------------- frame */
+  const pointer = { x: .5, y: .5, over: false };
+  let lastT = performance.now(), frames = 0;
+  function drawVisual(c, t, dt) { ({ ripples: vRipples, aurora: vAurora, confetti: vConfetti, bokeh: vBokeh })[state.visual](c, t, dt); }
+  function frame(now) {
+    const dt = clamp((now - lastT) / 1000, .001, .05), t = now / 1000; lastT = now; frames++;
+    if (state.playing) {
+      const ph = ((sec() - loop.t0) / bar() % 1 + 1) % 1, last = loop.last, passed = (p) => ph >= last ? p > last && p <= ph : p > last || p <= ph;
+      if (Math.abs(ph - last) < .5 || ph < last) {
+        for (const it of state.items) if (passed(itemPhase(it))) squish(it, .74, { sound: false, loop: true });
+        const kick = PATTERN[state.beat] && PATTERN[state.beat].kick;
+        if (kick) for (const s in kick) if (passed(slotPhase(+s + 1) % 1)) { fx.kick = kick[s]; if (!calm) for (const it of state.items) it.sqV += .95 * kick[s]; }
+      }
+      loop.last = state.phase = ph;
     }
-    return null;
+    physics(dt); gachaStep(dt); listen(dt); kneadSounds(now);
+    for (let i = fx.rings.length - 1; i >= 0; i--) { const r = fx.rings[i]; r.r += r.v * dt; r.v *= Math.exp(-dt * 1.1); r.a -= dt * .95; if (r.a <= 0) fx.rings.splice(i, 1); }
+    for (let i = fx.lights.length - 1; i >= 0; i--) if ((fx.lights[i].a -= dt * 1.5) <= 0) fx.lights.splice(i, 1);
+
+    ctx.setTransform(K, 0, 0, K, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = "source-over";
+    paintMat(ctx, K); drawVisual(ctx, t, dt); drawRibbon(ctx, t); drawPlayhead(ctx); drawGachaBack(ctx);
+    const sel = state.selected;
+    for (const it of state.items) {
+      drawSquishy(ctx, it, false, t);
+      if (it.uid === sel && !rec.on && !holds.size) { const b = boxOf(it), r = Math.max(b.w, b.h) * .62; ctx.save(); ctx.translate(it.x * W, it.y * H); ctx.rotate(t * .25); ctx.strokeStyle = mat().dark ? "#fff" : mat().ink; ctx.globalAlpha = .75; ctx.lineWidth = 2.6; ctx.lineCap = "round"; ctx.setLineDash([2, 11]); ctx.beginPath(); ctx.arc(0, 0, r, 0, TAU); ctx.stroke(); ctx.restore(); }
+    }
+    if (state.armedId && pointer.over && !holds.size && !rec.on && !hitTest(pointer.x, pointer.y)) { ghost.id = state.armedId; ghost.x = pointer.x; ghost.y = pointer.y; ctx.globalAlpha = .5; drawSquishy(ctx, ghost, true, t); ctx.globalAlpha = 1; }
+    drawGachaFront(ctx); drawBits(ctx, dt);
+    if (rec.on) { ctx.font = "800 21px ui-rounded, 'SF Pro Rounded', system-ui, sans-serif"; ctx.textAlign = "right"; ctx.fillStyle = mat().dark ? "rgba(255,240,250,.72)" : "rgba(67,40,74,.6)"; ctx.fillText("Squish Press", W - 22, H - 16); ctx.textAlign = "left"; }
+    requestAnimationFrame(frame);
+  }
+  const ghost = makeItem({ id: SQ[0].id, x: .5, y: .5, s: .92 });
+  function fit() {
+    if (rec.on) return;
+    const k = clamp(canvas.clientWidth * (window.devicePixelRatio || 1) / W, .75, 1.5), q = Math.round(k * 4) / 4;
+    if (canvas.width !== W * q) { K = q; canvas.width = W * q; canvas.height = H * q; }
   }
 
-  function coords(e) {
-    const r = canvas.getBoundingClientRect();
-    return {
-      nx: Math.max(0.04, Math.min(0.96, (e.clientX - r.left) / r.width)),
-      ny: Math.max(0.06, Math.min(0.92, (e.clientY - r.top) / r.height)),
-    };
+  /* ---------------------------------------------------------------- touch */
+  function hitTest(x, y) {
+    let best = null, bd = 1;
+    for (let i = state.items.length - 1; i >= 0; i--) { const it = state.items[i], b = boxOf(it), d = Math.hypot((x - it.x) * W / (b.w * .5), (y - it.y) * H / (b.h * .5)); if (d < bd) { bd = d; best = it; } }
+    return best;
   }
-
-  let strumLastUid = null;
-
+  function where(e) { const r = canvas.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height }; }
+  const inX = (x) => clamp(x, .04, .96), inY = (y) => clamp(y, .08, .92);
+  function touchPoint(it, p) { const b = boxOf(it), a = -it.r * Math.PI / 180, dx = (p.x - it.x) * W, dy = (p.y - it.y) * H; it.hx = clamp(.5 + (dx * Math.cos(a) - dy * Math.sin(a)) / b.w, .2, .8); it.hy = clamp(.5 + (dx * Math.sin(a) + dy * Math.cos(a)) / b.h, .2, .78); }
+  function stampAt(x, y, id = state.armedId) {
+    if (state.items.length >= MAX_ITEMS) { toast("The mat is full. Clear a few first."); return null; }
+    pushUndo(); const it = makeItem({ id, x: inX(x), y: inY(y), s: .92, r: Math.round(rnd(-6, 6)) }); it.pop = 0; state.items.push(it); state.jam = -1; renderJams();
+    if (collect(id)) toast(`${SQ_MAP.get(id).name} joins the collection`);
+    return it;
+  }
   canvas.addEventListener("pointerdown", (e) => {
-    canvas.setPointerCapture(e.pointerId);
-    const { nx, ny } = coords(e);
-    state.pointer.x = nx; state.pointer.y = ny; state.pointer.inside = true;
-    strumLastUid = null;
-
-    if (state.armedId) {
-      pushUndo();
-      const created = makeItem({
-        id: state.armedId, x: nx, y: ny, s: 1.0, r: Math.round((Math.random() - 0.5) * 10),
-      });
-      state.items.push(created);
-      state.selectedUid = created.uid;
-      activeHold = { item: created, mode: "stamp", offX: 0, offY: 0, lastCrinkle: performance.now() };
-      canvas.classList.add("squishing");
-      playSquishDown(created, state.feel);
-      incSquishCount();
-      renderInspector();
-      saveState();
-      return;
-    }
-
-    const hit = hitTest(nx, ny);
-    if (hit) {
-      state.selectedUid = hit.uid;
-      pushUndo();
-      activeHold = { item: hit, mode: "poke", offX: hit.x - nx, offY: hit.y - ny, lastCrinkle: performance.now() };
-      canvas.classList.add("squishing");
-      playSquishDown(hit, state.feel);
-      incSquishCount();
-      renderInspector();
-    } else {
-      state.selectedUid = null;
-      renderInspector();
-    }
+    if (e.button > 0) return;
+    e.preventDefault(); canvas.classList.add("touched"); canvas.focus({ preventScroll: true }); try { canvas.setPointerCapture(e.pointerId); } catch {}
+    const p = where(e); Object.assign(pointer, p, { over: true }); ensureAudio();
+    let it = hitTest(p.x, p.y), mode = "knead";
+    if (!it && state.armedId) { it = stampAt(p.x, p.y); mode = "stamp"; if (!it) return; }
+    if (!it) { state.selected = null; renderInspector(); holds.set(e.pointerId, { it: null, mode: "strum", last: null }); return; }
+    if (mode === "knead") touchPoint(it, p); else { it.hx = .5; it.hy = .36; }
+    it.gx = it.gy = 0; it.crk = rnd(1e4); state.selected = it.uid;
+    holds.set(e.pointerId, { it, mode, sx: p.x, sy: p.y, ox: it.x - p.x, oy: it.y - p.y, moved: false, grain: 0, travel: 0 });
+    canvas.classList.add("squishing"); if (live()) audio.eng.down(audio.ctx.currentTime, it.x, state.feel); countSquish(); renderInspector();
   });
-
   canvas.addEventListener("pointermove", (e) => {
-    const { nx, ny } = coords(e);
-    state.pointer.x = nx; state.pointer.y = ny; state.pointer.inside = true;
-    if (activeHold) {
-      if (activeHold.mode === "poke") {
-        activeHold.item.x = Math.max(0.04, Math.min(0.96, nx + activeHold.offX));
-        activeHold.item.y = Math.max(0.06, Math.min(0.92, ny + activeHold.offY));
-      }
-      if (state.feel === "crinkle" && performance.now() - activeHold.lastCrinkle > 90) {
-        activeHold.lastCrinkle = performance.now();
-        playCrinkleTick();
-      }
-    } else if (!state.armedId && e.buttons === 1) {
-      // Strum across squishies!
-      const hit = hitTest(nx, ny);
-      if (hit && hit.uid !== strumLastUid) {
-        strumLastUid = hit.uid;
-        triggerSquishVisual(hit, 0.72, true);
-        incSquishCount();
-      }
-    }
+    const p = where(e), dx = (p.x - pointer.x) * W, dy = (p.y - pointer.y) * H; Object.assign(pointer, p, { over: e.pointerType === "mouse" || holds.size > 0 });
+    const h = holds.get(e.pointerId); if (!h) return;
+    if (h.mode === "strum") { const it = hitTest(p.x, p.y); if (it && it !== h.last) { squish(it, .7); countSquish(); } h.last = it; return; }
+    const tx = (p.x - h.sx) * W, ty = (p.y - h.sy) * H, d = Math.hypot(tx, ty); h.travel += Math.hypot(dx, dy);
+    // A fresh stamp stretches toward the finger like taffy. One already on the mat stretches a little, then comes along.
+    const cap = h.mode === "stamp" ? 95 : 26, k = d > 0 ? cap * (1 - Math.exp(-d / cap)) / d : 0; h.it.gx = tx * k; h.it.gy = ty * k;
+    if (h.mode === "knead" && (h.moved || d > 24)) { if (!h.moved) { h.moved = true; pushUndo(); state.jam = -1; renderJams(); } h.it.tx = inX(p.x + h.ox); h.it.ty = inY(p.y + h.oy); h.it.gx = h.it.gy = 0; }
   });
-
-  function releaseHold() {
-    if (!activeHold) return;
-    const it = activeHold.item;
-    const power = Math.max(0.65, Math.min(1.25, 0.65 + it.press * 0.65));
-    activeHold = null;
-    canvas.classList.remove("squishing");
-    triggerSquishVisual(it, power, true);
-    saveState();
-  }
-
-  canvas.addEventListener("pointerup", releaseHold);
-  canvas.addEventListener("pointercancel", releaseHold);
-  canvas.addEventListener("pointerleave", () => { state.pointer.inside = false; });
-
-  // Export 2400x1600 PNG Postcard
-  function exportPng() {
-    const mat = currentMat();
-    const out = document.createElement("canvas");
-    out.width = 2400; out.height = 1600;
-    const c = out.getContext("2d");
-    drawMatBackground(c, 2400, 1600, mat);
-    // Decorative jelly ripple rings behind every squishy in the saved postcard
-    for (const it of state.items) {
-      const meta = SQ_MAP.get(it.id);
-      c.save();
-      c.strokeStyle = meta.accent; c.globalAlpha = 0.34; c.lineWidth = 6;
-      c.beginPath(); c.arc(it.x * 2400, it.y * 1600, 210 * it.s, 0, Math.PI * 2); c.stroke();
-      c.restore();
-    }
-    for (const it of state.items) drawSquishyOnCtx(c, it, 2, { forExport: true });
-    // Subtle footer watermark pill
-    c.fillStyle = mat.dark ? "rgba(255,245,252,0.75)" : "rgba(67,40,74,0.65)";
-    c.font = "700 24px ui-monospace, Menlo, monospace";
-    c.fillText(`SQUISH PRESS  ·  ${state.items.length} SQUISHIES  ·  OFFICENOUN.XYZ/STAMPS/SQUISHIES/`, 46, 1554);
-
-    const a = document.createElement("a");
-    a.download = `Squish-Press-${mat.id}.png`;
-    a.href = out.toDataURL("image/png");
-    a.click();
-    showToast(`Saved 2400×1600 PNG (${mat.name})!`);
-  }
-
-  // UI Rendering
-  function renderMatSwatches() {
-    const el = document.getElementById("matSwatches");
-    el.innerHTML = "";
-    MATS.forEach(m => {
-      const b = document.createElement("button");
-      b.type = "button";
-      b.className = "mat-dot" + (m.id === state.matId ? " active" : "");
-      b.style.background = m.dot;
-      b.title = m.name;
-      b.setAttribute("aria-label", `Mat: ${m.name}`);
-      b.addEventListener("click", () => {
-        state.matId = m.id;
-        renderMatSwatches(); saveState();
-        showToast(`Mat: ${m.name}`);
-      });
-      el.appendChild(b);
-    });
-  }
-
-  function renderCatTabs() {
-    const el = document.getElementById("catTabs");
-    el.innerHTML = "";
-    CATEGORIES.forEach(cat => {
-      const count = cat === "All" ? SQUISHIES.length : SQUISHIES.filter(s => s.category === cat).length;
-      const b = document.createElement("button");
-      b.type = "button";
-      b.className = "cat-tab" + (state.category === cat ? " active" : "");
-      b.textContent = `${cat} (${count})`;
-      b.addEventListener("click", () => { state.category = cat; renderCatTabs(); renderGrid(); });
-      el.appendChild(b);
-    });
-  }
-
-  function renderGrid() {
-    const grid = document.getElementById("squishGrid");
-    grid.innerHTML = "";
-    const list = state.category === "All" ? SQUISHIES : SQUISHIES.filter(s => s.category === state.category);
-    list.forEach(s => {
-      const b = document.createElement("button");
-      b.type = "button";
-      b.className = "sq-card" + (state.armedId === s.id ? " armed" : "");
-      b.title = `${s.name} — ${s.subtitle}`;
-      const bx = (s.col / 5) * 100, by = (s.row / 3) * 100;
-      b.innerHTML = `<span class="sq-thumb" style="background-image:url('${SPRITE_URL}');background-position:${bx}% ${by}%;"></span><span>${s.name}</span><em class="sq-tag">${s.mat}</em>`;
-      b.addEventListener("click", () => {
-        state.armedId = state.armedId === s.id ? null : s.id;
-        playSquishPop(makeItem({ id: s.id, x: 0.5, y: 0.45, s: 1 }), state.feel, 0.55);
-        renderGrid(); updateArmedUI();
-      });
-      grid.appendChild(b);
-    });
-  }
-
-  function updateArmedUI() {
-    const bar = document.getElementById("armedBar");
-    const pokeBtn = document.getElementById("pokeModeBtn");
-    if (state.armedId) {
-      const s = SQ_MAP.get(state.armedId);
-      document.getElementById("armedText").innerHTML = `Armed: <strong>${s.name}</strong> — hold on mat to squish!`;
-      bar.style.display = "flex";
-      canvas.classList.remove("mode-poke");
-      pokeBtn.classList.remove("active");
-    } else {
-      bar.style.display = "none";
-      canvas.classList.add("mode-poke");
-      pokeBtn.classList.add("active");
+  function kneadSounds(now) {
+    if (!holds.size || !live()) return;
+    for (const h of holds.values()) {
+      if (!h.it || now < h.grain) continue;
+      const busy = Math.min(1, h.travel / 26), growing = 1 - h.it.press; h.travel = 0;
+      const gap = { jelly: 85, foam: 150, crinkle: 48 }[state.feel]; h.grain = now + gap * rnd(.6, 1.5);
+      if (Math.random() < busy * .95 + growing * .6 + (state.feel === "crinkle" ? .1 : 0)) { audio.eng.grain(audio.ctx.currentTime, h.it.x, state.feel, h.it.press); if (state.feel === "crinkle") h.it.crk = rnd(1e4); }
     }
   }
-
-  function updateCodeUI() {
-    const c = encodeCode();
-    const chip = document.getElementById("codeChip");
-    chip.textContent = c; chip.title = c;
+  function release(e) {
+    const h = holds.get(e.pointerId); if (!h) return; holds.delete(e.pointerId);
+    if (!holds.size) canvas.classList.remove("squishing");
+    if (e.pointerType !== "mouse") pointer.over = false;
+    if (h.it) { h.it.gx = h.it.gy = 0; squish(h.it, .55 + h.it.press * .7); save(); renderInspector(); }
   }
+  canvas.addEventListener("pointerup", release); canvas.addEventListener("pointercancel", release); canvas.addEventListener("lostpointercapture", release);
+  canvas.addEventListener("pointerleave", () => { pointer.over = false; });
+  canvas.addEventListener("contextmenu", (e) => e.preventDefault());
 
+  /* ---------------------------------------------------------------- saving pictures and clips */
+  function postcard(bare) {
+    const o = document.createElement("canvas"); o.width = 2400; o.height = 1600; const c = o.getContext("2d"), keep = bgKey, cache = bgCache, k0 = K; c.scale(2, 2); K = 2; // columns line up with real pixels at this size too
+    paintMat(c, 2); bgKey = keep; bgCache = cache;
+    const rings = fx.rings; fx.rings = bare ? [] : state.items.filter((_, i) => i % 2 === 0).map((i) => ({ x: i.x * W, y: i.y * H, r: 124 * i.s, a: .55, w: 4, c: SQ_MAP.get(i.id).accent }));
+    drawVisual(c, performance.now() / 1000, 0); fx.rings = rings; drawRibbon(c, performance.now() / 1000);
+    if (bare) { K = k0; return o; }
+    for (const i of state.items) drawSquishy(c, i, true, 0);
+    K = k0;
+    const n = state.items.length; c.font = "800 17px ui-rounded, 'SF Pro Rounded', system-ui, sans-serif"; c.fillStyle = mat().dark ? "rgba(255,240,250,.85)" : "rgba(67,40,74,.75)";
+    c.fillText(`Squish Press · ${n} ${n === 1 ? "squishy" : "squishies"}`, 24, 784); c.textAlign = "right"; c.fillText("officenoun.xyz/stamps/squishies", W - 24, 784);
+    return o;
+  }
+  function download(blob, name) { const a = document.createElement("a"), u = URL.createObjectURL(blob); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 20000); }
+  function savePostcard() {
+    try { postcard().toBlob((b) => { if (!b) return toast("The postcard didn't save. Try again."); download(b, `squish-press-${state.matId}.png`); toast("Postcard saved, 2400 × 1600"); }, "image/png"); }
+    catch { toast("This browser blocks saving from a local file. Use the one-file edition."); }
+  }
+  const rec = { on: false, mr: null, max: 20, last: null };
+  function clipType() {
+    if (!window.MediaRecorder || !canvas.captureStream) return null;
+    return ["video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus", "video/webm", "video/mp4"].find((t) => MediaRecorder.isTypeSupported(t)) || null;
+  }
+  function startClip() {
+    const type = clipType();
+    if (!type) { toast("Clips need a newer browser. Save a postcard instead."); return false; }
+    ensureAudio(); let dest = null;
+    try {
+      rec.size = [canvas.width, canvas.height, K]; K = 1; canvas.width = W; canvas.height = H; rec.on = true;
+      const stream = canvas.captureStream(30);
+      if (audio.ctx) { dest = audio.ctx.createMediaStreamDestination(); audio.mute.connect(dest); dest.stream.getAudioTracks().forEach((t) => stream.addTrack(t)); }
+      const mr = new MediaRecorder(stream, { mimeType: type, videoBitsPerSecond: 6e6, audioBitsPerSecond: 16e4 }), parts = [];
+      mr.ondataavailable = (e) => { if (e.data.size) parts.push(e.data); };
+      const finish = (ok) => {
+        if (!rec.on) return; rec.on = false; clearInterval(rec.timer); stream.getTracks().forEach((t) => t.stop()); if (dest) audio.mute.disconnect(dest); fit(); recUI();
+        if (!ok || !parts.length) return toast("That clip didn't record. Try once more.");
+        const b = new Blob(parts, { type: type.split(";")[0] }), ext = b.type.includes("mp4") ? "mp4" : "webm"; rec.last = b; download(b, `squish-press-clip.${ext}`); toast(state.sound ? "Clip saved" : "Clip saved without sound, since sound is off");
+        if (rec.done) { rec.done(b); rec.done = null; }
+      };
+      mr.onstop = () => finish(true); mr.onerror = () => finish(false);
+      rec.mr = mr; rec.t0 = sec(); mr.start(250); rec.timer = setInterval(() => { recUI(); if (sec() - rec.t0 >= rec.max) stopClip(); }, 200);
+    } catch { rec.on = false; if (dest) audio.mute.disconnect(dest); fit(); recUI(); toast("This browser couldn't start a clip. Save a postcard instead."); return false; }
+    if (!state.playing && state.items.length) setPlaying(true);
+    recUI(); return true;
+  }
+  function stopClip() { if (rec.on && rec.mr.state !== "inactive") rec.mr.stop(); }
+  function recUI() { $("recBtn").classList.toggle("on", rec.on); $("recBtn").setAttribute("aria-pressed", String(rec.on)); $("recTxt").textContent = rec.on ? `Stop 0:${String(Math.min(rec.max, Math.floor(sec() - rec.t0))).padStart(2, "0")}` : "Rec Clip"; }
+
+  /* ---------------------------------------------------------------- interface */
+  let toastT = 0;
+  function toast(msg) { const el = $("toast"); el.textContent = msg; el.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove("show"), 2400); }
+  const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt) e.textContent = txt; return e; };
+  function art(node, id) { const s = SQ_MAP.get(id); node.classList.add("sheet" + s.sheet); node.style.backgroundPosition = `${s.col / 5 * 100}% ${s.row / 3 * 100}%`; }
+  const cards = new Map(), tabs = new Map();
+  function radios(box, list, key, after) {
+    const root = $(box);
+    list.forEach(([id, name]) => { const b = el("button", "chip", name); b.type = "button"; b.dataset.v = id; b.setAttribute("role", "radio"); b.addEventListener("click", () => { state[key] = id; if (after) after(id); renderDials(); save(); }); root.appendChild(b); });
+    root.addEventListener("keydown", (e) => { const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (!d) return; e.preventDefault(); e.stopPropagation(); const all = [...root.children], n = all[(all.indexOf(document.activeElement) + d + all.length) % all.length]; n.click(); n.focus(); });
+  }
+  function renderDials() {
+    for (const [box, key] of [["feelSeg", "feel"], ["scaleSeg", "scale"], ["visualSeg", "visual"], ["beatSeg", "beat"], ["matSwatches", "matId"]])
+      for (const b of $(box).children) { const on = b.dataset.v === state[key]; b.setAttribute("aria-checked", String(on)); b.tabIndex = on ? 0 : -1; }
+    $("bpmSlider").value = state.bpm; $("bpmVal").textContent = state.bpm + " BPM";
+  }
+  function renderJams() { [...$("jamChips").children].forEach((b, i) => b.setAttribute("aria-pressed", String(i === state.jam))); const row = $("jamChips").parentNode, on = $("jamChips").children[state.jam]; if (on && row.scrollWidth > row.clientWidth) row.scrollTo({ left: on.offsetLeft - row.offsetLeft - 60, behavior: "smooth" }); }
+  function renderCollected() {
+    const n = state.collected.size; $("collectedCount").textContent = `${n}/${SQ.length}`; $("meterBar").style.width = n / SQ.length * 100 + "%";
+    for (const [name, b] of tabs) { const set = SQ.filter((s) => name === "All" || s.category === name); b.style.setProperty("--p", set.filter((s) => state.collected.has(s.id)).length / set.length); }
+  }
+  function renderTray() {
+    for (const [name, b] of tabs) b.setAttribute("aria-pressed", String(name === state.tray));
+    for (const [id, c] of cards) { c.hidden = state.tray !== "All" && SQ_MAP.get(id).category !== state.tray; const on = id === state.armedId; c.classList.toggle("armed", on); c.setAttribute("aria-pressed", String(on)); }
+    const line = $("armedLine"); line.textContent = "";
+    if (state.armedId) { const s = SQ_MAP.get(state.armedId); line.append(el("strong", "", s.name), ` is ready. ${s.subtitle}.`); } else line.textContent = "Poke, knead or drag across the mat to strum.";
+    $("pokeModeBtn").classList.toggle("on", !state.armedId); $("pokeModeBtn").setAttribute("aria-pressed", String(!state.armedId)); canvas.classList.toggle("poke", !state.armedId);
+  }
   function renderInspector() {
-    const el = document.getElementById("inspector");
-    const sel = getSelected();
-    if (!sel) {
-      el.className = "inspector empty";
-      el.innerHTML = `<span>Hold-stamp any squishy onto the mat — or switch to <strong>Poke &amp; Knead</strong> to drag, squish, and strum placed squishies!</span>`;
-      return;
-    }
-    const meta = SQ_MAP.get(sel.id);
-    el.className = "inspector";
-    el.innerHTML = `
-      <span class="insp-group"><strong>${meta.name}</strong></span>
-      <span class="insp-group"><label for="sizeSlider">Size</label><input id="sizeSlider" type="range" min="45" max="180" value="${Math.round(sel.s * 100)}"></span>
-      <span class="insp-group"><label for="rotSlider">Tilt</label><input id="rotSlider" type="range" min="-180" max="180" value="${Math.round(sel.r)}"></span>
-      <span class="insp-group">
-        <button class="btn sm" id="squishSelBtn" type="button">Squish!</button>
-        <button class="btn sm" id="dupSelBtn" type="button">Clone</button>
-        <button class="btn sm pink" id="delSelBtn" type="button">Remove</button>
-      </span>
-    `;
-    el.querySelector("#sizeSlider").addEventListener("input", e => { sel.s = Number(e.target.value) / 100; saveState(); });
-    el.querySelector("#rotSlider").addEventListener("input", e => { sel.r = Number(e.target.value); saveState(); });
-    el.querySelector("#squishSelBtn").addEventListener("click", () => { triggerSquishVisual(sel, 1.1, true); incSquishCount(); });
-    el.querySelector("#dupSelBtn").addEventListener("click", () => {
-      pushUndo();
-      const copy = makeItem({ id: sel.id, x: Math.min(0.92, sel.x + 0.08), y: Math.min(0.88, sel.y + 0.05), s: sel.s, r: sel.r });
-      state.items.push(copy); state.selectedUid = copy.uid;
-      triggerSquishVisual(copy, 0.9, true); incSquishCount(); renderInspector(); saveState();
+    const s = selected(); $("inspOn").hidden = !s; $("inspOff").hidden = !!s; if (!s) return;
+    $("inspName").textContent = SQ_MAP.get(s.id).name; $("sizeSlider").value = Math.round(s.s * 100); $("rotSlider").value = Math.round(s.r);
+  }
+  function renderAll() { renderDials(); renderJams(); renderTray(); renderInspector(); renderCollected(); $("squishCount").textContent = String(state.squishCount); $("undoBtn").disabled = !state.undo.length; }
+  function arm(id) { state.armedId = id; if (id) state.lastArmed = id; renderTray(); }
+  function dropIn(gap = 45) { state.items.forEach((i) => i.pop = 0); state.items.slice().sort((a, b) => a.x - b.x).forEach((i, n) => { i.pop = -n * gap / 200; setTimeout(() => state.items.includes(i) && squish(i, .6, { sound: !state.playing && n % 2 === 0 }), n * gap + 60); }); }
+  function openMat(m) { pushUndo(true); applySettings(m); state.items = m.items.map(makeItem); state.selected = null; }
+  function loadJam(i) { ensureAudio(); const j = JAMS[i]; openMat({ ...j, matId: j.mat }); state.jam = i; renderAll(); dropIn(); save(); }
+  function loadCode(text) { const d = decodeCode(text); openMat(d); state.jam = -1; renderAll(); dropIn(); save(); return d; }
+  function undo() { const s = state.undo.pop(); if (!s) return; state.items = s.items.map(makeItem); if (s.set) { applySettings(s.set); state.jam = s.jam; } state.selected = null; renderAll(); save(); }
+  function removeSelected() { const s = selected(); if (!s) return; pushUndo(); state.items = state.items.filter((i) => i !== s); state.selected = null; sparkle(s.x * W, s.y * H, ["#ffffff", SQ_MAP.get(s.id).accent], 12, .8); renderInspector(); save(); }
+  function nudge(fn) { const s = selected(); if (!s) return; fn(s); renderInspector(); save(); }
+
+  function build() {
+    const st = el("style"); st.textContent = CFG.spriteUrls.map((u, i) => `.sheet${i}{background-image:url("${u}")}`).join(""); document.head.appendChild(st);
+    art($("brandArt"), "purin"); art($("gachaArt"), "gacha-ball");
+    JAMS.forEach((j, i) => { const b = el("button", "chip", j.name); b.type = "button"; b.addEventListener("click", () => loadJam(i)); $("jamChips").appendChild(b); });
+    radios("feelSeg", FEELS, "feel", () => { ensureAudio(); const it = selected() || state.items[0]; if (it) squish(it, .9, { sound: !state.playing }); });
+    radios("scaleSeg", SCALES.map((s) => [s.id, s.name]), "scale", () => { ensureAudio(); if (live() && !state.playing) [0, 2, 4, 5, 7].forEach((n, i) => audio.eng.note("mochi", audio.ctx.currentTime + i * .11, degree(n), .6, .3 + i * .1, "")); });
+    radios("visualSeg", VISUALS, "visual"); radios("beatSeg", BEATS, "beat");
+    radios("matSwatches", MATS.map((m) => [m.id, ""]), "matId");
+    [...$("matSwatches").children].forEach((b, i) => { b.className = "mat-dot"; b.style.background = MATS[i].dot; b.title = MATS[i].name; b.setAttribute("aria-label", MATS[i].name); });
+    ["All", ...TRAYS].forEach((t) => { const b = el("button", "chip", t === "All" ? `All (${SQ.length})` : t); b.type = "button"; b.addEventListener("click", () => { state.tray = t; renderTray(); $("squishGrid").scrollTo(0, 0); }); tabs.set(t, b); $("catTabs").appendChild(b); });
+    SQ.forEach((s) => {
+      const b = el("button", "card" + (state.collected.has(s.id) ? " got" : "")); b.type = "button"; b.dataset.id = s.id; b.title = s.subtitle; const a = el("span", "spr"); art(a, s.id); b.append(a, el("span", "", s.name));
+      b.addEventListener("click", () => { ensureAudio(); if (live()) audio.eng.note(s.mat, audio.ctx.currentTime, degree(s.pitch), .55, .5, state.feel); arm(s.id); }); cards.set(s.id, b); $("squishGrid").appendChild(b);
     });
-    el.querySelector("#delSelBtn").addEventListener("click", removeSelected);
+
+    $("playLoopBtn").addEventListener("click", () => setPlaying(!state.playing));
+    $("gachaBtn").addEventListener("click", () => gachaPull());
+    $("recBtn").addEventListener("click", () => rec.on ? stopClip() : startClip());
+    $("bpmSlider").addEventListener("input", (e) => { setBpm(+e.target.value); $("bpmVal").textContent = state.bpm + " BPM"; }); $("bpmSlider").addEventListener("change", save);
+    $("soundBtn").addEventListener("click", () => { state.sound = !state.sound; if (audio.mute) audio.mute.gain.setTargetAtTime(state.sound ? .9 : 0, audio.ctx.currentTime, .015); $("soundBtn").textContent = state.sound ? "Sound on" : "Sound off"; $("soundBtn").setAttribute("aria-pressed", String(state.sound)); });
+    $("pokeModeBtn").addEventListener("click", () => arm(state.armedId ? null : state.lastArmed));
+    $("waveBtn").addEventListener("click", () => { ensureAudio(); state.items.slice().sort((a, b) => a.x - b.x).forEach((i, n) => setTimeout(() => { if (state.items.includes(i)) { squish(i, .95); countSquish(); } }, n * 85)); });
+    $("surpriseBtn").addEventListener("click", () => {
+      ensureAudio(); pushUndo(); const pool = SQ.slice(); for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(rnd(i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+      let hi = Math.random() < .5; state.items = pool.slice(0, 8).map((s, i) => { hi = !hi; const n = hi ? Math.floor(rnd(6, 10)) : Math.floor(rnd(1, 5)); return makeItem({ id: s.id, x: (i * 2 + 1 - (i === 7 ? 1 : 0)) / 16, y: .88 - .76 * (n + .5) / 11, s: rnd(.82, .98), r: Math.round(rnd(-8, 8)) }); });
+      state.selected = null; state.jam = -1; renderAll(); dropIn(60); save();
+    });
+    $("clearBtn").addEventListener("click", () => { if (!state.items.length) return; pushUndo(); state.items = []; state.selected = null; state.jam = -1; renderAll(); save(); toast("Mat cleared. Undo brings it back."); });
+    $("undoBtn").addEventListener("click", undo); $("removeBtn").addEventListener("click", removeSelected);
+    $("cloneBtn").addEventListener("click", () => { const s = selected(); if (!s) return; if (state.items.length >= MAX_ITEMS) return toast("The mat is full. Clear a few first."); pushUndo(); const c = makeItem({ ...plain(s), x: inX(s.x + (s.x > .8 ? -.125 : .125)), y: inY(s.y + .04) }); c.pop = 0; state.items.push(c); state.selected = c.uid; ensureAudio(); squish(c, .8); renderInspector(); save(); });
+    for (const [id, fn] of [["sizeSlider", (s, v) => s.s = v / 100], ["rotSlider", (s, v) => s.r = v]]) { let open = false; $(id).addEventListener("input", (e) => { const s = selected(); if (!s) return; if (!open) { pushUndo(); open = true; } fn(s, +e.target.value); }); $(id).addEventListener("change", () => { open = false; save(); }); }
+    $("exportPngBtn").addEventListener("click", savePostcard);
+    $("copyCodeBtn").addEventListener("click", async () => {
+      const code = encodeCode(), text = location.protocol.startsWith("http") ? location.origin + location.pathname + "#" + code : code; mine = "#" + code; try { history.replaceState(null, "", "#" + code); } catch {}
+      try { await navigator.clipboard.writeText(text); toast("Copied. Paste it anywhere to share this mat."); } catch { toast("It's in the address bar, ready to copy."); }
+    });
+    const dlg = $("loadModal"); $("loadCodeBtn").addEventListener("click", () => { $("codeInput").value = ""; $("codeErr").textContent = ""; dlg.showModal(); $("codeInput").focus(); });
+    $("cancelLoadBtn").addEventListener("click", () => dlg.close()); dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+    $("loadForm").addEventListener("submit", (e) => { e.preventDefault(); try { ensureAudio(); const d = loadCode($("codeInput").value); dlg.close(); toast(`${d.items.length} squishies on the mat`); } catch (err) { $("codeErr").textContent = err.message; } });
+
+    window.addEventListener("keydown", (e) => {
+      canvas.classList.remove("touched"); if (e.key === "Tab" || e.key.startsWith("Arrow")) byKey = true;
+      const t = e.target, tag = t.tagName; if (dlg.open || tag === "TEXTAREA") return;
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "z") { e.preventDefault(); undo(); return; } if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.key === " ") { if (tag !== "CANVAS" && tag !== "BODY" && byKey) return; e.preventDefault(); if (!e.repeat) setPlaying(!state.playing); return; }
+      if (tag === "INPUT") return; const k = e.key.toLowerCase();
+      if (k === "g") { gachaPull(); return; }
+      if (t === canvas && e.key === "Enter") { e.preventDefault(); ensureAudio(); if (state.armedId) { const s = openSpot(), it = stampAt(s.x, s.y); if (it) { state.selected = it.uid; squish(it, .9); countSquish(); renderInspector(); save(); } } return; }
+      if (k === "q") nudge((s) => s.r = Math.max(-180, s.r - 8)); else if (k === "e") nudge((s) => s.r = Math.min(180, s.r + 8));
+      else if (k === "[") nudge((s) => s.s = Math.max(.45, +(s.s - .1).toFixed(2))); else if (k === "]") nudge((s) => s.s = Math.min(1.8, +(s.s + .1).toFixed(2)));
+      else if (k === "backspace" || k === "delete") { if (selected()) { e.preventDefault(); removeSelected(); } }
+      else if (t === canvas && k.startsWith("arrow") && selected()) { e.preventDefault(); nudge((s) => { s.x = inX(s.x + (k === "arrowright") * .0625 - (k === "arrowleft") * .0625); s.y = inY(s.y + (k === "arrowdown") * .069 - (k === "arrowup") * .069); s.sqV += 2; sing(s, .5); }); }
+    });
+    window.addEventListener("pointerdown", () => { byKey = false; }, true);
+    window.addEventListener("resize", fit);
+    window.addEventListener("hashchange", () => { if (location.hash !== mine && /SQS[12]-/.test(location.hash)) try { loadCode(location.hash); } catch (e) { toast(e.message); } });
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) loop.last = state.phase = state.playing ? ((sec() - loop.t0) / bar() % 1 + 1) % 1 : state.phase; });
   }
+  let mine = "", byKey = false; // byKey: someone tabbing through buttons expects Space to press them; after a click it means play
 
-  function removeSelected() {
-    const sel = getSelected(); if (!sel) return;
-    pushUndo();
-    const idx = state.items.findIndex(it => it.uid === sel.uid);
-    if (idx >= 0) state.items.splice(idx, 1);
-    state.selectedUid = null;
-    renderInspector(); saveState();
-  }
-
-  function doUndo() {
-    if (!state.undoStack.length) return;
-    state.items = state.undoStack.pop().map(makeItem);
-    state.selectedUid = null;
-    document.getElementById("undoBtn").disabled = state.undoStack.length === 0;
-    renderInspector(); saveState();
-  }
-
-  function toggleLoop() {
-    state.playing = !state.playing;
-    const btn = document.getElementById("playLoopBtn");
-    btn.textContent = state.playing ? "⏸ Pause Loop" : "▶ Play Loop";
-    btn.setAttribute("aria-pressed", String(state.playing));
-    btn.classList.toggle("pink", state.playing);
-    btn.classList.toggle("mint", !state.playing);
-    if (state.playing) { ensureAudio(); showToast(`Looping at ${state.bpm} BPM!`); }
-  }
-
-  // Wire controls
-  document.getElementById("playLoopBtn").addEventListener("click", toggleLoop);
-  document.getElementById("bpmSlider").addEventListener("input", (e) => {
-    state.bpm = Number(e.target.value);
-    document.getElementById("bpmVal").textContent = String(state.bpm);
-    saveState();
-  });
-  document.querySelectorAll("#feelSeg button").forEach(btn => btn.addEventListener("click", () => {
-    state.feel = btn.dataset.feel;
-    document.querySelectorAll("#feelSeg button").forEach(b => b.classList.toggle("active", b === btn));
-    saveState();
-    showToast(`Squish feel: ${btn.textContent}`);
-  }));
-  document.getElementById("soundBtn").addEventListener("click", (e) => {
-    soundEnabled = !soundEnabled;
-    e.target.textContent = soundEnabled ? "ASMR Audio: On" : "ASMR Audio: Off";
-    e.target.setAttribute("aria-pressed", String(soundEnabled));
-  });
-  document.getElementById("pokeModeBtn").addEventListener("click", () => { state.armedId = null; renderGrid(); updateArmedUI(); });
-  document.getElementById("disarmBtn").addEventListener("click", () => { state.armedId = null; renderGrid(); updateArmedUI(); });
-  document.getElementById("pokeAllBtn").addEventListener("click", () => {
-    const sorted = state.items.slice().sort((a, b) => a.x - b.x);
-    sorted.forEach((it, i) => setTimeout(() => { triggerSquishVisual(it, 0.95, true); incSquishCount(); }, i * 85));
-  });
-  document.getElementById("presetBtn").addEventListener("click", () => {
-    pushUndo();
-    state.presetIdx = (state.presetIdx + 1) % PRESETS.length;
-    const p = PRESETS[state.presetIdx];
-    state.matId = p.mat; state.bpm = p.bpm; state.feel = p.feel;
-    state.items = p.items.map(makeItem);
-    state.selectedUid = null;
-    document.getElementById("bpmSlider").value = String(state.bpm);
-    document.getElementById("bpmVal").textContent = String(state.bpm);
-    document.querySelectorAll("#feelSeg button").forEach(b => b.classList.toggle("active", b.dataset.feel === state.feel));
-    renderMatSwatches(); renderInspector(); saveState();
-    state.items.forEach((it, i) => setTimeout(() => triggerSquishVisual(it, 0.85, i < 3), i * 60));
-    showToast(`Loaded "${p.name}" preset!`);
-  });
-  document.getElementById("undoBtn").addEventListener("click", doUndo);
-  document.getElementById("clearBtn").addEventListener("click", () => {
-    pushUndo(); state.items = []; state.selectedUid = null; renderInspector(); saveState(); showToast("Cleared squishy mat!");
-  });
-  document.getElementById("surpriseBtn").addEventListener("click", () => {
-    pushUndo();
-    const pool = SQUISHIES.slice().sort(() => Math.random() - 0.5).slice(0, 7);
-    state.items = pool.map((s, i) => makeItem({
-      id: s.id, x: 0.12 + i * 0.125, y: 0.24 + Math.random() * 0.52,
-      s: 0.86 + Math.random() * 0.26, r: Math.round((Math.random() - 0.5) * 16),
-    }));
-    state.selectedUid = null; renderInspector(); saveState();
-    state.items.forEach((it, i) => setTimeout(() => triggerSquishVisual(it, 0.9, true), i * 75));
-    showToast("Dropped 7 fresh squishies!");
-  });
-  document.getElementById("exportPngBtn").addEventListener("click", exportPng);
-  document.getElementById("copyCodeBtn").addEventListener("click", async () => {
-    const code = encodeCode();
-    const shareText = window.location.protocol.startsWith("http")
-      ? `${window.location.origin}${window.location.pathname}#${code}` : code;
-    try { window.history.replaceState(null, "", "#" + code); } catch {}
-    try {
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        await navigator.clipboard.writeText(shareText);
-        showToast("Copied Squish Code to clipboard!");
-      } else showToast("Squish Code updated in URL!");
-    } catch { showToast("Squish Code updated in URL!"); }
-  });
-
-  function openModal() { document.getElementById("codeInput").value = ""; document.getElementById("loadModal").classList.add("open"); document.getElementById("codeInput").focus(); }
-  function closeModal() { document.getElementById("loadModal").classList.remove("open"); }
-  document.getElementById("loadCodeBtn").addEventListener("click", openModal);
-  document.getElementById("cancelLoadBtn").addEventListener("click", closeModal);
-  document.getElementById("loadModal").addEventListener("click", (e) => { if (e.target === e.currentTarget) closeModal(); });
-  document.getElementById("applyLoadBtn").addEventListener("click", () => {
-    try {
-      const dec = decodeCode(document.getElementById("codeInput").value);
-      state.matId = dec.matId; state.feel = dec.feel; state.bpm = dec.bpm; state.items = dec.items;
-      state.selectedUid = null; closeModal();
-      document.getElementById("bpmSlider").value = String(state.bpm);
-      document.getElementById("bpmVal").textContent = String(state.bpm);
-      document.querySelectorAll("#feelSeg button").forEach(b => b.classList.toggle("active", b.dataset.feel === state.feel));
-      renderMatSwatches(); renderInspector(); saveState();
-      showToast(`Loaded ${dec.items.length} squishies!`);
-    } catch (err) { showToast(err.message || "Could not read Squish Code"); }
-  });
-
-  window.addEventListener("keydown", (e) => {
-    if (document.getElementById("loadModal").classList.contains("open")) { if (e.key === "Escape") closeModal(); return; }
-    if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA")) return;
-    if (e.key === " ") { e.preventDefault(); toggleLoop(); return; }
-    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "z") { e.preventDefault(); doUndo(); return; }
-    const sel = getSelected(); if (!sel) return;
-    if (e.key === "q" || e.key === "Q") { sel.r = Math.max(-180, sel.r - 8); renderInspector(); saveState(); }
-    else if (e.key === "e" || e.key === "E") { sel.r = Math.min(180, sel.r + 8); renderInspector(); saveState(); }
-    else if (e.key === "[") { sel.s = Math.max(0.45, +(sel.s - 0.1).toFixed(2)); renderInspector(); saveState(); }
-    else if (e.key === "]") { sel.s = Math.min(1.8, +(sel.s + 0.1).toFixed(2)); renderInspector(); saveState(); }
-    else if (e.key === "Backspace" || e.key === "Delete") { e.preventDefault(); removeSelected(); }
-  });
-
+  /* ---------------------------------------------------------------- test hook */
   window.__SQUISH__ = {
-    getState: () => ({ matId: state.matId, feel: state.feel, bpm: state.bpm, playing: state.playing, count: state.items.length, squishCount: state.squishCount, code: encodeCode() }),
-    encodeCode, decodeCode,
-    exportDataUrl: () => {
-      const out = document.createElement("canvas"); out.width = 2400; out.height = 1600;
-      const c = out.getContext("2d"); drawMatBackground(c, 2400, 1600, currentMat());
-      state.items.forEach(it => drawSquishyOnCtx(c, it, 2, { forExport: true }));
-      return out.toDataURL("image/png");
-    },
+    version: 2, encodeCode, decodeCode, loadCode, loadJam, gachaPull, startClip, stopClip, clipType,
+    getState: () => ({ matId: state.matId, feel: state.feel, bpm: state.bpm, scale: state.scale, beat: state.beat, visual: state.visual, playing: state.playing, phase: state.phase, count: state.items.length, squishCount: state.squishCount, collected: state.collected.size, pulls: state.pulls, recording: rec.on, items: state.items.map(plain), code: encodeCode() }),
+    set: (o) => { applySettings(o); renderAll(); save(); },
+    play: setPlaying, exportDataUrl: (bare) => postcard(bare).toDataURL("image/png"),
+    levels: () => ({ ...au, frames, sound: live() }), body: (i = 0) => { const t = state.items[i]; return t && { press: t.press, sq: t.sq, px: t.px, py: t.py, rise: riseOf(t) }; },
+    clip: () => rec.on ? new Promise((r) => { rec.done = r; }) : Promise.resolve(rec.last),
+    // One note of each material, rendered offline, for checking that the four voices really differ.
+    async renderVoice(material, hz = 440, seconds = 1.2) { const c = new OfflineAudioContext(1, 44100 * seconds, 44100), e = makeEngine(c); e.post.connect(c.destination); e.note(material, .01, hz, .9, .5, ""); return (await c.startRendering()).getChannelData(0); },
   };
 
-  loadPersisted();
-  if (window.location.hash && window.location.hash.includes("SQS1-")) {
-    try {
-      const dec = decodeCode(window.location.hash);
-      state.matId = dec.matId; state.feel = dec.feel; state.bpm = dec.bpm; state.items = dec.items;
-    } catch {}
-  }
-
-  document.getElementById("brandOrbImg").style.backgroundImage = `url('${SPRITE_URL}')`;
-  document.getElementById("squishCount").textContent = String(state.squishCount);
-  document.getElementById("bpmSlider").value = String(state.bpm);
-  document.getElementById("bpmVal").textContent = String(state.bpm);
-  document.querySelectorAll("#feelSeg button").forEach(b => b.classList.toggle("active", b.dataset.feel === state.feel));
-
-  const img = new Image();
-  img.onload = () => {
-    spriteImg = img; spriteReady = true;
-    renderMatSwatches(); renderCatTabs(); renderGrid(); updateArmedUI(); renderInspector(); updateCodeUI();
-    requestAnimationFrame(tick);
-  };
-  img.src = SPRITE_URL;
+  /* ---------------------------------------------------------------- start */
+  let opened = "";
+  if (/SQS[12]-/.test(location.hash)) { try { const keep = store.get(STORE); restore(); const d = decodeCode(location.hash); applySettings(d); state.items = d.items.map(makeItem); mine = location.hash; if (keep) opened = "Opened a shared mat"; } catch (e) { opened = e.message; } }
+  else if (!restore()) { const j = JAMS[0]; applySettings({ ...j, matId: j.mat }); state.items = j.items.map(makeItem); state.jam = 0; }
+  build(); renderAll();
+  Promise.all(CFG.spriteUrls.map((u) => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = u; }))).then((imgs) => {
+    sheets = imgs; fit(); if (opened) toast(opened); if (!calm) dropIn(40); window.__SQUISH__.ready = true; requestAnimationFrame(frame);
+  }).catch(() => toast("The squishies didn't load. Refresh to try again."));
 })();
 </script>
 </body>
