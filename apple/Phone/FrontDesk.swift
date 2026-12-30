@@ -115,8 +115,9 @@ struct FrontDesk: View {
                 papers
                 Building(house: house, now: now, tall: counter.room, one: counter.tower, there: there) { go(.visit($0)) }
             }
-            .frame(width: counter.inner, alignment: .leading)
-            .padding(.horizontal, counter.margin)
+            .frame(width: counter.inner.width, alignment: .leading)
+            .padding(.leading, counter.inner.minX)
+            .padding(.trailing, counter.size.width - counter.inner.maxX)
             .padding(.bottom, max(8, counter.bottom - 6))
         }
         .scrollIndicators(.hidden)

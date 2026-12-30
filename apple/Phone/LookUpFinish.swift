@@ -76,7 +76,7 @@ extension LookUp {
         let spot: Spot
         var body: some View {
             LinearGradient(stops: [.init(color: .clear, location: 0), .init(color: LookUp.night.opacity(0.88), location: 0.24), .init(color: LookUp.night, location: 0.5)], startPoint: .top, endPoint: .bottom)
-                .frame(height: spot.size.height - ground + 40).offset(y: ground - 40)
+                .frame(height: spot.size.height - ground + 40).across(spot).offset(y: ground - 40)
         }
     }
 }

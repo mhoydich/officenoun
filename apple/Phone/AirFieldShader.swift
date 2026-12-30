@@ -33,6 +33,13 @@ static float2 edges(float2 q, float end, float goal) {
     return float2(wall, gap ? abs(post + .8) : min(abs(wall + .8), abs(post + .8)));
 }
 
+/// How far it is to the middle line. That stops short when there's a way out to show, and at the walls when there's anything outside them.
+static float middle(float2 q, constant float4 *u) {
+    bool roomy = u[0].x > 404 * u[0].z;
+    float right = mix(roomy ? 200.0 : 230.0, 146.0, u[12].w), left = roomy ? 200.0 : 9999.0;
+    return length(float2(max(max(q.x - right, -left - q.x), 0.0), q.y));
+}
+
 /// The lamp over the end somebody's won at.
 static half3 over(float from, float x, float on) {
     float wide = 150 + max(from, 0.0) * .35, across = 1 - ease(wide * .3, wide * 1.25, abs(x));
@@ -89,7 +96,7 @@ fragment Soft soft(Page in [[stage_in]], constant float4 *u [[buffer(0)]]) {
 
     // The light round the lines.
     float2 q = p - bent * 6, edge = edges(q, end, goal);
-    float y = length(float2(max(q.x - mix(230.0, 146.0, u[12].w), 0.0), q.y)), deep = abs(q.y);
+    float y = middle(q, u), deep = abs(q.y);
     bool near = q.y > 0;
     half3 glow = string * ((fade(y, 7) * .045h + fade(y, 32) * .006h) * half(u[12].x));
     // Less of it gets outside. There's no line in a goal to hide where that starts, so it starts slowly.
@@ -170,13 +177,13 @@ fragment half4 field(Page in [[stage_in]], constant float4 *u [[buffer(0)]], tex
     half on = max(half(saturate((hair - edge.x) / (2 * hair))), abs(p.y) > end - 1 ? half(mouth) : 0.h);
     c += (half3(u[5].rgb) * 1.5h + .010h + line(length(cell), 1.1, hair) * cream * .85h) * all * on;
 
-    // The lines. The middle one stops short when there's a way out to show.
-    half middle = line(length(float2(max(q.x - mix(230.0, 146.0, u[12].w), 0.0), q.y)), .7, hair), rim = line(edge.y, .8, hair);
-    if (middle + rim > 0) {
+    // The lines.
+    half across = line(middle(q, u), .7, hair), rim = line(edge.y, .8, hair);
+    if (across + rim > 0) {
         bool near = q.y > 0;
-        c += string * (middle * .6h * lines + rim * .6h * half(ease(end - 230, end - 40, abs(q.y)) * (near ? u[12].y : u[12].z)));
+        c += string * (across * .6h * lines + rim * .6h * half(ease(end - 230, end - 40, abs(q.y)) * (near ? u[12].y : u[12].z)));
         c += bulb * (rim * 2.4h * half(ease(end - 130, end - 50, abs(q.y)) * (near ? u[13].x : u[13].y)));
-        c += (middle + rim * 1.9h) * all;
+        c += (across + rim * 1.9h) * all;
     }
 
     // The score. Whoever's in goal stands in front of it.

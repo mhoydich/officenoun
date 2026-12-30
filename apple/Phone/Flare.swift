@@ -4,7 +4,7 @@ import SwiftUI
 struct Glare: View {
     let spot: Spot
     var body: some View {
-        RadialGradient(colors: [Color(rgb: 0xfff0c4), Color(rgb: 0xffb84e).opacity(0.45), .clear], center: UnitPoint(x: 0.5, y: spot.lamp.y / spot.size.height), startRadius: 6, endRadius: spot.size.height * 0.8)
+        RadialGradient(colors: [Color(rgb: 0xfff0c4), Color(rgb: 0xffb84e).opacity(0.45), .clear], center: UnitPoint(x: (spot.lamp.x - spot.glass.minX) / spot.glass.width, y: spot.lamp.y / spot.size.height), startRadius: 6, endRadius: spot.size.height * 0.8)
             .blendMode(.plusLighter)
             .allowsHitTesting(false)
             .accessibilityHidden(true)

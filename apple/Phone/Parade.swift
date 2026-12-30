@@ -27,11 +27,11 @@ struct Parade: View, Animatable {
             Backdrop(wall: wall, spot: spot, lit: desk.lit, warmth: desk.warmth, still: still)
             Burning(desk: desk, spot: spot, warmth: desk.warmth)
             // Until the lamp's on there's nothing in here but a pair of glasses.
-            Color(rgb: 0x030409).opacity(desk.lit ? 0 : 0.95).animation(still ? .easeOut(duration: 0.3) : .lamp(desk.lit), value: desk.lit)
+            Color(rgb: 0x030409).opacity(desk.lit ? 0 : 0.95).animation(still ? .easeOut(duration: 0.3) : .lamp(desk.lit), value: desk.lit).across(spot)
             if let front = part < 0.5 ? places.first : places.last {
                 // The light gets narrower as the lamp burns down.
                 TimelineView(.animation(minimumInterval: 0.25, paused: desk.phase != .playing)) { _ in Air(scene: scene(front.who, x: slide(front.place)), breeze: desk.breeze) }
-                    .frame(width: spot.size.width, height: spot.size.height)
+                    .frame(height: spot.size.height).across(spot)
             }
             ForEach(places, id: \.place) { place, who in
                 let frame = spot.frame(who), there = desk.phase == .playing
@@ -47,8 +47,9 @@ struct Parade: View, Animatable {
                 .opacity(still ? 1 - abs(Double(place) - turn) : 1)
             }
         }
-        .frame(width: spot.size.width, height: spot.size.height, alignment: .topLeading)
+        .laid(spot)
         .clipped()
+        .offset(x: spot.glass.minX)
         .accessibilityHidden(true)
     }
 
@@ -57,16 +58,17 @@ struct Parade: View, Animatable {
     }
 
     private func who(_ place: Int) -> Newcomer? { desk.line.indices.contains(place) ? desk.newcomer(desk.line[place]) : nil }
-    private func slide(_ place: Int) -> CGFloat { still ? 0 : (Double(place) - turn) * spot.size.width }
+    private func slide(_ place: Int) -> CGFloat { still ? 0 : (Double(place) - turn) * spot.glass.width }
 
     private func scene(_ who: Newcomer, x: CGFloat) -> AirScene {
-        let frame = spot.frame(who), square = frame.width / 32
+        // The light goes right across the glass, so it's counted from there.
+        let frame = spot.frame(who).offsetBy(dx: -spot.glass.minX, dy: 0), square = frame.width / 32
         // Light goes round them once they can be seen. Before that there's nobody there.
         let there = desk.phase == .playing, solid = there ? who.solid : CGRect(x: 16, y: 13, width: 1, height: 1)
         let box = solid.applying(CGAffineTransform(scaleX: square, y: square)).offsetBy(dx: frame.minX + x, dy: frame.minY)
-        let lamp = AirScene.Hung(place: 0, box: there ? box.insetBy(dx: 14, dy: 14) : box, bulb: CGPoint(x: spot.lamp.x, y: spot.lamp.y + 8),
+        let lamp = AirScene.Hung(place: 0, box: there ? box.insetBy(dx: 14, dy: 14) : box, bulb: CGPoint(x: spot.lamp.x - spot.glass.minX, y: spot.lamp.y + 8),
                                  half: max(8, spot.tube / 2 * desk.left), lit: desk.lit, wall: who.wall, still: there ? who.glow : nil)
-        return AirScene(size: spot.size, floor: spot.floor + 9, you: 0, hung: [lamp])
+        return AirScene(size: spot.glass.size, floor: spot.floor + 9, you: 0, hung: [lamp])
     }
 }
 
@@ -87,7 +89,7 @@ struct Backdrop: View {
     private func light(_ color: SIMD3<Double>, _ strength: Double, tall: Double, at y: CGFloat) -> some View {
         EllipticalGradient(gradient: Self.fall(color, strength), center: .center, startRadiusFraction: 0, endRadiusFraction: 0.5)
             .frame(width: spot.size.width * 2.2, height: spot.floor * tall)
-            .position(x: spot.lamp.x, y: y)
+            .position(x: spot.lamp.x - spot.glass.minX, y: y)
     }
 
     var body: some View {
@@ -105,8 +107,9 @@ struct Backdrop: View {
                 Image(decorative: plaster, scale: 3).resizable(resizingMode: .tile).blendMode(.overlay).opacity(0.1)
             }
         }
-        .frame(width: spot.size.width, height: spot.floor, alignment: .topLeading)
+        .frame(width: spot.glass.width, height: spot.floor, alignment: .topLeading)
         .clipped()
+        .offset(x: spot.glass.minX)
     }
 }
 

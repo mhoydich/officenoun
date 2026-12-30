@@ -40,7 +40,7 @@ extension LookUp {
 
         /// Whoever it is, as big as they go, with their feet on the label.
         private var somebody: some View {
-            let off = spot.size.width * CGFloat(way), slide = AnyTransition.asymmetric(insertion: .offset(x: off), removal: .offset(x: -off))
+            let off = spot.glass.width * CGFloat(way), slide = AnyTransition.asymmetric(insertion: .offset(x: off), removal: .offset(x: -off))
             return ZStack {
                 Group {
                     // When they look up, so will you.

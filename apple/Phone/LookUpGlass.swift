@@ -28,6 +28,7 @@ extension LookUp {
                     .accessibilityLabel("The \(usher.instrument.name)")
                     .accessibilityHint("Low notes at the bottom, high ones at the top. Run a finger along them.")
                     .accessibilityDirectTouch(true, options: [.silentOnTouch, .requiresActivation])
+                    .across(spot)
                 if !usher.hands { swap.transition(.opacity) }
             }
             .animation(.easeOut(duration: 0.3), value: usher.hands)
@@ -116,7 +117,7 @@ extension LookUp {
         @State private var on: [Int: Int] = [:]
 
         var body: some View {
-            Thumbs(spare: usher.hands ? [] : [CGRect(x: 0, y: 0, width: spot.size.width, height: spot.way.maxY)], land: land, move: move) { finger in
+            Thumbs(spot: spot, spare: usher.hands ? [] : [spot.top(to: spot.way.maxY)], land: land, move: move) { finger in
                 if let bar = on.removeValue(forKey: finger), !on.values.contains(bar) { usher.letGo(bar) }
             }
         }

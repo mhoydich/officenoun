@@ -24,7 +24,7 @@ struct Signpost: View {
                 .frame(width: space.width, height: space.height, alignment: .bottom)
                 .dynamicTypeSize(...DynamicTypeSize.accessibility3)
                 .background(alignment: .bottom) { stand.offset(y: plan.floor + 1 - space.maxY) }
-                .offset(y: space.minY)
+                .offset(x: space.midX - plan.size.width / 2, y: space.minY)
                 .transition(.opacity)
             }
         }
@@ -36,8 +36,8 @@ struct Signpost: View {
     /// Under the picture at the far end and over everybody's heads.
     static func space(_ plan: Plan) -> CGRect {
         let height = plan.floor - plan.lintel, top = plan.lintel + 11 + (height - 11) * 0.63 * 0.76 + 14
-        let width = min(plan.size.width - plan.sill * 2 - 22 - 24, 320), end = plan.size.height - plan.person + 2
-        return CGRect(x: (plan.size.width - width) / 2, y: top, width: width, height: max(60, end - top))
+        let width = min(plan.doorway.width - 22 - 24, 320), end = plan.size.height - plan.person + 2
+        return CGRect(x: plan.clear.midX - width / 2, y: top, width: width, height: max(60, end - top))
     }
 
     private func card(rows: Int, words: Bool) -> some View {

@@ -21,7 +21,7 @@ extension AirField {
         }
         @available(*, unavailable) required init?(coder: NSCoder) { fatalError() }
 
-        private func spot(_ touch: UITouch) -> Rink.Spot { Ground(size: bounds.size).spot(touch.location(in: self)) }
+        private func spot(_ touch: UITouch) -> Rink.Spot { umpire.ground.spot(touch.location(in: self)) }
 
         /// Whatever the game's hung inside doesn't get to join in. If it did, the second person's finger would never get here.
         override func gestureRecognizerShouldBegin(_ gesture: UIGestureRecognizer) -> Bool { false }
@@ -30,7 +30,7 @@ extension AirField {
 
         /// There's a hole in it where the way out is, when there is one.
         override func point(inside point: CGPoint, with event: UIEvent?) -> Bool {
-            let out = Ground(size: bounds.size).out
+            let out = umpire.ground.out
             return bounds.contains(point) && !(umpire.alone && abs(point.x - out.x) < 22 && abs(point.y - out.y) < 22)
         }
 

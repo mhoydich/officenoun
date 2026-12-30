@@ -1,5 +1,12 @@
 import SwiftUI
 
+extension GeometryProxy {
+    /// All of the glass, corner to corner.
+    var glass: CGSize { CGSize(width: size.width + safeAreaInsets.leading + safeAreaInsets.trailing, height: size.height + safeAreaInsets.top + safeAreaInsets.bottom) }
+    /// The glass between whatever the phone's got down its sides. That's all of it, unless it's a phone that folds. Those keep the clock and the camera in a strip on the right, so the wall goes on behind them and nothing else does.
+    var clear: CGRect { CGRect(x: safeAreaInsets.leading, y: 0, width: size.width, height: glass.height) }
+}
+
 /// Where everything goes in the room, for any phone and any size of type.
 struct Plan: Equatable {
     let size: CGSize
@@ -7,25 +14,34 @@ struct Plan: Equatable {
     let bottom: CGFloat
     /// How much bigger or smaller the person likes their type.
     let type: CGFloat
+    /// The part of it there's nothing over. The wall goes on past this, and that's all that does.
+    let clear: CGRect
+
+    init(size: CGSize, top: CGFloat, bottom: CGFloat, type: CGFloat, clear: CGRect? = nil) {
+        (self.size, self.top, self.bottom, self.type) = (size, top, bottom, type)
+        self.clear = clear ?? CGRect(origin: .zero, size: size)
+    }
 
     /// The owl and the visitor. Thirty-two squares each, so they only ever stand at a size the squares fit.
     var person: CGFloat { size.height > 780 ? 128 : 96 }
-    var margin: CGFloat { size.width > 400 ? 26 : 22 }
+    var margin: CGFloat { clear.width > 400 ? 26 : 22 }
+    /// With a margin down each side.
+    var inner: CGRect { clear.insetBy(dx: margin, dy: 0) }
     var floor: CGFloat { size.height - person * 0.66 }
-    var owl: CGRect { CGRect(x: margin - 14, y: size.height - person, width: person, height: person) }
-    var visitor: CGRect { CGRect(x: size.width - margin + 14 - person, y: size.height - person, width: person, height: person) }
+    var owl: CGRect { CGRect(x: inner.minX - 14, y: size.height - person, width: person, height: person) }
+    var visitor: CGRect { CGRect(x: inner.maxX + 14 - person, y: size.height - person, width: person, height: person) }
     var speechBottom: CGFloat { size.height - person - 14 }
     var speech: CGFloat { min(size.height * 0.24, 88 * type) }
     var label: CGFloat { min(size.height * 0.2, 86 * type) }
     /// The wall a picture can have, lamp and frame included.
     var hanging: CGRect {
         let y = top + 50, end = speechBottom - speech - label - 34
-        return CGRect(x: margin, y: y, width: size.width - margin * 2, height: max(120, end - y))
+        return CGRect(x: inner.minX, y: y, width: inner.width, height: max(120, end - y))
     }
     static let frame: CGFloat = 11
-    /// The doorway: how far in from the side it starts, and how far down.
-    var sill: CGFloat { margin - 6 }
     var lintel: CGFloat { hanging.minY + min(150, hanging.height * 0.3) }
+    /// Nearly as wide as the wall, and down to the floor.
+    var doorway: CGRect { CGRect(x: inner.minX - 6, y: lintel, width: inner.width + 12, height: floor - lintel) }
 
     /// Pictures are never cut, stretched or covered.
     func box(_ shape: Double) -> CGRect {
@@ -34,7 +50,7 @@ struct Plan: Equatable {
         let w = (scale * shape).rounded(), h = scale.rounded()
         // Short ones hang a little above the middle, at eye level.
         let slack = room.height - h
-        return CGRect(x: ((size.width - w) / 2).rounded(), y: (room.minY + slack * 0.46).rounded(), width: w, height: h)
+        return CGRect(x: (clear.midX - w / 2).rounded(), y: (room.minY + slack * 0.46).rounded(), width: w, height: h)
     }
     static func bulb(_ box: CGRect) -> CGPoint { CGPoint(x: box.midX, y: box.minY - frame - 15) }
     static func lamp(_ box: CGRect) -> CGFloat { min(150, max(64, box.width * 0.34)) }
@@ -42,8 +58,8 @@ struct Plan: Equatable {
     /// Where the same picture is once you've stepped right up to it, with room under it for the name, a line or two and the buttons.
     func close(_ shape: Double) -> CGRect {
         let least = min(size.height * 0.46, 249 * type) + max(14, bottom), tall = size.height - top - 10 - least
-        let w = min(size.width, tall * shape), h = w / shape
-        return CGRect(x: (size.width - w) / 2, y: top + 10 + max(0, min(34, (tall - h) * 0.3)), width: w, height: h)
+        let w = min(clear.width, tall * shape), h = w / shape
+        return CGRect(x: clear.midX - w / 2, y: top + 10 + max(0, min(34, (tall - h) * 0.3)), width: w, height: h)
     }
 }
 
@@ -62,14 +78,14 @@ struct Camera: Equatable, Animatable {
     func middle(from: CGRect, to: CGRect) -> CGPoint {
         CGPoint(x: from.midX + (to.midX - from.midX) * closer + pan.width, y: from.midY + (to.midY - from.midY) * closer + pan.height)
     }
-    /// The picture can go to the edge of the screen and no further.
-    mutating func settle(_ to: CGRect, in size: CGSize) {
+    /// The picture can go to the edge of the screen and no further. If there's something over the edge, you can always get the picture out from under it.
+    mutating func settle(_ to: CGRect, in glass: CGRect) {
         zoom = min(7, max(1, zoom))
         guard zoom > 1 else { return pan = .zero }
         let wide = to.width * zoom, tall = to.height * zoom
-        let left = min(0, size.width - wide) / 2, up = min(0, size.height - tall) / 2
-        let x = to.midX + pan.width - size.width / 2, y = to.midY + pan.height - size.height / 2
-        pan = CGSize(width: min(-left, max(left, x)) + size.width / 2 - to.midX, height: min(-up, max(up, y)) + size.height / 2 - to.midY)
+        let left = min(0, glass.width - wide) / 2, up = min(0, glass.height - tall) / 2
+        let x = to.midX + pan.width - glass.midX, y = to.midY + pan.height - glass.midY
+        pan = CGSize(width: min(-left, max(left, x)) + glass.midX - to.midX, height: min(-up, max(up, y)) + glass.midY - to.midY)
     }
 }
 
@@ -219,7 +235,7 @@ struct Labelled: View {
                 Color.clear
                 // In line with the frame, unless it's too long for that.
                 Label(picture: picture, width: plan.hanging.width)
-                    .alignmentGuide(.leading) { label in -max(plan.margin, min(box.minX - Plan.frame, plan.size.width - plan.margin - label.width)) }
+                    .alignmentGuide(.leading) { label in -max(plan.inner.minX, min(box.minX - Plan.frame, plan.inner.maxX - label.width)) }
             }
                 .frame(width: plan.size.width, height: plan.size.height)
                 .offset(y: box.maxY + Plan.frame + 22)
@@ -258,6 +274,7 @@ struct Lamplight: View {
         .overlay(alignment: .bottom) {
             EllipticalGradient(gradient: Self.fall(SIMD3(0.62, 0.42, 0.26), 0.42), center: .center, startRadiusFraction: 0, endRadiusFraction: 0.5)
                 .frame(width: plan.size.width * 1.5, height: (plan.size.height - plan.floor) * 2.2)
+                .offset(x: plan.clear.midX - plan.size.width / 2)
                 .frame(width: plan.size.width, height: plan.size.height - plan.floor, alignment: .center)
                 .clipped()
                 .blendMode(.plusLighter)
@@ -366,15 +383,14 @@ struct Doorway: View {
 
     var body: some View {
         let next = museum.gallery?.picture(at: place + 1), number = museum.gallery?.room(at: place).number
-        let sill = plan.sill, top = plan.lintel
-        let opening = CGSize(width: plan.size.width - sill * 2, height: plan.floor - top), wall = Look.wall(next?.kind)
+        let opening = plan.doorway, top = opening.minY, wall = Look.wall(next?.kind)
         ZStack(alignment: .topLeading) {
             Text(number.map(String.init) ?? " ")
                 .font(.custom("Jost-Bold", fixedSize: min(104, (top - plan.top) * 0.62)))
                 .foregroundStyle(LinearGradient(colors: [Look.gilt, Look.brass], startPoint: .top, endPoint: .bottom))
                 .shadow(color: .black.opacity(0.5), radius: 5, y: 4)
-                .frame(width: plan.size.width, height: top - plan.top - 12)
-                .offset(y: plan.top)
+                .frame(width: opening.width, height: top - plan.top - 12)
+                .offset(x: opening.minX, y: plan.top)
             ZStack {
                 Rectangle().fill(Look.wood).shadow(color: .black.opacity(0.5), radius: 14, y: 6)
                 Rectangle().strokeBorder(Look.edge, lineWidth: 1.5)
@@ -384,7 +400,7 @@ struct Doorway: View {
             .frame(width: opening.width, height: opening.height + 20) // the frame goes on into the floor
             .frame(height: opening.height, alignment: .top)
             .mask(Rectangle().padding([.horizontal, .top], -40))
-            .offset(x: sill, y: top)
+            .offset(x: opening.minX, y: top)
             if let sign = museum.sign(at: place) {
                 Signpost(sign: sign, place: place, museum: museum, plan: plan).modifier(Leaning(tilt: senses.tilt, depth: 4))
             }

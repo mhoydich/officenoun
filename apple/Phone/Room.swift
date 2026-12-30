@@ -44,8 +44,7 @@ struct Room: View {
 
     var body: some View {
         GeometryReader { space in
-            let whole = CGSize(width: space.size.width, height: space.size.height + space.safeAreaInsets.top + space.safeAreaInsets.bottom)
-            let plan = Plan(size: whole, top: space.safeAreaInsets.top, bottom: space.safeAreaInsets.bottom, type: min(2.2, type))
+            let plan = Plan(size: space.glass, top: space.safeAreaInsets.top, bottom: space.safeAreaInsets.bottom, type: min(2.2, type), clear: space.clear)
             ZStack(alignment: .topLeading) {
                 Corridor(you: museum.you - drag / max(1, plan.size.width), owl: museum.owl, camera: camera, led: hand.way == .walk, day: day, museum: museum, senses: senses, plan: plan)
                     .accessibilityHidden(true) // `spoken` has all of it, once
@@ -130,7 +129,7 @@ struct Room: View {
             var end = camera
             end.pan = CGSize(width: hand.from.pan.width + move.translation.width + (thrown.width - move.translation.width) * 0.55,
                              height: hand.from.pan.height + move.translation.height + (thrown.height - move.translation.height) * 0.55)
-            end.settle(plan.close(shape), in: plan.size)
+            end.settle(plan.close(shape), in: plan.clear)
             withAnimation(.spring(response: 0.5, dampingFraction: 0.95)) { camera = end }
         case nil: break
         }
@@ -189,7 +188,7 @@ struct Room: View {
         end.closer = 1
         // Nearly out is out: the card comes back, and it's got the way home on it.
         if end.zoom < (move.magnification < 1 ? 1.5 : 1.12) { end = Camera(closer: 1) }
-        end.settle(plan.close(shape), in: plan.size)
+        end.settle(plan.close(shape), in: plan.clear)
         if start.closer < 0.5 { arrive() }
         withAnimation(Self.step) { camera = end }
     }
@@ -223,7 +222,7 @@ struct Room: View {
                 hand.tapped = nil
                 var end = Camera(closer: 1, zoom: 2.6)
                 end.pan = CGSize(width: (to.midX - spot.x) * (end.zoom - 1), height: (to.midY - spot.y) * (end.zoom - 1))
-                end.settle(to, in: plan.size)
+                end.settle(to, in: plan.clear)
                 withAnimation(Self.step) { camera = end }
             } else {
                 hand.tapped = (spot, .now)
@@ -299,8 +298,8 @@ struct Room: View {
                 Spoken(text: "no signal in here. i’ll keep trying the switch. the games still work.", size: 22, still: museum.still).transition(.opacity)
             }
         }
-        .frame(width: plan.size.width - (plan.margin + step) * 2, height: plan.speech, alignment: .bottomLeading)
-        .offset(x: plan.margin + step, y: plan.speechBottom - plan.speech)
+        .frame(width: plan.inner.width - step * 2, height: plan.speech, alignment: .bottomLeading)
+        .offset(x: plan.inner.minX + step, y: plan.speechBottom - plan.speech)
         .animation(.easeInOut(duration: 0.3), value: museum.says)
         .allowsHitTesting(false)
     }
@@ -318,8 +317,8 @@ struct Room: View {
         return ZStack(alignment: .topLeading) {
             if shown, let picture = museum.picture, let hung = hung(plan) {
                 Card(picture: picture, note: museum.notes(picture), hung: hung, lift: lift, whole: $whole, onLift: { read(lift < 0.5, was: lift > 0.5) }, onBack: stepBack)
-                    .frame(width: plan.size.width - plan.margin * 2, alignment: .leading)
-                    .offset(x: plan.margin, y: hung.y(whole, lift))
+                    .frame(width: plan.inner.width, alignment: .leading)
+                    .offset(x: plan.inner.minX, y: hung.y(whole, lift))
                     .opacity(min(1, max(0, (camera.closer - 0.5) * 2.2)))
                     // You look at the picture first, and then at what it says underneath.
                     .transition(.asymmetric(insertion: .offset(y: 40).combined(with: .opacity).animation(Self.step.delay(0.07)), removal: .opacity.animation(.easeOut(duration: 0.12))))
@@ -354,8 +353,8 @@ struct Room: View {
                 .transition(.opacity)
             }
         }
-        .frame(width: plan.size.width - plan.margin * 2, height: 48, alignment: .leading)
-        .offset(x: plan.margin, y: plan.size.height - max(plan.bottom, 14) - 54)
+        .frame(width: plan.inner.width, height: 48, alignment: .leading)
+        .offset(x: plan.inner.minX, y: plan.size.height - max(plan.bottom, 14) - 54)
         .animation(.easeOut(duration: 0.25), value: lost)
     }
 
@@ -376,7 +375,7 @@ struct Room: View {
         }
         .buttonStyle(Pressed())
         .foregroundStyle(Look.cream.opacity(0.78))
-        .position(x: plan.size.width / 2, y: plan.size.height - max(plan.bottom, 14) - 26)
+        .position(x: plan.clear.midX, y: plan.size.height - max(plan.bottom, 14) - 26)
         .animation(.easeOut(duration: 0.6).delay(0.5), value: museum.asleep)
         .animation(.easeOut(duration: 0.6), value: shut)
     }
@@ -391,7 +390,7 @@ struct Room: View {
         }
         .buttonStyle(Pressed())
         .foregroundStyle(Look.cream.opacity(0.78))
-        .position(x: plan.size.width - plan.margin - 14, y: max(plan.top, Look.ceiling) + 24)
+        .position(x: plan.inner.maxX - 14, y: max(plan.top, Look.ceiling) + 24)
         .animation(.easeOut(duration: 0.6).delay(0.5), value: museum.asleep)
     }
 
@@ -408,7 +407,7 @@ struct Room: View {
                         .accessibilityAdjustableAction { walk($0 == .increment ? 1 : -1) }
                         .accessibilitySortPriority(3)
                 } else {
-                    place(CGRect(x: plan.sill, y: plan.lintel, width: plan.size.width - plan.sill * 2, height: plan.floor - plan.lintel), "The door to room \(museum.gallery?.room(at: museum.stop).number ?? 1)" + (museum.sign(at: museum.stop).map { ". " + $0.spoken } ?? ""), "Goes in") { walk(1) }
+                    place(plan.doorway, "The door to room \(museum.gallery?.room(at: museum.stop).number ?? 1)" + (museum.sign(at: museum.stop).map { ". " + $0.spoken } ?? ""), "Goes in") { walk(1) }
                         .accessibilityAdjustableAction { walk($0 == .increment ? 1 : -1) }
                         .accessibilitySortPriority(3)
                 }

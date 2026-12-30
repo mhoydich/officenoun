@@ -33,7 +33,7 @@ struct Trackside: View {
 
     var body: some View {
         GeometryReader { space in
-            let inset: CGFloat = space.size.width < 350 ? 18 : 22, compact = space.size.height < 640
+            let inset: CGFloat = space.size.width < 350 ? 18 : 22, compact = space.size.height < 640, glass = space.glass.width, clear = space.clear
             TimelineView(.periodic(from: .now, by: 0.5)) { _ in
                 let now = clock()
                 if let race {
@@ -41,9 +41,9 @@ struct Trackside: View {
                     VStack(spacing: 0) {
                         masthead(Downs.status(race, at: now), inset, WayOut.level(under: space.safeAreaInsets.top))
                         if type.isAccessibilitySize {
-                            ScrollView { VStack(spacing: 0) { course(race).frame(height: 200); under(race, moment, now, inset, compact) } }
+                            ScrollView { VStack(spacing: 0) { course(race, glass, clear).frame(height: 200); under(race, moment, now, inset, compact) } }
                         } else {
-                            course(race).frame(maxHeight: .infinity)
+                            course(race, glass, clear).frame(maxHeight: .infinity)
                             under(race, moment, now, inset, compact)
                         }
                     }
@@ -115,12 +115,16 @@ struct Trackside: View {
     /// Whoever's clocked in lately is riding, and if you've picked one that's you.
     private func rider(_ stall: Int) -> Int { stall == mine ? today : max(1, today - 1 - stall) }
 
-    private func course(_ race: Track) -> some View {
+    /// It goes from one side of the glass to the other, behind the clock and the camera if that's where they are.
+    private func course(_ race: Track, _ glass: CGFloat, _ clear: CGRect) -> some View {
         Course(race: race, clock: clock, mine: mine, today: today, rider: rider, still: still)
+            .frame(width: glass)
             .clipped()
             .contentShape(Rectangle())
             .simultaneousGesture(DragGesture(minimumDistance: 30).onEnded { if $0.translation.height > 90, abs($0.translation.width) < 80 { onClose() } })
             .accessibilityHidden(true)
+            .offset(x: -clear.minX)
+            .frame(width: clear.width, alignment: .leading)
             .overlay(alignment: .topLeading) { company }
     }
 

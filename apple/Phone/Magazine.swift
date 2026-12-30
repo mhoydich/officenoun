@@ -11,8 +11,7 @@ struct Magazine: View {
 
     var body: some View {
         GeometryReader { space in
-            let whole = CGSize(width: space.size.width, height: space.size.height + space.safeAreaInsets.top + space.safeAreaInsets.bottom)
-            let table = Tabletop(size: whole, top: max(Look.ceiling, space.safeAreaInsets.top), bottom: space.safeAreaInsets.bottom)
+            let table = Tabletop(size: space.glass, top: max(Look.ceiling, space.safeAreaInsets.top), bottom: space.safeAreaInsets.bottom, clear: space.clear)
             ZStack(alignment: .topLeading) {
                 Pages(issue: issue, breeze: breeze, table: table, still: still, onGone: onDone)
                 Button { issue.putBack = true } label: {
@@ -22,7 +21,7 @@ struct Magazine: View {
                 .accessibilityLabel("Back to the museum")
                 .position(table.cross)
             }
-            .frame(width: whole.width, height: whole.height, alignment: .topLeading)
+            .frame(width: table.size.width, height: table.size.height, alignment: .topLeading)
             .ignoresSafeArea()
         }
         .background(Color.black)

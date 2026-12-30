@@ -24,8 +24,8 @@ struct StepBack<Place: View, Desk: View>: View {
 
     var body: some View {
         GeometryReader { space in
-            let whole = CGSize(width: space.size.width, height: space.size.height + space.safeAreaInsets.top + space.safeAreaInsets.bottom)
-            let counter = Counter(size: whole, top: space.safeAreaInsets.top, bottom: space.safeAreaInsets.bottom, type: type, special: special)
+            let whole = space.glass
+            let counter = Counter(size: whole, top: space.safeAreaInsets.top, bottom: space.safeAreaInsets.bottom, type: type, special: special, clear: space.clear)
             let slot = counter.slot, least = slot.width / max(1, whole.width), scale = 1 + (least - 1) * part
             ZStack(alignment: .topLeading) {
                 Color.black
@@ -154,6 +154,13 @@ struct Counter: Equatable {
     let type: CGFloat
     /// There's something on today that isn't on every day, and it needs a line of its own.
     let special: Bool
+    /// The part of the glass there's nothing over. The wall goes on past this, and that's all that does.
+    let clear: CGRect
+
+    init(size: CGSize, top: CGFloat, bottom: CGFloat, type: CGFloat, special: Bool, clear: CGRect? = nil) {
+        (self.size, self.top, self.bottom, self.type, self.special) = (size, top, bottom, type, special)
+        self.clear = clear ?? CGRect(origin: .zero, size: size)
+    }
 
     static let corner: CGFloat = 9
     /// What's round the edge of his screens.
@@ -162,19 +169,20 @@ struct Counter: Equatable {
     var big: Bool { type > 1.6 }
     private var words: CGFloat { min(1.35, type) }
     /// Not wide enough for two rooms with writing on the wall, so they're one on top of another.
-    var tower: Bool { big || size.width / type < 300 }
+    var tower: Bool { big || clear.width / type < 300 }
 
-    var margin: CGFloat { size.width > 400 ? 20 : 16 }
-    var inner: CGFloat { size.width - margin * 2 }
+    var margin: CGFloat { clear.width > 400 ? 20 : 16 }
+    /// With a margin down each side.
+    var inner: CGRect { clear.insetBy(dx: margin, dy: 0) }
     private var start: CGFloat { max(Look.ceiling, top) + 4 }
     private var end: CGFloat { size.height - max(8, bottom - 6) }
     private var shape: CGFloat { size.width / max(1, size.height) }
 
     /// What he's written.
     var note: CGRect {
-        guard big else { return CGRect(x: margin, y: start, width: inner, height: (size.width < 350 ? 62 : 76) * words) }
+        guard big else { return CGRect(x: inner.minX, y: start, width: inner.width, height: (clear.width < 350 ? 62 : 76) * words) }
         let x = slot.maxX + Self.rim + 14
-        return CGRect(x: x, y: start, width: size.width - margin - x, height: slot.height + Self.rim)
+        return CGRect(x: x, y: start, width: inner.maxX - x, height: slot.height + Self.rim)
     }
     /// The two lines under a screen.
     var caption: CGFloat { 40 * words }
@@ -190,7 +198,7 @@ struct Counter: Equatable {
     private var space: CGFloat { end - note.maxY - 14 - under }
     /// Tall enough that the room's own screen, and the two televisions next to it, come out the same height.
     private var natural: CGFloat {
-        let across = inner - Self.rim * 4 - 12, k = 1 / shape
+        let across = inner.width - Self.rim * 4 - 12, k = 1 / shape
         let one = (1.125 * across + caption * 2 + Self.rim * 4 + 12 - caption - Self.rim * 2) / (k + 1.125)
         return one * k + caption + Self.rim * 2
     }
@@ -202,18 +210,18 @@ struct Counter: Equatable {
 
     /// The room you've just stepped back from, in the same proportions as the phone, because it's the whole of it.
     var slot: CGRect {
-        if big { return CGRect(x: margin + Self.rim, y: start + Self.rim, width: size.width * 0.27, height: size.width * 0.27 / shape) }
+        if big { return CGRect(x: inner.minX + Self.rim, y: start + Self.rim, width: clear.width * 0.27, height: clear.width * 0.27 / shape) }
         let tall = row - caption - Self.rim * 2
-        return CGRect(x: margin + Self.rim, y: note.maxY + 14 + Self.rim, width: tall * shape, height: tall)
+        return CGRect(x: inner.minX + Self.rim, y: note.maxY + 14 + Self.rim, width: tall * shape, height: tall)
     }
     /// Channel one over channel two.
     var telly: CGSize {
-        if big { return CGSize(width: inner - Self.rim * 2, height: (inner - Self.rim * 2) * 0.5625) }
-        let wide = min((row - caption * 2 - Self.rim * 4 - 12) / 1.125, inner - slot.width - Self.rim * 4 - 12)
+        if big { return CGSize(width: inner.width - Self.rim * 2, height: (inner.width - Self.rim * 2) * 0.5625) }
+        let wide = min((row - caption * 2 - Self.rim * 4 - 12) / 1.125, inner.width - slot.width - Self.rim * 4 - 12)
         return CGSize(width: wide, height: wide * 0.5625)
     }
     /// Next to the room, and up against the other edge of the desk when there's a bit to spare.
-    var tellies: CGPoint { CGPoint(x: max(slot.maxX + Self.rim + 12, size.width - margin - telly.width - Self.rim * 2), y: slot.minY - Self.rim) }
+    var tellies: CGPoint { CGPoint(x: max(slot.maxX + Self.rim + 12, inner.maxX - telly.width - Self.rim * 2), y: slot.minY - Self.rim) }
     /// Everything that isn't his screens.
     var rest: CGRect {
         let y = big ? slot.maxY + Self.rim + 14 : slot.maxY + Self.rim + caption + Self.gap + min(16, spare / 6)

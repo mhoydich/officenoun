@@ -20,8 +20,7 @@ struct ClockIn: View {
 
     var body: some View {
         GeometryReader { space in
-            let whole = CGSize(width: space.size.width, height: space.size.height + space.safeAreaInsets.top + space.safeAreaInsets.bottom)
-            let plan = Plan(size: whole, top: space.safeAreaInsets.top, bottom: space.safeAreaInsets.bottom, type: min(2.2, type))
+            let plan = Plan(size: space.glass, top: space.safeAreaInsets.top, bottom: space.safeAreaInsets.bottom, type: min(2.2, type), clear: space.clear)
             TimelineView(.animation) { time in scene(sight(time.date.timeIntervalSince(began)), plan) }.ignoresSafeArea()
         }
         .contentShape(Rectangle())
@@ -58,12 +57,12 @@ struct ClockIn: View {
         let big: Bool
         var side: CGFloat { big ? plan.person : plan.person * 2 }
         var card: CGRect {
-            let wide = min(max(side + 40, 272), plan.size.width - 40)
-            return CGRect(x: (plan.size.width - wide) / 2, y: plan.top + max(8, (plan.size.height - plan.top - 640) * 0.24), width: wide, height: 0)
+            let wide = min(max(side + 40, 272), plan.clear.width - 40)
+            return CGRect(x: plan.clear.midX - wide / 2, y: plan.top + max(8, (plan.size.height - plan.top - 640) * 0.24), width: wide, height: 0)
         }
         /// Where the window is on the card, once the top line's had its room.
         var head: CGFloat { 40 * min(1.5, plan.type) }
-        var window: CGRect { CGRect(x: plan.size.width / 2 - side / 2, y: card.minY + head, width: side, height: side) }
+        var window: CGRect { CGRect(x: plan.clear.midX - side / 2, y: card.minY + head, width: side, height: side) }
     }
 
     private func scene(_ sight: Opening.Sight, _ plan: Plan) -> some View {
@@ -73,7 +72,7 @@ struct ClockIn: View {
             // He hasn't found the switch yet.
             Figure(poses: Cast.owl, side: plan.person, walking: false, lit: false, asleep: true, still: still, hops: false).position(x: plan.owl.midX, y: plan.owl.midY).opacity(sight.dark)
             EllipticalGradient(colors: [Look.bulb.opacity(0.2), Look.bulb.opacity(0.06), .clear]).frame(width: plan.size.width * 1.7, height: plan.size.height * 0.9)
-                .position(x: plan.size.width / 2, y: at.card.minY + plan.size.height * 0.2).opacity(sight.card * sight.dark)
+                .position(x: plan.clear.midX, y: at.card.minY + plan.size.height * 0.2).opacity(sight.card * sight.dark)
             Timecard(arrival: arrival, roster: roster, sight: sight, at: at, still: still).offset(x: at.card.minX, y: at.card.minY + drop).opacity(there)
             if sight.step > 0 { stepping(sight.step, at) }
             words(plan).opacity(sight.line)
@@ -98,8 +97,8 @@ struct ClockIn: View {
         ZStack(alignment: .bottomLeading) {
             if let says { Spoken(text: says, size: 22, still: true) }
         }
-        .frame(width: plan.size.width - plan.margin * 2, height: plan.speech, alignment: .bottomLeading)
-        .offset(x: plan.margin, y: plan.speechBottom - plan.speech)
+        .frame(width: plan.inner.width, height: plan.speech, alignment: .bottomLeading)
+        .offset(x: plan.inner.minX, y: plan.speechBottom - plan.speech)
     }
 }
 

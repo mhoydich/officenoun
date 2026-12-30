@@ -10,7 +10,6 @@ struct Perch: View {
     @State private var shift: Shift
     @State private var pieces: Sitter.Pieces?
     @State private var breeze = Breeze()
-    @GestureState private var touching = false
     @Environment(\.accessibilityReduceMotion) private var still
     @Environment(\.scenePhase) private var phase
 
@@ -22,24 +21,19 @@ struct Perch: View {
 
     var body: some View {
         GeometryReader { space in
-            let spot = Spot(size: CGSize(width: space.size.width, height: space.size.height + space.safeAreaInsets.top + space.safeAreaInsets.bottom), top: max(Look.ceiling, space.safeAreaInsets.top), bottom: space.safeAreaInsets.bottom)
+            let spot = Spot(size: space.glass, top: max(Look.ceiling, space.safeAreaInsets.top), bottom: space.safeAreaInsets.bottom, clear: space.clear)
             ZStack(alignment: .topLeading) {
                 TimelineView(.animation) { _ in room(spot, shift.sight(at: CACurrentMediaTime(), still: still)) }
+                Poke { shift.touched() }.accessibilityHidden(true)
+                if shift.part == .asleep { him }
                 words(spot)
                 buttons(spot)
             }
             .frame(width: spot.size.width, height: spot.size.height, alignment: .topLeading)
-            .contentShape(Rectangle())
-            .gesture(DragGesture(minimumDistance: 0).updating($touching) { _, on, _ in on = true })
             .ignoresSafeArea()
         }
         .background(Color.black)
-        .accessibilityElement(children: shift.part == .asleep ? .ignore : .contain)
-        .accessibilityLabel(shift.awake ? "The owl, awake" : "The owl, asleep")
-        .accessibilityHint("Touch him before he wakes up")
-        .accessibilityAddTraits(shift.part == .asleep ? .isButton : [])
-        .accessibilityAction { shift.touched() }
-        .onChange(of: touching) { if touching { shift.touched() } }
+        .accessibilityElement(children: .contain)
         .onChange(of: still, initial: true) { breeze.calm = still }
         .onChange(of: phase) {
             switch phase {
@@ -50,6 +44,17 @@ struct Perch: View {
         }
         .task { await shift.run() }
         .onDisappear { shift.leave() }
+    }
+
+    /// All there is of him in the dark for anybody who's listening instead of looking.
+    private var him: some View {
+        Color.clear
+            .allowsHitTesting(false)
+            .accessibilityElement()
+            .accessibilityLabel(shift.awake ? "The owl, awake" : "The owl, asleep")
+            .accessibilityHint("Touch him before he wakes up")
+            .accessibilityAddTraits(.isButton)
+            .accessibilityAction { shift.touched() }
     }
 
     // MARK: Him, his lamp and his wall
@@ -109,13 +114,13 @@ struct Perch: View {
                 }
                 .accessibilityLabel("Goodnight")
                 .accessibilityHint("He goes to sleep in eight seconds. " + Shift.rules.joined(separator: " "))
-                .position(x: spot.size.width / 2, y: foot)
+                .position(x: spot.clear.midX, y: foot)
                 .transition(.opacity)
                 if shift.faint {
                     HStack(spacing: 8) { Image(systemName: "speaker.wave.3.fill").font(.system(size: 14, weight: .semibold)); Text("turn me up. they’ll need to hear me.") }
                         .font(Look.medium(16, .subheadline)).foregroundStyle(Look.cream)
                         .padding(.horizontal, 16).frame(minHeight: 36).background(Color(rgb: 0x05060d).opacity(0.72), in: Capsule())
-                        .position(x: spot.size.width / 2, y: foot - 56)
+                        .position(x: spot.clear.midX, y: foot - 56)
                         .allowsHitTesting(false)
                         .transition(.opacity)
                 }
@@ -126,7 +131,7 @@ struct Perch: View {
                     Image(systemName: "xmark").font(.system(size: 18, weight: .semibold)).foregroundStyle(Look.cream.opacity(0.75)).frame(width: 48, height: 48).contentShape(Rectangle())
                 }
                 .accessibilityLabel("Back to the museum")
-                .position(x: spot.size.width - 34, y: spot.words.minY + 14)
+                .position(x: spot.clear.maxX - 34, y: spot.words.minY + 14)
                 .transition(.opacity)
             }
         }
@@ -140,15 +145,34 @@ struct Perch: View {
     /// Where everything goes, for any phone.
     struct Spot {
         let size: CGSize, top: CGFloat, bottom: CGFloat
+        /// The part of the glass there's nothing over. His wall and his shoulders go on past this, and that's all that does.
+        let clear: CGRect
         /// One of his thirty-two squares, and he's as big as the phone will take.
-        var square: CGFloat { min(size.width / 20, (size.height - top - 168) / 30).rounded(.down) }
-        var owl: CGRect { CGRect(x: ((size.width - square * 32) / 2).rounded(), y: size.height - square * 32, width: square * 32, height: square * 32) }
+        var square: CGFloat { min(clear.width / 20, (size.height - top - 168) / 30).rounded(.down) }
+        var owl: CGRect { CGRect(x: (clear.midX - square * 16).rounded(), y: size.height - square * 32, width: square * 32, height: square * 32) }
         /// The top of his head is two squares down.
-        var bulb: CGPoint { CGPoint(x: size.width / 2, y: owl.minY + square * 2 - 26) }
-        var bar: CGFloat { (size.width * 0.4).rounded() }
-        var glow: CGRect { CGRect(x: 0, y: bulb.y + 26, width: size.width, height: size.height * 0.52) }
-        var words: CGRect { CGRect(x: plan.margin, y: top + 8, width: size.width - plan.margin * 2 - 40, height: bulb.y - 40 - top) }
-        var plan: Plan { Plan(size: size, top: top, bottom: bottom, type: 1) }
+        var bulb: CGPoint { CGPoint(x: clear.midX, y: owl.minY + square * 2 - 26) }
+        var bar: CGFloat { (clear.width * 0.4).rounded() }
+        var glow: CGRect { CGRect(x: clear.minX, y: bulb.y + 26, width: clear.width, height: size.height * 0.52) }
+        var words: CGRect { CGRect(x: plan.inner.minX, y: top + 8, width: plan.inner.width - 40, height: bulb.y - 40 - top) }
+        var plan: Plan { Plan(size: size, top: top, bottom: bottom, type: 1, clear: clear) }
+    }
+}
+
+/// Every finger that lands on him, the moment it lands, however quickly it's gone again.
+private struct Poke: UIViewRepresentable {
+    let poked: () -> Void
+    func makeUIView(context: Context) -> Glass { Glass() }
+    func updateUIView(_ glass: Glass, context: Context) { glass.poked = poked }
+
+    final class Glass: UIView {
+        var poked: () -> Void = {}
+        init() {
+            super.init(frame: .zero)
+            isMultipleTouchEnabled = true
+        }
+        @available(*, unavailable) required init?(coder: NSCoder) { fatalError() }
+        override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) { poked() }
     }
 }
 

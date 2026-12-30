@@ -30,11 +30,9 @@ struct LookUp: View {
 
     var body: some View {
         GeometryReader { space in
-            let edges = space.safeAreaInsets
-            let size = CGSize(width: space.size.width + edges.leading + edges.trailing, height: space.size.height + edges.top + edges.bottom)
-            let spot = Spot(size: size, top: edges.top, bottom: edges.bottom, dots: max(1, dots))
+            let spot = Spot(space, dots: max(1, dots))
             ZStack(alignment: .topLeading) {
-                Glow(usher: usher)
+                Glow(usher: usher).across(spot)
                 ZStack(alignment: .topLeading) {
                     switch usher.page {
                     case .ask, .looking, .pick, .back, .stopped, .trouble: Foyer(usher: usher, page: usher.page, spot: spot, still: still).transition(.page)
@@ -50,7 +48,7 @@ struct LookUp: View {
                 if billing, seated { Bill(usher: usher, spot: spot) { billing = false }.transition(.opacity) }
                 ways(spot)
             }
-            .frame(width: size.width, height: size.height, alignment: .topLeading)
+            .laid(spot)
             .clipped()
             .ignoresSafeArea()
             .animation(.easeInOut(duration: 0.4), value: usher.page)
@@ -134,8 +132,9 @@ extension LookUp {
         }
     }
 
-    /// Every finger at once, the moment it lands.
+    /// Every finger at once, the moment it lands. It goes from one side of the glass to the other, and says where on the page they are.
     struct Thumbs: UIViewRepresentable {
+        let spot: Spot
         /// There are holes in it where the ways out are.
         var spare: [CGRect] = []
         /// Which finger, where, and when it really came down, which isn't when the phone got round to it.
@@ -144,10 +143,12 @@ extension LookUp {
         var lift: (Int) -> Void = { _ in }
 
         func makeUIView(context: Context) -> Pad { Pad() }
-        func updateUIView(_ pad: Pad, context: Context) { (pad.spare, pad.land, pad.move, pad.lift) = (spare, land, move, lift) }
+        func updateUIView(_ pad: Pad, context: Context) { (pad.start, pad.spare, pad.land, pad.move, pad.lift) = (-spot.glass.minX, spare, land, move, lift) }
     }
 
     final class Pad: UIView {
+        /// Where the page starts.
+        var start: CGFloat = 0
         var spare: [CGRect] = []
         var land: (Int, CGPoint, TimeInterval) -> Void = { _, _, _ in }, move: (Int, CGPoint) -> Void = { _, _ in }, lift: (Int) -> Void = { _ in }
         private var fingers: [UITouch: Int] = [:], count = 0
@@ -163,16 +164,17 @@ extension LookUp {
         override func gestureRecognizerShouldBegin(_ gesture: UIGestureRecognizer) -> Bool { false }
         /// Three fingers is a chord. It isn't somebody who wants to undo something.
         override var editingInteractionConfiguration: UIEditingInteractionConfiguration { .none }
-        override func point(inside point: CGPoint, with event: UIEvent?) -> Bool { bounds.contains(point) && !spare.contains { $0.contains(point) } }
+        private func page(_ point: CGPoint) -> CGPoint { CGPoint(x: point.x - start, y: point.y) }
+        override func point(inside point: CGPoint, with event: UIEvent?) -> Bool { bounds.contains(point) && !spare.contains { $0.contains(page(point)) } }
 
         override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
             for touch in touches {
                 count += 1
                 fingers[touch] = count
-                land(count, touch.location(in: self), touch.timestamp)
+                land(count, page(touch.location(in: self)), touch.timestamp)
             }
         }
-        override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent?) { for touch in touches { if let finger = fingers[touch] { move(finger, touch.location(in: self)) } } }
+        override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent?) { for touch in touches { if let finger = fingers[touch] { move(finger, page(touch.location(in: self))) } } }
         override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent?) { gone(touches) }
         override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent?) { gone(touches) }
         private func gone(_ touches: Set<UITouch>) { for touch in touches { if let finger = fingers.removeValue(forKey: touch) { lift(finger) } } }
@@ -221,7 +223,7 @@ extension LookUp {
             .scrollBounceBehavior(.basedOnSize)
             .dynamicTypeSize(...DynamicTypeSize.accessibility2)
             .frame(width: spot.size.width, height: spot.size.height)
-            .background(LookUp.night)
+            .background { LookUp.night.across(spot) }
             // It stays up until the television's changed over, or until it's plain that it isn't going to.
             .task(id: chosen) {
                 guard chosen != nil else { return }

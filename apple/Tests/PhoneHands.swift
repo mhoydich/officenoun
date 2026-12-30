@@ -93,7 +93,8 @@ final class PhoneHands: XCTestCase {
             door.tap()
             XCTAssertTrue(out.waitForExistence(timeout: ages), "a way out of \(name); \(only(app))")
             // A finger lands in the middle of whatever a thing says it is. If the lamp says it's the whole room, that's the wrong place.
-            XCTAssertTrue(out.frame.width < glass(app).frame.width * 0.25 && out.frame.midX > glass(app).frame.width * 0.75, "in \(name) the lamp says it's \(out.frame)")
+            // On a phone that folds, the corner's this side of the clock and the camera.
+            XCTAssertTrue(out.frame.width < glass(app).frame.width * 0.25 && out.frame.midX > glass(app).frame.width * 0.7, "in \(name) the lamp says it's \(out.frame)")
             out.tap()
             XCTAssertTrue(room.waitForExistence(timeout: ages), "and back from \(name); \(only(app))")
         }
@@ -111,7 +112,7 @@ final class PhoneHands: XCTestCase {
         // Sooner or later a finger lands on him while he's asleep.
         let middle = glass(app).coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
         for _ in 0..<60 where !goodnight.exists { middle.tap(); sleep(1) }
-        XCTAssertTrue(goodnight.exists, "somebody got him")
+        XCTAssertTrue(goodnight.exists, "somebody got him; \(only(app))")
         app.buttons["Back to the museum"].tap()
         XCTAssertTrue(app.buttons["The owl"].waitForExistence(timeout: ages), "and he's back at work")
     }
@@ -158,9 +159,10 @@ final class PhoneHands: XCTestCase {
         take.tap()
         func page(_ number: Int) -> XCUIElement { app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", "page \(number) of 16")).firstMatch }
         XCTAssertTrue(page(1).waitForExistence(timeout: ages), "it comes up the table; \(only(app))")
-        /// Takes the paper by one edge and pulls it nearly to the other.
+        /// Takes the paper by one edge and pulls it nearly to the other. On a phone that folds, the paper stops at the clock and the camera, and so does the way out.
         func turn(_ on: Bool) {
-            func edge(_ right: Bool) -> XCUICoordinate { glass(app).coordinate(withNormalizedOffset: CGVector(dx: right ? 0.95 : 0.05, dy: 0.6)) }
+            let all = glass(app).frame, right = (out.frame.maxX - out.frame.width * 0.2 - all.minX) / all.width
+            func edge(_ far: Bool) -> XCUICoordinate { glass(app).coordinate(withNormalizedOffset: CGVector(dx: far ? right : 0.05, dy: 0.6)) }
             edge(on).press(forDuration: 0.1, thenDragTo: edge(!on))
         }
         sleep(1)
@@ -183,11 +185,19 @@ final class PhoneHands: XCTestCase {
             room.tap()
             return XCTAssertTrue(app.buttons["The owl"].waitForExistence(timeout: ages), only(app))
         }
+        let upright = glass(app).frame.size, folds = upright.width > upright.height * 0.6
         app.buttons["The owl"].tap()
         XCTAssertTrue(close.waitForExistence(timeout: ages))
         XCUIDevice.shared.orientation = .landscapeLeft
         XCTAssertFalse(room.waitForExistence(timeout: 3), "not while you’re reading the map")
         close.tap()
+        // One that folds won't always turn over because a test asks it to. If it hasn't, there's nothing to see.
+        if folds, !room.waitForExistence(timeout: ages) {
+            print("note: it's still \(glass(app).frame.size), and it was \(upright)")
+            XCTAssertEqual(glass(app).frame.size, upright, "it’s on its side with no television; \(only(app))")
+            XCUIDevice.shared.orientation = .portrait
+            return XCTAssertTrue(app.buttons["The owl"].waitForExistence(timeout: ages), only(app))
+        }
         XCTAssertTrue(room.waitForExistence(timeout: ages), "put the map down and there’s the television; \(only(app))")
         XCUIDevice.shared.orientation = .portrait
         XCTAssertTrue(app.buttons["The owl"].waitForExistence(timeout: ages), only(app))

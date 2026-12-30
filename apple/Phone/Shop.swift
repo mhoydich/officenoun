@@ -30,7 +30,7 @@ struct Shop: View {
 
     var body: some View {
         GeometryReader { space in
-            let spot = Flip.Spot(size: CGSize(width: space.size.width, height: space.size.height + space.safeAreaInsets.top + space.safeAreaInsets.bottom), top: max(Look.ceiling, space.safeAreaInsets.top), bottom: space.safeAreaInsets.bottom)
+            let spot = Flip.Spot(size: space.glass, top: max(Look.ceiling, space.safeAreaInsets.top), bottom: space.safeAreaInsets.bottom, clear: space.clear)
             ZStack(alignment: .topLeading) {
                 room(spot)
                 CoinView(flip: flip, spot: spot, breeze: breeze, still: still, kit: kit).frame(width: spot.stage.width, height: spot.stage.height).accessibilityHidden(true)
@@ -44,7 +44,7 @@ struct Shop: View {
                 }
                 .buttonStyle(Pressed())
                 .accessibilityLabel("Back to the museum")
-                .position(x: spot.size.width - 34, y: spot.words.minY + 14)
+                .position(spot.cross)
             }
             .frame(width: spot.size.width, height: spot.size.height, alignment: .topLeading)
             .animation(.easeInOut(duration: 0.3), value: line)
@@ -118,10 +118,10 @@ struct Shop: View {
     // MARK: The shop
 
     private func room(_ spot: Flip.Spot) -> some View {
-        let plan = Plan(size: spot.size, top: spot.top, bottom: spot.bottom, type: 1), light = flip.dark ? 0.0 : 1.0, bar = (spot.size.width * 0.4).rounded()
+        let plan = Plan(size: spot.size, top: spot.top, bottom: spot.bottom, type: 1, clear: spot.clear), light = flip.dark ? 0.0 : 1.0, bar = (spot.clear.width * 0.4).rounded()
         return ZStack(alignment: .topLeading) {
             Paint(wall: Self.wall, plan: plan)
-            Lamplight(wall: Self.wall * 1.08, box: CGRect(x: 0, y: spot.bulb.y + 10, width: spot.size.width, height: spot.radius * 2.4), plan: plan).opacity(light)
+            Lamplight(wall: Self.wall * 1.08, box: CGRect(x: spot.clear.minX, y: spot.bulb.y + 10, width: spot.clear.width, height: spot.radius * 2.4), plan: plan).opacity(light)
             counter(spot)
             VStack(spacing: 0) {
                 Rectangle().fill(Look.brass.opacity(0.75)).frame(width: 5, height: 18)
@@ -163,7 +163,8 @@ struct Shop: View {
         }
         .frame(maxWidth: 420)
         .background { Look.paper.shadow(color: .black.opacity(0.5), radius: 7, y: 4) }
-        .padding(.horizontal, spot.margin)
+        .frame(width: spot.inner.width)
+        .offset(x: spot.clear.midX - spot.size.width / 2)
         .padding(.bottom, max(spot.bottom, 12) + 4)
         .environment(\.colorScheme, .light)
     }

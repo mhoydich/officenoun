@@ -154,7 +154,7 @@ final class FrontTests: XCTestCase {
         for size in Self.phones {
             for (_, type) in Self.types {
                 let plan = Plan(size: size, top: Self.top(size), bottom: Self.bottom(size), type: min(2.2, type)), sign = Signpost.space(plan)
-                XCTAssertTrue(sign.minX >= plan.sill && sign.maxX <= size.width - plan.sill && sign.minY > plan.lintel && sign.maxY < plan.floor, "\(size) \(type) \(sign)")
+                XCTAssertTrue(plan.doorway.contains(sign) && sign.minY > plan.lintel && sign.maxY < plan.floor, "\(size) \(type) \(sign)")
             }
         }
     }
@@ -267,9 +267,42 @@ final class FrontTests: XCTestCase {
             let found = await within { lamp = Self.heard("Back to the desk", in: window); return lamp != nil }
             guard found, let place = lamp?.accessibilityFrame else { XCTFail("nobody could find the lamp in \(name)"); continue }
             XCTAssertTrue(place.width < 80 && place.height < 80, "in \(name) it says it’s \(place)")
-            XCTAssertTrue(place.midX > window.bounds.width * 0.8 && place.midY < window.bounds.height * 0.2, "in \(name) it says it’s \(place)")
+            // On a phone that folds, the corner's this side of the clock and the camera.
+            let clear = window.bounds.inset(by: window.safeAreaInsets)
+            XCTAssertTrue(place.midX > clear.minX + clear.width * 0.8 && place.midY < window.bounds.height * 0.2, "in \(name) it says it’s \(place)")
         }
     }
+    /// He can be got by somebody who's listening for him as well as by a finger, and either way they're told it's over and can have another go.
+    @MainActor func testAnybodyCanGetTheOwl() async throws {
+        let resources = try Office.phone(), scene = try XCTUnwrap(UIApplication.shared.connectedScenes.first as? UIWindowScene)
+        Self.listening(true)
+        (Band.byHand, Shift.number) = ({ _ in }, 7)
+        defer { Self.listening(false); (Band.byHand, Shift.number) = (nil, nil) }
+        let rooms = ["by ear", "by finger"].map { how in
+            let window = UIWindow(windowScene: scene)
+            window.rootViewController = UIHostingController(rootView: Perch(folder: resources) {})
+            window.isHidden = false
+            return (how: how, window: window)
+        }
+        defer { for room in rooms { (room.window.isHidden, room.window.rootViewController) = (true, nil) } }
+        /// All of them, or nothing.
+        func find(_ name: String) async -> [NSObject] {
+            var all: [NSObject] = []
+            _ = await within { all = rooms.compactMap { Self.heard(name, in: $0.window) }; return all.count == rooms.count }
+            return all.count == rooms.count ? all : []
+        }
+        let goodnight = await find("Goodnight")
+        XCTAssertFalse(goodnight.isEmpty, "he tells you how it goes")
+        for button in goodnight { XCTAssertTrue(button.accessibilityActivate()) }
+        let asleep = await find("The owl, asleep")
+        XCTAssertFalse(asleep.isEmpty, "there's nothing but him in the dark: \(rooms.map { Self.everything(in: $0.window).map(\.name) })")
+        XCTAssertTrue(asleep.first?.accessibilityActivate() == true)
+        let window = rooms[1].window, under = window.hitTest(CGPoint(x: window.bounds.midX, y: window.bounds.midY), with: nil)
+        under?.touchesBegan([], with: nil)
+        let again = await find("Goodnight")
+        XCTAssertFalse(again.isEmpty, "somebody got him, \(rooms.map { room in "\(room.how): \(Self.everything(in: room.window).map(\.name))" }), \(String(describing: under))")
+    }
+
     /// A phone only says where things are when there's somebody to say it to. In a test there isn't, unless you tell it there is, and this is how the test kits do it.
     @MainActor private static func listening(_ on: Bool) {
         let root = ProcessInfo.processInfo.environment["IPHONE_SIMULATOR_ROOT"] ?? ""
@@ -283,6 +316,133 @@ final class FrontTests: XCTestCase {
         let inside = (thing.accessibilityElements ?? []).compactMap { $0 as? NSObject } + ((thing as? UIView)?.subviews ?? [])
         for one in inside { if let found = heard(name, in: one, depth + 1) { return found } }
         return nil
+    }
+
+    // MARK: A phone that folds
+
+    /// It keeps the clock and the camera in a strip down one side. That's where it is shut, open like a book, and open the tall way, where it's along the top.
+    private static let folded: [(glass: CGSize, top: CGFloat, strip: CGFloat)] = [(CGSize(width: 466, height: 678), 0, 84), (CGSize(width: 951, height: 669), 0, 84), (CGSize(width: 669, height: 951), 82, 0)]
+
+    /// The wall goes on behind them, and nothing else does.
+    @MainActor func testNothingGoesUnderTheClock() throws {
+        let resources = try Office.phone(), roster = try StationLibrary(directory: resources.deletingLastPathComponent().appendingPathComponent("Station")).roster
+        let intake = try Intake(reading: resources.appendingPathComponent("Heads.json")), people = intake.heads.map { Newcomer($0, intake, roster) }
+        for (glass, top, strip) in Self.folded {
+            for start in strip > 0 ? [0, strip] : [0] {
+                let clear = CGRect(x: start, y: 0, width: glass.width - strip, height: glass.height), ceiling = max(Look.ceiling, top), how = "on \(glass) from \(start)"
+                func fits(_ box: CGRect, _ what: String) { XCTAssertTrue(box.width > 0 && box.minX >= clear.minX - 0.5 && box.maxX <= clear.maxX + 0.5, "\(what) \(how): \(box)") }
+                func fits(_ middle: CGPoint, _ half: CGFloat, _ what: String) { fits(CGRect(x: middle.x - half, y: middle.y - half, width: half * 2, height: half * 2), what) }
+                for (_, type) in Self.types {
+                    let plan = Plan(size: glass, top: top, bottom: 34, type: min(2.2, type), clear: clear)
+                    for (box, what) in [(plan.owl, "him"), (plan.visitor, "you"), (plan.hanging, "the wall"), (plan.doorway, "a door"), (Signpost.space(plan), "its sign")] { fits(box, what) }
+                    for shape in [0.4, 0.72, 1, 1.5, 2.6] {
+                        let box = plan.box(shape), close = plan.close(shape)
+                        fits(box.insetBy(dx: -Plan.frame, dy: -Plan.frame), "a picture")
+                        fits(close, "a picture, up close")
+                        // However far in you go, you can always get any bit of it out from under the clock.
+                        for pull in [9999.0, -9999] {
+                            var camera = Camera(closer: 1, zoom: 5, pan: CGSize(width: pull, height: 0))
+                            camera.settle(close, in: clear)
+                            let half = close.width * camera.zoom / 2, middle = close.midX + camera.pan.width
+                            if half * 2 > clear.width { XCTAssertEqual(pull > 0 ? middle - half : middle + half, pull > 0 ? clear.minX : clear.maxX, accuracy: 0.5, "\(shape) \(how)") } else { fits(CGRect(x: middle - half, y: 0, width: half * 2, height: 1), "all of it") }
+                        }
+                    }
+                    for special in [true, false] {
+                        let desk = Counter(size: glass, top: top, bottom: 34, type: type, special: special, clear: clear), screen = desk.slot.insetBy(dx: -Counter.rim, dy: -Counter.rim)
+                        fits(desk.inner, "the desk")
+                        fits(desk.note, "his note")
+                        fits(screen, "the room, on the desk")
+                        XCTAssertGreaterThan(desk.telly.width, 110, how)
+                        guard !desk.big else { continue }
+                        let telly = CGRect(origin: desk.tellies, size: CGSize(width: desk.telly.width + Counter.rim * 2, height: desk.telly.height))
+                        fits(telly, "what's on")
+                        XCTAssertFalse(telly.intersects(screen), how)
+                    }
+                }
+                let coin = Flip.Spot(size: glass, top: ceiling, bottom: 34, clear: clear), table = Tabletop(size: glass, top: ceiling, bottom: 34, clear: clear), shelf = Perch.Spot(size: glass, top: ceiling, bottom: 34, clear: clear)
+                fits(coin.coin, coin.radius, "the coin")
+                fits(coin.cross, 24, "the way out of the shop")
+                fits(coin.words, "what he says about the coin")
+                XCTAssertGreaterThan(glass.height - coin.counter, 220, "room for its card \(how)")
+                fits(table.page, "the magazine")
+                fits(table.cross, 24, "putting it down")
+                fits(CGPoint(x: shelf.owl.midX, y: 0), shelf.square * 10, "him on his shelf")
+                fits(shelf.words, "the rules")
+                // The games count from the corner of what's clear.
+                let spot = Spot(size: clear.size, top: top, bottom: 34, dots: 3, glass: CGRect(x: -start, y: 0, width: glass.width, height: glass.height))
+                func page(_ box: CGRect) -> CGRect { box.offsetBy(dx: start, dy: 0) }
+                fits(page(spot.way), "the way out of a game")
+                fits(page(CGRect(x: spot.lamp.x - spot.tube / 2, y: 0, width: spot.tube, height: 1)), "the lamp")
+                XCTAssertEqual(page(spot.top(to: 90)), CGRect(x: 0, y: 0, width: glass.width, height: 90), "and the wall goes right across")
+                for who in people {
+                    let frame = spot.frame(who), square = frame.width / 32
+                    fits(page(CGRect(x: frame.minX + CGFloat(who.columns.lowerBound) * square, y: 0, width: CGFloat(who.columns.count) * square, height: 1)), "somebody new")
+                }
+                let ground = AirField.Ground(glass, clear: clear), left = clear.midX - ground.size.width / 2
+                fits(CGPoint(x: clear.midX, y: 0), Rink.Size.half * ground.unit, "the field")
+                fits(CGPoint(x: left + ground.out.x, y: 0), 22, "the way off it")
+                XCTAssertTrue(left <= 0.5 && left + ground.size.width >= glass.width - 0.5 && ground.unit > 0.9, "and there's dark to both sides \(how)")
+            }
+        }
+    }
+
+    /// And on a phone that doesn't, there's no strip, and everything's where it always was.
+    @MainActor func testAPhoneThatDoesntFoldIsAllClear() {
+        for phone in Self.phones {
+            let whole = CGRect(origin: .zero, size: phone), top = Self.top(phone), bottom = Self.bottom(phone)
+            XCTAssertEqual(AirField.Ground(phone, clear: whole), AirField.Ground(size: phone))
+            let plan = Plan(size: phone, top: top, bottom: bottom, type: 1), shelf = Perch.Spot(size: phone, top: top, bottom: bottom, clear: whole)
+            XCTAssertEqual(plan.clear, whole)
+            XCTAssertEqual(shelf.owl.midX, phone.width / 2, accuracy: 1)
+            XCTAssertEqual(Tabletop(size: phone, top: top, bottom: bottom), Tabletop(size: phone, top: top, bottom: bottom, clear: whole))
+        }
+    }
+
+    /// The same again for the pages themselves: anything VoiceOver can find is something you can get a finger to.
+    @MainActor func testEverythingYouCanTouchIsClearOfTheClock() async throws {
+        let office = try Office(at: Self.busy)
+        defer { office.shut() }
+        Self.listening(true)
+        defer { Self.listening(false) }
+        let house = office.house, library = house.library, resources = try Office.phone()
+        house.museum.pose(owl: Double(house.museum.owlStop), you: Double(house.museum.owlStop), step: .know)
+        let pages: [(String, String, AnyView)] = [
+            ("the room", "The owl", AnyView(Room(museum: house.museum, senses: house.senses, day: 128))),
+            ("colleagues", "Back to the desk", AnyView(Colleagues(roster: library.roster, today: 128, onClose: {}))),
+            ("the lecture hall", "Back to the desk", AnyView(Lecture(library: library, clock: { Self.busy }, onClose: {}))),
+            ("the track", "the track", AnyView(Trackside(roster: library.roster, today: 128, clock: { Self.busy }, onClose: {}))),
+            ("the shop", "Back to the museum", AnyView(Shop(folder: resources, breeze: house.senses.breeze) {})),
+            ("the magazine", "get in, page 3", AnyView(Magazine(issue: Issue(folder: resources, roster: library.roster), breeze: house.senses.breeze) {}))
+        ]
+        let window = UIWindow(windowScene: try XCTUnwrap(UIApplication.shared.connectedScenes.first as? UIWindowScene))
+        defer { (window.isHidden, window.rootViewController) = (true, nil) }
+        for (glass, _, strip) in Self.folded where strip > 0 {
+            for left in [false, true] {
+                for (name, landmark, view) in pages {
+                    let host = UIHostingController(rootView: view)
+                    host.additionalSafeAreaInsets = UIEdgeInsets(top: 0, left: left ? strip : 0, bottom: 34, right: left ? 0 : strip)
+                    window.frame = CGRect(origin: .zero, size: glass)
+                    window.rootViewController = host
+                    window.isHidden = false
+                    let clear = window.bounds.inset(by: host.view.safeAreaInsets), how = "\(name) on \(glass)" + (left ? ", from the other side" : "")
+                    var all: [(name: String, frame: CGRect)] = []
+                    let found = await within { all = Self.everything(in: window); return all.contains { $0.name.hasPrefix(landmark) } }
+                    XCTAssertTrue(found, "\(how): \(all.map(\.name))")
+                    XCTAssertLessThan(clear.width, glass.width - strip + 1, how)
+                    // Some things are the whole page. They're allowed to be, because there's always somewhere on them you can reach.
+                    for one in all where !one.name.isEmpty && one.frame.width > 0 && one.frame.width < glass.width - 1 {
+                        XCTAssertTrue(one.frame.minX >= clear.minX - 1 && one.frame.maxX <= clear.maxX + 1, "\(how): \(one.name) is at \(one.frame)")
+                    }
+                }
+            }
+        }
+    }
+    /// Everything VoiceOver could read, and where it says it is.
+    @MainActor private static func everything(in thing: NSObject, _ depth: Int = 0) -> [(name: String, frame: CGRect)] {
+        guard depth < 60, !thing.accessibilityElementsHidden else { return [] }
+        if thing.isAccessibilityElement { return [(thing.accessibilityLabel ?? "", thing.accessibilityFrame)] }
+        let inside = (thing.accessibilityElements ?? []).compactMap { $0 as? NSObject } + ((thing as? UIView)?.subviews ?? [])
+        return inside.flatMap { everything(in: $0, depth + 1) }
     }
 
     /// You go in through the door you touched, wherever it is on the desk, and there's never a gap round the edge of anything.

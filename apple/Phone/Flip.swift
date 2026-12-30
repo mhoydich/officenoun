@@ -167,18 +167,30 @@ final class Flip {
     /// Where the coin stands, for any phone.
     struct Spot: Equatable {
         let size: CGSize, top: CGFloat, bottom: CGFloat
+        /// The part of the glass there's nothing over. The shop goes on past this, and that's all that does.
+        let clear: CGRect
+
+        init(size: CGSize, top: CGFloat, bottom: CGFloat, clear: CGRect? = nil) {
+            (self.size, self.top, self.bottom) = (size, top, bottom)
+            self.clear = clear ?? CGRect(origin: .zero, size: size)
+        }
+
         /// A bit smaller on a small phone, so there's room for the whole of the card.
-        var radius: CGFloat { min(size.width * 0.33, size.height * (size.height > 700 ? 0.155 : 0.142)).rounded() }
-        var bulb: CGPoint { CGPoint(x: size.width / 2, y: (top + (size.height - top) * 0.165).rounded()) }
-        var coin: CGPoint { CGPoint(x: size.width / 2, y: (bulb.y + 26 + radius).rounded()) }
+        var radius: CGFloat { min(clear.width * 0.33, size.height * (size.height > 700 ? 0.155 : 0.142)).rounded() }
+        var bulb: CGPoint { CGPoint(x: clear.midX, y: (top + (size.height - top) * 0.165).rounded()) }
+        var coin: CGPoint { CGPoint(x: clear.midX, y: (bulb.y + 26 + radius).rounded()) }
         /// The top of the counter.
         var counter: CGFloat { (coin.y + radius + 5).rounded() }
         /// How deep the counter is, seen from here.
         static let ledge: CGFloat = 20
         /// As far down as the coin can go, or its shadow.
         var stage: CGSize { CGSize(width: size.width, height: counter + Self.ledge) }
-        var margin: CGFloat { size.width > 400 ? 26 : 22 }
-        var words: CGRect { CGRect(x: margin, y: top + 8, width: size.width - margin * 2 - 44, height: bulb.y - top - 34) }
+        var margin: CGFloat { clear.width > 400 ? 26 : 22 }
+        /// With a margin down each side.
+        var inner: CGRect { clear.insetBy(dx: margin, dy: 0) }
+        /// The middle of the way out.
+        var cross: CGPoint { CGPoint(x: clear.maxX - 34, y: words.minY + 14) }
+        var words: CGRect { CGRect(x: inner.minX, y: top + 8, width: inner.width - 44, height: bulb.y - top - 34) }
     }
 }
 
