@@ -128,6 +128,55 @@ targets:
         SDKROOT: appletvos
         SUPPORTED_PLATFORMS: appletvos appletvsimulator
         TARGETED_DEVICE_FAMILY: "3"
+  OfficeNounTVHands:
+    type: bundle.ui-testing
+    platform: tvOS
+    sources: [Tests/TelevisionHands.swift]
+    dependencies:
+      - target: OfficeNounTV
+    settings:
+      base:
+        PRODUCT_NAME: $(TARGET_NAME)
+        PRODUCT_BUNDLE_IDENTIFIER: xyz.officenoun.tv.hands.tests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: OfficeNounTV
+        LD_RUNPATH_SEARCH_PATHS: "$(inherited) @loader_path/Frameworks @executable_path/Frameworks"
+        SDKROOT: appletvos
+        SUPPORTED_PLATFORMS: appletvos appletvsimulator
+        TARGETED_DEVICE_FAMILY: "3"
+  # A television and two phones at once. Both halves are in the one file.
+  OfficeNounTVParty:
+    type: bundle.ui-testing
+    platform: tvOS
+    sources: [Tests/Party.swift]
+    dependencies:
+      - target: OfficeNounTV
+    settings:
+      base:
+        PRODUCT_NAME: $(TARGET_NAME)
+        PRODUCT_BUNDLE_IDENTIFIER: xyz.officenoun.tv.party.tests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: OfficeNounTV
+        LD_RUNPATH_SEARCH_PATHS: "$(inherited) @loader_path/Frameworks @executable_path/Frameworks"
+        SDKROOT: appletvos
+        SUPPORTED_PLATFORMS: appletvos appletvsimulator
+        TARGETED_DEVICE_FAMILY: "3"
+  OfficeNounParty:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [Tests/Party.swift]
+    dependencies:
+      - target: OfficeNoun
+    settings:
+      base:
+        PRODUCT_NAME: $(TARGET_NAME)
+        PRODUCT_BUNDLE_IDENTIFIER: xyz.officenoun.tv.party.tests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: OfficeNoun
+        LD_RUNPATH_SEARCH_PATHS: "$(inherited) @loader_path/Frameworks @executable_path/Frameworks"
+        SDKROOT: iphoneos
+        SUPPORTED_PLATFORMS: iphoneos iphonesimulator
+        TARGETED_DEVICE_FAMILY: "1"
   OfficeNoun:
     type: application
     platform: iOS
@@ -277,6 +326,26 @@ schemes:
       targets: [OfficeNounTVTests]
       environmentVariables:
         OFFICE_OFFLINE_TEST: "1"
+  # A thumb on a remote, going round the games. It takes a while, so it's only run by hand.
+  OfficeNounTVHands:
+    build:
+      targets:
+        OfficeNounTV: all
+    test:
+      targets: [OfficeNounTVHands]
+  # Everybody round at once. Tools/party.sh has the two of these going at the same time.
+  OfficeNounTVParty:
+    build:
+      targets:
+        OfficeNounTV: all
+    test:
+      targets: [OfficeNounTVParty]
+  OfficeNounParty:
+    build:
+      targets:
+        OfficeNoun: all
+    test:
+      targets: [OfficeNounParty]
   OfficeNounMac:
     build:
       targets:

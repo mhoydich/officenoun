@@ -1,9 +1,14 @@
 {
   "images" : [
     {
-      "filename" : "Windows-1x.png",
+      "filename" : "Lamp-1x.png",
       "idiom" : "tv",
       "scale" : "1x"
+    },
+    {
+      "filename" : "Lamp-2x.png",
+      "idiom" : "tv",
+      "scale" : "2x"
     }
   ],
   "info" : {
