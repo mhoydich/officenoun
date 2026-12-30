@@ -155,7 +155,7 @@ final class PhoneTests: XCTestCase {
     @MainActor func testYouFeelItWhenYouHearIt() throws {
         let sounds = try phone().appendingPathComponent("Sounds")
         let felt: [(Small, [Touch.Bump])] = [
-            (.step, Touch.step), (.on, Touch.lamp), (.off, Touch.off), (.door, Touch.door), (.paper, Touch.paper), (.fold, Touch.fold), (.stamp, Touch.stamp),
+            (.step, Touch.step), (.on, Touch.lamp), (.off, Touch.off), (.door, Touch.door), (.behind, Touch.behind), (.paper, Touch.paper), (.fold, Touch.fold), (.stamp, Touch.stamp),
             (.hoot, Touch.hoot), (.ow, Touch.ow), (.saw, Touch.saw), (.stood, Touch.stood),
             // And the magazine.
             (.pat, Touch.pat), (.page, Touch.page), (.shh, Touch.shush), (.tick, Touch.minute), (.tock, Touch.hour), (.chair, Touch.chair), (.chairBack, Touch.scrape), (.doorRattle, Touch.handle), (.doorBonk, Touch.head)

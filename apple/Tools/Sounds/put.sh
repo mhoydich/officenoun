@@ -28,7 +28,7 @@ for folder in "${folders[@]}"; do
     here="$work/$folder"
     case $folder in
         house)
-            m4a "$phone" "$here"/{on,off,step,paper,knock,clink}-?.wav "$here"/{door,hoot,ow,saw,ha,yawn,fold,page,away,stamp,ting,stood}.wav
+            m4a "$phone" "$here"/{on,off,step,paper,knock,clink}-?.wav "$here"/{door,behind,hoot,ow,saw,ha,yawn,fold,page,away,stamp,ting,stood}.wav
             # What goes round and round stays a wav. An m4a has a gap where it joins.
             cp "$here/air.wav" "$phone/"
             if [[ -d $station ]]; then m4a "$station" "$here"/{on,off,paper,clink,hoo}-?.wav "$here"/{hoot,huh}.wav; fi

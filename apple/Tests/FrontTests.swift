@@ -166,7 +166,7 @@ final class FrontTests: XCTestCase {
         office.open()
         await hear("play", "1.0 in 2.0", when: "you’ve come in")
         try follow("colleagues")
-        await hear("0.5 in 0.35", when: "next door")
+        await hear("0.4 in 0.35", when: "next door")
         for (link, indoors) in [("lecture", true), ("magazine/7", false), ("track", true)] {
             try follow(link)
             let there = await within { Doorman.indoors == indoors && Doorman.upright != indoors }
@@ -183,18 +183,18 @@ final class FrontTests: XCTestCase {
 
         // Wherever you are, these do what they do in the room.
         try follow("magazine/7")
-        await hear("0.5 in 0.35", when: "at the table")
+        await hear("0.4 in 0.35", when: "at the table")
         air?.rung()
         NotificationCenter.default.post(name: AVAudioSession.interruptionNotification, object: nil)
-        await hear("play", "0.5 in 2.0", when: "somebody rang")
+        await hear("play", "0.4 in 2.0", when: "somebody rang")
         for (on, what) in [(false, "off by hand"), (true, "and on")] {
             office.house.flipSound()
-            if on { await hear("play", "0.5 in 2.0", when: what) } else { await hear("stop", when: what) }
+            if on { await hear("play", "0.4 in 2.0", when: what) } else { await hear("stop", when: what) }
         }
         office.coming.phase = .background
         await hear("stop", when: "you’ve gone")
         office.coming.phase = .active
-        await hear("play", "0.5 in 2.0", when: "you’re back")
+        await hear("play", "0.4 in 2.0", when: "you’re back")
     }
 
     // MARK: The doors
