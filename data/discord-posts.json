@@ -1,6 +1,6 @@
 {
  "paused": false,
- "next": 52,
+ "next": 56,
  "items": [
   {
    "no": 1,
@@ -640,6 +640,100 @@
    "until": "2026-12-29T08:00:00Z",
    "text": "the frogs account just put up nine things to check before you jump into a coin, with a real museum frog for each one.\n\nand here's the tool that goes with it. paste any coin and it tells you how big a frog fits before the price jumps: https://officenoun.xyz/pond\n\nwhat's number ten? tell us in here.",
    "picture": "https://officenoun.xyz/pond/card.jpg"
+  },
+  {
+   "room": "the-arcade",
+   "no": 52,
+   "not_before": "2026-12-29T19:00:00Z",
+   "until": "2026-12-30T19:00:00Z",
+   "title": "396 stamps, 84 passport stops.",
+   "text": "stamp everything now carries all 18 of our froggos, a lounge full of tezzardz, and 18 storefronts from turf and dream street — alongside 7 endless makers and a 29-page printable passport.\n\nno account, works offline, and you can send a half-stamped sheet to a friend to finish on their own time.",
+   "picture": "https://officenoun.xyz/stamps/passport/card.jpg",
+   "buttons": [
+    {
+     "label": "open the stamp pad",
+     "url": "https://officenoun.xyz/stamps/"
+    },
+    {
+     "label": "all 84 passport stops",
+     "url": "https://officenoun.xyz/stamps/passport/"
+    },
+    {
+     "label": "print edition (pdf)",
+     "url": "https://officenoun.xyz/stamps/passport/tour.pdf"
+    }
+   ]
+  },
+  {
+   "room": "tezos-and-art",
+   "no": 53,
+   "not_before": "2026-12-29T20:30:00Z",
+   "until": "2026-12-30T20:30:00Z",
+   "title": "froggos, tezzardz, and the buildings we own — in rubber ink.",
+   "text": "we turned all 18 of our froggos by lucas (plus default_cat), tezzardz and touching grass by george goodwin, 9 ethereum buildings in turf, and 9 dream street storefronts by meganeko1991 into dated passport stamps and plain linocuts.\n\nevery stamp links straight back to the original artist and piece. which one should go on the next sheet?",
+   "picture": "https://officenoun.xyz/stamps/print.jpg",
+   "buttons": [
+    {
+     "label": "froggos spread",
+     "url": "https://officenoun.xyz/stamps/#tour-7"
+    },
+    {
+     "label": "tezzardz spread",
+     "url": "https://officenoun.xyz/stamps/#tour-9"
+    },
+    {
+     "label": "turf & dream street",
+     "url": "https://officenoun.xyz/stamps/#tour-11"
+    }
+   ]
+  },
+  {
+   "room": "what-everybody-made",
+   "no": 54,
+   "not_before": "2026-12-29T22:00:00Z",
+   "until": "2026-12-30T22:00:00Z",
+   "title": "leave the right page blank for somebody else.",
+   "text": "we left a half-stamped passport waiting on the desk. tap the link, press a stamp or two on the right page, countersign it with any name you like, and drop your image or copy link right in here.\n\nnobody else needs to be online at the same time — pass it on whenever you feel like it.",
+   "picture": "https://officenoun.xyz/stamps/passport/card.jpg",
+   "buttons": [
+    {
+     "label": "finish the right page",
+     "url": "https://officenoun.xyz/stamps/#welcome"
+    },
+    {
+     "label": "start a fresh sheet",
+     "url": "https://officenoun.xyz/stamps/"
+    }
+   ]
+  },
+  {
+   "room": "front-desk",
+   "no": 55,
+   "not_before": "2026-12-29T23:30:00Z",
+   "until": "2026-12-31T00:00:00Z",
+   "title": "first day here? the ink's still wet.",
+   "text": "if the room feels quiet, you're just early. three quick things that work solo at any hour, with no account and no wallet:\n\n1. press get a desk below — it's yours, and it's the same one tomorrow.\n2. open the first-day welcome desk and pick a half-stamped starter passport.\n3. ring the front doorbell to see which noun comes down.",
+   "picture": "https://officenoun.xyz/machine/hello.jpg",
+   "buttons": [
+    {
+     "label": "get a desk",
+     "emoji": "🪑",
+     "do": "desk",
+     "quiet": true
+    },
+    {
+     "label": "first-day guide",
+     "url": "https://officenoun.xyz/welcome/"
+    },
+    {
+     "label": "stamp a passport",
+     "url": "https://officenoun.xyz/stamps/#welcome"
+    },
+    {
+     "label": "ring the bell",
+     "url": "https://officenoun.xyz/hello/"
+    }
+   ]
   }
  ]
 }
