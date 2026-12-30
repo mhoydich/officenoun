@@ -3,7 +3,7 @@ import AVKit
 import SwiftUI
 
 /// The screening room. Short films from El Segundo, one poster at a time.
-/// Flick through the bill, tap a poster to watch full-bleed, and swipe down to leave.
+/// Flick through the bill, touch a poster to watch it as big as the phone, and swipe down to leave.
 struct Screening: View {
     let folder: URL?
     let sounding: Bool
@@ -61,7 +61,7 @@ struct Screening: View {
 
     var body: some View {
         ZStack {
-            Self.dark.ignoresSafeArea()
+            Indoors(door: .films)
 
             if let film = watching {
                 FilmTheater(
@@ -172,12 +172,13 @@ struct Screening: View {
             Text("screening room")
                 .font(Look.bold(24, .title2))
                 .foregroundStyle(Look.cream)
-                .fixedSize(horizontal: false, vertical: true)
+                .lineLimit(1)
+                .minimumScaleFactor(0.5)
                 .accessibilityAddTraits(.isHeader)
-            Text(shownFilms.isEmpty ? "short films from el segundo" : "\(activeIndex + 1) of \(shownFilms.count) · tap a poster to watch")
+            Text(shownFilms.isEmpty ? "short films from el segundo" : "\(activeIndex + 1) of \(shownFilms.count)")
                 .font(Look.medium(13, .caption))
                 .monospacedDigit()
-                .foregroundStyle(Look.cream.opacity(0.62))
+                .foregroundStyle(Look.cream.opacity(0.74))
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
@@ -213,7 +214,7 @@ struct Screening: View {
                             VStack(spacing: 4) {
                                 Text(program.label.lowercased())
                                     .font(selected ? Look.bold(14, .subheadline) : Look.medium(14, .subheadline))
-                                    .foregroundStyle(selected ? Look.cream : Look.cream.opacity(0.55))
+                                    .foregroundStyle(selected ? Look.cream : Look.cream.opacity(0.74))
                                 Rectangle()
                                     .fill(selected ? Look.gilt : .clear)
                                     .frame(height: 2)
@@ -228,7 +229,7 @@ struct Screening: View {
                 .padding(.horizontal, inset)
                 .padding(.vertical, 6)
             }
-            Rectangle().fill(Look.cream.opacity(0.1)).frame(height: 1)
+            Rectangle().fill(Look.cream.opacity(0.16)).frame(height: 1)
         }
     }
 
@@ -261,105 +262,110 @@ struct Screening: View {
             ? maxPosterHeight
             : min(maxPosterHeight, cardWidth / max(0.5, film.aspect))
 
-        return ScrollView(.vertical) {
-            VStack(alignment: .leading, spacing: compact ? 12 : 16) {
-                Button {
-                    openTheater(film)
-                } label: {
-                    ZStack {
-                        Self.cardWell
-                        if let image = posters[film.id] {
-                            Image(decorative: image, scale: 1)
-                                .resizable()
-                                .aspectRatio(contentMode: film.isVertical ? .fit : .fill)
-                                .frame(maxWidth: cardWidth, maxHeight: posterHeight)
-                                .clipped()
-                        } else {
-                            posterPlaceholder(film: film)
-                        }
+        // Its parts are all on the timeline when you play it, so if there isn't the room for the list of them here there isn't a list.
+        return ViewThatFits(in: .vertical) {
+            notice(film: film, width: cardWidth, height: posterHeight, inset: inset, compact: compact, parts: true)
+            notice(film: film, width: cardWidth, height: posterHeight, inset: inset, compact: compact, parts: false)
+            ScrollView(.vertical) {
+                notice(film: film, width: cardWidth, height: posterHeight, inset: inset, compact: compact, parts: true)
+                    .padding(.bottom, Indoors.hem - 12)
+            }
+            .scrollIndicators(.hidden)
+            .hemmed()
+        }
+        .frame(maxHeight: .infinity, alignment: .top)
+    }
 
-                        LinearGradient(
-                            stops: [
-                                .init(color: .clear, location: 0.45),
-                                .init(color: Self.dark.opacity(0.65), location: 1.0)
-                            ],
-                            startPoint: .top,
-                            endPoint: .bottom
-                        )
-
-                        Circle()
-                            .fill(Self.dark.opacity(0.72))
-                            .frame(width: 58, height: 58)
-                            .overlay(Circle().strokeBorder(Look.cream.opacity(0.65), lineWidth: 1.2))
-                            .overlay {
-                                Image(systemName: "play.fill")
-                                    .font(.system(size: 21, weight: .semibold))
-                                    .foregroundStyle(Look.cream)
-                                    .offset(x: 2)
-                            }
-                            .accessibilityHidden(true)
+    /// One film's poster, and what's written under it.
+    private func notice(film: Film, width cardWidth: CGFloat, height posterHeight: CGFloat, inset: CGFloat, compact: Bool, parts: Bool) -> some View {
+        VStack(alignment: .leading, spacing: compact ? 12 : 16) {
+            Button {
+                openTheater(film)
+            } label: {
+                ZStack {
+                    Self.cardWell
+                    if let image = posters[film.id] {
+                        Image(decorative: image, scale: 1)
+                            .resizable()
+                            .aspectRatio(contentMode: film.isVertical ? .fit : .fill)
+                            .frame(maxWidth: cardWidth, maxHeight: posterHeight)
+                            .clipped()
+                    } else {
+                        posterPlaceholder(film: film)
                     }
-                    .frame(width: cardWidth, height: posterHeight)
-                    .clipped()
-                    .overlay(Rectangle().strokeBorder(Look.edge.opacity(0.85), lineWidth: 1))
-                    .shadow(color: .black.opacity(0.65), radius: 14, y: 8)
+
+                    Circle()
+                        .fill(Self.dark.opacity(0.72))
+                        .frame(width: 58, height: 58)
+                        .overlay(Circle().strokeBorder(Look.cream.opacity(0.65), lineWidth: 1.2))
+                        .overlay {
+                            Image(systemName: "play.fill")
+                                .font(.system(size: 21, weight: .semibold))
+                                .foregroundStyle(Look.cream)
+                                .offset(x: 2)
+                        }
+                        .accessibilityHidden(true)
                 }
-                .buttonStyle(Pressed())
-                .accessibilityLabel("play \(film.title), \(film.duration)")
-                .accessibilityHint(film.alt.isEmpty ? "plays full screen" : film.alt)
+                .frame(width: cardWidth, height: posterHeight)
+                .clipped()
+                .overlay(Rectangle().strokeBorder(Look.edge.opacity(0.85), lineWidth: 1))
+                .shadow(color: Look.bulb.opacity(0.3), radius: 12)
+            }
+            .buttonStyle(Pressed())
+            .accessibilityLabel("play \(film.title), \(film.duration)")
+            .accessibilityHint(film.alt.isEmpty ? "plays full screen" : film.alt)
 
-                VStack(alignment: .leading, spacing: 6) {
-                    HStack(alignment: .firstTextBaseline, spacing: 8) {
-                        if !film.programLabel.isEmpty {
-                            Text(film.programLabel.lowercased())
-                                .font(Look.medium(13, .caption))
-                                .foregroundStyle(Look.gilt)
-                        }
-                        Spacer(minLength: 6)
-                        if !film.duration.isEmpty {
-                            Text(film.duration)
-                                .font(Look.bold(13, .caption))
-                                .monospacedDigit()
-                                .foregroundStyle(Look.cream.opacity(0.72))
-                        }
-                    }
-
-                    Text(film.title)
-                        .font(Look.bold(space.width < 350 ? 24 : 28, .title2))
-                        .foregroundStyle(Look.cream)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .accessibilityAddTraits(.isHeader)
-
-                    if !film.subtitle.isEmpty {
-                        Text(film.subtitle)
-                            .font(Look.medium(16, .subheadline))
-                            .foregroundStyle(Look.cream.opacity(0.82))
-                            .lineSpacing(2)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                }
-
-                if !film.chapters.isEmpty {
-                    Rectangle().fill(Look.cream.opacity(0.14)).frame(height: 1)
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text("\(film.chapters.count) parts")
-                            .font(Look.medium(12, .caption2))
-                            .monospacedDigit()
-                            .foregroundStyle(Look.cream.opacity(0.5))
-                        Text(film.chapters.map(\.label).joined(separator: " · "))
+            VStack(alignment: .leading, spacing: 6) {
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    if !film.programLabel.isEmpty {
+                        Text(film.programLabel.lowercased())
                             .font(Look.medium(13, .caption))
-                            .foregroundStyle(Look.cream.opacity(0.68))
-                            .fixedSize(horizontal: false, vertical: true)
+                            .foregroundStyle(Look.gilt)
+                            .lineLimit(2)
+                            .minimumScaleFactor(0.5)
                     }
+                    Spacer(minLength: 6)
+                    if !film.duration.isEmpty {
+                        Text(film.duration)
+                            .font(Look.bold(13, .caption))
+                            .monospacedDigit()
+                            .foregroundStyle(Look.cream.opacity(0.72))
+                    }
+                }
+
+                Text(film.title)
+                    .font(Look.bold(inset < 20 ? 24 : 28, .title2))
+                    .foregroundStyle(Look.cream)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityAddTraits(.isHeader)
+
+                if !film.subtitle.isEmpty {
+                    Text(film.subtitle)
+                        .font(Look.medium(16, .subheadline))
+                        .foregroundStyle(Look.cream.opacity(0.82))
+                        .lineSpacing(2)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
             }
-            .padding(.horizontal, inset)
-            .padding(.top, compact ? 14 : 20)
-            .padding(.bottom, 16)
-            .frame(maxWidth: .infinity, alignment: .leading)
+
+            if parts, !film.chapters.isEmpty {
+                Rectangle().fill(Look.cream.opacity(0.16)).frame(height: 1)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("\(film.chapters.count) parts")
+                        .font(Look.medium(12, .caption2))
+                        .monospacedDigit()
+                        .foregroundStyle(Look.cream.opacity(0.74))
+                    Text(film.chapters.map(\.label).joined(separator: " · "))
+                        .font(Look.medium(13, .caption))
+                        .foregroundStyle(Look.cream.opacity(0.74))
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
         }
-        .scrollIndicators(.hidden)
-        .scrollBounceBehavior(.basedOnSize)
+        .padding(.horizontal, inset)
+        .padding(.top, compact ? 14 : 20)
+        .padding(.bottom, 12)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private func posterPlaceholder(film: Film) -> some View {
@@ -381,7 +387,7 @@ struct Screening: View {
 
     private func footerRail(inset: CGFloat, compact: Bool) -> some View {
         VStack(spacing: compact ? 6 : 8) {
-            Rectangle().fill(Look.cream.opacity(0.12)).frame(height: 1)
+            Rectangle().fill(Look.cream.opacity(0.16)).frame(height: 1)
             HStack(spacing: 10) {
                 HStack(spacing: 6) {
                     ForEach(Array(shownFilms.enumerated()), id: \.element.id) { index, film in
