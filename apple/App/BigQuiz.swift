@@ -148,7 +148,7 @@ struct BigQuiz: View {
             }
         } else { waiting.opacity(out ? 0 : 1) }
         best(places)
-        BigQuizRow(places: places, right: shown == nil ? 1390 - 960 : Big.size.width / 2 - Big.side, evening: evening, hops: night.hops, climbing: night.climbing, leaving: night.leaving) { place in
+        BigQuizRow(places: places, right: shown == nil ? BigQuizPlaces.waiting.upperBound : Big.size.width / 2 - Big.side, evening: evening, hops: night.hops, climbing: night.climbing, leaving: night.leaving) { place in
             var how = manner(place, places)
             if out { how.light *= 0.2 }
             return how

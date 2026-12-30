@@ -194,7 +194,7 @@ struct BigNumber: View {
     }
 }
 
-/// The only kind of button with words on it. It's cream when the remote's on it, and only words when it isn't.
+/// The only kind of button with words on it. When the remote isn't on it, it's the same plate with its light off.
 struct BigPlate: View {
     let text: String
     var size: CGFloat = 44

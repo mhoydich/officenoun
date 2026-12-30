@@ -24,8 +24,9 @@ struct BigQuizPlaces: Equatable {
     }
 
     /// Before anybody's asked anything there's only a big owl, and they're standing between him and the plate.
+    static let waiting: ClosedRange<CGFloat> = 500 - 960...1352 - 960
     init(waiting order: [UUID]) {
-        let many = order.count, square: CGFloat = many < 5 ? 8 : many < 6 ? 7 : 6, from: CGFloat = 530 - 960 + square * 11.5, to: CGFloat = 1390 - 960 - square * 11.5
+        let many = order.count, square: CGFloat = many < 5 ? 8 : many < 6 ? 7 : 6, from = Self.waiting.lowerBound + square * 11.5, to = Self.waiting.upperBound - square * 11.5
         each = min(square * 28, (to - from) / CGFloat(max(1, many - 1)))
         owl = -Big.size.width
         let start = (from + to) / 2 - each * CGFloat(many - 1) / 2
