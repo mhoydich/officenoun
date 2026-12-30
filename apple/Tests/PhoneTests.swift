@@ -697,6 +697,7 @@ final class PhoneTests: XCTestCase {
         XCTAssertNotNil(turner.press?.picture(3), "it came up the table with nothing on it")
         try await until { issue.page == 5 }
         XCTAssertEqual(issue.page, 5)
+        XCTAssertTrue(issue.down, "or there’s no cross")
         XCTAssertGreaterThan(heard?.pull(48_000).left.map(abs).max() ?? 0, 0.02, "you can hear it")
         let wide = window.bounds.width
         try await Task.sleep(for: .seconds(1))

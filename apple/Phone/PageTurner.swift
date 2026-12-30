@@ -7,7 +7,7 @@ final class PageTurner: UIViewController {
     private let issue: Issue, breeze: Breeze
     private var table = Tabletop(size: .zero, top: 0, bottom: 0)
     private(set) var turning: Turning
-    private let real: RealPages, cloth = Cloth()
+    private let real: RealPages, cloth = Cloth(), night = UIView()
     private var glass: PaperView?
     private(set) var press: Press?
     private var still = false
@@ -16,6 +16,8 @@ final class PageTurner: UIViewController {
     /// Where it's got to: still on the rack, on its way up the table, lying there, on its way back, or gone.
     private enum Place { case rack, coming(since: Double), here, going(since: Double), gone }
     private var place = Place.rack
+    /// When you first got to the table, and whether the room's been told you're coming back.
+    private var arrived = 0.0, told = false
     private var hand = Hand.off
     private enum Hand {
         case off
@@ -61,7 +63,8 @@ final class PageTurner: UIViewController {
         super.viewDidLoad()
         real.tapped = { [weak self] in self?.tapped($0) }
         real.asked = { [weak self] in self?.asked($0) }
-        for one in [real, cloth] { view.addSubview(one) }
+        night.backgroundColor = .black
+        for one in [cloth, real, night] { view.addSubview(one) }
         view.addGestureRecognizer(Grip(hands: self))
         listen()
         Task { [weak self] in
@@ -78,9 +81,8 @@ final class PageTurner: UIViewController {
             return SIMD3(ink.red, ink.green, ink.blue)
         }
         let glass = PaperView(painter: PaperPainter(kit: kit, papers: papers))
-        glass.alpha = 0
         (press, self.glass) = (Press(kit: kit), glass)
-        view.addSubview(glass)
+        view.insertSubview(glass, belowSubview: night)
         view.setNeedsLayout()
     }
 
@@ -102,13 +104,14 @@ final class PageTurner: UIViewController {
         super.viewDidLayoutSubviews()
         guard table.page.width > 0 else { return }
         real.frame = table.page
-        for one in [cloth, glass].compactMap(\.self) where one.frame != view.bounds { one.frame = view.bounds }
+        for one in [cloth, glass, night].compactMap(\.self) where one.frame != view.bounds { one.frame = view.bounds }
         if real.pages.isEmpty { bring(turning.top) }
     }
 
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
         guard link == nil else { return }
+        arrived = CACurrentMediaTime()
         let link = CADisplayLink(target: Weakly(self), selector: #selector(Weakly.tick))
         link.add(to: .main, forMode: .common)
         self.link = link
@@ -298,6 +301,12 @@ final class PageTurner: UIViewController {
     private func gone() {
         place = .gone
         issue.band.rustle(0)
+        home()
+    }
+
+    private func home() {
+        guard !told else { return }
+        told = true
         let done = onGone
         Task { done() }
     }
@@ -307,7 +316,7 @@ final class PageTurner: UIViewController {
     fileprivate func tick(_ link: CADisplayLink) {
         let next = link.targetTimestamp, time = last == 0 ? 0 : min(0.1, max(0, next - last))
         (last, now) = (next, next)
-        guard let glass, table.page.width > 0 else { return }
+        guard glass != nil, table.page.width > 0 else { return }
         var pace: Float = 120
         switch place {
         case .rack: fetch()
@@ -318,8 +327,14 @@ final class PageTurner: UIViewController {
         case .going(let since): leave(min(1, (now - since) / Self.away), time)
         case .gone: return
         }
-        if glass.alpha == 0, !owed { UIView.animate(withDuration: 0.2) { glass.alpha = 1 } }
+        if !owed { light() }
         look(pace)
+    }
+
+    /// It's dark until there's something to see.
+    private func light() {
+        guard night.alpha == 1 else { return }
+        UIView.animate(withDuration: 0.2) { self.night.alpha = 0 }
     }
 
     /// How many times a second. Not often when there's nothing going on, and as often as the phone can when there is.
@@ -331,10 +346,12 @@ final class PageTurner: UIViewController {
     /// Nothing comes up the table until there's something to bring.
     private func fetch() {
         guard view.window != nil else { return }
-        paint(slide: far, dark: 1)
+        if flies { paint(slide: far, dark: 1) }
         guard ready() else { return }
-        place = .coming(since: flies ? now + 0.05 : now - Self.long)
-        if flies { issue.band.play(.slide, 0.6, after: 0.05) }
+        // The room's still going, and nobody should hear it before they can see it.
+        let since = max(now + 0.05, arrived + 0.25)
+        place = .coming(since: flies ? since : now - Self.long)
+        if flies { issue.band.play(.slide, 0.6, after: since - now) }
     }
 
     /// Whether there's a picture of the one on top and the one under it. If there isn't, that's one thing nearer.
@@ -363,11 +380,11 @@ final class PageTurner: UIViewController {
 
     /// It's on the table, and it's yours.
     private func lie() {
-        view.sendSubviewToBack(cloth)
         place = .here
+        issue.down = true
         rest(on: turning.top)
         UIAccessibility.post(notification: .screenChanged, argument: real[turning.top])
-        if glass == nil { hole = 1; real.wake(turning.top) }
+        if glass == nil { hole = 1; real.wake(turning.top); light() }
         // Somebody asked for a page while it was on its way.
         if issue.wanted != nil { heard() }
     }
@@ -412,6 +429,8 @@ final class PageTurner: UIViewController {
         _ = turning.step(time)
         issue.band.rustle(turning.bustle)
         paint(slide: part * part * far, skew: -0.03 * part * part, dark: Turning.smooth(part / 0.45))
+        // The light's off it, so the room can start coming back. Nobody wants to be left looking at an empty table.
+        if part >= 0.3 { home() }
         if part >= 1 { gone() }
     }
 
@@ -548,7 +567,7 @@ private final class Desk: UIView {
     }
 }
 
-/// The same table the paper's painted on, only plainer, for the moment before it is. It's over the pages until they've been brought.
+/// The same table the paper's painted on, only plainer, for a phone that can't paint it.
 private final class Cloth: UIView {
     override class var layerClass: AnyClass { CAGradientLayer.self }
     init() {

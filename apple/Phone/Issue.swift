@@ -11,6 +11,8 @@ final class Issue {
     var page: Int
     /// Somebody on a page has asked for another one. The paper goes there, and then this is nothing again.
     var wanted: Int?
+    /// It's down on the table, and it's yours.
+    var down = false
     /// Somebody on the back cover has finished with it. Whoever's holding it puts it back on the rack.
     var putBack = false
     /// Somebody's got hold of something on the page: a hand of the clock, or the pencil. Until they let go of it the paper stays put.
