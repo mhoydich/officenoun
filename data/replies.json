@@ -2,6 +2,30 @@
  "paused": false,
  "items": [
   {
+   "id": "pickup-1230",
+   "after": "third-shot-2-1230-links",
+   "who": "mhoydich",
+   "text": "and the other one: pickup.\n\nyou hit the whole basket, so now they're everywhere. draw a line and he walks it. there's a tube, a roller, a mower and a leaf blower, and the good ones can't do the edges.\n\nthe pickle did the whole basket in 120 steps.\n\npointcast.xyz/pickup",
+   "picture": "https://officenoun.xyz/punched/pickup-1.jpg",
+   "alt": "Pickup: you hit the whole basket, now pick them all up. Three phone screens. Draw a line, and he walks it: a Noun on a blue court with a dotted line looping past yellow balls. Pick a scooper, mind the edges: a mower on an office roof. Beat the pickle: a map of the way you went, 117 steps to his 120.",
+   "leave_out": [
+    "14322928"
+   ],
+   "allow_link": true
+  },
+  {
+   "id": "pickup-1230-links",
+   "after": "pickup-1230",
+   "who": "mhoydich",
+   "text": "other things to pick up\n\na noun for your buttons: officenoun.xyz/kit/nouns\nmoney that isn't: nounsmoney.xyz\na passport stamp: passportz.xyz\na drum: pointcast.xyz/drum-room\nwhat's on near here: elsegundo.xyz\na tune: tonebloom.xyz",
+   "picture": "https://officenoun.xyz/punched/pickup-2.jpg",
+   "alt": "A pickleball court with yellow balls all over it. A coffee bean Noun is pushing a ball mower along a dotted line, and a pickle's watching from a folding chair.",
+   "leave_out": [
+    "14322928"
+   ],
+   "allow_link": true
+  },
+  {
    "id": "third-shot-2-1230",
    "to": "2138384419924926741",
    "who": "mhoydich",
