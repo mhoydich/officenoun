@@ -481,7 +481,7 @@ input[type="range"]:active::-webkit-slider-thumb { transform: scale(1.18,.88); }
     };
   }
 
-  const audio = { ctx: null, eng: null, an: null, mute: null, wave: null, freq: null, drift: 0, synced: false };
+  const audio = { ctx: null, eng: null, an: null, mute: null, wave: null, freq: null, drift: 0, synced: false, late: [] };
   function ensureAudio() {
     if (!audio.ctx) {
       const Ctx = window.AudioContext || window.webkitAudioContext; if (!Ctx) return null;
@@ -492,6 +492,7 @@ input[type="range"]:active::-webkit-slider-thumb { transform: scale(1.18,.88); }
       audio.wave = new Float32Array(1024); audio.freq = new Uint8Array(512);
       audio.mute = c.createGain(); audio.mute.gain.value = state.sound ? .9 : 0;
       audio.eng.post.connect(audio.an); audio.eng.post.connect(audio.mute); audio.mute.connect(c.destination);
+      c.addEventListener("statechange", () => { if (live()) for (const [t, play] of audio.late.splice(0)) if (sec() - t < .8) play(); });
     }
     if (audio.ctx.state !== "running") audio.ctx.resume().catch(() => {});
     return audio.eng;
@@ -505,8 +506,9 @@ input[type="range"]:active::-webkit-slider-thumb { transform: scale(1.18,.88); }
   }
   const degree = (n) => { const sc = scaleOf(); return sc.root * Math.pow(2, sc.steps[n % 11] / 12 + (n > 10 ? 1 : 0)); };
   function sing(it, v, when) {
-    if (!live()) return;
-    audio.eng.note(SQ_MAP.get(it.id).mat, when ?? audio.ctx.currentTime, pitchOf(it), v, it.x, state.feel);
+    const play = () => audio.eng.note(SQ_MAP.get(it.id).mat, when ?? audio.ctx.currentTime, pitchOf(it), v, it.x, state.feel);
+    // Phones switch sound on only as a finger lifts, a moment after the squish it belongs to. Keep that squish so the first one is heard.
+    if (live()) play(); else if (audio.ctx && when === undefined) { audio.late.push([sec(), play]); if (audio.late.length > 4) audio.late.shift(); }
   }
 
   /* ---------------------------------------------------------------- loop
@@ -1039,10 +1041,11 @@ input[type="range"]:active::-webkit-slider-thumb { transform: scale(1.18,.88); }
     try { postcard().toBlob((b) => { if (!b) return toast("The postcard didn't save. Try again."); download(b, `squish-press-${state.matId}.png`); toast("Postcard saved, 2400 × 1600"); }, "image/png"); }
     catch { toast("This browser blocks saving from a local file. Use the one-file edition."); }
   }
-  const rec = { on: false, mr: null, max: 20, last: null };
+  const rec = { on: false, mr: null, max: 20, last: null, noMp4: false };
   function clipType() {
     if (!window.MediaRecorder || !canvas.captureStream) return null;
-    return ["video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus", "video/webm", "video/mp4"].find((t) => MediaRecorder.isTypeSupported(t)) || null;
+    // MP4 first, because phones and most apps can open it. WebM is for browsers that can't make one, or tried and failed.
+    return ["video/mp4;codecs=avc1.640028,mp4a.40.2", "video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus", "video/webm", "video/mp4"].slice(rec.noMp4 ? 1 : 0).find((t) => MediaRecorder.isTypeSupported(t)) || null;
   }
   function startClip() {
     const type = clipType();
@@ -1056,7 +1059,7 @@ input[type="range"]:active::-webkit-slider-thumb { transform: scale(1.18,.88); }
       mr.ondataavailable = (e) => { if (e.data.size) parts.push(e.data); };
       const finish = (ok) => {
         if (!rec.on) return; rec.on = false; clearInterval(rec.timer); stream.getTracks().forEach((t) => t.stop()); if (dest) audio.mute.disconnect(dest); fit(); recUI();
-        if (!ok || !parts.length) return toast("That clip didn't record. Try once more.");
+        if (!ok || !parts.length) { rec.noMp4 = true; return toast("That clip didn't record. Try once more."); }
         const b = new Blob(parts, { type: type.split(";")[0] }), ext = b.type.includes("mp4") ? "mp4" : "webm"; rec.last = b; download(b, `squish-press-clip.${ext}`); toast(state.sound ? "Clip saved" : "Clip saved without sound, since sound is off");
         if (rec.done) { rec.done(b); rec.done = null; }
       };
@@ -1165,6 +1168,8 @@ input[type="range"]:active::-webkit-slider-thumb { transform: scale(1.18,.88); }
       else if (t === canvas && k.startsWith("arrow") && selected()) { e.preventDefault(); nudge((s) => { s.x = inX(s.x + (k === "arrowright") * .0625 - (k === "arrowleft") * .0625); s.y = inY(s.y + (k === "arrowdown") * .069 - (k === "arrowup") * .069); s.sqV += 2; sing(s, .5); }); }
     });
     window.addEventListener("pointerdown", () => { byKey = false; }, true);
+    // On a touch screen, putting a finger down isn't allowed to start sound. Lifting it is.
+    for (const type of ["pointerup", "touchend", "click"]) window.addEventListener(type, () => { if (audio.ctx && !live()) ensureAudio(); }, true);
     window.addEventListener("resize", fit);
     window.addEventListener("hashchange", () => { if (location.hash !== mine && /SQS[12]-/.test(location.hash)) try { loadCode(location.hash); } catch (e) { toast(e.message); } });
     document.addEventListener("visibilitychange", () => { if (!document.hidden) loop.last = state.phase = state.playing ? ((sec() - loop.t0) / bar() % 1 + 1) % 1 : state.phase; });
