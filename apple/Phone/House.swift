@@ -166,6 +166,7 @@ struct Front: View {
     @State private var shopping = false
     @State private var issue: Issue?
     @State private var wide = false
+    @State private var flat = false
     @Environment(\.verticalSizeClass) private var height
     @State private var upright = false
     @State private var floating = false
@@ -180,7 +181,9 @@ struct Front: View {
     /// Lying down, the way you'd hold it to watch something. A phone that unfolds is wider than it's tall too, but that's only a bigger room.
     private var sideways: Bool { wide && height == .compact }
     /// Not while you're holding a bit of paper, and not away from a picture that's floating over another app.
-    private var watching: Bool { upright || floating || (sideways && holding == nil) }
+    private var watching: Bool { upright || floating || (sideways && holding == nil && !Lying.down) }
+    /// In the copy without a television, the room lies down with you.
+    private var lying: Bool { Lying.down && !watching && flat && holding == nil }
 
     enum Paper: String, Identifiable { case map, you, cards, hours, news; var id: Self { self } }
 
@@ -198,21 +201,25 @@ struct Front: View {
             } else if watching {
                 Television(museum: house.museum, senses: house.senses, lobby: house.lobby, sounding: house.sounding, onSound: house.flipSound, onClose: roomAgain, channel: $channel, floating: $floating).transition(.opacity)
             } else {
-                inside.transition(.desk(house.doors, still: still))
+                EitherWay(lying: lying) { inside } down: { Room(museum: house.museum, senses: house.senses, day: house.day, lying: true, onSound: house.flipSound) }
+                    .transition(.desk(house.doors, still: still))
             }
         }
         // Behind all of them, and not one of them: whatever's leaving goes to the back of the pile, and it would leave from behind this.
         .background { Color.black.ignoresSafeArea() }
         .animation(.easeInOut(duration: 0.35), value: watching)
+        .animation(.easeInOut(duration: 0.35), value: lying)
         .animation(.easeInOut(duration: 0.5), value: game)
         .animation(.easeInOut(duration: 0.5), value: shopping)
         .animation(.easeInOut(duration: 0.5), value: issue == nil)
         .onChange(of: busy || holding != nil) { _, stay in Doorman.upright = stay }
         .onChange(of: busy || watching || next != nil) { _, out in house.away(out) }
         .onChange(of: issue != nil) { _, reading in house.reading = reading }
-        .onChange(of: busy || watching || holding != nil || next != nil || desk || house.lobby.arrival != nil) { _, elsewhere in house.museum.watched = !elsewhere }
+        .onChange(of: busy || watching || lying || holding != nil || next != nil || desk || house.lobby.arrival != nil) { _, elsewhere in house.museum.watched = !elsewhere }
         .onGeometryChange(for: Doorways.Glass.self) { Doorways.Glass($0) } action: { house.doors.glass = $0 }
         .onGeometryChange(for: Bool.self) { $0.size.width > $0.size.height } action: { wide = $0 }
+        .onGeometryChange(for: Bool.self) { Lying.fits($0.size) } action: { flat = $0 }
+        .onChange(of: lying && house.lobby.arrival != nil, initial: true) { _, card in if card { house.lobby.seen() } } // the card's for somebody standing up
         .onChange(of: sideways) { if !sideways { upright = false } }
         .background { Footfall { house.touched() } }
         .statusBarHidden()
