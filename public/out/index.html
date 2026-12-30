@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Hang a sign on your out of office · Office Noun</title>
+<meta name="description" content="Tell people where you are with an old painted shop sign. Pick one of twenty. We write the email, and you get a picture to go with it. It’s free.">
+<link rel="canonical" href="https://officenoun.xyz/out/">
+<meta property="og:title" content="Hang a sign on your out of office">
+<meta property="og:description" content="Tell people where you are with an old painted shop sign. Pick one of twenty, and we’ll write the email.">
+<meta property="og:url" content="https://officenoun.xyz/out/">
+<meta property="og:image" content="https://officenoun.xyz/out/card.jpg">
+<meta property="og:image:alt" content="A long silver fish from an old shop sign, over the words gone fishing.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/noun.svg">
+<link rel="preload" href="/lights/jost-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="out.css">
+</head>
+<body>
+<header><a href="/">Office Noun</a><a href="/links/">Everything else</a></header>
+<main>
+<h1>Hang a sign on your out of office.</h1>
+<p class="lead">Pick an old shop sign that says where you are. We’ll write the email, and you get a picture to go with it.</p>
+<form id="form" class="bench" autocomplete="off">
+  <div class="look">
+    <canvas id="stage" width="1080" height="1350" role="img" aria-label="An old painted shop sign that says where you are."></canvas>
+    <p class="by"><a id="who" href="https://www.nga.gov/artworks/28405-fish-shop-sign" rel="noopener">Fish Shop Sign, painted by Henry Murphy, 1939</a></p>
+  </div>
+  <fieldset class="where"><legend>Where are you?</legend><div id="signs"></div></fieldset>
+  <div class="ask">
+    <p class="row"><label for="back">When are you back?</label><span class="when"><input id="back" type="date"><label class="tick"><input id="unsure" type="checkbox">I’m not sure yet</label></span></p>
+    <p class="row"><label for="name">Your name</label><input id="name" type="text" maxlength="40" placeholder="You can leave this one" enterkeyhint="done"></p>
+    <p class="row"><label for="ask">Who can they ask if it can’t wait?</label><input id="ask" type="text" maxlength="60" placeholder="You can leave this one too" enterkeyhint="done"></p>
+  </div>
+  <section class="letter" aria-label="Your email">
+    <p class="subject"><span id="subject">Out of office</span><button type="button" id="copy-subject">Copy</button></p>
+    <p id="body">I’ve gone fishing. There’s no signal out here, which is why I picked it.</p>
+    <p class="acts"><button type="button" id="copy" class="main">Copy the email</button><button type="button" id="save">Save the picture</button></p>
+    <div class="chat"><p>For your work chat</p><p class="subject"><span id="short">gone fishing.</span><button type="button" id="copy-short">Copy</button></p><p class="acts"><button type="button" id="tiny">Save the sign as an emoji</button></p></div>
+    <p id="said" role="status"></p>
+    <p class="small">What you type stays on this page. We don’t get a copy.</p>
+  </section>
+</form>
+<section class="painters"><h2>They’re all real signs</h2>
+<p>From 1935 to 1942 the US government paid artists to paint old American things, one at a time, so nobody would forget what they looked like. These twenty are signs that hung outside shops, inns and one firehouse. A shop put out a boot or a fish so you’d know what it sold, even if you couldn’t read.</p>
+<p>The paintings are at the National Gallery of Art, and they’re in the public domain. So the picture you make is yours, and you can use it anywhere.</p>
+<ul id="painters"></ul></section>
+</main>
+<footer><p>We’re Office Noun, an office on the internet. We’re not part of Nouns DAO. <a href="/">Come in</a></p></footer>
+<script type="module" src="out.js"></script>
+</body>
+</html>
