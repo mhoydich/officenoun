@@ -28,13 +28,14 @@ on:
         type: boolean
         default: false
       mac:
-        description: Which of GitHub's Macs to use. The newest are often all busy. The Intel ones are slower, and usually free.
+        description: Which of GitHub's Macs to use. The newest are often all busy. The Intel ones are slower, and usually free. From April 2027 Apple only takes what xcode-27 makes.
         type: choice
         default: macos-26
         options:
           - macos-26
           - macos-26-intel
           - macos-15
+          - xcode-27
 
 permissions:
   contents: read

@@ -42,17 +42,16 @@ import UIKit
     private static func system() -> (Bool) -> Void {
         #if STATION_RENDER
         return { _ in }
-        #else
-        guard ProcessInfo.processInfo.environment["OFFICE_OFFLINE_TEST"] != "1" else { return { _ in } }
-        #if os(tvOS)
+        #elseif os(tvOS)
         return { UIApplication.shared.isIdleTimerDisabled = $0 }
         #else
+        // A Mac that's only trying it out can go to sleep when it likes.
+        guard ProcessInfo.processInfo.environment["OFFICE_OFFLINE_TEST"] != "1" else { return { _ in } }
         var going: (any NSObjectProtocol)?
         return { on in
             if let going { ProcessInfo.processInfo.endActivity(going) }
             going = on ? ProcessInfo.processInfo.beginActivity(options: [.userInitiated, .idleDisplaySleepDisabled], reason: "People are playing on their phones") : nil
         }
-        #endif
         #endif
     }
 }
