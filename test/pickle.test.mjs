@@ -18,3 +18,13 @@ test("it runs its own script and nobody else's", () => {
   assert.doesNotMatch(html, /<script[^>]+src=|<iframe|fonts\.g(?:oogleapis|static)\.com/);
   assert.match(readFileSync(at("scripts/build.mjs"), "utf8"), /const UNSEEN = new Set\([^)]*"pickle"/s);
 });
+
+test("the daily rally is inside the main landmark and works without the canvas", () => {
+  const blocks = [...html.matchAll(/<main\b[^>]*>([\s\S]*?)<\/main>/g)];
+  assert.equal(blocks.length, 1);
+  const body = blocks[0][1];
+  assert.match(body, /<h1>[^<]+<\/h1>/);
+  assert.match(body, /<a class="go" href="https:\/\/elsegundo\.xyz\/pickle\/">[^<]*daily rally<\/a>/);
+  assert.match(html, /<noscript><style>\.stage\{display:none\}/);
+  assert.match(html, /:focus-visible\{[^}]*var\(--ink\)[^}]*var\(--ball\)/);
+});
