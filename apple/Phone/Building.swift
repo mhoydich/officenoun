@@ -232,7 +232,7 @@ private struct Inside: View {
         return ZStack(alignment: .bottom) {
             LinearGradient(colors: light.sky, startPoint: .top, endPoint: .bottom)
             Color.black.opacity(0.16) // there's writing on it
-            if let high = light.sun { Circle().fill(light.disc).frame(width: 24, height: 24).position(x: size.width * 0.56, y: size.height - grass - 2 - high * (stage - grass - 26)) }
+            if let high = light.sun { Circle().fill(light.disc).frame(width: 24, height: 24).position(x: max(102, size.width * 0.56), y: size.height - grass - 2 - high * (stage - grass - 26)) }
             Rectangle().fill(light.sea).frame(height: grass + 5)
             Rectangle().fill(light.turf).frame(height: grass)
         }

@@ -106,8 +106,25 @@ struct FrontDesk: View {
         func body(content: Content) -> some View { content.defaultScrollAnchor(bottom ? .bottom : .top) }
     }
 
+    /// The list. Whatever's gone up behind his screens goes softly, so it looks like there's more of it up there and not like something's been cut in half.
+    private struct Drawer<Things: View>: View {
+        @ViewBuilder let things: Things
+        @State private var gone: CGFloat = 0
+        var body: some View {
+            ScrollView {
+                things.onGeometryChange(for: CGFloat.self) { max(0, min(24, -$0.frame(in: .scrollView(axis: .vertical)).minY)) } action: { gone = $0 }
+            }
+            .mask {
+                VStack(spacing: 0) {
+                    LinearGradient(colors: [.clear, .black], startPoint: .top, endPoint: .bottom).frame(height: gone)
+                    Rectangle()
+                }
+            }
+        }
+    }
+
     private func rest(_ now: Date) -> some View {
-        ScrollView {
+        Drawer {
             VStack(alignment: .leading, spacing: 12) {
                 if counter.big {
                     if !house.museum.owlHere, house.museum.gallery != nil {

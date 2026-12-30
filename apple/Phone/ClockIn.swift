@@ -34,9 +34,11 @@ struct ClockIn: View {
             onStamp()
         }
         .task(id: left) {
-            guard await wait(until: left ?? Opening.whole - 0.1) else { return }
+            // There's no use him finding the switch while there's still a card in front of it.
+            let over = Opening.ends(left: left)
+            guard await wait(until: over - 0.1) else { return }
             onLanding()
-            guard await wait(until: Opening.ends(left: left)) else { return }
+            guard await wait(until: over) else { return }
             onDone()
         }
     }
