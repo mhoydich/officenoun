@@ -116,8 +116,8 @@ This is why each answer in `Release/Listing/answers.json` is what it is. Answer 
 | Alcohol, tobacco or drugs | Infrequent ("Wind Unknown", "Tez Dozen" #212 and #358, "Still Life n.1"). This one makes it 13+. |
 | Dating and relationships | No |
 | Medical information, health and wellness | None, No |
-| Mature or suggestive themes | Infrequent ("Love Burns") |
-| Sexual content or nudity | Look at "The Anatomy of Control" and "Quam COL2" before saying None |
+| Mature or suggestive themes | Infrequent ("Love Burns", "The Anatomy of Control") |
+| Sexual content or nudity | None. "The Anatomy of Control" is a body like a shadow, with nothing to see on it. Apple calls that implied nudity, and it goes under mature themes above. "Quam COL2" is somebody walking, made of flat shapes. Look again if the list of pictures changes. |
 | Graphic sexual content | None |
 | Cartoon, realistic and graphic violence | None |
 | Guns or other weapons | Infrequent (a sword in "Arpijeez Pirate #015", the dive-bomber postcard) |

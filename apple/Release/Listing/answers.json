@@ -28,7 +28,7 @@
     "medicalOrTreatmentInformation": "NONE",
     "healthOrWellnessTopics": false,
     "matureOrSuggestiveThemes": "INFREQUENT",
-    "sexualContentOrNudity": null,
+    "sexualContentOrNudity": "NONE",
     "sexualContentGraphicAndNudity": "NONE",
     "violenceCartoonOrFantasy": "NONE",
     "violenceRealistic": "NONE",
