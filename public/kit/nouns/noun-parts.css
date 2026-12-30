@@ -1,0 +1,138 @@
+/* noun parts · v1 · CC0
+   What a Noun adds to the office ui kit: his corners, and the parts that kit
+   doesn't have yet. Every file in this folder (banana.css, igloo.css, ...) loads
+   office-ui.css, then this, then his own colors, so one link tag is enough:
+
+     <link rel="stylesheet" href="https://officenoun.xyz/kit/nouns/banana.css">
+     <body class="ou">            (or class="ou" on any wrapper)
+
+   --n1 to --n6 say how far in each of the first six rows of a corner starts. They
+   were read off the top of his head. --px is how big one of his pixels is here. */
+
+.ou { --px: 2px; accent-color: var(--ou-blue); }
+.ou ::selection { background: var(--ou-blue); color: var(--ou-on-blue); }
+
+/* ---- the corner ---- put ou-cut on anything else you'd like cut the same way */
+.ou :is(.ou-pill, .ou-tag, .ou-tile, .ou-card, .ou-group, .ou-gate, .ou-tabs > a, .ou-tabs > button, .ou-seg > button, .ou-field, .ou-switch > input, .ou-check > input, .ou-track, .ou-note, .ou-face, .ou-key, .ou-fold, .ou-sheet, .ou-empty, .ou-cut), .ou.ou-dialog, .ou .ou-dialog {
+  border-radius: 0;
+  clip-path: polygon(calc(var(--n1)*var(--px)) 0,calc(100% - var(--n1)*var(--px)) 0,calc(100% - var(--n1)*var(--px)) var(--px),calc(100% - var(--n2)*var(--px)) var(--px),calc(100% - var(--n2)*var(--px)) calc(2*var(--px)),calc(100% - var(--n3)*var(--px)) calc(2*var(--px)),calc(100% - var(--n3)*var(--px)) calc(3*var(--px)),calc(100% - var(--n4)*var(--px)) calc(3*var(--px)),calc(100% - var(--n4)*var(--px)) calc(4*var(--px)),calc(100% - var(--n5)*var(--px)) calc(4*var(--px)),calc(100% - var(--n5)*var(--px)) calc(5*var(--px)),calc(100% - var(--n6)*var(--px)) calc(5*var(--px)),calc(100% - var(--n6)*var(--px)) calc(6*var(--px)),100% calc(6*var(--px)),100% calc(100% - 6*var(--px)),calc(100% - var(--n6)*var(--px)) calc(100% - 6*var(--px)),calc(100% - var(--n6)*var(--px)) calc(100% - 5*var(--px)),calc(100% - var(--n5)*var(--px)) calc(100% - 5*var(--px)),calc(100% - var(--n5)*var(--px)) calc(100% - 4*var(--px)),calc(100% - var(--n4)*var(--px)) calc(100% - 4*var(--px)),calc(100% - var(--n4)*var(--px)) calc(100% - 3*var(--px)),calc(100% - var(--n3)*var(--px)) calc(100% - 3*var(--px)),calc(100% - var(--n3)*var(--px)) calc(100% - 2*var(--px)),calc(100% - var(--n2)*var(--px)) calc(100% - 2*var(--px)),calc(100% - var(--n2)*var(--px)) calc(100% - var(--px)),calc(100% - var(--n1)*var(--px)) calc(100% - var(--px)),calc(100% - var(--n1)*var(--px)) 100%,calc(var(--n1)*var(--px)) 100%,calc(var(--n1)*var(--px)) calc(100% - var(--px)),calc(var(--n2)*var(--px)) calc(100% - var(--px)),calc(var(--n2)*var(--px)) calc(100% - 2*var(--px)),calc(var(--n3)*var(--px)) calc(100% - 2*var(--px)),calc(var(--n3)*var(--px)) calc(100% - 3*var(--px)),calc(var(--n4)*var(--px)) calc(100% - 3*var(--px)),calc(var(--n4)*var(--px)) calc(100% - 4*var(--px)),calc(var(--n5)*var(--px)) calc(100% - 4*var(--px)),calc(var(--n5)*var(--px)) calc(100% - 5*var(--px)),calc(var(--n6)*var(--px)) calc(100% - 5*var(--px)),calc(var(--n6)*var(--px)) calc(100% - 6*var(--px)),0 calc(100% - 6*var(--px)),0 calc(6*var(--px)),calc(var(--n6)*var(--px)) calc(6*var(--px)),calc(var(--n6)*var(--px)) calc(5*var(--px)),calc(var(--n5)*var(--px)) calc(5*var(--px)),calc(var(--n5)*var(--px)) calc(4*var(--px)),calc(var(--n4)*var(--px)) calc(4*var(--px)),calc(var(--n4)*var(--px)) calc(3*var(--px)),calc(var(--n3)*var(--px)) calc(3*var(--px)),calc(var(--n3)*var(--px)) calc(2*var(--px)),calc(var(--n2)*var(--px)) calc(2*var(--px)),calc(var(--n2)*var(--px)) var(--px),calc(var(--n1)*var(--px)) var(--px));
+}
+.ou .ou-tag, .ou .ou-key { --px: 1px; }
+.ou .ou-tile, .ou .ou-seg > button, .ou .ou-note, .ou .ou-fold { --px: 3px; }
+.ou .ou-card, .ou .ou-group, .ou .ou-gate, .ou .ou-sheet, .ou .ou-empty, .ou .ou-dialog, .ou.ou-dialog { --px: 4px; }
+/* a clipped box would cut a ring drawn outside it, so the ring goes inside */
+.ou :is(.ou-pill, .ou-tile, .ou-tabs > a, .ou-tabs > button, .ou-seg > button, .ou-field, .ou-switch > input, .ou-check > input, .ou-group li > a, .ou-fold > summary):focus-visible { outline: 3px solid var(--ou-ink); outline-offset: -7px; border-radius: 0; }
+.ou .ou-pill.fill:focus-visible { outline-color: var(--ou-on-blue); }
+.ou .ou-pill.ink:focus-visible, .ou .ou-tile.dark:focus-visible { outline-color: var(--ou-bg); }
+
+/* ---- the parts it already had ---- */
+.ou .ou-pill { border: 0; padding-bottom: 3px; color: var(--ou-ink); background: linear-gradient(color-mix(in srgb, var(--ou-blue) 45%, var(--ou-card)) 0 0) 0 100% / 100% 4px no-repeat, color-mix(in srgb, var(--ou-blue) 20%, var(--ou-card)); font-weight: 650; }
+.ou .ou-pill:hover { background-color: color-mix(in srgb, var(--ou-blue) 30%, var(--ou-card)); }
+.ou .ou-pill.fill { color: var(--ou-on-blue); background: linear-gradient(var(--n-lip) 0 0) 0 100% / 100% 4px no-repeat, var(--ou-blue); }
+.ou .ou-pill.fill:hover { background: linear-gradient(var(--n-lip) 0 0) 0 100% / 100% 7px no-repeat, var(--ou-blue); }
+.ou .ou-pill.ink { color: var(--ou-bg); background: var(--ou-ink); }
+.ou .ou-pill:active { transform: translateY(2px); background-size: 100% 2px, auto; }
+.ou .ou-pill[data-armed="1"] { background: var(--n-bad); color: var(--ou-card); }
+.ou .ou-pill:disabled { opacity: .5; transform: none; }
+.ou .ou-tag { background: var(--n-second); color: var(--n-on-second); }
+.ou .ou-tag.new { background: var(--n-third); color: var(--n-on-third); }
+.ou .ou-tag.ok, .ou .ou-tag.warn, .ou .ou-tag.bad { background: var(--ou-ok); color: var(--ou-card); }
+.ou .ou-tag.warn { background: var(--ou-warn); }
+.ou .ou-tag.bad { background: var(--n-bad); }
+.ou .ou-tile, .ou .ou-seg > button { border: 0; }
+.ou .ou-tile.hot { background: var(--ou-blue); color: var(--ou-on-blue); }
+.ou .ou-tile.hot :is(.k, .s) { color: var(--ou-on-blue); }
+.ou .ou-tile.two { background: var(--n-second); color: var(--n-on-second); }
+.ou .ou-tile.two :is(.k, .s) { color: var(--n-on-second); }
+.ou .ou-card, .ou .ou-group, .ou .ou-seg > button[aria-pressed="true"] { box-shadow: none; }
+.ou .ou-card .ou-art { border-radius: 0; }
+.ou .ou-tabs > a, .ou .ou-tabs > button { border: 0; background: var(--ou-gray); }
+.ou .ou-tabs > [aria-current="page"], .ou .ou-tabs > [aria-selected="true"] { background: var(--ou-ink); }
+.ou .ou-seg > button small { color: var(--ou-muted); }
+.ou .ou-seg > button[aria-pressed="true"] { background: var(--ou-blue); color: var(--ou-on-blue); }
+.ou .ou-seg > button[aria-pressed="true"] small { color: var(--ou-on-blue); }
+.ou .ou-field { border: 0; background: linear-gradient(var(--n-edge) 0 0) 0 100% / 100% 3px no-repeat, var(--ou-gray); }
+.ou .ou-field::placeholder { color: var(--ou-muted); opacity: 1; }
+.ou .ou-field:focus { background: linear-gradient(var(--ou-blue-ink) 0 0) 0 100% / 100% 6px no-repeat, var(--ou-gray); }
+.ou .ou-group li > a { border-radius: 0; }
+
+/* ---- a face: the whole Noun on his own background ---- */
+.ou .ou-face { display: inline-block; flex: none; width: 72px; height: 72px; background: var(--n-face) 50% 100% / 64px 64px no-repeat var(--ou-noun); image-rendering: pixelated; }
+.ou .ou-face.small { width: 40px; height: 40px; background-size: 32px 32px; --px: 1px; }
+.ou .ou-face.big { width: 176px; height: 176px; background-size: 160px 160px; --px: 4px; }
+
+/* ---- a switch: he walks across it ---- */
+.ou .ou-switch { display: flex; align-items: center; gap: 12px; min-height: 54px; font-size: 16px; font-weight: 600; cursor: pointer; }
+.ou .ou-switch > input { appearance: none; -webkit-appearance: none; position: relative; flex: none; width: 76px; height: 44px; margin: 0; background: var(--n-edge); cursor: pointer; }
+.ou .ou-switch > input::before { content: ""; position: absolute; left: 6px; top: 6px; width: 32px; height: 32px; background: var(--n-face) 0 0 / 32px 32px no-repeat var(--ou-noun); image-rendering: pixelated; transition: transform .2s steps(6); }
+.ou .ou-switch > input:checked { background: var(--ou-blue); }
+.ou .ou-switch > input:checked::before { transform: translateX(32px); }
+
+/* ---- checkboxes and radio buttons ---- */
+.ou .ou-check { display: flex; align-items: center; gap: 12px; min-height: 44px; font-size: 16px; cursor: pointer; }
+.ou .ou-check > input { appearance: none; -webkit-appearance: none; position: relative; flex: none; width: 28px; height: 28px; margin: 0; --px: 1px; background: var(--n-edge); cursor: pointer; }
+.ou .ou-check > input::before { content: ""; position: absolute; inset: 3px; background: var(--ou-card); }
+.ou .ou-check > input[type="radio"] { --n1: 5; --n2: 3; --n3: 2; --n4: 1; --n5: 1; --n6: 0; --px: 2px; }
+.ou .ou-check > input[type="radio"]::before { clip-path: polygon(8px 0, 14px 0, 14px 2px, 18px 2px, 18px 4px, 20px 4px, 20px 8px, 22px 8px, 22px 14px, 20px 14px, 20px 18px, 18px 18px, 18px 20px, 14px 20px, 14px 22px, 8px 22px, 8px 20px, 4px 20px, 4px 18px, 2px 18px, 2px 14px, 0 14px, 0 8px, 2px 8px, 2px 4px, 4px 4px, 4px 2px, 8px 2px); }
+.ou .ou-check > input:checked { background: var(--ou-blue); }
+.ou .ou-check > input[type="checkbox"]:checked::before { inset: 0; background: var(--ou-on-blue); clip-path: polygon(20px 4px, 24px 4px, 24px 12px, 20px 12px, 20px 16px, 16px 16px, 16px 20px, 12px 20px, 12px 24px, 8px 24px, 8px 20px, 4px 20px, 4px 12px, 8px 12px, 8px 16px, 12px 16px, 12px 12px, 16px 12px, 16px 8px, 20px 8px); }
+.ou .ou-check > input[type="radio"]:checked::before { inset: 9px; background: var(--ou-on-blue); clip-path: none; }
+
+/* ---- a slider: he stands on it ---- set --at to the value, so the line behind him fills in */
+.ou .ou-range { appearance: none; -webkit-appearance: none; display: block; width: 100%; height: 80px; margin: 0; background: none; cursor: pointer; --at: 50%; }
+.ou .ou-range::-webkit-slider-runnable-track { height: 80px; background: linear-gradient(var(--ou-blue) 0 0) 0 100% / var(--at) 14px no-repeat, linear-gradient(var(--n-edge) 0 0) 0 100% / 100% 14px no-repeat; }
+.ou .ou-range::-moz-range-track { height: 80px; background: linear-gradient(var(--ou-blue) 0 0) 0 100% / var(--at) 14px no-repeat, linear-gradient(var(--n-edge) 0 0) 0 100% / 100% 14px no-repeat; }
+.ou .ou-range::-webkit-slider-thumb { appearance: none; -webkit-appearance: none; width: 64px; height: 64px; margin-top: 2px; border: 0; background: var(--n-face) 0 0 / 64px 64px no-repeat; image-rendering: pixelated; }
+.ou .ou-range::-moz-range-thumb { width: 64px; height: 80px; border: 0; border-radius: 0; background: var(--n-face) 0 2px / 64px 64px no-repeat; image-rendering: pixelated; }
+.ou .ou-range:focus-visible { outline: 3px solid var(--ou-ink); outline-offset: 3px; border-radius: 0; }
+
+/* ---- progress, and waiting ---- */
+.ou .ou-progress { position: relative; padding-top: 64px; --at: 0%; }
+.ou .ou-progress::before { content: ""; position: absolute; z-index: 1; top: 0; left: clamp(0px, calc(var(--at) - 40px), calc(100% - 64px)); width: 64px; height: 64px; background: var(--n-face) 0 0 / 64px 64px no-repeat; image-rendering: pixelated; }
+.ou .ou-track { display: block; height: 16px; background: linear-gradient(var(--ou-blue) 0 0) 0 0 / var(--at) 100% no-repeat, var(--n-edge); --px: 1px; }
+.ou .ou-wait { position: relative; height: 72px; border-bottom: 8px solid var(--ou-line); }
+.ou .ou-wait::before { content: ""; position: absolute; left: 0; top: 0; width: 64px; height: 64px; background: var(--n-face) 0 0 / 64px 64px no-repeat; image-rendering: pixelated; animation: ou-pace 3s steps(12) infinite alternate; }
+@keyframes ou-pace { from { left: 0; } to { left: calc(100% - 64px); } }
+
+/* ---- a note from him ---- */
+.ou .ou-note { display: flex; align-items: center; gap: 14px; padding: 12px 16px 12px 12px; background: var(--ou-gray); color: var(--ou-ink); font-size: 15px; line-height: 1.4; }
+.ou .ou-note b { display: block; }
+.ou .ou-note.ok { background: linear-gradient(var(--ou-ok) 0 0) 0 0 / 8px 100% no-repeat, color-mix(in srgb, var(--ou-ok) 12%, var(--ou-card)); padding-left: 22px; }
+.ou .ou-note.warn { background: linear-gradient(var(--ou-warn) 0 0) 0 0 / 8px 100% no-repeat, color-mix(in srgb, var(--ou-warn) 12%, var(--ou-card)); padding-left: 22px; }
+.ou .ou-note.bad { background: linear-gradient(var(--n-bad) 0 0) 0 0 / 8px 100% no-repeat, color-mix(in srgb, var(--n-bad) 12%, var(--ou-card)); padding-left: 22px; }
+
+/* ---- a table ---- */
+.ou .ou-sheet { background: var(--ou-card); overflow-x: auto; }
+.ou .ou-table { width: 100%; border-collapse: collapse; font-size: 15px; font-variant-numeric: tabular-nums; }
+.ou .ou-table th { padding: 13px 18px; background: var(--ou-ink); color: var(--ou-bg); font-size: 13px; font-weight: 600; text-align: left; }
+.ou .ou-table td { padding: 12px 18px; border-top: 2px solid var(--ou-line); }
+.ou .ou-table .n { text-align: right; }
+
+/* ---- something that opens ---- */
+.ou .ou-fold { background: var(--ou-gray); }
+.ou .ou-fold > summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; padding: 8px 18px; font-weight: 600; cursor: pointer; list-style: none; }
+.ou .ou-fold > summary::-webkit-details-marker { display: none; }
+.ou .ou-fold > summary::after { content: ""; flex: none; width: 18px; height: 18px; background: var(--ou-ink); clip-path: polygon(6px 0, 12px 0, 12px 6px, 18px 6px, 18px 12px, 12px 12px, 12px 18px, 6px 18px, 6px 12px, 0 12px, 0 6px, 6px 6px); }
+.ou .ou-fold[open] > summary::after { clip-path: polygon(0 6px, 18px 6px, 18px 12px, 0 12px); }
+.ou .ou-fold > :not(summary) { margin: 0; padding: 0 18px 18px; color: var(--ou-muted); }
+
+/* ---- a question that stops everything ---- */
+.ou .ou-dialog, .ou.ou-dialog { width: min(420px, calc(100vw - 32px)); padding: 28px; border: 0; background: var(--ou-card); color: var(--ou-ink); text-align: center; }
+.ou .ou-dialog::backdrop, .ou.ou-dialog::backdrop { background: color-mix(in srgb, var(--ou-ink) 55%, transparent); }
+
+/* ---- nothing here yet ---- */
+.ou .ou-empty { display: grid; justify-items: center; gap: 4px; padding: 28px 24px 30px; background: var(--ou-gray); text-align: center; }
+.ou .ou-empty::before { content: ""; width: 128px; height: 128px; margin-bottom: 10px; background: var(--n-face) 0 0 / 128px 128px no-repeat; image-rendering: pixelated; }
+.ou .ou-empty p { margin: 0 0 14px; color: var(--ou-muted); }
+
+/* ---- a key ---- */
+.ou .ou-key { display: inline-grid; place-items: center; min-width: 34px; height: 34px; padding: 0 9px 3px; background: linear-gradient(var(--n-edge) 0 0) 0 100% / 100% 3px no-repeat, var(--ou-gray); color: var(--ou-ink); font: 600 14px/1 var(--ou-font); }
+
+@media (prefers-reduced-motion: reduce) {
+  .ou .ou-wait::before { animation: none; }
+  .ou .ou-switch > input::before { transition: none; }
+  .ou .ou-pill:active { transform: none; }
+}
+@media (forced-colors: active) {
+  .ou .ou-switch > input, .ou .ou-check > input, .ou .ou-field, .ou .ou-pill { clip-path: none; border: 2px solid ButtonText; }
+}
