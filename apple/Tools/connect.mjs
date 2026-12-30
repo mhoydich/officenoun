@@ -16,7 +16,7 @@ import { setTimeout as pause } from "node:timers/promises";
 
 const API = "https://api.appstoreconnect.apple.com";
 const GROUP = "The office";
-const LOCALE = "en-US";
+export const LOCALE = "en-US";
 export const PLATFORMS = { ios: "IOS", tvos: "TV_OS", macos: "MAC_OS" };
 
 const encode = value => Buffer.from(JSON.stringify(value)).toString("base64url");
@@ -46,11 +46,13 @@ export function credentials(env = process.env, read = path => readFileSync(path,
   return { keyId: env.ASC_KEY_ID.trim(), issuerId: env.ASC_ISSUER_ID.trim(), key };
 }
 
-const hideEmails = text => text.replace(/[^\s"'<>@]+@[^\s"'<>@]+/g, "(an email address)");
+export const hideEmails = text => text.replace(/[^\s"'<>@]+@[^\s"'<>@]+/g, "(an email address)");
 
 export class AppleError extends Error {
   constructor(status, method, path, errors) {
-    const said = errors.map(e => [e.code, e.detail || e.title].filter(Boolean).join(": ")).join(" / ");
+    // When it turns a version down, what's really wrong is tucked inside the error.
+    const all = errors.flatMap(e => [e, ...Object.values(e.meta?.associatedErrors ?? {}).flat()]);
+    const said = all.map(e => [e.code, e.detail || e.title].filter(Boolean).join(": ")).join(" / ");
     super(`Apple answered ${status} to ${method} ${path.split("?")[0]}${said ? `: ${hideEmails(said)}` : ""}`);
     this.status = status;
   }
@@ -88,8 +90,9 @@ export function connect({ creds, api = API, fetcher = fetch, wait = pause, tries
   }
   return {
     get: (path, query) => call("GET", query ? `${path}?${new URLSearchParams(query)}` : path),
-    post: (path, data) => call("POST", path, { data }),
+    post: (path, data, included) => call("POST", path, { data, included }),
     patch: (path, data) => call("PATCH", path, { data }),
+    remove: path => call("DELETE", path),
   };
 }
 
@@ -142,7 +145,7 @@ const platformOf = name => {
   return PLATFORMS[name];
 };
 
-const NO_APP = bundleId =>
+export const NO_APP = bundleId =>
   `There's no app record for ${bundleId} yet. Apple only lets a person make one: App Store Connect, Apps, +, New App.`;
 const NO_GROUP = `There's no "${GROUP}" tester group yet. "prepare" makes it.`;
 
