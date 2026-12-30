@@ -155,7 +155,7 @@ struct LeafBack: View {
     private static let page = URL(string: "https://officenoun.xyz/magazine/")!, note = "the owl’s read it twice."
     #else
     // Theirs is in the app, the same as yours.
-    private static let page = URL(string: "https://officenoun.xyz/app/")!, note = "there’s a magazine in here. the owl’s read it twice."
+    private static let page = URL(string: "https://officenoun.xyz/app/")!, note = "it’s a museum at night, and there’s a magazine in it. the owl’s read it twice."
     #endif
 
     var body: some View {

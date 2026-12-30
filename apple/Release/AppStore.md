@@ -96,15 +96,15 @@ node Tools/outside.mjs link                  # whether the link's open, and what
 
 Run `look` again after each one, and do what it says next. Who Apple's reviewers can ring is under **The listing** below. Sending a build for real takes a person's yes each time, and so does opening the link, with `link on 100` for 100 people. Both say how. Open it once `look` says the build has a yes from Apple, and then `link` has the address to give people. `link off` shuts it.
 
-`look` knows whether our two pages answer, and nothing more about them. The rest is up to a person:
+`look` knows whether our three pages answer, and nothing more about them. The rest is up to a person:
 
 - **The walls.** Every picture in the copy they get is in the public domain or CC0. `Release/Walls.csv` has the museum's own record for each of the 64, what it says about the rights, and the day somebody looked. If you swap one, look again and write it down there. The artists' pictures stay in our own copy until they've said yes. If somebody would rather not be in it, their picture comes out the same day.
-- **Our two pages.** `https://officenoun.xyz/support/` needs a way to reach us, and the privacy page has to say everything under **App privacy** and **Notifications** below.
+- **Our three pages.** `https://officenoun.xyz/support/` needs a way to reach us, and the privacy page has to say everything under **App privacy** and **Notifications** below. `https://officenoun.xyz/app/` is where the magazine's back cover sends people, and it's the web address on the store's page too, so there's no coin on it.
 - **Presents.** Don't give testers coins, free cards or anything else for testing.
 
 ## Before the App Store
 
-The walls and our two pages come first, as above. Then:
+The walls and our three pages come first, as above. Then:
 
 - **Countries.** Start with the United States. Nothing in the store's copy opens a site that sells anything, so it can go further whenever somebody decides to. If the artists' rooms ever go up in it, look again: "more of theirs" and "send it" (`Phone/Card.swift`) lead to places that sell art, and Apple only allows that in the United States. Leave China unticked.
 - **Age checks.** From January 1, 2027, California wants an app from a store to ask the phone for an age range when it's first opened, with or without a sign-in. Texas has a law like it. Apple's `AgeRangeService.isEligibleForAgeFeatures` says when to ask. It needs its own entitlement. This isn't built yet, and it wants a lawyer's eye first.
@@ -127,6 +127,8 @@ node Tools/listing.mjs send                  # says what would go to Apple's rev
 ```
 
 They're about the iPhone unless you add `tvos` or `macos`. `pictures` also writes down which ones belong there, in `Release/Listing/pictures.json`. Commit that file with the rest, because `look` and `send` go by it. Sending it for real takes a person's yes each time, and `send` says how. After Apple says yes it waits for somebody to press Release.
+
+**The day it comes out**, `https://officenoun.xyz/app/` still says "it’s on its way. you can’t get it yet." Change it the same hour: "it’s in the app store, and it’s free." It's said twice in `public/app/index.html`, once for people and once for search engines, and `test/app-pages.test.mjs` holds the page to it.
 
 - **Copyright**: the year and the account holder's name. Apple adds the ©.
 - **Content rights**: yes, it shows other people's work and we have the right to. All 64 pictures are in the public domain or CC0, and `Release/Walls.csv` says where each museum says so.

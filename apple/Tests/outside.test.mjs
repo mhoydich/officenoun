@@ -109,6 +109,7 @@ Contact for Apple's reviewers:
   Only a person has these: first name, last name, email address, phone number. Type them on Apple's page, or give them to one run of "put".
 Our support page: it answers.
 Our privacy page: it answers.
+Our app page: it answers.
 Visitors: there's no such group yet. "send <build>" makes it.
 Newest builds of iPhone 1.1.0:
   4503: Apple's still working on it.
@@ -126,6 +127,7 @@ test("once it's all there, look says what's next, and after that it finds nothin
 Contact for Apple's reviewers: there.
 Our support page: it answers.
 Our privacy page: it answers.
+Our app page: it answers.
 Visitors: ${visitors}.
 Newest builds of iPhone 1.1.0:
   4503: Apple's still working on it.
@@ -166,7 +168,7 @@ test("look says where the words part in ours, because Apple's might have a name 
   assert(text.startsWith(`Test information:
   Different: description, from "him, or wander off." on.
   Different: address for feedback.
-  Different: web address, from "https://officenoun.xyz/" on.
+  Different: web address, from "https://officenoun.xyz/app/" on.
   Different: notes for the reviewer. Apple has more at the end.
   "put" puts that right.
   The rest is the same as the files.
@@ -187,7 +189,7 @@ test("look counts the people outside, and says how many the link's open to", asy
 });
 
 test("look notices when one of our own pages isn't there, or sends people somewhere else, or is only the front page again", async () => {
-  for (const answer of [404, 500, "dead", "moved", "front"]) for (const name of ["support", "privacy"]) {
+  for (const answer of [404, 500, "dead", "moved", "front"]) for (const name of ["support", "privacy", "app"]) {
     const apple = await ready();
     apple.site[`/${name}/`] = answer;
     const { code, text } = await run(apple, "look");
@@ -424,11 +426,13 @@ test("it stops for anything that isn't ready, and says all of it, a sentence eac
     ["4501", apple => { apple.site["/privacy/"] = "dead"; }, "Our privacy page doesn't answer."],
     ["4501", apple => { apple.site["/support/"] = "moved"; }, "Our support page doesn't answer."],
     ["4501", apple => { apple.site["/privacy/"] = "front"; }, "Our privacy page doesn't answer."],
+    ["4501", apple => { apple.site["/app/"] = 404; }, "Our app page doesn't answer."],
     ["4502", apple => { apple.beta.words.pop(); apple.beta.review.attributes.contactEmail = null; apple.site = {}; }, `Build 4502 can't go: Apple keeps it to our own testers, because it has the office's coin in it.
 The test information isn't the same as the files: description, address for feedback, web address, privacy policy address.
 The contact for Apple's reviewers isn't all there.
 Our support page doesn't answer.
-Our privacy page doesn't answer.`],
+Our privacy page doesn't answer.
+Our app page doesn't answer.`],
   ];
   for (const [build, spoil, said] of cases) for (const yes of ["", " --yes-send-it"]) {
     const apple = await ready();

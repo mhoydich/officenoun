@@ -79,9 +79,9 @@ async function readFirst(apple, page, files, fetcher) {
   const words = (await readWords(apple, page, files)).flatMap(({ things }) => things);
   const [{ things: contact }] = await readContact(apple, page, {});
   // A site can send its front page for anything it hasn't got, and that's no answer either.
-  const front = await pageAt(files.marketingUrl, fetcher);
+  const front = await pageAt(new URL("/", files.marketingUrl).href, fetcher);
   const pages = [];
-  for (const [name, url] of [["support", files.supportUrl], ["privacy", files.privacyPolicyUrl]]) {
+  for (const [name, url] of [["support", files.supportUrl], ["privacy", files.privacyPolicyUrl], ["app", files.marketingUrl]]) {
     const found = await pageAt(url, fetcher);
     pages.push({ name, url, there: Boolean(found) && found !== front });
   }

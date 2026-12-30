@@ -566,7 +566,7 @@ export function pretend({ record = true, version = "1.0", nothing = 404, behind 
     // What can be wrong with it: dead at one request, busy, slow with pictures, against some of them, loose with its filters, or behind.
     dead: null, busy: 0, slow: false, dislikes: () => false, loose: false, behind: new Set(behind),
     // What our own pages answer: a status, or dead, moved somewhere else, or only the front page again.
-    site: { "/support/": 200, "/privacy/": 200 },
+    site: { "/support/": 200, "/privacy/": 200, "/app/": 200 },
     /** Everything that tried to change something, with a colon where a name was. */
     writes: () => apple.calls.filter(({ method }) => method !== "GET").map(({ method, path }) => `${method} ${path.replace(/\/\w+-\d+/g, "/:")}`),
     /** Forgets what's been asked, so the next thing can be counted by itself. */

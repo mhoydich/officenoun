@@ -223,7 +223,8 @@ struct Front: View {
         .onChange(of: busy || holding != nil) { _, stay in Doorman.upright = stay }
         .onChange(of: earshot) { house.away(earshot) }
         .onChange(of: issue != nil) { _, reading in house.reading = reading }
-        .onChange(of: busy || watching || lying || holding != nil || next != nil || desk || house.lobby.arrival != nil) { _, elsewhere in house.museum.watched = !elsewhere }
+        // Where you are now, not where you were when it noticed. A card can go up and come down in the moment a link takes you somewhere, and nobody's told about the third of three changes as quick as that.
+        .onChange(of: elsewhere) { house.museum.watched = !elsewhere }
         .onGeometryChange(for: Doorways.Glass.self) { Doorways.Glass($0) } action: { house.doors.glass = $0 }
         .onGeometryChange(for: Bool.self) { $0.size.width > $0.size.height } action: { wide = $0 }
         .onGeometryChange(for: Bool.self) { Lying.fits($0.size) } action: { flat = $0 }
@@ -254,7 +255,12 @@ struct Front: View {
         }
         .onChange(of: dimmed, initial: true) { house.museum.dimmed = dimmed }
         .onOpenURL(perform: come)
-        .task(id: phase == .background) { if phase == .background { house.close() } else { await house.open(still: still) } }
+        .task(id: phase == .background) {
+            if phase == .background { return house.close() }
+            // He asks whether you've been rung before he opens the door, or there'd be a card up for somebody with somewhere to be.
+            house.lobby.exchange.picked = come
+            await house.open(still: still)
+        }
         .task(id: phase == .background) { if phase != .background { await house.greet() } }
         .task(id: phase == .background) { if phase != .background { await house.watchTheCalendar() } }
         .task(id: phase == .background) { if phase != .background { await house.mindTheLights() } }
@@ -266,11 +272,13 @@ struct Front: View {
             Doorman.indoors = next != nil && next != .films // the films can lie down
         }
         .onChange(of: watching) { if !watching { channel = .walls } }
-        .onAppear { house.lobby.exchange.picked = come }
     }
 
     /// Doing something that wants the phone the right way up.
     private var busy: Bool { game != nil || shopping || issue != nil }
+
+    /// Not looking at the room, whatever it is you're looking at.
+    private var elsewhere: Bool { busy || watching || lying || holding != nil || next != nil || desk || house.lobby.arrival != nil }
 
     /// The gift shop and the magazine are in the same building. A film, a game and the television have sounds of their own.
     private var earshot: Earshot {

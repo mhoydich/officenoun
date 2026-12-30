@@ -135,6 +135,43 @@ final class FrontTests: XCTestCase {
         XCTAssertNil(office.lobby.arrival, "and it’s never late")
     }
 
+    /// Sometimes the bell's what opens the app, and sometimes it's just as your card's going up. Either way you're somewhere else before anything's been drawn, and he has to know you're not in there with him.
+    @MainActor func testHeKnowsWhereYouAreHoweverQuicklyYouGotThere() async throws {
+        let was = (Doorman.indoors, Doorman.upright)
+        defer { (Doorman.indoors, Doorman.upright) = was }
+        // Whether you're looking at his room, whether you're in one of the others, and whether the phone's to stay the right way up.
+        let places: [(String, Bool, Bool, Bool)] = [("home", true, false, false), ("desk", false, false, false), ("track", false, true, false), ("paper", false, false, true), ("magazine/7", false, false, true), ("owl", false, false, true)]
+        for (place, watched, indoors, upright) in places {
+            let link = try XCTUnwrap(URL(string: "officenoun://" + place))
+            for early in [true, false] {
+                (Doorman.indoors, Doorman.upright) = (false, false)
+                let office = try Office(at: Self.busy), lobby = office.lobby, museum = office.museum, how = "\(place), \(early ? "before it was open" : "as the card went up")"
+                var card = false
+                office.bell.telling = { card = lobby.arrival != nil }
+                if early { office.bell.rang = link }
+                office.open()
+                let open = await within { office.bell.picked != nil && office.bell.rang == nil }
+                XCTAssertTrue(open, how)
+                XCTAssertFalse(card, "you’ve got somewhere to be: \(how)")
+                if !early {
+                    lobby.leave()
+                    museum.close()
+                    office.clock.skip += 1800
+                    lobby.arrive(listening: false)
+                    XCTAssertNotNil(lobby.arrival, "you’re back from lunch")
+                    office.bell.picked?(link)
+                }
+                XCTAssertNil(lobby.arrival, how)
+                func so() -> Bool { museum.watched == watched && Doorman.indoors == indoors && Doorman.upright == upright }
+                let known = await within(3, so)
+                XCTAssertTrue(known, "\(how): watched \(museum.watched), indoors \(Doorman.indoors), upright \(Doorman.upright)")
+                try await Task.sleep(for: .milliseconds(100))
+                XCTAssertTrue(so(), "and it stays that way: \(how)")
+                office.shut()
+            }
+        }
+    }
+
     // MARK: What you can hear
 
     /// It's one building. The room's air is there next door as well, and at the table, and nobody stops it and starts it again to get you there.
@@ -1097,7 +1134,17 @@ private final class Unheard: AVAudioPlayer, @unchecked Sendable {
     var says = Calls.Answer.notAsked, will = true
     private(set) var looked = 0, asked = 0, checked = 0, booked = 0
     private(set) var calls: [Calls.Call] = [], pictures: [String: URL] = [:]
-    var picked: ((URL) -> Void)?
+    /// He's rung already, and nobody was in. The first one who says they're listening gets told, the way the phone's own bell does it.
+    var rang: URL?
+    var telling: (() -> Void)?
+    var picked: ((URL) -> Void)? {
+        didSet {
+            guard let picked, let rang else { return }
+            self.rang = nil
+            telling?()
+            picked(rang)
+        }
+    }
 
     func answer() async -> Calls.Answer { looked += 1; return says }
     func ask() async -> Bool { asked += 1; says = will ? .yes : .no; return will }
