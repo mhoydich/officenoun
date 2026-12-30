@@ -107,9 +107,11 @@ test("embed.js renders safely with textContent only, respects held items, and re
     setAttribute(k, v) { this.attrs[k] = v; },
     append(...xs) { this.children.push(...xs); }
   });
+  // The annual report opens on December 30, so it's always the 27th in here.
+  const now = Date.parse("2026-12-27T21:00:00Z");
   const ctx = vm.createContext({
     URL,
-    Date,
+    Date: { now: () => now, parse: Date.parse },
     module: { exports: {} },
     document: { createElement: makeNode }
   });
@@ -121,7 +123,6 @@ test("embed.js renders safely with textContent only, respects held items, and re
 
   const shadow = { textContent: "", children: [], append(...xs) { this.children.push(...xs); } };
   const host = { shadowRoot: null, attachShadow() { this.shadowRoot = shadow; return shadow; } };
-  const now = Date.parse("2026-12-27T21:00:00Z");
   render(host, feed(data, "https://officenoun.xyz", now), "officenoun");
   const allNodes = [];
   const walk = (n) => { allNodes.push(n); for (const c of n.children ?? []) walk(c); };
