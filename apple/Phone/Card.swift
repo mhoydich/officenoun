@@ -13,6 +13,9 @@ struct Card: View {
     let onBack: () -> Void
     @State private var page: CGFloat = 0
     @State private var foot: CGFloat = 0
+    @State private var line: CGFloat = 0
+    @ScaledMetric(relativeTo: .title2) private var heading: CGFloat = 1
+    @ScaledMetric(relativeTo: .body) private var type: CGFloat = 1
 
     /// Where it hangs, and how much of it there's room to see.
     struct Hung: Equatable {
@@ -27,6 +30,16 @@ struct Card: View {
     }
 
     private static let head: CGFloat = 13, gap: CGFloat = 11, hem: CGFloat = 5
+    private static let bold = UIFont(name: "Jost-Bold", size: 100) ?? .boldSystemFont(ofSize: 100)
+    private static let medium = UIFont(name: "Jost-Medium", size: 100) ?? .systemFont(ofSize: 100)
+
+    /// A word that's too long for the card gets broken in two, and nobody's name deserves that. So the lettering comes down until the longest one fits.
+    /// A line may end after a hyphen, so that's two words.
+    private func fit(_ size: CGFloat, _ grown: CGFloat, _ words: String, _ font: UIFont) -> CGFloat {
+        let widest = words.replacingOccurrences(of: "-", with: "- ").split(separator: " ").map { NSString(string: String($0)).size(withAttributes: [.font: font]).width }.max() ?? 0
+        let wide = widest / 100 * size * grown
+        return line > 0 && wide > line ? size * line / wide * 0.98 : size
+    }
 
     var body: some View {
         let long = hung.isLong(whole), endless = hung.isEndless(whole)
@@ -61,9 +74,9 @@ struct Card: View {
     private var writing: some View {
         VStack(alignment: .leading, spacing: Self.gap) {
             VStack(alignment: .leading, spacing: 0) {
-                Text(picture.name).font(Look.bold(picture.name.count > 30 ? 22 : picture.name.count > 18 ? 24 : 28)).foregroundStyle(Look.ink)
+                Text(picture.name).font(Look.bold(fit(picture.name.count > 30 ? 22 : picture.name.count > 18 ? 24 : 28, heading, picture.name, Self.bold))).foregroundStyle(Look.ink)
                 let by = [picture.made.isEmpty ? nil : picture.made, picture.year.map(String.init)].compactMap(\.self).joined(separator: ", ")
-                if !by.isEmpty { Text(by).font(Look.medium(19)).foregroundStyle(Look.pencil) }
+                if !by.isEmpty { Text(by).font(Look.medium(fit(19, type, by, Self.medium))).foregroundStyle(Look.pencil) }
                 if let home = picture.home { Text("the real one’s at \(home).").font(Look.medium(14, .footnote)).foregroundStyle(Look.pencil).padding(.top, 3) }
             }
             .accessibilityElement(children: .combine)
@@ -79,7 +92,7 @@ struct Card: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .fixedSize(horizontal: false, vertical: true)
-        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { page = $0 }
+        .onGeometryChange(for: CGSize.self) { $0.size } action: { (page, line) = ($0.height, $0.width) }
     }
 
     private var feet: some View {
