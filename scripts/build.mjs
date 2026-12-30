@@ -606,7 +606,7 @@ await buildDiscovery(distDir, config.siteUrl, JSON.parse(await readFile(path.joi
 // and some have something standing where the dock would go. A new page like that belongs on this list;
 // one that makes the promise in its own words is left alone by itself.
 const UNSEEN = new Set(["arcade/air-mail", "arcade/pencil-putt", "arcade/night-garden", "films", "kit/passport", "open", "agree", "badge", "block", "build", "chess", "countersign", "doors", "ducks", "fire", "floor-three", "grievances", "hum", "interns", "just-now", "leaving", "links", "live/five-doors", "live/roll-call", "live/new", "live/walls", "lot", "network", "paper", "paper-chain", "paper-noun", "pets", "photo", "by", "pickle", "piece", "printer", "privacy",
-  "settle", "shelf", "sit", "stamps/603", "straight-line", "stretch", "strike", "thanks", "track/3d", "track/book", "track/bulletin", "track/horse", "track/stewball", "track/ticket", "tree", "tv", "twelve", "two", "useful", "walk", "window", "wire/paid", "wire/media-kit", "wire/case-study"]);
+  "settle", "shelf", "sit", "stamps/603", "stamps/noggles", "straight-line", "stretch", "strike", "thanks", "track/3d", "track/book", "track/bulletin", "track/horse", "track/stewball", "track/ticket", "tree", "tv", "twelve", "two", "useful", "walk", "window", "wire/paid", "wire/media-kit", "wire/case-study"]);
 const PROMISE = /nobody.{0,3}s counting|no tracking|nothing(?:.{0,3}s| is) (?:sent|kept|stored)|nothing leaves|not? track you/i;
 const unseen = (file) => { const parts = path.relative(distDir, path.dirname(file)).split(path.sep); return parts.some((_, i) => UNSEEN.has(parts.slice(0, i + 1).join("/"))); };
 // Pages with a strict script-src 'self' CSP in public/_headers stay off the external counter too.
