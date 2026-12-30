@@ -138,7 +138,8 @@ extension LookUp {
     struct Thumbs: UIViewRepresentable {
         /// There are holes in it where the ways out are.
         var spare: [CGRect] = []
-        let land: (Int, CGPoint) -> Void
+        /// Which finger, where, and when it really came down, which isn't when the phone got round to it.
+        let land: (Int, CGPoint, TimeInterval) -> Void
         var move: (Int, CGPoint) -> Void = { _, _ in }
         var lift: (Int) -> Void = { _ in }
 
@@ -148,7 +149,7 @@ extension LookUp {
 
     final class Pad: UIView {
         var spare: [CGRect] = []
-        var land: (Int, CGPoint) -> Void = { _, _ in }, move: (Int, CGPoint) -> Void = { _, _ in }, lift: (Int) -> Void = { _ in }
+        var land: (Int, CGPoint, TimeInterval) -> Void = { _, _, _ in }, move: (Int, CGPoint) -> Void = { _, _ in }, lift: (Int) -> Void = { _ in }
         private var fingers: [UITouch: Int] = [:], count = 0
 
         override init(frame: CGRect) {
@@ -168,7 +169,7 @@ extension LookUp {
             for touch in touches {
                 count += 1
                 fingers[touch] = count
-                land(count, touch.location(in: self))
+                land(count, touch.location(in: self), touch.timestamp)
             }
         }
         override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent?) { for touch in touches { if let finger = fingers[touch] { move(finger, touch.location(in: self)) } } }

@@ -26,7 +26,7 @@ work=$(mktemp -d "${TMPDIR:-/tmp}/office-build.XXXXXXXX")
 trap 'rm -rf "$work"' EXIT
 tests="$scheme"
 expected=9
-if [[ "$sdk" == iphoneos ]]; then expected=31; fi
+if [[ "$sdk" == iphoneos ]]; then expected=51; fi
 if [[ "$sdk" == appletvos && -n "${OFFICE_HANDS:-}" ]]; then tests=OfficeNounTVHands; expected=5; fi
 project=(-project OfficeNoun.xcodeproj -scheme "$scheme")
 flags=(-derivedDataPath "$work/derived" CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO
@@ -122,10 +122,10 @@ if [[ -n "${2:-}" ]]; then
     wait "$waking" || true
     xcrun simctl bootstatus "$id" -b >/dev/null || true
     echo "Built the tests and woke the simulator in ${SECONDS}s."
-    # Say what happened to each test whether or not they all passed. One that gets stuck fails by name after four minutes, or ten if it's got a whole game to play.
+    # Say what happened to each test whether or not they all passed. One that gets stuck fails by name after four minutes, or ten if it's got a whole game to play or an Intel Mac to do it on, where a finger takes five times as long.
     result=0
     longest=240
-    if [[ "$tests" == OfficeNounTVHands ]]; then longest=600; fi
+    if [[ "$tests" == OfficeNounTVHands || "$(uname -m)" == x86_64 ]]; then longest=600; fi
     xcodebuild -quiet "${project[@]}" -configuration Debug -destination "id=$id" \
         -resultBundlePath "$work/Station.xcresult" -parallel-testing-enabled NO \
         -test-timeouts-enabled YES -default-test-execution-time-allowance "$longest" -maximum-test-execution-time-allowance "$longest" \

@@ -12,7 +12,8 @@ final class Senses {
     @ObservationIgnored private var lastStep = 0.0
     @ObservationIgnored private var lastFelt = 0.0
     @ObservationIgnored private var hooted = 0.0
-    @ObservationIgnored private var playing: Picture.Kind?
+    /// The tune that goes with the picture, whether or not anybody can hear it.
+    @ObservationIgnored private var playing: String?
     private(set) var sounding = false
 
     init(folder: URL) {
@@ -34,17 +35,18 @@ final class Senses {
     /// Whether the ring switch is probably keeping us quiet.
     func hushed() async -> Bool { await sounds.hushed() }
 
-    func hear(_ cue: Museum.Cue) {
+    func hear(_ cue: Museum.Cue, turn: Int = 0) {
         switch cue {
         case .leave:
             stop(0.5)
         case .lamp(let kind, let mine):
             sounds.play(.on, volume: mine ? 1 : 0.75)
             if mine { touch.feel(Touch.lamp) }
-            playing = kind
-            breeze.notes = sounds.score?.tunes[kind.rawValue] ?? []
+            let tune = sounds.tune(for: kind, turn: turn)
+            playing = tune
+            breeze.notes = sounds.score?.tunes[tune] ?? []
             breeze.tune = CACurrentMediaTime() + Self.breath
-            sounds.play(kind, from: -Self.breath)
+            sounds.play(tune, from: -Self.breath)
         case .out(let mine):
             stop(0.4)
             sounds.play(.off)
@@ -108,6 +110,15 @@ final class Senses {
         }
     }
     private func rustle(_ open: Bool) { touch.feel(Touch.paper); sounds.play(open ? .paper : .fold) }
+
+    /// The clock coming down on your card. It's your card, so you feel it.
+    func stamp() { touch.feel(Touch.off); sounds.step(1) }
+    /// The one on the desk, when you ask to be rung.
+    func bell(_ on: Bool) { touch.feel(on ? Touch.glass : Touch.off); sounds.play(on ? .on : .off, volume: 0.5) }
+    /// One of the doors at the desk.
+    func doorway() { touch.feel(Touch.door); sounds.play(.door) }
+    /// The dial on the television.
+    func dial() { touch.feel(Touch.off); sounds.play(.on, volume: 0.7) }
 
     /// The switch by the door, for after hours.
     func lights(_ on: Bool) { touch.feel(on ? Touch.lamp : Touch.off); sounds.play(on ? .on : .off) }

@@ -1,0 +1,221 @@
+import SwiftUI
+
+/// The way in, every time but the first. It's dark, a time card comes up with whoever you are today on it, the clock stamps it,
+/// and they step down off the card into the room as the lamp comes on.
+/// The museum's opening up underneath all the while and doesn't know this is here. Touch it anywhere and it's over.
+struct ClockIn: View {
+    let arrival: TimeCard.Arrival
+    let roster: Roster
+    let still: Bool
+    /// What's on, asked for at the last moment, because we may only just have heard.
+    let line: () -> String
+    var onStamp: () -> Void = {}
+    /// They're standing where you'll find them, so whoever's really there can take over.
+    var onLanding: () -> Void = {}
+    let onDone: () -> Void
+    @State private var began = Date.now
+    @State private var left: Double?
+    @State private var says: String?
+    @ScaledMetric(relativeTo: .body) private var type: CGFloat = 1
+
+    var body: some View {
+        GeometryReader { space in
+            let whole = CGSize(width: space.size.width, height: space.size.height + space.safeAreaInsets.top + space.safeAreaInsets.bottom)
+            let plan = Plan(size: whole, top: space.safeAreaInsets.top, bottom: space.safeAreaInsets.bottom, type: min(2.2, type))
+            TimelineView(.animation) { time in scene(sight(time.date.timeIntervalSince(began)), plan) }.ignoresSafeArea()
+        }
+        .contentShape(Rectangle())
+        .gesture(DragGesture(minimumDistance: 0).onChanged { _ in hurry() })
+        .accessibilityHidden(true) // anybody who's listening is told instead
+        .onAppear { began = .now }
+        .task {
+            guard await wait(until: Opening.speaks) else { return }
+            says = line()
+            guard await wait(until: Opening.stamps + 0.07), left == nil else { return }
+            onStamp()
+        }
+        .task(id: left) {
+            guard await wait(until: Opening.ends(left: left) - 0.1) else { return }
+            onLanding()
+            guard await wait(until: Opening.ends(left: left)) else { return }
+            onDone()
+        }
+    }
+
+    private func sight(_ age: Double) -> Opening.Sight { Opening.sight(age, left: left, missed: arrival.missed != nil, still: still) }
+    private func hurry() { if left == nil { left = max(0, Date.now.timeIntervalSince(began)) } }
+    private func wait(until age: Double) async -> Bool {
+        try? await Task.sleep(for: .seconds(max(0, age - Date.now.timeIntervalSince(began))))
+        return !Task.isCancelled
+    }
+
+    // MARK: What there is to see
+
+    /// Everybody's drawn in squares, so the window on the card's exactly twice the size they'll be in the room.
+    struct Place {
+        let plan: Plan
+        /// Bigger type wants the space more than the picture does.
+        let big: Bool
+        var side: CGFloat { big ? plan.person : plan.person * 2 }
+        var card: CGRect {
+            let wide = min(max(side + 40, 272), plan.size.width - 40)
+            return CGRect(x: (plan.size.width - wide) / 2, y: plan.top + max(8, (plan.size.height - plan.top - 640) * 0.24), width: wide, height: 0)
+        }
+        /// Where the window is on the card, once the top line's had its room.
+        var head: CGFloat { 40 * min(1.5, plan.type) }
+        var window: CGRect { CGRect(x: plan.size.width / 2 - side / 2, y: card.minY + head, width: side, height: side) }
+    }
+
+    private func scene(_ sight: Opening.Sight, _ plan: Plan) -> some View {
+        let at = Place(plan: plan, big: plan.type > 1.6), drop = still ? 0 : (1 - sight.card) * (plan.size.height - at.card.minY + 40), there = still ? sight.card : 1
+        return ZStack(alignment: .topLeading) {
+            Color(rgb: 0x030409).opacity(sight.dark)
+            // He hasn't found the switch yet.
+            Figure(poses: Cast.owl, side: plan.person, walking: false, lit: false, asleep: true, still: still, hops: false).position(x: plan.owl.midX, y: plan.owl.midY).opacity(sight.dark)
+            EllipticalGradient(colors: [Look.bulb.opacity(0.2), Look.bulb.opacity(0.06), .clear]).frame(width: plan.size.width * 1.7, height: plan.size.height * 0.9)
+                .position(x: plan.size.width / 2, y: at.card.minY + plan.size.height * 0.2).opacity(sight.card * sight.dark)
+            Timecard(arrival: arrival, roster: roster, sight: sight, at: at, still: still).offset(x: at.card.minX, y: at.card.minY + drop).opacity(there)
+            if sight.step > 0 { stepping(sight.step, at) }
+            words(plan).opacity(sight.line)
+        }
+        .frame(width: plan.size.width, height: plan.size.height, alignment: .topLeading)
+        .clipped()
+    }
+
+    /// Down off the card, across the floor, and round to face the picture.
+    private func stepping(_ part: Double, _ at: Place) -> some View {
+        let from = at.window, to = at.plan.visitor, side = from.width + (to.width - from.width) * part
+        return Group {
+            if let you = Cast.visitor(on: arrival.day)?.standing { Image(decorative: you, scale: 1).resizable().interpolation(.none) }
+        }
+        .frame(width: side, height: side)
+        .scaleEffect(x: part > 0.6 ? -1 : 1, y: 1)
+        .position(x: from.midX + (to.midX - from.midX) * part, y: from.midY + (to.midY - from.midY) * part - sin(part * .pi) * 26)
+    }
+
+    /// Where he always says it.
+    private func words(_ plan: Plan) -> some View {
+        ZStack(alignment: .bottomLeading) {
+            if let says { Spoken(text: says, size: 22, still: true) }
+        }
+        .frame(width: plan.size.width - plan.margin * 2, height: plan.speech, alignment: .bottomLeading)
+        .offset(x: plan.margin, y: plan.speechBottom - plan.speech)
+    }
+}
+
+/// Today's card, off the rack by the door. One corner's cut off so it only goes in the clock one way round.
+private struct Timecard: View {
+    let arrival: TimeCard.Arrival
+    let roster: Roster
+    let sight: Opening.Sight
+    let at: ClockIn.Place
+    let still: Bool
+
+    var body: some View {
+        let noun = roster.noun(on: arrival.day)
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(alignment: .firstTextBaseline) {
+                Text("time card").font(Look.medium(14, .footnote)).foregroundStyle(Look.pencil)
+                Spacer(minLength: 8)
+                Text("no. \(arrival.day)").font(Look.bold(17, .subheadline)).monospacedDigit().foregroundStyle(Look.rust)
+            }
+            .lineLimit(1)
+            .minimumScaleFactor(0.6)
+            .padding(.trailing, 14) // clear of the corner
+            .frame(height: at.head)
+            window.frame(maxWidth: .infinity).frame(height: at.side).clipped()
+                .background(Look.pencil.opacity(0.1))
+                .overlay { Rectangle().strokeBorder(Look.ink, lineWidth: 1) }
+            Text(PassCopy.quiet(noun.headLabel)).font(Look.bold(26)).foregroundStyle(Look.ink).lineLimit(1).minimumScaleFactor(0.5).padding(.top, 9)
+            Text(PassCopy.quiet(noun.department)).font(Look.medium(16, .subheadline)).foregroundStyle(Look.pencil).lineLimit(1).minimumScaleFactor(0.5).padding(.top, -2)
+            Rectangle().fill(Look.ink.opacity(0.22)).frame(height: 1).padding(.top, 9)
+            stamps.padding(.top, 9)
+        }
+        .padding(.horizontal, 16)
+        .padding(.bottom, arrival.missed == nil ? 14 : 22)
+        .frame(width: at.card.width, alignment: .leading)
+        .background { Paperwork(cut: 20).fill(LinearGradient(colors: [Color(rgb: 0xfdf5e2), Color(rgb: 0xeee0c5)], startPoint: .top, endPoint: .bottom)).shadow(color: .black.opacity(0.6), radius: 16, y: 10) }
+        .overlay(alignment: .bottom) { if let missed = arrival.missed { Slip(missed: missed, roster: roster).rotationEffect(.degrees(-2)).offset(x: 12, y: Slip.height - 7) } }
+        .dynamicTypeSize(...DynamicTypeSize.accessibility3)
+    }
+
+    /// Whoever's in it. If you've been away, everybody you missed goes by first.
+    @ViewBuilder private var window: some View {
+        if let missed = arrival.missed, sight.flick < 1 {
+            let last = Array(missed.suffix(9)), who = last[min(last.count - 1, Int(sight.flick * Double(last.count)))]
+            face(who)
+        } else if sight.step == 0 {
+            let far = (at.card.width - 32 + at.side) / 2, square = at.side / 32
+            // They walk the way everybody here walks: a square at a time, and a square up on every other step.
+            let gone = still ? 1 : sight.walk, beat = Int(gone * 6)
+            face(arrival.day).offset(x: ((gone - 1) * far / square).rounded() * square, y: gone < 1 && !beat.isMultiple(of: 2) ? -square : 0)
+        } else {
+            Color.clear
+        }
+    }
+
+    private func face(_ day: Int) -> some View {
+        Group { if let face = roster.portrait(roster.noun(on: day), side: 512) { Image(decorative: face, scale: 1).resizable().interpolation(.none) } }.frame(width: at.side, height: at.side)
+    }
+
+    /// When you've been in today, and then the clock comes down on it.
+    private var stamps: some View {
+        let before = arrival.stamps.dropLast().suffix(2).map(TimeCard.time).joined(separator: ", "), now = arrival.stamps.last.map(TimeCard.time) ?? ""
+        return HStack(spacing: 10) {
+            // In big type there's only room for the one that's just gone on.
+            if !at.big { Text(before.isEmpty ? "in" : "in \(before)").font(Look.medium(15, .footnote)).foregroundStyle(Look.pencil).lineLimit(1).minimumScaleFactor(0.5) }
+            Spacer(minLength: 0)
+            Text(now).font(Look.bold(19, .subheadline)).monospacedDigit().foregroundStyle(Look.rust).lineLimit(1).fixedSize()
+                .padding(.horizontal, 9).padding(.vertical, 1)
+                .overlay { RoundedRectangle(cornerRadius: 3).strokeBorder(Look.rust, lineWidth: 2) }
+                .rotationEffect(.degrees(-3))
+                .scaleEffect(still ? 1 : 1.9 - 0.9 * sight.stamp)
+                .opacity(sight.stamp * 0.92)
+        }
+    }
+}
+
+/// A bit of card with a corner off.
+struct Paperwork: Shape {
+    let cut: CGFloat
+    func path(in rect: CGRect) -> Path {
+        Path { path in
+            path.addLines([rect.origin, CGPoint(x: rect.maxX - cut, y: rect.minY), CGPoint(x: rect.maxX, y: rect.minY + cut), CGPoint(x: rect.maxX, y: rect.maxY), CGPoint(x: rect.minX, y: rect.maxY)])
+            path.closeSubpath()
+        }
+    }
+}
+
+/// The pink one that somebody leaves on your desk.
+private struct Slip: View {
+    let missed: ClosedRange<Int>
+    let roster: Roster
+
+    static let height: CGFloat = 64
+
+    var body: some View {
+        let some = Array(missed.suffix(3))
+        HStack(spacing: 8) {
+            VStack(alignment: .leading, spacing: 0) {
+                Text("while you were out").font(Look.bold(16, .subheadline)).foregroundStyle(Look.ink)
+                Text(Brief.missed(missed.count)).font(Look.medium(14, .footnote)).foregroundStyle(Look.ink.opacity(0.75))
+            }
+            .lineLimit(1)
+            .minimumScaleFactor(0.5)
+            Spacer(minLength: 0)
+            // The last few of them, as far down as their ties.
+            HStack(spacing: -14) {
+                ForEach(some, id: \.self) { day in
+                    if let face = roster.portrait(roster.noun(on: day), side: 128) { Image(decorative: face, scale: 1).resizable().interpolation(.none).frame(width: 48, height: 48) }
+                }
+            }
+            .frame(height: 48, alignment: .bottom)
+            .offset(y: 11)
+        }
+        .padding(.leading, 13)
+        .padding(.trailing, 5)
+        .frame(width: 268, height: Self.height)
+        .clipped()
+        .background { Rectangle().fill(LinearGradient(colors: [Color(rgb: 0xf6c6cf), Color(rgb: 0xeab2be)], startPoint: .top, endPoint: .bottom)).shadow(color: .black.opacity(0.45), radius: 7, y: 5) }
+    }
+}

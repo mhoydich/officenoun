@@ -36,6 +36,8 @@ final class PartyRoom: ObservableObject {
     private var endpoints: [String: NWEndpoint] = [:]
     private var pendingJoin: (code: String, pin: String)?
     private var discoveryTimeout: Task<Void, Never>?
+    /// Reading the note on the table, which only a test has.
+    private var reading: Task<Void, Never>?
     private var peers: [UUID: Peer] = [:]
     private var server: Peer?
     private var brake = Brake()
@@ -93,11 +95,11 @@ final class PartyRoom: ObservableObject {
     private func listen() {
         listener?.cancel()
         do {
-            let parameters = Self.tcp()
-            parameters.acceptLocalOnly = true
+            let parameters = Self.tcp(), testing = TestTable.note != nil
+            if testing { parameters.requiredLocalEndpoint = .hostPort(host: .ipv4(.loopback), port: .any) }
             let listener = try NWListener(using: parameters)
             self.listener = listener
-            listener.service = advertisement
+            if !testing { listener.service = advertisement }
             listener.stateUpdateHandler = { @Sendable [weak self, weak listener] state in
                 Task { @MainActor [weak self, weak listener] in
                     guard let self, let listener, self.listener === listener else { return }
@@ -106,6 +108,7 @@ final class PartyRoom: ObservableObject {
                         self.deaf = 0
                         self.state = .hosting
                         self.statusNote = "Room open on the local network."
+                        if testing, let port = listener.port { TestTable.leave(TestTable.Note(code: self.roomCode, name: self.hostName, port: port.rawValue)) }
                     case .waiting(let error):
                         self.statusNote = "Waiting for the local network. \(error.localizedDescription)"
                     case .failed(let error):
@@ -154,6 +157,10 @@ final class PartyRoom: ObservableObject {
         state = .discovering
         statusNote = "Looking for rooms on the local network…"
         #if !STATION_RENDER
+        if TestTable.note != nil {
+            lookOnTheTable()
+            return
+        }
         let browser = NWBrowser(for: .bonjourWithTXTRecord(type: Self.serviceType, domain: "local."), using: .tcp)
         self.browser = browser
         browser.stateUpdateHandler = { @Sendable [weak self, weak browser] state in
@@ -182,6 +189,8 @@ final class PartyRoom: ObservableObject {
         #if !STATION_RENDER
         discoveryTimeout?.cancel()
         discoveryTimeout = nil
+        reading?.cancel()
+        reading = nil
         pendingJoin = nil
         browser?.cancel()
         browser = nil
@@ -297,6 +306,14 @@ final class PartyRoom: ObservableObject {
         told = .now
         let recipients = peers.values.filter { $0.token != nil }
         guard !recipients.isEmpty else { return }
+        // While a question's open each phone gets its own copy, without the answer or anybody else's pick.
+        guard outgoing.quiz.phase != .question else {
+            for peer in recipients {
+                guard let viewer = peer.playerID, let frame = try? RoomCodec.encode(.worldSnapshot(outgoing.sealed(for: viewer))) else { continue }
+                push(frame, to: peer)
+            }
+            return
+        }
         guard let frame = try? RoomCodec.encode(.worldSnapshot(outgoing)) else {
             statusNote = "Couldn’t encode the game update."
             return
@@ -327,7 +344,7 @@ final class PartyRoom: ObservableObject {
         } else {
             hostName = localPlayer.name
             #if !STATION_RENDER
-            if role == .host { listener?.service = advertisement }
+            if role == .host, TestTable.note == nil { listener?.service = advertisement }
             #endif
             replaceLocalPlayer()
         }
@@ -422,8 +439,12 @@ private extension PartyRoom {
                 if leaving { cancel() } else { connection.cancel() }
                 return
             }
+            // Being said isn't being heard. They hang up when they've got it, and if they don't, we do.
             connection.send(content: worded(frame) + (frames == nil ? Data() : DoorTalk.goodbye), contentContext: .finalMessage, isComplete: true,
-                            completion: .contentProcessed { [connection] _ in connection.cancel() })
+                            completion: .contentProcessed { [connection] _ in
+                connection.receive(minimumIncompleteLength: 1, maximumLength: 16_384) { _, _, _, _ in connection.cancel() }
+                DispatchQueue.main.asyncAfter(deadline: .now() + 2) { connection.cancel() }
+            })
         }
 
         func worded(_ line: Data) -> Data { frames == nil ? line : DoorTalk.frame(line.dropLast()) }
@@ -460,7 +481,7 @@ private extension PartyRoom {
     }
 
     var advertisement: NWListener.Service {
-        NWListener.Service(name: "OfficeNoun-\(roomCode)", type: Self.serviceType,
+        NWListener.Service(name: "OfficeNoun-\(roomCode)", type: Self.serviceType, domain: "local.",
                            txtRecord: NWTXTRecord(["code": roomCode, "host": hostName]))
     }
 
@@ -478,6 +499,23 @@ private extension PartyRoom {
             hosts.append(DiscoveredHost(id: id, serviceName: name, roomCode: code,
                                         hostName: PlayerIdentity.sanitizedName(displayName)))
         }
+        found(hosts)
+    }
+
+    /// For the tests. There's a note on the table that says where the television is.
+    func lookOnTheTable() {
+        reading = Task { [weak self] in
+            while let self, !Task.isCancelled {
+                if let note = TestTable.read(), let port = NWEndpoint.Port(rawValue: note.port) {
+                    self.endpoints = ["table": .hostPort(host: .ipv4(.loopback), port: port)]
+                    self.found([DiscoveredHost(id: "table", serviceName: "table", roomCode: note.code, hostName: note.name)])
+                }
+                try? await Task.sleep(for: .milliseconds(200))
+            }
+        }
+    }
+
+    func found(_ hosts: [DiscoveredHost]) {
         discoveredHosts = hosts.sorted { ($0.hostName, $0.id) < ($1.hostName, $1.id) }
         if let pendingJoin {
             if let host = hosts.first(where: { $0.roomCode == pendingJoin.code }) {
@@ -545,7 +583,7 @@ private extension PartyRoom {
 
     func meet(_ peer: Peer) {
         // There's only so much room on the step, and nobody can have more than half of it.
-        guard role == .host, peers.count < 16, peers.values.filter({ $0.token == nil && $0.connection.caller == peer.connection.caller }).count < 8 else {
+        guard role == .host, Neighbours.have(peer.connection.caller), peers.count < 16, peers.values.filter({ $0.token == nil && $0.connection.caller == peer.connection.caller }).count < 8 else {
             peer.connection.cancel()
             return
         }
@@ -565,7 +603,9 @@ private extension PartyRoom {
         peer.connection.stateUpdateHandler = { @Sendable [weak self, weak peer] state in
             guard case .failed(let error) = state else { return }
             Task { @MainActor [weak self, weak peer] in
-                guard let self, let peer else { return }
+                // We've told them the number, and they've gone. If they said why, it's on its way in.
+                if let peer, self?.server === peer, peer.nonce != nil { try? await Task.sleep(for: .milliseconds(300)) }
+                guard let self, let peer, self.active(peer) else { return }
                 self.drop(peer, reason: error.localizedDescription)
             }
         }
@@ -727,7 +767,7 @@ private extension PartyRoom {
             return
         }
         snapshot.room = publicRoom(game: snapshot.room.activeGame)
-        send(.authAccepted(sessionToken: token, player: player, snapshot: snapshot), to: peer)
+        send(.authAccepted(sessionToken: token, player: player, snapshot: snapshot.sealed(for: player.id)), to: peer)
         // Existing peers need the joined roster. The new peer already has this exact frame.
         broadcast(snapshot)
         peer.token = token

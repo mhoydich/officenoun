@@ -5,6 +5,7 @@ enum LookUpChecks {
     static func run(_ library: StationLibrary) throws {
         try parts(library)
         try derby(library)
+        try rivals(library)
         try missing(library)
         try shares()
         try choir(library)
@@ -13,6 +14,7 @@ enum LookUpChecks {
         try drums()
         try races()
         try light()
+        try bashed()
         try badges()
         try snags()
         try talk()
@@ -106,6 +108,58 @@ enum LookUpChecks {
         try check(winner == room.engine.derby.standings[0], "and it was him")
         room.does(.derbyReset, 2)
         guard case .stable = room.part else { throw Failure("round again") }
+    }
+
+    /// It's no fun being beaten by a horse.
+    private static func rivals(_ library: StationLibrary) throws {
+        let room = Room(library, phones: 7), horses = room.engine.derby.runners.map(\.id)
+        /// Who's behind which of them, and the order they came home in. You're the first phone.
+        func says(_ behind: [Int: Int], _ home: [Int], over: Bool = true) -> String? {
+            var world = room.world
+            world.derby.picks = Dictionary(uniqueKeysWithValues: behind.map { (room.players[$0.key].id, horses[$0.value]) })
+            (world.derby.standings, world.derby.phase) = (home.map { horses[$0] }, over ? .finished : .racing)
+            return Remark.rival(world, you: room.you)
+        }
+        for (behind, home, over, said) in [
+            ([1: 0, 2: 3], [3, 0], false, "binding got there first."),
+            ([1: 0, 2: 3, 3: 3], [3, 0], false, "binding and morale got there first."),
+            ([1: 0, 2: 3, 3: 3, 4: 3], [3, 0], true, "binding and two others got there first."),
+            ([1: 0, 0: 3, 2: 3, 3: 3, 4: 3, 5: 3, 6: 3, 7: 3], [3, 0], true, "the remote and six others got there first."),
+            // The best of them, whoever won it.
+            ([1: 0, 2: 3, 3: 4], [5, 4, 3, 0], true, "morale got there first."),
+            ([1: 0, 6: 3], [3, 0], true, "i.t. got there first."),
+            // You don't know who you've beaten until they're all home.
+            ([1: 0, 2: 3], [0], false, nil), ([1: 0, 2: 3], [0, 5], false, nil), ([1: 0, 2: 3], [0, 3], false, nil),
+            ([1: 0, 2: 3], [0, 5, 3], true, "binding wants another go."),
+            ([1: 0, 2: 3, 3: 3], [0, 3], true, "binding and morale want another go."),
+            ([1: 0, 2: 3], [5, 0, 3], true, "you beat binding, though."),
+            // Only you, or you and somebody on the same horse, or you haven't got one.
+            ([1: 0], [3, 0], true, nil), ([1: 0], [0, 3], true, nil), ([1: 0, 2: 0], [0, 3], true, nil), ([2: 3], [3, 0], true, nil), ([1: 0, 2: 3], [], true, nil)
+        ] as [([Int: Int], [Int], Bool, String?)] {
+            try check(says(behind, home, over: over) == said, "\(behind) came home \(home): \(says(behind, home, over: over) ?? "nothing")")
+        }
+        // And the same for who knew what.
+        var quizzed = room
+        quizzed.game = .quiz
+        func knows(_ points: [Int: Int], phase: QuizSnapshot.Phase = .podium, only phones: Int = 7) -> String? {
+            var world = quizzed.world
+            world.room = RoomInfo(code: "KEY5", pin: "", hostName: "", activeGame: .quiz, players: Array(quizzed.players.prefix(phones + 1)))
+            world.quiz.phase = phase
+            world.quiz.scores = Dictionary(uniqueKeysWithValues: points.map { (quizzed.players[$0.key].id, $0.value) })
+            // The television only counts if somebody's been answering for it.
+            world.quiz.streaks = Dictionary(uniqueKeysWithValues: points.keys.map { (quizzed.players[$0].id, 0) })
+            return Remark.rival(world, you: quizzed.you)
+        }
+        for (points, phones, said) in [
+            ([1: 300, 2: 500], 2, "binding knew more."), ([1: 300, 2: 500, 3: 500], 3, "binding and morale knew more."), ([1: 0, 2: 400, 3: 700], 3, "morale knew more."),
+            ([1: 500, 2: 500], 2, "binding knew just as much."), ([1: 500, 2: 100, 3: 400], 3, "morale wants another go."), ([1: 500, 2: 100, 3: 100], 3, "binding and morale want another go."),
+            ([1: 500], 1, nil), ([1: 500, 0: 900], 1, "the remote knew more."), ([1: 500, 0: 100], 1, "the remote wants another go."), ([:], 2, "binding knew just as much.")
+        ] as [([Int: Int], Int, String?)] {
+            try check(knows(points, only: phones) == said, "\(points): \(knows(points, only: phones) ?? "nothing")")
+        }
+        try check(knows([1: 300, 2: 500], phase: .reveal, only: 2) == nil, "not until it's over")
+        var somebody = room.players[2]
+        for (name, said) in [("Grandma Jo", "grandma jo"), ("O'Brien", "o’brien"), ("", "somebody"), (" \n", "somebody"), ("\u{202e}left", "left"), (String(repeating: "long ", count: 400), "long long long lon")] { somebody.name = name; try check(Remark.who(somebody) == said, "\(name) is \(Remark.who(somebody))") }
     }
 
     /// Whatever's gone missing, there's a part for you, and it isn't one you can get stuck in.
@@ -237,9 +291,11 @@ enum LookUpChecks {
             room.does(.quizAnswer(pick))
             guard case .plates(let mine) = room.part else { throw Failure("still four plates") }
             try check(mine.yours == pick && mine.right == nil, "yours stays lit and it still doesn't say")
+            try check(plates.yours(touched: 3) == 3 && plates.yours(touched: nil) == nil && mine.yours(touched: 3) == pick, "it's on as soon as you've touched it")
             room.wait(15)
             guard case .plates(let after) = room.part else { throw Failure("the answer") }
             try check(after.right == question.correctIndex, "now it says")
+            try check(Part.Plates(round: round, answers: question.options, yours: nil, right: question.correctIndex).yours(touched: question.correctIndex) == nil, "too late is too late, even if you were right")
             let news = watch.see(room.world, as: room.you)
             try check(news == [pick == question.correctIndex ? .right : .wrong], "and your phone knows: \(news)")
             room.wait(8.1)
@@ -273,6 +329,12 @@ enum LookUpChecks {
                 try check(remote ? said == 0 : said == rounds.count && said >= 2, "\(phones) of you, \(remote ? "and somebody with the remote" : "and nobody with the remote"): \(said)")
             }
         }
+        // If the television's slow to hear about it, saying it again would skip the answer.
+        var slow = Room(library, phones: 1), nudge = Nudge()
+        slow.game = .quiz
+        slow.does(.quizStart)
+        slow.does(.quizAnswer(0))
+        try check((0..<300).count { nudge.due(slow.world, you: slow.you, at: Double($0) / 30) } == 1, "once is enough, however long it takes")
     }
 
     // MARK: El Segundo Jam
@@ -303,19 +365,41 @@ enum LookUpChecks {
 
     // MARK: Drumming
 
+    /// Somebody's thumbs. Nobody's a clock: it's how many a second they mean to do, how far out each one can be, and how much longer the left takes than the right.
+    private struct Thumbs {
+        let rate: Double, out: Double, limp: Double
+        private var next = 0.1, left = false, dice: ArcadeRandom
+        init(_ rate: Double, out: Double = 0, limp: Double = 0, seed: UInt64 = 5) { (self.rate, self.out, self.limp, dice) = (rate, out, limp, ArcadeRandom(seed: seed)) }
+        mutating func down(by time: Double) -> Bool {
+            guard rate > 0, time >= next else { return false }
+            next += max(0.04, (left ? 1 + limp : 1 - limp) * (1 + out * (dice.unit() * 2 - 1)) / rate)
+            left.toggle()
+            return true
+        }
+        /// Slow and in time, a child going mad, and a grown-up going mad.
+        static func grandma(_ seed: Int) -> Thumbs { Thumbs(2.5, out: 0.08, seed: UInt64(seed)) }
+        static func child(_ seed: Int) -> Thumbs { Thumbs(5, out: 0.4, limp: 0.15, seed: UInt64(seed)) }
+        static func grown(_ seed: Int) -> Thumbs { Thumbs(8, out: 0.35, limp: 0.12, seed: UInt64(seed)) }
+    }
+
     private static func drums() throws {
-        func after(_ seconds: Double, _ rate: Double, fingers: Int = 1) -> (loud: Double, sent: [Double]) {
-            var drum = Drum(), sent: [Double] = [], next = 0.0, time = 0.0
+        func after(_ seconds: Double, _ hands: Thumbs, fingers: Int = 1) -> (loud: Double, steady: Double, sent: [Double]) {
+            var drum = Drum(), hands = hands, sent: [Double] = [], time = 0.0
             while time < seconds {
                 time += 1.0 / 60
-                if rate > 0, time >= next { for finger in 0..<fingers { drum.touch(at: time + Double(finger) * 0.004) }; next += 1 / rate }
+                if hands.down(by: time) { for finger in 0..<fingers { drum.touch(at: time + Double(finger) * 0.004) } }
                 if let cheer = drum.cheer(at: time) { sent.append(time); if cheer <= 0 || cheer > 1 { sent.append(-1) } }
             }
-            return (drum.loud, sent)
+            return (drum.loud, drum.steady, sent)
         }
+        func after(_ seconds: Double, _ rate: Double, fingers: Int = 1) -> (loud: Double, steady: Double, sent: [Double]) { after(seconds, Thumbs(rate), fingers: fingers) }
         try check(after(5, 0).sent.isEmpty, "nobody's drumming")
-        let child = after(5, 5).loud, grown = after(5, 8).loud, wild = after(5, 14).loud
-        try check((0.6...0.8).contains(child) && (0.84...0.95).contains(grown) && wild - grown < 0.13 && wild > grown, "worth it at five, better at eight, and not much after that: \(child) \(grown) \(wild)")
+        let slow = after(5, 3).loud, child = after(5, 5).loud, wild = after(5, 14).loud
+        try check((0.65...0.9).contains(slow) && child > 0.93 && wild > child - 0.05 && wild <= 1, "most of it at three, nearly all of it at five, and not much after that: \(slow) \(child) \(wild)")
+        // Keeping time is worth the last fifth, however you like to keep it.
+        let march = after(6, Thumbs(4, out: 0.06)), gallop = after(6, Thumbs(4, out: 0.06, limp: 0.3)), mad = after(6, Thumbs(9, out: 0.8))
+        try check(march.steady > 0.8 && gallop.steady > 0.8 && mad.steady < 0.35, "a gallop's as good as a march, and going mad isn't: \(march.steady) \(gallop.steady) \(mad.steady)")
+        try check(march.loud > mad.loud && gallop.loud > mad.loud && mad.loud > 0.75, "in time beats twice as fast: \(march.loud) \(gallop.loud) \(mad.loud)")
         try check(abs(after(5, 4, fingers: 5).loud - after(5, 4).loud) < 0.02, "the flat of your hand is one beat")
         for rate in [1.0, 3, 5, 8, 14, 30] {
             let sent = after(20, rate).sent
@@ -325,34 +409,45 @@ enum LookUpChecks {
         drum.touch(at: 0)
         var time = 0.0, sent = 0
         while time < 10 { time += 1.0 / 60; if drum.cheer(at: time) != nil { sent += 1 } }
-        try check(sent <= 1 && drum.loud < 0.01, "leaving a finger on it does nothing: \(sent)")
+        try check(sent <= 2 && drum.loud < 0.01, "once it's landed, leaving a finger on it does nothing: \(sent)")
         // Put away for a minute, and picked up again.
         drum.touch(at: 70)
-        try check(drum.loud < 0.2 && drum.given == 0, "you start again")
+        try check(drum.loud < 0.35 && drum.given == 0 && drum.steady == 0, "you start again")
     }
 
     private static func races() throws {
-        // One horse with somebody behind him, five without, three hundred times.
-        func wins(_ rate: Double) -> Double {
-            var won = 0
+        /// So many people, a horse each, three hundred times. How often it was each of them.
+        func wins(_ thumbs: [(Int) -> Thumbs]) -> [Double] {
+            var won = thumbs.map { _ in 0.0 }
             for i in 0..<300 {
-                var engine = ArcadeEngine(lessons: [], today: 127, seed: UInt64(i) &* 9973 &+ 11), drum = Drum(), now = 0.0, next = 0.1
-                let everybody = people(1), you = everybody[1].id, horse = engine.derby.runners[i % 6].id
-                func act(_ action: ArcadeAction) { _ = engine.apply(action, from: you, players: everybody, lessons: [], today: 127) }
-                act(.derbyPickHorse(horse))
-                act(.derbyStartRace)
-                while engine.derby.phase != .finished {
-                    now += 1.0 / 30
-                    if engine.derby.phase == .racing, rate > 0, now >= next { drum.touch(at: now); next = now + 1 / rate }
-                    if let cheer = drum.cheer(at: now) { act(.derbyCheer(cheer)) }
+                var engine = ArcadeEngine(lessons: [], today: 127, seed: UInt64(i) &* 9973 &+ 11), now = 0.0
+                var drums = thumbs.map { _ in Drum() }, hands = thumbs.enumerated().map { $1(i * 7 + $0) }
+                let everybody = people(thumbs.count), horses = thumbs.indices.map { engine.derby.runners[(i + $0 * 2) % 6].id }
+                func act(_ action: ArcadeAction, _ who: Int) { _ = engine.apply(action, from: everybody[who + 1].id, players: everybody, lessons: [], today: 127) }
+                for who in thumbs.indices { act(.derbyPickHorse(horses[who]), who) }
+                act(.derbyStartRace, 0)
+                while engine.derby.phase == .countdown { _ = engine.tickDerby(dt: 1.0 / 30, players: everybody) }
+                while engine.derby.winnerHorseID == nil {
+                    for _ in 0..<2 {
+                        now += 1.0 / 60
+                        for who in thumbs.indices {
+                            if hands[who].down(by: now) { drums[who].touch(at: now) }
+                            if let cheer = drums[who].cheer(at: now) { act(.derbyCheer(cheer), who) }
+                        }
+                    }
                     _ = engine.tickDerby(dt: 1.0 / 30, players: everybody)
                 }
-                if engine.derby.winnerHorseID == horse { won += 1 }
+                if let who = horses.firstIndex(of: engine.derby.winnerHorseID ?? -1) { won[who] += 1.0 / 300 }
             }
-            return Double(won) / 300
+            return won
         }
-        let none = wins(0), child = wins(5), grown = wins(8)
-        try check(none < 0.26 && child > 0.6 && grown > child && grown < 0.97, "worth doing, and he can still lose: \(none) \(child) \(grown)")
+        let none = wins([{ _ in Thumbs(0) }])[0], grandma = wins([Thumbs.grandma])[0], child = wins([Thumbs.child])[0], grown = wins([Thumbs.grown])[0]
+        try check(none < 0.26 && grandma > 0.6 && child > 0.7 && grown > 0.75 && max(grandma, child, grown) < 0.95, "worth doing, and he can still lose: \(none) \(grandma) \(child) \(grown)")
+        // It's a game for the whole couch.
+        for (small, name) in [(Thumbs.grandma, "grandma"), (Thumbs.child, "a child")] {
+            let won = wins([small, Thumbs.grown])
+            try check(won[0] > 0.3 && won[1] > 0.35, "\(name) and a grown-up, and either of them can win it: \(won)")
+        }
     }
 
     // MARK: Light
@@ -405,8 +500,27 @@ enum LookUpChecks {
         }
     }
 
+    /// A bar of glass and a bell have got lights of their own, and children hit things.
+    private static func bashed() throws {
+        for rate in stride(from: 0.5, through: 24, by: 0.5) {
+            for down in [0.1, 0.5, 0.9] {
+                var strum = Strum(), hit = -99.0, held = false, next = 0.0, seen: [Double] = []
+                for frame in 0..<900 {
+                    let time = Double(frame) / 60
+                    if time >= next { next += 1 / rate; if strum.lets(4, at: time) { (hit, held) = (time, true) } }
+                    if time >= next - (1 - down) / rate { held = false }
+                    seen.append(Shine.struck(time - hit, held: held, lasts: 0.2))
+                }
+                let flashes = flashes(in: seen)
+                for start in flashes { try check(flashes.count { $0 >= start && $0 < start + 60 } <= 3, "\(rate) a second, and it flashes more than three times in one") }
+                if rate <= 1 { try check(flashes.count >= Int(14 * rate), "it's a light for every time you hit it: \(flashes.count)") }
+            }
+        }
+        try check(Shine.struck(0, lasts: 0.2) == 1 && Shine.struck(3, lasts: 0.35) == 0 && Shine.struck(3, held: true, lasts: 0.2) > 0.5, "on when you hit it, and off again")
+    }
+
     /// Every time it gets a tenth brighter than it's been since the last one, and then a tenth darker.
-    private static func flashes(in seen: [Double]) -> [Int] {
+    static func flashes(in seen: [Double]) -> [Int] {
         var flashes: [Int] = [], low = seen[0], high = seen[0], up = false, began = 0
         for (frame, much) in seen.enumerated() {
             if up { high = max(high, much); if much < high - 0.1 { flashes.append(began); (up, low) = (false, much) } }

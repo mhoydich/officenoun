@@ -46,6 +46,9 @@ final class Museum {
     private var flicks = 0
     private var saying: Task<Void, Never>?
     var still = false // Reduce Motion
+    var dimmed = false // Dim Flashing Lights
+    /// Whether a picture that moves should.
+    func moving(_ picture: Picture) -> Bool { !still && !dimmed && !picture.flashes }
     /// Somebody's looking at the room, and not at a bit of paper, a game or the television.
     @ObservationIgnored var watched = true
     /// You've gone somewhere on your own two feet, so nobody needs to tell you how.
@@ -54,6 +57,8 @@ final class Museum {
     @ObservationIgnored var beat: ((Round.Step) -> Void)?
     /// You've been here before, so there's no need to stand in the dark for long, and he can start on the pictures straight away.
     var regular = true
+    /// You're still being clocked in, so you're not standing there yet.
+    var expecting = false
     /// How far the phone's clock is ahead of everybody else's.
     @ObservationIgnored private var ahead: TimeInterval = 0
 
@@ -71,6 +76,10 @@ final class Museum {
     /// What time it is for everybody. Somebody's phone being five minutes fast is no reason for them to be alone in here.
     var time: Date { clock().addingTimeInterval(-ahead) }
     private var moment: Round.Moment { Round.moment(at: time.addingTimeInterval(-Round.delay)) }
+    /// How long he's been at this one.
+    var elapsed: TimeInterval { moment.elapsed }
+    /// It's been long enough since anybody was here for the lights to have gone off.
+    var cold: Bool { left.map { clock().timeIntervalSince($0) > 300 } ?? true }
 
     // MARK: What you can see from here
 
@@ -81,6 +90,8 @@ final class Museum {
     /// His lamp, his timing.
     var withOwl: Bool { owlHere && together }
     var picture: Picture? { gallery?.picture(at: stop) }
+    /// Which of its kind it is, for when there's more than one tune.
+    var turn: Int { gallery?.turn(at: stop) ?? 0 }
     /// How far off he is. Below zero, he's behind you.
     var toOwl: Int { owlStop - stop }
 
@@ -99,9 +110,8 @@ final class Museum {
     /// What's being said where you're standing.
     var says: String? {
         if let line = remark ?? hello { return line }
-        guard let gallery, !walking, !asleep, regular else { return nil }
-        if atDoor { return door(gallery) }
-        guard let picture, switchedOff == nil else { return nil }
+        // At a door there's a sign, and he lets you read it.
+        guard !walking, !asleep, regular, let picture, switchedOff == nil else { return nil }
         if withOwl {
             switch step {
             case .line: return picture.line
@@ -117,28 +127,30 @@ final class Museum {
         return both.isEmpty ? nil : both
     }
 
-    /// Who's in the next room. The people with the most to see come first.
-    private func door(_ gallery: Gallery) -> String {
-        let names = (1...Round.perRoom).compactMap { gallery.picture(at: stop + $0)?.by }.filter { !$0.isEmpty && !$0.contains("…") }
-        let some = names.reduce(into: [String]()) { if !$0.contains($1) { $0.append($1) } }
-        let more = some.count - 3
-        let number = more > 0 && more < 14 ? ["", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen"][more] : "\(more)"
-        return "in here there’s " + (more > 0 ? some.prefix(3).joined(separator: ", ") + " and \(number) more." : some.joined(separator: ", ") + ".")
+    /// What the sign at a door says. There's some working out in it and the wall's redrawn a lot, so the last one's kept.
+    func sign(at door: Int) -> Placard? {
+        guard let gallery else { return nil }
+        let his = owlStop == door
+        if let sign, sign.door == door, sign.his == his { return sign.says }
+        let says = Placard(at: door, in: gallery, withOwl: his)
+        sign = (door, his, says)
+        return says
     }
+    @ObservationIgnored private var sign: (door: Int, his: Bool, says: Placard?)?
 
     // MARK: Opening up
 
     /// Come in and it's dark, except for the glasses. Then he finds the switch.
     func open() async {
-        let away = left.map { clock().timeIntervalSince($0) } ?? .infinity
-        if away > 300 {
+        if cold {
             asleep = true
             together = true
         }
         left = nil
         if gallery == nil, let kept = await store.kept() { hang(kept) }
         begin()
-        let old = gallery.map { $0.read.timeIntervalSince(clock()) < -600 } ?? true
+        // If there's nothing on the walls it's about to be read, and once is enough.
+        let old = gallery.map { $0.read.timeIntervalSince(clock()) < -600 } ?? false
         if gallery == nil {
             let slow = Task { [weak self] in
                 try? await Task.sleep(for: .seconds(5))
@@ -180,6 +192,7 @@ final class Museum {
 
     func hang(_ gallery: Gallery) {
         self.gallery = gallery
+        sign = nil
         gather()
     }
 

@@ -93,7 +93,7 @@ targets:
   OfficeNounTests:
     type: bundle.unit-test
     platform: iOS
-    sources: [Tests/PhoneTests.swift]
+    sources: [Tests/PhoneTests.swift, Tests/FrontTests.swift]
     dependencies:
       - target: OfficeNoun
     settings:
@@ -106,6 +106,10 @@ targets:
         SDKROOT: iphoneos
         SUPPORTED_PLATFORMS: iphoneos iphonesimulator
         TARGETED_DEVICE_FAMILY: "1"
+      configs:
+        Debug:
+          # The same as the app they run inside.
+          SWIFT_ACTIVE_COMPILATION_CONDITIONS: DEBUG OFFICE_COIN
   OfficeNounHands:
     type: bundle.ui-testing
     platform: iOS
@@ -240,7 +244,7 @@ targets:
         SUPPORTS_MACCATALYST: NO
       configs:
         Debug:
-          # While we're building it, the coin in the gift shop is the office's own. The store's has the owl on it.
+          # While we're building it, the coin in the gift shop is the office's own, and channel one's on the television. The store's has the owl on its coin, and only The Walls.
           SWIFT_ACTIVE_COMPILATION_CONDITIONS: DEBUG OFFICE_COIN
   # Today's visitor, on the Home Screen and the Lock Screen.
   OfficeNounWidget:

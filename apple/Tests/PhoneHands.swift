@@ -59,6 +59,46 @@ final class PhoneHands: XCTestCase {
         XCTAssertTrue(app.buttons["The owl"].waitForExistence(timeout: ages))
     }
 
+    /// One step back from the picture there's a desk, with the room you were in on a screen.
+    @MainActor func testOneStepBackIsTheFrontDesk() {
+        let app = enter(), room = app.buttons["Back to the room"], owl = app.buttons["The owl"]
+        XCTAssertFalse(room.exists)
+        app.buttons["The front desk"].tap()
+        XCTAssertTrue(room.waitForExistence(timeout: ages), only(app))
+        XCTAssertTrue(owl.waitForNonExistence(timeout: ages), "he’s on a screen now, and you can’t press him; \(only(app))")
+        for name in ["The Walls, channel two", "You’re number", "Today’s paper"] {
+            XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", name)).firstMatch.waitForExistence(timeout: ages), "\(name); \(only(app))")
+        }
+        room.tap()
+        XCTAssertTrue(owl.waitForExistence(timeout: ages), only(app))
+        XCTAssertTrue(room.waitForNonExistence(timeout: ages), "it’s gone when you have; \(only(app))")
+        // Nobody has to find a button. Down's always been back.
+        app.swipeDown()
+        XCTAssertTrue(room.waitForExistence(timeout: ages), "pull down and you’re there; \(only(app))")
+        room.tap()
+        XCTAssertTrue(owl.waitForExistence(timeout: ages), only(app))
+        // And if you pinch the whole room, it goes where you're putting it.
+        glass(app).pinch(withScale: 0.4, velocity: -2)
+        XCTAssertTrue(room.waitForExistence(timeout: ages), "two fingers put the room on the desk; \(only(app))")
+    }
+
+    /// There's a way out of every room off the desk, and it's back to the desk.
+    @MainActor func testYouCanLeaveEveryRoomOffTheDesk() {
+        let app = enter(), room = app.buttons["Back to the room"]
+        app.buttons["The front desk"].tap()
+        XCTAssertTrue(room.waitForExistence(timeout: ages), only(app))
+        for name in ["colleagues", "lecture hall", "films", "the track"] {
+            let door = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", name + ",")).firstMatch, out = app.buttons["Back to the desk"]
+            XCTAssertTrue(door.waitForExistence(timeout: ages), "\(name); \(only(app))")
+            door.tap()
+            XCTAssertTrue(out.waitForExistence(timeout: ages), "a way out of \(name); \(only(app))")
+            // A finger lands in the middle of whatever a thing says it is. If the lamp says it's the whole room, that's the wrong place.
+            XCTAssertTrue(out.frame.width < glass(app).frame.width * 0.25 && out.frame.midX > glass(app).frame.width * 0.75, "in \(name) the lamp says it's \(out.frame)")
+            out.tap()
+            XCTAssertTrue(room.waitForExistence(timeout: ages), "and back from \(name); \(only(app))")
+        }
+    }
+
     @MainActor func testSomebodyGetsTheOwl() {
         let app = enter()
         app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'After hours'")).firstMatch.tap()

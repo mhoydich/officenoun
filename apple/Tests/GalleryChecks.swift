@@ -97,6 +97,11 @@ enum GalleryChecks {
         try check(gallery.files.count == 34, "every file, once")
         try check(try JSONDecoder().decode(Gallery.self, from: JSONEncoder().encode(gallery)) == gallery, "put away and taken out again")
 
+        // Two of a kind are one tune apart, through the door and all, and the next time he's round it's a different one.
+        let cats = (1700..<1734).filter { gallery.picture(at: $0)?.kind == .cat }.map(gallery.turn)
+        try check(cats.count == 16 && zip(cats, cats.dropFirst()).allSatisfy { $1 == $0 + 1 }, "one after another")
+        try check((1701...1716).allSatisfy { gallery.turn(at: $0 + 34) == gallery.turn(at: $0) + 1 } && gallery.turn(at: 1700) == 0, "and round again")
+
         // The film gets longer now and then. The new round starts on its own six minutes.
         let longer = try hang(pieces(3), sizes: sizes(48), guide: guide([(100, 1, 2), (101, 2, 2), (102, 1, 3), (103, 2, 3), (104, 3, 3), (105, 1, 3)]))
         try check(longer.round.stretches.count == 2, "two stretches")

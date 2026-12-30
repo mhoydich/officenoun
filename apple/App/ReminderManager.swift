@@ -54,7 +54,8 @@ final class ReminderManager: NSObject, UNUserNotificationCenterDelegate {
         return status
     }
 
-    func schedule(for programme: Programme) async -> ReminderPermission {
+    /// It throws if it was allowed to and still couldn't.
+    func schedule(for programme: Programme) async throws -> ReminderPermission {
         let status = await requestPermissionIfNeeded()
         guard status == .authorized else { return status }
         let content = UNMutableNotificationContent()
@@ -68,7 +69,7 @@ final class ReminderManager: NSObject, UNUserNotificationCenterDelegate {
         let trigger = UNTimeIntervalNotificationTrigger(timeInterval: lead, repeats: false)
         let id = ReminderEntry.notificationIdentifier(for: programme.id)
         let request = UNNotificationRequest(identifier: id, content: content, trigger: trigger)
-        try? await UNUserNotificationCenter.current().add(request)
+        try await UNUserNotificationCenter.current().add(request)
         return .authorized
     }
 
@@ -118,7 +119,7 @@ final class ReminderManager {
     func attach(onOpenURL: @escaping @MainActor (URL) -> Void) {}
     func permissionStatus() async -> ReminderPermission { .unavailable }
     func requestPermissionIfNeeded() async -> ReminderPermission { .unavailable }
-    func schedule(for programme: Programme) async -> ReminderPermission { .unavailable }
+    func schedule(for programme: Programme) async throws -> ReminderPermission { .unavailable }
     func remove(programmeID: String) {}
     func removeAll() {}
 }

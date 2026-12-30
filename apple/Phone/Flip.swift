@@ -128,7 +128,9 @@ final class Flip {
             func at(_ part: Double) -> (Double, Double) { let s = min(1, max(0, part)); return (.pi * Double(air.halves) * s, air.high * spot.radius * 4 * s * (1 - s)) }
             let one = at(part), two = at(part + shutter / air.lasts), arch = sin(.pi * part)
             scene.tossed = true
-            scene.turn = SIMD2(one.0, two.0)
+            // It goes over eight or nine times a second, and gold, brown, gold, brown at that speed isn't safe for everybody to look at. It isn't what a coin looks like either: that's a soft gold ball, until it comes down.
+            // So the shutter's open for exactly half a turn, which has the whole of the light and the dark in it, and it only closes as it lands.
+            scene.turn = SIMD2(one.0, max(two.0, one.0 + .pi * Self.blur(part)))
             scene.rise = SIMD2(one.1, two.1)
             scene.radius *= 1 + 0.2 * arch // up means nearer you, too
             scene.lean += SIMD3(0, 0.10 * sin(part * 7), 0.07 * sin(part * 9)) * arch
@@ -142,6 +144,9 @@ final class Flip {
         }
         return scene
     }
+
+    /// How much of half a turn goes by while the shutter's open. All of it, but for the very start and the very end.
+    static func blur(_ part: Double) -> Double { min(1, max(0, min(part / 0.05, (1 - part) / 0.09))) }
 
     /// Let go of it and it swings round to whichever side's nearer.
     private func turnOn(_ now: CFTimeInterval) {

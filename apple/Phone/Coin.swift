@@ -213,7 +213,7 @@ final class CoinPainter {
             SIMD4(Float(scene.middle.x), Float(scene.middle.y), Float(scene.radius), fast ? 11 : 5),
             SIMD4(Float(scene.turn.x), Float(scene.turn.y), Float(scene.rise.x), Float(scene.rise.y)),
             SIMD4(scene.tossed ? 1 : 0, scene.headsUp ? 1 : 0, Float(max(1, headroom)), Float(scene.lamp)),
-            SIMD4(Float(scene.tilt.x), Float(scene.tilt.y), Float(scene.counter), 0),
+            SIMD4(Float(scene.tilt.x), Float(scene.tilt.y), Float(scene.counter), abs(scene.turn.y - scene.turn.x) > 0.5 ? 1 : 0),
             placed(SIMD3(1, 0, 0)), placed(SIMD3(0, 1, 0)), placed(SIMD3(0, 0, 1))
         ]
         let pass = MTLRenderPassDescriptor()
@@ -235,7 +235,7 @@ final class CoinPainter {
 private let coinShader = """
 #include <metal_stdlib>
 using namespace metal;
-// u: 0 size.xy time dots | 1 middle.xy radius looks | 2 turn from,to rise from,to | 3 tossed headsUp headroom lamp | 4 tilt.xy counter | 5 6 7 which way the coin's own x, y and z point
+// u: 0 size.xy time dots | 1 middle.xy radius looks | 2 turn from,to rise from,to | 3 tossed headsUp headroom lamp | 4 tilt.xy counter blurred | 5 6 7 which way the coin's own x, y and z point
 // In here x is right, y is up and z is towards you, and the coin's one unit from the middle to the edge.
 constexpr sampler fine(filter::linear, mip_filter::linear, address::clamp_to_edge);
 constant float thick = .062, away = 7;
@@ -361,7 +361,11 @@ fragment float4 coin(Page in [[stage_in]], constant float4 *u [[buffer(0)]],
         float3x3 m = turned(mix(u[2].x, u[2].y, when), u);
         float2 nudge = fract(float2(.7548776662, .5698402910) * float(i + 1)) - .5;
         float2 s = float2(p.x - home.x, home.y - rise - p.y), exact = (s + nudge / u[0].w * float2(1, -1)) / radius;
-        if (dot(exact, exact) < 1.12) sum += look(exact, m, dots, u, highA, paintA, highB, paintB);
+        if (dot(exact, exact) < 1.12) {
+            // When it's turning fast every dot takes its looks at slightly different times, so it's a blur and not a lot of coins.
+            float late = u[4].w > 0 ? (hash(floor(p * u[0].w) + fract(u[0].z * 7) * 91.7) - .5) / float(looks) : 0;
+            sum += look(exact, u[4].w > 0 ? turned(mix(u[2].x, u[2].y, when + late), u) : m, dots, u, highA, paintA, highB, paintB);
+        }
         s /= radius;
         // Its shadow's on the wall, lower down, and softer the further off it is. Head over heels it goes flat, and round like a door it goes thin.
         float up = max(rise, 0.0) / radius, thin = max(.16, abs(m[2].z));

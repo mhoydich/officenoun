@@ -264,6 +264,8 @@ final class StationTests: XCTestCase {
         guard case .authAccepted(let token, let seat, _) = try await hear() else { return XCTFail("the right number didn't get in") }
         XCTAssertEqual(seat.colorHex, PlayerIdentity.palette[1])
         XCTAssertEqual(room.players.last?.name, "Reception")
+        // Nobody's going to touch the remote for a while, and it mustn't go to its screensaver.
+        XCTAssertTrue(UIApplication.shared.isIdleTimerDisabled)
 
         // What it does gets there.
         let horse = hub.world.derby.runners[0].id
@@ -271,6 +273,7 @@ final class StationTests: XCTestCase {
         let backed = try await within(10) { hub.world.derby.picks[me.id] == horse }
         XCTAssertTrue(backed)
         hub.stopHosting()
+        XCTAssertFalse(UIApplication.shared.isIdleTimerDisabled)
         XCTAssertTrue(hub.pairingURLString.hasPrefix("officenoun://join/"))
     }
     #endif
