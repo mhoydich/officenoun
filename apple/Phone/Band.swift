@@ -4,7 +4,7 @@ import os
 /// Every small sound in the house, by the name of its file. There's no other way to ask for one, because a wrong name is only silence, and nobody would ever find out.
 /// So a new file goes in here, and it's a sound anybody can play. If its name has a dash in it, `case chairOut = "chair-out"`.
 enum Small: String, CaseIterable {
-    case on, off, door, paper, fold, knock, step, ting, clink, stood
+    case on, off, door, paper, fold, knock, stamp, step, ting, clink, stood
     /// What the owl says: hello, I saw that, ow, I scored, and goodnight. He says it at his own speed, so none of these is ever bent.
     case hoot, saw, ow, ha, yawn
     /// The magazine: off the rack and down, a corner lifted, a page landed, and back again. Then whatever's going on in it.

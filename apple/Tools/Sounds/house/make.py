@@ -4,13 +4,13 @@
     nice -n 10 /usr/bin/python3 make.py hoot on       only those
     nice -n 10 /usr/bin/python3 make.py -check        makes nothing, only checks what's here
 
-It never plays anything. Everything's made dry, by the script it belongs to: owl.py, lamp.py, steps.py, door.py, coin.py, paper.py, knock.py. Then it's put in
+It never plays anything. Everything's made dry, by the script it belongs to: owl.py, lamp.py, steps.py, door.py, coin.py, paper.py, knock.py, stamp.py. Then it's put in
 the building (at, in building.py, which is the same for everybody), and here's where that happens, so nothing has a room of its own. What they're all made of
 is in bits.py. air.py is the building itself, with nothing going on in it."""
 import glob, json, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); os.chdir(HERE)
 from bits import *
-import air, coin, door, knock, lamp, old_door, owl, paper, steps
+import air, coin, door, knock, lamp, old_door, owl, paper, stamp, steps
 
 # --- the ones there's more than one go at. Which of them goes in is a word in choices.json. Here's what makes each, and how loud it is
 
@@ -40,6 +40,7 @@ sound('near', lamp.LOUD, *many('on', 3, lambda i: lamp.toggle(True, i + 1), 'The
 sound('room', steps.LOUD, *many('step', 8, steps.socks, 'His {} foot, in thick socks, on an old wooden floor. The museum and New Here.'), *many('toe', 8, steps.tiptoe, "His {} foot, on tiptoe. Don't Wake the Owl."))
 sound('room', OPENS, ('door', opens, 'From one room of the museum into the next. The latch at .125 s, his foot over the sill at 1.02 s, and it shuts behind him at 1.86 s.'))
 sound('hand', knock.LOUD, *many('knock', 3, knock.knock, 'Two knuckles on the thin door of a cabinet.'))
+sound('near', stamp.LOUD, ('stamp', stamp.chunk, 'The time clock coming down on your card, and the arm going up again.'))
 sound('hand', coin.LOUD, ('ting', coin.ting, 'A coin flicked off a thumb and turning over in the air.'),
       *[(f'clink-{i}', (lambda i=i: coin.clink(i)), w) for i, w in enumerate(('The coin landing in a small brass tray: flat, more or less.', 'The coin landing on its edge and going round before it lies down.', 'The coin landing on the rim, and in.'))])
 sound('hand', coin.SMALL, ('stood', coin.stood, "You've turned the coin over by hand and let go, and it stands up straight again."))

@@ -27,7 +27,7 @@ final class Touch {
     /// Leaves landing on each other, and a thumb down the crease.
     static let fold = [Bump(at: 0.095, strength: 0.17, sharpness: 0.7), Bump(at: 0.17, strength: 0.24, sharpness: 0.5), Bump(at: 0.36, strength: 0.12, sharpness: 0.7)]
     /// The time clock on your card, down and up again.
-    static let stamp = [Bump(strength: 0.5, sharpness: 0.4), Bump(at: 0.24, strength: 0.14, sharpness: 0.6)]
+    static let stamp = [Bump(strength: 0.6, sharpness: 0.25), Bump(at: 0.12, strength: 0.14, sharpness: 0.5)]
     static let hoot = [Bump(at: 0.015, strength: 0.26, sharpness: 0.05, lasts: 0.07), Bump(at: 0.51, strength: 0.36, sharpness: 0.05, lasts: 0.4)]
 
     /// The magazine: a page landing, one of a lot of them going past, and all of it being put down on the table.

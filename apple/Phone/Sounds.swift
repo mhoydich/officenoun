@@ -169,7 +169,7 @@ final class Sounds {
 
     /// Have them open already, so they're there the moment they're wanted.
     func warm() {
-        let house: [Small] = [.on, .off, .step, .door, .hoot, .paper, .fold, .knock]
+        let house: [Small] = [.on, .off, .step, .door, .hoot, .paper, .fold, .stamp]
         Task { await band.open(house.flatMap(\.files)) }
     }
 }
