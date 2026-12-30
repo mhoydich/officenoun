@@ -41,6 +41,8 @@ struct Leaf: View {
     static let margin: CGFloat = 24
     /// How much air there is under the big line, and between one thing and the next.
     static let gap: CGFloat = 14
+    /// Paper's this narrow or narrower on a phone that's been told to show everything bigger.
+    nonisolated static let narrow: CGFloat = 340
 
     var body: some View {
         let stock = Stock.of(number)
@@ -48,6 +50,8 @@ struct Leaf: View {
             printed
                 .frame(width: room.size.width, height: room.size.height, alignment: .topLeading)
                 .environment(\.leaf, room.size)
+                // Any bigger on paper that narrow and the long words come in two.
+                .dynamicTypeSize(...(room.size.width < Self.narrow ? .accessibility3 : .accessibility5))
         }
         .background(stock.paper)
         .foregroundStyle(stock.ink)
@@ -79,18 +83,18 @@ struct Leaf: View {
 }
 
 /// How a story's page goes: its name and the number along the top, one big line, and then whatever the page is for.
-/// It's as tall as the page. With the biggest lettering it's taller, and then it scrolls inside its own edges.
+/// It's as tall as the page. If there's more of it than that, it scrolls inside its own edges.
 struct Printed<Rest: View>: View {
     let number: Int
     let big: String
     var size: CGFloat = 46
     @ViewBuilder let rest: Rest
     @Environment(\.leaf) private var leaf
-    @Environment(\.dynamicTypeSize) private var type
+    @Environment(\.scrolls) private var scrolls
 
     var body: some View {
-        if type.isAccessibilitySize {
-            ScrollView { page.frame(minHeight: leaf.height, alignment: .topLeading) }.scrollBounceBehavior(.basedOnSize)
+        if scrolls {
+            ScrollView { AtMost(height: leaf.height) { page }.frame(minHeight: leaf.height, alignment: .topLeading) }.scrollBounceBehavior(.basedOnSize)
         } else {
             page.frame(height: leaf.height, alignment: .topLeading)
         }
@@ -116,7 +120,7 @@ struct Running: View {
 
     var body: some View {
         HStack {
-            Text(Self.story(number) ?? "").padding(14).contentShape(Rectangle()).onTapGesture(perform: cover).padding(-14)
+            if let story = Self.story(number) { Text(story).padding(14).touched(cover).padding(-14) }
             Spacer()
             Text("\(number)").monospacedDigit()
         }
@@ -218,6 +222,12 @@ struct Even: Layout {
     }
 }
 
+extension View {
+    /// Does this when it's touched, however long that takes. A tap's only a tap if it's quick, and some people press things slowly.
+    func touched(_ does: @escaping () -> Void) -> some View { Button(action: does) { contentShape(Rectangle()) }.buttonStyle(Bare()) }
+}
+private struct Bare: ButtonStyle { func makeBody(configuration: Configuration) -> some View { configuration.label } }
+
 /// The one kind of button there is in it: a block of ink.
 struct Block: ButtonStyle {
     @Environment(\.stock) private var stock
@@ -243,8 +253,7 @@ struct Somebody: View {
         // Every square is a whole number of dots, or some of them come out fatter than others.
         let side = (side * dots / 32).rounded(.down) * 32 / dots
         Figure(poses: poses, side: side, walking: false, lit: true, asleep: false, still: still, hops: true, tries: hops, blinks: onTop)
-            .contentShape(Rectangle())
-            .onTapGesture { hops += 1 }
+            .touched { hops += 1 }
             .accessibilityHidden(true)
     }
 }
@@ -254,6 +263,8 @@ extension EnvironmentValues {
     var stock: Stock { get { self[Stock.self] } set { self[Stock.self] = newValue } }
     /// How big the page is.
     var leaf: CGSize { get { self[Leaf.self] } set { self[Leaf.self] = newValue } }
+    /// Whether there might be more on a page than there's room for: with the biggest lettering, and on narrow paper with any that's bigger than usual.
+    var scrolls: Bool { dynamicTypeSize.isAccessibilitySize || leaf.width < Leaf.narrow && dynamicTypeSize > .large }
     /// Whether it's the page you're looking at. It isn't for a picture of one, or for the one underneath, and those keep still and keep quiet.
     var onTop: Bool { get { self[Issue.self] } set { self[Issue.self] = newValue } }
     /// Back to the front.

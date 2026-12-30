@@ -110,8 +110,10 @@ struct Turning: Sendable {
     private mutating func catchIt(_ i: Int, _ finger: Spot, bend: Bool, _ lift: Double) {
         sheets[i].stirred = nil
         sheets[i].push = Self.push
-        let sheet = sheets[i], at = bend ? Self.bend(of: sheet.hand.x, grab: sheet.grab.x, wide: size.x) : sheet.hand.x
-        hold = Hold(page: sheet.page, from: finger, finger: finger, slack: at - finger.x, low: sheet.hand.y - finger.y, bend: bend, lift: lift)
+        let sheet = sheets[i]
+        var at = sheet.hand
+        if bend { at.x = Self.bend(of: at.x, grab: sheet.grab.x, wide: size.x) } else if sheet.page == count { at = Self.loosened(at, sheet.grab) }
+        hold = Hold(page: sheet.page, from: finger, finger: finger, slack: at.x - finger.x, low: at.y - finger.y, bend: bend, lift: lift)
     }
 
     mutating func pull(to finger: Spot) {
@@ -126,7 +128,8 @@ struct Turning: Sendable {
         hold = nil
         guard let i = sheets.firstIndex(where: { $0.page == held.page }) else { return }
         if tapped { return turnOver(i, leftward: !held.bend) }
-        let sheet = sheets[i], quick = abs(speed.x) > 280
+        // The back cover's gone as far as it's going, however hard that was.
+        let sheet = sheets[i], speed = sheet.page < count ? speed : .zero, quick = abs(speed.x) > 280
         // It's where the finger got to that counts, and a bit further if it was still on its way there. The paper might be a frame behind.
         let on = speed.x * 0.3
         let past = held.bend ? held.finger.x + on - held.from.x < (size.x - held.from.x) / 2 : Self.place(held, sheet.grab, size, last: false).x + on < sheet.grab.x / 2
@@ -143,8 +146,10 @@ struct Turning: Sendable {
 
     private mutating func turnOver(_ i: Int, leftward: Bool) {
         sheets[i].lifted = false
-        // There's only a table under the back cover, so it lifts to show you, and that's all.
-        if sheets[i].page == count { (sheets[i].over, sheets[i].stirred) = (false, Draught()) } else { sheets[i].over = leftward }
+        guard sheets[i].page == count else { return sheets[i].over = leftward }
+        // There's only a table under the back cover, so it lifts to show you, from wherever it's got to, and that's all.
+        let up = max(0, sheets[i].grab.x - sheets[i].hand.x) / 30
+        (sheets[i].over, sheets[i].stirred) = (false, up < 1 ? Draught(age: 0.42 * (1 - pow(1 - up, 1 / 2.2))) : nil)
     }
 
     /// The bottom corner lifts a little by itself, once, as if somebody'd walked past.
@@ -260,14 +265,21 @@ struct Turning: Sendable {
             return Spot(edge(from: bend, grab: grab.x, wide: size.x), held.finger.y + low)
         }
         // Taking hold isn't quite instant, and what's caught in the air comes to your finger as you go.
-        let small = abs(held.slack) < 30, fade = small ? quick : 1 - smooth(gone / 130)
+        let small = Fold.long(Spot(held.slack, held.low)) < 30, fade = small ? quick : 1 - smooth(gone / 130)
         var to = Spot(held.finger.x + held.slack * fade - lift, held.finger.y + held.low * fade)
         if last {
-            // The back cover's the end of it. It lifts, and it won't go.
-            let pull = grab - to, far = (pull * pull).sum().squareRoot(), most = min(54, grab.x * 0.45)
-            if far > 0 { to = grab - pull / far * most * (1 - exp(-far / 90)) }
+            let pull = grab - to, far = Fold.long(pull)
+            if far > 0 { to = grab - pull / far * tether(grab) * (1 - exp(-far / 90)) }
         }
         return to
+    }
+
+    /// The back cover's the end of it. It lifts, and it won't go any further than this.
+    private static func tether(_ grab: Spot) -> Double { min(54, grab.x * 0.45) }
+    /// Where a finger would have to be for the back cover to have got here.
+    private static func loosened(_ hand: Spot, _ grab: Spot) -> Spot {
+        let pull = grab - hand, far = Fold.long(pull)
+        return far > 0 ? grab + pull / far * 90 * log(1 - min(0.98, far / tether(grab))) : hand
     }
 
     /// Where the furthest bit of the bend is when the edge is somewhere, and the other way round.

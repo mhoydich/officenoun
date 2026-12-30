@@ -15,6 +15,7 @@ enum LeafChecks {
         try riffles()
         try rustles()
         try catches()
+        try holds()
         try thumbs()
         try fidgets()
         print("The magazine • thirty thousand folds, staples that hold, every riffle there is, and four hundred people who can’t sit still")
@@ -252,6 +253,41 @@ enum LeafChecks {
         _ = one.step(0.5)
         one.settle()
         try check(one.isFlat && one.lying == 16, "the phone rings, and it's flat on the page it was going to")
+    }
+
+    /// Wherever it's got to when somebody catches it, that's where it is, until their finger goes somewhere.
+    private static func holds() throws {
+        var luck = Luck(state: 160)
+        for person in 0..<3000 {
+            let size = sizes[person % 3], back = person % 2 == 0
+            var one = paper(back ? 16 : 5, size)
+            func spot(_ luck: inout Luck) -> Spot { Spot(luck.from(100, size.x), luck.from(0, size.y)) }
+            // Thrown as hard as you like, and caught, and thrown again.
+            for go in 0..<4 {
+                let from = spot(&luck), fast = luck.from(300, 6000), on = back || go % 2 == 0, was = one.sheets.first
+                guard one.take(at: from, leftward: on) else { continue }
+                _ = one.step(1 / 240.0)
+                if let was, let now = one.sheets.first(where: { $0.page == was.page }) { try check(Fold.long(now.hand - was.hand) < 3, "person \(person) caught page \(was.page) at \(was.hand), and it's at \(now.hand)") }
+                for i in 1...8 { one.pull(to: from + Spot(on ? -fast : fast, 0) * Double(i) / 120); _ = one.step(1 / 120.0) }
+                one.letGo(speed: Spot(on ? -fast : fast, luck.from(-900, 900)))
+                for _ in 0..<Int(luck.from(1, 30)) {
+                    _ = one.step(1 / 120.0)
+                    // There's nothing after the back cover. It lifts to show you the table, and it's never gone.
+                    if back, let up = one.sheets.first { try check(up.hand.x > up.grab.x * 0.54, "somebody's got \(up.hand.x) out of the back cover from \(up.grab.x)") }
+                }
+            }
+            // And touched at the edge, again and again, it only ever goes up or down from where it is.
+            guard back else { continue }
+            for _ in 0..<4 {
+                let was = one.sheets.first?.hand.x ?? size.x - 6
+                one.tap(at: Spot(size.x - 6, luck.from(0, size.y)), leftward: true)
+                _ = one.step(1 / 240.0)
+                try check(abs((one.sheets.first?.hand.x ?? was) - was) < 3, "it was at \(was), and then it wasn't")
+                for _ in 0..<Int(luck.from(1, 60)) { _ = one.step(1 / 120.0) }
+            }
+            _ = try fall(&one)
+            try check(one.lying == 16, "and it's still the back cover")
+        }
     }
 
     /// You hold it by the edge. That isn't the same as turning it.

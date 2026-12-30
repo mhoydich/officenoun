@@ -22,6 +22,8 @@ final class House {
     @ObservationIgnored private let welcome: Welcome
     @ObservationIgnored private var inside = false
     @ObservationIgnored private var elsewhere = false
+    /// You've got the magazine.
+    @ObservationIgnored var reading = false
     @ObservationIgnored private var volume: NSKeyValueObservation?
     @ObservationIgnored private var lastTouch = Date.now
     @ObservationIgnored private let memory: UserDefaults
@@ -122,13 +124,13 @@ final class House {
     func touched() { lastTouch = .now }
 
     /// He's worth watching without touching anything. So the screen stays on for ten minutes, or for as long as it's plugged in.
-    /// Some of the games go all evening on nods, so they get an hour.
+    /// Some of the games go all evening on nods, so they get an hour. Nobody's that slow a reader.
     func mindTheLights() async {
         UIDevice.current.isBatteryMonitoringEnabled = true
         defer { UIDevice.current.isBatteryMonitoringEnabled = false }
         while !Task.isCancelled {
             let plugged = [.charging, .full].contains(UIDevice.current.batteryState)
-            UIApplication.shared.isIdleTimerDisabled = inside && (plugged || lastTouch.timeIntervalSinceNow > (elsewhere ? -3600 : -600))
+            UIApplication.shared.isIdleTimerDisabled = inside && (plugged || lastTouch.timeIntervalSinceNow > (elsewhere && !reading ? -3600 : -600))
             try? await Task.sleep(for: .seconds(15))
         }
     }
@@ -173,6 +175,7 @@ struct Front: View {
         .animation(.easeInOut(duration: 0.5), value: issue == nil)
         .onChange(of: busy || holding != nil) { _, stay in Doorman.upright = stay }
         .onChange(of: busy || watching) { _, out in house.away(out) }
+        .onChange(of: issue != nil) { _, reading in house.reading = reading }
         .onChange(of: busy || watching || holding != nil) { _, elsewhere in house.museum.watched = !elsewhere }
         .onGeometryChange(for: Bool.self) { $0.size.width > $0.size.height } action: { now in
             if !now, sideways { upright = false }

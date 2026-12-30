@@ -12,7 +12,9 @@ struct LeafOnePage: View {
                 VStack(alignment: .leading, spacing: 0) {
                     Clipboard(much: much)
                     Text("answer the last one first, before anybody puts money in.").story(much).padding(.top, Leaf.gap)
-                    ShareLink(item: issue.squad.page(on: .now)) { Text("take a copy").whole() }.buttonStyle(Block()).padding(.top, Leaf.gap).padding(.bottom, Leaf.margin)
+                    // It's got the date on it, and the magazine might have been lying here since yesterday.
+                    TimelineView(.everyMinute) { now in ShareLink(item: issue.squad.page(on: now.date)) { Text("take a copy").whole() } }
+                        .buttonStyle(Block()).padding(.top, Leaf.gap).padding(.bottom, Leaf.margin)
                 }
             }
         }

@@ -146,7 +146,10 @@ final class PageTurner: UIViewController {
     /// The page in your hand, exactly as it was. Then the glass shuts.
     private func shut() {
         guard hole > 0, let view = real[issue.page] else { return }
-        press?.print(issue.page, from: view, fresh: false)
+        // All but the first plate on page 4. By the time this is down again, somebody else might have the phone.
+        let secret = issue.page == 4 && issue.choosing.step == .plate
+        if secret { issue.choosing.next() }
+        press?.print(issue.page, from: view, fresh: secret)
         stale.remove(issue.page)
         (hole, owed) = (0, true)
     }
