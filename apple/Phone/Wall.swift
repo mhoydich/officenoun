@@ -255,7 +255,7 @@ struct Labelled: View {
             ZStack(alignment: .topLeading) {
                 Color.clear
                 // In line with the frame, unless it's too long for that.
-                Label(picture: picture, width: plan.hanging.width, room: plan.speechBottom - plan.speech - top)
+                Label(picture: picture, width: plan.hanging.width, room: plan.speechBottom - plan.speech - top - 8)
                     .alignmentGuide(.leading) { label in -max(plan.inner.minX, min(box.minX - Plan.frame, plan.inner.maxX - label.width)) }
             }
                 .frame(width: plan.size.width, height: plan.size.height)

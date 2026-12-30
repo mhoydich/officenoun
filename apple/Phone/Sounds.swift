@@ -165,6 +165,9 @@ final class Sounds {
         if on { band.play(small, volume, after: delay) }
     }
 
+    /// Whatever short sound's still going stops as quickly as a hand would stop it.
+    func damp() { band.hush(0.06) }
+
     /// One glass note, in tune with whatever's playing. Higher up the wall is higher up the scale.
     func glass(_ tune: String, height: Double, side: Double) {
         guard on, let scale = score?.glass[tune], !scale.isEmpty else { return }

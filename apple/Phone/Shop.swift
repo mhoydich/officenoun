@@ -12,6 +12,7 @@ struct Shop: View {
     @State private var kit: CoinPainter.Kit?
     @State private var said = 0
     @State private var hand: Double?
+    @GestureState private var holding = false
     @State private var tosses = 0
     @State private var flick = 0.0
     @Environment(\.accessibilityReduceMotion) private var still
@@ -66,6 +67,8 @@ struct Shop: View {
         .onChange(of: flip.run) { if flip.run > 0 { UIAccessibility.post(notification: .announcement, argument: line) } }
         .onChange(of: phase) { if phase == .background { flip.close() } else if phase == .active { Task { await flip.open() } } }
         .onReceive(NotificationCenter.default.publisher(for: AVAudioSession.interruptionNotification)) { _ in flip.carryOn() }
+        // If the phone takes the touch away halfway, that's letting go.
+        .onChange(of: holding) { if !holding, hand != nil { flip.letGo(0); hand = nil } }
         .onDisappear { flip.close() }
     }
 
@@ -90,6 +93,7 @@ struct Shop: View {
             .contentShape(Rectangle())
             .gesture(
                 DragGesture(minimumDistance: 0)
+                    .updating($holding) { _, on, _ in on = true }
                     .onChanged { move in
                         let x = move.translation.width
                         if hand == nil, abs(x) > 9, abs(x) > abs(move.translation.height) { hand = x }
@@ -159,7 +163,7 @@ struct Shop: View {
         ViewThatFits(in: .vertical) {
             words(1)
             words(0.88) // a small phone
-            ScrollView { words(1) }
+            ScrollView { words(1).padding(.bottom, Indoors.hem - 16) }.hemmed()
         }
         .frame(maxWidth: 420)
         .background { Look.paper.shadow(color: .black.opacity(0.5), radius: 7, y: 4) }

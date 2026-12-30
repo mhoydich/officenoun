@@ -85,11 +85,11 @@ struct Room: View {
             .overlay(alignment: .topLeading) { spoken(plan) }
             .ignoresSafeArea()
             .onChange(of: touching) { if !touching { dropped(plan) } }
-            .onChange(of: pinching) { if !pinching, hand.pinch != nil { unpinched() } }
+            .onChange(of: pinching) { if !pinching, hand.pinch != nil { unpinched(plan) } }
             .onChange(of: museum.asleep) { if museum.asleep { camera = Camera() } }
             // You were right up to it when you turned the phone, so you still are.
             .onAppear {
-                guard turned else { return }
+                guard turned else { return museum.rejoin() }
                 heard = museum.says
                 if museum.staying { camera = Camera(closer: 1) }
             }
@@ -173,6 +173,7 @@ struct Room: View {
             drag = 0
             if way == .step { onLetGo(0) }
             if way == .read { lift = hand.lift }
+            if way == .look, let shape = shape() { camera.settle(plan.close(shape), in: plan.clear) }
             if camera.zoom <= 1.01 { camera = Camera(closer: camera.closer > 0.5 ? 1 : 0) }
         }
         if way == .step, !close { rejoin() }
@@ -223,10 +224,13 @@ struct Room: View {
     }
 
     /// Both fingers gone, and nobody said where they'd got to.
-    private func unpinched() {
+    private func unpinched(_ plan: Plan) {
         hand.pinch = nil
         onLetGo(0)
-        guard camera.zoom <= 1.01 else { return }
+        guard camera.zoom <= 1.01 else {
+            if let shape = shape() { withAnimation(Self.step) { camera.settle(plan.close(shape), in: plan.clear) } }
+            return
+        }
         withAnimation(Self.step) { camera = Camera(closer: camera.closer > 0.5 ? 1 : 0) }
         if !close { rejoin() }
     }
@@ -561,9 +565,9 @@ struct Pressed: ButtonStyle {
 }
 
 extension AnyTransition {
-    /// What he said last, and what he's saying now.
+    /// What he said last goes, and then there's what he's saying now. One on top of the other, you can't read either.
     @MainActor static func said(still: Bool) -> AnyTransition {
-        still ? .asymmetric(insertion: .opacity.animation(.easeOut(duration: 0.3).delay(0.15)), removal: .opacity.animation(.easeIn(duration: 0.15))) : .opacity
+        .asymmetric(insertion: .opacity.animation(.easeOut(duration: still ? 0.3 : 0.12).delay(0.15)), removal: .opacity.animation(.easeIn(duration: 0.15)))
     }
 }
 

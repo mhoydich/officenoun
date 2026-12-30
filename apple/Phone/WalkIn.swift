@@ -162,6 +162,7 @@ private struct Doorframe: Shape {
 }
 
 /// The big room over the little one. It comes and goes with your feet and not with a clock, so it's never there when they don't match. If you didn't come by a door there's nothing to match.
+/// Nothing in it's for touching until you're nearly there. Plenty of people touch a door twice.
 private struct Giving: ViewModifier, Animatable {
     let way: Bool
     var part: Double
@@ -169,13 +170,13 @@ private struct Giving: ViewModifier, Animatable {
         get { part }
         set { part = newValue }
     }
-    func body(content: Content) -> some View { content.opacity(way ? Approach.there(part) : part) }
+    func body(content: Content) -> some View { content.opacity(way ? Approach.there(part) : part).allowsHitTesting(part > 0.97) }
 }
 
 extension AnyTransition {
     /// For a room off the desk.
     @MainActor static func room(_ doors: Doorways, still: Bool) -> AnyTransition {
-        still ? .opacity : .modifier(active: Through(doors: doors, part: 0), identity: Through(doors: doors, part: 1))
+        still ? .modifier(active: Giving(way: false, part: 0), identity: Giving(way: false, part: 1)) : .modifier(active: Through(doors: doors, part: 0), identity: Through(doors: doors, part: 1))
     }
     /// For the desk, while you're on your way in or out of one.
     @MainActor static func desk(_ doors: Doorways, still: Bool) -> AnyTransition {

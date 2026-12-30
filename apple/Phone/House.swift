@@ -341,7 +341,7 @@ struct Front: View {
     /// Nobody listening is told about a room that's behind a card, or on a screen the size of a stamp.
     private var inside: some View {
         let arrival = house.lobby.arrival, set: (() -> Void)? = telly ? { television() } : nil
-        return StepBack(back: $desk, still: still, type: type, special: Brief.specials(house.lobby.bulletin, at: house.lobby.now, most: 1).first != nil, onStep: { house.senses.footfall(mine: true) }) { pull, letGo in
+        return StepBack(back: $desk, still: still, type: type, special: Brief.specials(house.lobby.bulletin, at: house.lobby.now, most: 1).first != nil, walked: { house.doors.through != nil }, onStep: { house.senses.footfall(mine: true) }) { pull, letGo in
             Room(museum: house.museum, senses: house.senses, day: house.day, here: !desk && arrival == nil, onSound: house.flipSound, onTelevision: set, onHours: { holding = .hours }, onMap: { holding = .map }, onYou: { holding = .you }, onPull: pull, onLetGo: letGo, onDesk: { desk = true })
                 .accessibilityHidden(desk || arrival != nil)
         } desk: { counter in

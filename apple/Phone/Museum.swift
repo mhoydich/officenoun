@@ -155,7 +155,7 @@ final class Museum {
     func open() async {
         if cold {
             asleep = true
-            together = true
+            (together, staying) = (true, false)
         }
         left = nil
         if gallery == nil, let kept = await store.kept() { hang(kept) }
@@ -316,12 +316,13 @@ final class Museum {
     }
     func rejoin() {
         staying = false
-        if owlHere { together = true }
+        // If he's only just walking up, your lamp's on already and his isn't. You're with him again when he gets to the words.
+        if owlHere, atDoor || step >= .label { together = true }
     }
 
     func join() {
         if !owlHere { walk(to: owlStop) }
-        together = true
+        (together, staying) = (true, false)
     }
 
     private func arrive() {
@@ -500,15 +501,18 @@ final class ArtRoom {
         films[url] = nil
     }
 
+    /// You can be three rooms on by the time it gets here.
+    private func wanted(_ url: URL) -> Bool { walls.contains(url) || map.contains(url) }
+
     private func fetch(_ url: URL, large: Bool, first: Bool = true) {
         guard stills[url] == nil, films[url] == nil, asked[url] == nil else { return }
         asked[url] = Task { [store, weak self] in
             defer { self?.asked[url] = nil }
-            guard let file = try? await store.file(for: url, large: large) else { return }
+            guard let file = try? await store.file(for: url, large: large), self?.wanted(url) == true else { return }
             if url.pathExtension.lowercased() == "mp4" {
-                guard let shape = await Look.shape(of: file) else { return }
+                guard let shape = await Look.shape(of: file), self?.wanted(url) == true else { return }
                 self?.keep { $0.films[url] = Film(file: file, shape: shape) }
-            } else if let image = await Look.opened(file, most: large ? 1600 : 640, first: first) {
+            } else if let image = await Look.opened(file, most: large ? 1600 : 640, first: first), self?.wanted(url) == true {
                 self?.keep { $0.stills[url] = image }
             }
         }

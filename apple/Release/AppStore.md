@@ -55,6 +55,8 @@ The run goes green when testers can install the build. Leave out `mode` for a pr
 
 Add `-f coin=true` for our own copy. It has the artists' pictures in it, our coin in the gift shop, and channel one on the television, which has that coin's numbers on it for most of the day. Apple is told it's for internal testing only and won't let it go to outside testers or the store, and the notes testers read say so at the top. Leave it out for anything that might go further. Then the script stops if it finds our coin's address in there, and on the iPhone it gets the note in `Release/Outside/` instead of ours, because Apple shows everybody who has a build the same one.
 
+If you're sending both, start everybody else's first and ours last. The office gets every build and TestFlight puts the newest one on the phone, so the other way round our own copy is swapped for theirs.
+
 GitHub is often short of Macs, and gives up on a run that has waited 15 minutes. Add `-f mac=macos-26-intel` then. Those are slower but nearly always free, and what they build is the same.
 
 It won't send a version whose tests haven't passed on GitHub. If you've tested it another way, add `-f untested=true`.

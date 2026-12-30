@@ -11,6 +11,8 @@ struct StepBack<Place: View, Desk: View>: View {
     /// The way he's written the time takes more room for some people than others.
     let type: CGFloat
     let special: Bool
+    /// You've come in here through a door, so there's a step to hear. If you've only looked up from the television, there isn't.
+    var walked: () -> Bool = { false }
     /// Every so often on the way there, and the way back.
     var onStep: () -> Void = {}
     @ViewBuilder let place: (_ pull: @escaping (CGFloat) -> Void, _ letGo: @escaping (CGFloat) -> Void) -> Place
@@ -64,13 +66,13 @@ struct StepBack<Place: View, Desk: View>: View {
             }
             .frame(width: whole.width, height: whole.height, alignment: .topLeading)
             .clipped()
-            .modifier(Forward(on: back, scrolls: counter.scrolls, to: counter.rest.minY, moved: { forward($0, whole) }, ended: { ended($0, whole) }))
+            .modifier(Forward(on: back, scrolls: counter.scrolls, to: counter.rest.minY, moved: { forward($0, whole) }, ended: { ended($0, whole) }, dropped: { gone = 0; if pulling { go(true) } }))
             .ignoresSafeArea()
         }
         .onAppear { if back { (part, laid) = (1, true) } }
         // Somebody's asked for the desk by name, or there's somewhere else to be.
         .onChange(of: back) { settle(back) }
-        .onChange(of: Int(part * 2.99)) { if !still { onStep() } }
+        .onChange(of: Int(part * 2.99)) { if !still, moving || pulling || walked() { onStep() } }
         .accessibilityAction(.escape) { if back { go(false) } }
     }
 
@@ -171,9 +173,13 @@ private struct Forward: ViewModifier {
     let to: CGFloat
     let moved: (DragGesture.Value) -> Void
     let ended: (DragGesture.Value) -> Void
+    /// The phone's taken the touch away, or another finger has, and nobody let go.
+    let dropped: () -> Void
+    @GestureState private var touching = false
 
     private var drag: some Gesture {
         DragGesture(minimumDistance: 14, coordinateSpace: .global)
+            .updating($touching) { _, on, _ in on = true }
             .onChanged { if mine($0) { moved($0) } }
             .onEnded { if mine($0) { ended($0) } }
     }
@@ -182,6 +188,7 @@ private struct Forward: ViewModifier {
     func body(content: Content) -> some View {
         // Both of them all the time, and never both at once. Swapping one for the other would mean putting the whole room up again.
         content.simultaneousGesture(drag, including: on && scrolls ? .all : .subviews).highPriorityGesture(drag, including: on && !scrolls ? .all : .subviews)
+            .onChange(of: touching) { if !touching { dropped() } }
     }
 }
 

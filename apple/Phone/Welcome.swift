@@ -36,9 +36,11 @@ final class Welcome {
         guard next == .hello else { return }
         while museum.asleep, !Task.isCancelled { try? await Task.sleep(for: .milliseconds(200)) }
         try? await Task.sleep(for: .seconds(0.9))
-        guard !Task.isCancelled, museum.watched else { return museum.regular = true }
+        guard !Task.isCancelled else { return museum.regular = true }
+        // You're holding the phone sideways, or you've already gone somewhere else. He gets on with the pictures, and says it when you're back.
+        guard museum.watched else { return (owes, museum.regular) = (true, true) }
         // If you're off on your own already he'd be talking to himself. It keeps until you're both at the same picture.
-        guard museum.withOwl else { return owes = true }
+        guard museum.withOwl, !museum.atDoor else { return owes = true }
         hi()
         // Who you are comes next, because that's why you'd come back tomorrow. If he's nearly packing up it keeps until the next picture.
         try? await Task.sleep(for: .seconds(4.6))

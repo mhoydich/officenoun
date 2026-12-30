@@ -16,6 +16,7 @@ struct Colleagues: View {
     @State private var swipeOffset: CGFloat = 0
     @GestureState private var swiping = false
     @GestureState private var sliding = false
+    @GestureState private var pinching = false
     @State private var pinchScale: CGFloat = 1
     @State private var touch = Touch()
     @State private var lastTick = Date.distantPast
@@ -67,8 +68,10 @@ struct Colleagues: View {
                     }
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .contentShape(Rectangle())
                 .simultaneousGesture(
                     MagnifyGesture()
+                        .updating($pinching) { _, on, _ in on = true }
                         .onChanged { value in
                             pinchScale = value.magnification
                         }
@@ -91,6 +94,7 @@ struct Colleagues: View {
         .accessibilityAction(.escape, onClose)
         // If the phone takes the touch away halfway, whatever you were pushing goes home by itself.
         .onChange(of: swiping) { if !swiping, swipeOffset != 0 { withAnimation(still ? nil : .spring(response: 0.34, dampingFraction: 0.84)) { swipeOffset = 0 } } }
+        .onChange(of: pinching) { if !pinching { pinchScale = 1 } }
         .onChange(of: sliding) { if !sliding, let day = scrubDay { (selectedDay, scrubDay) = (day, nil) } }
         .preferredColorScheme(.dark)
         .sheet(isPresented: $findingDate) {
@@ -568,7 +572,7 @@ struct Colleagues: View {
                     }
                 }
                 .padding(.horizontal, inset)
-                .padding(.vertical, 8)
+                .padding(.vertical, 5)
             }
             Rectangle().fill(Self.rule).frame(height: 1)
 
@@ -632,7 +636,7 @@ struct Colleagues: View {
                     .fill(selected ? Look.gilt : .clear)
                     .frame(height: 2)
             }
-            .frame(minHeight: 38)
+            .frame(minHeight: 44)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

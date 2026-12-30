@@ -224,6 +224,18 @@ final class FrontTests: XCTestCase {
         /// How much of it there is, on average, between two times.
         func much(_ from: Double, _ to: Double) -> Float { let part = sound[Int(from * Mixer.rate)..<Int(to * Mixer.rate)]; return part.reduce(0) { $0 + $1 * $1 } / Float(part.count) }
         XCTAssertGreaterThan(much(thud - 0.01, thud + 0.05), 5 * much(thud - 0.25, thud - 0.05), "it shuts without a sound")
+
+        // Put your head round the door and come straight out again, and there's one door shutting and not two.
+        let again = await press("colleagues, 128 before you")
+        XCTAssertTrue(again && doors.through == .colleagues)
+        _ = band.pull(Int(0.4 * Mixer.rate))
+        let straight = await press("Back to the desk")
+        XCTAssertTrue(straight)
+        let closed = await within { doors.through == nil }
+        XCTAssertTrue(closed)
+        let after = band.pull(Int(3 * Mixer.rate)).left, end = Int((thud + 0.5) * Mixer.rate)
+        func loudest(_ part: ArraySlice<Float>) -> Float { part.reduce(0) { max($0, abs($1)) } }
+        XCTAssertLessThan(loudest(after[end...]), 0.1 * loudest(after[..<end]), "that’s the door you went in by, and you’re back at the desk")
     }
 
     /// On a small phone there's more desk than glass. Come out of a room and it starts from the doors, and after that it starts from the top, like it always does.
@@ -359,16 +371,27 @@ final class FrontTests: XCTestCase {
         }
         XCTAssertGreaterThanOrEqual(way.steps, 2, "there and back again")
         XCTAssertEqual(way.sizes.filter { $0 != room }, [], "it was \(room)")
+        // You come back to the desk from a room and there's a step. You look up from the television and there isn't, because nobody's walked anywhere.
+        for door in [false, true] {
+            let way = Way()
+            (way.back, way.door) = (true, door)
+            window.rootViewController = UIHostingController(rootView: Stood(way: way))
+            let stood = await within { way.steps == (door ? 1 : 0) && way.sizes.count > 0 }
+            XCTAssertTrue(stood, "\(way.steps)")
+            try await Task.sleep(for: .milliseconds(200))
+            XCTAssertEqual(way.steps, door ? 1 : 0)
+        }
     }
     @MainActor @Observable final class Way {
         var back = false
+        @ObservationIgnored var door = false
         @ObservationIgnored var sizes: [[CGFloat]] = []
         @ObservationIgnored var steps = 0
     }
     struct Stood: View {
         @Bindable var way: Way
         var body: some View {
-            StepBack(back: $way.back, still: false, type: 1, special: false, onStep: { way.steps += 1 }) { _, _ in
+            StepBack(back: $way.back, still: false, type: 1, special: false, walked: { way.door }, onStep: { way.steps += 1 }) { _, _ in
                 GeometryReader { space in
                     let now = [space.size.width, space.size.height, space.safeAreaInsets.top, space.safeAreaInsets.bottom]
                     Color.orange.onChange(of: now, initial: true) { way.sizes.append(now) }
@@ -728,7 +751,7 @@ final class FrontTests: XCTestCase {
         }
     }
 
-    @MainActor func testThePaperAndTheTrackFitEveryPhone() throws {
+    @MainActor func testThePaperAndTheTrackFitEveryPhone() async throws {
         let office = try Office(at: Self.busy)
         defer { office.shut() }
         let roster = office.house.library.roster, race = Track(number: 2893, hex: String(repeating: "0123456789abcdef", count: 4))
@@ -751,6 +774,23 @@ final class FrontTests: XCTestCase {
                     XCTAssertLessThanOrEqual(host.sizeThatFits(in: size).width, size.width + 1, "\(name) at \(size) \(type)")
                 }
             }
+        }
+        // However big the lettering is, there's a race to look at. If that means there's more page than phone, it goes up and down.
+        let track = Trackside(roster: roster, today: 128, race: Track(number: 1500)) { Track.start(1500).addingTimeInterval(40) }
+        let host = UIHostingController(rootView: AnyView(EmptyView())), window = UIWindow(windowScene: try XCTUnwrap(UIApplication.shared.connectedScenes.first as? UIWindowScene))
+        window.rootViewController = host
+        window.isHidden = false
+        defer { (window.isHidden, window.rootViewController) = (true, nil) }
+        var pages: [(CGSize, DynamicTypeSize, Bool)] = [(Self.phones[0], .large, false), (Self.phones[1], .large, false), (Self.phones[2], .xxxLarge, false), (Self.phones[2], .accessibility1, true)]
+        #if !targetEnvironment(macCatalyst) // a Mac's letters don't grow
+        pages += [(Self.phones[0], .xxxLarge, true), (Self.phones[1], .xxxLarge, true)]
+        #endif
+        for (size, type, scrolls) in pages {
+            window.frame = CGRect(origin: .zero, size: size)
+            host.rootView = AnyView(track.dynamicTypeSize(type).frame(width: size.width, height: size.height).ignoresSafeArea().id("\(size) \(type)"))
+            try await Task.sleep(for: .milliseconds(250)) // if it's going to, it does by then
+            let so = await within { (Self.scroll(in: host.view) != nil) == scrolls }
+            XCTAssertTrue(so, "\(size) \(type)")
         }
         // Everybody's got a coat and a name, and so has the company.
         XCTAssertEqual(race.runs, Array(12...19))
