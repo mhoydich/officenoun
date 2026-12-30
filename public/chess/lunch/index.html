@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="canonical" href="https://officenoun.xyz/chess/lunch/">
+<meta name="description" content="Somebody took our queen. Find the one move that ends the meeting. Fourteen free chess puzzles, with hints and seven cards to turn over.">
+<meta property="og:image" content="https://officenoun.xyz/chess/lunch/share.png">
+<meta property="og:image:alt" content="Chess Noun, The Lunch Break. A white knight wears red frames and a blue lightning bolt shirt.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Chess Noun · The Lunch Break</title>
+<link rel="stylesheet" href="lunch.css">
+</head>
+<body>
+<main>
+<header>
+  <div class="brand"><span class="mark" aria-hidden="true"></span><div><div class="series">The Lunch Break</div><h1>Chess Noun</h1></div></div>
+  <label class="picker"><span id="jumpText" aria-hidden="true"></span><select id="jump" aria-label="Choose a puzzle"></select></label>
+</header>
+<noscript>Turn on JavaScript to play, or <a href="cards/">see the seven cards</a>.</noscript>
+<div class="spread">
+  <div class="headline">
+    <div class="turn"><span id="side"></span><span aria-hidden="true">/</span> Mate in one</div>
+    <h2 id="title"></h2>
+    <p id="quip"></p>
+  </div>
+  <div class="frame">
+    <div id="board" role="group" aria-label="Chessboard" aria-describedby="instructions"></div>
+    <div id="files" class="labels" aria-hidden="true"></div><div id="ranks" class="labels" aria-hidden="true"></div>
+  </div>
+  <div class="panel">
+    <div role="status" aria-live="polite" aria-atomic="true"><p id="status"></p><p id="clue" hidden></p></div>
+    <div class="tools">
+      <button type="button" class="action" id="hint" aria-controls="clue" aria-expanded="false">Hint</button>
+      <button type="button" class="action" id="retry">Retry</button>
+      <button type="button" class="action" id="solve">Solution</button>
+      <button type="button" class="action" id="next">Next →</button>
+    </div>
+    <div class="extras">
+      <button type="button" id="plain" aria-pressed="false">Plain pieces</button>
+      <button type="button" id="copy">Copy puzzle link</button>
+    </div>
+    <p id="notice" role="status"></p>
+    <input id="permalink" type="url" readonly hidden aria-label="Puzzle link to copy">
+    <div class="counter"><span id="tally"></span><div id="progress" aria-hidden="true"></div></div>
+  </div>
+</div>
+<footer>
+  <details id="guide"><summary>How to play</summary>
+    <p id="instructions">Find the move that checks the other king and leaves no legal reply. Gold plays White and Gray plays Black. Your side starts at the bottom. Select a piece, then a destination. Dots show moves and rings show captures. Select the same piece twice to let go.</p>
+    <p>Use Tab to reach the board. Move with the arrow keys, choose with Enter or Space and cancel with Escape. A missed try puts the pieces back. Your solved count lasts until you close or reload the page.</p>
+    <p>The first seven puzzles come from opening traps and a classic finish. The next seven are original compositions. Once loaded, the game needs no connection.</p>
+  </details>
+  <a id="album" href="cards/"><img width="36" height="36" alt="" src="cards/01-knight-portrait.png"><span>Seven picture cards</span></a>
+  <a id="office" target="_blank" rel="noopener noreferrer">Open on the Office board ↗</a>
+</footer>
+<details id="credits"><summary>Pieces, rules &amp; type</summary><p>Pixel pieces from the Office Noun chessboard. Chess rules by chess.js. Barlow and Barlow Condensed by the Barlow Project Authors.</p><p><a href="../LICENSE-chess.js.txt">Chess rules license</a> · <a href="../../pickle/fonts/OFL.txt">Font license</a></p></details>
+<footer><a href="/">Office Noun</a><a href="../">Play a full game</a><a href="/pickle/">Pickleball Noun</a></footer>
+</main>
+<script type="module" src="lunch.js"></script>
+</body>
+</html>
