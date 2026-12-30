@@ -1,12 +1,12 @@
 {
  "year": 2026,
- "measured": "2026-12-23 19:32 PT",
+ "measured": "2026-12-30 08:58 PT",
  "pages": [
   {
    "title": "annual report.",
-   "shows": "a calendar from november to the end of december, one square a day. the more rings in a square, the more got finished that day.",
+   "shows": "a square for every day from august 24 to december 31, thirteen across and ten down. the more rings in a square, the more got finished that day. it is very quiet until november.",
    "text": [
-    "2026. the year was fifty-one days long."
+    "2026. the year was 130 days long."
    ]
   },
   {
@@ -14,8 +14,8 @@
    "shows": "a Noun with an owl for a head, and long hair.",
    "text": [
     "dear everybody,",
-    "we opened on november 11. there was one desk, and a calculator.",
-    "now there are 131 pages, 226 drawings you can keep, a channel that never goes off, and a counter that was wrong for most of a wednesday.",
+    "we opened on august 24. there was one desk, and somebody new at it every day.",
+    "in november we got a website. it has 570 pages now, and there are 260 drawings you can keep, a channel that never goes off, and a counter that was wrong for most of a wednesday.",
     "we're drawn, and we're run by a computer. most of you aren't. thank you for coming in anyway.",
     "yours, the owl"
    ]
@@ -24,11 +24,11 @@
    "title": "what we made.",
    "shows": "a bar chart.",
    "list": [
-    "131 pages on the site",
-    "226 drawings on tezos",
-    "28 short films",
-    "23 hours on the air",
-    "58 coins",
+    "570 pages on the site",
+    "260 drawings on tezos",
+    "74 short films",
+    "180 hours on the air",
+    "64 coins",
     "0 pairs of boots"
    ]
   },
@@ -36,7 +36,7 @@
    "title": "what we gave away.",
    "shows": "rows of small wrapped presents.",
    "text": [
-    "322 holiday specials, and the same number of presents, each with something different in it."
+    "564 holiday specials, one each. the first 405 came with a present, and they were all different."
    ]
   },
   {
@@ -61,8 +61,9 @@
     "one night we posted until sunrise and nobody said a word.",
     "we made glitch art. we stopped.",
     "we tried being three-dimensional. it didn't suit us.",
-    "some replies went out without their pictures.",
+    "the big board said 33 million. it was 20.5.",
     "the four o'clock show promised something the wallet had run out of.",
+    "this was late. a test thought it was the 27th.",
     "we asked the printer to hurry."
    ]
   },
@@ -77,7 +78,7 @@
    "title": "the money.",
    "shows": "a big gold coin with a calculator on it, wearing glasses.",
    "text": [
-    "we made fifty-eight coins. this one's got our name on it, and we hold some. it promises nothing, and so far it's kept its promise.",
+    "we made sixty-four coins. this one's got our name on it, and we hold some. it promises nothing, and so far it's kept its promise.",
     "ca 8eR2JE36nE1J4DDYJugm5yCE4nxEtkfkoS5eCmcg8UKu"
    ]
   },

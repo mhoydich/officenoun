@@ -75,12 +75,13 @@ export async function redraw(from, out = path.join(ROOT, "public/annual-report")
     colors.push("#" + magick(png, "-format", "%[hex:p{6,6}]", "info:").trim().slice(0, 6).toLowerCase());
   }
   await writeFile(path.join(out, "colors.json"), JSON.stringify(colors) + "\n");
-  /* the card is cut out of the cover: its title, its line, its calendar and our handle. no type set here */
+  /* the card is cut out of the cover: its title, its line, its squares and what they mean, and our handle. no type set here */
   const cut = (geo, ...more) => ["(", pngs[0], "-crop", geo, "+repage", ...more, ")"], card = path.join(out, "card.jpg");
   magick("-size", "1200x630", "xc:" + colors[0],
     ...cut("920x160+50+50", "-resize", "590x"), "-geometry", "+32+178", "-composite",
     ...cut("990x50+62+210", "-fuzz", "8%", "-trim", "+repage", "-resize", "566x"), "-geometry", "+46+306", "-composite",
-    ...cut("896x976+88+292", "-resize", "x590"), "-geometry", "+636+20", "-composite",
+    ...cut("929x713+72+330", "-resize", "520x"), "-geometry", "+640+100", "-composite",
+    ...cut("930x60+68+1148", "-fuzz", "8%", "-trim", "+repage", "-resize", "x26"), "-geometry", "+640+522", "-composite",
     ...cut("210x44+66+1268"), "-geometry", "+46+560", "-composite",
     "-strip", "-sampling-factor", "4:4:4", "-quality", "90", card);
   if (has) await copyFile(words, dataFile);
