@@ -11,7 +11,9 @@ station="$PWD/Resources/Station"
 shared=(Phone/{Look,Strike,Cast,Horse,Nameplate}.swift)
 case "${1:-offline}" in
     offline)
-        "${swift[@]}" Core/*.swift Tests/{Core,Gallery,Nap,Puck,NewHere,LookUp}Checks.swift Tests/PuckPlayers.swift -o "$work/core"
+        "${swift[@]}" Core/*.swift Tests/{Core,FairPlay,Gallery,Nap,Puck,NewHere,LookUp,Pocket,Rooms,Front,Door}Checks.swift Tests/PuckPlayers.swift Tests/LookUpNights.swift Tests/DoorMoments.swift -o "$work/core"
+        # The page for phones without the app has the same rules in JavaScript, so this writes down what ours say.
+        if command -v node >/dev/null; then export OFFICE_MOMENTS="$work/moments"; fi
         if [[ -n "${OFFICE_GUIDE:-}" ]]; then
             "$work/core" "$station" "$OFFICE_GUIDE"
         else
@@ -21,14 +23,18 @@ case "${1:-offline}" in
             OfficeNoun.xcodeproj/project.pbxproj
         xmllint --noout --nonet OfficeNoun.xcodeproj/xcshareddata/xcschemes/*.xcscheme
         if command -v node >/dev/null; then
-            node --test Tests/connect.test.mjs
+            node --test Tests/connect.test.mjs Tests/door.test.mjs
         else
-            echo "Skipped the App Store Connect checks: they need Node."
+            echo "Skipped the App Store Connect and side door checks: they need Node."
         fi
         ;;
     live)
         "${swift[@]}" Core/*.swift App/Playback.swift Tests/LiveChecks.swift -o "$work/live"
         "$work/live"
+        ;;
+    track)
+        "${swift[@]}" Core/Track.swift Tests/TrackDump.swift -o "$work/track"
+        "$work/track" | node Tests/track.mjs
         ;;
     parity)
         "${swift[@]}" Core/*.swift Tests/RosterDump.swift -o "$work/dump"
@@ -54,5 +60,5 @@ case "${1:-offline}" in
         "${swift[@]}" -D STATION_RENDER Core/*.swift "${sources[@]}" Tests/Render.swift -o "$work/render"
         "$work/render" "$station" "${2:-Local/AppStore-Screenshots}" --screenshots
         ;;
-    *) echo "Usage: Tools/check.sh [offline|live|parity [repository]|render [output]|screenshots [output]]" >&2; exit 2 ;;
+    *) echo "Usage: Tools/check.sh [offline|live|track|parity [repository]|render [output]|screenshots [output]]" >&2; exit 2 ;;
 esac

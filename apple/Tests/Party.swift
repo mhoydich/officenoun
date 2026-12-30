@@ -69,10 +69,15 @@ final class Party: XCTestCase {
         }
     }
 
+    /// It's for anybody's browser. These two have got the app, so they take the same letters and number to its own door.
     @MainActor private func square() -> String? {
         guard let screen = CIImage(image: XCUIScreen.main.screenshot().image) else { return nil }
         let camera = CIDetector(ofType: CIDetectorTypeQRCode, context: nil, options: [CIDetectorAccuracy: CIDetectorAccuracyHigh])
-        return camera?.features(in: screen).compactMap { ($0 as? CIQRCodeFeature)?.messageString }.first { $0.hasPrefix("officenoun://join/") }
+        let squares = camera?.features(in: screen).compactMap { ($0 as? CIQRCodeFeature)?.messageString } ?? []
+        return squares.compactMap { said in
+            guard said.hasPrefix("http://"), let key = said.split(separator: "#").last, key.count == 10 else { return said.hasPrefix("officenoun://join/") ? said : nil }
+            return "officenoun://join/\(key.prefix(4))/\(key.suffix(6))"
+        }.first
     }
     #else
     private var first: Bool { seat == "one" }

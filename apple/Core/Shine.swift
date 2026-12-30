@@ -63,6 +63,13 @@ struct Shine: Sendable {
         }
         return (swell(left.much, (now.much - rest) * soft), swell(left.hot, now.much * soft))
     }
+
+    /// How much light there is in a bar or a bell this long after it was hit. It's a third of a second before it starts to go,
+    /// so however hard anybody's slapping it, that can't flash more than three times in a second either.
+    static func struck(_ ago: TimeInterval, held: Bool = false, lasts: TimeInterval) -> Double {
+        let left = ago < 0.34 ? 1 - 0.25 * max(0, ago) : 0.915 * exp((0.34 - ago) / lasts)
+        return max(held ? 0.62 : 0, left < 0.01 ? 0 : left)
+    }
 }
 
 extension Part {

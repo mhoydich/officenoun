@@ -244,3 +244,16 @@ struct ArcadeWorldSnapshot: Codable, Equatable, Sendable {
     var bells: BellChoirSnapshot
     var quiz: QuizSnapshot
 }
+
+extension ArcadeWorldSnapshot {
+    /// What one phone is sent. While a question's open it doesn't get the answer or what anybody else picked, only that they have:
+    /// the television knows both, and a phone that's told could be made to say.
+    func sealed(for viewer: UUID) -> ArcadeWorldSnapshot {
+        guard quiz.phase == .question, let question = quiz.question else { return self }
+        var copy = self
+        copy.quiz.question = QuizQuestion(id: question.id, category: question.category, prompt: question.prompt, options: question.options,
+                                          correctIndex: -1, explanation: "", lessonCard: question.lessonCard, nounDay: question.nounDay)
+        for player in quiz.answers.keys where player != viewer { copy.quiz.answers[player] = -1 }
+        return copy
+    }
+}

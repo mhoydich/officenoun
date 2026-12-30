@@ -36,7 +36,7 @@ gh workflow run office-noun-apple-release.yml --ref apple/testflight -f platform
 
 The run goes green when testers can install the build. Leave out `mode` for a practice run that stops before signing. The build number is the run number × 100, plus the attempt.
 
-Add `-f coin=true` for a build with our own coin in the gift shop. Apple is told it's for internal testing only and won't let it go to outside testers or the store, and the notes testers read say so at the top. Leave it out for anything that might go further: that build has the owl on the coin, and the script stops if it finds our coin's address in it.
+Add `-f coin=true` for a build with our own coin in the gift shop, and channel one on the television, which has that coin's numbers on it for most of the day. Apple is told it's for internal testing only and won't let it go to outside testers or the store, and the notes testers read say so at the top. Leave it out for anything that might go further: that build has the owl on the coin and only The Walls on the television, and the script stops if it finds our coin's address in it.
 
 GitHub is often short of Macs, and gives up on a run that has waited 15 minutes. Add `-f mac=macos-26-intel` then. Those are slower but nearly always free, and what they build is the same.
 
@@ -71,7 +71,7 @@ If the app ever needs an entitlement, archive with `CODE_SIGN_STYLE=Manual CODE_
 - **Seller.** With a personal account the store shows the account holder's legal name. Changing to a company later is slow, and once people sign in with Apple it means moving every account.
 - **EU.** The account holder answers the trader question under **Business → Compliance**. A trader's address, phone and email are shown to customers there.
 - **Dates.** New age-rating questions are due by January 12, 2027. From April 2027, uploads need the iOS 27 SDK and submissions need iPhone Duo screenshots.
-- **What it says about money.** The review notes and the description say there's no cryptocurrency in the app, and in the store's version there isn't. Anything that changes that has to change them in the same submission.
+- **What it says about money.** The review notes and the description say there's no cryptocurrency in the app, and in the store's version there isn't. Anything that changes that has to change them in the same submission. Channel one would: the coin's price and address are on the screen most of the time. So the store's version hasn't got it (`Lobby.everything`). A story in the office paper with money anywhere in it is left out of every version.
 
 ## The listing
 
@@ -103,6 +103,9 @@ If the app ever needs an entitlement, archive with `CODE_SIGN_STYLE=Manual CODE_
 > YOUR PASS
 > You're somebody new every day, from midnight in El Segundo, California. Send your visitor's pass to a friend, or keep today's visitor on your Home Screen.
 >
+> THE FRONT DESK
+> Pull down and you've taken a step back, to where the night guard sits. You can see what's on, who's clocked in today and what's in the office paper, and look in on four more rooms: everybody who's ever worked here, a class that never stops, some short films, and a horse race every five minutes. Touch a bell if you'd like to be told each morning who's clocked in.
+>
 > THE TELEVISION
 > Turn the phone on its side and it's a channel, with the same pictures on it all day and all night.
 >
@@ -116,11 +119,13 @@ If the app ever needs an entitlement, archive with `CODE_SIGN_STYLE=Manual CODE_
 >
 > No sign-in, no ads, nothing to buy, and nobody's tracking you.
 
-**App privacy**: "No, we do not collect data from this app." No tracking. What look up sends stays on your own Wi-Fi, between the phone and the television. The one required-reason API is `UserDefaults` (`CA92.1`), for what you've chosen in the app.
+**App privacy**: "No, we do not collect data from this app." No tracking. What look up sends stays on your own Wi-Fi, between the phone and the television. The one required-reason API is `UserDefaults` (`CA92.1`), for what you've chosen in the app and when you were last in.
+
+**Notifications** are local, and they don't change that answer. The phone makes them itself, a week at a time, from the roster and the timetable it already has. It only asks once somebody's touched a bell. There's no server behind them, nothing about them leaves the phone, and they need no entitlement. The race at the track is run from a public random number (drand), and asking for one says nothing about who's asking. The privacy page has to say all of this before the build goes to outside testers.
 
 ## Age rating: 13+
 
-Answer from the walls as they are on the day. As of December 28, 2026:
+Answer from the walls as they are on the day, and from the films and the paper, which come from the site as well. As of December 28, 2026:
 
 | Question | Answer |
 | --- | --- |
@@ -151,6 +156,9 @@ Screenshots have to suit a four-year-old whatever the rating is, so nothing with
 > 5. Tap the moon for four games. The first three are played by people in the same room on one phone, and nothing is sent anywhere. New here is held to the forehead: tip it down for a right answer and up for a miss, or tap the bottom and top halves of the screen.
 > 6. The fourth, look up, needs Office Noun on an Apple TV or a Mac on the same Wi-Fi. Open its games there, then "look up" on the phone, and type the six digits from the television. That's when iOS asks about the local network. The phone tells the television a name you've chosen and what your fingers are doing, and it talks to nothing else. Nobody bets on the horses and there's nothing to win.
 > 7. The widget shows today's visitor.
+> 8. Pull down in the room, or tap "desk" at the top right, for the front desk. It shows what's on now, today's visitor, the office paper, and four rooms: colleagues, a lecture hall, short films, and a race between eight cartoon horses every five minutes. Nobody bets on them and there's nothing to win. Swipe up, or tap the small picture of the room, to go back.
+> 9. After the first time you open it, the app starts with a time card, for three seconds at most. Tap to skip it.
+> 10. The bells at the front desk are for notifications, and tapping one is the only thing that asks for permission. There aren't any the first time the app's opened. One sends a notification each morning with that day's visitor, and the others a minute before something starts. They're scheduled on the phone and there's no server.
 >
 > Background audio is used for Picture in Picture and AirPlay. Start the channel and go to the Home Screen to see it.
 >

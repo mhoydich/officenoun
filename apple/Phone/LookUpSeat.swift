@@ -56,12 +56,16 @@ extension LookUp {
     struct Announced: ViewModifier {
         let words: String
         @Environment(\.accessibilityVoiceOverEnabled) private var spoken
+        @State private var said = ""
 
         func body(content: Content) -> some View {
             content.task(id: words) {
                 guard spoken else { return }
                 try? await Task.sleep(for: .seconds(0.7))
-                if !Task.isCancelled { AccessibilityNotification.Announcement(words).post() }
+                guard !Task.isCancelled else { return }
+                // If he's only thought of something else, that's all he needs to say.
+                AccessibilityNotification.Announcement(words.hasPrefix(said) ? String(words.dropFirst(said.count)) : words).post()
+                said = words
             }
         }
     }

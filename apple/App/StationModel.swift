@@ -152,7 +152,10 @@ final class StationModel: ObservableObject {
             showToast("Programme has already started")
             return
         }
-        let status = await reminders.schedule(for: programme)
+        guard let status = try? await reminders.schedule(for: programme) else {
+            showToast("That reminder didn’t take. Try it again")
+            return
+        }
         reminderPermission = status
         if status == .authorized {
             list.add(programme)
@@ -285,7 +288,7 @@ final class StationModel: ObservableObject {
         for (old, new) in savedReminders.moved(in: fresh, at: now) {
             reminders.remove(programmeID: old.id)
             var followed: Programme?
-            if let new, reminderPermission == .authorized, await reminders.schedule(for: new) == .authorized { followed = new }
+            if let new, reminderPermission == .authorized, (try? await reminders.schedule(for: new)) == .authorized { followed = new }
             var list = savedReminders
             list.remove(old.id)
             if let followed { list.add(followed) }

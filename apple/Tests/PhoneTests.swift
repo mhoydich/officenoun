@@ -1,5 +1,6 @@
 import AVFoundation
 import Metal
+import os
 import SwiftUI
 import UIKit
 import XCTest
@@ -56,13 +57,16 @@ final class PhoneTests: XCTestCase {
         XCTAssertNotNil(UIFont(name: "Jost-Bold", size: 20))
         let sounds = try phone().appendingPathComponent("Sounds")
         let score = try JSONDecoder().decode(Score.self, from: Data(contentsOf: sounds.appendingPathComponent("Score.json")))
-        for kind in Picture.Kind.allCases {
-            let tune = try AVAudioPlayer(contentsOf: sounds.appendingPathComponent(kind.rawValue + ".m4a"))
-            let notes = try XCTUnwrap(score.tunes[kind.rawValue], kind.rawValue)
-            XCTAssertEqual(tune.duration, Round.each, accuracy: 0.2, kind.rawValue)
-            XCTAssertTrue(notes.count > 8 && notes.allSatisfy { $0.at >= 0 && $0.at < tune.duration }, kind.rawValue)
-            for key in try XCTUnwrap(score.glass[kind.rawValue]) { XCTAssertNoThrow(try AVAudioPlayer(contentsOf: sounds.appendingPathComponent("glass-\(key).m4a"))) }
+        for (name, notes) in score.tunes {
+            let tune = try AVAudioPlayer(contentsOf: sounds.appendingPathComponent(name + ".m4a"))
+            XCTAssertEqual(tune.duration, Round.each, accuracy: 0.2, name)
+            XCTAssertTrue(notes.count > 8 && notes.allSatisfy { $0.at >= 0 && $0.at < tune.duration }, name)
+            for key in try XCTUnwrap(score.glass[name], name) { XCTAssertNoThrow(try AVAudioPlayer(contentsOf: sounds.appendingPathComponent("glass-\(key).m4a"))) }
         }
+        // They take turns, and between them every one of them gets played.
+        let band = Sounds(folder: sounds), turns = Picture.Kind.allCases.flatMap { kind in (0..<12).map { band.tune(for: kind, turn: $0) } }
+        XCTAssertEqual(Set(turns), Set(score.tunes.keys))
+        XCTAssertTrue(Picture.Kind.allCases.allSatisfy { band.tune(for: $0, turn: 0) == $0.rawValue })
         for small in Sounds.Small.allCases.map(\.rawValue) + (0..<4).map({ "step-\($0)" }) + ["air"] {
             XCTAssertNoThrow(try AVAudioPlayer(contentsOf: sounds.appendingPathComponent(small + ".m4a")), small)
         }
@@ -200,13 +204,24 @@ final class PhoneTests: XCTestCase {
         stand(2, .line)
         XCTAssertEqual(museum.says?.hasPrefix("that’s you"), true)
         stand(3, .line)
-        XCTAssertTrue(welcome.next == .done && museum.winks == 1)
+        XCTAssertTrue(welcome.next == .desk && museum.winks == 1)
+        stand(4, .line)
+        XCTAssertEqual(museum.says?.contains("front desk"), true)
+        XCTAssertEqual(welcome.next, .done)
         // Tomorrow's another joke. Today's has been told.
         for on in 0..<3 { stand(on, .lamp) }
         try await Task.sleep(for: .seconds(1.4))
         XCTAssertNil(museum.switchedOff)
         XCTAssertEqual(Welcome(museum: museum, memory: memory).next, .done, "and he remembers you")
         XCTAssertTrue(museum.regular)
+        // If you've been to the desk already, there's no need to tell you where it is.
+        try await until(5) { museum.says?.contains("front desk") != true }
+        memory.set(Welcome.Thing.desk.rawValue, forKey: "met")
+        memory.set(true, forKey: "desk")
+        let again = Welcome(museum: museum, memory: memory)
+        stand(5, .line)
+        XCTAssertEqual(again.next, .done)
+        XCTAssertNotEqual(museum.says?.contains("front desk"), true)
         museum.close()
     }
 
@@ -217,6 +232,35 @@ final class PhoneTests: XCTestCase {
     }
 
     // MARK: Every size of phone, and every size of type
+
+    /// What's on the walls comes in four small letters. They're only sent for once, and not at all if they've just been read.
+    @MainActor func testTheListIsOnlySentForOnce() async throws {
+        let folder = folder(), setup = URLSessionConfiguration.ephemeral, rooms = 0..<2, places = 0..<rooms.count * Round.perRoom
+        defer { try? FileManager.default.removeItem(at: folder) }
+        setup.protocolClasses = [Postman.self]
+        func letter(_ name: String, _ lines: [[String: Any]]) throws -> Data { try JSONSerialization.data(withJSONObject: [name: lines]) }
+        let bag = [
+            GalleryReader.show: try letter("pieces", places.map { ["slug": "p\($0)", "c": "KT1", "t": "\($0)", "name": "Picture \($0)", "by": "Somebody", "kind": "cat", "how": "bought", "line": "it's a cat.", "know": "they made it.", "part": $0 / Round.perRoom + 1] }),
+            GalleryReader.guide: try letter("guide", rooms.map { ["at": Date(timeIntervalSince1970: Round.opening + Double(100 + $0) * 360).formatted(Date.ISO8601FormatStyle(includingFractionalSeconds: true)), "part": $0 + 1, "of": rooms.count] }),
+            GalleryReader.sizes: try letter("pieces", places.map { ["c": "KT1", "t": "\($0)", "pic": "kt1-\($0).webp", "w": 400, "h": 400] }),
+            GalleryReader.notes: try letter("pieces", [["c": "KT1", "t": "0", "year": 2022]])
+        ]
+        let picture = UIImage(cgImage: Self.drawing(8, 8)).pngData()!, began = Date()
+        Postman.bag.withLock { $0 = bag }
+        Postman.picture.withLock { $0 = picture }
+        func visit(after wait: TimeInterval) async -> Int {
+            Postman.sent.withLock { $0 = [] }
+            let museum = Museum(store: GalleryStore(folder: folder, session: URLSession(configuration: setup)), clock: { began.addingTimeInterval(wait) })
+            await museum.open()
+            museum.close()
+            XCTAssertEqual(museum.gallery?.count, places.count, "and there are pictures")
+            return Postman.sent.withLock { $0.count { bag[$0] != nil } }
+        }
+        let first = await visit(after: 0), again = await visit(after: 60), later = await visit(after: 3600)
+        XCTAssertEqual(first, 4, "there's nothing up yet")
+        XCTAssertEqual(again, 0, "they've only just been read")
+        XCTAssertEqual(later, 4, "somebody may have rehung it")
+    }
 
     @MainActor func testTheRoomFitsEveryPhone() async throws {
         let walls = folder(), memory = try XCTUnwrap(UserDefaults(suiteName: "room")), resources = try phone(), library = try library()
@@ -301,6 +345,7 @@ final class PhoneTests: XCTestCase {
         for piece in [pieces.head, pieces.body, pieces.frames] { XCTAssertEqual(piece?.width, 384) }
         var heard: Band?
         Band.byHand = { heard = $0 }
+        Band.manners = .asked // whoever had the museum last may have left the sound off
         defer { Band.byHand = nil }
         let shift = Shift(band: Band(folder: folder.appendingPathComponent("Sounds")))
         shift.begin()
@@ -321,6 +366,7 @@ final class PhoneTests: XCTestCase {
         Look.bringFonts(from: folder)
         var heard: Band?
         Band.byHand = { heard = $0 }
+        Band.manners = .asked // whoever had the museum last may have left the sound off
         Flip.fixed = [false, false, true]
         defer { (Band.byHand, Flip.fixed) = (nil, []) }
         let flip = Flip(band: Band(folder: folder.appendingPathComponent("Sounds")))
@@ -333,7 +379,13 @@ final class PhoneTests: XCTestCase {
         XCTAssertGreaterThan(heard?.pull(4800).left.map(abs).max() ?? 0, 0.05, "it lands")
         await flip.toss(0, still: true)
         XCTAssertTrue(!flip.dark && !flip.headsUp && flip.run == 2)
-        await flip.toss(0, still: false)
+        let up = Flip.Spot(size: CGSize(width: 393, height: 852), top: 59, bottom: 34), last = Task { await flip.toss(0, still: false) }
+        _ = await within(3) { flip.flying }
+        // Gold, brown, gold, brown, eight times a second, isn't safe for everybody. So it's a blur until it comes down, with the whole of the light and the dark in it.
+        let left = CACurrentMediaTime(), seen = (1...6).map { flip.scene(up, at: left + Double($0) * 0.1, shutter: 0, tilt: .zero, still: false) }.filter(\.tossed)
+        XCTAssertTrue(seen.count > 3 && seen.allSatisfy { $0.turn.y - $0.turn.x > .pi * 0.99 }, "in the air it’s a blur")
+        XCTAssertEqual([0, 0.5, 1].map(Flip.blur), [0, 1, 0], "and not before, or after")
+        await last.value
         XCTAssertTrue(flip.headsUp && flip.run == 1)
 
         let art = try XCTUnwrap(Look.sprite(folder.appendingPathComponent("Guard.png"))), glasses = try XCTUnwrap(Look.sprite(folder.appendingPathComponent("Glasses.png")))
@@ -409,7 +461,7 @@ final class PhoneTests: XCTestCase {
     /// Nor does running a finger up the glass, and the lowest bar's right at the foot of the phone.
     @MainActor func testARunUpTheGlassDoesntSendYouHome() async throws {
         let was = Usher.cable
-        Usher.cable = { _ in Wire() }
+        Usher.cable = { _ in TinCan() }
         defer { Usher.cable = was }
         try await stays(LookUp { })
     }
@@ -427,10 +479,11 @@ final class PhoneTests: XCTestCase {
 
     // MARK: Look up
 
-    /// As soon as it's true, or not at all.
+    /// As soon as it's true, or not at all. A borrowed Mac can stop dead for a few seconds, and then the time's up before anybody's had a look, so the looks are counted as well.
     @MainActor private func within(_ seconds: Double, _ so: () -> Bool) async -> Bool {
         let end = Date.now.addingTimeInterval(seconds)
-        while Date.now < end, !so() { try? await Task.sleep(for: .milliseconds(20)) }
+        var looks = 0
+        while Date.now < end || looks < Int(seconds * 25), !so() { try? await Task.sleep(for: .milliseconds(20)); looks += 1 }
         return so()
     }
 
@@ -461,7 +514,7 @@ final class PhoneTests: XCTestCase {
     }
 
     /// An usher with nothing to remember, and somebody to send him home afterwards.
-    @MainActor private func hired(_ wire: Wire) throws -> (Usher, home: () -> Void) {
+    @MainActor private func hired(_ wire: TinCan) throws -> (Usher, home: () -> Void) {
         let was = Usher.cable, box = "look-up-" + UUID().uuidString, memory = try XCTUnwrap(UserDefaults(suiteName: box))
         Usher.cable = { _ in wire }
         let usher = Usher(memory: memory), going = Task { await usher.open() }
@@ -470,7 +523,7 @@ final class PhoneTests: XCTestCase {
 
     /// It was the one upstairs all along, and they only found out by trying the number.
     @MainActor func testYouCanGoBackForTheOtherTelevision() async throws {
-        let wire = Wire(), (usher, home) = try hired(wire)
+        let wire = TinCan(), (usher, home) = try hired(wire)
         defer { home() }
         let here = DiscoveredHost(id: "a", serviceName: "a", roomCode: "KEY5", hostName: "The living room"), there = DiscoveredHost(id: "b", serviceName: "b", roomCode: "B2WX", hostName: "Upstairs")
         usher.press()
@@ -500,7 +553,7 @@ final class PhoneTests: XCTestCase {
 
     /// The number's wrong, and then it's right, and then the Wi-Fi goes, and then the television does.
     @MainActor func testHeKeepsYourSeat() async throws {
-        let wire = Wire(), (usher, home) = try hired(wire)
+        let wire = TinCan(), (usher, home) = try hired(wire)
         defer { home() }
 
         XCTAssertEqual(usher.page, .ask)
@@ -550,20 +603,21 @@ final class PhoneTests: XCTestCase {
     }
 
     /// In by the square, and you're happy with who you are.
-    @MainActor private func seat(_ usher: Usher, _ wire: Wire, _ engine: ArcadeEngine, _ game: ArcadeGameID) async {
+    /// The television goes on talking all the while, the way they do. If it only said something once, and this Mac stopped to think for a few seconds, the phone would be right to say it's gone.
+    @MainActor private func seat(_ usher: Usher, _ wire: TinCan, _ engine: ArcadeEngine, _ game: ArcadeGameID) async {
         usher.invited(Invitation(code: "KEY5", number: "482915"))
         wire.say(engine, game)
         wire.line = .on
-        let inside = await within(3) { usher.page == .you }
-        XCTAssertTrue(inside)
+        let inside = await within(3) { wire.say(engine, game); return usher.page == .you }
+        XCTAssertTrue(inside, "asked who you are: \(usher.page)")
         usher.press()
-        let seated = await within(5) { usher.page == .seat }
-        XCTAssertTrue(seated)
+        let seated = await within(5) { wire.say(engine, game); return usher.page == .seat }
+        XCTAssertTrue(seated, "sat down: \(usher.page)")
     }
 
     /// Somebody's pressed home on the remote. The line's still open, and there's nobody at the other end of it.
     @MainActor func testNobodyIsLeftPressingAButtonThatDoesNothing() async throws {
-        let wire = Wire(), (usher, home) = try hired(wire)
+        let wire = TinCan(), (usher, home) = try hired(wire)
         defer { home() }
         let engine = ArcadeEngine(lessons: try library().lessons, today: 127), horse = engine.derby.runners[0].id
         await seat(usher, wire, engine, .derby)
@@ -593,11 +647,11 @@ final class PhoneTests: XCTestCase {
 
     /// The Wi-Fi went just as you answered. If the television never heard it, you haven't answered.
     @MainActor func testAnAnswerThatNeverGotThereCanBeGivenAgain() async throws {
-        let wire = Wire(), (usher, home) = try hired(wire)
+        let wire = TinCan(), (usher, home) = try hired(wire)
         defer { home() }
         let lessons = try library().lessons
         var engine = ArcadeEngine(lessons: lessons, today: 127)
-        _ = engine.apply(.quizStart, from: wire.me.id, players: [Wire.television, wire.me], lessons: lessons, today: 127)
+        _ = engine.apply(.quizStart, from: wire.me.id, players: [TinCan.television, wire.me], lessons: lessons, today: 127)
         await seat(usher, wire, engine, .quiz)
 
         usher.choose(2)
@@ -606,20 +660,128 @@ final class PhoneTests: XCTestCase {
         XCTAssertEqual(usher.chosen?.plate, 2, "you only get one")
         wire.line = .off(.lost)
         let trying = await within(3) { wire.asked.count == 2 }
-        XCTAssertTrue(trying)
+        XCTAssertTrue(trying, "has another go: \(wire.asked.count), \(usher.page)")
         wire.say(engine, .quiz)
         wire.line = .on
-        let back = await within(3) { usher.page == .seat && usher.chosen == nil }
-        XCTAssertTrue(back)
+        let back = await within(3) { wire.say(engine, .quiz); return usher.page == .seat && usher.chosen == nil }
+        XCTAssertTrue(back, "back where you were: \(usher.page), \(String(describing: usher.chosen))")
         usher.choose(1)
         XCTAssertEqual(usher.chosen?.plate, 1)
     }
 
-    /// A real television and two real phones, and they're all in here. Only on the simulator, because a phone in somebody's hand would stop and ask them about the network.
+    /// If you go off somewhere while he's looking he stops, and he takes it up again when you're back. He's never lost one he hadn't found.
+    @MainActor func testHeDoesntLookBehindYourBack() async throws {
+        let wire = TinCan(), (usher, home) = try hired(wire)
+        defer { home() }
+        func gone() async { usher.hold(gone: true); let going = Task { await usher.open() }; try? await Task.sleep(for: .milliseconds(60)); going.cancel() }
+
+        usher.hold(gone: true)
+        XCTAssertEqual(wire.left, 0, "he wasn’t looking for anything")
+        usher.press()
+        usher.hold(gone: false)
+        XCTAssertEqual(wire.line, .looking, "somebody’s only pulled the clock down")
+        usher.hold(gone: true)
+        XCTAssertEqual(wire.line, .quiet)
+        await gone()
+        XCTAssertEqual(wire.line, .looking)
+        XCTAssertEqual(usher.page, .looking)
+
+        wire.rooms = [DiscoveredHost(id: "a", serviceName: "a", roomCode: "KEY5", hostName: "The living room")]
+        let found = await within(5) { usher.page == .number }
+        XCTAssertTrue(found)
+        for digit in [4, 8] { usher.key(digit) }
+        await gone()
+        XCTAssertEqual(usher.digits, "48", "it’s where you left it")
+        XCTAssertEqual(usher.page, .number)
+
+        // And if he was halfway in, he tries the same one again.
+        for digit in [2, 9, 1, 5] { usher.key(digit) }
+        await gone()
+        XCTAssertEqual(wire.asked, Array(repeating: Invitation(code: "KEY5", number: "482915"), count: 2))
+    }
+
+    /// You're in one room, and somebody shows you the square for another. If the number's no good, it's the other one's number you're asked for.
+    @MainActor func testTheSquareIsForTheOtherTelevision() async throws {
+        let wire = TinCan(), (usher, home) = try hired(wire)
+        defer { home() }
+        let engine = ArcadeEngine(lessons: try library().lessons, today: 127), there = Invitation(code: "B2WX", number: "111111")
+        usher.press()
+        usher.go(DiscoveredHost(id: "a", serviceName: "a", roomCode: "KEY5", hostName: "The living room"))
+        for digit in [4, 8, 2, 9, 1, 5] { usher.key(digit) }
+        wire.say(engine, .derby)
+        // It's said yes, and he hasn't so much as blinked.
+        wire.line = .on
+        usher.invited(there)
+        XCTAssertEqual(wire.left, 1, "out of one before he’s into the other")
+        XCTAssertEqual(wire.asked.last, there)
+        wire.line = .off(.wrongNumber)
+        let shaken = await within(3) { usher.wrong == 1 }
+        XCTAssertTrue(shaken)
+        XCTAssertEqual(usher.page, .number)
+        XCTAssertEqual(usher.room?.roomCode, "B2WX")
+        XCTAssertEqual(usher.digits, "")
+    }
+
+    /// The television hung up without saying why. He has another go, and if that's no better it might be the number, so you get to look at the keys again.
+    @MainActor func testYouCanAlwaysTypeAnotherNumber() async throws {
+        let wire = TinCan(), (usher, home) = try hired(wire), wrong = Invitation(code: "KEY5", number: "111111")
+        defer { home() }
+        usher.invited(wrong)
+        for _ in 1...2 {
+            wire.line = .off(.lost)
+            let told = await within(3) { usher.page == .trouble(.lost) }
+            XCTAssertTrue(told, "\(usher.page)")
+            usher.press()
+        }
+        XCTAssertEqual(wire.asked, [wrong, wrong])
+        XCTAssertEqual(usher.page, .looking)
+        XCTAssertEqual(wire.line, .looking)
+    }
+
+    /// Anybody can say they're a television. If it's talking rubbish, everything still draws and he's still there afterwards.
+    @MainActor func testAPhoneOnlyShrugsAtRubbish() async throws {
+        (Cast.folder, Cast.roster) = (try phone(), try library().roster)
+        let wire = TinCan(), (usher, home) = try hired(wire)
+        defer { home() }
+        let window = UIWindow(windowScene: try XCTUnwrap(UIApplication.shared.connectedScenes.first as? UIWindowScene)), spot = Spot(size: CGSize(width: 375, height: 667), top: 20, bottom: 0, dots: 2)
+        window.rootViewController = UIHostingController(rootView: ZStack { LookUp.Glow(usher: usher); LookUp.Seat(usher: usher, spot: spot, still: false) })
+        window.isHidden = false
+        defer { window.isHidden = true }
+        let lessons = try library().lessons, long = String(repeating: "Ω", count: 6000)
+        var engine = ArcadeEngine(lessons: lessons, today: 127)
+        await seat(usher, wire, engine, .derby)
+
+        for horse in [2, -1, .max] {
+            let runner = engine.derby.runners[0]
+            engine.derby.runners = (0..<300).map { DerbyRunnerState(id: $0 % 40 - 3, lane: .max, jockeyDay: .min, progress: 1e300, speed: -1e300, strideFrame: .min, cheerEnergy: 9, finishSeconds: 1, supporterIDs: []) } + [runner]
+            (engine.derby.raceNumber, engine.derby.countdown, engine.derby.picks[wire.me.id], engine.derby.winnerHorseID) = (.min, .max, horse, .min)
+            for phase in [DerbySnapshot.Phase.paddock, .countdown, .racing, .finished] { engine.derby.phase = phase; wire.say(engine, .derby); try await Task.sleep(for: .milliseconds(120)) }
+        }
+        for voice in [Int.max, .min, 9, 3] {
+            engine.jam.recentNotes = (0..<400).map { _ in JamNoteEvent(id: UUID(), playerID: TinCan.television.id, voice: voice, note: .max, timestamp: 0) }
+            wire.say(engine, .jam)
+            try await Task.sleep(for: .milliseconds(120))
+        }
+        for bell in [-1, Int.min, .max, 6] {
+            for phase in [BellChoirSnapshot.Phase.listening, .playing] { (engine.bells.phase, engine.bells.highlightedBell) = (phase, bell); wire.say(engine, .bells); try await Task.sleep(for: .milliseconds(120)) }
+        }
+        for right in [-1, Int.max] {
+            engine.quiz.question = QuizQuestion(id: long, category: long, prompt: long, options: Array(repeating: long, count: 9), correctIndex: right, explanation: long, lessonCard: nil, nounDay: nil)
+            engine.quiz.roundIndex = .min
+            for phase in [QuizSnapshot.Phase.question, .reveal, .podium] { engine.quiz.phase = phase; wire.say(engine, .quiz); try await Task.sleep(for: .milliseconds(120)) }
+        }
+        XCTAssertEqual(usher.page, .seat)
+    }
+
+    /// A real television and two real phones, all in here, with a table between them so nobody has to look round the network.
     @MainActor func testTheRightNumberGetsYouInAndTheWrongOneDoesnt() async throws {
-        #if targetEnvironment(simulator)
-        let television = PartyRoom(localName: "The test card"), zoe = Wireless(Badge(day: 71, typed: "Zoë")), stranger = Wireless(Badge(day: 38))
-        defer { zoe.leave(); stranger.leave(); television.disconnect() }
+        let table = FileManager.default.temporaryDirectory.appendingPathComponent("table-\(UUID().uuidString)", isDirectory: true)
+        try FileManager.default.createDirectory(at: table, withIntermediateDirectories: true)
+        setenv("OFFICE_TABLE", table.path, 1)
+        defer { unsetenv("OFFICE_TABLE"); try? FileManager.default.removeItem(at: table) }
+
+        let television = PartyRoom(localName: "The test card"), zoe = Wireless(Badge(day: 71, typed: "Zoë"))
+        defer { zoe.leave(); television.disconnect() }
         var engine = ArcadeEngine(lessons: try library().lessons, today: 127)
         func world() -> ArcadeWorldSnapshot { engine.snapshot(room: RoomInfo(code: television.roomCode, pin: "", hostName: television.hostName, activeGame: .derby, players: television.players)) }
         television.currentSnapshotProvider = { world() }
@@ -628,17 +790,25 @@ final class PhoneTests: XCTestCase {
             television.broadcast(world())
         }
         television.startHosting(activeGame: .derby, initialSnapshot: world())
-        guard await within(10, { television.state == .hosting }) else { throw XCTSkip("the simulator wouldn’t open a room, so nobody tried the number. \(television.statusNote)") }
+        let open = await within(10) { television.state == .hosting }
+        XCTAssertTrue(open, television.statusNote)
         zoe.look()
-        guard await within(20, { zoe.rooms.contains { $0.roomCode == television.roomCode } }) else { throw XCTSkip("the simulator can’t find itself on the network, so nobody tried the number. \(zoe.line)") }
+        let found = await within(10) { zoe.rooms.contains { $0.roomCode == television.roomCode } }
+        XCTAssertTrue(found, "\(zoe.line)")
 
+        // Getting it wrong is one thing and being cut off is another, and they get told which, every time.
         let code = television.roomCode, number = television.pairingPIN
-        stranger.join(Invitation(code: code, number: number == "000000" ? "111111" : "000000"))
-        let told = await within(25) { if case .off = stranger.line { true } else { false } }
-        XCTAssertTrue(told, "nobody told them")
-        XCTAssertEqual(stranger.line, .off(.wrongNumber))
-        XCTAssertNil(stranger.world)
-        XCTAssertEqual(television.players.count, 1)
+        for go in 1...5 {
+            let stranger = PartyRoom(localName: "Stranger \(go)", nounDay: 38)
+            stranger.join(roomCode: code, pin: number == "000000" ? "111111" : "000000")
+            var why = ""
+            let told = await within(15) { if case .failed(let reason) = stranger.state { why = reason; return true } else { return false } }
+            XCTAssertTrue(told, "nobody told them, on go \(go). \(stranger.state) \(stranger.statusNote)")
+            XCTAssertEqual(Snag(why), .wrongNumber, "on go \(go) they were told: \(why)")
+            XCTAssertNil(stranger.remoteSnapshot)
+            XCTAssertEqual(television.players.count, 1)
+            stranger.disconnect()
+        }
 
         zoe.join(Invitation(code: code, number: number))
         let joined = await within(25) { zoe.line == .on }
@@ -656,7 +826,6 @@ final class PhoneTests: XCTestCase {
         zoe.leave()
         let gone = await within(10) { television.players.count == 1 }
         XCTAssertTrue(gone)
-        #endif
     }
 
     // MARK: Paper
@@ -690,8 +859,9 @@ final class PhoneTests: XCTestCase {
 private final class Seen { var whole: CGFloat = 0 }
 
 /// A television that isn't there. It does as it's told.
-@MainActor private final class Wire: Cable {
+@MainActor private final class TinCan: Cable {
     var line = Line.quiet, rooms: [DiscoveredHost] = [], asked: [Invitation] = []
+    private(set) var left = 0
     private(set) var me = PlayerIdentity(id: UUID(), name: "Accounts", nounDay: 2, colorHex: PlayerIdentity.palette[1], device: .phone, isHost: false, isBot: false, isVerified: true, isReady: false)
     private(set) var world: ArcadeWorldSnapshot?, heard = 0
     static let television = PlayerIdentity(id: UUID(), name: "The living room", nounDay: 1, colorHex: PlayerIdentity.palette[0], device: .tv, isHost: true, isBot: false, isVerified: true, isReady: true)
@@ -702,5 +872,21 @@ private final class Seen { var whole: CGFloat = 0 }
     func join(_ invitation: Invitation) { asked.append(invitation); line = .joining }
     func called(_ badge: Badge) { (me.name, me.nounDay) = (badge.name, badge.day) }
     func send(_ action: ArcadeAction) {}
-    func leave() { line = .quiet }
+    func leave() { (line, left) = (.quiet, left + 1) }
+}
+
+/// Hands over whatever's in the bag, and a picture for anything else. He keeps count.
+private final class Postman: URLProtocol {
+    static let bag = OSAllocatedUnfairLock<[URL: Data]>(initialState: [:]), picture = OSAllocatedUnfairLock(initialState: Data()), sent = OSAllocatedUnfairLock<[URL]>(initialState: [])
+
+    override class func canInit(with request: URLRequest) -> Bool { true }
+    override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
+    override func stopLoading() {}
+    override func startLoading() {
+        let url = request.url!
+        Self.sent.withLock { $0.append(url) }
+        client?.urlProtocol(self, didReceive: HTTPURLResponse(url: url, statusCode: 200, httpVersion: nil, headerFields: nil)!, cacheStoragePolicy: .notAllowed)
+        client?.urlProtocol(self, didLoad: Self.bag.withLock { $0[url] } ?? Self.picture.withLock { $0 })
+        client?.urlProtocolDidFinishLoading(self)
+    }
 }

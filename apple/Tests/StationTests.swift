@@ -3,6 +3,7 @@ import SwiftUI
 import UIKit
 import AVFoundation
 import AVKit
+import Network
 @testable import OfficeNoun
 
 /// Hosted tests use the built product's resources on the target platform.
@@ -205,6 +206,75 @@ final class StationTests: XCTestCase {
             XCTAssertNil(controller.player)
             XCTAssertTrue(controller.customInfoViewControllers.isEmpty)
         }
+    }
+
+    /// A phone that hasn't got the app, at the real side door. It's on 127.0.0.1, where nobody else can get at it.
+    @MainActor func testAPhoneWithoutTheAppGetsIn() async throws {
+        SideDoor.only = "127.0.0.1"
+        let hub = ArcadeCoordinator(library: try library(), today: 127), room = hub.room
+        defer { hub.stopHosting(); SideDoor.only = nil }
+        func within(_ seconds: Double, _ test: () -> Bool) async throws -> Bool {
+            let end = Date().addingTimeInterval(seconds)
+            while !test(), Date() < end { try await Task.sleep(for: .milliseconds(50)) }
+            return test()
+        }
+        hub.startHosting()
+        let open = try await within(20) { hub.sideDoor.place != nil }
+        XCTAssertTrue(open, "the side door didn't open")
+        let place = try XCTUnwrap(hub.sideDoor.place), at = try XCTUnwrap(URL(string: "ws://\(place)/room"))
+        XCTAssertEqual(hub.pairingURLString, "http://\(place)/#\(room.roomCode)\(room.pairingPIN)")
+
+        // The page is the one in the app, and there's nothing else to be had.
+        func ask(_ path: String) async throws -> Data {
+            let caller = NWConnection(host: "127.0.0.1", port: try XCTUnwrap(at.port.flatMap { NWEndpoint.Port(rawValue: UInt16($0)) }), using: .tcp)
+            defer { caller.cancel() }
+            caller.start(queue: .main)
+            caller.send(content: Data("GET \(path) HTTP/1.1\r\nHost: \(place)\r\n\r\n".utf8), completion: .idempotent)
+            var said = Data()
+            while let more = await withCheckedContinuation({ next in caller.receive(minimumIncompleteLength: 1, maximumLength: 65_536) { data, _, _, _ in next.resume(returning: data) } }) { said += more }
+            return said
+        }
+        let page = try Data(contentsOf: XCTUnwrap(Bundle.main.resourceURL).appendingPathComponent("Door/index.html")), told = try await ask("/"), nosy = try await ask("/../Station/Roster.json")
+        XCTAssertTrue(told.starts(with: Data("HTTP/1.1 200 ".utf8)) && told.suffix(page.count) == page)
+        XCTAssertTrue(nosy.starts(with: Data("HTTP/1.1 404 ".utf8)))
+
+        // Apple's own WebSocket, on the other end of ours. It forgets the port if it isn't told, and a browser doesn't.
+        let socket = NWProtocolWebSocket.Options(), parameters = NWParameters.tcp
+        socket.setAdditionalHeaders([("Origin", "http://\(place)"), ("Host", place)])
+        parameters.defaultProtocolStack.applicationProtocols.insert(socket, at: 0)
+        let phone = NWConnection(to: .url(at), using: parameters)
+        defer { phone.cancel() }
+        phone.start(queue: .main)
+        func hear() async throws -> RoomWireMessage {
+            let words: Data = try await withCheckedThrowingContinuation { next in
+                phone.receiveMessage { data, _, _, error in
+                    if let data { next.resume(returning: data) } else { next.resume(throwing: error ?? .posix(.ECONNABORTED)) }
+                }
+            }
+            return try JSONDecoder().decode(RoomWireMessage.self, from: words)
+        }
+        func say(_ message: RoomWireMessage) throws {
+            let text = NWConnection.ContentContext(identifier: "text", metadata: [NWProtocolWebSocket.Metadata(opcode: .text)])
+            phone.send(content: try JSONEncoder().encode(message), contentContext: text, completion: .idempotent)
+        }
+        guard case .challenge(let nonce, let code, _) = try await hear() else { return XCTFail("nobody asked who it was") }
+        XCTAssertEqual(code, room.roomCode)
+        let me = PlayerIdentity(id: UUID(), name: "Reception", nounDay: 71, colorHex: 0, device: .phone, isHost: false, isBot: false, isVerified: false, isReady: false)
+        try say(.authRequest(player: me, proof: RoomAuth.makeProof(roomCode: code, pin: room.pairingPIN, nonce: nonce, playerID: me.id, playerName: me.name)))
+        guard case .authAccepted(let token, let seat, _) = try await hear() else { return XCTFail("the right number didn't get in") }
+        XCTAssertEqual(seat.colorHex, PlayerIdentity.palette[1])
+        XCTAssertEqual(room.players.last?.name, "Reception")
+        // Nobody's going to touch the remote for a while, and it mustn't go to its screensaver.
+        XCTAssertTrue(UIApplication.shared.isIdleTimerDisabled)
+
+        // What it does gets there.
+        let horse = hub.world.derby.runners[0].id
+        try say(.action(token: token, action: .derbyPickHorse(horse)))
+        let backed = try await within(10) { hub.world.derby.picks[me.id] == horse }
+        XCTAssertTrue(backed)
+        hub.stopHosting()
+        XCTAssertFalse(UIApplication.shared.isIdleTimerDisabled)
+        XCTAssertTrue(hub.pairingURLString.hasPrefix("officenoun://join/"))
     }
     #endif
 }

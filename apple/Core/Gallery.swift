@@ -39,6 +39,11 @@ struct Picture: Codable, Equatable, Identifiable, Sendable {
     let height: Int
 
     var moves: Bool { large?.pathExtension.lowercased() == "mp4" }
+    /// One of them has so many things falling past that a quarter of it goes light and dark together more than three times a second. That isn't safe for everybody, so it keeps still.
+    /// `Tools/Flashes.swift` is how we know, and it's what to run when something new that moves goes up.
+    var flashes: Bool { large.map { Self.restless.contains($0.deletingPathExtension().lastPathComponent) } ?? false }
+    /// By the film and not by its number on the wall, because the film's what was measured. This is skeleton 10, by John Karel, with the footballs coming down.
+    static let restless: Set<String> = ["hzvd9cjc-1014073669330649"]
     var shape: Double { Double(width) / Double(height) }
 }
 
@@ -132,6 +137,14 @@ struct Gallery: Codable, Equatable, Sendable {
         let room = round.room(trip: trip)
         guard rooms.indices.contains(room), rooms[room].indices.contains(place) else { return nil }
         return rooms[room][place]
+    }
+
+    /// Which of its kind a picture is, counted all the way along the walls. There can be more than one tune for a kind, and this is how they take turns.
+    /// It's the same for everybody, and every time he's been right round it moves on by one.
+    func turn(at stop: Int) -> Int {
+        guard let kind = picture(at: stop)?.kind else { return 0 }
+        let (trip, place) = Round.split(stop), room = round.room(trip: trip), laps = (trip - room) / max(1, round.rooms(trip: trip))
+        return rooms.prefix(room).joined().filter { $0.kind == kind }.count + rooms[room].prefix(place).filter { $0.kind == kind }.count + laps
     }
 
     /// The rooms you can walk to from here. A new one is on the list for a day before the owl first goes in.

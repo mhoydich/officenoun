@@ -21,7 +21,7 @@ extension LookUp {
                         .buttonStyle(Pressed())
                         .allowsHitTesting(pressable)
                         .accessibilityLabel(Self.said(room))
-                        .accessibilityHint(settled && pressable ? "Goes back to the other ones" : "")
+                        .accessibilityHint(settled && pressable ? Self.others : "")
                         .accessibilityRemoveTraits(pressable ? [] : .isButton)
                         .frame(width: spot.size.width)
                         .offset(x: settled ? 0 : place.x - spot.size.width / 2, y: settled ? Keys.top(spot) : place.y - square * 14 - Self.words * type / 2)
@@ -34,10 +34,11 @@ extension LookUp {
         }
 
         /// Read out, the code goes a letter at a time. One that came in by the square hasn't got a name.
-        private static func said(_ room: DiscoveredHost) -> String {
+        static func said(_ room: DiscoveredHost) -> String {
             let code = room.roomCode.map(String.init).joined(separator: " ")
             return room.hostName.isEmpty ? "Room \(code)" : "\(room.hostName), room \(code)"
         }
+        static let others = "Goes back to the other ones"
 
         /// How big one of its squares is once it's over the keys, how wide its name can be, and how tall that and the code are.
         static let settled: CGFloat = 2.5, wide: CGFloat = 210
@@ -72,7 +73,7 @@ extension LookUp {
         var body: some View {
             VStack(spacing: 5) {
                 if let set = Self.drawn { Image(decorative: set, scale: 1).resizable().interpolation(.none).frame(width: square * 32, height: square * 28) }
-                Text(name.lowercased()).font(Look.bold(18, .body)).foregroundStyle(Look.cream).lineLimit(crowded ? 1 : 2).minimumScaleFactor(0.55).multilineTextAlignment(.center)
+                if !name.isEmpty { Text(name.lowercased()).font(Look.bold(18, .body)).foregroundStyle(Look.cream).lineLimit(crowded ? 1 : 2).minimumScaleFactor(0.55).multilineTextAlignment(.center) }
                 Text(code).font(Look.medium(14, .footnote)).tracking(2).foregroundStyle(Look.cream.opacity(0.7)).lineLimit(1).minimumScaleFactor(0.6)
             }
             .shadow(color: .black.opacity(0.7), radius: 5)

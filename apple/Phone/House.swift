@@ -19,6 +19,10 @@ final class House {
     /// Whether there should be any sound of ours, wherever you are.
     var sounding: Bool { wantsSound && !polite }
     @ObservationIgnored private var asked = false
+    /// Who's in, what's on and what's in the paper.
+    let lobby: Lobby
+    /// The ones off the desk.
+    let doors = Doorways()
     @ObservationIgnored private let welcome: Welcome
     @ObservationIgnored private var inside = false
     @ObservationIgnored private var elsewhere = false
@@ -26,12 +30,13 @@ final class House {
     @ObservationIgnored private var lastTouch = Date.now
     @ObservationIgnored private let memory: UserDefaults
 
-    init(library: StationLibrary, folder: URL, museum: Museum? = nil, memory: UserDefaults = .standard) {
+    init(library: StationLibrary, folder: URL, museum: Museum? = nil, memory: UserDefaults = .standard, lobby: Lobby? = nil) {
         let museum = museum ?? Museum()
         self.library = library
         self.folder = folder
         self.museum = museum
         self.memory = memory
+        self.lobby = lobby ?? Lobby(museum: museum, roster: library.roster, memory: memory)
         senses = Senses(folder: folder.appendingPathComponent("Sounds", isDirectory: true))
         welcome = Welcome(museum: museum, memory: memory)
         day = OfficeCalendar.day(at: .now)
@@ -39,7 +44,7 @@ final class House {
         Look.bringFonts(from: folder)
         Cast.folder = folder
         Cast.roster = library.roster
-        museum.tell = { [senses] in senses.hear($0) }
+        museum.tell = { [senses, weak museum] in senses.hear($0, turn: museum?.turn ?? 0) }
     }
 
     // MARK: Coming and going
@@ -49,6 +54,7 @@ final class House {
         lastTouch = .now
         settleSound()
         if !still { senses.tilt.start() }
+        lobby.arrive(listening: UIAccessibility.isVoiceOverRunning)
         volume = AVAudioSession.sharedInstance().observe(\.outputVolume, options: [.old, .new]) { [weak self] _, change in
             guard let old = change.oldValue, let new = change.newValue, new > old else { return }
             Task { @MainActor in self?.louder() }
@@ -57,8 +63,11 @@ final class House {
     }
 
     func close() {
+        // The phone can say you've gone before you've ever come in.
+        guard inside else { return }
         inside = false
         volume = nil
+        lobby.leave()
         museum.close()
         senses.sound(false, asked: false)
         senses.tilt.stop()
@@ -139,6 +148,7 @@ struct Front: View {
     let house: House
     @Environment(\.scenePhase) private var phase
     @Environment(\.accessibilityReduceMotion) private var still
+    @Environment(\.accessibilityDimFlashingLights) private var dimmed
     @State private var holding: Paper?
     @State private var game: Game?
     /// What the camera read off the television, if that's how you got here.
@@ -147,31 +157,42 @@ struct Front: View {
     @State private var sideways = false
     @State private var upright = false
     @State private var floating = false
+    /// Which one's on. It's The Walls again every time you put it down, because that's what's in front of you when you turn the phone.
+    @State private var channel = Channel.walls
+    /// You're sitting at the front desk.
+    @State private var desk = false
+    /// Which of the rooms off it you've gone into.
+    @State private var next: NextDoor?
+    @ScaledMetric(relativeTo: .body) private var type: CGFloat = 1
     /// Not while you're holding a bit of paper, and not away from a picture that's floating over another app.
     private var watching: Bool { upright || floating || (sideways && holding == nil) }
 
-    enum Paper: String, Identifiable { case map, you, cards, hours; var id: Self { self } }
+    enum Paper: String, Identifiable { case map, you, cards, hours, news; var id: Self { self } }
 
     var body: some View {
         ZStack {
-            Color.black.ignoresSafeArea()
-            if let game {
+            Color.clear
+            if let next {
+                room(next).transition(.room(house.doors, still: still)).zIndex(1)
+            } else if let game {
                 game.play(folder: house.folder, roster: house.library.roster, invitation: invitation) { (self.game, invitation) = (nil, nil) }.transition(.opacity)
             } else if shopping {
                 Shop(folder: house.folder, breeze: house.senses.breeze) { shopping = false }.transition(.opacity)
             } else if watching {
-                Television(museum: house.museum, senses: house.senses, sounding: house.sounding, onSound: house.flipSound, onClose: roomAgain, floating: $floating).transition(.opacity)
+                Television(museum: house.museum, senses: house.senses, lobby: house.lobby, sounding: house.sounding, onSound: house.flipSound, onClose: roomAgain, channel: $channel, floating: $floating).transition(.opacity)
             } else {
-                Room(museum: house.museum, senses: house.senses, day: house.day, onSound: house.flipSound, onTelevision: television, onHours: { holding = .hours }, onMap: { holding = .map }, onYou: { holding = .you })
-                    .transition(.opacity)
+                inside.transition(.desk(house.doors, still: still))
             }
         }
+        // Behind all of them, and not one of them: whatever's leaving goes to the back of the pile, and it would leave from behind this.
+        .background { Color.black.ignoresSafeArea() }
         .animation(.easeInOut(duration: 0.35), value: watching)
         .animation(.easeInOut(duration: 0.5), value: game)
         .animation(.easeInOut(duration: 0.5), value: shopping)
         .onChange(of: busy || holding != nil) { _, stay in Doorman.upright = stay }
-        .onChange(of: busy || watching) { _, out in house.away(out) }
-        .onChange(of: busy || watching || holding != nil) { _, elsewhere in house.museum.watched = !elsewhere }
+        .onChange(of: busy || watching || next != nil) { _, out in house.away(out) }
+        .onChange(of: busy || watching || holding != nil || next != nil || desk || house.lobby.arrival != nil) { _, elsewhere in house.museum.watched = !elsewhere }
+        .onGeometryChange(for: Doorways.Glass.self) { Doorways.Glass($0) } action: { house.doors.glass = $0 }
         .onGeometryChange(for: Bool.self) { $0.size.width > $0.size.height } action: { now in
             if !now, sideways { upright = false }
             sideways = now
@@ -197,13 +218,18 @@ struct Front: View {
             house.senses.breeze.calm = still
             if still { house.senses.tilt.stop() } else if phase != .background { house.senses.tilt.start() }
         }
-        .onOpenURL(perform: visit)
+        .onChange(of: dimmed, initial: true) { house.museum.dimmed = dimmed }
+        .onOpenURL(perform: come)
         .task(id: phase == .background) { if phase == .background { house.close() } else { await house.open(still: still) } }
         .task(id: phase == .background) { if phase != .background { await house.greet() } }
         .task(id: phase == .background) { if phase != .background { await house.watchTheCalendar() } }
         .task(id: phase == .background) { if phase != .background { await house.mindTheLights() } }
         .onReceive(NotificationCenter.default.publisher(for: AVAudioSession.interruptionNotification)) { _ in house.settleSound() }
         .onReceive(NotificationCenter.default.publisher(for: AVAudioSession.silenceSecondaryAudioHintNotification)) { _ in house.settleSound() }
+        .animation(still ? .easeInOut(duration: 0.4) : .smooth(duration: 0.46), value: next)
+        .onChange(of: next) { Doorman.indoors = next != nil && next != .films } // the films can lie down
+        .onChange(of: watching) { if !watching { channel = .walls } }
+        .onAppear { house.lobby.exchange.picked = come }
     }
 
     /// Doing something that wants the phone the right way up.
@@ -223,6 +249,7 @@ struct Front: View {
         case .you: Pass(roster: house.library.roster)
         case .cards: Postcards(library: house.library)
         case .hours: Hours(folder: house.folder, roster: house.library.roster, sounding: house.sounding, onSound: house.flipSound) { start($0) }
+        case .news: Newspaper(wire: house.lobby.wire, roster: house.library.roster, channels: house.lobby.channels, now: house.lobby.now, go: follow)
         }
     }
 
@@ -252,12 +279,88 @@ struct Front: View {
         }
     }
 
+    // MARK: The room, the desk, and what's off it
+
+    /// The room you're in, the desk if you step back from it, and your card on the way in.
+    /// Nobody listening is told about a room that's behind a card, or on a screen the size of a stamp.
+    private var inside: some View {
+        let arrival = house.lobby.arrival
+        return StepBack(back: $desk, still: still, type: type, special: Brief.specials(house.lobby.bulletin, at: house.lobby.now, most: 1).first != nil, onStep: { house.senses.footfall(mine: true) }) { pull, letGo in
+            Room(museum: house.museum, senses: house.senses, day: house.day, here: !desk && arrival == nil, onSound: house.flipSound, onTelevision: television, onHours: { holding = .hours }, onMap: { holding = .map }, onYou: { holding = .you }, onPull: pull, onLetGo: letGo, onDesk: { desk = true })
+                .accessibilityHidden(desk || arrival != nil)
+        } desk: { counter in
+            FrontDesk(house: house, counter: counter, there: desk, go: go)
+        }
+        .overlay {
+            if let arrival {
+                ClockIn(arrival: arrival, roster: house.library.roster, still: still, line: { house.lobby.hello }, onStamp: house.senses.stamp, onLanding: { house.museum.expecting = false }, onDone: house.lobby.seen)
+            }
+        }
+    }
+
+    /// The rooms off the desk all have the same lamp in the same corner, and it's always the desk you're back at.
+    @ViewBuilder private func room(_ door: NextDoor) -> some View {
+        let out = {
+            if house.doors.scrolled { house.doors.through = nil }
+            (next, desk) = (nil, true)
+        }
+        switch door {
+        case .colleagues: Colleagues(roster: house.library.roster, today: house.day, onClose: out)
+        case .lecture: Lecture(library: house.library, clock: { [museum = house.museum] in museum.time }, onClose: out)
+        case .films: Screening(folder: URL.cachesDirectory.appendingPathComponent("Films", isDirectory: true), sounding: house.sounding, onSound: house.flipSound, onClose: out)
+        case .track: Trackside(roster: house.library.roster, today: house.day, lobby: house.lobby, clock: { [museum = house.museum] in museum.time }, onClose: out)
+        }
+    }
+
+    /// From the desk.
+    private func go(_ way: FrontDesk.Way) {
+        switch way {
+        case .watch(let wanted):
+            channel = wanted
+            television()
+        case .visit(let door):
+            house.senses.doorway()
+            house.doors.through = desk ? door : nil
+            next = door
+        case .you: holding = .you
+        case .paper: holding = .news
+        }
+    }
+
+    /// You've read about it, so go and see. When you've seen it you're back where you were reading.
+    private func follow(_ errand: Errand) {
+        holding = nil
+        switch errand {
+        case .watch(let channel): go(.watch(channel))
+        case .visit(let door): go(.visit(door))
+        case .desk, .paper: break
+        }
+    }
+
+    /// Somebody's sent you, or he's rung and you've picked up. You've got somewhere to be, so there's no card, and whatever was out is put away.
+    private func come(_ link: URL) {
+        guard link.scheme == "officenoun" else { return }
+        house.lobby.sent()
+        let errand = Errand(link, channels: house.lobby.channels)
+        house.doors.through = nil
+        (next, desk) = (nil, errand == .desk)
+        visit(link)
+        switch errand {
+        case .paper: holding = .news
+        case .watch(let wanted):
+            channel = wanted
+            if !upright { television() }
+        case .visit(let door): next = door
+        case .desk, nil: break
+        }
+    }
+
     // MARK: Turning it on its side
 
     private var scene: UIWindowScene? { UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first { $0.activationState != .background } }
 
     private func television() {
-        Doorman.upright = false
+        (Doorman.upright, Doorman.indoors) = (false, false) // wherever you were, you're not in there now
         upright = true // and it stays on if the phone won't turn
         scene?.requestGeometryUpdate(.iOS(interfaceOrientations: .landscapeRight)) { @Sendable _ in }
     }

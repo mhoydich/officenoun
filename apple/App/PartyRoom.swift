@@ -27,6 +27,8 @@ final class PartyRoom: ObservableObject {
     private static let capacity = 8
     private static let serviceType = "_officenoun._tcp"
     private var latest: ArcadeWorldSnapshot?
+    /// What colour everybody's been tonight, so somebody who comes back is still themselves.
+    private var colors: [UUID: UInt32] = [:]
 
     #if !STATION_RENDER
     private var listener: NWListener?
@@ -34,10 +36,21 @@ final class PartyRoom: ObservableObject {
     private var endpoints: [String: NWEndpoint] = [:]
     private var pendingJoin: (code: String, pin: String)?
     private var discoveryTimeout: Task<Void, Never>?
+    /// Reading the note on the table, which only a test has.
+    private var reading: Task<Void, Never>?
     private var peers: [UUID: Peer] = [:]
     private var server: Peer?
+    private var brake = Brake()
+    /// Asks everybody now and then whether they're still there.
+    private var roll: Task<Void, Never>?
+    /// How many times in a row it's stopped listening.
+    private var deaf = 0
+    /// When everybody was last told what's happening, and whether they're about to be.
+    private var told = ContinuousClock.now
+    private var telling: Task<Void, Never>?
 
     deinit {
+        roll?.cancel()
         discoveryTimeout?.cancel()
         browser?.cancel()
         listener?.cancel()
@@ -71,53 +84,72 @@ final class PartyRoom: ObservableObject {
         initial.room = publicRoom(game: activeGame)
         latest = initial
         #if !STATION_RENDER
+        listen()
+        callRoll()
+        #else
+        state = .hosting
+        #endif
+    }
+
+    #if !STATION_RENDER
+    private func listen() {
+        listener?.cancel()
         do {
-            let parameters = Self.tcp()
-            parameters.acceptLocalOnly = true
+            let parameters = Self.tcp(), testing = TestTable.note != nil
+            if testing { parameters.requiredLocalEndpoint = .hostPort(host: .ipv4(.loopback), port: .any) }
             let listener = try NWListener(using: parameters)
             self.listener = listener
-            listener.service = advertisement
+            if !testing { listener.service = advertisement }
             listener.stateUpdateHandler = { @Sendable [weak self, weak listener] state in
                 Task { @MainActor [weak self, weak listener] in
                     guard let self, let listener, self.listener === listener else { return }
                     switch state {
                     case .ready:
+                        self.deaf = 0
                         self.state = .hosting
                         self.statusNote = "Room open on the local network."
+                        if testing, let port = listener.port { TestTable.leave(TestTable.Note(code: self.roomCode, name: self.hostName, port: port.rawValue)) }
                     case .waiting(let error):
                         self.statusNote = "Waiting for the local network. \(error.localizedDescription)"
                     case .failed(let error):
-                        self.fail("Couldn’t open the room. \(error.localizedDescription)")
+                        self.stoppedListening(error)
                     default: break
                     }
                 }
             }
             listener.newConnectionHandler = { @Sendable [weak self, weak listener] connection in
                 Task { @MainActor [weak self, weak listener] in
-                    guard let self, let listener, self.listener === listener, self.peers.count < 16 else {
+                    guard let self, let listener, self.listener === listener else {
                         connection.cancel()
                         return
                     }
-                    let peer = Peer(connection)
-                    self.peers[peer.id] = peer
-                    self.start(peer)
-                    let nonce = RoomAuth.generateNonce()
-                    peer.nonce = nonce
-                    self.send(.challenge(nonce: nonce, roomCode: self.roomCode, hostName: self.hostName), to: peer)
+                    self.meet(Peer(connection))
                 }
             }
             listener.start(queue: .main)
         } catch {
             fail("Couldn’t open the room. \(error.localizedDescription)")
         }
-        #else
-        state = .hosting
-        #endif
     }
+    #endif
 
     func stopHosting() {
         if role == .host { disconnect() }
     }
+
+    #if !STATION_RENDER
+    /// Somebody's phone, by the side door. They've still got to know the number.
+    func welcome(_ connection: NWConnection) {
+        let peer = Peer(connection)
+        peer.frames = DoorTalk.Frames()
+        meet(peer)
+    }
+
+    /// It's been asleep, and nobody can get through any more.
+    func wake() {
+        if listener != nil { listen() }
+    }
+    #endif
 
     func startDiscovery() {
         guard role == .solo, state != .connecting else { return }
@@ -125,6 +157,10 @@ final class PartyRoom: ObservableObject {
         state = .discovering
         statusNote = "Looking for rooms on the local network…"
         #if !STATION_RENDER
+        if TestTable.note != nil {
+            lookOnTheTable()
+            return
+        }
         let browser = NWBrowser(for: .bonjourWithTXTRecord(type: Self.serviceType, domain: "local."), using: .tcp)
         self.browser = browser
         browser.stateUpdateHandler = { @Sendable [weak self, weak browser] state in
@@ -153,6 +189,8 @@ final class PartyRoom: ObservableObject {
         #if !STATION_RENDER
         discoveryTimeout?.cancel()
         discoveryTimeout = nil
+        reading?.cancel()
+        reading = nil
         pendingJoin = nil
         browser?.cancel()
         browser = nil
@@ -213,8 +251,10 @@ final class PartyRoom: ObservableObject {
     func disconnect() {
         stopDiscovery()
         #if !STATION_RENDER
+        roll?.cancel()
+        telling?.cancel()
         listener?.cancel()
-        listener = nil
+        (roll, telling, listener, deaf) = (nil, nil, nil, 0)
         for peer in peers.values { peer.cancel() }
         peers.removeAll()
         if let server {
@@ -226,6 +266,7 @@ final class PartyRoom: ObservableObject {
         role = .solo
         state = .idle
         latest = nil
+        colors = [:]
         remoteSnapshot = nil
         statusNote = ""
         localPlayer.isHost = true
@@ -244,15 +285,42 @@ final class PartyRoom: ObservableObject {
         outgoing.room = publicRoom(game: snapshot.room.activeGame)
         latest = outgoing
         #if !STATION_RENDER
+        // Seven people drumming would be ninety of these a second, and thirty's as many as anybody can use. What happens in between goes in the next one.
+        guard telling == nil else { return }
+        let wait = told + .milliseconds(30) - .now
+        guard wait > .zero else {
+            tell()
+            return
+        }
+        telling = Task { [weak self] in
+            do { try await Task.sleep(for: wait) } catch { return }
+            self?.telling = nil
+            self?.tell()
+        }
+        #endif
+    }
+
+    #if !STATION_RENDER
+    private func tell() {
+        guard let outgoing = latest else { return }
+        told = .now
         let recipients = peers.values.filter { $0.token != nil }
         guard !recipients.isEmpty else { return }
+        // While a question's open each phone gets its own copy, without the answer or anybody else's pick.
+        guard outgoing.quiz.phase != .question else {
+            for peer in recipients {
+                guard let viewer = peer.playerID, let frame = try? RoomCodec.encode(.worldSnapshot(outgoing.sealed(for: viewer))) else { continue }
+                push(frame, to: peer)
+            }
+            return
+        }
         guard let frame = try? RoomCodec.encode(.worldSnapshot(outgoing)) else {
             statusNote = "Couldn’t encode the game update."
             return
         }
         for peer in recipients { push(frame, to: peer) }
-        #endif
     }
+    #endif
 
     func sendAction(_ action: ArcadeAction) {
         if role == .controller {
@@ -276,7 +344,7 @@ final class PartyRoom: ObservableObject {
         } else {
             hostName = localPlayer.name
             #if !STATION_RENDER
-            if role == .host { listener?.service = advertisement }
+            if role == .host, TestTable.note == nil { listener?.service = advertisement }
             #endif
             replaceLocalPlayer()
         }
@@ -298,7 +366,15 @@ final class PartyRoom: ObservableObject {
     }
 
     private var nextColor: UInt32 {
-        PlayerIdentity.palette.first { color in !players.contains { $0.colorHex == color } } ?? 0xffc446
+        let free = PlayerIdentity.palette.filter { color in !players.contains { $0.colorHex == color } }
+        // One nobody's had yet, if there is one. Whoever had the others might be back.
+        return free.first { !colors.values.contains($0) } ?? free.first ?? 0xffc446
+    }
+
+    private func color(for id: UUID) -> UInt32 {
+        let theirs = colors[id].flatMap { color in players.contains { $0.colorHex == color } ? nil : color } ?? nextColor
+        colors[id] = theirs
+        return theirs
     }
 
     private func replaceLocalPlayer() {
@@ -320,11 +396,24 @@ final class PartyRoom: ObservableObject {
 }
 
 #if !STATION_RENDER
+extension NWConnection {
+    /// Where they're calling from.
+    var caller: NWEndpoint.Host? { if case .hostPort(let host, _) = endpoint { host } else { nil } }
+}
+
 private extension PartyRoom {
     @MainActor
     final class Peer {
         let id = UUID()
         let connection: NWConnection
+        /// A browser came in by the side door. It says what the app says, in frames instead of lines.
+        var frames: DoorTalk.Frames?
+        /// It's on purpose, and there's no need to come back.
+        var leaving = false
+        /// How many times they've been asked if they're still there, and haven't said.
+        var silent = 0
+        /// Answers they've been sent and haven't taken yet. Somebody who asks and never listens would fill the television up.
+        var owed = 0
         var buffer = Data()
         var timeout: Task<Void, Never>?
         var nonce: String?
@@ -337,17 +426,61 @@ private extension PartyRoom {
 
         func cancel() {
             timeout?.cancel()
-            connection.cancel()
+            guard frames != nil else {
+                connection.cancel()
+                return
+            }
+            // A browser's told properly, or it would think it was the Wi-Fi and keep trying.
+            connection.send(content: DoorTalk.goodbye, contentContext: .finalMessage, isComplete: true,
+                            completion: .contentProcessed { [connection] _ in connection.cancel() })
+            giveUp()
+        }
+
+        /// If they aren't listening it's never said, and the line would stay open for good.
+        private func giveUp() {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 2) { [connection] in connection.forceCancel() }
         }
 
         func finish(_ message: RoomWireMessage?) {
             timeout?.cancel()
             guard let message, let frame = try? RoomCodec.encode(message) else {
-                connection.cancel()
+                // Nothing's being said, so there's nothing to wait for, and a line that isn't listening would wait for ever.
+                if leaving { cancel() } else { connection.forceCancel() }
                 return
             }
-            connection.send(content: frame, contentContext: .finalMessage, isComplete: true,
-                            completion: .contentProcessed { [connection] _ in connection.cancel() })
+            // Being said isn't being heard. They hang up when they've got it, and if they don't, we do.
+            connection.send(content: worded(frame) + (frames == nil ? Data() : DoorTalk.goodbye), contentContext: .finalMessage, isComplete: true,
+                            completion: .contentProcessed { [connection] _ in
+                connection.receive(minimumIncompleteLength: 1, maximumLength: 16_384) { _, _, _, _ in connection.cancel() }
+            })
+            giveUp()
+        }
+
+        func worded(_ line: Data) -> Data { frames == nil ? line : DoorTalk.frame(line.dropLast()) }
+
+        /// What they've said, or nil if it's nonsense.
+        func hear(_ data: Data) -> [RoomWireMessage]? {
+            guard owed < 64 else { return nil }
+            guard frames != nil else {
+                buffer.append(data)
+                return RoomCodec.decodeFrames(from: &buffer)
+            }
+            guard let heard = frames?.hear(data) else { return nil }
+            var messages: [RoomWireMessage] = []
+            for one in heard {
+                switch one {
+                case .words(let words):
+                    guard let message = try? JSONDecoder().decode(RoomWireMessage.self, from: words) else { return nil }
+                    messages.append(message)
+                case .ping(let words):
+                    owed += 1
+                    connection.send(content: DoorTalk.pong(words), completion: .contentProcessed { [weak self] _ in
+                        Task { @MainActor [weak self] in self?.owed -= 1 }
+                    })
+                case .bye: leaving = true
+                }
+            }
+            return messages
         }
     }
 
@@ -362,7 +495,7 @@ private extension PartyRoom {
     }
 
     var advertisement: NWListener.Service {
-        NWListener.Service(name: "OfficeNoun-\(roomCode)", type: Self.serviceType,
+        NWListener.Service(name: "OfficeNoun-\(roomCode)", type: Self.serviceType, domain: "local.",
                            txtRecord: NWTXTRecord(["code": roomCode, "host": hostName]))
     }
 
@@ -380,6 +513,23 @@ private extension PartyRoom {
             hosts.append(DiscoveredHost(id: id, serviceName: name, roomCode: code,
                                         hostName: PlayerIdentity.sanitizedName(displayName)))
         }
+        found(hosts)
+    }
+
+    /// For the tests. There's a note on the table that says where the television is.
+    func lookOnTheTable() {
+        reading = Task { [weak self] in
+            while let self, !Task.isCancelled {
+                if let note = TestTable.read(), let port = NWEndpoint.Port(rawValue: note.port) {
+                    self.endpoints = ["table": .hostPort(host: .ipv4(.loopback), port: port)]
+                    self.found([DiscoveredHost(id: "table", serviceName: "table", roomCode: note.code, hostName: note.name)])
+                }
+                try? await Task.sleep(for: .milliseconds(200))
+            }
+        }
+    }
+
+    func found(_ hosts: [DiscoveredHost]) {
         discoveredHosts = hosts.sorted { ($0.hostName, $0.id) < ($1.hostName, $1.id) }
         if let pendingJoin {
             if let host = hosts.first(where: { $0.roomCode == pendingJoin.code }) {
@@ -412,6 +562,52 @@ private extension PartyRoom {
         }
     }
 
+    /// It's the same room with the same number, so if it was listening before, it just starts again. A television that's been asleep wakes up like this.
+    func stoppedListening(_ error: NWError) {
+        guard state == .hosting, deaf < 10 else {
+            fail("Couldn’t open the room. \(error.localizedDescription)")
+            return
+        }
+        let wait = deaf
+        (listener, deaf) = (nil, deaf + 1)
+        Task { [weak self] in
+            try? await Task.sleep(for: .seconds(min(1, wait)))
+            guard let self, self.role == .host, self.listener == nil else { return }
+            self.listen()
+        }
+    }
+
+    /// A phone in somebody's pocket doesn't say goodbye. If it's been asked four times and hasn't said anything, somebody else can sit there.
+    func callRoll() {
+        roll = Task { [weak self] in
+            while !Task.isCancelled {
+                do { try await Task.sleep(for: .seconds(5)) } catch { return }
+                guard let self else { return }
+                for peer in self.peers.values where peer.token != nil {
+                    if peer.silent < 4 { self.ask(peer) } else { self.drop(peer) }
+                }
+            }
+        }
+    }
+
+    func ask(_ peer: Peer) {
+        peer.silent += 1
+        send(.ping(Double(peer.silent)), to: peer)
+    }
+
+    func meet(_ peer: Peer) {
+        // There's only so much room on the step, and nobody can have more than half of it.
+        guard role == .host, Neighbours.have(peer.connection.caller), peers.count < 16, peers.values.filter({ $0.token == nil && $0.connection.caller == peer.connection.caller }).count < 8 else {
+            peer.connection.cancel()
+            return
+        }
+        peers[peer.id] = peer
+        start(peer)
+        let nonce = RoomAuth.generateNonce()
+        peer.nonce = nonce
+        send(.challenge(nonce: nonce, roomCode: roomCode, hostName: hostName), to: peer)
+    }
+
     func start(_ peer: Peer) {
         peer.timeout = Task { [weak self, weak peer] in
             do { try await Task.sleep(for: .seconds(12)) } catch { return }
@@ -421,11 +617,14 @@ private extension PartyRoom {
         peer.connection.stateUpdateHandler = { @Sendable [weak self, weak peer] state in
             guard case .failed(let error) = state else { return }
             Task { @MainActor [weak self, weak peer] in
-                guard let self, let peer else { return }
+                // We've told them the number, and they've gone. If they said why, it's on its way in.
+                if let peer, self?.server === peer, peer.nonce != nil { try? await Task.sleep(for: .milliseconds(300)) }
+                guard let self, let peer, self.active(peer) else { return }
                 self.drop(peer, reason: error.localizedDescription)
             }
         }
-        peer.connection.start(queue: .main)
+        // One from the side door's been talking already.
+        if peer.connection.state == .setup { peer.connection.start(queue: .main) }
         receive(peer)
     }
 
@@ -435,8 +634,12 @@ private extension PartyRoom {
             Task { @MainActor [weak self, weak peer] in
                 guard let self, let peer, self.active(peer) else { return }
                 if let data {
-                    peer.buffer.append(data)
-                    for message in RoomCodec.decodeFrames(from: &peer.buffer) {
+                    peer.silent = 0
+                    guard let messages = peer.hear(data) else {
+                        self.drop(peer)
+                        return
+                    }
+                    for message in messages {
                         if self.server === peer {
                             self.controllerReceived(message, from: peer)
                         } else {
@@ -445,7 +648,7 @@ private extension PartyRoom {
                         guard self.active(peer) else { return }
                     }
                 }
-                if complete || error != nil {
+                if complete || error != nil || peer.leaving {
                     self.drop(peer)
                 } else {
                     self.receive(peer)
@@ -459,11 +662,12 @@ private extension PartyRoom {
             drop(peer, reason: "Couldn’t encode a room message.")
             return
         }
-        peer.connection.send(content: data, completion: .contentProcessed { [weak self, weak peer] error in
-            guard error != nil else { return }
+        peer.owed += 1
+        peer.connection.send(content: peer.worded(data), completion: .contentProcessed { [weak self, weak peer] error in
             Task { @MainActor [weak self, weak peer] in
                 guard let self, let peer else { return }
-                self.drop(peer)
+                peer.owed -= 1
+                if error != nil { self.drop(peer) }
             }
         })
     }
@@ -475,7 +679,7 @@ private extension PartyRoom {
             return
         }
         peer.sendingSnapshot = true
-        peer.connection.send(content: data, completion: .contentProcessed { [weak self, weak peer] error in
+        peer.connection.send(content: peer.worded(data), completion: .contentProcessed { [weak self, weak peer] error in
             Task { @MainActor [weak self, weak peer] in
                 guard let self, let peer, self.active(peer) else { return }
                 guard error == nil else { self.drop(peer); return }
@@ -490,21 +694,26 @@ private extension PartyRoom {
 
     func hostReceived(_ message: RoomWireMessage, from peer: Peer) {
         guard let id = peer.playerID, let token = peer.token else {
-            guard case .authRequest(let player, let proof) = message, let nonce = peer.nonce,
-                  RoomAuth.verifyProof(proof, roomCode: roomCode, pin: pairingPIN, nonce: nonce,
-                                       playerID: player.id, playerName: player.name) else {
+            guard case .authRequest(let player, let proof) = message, let nonce = peer.nonce else {
                 drop(peer, reason: "Pairing failed. Check the PIN.", reject: true)
                 return
             }
-            guard players.count < Self.capacity else {
-                drop(peer, reason: "The room is full.", reject: true)
-                return
+            // One go each, and it's answered when the brake says so.
+            peer.nonce = nil
+            let right = RoomAuth.verifyProof(proof, roomCode: roomCode, pin: pairingPIN, nonce: nonce,
+                                             playerID: player.id, playerName: player.name)
+            // Somebody who's been in tonight isn't guessing, and there might be a race on.
+            let wait = right && colors[player.id] != nil ? .zero : brake.wait(right: right)
+            peer.timeout?.cancel()
+            peer.timeout = Task { [weak self, weak peer] in
+                do { try await Task.sleep(for: wait) } catch { return }
+                guard let self, let peer, self.active(peer) else { return }
+                if right {
+                    await self.seat(player, on: peer)
+                } else {
+                    self.drop(peer, reason: "Pairing failed. Check the PIN.", reject: true)
+                }
             }
-            guard !players.contains(where: { $0.id == player.id }) else {
-                drop(peer, reason: "This player is already in the room.", reject: true)
-                return
-            }
-            accept(player, on: peer)
             return
         }
 
@@ -527,14 +736,41 @@ private extension PartyRoom {
             onHostReceiveAction?(id, verified)
         case .ping(let time): send(.pong(time), to: peer)
         case .pong: break
-        case .leave(let leaving) where leaving == id: drop(peer)
+        case .leave(let leaving) where leaving == id:
+            peer.leaving = true
+            drop(peer)
         default: drop(peer, reason: "Invalid session.")
         }
     }
 
+    /// They know the number. If they've been in before, their old seat's theirs, as long as nobody's in it.
+    func seat(_ player: PlayerIdentity, on peer: Peer) async {
+        if let old = peers.values.first(where: { $0.playerID == player.id }) {
+            // A line can be dead without anybody knowing, so it gets asked, unless it's missed two already.
+            if old.silent < 2 {
+                ask(old)
+                for _ in 0..<12 where old.silent > 0 && active(old) { try? await Task.sleep(for: .milliseconds(100)) }
+            }
+            guard active(peer) else { return }
+            if old.silent > 0 {
+                old.leaving = true
+                drop(old)
+            }
+        }
+        guard !players.contains(where: { $0.id == player.id }) else {
+            drop(peer, reason: "This player is already in the room.", reject: true)
+            return
+        }
+        guard players.count < Self.capacity else {
+            drop(peer, reason: "The room is full.", reject: true)
+            return
+        }
+        accept(player, on: peer)
+    }
+
     func accept(_ request: PlayerIdentity, on peer: Peer) {
         let player = PlayerIdentity(id: request.id, name: PlayerIdentity.sanitizedName(request.name),
-                                    nounDay: max(1, request.nounDay), colorHex: nextColor, device: request.device,
+                                    nounDay: max(1, request.nounDay), colorHex: color(for: request.id), device: request.device,
                                     isHost: false, isBot: false, isVerified: true, isReady: false)
         let token = RoomAuth.makeSessionToken(roomCode: roomCode, pin: pairingPIN, playerID: player.id)
         peer.timeout?.cancel()
@@ -546,7 +782,7 @@ private extension PartyRoom {
             return
         }
         snapshot.room = publicRoom(game: snapshot.room.activeGame)
-        send(.authAccepted(sessionToken: token, player: player, snapshot: snapshot), to: peer)
+        send(.authAccepted(sessionToken: token, player: player, snapshot: snapshot.sealed(for: player.id)), to: peer)
         // Existing peers need the joined roster. The new peer already has this exact frame.
         broadcast(snapshot)
         peer.token = token

@@ -120,7 +120,7 @@ struct Lookers: View {
     let still: Bool
     @State private var up = false
     /// Who's in tonight, and the colour the television gave them.
-    private static let people: [(day: Int, color: UInt32)] = [(71, 0xff704e), (54, 0x81ddc7), (67, 0xffc446), (38, 0xb8b8ef), (30, 0x9de07c)]
+    private static let people: [(day: Int, color: UInt32)] = [(38, 0xb8b8ef), (54, 0x81ddc7), (67, 0xffc446), (71, 0xff704e), (30, 0x9de07c)]
 
     var body: some View {
         GeometryReader { space in

@@ -1,0 +1,222 @@
+import SwiftUI
+
+/// In front of a picture, right up to it, and now one step back.
+///
+/// The front desk isn't a menu, and it isn't another sheet of paper. It's where you are if you step back from the wall: the night guard's chair, with the room you were in on one of his screens and the owl still going round in it.
+/// Up has always meant closer in here, and down has always meant back. So it's the same finger and the same direction, and there's nothing new to learn. The room never closes, so you can't lose your place, and what's on its screen is the room itself.
+/// Paper's for things you hold, like a map or a pass. This is for looking up from them.
+struct StepBack<Place: View, Desk: View>: View {
+    @Binding var back: Bool
+    let still: Bool
+    /// The way he's written the time takes more room for some people than others.
+    let type: CGFloat
+    let special: Bool
+    /// Every so often on the way there, and the way back.
+    var onStep: () -> Void = {}
+    @ViewBuilder let place: (_ pull: @escaping (CGFloat) -> Void, _ letGo: @escaping (CGFloat) -> Void) -> Place
+    @ViewBuilder let desk: (Counter) -> Desk
+    /// Nought in the room, and one at the desk.
+    @State private var part = 0.0
+    /// There's no desk to be drawn, or found by anybody listening, until you've started back towards it.
+    @State private var laid = false
+    @State private var pulling = false
+    @State private var blink = 0.0
+
+    var body: some View {
+        GeometryReader { space in
+            let whole = CGSize(width: space.size.width, height: space.size.height + space.safeAreaInsets.top + space.safeAreaInsets.bottom)
+            let counter = Counter(size: whole, top: space.safeAreaInsets.top, bottom: space.safeAreaInsets.bottom, type: type, special: special)
+            let slot = counter.slot, least = slot.width / max(1, whole.width), scale = 1 + (least - 1) * part
+            ZStack(alignment: .topLeading) {
+                Color.black
+                if laid || back {
+                    // It's one place, seen from further off. At nought the screen's as big as the phone.
+                    desk(counter)
+                        .frame(width: whole.width, height: whole.height, alignment: .topLeading)
+                        .modifier(Distance(slot: slot, least: least, desk: true, part: part).ignoredByLayout())
+                        .allowsHitTesting(back && !pulling)
+                }
+                place({ pull($0, whole) }, { letGo($0) })
+                    .frame(width: whole.width, height: whole.height)
+                    .clipShape(RoundedRectangle(cornerRadius: part == 0 ? 0 : ((space.safeAreaInsets.bottom > 0 ? 38 : 0) * (1 - part) + Counter.corner * part) / scale, style: .continuous))
+                    .modifier(Distance(slot: slot, least: least, desk: false, part: part).ignoredByLayout())
+                    .allowsHitTesting(!back)
+                if back, part > 0.5 {
+                    Button { go(false) } label: { Color.clear.contentShape(Rectangle()) }
+                        .buttonStyle(.plain)
+                        .frame(width: slot.width, height: slot.height)
+                        .offset(x: slot.minX, y: slot.minY)
+                        .accessibilityLabel("Back to the room")
+                        .accessibilityHint("It’s on the screen in front of you. Swiping up takes you there too")
+                        .accessibilitySortPriority(4)
+                }
+                Color.black.opacity(blink).allowsHitTesting(false)
+            }
+            .frame(width: whole.width, height: whole.height, alignment: .topLeading)
+            .clipped()
+            .modifier(Forward(on: back, scrolls: counter.scrolls, to: counter.rest.minY, moved: { forward($0, whole) }, ended: { ended($0, whole) }))
+            .ignoresSafeArea()
+        }
+        .onAppear { if back { (part, laid) = (1, true) } }
+        // Somebody's asked for the desk by name, or there's somewhere else to be.
+        .onChange(of: back) { settle(back) }
+        .onChange(of: Int(part * 2.99)) { if !still { onStep() } }
+        .accessibilityAction(.escape) { if back { go(false) } }
+    }
+
+    /// Half the glass is all the way.
+    private func share(_ move: CGFloat, _ size: CGSize) -> Double { min(1, max(0, Double(move / (size.height * 0.5)))) }
+
+    private func pull(_ move: CGFloat, _ size: CGSize) {
+        guard !still else { return }
+        if move > 0, !laid { laid = true }
+        pulling = move > 0
+        part = share(move, size)
+    }
+    /// In the room, on the way back to the desk.
+    private func letGo(_ thrown: CGFloat) {
+        guard pulling || (still && thrown > 200) else { return }
+        go(thrown > 200 || part > 0.5)
+    }
+
+    private func forward(_ move: DragGesture.Value, _ size: CGSize) {
+        guard !still, back else { return }
+        pulling = true
+        part = 1 - share(-move.translation.height, size)
+    }
+    private func ended(_ move: DragGesture.Value, _ size: CGSize) {
+        guard back else { return }
+        go(move.predictedEndTranslation.height > -200)
+    }
+
+    private func go(_ to: Bool) {
+        pulling = false
+        if back == to { settle(to) } else { back = to }
+    }
+
+    private func settle(_ to: Bool) {
+        if to { laid = true }
+        guard !still else {
+            // Nothing slides about. He shuts his eyes and it's the other one.
+            withAnimation(.easeIn(duration: 0.12)) { blink = 1 } completion: {
+                (part, laid) = (to ? 1 : 0, to)
+                withAnimation(.easeOut(duration: 0.24)) { blink = 0 }
+            }
+            return
+        }
+        withAnimation(.spring(response: 0.5, dampingFraction: 0.88)) { part = to ? 1 : 0 } completion: { if !back, !pulling { laid = false } }
+    }
+}
+
+/// How far off you're standing, for the room and for the desk it's on. Nought's in the room, and one's at the desk.
+/// It's only the drawing that gets smaller. If the room knew, it'd measure itself against the edges of the phone again on every step, and everything in it would jump.
+private struct Distance: GeometryEffect {
+    let slot: CGRect
+    let least: CGFloat
+    let desk: Bool
+    var part: Double
+    nonisolated var animatableData: Double {
+        get { part }
+        set { part = newValue }
+    }
+    nonisolated func effectValue(size: CGSize) -> ProjectionTransform {
+        let room = 1 + (least - 1) * CGFloat(part), x = slot.minX * CGFloat(part), y = slot.minY * CGFloat(part), whole = room / least
+        let step = desk ? CGAffineTransform(a: whole, b: 0, c: 0, d: whole, tx: x - slot.minX * whole, ty: y - slot.minY * whole) : CGAffineTransform(a: room, b: 0, c: 0, d: room, tx: x, ty: y)
+        return ProjectionTransform(step)
+    }
+}
+
+/// Swiping up at the desk takes you forward again. If there's more desk than phone, the bottom of it's for scrolling and only the screens do this.
+private struct Forward: ViewModifier {
+    let on: Bool
+    let scrolls: Bool
+    let to: CGFloat
+    let moved: (DragGesture.Value) -> Void
+    let ended: (DragGesture.Value) -> Void
+
+    private var drag: some Gesture {
+        DragGesture(minimumDistance: 14, coordinateSpace: .global)
+            .onChanged { if mine($0) { moved($0) } }
+            .onEnded { if mine($0) { ended($0) } }
+    }
+    private func mine(_ move: DragGesture.Value) -> Bool { !scrolls || move.startLocation.y < to }
+
+    func body(content: Content) -> some View {
+        // Both of them all the time, and never both at once. Swapping one for the other would mean putting the whole room up again.
+        content.simultaneousGesture(drag, including: on && scrolls ? .all : .subviews).highPriorityGesture(drag, including: on && !scrolls ? .all : .subviews)
+    }
+}
+
+/// Where everything goes on the desk, for any phone and any size of type.
+struct Counter: Equatable {
+    let size: CGSize, top: CGFloat, bottom: CGFloat
+    /// How much bigger or smaller the person likes their type.
+    let type: CGFloat
+    /// There's something on today that isn't on every day, and it needs a line of its own.
+    let special: Bool
+
+    static let corner: CGFloat = 9
+    /// What's round the edge of his screens.
+    static let rim: CGFloat = 5
+    /// Any bigger than this and only the room stays where it is. The rest's a list, and it scrolls.
+    var big: Bool { type > 1.6 }
+    private var words: CGFloat { min(1.35, type) }
+    /// Not wide enough for two rooms with writing on the wall, so they're one on top of another.
+    var tower: Bool { big || size.width / type < 300 }
+
+    var margin: CGFloat { size.width > 400 ? 20 : 16 }
+    var inner: CGFloat { size.width - margin * 2 }
+    private var start: CGFloat { max(Look.ceiling, top) + 4 }
+    private var end: CGFloat { size.height - max(8, bottom - 6) }
+    private var shape: CGFloat { size.width / max(1, size.height) }
+
+    /// What he's written.
+    var note: CGRect {
+        guard big else { return CGRect(x: margin, y: start, width: inner, height: (size.width < 350 ? 62 : 76) * words) }
+        let x = slot.maxX + Self.rim + 14
+        return CGRect(x: x, y: start, width: size.width - margin - x, height: slot.height + Self.rim)
+    }
+    /// The two lines under a screen.
+    var caption: CGFloat { 40 * words }
+    /// With the space after it, if there is one.
+    private var strip: CGFloat { special ? 46 + 12 : 0 }
+    var papers: CGFloat { 96 * words }
+    /// How tall one of the rooms is.
+    var room: CGFloat { min(116, max(80 * words, 80 * words + spare / 4)) }
+
+    /// Between his screens and everything else.
+    private static let gap: CGFloat = 4
+    private var under: CGFloat { Self.gap + strip + papers + 12 + 80 * words * 2 + Building.beam * 3 }
+    private var space: CGFloat { end - note.maxY - 14 - under }
+    /// Tall enough that the room's own screen, and the two televisions next to it, come out the same height.
+    private var natural: CGFloat {
+        let across = inner - Self.rim * 4 - 12, k = 1 / shape
+        let one = (1.125 * across + caption * 2 + Self.rim * 4 + 12 - caption - Self.rim * 2) / (k + 1.125)
+        return one * k + caption + Self.rim * 2
+    }
+    /// A bit smaller's all right. Any smaller than that and you couldn't see what's on, so they stay as they are and there's more desk than phone.
+    private var fits: Bool { !tower && space >= natural * 0.88 }
+    private var row: CGFloat { fits ? min(natural, space) : natural }
+    private var spare: CGFloat { fits ? max(0, space - row) : 0 }
+    var scrolls: Bool { !fits }
+
+    /// The room you've just stepped back from, in the same proportions as the phone, because it's the whole of it.
+    var slot: CGRect {
+        if big { return CGRect(x: margin + Self.rim, y: start + Self.rim, width: size.width * 0.27, height: size.width * 0.27 / shape) }
+        let tall = row - caption - Self.rim * 2
+        return CGRect(x: margin + Self.rim, y: note.maxY + 14 + Self.rim, width: tall * shape, height: tall)
+    }
+    /// Channel one over channel two.
+    var telly: CGSize {
+        if big { return CGSize(width: inner - Self.rim * 2, height: (inner - Self.rim * 2) * 0.5625) }
+        let wide = min((row - caption * 2 - Self.rim * 4 - 12) / 1.125, inner - slot.width - Self.rim * 4 - 12)
+        return CGSize(width: wide, height: wide * 0.5625)
+    }
+    /// Next to the room, and up against the other edge of the desk when there's a bit to spare.
+    var tellies: CGPoint { CGPoint(x: max(slot.maxX + Self.rim + 12, size.width - margin - telly.width - Self.rim * 2), y: slot.minY - Self.rim) }
+    /// Everything that isn't his screens.
+    var rest: CGRect {
+        let y = big ? slot.maxY + Self.rim + 14 : slot.maxY + Self.rim + caption + Self.gap + min(16, spare / 6)
+        return CGRect(x: 0, y: y, width: size.width, height: size.height - y)
+    }
+}
