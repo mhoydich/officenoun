@@ -1,6 +1,6 @@
 # Office Noun, from here to the App Store
 
-**Version** `1.0.0`, and every upload gets its own build number.
+**Version** `1.1.0`, and every upload gets its own build number.
 **Bundle identifiers** `xyz.officenoun.tv` for the app and `xyz.officenoun.tv.widget` for its widget. Both are permanent after the first upload.
 **First** iPhone only, iOS 17 or later. An app can add iPad later but can never take it away again, so it isn't in the first build. Apple TV and Mac join the same record.
 **Together** The fourth game, look up, happens on the television. Don't put out an iPhone version that has it before the Apple TV or Mac app is out as well, or it's a door that opens onto nothing.
@@ -68,6 +68,7 @@ If the app ever needs an entitlement, archive with `CODE_SIGN_STYLE=Manual CODE_
 - **The artists.** The pictures are theirs. Ask before this goes further than our own testers. If somebody would rather not be in it, their picture comes out the same day.
 - **Countries.** Start with the United States. Links to sites that sell art are only allowed there, so take out "more of theirs" (`Phone/Card.swift`) before adding others. Leave China unticked.
 - **Age checks.** From January 1, 2027, California wants an app from a store to ask the phone for an age range when it's first opened, with or without a sign-in. Texas has a law like it. Apple's `AgeRangeService.isEligibleForAgeFeatures` says when to ask. It needs its own entitlement. This isn't built yet, and it wants a lawyer's eye first.
+- **The magazine.** It's about work and money, and it says so on the cover. Page 3 says some of what you can collect costs money, page 11 is about getting your money back out of a $100 pack of cards, and page 14 opens our five longer guides on the web, which are for grown-ups and cover money, crypto and odds. Nothing in it tells anybody to buy anything, and it's fine for our own testers. Decide whether all of it stays for the store. If Apple minds, the links on page 14 go first, "where to get in" before the others, and the magazine is whole without them.
 - **Seller.** With a personal account the store shows the account holder's legal name. Changing to a company later is slow, and once people sign in with Apple it means moving every account.
 - **EU.** The account holder answers the trader question under **Business → Compliance**. A trader's address, phone and email are shown to customers there.
 - **Dates.** New age-rating questions are due by January 12, 2027. From April 2027, uploads need the iOS 27 SDK and submissions need iPhone Duo screenshots.
@@ -115,7 +116,7 @@ If the app ever needs an entitlement, archive with `CODE_SIGN_STYLE=Manual CODE_
 > The fourth is on your television. With Office Noun on an Apple TV or a Mac, everybody's phone gets a part in it. Pick a horse and drum on the glass, and he runs up there.
 >
 > THE WAY OUT
-> There's a gift shop with one thing in it, and it isn't for sale. Flick it when you can't decide.
+> Take a magazine. It has sixteen pages about work and money in 2027, it turns like paper, and there's something to play with in every story. Next to it is a gift shop with one thing in it, and it isn't for sale. Flick it when you can't decide.
 >
 > No sign-in, no ads, nothing to buy, and nobody's tracking you.
 
@@ -150,7 +151,7 @@ Screenshots have to suit a four-year-old whatever the rating is, so nothing with
 > There's no sign-in and no demo account.
 >
 > 1. The app opens in front of a picture. Swipe to walk, or wait and the owl walks you round. Tap a picture to step closer.
-> 2. Tap the owl for his map: the rooms, the pictures, 36 free postcards, help and privacy. At the foot of it is a gift shop with a drawing of a brass coin, for heads or tails. Nothing is sold there and nothing is bet on it.
+> 2. Tap the owl for his map: the rooms, the pictures, 36 free postcards, a free magazine, help and privacy. The magazine is ours, nobody paid to be in it, and nothing in it is for sale. One of its pages links to five longer guides on our own site. Those are for adults, and they talk about collecting, money and crypto. At the foot of the map is a gift shop with a drawing of a brass coin, for heads or tails. Nothing is sold there and nothing is bet on it.
 > 3. Tap the visitor, bottom right, for today's pass. There's a new visitor at midnight in Los Angeles.
 > 4. Turn the phone on its side, or tap the TV button, for the channel (https://walls-tv.officenoun.pages.dev/walls.m3u8). Go to the Home Screen and it carries on in a small window.
 > 5. Tap the moon for four games. The first three are played by people in the same room on one phone, and nothing is sent anywhere. New here is held to the forehead: tip it down for a right answer and up for a miss, or tap the bottom and top halves of the screen.
