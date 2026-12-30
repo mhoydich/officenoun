@@ -10,6 +10,8 @@
     "arcade/night-garden/": { "title": "Night Garden, a daily flower connection puzzle · Office Noun" },
     "block/": { "title": "New on the block: everything launching across all 25 sites · Office Noun", "description": "Everything we're opening across all 25 places, chained block by block on a 1917 map of El Segundo, with sister site links next door." },
     "bots/build/": { "title": "Build a Noun, one trait at a time, with three strangers · Office Noun" },
+    "cast/": { "title": "Office Cast: open social board with signed posts, wallets & magic links · Office Noun", "description": "Walk in with a nickname. One browser badge controls your signed posts, Tezos and Solana pocket wallets, a private locked data locker, interactive cards, and magic links." },
+    "cast/why/": { "title": "Why we built Office Cast: plain-language research & guide · Office Noun", "description": "A plain-language look at why Office Noun built a Farcaster-style social board, what we learned from past builds, and how one badge controls your wallets and private data locker." },
     "countersign/": { "title": "Countersign: multi-party agreements, proof of result and Tezos escrow · Office Noun", "description": "Draft multi-party agreements, balance consideration, check CSV and JSON deliverables locally, sign with Tezos Ed25519 keys, and export SmartPy escrow contracts." },
     "desk-bells/": { "title": "Desk Bells, a free memory game for your phone · Office Noun" },
     "desk/": { "title": "The OFFICENOUN coin in plain terms: its one address and the risks · Office Noun" },
