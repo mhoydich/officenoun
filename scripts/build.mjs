@@ -623,7 +623,7 @@ async function injectPresence(dir) {
     const full = path.join(dir, entry.name);
     if (entry.isDirectory()) {
       await injectPresence(full);
-    } else if (entry.isFile() && entry.name.endsWith(".html")) {
+    } else if (entry.isFile() && entry.name.endsWith(".html") && entry.name !== "404.html") {
       const html = await readFile(full, "utf8");
       if (!html.includes("</body>") || unseen(full) || PROMISE.test(html)) continue;
       let next = html;
