@@ -8,6 +8,8 @@ struct Telly<Picture: View>: View {
     let size: CGSize
     /// How tall the words under it can be, or as tall as they like.
     let caption: CGFloat?
+    /// It isn't a television, it's one of the night guard's screens, and it's got the owl on it.
+    var guards = false
     @ViewBuilder let picture: Picture
     let act: () -> Void
 
@@ -15,13 +17,14 @@ struct Telly<Picture: View>: View {
     /// Who made it, if somebody did, and what's after it. If there's only room for one of them it's who made it.
     @ViewBuilder private var small: some View {
         let by = showing.by.map { "by " + $0 }, words = [by, showing.next.map { "then " + $0 }].compactMap(\.self).joined(separator: ", ")
-        if let by, caption != nil { ViewThatFits(in: .horizontal) { Text(words); Text(by).minimumScaleFactor(0.5) } } else if !words.isEmpty { Text(words) }
+        if let by, caption != nil { ViewThatFits(in: .horizontal) { Text(words); Text(by).minimumScaleFactor(0.5) } } else if !words.isEmpty { Text(guards ? by ?? words : words) }
     }
 
     /// With only the one there's nothing to tell it from, and a two makes you wonder where the other one went.
     private var channel: Channel? { Lobby.everything.count > 1 ? showing.channel : nil }
 
     private var spoken: String {
+        if guards { return "The owl’s screen. He’s at " + (showing.title ?? "a picture") + (showing.by.map { ", by \($0)" } ?? "") }
         var words = name + (channel.map { ", channel \($0 == .office ? "one" : "two")" } ?? "") + ". "
         words += showing.title.map { "On now, \($0)" } ?? "I can’t tell what’s on"
         if let by = showing.by { words += ", by \(by)" }
@@ -63,7 +66,7 @@ struct Telly<Picture: View>: View {
         .buttonStyle(Pressed())
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(spoken)
-        .accessibilityHint("Turns the television on")
+        .accessibilityHint(guards ? "Takes you there, next to him" : "Turns the television on")
         .accessibilityAddTraits(.isButton)
         .accessibilityAction { act() }
     }
@@ -157,7 +160,7 @@ struct Wallpiece: View {
 
     var body: some View {
         GeometryReader { space in
-            let scale = space.size.width / 1280, stop = museum.owlStop, picture = museum.gallery?.picture(at: stop), wall = Look.wall((picture ?? museum.gallery?.picture(at: stop + 1))?.kind)
+            let scale = space.size.width / 1280, stop = museum.owlStop, picture = museum.gallery?.picture(at: stop), wall = Look.wall(picture ?? museum.gallery?.picture(at: stop + 1))
             ZStack(alignment: .topLeading) {
                 Look.color(wall * 0.42)
                 EllipticalGradient(colors: [Look.color(wall * 1.5 + 0.05), Look.color(wall * 0.9), Look.color(wall * 0.42).opacity(0)]).frame(width: 1250 * scale, height: 900 * scale).position(x: 402 * scale, y: 280 * scale)

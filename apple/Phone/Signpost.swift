@@ -45,7 +45,7 @@ struct Signpost: View {
         VStack(alignment: .leading, spacing: 0) {
             Text(sign.heading).font(Look.medium(15, .subheadline)).foregroundStyle(sign.occasion == nil ? Look.pencil : Look.rust).lineLimit(1).minimumScaleFactor(0.6)
             Text(sign.name).font(Look.bold(27)).foregroundStyle(Look.ink).lineLimit(1).minimumScaleFactor(0.5).padding(.top, -3)
-            if rows > 0 { Squareful(kinds: sign.kinds, rows: rows, place: place, museum: museum).padding(.top, 7) }
+            if rows > 0 { Squareful(sign: sign, rows: rows, place: place, museum: museum).padding(.top, 7) }
             if let words = all ? sign.credits + (sign.extra.map { " " + $0 } ?? "") : sign.by {
                 Text(words).font(Look.medium(14, .footnote)).foregroundStyle(Look.pencil).lineSpacing(1).lineLimit(all ? nil : 2).minimumScaleFactor(all ? 1 : 0.5).fixedSize(horizontal: false, vertical: all).padding(.top, rows > 0 ? 8 : 2)
             }
@@ -73,17 +73,17 @@ struct Signpost: View {
 /// A square for every picture, in the colour of the wall it's on and the order you'll come to them.
 /// They fill up while he waits, and when they're all there he goes in.
 private struct Squareful: View {
-    let kinds: [Picture.Kind]
+    let sign: Placard
     let rows: Int
     let place: Int
     let museum: Museum
 
     var body: some View {
-        let across = max(1, (kinds.count + rows - 1) / rows), gap: CGFloat = rows == 1 ? 2 : 4
+        let kinds = sign.kinds, across = max(1, (kinds.count + rows - 1) / rows), gap: CGFloat = rows == 1 ? 2 : 4
         TimelineView(.periodic(from: .now, by: 0.25)) { _ in
             let full = filled
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: gap), count: across), spacing: gap) {
-                ForEach(kinds.indices, id: \.self) { i in square(kinds[i], on: i < full) }
+                ForEach(kinds.indices, id: \.self) { i in square(i, on: i < full) }
             }
             .animation(.easeOut(duration: 0.3), value: full)
         }
@@ -91,15 +91,15 @@ private struct Squareful: View {
 
     /// On your own there's nobody to wait for, and in a doorway you're only passing it's how it'll look when you get there.
     private var filled: Int {
-        guard museum.withOwl, museum.owlStop == place else { return museum.owlStop == place - 1 ? 0 : kinds.count }
-        return Int((museum.elapsed / (Round.hello - 0.6) * Double(kinds.count)).rounded(.down)) + 1
+        guard museum.withOwl, museum.owlStop == place else { return museum.owlStop == place - 1 ? 0 : sign.kinds.count }
+        return Int((museum.elapsed / (Round.hello - 0.6) * Double(sign.kinds.count)).rounded(.down)) + 1
     }
 
-    private func square(_ kind: Picture.Kind, on: Bool) -> some View {
-        Rectangle().fill(Look.color(Look.wall(kind) * 1.12 + 0.02)).opacity(on ? 1 : 0.13)
+    private func square(_ i: Int, on: Bool) -> some View {
+        Rectangle().fill(Look.color(Look.wall(sign.walls[i]) * 1.12 + 0.02)).opacity(on ? 1 : 0.13)
             .aspectRatio(1, contentMode: .fit)
             .overlay {
-                if let drawing = Glyph.image(kind) {
+                if let drawing = Glyph.image(sign.kinds[i]) {
                     GeometryReader { space in
                         Image(decorative: drawing, scale: 1).resizable().interpolation(.none)
                             .frame(width: space.size.width * 0.7, height: space.size.height * 0.7)

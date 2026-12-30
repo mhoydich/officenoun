@@ -83,7 +83,7 @@ struct Leaflet: View {
                 Rectangle().fill(Look.ink.opacity(0.25)).frame(height: 1)
             }
         case .plan:
-            if let gallery { floorPlan(gallery.open(from: museum.stop).count, youRoom: youRoom, owlRoom: owlRoom, proxy: proxy) }
+            if let gallery { floorPlan(gallery.open(from: museum.stop).count, titles: gallery.titles, youRoom: youRoom, owlRoom: owlRoom, proxy: proxy) }
         case .empty:
             Text("the rooms are still opening.").font(Look.medium(17, .body)).foregroundStyle(Look.pencil).padding(.vertical, 48)
         case .row(let room, let base):
@@ -179,8 +179,8 @@ struct Leaflet: View {
         }
     }
 
-    private func floorPlan(_ rooms: Int, youRoom: Int, owlRoom: Int, proxy: ScrollViewProxy) -> some View {
-        let cols = planCols, rows = (rooms + cols - 1) / cols
+    private func floorPlan(_ rooms: Int, titles: [Gallery.Title]?, youRoom: Int, owlRoom: Int, proxy: ScrollViewProxy) -> some View {
+        let cols = rooms == 4 ? 2 : planCols, rows = (rooms + cols - 1) / cols
         return VStack(alignment: .leading, spacing: 8) {
             Text("floor plan").font(Look.medium(13, .caption)).foregroundStyle(Look.pencil)
             VStack(spacing: 0) {
@@ -190,18 +190,18 @@ struct Leaflet: View {
                         ForEach(0..<cols, id: \.self) { col in
                             let index = row * cols + (reverse ? cols - 1 - col : col)
                             if index < rooms {
-                                planCell(index, total: rooms, cols: cols, row: row, reverse: reverse,
+                                planCell(index, titles?[index].name, total: rooms, cols: cols, row: row, reverse: reverse,
                                          hasYou: index == youRoom, hasOwl: index == owlRoom, proxy: proxy)
                             } else { Color.clear.frame(maxWidth: .infinity) }
                         }
-                    }
+                    }.fixedSize(horizontal: false, vertical: true) // a name can take two lines, and the room beside it's as tall
                 }
             }
             Text("one loop, room \(rooms) returns to 1.").font(Look.medium(12, .caption2)).foregroundStyle(Look.pencil)
         }.padding(.top, 14).padding(.bottom, 20)
     }
 
-    private func planCell(_ index: Int, total: Int, cols: Int, row: Int, reverse: Bool,
+    private func planCell(_ index: Int, _ name: String?, total: Int, cols: Int, row: Int, reverse: Bool,
                           hasYou: Bool, hasOwl: Bool, proxy: ScrollViewProxy) -> some View {
         let prev = index > 0, next = index < total - 1, start = index % cols == 0, end = index % cols == cols - 1
         let walls = RoomWalls(l: (!reverse && prev && !start) || (reverse && next && !end),
@@ -210,6 +210,7 @@ struct Leaflet: View {
         return Button { jump(.row(room: index, base: 0), proxy) } label: {
             VStack(alignment: .leading, spacing: 4) {
                 Text("\(index + 1)").font(Look.bold(22, .title3)).foregroundStyle(hasYou ? Look.rust : Look.ink).monospacedDigit().lineLimit(1)
+                if let name { Text(name).font(Look.medium(14, .footnote)).foregroundStyle(Look.ink).lineLimit(words(name)).minimumScaleFactor(0.5).multilineTextAlignment(.leading) }
                 markerBar(hasYou, hasOwl, height: 2).frame(width: 24)
                 HStack(spacing: 2) {
                     if hasYou { face(visitor) }
@@ -217,28 +218,31 @@ struct Leaflet: View {
                     Spacer(minLength: 0)
                 }.frame(minHeight: 32)
             }
-            .padding(.horizontal, 9).padding(.vertical, 8).frame(maxWidth: .infinity, minHeight: 78, alignment: .topLeading)
+            .padding(.horizontal, 9).padding(.vertical, 8).frame(maxWidth: .infinity, minHeight: 78, maxHeight: name == nil ? nil : .infinity, alignment: .topLeading)
             .overlay { walls.stroke(Look.ink, lineWidth: 0.75) }
             .contentShape(Rectangle())
-        }.buttonStyle(.plain).accessibilityLabel(whereLabel("room \(index + 1)", hasYou, hasOwl)).accessibilityHint("scroll to room")
+        }.buttonStyle(.plain).accessibilityLabel(whereLabel("room \(index + 1)" + (name.map { ", " + $0 } ?? ""), hasYou, hasOwl)).accessibilityHint("scroll to room")
     }
 
+    /// A line for each word of a room's name at the most, so big lettering gets smaller before it breaks one in half.
+    private func words(_ name: String?) -> Int? { name.map { $0.split(separator: " ").count } }
+
     private func roomHeader(_ index: Int, count: Int, gallery: Gallery, youHere: Int?, owlHere: Int?) -> some View {
-        let doorStop = gallery.nearest(room: index, place: 0, to: museum.stop) - 1
+        let doorStop = gallery.nearest(room: index, place: 0, to: museum.stop) - 1, name = gallery.titles?[index].name
         return VStack(alignment: .leading, spacing: 0) {
             markerBar(youHere != nil, owlHere != nil, height: youHere != nil || owlHere != nil ? 2 : 1, quiet: true)
             Button { go(doorStop) } label: {
                 HStack(spacing: 12) {
                     Text("\(index + 1)").font(Look.bold(44, .largeTitle)).foregroundStyle(youHere != nil ? Look.rust : Look.ink).monospacedDigit().lineLimit(1)
                     VStack(alignment: .leading, spacing: 0) {
-                        Text("door").font(Look.medium(15, .subheadline)).foregroundStyle(Look.ink)
+                        Text(name ?? "door").font(name == nil ? Look.medium(15, .subheadline) : Look.bold(19, .headline)).foregroundStyle(Look.ink).lineLimit(words(name)).minimumScaleFactor(0.5)
                         Text("\(count) pictures").font(Look.medium(12, .caption)).foregroundStyle(Look.pencil).monospacedDigit()
                     }
                     Spacer(minLength: 4)
                     if youHere == -1 { face(visitor) }
                     if owlHere == -1 { face(Cast.owl?.standing) }
                 }.padding(.vertical, 8).frame(maxWidth: .infinity, minHeight: 52, alignment: .leading).contentShape(Rectangle())
-            }.buttonStyle(.plain).accessibilityLabel(whereLabel("room \(index + 1), door", youHere == -1, owlHere == -1)).accessibilityHint("walk to door")
+            }.buttonStyle(.plain).accessibilityLabel(whereLabel("room \(index + 1), " + (name.map { $0 + ", " } ?? "") + "door", youHere == -1, owlHere == -1)).accessibilityHint("walk to door")
         }.padding(.top, 12).background(Look.paper)
     }
 
@@ -276,7 +280,7 @@ struct Leaflet: View {
                     Spacer(minLength: 0)
                 }
                 // However small a picture is, it's got its maker's name with it.
-                if !picture.by.isEmpty { Text(picture.by).font(Look.medium(11, .caption2)).foregroundStyle(Look.pencil).lineLimit(3).minimumScaleFactor(0.8).multilineTextAlignment(.leading) }
+                if !picture.by.isEmpty { Text(picture.by).font(Look.medium(11, .caption2)).foregroundStyle(Look.pencil).lineLimit(picture.when == nil ? 3 : 6).minimumScaleFactor(0.8).multilineTextAlignment(.leading) }
                 if showFaces {
                     HStack(spacing: 2) {
                         if isYou { face(visitor) }

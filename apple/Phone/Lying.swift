@@ -1,15 +1,8 @@
 import SwiftUI
 
-/// The room when you put the phone down on its side, by a bed or against a lamp. It's the same room with the same things in it, and this is only where they go:
-/// the picture on the left, and next to it what it's called, what he's saying about it, and the two of you.
+/// The room when you put the phone down on its side, by a bed or against a lamp. The copy with a television in it turns that on instead.
+/// It's the same room with the same things in it, and this is only where they go: the picture on the left, and next to it what it's called, what he's saying about it, and the two of you.
 struct Lying: Equatable {
-    /// The copy with a television in it turns that on instead.
-    #if OFFICE_COIN
-    @MainActor static var down = false
-    #else
-    @MainActor static var down = true
-    #endif
-
     let size: CGSize
     /// How much bigger or smaller the person likes their type.
     let type: CGFloat
@@ -79,7 +72,7 @@ struct Beside: View {
         let picture = Round.isDoor(place) ? nil : museum.gallery?.picture(at: place), shown = museum.labelled(place), says = place == museum.stop ? museum.says : nil
         let space = lying.beside, size: CGFloat = museum.withOwl || museum.remark != nil ? 22 : 19
         VStack(alignment: .leading, spacing: 10) {
-            if let picture { Label(picture: picture, width: space.width, lines: 2).opacity(shown ? 1 : 0).animation(.easeOut(duration: 0.4), value: shown) }
+            if let picture { Label(picture: picture, width: space.width).opacity(shown ? 1 : 0).animation(.easeOut(duration: 0.4), value: shown) }
             ZStack(alignment: .bottomLeading) {
                 Color.clear
                 if let says { Spoken(text: says, size: lying.short ? size - 3 : size, still: museum.still || says == heard).id(says).transition(.said(still: museum.still)) }

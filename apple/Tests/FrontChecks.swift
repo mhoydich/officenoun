@@ -176,12 +176,14 @@ enum FrontChecks {
         for other in ["officenoun://magazine", "officenoun://magazine/7", "officenoun://join/KEY5/123456"] { try check(goes(other) == nil, other) }
         // Without channel one, the office is wherever you're standing.
         try check(Errand(URL(string: "officenoun://office")!, channels: [.walls]) == .desk && Errand(URL(string: "officenoun://walls")!, channels: [.walls]) == .watch(.walls), "a copy with only the one channel")
+        try check(Errand(URL(string: "officenoun://office")!, channels: []) == .desk && Errand(URL(string: "officenoun://walls")!, channels: []) == nil && Errand(URL(string: "officenoun://tv")!, channels: []) == nil, "and one with no television")
 
         // What the paper's about, if it's something in here.
         func page(_ path: String, _ channels: [Channel] = Channel.allCases) -> Errand? { Errand(page: URL(string: path)!, channels: channels) }
         try check(page("https://officenoun.xyz/track/") == .visit(.track) && page("https://officenoun.xyz/films") == .visit(.films) && page("https://officenoun.xyz/nouns/") == .visit(.colleagues), "rooms with a page of their own")
         try check(page("https://officenoun.xyz/live/") == .watch(.office) && page("https://officenoun.xyz/live/#walls") == .watch(.walls), "and both channels")
         try check(page("https://officenoun.xyz/live/", [.walls]) == nil && page("https://officenoun.xyz/live/#walls", [.walls]) == .watch(.walls), "unless there's only the one")
+        try check(page("https://officenoun.xyz/live/", []) == nil && page("https://officenoun.xyz/live/#walls", []) == nil && page("https://officenoun.xyz/films/", []) == .visit(.films), "or there isn't one")
         for other in ["https://officenoun.xyz/", "https://officenoun.xyz/live/floor/", "https://officenoun.xyz/lamp/", "https://pointcast.xyz/track/", "http://officenoun.xyz/track/", "https://officenoun.xyz/track/2893/"] { try check(page(other) == nil, other) }
     }
 

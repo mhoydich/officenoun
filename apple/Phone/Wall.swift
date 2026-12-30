@@ -160,7 +160,7 @@ struct Corridor: View, Animatable {
         AirScene(size: plan.size, floor: plan.floor, you: you, hung: places.compactMap { place in
             guard !Round.isDoor(place), let picture = museum.gallery?.picture(at: place) else { return nil }
             let box = plan.box(museum.art.shape(picture)).offsetBy(dx: (Double(place) - you) * plan.size.width, dy: 0)
-            return .init(place: place, box: box, bulb: Plan.bulb(box), half: Plan.lamp(box) / 2 - 5, lit: museum.lit(place), wall: Look.wall(picture.kind), still: museum.art.still(picture))
+            return .init(place: place, box: box, bulb: Plan.bulb(box), half: Plan.lamp(box) / 2 - 5, lit: museum.lit(place), wall: Look.wall(picture), still: museum.art.still(picture))
         })
     }
 
@@ -174,7 +174,7 @@ struct Corridor: View, Animatable {
 
     /// A door is painted like the first picture behind it.
     private func paint(_ place: Int) -> SIMD3<Double> {
-        Look.wall(museum.gallery?.picture(at: Round.isDoor(place) ? place + 1 : place)?.kind)
+        Look.wall(museum.gallery?.picture(at: Round.isDoor(place) ? place + 1 : place))
     }
 }
 
@@ -225,7 +225,7 @@ struct Hanging: View {
         let picture = museum.gallery?.picture(at: place), box = plan.box(picture.map { museum.art.shape($0) } ?? 1), lit = museum.lit(place)
         ZStack(alignment: .topLeading) {
             Group {
-                let light = Lamplight(wall: Look.wall(picture?.kind), box: box, plan: plan)
+                let light = Lamplight(wall: Look.wall(picture), box: box, plan: plan)
                 if let lying = plan.lying { light.mask(alignment: .topLeading) { lying.spread } } else { light }
             }
             .opacity(lit ? 1 : 0)
@@ -247,15 +247,15 @@ struct Labelled: View {
 
     var body: some View {
         if !Round.isDoor(place), let picture = museum.gallery?.picture(at: place) {
-            let box = plan.box(museum.art.shape(picture)), shown = museum.labelled(place)
+            let box = plan.box(museum.art.shape(picture)), shown = museum.labelled(place), top = box.maxY + Plan.frame + 22
             ZStack(alignment: .topLeading) {
                 Color.clear
                 // In line with the frame, unless it's too long for that.
-                Label(picture: picture, width: plan.hanging.width)
+                Label(picture: picture, width: plan.hanging.width, room: plan.speechBottom - plan.speech - top)
                     .alignmentGuide(.leading) { label in -max(plan.inner.minX, min(box.minX - Plan.frame, plan.inner.maxX - label.width)) }
             }
                 .frame(width: plan.size.width, height: plan.size.height)
-                .offset(y: box.maxY + Plan.frame + 22)
+                .offset(y: top)
                 .opacity(shown ? 1 : 0)
                 .animation(.easeOut(duration: 0.4), value: shown)
         }
@@ -374,13 +374,20 @@ struct Frame: View {
 struct Label: View {
     let picture: Picture
     let width: CGFloat
-    /// It hasn't always got the width of the wall, and nobody's name is ever cut short.
-    var lines = 1
+    /// How far down it can go before it's in the way of what he's saying. If nobody says, it's his words that make room.
+    var room: CGFloat?
     var body: some View {
+        // With a year after it the maker can take two lines, and on a small phone the lettering comes down to fit.
+        if let room, picture.when != nil {
+            ViewThatFits(in: .vertical) { card(1); card(0.85); card(0.7) }.frame(height: max(0, room), alignment: .topLeading)
+        } else { card(1) }
+    }
+
+    private func card(_ scale: CGFloat) -> some View {
         VStack(alignment: .leading, spacing: 1) {
-            Text(picture.name).font(Look.bold(picture.name.count > 20 ? 18 : 21)).foregroundStyle(Look.ink).lineLimit(2).minimumScaleFactor(0.7)
-            if !picture.by.isEmpty {
-                Text(picture.by).font(Look.medium(17)).foregroundStyle(Look.pencil).lineLimit(lines).minimumScaleFactor(0.7)
+            Text(picture.name).font(Look.bold((picture.name.count > 20 ? 18 : 21) * scale)).foregroundStyle(Look.ink).lineLimit(2).minimumScaleFactor(0.7)
+            if !picture.made.isEmpty {
+                Text(picture.made).font(Look.medium(17 * scale)).foregroundStyle(Look.pencil).lineLimit(picture.when == nil && room != nil ? 1 : 2).minimumScaleFactor(0.7)
             }
         }
         .padding(.horizontal, 14)
@@ -402,7 +409,7 @@ struct Doorway: View {
 
     var body: some View {
         let next = museum.gallery?.picture(at: place + 1), number = museum.gallery?.room(at: place).number
-        let opening = plan.doorway, top = opening.minY, wall = Look.wall(next?.kind)
+        let opening = plan.doorway, top = opening.minY, wall = Look.wall(next)
         ZStack(alignment: .topLeading) {
             Text(number.map(String.init) ?? " ")
                 .font(.custom("Jost-Bold", fixedSize: min(104, (top - plan.top) * 0.62)))

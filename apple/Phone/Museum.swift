@@ -71,7 +71,7 @@ final class Museum {
     /// How far the phone's clock is ahead of everybody else's.
     @ObservationIgnored private var ahead: TimeInterval = 0
 
-    init(store: GalleryStore = .standard(), clock: @escaping () -> Date = Date.init) {
+    init(store: GalleryStore = .standard(ours: !Lobby.everything.isEmpty), clock: @escaping () -> Date = Date.init) {
         self.store = store
         self.clock = clock
         art = ArtRoom(store: store)

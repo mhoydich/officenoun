@@ -11,7 +11,8 @@ struct Room: View {
     /// The phone's on its side, and so's the room. There's a picture, there's him and there's you, and that's all there is.
     var lying = false
     var onSound: () -> Void = {}
-    var onTelevision: () -> Void = {}
+    /// Not every copy's got one.
+    var onTelevision: (() -> Void)? = {}
     var onHours: () -> Void = {}
     var onMap: () -> Void = {}
     var onYou: () -> Void = {}
@@ -407,7 +408,7 @@ struct Room: View {
                 HStack(spacing: 2) {
                     if !shut {
                         InReach(here, senses.sounding ? "Turn the sound off" : "Turn the sound on", act: onSound) { Sign("sound") { Image(systemName: senses.sounding ? "speaker.wave.2.fill" : "speaker.slash.fill").contentTransition(.symbolEffect(.replace)) } }
-                        if !lying { InReach(here, "Watch it on television", act: onTelevision) { Sign("tv") { Image(systemName: "tv") } } }
+                        if !lying, let onTelevision { InReach(here, "Watch it on television", act: onTelevision) { Sign("tv") { Image(systemName: "tv") } } }
                     }
                     if !lying { InReach(here, "After hours. Games for a real room", act: onHours) { Sign("games", winks: museum.winks, still: museum.still) { Image(systemName: "moon.fill") } } }
                 }
@@ -446,7 +447,7 @@ struct Room: View {
             } else if !close, !museum.asleep {
                 if let picture = museum.picture {
                     let box = plan.box(museum.art.shape(picture))
-                    place(box, picture.by.isEmpty ? picture.name : "\(picture.name), by \(picture.by)", "Steps up to it") { stepUp() }
+                    place(box, (picture.made.isEmpty ? picture.name : "\(picture.name), by \(picture.made)") + (picture.alt.map { ". " + $0 } ?? ""), "Steps up to it") { stepUp() }
                         .accessibilityAdjustableAction { walk($0 == .increment ? 1 : -1) }
                         .accessibilitySortPriority(3)
                 } else {

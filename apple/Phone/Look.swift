@@ -19,9 +19,10 @@ enum Look {
     /// An iPad puts its own clock over the top of an iPhone app and doesn't say so. Nothing you'd want to read or press goes any higher than this.
     static let ceiling: CGFloat = 20
 
-    static func wall(_ kind: Picture.Kind?) -> SIMD3<Double> {
-        let value = (kind ?? .thing).wall
-        return SIMD3(Double((value >> 16) & 255), Double((value >> 8) & 255), Double(value & 255)) / 255
+    static func wall(_ picture: Picture?) -> SIMD3<Double> { wall(picture?.wall ?? Picture.Kind.thing.wall) }
+    static func wall(_ kind: Picture.Kind) -> SIMD3<Double> { wall(kind.wall) }
+    static func wall(_ value: UInt32) -> SIMD3<Double> {
+        SIMD3(Double((value >> 16) & 255), Double((value >> 8) & 255), Double(value & 255)) / 255
     }
 
     static func color(_ value: SIMD3<Double>) -> Color {
