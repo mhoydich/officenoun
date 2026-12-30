@@ -40,7 +40,7 @@ test("an unlisted horse can share the date without being assigned a stall", asyn
   assert.match(els.said.textContent, /with the front desk/);
   assert.equal(els["save-race"].hidden, false);
   const file = decodeURIComponent(els["save-race"].href);
-  assert.match(file, /DTSTART:20270103T230000Z/);
+  assert.match(file, /DTSTART:20270103T230500Z/);
   assert.doesNotMatch(file, /Stall|Sunday bagel/);
   els.again.on.click();
   assert.equal(els["save-race"].hidden, true);
@@ -67,23 +67,28 @@ test("the next race and its empty stalls come from the race list, not from anybo
   const { els, w } = page();
   await w.TRACK.ready.catch(() => {});
   await new Promise((ok) => setImmediate(ok));
-  const next = w.GUEST_RACES[2893], free = next.runs.filter((h) => !w.HORSES[h].guest).length;
-  assert.equal(els.when.textContent, "The parade starts Sunday, January 3 at 3:00 pm Pacific");
-  assert.match(els.left.textContent, /off just before 3:02 pm/);
+  // The first race that Sunday is full, so the desk talks about the second.
+  const now = Date.UTC(2026, 11, 28, 20), next = w.TICKETS.open(now), free = next.free;
+  assert.equal(w.TICKETS.current(now).n, 2893); assert.equal(w.TICKETS.current(now).free, 0); assert.equal(next.n, 2894);
+  assert.equal(free, w.GUEST_RACES[2894].runs.filter((h) => !w.HORSES[h].guest).length);
+  assert.equal(els.when.textContent, "The parade starts Sunday, January 3 at 3:05 pm Pacific");
+  assert.match(els.left.textContent, /off just before 3:07 pm/);
   const count = ["None", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight"];
   assert.ok(els.left.textContent.includes(free ? count[free] + " of the eight stalls" : "All eight stalls are taken."));
   assert.equal(els.deadline.hidden, !free);
   assert.equal(els.guests.kids.length, w.HORSES.filter((h) => h.guest).length);
-  for (const { id, stall } of w.TICKETS.current(Date.UTC(2026, 11, 28, 20)).guests) {
+  for (const race of [w.TICKETS.current(now), next]) for (const { id, stall } of race.guests) {
     const row = els.guests.kids.find((li) => li.kids[1].textContent === w.HORSES[id].name);
-    assert.equal(row.kids[3].href, "/track/ticket/#2893-" + id, "stall " + stall);
+    assert.equal(row.kids[3].href, `/track/ticket/#${race.n}-${id}`, "stall " + stall);
   }
 });
 test("the entry desk links to the ticket, the live race, then the book", () => {
-  const { start, end } = page().w.TICKETS.races.at(-1);
+  const [{ start }, { start: again, end }] = page().w.TICKETS.races.slice(-2);
   for (const [time, url, label] of [
     [start - 1, "/track/ticket/", "Pick a horse to watch"],
     [start, "/track/", "Go to the track"],
+    [again - 1, "/track/", "Go to the track"],
+    [again, "/track/", "Go to the track"],
     [end - 1, "/track/", "Go to the track"],
     [end, "/track/book/guests/", "See the guest book"]
   ]) {
@@ -94,9 +99,10 @@ test("the entry desk links to the ticket, the live race, then the book", () => {
   }
 });
 test("the desk only invites entries for an open field before noon", () => {
-  const { cutoff } = page().w.TICKETS.read("#877-12", 0).race;
-  const before = page("", cutoff - 1).els, after = page("", cutoff).els;
-  assert.match(before.left.textContent, /Five of the eight stalls are still free/);
+  const { cutoff, free } = page().w.TICKETS.races.at(-1);
+  const before = page("", cutoff - 1).els, after = page("", cutoff).els, first = page("", page().w.TICKETS.read("#877-12", 0).race.cutoff - 1).els;
+  assert.match(first.left.textContent, /Five of the eight stalls are still free/);
+  assert.ok(before.left.textContent.includes(["", "One", "Two", "Three", "Four", "Five", "Six"][free] + " of the eight stalls"));
   assert.equal(before.deadline.hidden, false);
   assert.equal(after.deadline.hidden, true);
   assert.match(after.left.textContent, /The field is set/);

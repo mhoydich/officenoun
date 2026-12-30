@@ -31,6 +31,11 @@ test("the full January card keeps the old entries, tickets and race number intac
     assert.equal(g.horse.name,name); assert.equal(g.stall,5+i);
     assert.equal(cards.read("#877-"+(i+16),race.start).guest,undefined);
   }
+  // Whizkinator and animal fries came after the first race filled up. The second goes in straight behind it.
+  const second = cards.read("#2894-20",race.start).race;
+  assert.equal(new Date(second.off).toISOString(),"2027-01-03T23:06:55.000Z");
+  assert.equal(second.start,race.end); assert.equal(second.cutoff,race.cutoff);
+  assert.deepEqual(plain(second.guests.map(g=>g.horse.name)).slice(0,2),["whizkinator","animal fries"]);
   const stew = H[18];
   for (const pose of Object.values(w.HORSE_MAPS).flat()) {
     const colors = pose.map.split("\n").slice(1).flatMap((row,y) => Array.from(row,(k,x) => stew.markings(pose,x,y,k)));
@@ -97,7 +102,9 @@ test("practice draw, optional starts, sprint, photo and ranking all agree and le
   for (let k=0;k<68;k++) {
     const id=k%H.length, game=P.practice(id,seed(k)), base=Array.from(game.times());
     assert.equal(game.runs[game.you],id); assert.equal(new Set(game.runs).size,8);
-    if(H[id].guest) assert.deepEqual([...game.runs].sort((a,b)=>a-b),[12,13,14,15,16,17,18,19]);
+    const card = Object.values(w.GUEST_RACES).reverse().find(r => r.runs.includes(id));
+    assert.ok(card || !H[id].guest);
+    if (card) assert.deepEqual([...game.runs].sort((a,b)=>a-b),[...card.runs].sort((a,b)=>a-b));
     assert.deepEqual(Array.from(P.practice(id,seed(k)).times()),base);
     game.leave(-1);game.leave(P.gateWindow+1);game.sprint(P.stretch-1);game.sprint(P.close);
     assert.deepEqual(Array.from(game.times()),base);

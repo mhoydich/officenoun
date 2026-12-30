@@ -47,7 +47,7 @@
   }
 
   // A different time and view of the coast for every horse. The practice light is independent of the live clock.
-  const hours = [16.4,6.8,10,15,12.8,8,17,18,14,6.3,15.7,11,16.65,6.5,13,8,11.8,12.2,16.95,21];
+  const hours = [16.4,6.8,10,15,12.8,8,17,18,14,6.3,15.7,11,16.65,6.5,13,8,11.8,12.2,16.95,21,17.05,12.5];
   function seaside(c, id, seconds, scroll, horizon) {
     const hour = hours[id] ?? 13;
     const ms = Date.UTC(2026,11,24,8) + hour*36e5;
@@ -158,6 +158,12 @@
       pixel(c, 777, 576, 10, bucket, colors);
       c.fillStyle = "#693618"; c.font = "700 20px Jost,sans-serif"; c.textAlign = "center";
       c.fillText("water", 862, 668);
+    } else if (id === 20) {
+      // somebody's been here. it's flat where they stood
+      for (const [w, color] of [[128, "#d3dd77"], [102, "#3f8c4c"], [74, "#d3dd77"], [48, "#3f8c4c"], [22, "#d3dd77"]]) disc(c, 862, 716, w, w*.24, color);
+    } else if (id === 21) {
+      disc(c, 857, 726, 104, 16, "#10353455");
+      pixel(c, 782, 576, 10, [".....y.....y...", "..y..y..y..y...", "..yo.yo.yo.yo.y", "y.yo.yo.yo.yo.y", "yoyo.yo.yo.yoyo", "yoyoyyoyyoyyoyo", "yoyoyyoyyoyyoyo", "rryoyyoyyoyyorr", "rrrryyoyyoyrrrr", "drrrrrrrrrrrrrd", ".rrrwwwwwwwrrr.", ".rrrwwwwwwwrrr.", ".drrrrrrrrrrrd.", "..rrrrrrrrrrr..", "..ddddddddddd.."], { y:"#ffd35c", o:"#e39a2c", r:"#ef543b", d:"#a62f1d", w:white });
     } else if (id === 17) {
       disc(c, 857, 726, 104, 16, "#10353455");
       pixel(c, 776, 600, 10, ["......ssss......",".....s....s.....","..gggwwwwwwggg..",".oooooooooooooo.","soosooooooooosso","soosobbbboooosso","sggsobbbbooogsso","soowooooooowosso","soosoooooowwosso","soosooooooooosso","sggsgggggggggssg",".ssssssssssssss.","..ss........ss.."],colors);

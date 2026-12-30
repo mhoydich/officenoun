@@ -85,7 +85,7 @@
     RIDERS.forEach((who, n) => radio($("riders"), "rider", n, who, (b) => { b.style.backgroundPosition = `${(n % 16) / 15 * 100}% ${Math.floor(n / 16) / 3 * 100}%`; }));
   }
   function forSunday() {
-    const now = Date.now(), race = cards?.current(now), save = $("save-race");
+    const now = Date.now(), race = cards?.open(now), save = $("save-race");
     save.hidden = true;
     if (!race || now >= race.start) return "";
     // Someone waiting for a stall can save the time as a spectator.
@@ -138,7 +138,7 @@
   const COUNT = ["None", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight"];
   function sunday() {
     if (!cards) return;
-    const now = Date.now(), next = cards.current(now);
+    const now = Date.now(), next = cards.open(now);
     $("deadline").hidden = !next?.free || now >= next.cutoff;
     if (!next || now >= next.start) $("save-race").hidden = true;
     if (!next || now >= next.end) {
