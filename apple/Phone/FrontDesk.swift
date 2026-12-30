@@ -13,11 +13,11 @@ struct FrontDesk: View {
     let go: (Way) -> Void
 
     /// Everywhere you can get to from here.
-    enum Way: Hashable { case watch(Channel), visit(NextDoor), you, paper }
+    enum Way: Hashable { case watch(Channel), owl, visit(NextDoor), you, paper }
 
     private var lobby: Lobby { house.lobby }
-    /// With only the one channel there's a gap on the wall under it, and that's where today's card goes.
-    private var pinned: Bool { lobby.channels.count == 1 && !counter.big }
+    /// With only the one set there's a gap on the wall under it, and that's where today's card goes.
+    private var pinned: Bool { lobby.channels.count < 2 && !counter.big }
 
     var body: some View {
         ZStack(alignment: .topLeading) {
@@ -88,6 +88,9 @@ struct FrontDesk: View {
 
     private func tellies(_ now: Date) -> some View {
         VStack(alignment: .leading, spacing: 12) {
+            if lobby.channels.isEmpty {
+                Telly(showing: lobby.showing(.walls, at: now), size: counter.telly, caption: counter.big ? nil : counter.caption, guards: true) { Wallpiece(museum: house.museum) } act: { go(.owl) }
+            }
             ForEach(lobby.channels) { channel in
                 Telly(showing: lobby.showing(channel, at: now), size: counter.telly, caption: counter.big ? nil : counter.caption) {
                     if channel == .office { Peek(on: there && live, still: house.museum.still) } else { Wallpiece(museum: house.museum) }

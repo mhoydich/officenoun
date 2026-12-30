@@ -120,6 +120,7 @@
 		38A251C74BCE3D57626B496B /* Jost-Bold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 47347748BFC0086314E44807 /* Jost-Bold.ttf */; };
 		38D918C3F317B24BA5BD0474 /* Issue.swift in Sources */ = {isa = PBXBuildFile; fileRef = A47ED4E96AE57F170A68CF15 /* Issue.swift */; };
 		391AB88EC7FFA96F4301C659 /* Station in Resources */ = {isa = PBXBuildFile; fileRef = A05F0EABAC5E6B18FBB68D52 /* Station */; };
+		393BA61686CA54361592A500 /* Walls in Resources */ = {isa = PBXBuildFile; fileRef = C4599120B62106042073B2EA /* Walls */; };
 		39A1E6316EB16F937623FE1F /* DerbyScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = B13C527FBBA86ADF86E50EEF /* DerbyScreen.swift */; };
 		39E8309F355A52DD22A66C4F /* SettingsScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = A50A8F7251F40A664DDD8416 /* SettingsScreen.swift */; };
 		3A0CDE0AD29213147DBB687A /* Horse.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6B57E343958D1DE52B8A4DEB /* Horse.swift */; };
@@ -665,6 +666,7 @@
 		BB8F29F9888E1E4B1CC0ADF0 /* Lineup.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Lineup.swift; sourceTree = "<group>"; };
 		BC2C233D8AD5E6C60CB05B41 /* Posters.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Posters.swift; sourceTree = "<group>"; };
 		BC4A007F3B8878D010D24ED4 /* Aside.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Aside.swift; sourceTree = "<group>"; };
+		C4599120B62106042073B2EA /* Walls */ = {isa = PBXFileReference; lastKnownFileType = folder; name = Walls; path = Resources/Walls; sourceTree = SOURCE_ROOT; };
 		C474F90D0565A6A26ABF5BED /* Collection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Collection.swift; sourceTree = "<group>"; };
 		C4DAE1E3E944E893C2BB2B1F /* PartyRoom.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PartyRoom.swift; sourceTree = "<group>"; };
 		C4F7821024BB722A2C359ED9 /* OfficeNounWidget.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = OfficeNounWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -760,6 +762,7 @@
 				0020D6210259BA0FF31ACFB9 /* PrivacyInfo.xcprivacy */,
 				A05F0EABAC5E6B18FBB68D52 /* Station */,
 				A11C87BDFAD98CF1A4AD4974 /* Television.xcassets */,
+				C4599120B62106042073B2EA /* Walls */,
 				4D90C5A620411FD9CB743498 /* Phone */,
 				28F48B9DEC14FE3716208725 /* Station */,
 			);
@@ -1336,6 +1339,7 @@
 				2F25825E19EDE4A38B8CC1FB /* Phone in Resources */,
 				AE89F0417910EFAF51F18B79 /* PrivacyInfo.xcprivacy in Resources */,
 				391AB88EC7FFA96F4301C659 /* Station in Resources */,
+				393BA61686CA54361592A500 /* Walls in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

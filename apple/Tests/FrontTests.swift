@@ -106,7 +106,7 @@ final class FrontTests: XCTestCase {
 
     /// A link's for something, so you're there, and there isn't a card. Nobody else's link does anything it didn't do before.
     @MainActor func testALinkTakesYouStraightThere() async throws {
-        let office = try Office(at: Self.busy, channels: [.walls]), museum = office.museum, was = (Doorman.indoors, Doorman.upright)
+        let office = try Office(at: Self.busy, channels: Channel.allCases), museum = office.museum, was = (Doorman.indoors, Doorman.upright)
         defer { office.shut(); (Doorman.indoors, Doorman.upright) = was }
         office.open()
         let ready = await within { office.bell.picked != nil }
@@ -131,11 +131,6 @@ final class FrontTests: XCTestCase {
         try follow("officenoun://home")
         let home = await within { museum.watched && !Doorman.upright }
         XCTAssertTrue(home)
-        // This copy's only got the one channel, so the office is the desk.
-        office.memory.removeObject(forKey: "desk")
-        try follow("officenoun://office")
-        let back = await within { office.memory.bool(forKey: "desk") && !Doorman.upright && !museum.watched }
-        XCTAssertTrue(back)
         XCTAssertNil(office.lobby.arrival, "and it’s never late")
     }
 
@@ -209,7 +204,7 @@ final class FrontTests: XCTestCase {
         window.rootViewController = host
         window.isHidden = false
         defer { window.isHidden = true }
-        for (moment, special, channels) in [(Self.busy, true, Channel.allCases), (Self.quiet, false, Channel.allCases), (Self.busy, true, [.walls]), (Self.quiet, false, [.walls])] {
+        for (moment, special, channels) in [(Self.busy, true, Channel.allCases), (Self.quiet, false, Channel.allCases), (Self.busy, true, []), (Self.quiet, false, [])] {
             let office = try Office(at: moment, channels: channels)
             defer { office.shut() }
             XCTAssertEqual(Brief.specials(office.lobby.bulletin, at: moment, most: 1).isEmpty, !special)
@@ -235,14 +230,14 @@ final class FrontTests: XCTestCase {
             }
         }
     }
-    /// There's never the same thing on it twice. With only the one channel there's a gap on the wall under it, and your card goes there and not next to the paper.
+    /// There's never the same thing on it twice. With only the one set there's a gap on the wall under it, and your card goes there and not next to the paper.
     @MainActor func testEverythingsOnTheDeskOnce() async throws {
         Look.bringFonts(from: try Office.phone())
         Self.listening(true)
         defer { Self.listening(false) }
         let window = UIWindow(windowScene: try XCTUnwrap(UIApplication.shared.connectedScenes.first as? UIWindowScene))
         defer { (window.isHidden, window.rootViewController) = (true, nil) }
-        for channels in [Channel.allCases, [.walls]] {
+        for channels in [Channel.allCases, []] {
             let office = try Office(at: Self.busy, channels: channels), house = office.house
             defer { office.shut() }
             for size in [CGSize(width: 393, height: 852), CGSize(width: 320, height: 568)] {
@@ -255,11 +250,11 @@ final class FrontTests: XCTestCase {
                 let laid = await within { all = Self.everything(in: window); return !frames("Today’s paper").isEmpty && !frames("You’re number").isEmpty }
                 XCTAssertTrue(laid, "\(what): \(all.map(\.name))")
                 for channel in Channel.allCases { XCTAssertEqual(frames(channel.name).count, channels.contains(channel) ? 1 : 0, "\(channel.name): \(what)") }
-                let cards = frames("You’re number"), papers = frames("Today’s paper"), sets = frames(Channel.walls.name)
+                let cards = frames("You’re number"), papers = frames("Today’s paper"), sets = frames(channels.isEmpty ? "The owl’s screen" : Channel.walls.name)
                 XCTAssertTrue(cards.count == 1 && papers.count == 1, "\(what): \(all.map(\.name))")
                 guard let card = cards.first, let paper = papers.first, let set = sets.first else { continue }
-                if channels.count == 1 {
-                    XCTAssertTrue(card.minY >= set.maxY && card.maxY < paper.minY && abs(card.minX - set.minX) < 2 && abs(card.maxX - set.maxX) < 2, "under the television: \(what) \(card) \(set)")
+                if channels.isEmpty {
+                    XCTAssertTrue(card.minY >= set.maxY && card.maxY < paper.minY && abs(card.minX - set.minX) < 2 && abs(card.maxX - set.maxX) < 2, "under his screen: \(what) \(card) \(set)")
                     XCTAssertGreaterThan(paper.width, size.width * 0.85, "and the paper’s opened out a bit: \(what)")
                 } else {
                     XCTAssertTrue(abs(card.minY - paper.minY) < 2 && card.maxX < paper.minX, "next to the paper: \(what) \(card) \(paper)")
@@ -593,7 +588,7 @@ final class FrontTests: XCTestCase {
         let arrival = TimeCard.Arrival(day: 128, stamps: [Self.busy, Self.busy], missed: 120...127)
         let views: [(String, AnyView)] = [
             ("paper", AnyView(Newspaper(wire: wire, roster: roster, channels: Channel.allCases, now: Self.busy) { _ in })),
-            ("no paper", AnyView(Newspaper(wire: nil, roster: roster, channels: [.walls], now: Self.busy) { _ in })),
+            ("no paper", AnyView(Newspaper(wire: nil, roster: roster, channels: [], now: Self.busy) { _ in })),
             ("track", AnyView(Trackside(roster: roster, today: 128, race: race, mine: 3) { Track.start(2893).addingTimeInterval(150) })),
             ("card", AnyView(ClockIn(arrival: arrival, roster: roster, still: false, line: { "on tv, the street with five doors. i’m in room nine." }) {}))
         ]
@@ -657,17 +652,17 @@ final class FrontTests: XCTestCase {
         XCTAssertTrue(bell.calls.isEmpty && lobby.calls.isEmpty && bell.asked == 1)
     }
 
-    /// The store's copy of the app hasn't got channel one. So nothing in it asks about it, says it's on, or rings about it.
-    @MainActor func testACopyWithOnlyTheWallsKeepsToThem() async throws {
+    /// The store's copy of the app hasn't got a television. So nothing in it asks what's on, says it's on, or rings about it.
+    @MainActor func testACopyWithNoTelevisionNeverAsksWhatsOn() async throws {
         #if OFFICE_COIN
         XCTAssertEqual(Lobby.everything, Channel.allCases)
         #else
-        XCTAssertEqual(Lobby.everything, [.walls])
+        XCTAssertEqual(Lobby.everything, [])
         #endif
         let start = Self.busy.addingTimeInterval(-60), noon = Self.busy.addingTimeInterval(3600)
         let film = #"{"T":360,"title":"one film","at":0,"chapters":[{"at":0,"name":"the first bit"},{"at":180,"name":"the second bit"}],"guide":[{"at":"\#(start.ISO8601Format())","title":"one film"}]}"#
         let walls = #"{"part":2,"of":9,"now":{"name":"a frog","by":"somebody"}}"#
-        for channels in [Channel.allCases, [.walls]] {
+        for channels in [Channel.allCases, []] {
             let both = channels.contains(.office), show = Calls.Show(channel: .office, at: noon, title: "one night at the office")
             var calls = Calls()
             calls.flip(show)
@@ -675,13 +670,110 @@ final class FrontTests: XCTestCase {
             defer { office.shut() }
             NoAnswer.asked = []
             lobby.arrive(listening: false)
-            let heard = await within { lobby.bulletin.walls != nil && NoAnswer.asked.contains { $0.contains("walls-tv") } }
-            XCTAssertTrue(heard)
-            let tried = await within(both ? Self.ages : 1) { NoAnswer.asked.contains { $0.contains("live.officenoun") } }
-            XCTAssertEqual(tried, both, "who’s asked: \(NoAnswer.asked)")
-            XCTAssertEqual(lobby.bulletin.office != nil, both)
+            // The paper's asked for last, so by then we've asked about everything we're going to.
+            let looked = await within { NoAnswer.asked.contains { $0.contains("wire") } }
+            XCTAssertTrue(looked)
+            for one in ["live.officenoun", "walls-tv"] { XCTAssertEqual(NoAnswer.asked.contains { $0.contains(one) }, both, "who’s asked: \(NoAnswer.asked)") }
+            XCTAssertTrue((lobby.bulletin.office != nil) == both && (lobby.bulletin.walls != nil) == both)
             XCTAssertEqual(lobby.hello.contains("on tv"), both, lobby.hello)
             XCTAssertEqual(lobby.calls.wants(show), both, "what you asked for before it went")
+        }
+    }
+
+    // MARK: The old pictures that came with the app
+
+    /// Whichever ones are up, they're the right ones, and our own copy still asks for the lists it always did.
+    @MainActor func testEachCopyHasItsOwnWalls() async throws {
+        let up = await GalleryStore.standard(ours: !Lobby.everything.isEmpty).kept()
+        #if OFFICE_COIN
+        XCTAssertNil(up?.titles, "ours come from the website")
+        #else
+        XCTAssertEqual(up?.count, 64)
+        #endif
+        NoAnswer.asked = []
+        let nothing = try? await GalleryStore(folder: nil, session: NoAnswer.session).refresh()
+        XCTAssertNil(nothing)
+        for list in [GalleryReader.show, GalleryReader.guide, GalleryReader.sizes, GalleryReader.notes] { XCTAssertTrue(NoAnswer.asked.contains("GET \(list)"), "\(list) in \(NoAnswer.asked)") }
+        let kept = await GalleryStore(folder: nil, crate: Office.crate).kept(), old = try XCTUnwrap(kept)
+        XCTAssertEqual(old.count, 64)
+        for picture in old.rooms.joined() {
+            for (file, most) in [(picture.small, 640), (try XCTUnwrap(picture.large), 1600)] {
+                let opened = Look.open(file, most: most)
+                XCTAssertEqual(opened.map { Double($0.width) / Double($0.height) } ?? 0, picture.shape, accuracy: 0.02 * picture.shape, file.lastPathComponent)
+            }
+        }
+    }
+
+    /// Nobody answers, whatever you ask. There's a picture in front of you all the same, and nobody's asked for one of the artists'.
+    @MainActor func testTheOldPicturesWorkOnAPlane() async throws {
+        Self.listening(true)
+        defer { Self.listening(false) }
+        let stop = Round.moment(at: Self.busy).stop, before = Round.start(of: stop - Round.split(stop).place + 3).addingTimeInterval(Round.delay + 3) // his fourth, with the lamp on
+        let office = try Office(at: before, channels: [], old: true), museum = office.museum, was = (Doorman.indoors, Doorman.upright)
+        defer { office.shut(); (Doorman.indoors, Doorman.upright) = was }
+        NoAnswer.asked = []
+        office.open()
+        let lit = await within { !museum.asleep && museum.picture.flatMap { museum.art.still($0) } != nil }
+        XCTAssertTrue(lit && !museum.dark)
+        let picture = try XCTUnwrap(museum.picture), window = try XCTUnwrap(office.window)
+        var all: [String] = []
+        func says(_ words: String) -> Bool { all = Self.everything(in: window).map(\.name); return all.contains { $0.contains(words) } }
+        let there = await within { says("\(picture.name), by \(picture.by), \(picture.when ?? "?"). \(picture.alt ?? "?")") }
+        XCTAssertTrue(there, "\(all)")
+        XCTAssertFalse(says("television"), "\(all)")
+        XCTAssertTrue(Doorman.indoors, "with no television there’s nothing to turn it for")
+
+        // He's got a screen with himself on it. Wander off, sit down, touch it, and you're back next to him.
+        museum.walk(by: 3)
+        let gone = await within { !museum.walking && !museum.owlHere }
+        XCTAssertTrue(gone)
+        func follow(_ link: String) throws { office.bell.picked?(try XCTUnwrap(URL(string: link))) }
+        for desk in ["officenoun://office", "officenoun://desk"] {
+            try follow(desk)
+            let sat = await within { !museum.watched && says("The owl’s screen. He’s at ") }
+            XCTAssertTrue(sat, "\(desk): \(all)")
+        }
+        let screen = Self.everything(in: window).first { $0.name.hasPrefix("The owl’s screen") }?.name ?? ""
+        XCTAssertTrue(Self.heard(screen, in: window)?.accessibilityActivate() == true)
+        let back = await within { museum.watched && museum.withOwl && !museum.walking }
+        XCTAssertTrue(back, "in the room, with him")
+        // The films can still lie down, and there's nothing at the old address for the television but the room.
+        try follow("officenoun://films")
+        let films = await within { !Doorman.indoors }
+        XCTAssertTrue(films)
+        for link in ["officenoun://tv", "officenoun://walls"] {
+            try follow(link)
+            let room = await within { museum.watched && Doorman.indoors }
+            XCTAssertTrue(room && !says("Turns the television"), link)
+        }
+        let clock = await within { NoAnswer.asked.contains("HEAD \(GalleryReader.clock)") }
+        XCTAssertTrue(clock, "and the phone’s clock’s put right if it can be")
+        for ask in NoAnswer.asked { XCTAssertFalse(ask.contains("walls-tv") || ask.contains("/wall/") || ask.contains("/live/"), ask) }
+    }
+
+    /// The sign says what the room's called and what he thinks of it, the map has the names on, and the card says where the real one is.
+    @MainActor func testTheOldPicturesAreLabelled() async throws {
+        Self.listening(true)
+        defer { Self.listening(false) }
+        let office = try Office(at: Self.busy, channels: [], old: true), museum = office.museum
+        defer { office.shut() }
+        let kept = await museum.store.kept(), gallery = try XCTUnwrap(kept), titles = try XCTUnwrap(gallery.titles)
+        museum.hang(gallery)
+        let door = 17 * 40 + 17 * 2
+        museum.pose(owl: Double(door - 1), you: Double(door), step: .line)
+        let sign = try XCTUnwrap(museum.sign(at: door))
+        XCTAssertTrue(sign.heading == "room three of four" && sign.name == titles[2].name && sign.credits == titles[2].door, "\(sign)")
+        let picture = gallery.rooms[2][0], window = UIWindow(windowScene: try XCTUnwrap(UIApplication.shared.connectedScenes.first as? UIWindowScene))
+        defer { (window.isHidden, window.rootViewController) = (true, nil) }
+        let card = Card(picture: picture, note: museum.notes(picture), hung: .init(top: 100, floor: 800, roof: 20), lift: 0, whole: .constant(300), onLift: {}, onBack: {})
+        let map = Leaflet(museum: museum, visitor: nil, go: { _ in }, postcards: {}, magazine: {}, shop: {}, help: {}, privacy: {})
+        for (what, view, words) in [("the card", AnyView(card), [picture.made, "the real one’s at \(picture.home ?? "?").", "the real one", "Send it to somebody"]),
+                                    ("the map", AnyView(map), titles.enumerated().map { "room \($0 + 1), \($1.name), door" })] {
+            window.rootViewController = UIHostingController(rootView: view)
+            window.isHidden = false
+            var all: [String] = []
+            let found = await within { all = Self.everything(in: window).map(\.name); return words.allSatisfy { word in all.contains { $0.contains(word) } } }
+            XCTAssertTrue(found, "\(what): \(words) in \(all)")
         }
     }
 }
@@ -712,8 +804,10 @@ final class FrontTests: XCTestCase {
     private struct Kept: Encodable { let data: Data, read: Date }
 
     static func phone() throws -> URL { try XCTUnwrap(Bundle.main.resourceURL).appendingPathComponent("Phone") }
+    static let crate = Bundle.main.resourceURL!.appendingPathComponent("Walls", isDirectory: true)
 
-    init(at moment: Date, channels: [Channel] = Lobby.everything, calls: Calls? = nil, kept: [String: String] = [:]) throws {
+    /// `old` is with the pictures that came with the app, and he hangs those himself.
+    init(at moment: Date, channels: [Channel] = Lobby.everything, old: Bool = false, calls: Calls? = nil, kept: [String: String] = [:]) throws {
         let library = try StationLibrary(directory: XCTUnwrap(Bundle.main.resourceURL).appendingPathComponent("Station")), clock = Clock(moment)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         let gallery = Self.gallery(read: moment)
@@ -724,9 +818,11 @@ final class FrontTests: XCTestCase {
         memory.set(OfficeCalendar.day(at: .now), forKey: "joked")
         memory.set(false, forKey: "sound")
         if let calls { memory.set(try JSONEncoder().encode(calls), forKey: "calls") }
-        let museum = Museum(store: GalleryStore(folder: folder, session: NoAnswer.session), clock: { clock.now })
-        museum.hang(gallery)
-        for picture in gallery.rooms.joined() { museum.art.hang(Self.drawing, for: picture.small) }
+        let museum = Museum(store: old ? GalleryStore(folder: nil, crate: Self.crate, session: NoAnswer.session) : GalleryStore(folder: folder, session: NoAnswer.session), clock: { clock.now })
+        if !old {
+            museum.hang(gallery)
+            for picture in gallery.rooms.joined() { museum.art.hang(Self.drawing, for: picture.small) }
+        }
         let lobby = Lobby(museum: museum, roster: library.roster, memory: memory, channels: channels, exchange: bell, bulletins: BulletinStore(folder: folder, session: NoAnswer.session),
                           papers: WireStore(folder: folder, session: NoAnswer.session), films: FilmStore(folder: folder, session: NoAnswer.session))
         self.clock = clock
@@ -797,7 +893,7 @@ private final class NoAnswer: URLProtocol {
     override class func canInit(with request: URLRequest) -> Bool { true }
     override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
     override func startLoading() {
-        if let host = request.url?.host() { Self.lock.withLock { Self.list.append(host) } }
+        if let url = request.url { Self.lock.withLock { Self.list.append("\(request.httpMethod ?? "") \(url)") } }
         client?.urlProtocol(self, didFailWithError: URLError(.notConnectedToInternet))
     }
     override func stopLoading() {}

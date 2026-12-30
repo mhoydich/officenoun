@@ -7,12 +7,13 @@ import UniformTypeIdentifiers
 /// It has a look round when you come in, and keeps looking only while you're standing at the desk.
 @MainActor @Observable
 final class Lobby {
-    /// Channel one has the coin's numbers on the screen all day, and small print to go with them. So it goes where the office's own coin goes, which is on our own phones, and the store's copy of the app is without it. `Shop` has the other half of this.
-    /// It's the one switch. The desk, the television, the bells, the links and the line on the way in all ask here.
+    /// Channel one has the coin's numbers on the screen all day, and small print to go with them. So it goes where the office's own coin goes, which is on our own phones. `Shop` has the other half of this.
+    /// Channel two's a film of our own collection, and most of those artists haven't been asked about anybody else's phone. So the store's copy of the app hasn't got a television, and on its walls are the old pictures that came with it.
+    /// It's the one switch. The walls, the desk, the television, the bells, the links and the line on the way in all ask here.
     #if OFFICE_COIN
     nonisolated static let everything = Channel.allCases
     #else
-    nonisolated static let everything = [Channel.walls]
+    nonisolated static let everything: [Channel] = []
     #endif
     let channels: [Channel]
 

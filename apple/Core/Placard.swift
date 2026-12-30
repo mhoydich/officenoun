@@ -16,8 +16,12 @@ struct Placard: Equatable, Sendable {
     let name: String
     /// What sort of thing each picture is, in the order you'll come to them.
     let kinds: [Picture.Kind]
+    /// And the wall it's on.
+    let walls: [UInt32]
     let makers: [String]
     let moving: Int
+    /// What he says about the room, if it's one he's got something to say about.
+    let door: String?
     let occasion: Occasion?
 
     /// `withOwl` is whether he's at this door as well. The hour's his, so without him it's only a door.
@@ -28,6 +32,8 @@ struct Placard: Equatable, Sendable {
         (number, of) = gallery.room(at: stop)
         name = gallery.name(of: gallery.round.room(trip: trip))
         kinds = pictures.map(\.kind)
+        walls = pictures.map(\.wall)
+        door = gallery.titles?[number - 1].door
         // A name that was cut short is no way to thank anybody.
         makers = pictures.map(\.by).filter { !$0.isEmpty && !$0.contains("…") }.reduce(into: []) { if !$0.contains($1) { $0.append($1) } }
         moving = pictures.count { $0.moves }
@@ -56,6 +62,7 @@ struct Placard: Equatable, Sendable {
 
     /// "sixteen pictures, by HiNA, troshin, lucas and eleven more."
     var credits: String {
+        if let door { return door }
         let many = "\(Tally.word(kinds.count)) picture\(kinds.count == 1 ? "" : "s")", more = makers.count - 3
         guard !makers.isEmpty else { return many + "." }
         return many + ", by " + (more > 0 ? makers.prefix(3).joined(separator: ", ") + " and \(Tally.word(more)) more." : Tally.list(makers) + ".")
@@ -87,9 +94,10 @@ extension Picture.Kind {
 }
 
 extension Gallery {
-    /// Nobody's named the rooms, so they go by what there's more of in there than anywhere else: "frogs and skeletons".
+    /// If nobody's named the rooms they go by what there's more of in there than anywhere else: "frogs and skeletons".
     /// It's only ever what's really on the walls, no two are the same, and a room keeps its name until it's rehung.
     func name(of room: Int) -> String {
+        if let titles, titles.indices.contains(room) { return titles[room].name }
         guard rooms.indices.contains(room) else { return "pictures" }
         let all = Picture.Kind.allCases, many = rooms.map { pictures in all.map { kind in pictures.count { $0.kind == kind } } }
         let usual = all.indices.map { kind in max(0.5, Double(many.reduce(0) { $0 + $1[kind] }) / Double(rooms.count)) }

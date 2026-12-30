@@ -179,8 +179,10 @@ struct Front: View {
     @ScaledMetric(relativeTo: .body) private var type: CGFloat = 1
     /// Lying down, the way you'd hold it to watch something. A phone that unfolds is wider than it's tall too, but that's only a bigger room.
     private var sideways: Bool { wide && height == .compact }
+    /// Not every copy's got a television. Where there isn't one, there's nothing in the museum for a phone on its side, so it doesn't turn. If there ever is, this is where to say so.
+    private var turns: Bool { !house.lobby.channels.isEmpty }
     /// Not while you're holding a bit of paper, and not away from a picture that's floating over another app.
-    private var watching: Bool { upright || floating || (sideways && holding == nil) }
+    private var watching: Bool { turns && (upright || floating || (sideways && holding == nil)) }
 
     enum Paper: String, Identifiable { case map, you, cards, hours, news; var id: Self { self } }
 
@@ -245,7 +247,7 @@ struct Front: View {
         .onReceive(NotificationCenter.default.publisher(for: AVAudioSession.interruptionNotification)) { _ in house.settleSound() }
         .onReceive(NotificationCenter.default.publisher(for: AVAudioSession.silenceSecondaryAudioHintNotification)) { _ in house.settleSound() }
         .animation(still ? .easeInOut(duration: 0.4) : .smooth(duration: 0.46), value: next)
-        .onChange(of: next) { Doorman.indoors = next != nil && next != .films } // the films can lie down
+        .onChange(of: next, initial: true) { Doorman.indoors = next != .films && (next != nil || !turns) } // the films can lie down
         .onChange(of: watching) { if !watching { channel = .walls } }
         .onAppear { house.lobby.exchange.picked = come }
     }
@@ -313,9 +315,9 @@ struct Front: View {
     /// The room you're in, the desk if you step back from it, and your card on the way in.
     /// Nobody listening is told about a room that's behind a card, or on a screen the size of a stamp.
     private var inside: some View {
-        let arrival = house.lobby.arrival
+        let arrival = house.lobby.arrival, set: (() -> Void)? = turns ? { television() } : nil
         return StepBack(back: $desk, still: still, type: type, special: Brief.specials(house.lobby.bulletin, at: house.lobby.now, most: 1).first != nil, onStep: { house.senses.footfall(mine: true) }) { pull, letGo in
-            Room(museum: house.museum, senses: house.senses, day: house.day, here: !desk && arrival == nil, onSound: house.flipSound, onTelevision: television, onHours: { holding = .hours }, onMap: { holding = .map }, onYou: { holding = .you }, onPull: pull, onLetGo: letGo, onDesk: { desk = true })
+            Room(museum: house.museum, senses: house.senses, day: house.day, here: !desk && arrival == nil, onSound: house.flipSound, onTelevision: set, onHours: { holding = .hours }, onMap: { holding = .map }, onYou: { holding = .you }, onPull: pull, onLetGo: letGo, onDesk: { desk = true })
                 .accessibilityHidden(desk || arrival != nil)
         } desk: { counter in
             FrontDesk(house: house, counter: counter, there: desk, go: go)
@@ -350,6 +352,9 @@ struct Front: View {
         case .watch(let wanted):
             channel = wanted
             television()
+        case .owl:
+            house.museum.join()
+            desk = false
         case .visit(let door):
             house.senses.doorway()
             shutting?.cancel()
@@ -393,6 +398,7 @@ struct Front: View {
     private var scene: UIWindowScene? { UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first { $0.activationState != .background } }
 
     private func television() {
+        guard turns else { return }
         house.doors.through = nil
         (Doorman.upright, Doorman.indoors) = (false, false) // wherever you were, you're not in there now
         upright = true // and it stays on if the phone won't turn

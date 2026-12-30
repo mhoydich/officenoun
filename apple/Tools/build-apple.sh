@@ -28,7 +28,7 @@ work=$(mktemp -d "${TMPDIR:-/tmp}/office-build.XXXXXXXX")
 trap 'rm -rf "$work"' EXIT
 tests="$scheme"
 expected=9
-if [[ "$sdk" == iphoneos ]]; then expected=79; fi
+if [[ "$sdk" == iphoneos ]]; then expected=82; fi
 if [[ "$sdk" == appletvos && -n "${OFFICE_HANDS:-}" ]]; then tests=OfficeNounTVHands; expected=5; fi
 only=()
 for name in ${OFFICE_ONLY:-}; do only+=("-only-testing:$name"); expected=${#only[@]}; done
@@ -59,8 +59,8 @@ build_product() {
         cmp "$file" "$resources/${file#Resources/}"
     done
     if [[ "$scheme" == OfficeNoun ]]; then
-        # The museum's owl, lettering and sounds, and the widget that travels inside the app.
-        for file in Resources/Phone/*.* Resources/Phone/Sounds/*; do
+        # The museum's owl, lettering and sounds, the old pictures, and the widget that travels inside the app.
+        for file in Resources/Phone/*.* Resources/Phone/Sounds/* Resources/Walls/*; do
             cmp "$file" "$resources/${file#Resources/}"
         done
         # The coin in the store's gift shop has the owl on it. Ours is only for our own phones.
