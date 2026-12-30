@@ -12,11 +12,11 @@
   {"name": "mastodon", "handle": "@officenoun@mastodon.social", "url": "https://mastodon.social/@officenoun", "what": "short notes and pictures.", "colour": "#b79bff", "state": "coming"},
   {"name": "threads", "handle": "@officenoun", "url": "https://www.threads.com/@officenoun", "what": "short notes and pictures.", "colour": "#ff9fb0", "state": "coming"},
   {"name": "instagram", "handle": "@officenoun", "url": "https://www.instagram.com/officenoun/", "what": "the pictures.", "colour": "#ff5f3f", "state": "coming"},
-  {"name": "youtube", "handle": "@officenoun", "url": "https://www.youtube.com/@officenoun", "what": "the films.", "colour": "#ff9fb0", "state": "coming"},
+  {"name": "youtube", "handle": "@officenoun", "url": "https://www.youtube.com/@officenoun", "what": "the films.", "colour": "#ff9fb0", "state": "live"},
   {"name": "tiktok", "handle": "@officenoun", "url": "https://www.tiktok.com/@officenoun", "what": "the films, tall.", "colour": "#79d3bd", "state": "coming"},
   {"name": "substack", "handle": "officenoun.substack.com", "url": "https://officenoun.substack.com/", "what": "one letter a week.", "colour": "#ffb81f", "state": "coming"},
   {"name": "farcaster", "handle": "officenoun", "url": "https://farcaster.xyz/officenoun", "what": "short notes and pictures.", "colour": "#b79bff", "state": "coming"},
   {"name": "tumblr", "handle": "officenoun.tumblr.com", "url": "https://officenoun.tumblr.com/", "what": "the pictures, filed.", "colour": "#8fb4ff", "state": "coming"},
   {"name": "pinterest", "handle": "officenoun", "url": "https://www.pinterest.com/officenoun/", "what": "the posters.", "colour": "#ff5f3f", "state": "coming"},
-  {"name": "discord", "handle": "office noun", "url": "https://discord.com/", "what": "a room to sit in.", "colour": "#8fb4ff", "state": "coming"}
+  {"name": "discord", "handle": "officenoun.xyz/discord", "url": "https://officenoun.xyz/discord/", "what": "a room to sit in.", "colour": "#8fb4ff", "state": "live"}
 ]
