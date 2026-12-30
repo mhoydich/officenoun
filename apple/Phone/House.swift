@@ -25,7 +25,8 @@ final class House {
     let doors = Doorways()
     @ObservationIgnored private let welcome: Welcome
     @ObservationIgnored private var inside = false
-    @ObservationIgnored private var elsewhere = false
+    @ObservationIgnored private var earshot = Earshot.all
+    private var elsewhere: Bool { earshot != .all }
     /// You've got the magazine.
     @ObservationIgnored var reading = false
     @ObservationIgnored private var volume: NSKeyValueObservation?
@@ -120,18 +121,18 @@ final class House {
         settleSound()
     }
 
-    /// The television and the games have sounds of their own, so the room keeps quiet for them. Somebody else's music comes before either, unless you've asked.
+    /// The television and the games have sounds of their own, so the room keeps quiet for them. Next door there's still its air. Somebody else's music comes before any of it, unless you've asked.
     func settleSound() {
         guard inside else { return }
         polite = !asked && Sounds.quietPlease
         Band.manners = !sounding ? .silent : asked ? .asked : .polite
-        senses.sound(sounding && !elsewhere, asked: asked)
+        senses.sound(sounding, asked: asked, earshot)
     }
 
-    /// You're at the television, or playing something.
-    func away(_ on: Bool) {
-        guard on != elsewhere else { return }
-        elsewhere = on
+    /// You're next door, or at the television, or playing something.
+    func away(_ now: Earshot) {
+        guard now != earshot else { return }
+        earshot = now
         touched()
         settleSound()
     }
@@ -175,6 +176,8 @@ struct Front: View {
     @State private var desk = false
     /// Which of the rooms off it you've gone into.
     @State private var next: NextDoor?
+    /// There's a film on in the screening room.
+    @State private var film = false
     @ScaledMetric(relativeTo: .body) private var type: CGFloat = 1
     /// Lying down, the way you'd hold it to watch something. A phone that unfolds is wider than it's tall too, but that's only a bigger room.
     private var sideways: Bool { wide && height == .compact }
@@ -207,7 +210,7 @@ struct Front: View {
         .animation(.easeInOut(duration: 0.5), value: shopping)
         .animation(.easeInOut(duration: 0.5), value: issue == nil)
         .onChange(of: busy || holding != nil) { _, stay in Doorman.upright = stay }
-        .onChange(of: busy || watching || next != nil) { _, out in house.away(out) }
+        .onChange(of: earshot) { house.away(earshot) }
         .onChange(of: issue != nil) { _, reading in house.reading = reading }
         .onChange(of: busy || watching || holding != nil || next != nil || desk || house.lobby.arrival != nil) { _, elsewhere in house.museum.watched = !elsewhere }
         .onGeometryChange(for: Doorways.Glass.self) { Doorways.Glass($0) } action: { house.doors.glass = $0 }
@@ -244,13 +247,24 @@ struct Front: View {
         .onReceive(NotificationCenter.default.publisher(for: AVAudioSession.interruptionNotification)) { _ in house.settleSound() }
         .onReceive(NotificationCenter.default.publisher(for: AVAudioSession.silenceSecondaryAudioHintNotification)) { _ in house.settleSound() }
         .animation(still ? .easeInOut(duration: 0.4) : .smooth(duration: 0.46), value: next)
-        .onChange(of: next) { Doorman.indoors = next != nil && next != .films } // the films can lie down
+        .onChange(of: next) {
+            film = false
+            Doorman.indoors = next != nil && next != .films // the films can lie down
+        }
         .onChange(of: watching) { if !watching { channel = .walls } }
         .onAppear { house.lobby.exchange.picked = come }
     }
 
     /// Doing something that wants the phone the right way up.
     private var busy: Bool { game != nil || shopping || issue != nil }
+
+    /// The gift shop and the magazine are in the same building. A film, a game and the television have sounds of their own.
+    private var earshot: Earshot {
+        if let next { return next == .films && film ? .nothing : .air }
+        if game != nil { return .nothing }
+        if busy { return .air }
+        return watching ? .nothing : .all
+    }
 
     @ViewBuilder private func sheet(_ paper: Paper) -> some View {
         switch paper {
@@ -334,7 +348,7 @@ struct Front: View {
         switch door {
         case .colleagues: Colleagues(roster: house.library.roster, today: house.day, onClose: out)
         case .lecture: Lecture(library: house.library, clock: { [museum = house.museum] in museum.time }, onClose: out)
-        case .films: Screening(folder: URL.cachesDirectory.appendingPathComponent("Films", isDirectory: true), sounding: house.sounding, onSound: house.flipSound, onClose: out)
+        case .films: Screening(folder: URL.cachesDirectory.appendingPathComponent("Films", isDirectory: true), sounding: house.sounding, onSound: house.flipSound, onFilm: { film = $0 }, onClose: out)
         case .track: Trackside(roster: house.library.roster, today: house.day, lobby: house.lobby, clock: { [museum = house.museum] in museum.time }, onClose: out)
         }
     }

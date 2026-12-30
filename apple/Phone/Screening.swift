@@ -8,6 +8,8 @@ struct Screening: View {
     let folder: URL?
     let sounding: Bool
     let onSound: () -> Void
+    /// One's on, here or in the small window, and it's got sound of its own.
+    var onFilm: (Bool) -> Void = { _ in }
     let onClose: () -> Void
 
     private let store: FilmStore
@@ -26,10 +28,11 @@ struct Screening: View {
     @Environment(\.dynamicTypeSize) private var typeSize
 
     /// Opens the screening room, reading any cached bill from `folder` first and refreshing in the background.
-    init(folder: URL?, sounding: Bool, onSound: @escaping () -> Void = {}, onClose: @escaping () -> Void) {
+    init(folder: URL?, sounding: Bool, onSound: @escaping () -> Void = {}, onFilm: @escaping (Bool) -> Void = { _ in }, onClose: @escaping () -> Void) {
         self.folder = folder
         self.sounding = sounding
         self.onSound = onSound
+        self.onFilm = onFilm
         self.onClose = onClose
         self.store = FilmStore(folder: folder)
     }
@@ -88,6 +91,7 @@ struct Screening: View {
         .task {
             await loadBill()
         }
+        .onChange(of: watching != nil || floating) { _, on in onFilm(on) }
         .onChange(of: activeProgram) { _, _ in
             activeFilmID = shownFilms.first?.id
         }

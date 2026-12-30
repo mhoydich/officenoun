@@ -38,7 +38,7 @@ SAID = ('hu', 'hoo, falling', 'hu, going up, for the end of a question', 'ho, lo
 sound('near', owl.LOUD, *[(f'hoo-{i}', (lambda i=i: owl.syllable(i)), f'A syllable, for reading out loud under his breath: {w}. {owl.HOOS[i][0]:.3f} s.') for i, w in enumerate(SAID)])
 sound('near', lamp.LOUD, *many('on', 3, lambda i: lamp.toggle(True, i + 1), 'The lamp coming on.'), *many('off', 3, lambda i: lamp.toggle(False, i + 1), 'The same lamp going off.'))
 sound('room', steps.LOUD, *many('step', 8, steps.socks, 'His {} foot, in thick socks, on an old wooden floor. The museum and New Here.'), *many('toe', 8, steps.tiptoe, "His {} foot, on tiptoe. Don't Wake the Owl."))
-sound('room', OPENS, ('door', opens, 'From one room of the museum into the next. The latch at .125 s, his foot over the sill at 1.10 s, and it shuts behind him at 1.86 s.'))
+sound('room', OPENS, ('door', opens, 'From one room of the museum into the next. The latch at .125 s, his foot over the sill at 1.02 s, and it shuts behind him at 1.86 s.'))
 sound('hand', knock.LOUD, *many('knock', 3, knock.knock, 'Two knuckles on the thin door of a cabinet.'))
 sound('hand', coin.LOUD, ('ting', coin.ting, 'A coin flicked off a thumb and turning over in the air.'),
       *[(f'clink-{i}', (lambda i=i: coin.clink(i)), w) for i, w in enumerate(('The coin landing in a small brass tray: flat, more or less.', 'The coin landing on its edge and going round before it lies down.', 'The coin landing on the rim, and in.'))])

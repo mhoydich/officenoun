@@ -28,7 +28,7 @@ work=$(mktemp -d "${TMPDIR:-/tmp}/office-build.XXXXXXXX")
 trap 'rm -rf "$work"' EXIT
 tests="$scheme"
 expected=9
-if [[ "$sdk" == iphoneos ]]; then expected=76; fi
+if [[ "$sdk" == iphoneos ]]; then expected=77; fi
 if [[ "$sdk" == appletvos && -n "${OFFICE_HANDS:-}" ]]; then tests=OfficeNounTVHands; expected=5; fi
 only=()
 for name in ${OFFICE_ONLY:-}; do only+=("-only-testing:$name"); expected=${#only[@]}; done

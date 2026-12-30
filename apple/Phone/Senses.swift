@@ -24,10 +24,10 @@ final class Senses {
     /// The lamp comes on, and four tenths of a second later the tune does. With the sound off the light still knows how it goes.
     private static let breath = 0.4
 
-    func sound(_ on: Bool, asked: Bool) {
+    func sound(_ on: Bool, asked: Bool, _ earshot: Earshot = .all) {
         sounding = on
-        sounds.turn(on: on, asked: asked)
-        guard on else { return }
+        sounds.turn(on: on, asked: asked, earshot)
+        guard sounds.on else { return }
         sounds.warm()
         if let playing { sounds.play(playing, from: CACurrentMediaTime() - breeze.tune) }
     }
