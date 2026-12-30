@@ -9,7 +9,7 @@ final class FrontTests: XCTestCase {
     private static let phones = [CGSize(width: 320, height: 568), CGSize(width: 375, height: 667), CGSize(width: 393, height: 852), CGSize(width: 440, height: 956)]
     /// What the phone does to the size of ordinary type, from the smallest to the largest there is.
     private static let types: [(DynamicTypeSize, CGFloat)] = [(.xSmall, 14 / 17), (.large, 1), (.xxxLarge, 23 / 17), (.accessibility1, 28 / 17), (.accessibility3, 40 / 17), (.accessibility5, 53 / 17)]
-    private static func top(_ size: CGSize) -> CGFloat { size.height > 700 ? 59 : 20 }
+    private static func top(_ size: CGSize) -> CGFloat { size.height > 700 ? 59 : 0 }
     private static func bottom(_ size: CGSize) -> CGFloat { size.height > 700 ? 34 : 0 }
     /// The week there's company at the track, and a week when nothing's on but the usual.
     private static let busy = ISO8601DateFormatter().date(from: "2026-12-29T18:47:00Z")!
@@ -233,6 +233,47 @@ final class FrontTests: XCTestCase {
         }
     }
 
+    /// The room's in the app one step inside of StepBack, and that's where it has to know where the clock and the camera are.
+    @MainActor func testTheRoomKnowsWhereTheClockIs() async throws {
+        @MainActor final class Heard { var edges: [[CGFloat]] = [] }
+        struct Page: View {
+            let heard: Heard
+            @State private var back = false
+            var body: some View {
+                StepBack(back: $back, still: false, type: 1, special: false) { _, _ in
+                    GeometryReader { space in
+                        let now = [space.safeAreaInsets.top, space.safeAreaInsets.leading, space.safeAreaInsets.bottom, space.safeAreaInsets.trailing, space.glass.width, space.glass.height]
+                        Color.orange.onChange(of: now, initial: true) { heard.edges.append(now) }
+                    }
+                } desk: { _ in Color.blue }
+            }
+        }
+        let window = UIWindow(windowScene: try XCTUnwrap(UIApplication.shared.connectedScenes.first as? UIWindowScene))
+        defer { (window.isHidden, window.rootViewController) = (true, nil) }
+        for (glass, top, right) in [(CGSize(width: 393, height: 852), 59.0, 0.0), (CGSize(width: 466, height: 678), 0, 84)] {
+            let heard = Heard(), page = UIHostingController(rootView: Page(heard: heard))
+            page.additionalSafeAreaInsets = UIEdgeInsets(top: top, left: 0, bottom: 34, right: right)
+            window.frame = CGRect(origin: .zero, size: glass)
+            window.rootViewController = page
+            window.isHidden = false
+            try await Task.sleep(for: .milliseconds(500))
+            let edges = page.view.safeAreaInsets
+            XCTAssertGreaterThan(edges.top + edges.right, 50)
+            XCTAssertEqual(heard.edges.last ?? [], [edges.top, edges.left, edges.bottom, edges.right, glass.width, glass.height], "top, left, bottom, right, and all of the glass")
+        }
+    }
+    /// The word on the way to the desk isn't printed on anybody's frame.
+    @MainActor func testTheDeskSignIsClearOfThePicture() {
+        for (phone, top, strip) in [(CGSize(width: 320, height: 568), 0.0, 0.0), (CGSize(width: 375, height: 667), 0, 0), (CGSize(width: 393, height: 852), 59, 0), (CGSize(width: 440, height: 956), 62, 0), (CGSize(width: 466, height: 678), 0, 84), (CGSize(width: 951, height: 669), 0, 84), (CGSize(width: 669, height: 951), 82, 0)] {
+            let plan = Plan(size: phone, top: top, bottom: 34, type: 1, clear: CGRect(x: 0, y: 0, width: phone.width - strip, height: phone.height))
+            let middle = CGPoint(x: plan.inner.maxX - 14, y: max(plan.top, Look.ceiling) + 24), word = CGRect(x: middle.x - 12, y: middle.y + 7, width: 24, height: 11)
+            for shape in [0.42, 0.56, 0.68, 0.75, 0.82, 1, 1.2, 1.5, 1.78] {
+                let frame = plan.box(shape).insetBy(dx: -Plan.frame, dy: -Plan.frame)
+                XCTAssertFalse(frame.intersects(word), "\(phone), a picture \(shape) wide for its height: the word’s at \(word), the frame’s at \(frame)")
+            }
+        }
+    }
+
     /// One of the pictures goes light and dark too fast for some people to look at safely. It keeps still, and they all do for anybody who's asked their phone to go easy on that.
     @MainActor func testWhatFlashesKeepsStill() throws {
         let pictures = ["calm", "hzvd9cjc-1014073669330649"].map {
@@ -407,7 +448,7 @@ final class FrontTests: XCTestCase {
         let house = office.house, library = house.library, resources = try Office.phone()
         house.museum.pose(owl: Double(house.museum.owlStop), you: Double(house.museum.owlStop), step: .know)
         let pages: [(String, String, AnyView)] = [
-            ("the room", "The owl", AnyView(Room(museum: house.museum, senses: house.senses, day: 128))),
+            ("the room", "The owl", AnyView(StepBack(back: .constant(false), still: false, type: 1, special: false) { _, _ in Room(museum: house.museum, senses: house.senses, day: 128) } desk: { _ in Color.clear })),
             ("colleagues", "Back to the desk", AnyView(Colleagues(roster: library.roster, today: 128, onClose: {}))),
             ("the lecture hall", "Back to the desk", AnyView(Lecture(library: library, clock: { Self.busy }, onClose: {}))),
             ("the track", "the track", AnyView(Trackside(roster: library.roster, today: 128, clock: { Self.busy }, onClose: {}))),

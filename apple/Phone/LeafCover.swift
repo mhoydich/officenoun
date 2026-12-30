@@ -67,13 +67,13 @@ private struct Title: View {
         }
         .frame(minHeight: whole ? tall : 0, maxHeight: tall)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("the 2027 desk. $0.00, take one.")
+        .accessibilityLabel("the 2027 desk. free, take one.")
         .accessibilityAddTraits(.isHeader)
     }
 
     private func sticker(_ size: CGFloat) -> some View {
         VStack(spacing: -size * 0.04) {
-            Text("$0.00").font(.custom("Jost-Bold", fixedSize: size * 0.28))
+            Text("free").font(.custom("Jost-Bold", fixedSize: size * 0.28))
             Text("take one").font(.custom("Jost-Bold", fixedSize: size * 0.155))
         }
         .fixedSize()

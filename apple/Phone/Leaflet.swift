@@ -111,7 +111,8 @@ struct Leaflet: View {
     private func openAt(_ room: Int, _ proxy: ScrollViewProxy) {
         guard !scrolled, let gallery = museum.gallery, gallery.rooms.indices.contains(room) else { return }
         scrolled = true
-        let here = Item.row(room: room, base: 0)
+        let here: Item = museum.rack ? .wayOut : .row(room: room, base: 0)
+        museum.rack = false
         scrollID = here
         proxy.scrollTo(here, anchor: .top)
     }
@@ -148,9 +149,9 @@ struct Leaflet: View {
                 VStack(alignment: .leading, spacing: 0) {
                     HStack(spacing: 4) {
                         Rectangle().fill(accent).frame(width: 7, height: 2)
-                        Text(name).font(Look.bold(13, .caption)).foregroundStyle(Look.ink).lineLimit(1)
+                        Text(name).font(Look.bold(13, .caption)).foregroundStyle(Look.ink).lineLimit(1).minimumScaleFactor(0.6)
                     }
-                    Text(detail).font(Look.medium(12, .caption2)).foregroundStyle(Look.pencil).monospacedDigit().lineLimit(1)
+                    Text(detail).font(Look.medium(12, .caption2)).foregroundStyle(Look.pencil).monospacedDigit().lineLimit(1).minimumScaleFactor(0.6)
                 }
             }.frame(minHeight: 44, alignment: .leading).contentShape(Rectangle())
         }.buttonStyle(.plain).accessibilityLabel("\(name), \(detail)").accessibilityHint("scroll to room")
@@ -274,6 +275,8 @@ struct Leaflet: View {
                     }
                     Spacer(minLength: 0)
                 }
+                // However small a picture is, it's got its maker's name with it.
+                if !picture.by.isEmpty { Text(picture.by).font(Look.medium(11, .caption2)).foregroundStyle(Look.pencil).lineLimit(3).minimumScaleFactor(0.8).multilineTextAlignment(.leading) }
                 if showFaces {
                     HStack(spacing: 2) {
                         if isYou { face(visitor) }
@@ -306,7 +309,7 @@ struct Leaflet: View {
     @ViewBuilder private func shelf(_ count: Int, _ what: String, _ note: String, _ offer: String, _ spoken: String, _ act: @escaping () -> Void) -> some View {
         HStack(alignment: .center, spacing: 12) {
             // The numbers are all as wide as the widest, so the words line up.
-            Text("36").hidden().overlay(alignment: .leading) { Text("\(count)") }.font(Look.bold(44, .largeTitle)).foregroundStyle(Look.ink).monospacedDigit()
+            Text("36").hidden().overlay(alignment: .leading) { Text("\(count)") }.font(Look.bold(44, .largeTitle)).foregroundStyle(Look.ink).monospacedDigit().fixedSize()
             VStack(alignment: .leading, spacing: 1) {
                 Text(what).font(Look.bold(19, .headline)).foregroundStyle(Look.ink).lineLimit(1).minimumScaleFactor(0.5)
                 Text(note).font(Look.medium(14, .subheadline)).foregroundStyle(Look.pencil)

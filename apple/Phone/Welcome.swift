@@ -34,7 +34,7 @@ final class Welcome {
         while museum.asleep, !Task.isCancelled { try? await Task.sleep(for: .milliseconds(200)) }
         try? await Task.sleep(for: .seconds(0.9))
         guard !Task.isCancelled, museum.watched else { return museum.regular = true }
-        museum.say("hello. everybody’s looking at this one right now.", for: 3.8)
+        museum.say("hello. this is a museum. everybody’s looking at this one right now.", for: 4.6)
         (next, last) = (.walk, museum.stop)
     }
 
@@ -42,9 +42,11 @@ final class Welcome {
         let here = museum.stop
         if step == .lamp { seen += 1 }
         switch (next, step) {
+        case (.walk, _) where museum.wandered:
+            (next, last) = (.lamp, here) // you've found your feet already
         case (.walk, .leaving):
             // The light's just gone out, and he's about to take you with him.
-            if !museum.wandered { museum.say("come with me. or swipe ahead.", for: 3.1) }
+            museum.say("come with me. or swipe ahead.", for: 3.1)
             (next, last) = (.lamp, here)
         case (.lamp, .lamp) where here != last:
             joke()
@@ -64,6 +66,7 @@ final class Welcome {
             next = .done // and you've had one
         case (.magazine, .line) where here != last:
             museum.say("touch me for a map. there’s a magazine by the way out, and it’s free.", for: 4.2)
+            museum.rack = true
             (next, last) = (.done, here)
         case (.done, .lamp) where seen == 3 && memory.integer(forKey: "joked") != OfficeCalendar.day(at: .now):
             joke() // once a day's plenty

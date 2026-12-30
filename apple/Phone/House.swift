@@ -43,6 +43,8 @@ final class House {
         welcome = Welcome(museum: museum, memory: memory)
         day = OfficeCalendar.day(at: .now)
         wantsSound = memory.object(forKey: "sound") as? Bool ?? true
+        // A link can open something with sounds of its own before the house has opened its door.
+        Band.manners = wantsSound ? .polite : .silent
         Look.bringFonts(from: folder)
         Cast.folder = folder
         Cast.roster = library.roster
@@ -82,6 +84,8 @@ final class House {
     }
 
     func greet() async { await welcome.hello() }
+    /// The one line on the way in. If there’s something in the rack he hasn’t told you about, that comes first.
+    var greeting: String { welcome.next == .magazine ? "the winter magazine’s in. it’s by the way out." : lobby.hello }
     /// So he needn't tell you there are magazines.
     func tookOne() { memory.set(true, forKey: "magazine") }
 
@@ -207,7 +211,7 @@ struct Front: View {
         .onGeometryChange(for: Doorways.Glass.self) { Doorways.Glass($0) } action: { house.doors.glass = $0 }
         .onGeometryChange(for: Bool.self) { $0.size.width > $0.size.height } action: { wide = $0 }
         .onChange(of: sideways) { if !sideways { upright = false } }
-        .simultaneousGesture(DragGesture(minimumDistance: 0).onChanged { _ in house.touched() })
+        .background { Footfall { house.touched() } }
         .statusBarHidden()
         // Without the bar at the foot, one push up from your own goal on the air field sends you both home, and so does a run up the glass.
         .persistentSystemOverlays(game == .field || game == .up ? .automatic : .hidden)
@@ -284,8 +288,8 @@ struct Front: View {
         guard link.scheme == "officenoun" else { return }
         // If it's in your hand already it stays there, so this comes before everything's put away.
         if link.host() == "magazine" { invitation = nil; return read(Int(link.lastPathComponent) ?? 1) }
-        let asked = Invitation(link)
-        start(asked != nil ? .up : link.host().flatMap(Game.init))
+        let asked = Game.out.contains(.up) ? Invitation(link) : nil
+        start(asked != nil ? .up : link.host().flatMap(Game.init).flatMap { Game.out.contains($0) ? $0 : nil })
         // Pointing the camera at the same one again means have another go.
         if asked != nil, asked == invitation { invitation = nil; Task { invitation = asked } } else { invitation = asked }
         switch link.host() {
@@ -313,7 +317,7 @@ struct Front: View {
         }
         .overlay {
             if let arrival {
-                ClockIn(arrival: arrival, roster: house.library.roster, still: still, line: { house.lobby.hello }, onStamp: house.senses.stamp, onLanding: { house.museum.expecting = false }, onDone: house.lobby.seen)
+                ClockIn(arrival: arrival, roster: house.library.roster, still: still, line: { house.greeting }, onStamp: house.senses.stamp, onLanding: { house.museum.expecting = false }, onDone: house.lobby.seen)
             }
         }
     }

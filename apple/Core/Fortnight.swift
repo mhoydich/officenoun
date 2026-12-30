@@ -37,11 +37,14 @@ struct Fortnight: Equatable, Sendable {
     mutating func wake(on day: Int = Self.day()) { if day != today { (today, tried) = (day, false) } }
 
     var full: Bool { days.count == Self.count }
+    /// You've had your day off, so there's a clean sheet if you want one. The old one stays up until you do.
+    private var again: Bool { full && today > since + 1 }
     /// Today's got its cross, or the phone says it's a day that's been and gone.
     var done: Bool { today <= since || days.contains(today) }
 
     /// Puts today's cross in. It won't go in twice.
     mutating func mark() -> Bool {
+        if again { days = [] }
         guard !full, !done else {
             tried = true
             // Flying can take you back two days and no more. Further than that and the phone had it wrong last time, so carry on from here tomorrow.
@@ -55,7 +58,7 @@ struct Fortnight: Equatable, Sendable {
 
     private static let numbers = ["none", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen"]
     var says: String {
-        if full { return "fourteen. take tomorrow off." }
+        if full { return again ? "fourteen. there’s plenty of pencil left." : "fourteen. take tomorrow off." }
         if tried { return "that’s today done." }
         guard done, !days.isEmpty else { return "the pencil’s on the string." }
         switch days.count {

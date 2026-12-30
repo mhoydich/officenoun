@@ -13,12 +13,13 @@ enum LeafChecks {
         try taps()
         try flicks()
         try riffles()
+        try flashes()
         try rustles()
         try catches()
         try holds()
         try thumbs()
         try fidgets()
-        print("The magazine • thirty thousand folds, staples that hold, every riffle there is, and four hundred people who can’t sit still")
+        print("The magazine • thirty thousand folds, staples that hold, every way through it without a flash, and four hundred people who can’t sit still")
     }
 
     /// The same luck every time, so when something goes wrong it goes wrong again.
@@ -186,7 +187,7 @@ enum LeafChecks {
         }
     }
 
-    /// From any page to any other in under a second and a half, one after another, and slower for the last.
+    /// From any page to any other in under a second: a handful, and then the last one by itself.
     private static func riffles() throws {
         for from in 1...16 {
             for to in 1...16 where to != from {
@@ -195,20 +196,85 @@ enum LeafChecks {
                 try check(one.top == to, "it knows where it's going")
                 // Somebody has to print them, so it says which ones they'll be before it goes.
                 let said = Set(one.seen)
-                var shown: Set<Int> = [], ahead = one
-                while !ahead.isFlat { _ = ahead.step(1 / 60.0); shown.formUnion([ahead.lying] + ahead.sheets.map(\.page)) }
-                try check(shown.isSubset(of: said), "\(shown.subtracting(said)) turned up on the way from \(from) to \(to)")
+                var shown: Set<Int> = [], ahead = one, most = 0
+                while !ahead.isFlat {
+                    _ = ahead.step(1 / 60.0)
+                    shown.formUnion([ahead.lying] + ahead.handfuls.flatMap { [$0.first.page, $0.last] })
+                    most = max(most, ahead.handfuls.count)
+                }
                 let came = try fall(&one), pages = came.landed.map(\.what.page), many = abs(to - from)
-                try check(one.lying == to && came.time < 1.5, "\(from) to \(to) took \(came.time)")
-                try check(pages == (to > from ? Array(from..<to) : Array((to..<from).reversed())), "every page between \(from) and \(to), in order")
+                try check(shown.isSubset(of: said), "\(shown.subtracting(said)) turned up on the way from \(from) to \(to)")
+                try check(said.count <= 5, "nobody prints a page that nobody sees: \(said) from \(from) to \(to)")
+                try check(one.lying == to && came.time < 1, "\(from) to \(to) took \(came.time)")
+                try check(pages.sorted() == Array(min(from, to)..<max(from, to)), "every page between \(from) and \(to), once")
                 try check(came.landed.allSatisfy { $0.what.over == (to > from) } && came.landed.map(\.what.last) == (1...many).map { $0 == many }, "and only one of them's the last")
-                if many > 4 { try check(came.most > 2, "there's more than one in the air") }
-                if many > 5 {
-                    let gaps = zip(came.landed.dropFirst(), came.landed).map { $0.at - $1.at }
-                    try check(gaps[many - 2] > gaps[0] * 1.4, "it slows down for the last")
+                try check(most == min(2, many), "\(most) things in the air from \(from) to \(to)")
+                if many > 1 {
+                    try check(pages.last == (to > from ? to - 1 : to), "the last one's the one next to it")
+                    try check(Set(came.landed.dropLast().map(\.at)).count == 1 && came.landed[many - 1].at - came.landed[0].at > 0.15, "a handful comes down together, and then there's the last one")
                 }
             }
         }
+    }
+
+    /// Nothing's allowed to flash more than three times a second, and a page going past is a flash. So never more than two that go by themselves leave in the same second, whatever anybody does.
+    /// The last one of a riffle and the first of the next count as well.
+    private static func flashes() throws {
+        /// When everything that went by itself set off, a frame at a time. The back cover only ever lifts a bit, so that doesn't count.
+        func went(_ one: inout Turning, for long: Double, _ act: (inout Turning, Int) -> Void) -> [Double] {
+            var all: [Double] = [], up: Set<Int> = [], time = 0.0
+            for frame in 0... {
+                act(&one, frame)
+                if one.isFlat { one.rest(1 / 120.0) } else { _ = one.step(1 / 120.0) }
+                time += 1 / 120.0
+                let now = Set(one.sheets.filter { $0.spin != 0 && $0.page < 16 }.map(\.page))
+                if !now.subtracting(up).isEmpty { all.append(time) }
+                up = now
+                if time > long, one.isFlat { return all }
+            }
+            return all
+        }
+        var luck = Luck(state: 61)
+        for person in 0..<240 {
+            var one = paper(person % 2 == 0 ? 1 : 16)
+            let quick = luck.from(0.02, 0.35), size = sizes[1]
+            var next = 0.05, taps = 0
+            let all = went(&one, for: 3) { one, frame in
+                guard Double(frame) / 120 >= next, next < 3 else { return }
+                next += quick * luck.from(0.6, 1.4)
+                switch person % 3 {
+                case 0: one.tap(at: Spot(person % 2 == 0 ? size.x - 8 : 8, luck.from(100, 700)), leftward: person % 2 == 0)
+                // On the very edge it comes up to meet the thumb first.
+                case 1: _ = one.take(at: Spot(person % 2 == 0 ? size.x - 4 : 4, luck.from(100, 700)), leftward: person % 2 == 0, lift: 8); one.letGo(speed: .zero, tapped: true)
+                default: one.riffle(to: Int(luck.from(1, 16.99)))
+                }
+                taps += 1
+            }
+            for i in all.indices.dropFirst(2) { try check(all[i] - all[i - 2] > 0.95, "person \(person) had three go past in \(all[i] - all[i - 2]) of a second, tapping every \(quick)") }
+            try check(taps > 5, "somebody's tapping")
+        }
+        // Everybody who taps gets there, however quick they are.
+        for quick in [1, 5, 12, 40] {
+            var one = paper(1), taps = 0
+            _ = went(&one, for: 2) { one, frame in if frame % quick == 0, taps < 9 { taps += 1; one.tap(at: Spot(370, 400), leftward: true) } }
+            try check(one.lying == 10, "nine taps, one every \(quick) frames, and it's on \(one.lying)")
+        }
+        // Somebody who's been reading for a bit doesn't have to wait.
+        var one = paper(3)
+        one.riffle(to: 9)
+        _ = try fall(&one)
+        for _ in 0..<60 { one.rest(1 / 60.0) }
+        one.tap(at: Spot(370, 400), leftward: true)
+        _ = one.step(1 / 60.0)
+        try check((one.sheets.first?.spin ?? 0) > 0, "it goes when it's touched")
+        // And somebody who changes their mind while it's waiting gets it back.
+        var two = paper(3)
+        for _ in 0..<3 { two.tap(at: Spot(370, 400), leftward: true); _ = two.step(1 / 30.0) }
+        try check(two.top == 6 && two.sheets.last?.leaves != nil, "the third one waits")
+        two.tap(at: Spot(8, 400), leftward: false)
+        try check(two.top == 5, "and doesn't go")
+        _ = try fall(&two)
+        try check(two.lying == 5, "so that's two")
     }
 
     /// It only makes a noise while it's moving, and more of one the faster it goes. Fifteen of them going past make no more noise than one good flick.

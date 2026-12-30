@@ -331,10 +331,12 @@ struct Room: View {
     /// Where the owl was standing, once you've gone off on your own.
     private func back(_ plan: Plan) -> some View {
         let away = museum.toOwl, lost = !museum.owlHere && !museum.walking && !museum.asleep && !close
+        // A phone with everything set larger is as narrow as they come, and there's a button for the sound next to this.
+        let tight = plan.clear.width < 350
         return ZStack(alignment: .leading) {
             if lost {
                 InReach(here, "Go back to the owl") { museum.join() } label: {
-                    HStack(spacing: 6) {
+                    HStack(spacing: tight ? 3 : 6) {
                         if away < 0 { Image(systemName: "arrow.left") }
                         if let owl = Cast.owl?.standing {
                             // From the top of his head to the bottom of his glasses.
@@ -344,7 +346,7 @@ struct Room: View {
                     }
                     .font(.system(size: 17, weight: .bold))
                     .foregroundStyle(Look.ink)
-                    .padding(.horizontal, 11)
+                    .padding(.horizontal, tight ? 6 : 11)
                     .frame(height: 44)
                     .background(Look.cream, in: Capsule())
                 }
@@ -354,7 +356,7 @@ struct Room: View {
             }
         }
         .frame(width: plan.inner.width, height: 48, alignment: .leading)
-        .offset(x: plan.inner.minX, y: plan.size.height - max(plan.bottom, 14) - 54)
+        .offset(x: plan.inner.minX - (tight ? 8 : 0), y: plan.size.height - max(plan.bottom, 14) - 54)
         .animation(.easeOut(duration: 0.25), value: lost)
     }
 
@@ -365,7 +367,7 @@ struct Room: View {
             if !close, !museum.asleep || shut {
                 HStack(spacing: 2) {
                     if !shut {
-                        InReach(here, senses.sounding ? "Sound off" : "Sound on", act: onSound) { Sign("sound") { Image(systemName: senses.sounding ? "speaker.wave.2.fill" : "speaker.slash.fill").contentTransition(.symbolEffect(.replace)) } }
+                        InReach(here, senses.sounding ? "Turn the sound off" : "Turn the sound on", act: onSound) { Sign("sound") { Image(systemName: senses.sounding ? "speaker.wave.2.fill" : "speaker.slash.fill").contentTransition(.symbolEffect(.replace)) } }
                         InReach(here, "Watch it on television", act: onTelevision) { Sign("tv") { Image(systemName: "tv") } }
                     }
                     InReach(here, "After hours. Games for a real room", act: onHours) { Sign("games", winks: museum.winks, still: museum.still) { Image(systemName: "moon.fill") } }

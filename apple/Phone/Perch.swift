@@ -172,6 +172,8 @@ private struct Poke: UIViewRepresentable {
             isMultipleTouchEnabled = true
         }
         @available(*, unavailable) required init?(coder: NSCoder) { fatalError() }
+        /// Whatever he's sitting inside doesn't get to join in.
+        override func gestureRecognizerShouldBegin(_ gesture: UIGestureRecognizer) -> Bool { false }
         override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) { poked() }
     }
 }

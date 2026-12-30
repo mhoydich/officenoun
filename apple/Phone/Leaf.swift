@@ -91,10 +91,25 @@ struct Printed<Rest: View>: View {
     @ViewBuilder let rest: Rest
     @Environment(\.leaf) private var leaf
     @Environment(\.scrolls) private var scrolls
+    @Environment(\.onTop) private var onTop
+    @Environment(\.stock) private var stock
+    /// With the biggest letters the words can stop just where the paper does, and it looks as if that's all there is.
+    @State private var more = false
 
     var body: some View {
         if scrolls {
-            ScrollView { AtMost(height: leaf.height) { page }.frame(minHeight: leaf.height, alignment: .topLeading) }.scrollBounceBehavior(.basedOnSize)
+            let tall = leaf.height, hint = more && onTop
+            ScrollView {
+                AtMost(height: tall) { page }.frame(minHeight: tall, alignment: .topLeading)
+                    .onGeometryChange(for: Bool.self) { $0.size.height > tall + 40 && $0.frame(in: .scrollView(axis: .vertical)).minY > -24 } action: { more = $0 }
+            }
+            .scrollBounceBehavior(.basedOnSize)
+            .overlay(alignment: .bottomTrailing) {
+                Image(systemName: "arrow.down").font(.system(size: 17, weight: .bold)).foregroundStyle(stock.paper)
+                    .frame(width: 36, height: 36).background(stock.ink, in: Circle()).padding(14)
+                    .opacity(hint ? 1 : 0).animation(.easeOut(duration: 0.3).delay(hint ? 0.5 : 0), value: hint)
+                    .allowsHitTesting(false).accessibilityHidden(true)
+            }
         } else {
             page.frame(height: leaf.height, alignment: .topLeading)
         }

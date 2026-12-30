@@ -313,8 +313,8 @@ final class PageTurner: UIViewController {
         case .rack: fetch()
         case .coming(let since): come(min(1, max(0, now - since) / Self.long))
         case .here where !turning.isFlat: fly(time)
-        case .here where hole < 1: open(time)
-        case .here: pace = idle()
+        case .here where hole < 1: turning.rest(time); open(time)
+        case .here: turning.rest(time); pace = idle()
         case .going(let since): leave(min(1, (now - since) / Self.away), time)
         case .gone: return
         }
@@ -374,7 +374,8 @@ final class PageTurner: UIViewController {
 
     private func fly(_ time: Double) {
         if case .edge(let from, let since) = hand, now - since > 1 { hand = .resting(from); turning.letGo(speed: .zero) }
-        for one in turning.step(time) { land(one) }
+        let down = turning.step(time)
+        if let one = down.last { land(one, pages: down.count) }
         issue.band.rustle(turning.bustle)
         // Somebody's off through them all before they've all been printed. The next one's done on the way.
         if let page = next(turning.seen.filter { press?.picture($0) == nil }) { prepare(page) }
@@ -414,10 +415,10 @@ final class PageTurner: UIViewController {
         if part >= 1 { gone() }
     }
 
-    private func land(_ one: Turning.Landing) {
-        // In a riffle they're quick and light, and no two come down the same.
+    private func land(_ one: Turning.Landing, pages: Int = 1) {
+        // No two come down the same, and a handful's lower and softer than a sheet. The last one's the one you hear.
         let hard = min(1, max(0.25, one.speed / 16)) * (one.last ? 0.9 : .random(in: 0.52...0.8)) * (one.over ? 1 : 0.7)
-        issue.band.play(.page, Float(hard), bend: one.last ? .random(in: 0.92...1.08) : .random(in: 1.05...1.4), side: one.over ? -0.3 : 0.2)
+        issue.band.play(.page, Float(hard), bend: pages > 1 ? .random(in: 0.7...0.8) : one.last ? .random(in: 0.92...1.08) : .random(in: 1.05...1.4), side: one.over ? -0.3 : 0.2)
         issue.touch.feel(one.last ? Touch.page : Touch.leaf)
     }
 
@@ -427,7 +428,7 @@ final class PageTurner: UIViewController {
         guard let glass, let press else { return }
         var scene = PaperScene(table: table)
         scene.lying = turning.lying
-        scene.sheets = turning.sheets.map { .init(page: $0.page, fold: Fold(grab: $0.grab, hand: $0.hand, size: turning.size), gone: $0.gone) }
+        scene.sheets = turning.onShow
         (scene.tilt, scene.slide, scene.skew, scene.open) = (breeze.tilt, slide, skew, hole)
         painted = breeze.tilt
         glass.rough = scene.sheets.count > 2

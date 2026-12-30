@@ -144,7 +144,13 @@ enum LeavesFrontChecks {
             it.wake(on: it.today + (day % 3 == 0 ? 30 : 1))
             try check(it.says == (day == 14 ? "fourteen. take tomorrow off." : "the pencil’s on the string."), "a new day's just a new day")
         }
-        for _ in 0..<40 { it.wake(on: it.today + 1); try check(!it.mark() && it.days.count == 14, "there are only fourteen boxes") }
+        try check(!it.mark() && it.days.count == 14, "tomorrow means tomorrow")
+        for _ in 0..<40 {
+            it.wake(on: it.today + 1)
+            try check(it.days.count == 14 && Fortnight(saved: it.saved, today: it.today).days == it.days && it.says == "fourteen. there’s plenty of pencil left.", "they stay up for as long as you like")
+        }
+        try check(it.mark() && it.days == [it.today] && it.says == "one. the pencil works. come back tomorrow." && !it.mark(), "and then it's a clean sheet")
+        try check(Fortnight(saved: it.saved, today: it.today).days == [it.today], "tomorrow as well")
         var says: [String] = []
         it = Fortnight(today: 20_000)
         for _ in 1...14 { _ = it.mark(); says.append(it.says); it.wake(on: it.today + 1) }
@@ -168,7 +174,7 @@ enum LeavesFrontChecks {
     private static func travelling() throws {
         var dice = Dice(6)
         for _ in 0..<40 {
-            var it = Fortnight(today: 1), dates = Set<Int>(), time = start, zone = zones[0], before: [Fortnight.Cross] = []
+            var it = Fortnight(today: 1), dates = Set<Int>(), all = Set<Int>(), sheets = 1, time = start, zone = zones[0], before: [Fortnight.Cross] = []
             while time < start.addingTimeInterval(400 * 24 * hour) {
                 if dice.one(in: 5) { zone = zones[dice.between(0, zones.count - 1)] }
                 time += Double(dice.between(1, 14)) * hour
@@ -176,9 +182,10 @@ enum LeavesFrontChecks {
                 it.wake(on: today)
                 if dice.one(in: 2) {
                     let done = it.done, went = it.mark()
-                    try check(went == (!done && dates.count < 14), "it marks if it says it will")
+                    try check(went == (!done && (dates.count < 14 || today > all.max()! + 1)), "it marks if it says it will")
                     if went {
-                        try check(dates.insert(today).inserted, "no date ever gets two")
+                        if dates.count == 14 { (dates, before, sheets) = ([], [], sheets + 1) }
+                        try check(all.insert(today).inserted && dates.insert(today).inserted, "no date ever gets two")
                         let now = it.days.indices.map(it.cross)
                         try check(Array(now.dropLast()) == before, "and the others are the same ones that were there yesterday")
                         before = now
@@ -187,7 +194,7 @@ enum LeavesFrontChecks {
                 try check(it.days.count == dates.count && Set(it.days) == dates, "none ever goes missing")
                 it = Fortnight(saved: it.saved, today: today)
             }
-            try check(it.full, "a year's plenty, wherever you are")
+            try check(sheets > 10, "a year's plenty, wherever you are")
         }
         // Over the date line and back again.
         let noon = Date(timeIntervalSince1970: 1_798_800_000)
@@ -219,7 +226,7 @@ enum LeavesFrontChecks {
             var it = Fortnight(today: 20_000), marked: [Int] = []
             for _ in 0..<200 {
                 it.wake(on: dice.one(in: 4) ? dice.between(1, 40_000) : 20_000 + dice.between(-4, 20))
-                if it.mark() { marked.append(it.today) }
+                if it.mark() { marked = (marked.count == 14 ? [] : marked) + [it.today] }
                 try check(it.days == marked && Set(marked).count == marked.count && marked.count <= 14, "one cross for one date, and they all stay put")
             }
         }

@@ -66,7 +66,7 @@ struct ClockIn: View {
     }
 
     private func scene(_ sight: Opening.Sight, _ plan: Plan) -> some View {
-        let at = Place(plan: plan, big: plan.type > 1.6), drop = still ? 0 : (1 - sight.card) * (plan.size.height - at.card.minY + 40), there = still ? sight.card : 1
+        let at = Place(plan: plan, big: plan.type > 1.6 || (arrival.missed != nil && plan.size.height < 600)), drop = still ? 0 : (1 - sight.card) * (plan.size.height - at.card.minY + 40), there = still ? sight.card : 1
         return ZStack(alignment: .topLeading) {
             Color(rgb: 0x030409).opacity(sight.dark)
             // He hasn't found the switch yet.
@@ -95,7 +95,8 @@ struct ClockIn: View {
     /// Where he always says it.
     private func words(_ plan: Plan) -> some View {
         ZStack(alignment: .bottomLeading) {
-            if let says { Spoken(text: says, size: 22, still: true) }
+            // With the biggest lettering a card with a slip on it needs his bit of the wall, and he says the same at the desk.
+            if let says, plan.type <= 1.6 || (arrival.missed == nil && plan.size.width > 350) { Spoken(text: says, size: 22, still: true) }
         }
         .frame(width: plan.inner.width, height: plan.speech, alignment: .bottomLeading)
         .offset(x: plan.inner.minX, y: plan.speechBottom - plan.speech)

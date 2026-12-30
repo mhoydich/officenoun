@@ -83,8 +83,12 @@ struct Card: View {
     private var feet: some View {
         VStack(alignment: .leading, spacing: Self.gap) {
             Rectangle().fill(Look.ink.opacity(0.18)).frame(height: 1)
+            // Every row of these is a line less to read, and the first thing to go is who made it.
             ViewThatFits(in: .horizontal) {
-                HStack(spacing: 22) { links; Spacer(minLength: 0); back }
+                row(22)
+                row(15)
+                row(13).font(Look.bold(15, .subheadline))
+                VStack(alignment: .leading, spacing: 4) { HStack(spacing: 22) { links }; back }
                 VStack(alignment: .leading, spacing: 4) { links; back }
             }
             .font(Look.bold(17, .body))
@@ -93,6 +97,10 @@ struct Card: View {
             .foregroundStyle(Look.rust)
             .dynamicTypeSize(...DynamicTypeSize.accessibility1) // leave some of the card for reading
         }
+    }
+
+    private func row(_ gap: CGFloat) -> some View {
+        HStack(spacing: 0) { HStack(spacing: gap) { links }; Spacer(minLength: gap); back }
     }
 
     @ViewBuilder private var links: some View {

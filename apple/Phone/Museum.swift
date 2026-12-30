@@ -53,6 +53,10 @@ final class Museum {
     @ObservationIgnored var watched = true
     /// You've gone somewhere on your own two feet, so nobody needs to tell you how.
     @ObservationIgnored private(set) var wandered = false
+    /// He's just told you what's by the way out, so the next map opens there.
+    @ObservationIgnored var rack = false
+    /// You're having a closer look, so he goes on without you.
+    @ObservationIgnored private var staying = false
     /// Every time the clock moves him on and you're with him. It's for the things he only says once.
     @ObservationIgnored var beat: ((Round.Step) -> Void)?
     /// You've been here before, so there's no need to stand in the dark for long, and he can start on the pictures straight away.
@@ -226,7 +230,11 @@ final class Museum {
         let now = moment
         if now.stop != owlStop { owlWalks(to: Double(now.stop)) }
         if now.step != step {
-            withAnimation(.easeInOut(duration: 0.35)) { step = now.step }
+            withAnimation(.easeInOut(duration: 0.35)) {
+                step = now.step
+                // He's come to where you're standing, a picture or a doorway, so you're with him again.
+                if step == .line || step == .door, owlHere, !walking, !staying { together = true }
+            }
             if withOwl, !asleep, switchedOff == nil {
                 if now.step == .lamp, let kind = picture?.kind { tell?(.lamp(kind, mine: false)) }
                 if now.step == .leaving { tell?(.out(mine: false)) }
@@ -270,6 +278,7 @@ final class Museum {
         let stride = Animation.spring(response: 0.46, dampingFraction: 0.9)
         guard distance > 0, !asleep else { return withAnimation(still ? nil : stride, carrying) }
         together = Double(place) == owl
+        staying = false
         facingBack = Double(place) < from
         walking = true
         leading = true
@@ -295,10 +304,13 @@ final class Museum {
 
     /// Stay with this one while he goes on.
     func stay() {
-        together = false
+        (together, staying) = (false, true)
         (hello, regular) = (nil, true)
     }
-    func rejoin() { if owlHere { together = true } }
+    func rejoin() {
+        staying = false
+        if owlHere { together = true }
+    }
 
     func join() {
         if !owlHere { walk(to: owlStop) }

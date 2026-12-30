@@ -39,7 +39,7 @@ final class Band {
     private(set) var playing = false
     /// How the museum's sound was left, and so how a game comes in: with none at all, minding the ring switch, or out loud because somebody asked.
     enum Manners { case silent, polite, asked }
-    static var manners = Manners.asked
+    static var manners = Manners.polite
     private var ears: [any NSObjectProtocol] = []
     /// For tests and films. Set this and nothing comes out of the speaker. Whoever set it gets the band, and pulls the sound out by hand.
     static var byHand: ((Band) -> Void)?
@@ -362,12 +362,11 @@ final class Mixer: Sendable {
         }
     }
 
+    /// All of it, at once. Nobody's listening by now, and anything left ringing would still be ringing when they came back.
     func clear() {
         desk.withLockUnchecked { desk in
             desk.voices.removeAll(keepingCapacity: true)
-            desk.hum.wantVolume = 0
-            desk.rustle.want = 0
-            desk.buzz.want = 0
+            (desk.hum, desk.rustle, desk.buzz) = (Hum(), Rustle(), Buzz())
         }
     }
 

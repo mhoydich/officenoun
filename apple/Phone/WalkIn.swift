@@ -76,11 +76,14 @@ struct Through: ViewModifier {
     }
 }
 
-/// The desk, with you walking past it.
+/// The desk, with you walking past it. Its lights go down as you go in and come up as you come out, because all of it's going past at once.
 struct Nearer: ViewModifier {
     let doors: Doorways
     let part: Double
-    func body(content: Content) -> some View { content.modifier(Footsteps(way: doors.approach, inside: false, part: part).ignoredByLayout()) }
+    func body(content: Content) -> some View {
+        let way = doors.approach
+        content.overlay { Dusk(part: way == nil ? 1 : 1 - part).ignoresSafeArea().allowsHitTesting(false) }.modifier(Footsteps(way: way, inside: false, part: part).ignoredByLayout())
+    }
 }
 
 /// It's only the drawing that moves. If the room knew it was moving, it'd measure itself up against the edge of the phone again on every step.

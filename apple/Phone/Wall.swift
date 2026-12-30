@@ -35,7 +35,7 @@ struct Plan: Equatable {
     var label: CGFloat { min(size.height * 0.2, 86 * type) }
     /// The wall a picture can have, lamp and frame included.
     var hanging: CGRect {
-        let y = top + 50, end = speechBottom - speech - label - 34
+        let y = max(top, Look.ceiling) + 50, end = speechBottom - speech - label - 34
         return CGRect(x: inner.minX, y: y, width: inner.width, height: max(120, end - y))
     }
     static let frame: CGFloat = 11

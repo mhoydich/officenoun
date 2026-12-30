@@ -7,6 +7,13 @@ enum Game: String, CaseIterable, Identifiable {
     case field, here, owl, up
     var id: Self { self }
 
+    /// The ones that are out. Look up wants Office Noun on an Apple TV or a Mac, so the store's copy goes without it until there's one of those in the store as well.
+    #if OFFICE_COIN
+    static let out = allCases
+    #else
+    static let out = allCases.filter { $0 != .up }
+    #endif
+
     var name: String {
         switch self {
         case .owl: "don’t wake the owl"
@@ -62,11 +69,11 @@ struct Hours: View {
                     Spacer()
                     // However you've left the room is how the games come in, so you can change your mind here.
                     Button(action: onSound) { Image(systemName: sounding ? "speaker.wave.2.fill" : "speaker.slash.fill").contentTransition(.symbolEffect(.replace)).font(.system(size: 16, weight: .semibold)).frame(width: 44, height: 44).contentShape(Rectangle()) }
-                        .foregroundStyle(Look.cream.opacity(0.6)).accessibilityLabel(sounding ? "Sound off" : "Sound on")
+                        .foregroundStyle(Look.cream.opacity(0.6)).accessibilityLabel(sounding ? "Turn the sound off" : "Turn the sound on")
                     Button("close") { dismiss() }.font(Look.medium(16)).foregroundStyle(Look.cream.opacity(0.6)).frame(minWidth: 44, minHeight: 44, alignment: .trailing).fixedSize()
                 }
-                Text("four games. three only need one phone.").font(Look.medium(17)).foregroundStyle(Look.cream.opacity(0.6))
-                VStack(spacing: 14) { ForEach(Game.allCases) { poster($0) } }.padding(.top, 20)
+                Text(Game.out.contains(.up) ? "four games. three only need one phone." : "three games. one phone does for all of them.").font(Look.medium(17)).foregroundStyle(Look.cream.opacity(0.6))
+                VStack(spacing: 14) { ForEach(Game.out) { poster($0) } }.padding(.top, 20)
             }
             .padding(.horizontal, 20)
             .padding(.top, 22)

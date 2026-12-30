@@ -30,7 +30,7 @@ struct Wire: Equatable, Sendable {
         let folded = text.replacingOccurrences(of: "_", with: "-")
             .folding(options: [.diacriticInsensitive, .widthInsensitive, .caseInsensitive], locale: Locale(identifier: "en_US_POSIX"))
             .replacingOccurrences(of: #"\p{Cf}"#, with: "", options: .regularExpression)
-        let terms = #"[\p{Sc}%]|\b(?:\w*token\w*|\w*coins?\w*|pric\w*|fees?|hodl\w*|hold\w*|held|buy\w*|bought|earn\w*|los[est]\w*|losing|money|cash|cents?|dollars?|usd\w*|sol(?:ana)?|tezos|tez|eth(?:ereum)?|btc|xtz|wallet\w*|nfts?|crypto\w*|mint\w*|blockchain\w*|trade\w*|trading|sales?|sell\w*|sold|purchas\w*|invest\w*|profit\w*|paid|pay\w*|costs?|spent|spend\w*|worth|market\w*|chart\w*|guaranteed to go up)\b"#
+        let terms = #"[\p{Sc}%]|\b(?:\w*token\w*|\w*coins?\w*|pric\w*|fees?|hodl\w*|hold\w*|held|buy\w*|bought|earn\w*|los[est]\w*|losing|money|cash|cents?|dollars?|usd\w*|sol(?:ana)?|tezos|tez|eth(?:ereum)?|btc|xtz|wallet\w*|nfts?|crypto\w*|mint\w*|blockchain\w*|trade\w*|trading|sales?|sell\w*|sold|purchas\w*|invest\w*|profit\w*|paid|pay\w*|costs?|spent|spend\w*|worth|market\w*|chart\w*|guaranteed to go up|holiday special)\b"#
         return folded.range(of: terms, options: .regularExpression) == nil
     }
 
@@ -39,6 +39,11 @@ struct Wire: Equatable, Sendable {
         let full = GalleryReader.plain(raw, most: Int.max)
         guard !full.isEmpty, suitable(full) else { return nil }
         return GalleryReader.plain(full, most: most)
+    }
+
+    /// They type it on a keyboard over there, and everything in here's been set.
+    private static func typeset(_ text: String) -> String {
+        text.replacingOccurrences(of: #"(?<=[\p{L}\p{N}])'"#, with: "’", options: .regularExpression)
     }
 
     private static func link(_ raw: String?) -> URL? {
@@ -66,7 +71,7 @@ struct Wire: Equatable, Sendable {
             }
             // Feed IDs can themselves be links to places we don't open.
             let id = key.utf8.map { String(format: "%02x", $0) }.joined()
-            return Item(id: id, title: title, text: words.joined(separator: "\n\n"),
+            return Item(id: id, title: typeset(title), text: typeset(words.joined(separator: "\n\n")),
                         url: link(story.url), externalURL: link(story.external_url), image: link(story.image),
                         published: story.date_published.flatMap(OfficeFeed<Wire>.date), attachments: files)
         }

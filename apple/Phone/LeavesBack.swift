@@ -86,7 +86,11 @@ struct LeafLong: View {
         Printed(number: 14, big: "this is the short one.") {
             Snug { much in
                 VStack(alignment: .leading, spacing: 0) {
+                    #if OFFICE_COIN
                     Text("the long ones are on the web, for grown\u{2011}ups. they cover money, crypto and odds, and they say what we own.").story(much)
+                    #else
+                    Text("the long ones are on the web, for grown\u{2011}ups.").story(much)
+                    #endif
                     Pile(issue: issue, much: much)
                 }
             }

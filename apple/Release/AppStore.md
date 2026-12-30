@@ -3,7 +3,7 @@
 **Version** `1.2.0`, and every upload gets its own build number.
 **Bundle identifiers** `xyz.officenoun.tv` for the app and `xyz.officenoun.tv.widget` for its widget. Both are permanent after the first upload.
 **First** iPhone only, iOS 17 or later. An app can add iPad later but can never take it away again, so it isn't in the first build. Apple TV and Mac join the same record.
-**Together** The fourth game, look up, happens on the television. Don't put out an iPhone version that has it before the Apple TV or Mac app is out as well, or it's a door that opens onto nothing.
+**Together** The fourth game, look up, happens on the television. Until the Apple TV or Mac app is in the store as well it's a door that opens onto nothing, so the store's copy hasn't got it (`Game.out` in `Phone/Hours.swift`). When one of them goes out, put it back, with a few words about it in `Release/Listing/` (they were there until December 29, 2026) and a short film of the two together for Apple's reviewer.
 **Encryption** `ITSAppUsesNonExemptEncryption = NO`. It only uses ordinary HTTPS.
 
 ## Getting a build to TestFlight
@@ -36,7 +36,7 @@ gh workflow run office-noun-apple-release.yml --ref apple/testflight -f platform
 
 The run goes green when testers can install the build. Leave out `mode` for a practice run that stops before signing. The build number is the run number × 100, plus the attempt.
 
-Add `-f coin=true` for a build with our own coin in the gift shop, and channel one on the television, which has that coin's numbers on it for most of the day. Apple is told it's for internal testing only and won't let it go to outside testers or the store, and the notes testers read say so at the top. Leave it out for anything that might go further: that build has the owl on the coin and only The Walls on the television, and the script stops if it finds our coin's address in it.
+Add `-f coin=true` for a build with our own coin in the gift shop, and channel one on the television, which has that coin's numbers on it for most of the day. Apple is told it's for internal testing only and won't let it go to outside testers or the store, and the notes testers read say so at the top. Leave it out for anything that might go further: that build has the owl on the coin, only The Walls on the television, three games after hours and no way to the web from page 14 of the magazine, and the script stops if it finds our coin's address in it.
 
 GitHub is often short of Macs, and gives up on a run that has waited 15 minutes. Add `-f mac=macos-26-intel` then. Those are slower but nearly always free, and what they build is the same.
 
@@ -72,13 +72,13 @@ Apple has to know about it as well, before the upload. A key can switch most of 
 ## Before the App Store
 
 - **The artists.** The pictures are theirs. Ask before this goes further than our own testers. If somebody would rather not be in it, their picture comes out the same day.
-- **Countries.** Start with the United States. Links to sites that sell art are only allowed there, so take out "more of theirs" (`Phone/Card.swift`) before adding others. Leave China unticked.
+- **Countries.** Start with the United States. Links to sites that sell art are only allowed there. So before adding others, take out "more of theirs" and "send it" (`Phone/Card.swift`), because our own page about a picture says where it's listed. Leave China unticked.
 - **Age checks.** From January 1, 2027, California wants an app from a store to ask the phone for an age range when it's first opened, with or without a sign-in. Texas has a law like it. Apple's `AgeRangeService.isEligibleForAgeFeatures` says when to ask. It needs its own entitlement. This isn't built yet, and it wants a lawyer's eye first.
-- **The magazine.** It's about work and money, and it says so on the cover. Page 3 says some of what you can collect costs money, page 11 is about getting your money back out of a $100 pack of cards, and page 14 opens our five longer guides on the web, which are for grown-ups and cover money, crypto and odds. Nothing in it tells anybody to buy anything, and it's fine for our own testers. Decide whether all of it stays for the store. If Apple minds, the links on page 14 go first, "where to get in" before the others, and the magazine is whole without them.
+- **The magazine.** It's about work and money, and it says so on the cover. Page 3 says some of what you can collect costs money, page 11 is about getting your money back out of a $100 pack of cards, and page 14 is about our five longer guides, which are for grown-ups and cover money, crypto and odds. In our own copy they open on the web. Each of those pages says we made a coin, so in the store's copy they're only a picture (`Phone/LeavesBackPile.swift`), and the magazine is whole without them. Nothing in it tells anybody to buy anything.
 - **Seller.** With a personal account the store shows the account holder's legal name. Changing to a company later is slow, and once people sign in with Apple it means moving every account.
 - **EU.** The account holder answers the trader question under **Business → Compliance**. A trader's address, phone and email are shown to customers there.
 - **Dates.** New age-rating questions are due by January 12, 2027. From April 2027, uploads need the iOS 27 SDK and submissions need iPhone Duo screenshots. Opened out, a Duo is wider than it's tall. The app takes that for a bigger room, and the television stays behind its button. It hasn't been in anybody's hands yet.
-- **What it says about money.** The review notes and the description say there's no cryptocurrency in the app, and in the store's version there isn't. Anything that changes that has to change them in the same submission. Channel one would: the coin's price and address are on the screen most of the time. So the store's version hasn't got it (`Lobby.everything`). A story in the office paper with money anywhere in it is left out of every version.
+- **What it says about money.** The app sells nothing, prices nothing and has no wallet, and the review notes say so. There is cryptocurrency on its walls: ONE ETH and ONE BTC hang in rooms one and two, the tree in room seven lists tez and NFTs, and MC SANTA in room eight has a MINT button. The notes name them, and nothing drawn in them does anything. The store's copy leaves out channel one (`Lobby.everything`), which has our own coin's price and address on the screen most of the time. Anything that changes this has to change the notes in the same submission. A story in the office paper with money anywhere in it is left out of every version.
 
 ## The listing
 
@@ -99,7 +99,7 @@ They're about the iPhone unless you add `tvos` or `macos`. `pictures` also write
 - **Apple's contact for the review**: a name, an email address and a phone number with its country code. Type them into App Store Connect and nowhere in here. This repository is public. The copyright line is the same. The top of `Tools/listing.mjs` says how to give them to one run instead.
 - **What's new** stays empty for the first version, because Apple won't take it. Every one after that needs it.
 
-**App privacy**: "No, we do not collect data from this app." No tracking. What look up sends stays on your own Wi-Fi, between the phone and the television. The one required-reason API is `UserDefaults` (`CA92.1`), for what you've chosen in the app and when you were last in.
+**App privacy**: "No, we do not collect data from this app." No tracking. What look up sends, in the copies that have it, stays on your own Wi-Fi, between the phone and the television. The one required-reason API is `UserDefaults` (`CA92.1`), for what you've chosen in the app and when you were last in.
 
 **Notifications** are local, and they don't change that answer. The phone makes them itself, a week at a time, from the roster and the timetable it already has. It only asks once somebody's touched a bell. There's no server behind them, nothing about them leaves the phone, and they need no entitlement. The race at the track is run from a public random number (drand), and asking for one says nothing about who's asking. The privacy page has to say all of this before the build goes to outside testers.
 
@@ -113,7 +113,7 @@ This is why each answer in `Release/Listing/answers.json` is what it is. Answer 
 | Unrestricted web access, user content, social media, messaging, shared location, advertising | No |
 | Profanity or crude humor | None |
 | Horror or fear | Infrequent (skeletons, "Pigment Descent", "Dystopic #2") |
-| Alcohol, tobacco or drugs | Infrequent ("Wind Unknown", "Tez Dozen" #212 and #358, "Still Life n.1"). This one makes it 13+. |
+| Alcohol, tobacco or drugs | Infrequent ("Wind Unknown", "Tez Dozen" #185, #212 and #358, "Still Life n.1"). This one makes it 13+. |
 | Dating and relationships | No |
 | Medical information, health and wellness | None, No |
 | Mature or suggestive themes | Infrequent ("Love Burns", "The Anatomy of Control") |

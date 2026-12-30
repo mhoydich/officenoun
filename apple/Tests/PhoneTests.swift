@@ -247,6 +247,49 @@ final class PhoneTests: XCTestCase {
         museum.close()
     }
 
+    /// Go on ahead and stand there, and once he's got to you you're with him again. Unless you're having a closer look.
+    @MainActor func testHeFindsYouAgain() async throws {
+        for near in [false, true] {
+            let walls = folder()
+            defer { try? FileManager.default.removeItem(at: walls) }
+            let museum = try museum(at: midPicture.addingTimeInterval(14), folder: walls)
+            var beats: [Round.Step] = []
+            museum.beat = { beats.append($0) }
+            let opening = Task { await museum.open() }
+            for _ in 0..<60 where museum.asleep { try await Task.sleep(for: .milliseconds(100)) }
+            museum.walk(by: 1)
+            if near { museum.stay() }
+            let here = museum.stop
+            beats = []
+            for _ in 0..<140 where !(museum.owlHere && museum.step >= .line) { try await Task.sleep(for: .milliseconds(100)) }
+            XCTAssertEqual(museum.stop, here)
+            XCTAssertTrue(museum.owlHere, "he’s walked up to you")
+            XCTAssertEqual(museum.withOwl, !near, near ? "you’re up close, so he leaves you to it" : "and you’re with him again")
+            XCTAssertEqual(beats, near ? [] : [.line], "so he can tell you things")
+            opening.cancel()
+            museum.close()
+        }
+    }
+
+    /// It's the same in a doorway, where there's no picture to wait for.
+    @MainActor func testHeFindsYouInTheDoorway() async throws {
+        let walls = folder()
+        defer { try? FileManager.default.removeItem(at: walls) }
+        let museum = try museum(at: Round.start(of: 34 * 20 + Round.perRoom).addingTimeInterval(Round.delay + 14), folder: walls)
+        var beats: [Round.Step] = []
+        museum.beat = { beats.append($0) }
+        let opening = Task { await museum.open() }
+        for _ in 0..<60 where museum.asleep { try await Task.sleep(for: .milliseconds(100)) }
+        museum.walk(by: 1)
+        XCTAssertTrue(museum.atDoor)
+        beats = []
+        for _ in 0..<140 where !museum.owlHere { try await Task.sleep(for: .milliseconds(100)) }
+        XCTAssertTrue(museum.withOwl, "he’ll take you in with him")
+        XCTAssertEqual(beats, [.door])
+        opening.cancel()
+        museum.close()
+    }
+
     /// He says one thing at a time, and once is enough.
     @MainActor func testHeOnlyTellsYouOnce() async throws {
         let walls = folder(), memory = try XCTUnwrap(UserDefaults(suiteName: "welcome"))
@@ -584,15 +627,30 @@ final class PhoneTests: XCTestCase {
         // Somebody lifts it. What was under their finger still is, the staples hold, and past the bend there's the next page.
         let size = SIMD2(Double(page.width), Double(page.height)), grab = SIMD2(330.0, 500.0)
         (scene.lying, scene.open) = (5, 0)
-        scene.sheets = [.init(page: 4, fold: Fold(grab: grab, hand: grab + SIMD2(-30, -8), size: size), gone: 0.05)]
+        scene.sheets = [.init(page: 4, last: 4, fold: Fold(grab: grab, hand: grab + SIMD2(-30, -8), size: size), gone: 0.05)]
         let lifted = paint(scene), under = dot(lifted, 300, 492)
         XCTAssertGreaterThan(under[2], under[1] + 60, "red, where the finger is")
         for y in stride(from: 20.0, to: 740, by: 60) {
             for (now, before) in zip(dot(lifted, 2, y), dot(picture, 2, y)) { XCTAssertLessThan(abs(now - before), 4, "it’s come off the staples") }
         }
-        scene.sheets = [.init(page: 4, fold: Fold(grab: grab, hand: SIMD2(-120, 500), size: size), gone: 0.7)]
+        scene.sheets = [.init(page: 4, last: 4, fold: Fold(grab: grab, hand: SIMD2(-120, 500), size: size), gone: 0.7)]
         let over = dot(paint(scene), 300, 370)
         XCTAssertGreaterThan(over[0], over[2] + 20, "the next page is blue")
+
+        // A handful's the first page from the front, and the last one from behind.
+        scene.lying = 6
+        func half(_ page: Int, _ last: Int) -> [UInt8] {
+            scene.sheets = [.init(page: page, last: last, fold: Fold(grab: grab, hand: SIMD2(150, 500), size: size), gone: 0.4)]
+            return paint(scene)
+        }
+        let first = half(4, 4), second = half(5, 5), both = half(4, 5)
+        func apart(_ one: [UInt8], _ other: [UInt8], from: Double) -> Int {
+            var all = 0
+            for x in stride(from: from, to: from + 70, by: 7) { for y in stride(from: 60.0, to: 700, by: 11) { all += zip(dot(one, x, y), dot(other, x, y)).reduce(0) { $0 + abs($1.0 - $1.1) } } }
+            return all
+        }
+        XCTAssertLessThan(apart(both, first, from: 15) * 10, apart(both, second, from: 15), "that isn’t the front of the first one")
+        XCTAssertLessThan(apart(both, second, from: 145) * 4, apart(both, first, from: 145), "that isn’t the back of the last one")
     }
 
     @MainActor func testTheMagazineOpensTurnsAndGoesBack() async throws {
@@ -709,12 +767,13 @@ final class PhoneTests: XCTestCase {
         defer { (window.isHidden, window.rootViewController) = (true, nil) }
         let magazine = window.rootViewController
         try await until { turner.mine(CGPoint(x: 377, y: 500)) }
-        XCTAssertNotEqual(turner.press?.has(9, sharp: false), true, "there’s plenty still to print")
         window.rootViewController = nil
+        // A quick phone could have printed all of it already, so it starts again with nothing.
+        turner.press?.forget()
         issue.wanted = 9
         try await Task.sleep(for: .seconds(0.7))
         XCTAssertNil(turner.view.window)
-        XCTAssertNotEqual(turner.press?.has(9, sharp: false), true, "somebody printed that in the dark")
+        XCTAssertEqual((1...Issue.count).filter { turner.press?.has($0, sharp: false) == true }, [], "somebody printed these in the dark")
         window.rootViewController = magazine
         try await until { issue.page == 9 && turner.turning.isFlat }
         XCTAssertEqual(issue.page, 9, "it goes on from where it was")

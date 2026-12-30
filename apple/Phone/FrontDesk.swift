@@ -40,7 +40,7 @@ struct FrontDesk: View {
     private func note(_ now: Date) -> some View {
         let says = lobby.note(at: now)
         return VStack(alignment: .leading, spacing: 8) {
-            Text(says).font(Look.medium(20)).lineSpacing(1).minimumScaleFactor(0.45)
+            Text(says).font(Look.medium(20)).lineSpacing(1).minimumScaleFactor(0.3)
                 .contentTransition(.opacity)
                 .accessibilityAddTraits(.isHeader)
             if lobby.shut {
@@ -161,6 +161,7 @@ struct FrontDesk: View {
         let house: House
         let big: Bool
         let act: () -> Void
+        @ScaledMetric(relativeTo: .footnote) private var number: CGFloat = 14
 
         var body: some View {
             let noun = house.library.roster.noun(on: house.day), side: CGFloat = big ? 96 : 64, lobby = house.lobby
@@ -176,7 +177,7 @@ struct FrontDesk: View {
                 }
                 .padding(.leading, 8)
                 .padding(.trailing, 6)
-                .padding(.top, big ? 46 : 28) // the bell's up here, and so is the number
+                .padding(.top, big ? max(46, 16 + number * 1.4) : 28) // the bell's up here, and so is the number
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
                 .overlay(alignment: .topLeading) { Text("no. \(house.day)").font(Look.bold(14, .footnote)).monospacedDigit().foregroundStyle(Look.rust).lineLimit(1).padding(.leading, 11).padding(.top, 8) }
                 .background { Paperwork(cut: 0).fill(Rim.paper).shadow(color: .black.opacity(0.4), radius: 6, y: 4) }
@@ -205,7 +206,7 @@ struct FrontDesk: View {
             Button(action: act) {
                 VStack(alignment: .leading, spacing: 4) {
                     HStack(alignment: .firstTextBaseline, spacing: 4) {
-                        Text("the office paper").font(Look.bold(13, .caption)).foregroundStyle(Look.ink).fixedSize(horizontal: !big, vertical: false).layoutPriority(1)
+                        Text("the office paper").font(Look.bold(13, .caption)).foregroundStyle(Look.ink).minimumScaleFactor(0.6).fixedSize(horizontal: !big, vertical: false).layoutPriority(1)
                         Spacer(minLength: 0)
                         // If there isn't the room for all of it there isn't any of it.
                         if let day = story?.published { ViewThatFits(in: .horizontal) { Text(Newspaper.day(day, now)).font(Look.medium(12, .caption2)).foregroundStyle(Look.pencil).fixedSize(); Color.clear.frame(width: 0, height: 0) } }
@@ -216,7 +217,8 @@ struct FrontDesk: View {
                     Spacer(minLength: 0)
                 }
                 .padding(.horizontal, 11)
-                .padding(.vertical, 9)
+                .padding(.top, 9)
+                .padding(.bottom, 4)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                 .background { Rectangle().fill(Color(rgb: 0xefe6d2)).shadow(color: .black.opacity(0.4), radius: 6, y: 4) }
             }

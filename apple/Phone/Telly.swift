@@ -18,8 +18,11 @@ struct Telly<Picture: View>: View {
         return words.isEmpty ? nil : words.joined(separator: ", ")
     }
 
+    /// With only the one there's nothing to tell it from, and a two makes you wonder where the other one went.
+    private var channel: Channel? { Lobby.everything.count > 1 ? showing.channel : nil }
+
     private var spoken: String {
-        var words = name + (showing.channel.map { ", channel \($0 == .office ? "one" : "two")" } ?? "") + ". "
+        var words = name + (channel.map { ", channel \($0 == .office ? "one" : "two")" } ?? "") + ". "
         words += showing.title.map { "On now, \($0)" } ?? "I can’t tell what’s on"
         if let by = showing.by { words += ", by \(by)" }
         if let next = showing.next { words += ". Next, \(next)" }
@@ -33,7 +36,7 @@ struct Telly<Picture: View>: View {
                     .frame(width: size.width, height: size.height)
                     .overlay(alignment: .topTrailing) {
                         // The film never hangs a picture in this corner, and nothing goes over a picture.
-                        if let number = showing.channel?.number { Text(number).font(.custom("Jost-Bold", fixedSize: 13)).foregroundStyle(Look.cream).padding(.horizontal, 5).background(Color(rgb: 0x07070f).opacity(0.72)).padding(6) }
+                        if let number = channel?.number { Text(number).font(.custom("Jost-Bold", fixedSize: 13)).foregroundStyle(Look.cream).padding(.horizontal, 5).background(Color(rgb: 0x07070f).opacity(0.72)).padding(6) }
                     }
                     .overlay(alignment: .bottomLeading) {
                         if let part = showing.part {

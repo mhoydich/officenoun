@@ -21,6 +21,8 @@ struct Turning: Sendable {
         var stirred: Draught?
         /// The edge has come up to meet somebody's thumb, and that's all that's happened to it.
         var lifted = false
+        /// When it's allowed to go, if that isn't yet. It stays up where the thumb left it until then.
+        var leaves: Double?
         /// How far over it is, from 0 to 1.
         var gone: Double { (1 - cos(turn)) / 2 }
     }
@@ -30,12 +32,21 @@ struct Turning: Sendable {
         var age = 0.0
         /// Somebody's put a finger on the page, so that's the end of it.
         var done = false
+        /// How far the corner goes when it's right up. Close to the staples there's less paper to lift.
+        static func reach(_ grab: Spot) -> Spot { Spot(30, 21) * min(1, grab.x * 0.015) }
         /// How high it's got the corner.
         var up: Double { age < 0.42 ? 1 - pow(1 - age / 0.42, 2.2) : pow(max(0, cos((age - 0.42) / 0.75 * .pi / 2)), 1.7) }
     }
 
     /// What just happened, for anything that makes a noise.
     struct Landing: Equatable, Sendable { let page: Int, over: Bool, speed: Double, last: Bool }
+
+    /// Sheets that are all in exactly the same place. You only see the front of the first one, and the back of the last.
+    struct Handful: Equatable, Sendable {
+        let first: Sheet
+        fileprivate(set) var last: Int
+        var pages: Int { last - first.page + 1 }
+    }
 
     /// A finger on a sheet.
     private struct Hold: Sendable {
@@ -57,8 +68,10 @@ struct Turning: Sendable {
     private(set) var lying: Int
     private(set) var sheets: [Sheet] = []
     private var hold: Hold?
-    private var queue: [(page: Int, at: Double, push: Double, over: Bool)] = []
+    private var queue: [(page: Int, at: Double, push: Double, over: Bool, luck: Int)] = []
     private var clock = 0.0
+    /// When the last few left, or will, in order.
+    private var left: [Double] = []
 
     init(size: Spot, page: Int, count: Int) {
         (self.size, self.count) = (size, count)
@@ -73,22 +86,33 @@ struct Turning: Sendable {
     var isFlat: Bool { sheets.isEmpty && queue.isEmpty }
     /// Somebody's turning it. A corner caught in a draught doesn't count, and neither does an edge that's only being held.
     var isTurning: Bool { !queue.isEmpty || sheets.contains { $0.stirred == nil && !$0.lifted } }
+    /// What there is in the air, as far as anybody can see.
+    var handfuls: [Handful] {
+        sheets.reduce(into: []) { all, sheet in
+            if let one = all.last, one.first.grab == sheet.grab, one.first.hand == sheet.hand { all[all.count - 1].last = sheet.page } else { all.append(Handful(first: sheet, last: sheet.page)) }
+        }
+    }
     /// Every page there's something to see of before it's all come down: what's underneath, then the ones still to go, and last the ones that are already on their way.
-    var seen: [Int] { ([lying] + queue.map(\.page) + [top] + sheets.map(\.page)).filter { $0 <= count } }
-    /// How much there is to hear. It's the quickest of them, and the more there are the less air there is between them, or a riffle would only be a hiss.
+    /// Of a handful that's only the front of the first and the back of the last.
+    var seen: [Int] {
+        let waiting = queue.indices.filter { i in [i - 1, i + 1].contains { !queue.indices.contains($0) || queue[$0].at != queue[i].at } }.map { queue[$0].page }
+        return ([lying] + waiting + [top] + handfuls.flatMap { [$0.first.page, $0.last] }).filter { $0 <= count }
+    }
+    /// How much there is to hear. It's the quickest of them, and the more there are the less air there is between them.
     var bustle: Double {
-        let each = sheets.map { min(26, abs($0.spin)) * sin(min(.pi, max(0, $0.turn)) * 0.9 + 0.15) }
-        return (each.max() ?? 0) / pow(Double(max(1, sheets.count)), 0.33)
+        let all = handfuls, each = all.map { min(26, abs($0.first.spin)) * sin(min(.pi, max(0, $0.first.turn)) * 0.9 + 0.15) }
+        return (each.max() ?? 0) / pow(Double(max(1, all.count)), 0.33)
     }
 
-    private func goes(_ sheet: Sheet) -> Bool { hold?.page == sheet.page ? sheet.hand.x < sheet.grab.x / 2 : sheet.over }
+    /// The back cover never does. There's only a table under it.
+    private func goes(_ sheet: Sheet) -> Bool { sheet.page < count && (hold?.page == sheet.page ? sheet.hand.x < sheet.grab.x / 2 : sheet.over) }
 
     // MARK: Hands
 
     /// Takes hold of whichever sheet somebody pulling that way would get. A sheet that's falling the other way gets caught. Otherwise it's the next one off the pile.
     mutating func take(at finger: Spot, leftward: Bool, lift: Double = 0) -> Bool {
         letGo(speed: .zero)
-        queue = []
+        callOff()
         if leftward {
             if let i = sheets.firstIndex(where: { !$0.over || $0.stirred != nil }) { catchIt(i, finger, bend: false, lift); return true }
             guard lying <= count else { return false }
@@ -108,7 +132,7 @@ struct Turning: Sendable {
     }
 
     private mutating func catchIt(_ i: Int, _ finger: Spot, bend: Bool, _ lift: Double) {
-        sheets[i].stirred = nil
+        (sheets[i].stirred, sheets[i].leaves) = (nil, nil)
         sheets[i].push = Self.push
         let sheet = sheets[i]
         var at = sheet.hand
@@ -134,6 +158,7 @@ struct Turning: Sendable {
         let on = speed.x * 0.3
         let past = held.bend ? held.finger.x + on - held.from.x < (size.x - held.from.x) / 2 : Self.place(held, sheet.grab, size, last: false).x + on < sheet.grab.x / 2
         sheets[i].over = sheet.page < count && (quick ? speed.x < 0 : past)
+        went(clock)
         let far = sheet.grab.x * max(0.35, sin(sheet.turn)), most = 21.0
         sheets[i].spin = min(most, max(-most, -speed.x * (held.bend ? 2 : 1) / far))
         sheets[i].climb = min(1500, max(-1500, speed.y))
@@ -146,9 +171,21 @@ struct Turning: Sendable {
 
     private mutating func turnOver(_ i: Int, leftward: Bool) {
         sheets[i].lifted = false
-        guard sheets[i].page == count else { return sheets[i].over = leftward }
+        guard sheets[i].page == count else {
+            sheets[i].over = leftward
+            // Anybody who taps quicker than that gets a handful. They all go where they were going, and they go together. One that's in the air already doesn't stop.
+            let at = (leftward ? sheets[i].turn : .pi - sheets[i].turn) < 0.35 ? soonest : clock
+            went(at)
+            guard at > clock else { return }
+            sheets[i].leaves = at
+            let next = leftward ? i - 1 : i + 1
+            if sheets.indices.contains(next), sheets[next].leaves == at, sheets[next].over == leftward {
+                (sheets[i].grab, sheets[i].hand, sheets[i].turn, sheets[i].rise) = (sheets[next].grab, sheets[next].hand, sheets[next].turn, sheets[next].rise)
+            }
+            return
+        }
         // There's only a table under the back cover, so it lifts to show you, from wherever it's got to, and that's all.
-        let up = max(0, sheets[i].grab.x - sheets[i].hand.x) / 30
+        let up = max(0, sheets[i].grab.x - sheets[i].hand.x) / Draught.reach(sheets[i].grab).x
         (sheets[i].over, sheets[i].stirred) = (false, up < 1 ? Draught(age: 0.42 * (1 - pow(1 - up, 1 / 2.2))) : nil)
     }
 
@@ -171,29 +208,53 @@ struct Turning: Sendable {
 
     // MARK: A long way at once
 
-    /// Down the edge with a thumb: they go one after another, and slow up for the last.
+    /// Nobody who knows where they're going turns every page. They take hold of a handful, and then it's only the last one that goes by itself.
     mutating func riffle(to page: Int) {
         letGo(speed: .zero)
-        queue = []
-        for i in sheets.indices where sheets[i].stirred != nil { (sheets[i].stirred, sheets[i].over) = (nil, false) }
+        callOff()
+        for i in sheets.indices where sheets[i].stirred != nil { (sheets[i].stirred, sheets[i].spin, sheets[i].over) = (nil, 0, false) }
         let page = min(count, max(1, page)), from = top
         guard page != from else { return }
-        let over = page > from, pages = over ? Array(from..<page) : Array((page..<from).reversed())
-        let many = pages.count, all = Self.takes(many) - 0.46
-        for (i, one) in pages.enumerated() {
-            let part = many > 1 ? Double(i) / Double(many - 1) : 0
-            queue.append((one, clock + all * (0.55 * part + 0.45 * pow(part, 2.4)), Self.push * (1.75 - 0.75 * part), over))
+        let over = page > from, pages = over ? Array(from..<page) : Array((page..<from).reversed()), first = soonest
+        went(first)
+        let last = max(first + Self.gap, free)
+        if pages.count > 1 { went(last) }
+        for one in pages {
+            let alone = one == pages.last && pages.count > 1
+            queue.append((one, alone ? last : first, Self.push * (pages.count > 1 && !alone ? 1.25 : 1), over, alone ? one : pages[0]))
         }
         // Anything that's still up goes the same way as the rest.
         for i in sheets.indices where queue.contains(where: { $0.page == sheets[i].page }) {
-            (sheets[i].over, sheets[i].lifted) = (over, false)
+            (sheets[i].over, sheets[i].lifted, sheets[i].leaves) = (over, false, sheets[i].leaves.map { _ in first })
             queue.removeAll { $0.page == sheets[i].page }
         }
     }
-    /// How long it takes to get that many pages away.
-    static func takes(_ many: Int) -> Double { min(1.36, 0.46 + 0.17 * pow(Double(max(1, many) - 1), 0.66)) }
+    /// How long after a handful the last one goes.
+    static let gap = 0.26
+
+    /// When the next one that goes by itself can go. Two can be close together, and then nothing goes until a second after the first of them.
+    /// Every page that goes past is dark and then light, or the other way, and more than three of those in a second can make some people ill.
+    /// What somebody does with their own finger is up to them, but it counts.
+    private var soonest: Double {
+        // There's something waiting, so it goes with that.
+        if let last = left.last, last > clock { return last }
+        return free
+    }
+    private var free: Double { max(clock, left.count > 1 ? left[left.count - 2] + 1 : 0) }
+    private mutating func went(_ at: Double) {
+        guard !left.contains(at) else { return }
+        left = (left + [at]).sorted().suffix(4)
+    }
+    /// Whatever hasn't gone yet isn't going.
+    private mutating func callOff() {
+        queue = []
+        left.removeAll { at in at > clock && !sheets.contains { $0.leaves == at } }
+    }
 
     // MARK: Time
+
+    /// Nothing's in the air, but it's still later than it was.
+    mutating func rest(_ time: Double) { clock += max(0, time) }
 
     /// Everything that's in the air a moment later, and whatever came down.
     mutating func step(_ time: Double) -> [Landing] {
@@ -213,8 +274,8 @@ struct Turning: Sendable {
     private mutating func launch() {
         while let next = queue.first, next.at <= clock {
             queue.removeFirst()
-            // No two pages go quite the same way.
-            let odd = Double((next.page * 7919) % 97) / 97, grab = Spot(size.x - 8, size.y * (0.58 + 0.34 * odd))
+            // No two go quite the same way, unless they're in the same hand.
+            let odd = Double((next.luck * 7919) % 97) / 97, grab = Spot(size.x - 8, size.y * (0.58 + 0.34 * odd))
             if next.over, next.page == lying {
                 sheets.append(Sheet(page: next.page, grab: grab, hand: grab, over: true, push: next.push))
                 lying += 1
@@ -236,11 +297,14 @@ struct Turning: Sendable {
         } else if var draught = sheet.stirred {
             draught.age += draught.done ? time * 7 : time
             sheet.stirred = draught
-            sheet.hand = sheet.grab - Spot(30, 21) * draught.up
+            sheet.hand = sheet.grab - Draught.reach(sheet.grab) * draught.up
             let was = sheet.turn
             sheet.turn = acos(min(1, max(-1, sheet.hand.x / sheet.grab.x)))
             sheet.spin = (sheet.turn - was) / time
+        } else if let leaves = sheet.leaves, clock < leaves {
+            (sheet.spin, sheet.climb) = (0, 0)
         } else {
+            sheet.leaves = nil
             let way = sheet.over ? 1.0 : -1.0, left = sheet.over ? .pi - sheet.turn : sheet.turn
             // It's light. It gets a push, the air holds it back, and there's a cushion of air under it when it comes down.
             sheet.spin += (way * sheet.push - sheet.spin * 3.4) * time
@@ -311,7 +375,7 @@ struct Turning: Sendable {
         sheets[i].turn = other.turn
         sheets[i].spin = over ? max(sheets[i].spin, other.spin) : min(sheets[i].spin, other.spin)
         sheets[i].hand.x = sheets[i].grab.x * cos(other.turn)
-        sheets[i].over = over
+        (sheets[i].over, sheets[i].leaves) = (over, nil)
     }
 
     private mutating func land() -> [Landing] {

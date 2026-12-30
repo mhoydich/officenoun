@@ -4,9 +4,10 @@ import SwiftUI
 
 /// The magazine on its table, this instant. Everything's in points.
 struct PaperScene {
-    /// A sheet that's off the pile: whose page it is, how it's bent, and how far over it is, from 0 to 1.
+    /// A sheet that's off the pile, or a handful of them: whose page is on the front, whose is on the back, how it's bent, and how far over it is, from 0 to 1.
     struct Sheet {
         var page: Int
+        var last: Int
         var fold: Fold
         var gone: Double
     }
@@ -20,6 +21,10 @@ struct PaperScene {
     var slide = 0.0, skew = 0.0
     /// How far the hole over the page is open, from 0 to 1. All the way, and it's the real one you see, with only the light painted on it.
     var open = 0.0
+}
+
+extension Turning {
+    var onShow: [PaperScene.Sheet] { handfuls.map { .init(page: $0.first.page, last: $0.last, fold: Fold(grab: $0.first.grab, hand: $0.first.hand, size: size), gone: $0.first.gone) } }
 }
 
 /// Paints the table, the light, and any paper that isn't lying flat. When it all is, it leaves a hole where the page is, and the page people see is the real one.
@@ -82,22 +87,22 @@ final class PaperPainter {
         var u: [SIMD4<Float>] = [
             SIMD4(Float(size.width), Float(size.height), Float(Double(target.width) / size.width), Float(scene.open)),
             SIMD4(Float(page.minX), Float(page.minY + scene.slide), Float(page.width), Float(page.height)),
-            SIMD4(Float(scene.tilt.x), Float(scene.tilt.y), Float(sheets.count), Float(Double(first) + sheets.reduce(0) { $0 + $1.gone })),
+            SIMD4(Float(scene.tilt.x), Float(scene.tilt.y), Float(sheets.count), Float(Double(first) + sheets.reduce(0) { $0 + $1.gone * Double($1.last - $1.page + 1) })),
             SIMD4(Float(first), Float(papers.count), picture(scene.lying) == nil ? 0 : 1, picture(first - 1) == nil ? 0 : 1),
             color(scene.lying, Float(sin(scene.skew))), color(first - 1, Float(cos(scene.skew)))
         ]
         for page in 1...papers.count { u.append(color(page, 0)) }
-        var pictures: [MTLTexture] = [kit.tooth, picture(scene.lying) ?? kit.tooth, picture(first - 1) ?? kit.tooth]
-        for sheet in sheets {
-            let fold = sheet.fold, flat = fold.isFlat, art = picture(sheet.page)
+        var pictures = [MTLTexture](repeating: kit.tooth, count: 3 + Self.most * 2)
+        (pictures[1], pictures[2]) = (picture(scene.lying) ?? kit.tooth, picture(first - 1) ?? kit.tooth)
+        for (i, sheet) in sheets.enumerated() {
+            let fold = sheet.fold, flat = fold.isFlat, art = picture(sheet.page), back = picture(sheet.last), more = sheet.last - sheet.page
             u.append(SIMD4(Float(fold.way.x), Float(fold.way.y), flat ? 1e6 : Float(fold.line), Float(max(0.02, fold.radius))))
             u.append(SIMD4(Float(fold.eye.x), Float(fold.eye.y), Float(fold.near), flat ? 0 : Float(fold.turn)))
-            u.append(color(sheet.page, art == nil ? 0 : 1))
-            let reach = fold.reach(SIMD2(page.width, page.height))
+            u.append(color(sheet.page, Float((art == nil ? 0 : 1) + (back == nil ? 0 : 2) + more * 4)))
+            let reach = fold.reach(SIMD2(page.width + Double(more) * 0.45, page.height))
             u.append(SIMD4(Float(sin(fold.turn)), Float(cos(fold.turn)), Float(reach.lowerBound), Float(reach.upperBound)))
-            pictures.append(art ?? kit.tooth)
+            (pictures[3 + i], pictures[3 + Self.most + i]) = (art ?? kit.tooth, back ?? kit.tooth)
         }
-        while pictures.count < Self.most + 3 { pictures.append(kit.tooth) }
 
         let pass = MTLRenderPassDescriptor()
         pass.colorAttachments[0].texture = target
@@ -118,18 +123,21 @@ private let paperShader = """
 #include <metal_stdlib>
 using namespace metal;
 // u: 0 size.xy dots open | 1 page.xywh | 2 tilt.xy sheets pile | 3 first last lying? turned? | 4 what the page underneath is printed on, and 5 the last one over, and how crooked it all is | 6 to 21 all sixteen
-// then for each sheet: way.xy line radius | eye.xy near turn | what it's printed on, and whether there's a picture of it | sin and cos of the turn, and how far either side of the line it or its shadow can get
+// then for each sheet: way.xy line radius | eye.xy near turn | what it's printed on, and whether there's a picture of its front (1) and its back (2), and how many more there are behind it (4 each) | sin and cos of the turn, and how far either side of the line it or its shadow can get
 // Everything's worked out the way the screen adds up its colours, so paper lying flat in here and the real page under a shadow come out the same.
 constexpr sampler fine(filter::linear, mip_filter::linear, max_anisotropy(4), address::clamp_to_edge);
 constexpr sampler again(filter::linear, address::repeat);
 constant int sheets = 22;
+/// How much of a sheet's edge you can see past the one on top of it.
+constant float thick = .45;
 constant float3 bare = float3(.957, .945, .910);
 constant float3 lampHeight = float3(0, 0, 620);
 
-struct Sheet { float2 way; float line, radius; float2 eye; float near, turn; float3 color; bool printed; float2 up, reach; };
+struct Sheet { float2 way; float line, radius; float2 eye; float near, turn; float3 color; bool printed, backed; float more; float2 up, reach; };
 static Sheet sheet(int i, constant float4 *u) {
     float4 a = u[sheets + i * 4], b = u[sheets + i * 4 + 1], c = u[sheets + i * 4 + 2], d = u[sheets + i * 4 + 3];
-    return { a.xy, a.z, a.w, b.xy, b.z, b.w, c.rgb, c.w > .5, d.xy, d.zw };
+    int what = int(c.w + .5);
+    return { a.xy, a.z, a.w, b.xy, b.z, b.w, c.rgb, (what & 1) != 0, (what & 2) != 0, float(what >> 2), d.xy, d.zw };
 }
 
 static float hash(float2 p) { p = fract(p * float2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
@@ -152,6 +160,8 @@ struct Bit { float2 at; float high, angle, cover, squash; bool back; };
 /// Works out which bit of a bent sheet is on the line from an eye to a spot on the table. There can be two, one over the other. The same goes for a lamp, and then it's a shadow.
 static void look(float2 q, thread const Sheet &s, float2 wide, float2 eye, float near, float soft, float softer, thread Bit &over, thread Bit &under) {
     over.cover = 0; under.cover = 0;
+    // A handful's thicker than a sheet, so there's more of it past the edge.
+    wide.x += s.more * thick;
     float2 way = s.way, side = float2(-way.y, way.x);
     float x = dot(q, way) - s.line, y = dot(q, side), R = s.radius, a = s.turn, sa = s.up.x, ca = s.up.y;
     // How much the line leans, by the time it gets here. It's never a lot.
@@ -231,12 +241,20 @@ static float2 flat(float2 p, float2 q, float gutter, float grain, constant float
     return float2(dark, .010 * saturate(grain));
 }
 
-typedef array<texture2d<float>, 13> Art;
+typedef array<texture2d<float>, 23> Art;
 
-/// What a bit of a sheet that's up looks like in this light.
-static float3 seen(thread const Bit &b, thread const Sheet &s, float2 p, float2 q, float2 wide, float3 L, constant float4 *u, texture2d<float> art, texture2d<float> tooth) {
-    float3 ink = s.color;
-    if (s.printed) {
+/// What the edges of a lot of paper look like, this far out from the first of them.
+static float3 edges(float at, constant float4 *u) { return u[5 + int(clamp(ceil(at), 1.0, u[3].y))].rgb * (.62 + .25 * fract(at)); }
+
+/// What a bit of a sheet that's up looks like in this light. If it's a handful, the back's the back of the last one.
+static float3 seen(thread const Bit &b, thread const Sheet &s, float page, float2 p, float2 q, float2 wide, float3 L, constant float4 *u, texture2d<float> art, texture2d<float> tooth) {
+    float3 ink = b.back ? u[5 + int(page + s.more)].rgb : s.color;
+    if (b.at.x > wide.x) {
+        // They're thinner than a dot, so it's something in between.
+        float at = page + (b.at.x - wide.x) / thick, step = 1 / (u[0].z * 3 * thick * max(b.squash, .2));
+        ink = (edges(at - step, u) + edges(at, u) + edges(at + step, u)) / 3;
+    }
+    else if (b.back ? s.backed : s.printed) {
         float2 e = 1 / (u[0].z * wide), stretch = s.way * (1 / max(b.squash, .12) - 1);
         float2 dx = e * (float2(1, 0) + stretch * s.way.x), dy = e * (float2(0, 1) + stretch * s.way.y);
         ink = art.sample(fine, b.at / wide, gradient2d(dx, dy)).rgb;
@@ -246,7 +264,7 @@ static float3 seen(thread const Bit &b, thread const Sheet &s, float2 p, float2 
     float3 P = float3(q + (s.eye - q) * b.high * s.near, b.high), to = normalize(L - P), away = normalize(L - float3(P.xy, 0));
     float facing = dot(N, to), lit = (.5 + .5 * max(facing, 0.0)) / (.5 + .5 * away.z);
     // Light comes through the back of it, and so does what's printed on the front.
-    if (b.back) ink = mix(bare, ink, .15 + .10 * max(-facing, 0.0));
+    if (b.back && b.at.x <= wide.x) ink = mix(bare, ink, .15 + .10 * max(-facing, 0.0));
     // A coated page has a shine where the bend turns to the lamp.
     float3 H = normalize(to + float3(0, 0, 1)), F = normalize(away + float3(0, 0, 1));
     float shine = pow(max(dot(N, H), 0.0), 26.0) - pow(F.z, 26.0);
@@ -275,17 +293,19 @@ fragment float4 paper(Place in [[stage_in]], constant float4 *u [[buffer(0)]], A
     float3 c = 0; float left = 1, light = 1;
     Bit over, rising;
     over.cover = 0; rising.cover = 0;
-    float own[10];
+    float own[10], page = u[3].x;
+    for (int i = 0; i < count; i++) page += sheet(i, u).more + 1;
 
     // Whatever's coming over is on top, and the last to leave is on top of that. What's under it gets its shadow.
     for (int i = count - 1; i >= 0; i--) {
         Sheet s = sheet(i, u);
+        page -= s.more + 1;
         float from = dot(q, s.way) - s.line;
         over.cover = 0; rising.cover = 0; own[i] = 1;
         if (s.turn < 1.2 || from < s.reach.x || from > s.reach.y) continue;
         look(q, s, wide, s.eye, s.near, dot1, 0, over, rising);
         if (over.back && over.cover > 0) {
-            c += left * over.cover * light * seen(over, s, p, q, wide, L, u, art[i + 3], art[0]);
+            c += left * over.cover * light * seen(over, s, page, p, q, wide, L, u, art[i + 13], art[0]);
             left *= 1 - over.cover;
             if (left < .003) return float4(c, 1);
         }
@@ -303,12 +323,11 @@ fragment float4 paper(Place in [[stage_in]], constant float4 *u [[buffer(0)]], A
             for (int k = 0; k < 2; k++) {
                 Bit b = k == 0 ? over : rising;
                 if (b.cover <= 0 || b.back) continue;
-                c += left * b.cover * light * own[i] * seen(b, s, p, q, wide, L, u, art[i + 3], art[0]);
+                c += left * b.cover * light * own[i] * seen(b, s, page, p, q, wide, L, u, art[i + 3], art[0]);
                 left *= 1 - b.cover;
             }
         }
         if ((s.turn <= 0 || from <= 0) && cover > 0) {
-            float page = u[3].x + float(i);
             float2 shade = flat(p, q, page == 1 ? -1.0 : 1.0, art[0].sample(again, q / 128).r * 2 - 1, u);
             float3 ink = s.printed ? art[i + 3].sample(fine, q / wide, level(0)).rgb : s.color;
             float4 wire = staple(q, wide, page, u[0].z);
@@ -317,10 +336,11 @@ fragment float4 paper(Place in [[stage_in]], constant float4 *u [[buffer(0)]], A
         }
         if (left < .003) return float4(c, 1);
         if (near && s.turn < 1.2) light *= under(s, q, wide, L).x;
+        page += s.more + 1;
     }
 
     // The page underneath, unless that was the last of them. If there's a hole over it, that much of it's the real one, and this is only what the light does to it.
-    float page = u[3].x + float(count), real = 0;
+    float real = 0;
     if (cover > 0 && page <= u[3].y) {
         float2 shade = flat(p, q, page == 1 ? -1.0 : 1.0, art[0].sample(again, q / 128).r * 2 - 1, u);
         float3 ink = u[3].z > .5 ? art[1].sample(fine, q / wide, level(0)).rgb : u[4].rgb;
@@ -332,13 +352,13 @@ fragment float4 paper(Place in [[stage_in]], constant float4 *u [[buffer(0)]], A
     if (left < .003) return float4(c, 1 - real);
 
     // The edges of the ones still to come. They're thinner than a dot, so this looks in three places and settles on something in between.
-    float step = .45, most = (u[3].y - u[2].w) * step;
+    float step = thick, most = (u[3].y - u[2].w) * step;
     float out = q.x - wide.x;
     float3 thing = 0; float there = 0;
     if (most > 0 && out > -1 && out < most + 1 && q.y > -1 && q.y < wide.y + 1) {
         for (int i = -1; i <= 1; i++) {
             float at = u[2].w + max(out + float(i) * dot1 / 3, 0.0) / step;
-            thing += u[5 + int(clamp(ceil(at), 1.0, u[3].y))].rgb * (.62 + .25 * fract(at));
+            thing += edges(at, u);
         }
         thing *= (1 - .35 * out / max(most, 1.0)) / 3;
         there = saturate((most - out) * u[0].z + .5) * saturate(min(q.y, wide.y - q.y) * u[0].z + .5 - out * .12 * u[0].z);

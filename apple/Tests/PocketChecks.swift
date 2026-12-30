@@ -43,7 +43,7 @@ enum PocketChecks {
         try check(loop.moment(at: start.addingTimeInterval(19))?.next?.name == "a", "round again")
         let wire = try Wire.parse(Data(paper.utf8), read: start)
         // Half of what somebody said isn't what they said.
-        try check(wire.items.map(\.title) == ["there's a horse track now, and it doesn't close.", "we've opened a window.", "quiet"], "a story with money in it's left out, all of it")
+        try check(wire.items.map(\.title) == ["there’s a horse track now, and it doesn’t close.", "we’ve opened a window.", "quiet"], "a story with money in it's left out, all of it")
         let one = wire.items[0], two = wire.items[1], three = wire.items[2]
         try check(one.text.contains("eight of the stalls") && one.published != nil && one.attachments.first?.mimeType == "video/mp4", "every paragraph, and the film")
         try check(two.url == nil && two.image == nil && two.externalURL == nil && two.attachments.count == 1 &&
@@ -53,6 +53,8 @@ enum PocketChecks {
             let pattern = word == "$" ? #"\$"# : #"\b"# + word + #"\w*\b"#
             try check(output.range(of: pattern, options: .regularExpression) == nil && !Wire.suitable(word.uppercased()), "nothing about \(word)")
         }
+        // The one night there was money in and nobody said so.
+        try check(!Wire.suitable("the reviews are in for the holiday special.") && Wire.suitable("we asked a specialist, on a holiday."), "nothing about the special")
         try reminders(library.roster)
         try await network(start)
         print("Pocket • both channels, the paper, a race and a week of reminders")

@@ -109,6 +109,8 @@ private struct Behind: View {
                 }
             }
             .frame(width: room.size.width, height: room.size.height, alignment: .bottom)
+            // With less room than this they'd be two specks, and it's better to have none.
+            .opacity(room.size.height < 60 ? 0 : 1)
         }
     }
 }

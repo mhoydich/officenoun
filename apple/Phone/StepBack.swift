@@ -35,8 +35,11 @@ struct StepBack<Place: View, Desk: View>: View {
                         .frame(width: whole.width, height: whole.height, alignment: .topLeading)
                         .modifier(Distance(slot: slot, least: least, desk: true, part: part).ignoredByLayout())
                         .allowsHitTesting(back && !pulling)
+                    Dusk(part: part).allowsHitTesting(false)
                 }
                 place({ pull($0, whole) }, { letGo($0) })
+                    // All of this goes out to the edges of the glass, and whatever's in it is told there aren't any. The room has to know, or the camera's in the picture.
+                    .safeAreaPadding(space.safeAreaInsets)
                     .frame(width: whole.width, height: whole.height)
                     .clipShape(RoundedRectangle(cornerRadius: part == 0 ? 0 : ((space.safeAreaInsets.bottom > 0 ? 38 : 0) * (1 - part) + Counter.corner * part) / scale, style: .continuous))
                     .modifier(Distance(slot: slot, least: least, desk: false, part: part).ignoredByLayout())
@@ -124,6 +127,16 @@ private struct Distance: GeometryEffect {
         let step = desk ? CGAffineTransform(a: whole, b: 0, c: 0, d: whole, tx: x - slot.minX * whole, ty: y - slot.minY * whole) : CGAffineTransform(a: room, b: 0, c: 0, d: room, tx: x, ty: y)
         return ProjectionTransform(step)
     }
+}
+
+/// The desk comes up out of the dark, like every other room, and most of it once you're nearly there. All of it rushing in with the lights on is a lot of flickering.
+struct Dusk: View, Animatable {
+    var part: Double
+    nonisolated var animatableData: Double {
+        get { part }
+        set { part = newValue }
+    }
+    var body: some View { Color.black.opacity(0.94 * pow(1 - min(1, max(0, part)), 0.6)) }
 }
 
 /// Swiping up at the desk takes you forward again. If there's more desk than phone, the bottom of it's for scrolling and only the screens do this.

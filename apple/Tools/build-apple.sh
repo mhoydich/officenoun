@@ -5,6 +5,7 @@
 # OFFICE_DEVICE=iPad runs the iPhone app's tests on an iPad, where Apple's reviewers like to try it.
 # OFFICE_HANDS=1 with tvos goes round the television's games with a remote instead.
 # OFFICE_PICTURES=<folder> keeps the pictures that test took.
+# OFFICE_ONLY=<test or tests> runs just those, by the names Xcode knows them by, such as OfficeNounHands/PhoneHands/testSomebodyGetsTheOwl.
 # OFFICE_MINUTES=<number> stops the tests that long after this started and says how far they got. GitHub throws away the log of a job that runs out of time.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -27,8 +28,10 @@ work=$(mktemp -d "${TMPDIR:-/tmp}/office-build.XXXXXXXX")
 trap 'rm -rf "$work"' EXIT
 tests="$scheme"
 expected=9
-if [[ "$sdk" == iphoneos ]]; then expected=71; fi
+if [[ "$sdk" == iphoneos ]]; then expected=76; fi
 if [[ "$sdk" == appletvos && -n "${OFFICE_HANDS:-}" ]]; then tests=OfficeNounTVHands; expected=5; fi
+only=()
+for name in ${OFFICE_ONLY:-}; do only+=("-only-testing:$name"); expected=${#only[@]}; done
 project=(-project OfficeNoun.xcodeproj -scheme "$scheme")
 flags=(-derivedDataPath "$work/derived" CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO
        "CODE_SIGN_IDENTITY=" DEVELOPMENT_TEAM= SWIFT_TREAT_WARNINGS_AS_ERRORS=YES)
@@ -142,7 +145,7 @@ if [[ -n "${2:-}" ]]; then
     xcodebuild "${project[@]}" -configuration Debug -destination "id=$id" \
         -resultBundlePath "$work/Station.xcresult" -parallel-testing-enabled NO \
         -test-timeouts-enabled YES -default-test-execution-time-allowance "$longest" -maximum-test-execution-time-allowance "$longest" \
-        "${flags[@]}" test-without-building 2>&1 | grep --line-buffered -E "^Test [Cc]ase .*(started|passed|failed|skipped)|^note: |error:|Testing failed|TEST (EXECUTE )?(SUCCEEDED|FAILED|INTERRUPTED)|Restarting after"
+        ${only[@]+"${only[@]}"} "${flags[@]}" test-without-building 2>&1 | grep --line-buffered -E "^Test [Cc]ase .*(started|passed|failed|skipped)|^note: |error:|Testing failed|TEST (EXECUTE )?(SUCCEEDED|FAILED|INTERRUPTED)|Restarting after"
     result=${PIPESTATUS[0]}
     set -e
     xcrun xcresulttool get test-results tests --path "$work/Station.xcresult" | python3 -c '

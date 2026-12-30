@@ -117,6 +117,19 @@ final class PhoneHands: XCTestCase {
         XCTAssertTrue(app.buttons["The owl"].waitForExistence(timeout: ages), "and he's back at work")
     }
 
+    /// You nod, usually. A touch does as well, for anybody who'd rather, and it has to get past the whole of the rest of the app.
+    @MainActor func testNewHereGoesByTouch() {
+        let app = enter()
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'After hours'")).firstMatch.tap()
+        let poster = app.buttons.matching(NSPredicate(format: "label CONTAINS 'new here'")).firstMatch, start = app.buttons["Start"], got = app.buttons["Got it"]
+        XCTAssertTrue(poster.waitForExistence(timeout: ages))
+        poster.tap()
+        XCTAssertTrue(start.waitForExistence(timeout: ages), only(app))
+        sleep(1)
+        glass(app).coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.7)).tap()
+        XCTAssertTrue(got.waitForExistence(timeout: ages), "somebody touched it and nobody came; \(only(app))")
+    }
+
     /// Nobody gets stuck in a game.
     @MainActor func testYouCanLeaveEveryGame() {
         let app = enter()

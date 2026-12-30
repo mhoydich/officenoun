@@ -28,7 +28,7 @@ struct Pile: View {
                 let side = min(150, room.size.height - 8)
                 if side > 70 {
                     Somebody(poses: issue.who("book")?.poses, side: side)
-                        .frame(width: side, height: room.size.height, alignment: .bottomLeading).offset(x: 270 - side * 0.72)
+                        .frame(width: side, height: room.size.height, alignment: .bottomLeading).offset(x: min(270, room.size.width) - side * 0.72)
                 }
             }
             .frame(minHeight: 12, idealHeight: 12)
@@ -43,7 +43,13 @@ struct Pile: View {
                 .frame(width: min(book.long, leaf.width - Leaf.margin * 2 - book.along))
                 .padding(.leading, book.along)
                 .accessibilityHint("opens the web")
+                // Every one of those pages says we made a coin, so the store's copy has the books and not the way to them.
+                #if !OFFICE_COIN
+                .disabled(true)
+                .accessibilityRepresentation { Text(book.name) }
+                #endif
             }
+            #if OFFICE_COIN
             Link(destination: Self.page("magazine")) {
                 VStack(alignment: .leading, spacing: 2) {
                     Even { Text("there’s a paper one too. sixteen big pages, and you print it yourself.").small(much) }
@@ -53,6 +59,7 @@ struct Pile: View {
             }
             .buttonStyle(Flat())
             .accessibilityHint("opens the web")
+            #endif
         }
     }
 }

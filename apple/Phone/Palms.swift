@@ -23,6 +23,8 @@ struct Palms: UIViewRepresentable {
         }
         @available(*, unavailable) required init?(coder: NSCoder) { fatalError() }
 
+        /// Whatever this is hung inside doesn't get to join in.
+        override func gestureRecognizerShouldBegin(_ gesture: UIGestureRecognizer) -> Bool { false }
         override func point(inside point: CGPoint, with event: UIEvent?) -> Bool { super.point(inside: point, with: event) && !spare.contains(point) }
         override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
             for touch in touches where bounds.insetBy(dx: Self.edge, dy: 0).contains(touch.location(in: self)) { fingers[ObjectIdentifier(touch)] = (touch.location(in: self), touch.timestamp) }
