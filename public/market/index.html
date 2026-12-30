@@ -4,16 +4,48 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#d5d7e1">
-  <meta name="description" content="sixty-three coins from the same desk. live prices, a trade window vs SOL, and a small clock-in game.">
-  <title>office noun market</title>
+  <meta name="description" content="sixty-three coins on Solana plus four new $OFFICEDESK desks (Robinhood Chain, BNB, Base, Ethereum) — live prices, real pool backing, a trade desk, and a small clock-in game.">
+  <title>office noun market · multi-chain trade desk</title>
   <link rel="stylesheet" href="./styles.css">
   <script src="https://plugin.jup.ag/plugin-v1.js" data-preload defer></script>
   <script src="./app.js" defer></script>
+  <link rel="canonical" href="https://officenoun.xyz/market/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Office Noun">
+  <meta property="og:url" content="https://officenoun.xyz/market/">
+  <meta property="og:title" content="office noun market · multi-chain trade desk">
+  <meta property="og:description" content="sixty-three coins on Solana plus four new $OFFICEDESK desks (Robinhood Chain, BNB, Base, Ethereum) — live prices, real pool backing, trade desk, and Frog Finance wire.">
+  <meta property="og:image" content="https://officenoun.xyz/card.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://officenoun.xyz/card.png">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"office noun market","description":"sixty-three coins on Solana plus four new $OFFICEDESK desks across Robinhood Chain, BNB, Base, and Ethereum — live prices, real pool backing, trade window, and clock-in game.","url":"https://officenoun.xyz/market/","isPartOf":{"@type":"WebSite","@id":"https://officenoun.xyz/#website","name":"Office Noun","url":"https://officenoun.xyz/"}}</script>
 </head>
 <body>
+  <div id="wire-strip" class="wire-strip" aria-label="Live market wire">
+    <div class="wire-inner">
+      <div class="wire-spots" id="wire-spots">
+        <span class="wire-pill">LIVE WIRE</span>
+        <span>loading spot &amp; Pump.fun macro…</span>
+      </div>
+      <div class="wire-links">
+        <a href="https://frogfinance.fun/wire/" target="_blank" rel="noopener noreferrer">Frog Finance Wire ↗</a>
+        <a href="https://frogfinance.fun/daily/" target="_blank" rel="noopener noreferrer">NFT Tape ↗</a>
+        <a href="https://www.youtube.com/@officenoun/live" target="_blank" rel="noopener noreferrer">YouTube Live ↗</a>
+        <a href="https://officenoun.fun/links/" target="_blank" rel="noopener noreferrer">Official CAs ↗</a>
+      </div>
+    </div>
+  </div>
+
   <main>
     <header class="mast">
-      <p class="eyebrow"><a href="https://officenoun.xyz">officenoun.xyz</a> · <a href="../faucets/">faucets</a> · <a href="./floor/">the trading floor</a> · <a href="./buys/">office buys</a></p>
+      <p class="eyebrow">
+        <a href="https://officenoun.xyz">officenoun.xyz</a> ·
+        <a href="../faucets/">faucets</a> ·
+        <a href="./floor/">the trading floor</a> ·
+        <a href="./buys/">office buys</a> ·
+        <a href="https://frogfinance.fun/" target="_blank" rel="noopener noreferrer">frog finance ↗</a> ·
+        <a href="https://officenoun.fun/" target="_blank" rel="noopener noreferrer">after hours ↗</a>
+      </p>
       <div class="portrait">
         <button id="clock-in" class="clock-in" type="button" aria-label="Clock in"><img src="https://officenoun-pump-meta.mhoydich.workers.dev/desk.jpg" alt="Office Noun" width="320" height="320"></button>
         <div class="desk" aria-hidden="true"></div>
@@ -28,41 +60,186 @@
         <button id="desk-reset" class="quiet" type="button">Reset desk</button>
       </div>
       <h1>office noun market</h1>
-      <p class="lede">sixty-three coins from the same desk. live prices, a trade window vs SOL, and a small clock-in game. another day at the office.</p>
-      <p class="subline">made for fun, no promises, no roadmap. cc0.</p>
+      <p class="lede">sixty-three coins on Solana plus four new $OFFICEDESK desks (Robinhood Chain, BNB, Base, Ethereum) and thirteen archival tokens — live prices, real pool backing, a trade desk, and a small clock-in game.</p>
+      <p class="subline">we made them, we hold some, and most pay creator fees. nothing is bridged between chains. no promises, no roadmap. cc0.</p>
     </header>
+
     <section id="trade" class="trade-section" aria-labelledby="trade-heading">
-      <div class="trade-inner">
-        <h2 id="trade-heading">the trade desk</h2>
-        <label for="trade-coin">coin vs SOL</label>
-        <select id="trade-coin" disabled><option>loading coins…</option></select>
-        <p id="trade-status" class="status" role="status">loading trade desk…</p>
-        <p class="trade-note">connect your own wallet in the widget; we never hold funds or see your keys. if Jupiter cannot find a route for a new or illiquid coin, use the pump.fun link.</p>
-        <div id="jupiter-plugin"><p class="plugin-placeholder">waiting for Jupiter Plugin…</p></div>
-        <p><a id="trade-pump" hidden target="_blank" rel="noopener noreferrer">Buy on pump.fun</a></p>
-        <button id="trade-retry" type="button">Retry widget</button>
+      <div class="trade-wrap">
+        <div class="trade-head">
+          <div>
+            <h2 id="trade-heading">the trade desk</h2>
+            <p class="sort-note">switch across Solana ($OFFICENOUN + 62 sister coins) and all four unbridged $OFFICEDESK chains</p>
+          </div>
+          <div class="trade-picker">
+            <label for="trade-coin">selected desk / coin</label>
+            <select id="trade-coin" disabled><option>loading coins…</option></select>
+          </div>
+        </div>
+
+        <div id="desk-pills" class="desk-pills" role="group" aria-label="Quick-switch active desks"></div>
+
+        <div class="trade-grid">
+          <div class="telemetry-panel" id="trade-telemetry">
+            <div class="tele-identity">
+              <img id="tele-img" class="coin-art" src="https://officenoun-pump-meta.mhoydich.workers.dev/desk.jpg" alt="Selected coin" width="80" height="80">
+              <div class="tele-title">
+                <div class="tele-badges">
+                  <span id="tele-chain" class="chain-badge">SOLANA</span>
+                  <span id="tele-venue" class="venue-badge">pump.fun / PumpSwap</span>
+                  <span id="tele-chg" class="chg-badge">—</span>
+                </div>
+                <h3 id="tele-name">Office Noun</h3>
+                <p id="tele-ticker" class="ticker">$OFFICENOUN</p>
+              </div>
+            </div>
+
+            <p id="tele-blurb" class="tele-blurb">loading live quote &amp; pool depth…</p>
+
+            <div class="tele-ca-row">
+              <code id="tele-ca" class="tele-ca">8eR2JE36nE1J4DDYJugm5yCE4nxEtkfkoS5eCmcg8UKu</code>
+              <button id="tele-copy" type="button" class="copy">Copy address</button>
+            </div>
+
+            <div id="tele-alert" class="tele-alert" hidden></div>
+
+            <div class="tele-metrics">
+              <div class="tbox"><span>Price</span><strong id="m-price">—</strong></div>
+              <div class="tbox"><span>Market Cap</span><strong id="m-cap">—</strong></div>
+              <div class="tbox"><span>24h Volume</span><strong id="m-vol">—</strong></div>
+              <div class="tbox"><span>Headline Liq</span><strong id="m-liq">—</strong></div>
+              <div class="tbox accent"><span>Real Quote Backing</span><strong id="m-backing">—</strong></div>
+              <div class="tbox"><span>24h Buys / Sells</span><strong id="m-bs">—</strong></div>
+            </div>
+
+            <div class="bs-bar-wrap" id="bs-bar-wrap" hidden>
+              <div class="bs-bar"><div id="bs-buy-fill" class="bs-buy-fill"></div></div>
+              <div class="bs-legend"><span id="bs-buy-lbl">Buys</span><span id="bs-sell-lbl">Sells</span></div>
+            </div>
+
+            <p id="tele-note" class="trade-note"></p>
+
+            <div class="tele-actions">
+              <a id="tele-dex" class="btn-link" href="https://dexscreener.com/solana/fk56jfswwstwuxpbdbc6awgjdkasac4emhttpkfoeuru" target="_blank" rel="noopener noreferrer">DexScreener ↗</a>
+              <a id="tele-explorer" class="btn-link" href="https://solscan.io/token/8eR2JE36nE1J4DDYJugm5yCE4nxEtkfkoS5eCmcg8UKu" target="_blank" rel="noopener noreferrer">Explorer ↗</a>
+              <a id="tele-floor" class="btn-link" href="./floor/?coin=8eR2JE36nE1J4DDYJugm5yCE4nxEtkfkoS5eCmcg8UKu">Floor Audit →</a>
+              <a id="tele-launch" class="btn-link primary" href="https://pump.fun/coin/8eR2JE36nE1J4DDYJugm5yCE4nxEtkfkoS5eCmcg8UKu" target="_blank" rel="noopener noreferrer">Open Venue ↗</a>
+            </div>
+          </div>
+
+          <div class="exec-panel">
+            <p id="trade-status" class="status" role="status">loading trade desk…</p>
+            <div id="solana-exec">
+              <p class="trade-note">connect your own wallet in the widget; we never hold funds or see your keys. if Jupiter cannot find a route for a new or illiquid coin, use the pump.fun link.</p>
+              <div id="jupiter-plugin"><p class="plugin-placeholder">waiting for Jupiter Plugin…</p></div>
+              <div class="exec-foot">
+                <a id="trade-jup" class="btn-link" href="https://jup.ag/swap?sell=So11111111111111111111111111111111111111112&amp;buy=8eR2JE36nE1J4DDYJugm5yCE4nxEtkfkoS5eCmcg8UKu" target="_blank" rel="noopener noreferrer">Open on jup.ag ↗</a>
+                <a id="trade-pump" hidden target="_blank" rel="noopener noreferrer">Buy on pump.fun ↗</a>
+                <button id="trade-retry" type="button">Retry widget</button>
+              </div>
+            </div>
+            <div id="evm-exec" class="evm-exec" hidden>
+              <div class="evm-box">
+                <p class="evm-kicker" id="evm-kicker">EVM DESK · SEPARATE FROM SOLANA</p>
+                <h3 id="evm-title">$OFFICEDESK</h3>
+                <p id="evm-desc" class="trade-note"></p>
+                <div class="evm-ca-box">
+                  <span class="evm-ca-lbl">Official contract address (verify before swapping):</span>
+                  <code id="evm-ca"></code>
+                </div>
+                <p id="evm-tax" class="evm-tax" hidden></p>
+                <div class="evm-actions">
+                  <a id="evm-primary-btn" class="btn-link primary" href="#" target="_blank" rel="noopener noreferrer">Open Venue ↗</a>
+                  <a id="evm-dex-btn" class="btn-link" href="#" target="_blank" rel="noopener noreferrer">DexScreener ↗</a>
+                  <a id="evm-exp-btn" class="btn-link" href="#" target="_blank" rel="noopener noreferrer">Explorer ↗</a>
+                  <button id="evm-copy-btn" type="button">Copy Address</button>
+                </div>
+                <p class="evm-fine">Jupiter Plugin routes Solana only. For Robinhood Chain, BNB, Base, and Ethereum, trade directly on the native venue with your own wallet. Nothing is bridged between chains.</p>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
-    <section class="market" aria-labelledby="market-heading">
+
+    <section id="desks" class="desks-section" aria-labelledby="desks-heading">
       <div class="market-inner">
         <div class="toolbar">
           <div>
-            <h2 id="market-heading">the market</h2>
-            <p class="sort-note">market cap, highest first · USD</p>
+            <h2 id="desks-heading">five active desks · multi-chain ledger</h2>
+            <p class="sort-note">real quote-side backing vs. headline liquidity · nothing is bridged between Solana, Robinhood Chain, BNB, Base &amp; Ethereum</p>
           </div>
-          <button id="refresh" type="button">Refresh</button>
+          <a class="btn-link" href="https://frogfinance.fun/wire/" target="_blank" rel="noopener noreferrer">Daily Wire &amp; RSS ↗</a>
         </div>
+        <div class="table-wrap">
+          <table class="desk-table" aria-label="Five active multi-chain Office Noun desks">
+            <thead>
+              <tr>
+                <th>Chain / Desk</th>
+                <th>Market Cap</th>
+                <th>24h Vol</th>
+                <th>Headline Liq</th>
+                <th>Real Quote Backing</th>
+                <th>B/S 24h</th>
+                <th>24h</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="desks-tbody">
+              <tr><td colspan="8" class="sort-note">loading live multi-chain desks…</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="security-strip"><strong>Security notice:</strong> copycat "Office Noun" tokens exist on Robinhood Chain and Base. Use only the official addresses above or on <a href="https://officenoun.fun/links/" target="_blank" rel="noopener noreferrer">officenoun.fun/links</a>. BNB Flap carries a 1% trade tax for one year.</p>
+      </div>
+    </section>
+
+    <section class="market" aria-labelledby="market-heading">
+      <div class="market-inner">
+        <div class="toolbar market-toolbar">
+          <div>
+            <h2 id="market-heading">the full tower · 80 coins across 6 chains</h2>
+            <p class="sort-note" id="sort-summary">sorted by market cap · USD · real-time from DexScreener, GeckoTerminal &amp; Jupiter (no pump.fun scraping)</p>
+          </div>
+          <div class="market-controls">
+            <input id="market-search" type="search" placeholder="search ticker, chain, address…" aria-label="Search coins">
+            <select id="market-sort" aria-label="Sort coins">
+              <option value="cap">Sort: Market Cap</option>
+              <option value="volume">Sort: 24h Volume</option>
+              <option value="liq">Sort: Liquidity</option>
+              <option value="change">Sort: 24h Change</option>
+              <option value="alpha">Sort: A–Z</option>
+            </select>
+            <button id="refresh" type="button">Refresh</button>
+          </div>
+        </div>
+
+        <div id="chain-tabs" class="chain-tabs" role="tablist" aria-label="Filter coins by chain">
+          <button type="button" class="tab active" data-filter="all" aria-selected="true">All (80)</button>
+          <button type="button" class="tab" data-filter="active" aria-selected="false">5 Active Desks</button>
+          <button type="button" class="tab" data-filter="solana" aria-selected="false">Solana (63)</button>
+          <button type="button" class="tab" data-filter="evm-desk" aria-selected="false">$OFFICEDESK EVM (4)</button>
+          <button type="button" class="tab" data-filter="archive" aria-selected="false">Tezos &amp; Legacy ETH (13)</button>
+        </div>
+
         <p id="status" class="status" role="status">loading coin list…</p>
         <ul id="coins" class="grid" aria-label="Office Noun coins"></ul>
         <noscript><p>Enable JavaScript to load the coin list and live market data.</p></noscript>
-        <p class="data-note">market cap uses FDV when a verified cap is unavailable. a price × supply estimate is marked when used. — means unavailable.</p>
+        <p class="data-note">market cap uses FDV when a verified circulating cap is unavailable; a price × supply estimate is marked when used. Real Quote Backing shows the actual SOL or ETH reserve inside the pool rather than double-counted token value. — means unavailable. Artist NFT research stays on the separate coin-free <a href="https://frogfinance.fun/daily/" target="_blank" rel="noopener noreferrer">Frog Finance Daily Tape</a> and <a href="./buys/">Office Buys</a>.</p>
       </div>
     </section>
   </main>
+
   <footer>
-    <span>made for fun, no promises, no roadmap. not financial advice.</span>
+    <span>made for fun, no promises, no roadmap. Office Noun holds positions &amp; earns creator fees where applicable. not financial advice.</span>
     <a href="https://officenoun.xyz">officenoun.xyz</a>
+    <a href="https://frogfinance.fun/wire/" target="_blank" rel="noopener noreferrer">frogfinance.fun/wire ↗</a>
+    <a href="https://officenoun.fun/links/" target="_blank" rel="noopener noreferrer">officenoun.fun/links ↗</a>
     <a href="https://x.com/officenoun">@officenoun</a>
   </footer>
+
+  <link rel="stylesheet" href="/presence/office-presence.css">
+  <script src="/presence/office-presence.js" defer></script>
+  <script src="https://pointcast.xyz/visits.js" defer></script>
 </body>
 </html>

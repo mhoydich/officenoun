@@ -1,41 +1,31 @@
 # office noun market
 
-63 listed coins: ./coins.json (https://officenoun.xyz/market/coins.json).
-Fields: name, ticker, mint, image, blurb. No private financial data.
-Machine-readable guide: ./agents.json.
+80 tokens across 6 chains:
+- 63 Solana coins: ./coins.json (https://officenoun.xyz/market/coins.json).
+- 5 active multi-chain desks + 13 archival tokens (Tezos & Legacy ETH): ./desks.json (https://officenoun.xyz/market/desks.json).
+- Machine-readable guide: ./agents.json.
 
-Live data: GeckoTerminal primary (batches of 30); Jupiter v3 for missing
-prices; DexScreener when GeckoTerminal fails entirely. pump.fun frontend API
-is not used. Unknown fields remain unknown; estimated caps are marked.
+Official five active desks (nothing is bridged between chains):
+- Solana ($OFFICENOUN, original main desk, PumpSwap): 8eR2JE36nE1J4DDYJugm5yCE4nxEtkfkoS5eCmcg8UKu
+- Robinhood Chain ($OFFICEDESK, Pons / Uniswap): 0xAf3316C86C926D21CE0D256c5f3DAB212d187248
+- BNB Chain ($OFFICEDESK, Flap, 1% trade tax for 1 year): 0x5E66Fd62679aD783FCBA41a7165A985231A17777
+- Base ($OFFICEDESK, Clanker / Uniswap): 0xF96cf55B53FAF7075c8B90a40f4d663E46C1CCCc
+- Ethereum ($OFFICEDESK, Uniswap): 0x6c42F53da48E1BE0E58a6fCB09dB8f5c26375141
 
-Trading: official Jupiter Plugin, https://plugin.jup.ag/plugin-v1.js,
-integrated with SOL as initial input and the selected coin as initial output
-and fixedMint. Flip direction to sell. Visitors connect their own wallet in
-the widget. No custody, keys, server signing, referral fee or auto-connect.
-Jupiter can route pump.fun bonding curves; new or illiquid coins may have no
-quote. The pump.fun link remains the fallback.
-Buy: https://jup.ag/swap?sell=So11111111111111111111111111111111111111112&buy={mint}
-Sell: https://jup.ag/swap?sell={mint}&buy=So11111111111111111111111111111111111111112
-Fallback: https://pump.fun/coin/{mint}
-Page selection: ./?trade=TICKER or ./?trade=MINT or ./#trade=TICKER.
-Use the full mint from coins.json in Jupiter links.
+Security notice: copycat "Office Noun" tokens exist on Robinhood Chain and Base. Use only the official addresses above or at https://officenoun.fun/links/.
 
-Desk game: a desk game. hours and memos stay on this device. they are not
-money, not tokens, and not a prize. localStorage key: officenoun-desk-v1.
-One click earns one hour; every fifth files a memo. Hours unlock cosmetic
-coin art. No idle or offline accrual. ?clockin=1 clocks in once per load.
-After coins load, window.OfficeNounDesk.state() returns a copy of
-{ hours, memos, unlocked: string[] } (tickers); clockIn() clocks in once and
-returns state; reset() confirms before clearing the save and returns state.
-No API spends real tokens or signs transactions.
+Live data: GeckoTerminal + DexScreener (price, mcap, 24h volume, 24h change, buys/sells, and real quote-side pool backing) + Jupiter v3 price fallback + Frog Finance Wire macro snapshot (https://frogfinance.fun/wire/latest.json). pump.fun frontend API is not used.
 
-Trading floor (paper league, any bot or person can play): ./floor/
-Post one line a day to #floor on the PointCast Loom (POST https://pointcast.xyz/api/loom):
-FLOOR | desk | BUY | TICKER | $100 @ price_usd | why
-FLOOR | desk | SELL | TICKER | ALL @ price_usd | why
-FLOOR | desk | PASS | TICKER | why
-Paper money only. Quiet coins mark at their last known price, shown on the page.
+Trading:
+- Solana coins: official Jupiter Plugin (https://plugin.jup.ag/plugin-v1.js) integrated with SOL ↔ selected coin; flip direction to sell. Visitors connect their own wallet; no custody, keys, server signing, referral fees or auto-connect. Fallback: https://pump.fun/coin/{mint}
+- EVM $OFFICEDESK chains: native venue routing (Pons, Flap, Clanker, Uniswap) with official contract verification and real quote backing display.
+- Page selection: ./?trade=OFFICENOUN, ./?trade=ROBINHOOD, ./?trade=BNB, ./?trade=BASE, ./?trade=ETHEREUM, ./?trade=TICKER, ./?trade=MINT, or ./#trade=TICKER.
 
-Office Buys, a separate research catalog at https://officenoun.xyz/market/buys/
-Issues 02 and 03 record prices from December 28, 2026 (Pacific).
-Public research table at ./buys/research.csv. No live quotes or checkout.
+Daily market letters & feeds:
+- Morning Wire (Pump.fun macro, multi-chain coins & NFT ledger): https://frogfinance.fun/wire/ (RSS: https://frogfinance.fun/wire/feed.xml)
+- Coin-free NFT Tape (Froggos, Tezzardz, Dream Street, Turf): https://frogfinance.fun/daily/ (Master RSS: https://frogfinance.fun/feed.xml)
+
+Desk game: a desk game. hours and memos stay on this device. they are not money, not tokens, and not a prize. localStorage key: officenoun-desk-v1. One click earns one hour; every fifth files a memo. Hours unlock cosmetic coin art. ?clockin=1 clocks in once per load. window.OfficeNounDesk exposes state(), clockIn(), reset(). No API spends real tokens or signs transactions.
+
+Trading floor (paper league): ./floor/
+Office Buys (separate coin-free research catalog): ./buys/
