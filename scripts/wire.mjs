@@ -96,7 +96,8 @@ const icon = (siteUrl) => `${siteUrl}/everywhere/avatar.png`;
 
 // RSS 2.0. The picture is in the words, in an enclosure and in Media RSS, because readers each look in a different place.
 // The pictures live on another host and aren't measured here, so the enclosure length is 0.
-export function wireRss(list, siteUrl, now = Date.now()) {
+const WIRE = { title: "the wire · Office Noun", about: DESC, home: "/wire/", at: "/wire/feed.xml" };
+export function wireRss(list, siteUrl, now = Date.now(), feed = WIRE) {
   const items = newest(list).filter((e) => due(e, now)).map((e) => {
     const url = `${siteUrl}/wire/#${e.id}`;
     const body = [`<p><img src="${esc(e.picture)}" alt="${esc(e.alt)}"></p>`, ...e.text.split(/\n{2,}/).map((p) => `<p>${esc(p).replaceAll("\n", "<br>")}</p>`),
@@ -114,12 +115,12 @@ export function wireRss(list, siteUrl, now = Date.now()) {
   return `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:media="http://search.yahoo.com/mrss/">
   <channel>
-    <title>the wire · Office Noun</title>
-    <link>${esc(siteUrl)}/wire/</link>
-    <description>${esc(DESC)}</description>
+    <title>${esc(feed.title)}</title>
+    <link>${esc(siteUrl + feed.home)}</link>
+    <description>${esc(feed.about)}</description>
     <language>en</language>
-    <atom:link href="${esc(siteUrl)}/wire/feed.xml" rel="self" type="application/rss+xml"/>
-    <image><url>${esc(icon(siteUrl))}</url><title>the wire · Office Noun</title><link>${esc(siteUrl)}/wire/</link></image>
+    <atom:link href="${esc(siteUrl + feed.at)}" rel="self" type="application/rss+xml"/>
+    <image><url>${esc(icon(siteUrl))}</url><title>${esc(feed.title)}</title><link>${esc(siteUrl + feed.home)}</link></image>
 ${items.join("\n")}
   </channel>
 </rss>
@@ -156,5 +157,8 @@ export async function buildWire(root, dist, siteUrl, now = Date.now()) {
   await writeFile(path.join(dir, "index.html"), wirePage(list, siteUrl, now));
   await writeFile(path.join(dir, "feed.json"), JSON.stringify(wireFeed(list, siteUrl, now), null, 2) + "\n");
   await writeFile(path.join(dir, "feed.xml"), wireRss(list, siteUrl, now));
+  // The site's first feed address. It has the same posts, without the ones that stay on the wire and X.
+  await writeFile(path.join(dist, "feed.xml"), wireRss(list.filter((e) => e.distribution !== "wire-and-x"), siteUrl, now,
+    { title: "Office Noun", about: "another day at the office. posts and pictures from the wire, newest first.", home: "/", at: "/feed.xml" }));
   return list.length;
 }
