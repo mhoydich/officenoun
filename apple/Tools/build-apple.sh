@@ -132,6 +132,10 @@ if [[ -n "${2:-}" ]]; then
         wake 600 || echo "And it still hasn't, after ${SECONDS}s."
     fi
     echo "Woke the simulator in ${SECONDS}s."
+    # How each kind of picture opens on this Mac, and on the phone it's pretending to be.
+    swiftc -O Tools/probe/main.swift -o "$work/probe-mac" && echo "note: ON THE MAC" && perl -e 'alarm 240; exec @ARGV' "$work/probe-mac" Tools/probe/files/* || true
+    xcrun -sdk iphonesimulator swiftc -O -target arm64-apple-ios17.0-simulator Tools/probe/main.swift -o "$work/probe-phone" && echo "note: ON THE PHONE" && perl -e 'alarm 400; exec @ARGV' xcrun simctl spawn "$id" "$work/probe-phone" "$PWD"/Tools/probe/files/* || true
+    (for _ in 1 2 3 4 5 6; do sleep 45; pid=$(pgrep -x OfficeNoun | head -1); if [[ -n "$pid" ]]; then echo "note: SAMPLE of $pid"; sudo sample "$pid" 2 -mayDie -file "$work/said.txt" >/dev/null 2>&1; head -260 "$work/said.txt" | cut -c1-200; fi; done) &
     # Say what happened to each test whether or not they all passed. One that gets stuck fails by name after four minutes, or ten if it's got a whole game to play or an Intel Mac to do it on, where a finger takes five times as long.
     result=0
     longest=240
