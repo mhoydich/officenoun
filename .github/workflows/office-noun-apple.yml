@@ -10,16 +10,17 @@ on:
   workflow_dispatch:
     inputs:
       device:
-        description: What to try the iPhone app on. Apple TV is the television's games with a remote, and Party is a television and two phones playing them together
+        description: What to try the iPhone app on. Television is the Apple TV app's own tests, Apple TV is its games with a remote, and Party is a television and two phones playing them together
         default: iPad
       mac:
-        description: Which of GitHub's Macs to use. The newest are often all busy. The Intel ones are slower, and usually free.
+        description: Which of GitHub's Macs to use. The newest are often all busy. The Intel ones are slower, and usually free. Only xcode-27 has the tools Apple wants from April 2027.
         type: choice
         default: macos-26
         options:
           - macos-26
           - macos-26-intel
           - macos-15
+          - xcode-27
 
 permissions:
   contents: read
@@ -62,7 +63,7 @@ jobs:
         run: ${{ matrix.run }}
 
   elsewhere:
-    name: ${{ github.event_name == 'push' && 'By hand only' || inputs.device == 'Apple TV' && 'The games with a remote' || inputs.device == 'Party' && 'A television and two phones' || format('iPhone app on {0}', inputs.device) }}
+    name: ${{ github.event_name == 'push' && 'By hand only' || inputs.device == 'Television' && 'The Apple TV app' || inputs.device == 'Apple TV' && 'The games with a remote' || inputs.device == 'Party' && 'A television and two phones' || format('iPhone app on {0}', inputs.device) }}
     if: github.event_name == 'workflow_dispatch'
     runs-on: ${{ inputs.mac || 'macos-26' }}
     timeout-minutes: ${{ inputs.mac == 'macos-26-intel' && 90 || 45 }}
@@ -79,7 +80,7 @@ jobs:
           OFFICE_DEVICE: ${{ inputs.device }}
           OFFICE_HANDS: ${{ inputs.device == 'Apple TV' && '1' || '' }}
           OFFICE_PICTURES: ${{ (inputs.device == 'Apple TV' || inputs.device == 'Party') && format('{0}/pictures', runner.temp) || '' }}
-        run: ${{ inputs.device == 'Party' && 'apple/Tools/party.sh "$OFFICE_PICTURES"' || inputs.device == 'Apple TV' && 'apple/Tools/build-apple.sh tvos --only-test' || 'apple/Tools/build-apple.sh ios --only-test' }}
+        run: ${{ inputs.device == 'Party' && 'apple/Tools/party.sh "$OFFICE_PICTURES"' || (inputs.device == 'Apple TV' || inputs.device == 'Television') && 'apple/Tools/build-apple.sh tvos --only-test' || 'apple/Tools/build-apple.sh ios --only-test' }}
       # There's nobody's artwork in the television's games, only Nouns and the owl, so these can be looked at. The iPhone's walls are the artists', and they stay where they are.
       - name: What it looked like
         if: always() && (inputs.device == 'Apple TV' || inputs.device == 'Party')
