@@ -97,6 +97,8 @@ final class RaceReel {
             (race, field, stood, places) = (derby.raceNumber, derby.runners.map(\.id), [], [])
             runners = derby.runners.enumerated().map { i, one in Runner(id: one.id, lane: min(i, 5), start: Double((one.id * 29 + i * 11) % 64)) }
             (camera, lamps, opened, won, winner, clock) = (RaceCamera(), [], nil, nil, nil, now)
+            // If the last one was close the camera finished right in on them, and it mustn't start the next one there.
+            (closer, toward) = (1, 700)
         }
         for one in derby.runners {
             guard let i = runners.firstIndex(where: { $0.id == one.id }) else { continue }

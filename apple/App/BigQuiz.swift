@@ -145,6 +145,8 @@ struct BigQuiz: View {
             let answers = board.answers(shown)
             ForEach(answers.indices, id: \.self) { i in
                 BigQuizPlate(i: i, words: answers[i], size: board.plate(i).size, narrow: board.beside, lit: lit(i), right: told && !out && i == shown.correctIndex, down: pushed == i, halo: soft?.halo).equatable().placed(board.plate(i))
+                    // A new question gets new plates. The old ones mustn't slide across the wall into their places.
+                    .id("\(shown.id) \(i)").transition(.identity)
             }
         } else { waiting.opacity(out ? 0 : 1) }
         best(places)

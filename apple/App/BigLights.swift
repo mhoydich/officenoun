@@ -27,7 +27,7 @@ struct BigLights: View {
             Rooms(lit: house.settled).equatable()
             Moving(clock: clock, house: house, torch: torch, notes: notes, roll: roll, colors: colors, playing: jam.isPlaying, still: still, words: words, shut: shut)
             keys
-            BigNumber(evening: evening).opacity(evening.phones.isEmpty ? 1 : 0.6)
+            BigNumber(evening: evening).opacity(evening.phones.isEmpty ? 1 : 0.8)
         }
         .frame(width: Big.size.width, height: Big.size.height)
         .onAppear {

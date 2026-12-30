@@ -69,7 +69,8 @@ struct BigQuizPlate: View, Equatable {
     private func written(_ color: Color) -> some View {
         HStack(spacing: 0) {
             Text(Self.letters[i % 4]).font(Big.bold(narrow ? 78 : 92)).lineLimit(1).fixedSize().frame(width: Self.start(narrow))
-            BigQuizText(words: words, along: .leading, level: true)
+            // One answer never fades into the next. It's changed in the dark, and if somebody's hammering the remote it's changed at once.
+            BigQuizText(words: words, along: .leading, level: true).transaction(value: words) { $0.animation = nil }
             Spacer(minLength: 0)
         }
         .foregroundStyle(color)

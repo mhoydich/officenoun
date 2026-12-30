@@ -31,7 +31,8 @@ struct RaceStable: View {
             BigNumber(evening: evening)
         }
         .frame(width: Big.size.width, height: Big.size.height)
-        .saidAloud(evening.said(derby.callout))
+        // The engine's word for choosing one is a word from the betting shop.
+        .saidAloud(evening.said(derby.callout).replacing(" is backing ", with: " is on "))
         .onChange(of: derby.picks[evening.me.id]) { _, mine in
             guard mine != nil else { return }
             // Once you've got a horse there's only one more thing to do.

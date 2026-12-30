@@ -37,6 +37,8 @@ extension BigLights {
         static let size = CGSize(width: CGFloat(wide) * Plan.square, height: CGFloat(tall) * Plan.square)
         static let middle = CGPoint(x: Big.size.width / 2, y: Plan.foot + size.height / 2)
         static let tar: UInt32 = 0x0c0b12
+        /// The words with no light on them. Any quieter and whoever's got the remote can't read where it could go.
+        static let paint: UInt32 = 0x837a6c
         static let night = paint(path: 0x1b1a25, join: 0x13121b, kerb: 0x2d2b3b, drop: 0x07070c, tar: tar, line: 0x1a1921, rough: 0.02).image(4)
         static let bright = paint(path: 0xa08a6e, join: 0x6d5b48, kerb: 0xf0dcb8, drop: 0x3a2f28, tar: 0x54483f, line: 0xd9c49a, rough: 0.07)
         static let lamplight = bright.image(4)
@@ -88,7 +90,7 @@ extension BigLights {
                 ForEach(Word.allCases, id: \.self) { word in
                     if let paint = Lettering.picture(words[word] ?? "") {
                         let box = Lettering.box(paint, at: word.middle)
-                        Image(decorative: paint, scale: 2).renderingMode(.template).foregroundStyle(Color(rgb: 0x4b463f)).position(x: box.midX, y: box.midY)
+                        Image(decorative: paint, scale: 2).renderingMode(.template).foregroundStyle(Color(rgb: Road.paint)).position(x: box.midX, y: box.midY)
                     }
                 }
             }

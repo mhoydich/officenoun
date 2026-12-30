@@ -72,7 +72,11 @@ struct Evening {
     /// The colour of the light in somebody's hand.
     func light(_ one: PlayerIdentity) -> UInt32 { one.id == me.id ? Big.remote : one.colorHex }
     /// Something the engine's said, said quietly, about the remote rather than the television.
-    func said(_ words: String) -> String { Big.quietly(words.replacing(me.name, with: "the remote")) }
+    func said(_ words: String) -> String {
+        // Only where it's the whole of a name. On a Mac, Mackenzie would be “the remotekenzie”.
+        let mine = "(?<![\\p{L}\\p{N}])" + NSRegularExpression.escapedPattern(for: me.name) + "(?![\\p{L}\\p{N}])"
+        return Big.quietly(words.replacingOccurrences(of: mine, with: "the remote", options: .regularExpression))
+    }
 }
 
 extension ArcadeAction {
