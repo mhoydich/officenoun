@@ -21,7 +21,7 @@ const HIDDEN = (1n << 10n) | (1n << 11n) | (1n << 6n) | (1n << 38n); // see the 
 
 /** Ours, and the places people here link to every day. */
 export const FINE = [
-  "officenoun.xyz", "officenoun.pages.dev", "pointcast.xyz", "elsegundo.xyz", "nounsmoney.xyz", "industrynext.xyz", "tonebloom.xyz", "thasher.xyz", "passportz.xyz", "stampz.xyz", "frogfinance.fun", "greenrush.click",
+  "officenoun.xyz", "officenoun.com", "officenoun.pages.dev", "pointcast.xyz", "elsegundo.xyz", "nounsmoney.xyz", "industrynext.xyz", "tonebloom.xyz", "thasher.xyz", "passportz.xyz", "stampz.xyz", "frogfinance.fun", "greenrush.click",
   "x.com", "twitter.com", "youtube.com", "youtu.be", "github.com", "wikipedia.org", "wikimedia.org", "tenor.com", "giphy.com", "discord.com", "discordapp.com", "discordapp.net", "spotify.com", "soundcloud.com", "bandcamp.com", "instagram.com", "tiktok.com", "reddit.com", "medium.com", "substack.com", "google.com", "apple.com",
   "objkt.com", "teia.art", "fxhash.xyz", "tzkt.io", "kukai.app", "templewallet.com", "tezos.com", "nouns.wtf", "nouns.com", "opensea.io", "foundation.app", "zora.co", "etherscan.io", "basescan.org", "solscan.io", "phantom.com", "phantom.app", "metamask.io", "pump.fun", "dexscreener.com", "coingecko.com", "moonshot.money", "turf.dev", "zed.run", "nytimes.com", "gov"
 ];

@@ -11,7 +11,7 @@ const act = (content, o = {}) => judge({ content, author: { id: o.id ?? OLD }, a
 test("ordinary talk stays where it is", () => {
   for (const said of [
     "hola leo", "gm", "Suppp", "Pls who is the dev?", "can I have a horse?", "Who's holding 8.66%?", "I also hold the coin on PF",
-    "https://officenoun.xyz/live/", "https://klipy.com/gifs/hello-world-seytonic", "https://objkt.com/tokens/KT1E888jw4tAfmVUqSVALMaPwBE4aVLiYKV9/34",
+    "https://officenoun.xyz/live/", "www.officenoun.com", "https://officenoun.com/track/bring", "https://klipy.com/gifs/hello-world-seytonic", "https://objkt.com/tokens/KT1E888jw4tAfmVUqSVALMaPwBE4aVLiYKV9/34",
     "how do i connect my wallet?", "i bought it with my old wallet", "should i move it from my old wallet to a new one", "discord.gg/QsuQxErkvD",
     "never share your seed phrase with anybody", "is this a scam? he asked me to verify my wallet", "wait.what", "v2.1.0 is out", "i made $20 selling lemonade that day",
     "I'm going to Illinois. It'll be cold. Is It far?", "love this https://x.com/officenoun/status/2137566720768213302"
