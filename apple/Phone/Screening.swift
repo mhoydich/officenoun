@@ -238,7 +238,7 @@ struct Screening: View {
                                     .fill(selected ? Look.gilt : .clear)
                                     .frame(height: 2)
                             }
-                            .frame(minHeight: 38)
+                            .frame(minHeight: 44)
                             .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
@@ -246,7 +246,7 @@ struct Screening: View {
                     }
                 }
                 .padding(.horizontal, inset)
-                .padding(.vertical, 6)
+                .padding(.vertical, 3)
             }
             Rectangle().fill(Look.cream.opacity(0.16)).frame(height: 1)
         }
@@ -539,6 +539,10 @@ private struct FilmTheater: View {
     @State private var duration: Double = 0
     @State private var dragDown: CGFloat = 0
     @GestureState private var touching = false
+    /// There's a finger on the timeline, so that's where the knob is, whatever the film's up to.
+    @GestureState private var scrubbing = false
+    /// It couldn't be fetched, and somebody ought to say so.
+    @State private var trouble = false
     @State private var hiding: Task<Void, Never>?
 
     @Environment(\.accessibilityReduceMotion) private var still
@@ -554,6 +558,12 @@ private struct FilmTheater: View {
                     .ignoresSafeArea()
                 #endif
 
+                if trouble {
+                    Text("no picture. try it again in a bit.")
+                        .font(Look.medium(20)).foregroundStyle(Look.cream).multilineTextAlignment(.center)
+                        .padding(24)
+                        .background(.black)
+                }
                 if controls {
                     overlay(clear: phone.safeAreaInsets)
                         .transition(still ? .identity : .opacity)
@@ -670,7 +680,7 @@ private struct FilmTheater: View {
 
             Spacer()
 
-            VStack(alignment: .leading, spacing: 12) {
+            VStack(alignment: .leading, spacing: 4) {
                 HStack(spacing: 14) {
                     Button {
                         togglePlay()
@@ -707,6 +717,8 @@ private struct FilmTheater: View {
                                         .padding(.vertical, 6)
                                         .background(Color.black.opacity(0.45), in: Capsule(style: .circular))
                                         .overlay(Capsule(style: .circular).strokeBorder(Look.cream.opacity(0.24), lineWidth: 1))
+                                        .frame(minHeight: 44)
+                                        .contentShape(Rectangle())
                                 }
                                 .buttonStyle(.plain)
                                 .accessibilityLabel("jump to \(chapter.label)")
@@ -715,7 +727,7 @@ private struct FilmTheater: View {
                     }
                 }
             }
-            .padding(EdgeInsets(top: 32, leading: edge.leading + 18, bottom: edge.bottom + 8, trailing: edge.trailing + 18))
+            .padding(EdgeInsets(top: 32, leading: edge.leading + 18, bottom: edge.bottom, trailing: edge.trailing + 18))
             .background(
                 LinearGradient(stops: [.init(color: .clear, location: 0), .init(color: .black.opacity(0.6), location: 0.35), .init(color: .black.opacity(0.78), location: 1)], startPoint: .top, endPoint: .bottom)
                     .ignoresSafeArea(edges: .bottom)
@@ -740,6 +752,7 @@ private struct FilmTheater: View {
             .contentShape(Rectangle())
             .gesture(
                 DragGesture(minimumDistance: 0)
+                    .updating($scrubbing) { _, on, _ in on = true }
                     .onChanged { move in
                         let ratio = min(1, max(0, move.location.x / width))
                         elapsed = ratio * total
@@ -800,9 +813,10 @@ private struct FilmTheater: View {
     private func trackProgress() async {
         while !Task.isCancelled {
             let current = player.currentTime().seconds
-            if current.isFinite && current >= 0 {
+            if !scrubbing, current.isFinite && current >= 0 {
                 elapsed = current
             }
+            trouble = player.currentItem?.status == .failed
             if let itemDuration = player.currentItem?.duration.seconds, itemDuration.isFinite, itemDuration > 0 {
                 duration = itemDuration
             }

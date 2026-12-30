@@ -242,6 +242,15 @@ final class PhoneTests: XCTestCase {
         museum.join()
         try await Task.sleep(for: .milliseconds(600))
         XCTAssertTrue(museum.withOwl)
+
+        // You've had a closer look, and stepped back just as he's walking up to you. Your lamp's on already, so it stays on until he's got something to say.
+        for (step, his) in [(Round.Step.walking, false), (.dark, false), (.lamp, false), (.label, true), (.line, true), (.know, true)] {
+            museum.pose(owl: Double(start), you: Double(start), step: step)
+            museum.stay()
+            museum.rejoin()
+            XCTAssertEqual(museum.withOwl, his, "\(step)")
+            XCTAssertTrue(museum.lit(start) && museum.labelled(start) && !museum.staying, "\(step)")
+        }
         opening.cancel()
         museum.close()
     }
@@ -305,6 +314,22 @@ final class PhoneTests: XCTestCase {
         museum.beat?(.line)
         XCTAssertEqual(museum.says?.hasPrefix("hello."), true)
         XCTAssertEqual(welcome.next, .walk)
+
+        // You've opened it lying on its side. He gets on with the pictures, and says hello when you stand up.
+        for name in ["met", "you"] { memory.removeObject(forKey: name) }
+        let other = try self.museum(at: midPicture, folder: walls)
+        other.hang(try XCTUnwrap(kept))
+        let second = Welcome(museum: other, memory: memory)
+        other.pose(owl: Double(here), you: Double(here), step: .line)
+        other.watched = false
+        XCTAssertNil(other.says)
+        await second.hello()
+        XCTAssertTrue(second.next == .hello && other.says == other.picture?.line, other.says ?? "nothing")
+        other.watched = true
+        other.pose(owl: Double(here + 1), you: Double(here + 1), step: .line)
+        other.beat?(.line)
+        XCTAssertEqual(other.says?.hasPrefix("hello."), true)
+        XCTAssertEqual(second.next, .walk)
     }
 
     /// He says one thing at a time, and once is enough.

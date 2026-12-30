@@ -10,6 +10,7 @@ extension LookUp {
         let still: Bool
         @State private var way = 1
         @State private var pull: CGFloat = 0
+        @GestureState private var pulling = false
         @State private var name = ""
         @State private var gone = false
         @FocusState private var typing: Bool
@@ -32,7 +33,8 @@ extension LookUp {
             }
             .frame(width: spot.size.width, height: spot.size.height, alignment: .topLeading)
             .contentShape(Rectangle())
-            .gesture(DragGesture(minimumDistance: 14).onChanged { if !up { pull = $0.translation.width } }.onEnded { swiped($0) }, including: up ? .none : .all)
+            .gesture(DragGesture(minimumDistance: 14).updating($pulling) { _, on, _ in on = true }.onChanged { if !up { pull = $0.translation.width } }.onEnded { swiped($0) }, including: up ? .none : .all)
+            .onChange(of: pulling) { if !pulling, pull != 0 { withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) { pull = 0 } } }
             .animation(.easeInOut(duration: 0.35), value: up)
             .animation(.easeOut(duration: 0.2), value: keyboard)
             .onAppear { name = usher.badge.typed ?? "" }

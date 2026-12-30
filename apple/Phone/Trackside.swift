@@ -35,6 +35,8 @@ struct Trackside: View {
     }
 
     private static let dark = Color(rgb: 0x10231c)
+    /// Any flatter than this and you can't tell who's in front.
+    private static let least: CGFloat = 110
     private var running: Bool { race.map { let into = clock().timeIntervalSince(Track.start($0.number)) - Track.off; return into > 0 && into < 70 } ?? false }
 
     var body: some View {
@@ -46,14 +48,16 @@ struct Trackside: View {
                     let moment = race.moment(at: now)
                     VStack(spacing: 0) {
                         masthead(Downs.status(race, at: now), inset, WayOut.level(under: space.safeAreaInsets.top))
-                        if type.isAccessibilitySize {
+                        // If the lettering's big and the phone isn't, the whole page goes up and down, so there's always a race to look at.
+                        ViewThatFits(in: .vertical) {
+                            if !type.isAccessibilitySize {
+                                VStack(spacing: 0) { course(race, glass, clear).frame(minHeight: Self.least, maxHeight: .infinity); under(race, moment, now, inset, compact) }
+                            }
                             ScrollView {
-                                VStack(spacing: 0) { course(race, glass, clear).frame(height: 200); under(race, moment, now, inset, compact) }
+                                VStack(spacing: 0) { course(race, glass, clear).frame(height: type.isAccessibilitySize ? 200 : 170); under(race, moment, now, inset, compact) }
                                     .onGeometryChange(for: Bool.self) { $0.frame(in: .scrollView(axis: .vertical)).minY < -1 } action: { down = $0 }
                             }
-                        } else {
-                            course(race, glass, clear).frame(maxHeight: .infinity)
-                            under(race, moment, now, inset, compact)
+                            .onDisappear { down = false }
                         }
                     }
                 }
@@ -148,7 +152,7 @@ struct Trackside: View {
     @ViewBuilder private var company: some View {
         if let lobby, !running, let show = Brief.guests(at: clock()) {
             HStack(spacing: 0) {
-                Text("company, \(Brief.when(show, from: clock()))").font(Look.bold(14, .footnote)).monospacedDigit().lineLimit(1).minimumScaleFactor(0.6)
+                Text("company, \(Brief.when(show, from: clock()))").font(Look.bold(14, .footnote)).monospacedDigit().lineLimit(type.isAccessibilitySize ? 2 : 1).minimumScaleFactor(0.6)
                 Bell(on: lobby.calls.wants(show), name: "ring me when there’s \(show.title)") {
                     touch.feel(lobby.calls.wants(show) ? Touch.off : Touch.glass)
                     Task { await lobby.ring(about: show) }
@@ -172,8 +176,9 @@ struct Trackside: View {
             Lap(moment: moment, mine: mine).frame(height: 14)
             Text(says).font(Look.medium(compact ? 17 : 20)).minimumScaleFactor(0.6)
                 .frame(maxWidth: .infinity, minHeight: compact ? 42 : 54, maxHeight: one ? nil : compact ? 42 : 54, alignment: .topLeading)
-                .contentTransition(.opacity)
-                .animation(still ? nil : .easeInOut(duration: 0.25), value: says)
+                .id(says)
+                .transition(.said(still: still))
+                .animation(.easeInOut(duration: 0.3), value: says)
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: one ? 1 : 2), spacing: 6) {
                 ForEach(stalls, id: \.self) { runner($0, moment, race, now, over, compact) }
             }

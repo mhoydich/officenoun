@@ -92,6 +92,7 @@ struct Television: View {
     @State private var hiding: Task<Void, Never>?
     /// How far you've pushed it, and whether it's between channels.
     @State private var push: CGFloat = 0
+    @GestureState private var pushing = false
     @State private var snowing = false
     @State private var turning: Task<Void, Never>?
 
@@ -126,9 +127,10 @@ struct Television: View {
                 show(!controls)
                 Task { await broadcast.carryOn() }
             }
-            .gesture(DragGesture(minimumDistance: 18).onChanged { shove($0.translation.width) }.onEnded { letGo($0, space.size.width) })
+            .gesture(DragGesture(minimumDistance: 18).updating($pushing) { _, on, _ in on = true }.onChanged { shove($0.translation.width) }.onEnded { letGo($0, space.size.width) })
         }
         .ignoresSafeArea()
+        .onChange(of: pushing) { if !pushing, push != 0, turning == nil { withAnimation(.spring(response: 0.36, dampingFraction: 0.86)) { push = 0 } } }
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in Task { await broadcast.carryOn() } }
         .onReceive(NotificationCenter.default.publisher(for: AVAudioSession.interruptionNotification)) { note in
             guard note.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt == AVAudioSession.InterruptionType.ended.rawValue else { return }
@@ -178,7 +180,7 @@ struct Television: View {
         senses.dial()
         turning?.cancel()
         turning = Task {
-            guard !museum.still else { return withAnimation(.easeInOut(duration: 0.3)) { channel = next } }
+            guard !museum.still else { turning = nil; return withAnimation(.easeInOut(duration: 0.3)) { channel = next } }
             if off != 0 {
                 withAnimation(.easeOut(duration: 0.18)) { push = off }
                 try? await Task.sleep(for: .seconds(0.16))
@@ -187,6 +189,7 @@ struct Television: View {
             try? await Task.sleep(for: .seconds(0.3))
             guard !Task.isCancelled else { return }
             withAnimation(.easeOut(duration: 0.25)) { snowing = false }
+            turning = nil
         }
     }
 
@@ -205,7 +208,7 @@ struct Television: View {
         }
         .overlay {
             // The names go if there isn't the room for them.
-            if both, !sideways { ViewThatFits(in: .horizontal) { dial(true); dial(false) }.padding(.horizontal, 54) }
+            if both, !sideways { ViewThatFits(in: .horizontal) { dial(true); dial(false) }.padding(.leading, 54).padding(.trailing, 108) }
         }
         .buttonStyle(.plain)
         .font(.system(size: 18, weight: .semibold))
