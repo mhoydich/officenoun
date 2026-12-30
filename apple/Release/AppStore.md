@@ -82,49 +82,22 @@ Apple has to know about it as well, before the upload. A key can switch most of 
 
 ## The listing
 
-- **Name** (30 letters at most): `Office Noun`
-- **Subtitle** (30): `A small museum with an owl`
-- **Category**: Entertainment, then Education
-- **Price**: free
-- **Support**: `https://officenoun.xyz/support/`
-- **Marketing**: `https://officenoun.xyz/`
-- **Privacy policy**: `https://officenoun.xyz/privacy/`
+The words and answers live in `Release/Listing/`, and nowhere else. There's a text file for each thing people read, and `answers.json` has the name, categories, addresses, price, countries, age rating and how it's released. Change them there. These use the same key as `connect.mjs`:
+
+```sh
+node Tools/listing.mjs look                  # what Apple has against what's in the files, and what's left to do
+node Tools/listing.mjs put                   # make the page match the files. "put rating" does the age rating by itself
+node Tools/listing.mjs pictures <folder>     # put up the pictures in a folder, in the order of their names
+node Tools/listing.mjs choose <build>        # pick the build that goes to the store
+node Tools/listing.mjs send                  # says what would go to Apple's reviewers, and sends nothing
+```
+
+They're about the iPhone unless you add `tvos` or `macos`. `pictures` also writes down which ones belong there, in `Release/Listing/pictures.json`. Commit that file with the rest, because `look` and `send` go by it. Sending it for real takes a person's yes each time, and `send` says how. After Apple says yes it waits for somebody to press Release.
+
 - **Copyright**: the year and the account holder's name. Apple adds the ©.
 - **Content rights**: yes, it shows other people's work and we have the right to. That's only true once the artists have said so.
-- **Apple's contact for the review**: a name, an email address and a phone number with its country code. Type them into App Store Connect and nowhere in here. This repository is public.
-
-**Promotional text** (170)
-> It's dark, and an owl finds the switch. Walk round a small museum with him, all day and all night. After hours there are four games for whoever's in the room.
-
-**Keywords** (100)
-> museum,art,gallery,owl,pixel art,nouns,night,party game,charades,air hockey,widget,el segundo
-
-**Description**
-> It's dark. An owl finds the switch, and you're standing in front of a picture.
->
-> Office Noun is a small museum on your phone, and it's open all night. The pictures are by people who make things on computers. There are cats, frogs, skeletons and more office clerks than you'd expect. The owl does his rounds by the clock, one picture after another. Walk with him, or wander off.
->
-> THE ROOMS
-> Swipe to walk. Tap a picture to step closer, and pinch to step closer still. Every note of the music moves the light. The pictures hang whole, with their names and who made them. Tap the owl for his map.
->
-> YOUR PASS
-> You're somebody new every day, from midnight in El Segundo, California. Send your visitor's pass to a friend, or keep today's visitor on your Home Screen.
->
-> THE FRONT DESK
-> Pull down and you've taken a step back, to where the night guard sits. You can see what's on, who's clocked in today and what's in the office paper, and look in on four more rooms: everybody who's ever worked here, a class that never stops, some short films, and a horse race every five minutes. Touch a bell if you'd like to be told each morning who's clocked in.
->
-> THE TELEVISION
-> Turn the phone on its side and it's a channel, with the same pictures on it all day and all night.
->
-> AFTER HOURS
-> Tap the moon. There are four games for people in the same room, and three of them only need the one phone. Stand it on a shelf and try to creep up on the owl. Lay it flat between two of you and play air hockey in the dark, with one lamp for a puck. Or hold it to your forehead and guess who you are while everybody else acts.
->
-> The fourth is on your television. With Office Noun on an Apple TV or a Mac, everybody's phone gets a part in it. Pick a horse and drum on the glass, and he runs up there.
->
-> THE WAY OUT
-> Take a magazine. It has sixteen pages about work and money in 2027, it turns like paper, and there's something to play with in every story. Next to it is a gift shop with one thing in it, and it isn't for sale. Flick it when you can't decide.
->
-> No sign-in, no ads, nothing to buy, and nobody's tracking you.
+- **Apple's contact for the review**: a name, an email address and a phone number with its country code. Type them into App Store Connect and nowhere in here. This repository is public. The copyright line is the same. The top of `Tools/listing.mjs` says how to give them to one run instead.
+- **What's new** stays empty for the first version, because Apple won't take it. Every one after that needs it.
 
 **App privacy**: "No, we do not collect data from this app." No tracking. What look up sends stays on your own Wi-Fi, between the phone and the television. The one required-reason API is `UserDefaults` (`CA92.1`), for what you've chosen in the app and when you were last in.
 
@@ -132,7 +105,7 @@ Apple has to know about it as well, before the upload. A key can switch most of 
 
 ## Age rating: 13+
 
-Answer from the walls as they are on the day, and from the films and the paper, which come from the site as well. As of December 28, 2026:
+This is why each answer in `Release/Listing/answers.json` is what it is. Answer from the walls as they are on the day, and from the films and the paper, which come from the site as well. As of December 28, 2026:
 
 | Question | Answer |
 | --- | --- |
@@ -143,32 +116,16 @@ Answer from the walls as they are on the day, and from the films and the paper, 
 | Alcohol, tobacco or drugs | Infrequent ("Wind Unknown", "Tez Dozen" #212 and #358, "Still Life n.1"). This one makes it 13+. |
 | Dating and relationships | No |
 | Medical information, health and wellness | None, No |
-| Mature or suggestive themes | Infrequent ("Love Burns") |
-| Sexual content or nudity | Look at "The Anatomy of Control" and "Quam COL2" before saying None |
+| Mature or suggestive themes | Infrequent ("Love Burns", "The Anatomy of Control") |
+| Sexual content or nudity | None. "The Anatomy of Control" is a body like a shadow, with nothing to see on it. Apple calls that implied nudity, and it goes under mature themes above. "Quam COL2" is somebody walking, made of flat shapes. Look again if the list of pictures changes. |
 | Graphic sexual content | None |
 | Cartoon, realistic and graphic violence | None |
 | Guns or other weapons | Infrequent (a sword in "Arpijeez Pirate #015", the dive-bomber postcard) |
-| Gambling, simulated gambling, contests, loot boxes | No, None, None, No (Sunset Downs is a horse race with no bets, odds or prizes) |
+| Contests | Infrequent (the quiz has a podium, the horses have places and air hockey has a winner, and Apple counts those even with nothing to win). This doesn't change the 13+. |
+| Gambling, simulated gambling, loot boxes | No, None, No (Sunset Downs is a horse race with no bets, odds or prizes) |
 
 Screenshots have to suit a four-year-old whatever the rating is, so nothing with smoking in it, and nothing whose artist hasn't said yes.
 
 ## Notes for Apple's reviewer
 
-> There's no sign-in and no demo account.
->
-> 1. The app opens in front of a picture. Swipe to walk, or wait and the owl walks you round. Tap a picture to step closer.
-> 2. Tap the owl for his map: the rooms, the pictures, 36 free postcards, a free magazine, help and privacy. The magazine is ours, nobody paid to be in it, and nothing in it is for sale. One of its pages links to five longer guides on our own site. Those are for adults, and they talk about collecting, money and crypto. At the foot of the map is a gift shop with a drawing of a brass coin, for heads or tails. Nothing is sold there and nothing is bet on it.
-> 3. Tap the visitor, bottom right, for today's pass. There's a new visitor at midnight in Los Angeles.
-> 4. Turn the phone on its side, or tap the TV button, for the channel (https://walls-tv.officenoun.pages.dev/walls.m3u8). Go to the Home Screen and it carries on in a small window.
-> 5. Tap the moon for four games. The first three are played by people in the same room on one phone, and nothing is sent anywhere. New here is held to the forehead: tip it down for a right answer and up for a miss, or tap the bottom and top halves of the screen.
-> 6. The fourth, look up, needs Office Noun on an Apple TV or a Mac on the same Wi-Fi. Open its games there, then "look up" on the phone, and type the six digits from the television. That's when iOS asks about the local network. The phone tells the television a name you've chosen and what your fingers are doing, and it talks to nothing else. Nobody bets on the horses and there's nothing to win.
-> 7. The widget shows today's visitor.
-> 8. Pull down in the room, or tap "desk" at the top right, for the front desk. It shows what's on now, today's visitor, the office paper, and four rooms: colleagues, a lecture hall, short films, and a race between eight cartoon horses every five minutes. Nobody bets on them and there's nothing to win. Swipe up, or tap the small picture of the room, to go back.
-> 9. After the first time you open it, the app starts with a time card, for three seconds at most. Tap to skip it.
-> 10. The bells at the front desk are for notifications, and tapping one is the only thing that asks for permission. There aren't any the first time the app's opened. One sends a notification each morning with that day's visitor, and the others a minute before something starts. They're scheduled on the phone and there's no server.
->
-> Background audio is used for Picture in Picture and AirPlay. Start the channel and go to the Home Screen to see it.
->
-> The app works the same in every region. It's for a general audience and isn't aimed at children.
->
-> There are no accounts, purchases, ads or wallets. Some labels on the wall name the network an artwork was made on, such as Tezos or Solana, and one picture has joke prices drawn into it. None of it can be bought in the app. The Nouns artwork is CC0, and the works on the walls belong to the artists named beside them.
+They're in `Release/Listing/ReviewNotes.txt`. If the app changes, change them with it.
