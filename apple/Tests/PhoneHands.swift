@@ -111,7 +111,20 @@ final class PhoneHands: XCTestCase {
         XCTAssertTrue(goodnight.waitForNonExistence(timeout: ages), "and drops off")
         // Sooner or later a finger lands on him while he's asleep.
         let middle = glass(app).coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
-        for _ in 0..<60 where !goodnight.exists { middle.tap(); sleep(1) }
+        let began = Date(), who = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'The owl'")).firstMatch
+        for go in 0..<60 where !goodnight.exists {
+            if go == 0 { print("note: the glass is \(glass(app).frame), he's \(who.exists ? "\(who.frame)" : "nowhere"), windows \(app.windows.count)") }
+            let was = who.exists ? who.label : "nobody", from = Date().timeIntervalSince(began)
+            if go % 3 == 2 { middle.press(forDuration: 0.15) } else { middle.tap() }
+            let to = Date().timeIntervalSince(began)
+            print("note: go \(go) \(go % 3 == 2 ? "press" : "tap") \(String(format: "%.2f to %.2f", from, to)) \(was) then \(app.staticTexts.allElementsBoundByIndex.map(\.label).filter { !$0.contains(", by ") }) \(only(app))")
+            if go == 20 || go == 59, !app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS ', by '")).firstMatch.exists {
+                let picture = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+                (picture.name, picture.lifetime) = ("tv-owl-\(go)", .keepAlways)
+                add(picture)
+            }
+            sleep(1)
+        }
         XCTAssertTrue(goodnight.exists, "somebody got him; \(only(app))")
         app.buttons["Back to the museum"].tap()
         XCTAssertTrue(app.buttons["The owl"].waitForExistence(timeout: ages), "and he's back at work")

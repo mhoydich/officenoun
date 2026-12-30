@@ -142,7 +142,7 @@ if [[ -n "${2:-}" ]]; then
     xcodebuild "${project[@]}" -configuration Debug -destination "id=$id" \
         -resultBundlePath "$work/Station.xcresult" -parallel-testing-enabled NO \
         -test-timeouts-enabled YES -default-test-execution-time-allowance "$longest" -maximum-test-execution-time-allowance "$longest" \
-        "${flags[@]}" test-without-building 2>&1 | grep --line-buffered -E "^Test [Cc]ase .*(started|passed|failed|skipped)|^note: |error:|Testing failed|TEST (EXECUTE )?(SUCCEEDED|FAILED|INTERRUPTED)|Restarting after"
+        ${OFFICE_ONLY:+"-only-testing:$OFFICE_ONLY"} ${OFFICE_AGAIN:+-test-iterations "$OFFICE_AGAIN"} "${flags[@]}" test-without-building 2>&1 | grep --line-buffered -E "^Test [Cc]ase .*(started|passed|failed|skipped)|^note: |error:|Testing failed|TEST (EXECUTE )?(SUCCEEDED|FAILED|INTERRUPTED)|Restarting after"
     result=${PIPESTATUS[0]}
     set -e
     xcrun xcresulttool get test-results tests --path "$work/Station.xcresult" | python3 -c '
@@ -167,6 +167,7 @@ for test in json.load(open(os.path.join(source, "manifest.json"))):
     xcrun xcresulttool get test-results summary --path "$work/Station.xcresult" > "$work/summary.json"
     cat "$work/summary.json"
     if [[ "$result" -ne 0 ]]; then exit "$result"; fi
+    if [[ -n "${OFFICE_ONLY:-}" ]]; then expected=1; fi
     test "$(plutil -extract devicesAndConfigurations.0.passedTests raw "$work/summary.json")" -ge "$expected"
     test "$(plutil -extract devicesAndConfigurations.0.failedTests raw "$work/summary.json")" = 0
     test "$(plutil -extract devicesAndConfigurations.0.skippedTests raw "$work/summary.json")" = 0

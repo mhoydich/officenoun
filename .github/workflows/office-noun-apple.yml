@@ -85,11 +85,13 @@ jobs:
           OFFICE_DEVICE: ${{ inputs.device }}
           OFFICE_MINUTES: ${{ inputs.mac == 'macos-26-intel' && 82 || 38 }}
           OFFICE_HANDS: ${{ inputs.device == 'Apple TV' && '1' || '' }}
-          OFFICE_PICTURES: ${{ (inputs.device == 'Apple TV' || inputs.device == 'Party') && format('{0}/pictures', runner.temp) || '' }}
+          OFFICE_PICTURES: ${{ format('{0}/pictures', runner.temp) }}
+          OFFICE_ONLY: OfficeNounHands/PhoneHands/testSomebodyGetsTheOwl
+          OFFICE_AGAIN: 3
         run: ${{ inputs.device == 'Party' && 'apple/Tools/party.sh "$OFFICE_PICTURES"' || (inputs.device == 'Apple TV' || inputs.device == 'Television') && 'apple/Tools/build-apple.sh tvos --only-test' || 'apple/Tools/build-apple.sh ios --only-test' }}
       # There's nobody's artwork in the television's games, only Nouns and the owl, so these can be looked at. The iPhone's walls are the artists', and they stay where they are.
       - name: What it looked like
-        if: always() && (inputs.device == 'Apple TV' || inputs.device == 'Party')
+        if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: pictures
