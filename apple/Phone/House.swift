@@ -157,7 +157,8 @@ struct Front: View {
     @State private var invitation: Invitation?
     @State private var shopping = false
     @State private var issue: Issue?
-    @State private var sideways = false
+    @State private var wide = false
+    @Environment(\.verticalSizeClass) private var height
     @State private var upright = false
     @State private var floating = false
     /// Which one's on. It's The Walls again every time you put it down, because that's what's in front of you when you turn the phone.
@@ -167,6 +168,8 @@ struct Front: View {
     /// Which of the rooms off it you've gone into.
     @State private var next: NextDoor?
     @ScaledMetric(relativeTo: .body) private var type: CGFloat = 1
+    /// Lying down, the way you'd hold it to watch something. A phone that unfolds is wider than it's tall too, but that's only a bigger room.
+    private var sideways: Bool { wide && height == .compact }
     /// Not while you're holding a bit of paper, and not away from a picture that's floating over another app.
     private var watching: Bool { upright || floating || (sideways && holding == nil) }
 
@@ -199,10 +202,8 @@ struct Front: View {
         .onChange(of: busy || watching || next != nil) { _, out in house.away(out) }
         .onChange(of: busy || watching || holding != nil || next != nil || desk || house.lobby.arrival != nil) { _, elsewhere in house.museum.watched = !elsewhere }
         .onGeometryChange(for: Doorways.Glass.self) { Doorways.Glass($0) } action: { house.doors.glass = $0 }
-        .onGeometryChange(for: Bool.self) { $0.size.width > $0.size.height } action: { now in
-            if !now, sideways { upright = false }
-            sideways = now
-        }
+        .onGeometryChange(for: Bool.self) { $0.size.width > $0.size.height } action: { wide = $0 }
+        .onChange(of: sideways) { if !sideways { upright = false } }
         .simultaneousGesture(DragGesture(minimumDistance: 0).onChanged { _ in house.touched() })
         .statusBarHidden()
         // Without the bar at the foot, one push up from your own goal on the air field sends you both home, and so does a run up the glass.
