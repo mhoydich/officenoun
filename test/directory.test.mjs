@@ -19,7 +19,7 @@ const one = (extra) => ({ listings: [{ name: "a person", does: "mends chairs", s
 test("the official addresses are these eight, in this order, and no others", () => {
   assert.deepEqual([...template.matchAll(/<code id="n-[\w-]+">([^<]+)<\/code>/g)].map((m) => m[1]), OFFICIAL);
   OFFICIAL.forEach((a) => assert.ok(a.startsWith("KT1") ? isTezos(a) : isSolana(a), a));
-  assert.match(html, /if somebody sends you a different one, it isn’t ours\./);
+  assert.match(html, /if somebody gives you a different address for one of the coins below, it isn’t that coin\./);
   assert.equal(html.split("coins are memecoins. we made them, we hold some, they promise nothing.").length, 2);
 });
 

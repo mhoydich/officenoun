@@ -17,6 +17,16 @@ Open the [printed collection](https://officenoun.xyz/stamps/passport/) to choose
 - **Keep it** counts distinct stops in saved paper sheets on this device. Either version counts once. The count changes if the last sheet bearing a design is removed or rolls off the 40-sheet shelf. Viewing a stamp, following a link or saving a photo preview adds nothing.
 - This is a fan collection. Tributes draw on eighteen Froggos and *default_cat* by [lucas](https://officenoun.xyz/by/lucas/), [Tezzardz #1188](https://officenoun.xyz/piece/tezzardz-1188/) and [Do Computers Dream Of Touching Grass?](https://officenoun.xyz/piece/do-computers-dream-of-touching-grass/) by George Goodwin, [Team λ #444 by Tez Dozen](https://officenoun.xyz/piece/tez-dozen-444/), [Teia Logos Viewer by neelts](https://officenoun.xyz/piece/tiny-device-09-teia-logos-viewer/), nine buildings in [Turf](https://officenoun.xyz/turf/), and nine storefronts on [Dream Street](https://officenoun.xyz/dream-street/) by Meganeko1991. The pad links to the original pieces and credits them on paper prints. The five Noun impressions preserve the head, glasses and body together.
 
+## The 6:03 · Astra 6.3
+
+[Desktop](stamps/rail-desktop.jpg) · [Phone](stamps/rail-phone.jpg)
+
+[Start at Tokyo Metro](https://officenoun.xyz/stamps/603/) or open [Futuristic Farm with Froggo #1155](https://officenoun.xyz/stamps/603/#ON27-03-1155-D). The train is imaginary. The six station drawings are based on Meganeko1991’s Dream Street buildings 47, 31 and 38 and Turf buildings 1199, 2485 and 4016. The portrait cuts are tributes to lucas and George Goodwin. The island shirt refers to Tezzardz #1188. The other five postmarks are unnumbered tributes.
+
+Each ON27 code records the station, Froggo number and postmark letter. Keep the station and letter order stable. A shared link opens a preview. Only pressing the stamp writes to this browser’s six-slot book, separate from the original pad. The complete sheet carries all six codes. **Print & fold** makes a one-sheet booklet using the current design and saved stamps, with defaults at unvisited stops. The [standard PDF](https://officenoun.xyz/stamps/603/pocket.pdf) is available without JavaScript.
+
+The build assembles the portable page from `src/rail-post/`, the existing dies and gallery WebPs, Oswald with its license, and the included MIT-licensed pdf-lib 1.17.1 browser bundle. Use **Save offline** to take the whole press with you. Original artwork links and the clubhouse open online. Run `node --test test/rail-post.test.mjs` and `npm run build` to check the edition.
+
 ## Ways to pass a sheet
 
 - **Send to a friend** makes an editable copy. The URL fragment includes the paper, each press, any lettering and the countersignature. Anyone with that link can read them. A messaging app may shorten a long link. **Share image** sends a flat print instead.
