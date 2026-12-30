@@ -20,15 +20,17 @@ struct Score: Decodable, Sendable {
     let glass: [String: [Int]]
 }
 
-/// Footsteps, a lamp, a piano, a glass marimba and an owl. The instruments are the Screening Room's and the tunes are the television's.
+/// What the museum sounds like: footsteps, a lamp, an owl, glass, and a tune for every picture. All but the glass is made by the scripts in Tools/Sounds.
 @MainActor
 final class Sounds {
     let score: Score?
     private let folder: URL
-    private var ready: [String: [AVAudioPlayer]] = [:]
+    /// Everything short. The tunes and the air in the room are too long to have open all at once.
+    private let band: Band
+    private var air: AVAudioPlayer?
     private var tune: AVAudioPlayer?
     private var next: Task<Void, Never>?
-    private var foot = 0
+    private var rest: Task<Void, Never>?
     #if os(iOS)
     private var nothing: SystemSoundID = 0
     #endif
@@ -36,6 +38,7 @@ final class Sounds {
 
     init(folder: URL) {
         self.folder = folder
+        band = Band(folder: folder)
         score = (try? Data(contentsOf: folder.appendingPathComponent("Score.json"))).flatMap { try? JSONDecoder().decode(Score.self, from: $0) }
     }
 
@@ -48,8 +51,12 @@ final class Sounds {
         #endif
     }
 
-    /// Whatever was playing before we came in can carry on.
-    nonisolated static func handBack() async {
+    /// Whatever was playing before we came in can carry on. Ours has to have stopped first.
+    func handBack() async {
+        band.stop()
+        await Self.letGo()
+    }
+    private nonisolated static func letGo() async {
         #if os(iOS)
         try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
         #endif
@@ -75,13 +82,22 @@ final class Sounds {
         if on { try? AVAudioSession.sharedInstance().setCategory(asked ? .playback : .ambient, options: .mixWithOthers) }
         #endif
         self.on = on
+        rest?.cancel()
         guard on else {
             hush(0.25)
-            ready["air"]?.forEach { $0.stop() }
+            air?.stop()
+            // The door you went out by gets to shut behind you.
+            rest = Task { [band] in
+                try? await Task.sleep(for: .seconds(3))
+                if !Task.isCancelled { band.stop() }
+            }
             return
         }
-        // A phone call stops it, and nobody starts it again but us.
-        guard ready["air"]?.contains(where: \.isPlaying) != true, let air = player("air") else { return }
+        // A phone call stops all of it, and nobody starts it again but us.
+        band.start()
+        band.carryOn()
+        if air == nil { air = try? AVAudioPlayer(contentsOf: folder.appendingPathComponent("air.wav")) }
+        guard let air, !air.isPlaying else { return }
         air.numberOfLoops = -1
         air.volume = 0
         air.play()
@@ -97,10 +113,11 @@ final class Sounds {
     /// A tune goes with a picture. Come in halfway and it's halfway through.
     func play(_ name: String, from start: TimeInterval) {
         hush(0.3)
-        guard on else { return }
+        guard on, let player = try? AVAudioPlayer(contentsOf: folder.appendingPathComponent(name + ".m4a")) else { return }
+        player.prepareToPlay()
         next = Task { [weak self] in
             if start < 0 { try? await Task.sleep(for: .seconds(-start)) }
-            guard !Task.isCancelled, let self, let player = player(name) else { return }
+            guard !Task.isCancelled, let self else { return }
             player.currentTime = max(0, start)
             player.volume = start > 0.5 ? 0 : 1
             player.play()
@@ -120,40 +137,20 @@ final class Sounds {
         }
     }
 
-    enum Small: String, CaseIterable { case on, off, door, hoot, paper, fold }
-    func play(_ small: Small, volume: Float = 1) { strike(small.rawValue, volume: volume) }
-
-    func step(_ volume: Float = 1) {
-        foot = (foot + 1) % 4
-        strike("step-\(foot)", volume: volume)
+    func play(_ small: Small, volume: Float = 1, after delay: TimeInterval = 0) {
+        if on { band.play(small, volume, after: delay) }
     }
 
     /// One glass note, in tune with whatever's playing. Higher up the wall is higher up the scale.
     func glass(_ tune: String, height: Double, side: Double) {
-        guard let scale = score?.glass[tune], !scale.isEmpty else { return }
+        guard on, let scale = score?.glass[tune], !scale.isEmpty else { return }
         let key = scale[min(scale.count - 1, max(0, Int(height * Double(scale.count))))]
-        strike("glass-\(key)", volume: 0.9, side: Float(side) * 0.7)
+        band.glass(Double(key), 0.9, side: Float(side) * 0.7)
     }
 
-    /// Have the quick ones open already, so they're there the moment they're wanted.
+    /// Have them open already, so they're there the moment they're wanted.
     func warm() {
-        for name in ["step-0", "step-1", "step-2", "step-3", "on", "off"] { player(name)?.prepareToPlay() }
-    }
-
-    private func strike(_ name: String, volume: Float = 1, side: Float = 0) {
-        guard on, let player = player(name) else { return }
-        player.currentTime = 0
-        player.volume = volume
-        player.pan = side
-        player.play()
-    }
-
-    /// One that's free, or another one.
-    private func player(_ name: String) -> AVAudioPlayer? {
-        if let free = ready[name]?.first(where: { !$0.isPlaying }) { return free }
-        if let all = ready[name], all.count > 3 { return all.first }
-        guard let player = try? AVAudioPlayer(contentsOf: folder.appendingPathComponent(name + ".m4a")) else { return nil }
-        ready[name, default: []].append(player)
-        return player
+        let house: [Small] = [.on, .off, .step, .door, .hoot, .paper, .fold, .knock]
+        Task { await band.open(house.flatMap(\.files)) }
     }
 }

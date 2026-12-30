@@ -35,6 +35,9 @@ final class Senses {
     /// Whether the ring switch is probably keeping us quiet.
     func hushed() async -> Bool { await sounds.hushed() }
 
+    /// We've gone, so whatever was playing before we came in can carry on.
+    func handBack() async { await sounds.handBack() }
+
     func hear(_ cue: Museum.Cue, turn: Int = 0) {
         switch cue {
         case .leave:
@@ -71,7 +74,7 @@ final class Senses {
         let now = CACurrentMediaTime()
         guard now - lastStep > 0.1 else { return }
         lastStep = now
-        sounds.step(mine ? 1 : 0.7)
+        sounds.play(.step, volume: mine ? 1 : 0.7)
         // Ten taps a second is a buzz, and nobody walks like that.
         if mine, now - lastFelt > 0.17 {
             lastFelt = now
@@ -89,11 +92,8 @@ final class Senses {
 
     func closer() {
         touch.feel(Touch.closer)
-        sounds.step(0.8)
-        Task {
-            try? await Task.sleep(for: .seconds(0.2))
-            sounds.step(0.9)
-        }
+        sounds.play(.step, volume: 0.8)
+        sounds.play(.step, volume: 0.9, after: 0.2)
     }
     func hoot() {
         hooted = CACurrentMediaTime()
@@ -109,10 +109,14 @@ final class Senses {
             rustle(open)
         }
     }
-    private func rustle(_ open: Bool) { touch.feel(Touch.paper); sounds.play(open ? .paper : .fold) }
+    private func rustle(_ open: Bool) { touch.feel(open ? Touch.paper : Touch.fold); sounds.play(open ? .paper : .fold) }
 
-    /// The clock coming down on your card. It's your card, so you feel it.
-    func stamp() { touch.feel(Touch.off); sounds.step(1) }
+    /// The clock coming down on your card, and the card coming away from it. It's your card, so you feel it.
+    func stamp() {
+        touch.feel(Touch.stamp)
+        sounds.play(.knock)
+        sounds.play(.paper, volume: 0.6)
+    }
     /// The one on the desk, when you ask to be rung.
     func bell(_ on: Bool) { touch.feel(on ? Touch.glass : Touch.off); sounds.play(on ? .on : .off, volume: 0.5) }
     /// One of the doors at the desk.

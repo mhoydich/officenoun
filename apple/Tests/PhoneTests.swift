@@ -61,15 +61,18 @@ final class PhoneTests: XCTestCase {
             let tune = try AVAudioPlayer(contentsOf: sounds.appendingPathComponent(name + ".m4a"))
             XCTAssertEqual(tune.duration, Round.each, accuracy: 0.2, name)
             XCTAssertTrue(notes.count > 8 && notes.allSatisfy { $0.at >= 0 && $0.at < tune.duration }, name)
-            for key in try XCTUnwrap(score.glass[name], name) { XCTAssertNoThrow(try AVAudioPlayer(contentsOf: sounds.appendingPathComponent("glass-\(key).m4a"))) }
+            XCTAssertTrue(try XCTUnwrap(score.glass[name], name).allSatisfy(Band.keys.contains), "\(name) wants a glass we haven’t got")
         }
         // They take turns, and between them every one of them gets played.
         let band = Sounds(folder: sounds), turns = Picture.Kind.allCases.flatMap { kind in (0..<12).map { band.tune(for: kind, turn: $0) } }
         XCTAssertEqual(Set(turns), Set(score.tunes.keys))
         XCTAssertTrue(Picture.Kind.allCases.allSatisfy { band.tune(for: $0, turn: 0) == $0.rawValue })
-        for small in Sounds.Small.allCases.map(\.rawValue) + (0..<4).map({ "step-\($0)" }) + ["air"] {
-            XCTAssertNoThrow(try AVAudioPlayer(contentsOf: sounds.appendingPathComponent(small + ".m4a")), small)
-        }
+        // Everything the code can ask for has a file, and there isn't a file that nobody asks for.
+        let small = Small.allCases.flatMap(\.files) + Band.keys.map { "glass-\($0)" } + score.tunes.keys, asked = Set(small.map { $0 + ".m4a" } + ["air.wav", "nothing.wav", "Score.json"])
+        let there = Set(try FileManager.default.contentsOfDirectory(at: sounds, includingPropertiesForKeys: nil, options: .skipsHiddenFiles).map(\.lastPathComponent))
+        XCTAssertEqual(asked.subtracting(there), [], "there’s no file for these")
+        XCTAssertEqual(there.subtracting(asked), [], "nobody asks for these")
+        for name in there.subtracting(["Score.json"]) { XCTAssertNoThrow(try AVAudioPlayer(contentsOf: sounds.appendingPathComponent(name)), name) }
         XCTAssertEqual(try AVAudioPlayer(contentsOf: sounds.appendingPathComponent("nothing.wav")).duration, 0.25, accuracy: 0.01)
         XCTAssertNotNil(Bundle.main.url(forResource: "PrivacyInfo", withExtension: "xcprivacy"))
         let plugins = try XCTUnwrap(Bundle.main.builtInPlugInsURL)
@@ -132,6 +135,79 @@ final class PhoneTests: XCTestCase {
         }
         XCTAssertEqual(most, 0, "not a speck")
         XCTAssertGreaterThan(beside, 0.02, "and there’s plenty just underneath")
+    }
+
+    // MARK: The band
+
+    @MainActor func testNobodyDoesAThingTheSameWayTwice() throws {
+        let band = Band(folder: try phone().appendingPathComponent("Sounds")), steps = (0..<200).map { _ in band.play(.step) }
+        XCTAssertEqual(Set(steps), Set(0..<8))
+        for (last, next) in zip(steps, steps.dropFirst()) { XCTAssertNotEqual(last % 2, next % 2, "left, right, left, right") }
+        for (last, next) in zip(steps, steps.dropFirst(2)) { XCTAssertNotEqual(last, next, "that foot did that one last time") }
+        for small in Small.allCases where small.takes > 1 && small != .step {
+            let takes = (0..<60).map { _ in band.play(small) }
+            XCTAssertEqual(Set(takes), Set(0..<small.takes), small.rawValue)
+            XCTAssertTrue(zip(takes, takes.dropFirst()).allSatisfy { $0 != $1 }, small.rawValue)
+        }
+    }
+
+    /// You feel a thing when you hear it. Put another sound in, and this says which bumps have to move, and where its knocks are.
+    @MainActor func testYouFeelItWhenYouHearIt() throws {
+        let sounds = try phone().appendingPathComponent("Sounds")
+        // The clock's second bump is the paper.
+        let felt: [(Small, [Touch.Bump])] = [
+            (.step, Touch.step), (.on, Touch.lamp), (.off, Touch.off), (.door, Touch.door), (.paper, Touch.paper), (.fold, Touch.fold), (.knock, Array(Touch.stamp.prefix(1))),
+            (.hoot, Touch.hoot), (.ow, Touch.ow), (.saw, Touch.saw), (.stood, Touch.stood)
+        ]
+        XCTAssertEqual(Touch.landings.count, Small.clink.takes)
+        var pairs = Array(zip(Small.clink.files, Touch.landings))
+        for (small, bumps) in felt { pairs += small.files.map { ($0, bumps) } }
+        for (name, bumps) in pairs {
+            let file = try AVAudioFile(forReading: sounds.appendingPathComponent(name + ".m4a")), page = try XCTUnwrap(AVAudioPCMBuffer(pcmFormat: file.processingFormat, frameCapacity: AVAudioFrameCount(file.length)))
+            try file.read(into: page)
+            let sound = UnsafeBufferPointer(start: try XCTUnwrap(page.floatChannelData)[0], count: Int(page.frameLength)), tick = Int(file.processingFormat.sampleRate / 500)
+            // How much of it there is, every two thousandths of a second.
+            let row: [Float] = stride(from: 0, to: sound.count - tick, by: tick).map { from in sound[from..<from + tick].reduce(0) { $0 + $1 * $1 } / Float(tick) }
+            func much(_ from: Int, _ ticks: Int) -> Float { row[min(row.count, max(0, from))..<min(row.count, max(0, from + ticks))].reduce(0, +) / Float(ticks) }
+            /// How much louder it suddenly gets. If it doesn't, that's 1 or less.
+            func jump(_ at: Int) -> Float { (much(at, 5) / max(4e-6, much(at - 7, 6))).squareRoot() }
+            let top = row.indices.map { much($0, 5) }.max() ?? 0
+            let knocks = row.indices.filter { at in much(at, 5) > top / 150 && jump(at) > 1.5 && (max(0, at - 10)...at + 10).allSatisfy { jump($0) <= jump(at) } }.map { Double($0) / 500 }
+            for bump in bumps {
+                let at = Int((bump.at * 500).rounded())
+                if bump.lasts > 0 {
+                    XCTAssertGreaterThan(much(at, Int(bump.lasts * 500)), top / 16, "\(name): there’s nothing to hear from \(bump.at) for \(bump.lasts) s")
+                } else {
+                    XCTAssertGreaterThan((max(0, at - 6)...at + 6).map(jump).max() ?? 0, 1.2, "\(name): there’s a bump at \(bump.at) s and no knock. Its knocks are at \(knocks)")
+                }
+            }
+        }
+    }
+
+    /// A finger on a glass is made up while it's playing, and each bit of it shoves the next. So it mustn't run away with itself, and it has to stop when it's told to.
+    @MainActor func testAGlassOnlyHumsWhileItsRubbed() throws {
+        var heard: Band?
+        Band.byHand = { heard = $0 }
+        defer { Band.byHand = nil }
+        Band(folder: try phone().appendingPathComponent("Sounds")).insist()
+        let band = try XCTUnwrap(heard)
+        func loudest(_ seconds: Double) -> Float { let sound = band.pull(Int(seconds * Mixer.rate)); return (sound.left + sound.right).map(abs).max() ?? 0 }
+        XCTAssertEqual(loudest(0.1), 0)
+        // As low, as high and as loud as the games ever ask for, and a bit more.
+        for key in stride(from: 50.0, through: 90, by: 4) {
+            band.hum(key, 0.13)
+            _ = loudest(0.5)
+            let loud = loudest(0.2)
+            XCTAssertTrue(loud > 0.03 && loud < 0.5, "\(key) is \(loud)")
+        }
+        band.hum(60, 0)
+        _ = loudest(2)
+        XCTAssertLessThan(loudest(0.1), 0.001, "it’s let go")
+        band.buzz(0.035)
+        XCTAssertGreaterThan(loudest(0.5), 0.01)
+        band.hush()
+        _ = loudest(0.5)
+        XCTAssertLessThan(loudest(0.1), 0.001, "the lamp’s off")
     }
 
     // MARK: The round, and wandering off
@@ -345,6 +421,7 @@ final class PhoneTests: XCTestCase {
         for piece in [pieces.head, pieces.body, pieces.frames] { XCTAssertEqual(piece?.width, 384) }
         var heard: Band?
         Band.byHand = { heard = $0 }
+        Band.manners = .asked // whoever had the museum last may have left the sound off
         defer { Band.byHand = nil }
         let shift = Shift(band: Band(folder: folder.appendingPathComponent("Sounds")))
         shift.begin()
@@ -365,6 +442,7 @@ final class PhoneTests: XCTestCase {
         Look.bringFonts(from: folder)
         var heard: Band?
         Band.byHand = { heard = $0 }
+        Band.manners = .asked // whoever had the museum last may have left the sound off
         Flip.fixed = [false, false, true]
         defer { (Band.byHand, Flip.fixed) = (nil, []) }
         let flip = Flip(band: Band(folder: folder.appendingPathComponent("Sounds")))

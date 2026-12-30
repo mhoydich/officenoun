@@ -60,9 +60,9 @@ final class Shift {
             return band.carryOn()
         }
         band.start() // however they left the room, until somebody says goodnight
-        band.warm(["on", "off", "hoot"] + [65, 67, 69, 70, 72, 74, 76, 77, 79, 81, 82, 84, 86, 88, 89].map { "glass-\(max(72, $0))" })
+        band.warm([.on, .off, .yawn, .saw, .ow], glass: [65, 67, 69, 70, 72, 74, 76, 77, 79, 81, 82, 84, 86, 88, 89])
         go(.hello, [Self.rules.joined(separator: "\n")])
-        band.play("on")
+        band.play(.on, 0.47)
         idle = true
     }
 
@@ -72,7 +72,7 @@ final class Shift {
         band.insist()
         go(.goodnight, ["goodnight."])
         touch.feel(Touch.lamp)
-        band.play("hoot", 0.8, bend: 0.72, after: 2.2)
+        band.play(.yawn, 0.44, after: 2.2)
         shine(true)
     }
 
@@ -84,15 +84,15 @@ final class Shift {
             let looks = night.looks(by: time - Night.grace)
             band.hush()
             go(.got, ["ow. you win.", "that took you \(time / 1000) seconds. i\u{a0}looked \(looks == 1 ? "once" : looks == 2 ? "twice" : "\(looks) times").", "stand by me this time, and shout if anybody moves."])
-            touch.feel(Touch.hoot)
-            band.play("on")
-            band.play("hoot", 1, bend: 1.12, after: 0.18)
+            touch.feel(Touch.lamp + Touch.ow.after(0.18))
+            band.play(.on, 0.47)
+            band.play(.ow, 0.55, after: 0.18)
             for (i, key) in [77.0, 81, 84, 89].enumerated() { band.glass(key, 0.7, after: 0.9 + Double(i) * 0.11) }
         } else if time < night.dawn {
             saw = CACurrentMediaTime()
             line = "i saw that. back to the wall."
-            touch.feel(Touch.off)
-            band.play("hoot", 1, bend: 1.3)
+            touch.feel(Touch.saw)
+            band.play(.saw, 0.55)
         }
     }
 
@@ -123,7 +123,7 @@ final class Shift {
         saw = -100
         lines = says
         line = says.first
-        band.hum(47, 0)
+        band.buzz(0)
     }
 
     private func tick() {
@@ -141,7 +141,7 @@ final class Shift {
                 notes = MusicBox.play(night)
                 played = -1
                 go(.asleep, [])
-                band.play("off")
+                band.play(.off, 0.28)
             }
         case .asleep:
             if CACurrentMediaTime() - saw > 3 { line = nil }
@@ -155,12 +155,12 @@ final class Shift {
                 band.glass(Double(note.key), Float(note.strength) * 1.5, side: Float(note.key - 80) / 40, after: wait)
             }
             for nap in night.naps {
-                if due(nap.lamp) { band.play("on", 1, after: Double(nap.lamp - now) / 1000) }
-                if due(nap.until), nap.until < night.dawn { band.play("off", 0.9, after: Double(nap.until - now) / 1000) }
+                if due(nap.lamp) { band.play(.on, 0.47, after: Double(nap.lamp - now) / 1000) }
+                if due(nap.until), nap.until < night.dawn { band.play(.off, 0.25, after: Double(nap.until - now) / 1000) }
             }
             played = soon
             // A lamp that's on is the only thing in the room making a noise.
-            band.hum(47, night.face(at: now).lamp ? 0.035 : 0)
+            band.buzz(night.face(at: now).lamp ? 0.035 : 0)
             if now >= night.dawn {
                 go(.morning, ["good morning. nobody got me.", "you can go a bit faster than that."])
                 for (i, key) in [65.0, 72, 77, 81].enumerated() { band.glass(key, 0.6, after: Double(i) * 0.09) }
@@ -236,4 +236,9 @@ final class Shift {
         }
         return min(1, glow)
     }
+}
+
+extension Touch {
+    static let ow = [Bump(at: 0.01, strength: 0.25, sharpness: 0.1, lasts: 0.05), Bump(at: 0.095, strength: 0.42, sharpness: 0.1, lasts: 0.2)]
+    static let saw = [Bump(at: 0.005, strength: 0.42, sharpness: 0.3, lasts: 0.15)]
 }
