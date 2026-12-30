@@ -148,6 +148,32 @@ final class PhoneHands: XCTestCase {
         XCTAssertTrue(app.buttons["The owl"].waitForExistence(timeout: ages), only(app))
     }
 
+    @MainActor func testTheresAMagazineByTheWayOut() {
+        let app = enter()
+        app.buttons["The owl"].tap()
+        let take = app.buttons["one magazine, free, the winter issue, take one"], out = app.buttons["Back to the museum"]
+        XCTAssertTrue(app.buttons["close leaflet"].waitForExistence(timeout: ages))
+        for _ in 0..<40 where !take.isHittable { app.swipeUp(velocity: .fast) }
+        XCTAssertTrue(take.isHittable, "at the foot of his map; \(only(app))")
+        take.tap()
+        func page(_ number: Int) -> XCUIElement { app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", "page \(number) of 16")).firstMatch }
+        XCTAssertTrue(page(1).waitForExistence(timeout: ages), "it comes up the table; \(only(app))")
+        /// Takes the paper by one edge and pulls it nearly to the other.
+        func turn(_ on: Bool) {
+            func edge(_ right: Bool) -> XCUICoordinate { glass(app).coordinate(withNormalizedOffset: CGVector(dx: right ? 0.95 : 0.05, dy: 0.6)) }
+            edge(on).press(forDuration: 0.1, thenDragTo: edge(!on))
+        }
+        sleep(1)
+        turn(true)
+        XCTAssertTrue(page(2).waitForExistence(timeout: ages), "it turns; \(only(app))")
+        turn(true)
+        XCTAssertTrue(page(3).waitForExistence(timeout: ages), "and again; \(only(app))")
+        turn(false)
+        XCTAssertTrue(page(2).waitForExistence(timeout: ages), "and back; \(only(app))")
+        out.tap()
+        XCTAssertTrue(app.buttons["The owl"].waitForExistence(timeout: ages), only(app))
+    }
+
     @MainActor func testItsATelevisionOnItsSide() {
         let app = enter(), room = app.buttons["Back to the room"], close = app.buttons["close leaflet"]
         // An iPad stays upright, so there it's behind its button.

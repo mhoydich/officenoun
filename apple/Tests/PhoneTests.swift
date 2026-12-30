@@ -299,10 +299,11 @@ final class PhoneTests: XCTestCase {
             let house = House(library: library, folder: resources, museum: museum, memory: memory)
             let views: [(String, AnyView)] = [
                 ("room", AnyView(Room(museum: museum, senses: house.senses, day: 127))),
-                ("map", AnyView(Leaflet(museum: museum, visitor: nil, go: { _ in }, postcards: {}, shop: {}, help: {}, privacy: {}))),
+                ("map", AnyView(Leaflet(museum: museum, visitor: nil, go: { _ in }, postcards: {}, magazine: {}, shop: {}, help: {}, privacy: {}))),
                 ("pass", AnyView(Pass(roster: library.roster))),
                 ("cards", AnyView(Postcards(library: library))),
-                ("shop", AnyView(Shop(folder: resources, breeze: house.senses.breeze) {}))
+                ("shop", AnyView(Shop(folder: resources, breeze: house.senses.breeze) {})),
+                ("magazine", AnyView(Magazine(issue: Issue(folder: resources, roster: library.roster), breeze: house.senses.breeze) {}))
             ]
             for (name, view) in views {
                 for type in [DynamicTypeSize.large, .accessibility3] {
@@ -406,6 +407,214 @@ final class PhoneTests: XCTestCase {
         XCTAssertLessThan(solid(6, 6), 0.05, "and nothing where it isn’t")
         flip.close()
         XCTAssertEqual(heard?.playing, false)
+    }
+
+    // MARK: The magazine
+
+    @MainActor func testEverythingTheMagazineNeedsIsInTheApp() async throws {
+        XCTAssertTrue(Issue.count == 16 && Issue.count % 4 == 0, "or there’s nothing to put the staples through")
+        let folder = try phone(), issue = Issue(folder: folder, roster: try library().roster)
+        for small in ["slide", "pat", "leaf", "page", "away", "cross", "plate", "shh", "tick", "tock"] {
+            XCTAssertNoThrow(try AVAudioPlayer(contentsOf: folder.appendingPathComponent("Sounds/\(small).m4a")), small)
+        }
+        XCTAssertGreaterThan(issue.everybody.count, 100)
+        XCTAssertTrue(issue.everybody.allSatisfy { issue.who($0) != nil }, "anybody can be in it")
+        let built = await PaperPainter.kit.value
+        XCTAssertTrue(built != nil || MTLCreateSystemDefaultDevice() == nil, "the paper didn’t compile")
+        // Every page is a page, whatever size of phone and lettering.
+        Look.bringFonts(from: folder)
+        for size in [CGSize(width: 355, height: 587), CGSize(width: 420, height: 822)] {
+            for type in [DynamicTypeSize.large, .xxxLarge, .accessibility5] {
+                for page in 1...Issue.count {
+                    let host = UIHostingController(rootView: Leaf(number: page, issue: issue).dynamicTypeSize(type))
+                    host.view.frame = CGRect(origin: .zero, size: size)
+                    host.view.layoutIfNeeded()
+                    XCTAssertLessThanOrEqual(host.sizeThatFits(in: size).width, size.width + 1, "page \(page) at \(size) \(type)")
+                }
+            }
+        }
+    }
+
+    @MainActor private func until(_ done: () -> Bool) async throws { for _ in 0..<400 where !done() { try await Task.sleep(for: .milliseconds(50)) } }
+
+    /// The magazine on a table of its own, and whoever's turning the pages, once they've got something printed.
+    @MainActor private func open(_ issue: Issue, _ size: CGSize, onDone: @escaping () -> Void = {}) async throws -> (window: UIWindow, turner: PageTurner) {
+        let window = UIWindow(windowScene: try XCTUnwrap(UIApplication.shared.connectedScenes.first as? UIWindowScene))
+        window.frame = CGRect(origin: .zero, size: size)
+        window.rootViewController = UIHostingController(rootView: Magazine(issue: issue, breeze: Breeze(), onDone: onDone))
+        window.isHidden = false
+        func find(_ from: UIViewController?) -> PageTurner? { from as? PageTurner ?? from?.children.lazy.compactMap(find).first }
+        try await until { find(window.rootViewController)?.press?.has(issue.page + 1, sharp: true) == true }
+        return (window, try XCTUnwrap(find(window.rootViewController)))
+    }
+
+    /// A page printed by hand, so we know what's on it: a check, and a red patch where somebody's going to take hold.
+    private func printed(_ table: Tabletop, _ ink: SIMD3<UInt8>, red: CGPoint, on device: MTLDevice) throws -> (art: MTLTexture, dots: [UInt8]) {
+        let wide = Int(table.page.width), high = Int(table.page.height)
+        var dots = [UInt8](repeating: 255, count: wide * high * 4)
+        for y in 0..<high {
+            for x in 0..<wide {
+                let patch = abs(Double(x) - red.x) < 14 && abs(Double(y) - red.y) < 14, light = (x / 24 + y / 24) % 2 == 0
+                let color = patch ? SIMD3<UInt8>(200, 30, 20) : light ? ink : SIMD3(ink.x / 2, ink.y / 2, ink.z / 2), at = (y * wide + x) * 4
+                (dots[at], dots[at + 1], dots[at + 2]) = (color.z, color.y, color.x)
+            }
+        }
+        let art = try XCTUnwrap(device.makeTexture(descriptor: .texture2DDescriptor(pixelFormat: .bgra8Unorm, width: wide, height: high, mipmapped: false)))
+        art.replace(region: MTLRegionMake2D(0, 0, wide, high), mipmapLevel: 0, withBytes: dots, bytesPerRow: wide * 4)
+        return (art, dots)
+    }
+
+    /// The page you touch gives way to a picture of itself when it lifts, and comes back when it lands. Nobody should be able to tell.
+    @MainActor func testNobodySeesThePageAndItsPictureChangePlaces() async throws {
+        let built = await PaperPainter.kit.value
+        guard let kit = built else { return XCTAssertNil(MTLCreateSystemDefaultDevice(), "the paper didn’t compile") }
+        let table = Tabletop(size: CGSize(width: 393, height: 852), top: 59, bottom: 34), held = CGPoint(x: 330, y: 500), page = table.page
+        let plan = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: PaperPainter.format, width: 393, height: 852, mipmapped: false)
+        plan.usage = [.renderTarget, .shaderRead]
+        plan.storageMode = .shared
+        let glass = try XCTUnwrap(kit.device.makeTexture(descriptor: plan)), painter = PaperPainter(kit: kit, papers: Array(repeating: SIMD3(1, 1, 1), count: Issue.count))
+        let four = try printed(table, SIMD3(240, 230, 200), red: held, on: kit.device), five = try printed(table, SIMD3(40, 90, 220), red: CGPoint(x: -99, y: 0), on: kit.device)
+        func paint(_ scene: PaperScene) -> [UInt8] {
+            painter.paint(scene, picture: { $0 == 4 ? four.art : $0 == 5 ? five.art : nil }, onto: glass) { $0.commit(); $0.waitUntilCompleted() }
+            var dots = [UInt8](repeating: 0, count: 393 * 852 * 4)
+            glass.getBytes(&dots, bytesPerRow: 393 * 4, from: MTLRegionMake2D(0, 0, 393, 852), mipmapLevel: 0)
+            return dots
+        }
+        func dot(_ dots: [UInt8], _ x: Double, _ y: Double) -> [Int] { let at = (Int(page.minY + y) * 393 + Int(page.minX + x)) * 4; return (0..<4).map { Int(dots[at + $0]) } }
+
+        var scene = PaperScene(table: table, lying: 4, tilt: SIMD2(0.5, -0.4))
+        let picture = paint(scene)
+        scene.open = 1
+        let hole = paint(scene)
+        var most = 0.0
+        for y in 0..<Int(page.height) {
+            for x in 0..<Int(page.width) {
+                let at = ((Int(page.minY) + y) * 393 + Int(page.minX) + x) * 4, under = (y * Int(page.width) + x) * 4, through = Double(255 - Int(hole[at + 3])) / 255
+                for ink in 0..<3 { most = max(most, abs(Double(hole[at + ink]) + through * Double(four.dots[under + ink]) - Double(picture[at + ink]))) }
+            }
+        }
+        XCTAssertLessThan(most, 3, "out of 255, on the worst dot of the worst ink")
+        XCTAssertLessThan(dot(hole, 180, 370)[3], 60, "it’s the real page you’re looking at")
+        XCTAssertEqual(dot(hole, -6, 370)[3], 255, "and a real table round it")
+
+        // Somebody lifts it. What was under their finger still is, the staples hold, and past the bend there's the next page.
+        let size = SIMD2(Double(page.width), Double(page.height)), grab = SIMD2(330.0, 500.0)
+        (scene.lying, scene.open) = (5, 0)
+        scene.sheets = [.init(page: 4, fold: Fold(grab: grab, hand: grab + SIMD2(-30, -8), size: size), gone: 0.05)]
+        let lifted = paint(scene), under = dot(lifted, 300, 492)
+        XCTAssertGreaterThan(under[2], under[1] + 60, "red, where the finger is")
+        for y in stride(from: 20.0, to: 740, by: 60) {
+            for (now, before) in zip(dot(lifted, 2, y), dot(picture, 2, y)) { XCTAssertLessThan(abs(now - before), 4, "it’s come off the staples") }
+        }
+        scene.sheets = [.init(page: 4, fold: Fold(grab: grab, hand: SIMD2(-120, 500), size: size), gone: 0.7)]
+        let over = dot(paint(scene), 300, 370)
+        XCTAssertGreaterThan(over[0], over[2] + 20, "the next page is blue")
+    }
+
+    @MainActor func testTheMagazineOpensTurnsAndGoesBack() async throws {
+        let built = await PaperPainter.kit.value
+        guard built != nil else { return XCTAssertNil(MTLCreateSystemDefaultDevice(), "the paper didn’t compile") }
+        var heard: Band?, home = false
+        Band.byHand = { heard = $0 }
+        defer { Band.byHand = nil }
+        let issue = Issue(folder: try phone(), roster: try library().roster, page: 3)
+        let (window, turner) = try await open(issue, CGSize(width: 852, height: 393)) { home = true }
+        defer { window.isHidden = true }
+
+        // The phone's on its side when it sets off, and somebody stands it up on the way. It's a different piece of paper, but it isn't a blank one.
+        window.frame = CGRect(x: 0, y: 0, width: 393, height: 852)
+        window.layoutIfNeeded()
+        // And they ask for another page before it's got there.
+        issue.wanted = 5
+        try await until { turner.press?.picture(3) != nil || issue.page != 3 }
+        XCTAssertNotNil(turner.press?.picture(3), "it came up the table with nothing on it")
+        try await until { issue.page == 5 }
+        XCTAssertEqual(issue.page, 5)
+        XCTAssertGreaterThan(heard?.pull(48_000).left.map(abs).max() ?? 0, 0.02, "you can hear it")
+        let wide = window.bounds.width
+        try await Task.sleep(for: .seconds(1))
+
+        // Taken by the edge, pulled over, and let go of.
+        turner.touch(CGPoint(x: wide - 16, y: 500))
+        turner.hold(from: CGPoint(x: wide - 16, y: 500), to: CGPoint(x: wide - 16, y: 500))
+        for step in 1...20 {
+            turner.pull(to: CGPoint(x: wide - 16 - Double(step) * 14, y: 500))
+            try await Task.sleep(for: .milliseconds(16))
+        }
+        XCTAssertEqual(issue.page, 5, "not until you let go")
+        turner.letGo(CGPoint(x: wide - 296, y: 500), speed: .zero, moved: true)
+        try await until { issue.page == 6 }
+        XCTAssertEqual(issue.page, 6)
+
+        // The phone changes shape halfway through a riffle, and it's flat on the page it was going to.
+        issue.wanted = 14
+        try await Task.sleep(for: .milliseconds(400))
+        XCTAssertEqual(issue.page, 6)
+        window.frame = CGRect(x: 0, y: 0, width: 375, height: 667)
+        window.layoutIfNeeded()
+        try await until { issue.page != 6 }
+        XCTAssertEqual(issue.page, 14)
+
+        issue.putBack = true
+        try await until { home }
+        XCTAssertTrue(home, "and it’s back on the rack")
+    }
+
+    /// Somebody can be quicker than the printer, and they still don't get shown a page with nothing on it.
+    @MainActor func testNobodyGetsABlankPage() async throws {
+        let built = await PaperPainter.kit.value
+        guard built != nil else { return XCTAssertNil(MTLCreateSystemDefaultDevice(), "the paper didn’t compile") }
+        Band.byHand = { _ in }
+        defer { Band.byHand = nil }
+        let issue = Issue(folder: try phone(), roster: try library().roster, page: 5)
+        let (window, turner) = try await open(issue, CGSize(width: 393, height: 852)), press = try XCTUnwrap(turner.press)
+        defer { window.isHidden = true }
+        let edge = CGPoint(x: 377, y: 500)
+        func touch(_ times: Int) {
+            for _ in 0..<times {
+                turner.hold(from: edge, to: edge)
+                turner.letGo(edge, speed: .zero, moved: false)
+                XCTAssertEqual(turner.turning.seen.filter { press.picture($0) == nil }, [], "there’s nothing on these")
+            }
+        }
+
+        // Three quick touches the moment it's down. There are only two pages printed by then.
+        try await until { turner.mine(edge) }
+        touch(3)
+        try await until { issue.page == 8 }
+        XCTAssertEqual(issue.page, 8)
+
+        // A page can say something's changed as often as it likes. If nothing has, the rest of them get done all the same.
+        func again(_ same: inout Fortnight) {}
+        try await until { again(&issue.fortnight); return (1...Issue.count).allSatisfy { press.has($0, sharp: false) } }
+        XCTAssertEqual((1...Issue.count).filter { !press.has($0, sharp: false) }, [], "these never got printed")
+
+        // The ones a long way off only have small pictures. It doesn't land on one of those.
+        XCTAssertFalse(press.has(12, sharp: true))
+        touch(4)
+        try await until { issue.page == 12 }
+        XCTAssertTrue(issue.page == 12 && press.has(12, sharp: true), "it came down on a small one")
+    }
+
+    /// The phone always says when a finger's gone. If it ever forgot to, nobody could turn another page.
+    @MainActor func testAFingerThatGoesMissingLetsGo() {
+        final class Reader: Grip.Hands {
+            var holding = false
+            func mine(_ spot: CGPoint) -> Bool { true }
+            func busy(_ spot: CGPoint) -> Bool { false }
+            func scrolls(_ spot: CGPoint) -> Bool { false }
+            func touch(_ spot: CGPoint) {}
+            func hold(from: CGPoint, to: CGPoint) { holding = true }
+            func pull(to spot: CGPoint) {}
+            func letGo(_ spot: CGPoint, speed: CGVector, moved: Bool) { holding = false }
+        }
+        let reader = Reader(), grip = Grip(hands: reader), page = UIView()
+        page.addGestureRecognizer(grip)
+        grip.touchesBegan([UITouch()], with: UIEvent())
+        XCTAssertTrue(reader.holding)
+        // Nobody hears from that one again, and here comes another.
+        grip.touchesBegan([UITouch()], with: UIEvent())
+        XCTAssertFalse(reader.holding, "it’s still waiting for the first one")
     }
 
     // MARK: The air field
@@ -826,6 +1035,52 @@ final class PhoneTests: XCTestCase {
         zoe.leave()
         let gone = await within(10) { television.players.count == 1 }
         XCTAssertTrue(gone)
+    }
+
+    // MARK: The back of the magazine
+
+    @MainActor func testEverybodyAtTheBackIsInTheApp() throws {
+        let folder = try phone(), issue = Issue(folder: folder, roster: try library().roster), table = Array(Squad.suits.joined())
+        for name in table + ["cow", "book"] { XCTAssertTrue(issue.everybody.contains(name), "nobody’s called \(name)") }
+        for name in table + ["cow", "owl", Squad.you] { XCTAssertNotNil(Cutouts.of(name, issue), name) }
+        XCTAssertNotNil(Props.opened(issue))
+        XCTAssertNotNil(Props.reader(issue))
+        XCTAssertNotNil(issue.office, "he’s in with the television’s drawings")
+        for small in ["chair", "chair-out", "chair-back", "pen", "lead", "rubber"] + DoorStage.sounds {
+            XCTAssertNoThrow(try AVAudioPlayer(contentsOf: folder.appendingPathComponent("Sounds/\(small).m4a")), small)
+        }
+    }
+
+    /// Whatever somebody's drawn on page 13 is still there tomorrow, on this phone and nowhere else.
+    @MainActor func testTheDrawingIsStillThereTomorrow() async throws {
+        let usual = Drawer.file
+        Drawer.file = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { Drawer.file = usual }
+        await Drawer.shut()
+        XCTAssertTrue(Drawer.look() == nil, "nobody’s drawn anything")
+
+        var sketch = Sketch(fine: 3)
+        sketch.press(CGPoint(x: -120, y: 380), at: 0)
+        for step in 1...200 { sketch.move(CGPoint(x: -120 + Double(step) * 1.2, y: 380 + 90 * sin(Double(step) / 9)), at: Double(step) / 60) }
+        sketch.lift()
+        let folded = try XCTUnwrap(sketch.folded)
+        Drawer.put(sketch)
+        await Drawer.shut()
+        XCTAssertTrue(Drawer.look()?.patches.mapValues(\.lead) == sketch.patches.mapValues(\.lead), "it’s come back different")
+        XCTAssertEqual(try Drawer.file.resourceValues(forKeys: [.isExcludedFromBackupKey]).isExcludedFromBackup, true, "it’d turn up on their next phone")
+
+        sketch.rubOut()
+        Drawer.put(sketch)
+        await Drawer.shut()
+        XCTAssertTrue(Drawer.look() == nil, "it’s been rubbed out")
+        XCTAssertFalse(FileManager.default.fileExists(atPath: Drawer.file.path), "and it isn’t there underneath")
+
+        // Something's happened to the file. It's a blank page, and not half a drawing.
+        try folded.dropLast(40).write(to: Drawer.file)
+        await Drawer.shut()
+        XCTAssertTrue(Drawer.look() == nil, "half a drawing")
+        try FileManager.default.removeItem(at: Drawer.file)
+        await Drawer.shut()
     }
 
     // MARK: Paper

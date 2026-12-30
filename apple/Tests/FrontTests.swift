@@ -104,8 +104,8 @@ final class FrontTests: XCTestCase {
 
     /// A link's for something, so you're there, and there isn't a card. Nobody else's link does anything it didn't do before.
     @MainActor func testALinkTakesYouStraightThere() async throws {
-        let office = try Office(at: Self.busy, channels: [.walls]), museum = office.museum, was = Doorman.indoors
-        defer { office.shut(); Doorman.indoors = was }
+        let office = try Office(at: Self.busy, channels: [.walls]), museum = office.museum, was = (Doorman.indoors, Doorman.upright)
+        defer { office.shut(); (Doorman.indoors, Doorman.upright) = was }
         office.open()
         let ready = await within { office.bell.picked != nil }
         XCTAssertTrue(ready)
@@ -118,17 +118,17 @@ final class FrontTests: XCTestCase {
         XCTAssertFalse(Doorman.indoors)
         for room in ["colleagues", "lecture"] {
             try follow("officenoun://" + room)
-            let there = await within { Doorman.indoors && !museum.watched }
+            let there = await within { Doorman.indoors && !Doorman.upright && !museum.watched }
             XCTAssertTrue(there, room)
-            // The magazine's got its own way in, and for now that only means whatever's out is put away.
+            // The magazine goes on top of everything, so you're out of there and you're not in the museum either.
             try follow("officenoun://magazine/7")
-            let away = await within { !Doorman.indoors && museum.watched }
-            XCTAssertTrue(away, "out of \(room)")
+            let reading = await within { !Doorman.indoors && Doorman.upright && !museum.watched }
+            XCTAssertTrue(reading, "out of \(room)")
         }
         // This copy's only got the one channel, so the office is the desk.
         office.memory.removeObject(forKey: "desk")
         try follow("officenoun://office")
-        let back = await within { office.memory.bool(forKey: "desk") && !museum.watched }
+        let back = await within { office.memory.bool(forKey: "desk") && !Doorman.upright && !museum.watched }
         XCTAssertTrue(back)
         XCTAssertNil(office.lobby.arrival, "and it’s never late")
     }
