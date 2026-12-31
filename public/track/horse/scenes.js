@@ -47,7 +47,7 @@
   }
 
   // A different time and view of the coast for every horse. The practice light is independent of the live clock.
-  const hours = [16.4,6.8,10,15,12.8,8,17,18,14,6.3,15.7,11,16.65,6.5,13,8,11.8,12.2,16.95,21,17.05,12.5,10.4,8.3,7.1,15.4,16.2,16.8];
+  const hours = [16.4,6.8,10,15,12.8,8,17,18,14,6.3,15.7,11,16.65,6.5,13,8,11.8,12.2,16.95,21,17.05,12.5,10.4,8.3,7.1,15.4,16.2,16.8,17.4];
   function seaside(c, id, seconds, scroll, horizon) {
     const hour = hours[id] ?? 13;
     const ms = Date.UTC(2026,11,24,8) + hour*36e5;
@@ -185,6 +185,10 @@
     } else if (id === 27) {
       // on the rail, all day
       for (const [x, k] of [[740, 0], [826, 1], [908, 0]]) pixel(c, x, 372 - k * 6, 6, ["..rrr...", ".rrwkr..", ".rrrrcc.", ".gggrc..", "gGgggg..", "gGGggg..", "gGGGgg..", ".gGGgg..", "..gGg...", "..g.g...", "..gg....", "..GG...."], { r: "#e2402f", w: white, k: "#0b1533", c: "#ffd35c", g: "#3dbb5b", G: "#1f8a45" });
+    } else if (id === 28) {
+      // somewhere to sit
+      disc(c, 857, 726, 150, 22, "#ffb81f33"); disc(c, 857, 726, 96, 15, "#10353455");
+      pixel(c, 782, 572, 10, ["......y........", "......yy.......", "....y.yyo......", "....yyyoo.y....", "...oyyyyoyy....", "...ooyywyoo....", "..rooywwwyoor..", "..roowwwwwoor..", "..rroywwwyorr..", "...rroywyorr...", "....rrooorr....", ".bb..rrrrr..bb.", "..bbbb...bbbb..", "....bbbbbbb....", ".ddddd...ddddd."], { y: "#ffd35c", o: "#ff9a3d", r: "#e5391d", w: "#fff9e9", b: "#a5622c", d: "#6b3c17" });
     } else if (id === 17) {
       disc(c, 857, 726, 104, 16, "#10353455");
       pixel(c, 776, 600, 10, ["......ssss......",".....s....s.....","..gggwwwwwwggg..",".oooooooooooooo.","soosooooooooosso","soosobbbboooosso","sggsobbbbooogsso","soowooooooowosso","soosoooooowwosso","soosooooooooosso","sggsgggggggggssg",".ssssssssssssss.","..ss........ss.."],colors);

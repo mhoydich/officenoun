@@ -37,8 +37,10 @@ test("the full January card keeps the old entries, tickets and race number intac
   assert.equal(second.start,race.end); assert.equal(second.cutoff,race.cutoff);
   assert.deepEqual(plain(second.guests.map(g=>g.horse.name)).slice(0,2),["whizkinator","animal fries"]);
   // The rest are ours, named after the neighborhood. They step out for anybody who brings a horse, so their stalls still count as free.
-  assert.deepEqual(plain(second.guests.slice(2).map(g=>[g.horse.from,g.horse.yields])),Array(6).fill(["the neighborhood",true]));
-  assert.equal(second.guests.length,8); assert.equal(second.free,6);
+  // Borrowed ladder was the first to go, for a horse from Greece.
+  assert.deepEqual(plain(second.guests.slice(2).map(g=>[g.horse.from,g.horse.yields])),[...Array(3).fill(["the neighborhood",true]),["paraxenod",null],...Array(2).fill(["the neighborhood",true])]);
+  assert.equal(second.guests[5].horse.name,"floga"); assert.equal(cards.read("#2894-28",race.start).guest.stall,6); assert.equal(cards.read("#2894-25",race.start).guest,undefined);
+  assert.equal(second.guests.length,8); assert.equal(second.free,5);
   const stew = H[18];
   for (const pose of Object.values(w.HORSE_MAPS).flat()) {
     const colors = pose.map.split("\n").slice(1).flatMap((row,y) => Array.from(row,(k,x) => stew.markings(pose,x,y,k)));
@@ -106,7 +108,7 @@ test("practice draw, optional starts, sprint, photo and ranking all agree and le
     const id=k%H.length, game=P.practice(id,seed(k)), base=Array.from(game.times());
     assert.equal(game.runs[game.you],id); assert.equal(new Set(game.runs).size,8);
     const card = Object.values(w.GUEST_RACES).reverse().find(r => r.runs.includes(id));
-    assert.ok(card || !H[id].guest);
+    assert.ok(card || !H[id].guest || H[id].yields); // one of ours that has given up its stall has no race on Sunday
     if (card) assert.deepEqual([...game.runs].sort((a,b)=>a-b),[...card.runs].sort((a,b)=>a-b));
     assert.deepEqual(Array.from(P.practice(id,seed(k)).times()),base);
     game.leave(-1);game.leave(P.gateWindow+1);game.sprint(P.stretch-1);game.sprint(P.close);
