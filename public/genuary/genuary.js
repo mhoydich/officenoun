@@ -24,7 +24,8 @@
   [11, "2027-01-11T00:00:00-08:00", "day-eleven", "../envelope/", "read the envelope"],
   [12, "2027-01-12T00:00:00-08:00", "day-twelve", "../agree/", "read the terms"],
   [14, "2027-01-14T00:00:00-08:00", "day-fourteen", "../all-hands/", "put your hand up"],
-  [15, "2027-01-15T00:00:00-08:00", "day-fifteen", "../picture-day/", "comb his hair"]].forEach(function (p) {
+  [15, "2027-01-15T00:00:00-08:00", "day-fifteen", "../picture-day/", "comb his hair"],
+  [19, "2027-01-19T00:00:00-08:00", "day-nineteen", "../pop-quiz/", "take the quiz"]].forEach(function (p) {
   var box = document.querySelector('[data-d="' + p[0] + '"]');
   if (!box || Date.now() < Date.parse(p[1]) || document.getElementById(p[2])) return;
   var a = document.createElement("a"); a.id = p[2]; a.href = p[3]; a.textContent = p[4];
