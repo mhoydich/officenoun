@@ -2,6 +2,27 @@
  "paused": false,
  "items": [
   {
+   "id": "chess-1230-11",
+   "to": "2138453000633163970",
+   "who": "kmhoydich",
+   "text": "Qf6. the queen's come out to look at your horse too.\n\nshe's also standing in front of your wizard, who had such a nice view.\n\nyour move: officenoun.xyz/chess/#g=e2e4e7e5g1f3g8f6-b1c3b8c6f1c4f6e4-c3e4d7d5c4d3d5e4-d3e4f8d6e1g1e8g8-b2b3c8g4h2h3g4h5-c1b2d8f6&v=friend&me=w",
+   "picture": "https://officenoun.xyz/punched/chess-k-11.jpg",
+   "alt": "A blue chessboard where every piece is a Noun. Gold's second wizard has just gone to b2, in the corner with a long view across the board. Gray's queen has come out to f6 and she's in the way of it. She and gray's wizard on h5 are both looking at gold's horse on f3. It says: Qf6, now everybody's looking at the horse. Your move.",
+   "allow_link": true
+  },
+  {
+   "id": "chess-1230-11-links",
+   "after": "chess-1230-11",
+   "who": "kmhoydich",
+   "text": "while you think\n\ncode art, from friday: officenoun.xyz/genuary\na calendar for one person: pointcast.xyz/calendar\na sound garden: tonebloom.xyz\ncollect three: officenoun.xyz/annual-report/appendix\na stamp: passportz.xyz\naround here: elsegundo.xyz",
+   "picture": "https://officenoun.xyz/genuary/card.jpg",
+   "alt": "Part of a wall calendar where every day has its own small drawing: a hammer, dots, a city map, a tree, two speech bubbles, a scribbled cube and piano keys.",
+   "leave_out": [
+    "1247297987711094784"
+   ],
+   "allow_link": true
+  },
+  {
    "id": "chess-1230-10",
    "to": "2138395913618120787",
    "who": "kmhoydich",
