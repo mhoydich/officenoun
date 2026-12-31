@@ -137,7 +137,7 @@ function done() {
 }
 function visit(o, stray) {
   if (o.suite === mine && !stray) return done(); const v = look(o, { quiet: !(o.open || stray) });
-  show(`Suite ${o.suite}`, el('p', {}, o.open ? (o.ours ? 'This one’s ours. Knock if you like.' : 'Knock if you like.') : stray ? 'Knock if you like. The door opens once one of us has looked at where it goes.' : 'Somebody’s moving in. The sign goes up once one of us has looked at it.'), v.b, o.open || stray ? v.sign : null,
+  show(`Suite ${o.suite}`, el('p', {}, o.open ? (o.ours ? 'This one’s ours. Knock if you like.' : 'Knock if you like.') : stray ? 'Knock if you like.' + (o.door ? ' The door opens once one of us has looked at where it goes.' : '') : 'Somebody’s moving in. The sign goes up once one of us has looked at it.'), v.b, o.open || stray ? v.sign : null,
     el('div', { className: 'row' }, o.open && o.door ? el('a', { className: 'big', href: o.door, target: '_blank', rel: 'noopener nofollow ugc' }, 'Go in') : null, mine ? null : el('button', { type: 'button', className: 'quiet', onclick: () => edit(free()) }, 'Get one like it')), el('p', { id: 'told', role: 'status' }), o.open && o.door ? el('p', { className: 'fine' }, `The door goes to ${S.host(o.door)}.`) : null);
 }
 const free = () => { const list = S.suitesOn(floors).filter((n) => !all.has(n)); return any(list); };
@@ -160,7 +160,7 @@ async function save(o) {
 // ---- getting in ------------------------------------------------------------------------------------------------------
 function arrive() {
   const h = location.hash.slice(1); if (!h) return; if (/^\d{3,4}$/.test(h) && S.real(+h)) { if (all.has(+h)) visit(all.get(+h)); else open(+h); return; }
-  const o = S.read(h, parts); if (!o) return; const same = [...all.values()].find((t) => S.write({ ...t, suite: o.suite }) === S.write(o)); if (same && (same.open || same.suite === mine)) visit(same); else visit(o, true);
+  const o = S.read(h, parts); if (!o) return; const known = [...all.values()].find((t) => S.same(t, o)); if (known) visit(known, !known.open && known.suite !== mine); else visit(o, true);
 }
 const start = () => (mine ? done() : edit(free()));
 $('take').onclick = $('again').onclick = start; $('shut').onclick = () => sheet.close(); sheet.addEventListener('click', (e) => { if (e.target === sheet) sheet.close(); });

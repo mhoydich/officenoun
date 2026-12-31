@@ -12,7 +12,7 @@ let L, v;
 
 function who() {
   const h = location.hash.slice(1); if (/^\d{3,4}$/.test(h)) return all.get(+h) || null;
-  const o = S.read(h, parts); if (!o) return null; const known = all.get(o.suite); return known && S.write(known) === S.write(o) ? known : { ...o, open: false };
+  const o = S.read(h, parts); if (!o) return null; return [...all.values()].find((t) => S.same(t, o)) || { ...o, open: false };
 }
 function hang() {
   v?.stop(); L = P.LIGHT[P.phase(hour())]; const s = document.documentElement.style, o = who(); s.setProperty('--wall', L.wall); s.setProperty('--pier', L.pier); document.body.classList.toggle('light', !(L === P.LIGHT.night || L === P.LIGHT.dusk)); $('here').textContent = '';

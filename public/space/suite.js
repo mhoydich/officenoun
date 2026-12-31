@@ -49,6 +49,8 @@ export function read(text, parts) {
   let to = ''; try { to = door(decodeURIComponent(rest[2] || '')); } catch { /* no door, then */ }
   return { suite, picks, wall: +c[6][0], thing: +c[6][1], sign: say(rest[0], SIGN), back: say(rest[1], BACK), door: to };
 }
+/** The same office, whichever room it ended up in. */
+export const same = (a, b) => write({ ...a, suite: 201 }) === write({ ...b, suite: 201 });
 /** What's wrong with it, in words, or ''. */
 export function wrong(o) {
   if (!clean(o.sign, SIGN)) return 'It needs a sign. One word’s fine.';
@@ -62,11 +64,11 @@ export const note = (o) => `suite ${o.suite} is taken. the sign says “${clean(
 export function tenants(book, messages, parts) {
   const all = new Map(), done = new Set(book.gone || []);
   for (const t of book.in || []) { const o = read(t.look, parts); if (!o) continue; if (t.from) done.add(t.from); all.set(o.suite, { ...o, open: true, ours: !!t.ours, id: t.from || '' }); }
-  const same = new Set();
+  const twice = new Set();
   for (const m of [...(messages || [])].sort((a, b) => a.seq - b.seq)) {
     if (done.has(m.id)) continue;
-    const hit = /officenoun\.xyz\/space\/#(\S{20,900})/.exec(m.body || ''), o = hit && read(hit[1], parts); if (!o || same.has(hit[1])) continue;
-    same.add(hit[1]); let list = suitesOn(floorsFor(all.size)), at = list.indexOf(o.suite), n = o.suite;
+    const hit = /officenoun\.xyz\/space\/#(\S{20,900})/.exec(m.body || ''), o = hit && read(hit[1], parts); if (!o || twice.has(hit[1])) continue;
+    twice.add(hit[1]); let list = suitesOn(floorsFor(all.size)), at = list.indexOf(o.suite), n = o.suite;
     if (all.has(n) || at < 0) { n = 0; for (let k = 1; k <= list.length; k += 1) { const s = list[(Math.max(at, 0) + k) % list.length]; if (!all.has(s)) { n = s; break; } } }
     if (n) all.set(n, { ...o, suite: n, wanted: o.suite, open: false, ours: false, id: m.id });
   }
