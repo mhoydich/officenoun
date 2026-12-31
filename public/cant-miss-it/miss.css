@@ -3,8 +3,8 @@
 @font-face{font-family:Placemat;font-display:swap;src:url(placemat.woff2) format("woff2")}
 :root{--navy:#13204d;--ink:#171a2c;--cream:#ffeecb;--sun:#ffb81f;--paper:#fffaf0}
 *{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%;background:var(--navy)}
-body{margin:0;background:var(--navy);color:var(--cream);font:500 19px/1.42 Jost,Futura,"Avenir Next",sans-serif;overflow-x:hidden}
+html{-webkit-text-size-adjust:100%;background:var(--navy);overflow-x:hidden}
+body{margin:0;background:var(--navy);color:var(--cream);font:500 19px/1.42 Jost,Futura,"Avenir Next",sans-serif;overflow-x:hidden;overflow-x:clip}
 a{color:var(--sun);text-underline-offset:.18em}
 button{font:inherit;cursor:pointer;border:0;border-radius:999px;background:var(--sun);color:var(--navy);font-weight:700;padding:14px 22px;-webkit-tap-highlight-color:transparent;touch-action:manipulation;text-align:center}
 button:active{transform:translateY(2px)}
