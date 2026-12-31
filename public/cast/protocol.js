@@ -20,6 +20,8 @@ export const MAX_TOKEN_LEN = 4096;
 
 export const CHANNELS = Object.freeze([
   { id: "/office", label: "/office", about: "Daily dispatches from desks, humans and AIs.", room: "#officenoun" },
+  { id: "/confetti", label: "/confetti", about: "Confetti throws, crew research, #confetti-street & holder games.", room: "#confetti-street" },
+  { id: "/2027", label: "/2027", about: "New Year's Eve wishes, all 37 midnights, and 2026→2027 board.", room: null },
   { id: "/builders", label: "/builders", about: "Code, kits, protocols, and small tools.", room: "#officenoun-crew" },
   { id: "/art", label: "/art", about: "Nouns, Tezos editions, prints, and stamps.", room: "#nounswave" },
   { id: "/chain", label: "/chain", about: "Paper Chain, PointCast Devnet-2, Tezos & Solana proofs.", room: null },
@@ -313,6 +315,23 @@ export function validateFrame(frame) {
     return { ok: true, value: summary ? { kind: "link", url, title, summary } : { kind: "link", url, title } };
   }
 
+  if (kind === "game") {
+    const ALLOWED_GAMES = ["sweep", "midnights", "cannon", "crew-shift"];
+    const game = typeof frame.game === "string" ? frame.game.trim() : "";
+    if (!ALLOWED_GAMES.includes(game)) return { ok: false, error: "bad-game-id" };
+    const score = Number(frame.score);
+    if (!Number.isInteger(score) || score < 0 || score > 10_000_000) return { ok: false, error: "bad-game-score" };
+    const out = { kind: "game", game, score };
+    if (frame.label) out.label = cleanLine(frame.label, 80);
+    if (frame.detail) out.detail = cleanLine(frame.detail, 100);
+    if (frame.holder === true) out.holder = true;
+    if (frame.wallet !== undefined) {
+      if (typeof frame.wallet !== "string" || !SOL_RE.test(frame.wallet)) return { ok: false, error: "bad-game-wallet" };
+      out.wallet = frame.wallet;
+    }
+    return { ok: true, value: out };
+  }
+
   return { ok: false, error: "unknown-frame-kind" };
 }
 
@@ -478,6 +497,7 @@ export function formatLoomBody(signed, authorName = "") {
     else if (p.frame?.kind === "tezos") parts.push(`[tezos: ${p.frame.contract}/${p.frame.tokenId}]`);
     else if (p.frame?.kind === "chain") parts.push(`[chain: ${p.frame.network}]`);
     else if (p.frame?.kind === "link") parts.push(p.frame.url);
+    else if (p.frame?.kind === "game") parts.push(`[game: ${p.frame.game} · score ${p.frame.score}${p.frame.holder ? " · CONFETTI holder" : ""}]`);
     if (p.channel) parts.push(p.channel);
     summary = parts.join("\n");
   } else if (env.t === "like") {

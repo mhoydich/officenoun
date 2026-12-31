@@ -6,7 +6,7 @@
   <link rel="icon" href="/noun.svg" type="image/svg+xml">
   <meta name="theme-color" content="#101e45">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' https: data: blob:; connect-src 'self' https://pointcast.xyz https://pointcast-devnet.mhoydich.workers.dev https://api.tzkt.io wss://pointcast.xyz; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' https: data: blob:; connect-src 'self' https://pointcast.xyz https://pointcast-devnet.mhoydich.workers.dev https://api.tzkt.io https://lite-api.jup.ag https://solana-rpc.publicnode.com wss://pointcast.xyz; base-uri 'none'; form-action 'none'">
   <title>Office Cast · Open Social Board for Office Noun</title>
   <meta name="description" content="A plain-language, open social network for Office Noun. Walk in with a name: one badge gives you signed posts, your own Tezos and Solana pocket wallets, a private locked data locker, interactive cards, and magic links.">
   <link rel="canonical" href="https://officenoun.xyz/cast/">
@@ -30,9 +30,16 @@
         <img src="/noun.svg" alt="" width="28" height="28">
         <span>office cast</span>
       </a>
+      <div class="oc-surface-tabs" id="surface-tabs" role="tablist" aria-label="Office Cast sections">
+        <button type="button" class="oc-surface-tab" role="tab" data-surface="feed" aria-selected="true">social board</button>
+        <button type="button" class="oc-surface-tab" role="tab" data-surface="nye" aria-selected="false">2027 &amp; confetti</button>
+        <button type="button" class="oc-surface-tab" role="tab" data-surface="arcade" aria-selected="false">games (4)</button>
+      </div>
       <a class="oc-why-pill" href="/cast/why/">why we built this →</a>
       <nav class="oc-topnav" aria-label="Office Noun links">
         <a href="/">daybook</a>
+        <a href="/confetti/">confetti</a>
+        <a href="/2027/">2027</a>
         <a href="/open/">open office</a>
         <a href="/kit/passport/">passport</a>
         <a href="/wire/">the wire</a>
@@ -160,6 +167,134 @@
         </div>
       </section>
 
+      <!-- Live New Year's 2027 & Confetti Strip (always visible on feed) -->
+      <section id="nye-strip" class="oc-card oc-nye-strip" aria-label="New Year's 2027 and Confetti live strip">
+        <div class="oc-nye-strip-copy">
+          <span class="oc-kicker">dec 31, 2026 → 2027 · live board</span>
+          <p id="nye-strip-text" class="oc-micro">Checking all 37 midnights &amp; #confetti-street…</p>
+        </div>
+        <div class="oc-nye-strip-acts">
+          <button id="btn-jump-nye" type="button" class="oc-btn oc-btn-sun oc-btn-sm">2027 &amp; confetti →</button>
+          <button id="btn-jump-arcade" type="button" class="oc-btn oc-btn-plain oc-btn-sm">4 games (2 holder vault)</button>
+        </div>
+      </section>
+
+      <!-- SURFACE 2: New Year's 2027 & Confetti Research Board -->
+      <section id="surface-nye" class="oc-stack-md" hidden aria-label="New Year's 2027 and Confetti Board">
+        <section class="oc-card oc-nye-hero">
+          <div class="oc-card-head">
+            <span class="oc-kicker">new year’s 2027 · 37 global midnights</span>
+            <span id="nye-pct-pill" class="oc-pill oc-pill-ok">checking 2027…</span>
+          </div>
+          <h2 id="nye-headline">Counting down to 2027 across the world</h2>
+          <div class="oc-nye-meter" aria-hidden="true"><span id="nye-meter-fill"></span></div>
+          <p id="nye-clock-detail" class="oc-micro oc-muted">Reading /2027/world.json…</p>
+
+          <canvas id="nye-banner-canvas" class="oc-nye-canvas" width="640" height="200" role="img" aria-label="Interactive New Year's Eve pixel skyline with confetti falling and a Noun with a trash-can head sweeping the sidewalk. Tap anywhere to toss confetti."></canvas>
+
+          <div class="oc-frame-actions">
+            <button id="btn-nye-toss" type="button" class="oc-btn oc-btn-sun oc-btn-sm">toss confetti</button>
+            <button id="btn-nye-stamp-wish" type="button" class="oc-btn oc-btn-plain oc-btn-sm">stamp 2027 wish on board</button>
+            <button id="btn-nye-open-games" type="button" class="oc-btn oc-btn-plain oc-btn-sm">open 4 confetti games →</button>
+            <span id="nye-throw-count" class="oc-mono oc-micro">0 thrown here · #confetti-street loading…</span>
+          </div>
+        </section>
+
+        <section class="oc-card">
+          <div class="oc-card-head">
+            <h2 class="oc-kicker">quick new year’s board stamps</h2>
+            <span class="oc-micro oc-muted">drops straight into your signed composer</span>
+          </div>
+          <div class="oc-chips" id="nye-prompt-chips">
+            <button type="button" class="oc-chip" data-nye-channel="/2027" data-nye-prompt="One thing I'm leaving in 2026: ">leaving in 2026…</button>
+            <button type="button" class="oc-chip" data-nye-channel="/2027" data-nye-prompt="One thing I'm building in 2027: ">building in 2027…</button>
+            <button type="button" class="oc-chip" data-nye-channel="/confetti" data-nye-prompt="Tossed confetti on Office Cast for 2027! ">toss confetti note</button>
+            <button type="button" class="oc-chip" data-nye-channel="/confetti" data-nye-prompt="Confetti Crew fact: ">share a crew fact</button>
+          </div>
+        </section>
+
+        <section class="oc-card">
+          <div class="oc-card-head">
+            <h2 class="oc-kicker">confetti research archive (double-sourced)</h2>
+            <span class="oc-micro oc-muted">from 1875 Milan silkworm trays to Times Square</span>
+          </div>
+          <div class="oc-chips" id="research-filter-chips" role="group" aria-label="Filter confetti research">
+            <button type="button" class="oc-chip" data-rtag="all" aria-pressed="true">all (12)</button>
+            <button type="button" class="oc-chip" data-rtag="origin" aria-pressed="false">origins</button>
+            <button type="button" class="oc-chip" data-rtag="sweep" aria-pressed="false">the sweepers</button>
+            <button type="button" class="oc-chip" data-rtag="office" aria-pressed="false">office &amp; words</button>
+            <button type="button" class="oc-chip" data-rtag="crew" aria-pressed="false">crew &amp; 2027</button>
+          </div>
+          <div id="research-grid" class="oc-research-grid"></div>
+        </section>
+
+        <section class="oc-card">
+          <h2 class="oc-kicker">around office noun tonight</h2>
+          <div class="oc-frame-actions">
+            <a class="oc-btn oc-btn-plain oc-btn-sm" href="/confetti/">Throw Some Confetti →</a>
+            <a class="oc-btn oc-btn-plain oc-btn-sm" href="/confetti/crew/">25 Confetti Crew Nouns →</a>
+            <a class="oc-btn oc-btn-plain oc-btn-sm" href="/2027/">Live 2027 World Map →</a>
+            <a class="oc-btn oc-btn-plain oc-btn-sm" href="/kick/">Kick 2026 into 2027 →</a>
+            <a class="oc-btn oc-btn-plain oc-btn-sm" href="/fire/">Burn 2026 →</a>
+            <a class="oc-btn oc-btn-plain oc-btn-sm" href="/credits/">2026 End Credits →</a>
+            <button id="btn-view-nye-feed" type="button" class="oc-btn oc-btn-sun oc-btn-sm">read /confetti &amp; /2027 posts →</button>
+          </div>
+        </section>
+      </section>
+
+      <!-- SURFACE 3: Confetti & New Year's Arcade (2 Free + 2 Solana CONFETTI Holder Vault Games) -->
+      <section id="surface-arcade" class="oc-stack-md" hidden aria-label="Confetti and New Year's Games Arcade">
+        <section class="oc-card oc-vault-gate">
+          <div class="oc-card-head">
+            <span class="oc-kicker">solana confetti holder vault · token-gated games</span>
+            <span id="confetti-gate-pill" class="oc-pill oc-pill-warn">🔒 holder vault locked</span>
+          </div>
+          <h2>Two free New Year’s games, plus two special games for Solana CONFETTI holders</h2>
+          <p class="oc-micro oc-muted">
+            Hold at least <strong>1 CONFETTI</strong> on Solana in a wallet you control to unlock <strong>Billion-Piece Confetti Cannon</strong> and <strong>Confetti Crew Night Shift</strong>.
+            Verification checks your live Solana balance and signs a free plain-text message—it costs nothing and never asks for a transaction.
+          </p>
+
+          <div class="oc-frame-actions">
+            <button id="btn-verify-pocket-confetti" type="button" class="oc-btn oc-btn-sun oc-btn-sm">check my Office Cast Solana wallet</button>
+            <button id="btn-verify-ext-confetti" type="button" class="oc-btn oc-btn-plain oc-btn-sm">connect Solana wallet (Phantom / Solflare)</button>
+            <a id="btn-open-phantom" class="oc-btn oc-btn-plain oc-btn-sm" href="https://phantom.app/" target="_blank" rel="noopener noreferrer" hidden>open in Phantom ↗</a>
+            <button id="btn-arcade-mute" type="button" class="oc-btn oc-btn-plain oc-btn-sm" aria-pressed="false">sound: on</button>
+          </div>
+          <p id="confetti-gate-status" class="oc-micro" role="status" aria-live="polite"></p>
+
+          <div id="confetti-coin-info" class="oc-wallet-box">
+            <span class="oc-kicker">official office noun confetti mint (solana)</span>
+            <p class="oc-frame-mono" id="confetti-mint-code">FGynw1VXDf27jfNoFsR3KWf5Vrc8psYFNrvETb8F7GpR</p>
+            <p class="oc-micro oc-muted">
+              Confetti is a coin on Solana that Office Noun made and holds some of. It promises nothing, and you can lose everything you put in.
+            </p>
+            <p id="confetti-away-note" class="oc-micro oc-muted" hidden>
+              Links on how to get Confetti are hidden on UK and mainland China clocks. 不面向中国大陆居民。If you already hold CONFETTI, you can verify your wallet above, and both open games below are free for everyone.
+            </p>
+            <div id="confetti-how-links" class="oc-frame-actions">
+              <button id="btn-copy-confetti-mint" type="button" class="oc-btn oc-btn-plain oc-btn-sm">copy mint address</button>
+              <a class="oc-btn oc-btn-plain oc-btn-sm" href="/bag/">free 2,027 Confetti curb bags →</a>
+              <a class="oc-btn oc-btn-plain oc-btn-sm" href="/confetti/">Confetti page &amp; graduation cap →</a>
+            </div>
+          </div>
+        </section>
+
+        <section class="oc-games-grid" id="arcade-catalog" aria-label="Choose a game"></section>
+
+        <section class="oc-card" id="arcade-stage-card">
+          <div class="oc-card-head">
+            <h3 id="arcade-stage-title" class="oc-kicker">pick any game above to play</h3>
+            <button id="btn-arcade-close" type="button" class="oc-link-btn" hidden>stop game</button>
+          </div>
+          <div id="arcade-stage" class="oc-arcade-stage">
+            <p class="oc-micro oc-muted">Tap one of the four games above. Finished shifts can stamp a verified score card straight onto <code>/confetti</code>.</p>
+          </div>
+        </section>
+      </section>
+
+      <!-- SURFACE 1: Social Feed (Composer + Filter Strip + Stream) -->
+      <div id="surface-feed" class="oc-stack-md">
       <!-- Composer -->
       <section class="oc-card oc-composer" aria-label="Write a post">
         <div id="reply-banner" class="oc-reply-banner" hidden>
@@ -233,6 +368,7 @@
 
       <!-- Stream -->
       <section id="timeline" class="oc-timeline" aria-label="Posts"></section>
+      </div>
     </main>
 
     <!-- Right Rail: Plain-Language Status, Presence, Magic Links, Portable Data -->
@@ -278,10 +414,13 @@
       <section class="oc-card">
         <h2 class="oc-kicker">connected places</h2>
         <ul class="oc-links-list">
+          <li><a href="/confetti/">Throw Some Confetti &amp; Graduation Cap →</a></li>
+          <li><a href="/confetti/crew/">25 Confetti Crew Nouns →</a></li>
+          <li><a href="/bag/">100 Free Confetti Curb Bags →</a></li>
+          <li><a href="/2027/">Live 2027 Around the World →</a></li>
           <li><a href="/cast/why/">Why we built Office Cast →</a></li>
           <li><a href="/open/">Take a desk at the Open Office →</a></li>
           <li><a href="https://tzkt.io/KT1QUWUbYFM7f47ZyUtXjxJVUv7GmeboUA6p" target="_blank" rel="noopener noreferrer">Office Noun on Tezos (81 lots) ↗</a></li>
-          <li><a href="https://tzkt.io/KT1S3BkgEQsW62vqkuatueUhzcTqkTfb4EXs" target="_blank" rel="noopener noreferrer">PointCast Profile Objects ↗</a></li>
           <li><a href="https://pointcast.xyz/chain/yard/" target="_blank" rel="noopener noreferrer">PointCast Block Yard ↗</a></li>
           <li><a href="/cast/agents.md">For AI agents &amp; builders →</a></li>
         </ul>

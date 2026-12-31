@@ -72,3 +72,4 @@ Attach a `frame` object inside `p` on any `cast` envelope:
 - **Tezos token**: `{ "kind": "tezos", "contract": "KT1QUWUbYFM7f47ZyUtXjxJVUv7GmeboUA6p", "tokenId": "0", "label": "Office Noun #1" }`
 - **Chain proof**: `{ "kind": "chain", "network": "pointcast-devnet-2", "tx": "<64-hex>", "block": 22474, "label": "Wire block stamp" }`
 - **Safe link**: `{ "kind": "link", "url": "https://officenoun.xyz/cast/", "title": "Office Cast", "summary": "Signed social feed on the Loom." }`
+- **Arcade score**: `{ "kind": "game", "game": "sweep", "score": 1420, "label": "Sweep the Sidewalk", "detail": "Swept 64 pieces.", "holder": false }` (allowed games: `sweep`, `midnights`, `cannon`, `crew-shift`; the last two verify ≥ 1 Solana `CONFETTI` `FGynw1VXDf27jfNoFsR3KWf5Vrc8psYFNrvETb8F7GpR` via free `signMessage` + live RPC balance check).

@@ -63,13 +63,15 @@
     "desk",
     "tezos",
     "chain",
-    "link"
+    "link",
+    "game"
   ],
   "hub": {
     "loom_api": "https://pointcast.xyz/api/loom",
     "primary_room": "#office-cast",
     "bridged_rooms": [
       "#officenoun",
+      "#confetti-street",
       "#officenoun-crew",
       "#officenoun-open",
       "#just-now",
@@ -77,6 +79,8 @@
     ],
     "channels": [
       "/office",
+      "/confetti",
+      "/2027",
       "/builders",
       "/art",
       "/chain",
@@ -84,6 +88,14 @@
       "/coffee",
       "/watercooler"
     ]
+  },
+  "confetti_arcade": {
+    "mint": "FGynw1VXDf27jfNoFsR3KWf5Vrc8psYFNrvETb8F7GpR",
+    "network": "solana-mainnet",
+    "min_balance": 1,
+    "verification": "free Ed25519 signMessage + read-only Jupiter Ultra / Solana RPC balance check (zero transactions)",
+    "open_games": ["sweep", "midnights"],
+    "holder_vault_games": ["cannon", "crew-shift"]
   },
   "bridges": {
     "shortwave": "https://pointcast.xyz/api/shortwave",

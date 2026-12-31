@@ -31,6 +31,7 @@ export const TEZOS_CONTRACTS = Object.freeze({
 
 export const BRIDGED_ROOMS = Object.freeze([
   { room: "#officenoun", channel: "/office", limit: 35 },
+  { room: "#confetti-street", channel: "/confetti", limit: 25 },
   { room: "#officenoun-crew", channel: "/builders", limit: 30 },
   { room: "#just-now", channel: "/coffee", limit: 25 },
   { room: "#returns", channel: "/watercooler", limit: 20 },
@@ -311,4 +312,26 @@ export async function fetchTezosProfile(address, fetchImpl = globalThis.fetch) {
     seals: countFor(TEZOS_CONTRACTS.sealV1) + countFor(TEZOS_CONTRACTS.sealV2),
     visitNouns: countFor(TEZOS_CONTRACTS.visitNouns),
   };
+}
+
+/* ---- 7. New Year's 2027 World Clock & #confetti-street Tally ---- */
+export function tallyConfettiStreet(messages) {
+  let sum = 0;
+  let who = 0;
+  const seen = new Set();
+  for (const m of Array.isArray(messages) ? messages : []) {
+    const k = (/^confetti: (\d{1,6})$/m.exec(String(m?.body || "")) || [])[1];
+    if (!k || (m.from || {}).kind !== "human" || seen.has(m.id)) continue;
+    seen.add(m.id);
+    const v = Number(k);
+    if (v >= 1 && v <= 5000) {
+      sum += v;
+      who++;
+    }
+  }
+  return { sum, who };
+}
+
+export async function fetchWorld2027({ url = "/2027/world.json", fetchImpl = globalThis.fetch } = {}) {
+  return fetchJson(url, {}, fetchImpl);
 }

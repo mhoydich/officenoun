@@ -919,6 +919,183 @@ input:focus, select:focus, textarea:focus {
   color: var(--muted);
 }
 
+/* Top surface tabs + New Year's 2027 & Confetti Board + Games Arcade */
+.oc-stack-md { display: grid; gap: 14px; }
+.oc-surface-tabs {
+  display: inline-flex;
+  gap: 6px;
+  padding: 3px;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: var(--tint);
+}
+.oc-surface-tab {
+  font: 700 13px/1.2 var(--font);
+  padding: 6px 12px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.oc-surface-tab[aria-selected="true"] {
+  background: var(--sun);
+  color: #101e45;
+  box-shadow: 0 1px 0 var(--ink);
+}
+
+.oc-nye-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  background: linear-gradient(135deg, var(--paper), var(--tint));
+  border-color: var(--ink);
+}
+.oc-nye-strip-copy { display: grid; gap: 2px; min-width: 200px; flex: 1; }
+.oc-nye-strip-acts { display: flex; gap: 8px; flex-wrap: wrap; }
+
+.oc-nye-hero { display: grid; gap: 10px; }
+.oc-nye-meter {
+  height: 12px;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: var(--tint);
+  overflow: hidden;
+}
+.oc-nye-meter > span {
+  display: block;
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, var(--sun), var(--coral));
+  transition: width 0.35s ease;
+}
+.oc-nye-canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 2px solid var(--ink);
+  border-radius: 8px;
+  background: #101e45;
+  cursor: crosshair;
+  touch-action: manipulation;
+  image-rendering: pixelated;
+}
+
+.oc-research-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 10px;
+  margin-top: 8px;
+}
+.oc-research-card {
+  border: 1.5px solid var(--rule);
+  border-radius: 8px;
+  padding: 12px;
+  background: var(--tint);
+  display: grid;
+  gap: 6px;
+  align-content: start;
+}
+.oc-research-card h3 { font-size: 16px; line-height: 1.25; }
+
+.oc-vault-gate {
+  display: grid;
+  gap: 10px;
+  border-color: var(--ink);
+}
+.oc-games-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 12px;
+}
+.oc-game-card {
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+  padding: 14px;
+  box-shadow: 3px 3px 0 var(--shadow);
+  display: grid;
+  gap: 8px;
+  align-content: space-between;
+}
+.oc-game-card.is-vault { border-style: solid; background: linear-gradient(180deg, var(--paper), var(--tint)); }
+.oc-game-card h3 { font-size: 18px; line-height: 1.2; }
+
+.oc-arcade-stage { display: grid; gap: 10px; }
+.oc-game-wrap { position: relative; display: grid; gap: 10px; }
+.oc-game-hud {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 8px 10px;
+  border: 1.5px solid var(--rule);
+  border-radius: 8px;
+  background: var(--tint);
+}
+.oc-game-canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 2px solid var(--ink);
+  border-radius: 8px;
+  background: #101e45;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.oc-game-canvas.oc-canvas-drag {
+  touch-action: none;
+}
+.oc-game-pads {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.oc-game-locked,
+.oc-game-over {
+  border: 2px dashed var(--ink);
+  border-radius: 10px;
+  padding: 18px;
+  background: var(--tint);
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+}
+.oc-crew-stage {
+  border: 2px solid var(--ink);
+  border-radius: 8px;
+  padding: 20px 16px;
+  background: var(--tint);
+  min-height: 220px;
+  display: grid;
+  place-items: center;
+  text-align: center;
+}
+.oc-crew-belt,
+.oc-crew-trivia { display: grid; gap: 10px; justify-items: center; max-width: 440px; width: 100%; }
+.oc-crew-item {
+  font-size: 54px;
+  line-height: 1;
+  width: 84px;
+  height: 84px;
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--ink);
+  border-radius: 12px;
+  background: var(--paper);
+}
+.oc-crew-item[data-kind="chad"] { color: var(--coral); background: var(--sun); }
+.oc-crew-item[data-kind="almond"] { color: var(--mint); background: var(--mint-bg); }
+.oc-crew-item[data-kind="glitter"] { color: var(--warn); background: var(--warn-bg); }
+
+.oc-frame-game.is-vault { border-color: var(--sun); background: linear-gradient(135deg, var(--paper), var(--tint)); }
+
 @media (max-width: 1040px) {
   .oc-shell { grid-template-columns: 230px minmax(0, 1fr); }
   .oc-right { position: static; grid-column: 1 / -1; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); }
@@ -931,6 +1108,8 @@ input:focus, select:focus, textarea:focus {
   .oc-channels { display: flex; flex-wrap: nowrap; overflow-x: auto; gap: 6px; padding-bottom: 4px; }
   .oc-channel-row { flex: 0 0 auto; }
   .oc-two-col { grid-template-columns: minmax(0, 1fr); }
+  .oc-surface-tabs { width: 100%; justify-content: space-between; }
+  .oc-surface-tab { flex: 1; text-align: center; padding: 6px 8px; font-size: 12.5px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

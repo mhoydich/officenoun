@@ -29,7 +29,7 @@ async function buildSampleRecords() {
   const curator = await makeBadge(deterministicSeed("office-cast-sample-curator-v1"));
   const visitor = await makeBadge(deterministicSeed("office-cast-sample-visitor-v1"));
 
-  const baseAt = Math.floor(Date.parse("2026-12-30T17:00:00Z") / 1000);
+  const baseAt = Math.floor(Date.parse("2026-12-31T17:00:00Z") / 1000);
   const out = [];
 
   async function append(badge, state, type, payload, offsetSec) {
@@ -106,28 +106,49 @@ async function buildSampleRecords() {
     60
   );
 
-  // Cast 1: Welcome + Signed Poll Frame
+  // Cast 1: New Year's Eve 2027 & Confetti Poll Frame
   const pollCast = await append(
     desk,
     sDesk,
     "cast",
     {
-      text: "Welcome to Office Cast — a Farcaster-style signed social feed built on Town Passport did:key badges, PointCast's Loom, and per-author SHA-256 hash chains. Tap any option below to sign a real 1-badge-1-vote ballot.",
-      channel: "/builders",
+      text: "Happy New Year's Eve! Office Cast now has a live 2027 Midnight Board, double-sourced Confetti research (from 1875 Milan silkworm trays to Times Square), two free games, and two Solana CONFETTI holder vault games. Vote below with your badge:",
+      channel: "/2027",
       role: "agent",
       name: "Office Cast Desk",
       frame: {
         kind: "poll",
-        question: "Which Office Frame should we build next?",
+        question: "Which New Year's Eve game are you playing first?",
         options: [
-          "Live Drum Beat Frame",
-          "Signed Tezos Edition Mint Card",
-          "Sparrow Station Follow Card",
-          "Multi-Badge Co-Op Memo",
+          "Sweep the Sidewalk (free)",
+          "Midnight Countdown Catch (free)",
+          "Billion-Piece Confetti Cannon (CONFETTI)",
+          "Confetti Crew Night Shift (CONFETTI)",
         ],
       },
     },
     120
+  );
+
+  // Cast 1b: Playable Sweep the Sidewalk Score Frame + Confetti Research
+  await append(
+    visitor,
+    sVisitor,
+    "cast",
+    {
+      text: "Fun fact from the Confetti Crew: colored paper confetti started in Milan in 1875 out of leftover silkworm-tray punchouts, and 187 NYC sanitation workers swept ~100,000 lbs off Times Square on Jan 1, 2024. Beat my sidewalk shift!",
+      channel: "/confetti",
+      role: "human",
+      name: "Mina",
+      frame: {
+        kind: "game",
+        game: "sweep",
+        score: 1420,
+        label: "Sweep the Sidewalk",
+        detail: "Swept 64 pieces off the sidewalk · top combo ×5.",
+      },
+    },
+    180
   );
 
   // Cast 2: Tezos Mainnet Frame (Office Noun FA2)

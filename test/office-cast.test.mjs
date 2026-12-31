@@ -9,6 +9,8 @@ import * as Proto from "../public/cast/protocol.js";
 import * as Bridges from "../public/cast/bridges.js";
 import * as Vault from "../public/cast/vault.js";
 import * as Magic from "../public/cast/magic.js";
+import * as ConfettiGate from "../public/cast/confetti-gate.js";
+import { COIN as OFFICIAL_CONFETTI_MINT } from "../public/confetti/coin.js";
 import { getSampleSignedRecords } from "../public/cast/seed.js";
 import { runCli } from "../scripts/cast.mjs";
 
@@ -317,7 +319,7 @@ test("scripts/cast.mjs CLI creates badges outside repo, signs dry-run casts, and
 });
 
 test("public/cast/* enforces zero innerHTML, strict CSP, responsive CSS, plain-language /why/, and honest attribution", async () => {
-  const jsFiles = ["protocol.js", "frames.js", "bridges.js", "avatar.js", "seed.js", "vault.js", "magic.js", "app.js"];
+  const jsFiles = ["protocol.js", "frames.js", "bridges.js", "avatar.js", "seed.js", "vault.js", "magic.js", "confetti-gate.js", "confetti-games.js", "app.js"];
   for (const f of jsFiles) {
     const src = await readFile(new URL(f, CAST_DIR), "utf8");
     assert.doesNotMatch(src, /innerHTML|outerHTML|insertAdjacentHTML|document\.write|\beval\s*\(|new Function/);
@@ -325,9 +327,15 @@ test("public/cast/* enforces zero innerHTML, strict CSP, responsive CSS, plain-l
 
   const html = await readFile(new URL("index.html", CAST_DIR), "utf8");
   assert.match(html, /Content-Security-Policy/);
+  assert.match(html, /lite-api\.jup\.ag/);
+  assert.match(html, /solana-rpc\.publicnode\.com/);
   assert.match(html, /not affiliated with Nouns DAO/);
   assert.match(html, /\/cast\/why\//);
+  assert.match(html, /It promises nothing, and you can lose everything you put in/);
   assert.doesNotMatch(html, /<script[^>]*>[^<]+<\/script>/); // no inline scripts
+
+  const coinBox = html.slice(html.indexOf('id="confetti-coin-info"'), html.indexOf('id="arcade-catalog"'));
+  assert.doesNotMatch(coinBox, /\b(moon|gains?|profits?|returns?|earn|guarantee\w*|don.t miss|hurry|early|cheap)\b|100x/i);
 
   const whyHtml = await readFile(new URL("why/index.html", CAST_DIR), "utf8");
   assert.match(whyHtml, /Content-Security-Policy/);
@@ -342,11 +350,14 @@ test("public/cast/* enforces zero innerHTML, strict CSP, responsive CSS, plain-l
 
   const headers = await readFile(new URL("../public/_headers", import.meta.url), "utf8");
   assert.match(headers, /^\/cast\/\*/m);
+  assert.match(headers, /lite-api\.jup\.ag/);
+  assert.match(headers, /solana-rpc\.publicnode\.com/);
 
   const protoJson = JSON.parse(await readFile(new URL("protocol.json", CAST_DIR), "utf8"));
   assert.equal(protoJson.schema, "office-cast/v1");
   assert.equal(protoJson.hub.primary_room, "#office-cast");
   assert.equal(protoJson.why, "https://officenoun.xyz/cast/why/");
+  assert.equal(protoJson.confetti_arcade.mint, OFFICIAL_CONFETTI_MINT);
 });
 
 test("sovereign Auth derives Tezos & Solana wallets, dual-signed wallet proofs, and isolated AES-256-GCM lockers", async () => {
@@ -543,7 +554,19 @@ test("frames.js renders all 5 interactive Office Frame types and avatar.js paint
     const linkCard = renderFrame({ frame: { kind: "link", url: "https://officenoun.xyz/wire/", title: "The Wire" } });
     assert.equal(linkCard.findAll((n) => n.tagName === "A")[0].href, "https://officenoun.xyz/wire/");
 
-    // 6. Avatar canvas rendering
+    // 6. Game frame + onPlayGame handler (never displays a spoofed "✓ CONFETTI holder" tick from unverified JSON)
+    let played = null;
+    const gameCard = renderFrame(
+      { frame: { kind: "game", game: "cannon", score: 2027, label: "Billion-Piece Confetti Cannon", detail: "10 volleys", holder: true } },
+      { onPlayGame: (g) => { played = g; } }
+    );
+    const allTexts = gameCard.findAll(() => true).map((n) => n.textContent).join(" ");
+    assert.doesNotMatch(allTexts, /✓ CONFETTI holder/);
+    const gameBtn = gameCard.findAll((n) => n.tagName === "BUTTON")[0];
+    gameBtn.click();
+    assert.equal(played, "cannon");
+
+    // 7. Avatar canvas rendering
     let rects = 0;
     const fakeCanvas = {
       width: 0,
@@ -554,5 +577,168 @@ test("frames.js renders all 5 interactive Office Frame types and avatar.js paint
     assert.ok(rects > 50, `expected pixel Noun rects, got ${rects}`);
   } finally {
     globalThis.document = prevDoc;
+  }
+});
+
+test("Solana CONFETTI holder gate matches official mint, verifies Ed25519 proofs, parses balances, and gates vault games", async () => {
+  assert.equal(ConfettiGate.CONFETTI_MINT, OFFICIAL_CONFETTI_MINT);
+  assert.equal(ConfettiGate.CONFETTI_MINT, "FGynw1VXDf27jfNoFsR3KWf5Vrc8psYFNrvETb8F7GpR");
+
+  // Timezone guardrail matches UK & mainland China rules
+  for (const z of ["Europe/London", "Europe/Jersey", "Asia/Shanghai", "Asia/Urumqi"]) assert.equal(ConfettiGate.away(z), true);
+  for (const z of ["America/Los_Angeles", "Asia/Tokyo", "Europe/Dublin", "Asia/Hong_Kong"]) assert.equal(ConfettiGate.away(z), false);
+
+  // Jupiter & non-indexed ATA Solana RPC balance parsers
+  assert.deepEqual(
+    ConfettiGate.parseJupiterConfetti({ tokens: { [OFFICIAL_CONFETTI_MINT]: [{ uiAmount: 2027, amount: "2027000000" }] } }),
+    { balance: 2027, raw: "2027000000", accounts: 1 }
+  );
+
+  // Built-in Office Cast Auth Solana pocket wallet cryptographic proof + balance check (Jupiter + non-indexed ATA RPC fallback)
+  const auth = await Vault.deriveAuthBundle(new Uint8Array(32).fill(19));
+  const splAta = await ConfettiGate.deriveAta(auth.wallets.solana.address, OFFICIAL_CONFETTI_MINT, ConfettiGate.SPL_TOKEN_PROGRAM);
+  const t22Ata = await ConfettiGate.deriveAta(auth.wallets.solana.address, OFFICIAL_CONFETTI_MINT, ConfettiGate.TOKEN_2022_PROGRAM);
+  assert.equal(ConfettiGate.isSolanaAddress(splAta), true);
+  assert.equal(ConfettiGate.isSolanaAddress(t22Ata), true);
+  assert.notEqual(splAta, t22Ata);
+
+  // Synthesize a valid 72-byte SPL token account binary slice (mint + owner + uint64 LE = 500 CONFETTI)
+  const bin72 = new Uint8Array(72);
+  bin72.set(Proto.un58(OFFICIAL_CONFETTI_MINT), 0);
+  bin72.set(Proto.un58(auth.wallets.solana.address), 32);
+  new DataView(bin72.buffer).setBigUint64(64, 500_000_000n, true);
+  let b64Bin = "";
+  for (const byte of bin72) b64Bin += String.fromCharCode(byte);
+  const parsedAta = ConfettiGate.parseAtaAccounts(
+    { value: [null, { data: [btoa(b64Bin), "base64"] }] },
+    { wallet: auth.wallets.solana.address, mint: OFFICIAL_CONFETTI_MINT }
+  );
+  assert.deepEqual(parsedAta, { balance: 500, raw: "500000000", accounts: 1 });
+
+  const holderMockFetch = async (url) => {
+    if (String(url).includes("lite-api.jup.ag")) {
+      return { ok: true, json: async () => ({ tokens: { [OFFICIAL_CONFETTI_MINT]: [{ uiAmount: 2027, amount: "2027000000" }] } }) };
+    }
+    throw new Error("unexpected");
+  };
+  const verified = await ConfettiGate.verifyPocketWalletHolder(auth, { fetchImpl: holderMockFetch });
+  assert.equal(verified.sigVerified, true);
+  assert.equal(verified.eligible, true);
+  assert.equal(verified.balance, 2027);
+  assert.equal(verified.tier.id, "curb-bag");
+
+  // Non-indexed getMultipleAccounts RPC fallback when Jupiter is down (works without indexed-RPC token!)
+  let rpcMethod = "";
+  const rpcFallbackFetch = async (url, init) => {
+    if (String(url).includes("lite-api.jup.ag")) return { ok: false, status: 503 };
+    rpcMethod = JSON.parse(init.body).method;
+    return { ok: true, json: async () => ({ result: { value: [null, { data: [btoa(b64Bin), "base64"] }] } }) };
+  };
+  const fallbackRes = await ConfettiGate.verifyPocketWalletHolder(auth, { fetchImpl: rpcFallbackFetch });
+  assert.equal(rpcMethod, "getMultipleAccounts");
+  assert.equal(fallbackRes.sigVerified, true);
+  assert.equal(fallbackRes.source, "solana-rpc");
+  assert.equal(fallbackRes.eligible, true);
+  assert.equal(fallbackRes.balance, 500);
+
+  // Zero-balance wallet stays locked
+  const rpcZeroFetch = async (url) => {
+    if (String(url).includes("lite-api.jup.ag")) return { ok: false, status: 503 };
+    return { ok: true, json: async () => ({ result: { value: [null, null] } }) };
+  };
+  const emptyRes = await ConfettiGate.verifyPocketWalletHolder(auth, { fetchImpl: rpcZeroFetch });
+  assert.equal(emptyRes.sigVerified, true);
+  assert.equal(emptyRes.source, "solana-rpc");
+  assert.equal(emptyRes.eligible, false);
+  assert.equal(emptyRes.balance, 0);
+
+  // External wallet provider check rejects tampered signature
+  const badProvider = {
+    connect: async () => ({ publicKey: auth.wallets.solana.address }),
+    signMessage: async () => ({ signature: new Uint8Array(64).fill(1) }),
+  };
+  await assert.rejects(ConfettiGate.verifyExternalWalletHolder(badProvider, { fetchImpl: holderMockFetch }), /bad-wallet-signature/);
+
+  // Game frame validation
+  assert.equal(Proto.validateFrame({ kind: "game", game: "cannon", score: 1500, holder: true, wallet: auth.wallets.solana.address }).ok, true);
+  assert.equal(Proto.validateFrame({ kind: "game", game: "unknown", score: 100 }).ok, false);
+  assert.equal(Proto.validateFrame({ kind: "game", game: "sweep", score: -5 }).ok, false);
+});
+
+test("New Year's 2027 world clock, #confetti-street tally, Confetti research deck, and Vault game gate work cleanly", async () => {
+  const world = JSON.parse(await readFile(new URL("../public/2027/world.json", import.meta.url), "utf8"));
+  const before = ConfettiGate.worldMidnightStatus(world, Date.parse("2026-12-31T09:00:00Z"));
+  assert.equal(before.beforeFirst, true);
+  assert.equal(before.next.places[0], "kiritimati");
+
+  const midday = ConfettiGate.worldMidnightStatus(world, Date.parse("2026-12-31T18:45:00Z"));
+  assert.ok(midday.pctIn2027 > 50 && midday.pctIn2027 < 55);
+  assert.equal(midday.next.places[0], "karachi");
+
+  const after = ConfettiGate.worldMidnightStatus(world, Date.parse("2027-01-01T12:00:00Z"));
+  assert.equal(after.allIn2027, true);
+  assert.equal(after.pctIn2027, 100);
+
+  // #confetti-street tally parser
+  const tally = Bridges.tallyConfettiStreet([
+    { id: "m1", from: { kind: "human" }, body: "confetti: 120\nhttps://officenoun.xyz/confetti/" },
+    { id: "m2", from: { kind: "agent" }, body: "confetti: 999" }, // agents ignored like tally.js
+    { id: "m3", from: { kind: "human" }, body: "confetti: 55" },
+  ]);
+  assert.deepEqual(tally, { sum: 175, who: 2 });
+
+  // Research deck integrity (including verified Milan 1875 Enrico Mangili attribution)
+  assert.equal(ConfettiGate.CONFETTI_RESEARCH.length, 12);
+  const milan = ConfettiGate.CONFETTI_RESEARCH.find((r) => r.id === "milan-1875");
+  assert.match(milan.fact, /Enrico Mangili/);
+  assert.doesNotMatch(milan.fact, /Fenderl/i);
+  for (const item of ConfettiGate.CONFETTI_RESEARCH) {
+    assert.ok(item.title && item.fact && item.question && item.options.length === 3);
+    assert.ok(item.answer >= 0 && item.answer < item.options.length);
+  }
+
+  // Magic fragment routes for New Year's board & Arcade games
+  assert.deepEqual(Magic.parseMagicHash("#nye"), { kind: "surface", surface: "nye" });
+  assert.deepEqual(Magic.parseMagicHash("#games"), { kind: "surface", surface: "arcade" });
+  assert.deepEqual(Magic.parseMagicHash("#game=cannon"), { kind: "game", game: "cannon" });
+
+  // Arcade engine blocks Vault games unless CONFETTI holder verified, and cleanly detaches keyboard listeners
+  const prevDoc = globalThis.document;
+  const prevWin = globalThis.window;
+  let added = 0;
+  let removed = 0;
+  globalThis.window = {
+    addEventListener: () => { added++; },
+    removeEventListener: () => { removed++; },
+  };
+  globalThis.document = {
+    createElement: () => ({
+      className: "", textContent: "", children: [], style: {}, dataset: {},
+      append(...n) { this.children.push(...n); },
+      setAttribute() {}, addEventListener() {}, removeEventListener() {}, querySelectorAll: () => [],
+      getContext: () => ({ fillStyle: "", strokeStyle: "", lineWidth: 1, font: "", textAlign: "", fillRect() {}, strokeRect() {}, beginPath() {}, moveTo() {}, lineTo() {}, arc() {}, fill() {}, stroke() {}, fillText() {}, save() {}, restore() {}, translate() {}, rotate() {} }),
+    }),
+  };
+  try {
+    const { createArcadeEngine } = await import("../public/cast/confetti-games.js");
+    const stage = { textContent: "", children: [], append(...n) { this.children.push(...n); } };
+    let unlocked = false;
+    const engine = createArcadeEngine(stage, { isHolderVerified: () => unlocked });
+    assert.equal(engine.launch("cannon").ok, false);
+    assert.equal(engine.launch("crew-shift").ok, false);
+    assert.equal(engine.launch("sweep").ok, true);
+    engine.stop();
+    assert.equal(engine.launch("midnights").ok, true);
+    engine.stop();
+
+    unlocked = true;
+    assert.equal(engine.launch("cannon").ok, true);
+    engine.stop();
+    assert.equal(engine.launch("crew-shift").ok, true);
+    engine.stop();
+    assert.ok(added > 0 && added === removed, `expected all window listeners detached (${added} added vs ${removed} removed)`);
+  } finally {
+    globalThis.document = prevDoc;
+    globalThis.window = prevWin;
   }
 });

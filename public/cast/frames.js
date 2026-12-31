@@ -32,6 +32,7 @@ export function renderFrame(cast, handlers = {}) {
   if (frame.kind === "tezos") return renderTezosFrame(frame, handlers);
   if (frame.kind === "chain") return renderChainFrame(frame, handlers);
   if (frame.kind === "link") return renderLinkFrame(frame);
+  if (frame.kind === "game") return renderGameFrame(frame, handlers);
   return null;
 }
 
@@ -250,5 +251,66 @@ function renderLinkFrame(frame) {
   a.rel = "noopener noreferrer";
   card.append(a);
   if (frame.summary) card.append(el("p", "oc-frame-summary", frame.summary));
+  return card;
+}
+
+const GAME_META = {
+  sweep: { title: "Sweep the Sidewalk", tag: "FREE · NEW YEAR'S SHIFT", vault: false },
+  midnights: { title: "Midnight Countdown Catch", tag: "FREE · 37 MIDNIGHTS", vault: false },
+  cannon: { title: "Billion-Piece Confetti Cannon", tag: "CONFETTI HOLDER VAULT", vault: true },
+  "crew-shift": { title: "Confetti Crew Night Shift", tag: "CONFETTI HOLDER VAULT", vault: true },
+};
+
+function renderGameFrame(frame, handlers) {
+  const meta = GAME_META[frame.game] || { title: frame.game, tag: "OFFICE ARCADE", vault: false };
+  const card = el("div", "oc-frame oc-frame-game" + (meta.vault ? " is-vault" : ""));
+  const head = el("div", "oc-frame-head");
+  head.append(el("span", "oc-frame-kicker", `OFFICE FRAME · ${meta.tag}`));
+  if (meta.vault) head.append(el("span", "oc-pill", "holder vault game"));
+  card.append(head);
+
+  card.append(el("p", "oc-frame-title", `${frame.label || meta.title} — ${Number(frame.score).toLocaleString("en-US")} pts`));
+  if (frame.detail) card.append(el("p", "oc-frame-summary", frame.detail));
+  if (frame.wallet) {
+    card.append(el("p", "oc-frame-mono", `Solana wallet: ${frame.wallet.slice(0, 6)}…${frame.wallet.slice(-6)}`));
+  }
+
+  const actions = el("div", "oc-frame-actions");
+  const playBtn = el("button", "oc-btn oc-btn-sun oc-btn-sm", meta.vault ? "open holder game →" : "play this game →");
+  playBtn.type = "button";
+  playBtn.addEventListener("click", () => {
+    if (typeof handlers.onPlayGame === "function") handlers.onPlayGame(frame.game);
+  });
+  actions.append(playBtn);
+
+  const foot = el(
+    "p",
+    "oc-frame-foot",
+    meta.vault
+      ? "Score is self-reported by this badge. Playing unlocks only after verifying ≥ 1 CONFETTI (FGynw1…7GpR) on Solana."
+      : "Open New Year's game — play right inside Office Cast and stamp your own score."
+  );
+
+  if (frame.wallet && typeof handlers.fetchConfettiBalance === "function") {
+    const checkBtn = el("button", "oc-btn oc-btn-plain oc-btn-sm", "check CONFETTI on Solana");
+    checkBtn.type = "button";
+    checkBtn.addEventListener("click", async () => {
+      checkBtn.disabled = true;
+      foot.textContent = "checking Solana mainnet balance…";
+      try {
+        const res = await handlers.fetchConfettiBalance(frame.wallet);
+        foot.textContent = res?.eligible
+          ? `Read-only Solana check: holds ${Math.floor(res.balance).toLocaleString("en-US")} CONFETTI right now.`
+          : "Read-only Solana check: 0 CONFETTI in this wallet right now.";
+        checkBtn.textContent = "checked ✓";
+      } catch {
+        foot.textContent = "Solana check didn't answer. Try again in a moment.";
+        checkBtn.disabled = false;
+      }
+    });
+    actions.append(checkBtn);
+  }
+
+  card.append(actions, foot);
   return card;
 }

@@ -45,7 +45,7 @@
   Referrer-Policy: no-referrer
 
 /cast/*
-  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' https: data: blob:; connect-src 'self' https://pointcast.xyz https://pointcast-devnet.mhoydich.workers.dev https://api.tzkt.io wss://pointcast.xyz; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' https: data: blob:; connect-src 'self' https://pointcast.xyz https://pointcast-devnet.mhoydich.workers.dev https://api.tzkt.io https://lite-api.jup.ag https://solana-rpc.publicnode.com wss://pointcast.xyz; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
   Referrer-Policy: no-referrer
 
 # the same site at its build address. search engines keep the real one

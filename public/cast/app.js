@@ -10,6 +10,8 @@ import * as Proto from "./protocol.js";
 import * as Bridges from "./bridges.js";
 import * as Vault from "./vault.js";
 import * as Magic from "./magic.js";
+import * as ConfettiGate from "./confetti-gate.js";
+import { GAMES_CATALOG, createArcadeEngine, createSound, mountConfettiBanner } from "./confetti-games.js";
 import { renderFrame } from "./frames.js";
 import { createAvatarCanvas, drawNoun } from "./avatar.js";
 import { getSampleSignedRecords } from "./seed.js";
@@ -50,6 +52,16 @@ const state = {
   presence: null,
   loomSeq: 0,
   busy: false,
+  surface: "feed",        // "feed" | "nye" | "arcade"
+  world2027: null,
+  streetTally: null,      // { sum, who } from #confetti-street
+  confettiHolder: null,   // verified { wallet, balance, eligible, sigVerified, tier, kind }
+  researchTag: "all",
+  nyeBanner: null,
+  arcade: null,
+  sound: null,
+  localThrows: 0,
+  pendingGame: null,
 };
 
 function el(tag, cls, text) {
@@ -144,11 +156,18 @@ async function activateAuth(person) {
   state.me = person || null;
   state.auth = null;
   state.locker = Vault.emptyLocker();
+  if (state.confettiHolder?.kind === "pocket") {
+    state.confettiHolder = null;
+  }
   if (person?.seed instanceof Uint8Array && person.seed.length === 32) {
     state.auth = await Vault.deriveAuthBundle(person.seed);
     state.locker = await Vault.loadEncryptedLocker(state.auth);
   }
   syncPublishToggleFromLocker();
+  if (state.surface === "arcade") {
+    renderConfettiGateUi();
+    renderArcadeCatalog();
+  }
 }
 
 async function loadBadges() {
@@ -500,6 +519,8 @@ function renderCastCard(entry) {
     const frameNode = renderFrame(c, {
       myDid,
       onVote: (pollHash, optIdx) => castSignedAction("vote", { target: pollHash, option: optIdx }),
+      onPlayGame: (gameId) => openGameInArcade(gameId),
+      fetchConfettiBalance: ConfettiGate.fetchConfettiBalance,
       fetchTezosToken: Bridges.fetchTezosToken,
       verifyDevnetTx: Bridges.verifyDevnetTx,
     });
@@ -589,6 +610,8 @@ function renderCastCard(entry) {
         const rf = renderFrame(r, {
           myDid,
           onVote: (pollHash, optIdx) => castSignedAction("vote", { target: pollHash, option: optIdx }),
+          onPlayGame: (gameId) => openGameInArcade(gameId),
+          fetchConfettiBalance: ConfettiGate.fetchConfettiBalance,
           fetchTezosToken: Bridges.fetchTezosToken,
           verifyDevnetTx: Bridges.verifyDevnetTx,
         });
@@ -1197,6 +1220,17 @@ async function handleIncomingMagicHash() {
     try { history.replaceState(null, "", location.pathname); } catch { /* static file */ }
   }
 
+  if (parsed.kind === "surface") {
+    setSurface(parsed.surface);
+    return;
+  }
+
+  if (parsed.kind === "game") {
+    state.pendingGame = parsed.game;
+    setSurface("arcade");
+    return;
+  }
+
   if (parsed.kind === "channel") {
     state.channel = parsed.channel;
     return;
@@ -1307,6 +1341,10 @@ async function syncLiveHub() {
     ...Bridges.BRIDGED_ROOMS.map((cfg) =>
       Bridges.fetchLoomRoom(cfg.room)
         .then((res) => {
+          if (cfg.room === "#confetti-street") {
+            state.streetTally = Bridges.tallyConfettiStreet(res.messages);
+            renderNyeClock();
+          }
           const { signedInputs, externalItems } = Bridges.partitionLoomMessages(cfg.room, res.messages.slice(-cfg.limit), cfg.channel);
           if (signedInputs.length) pushUniqueSigned(state.loomSignedRecords, signedInputs);
           if (externalItems.length) nextExternal.push(...externalItems);
@@ -1340,8 +1378,347 @@ async function syncLiveHub() {
   }
 }
 
+/* ---- New Year's 2027 Board, Confetti Research & Solana CONFETTI Holder Arcade ---- */
+function setSurface(name) {
+  const target = ["feed", "nye", "arcade"].includes(name) ? name : "feed";
+  state.surface = target;
+  $("surface-feed").hidden = target !== "feed";
+  $("nye-strip").hidden = target !== "feed";
+  $("surface-nye").hidden = target !== "nye";
+  $("surface-arcade").hidden = target !== "arcade";
+  for (const btn of $("surface-tabs").querySelectorAll("[role=tab]")) {
+    btn.setAttribute("aria-selected", btn.dataset.surface === target ? "true" : "false");
+  }
+  if (target !== "arcade" && state.arcade) {
+    state.arcade.stop();
+    $("btn-arcade-close").hidden = true;
+  }
+  if (target === "nye") {
+    if (!state.nyeBanner) {
+      state.nyeBanner = mountConfettiBanner($("nye-banner-canvas"), {
+        sound: state.sound,
+        onThrowCount: (count) => {
+          state.localThrows = count;
+          renderNyeThrowCount();
+        },
+      });
+    }
+    renderNyeClock();
+    renderResearchCards();
+  }
+  if (target === "arcade") {
+    renderConfettiGateUi();
+    renderArcadeCatalog();
+    if (state.pendingGame) {
+      const g = state.pendingGame;
+      state.pendingGame = null;
+      launchArcadeGame(g);
+    }
+  }
+}
+
+function openGameInArcade(gameId) {
+  state.pendingGame = gameId;
+  setSurface("arcade");
+  $("arcade-stage-card")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+
+function renderNyeThrowCount() {
+  const street = state.streetTally;
+  const streetTxt = street ? ` · #confetti-street pile: ${street.sum.toLocaleString("en-US")} (${street.who} people)` : "";
+  $("nye-throw-count").textContent = `${state.localThrows.toLocaleString("en-US")} thrown here${streetTxt}`;
+}
+
+function renderNyeClock() {
+  const st = ConfettiGate.worldMidnightStatus(state.world2027, Date.now());
+  const pct = st.pctIn2027.toFixed(1).replace(/\.0$/, "");
+  $("nye-meter-fill").style.width = `${Math.max(2, Math.min(100, st.pctIn2027))}%`;
+  renderNyeThrowCount();
+
+  if (st.allIn2027) {
+    $("nye-pct-pill").textContent = "100% in 2027";
+    $("nye-headline").textContent = "Everywhere on Earth has crossed into 2027";
+    $("nye-clock-detail").textContent = "All 37 global midnights have rolled through, from Kiritimati to Pago Pago.";
+    $("nye-strip-text").textContent = "All 37 time zones are in 2027 · Confetti board & 4 games open now.";
+    return;
+  }
+
+  if (st.beforeFirst && st.next) {
+    const place = st.next.places[0];
+    const wait = ConfettiGate.formatCountdown(st.next.waitMs);
+    $("nye-pct-pill").textContent = "0% in 2027 · starting soon";
+    $("nye-headline").textContent = `First midnight: ${place} in ${wait}`;
+    $("nye-clock-detail").textContent = "37 midnights roll across the world from Kiritimati (UTC+14) to Pago Pago (UTC-11).";
+    $("nye-strip-text").textContent = `First 2027 midnight (${place}) in ${wait} · Confetti Research & 4 games live.`;
+    return;
+  }
+
+  const nextPlace = st.next ? st.next.places[0] : "Pago Pago";
+  const wait = st.next ? ConfettiGate.formatCountdown(st.next.waitMs) : "soon";
+  const latestPlaces = st.latest ? st.latest.places.slice(0, 3).join(", ") : "Kiritimati";
+  $("nye-pct-pill").textContent = `${pct}% of people in 2027 (${st.zonesCrossed}/${st.totalZones})`;
+  $("nye-headline").textContent = `${pct}% of humanity is already in 2027`;
+  $("nye-clock-detail").textContent = `Just crossed: ${latestPlaces}. Next midnight: ${nextPlace} in ${wait}.`;
+  $("nye-strip-text").textContent = `${pct}% in 2027 · next midnight ${nextPlace} in ${wait} · toss confetti or play 4 games.`;
+}
+
+function renderResearchCards() {
+  const grid = $("research-grid");
+  grid.textContent = "";
+  const tag = state.researchTag || "all";
+  const matchTag = (item) => {
+    if (tag === "all") return true;
+    if (tag === "origin") return ["origin", "ban", "art"].includes(item.tag);
+    if (tag === "sweep") return item.tag === "sweep";
+    if (tag === "office") return ["office", "word", "craft"].includes(item.tag);
+    if (tag === "crew") return ["2027", "crew", "vault"].includes(item.tag);
+    return true;
+  };
+
+  for (const item of ConfettiGate.CONFETTI_RESEARCH.filter(matchTag)) {
+    const card = el("article", "oc-research-card");
+    card.append(el("span", "oc-kicker", `${item.year} · ${item.tag}`));
+    card.append(el("h3", "", item.title));
+    card.append(el("p", "oc-micro", item.fact));
+    card.append(el("p", "oc-micro oc-muted", item.crewNote));
+    const btn = el("button", "oc-link-btn", "stamp this fact to /confetti →");
+    btn.type = "button";
+    btn.addEventListener("click", () => {
+      setSurface("feed");
+      $("cast-channel").value = "/confetti";
+      $("cast-text").value = `${item.title} (${item.year}): ${item.fact}`.slice(0, Proto.MAX_TEXT);
+      $("char-count").textContent = `${[...$("cast-text").value].length} / ${Proto.MAX_TEXT}`;
+      $("cast-text").focus();
+    });
+    card.append(btn);
+    grid.append(card);
+  }
+}
+
+function isConfettiHolderUnlocked() {
+  return !!(state.confettiHolder?.sigVerified && state.confettiHolder?.eligible);
+}
+
+function renderConfettiGateUi() {
+  const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  const restricted = ConfettiGate.away(zone);
+  $("confetti-how-links").hidden = restricted;
+  $("confetti-away-note").hidden = !restricted;
+
+  const detected = ConfettiGate.detectSolanaProvider(window);
+  const isTouch = typeof matchMedia === "function" && matchMedia("(pointer: coarse)").matches;
+  const phantomBtn = $("btn-open-phantom");
+  if (!detected && isTouch) {
+    phantomBtn.href = "https://phantom.app/ul/browse/" + encodeURIComponent(`${location.origin}/cast/#games`) + "?ref=" + encodeURIComponent(location.origin);
+    phantomBtn.hidden = false;
+  } else {
+    phantomBtn.hidden = true;
+  }
+  $("btn-verify-ext-confetti").textContent = detected
+    ? `connect ${detected.name} & check CONFETTI`
+    : "connect Solana wallet (Phantom / Solflare)";
+
+  const pill = $("confetti-gate-pill");
+  if (isConfettiHolderUnlocked()) {
+    const h = state.confettiHolder;
+    pill.className = "oc-pill oc-pill-ok";
+    pill.textContent = `✓ unlocked · ${ConfettiGate.formatConfettiAmount(h.balance)} CONFETTI (${h.tier.label})`;
+  } else {
+    pill.className = "oc-pill oc-pill-warn";
+    pill.textContent = "🔒 holder vault locked";
+  }
+}
+
+function renderArcadeCatalog() {
+  const box = $("arcade-catalog");
+  box.textContent = "";
+  const unlocked = isConfettiHolderUnlocked();
+
+  for (const g of GAMES_CATALOG) {
+    const card = el("article", "oc-game-card" + (g.vault ? " is-vault" : ""));
+    const top = el("div", "oc-stack-sm");
+    const head = el("div", "oc-card-head");
+    head.append(
+      el(
+        "span",
+        "oc-pill " + (!g.vault || unlocked ? "oc-pill-ok" : "oc-pill-warn"),
+        !g.vault ? "FREE · OPEN" : unlocked ? "✓ CONFETTI VAULT UNLOCKED" : "🔒 REQUIRES CONFETTI ON SOLANA"
+      )
+    );
+    top.append(head, el("h3", "", g.title), el("p", "oc-micro oc-muted", g.about));
+
+    const playBtn = el(
+      "button",
+      "oc-btn " + (!g.vault || unlocked ? "oc-btn-sun" : "oc-btn-plain") + " oc-btn-sm",
+      !g.vault ? "play now →" : unlocked ? "play holder game →" : "check CONFETTI to unlock"
+    );
+    playBtn.type = "button";
+    playBtn.addEventListener("click", () => launchArcadeGame(g.id));
+    card.append(top, playBtn);
+    box.append(card);
+  }
+}
+
+function launchArcadeGame(gameId) {
+  if (!state.arcade) {
+    state.arcade = createArcadeEngine($("arcade-stage"), {
+      isHolderVerified: isConfettiHolderUnlocked,
+      getHolderState: () => state.confettiHolder,
+      sound: state.sound,
+      onScoreReady: async (scoreFrame) => {
+        setSurface("feed");
+        const me = await ensureBadgeOrPrompt();
+        if (!me) return;
+        const prof = state.hub?.profiles?.get(me.address);
+        const text = scoreFrame.holder
+          ? `Finished ${scoreFrame.label} (CONFETTI holder vault) with ${scoreFrame.score.toLocaleString("en-US")} pts! ${scoreFrame.detail}`
+          : `Finished ${scoreFrame.label} with ${scoreFrame.score.toLocaleString("en-US")} pts on the Office Cast New Year's board! ${scoreFrame.detail}`;
+        const ok = await castSignedAction("cast", {
+          text: Proto.cleanMultiline(text, Proto.MAX_TEXT),
+          channel: "/confetti",
+          role: prof?.role || me.role || "human",
+          name: prof?.name || me.name,
+          frame: {
+            kind: "game",
+            game: scoreFrame.game,
+            score: scoreFrame.score,
+            label: scoreFrame.label,
+            detail: scoreFrame.detail,
+            ...(scoreFrame.holder ? { holder: true } : {}),
+          },
+        });
+        if (ok) {
+          state.channel = "/confetti";
+          renderChannels();
+          renderTimeline();
+        }
+      },
+    });
+  }
+  const meta = GAMES_CATALOG.find((x) => x.id === gameId);
+  $("arcade-stage-title").textContent = meta ? meta.title : "game";
+  const res = state.arcade.launch(gameId);
+  $("btn-arcade-close").hidden = !res.ok;
+  if (!res.ok && res.reason === "confetti-required") {
+    $("confetti-gate-status").textContent = "Verify at least 1 CONFETTI in your Solana wallet above to open this vault game.";
+  }
+}
+
 /* ---- Event Wiring ---- */
 function wireEvents() {
+  state.sound = createSound();
+
+  // Top surface tabs (Social Board | 2027 & Confetti | Games)
+  for (const btn of $("surface-tabs").querySelectorAll("[role=tab]")) {
+    btn.addEventListener("click", () => setSurface(btn.dataset.surface));
+  }
+  $("btn-jump-nye").addEventListener("click", () => setSurface("nye"));
+  $("btn-jump-arcade").addEventListener("click", () => setSurface("arcade"));
+  $("btn-nye-open-games").addEventListener("click", () => setSurface("arcade"));
+  $("btn-nye-toss").addEventListener("click", () => state.nyeBanner?.toss(34));
+  $("btn-nye-stamp-wish").addEventListener("click", () => {
+    setSurface("feed");
+    $("cast-channel").value = "/2027";
+    $("cast-text").value = state.localThrows > 0
+      ? `Tossed ${state.localThrows} bits of confetti for 2027! My New Year's wish: `
+      : "Happy 2027 from Office Cast! My New Year's wish: ";
+    $("char-count").textContent = `${[...$("cast-text").value].length} / ${Proto.MAX_TEXT}`;
+    $("cast-text").focus();
+  });
+  $("btn-view-nye-feed").addEventListener("click", () => {
+    state.channel = "/confetti";
+    setSurface("feed");
+    renderChannels();
+    renderTimeline();
+  });
+  for (const chip of $("nye-prompt-chips").querySelectorAll(".oc-chip")) {
+    chip.addEventListener("click", () => {
+      setSurface("feed");
+      $("cast-channel").value = chip.dataset.nyeChannel || "/2027";
+      $("cast-text").value = chip.dataset.nyePrompt || "";
+      $("char-count").textContent = `${[...$("cast-text").value].length} / ${Proto.MAX_TEXT}`;
+      $("cast-text").focus();
+    });
+  }
+  for (const chip of $("research-filter-chips").querySelectorAll(".oc-chip")) {
+    chip.addEventListener("click", () => {
+      state.researchTag = chip.dataset.rtag || "all";
+      for (const c of $("research-filter-chips").querySelectorAll(".oc-chip")) {
+        c.setAttribute("aria-pressed", c === chip ? "true" : "false");
+      }
+      renderResearchCards();
+    });
+  }
+
+  // Confetti Solana Holder Verification Controls
+  $("btn-copy-confetti-mint").addEventListener("click", async () => {
+    await navigator.clipboard.writeText(ConfettiGate.CONFETTI_MINT).catch(() => {});
+    $("confetti-gate-status").textContent = "Copied CONFETTI mint address (FGynw1…7GpR).";
+  });
+
+  $("btn-verify-pocket-confetti").addEventListener("click", async () => {
+    const me = await ensureBadgeOrPrompt();
+    if (!me) return;
+    if (!state.auth) {
+      $("confetti-gate-status").textContent = "This older badge has no seed stored. Make a new badge to use a built-in Solana pocket wallet.";
+      return;
+    }
+    $("confetti-gate-status").textContent = `Signing proof & checking CONFETTI balance for ${state.auth.wallets.solana.address.slice(0, 6)}…${state.auth.wallets.solana.address.slice(-6)} on Solana…`;
+    try {
+      const res = await ConfettiGate.verifyPocketWalletHolder(state.auth);
+      state.confettiHolder = res;
+      renderConfettiGateUi();
+      renderArcadeCatalog();
+      if (res.eligible) {
+        $("confetti-gate-status").textContent = `Verified ✓ Your Office Cast Solana wallet holds ${ConfettiGate.formatConfettiAmount(res.balance)} CONFETTI (${res.tier.label}). Both holder games are now open!`;
+      } else {
+        $("confetti-gate-status").textContent = `Checked ${res.wallet.slice(0, 6)}…${res.wallet.slice(-6)}: 0 CONFETTI found right now. Copy this address from Wallets & Locker, or connect another Solana wallet that holds CONFETTI.`;
+      }
+    } catch {
+      $("confetti-gate-status").textContent = "Solana balance lookup didn't answer right now. Try again in a moment.";
+    }
+  });
+
+  $("btn-verify-ext-confetti").addEventListener("click", async () => {
+    const detected = ConfettiGate.detectSolanaProvider(window);
+    if (!detected) {
+      $("confetti-gate-status").textContent = "No Solana wallet extension found in this browser (Phantom, Backpack, or Solflare). Open this page in Phantom on your phone, or use your Office Cast pocket wallet.";
+      return;
+    }
+    $("confetti-gate-status").textContent = `Check ${detected.name}: approve the free plain-text message signature (costs nothing and moves nothing)…`;
+    try {
+      const res = await ConfettiGate.verifyExternalWalletHolder(detected.provider);
+      state.confettiHolder = res;
+      renderConfettiGateUi();
+      renderArcadeCatalog();
+      if (res.eligible) {
+        $("confetti-gate-status").textContent = `Verified ✓ ${detected.name} (${res.wallet.slice(0, 6)}…${res.wallet.slice(-6)}) holds ${ConfettiGate.formatConfettiAmount(res.balance)} CONFETTI (${res.tier.label}). Both holder games are unlocked!`;
+      } else {
+        $("confetti-gate-status").textContent = `Verified signature for ${res.wallet.slice(0, 6)}…${res.wallet.slice(-6)}, but it holds 0 CONFETTI on Solana right now (needs at least 1 CONFETTI).`;
+      }
+    } catch (err) {
+      if (err?.code === 4001 || /reject|cancel|denied/i.test(err?.message || "")) {
+        $("confetti-gate-status").textContent = "Wallet check cancelled.";
+      } else {
+        $("confetti-gate-status").textContent = `Wallet check didn't finish (${err?.message || "try again"}).`;
+      }
+    }
+  });
+
+  $("btn-arcade-mute").addEventListener("click", (e) => {
+    const nextMuted = !state.sound.muted;
+    state.sound.setMuted(nextMuted);
+    e.currentTarget.textContent = nextMuted ? "sound: off" : "sound: on";
+    e.currentTarget.setAttribute("aria-pressed", nextMuted ? "true" : "false");
+  });
+
+  $("btn-arcade-close").addEventListener("click", () => {
+    state.arcade?.stop();
+    $("btn-arcade-close").hidden = true;
+    $("arcade-stage-title").textContent = "pick any game above to play";
+    $("arcade-stage").textContent = "";
+    $("arcade-stage").append(el("p", "oc-micro oc-muted", "Game stopped. Pick any game above to start another shift."));
+  });
   for (const ch of Proto.CHANNELS) {
     $("cast-channel").add(new Option(ch.label, ch.id));
     $("door-ch").add(new Option(ch.label, ch.id));
@@ -1935,6 +2312,15 @@ async function boot() {
   wireEvents();
   await loadBadges();
   state.sampleRecords = await getSampleSignedRecords();
+  Bridges.fetchWorld2027()
+    .then((w) => {
+      state.world2027 = w;
+      renderNyeClock();
+    })
+    .catch(() => renderNyeClock());
+  setInterval(() => {
+    if (!document.hidden && (state.surface === "feed" || state.surface === "nye")) renderNyeClock();
+  }, 1000);
   await handleIncomingMagicHash();
   await recomputeHub();
   await syncLiveHub();

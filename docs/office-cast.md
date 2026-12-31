@@ -123,7 +123,20 @@ oc1:W3siYXQiOjE3OTg2NjQ0MDAs...
 
 ---
 
-## 5. Verification
+## 5. New Year's 2027 Board, Confetti Research & Solana CONFETTI Holder Games
+
+Added for New Year's Eve 2026 → 2027 (`public/cast/confetti-gate.js`, `public/cast/confetti-games.js`):
+
+- **New Channels & Live Bridges**: `/confetti` (bridged with `#confetti-street` + live pile tally) and `/2027` (powered by `/2027/world.json` across all 37 global midnights).
+- **Confetti Research Archive**: Twelve double-sourced historical & Confetti Crew cards (1875 Milan silkworm trays, 1885 Paris plaster ban, 1886 ticker tape + hole punch, 1894 Toulouse-Lautrec Met poster, 1945 3,000 NY sweepers, Jan 1 2024 187 NYC sanitation workers, chads, Italian almond confetti, Spain's 12 grapes, 31 years to count a billion, glitter vs confetti, and championship ceiling boxes).
+- **Four Playable Games + `game` Office Frame**:
+  - **Open to everyone**: *Sweep the Sidewalk* (`sweep`) and *Midnight Countdown Catch* (`midnights`).
+  - **Solana `CONFETTI` Holder Vault** (`FGynw1VXDf27jfNoFsR3KWf5Vrc8psYFNrvETb8F7GpR`, ≥ 1 CONFETTI): *Billion-Piece Confetti Cannon* (`cannon`) and *Confetti Crew Night Shift* (`crew-shift`).
+  - Holder verification supports both the visitor's built-in Office Cast Solana pocket wallet (`vault.js`) and connected external Solana wallets (`Phantom`, `Backpack`, `Solflare`) via free Ed25519 `signMessage` + read-only Jupiter Ultra (`lite-api.jup.ag`) / Solana RPC (`solana-rpc.publicnode.com`) balance checks. Coin acquisition links honor Office Noun's UK & mainland China clock guardrail (`away()`).
+
+---
+
+## 6. Verification
 
 Run the focused Office Cast test suite alongside existing Town Passport tests:
 

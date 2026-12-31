@@ -203,10 +203,16 @@ export function buildCarryMailto(carryUrl, name = "") {
   return `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 }
 
-/* ---- 3. URL Fragment Router (#door=, #carry=, #ch=, #cast=) ---- */
+/* ---- 3. URL Fragment Router (#door=, #carry=, #ch=, #cast=, #nye, #confetti, #games, #game=) ---- */
 export function parseMagicHash(hash) {
   const h = String(hash || "").replace(/^#/, "").trim();
   if (!h) return { kind: "none" };
+  if (h === "nye" || h === "2027" || h === "confetti") return { kind: "surface", surface: "nye" };
+  if (h === "games" || h === "arcade") return { kind: "surface", surface: "arcade" };
+  if (h.startsWith("game=")) {
+    const g = decodeURIComponent(h.slice(5)).trim();
+    return ["sweep", "midnights", "cannon", "crew-shift"].includes(g) ? { kind: "game", game: g } : { kind: "none" };
+  }
   if (h.startsWith("door=")) return { kind: "door", raw: h.slice(5) };
   if (h.startsWith("carry=")) return { kind: "carry", raw: h.slice(6) };
   if (h.startsWith("ch=")) {
