@@ -84,6 +84,6 @@ It never says who, never a wallet, never a price. It stores nothing: the small p
 
 ## first day
 
-The two reception pins and `/first-day` use the PointCast interactions handler. Deploy that handler and its badge route before updating the pins with the setup workflow. Check the private plan, a dismissed intro and the read-only room before testing an opt-in post in a test channel.
+The two reception pins and `/first-day` use the PointCast interactions handler. Deploy that handler and its badge route first. In **Set up the Discord server**, check **Only update /first-day and its three existing pins**. This verifies the endpoint and the bot’s pins in #start-here, #front-desk and #the-machine before making changes. It reads the command and each pin back. If a check fails, fix the problem and repeat the scoped run. Preview the scope offline with `node scripts/discord-setup.mjs --first-day --dry`. Check the private plan, a dismissed intro and the read-only room before testing an opt-in post in a test channel.
 
 Only **count my answers** adds to the private `AUTH_DB` totals. Read them with `SELECT answer, total FROM discord_first_day ORDER BY answer` after the first submission. These are counts of selected options. One person can take the interview more than once and pick up to three interests. No wallet, account identifier, day or individual response is stored in that table. A separate random receipt expires after 24 hours and is cleared on a later count.
