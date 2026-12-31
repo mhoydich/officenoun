@@ -1,0 +1,15 @@
+@font-face{font-family:Jost;font-weight:700;font-display:swap;src:url(/lights/jost-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:Jost;font-weight:500;font-display:swap;src:url(/lights/jost-latin-500-normal.woff2) format("woff2")}
+*{box-sizing:border-box;min-width:0}html{-webkit-text-size-adjust:100%;color-scheme:dark}
+body{margin:0;background:#0b1533;color:#ffeecb;font:500 20px/1.45 Jost,Futura,"Trebuchet MS",sans-serif;overflow-x:clip}
+main{width:min(1080px,100%);margin:auto;display:grid;gap:22px;padding:0 0 48px}main>div{padding:0 18px}
+canvas{display:block;width:100%;height:auto;background:#101b41}
+h1{font-size:clamp(40px,11vw,60px);line-height:1;letter-spacing:-.02em;margin:0 0 14px;text-wrap:balance}h2{font-size:24px;line-height:1.1;margin:30px 0 8px}p{margin:0 0 14px;text-wrap:pretty}
+.crowd{color:#ffb81f;font-weight:700}.crowd:empty{display:none}
+form{display:grid;gap:12px;margin:28px 0 0}label{font-size:24px;line-height:1.2;font-weight:700}
+input{font:700 19px Jost,Futura,sans-serif;color:#13204d;background:#fbf8f0;border:0;padding:12px 14px;min-height:52px;width:100%}
+button,.button{font:700 19px Jost,Futura,sans-serif;color:#13204d;background:#ffb81f;border:0;min-height:52px;padding:12px 20px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}button:hover,.button:hover{background:#ffc94f}
+ul{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:8px}li{background:#fbf8f0;color:#13204d;font-weight:700;padding:10px 14px;overflow-wrap:anywhere;border-left:8px solid #ffb81f}li:nth-child(even){border-left-color:#b79bff}
+#done{margin:14px 0 0}#done:empty{display:none}#next{margin-top:26px}
+.small{font-size:17px;color:#b9c8f2;margin:0}.foot{margin-top:34px}:focus-visible{outline:3px solid #fff;outline-offset:3px}[hidden]{display:none!important}
+@media(min-width:900px){main{grid-template-columns:minmax(0,480px) 1fr;gap:44px;padding:36px 24px 60px;align-items:start}main>div{padding:0}}
