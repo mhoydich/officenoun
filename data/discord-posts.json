@@ -1,6 +1,6 @@
 {
  "paused": false,
- "next": 62,
+ "next": 64,
  "items": [
   {
    "no": 1,
@@ -888,6 +888,36 @@
    "reply_to": "1588032353886806208",
    "text": "sup. it's been a day. there's a building now, with 32 empty offices in it, and they're free. you pick who works in yours and what the sign says.\n\nofficenoun.xyz/space\n\nthere's also bingo for tomorrow night. everybody gets a different card.\n\nofficenoun.xyz/bingo",
    "picture": "https://officenoun.xyz/space/card.jpg"
+  },
+  {
+   "no": 62,
+   "room": "general",
+   "not_before": "2026-12-31T10:52:00-08:00",
+   "until": "2026-12-31T19:30:00-08:00",
+   "title": "the end credits of 2026",
+   "text": "who got you through it? say a name and what they did, right here if you like. your mom, your dentist, whoever lent you the ladder.\n\nwe're putting everybody in one long set of credits, and they roll tonight at midnight in new york and again at midnight in california.\n\nfirst names are plenty. you can also make your own and send it to whoever's in it.",
+   "picture": "https://officenoun.xyz/credits/card.jpg",
+   "buttons": [
+    {
+     "label": "roll your own",
+     "url": "https://officenoun.xyz/credits/"
+    }
+   ]
+  },
+  {
+   "no": 63,
+   "room": "general",
+   "not_before": "2026-12-31T13:40:00-08:00",
+   "until": "2026-12-31T14:06:00-08:00",
+   "title": "the last meeting of 2026 is at 2.",
+   "text": "that's 2 pm pacific, 5 pm eastern. ten minutes, one item: any other business.\n\nsay one thing for the record before the year closes. somebody reads it out, and somebody seconds it.\n\nno camera. nobody will ask how your weekend was.",
+   "picture": "https://officenoun.xyz/last-meeting/card.jpg",
+   "buttons": [
+    {
+     "label": "sit down",
+     "url": "https://officenoun.xyz/last-meeting/"
+    }
+   ]
   }
  ]
 }
