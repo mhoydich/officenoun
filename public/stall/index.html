@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Decorate the stall · Office Noun</title>
+<meta name="description" content="A stall for your horse, with three nails in the wall. Hang up some Tezos art, pick a blanket and send somebody the link.">
+<link rel="canonical" href="https://officenoun.xyz/stall/">
+<link rel="icon" href="/noun.svg" type="image/svg+xml">
+<meta property="og:title" content="decorate the stall">
+<meta property="og:description" content="a stall for your horse, with three nails in the wall. hang up some tezos art, pick a blanket and send somebody the link.">
+<meta property="og:url" content="https://officenoun.xyz/stall/">
+<meta property="og:image" content="https://officenoun.xyz/stall/card.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A pixel stall at night, lit by a lantern. Floga, a flame-red horse in a Greek key blanket, stands on the straw next to a black and white cat Noun. There are three nails in the wall.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#1a1220">
+<link rel="stylesheet" href="stall.css">
+<script src="/track/horses.js" defer></script>
+<script src="/track/guests.js" defer></script>
+<script type="module" src="stall.js"></script>
+</head>
+<body>
+<header><a href="/">office noun</a><a href="/track/">the track</a></header>
+<main>
+  <h1>Decorate the stall</h1>
+  <p class="lead" id="lead">There are three nails in the wall. Hang up some Tezos art, pick a blanket and send somebody the link.</p>
+  <noscript><p class="lead">This one needs JavaScript. The horses are all in <a href="/stable/">the stable</a> either way.</p></noscript>
+  <canvas id="stall" width="1080" height="1080" role="img" aria-label="A horse in its stall at night."></canvas>
+  <ul id="labels" aria-label="On the wall"></ul>
+
+  <form id="look">
+    <h2><label for="who">Whose art is it?</label></h2>
+    <p>Your Tezos address or your .tez name. There’s nothing to connect or sign. We only look at what’s there.</p>
+    <div class="row"><input id="who" name="who" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="yourname.tez" maxlength="140"><button type="submit">Look</button></div>
+    <p id="news" role="status"></p>
+    <div id="shelf" hidden></div>
+  </form>
+
+  <fieldset id="blankets"><legend>Pick a blanket</legend></fieldset>
+  <p class="pick"><label for="horse">Whose stall is it?</label> <select id="horse"></select></p>
+
+  <div class="send"><button id="copy" type="button">Copy the link</button><button id="save" type="button">Save the picture</button></div>
+  <p id="done" role="status"></p>
+  <p class="small">The stall’s kept in the link, not with us. Every piece belongs to whoever made it, and their name stays on the wall next to it. The pictures come from IPFS and the names from objkt.</p>
+</main>
+<footer><a href="/track/bring/">Bring your own horse</a><a href="/stable/">The other twelve</a><a href="/privacy/">Privacy</a></footer>
+</body>
+</html>
