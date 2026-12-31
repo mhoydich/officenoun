@@ -153,9 +153,13 @@
           "topic": "drawings, photos, songs, a shelf you fixed. show it.",
           "pins": [
             {
-              "title": "show your work",
-              "text": "anything you made counts. finished or not. say one nice true thing about somebody else's.\n\nno project handy? stamp a postcard and pass the link on.",
+              "title": "what do you like making?",
+              "text": "pick one and it tells you one thing the office could use.\n\nor show us what you've already got. anything you made counts, finished or not. say one nice true thing about somebody else's.",
               "buttons": [
+                {
+                  "label": "pick one",
+                  "url": "https://officenoun.xyz/make/"
+                },
                 {
                   "label": "stamp a postcard",
                   "url": "https://officenoun.xyz/stamps/"
@@ -164,7 +168,8 @@
                   "label": "paper chain",
                   "url": "https://officenoun.xyz/paper-chain/"
                 }
-              ]
+              ],
+              "picture": "https://officenoun.xyz/make/card.jpg"
             }
           ]
         },
