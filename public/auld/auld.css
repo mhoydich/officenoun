@@ -1,0 +1,12 @@
+@font-face{font-family:Jost;font-weight:700;src:url(/lights/jost-latin-700-normal.woff2);font-display:swap}
+@font-face{font-family:Jost;font-weight:500;src:url(/lights/jost-latin-500-normal.woff2);font-display:swap}
+*{box-sizing:border-box}html{background:#13204d;color:#ffeecb;font:500 19px/1.5 Jost,system-ui,sans-serif;-webkit-text-size-adjust:100%}body{margin:0}main{max-width:1060px;margin:0 auto;padding:28px 20px 60px}
+h1{font-size:clamp(44px,11vw,82px);line-height:.98;letter-spacing:-.02em;margin:0 0 18px}h2{font-size:30px;line-height:1.1;margin:0 0 8px}p{margin:0 0 14px}.big{font-size:22px;line-height:1.42}a{color:#ffb81f}
+.top{display:grid;gap:26px;align-items:center}img,video{display:block;width:100%;height:auto;border-radius:14px}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin:20px 0 6px}.button{display:inline-block;border:0;border-radius:0;background:#ffb81f;color:#13204d;font:700 19px/1 Jost,system-ui,sans-serif;padding:16px 20px;text-decoration:none;cursor:pointer}.button.plain{background:#ffeecb}.button[hidden]{display:none}
+#said{min-height:1.5em;margin:0;color:#79d3bd}.film,.words{margin-top:54px}.film video{max-width:520px;background:#0b1533}
+ol{list-style:none;margin:20px 0 40px;padding:0;display:grid;gap:14px}li{background:#1b2c60;padding:16px 16px 16px 18px;border-left:6px solid #8fb4ff}li p{margin:0 0 8px;font-size:clamp(17px,4.7vw,21px);line-height:1.4}li b{color:#8fb4ff}.chorus{border-color:#5b6fae}.now{border-color:#79d3bd;background:#0f4a45}.now b{color:#79d3bd}
+dl{display:grid;grid-template-columns:minmax(120px,auto) 1fr;gap:8px 18px;margin:14px 0 0}dt{font-weight:700;color:#ffb81f}dd{margin:0}footer{margin-top:54px;font-size:17px;color:#c9d3f2}
+:focus-visible{outline:3px solid #ffb81f;outline-offset:3px}
+@media (min-width:820px){.top{grid-template-columns:1fr 440px}ol{grid-template-columns:1fr 1fr}}
+@media print{@page{margin:8mm}html,body{background:#fff}main{padding:0;max-width:none}.say,.film,.words,footer{display:none}.top{display:block}img{width:auto;max-width:100%;max-height:270mm;margin:0 auto;border-radius:0}}
