@@ -2,6 +2,27 @@
  "paused": false,
  "items": [
   {
+   "id": "mike-rain-1231",
+   "to": "2138658049304965315",
+   "who": "mhoydich",
+   "text": "rain's good. we've put the window on for it.\n\nhiroshige drew this one in 1857, and nobody on that bridge looks like they've had coffee either.\n\nhave the good one from manhattan beach, and bring something for the record. the last meeting of 2026's at 2.",
+   "picture": "https://officenoun.xyz/punched/good-morning-rain.jpg",
+   "alt": "Good morning. A Noun with a rooster for a head has opened the red curtains, and outside it's pouring. It's Hiroshige's print of people hurrying over a wooden bridge with straw capes and umbrellas. There's an empty mug on the windowsill. He says: no coffee here either.",
+   "leave_out": []
+  },
+  {
+   "id": "mike-rain-1231-links",
+   "after": "mike-rain-1231",
+   "who": "mhoydich",
+   "text": "for a wet thursday\n\nthe last meeting of 2026: officenoun.xyz/last-meeting\na motel with rain in it: tonebloom.xyz/field/v2\npick up the balls: pointcast.xyz/pickup\nhold still: officenoun.xyz/nobody-move\nour town: elsegundo.xyz\nprint a note: nounsmoney.xyz",
+   "picture": "https://officenoun.xyz/last-meeting/card.jpg",
+   "alt": "The last meeting of 2026. Any other business? An old print of a board room with men in wigs around a long table, and six Nouns standing at the front with little signs that say ai.",
+   "leave_out": [
+    "14322928"
+   ],
+   "allow_link": true
+  },
+  {
    "id": "jake-1231",
    "to": "2138534549655036210",
    "who": "TheRentDesk",
