@@ -51,3 +51,9 @@ test("nothing's kept and nothing's sent, which is what the page says", () => {
   assert.match(html, /Nothing’s saved here/); assert.ok(!/\$[A-Z]{3,}|coin|pump/i.test(html + js)); assert.ok(existsSync(at("og.jpg"))); assert.match(html, /<link rel="canonical" href="https:\/\/officenoun\.xyz\/no-peeking\/">/);
   assert.ok(existsSync(new URL("../public/hum/vendor/three.module.min.js", import.meta.url)), "the 3D library is the hum page's copy");
 });
+
+test("on december 31 it can wait for midnight, and only then", () => {
+  const js = file("game.js"), line = js.match(/midnight = \((d = now\(\))\) => (\(.*? : 0\));/); assert.ok(line);
+  const left = new Function("d", "return " + line[2]);
+  assert.equal(left(new Date(2026, 11, 30, 23, 59)), 0); assert.equal(left(new Date(2027, 0, 1, 0, 0, 1)), 0); assert.equal(left(new Date(2026, 11, 31, 23, 59, 50)), 10000); assert.equal(left(new Date(2026, 11, 31, 0, 0, 0)), 864e5);
+});
