@@ -1,0 +1,13 @@
+/* a phone, a pencil and a roller */
+let ac = null, hiss = null, bus = null, rub = null;
+export const wake = () => { if (!ac) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return; ac = new C(); hiss = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate); const d = hiss.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; bus = ac.createDynamicsCompressor(); bus.connect(ac.destination); } if (ac.state === "suspended") ac.resume(); };
+const on = () => ac && ac.state === "running";
+const note = (f, long, loud, at = 0, type = "sine", to = f) => { const t = ac.currentTime + at, o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(to, t + long); g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(loud, t + .005); g.gain.exponentialRampToValueAtTime(.0006, t + long); o.connect(g).connect(bus); o.start(t); o.stop(t + long + .02); };
+const puff = (f, q, long, loud, at = 0) => { const t = ac.currentTime + at, s = ac.createBufferSource(), b = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = hiss; b.type = "bandpass"; b.frequency.value = f; b.Q.value = q; g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(loud, t + long * .25); g.gain.exponentialRampToValueAtTime(.0008, t + long); s.connect(b).connect(g).connect(bus); s.start(t, Math.random() * 1.4, long + .03); };
+/* one ring. an old one, with two bells */
+export const ring = (loud = .09) => { if (!on()) return; for (let i = 0; i < 3; i++) { note(1330, .12, loud, i * .034, "triangle"); note(1675, .12, loud * .8, i * .034 + .017, "triangle"); } };
+export const scratch = (loud) => { if (!on()) return; if (!rub) { const s = ac.createBufferSource(), b = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = hiss; s.loop = true; b.type = "bandpass"; b.frequency.value = 3100; b.Q.value = .9; g.gain.value = 0; s.connect(b).connect(g).connect(bus); s.start(); rub = g; } rub.gain.setTargetAtTime(loud, ac.currentTime, .02); };
+export const roll = (long) => { if (!on()) return; for (let i = 0; i < long * 11; i++) puff(700 + Math.random() * 500, .8, .13, .3, i / 11); };
+export const talk = (s) => { if (!on()) return; const n = Math.min(7, Math.max(2, Math.round(s.length / 5))); for (let i = 0; i < n; i++) { const f = 247 * 2 ** ([0, 4, 2, 7, 5, 4, 9][(i + s.length) % 7] / 12); note(f, .08, .14, i * .085, "triangle", f * (i === n - 1 ? 1.12 : .98)); } };
+export const pop = () => { if (!on()) return; note(420, .07, .16, 0, "sine", 760); };
+export const done = () => { if (!on()) return; [523, 659, 784, 1047].forEach((f, i) => note(f, .5, .11, i * .08, "triangle")); };
