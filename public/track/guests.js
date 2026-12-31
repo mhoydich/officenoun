@@ -17,6 +17,15 @@
     const blaze = x >= 48 && (y === 4 || (x <= 49 && (y === 5 || y === 6)));
     if (dy >= 14 || blaze || spots.some(([a, b, w, h]) => ((dx - a) / w) ** 2 + ((dy - b) / h) ** 2 <= 1)) return "#fbf8f0";
   }
+  // Somebody asked for a nice blanket for Floga. It's a Greek key, and it hangs from the saddle, so it stays put at a run.
+  const KEY = ["111110", "100000", "101110", "100010", "111110"];
+  function blanket(pose, x, y, key) {
+    const dx = x - pose.back[0], dy = y - pose.back[1];
+    if ((key !== "b" && key !== "s") || dx < -13 || dx > 5 || dy < -3 || dy > 9) return;
+    if (dx === -13 || dx === 5) return dy > 8 ? undefined : dy % 2 ? "#fbf8f0" : "#ffc02e";
+    if (dy === 9) return dx % 2 ? undefined : "#ffc02e";
+    return dy <= 1 || (dy > 2 && dy < 8 && KEY[dy - 3][(dx + 13) % 6] === "1") ? "#fbf8f0" : "#1f3f9a";
+  }
   const guests = [
     { name: "thousand oaks sun", body: "#f58a2b", dark: "#5b2f16", hue: "late afternoon", from: "mhoydich", rider: 48, line: "Runs warm. Best over the last hill, about an hour before dinner.",
       say: { in: ["came over the hill for this.", "it’s warm to the touch.", "it brought its own light."], lead: "thousand oaks sun’s in front, and everybody’s squinting.", back: "thousand oaks sun’s low and at the back. so is the real one, this time of day.",
@@ -91,9 +100,9 @@
       say: { in: ["you’ve probably heard.", "it started without you.", "it isn’t from here either."],
         lead: "parrots at six is in front, and telling everybody.", back: "parrots at six is at the back, still talking.",
         up: "parrots at six is moving up. you can hear it in torrance.", first: ["parrots at six, first, and you’ll be hearing about it.", "it was parrots at six. close the window."] } },
-    { name: "floga", body: "#e5391d", dark: "#ffc02e", hue: "candle flame", from: "paraxenod", rider: 27,
+    { name: "floga", body: "#e5391d", dark: "#ffc02e", hue: "candle flame", from: "paraxenod", rider: 27, markings: blanket,
       line: "It’s Greek for flame. The cat got on by itself.",
-      say: { in: ["you can warm your hands on it.", "the cat was already up there when we looked.", "it came all the way from greece."],
+      say: { in: ["you can warm your hands on it.", "the cat was already up there when we looked.", "the blanket was a present."],
         lead: "floga’s in front, and everybody’s leaning back a bit.", back: "floga’s at the back, keeping everybody warm.",
         up: "floga’s catching.", first: ["floga, first. the cat’s taking the credit.", "it was floga. somebody open a window."] } }
   ];

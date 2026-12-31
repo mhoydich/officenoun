@@ -46,6 +46,12 @@ test("the full January card keeps the old entries, tickets and race number intac
     const colors = pose.map.split("\n").slice(1).flatMap((row,y) => Array.from(row,(k,x) => stew.markings(pose,x,y,k)));
     assert.ok(colors.filter(c => c==="#fbf8f0").length > 50);
   }
+  // Floga's blanket stays on at every pace, and it's never on her head, her mane or her hooves.
+  for (const pose of Object.values(w.HORSE_MAPS).flat()) {
+    const worn = pose.map.split("\n").slice(1).flatMap((row,y) => Array.from(row,(k,x) => [k,x,H[28].markings(pose,x,y,k)])).filter(([,,c]) => c);
+    assert.ok(worn.length > 100 && worn.every(([k,x]) => "bs".includes(k) && x < 34));
+    assert.deepEqual([...new Set(worn.map(([,,c]) => c))].sort(),["#1f3f9a","#fbf8f0","#ffc02e"]);
+  }
 });
 
 test("each number has a permanent page, picture, record and neighbors, with links across both ends",async t=>{
