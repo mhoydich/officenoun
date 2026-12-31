@@ -1,0 +1,53 @@
+@font-face{font-family:Jost;font-weight:700;font-display:swap;src:url(/lights/jost-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:Jost;font-weight:500;font-display:swap;src:url(/lights/jost-latin-500-normal.woff2) format("woff2")}
+:root{--navy:#13204d;--deep:#0b1533;--cream:#ffeecb;--paper:#fbf8f0;--sun:#ffb81f;--one:#14204c;--two:#17353f}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;background:var(--one)}
+body{margin:0;background:var(--one);color:var(--cream);font:500 19px/1.42 Jost,Futura,"Avenir Next",sans-serif;overflow-x:hidden}
+a{color:var(--sun);text-underline-offset:.18em}
+button,input{font:inherit}
+button{cursor:pointer;border:0;border-radius:999px;background:var(--sun);color:var(--navy);font-weight:700;padding:13px 22px;-webkit-tap-highlight-color:transparent}
+button:active{transform:translateY(2px)}
+button[disabled]{opacity:.6;cursor:default}
+:focus-visible{outline:3px solid var(--sun);outline-offset:3px;border-radius:6px}
+.in{max-width:600px;margin:0 auto;padding:0 20px}
+.in p{margin:0 0 18px;text-wrap:pretty}
+#home{margin:0;padding:14px 20px 0;font-weight:700}
+#home a{color:var(--cream);text-decoration:none;display:inline-block;padding:6px 0}
+h1{font-size:clamp(42px,12.2vw,68px);line-height:1;letter-spacing:-.02em;margin:34px 0 14px;text-wrap:balance}
+h2{font-size:clamp(30px,8.4vw,42px);line-height:1.06;letter-spacing:-.01em;margin:0 0 10px;text-wrap:balance}
+h3{font-size:22px;margin:34px 0 12px}
+header .in p{font-size:clamp(20px,5.4vw,24px);line-height:1.34;margin-bottom:24px}
+.room{display:block;width:100%;image-rendering:pixelated;background:var(--deep)}
+#pick{padding-top:52px;padding-bottom:60px}
+label{display:block;font-weight:700;margin:0 0 6px}
+input{width:100%;height:56px;border:0;border-radius:14px;background:var(--paper);color:var(--navy);padding:0 16px;font-size:20px;font-weight:500;-webkit-appearance:none;appearance:none}
+input::placeholder{color:#5b6796;opacity:1}
+#card{display:block;width:100%;height:auto;border-radius:14px;box-shadow:0 10px 34px #0007;margin:0 0 18px}
+.pair{display:flex;flex-wrap:wrap;gap:12px}
+.pair button{flex:1 1 200px}
+.pair button+button{background:none;color:var(--cream);box-shadow:inset 0 0 0 3px var(--cream)}
+#told:empty,#said:empty{display:none}
+#wall .in{padding-bottom:6px}
+#years canvas{display:block;width:100%;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#bar{position:sticky;bottom:0;z-index:3;margin:0;padding:12px 20px calc(12px + env(safe-area-inset-bottom));background:var(--deep);color:var(--cream);display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:2px 12px;text-align:center;box-shadow:0 -6px 22px #0006}
+#bar[hidden]{display:none}
+#bar b{color:#8fb4ff}
+#bar button{padding:7px 16px;font-size:17px}
+#now{background:var(--two);padding-bottom:54px}
+#now .in{padding-top:34px}
+#stage{position:relative}
+#huh{position:absolute;margin:0;transform:translate(-50%,-100%);background:var(--paper);color:var(--navy);font-weight:700;font-size:20px;line-height:1.2;padding:9px 15px;border-radius:14px;max-width:210px;text-align:center;text-wrap:balance}
+#huh::after{content:"";position:absolute;left:50%;top:100%;border:9px solid transparent;border-top-color:var(--paper);border-bottom:0;transform:translateX(-50%)}
+#slip button{margin-top:12px;width:100%}
+#notes{list-style:none;margin:0 0 22px;padding:0;display:grid;gap:14px}
+#notes li{display:grid;gap:4px}
+#notes .paper{background:var(--paper);color:var(--navy);padding:12px 15px;border-radius:3px;box-shadow:0 3px 0 #0003;overflow-wrap:anywhere}
+#notes li:nth-child(odd) .paper{transform:rotate(-.5deg)}
+#notes li:nth-child(3n) .paper{transform:rotate(.7deg)}
+#notes .back{padding-left:15px;color:#b9c9cf}
+.fine{font-size:16px;color:#b9c9cf}
+footer{padding-top:34px!important;padding-bottom:60px!important;font-size:16px}
+footer a{color:var(--cream)}
+@media(min-width:760px){#slip{display:grid;grid-template-columns:1fr auto;gap:0 12px}#slip label{grid-column:1/-1}#slip button{margin:0;width:auto}}
+@media(prefers-reduced-motion:reduce){button:active{transform:none}}
