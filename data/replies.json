@@ -2,6 +2,28 @@
  "paused": false,
  "items": [
   {
+   "id": "no12-qaq",
+   "to": "2138693965155336577",
+   "who": "chen77033",
+   "text": "十二别哭，他已经拿着扫帚过来了\n\n是感动的哭，还是难过的哭？都行，眼泪他也扫",
+   "picture": "https://officenoun.xyz/punched/no12-qaq.jpg",
+   "alt": "墙上写着大大的 QAQ，两个 Q 一直在流眼泪，地上积了一大滩水。一个长着垃圾桶脑袋的小人拿着扫帚站在水里，说：别哭，我来扫。",
+   "leave_out": []
+  },
+  {
+   "id": "no12-qaq-links",
+   "after": "no12-qaq",
+   "who": "chen77033",
+   "text": "擦擦眼泪，挑一个玩\n\n把 2026 踢成 2027: officenoun.xyz/kick\n给你的 2026 放片尾字幕: officenoun.xyz/credits\n给朋友道声早安: officenoun.xyz/gm\n帮忙捡球: pointcast.xyz/pickup\n一个声音花园: tonebloom.xyz\n自己印一张纸币: nounsmoney.xyz",
+   "picture": "https://officenoun.xyz/kick/card.jpg",
+   "alt": "停车场里立着巨大的 2026，左边写着：把 2026 踢成 2027，小心窗户。一个长着垃圾桶脑袋的小人拿着扫帚站在旁边。",
+   "leave_out": [
+    "1349988116111659011",
+    "14322928"
+   ],
+   "allow_link": true
+  },
+  {
    "id": "no12-1231",
    "to": "2137978777389166803",
    "who": "chen77033",
