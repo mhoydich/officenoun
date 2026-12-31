@@ -1,0 +1,108 @@
+/* a flower pot on an office windowsill, 180 squares by 225. everything that will ever grow in it is worked out when the seed goes in,
+   and `g` says how far along it's got: 0 is a pot of dirt, 1 is everything */
+import { MOOSE } from "./him.js";
+export const W = 180, H = 225, SILL = 180, POT = { x: 60, top: 153, w: 17 }, HIM = { x: 143, y: 149 };
+export const rng = (s) => { let a = s >>> 0; return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; };
+const hex = (h) => [parseInt(h.slice(-6, -4), 16), parseInt(h.slice(-4, -2), 16), parseInt(h.slice(-2), 16)], BAY = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+export class Paper { constructor() { this.d = new Uint8ClampedArray(W * H * 4); for (let i = 3; i < this.d.length; i += 4) this.d[i] = 255; } set(x, y, c) { x |= 0; y |= 0; if (x < 0 || y < 0 || x >= W || y >= H) return; const i = (y * W + x) * 4; this.d[i] = c[0]; this.d[i + 1] = c[1]; this.d[i + 2] = c[2]; } mix(x, y, c, a) { x |= 0; y |= 0; if (x < 0 || y < 0 || x >= W || y >= H) return; const i = (y * W + x) * 4; for (let k = 0; k < 3; k++) this.d[i + k] += (c[k] - this.d[i + k]) * a; } rect(x, y, w, h, c) { for (let b = 0; b < h; b++) for (let a = 0; a < w; a++) this.set(x + a, y + b, c); } copy(o) { this.d.set(o.d); return this; } }
+const ramp = (cols, t, x, y) => { t = Math.max(0, Math.min(.9999, t)) * (cols.length - 1); const i = Math.floor(t); return cols[Math.min(cols.length - 1, i + ((t - i) > (BAY[(y & 3) * 4 + (x & 3)] + .5) / 16 ? 1 : 0))]; };
+const C = (a) => a.map(hex);
+/* what the sky's doing, by the hour */
+const SKIES = [[0, ["#0b1533", "#16244f", "#22356b"]], [5, ["#141f49", "#3a3f78", "#7a5f8e"]], [6.5, ["#5b6bb0", "#e09a8f", "#ffd29a"]], [8.5, ["#5d9fdc", "#9cc9ec", "#e6f1ee"]], [15.5, ["#4f93d6", "#8fc2ea", "#dcecef"]], [17.5, ["#4a62ad", "#e88d72", "#ffc67d"]], [19, ["#1c2a5e", "#5a4a86", "#c9736b"]], [20.5, ["#0b1533", "#1a2856", "#2b3f78"]], [24, ["#0b1533", "#16244f", "#22356b"]]].map(([h, c]) => [h, C(c)]);
+export function sky(h) { h = ((h % 24) + 24) % 24; let i = 0; while (i < SKIES.length - 2 && SKIES[i + 1][0] <= h) i++; const [a, A] = SKIES[i], [b, B] = SKIES[i + 1], u = (h - a) / (b - a); return A.map((c, k) => c.map((v, j) => v + (B[k][j] - v) * u)); }
+export const dark = (h) => { h = ((h % 24) + 24) % 24; return h < 5.6 || h > 19.2 ? 1 : h < 6.8 ? 1 - (h - 5.6) / 1.2 : h > 18 ? (h - 18) / 1.2 : 0; };
+export const WIN = { x: 8, y: 8, w: 164, h: 164, bars: [[88, 4]], cross: [[84, 4]] };
+/* the room with nothing growing in it */
+export function room(hour = 10) {
+  const p = new Paper(), s = sky(hour), n = dark(hour), r = rng(4), FR = C(["#fff8ea", "#efe2cb", "#cdbb9f", "#9b8872"]), WALL = C(["#7fa79b", "#6b9388", "#577d73"]), WOOD = C(["#e2b07c", "#c98f5b", "#a86f42", "#7f4f2e"]);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) p.set(x, y, ramp(WALL, .3 + y / 400 + Math.abs(x - 90) / 300, x, y));
+  for (let y = WIN.y; y < WIN.y + WIN.h; y++) for (let x = WIN.x; x < WIN.x + WIN.w; x++) p.set(x, y, ramp(s, (y - 8) / 150, x, y));
+  if (n > .4) for (let i = 0; i < 46; i++) { const x = 9 + r() * 162, y = 9 + r() * 96; p.mix(x, y, [255, 246, 214], n * (.4 + r() * .6)); } else for (const [cx, cy, w] of [[38, 34, 26], [122, 52, 34], [150, 24, 18]]) for (let y = 0; y < 7; y++) for (let x = 0; x < w; x++) if (y > 3 - 3 * Math.sin((x / w) * Math.PI) * (.6 + .4 * Math.sin(x * .7))) p.mix(cx + x - w / 2, cy + y, [255, 255, 255], .75);
+  // the hill and some roofs
+  const HILL = n > .5 ? C(["#101b40", "#0c1534"]) : C(["#86b08f", "#6f9b80"]), ROOF = n > .5 ? hex("#0a1230") : hex("#5d8f8a"); for (let x = WIN.x; x < WIN.x + WIN.w; x++) { const h = 150 - 9 * Math.sin(x * .021 + .7) - 4 * Math.sin(x * .061); for (let y = h | 0; y < 172; y++) p.set(x, y, ramp(HILL, (y - h) / 26, x, y)); } for (const [x, w, h] of [[14, 20, 17], [38, 12, 24], [96, 26, 14], [126, 16, 22], [146, 24, 15]]) { p.rect(x, 172 - h, w, h, ROOF); if (n > .4) for (let i = 0; i < 6; i++) if (r() < .6) p.rect(x + 2 + (i % 3) * 4 + (w > 16 ? 2 : 0), 172 - h + 3 + (i > 2 ? 6 : 0), 2, 3, hex("#ffd27a")); }
+  // the frame
+  const bar = (x, y, w, h) => { for (let b = 0; b < h; b++) for (let a = 0; a < w; a++) p.set(x + a, y + b, FR[a === 0 || b === 0 ? 0 : a === w - 1 || b === h - 1 ? 2 : 1]); }; bar(2, 2, 176, 7); bar(2, 2, 7, 172); bar(171, 2, 7, 172); for (const [x, w] of WIN.bars) bar(x, 8, w, 165); for (const [y, h] of WIN.cross) bar(8, y, 164, h); if (n > 0) for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (x < 9 || x > 170 || y < 9 || y > 172 || (x > 87 && x < 92) || (y > 83 && y < 88)) p.mix(x, y, [18, 24, 60], n * .34);
+  // the sill
+  for (let y = 172; y < 191; y++) for (let x = 0; x < W; x++) { const g = .1 * Math.sin(x * .11 + Math.sin(y * .7) * 2) + .07 * Math.sin(x * .43 + y); p.set(x, y, ramp(WOOD, (y < 187 ? .12 + (y - 172) / 60 : .72) + g + n * .25, x, y)); } for (let y = 191; y < 196; y++) for (let x = 0; x < W; x++) p.mix(x, y, [20, 30, 40], .3 - (y - 191) * .06);
+  return p;
+}
+/* the pot. terracotta, a saucer, and a bit chipped */
+export function pot(p, n = 0, split = 0) {
+  const T = C(["#f0a06a", "#d97b48", "#b95a33", "#8c3f25"]), { x, top, w } = POT; for (let y = 0; y < 27; y++) { const hw = y < 7 ? w + 2 : w - 1 - (y - 7) * .22; for (let a = -Math.floor(hw); a <= hw; a++) { const t = .42 + a / hw * .4 + (y === 7 ? .5 : 0) + (y < 1 ? -.3 : 0) + n * .18; p.set(x + a, top + y, ramp(T, t, x + a, y)); } } for (let y = 0; y < 3; y++) for (let a = -w - 1 + y; a <= w + 1 - y; a++) p.set(x + a, 180 + y, ramp(T, .5 + a / w * .3 + y * .15, x + a, y)); for (let a = -w; a <= w; a++) p.set(x + a, top + 1, hex(a % 5 ? "#4a2f22" : "#6b4630")); p.set(x - 9, top + 3, T[3]); p.set(x - 8, top + 4, T[3]);
+  if (split > 0) { const K = [[4, 7], [5, 9], [4, 11], [6, 13], [7, 15], [6, 17], [8, 20], [7, 23], [9, 26]]; K.slice(0, Math.ceil(split * K.length)).forEach(([a, b], i, l) => { p.set(x + a, top + b, hex("#5a2716")); if (l[i + 1]) p.set(x + (a + l[i + 1][0]) / 2, top + b + 1, hex("#5a2716")); }); }
+}
+export function stamp(p, who, x, y, flip) { who.rows.forEach((r, b) => { for (let a = 0; a < 32; a++) { const c = r[a]; if (c !== ".") p.set(x + (flip ? 31 - a : a), y + b, hex(who.colors[c.charCodeAt(0) - 97])); } }); }
+/* leaves and flowers, a few squares each, in four sizes */
+const GREEN = [["#9ed45a", "#5fae3f", "#2f7a35"], ["#7cc65a", "#3f9443", "#1f5f33"], ["#b9dd6a", "#83bd48", "#4b8a37"], ["#5fb07a", "#2f8058", "#194f3f"], ["#d6e07a", "#a9bd4c", "#6e8a36"]].map(C), PETAL = { red: ["#ff7a63", "#ee3b2c", "#b31f1c"], white: ["#ffffff", "#f3efe2", "#c9cfd6"], pink: ["#ffc2d4", "#ff8fb0", "#d15a86"], blue: ["#a9c4ff", "#6b8cf0", "#3b57c2"], yellow: ["#fff0a0", "#ffcf3f", "#dc951c"] }; for (const k in PETAL) PETAL[k] = C(PETAL[k]);
+const EYE = hex("#ffc93c"), INK = C(["#1c2b33", "#101a24"]);
+export function leaf(p, x, y, a, size, kind) { const c = GREEN[kind % GREEN.length], L = size, B = size * .52, s = Math.sin(a), k = Math.cos(a), n = Math.ceil(size) + 1; for (let j = -n; j <= n; j++) for (let i = -n; i <= n; i++) { const u = (i * k + j * s) / L, v = (-i * s + j * k) / B; if (u < -.12 || u > 1.02) continue; const w = Math.sin(Math.min(1, Math.max(0, u + .08)) * Math.PI) ** .7; if (Math.abs(v) <= w) p.set(Math.round(x + i), Math.round(y + j), Math.abs(v) < .18 && size > 3.4 ? c[2] : v < 0 ? c[0] : c[1]); } }
+export function flower(p, x, y, size, color, turn) { const c = PETAL[color]; if (size < 1.2) { p.set(x, y, c[1]); return; } const n = Math.ceil(size) + 1; for (let j = -n; j <= n; j++) for (let i = -n; i <= n; i++) { const d = Math.hypot(i, j), a = Math.atan2(j, i) + turn, r = size * (.78 + .28 * Math.cos(a * 5)); if (d <= r) p.set(x + i, y + j, d < size * .3 ? EYE : j + i * .4 < -size * .25 ? c[0] : j > size * .45 ? c[2] : c[1]); } }
+/* the shape it's going to grow into: every square of it, and what sort of thing goes there */
+export function shape(strokes) {
+  const m = new Uint8Array(W * H); if (strokes && strokes.length) { for (const s of strokes) for (let i = 0; i < s.length; i++) { const [x0, y0] = s[Math.max(0, i - 1)], [x1, y1] = s[i], l = Math.max(1, Math.hypot(x1 - x0, y1 - y0)); for (let k = 0; k <= l; k++) { const x = x0 + (x1 - x0) * k / l, y = y0 + (y1 - y0) * k / l; for (let b = -4; b <= 4; b++) for (let a = -4; a <= 4; a++) if (a * a + b * b <= 15) { const X = Math.round(x + a), Y = Math.round(y + b); if (X >= 10 && X < 170 && Y >= 10 && Y < 150) m[Y * W + X] = 1; } } } return m; }
+  // nobody drew anything, so it does the person who's been staring at it
+  const K = 4, x0 = POT.x - 64, y0 = 19; MOOSE.rows.forEach((r, j) => { for (let i = 0; i < 32; i++) { const c = MOOSE.colors[r[i].charCodeAt(0) - 97]; if (r[i] === ".") continue; const k = { "f3322c": 7, "ffffff": 8, "000000": 9, "4d271b": 1, "cd916d": 2, "a86f60": 3, "6b3f39": 4 }[c] || 5; for (let b = 0; b < K; b++) for (let a = 0; a < K; a++) { const X = x0 + i * K + a, Y = y0 + j * K + b; if (X >= 1 && X < 179 && Y >= 9 && Y < 147) m[Y * W + X] = k; } } }); return m;
+}
+const LOOK = { 1: { g: [1, 1, 3], f: 0 }, 2: { g: [2, 4, 4], f: .05, c: "yellow" }, 3: { g: [0, 2, 0], f: 0 }, 4: { g: [3, 3, 3], f: 0 }, 5: { g: [0, 0, 1], f: .11, c: "blue" }, 7: { f: 1, c: "red" }, 8: { f: 1, c: "white" }, 9: { f: 1, c: "white" } };
+/* plant it. every leaf gets a birthday between 0 and 1 */
+export function plant(seed, strokes) {
+  const r = rng(seed * 977 + 5), m = shape(strokes), own = !!(strokes && strokes.length), grid = new Map(), pts = [], cell = 4, key = (x, y) => (y >> 2) * 64 + (x >> 2);
+  const near = (x, y, d, f) => { for (let b = (y >> 2) - 2; b <= (y >> 2) + 2; b++) for (let a = (x >> 2) - 2; a <= (x >> 2) + 2; a++) for (const q of grid.get(b * 64 + a) || []) if (Math.hypot(q.x - x, q.y - y) < d && f(q)) return true; return false; };
+  const put = (o) => { pts.push(o); const k = key(o.x, o.y); if (!grid.has(k)) grid.set(k, []); grid.get(k).push(o); return o; };
+  const all = []; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (m[y * W + x]) all.push([x, y]); for (let i = all.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [all[i], all[j]] = [all[j], all[i]]; }
+  for (const [x, y] of all) { const k = m[y * W + x], gap = k >= 7 ? 2.9 : 3.7; if (!near(x, y, gap, () => true)) put({ x, y, k, d: Infinity }); }
+  // the stem comes up out of the dirt and goes to the nearest bit of the shape
+  const root = { x: POT.x, y: POT.top + 1 }; let first = null; for (const q of pts) { const d = Math.hypot((q.x - root.x) * 1.1, q.y - root.y); if (!first || d < first.at) first = { at: d, q }; }
+  const stem = []; { const q = first ? first.q : { x: POT.x, y: 120 }, l = Math.hypot(q.x - root.x, q.y - root.y), n = Math.max(3, Math.round(l / 1.5)); for (let i = 0; i <= n; i++) { const u = i / n; stem.push([root.x + (q.x - root.x) * u + 2.4 * Math.sin(u * Math.PI * 2.2) * Math.sin(u * Math.PI), root.y + (q.y - root.y) * u]); } }
+  // and spreads from there, the way it can: from anywhere it's got to, to anything it can reach
+  const links = []; if (first) { first.q.d = 0; const open = [first.q]; const reach = (q) => { const out = []; for (let b = (q.y >> 2) - 3; b <= (q.y >> 2) + 3; b++) for (let a = (q.x >> 2) - 3; a <= (q.x >> 2) + 3; a++) for (const o of grid.get(b * 64 + a) || []) { const d = Math.hypot(o.x - q.x, o.y - q.y); if (o !== q && d < 9) out.push([o, d]); } return out; };
+    for (;;) { while (open.length) { let bi = 0; for (let i = 1; i < open.length; i++) if (open[i].d < open[bi].d) bi = i; const q = open.splice(bi, 1)[0]; if (q.done) continue; q.done = true; if (q.from) links.push(q); for (const [o, d] of reach(q)) { if (o.done) continue; const c = q.d + d * (.55 + r() * .9) + (o.y > q.y ? 1.2 : 0); if (c < o.d) { o.d = c; o.from = q; open.push(o); } } }
+      const lost = pts.filter((q) => !q.done); if (!lost.length) break; let best = null; for (const a of lost) for (const b of pts) if (b.done) { const d = Math.hypot(a.x - b.x, a.y - b.y); if (!best || d < best.d) best = { d, a, b }; } best.a.d = best.b.d + best.d * .9; best.a.from = best.b; best.a.far = true; open.push(best.a); } }
+  const far = Math.max(1, ...pts.map((q) => q.d)); const s0 = .02, s1 = .1, e1 = .8;
+  for (const q of pts) { const L = LOOK[q.k] || LOOK[5]; q.b = s1 + (q.d / far) * (e1 - s1); q.a = q.from ? Math.atan2(q.y - q.from.y, q.x - q.from.x) + (r() - .5) * 1.9 : -1.2; q.s = q.k === 2 ? 2.7 + r() * .9 : 3.6 + r() * 1.5; q.g = L.g ? L.g[Math.floor(r() * 3)] : 0; q.r = r() * 6; q.f = own ? (r() < .16 ? ["pink", "red", "yellow", "white", "blue"][Math.floor(r() * 5)] : "") : L.f && r() < L.f ? L.c : ""; if (own) q.g = [0, 1, 2, 0, 1][Math.floor(r() * 5)]; if (q.f) q.b = Math.min(.9, Math.max(q.b + .05, q.k >= 7 ? .62 + (q.d / far) * .22 : q.b + .08)); }
+  // what happens to everything else once it's got going: up the frame, along the sill
+  const busy = (x, y) => (x > 138 && y > 140 && y < 190) || (Math.abs(x - POT.x) < 20 && y > 150), extra = [], creep = (x, y, a, n, b0, b1, along) => { let q = null; for (let i = 0; i < n; i++) { a += (r() - .5) * .5; if (along !== undefined) a += (along - a) * .25; x += Math.cos(a) * 3.6; y += Math.sin(a) * 3.6; if (x < 2 || x > 177 || y < 2 || y > 186 || busy(x, y)) break; const o = { x: Math.round(x), y: Math.round(y), from: q, k: 1, b: b0 + (b1 - b0) * i / n, a: a + (i % 2 ? 1 : -1) * (.7 + r() * .7), s: 3.4 + r() * 1.7, g: [0, 1, 3, 1][Math.floor(r() * 4)], f: r() < .07 ? ["pink", "white", "blue"][Math.floor(r() * 3)] : "", r: r() * 6 }; if (o.f) o.b += .06; extra.push(o); q = o; } };
+  creep(5, 172, -1.57, 48, .5, .84, -1.57); creep(6, 10, 0, 50, .72, .97, .02); creep(90, 172, -1.57, 26, .6, .8, -1.57); creep(90, 84, .1, 24, .74, .95, .05); creep(174, 134, -1.57, 36, .62, .9, -1.57); creep(38, 182, Math.PI, 9, .42, .55, Math.PI); creep(82, 183, 0, 12, .4, .56, 0); creep(120, 6, 1.4, 14, .86, .98); creep(150, 8, 1.7, 12, .88, .99);
+  return { seed, own, mask: m, pts: pts.sort((a, b) => a.b - b.b), extra: extra.sort((a, b) => a.b - b.b), stem, first: first && first.q, s0, s1, moss: r() * 9 };
+}
+const seg = (p, x0, y0, x1, y1, c, u = 1) => { const n = Math.max(1, Math.ceil(Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)))); for (let i = 0; i <= n * u; i++) p.set(Math.round(x0 + (x1 - x0) * i / n), Math.round(y0 + (y1 - y0) * i / n), c); };
+const UNDER = { 1: C(["#1f5f33", "#194f3f"]), 2: C(["#7d9640", "#6e8a36"]), 3: C(["#3a7d38", "#2f7a35"]), 4: C(["#194f3f", "#143f33"]), 5: C(["#2f7a35", "#276a33"]), 7: C(["#b31f1c", "#96191a"]), 8: C(["#e9ebea", "#cfd6da"]), 9: C(["#e9ebea", "#cfd6da"]) };
+const VINE = C(["#6f9a3f", "#3f6b2c", "#8a6a3c"]);
+/* moss on the wood. it goes down before the pot does, so it's round it and not on it */
+export function moss(p, t, g) { if (g <= .35) return; const r = rng(t.seed + 3), k = (g - .35) / .65; for (let x = 0; x < W; x++) { const h = 2.2 * Math.sin(x * .09 + t.moss) + 1.6 * Math.sin(x * .27 + t.moss * 2) + r() * 2.4 + k * 5 - 4; for (let y = 0; y < h; y++) p.set(x, 173 + y, GREEN[(x + y) % 5 ? 1 : 0][y > h - 2 ? 2 : (x * 7 + y * 3) % 4 ? 1 : 0]); } }
+/* everything that's come up by now */
+export function grow(p, t, g, eyes = g >= 1 ? 1 : 0, wind = 0) {
+  const clamp = (v) => Math.max(0, Math.min(1, v)), one = (q, sway) => { const u = clamp((g - q.b) / .055); if (u <= 0) return; const x = q.x + sway, y = q.y; if (q.f) flower(p, Math.round(x), y, (q.k >= 7 ? 2.5 : 3.1) * (.3 + .7 * u), q.f, q.r); else leaf(p, x, y, q.a + (1 - u) * .8, q.s * (.35 + .65 * u), q.g); };
+  // a bit of green, then the stem
+  const st = clamp((g - t.s0) / (t.s1 - t.s0)), n = Math.floor(st * (t.stem.length - 1)), u = clamp((g - .012) / .04), h = g > .012 ? Math.round(1 + u * 5) : 0; for (let i = 0; i < h; i++) p.set(POT.x + (i > 3 ? 1 : 0), POT.top + 1 - i, VINE[0]);
+  for (let i = 1; i <= n; i++) { const [a, b] = t.stem[i - 1], [c, d] = t.stem[i]; seg(p, a, b, c, d, VINE[1]); seg(p, a + 1, b, c + 1, d, VINE[0]); if (i % 7 === 3 && n - i > 1) { const u = clamp((n - i) / 9); leaf(p, c + (i % 2 ? 1 : 0), d, i % 14 === 3 ? -.6 : Math.PI + .6, 1.2 + u * 3.6, i % 3); } }
+  // the first two leaves go up on the end of it
+  if (h) { const [x, y] = t.stem[n][1] < POT.top + 1 - h ? t.stem[n] : [POT.x, POT.top + 1 - h]; leaf(p, Math.round(x) + 1, Math.round(y), -.5, 1 + u * 3.2, 2); leaf(p, Math.round(x), Math.round(y), Math.PI + .5, 1 + u * 3.2, 0); }
+  const tie = (q) => { if (q.from && g > q.b - .03) seg(p, q.from.x, q.from.y, q.x, q.y, VINE[1], clamp((g - q.b + .03) / .03)); };
+  for (const q of t.extra) tie(q); for (const q of t.extra) one(q, 0);
+  // it's dark in there
+  for (const q of t.pts) if (g > q.b + .02) { const k = UNDER[q.k] || UNDER[5], R = Math.min(3.4, (g - q.b - .02) * 90); for (let b = -4; b <= 4; b++) for (let a = -4; a <= 4; a++) if (Math.hypot(a, b) <= R && (t.own ? t.mask[(q.y + b) * W + q.x + a] : t.mask[(q.y + b) * W + q.x + a] === q.k)) p.set(q.x + a, q.y + b, k[(q.x + a + q.y + b) & 1]); }
+  for (const q of t.pts) tie(q); const late = []; for (const q of t.pts) if (q.f) late.push(q); else one(q, wind ? Math.round(Math.sin(wind + q.y * .05) * .6) : 0); for (const q of late) one(q, 0);
+  if (eyes > 0 && !t.own) { for (let y = 9; y < 147; y++) for (let x = 0; x < W; x++) if (t.mask[y * W + x] === 9) { let e = 0; while (e < 9 && t.mask[y * W + x + e] === 9) e++; if (e <= Math.ceil(eyes * 9)) p.set(x, y, INK[(x * 3 + y) % 5 ? 1 : 0]); } }
+}
+/* visitors */
+export function bird(p, x, y, f) { const R = C(["#e8482f", "#b32a1c", "#ffb42e", "#171a2c"]); p.rect(x, y, 6, 3, R[0]); p.rect(x - 2, y - 2, 3, 3, R[0]); p.set(x - 3, y - 1, R[2]); p.set(x - 1, y - 2, R[3]); p.set(x + 6, y, R[1]); p.set(x + 7, y - 1, R[1]); if (f === 1) { p.rect(x + 1, y - 3, 3, 3, R[1]); p.set(x + 3, y - 4, R[1]); } else if (f === 2) { p.rect(x + 1, y + 2, 3, 3, R[1]); } else { p.rect(x + 1, y + 1, 3, 1, R[1]); p.set(x + 1, y + 3, R[2]); p.set(x + 3, y + 3, R[2]); } }
+export function flutter(p, x, y, f, c) { const k = C(c); p.set(x, y, INK[0]); p.set(x, y + 1, INK[0]); if (f) { for (const s of [-1, 1]) { p.set(x + s, y, k[0]); p.set(x + s * 2, y - 1, k[0]); p.set(x + s * 2, y, k[1]); p.set(x + s, y + 1, k[1]); } } else for (const s of [-1, 1]) { p.set(x + s, y - 1, k[0]); p.set(x + s, y, k[1]); } }
+/* the whole picture, at some hour, with him looking one way or the other */
+const rooms = new Map(); const at = (h) => { const k = Math.round(h * 4) / 4; if (!rooms.has(k)) { if (rooms.size > 12) rooms.clear(); rooms.set(k, room(k)); } return rooms.get(k); };
+export function scene(p, t, { g = 0, eyes = 0, hour = 10, away = false, wind = 0, time = 0, still = false, string = null } = {}) {
+  p.copy(at(hour)); const n = dark(hour); if (string) for (const s of string) for (let i = 0; i < s.length; i++) { const [a, b] = s[Math.max(0, i - 1)], [c, d] = s[i]; seg(p, a, b, c, d, hex("#fff3d6")); seg(p, a, b + 1, c, d + 1, hex("#b08a56")); }
+  if (t) moss(p, t, g); pot(p, n, Math.max(0, (g - .8) * 5)); if (t) grow(p, t, g, eyes, wind);
+  if (g > .93) { bird(p, 122, 80, 0); const f = still ? 1 : Math.floor(time * 9) % 2, u = still ? 1 : time; flutter(p, 128 + 14 * Math.sin(u * .9), 46 + 9 * Math.sin(u * 1.7), f, ["#ffd166", "#ff9f1c"]); flutter(p, 148 + 11 * Math.sin(u * .7 + 2), 110 + 8 * Math.cos(u * 1.3), 1 - f, ["#d8c9ff", "#8f6bff"]); }
+  stamp(p, MOOSE, HIM.x, HIM.y, !away); return p;
+}
+/* how much gets done in this many seconds of nobody looking. a glance away does a bit, a night does most of it */
+export const grewIn = (s) => .06 + .05 * Math.log2(1 + Math.max(0, s) / 6);
+/* somebody's string, small enough to fit in a link: three letters a point */
+const B64 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
+export const pack = (strokes) => strokes.map((s) => s.map(([x, y]) => { const n = Math.round(x) * 200 + Math.round(y); return B64[n >> 12 & 63] + B64[n >> 6 & 63] + B64[n & 63]; }).join("")).join(".");
+export const unpack = (s) => { if (!/^[\w.-]{3,900}$/.test(s || "")) return null; const out = s.split(".").slice(0, 14).map((q) => { const o = []; for (let i = 0; i + 2 < q.length; i += 3) { const n = B64.indexOf(q[i]) * 4096 + B64.indexOf(q[i + 1]) * 64 + B64.indexOf(q[i + 2]), x = Math.floor(n / 200), y = n % 200; if (x >= 10 && x <= 170 && y >= 10 && y <= 148) o.push([x, y]); } return o; }).filter((q) => q.length); return out.length ? out : null; };
+/* take out the points nobody'd miss */
+export function tidy(p, e = 1.1) { if (p.length < 3) return p; const [a, b] = [p[0], p[p.length - 1]], l = Math.hypot(b[0] - a[0], b[1] - a[1]); let far = 0, at = 0; for (let i = 1; i < p.length - 1; i++) { const d = l < .01 ? Math.hypot(p[i][0] - a[0], p[i][1] - a[1]) : Math.abs((b[0] - a[0]) * (a[1] - p[i][1]) - (a[0] - p[i][0]) * (b[1] - a[1])) / l; if (d > far) { far = d; at = i; } } return far <= e ? [a, b] : [...tidy(p.slice(0, at + 1), e).slice(0, -1), ...tidy(p.slice(at), e)]; }
+const turn = (n, f) => Array.from({ length: n + 1 }, (_, i) => f(i / n).map((v) => Math.round(v)));
+export const OURS = { heart: [turn(36, (u) => { const a = u * Math.PI * 2; return [90 + 50 * Math.sin(a) ** 3, 70 - 3.2 * (13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a))]; })], star: [turn(10, (u) => { const i = Math.round(u * 10), a = i * Math.PI / 5 - Math.PI / 2, q = i % 2 ? 24 : 56; return [90 + Math.cos(a) * q, 80 + Math.sin(a) * q]; })], hi: [[[44, 26], [44, 122]], [[44, 82], [56, 70], [72, 70], [82, 82], [82, 122]], [[118, 72], [118, 122]], [[118, 44], [120, 46]]] };

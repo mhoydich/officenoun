@@ -1,0 +1,13 @@
+/* a clock, leaves, and a few strings that stop when you look */
+let ac = null, hiss = null, bus = null;
+export const wake = () => { if (!ac) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return; ac = new C(); hiss = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const d = hiss.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; bus = ac.createDynamicsCompressor(); bus.connect(ac.destination); } if (ac.state === "suspended") ac.resume(); };
+const on = () => ac && ac.state === "running";
+const puff = (f, q, long, loud, at = 0) => { const t = ac.currentTime + at, s = ac.createBufferSource(), b = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = hiss; b.type = "bandpass"; b.frequency.value = f; b.Q.value = q; g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(loud, t + long * .3); g.gain.exponentialRampToValueAtTime(.0008, t + long); s.connect(b).connect(g).connect(bus); s.start(t, Math.random() * .8, long + .03); };
+const pluck = (m, loud, at = 0, long = .4) => { const t = ac.currentTime + at, f = 440 * 2 ** ((m - 69) / 12); for (const [k, v, d] of [[1, 1, 1], [2, .4, .6], [3, .22, .4], [5, .1, .2]]) { const o = ac.createOscillator(), g = ac.createGain(); o.type = "triangle"; o.frequency.value = f * k; g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(loud * v, t + .003); g.gain.exponentialRampToValueAtTime(.0005, t + long * d); o.connect(g).connect(bus); o.start(t); o.stop(t + long * d + .02); } };
+const slide = (a, b, long, loud, at = 0) => { const t = ac.currentTime + at, o = ac.createOscillator(), g = ac.createGain(); o.frequency.setValueAtTime(a, t); o.frequency.exponentialRampToValueAtTime(b, t + long); g.gain.setValueAtTime(loud, t); g.gain.exponentialRampToValueAtTime(.0006, t + long); o.connect(g).connect(bus); o.start(t); o.stop(t + long + .02); };
+/* the end of a run you nearly heard */
+export const caught = (much) => { if (!on()) return; const S = [0, 2, 4, 7, 9]; for (let i = 0; i < 5; i++) pluck(60 + 12 * Math.floor(much * 2) + S[i] , .16, i * .06, .3); for (let i = 0; i < 8; i++) puff(2200 + Math.random() * 3600, 1.4, .05, .14, Math.random() * .32); slide(140, 70, .1, .3, .34); };
+export const lid = () => { if (!on()) return; puff(420, .8, .18, .2); };
+export const open = () => { if (!on()) return; slide(240, 640, .13, .4); slide(320, 860, .13, .4, .42); };
+export const string = () => { if (!on()) return; pluck(72 + Math.floor(Math.random() * 5) * 2, .1, 0, .2); };
+export const plant = () => { if (!on()) return; puff(500, .8, .16, .35); puff(900, .8, .12, .25, .14); pluck(60, .2, .1, .6); };
