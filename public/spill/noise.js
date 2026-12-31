@@ -1,0 +1,13 @@
+/* what it sounds like. it's all made here */
+let C = null, out, hiss;
+export function wake() { if (!C) { const A = window.AudioContext || window.webkitAudioContext; if (!A) return null; C = new A(); const k = C.createDynamicsCompressor(); out = C.createGain(); out.gain.value = .8; out.connect(k); k.connect(C.destination); hiss = C.createBuffer(1, C.sampleRate, C.sampleRate); const h = hiss.getChannelData(0); for (let i = 0; i < h.length; i++) h[i] = Math.random() * 2 - 1; } if (C.state !== "running") C.resume().catch(() => {}); return C; }
+const at = (d) => C.currentTime + .004 + d;
+const puff = (d, f, q, vol, len, to = f, type = "bandpass") => { const t = at(d), s = C.createBufferSource(), b = C.createBiquadFilter(), g = C.createGain(); s.buffer = hiss; s.loop = true; b.type = type; b.Q.value = q; b.frequency.setValueAtTime(f, t); b.frequency.exponentialRampToValueAtTime(to, t + len); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .004); g.gain.setTargetAtTime(0, t + .005, len / 3); s.connect(b); b.connect(g); g.connect(out); s.start(t, Math.random() * .8); s.stop(t + len * 2.5); };
+const note = (d, f, to, vol, len, type = "sine", soft = .004) => { const t = at(d), o = C.createOscillator(), g = C.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); if (to !== f) o.frequency.exponentialRampToValueAtTime(to, t + Math.min(len, .16)); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + soft); g.gain.setTargetAtTime(0, t + soft, len / 3); o.connect(g); g.connect(out); o.start(t); o.stop(t + len * 2.6); };
+const ok = () => C && out;
+export const splat = (wet = 1) => { if (!ok()) return; puff(0, 1500, .7, .55 * wet, .16, 260, "lowpass"); note(0, 210, 70, .4, .14); for (let i = 0; i < 4; i++) note(.05 + Math.random() * .16, 500 + Math.random() * 500, 1100 + Math.random() * 700, .06, .06); };
+export const clatter = () => { if (!ok()) return; for (let i = 0; i < 4; i++) puff(i * .045, 1900 - i * 260, 2.5, .3, .05); note(0, 160, 80, .3, .1); };
+export const thump = (n = 0) => { if (!ok()) return; note(0, 150 + (n % 4) * 9, 62, .55 / (1 + n * .035), .13); puff(0, 900, .8, .2 / (1 + n * .05), .04, 300, "lowpass"); };
+export const chime = () => { if (!ok()) return; [[0, 659.3], [.34, 523.3], [.68, 392], [1.02, 523.3]].forEach(([d, f]) => { note(d, f, f, .17, 1.3, "sine", .006); note(d, f * 2, f * 2, .035, .7, "sine", .006); }); };
+export const step = () => { if (!ok()) return; for (const d of [0, .24]) { note(d, 120, 55, .6, .16); puff(d, 500, .7, .22, .08, 180, "lowpass"); } };
+export const shutter = () => { if (!ok()) return; puff(0, 3800, 1.4, .3, .022); puff(.075, 2600, 1.4, .26, .03); };
