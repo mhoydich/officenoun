@@ -18,6 +18,7 @@
   [5, "2027-01-05T00:00:00-08:00", "day-five", "../cant-miss-it/", "ask somebody who lives here"],
   [6, "2027-01-06T00:00:00-08:00", "day-six", "../watched-pot/", "don't look at it"],
   [7, "2027-01-07T00:00:00-08:00", "day-seven", "../squiggle/", "you start"],
+  [8, "2027-01-08T00:00:00-08:00", "day-eight", "../any-notes/", "be the client"],
   [9, "2027-01-09T00:00:00-08:00", "day-nine", "../cabinet/", "play the cabinet"],
   [12, "2027-01-12T00:00:00-08:00", "day-twelve", "../agree/", "read the terms"]].forEach(function (p) {
   var box = document.querySelector('[data-d="' + p[0] + '"]');
