@@ -19,6 +19,7 @@
   {"url": "officenoun.xyz/emoji/garden", "from": "office", "say": "put plants round your post", "about": ["make", "play"]},
   {"url": "officenoun.xyz/emoji", "from": "office", "say": "free emojis for your work chat", "about": ["make", "play"]},
   {"url": "officenoun.xyz/hang-on", "from": "office", "say": "what don't you want to lose?", "about": ["make", "play"]},
+  {"url": "officenoun.xyz/space", "from": "office", "say": "a free office, with a window", "about": ["make", "hello"]},
   {"url": "officenoun.xyz/no-peeking", "from": "office", "say": "four friends, one tea towel", "about": ["play", "make"]},
   {"url": "officenoun.xyz/make", "from": "office", "say": "what do you like making?", "about": ["make", "art"]},
   {"url": "officenoun.xyz/out", "from": "office", "say": "a sign for your out of office", "about": ["make", "history"]},
