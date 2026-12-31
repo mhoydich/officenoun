@@ -2,6 +2,27 @@
  "paused": false,
  "items": [
   {
+   "id": "no12-1231",
+   "to": "2137978777389166803",
+   "who": "chen77033",
+   "text": "十二，你周二说：一直收手续费，就该给持有的人一点东西\n\n今天早上做的新币就是这样的：创作者那份手续费，全部自动分给持有超过 20 美元的人\n\n可能只有几分钱，也可能什么都没有\n\n币是我们做的，我们持有一些，它不承诺任何东西\n\n不面向中国大陆居民",
+   "picture": "https://officenoun.xyz/confetti/card.jpg",
+   "alt": "五彩纸屑从劳特累克 1894 年的一张海报里飘出来，落在街上。一个长着垃圾桶脑袋的小人拿着扫帚在扫地。"
+  },
+  {
+   "id": "no12-1231-links",
+   "after": "no12-1231",
+   "who": "chen77033",
+   "text": "今天还有一个新币，和主币配对，所以买它会先经过主币\n两个都可能亏光\n\n地址只看我们自己的页面\n\n五彩纸屑: officenoun.xyz/confetti\n匹克球: officenoun.xyz/pickle\n先问十二个问题: officenoun.xyz/twelve\n中文办公室: officenoun.xyz/zh\n摸摸招财猫: pointcast.xyz/lucky-cat",
+   "picture": "https://officenoun.xyz/pickle/door.png",
+   "alt": "匹克球场边的一把空折叠椅。",
+   "leave_out": [
+    "1349988116111659011",
+    "14322928"
+   ],
+   "allow_link": true
+  },
+  {
    "id": "mike-rain-1231",
    "to": "2138658049304965315",
    "who": "mhoydich",
