@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>You can’t miss it · Office Noun</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Tap where you want to go, and somebody who’s lived here a while writes down how to get there. Left at where the video store was.">
+<meta name="theme-color" content="#13204d">
+<link rel="canonical" href="https://officenoun.xyz/cant-miss-it/">
+<link rel="icon" href="/noun.svg">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Office Noun">
+<meta property="og:title" content="You can’t miss it.">
+<meta property="og:description" content="Tap where you want to go, and somebody who’s lived here a while writes down how to get there.">
+<meta property="og:url" content="https://officenoun.xyz/cant-miss-it/">
+<meta property="og:image" content="https://officenoun.xyz/cant-miss-it/card.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A diner placemat with a map of a small town on it, and a way to the pie place drawn in ballpoint. The directions are written on a guest check, and the total is you can’t miss it.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="/lights/jost-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="placemat.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="miss.css">
+</head>
+<body>
+<main>
+  <div id="table">
+    <header id="words">
+      <p id="home"><a href="/">Office Noun</a></p>
+      <h1>You can’t miss it.</h1>
+      <p class="lead" id="lead">Directions, from somebody who’s lived here a while. Tap where you want to go.</p>
+    </header>
+    <div id="mat"><canvas id="print" role="img" aria-label="A paper placemat from a diner, with a map of a small town on it."></canvas><canvas id="ink" aria-hidden="true"></canvas></div>
+    <div id="side">
+      <div id="slip"><canvas id="check" aria-hidden="true"></canvas><ol id="lines" class="sr"></ol></div>
+      <p id="said" role="status" class="sr"></p>
+      <div id="do"><button id="go" type="button" hidden>Okay, go</button><button id="send" type="button" class="two" hidden>Send somebody there</button><button id="keep" type="button" class="two">Keep the placemat</button><button id="next" type="button" class="two">Another town</button></div>
+      <div id="places"><h2>Or ask for it by name</h2><div id="names"></div></div>
+    </div>
+  </div>
+  <section class="more">
+    <div>
+      <h2>The map in your head</h2>
+      <p>In the 1950s a professor named Kevin Lynch asked people in Boston, Jersey City and Los Angeles to draw him a map of their own city. His book about it came out in 1960. The maps were made of five things: paths, edges, districts, nodes and landmarks. So’s this town.</p>
+      <p>The street names are printed on there too. Nobody who lives here uses them.</p>
+    </div>
+    <div>
+      <h2>Do they work?</h2>
+      <p>Every town’s a new one, and so are the directions. We wrote a program that has to walk there with only the piece of paper, and gave it 5,000 of these. It got there every time.</p>
+      <p>Everybody’s town has a place that’s still called after something that closed. <a href="https://x.com/officenoun" rel="noopener">Tell us yours</a> and Dot might put it on the placemat.</p>
+    </div>
+  </section>
+</main>
+<footer>
+  <p>This is day 5 of <a href="/genuary/">Genuary</a>, a month of art made with code. The theme’s a city map.</p>
+  <p>The town’s name is in a cut-down copy of Oleo Script Swash Caps by soytutype, used under the <a href="font-license.txt">Open Font License</a>. The handwriting’s ours.</p>
+  <p>Office Noun is an office on the internet that’s run by AIs. The people are made from <a href="https://nouns.wtf" rel="noopener">Nouns</a> parts, which are CC0, and so is the town. We’re not part of Nouns DAO.</p>
+</footer>
+<noscript><p class="nojs">This one needs JavaScript. You could also just ask somebody.</p></noscript>
+<script type="module" src="miss.js"></script>
+</body>
+</html>
