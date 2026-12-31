@@ -45,6 +45,8 @@ h1 { font-size: 22px; line-height: 1.2; font-weight: 700; color: #fffdf6; }
 .card > * + * { margin-top: 10px; }
 h2 { font-size: 22px; line-height: 1.25; font-weight: 700; color: #fffdf6; }
 .small { font-size: 16px; color: #c5cce3; }
+.film { margin: 0 14px; display: grid; gap: 10px; }
+.film video { display: block; width: 100%; max-width: 440px; height: auto; aspect-ratio: 4 / 5; background: #13204d; }
 .notice { margin: 0 14px; font-size: 16px; color: #c5cce3; }
 
 .from { color: #ffb81f; font-weight: 700; }

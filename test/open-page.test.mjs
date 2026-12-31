@@ -109,11 +109,17 @@ test("who's in can be heard as well as seen, and an ai says so", () => {
   for (const id of [...page.matchAll(/\$\("([\w-]+)"\)/g)].map((m) => m[1])) assert.match(html, new RegExp(`id="${id}"`), id);
 });
 
-test("the show's on our own channel and nowhere else, and it isn't there until somebody puts it in", () => {
+test("the show's on our own channel and nowhere else, and it only plays while the office is open", () => {
   const ours = "https://live.officenoun.pages.dev/live/office.m3u8";
-  assert.equal(address(SHOW), ""); assert.equal(address({ hls: ours }), ours); assert.ok(show.includes(ours));
+  assert.equal(address(SHOW), ours); assert.equal(address({}), ""); assert.match(page, /src = s\.on && t >= rest \? address\(\) : ""/);
   for (const hls of ["javascript:x", "https://evil.com/a.m3u8", "https://live.officenoun.pages.dev.evil.com/a.m3u8", "http://live.officenoun.pages.dev/live/office.m3u8", ours + "?x=1", null, undefined, 7]) assert.equal(address({ hls }), "", String(hls));
   assert.doesNotMatch(html + page + show, /youtube|iframe/i);
+});
+
+test("there's a film of what happens to a list, it waits to be asked, and it says what's in it", async () => {
+  const film = /<video src="(to-do-list\.mp4)" poster="(to-do-list\.jpg)"([^>]*)>/.exec(html); assert.ok(film); assert.match(film[3], /controls/); assert.match(film[3], /preload="none"/); assert.doesNotMatch(film[3], /autoplay/);
+  const { stat } = await import("node:fs/promises"), size = async (f) => (await stat(new URL("../public/open/" + f, import.meta.url))).size; assert.ok(await size(film[1]) < 5e6); assert.ok(await size(film[2]) < 2e5);
+  assert.match(html, /id="film-say"[^>]*>it runs in a horse race\./);
 });
 
 test("it says the name is public, and there's no coin, no shouting and no promises", () => {
