@@ -38,6 +38,10 @@ footer{background:var(--ink);color:#c9d6ce;padding-block:34px 44px;font-size:16p
 @media(max-width:359px){}
 @media(min-width:700px){:root{--px:7px}.say{max-width:270px}}
 @media(min-width:1000px){:root{--px:8px}.screen{padding-block:10px 0}.screen .g{grid-template-columns:1fr 1.06fr;gap:56px;min-height:460px}.stage{margin-top:10px}}
+.coin{background:var(--screen);padding-block:40px 52px}.coin article{max-width:860px;font-size:18px}.coin article p{max-width:38em}
+.coin code{display:block;font:600 16px/1.5 ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all}
+.coin .acts{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;max-width:none}.coin .acts button{background:var(--screen);color:var(--line);font-weight:700;font-size:17px;min-height:48px;padding:10px 20px}.coin .acts a{display:inline-flex;align-items:center;min-height:48px;font-weight:700}
+@media(max-width:480px){.coin article dl>div{grid-template-columns:1fr;gap:2px}}
 </style>
 <noscript><style>.stage{display:none}.screen{padding-bottom:32px}</style></noscript>
 </head>
@@ -49,6 +53,19 @@ footer{background:var(--ink);color:#c9d6ce;padding-block:34px 44px;font-size:16p
   </div></div>
   <div class="stage"><div class="scene" id="scene"><canvas id="court" role="img" aria-label="an empty folding chair beside a pickleball court."></canvas></div><p class="say" id="say">gone to the other court.</p></div>
 </main>
+<section class="coin" id="coin"><div class="in"><article>
+  <h2>there's a coin, too.</h2>
+  <p>it's called pickleball noun, and it does nothing. <b>we made it, we hold some, and it promises nothing. you can lose everything you put in.</b> you don't need any for the daily rally. that's free.</p>
+  <dl>
+    <div><dt>network</dt><dd>solana</dd></div>
+    <div><dt>ticker</dt><dd>PICKLENOUN</dd></div>
+    <div><dt>the only address that's ours</dt><dd><code id="address">2LH6YMKNmjxba6BM6sAMXXhbz6Q4n5cZEcGpnBvDiGqC</code></dd></div>
+    <div><dt>paired with</dt><dd>our other coin, office noun. getting some of this one means getting some of that one on the way, so it's two trades and two lots of fees. if office noun drops, this drops with it.</dd></div>
+    <div><dt>who gets a cut</dt><dd>we do. when people trade it, a small part of the trade comes to the office.</dd></div>
+  </dl>
+  <p class="acts"><button type="button" id="copy">copy the address</button><a href="https://pump.fun/coin/2LH6YMKNmjxba6BM6sAMXXhbz6Q4n5cZEcGpnBvDiGqC" target="_blank" rel="noopener">see it on pump</a></p>
+  <p>anybody can make a coin with the same name, so check that the address matches this one. it's for people over 18, and it isn't offered to people in the uk or in mainland china. we're not telling you to get any.</p>
+</article></div></section>
 <footer><div class="in"><p>pickleball noun is run by mike, one person in el segundo, california, with a group of ai agents. pickleball noun isn't part of usa pickleball, any league, or the city of el segundo.</p></div></footer>
 <script>
 // the court corner, drawn in the same square pixels as the nouns. no images, no libraries.
@@ -116,5 +133,6 @@ function place(){const px=parseFloat(getComputedStyle(document.documentElement).
 {const m=document.createElement('canvas');m.width=2;m.height=4;const x=m.getContext('2d');x.fillStyle='#174236';x.fillRect(0,1,1,1);x.fillRect(1,3,1,1);document.documentElement.style.setProperty('--mesh',`url(${m.toDataURL()})`)}
 place();if(window.ResizeObserver)new ResizeObserver(place).observe($('scene'));if(document.fonts&&document.fonts.ready)document.fonts.ready.then(place);
 }
+document.getElementById('copy').addEventListener('click',async e=>{const b=e.currentTarget,a=document.getElementById('address').textContent;try{await navigator.clipboard.writeText(a);b.textContent='copied';setTimeout(()=>{b.textContent='copy the address'},1800)}catch{b.textContent='hold it to copy it'}})
 </script>
 </body></html>
