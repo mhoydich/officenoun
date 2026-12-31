@@ -5,9 +5,16 @@ extension GeometryProxy {
     var glass: CGSize { CGSize(width: size.width + safeAreaInsets.leading + safeAreaInsets.trailing, height: size.height + safeAreaInsets.top + safeAreaInsets.bottom) }
     /// The glass between whatever the phone's got down its sides. That's all of it, unless it's a phone that folds. Those keep the clock and the camera in a strip on the right, so the wall goes on behind them and nothing else does.
     var clear: CGRect { CGRect(x: safeAreaInsets.leading, y: 0, width: size.width, height: glass.height) }
+    /// What a page leaves down each side of it. On an iPad that's however much keeps a line short enough to read.
+    func margin(_ least: CGFloat) -> CGFloat { glass.roomy ? max(least, (size.width - 720) / 2) : least }
 }
 
-/// Where everything goes in the room, for any phone and any size of type.
+extension CGSize {
+    /// As much room as an iPad has, whichever way up it is, or a good big window on one. No phone has, not even one that's been unfolded, so nothing on a phone goes anywhere else because of this.
+    var roomy: Bool { min(width, height) >= 700 }
+}
+
+/// Where everything goes in the room, for any phone or iPad and any size of type.
 struct Plan: Equatable {
     let size: CGSize
     let top: CGFloat
@@ -26,7 +33,7 @@ struct Plan: Equatable {
     }
 
     /// The owl and the visitor. Thirty-two squares each, so they only ever stand at a size the squares fit.
-    var person: CGFloat { size.height > 780 ? 128 : 96 }
+    var person: CGFloat { size.roomy && size.height > 1000 ? size.height > 1250 ? 192 : 160 : size.height > 780 ? 128 : 96 }
     var margin: CGFloat { clear.width > 400 ? 26 : 22 }
     /// With a margin down each side.
     var inner: CGRect { clear.insetBy(dx: margin, dy: 0) }
@@ -34,7 +41,10 @@ struct Plan: Equatable {
     var owl: CGRect { lying?.owl ?? CGRect(x: inner.minX - 14, y: size.height - person, width: person, height: person) }
     var visitor: CGRect { lying?.visitor ?? CGRect(x: inner.maxX + 14 - person, y: size.height - person, width: person, height: person) }
     var speechBottom: CGFloat { size.height - person - 14 }
-    var speech: CGFloat { min(size.height * 0.24, 88 * type) }
+    var speech: CGFloat { min(size.height * 0.24, (size.roomy ? 110 : 88) * type) }
+    /// How big his lettering is, and how far across the wall it goes. From the other side of an iPad he has to speak up, and he stops for breath before he's got all the way over.
+    var loud: CGFloat { size.roomy ? 28 : 22 }
+    var breath: CGFloat { size.roomy ? min(inner.width, 760) : inner.width }
     var label: CGFloat { min(size.height * 0.2, 86 * type) }
     /// The wall a picture can have, lamp and frame included.
     var hanging: CGRect {
@@ -44,8 +54,12 @@ struct Plan: Equatable {
     }
     static let frame: CGFloat = 11
     var lintel: CGFloat { lying?.doorway.minY ?? hanging.minY + min(150, hanging.height * 0.3) }
-    /// Nearly as wide as the wall, and down to the floor.
-    var doorway: CGRect { lying?.doorway ?? CGRect(x: inner.minX - 6, y: lintel, width: inner.width + 12, height: floor - lintel) }
+    /// Nearly as wide as the wall, and down to the floor. An iPad's got more wall than that, and a door's always taller than it's wide.
+    var doorway: CGRect {
+        if let lying { return lying.doorway }
+        let tall = floor - lintel, wide = size.roomy ? min(inner.width + 12, tall * 0.85) : inner.width + 12
+        return CGRect(x: inner.midX - wide / 2, y: lintel, width: wide, height: tall)
+    }
 
     /// Pictures are never cut, stretched or covered.
     func box(_ shape: Double) -> CGRect {
@@ -57,7 +71,8 @@ struct Plan: Equatable {
         return CGRect(x: (hanging.midX - w / 2).rounded(), y: (room.minY + slack * 0.46).rounded(), width: w, height: h)
     }
     static func bulb(_ box: CGRect) -> CGPoint { CGPoint(x: box.midX, y: box.minY - frame - 15) }
-    static func lamp(_ box: CGRect) -> CGFloat { min(150, max(64, box.width * 0.34)) }
+    static func lamp(_ box: CGRect, most: CGFloat = 150) -> CGFloat { min(most, max(64, box.width * 0.34)) }
+    func lamp(_ box: CGRect) -> CGFloat { Self.lamp(box, most: size.roomy ? 220 : 150) }
 
     /// Where the same picture is once you've stepped right up to it, with room under it for the name, a line or two and the buttons.
     func close(_ shape: Double) -> CGRect {
@@ -160,7 +175,7 @@ struct Corridor: View, Animatable {
         AirScene(size: plan.size, floor: plan.floor, you: you, hung: places.compactMap { place in
             guard !Round.isDoor(place), let picture = museum.gallery?.picture(at: place) else { return nil }
             let box = plan.box(museum.art.shape(picture)).offsetBy(dx: (Double(place) - you) * plan.size.width, dy: 0)
-            return .init(place: place, box: box, bulb: Plan.bulb(box), half: Plan.lamp(box) / 2 - 5, lit: museum.lit(place), wall: Look.wall(picture), still: museum.art.still(picture))
+            return .init(place: place, box: box, bulb: Plan.bulb(box), half: plan.lamp(box) / 2 - 5, lit: museum.lit(place), wall: Look.wall(picture), still: museum.art.still(picture))
         })
     }
 
@@ -196,21 +211,22 @@ struct Paint: View {
             LinearGradient(colors: [.black.opacity(0.34), .clear, .black.opacity(0.12)], startPoint: .top, endPoint: .bottom).frame(height: plan.floor)
             Rectangle().fill(.black.opacity(0.36)).frame(height: 9).offset(y: plan.floor - 9)
             Rectangle().fill(.white.opacity(0.07)).frame(height: 1).offset(y: plan.floor - 10)
-            Canvas { canvas, size in
-                canvas.fill(Path(CGRect(origin: .zero, size: size)), with: .linearGradient(Gradient(colors: [Look.boards, Color(rgb: 0x120c0a)]), startPoint: .zero, endPoint: CGPoint(x: 0, y: size.height)))
-                for i in 1..<5 {
-                    let y = size.height * pow(Double(i) / 5, 1.35)
-                    canvas.fill(Path(CGRect(x: 0, y: y, width: size.width, height: 1)), with: .color(.black.opacity(0.4)))
-                }
-            }
-            .frame(height: plan.size.height - plan.floor)
-            .offset(y: plan.floor)
-            if let lying = plan.lying { lying.boards.offset(y: plan.floor) }
+            boards.offset(y: plan.floor)
             if let plaster = Look.plaster {
                 Image(decorative: plaster, scale: 3).resizable(resizingMode: .tile).blendMode(.overlay).opacity(0.1)
             }
         }
         .frame(width: plan.size.width, height: plan.size.height, alignment: .topLeading)
+    }
+
+    /// These aren't a Canvas. Once you'd been right up to a picture and come back, one of those only drew as much of the floor as you could see from there, and across a whole iPad you could see where it was joined.
+    private var boards: some View {
+        let deep = plan.size.height - plan.floor
+        return ZStack(alignment: .topLeading) {
+            LinearGradient(colors: [Look.boards, Color(rgb: 0x120c0a)], startPoint: .top, endPoint: .bottom)
+            ForEach(1..<5, id: \.self) { Rectangle().fill(.black.opacity(0.4)).frame(height: 1).offset(y: deep * pow(Double($0) / 5, 1.35)) }
+        }
+        .frame(width: plan.size.width, height: deep)
     }
 }
 
@@ -231,7 +247,7 @@ struct Hanging: View {
                 if let lying = plan.lying { light.mask(alignment: .topLeading) { lying.spread } } else { light }
             }
             .opacity(lit ? 1 : 0)
-            Lamp(width: Plan.lamp(box), lit: lit, asks: museum.asking && place == museum.stop, still: museum.still)
+            Lamp(width: plan.lamp(box), lit: lit, asks: museum.asking && place == museum.stop, still: museum.still)
                 // Up close, a tall picture's lamp is behind the phone's camera. The light's still there, and the brass isn't.
                 .opacity(to.minY - (Plan.frame + 15) * to.width / box.width < plan.top - 4 ? 1 - away : 1).position(x: box.midX, y: box.minY - Plan.frame - 25)
             Frame(picture: picture, museum: museum, senses: senses, lit: lit, size: box.size)
@@ -254,8 +270,8 @@ struct Labelled: View {
             let box = plan.box(museum.art.shape(picture)), shown = museum.labelled(place), top = box.maxY + Plan.frame + 22
             ZStack(alignment: .topLeading) {
                 Color.clear
-                // In line with the frame, unless it's too long for that.
-                Label(picture: picture, width: plan.hanging.width, room: plan.speechBottom - plan.speech - top - 8)
+                // In line with the frame, unless it's too long for that. On a phone's bit of wall it always is.
+                Label(picture: picture, width: plan.size.roomy ? min(plan.hanging.width, 520) : plan.hanging.width, room: plan.speechBottom - plan.speech - top - 8)
                     .alignmentGuide(.leading) { label in -max(plan.inner.minX, min(box.minX - Plan.frame, plan.inner.maxX - label.width)) }
             }
                 .frame(width: plan.size.width, height: plan.size.height)

@@ -1,3 +1,4 @@
+#if OFFICE_COIN || !os(iOS) // The games on the television. The store's copy for iPhone and iPad goes without them, and `Game` in Phone/Hours.swift says why.
 import Foundation
 
 /// What's just happened on the television that a light in somebody's hand ought to know about.
@@ -104,3 +105,4 @@ struct Watch: Sendable {
         return min(1, max(0, Double(ArcadeEngine.midi(for: note.note, scale: .pentatonic) - 48) / 40))
     }
 }
+#endif

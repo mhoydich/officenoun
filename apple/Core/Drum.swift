@@ -1,3 +1,4 @@
+#if OFFICE_COIN || !os(iOS) // The games on the television. The store's copy for iPhone and iPad goes without them, and `Game` in Phone/Hours.swift says why.
 import Foundation
 
 /// Two thumbs, and what the horse makes of them. He tires at a steady rate, so what counts is keeping it up, and keeping time.
@@ -73,3 +74,4 @@ struct Drum: Sendable {
     /// The last fifth is for keeping time, so it isn't always whoever's got the quickest thumbs.
     private static func loud(_ beats: Double, _ steady: Double) -> Double { (1 - exp(-pow(beats / 2.2, 1.6))) * (0.8 + 0.2 * steady) }
 }
+#endif

@@ -1,3 +1,4 @@
+#if OFFICE_COIN || !os(iOS) // The games on the television. The store's copy for iPhone and iPad goes without them, and `Game` in Phone/Hours.swift says why.
 import Foundation
 
 /// There are only a million numbers, and a machine could try every one of them before the end of the evening. So wrong ones cost time.
@@ -14,3 +15,4 @@ struct Brake: Sendable {
         return .seconds(wait)
     }
 }
+#endif

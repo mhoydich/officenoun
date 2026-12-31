@@ -4,22 +4,25 @@ import UIKit
 /// What goes on after hours: games for real rooms, with real people in them. One phone does for everybody, apart from the last one, which wants a television as well.
 /// The one you can start by yourself comes first, and the ones that want a shelf and a quiet house, or a television, come last.
 enum Game: String, CaseIterable, Identifiable {
-    case field, here, owl, up
-    var id: Self { self }
-
-    /// The ones that are out. Look up wants Office Noun on an Apple TV or a Mac, so the store's copy goes without it until there's one of those in the store as well.
+    case field, here, owl
+    /// Look up wants Office Noun on an Apple TV or a Mac, so the store's copy goes without it until there's one of those in the store as well.
+    /// It isn't switched off in there, it's left out, down to the part that looks round your Wi-Fi. Every file that's only for this starts with a line like the next one.
     #if OFFICE_COIN
-    static let out = allCases
+    case up
+    static let said = "four games. three only need one screen."
     #else
-    static let out = allCases.filter { $0 != .up }
+    static let said = "three games. one screen does for all of them."
     #endif
+    var id: Self { self }
 
     var name: String {
         switch self {
         case .owl: "don’t wake the owl"
         case .field: "air field"
         case .here: "new here"
+        #if OFFICE_COIN
         case .up: "look up"
+        #endif
         }
     }
     /// What you do.
@@ -28,7 +31,9 @@ enum Game: String, CaseIterable, Identifiable {
         case .owl: "creep up on him. freeze when he looks."
         case .field: "air hockey in the dark."
         case .here: "they act it out. you guess who you are."
+        #if OFFICE_COIN
         case .up: "horses on the television. drum for yours."
+        #endif
         }
     }
     /// Where, and how many of you it takes.
@@ -37,7 +42,9 @@ enum Game: String, CaseIterable, Identifiable {
         case .owl: "across a room. two or more."
         case .field: "across a table. two of you, or you and the owl."
         case .here: "on the couch. two or more."
+        #if OFFICE_COIN
         case .up: "round the television. a phone each."
+        #endif
         }
     }
 
@@ -46,7 +53,9 @@ enum Game: String, CaseIterable, Identifiable {
         case .owl: Perch(folder: folder, onDone: onDone)
         case .field: AirField(folder: folder, roster: roster, onDone: onDone)
         case .here: NewHere(folder: folder, roster: roster, onDone: onDone)
+        #if OFFICE_COIN
         case .up: LookUp(invitation: invitation, onDone: onDone)
+        #endif
         }
     }
 }
@@ -72,8 +81,8 @@ struct Hours: View {
                         .foregroundStyle(Look.cream.opacity(0.6)).accessibilityLabel(sounding ? "Turn the sound off" : "Turn the sound on")
                     Button { dismiss() } label: { Text("close").font(Look.medium(16)).foregroundStyle(Look.cream.opacity(0.6)).frame(minWidth: 44, minHeight: 44, alignment: .trailing).contentShape(Rectangle()) }.fixedSize()
                 }
-                Text(Game.out.contains(.up) ? "four games. three only need one phone." : "three games. one phone does for all of them.").font(Look.medium(17)).foregroundStyle(Look.cream.opacity(0.6))
-                VStack(spacing: 14) { ForEach(Game.out) { poster($0) } }.padding(.top, 20)
+                Text(Game.said).font(Look.medium(17)).foregroundStyle(Look.cream.opacity(0.6))
+                VStack(spacing: 14) { ForEach(Game.allCases) { poster($0) } }.padding(.top, 20)
             }
             .padding(.horizontal, 20)
             .padding(.top, 22)
@@ -112,7 +121,9 @@ struct Hours: View {
         case .owl: Dozing(folder: folder, still: still)
         case .field: Rally(still: still)
         case .here: Arrival(folder: folder, roster: roster, still: still)
+        #if OFFICE_COIN
         case .up: Lookers(still: still)
+        #endif
         }
     }
 }
@@ -130,7 +141,8 @@ private struct Dozing: View {
     var body: some View {
         GeometryReader { space in
             TimelineView(.animation(minimumInterval: 1 / 20, paused: still)) { time in
-                let square = (space.size.width / 26).rounded(), sight = sight(still ? 0 : time.date.timeIntervalSinceReferenceDate)
+                // On a wide poster he keeps to the right, or his eyes would be behind the words.
+                let square = min(Doorman.big ? 15 : .infinity, (space.size.width / 26).rounded()), sight = sight(still ? 0 : time.date.timeIntervalSinceReferenceDate)
                 ZStack(alignment: .topLeading) {
                     LinearGradient(colors: [Color(rgb: 0x0b1024), Color(rgb: 0x05060d)], startPoint: .top, endPoint: .bottom)
                     if let pieces { Sitter(pieces: pieces, square: square, sight: sight).offset(x: space.size.width - square * 24.5, y: -square * 8.5) }
@@ -150,7 +162,7 @@ private struct Dozing: View {
     }
 }
 
-/// He minds the front door. While a game's on he won't let the phone turn. An iPad won't always turn back when it's asked, so on one of those it's upright all the time, and the television's behind its button.
+/// He minds the front door. While a game's on he won't let the phone turn. An iPad goes whichever way up you like and its windows come in any shape, so on one of those he doesn't mind at all.
 final class Doorman: NSObject, UIApplicationDelegate {
     static var upright = false { didSet { if upright != oldValue { turn() } } }
     /// In one of the rooms off the front desk, most of which are only drawn one way up.
@@ -158,11 +170,16 @@ final class Doorman: NSObject, UIApplicationDelegate {
     private static func turn() {
         for scene in UIApplication.shared.connectedScenes { (scene as? UIWindowScene)?.keyWindow?.rootViewController?.setNeedsUpdateOfSupportedInterfaceOrientations() }
     }
-    func application(_ application: UIApplication, supportedInterfaceOrientationsFor window: UIWindow?) -> UIInterfaceOrientationMask { Self.upright || Self.indoors || Self.big ? .portrait : .allButUpsideDown }
+    func application(_ application: UIApplication, supportedInterfaceOrientationsFor window: UIWindow?) -> UIInterfaceOrientationMask { Self.big ? .all : Self.upright || Self.indoors ? .portrait : .allButUpsideDown }
     /// Somebody might be opening the app by touching one of our calls, and it's only told who's asking if somebody's listening by now.
     func application(_ application: UIApplication, didFinishLaunchingWithOptions options: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
         Switchboard.shared.listen()
         return true
     }
     static let big = UIDevice.current.model.hasPrefix("iPad")
+    /// Which way up the picture is, on an iPad. A phone's games are only ever the tall way up, and its room's leant like this since it opened.
+    static var facing: UIInterfaceOrientation {
+        guard big else { return .portrait }
+        return UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first?.effectiveGeometry.interfaceOrientation ?? .portrait
+    }
 }

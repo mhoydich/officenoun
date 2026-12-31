@@ -1,3 +1,4 @@
+#if OFFICE_COIN // Look up. The store's copy goes without it, and `Game` in Hours.swift says why.
 import SwiftUI
 
 extension LookUp {
@@ -41,7 +42,7 @@ extension LookUp {
             case .pick: [usher.rooms.count == 2 ? "there are two of them." : "there are a few of them.", "which one are you looking at?"]
             case .back: [usher.late ? "it was here a minute ago." : "where were we?"]
             case .stopped: ["the television’s stopped.", "somebody might have the remote."]
-            case .trouble(.notAllowed): ["your phone won’t let me look.", "it’s in settings, under local network."]
+            case .trouble(.notAllowed): ["i’m not allowed to look.", "it’s in settings, under local network."]
             case .trouble(.full): ["the room’s full.", "eight’s as many as it holds, and the television’s one of them."]
             case .trouble(.missing): ["i can’t find that room.", "it gets a new number every time it’s opened."]
             case .trouble: ["i’ve lost the television.", "it’s probably only the wi-fi."]
@@ -219,3 +220,4 @@ extension LookUp {
         }
     }
 }
+#endif

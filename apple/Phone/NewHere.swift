@@ -131,9 +131,9 @@ struct NewHere: View {
         let half = CGSize(width: spot.size.width, height: spot.size.height / 2)
         switch desk.phase {
         case .waiting:
-            press(half, y: spot.size.height / 4, "Start", "Three taps, and somebody new walks in. Or hold the phone to your forehead.") { desk.touched(top: false) }
+            press(half, y: spot.size.height / 4, "Start", "Three taps, and somebody new walks in. Or hold it to your forehead.") { desk.touched(top: false) }
         case .paused:
-            press(half, y: spot.size.height / 4, "Carry on", "Three taps, and whoever it was walks back in. Or hold the phone to your forehead.") { desk.touched(top: false) }
+            press(half, y: spot.size.height / 4, "Carry on", "Three taps, and whoever it was walks back in. Or hold it to your forehead.") { desk.touched(top: false) }
         case .playing:
             press(half, y: 0, "No idea", "Goes on to the next one") { desk.touched(top: true) }
             press(half, y: half.height, "Got it", "Goes on to the next one") { desk.touched(top: false) }

@@ -101,6 +101,11 @@ if [[ "$scheme" == OfficeNoun ]]; then
     if grep -aqF "${address:?The gift shop has no address to look for.}" "$app/$scheme"; then found=1; fi
     if [[ -n "$coin" && -z "$found" ]]; then echo "Our coin didn't make it into the gift shop." >&2; exit 1; fi
     if [[ -z "$coin" && -n "$found" ]]; then echo "Our coin has got into the version for the store." >&2; exit 1; fi
+    # The game on the television goes where the coin goes. Apple doesn't want anything in an app that nobody can get to, so there's to be no trace of it in the store's.
+    found=''
+    if LC_ALL=C grep -aqE 'LookUp|_officenoun\._tcp' "$app/$scheme"; then found=1; fi
+    if [[ -n "$coin" && -z "$found" ]]; then echo "The game on the television didn't make it into ours." >&2; exit 1; fi
+    if [[ -z "$coin" && -n "$found" ]]; then echo "The game on the television has got into the version for the store." >&2; exit 1; fi
     # Linked the ordinary way, this one would keep the app from opening on an iPhone from before iOS 26.
     if [[ "$(otool -l "$app/$scheme" 2>/dev/null | awk '$1 == "cmd" { how = $2 } /DeclaredAgeRange/ { print how }')" == LC_LOAD_DYLIB ]]; then
         echo "DeclaredAgeRange isn't linked weakly, so the app wouldn't open on an iPhone from before iOS 26." >&2

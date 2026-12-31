@@ -43,6 +43,7 @@ struct RaceHorse: Identifiable, Equatable, Sendable {
     }
 }
 
+#if OFFICE_COIN || !os(iOS) // The games on the television. The store's copy for iPhone and iPad goes without them, and `Game` in Phone/Hours.swift says why.
 // MARK: - Sound cues
 
 /// Audio events produced by the pure engine. The host plays them through its synth so `Core/` stays Foundation-only.
@@ -1002,3 +1003,4 @@ private extension Double {
         return (self * factor).rounded() / factor
     }
 }
+#endif

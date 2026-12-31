@@ -8,10 +8,14 @@ import XCTest
 /// Nothing comes from the internet, nobody's really rung, and there isn't a sound.
 final class FrontTests: XCTestCase {
     private static let phones = [CGSize(width: 320, height: 568), CGSize(width: 375, height: 667), CGSize(width: 393, height: 852), CGSize(width: 440, height: 956)]
+    /// The smallest iPad, the usual one and the biggest, both ways up.
+    private static let tablets = [CGSize(width: 744, height: 1133), CGSize(width: 820, height: 1180), CGSize(width: 1032, height: 1376)].flatMap { [$0, CGSize(width: $0.height, height: $0.width)] }
+    /// And what somebody might pull a window into on one. It won't go any smaller than the smallest phone.
+    private static let windows = [CGSize(width: 375, height: 1012), CGSize(width: 507, height: 1012), CGSize(width: 678, height: 1032), CGSize(width: 850, height: 568), CGSize(width: 1376, height: 700)]
     /// What the phone does to the size of ordinary type, from the smallest to the largest there is.
     private static let types: [(DynamicTypeSize, CGFloat)] = [(.xSmall, 14 / 17), (.large, 1), (.xxxLarge, 23 / 17), (.accessibility1, 28 / 17), (.accessibility3, 40 / 17), (.accessibility5, 53 / 17)]
-    private static func top(_ size: CGSize) -> CGFloat { size.height > 700 ? 59 : 0 }
-    private static func bottom(_ size: CGSize) -> CGFloat { size.height > 700 ? 34 : 0 }
+    private static func top(_ size: CGSize) -> CGFloat { size.width > 640 ? 32 : size.height > 700 ? 59 : 0 }
+    private static func bottom(_ size: CGSize) -> CGFloat { size.width > 640 ? 20 : size.height > 700 ? 34 : 0 }
     /// The week there's company at the track, and a week when nothing's on but the usual.
     private static let busy = ISO8601DateFormatter().date(from: "2026-12-29T18:47:00Z")!
     private static let quiet = ISO8601DateFormatter().date(from: "2027-01-12T18:47:00Z")!
@@ -249,7 +253,8 @@ final class FrontTests: XCTestCase {
             var pressed = false // once is enough
             return await within { if !pressed { pressed = office.window.flatMap { Self.heard(name, in: $0) }?.accessibilityActivate() == true }; return pressed }
         }
-        let into = await press("colleagues, 128 before you")
+        let colleagues = "colleagues, \(office.house.day - 1) before you" // one more every day
+        let into = await press(colleagues)
         XCTAssertTrue(into && doors.through == .colleagues && !doors.scrolled, "\(office.window.map { Self.everything(in: $0).map(\.name) } ?? [])")
         let band = try XCTUnwrap(heard)
         _ = band.pull(Int(4 * Mixer.rate)) // that was the way in
@@ -263,7 +268,7 @@ final class FrontTests: XCTestCase {
         XCTAssertGreaterThan(much(thud - 0.01, thud + 0.05), 5 * much(thud - 0.25, thud - 0.05), "it shuts without a sound")
 
         // Put your head round the door and come straight out again, and there's one door shutting and not two.
-        let again = await press("colleagues, 128 before you")
+        let again = await press(colleagues)
         XCTAssertTrue(again && doors.through == .colleagues)
         _ = band.pull(Int(0.4 * Mixer.rate))
         let straight = await press("Back to the desk")
@@ -308,7 +313,7 @@ final class FrontTests: XCTestCase {
         // And whoever made what's in there is on it: the least it ever says is what the room's called and who that was, and there's always the room for it.
         let words = try XCTUnwrap(Placard(at: door, in: gallery)), museum = Museum(store: GalleryStore(folder: nil))
         for says in [words.credits, words.by] { XCTAssertEqual(says?.contains(try XCTUnwrap(words.makers.first)), true, says ?? "nobody") }
-        for size in Self.phones {
+        for size in Self.phones + Self.tablets + Self.windows {
             for (name, type) in Self.types {
                 let plan = Plan(size: size, top: Self.top(size), bottom: Self.bottom(size), type: min(2.2, type)), sign = Signpost.space(plan)
                 XCTAssertTrue(plan.doorway.contains(sign) && sign.minY > plan.lintel && sign.maxY < plan.floor, "\(size) \(type) \(sign)")
@@ -321,6 +326,7 @@ final class FrontTests: XCTestCase {
     // MARK: The desk
 
     @MainActor func testTheDeskFitsEveryPhone() throws {
+        let few = Self.types.filter { [.large, .xxxLarge, .accessibility3].contains($0.0) }
         Look.bringFonts(from: try Office.phone())
         let host = UIHostingController(rootView: AnyView(Color.black)), window = UIWindow(frame: CGRect(origin: .zero, size: Self.phones[0]))
         window.rootViewController = host
@@ -330,8 +336,9 @@ final class FrontTests: XCTestCase {
             let office = try Office(at: moment, channels: channels)
             defer { office.shut() }
             XCTAssertEqual(Brief.specials(office.lobby.bulletin, at: moment, most: 1).isEmpty, !special)
-            for size in Self.phones {
-                for (name, type) in Self.types {
+            for size in Self.phones + Self.tablets + Self.windows {
+                let phone = Self.phones.contains(size)
+                for (name, type) in phone ? Self.types : few {
                     let desk = Counter(size: size, top: Self.top(size), bottom: Self.bottom(size), type: type, special: special), what = "\(size) \(name) \(special) \(channels.count)"
                     let screen = desk.slot.insetBy(dx: -Counter.rim, dy: -Counter.rim)
                     XCTAssertTrue(CGRect(origin: .zero, size: size).contains(screen), what)
@@ -339,7 +346,8 @@ final class FrontTests: XCTestCase {
                     XCTAssertTrue(desk.note.minY >= Self.top(size) && !desk.note.intersects(screen) && desk.note.maxX <= size.width, "his note’s got a place to itself: \(what)")
                     XCTAssertGreaterThan(desk.telly.width, 110, "you can see what’s on: \(what)")
                     if !desk.big { XCTAssertTrue(desk.tellies.x >= screen.maxX + 12 && desk.tellies.x + desk.telly.width + Counter.rim * 2 <= size.width - desk.margin + 1, what) }
-                    XCTAssertTrue(desk.rest.minY > screen.maxY && desk.rest.height > 150, what)
+                    XCTAssertTrue(desk.rest.minY > screen.maxY && desk.rest.height > (phone ? 150 : 129), what)
+                    if Self.tablets.contains(size), type == 1 { XCTAssertFalse(desk.scrolls, "it all goes on an iPad: \(what)") }
                     if !desk.big { XCTAssertTrue(desk.pin.height > 90 && desk.tellies.y + desk.telly.height + Counter.rim * 2 + desk.caption + 12 + desk.pin.height <= desk.rest.minY, "a television, and your card under it: \(what)") }
                     // Either there's room for all of it, or you can get to the rest.
                     window.frame = CGRect(origin: .zero, size: size)
@@ -362,7 +370,7 @@ final class FrontTests: XCTestCase {
         for channels in [Channel.allCases, []] {
             let office = try Office(at: Self.busy, channels: channels), house = office.house
             defer { office.shut() }
-            for size in [CGSize(width: 393, height: 852), CGSize(width: 320, height: 568)] {
+            for size in [CGSize(width: 393, height: 852), CGSize(width: 320, height: 568), CGSize(width: 1032, height: 1376), CGSize(width: 1376, height: 1032)] {
                 let desk = Counter(size: size, top: Self.top(size), bottom: Self.bottom(size), type: 1, special: true), what = "\(size) \(channels.count)"
                 window.frame = CGRect(origin: .zero, size: size)
                 window.rootViewController = UIHostingController(rootView: FrontDesk(house: house, counter: desk, there: false, live: false) { _ in }.frame(width: size.width, height: size.height).ignoresSafeArea())
@@ -468,7 +476,7 @@ final class FrontTests: XCTestCase {
     }
     /// The word on the way to the desk isn't printed on anybody's frame.
     @MainActor func testTheDeskSignIsClearOfThePicture() {
-        for (phone, top, strip) in [(CGSize(width: 320, height: 568), 0.0, 0.0), (CGSize(width: 375, height: 667), 0, 0), (CGSize(width: 393, height: 852), 59, 0), (CGSize(width: 440, height: 956), 62, 0), (CGSize(width: 466, height: 678), 0, 84), (CGSize(width: 951, height: 669), 0, 84), (CGSize(width: 669, height: 951), 82, 0)] {
+        for (phone, top, strip) in [(CGSize(width: 320, height: 568), 0.0, 0.0), (CGSize(width: 375, height: 667), 0, 0), (CGSize(width: 393, height: 852), 59, 0), (CGSize(width: 440, height: 956), 62, 0), (CGSize(width: 466, height: 678), 0, 84), (CGSize(width: 951, height: 669), 0, 84), (CGSize(width: 669, height: 951), 82, 0)] + Self.tablets.map({ ($0, 32, 0) }) {
             let plan = Plan(size: phone, top: top, bottom: 34, type: 1, clear: CGRect(x: 0, y: 0, width: phone.width - strip, height: phone.height))
             let middle = CGPoint(x: plan.inner.maxX - 14, y: max(plan.top, Look.ceiling) + 24), word = CGRect(x: middle.x - 12, y: middle.y + 7, width: 24, height: 11)
             for shape in [0.42, 0.56, 0.68, 0.75, 0.82, 1, 1.2, 1.5, 1.78] {
@@ -707,6 +715,51 @@ final class FrontTests: XCTestCase {
         }
     }
 
+    // MARK: An iPad
+
+    /// It's a bigger room and not a bigger phone. A door's the shape of a door, nobody's lines go right across it, the desk's in the middle, and nothing on a phone has moved because of any of that.
+    @MainActor func testAnIPadIsABiggerRoom() {
+        for phone in Self.phones + Self.folded.map({ $0.glass }) + Self.lain.map({ $0.glass }) { XCTAssertFalse(phone.roomy, "\(phone) is a phone") }
+        for size in Self.tablets {
+            let plan = Plan(size: size, top: Self.top(size), bottom: Self.bottom(size), type: 1), glass = CGRect(origin: .zero, size: size)
+            XCTAssertTrue(size.roomy, "\(size)")
+            XCTAssertTrue(glass.contains(plan.doorway) && plan.doorway.height > plan.doorway.width && abs(plan.doorway.midX - size.width / 2) < 1, "\(size): a door at \(plan.doorway)")
+            XCTAssertTrue(glass.contains(plan.owl.insetBy(dx: 14, dy: 0)) && glass.contains(plan.visitor.insetBy(dx: 14, dy: 0)) && plan.owl.maxX + 200 < plan.visitor.minX, "\(size)")
+            XCTAssertTrue(plan.person.truncatingRemainder(dividingBy: 32) == 0 && plan.breath <= 760, "\(size)")
+            for shape in [0.4, 0.72, 1, 1.5, 2.6] {
+                let box = plan.box(shape)
+                XCTAssertTrue(glass.contains(box.insetBy(dx: -Plan.frame, dy: -Plan.frame)) && plan.lamp(box) <= max(64, box.width) && Plan.bulb(box).y > 14, "\(size) \(shape): \(box)")
+            }
+            for special in [true, false] {
+                let desk = Counter(size: size, top: Self.top(size), bottom: Self.bottom(size), type: 1, special: special)
+                let left = desk.slot.minX - Counter.rim - desk.inner.minX, right = desk.inner.maxX - desk.tellies.x - desk.telly.width - Counter.rim * 2
+                XCTAssertEqual(left, right, accuracy: 2, "his screens are in the middle \(size)")
+                XCTAssertEqual(desk.across, size.width > size.height ? 4 : 2, "\(size)")
+                XCTAssertGreaterThanOrEqual(desk.room, 80, "\(size)")
+            }
+        }
+        // And nobody can pull a window in any smaller than the smallest phone.
+        XCTAssertEqual(Windowed.least, Self.phones[0])
+        if Doorman.big, let limits = (UIApplication.shared.connectedScenes.first as? UIWindowScene)?.sizeRestrictions { XCTAssertEqual(limits.minimumSize, Windowed.least) }
+    }
+
+    /// The picture goes round with an iPad and the sensors don't. Whichever way up it is, held up straight is held up straight, and the floor's still the floor.
+    @MainActor func testAnIPadKnowsWhichWayIsDown() {
+        // What the sensors say is down when somebody's holding it straight, and which way's to their right, with the picture this way up.
+        let held: [(way: UIInterfaceOrientation, straight: SIMD3<Double>, right: SIMD3<Double>)] = [
+            (.portrait, SIMD3(0, -1, 0), SIMD3(1, 0, 0)), (.portraitUpsideDown, SIMD3(0, 1, 0), SIMD3(-1, 0, 0)),
+            (.landscapeRight, SIMD3(-1, 0, 0), SIMD3(0, -1, 0)), (.landscapeLeft, SIMD3(1, 0, 0), SIMD3(0, 1, 0))
+        ]
+        for (way, straight, right) in held {
+            for tip in stride(from: -60.0, through: 60, by: 20) {
+                let turn = tip * .pi / 180, felt = straight * cos(turn) + SIMD3<Double>(0, 0, 1) * sin(turn), lean = Lean(Plumb.seen(felt, from: way))
+                XCTAssertEqual(lean.tip, tip, accuracy: 0.01, "\(way.rawValue)")
+                XCTAssertEqual(lean.roll, 0, accuracy: 0.01, "\(way.rawValue): it isn’t on its side")
+            }
+            XCTAssertEqual(Lean(Plumb.seen(straight + right, from: way)).roll, 45, accuracy: 0.01, "\(way.rawValue): and this is halfway over")
+        }
+    }
+
     /// The same again for the pages themselves: anything VoiceOver can find is something you can get a finger to.
     @MainActor func testEverythingYouCanTouchIsClearOfTheClock() async throws {
         let office = try Office(at: Self.busy)
@@ -756,7 +809,7 @@ final class FrontTests: XCTestCase {
 
     /// You go in through the door you touched, wherever it is on the desk, and there's never a gap round the edge of anything.
     func testYouWalkInThroughTheDoorYouTouched() {
-        for phone in Self.phones {
+        for phone in Self.phones + Self.tablets {
             let glass = CGRect(origin: .zero, size: phone), top = Self.top(phone), room = CGRect(x: 0, y: top, width: phone.width, height: phone.height - top - Self.bottom(phone))
             let wide = (phone.width - 45) / 2
             for tile in [CGRect(x: 20, y: phone.height - 220, width: wide, height: 92), CGRect(x: 25 + wide, y: phone.height - 84, width: wide, height: 92), CGRect(x: 20, y: 300, width: phone.width - 40, height: 170)] {
@@ -802,7 +855,7 @@ final class FrontTests: XCTestCase {
             ("track", AnyView(Trackside(roster: roster, today: 128, race: race, mine: 3) { Track.start(2893).addingTimeInterval(150) })),
             ("card", AnyView(ClockIn(arrival: arrival, roster: roster, still: false, line: { "on tv, the street with five doors. i’m in room nine." }) {}))
         ]
-        for size in Self.phones {
+        for size in Self.phones + Self.tablets.suffix(2) {
             for (name, view) in views {
                 for type in [DynamicTypeSize.large, .accessibility5] {
                     let host = UIHostingController(rootView: view.dynamicTypeSize(type))

@@ -86,7 +86,7 @@ struct Screening: View {
             } else {
                 // Read out here, where nothing moves. Once the room's off the top of the phone it's told there's no camera.
                 GeometryReader { phone in
-                    lobby(under: phone.safeAreaInsets.top)
+                    lobby(under: phone.safeAreaInsets.top, page: phone.margin(phone.size.width < 350 ? 18 : 22), roomy: phone.glass.roomy)
                         .offset(y: still ? 0 : max(0, dismissDrag))
                         .opacity(still ? 1 : max(0.35, 1 - Double(max(0, dismissDrag)) / 420.0))
                 }
@@ -117,7 +117,7 @@ struct Screening: View {
 
     // MARK: Lobby (Poster Deck)
 
-    private func lobby(under top: CGFloat) -> some View {
+    private func lobby(under top: CGFloat, page: CGFloat, roomy: Bool) -> some View {
         GeometryReader { space in
             let inset: CGFloat = space.size.width < 350 ? 18 : 22
             let compact = space.size.height < 640
@@ -126,12 +126,12 @@ struct Screening: View {
                 masthead(inset: inset, compact: compact, level: WayOut.level(under: top))
                     .dynamicTypeSize(...(space.size.height < 700 ? DynamicTypeSize.accessibility1 : .accessibility5))
                 if let programs = bill?.programs, programs.count > 1 {
-                    programStrip(programs: programs, inset: inset)
+                    programStrip(programs: programs, inset: page)
                 }
 
                 if !shownFilms.isEmpty {
-                    posterDeck(space: space.size, inset: inset, compact: compact)
-                    footerRail(inset: inset, compact: compact)
+                    posterDeck(space: space.size, roomy: roomy, inset: page, compact: compact)
+                    footerRail(inset: page, compact: compact)
                 } else if loading {
                     waitingRoom(message: "setting up the projector.", showRetry: false)
                 } else if trouble {
@@ -252,11 +252,11 @@ struct Screening: View {
         }
     }
 
-    private func posterDeck(space: CGSize, inset: CGFloat, compact: Bool) -> some View {
+    private func posterDeck(space: CGSize, roomy: Bool, inset: CGFloat, compact: Bool) -> some View {
         ScrollView(.horizontal) {
             LazyHStack(spacing: 0) {
                 ForEach(shownFilms) { film in
-                    posterPage(film: film, space: space, inset: inset, compact: compact)
+                    posterPage(film: film, space: space, roomy: roomy, inset: inset, compact: compact)
                         .id(film.id)
                         .containerRelativeFrame(.horizontal)
                         .task {
@@ -273,11 +273,12 @@ struct Screening: View {
         .clipped() // a folded phone’s clock and camera are beside this, and the next film isn’t
     }
 
-    private func posterPage(film: Film, space: CGSize, inset: CGFloat, compact: Bool) -> some View {
-        let cardWidth = max(200, space.width - inset * 2)
+    private func posterPage(film: Film, space: CGSize, roomy: Bool, inset: CGFloat, compact: Bool) -> some View {
         let maxPosterHeight = typeSize.isAccessibilitySize
             ? min(200, space.height * 0.28)
-            : compact ? min(210, space.height * 0.34) : min(340, space.height * 0.42)
+            : compact ? min(210, space.height * 0.34) : min(roomy ? 560 : 340, space.height * 0.42)
+        // With an iPad on its side it's the height that runs out first, so the poster's narrower and nothing's cut off it.
+        let cardWidth = max(200, min(space.width - inset * 2, roomy && !film.isVertical ? maxPosterHeight * film.aspect : .infinity))
         let posterHeight = film.isVertical
             ? maxPosterHeight
             : min(maxPosterHeight, cardWidth / max(0.5, film.aspect))
@@ -554,7 +555,8 @@ private struct FilmTheater: View {
                 Color.black.ignoresSafeArea()
 
                 #if os(iOS)
-                ScreeningStage(player: player, vertical: film.isVertical, floating: $floating)
+                // Upright ones are about the shape of a phone, so they fill one. An iPad isn't that shape, and you get all of the film.
+                ScreeningStage(player: player, fills: film.isVertical && !Doorman.big, floating: $floating)
                     .ignoresSafeArea()
                 #endif
 
@@ -851,7 +853,7 @@ private struct ScreeningAirPlay: UIViewRepresentable {
 /// System AVPlayerViewController with chrome hidden, bringing native Picture in Picture and AirPlay.
 private struct ScreeningStage: UIViewControllerRepresentable {
     let player: AVPlayer
-    let vertical: Bool
+    let fills: Bool
     @Binding var floating: Bool
 
     func makeCoordinator() -> Coordinator { Coordinator(floating: $floating) }
@@ -862,7 +864,7 @@ private struct ScreeningStage: UIViewControllerRepresentable {
         controller.showsPlaybackControls = false
         controller.allowsPictureInPicturePlayback = true
         controller.canStartPictureInPictureAutomaticallyFromInline = true
-        controller.videoGravity = vertical ? .resizeAspectFill : .resizeAspect
+        controller.videoGravity = fills ? .resizeAspectFill : .resizeAspect
         controller.view.backgroundColor = .black
         controller.view.isUserInteractionEnabled = false
         controller.delegate = context.coordinator
@@ -870,7 +872,7 @@ private struct ScreeningStage: UIViewControllerRepresentable {
     }
 
     func updateUIViewController(_ controller: AVPlayerViewController, context: Context) {
-        controller.videoGravity = vertical ? .resizeAspectFill : .resizeAspect
+        controller.videoGravity = fills ? .resizeAspectFill : .resizeAspect
     }
 
     static func dismantleUIViewController(_ controller: AVPlayerViewController, coordinator: Coordinator) {

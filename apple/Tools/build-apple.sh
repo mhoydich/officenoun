@@ -70,6 +70,11 @@ build_product() {
             echo "Our coin has got into the version for the store." >&2
             exit 1
         fi
+        # Nor has it got the game on the television. Apple doesn't want anything in an app that nobody can get to.
+        if [[ "$config" == Release ]] && LC_ALL=C grep -aqE 'LookUp|_officenoun\._tcp' "$binary"; then
+            echo "The game on the television has got into the version for the store." >&2
+            exit 1
+        fi
         # An iPhone from before iOS 26 hasn't got this, and the app has to open on one all the same.
         if [[ "$config" == Release && "$(otool -l "$binary" | awk '$1 == "cmd" { how = $2 } /DeclaredAgeRange/ { print how }')" != LC_LOAD_WEAK_DYLIB ]]; then
             echo "DeclaredAgeRange isn't linked weakly, so the app wouldn't open on an iPhone from before iOS 26." >&2

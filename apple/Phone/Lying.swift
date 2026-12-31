@@ -40,15 +40,7 @@ struct Lying: Equatable {
     private func across(_ stops: [(at: CGFloat, there: Double)]) -> some View {
         LinearGradient(stops: stops.map { .init(color: .black.opacity($0.there), location: $0.at / size.width) }, startPoint: .leading, endPoint: .trailing).frame(width: size.width, height: size.height)
     }
-    /// Over the ones that are there already. Those are a Canvas, and once you'd been right up to a picture and come back, it only drew as much of the floor as you could see from there.
-    var boards: some View {
-        let deep = size.height - floor
-        return ZStack(alignment: .topLeading) {
-            LinearGradient(colors: [Look.boards, Color(rgb: 0x120c0a)], startPoint: .top, endPoint: .bottom)
-            ForEach(1..<5, id: \.self) { Rectangle().fill(.black.opacity(0.4)).frame(height: 1).offset(y: deep * pow(Double($0) / 5, 1.35)) }
-        }
-        .frame(width: size.width, height: deep)
-    }
+
     var doorway: CGRect {
         let y: CGFloat = 72, wide = min(hanging.width, (floor - y) * 1.1)
         return CGRect(x: hanging.midX - wide / 2, y: y, width: wide, height: floor - y)

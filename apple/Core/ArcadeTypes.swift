@@ -1,3 +1,4 @@
+#if OFFICE_COIN || !os(iOS) // The games on the television. The store's copy for iPhone and iPad goes without them, and `Game` in Phone/Hours.swift says why.
 import Foundation
 
 /// Games available in the Office Noun Living Room Arcade.
@@ -257,3 +258,4 @@ extension ArcadeWorldSnapshot {
         return copy
     }
 }
+#endif

@@ -89,7 +89,7 @@ targetTemplates:
         PRODUCT_NAME: $(TARGET_NAME)
         PRODUCT_MODULE_NAME: OfficeNoun
 targets:
-  # The iPhone app is the museum: Phone and Core, and two files of App's. The TV and Mac apps are the station, and five files of Phone's.
+  # The iPhone and iPad app is the museum: Phone and Core, and two files of App's. The TV and Mac apps are the station, and five files of Phone's.
   OfficeNounTests:
     type: bundle.unit-test
     platform: iOS
@@ -105,7 +105,7 @@ targets:
         LD_RUNPATH_SEARCH_PATHS: "$(inherited) @loader_path/Frameworks @executable_path/Frameworks"
         SDKROOT: iphoneos
         SUPPORTED_PLATFORMS: iphoneos iphonesimulator
-        TARGETED_DEVICE_FAMILY: "1"
+        TARGETED_DEVICE_FAMILY: "1,2"
       configs:
         Debug:
           # The same as the app they run inside.
@@ -125,7 +125,7 @@ targets:
         LD_RUNPATH_SEARCH_PATHS: "$(inherited) @loader_path/Frameworks @executable_path/Frameworks"
         SDKROOT: iphoneos
         SUPPORTED_PLATFORMS: iphoneos iphonesimulator
-        TARGETED_DEVICE_FAMILY: "1"
+        TARGETED_DEVICE_FAMILY: "1,2"
   OfficeNounTVTests:
     templates: [StationTests]
     platform: tvOS
@@ -184,7 +184,7 @@ targets:
         LD_RUNPATH_SEARCH_PATHS: "$(inherited) @loader_path/Frameworks @executable_path/Frameworks"
         SDKROOT: iphoneos
         SUPPORTED_PLATFORMS: iphoneos iphonesimulator
-        TARGETED_DEVICE_FAMILY: "1"
+        TARGETED_DEVICE_FAMILY: "1,2"
   OfficeNoun:
     type: application
     platform: iOS
@@ -229,7 +229,7 @@ targets:
         UIBackgroundModes:
           - audio
         NSPhotoLibraryAddUsageDescription: So you can keep your visitor’s pass in your photos.
-        NSLocalNetworkUsageDescription: So your phone can join the games on your television.
+        NSLocalNetworkUsageDescription: So you can join the games on your television.
         NSBonjourServices:
           - _officenoun._tcp
         UIApplicationSceneManifest:
@@ -240,13 +240,19 @@ targets:
           - UIInterfaceOrientationPortrait
           - UIInterfaceOrientationLandscapeLeft
           - UIInterfaceOrientationLandscapeRight
+        # There's no wrong way up for an iPad.
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
     settings:
       base:
         PRODUCT_NAME: $(TARGET_NAME)
         PRODUCT_MODULE_NAME: OfficeNoun
         SDKROOT: iphoneos
         SUPPORTED_PLATFORMS: iphoneos iphonesimulator
-        TARGETED_DEVICE_FAMILY: "1"
+        TARGETED_DEVICE_FAMILY: "1,2"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         SUPPORTS_MACCATALYST: NO
         CODE_SIGN_ENTITLEMENTS: Configuration/OfficeNoun.entitlements
@@ -282,7 +288,7 @@ targets:
         INFOPLIST_FILE: Widget/Info.plist
         SDKROOT: iphoneos
         SUPPORTED_PLATFORMS: iphoneos iphonesimulator
-        TARGETED_DEVICE_FAMILY: "1"
+        TARGETED_DEVICE_FAMILY: "1,2"
         SKIP_INSTALL: YES
         APPLICATION_EXTENSION_API_ONLY: YES
         LD_RUNPATH_SEARCH_PATHS: "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks"

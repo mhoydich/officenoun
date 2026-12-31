@@ -476,7 +476,9 @@ final class PhoneTests: XCTestCase {
     @MainActor func testTheRoomFitsEveryPhone() async throws {
         let walls = folder(), memory = try XCTUnwrap(UserDefaults(suiteName: "room")), resources = try phone(), library = try library()
         defer { try? FileManager.default.removeItem(at: walls); memory.removePersistentDomain(forName: "room") }
-        for size in [CGSize(width: 320, height: 568), CGSize(width: 375, height: 667), CGSize(width: 393, height: 852), CGSize(width: 440, height: 956)] {
+        // And the smallest and the biggest iPad, both ways up, and a thin window on one.
+        let phones = [CGSize(width: 320, height: 568), CGSize(width: 375, height: 667), CGSize(width: 393, height: 852), CGSize(width: 440, height: 956)]
+        for size in phones + [CGSize(width: 744, height: 1133), CGSize(width: 1133, height: 744), CGSize(width: 1032, height: 1376), CGSize(width: 1376, height: 1032), CGSize(width: 375, height: 1012)] {
             for type: CGFloat in [0.82, 1, 1.35, 3] {
                 let plan = Plan(size: size, top: size.height > 700 ? 59 : 20, bottom: size.height > 700 ? 34 : 0, type: min(2.2, type))
                 for shape in [0.4, 0.72, 1, 1.5, 2.6] {
@@ -941,6 +943,7 @@ final class PhoneTests: XCTestCase {
         try await stays(AirField(folder: try phone(), roster: try library().roster) { })
     }
 
+    #if OFFICE_COIN
     /// Nor does running a finger up the glass, and the lowest bar's right at the foot of the phone.
     @MainActor func testARunUpTheGlassDoesntSendYouHome() async throws {
         let was = Usher.cable
@@ -948,6 +951,7 @@ final class PhoneTests: XCTestCase {
         defer { Usher.cable = was }
         try await stays(LookUp { })
     }
+    #endif
 
     /// The phone only waits for a second push if there's a bar at the foot of it.
     @MainActor private func stays(_ game: some View) async throws {
@@ -981,6 +985,16 @@ final class PhoneTests: XCTestCase {
         for day in [1, 60, 128, 400] { XCTAssertNotNil(Horse.noun(day), "day \(day)") }
     }
 
+    /// The store's copy hasn't got this one, and a link to it's only the front door.
+    @MainActor func testEachCopyHasItsOwnGames() {
+        #if OFFICE_COIN
+        XCTAssertEqual(Game.allCases.map(\.rawValue), ["field", "here", "owl", "up"])
+        #else
+        XCTAssertEqual(Game.allCases.map(\.rawValue), ["field", "here", "owl"])
+        #endif
+    }
+
+    #if OFFICE_COIN
     @MainActor func testTheSquareOnTheTelevisionIsAnInvitation() throws {
         func read(_ link: String) throws -> Invitation? { Invitation(try XCTUnwrap(URL(string: link))) }
         XCTAssertEqual(try read("officenoun://join/KEY5/482915"), Invitation(code: "KEY5", number: "482915"))
@@ -1310,6 +1324,7 @@ final class PhoneTests: XCTestCase {
         let gone = await within(10) { television.players.count == 1 }
         XCTAssertTrue(gone)
     }
+    #endif
 
     // MARK: The back of the magazine
 
@@ -1445,6 +1460,7 @@ final class PhoneTests: XCTestCase {
 
 private final class Seen { var whole: CGFloat = 0 }
 
+#if OFFICE_COIN
 /// A television that isn't there. It does as it's told.
 @MainActor private final class TinCan: Cable {
     var line = Line.quiet, rooms: [DiscoveredHost] = [], asked: [Invitation] = []
@@ -1461,6 +1477,7 @@ private final class Seen { var whole: CGFloat = 0 }
     func send(_ action: ArcadeAction) {}
     func leave() { (line, left) = (.quiet, left + 1) }
 }
+#endif
 
 /// Hands over whatever's in the bag, and a picture for anything else. He keeps count.
 private final class Postman: URLProtocol {

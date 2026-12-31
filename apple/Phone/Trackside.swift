@@ -41,7 +41,8 @@ struct Trackside: View {
 
     var body: some View {
         GeometryReader { space in
-            let inset: CGFloat = space.size.width < 350 ? 18 : 22, compact = space.size.height < 640, glass = space.glass.width, clear = space.clear
+            let inset: CGFloat = space.size.width < 350 ? 18 : 22, page = space.margin(inset), compact = space.size.height < 640, glass = space.glass, clear = space.clear
+            let least = self.least * Self.near(glass)
             TimelineView(.periodic(from: .now, by: 0.5)) { _ in
                 let now = clock()
                 if let race {
@@ -51,10 +52,10 @@ struct Trackside: View {
                         // If the lettering's big and the phone isn't, the whole page goes up and down, so there's always a race to look at.
                         ViewThatFits(in: .vertical) {
                             if !type.isAccessibilitySize {
-                                VStack(spacing: 0) { course(race, glass, clear).frame(minHeight: least, maxHeight: .infinity); under(race, moment, now, inset, compact) }
+                                VStack(spacing: 0) { course(race, glass, clear).frame(minHeight: least, maxHeight: .infinity); under(race, moment, now, page, compact) }
                             }
                             ScrollView {
-                                VStack(spacing: 0) { course(race, glass, clear).frame(height: least); under(race, moment, now, inset, compact) }
+                                VStack(spacing: 0) { course(race, glass, clear).frame(height: least); under(race, moment, now, page, compact) }
                                     .onGeometryChange(for: Bool.self) { $0.frame(in: .scrollView(axis: .vertical)).minY < -1 } action: { down = $0 }
                             }
                             .onDisappear { down = false }
@@ -133,10 +134,13 @@ struct Trackside: View {
     /// Whoever's clocked in lately is riding, and if you've picked one that's you.
     private func rider(_ stall: Int) -> Int { stall == mine ? today : max(1, today - 1 - stall) }
 
+    /// How far down to the rail you've come. On an iPad everything's drawn twice the size, or they'd be specks in a field.
+    private static func near(_ glass: CGSize) -> CGFloat { glass.roomy ? 2 : 1 }
+
     /// It goes from one side of the glass to the other, behind the clock and the camera if that's where they are.
-    private func course(_ race: Track, _ glass: CGFloat, _ clear: CGRect) -> some View {
-        Course(race: race, clock: clock, mine: mine, today: today, rider: rider, still: still)
-            .frame(width: glass)
+    private func course(_ race: Track, _ glass: CGSize, _ clear: CGRect) -> some View {
+        Course(race: race, clock: clock, mine: mine, today: today, rider: rider, still: still, near: Self.near(glass))
+            .frame(width: glass.width)
             .clipped()
             .contentShape(Rectangle())
             .simultaneousGesture(DragGesture(minimumDistance: 30)
@@ -257,6 +261,7 @@ private struct Course: View {
     let today: Int
     let rider: (Int) -> Int
     let still: Bool
+    let near: CGFloat
     @State private var camera = Camera()
     @Environment(\.displayScale) private var scale
 
@@ -281,7 +286,11 @@ private struct Course: View {
         let busy = into > Track.off - 1 && into < Track.off + 90
         TimelineView(.animation(minimumInterval: still ? 2.5 : busy ? 1 / 60 : 1 / 12)) { _ in
             // All of it, whatever shows. On your way in through the door, only the part you could see from the desk would be drawn, and it would stay like that until you'd stopped.
-            Canvas { context, size in draw(&context, size) }.compositingGroup()
+            Canvas { context, size in
+                context.scaleBy(x: near, y: near)
+                draw(&context, CGSize(width: size.width / near, height: size.height / near))
+            }
+            .compositingGroup()
         }
     }
 

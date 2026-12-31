@@ -105,9 +105,9 @@ struct ClockIn: View {
     private func words(_ plan: Plan) -> some View {
         ZStack(alignment: .bottomLeading) {
             // With the biggest lettering a card with a slip on it needs his bit of the wall, and he says the same at the desk.
-            if let says, plan.type <= 1.6 || (arrival.missed == nil && plan.size.width > 350) { Spoken(text: says, size: 22, still: true) }
+            if let says, plan.type <= 1.6 || (arrival.missed == nil && plan.size.width > 350) { Spoken(text: says, size: plan.loud, still: true) }
         }
-        .frame(width: plan.inner.width, height: plan.speech, alignment: .bottomLeading)
+        .frame(width: plan.breath, height: plan.speech, alignment: .bottomLeading)
         .offset(x: plan.inner.minX, y: plan.speechBottom - plan.speech)
     }
 }

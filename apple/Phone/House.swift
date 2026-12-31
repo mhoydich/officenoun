@@ -238,7 +238,7 @@ struct Front: View {
         .background { Footfall { house.touched() } }
         .statusBarHidden()
         // Without the bar at the foot, one push up from your own goal on the air field sends you both home, and so does a run up the glass.
-        .persistentSystemOverlays(game == .field || game == .up ? .automatic : .hidden)
+        .persistentSystemOverlays(game == nil || game == .owl || game == .here ? .hidden : .automatic)
         .preferredColorScheme(.dark)
         .sheet(item: $holding) { paper in
             sheet(paper)
@@ -332,10 +332,14 @@ struct Front: View {
         guard link.scheme == "officenoun" else { return }
         // If it's in your hand already it stays there, so this comes before everything's put away.
         if link.host() == "magazine" { invitation = nil; return read(Int(link.lastPathComponent) ?? 1) }
-        let asked = Game.out.contains(.up) ? Invitation(link) : nil
-        start(asked != nil ? .up : link.host().flatMap(Game.init).flatMap { Game.out.contains($0) ? $0 : nil })
+        #if OFFICE_COIN
+        let asked = Invitation(link)
+        start(asked != nil ? .up : link.host().flatMap(Game.init))
         // Pointing the camera at the same one again means have another go.
         if asked != nil, asked == invitation { invitation = nil; Task { invitation = asked } } else { invitation = asked }
+        #else
+        start(link.host().flatMap(Game.init))
+        #endif
         switch link.host() {
         case "you": holding = .you
         case "map": holding = .map

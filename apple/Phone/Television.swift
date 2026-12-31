@@ -197,7 +197,7 @@ struct Television: View {
 
     /// On its side, the dial's at the end of the wall where they never hang anything, because nothing goes over a picture. Upright the picture's a long way down, so it's in the middle, under the camera.
     private func buttons(_ sideways: Bool, _ camera: CGFloat) -> some View {
-        let top = sideways ? 14 : max(14, camera)
+        let top = sideways && !Doorman.big ? 14 : max(14, camera)
         return HStack(spacing: 6) {
             Button(action: onClose) { Image(systemName: "xmark").frame(width: 48, height: 48).contentShape(Rectangle()) }.accessibilityLabel("Back to the room")
             Spacer(minLength: 0)

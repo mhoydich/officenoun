@@ -6,8 +6,8 @@ struct Building: View {
     let now: Date
     /// How tall a room is.
     let tall: CGFloat
-    /// One on top of another, for bigger type. Then the words are on the wall above everybody, and not behind them.
-    let one: Bool
+    /// How many there are side by side.
+    let across: Int
     let there: Bool
     let go: (NextDoor) -> Void
 
@@ -15,9 +15,11 @@ struct Building: View {
     nonisolated static let beam: CGFloat = 5
     /// The gilt round the inside of each one.
     static let line = Look.gilt.opacity(0.55)
+    /// One on top of another, for bigger type. Then the words are on the wall above everybody, and not behind them.
+    private var one: Bool { across == 1 }
 
     var body: some View {
-        let rooms = NextDoor.allCases, across = one ? 1 : 2
+        let rooms = NextDoor.allCases
         VStack(spacing: Self.beam) {
             ForEach(Array(stride(from: 0, to: rooms.count, by: across)), id: \.self) { first in
                 HStack(spacing: Self.beam) { ForEach(rooms[first..<min(rooms.count, first + across)]) { room($0) } }
@@ -185,9 +187,12 @@ private struct Inside: View {
         Group { if day > 0, let face = house.library.roster.portrait(house.library.roster.noun(on: day), side: 128) { Image(decorative: face, scale: 1).resizable().interpolation(.none) } }.frame(width: side, height: side)
     }
 
+    /// Everybody's bigger in a room on an iPad, because there's a lot more of it over their heads.
+    private static let high: CGFloat = 150
+
     /// Whoever's been in this week, newest at the front.
     private func people(_ size: CGSize) -> some View {
-        let side: CGFloat = size.height > 100 ? 64 : 46
+        let side: CGFloat = size.height > Self.high ? 96 : size.height > 100 ? 64 : 46
         return HStack(spacing: -side * 0.44) { ForEach((1...(size.height > 100 ? 4 : 3)).reversed(), id: \.self) { ago in face(house.day - ago, side) } }.padding(.trailing, 2).offset(y: 4)
     }
 
@@ -212,7 +217,7 @@ private struct Inside: View {
 
     /// The first thing on the bill, and the backs of three people's heads.
     private func screen(_ size: CGSize) -> some View {
-        let wide = min(size.width * 0.44, (size.height - 22) / 0.5625), side: CGFloat = size.height > 100 ? 40 : 32
+        let wide = min(size.width * 0.44, (size.height - 22) / 0.5625), side: CGFloat = size.height > Self.high ? 64 : size.height > 100 ? 40 : 32
         return ZStack(alignment: .bottom) {
             Group {
                 if let poster = house.lobby.poster { Image(decorative: poster, scale: 1).resizable().interpolation(.high).scaledToFill() }
@@ -244,7 +249,7 @@ private struct Inside: View {
 
     /// Whoever's in front, with you on their back. They're only running when they're running.
     private func horse(_ size: CGSize) -> some View {
-        let running = Brief.race(at: now) <= 0 && !house.museum.still, side: CGFloat = size.height > 100 ? 1.5 : 1.25, who = house.day
+        let running = Brief.race(at: now) <= 0 && !house.museum.still, side: CGFloat = size.height > Self.high ? 2.5 : size.height > 100 ? 1.5 : 1.25, who = house.day
         return ZStack(alignment: .bottomTrailing) {
             TimelineView(.animation(minimumInterval: 0.09, paused: !running || !there)) { time in
                 let beat = Int(time.date.timeIntervalSinceReferenceDate / 0.09), along = running ? (time.date.timeIntervalSinceReferenceDate * 120).truncatingRemainder(dividingBy: 26) : 0
