@@ -71,7 +71,8 @@ export function check(sayRaw, nameRaw) {
 }
 export const words = (say, name, seed) => [`business: ${say}`, ...(name ? [`name: ${name}`] : []), `noun: ${seed}`, HOME].join("\n");
 
-/* what people have handed in, oldest first, and what the desk has posted. `signed` says whether the desk's word is good */
+/* what people have handed in, oldest first, and what the desk has posted. `signed` says whether the desk's word is good.
+   people can answer our post on X too. it asks them there if they'd like it read out, and the desk brings those in itself */
 export function read(messages, signed = () => false, hide = []) {
   const items = [], re = new Map(), struck = new Set(hide), floor = [], used = new Set(), seen = new Set();
   const list = (Array.isArray(messages) ? messages : []).filter((m) => m && ID.test(m.id || "") && !m.hidden && Number.isFinite(Date.parse(m.at))).sort((a, b) => a.seq - b.seq);
@@ -82,6 +83,7 @@ export function read(messages, signed = () => false, hide = []) {
       for (const l of body.split("\n")) {
         let k; if ((k = /^strike (m_[0-9a-z]+)$/.exec(l))) struck.add(k[1]);
         else if ((k = /^re (m_[0-9a-z]+) ([a-z]+): (.{1,160})$/.exec(l)) && CREW[k[2]]) re.set(k[1], { by: k[2], re: tidy(k[3]) });
+        else if ((k = /^from x, ([^:]{1,24}): (.{2,280})$/.exec(l))) items.push({ id: `${m.id}x${items.length}`, seq: m.seq, at: Date.parse(m.at), say: tidy(k[2]), name: tidy(k[1]), x: true, seed: 1 + sum(k[1]) });
         else if ((k = /^floor ([a-z]+): (.{1,160})$/.exec(l)) && CREW[k[1]]) floor.push({ id: m.id + k[1], seq: m.seq, at: Date.parse(m.at), who: k[1], say: tidy(k[2]) });
       }
       continue;
@@ -96,7 +98,7 @@ export const second = (item, re) => { const r = re && re.get(item.id), h = sum(i
 
 /* the whole meeting, in seconds from the start. handing something in later never changes what's already been said */
 export function program(items, re = new Map(), floor = []) {
-  const takes = (s) => Math.min(9, 4.4 + long(s) * .05) + 3.6;
+  const takes = (s) => Math.min(12, 4.4 + long(s) * .05) + 3.6;
   const all = [...items.map((i) => ({ ...i, person: true })), ...floor].map((i) => ({ ...i, ready: Math.max(FIRST, (i.at - START) / 1000 + 14) })).sort((a, b) => a.ready - b.ready || a.seq - b.seq);
   const ahead = all.filter((i) => i.ready === FIRST).reduce((n, i) => n + takes(i.say), 0), f = Math.min(1, (LAST - FIRST - 24) / Math.max(1, ahead));
   const out = OPENING.map((x) => ({ ...x, kind: "chair" })); let t = FIRST, k = 0, o = 0, run = 0, quiet = 0;
@@ -104,14 +106,14 @@ export function program(items, re = new Map(), floor = []) {
     const next = all[k], mine = OURS[o], room = LAST - t;
     if (next && next.ready <= t && !(run >= 3 && mine && f === 1)) {
       const d = Math.min(room, Math.max(2.6, takes(next.say) * f)); k++; run++; quiet = 0;
-      if (next.person) { const s = second(next, re); out.push({ from: t, to: t + d, kind: "business", id: next.id, name: next.name, seed: next.seed, say: next.say, by: s.by, re: s.re }); }
+      if (next.person) { const s = second(next, re); out.push({ from: t, to: t + d, kind: "business", id: next.id, name: next.name, x: next.x, seed: next.seed, say: next.say, by: s.by, re: s.re }); }
       else out.push({ from: t, to: t + d, kind: "ours", who: next.who, say: next.say });
       t += d;
     } else if (mine && (run >= 3 || quiet >= Math.max(5, Math.min(18, (room - (OURS.length - o) * 9) / (OURS.length - o))))) {
       const d = Math.min(room, takes(mine.say)); out.push({ from: t, to: t + d, kind: "ours", ...mine }); t += d; o++; run = 0; quiet = 0;
     } else { t += 1; quiet += 1; }
   }
-  const read_ = new Set(out.map((x) => x.id)), left = items.filter((i) => !read_.has(i.id)).map((i) => { const s = second(i, re); return { from: LONG, to: LONG, kind: "business", id: i.id, name: i.name, seed: i.seed, say: i.say, by: s.by, re: s.re, late: true }; });
+  const read_ = new Set(out.map((x) => x.id)), left = items.filter((i) => !read_.has(i.id)).map((i) => { const s = second(i, re); return { from: LONG, to: LONG, kind: "business", id: i.id, name: i.name, x: i.x, seed: i.seed, say: i.say, by: s.by, re: s.re, late: true }; });
   return [...out, ...CLOSING.map((x) => ({ ...x, kind: "chair" })), ...left];
 }
 export const phase = (now) => now < START ? "before" : now < END ? "on" : "after";

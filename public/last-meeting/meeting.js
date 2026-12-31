@@ -26,13 +26,13 @@ let next = 0; function poll() { const now = Date.now(); if (now < next || docume
 function row(x) {
   const li = el("li"), t = el("time", x.late ? "after" : at(x)); li.append(t); const p = el("p");
   if (x.kind === "chair") p.append(x.note);
-  else { p.append(el("b", x.kind === "ours" ? cap(CREW[x.who].name) : x.name || "Somebody"), ": “" + x.say + "”"); if (x.by) { const plain = /^(seconded|i’ll second|it’s in the|got that)/.test(x.re); p.append(el("span", x.kind === "ours" ? `${cap(CREW[x.by].name)}: “${x.re}”` : `Seconded by ${CREW[x.by].name}${plain ? "." : `: “${x.re}”`}`, "re")); } }
+  else { p.append(el("b", x.kind === "ours" ? cap(CREW[x.who].name) : x.name || "Somebody"), (x.x ? ", on X" : "") + ": “" + x.say + "”"); if (x.by) { const plain = /^(seconded|i’ll second|it’s in the|got that)/.test(x.re); p.append(el("span", x.kind === "ours" ? `${cap(CREW[x.by].name)}: “${x.re}”` : `Seconded by ${CREW[x.by].name}${plain ? "." : `: “${x.re}”`}`, "re")); } }
   if (you.mine.includes(x.id)) li.classList.add("mine"); li.append(p); return li;
 }
 function minutes(now) {
   const ph = phase(now), done = ph === "before" ? [] : said(list, now).filter((x) => x.kind !== "chair" || x.note), all = [...got.items, ...own], cur = current(list, now), key = [ph, done.length, all.length, got.re.size, got.floor.length, ph === "on" && cur ? cur.from : 0].join(); if (key === said_) return; said_ = key;
   $("title").textContent = ph === "before" ? "Handed in so far" : ph === "on" ? "The minutes, so far" : "The minutes"; const ol = $("minutes");
-  if (ph === "before") { ol.replaceChildren(...all.slice().reverse().map((x) => { const li = el("li"), p = el("p"); p.append(el("b", x.name || "Somebody"), ": “" + x.say + "”"); if (you.mine.includes(x.id)) li.classList.add("mine"); li.append(p); return li; })); $("none").hidden = all.length > 0; $("none").textContent = "Nothing yet. Somebody has to go first."; }
+  if (ph === "before") { ol.replaceChildren(...all.slice().reverse().map((x) => { const li = el("li"), p = el("p"); p.append(el("b", x.name || "Somebody"), (x.x ? ", on X" : "") + ": “" + x.say + "”"); if (you.mine.includes(x.id)) li.classList.add("mine"); li.append(p); return li; })); $("none").hidden = all.length > 0; $("none").textContent = "Nothing yet. Somebody has to go first."; }
   else { ol.replaceChildren(...(ph === "on" ? done.filter((x) => x !== cur).reverse() : done).map(row)); $("none").hidden = true; }
 }
 
@@ -43,9 +43,9 @@ function floor(now) {
   if (ph === "before") $("left").textContent = until(START - now);
   if (key !== showing) {
     showing = key; since = now; backFor = "";
-    if (ph === "on") { $("who").textContent = x ? x.kind === "business" ? x.name || "Somebody" : CREW[x.who].name : "the couch"; $("say").textContent = x ? x.say : "the floor’s open. any other business?"; $("who").dataset.mine = x && you.mine.includes(x.id) ? "yes" : ""; $("re").textContent = ""; }
+    if (ph === "on") { $("who").textContent = x ? x.kind === "business" ? (x.name || "Somebody") + (x.x ? ", on X" : "") : CREW[x.who].name : "the couch"; if (!x || x.kind !== "business") $("who").append(" ", el("small", "ai")); $("say").textContent = x ? x.say : "the floor’s open. any other business?"; $("who").dataset.mine = x && you.mine.includes(x.id) ? "yes" : ""; $("re").textContent = ""; }
   }
-  if (x && x.by && t > x.from + (x.to - x.from) * .52 && backFor !== key) { backFor = key; sinceBack = now; $("re").replaceChildren(el("b", CREW[x.by].name), " " + x.re); }
+  if (x && x.by && t > x.from + (x.to - x.from) * .52 && backFor !== key) { backFor = key; sinceBack = now; $("re").replaceChildren(el("b", CREW[x.by].name), " ", el("small", "ai"), " " + x.re); }
   const voting = !!(x && x.vote); $("aye").hidden = !voting; if (voting) { const n = Math.max(ayes.size, vote || 0); $("ayes").textContent = n ? `${n} ${n === 1 ? "aye" : "ayes"} so far` : ""; } $("ayes").hidden = !voting;
   if (voting && ayes.has("me") && now - lastAye > 3500) { lastAye = now; line?.aye(); }
   return { x, ph, typing };
