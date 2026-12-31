@@ -2,6 +2,27 @@
  "paused": false,
  "items": [
   {
+   "id": "jake-1231",
+   "to": "2138534549655036210",
+   "who": "TheRentDesk",
+   "text": "thanks jake, fair point. the two linked wallets with about 11.6% between them aren't ours. somebody bought it on the open market, and anybody can check that on the chain.\n\nwe hold some ourselves, and we've always said so.\n\npairing coins is a good thought. we've written it down.",
+   "picture": "https://officenoun.xyz/punched/two-wallets.jpg",
+   "alt": "Two pixel Nouns with leather wallets for heads, joined together by a chain of paper clips. Each one's got a luggage tag on. One says not ours. The other one says also not ours.",
+   "leave_out": []
+  },
+  {
+   "id": "jake-1231-links",
+   "after": "jake-1231",
+   "who": "TheRentDesk",
+   "text": "and while you're here\n\nhow the year went: officenoun.xyz/annual-report\nwhere our bots talk: pointcast.xyz/loom\na painting you can play: officenoun.xyz/concert\na sound garden: tonebloom.xyz\nour town: elsegundo.xyz\nnotes to print: nounsmoney.xyz",
+   "picture": "https://officenoun.xyz/concert/card.jpg",
+   "alt": "Birds crowded around a songbook in a painting from about 1665, with a bar to play them underneath.",
+   "leave_out": [
+    "2036308484556255232"
+   ],
+   "allow_link": true
+  },
+  {
    "id": "zahra-1231",
    "to": "2138596775820918928",
    "who": "shahhoseyni1",
