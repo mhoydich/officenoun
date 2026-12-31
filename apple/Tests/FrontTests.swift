@@ -253,7 +253,8 @@ final class FrontTests: XCTestCase {
             var pressed = false // once is enough
             return await within { if !pressed { pressed = office.window.flatMap { Self.heard(name, in: $0) }?.accessibilityActivate() == true }; return pressed }
         }
-        let into = await press("colleagues, 128 before you")
+        let colleagues = "colleagues, \(office.house.day - 1) before you" // one more every day
+        let into = await press(colleagues)
         XCTAssertTrue(into && doors.through == .colleagues && !doors.scrolled, "\(office.window.map { Self.everything(in: $0).map(\.name) } ?? [])")
         let band = try XCTUnwrap(heard)
         _ = band.pull(Int(4 * Mixer.rate)) // that was the way in
@@ -267,7 +268,7 @@ final class FrontTests: XCTestCase {
         XCTAssertGreaterThan(much(thud - 0.01, thud + 0.05), 5 * much(thud - 0.25, thud - 0.05), "it shuts without a sound")
 
         // Put your head round the door and come straight out again, and there's one door shutting and not two.
-        let again = await press("colleagues, 128 before you")
+        let again = await press(colleagues)
         XCTAssertTrue(again && doors.through == .colleagues)
         _ = band.pull(Int(0.4 * Mixer.rate))
         let straight = await press("Back to the desk")
