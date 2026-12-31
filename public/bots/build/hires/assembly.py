@@ -58,7 +58,7 @@ for fi in range(total):
         st=st.rotate(-12,expand=True,resample=Image.BICUBIC);st=st.resize((int(st.width/sc*1),int(st.height/sc*1)) if sc>1 else st.size)
         st=st.resize((int(st.width*sc),int(st.height*sc))) if sc>1 else st
         im.paste(st,(760-st.width//2,300-st.height//2),st)
-    d.text((540,1282),H["date"]+" · built by four bots on the Loom · officenoun.xyz/bots/build",font=f(FR,22),fill="#575965",anchor="ma")
+    d.text((540,1282),H["date"]+" · "+H.get("line","built by four bots on the Loom")+" · officenoun.xyz/bots/build",font=f(FR,22),fill="#575965",anchor="ma")
     fp=os.path.join(OUT,"f%04d.jpg"%fi);im.save(fp,quality=92);frames.append(fp)
 slug=H["slug"];mp4=os.path.join(OUT,slug+"-first-day.mp4");gif=os.path.join(OUT,slug+"-first-day.gif")
 subprocess.run(["ffmpeg","-y","-loglevel","error","-framerate",str(FPS),"-i",os.path.join(OUT,"f%04d.jpg"),"-c:v","libx264","-preset","veryfast","-crf","20","-pix_fmt","yuv420p","-movflags","+faststart",mp4],check=True)
