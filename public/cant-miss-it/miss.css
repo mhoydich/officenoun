@@ -1,0 +1,52 @@
+@font-face{font-family:Jost;font-weight:700;font-display:swap;src:url(/lights/jost-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:Jost;font-weight:500;font-display:swap;src:url(/lights/jost-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:Placemat;font-display:swap;src:url(placemat.woff2) format("woff2")}
+:root{--navy:#13204d;--ink:#171a2c;--cream:#ffeecb;--sun:#ffb81f;--paper:#fffaf0}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;background:var(--navy)}
+body{margin:0;background:var(--navy);color:var(--cream);font:500 19px/1.42 Jost,Futura,"Avenir Next",sans-serif;overflow-x:hidden}
+a{color:var(--sun);text-underline-offset:.18em}
+button{font:inherit;cursor:pointer;border:0;border-radius:999px;background:var(--sun);color:var(--navy);font-weight:700;padding:14px 22px;-webkit-tap-highlight-color:transparent;touch-action:manipulation;text-align:center}
+button:active{transform:translateY(2px)}
+:focus-visible{outline:3px solid var(--navy);outline-offset:3px}
+#words :focus-visible,.more :focus-visible,footer :focus-visible{outline-color:var(--sun)}
+#table{background:#8cc9bd url(table.png) center top/360px 360px;border-bottom:16px solid #c3cad4;box-shadow:inset 0 -5px 0 #5d6672}
+#words{background:var(--navy);padding:10px 18px 16px;border-bottom:14px solid #c3cad4;box-shadow:0 5px 0 #5d6672,0 10px 18px #0004}
+#home{margin:0;font-weight:700}
+#home a{color:var(--cream);text-decoration:none;display:inline-block;padding:6px 0}
+h1{font-size:clamp(40px,11.6vw,64px);line-height:.98;letter-spacing:-.025em;margin:8px 0 8px}
+.lead{font-size:clamp(18px,4.9vw,23px);line-height:1.32;margin:0;text-wrap:pretty}
+#mat{position:relative;aspect-ratio:1000/1290;max-width:760px;margin:22px auto 0;width:calc(100% - 8px);touch-action:manipulation;cursor:pointer;-webkit-user-select:none;user-select:none}
+#mat canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#mat.off{transform:translateX(-112%) rotate(-7deg);transition:transform .3s ease-in}
+#mat.new{transform:translateX(112%) rotate(6deg)}
+#mat.in{transform:none;transition:transform .42s cubic-bezier(.2,.9,.3,1.1)}
+#side{padding:0 16px 30px}
+#slip{position:relative;z-index:2;width:min(100%,372px);margin:-8px auto 18px;transform:rotate(-1.1deg)}
+#check{display:block;width:100%;height:auto}
+#do{display:flex;flex-wrap:wrap;gap:10px;max-width:460px;margin:0 auto 22px}
+#do>*{flex:1 1 180px;box-shadow:0 3px 0 #0b153355}
+#go{flex-basis:100%;font-size:24px}
+.two{background:var(--navy);color:var(--cream)}
+#places{max-width:460px;margin:0 auto;background:var(--paper);color:var(--ink);border-radius:18px;padding:16px 16px 18px;box-shadow:0 3px 0 #0b153333}
+#places h2{font-size:20px;margin:0 0 10px;letter-spacing:0}
+#names{display:flex;flex-wrap:wrap;gap:8px}
+#names button{background:#dff0ea;color:var(--navy);font-weight:500;font-size:17px;padding:9px 14px}
+#names button[aria-pressed=true]{background:var(--navy);color:var(--cream)}
+h2{font-size:clamp(28px,7.6vw,38px);line-height:1.05;letter-spacing:-.01em;margin:0 0 12px;text-wrap:balance}
+.more{max-width:1080px;margin:0 auto;padding:36px 20px 16px;display:grid;gap:26px 56px}
+.more p{margin:0 0 14px;text-wrap:pretty;max-width:34em}
+footer{max-width:1080px;margin:0 auto;padding:22px 20px 44px;border-top:2px solid #343a5e;font-size:17px;line-height:1.42;color:#d5cbb9}
+footer p{margin:0 0 12px;text-wrap:pretty}
+.nojs{padding:20px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;margin:0}
+[hidden]{display:none!important}
+@media (min-width:900px){
+#table{display:grid;grid-template-columns:minmax(0,1fr) minmax(360px,420px);gap:0 40px;padding:22px max(28px,calc(50vw - 640px)) 34px;align-items:start;grid-template-rows:auto 1fr}
+#mat{grid-column:1;grid-row:1/span 2;margin:0 auto;position:sticky;top:22px;width:min(100%,calc((100vh - 60px)*.775));min-width:min(100%,600px)}
+#words{grid-column:2;border:0;border-radius:20px;padding:14px 24px 22px;box-shadow:0 4px 0 #0b153355;margin-bottom:20px}
+#side{grid-column:2;padding:0}
+#slip{margin:0 auto 20px}
+.more{grid-template-columns:1fr 1fr}
+}
+@media (prefers-reduced-motion:reduce){button:active{transform:none}#mat.off,#mat.in{transition:none}}
