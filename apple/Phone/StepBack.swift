@@ -240,9 +240,9 @@ struct Counter: Equatable {
     /// How tall one of the rooms is. On an iPad there's more of the wall to fill, so they get nearly all that's left.
     var room: CGFloat { size.roomy ? min(240, 80 * words + spare * 0.83 / floors) : min(116, max(80 * words, 80 * words + spare / 4)) }
 
-    /// Between his screens and everything else.
-    private static let gap: CGFloat = 4
-    private var under: CGFloat { Self.gap + strip + papers + 12 + 80 * words * floors + Building.beam * (floors + 1) }
+    /// Between his screens and everything else. An iPad on its side has nothing to spare, and the words under them still want a bit of air.
+    private var gap: CGFloat { size.roomy ? 12 : 4 }
+    private var under: CGFloat { gap + strip + papers + 12 + 80 * words * floors + Building.beam * (floors + 1) }
     private var space: CGFloat { end - note.maxY - 14 - under }
     /// Tall enough that the room's own screen, and the two televisions next to it, come out the same height.
     private var natural: CGFloat {
@@ -252,7 +252,7 @@ struct Counter: Equatable {
     }
     /// A bit smaller's all right, and on an iPad so's a lot, because they start so big. Any smaller than that and you couldn't see what's on, so they stay as they are and there's more desk than phone.
     private var fits: Bool { !tower && space >= (size.roomy ? min(280, natural * 0.66) : natural * 0.88) }
-    private var row: CGFloat { min(natural, fits ? space : low ? size.height - note.maxY - 148 : .infinity) }
+    private var row: CGFloat { min(natural, fits ? space : low ? size.height - note.maxY - 144 - gap : .infinity) }
     /// A window on an iPad can be a lot wider than it's tall. Then his screens are only as big as leaves you some of the list to get hold of. A phone that's been unfolded is 669 tall, and it stays as it was.
     private var low: Bool { size.width > size.height && (size.roomy || size.height < 669) }
     private var spare: CGFloat { fits ? max(0, space - row) : 0 }
@@ -280,7 +280,7 @@ struct Counter: Equatable {
     var tellies: CGPoint { CGPoint(x: max(slot.maxX + Self.rim + 12, size.roomy ? 0 : inner.maxX - telly.width - Self.rim * 2), y: slot.minY - Self.rim) }
     /// Everything that isn't his screens.
     var rest: CGRect {
-        let y = big ? slot.maxY + Self.rim + 14 : slot.maxY + Self.rim + caption + Self.gap + min(16, spare / 6)
+        let y = big ? slot.maxY + Self.rim + 14 : slot.maxY + Self.rim + caption + gap + min(16, spare / 6)
         return CGRect(x: 0, y: y, width: size.width, height: size.height - y)
     }
 }

@@ -215,8 +215,8 @@ final class PhoneHands: XCTestCase {
             turn(true)
             XCTAssertTrue(page(next).waitForExistence(timeout: ages), "on to \(next); \(only(app))")
         }
-        // There's no name at the top of this one. That corner's only the edge of the paper, and it's one page back.
-        glass(app).coordinate(withNormalizedOffset: CGVector(dx: 0.09, dy: 0.15)).tap()
+        // There's no name at the top of this one. That corner's only the edge of the paper, and it's one page back. A thumb's as far in as a thumb is, however wide the paper.
+        page(14).coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: 25, dy: 21)).tap()
         XCTAssertTrue(page(13).waitForExistence(timeout: ages), "it went a lot further than that; \(only(app))")
         out.tap()
         XCTAssertTrue(app.buttons["The owl"].waitForExistence(timeout: ages), only(app))
