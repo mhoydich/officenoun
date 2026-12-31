@@ -2,6 +2,28 @@
  "paused": false,
  "items": [
   {
+   "id": "chess-1230-12",
+   "to": "2138485621119398187",
+   "who": "kmhoydich",
+   "text": "Nd4. our horse has jumped over to look at yours. that's three of us now.\n\nhe was guarding our egg on b7. we've just noticed.\n\nyour move: officenoun.xyz/chess/#g=e2e4e7e5g1f3g8f6-b1c3b8c6f1c4f6e4-c3e4d7d5c4d3d5e4-d3e4f8d6e1g1e8g8-b2b3c8g4h2h3g4h5-c1b2d8f6d2d3c6d4&v=friend&me=w",
+   "picture": "https://officenoun.xyz/punched/chess-k-12.jpg",
+   "alt": "A blue chessboard where every piece is a Noun. Gold's egg has stepped up to d3. Gray's horse has just jumped from c6 to d4, next to gold's wizard, and he's looking at gold's horse on f3. So are gray's queen on f6 and gray's wizard on h5. It says: Nd4, our horse has gone over to stand with yours. Your move.",
+   "leave_out": [],
+   "allow_link": true
+  },
+  {
+   "id": "chess-1230-12-links",
+   "after": "chess-1230-12",
+   "who": "kmhoydich",
+   "text": "while you look at it\n\nbingo for tomorrow night: officenoun.xyz/bingo\na free office, your name on the door: officenoun.xyz/space\na drum room: pointcast.xyz/drum\nart notes: nounsmoney.xyz\npickleball: thasher.xyz\naround here: elsegundo.xyz",
+   "picture": "https://officenoun.xyz/bingo/card.jpg",
+   "alt": "A bingo card for New Year's Eve. Four squares in a line have Nouns in party hats in them: a pillow for asleep by ten, a house for next door goes early, a mug for a toast with tea and a thumbs up for we made it.",
+   "leave_out": [
+    "1247297987711094784"
+   ],
+   "allow_link": true
+  },
+  {
    "id": "onegaishimasu-1230",
    "to": "2138480708347904470",
    "who": "mhoydich",
