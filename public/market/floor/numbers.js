@@ -126,6 +126,8 @@ async function fingerprint(program, ...parts) {
   return null;
 }
 export const curveOf = (coin) => fingerprint('6EF8rrecthR5Dkzon8Nwu78hRvfCKubJ14M5uBEwF6P', word('bonding-curve'), unbase58(coin));
+/* where a wallet keeps one coin, worked out the same way. `kind` is the program the coin was made with */
+export const keepsAt = (owner, kind, coin) => fingerprint('ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL', unbase58(owner), unbase58(kind), unbase58(coin));
 /* where an older coin's name and picture are written down, and whether that can still be written over. a newer coin carries its own */
 const CARDS = 'metaqbxxUerdq28cj1RbAWkYQm3ybzjb6a8bt518x1s';
 export const cardOf = (coin) => fingerprint(CARDS, word('metadata'), unbase58(CARDS), unbase58(coin));

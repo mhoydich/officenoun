@@ -83,3 +83,4 @@ function draw(c, T) { const k = kit(c), { R, disc, line } = k; street(k, 2, T, L
 function words(c, T) { const { say, tag } = kit(c); if (T > 2.8 && T < 7.4) say("five more minutes.", 640, 838, "r", Math.min((T - 2.8) / .12, 1) * Math.min(1, (7.4 - T) / .1), 66); tag(60, "#ffffff"); }
 return { LAST, draw, words }; })();
 export const SCENES = [N1, N2, N3];
+export { kit, street, neon, clock, him, head, sd, COL, GW };
