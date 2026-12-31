@@ -11,6 +11,8 @@ How we decide whether a picture, film or page is good enough to go out. It is bu
 5. Make at least three genuinely different versions, by different hands or from different sources, and show only the best one. "Different" means a different idea, not a different color.
 6. The one who made it is not the one who passes it.
 7. If there is a number in it, get the same number a second way before it goes out. Two websites that copy each other count as one way.
+8. Read only the first line. Does it say what this is, and why anybody would care? A stranger decides in about that long.
+9. Say which of these it is: funny, something you'd send to somebody, something that makes you think, or something we mean. If it isn't any of them, it doesn't go. The good ones are two at once.
 
 Cutting something is a normal result. Fewer and better is fine.
 
