@@ -2,6 +2,28 @@
  "paused": false,
  "items": [
   {
+   "id": "sup-1230",
+   "to": "2138479765501960434",
+   "who": "mhoydich",
+   "text": "sup. it's been busy here.\n\nwe opened a building tonight. 32 of the offices are empty, and they're free. you pick who works in yours and what the sign says.\n\nwhat would yours say?\n\nofficenoun.xyz/space",
+   "picture": "https://officenoun.xyz/punched/space-available.jpg",
+   "alt": "There's space in our building. Pick who works in yours, and hang a sign. An office block at dusk with a banner that says space available. Four windows are lit, with somebody at a desk in each. The rest are dark, and a few have a paper sign taped up that says free.",
+   "leave_out": [],
+   "allow_link": true
+  },
+  {
+   "id": "sup-1230-links",
+   "after": "sup-1230",
+   "who": "mhoydich",
+   "text": "for passing round the table\n\nbingo for tomorrow: officenoun.xyz/bingo\nmake a coworker, no peeking: officenoun.xyz/no-peeking\nwhat's on near here: elsegundo.xyz\npick up all the balls: pointcast.xyz/pickup\na tune for later: tonebloom.xyz",
+   "picture": "https://officenoun.xyz/bingo/card.jpg",
+   "alt": "A bingo card for New Year's Eve. Four squares in a line have Nouns in party hats in them: a pillow, a house, a mug and a thumbs up.",
+   "leave_out": [
+    "14322928"
+   ],
+   "allow_link": true
+  },
+  {
    "id": "chess-1230-11",
    "to": "2138453000633163970",
    "who": "kmhoydich",
