@@ -13,6 +13,7 @@
 /* some days have a page of their own, once it's open */
 [[1, "2027-01-01T00:00:00-08:00", "day-one", "../straight-line/", "draw a straight line"],
   [2, "2027-01-02T00:00:00-08:00", "day-two", "../y2k/", "say hello to him downstairs"],
+  [3, "2027-01-03T00:00:00-08:00", "day-three", "../mug/", "draw with a mug"],
   [9, "2027-01-09T00:00:00-08:00", "day-nine", "../cabinet/", "play the cabinet"],
   [12, "2027-01-12T00:00:00-08:00", "day-twelve", "../agree/", "read the terms"]].forEach(function (p) {
   var box = document.querySelector('[data-d="' + p[0] + '"]');
