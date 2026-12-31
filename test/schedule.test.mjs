@@ -5,7 +5,7 @@ import newest from "../live-lib/reel.js";
 import reels from "../live-lib/reels/index.js";
 import schedule from "../live-lib/schedule.js";
 import { START, DAY, plan, shift } from "../live-lib/channel.js";
-import { when, onTrip, guide, nowPlaying } from "../live-lib/programme.js";
+import { OPEN, when, onTrip, guide, nowPlaying } from "../live-lib/programme.js";
 import { onRequest } from "../functions/live/s/[name].js";
 
 const file = async (v, i) => new Uint8Array(await readFile(new URL(`../public/live/r${v}/${String(i).padStart(3, "0")}.ts`, import.meta.url)));
@@ -31,11 +31,12 @@ async function seamless(seq, list) {
 
 test("every reel's facts match its files, and all are cut alike", async () => {
   for (const reel of Object.values(reels)) {
+    if (reel.v === OPEN) { assert.ok(Object.values(reel.cc).every((n) => n === 0)); assert.deepEqual([reel.T, reel.seg, reel.n], [360, 6, 60]); continue; } /* the morning show isn't a film. test/open-live.test.mjs has its own */
     const count = {};
     for (let i = 0; i < reel.n; i++) { const b = await file(reel.v, i); for (let o = 0; o < b.length; o += 188) if ((b[o + 3] >> 4) & 1) count[pidOf(b, o)] = (count[pidOf(b, o)] || 0) + 1; }
     assert.deepEqual(count, reel.cc, "reel " + reel.v); assert.deepEqual([reel.T, reel.seg, reel.n], [360, 6, 60]);
   }
-  assert.equal(newest, reels[Math.max(...Object.keys(reels).map(Number))]);
+  assert.equal(newest, reels[Math.max(...Object.keys(reels).map(Number).filter((n) => n !== OPEN))]);
 });
 
 test("the schedule as written is good", () => {
