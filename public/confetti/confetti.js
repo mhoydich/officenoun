@@ -3,6 +3,7 @@ import { load, street } from "./street.js";
 import { connect } from "./line.js";
 import { wake, toss as puff, brush, boom } from "./sound.js";
 import { show } from "./coin.js";
+import { hat } from "./hat.js";
 import { ROOM, API, DAWN, LINES, n, words, total, wave, across, next, wait, post } from "./tally.js";
 const $ = (id) => document.getElementById(id), cv = $("street"), c = cv.getContext("2d"), still = matchMedia("(prefers-reduced-motion:reduce)"), KEEP = "confetti-2026", sends = /(^|\.)officenoun\.xyz$/.test(location.hostname);
 let W = 0, H = 0, s = null, mine = 0, left = 0, seen = true, was = 0, hand = 0, held = null, zone = null, said = 0, lastSay = "", old = { sum: 0, who: 0 }, broom = 0, sent = 0;
@@ -37,5 +38,5 @@ $("pic").addEventListener("click", async () => {
 /* ---- */
 function loop(t) { requestAnimationFrame(loop); if (!seen) { was = t; return; } const dt = Math.min(.05, (t - was) / 1000); was = t; hand -= dt; if (hand <= 0 && !still.matches) { s.drop(Math.floor(Math.random() * 3), 7); hand = 1.1 + Math.random() * 2.4; } const k = still.matches ? .35 : 1; s.step(dt * k); broom -= dt * k; if (broom <= 0) { broom = Math.PI * 2 / 5.2; brush(); } s.draw(c, { dawn: Date.now() > DAWN ? 1 : 0 }); }
 let line = { toss() {} }; show($);
-function start() { load().then(async () => { size(); line = connect({ here: (k) => { $("here").textContent = k > 1 ? `There are ${n(k)} of you out here.` : ""; $("here").hidden = k < 2; }, toss: (e) => { const x = across(e); if (x !== null) s.toss(x * W, H * (.45 + Math.random() * .2), 18); } }); count(); was = performance.now(); requestAnimationFrame(loop); new IntersectionObserver((e) => { seen = e[0].isIntersecting; }).observe(cv); clock(); await look(); s.lay(Math.min(420, old.sum / 40)); }); let z = 0; addEventListener("resize", () => { clearTimeout(z); z = setTimeout(() => { if (Math.abs(cv.getBoundingClientRect().width * Math.min(2, devicePixelRatio || 1) - W) > 2) size(); }, 180); }); }
+function start() { hat($); load().then(async () => { size(); line = connect({ here: (k) => { $("here").textContent = k > 1 ? `There are ${n(k)} of you out here.` : ""; $("here").hidden = k < 2; }, toss: (e) => { const x = across(e); if (x !== null) s.toss(x * W, H * (.45 + Math.random() * .2), 18); } }); count(); was = performance.now(); requestAnimationFrame(loop); new IntersectionObserver((e) => { seen = e[0].isIntersecting; }).observe(cv); clock(); await look(); s.lay(Math.min(420, old.sum / 40)); }); let z = 0; addEventListener("resize", () => { clearTimeout(z); z = setTimeout(() => { if (Math.abs(cv.getBoundingClientRect().width * Math.min(2, devicePixelRatio || 1) - W) > 2) size(); }, 180); }); }
 if (window.OfficeStaffData) start(); else addEventListener("DOMContentLoaded", start);
