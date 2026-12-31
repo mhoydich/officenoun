@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>No peeking · Office Noun</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Four of you make one coworker. Everybody picks one part, it goes under a tea towel, and nobody sees who you’ve made until the last one pulls it off. Free, on any phone, with no sign-up.">
+<meta name="theme-color" content="#182a35">
+<link rel="canonical" href="https://officenoun.xyz/no-peeking/">
+<link rel="icon" href="/noun.svg">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Office Noun">
+<meta property="og:title" content="No peeking">
+<meta property="og:description" content="There’s something under the tea towel. Four of you make one coworker, and nobody looks until it’s done.">
+<meta property="og:url" content="https://officenoun.xyz/no-peeking/">
+<meta property="og:image" content="https://officenoun.xyz/no-peeking/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A lumpy shape under a striped tea towel on an office desk in the evening.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="/lights/jost-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="stage" aria-hidden="true"></canvas>
+<header>
+  <h1>No peeking</h1>
+  <button id="mute" type="button" aria-pressed="false" aria-label="Sound"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path id="waves" d="M16 8.5a5 5 0 0 1 0 7M18.6 6a8.6 8.6 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+</header>
+<p id="cue" hidden><svg viewBox="0 0 24 34" width="26" height="36" aria-hidden="true"><path d="M12 32V4M3 13l9-9 9 9" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>Pull</p>
+<main id="sheet">
+  <h2 id="say" tabindex="-1">Four of you make one coworker.</h2>
+  <p id="sub">Everybody picks one part, and nobody sees who you’ve made until it’s done.</p>
+  <div id="body"></div>
+  <noscript><p>This one needs JavaScript.</p></noscript>
+</main>
+<p id="told" class="quiet" role="status" aria-live="polite"></p>
+<footer>Made of the real <a href="/kit/nouns/">Nouns</a> parts, which belong to everybody. Nothing’s saved here. The whole thing travels in the link. <a href="/bots/build/">There’s one on our desk, too.</a></footer>
+<script type="module" src="game.js"></script>
+</body>
+</html>
