@@ -90,13 +90,18 @@
       line: "There’s one of it. It sounds like forty.",
       say: { in: ["you’ve probably heard.", "it started without you.", "it isn’t from here either."],
         lead: "parrots at six is in front, and telling everybody.", back: "parrots at six is at the back, still talking.",
-        up: "parrots at six is moving up. you can hear it in torrance.", first: ["parrots at six, first, and you’ll be hearing about it.", "it was parrots at six. close the window."] } }
+        up: "parrots at six is moving up. you can hear it in torrance.", first: ["parrots at six, first, and you’ll be hearing about it.", "it was parrots at six. close the window."] } },
+    { name: "floga", body: "#e5391d", dark: "#ffc02e", hue: "candle flame", from: "paraxenod", rider: 27,
+      line: "It’s Greek for flame. The cat got on by itself.",
+      say: { in: ["you can warm your hands on it.", "the cat was already up there when we looked.", "it came all the way from greece."],
+        lead: "floga’s in front, and everybody’s leaning back a bit.", back: "floga’s at the back, keeping everybody warm.",
+        up: "floga’s catching.", first: ["floga, first. the cat’s taking the credit.", "it was floga. somebody open a window."] } }
   ];
   const id = {}; for (const g of guests) { id[g.name] = H.length; H.push({ ...g, guest: true, say: g.say || words(g.name) }); }
   // whose race is whose. eight stalls each, in order. a number under twelve is one of ours, and so is a horse that yields. they’re keeping a stall warm until somebody brings a horse for it
   window.GUEST_RACES = {
     877: { name: "the first guest race", runs: [id["thousand oaks sun"], id["東京ゴジラ"], id["gbabysl1me"], 2, 4, 6, 8, 9] },      // sunday, december 27, 3:02 pm in el segundo
     2893: { name: "the second guest race", runs: [id["thousand oaks sun"], id["東京ゴジラ"], id["gbabysl1me"], id["unagi"], id["back in five"], id["nearly friday"], id["stewball"], id["refinery blues"]] },      // sunday, january 3, 3:02 pm in el segundo
-    2894: { name: "the third guest race", runs: [id["whizkinator"], id["animal fries"], id["el segundo blue"], id["june gloom"], id["leaf blower at seven"], id["borrowed ladder"], id["nice dog, what breed"], id["parrots at six"]] }      // the same sunday, straight after, at 3:07 pm. the first one filled up
+    2894: { name: "the third guest race", runs: [id["whizkinator"], id["animal fries"], id["el segundo blue"], id["june gloom"], id["leaf blower at seven"], id["floga"], id["nice dog, what breed"], id["parrots at six"]] }      // the same sunday, straight after, at 3:07 pm. the first one filled up
   };
 })();
