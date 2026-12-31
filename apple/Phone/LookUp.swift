@@ -1,3 +1,4 @@
+#if OFFICE_COIN // Look up. The store's copy goes without it, and `Game` in Hours.swift says why.
 import SwiftUI
 
 /// The phone's half of the games on the television. The television's for your eyes. This is for your hands, and for the light.
@@ -238,3 +239,4 @@ extension LookUp {
         }
     }
 }
+#endif

@@ -1,3 +1,4 @@
+#if OFFICE_COIN // Look up. The store's copy goes without it, and `Game` in Hours.swift says why.
 import SwiftUI
 
 // Whatever it was, this is how it came out.
@@ -80,3 +81,4 @@ extension LookUp {
         }
     }
 }
+#endif

@@ -3,7 +3,7 @@
 **Version** `1.2.0`, and every upload gets its own build number.
 **Bundle identifiers** `xyz.officenoun.tv` for the app and `xyz.officenoun.tv.widget` for its widget. Both are permanent after the first upload.
 **First** iPhone and iPad, iOS 17 or later. Build 2101 and everything before it is iPhone only. Once a version for iPad is out, Apple won't let it be taken away again, so somebody has to have held it on a real one first. Apple TV and Mac join the same record.
-**Together** The fourth game, look up, happens on the television. Until the Apple TV or Mac app is in the store as well it's a door that opens onto nothing, so the store's copy hasn't got it (`Game.out` in `Phone/Hours.swift`). When one of them goes out, put it back, with a few words about it in `Release/Listing/` (they were there until December 29, 2026) and a short film of the two together for Apple's reviewer.
+**Together** The fourth game, look up, happens on the television. Until the Apple TV or Mac app is in the store as well it's a door that opens onto nothing, so the store's copy hasn't got it. It's left out when that copy's built, not switched off in it, because Apple's rule 2.5.19 is about things in an app that nobody can get to. `Game` in `Phone/Hours.swift` says where the switch is, and `build-apple.sh` and `publish-apple.sh` both look for what's left of it in the finished app. When one of them goes out, put it back, with a few words about it in `Release/Listing/` (they were there until December 29, 2026) and a short film of the two together for Apple's reviewer.
 **Encryption** `ITSAppUsesNonExemptEncryption = NO`. It only uses ordinary HTTPS.
 
 ## Two museums

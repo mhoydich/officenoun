@@ -1,3 +1,4 @@
+#if OFFICE_COIN || !os(iOS) // The games on the television. The store's copy for iPhone and iPad goes without them, and `Game` in Phone/Hours.swift says why.
 import Foundation
 
 /// What your part in it is, this minute. It's worked out from the television's world and who you are, and nothing else,
@@ -143,3 +144,4 @@ extension ArcadeWorldSnapshot {
         }
     }
 }
+#endif

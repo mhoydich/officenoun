@@ -115,6 +115,7 @@ struct Arrival: View {
     }
 }
 
+#if OFFICE_COIN // Look up. The store's copy goes without it, and `Game` in Hours.swift says why.
 /// Five of them on a sofa in the dark, all looking at their phones. Then something happens on the television.
 struct Lookers: View {
     let still: Bool
@@ -174,3 +175,4 @@ struct Lookers: View {
         }
     }
 }
+#endif

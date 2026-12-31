@@ -220,6 +220,7 @@ struct Guide: Codable, Equatable, Sendable {
     }
 }
 
+#if OFFICE_COIN || !os(iOS) // Where a link goes on the television, and into a game on it from a phone. The museum reads its own in `Front`.
 enum Route: Equatable {
     case watch(Channel), day(Int), lesson(Int), guide(Channel), saved, settings, play(ArcadeGameID?), join(code: String, pin: String)
 
@@ -270,3 +271,4 @@ enum Route: Equatable {
         }
     }
 }
+#endif

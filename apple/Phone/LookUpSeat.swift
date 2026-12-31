@@ -1,3 +1,4 @@
+#if OFFICE_COIN // Look up. The store's copy goes without it, and `Game` in Hours.swift says why.
 import SwiftUI
 
 extension LookUp {
@@ -95,3 +96,4 @@ extension AnyTransition {
     /// One goes before the next one comes, so you never see one through the other.
     static var page: AnyTransition { .asymmetric(insertion: .opacity.animation(.easeOut(duration: 0.28).delay(0.13)), removal: .opacity.animation(.easeOut(duration: 0.15))) }
 }
+#endif

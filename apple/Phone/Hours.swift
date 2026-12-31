@@ -4,22 +4,25 @@ import UIKit
 /// What goes on after hours: games for real rooms, with real people in them. One phone does for everybody, apart from the last one, which wants a television as well.
 /// The one you can start by yourself comes first, and the ones that want a shelf and a quiet house, or a television, come last.
 enum Game: String, CaseIterable, Identifiable {
-    case field, here, owl, up
-    var id: Self { self }
-
-    /// The ones that are out. Look up wants Office Noun on an Apple TV or a Mac, so the store's copy goes without it until there's one of those in the store as well.
+    case field, here, owl
+    /// Look up wants Office Noun on an Apple TV or a Mac, so the store's copy goes without it until there's one of those in the store as well.
+    /// It isn't switched off in there, it's left out, down to the part that looks round your Wi-Fi. Every file that's only for this starts with a line like the next one.
     #if OFFICE_COIN
-    static let out = allCases
+    case up
+    static let said = "four games. three only need one screen."
     #else
-    static let out = allCases.filter { $0 != .up }
+    static let said = "three games. one screen does for all of them."
     #endif
+    var id: Self { self }
 
     var name: String {
         switch self {
         case .owl: "don’t wake the owl"
         case .field: "air field"
         case .here: "new here"
+        #if OFFICE_COIN
         case .up: "look up"
+        #endif
         }
     }
     /// What you do.
@@ -28,7 +31,9 @@ enum Game: String, CaseIterable, Identifiable {
         case .owl: "creep up on him. freeze when he looks."
         case .field: "air hockey in the dark."
         case .here: "they act it out. you guess who you are."
+        #if OFFICE_COIN
         case .up: "horses on the television. drum for yours."
+        #endif
         }
     }
     /// Where, and how many of you it takes.
@@ -37,7 +42,9 @@ enum Game: String, CaseIterable, Identifiable {
         case .owl: "across a room. two or more."
         case .field: "across a table. two of you, or you and the owl."
         case .here: "on the couch. two or more."
+        #if OFFICE_COIN
         case .up: "round the television. a phone each."
+        #endif
         }
     }
 
@@ -46,7 +53,9 @@ enum Game: String, CaseIterable, Identifiable {
         case .owl: Perch(folder: folder, onDone: onDone)
         case .field: AirField(folder: folder, roster: roster, onDone: onDone)
         case .here: NewHere(folder: folder, roster: roster, onDone: onDone)
+        #if OFFICE_COIN
         case .up: LookUp(invitation: invitation, onDone: onDone)
+        #endif
         }
     }
 }
@@ -72,8 +81,8 @@ struct Hours: View {
                         .foregroundStyle(Look.cream.opacity(0.6)).accessibilityLabel(sounding ? "Turn the sound off" : "Turn the sound on")
                     Button { dismiss() } label: { Text("close").font(Look.medium(16)).foregroundStyle(Look.cream.opacity(0.6)).frame(minWidth: 44, minHeight: 44, alignment: .trailing).contentShape(Rectangle()) }.fixedSize()
                 }
-                Text(Game.out.contains(.up) ? "four games. three only need one screen." : "three games. one screen does for all of them.").font(Look.medium(17)).foregroundStyle(Look.cream.opacity(0.6))
-                VStack(spacing: 14) { ForEach(Game.out) { poster($0) } }.padding(.top, 20)
+                Text(Game.said).font(Look.medium(17)).foregroundStyle(Look.cream.opacity(0.6))
+                VStack(spacing: 14) { ForEach(Game.allCases) { poster($0) } }.padding(.top, 20)
             }
             .padding(.horizontal, 20)
             .padding(.top, 22)
@@ -112,7 +121,9 @@ struct Hours: View {
         case .owl: Dozing(folder: folder, still: still)
         case .field: Rally(still: still)
         case .here: Arrival(folder: folder, roster: roster, still: still)
+        #if OFFICE_COIN
         case .up: Lookers(still: still)
+        #endif
         }
     }
 }

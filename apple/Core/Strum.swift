@@ -1,3 +1,4 @@
+#if OFFICE_COIN || !os(iOS) // The games on the television. The store's copy for iPhone and iPad goes without them, and `Game` in Phone/Hours.swift says why.
 import Foundation
 
 /// Never more notes than a hand could mean. A handful at once is a chord, and after that it's ten a second.
@@ -16,3 +17,4 @@ struct Strum: Sendable {
         return true
     }
 }
+#endif

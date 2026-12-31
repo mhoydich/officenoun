@@ -1,3 +1,4 @@
+#if OFFICE_COIN || !os(iOS) // The games on the television. The store's copy for iPhone and iPad goes without them, and `Game` in Phone/Hours.swift says why.
 import Foundation
 import Network
 
@@ -56,3 +57,4 @@ private extension Neighbours.Street {
         return them.indices.allSatisfy { them[$0] & mask[$0] == address[$0] & mask[$0] }
     }
 }
+#endif

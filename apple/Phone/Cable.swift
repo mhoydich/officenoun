@@ -1,5 +1,6 @@
 import Foundation
 
+#if OFFICE_COIN // Look up. The store's copy goes without it, and `Game` in Hours.swift says why.
 /// What it takes to get in: the four letters the room goes by, and the six digits off the television.
 struct Invitation: Codable, Equatable, Sendable {
     let code: String, number: String
@@ -33,3 +34,7 @@ enum Line: Equatable, Sendable { case quiet, looking, joining, on, off(Snag) }
     func send(_ action: ArcadeAction)
     func leave()
 }
+#else
+/// The store's copy hasn't got the game on the television, so nobody's ever invited to it.
+typealias Invitation = Never
+#endif

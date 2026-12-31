@@ -1,3 +1,4 @@
+#if OFFICE_COIN || !os(iOS) // The games on the television. The store's copy for iPhone and iPad goes without them, and `Game` in Phone/Hours.swift says why.
 import Foundation
 
 /// Somewhere for the tests to meet. A simulator can't always find a television by name, so when there's a table the television leaves a note on it that says which door it's behind, and nobody looks round the network.
@@ -25,3 +26,4 @@ enum TestTable {
         note.flatMap { try? Data(contentsOf: $0) }.flatMap { try? JSONDecoder().decode(Note.self, from: $0) }
     }
 }
+#endif

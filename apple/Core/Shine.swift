@@ -1,3 +1,4 @@
+#if OFFICE_COIN || !os(iOS) // The games on the television. The store's copy for iPhone and iPad goes without them, and `Game` in Phone/Hours.swift says why.
 import Foundation
 
 /// How bright the light in your hand is. It goes up all at once and comes down slowly, and however much is going on, it never goes up more than three times in a second.
@@ -120,3 +121,4 @@ extension Spark {
         }
     }
 }
+#endif

@@ -1,3 +1,4 @@
+#if OFFICE_COIN // Look up. The store's copy goes without it, and `Game` in Hours.swift says why.
 import SwiftUI
 
 extension LookUp {
@@ -114,3 +115,4 @@ extension LookUp {
         ], ["b": 0x8a6a34, "B": 0xd4b06e, "d": 0x4b2c18, "w": 0x8a5230, "k": 0x101938, "c": 0xff704e, "g": 0xffc446, "s": 0x81ddc7, "p": 0xfff0d6]).image()
     }
 }
+#endif

@@ -1,3 +1,4 @@
+#if OFFICE_COIN || !os(iOS) // The games on the television. The store's copy for iPhone and iPad goes without them, and `Game` in Phone/Hours.swift says why.
 import Foundation
 
 /// Who you are on the television: somebody from one of the museum's days, and what to call them.
@@ -32,3 +33,4 @@ struct Badge: Codable, Equatable, Sendable {
         return tidy.isEmpty ? nil : tidy
     }
 }
+#endif

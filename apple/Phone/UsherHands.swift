@@ -1,3 +1,4 @@
+#if OFFICE_COIN // Look up. The store's copy goes without it, and `Game` in Hours.swift says why.
 import QuartzCore
 import SwiftUI
 
@@ -142,3 +143,4 @@ private extension Spark {
         }
     }
 }
+#endif

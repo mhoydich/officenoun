@@ -1,3 +1,4 @@
+#if OFFICE_COIN // Look up. The store's copy goes without it, and `Game` in Hours.swift says why.
 import SwiftUI
 
 // Sunset Downs, from this side.
@@ -216,3 +217,4 @@ extension LookUp {
         }
     }
 }
+#endif

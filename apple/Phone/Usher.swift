@@ -1,3 +1,4 @@
+#if OFFICE_COIN // Look up. The store's copy goes without it, and `Game` in Hours.swift says why.
 import QuartzCore
 import SwiftUI
 import UIKit
@@ -397,3 +398,4 @@ final class Usher {
         return shine.lit(at: time)
     }
 }
+#endif

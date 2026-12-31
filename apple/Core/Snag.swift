@@ -1,3 +1,4 @@
+#if OFFICE_COIN || !os(iOS) // The games on the television. The store's copy for iPhone and iPad goes without them, and `Game` in Phone/Hours.swift says why.
 import Foundation
 
 /// What went wrong on the way in, or afterwards. The other end says it in its own words, and this is how to tell which it was.
@@ -17,3 +18,4 @@ enum Snag: Equatable, Sendable {
         self = said.first { reason.contains($0.0) }?.1 ?? .lost
     }
 }
+#endif

@@ -1,3 +1,4 @@
+#if OFFICE_COIN || !os(iOS) // The games on the television. The store's copy for iPhone and iPad goes without them, and `Game` in Phone/Hours.swift says why.
 import Foundation
 
 /// Who's got what. Every phone works it out for itself from the same list, so they all agree and nobody has to ask.
@@ -71,3 +72,4 @@ enum Instrument: Int, CaseIterable, Sendable {
         }
     }
 }
+#endif

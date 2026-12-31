@@ -1,3 +1,4 @@
+#if OFFICE_COIN || !os(iOS) // The games on the television. The store's copy for iPhone and iPad goes without them, and `Game` in Phone/Hours.swift says why.
 import Foundation
 
 /// Once every phone's answered there's nobody left to wait for, but the television's down as playing, so it waits for itself.
@@ -20,3 +21,4 @@ struct Nudge: Sendable {
         return true
     }
 }
+#endif
