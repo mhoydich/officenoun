@@ -1,0 +1,13 @@
+@font-face{font-family:Jost;font-weight:700;font-display:swap;src:url(/lights/jost-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:Jost;font-weight:500;font-display:swap;src:url(/lights/jost-latin-500-normal.woff2) format("woff2")}
+*{box-sizing:border-box;min-width:0}html{-webkit-text-size-adjust:100%;color-scheme:dark}
+body{margin:0;background:#2a2850;color:#fff3dc;font:500 19px/1.45 Jost,Futura,"Trebuchet MS",sans-serif;overflow-x:clip}
+main{width:min(1160px,100%);margin:auto;padding:0 0 56px}.words{padding:26px 18px 0}
+.curb{position:relative}.curb canvas{display:block;width:100%;height:auto;background:#4d4f94}
+#couch{position:absolute;left:10%;top:67%;width:32%;height:25%;background:none;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+h1{font-size:clamp(50px,14.5vw,92px);line-height:.95;letter-spacing:-.025em;margin:0 0 12px}h2{font-size:30px;line-height:1.1;margin:36px 0 14px;color:#ffb982}p{margin:0 0 14px;text-wrap:pretty}.big{font-size:23px;line-height:1.38;text-wrap:balance}a{color:#ffc46b;text-underline-offset:4px}
+ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}li a{display:grid;grid-template-columns:78px 1fr;gap:16px;align-items:center;background:#383566;color:inherit;text-decoration:none;padding:14px 16px 14px 14px;min-height:106px}li a:hover{background:#454179}li canvas{display:block;width:78px;height:78px;image-rendering:pixelated}
+li b{display:block;font-size:23px;line-height:1.14;color:#ffd98c;margin:0 0 4px;text-wrap:balance}li span{display:block;font-size:18px;line-height:1.35;color:#e4ddf4}
+#send{font:700 19px Jost,Futura,sans-serif;color:#13204d;background:#ffb81f;border:0;border-radius:0;min-height:50px;padding:10px 20px;cursor:pointer}#send:hover{background:#ffc94f}
+#said{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}footer{margin-top:36px;font-size:17px;color:#c5bfe2}:focus-visible{outline:3px solid #fff;outline-offset:3px}[hidden]{display:none!important}
+@media(min-width:900px){main{display:grid;grid-template-columns:minmax(0,470px) 1fr;gap:48px;padding:36px 24px 60px;align-items:start}.curb{position:sticky;top:24px}.words{padding:4px 0 0}ul{grid-template-columns:1fr}}
