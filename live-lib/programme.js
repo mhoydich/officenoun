@@ -3,6 +3,9 @@
    same length and starts at the same timestamp, so the clock runs straight on across a change. The packet counters
    do too, as long as each piece is moved on by every packet already sent that office day, whichever reels sent them. */
 import { START, DAY, onNow } from "./channel.js";
+import { show } from "./open/hours.js";
+
+export const OPEN = 900; /* the morning show. see live-lib/open/live.js */
 
 const ZONE = "America/Los_Angeles";
 const clock = new Intl.DateTimeFormat("en-US", { timeZone: ZONE, hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit" });
@@ -26,9 +29,16 @@ const nextDate = (date) => new Date(Date.parse(date + "T12:00:00Z") + DAY * 1000
 function lines(date, schedule, reels) {
   const order = (a, b) => a.at.localeCompare(b.at), good = schedule.filter((s) => reels[s.reel] && (!s.from || s.from <= date));
   const usual = good.filter((s) => !s.on).sort(order), special = good.filter((s) => s.on === date).sort(order);
-  if (!usual.length) usual.push({ at: "00:00", reel: Math.max(...Object.keys(reels).map(Number)) });
+  if (!usual.length) usual.push({ at: "00:00", reel: Math.max(...Object.keys(reels).map(Number).filter((n) => n !== OPEN)) });
   const day = special.length ? [...usual.filter((s) => s.at < special[0].at), ...special] : usual;
-  return day[0].at === "00:00" ? day : [{ at: "00:00", reel: usual.at(-1).reel }, ...day];
+  return morning(date, day[0].at === "00:00" ? day : [{ at: "00:00", reel: usual.at(-1).reel }, ...day], schedule, reels);
+}
+
+/* the morning show goes in on its own days, from nine to eleven, on a timetable that asks for it. whatever the day had on at eleven comes back then */
+function morning(date, day, schedule, reels) {
+  if (!schedule.open || !reels[OPEN]) return day;
+  const nine = when(date, "09:00") * 1000, s = show(nine); if (!s.on || s.opens !== nine) return day;
+  return [...day.filter((l) => l.at < "09:00"), { at: "09:00", reel: OPEN }, { ...day.filter((l) => l.at <= "11:00").at(-1), at: "11:00" }, ...day.filter((l) => l.at > "11:00")];
 }
 
 /* every change over a few dates: from which trip, which reel */
@@ -74,7 +84,7 @@ export function guide(now, schedule, reels) {
 /* everything /live/now says */
 export function nowPlaying(now, schedule, reels) {
   const T = Object.values(reels)[0].T, trip = Math.floor((now - START) / T), { reel } = onTrip(trip, schedule, reels);
-  const on = onNow(now, reel);
+  const on = onNow(now, reel); if (reel.v === OPEN && now % 1800 >= 1500) on.now = { at: 0, name: "the horses", line: "they're named after what everybody's working on. then it's back to it." };
   if (on.next === reel.chapters[0]) on.next = onTrip(trip + 1, schedule, reels).reel.chapters[0];
   return { v: reel.v, T: reel.T, chapters: reel.chapters, ...on, title: title(reel), lang: lang(reel), guide: guide(now, schedule, reels) };
 }

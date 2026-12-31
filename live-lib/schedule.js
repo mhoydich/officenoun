@@ -18,7 +18,7 @@ const turns = (from, trips, reels, on) => Array.from({ length: trips }, (_, i) =
 });
 const EVERYBODY = [26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37], FIRE = [38, 39], FIRE25 = [42, 43]; /* 42 and 43 have the 25th on the calendar. 40 and 41 are for the papers people send in */
 
-export default [
+const programme = [
   { at: "00:00", reel: 9 }, /* the art hour, for any day with nothing planned */
   { at: "04:00", reel: 7, on: "2026-12-23" },
   { at: "04:20", reel: 9, on: "2026-12-23" }, /* art instead, because the show promises a special and the wallet has stopped */
@@ -222,3 +222,7 @@ export default [
      from new year's eve the roll call (127) takes every third trip: all 130 of the year's Nouns, and nothing about the coin */
   ...[...turns("06:00", 140, [124, 125, 127]), { at: "20:00", reel: 9 }].map((slot) => ({ ...slot, from: "2026-12-31" })),
 ];
+
+/* weekdays from nine to eleven it's the morning show, from january 4, 2027. its days off are in live-lib/open/hours.js. false puts the usual day back */
+programme.open = true;
+export default programme;
