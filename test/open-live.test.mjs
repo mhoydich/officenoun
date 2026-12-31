@@ -11,17 +11,18 @@ import { FILMS } from "../live-lib/open/race.js";
 import { ROUND, WORK, before, field, into, live, pad, raceAt, round, show } from "../live-lib/open/live.js";
 import { FIRST, FRAME, PICTURE, PIECE, frames, from, wrap } from "../live-lib/open/ts.js";
 import { OPEN, guide, nowPlaying, onTrip, when } from "../live-lib/programme.js";
+import { onRequest } from "../functions/live/s/[name].js";
 import reels from "../live-lib/reels/index.js";
 import schedule from "../live-lib/schedule.js";
 
 const file = (p) => new Uint8Array(readFileSync(new URL("../public/live/" + p, import.meta.url))), glyphs = file("r124/glyphs.bin"), L = letters(glyphs.buffer.slice(glyphs.byteOffset, glyphs.byteOffset + glyphs.length));
 const NINE = when("2027-01-04", "09:00"), on = (date, t) => onTrip(Math.floor((when(date, t) - START) / 360), schedule, reels), trip = (secs) => plan(at(secs, { seg: 6 }), { seg: 6, n: 60, T: 360 }).piece;
 /* what's in a finished piece: how many packets each stream has, whether the counters run on, and when each picture and bit of sound is */
-function look(b) {
+function look(b, running) {
   const n = {}, times = { 256: [], 257: [] }; let last = {}; assert.equal(b.length % 188, 0);
   for (let o = 0; o < b.length; o += 188) {
-    assert.equal(b[o], 0x47); const pid = ((b[o + 1] & 31) << 8) | b[o + 2], c = b[o + 3] & 15; assert.equal(c, ((last[pid] ?? -1) + 1) & 15, `${pid} skipped at ${o}`); last[pid] = c; n[pid] = (n[pid] || 0) + 1;
-    if (b[o + 1] & 0x40 && times[pid]) { const p = o + 4 + (b[o + 3] & 32 ? 1 + b[o + 4] : 0); assert.deepEqual([...b.subarray(p, p + 3)], [0, 0, 1]); times[pid].push(((b[p + 9] >> 1) & 7) * 2 ** 30 + ((b[p + 10] << 7) | (b[p + 11] >> 1)) * 2 ** 15 + ((b[p + 12] << 7) | (b[p + 13] >> 1))); }
+    assert.equal(b[o], 0x47); const pid = ((b[o + 1] & 31) << 8) | b[o + 2], c = b[o + 3] & 15; if (!running || pid in last) assert.equal(c, ((last[pid] ?? -1) + 1) & 15, `${pid} skipped at ${o}`); last[pid] = c; n[pid] = (n[pid] || 0) + 1;
+    if (b[o + 1] & 0x40 && times[pid]) { const p = o + 4 + (b[o + 3] & 32 ? 1 + b[o + 4] : 0); assert.deepEqual([...b.subarray(p, p + 3)], [0, 0, 1]); const q = p + (b[p + 7] & 64 ? 14 : 9); /* when it's decoded, if that isn't when it's shown */ times[pid].push(((b[q] >> 1) & 7) * 2 ** 30 + ((b[q + 1] << 7) | (b[q + 2] >> 1)) * 2 ** 15 + ((b[q + 3] << 7) | (b[q + 4] >> 1))); }
   }
   return { n, times };
 }
@@ -83,5 +84,17 @@ test("it goes out whoever answers and whoever doesn't, and never says who won be
     g = await go(1200); assert.equal(g.ok, true); asked.length = 0; g = await go(WORK + 108); assert.equal(g.ok, true); assert.ok(asked.includes("race/all-018.bin")); assert.ok([...store.keys()].every((k) => !/_n\d/.test(k)), "it hasn't asked yet");
     g = await go(WORK + 114); assert.equal(g.ok, true); assert.match(asked.at(-2) + asked.at(-1), /race\/[1-8]-019\.bin/); const n = asked.find((p) => /^race\/[1-8]-/.test(p))[5]; asked.length = 0; await go(WORK + 294); assert.ok(asked.includes(`race/${n}-049.bin`), "the same one wins all the way through");
     globalThis.fetch = async () => { throw new Error("nobody's home"); }; store.clear(); g = await go(ROUND + WORK + 120); assert.equal(g.ok, false); assert.equal(g.why, "nobody would say who won"); assert.equal(look(g.body).times[256].length, 180);
+  } finally { globalThis.fetch = was.fetch; Date.now = was.now; delete globalThis.caches; }
+});
+
+test("on the channel itself, nobody could tell where one programme stops and the next starts", async () => {
+  const store = new Map(), was = { fetch: globalThis.fetch, now: Date.now }; globalThis.caches = { default: { match: async (r) => store.get(r.url)?.clone(), put: async (r, v) => { store.set(r.url, v); } } };
+  const env = { ASSETS: { fetch: async (u) => new Response(file(new URL(u).pathname.replace("/live/", ""))) } }; let down = false;
+  globalThis.fetch = async (u) => { if (down) throw new Error("nobody's home"); if (String(u).includes("loom")) return Response.json({ messages: ROOM, ops: [] }); const r = Number(/public\/(\d+)$/.exec(String(u))[1]); return Response.json({ round: r, randomness: FILMS[2].hex }); };
+  const get = async (seq) => { Date.now = () => (START + seq * 6 + 14) * 1000; const r = await onRequest({ request: new Request(`https://x.test/live/s/${seq}.ts`), env, params: { name: seq + ".ts" }, waitUntil: () => {} }); assert.equal(r.status, 200, "piece " + seq); return new Uint8Array(await r.arrayBuffer()); };
+  const seam = async (secs, film) => { const n = (secs - START) / 6, a = await get(n - 1), b = await get(n), both = new Uint8Array(a.length + b.length); both.set(a); both.set(b, a.length); const { times } = look(both, a); const p = times[256], q = times[257]; assert.equal(p.length, 360); for (let i = 1; i < p.length; i++) assert.equal(p[i] - p[i - 1], PICTURE); for (let i = 1; i < q.length; i++) { const d = q[i] - q[i - 1]; assert.ok(d > (film ? -9000 : 0) && d < 40000, `${d} between two bits of sound`); if (!film) assert.equal(d % FRAME, 0); } }; /* some of the films' sound runs a twentieth of a second over the end, and always has. ours doesn't */
+  try {
+    for (const t of ["09:06", "09:25", "09:30", "10:24"]) await seam(when("2027-01-04", t)); for (const t of ["09:00", "11:00"]) await seam(when("2027-01-04", t), true);
+    down = true; store.clear(); await seam(when("2027-01-05", "09:00"), true); await seam(when("2027-01-05", "10:55")); /* and it carries on with the whole internet off */
   } finally { globalThis.fetch = was.fetch; Date.now = was.now; delete globalThis.caches; }
 });
