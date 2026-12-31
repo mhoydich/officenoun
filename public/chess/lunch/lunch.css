@@ -60,7 +60,7 @@ h2{font-size:clamp(52px,5.8vw,74px);line-height:.91;letter-spacing:-.026em;margi
 .action[aria-expanded=true],.action:hover{background:#fcd5b8;color:var(--ink)}
 .action:last-child:hover{background:#244878;color:white}
 .counter{margin-top:23px;gap:16px;font-size:15px;white-space:nowrap}
-#progress{display:grid;width:100%;grid-template-columns:repeat(14,1fr);gap:3px}
+#progress{display:grid;width:100%;grid-template-columns:repeat(15,1fr);gap:3px}
 #progress i{height:11px;background:#dbd6c8}
 #progress i.done{background:var(--ink)}
 #progress i.here{outline:2px solid var(--accent);outline-offset:1px}
@@ -80,7 +80,7 @@ main{max-width:500px;width:calc(100% - 28px);margin:14px auto 15px}
 h2{font-size:clamp(32px,8vw,40px);margin:6px 0 13px}
 .panel{margin:0;border:0}
 #status{min-height:4em;padding:11px 0;font-size:17px}
-#quip{display:none}
+#quip{font-size:18px;margin:-4px 0 12px}
 .counter{margin-top:16px}
 .action{padding:0 6px;font-size:18px}
 footer{gap:6px;font-size:15px}
