@@ -1,0 +1,38 @@
+@font-face{font-family:Pond;font-weight:900;font-display:swap;src:url(pond.woff2) format("woff2")}
+@font-face{font-family:Newsprint;font-weight:400;font-display:swap;src:url(text.woff2) format("woff2")}
+@font-face{font-family:Newsprint;font-weight:600;font-display:swap;src:url(strong.woff2) format("woff2")}
+:root{--paper:#fbf7ea;--ink:#171512;--green:#1f5b3f;--red:#b3260e;--line:#b9b09a;--soft:#5d5646}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 19px/1.48 Newsprint,Georgia,serif;overflow-x:clip}
+header,main{width:min(1120px,100%);margin:auto;padding-inline:max(18px,3vw)}
+header{display:flex;justify-content:space-between;gap:16px;font-size:16px;font-weight:600;padding-top:12px;padding-bottom:10px;border-bottom:0}
+header a{display:inline-flex;align-items:center;min-height:44px;margin-block:-8px}
+a{color:inherit;text-underline-offset:3px}
+p{margin:0}
+.mast{font:900 clamp(56px,14.2vw,158px)/.95 Pond,Georgia,serif;letter-spacing:-.028em;border-top:1px solid var(--ink);border-bottom:7px double var(--ink);padding:10px 0 16px;margin-bottom:26px;white-space:nowrap}
+.lead{display:grid;gap:24px}
+h1{font:900 clamp(42px,6.2vw,70px)/1.02 Pond,Georgia,serif;letter-spacing:-.022em;margin:0 0 16px;text-wrap:balance}
+h2{font:900 32px/1.1 Pond,Georgia,serif;letter-spacing:-.012em;margin:0 0 12px;padding-top:14px;border-top:3px solid var(--ink)}
+.deck{font-size:21px;text-wrap:pretty}
+.ours{margin-top:16px;padding:14px 18px;background:#efe7cd;border-left:6px solid var(--red);text-wrap:pretty}
+#park{display:block;width:100%;height:auto;aspect-ratio:152/86;border:2px solid var(--ink);image-rendering:pixelated;background:#10183d}
+.board{display:grid;grid-template-columns:1fr 1fr;margin:30px 0 34px;border-top:3px solid var(--green);border-bottom:3px solid var(--green)}
+.board>div{padding:16px 10px 14px 0;border-bottom:1px solid var(--line)}.board>div:nth-child(n+3){border-bottom:0}.board>div:nth-child(even){padding-left:18px;border-left:1px solid var(--line)}
+.board b{display:block;font:900 clamp(29px,8.4vw,46px)/1.1 Pond,Georgia,serif;font-variant-numeric:lining-nums tabular-nums;white-space:nowrap}.board b span{display:inline;font:inherit}.board span{display:block;font-size:17px;color:var(--soft)}.board b span{color:inherit}
+.two{display:grid;gap:36px}
+#note{color:var(--soft);margin-bottom:8px}#note:empty{display:none}
+ol{list-style:none;margin:0;padding:0}
+li{display:grid;grid-template-columns:92px 1fr;gap:4px 14px;padding:13px 0;border-top:1px solid var(--line)}li:first-child{border-top:0}
+li time{font-weight:600}li b{font-weight:600;font-variant-numeric:tabular-nums}li p{grid-column:2;text-wrap:pretty}li.in{animation:in .7s ease-out}@keyframes in{from{background:#e2efdc}to{background:transparent}}
+#chart svg{display:block;width:100%;height:auto}#chart text{font:400 19px Newsprint,Georgia,serif;fill:var(--soft)}#chart .r{font-weight:600;fill:var(--red)}#chart .g{font-weight:600;fill:var(--green)}
+.small{font-size:17px;color:var(--soft);margin-top:12px;text-wrap:pretty}.foot{margin:40px 0 50px;border-top:1px solid var(--ink);padding-top:14px;max-width:52em}
+.acts{display:flex;flex-wrap:wrap;gap:12px;margin-top:18px}
+button,.button{font:600 18px/1.2 Newsprint,Georgia,serif;color:var(--paper);background:var(--green);border:2px solid var(--green);border-radius:0;min-height:50px;padding:11px 20px;display:inline-flex;align-items:center;text-decoration:none;cursor:pointer}
+button{background:transparent;color:var(--green)}button:hover{background:#e2efdc}.button:hover{background:#174831}
+#more{margin-top:14px}
+:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+[hidden]{display:none!important}
+noscript p{padding:20px}
+@media(min-width:900px){#chart text{font-size:16px}.lead{grid-template-columns:1.02fr 1fr;gap:40px;align-items:start}.board{grid-template-columns:repeat(4,1fr)}.board>div{border-bottom:0;padding-left:18px;border-left:1px solid var(--line)}.board>div:first-child{border-left:0;padding-left:0}.two{grid-template-columns:1fr 1.08fr;gap:52px}}
+@media(prefers-reduced-motion:reduce){li.in{animation:none}}

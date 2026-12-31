@@ -1,0 +1,25 @@
+import { park, score } from "./park.js";
+import { CANDLES, START, END, FIRST, GOAL, rows, latest, say, final, money, clock, left, done, every, togo } from "./feed.js";
+const $ = (id) => document.getElementById(id), now = () => Date.now() / 1000, NS = "http://www.w3.org/2000/svg"; let list = [], shown = 8, seen = 0, got = false;
+const el = (n, a, t) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); if (t) e.textContent = t; return e; };
+
+function chart(rs, v, t) {
+  const W = 540, H = 470, x0 = 112, x1 = 524, y0 = 424, y1 = 22, x = (s) => x0 + ((s - START) / (END - START)) * (x1 - x0), y = (m) => y0 - (Math.log10(Math.max(1000, m)) - 3) / 6 * (y0 - y1), s = el("svg", { viewBox: `0 0 ${W} ${H}`, "aria-hidden": "true" });
+  [[1e3, "$1,000"], [1e4, "$10,000"], [1e5, "$100,000"], [1e6, "$1 million"], [1e7, "$10 million"], [1e8, "$100 million"], [1e9, "$1 billion"]].forEach(([m, w], i) => s.append(el("line", { x1: x0, x2: x1, y1: y(m), y2: y(m), stroke: i === 6 ? "#1f5b3f" : "#cfc6ad", "stroke-width": i === 6 ? 2.5 : 1 }), el("text", { x: 0, y: y(m) - 5 }, w)));
+  for (const [h, w] of [[20, "Noon"], [23, "3 pm"], [26, "6 pm"], [29, "9 pm"], [32, "12 am"]]) { const a = x(Date.UTC(2026, 11, 31, h) / 1000); s.append(el("line", { x1: a, x2: a, y1: y0, y2: y0 + 6, stroke: "#171512" }), el("text", { x: a, y: y0 + 26, "text-anchor": h === 32 ? "end" : "middle" }, w)); }
+  s.append(el("line", { x1: x0, x2: x1, y1: y0, y2: y0, stroke: "#171512", "stroke-width": 1.5 })); const n = togo(FIRST); s.append(el("line", { x1: x(START), y1: y(FIRST), x2: x(END), y2: y(GOAL), stroke: "#1f5b3f", "stroke-width": 2.5, "stroke-dasharray": "2 6", "stroke-linecap": "round" }));
+  for (let i = 1; i <= n; i++) s.append(el("circle", { cx: x(START + ((END - START) * i) / n), cy: y(FIRST * 2 ** i), r: 4.5, fill: "#fbf7ea", stroke: "#1f5b3f", "stroke-width": 2 }));
+  const p = [[START, FIRST], ...rs.map((r) => [r.at, r.v]), [Math.min(Math.max(t, START), END), v]]; s.append(el("polyline", { points: p.map(([a, b]) => `${x(a).toFixed(1)},${y(b).toFixed(1)}`).join(" "), fill: "none", stroke: "#b3260e", "stroke-width": 4, "stroke-linejoin": "round", "stroke-linecap": "round" }));
+  const [a, b] = p.at(-1), far = x(a) > x1 - 110; s.append(el("circle", { cx: x(a), cy: y(b), r: 7, fill: "#b3260e" }), el("text", { x: x(a) + (far ? -16 : 16), y: y(b) + 6, class: "r", "text-anchor": far ? "end" : "start" }, "Where it is"), el("text", { x: x(Date.UTC(2026, 11, 31, 25.4) / 1000), y: y(2.2e7), class: "g", "text-anchor": "end" }, "The way there")); $("chart").replaceChildren(s);
+}
+function draw() {
+  const t = now(), rs = rows(list, t), v = latest(list, t), over = t >= END; $("paper").textContent = money(v); $("done").textContent = done(v); $("left").textContent = left(t); $("pace").textContent = over ? "time’s up" : every(v, t) >= 1.5 ? `${Math.round(every(v, t))} min` : every(v, t) > 0 ? `${Math.max(1, Math.round(every(v, t) * 60))} sec` : "none left";
+  const items = rs.map((r) => ({ at: r.at, v: r.v, w: say(r) })); if (over) items.push({ at: END, v, w: final(v), end: true }); items.reverse();
+  $("feed").replaceChildren(...items.slice(0, shown).map((r, i) => { const li = document.createElement("li"), a = document.createElement("time"), b = document.createElement("b"), p = document.createElement("p"); a.dateTime = new Date(r.at * 1000).toISOString(); a.textContent = r.end ? "Midnight" : clock(r.at); b.textContent = money(r.v); p.textContent = r.w; if (seen && i === 0 && items.length > seen) li.className = "in"; li.append(a, b, p); return li; })); seen = items.length; $("more").hidden = items.length <= shown;
+  if (got) $("note").textContent = over ? "The clock’s struck. That’s the final score." : `Next one at ${clock(Math.ceil((t + 1) / 900) * 900)}, Pacific time.`; chart(rs, v, t);
+}
+async function fetchThem() { try { const r = await fetch(CANDLES, { signal: AbortSignal.timeout(9000) }); if (!r.ok) throw 0; const j = await r.json(), l = j?.data?.attributes?.ohlcv_list; if (Array.isArray(l)) { list = l; got = true; } } catch { if (!got) $("note").textContent = "The price list isn’t answering just now. We’ll ask again in a minute."; } draw(); }
+$("more").addEventListener("click", () => { shown += 16; draw(); });
+$("share").addEventListener("click", async () => { const v = latest(list, now()), d = done(v), text = `frog finance is covering a coin that has to double 19 times by midnight. so far: ${d}`, url = "https://officenoun.xyz/frog-finance/"; if (navigator.share && matchMedia("(pointer:coarse)").matches) { try { await navigator.share({ text, url }); } catch { /* they changed their mind */ } } else window.open(`https://x.com/intent/post?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url)}`, "_blank", "noopener"); });
+const px = $("park").getContext("2d"), tick = () => { const l = left(now()); $("left").textContent = l; score(px, l.replace(/:\d\d$/, "")); };
+addEventListener("load", () => { park(px, left(now()).replace(/:\d\d$/, "")); tick(); }); draw(); fetchThem(); setInterval(fetchThem, 60000); setInterval(tick, 1000);
