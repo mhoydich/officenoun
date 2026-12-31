@@ -16,7 +16,7 @@ export const THINGS = {
   burger: { name: "a burger", say: "we did breakfast.", px: 16, art: ["....oooooo....", "..oosoooosoo..", ".ooooosoooooo.", "oosooooooosooo", "oooooooooooooo", "llgllllglllgll", ".rrrrrrrrrrrr.", "yyyyyyyyyyyyyy", "mmmmmmmmmmmmmm", "mmmmmmmmmmmmmm", ".oooooooooooo.", ".oooooooooooo."], pal: { o: "#e09a3e", s: "#fff1cf", l: "#5fb04a", g: "#8ed36a", r: "#d8372a", y: "#ffc83a", m: "#5a2d18" } }
 };
 
-const NGA = "National Gallery of Art", MET = "the Met", nga = (id) => `https://www.nga.gov/artworks/${id}`, met = (id) => `https://www.metmuseum.org/art/collection/search/${id}`;
+const NGA = "the National Gallery of Art", MET = "the Met", nga = (id) => `https://www.nga.gov/artworks/${id}`, met = (id) => `https://www.metmuseum.org/art/collection/search/${id}`;
 export const VIEWS = [
   ["cole", "Sunrise in the Catskills", "Thomas Cole", "1826", NGA, nga(71025)], ["eastriver", "East River, Sunrise", "Charles de Wolf Brownell", "1862", NGA, nga(133640)], ["shinagawa", "Daybreak at Shinagawa", "Utagawa Hiroshige", "about 1834", MET, met(36923)],
   ["bierstadt", "Sunrise on the Matterhorn", "Albert Bierstadt", "after 1875", MET, met(10158)], ["monet", "Morning Haze", "Claude Monet", "1888", NGA, nga(45872)], ["hawk", "Hawk at Sunrise", "Jeong Hong-rae", "about 1800", MET, met(860960)],
