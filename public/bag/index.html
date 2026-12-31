@@ -16,8 +16,8 @@
 <main>
   <canvas id="curb" role="img" aria-label="A curb at night with a hundred little paper bags lined up on it, five rows of twenty. A sign says free, one each. A Noun with a trash can for a head stands behind them with a broom. There’s a gap wherever somebody’s taken one."></canvas>
   <div class="in">
-    <h1>He’s bagged some up.</h1>
-    <p class="lead">He’s been sweeping since this morning, and this is what was in the pile. A hundred bags, one each, for New Year’s Eve.</p>
+    <h1 id="top">He’s bagged some up.</h1>
+    <p class="lead" id="lead">He’s been sweeping since this morning, and this is what was in the pile. A hundred bags, one each, for New Year’s Eve.</p>
     <ul class="what"><li><b>2,027</b> Confetti</li><li><b>One</b> Office Noun</li><li><b>Two cents</b> in SOL, off the sidewalk</li></ul>
     <p id="left" aria-live="polite">Counting the bags…</p>
     <form id="form" novalidate>
@@ -31,6 +31,22 @@
       <h2>That one’s yours.</h2>
       <p id="where"></p>
       <p class="acts"><button type="button" id="tell">Tell somebody</button><a id="receipt" class="button plain" target="_blank" rel="noopener" href="https://solscan.io/" hidden>See the receipt</a><button type="button" id="other" class="plain">Use a different address</button></p>
+      <div id="give">
+        <h2>Send one to somebody?</h2>
+        <form id="gift" novalidate>
+          <label for="theirs">Their Solana address, if you’ve got it</label>
+          <input id="theirs" name="theirs" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" inputmode="text">
+          <button type="submit" id="send">Send them a bag</button>
+        </form>
+        <form id="named" novalidate>
+          <p>No address? He’ll write their name on a bag, and you can send them the link.</p>
+          <div class="two"><p><label for="name">Their name</label><input id="name" name="name" autocomplete="off" maxlength="24"></p><p><label for="me">Yours, if you like</label><input id="me" name="me" autocomplete="off" maxlength="24"></p></div>
+          <button type="submit" id="write" class="plain">Write it on a bag</button>
+        </form>
+        <div id="pass" hidden><label for="url">Their link</label><input id="url" name="url" readonly><p class="acts"><button type="button" id="copy">Copy it</button><button type="button" id="hand" class="plain">Send it</button></p></div>
+        <p id="gmsg" role="status"></p>
+        <p class="small">The names stay in the link, so we never see them. There’s nothing in it for you except being nice.</p>
+      </div>
     </div>
     <p id="far" hidden>The bags aren’t for people in the UK or in mainland China. 不面向中国大陆居民。You can still <a href="/confetti/">throw some confetti</a>.</p>
     <h2>What’s in it, really</h2>
