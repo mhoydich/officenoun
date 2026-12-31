@@ -1,0 +1,22 @@
+import { FLY, GW, GH, ring, land, bump, say, result, share } from "./rules.js";
+import { draw, S } from "./draw.js";
+import * as snd from "./sound.js";
+const $ = (id) => document.getElementById(id), cv = $("lot"), c = cv.getContext("2d"), calm = matchMedia("(prefers-reduced-motion:reduce)").matches, URL = "https://officenoun.xyz/kick/"; let st, timers = [], shown = 0;
+const now = () => performance.now() / 1000, later = (s, f) => timers.push(setTimeout(f, s * 1000)), big = (s) => s[0].toUpperCase() + s.slice(1), tell = (s) => { $("say").textContent = big(s); };
+const count = () => { $("count").textContent = st.kicks === 0 ? "no kicks yet" : `${st.kicks} kick${st.kicks === 1 ? "" : "s"}${st.broken.length ? `, ${st.broken.length} window${st.broken.length === 1 ? "" : "s"}` : ""}`; };
+function begin() { timers.forEach(clearTimeout); timers = []; st = { year: "2026", kicks: 0, broken: [], ball: null, flip: [], back: null, alarm: null, won: 0, calm, ready: true, went: [], t0: now() }; tell("Tap when the ring’s on the 6."); count(); $("end").hidden = true; $("kick").hidden = false; }
+const again = () => { if (st.won) return; if (st.ball) st.ball.done = true; st.ready = true; };
+function shoot(at) {
+  if (!st.ready || st.won) return; snd.wake(); const o = ring(at - st.t0, st.kicks, calm), hit = land(o.x, o.y); st.ready = false; st.kicks++; st.ball = { at, x: o.x, y: hit.on === "window" ? (hit.n < 9 ? 40 : 17) : o.y, hit }; snd.kick(); count();
+  if (hit.on === "window") { while (st.broken.some((b) => b.n === hit.n) && st.broken.length < 18) hit.n = (hit.n + 5) % 18; st.ball.x = 13 + (hit.n % 9) * 19; st.ball.y = hit.n < 9 ? 40 : 17; }
+  later(at + FLY - now(), () => { const z = now();
+    if (hit.on === "number") { const was = st.year, y = bump(was, hit.i); st.flip = st.flip.filter((f) => z - f.at < 1).concat({ i: hit.i, at: z, from: was[hit.i], to: y[hit.i] }); st.year = y; snd.clack(); if (hit.i === 3) return won(z); st.went.push(y); tell(say(hit, { kicks: st.kicks, windows: st.broken.length })); st.back = { i: hit.i, at: z + 1.95 }; later(1.95, () => { const q = now(); st.flip.push({ i: hit.i, at: q, from: y[hit.i], to: was[hit.i] }); st.year = was; snd.clack(); }); later(2.5, () => { tell("He’s put it back. Go again."); again(); }); return; }
+    if (hit.on === "window") { if (!st.broken.some((b) => b.n === hit.n)) st.broken.push({ n: hit.n, at: z }); snd.glass(); } else if (hit.on === "car") { st.alarm = { at: z, side: hit.side }; snd.alarm(); } else snd.thud();
+    count(); tell(say(hit, { kicks: st.kicks, windows: st.broken.length })); later(hit.on === "car" ? 1.2 : 1, again); });
+}
+function won(z) { st.won = z + .3; snd.yes(); const r = result({ kicks: st.kicks, windows: st.broken.length, went: st.went }); tell("2027. There it is."); let best = 0; try { best = Number(localStorage.getItem("kick-best")) || 0; if (!best || st.kicks < best) { localStorage.setItem("kick-best", st.kicks); best = st.kicks; } } catch { /* nothing kept, then */ } later(1.5, () => { $("head").textContent = big(r.head); $("more").textContent = r.more.replace(/(^|\. )([a-z])/g, (_, a, b) => a + b.toUpperCase()) + (best && best < st.kicks ? ` Your best is ${best}.` : ""); $("more").hidden = !$("more").textContent; $("kick").hidden = true; $("end").hidden = false; }); }
+cv.addEventListener("pointerdown", (e) => { if (st.won || !$("end").hidden) return; e.preventDefault(); shoot(Math.min(now(), e.timeStamp / 1000 || now())); }); $("kick").addEventListener("click", () => shoot(now()));
+$("again").addEventListener("click", () => { begin(); $("kick").focus({ preventScroll: true }); cv.scrollIntoView({ block: "center", behavior: calm ? "auto" : "smooth" }); });
+$("quiet").addEventListener("click", () => { snd.mute(!snd.on); $("quiet").textContent = snd.on ? "Sound off" : "Sound on"; });
+$("send").addEventListener("click", async () => { const text = share({ kicks: st.kicks, windows: st.broken.length, went: st.went }); if (navigator.share && matchMedia("(pointer:coarse)").matches) { try { await navigator.share({ text, url: URL }); } catch { /* they changed their mind */ } } else window.open(`https://x.com/intent/post?text=${encodeURIComponent(text)}&url=${encodeURIComponent(URL)}`, "_blank", "noopener"); });
+function tick() { draw(c, st, now()); shown++; requestAnimationFrame(tick); } cv.width = GW * S; cv.height = GH * S; begin(); if (document.readyState === "complete") tick(); else addEventListener("load", tick);
