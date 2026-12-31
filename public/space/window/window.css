@@ -1,0 +1,23 @@
+@font-face{font-family:Jost;font-weight:700;font-display:swap;src:url(/lights/jost-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:Jost;font-weight:500;font-display:swap;src:url(/lights/jost-latin-500-normal.woff2) format("woff2")}
+:root{--wall:#5b6190;--pier:#464b77;--panel:#2a5c6e;--ink:#fff6e2}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;overflow:hidden;background:var(--wall);color:var(--ink);font:500 15px/1.3 Jost,Futura,"Avenir Next",sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
+:focus-visible{outline:3px solid #ffb81f;outline-offset:2px}
+#here{display:flex;flex-direction:column;align-items:center}
+#look{display:block;padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#look canvas{display:block;image-rendering:pixelated}
+#look.tap canvas{animation:tap .32s}
+@keyframes tap{25%{transform:translateX(-2px)}60%{transform:translateX(2px)}}
+#sign{perspective:600px;margin:6px 0 0;max-width:calc(100vw - 12px)}
+#sign span{display:grid;place-items:center;min-width:min(190px,calc(100vw - 20px));min-height:40px;padding:5px 20px;background:#f6d998;border:2px solid #8a5a14;border-radius:3px;color:#13204d;font-weight:700;font-size:17px;line-height:1.12;text-align:center;overflow-wrap:anywhere;transition:transform .16s ease-in;background-image:radial-gradient(circle at 8px 50%,#8a5a14 2.4px,#0000 3px),radial-gradient(circle at calc(100% - 8px) 50%,#8a5a14 2.4px,#0000 3px)}
+#sign.turn span{transform:rotateX(90deg)}
+#sign.back span{background-color:#fffdf4;font-weight:500;font-size:15.5px}
+nav{display:flex;align-items:center;gap:4px}
+nav[hidden],nav a[hidden]{display:none}
+nav a{color:inherit;text-decoration:none;display:grid;place-items:center;min-width:34px;height:30px;border-radius:15px}
+nav a span{font-size:24px;line-height:1;font-weight:700;margin-top:-4px}
+#where{padding:0 8px;text-decoration:underline;text-underline-offset:.2em;font-size:14px}
+.light{--ink:#13204d}
+@media(prefers-reduced-motion:reduce){#sign span{transition:none}#look.tap canvas{animation:none}}

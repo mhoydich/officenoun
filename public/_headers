@@ -51,3 +51,20 @@
 # the same site at its build address. search engines keep the real one
 https://officenoun.pages.dev/*
   X-Robots-Tag: noindex
+
+# One office window can go on other people's websites, whatever they've put round it. Everything else of ours stays out of frames.
+/space/window/*
+  ! X-Frame-Options
+  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors *
+
+/space/*
+  Access-Control-Allow-Origin: *
+
+/no-peeking/*
+  Access-Control-Allow-Origin: *
+
+/bots/build/traits.json
+  Access-Control-Allow-Origin: *
+
+/lights/*
+  Access-Control-Allow-Origin: *
