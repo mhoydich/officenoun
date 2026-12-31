@@ -1,0 +1,15 @@
+@font-face{font-family:Jost;font-weight:700;font-display:swap;src:url(/lights/jost-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:Jost;font-weight:500;font-display:swap;src:url(/lights/jost-latin-500-normal.woff2) format("woff2")}
+:root{--navy:#13204d;--red:#c92c12;--line:#d9c39a}
+*{box-sizing:border-box;min-width:0}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:#fff6e2;color:var(--navy);font:500 19px/1.45 Jost,Futura,"Trebuchet MS",sans-serif;overflow-x:clip}
+header{display:flex;justify-content:space-between;gap:16px;padding:6px max(16px,3vw);font-weight:700;font-size:17px}header a{display:inline-flex;align-items:center;min-height:44px;color:inherit;text-underline-offset:4px}
+main{width:min(660px,100%);margin:auto;padding-bottom:50px}.in{padding:0 16px}
+canvas{display:block;width:100%;height:auto;aspect-ratio:180/156;background:#18204a}
+h1{font-size:clamp(38px,10.4vw,58px);line-height:1;letter-spacing:-.02em;margin:18px 0 8px;text-wrap:balance}h2{font-size:26px;line-height:1.12;margin:30px 0 6px}p{margin:0 0 12px;text-wrap:pretty}a{color:inherit;text-underline-offset:3px}
+.lead{font-size:20px}.what{list-style:none;margin:16px 0;padding:0;border-top:2px solid var(--navy)}.what li{padding:9px 0;border-bottom:1px solid var(--line);font-size:21px}.what b{display:inline-block;min-width:5.1em}
+#left{font-weight:700;font-size:26px;margin:18px 0 10px;font-variant-numeric:tabular-nums}
+label{display:block;font-weight:700;margin-bottom:6px}input{width:100%;min-height:54px;font:500 17px/1.3 Jost,sans-serif;color:var(--navy);background:#fff;border:2px solid var(--navy);border-radius:4px;padding:10px 12px}input::placeholder{color:#6a7194}
+button,.button{font:700 19px/1.2 Jost,Futura,sans-serif;min-height:52px;padding:11px 18px;border-radius:4px;border:2px solid var(--red);background:var(--red);color:#fff;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;touch-action:manipulation}button:hover,.button:hover{background:#a8230d}form button{width:100%;margin:10px 0 8px;font-size:22px;min-height:60px}.plain{background:transparent;color:var(--navy);border-color:var(--navy)}.plain:hover{background:#ffeecb}button:disabled{opacity:.55;cursor:default}
+#msg:empty{display:none}#msg{font-weight:700;padding:12px 14px;background:#ffeecb;border-left:6px solid var(--red)}#yours{background:#ffeecb;padding:4px 16px 8px;border-left:6px solid #2d7a66;margin:14px 0;outline:0}#yours h2{margin-top:12px}.acts{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 8px}
+.small{font-size:17px;color:#4c5678}:focus-visible{outline:3px solid var(--navy);outline-offset:3px}[hidden]{display:none!important}noscript p{padding:16px}

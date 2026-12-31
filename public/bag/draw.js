@@ -1,0 +1,21 @@
+/* a curb at night, a hundred paper bags, and the one who filled them */
+import { grid } from "../returns/art.js";
+import { TAKEN } from "./rules.js";
+export const W = 180, H = 156, S = 6; const P = ["#ffb81f", "#ff5f3f", "#79d3bd", "#ff9fb0", "#8fb4ff", "#ffeecb", "#b79bff"], sd = (n) => { const s = Math.sin(n * 127.1 + 11.7) * 43758.5453; return s - Math.floor(s); };
+export const spot = (i) => ({ x: 9 + (i % 20) * 8.1, y: 96 + Math.floor(i / 20) * 11.4 }); let HIM = null, BACK = null; const Q = Array.from({ length: 100 }, (_, n) => TAKEN.indexOf(n));
+const F = { F: "111100110100100", R: "110101110101101", E: "111100110100111" };
+export function bag(R, x, y, i, k = 1) { const c = ["#c99a63", "#c08f58", "#d2a56f"][i % 3], d = "#9b6f3f"; R(x, y + 1, 6 * k, 8 * k, c); for (let q = 0; q < 6; q += 2) R(x + q * k, y, k, k, c); R(x + 5 * k, y + 1, k, 8 * k, d); R(x, y + 8 * k, 6 * k, k, d); R(x + k, y + 2 * k, 4 * k, k, "#dcb486"); R(x + 2 * k, y + 5 * k, k, k, P[i % 7]); R(x + 3 * k, y + 4 * k, k, k, P[(i + 3) % 7]); }
+function back() {
+  if (BACK) return BACK; const cv = document.createElement("canvas"); cv.width = W * S; cv.height = H * S; const c = cv.getContext("2d"), R = (x, y, w, h, col) => { c.fillStyle = col; c.fillRect(Math.round(x * S), Math.round(y * S), Math.round(w * S), Math.round(h * S)); };
+  R(0, 0, W, 84, "#18204a"); for (let y = 0; y < 84; y += 6) for (let x = (y / 6) % 2 ? -7 : 0; x < W; x += 14) { const n = Math.hypot((x - 58) / 62, (y - 60) / 52); R(x, y, 13, 5, n < .55 ? ["#4a4270", "#524975", "#443d69"][Math.floor(sd(x + y * 3) * 3)] : n < 1 ? ["#2c3062", "#30356b", "#292d5b"][Math.floor(sd(x + y * 3) * 3)] : ["#1d2759", "#1b2453", "#202b61"][Math.floor(sd(x + y * 3) * 3)]); }
+  /* the light */ R(84, 0, 2, 84, "#0b1024"); R(66, 8, 20, 2, "#0b1024"); R(60, 8, 10, 4, "#0b1024"); R(61, 12, 8, 2, "#ffe9a8");
+  /* his sign */ R(108, 26, 58, 34, "#8a6a3a"); R(109, 27, 56, 32, "#e8c78e"); R(136, 60, 2, 24, "#6f5430"); [..."FREE"].forEach((ch, i) => { for (let q = 0; q < 15; q++) if (F[ch][q] === "1") R(113 + i * 12.6 + (q % 3) * 3, 32 + ((q / 3) | 0) * 3, 3, 3, "#13204d"); }); R(113, 50, 47, 1, "#b5854c"); c.fillStyle = "#13204d"; c.font = `700 ${6.6 * S}px Jost, Futura, sans-serif`; c.textAlign = "center"; c.fillText("one each", 137 * S, 57 * S);
+  R(0, 84, W, 72, "#5d6280"); R(0, 84, W, 1, "#7d83a3"); for (let i = 0; i < 360; i++) R(sd(i * 2.3) * W, 86 + sd(i * 7.7) * 70, 2, 1, i % 2 ? "#565b79" : "#666b8a"); for (let i = 0; i < 90; i++) R(sd(i * 3.9) * W, 86 + sd(i * 5.1) * 8, 1, 1, P[i % 7]); return (BACK = cv);
+}
+/* gone: how many have been taken. up: {i, k} is the one on its way to you */
+export function draw(c, { gone = 0, t = 0, up = null } = {}) {
+  const R = (x, y, w, h, col) => { c.fillStyle = col; c.fillRect(Math.round(x * S), Math.round(y * S), Math.round(w * S), Math.round(h * S)); }; c.drawImage(back(), 0, 0); HIM ||= grid({ body: "blue sky", head: "trashcan", glasses: "square yellow saturated" });
+  const sw = Math.sin(t * 5.2), hx = 40, fl = 90; HIM.forEach((r, j) => r.forEach((col, i) => { if (col) R(hx + i, fl - 31 + j, 1, 1, col); })); const bx = hx + 33 + sw * 2.6; for (let i = 0; i < 16; i++) R(hx + 22 + (bx - hx - 22) * (i / 15), fl - 15 + i * .75, 1, 1, i % 2 ? "#c98a4a" : "#a86d38"); R(bx - 6, fl - 5, 13, 2, "#c92c12"); for (let a = 0; a < 13; a++) for (let b = 0; b < 4; b++) R(bx - 6 + a, fl - 3 + b, 1, 1, (a + b) % 3 ? "#ffeecb" : "#d6aa60"); for (let i = 0; i < 16; i++) R(bx + 8 + sd(i * 3.1) * 13 + sw, fl - 1 + sd(i * 4.7) * 3, 1, 1, P[i % 7]);
+  for (let i = 0; i < 100; i++) { const p = spot(i); if (Q[i] < gone || (up && up.i === i)) { R(p.x, p.y + 8, 6, 1, "#7d83a3"); continue; } R(p.x + 1, p.y + 9, 6, 1, "#4a4e69"); bag(R, p.x, p.y, i); }
+  if (up) { const p = spot(up.i), k = Math.min(1, up.k), e = 1 - (1 - k) ** 3, z = 1 + e * 5; bag(R, p.x + (W / 2 - 18 - p.x) * e, p.y + (58 - p.y) * e - Math.sin(k * Math.PI) * 14, up.i, z); if (k >= 1) for (let i = 0; i < 40; i++) { const m = (up.k - 1) * 1.2 - sd(i * 2.2) * .3; if (m < 0 || m > 1.6) continue; R(W / 2 + (sd(i * 1.9) - .5) * 90 * Math.min(1, m * 1.6), 60 - Math.sin(Math.min(1, m) * Math.PI) * (20 + sd(i * 5.5) * 34) + m * m * 26, 2, 1, P[i % 7]); } }
+}
