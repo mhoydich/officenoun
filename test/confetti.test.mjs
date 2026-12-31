@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync, statSync } from "node:fs";
+import { COIN, real, away, pump, show } from "../public/confetti/coin.js";
 import { HOME, ROOM, MOST, LINES, words, total, wave, across, next, wait, post, n } from "../public/confetti/tally.js";
 
 const dir = new URL("../public/confetti/", import.meta.url), text = (f) => readFileSync(new URL(f, dir), "utf8"), page = text("index.html"), world = JSON.parse(readFileSync(new URL("../public/2027/world.json", import.meta.url), "utf8"));
@@ -21,6 +22,13 @@ test("the next midnight comes from the office's own list", () => {
 });
 
 test("the page", () => {
-  const js = ["confetti.js", "street.js", "line.js", "sound.js", "tally.js"].map(text).join("\n"); assert.equal(page.match(/<h1/g).length, 1); assert.doesNotMatch(page + js, /—|<script>|style="|onclick|\bmouse\b/); for (const s of ["Toulouse-Lautrec", "1894", "334252", "187 New York sanitation workers", "say thanks", "not part of Nouns DAO"]) assert.ok(page.includes(s), s);
-  assert.match(text("confetti.css"), /overflow-x:clip/); assert.match(js, /prefers-reduced-motion/); assert.doesNotMatch(js, /innerHTML/); assert.deepEqual(readdirSync(dir).sort(), ["card.jpg", "confetti.css", "confetti.js", "index.html", "line.js", "poster.webp", "sound.js", "street.js", "tally.js"]); assert.ok(statSync(new URL("poster.webp", dir)).size < 165000);
+  const js = ["confetti.js", "coin.js", "street.js", "line.js", "sound.js", "tally.js"].map(text).join("\n"); assert.equal(page.match(/<h1/g).length, 1); assert.doesNotMatch(page + js, /—|<script>|style="|onclick|\bmouse\b/); for (const s of ["Toulouse-Lautrec", "1894", "334252", "187 New York sanitation workers", "say thanks", "not part of Nouns DAO"]) assert.ok(page.includes(s), s);
+  assert.match(text("confetti.css"), /overflow-x:clip/); assert.match(js, /prefers-reduced-motion/); assert.doesNotMatch(js, /innerHTML/); assert.deepEqual(readdirSync(dir).sort(), ["card.jpg", "coin.js", "confetti.css", "confetti.js", "index.html", "line.js", "poster.webp", "sound.js", "street.js", "tally.js"]); assert.ok(statSync(new URL("poster.webp", dir)).size < 165000);
+});
+
+test("the coin only shows once it's real, and the money part isn't for everybody", () => {
+  const box = () => { const e = {}; return (id) => e[id] ||= { hidden: true, textContent: "", href: "", addEventListener() {} }; }, A = "8eR2JE36nE1J4DDYJugm5yCE4nxEtkfkoS5eCmcg8UKu"; assert.ok(COIN === "" || real(COIN));
+  let $ = box(); assert.equal(show($, "", "America/New_York"), false); assert.equal($("coin").hidden, true); $ = box(); assert.equal(show($, A, "America/New_York"), true); assert.equal($("how").hidden, false); assert.equal($("address").textContent, A); assert.equal($("pump").href, pump(A));
+  for (const z of ["Europe/London", "Europe/Jersey", "Asia/Shanghai", "Asia/Urumqi"]) { assert.ok(away(z), z); $ = box(); show($, A, z); assert.equal($("coin").hidden, false); assert.equal($("how").hidden, true); assert.equal($("notyou").hidden, false); assert.equal($("address").textContent, ""); } for (const z of ["Asia/Hong_Kong", "Asia/Taipei", "Europe/Dublin", ""]) assert.ok(!away(z), z);
+  const coin = page.slice(page.indexOf('<section id="coin" hidden>'), page.indexOf('class="small"')); for (const s of ["We made it, we hold some, and it promises nothing", "You can lose everything you put in", "over 18", "We’re not telling you to", "不面向中国大陆居民", 'href="/phantom/"']) assert.ok(coin.includes(s), s); assert.doesNotMatch(coin, /\b(moon|gains?|profits?|returns?|earn|guarantee\w*|don.t miss|hurry|early|cheap)\b|100x|!/i);
 });
