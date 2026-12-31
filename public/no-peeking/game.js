@@ -105,7 +105,7 @@ function ready(opened = false) {
   cue.hidden = !scene || still; stage.classList.add('warm'); go();
 }
 /* On the last night of the year you can leave it there, and it comes off by itself. */
-const now = () => new Date(Date.now() + skew), midnight = (d = now()) => (d.getMonth() === 11 && d.getDate() === 31 && d.getHours() >= 15 ? new Date(d.getFullYear() + 1, 0, 1) - d : 0);
+const now = () => new Date(Date.now() + skew), midnight = (d = now()) => (d.getMonth() === 11 && d.getDate() === 31 ? new Date(d.getFullYear() + 1, 0, 1) - d : 0);
 function wait() {
   G.mode = 'wait'; cue.hidden = true; const big = el('p', { id: 'left' }); big.setAttribute('role', 'timer'); navigator.wakeLock?.request('screen').catch(() => {});
   write_('It comes off at midnight.', 'Leave this open and stand the phone where everybody can see it.', big, el('div', { className: 'stack' }, button('We can’t wait', () => { clearInterval(wait.t); ready(); whisk(); }, 'no')));
