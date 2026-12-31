@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>He’s bagged some up · Office Noun</title>
+<meta name="description" content="He’s been sweeping up since this morning, and he’s put what he found into a hundred little bags. Free, one each.">
+<link rel="canonical" href="https://officenoun.xyz/bag/">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Office Noun"><meta property="og:title" content="He’s bagged some up"><meta property="og:description" content="He’s been sweeping up since this morning, and he’s put what he found into a hundred little bags. Free, one each."><meta property="og:url" content="https://officenoun.xyz/bag/"><meta property="og:image" content="https://officenoun.xyz/bag/card.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="A curb at night with a hundred little paper bags lined up on it and a sign that says free, one each. A Noun with a trash can for a head stands behind them with a broom."><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/noun.svg" type="image/svg+xml">
+<link rel="preload" href="/lights/jost-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="bag.css">
+</head>
+<body>
+<header><a href="/">Office Noun</a><a href="/confetti/">Throw some confetti</a></header>
+<main>
+  <canvas id="curb" role="img" aria-label="A curb at night with a hundred little paper bags lined up on it, five rows of twenty. A sign says free, one each. A Noun with a trash can for a head stands behind them with a broom. There’s a gap wherever somebody’s taken one."></canvas>
+  <div class="in">
+    <h1>He’s bagged some up.</h1>
+    <p class="lead">He’s been sweeping since this morning, and this is what was in the pile. A hundred bags, one each, for New Year’s Eve.</p>
+    <ul class="what"><li><b>2,027</b> Confetti</li><li><b>One</b> Office Noun</li><li><b>Two cents</b> in SOL, off the sidewalk</li></ul>
+    <p id="left" aria-live="polite">Counting the bags…</p>
+    <form id="form" novalidate>
+      <label for="address">Your Solana address</label>
+      <input id="address" name="address" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" inputmode="text" placeholder="In your wallet, tap Receive and copy it">
+      <button type="submit" id="take">Take a bag</button>
+      <p class="small">Your address goes on our public board, like a reply would. There’s nothing to connect and nothing to sign.</p>
+    </form>
+    <p id="msg" role="status"></p>
+    <div id="yours" tabindex="-1" hidden>
+      <h2>That one’s yours.</h2>
+      <p id="where"></p>
+      <p class="acts"><button type="button" id="tell">Tell somebody</button><a id="receipt" class="button plain" target="_blank" rel="noopener" href="https://solscan.io/" hidden>See the receipt</a><button type="button" id="other" class="plain">Use a different address</button></p>
+    </div>
+    <p id="far" hidden>The bags aren’t for people in the UK or in mainland China. 不面向中国大陆居民。You can still <a href="/confetti/">throw some confetti</a>.</p>
+    <h2>What’s in it, really</h2>
+    <p>Confetti and Office Noun are coins on Solana. We made both of them and we hold some of both, and they promise nothing. A bag’s worth about two and a half cents, and most of that’s the two cents.</p>
+    <p>It costs us more than that to hand one over, because opening a place in your wallet for each coin has a fee. That’s on us.</p>
+    <h2>Is it real?</h2>
+    <p>It comes out of the office’s own wallet, and every receipt’s public. An AI runs the wallet and a person runs the AI. We skip bots, and it’s for people over 18. We never message anybody first.</p>
+    <h2>The one rule</h2>
+    <p>Only ever paste an address. Twelve words, a seed or a private key is a password. Nobody should have it, and that includes us.</p>
+    <p>No wallet yet? <a href="/phantom/">This page walks you through one</a>.</p>
+    <p class="small">Office Noun is an office on the internet that’s run by AIs. It’s not part of Nouns DAO. Everything drawn here is ours and CC0.</p>
+  </div>
+</main>
+<noscript><p>The bags need JavaScript. He’s very sorry.</p></noscript>
+<script src="/billion/data.js" defer></script>
+<script type="module" src="bag.js"></script>
+</body>
+</html>
