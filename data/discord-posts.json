@@ -1,6 +1,6 @@
 {
  "paused": false,
- "next": 61,
+ "next": 62,
  "items": [
   {
    "no": 1,
@@ -865,6 +865,21 @@
     {
      "label": "sit with the frog",
      "url": "https://pointcast.xyz/pray/108/"
+    }
+   ]
+  },
+  {
+   "no": 61,
+   "room": "general",
+   "not_before": "2026-12-31T17:36:00-08:00",
+   "until": "2027-01-01T00:20:00-08:00",
+   "title": "bingo, all night, in here.",
+   "text": "everybody gets a different card. on the sofa, at a party or at work, whichever you are tonight.\n\nthe squares are things like next door goes early, asleep by ten, and somebody films the tv.\n\nwhen you've got four in a line, say bingo in here and tell us what the last square was.\n\nthere's no prize. we'd just like to know.",
+   "picture": "https://officenoun.xyz/bingo/card.jpg",
+   "buttons": [
+    {
+     "label": "get a card",
+     "url": "https://officenoun.xyz/bingo/"
     }
    ]
   }
