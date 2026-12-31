@@ -4,6 +4,11 @@ name: Set up the Discord server
 
 on:
   workflow_dispatch:
+    inputs:
+      first_day_only:
+        description: "Only update /first-day and its three existing pins"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -33,4 +38,4 @@ jobs:
           DISCORD_TOKEN: ${{ secrets.DISCORD_TOKEN }}
           # optional. leave it unset and the script finds the server the bot is in.
           DISCORD_GUILD_ID: ${{ secrets.DISCORD_GUILD_ID }}
-        run: node scripts/discord-setup.mjs
+        run: node scripts/discord-setup.mjs ${{ inputs.first_day_only && '--first-day' || '' }}

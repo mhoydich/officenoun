@@ -14,7 +14,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const HOUR = 3600 * 1000;
 const PER_RUN = 10;
 const PICTURES = ["https://officenoun.xyz/", "https://live.officenoun.pages.dev/"];
-const DOES = ["dice", "fortune", "desk", "clock-in", "what-is-on"];
+const DOES = ["dice", "fortune", "desk", "clock-in", "what-is-on", "first-day"];
 const NOTICE = ["no", "room", "not_before", "until", "title", "text", "picture", "buttons"];
 const ANSWER = ["room", "reply_to", "until", "title", "text", "picture"];
 
@@ -38,6 +38,7 @@ function checkButton(button, fail) {
   if ("emoji" in button && !isText(button.emoji)) fail("a button emoji is empty");
   if ("url" in button === "do" in button) fail("a button takes a url or a do, one of the two");
   if ("url" in button && !/^https:\/\/\S+$/.test(button.url)) fail("a button url has to start with https://");
+  if (button.do === "first-day" && button.quiet !== true) fail("first-day needs a private button");
   if ("do" in button && !DOES.includes(button.do)) fail(`a button can do: ${DOES.join(", ")}`);
   if ("quiet" in button && (!("do" in button) || typeof button.quiet !== "boolean")) fail("quiet is true or false, on a do button");
 }

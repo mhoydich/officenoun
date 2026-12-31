@@ -15,7 +15,7 @@ Add to `items`, give it the number in `next`, then raise `next` by one. Numbers 
 ```
 
 It needs a `not_before`, and it's skipped for good 12 hours after that, or at `until`. A picture has to be on officenoun.xyz or live.officenoun.pages.dev.
-A button takes a `url`, or a `do`: dice, fortune, desk, clock-in, what-is-on.
+A button takes a `url`, or a `do`: dice, fortune, desk, clock-in, what-is-on, first-day (always with `"quiet": true`).
 
 ## answer somebody
 
@@ -81,3 +81,9 @@ It never says who, never a wallet, never a price. It stores nothing: the small p
 ## the wall
 
 `public/wall/pieces.json` is the list the page starts from. Newer pieces the office signed for go up by themselves, read from the chain by the page. Each line has a small still copy in `public/wall/art/` (objkt doesn't let other sites load its pictures), and until a new piece has one the page shows an empty frame. A gift needs a line here first, with `"gift": 1`. To take one down, remove its line and add it to `OURS_TOKENS` in `public/wall/chain.mjs`.
+
+## first day
+
+The two reception pins and `/first-day` use the PointCast interactions handler. Deploy that handler and its badge route first. In **Set up the Discord server**, check **Only update /first-day and its three existing pins**. This verifies the endpoint and the bot’s pins in #start-here, #front-desk and #the-machine before making changes. It reads the command and each pin back. If a check fails, fix the problem and repeat the scoped run. Preview the scope offline with `node scripts/discord-setup.mjs --first-day --dry`. Check the private plan, a dismissed intro and the read-only room before testing an opt-in post in a test channel.
+
+Only **count my answers** adds to the private `AUTH_DB` totals. Read them with `SELECT answer, total FROM discord_first_day ORDER BY answer` after the first submission. These are counts of selected options. One person can take the interview more than once and pick up to three interests. No wallet, account identifier, day or individual response is stored in that table. A separate random receipt expires after 24 hours and is cleared on a later count.

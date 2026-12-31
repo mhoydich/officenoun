@@ -4,6 +4,7 @@
 //   node scripts/discord-setup.mjs          does it. reads DISCORD_TOKEN from the environment. DISCORD_GUILD_ID is
 //                                           optional: without it, the server the bot is in is used.
 //
+// Add --first-day to register only the interview and edit its three existing pins.
 // Add --pictures to replace the bot's, the app's and the server's pictures; otherwise they're only set when missing.
 //
 // Safe to run again: it finds what's there by name and updates it. It never deletes anything.
@@ -43,7 +44,7 @@ const ADMINISTRATOR = 1n << 3n;
 const MANAGE_SERVER = 1n << 5n;
 // mention everyone, use external apps: neither is for a stranger
 const NOT_FOR_EVERYONE = (1n << 17n) | (1n << 50n);
-export const ACTIONS = ["dice", "fortune", "desk", "clock-in", "what-is-on"];
+export const ACTIONS = ["dice", "fortune", "desk", "clock-in", "what-is-on", "first-day"];
 const BLOCKED = "that one doesn't go through here. if it's a mistake, tell the front desk.";
 const TRICKS = "office: the usual tricks";
 const block = [{ type: 1, metadata: { custom_message: BLOCKED } }];
@@ -87,11 +88,12 @@ const embedOf = (pin) => ({
   ...(pin.picture ? { image: { url: pin.picture } } : {})
 });
 
-/** A pin's buttons as one action row. */
+/** Keep the private interview on its own row. Other pins keep their layout. */
 export function componentsOf(pin) {
   if (!pin.buttons?.length) return [];
   if (pin.buttons.length > 5) throw new Error(`"${pin.title}" has more than 5 buttons.`);
   const components = pin.buttons.map((b) => {
+    if (b.do === "first-day" && (b.quiet !== true || b.url)) throw new Error("first-day needs a private button");
     if (!b.url && !ACTIONS.includes(b.do)) throw new Error(`"${pin.title}" has a button that does "${b.do}", which isn't a thing.`);
     return {
       type: 2,
@@ -100,12 +102,16 @@ export function componentsOf(pin) {
       ...(b.url ? { style: 5, url: b.url } : { style: 2, custom_id: `m:${b.do}${b.quiet ? ":q" : ""}` })
     };
   });
+  if (pin.buttons[0].do === "first-day") {
+    const rows = [[components[0]], components.slice(1, 3), components.slice(3)];
+    return rows.filter((row) => row.length).map((row) => ({ type: 1, components: row }));
+  }
   return [{ type: 1, components }];
 }
 
 // discord adds ids and such, so only what we chose is compared
 const buttonsIn = (components) =>
-  JSON.stringify((components ?? []).flatMap((row) => row.components ?? []).map((b) => [b.label, b.emoji?.name ?? "", b.url ?? "", b.custom_id ?? ""]));
+  JSON.stringify((components ?? []).map((row) => (row.components ?? []).map((b) => [b.style, !!b.disabled, b.label, (b.emoji?.name ?? "").replaceAll("\ufe0f", ""), b.url ?? "", b.custom_id ?? ""])));
 
 /** A small Discord client. It waits when told to, and never puts the token in an error. */
 export function client(token, { fetcher = fetch, sleep = (ms) => new Promise((r) => setTimeout(r, ms)) } = {}) {
@@ -360,7 +366,62 @@ function findGuild({ config, guilds, appId, guildId }) {
   throw new Error(`the bot is in ${guilds.length} servers and ${named.length ? "more than one is" : "none is"} called "${config.name}". set DISCORD_GUILD_ID to the right one.`);
 }
 
-export async function setup({ config, api, guildId, pictures = false, readPicture = readPictureFile, log = console.log }) {
+const firstDayRooms = ["start-here", "front-desk", "the-machine"];
+
+function matchesPin(message, { embeds: [embed], components }) {
+  const now = message.embeds[0];
+  return now.description === embed.description && (now.image?.url ?? "") === (embed.image?.url ?? "") &&
+    buttonsIn(message.components) === buttonsIn(components);
+}
+
+function pinBody(pin) {
+  return { embeds: [embedOf(pin)], components: componentsOf(pin), allowed_mentions: { parse: [] } };
+}
+
+// Check all three destinations before changing anything. Never create a message or alter permissions here.
+async function setupFirstDay({ config, api, me, app, guild, log }) {
+  if (!same(guild.name, config.name)) throw new Error("wrong server for first day");
+  if (app.interactions_endpoint_url !== ENDPOINT) throw new Error("check the interactions endpoint before first day");
+  const channels = await api("GET", `/guilds/${guild.id}/channels`);
+  const rooms = config.categories.flatMap((c) => c.channels);
+  const changes = [];
+  for (const name of firstDayRooms) {
+    const found = channels.filter((c) => c.type === TYPES.text && same(c.name, name));
+    if (found.length !== 1 || !found[0].permission_overwrites?.some((o) => o.id === me.id && o.type === 1)) {
+      throw new Error(`expected one bot-managed #${name}`);
+    }
+    const pins = rooms.find((r) => r.name === name)?.pins;
+    if (pins?.length !== 1) throw new Error(`expected one configured pin in #${name}`);
+    const body = pinBody(pins[0]);
+    const path = `/channels/${found[0].id}/messages`;
+    const read = async () => {
+      const page = await api("GET", `${path}/pins?limit=50`);
+      const mine = page.items.map((i) => i.message).filter((m) =>
+        m.author?.id === me.id && m.embeds?.[0]?.title === pins[0].title);
+      if (page.has_more || mine.length !== 1 || !mine[0].id) throw new Error(`expected one bot pin in #${name}`);
+      return mine[0];
+    };
+    changes.push({ name, body, path, read, message: await read() });
+  }
+
+  const command = config.commands.find((c) => c.type === 1 && c.name === "first-day");
+  if (!command) throw new Error("missing /first-day");
+  const path = `/applications/${app.id}/guilds/${guild.id}/commands`;
+  const ready = async () => (await api("GET", path)).some((c) => c.type === command.type &&
+    c.name === command.name && c.description === command.description && !c.options?.length);
+  if (!await ready()) await api("POST", path, command);
+  if (!await ready()) throw new Error("could not verify /first-day");
+  log("verified: /first-day");
+  for (const change of changes) {
+    const { name, body, path, read, message } = change;
+    if (!matchesPin(message, body)) await api("PATCH", `${path}/${message.id}`, body);
+    const saved = await read();
+    if (saved.id !== message.id || !matchesPin(saved, body)) throw new Error(`could not verify pin in #${name}`);
+    log(`verified: #${name} pin`);
+  }
+}
+
+export async function setup({ config, api, guildId, firstDayOnly = false, pictures = false, readPicture = readPictureFile, log = console.log }) {
   const me = await api("GET", "/users/@me");
   const app = await api("GET", "/applications/@me");
   log(`application id: ${app.id}   public key: ${app.verify_key}   (neither is secret)`);
@@ -369,6 +430,10 @@ export async function setup({ config, api, guildId, pictures = false, readPictur
   const mine = BigInt(guilds.find((g) => g.id === guildId)?.permissions ?? 0);
   const manages = (mine & (MANAGE_SERVER | ADMINISTRATOR)) !== 0n;
   const guild = await api("GET", `/guilds/${guildId}`);
+  if (firstDayOnly) {
+    if (!guildId || guild.id !== guildId) throw new Error("wrong guild for first day");
+    return setupFirstDay({ config, api, me, app, guild, log });
+  }
   if (guild.name !== config.name) log(`note: the server is called "${guild.name}". to rename it to "${config.name}", use server settings.`);
 
   const roles = await api("GET", `/guilds/${guildId}/roles`);
@@ -429,19 +494,13 @@ export async function setup({ config, api, guildId, pictures = false, readPictur
       const mine = (m) => m.author?.id === me.id && m.embeds?.[0]?.title === pin.title;
       const isPinned = pinned.find(mine);
       let message = isPinned ?? recent.find(mine);
-      const embed = embedOf(pin);
-      const components = componentsOf(pin);
-      const body = { embeds: [embed], components, allowed_mentions: { parse: [] } };
+      const body = pinBody(pin);
       if (!message) {
         message = await api("POST", `/channels/${channel.id}/messages`, body);
         log(`posted: ${pin.title}`);
-      } else {
-        const now = message.embeds[0];
-        const reworded = now.description !== embed.description || (now.image?.url ?? "") !== (embed.image?.url ?? "");
-        if (reworded || buttonsIn(message.components) !== buttonsIn(components)) {
-          await api("PATCH", `/channels/${channel.id}/messages/${message.id}`, body);
-          log(`reworded: ${pin.title}`);
-        }
+      } else if (!matchesPin(message, body)) {
+        await api("PATCH", `/channels/${channel.id}/messages/${message.id}`, body);
+        log(`reworded: ${pin.title}`);
       }
       if (!isPinned) await api("PUT", `/channels/${channel.id}/messages/pins/${message.id}`);
     }
@@ -494,8 +553,14 @@ export async function setup({ config, api, guildId, pictures = false, readPictur
 
 export async function main(argv = process.argv.slice(2), env = process.env, log = console.log) {
   const config = JSON.parse(await readFile(path.join(root, "data/discord.json"), "utf8"));
+  const firstDayOnly = argv.includes("--first-day");
   if (argv.includes("--dry")) {
     log("dry run. nothing is sent.");
+    if (firstDayOnly) {
+      log("command: /first-day");
+      for (const name of firstDayRooms) log(`existing pin: #${name}`);
+      return;
+    }
     for (const line of plan(config)) log(line);
     return;
   }
@@ -504,7 +569,7 @@ export async function main(argv = process.argv.slice(2), env = process.env, log 
   if (!token) throw new Error("set DISCORD_TOKEN first. see docs/discord.md.");
   if (!/^[\x21-\x7e]+$/.test(token)) throw new Error("DISCORD_TOKEN has a space or a strange character in it. paste it again.");
   if (guildId && !/^\d{15,22}$/.test(guildId)) throw new Error("DISCORD_GUILD_ID should be the server's long number. see docs/discord.md.");
-  await setup({ config, api: client(token), guildId, pictures: argv.includes("--pictures"), log });
+  await setup({ config, api: client(token), guildId, firstDayOnly, pictures: argv.includes("--pictures"), log });
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {

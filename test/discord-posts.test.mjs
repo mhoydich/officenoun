@@ -41,6 +41,13 @@ test("the file in the repo is good", async () => {
   check(JSON.parse(await readFile(new URL("../data/discord-posts.json", import.meta.url), "utf8")));
 });
 
+test("first-day notices must open the private interview", () => {
+  const item = (quiet) => notice(1, { buttons: [{ label: "start", do: "first-day", quiet }] });
+  check(file(item(true)));
+  assert.equal(messageOf(item(true)).components[0].components[0].custom_id, "m:first-day:q");
+  assert.throws(() => check(file(item(false))), /private/);
+});
+
 test("check throws on anything off", () => {
   check(file(notice(1, { picture: "https://officenoun.xyz/a.jpg", buttons: [{ label: "a", do: "dice", quiet: true }] }), answer()));
   const bad = [

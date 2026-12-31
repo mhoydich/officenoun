@@ -78,6 +78,7 @@ function fake(channels = [], { guilds = [{ id: "g", name: "office noun" }], refu
     }
     if ((m = route.match(/^\/channels\/(\w+)\/messages\/(\w+)$/))) return Object.assign(state.messages[m[1]].find((x) => x.id === m[2]), stored(body));
     if (route === "/applications/app/guilds/g/commands") {
+      if (method === "GET") return [...state.commands.values()];
       state.commands.set(body.name, body);
       return body;
     }
@@ -92,7 +93,7 @@ const run = (api, { guildId, log = () => {}, pictures, readPicture = async () =>
 test("the file has every room, role and command", () => {
   assert.deepEqual(rooms.map((r) => r.name), ["start-here", "rules", "front-desk", "the-machine", "what-everybody-made", "suggestions", "the quiet room", "any-language", "pets", "the-reading-room", "the-arcade", "el-segundo", "yoga", "the-channel", "wallets", "the-coin", "tezos-and-art"]);
   assert.deepEqual(config.roles.map((r) => r.name), ["front desk", "crew", "visitor"]);
-  assert.deepEqual(config.commands.map((c) => c.name), ["dice", "fortune", "rate", "mood", "kudos", "what-is-on", "desk", "clock-in", "wall", "glue"]);
+  assert.deepEqual(config.commands.map((c) => c.name), ["first-day", "dice", "fortune", "rate", "mood", "kudos", "what-is-on", "desk", "clock-in", "wall", "glue"]);
   assert.equal(rooms.find((r) => r.name === "the quiet room").type, "voice");
 });
 
@@ -119,7 +120,7 @@ test("a second run changes nothing but the command upserts", async () => {
   await run(api);
   assert.equal(state.channels.length, config.categories.length + rooms.length);
   assert.equal(state.roles.length, 1 + 3);
-  assert.equal(state.commands.size, 10);
+  assert.equal(state.commands.size, 11);
   const rules = state.channels.find((c) => c.name === "rules");
   const everyone = rules.permission_overwrites.find((o) => o.id === "g");
   assert.ok(BigInt(everyone.deny) & (1n << 11n));
@@ -264,8 +265,93 @@ test("a changed button edits the pin, and only that pin", async () => {
   await run(api);
   assert.equal(state.writes.filter((w) => w.startsWith("PATCH /channels/")).length, 1);
   assert.equal(pinOf(state, "the-channel").components[0].components[0].label, "watch");
-  const ids = componentsOf(rooms[0].pins[0])[0].components.map((b) => b.custom_id ?? b.url);
-  assert.deepEqual(ids, ["m:desk:q", "m:dice:q", "m:what-is-on:q", "https://officenoun.xyz/welcome/", "https://officenoun.xyz/stamps/"]);
+  const ids = componentsOf(rooms[0].pins[0]).flatMap((r) => r.components.map((b) => b.custom_id ?? b.url));
+  assert.deepEqual(ids, ["m:first-day:q", "m:desk:q", "m:dice:q", "m:what-is-on:q", "https://officenoun.xyz/stamps/"]);
+});
+
+test("both entry pins open the same private interview on its own row", () => {
+  for (const name of ["start-here", "front-desk"]) {
+    const rows = componentsOf(rooms.find((r) => r.name === name).pins[0]);
+    assert.deepEqual(rows[0].components.map((b) => b.custom_id), ["m:first-day:q"]);
+    assert.ok(rows.every((row) => row.components.length <= 2));
+  }
+  for (const quiet of [undefined, false]) assert.throws(() => componentsOf({ buttons: [{ do: "first-day", quiet }] }), /private/);
+});
+
+const firstDayRooms = ["start-here", "front-desk", "the-machine"];
+const firstDay = (api) => setup({ config, api, firstDayOnly: true, log: () => {} });
+
+async function beforeFirstDay(options) {
+  const { state, api } = fake([], options);
+  await run(api);
+  state.commands.delete("first-day");
+  for (const name of firstDayRooms) {
+    const pin = pinOf(state, name);
+    pin.embeds[0].description = "old";
+    if (name !== "the-machine") pin.components.shift();
+    delete pin.allowed_mentions;
+  }
+  state.writes.length = 0;
+  return { state, api };
+}
+
+test("first day edits only its three pins and one command and reads them back", async () => {
+  const { state, api } = await beforeFirstDay();
+  const commands = "/applications/app/guilds/g/commands";
+  const pins = firstDayRooms.map((name) => `/channels/${room(state, name).id}/messages`);
+  const reads = new Map();
+  await firstDay((method, route, body) => {
+    if (method === "GET") reads.set(route.split("?")[0], state.writes.slice());
+    return api(method, route, body);
+  });
+  const edits = pins.map((path, i) => `PATCH ${path}/${pinOf(state, firstDayRooms[i]).id}`);
+  assert.deepEqual(state.writes.slice().sort(), [`POST ${commands}`, ...edits].sort());
+  assert.deepEqual(state.commands.get("first-day"), config.commands.find((c) => c.name === "first-day"));
+  assert.ok(reads.get(commands)?.includes(`POST ${commands}`));
+  for (const [i, name] of firstDayRooms.entries()) {
+    const pin = pinOf(state, name);
+    assert.ok(reads.get(`${pins[i]}/pins`)?.includes(edits[i]), name);
+    assert.deepEqual(pin.allowed_mentions, { parse: [] });
+    assert.equal(pin.embeds[0].description, rooms.find((r) => r.name === name).pins[0].text);
+    if (name !== "the-machine") assert.equal(pin.components[0].components[0].custom_id, "m:first-day:q");
+  }
+  state.writes.length = 0;
+  await firstDay(api);
+  assert.deepEqual(state.writes, []);
+  pinOf(state, "front-desk").components.shift();
+  await firstDay(api);
+  assert.deepEqual(state.writes, [edits[1]]);
+});
+
+test("first day checks the server, endpoint and all three pins before changing anything", async () => {
+  for (const problem of ["server", "endpoint", "missing", "duplicate", "foreign"]) {
+    const other = { id: "g", name: "somewhere else" };
+    const { state, api } = await beforeFirstDay(problem === "server" ? { guilds: [other], server: other } : {});
+    const pins = state.pins[room(state, "the-machine").id];
+    if (problem === "endpoint") state.app.interactions_endpoint_url = "https://example.org/";
+    if (problem === "missing") pins.pop();
+    if (problem === "duplicate") pins.push({ ...pins[0], id: "other" });
+    if (problem === "foreign") pins[0].author.id = "someone else";
+    await assert.rejects(firstDay(api), problem);
+    assert.deepEqual(state.writes, [], problem);
+  }
+});
+
+test("first day fails if discord accepted a change but still shows the old pin or command", async () => {
+  for (const stale of ["pin", "command"]) {
+    const { state, api } = await beforeFirstDay();
+    const channel = room(state, "the-machine").id;
+    const old = structuredClone(pinOf(state, "the-machine"));
+    await assert.rejects(firstDay(async (method, route, body) => {
+      const result = await api(method, route, body);
+      if (method === "GET" && state.writes.length) {
+        if (stale === "pin" && route.startsWith(`/channels/${channel}/messages/pins?`)) return { items: [{ message: old }] };
+        if (stale === "command" && route.endsWith("/commands")) return result.filter((c) => c.name !== "first-day");
+      }
+      return result;
+    }), stale);
+    assert.ok(state.writes.length, stale);
+  }
 });
 
 test("pictures are only replaced when asked, and may be missing", async () => {
