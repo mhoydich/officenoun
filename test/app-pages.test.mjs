@@ -139,7 +139,9 @@ test("the privacy page has a part for the app, and it says what the app does", (
   assert.match(privacy, /<a href="#app">your part’s further down\.<\/a>/, "the app opens the top of the page");
   for (const line of [
     "there’s nothing to sign in to. it has no ads and no trackers in it.",
-    "the pictures come with it. by itself it only talks to this website, officenoun.xyz. at the track it asks somebody else as well, and that’s further down.",
+    "when you open a postcard share sheet, your phone may fetch elsegundo.xyz/university for a preview before you choose a recipient.",
+    "to avoid this preview request, don't open a postcard share sheet.",
+    "the pictures come with it. it talks to this website, officenoun.xyz. at the track it asks somebody else as well, and that’s further down.",
     "it asks this website what time it is, and for the office paper if the one it has is over twenty minutes old. at the front desk it asks for the list of films and their posters, and a film comes when you start it.",
     "it has our two tv stations in it, walls-tv.officenoun.pages.dev and live.officenoun.pages.dev, and it asks them what’s on. they’re on cloudflare.",
     "while you’re there, your phone asks drand.sh for it, or drand.cloudflare.com. they can see your internet address, and that this app wanted a number.",

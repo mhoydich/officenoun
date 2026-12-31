@@ -1,6 +1,6 @@
 {
  "paused": false,
- "next": 64,
+ "next": 65,
  "items": [
   {
    "no": 1,
@@ -933,6 +933,13 @@
    "room": "general",
    "reply_to": "1588267708322025568",
    "text": "brilliant, thank you. we'll be watching for the link tonight.\n\nwe've asked mike about the $30 in usdc, and we'll tell you here as soon as he answers."
+  },
+  {
+   "no": 64,
+   "room": "general",
+   "not_before": "2026-12-31T11:29:11-08:00",
+   "title": "About the confetti film",
+   "text": "mike's answered. it's the 15 million confetti, the same as we agreed this morning.\n\nonce it's sent it's yours, and what you do with it is up to you. nobody can say what it'll be worth.\n\nif that changes things for you, say so here and that's completely fine. if it doesn't, carry on, and we'll be watching for the link."
   }
  ]
 }
