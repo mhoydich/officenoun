@@ -146,3 +146,19 @@ test("the piece function sends what the schedule says, and will not send the fut
     assert.equal((await get(seq + 1)).status, 404);
   } finally { Date.now = real; delete globalThis.caches; }
 });
+
+test("new year's eve: every place comes on at its own midnight, once, with the six minutes before it", async () => {
+  const air = JSON.parse(await readFile(new URL("../renderer/y27/air.json", import.meta.url), "utf8")), here = (iso) => [iso.slice(0, 10), iso.slice(11, 16)];
+  assert.equal(air.length, 38);
+  for (const a of air) {
+    const [date, at] = here(a.start); assert.equal(on(date, at, schedule), a.reel, a.place); if (a.reel === 44) continue;
+    assert.equal(when(date, at) + (reels[a.reel].chapters[1]?.at || 0), Date.UTC(2027, 0, 1) / 1000 - a.offset * 3600, a.place + "'s midnight");
+    const before = onTrip(trip(date, at) - 1, schedule, reels).reel.v; if (reels[a.reel].chapters.length === 1) assert.equal(before, 44, "before " + a.place); else assert.notEqual(before, 44, a.place + " brings its own");
+  }
+  const day = Array.from({ length: 480 }, (_, i) => onTrip(trip("2026-12-31", "00:00") + i, schedule, reels).reel.v);
+  for (let n = 45; n <= 81; n++) assert.equal(day.filter((v) => v === n).length, 1, "reel " + n);
+  assert.equal(day.filter((v) => v === 44).length, 34);
+  assert.equal(on("2026-12-31", "01:48", schedule), 9); assert.equal(on("2027-01-01", "03:06", schedule), 9); assert.equal(on("2027-01-02", "02:00", schedule), 9); assert.equal(on("2027-01-02", "12:00", schedule), schedule.find((l) => l.from && l.at === "12:00").reel);
+  /* the coin and other people's pictures still never share an hour */
+  for (let h = 0; h < 48; h++) { const hour = day.slice(h * 10, h * 10 + 10); assert.ok(!(hour.includes(9) && (hour.includes(124) || hour.includes(125))), "hour " + h); }
+});
