@@ -15,8 +15,9 @@ test("twelve things to like making, each with somebody on the shelf and one thin
 });
 
 test("every page it sends people to is there", () => {
+  const built = new Set(["links/", "everywhere/"]); // the build writes these two, so they aren't in the repo
   for (const [, href] of html.matchAll(/href="(\/[^"]*)"/g)) {
-    const p = href.slice(1).split("#")[0]; if (!p || p === "links/") continue;
+    const p = href.slice(1).split("#")[0]; if (!p || built.has(p)) continue;
     assert.ok(existsSync(at(p.endsWith("/") ? p + "index.html" : p)) || existsSync(at(p + "/index.html")), href);
   }
 });
