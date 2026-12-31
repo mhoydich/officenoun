@@ -1,0 +1,16 @@
+/* a pencil, a crayon and some paper */
+let ac = null, hiss = null, bus = null; const run = {};
+export const wake = () => { if (!ac) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return; ac = new C(); hiss = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate); const d = hiss.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; bus = ac.createDynamicsCompressor(); bus.connect(ac.destination); } if (ac.state === "suspended") ac.resume(); };
+const on = () => ac && ac.state === "running";
+/* something rubbing on paper. call it as often as you like with how fast it's going */
+export function rub(name, f, q, loud) { if (!on()) return; let v = run[name]; if (!v) { const s = ac.createBufferSource(), b = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = hiss; s.loop = true; b.type = "bandpass"; b.frequency.value = f; b.Q.value = q; g.gain.value = 0; s.connect(b).connect(g).connect(bus); s.start(0, Math.random()); v = run[name] = { b, g, f }; } v.g.gain.setTargetAtTime(loud, ac.currentTime, .018); v.b.frequency.setTargetAtTime(v.f * (.86 + .28 * Math.random()), ac.currentTime, .02); }
+export const hush = () => { for (const k in run) run[k].g.gain.setTargetAtTime(0, ac.currentTime, .025); };
+const puff = (f, q, long, loud, at = 0) => { const t = ac.currentTime + at, s = ac.createBufferSource(), b = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = hiss; b.type = "bandpass"; b.frequency.value = f; b.Q.value = q; g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(loud, t + Math.min(.01, long * .2)); g.gain.exponentialRampToValueAtTime(.0008, t + long); s.connect(b).connect(g).connect(bus); s.start(t, Math.random() * 1.5, long + .03); };
+const slide = (a, b, long, loud, at = 0, type = "sine") => { const t = ac.currentTime + at, o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.setValueAtTime(a, t); o.frequency.exponentialRampToValueAtTime(b, t + long); g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(loud, t + .006); g.gain.exponentialRampToValueAtTime(.0006, t + long); o.connect(g).connect(bus); o.start(t); o.stop(t + long + .02); };
+export const hop = () => { if (!on()) return; slide(210, 520, .16, .16); puff(500, .8, .08, .16); }, land = () => { if (!on()) return; slide(170, 80, .12, .34); puff(320, .8, .07, .3); };
+export const tap = () => { if (!on()) return; puff(1900, 2.4, .03, .3); };
+export const tear = () => { if (!on()) return; for (let i = 0; i < 26; i++) puff(1500 + i * 60 + Math.random() * 900, 1.1, .05, .1 + .16 * Math.random(), i * .017); };
+export const slip = () => { if (!on()) return; puff(900, .7, .22, .16); };
+/* she says it. two or three notes, one for each bit of the sentence */
+export const talk = (s) => { if (!on()) return; const n = Math.min(7, Math.max(2, Math.round(s.length / 6))), up = s.trim().endsWith("?"); for (let i = 0; i < n; i++) { const f = 330 * 2 ** (([0, 2, -1, 3, 0, 4, 1][(i + s.length) % 7] + (up && i === n - 1 ? 5 : 0)) / 12); slide(f, f * (up && i === n - 1 ? 1.18 : .97), .085, .13, i * .095, "triangle"); } };
+export const ding = () => { if (!on()) return; slide(880, 878, .5, .16); slide(1320, 1318, .7, .1, .09); };
