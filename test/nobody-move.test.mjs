@@ -6,7 +6,7 @@ import { WIN, ORDER } from "../public/nobody-move/tower.js";
 import { ROOMS } from "../public/nobody-move/rooms.js";
 import { PATH, burst, tube } from "../public/nobody-move/stage.js";
 import { HIRO } from "../public/nobody-move/hiro.js";
-import { feel, QUIET, STILL, MOVED } from "../public/nobody-move/sensor.js";
+import { feel, patience, QUIET, STILL, MOVED } from "../public/nobody-move/sensor.js";
 
 const dir = new URL("../public/nobody-move/", import.meta.url), read = (f) => readFileSync(new URL(f, dir), "utf8"), page = read("index.html");
 const jpg = (f) => { const b = readFileSync(new URL(f, dir)); let p = 2; while (b[p] === 0xff && !(b[p + 1] >= 0xc0 && b[p + 1] <= 0xc3)) p += 2 + b.readUInt16BE(p + 2); return [b.readUInt16BE(p + 7), b.readUInt16BE(p + 5)]; };
@@ -14,9 +14,9 @@ const jpg = (f) => { const b = readFileSync(new URL(f, dir)); let p = 2; while (
 const three = (shake, turn, o = {}) => { const s = {}; let top = 0, k = 7; const r = () => ((k = k * 16807 % 2147483647) / 2147483647 - .5) * 2; for (let i = 0; i < 180; i++) { const a = [r() * shake, r() * shake, r() * shake], t = [r() * turn, r() * turn, r() * turn], v = feel(s, { acceleration: o.old ? null : { x: a[0], y: a[1], z: a[2] }, accelerationIncludingGravity: { x: a[0], y: 9.81 + a[1], z: a[2] }, rotationRate: o.old ? null : { alpha: t[0], beta: t[1], gamma: t[2] } }); if (i > 12) top = Math.max(top, v); } return top; };
 
 test("a hand can hold it still enough, and a pocket can't", () => {
-  assert.ok(QUIET < .5 && STILL.shake < MOVED.shake && STILL.turn < MOVED.turn);
+  assert.ok(QUIET < .6 && STILL.shake < MOVED.shake && STILL.turn < MOVED.turn);
   assert.equal(three(0, 0), 0, "lying on a table"); for (const old of [false, true]) { assert.ok(three(.12, 2.5, { old }) < QUIET, `held in a hand ${old} ${three(.12, 2.5, { old })}`); assert.ok(three(2.4, 60, { old }) > 1, `walking ${old} ${three(2.4, 60, { old })}`); }
-  assert.ok(three(.05, 45) > 1, "tipping it to look"); assert.equal(feel({}, { acceleration: null, accelerationIncludingGravity: null, rotationRate: null }), null, "a laptop that says it's got one and hasn't"); assert.equal(feel({}, { acceleration: { x: null }, accelerationIncludingGravity: { x: null } }), null);
+  assert.ok(three(.30, 8) < QUIET, `a hand that shakes ${three(.30, 8)}`); assert.ok(three(.52, 14) < patience(9), `one that shakes a lot, once it has been trying a while ${three(.52, 14)}`); assert.equal(patience(0), QUIET); assert.ok(patience(5) > QUIET && patience(1e6) < 1, "it never gets so patient that moving counts as still"); assert.ok(three(.05, 45) > 1, "tipping it to look"); assert.equal(feel({}, { acceleration: null, accelerationIncludingGravity: null, rotationRate: null }), null, "a laptop that says it's got one and hasn't"); assert.equal(feel({}, { acceleration: { x: null }, accelerationIncludingGravity: { x: null } }), null);
 });
 
 test("twelve people, a room each, and every one of them whole", () => {
