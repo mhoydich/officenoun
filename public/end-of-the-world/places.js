@@ -1,0 +1,66 @@
+/* every place we could find that's called the end of the world. land's end doesn't count.
+   what it says on the sign, what it is, one true thing about it, what the name means, where */
+export const PLACES = [
+  ["Worlds End", "a park in Hingham, Massachusetts", "It closes at sunset.", "", 42.2709, -70.88],
+  ["Worlds End State Park", "a state park in Pennsylvania", "You can rent a cabin.", "", 41.4713, -76.5686],
+  ["Worlds End", "the deepest spot in the Hudson River, by West Point, New York", "Bring a boat.", "", 41.3994, -73.955],
+  ["Worlds End Creek", "a creek in New Jersey", "", "", 39.5696, -74.4085],
+  ["Worlds End Creek", "a creek in Maryland", "", "", 38.3321, -76.1638],
+  ["Fin Del Mundo Canyon", "a canyon in west Texas", "", "Spanish for “end of the world.”", 30.126, -102.8938],
+  ["End of the World", "a ridge in the Sierra Nevada, in California", "It’s half a mile long.", "", 39.0313, -120.5985],
+  ["Finisterre", "a point in New Hampshire", "", "from the Latin for “end of the earth.”", 43.7406, -71.5603],
+  ["Finisterre", "a spot north of Bemidji, Minnesota", "", "from the Latin for “end of the earth.”", 47.6501, -94.8773],
+  ["Finisterre Island", "an island near Vancouver", "", "from the Latin for “end of the earth.”", 49.4179, -123.3093],
+  ["Lac du Bout du Monde", "a lake in Quebec", "", "French for “end of the world.”", 46.96, -72.971],
+  ["Le Bout du Monde", "a cape at the tip of the Gaspé, in Quebec", "", "French for “end of the world.”", 48.7512, -64.161],
+  ["Finisterre Peak", "a mountain in the Canadian Arctic", "Dress warm.", "from the Latin for “end of the earth.”", 79.702, -90.9008],
+  ["World’s End Island", "a rock in Bermuda", "", "", 32.2889, -64.8038],
+  ["Worlds End Gully", "a gully in Jamaica", "", "", 18.011, -77.0994],
+  ["Fin du Monde", "a spot in Haiti", "", "French for “end of the world.”", 19.277, -72.5106],
+  ["Worlds End Reef", "a reef in the Grenadines", "Bring a snorkel.", "", 12.6198, -61.3289],
+  ["Río Fin del Mundo", "a river in Venezuela", "", "Spanish for “end of the world.”", 10.2872, -63.3406],
+  ["Cascada del Fin del Mundo", "a waterfall near Mocoa, Colombia", "It’s a long walk in.", "Spanish for “end of the world.”", 1.0418, -76.5922],
+  ["Fin del Mundo", "a small place in Tucumán, Argentina", "", "Spanish for “end of the world.”", -27.0382, -65.6681],
+  ["Fin del Mundo", "Ushuaia, at the bottom of Argentina", "They’ll stamp your passport, and there’s a train.", "Spanish for “end of the world.”", -54.8108, -68.3159],
+  ["El Fin del Mundo", "a dig in the Sonoran Desert, in Mexico", "People were hunting there about 13,400 years ago.", "Spanish for “end of the world.”", 29.7, -111.7],
+  ["Finisterre", "a village in Coahuila, Mexico", "", "from the Latin for “end of the earth.”", 25.9861, -103.2189],
+  ["Fisterra", "a cape in Galicia, Spain", "The Romans thought this was it. It has a lighthouse.", "from the Latin for “end of the earth.”", 42.8801, -9.2731],
+  ["Finistère", "a whole corner of France", "More than 900,000 people live there.", "from the Latin for “end of the earth.”", 48.2522, -3.9926],
+  ["Phare du Bout du Monde", "a lighthouse on stilts, off La Rochelle, France", "It’s a copy. The original’s in Argentina.", "French for “end of the world.”", 46.1379, -1.1792],
+  ["Cirque du Bout du Monde", "a ring of cliffs in Burgundy, France", "It has parking.", "French for “end of the world.”", 46.983, 4.64],
+  ["End der Welt", "a bus stop in Magglingen, Switzerland", "There’s a restaurant, but it’s closed Tuesdays and Wednesdays.", "German for “end of the world.”", 47.1398, 7.2028],
+  ["Koniec Świata", "a hamlet in Poland", "One person lives there. People kept stealing the sign, so now it’s set in concrete.", "Polish for “end of the world.”", 51.5328, 18.302],
+  ["Verdens Ende", "a point on Tjøme, in Norway", "Norway has four of these.", "Norwegian for “end of the world.”", 59.0583, 10.4071],
+  ["Verdens Ende", "a headland near Kristiansand, Norway", "Norway has four of these.", "Norwegian for “end of the world.”", 58.3538, 7.9076],
+  ["Verdens Ende", "a headland north of Oslo, Norway", "Norway has four of these.", "Norwegian for “end of the world.”", 60.318, 11.2708],
+  ["Verdens Ende", "a point south of Bergen, Norway", "Norway has four of these.", "Norwegian for “end of the world.”", 60.0633, 5.5472],
+  ["Världens ände", "the town of Trosa, Sweden", "It’s a nickname. Trosa is Swedish for underpants.", "Swedish for “end of the world.”", 58.8962, 17.5481],
+  ["Maailmanlopunsaari", "an island in Finland", "", "Finnish for “end of the world island.”", 62.4955, 27.3467],
+  ["Maailmanlopunsaari", "an island in Finland", "Finland has two of these, and a forest.", "Finnish for “end of the world island.”", 61.6738, 24.2035],
+  ["Maailmanloppu", "a forest in Lapland, Finland", "", "Finnish for “end of the world.”", 66.2335, 25.5485],
+  ["World’s End", "a corner of Chelsea, in London", "It’s named after a pub.", "", 51.4819, -0.1797],
+  ["World’s End", "a neighborhood in Enfield, north London", "", "", 51.6575, -0.1095],
+  ["World’s End", "a hamlet in Buckinghamshire, England", "", "", 51.7751, -0.7546],
+  ["World’s End", "a hamlet in Berkshire, England", "", "", 51.4859, -1.3006],
+  ["World’s End", "a neighborhood in Burgess Hill, England", "", "", 50.9657, -0.1145],
+  ["Worlds End", "a hamlet in Worcestershire, England", "", "", 52.2359, -2.2727],
+  ["Worldsend", "the edge of Church Stretton, England", "", "", 52.5362, -2.8097],
+  ["The World’s End", "a pub in Edinburgh", "The city gates used to be right outside.", "", 55.9507, -3.1847],
+  ["Wereldsend", "a water hole in Namibia", "", "Afrikaans for “world’s end.”", -20.2167, 13.9],
+  ["Tianya Haijiao", "a beach near Sanya, China", "It’s on the back of the old two-yuan note.", "Chinese for “the edge of the sky, the corner of the sea.”", 18.3058, 109.3273],
+  ["World’s End", "a cliff in Sri Lanka", "Go before nine. After that it’s all clouds.", "", 6.7832, 80.7929],
+  ["Shiretoko", "a cape at the top of Japan", "Watch for bears.", "Ainu for “the end of the earth.”", 44.3451, 145.3322],
+  ["Ttangkkeut", "the bottom corner of South Korea", "It has a sculpture park.", "Korean for “the end of the earth.”", 34.3195, 126.5897],
+  ["Worlds End", "a farming district in South Australia", "It’s had a school and a post office.", "", -33.8327, 139.0567],
+  ["Worlds End", "a spot in the Snowy Mountains, Australia", "", "", -35.99, 148.3042],
+  ["Worlds End", "a strait in New Zealand", "", "", -41.0883, 173.7702],
+  ["Finisterre Range", "a mountain range in Papua New Guinea", "", "from the Latin for “end of the earth.”", -5.796, 146.0575],
+  ["World’s End", "an island in Antarctica", "Dress warm.", "", -61.8417, -58.0417]
+].map(([name, what, also, means, lat, lon], i) => ({ i, name, what, also, means, lat, lon }));
+const R = 3958.7613, D = Math.PI / 180;
+/* miles, as the crow flies */
+export function miles(a, b, c, d) { const h = Math.sin((c - a) * D / 2) ** 2 + Math.cos(a * D) * Math.cos(c * D) * Math.sin((d - b) * D / 2) ** 2; return 2 * R * Math.asin(Math.min(1, Math.sqrt(h))); }
+/* which way to face, clockwise from north */
+export function bearing(a, b, c, d) { const y = Math.sin((d - b) * D) * Math.cos(c * D), x = Math.cos(a * D) * Math.sin(c * D) - Math.sin(a * D) * Math.cos(c * D) * Math.cos((d - b) * D); return (Math.atan2(y, x) / D + 360) % 360; }
+export const nearest = (lat, lon) => PLACES.map((p) => ({ ...p, mi: miles(lat, lon, p.lat, p.lon), way: bearing(lat, lon, p.lat, p.lon) })).sort((p, q) => p.mi - q.mi);
+export const far = (mi, km) => { const n = km ? mi * 1.609344 : mi, v = n < 9.95 ? Math.round(n * 10) / 10 : Math.round(n); return `${v.toLocaleString("en-US")} ${km ? "km" : v === 1 ? "mile" : "miles"}`; };
