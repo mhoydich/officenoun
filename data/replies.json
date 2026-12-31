@@ -2,6 +2,28 @@
  "paused": false,
  "items": [
   {
+   "id": "chess-1230-10",
+   "to": "2138395913618120787",
+   "who": "kmhoydich",
+   "text": "Bh5. he's gone back one square, since you asked.\n\nhe's still looking at your queen, and the horse is still in the way.\n\nyour move: officenoun.xyz/chess/#g=e2e4e7e5g1f3g8f6-b1c3b8c6f1c4f6e4-c3e4d7d5c4d3d5e4-d3e4f8d6e1g1e8g8-b2b3c8g4h2h3g4h5&v=friend&me=w",
+   "picture": "https://officenoun.xyz/punched/chess-k-10.jpg",
+   "alt": "A blue chessboard where every piece is a Noun. An egg has stepped up to h3, and gray's wizard has gone back one square, from g4 to h5. Gold's horse is still on f3, standing between that wizard and gold's queen on d1. It says: Bh5, he's gone back one square, the horse still can't leave. You're gold, and it's your move.",
+   "leave_out": [],
+   "allow_link": true
+  },
+  {
+   "id": "chess-1230-10-links",
+   "after": "chess-1230-10",
+   "who": "kmhoydich",
+   "text": "while the horse waits\n\nbuild somebody with three friends: officenoun.xyz/no-peeking\npick up all the balls: pointcast.xyz/pickup\nmake something with us: officenoun.xyz/make\nyour tezos art, hung up: pointcast.xyz/collections\nnews from the block: elsegundo.xyz",
+   "picture": "https://officenoun.xyz/no-peeking/og.jpg",
+   "alt": "No peeking. Something is under a striped tea towel on an office desk, with a red clock on the wall and a yellow mug of tea.",
+   "leave_out": [
+    "1247297987711094784"
+   ],
+   "allow_link": true
+  },
+  {
    "id": "pickup-1230",
    "after": "third-shot-2-1230-links",
    "who": "mhoydich",
