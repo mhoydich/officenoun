@@ -29,8 +29,14 @@
           "pins": [
             {
               "title": "another day at the office",
-              "text": "this is office noun, an office staffed by small square people called nouns.\npress something.\nthen say hi at the front desk.",
+              "text": "this is office noun, an office staffed by small square people called nouns.\npress “start your first day” for a private interview and a badge. skip any question.\nthen say hi at the front desk.",
               "buttons": [
+                {
+                  "label": "start your first day",
+                  "emoji": "👋",
+                  "do": "first-day",
+                  "quiet": true
+                },
                 {
                   "label": "get a desk",
                   "emoji": "🪑",
@@ -48,10 +54,6 @@
                   "emoji": "📺",
                   "do": "what-is-on",
                   "quiet": true
-                },
-                {
-                  "label": "first-day guide",
-                  "url": "https://officenoun.xyz/welcome/"
                 },
                 {
                   "label": "stamp a passport",
@@ -87,18 +89,20 @@
           "pins": [
             {
               "title": "hi",
-              "text": "sit anywhere. tell us what you do, or what you had for lunch.\n\nfirst time here? grab a desk or stamp a starter passport while the kettle boils.",
+              "text": "sit anywhere. tell us what you do, or what you had for lunch.\n\nfirst time here? press “start your first day” for a badge and a plan. six private questions. skip any of them.",
               "picture": "https://officenoun.xyz/machine/kudos.jpg",
               "buttons": [
+                {
+                  "label": "start your first day",
+                  "emoji": "👋",
+                  "do": "first-day",
+                  "quiet": true
+                },
                 {
                   "label": "get a desk",
                   "emoji": "🪑",
                   "do": "desk",
                   "quiet": true
-                },
-                {
-                  "label": "first-day guide",
-                  "url": "https://officenoun.xyz/welcome/"
                 },
                 {
                   "label": "stamp a passport",
@@ -115,7 +119,7 @@
           "pins": [
             {
               "title": "the machine",
-              "text": "type a slash and pick one.\n\n/dice\n/fortune\n/rate thing\n/mood how\n/kudos who what\n/what-is-on\n/desk\n/clock-in\n/wall\n/glue words name\n\nwe only rate things.",
+              "text": "type a slash and pick one.\n\n/first-day\n/dice\n/fortune\n/rate thing\n/mood how\n/kudos who what\n/what-is-on\n/desk\n/clock-in\n/wall\n/glue words name\n\nwe only rate things.",
               "buttons": [
                 {
                   "label": "roll the dice",
@@ -399,6 +403,11 @@
     }
   ],
   "commands": [
+    {
+      "type": 1,
+      "name": "first-day",
+      "description": "dress a noun and plan your day. six private questions. skip any of them."
+    },
     {
       "type": 1,
       "name": "dice",

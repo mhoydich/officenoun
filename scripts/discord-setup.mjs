@@ -43,7 +43,7 @@ const ADMINISTRATOR = 1n << 3n;
 const MANAGE_SERVER = 1n << 5n;
 // mention everyone, use external apps: neither is for a stranger
 const NOT_FOR_EVERYONE = (1n << 17n) | (1n << 50n);
-export const ACTIONS = ["dice", "fortune", "desk", "clock-in", "what-is-on"];
+export const ACTIONS = ["dice", "fortune", "desk", "clock-in", "what-is-on", "first-day"];
 const BLOCKED = "that one doesn't go through here. if it's a mistake, tell the front desk.";
 const TRICKS = "office: the usual tricks";
 const block = [{ type: 1, metadata: { custom_message: BLOCKED } }];
@@ -87,11 +87,12 @@ const embedOf = (pin) => ({
   ...(pin.picture ? { image: { url: pin.picture } } : {})
 });
 
-/** A pin's buttons as one action row. */
+/** Keep the private interview on its own row. Other pins keep their layout. */
 export function componentsOf(pin) {
   if (!pin.buttons?.length) return [];
   if (pin.buttons.length > 5) throw new Error(`"${pin.title}" has more than 5 buttons.`);
   const components = pin.buttons.map((b) => {
+    if (b.do === "first-day" && (b.quiet !== true || b.url)) throw new Error("first-day needs a private button");
     if (!b.url && !ACTIONS.includes(b.do)) throw new Error(`"${pin.title}" has a button that does "${b.do}", which isn't a thing.`);
     return {
       type: 2,
@@ -100,12 +101,16 @@ export function componentsOf(pin) {
       ...(b.url ? { style: 5, url: b.url } : { style: 2, custom_id: `m:${b.do}${b.quiet ? ":q" : ""}` })
     };
   });
+  if (pin.buttons[0].do === "first-day") {
+    const rows = [[components[0]], components.slice(1, 3), components.slice(3)];
+    return rows.filter((row) => row.length).map((row) => ({ type: 1, components: row }));
+  }
   return [{ type: 1, components }];
 }
 
 // discord adds ids and such, so only what we chose is compared
 const buttonsIn = (components) =>
-  JSON.stringify((components ?? []).flatMap((row) => row.components ?? []).map((b) => [b.label, b.emoji?.name ?? "", b.url ?? "", b.custom_id ?? ""]));
+  JSON.stringify((components ?? []).map((row) => (row.components ?? []).map((b) => [b.label, b.emoji?.name ?? "", b.url ?? "", b.custom_id ?? ""])));
 
 /** A small Discord client. It waits when told to, and never puts the token in an error. */
 export function client(token, { fetcher = fetch, sleep = (ms) => new Promise((r) => setTimeout(r, ms)) } = {}) {

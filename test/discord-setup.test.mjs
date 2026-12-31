@@ -92,7 +92,7 @@ const run = (api, { guildId, log = () => {}, pictures, readPicture = async () =>
 test("the file has every room, role and command", () => {
   assert.deepEqual(rooms.map((r) => r.name), ["start-here", "rules", "front-desk", "the-machine", "what-everybody-made", "suggestions", "the quiet room", "any-language", "pets", "the-reading-room", "the-arcade", "el-segundo", "yoga", "the-channel", "wallets", "the-coin", "tezos-and-art"]);
   assert.deepEqual(config.roles.map((r) => r.name), ["front desk", "crew", "visitor"]);
-  assert.deepEqual(config.commands.map((c) => c.name), ["dice", "fortune", "rate", "mood", "kudos", "what-is-on", "desk", "clock-in", "wall", "glue"]);
+  assert.deepEqual(config.commands.map((c) => c.name), ["first-day", "dice", "fortune", "rate", "mood", "kudos", "what-is-on", "desk", "clock-in", "wall", "glue"]);
   assert.equal(rooms.find((r) => r.name === "the quiet room").type, "voice");
 });
 
@@ -119,7 +119,7 @@ test("a second run changes nothing but the command upserts", async () => {
   await run(api);
   assert.equal(state.channels.length, config.categories.length + rooms.length);
   assert.equal(state.roles.length, 1 + 3);
-  assert.equal(state.commands.size, 10);
+  assert.equal(state.commands.size, 11);
   const rules = state.channels.find((c) => c.name === "rules");
   const everyone = rules.permission_overwrites.find((o) => o.id === "g");
   assert.ok(BigInt(everyone.deny) & (1n << 11n));
@@ -264,8 +264,17 @@ test("a changed button edits the pin, and only that pin", async () => {
   await run(api);
   assert.equal(state.writes.filter((w) => w.startsWith("PATCH /channels/")).length, 1);
   assert.equal(pinOf(state, "the-channel").components[0].components[0].label, "watch");
-  const ids = componentsOf(rooms[0].pins[0])[0].components.map((b) => b.custom_id ?? b.url);
-  assert.deepEqual(ids, ["m:desk:q", "m:dice:q", "m:what-is-on:q", "https://officenoun.xyz/welcome/", "https://officenoun.xyz/stamps/"]);
+  const ids = componentsOf(rooms[0].pins[0]).flatMap((r) => r.components.map((b) => b.custom_id ?? b.url));
+  assert.deepEqual(ids, ["m:first-day:q", "m:desk:q", "m:dice:q", "m:what-is-on:q", "https://officenoun.xyz/stamps/"]);
+});
+
+test("both entry pins open the same private interview on its own row", () => {
+  for (const name of ["start-here", "front-desk"]) {
+    const rows = componentsOf(rooms.find((r) => r.name === name).pins[0]);
+    assert.deepEqual(rows[0].components.map((b) => b.custom_id), ["m:first-day:q"]);
+    assert.ok(rows.every((row) => row.components.length <= 2));
+  }
+  for (const quiet of [undefined, false]) assert.throws(() => componentsOf({ buttons: [{ do: "first-day", quiet }] }), /private/);
 });
 
 test("pictures are only replaced when asked, and may be missing", async () => {
