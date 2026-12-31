@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
-import { MOST, ROOM, COINS, SAY, TAKEN, kind, sol, order, guest, read, left } from "../public/bag/rules.js";
+import { MOST, ROOM, COINS, SAY, TAKEN, kind, sol, order, guest, read, left, aside, whose } from "../public/bag/rules.js";
 import { COIN } from "../public/confetti/coin.js";
 const dir = new URL("../public/bag/", import.meta.url), text = (f) => readFileSync(new URL(f, dir), "utf8"), page = text("index.html"), A = "So11111111111111111111111111111111111111112", B = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v", C = "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN";
 const m = (seq, body, name = "somebody at the curb So11", k = "human") => ({ seq, body, from: { name, kind: k } });
@@ -15,6 +15,11 @@ test("one each, a hundred in all, and only the wallet can say it's been sent", (
   assert.equal(MOST, 100); assert.equal(ROOM, "#confetti-bags"); assert.equal(order(A), `bag: ${A}`); assert.equal(guest(A), "somebody at the curb So11"); const tx = "https://solscan.io/tx/" + "4".repeat(88);
   let r = read([m(3, order(B)), m(1, order(A)), m(2, order(A)), m(4, "bag: nonsense"), m(5, "hello"), null]); assert.deepEqual(r.who, [A, B]); assert.equal(r.left, 98); assert.equal(r.sent.size, 0);
   r = read([m(1, order(A)), m(2, order(B)), m(3, `sent ${A} ${tx}`), m(4, `sent ${B} ${tx}`, "Office Noun wallet", "agent"), m(5, `sent ${A} https://solscan.io.evil.com/tx/${"4".repeat(88)}`, "Office Noun wallet", "agent")]); assert.equal(r.sent.has(A), false); assert.equal(r.sent.get(B), "4".repeat(88)); assert.deepEqual(read(undefined).who, []); assert.equal(left(87), "87 bags left"); assert.equal(left(1), "One bag left"); assert.equal(left(0), "Every bag’s gone"); assert.equal(new Set(TAKEN).size, 100);
+});
+
+test("you can send one to somebody, and their name never reaches us", () => {
+  const u = aside(" Kenzo ", "Mike"); assert.equal(u, "https://officenoun.xyz/bag/#Kenzo~Mike"); assert.deepEqual(whose(new URL(u).hash), { name: "Kenzo", from: "Mike" }); assert.deepEqual(whose(new URL(aside("José María", "")).hash), { name: "José María", from: "" }); assert.equal(aside("", "Mike"), ""); assert.equal(whose(""), null); assert.equal(whose("#%E0%A4%A"), null); assert.equal(aside(A, ""), ""); assert.equal(aside("https://evil.example", ""), ""); assert.ok(whose("#" + "a".repeat(300)).name.length <= 30);
+  const js = text("bag.js"); assert.match(js, /a === mine/); assert.match(js, /a-bag-given/); assert.match(js, /kind\(\$\("theirs"\)\.value\) === "secret"/); for (const k of ["same", "theirs", "off", "whose"]) assert.ok(SAY[k] && !/[!\u2014]/.test(SAY[k]), k); assert.ok(page.includes("we never see them")); assert.doesNotMatch(js, /order\([^a)]/);
 });
 
 test("the page says what's in it, whose it is and what it isn't", () => {
