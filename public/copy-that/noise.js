@@ -1,0 +1,9 @@
+/* a pencil, a clock and a bell */
+let C = null, out, hiss, pen = null;
+export function wake() { if (!C) { const A = window.AudioContext || window.webkitAudioContext; if (!A) return null; C = new A(); const k = C.createDynamicsCompressor(); out = C.createGain(); out.gain.value = .85; out.connect(k); k.connect(C.destination); hiss = C.createBuffer(1, C.sampleRate * 2, C.sampleRate); const h = hiss.getChannelData(0); let b = 0; for (let i = 0; i < h.length; i++) { const w = Math.random() * 2 - 1; b = b * .72 + w * .28; h[i] = w * .5 + b; } } if (C.state !== "running") C.resume().catch(() => {}); return C; }
+const note = (d, f, vol, len, type = "sine") => { if (!C) return; const t = C.currentTime + .004 + d, o = C.createOscillator(), g = C.createGain(); o.type = type; o.frequency.value = f; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .003); g.gain.setTargetAtTime(0, t + .004, len / 3); o.connect(g); g.connect(out); o.start(t); o.stop(t + len * 2.4); };
+/* how fast the pencil's going, 0 when it's up */
+export function scratch(v) { if (!C) return; if (!pen) { const s = C.createBufferSource(), b = C.createBiquadFilter(), g = C.createGain(); s.buffer = hiss; s.loop = true; b.type = "bandpass"; b.Q.value = .9; b.frequency.value = 2200; g.gain.value = 0; s.connect(b); b.connect(g); g.connect(out); s.start(); pen = { b, g }; } const t = C.currentTime; pen.g.gain.setTargetAtTime(Math.min(.16, v * .11), t, .018); pen.b.frequency.setTargetAtTime(1500 + Math.min(1, v) * 2300, t, .03); }
+export const tick = (last) => { note(0, last ? 1240 : 980, .10, .05, "triangle"); note(.001, 2600, .03, .02); };
+export const bell = () => { [[2093, .2, 1.3], [2780, .1, .9], [4190, .06, .5]].forEach(([f, v, l]) => note(0, f, v, l)); };
+export const slap = () => { note(0, 190, .16, .08); note(.0, 120, .16, .1); };

@@ -27,6 +27,7 @@
   [15, "2027-01-15T00:00:00-08:00", "day-fifteen", "../picture-day/", "comb his hair"],
   [19, "2027-01-19T00:00:00-08:00", "day-nineteen", "../pop-quiz/", "take the quiz"],
   [25, "2027-01-25T00:00:00-08:00", "day-twenty-five", "../spill/", "spill something"],
+  [30, "2027-01-30T00:00:00-08:00", "day-thirty", "../copy-that/", "copy this, quickly"],
   [31, "2027-01-31T00:00:00-08:00", "day-thirty-one", "../end-of-the-world/", "how far are you"]].forEach(function (p) {
   var box = document.querySelector('[data-d="' + p[0] + '"]');
   if (!box || Date.now() < Date.parse(p[1]) || document.getElementById(p[2])) return;
