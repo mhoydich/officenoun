@@ -65,6 +65,10 @@
   {"url": "tez-cast.pages.dev", "from": "tezos", "say": "your wallet, on the air", "about": ["tezos"]},
   {"url": "officenoun.xyz/annual-report/appendix", "from": "office", "say": "four pages in three places", "about": ["game", "desk"]},
   {"url": "officenoun.xyz/kit/nouns", "from": "office", "say": "250 free ui kits", "about": ["make", "art"]},
-  {"url": "officenoun.xyz/concert", "from": "office", "say": "birds you can play", "about": ["music", "play", "art"]}
+  {"url": "officenoun.xyz/concert", "from": "office", "say": "birds you can play", "about": ["music", "play", "art"]},
+    {"url": "officenoun.xyz/credits", "from": "office", "say": "who got you through 2026", "about": ["play", "make", "art"]},
+    {"url": "officenoun.xyz/gm", "from": "office", "say": "send somebody a good morning", "about": ["play", "art"]},
+    {"url": "officenoun.xyz/cancelled", "from": "office", "say": "a meeting that's already cancelled", "about": ["play", "art"]},
+    {"url": "officenoun.xyz/nobody-move", "from": "office", "say": "the sensor's in your phone", "about": ["play", "game"]}
  ]
 }
