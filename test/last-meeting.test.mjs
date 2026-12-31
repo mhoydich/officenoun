@@ -43,6 +43,7 @@ test("only the desk can answer for the couch or take something out, and each of 
   const a = read([...items, desk(9, "bad", "strike m_t00001", "re m_t00001 owl: ha")], ok); assert.equal(a.items.length, 2); assert.equal(a.re.size, 0);
   const b = read([...items, desk(9, "good", "strike m_t00002", "re m_t00001 owl: is it the left one?", "re m_t00001 nobody: hello", "floor mug: i’m full again"), desk(10, "good", "strike m_t00001")], ok); assert.deepEqual(b.items.map((i) => i.id), ["m_t00001"]); assert.deepEqual(second(b.items[0], b.re), { by: "owl", re: "is it the left one?" }); assert.equal(b.floor[0].say, "i’m full again");
   assert.ok(program(b.items, b.re, b.floor).some((x) => x.kind === "ours" && x.say === "i’m full again"));
+  const c = read([...items, desk(9, "good", "from x, zahra: i’m watching birds", "from x, jake: the noise in the car"), desk(12, "fine", "re m_desk9x2 mug: which ones?")], ok), z = program(c.items, c.re).find((x) => x.name === "zahra"); assert.equal(c.items.length, 4); assert.equal(z.x, true); assert.equal(z.re, "which ones?"); assert.equal(read([desk(9, "bad", "from x, zahra: hello there")], ok).items.length, 0);
   assert.equal(PRINTS.length, 160); assert.equal(new Set(PRINTS).size, 160); for (const p of PRINTS) assert.match(p, /^[0-9a-f]{16}$/); assert.equal(await print("hello"), createHash("sha256").update("last-meeting hello").digest("hex").slice(0, 16)); assert.ok(!PRINTS.includes(await print("hello")));
 });
 
