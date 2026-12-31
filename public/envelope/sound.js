@@ -1,0 +1,10 @@
+/* paper */
+let ac = null, hiss = null, bus = null, rub = null;
+export const wake = () => { if (!ac) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return; ac = new C(); hiss = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate); const d = hiss.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; bus = ac.createDynamicsCompressor(); bus.connect(ac.destination); } if (ac.state === "suspended") ac.resume(); };
+const on = () => ac && ac.state === "running";
+const puff = (f, q, long, loud, at = 0, to = f) => { const t = ac.currentTime + at, s = ac.createBufferSource(), b = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = hiss; b.type = "bandpass"; b.frequency.setValueAtTime(f, t); b.frequency.exponentialRampToValueAtTime(to, t + long); b.Q.value = q; g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(loud, t + long * .35); g.gain.exponentialRampToValueAtTime(.0008, t + long); s.connect(b).connect(g).connect(bus); s.start(t, Math.random() * 1.4, long + .03); };
+const note = (f, long, loud, at = 0) => { const t = ac.currentTime + at, o = ac.createOscillator(), g = ac.createGain(); o.type = "triangle"; o.frequency.value = f; g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(loud, t + .006); g.gain.exponentialRampToValueAtTime(.0006, t + long); o.connect(g).connect(bus); o.start(t); o.stop(t + long + .02); };
+/* the window going over the paper. the faster it goes the more you hear it */
+export const slide = (v) => { if (!on()) return; if (!rub) { const s = ac.createBufferSource(), b = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = hiss; s.loop = true; b.type = "bandpass"; b.frequency.value = 2600; b.Q.value = .6; g.gain.value = 0; s.connect(b).connect(g).connect(bus); s.start(); rub = g; } rub.gain.setTargetAtTime(Math.min(.09, v), ac.currentTime, .03); };
+export const post = () => { if (!on()) return; puff(700, .7, .3, .2, 0, 2600); puff(1900, .7, .26, .13, .3, 500); };
+export const found = () => { if (!on()) return; [523, 659, 784].forEach((f, i) => note(f, .6, .11, i * .07)); };

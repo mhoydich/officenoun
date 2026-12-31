@@ -21,6 +21,7 @@
   [8, "2027-01-08T00:00:00-08:00", "day-eight", "../any-notes/", "be the client"],
   [9, "2027-01-09T00:00:00-08:00", "day-nine", "../cabinet/", "play the cabinet"],
   [10, "2027-01-10T00:00:00-08:00", "day-ten", "../is-this-the-line/", "get in line"],
+  [11, "2027-01-11T00:00:00-08:00", "day-eleven", "../envelope/", "read the envelope"],
   [12, "2027-01-12T00:00:00-08:00", "day-twelve", "../agree/", "read the terms"]].forEach(function (p) {
   var box = document.querySelector('[data-d="' + p[0] + '"]');
   if (!box || Date.now() < Date.parse(p[1]) || document.getElementById(p[2])) return;
