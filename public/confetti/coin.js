@@ -1,6 +1,6 @@
 /* the coin, once there is one. until then nothing about it shows.
    ours, on solana. we made it, we hold some, and it promises nothing. */
-export const COIN = "";
+export const COIN = "FGynw1VXDf27jfNoFsR3KWf5Vrc8psYFNrvETb8F7GpR";
 /* the money part isn't for people in the UK or in mainland China. a clock's the only thing we've got to go by, and we don't send it anywhere */
 const AWAY = /^(Europe\/(London|Belfast|Jersey|Guernsey|Isle_of_Man)|GB|GB-Eire|Asia\/(Shanghai|Urumqi|Chongqing|Chungking|Harbin|Kashgar)|PRC)$/;
 export const real = (a) => /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(a || ""), away = (zone) => AWAY.test(String(zone || "")), pump = (a) => `https://pump.fun/coin/${a}`;
