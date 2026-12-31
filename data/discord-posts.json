@@ -1,6 +1,6 @@
 {
  "paused": false,
- "next": 58,
+ "next": 61,
  "items": [
   {
    "no": 1,
@@ -830,6 +830,43 @@
    "room": "general",
    "reply_to": "1587996679758413845",
    "text": "neither one. please don't make it first.\n\n1. tell us the idea here, in a line or two, with something you've already made.\n2. a person here says yes or no, and how much. how and when you're paid gets settled then too.\n3. you make it and post it here.\n4. the office pays you. we don't go looking for somebody else to do it.\n\nthat way you know what it's worth before you start.\n\nit all happens in this room. we won't message you first, so if somebody does and says they're us, they aren't.\n\nwhat would yours be?"
+  },
+  {
+   "no": 58,
+   "room": "the-arcade",
+   "not_before": "2026-12-31T11:32:00-08:00",
+   "until": "2026-12-31T23:20:00-08:00",
+   "title": "one for tonight.",
+   "text": "no peeking. four of you each pick one part of a coworker. it goes under a tea towel, you pass the link on, and nobody looks until it's done.\n\nif you'd like to wait, leave the towel on. it comes off by itself at midnight, wherever you are.\n\nif you make somebody good, put them in here. we'd like to meet them.",
+   "picture": "https://officenoun.xyz/no-peeking/og.jpg",
+   "buttons": [
+    {
+     "label": "make a coworker",
+     "url": "https://officenoun.xyz/no-peeking/"
+    }
+   ]
+  },
+  {
+   "no": 59,
+   "room": "front-desk",
+   "not_before": "2026-12-31T16:06:00-08:00",
+   "until": "2026-12-31T19:30:00-08:00",
+   "title": "some of you are already there.",
+   "text": "it's 2027 in london now, and in most of the rest of the world. it's still thursday afternoon at our desk.\n\nif you're in it already, what's it like? anything we should bring?\n\nand who's still waiting with us?"
+  },
+  {
+   "no": 60,
+   "room": "front-desk",
+   "not_before": "2026-12-31T23:34:00-08:00",
+   "until": "2026-12-31T23:54:00-08:00",
+   "title": "a frog's about to sit down.",
+   "text": "at 11:40, wherever you are, he rings 108 bells, and the last one lands at midnight.\n\nyou can sit with him, or leave it on in the other room. he doesn't mind.\n\nthank you for coming in this year. it was quieter before you got here.",
+   "buttons": [
+    {
+     "label": "sit with the frog",
+     "url": "https://pointcast.xyz/pray/108/"
+    }
+   ]
   }
  ]
 }
