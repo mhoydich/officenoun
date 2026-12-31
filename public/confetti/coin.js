@@ -1,0 +1,10 @@
+/* the coin, once there is one. until then nothing about it shows.
+   ours, on solana. we made it, we hold some, and it promises nothing. */
+export const COIN = "";
+/* the money part isn't for people in the UK or in mainland China. a clock's the only thing we've got to go by, and we don't send it anywhere */
+const AWAY = /^(Europe\/(London|Belfast|Jersey|Guernsey|Isle_of_Man)|GB|GB-Eire|Asia\/(Shanghai|Urumqi|Chongqing|Chungking|Harbin|Kashgar)|PRC)$/;
+export const real = (a) => /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(a || ""), away = (zone) => AWAY.test(String(zone || "")), pump = (a) => `https://pump.fun/coin/${a}`;
+export function show($, address = COIN, zone = Intl.DateTimeFormat().resolvedOptions().timeZone) {
+  if (!real(address)) return false; const far = away(zone); $("coin").hidden = false; $("how").hidden = far; $("notyou").hidden = !far; if (far) return true;
+  $("address").textContent = address; $("pump").href = pump(address); $("copy").addEventListener("click", async () => { try { await navigator.clipboard.writeText(address); $("copy").textContent = "Copied"; setTimeout(() => { $("copy").textContent = "Copy the address"; }, 1800); } catch { $("copy").textContent = "Hold it to copy it"; } }); return true;
+}
