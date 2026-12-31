@@ -1,0 +1,19 @@
+/* knocks, footsteps, curtains, birds and a small piano. the phone makes all of it */
+let A = null, out, wet; const NT = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }, hz = (n) => 440 * 2 ** ((NT[n[0]] + (n.includes("#") ? 1 : 0) - 9) / 12 + Number(n.at(-1)) - 4);
+export function wake() {
+  try { if (!A) { A = new (window.AudioContext || window.webkitAudioContext)(); out = A.createDynamicsCompressor(); out.threshold.value = -16; out.connect(A.destination); const n = A.sampleRate * 1.3 | 0, b = A.createBuffer(2, n, A.sampleRate); for (let c = 0; c < 2; c++) { const d = b.getChannelData(c); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / n * 6); } const v = A.createConvolver(); v.buffer = b; wet = A.createGain(); wet.gain.value = .28; wet.connect(v); v.connect(out); } if (A.state !== "running") A.resume(); } catch { A = null; }
+}
+export const hush = () => { try { A?.suspend(); } catch { /* fine */ } };
+const env = (t, g, d, a = .003) => { const e = A.createGain(); e.gain.setValueAtTime(0, t); e.gain.linearRampToValueAtTime(g, t + a); e.gain.exponentialRampToValueAtTime(.0001, t + d); e.connect(out); e.connect(wet); return e; };
+function tone(t, f0, f1, d, g, type = "sine") { const o = A.createOscillator(); o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + d); o.connect(env(t, g, d)); o.start(t); o.stop(t + d + .05); }
+let nb = null; function hiss(t, f, q, d, g, f2) { if (!nb) { nb = A.createBuffer(1, A.sampleRate, A.sampleRate); const x = nb.getChannelData(0); for (let i = 0; i < x.length; i++) x[i] = Math.random() * 2 - 1; } const s = A.createBufferSource(), b = A.createBiquadFilter(); s.buffer = nb; s.loop = true; b.type = "bandpass"; b.frequency.setValueAtTime(f, t); if (f2) b.frequency.exponentialRampToValueAtTime(f2, t + d); b.Q.value = q; s.connect(b); b.connect(env(t, g, d, .01)); s.start(t, Math.random()); s.stop(t + d + .05); }
+const go = (f) => (...a) => { if (A && A.state !== "closed") try { f(A.currentTime + .02, ...a); } catch { /* quiet, then */ } };
+export const knock = go((t) => { for (const d of [0, .27]) { tone(t + d, 190, 105, .13, .8); tone(t + d, 420, 300, .05, .25, "triangle"); hiss(t + d, 1200, .8, .05, .4); } });
+export const steps = go((t, d) => { for (let i = 0; i < 4; i++) { tone(t + d * (i + .9) / 4, 150, 80, .07, .22); hiss(t + d * (i + .9) / 4, 700, .7, .05, .12); } });
+export const curtain = go((t) => { hiss(t, 900, .6, .7, .34, 2100); for (let i = 0; i < 14; i++) tone(t + i * .036 + Math.random() * .01, 2600 + Math.random() * 900, 2300, .04, .05, "triangle"); });
+export const birds = go((t) => { for (let k = 0; k < 7; k++) { const a = t + k * .75 + Math.random() * .5, f = 2700 + Math.random() * 1700; for (let i = 0; i < 2 + Math.random() * 4; i++) tone(a + i * .12, f * (1 + .05 * i * (-1) ** i), f * (i % 2 ? 1.22 : .84), .1, .035); } });
+const key = (t, n, d, g) => { const f = hz(n); [[1, 1], [2, .5], [3, .25], [4, .12]].forEach(([h, a]) => tone(t, f * h, f * h * .999, d / (1 + h * .35), g * a)); };
+export const tune = go((t, up = 0) => { const T = 2 ** (up / 12), k = (n, b, d, g) => { const f = hz(n) * T; [[1, 1], [2, .5], [3, .25], [4, .12]].forEach(([h, a]) => tone(t + b, f * h, f * h * .999, d / (1 + h * .35), g * a)); }; ["C5", "E5", "G5"].forEach((n, i) => k(n, i * .14, 1.8, .16)); k("C6", .56, 1.8, .16); k("B5", .84, 1.6, .15); k("G5", 1.12, 1.8, .15); for (const n of ["C3", "G3", "E4"]) k(n, 0, 2.2, .1); [[1.68, "F3 C4 A4 E5"], [2.52, "G3 D4 B4 F5"], [3.36, "C3 G3 C5 E5 G5"]].forEach(([b, c]) => c.split(" ").forEach((n, i) => k(n, b + i * .035, 2, .1))); });
+export const night = go((t) => { ["E4", "C4", "A3", "E3"].forEach((n, i) => key(t + i * .42, n, 2.4, .12)); });
+export const nope = go((t) => { key(t, "E4", .5, .16); key(t + .22, "C4", 1, .16); });
+export const pop = go((t) => { tone(t, 420, 760, .09, .22, "triangle"); });
