@@ -25,5 +25,10 @@ test("putting yours in with everybody's", () => {
 test("the page", () => {
   assert.equal(page.match(/<h1/g).length, 1); assert.doesNotMatch(page + text("credits.js") + text("roll.js") + text("sound.js") + text("cinema.js"), /—|<script>|style="|onclick|OFFICENOUN\b|\bmouse\b/); for (const s of ["Who got you through 2026?", "Georges Seurat", "437654", "We don’t see them", "public board", "not part of Nouns DAO", "fonts.txt"]) assert.ok(page.includes(s), s);
   assert.match(text("credits.css"), /overflow-x:clip/); assert.match(text("fonts.txt"), /Open Font License/); assert.match(text("fonts.txt"), /Sorkin Type/); assert.doesNotMatch(text("credits.js"), /innerHTML/); assert.equal((text("credits.js").match(/fetch\(/g) || []).length, 1, "only the one button sends anything");
-  assert.deepEqual(readdirSync(dir).sort(), ["card.jpg", "cinema.js", "credits.css", "credits.js", "fonts.txt", "front.webp", "gas.webp", "index.html", "marquee.woff2", "roll.js", "sound.js"]); assert.ok(statSync(new URL("front.webp", dir)).size < 160000);
+  assert.deepEqual(readdirSync(dir).sort(), ["card.jpg", "cinema.js", "credits.css", "credits.js", "fonts.txt", "front.webp", "gas.webp", "index.html", "marquee.woff2", "roll.js", "sound.js", "the-end"]); assert.ok(statSync(new URL("front.webp", dir)).size < 160000);
+});
+
+test("the last frame, for whoever wants to keep it", () => {
+  const d = new URL("the-end/", dir), t = JSON.parse(readFileSync(new URL("token.json", d), "utf8")); assert.deepEqual(readdirSync(d).sort(), ["big.jpg", "loop.mp4", "still.png", "thumb.jpg", "token.json"]); assert.equal(t.name, "The End, 2026"); assert.equal(t.rights, "CC0 1.0"); assert.equal(t.decimals, 0); assert.doesNotMatch(JSON.stringify(t), /\$[A-Z]{4,}|\u2014/);
+  for (const f of t.formats) { assert.ok(f.uri.startsWith(HOME + "the-end/")); assert.equal(f.fileSize, statSync(new URL(f.uri.split("/").at(-1), d)).size); }
 });
