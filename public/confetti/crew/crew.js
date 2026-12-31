@@ -1,0 +1,30 @@
+/* the confetti crew. twenty-five nouns, one clocks in every fifteen minutes. at: pacific time on december 31.
+   h: the big words. s: what they say. job: what's on the card. every fact here was looked up twice. */
+export const CREW = [
+  { at: "11:00", head: "earth", body: "blue sky", glasses: "square black", h: ["we’re trying to hit", "a billion people", "with confetti."], s: "one each.", job: "the goal", wall: "#16224f", hot: 1 },
+  { at: "11:15", head: "hardhat", body: "orange", glasses: "square black", h: ["confetti dispersal", "engineer", "is a real job."], s: "i trained for this.", job: "dispersal", wall: "#8fb4ff", hot: 1 },
+  { at: "11:30", head: "pillow", body: "green", glasses: "square red", h: ["confetti is what", "fell out of", "a silkworm’s bed."], s: "milan, 1875.", job: "bedding", wall: "#ffd9c7", hot: 2 },
+  { at: "1:00", head: "moon", body: "teal", glasses: "square orange", h: ["3,000 people swept", "new york all night.", "then it was morning."], s: "1945.", job: "the night shift", wall: "#0f1a42", hot: 2 },
+  { at: "1:15", head: "ufo", body: "purple", glasses: "square teal", h: ["10,000 drones.", "nothing to sweep up."], s: "you’re welcome.", job: "the sky", wall: "#101b41", hot: 1 },
+  { at: "1:30", head: "peanut", body: "red", glasses: "square blue", h: ["in italy,", "confetti’s", "an almond."], s: "i’m a peanut.", job: "the italian desk", wall: "#d9efe2", hot: 2 },
+  { at: "2:45", head: "wallsafe", body: "grayscale 9", glasses: "square red", h: ["read your", "confetti."], s: "i can’t discuss it.", job: "security", wall: "#e4dcc6", hot: 1 },
+  { at: "3:00", head: "cheese", body: "red", glasses: "square black", h: ["paris has done this", "on new year’s eve", "since 1885."], s: "it’s midnight there.", job: "the paris office", wall: "#22306e", hot: 2 },
+  { at: "3:15", head: "blueberry", body: "gold", glasses: "square red", h: ["twelve grapes,", "one for each bong."], s: "i’m filling in.", job: "the madrid office", wall: "#ffe3a8", hot: 1 },
+  { at: "3:30", head: "noodles", body: "green", glasses: "square black", h: ["he made the", "pro bowl."], s: "in the garage.", job: "bowls", wall: "#c9dcff", hot: 1 },
+  { at: "5:00", head: "star sparkles", body: "purple", glasses: "square black", h: ["the confetti’s got", "writing on it."], s: "i read them all.", job: "wishes", wall: "#1a2558", hot: 1 },
+  { at: "5:15", head: "chameleon", body: "teal", glasses: "square orange", h: ["he sorts it", "by color.", "we think."], s: "over here.", job: "sorting", wall: "#79d3bd", hot: 2 },
+  { at: "5:30", head: "drill", body: "gold", glasses: "square black", h: ["1886: the first", "ticker tape parade.", "17 days later:"], s: "the hole punch.", job: "holes", wall: "#ffe6cf", hot: 2 },
+  { at: "5:45", head: "doughnut", body: "blue sky", glasses: "square red", h: ["the bit that falls", "out has a name."], s: "it’s a chad.", job: "the middle", wall: "#ffd0da", hot: 1 },
+  { at: "6:00", head: "robot", body: "grayscale 9", glasses: "square red", h: ["can a robot", "do this job?"], s: "since eleven.", job: "everything, apparently", wall: "#dfe5f5", hot: 1 },
+  { at: "6:15", head: "calculator", body: "red", glasses: "square black", h: ["counting to a billion", "takes 31 years."], s: "one.", job: "counting", wall: "#fff0c9", hot: 1 },
+  { at: "6:30", head: "fan", body: "teal", glasses: "square red", h: ["who turned on", "the fan."], s: "define “on”.", job: "air", wall: "#f3dfe8", hot: 1 },
+  { at: "6:45", head: "unicorn", body: "purple", glasses: "square teal", h: ["confetti leaves.", "glitter", "moves in."], s: "just a little?", job: "not glitter", wall: "#efe2ff", hot: 2 },
+  { at: "7:15", head: "helicopter", body: "orange", glasses: "square blue", h: ["it doesn’t fall.", "it spins."], s: "i do it on purpose.", job: "coming down slowly", wall: "#bfe0f5", hot: 1 },
+  { at: "7:30", head: "calendar", body: "red", glasses: "square black", h: ["december 30 is", "the emergency day."], s: "so’s tuesday.", job: "planning", wall: "#e6ecd6", hot: 1 },
+  { at: "7:45", head: "mailbox", body: "blue sky", glasses: "square black", h: ["if the card feels", "a bit thick,", "open it outside."], s: "trust me.", job: "the mail", wall: "#ffe0c2", hot: 2 },
+  { at: "8:00", head: "box", body: "green", glasses: "square red", h: ["the losing team’s", "confetti never", "leaves the box."], s: "next year.", job: "the other box", wall: "#d5dbea", hot: 2 },
+  { at: "8:15", head: "treasurechest", body: "purple", glasses: "square black", h: ["there are 1,447", "kinds of confetti", "in one house."], s: "i’ve got four.", job: "collecting", wall: "#f5e0b8", hot: 2 },
+  { at: "8:30", head: "cordlessphone", body: "red", glasses: "square black", h: ["go confetti.", "go confetti.", "go confetti."], s: "thirty minutes.", job: "the call", wall: "#141f4b", hot: 2 },
+  { at: "9:45", head: "lint", body: "teal", glasses: "square orange", h: ["you’ll find a piece", "of it in march."], s: "hi.", job: "march", wall: "#e9e4dc", hot: 1 },
+];
+export const MOST = 1000000000;
