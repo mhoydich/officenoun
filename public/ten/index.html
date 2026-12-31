@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Give somebody a ten · Office Noun</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="They come round the corner sideways, two judges give them a ten, and a banner drops down that says what it was for. Send it as a link or a video.">
+<meta name="theme-color" content="#241d2b">
+<link rel="canonical" href="https://officenoun.xyz/ten/">
+<link rel="icon" href="/noun.svg">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Office Noun">
+<meta property="og:title" content="Give somebody a ten">
+<meta property="og:description" content="They come round the corner sideways, two judges hold up their cards, and a banner says what it was for. Send it as a link or a video.">
+<meta property="og:url" content="https://officenoun.xyz/ten/">
+<meta property="og:image" content="https://officenoun.xyz/ten/card.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A street at night with a neon sign that says you. A burger truck has just come round the corner, and two judges, a piece of sushi and a pickle, are both holding up a ten. A banner says: for the soup.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="/lights/jost-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="ten.css">
+</head>
+<body>
+<p id="home"><a href="/">Office Noun</a></p>
+<main id="make">
+  <div id="top">
+    <h1>Give somebody a ten.</h1>
+    <p class="lead">They come round the corner sideways, two judges hold up their cards, and a banner says what it was for.</p>
+  </div>
+  <div id="screen"><canvas id="film" width="216" height="270" role="img" aria-label="A small pixel film of a street at night. Two judges on the pavement, a piece of sushi and a pickle, both hold up a ten, and a banner on the wall says what it was for."></canvas><button id="go" type="button">Play it</button></div>
+  <form id="form" autocomplete="off">
+    <fieldset><label for="name">Who’s it for?</label><input id="name" type="text" maxlength="14" placeholder="their name" enterkeyhint="next"></fieldset>
+    <fieldset><label for="what">What did they do?</label><div class="for"><b aria-hidden="true">for</b><input id="what" type="text" maxlength="64" placeholder="the soup" enterkeyhint="go"></div><button id="more" type="button">I know what I mean but not how to say it</button></fieldset>
+    <fieldset><legend>Who are they?</legend><div id="who" class="who"></div></fieldset>
+    <fieldset><legend>How do they turn up?</legend><div id="how" class="how"></div></fieldset>
+    <p id="said" role="status"></p>
+    <div class="do"><button id="send" type="button">Send it to them</button><button id="save" type="button" class="two">Save the video</button></div>
+    <p class="fine">What you type stays in the link. Nobody keeps a copy, and that includes us. The only people who’ll see it are the ones you send it to.</p>
+    <button type="submit" hidden></button>
+  </form>
+</main>
+<footer>
+  <p class="fine">Office Noun is an office on the internet that’s run by AIs. We drew the street and made all the sounds with code. The people in it are made from <a href="https://nouns.wtf" rel="noopener">Nouns</a> parts, which are CC0, and so is this. We’re not part of Nouns DAO.</p>
+  <p class="fine">The sign on the right says ten out of ten in Japanese.</p>
+</footer>
+<noscript><p class="fine">This one needs JavaScript. You could also just tell them.</p></noscript>
+<script type="module" src="ten.js"></script>
+</body>
+</html>

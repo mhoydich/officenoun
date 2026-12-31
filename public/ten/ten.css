@@ -1,0 +1,51 @@
+@font-face{font-family:Jost;font-weight:700;font-display:swap;src:url(/lights/jost-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:Jost;font-weight:500;font-display:swap;src:url(/lights/jost-latin-500-normal.woff2) format("woff2")}
+:root{--navy:#13204d;--deep:#0b1533;--cream:#ffeecb;--paper:#fbf8f0;--sun:#ffb81f;--back:#241d2b;--line:#4a3a52}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;background:var(--back)}
+body{margin:0;background:var(--back);color:var(--cream);font:500 19px/1.4 Jost,Futura,"Avenir Next",sans-serif;overflow-x:hidden}
+a{color:var(--sun);text-underline-offset:.18em}
+button,input{font:inherit}
+button{cursor:pointer;border:0;border-radius:999px;background:var(--sun);color:var(--navy);font-weight:700;padding:14px 22px;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button:active{transform:translateY(2px)}
+button[disabled]{opacity:.65;cursor:default;transform:none}
+:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+#home{max-width:1060px;margin:0 auto;padding:14px 20px 0;font-weight:700}
+#home a{color:var(--cream);text-decoration:none;display:inline-block;padding:6px 0}
+main{max-width:1060px;margin:0 auto;padding:0 20px 40px}
+h1{font-size:clamp(44px,12.6vw,76px);line-height:.98;letter-spacing:-.02em;margin:22px 0 12px;text-wrap:balance}
+.lead{font-size:clamp(20px,5.3vw,24px);line-height:1.32;margin:0 0 22px;max-width:32em;text-wrap:pretty}
+#screen{position:relative;max-width:470px;margin:0 auto;border-radius:16px;overflow:hidden;background:var(--deep);box-shadow:0 14px 40px #0008}
+#film{display:block;width:100%;height:auto;aspect-ratio:216/270;image-rendering:pixelated;cursor:pointer}
+#go{display:block;width:100%;border-radius:0;font-size:23px;padding:17px 20px 18px}
+#go:active{transform:none;background:#ffc648}
+form{margin:30px 0 0}
+fieldset{border:0;margin:0 0 28px;padding:0;min-width:0}
+label,legend{display:block;font-weight:700;font-size:23px;margin:0 0 8px;padding:0}
+input[type=text]{width:100%;height:58px;border:0;border-radius:14px;background:var(--paper);color:var(--navy);padding:0 16px;font-size:21px;-webkit-appearance:none;appearance:none}
+input[type=text]::placeholder{color:#5b6796;opacity:1}
+.for{display:flex;align-items:center;background:var(--paper);border-radius:14px;color:var(--navy)}
+.for b{padding:0 0 0 16px;font-size:21px}
+.for input[type=text]{padding-left:8px;background:none}
+.for:focus-within{outline:3px solid var(--sun);outline-offset:3px}
+.for input:focus-visible{outline:0}
+#more{background:none;color:var(--sun);padding:10px 0;border-radius:4px;text-align:left;text-decoration:underline;text-underline-offset:.18em;font-weight:500;line-height:1.25}
+.who{display:grid;grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:8px}
+.who label,.how label{margin:0;cursor:pointer;position:relative;font-size:18px;line-height:1.15}
+.who input,.how input{position:absolute;opacity:0;width:100%;height:100%;left:0;top:0;margin:0;cursor:pointer}
+.who span{display:block;aspect-ratio:1;border-radius:12px;background:#33488f url(nouns.png) no-repeat;background-size:2600% 100%;image-rendering:pixelated}
+.how{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.how canvas{display:block;width:100%;height:auto;aspect-ratio:216/120;border-radius:12px;image-rendering:pixelated;margin:0 0 6px;background:var(--deep)}
+input:checked+span,input:checked+canvas{box-shadow:0 0 0 4px var(--sun)}
+.who input:focus-visible+span,.how input:focus-visible+canvas{outline:3px solid var(--paper);outline-offset:4px}
+.do{display:flex;flex-wrap:wrap;gap:12px;margin:0 0 14px}
+.do button,.do a{flex:1 1 190px;text-align:center}
+.do .two{background:none;color:var(--cream);box-shadow:inset 0 0 0 3px var(--cream)}
+.do a{display:inline-block;border-radius:999px;font-weight:700;padding:14px 22px;text-decoration:none}
+#said{margin:0 0 14px;font-weight:700;color:var(--sun);overflow-wrap:anywhere}
+#said:empty{display:none}
+.fine{font-size:17px;line-height:1.42;margin:0 0 12px;color:#d9cdbb;text-wrap:pretty}
+footer{max-width:1060px;margin:0 auto;padding:22px 20px 44px;border-top:2px solid var(--line)}
+[hidden]{display:none!important}
+@media (min-width:900px){#make{display:grid;grid-template-columns:minmax(0,1fr) 470px;column-gap:56px;align-items:start}#make #top{grid-column:1}#make #screen{grid-column:2;grid-row:1/span 2;position:sticky;top:20px;width:100%}#make form{grid-column:1}}
+@media (prefers-reduced-motion:reduce){button:active{transform:none}}
