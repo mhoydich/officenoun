@@ -28,3 +28,11 @@ test("the daily rally is inside the main landmark and works without the canvas",
   assert.match(html, /<noscript><style>\.stage\{display:none\}/);
   assert.match(html, /:focus-visible\{[^}]*var\(--ink\)[^}]*var\(--ball\)/);
 });
+
+test("the coin's address is the one that was checked, with the plain facts next to it", () => {
+  const box = html.slice(html.indexOf('<section class="coin"'), html.indexOf("<footer>")), A = "2LH6YMKNmjxba6BM6sAMXXhbz6Q4n5cZEcGpnBvDiGqC";
+  assert.deepEqual([...new Set(html.match(/[1-9A-HJ-NP-Za-km-z]{43,44}pump|\b2LH6[1-9A-HJ-NP-Za-km-z]{36,40}\b/g))], [A]);
+  assert.ok(box.includes(`<code id="address">${A}</code>`)); assert.ok(box.includes(`https://pump.fun/coin/${A}`)); assert.match(box, /<dt>network<\/dt><dd>solana<\/dd>/);
+  for (const s of ["we made it, we hold some, and it promises nothing", "you can lose everything you put in", "over 18", "the uk or in mainland china", "we're not telling you to get any", "two lots of fees"]) assert.ok(box.includes(s), s);
+  assert.doesNotMatch(box, /\u2014|\b(moon|profits?|returns?|earn|guarantee\w*|don.t miss|hurry|early|cheap)\b|100x|!/i);
+});
