@@ -1,5 +1,5 @@
 import { Chess } from '../rules.js'
-import { puzzles } from './puzzles.js'
+import { boardFor, puzzles } from './puzzles.js'
 
 const $ = id => document.getElementById(id)
 const names = {k:'king',q:'queen',r:'rook',b:'bishop',n:'knight',p:'pawn'}
@@ -9,7 +9,7 @@ const count = puzzles.length
 const solved = new Set()
 const cells = [], dots = []
 const number = i => String(i+1).padStart(2,'0')
-let game, puzzle, index, selected, options, outcome, last, focusSquare
+let game, puzzle, index, selected, options, outcome, last, focusSquare, shownDay
 
 const board = $('board')
 for (let k=0; k<64; k++) {
@@ -173,7 +173,10 @@ function reset() {
 
 function openPuzzle() {
   const n = Number(location.hash.slice(1))
-  index = Number.isInteger(n) && n>=1 && n<=count ? n-1 : 0
+  const today = boardFor(new Date())
+  index = Number.isInteger(n) && n>=1 && n<=count ? n-1 : today
+  shownDay = new Date().toDateString()
+  $('today').hidden = index!==today
   $('notice').textContent = ''
   $('permalink').hidden = true
   puzzle = puzzles[index]
@@ -242,3 +245,7 @@ window.addEventListener('hashchange', () => {
   $('jump').focus({preventScroll:true})
 })
 openPuzzle()
+// A tab left open overnight moves on to the new day's board, unless it was opened on a particular puzzle.
+document.addEventListener('visibilitychange', () => {
+  if(!document.hidden && !location.hash && shownDay!==new Date().toDateString()) openPuzzle()
+})

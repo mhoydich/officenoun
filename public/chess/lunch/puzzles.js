@@ -1,4 +1,12 @@
 // Numbered in playing order. The first seven positions also open on the full board.
+// One of these is today's board. The first was December 31, 2026, and after the last one they go round again.
+const firstDay = Date.UTC(2026,11,31)
+export function boardFor(date) {
+  // Whole calendar days where the player is, so a clock change can't skip or repeat one.
+  const day = Math.round((Date.UTC(date.getFullYear(),date.getMonth(),date.getDate())-firstDay)/864e5)
+  return ((day%puzzles.length)+puzzles.length)%puzzles.length
+}
+
 export const puzzles = [
   {
     "title": "The missing queen",
@@ -128,6 +136,7 @@ export const puzzles = [
   },
   {
     "title": "Crowded elevator",
+    "copy": "everybody got in. now nobody can get out.",
     "fen": "6rk/6pp/8/6N1/8/8/6PP/2R3K1 w - - 3 38",
     "uci": "g5f7",
     "san": "Nf7#",
@@ -138,6 +147,7 @@ export const puzzles = [
   },
   {
     "title": "Top floor",
+    "copy": "lovely view. no stairs.",
     "fen": "2k5/1ppp4/8/8/n3N3/8/6P1/5RK1 w - - 1 42",
     "uci": "f1f8",
     "san": "Rf8#",
@@ -148,6 +158,7 @@ export const puzzles = [
   },
   {
     "title": "Two signatures",
+    "copy": "it only counts if we both sign.",
     "fen": "5rk1/3n1ppp/8/8/8/7Q/2B3P1/6K1 w - - 2 36",
     "uci": "h3h7",
     "san": "Qxh7#",
@@ -158,6 +169,7 @@ export const puzzles = [
   },
   {
     "title": "Out of office",
+    "copy": "i got more done by leaving.",
     "fen": "8/8/p7/k1K1P3/p4B2/8/8/8 w - - 0 48",
     "uci": "f4d2",
     "san": "Bd2#",
@@ -168,6 +180,7 @@ export const puzzles = [
   },
   {
     "title": "One step short",
+    "copy": "it’s a very small step. that’s all that was left.",
     "fen": "5kr1/1p6/4PK2/7B/8/8/8/8 w - - 1 45",
     "uci": "e6e7",
     "san": "e7#",
@@ -178,6 +191,7 @@ export const puzzles = [
   },
   {
     "title": "Double booking",
+    "copy": "sorry, we’re both in this one.",
     "fen": "r5k1/6pp/4R3/8/2B5/8/8/6K1 w - - 1 40",
     "uci": "e6e8",
     "san": "Re8#",
@@ -188,6 +202,7 @@ export const puzzles = [
   },
   {
     "title": "The boss steps aside",
+    "copy": "the best thing the boss did all week was move.",
     "fen": "8/8/8/8/NN1k1K1R/8/8/2B5 w - - 5 51",
     "uci": "f4f5",
     "san": "Kf5#",
@@ -195,5 +210,16 @@ export const puzzles = [
     "why": "The king steps to f5, uncovering the rook’s check along the fourth rank while keeping e5 guarded. The knights cover c3, c5, d3 and d5, and the bishop guards e3.",
     "side": "w",
     "color": "Gold"
+  },
+  {
+    "title": "The horse that stayed",
+    "copy": "he’d have left if he could. now there’s a gap where he was standing.",
+    "fen": "r4rk1/p1p2ppp/2pb4/4p3/P7/1P1P1bPq/2P2P1P/R1B1QRK1 b - - 0 14",
+    "side": "b",
+    "color": "Gray",
+    "san": "Qg2#",
+    "uci": "h3g2",
+    "hint": "The bishop on f3 is already watching the square next to the king.",
+    "why": "The queen steps to g2 and checks the king. The bishop on f3 protects her, so the king can’t take her. She covers h1, and Gold’s own rook and pawns fill the other exits."
   }
 ]

@@ -2,17 +2,18 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync, readdirSync } from 'node:fs'
 import { Chess } from '../public/chess/rules.js'
-import { puzzles } from '../public/chess/lunch/puzzles.js'
+import { boardFor, puzzles } from '../public/chess/lunch/puzzles.js'
 
 const read = path => readFileSync(new URL('../'+path, import.meta.url),'utf8')
 const lunch = 'public/chess/lunch/'
 
-test('the lunch break has fourteen different boards, each with just one mate', () => {
-  assert.equal(puzzles.length,14)
-  assert.equal(new Set(puzzles.map(p=>p.fen.split(' ')[0])).size,14)
+test('the lunch break has fifteen different boards, each with just one mate', () => {
+  assert.equal(puzzles.length,15)
+  assert.equal(new Set(puzzles.map(p=>p.fen.split(' ')[0])).size,15)
   for (const p of puzzles) {
     const game = new Chess(p.fen)
     assert.equal(game.turn(),p.side)
+    assert.ok(p.copy,p.title+' needs a line')
     assert.equal(p.color, p.side==='w' ? 'Gold' : 'Gray')
     const moves = game.moves({verbose:true})
     assert.ok(!moves.some(m=>m.promotion),'a promotion needs an additional choice')
@@ -58,4 +59,11 @@ test('both games have invitations on the home page and permanent links', () => {
     const code = read(lunch+path+(path?'cards':'lunch')+'.js')
     assert.doesNotMatch(page+code,/innerHTML|fetch\(|localStorage|XMLHttpRequest|cookie|<iframe|<script[^>]+src="https?:/i)
   }
+})
+
+test('there is one board a day from December 31, and then they go round again', () => {
+  assert.equal(boardFor(new Date(2026,11,31,0,1)),0)
+  assert.equal(boardFor(new Date(2026,11,31,23,59)),0)
+  for (let i=0;i<400;i++) assert.equal(boardFor(new Date(2026,11,31+i,12)),i%15)
+  assert.equal(boardFor(new Date(2026,11,30,12)),14)
 })
