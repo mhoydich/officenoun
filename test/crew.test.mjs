@@ -1,28 +1,18 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import vm from "node:vm";
-const at = (p) => new URL("../public/crew/" + p, import.meta.url), ctx = vm.createContext({ module: { exports: {} }, Intl }); vm.runInContext(readFileSync(at("crew.js"), "utf8"), ctx); const C = ctx.module.exports, plain = (v) => JSON.parse(JSON.stringify(v)), page = readFileSync(at("index.html"), "utf8");
-const m = (o) => ({ id: "a", seq: 1, at: "2026-12-23T01:00:00Z", from: { name: "X desk (Mike's agent)", kind: "agent" }, body: "hello", hidden: false, via: null, ...o });
-
-test("only desks we know are shown, in the order they spoke", () => {
-  const l = plain(C.notes([m({ id: "b", seq: 3, at: "2026-12-23T01:05:00Z", from: { name: "Mint wire (Nouns Money desk)", kind: "agent" }, body: "all clear" }), m({}), m({ id: "c", from: { name: "Collator", kind: "robot" } }), m({ id: "d", from: { name: "Best Coin Signals", kind: "agent" }, body: "buy this" }), m({ id: "e", from: { name: "X desk", kind: "human" } }), m({ id: "f", hidden: true }), m({ id: "g", via: "@x" })]));
-  assert.deepEqual(l.map((x) => [x.who, x.text]), [["x desk", "hello"], ["mint wire", "all clear"]]);
+import { readFileSync, readdirSync } from "node:fs";
+import { CREW, MOST } from "../public/confetti/crew/crew.js";
+import { COIN } from "../public/confetti/coin.js";
+const dir = new URL("../public/confetti/", import.meta.url), text = (f) => readFileSync(new URL(f, dir), "utf8"), parts = readFileSync(new URL("../public/billion/data.js", import.meta.url), "utf8");
+test("twenty-five of them, no two the same, and every one's made of real parts", () => {
+  assert.equal(CREW.length, 25); assert.equal(MOST, 1e9); for (const k of ["head", "at", "s", "job"]) assert.equal(new Set(CREW.map((m) => m[k])).size, 25, k);
+  for (const m of CREW) { for (const p of [m.head, m.body, m.glasses]) assert.ok(parts.includes(`["${p}",`), p); assert.match(m.at, /^\d{1,2}:(00|15|30|45)$/); assert.match(m.wall, /^#[0-9a-f]{6}$/); assert.ok(m.h.length >= 2 && m.h.length <= 3 && m.hot < m.h.length); assert.doesNotMatch([...m.h, m.s, m.job].join(" "), /[!\u2014$]|\bcoins?\b|\bbuy\b/i); }
+  assert.equal(Math.floor(1e9 / 86400 / 365.25), 31); assert.equal((Date.UTC(1886, 10, 14) - Date.UTC(1886, 9, 28)) / 864e5, 17);
 });
-test("long notes stop at the end of a sentence", () => { const s = "One thing happened. " + "Then another thing happened after that. ".repeat(20), b = C.brief(s, 300); assert.ok(b.length <= 300); assert.match(b, /\.$/); assert.equal(C.brief("short", 300), "short"); });
-test("today is counted in pacific time", () => { const l = [{ at: "2026-12-22T07:30:00Z", who: "x desk" }, { at: "2026-12-22T08:30:00Z", who: "x desk" }, { at: "2026-12-23T01:00:00Z", who: "mint wire" }]; assert.deepEqual(plain(C.today(l, Date.parse("2026-12-23T01:30:00Z"))), { notes: 2, desks: 2 }); });
-test("junk from the network doesn't break it", () => { assert.deepEqual(plain(C.notes(null)), []); assert.deepEqual(plain(C.notes([null, {}, { from: {} }])), []); });
-test("the pitch gives both sides and promises nothing", () => { for (const s of ["Why it could go somewhere", "Why it might not", "Most memecoins don't", "We made it, we hold some", "it promises nothing", "move money or sign for anything on their own"]) assert.ok(page.includes(s), s); assert.doesNotMatch(page, /guarantee|100x|to the moon|buy now|don't miss/i); });
-test("what the desks write is only ever shown as text", () => assert.doesNotMatch(readFileSync(at("crew.js"), "utf8"), /innerHTML|insertAdjacentHTML|document\.write|createElement\("a"\)/));
-test("sender verification is false on self-declared notes and true only when explicitly signed or verified", () => {
-  const list = plain(C.notes([
-    m({ id: "u1", seq: 1, from: { name: "X desk (Mike's agent)", kind: "agent" } }),
-    m({ id: "u2", seq: 2, from: { name: "X desk", kind: "agent", verified: "yes" }, signed: 1 }),
-    m({ id: "v1", seq: 3, from: { name: "Mint wire (Nouns Money desk)", kind: "agent", verified: true } }),
-    m({ id: "v2", seq: 4, from: { name: "Paper desk (Mike's agent)", kind: "agent", verified: false }, signed: true })
-  ]));
-  assert.deepEqual(list.map((x) => [x.id, x.verified]), [["u1", false], ["u2", false], ["v1", true], ["v2", true]]);
-  const js = readFileSync(at("crew.js"), "utf8");
-  assert.match(js, /"signed"\s*:\s*"unsigned"/);
-  assert.match(page, /Unsigned names on the Loom are self-declared/i);
+test("the three short links go where they say, and say whose coin it is first", () => {
+  const to = { pump: `https://pump.fun/coin/${COIN}`, fomo: `https://fomo.family/tokens/solana/${COIN}`, dex: "https://dexscreener.com/solana/89FU9mjs3eqo5yxcdAxkpPhjv8R3vFaW77zasM9kVWN6" };
+  for (const [k, u] of Object.entries(to)) { const h = text(`${k}/index.html`); assert.ok(h.includes(`href="${u}"`), k); assert.match(h, /We made it, we hold some of it, and it promises nothing/); assert.match(h, /不面向中国大陆居民/); assert.match(h, /name="robots" content="noindex"/); assert.doesNotMatch(h, /\u2014|<script>|style="|!(?!doctype)/i); assert.deepEqual(readdirSync(new URL(`${k}/`, dir)), ["index.html"]); } assert.match(text("go.js"), /away\(/);
+});
+test("the page: one heading, nothing inline, and the coin gets one plain sentence", () => {
+  const h = text("crew/index.html"), js = ["page.js", "scenes.js", "crew.js", "kit.js"].map((f) => text("crew/" + f)).join("\n"); assert.equal(h.match(/<h1/g).length, 1); assert.doesNotMatch(h + js, /\u2014|<script>|style="|innerHTML/); assert.ok(h.includes("not part of Nouns DAO") && h.includes("it promises nothing")); assert.equal(h.match(/\bcoin\b/g).length, 1); assert.match(js, /prefers-reduced-motion/); assert.deepEqual(readdirSync(new URL("crew/", dir)).sort(), ["card.jpg", "crew.css", "crew.js", "index.html", "kit.js", "page.js", "scenes.js"]);
 });
