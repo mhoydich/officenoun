@@ -21,7 +21,7 @@ test("one thing for today and four more, all with a picture, every day till the 
   const at = (d, h = "09:00") => pickAt(Date.parse(`2027-01-${String(d).padStart(2, "0")}T${h}:00-08:00`));
   for (let d = 1; d <= 31; d++) for (const h of ["00:30", "09:00", "23:30"]) { const best = at(d, h); assert.equal(new Set(best).size, 5); for (const p of best) assert.ok(picture(p), `January ${d} ${h}: ${p} has no card.jpg`); }
   assert.deepEqual(at(1), ["not-today", "vision-board", "one-cake", "sunset", "thats-one"]);
-  const lead = { 2: "whats-this-for", 3: "who-moved-it", 4: "first-day", 5: "cant-miss-it", 6: "watched-pot", 7: "squiggle", 8: "any-notes", 10: "is-this-the-line", 11: "envelope", 14: "all-hands", 15: "picture-day", 19: "pop-quiz", 25: "spill", 30: "copy-that", 31: "end-of-the-world" };
+  const lead = { 2: "whats-this-for", 3: "who-moved-it", 4: "your-desk", 5: "cant-miss-it", 6: "watched-pot", 7: "squiggle", 8: "any-notes", 10: "is-this-the-line", 11: "envelope", 14: "all-hands", 15: "picture-day", 19: "pop-quiz", 25: "spill", 30: "copy-that", 31: "end-of-the-world" };
   for (const [d, p] of Object.entries(lead)) assert.equal(at(d, "12:00")[0], p, `January ${d}`);
   const june = [1, 2, 3].map((d) => pickAt(Date.parse(`2027-06-0${d}T12:00:00-07:00`))[0]); assert.equal(new Set(june).size, 3, "they take turns");
   for (const p of Object.keys(PICS)) { assert.ok(cards.some((c) => c.path === p), `${p} isn't on the front page`); assert.equal(picture(p), !!PICS[p], p); }
