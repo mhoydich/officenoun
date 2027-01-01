@@ -47,7 +47,7 @@
   }
 
   // A different time and view of the coast for every horse. The practice light is independent of the live clock.
-  const hours = [16.4,6.8,10,15,12.8,8,17,18,14,6.3,15.7,11,16.65,6.5,13,8,11.8,12.2,16.95,21,17.05,12.5,10.4,8.3,7.1,15.4,16.2,16.8,17.4];
+  const hours = [16.4,6.8,10,15,12.8,8,17,18,14,6.3,15.7,11,16.65,6.5,13,8,11.8,12.2,16.95,21,17.05,12.5,10.4,8.3,7.1,15.4,16.2,16.8,17.4,12.1];
   function seaside(c, id, seconds, scroll, horizon) {
     const hour = hours[id] ?? 13;
     const ms = Date.UTC(2026,11,24,8) + hour*36e5;
@@ -189,6 +189,10 @@
       // somewhere to sit
       disc(c, 857, 726, 150, 22, "#ffb81f33"); disc(c, 857, 726, 96, 15, "#10353455");
       pixel(c, 782, 572, 10, ["......y........", "......yy.......", "....y.yyo......", "....yyyoo.y....", "...oyyyyoyy....", "...ooyywyoo....", "..rooywwwyoor..", "..roowwwwwoor..", "..rroywwwyorr..", "...rroywyorr...", "....rrooorr....", ".bb..rrrrr..bb.", "..bbbb...bbbb..", "....bbbbbbb....", ".ddddd...ddddd."], { y: "#ffd35c", o: "#ff9a3d", r: "#e5391d", w: "#fff9e9", b: "#a5622c", d: "#6b3c17" });
+    } else if (id === 29) {
+      // the chips, and something to drink
+      disc(c, 857, 726, 112, 16, "#10353455");
+      pixel(c, 768, 566, 10, ["............s....", "............s....", "..y..y.y....s....", "y.y.yy.y.y..s....", "yyy.yy.yyy.wwwww.", "yyyyyyyyyy.ccccc.", "oyoyoyyoyo.ccccc.", "rrrrrrrrrr.cwwwc.", "rrrwwwwrrr.cwwwc.", "rrwwwwwwrr.cwwwc.", "rrwwwwwwrr.ccccc.", "rrrwwwwrrr.ccccc.", "rrrrrrrrrr.ccccc.", "drrrrrrrrd.bcccb.", ".dddddddd...bbb.."], { y: "#ffd35c", o: "#e39a2c", r: "#ef543b", d: "#a62f1d", w: white, s: "#ff9fb0", c: "#5aa2ff", b: "#2f6fd0" });
     } else if (id === 17) {
       disc(c, 857, 726, 104, 16, "#10353455");
       pixel(c, 776, 600, 10, ["......ssss......",".....s....s.....","..gggwwwwwwggg..",".oooooooooooooo.","soosooooooooosso","soosobbbboooosso","sggsobbbbooogsso","soowooooooowosso","soosoooooowwosso","soosooooooooosso","sggsgggggggggssg",".ssssssssssssss.","..ss........ss.."],colors);

@@ -114,7 +114,7 @@ test("practice draw, optional starts, sprint, photo and ranking all agree and le
     const id=k%H.length, game=P.practice(id,seed(k)), base=Array.from(game.times());
     assert.equal(game.runs[game.you],id); assert.equal(new Set(game.runs).size,8);
     const card = Object.values(w.GUEST_RACES).reverse().find(r => r.runs.includes(id));
-    assert.ok(card || !H[id].guest || H[id].yields); // one of ours that has given up its stall has no race on Sunday
+    assert.ok(card || !H[id].guest || H[id].yields || Object.values(w.DAY_RACES).some(r => r.runs.includes(id))); // one of ours that has given up its stall has no race on Sunday, and neither has one that only came for New Year's Day
     if (card) assert.deepEqual([...game.runs].sort((a,b)=>a-b),[...card.runs].sort((a,b)=>a-b));
     assert.deepEqual(Array.from(P.practice(id,seed(k)).times()),base);
     game.leave(-1);game.leave(P.gateWindow+1);game.sprint(P.stretch-1);game.sprint(P.close);

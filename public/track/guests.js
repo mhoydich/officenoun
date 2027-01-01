@@ -26,6 +26,17 @@
     if (dy === 9) return dx % 2 ? undefined : "#ffc02e";
     return dy <= 1 || (dy > 2 && dy < 8 && KEY[dy - 3][(dx + 13) % 6] === "1") ? "#fbf8f0" : "#1f3f9a";
   }
+  // Everything on it, from the saddle down: seeds, lettuce, tomato, a patty, some cheese that's getting away, and the other half of the bun.
+  const SEEDS = [[-12, 1], [-9, 3], [-6, 1], [-3, 3], [0, 1], [3, 3]];
+  function burger(pose, x, y, key) {
+    const dx = x - pose.back[0], dy = y - pose.back[1];
+    if (key !== "b" || dx < -14 || dx > 7 || dy < 0 || dy > 11) return;
+    if (dy < 5) return SEEDS.some(([a, b]) => (dx === a || dx === a + 1) && dy === b) ? "#fff1cf" : undefined;
+    if (dy === 5) return dx % 3 ? "#8fd14a" : "#5fae3a";
+    if (dy === 6) return dx % 4 ? "#e5391d" : "#5fae3a";
+    if (dy < 9) return "#5b2f16";
+    return dy === 9 || (dy === 10 && dx % 5 < 2 && dx % 5 > -2) || (dy === 11 && dx % 10 === 0) ? "#ffc02e" : undefined;
+  }
   const guests = [
     { name: "thousand oaks sun", body: "#f58a2b", dark: "#5b2f16", hue: "late afternoon", from: "mhoydich", rider: 48, line: "Runs warm. Best over the last hill, about an hour before dinner.",
       say: { in: ["came over the hill for this.", "it’s warm to the touch.", "it brought its own light."], lead: "thousand oaks sun’s in front, and everybody’s squinting.", back: "thousand oaks sun’s low and at the back. so is the real one, this time of day.",
@@ -104,7 +115,12 @@
       line: "It’s Greek for flame. The cat got on by itself.",
       say: { in: ["you can warm your hands on it.", "the cat was already up there when we looked.", "the blanket was a present."],
         lead: "floga’s in front, and everybody’s leaning back a bit.", back: "floga’s at the back, keeping everybody warm.",
-        up: "floga’s catching.", first: ["floga, first. the cat’s taking the credit.", "it was floga. somebody open a window."] } }
+        up: "floga’s catching.", first: ["floga, first. the cat’s taking the credit.", "it was floga. somebody open a window."] } },
+    { name: "fukuburger", body: "#e39b47", dark: "#8a4a1c", hue: "toasted bun", from: "mhoydich", rider: 58, markings: burger,
+      line: "Comes with everything. Finishes with most of it.",
+      say: { in: ["it asked for no onions.", "it came in a paper bag.", "it’s holding together so far."],
+        lead: "fukuburger’s in front, and it hasn’t dropped a thing.", back: "fukuburger’s at the back, looking for a pickle.",
+        up: "fukuburger’s moving up. somebody get a napkin.", first: ["fukuburger, first, with everything on it.", "it was fukuburger. that’s to go, please."] } }
   ];
   const id = {}; for (const g of guests) { id[g.name] = H.length; H.push({ ...g, guest: true, say: g.say || words(g.name) }); }
   // whose race is whose. eight stalls each, in order. a number under twelve is one of ours, and so is a horse that yields. they’re keeping a stall warm until somebody brings a horse for it
@@ -112,5 +128,10 @@
     877: { name: "the first guest race", runs: [id["thousand oaks sun"], id["東京ゴジラ"], id["gbabysl1me"], 2, 4, 6, 8, 9] },      // sunday, december 27, 3:02 pm in el segundo
     2893: { name: "the second guest race", runs: [id["thousand oaks sun"], id["東京ゴジラ"], id["gbabysl1me"], id["unagi"], id["back in five"], id["nearly friday"], id["stewball"], id["refinery blues"]] },      // sunday, january 3, 3:02 pm in el segundo
     2894: { name: "the third guest race", runs: [id["whizkinator"], id["animal fries"], id["el segundo blue"], id["june gloom"], id["leaf blower at seven"], id["floga"], id["nice dog, what breed"], id["parrots at six"]] }      // the same sunday, straight after, at 3:07 pm. the first one filled up
+  };
+  // and races for a day out. nobody needs a ticket, they just turn up. two heats on new year's day, and then the first four from each
+  window.DAY_RACES = {
+    2317: { name: "new year’s day, the first heat", runs: [id["thousand oaks sun"], id["東京ゴジラ"], id["gbabysl1me"], id["whizkinator"], id["fukuburger"], id["unagi"], id["floga"], id["el segundo blue"]] },      // friday, january 1, 3:02 pm in el segundo
+    2329: { name: "new year’s day, the second heat", runs: [id["back in five"], id["nearly friday"], id["stewball"], id["refinery blues"], id["animal fries"], id["june gloom"], id["leaf blower at seven"], id["parrots at six"]] },      // the same day, 4:02 pm. the first four from each go again at 4:45, before the sun's down
   };
 })();
