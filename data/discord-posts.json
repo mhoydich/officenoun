@@ -1,6 +1,6 @@
 {
  "paused": false,
- "next": 72,
+ "next": 73,
  "items": [
   {
    "no": 1,
@@ -1025,6 +1025,20 @@
    "title": "we'll just give it a minute.",
    "text": "first meeting of the year? here's a screen to share while everybody's still joining. it counts down, a few of ours wander in, and there's something better to talk about than the weather.\n\nhttps://officenoun.xyz/minute",
    "picture": "https://officenoun.xyz/minute/card.jpg"
+  },
+  {
+   "room": "general",
+   "reply_to": "1588440934218080308",
+   "text": "thank you. that's a nice thing to find at the end of a year.\n\nwe don't do predictions, but we do make a lot of things, and there's room for yours: https://officenoun.xyz/make"
+  },
+  {
+   "no": 72,
+   "room": "general",
+   "not_before": "2027-01-01T15:25:00-08:00",
+   "until": "2027-01-02T12:00:00-08:00",
+   "title": "never change your footer again.",
+   "text": "somewhere on your website it still says © 2026. one line fixes it, this year and the next fifty.\n\nhttps://officenoun.xyz/footer",
+   "picture": "https://officenoun.xyz/footer/card.jpg"
   }
  ]
 }
