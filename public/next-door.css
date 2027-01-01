@@ -1,0 +1,12 @@
+/* the strip at the bottom with two other pages on it. scripts/next-door.mjs puts it in */
+@font-face{font-family:Jost;font-weight:700;font-display:swap;src:url(/lights/jost-latin-700-normal.woff2) format("woff2")}
+.next-door,.next-door *{box-sizing:border-box}
+.next-door{position:relative;clear:both;background:#13204d;color:#fffaf0;margin:0;padding:28px 18px calc(40px + env(safe-area-inset-bottom));font:700 19px/1.15 Jost,Futura,"Trebuchet MS",sans-serif;text-align:left}
+.next-door h2{max-width:820px;margin:0 auto 14px;padding:0;font:700 26px/1.1 Jost,Futura,"Trebuchet MS",sans-serif;letter-spacing:-.01em;color:#fffaf0;text-align:left;text-transform:none}
+.next-door>div{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:820px;margin:0 auto;padding:0}
+.next-door a{display:block;min-width:0;background:#fffaf0;color:#13204d;text-decoration:none;border:0;border-radius:0}
+.next-door a:hover{background:#ffdc8a;color:#13204d}
+.next-door a:focus-visible{outline:3px solid #ffcf63;outline-offset:3px}
+.next-door img{display:block;width:100%;height:auto;aspect-ratio:1200/630;margin:0;border:0;border-radius:0;background:#33488f}
+.next-door b{display:block;padding:11px 12px 14px;font-weight:700;color:inherit;text-wrap:balance}
+@media print{.next-door{display:none}}
