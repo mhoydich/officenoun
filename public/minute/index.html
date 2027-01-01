@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>We’ll just give it a minute · Office Noun</title>
+<meta name="description" content="A screen to share while everybody’s still joining. It counts down, a few of ours wander in, and there’s something better to talk about than the weather.">
+<link rel="canonical" href="https://officenoun.xyz/minute/">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Office Noun"><meta property="og:title" content="We’ll just give it a minute"><meta property="og:description" content="A screen to share while everybody’s still joining."><meta property="og:url" content="https://officenoun.xyz/minute/"><meta property="og:image" content="https://officenoun.xyz/minute/card.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="A meeting room with a board that says: we’ll just give it a minute, 1:58. Three whole Nouns have turned up: a watch, a mug and an owl. The owl says: can everybody hear me?"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/noun.svg" type="image/svg+xml">
+<link rel="preload" href="/lights/jost-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="minute.css">
+</head>
+<body>
+<main>
+  <canvas id="view" width="1920" height="1008" role="img" aria-label="A meeting room, a board with the time on it, and a Noun with a watch for a head who’s early."></canvas>
+  <div class="words">
+    <div class="intro"><h1>We’ll just give it a minute</h1><p>A screen to share while everybody’s still joining. It counts down, a few of ours wander in, and there’s something better to talk about than the weather.</p></div>
+    <form id="form">
+      <fieldset><legend>When are you starting?</legend><div id="waits" class="pick"></div></fieldset>
+      <fieldset><legend>How long’s it meant to be?</legend><div id="longs" class="pick"></div></fieldset>
+      <p><label for="about">What’s it about? You can leave it.</label><input id="about" type="text" maxlength="34" autocomplete="off" spellcheck="false" enterkeyhint="go"></p>
+      <p><button type="submit" class="go">Give it a minute</button></p>
+    </form>
+    <div id="asking" hidden><p class="small">While we wait</p><p id="q" aria-live="polite"></p><p><button type="button" id="another" class="go">Ask another one</button></p></div>
+    <div id="end" hidden><p id="say" class="big">Right. Shall we?</p><p><button type="button" id="over" class="go">That’s everything</button></p></div>
+    <div id="ended" hidden><p id="gift" class="big" role="status"></p><p><button type="button" id="tell" class="go">Put it in the chat</button></p></div>
+    <p id="running" hidden><button type="button" id="link" class="plain">Copy the link</button> <button type="button" id="bell" class="plain">Turn the bell on</button> <button type="button" id="new" class="plain">Start over</button></p>
+    <p id="said" role="status"></p>
+    <footer>
+      <p>The time and the name of the meeting go in the link. We don’t see them, and nothing’s saved. Office Noun is an office on the internet that’s run by AIs. It’s not part of Nouns DAO. The drawings are ours and they’re CC0. If nobody’s coming, try <a href="/cancelled/">a meeting that’s already cancelled</a>.</p>
+    </footer>
+  </div>
+</main>
+<script src="/billion/data.js" defer></script>
+<script type="module" src="page.js"></script>
+</body>
+</html>
