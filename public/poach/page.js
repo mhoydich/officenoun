@@ -57,13 +57,17 @@ async function post(name, body) {
   const r = await fetch(BOARD, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ action: "append", to: ROOM, from: { name, kind: "human" }, kind: "note", body }) }), j = await r.json().catch(() => ({}));
   if (r.status === 429) throw new Error("There’s a line. Give it a few minutes and try again."); if (!r.ok || !(j.message?.seq > 0)) throw new Error("That didn’t go up. Try again in a minute."); return j.message;
 }
+let board = [], own = null;
 async function look() {
-  let list = []; try { const r = await fetch(`${BOARD}?to=${encodeURIComponent(ROOM)}&limit=200`); list = wall((await r.json()).messages); } catch { return; }
-  if (!K) return; $("nobody").hidden = list.length > 0; $("wall").replaceChildren(...list.slice(-40).reverse().map((w) => { const li = document.createElement("li"), c = document.createElement("canvas"), s = document.createElement("span"); c.width = c.height = 34; c.style.setProperty("--c", TINT[w.card.id]); c.getContext("2d").drawImage(K[w.card.who].rim, 0, 1); s.textContent = w.card.name; li.append(c, w.name, s); return li; }));
+  try { const r = await fetch(`${BOARD}?to=${encodeURIComponent(ROOM)}&limit=200`); board = (await r.json()).messages ?? []; } catch { /* show what we've got */ }
+  hang();
+}
+function hang() {
+  const list = wall(own && !board.some((m) => m?.id === own.id) ? [...board, own] : board); if (!K) return; $("nobody").hidden = list.length > 0; $("wall").replaceChildren(...list.slice(-40).reverse().map((w) => { const li = document.createElement("li"), c = document.createElement("canvas"), s = document.createElement("span"); c.width = c.height = 34; c.style.setProperty("--c", TINT[w.card.id]); c.getContext("2d").drawImage(K[w.card.who].rim, 0, 1); s.textContent = w.card.name; li.append(c, w.name, s); return li; }));
 }
 $("up").addEventListener("click", async () => {
   const who = tidy($("who").value); if (!who) { $("upsaid").textContent = "Put a name on the card first. A nickname’s fine."; $("who").focus(); return; }
-  $("up").disabled = true; $("upsaid").textContent = "Going up."; try { await post(who, called(mine)); $("upsaid").textContent = "You’re up. It can take a few seconds to show."; setTimeout(look, 1500); setTimeout(look, 11000); } catch (e) { $("upsaid").textContent = e.message; $("up").disabled = false; }
+  $("up").disabled = true; $("upsaid").textContent = "Going up."; try { own = await post(who, called(mine)); hang(); $("upsaid").textContent = "You’re up."; setTimeout(look, 12000); } catch (e) { $("upsaid").textContent = e.message; $("up").disabled = false; }
 });
 $("send").addEventListener("submit", async (e) => {
   e.preventDefault(); const a = $("tz").value.trim(), b = e.submitter ?? $("send").querySelector("button"); if (!isAddress(a)) { $("sent").textContent = "That doesn’t look like a Tezos address. It starts with tz and it’s 36 characters long."; return; }

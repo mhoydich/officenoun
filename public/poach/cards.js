@@ -6,7 +6,7 @@ export const CARDS = [
   { id: "lazy", name: "Lazy", who: "couch", say: "They’re both standing back, waiting for the spike. So don’t. Drop it just over the net and let it bounce twice.", alt: "A court painted with a pink and blue sunset over the sea. A Noun with a couch for a head has tapped the ball just over the net, and a taxi is running for it, too late." },
   { id: "fake", name: "Fake", who: "fox", say: "Take one step to the middle while they’re watching, and they’ll hit it behind you. You’re already back, and now the middle’s open.", alt: "A court at night painted with a green and black optical illusion. A Noun with a fox for a head is in two places at once, and the ball’s gone through the middle." },
 ];
-export const ROOM = "#picklenoun", BOARD = "https://pointcast.xyz/api/loom";
+export const ROOM = "#poach", BOARD = "https://pointcast.xyz/api/loom";
 /* a name for the card: letters, numbers and a little punctuation, and not long */
 export const tidy = (s) => String(s ?? "").normalize("NFC").replace(/[^\p{L}\p{N} .'’&-]/gu, "").replace(/\s+/g, " ").trim().slice(0, 18).trim();
 /* a Tezos address, as far as you can tell by looking */
