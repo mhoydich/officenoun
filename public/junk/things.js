@@ -1,0 +1,36 @@
+/* what's in a junk drawer. every one's drawn on a grid of 32 by 24, and "is" is the words that find it */
+const INK = "#13204d";
+const T = (id, name, is, draw) => ({ id, name, is, draw });
+/* r is a filled box, o is one with an outline round it, and d is a round one */
+export const THINGS = [
+  T("key", "a key", /\bkeys?\b/, (r, o, d) => { o(12, 10, 18, 4, "#f0b43c"); o(22, 14, 3, 5, "#f0b43c"); o(27, 14, 3, 4, "#f0b43c"); r(13, 12, 17, 2, "#f0b43c"); d(8, 12, 7.5, "#f0b43c"); d(7, 12, 2.5, "#cbe9e3"); r(4, 8, 3, 1, "#ffdf94"); r(14, 10.5, 14, 1, "#ffdf94"); }),
+  T("battery", "a battery", /batter/, (r, o) => { o(4, 8, 21, 9, "#22315f"); r(5, 9, 7, 7, "#e8923a"); o(25, 10, 3, 5, "#c9d0dc"); r(15, 12, 4, 1, "#fffaf0"); r(16.5, 10.5, 1, 4, "#fffaf0"); }),
+  T("menu", "a takeout menu", /menu|takeout|take-?out|takeaway/, (r, o) => { o(7, 2, 18, 20, "#c92c12"); r(10, 5, 12, 2, "#ffcf5a"); for (const y of [9, 12, 15, 18]) { r(10, y, 7, 1, "#fffaf0"); r(19, y, 3, 1, "#ffcf5a"); } }),
+  T("pen", "a pen", /\bpens?\b|biro|marker|sharpie/, (r, o) => { o(3, 10, 19, 4, "#33488f"); o(22, 10, 4, 4, "#fffaf0"); r(26, 11.5, 3, 1, INK); r(5, 8, 8, 1, INK); }),
+  T("button", "a button", /button/, (r, o, d) => { d(16, 12, 9, "#a8672f"); d(16, 12, 6.5, "#c17f42", 1); for (const [x, y] of [[13, 9], [17, 9], [13, 13], [17, 13]]) r(x, y, 2, 2, INK); r(11, 5.5, 5, 1, "#d99a5c"); }),
+  T("bands", "some rubber bands", /rubber ?band|elastic|hair ?tie/, (r, o) => { const c = ["#c92c12", "#3aa57a", "#33488f"]; [[4, 8, 15, 9], [12, 5, 14, 11], [9, 11, 18, 8]].forEach(([x, y, w, h], i) => { r(x, y, w, 2, c[i]); r(x, y + h - 2, w, 2, c[i]); r(x - 1, y + 1, 2, h - 2, c[i]); r(x + w - 1, y + 1, 2, h - 2, c[i]); }); }),
+  T("matches", "a book of matches", /match/, (r, o) => { o(8, 8, 16, 13, "#c92c12"); r(8, 17, 16, 2, "#3a2a24"); r(12, 10, 8, 4, "#ffcf5a"); for (let i = 0; i < 6; i++) { r(9 + i * 2.5, 4, 1, 4, "#f2ddb0"); r(8.75 + i * 2.5, 2.5, 1.5, 2, i === 3 ? INK : "#ff5f3f"); } }),
+  T("sauce", "a soy sauce packet", /sauce|ketchup|mustard|packet|sachet/, (r, o) => { o(5, 6, 22, 12, "#3a1f16"); r(5, 6, 2, 12, "#fffaf0"); r(25, 6, 2, 12, "#fffaf0"); r(11, 9, 10, 6, "#c92c12"); r(13, 11, 6, 2, "#ffcf5a"); }),
+  T("charger", "a charger for something", /charg|cable|cord|usb|plug|adapt/, (r, o) => { o(3, 8, 8, 9, "#2b3350"); r(1, 10, 2, 1, "#c9d0dc"); r(1, 14, 2, 1, "#c9d0dc"); r(11, 12, 4, 1, INK); r(14, 6, 1, 7, INK); r(14, 6, 9, 1, INK); r(22, 6, 1, 11, INK); r(18, 16, 5, 1, INK); r(18, 11, 1, 6, INK); o(24, 15, 5, 4, "#c9d0dc"); r(22, 16.5, 2, 1, INK); }),
+  T("wrench", "the little wrench", /allen|hex|wrench|ikea|spanner/, (r, o) => { o(6, 5, 4, 15, "#9aa4b8"); o(6, 16, 19, 4, "#9aa4b8"); r(7, 6, 1, 13, "#dfe5ee"); }),
+  T("candle", "half a birthday candle", /candle/, (r, o) => { r(15, 5, 1, 4, INK); o(12, 8, 7, 13, "#fffaf0"); for (let i = 0; i < 4; i++) { r(12, 9 + i * 3.5, 3, 1, "#ff9fb0"); r(14, 8.5 + i * 3.5, 3, 1, "#ff9fb0"); r(16, 8 + i * 3.5, 3, 1, "#ff9fb0"); } }),
+  T("coin", "a coin from somewhere else", /coin|penny|cent\b|franc|euro|token/, (r, o, d) => { d(16, 12, 9, "#c9d0dc"); d(16, 12, 6, "#f0b43c", 1); r(14, 9, 4, 6, "#c98a1e"); r(13, 11, 6, 2, "#c98a1e"); r(11, 5.5, 5, 1, "#eef2f8"); }),
+  T("tape", "the end of the tape", /tape/, (r, o, d) => { o(14, 18, 15, 3, "#e9dcb6"); r(28, 18, 1, 1, "#cbe9e3"); r(28, 20, 1, 1, "#cbe9e3"); d(14, 12, 9.5, "#e9dcb6"); d(14, 12, 5.5, "#c98a1e"); d(14, 12, 4, "#cbe9e3"); r(15, 19, 12, 1.4, "#e9dcb6"); }),
+  T("screw", "a screw that's important", /screw|nail|bolt|\bnut\b/, (r, o) => { o(5, 8, 4, 8, "#9aa4b8"); for (let i = 0; i < 8; i++) { r(9 + i * 2, 10, 1, 4, INK); r(10 + i * 2, 9.5, 1, 5, "#c9d0dc"); } r(25, 11, 2, 2, "#9aa4b8"); }),
+  T("ticket", "a ticket stub", /ticket|stub|receipt|boarding/, (r, o) => { o(4, 6, 24, 12, "#ffcf5a"); r(4, 11, 1, 2, "#c92c12"); r(21, 7, 1, 10, "#c98a1e"); r(7, 9, 11, 2, INK); r(7, 13, 7, 1, INK); r(24, 9, 2, 6, INK); }),
+  T("bulb", "a bulb that might work", /bulb|fuse/, (r, o, d) => { o(13, 14, 6, 6, "#9aa4b8"); d(16, 9, 7.5, "#fff3c4"); r(13.5, 14.5, 5, 2, "#fff3c4"); r(13, 17, 6, 1, INK); r(13, 19, 6, .7, INK); r(15, 20, 2, 1, INK); r(14, 7, 1, 5, "#c98a1e"); r(17, 7, 1, 5, "#c98a1e"); r(14, 7, 4, 1, "#c98a1e"); }),
+  T("scissors", "the good scissors", /scissor|shears/, (r, o, d) => { for (let i = -2; i < 9; i++) { r(13.4 + i * 1.7, 11.6 - i * .75, 2.4, 3.2, INK); r(13.4 + i * 1.7, 9.2 + i * .75, 2.4, 3.2, INK); } for (let i = -2; i < 9; i++) { r(13.6 + i * 1.7, 12.2 - i * .75, 2, 1.8, "#dfe5ee"); r(13.6 + i * 1.7, 9.8 + i * .75, 2, 1.8, "#c9d0dc"); } d(7.5, 7, 5, "#c92c12"); d(7.5, 7, 2.2, "#cbe9e3"); d(7.5, 17, 5, "#c92c12"); d(7.5, 17, 2.2, "#cbe9e3"); r(14.6, 11, 1.6, 1.6, INK); }),
+  T("clips", "some paper clips", /paper ?clip|binder|staple/, (r) => { const clip = (x, y, f) => { r(x, y, 12, 1, f); r(x, y + 1, 1, 4, f); r(x, y + 5, 15, 1, f); r(x + 14, y - 2, 1, 7, f); r(x + 3, y - 2, 11, 1, f); r(x + 11, y + 1, 1, 2, f); r(x + 4, y + 3, 8, 1, f); }; clip(5, 6, "#5a6590"); clip(13, 12, "#c92c12"); clip(3, 17, "#3aa57a"); }),
+  T("marble", "one marble", /marble|\bball\b|bead/, (r, o, d) => { d(16, 13, 8, "#8fb4ff"); d(16, 13, 5.5, "#b9d0ff", 1); r(12, 14, 8, 1.5, "#33488f"); r(13, 12.5, 5, 1.5, "#c92c12"); r(15, 11, 4, 1.5, "#ffcf5a"); r(12, 8, 3, 1.5, "#fffaf0"); }),
+  T("other", "something else", null, (r, o) => { o(6, 5, 20, 15, "#d9b27c"); r(6, 9, 20, 1, "#b98d52"); r(14, 9, 4, 4, "#c92c12"); r(10, 15, 12, 1, INK); }),
+];
+export const thing = (id) => THINGS.find((t) => t.id === id) || THINGS.at(-1);
+/* somebody writes "the good scissors", and we do our best */
+export const find = (s) => THINGS.find((t) => t.is && t.is.test(String(s || "").toLowerCase())) || THINGS.at(-1);
+export const LONG = { what: 34, now: 60, who: 24 };
+export const tidy = (s, n) => String(s || "").normalize("NFC").replace(/[\u0000-\u001f\u007f<>]/g, " ").replace(/\s+/g, " ").trim().slice(0, n);
+export const toHash = (d) => "#" + [d.what, d.now, d.who, d.pic].map((s) => encodeURIComponent(s || "")).join("/").replace(/\/+$/, "");
+export function fromHash(h) { const a = String(h || "").replace(/^#/, "").split("/").slice(0, 4).map((s) => { try { return decodeURIComponent(s); } catch { return ""; } }); const d = { what: tidy(a[0], LONG.what), now: tidy(a[1], LONG.now), who: tidy(a[2], LONG.who) }; if (THINGS.some((t) => t.id === a[3])) d.pic = a[3]; return d.what ? d : null; }
+/* every museum number's made from what's on the label, so the same thing always gets the same one */
+export const number = (d) => { let n = 7; for (const c of `${d.what}|${d.now}|${d.who}`.toLowerCase()) n = (n * 31 + c.codePointAt(0)) % 9973; return `2027.${String(n + 1).padStart(4, "0")}`; };
+export const IDEAS = [{ what: "a key", now: "it doesn’t open anything" }, { what: "a takeout menu", now: "they closed in 2019" }, { what: "the little wrench", now: "the bed’s been gone for years" }, { what: "a charger for something", now: "we don’t know what" }, { what: "one button", now: "from a coat nobody has" }, { what: "three batteries", now: "two of them work" }, { what: "half a birthday candle", now: "he was four" }, { what: "a screw", now: "it’s off something important" }];
