@@ -16,7 +16,7 @@ export function wanted(q) {
 export async function onRequestGet({ request, waitUntil }) {
   const u = new URL(request.url), w = wanted(u.searchParams); if (!w) return say(HOW, 400);
   const key = new Request(new URL(`/blocks?${w.key}`, u.origin)), hit = await caches.default.match(key); if (hit) return hit;
-  let got; try { got = await w.get(); } catch { return say({ says: ["Nobody down there answered. Try again in a minute."] }, 503); }
+  let got; try { got = await w.get(); } catch (e) { return say({ says: ["Nobody down there answered. Try again in a minute."], ...(e?.tried ? { tried: e.tried } : {}) }, 503); }
   const r = say(got, 200, w.keep); waitUntil(caches.default.put(key, r.clone())); return r;
 }
 export const onRequestOptions = () => new Response(null, { status: 204, headers: { "access-control-allow-origin": "*", "access-control-allow-methods": "GET, OPTIONS", "access-control-max-age": "86400" } });
