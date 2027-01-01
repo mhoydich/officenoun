@@ -66,6 +66,8 @@ test("the page", () => {
   assert.match(text("page.js"), /prefers-reduced-motion/); assert.match(text("page.js"), /try \{ window\.localStorage\.setItem/, "a private window still works");
   assert.match(h, new RegExp(`id="say"[^>]*maxlength="${MAX_SAY}"`)); assert.match(h, new RegExp(`id="note"[^>]*maxlength="${MAX_SAY}"`)); assert.match(h, new RegExp(`id="from"[^>]*maxlength="${MAX_FROM}"`)); assert.match(h, new RegExp(`id="word"[^>]*maxlength="${MAX_LAMP}"`));
   const plain = JSON.parse(readFileSync(new URL("../data/search.json", import.meta.url), "utf8")).pages["ping/"]; assert.ok(plain && / · Office Noun$/.test(plain.title));
+  // The build puts the presence dock and the page count on every page that doesn't promise otherwise. This one promises.
+  const promise = new RegExp(/const PROMISE = \/(.*?)\/i;/.exec(readFileSync(new URL("../scripts/build.mjs", import.meta.url), "utf8"))[1], "i"); assert.match(h, promise, "it says nothing's sent, in the words the build looks for");
 });
 
 test("the phone apps are held to the same answers as the page", async () => {
