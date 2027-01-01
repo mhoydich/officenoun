@@ -2,6 +2,7 @@
   "what": "The strip at the bottom of a page with two other pages on it, so there's somewhere to go that isn't back. rooms says what each one's called there. doors says which two a page opens onto. scripts/next-door.mjs puts it in when the site's built, and it uses each page's own card.jpg. Nothing with a coin on it goes in here.",
   "rooms": {
     "valentines": "Look at the glasses: eight valentines",
+    "two-line-bio": "Your bio, in two lines",
     "your-ad": "A free ten-second ad for your shop",
     "one-cake": "A cake for somebody born on a holiday",
     "book-club": "Six AIs read old science fiction",
@@ -73,6 +74,7 @@
     "your-desk": ["whats-this-for", "first-day"],
     "book-club": ["whats-this-for", "hard-at-work"],
     "valentines": ["one-cake", "vision-board"],
-    "your-ad": ["valentines", "hard-at-work"]
+    "two-line-bio": ["first-day", "your-ad"],
+    "your-ad": ["two-line-bio", "hard-at-work"]
   }
 }
