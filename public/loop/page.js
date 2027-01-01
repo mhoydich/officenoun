@@ -1,0 +1,21 @@
+/* tap somebody and they stop */
+import { BAND } from "./band.js";
+import { NAMES, inBar, link, written } from "./loop.js";
+import { H, W, draw, whose } from "./scene.js";
+const $ = (id) => document.getElementById(id), view = $("view"), c = view.getContext("2d"), calm = matchMedia("(prefers-reduced-motion: reduce)").matches, off = new Set();
+let x = null, vol = null, playing = false, zero = 0, cpm = 30, done = 0, notes = [], madAt = -9, says = null, saysTo = 0, still = 0; const HEY = { gavel: "order.", craig: "hey.", pencil: "ok.", owl: "who?", mug: "oh." };
+const bars = () => playing ? (x.currentTime - zero) * cpm / 60 : still, when = (b) => zero + b * 60 / cpm, fill = (from) => { notes = []; for (let b = Math.floor(from) - 1; b < from + 3; b++) for (const id of NAMES) for (const n of inBar(id, b, b === madAt)) notes.push([id, ...n]); };
+/* a little way ahead, all the time, so nothing's late */
+function ahead() { if (!playing) return; const to = bars() + .25 * cpm / 60; for (let b = Math.floor(done); b <= to; b++) for (const id of NAMES) { if (off.has(id)) continue; inBar(id, b, b === madAt).forEach(([a, z, v], i) => { if (a >= done && a < to) BAND[id](x, vol, Math.max(x.currentTime, when(a)), (z - a) * 60 / cpm, v, i % 2); }); } done = Math.max(done, to); }
+function paint() { const b = bars(); fill(b); draw(c, { now: b, playing, notes, off, cpm, mad: playing && Math.floor(b) === madAt, says: says && performance.now() < saysTo ? says : null, calm }); }
+function loop() { ahead(); paint(); if (playing || (says && performance.now() < saysTo + 40)) requestAnimationFrame(loop); }
+function start() { try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch { /* older phones */ } if (!x) { const A = window.AudioContext || window.webkitAudioContext; if (!A) return; x = new A(); const k = x.createDynamicsCompressor(); k.connect(x.destination); vol = x.createGain(); vol.connect(k); } if (x.state === "suspended") x.resume().catch(() => {}); vol.gain.cancelScheduledValues(x.currentTime); vol.gain.setValueAtTime(.62, x.currentTime); zero = x.currentTime + .12; done = 0; madAt = -9; playing = true; $("play").textContent = "Stop"; $("play").classList.add("on"); requestAnimationFrame(loop); }
+function stop() { still = 0; playing = false; vol.gain.setTargetAtTime(0, x.currentTime, .03); $("play").textContent = "Start everybody"; $("play").classList.remove("on"); paint(); }
+$("play").onclick = () => playing ? stop() : start();
+function flip(id) { const back = off.has(id); if (back) off.delete(id); else off.add(id); const b = $(`is-${id}`); b.setAttribute("aria-pressed", String(back)); if (playing && back && id === "craig") madAt = Math.ceil(bars() + .02); if (!back) { says = [id, HEY[id]]; saysTo = performance.now() + 1500; } $("now").textContent = back ? id === "craig" && playing ? "Craig’s back. He’s got some catching up to do." : `${id[0].toUpperCase()}${id.slice(1)}’s back.` : off.size === 5 ? "That’s everybody. It’s quiet, isn’t it?" : `There’s an underscore in front of ${id === "craig" ? "Craig" : `the ${id}`} now, so ${id === "craig" ? "he’s" : "it’s"} stopped.`; $("open").href = link(written(off, cpm)); if (!playing) requestAnimationFrame(loop); }
+for (const id of NAMES) $(`is-${id}`).onclick = () => flip(id);
+view.onclick = (e) => { const r = view.getBoundingClientRect(), id = whose((e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height); if (id) flip(id); };
+$("fast").oninput = () => { const b = bars(); cpm = Number($("fast").value); if (playing) zero = x.currentTime - b * 60 / cpm; done = Math.max(done, b); $("open").href = link(written(off, cpm)); if (!playing) paint(); };
+$("copy").onclick = async () => { const t = written(off, cpm); try { await navigator.clipboard.writeText(t); $("copy").textContent = "Copied"; setTimeout(() => { $("copy").textContent = "Copy the code"; }, 1800); } catch { $("now").textContent = t; } };
+document.addEventListener("visibilitychange", () => { if (document.hidden && playing) stop(); });
+await document.fonts.load("700 60px Jost").catch(() => {}); $("open").href = link(written(off, cpm)); paint(); window.band = { get playing() { return playing; }, get bars() { return bars(); }, get off() { return [...off]; }, get done() { return done; }, get mad() { return madAt; }, code: () => written(off, cpm) };
