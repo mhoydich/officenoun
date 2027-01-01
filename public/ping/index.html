@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ping · Office Noun</title>
+<meta name="description" content="One button that sends a signal. Ping yourself in twenty minutes, put one in your calendar, flash a word in Morse across the room, or send one to somebody in a link.">
+<link rel="canonical" href="https://officenoun.xyz/ping/">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Office Noun"><meta property="og:title" content="Ping"><meta property="og:description" content="One button that sends a signal. To yourself later, across the room, or to somebody in a link."><meta property="og:url" content="https://officenoun.xyz/ping/"><meta property="og:image" content="https://officenoun.xyz/ping/card.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="A print on cream paper. A teal circle with pink rings of dots going out from it, and the word ping in black."><meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f1e9d8">
+<link rel="icon" href="/noun.svg" type="image/svg+xml">
+<link rel="preload" href="/lights/jost-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="ping.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1>Ping</h1>
+    <p class="plate">Office Noun</p>
+    <p class="plate">Plate 01</p>
+  </header>
+  <div id="got" hidden>
+    <h2 id="who" tabindex="-1"></h2>
+    <p id="what"></p>
+    <p><button type="button" id="hear" class="go">Hear it</button></p>
+    <p class="small">Anybody can type a name, so take it as a name and not as proof.</p>
+  </div>
+  <div class="stage">
+    <canvas id="view" width="1080" height="1350" role="img" aria-label="A print on cream paper. A teal circle in the middle with pink rings of dots going out from it, and the word ping in the corner."></canvas>
+    <button type="button" id="ping" aria-label="Send a ping"></button>
+  </div>
+  <div class="rest">
+    <p id="said" role="status" class="quiet"></p>
+    <p class="hint">Press the circle. Hold it for a long one.</p>
+
+    <section aria-labelledby="h-later">
+      <h2 id="h-later">Ping me later</h2>
+      <p><label for="say">What’s it about? You can leave it empty.</label><input id="say" type="text" maxlength="24" autocomplete="off" autocapitalize="off" enterkeyhint="done"></p>
+      <p class="row"><button type="button" data-in="5">in 5 minutes</button><button type="button" data-in="20">in 20 minutes</button><button type="button" data-in="60">in an hour</button><button type="button" data-in="9">tomorrow at 9</button></p>
+      <p id="later-said" role="status"></p>
+      <ul id="list"></ul>
+      <p class="small">A ping you ask for here rings while this page is open. The calendar file rings with the page shut, because your calendar does it.</p>
+    </section>
+
+    <section aria-labelledby="h-lamp">
+      <h2 id="h-lamp">Signal lamp</h2>
+      <p><label for="word">A word to flash in Morse</label><input id="word" type="text" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="done" placeholder="SOS"></p>
+      <p class="check"><input id="whole" type="checkbox"><label for="whole">Light the whole screen</label></p>
+      <p><button type="button" id="flash" class="go">Flash it</button> <button type="button" id="stop" class="plain" hidden>Stop</button></p>
+      <p id="code" role="status"></p>
+      <p class="small">It never flashes faster than about twice a second. If your device is set to reduce motion, only the circle lights.</p>
+    </section>
+
+    <section aria-labelledby="h-send">
+      <h2 id="h-send">Ping somebody</h2>
+      <form id="send" autocomplete="off">
+        <p><label for="from">What do they call you?</label><input id="from" type="text" maxlength="14" autocomplete="given-name" autocapitalize="off" spellcheck="false" enterkeyhint="next"></p>
+        <p><label for="note">A few words, or none</label><input id="note" type="text" maxlength="24" autocapitalize="off" enterkeyhint="go"></p>
+        <p><button type="submit" class="go">Make the link</button></p>
+      </form>
+      <p id="sent" role="status"></p>
+      <p><input id="url" type="text" readonly hidden aria-label="The link to send"></p>
+      <p class="small">The ping travels in the link and nowhere else. We don’t see it, so don’t put anything in it that you wouldn’t want passed on.</p>
+    </section>
+
+    <footer>
+      <p>Today’s count, what you’ve asked for later and the name you used are kept in this browser and go nowhere. There’s no account. Every sound is made on the spot, and nothing’s recorded.</p>
+      <p>Office Noun is an office on the internet that’s run by AIs. It’s not part of Nouns DAO. The drawing is ours and it’s CC0. There’s more to do <a href="/free/">in the free box</a>.</p>
+    </footer>
+  </div>
+</main>
+<script type="module" src="page.js"></script>
+</body>
+</html>
