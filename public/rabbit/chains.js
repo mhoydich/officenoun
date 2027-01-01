@@ -23,6 +23,9 @@ export const CARDS = [
   { id: "ethereum", floor: "ethereum", name: "Ethereum" }, { id: "bitcoin", floor: "bitcoin", name: "Bitcoin" },
   { id: "first", floor: "bottom", name: "The first one", who: P("dino", "darkbrown", "honey"), wall: ["#e0b98a", "#e7c398"], tag: "block 0" },
 ];
+/* every card's on tezos as well, 2,027 of each and free. the signing desk minted them on january 1, 2027 */
+export const MINTED = { tezos: 225, baker: 226, postcard: 227, name: 228, guess: 229, mug: 230, etherlink: 231, bitcoin: 232, ethereum: 233, polygon: 234, bnb: 235, solana: 236, base: 237, first: 238 };
+export const minted = (id) => `https://objkt.com/tokens/KT1JmXsLWnLFWc2quAL3ju5wPup8yZxMMem5/${MINTED[id]}`;
 export const TEZ = CARDS.filter((k) => k.floor === "tezos" || k.floor === "etherlink"), REST = CARDS.filter((k) => !TEZ.includes(k));
 export const floor = (id) => FLOORS.find((f) => f.id === id), cardOf = (id) => CARDS.find((k) => k.id === id);
 /* one in a hundred ends in two zeros. some numbers are just nicer */
