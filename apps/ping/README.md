@@ -29,8 +29,9 @@ open Ping.xcodeproj
 
 - `Sources/PingCore` is the rules, with no screen in them. `App` is the screens, the sound and the notifications.
 - The look is drawn, not shipped: `App/Poster.swift` has the same numbers as `public/ping/draw.js`. The lettering is the system's, so it grows with the size people have chosen. There are no font or sound files.
+- `UITests/PingWalk.swift` runs the app in a simulator the way a person would: it presses the circle, holds it, asks for a later ping, flashes a word and makes a link. It keeps a picture of each plate.
 - `Tools/archive.sh` makes the unsigned archive for a real phone and checks what's in it. `Tools/icon.py` draws the icon.
-- [Ping for iPhone](../../.github/workflows/ping-apple.yml) runs both on every push to a `ping/` branch.
+- [Ping for iPhone](../../.github/workflows/ping-apple.yml) runs all of it on every push to a `ping/` branch.
 - iOS 17 or later, iPhone only for now, portrait, always on cream paper.
 
 ## From here to the App Store

@@ -76,6 +76,95 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
+  # The app is run here, in a simulator: pressed, held, asked for a later ping, flashed and sent.
+  # A picture of each plate is kept. Nobody has to trust that it compiles.
+  walk:
+    name: Walk through it in a simulator
+    runs-on: macos-15
+    timeout-minutes: 40
+    steps:
+      - name: Check out Ping only
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /apps/ping/
+            /public/ping/
+          fetch-depth: 1
+      - name: Make the Xcode project from project.yml
+        working-directory: apps/ping/ios
+        run: |
+          xcodebuild -version
+          which xcodegen || brew install xcodegen
+          xcodegen generate --spec project.yml
+      - name: Build the app and the walk
+        working-directory: apps/ping/ios
+        run: |
+          xcodebuild -project Ping.xcodeproj -scheme Ping -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/walk" \
+            ONLY_ACTIVE_ARCH=YES ARCHS=arm64 build-for-testing | tee "$RUNNER_TEMP/walk-build.log" | grep -E "error:|warning:|\*\* TEST BUILD" || true
+          grep -q "TEST BUILD SUCCEEDED" "$RUNNER_TEMP/walk-build.log"
+      - name: Walk through the four plates
+        id: walk
+        working-directory: apps/ping/ios
+        run: |
+          xcrun simctl list devicetypes | grep -E "iPhone 1[67]" || true
+          id=$(xcrun simctl create "Ping walk" "iPhone 16")
+          xcrun simctl bootstatus "$id" -b
+          xcodebuild -project Ping.xcodeproj -scheme Ping -configuration Debug \
+            -destination "platform=iOS Simulator,id=$id" -derivedDataPath "$RUNNER_TEMP/walk" \
+            -parallel-testing-enabled NO -only-testing:PingUITests \
+            -resultBundlePath "$RUNNER_TEMP/walk.xcresult" \
+            ONLY_ACTIVE_ARCH=YES ARCHS=arm64 test-without-building | tee "$RUNNER_TEMP/walk.log" | grep -E "PINGWALK|error:|Test Case|XCTAssert|\*\* TEST" || true
+          xcrun simctl shutdown "$id" || true
+          grep -q "TEST EXECUTE SUCCEEDED" "$RUNNER_TEMP/walk.log"
+      - name: Collect the pictures
+        if: always()
+        run: |
+          mkdir -p "$RUNNER_TEMP/raw" "$RUNNER_TEMP/pictures"
+          xcrun xcresulttool export attachments --path "$RUNNER_TEMP/walk.xcresult" --output-path "$RUNNER_TEMP/raw" || true
+          python3 - "$RUNNER_TEMP/raw" "$RUNNER_TEMP/pictures" <<'PY'
+          import json, os, re, shutil, sys
+          raw, out = sys.argv[1], sys.argv[2]
+          def entries(node):
+              if isinstance(node, dict):
+                  if "exportedFileName" in node:
+                      yield node
+                  for value in node.values():
+                      yield from entries(value)
+              elif isinstance(node, list):
+                  for value in node:
+                      yield from entries(value)
+          try:
+              found = json.load(open(os.path.join(raw, "manifest.json")))
+          except (OSError, ValueError):
+              found = []
+          for entry in entries(found):
+              name = re.match(r"(\d\d-[a-z-]+[a-z])(?=_|\.|$)", str(entry.get("suggestedHumanReadableName", "")))
+              source = os.path.join(raw, os.path.basename(str(entry["exportedFileName"])))
+              if name and os.path.isfile(source):
+                  shutil.copyfile(source, os.path.join(out, name[1] + ".png"))
+          print("pictures:", sorted(os.listdir(out)))
+          PY
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: Ping-pictures
+          path: ${{ runner.temp }}/pictures
+          if-no-files-found: warn
+          retention-days: 14
+      # Some readers of this run can see its log and not its files. This prints each picture small enough to read from the log.
+      - name: The pictures again, small, in the log
+        if: always()
+        run: |
+          cd "$RUNNER_TEMP/pictures"
+          for picture in *.png; do
+            [ -f "$picture" ] || continue
+            sips -s format jpeg -s formatOptions 45 -Z 720 "$picture" --out "${picture%.png}.jpg" >/dev/null
+            echo "PINGPIC ${picture%.png} $(base64 -i "${picture%.png}.jpg" | tr -d '\n')"
+          done
+
   phone:
     name: Archive for a real iPhone
     runs-on: macos-26

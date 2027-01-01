@@ -66,8 +66,28 @@ targets:
         # Lets a phone be asked for an age range, where a law wants it. The simulator has none to give.
         "CODE_SIGN_ENTITLEMENTS[sdk=iphoneos*]": Configuration/Ping.entitlements
 
+  # Walks through the app in a simulator and keeps a picture of each plate. It is never part of what ships.
+  PingUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: UITests
+    dependencies:
+      - target: Ping
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: xyz.officenoun.ping.uitests
+        TEST_TARGET_NAME: Ping
+        SDKROOT: iphoneos
+        TARGETED_DEVICE_FAMILY: "1"
+        LD_RUNPATH_SEARCH_PATHS: "$(inherited) @executable_path/Frameworks @loader_path/Frameworks"
+
 schemes:
   Ping:
     build:
       targets:
         Ping: all
+        PingUITests: [test]
+    test:
+      targets:
+        - PingUITests
