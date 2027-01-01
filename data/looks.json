@@ -138,6 +138,16 @@
       "key": "who-den",
       "query": "from:DensarS87798",
       "max": 10
+    },
+    {
+      "key": "1231-times-square",
+      "query": "from:TimesSquareNYC -is:reply -is:retweet",
+      "max": 10
+    },
+    {
+      "key": "1231-pump-nye",
+      "query": "(from:Pumpfun OR from:a1lon9) -is:reply -is:retweet",
+      "max": 10
     }
   ]
 }
