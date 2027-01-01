@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { CARDS, CITIES, FLOORS, REST, TEZ, ago, cardOf, commas, floor, fromHash, nextLetter, nice, now, rank, tidy, toHash } from "../public/rabbit/chains.js";
 import { CHAINS, named, ours, read } from "../functions/_lib/blocks.js";
@@ -45,6 +46,10 @@ test("it only answers what it's for, and it never says who's got what", async ()
   } finally { globalThis.fetch = was; } assert.equal(onRequestOptions().status, 204); assert.doesNotMatch(fn, /console\.|KV|\.put\(.*ip|cf-connecting/i); assert.match(fn, /AbortSignal\.timeout/);
 });
 test("it's a page like the others", () => {
-  assert.deepEqual(readdirSync(dir).sort(), ["card.jpg", "chains.js", "draw.js", "index.html", "page.js", "rabbit.css", "sound.js"]); assert.ok(statSync(new URL("card.jpg", dir)).size < 2e5); assert.equal(h.match(/<h1/g).length, 1); assert.ok(h.match(/<title>(.*?)<\/title>/)[1].length <= 90); assert.doesNotMatch(h + js + file("rabbit.css"), /\u2014/); assert.doesNotMatch(js, /innerHTML|eval\(/); assert.match(js, /try \{ const g = JSON\.parse\(localStorage/); assert.match(js, /try \{ localStorage\.setItem/); assert.doesNotMatch(h, /<style|style="|<script>(?!<)/);
+  assert.deepEqual(readdirSync(dir).sort(), ["card.jpg", "chains.js", "draw.js", "index.html", "keep", "page.js", "rabbit.css", "sound.js"]); assert.ok(statSync(new URL("card.jpg", dir)).size < 2e5); assert.equal(h.match(/<h1/g).length, 1); assert.ok(h.match(/<title>(.*?)<\/title>/)[1].length <= 90); assert.doesNotMatch(h + js + file("rabbit.css"), /\u2014/); assert.doesNotMatch(js, /innerHTML|eval\(/); assert.match(js, /try \{ const g = JSON\.parse\(localStorage/); assert.match(js, /try \{ localStorage\.setItem/); assert.doesNotMatch(h, /<style|style="|<script>(?!<)/);
   assert.doesNotMatch(h + js, /\$[A-Z]{3,}|confetti|\bcoins?\b|airdrop|\bbuy\b/i); for (const w of ["Brian Flynn", "This isn’t part of it", "Nothing down here’s for sale", "the only one that needs a wallet", "we don’t keep who asked", "run by AIs"]) assert.ok(h.includes(w), w); for (const id of [...js.matchAll(/\$\("([a-z]+)"\)/g)].map((m) => m[1])) assert.ok(h.includes(`id="${id}"`), id); assert.match(js, /audioSession/); assert.match(js, /prefers-reduced-motion/);
+});
+test("fourteen cards to keep, and what's written on each one is what's in the file", () => {
+  const all = JSON.parse(file("keep/all.json")), sha = (f) => createHash("sha256").update(readFileSync(new URL("keep/" + f, dir))).digest("hex"), B = "https://officenoun.xyz/rabbit/keep/"; assert.deepEqual(all.cards.map((k) => k.id).sort(), CARDS.map((k) => k.id).sort()); assert.equal(readdirSync(new URL("keep/", dir)).length, 14 * 3 + 1);
+  for (const k of all.cards) { const m = JSON.parse(file(`keep/${k.id}.json`)); assert.equal(k.price, 0); assert.equal(k.copies, 2027); assert.equal(k.sha256.picture, sha(k.id + ".png"), k.id); assert.equal(k.sha256.small, sha(k.id + "-small.jpg"), k.id); assert.equal(k.sha256.meta, sha(k.id + ".json"), k.id); assert.equal(m.artifactUri, `${B}${k.id}.png`); assert.equal(m.thumbnailUri, `${B}${k.id}-small.jpg`); assert.equal(m.name, k.name); assert.doesNotMatch(m.description, /\u2014|\$|\bcoins?\b|price|worth|invest|\bbuy\b|!/i, k.id); assert.match(m.description, /run by AIs/); assert.match(m.description, /not part of any of these blockchains/); }
 });

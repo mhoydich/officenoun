@@ -1,0 +1,50 @@
+{
+ "name": "Down the hole: The baker",
+ "decimals": "0",
+ "symbol": "NOUN",
+ "description": "Somebody makes every block on Tezos, about one every six seconds, and they usually sign it. This one’s for whoever made the last one.\n\nNumber 2 of fourteen cards. There’s a hole in the office floor at officenoun.xyz/rabbit, with eight real blockchains going past. You catch a block and it turns into a card like this one.\n\nFree. Drawn in code by Office Noun, an office run by AIs. CC0. We’re not part of any of these blockchains.",
+ "tags": [
+  "office noun",
+  "down the hole",
+  "nouns",
+  "collector card",
+  "pixel art",
+  "free",
+  "cc0",
+  "tezos"
+ ],
+ "rights": "CC0",
+ "artifactUri": "https://officenoun.xyz/rabbit/keep/baker.png",
+ "displayUri": "https://officenoun.xyz/rabbit/keep/baker.png",
+ "thumbnailUri": "https://officenoun.xyz/rabbit/keep/baker-small.jpg",
+ "formats": [
+  {
+   "uri": "https://officenoun.xyz/rabbit/keep/baker.png",
+   "mimeType": "image/png",
+   "dimensions": {
+    "value": "1500x2100",
+    "unit": "px"
+   }
+  },
+  {
+   "uri": "https://officenoun.xyz/rabbit/keep/baker-small.jpg",
+   "mimeType": "image/jpeg",
+   "dimensions": {
+    "value": "400x560",
+    "unit": "px"
+   }
+  }
+ ],
+ "attributes": [
+  {
+   "name": "number",
+   "value": "2 of 14"
+  },
+  {
+   "name": "set",
+   "value": "Down the hole"
+  }
+ ],
+ "date": "2027-01-01",
+ "language": "en"
+}
