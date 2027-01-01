@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Run the court · Pickleball Noun</title>
+<meta name="description" content="One phone runs the court, like the screen over a bowling lane. It picks who plays, keeps the score and the time, asks a question every game, and hands out the crown.">
+<link rel="canonical" href="https://officenoun.xyz/pickleball/court/">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Office Noun"><meta property="og:title" content="Run the court"><meta property="og:description" content="Like the screen over a bowling lane, for pickleball. And you can’t crown yourself."><meta property="og:url" content="https://officenoun.xyz/pickleball/court/"><meta property="og:image" content="https://officenoun.xyz/pickleball/share.jpg"><meta property="og:image:alt" content="Three player cards side by side. Each one is a Noun with a pickleball paddle, with a name in very big letters behind it."><meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f4efe3"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Pickleball Noun">
+<link rel="manifest" href="../app.webmanifest"><link rel="icon" href="/noun.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="../icon.png">
+<link rel="preload" href="/poach/fonts/barlow-condensed-800.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="court.css">
+</head>
+<body>
+<section id="setup" class="page">
+  <h1>Run the court</h1>
+  <p>One phone keeps score, like the screen over a bowling lane. Everybody else just plays.</p>
+  <form id="add"><label for="name">Who’s playing?</label><div class="two"><input id="name" type="text" maxlength="200" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" placeholder="Dave, or Dave, Jo, Sam"><button type="submit">Add</button></div></form>
+  <ul id="crew"></ul>
+  <p id="hint" class="small">Tap somebody’s picture to give them a different head.</p>
+  <button id="bring" class="quiet" type="button">Bring in everybody from the wall</button><p id="brought" class="small" role="status"></p>
+  <div class="two even"><div><label for="where">Where are you?</label><input id="where" type="text" maxlength="24" autocomplete="off" autocapitalize="words" placeholder="CaliSmash"></div><div><label for="until">You lose the court at</label><input id="until" type="time"></div></div>
+  <button id="go" class="big" type="button" disabled>Start</button>
+  <p class="small">You need at least two people. Everything stays on this phone.</p>
+  <p class="small"><a href="../">Make your own Pickleball Noun</a></p>
+</section>
+
+<section id="play" hidden>
+  <header><b id="gno"></b><span id="left"></span></header>
+  <button class="half a" type="button"><span class="who"></span><span class="num">0</span></button>
+  <div id="ask"><small>To argue about while you play</small><p id="q"></p></div>
+  <button class="half b" type="button"><span class="who"></span><span class="num">0</span></button>
+  <footer><button id="undo" type="button">Take one back</button><button id="loud" type="button" aria-pressed="false">Call the score</button><button id="stop" type="button">End it here</button></footer>
+  <div id="done" hidden><p id="won"></p><button id="toafter" class="big" type="button">Who gets the crown?</button><button id="notyet" class="quiet" type="button">Wait, take one back</button></div>
+</section>
+
+<section id="after" class="page" hidden>
+  <h1 id="result"></h1>
+  <div id="quiz"><p id="whose" class="small"></p><p id="q2"></p><button id="tell" class="wide" type="button">Show the answer</button><p id="answer" hidden></p><div id="marks" class="two even" hidden><button id="yes" type="button">They got it</button><button id="no" type="button">They didn’t</button></div></div>
+  <h2 id="crownq"></h2>
+  <div id="pick" class="two even"></div>
+  <p id="crowned" role="status"></p>
+  <button id="tonext" class="big" type="button" disabled>Next game</button>
+  <button id="nobody" class="quiet" type="button">They can’t agree. Nobody gets it.</button>
+</section>
+
+<section id="next" class="page" hidden>
+  <h1>Up next</h1>
+  <p id="left2"></p>
+  <div id="line"></div>
+  <p id="sits"></p>
+  <button id="start" class="big" type="button">Play</button>
+  <div class="two even"><button id="mix" type="button">Mix it up</button><button id="people" type="button">Somebody came or left</button></div>
+  <div id="board" hidden><h2>So far</h2><ol id="table"></ol><button id="end" class="wide" type="button">That’s the night. Give out the awards.</button></div>
+</section>
+
+<section id="awards" class="page" hidden>
+  <h1>That’s the night</h1>
+  <canvas id="poster" width="1080" height="1620" role="img"></canvas>
+  <button id="save" class="big" type="button">Save it for the group chat</button>
+  <p id="told" class="small" role="status">It’s one picture with everybody on it.</p>
+  <div class="two even"><button id="more" type="button">Play one more</button><button id="wipe" type="button">Start a new night</button></div>
+</section>
+
+<dialog id="crowd" aria-label="Who’s here"><h2>Who’s here?</h2><ul id="who2"></ul><form id="add2"><div class="two"><input id="name2" type="text" maxlength="14" autocomplete="off" autocapitalize="words" spellcheck="false" aria-label="Somebody new" placeholder="Somebody new"><button type="submit">Add</button></div></form><button id="ok" class="wide" type="button">Done</button></dialog>
+<script type="module" src="court.js"></script>
+</body>
+</html>

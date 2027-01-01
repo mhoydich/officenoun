@@ -67,3 +67,4 @@ for (const [open, box, shut] of [["scan", "code", "shut"], [null, "other", "bye"
 
 show();
 Promise.all([pic("parts.webp"), document.fonts.load("800 90px 'Barlow Condensed'", "A"), document.fonts.load("600 30px Barlow", "A"), document.fonts.load("500 30px Barlow", "A")]).then(([i]) => { parts = i; paint(); look(); let near = false, tick = 0; new IntersectionObserver((e) => { near = e[e.length - 1].isIntersecting; if (near) look(); }).observe($("people")); setInterval(() => { if (!document.hidden && (near || ++tick % 5 === 0)) look(); }, 6000); });
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});

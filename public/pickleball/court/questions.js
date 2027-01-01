@@ -1,0 +1,28 @@
+/* one for every game. The ones with an answer come from USA Pickleball's 2027 rulebook, and say which rule.
+   The ones without are just for arguing about. CC0 */
+export const QUESTIONS = [
+  ["You say out, and your partner says in. What is it?", "In. If partners disagree, the ball’s in.", "8.I"],
+  ["Who takes the ball down the middle?"],
+  ["You chase one wide and hit it back around the outside of the post. Good?", "Good. Around the post’s fine. Between the post and the net isn’t.", "13.C"],
+  ["Their drive’s going a mile out, and it hits you before it lands. Whose point?", "Theirs. It isn’t out until it lands.", "10.C.3"],
+  ["When’s it rude to lob somebody?"],
+  ["Your partner drops their paddle in the middle of a point. Can you hand it back?", "Yes, since January 1. Just don’t hit the ball while you’ve got two.", "12.A"],
+  ["A serve lands on the kitchen line. In or out?", "Out. It’s the one line that’s out on a serve.", "8.D"],
+  ["Do you say sorry when it clips the net and drops in? And do you mean it?"],
+  ["You volley, and your hat falls off into the kitchen. What is it?", "A fault. It fell because of the volley.", "11.A.1"],
+  ["You stepped in the kitchen on a volley, and nobody else saw. Do you have to say?", "Yes. It’s a rule now, for you and for your partner.", "9.B.2"],
+  ["Would you rather have a great partner or a great backhand?"],
+  ["Your serve clips the net and lands in the right box. Do you serve again?", "No. You play it.", "7.E"],
+  ["The ball’s hanging over the net, so you blow on it. Allowed?", "Not from the kitchen. That’s a fault since January 1, even if it doesn’t work.", "10.C.6"],
+  ["What’s the worst call you’ve ever made?"],
+  ["It lands on your side and spins back over the net before you touch it. Can you reach over and hit it?", "Yes, once it’s all the way back on their side.", "13.I.2"],
+  ["Can you switch the paddle to your other hand in the middle of a point?", "Yes, whenever you like.", "12.B"],
+  ["When do you tell your partner what they’re doing wrong?"],
+  ["It comes off your paddle hand, below the wrist, and goes over. Still going?", "Still going, as long as that hand’s on the paddle.", "10.C"],
+  ["You hit it twice in one swing. Fault?", "Not if it’s one swing, going one way.", "10.D"],
+  ["Best shot anybody’s hit today. Whose was it?"],
+  ["On a drop serve, how many times can it bounce before you hit it?", "As many as you like.", "7.D"],
+  ["Can you stand in the kitchen?", "All day. You just can’t volley from in there.", "11.A"],
+  ["If you could change one rule, which one?"],
+  ["What did you play before this, and were you any good?"],
+];
