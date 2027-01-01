@@ -40,6 +40,12 @@ export function state(w, today) {
   const gone = apart(last, today) - 1; return { kind: "back", h: `${up(words(n))} so far`, say: gone < 1 ? "He’s ready when you are." : gone === 1 ? "Nobody came in yesterday. That’s fine, he hasn’t rubbed any out." : `It’s been ${words(Math.min(gone, 999))} days, and every one of your marks is still here. He doesn’t rub any out.`, missed: gone };
 }
 
+/* he's doing one a day himself. there's a few seconds of it every evening, at 8:58 in California */
+export const LAST = 31, OPENS = Date.UTC(2027, 0, 2, 4, 58, 20);
+export const his = (now) => Math.max(0, Math.min(LAST, Math.floor((+now - OPENS) / 864e5) + 1));
+export const through = (now) => +now >= OPENS + LAST * 864e5;
+export const reel = (n) => `days/${String(n).padStart(2, "0")}`;
+
 /* doing it with somebody. the link's only got the thing in it */
 export const SITE = "https://officenoun.xyz/thats-one/";
 export const toLink = (what) => SITE + (clean(what) ? `#${encodeURIComponent(clean(what))}` : "");
