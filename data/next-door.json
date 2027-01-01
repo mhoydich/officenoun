@@ -2,6 +2,7 @@
   "what": "The strip at the bottom of a page with two other pages on it, so there's somewhere to go that isn't back. rooms says what each one's called there. doors says which two a page opens onto. scripts/next-door.mjs puts it in when the site's built, and it uses each page's own card.jpg. Nothing with a coin on it goes in here.",
   "rooms": {
     "vision-board": "A small vision board",
+    "whats-this-for": "What’s this for?",
     "thats-one": "One a day, this year",
     "first-day": "First day",
     "who-moved-it": "Who moved the block?",
@@ -43,7 +44,7 @@
     "roads": ["one-desk", "hard-at-work"],
     "is-that-straight": ["touch", "roads"],
     "monday": ["standup", "first-day"],
-    "pick-a-number": ["other-line", "touch"],
+    "pick-a-number": ["whats-this-for", "other-line"],
     "other-line": ["pick-a-number", "hold"],
     "touch": ["is-that-straight", "loop"],
     "loop": ["mug-code", "hold"],
@@ -62,6 +63,7 @@
     "practice": ["thats-one", "footer"],
     "again": ["thats-one", "delivery"],
     "thats-one": ["vision-board", "sunset"],
-    "vision-board": ["thats-one", "take-one"]
+    "vision-board": ["whats-this-for", "thats-one"],
+    "whats-this-for": ["vision-board", "is-that-straight"]
   }
 }
