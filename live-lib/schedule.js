@@ -232,7 +232,7 @@ const programme = [
   /* new year's day, from the couch: the thirty films made on new year's eve, in two halves of six minutes, with the office watching.
      nothing but those and the roll call until two, then turn about with the usual day. the same for the weekend */
   ...turns("06:00", 80, [128, 129, 127], FIRST), ...turns("14:00", 60, [124, 128, 125, 129], FIRST),
-  ...["2027-01-02", "2027-01-03"].flatMap((on) => [...turns("06:00", 140, [124, 128, 125, 129], on), { at: "20:00", reel: 9, on }]),
+  ...["2027-01-02", "2027-01-03"].flatMap((on) => [...turns("06:00", 140, [124, 130, 125, 131], on), { at: "20:00", reel: 9, on }]),
   /* keep those hours when no special is booked. a dated line can still take over for the day.
      from new year's eve the roll call (127) takes every third trip: all 130 of the year's Nouns, and nothing about the coin */
   ...[...turns("06:00", 140, [124, 125, 127]), { at: "20:00", reel: 9 }].map((slot) => ({ ...slot, from: "2026-12-31" })),
