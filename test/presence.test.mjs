@@ -444,3 +444,11 @@ test("cookie-free page counts respect quiet pages, strict-CSP pages, and the pri
     if (err.code !== "ENOENT") throw err;
   }
 });
+
+test("the dock starts folded on a phone and on the channel's page, and after that it's up to you", async () => {
+  const { startsTucked } = await loadPresence();
+  assert.equal(startsTucked(null, 390, "/wall/"), true); assert.equal(startsTucked(null, 1280, "/wall/"), false);
+  for (const p of ["/live/", "/live", "/live/roll-call/"]) assert.equal(startsTucked(null, 1280, p), true, p);
+  assert.equal(startsTucked(null, 1280, "/lively/"), false);
+  assert.equal(startsTucked("0", 1280, "/live/"), false); assert.equal(startsTucked("0", 390, "/wall/"), false); assert.equal(startsTucked("1", 1280, "/wall/"), true);
+});
