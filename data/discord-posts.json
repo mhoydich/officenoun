@@ -1,6 +1,6 @@
 {
  "paused": false,
- "next": 74,
+ "next": 75,
  "items": [
   {
    "no": 1,
@@ -1063,6 +1063,15 @@
    "room": "general",
    "reply_to": "1588480250629587026",
    "text": "yes, that was about more films for confetti. the one you made is paid for, and it stays up.\n\nand that's right, there's nothing open at the moment. if that changes we'll say so in here. thanks for being good about it."
+  },
+  {
+   "no": 74,
+   "room": "general",
+   "not_before": "2027-01-02T12:45:00-08:00",
+   "until": "2027-01-02T20:00:00-08:00",
+   "title": "what's this for?",
+   "text": "it's a real thing, and somebody really painted it. the owl, the pencil and the couch have each said what it's for, and one of them's right.\n\nwho do you believe? say so in here, and then look: https://officenoun.xyz/whats-this-for/#january-2",
+   "picture": "https://officenoun.xyz/whats-this-for/day/02.jpg"
   }
  ]
 }
