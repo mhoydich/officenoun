@@ -11,7 +11,7 @@ function hit(x, y) {
 function look() {
   const T = clock(), now = till(new Date()); if (now.s > before + 1000) { zero = T; lit = WINDOWS; join = join ?? T; bells(); $("said").textContent = `Now. Happy new year. It’s ${new Date().getFullYear()}.`; } before = now.s;
   if (now.say !== shown) { shown = now.say; $("till").textContent = shown; } if (join !== null && !towel && T - Math.max(said, zero ?? 0) < 9) street(T);
-  draw(c, { T, hits, lit, spoon, join, towel, fall: zero !== null && T - zero < 45 ? T - zero : null, sky: zero !== null && T - zero < 45 ? String(new Date().getFullYear()) : now.s <= 10 && zero === null ? String(now.s) : "", say: towel || T - said > 4 ? "" : sayAt(n), still }); requestAnimationFrame(look);
+  draw(c, { T, hits, lit, spoon, join, towel, fall: zero !== null && T - zero < 45 ? T - zero : null, sky: zero !== null && T - zero < 45 ? String(new Date().getFullYear()) : now.s <= 10 && zero === null ? String(now.s) : "", say: towel || T - said > 4 ? "" : sayAt(lit === WINDOWS ? Math.max(n, WINDOWS) : n), still }); requestAnimationFrame(look);
 }
 view.addEventListener("pointerdown", (e) => { const r = view.getBoundingClientRect(); if (hit((e.clientX - r.left) / r.width * GW, (e.clientY - r.top) / r.height * GH)) e.preventDefault(); }); view.addEventListener("touchend", () => wake());
 $("bang").addEventListener("click", () => { const a = Math.random() * 6.283, d = Math.random() ** .5 * (PAN.r - 1); hit(PAN.x + Math.cos(a) * d, PAN.y + Math.sin(a) * d); }); $("bang").addEventListener("touchend", () => wake());
