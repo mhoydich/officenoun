@@ -1,0 +1,54 @@
+@font-face{font-family:Jost;font-weight:700;font-display:swap;src:url(/lights/jost-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:Jost;font-weight:500;font-display:swap;src:url(/lights/jost-latin-500-normal.woff2) format("woff2")}
+:root{--brick:#a63d2a;--brick2:#8a2f20;--ink:#2a1430;--paper:#fff;--lit:#fffbe6;--sun:#ffc832}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color-scheme:light;background:var(--brick);color:var(--paper);font:500 17px/1.5 Jost,Futura,"Trebuchet MS",sans-serif;overflow-x:clip}
+h1,h2,p{margin:0}
+h1,h2{font-family:Jost,Futura,"Trebuchet MS",sans-serif;font-weight:700;line-height:1.05}
+h2{font-size:34px}
+button{font:inherit;font-weight:700;border:0;cursor:pointer;touch-action:manipulation;min-height:48px;border-radius:10px;padding:8px 16px;background:var(--lit);color:var(--ink)}
+button:active{filter:brightness(.92)}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:4px solid var(--sun);outline-offset:2px}
+[hidden]{display:none!important}
+
+.sky{position:relative;overflow:hidden;background:linear-gradient(#54306e,#d9607a 62%,#ffb07a);padding:22px 16px 0}
+.sky .far{position:absolute;inset:auto 0 0;width:100%;height:150px}
+.sign{position:relative;max-width:640px;margin:auto}
+.cap{width:max-content;max-width:88%;margin:auto;background:var(--brick);border-radius:16px 16px 0 0;padding:10px 26px 8px;text-align:center;box-shadow:inset 0 5px 0 #c9553f}
+.cap h1{font-size:34px}
+.box{background:#3a3f4b;border-radius:10px;padding:12px;box-shadow:inset 0 4px 0 #59606f,0 9px 0 #262a33}
+.face{background:var(--lit);border-radius:3px;box-shadow:0 0 46px 4px #ffe9a0aa}
+.ln{--r:38px;margin:0;padding:0 12px;min-height:calc(var(--r)*2);color:#1b1b1f;font:700 26px/var(--r) Jost,Futura,"Trebuchet MS",sans-serif;overflow-wrap:anywhere;background:repeating-linear-gradient(transparent 0 calc(var(--r) - 3px),#d3c992 calc(var(--r) - 3px) calc(var(--r) - 1px),#fff calc(var(--r) - 1px) var(--r))}
+.ln+.ln{border-top:9px solid #3a3f4b}
+.ln.long{--r:31px;font-size:21px}
+.ln.eg{color:#8a8266}
+.legs{display:flex;justify-content:space-between;padding:0 13%;height:58px}
+.legs i{width:34px;background:linear-gradient(90deg,var(--brick) 62%,var(--brick2) 62%)}
+.grass{position:relative;height:22px;margin:0 -16px;background:#2f5b3a}
+
+.in{max-width:672px;margin:auto;padding:26px 16px 40px;display:grid;gap:30px}
+label{display:block;font-weight:700;font-size:20px;margin-bottom:2px}
+.f{display:grid;gap:8px}
+textarea{width:100%;font:500 18px/1.4 Jost,Futura,"Trebuchet MS",sans-serif;color:var(--ink);background:#fff;border:0;border-radius:10px;padding:12px 14px;min-height:80px;resize:vertical}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{background:var(--brick2);color:#fff;font-weight:500;font-size:16px;text-align:left;min-height:44px;padding:6px 14px}
+.notes{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.notes li{background:var(--sun);color:var(--ink);border-radius:10px;padding:10px 14px}
+.notes li.ok{background:var(--brick2);color:#fff}
+.fit{display:grid;gap:10px}
+.fit div{display:grid;grid-template-columns:100px 1fr auto;gap:12px;align-items:center}
+.fit span:nth-child(2){height:14px;border-radius:7px;background:var(--brick2);overflow:hidden}
+.fit i{display:block;height:100%;background:var(--lit)}
+.fit .over i{background:var(--sun)}
+.fit b{font-variant-numeric:tabular-nums;text-align:right;min-width:92px}
+.act{display:flex;flex-wrap:wrap;gap:10px}
+.act button{flex:1 1 150px}
+#copy{background:var(--sun);flex-basis:100%;min-height:56px;font-size:19px}
+.swap{background:var(--lit);color:var(--ink);padding:34px 16px 44px}
+.swap>div{max-width:640px;margin:auto;display:grid;gap:24px}
+.swap .was{text-decoration:line-through;text-decoration-color:var(--brick);color:#6a5a5f}
+.swap .now{font-weight:700;font-size:19px;line-height:1.4}
+.swap small{font-size:15px}
+#eg{display:grid;gap:24px}#said{flex-basis:100%}#said:empty{display:none}
+footer{max-width:672px;margin:auto;padding:26px 16px 34px;display:grid;gap:12px;font-size:16px}footer a{color:inherit}

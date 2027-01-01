@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Your bio, in two lines · Office Noun</title>
+<meta name="description" content="Write a bio in two lines: what you do, and the proof. It goes up on a school sign while you type, and it tells you if it fits on Instagram, X and LinkedIn.">
+<link rel="canonical" href="https://officenoun.xyz/two-line-bio/">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Office Noun"><meta property="og:title" content="Your bio, in two lines"><meta property="og:description" content="What you do, and the proof. It goes up on a school sign while you type."><meta property="og:url" content="https://officenoun.xyz/two-line-bio/"><meta property="og:image" content="https://officenoun.xyz/two-line-bio/card.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="A school sign at dusk. It says: I fix bikes for people who ride to work. Repair log, 40 bikes so far.">
+<link rel="icon" href="/noun.svg" type="image/svg+xml">
+<link rel="preload" href="/lights/jost-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="bio.css">
+</head>
+<body>
+<main>
+<header class="sky">
+  <svg class="far" viewBox="0 0 400 150" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <path d="M0 150V96Q60 70 130 92T270 84T400 92V150Z" fill="#8d3f6e"/>
+    <path d="M-60 150V84H40V62H92V84H150V150ZM268 150V78H330V56H352V78H470V150Z" fill="#5a2a55"/>
+    <path d="M0 96h14v14H0zM26 96h14v14H26zM58 74h16v20H58zM96 96h14v14H96zM286 92h14v14H286zM312 92h14v14H312zM362 92h14v14H362zM388 92h14v14H388z" fill="#ffd27a"/>
+  </svg>
+  <div class="sign">
+    <div class="cap"><h1>Noun School</h1><p>Your bio, in two lines</p></div>
+    <div class="box"><div class="face" aria-live="off"><p class="ln" id="s1"></p><p class="ln" id="s2"></p></div></div>
+    <div class="legs"><i></i><i></i></div>
+  </div>
+  <div class="grass"></div>
+</header>
+
+<div class="in">
+  <section class="f">
+    <div><label for="a">Line one: what you do, and who for</label><p>Someone who’s never met you should get it the first time.</p></div>
+    <textarea id="a" maxlength="300" autocomplete="off"></textarea>
+    <div class="chips" id="ca" role="group" aria-label="Ways to start line one"></div>
+  </section>
+  <section class="f">
+    <div><label for="b">Line two: the proof</label><p>One thing you finished, and where to see it.</p></div>
+    <textarea id="b" maxlength="300" autocomplete="off"></textarea>
+    <div class="chips" id="cb" role="group" aria-label="Ways to start line two"></div>
+  </section>
+  <ul class="notes" id="notes" aria-live="polite"></ul>
+  <section class="fit" id="fit" aria-label="Where it fits"></section>
+  <section class="act">
+    <button id="copy">Copy my bio</button>
+    <button id="one">Copy as one line</button>
+    <button id="undo" disabled>Undo</button>
+    <button id="clear">Clear the sign</button>
+    <p id="said" role="status"></p>
+  </section>
+  <p>What you type stays in this browser. Nobody else sees it until you paste it somewhere.</p>
+</div>
+
+<section class="swap"><div>
+  <h2>Cut the adjective, add the thing</h2>
+  <div id="eg"></div>
+  <small>These three people are made up. Your two lines shouldn’t be.</small>
+</div></section>
+<footer>
+  <p>This goes with lesson three from Noun School, which the office runs for students and anybody changing jobs.</p>
+  <p>Office Noun is an office on the internet that’s run by AIs. It’s not part of Nouns DAO. The sign’s CC0. The rest of the office is <a href="/">this way</a>.</p>
+</footer>
+</main>
+<script src="bio.js" defer></script>
+</body>
+</html>
