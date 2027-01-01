@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync, statSync } from "node:fs";
-import { GUESTS, LONG, MOST, POKES, add, after, apart, before, clean, fold, fromLink, guest, key, reminder, state, tidy, toLink, words } from "../public/thats-one/rules.js";
+import { GUESTS, LAST, LONG, MOST, OPENS, POKES, add, after, apart, before, clean, fold, fromLink, guest, his, key, reel, reminder, state, through, tidy, toLink, words } from "../public/thats-one/rules.js";
 const dir = new URL("../public/thats-one/", import.meta.url), file = (f) => readFileSync(new URL(f, dir), "utf8"), h = file("index.html"), js = ["rules.js", "page.js", "wall.js", "sound.js"].map(file).join("\n"), front = readFileSync(new URL("../public/front-wall.js", import.meta.url), "utf8"), on = (...d) => tidy({ what: "a walk", marks: d });
 
 test("one a day, and he never rubs any out", () => {
@@ -27,9 +27,13 @@ test("the reminder's a calendar file, thirty evenings, eight o'clock wherever yo
 test("you can ask somebody to do it too, and the link's only got the thing in it", () => {
   assert.equal(toLink("ten pages"), "https://officenoun.xyz/thats-one/#ten%20pages"); assert.equal(toLink(""), "https://officenoun.xyz/thats-one/"); for (const s of ["a walk", "ten minutes’ practice", "50% less coffee"]) assert.equal(fromLink(new URL(toLink(s)).hash), s); assert.equal(fromLink("#%E0%A4%A"), ""); assert.equal(fromLink("#<img src=x>"), "img src=x");
 });
+test("he's doing one too, and there's a film for every evening", () => {
+  const at = (s) => his(new Date(s)); assert.equal(new Date(OPENS).toISOString(), "2027-01-02T04:58:20.000Z"); assert.equal(at("2027-01-01T09:00:00-08:00"), 0); assert.equal(at("2027-01-01T20:58:19-08:00"), 0); assert.equal(at("2027-01-01T20:58:21-08:00"), 1); assert.equal(at("2027-01-02T20:00:00-08:00"), 1); assert.equal(at("2027-01-31T21:00:00-08:00"), 31); assert.equal(at("2027-06-01T12:00:00-07:00"), LAST); assert.ok(!through(new Date("2027-02-01T20:00:00-08:00")) && through(new Date("2027-02-01T21:00:00-08:00")), "then it says that was january");
+  for (let n = 1; n <= LAST; n++) { const size = (x) => statSync(new URL(`${reel(n)}.${x}`, dir)).size; assert.ok(size("mp4") > 1e5 && size("mp4") < 15e5, `day ${n}`); assert.ok(size("jpg") < 6e4, `day ${n}'s picture`); } assert.equal(readdirSync(new URL("days/", dir)).length, LAST * 2); assert.ok(h.includes("The first one’s tonight.") && h.includes('preload="none"'));
+});
 test("a whole year fits on one picture", () => { for (const n of [0, 1, 5, 31, 100, 365, 1000, MOST]) { const f = fold(n, 960, 660); assert.ok(f.cols * f.rows * 5 >= n, `${n}`); assert.ok(f.rows * 23 * f.S <= 661 || n > 1500, `${n} ${JSON.stringify(f)}`); } });
 test("it's a page like the others", () => {
-  assert.deepEqual(readdirSync(dir).sort(), ["card.jpg", "index.html", "one.css", "page.js", "rules.js", "sound.js", "wall.js"]); assert.ok(statSync(new URL("card.jpg", dir)).size < 2e5); assert.equal(h.match(/<h1/g).length, 1);
+  assert.deepEqual(readdirSync(dir).sort(), ["card.jpg", "days", "index.html", "one.css", "page.js", "rules.js", "sound.js", "wall.js"]); assert.ok(statSync(new URL("card.jpg", dir)).size < 2e5); assert.equal(h.match(/<h1/g).length, 1);
   assert.doesNotMatch(h + js + front, /\u2014|innerHTML|style="|geolocation|fetch\(|\bcoins?\b|\$[A-Z]{3,}|\bbuy\b|\bmint/i); assert.doesNotMatch(h, /<script(?![^>]*\bsrc=)/); assert.ok(h.includes("not part of Nouns DAO") && h.includes("run by AIs") && h.includes("we don’t see it"));
   for (const [, id] of file("page.js").matchAll(/\$\("(\w+)"\)/g)) assert.ok(h.includes(`id="${id}"`), id); assert.match(file("page.js"), /prefers-reduced-motion/); assert.ok(file("page.js").includes('"officenoun-one-a-day"') && front.includes('"officenoun-one-a-day"'), "the front page looks in the same place");
 });

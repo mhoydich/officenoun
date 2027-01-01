@@ -1,5 +1,5 @@
 /* one a day. you do the thing, he does the wall */
-import { POKES, add, after, before, clean, fromLink, guest, key, reminder, state, tidy, toLink } from "./rules.js";
+import { POKES, add, after, before, clean, fromLink, guest, his, key, reel, reminder, state, through, tidy, toLink, words } from "./rules.js";
 import { LEAP, TALL, picture, scene, sheet, spot } from "./wall.js";
 import * as s from "./sound.js";
 const $ = (id) => document.getElementById(id), view = $("view"), c = view.getContext("2d"), S = 9, WIDE = 120, KEEP = "officenoun-one-a-day", calm = matchMedia("(prefers-reduced-motion: reduce)").matches, cl = (k) => Math.min(1, Math.max(0, k)), io = (k) => { k = cl(k); return k * k * (3 - 2 * k); }, nap = (ms) => new Promise((ok) => setTimeout(ok, ms));
@@ -45,8 +45,12 @@ $("save").onclick = async () => {
 $("print").onclick = async () => { const o = document.createElement("canvas"); o.width = 1700; o.height = 2200; sheet(o.getContext("2d"), w.what || clean($("what").value)); $("paper").src = o.toDataURL("image/png"); await $("paper").decode?.().catch(() => {}); print(); };
 $("over").onclick = () => { if (!sure) { sure = 1; $("over").textContent = "Tap again and he’ll paint over it"; return; } w = tidy({}); keep(); him = { x: 86, up: 0, flip: true }; cx = 0; line = ""; here = null; $("what").value = ""; $("told").textContent = "It’s dry already."; show(); scrollTo(0, 0); };
 $("sound").onclick = () => { s.sound(!s.on); $("sound").textContent = s.on ? "Turn the sound off" : "Turn the sound on"; if (s.on) s.hop(); };
+/* his one. a new film every evening, and you can go back through the ones you missed */
+let seen = 0; const film = $("film");
+function put(k, go) { const top = his(new Date()); if (!top) return; seen = Math.min(top, Math.max(1, k)); film.hidden = false; $("days").hidden = top < 2; film.poster = `${reel(seen)}.jpg`; film.src = `${reel(seen)}.mp4`; film.setAttribute("aria-label", `Day ${seen}. Somebody whose head is a pencil puts a mark on the wall.`); $("hissay").textContent = through(new Date()) ? `That was his January. This is day ${words(seen)}.` : seen === top ? `There’s a few seconds of it every evening, just before nine in California. He’s on day ${words(top)}.` : `Day ${words(seen)}. He’s on ${words(top)} now.`; $("prev").disabled = seen < 2; $("next").disabled = seen >= top; if (go) film.play().catch(() => {}); }
+$("prev").onclick = () => put(seen - 1, true); $("next").onclick = () => put(seen + 1, true); put(99);
 /* if it's been left open all night, it's a new day */
-addEventListener("visibilitychange", () => { if (!document.hidden && !busy) show(); });
+addEventListener("visibilitychange", () => { if (!document.hidden && !busy) { show(); if (film.paused && seen !== his(new Date())) put(99); } });
 await Promise.all([document.fonts.load("700 60px Jost"), document.fonts.load("500 24px Jost")]).catch(() => {});
 him.x = rest(n()); him.flip = !n(); cx = look(n()); if (n() && state(w, today()).kind === "back") line = "there you are."; show();
 const got = fromLink(location.hash); if (got && !n() && !w.what) { $("what").value = got; $("say").textContent = "Somebody’s doing this every day, and they’d like some company. When you’ve done it, he puts a mark on the wall."; line = "the more the merrier."; paint(); }
