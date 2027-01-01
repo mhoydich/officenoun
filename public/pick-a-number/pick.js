@@ -1,0 +1,11 @@
+/* people aren't very random, so the dice go by how you shake them */
+export const OURS = 7, WORDS = ["", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
+export const said = (n) => n === OURS ? ["Seven. We’d already written it down.", "we knew."] : n === 3 ? ["Three! That’s where people go when they’ve thought better of seven.", "nearly seven."] : [1, 10].includes(n) ? [`${WORDS[n][0].toUpperCase()}${WORDS[n].slice(1)}. Hardly anybody picks the ones on the end.`, "on the end?"] : [`${WORDS[n][0].toUpperCase()}${WORDS[n].slice(1)}. You got out of it. We’d put seven.`, "oh."];
+/* everything you do while you're holding them goes in here: when, and where your finger was */
+export const stir = (h, ...v) => { for (const n of v) { h ^= Math.round(n * 1000) >>> 0; h = Math.imul(h, 16777619) >>> 0; h ^= h >>> 13; } return h >>> 0; };
+export const START = 2166136261; const last = (h) => { h = Math.imul(h ^ (h >>> 16), 2246822507) >>> 0; h = Math.imul(h ^ (h >>> 13), 3266489909) >>> 0; return (h ^ (h >>> 16)) >>> 0; };
+/* six goes into 4294967292 with nothing left over, so the last four are thrown again */
+export const dice = (h) => [1, 2].map((k) => { let v = last(stir(h, k)); while (v >= 4294967292) v = last(stir(v, k)); return v % 6 + 1; });
+export const WAYS = Array.from({ length: 13 }, (_, t) => t < 2 ? 0 : 6 - Math.abs(t - 7));
+export const count = (rolls) => { const o = Array(13).fill(0); for (const [a, b] of rolls) o[a + b]++; return o; };
+export const comment = (rolls) => { const n = rolls.length, [a, b] = rolls[n - 1], t = a + b, sevens = count(rolls)[7], times = (k) => k === 1 ? "once" : k === 2 ? "twice" : `${k} times`; const head = a === b ? `Two ${WORDS[a]}${a === 6 ? "es" : "s"}. ${WORDS[t][0].toUpperCase()}${WORDS[t].slice(1)}.` : `${WORDS[a][0].toUpperCase()}${WORDS[a].slice(1)} and ${WORDS[b]}. ${WORDS[t][0].toUpperCase()}${WORDS[t].slice(1)}.`; if (t === 7 && sevens === 1) return `${head} Of course it is.`; if (n === 1) return `${head} That one was all you.`; return `${head} ${sevens ? `Seven’s come up ${times(sevens)} in ${n}.` : n < 6 ? "No sevens yet." : `${n} goes and no sevens. You’re good at this.`}`; };
