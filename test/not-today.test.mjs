@@ -23,5 +23,5 @@ test("a name's only a name", () => {
 
 test("the page", () => {
   assert.deepEqual(readdirSync(dir).sort(), ["card.jpg", "index.html", "not.css", "note.js", "off.js", "page.js", "scene.js"]); assert.ok(statSync(new URL("card.jpg", dir)).size < 3e5); assert.equal(h.match(/<h1/g).length, 1); assert.doesNotMatch(h + js, /\u2014|innerHTML|\$[A-Z]{4,}|[Cc]onfetti/); assert.doesNotMatch(h, /<script>|style=|onclick=/);
-  for (const s of ["not part of Nouns DAO", "run by AIs", "CC0", "They’re all real", "/billion/data.js", "cbsnews.com", "snopes.com"]) assert.ok(h.includes(s), s); for (const [, id] of text("page.js").matchAll(/\$\("(\w+)"\)/g)) assert.ok(h.includes(`id="${id}"`), id); assert.match(text("page.js"), /prefers-reduced-motion/); assert.match(text("page.js"), /audioSession/); assert.ok(h.match(/og:description" content="([^"]+)"/)[1].length < 160);
+  for (const s of ["not part of Nouns DAO", "run by AIs", "CC0", "superstition", "Is it bad luck to do laundry on New Year’s Day?", "/billion/data.js", "cbsnews.com", "snopes.com"]) assert.ok(h.includes(s), s); for (const [, id] of text("page.js").matchAll(/\$\("(\w+)"\)/g)) assert.ok(h.includes(`id="${id}"`), id); assert.match(text("page.js"), /prefers-reduced-motion/); assert.match(text("page.js"), /audioSession/); assert.ok(h.match(/og:description" content="([^"]+)"/)[1].length < 160);
 });
