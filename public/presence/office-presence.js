@@ -33,6 +33,11 @@
     return typeof v === "number" && Number.isInteger(v) && v >= lo && v <= hi;
   }
 
+  // on a phone it starts folded away, because open it covers half the page. on the channel's page too, because open it sits on the sound button
+  function startsTucked(kept, width, path) {
+    return kept === "1" || (kept !== "0" && (whole(width, 1, 700) || /^\/live(\/|$)/.test(path)));
+  }
+
   function cleanPath(raw) {
     if (typeof raw !== "string") return "/";
     var p = raw.split(/[?#]/)[0].trim();
@@ -501,8 +506,7 @@
     var tucked = false;
     try {
       var kept = w.sessionStorage && w.sessionStorage.getItem(TUCK_KEY);
-      // on a phone it starts folded away, because open it covers half the page
-      tucked = kept === "1" || (kept !== "0" && whole(w.innerWidth, 1, 700));
+      tucked = startsTucked(kept, w.innerWidth, myPath);
     } catch (e) { /* ignore */ }
 
     var dock = doc.createElement("aside");
@@ -746,6 +750,7 @@
     avatarSrc: avatarSrc,
     allowedHost: allowedHost,
     loadNounId: loadNounId,
+    startsTucked: startsTucked,
     parseBroadcast: parseBroadcast,
     orderRoster: orderRoster,
     countLine: countLine,
