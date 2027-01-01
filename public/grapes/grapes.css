@@ -9,5 +9,5 @@ h1{font-size:clamp(46px,12.6vw,80px);line-height:.96;letter-spacing:-.025em;marg
 #said{min-height:28px;color:#c8f0a2;font-size:20px}
 ol{margin:0 0 20px;padding:0 0 0 26px}ol li{margin:0 0 10px;padding-left:4px;text-wrap:pretty}ol li::marker{font-weight:700;color:#ffb81f}
 .mind{background:#c92c12;color:#fff;padding:16px 18px;font-size:19px}.mind b{font-size:22px}
-footer{margin-top:34px;font-size:17px;color:#c3b4dc}#send{font-size:19px;min-height:50px}:focus-visible{outline:3px solid #fff;outline-offset:3px}[hidden]{display:none!important}
+a{color:#ffb81f;text-underline-offset:4px}footer{margin-top:34px;font-size:17px;color:#c3b4dc}#send{font-size:19px;min-height:50px}:focus-visible{outline:3px solid #fff;outline-offset:3px}[hidden]{display:none!important}
 @media(min-width:900px){main{display:grid;grid-template-columns:minmax(0,470px) 1fr;gap:48px;padding:36px 24px 60px;align-items:start}.table{position:sticky;top:24px}.words{padding:4px 0 0}}
