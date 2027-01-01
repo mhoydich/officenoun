@@ -18,7 +18,7 @@ test("the page is plain, safe and has nothing for sale on it", () => {
 test("five cards, and every picture's there and not too heavy", () => {
   assert.deepEqual(CARDS.map((c) => c.id), SCENES.map((s) => s.id)); assert.equal(CARDS.length, 5);
   for (const c of CARDS) { for (const f of [`${c.id}.jpg`, `${c.id}-s.webp`, `court-${c.id}.webp`]) assert.ok(existsSync(at(f)), f); assert.ok(statSync(at(`court-${c.id}.webp`)).size < 3e5, c.id); assert.ok(c.say.length < 190 && c.alt.length > 60, c.id); }
-  for (const f of ["share.jpg", "code.svg", "nouns.png", "icon.png", "fonts/OFL.txt"]) assert.ok(existsSync(at(f)), f);
+  for (const f of ["share.jpg", "code.svg", "code-early.svg", "nouns.png", "icon.png", "fonts/OFL.txt"]) assert.ok(existsSync(at(f)), f);
 });
 
 test("the pickleball's legal", () => {

@@ -74,6 +74,8 @@ $("send").addEventListener("submit", async (e) => {
   b.disabled = true; $("sent").textContent = "Sending it over."; try { await post("somebody at the court", `Please send ${(mine ?? CARDS[at]).name} to ${a}`); $("sent").textContent = `Got it. ${(mine ?? CARDS[at]).name} will turn up in that wallet, and we do these by hand, so give it a day.`; } catch (x) { $("sent").textContent = x.message; b.disabled = false; }
 });
 for (const l of LINKS) { const li = document.createElement("li"), a = document.createElement("a"); a.href = l.url; a.textContent = l.name; li.append(a, ` ${l.say}`); $("links").append(li); }
+/* on its early address, the code has to send people to the page that's really there */
+if (location.hostname.endsWith(".pages.dev")) { const c = $("code").querySelector("img"); c.src = "code-early.svg"; c.alt = "A code that opens this page"; $("code").querySelector("p").textContent = "Scan it."; }
 $("scan").addEventListener("click", () => $("code").showModal()); $("shut").addEventListener("click", () => $("code").close()); $("code").addEventListener("click", (e) => { if (e.target === $("code")) $("code").close(); });
 
 show(at); setFace("800 168px 'Barlow Condensed',sans-serif");
