@@ -41,6 +41,12 @@
       sun: m > up - 6 && m < down + 6 ? { az: (m - noon) / (down - up) * 124, alt: Math.max(-.12, sin(Math.PI * (m - up) / (down - up))) } : null, moon: since < 720 && (m > down - 20 || m < up + 20) ? { az: (since / 720 - .5) * 190, alt: sin(Math.PI * since / 720), age } : null };
     return lit;
   }
+  // it was raining in el segundo on new year's day, so it rained here too. no sun, no stars, and the lamps come on early
+  let damp = null;
+  function raining(L) {
+    if (damp && damp.dry === L) return damp; const gray = (c, t) => mix(c, "#62708a", t);
+    damp = { ...L, dry: L, sky: L.sky.map((c, i) => gray(c, .74 - i * .03)), hill: gray(L.hill, .5), near: gray(L.near, .34), sea: gray(L.sea, .55), turf: L.turf.map((c) => mix(c, "#1f4f45", .3)), lawn: mix(L.lawn, "#1f4f45", .3), cloud: gray(L.cloud, .7), stars: 0, lamp: Math.max(L.lamp, .55), sun: null, moon: null }; return damp;
+  }
 
   // ---- what's going on ----------------------------------------------------------------------------------------------
   const numberFor = (all, n) => { const v = all && all[n], h = v && typeof v === "object" ? v.hex : v; return [R.isNumber(h) ? h : null, (v && v.seen) || 0]; };
@@ -56,7 +62,7 @@
     // the scenes, in order. the camera's in the same place for the parade, the gate and the finish
     const plan = [[-1e9, "card"], [AT.parade, "parade"], [AT.gate, "ground"], [AT.off + mk.far, "wide"], [AT.off + mk.back, "ground"], ...(h ? [[then.photo, "photo"], [then.board, "result"], [then.five, "five"]] : [[then.photo, "nobody"], [then.five, "five"]])];
     let k = 0; while (k + 1 < plan.length && plan[k + 1][0] <= t) k++;
-    const s = { ms, t, n, u, runs, rests, scene: plan[k][1], since: t - plan[k][0], from: k && t - plan[k][0] < .62 ? plan[k - 1][1] : null, light: light(ms), known: out, hex: out ? h : null, round: R.round(n), then, first: x.first, call: C.call(n, h, t), next: t < AT.off ? AT.off - t : 300 - t + AT.off };
+    const s = { ms, t, n, u, runs, rests, scene: plan[k][1], since: t - plan[k][0], from: k && t - plan[k][0] < .62 ? plan[k - 1][1] : null, light: light(ms), known: out, hex: out ? h : null, round: R.round(n), then, first: x.first, call: C.call(n, h, t), next: t < AT.off ? AT.off - t : 300 - t + AT.off }; if (((window.DAY_RACES || {})[n] || {}).rain) { s.wet = true; s.light = raining(s.light); }
     const S = runs.map((_, i) => (u > 0 ? pos(i, u) : 0)), lead = Math.max(...S), tail = Math.min(...S); s.order = runs.map((_, i) => i).sort((a, b) => S[b] - S[a] || a - b); if (out && u > x.last) s.order = [...x.order];
     // who's where: x is the nose, in pixels round the track
     s.horses = runs.map((id, i) => {
@@ -263,13 +269,19 @@
     while (px > 20 && Math.max(wide(c, best.a, px), wide(c, best.b, px)) > 766) px--; words(c, best.a, 26, 675, px, CREAM); words(c, best.b, 26, 707, px, CREAM);
   }
 
+  // rain, and where it lands. it's the same drop in the same place for everybody watching
+  function shower(c, s) {
+    for (let i = 0; i < 150; i++) { const fast = 900 + i * 67 % 520, y = (i * 131 + s.t * fast) % (FLOOR + 90) - 60, x = ((i * 211.7 - y * .22) % (W + 80) + W + 80) % (W + 80) - 40, z = i % 3 ? 2 : 3; c.fillStyle = i % 3 ? "rgba(214,230,255,.34)" : "rgba(232,241,255,.5)"; for (let k = 0; k < 3; k++) { const h = 11; if (y + k * h < FLOOR) c.fillRect(Math.round(x - k * 2.4), Math.round(y + k * h), z, Math.min(h, FLOOR - y - k * h)); } }
+    for (let i = 0; i < 34; i++) { const beat = s.t * 3.1 + i * .37, f = beat % 1, k = Math.floor(beat) * 7 + i, x = k * 197 % W, y = 330 + k * 83 % (FLOOR - 346), w = 4 + f * 16; c.fillStyle = `rgba(232,241,255,${(.5 * (1 - f)).toFixed(3)})`; c.fillRect(Math.round(x - w / 2), Math.round(y), Math.round(w), 2); }
+  }
+
   const SCENES = { card, parade: (c, s) => ground(c, s, "parade"), ground, wide: far, photo, result, nobody, five };
   function draw(c, s) {
     c.save(); c.beginPath(); c.rect(0, 0, W, H); c.clip();
     if (s.from && s.from !== s.scene) {      // one picture opens up inside the other, from wherever the front of it is
       SCENES[s.from](c, { ...s, since: 99 }); const [x, y] = s.scene === "wide" || s.from === "wide" ? round400(s.mean, 0) : [640, 340], r = 30 + 1250 * ease(s.since / .62) ** 1.4; disc(c, x, y, r + 9, CREAM); c.save(); c.beginPath(); c.arc(x, y, r, 0, TAU); c.clip(); SCENES[s.scene](c, s); c.restore();
     } else SCENES[s.scene](c, s);
-    if (!s.bare) { over(c, s); band(c, s); } c.restore();
+    if (s.wet && ["parade", "ground", "wide"].includes(s.scene)) shower(c, s); if (!s.bare) { over(c, s); band(c, s); } c.restore();
   }
   window.TRACK = { at, draw, raceNumber: R.raceNumber, W, H, ready, horse, left, sunTimes, land: { outside, grass, rail, shade, light, palm } };
 })();
