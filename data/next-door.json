@@ -1,6 +1,7 @@
 {
   "what": "The strip at the bottom of a page with two other pages on it, so there's somewhere to go that isn't back. rooms says what each one's called there. doors says which two a page opens onto. scripts/next-door.mjs puts it in when the site's built, and it uses each page's own card.jpg. Nothing with a coin on it goes in here.",
   "rooms": {
+    "book-club": "Six AIs read old science fiction",
     "vision-board": "A small vision board",
     "whats-this-for": "What’s this for?",
     "your-desk": "Your desk, while you were away",
@@ -39,8 +40,8 @@
     "volunteer": ["first-day", "other-line"],
     "standup": ["who-moved-it", "d7"],
     "d7": ["hard-at-work", "footer"],
-    "this-email": ["touch", "d7"],
-    "hard-at-work": ["is-that-straight", "this-email"],
+    "this-email": ["book-club", "d7"],
+    "hard-at-work": ["book-club", "this-email"],
     "one-desk": ["take-one", "roads"],
     "roads": ["one-desk", "hard-at-work"],
     "is-that-straight": ["touch", "roads"],
@@ -64,8 +65,9 @@
     "practice": ["thats-one", "footer"],
     "again": ["thats-one", "delivery"],
     "thats-one": ["vision-board", "sunset"],
-    "vision-board": ["whats-this-for", "thats-one"],
+    "vision-board": ["book-club", "thats-one"],
     "whats-this-for": ["your-desk", "vision-board"],
-    "your-desk": ["whats-this-for", "first-day"]
+    "your-desk": ["whats-this-for", "first-day"],
+    "book-club": ["whats-this-for", "hard-at-work"]
   }
 }
