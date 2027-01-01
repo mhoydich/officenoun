@@ -64,15 +64,21 @@ function file(at, words) {
   a.href = url; a.download = "ping.ics"; document.body.append(a); a.click(); a.remove(); window.setTimeout(() => URL.revokeObjectURL(url), 5000);
 }
 
+/* A ping asked for later is a ticket: the time, huge, with a tear line, then the words and what you can do with it. */
 function list() {
   const ul = $("list"); ul.replaceChildren();
+  const make = (tag, cls, words) => { const el = document.createElement(tag); if (cls) el.className = cls; if (words) el.textContent = words; return el; };
   for (const item of state.later) {
-    const li = document.createElement("li"), what = document.createElement("span"), cal = document.createElement("button"), off = document.createElement("button");
-    what.textContent = item.say ? `${when(item.at)} · ${item.say}` : when(item.at);
-    cal.type = off.type = "button"; cal.className = off.className = "plain"; cal.textContent = "Calendar file"; off.textContent = "Take it off";
+    const d = new Date(item.at), parts = clock.formatToParts(d), small = parts.filter((p) => p.type === "dayPeriod").map((p) => p.value).join("");
+    const big = parts.filter((p) => p.type !== "dayPeriod").map((p) => p.value).join("").trim();
+    const li = make("li", "ticket"), at = make("b", "at", big), rest = make("div"), cal = make("button", "plain", "Calendar file"), off = make("button", "plain", "Take it off");
+    if (small) at.append(" ", make("small", "", small));
+    if (d.toDateString() !== new Date().toDateString()) rest.append(make("span", "day", "tomorrow"));
+    rest.append(make("span", "what", item.say || "a ping"), cal, off);
+    cal.type = off.type = "button";
     cal.addEventListener("click", () => file(item.at, item.say));
     off.addEventListener("click", () => { state.later = state.later.filter((l) => l !== item); keep(); list(); arm(); $("later-said").textContent = "Taken off."; });
-    li.append(what, cal, off); ul.append(li);
+    li.append(at, rest); ul.append(li);
   }
 }
 
@@ -115,18 +121,28 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) { do
 
 let lamp = 0, running = false;
 function light(on) { state.lit = on; document.body.classList.toggle("lit", on && $("whole").checked && !calm.matches); draw(); }
-function dark() { running = false; window.clearTimeout(lamp); light(false); $("stop").hidden = true; }
+function dark() { running = false; window.clearTimeout(lamp); light(false); $("stop").hidden = true; for (const el of $("tape").querySelectorAll(".now")) el.classList.replace("now", "sent"); }
 $("stop").addEventListener("click", dark);
 $("flash").addEventListener("click", () => {
   const text = lampText($("word").value);
-  if (!text) { $("code").textContent = "Letters and numbers only. Try SOS."; return; }
-  const run = morse(text); let i = 0;
+  if (!text) { $("tape").replaceChildren(); $("code").textContent = "Letters and numbers only. Try SOS."; return; }
+  const run = morse(text); let i = 0, now = null;
   dark(); running = true; $("stop").hidden = false; $("code").textContent = `${text}   ${dots(text)}`;
+  /* The tape: every mark the lamp is about to send. What's gone is black, the one sounding is pink, the rest wait. */
+  const letters = [document.createElement("span")];
+  const marks = run.map(([on, n]) => {
+    if (!on) { if (n >= 3) { const gap = document.createElement("i"); gap.className = n > 3 ? "gap wide" : "gap"; letters.push(gap, document.createElement("span")); } return null; }
+    const el = document.createElement("i"); el.className = n > 1 ? "dash" : "dot"; letters[letters.length - 1].append(el); return el;
+  });
+  $("tape").replaceChildren(...letters);
   if (!$("whole").checked) view.scrollIntoView({ block: "center", behavior: calm.matches ? "auto" : "smooth" });
   const step = () => {
     if (!running) return;
+    if (now) { now.classList.replace("now", "sent"); now = null; }
     if (i >= run.length) { dark(); return; }
-    const [on, n] = run[i++];
+    const [on, n] = run[i];
+    if (on && marks[i]) { now = marks[i]; now.classList.add("now"); }
+    i++;
     light(on === 1); if (on) tone.beep((n * UNIT_MS) / 1000);
     lamp = window.setTimeout(step, n * UNIT_MS);
   };
