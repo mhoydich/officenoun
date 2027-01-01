@@ -21,11 +21,17 @@ test("there's a new one every day, wherever you are, and you can go back but not
 test("the couch gets one more, and nobody knows what the last one is", () => {
   for (const t of DAYS) assert.equal(t.lines.couch, SAME, t.id); assert.deepEqual(DAYS.filter((t) => t.right === "couch").map((t) => [t.id, t.after]), [["bench", "that’s two."]]); assert.equal(DAYS.at(-1).id, "unknown"); assert.equal(DAYS.filter((t) => !t.right).length, 1); assert.equal(DAYS.filter((t) => t.right === "owl").length, 14); assert.equal(DAYS.filter((t) => t.right === "pencil").length, 14); for (let i = 1; i < DAYS.length; i++) assert.notEqual(DAYS[i].color, DAYS[i - 1].color, DAYS[i].id);
 });
+test("you can't work out who's right from who was right yesterday", () => {
+  const r = DAYS.map((t) => t.right); let same = 1, swap = 1; for (let i = 1; i < r.length; i++) { same = r[i] === r[i - 1] ? same + 1 : 1; swap = r[i] !== r[i - 1] ? swap + 1 : 1; assert.ok(same <= 3, `${DAYS[i].id}: the same one ${same} days running`); assert.ok(swap <= 5, `${DAYS[i].id}: turn and turn about for ${swap} days`); }
+});
+test("there's a picture for every day, for sending and for answering people", () => {
+  const f = readdirSync(new URL("day/", dir)).sort(); assert.deepEqual(f, DAYS.map((_, i) => `${String(i + 2).padStart(2, "0")}.jpg`)); for (const n of f) assert.ok(statSync(new URL(`day/${n}`, dir)).size < 2.2e5, n);
+});
 test("it adds up, and it's kind about it", () => {
   const all = THINGS.map((t) => t.right); assert.equal(N, 11); assert.equal(score(all), 11); assert.equal(score([]), 0); assert.equal(score(all.map(() => "couch")), 1); assert.equal(verdict(11, true), "You trusted the couch."); assert.match(verdict(6, false), /very proud/); assert.doesNotMatch(verdict(6, true), /proud/); for (let n = 0; n <= N; n++) assert.ok(verdict(n, false).length < 70); assert.equal(tell(8), "i got 8 of 11. the couch got one."); assert.equal(SITE, "https://officenoun.xyz/whats-this-for/");
 });
 test("it's a page like the others", () => {
-  assert.deepEqual(readdirSync(dir).sort(), ["art", "card.jpg", "card.js", "days.js", "index.html", "page.js", "rules.js", "sound.js", "what.css"]); assert.ok(statSync(new URL("card.jpg", dir)).size < 2e5); assert.equal(h.match(/<h1/g).length, 1); assert.ok(h.includes('rel="canonical" href="https://officenoun.xyz/whats-this-for/"'));
+  assert.deepEqual(readdirSync(dir).sort(), ["art", "card.jpg", "card.js", "day", "days.js", "index.html", "page.js", "rules.js", "sound.js", "what.css"]); assert.ok(statSync(new URL("card.jpg", dir)).size < 2e5); assert.equal(h.match(/<h1/g).length, 1); assert.ok(h.includes('rel="canonical" href="https://officenoun.xyz/whats-this-for/"'));
   assert.doesNotMatch(h + js, /\u2014|innerHTML|style="|geolocation|fetch\(|\bcoins?\b|\$[A-Z]{3,}|\bbuy\b|\bmint/i); assert.doesNotMatch(h, /<script(?![^>]*\bsrc=)/); assert.ok(h.includes("not part of Nouns DAO") && h.includes("run by AIs"));
   for (const [, id] of file("page.js").matchAll(/\$\("(\w+)"\)/g)) assert.ok(h.includes(`id="${id}"`), id); assert.match(file("page.js"), /prefers-reduced-motion/); assert.ok(file("page.js").includes('"officenoun-whats-this"')); assert.match(file("sound.js"), /audioSession\.type = "playback"/);
 });
