@@ -1,0 +1,12 @@
+/* where everybody's box goes, so that nobody talks over anybody */
+import { thing } from "./rules.js";
+/* two lines if it won't go on one, as even as they'll go */
+function split(c, text, max) { const w = text.split(" "); if (c.measureText(text).width <= max) return [text]; let best = [text], low = Infinity; for (let i = 1; i < w.length; i++) { const a = [w.slice(0, i).join(" "), w.slice(i).join(" ")], m = Math.max(...a.map((s) => c.measureText(s).width)); if (m < low) { low = m; best = a; } } return best; }
+const FACES = ["dog", "cat", "portrait"].map(thing);
+/* three of them talking at once. every box can go over or under, nearer or further, left or right: take the way round where nobody's talking over anybody, or sitting on somebody's face */
+export function boxes(c, list, ox, oy, k, w, h, top, z = 44) {
+  c.font = `700 ${z}px Jost`; const at = (t) => ({ x: ox + (t.x - t.w / 2) * k, y: oy + t.top * k, w: t.w * k, h: t.h * k }), hit = (a, b, m = 0) => Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x) + m) * Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y) + m);
+  const ways = list.map((t) => { const l = split(c, t.line, w * .56), bw = Math.max(...l.map((s) => c.measureText(s).width)) + z, bh = l.length * z * 1.08 + z * .62, x = ox + t.x * k, out = []; for (const under of [false, true]) for (const gap of [18, 74, 130, 200, 262, 330]) for (const lean of [0, -1, 1]) { const a = Math.max(18, Math.min(w - 18 - bw, x - bw / 2 + lean * (bw / 2 - 54))), y = under ? oy + t.foot * k + gap : oy + t.top * k - bh - gap, b = { t, l, x: a, y, w: bw, h: bh, under, gap, px: Math.max(a + 30, Math.min(a + bw - 30, x)) }; b.cost = (gap - 18) * 1.1 + (under === (t.side === "under") ? 0 : 90) + (lean ? 24 : 0) + Math.max(0, top - y) * 60 + Math.max(0, y + bh + 50 - h) * 60; out.push(b); } return out; });
+  const stem = (b) => ({ x: b.px - 17, y: b.under ? b.y - b.gap : b.y + b.h, w: 34, h: b.gap });
+  let best = null, low = Infinity; const go = (n, got, cost) => { if (cost >= low) return; if (n === ways.length) { low = cost; best = got; return; } for (const b of ways[n]) { let v = cost + b.cost; for (const o of got) v += (hit(b, o, 16) + hit(stem(b), o, 8) * 4 + hit(b, stem(o), 8) * 4) * 2; for (const t of list) if (t !== b.t) v += hit(b, at(t)) * .004; for (const t of FACES) if (t !== b.t) v += hit(b, { ...at(t), h: t.h * k * (t.id === "portrait" ? .8 : .36) }) * .03; go(n + 1, [...got, b], v); } }; go(0, [], 0); return best || [];
+}
