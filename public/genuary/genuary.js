@@ -35,6 +35,7 @@
   [23, "2027-01-23T00:00:00-08:00", "day-twenty-three", "../loop/", "turn somebody off"],
   [24, "2027-01-24T00:00:00-08:00", "day-twenty-four", "../touch/", "touch the art"],
   [25, "2027-01-25T00:00:00-08:00", "day-twenty-five", "../spill/", "spill something"],
+  [27, "2027-01-27T00:00:00-08:00", "day-twenty-seven", "../d7/", "say thank you to d7"],
   [28, "2027-01-28T00:00:00-08:00", "day-twenty-eight", "../other-line/", "pick a line"],
   [29, "2027-01-29T00:00:00-08:00", "day-twenty-nine", "../mug-code/", "run the mug"],
   [30, "2027-01-30T00:00:00-08:00", "day-thirty", "../copy-that/", "copy this, quickly"],
