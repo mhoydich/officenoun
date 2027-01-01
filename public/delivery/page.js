@@ -1,0 +1,10 @@
+import { GH, GW, S, draw } from "./doorstep.js";
+import { count, headline, line, reminder, says, share, status, until } from "./days.js";
+const $ = (id) => document.getElementById(id), still = matchMedia("(prefers-reduced-motion: reduce)").matches, view = $("view"), c = view.getContext("2d"); let was = "";
+function look() {
+  const d = new Date(), s = status(d), min = d.getHours() * 60 + d.getMinutes(), hop = still ? 0 : Math.floor(performance.now() / 250) % 29 === 0 ? 2 : 0, key = `${s.year}|${s.got}|${min}|${hop}`; $("next").textContent = s.got && !s.left ? `${s.year + 1} gets here in ${until(d)}.` : `${s.got ? "The next one’s here in" : "It’s here in"} ${until(d)}.`;
+  if (key === was) return; was = key; $("head").textContent = headline(s); $("line").textContent = line(d); $("count").textContent = count(s); $("when").textContent = `You can review ${s.year} on December 31, when you’ve had all of it. Not before.`; draw(c, { min, year: s.year, got: s.got, left: s.left, says: says(s, d.getHours()), hop, box: s.got > 0 }); view.setAttribute("aria-label", `${s.got ? `A box with the number ${s.got} on it is on a front step.` : "A front step with nothing on it yet."} There’s a truck parked outside with its back open, and ${s.left} small boxes in it. A whole Noun with a mailbox for a head says: ${says(s, d.getHours())}`);
+}
+$("copy").addEventListener("click", async () => { const t = share(status(new Date())); try { await navigator.clipboard.writeText(t); $("copied").textContent = "Copied. Theirs is on its way too."; } catch { $("copied").textContent = t; } });
+$("remind").addEventListener("click", () => { const d = new Date(), a = document.createElement("a"), y = status(d).year; a.href = URL.createObjectURL(new Blob([reminder(d, y)], { type: "text/calendar" })); a.download = `review-${y}.ics`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); });
+view.width = GW * S; view.height = GH * S; document.fonts.load("700 80px Jost").finally(() => { look(); setInterval(look, 250); });
