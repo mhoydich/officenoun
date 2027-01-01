@@ -6,7 +6,7 @@ const dir = new URL("../public/vision-board/", import.meta.url), file = (f) => r
 
 test("everything in the drawer's a real painting, and it says who painted it", () => {
   assert.equal(new Set(ids).size, ids.length); assert.deepEqual(readdirSync(new URL("art/", dir)).sort(), ids.map((k) => `${k}.webp`).sort()); assert.ok(ids.length >= 20);
-  for (const v of WISHES) { const b = readFileSync(new URL(`art/${v.id}.webp`, dir)); assert.ok(b.length < 5e4, v.id); const at = b.indexOf("VP8X"); assert.equal(b.readUIntLE(at + 12, 3) + 1, v.w, `${v.id} is as wide as it says`); assert.equal(b.readUIntLE(at + 15, 3) + 1, v.h, `${v.id} is as tall as it says`); assert.ok(/^[A-Z]/.test(v.thing) && /^[A-Z]/.test(v.artist) && /^(about )?19[34]\d( to 19[34]\d)?$/.test(v.year), v.id); }
+  for (const v of WISHES) { const b = readFileSync(new URL(`art/${v.id}.webp`, dir)); assert.ok(b.length < 5e4, v.id); const at = b.indexOf("VP8X"); assert.equal(b.readUIntLE(at + 12, 3) + 1, v.w, `${v.id} is as wide as it says`); assert.equal(b.readUIntLE(at + 15, 3) + 1, v.h, `${v.id} is as tall as it says`); assert.ok(/^[A-Z]/.test(v.thing) && /^[A-Z]/.test(v.artist) && /^(about )?19[34]\d( to 19[34]\d)?$/.test(v.year), v.id); assert.ok(`Painted by ${v.artist}, ${v.year}.`.length < 43, `${v.id} fits on one line, so the board doesn’t move under your finger`); }
   assert.ok(ids.reduce((a, k) => a + statSync(new URL(`art/${k}.webp`, dir)).size, 0) < 8e5); assert.match(h, /Index of American Design/); assert.match(h, /National Gallery of Art/);
 });
 test("they're small things, and somebody's got something to say about each one", () => {
