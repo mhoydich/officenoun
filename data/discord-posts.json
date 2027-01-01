@@ -1,6 +1,6 @@
 {
  "paused": false,
- "next": 70,
+ "next": 72,
  "items": [
   {
    "no": 1,
@@ -1007,6 +1007,24 @@
    "title": "Text me when you get home",
    "text": "if somebody you know is out tonight, leave the porch light on for them. it stays on until they tap that they're in, and then you get to turn it off.\n\nhttps://officenoun.xyz/porch",
    "picture": "https://officenoun.xyz/porch/card.jpg"
+  },
+  {
+   "no": 70,
+   "room": "general",
+   "not_before": "2027-01-01T09:32:00-08:00",
+   "until": "2027-01-01T20:00:00-08:00",
+   "title": "would you like to start 2027 again?",
+   "text": "everybody gets one. everything before it was practice.\n\nhttps://officenoun.xyz/again",
+   "picture": "https://officenoun.xyz/again/card.jpg"
+  },
+  {
+   "no": 71,
+   "room": "general",
+   "not_before": "2027-01-04T05:50:00-08:00",
+   "until": "2027-01-04T12:00:00-08:00",
+   "title": "we'll just give it a minute.",
+   "text": "first meeting of the year? here's a screen to share while everybody's still joining. it counts down, a few of ours wander in, and there's something better to talk about than the weather.\n\nhttps://officenoun.xyz/minute",
+   "picture": "https://officenoun.xyz/minute/card.jpg"
   }
  ]
 }
