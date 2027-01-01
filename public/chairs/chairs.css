@@ -1,0 +1,11 @@
+@font-face{font-family:Jost;font-weight:700;font-display:swap;src:url(/lights/jost-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:Jost;font-weight:500;font-display:swap;src:url(/lights/jost-latin-500-normal.woff2) format("woff2")}
+*{box-sizing:border-box;min-width:0}html{-webkit-text-size-adjust:100%;color-scheme:light}[hidden]{display:none!important}
+body{margin:0;background:#ffeecb;color:#13204d;font:500 19px/1.42 Jost,Futura,"Trebuchet MS",sans-serif;overflow-x:clip}
+main{width:min(1260px,100%);margin:auto;padding:0 16px 40px}h1{font-size:clamp(36px,10vw,70px);line-height:1;letter-spacing:-.025em;margin:14px 0 8px;text-wrap:balance}p{margin:0 0 12px;text-wrap:pretty}
+#view{display:block;width:100%;height:auto;aspect-ratio:1080/1100;outline:0;background:#e6bd84;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}#view:focus-visible{outline:5px solid #c92c12;outline-offset:3px}
+#says{font-weight:700;font-size:clamp(23px,6.2vw,32px);line-height:1.14;min-height:2.28em;margin:12px 0 10px;text-wrap:balance}
+button{font:700 21px/1.2 Jost,Futura,sans-serif;color:#fffaf0;background:#33488f;border:0;border-radius:0;min-height:60px;padding:8px 14px;cursor:pointer;touch-action:manipulation}button:hover{background:#26387a}button:disabled{opacity:.55}.row{display:flex;gap:10px}.row button{flex:1}.go{background:#c92c12}.go:hover{background:#a8210c}
+a{color:#26387a}footer{margin-top:14px;font-size:17px}:focus-visible{outline:3px solid #13204d;outline-offset:3px}.away{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(min-width:860px){main{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 40px;padding:24px;min-height:100vh;align-items:start}#view{width:auto;height:min(calc(100vh - 48px),860px)}h1{margin:0 0 10px}#says{min-height:3.42em}}
+@media(min-width:860px) and (max-width:1100px){#view{height:min(calc(100vh - 48px),560px)}}
