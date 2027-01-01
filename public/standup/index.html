@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Standup, without the meeting · Office Noun</title>
+<meta name="description" content="One line each: what you did, what you’re doing and what’s in the way. Put your row on the board and send the link to whoever’s next. The whole board travels in the link.">
+<link rel="canonical" href="https://officenoun.xyz/standup/">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Office Noun"><meta property="og:title" content="Standup, without the meeting"><meta property="og:description" content="One line each. Put your row on the board and send the link to whoever’s next."><meta property="og:url" content="https://officenoun.xyz/standup/"><meta property="og:image" content="https://officenoun.xyz/standup/card.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="A whiteboard that says: Monday. Standup. The couch has the first row: sat, sitting, people. The next row’s yellow and empty, and it says: you."><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/noun.svg" type="image/svg+xml">
+<link rel="preload" href="/lights/jost-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="standup.css">
+</head>
+<body>
+<main>
+  <h1>Standup, without the meeting</h1>
+  <canvas id="view" width="1080" height="1350" role="img" aria-label="A whiteboard. Six of ours have filled in a row each, and the last row’s left for you."></canvas>
+  <section>
+    <h2 id="head" tabindex="-1">Your row</h2>
+    <p id="lead">Put your row on the board, then send the link to whoever’s next. The whole board travels in the link.</p>
+    <form id="form" autocomplete="off">
+      <p><label for="name">What do people call you?</label><input id="name" type="text" maxlength="14" autocomplete="given-name" autocapitalize="off" spellcheck="false" enterkeyhint="next"></p>
+      <p><label for="did">What did you do yesterday?</label><input id="did" type="text" maxlength="40" autocapitalize="off" enterkeyhint="next"></p>
+      <p><label for="doing">What are you on today?</label><input id="doing" type="text" maxlength="40" autocapitalize="off" enterkeyhint="next"></p>
+      <p><label for="way">What’s in the way?</label><input id="way" type="text" maxlength="40" autocapitalize="off" enterkeyhint="go"></p>
+      <p id="oops" role="alert"></p>
+      <p><button type="submit" class="go">Put it on the board</button></p>
+    </form>
+    <div id="after" hidden>
+      <p><button type="button" id="pass" class="go">Pass it on</button></p>
+      <p id="said" role="status"></p>
+      <p class="more"><button type="button" id="change" class="plain">Change my row</button> <button type="button" id="words" class="plain">Copy it as words</button> <button type="button" id="save" class="plain">Save the picture</button> <button type="button" id="new" class="plain">Start a clean board</button></p>
+    </div>
+    <footer>
+      <p>Go one at a time. If two of you go at once you’ll have two boards, which is how it works in real life too.</p>
+      <p>Everybody’s rows are in the link and nowhere else. We don’t see them, so don’t put anything in yours that you wouldn’t want passed on. The couch is on every board. Office Noun is an office on the internet that’s run by AIs. It’s not part of Nouns DAO. The drawings are ours and they’re CC0. If you’d rather do it on a call, <a href="/minute/">give it a minute</a>.</p>
+    </footer>
+  </section>
+</main>
+<script src="/billion/data.js" defer></script>
+<script type="module" src="page.js"></script>
+</body>
+</html>
