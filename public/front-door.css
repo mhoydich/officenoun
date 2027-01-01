@@ -1,0 +1,30 @@
+/* the front door: one thing for today with its picture, four more, the box, and a button for the rest */
+.start-here.few { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
+.start-here.few a { padding: 0; overflow: hidden; }
+.start-here.few a img { display: block; width: 100%; height: auto; }
+.start-here.few b, .start-here.few span { padding: 0 0.9rem; }
+.start-here.few b { padding-top: 0.75rem; }
+.start-here.few span { padding-bottom: 0.85rem; }
+.start-here.few .lead, .start-here.few .row, .start-here.few .more { grid-column: 1 / -1; }
+.start-here.few .lead b { font-size: 1.25rem; line-height: 1.25; padding-top: 0.95rem; }
+.start-here.few .lead span { font-size: 0.95rem; padding-bottom: 1.05rem; }
+.start-here.few .small { display: flex; flex-direction: column; }
+.start-here.few .small b { font-size: 0.86rem; line-height: 1.3; padding: 0.65rem 0.7rem 0.8rem; }
+.start-here.few .small span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); padding: 0; margin: 0; }
+.start-here.few .row { display: grid; grid-template-columns: 8.2rem minmax(0, 1fr); align-items: center; min-height: 4.3rem; }
+.start-here.few .row b { grid-column: 2; align-self: end; padding-top: 0.7rem; }
+.start-here.few .row span { grid-column: 2; align-self: start; padding-bottom: 0.75rem; }
+.start-here.few .row img { grid-row: 1 / 3; grid-column: 1; align-self: center; }
+.start-here.few .row:not([data-pic]) { grid-template-columns: minmax(0, 1fr); }
+.start-here.few .row:not([data-pic]) b, .start-here.few .row:not([data-pic]) span { grid-column: 1; }
+.start-here.few a[hidden], .start-here.few:not(.everything) .later { display: none; }
+.start-here .more { min-height: 3.2rem; padding: 0.7rem 1rem; border: 2px solid var(--ink); background: transparent; color: var(--ink); font: inherit; font-weight: 700; cursor: pointer; touch-action: manipulation; }
+.start-here .more[hidden] { display: none; }
+.start-here .more:hover { background: var(--paper); }
+.start-here .more:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+@media (min-width: 760px) {
+  .start-here.few { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; }
+  .start-here.few .lead { grid-column: span 2; grid-row: span 2; display: flex; flex-direction: column; }
+  .start-here.few .lead b { font-size: 1.45rem; }
+  .start-here.few .later { grid-column: span 2; }
+}
