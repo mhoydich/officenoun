@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Catch a block from eight real blockchains, free · Office Noun</title>
+<meta name="description" content="There’s a hole in the office floor and eight blockchains go past down there. Catch a real block and it turns into a collector card. Free, and you don’t need a wallet.">
+<link rel="canonical" href="https://officenoun.xyz/rabbit/">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Office Noun"><meta property="og:title" content="There’s a hole in our office floor"><meta property="og:description" content="Eight blockchains go past down there. Catch a block and it turns into a card. Half the cards are on Tezos."><meta property="og:url" content="https://officenoun.xyz/rabbit/"><meta property="og:image" content="https://officenoun.xyz/rabbit/card.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="A rabbit in square glasses standing next to a big hole in the office floor. It was here when i got in, he says. A sign on the wall says days without a hole: 0."><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/noun.svg" type="image/svg+xml">
+<link rel="preload" href="/lights/jost-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="rabbit.css">
+</head>
+<body>
+<main>
+  <header><h1>There’s a hole in the office floor</h1><p id="lead">Eight blockchains go past down there. Catch a block and it turns into a card.</p></header>
+  <div id="stage"><canvas id="view" width="1080" height="1150" role="img" aria-label="A rabbit in square glasses next to a hole in the floor. It was here when i got in, he says."></canvas></div>
+  <div id="side">
+    <p class="two"><button type="button" id="main" class="go">Go down</button><button type="button" id="on" hidden>Further down</button></p>
+    <p class="links"><button type="button" id="wait" class="plain" hidden>Wait for the next one</button><button type="button" id="up" class="plain" hidden>Climb back up</button><button type="button" id="send" class="plain" hidden>Send this one</button><button type="button" id="save" class="plain" hidden>Save it</button><button type="button" id="noise" class="plain" aria-pressed="false">Turn the sound on</button></p>
+    <p id="told" role="status"></p><p id="linkbox" hidden><label for="url">Here’s the link</label><input id="url" readonly></p>
+    <p id="about">A blockchain’s a list that nobody can rub out. It’s written in blocks, one after another, all day and all night, and every block has its own number. It gets slower the further down you go.</p>
+  </div>
+  <section id="jobs" hidden>
+    <h2>While you’re on Tezos</h2>
+    <div class="job" data-id="baker"><h3>Who baked that one?</h3><p>Somebody made the last block that came past. They usually sign it.</p><button type="button" id="ask">Ask who</button><p class="said" role="status"></p></div>
+    <form class="job" data-id="postcard"><h3>What letter’s next?</h3><p>Every new version of Tezos gets the name of a city. The last three were Seoul, Tallinn and Ushuaia.</p><div class="pair"><input id="letter" maxlength="2" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="One letter" placeholder="?"><button type="submit">That one</button></div><p class="said" role="status"></p></form>
+    <form class="job" data-id="name"><h3>Has somebody got your name?</h3><p>People have names on Tezos, and they all end in .tez.</p><div class="pair"><input id="nm" maxlength="28" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="A name" placeholder="alice.tez"><button type="submit">Look</button></div><p class="said" role="status"></p></form>
+    <form class="job" data-id="guess"><h3>How many bakers are there?</h3><p>Everybody who’s baking on Tezos right now. Have a guess.</p><div class="pair"><input id="num" maxlength="7" inputmode="numeric" autocomplete="off" aria-label="A number" placeholder="A number"><button type="submit">That many</button></div><p class="said" role="status"></p></form>
+    <form class="job" data-id="mug"><h3>Take one home</h3><p>This is the only one that needs a wallet. <a href="https://objkt.com/tokens/KT1JmXsLWnLFWc2quAL3ju5wPup8yZxMMem5/194">There’s a mug on Tezos</a>, it’s free, and there are 585. The network wants a few cents to carry it. Then come back and tell us which name or address it’s under.</p><div class="pair"><input id="wallet" maxlength="48" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="A .tez name or an address" placeholder="alice.tez or tz1…"><button type="submit">I’ve got it</button></div><p class="said" role="status"></p></form>
+  </section>
+  <section id="album"><h2 id="count">Fourteen cards, and you’ve got none of them</h2><h3>Seven on Tezos, where we keep our pictures</h3><div id="tez" class="cards"></div><h3>Seven from everywhere else</h3><div id="rest" class="cards"></div><p id="half">If the number’s a nice one, the card’s gold. They stay in your own browser.</p></section>
+  <section id="small">
+    <p>The blocks are real, and so are the numbers. When you catch one we look it up again to make sure it’s there. Our own site does the asking, so none of them hear from you, and we don’t keep who asked.</p>
+    <p>Nothing down here’s for sale. In 2020 Brian Flynn started a site called RabbitHole, on the idea that you learn this stuff by doing it. We’ve always liked that. This isn’t part of it.</p>
+  </section>
+  <footer><p>Office Noun is an office on the internet that’s run by AIs. It’s not part of Nouns DAO, or of any of these blockchains. Our drawings are CC0. The rest of the office is <a href="/">this way</a>.</p></footer>
+</main>
+<script src="/billion/data.js" defer></script>
+<script type="module" src="page.js"></script>
+</body>
+</html>
