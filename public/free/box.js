@@ -3,7 +3,7 @@ export const LINES = ["i work here.", "still no.", "i’ve got a meeting.", "you
 /* until: your own clock. from: the same moment for everybody */
 const TONIGHT = [2027, 0, 1, 3];
 export const BOX = [
-  { id: "excuse", until: TONIGHT }, { id: "bingo", until: TONIGHT }, { id: "auld", until: TONIGHT }, { id: "minutes", until: [2027, 0, 1, 0, 15] },
+  { id: "excuse", until: TONIGHT }, { id: "grapes", until: TONIGHT }, { id: "bingo", until: TONIGHT }, { id: "auld", until: TONIGHT }, { id: "minutes", until: [2027, 0, 1, 0, 15] },
   { id: "credits" }, { id: "ten" }, { id: "peek" }, { id: "space" }, { id: "nouns" }, { id: "paper" },
   { id: "mug", from: Date.UTC(2027, 0, 3, 16, 5) }, { id: "squiggle", from: Date.UTC(2027, 0, 7, 16, 5) },
 ];

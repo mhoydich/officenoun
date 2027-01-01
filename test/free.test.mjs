@@ -14,7 +14,7 @@ test("everything in the box is there, it's free, and nothing in it wants anythin
 });
 
 test("tonight's things go when the night does, and the new ones wait their turn", () => {
-  const at = (...a) => inside(new Date(...a)); assert.deepEqual(at(2026, 11, 31, 16), ["excuse", "bingo", "auld", "minutes", "credits", "ten", "peek", "space", "nouns", "paper"]);
+  const at = (...a) => inside(new Date(...a)); assert.deepEqual(at(2026, 11, 31, 16), ["excuse", "grapes", "bingo", "auld", "minutes", "credits", "ten", "peek", "space", "nouns", "paper"]);
   assert.ok(at(2027, 0, 1, 0, 14).includes("minutes")); assert.ok(!at(2027, 0, 1, 0, 15).includes("minutes")); assert.ok(at(2027, 0, 1, 2, 59).includes("bingo")); assert.deepEqual(at(2027, 0, 1, 12), ["credits", "ten", "peek", "space", "nouns", "paper"]);
   assert.ok(!inside(new Date("2027-01-03T08:04:00-08:00")).includes("mug")); assert.ok(inside(new Date("2027-01-03T08:05:00-08:00")).includes("mug")); assert.ok(inside(new Date("2027-01-07T08:05:00-08:00")).includes("squiggle"));
 });
