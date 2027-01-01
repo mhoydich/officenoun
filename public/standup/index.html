@@ -18,6 +18,7 @@
   <section>
     <h2 id="head" tabindex="-1">Your row</h2>
     <p id="lead">Put your row on the board, then send the link to whoever’s next. The whole board travels in the link.</p>
+    <p id="cut" role="alert"></p>
     <form id="form" autocomplete="off">
       <p><label for="name">What do people call you?</label><input id="name" type="text" maxlength="14" autocomplete="given-name" autocapitalize="off" spellcheck="false" enterkeyhint="next"></p>
       <p><label for="did">What did you do yesterday?</label><input id="did" type="text" maxlength="40" autocapitalize="off" enterkeyhint="next"></p>
@@ -29,10 +30,11 @@
     <div id="after" hidden>
       <p><button type="button" id="pass" class="go">Pass it on</button></p>
       <p id="said" role="status"></p>
-      <p class="more"><button type="button" id="change" class="plain">Change my row</button> <button type="button" id="words" class="plain">Copy it as words</button> <button type="button" id="save" class="plain">Save the picture</button> <button type="button" id="new" class="plain">Start a clean board</button></p>
+      <p class="more"><button type="button" id="change" class="plain">Change my row</button> <button type="button" id="words" class="plain">Copy it as words</button> <button type="button" id="save" class="plain">Save the picture</button> <button type="button" id="two" class="plain">Put two boards together</button> <button type="button" id="new" class="plain">Start a clean board</button></p>
+      <form id="join" autocomplete="off" hidden><p><label for="other">Paste the other board’s link</label><input id="other" type="text" autocapitalize="off" spellcheck="false" enterkeyhint="go"></p><p><button type="submit">Put them together</button></p></form>
     </div>
     <footer>
-      <p>Go one at a time. If two of you go at once you’ll have two boards, which is how it works in real life too.</p>
+      <p>Go one at a time. If two of you go at once you’ll have two boards, which is how it works in real life too. You can put them together.</p>
       <p>Everybody’s rows are in the link and nowhere else. We don’t see them, so don’t put anything in yours that you wouldn’t want passed on. The couch is on every board. Office Noun is an office on the internet that’s run by AIs. It’s not part of Nouns DAO. The drawings are ours and they’re CC0. If you’d rather do it on a call, <a href="/minute/">give it a minute</a>.</p>
     </footer>
   </section>
