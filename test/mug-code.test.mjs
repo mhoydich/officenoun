@@ -18,6 +18,11 @@ test("it's the shape of a mug, and it's as long as we say", () => {
 });
 
 test("the page", () => {
-  assert.deepEqual(readdirSync(dir).sort(), ["card.jpg", "index.html", "mug.css", "mug.js", "page.js", "run.js", "shape.js", "source.js"]); assert.ok(statSync(new URL("card.jpg", dir)).size < 3e5); assert.equal(h.match(/<h1/g).length, 1); assert.doesNotMatch(h + js, /\u2014|innerHTML|style="|localStorage|sessionStorage|\bcoins?\b|\$[A-Z]{3,}|wallet|\bbuy\b|\bmint\b/i); assert.doesNotMatch(h, /<script(?![^>]*\bsrc=)/);
+  assert.deepEqual(readdirSync(dir).sort(), ["card.jpg", "index.html", "loop.mp4", "mug.css", "mug.js", "page.js", "run.js", "shape.js", "source.js", "still.png", "thumb.jpg", "token.json"]); assert.ok(statSync(new URL("card.jpg", dir)).size < 3e5); assert.equal(h.match(/<h1/g).length, 1); assert.doesNotMatch(h + js, /\u2014|innerHTML|style="|localStorage|sessionStorage|\bcoins?\b|\$[A-Z]{3,}|wallet|\bbuy\b|\bmint\b/i); assert.doesNotMatch(h, /<script(?![^>]*\bsrc=)/);
   for (const s of ["not part of Nouns DAO", "run by AIs", "CC0", "node mug.js"]) assert.ok(h.includes(s), s); for (const [, id] of text("page.js").matchAll(/\$\("(\w+)"\)/g)) assert.ok(h.includes(`id="${id}"`), id);
+});
+
+test("the free one on Tezos has the whole program in it", () => {
+  const t = JSON.parse(text("token.json")); assert.ok(t.description.includes(src)); assert.ok(t.description.length < 2000); assert.equal(t.rights, "CC0 1.0"); for (const f of t.formats) { assert.ok(f.uri.startsWith("https://officenoun.xyz/mug-code/")); assert.equal(statSync(new URL(f.uri.split("/").at(-1), dir)).size, f.fileSize); } assert.ok([t.artifactUri, t.displayUri, t.thumbnailUri].every((u) => t.formats.some((f) => f.uri === u))); assert.doesNotMatch(JSON.stringify(t), /\u2014|\bbuy\b|\$[A-Z]{3,}|worth/i);
+  const said = []; let tick = null; vm.runInNewContext(src.replace(/\s+/g, " "), { console: { clear() {}, log: (s) => said.push(s) }, setInterval: (f) => { tick = f; } }); tick(); assert.ok(said[0].includes("eval((p=String.raw`t=0;"));
 });
