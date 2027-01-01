@@ -1,0 +1,15 @@
+/* we noticed something about you */
+import { ITEMS, MOST, clean, pack, unpack } from "./items.js";
+import { H, W, card } from "./scenes.js";
+const $ = (id) => document.getElementById(id), view = $("view"), c = view.getContext("2d"), calm = matchMedia("(prefers-reduced-motion: reduce)").matches, now = () => performance.now() / 1000;
+let n = 0, say = ITEMS[0].say, from = now(), running = false, mine = false;
+const scene = () => n < 0 ? 6 : ITEMS[n].scene, link = () => `https://officenoun.xyz/dont-stop/${n < 0 ? `#t=${pack(say)}` : `#n=${n}`}`;
+function frame() { const t = calm ? 9 : now() - from; card(c, say, scene(), t); if (!calm && t < 5) requestAnimationFrame(frame); else running = false; }
+function show() { from = now(); view.setAttribute("aria-label", `A card with a drawing on it. It says: ${say} We don’t understand it. Please don’t stop.`); $("now").textContent = `${say[0].toUpperCase()}${say.slice(1)}`; $("send").textContent = n < 0 && mine ? "Send it to them" : "Send it to somebody"; if (mine) { $("send").hidden = false; $("write").classList.remove("go"); } if (!running) { running = true; requestAnimationFrame(frame); } }
+$("next").onclick = () => { $("send").hidden = false; $("write").className = ""; n = (Math.max(n, 0) + 1) % ITEMS.length; say = ITEMS[n].say; mine = false; show(); };
+$("write").onclick = () => { $("form").hidden = false; $("write").hidden = true; $("text").focus(); };
+$("form").onsubmit = (e) => { e.preventDefault(); const t = clean($("text").value); if (!t || t === "you.") { $("text").focus(); return; } n = -1; say = t; mine = true; $("text").blur(); show(); view.scrollIntoView({ block: "start", behavior: calm ? "auto" : "smooth" }); };
+$("send").onclick = async () => { const text = `${say} we don’t understand it. please don’t stop.`, url = link(); if (navigator.share && matchMedia("(pointer: coarse)").matches) { try { await navigator.share({ text, url }); } catch { /* they changed their mind */ } return; } try { await navigator.clipboard.writeText(`${text} ${url}`); $("send").textContent = "Copied. Paste it to them."; } catch { $("now").textContent = `${text} ${url}`; } };
+$("save").onclick = () => { const o = document.createElement("canvas"); o.width = W; o.height = H; card(o.getContext("2d"), say, scene(), 9); o.toBlob((b) => { const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = "please-dont-stop.png"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }, "image/png"); };
+function start() { const got = unpack(location.hash); if (got) { n = got.n; say = got.say; $("h").textContent = "Somebody noticed"; $("lead").textContent = "This one’s about you. It’s from somebody who knows you, by way of an office that’s run by AIs."; $("next").textContent = "See what else you lot do"; $("write").textContent = "Send one back"; $("write").className = "go"; $("send").hidden = true; } show(); }
+$("text").maxLength = MOST; addEventListener("hashchange", () => location.reload()); start(); await document.fonts.load("700 60px Jost").catch(() => {}); if (calm) frame(); else show(); window.dont = { get n() { return n; }, get say() { return say; }, link };
