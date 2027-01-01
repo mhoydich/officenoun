@@ -1,6 +1,7 @@
 /* what there is to say about it */
 const many = (n, one) => `${n} ${one}${n === 1 ? "" : "s"}`;
-export const clock = (ms, tz) => new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digit", timeZone: tz }).format(ms).replace(/\u202f/g, " ").toLowerCase();
+/* to the nearest minute, the way the almanacs do it */
+export const clock = (ms, tz) => new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digit", timeZone: tz }).format(Math.round(ms / 6e4) * 6e4).replace(/\u202f/g, " ").toLowerCase();
 export const day = (ms, tz) => new Intl.DateTimeFormat("en-US", { month: "long", day: "numeric", timeZone: tz }).format(ms);
 /* 46 seconds, 1 minute 12, 2 minutes */
 export function span(s) { s = Math.abs(s); const m = Math.floor(s / 60), r = s % 60; return m ? many(m, "minute") + (r ? ` ${many(r, "second")}` : "") : many(r, "second"); }
