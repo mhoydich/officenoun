@@ -45,3 +45,8 @@ export const dateOf = (n) => { const d = new Date(Date.UTC(START[0], START[1], S
 export const toHash = (n) => `#${dateOf(n).toLowerCase().replace(" ", "-")}`;
 /* #january-5, or #today. never one that hasn't come out yet */
 export const fromHash = (hash, today) => { const h = String(hash || "").replace(/^#/, "").toLowerCase(); if (h === "today") return today >= 0 ? today : null; for (let n = today; n >= 0 && n > today - 366; n--) if (toHash(n) === `#${h}`) return n; return null; };
+/* a calendar file that asks you again tomorrow, at the time it is now, and every day after that till the last new one */
+export function reminder(now = new Date()) {
+  const n = dayOf(now), left = DAYS.length - 1 - n; if (n < 0 || left < 1) return null; const z = (x) => String(x).padStart(2, "0"), t = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, now.getHours(), now.getMinutes()), at = (d) => `${d.getFullYear()}${z(d.getMonth() + 1)}${z(d.getDate())}T${z(d.getHours())}${z(d.getMinutes())}00`, stamp = now.toISOString().replace(/[-:]|\.\d+/g, "");
+  return ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Office Noun//whats-this-for//EN", "BEGIN:VEVENT", `UID:whats-this-for-${stamp}@officenoun.xyz`, `DTSTAMP:${stamp}`, `DTSTART:${at(t)}`, `DTEND:${at(new Date(+t + 3e5))}`, `RRULE:FREQ=DAILY;COUNT=${left}`, "SUMMARY:What’s this for?", "DESCRIPTION:https://officenoun.xyz/whats-this-for/again/#today", "URL:https://officenoun.xyz/whats-this-for/again/#today", "TRANSP:TRANSPARENT", "BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:What’s this for?", "TRIGGER:PT0S", "END:VALARM", "END:VEVENT", "END:VCALENDAR", ""].join("\r\n");
+}

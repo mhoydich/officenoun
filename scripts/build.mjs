@@ -611,6 +611,8 @@ await buildDiscovery(distDir, config.siteUrl, JSON.parse(await readFile(path.joi
 // one that makes the promise in its own words is left alone by itself.
 const UNSEEN = new Set(["your-ad", "valentines", "book-club", "your-desk", "whats-this-for", "vision-board", "thats-one", "who-moved-it", "take-one", "first-day", "sunset", "one-cake", "not-today", "chairs", "d7", "hard-at-work", "other-line", "loop", "mug-code", "touch", "this-email", "pick-a-number", "dont-stop", "peas", "is-that-straight", "one-desk", "roads", "hold", "delivery", "footer", "monday", "volunteer", "standup", "minute", "arcade/air-mail", "arcade/pencil-putt", "arcade/night-garden", "films", "kit/passport", "open", "agree", "app", "badge", "bingo", "block", "build", "cast", "chess", "countersign", "desk", "doors", "ducks", "fire", "floor-three", "free", "grapes", "grievances", "again", "last-night", "porch", "drawer", "handshake", "pan", "happy-new-year", "early", "hum", "interns", "kit/nouns", "just-now", "leaving", "links", "live/five-doors", "live/roll-call", "live/new", "live/walls", "lot", "make", "network", "no-peeking", "out", "paper", "paper-chain", "paper-noun", "pets", "photo", "by", "pickle", "piece", "printer", "privacy",
   "settle", "shelf", "sit", "space", "stamps/603", "stamps/confetti", "stamps/noggles", "stamps/squishies", "straight-line", "stretch", "strike", "support", "thanks", "track/3d", "track/book", "track/bulletin", "track/horse", "track/stewball", "track/ticket", "tree", "tv", "twelve", "two", "useful", "walk", "window", "all-hands", "picture-day", "pop-quiz", "end-of-the-world", "concert", "spill", "copy-that", "last-meeting", "gm", "cancelled", "credits", "confetti", "frog-finance", "kick", "600-cycles", "bag", "not-until", "2026", "stall", "one", "one-night", "blanket", "any-notes", "cant-miss-it", "circle-back", "dots", "envelope", "is-this-the-line", "mug", "nobody-move", "squiggle", "ten", "watched-pot", "y2k", "auld", "wire/paid", "wire/media-kit", "wire/case-study", "uvas", "order-up", "up", "practice"]);
+// These haven't got the dock, because it'd cover something, but they can be counted like anything else.
+const COUNTED = new Set(["your-ad", "valentines", "book-club", "your-desk", "whats-this-for", "who-moved-it", "take-one", "sunset", "one-cake", "not-today", "chairs", "hard-at-work", "other-line", "loop", "mug-code", "touch", "pick-a-number", "peas", "is-that-straight", "roads", "delivery", "footer", "monday", "free", "drawer", "pan", "happy-new-year", "uvas", "one-night", "blanket", "stall", "gm", "circle-back", "cant-miss-it", "watched-pot", "squiggle", "any-notes", "is-this-the-line", "envelope", "all-hands", "end-of-the-world", "concert", "y2k", "straight-line"]);
 const PROMISE = /nobody.{0,3}s counting|no tracking|nothing(?:.{0,3}s| is) (?:sent|kept|stored)|nothing leaves|not? track you/i;
 const unseen = (file) => { const parts = path.relative(distDir, path.dirname(file)).split(path.sep); return parts.some((_, i) => UNSEEN.has(parts.slice(0, i + 1).join("/"))); };
 // Pages with a strict script-src 'self' CSP in public/_headers stay off the external counter too.
@@ -629,9 +631,10 @@ async function injectPresence(dir) {
       await injectPresence(full);
     } else if (entry.isFile() && entry.name.endsWith(".html") && entry.name !== "404.html") {
       const html = await readFile(full, "utf8");
-      if (!html.includes("</body>") || unseen(full) || PROMISE.test(html)) continue;
+      const counted = COUNTED.has(path.relative(distDir, path.dirname(full)).split(path.sep).join("/"));
+      if (!html.includes("</body>") || (unseen(full) && !counted) || PROMISE.test(html)) continue;
       let next = html;
-      if (full !== reportReader && !next.includes("office-presence.js")) next = next.replace("</body>", `${PRESENCE_SNIPPET}  </body>`);
+      if (!counted && full !== reportReader && !next.includes("office-presence.js")) next = next.replace("</body>", `${PRESENCE_SNIPPET}  </body>`);
       if (!visitsSkipped(full) && !next.includes("https://pointcast.xyz/visits.js")) next = next.replace("</body>", `${VISITS_SNIPPET}  </body>`);
       if (next !== html) await writeFile(full, next);
     }
@@ -640,6 +643,8 @@ async function injectPresence(dir) {
 await injectPresence(distDir);
 // Two other pages at the bottom of each of these, so there's somewhere to go that isn't back.
 await buildNextDoor(distDir, JSON.parse(await readFile(path.join(root, "data", "next-door.json"), "utf8")));
+// The daily one's link in somebody's calendar has an address of its own. It's the same page, and the plain page count can tell us if anybody came back with it.
+{ const here = path.join(distDir, "whats-this-for"), page = await readFile(path.join(here, "index.html"), "utf8"); await mkdir(path.join(here, "again"), { recursive: true }); await writeFile(path.join(here, "again", "index.html"), page.replace("<head>", '<head>\n<base href="/whats-this-for/">\n<meta name="robots" content="noindex">')); }
 
 console.log(`Day ${today}: ${noun.description}.`);
 console.log(`Built ${files.length} daybook ${files.length === 1 ? "entry" : "entries"} into index.html and dist/index.html`);

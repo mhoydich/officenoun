@@ -20,3 +20,7 @@ export const score = (picks) => picks.reduce((n, p, i) => n + (THINGS[i] && p ==
 export const verdict = (n, last) => (n === N ? "You trusted the couch." : n >= 9 ? "Have you been here before?" : n >= 5 ? (last ? "You’d have got by." : "You’d have got by. He’s very proud of that last one.") : n ? "You’d have been cold, with mud on your boots." : "None. That takes some doing.");
 export const SITE = "https://officenoun.xyz/whats-this-for/";
 export const tell = (n) => `i got ${n} of ${N}. the couch got one.`;
+/* the days you've been. they're kept in your own browser, and the page says so when you come back */
+export const came = (a) => [...new Set((Array.isArray(a) ? a : []).filter((k) => typeof k === "string" && /^\d{4}-\d\d-\d\d$/.test(k)))].sort().slice(-400);
+const ONES = "no one two three four five six seven eight nine ten eleven twelve".split(" ");
+export const welcome = (n) => `${n < 2 ? "" : n === 2 ? "You came back. " : `That’s ${ONES[n] || n} days you’ve been. `}There’s a new one tomorrow.`;
