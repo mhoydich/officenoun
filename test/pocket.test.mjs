@@ -65,7 +65,10 @@ test("the backup opens with its passphrase only, and weak settings are refused",
   await assert.rejects(P.restore(JSON.stringify({ ...JSON.parse(backup), rounds: 1 }), pass), /not-a-backup/);
   await assert.rejects(P.restore(JSON.stringify({ ...JSON.parse(backup), tezos: "tz1bNj15i76rA4U6fLXoV46C9kd8AcvfPef6" }), pass), /wrong-pass/);
   assert.deepEqual((({ tezos, solana }) => ({ tezos, solana }))(await P.restore(backup, pass)), { tezos: pocket.tezos, solana: pocket.solana });
-  assert.doesNotMatch(backup, /edsk|secret|seed/i);
+  /* an address can have "seEd" in it by chance, and one did. so it's the field names that get checked, and then the file is searched for the real keys */
+  assert.deepEqual(Object.keys(JSON.parse(backup)), ["kind", "v", "tezos", "solana", "kdf", "rounds", "salt", "iv", "box"]);
+  const out = await P.takeout(backup, pass), flat = (v) => typeof v === "string" ? [v] : v && typeof v === "object" ? Object.values(v).flatMap(flat) : [];
+  const keys = flat({ t: out.tezos, s: out.solana }).filter((v) => v.length > 40 && v !== pocket.tezos && v !== pocket.solana); assert.ok(keys.length >= 2, "both real keys, to look for"); for (const k of keys) assert.ok(!backup.includes(k));
 });
 
 test("the way out gives keys other wallets import", async () => {
