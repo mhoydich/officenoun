@@ -8,10 +8,15 @@ export function tally(s) {
   s.games.forEach((g, i) => { for (const k of [0, 1]) for (const id of g.teams[k]) { const x = t[id], won = g.score[k] > g.score[1 - k]; x.games++; x.last = i; x.diff += g.score[k] - g.score[1 - k]; if (won) { x.wins++; for (const o of g.teams[k]) if (o !== id) x.partners.add(o); } else if (g.score[1 - k] - g.score[k] <= 3) x.near++; if (!won && g.right) x.right++; } for (const id of g.sat) t[id].sat++; if (g.crown !== null && g.crown !== undefined) t[g.crown].crowns++; });
   return t;
 }
+/* turning up late, or coming back, puts you level with whoever's played least. it doesn't get you five in a row */
+const level = (s, t = tally(s)) => { const l = s.people.filter((p) => !p.gone).map((p) => t[p.id].games + (p.owed ?? 0)); return l.length ? Math.min(...l) : 0; };
+export const join = (s, who) => ({ ...s, people: [...s.people, { ...who, id: s.people.length, gone: false, owed: level(s) }] });
+export const leave = (s, id) => ({ ...s, people: s.people.map((p) => (p.id === id ? { ...p, gone: true } : p)) });
+export function comeBack(s, id) { const t = tally(s), l = level(s, t); return { ...s, people: s.people.map((p) => (p.id === id ? { ...p, gone: false, owed: Math.max(p.owed ?? 0, l - t[id].games) } : p)) }; }
 /* the four who've played least, whoever's waited longest first. then the split where people have partnered least, with a left and a right if we can */
 export function lineup(s, r = Math.random, not = "") {
   const t = tally(s), here = s.people.filter((p) => !p.gone), size = here.length >= 4 ? 4 : 2; if (here.length < 2) return null;
-  const order = here.map((p) => ({ p, k: [t[p.id].games, t[p.id].last, r()] })).sort((a, b) => a.k[0] - b.k[0] || a.k[1] - b.k[1] || a.k[2] - b.k[2]).map((x) => x.p), on = order.slice(0, size), sat = here.filter((p) => !on.includes(p)).map((p) => p.id), ids = on.map((p) => p.id);
+  const order = here.map((p) => ({ p, k: [t[p.id].games + (p.owed ?? 0), t[p.id].last, r()] })).sort((a, b) => a.k[0] - b.k[0] || a.k[1] - b.k[1] || a.k[2] - b.k[2]).map((x) => x.p), on = order.slice(0, size), sat = here.filter((p) => !on.includes(p)).map((p) => p.id), ids = on.map((p) => p.id);
   if (size === 2) return { teams: [[ids[0]], [ids[1]]], sat };
   const with_ = {}, against = {}; for (const g of s.games) { for (const k of [0, 1]) if (g.teams[k].length === 2) { const key = pairKey(...g.teams[k]); with_[key] = (with_[key] ?? 0) + 1; } for (const a of g.teams[0]) for (const b of g.teams[1]) { const key = pairKey(a, b); against[key] = (against[key] ?? 0) + 1; } }
   const side = (id) => s.people.find((p) => p.id === id).side, clash = ([a, b]) => (side(a) !== 2 && side(a) === side(b) ? 1 : 0), rate = (id) => (t[id].games ? t[id].wins / t[id].games : 0.5);
@@ -41,5 +46,5 @@ export function awards(s) {
   p = best((x) => x.near); give(p, "Nearly", p && `lost ${p.near === 1 ? "a close one" : `${p.near} close ones`}`);
   p = best((x) => x.sat, 2); give(p, "Owed a coffee", p && `sat out ${p.sat} times`);
   p = best((x) => x.games, 3); give(p, "Didn’t stop", p && `${p.games} games`);
-  for (const q of t) give(q, "Turned up and played", n(q.games, "game")); return t.map((q) => got.get(q.id));
+  for (const q of t) if (q.games) give(q, "Turned up and played", n(q.games, "game")); else give(q, "Kept the bench warm", "didn’t get a game"); return t.map((q) => got.get(q.id));
 }

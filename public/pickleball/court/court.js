@@ -3,7 +3,7 @@ import { COURTS, SIDES, anybody, code, decode, noun, paddle, whoIs } from "../pl
 import { tidy, BOARD, ROOM } from "/poach/cards.js";
 import { HEADS } from "../parts.js";
 import { QUESTIONS } from "./questions.js";
-import { awards, back, begin, clock, finish, lineup, over, point, start, table, winner } from "./night.js";
+import { awards, back, begin, clock, comeBack, finish, join, leave, lineup, over, point, start, table, winner } from "./night.js";
 const $ = (id) => document.getElementById(id), KEY = "pickleball-court", VIEWS = ["setup", "play", "after", "next", "awards"], calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const pic = (src) => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }, button = (text, cls) => { const b = el("button", cls, text); b.type = "button"; return b; };
@@ -62,8 +62,8 @@ function next() {
 $("mix").addEventListener("click", () => { line = lineup(s, Math.random, line ? JSON.stringify(line.teams) : ""); next(); keep(); });
 $("start").addEventListener("click", () => { hear(); const fresh = QUESTIONS.map((_, i) => i).filter((i) => !asked.includes(i)); if (!fresh.length) { asked = []; fresh.push(...QUESTIONS.keys()); } const want = asked.length % 3 === 1, pool = fresh.filter((i) => Boolean(QUESTIONS[i][1]) !== want), q = (pool.length ? pool : fresh)[Math.floor(Math.random() * (pool.length || fresh.length))]; asked.push(q); s = begin(s, line, q, Date.now()); line = null; go("play"); });
 $("people").addEventListener("click", () => { crowd(); $("crowd").showModal(); });
-function crowd() { $("who2").replaceChildren(...s.people.map((p) => { const li = el("li"), b = button(p.gone ? "Gone" : "Here", p.gone ? "side out" : "side"); b.setAttribute("aria-pressed", String(!p.gone)); b.addEventListener("click", () => { s = { ...s, people: s.people.map((q) => (q.id === p.id ? { ...q, gone: !q.gone } : q)) }; crowd(); }); li.append(face(p), el("b", "", p.name), b); return li; })); }
-$("add2").addEventListener("submit", (e) => { e.preventDefault(); const n = addTo(s.people, $("name2").value); if (n) s = { ...s, people: [...s.people, { id: s.people.length, ...newcomer(n), gone: false }] }; $("name2").value = ""; crowd(); });
+function crowd() { $("who2").replaceChildren(...s.people.map((p) => { const li = el("li"), b = button(p.gone ? "Gone" : "Here", p.gone ? "side out" : "side"); b.setAttribute("aria-pressed", String(!p.gone)); b.addEventListener("click", () => { s = p.gone ? comeBack(s, p.id) : leave(s, p.id); crowd(); }); li.append(face(p), el("b", "", p.name), b); return li; })); }
+$("add2").addEventListener("submit", (e) => { e.preventDefault(); const n = addTo(s.people, $("name2").value); if (n) s = join(s, newcomer(n)); $("name2").value = ""; crowd(); });
 $("ok").addEventListener("click", () => $("crowd").close()); $("crowd").addEventListener("close", () => { line = null; next(); keep(); });
 
 /* playing */
