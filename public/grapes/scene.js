@@ -1,14 +1,15 @@
 /* under the table. t is seconds, and the first bell's at ten. wait: the real time, while there's still some of it left */
 import { kit, sd } from "../one-night/scene.js";
 import { grid } from "../returns/art.js";
-import { FIRST as BELL, GAP, MONTHS } from "./times.js";
+import { FIRST as BELL, GAP } from "./times.js";
+import { EN } from "./words.js";
 const cl = (k) => Math.min(1, Math.max(0, k)), io = (k) => { k = cl(k); return k * k * (3 - 2 * k); }, mix = (a, b, k) => a + (b - a) * k;
 const H = { wait: 1.3, what: 3.9, not: 5.5, ok: 7.7, two: 13.5, chew: 19.3, half: 25.4, done: 31.3, many: 34.4, eleven: 40.4, work: 45.2, lean: 46.7, yes: 47.7 };
 const G = (body, head, glasses) => grid({ body, head, glasses }), DOG = G("orange yellow", "dog", "square blue"), HEART = G("darkpink", "heart", "square black"), CALC = G("teal", "calculator", "square red");
 const during = (T, a, b) => T >= a && T < b, GR = ["#8ccf5a", "#a9e070", "#5f9c3a"];
 /* when each of the dog's biscuits goes. he doesn't really wait */
 const BIS = [10.1, 11.3, 13.1, 14.3, 16.1, 17.3, 19.1, 20.3, 22.1, 25.1, 28.1, 30.4];
-export function draw(c, T, wait = null) {
+export function draw(c, T, wait = null, W = EN) {
   const k = kit(c), { R, disc, line, text, burst } = k;
   const z2 = (g, x, y, f) => g.forEach((r, a) => r.forEach((q, b) => { if (q) R(x + (f ? 31 - b : b) * 2, y + a * 2, 2, 2, q); }));
   /* the room */ R(0, 0, 180, 178, "#3f2d58"); for (let y = 2; y < 176; y += 12) for (let x = (y / 12 % 2 ? 6 : 0); x < 180; x += 12) { R(x, y, 1, 3, "#4d3a6b"); R(x - 1, y + 1, 3, 1, "#4d3a6b"); }
@@ -28,11 +29,12 @@ export function draw(c, T, wait = null) {
   /* the table, from underneath */ R(5, 45, 9, 172, "#8a5a34"); R(5, 45, 2, 172, "#a8693a"); R(12, 45, 2, 172, "#6b4526"); R(166, 45, 9, 172, "#8a5a34"); R(166, 45, 2, 172, "#a8693a"); R(173, 45, 2, 172, "#6b4526"); R(0, 37, 180, 6, "#fffaf0"); for (let x = 0; x < 180; x += 5) for (let j = 0; j < 3; j++) { const a = (x / 5 + j) % 2; R(x, 43 + j * 5, 5, 5, a ? "#c92c12" : j === 1 ? "#f08a78" : "#fffaf0"); } for (let x = 0; x < 180; x += 10) { R(x, 58, 10, 1, "#c92c12"); R(x + 1, 59, 8, 1, "#c92c12"); R(x + 3, 60, 4, 1, "#c92c12"); } R(0, 37, 180, 1, "#ffffff");
   /* hearts, at the end */ if (T > H.yes) for (let i = 0; i < 9; i++) { const q = ((T - H.yes) * .55 + i * .11) % 1, x = 50 + sd(i * 5.1) * 60 + Math.sin(q * 6 + i) * 3, y = 146 - q * 60, col = ["#ff5f3f", "#ff9fb0"][i % 2]; if (T - H.yes > i * .1) { R(x - 2, y, 2, 2, col); R(x + 1, y, 2, 2, col); R(x - 2, y + 1, 5, 2, col); R(x - 1, y + 3, 3, 1, col); R(x, y + 4, 1, 1, col); } }
   /* what they've got to say */ const bub = (s, x, y, z, al, tail, a, b) => { if (!during(T, a, b) || (wait && !wait.say)) return; const e = cl((T - a) / .12); c.font = `700 ${z}px Jost`; const w = Math.ceil(c.measureText(s).width) + 44, h = Math.round(z * 1.7), X = al === "l" ? x : al === "r" ? x - w : x - w / 2, Y = y + (1 - e) * 14; c.fillStyle = "#fffaf0"; c.fillRect(X, Y, w, h); c.fillRect(X - 12, Y + 12, w + 24, h - 24); c.fillRect(tail, Y + h, 36, 12); c.fillRect(tail + 12, Y + h + 12, 24, 12); text(s, X + 22, Y + h / 2 + z * .33, z, "#13204d", "left"); };
-  bub("wait for the first bell.", 1026, 720, 58, "r", 900, H.wait, 3.7); bub("what are those?", 54, 720, 62, "l", 170, H.what, 5.4); bub("not for dogs.", 1026, 720, 62, "r", 900, H.not, 7.4); bub("ok. ok. ok.", 540, 720, 66, "c", 520, H.ok, 9.7);
-  bub("two.", 1026, 720, 66, "r", 900, H.two, 15.6); bub("chew.", 1026, 720, 66, "r", 900, H.chew, 21.7); bub("halfway.", 1026, 720, 66, "r", 900, H.half, 27.7); bub("finished.", 54, 720, 66, "l", 170, H.done, 33.6); bub("mmf.", 540, 720, 66, "c", 520, H.many, 36.7); bub("eleven.", 1026, 720, 66, "r", 900, H.eleven, 42.7); bub("did it work?", 540, 720, 66, "c", 520, H.work, H.yes); bub("oh.", 640, 720, 66, "c", 580, H.yes, 1e9);
+  /* a line that's too long for the picture gets a bit smaller */ const fit = (q, z) => { c.font = `700 ${z}px Jost`; return Math.min(z, Math.floor(z * 800 / Math.max(800, c.measureText(q).width))); };
+  const L = [["wait", 1026, "r", 900, H.wait, 3.7, 58], ["what", 54, "l", 170, H.what, 5.4, 62], ["not", 1026, "r", 900, H.not, 7.4, 62], ["ok", 540, "c", 520, H.ok, 9.7, 66], ["two", 1026, "r", 900, H.two, 15.6, 66], ["chew", 1026, "r", 900, H.chew, 21.7, 66], ["half", 1026, "r", 900, H.half, 27.7, 66], ["done", 54, "l", 170, H.done, 33.6, 66], ["many", 540, "c", 520, H.many, 36.7, 66], ["eleven", 1026, "r", 900, H.eleven, 42.7, 66], ["work", 540, "c", 520, H.work, H.yes, 66], ["yes", 640, "c", 580, H.yes, 1e9, 66]];
+  for (const [id, x, al, tail, a, b, z] of L) bub(W[id], x, 720, fit(W[id], z), al, tail, a, b);
   if (wait?.say) { const [s, x, al, tail] = wait.say; bub(s, x, 720, 62, al, tail, -1e9, 1e9); }
   /* the counting */ if (wait) { text(wait.top, 54, 66, 44, "#ffb81f", "left"); text(wait.big, 54, 190, 126, "#fffaf0", "left"); }
-  else if (T < BELL) { const m = Math.min(10, Math.ceil(BELL - T)), q = (BELL - T) % 1; text("wait for the first bell", 54, 66, 44, "#ffb81f", "left"); text(String(m), 1026, 196, Math.round(170 + (q > .85 ? (q - .85) * 130 : 0)), "#fffaf0", "right"); text("one grape a bell", 54, 134, 62, "#fffaf0", "left"); text("one bell every 3 seconds", 54, 192, 40, "#c9b6e6", "left", 500); }
-  else if (T < 46.1) { const pop = since < .16 ? 1.08 - since * .5 : 1; text(`grape ${n + 1}`, 54, 66, 44, "#ffb81f", "left"); text(MONTHS[n], 54, 184, Math.round(136 * pop), "#fffaf0", "left"); }
-  else text("happy new year", 540, 170, 124, "#ffb81f", "center");
+  else if (T < BELL) { const m = Math.min(10, Math.ceil(BELL - T)), q = (BELL - T) % 1; text(W.first, 54, 66, 44, "#ffb81f", "left"); text(String(m), 1026, 196, Math.round(170 + (q > .85 ? (q - .85) * 130 : 0)), "#fffaf0", "right"); text(W.per, 54, 134, 62, "#fffaf0", "left"); text(W.every, 54, 192, 40, "#c9b6e6", "left", 500); }
+  else if (T < 46.1) { const pop = since < .16 ? 1.08 - since * .5 : 1; text(`${W.grape} ${n + 1}`, 54, 66, 44, "#ffb81f", "left"); text(W.months[n], 54, 184, Math.round(136 * pop), "#fffaf0", "left"); }
+  else text(W.happy, 540, 170, 124, "#ffb81f", "center");
 }
