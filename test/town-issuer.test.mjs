@@ -96,14 +96,16 @@ test("stateless Email Magic Link + 6-digit OTP verifies both paths and rejects w
   assert.equal((await Issuer.verifyEmailChallenge("mike@example.com", { code: ch.code }, ch.sealed, secret, { nowSec: now + 700 })).reason, "expired");
 });
 
-test("end-to-end two-town federation with PKCE, nonce binding, and live JWKS key rotation", async () => {
+test("end-to-end two-town federation with PKCE, nonce binding, and live JWKS key rotation", async (t) => {
   Auth.clearJwksCache();
   const townJson = JSON.parse(await readFile(new URL("../docs/town-client.example.json", import.meta.url), "utf8"));
   const key1 = await crypto.subtle.generateKey({ name: "Ed25519" }, true, ["sign", "verify"]);
   const key2 = await crypto.subtle.generateKey({ name: "Ed25519" }, true, ["sign", "verify"]);
   let activeKey = { pair: key1, kid: "pc-k1" };
   let activeJwks = await Issuer.exportPublicJwks(key1.publicKey, "pc-k1");
+  // Start reads Date.now() for itself, so keep it on the callback's clock if a second goes by in between.
   const now = Math.floor(Date.now() / 1000);
+  t.mock.method(Date, "now", () => now * 1000);
   const pendingCodes = new Map();
 
   const network = async (url, init = {}) => {
