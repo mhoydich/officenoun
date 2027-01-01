@@ -1,0 +1,11 @@
+@font-face{font-family:Jost;font-weight:700;font-display:swap;src:url(/lights/jost-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:Jost;font-weight:500;font-display:swap;src:url(/lights/jost-latin-500-normal.woff2) format("woff2")}
+*{box-sizing:border-box;min-width:0}html{-webkit-text-size-adjust:100%;color-scheme:light}[hidden]{display:none!important}
+body{margin:0;background:#fbf1dc;color:#13204d;font:500 19px/1.42 Jost,Futura,"Trebuchet MS",sans-serif;overflow-x:clip}
+main{width:min(1260px,100%);margin:auto;padding:0 16px}h1{font-size:clamp(31px,8.9vw,64px);line-height:1;letter-spacing:-.025em;margin:14px 0 12px;text-wrap:balance}s{text-decoration-color:#c92c12;text-decoration-thickness:.17em}
+#view{display:block;width:100%;height:auto;aspect-ratio:1080/1350;border:8px solid #13204d;outline:0;background:#ffeecb;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}#view:focus-visible{border-color:#c92c12}#guard{display:block;width:100%;height:auto;aspect-ratio:1080/300}.in{padding:0 0 40px}
+p{margin:0 0 12px;text-wrap:pretty}.away{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+button{font:700 21px/1.2 Jost,Futura,sans-serif;color:#fffaf0;background:#33488f;border:0;border-radius:0;min-height:60px;padding:8px 12px;cursor:pointer;touch-action:manipulation}button:hover{background:#26387a}.row{display:flex;gap:10px}.row button{flex:1}.go{background:#c92c12}.go:hover{background:#a8210c}
+button.plain{background:none;color:#26387a;text-decoration:underline;text-underline-offset:3px;min-height:44px;padding:0;text-align:left;font-size:18px}.small{display:flex;gap:18px;align-items:center}#which{font-weight:700}
+a{color:#26387a}footer{margin-top:10px;font-size:17px}:focus-visible{outline:3px solid #13204d;outline-offset:3px}
+@media(min-width:860px){main{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto 1fr;gap:0 40px;padding:24px;min-height:100vh}h1{margin:0 0 6px}#view{grid-row:1/3;width:auto;height:min(calc(100vh - 48px),1000px)}#guard{max-width:560px}}
