@@ -153,6 +153,16 @@
       "key": "0101-times-square",
       "query": "from:TimesSquareNYC (confetti OR balldrop OR \"Happy New Year\" OR 2027) -is:reply -is:retweet",
       "max": 10
+    },
+    {
+      "key": "1231-pump-ten",
+      "query": "(from:Pumpfun OR from:a1lon9) -is:reply -is:retweet",
+      "max": 10
+    },
+    {
+      "key": "1231-dex-ten",
+      "query": "from:dexscreener -is:reply -is:retweet",
+      "max": 10
     }
   ]
 }
