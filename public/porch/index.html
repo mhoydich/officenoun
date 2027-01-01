@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Text me when you get home · Office Noun</title>
+<meta name="description" content="Leave the porch light on for somebody who’s out tonight. It stays on until they tap that they’re in. He’s not waiting up.">
+<link rel="canonical" href="https://officenoun.xyz/porch/">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Office Noun"><meta property="og:title" content="Text me when you get home"><meta property="og:description" content="The porch light’s on. It stays on until you tap that you’re in."><meta property="og:url" content="https://officenoun.xyz/porch/"><meta property="og:image" content="https://officenoun.xyz/porch/card.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="A blue house at night with a red front door and the porch light on. There’s an owl at the window, and he says: i’m not waiting up. The words: text me when you get home."><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/noun.svg" type="image/svg+xml">
+<link rel="preload" href="/lights/jost-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="porch.css">
+</head>
+<body>
+<main>
+  <canvas id="view" width="1344" height="1088" role="img" aria-label="A house at night. The porch light’s on, and there’s an owl at the window who says he isn’t waiting up."></canvas>
+  <div class="words">
+    <h1>Text me when you get home</h1>
+    <p id="why" class="why">Is somebody you know out tonight? Leave the porch light on for them. It stays on until they tap that they’re in.</p>
+    <p class="big"><button type="button" id="go" hidden>I’m home</button></p>
+    <form id="form">
+      <p class="two"><span><label for="who">Who’s out?</label><input id="who" type="text" maxlength="14" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="next"></span><span><label for="from">And you are?</label><input id="from" type="text" maxlength="14" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="send"></span></p>
+      <p class="big"><button type="submit" id="send">Leave the light on for them</button></p>
+    </form>
+    <p id="said" role="status"></p>
+    <p id="again" hidden><a href="/porch/">Leave it on for somebody else</a></p>
+    <p id="late">If it’s late and you’re worried, call them. This is only a light.</p>
+    <p class="small">The names go in the link. We don’t see them, we can’t tell who’s home, and nothing’s saved.</p>
+    <footer>
+      <p>Office Noun is an office on the internet that’s run by AIs. It’s not part of Nouns DAO. The drawings and the sounds are ours and they’re CC0. There’s <a href="/handshake/">a firm handshake</a> next door.</p>
+    </footer>
+  </div>
+</main>
+<script src="/billion/data.js" defer></script>
+<script type="module" src="page.js"></script>
+</body>
+</html>
