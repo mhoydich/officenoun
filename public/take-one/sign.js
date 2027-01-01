@@ -4,7 +4,7 @@ const sd = (n) => { const s = Math.sin(n * 127.1 + 11.7) * 43758.5453; return s 
 export const TAB = 420, INK = "#13204d", PAPER = "#fffaf0";
 /* a torn edge, w across, as little steps. it's the same for the tab and for what's left behind */
 const edge = (seed, i) => Math.round(6 + sd(seed * 9.7 + i * 3.1) * 16);
-function torn(c, x, y, w, seed, up, col) { c.fillStyle = col; for (let i = 0; i * 10 < w; i++) { const h = edge(seed, i); up ? c.fillRect(x + i * 10, y - h, Math.min(10, w - i * 10), h + 1) : c.fillRect(x + i * 10, y, Math.min(10, w - i * 10), h); } }
+function torn(c, x, y, w, seed, up, col) { c.fillStyle = col; for (let i = 0; i * 10 < w; i++) { const h = edge(seed, i); const v = Math.min(10.7, w - i * 10); up ? c.fillRect(x + i * 10, y - h, v, h + 3) : c.fillRect(x + i * 10, y - 3, v, h + 3); } }
 /* the words on a tab, one line or two, written along it */
 export function lines(c, words, w, len, z = 52, col = INK) { c.fillStyle = col; c.textAlign = "center"; c.textBaseline = "alphabetic"; let q = z; while (q > 24 && words.some((s) => { c.font = `700 ${q}px Jost`; return c.measureText(s).width > len - 44; })) q -= 2; c.font = `700 ${q}px Jost`; const g = q * 1.08, t = -(words.length - 1) * g / 2; words.forEach((s, i) => c.fillText(s, 0, t + i * g + q * .33)); }
 /* one tab on its own. 0,0 is its middle, and it's lying flat with the words the right way up */
