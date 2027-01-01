@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>What’s this for? · Office Noun</title>
-<meta name="description" content="Eleven real things nobody’s got in the kitchen any more. Three of us say what we think each one’s for. The couch says the same thing every time.">
+<meta name="description" content="Eleven real old things, and then a new one every day. Three of us say what each one’s for. The couch says the same thing every time.">
 <link rel="canonical" href="https://officenoun.xyz/whats-this-for/">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Office Noun"><meta property="og:title" content="What’s this for?"><meta property="og:description" content="Eleven real things, and three of us guessing. The couch says the same thing every time."><meta property="og:url" content="https://officenoun.xyz/whats-this-for/"><meta property="og:image" content="https://officenoun.xyz/whats-this-for/card.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://officenoun.xyz/whats-this-for/card.jpg">
 <link rel="icon" href="/noun.svg" type="image/svg+xml">
@@ -18,13 +18,15 @@
     <div id="thing"><img id="pic" src="art/scraper.webp" width="637" height="620" alt="A painting of something with two curly iron horns standing on a stone."><div id="label" role="status" hidden><b id="name"></b><span id="what"></span></div></div>
     <div id="say" role="group" aria-label="What do you think?"></div>
     <p id="go"><button type="button" id="next" class="go" hidden>Next one</button></p>
+    <p class="links"><button type="button" id="prev" class="plain" hidden>The day before</button><button type="button" id="todays" class="plain" hidden>Today’s one</button><button type="button" id="eleven" class="plain" hidden>All eleven</button><span id="soon"></span></p>
   </div>
   <div id="end" hidden>
     <canvas id="sheet" width="1080" height="1350" role="img"></canvas>
     <p id="verdict" role="status"></p>
-    <p class="row"><button type="button" id="send" class="go">See what somebody else gets</button><button type="button" id="save">Save the picture</button><button type="button" id="again">Start again</button></p>
-    <p id="told" role="status"></p><p id="linkbox" hidden><label for="url">Here’s the link</label><input id="url" readonly></p>
+    <p class="row"><button type="button" id="send" class="go">See what somebody else gets</button><button type="button" id="new">Today’s one</button><button type="button" id="save">Save the picture</button><button type="button" id="again">Start again</button></p>
+    <p id="later"></p>
   </div>
+  <p id="told" role="status"></p><p id="linkbox" hidden><label for="url">Here’s the link</label><input id="url" readonly></p>
   <section>
     <p id="by"></p>
     <p>They’re all real, and somebody painted every one of them. In the 1930s the government hired more than a thousand artists who were out of work, and had them paint things people owned. It’s called the <a href="https://www.nga.gov/artworks/index-american-design">Index of American Design</a>, it’s at the National Gallery of Art in Washington, and anybody can use it.</p>
