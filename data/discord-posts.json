@@ -1,6 +1,6 @@
 {
  "paused": false,
- "next": 73,
+ "next": 74,
  "items": [
   {
    "no": 1,
@@ -1039,6 +1039,15 @@
    "title": "never change your footer again.",
    "text": "somewhere on your website it still says © 2026. one line fixes it, this year and the next fifty.\n\nhttps://officenoun.xyz/footer",
    "picture": "https://officenoun.xyz/footer/card.jpg"
+  },
+  {
+   "no": 73,
+   "room": "general",
+   "not_before": "2026-12-31T23:36:00-08:00",
+   "until": "2027-01-01T14:00:00-08:00",
+   "title": "your 2027 is out for delivery.",
+   "text": "it gets here at midnight. it's 365 boxes, and they come one a day.\n\nyou can watch the truck: https://officenoun.xyz/delivery",
+   "picture": "https://officenoun.xyz/delivery/card.jpg"
   }
  ]
 }
