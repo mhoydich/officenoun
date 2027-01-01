@@ -39,6 +39,7 @@ export function make() {
     `#p=1.${b64([0xed, 0xa0, 0x80])}.${b64(Buffer.from("half a pair"))}`,
     `#p=1.${b64([0xe2, 0x82])}.${b64(Buffer.from("cut short"))}`,
     "#p=1.U2F.bHVuY2g", "#p=1.U2.bHVuY2g_", "#p=1.U2Ft.bHVuY2h",
+    `#p=1.${b64([0xef, 0xbb, 0xbf, 0x53, 0x61, 0x6d])}.${b64(Buffer.from("bom"))}`,
   ].map((hash) => ({ in: hash, out: unpack(hash) }));
 
   const dues = [
