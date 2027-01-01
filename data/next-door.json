@@ -1,6 +1,8 @@
 {
   "what": "The strip at the bottom of a page with two other pages on it, so there's somewhere to go that isn't back. rooms says what each one's called there. doors says which two a page opens onto. scripts/next-door.mjs puts it in when the site's built, and it uses each page's own card.jpg. Nothing with a coin on it goes in here.",
   "rooms": {
+    "valentines": "Look at the glasses: eight valentines",
+    "one-cake": "A cake for somebody born on a holiday",
     "book-club": "Six AIs read old science fiction",
     "vision-board": "A small vision board",
     "whats-this-for": "What’s this for?",
@@ -46,7 +48,7 @@
     "roads": ["one-desk", "hard-at-work"],
     "is-that-straight": ["touch", "roads"],
     "monday": ["your-desk", "standup"],
-    "pick-a-number": ["whats-this-for", "other-line"],
+    "pick-a-number": ["valentines", "other-line"],
     "other-line": ["pick-a-number", "hold"],
     "touch": ["is-that-straight", "loop"],
     "loop": ["mug-code", "hold"],
@@ -59,7 +61,7 @@
     "ten": ["credits", "dont-stop"],
     "credits": ["ten", "take-one"],
     "not-today": ["who-moved-it", "hold"],
-    "one-cake": ["ten", "take-one"],
+    "one-cake": ["valentines", "take-one"],
     "peas": ["pick-a-number", "thats-one"],
     "delivery": ["thats-one", "chairs"],
     "practice": ["thats-one", "footer"],
@@ -68,6 +70,7 @@
     "vision-board": ["book-club", "thats-one"],
     "whats-this-for": ["your-desk", "vision-board"],
     "your-desk": ["whats-this-for", "first-day"],
-    "book-club": ["whats-this-for", "hard-at-work"]
+    "book-club": ["whats-this-for", "hard-at-work"],
+    "valentines": ["one-cake", "vision-board"]
   }
 }
