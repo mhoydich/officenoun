@@ -1,0 +1,2500 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Confetti 2027 · Stamps, a New Year’s board and four games · Office Noun</title>
+<meta name="description" content="Twenty-four confetti stamps, a New Year’s board, where confetti came from, two games for anybody and two for people who hold Confetti.">
+<meta property="og:title" content="Confetti 2027">
+<meta property="og:description" content="Twenty-four confetti stamps, a New Year’s board, and four games. Two are for anybody. Two are for people who hold Confetti.">
+<meta property="og:image" content="https://officenoun.xyz/stamps/confetti/card.jpg">
+<meta property="og:image:alt" content="Paper stickers on a navy background: a party popper, a 2027 ticket, a disco ball, a confetti cannon, a paper packet marked 1894, a bag of confetti and a push broom.">
+<meta property="og:url" content="https://officenoun.xyz/stamps/confetti/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://officenoun.xyz/stamps/confetti/">
+<style>
+:root {
+  --bg: #f6efe0;
+  --paper: #fffdf7;
+  --ink: #182248;
+  --ink-soft: #59607a;
+  --navy: #162044;
+  --navy-deep: #0f1733;
+  --gold: #e3b24a;
+  --gold-bright: #f6cf70;
+  --red: #d64d3b;
+  --teal: #4f9d8c;
+  --line: #dfd2b6;
+  --shadow: 0 10px 28px rgba(24, 34, 72, 0.10);
+  --radius: 18px;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --sans: ui-rounded, -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--sans);
+  line-height: 1.45;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+button, input, select { font: inherit; color: inherit; }
+a { color: inherit; }
+
+.wrap {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 14px 16px 48px;
+}
+
+/* Top bar */
+.topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 14px;
+  background: var(--navy);
+  color: #fff8ea;
+  border-radius: 20px;
+  padding: 12px 16px;
+  border: 2px solid var(--gold);
+  box-shadow: var(--shadow);
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.brand-badge {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: radial-gradient(circle at 30% 30%, #f7d57c, #d99b2e);
+  color: var(--navy-deep);
+  display: grid;
+  place-items: center;
+  font-weight: 900;
+  font-size: 16px;
+  letter-spacing: -0.02em;
+  flex: none;
+}
+.brand h1 {
+  margin: 0;
+  font-size: clamp(18px, 3vw, 24px);
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+.brand p {
+  margin: 2px 0 0;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: #e9d9b4;
+  letter-spacing: 0.02em;
+}
+.nav-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+.nav-pill {
+  text-decoration: none;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.10);
+  color: #fff7e6;
+  border: 1px solid rgba(246, 207, 112, 0.35);
+  transition: background 0.15s ease, transform 0.15s ease;
+  white-space: nowrap;
+}
+.nav-pill:hover { background: rgba(246, 207, 112, 0.22); transform: translateY(-1px); }
+.nav-pill.accent { background: var(--gold); color: var(--navy-deep); border-color: var(--gold-bright); }
+
+/* 37 Midnights Ticker */
+.midnight-bar {
+  margin-top: 12px;
+  background: var(--paper);
+  border: 1.5px solid var(--line);
+  border-radius: 16px;
+  padding: 11px 14px;
+  box-shadow: 0 4px 14px rgba(24, 34, 72, 0.05);
+}
+.midnight-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+}
+.midnight-stats {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  min-width: 0;
+}
+.live-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--red);
+  box-shadow: 0 0 0 4px rgba(214, 77, 59, 0.18);
+  flex: none;
+}
+.midnight-headline {
+  font-weight: 800;
+  font-size: 14px;
+  color: var(--ink);
+}
+.midnight-meta {
+  font-family: var(--mono);
+  font-size: 11.5px;
+  color: var(--ink-soft);
+}
+.midnight-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+.zones-drawer {
+  display: none;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--line);
+}
+.zones-drawer.open { display: block; }
+.zones-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 6px;
+  max-height: 220px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+.zone-chip {
+  font-family: var(--mono);
+  font-size: 11px;
+  padding: 6px 8px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: #fbf7ee;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.zone-chip.past { background: #fef4d7; border-color: #e3b24a; }
+.zone-chip.next { background: var(--navy); color: #fff8ea; border-color: var(--gold); }
+.zone-chip small { opacity: 0.78; font-size: 10px; }
+
+/* Mode Tabs */
+.tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-top: 12px;
+}
+.tab-btn {
+  cursor: pointer;
+  border: 2px solid var(--line);
+  background: var(--paper);
+  border-radius: 16px;
+  padding: 11px 12px;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  transition: border-color 0.15s, background 0.15s, transform 0.12s;
+}
+.tab-btn strong { font-size: 14.5px; font-weight: 900; color: var(--ink); }
+.tab-btn span { font-family: var(--mono); font-size: 11px; color: var(--ink-soft); }
+.tab-btn.active {
+  background: var(--navy);
+  border-color: var(--gold);
+  color: #fff8ea;
+  box-shadow: var(--shadow);
+}
+.tab-btn.active strong { color: #fff8ea; }
+.tab-btn.active span { color: #f1d99d; }
+.tab-btn:hover:not(.active) { border-color: var(--navy); }
+
+.panel { display: none; margin-top: 14px; }
+.panel.active { display: block; }
+
+/* Shared buttons & cards */
+.btn {
+  cursor: pointer;
+  border: 1.5px solid var(--navy);
+  background: var(--paper);
+  color: var(--ink);
+  font-weight: 800;
+  font-size: 13px;
+  padding: 8px 13px;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: transform 0.1s ease, background 0.15s ease;
+  white-space: nowrap;
+}
+.btn:hover { background: #f4ead4; }
+.btn:active { transform: scale(0.97); }
+.btn.primary { background: var(--navy); color: #fff8ea; border-color: var(--navy); }
+.btn.primary:hover { background: #233368; }
+.btn.gold { background: var(--gold); color: var(--navy-deep); border-color: #c59224; }
+.btn.gold:hover { background: var(--gold-bright); }
+.btn.red { background: var(--red); color: #fff; border-color: #b43929; }
+.btn.sm { padding: 6px 10px; font-size: 12px; border-radius: 10px; }
+.btn.active { background: var(--navy); color: #fff8ea; border-color: var(--gold); }
+
+.card {
+  background: var(--paper);
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius);
+  padding: 14px;
+  box-shadow: 0 6px 18px rgba(24, 34, 72, 0.06);
+}
+
+/* Board layout */
+.board-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(290px, 1fr);
+  gap: 14px;
+  align-items: start;
+}
+.canvas-shell {
+  position: relative;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 2px solid var(--navy);
+  background: var(--navy-deep);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+#boardCanvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 2;
+  cursor: crosshair;
+}
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  align-items: center;
+  margin-top: 10px;
+}
+.toolbar-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+.board-subrow {
+  margin-top: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 10px;
+  border-top: 1px dashed var(--line);
+}
+.wish-form {
+  display: flex;
+  gap: 6px;
+  flex: 1;
+  min-width: 220px;
+}
+.wish-input, .addr-input {
+  flex: 1;
+  min-width: 0;
+  border: 1.5px solid var(--line);
+  border-radius: 11px;
+  padding: 8px 11px;
+  background: #fffcf5;
+  font-size: 13px;
+  color: var(--ink);
+}
+.wish-input:focus, .addr-input:focus {
+  outline: none;
+  border-color: var(--navy);
+}
+
+/* Tray */
+.tray-cats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-bottom: 10px;
+}
+.cat-pill {
+  cursor: pointer;
+  border: 1px solid var(--line);
+  background: #f9f3e4;
+  border-radius: 999px;
+  padding: 5px 10px;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+.cat-pill.active {
+  background: var(--navy);
+  color: #fff8ea;
+  border-color: var(--navy);
+}
+.stamp-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  max-height: 460px;
+  overflow-y: auto;
+  padding: 2px;
+}
+.stamp-tile {
+  cursor: pointer;
+  border: 1.5px solid var(--line);
+  background: #fbf7ee;
+  border-radius: 14px;
+  padding: 7px 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  transition: transform 0.12s, border-color 0.12s, background 0.12s;
+}
+.stamp-tile:hover { border-color: var(--navy); background: #fffdf8; }
+.stamp-tile.active {
+  border-color: var(--red);
+  background: #fff4ec;
+  box-shadow: 0 0 0 2px rgba(214, 77, 59, 0.22);
+}
+.stamp-thumb {
+  width: 66px;
+  height: 66px;
+  display: block;
+}
+.stamp-tile span {
+  font-size: 11px;
+  font-weight: 800;
+  text-align: center;
+  line-height: 1.15;
+  color: var(--ink);
+}
+.selected-bar {
+  margin-top: 10px;
+  padding: 9px 11px;
+  border-radius: 12px;
+  background: #f8f1e0;
+  border: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+}
+.selected-bar strong { color: var(--navy); }
+.code-row {
+  margin-top: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+.status-msg {
+  font-family: var(--mono);
+  font-size: 11.5px;
+  color: var(--teal);
+  font-weight: 700;
+  min-height: 18px;
+  margin-top: 6px;
+}
+
+/* Research Section */
+.section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 22px 0 10px;
+}
+.section-head h2 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+}
+.section-head span {
+  font-family: var(--mono);
+  font-size: 11.5px;
+  color: var(--ink-soft);
+}
+.research-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.r-card {
+  background: var(--paper);
+  border: 1.5px solid var(--line);
+  border-radius: 16px;
+  padding: 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.r-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.r-year {
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 800;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--navy);
+  color: #fff6df;
+}
+.r-tag {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  color: var(--ink-soft);
+}
+.r-card h3 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 900;
+  line-height: 1.2;
+}
+.r-src { margin-top: auto; font-family: var(--mono); font-size: 11px; color: var(--ink-soft); }
+.r-card p {
+  margin: 0;
+  font-size: 13px;
+  color: #353e5c;
+}
+
+/* Games layout */
+.games-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.game-card {
+  background: var(--paper);
+  border: 2px solid var(--navy);
+  border-radius: 18px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-shadow: var(--shadow);
+  position: relative;
+  overflow: hidden;
+}
+.game-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+.game-head h3 { margin: 0; font-size: 17px; font-weight: 900; }
+.game-head p { margin: 2px 0 0; font-size: 12.5px; color: var(--ink-soft); }
+.game-badge {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-weight: 800;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: #e9f5f1;
+  color: #1e6c5c;
+  border: 1px solid #a8d8cc;
+  white-space: nowrap;
+}
+.game-badge.holder {
+  background: #fef3d3;
+  color: #7c5206;
+  border-color: var(--gold);
+}
+.game-hud {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 800;
+  background: #f8f1e1;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  padding: 7px 10px;
+}
+.game-canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  border-radius: 13px;
+  border: 1.5px solid var(--navy);
+  background: var(--navy-deep);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.game-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+}
+.rhythm-keys {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+.lane-btn {
+  cursor: pointer;
+  border: 2px solid var(--navy);
+  background: #fff9ec;
+  border-radius: 12px;
+  padding: 10px 4px;
+  font-weight: 900;
+  font-size: 12px;
+  text-align: center;
+  touch-action: manipulation;
+  user-select: none;
+}
+.lane-btn small { display: block; font-family: var(--mono); font-size: 10px; color: var(--ink-soft); font-weight: 700; }
+.lane-btn.lit { background: var(--gold); color: var(--navy-deep); transform: scale(0.97); }
+
+/* Vault Gate */
+.vault-box {
+  background: linear-gradient(135deg, #152046 0%, #1e2d61 100%);
+  color: #fff8ea;
+  border: 2px solid var(--gold);
+  border-radius: 20px;
+  padding: 16px;
+  margin-bottom: 14px;
+  box-shadow: var(--shadow);
+}
+.vault-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.vault-top h2 { margin: 0; font-size: 20px; font-weight: 900; color: #fff8ea; }
+.vault-top p { margin: 4px 0 0; font-size: 13px; color: #e6d7b7; max-width: 680px; }
+.mint-pill {
+  font-family: var(--mono);
+  font-size: 11px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.10);
+  border: 1px solid rgba(246, 207, 112, 0.45);
+  color: #f8dfa0;
+  word-break: break-all;
+}
+.vault-form {
+  margin-top: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.vault-form .addr-input {
+  background: rgba(255, 255, 255, 0.96);
+  color: var(--ink);
+  min-width: 240px;
+  font-family: var(--mono);
+  font-size: 12.5px;
+}
+.vault-status {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(10, 15, 36, 0.55);
+  border: 1px solid rgba(246, 207, 112, 0.35);
+  font-size: 13px;
+  color: #fff6df;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.vault-status.warn { border-color: #f08a7e; background: rgba(145, 28, 22, 0.48); }
+.vault-status.ok { border-color: #7ad8be; background: rgba(18, 92, 74, 0.46); }
+.vault-links {
+  margin-top: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  font-size: 12px;
+  color: #e4d5b5;
+}
+.vault-links a {
+  color: #f8d883;
+  font-weight: 800;
+  text-decoration: underline;
+}
+.lock-veil {
+  position: absolute;
+  inset: 0;
+  background: rgba(15, 23, 51, 0.84);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+  color: #fff8ea;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 20px;
+  gap: 10px;
+  z-index: 4;
+}
+.btn:disabled { opacity: 0.55; cursor: default; }
+.lock-veil.unlocked { display: none; }
+.lock-veil h4 { margin: 0; font-size: 18px; font-weight: 900; color: var(--gold-bright); }
+.lock-veil p { margin: 0; font-size: 13px; max-width: 310px; color: #e9dec4; }
+
+.disclosure {
+  margin-top: 16px;
+  background: #f2ead8;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 12px 14px;
+  font-size: 12px;
+  color: #4b526a;
+  line-height: 1.5;
+}
+.disclosure strong { color: var(--ink); }
+.geo-note {
+  display: none;
+  margin-top: 8px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: #fff4df;
+  border: 1px solid #ddb86b;
+  color: #6b4b08;
+  font-weight: 700;
+}
+.geo-note.show { display: block; }
+
+/* Sound toggle */
+.sound-chip {
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 800;
+}
+
+/* Responsive */
+@media (max-width: 960px) {
+  .board-grid { grid-template-columns: 1fr; }
+  .research-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .games-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 620px) {
+  .wrap { padding: 10px 10px 36px; }
+  .tabs { grid-template-columns: 1fr; }
+  .research-grid { grid-template-columns: 1fr; }
+  .stamp-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); max-height: 320px; }
+  .stamp-thumb { width: 52px; height: 52px; }
+  .topbar { padding: 11px 12px; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">27</div>
+      <div>
+        <h1>Confetti 2027</h1>
+        <p>24 STAMPS · A NEW YEAR’S BOARD · 4 GAMES</p>
+      </div>
+    </div>
+    <nav class="nav-links" aria-label="Office Noun links">
+      <a class="nav-pill" href="/stamps/">Stamps</a>
+      <a class="nav-pill" href="/stamps/passport/">Passport</a>
+      <a class="nav-pill" href="/stamps/squishies/">Squishies</a>
+      <a class="nav-pill" href="/2027/">2027, so far</a>
+      <a class="nav-pill" href="/confetti/">Confetti</a>
+      <a class="nav-pill" href="./sheet.jpg">Poster</a>
+      <a class="nav-pill" href="./kit.pdf">Print them</a>
+    </nav>
+  </header>
+
+  <section class="midnight-bar" aria-label="Live 37 World Midnights Tracker">
+    <div class="midnight-row">
+      <div class="midnight-stats">
+        <span class="live-dot" aria-hidden="true"></span>
+        <span class="midnight-headline" id="midnightHeadline">There are 37 midnights tonight.</span>
+        <span class="midnight-meta" id="midnightMeta"></span>
+      </div>
+      <div class="midnight-actions">
+        <button class="btn sm" id="toggleSoundBtn" type="button" aria-pressed="true"><span class="sound-chip">Sound on</span></button>
+        <button class="btn sm" id="toggleZonesBtn" type="button" aria-expanded="false">37 Midnights</button>
+      </div>
+    </div>
+    <div class="zones-drawer" id="zonesDrawer">
+      <div class="zones-grid" id="zonesGrid"></div>
+    </div>
+  </section>
+
+  <div class="tabs" role="tablist" aria-label="Confetti 2027 modes">
+    <button class="tab-btn active" role="tab" aria-selected="true" data-tab="board" id="tabBoard" type="button">
+      <strong>New Year’s board</strong>
+      <span>24 stamps, wishes and where confetti came from</span>
+    </button>
+    <button class="tab-btn" role="tab" aria-selected="false" data-tab="arcade" id="tabArcade" type="button">
+      <strong>Two games for anybody</strong>
+      <span>Midnight Catch and Dawn Street Sweep</span>
+    </button>
+    <button class="tab-btn" role="tab" aria-selected="false" data-tab="vault" id="tabVault" type="button">
+      <strong>Two for Confetti holders</strong>
+      <span>Golden Cannon and 37 Midnights</span>
+    </button>
+  </div>
+
+  <!-- PANEL 1: BOARD & STAMPS -->
+  <section class="panel active" id="panel-board" role="tabpanel" aria-labelledby="tabBoard">
+    <div class="board-grid">
+      <div class="card">
+        <div class="canvas-shell">
+          <canvas id="boardCanvas" width="1200" height="800" aria-label="Confetti 2027 stamping board"></canvas>
+        </div>
+
+        <div class="toolbar">
+          <div class="toolbar-group" role="group" aria-label="Board backdrop">
+            <button class="btn sm active" data-bg="midnight" type="button">Midnight</button>
+            <button class="btn sm" data-bg="wishing" type="button">Wishing Wall</button>
+            <button class="btn sm" data-bg="lautrec" type="button">1894 poster</button>
+            <button class="btn sm" data-bg="dawn" type="button">Morning after</button>
+          </div>
+          <div class="toolbar-group" role="group" aria-label="Stamp size and rotation">
+            <button class="btn sm" id="sizeBtn" type="button">Size: M</button>
+            <button class="btn sm" id="rotLeftBtn" type="button" title="Rotate stamp counter-clockwise">↺</button>
+            <button class="btn sm" id="rotRightBtn" type="button" title="Rotate stamp clockwise">↻</button>
+          </div>
+          <div class="toolbar-group">
+            <button class="btn sm gold" id="throwConfettiBtn" type="button">Throw confetti</button>
+            <button class="btn sm" id="undoBtn" type="button">Undo</button>
+            <button class="btn sm" id="clearBtn" type="button">Clear</button>
+          </div>
+        </div>
+
+        <div class="board-subrow">
+          <form class="wish-form" id="wishForm">
+            <input class="wish-input" id="wishInput" type="text" maxlength="64" placeholder="Write a wish for 2027" aria-label="Write a 2027 wish slip">
+            <button class="btn sm primary" type="submit">Pin it</button>
+          </form>
+          <div class="toolbar-group">
+            <button class="btn sm" id="presetBtn" type="button">Next scene</button>
+            <button class="btn sm primary" id="exportPngBtn" type="button">Save the picture</button>
+          </div>
+        </div>
+
+        <div class="code-row">
+          <button class="btn sm" id="copyCodeBtn" type="button">Copy a link to this board</button>
+          <input class="wish-input" id="codeInput" type="text" placeholder="Paste somebody’s link or code" aria-label="Board share code">
+          <button class="btn sm" id="loadCodeBtn" type="button">Open it</button>
+        </div>
+        <div class="status-msg" id="boardStatus" aria-live="polite"></div>
+      </div>
+
+      <aside class="card" aria-label="24 Confetti stamps tray">
+        <div class="tray-cats" id="trayCats">
+          <button class="cat-pill active" data-cat="All" type="button">All 24</button>
+          <button class="cat-pill" data-cat="Confetti" type="button">Confetti</button>
+          <button class="cat-pill" data-cat="Poppers" type="button">Poppers</button>
+          <button class="cat-pill" data-cat="Midnight" type="button">Midnight</button>
+          <button class="cat-pill" data-cat="Morning Crew" type="button">Morning Crew</button>
+        </div>
+        <div class="stamp-grid" id="stampGrid"></div>
+        <div class="selected-bar">
+          <div>
+            <strong id="selName">Gold Foil Stars</strong>
+            <div style="font-family:var(--mono);font-size:10.5px;color:var(--ink-soft)" id="selSub">Embossed Metallic Star Punches</div>
+          </div>
+          <span style="font-family:var(--mono);font-size:11px;color:var(--ink-soft)" id="stampCountLbl">0 on board</span>
+        </div>
+      </aside>
+    </div>
+
+    <div class="section-head">
+      <h2>Where confetti came from</h2>
+      <span>and who sweeps it up</span>
+    </div>
+    <div class="research-grid" id="researchGrid"></div>
+  </section>
+
+  <!-- PANEL 2: OPEN ARCADE -->
+  <section class="panel" id="panel-arcade" role="tabpanel" aria-labelledby="tabArcade">
+    <div class="games-grid">
+      <!-- Game 1: Midnight Catch -->
+      <article class="game-card">
+        <div class="game-head">
+          <div>
+            <h3>Midnight Catch</h3>
+            <p>Catch the paper in your bag. Dodge the plaster kind they used to throw in Paris.</p>
+          </div>
+          <span class="game-badge">FOR ANYBODY</span>
+        </div>
+        <div class="game-hud">
+          <span>Score: <strong id="g1Score">0</strong></span>
+          <span>Combo: <strong id="g1Combo">×1</strong></span>
+          <span>Time: <strong id="g1Time">45s</strong></span>
+          <span>Best: <strong id="g1Best">0</strong></span>
+        </div>
+        <canvas class="game-canvas" id="g1Canvas" width="640" height="480" aria-label="Midnight Catch game"></canvas>
+        <div class="game-controls">
+          <button class="btn primary" id="g1StartBtn" type="button">Play Midnight Catch</button>
+          <span style="font-family:var(--mono);font-size:11px;color:var(--ink-soft)">Drag, or use ← →</span>
+        </div>
+      </article>
+
+      <!-- Game 2: Dawn Street Sweep -->
+      <article class="game-card">
+        <div class="game-head">
+          <div>
+            <h3>Dawn Street Sweep</h3>
+            <p>It’s six in the morning. Push all forty pieces into the dustpan before the sun’s up.</p>
+          </div>
+          <span class="game-badge">FOR ANYBODY</span>
+        </div>
+        <div class="game-hud">
+          <span>Swept: <strong id="g2Swept">0 / 40</strong></span>
+          <span>Time: <strong id="g2Time">35s</strong></span>
+          <span>Best: <strong id="g2Best">0</strong></span>
+        </div>
+        <canvas class="game-canvas" id="g2Canvas" width="640" height="480" aria-label="Dawn Street Sweep game"></canvas>
+        <div class="game-controls">
+          <button class="btn primary" id="g2StartBtn" type="button">Play Dawn Sweep</button>
+          <span style="font-family:var(--mono);font-size:11px;color:var(--ink-soft)">Drag, or use the arrow keys</span>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- PANEL 3: SOLANA $CONFETTI HOLDER VAULT -->
+  <section class="panel" id="panel-vault" role="tabpanel" aria-labelledby="tabVault">
+    <div class="vault-box">
+      <div class="vault-top">
+        <div>
+          <h2>Two games for Confetti holders</h2>
+          <p>Any amount of our Confetti coin on Solana opens both. We only look at the balance. There’s nothing to sign and nothing to pay. Your address goes to a public Solana service to be looked up, and we don’t keep it.</p>
+        </div>
+        <span class="mint-pill" id="mintPill" title="The coin’s address">FGynw1VXDf27jfNoFsR3KWf5Vrc8psYFNrvETb8F7GpR</span>
+      </div>
+
+      <form class="vault-form" id="walletForm">
+        <button class="btn gold" id="connectWalletBtn" type="button">Connect a wallet</button>
+        <input class="addr-input" id="walletInput" type="text" autocomplete="off" spellcheck="false" placeholder="Or paste your public Solana address" aria-label="Public Solana wallet address">
+        <button class="btn primary" id="checkWalletBtn" type="submit">Look</button>
+      </form>
+
+      <div class="vault-status" id="vaultStatus" aria-live="polite">
+        <span id="vaultMsg">They’re locked until we see some Confetti in your wallet.</span>
+        <span id="vaultTierBadge" style="font-family:var(--mono);font-size:11.5px;opacity:0.85"></span>
+      </div>
+
+      <div class="vault-links" id="vaultLinks">
+        <span>Haven’t got any?</span>
+        <a href="/bag/">There were a hundred free bags. See if there’s one left</a> ·
+        <a href="/phantom/">How to get a wallet</a> ·
+        <a href="/confetti/#coin">About the coin</a>
+      </div>
+    </div>
+
+    <div class="games-grid">
+      <!-- Special Holder Game 3: Golden Cannon 2027 -->
+      <article class="game-card" id="g3Card">
+        <div class="lock-veil" id="g3Lock">
+          <h4>Locked</h4>
+          <p>This one opens when there’s Confetti in your wallet.</p>
+        </div>
+        <div class="game-head">
+          <div>
+            <h3>Golden Cannon</h3>
+            <p>Hit the disco balls, fireworks and tickets going past. Don’t miss and it’s worth more.</p>
+          </div>
+          <span class="game-badge holder">FOR HOLDERS</span>
+        </div>
+        <div class="game-hud">
+          <span>Score: <strong id="g3Score">0</strong></span>
+          <span>Chain: <strong id="g3Chain">×1</strong></span>
+          <span>Time: <strong id="g3Time">50s</strong></span>
+          <span>Best: <strong id="g3Best">0</strong></span>
+        </div>
+        <canvas class="game-canvas" id="g3Canvas" width="640" height="480" aria-label="Golden Cannon 2027 holder game"></canvas>
+        <div class="game-controls">
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <button class="btn gold" id="g3StartBtn" type="button">Play Golden Cannon</button>
+            <button class="btn sm" id="g3TrophyBtn" type="button">Save your score</button>
+          </div>
+          <span style="font-family:var(--mono);font-size:11px;color:var(--ink-soft)">Tap the sky, or ← → and space</span>
+        </div>
+      </article>
+
+      <!-- Special Holder Game 4: 37 Midnights Rhythm Drop -->
+      <article class="game-card" id="g4Card">
+        <div class="lock-veil" id="g4Lock">
+          <h4>Locked</h4>
+          <p>So does this one.</p>
+        </div>
+        <div class="game-head">
+          <div>
+            <h3>37 Midnights</h3>
+            <p>Ring each place as its midnight lands: Kiritimati, Tokyo, London, New York.</p>
+          </div>
+          <span class="game-badge holder">FOR HOLDERS</span>
+        </div>
+        <div class="game-hud">
+          <span>Score: <strong id="g4Score">0</strong></span>
+          <span>Streak: <strong id="g4Streak">0</strong></span>
+          <span>Acc: <strong id="g4Acc">100%</strong></span>
+          <span>Best: <strong id="g4Best">0</strong></span>
+        </div>
+        <canvas class="game-canvas" id="g4Canvas" width="640" height="480" aria-label="37 Midnights Rhythm Drop holder game"></canvas>
+        <div class="rhythm-keys" id="rhythmKeys">
+          <button class="lane-btn" data-lane="0" type="button">Kiritimati<small>Key D</small></button>
+          <button class="lane-btn" data-lane="1" type="button">Tokyo<small>Key F</small></button>
+          <button class="lane-btn" data-lane="2" type="button">London<small>Key J</small></button>
+          <button class="lane-btn" data-lane="3" type="button">NYC<small>Key K</small></button>
+        </div>
+        <div class="game-controls">
+          <button class="btn gold" id="g4StartBtn" type="button">Play 37 Midnights</button>
+          <span style="font-family:var(--mono);font-size:11px;color:var(--ink-soft)">Tap the names, or D F J K</span>
+        </div>
+      </article>
+    </div>
+
+    <div class="disclosure">
+      <strong>About the coin.</strong> <span id="coinWords">Confetti is a memecoin on Solana. We made it, we hold some, and it promises nothing. If you buy any you could lose everything you put in, so we’re not telling you to. It’s for people over 18. The games are just games: there are no prizes. We’ll never ask for your secret words or a private key.</span>
+      <div class="geo-note" id="geoNote">This part isn’t for people in the UK or in mainland China. 不面向中国大陆居民。The board and the other two games are for everybody.</div>
+    </div>
+  </section>
+</div>
+
+<script>
+(() => {
+  "use strict";
+
+  const OFFLINE = false;
+  const SPRITE_URL = "./confetti.webp";
+  const STAMPS = [{"id":"gold-star","name":"Gold Foil Stars","cat":"Confetti","accent":"#e6b84c","sub":"Embossed Metallic Star Punches","sx":8,"sy":7,"sw":303,"sh":306},{"id":"paper-dots","name":"Rainbow Paper Dots","cat":"Confetti","accent":"#e46b65","sub":"Layered Tissue Hole-Punches","sx":327,"sy":9,"sw":306,"sh":302},{"id":"curl-streamer","name":"Curl Streamer","cat":"Confetti","accent":"#4f72c9","sub":"Rose-Gold & Cobalt Serpentine","sx":647,"sy":14,"sw":306,"sh":292},{"id":"lautrec-slip","name":"1894 Lautrec Packet","cat":"Confetti","accent":"#d64d3b","sub":"J. & E. Bella Paper Confetti","sx":1008,"sy":7,"sw":224,"sh":306},{"id":"seed-confetti","name":"Wildflower Rounds","cat":"Confetti","accent":"#7fb37c","sub":"Pressed-Petal Seed Paper","sx":1287,"sy":14,"sw":306,"sh":292},{"id":"mirror-tiles","name":"Silver Mirror Tiles","cat":"Confetti","accent":"#b8c7dc","sub":"Faceted Midnight Squares","sx":1607,"sy":7,"sw":306,"sh":305},{"id":"party-popper","name":"Party Popper","cat":"Poppers","accent":"#d94b43","sub":"Pull-String Striped Cone","sx":25,"sy":327,"sw":269,"sh":306},{"id":"confetti-cannon","name":"Confetti Cannon","cat":"Poppers","accent":"#2e467c","sub":"Navy & Gold Twist Blaster","sx":347,"sy":327,"sw":266,"sh":306},{"id":"sparkler-wand","name":"Sparkler Wand","cat":"Poppers","accent":"#f0b84b","sub":"Golden Midnight Starburst","sx":689,"sy":327,"sw":221,"sh":306},{"id":"party-horn","name":"Paper Blower","cat":"Poppers","accent":"#6cb8a6","sub":"Coiled Tassel Noisemaker","sx":967,"sy":362,"sw":306,"sh":236},{"id":"brass-bell","name":"Midnight Bell","cat":"Poppers","accent":"#c9963a","sub":"Brass Handbell & Crimson Bow","sx":1338,"sy":327,"sw":203,"sh":306},{"id":"lantern-garland","name":"Lantern Garland","cat":"Poppers","accent":"#e47e65","sub":"Pleated Paper Twine String","sx":1607,"sy":391,"sw":306,"sh":177},{"id":"ticket-2027","name":"2027 Foil Ticket","cat":"Midnight","accent":"#243b6b","sub":"Admit-One Letterpress Stub","sx":7,"sy":695,"sw":306,"sh":210},{"id":"midnight-clock","name":"Midnight Clock","cat":"Midnight","accent":"#d4a64a","sub":"Brass Pocket Dial at 12:00","sx":361,"sy":647,"sw":238,"sh":306},{"id":"disco-ball","name":"Disco Ball","cat":"Midnight","accent":"#9fb4d4","sub":"Mirror-Tile Midnight Sphere","sx":676,"sy":647,"sw":247,"sh":306},{"id":"wish-note","name":"Wishing Wall Slip","cat":"Midnight","accent":"#f0a48a","sub":"Times Square Paper Wish","sx":977,"sy":647,"sw":285,"sh":306},{"id":"toast-flutes","name":"Sparkling Flutes","cat":"Midnight","accent":"#e8c468","sub":"Golden Effervescent Clink","sx":1302,"sy":647,"sw":276,"sh":306},{"id":"firework-burst","name":"Paper Firework","cat":"Midnight","accent":"#d94e4e","sub":"Layered Foil Star Medallion","sx":1607,"sy":647,"sw":306,"sh":306},{"id":"push-broom","name":"Street Push Broom","cat":"Morning Crew","accent":"#b87a4b","sub":"For the 187 Dawn Sweepers","sx":28,"sy":967,"sw":263,"sh":306},{"id":"confetti-bag","name":"2027 Confetti Bag","cat":"Morning Crew","accent":"#c79a6b","sub":"Kraft Sack & Red Twine","sx":346,"sy":967,"sw":267,"sh":306},{"id":"party-hat","name":"Striped Party Hat","cat":"Morning Crew","accent":"#e27262","sub":"Pleated Foil Cone & Pom","sx":682,"sy":967,"sw":235,"sh":306},{"id":"confetti-mail","name":"Confetti Airmail","cat":"Morning Crew","accent":"#4f72c9","sub":"Spilling Letterpress Post","sx":980,"sy":967,"sw":280,"sh":306},{"id":"morning-coffee","name":"Sunrise Crew Mug","cat":"Morning Crew","accent":"#e6b84c","sub":"New Year's Dawn Coffee","sx":1312,"sy":967,"sw":256,"sh":306},{"id":"first-sun","name":"Kiritimati First Sun","cat":"Morning Crew","accent":"#e09c3e","sub":"UTC+14 · First Midnight","sx":1607,"sy":967,"sw":306,"sh":306}];
+  const ZONES = [{"offset":14.0,"at":"2026-12-31T10:00Z","places":["kiritimati"],"share":0.0001,"sofar":0.0001},{"offset":13.75,"at":"2026-12-31T10:15Z","places":["the chatham islands"],"share":0.0,"sofar":0.0001},{"offset":13.0,"at":"2026-12-31T11:00Z","places":["auckland","samoa","tonga","tokelau"],"share":0.0693,"sofar":0.0694},{"offset":12.0,"at":"2026-12-31T12:00Z","places":["fiji","tuvalu","the marshall islands","nauru","kamchatka"],"share":0.0184,"sofar":0.0878},{"offset":11.0,"at":"2026-12-31T13:00Z","places":["sydney","melbourne","honiara","nouméa","vanuatu"],"share":0.2385,"sofar":0.3263},{"offset":10.5,"at":"2026-12-31T13:30Z","places":["adelaide","broken hill"],"share":0.0236,"sofar":0.3498},{"offset":10.0,"at":"2026-12-31T14:00Z","places":["brisbane","port moresby","guam","vladivostok"],"share":0.2546,"sofar":0.6044},{"offset":9.5,"at":"2026-12-31T14:30Z","places":["darwin"],"share":0.003,"sofar":0.6074},{"offset":9.0,"at":"2026-12-31T15:00Z","places":["tokyo","seoul","pyongyang","dili","palau"],"share":2.5491,"sofar":3.1565},{"offset":8.75,"at":"2026-12-31T15:15Z","places":["eucla"],"share":0.0,"sofar":3.1565},{"offset":8.0,"at":"2026-12-31T16:00Z","places":["shanghai","manila","singapore","hong kong","taipei","kuala lumpur","perth","ulaanbaatar"],"share":19.7389,"sofar":22.8953},{"offset":7.0,"at":"2026-12-31T17:00Z","places":["jakarta","bangkok","ho chi minh city","phnom penh","vientiane"],"share":5.5181,"sofar":28.4134},{"offset":6.5,"at":"2026-12-31T17:30Z","places":["yangon","the cocos islands"],"share":0.663,"sofar":29.0764},{"offset":6.0,"at":"2026-12-31T18:00Z","places":["dhaka","bishkek","thimphu"],"share":2.5531,"sofar":31.6294},{"offset":5.75,"at":"2026-12-31T18:15Z","places":["kathmandu"],"share":0.3817,"sofar":32.0111},{"offset":5.5,"at":"2026-12-31T18:30Z","places":["delhi","mumbai","colombo"],"share":18.048,"sofar":50.0591},{"offset":5.0,"at":"2026-12-31T19:00Z","places":["karachi","tashkent","almaty","malé","dushanbe"],"share":4.2736,"sofar":54.3327},{"offset":4.5,"at":"2026-12-31T19:30Z","places":["kabul"],"share":0.5317,"sofar":54.8644},{"offset":4.0,"at":"2026-12-31T20:00Z","places":["dubai","baku","tbilisi","yerevan","mauritius"],"share":0.537,"sofar":55.4015},{"offset":3.5,"at":"2026-12-31T20:30Z","places":["tehran"],"share":1.132,"sofar":56.5335},{"offset":3.0,"at":"2026-12-31T21:00Z","places":["istanbul","nairobi","riyadh","baghdad","addis ababa","moscow","kampala"],"share":8.9237,"sofar":65.4572},{"offset":2.0,"at":"2026-12-31T22:00Z","places":["cairo","johannesburg","athens","kyiv","beirut","harare","helsinki"],"share":6.6476,"sofar":72.1048},{"offset":1.0,"at":"2026-12-31T23:00Z","places":["lagos","paris","berlin","rome","madrid","kinshasa","algiers","amsterdam"],"share":11.3113,"sofar":83.4161},{"offset":0.0,"at":"2027-01-01T00:00Z","places":["london","accra","lisbon","dakar","reykjavik"],"share":3.7894,"sofar":87.2055},{"offset":-1.0,"at":"2027-01-01T01:00Z","places":["praia","the azores"],"share":0.0094,"sofar":87.2149},{"offset":-2.0,"at":"2027-01-01T02:00Z","places":["nuuk","fernando de noronha","south georgia"],"share":0.0008,"sofar":87.2157},{"offset":-3.0,"at":"2027-01-01T03:00Z","places":["são paulo","buenos aires","santiago","montevideo"],"share":3.394,"sofar":90.6097},{"offset":-3.5,"at":"2027-01-01T03:30Z","places":["st. john's"],"share":0.0044,"sofar":90.6141},{"offset":-4.0,"at":"2027-01-01T04:00Z","places":["caracas","la paz","san juan","halifax","manaus"],"share":0.989,"sofar":91.6031},{"offset":-5.0,"at":"2027-01-01T05:00Z","places":["new york","toronto","lima","bogotá","kingston"],"share":3.8127,"sofar":95.4158},{"offset":-6.0,"at":"2027-01-01T06:00Z","places":["mexico city","chicago","guatemala city","calgary"],"share":3.2148,"sofar":98.6306},{"offset":-7.0,"at":"2027-01-01T07:00Z","places":["denver","phoenix","vancouver"],"share":0.4894,"sofar":99.12},{"offset":-8.0,"at":"2027-01-01T08:00Z","places":["el segundo","tijuana","seattle","pitcairn"],"share":0.8451,"sofar":99.965},{"offset":-9.0,"at":"2027-01-01T09:00Z","places":["anchorage","the gambier islands"],"share":0.0102,"sofar":99.9753},{"offset":-9.5,"at":"2027-01-01T09:30Z","places":["the marquesas"],"share":0.0,"sofar":99.9753},{"offset":-10.0,"at":"2027-01-01T10:00Z","places":["honolulu","tahiti","rarotonga"],"share":0.0246,"sofar":100.0},{"offset":-11.0,"at":"2027-01-01T11:00Z","places":["pago pago","niue"],"share":0.0,"sofar":100.0}];
+  const RESEARCH = [{"year":"1894","title":"It used to hurt","tag":"Paris and London","body":"Carnival crowds used to throw bits of chalk and plaster made to look like sugared almonds. Paris banned the plaster kind. Paper was the new invention, and in 1894 Henri de Toulouse-Lautrec drew an ad for it, for J. & E. Bella in London.","src":"https://www.atlasobscura.com/articles/what-was-confetti-made-of","srcName":"Atlas Obscura"},{"year":"1886","title":"Nobody planned the ticker tape","tag":"Lower Manhattan","body":"On October 28, 1886, the city had a parade for the Statue of Liberty. People stuck at work in the offices along Broadway threw ticker tape out of the windows. They’ve been doing it since.","src":"https://www.history.com/articles/7-things-you-may-not-know-about-ticker-tape-parades","srcName":"History.com"},{"year":"3,000 lb","title":"It’s thrown by hand","tag":"Times Square","body":"About a hundred volunteers stand on the buildings around Times Square and throw roughly 3,000 pounds of tissue paper off them. Some of it has wishes on it that people wrote on the Wishing Wall.","src":"https://www.nbcnewyork.com/news/local/new-years-eve-confetti-times-square-treb-heining/6437494/","srcName":"NBC New York"},{"year":"187 people","title":"Somebody has to sweep","tag":"The next morning","body":"On the first morning of 2024, 187 New York sanitation workers picked up about 100,000 pounds of confetti, party hats and everything else. They had brooms, leaf blowers and 21 street sweepers.","src":"https://www.nyc.gov/site/dsny/news/24-002/new-york-s-strongest-make-quick-work-times-square-cleanup-200-sanitation-workers-remove","srcName":"NYC Sanitation"},{"year":"1998","title":"Why it flutters","tag":"Physics","body":"A falling strip of paper either rocks from side to side or tumbles end over end. In 1998 three physicists dropped thin strips through fluid and worked out where one turns into the other.","src":"https://openscholar.huji.ac.il/hagai/publications/flutter-tumble-inertial-drag-and-froude-similarity-falling-paper","srcName":"From Flutter to Tumble"},{"year":"37 midnights","title":"It takes 25 hours","tag":"Everywhere","body":"Kiritimati goes first. Pago Pago and Niue go last, 25 hours later. Some places set their clocks a half or three-quarters of an hour off from everybody else, so there are 37 midnights and not 24.","src":"https://officenoun.xyz/2027/","srcName":"2027, so far"}];
+  const CONFETTI_MINT = "FGynw1VXDf27jfNoFsR3KWf5Vrc8psYFNrvETb8F7GpR";
+  const OTHER_COINS = [CONFETTI_MINT, "8eR2JE36nE1J4DDYJugm5yCE4nxEtkfkoS5eCmcg8UKu"];
+  /* the same look at solana as officenoun.xyz/confetti/yours/. the second address is for when the first one's busy */
+  const LOOKUP = OFFLINE ? "https://officenoun.xyz/confetti/yours/rules.js" : "../../confetti/yours/rules.js";
+  const SPARE = "https://solana-rpc.publicnode.com";
+  const AWAY_TZ = /^(Europe\/(London|Belfast|Jersey|Guernsey|Isle_of_Man)|GB|GB-Eire|Asia\/(Shanghai|Urumqi|Chongqing|Chungking|Harbin|Kashgar)|PRC)$/;
+  const B58 = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
+
+  /* ====== Geo-clock notice ====== */
+  let far = false;
+  try { far = AWAY_TZ.test(Intl.DateTimeFormat().resolvedOptions().timeZone || ""); } catch {}
+  if (far) {
+    document.getElementById("geoNote").classList.add("show");
+    for (const id of ["walletForm", "vaultLinks", "mintPill", "coinWords"]) document.getElementById(id).style.display = "none";
+  }
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  /* some browsers won't let a page keep anything */
+  const best = {
+    get(k) { try { return Number(localStorage.getItem(k)) || 0; } catch { return 0; } },
+    set(k, v) { try { localStorage.setItem(k, String(v)); } catch {} }
+  };
+
+  /* ====== Solana address & secret guard (matches public/bag/rules.js) ====== */
+  function isSolAddress(s) {
+    if (!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(s)) return false;
+    let n = 0n;
+    for (const c of s) n = n * 58n + BigInt(B58.indexOf(c));
+    let l = 0;
+    while (n > 0n) { l++; n >>= 8n; }
+    for (const c of s) { if (c !== "1") break; l++; }
+    return l === 32;
+  }
+  function isSecret(s) {
+    return /^[1-9A-HJ-NP-Za-km-z]{80,96}$/.test(s)
+      || /^\[?\s*(\d{1,3}\s*,\s*){20,}/.test(s)
+      || s.split(/\s+/).filter(x => /^[a-z]{3,8}$/i.test(x)).length >= 11
+      || /^(edsk|edesk|spsk)/.test(s)
+      || /^(0x)?[0-9a-f]{64}$/i.test(s);
+  }
+  function classifyInput(v) {
+    const s = String(v || "").trim();
+    if (!s) return "";
+    if (isSecret(s)) return "secret";
+    if (/^0x[0-9a-f]{40}$/i.test(s) || /^(tz[1-4]|KT1)[1-9A-HJ-NP-Za-km-z]{33}$/.test(s)) return "other";
+    if (OTHER_COINS.includes(s)) return "coin";
+    if (isSolAddress(s)) return "ok";
+    if (/\.sol$/i.test(s)) return "name";
+    return "bad";
+  }
+
+  /* ====== Touch-Safe WebAudio Engine (unlocks on pointerdown AND pointerup/touchend) ====== */
+  const audio = {
+    ctx: null,
+    enabled: true,
+    late: [],
+    ensure() {
+      if (!this.enabled) return null;
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      if (!this.ctx) this.ctx = new AC();
+      if (this.ctx.state !== "running") {
+        this.ctx.resume().then(() => this.flush()).catch(() => {});
+      } else {
+        this.flush();
+      }
+      return this.ctx;
+    },
+    flush() {
+      if (!this.ctx || this.ctx.state !== "running" || !this.late.length) return;
+      const q = this.late.splice(0);
+      for (const fn of q) { try { fn(this.ctx); } catch {} }
+    },
+    play(fn) {
+      if (!this.enabled) return;
+      const ctx = this.ensure();
+      if (!ctx) return;
+      if (ctx.state === "running") {
+        try { fn(ctx); } catch {}
+      } else {
+        if (this.late.length < 6) this.late.push(fn);
+      }
+    }
+  };
+  ["pointerdown", "pointerup", "touchend", "click", "keydown"].forEach(ev => {
+    window.addEventListener(ev, () => audio.ensure(), { passive: true });
+  });
+
+  function sfxPop(pitch = 1) {
+    audio.play(ctx => {
+      const t = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(220 * pitch, t);
+      osc.frequency.exponentialRampToValueAtTime(640 * pitch, t + 0.055);
+      osc.frequency.exponentialRampToValueAtTime(160 * pitch, t + 0.14);
+      g.gain.setValueAtTime(0.22, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.15);
+      osc.connect(g).connect(ctx.destination);
+      osc.start(t); osc.stop(t + 0.16);
+    });
+  }
+  function sfxChime(freq = 587.33, dur = 0.28, vol = 0.16) {
+    audio.play(ctx => {
+      const t = ctx.currentTime;
+      const o1 = ctx.createOscillator(), o2 = ctx.createOscillator(), g = ctx.createGain();
+      o1.type = "sine"; o2.type = "triangle";
+      o1.frequency.setValueAtTime(freq, t);
+      o2.frequency.setValueAtTime(freq * 2, t);
+      g.gain.setValueAtTime(vol, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+      o1.connect(g); o2.connect(g); g.connect(ctx.destination);
+      o1.start(t); o2.start(t); o1.stop(t + dur + 0.02); o2.stop(t + dur + 0.02);
+    });
+  }
+  function sfxBurst() {
+    audio.play(ctx => {
+      const t = ctx.currentTime;
+      const len = Math.floor(ctx.sampleRate * 0.24);
+      const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.26));
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      const flt = ctx.createBiquadFilter();
+      flt.type = "bandpass"; flt.frequency.setValueAtTime(1600, t); flt.Q.value = 0.9;
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.28, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.24);
+      src.connect(flt).connect(g).connect(ctx.destination);
+      src.start(t);
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
+        const o = ctx.createOscillator(), og = ctx.createGain();
+        o.type = "triangle"; o.frequency.setValueAtTime(f, t + idx * 0.03);
+        og.gain.setValueAtTime(0.09, t + idx * 0.03);
+        og.gain.exponentialRampToValueAtTime(0.001, t + idx * 0.03 + 0.24);
+        o.connect(og).connect(ctx.destination);
+        o.start(t + idx * 0.03); o.stop(t + idx * 0.03 + 0.26);
+      });
+    });
+  }
+  function sfxSweep() {
+    audio.play(ctx => {
+      const t = ctx.currentTime;
+      const len = Math.floor(ctx.sampleRate * 0.09);
+      const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / len);
+      const src = ctx.createBufferSource(); src.buffer = buf;
+      const flt = ctx.createBiquadFilter(); flt.type = "highpass"; flt.frequency.value = 1800;
+      const g = ctx.createGain(); g.gain.setValueAtTime(0.09, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.09);
+      src.connect(flt).connect(g).connect(ctx.destination);
+      src.start(t);
+    });
+  }
+  function sfxThud() {
+    audio.play(ctx => {
+      const t = ctx.currentTime;
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = "sawtooth";
+      o.frequency.setValueAtTime(140, t);
+      o.frequency.exponentialRampToValueAtTime(55, t + 0.14);
+      g.gain.setValueAtTime(0.18, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.15);
+      o.connect(g).connect(ctx.destination);
+      o.start(t); o.stop(t + 0.16);
+    });
+  }
+
+  const toggleSoundBtn = document.getElementById("toggleSoundBtn");
+  toggleSoundBtn.addEventListener("click", () => {
+    audio.enabled = !audio.enabled;
+    toggleSoundBtn.setAttribute("aria-pressed", String(audio.enabled));
+    toggleSoundBtn.querySelector(".sound-chip").textContent = audio.enabled ? "Sound on" : "Sound off";
+    if (audio.enabled) sfxChime(659.25, 0.18);
+  });
+
+  /* ====== Sprite Loader ====== */
+  const spriteImg = new Image();
+  let spriteReady = false;
+  const stampById = Object.fromEntries(STAMPS.map(s => [s.id, s]));
+
+  function drawStamp(ctx, stampId, cx, cy, size, rotRad = 0, scaleX = 1, scaleY = 1, alpha = 1) {
+    if (!spriteReady) return;
+    const s = stampById[stampId] || STAMPS[0];
+    const ratio = s.sw / s.sh;
+    const dw = ratio >= 1 ? size : size * ratio;
+    const dh = ratio >= 1 ? size / ratio : size;
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.translate(cx, cy);
+    if (rotRad) ctx.rotate(rotRad);
+    if (scaleX !== 1 || scaleY !== 1) ctx.scale(scaleX, scaleY);
+    ctx.shadowColor = "rgba(12, 18, 38, 0.28)";
+    ctx.shadowBlur = Math.max(4, size * 0.06);
+    ctx.shadowOffsetY = Math.max(2, size * 0.03);
+    ctx.drawImage(spriteImg, s.sx, s.sy, s.sw, s.sh, -dw / 2, -dh / 2, dw, dh);
+    ctx.restore();
+  }
+
+  /* ====== Live 37 World Midnights Tracker ====== */
+  const zonesGrid = document.getElementById("zonesGrid");
+  const midnightHeadline = document.getElementById("midnightHeadline");
+  const midnightMeta = document.getElementById("midnightMeta");
+  const toggleZonesBtn = document.getElementById("toggleZonesBtn");
+  const zonesDrawer = document.getElementById("zonesDrawer");
+
+  toggleZonesBtn.addEventListener("click", () => {
+    const open = zonesDrawer.classList.toggle("open");
+    toggleZonesBtn.setAttribute("aria-expanded", String(open));
+  });
+
+  function fmtDur(ms) {
+    const sec = Math.max(0, Math.floor(ms / 1000));
+    const h = Math.floor(sec / 3600);
+    const m = Math.floor((sec % 3600) / 60);
+    const s = sec % 60;
+    const pad = n => String(n).padStart(2, "0");
+    return h > 0 ? `${h}h ${pad(m)}m ${pad(s)}s` : `${pad(m)}m ${pad(s)}s`;
+  }
+  function capPlace(p) {
+    return String(p || "").replace(/(^|[\s-])\p{L}/gu, c => c.toUpperCase());
+  }
+
+  function updateMidnights() {
+    const now = Date.now();
+    let passed = 0;
+    while (passed < ZONES.length && Date.parse(ZONES[passed].at) <= now) passed++;
+    const last = passed > 0 ? ZONES[passed - 1] : null;
+    const next = ZONES[passed] || null;
+    const share = last ? last.sofar : 0;
+
+    if (passed === 0) {
+      const until = Date.parse(ZONES[0].at) - now;
+      midnightHeadline.textContent = `Nobody’s in 2027 yet. Kiritimati goes first, in ${fmtDur(until)}`;
+    } else if (passed === ZONES.length) {
+      midnightHeadline.textContent = `That’s all 37 midnights. Everybody’s in 2027.`;
+    } else {
+      const pct = share < 1 ? share.toFixed(1) : Math.min(99.9, share).toFixed(1);
+      midnightHeadline.textContent = `${passed} of 37 midnights done. ${pct}% of everybody’s in 2027`;
+    }
+
+    const local2027 = new Date(2027, 0, 1, 0, 0, 0).getTime();
+    const localDiff = local2027 - now;
+    const localTxt = localDiff > 0 ? `yours is in ${fmtDur(localDiff)}` : `you’re in`;
+    const nextTxt = next ? `next: ${capPlace(next.places[0])} in ${fmtDur(Date.parse(next.at) - now)}` : `done`;
+    midnightMeta.textContent = `${nextTxt} · ${localTxt}`;
+
+    if (zonesDrawer.classList.contains("open") || !zonesGrid.childElementCount) {
+      zonesGrid.innerHTML = ZONES.map((z, i) => {
+        const cls = i < passed ? "past" : i === passed ? "next" : "";
+        const off = z.offset >= 0 ? `UTC+${z.offset}` : `UTC${z.offset}`;
+        const places = z.places.slice(0, 2).map(capPlace).join(", ");
+        const st = i < passed ? "In 2027" : i === passed ? `In ${fmtDur(Date.parse(z.at) - now)}` : "Waiting";
+        return `<div class="zone-chip ${cls}"><strong>${places}</strong><small>${off} · ${st}</small></div>`;
+      }).join("");
+    }
+  }
+  updateMidnights();
+  setInterval(updateMidnights, 1000);
+
+  /* ====== Tabs ====== */
+  const tabBtns = [...document.querySelectorAll(".tab-btn")];
+  const panels = {
+    board: document.getElementById("panel-board"),
+    arcade: document.getElementById("panel-arcade"),
+    vault: document.getElementById("panel-vault")
+  };
+  let activeTab = "board";
+  function switchTab(name) {
+    activeTab = name;
+    tabBtns.forEach(b => {
+      const on = b.dataset.tab === name;
+      b.classList.toggle("active", on);
+      b.setAttribute("aria-selected", String(on));
+    });
+    Object.entries(panels).forEach(([k, el]) => el.classList.toggle("active", k === name));
+    sfxChime(name === "vault" ? 783.99 : name === "arcade" ? 659.25 : 523.25, 0.14, 0.10);
+  }
+  tabBtns.forEach(b => b.addEventListener("click", () => switchTab(b.dataset.tab)));
+
+  /* ====== Render Research Cards ====== */
+  document.getElementById("researchGrid").innerHTML = RESEARCH.map(r => `
+    <article class="r-card">
+      <div class="r-top"><span class="r-year">${r.year}</span><span class="r-tag">${r.tag}</span></div>
+      <h3>${r.title}</h3>
+      <p>${r.body}</p>
+      <a class="r-src" href="${r.src}">${r.srcName}</a>
+    </article>
+  `).join("");
+
+  /* ====== BOARD & 24 STAMPS ====== */
+  const boardCanvas = document.getElementById("boardCanvas");
+  const bCtx = boardCanvas.getContext("2d");
+  const boardStatus = document.getElementById("boardStatus");
+  const stampGrid = document.getElementById("stampGrid");
+  const selName = document.getElementById("selName");
+  const selSub = document.getElementById("selSub");
+  const stampCountLbl = document.getElementById("stampCountLbl");
+
+  const SIZES = [{ label: "S", px: 112 }, { label: "M", px: 158 }, { label: "L", px: 215 }];
+  const boardState = {
+    bg: "midnight",
+    selectedId: STAMPS[0].id,
+    sizeIdx: 1,
+    rotDeg: 0,
+    items: [],      // { type: 'stamp'|'wish', id, x, y, size, rot, text, born }
+    particles: [],  // fluttering confetti physics particles
+    dragIdx: -1,
+    dragOffX: 0,
+    dragOffY: 0,
+    moved: false,
+    presetIdx: 0
+  };
+
+  const PRESETS = [
+    {
+      name: "Midnight 2027 Toast",
+      bg: "midnight",
+      items: [
+        { type: "stamp", id: "ticket-2027", x: 600, y: 270, size: 225, rot: -3 },
+        { type: "stamp", id: "disco-ball", x: 255, y: 245, size: 195, rot: -6 },
+        { type: "stamp", id: "firework-burst", x: 950, y: 245, size: 195, rot: 8 },
+        { type: "stamp", id: "confetti-cannon", x: 240, y: 570, size: 195, rot: 14 },
+        { type: "stamp", id: "toast-flutes", x: 600, y: 565, size: 185, rot: 0 },
+        { type: "stamp", id: "confetti-bag", x: 960, y: 575, size: 195, rot: -8 },
+        { type: "wish", text: "More craft, less noise in 2027", x: 600, y: 415, size: 130, rot: 2 }
+      ]
+    },
+    {
+      name: "Times Square Wishing Wall",
+      bg: "wishing",
+      items: [
+        { type: "stamp", id: "wish-note", x: 250, y: 240, size: 175, rot: -5 },
+        { type: "wish", text: "Kind mornings & warm coffee", x: 560, y: 250, size: 162, rot: 3 },
+        { type: "wish", text: "Build strange things with friends", x: 895, y: 255, size: 162, rot: -4 },
+        { type: "stamp", id: "midnight-clock", x: 265, y: 545, size: 185, rot: 5 },
+        { type: "stamp", id: "party-popper", x: 605, y: 555, size: 190, rot: -10 },
+        { type: "stamp", id: "gold-star", x: 930, y: 550, size: 175, rot: 8 }
+      ]
+    },
+    {
+      name: "1894 poster",
+      bg: "lautrec",
+      items: [
+        { type: "stamp", id: "lautrec-slip", x: 340, y: 400, size: 235, rot: -7 },
+        { type: "stamp", id: "paper-dots", x: 620, y: 260, size: 190, rot: 6 },
+        { type: "stamp", id: "curl-streamer", x: 890, y: 315, size: 190, rot: -8 },
+        { type: "stamp", id: "brass-bell", x: 660, y: 565, size: 190, rot: 4 },
+        { type: "stamp", id: "seed-confetti", x: 935, y: 575, size: 170, rot: 12 }
+      ]
+    },
+    {
+      name: "Morning after",
+      bg: "dawn",
+      items: [
+        { type: "stamp", id: "push-broom", x: 270, y: 460, size: 225, rot: 6 },
+        { type: "stamp", id: "morning-coffee", x: 600, y: 480, size: 205, rot: -3 },
+        { type: "stamp", id: "first-sun", x: 925, y: 295, size: 215, rot: 0 },
+        { type: "stamp", id: "confetti-bag", x: 910, y: 585, size: 185, rot: -6 },
+        { type: "wish", text: "Thank you, whoever sweeps your street", x: 560, y: 220, size: 162, rot: -2 }
+      ]
+    }
+  ];
+
+  function setStatus(msg) {
+    boardStatus.textContent = msg;
+  }
+
+  function spawnConfettiBurst(x, y, count = 24, spread = 1) {
+    if (still) return;
+    const palette = ["#f2c557", "#e05b52", "#68b9a5", "#7aa0eb", "#f7a38c", "#fff4d6"];
+    for (let i = 0; i < count; i++) {
+      const ang = Math.random() * Math.PI * 2;
+      const spd = (1.5 + Math.random() * 5.8) * spread;
+      boardState.particles.push({
+        x, y,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd - 2.4 * spread,
+        w: 6 + Math.random() * 9,
+        h: 4 + Math.random() * 5,
+        rot: Math.random() * Math.PI * 2,
+        vrot: (Math.random() - 0.5) * 0.24,
+        phase: Math.random() * Math.PI * 2,
+        color: palette[i % palette.length],
+        life: 1.0,
+        decay: 0.007 + Math.random() * 0.008
+      });
+    }
+  }
+
+  function drawBoardBackground(ctx, W, H, bg) {
+    if (bg === "midnight") {
+      const g = ctx.createLinearGradient(0, 0, 0, H);
+      g.addColorStop(0, "#10193b");
+      g.addColorStop(1, "#1c2b61");
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, W, H);
+      ctx.strokeStyle = "rgba(240, 198, 102, 0.35)";
+      ctx.lineWidth = 4;
+      ctx.strokeRect(22, 22, W - 44, H - 44);
+      ctx.fillStyle = "rgba(255, 240, 195, 0.45)";
+      for (let i = 0; i < 60; i++) {
+        const sx = (i * 197 + 43) % (W - 60) + 30;
+        const sy = (i * 131 + 29) % (H - 60) + 30;
+        const r = (i % 3) + 1.2;
+        ctx.beginPath(); ctx.arc(sx, sy, r, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.fillStyle = "rgba(246, 207, 112, 0.72)";
+      ctx.font = "700 18px ui-monospace, Menlo, monospace";
+      ctx.fillText("MIDNIGHT 2027 · OFFICE NOUN", 46, 56);
+    } else if (bg === "wishing") {
+      ctx.fillStyle = "#f4e6d2";
+      ctx.fillRect(0, 0, W, H);
+      ctx.strokeStyle = "rgba(182, 146, 110, 0.25)";
+      ctx.lineWidth = 2;
+      for (let x = 0; x < W; x += 60) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+      for (let y = 0; y < H; y += 60) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+      ctx.fillStyle = "#223368";
+      ctx.fillRect(0, 0, W, 62);
+      ctx.fillStyle = "#f6cf70";
+      ctx.font = "800 22px ui-monospace, Menlo, monospace";
+      ctx.fillText("WISHING WALL · 2027", 36, 40);
+    } else if (bg === "lautrec") {
+      ctx.fillStyle = "#f6ecd2";
+      ctx.fillRect(0, 0, W, H);
+      ctx.strokeStyle = "#d64d3b";
+      ctx.lineWidth = 10;
+      ctx.strokeRect(24, 24, W - 48, H - 48);
+      ctx.strokeStyle = "#203060";
+      ctx.lineWidth = 2.5;
+      ctx.strokeRect(38, 38, W - 76, H - 76);
+      ctx.fillStyle = "#d64d3b";
+      ctx.font = "900 24px Georgia, serif";
+      ctx.fillText("CONFETTI · J. & E. BELLA · LONDON 1894", 60, 78);
+    } else {
+      const g = ctx.createLinearGradient(0, 0, 0, H);
+      g.addColorStop(0, "#fce6c0");
+      g.addColorStop(0.45, "#e7d8cb");
+      g.addColorStop(1, "#a7b1c4");
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = "#283457";
+      ctx.font = "800 19px ui-monospace, Menlo, monospace";
+      ctx.fillText("JAN 1, 2027 · 6:00 AM", 40, 52);
+    }
+  }
+
+  function drawWishSlip(ctx, item, scale = 1) {
+    const s = item.size * scale;
+    ctx.save();
+    ctx.translate(item.x * scale, item.y * scale);
+    ctx.rotate((item.rot || 0) * Math.PI / 180);
+    ctx.shadowColor = "rgba(24, 34, 72, 0.25)";
+    ctx.shadowBlur = 12 * scale;
+    ctx.shadowOffsetY = 5 * scale;
+    ctx.fillStyle = "#f9d6c6";
+    ctx.strokeStyle = "#d89f87";
+    ctx.lineWidth = 2.5 * scale;
+    ctx.beginPath();
+    ctx.roundRect(-s * 0.65, -s * 0.45, s * 1.3, s * 0.9, 10 * scale);
+    ctx.fill();
+    ctx.stroke();
+    ctx.shadowColor = "transparent";
+    // Gold tape strip
+    ctx.fillStyle = "rgba(227, 178, 74, 0.85)";
+    ctx.fillRect(-s * 0.22, -s * 0.52, s * 0.44, s * 0.14);
+    // Wrapped wish text
+    ctx.fillStyle = "#1c264c";
+    ctx.font = `800 ${Math.round(16 * scale)}px ui-rounded, -apple-system, sans-serif`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    const words = String(item.text || "").split(/\s+/);
+    const lines = [];
+    let cur = "";
+    for (const w of words) {
+      const test = cur ? cur + " " + w : w;
+      if (ctx.measureText(test).width > s * 1.12 && cur) {
+        lines.push(cur); cur = w;
+      } else {
+        cur = test;
+      }
+    }
+    if (cur) lines.push(cur);
+    const lh = 21 * scale;
+    const startY = -((lines.length - 1) * lh) / 2 + 4 * scale;
+    lines.slice(0, 4).forEach((ln, idx) => ctx.fillText(ln, 0, startY + idx * lh));
+    ctx.restore();
+  }
+
+  function renderBoardTo(ctx, W, H, includeParticles) {
+    const scale = W / 1200;
+    drawBoardBackground(ctx, W, H, boardState.bg);
+    const now = performance.now();
+    for (const it of boardState.items) {
+      const age = Math.min(1, (now - (it.born || 0)) / 240);
+      const pop = age < 1 ? 1 + Math.sin(age * Math.PI) * 0.14 : 1;
+      if (it.type === "wish") {
+        drawWishSlip(ctx, it, scale * pop);
+      } else {
+        drawStamp(ctx, it.id, it.x * scale, it.y * scale, it.size * scale * pop, (it.rot || 0) * Math.PI / 180);
+      }
+    }
+    if (includeParticles) {
+      for (const p of boardState.particles) {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, p.life);
+        ctx.translate(p.x * scale, p.y * scale);
+        ctx.rotate(p.rot);
+        ctx.scale(1, Math.cos(p.phase));
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.w * 0.5 * scale, -p.h * 0.5 * scale, p.w * scale, p.h * scale);
+        ctx.restore();
+      }
+    }
+  }
+
+  function updateBoardParticles() {
+    for (let i = boardState.particles.length - 1; i >= 0; i--) {
+      const p = boardState.particles[i];
+      p.phase += 0.16;
+      p.vx = p.vx * 0.985 + Math.sin(p.phase) * 0.18; // vortex flutter sway
+      p.vy = Math.min(3.4, p.vy + 0.085);
+      p.x += p.vx;
+      p.y += p.vy;
+      p.rot += p.vrot;
+      p.life -= p.decay;
+      if (p.life <= 0 || p.y > 840) boardState.particles.splice(i, 1);
+    }
+  }
+
+  function syncStampCount() {
+    stampCountLbl.textContent = `${boardState.items.length} on board`;
+  }
+
+  function loadPreset(idx) {
+    const p = PRESETS[idx % PRESETS.length];
+    boardState.presetIdx = idx % PRESETS.length;
+    boardState.bg = p.bg;
+    boardState.items = p.items.map(it => ({ ...it, born: performance.now() }));
+    document.querySelectorAll("[data-bg]").forEach(b => b.classList.toggle("active", b.dataset.bg === p.bg));
+    syncStampCount();
+    spawnConfettiBurst(600, 360, 38, 1.3);
+    setStatus(p.name);
+  }
+
+  /* Tray rendering */
+  let activeCat = "All";
+  function renderTray() {
+    const list = activeCat === "All" ? STAMPS : STAMPS.filter(s => s.cat === activeCat);
+    stampGrid.innerHTML = "";
+    for (const s of list) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "stamp-tile" + (s.id === boardState.selectedId ? " active" : "");
+      btn.dataset.sid = s.id;
+      const cv = document.createElement("canvas");
+      cv.width = 132; cv.height = 132; cv.className = "stamp-thumb";
+      const tctx = cv.getContext("2d");
+      if (spriteReady) drawStamp(tctx, s.id, 66, 66, 114, 0);
+      const lbl = document.createElement("span");
+      lbl.textContent = s.name;
+      btn.append(cv, lbl);
+      btn.addEventListener("click", () => {
+        boardState.selectedId = s.id;
+        selName.textContent = s.name;
+        selSub.textContent = s.sub;
+        stampGrid.querySelectorAll(".stamp-tile").forEach(el => el.classList.toggle("active", el.dataset.sid === s.id));
+        sfxPop(1.12);
+      });
+      stampGrid.appendChild(btn);
+    }
+  }
+
+  document.getElementById("trayCats").addEventListener("click", e => {
+    const b = e.target.closest(".cat-pill");
+    if (!b) return;
+    activeCat = b.dataset.cat;
+    document.querySelectorAll(".cat-pill").forEach(el => el.classList.toggle("active", el === b));
+    renderTray();
+  });
+
+  /* Board pointer interaction (stamp on empty mat, drag existing item) */
+  function boardCoords(e) {
+    const r = boardCanvas.getBoundingClientRect();
+    return {
+      x: (e.clientX - r.left) * (1200 / r.width),
+      y: (e.clientY - r.top) * (800 / r.height)
+    };
+  }
+  function hitBoardItem(x, y) {
+    for (let i = boardState.items.length - 1; i >= 0; i--) {
+      const it = boardState.items[i];
+      const rad = it.size * 0.45;
+      if (Math.hypot(x - it.x, y - it.y) <= rad) return i;
+    }
+    return -1;
+  }
+
+  boardCanvas.addEventListener("pointerdown", e => {
+    audio.ensure();
+    const pt = boardCoords(e);
+    const hit = hitBoardItem(pt.x, pt.y);
+    boardState.moved = false;
+    if (hit >= 0) {
+      boardState.dragIdx = hit;
+      const it = boardState.items[hit];
+      boardState.dragOffX = pt.x - it.x;
+      boardState.dragOffY = pt.y - it.y;
+      boardCanvas.setPointerCapture(e.pointerId);
+    } else {
+      boardState.dragIdx = -1;
+      const size = SIZES[boardState.sizeIdx].px;
+      const jitter = (Math.random() - 0.5) * 10;
+      boardState.items.push({
+        type: "stamp",
+        id: boardState.selectedId,
+        x: pt.x, y: pt.y,
+        size,
+        rot: boardState.rotDeg + jitter,
+        born: performance.now()
+      });
+      syncStampCount();
+      spawnConfettiBurst(pt.x, pt.y, 18, 0.9);
+      sfxPop(0.95 + Math.random() * 0.35);
+      setStatus(`Stamped ${stampById[boardState.selectedId].name}`);
+    }
+  });
+  boardCanvas.addEventListener("pointermove", e => {
+    if (boardState.dragIdx < 0) return;
+    const pt = boardCoords(e);
+    const it = boardState.items[boardState.dragIdx];
+    it.x = Math.max(40, Math.min(1160, pt.x - boardState.dragOffX));
+    it.y = Math.max(40, Math.min(760, pt.y - boardState.dragOffY));
+    boardState.moved = true;
+  });
+  boardCanvas.addEventListener("pointercancel", () => { boardState.dragIdx = -1; });
+  boardCanvas.addEventListener("pointerup", () => {
+    audio.ensure();
+    if (boardState.dragIdx >= 0 && boardState.moved) sfxPop(0.85);
+    boardState.dragIdx = -1;
+  });
+
+  /* Board controls */
+  document.querySelectorAll("[data-bg]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      boardState.bg = btn.dataset.bg;
+      document.querySelectorAll("[data-bg]").forEach(b => b.classList.toggle("active", b === btn));
+      sfxChime(523.25, 0.14, 0.1);
+    });
+  });
+  const sizeBtn = document.getElementById("sizeBtn");
+  sizeBtn.addEventListener("click", () => {
+    boardState.sizeIdx = (boardState.sizeIdx + 1) % SIZES.length;
+    sizeBtn.textContent = `Size: ${SIZES[boardState.sizeIdx].label}`;
+    sfxPop(1.05);
+  });
+  document.getElementById("rotLeftBtn").addEventListener("click", () => { boardState.rotDeg -= 15; sfxPop(0.9); setStatus(`The next stamp’s turned ${boardState.rotDeg % 360}°`); });
+  document.getElementById("rotRightBtn").addEventListener("click", () => { boardState.rotDeg += 15; sfxPop(1.1); setStatus(`The next stamp’s turned ${boardState.rotDeg % 360}°`); });
+  document.getElementById("throwConfettiBtn").addEventListener("click", () => {
+    spawnConfettiBurst(260, 260, 34, 1.5);
+    spawnConfettiBurst(600, 220, 38, 1.6);
+    spawnConfettiBurst(940, 260, 34, 1.5);
+    sfxBurst();
+    setStatus("Somebody’s going to have to sweep that.");
+  });
+  document.getElementById("undoBtn").addEventListener("click", () => {
+    if (boardState.items.length) { boardState.items.pop(); syncStampCount(); sfxPop(0.75); }
+  });
+  document.getElementById("clearBtn").addEventListener("click", () => {
+    boardState.items = []; syncStampCount(); setStatus("All clear."); sfxSweep();
+  });
+  document.getElementById("presetBtn").addEventListener("click", () => {
+    loadPreset(boardState.presetIdx + 1);
+    sfxBurst();
+  });
+
+  document.getElementById("wishForm").addEventListener("submit", e => {
+    e.preventDefault();
+    const inp = document.getElementById("wishInput");
+    const txt = inp.value.trim();
+    if (!txt) return;
+    boardState.items.push({
+      type: "wish",
+      text: txt.slice(0, 64),
+      x: 260 + Math.random() * 680,
+      y: 220 + Math.random() * 360,
+      size: 162,
+      rot: (Math.random() - 0.5) * 10,
+      born: performance.now()
+    });
+    inp.value = "";
+    syncStampCount();
+    spawnConfettiBurst(600, 360, 24, 1.1);
+    sfxChime(783.99, 0.25);
+    setStatus("Pinned.");
+  });
+
+  /* CNF1 Share Codes */
+  function checksum(str) {
+    let h = 2166136261;
+    for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return (h >>> 0).toString(36).slice(0, 4);
+  }
+  function encodeBoard() {
+    const payload = {
+      b: boardState.bg,
+      i: boardState.items.slice(0, 80).map(it => it.type === "wish"
+        ? ["w", Math.round(it.x), Math.round(it.y), Math.round(it.size), Math.round(it.rot || 0), it.text]
+        : [STAMPS.findIndex(s => s.id === it.id), Math.round(it.x), Math.round(it.y), Math.round(it.size), Math.round(it.rot || 0)])
+    };
+    const raw = JSON.stringify(payload);
+    const bytes = new TextEncoder().encode(raw);
+    let bin = "";
+    bytes.forEach(b => bin += String.fromCharCode(b));
+    const b64 = btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    return `CNF1-${checksum(b64)}-${b64}`;
+  }
+  function decodeBoard(code) {
+    const m = String(code || "").trim().replace(/^.*#c=/, "").match(/^CNF1-([a-z0-9]{1,5})-([A-Za-z0-9_-]+)$/);
+    if (!m) throw new Error("It should have CNF1- in it.");
+    if (checksum(m[2]) !== m[1]) throw new Error("Some of it’s missing.");
+    const b64 = m[2].replace(/-/g, "+").replace(/_/g, "/");
+    const bin = atob(b64);
+    const bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
+    const obj = JSON.parse(new TextDecoder().decode(bytes));
+    if (!obj || !Array.isArray(obj.i)) throw new Error("There’s no board in it.");
+    boardState.bg = ["midnight", "wishing", "lautrec", "dawn"].includes(obj.b) ? obj.b : "midnight";
+    document.querySelectorAll("[data-bg]").forEach(b => b.classList.toggle("active", b.dataset.bg === boardState.bg));
+    const n = (v, d, lo, hi) => Math.min(hi, Math.max(lo, Number.isFinite(Number(v)) ? Number(v) : d));
+    boardState.items = obj.i.filter(Array.isArray).slice(0, 80).map(row => row[0] === "w"
+      ? { type: "wish", x: n(row[1], 600, 0, 1200), y: n(row[2], 400, 0, 800), size: n(row[3], 160, 60, 320), rot: n(row[4], 0, -3600, 3600), text: String(row[5] || "").slice(0, 64), born: performance.now() }
+      : { type: "stamp", id: (STAMPS[row[0]] || STAMPS[0]).id, x: n(row[1], 600, 0, 1200), y: n(row[2], 400, 0, 800), size: n(row[3], 158, 60, 320), rot: n(row[4], 0, -3600, 3600), born: performance.now() });
+    syncStampCount();
+    spawnConfettiBurst(600, 360, 28, 1.2);
+  }
+
+  const codeInput = document.getElementById("codeInput");
+  document.getElementById("copyCodeBtn").addEventListener("click", async () => {
+    const code = `https://officenoun.xyz/stamps/confetti/#c=${encodeBoard()}`;
+    codeInput.value = code;
+    try { await navigator.clipboard.writeText(code); setStatus("Copied. Anybody with the link gets this board."); }
+    catch { setStatus("Copy it from the box."); }
+    sfxChime(659.25, 0.16);
+  });
+  document.getElementById("loadCodeBtn").addEventListener("click", () => {
+    try {
+      decodeBoard(codeInput.value);
+      setStatus("Here it is.");
+      sfxBurst();
+    } catch (err) {
+      setStatus("That didn’t open. " + err.message);
+      sfxThud();
+    }
+  });
+
+  document.getElementById("exportPngBtn").addEventListener("click", () => {
+    const exp = document.createElement("canvas");
+    exp.width = 2400; exp.height = 1600;
+    const ectx = exp.getContext("2d");
+    renderBoardTo(ectx, 2400, 1600, false);
+    const url = exp.toDataURL("image/png");
+    const a = document.createElement("a");
+    a.href = url; a.download = "confetti-2027-board.png"; a.click();
+    setStatus("Saved.");
+    sfxChime(880, 0.22);
+  });
+
+  /* ====== OPEN GAME 1: MIDNIGHT CATCH ====== */
+  const g1Canvas = document.getElementById("g1Canvas");
+  const g1Ctx = g1Canvas.getContext("2d");
+  const g1 = {
+    running: false,
+    score: 0,
+    combo: 1,
+    best: best.get("cnf_g1_best"),
+    timeLeft: 45,
+    bagX: 320,
+    targetX: 320,
+    drops: [],
+    sparks: [],
+    spawnAcc: 0,
+    lastTs: 0,
+    keys: { left: false, right: false, up: false, down: false }
+  };
+  document.getElementById("g1Best").textContent = g1.best;
+
+  function startG1() {
+    g1.running = true;
+    g1.score = 0; g1.combo = 1; g1.timeLeft = 45;
+    g1.bagX = 320; g1.targetX = 320; g1.drops = []; g1.sparks = []; g1.spawnAcc = 0;
+    document.getElementById("g1StartBtn").textContent = "Restart Catch";
+    sfxBurst();
+  }
+  document.getElementById("g1StartBtn").addEventListener("click", startG1);
+
+  function g1Pointer(e) {
+    const r = g1Canvas.getBoundingClientRect();
+    g1.targetX = Math.max(56, Math.min(584, (e.clientX - r.left) * (640 / r.width)));
+  }
+  g1Canvas.addEventListener("pointerdown", e => { audio.ensure(); if (!g1.running) startG1(); g1Pointer(e); });
+  g1Canvas.addEventListener("pointermove", e => { if (g1.running) g1Pointer(e); });
+
+  function stepG1(dt) {
+    if (g1.running) {
+      g1.timeLeft = Math.max(0, g1.timeLeft - dt);
+      if (g1.keys.left) g1.targetX = Math.max(56, g1.targetX - 420 * dt);
+      if (g1.keys.right) g1.targetX = Math.min(584, g1.targetX + 420 * dt);
+      g1.bagX += (g1.targetX - g1.bagX) * Math.min(1, dt * 15);
+      g1.spawnAcc += dt;
+      if (g1.spawnAcc >= 0.42) {
+        g1.spawnAcc = 0;
+        const roll = Math.random();
+        let kind = "dot", stamp = "paper-dots", pts = 15, speed = 135;
+        if (roll > 0.86) { kind = "plaster"; stamp = null; pts = -20; speed = 225; }
+        else if (roll > 0.72) { kind = "ticket"; stamp = "ticket-2027"; pts = 60; speed = 165; }
+        else if (roll > 0.45) { kind = "star"; stamp = "gold-star"; pts = 30; speed = 150; }
+        g1.drops.push({
+          x: 44 + Math.random() * 552,
+          y: -26,
+          vy: speed + Math.random() * 45,
+          phase: Math.random() * Math.PI * 2,
+          kind, stamp, pts
+        });
+      }
+      for (let i = g1.drops.length - 1; i >= 0; i--) {
+        const d = g1.drops[i];
+        d.phase += dt * 4.5;
+        d.y += d.vy * dt;
+        if (d.kind !== "plaster") d.x += Math.sin(d.phase) * 58 * dt;
+        if (d.y >= 378 && d.y <= 445 && Math.abs(d.x - g1.bagX) < 58) {
+          if (d.kind === "plaster") {
+            g1.combo = 1;
+            g1.score = Math.max(0, g1.score - 20);
+            sfxThud();
+          } else {
+            g1.score += d.pts * g1.combo;
+            g1.combo = Math.min(5, g1.combo + 1);
+            const notes = [523.25, 587.33, 659.25, 783.99, 880];
+            sfxChime(notes[g1.combo - 1], 0.16, 0.14);
+          }
+          for (let k = 0; k < 8; k++) g1.sparks.push({ x: d.x, y: 395, vx: (Math.random() - 0.5) * 180, vy: -60 - Math.random() * 120, life: 0.7, col: d.kind === "plaster" ? "#d64d3b" : "#f6cf70" });
+          g1.drops.splice(i, 1);
+          continue;
+        }
+        if (d.y > 500) {
+          if (d.kind !== "plaster") g1.combo = 1;
+          g1.drops.splice(i, 1);
+        }
+      }
+      if (g1.timeLeft <= 0) {
+        g1.running = false;
+        if (g1.score > g1.best) {
+          g1.best = g1.score;
+          best.set("cnf_g1_best", g1.best);
+        }
+        sfxBurst();
+      }
+    }
+    for (let i = g1.sparks.length - 1; i >= 0; i--) {
+      const s = g1.sparks[i];
+      s.x += s.vx * dt; s.y += s.vy * dt; s.vy += 320 * dt; s.life -= dt * 1.4;
+      if (s.life <= 0) g1.sparks.splice(i, 1);
+    }
+    document.getElementById("g1Score").textContent = g1.score;
+    document.getElementById("g1Combo").textContent = "×" + g1.combo;
+    document.getElementById("g1Time").textContent = Math.ceil(g1.timeLeft) + "s";
+    document.getElementById("g1Best").textContent = g1.best;
+
+    // Render G1
+    const grad = g1Ctx.createLinearGradient(0, 0, 0, 480);
+    grad.addColorStop(0, "#101a3d"); grad.addColorStop(1, "#22346e");
+    g1Ctx.fillStyle = grad; g1Ctx.fillRect(0, 0, 640, 480);
+    for (const d of g1.drops) {
+      if (d.kind === "plaster") {
+        g1Ctx.save();
+        g1Ctx.fillStyle = "#d9d4c7"; g1Ctx.strokeStyle = "#8a8275"; g1Ctx.lineWidth = 3;
+        g1Ctx.beginPath(); g1Ctx.arc(d.x, d.y, 17, 0, Math.PI * 2); g1Ctx.fill(); g1Ctx.stroke();
+        g1Ctx.restore();
+      } else {
+        drawStamp(g1Ctx, d.stamp, d.x, d.y, d.kind === "ticket" ? 66 : 56, Math.sin(d.phase) * 0.25);
+      }
+    }
+    drawStamp(g1Ctx, "confetti-bag", g1.bagX, 412, 108, 0);
+    for (const s of g1.sparks) {
+      g1Ctx.fillStyle = s.col; g1Ctx.globalAlpha = Math.max(0, s.life);
+      g1Ctx.fillRect(s.x - 3, s.y - 3, 6, 6);
+    }
+    g1Ctx.globalAlpha = 1;
+    if (!g1.running) {
+      g1Ctx.fillStyle = "rgba(12, 18, 42, 0.62)"; g1Ctx.fillRect(0, 0, 640, 480);
+      g1Ctx.fillStyle = "#fff8ea"; g1Ctx.textAlign = "center";
+      g1Ctx.font = "900 28px ui-rounded, sans-serif";
+      g1Ctx.fillText(g1.timeLeft <= 0 ? `That’s midnight. ${g1.score}` : "Midnight Catch", 320, 218);
+      g1Ctx.font = "600 15px ui-monospace, monospace";
+      g1Ctx.fillStyle = "#f6cf70";
+      g1Ctx.fillText("Tap to start", 320, 255);
+      g1Ctx.textAlign = "left";
+    }
+  }
+
+  /* ====== OPEN GAME 2: DAWN STREET SWEEP ====== */
+  const g2Canvas = document.getElementById("g2Canvas");
+  const g2Ctx = g2Canvas.getContext("2d");
+  const g2 = {
+    running: false,
+    swept: 0,
+    total: 40,
+    timeLeft: 35,
+    best: best.get("cnf_g2_best"),
+    broomX: 180, broomY: 240,
+    targetX: 180, targetY: 240,
+    bits: [],
+    sweepCooldown: 0
+  };
+  document.getElementById("g2Best").textContent = g2.best;
+
+  function startG2() {
+    g2.running = true;
+    g2.swept = 0; g2.timeLeft = 35;
+    g2.broomX = 140; g2.broomY = 240; g2.targetX = 140; g2.targetY = 240;
+    const cols = ["#e05b52", "#e3b24a", "#5aa897", "#6388d9", "#f29d83", "#fff4d4"];
+    g2.bits = Array.from({ length: g2.total }, (_, i) => ({
+      x: 70 + Math.random() * 410,
+      y: 55 + Math.random() * 370,
+      vx: 0, vy: 0,
+      r: 7 + Math.random() * 4,
+      rot: Math.random() * Math.PI,
+      col: cols[i % cols.length]
+    }));
+    document.getElementById("g2StartBtn").textContent = "Restart Sweep";
+    sfxSweep();
+  }
+  document.getElementById("g2StartBtn").addEventListener("click", startG2);
+
+  function g2Pointer(e) {
+    const r = g2Canvas.getBoundingClientRect();
+    g2.targetX = Math.max(36, Math.min(604, (e.clientX - r.left) * (640 / r.width)));
+    g2.targetY = Math.max(36, Math.min(444, (e.clientY - r.top) * (480 / r.height)));
+  }
+  g2Canvas.addEventListener("pointerdown", e => { audio.ensure(); if (!g2.running) startG2(); g2Pointer(e); });
+  g2Canvas.addEventListener("pointermove", e => { if (g2.running) g2Pointer(e); });
+
+  function stepG2(dt) {
+    if (g2.running) {
+      g2.timeLeft = Math.max(0, g2.timeLeft - dt);
+      g2.sweepCooldown = Math.max(0, g2.sweepCooldown - dt);
+      const k = g1.keys, go = 420 * dt;
+      g2.targetX = Math.max(36, Math.min(604, g2.targetX + (k.right - k.left) * go));
+      g2.targetY = Math.max(36, Math.min(444, g2.targetY + (k.down - k.up) * go));
+      const prevX = g2.broomX, prevY = g2.broomY;
+      g2.broomX += (g2.targetX - g2.broomX) * Math.min(1, dt * 14);
+      g2.broomY += (g2.targetY - g2.broomY) * Math.min(1, dt * 14);
+      const bvx = (g2.broomX - prevX) / Math.max(dt, 0.008);
+      const bvy = (g2.broomY - prevY) / Math.max(dt, 0.008);
+
+      let pushed = false;
+      for (let i = g2.bits.length - 1; i >= 0; i--) {
+        const b = g2.bits[i];
+        const dx = b.x - g2.broomX, dy = b.y - g2.broomY;
+        const dist = Math.hypot(dx, dy);
+        if (dist < 56 && dist > 0.01) {
+          const force = (56 - dist) * 11;
+          b.vx += (dx / dist) * force + bvx * 0.25;
+          b.vy += (dy / dist) * force + bvy * 0.25;
+          pushed = true;
+        }
+        b.vx *= Math.pow(0.06, dt);
+        b.vy *= Math.pow(0.06, dt);
+        b.x = Math.max(18, Math.min(622, b.x + b.vx * dt));
+        b.y = Math.max(18, Math.min(462, b.y + b.vy * dt));
+        b.rot += (b.vx + b.vy) * 0.006 * dt;
+
+        // Golden curb dustpan zone on right side
+        if (b.x > 534 && b.y > 110 && b.y < 370) {
+          g2.bits.splice(i, 1);
+          g2.swept++;
+          sfxChime(523.25 + g2.swept * 10, 0.11, 0.09);
+        }
+      }
+      if (pushed && g2.sweepCooldown <= 0) { sfxSweep(); g2.sweepCooldown = 0.16; }
+      if (g2.swept >= g2.total || g2.timeLeft <= 0) {
+        g2.running = false;
+        const finalScore = g2.swept * 25 + Math.round(g2.timeLeft * 15);
+        if (finalScore > g2.best) {
+          g2.best = finalScore;
+          best.set("cnf_g2_best", g2.best);
+        }
+        sfxBurst();
+      }
+    }
+    document.getElementById("g2Swept").textContent = `${g2.swept} / ${g2.total}`;
+    document.getElementById("g2Time").textContent = Math.ceil(g2.timeLeft) + "s";
+    document.getElementById("g2Best").textContent = g2.best;
+
+    // Render G2
+    const grad = g2Ctx.createLinearGradient(0, 0, 640, 480);
+    grad.addColorStop(0, "#d8d1c5"); grad.addColorStop(1, "#aeb6c5");
+    g2Ctx.fillStyle = grad; g2Ctx.fillRect(0, 0, 640, 480);
+    // Sidewalk seams
+    g2Ctx.strokeStyle = "rgba(40, 52, 85, 0.14)"; g2Ctx.lineWidth = 2;
+    for (let x = 128; x < 520; x += 128) { g2Ctx.beginPath(); g2Ctx.moveTo(x, 0); g2Ctx.lineTo(x, 480); g2Ctx.stroke(); }
+    // Curb Dustpan Zone
+    g2Ctx.fillStyle = "#1a2854";
+    g2Ctx.strokeStyle = "#e3b24a"; g2Ctx.lineWidth = 4;
+    g2Ctx.beginPath(); g2Ctx.roundRect(530, 110, 96, 260, 14); g2Ctx.fill(); g2Ctx.stroke();
+    g2Ctx.save();
+    g2Ctx.translate(578, 240); g2Ctx.rotate(-Math.PI / 2);
+    g2Ctx.fillStyle = "#f6cf70"; g2Ctx.font = "900 15px ui-monospace, monospace"; g2Ctx.textAlign = "center";
+    g2Ctx.fillText("CURB DUSTPAN", 0, 5);
+    g2Ctx.restore();
+
+    for (const b of g2.bits) {
+      g2Ctx.save();
+      g2Ctx.translate(b.x, b.y); g2Ctx.rotate(b.rot);
+      g2Ctx.fillStyle = b.col;
+      g2Ctx.beginPath(); g2Ctx.ellipse(0, 0, b.r, b.r * 0.7, 0, 0, Math.PI * 2); g2Ctx.fill();
+      g2Ctx.restore();
+    }
+    drawStamp(g2Ctx, "push-broom", g2.broomX, g2.broomY, 96, 0.18);
+
+    if (!g2.running) {
+      g2Ctx.fillStyle = "rgba(18, 27, 56, 0.65)"; g2Ctx.fillRect(0, 0, 640, 480);
+      g2Ctx.fillStyle = "#fff8ea"; g2Ctx.textAlign = "center";
+      g2Ctx.font = "900 26px ui-rounded, sans-serif";
+      const done = g2.swept >= g2.total;
+      g2Ctx.fillText(done ? "Spotless. Go home." : (g2.timeLeft <= 0 ? `Sun’s up. ${g2.swept} of ${g2.total}` : "Dawn Street Sweep"), 320, 220);
+      g2Ctx.font = "600 14px ui-monospace, monospace"; g2Ctx.fillStyle = "#f6cf70";
+      g2Ctx.fillText("Push it all into the dustpan on the right", 320, 255);
+      g2Ctx.textAlign = "left";
+    }
+  }
+
+  /* ====== SOLANA $CONFETTI WALLET GATE ====== */
+  const vault = {
+    unlocked: false,
+    wallet: "",
+    balance: 0
+  };
+  const walletInput = document.getElementById("walletInput");
+  const vaultStatus = document.getElementById("vaultStatus");
+  const vaultTierBadge = document.getElementById("vaultTierBadge");
+  const g3Lock = document.getElementById("g3Lock");
+  const g4Lock = document.getElementById("g4Lock");
+
+  const vaultMsg = document.getElementById("vaultMsg");
+  const holderButtons = [...document.querySelectorAll("#g3Card button, #g4Card button")];
+  const lock = () => holderButtons.forEach(b => { b.disabled = !vault.unlocked; });
+  lock();
+
+  /* msg is always text, never markup: some of it comes from other people's wallets */
+  function setVaultState({ unlocked = false, wallet = "", balance = 0, msg = "", warn = false }) {
+    vault.unlocked = unlocked;
+    vault.wallet = wallet;
+    vault.balance = balance;
+    g3Lock.classList.toggle("unlocked", unlocked);
+    g4Lock.classList.toggle("unlocked", unlocked);
+    vaultStatus.classList.toggle("warn", warn);
+    vaultStatus.classList.toggle("ok", unlocked);
+    vaultMsg.textContent = msg;
+    vaultTierBadge.textContent = unlocked ? `${balance < 1 ? "under 1" : Math.floor(balance).toLocaleString("en-US")} Confetti` : "";
+    if (!unlocked) { g3.running = false; g4.running = false; }
+    lock();
+  }
+
+  async function lookUp(addr) {
+    const rules = await import(LOOKUP);
+    const seen = async ask => {
+      const n = await rules.pieces(addr, ask);
+      return rules.verdict(addr, n).then(v => ({ n, kind: v.kind }));
+    };
+    try { return await seen((u, o) => fetch(u, o)); }
+    catch { return await seen((u, o) => fetch(SPARE, o)); }
+  }
+
+  let turn = 0;
+  async function checkSolanaWallet(rawAddr) {
+    const addr = String(rawAddr || "").trim();
+    const kind = classifyInput(addr);
+    const mine = ++turn;
+    const no = msg => { setVaultState({ warn: true, msg }); sfxThud(); };
+    if (kind === "secret") walletInput.value = "";
+    if (kind !== "ok") {
+      no({
+        secret: "Stop there. That looks like a private key or a list of secret words. We’ve cleared the box. Don’t paste it anywhere, even here.",
+        other: "That’s an address on a different chain. This needs a Solana one.",
+        coin: "That’s the coin’s own address. We need yours.",
+        name: "We need the long address, not the .sol name."
+      }[kind] || "That doesn’t look like a Solana address. It’s 32 to 44 letters and numbers.");
+      return;
+    }
+    const short = `${addr.slice(0, 4)}…${addr.slice(-4)}`;
+    setVaultState({ msg: `Looking in ${short}…` });
+    let got;
+    try { got = await lookUp(addr); }
+    catch { if (mine === turn) no("We couldn’t read Solana just now. Try again in a minute."); return; }
+    if (mine !== turn) return;
+    if (got.kind === "ours" || got.kind === "pump") { no("That one isn’t yours."); return; }
+    if (got.kind !== "yours") { setVaultState({ msg: `There’s no Confetti in ${short}.` }); sfxThud(); return; }
+    setVaultState({ unlocked: true, wallet: addr, balance: got.n, msg: `There’s some in ${short}. They’re both open.` });
+    sfxBurst();
+  }
+
+  document.getElementById("walletForm").addEventListener("submit", e => {
+    e.preventDefault();
+    checkSolanaWallet(walletInput.value);
+  });
+
+  document.getElementById("connectWalletBtn").addEventListener("click", async () => {
+    audio.ensure();
+    const provider = window.phantom?.solana || window.solflare || window.backpack || window.solana;
+    if (!provider || typeof provider.connect !== "function") {
+      setVaultState({ msg: "We can’t see a wallet in this browser. Paste your public address instead, or open this page inside your wallet’s app." });
+      sfxChime(440, 0.14);
+      return;
+    }
+    try {
+      const resp = await provider.connect({ onlyIfTrusted: false });
+      const pk = resp?.publicKey?.toBase58 ? resp.publicKey.toBase58() : provider.publicKey?.toBase58?.();
+      if (pk) {
+        walletInput.value = pk;
+        await checkSolanaWallet(pk);
+      }
+    } catch (err) {
+      setVaultState({ msg: "The wallet didn’t connect. You can paste your public address instead." });
+    }
+  });
+
+  /* ====== SPECIAL HOLDER GAME 3: GOLDEN CANNON 2027 ====== */
+  const g3Canvas = document.getElementById("g3Canvas");
+  const g3Ctx = g3Canvas.getContext("2d");
+  const g3 = {
+    running: false,
+    score: 0,
+    chain: 1,
+    timeLeft: 50,
+    best: best.get("cnf_g3_best"),
+    aimAngle: -Math.PI / 2,
+    shots: [],
+    targets: [],
+    bursts: [],
+    spawnAcc: 0
+  };
+  document.getElementById("g3Best").textContent = g3.best;
+
+  function startG3() {
+    if (!vault.unlocked) return;
+    g3.running = true;
+    g3.score = 0; g3.chain = 1; g3.timeLeft = 50;
+    g3.shots = []; g3.targets = []; g3.bursts = []; g3.spawnAcc = 0;
+    document.getElementById("g3StartBtn").textContent = "Restart Cannon";
+    sfxBurst();
+  }
+  document.getElementById("g3StartBtn").addEventListener("click", startG3);
+
+  function fireG3() {
+    if (!vault.unlocked) return;
+    if (!g3.running) { startG3(); return; }
+    g3.shots.push({
+      x: 320 + Math.cos(g3.aimAngle) * 44,
+      y: 432 + Math.sin(g3.aimAngle) * 44,
+      vx: Math.cos(g3.aimAngle) * 560,
+      vy: Math.sin(g3.aimAngle) * 560
+    });
+    sfxPop(1.25);
+  }
+  function aimG3(e) {
+    const r = g3Canvas.getBoundingClientRect();
+    const x = (e.clientX - r.left) * (640 / r.width);
+    const y = (e.clientY - r.top) * (480 / r.height);
+    g3.aimAngle = Math.max(-Math.PI + 0.25, Math.min(-0.25, Math.atan2(y - 432, x - 320)));
+  }
+  g3Canvas.addEventListener("pointermove", e => { if (vault.unlocked) aimG3(e); });
+  g3Canvas.addEventListener("pointerdown", e => { audio.ensure(); if (!vault.unlocked) return; aimG3(e); fireG3(); });
+
+  document.getElementById("g3TrophyBtn").addEventListener("click", () => {
+    if (!vault.unlocked) return;
+    const tc = document.createElement("canvas");
+    tc.width = 1200; tc.height = 800;
+    const tx = tc.getContext("2d");
+    drawBoardBackground(tx, 1200, 800, "midnight");
+    drawStamp(tx, "confetti-cannon", 240, 420, 260, -0.2);
+    drawStamp(tx, "disco-ball", 960, 400, 250, 0.14);
+    drawStamp(tx, "ticket-2027", 600, 220, 250, 0);
+    tx.fillStyle = "#fff8ea"; tx.textAlign = "center";
+    tx.font = "900 44px ui-rounded, sans-serif";
+    tx.fillText(`GOLDEN CANNON: ${Math.max(g3.score, g3.best)}`, 600, 435);
+    tx.fillStyle = "#d8c8a2"; tx.font = "700 18px ui-monospace, monospace";
+    tx.fillText("OFFICENOUN.XYZ/STAMPS/CONFETTI", 600, 725);
+    const a = document.createElement("a");
+    a.href = tc.toDataURL("image/png"); a.download = "golden-cannon.png"; a.click();
+    sfxChime(880, 0.25);
+  });
+
+  function stepG3(dt) {
+    if (g3.running) {
+      g3.aimAngle = Math.max(-Math.PI + 0.25, Math.min(-0.25, g3.aimAngle + (g1.keys.right - g1.keys.left) * 1.8 * dt));
+      g3.timeLeft = Math.max(0, g3.timeLeft - dt);
+      g3.spawnAcc += dt;
+      if (g3.spawnAcc >= 0.78) {
+        g3.spawnAcc = 0;
+        const fromLeft = Math.random() < 0.5;
+        const kinds = [
+          { stamp: "disco-ball", pts: 50, r: 34, spd: 115 },
+          { stamp: "firework-burst", pts: 75, r: 32, spd: 145 },
+          { stamp: "ticket-2027", pts: 100, r: 30, spd: 175 }
+        ];
+        const k = kinds[Math.floor(Math.random() * kinds.length)];
+        g3.targets.push({
+          x: fromLeft ? -36 : 676,
+          y: 72 + Math.random() * 215,
+          vx: (fromLeft ? 1 : -1) * (k.spd + Math.random() * 45),
+          phase: Math.random() * Math.PI * 2,
+          ...k
+        });
+      }
+      for (let i = g3.targets.length - 1; i >= 0; i--) {
+        const t = g3.targets[i];
+        t.phase += dt * 3;
+        t.x += t.vx * dt;
+        t.y += Math.sin(t.phase) * 32 * dt;
+        if (t.x < -70 || t.x > 710) g3.targets.splice(i, 1);
+      }
+      for (let i = g3.shots.length - 1; i >= 0; i--) {
+        const s = g3.shots[i];
+        s.x += s.vx * dt; s.y += s.vy * dt;
+        let hit = false;
+        for (let j = g3.targets.length - 1; j >= 0; j--) {
+          const t = g3.targets[j];
+          if (Math.hypot(s.x - t.x, s.y - t.y) < t.r + 12) {
+            g3.score += t.pts * g3.chain;
+            g3.chain = Math.min(8, g3.chain + 1);
+            for (let p = 0; p < 22; p++) {
+              const ang = Math.random() * Math.PI * 2;
+              const spd = 70 + Math.random() * 210;
+              g3.bursts.push({ x: t.x, y: t.y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd, life: 0.9, col: p % 2 ? "#f6cf70" : "#e05b52" });
+            }
+            sfxChime(440 + g3.chain * 68, 0.2, 0.14);
+            g3.targets.splice(j, 1);
+            hit = true;
+            break;
+          }
+        }
+        if (hit || s.x < -20 || s.x > 660 || s.y < -20) {
+          if (!hit && (s.x < -20 || s.x > 660 || s.y < -20)) g3.chain = 1;
+          g3.shots.splice(i, 1);
+        }
+      }
+      if (g3.timeLeft <= 0) {
+        g3.running = false;
+        if (g3.score > g3.best) {
+          g3.best = g3.score;
+          best.set("cnf_g3_best", g3.best);
+        }
+        sfxBurst();
+      }
+    }
+    for (let i = g3.bursts.length - 1; i >= 0; i--) {
+      const b = g3.bursts[i];
+      b.x += b.vx * dt; b.y += b.vy * dt; b.vy += 260 * dt; b.life -= dt * 1.3;
+      if (b.life <= 0) g3.bursts.splice(i, 1);
+    }
+    document.getElementById("g3Score").textContent = g3.score;
+    document.getElementById("g3Chain").textContent = "×" + g3.chain;
+    document.getElementById("g3Time").textContent = Math.ceil(g3.timeLeft) + "s";
+    document.getElementById("g3Best").textContent = g3.best;
+
+    // Render G3
+    const grad = g3Ctx.createLinearGradient(0, 0, 0, 480);
+    grad.addColorStop(0, "#0b122b"); grad.addColorStop(1, "#222959");
+    g3Ctx.fillStyle = grad; g3Ctx.fillRect(0, 0, 640, 480);
+    // Aim sight line
+    g3Ctx.strokeStyle = "rgba(246, 207, 112, 0.32)"; g3Ctx.setLineDash([6, 6]); g3Ctx.lineWidth = 2;
+    g3Ctx.beginPath(); g3Ctx.moveTo(320, 432);
+    g3Ctx.lineTo(320 + Math.cos(g3.aimAngle) * 260, 432 + Math.sin(g3.aimAngle) * 260);
+    g3Ctx.stroke(); g3Ctx.setLineDash([]);
+    for (const t of g3.targets) drawStamp(g3Ctx, t.stamp, t.x, t.y, t.r * 2.2, Math.sin(t.phase) * 0.16);
+    for (const s of g3.shots) {
+      g3Ctx.fillStyle = "#f6cf70";
+      g3Ctx.beginPath(); g3Ctx.arc(s.x, s.y, 7, 0, Math.PI * 2); g3Ctx.fill();
+    }
+    for (const b of g3.bursts) {
+      g3Ctx.fillStyle = b.col; g3Ctx.globalAlpha = Math.max(0, b.life);
+      g3Ctx.fillRect(b.x - 3, b.y - 3, 7, 5);
+    }
+    g3Ctx.globalAlpha = 1;
+    drawStamp(g3Ctx, "confetti-cannon", 320, 432, 92, g3.aimAngle + Math.PI * 0.25);
+
+    if (!g3.running && vault.unlocked) {
+      g3Ctx.fillStyle = "rgba(11, 18, 43, 0.62)"; g3Ctx.fillRect(0, 0, 640, 480);
+      g3Ctx.fillStyle = "#fff8ea"; g3Ctx.textAlign = "center";
+      g3Ctx.font = "900 26px ui-rounded, sans-serif";
+      g3Ctx.fillText(g3.timeLeft <= 0 ? `Out of confetti. ${g3.score}` : "Golden Cannon", 320, 215);
+      g3Ctx.font = "600 14px ui-monospace, monospace"; g3Ctx.fillStyle = "#f6cf70";
+      g3Ctx.fillText("Tap the sky to start", 320, 250);
+      g3Ctx.textAlign = "left";
+    }
+  }
+
+  /* ====== SPECIAL HOLDER GAME 4: 37 MIDNIGHTS RHYTHM DROP ====== */
+  const g4Canvas = document.getElementById("g4Canvas");
+  const g4Ctx = g4Canvas.getContext("2d");
+  const LANE_X = [110, 250, 390, 530];
+  const LANE_FREQ = [523.25, 587.33, 659.25, 783.99];
+  const LANE_STAMP = ["first-sun", "lantern-garland", "brass-bell", "disco-ball"];
+  const LANE_NAME = ["Kiritimati", "Tokyo", "London", "NYC"];
+  const HIT_Y = 402;
+  const g4 = {
+    running: false,
+    score: 0,
+    streak: 0,
+    hits: 0,
+    judged: 0,
+    best: best.get("cnf_g4_best"),
+    elapsed: 0,
+    sent: 0,
+    beat: 0,
+    done: false,
+    beatAcc: 0,
+    notes: [],
+    flashes: [0, 0, 0, 0],
+    banner: ""
+  };
+  document.getElementById("g4Best").textContent = g4.best;
+
+  function startG4() {
+    if (!vault.unlocked) return;
+    g4.running = true;
+    g4.score = 0; g4.streak = 0; g4.hits = 0; g4.judged = 0;
+    g4.elapsed = 0; g4.beatAcc = 0; g4.sent = 0; g4.beat = 0; g4.done = false; g4.notes = []; g4.banner = "HERE THEY COME";
+    document.getElementById("g4StartBtn").textContent = "Restart Rhythm";
+    sfxChime(523.25, 0.2);
+  }
+  document.getElementById("g4StartBtn").addEventListener("click", startG4);
+
+  function hitLane(lane) {
+    if (!vault.unlocked) return;
+    audio.ensure();
+    if (!g4.running) { startG4(); return; }
+    g4.flashes[lane] = 1;
+    const btn = document.querySelector(`.lane-btn[data-lane="${lane}"]`);
+    if (btn) { btn.classList.add("lit"); setTimeout(() => btn.classList.remove("lit"), 110); }
+    // Find closest note in this lane
+    let bestIdx = -1, bestDist = 999;
+    for (let i = 0; i < g4.notes.length; i++) {
+      const n = g4.notes[i];
+      if (n.lane !== lane) continue;
+      const d = Math.abs(n.y - HIT_Y);
+      if (d < bestDist) { bestDist = d; bestIdx = i; }
+    }
+    if (bestIdx >= 0 && bestDist <= 64) {
+      g4.notes.splice(bestIdx, 1);
+      g4.hits++; g4.judged++; g4.streak++;
+      const mult = Math.min(4, 1 + Math.floor(g4.streak / 8));
+      const pts = bestDist <= 26 ? 100 : 60;
+      g4.score += pts * mult;
+      g4.banner = bestDist <= 26 ? `RIGHT ON MIDNIGHT ×${mult}` : `CLOSE ×${mult}`;
+      sfxChime(LANE_FREQ[lane], 0.24, 0.16);
+    } else {
+      g4.streak = 0;
+      g4.banner = "TOO SOON";
+      sfxThud();
+    }
+  }
+
+  document.getElementById("rhythmKeys").addEventListener("pointerdown", e => {
+    const b = e.target.closest(".lane-btn");
+    if (b) hitLane(Number(b.dataset.lane));
+  });
+
+  g4Canvas.addEventListener("pointerdown", e => {
+    const r = g4Canvas.getBoundingClientRect(), x = (e.clientX - r.left) * (640 / r.width);
+    hitLane(Math.max(0, Math.min(3, Math.floor((x - 40) / 140))));
+  });
+
+  function stepG4(dt) {
+    if (g4.running) {
+      g4.elapsed += dt;
+      g4.beatAcc += dt;
+      const beatLen = 60 / 116; // 116 BPM
+      if (g4.sent < 37 && g4.beatAcc >= beatLen) {
+        g4.beatAcc -= beatLen;
+        g4.beat++;
+        // a rest every eighth beat, and the odd pair once it gets going
+        if (g4.beat % 8) {
+          const lane = Math.floor(Math.random() * 4);
+          g4.notes.push({ lane, y: -28, vy: 285 }); g4.sent++;
+          if (g4.sent > 10 && g4.sent < 37 && Math.random() > 0.78) { g4.notes.push({ lane: (lane + 2) % 4, y: -28, vy: 285 }); g4.sent++; }
+        }
+      }
+      for (let i = g4.notes.length - 1; i >= 0; i--) {
+        const n = g4.notes[i];
+        n.y += n.vy * dt;
+        if (n.y > HIT_Y + 72) {
+          g4.notes.splice(i, 1);
+          g4.judged++; g4.streak = 0; g4.banner = "MISSED IT";
+        }
+      }
+      if (g4.sent >= 37 && !g4.notes.length) {
+        g4.done = true;
+        g4.running = false;
+        if (g4.score > g4.best) {
+          g4.best = g4.score;
+          best.set("cnf_g4_best", g4.best);
+        }
+        sfxBurst();
+      }
+    }
+    for (let i = 0; i < 4; i++) g4.flashes[i] = Math.max(0, g4.flashes[i] - dt * 4.5);
+    const acc = g4.judged ? Math.round((g4.hits / g4.judged) * 100) : 100;
+    document.getElementById("g4Score").textContent = g4.score;
+    document.getElementById("g4Streak").textContent = g4.streak;
+    document.getElementById("g4Acc").textContent = acc + "%";
+    document.getElementById("g4Best").textContent = g4.best;
+
+    // Render G4
+    g4Ctx.fillStyle = "#11193b"; g4Ctx.fillRect(0, 0, 640, 480);
+    for (let i = 0; i < 4; i++) {
+      const lx = LANE_X[i];
+      g4Ctx.fillStyle = `rgba(246, 207, 112, ${0.05 + g4.flashes[i] * 0.25})`;
+      g4Ctx.fillRect(lx - 58, 0, 116, 480);
+      g4Ctx.strokeStyle = "rgba(255,255,255,0.12)"; g4Ctx.lineWidth = 2;
+      g4Ctx.beginPath(); g4Ctx.moveTo(lx, 0); g4Ctx.lineTo(lx, 480); g4Ctx.stroke();
+      // Target bell ring
+      g4Ctx.strokeStyle = g4.flashes[i] > 0.1 ? "#f6cf70" : "rgba(246,207,112,0.55)";
+      g4Ctx.lineWidth = 4;
+      g4Ctx.beginPath(); g4Ctx.arc(lx, HIT_Y, 32, 0, Math.PI * 2); g4Ctx.stroke();
+      g4Ctx.fillStyle = "#e8d7b0"; g4Ctx.font = "800 12px ui-monospace, monospace"; g4Ctx.textAlign = "center";
+      g4Ctx.fillText(LANE_NAME[i], lx, 456);
+    }
+    for (const n of g4.notes) drawStamp(g4Ctx, LANE_STAMP[n.lane], LANE_X[n.lane], n.y, 62, 0);
+    if (g4.banner && g4.running) {
+      g4Ctx.fillStyle = "#f6cf70"; g4Ctx.font = "900 20px ui-monospace, monospace"; g4Ctx.textAlign = "center";
+      g4Ctx.fillText(g4.banner, 320, 46);
+    }
+    g4Ctx.textAlign = "left";
+    if (!g4.running && vault.unlocked) {
+      g4Ctx.fillStyle = "rgba(11, 18, 43, 0.65)"; g4Ctx.fillRect(0, 0, 640, 480);
+      g4Ctx.fillStyle = "#fff8ea"; g4Ctx.textAlign = "center";
+      g4Ctx.font = "900 26px ui-rounded, sans-serif";
+      g4Ctx.fillText(g4.done ? `That’s all 37. ${g4.score}` : "37 Midnights", 320, 215);
+      g4Ctx.font = "600 14px ui-monospace, monospace"; g4Ctx.fillStyle = "#f6cf70";
+      g4Ctx.fillText("Tap to start", 320, 250);
+      g4Ctx.textAlign = "left";
+    }
+  }
+
+  /* ====== Keyboard shortcuts ====== */
+  const KEYS = { ArrowLeft: "left", ArrowRight: "right", ArrowUp: "up", ArrowDown: "down" };
+  window.addEventListener("keydown", e => {
+    if (e.metaKey || e.ctrlKey || e.altKey || /^(INPUT|TEXTAREA)$/.test(e.target?.tagName || "")) return;
+    const playing = activeTab === "arcade" ? g1.running || g2.running : activeTab === "vault" && (g3.running || g4.running);
+    if (KEYS[e.key] && playing) { e.preventDefault(); g1.keys[KEYS[e.key]] = true; }
+    if (activeTab !== "vault" || !vault.unlocked || e.repeat) return;
+    // space still presses buttons when the cannon isn't going
+    if (e.code === "Space" && g3.running) { e.preventDefault(); fireG3(); }
+    const lane = "dfjk".indexOf(e.key.toLowerCase());
+    if (lane >= 0 && e.key.length === 1) hitLane(lane);
+  });
+  window.addEventListener("keyup", e => { if (KEYS[e.key]) g1.keys[KEYS[e.key]] = false; if (e.code === "Space" && g3.running && activeTab === "vault") e.preventDefault(); });
+  window.addEventListener("blur", () => { for (const k in g1.keys) g1.keys[k] = false; });
+
+  /* ====== Main animation loop ====== */
+  let prevTs = performance.now();
+  function frame(ts) {
+    const dt = Math.min(0.05, Math.max(0.001, (ts - prevTs) / 1000));
+    prevTs = ts;
+    updateBoardParticles();
+    if (activeTab === "board") renderBoardTo(bCtx, 1200, 800, true);
+    if (activeTab === "arcade") { stepG1(dt); stepG2(dt); }
+    if (activeTab === "vault") { stepG3(dt); stepG4(dt); }
+    requestAnimationFrame(frame);
+  }
+
+  /* ====== Boot ====== */
+  spriteImg.onload = () => {
+    spriteReady = true;
+    renderTray();
+    const hashCode = (location.hash.match(/^#c=(.+)$/) || [])[1];
+    if (hashCode) {
+      try { decodeBoard(hashCode); setStatus("Somebody made you this."); }
+      catch { loadPreset(0); }
+    } else {
+      loadPreset(0);
+    }
+    requestAnimationFrame(frame);
+  };
+  spriteImg.src = SPRITE_URL;
+
+})();
+</script>
+</body>
+</html>
