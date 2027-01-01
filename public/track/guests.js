@@ -131,7 +131,7 @@
   };
   // and races for a day out. nobody needs a ticket, they just turn up. two heats on new year's day, and then the first four from each
   window.DAY_RACES = {
-    2317: { name: "new year’s day, the first heat", runs: [id["thousand oaks sun"], id["東京ゴジラ"], id["gbabysl1me"], id["whizkinator"], id["fukuburger"], id["unagi"], id["floga"], id["el segundo blue"]] },      // friday, january 1, 3:02 pm in el segundo
-    2329: { name: "new year’s day, the second heat", runs: [id["back in five"], id["nearly friday"], id["stewball"], id["refinery blues"], id["animal fries"], id["june gloom"], id["leaf blower at seven"], id["parrots at six"]] },      // the same day, 4:02 pm. the first four from each go again at 4:45, before the sun's down
+    2317: { name: "new year’s day, the first heat", rain: true, runs: [id["thousand oaks sun"], id["東京ゴジラ"], id["gbabysl1me"], id["whizkinator"], id["fukuburger"], id["unagi"], id["floga"], id["el segundo blue"]] },      // friday, january 1, 3:02 pm in el segundo
+    2329: { name: "new year’s day, the second heat", rain: true, runs: [id["back in five"], id["nearly friday"], id["stewball"], id["refinery blues"], id["animal fries"], id["june gloom"], id["leaf blower at seven"], id["parrots at six"]] },      // the same day, 4:02 pm. the first four from each go again at 4:45, before the sun's down
   };
 })();

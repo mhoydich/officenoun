@@ -30,7 +30,8 @@
     one: ["race 1. somebody had to go first."],
     rest: ["{r1}, {r2}, {r3} and {r4} have this one off.", "{r1}, {r2}, {r3} and {r4} are in the field, eating.", "{r1}, {r2}, {r3} and {r4} are resting. so would you."],
     out: ["out they come. everybody’s walking. it won’t last.", "here they are, past the stand, two by two.", "out they come. there’s no hurry yet. the hurry’s in a minute."],
-    parade: ["{p}’s looking at the crowd. the crowd’s looking back.", "{p}’s walking like it’s got a meeting.", "somebody in the stand’s waving at {p}.", "{p} and {q} are pretending they haven’t met.", "the riders all stand up. nobody’s told them you can sit.", "it’s a nice {tod} for it. somebody’s cut the grass.", "{p} would like it known that it’s ready.", "{p}’s had a carrot. {q} saw.", "{p}’s read the sign twice.", "you can hear somebody’s bag of chips.", "{p}’s brushed its tail.", ["the stand’s full. they were here for the last one too.", (f) => f.n > 1], "{p}’s the one with the {s} on it.", "once past the stand, then around the back to the gate.", "{p}’s trying not to look at the finish post.", "nobody’s running yet. that’s the rule for this part."],
+    rain: ["it’s raining in el segundo, so it’s raining here.", "nobody brought an umbrella. {p} says it’s only water.", "{p}’s mane has gone flat.", "the stand’s got a roof. the stand’s very pleased about it.", "{p} and {q} are sharing a puddle."],
+    parade: ["{p}’s looking at the crowd. the crowd’s looking back.", "{p}’s walking like it’s got a meeting.", "somebody in the stand’s waving at {p}.", "{p} and {q} are pretending they haven’t met.", "the riders all stand up. nobody’s told them you can sit.", ["it’s a nice {tod} for it. somebody’s cut the grass.", (f) => !f.rain], "{p} would like it known that it’s ready.", "{p}’s had a carrot. {q} saw.", "{p}’s read the sign twice.", "you can hear somebody’s bag of chips.", "{p}’s brushed its tail.", ["the stand’s full. they were here for the last one too.", (f) => f.n > 1], "{p}’s the one with the {s} on it.", "once past the stand, then around the back to the gate.", "{p}’s trying not to look at the finish post.", "nobody’s running yet. that’s the rule for this part."],
     gate: ["here’s the gate. it comes on wheels.", "here’s the gate. in they go, one at a time.", "that’s the gate. it’s a small room with a door at each end."],
     load: ["{x} went in backward. we turned it around.", "{x}’s in. {y}’s thinking about it.", "{x}’s asked if there’s a window seat.", "{y} let {x} go first. it’s very polite back there."],
     shut: ["that’s everybody in. nobody knows who’s first yet, and that includes us.", "it’s gone quiet. that’s everybody breathing in.", "doors shut. {x}’s got an itch."],
@@ -80,11 +81,11 @@
     const own = (t, text, f, kind) => { if (used.has(text)) return false; used.add(text); const id = H.findIndex((h) => text.includes(h.name)); out.push({ t, kind, text: fill(text, f).text, who: [id] }); return true; };
 
     // up to the off. all of this comes from the race's number on the clock, so it can't give anything away
-    const base = { n, tod: part(hour(begin)) }; say(.6, n === 1 ? "one" : "open", base);
+    const rain = !!((window.DAY_RACES || {})[n] || {}).rain, base = { n, tod: part(hour(begin)), rain }; say(.6, n === 1 ? "one" : "open", base);
     runs.forEach((h, i) => { const text = `stall ${NUM[i + 1]}, ${H[h].name}. ${OWN[h].in[(n + i) % 3]}`; used.add(text); out.push({ t: 5.6 + i * 6.9, kind: "card", text, who: [h], stall: i }); });
     say(61.6, "rest", { r1: rests[0], r2: rests[1], r3: rests[2], r4: rests[3] });
     say(AT.parade + .8, "out");
-    for (let k = 0; k < 7; k++) { const t = AT.parade + 4.6 + k * 3.7, pair = Math.max(0, Math.min(3, Math.round((540 + 52 * (t + 1.5 - AT.parade) - 640) / 390))), i = pair * 2 + (r() < .5 ? 1 : 0); say(t, "parade", { ...base, p: runs[i], q: runs[i ^ 1], s: NUM[i + 1] }); }
+    for (let k = 0; k < 7; k++) { const t = AT.parade + 4.6 + k * 3.7, pair = Math.max(0, Math.min(3, Math.round((540 + 52 * (t + 1.5 - AT.parade) - 640) / 390))), i = pair * 2 + (r() < .5 ? 1 : 0); say(t, rain && k % 2 ? "rain" : "parade", { ...base, p: runs[i], q: runs[i ^ 1], s: NUM[i + 1] }); }
     say(AT.gate + .4, "gate"); const x = Math.floor(r() * 7); say(AT.gate + 4.6, "load", { x: runs[x], y: runs[x + 1] }); say(AT.gate + 8.8, "shut", { x: pick(runs) }); say(AT.number, "number"); say(AT.off, "off");
 
     const known = R.isNumber(hex), race = known ? R.run(n, hex) : R.loose(n), then = R.after(race), T = (t) => AT.off + t;
