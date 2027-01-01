@@ -27,7 +27,7 @@ async function show(i, by) {
   bgs[c.id] ??= await pic(`court-${c.id}.webp`).catch(() => null); t0 = 0;
 }
 CARDS.forEach((c, i) => { const b = document.createElement("button"), m = document.createElement("img"); b.type = "button"; m.src = `${c.id}-s.webp`; m.alt = c.name; m.width = 216; m.height = 270; b.append(m); b.addEventListener("click", () => show(i, true)); $("five").append(b); });
-let down = null; $("stage").addEventListener("pointerdown", (e) => { down = [e.clientX, e.clientY]; });
+let down = null; $("stage").addEventListener("pointerdown", (e) => { if (!e.target.closest("button")) down = [e.clientX, e.clientY]; });
 $("stage").addEventListener("pointerup", (e) => { if (!down) return; const dx = e.clientX - down[0], dy = e.clientY - down[1]; down = null; if (Math.abs(dx) > 44 && Math.abs(dx) > Math.abs(dy) * 1.4) show(at + (dx < 0 ? 1 : -1), true); });
 $("sound").addEventListener("click", () => { if (sound) { sound.close(); sound = null; } else { sound = new (window.AudioContext || window.webkitAudioContext)(); sound.resume(); t0 = 0; } $("sound").setAttribute("aria-pressed", String(Boolean(sound))); });
 new IntersectionObserver((e) => { seen = e[e.length - 1].isIntersecting; }).observe($("stage"));
@@ -42,7 +42,7 @@ async function make() {
   x.font = "500 27px Barlow,sans-serif"; x.textAlign = "right"; x.fillText(`${c.name}, ${CARDS.indexOf(c) + 1} of 5`, 1040, 1414); x.fillText(TODAY, 1040, 1450); x.fillStyle = "#586661"; x.fillText("officenoun.xyz/poach", 1040, 1484);
   blob = await new Promise((ok) => k.toBlob(ok, "image/jpeg", 0.92)); const old = $("card").src; $("card").src = URL.createObjectURL(blob); $("card").alt = `${c.name}. ${line} ${c.alt}`; if (old.startsWith("blob:")) URL.revokeObjectURL(old);
 }
-$("mine").addEventListener("click", async () => { mine = CARDS[at]; $("yours").hidden = false; await make().catch(() => {}); $("yours").scrollIntoView({ behavior: still ? "auto" : "smooth", block: "start" }); });
+for (const id of ["mine", "ball"]) $(id).addEventListener("click", async () => { mine = CARDS[at]; $("yours").hidden = false; await make().catch(() => {}); $("yours").scrollIntoView({ behavior: still ? "auto" : "smooth", block: "start" }); });
 let wait; $("who").addEventListener("input", () => { clearTimeout(wait); wait = setTimeout(() => make().catch(() => {}), 250); });
 $("who").addEventListener("keydown", (e) => { if (e.key === "Enter") $("who").blur(); });
 $("save").addEventListener("click", async () => {
@@ -63,7 +63,7 @@ async function look() {
   hang();
 }
 function hang() {
-  const list = wall(own && !board.some((m) => m?.id === own.id) ? [...board, own] : board); if (!K) return; $("nobody").hidden = list.length > 0; $("wall").replaceChildren(...list.slice(-40).reverse().map((w) => { const li = document.createElement("li"), c = document.createElement("canvas"), s = document.createElement("span"); c.width = c.height = 34; c.style.setProperty("--c", TINT[w.card.id]); c.getContext("2d").drawImage(K[w.card.who].rim, 0, 1); s.textContent = w.card.name; li.append(c, w.name, s); return li; }));
+  const list = wall(own && !board.some((m) => m?.id && m.id === own.id) ? [...board, own] : board); if (!K) return; $("nobody").hidden = list.length > 0; $("wall").replaceChildren(...list.slice(-40).reverse().map((w) => { const li = document.createElement("li"), c = document.createElement("canvas"), s = document.createElement("span"); c.width = c.height = 34; c.style.setProperty("--c", TINT[w.card.id]); c.getContext("2d").drawImage(K[w.card.who].rim, 0, 1); s.textContent = w.card.name; li.append(c, w.name, s); return li; }));
 }
 $("up").addEventListener("click", async () => {
   const who = tidy($("who").value); if (!who) { $("upsaid").textContent = "Put a name on the card first. A nickname’s fine."; $("who").focus(); return; }
