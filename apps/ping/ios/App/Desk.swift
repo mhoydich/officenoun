@@ -11,6 +11,19 @@ struct Later: Identifiable, Equatable {
     var title: String { say.isEmpty ? "Ping" : "Ping: \(say)" }
 }
 
+/// One mark on the lamp's tape, by its place in the run of Morse.
+struct TapeMark: Identifiable, Equatable {
+    let id: Int
+    let long: Bool
+}
+
+/// One letter on the tape: its marks in order, and whether a new word starts with it.
+struct TapeLetter: Identifiable, Equatable {
+    let id: Int
+    var marks: [TapeMark]
+    let newWord: Bool
+}
+
 /// Everything the app knows. Today's count and the name you last used are kept on the phone and go nowhere.
 /// Pings asked for later are the phone's own notifications, so there's no list of ours to go stale.
 @MainActor
@@ -31,6 +44,9 @@ final class Desk: ObservableObject {
     @Published var laterSaid = ""
     @Published var lampRunning = false
     @Published var lampCode = ""
+    /// Every mark the lamp is sending, a letter at a time, and the place in the run that's sounding now. Everything before it has gone.
+    @Published var tape: [TapeLetter] = []
+    @Published var tapeAt = -1
     @Published var wholeScreen = false
     @Published var from = ""
     @Published var arrived: Ping.Arrived?
@@ -159,26 +175,56 @@ final class Desk: ObservableObject {
     func flash(_ word: String) {
         let text = Ping.lampText(word)
         guard !text.isEmpty else {
+            tape = []
             lampCode = "Letters and numbers only. Try SOS."
             return
         }
         dark()
         let run = Ping.morse(text)
         lampCode = "\(text)   \(Ping.dots(text))"
+        tape = Desk.letters(run)
+        tapeAt = -1
         lampRunning = true
         lamp = Task { [weak self] in
-            for mark in run {
+            for (place, mark) in run.enumerated() {
                 guard let self, !Task.isCancelled else { return }
                 let seconds = Double(mark.units * Ping.unitMs) / 1000
                 self.lit = mark.on
                 if mark.on {
+                    self.tapeAt = place
                     self.tones.beep(seconds)
                     Touch.mark(long: mark.units > 1)
                 }
                 try? await Task.sleep(for: .seconds(seconds))
             }
-            if !Task.isCancelled { self?.dark() }
+            if !Task.isCancelled {
+                self?.tapeAt = run.count
+                self?.dark()
+            }
         }
+    }
+
+    /// The run of Morse as letters for the tape. A gap of three units ends a letter, and a longer one ends a word.
+    static func letters(_ run: [Ping.Mark]) -> [TapeLetter] {
+        var found: [TapeLetter] = []
+        var inLetter = false
+        var newWord = false
+        for (place, mark) in run.enumerated() {
+            if mark.on {
+                let next = TapeMark(id: place, long: mark.units > 1)
+                if inLetter, !found.isEmpty {
+                    found[found.count - 1].marks.append(next)
+                } else {
+                    found.append(TapeLetter(id: place, marks: [next], newWord: newWord))
+                    inLetter = true
+                    newWord = false
+                }
+            } else if mark.units >= 3 {
+                inLetter = false
+                if mark.units > 3 { newWord = true }
+            }
+        }
+        return found
     }
 
     func dark() {

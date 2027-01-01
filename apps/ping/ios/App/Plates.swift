@@ -37,16 +37,7 @@ struct LaterScreen: View {
             }
 
             ForEach(desk.pending) { item in
-                VStack(alignment: .leading, spacing: 0) {
-                    Text(item.say.isEmpty ? Desk.when(item.at) : "\(Desk.when(item.at)) · \(item.say)")
-                        .font(Face.strong)
-                    HStack(spacing: 18) {
-                        Button("Put it in my calendar") { forCalendar = item }
-                        Button("Take it off") { desk.takeOff(item) }
-                    }
-                    .buttonStyle(PlainButton())
-                    Rectangle().fill(Ink.rule).frame(height: 1)
-                }
+                Ticket(item: item, calendar: { forCalendar = item }, off: { desk.takeOff(item) })
             }
 
             Text("A ping you ask for here arrives as a notification, with Ping shut. The phone keeps it, and nothing about it leaves the phone.")
@@ -123,6 +114,10 @@ struct LampScreen: View {
             if desk.lampRunning {
                 Button("Stop") { desk.dark() }
                     .buttonStyle(PlainButton())
+            }
+
+            if !desk.tape.isEmpty {
+                Tape(letters: desk.tape, at: desk.tapeAt, running: desk.lampRunning)
             }
 
             if !desk.lampCode.isEmpty {

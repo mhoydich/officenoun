@@ -1,4 +1,5 @@
 import XCTest
+import UIKit
 
 /// Walks through the four plates in a simulator the way a person would, and keeps a picture of each.
 /// It is the only place the app is actually run before somebody holds a phone with it on.
@@ -122,20 +123,52 @@ final class PingWalk: XCTestCase {
     @MainActor
     func test5OneArrives() throws {
         let app = opened()
-        guard let arriving = URL(string: "officenounping://ping#p=1.U2Ft.bHVuY2g_") else { return XCTFail("the link didn't parse") }
         XCTAssertTrue(app.buttons["Send a ping"].waitForExistence(timeout: 40))
-        app.open(arriving)
         let from = app.staticTexts["A ping from Sam"]
-        XCTAssertTrue(from.waitForExistence(timeout: 12), "a link opens the first plate with who it says it's from")
+
+        // The way most people will get one in: copy what somebody sent, then press Paste on the pink plate.
+        UIPasteboard.general.string = "look at this https://officenoun.xyz/ping/#p=1.U2Ft.bHVuY2g_"
+        if go(app, to: "Send") {
+            let paste = app.buttons["Paste"]
+            if paste.waitForExistence(timeout: 10) {
+                note("paste can be pressed", paste.isEnabled)
+                paste.tap()
+            } else {
+                XCTFail("there's no Paste button")
+            }
+        }
+        let pasted = from.waitForExistence(timeout: 12)
+        note("a pasted link arrived", pasted)
+        XCTAssertTrue(pasted, "a pasted link opens the first plate with who it says it's from")
         XCTAssertTrue(app.staticTexts["They say: lunch?"].exists, "and what they said")
         keep("08-arrived")
+
         let hear = app.buttons["Hear it"]
-        guard hear.exists else { return XCTFail("there was nothing to hear") }
-        hear.tap()
-        let circle = app.buttons["Send a ping"]
-        _ = wait(circle, until: NSPredicate(format: "value CONTAINS %@", "it's for you."))
-        let heard: Any? = circle.exists ? circle.value : "the circle is off the screen"
-        note("after hearing it", heard)
+        if hear.exists {
+            hear.tap()
+            let circle = app.buttons["Send a ping"]
+            _ = wait(circle, until: NSPredicate(format: "value CONTAINS %@", "it's for you."))
+            let heard: Any? = circle.exists ? circle.value : "the circle is off the screen"
+            note("after hearing it", heard)
+        } else {
+            XCTFail("there was nothing to hear")
+        }
+        let away = app.buttons["Put it away"]
+        if away.exists { away.tap() }
+        note("the card was put away", !from.exists)
+
+        // The app's own kind of link, opened the way the phone opens any link.
+        if let arriving = URL(string: "officenounping://ping#p=1.U2Ft.bHVuY2g_") {
+            XCUIDevice.shared.system.open(arriving)
+            let sure = XCUIApplication(bundleIdentifier: "com.apple.springboard").buttons["Open"]
+            let askedFirst = sure.waitForExistence(timeout: 6)
+            note("the phone asked before opening the app's own link", askedFirst)
+            if askedFirst { sure.tap() }
+            let linked = from.waitForExistence(timeout: 12)
+            note("the app's own link arrived", linked)
+            XCTAssertTrue(linked, "the app's own kind of link opens the first plate too")
+            keep("09-arrived-by-link")
+        }
         XCTAssertEqual(app.state, .runningForeground, "and it's still running")
     }
 
