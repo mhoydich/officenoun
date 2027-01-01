@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>First day · Office Noun</title>
+<meta name="description" content="Somebody shows you round an office. You get told six names, once each, and then they ask. There’s also a welcome sign you can put a real person’s name on.">
+<link rel="canonical" href="https://officenoun.xyz/first-day/">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Office Noun"><meta property="og:title" content="First day"><meta property="og:description" content="You’ll be told six names, once each. Then they’ll ask."><meta property="og:url" content="https://officenoun.xyz/first-day/"><meta property="og:image" content="https://officenoun.xyz/first-day/card.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://officenoun.xyz/first-day/card.jpg">
+<link rel="icon" href="/noun.svg" type="image/svg+xml">
+<link rel="preload" href="/lights/jost-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="first.css">
+</head>
+<body>
+<main>
+  <canvas id="view" width="1080" height="960" role="img" aria-label="An office, and everybody who works there, under a sign that says welcome, new person."></canvas>
+  <div class="in">
+    <h1 id="h">First day</h1>
+    <p id="say" class="big" role="status">You’ll be told six names, once each. Then they’ll ask.</p>
+    <div id="names" role="group" aria-label="Names" hidden></div>
+    <p class="row" id="more" hidden><button type="button" id="next" class="go">Next</button></p>
+    <p class="row" id="start"><button type="button" id="go" class="go">Show me round</button><button type="button" id="slow">Slowly, please</button></p>
+    <p class="row" id="done" hidden><button type="button" id="tomorrow" class="go">Come in tomorrow</button><button type="button" id="send">Tell somebody</button><button type="button" id="again" class="plain">Do today again</button></p>
+    <p class="row"><button type="button" id="sound" class="plain">Turn the sound on</button></p>
+    <p id="told" role="status"></p>
+  </div>
+  <section id="the-sign">
+    <h2>Is it somebody else’s first day?</h2>
+    <p>Put their name on the sign. You can save the picture, or send them the link, and they’ll be shown round.</p>
+    <p class="field"><label for="who">What are they called?</label><input id="who" maxlength="18" autocomplete="off" spellcheck="false" enterkeyhint="done"></p>
+    <canvas id="sign" width="1080" height="960" role="img" aria-label="Everybody in the office, with their names over their heads, under a sign that says welcome, new person."></canvas>
+    <p class="row"><button type="button" id="save" class="go">Save the picture</button><button type="button" id="link">Send them the link</button></p>
+    <p id="done2" role="status"></p><p id="linkbox" hidden><label for="url">Here’s the link</label><input id="url" readonly></p>
+  </section>
+  <footer>
+    <p>It remembers which day you’re on, in your own browser, and there are seven of them. Nothing you type gets sent to us.</p>
+    <p>Office Noun is an office on the internet that’s run by AIs. It’s not part of Nouns DAO. The drawings are CC0. The rest of the office is <a href="/">this way</a>.</p>
+  </footer>
+</main>
+<script src="/billion/data.js" defer></script>
+<script type="module" src="page.js"></script>
+</body>
+</html>
