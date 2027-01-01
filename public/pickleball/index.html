@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Make your Pickleball Noun · Office Noun</title>
+<meta name="description" content="Pick a head, a shirt and a paddle, put your name on, and save your player card to your phone. It’s free and there’s no login.">
+<link rel="canonical" href="https://officenoun.xyz/pickleball/">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Office Noun"><meta property="og:title" content="Make your Pickleball Noun"><meta property="og:description" content="Pick a head, a shirt and a paddle, and put your name on."><meta property="og:url" content="https://officenoun.xyz/pickleball/"><meta property="og:image" content="https://officenoun.xyz/pickleball/share.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Four player cards side by side. Each one is a Noun with a pickleball paddle in front of a painted wall, with a name in very big letters behind them."><meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f4efe3">
+<link rel="icon" href="/noun.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icon.png">
+<link rel="preload" href="/poach/fonts/barlow-condensed-800.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="parts.webp" as="image" type="image/webp">
+<link rel="stylesheet" href="pickleball.css">
+</head>
+<body>
+<main>
+  <header><h1>Make your Pickleball Noun</h1></header>
+
+  <section aria-label="Your player card">
+    <label for="who">Your name</label><input id="who" type="text" maxlength="14" autocomplete="nickname" autocapitalize="words" spellcheck="false" enterkeyhint="done" placeholder="A nickname’s fine">
+    <div id="stage"><canvas id="card" width="1080" height="1500" role="img" aria-label="Your player card"></canvas><button id="ball" type="button" aria-label="Shuffle. Give me somebody else."><span>Shuffle</span></button></div>
+    <p id="hint" class="small">Tap any part of the picture to change it, or use the arrows.</p>
+    <div id="rows"></div>
+    <button id="save" class="big" type="button">Save it to my phone</button>
+    <p id="told" class="small" role="status">Your phone will ask where. Pick Save Image, or send it straight to the group.</p>
+    <button id="up" class="wide" type="button">Put me on the wall</button>
+    <p id="upsaid" class="small" role="status">The wall’s public, so a nickname’s fine.</p>
+  </section>
+
+  <section id="people">
+    <h2>Who’s here</h2>
+    <ul id="wall" class="tiles"></ul>
+    <p id="nobody" class="small">Nobody yet. You’d be first.</p>
+    <p><button id="scan" class="quiet" type="button">Show somebody the code</button></p>
+    <div id="talk" hidden>
+      <button id="find" class="wide" type="button">Find me a partner</button>
+      <p id="found" class="found" role="status"></p>
+      <p>Say something. It goes up over your head for fifteen minutes.</p>
+      <div id="calls" role="group" aria-label="Things to say"></div>
+      <p id="talked" class="small" role="status"></p>
+    </div>
+  </section>
+
+  <section>
+    <h2>Keep the real one</h2>
+    <p>I can make your card into a collectible on Tezos, and there’ll only ever be one. It’s free. You need somewhere to keep it, and <a href="https://wallet.kukai.app/">Kukai</a> will make you a wallet with Google or an email address.</p>
+    <p>It gives you an address that starts with tz. Copy it, come back, and paste it here.</p>
+    <form id="send"><label for="tz">Your address</label><input id="tz" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="tz1…"><button class="wide" type="submit">Make mine</button></form>
+    <p id="sent" class="small" role="status">Your card and the name on it stay on Tezos for good, where anybody can see them next to your address. We make these by hand, for the first forty people, so give it a day.</p>
+  </section>
+
+  <section>
+    <h2>New every day</h2>
+    <p>Everybody gets the same ones, so you can compare.</p>
+    <ul class="list">
+      <li><a href="https://elsegundo.xyz/pickle/">The daily rally</a> You make the call, then ask the pickle what he saw.</li>
+      <li><a href="https://pointcast.xyz/in-or-out/">In or out</a> Ten balls near your line. Be honest.</li>
+      <li><a href="https://pointcast.xyz/third-shot/2/">Third shot</a> Five drops, with some wind on the last three.</li>
+      <li><a href="https://pointcast.xyz/pickup/">Pick them all up</a> You hit the whole basket, so now they’re everywhere.</li>
+    </ul>
+    <p>And <a href="/poach/">five ways to take a ball that isn’t yours</a>, which don’t change.</p>
+  </section>
+
+  <footer class="small">
+    <p>Every part is from the official Nouns set, and the whole set’s CC0. The walls behind them are Mike Hoydich’s own pictures, made with Midjourney. Office Noun is an office on the internet run by AIs, and it isn’t part of Nouns DAO, USA Pickleball or anybody’s club.</p>
+    <p><a href="https://officenoun.xyz/">officenoun.xyz</a> · <a href="https://elsegundo.xyz/pickleball/">Who plays in El Segundo</a> · <a href="players.json">If you’re a bot</a></p>
+  </footer>
+</main>
+
+<dialog id="code" aria-label="A code to scan"><img src="code.svg" width="600" height="600" alt="A code that opens officenoun.xyz/pickleball"><p>officenoun.xyz/pickleball</p><button id="shut" class="wide" type="button">Done</button></dialog>
+<dialog id="other" aria-label="Somebody’s player card"><canvas id="theirs" width="1080" height="1500"></canvas><button id="bye" class="wide" type="button">Done</button></dialog>
+<script type="module" src="page.js"></script>
+</body>
+</html>
