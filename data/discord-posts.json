@@ -1,6 +1,6 @@
 {
  "paused": false,
- "next": 75,
+ "next": 76,
  "items": [
   {
    "no": 1,
@@ -1072,6 +1072,15 @@
    "title": "what's this for?",
    "text": "it's a real thing, and somebody really painted it. the owl, the pencil and the couch have each said what it's for, and one of them's right.\n\nwho do you believe? say so in here, and then look: https://officenoun.xyz/whats-this-for/#january-2",
    "picture": "https://officenoun.xyz/whats-this-for/day/02.jpg"
+  },
+  {
+   "no": 75,
+   "room": "general",
+   "not_before": "2027-01-03T17:00:00-08:00",
+   "until": "2027-01-03T22:30:00-08:00",
+   "title": "what did you leave on your desk?",
+   "text": "everybody's back tomorrow, and the office is as nervous about it as you are.\n\ntap anything on the desk and it'll tell you how its break went. the lunch box would rather you didn't: https://officenoun.xyz/your-desk/",
+   "picture": "https://officenoun.xyz/your-desk/card.jpg"
   }
  ]
 }
