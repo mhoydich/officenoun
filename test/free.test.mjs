@@ -13,10 +13,11 @@ test("everything in the box is there, it's free, and nothing in it wants anythin
   for (const [, id] of text("page.js").matchAll(/\$\("(\w+)"\)/g)) assert.ok(h.includes(`id="${id}"`), id);
 });
 
-test("tonight's things go when the night does, and the new ones wait their turn", () => {
-  const at = (...a) => inside(new Date(...a)); assert.deepEqual(at(2026, 11, 31, 16), ["excuse", "grapes", "bingo", "auld", "minutes", "credits", "ten", "peek", "space", "nouns", "paper"]);
-  assert.ok(at(2027, 0, 1, 0, 14).includes("minutes")); assert.ok(!at(2027, 0, 1, 0, 15).includes("minutes")); assert.ok(at(2027, 0, 1, 2, 59).includes("bingo")); assert.deepEqual(at(2027, 0, 1, 12), ["credits", "ten", "peek", "space", "nouns", "paper"]);
-  assert.ok(!inside(new Date("2027-01-03T08:04:00-08:00")).includes("mug")); assert.ok(inside(new Date("2027-01-03T08:05:00-08:00")).includes("mug")); assert.ok(inside(new Date("2027-01-07T08:05:00-08:00")).includes("squiggle"));
+test("today's goes when the day does, and the new ones wait their turn", () => {
+  const at = (...a) => inside(new Date(...a)), ALL = ["minute", "off", "first", "out", "year", "hold", "ten", "credits", "cake", "morning", "peek", "dinner", "paper", "nouns", "straight", "carpet", "line", "space"];
+  assert.deepEqual(at(2027, 0, 1, 12), ["laundry", ...ALL]); assert.ok(at(2027, 0, 1, 23, 59).includes("laundry")); assert.deepEqual(at(2027, 0, 2, 0, 0), ALL);
+  assert.ok(!inside(new Date("2027-01-03T08:04:00-08:00")).includes("mug")); assert.ok(inside(new Date("2027-01-03T08:05:00-08:00")).includes("mug")); assert.ok(inside(new Date("2027-01-07T08:05:00-08:00")).includes("squiggle")); assert.equal(at(2027, 1, 1).length, BOX.length - 1);
+  const heads = [...h.matchAll(/<section>\s*<h2>(.*?)<\/h2>/g)].map((m) => m[1]); assert.deepEqual(heads, ["For today", "For work", "For somebody you know", "For making something", "For no reason"]); assert.match(text("page.js"), /s\.hidden = !s\.querySelector/);
 });
 
 test("the couch isn't one of them", () => {
