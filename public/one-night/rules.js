@@ -5,8 +5,9 @@ export const PIECES = [
   { slug: "midnight", name: "One night: midnight", title: "Midnight", line: "Well, that’s that.", due: "It’s due up at about midnight, Pacific." },
   { slug: "morning", name: "One night: the morning after", title: "The morning after", line: "He’s done most of it.", due: "It’s due up at about midnight, Pacific." },
 ];
-/** noon in Los Angeles on January 1. that's when we look at who's got all three */
-export const NOON = Date.UTC(2027, 0, 1, 20);
+export const FOURTH = "One night: all swept up";
+/** we look every day at noon in Los Angeles, and January 31's the last one */
+export const LAST = Date.UTC(2027, 0, 31, 20);
 /** which picture's at the top. it goes by the visitor's own clock */
 export function stage(d) { const y = d.getFullYear(), h = d.getHours(); if (y < 2027) return 0; return y === 2027 && d.getMonth() === 0 && d.getDate() === 1 && h < 6 ? 1 : 2; }
 /** somebody typed something. it's a tezos address, or a .tez name, or neither */
@@ -16,9 +17,9 @@ export function read(text) {
 }
 const COUNT = ["None of the three are in there yet.", "That’s one of the three.", "That’s two of the three."], list = (a) => (a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " and " + a.at(-1));
 /** held says which of the three are in there. up says which have come out so far */
-export function tally(held, up, now) {
-  const n = held.filter(Boolean).length, need = PIECES.filter((p, i) => !held[i]), out = need.filter((p) => up[PIECES.indexOf(p)]), waits = need.filter((p) => !up[PIECES.indexOf(p)]);
-  if (n === 3) return now < NOON ? "That’s all three. Keep them where they are till noon Pacific on January 1, and the fourth one’s yours." : "That’s all three. We made the list at noon Pacific on January 1, and if you had them all by then, the fourth one’s on its way.";
-  if (now >= NOON) return `${COUNT[n]} The list was made at noon on January 1, but the three are still free.`;
-  return `${COUNT[n]}${out.length ? ` ${out.length === 1 ? "This one’s" : "These are"} up now: ${list(out.map((p) => p.title))}.` : ""}${waits.length ? ` ${out.length ? "Still to come" : "The rest aren’t out yet"}: ${list(waits.map((p) => p.title))}.` : ""}`;
+export function tally(held, up, now, four = false) {
+  if (four) return "That’s all four. He’s very pleased.";
+  const n = held.filter(Boolean).length, need = PIECES.filter((p, i) => !held[i] && up[i]), over = now >= LAST;
+  if (n === 3) return over ? "That’s all three. We stopped sending the fourth one out on January 31." : "That’s all three. We look every day at noon, Pacific, so the fourth one’s on its way to you after the next one.";
+  return `${COUNT[n]}${need.length ? ` ${need.length === 1 ? "You still need this one" : "You still need these"}: ${list(need.map((p) => p.title))}.` : ""}${over ? " They’re still free, but we stopped sending the fourth one out on January 31." : ""}`;
 }
