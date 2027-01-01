@@ -3,7 +3,8 @@
 (() => {
   const nav = document.querySelector(".start-here"); if (!nav || !window.MutationObserver) return;
   const all = [...nav.querySelectorAll("a")], path = (a) => a.getAttribute("href").replace(/^.*?\/(?=[a-z0-9-]+(\/[a-z0-9-]+)*\/$)/, "").replace(/\/$/, "");
-  const PLAIN = ["no-peeking", "welcome", "stamps", "chess/lunch", "pickle", "hello", "arcade", "bots"]; // no picture of their own yet
+  const PICS = { "no-peeking": "og.jpg", welcome: "../stamps/passport/card.jpg", stamps: "print.jpg", "chess/lunch": "share.png", hello: "door.jpg", arcade: "arcade.jpg", pickle: "", bots: "" }; // the ones whose picture isn't called card.jpg, and two that haven't got one
+  const bare = (a) => a.dataset.plain || PICS[path(a)] === "";
   const more = document.createElement("button"); more.type = "button"; more.className = "more"; more.setAttribute("aria-expanded", "false");
   let everything = false;
   /* the newest one leads. cards that open on the same day, in California, keep their order, and on a day with nothing new the others take turns */
@@ -13,11 +14,11 @@
     return [...dated.sort((a, b) => day(Date.parse(b.dataset.from)) - day(Date.parse(a.dataset.from))), ...others.slice(turn), ...others.slice(0, turn)].slice(0, 5);
   }
   function picture(a) {
-    if (a.dataset.pic || PLAIN.includes(path(a))) return; a.dataset.pic = "1";
-    const i = new Image(1200, 630); i.alt = ""; i.loading = "lazy"; i.decoding = "async"; i.onerror = () => { i.remove(); delete a.dataset.pic; a.dataset.plain = "1"; }; i.src = a.href + "card.jpg"; a.prepend(i);
+    if (a.dataset.pic || bare(a)) return; a.dataset.pic = "1";
+    const i = new Image(1200, 630); i.alt = ""; i.loading = "lazy"; i.decoding = "async"; i.onerror = () => { i.remove(); delete a.dataset.pic; a.dataset.plain = "1"; }; i.src = new URL(PICS[path(a)] || "card.jpg", a.href); a.prepend(i);
   }
   function arrange() {
-    const open = all.filter((a) => !a.hidden), box = open.find((a) => path(a) === "free"), best = pick(open.filter((a) => a !== box && !PLAIN.includes(path(a)) && !a.dataset.plain)), rest = open.filter((a) => a !== box && !best.includes(a));
+    const open = all.filter((a) => !a.hidden), box = open.find((a) => path(a) === "free"), best = pick(open.filter((a) => a !== box && !bare(a))), rest = open.filter((a) => a !== box && !best.includes(a));
     for (const a of all) a.classList.remove("lead", "small", "row", "later");
     best.forEach((a, i) => { a.classList.add(i ? "small" : "lead"); picture(a); }); if (box) { box.classList.add("row"); picture(box); }
     for (const a of rest) { a.classList.add("row", "later"); if (everything) picture(a); }
