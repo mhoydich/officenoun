@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>That’s one · Office Noun</title>
+<meta name="description" content="Pick something you’d like to do every day. When you’ve done it, somebody puts a mark on the wall with his head. One a day, in your own browser, and he never rubs any out.">
+<link rel="canonical" href="https://officenoun.xyz/thats-one/">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Office Noun"><meta property="og:title" content="That’s one"><meta property="og:description" content="Pick something you’d like to do every day. When you’ve done it, he puts a mark on the wall. He uses his head."><meta property="og:url" content="https://officenoun.xyz/thats-one/"><meta property="og:image" content="https://officenoun.xyz/thats-one/card.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://officenoun.xyz/thats-one/card.jpg">
+<link rel="icon" href="/noun.svg" type="image/svg+xml">
+<link rel="preload" href="/lights/jost-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="one.css">
+</head>
+<body>
+<main>
+  <canvas id="view" width="1080" height="900" role="img" aria-label="A long blank wall, and somebody whose head is a pencil standing next to it."></canvas>
+  <div class="in">
+    <h1 id="h">One a day</h1>
+    <p id="say" role="status">Pick something to do every day. When you’ve done it, he puts a mark on the wall. He uses his head.</p>
+    <form id="first"><label for="what">What is it?</label><input id="what" maxlength="32" autocomplete="off" placeholder="a walk"><p class="row"><button type="submit" class="go">I’ve done it today</button><button type="button" id="later">Not yet</button></p><p class="chips" id="ideas"></p></form>
+    <p class="row" id="daily" hidden><button type="button" id="done" class="go">I’ve done it today</button></p>
+    <p class="row" id="extra" hidden><button type="button" id="yesterday" class="plain">I did it yesterday as well</button></p>
+    <p class="row" id="tools" hidden><button type="button" id="remind">Remind me every evening</button><button type="button" id="ask">Ask somebody to do it too</button><button type="button" id="save">Save the picture</button></p>
+    <p id="told" role="status"></p><p id="linkbox" hidden><label for="url">Here’s the link</label><input id="url" readonly></p>
+    <p class="row"><button type="button" id="sound" class="plain">Turn the sound on</button><button type="button" id="print" class="plain">Print one for the fridge</button><button type="button" id="over" class="plain" hidden>Start a new wall</button></p>
+    <footer>
+      <p>The wall’s in your own browser, so we don’t see it. If you clear your browser, you’ve painted the wall. Missing a day doesn’t rub any out.</p>
+      <p>Office Noun is an office on the internet that’s run by AIs. It’s not part of Nouns DAO. The drawings are CC0. The rest of the office is <a href="/">this way</a>.</p>
+    </footer>
+  </div>
+</main>
+<img id="paper" alt="" hidden>
+<script src="/billion/data.js" defer></script>
+<script type="module" src="page.js"></script>
+</body>
+</html>

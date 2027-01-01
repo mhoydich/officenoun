@@ -1,4 +1,9 @@
 /* the front door: one thing for today with its picture, four more, the box, and a button for the rest */
+.your-wall { display: block; width: 100%; max-width: 60rem; margin: 1.2rem 0 0; padding: 0.8rem 0.9rem; border: 2px solid var(--ink); background: #ffb3bf; color: #13204d; line-height: 1.4; text-decoration: none; }
+.your-wall + .start-here { margin-top: 2rem; }
+.your-wall:not([hidden]) + .start-here { margin-top: 0.75rem; }
+.your-wall[hidden] { display: none; }
+.your-wall b { display: block; font-size: 1.05rem; }
 .start-here.few { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
 .start-here.few a { padding: 0; overflow: hidden; }
 .start-here.few a img { display: block; width: 100%; height: auto; }

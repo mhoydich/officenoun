@@ -1,6 +1,7 @@
 {
   "what": "The strip at the bottom of a page with two other pages on it, so there's somewhere to go that isn't back. rooms says what each one's called there. doors says which two a page opens onto. scripts/next-door.mjs puts it in when the site's built, and it uses each page's own card.jpg. Nothing with a coin on it goes in here.",
   "rooms": {
+    "thats-one": "One a day, this year",
     "first-day": "First day",
     "who-moved-it": "Who moved the block?",
     "take-one": "Take what you need",
@@ -47,7 +48,7 @@
     "loop": ["mug-code", "hold"],
     "mug-code": ["loop", "d7"],
     "dont-stop": ["ten", "who-moved-it"],
-    "sunset": ["one-desk", "chairs"],
+    "sunset": ["one-desk", "thats-one"],
     "chairs": ["sunset", "pick-a-number"],
     "hold": ["loop", "other-line"],
     "footer": ["monday", "free"],
@@ -55,9 +56,10 @@
     "credits": ["ten", "take-one"],
     "not-today": ["who-moved-it", "hold"],
     "one-cake": ["ten", "take-one"],
-    "peas": ["pick-a-number", "sunset"],
-    "delivery": ["sunset", "one-desk"],
-    "practice": ["pick-a-number", "footer"],
-    "again": ["take-one", "delivery"]
+    "peas": ["pick-a-number", "thats-one"],
+    "delivery": ["thats-one", "chairs"],
+    "practice": ["thats-one", "footer"],
+    "again": ["thats-one", "delivery"],
+    "thats-one": ["sunset", "dont-stop"]
   }
 }
