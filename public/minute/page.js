@@ -1,5 +1,5 @@
 import { GH, S, draw } from "./room.js";
-import { CHAT, COMES, HELLO, LONG, QUESTIONS, WAITS, back, clean, hashOf, mark, mmss, phase, read } from "./say.js";
+import { CHAT, COMES, HELLO, LATE, LONG, QUESTIONS, WAITS, another, back, clean, hashOf, mark, mmss, phase, read } from "./say.js";
 import { ding, early, on, wake } from "./sound.js";
 const $ = (id) => document.getElementById(id), still = matchMedia("(prefers-reduced-motion: reduce)").matches, view = $("view"), c = view.getContext("2d"), narrow = matchMedia("(max-width: 700px)"), clock = (ms) => new Date(ms).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }).replace(/ [AP]M$/, "");
 let m = null, done = null, doneAt = null, wait = 2, mins = 30, asked = 0, order = [], was = "", last = "", began = 0, came = [], line = null, rang = false, span = 120;
@@ -13,7 +13,7 @@ function set(part) {
 }
 function load() { m = read(location.hash); done = doneAt = null; last = ""; began = performance.now() / 1000; came = []; line = null; rang = false; if (!m) { first(); } set(m ? phase(m, Date.now()).part : "form"); }
 function look() {
-  const T = performance.now() / 1000, wide = !narrow.matches, W = wide ? 160 : 76, spots = wide ? [6, 44, 84, 122] : [3, 41], now = Date.now(), p = m ? phase(m, now, done) : { part: "form", left: wait > 100 ? Math.max(0, Math.round((wait - now) / 1000)) : wait * 60 }; if (view.width !== W * S) { view.width = W * S; view.height = GH * S; view.style.aspectRatio = `${W}/${GH}`; was = ""; } if (m) set(p.part);
+  const T = performance.now() / 1000, wide = !narrow.matches, W = wide ? 160 : 76, spots = wide ? [6, 44, 84, 122] : [3, 41], now = Date.now(), p = m ? phase(m, now, done) : { part: "form", left: wait > 100 ? Math.max(0, Math.round((wait - now) / 1000)) : wait * 60 }; if (view.width !== W * S) { view.width = W * S; view.height = GH * S; view.style.aspectRatio = `${W}/${GH}`; was = ""; } if (m) { set(p.part); $("late").hidden = !(p.part === "on" && p.since < LATE); }
   let board, fall = null; const ends = m ? clock(m.at + m.mins * 6e4) : "", title = m?.about || "";
   if (p.part === "form") board = { top: clean($("about").value).toLowerCase() || "we’ll just give it a minute", big: mmss(p.left), low: wait > 100 ? `starting at ${clock(wait)}` : "whenever you’re ready" }; else if (p.part === "wait") board = { top: title.toLowerCase() || "we’ll just give it a minute", big: mmss(p.left), low: `starting at ${clock(m.at)}` }; else if (p.part === "on") { if (!rang) { rang = true; if (p.since < 3) ding(); } board = p.since < 7 ? { top: "right.", big: "shall we?", low: `this one ends at ${ends}`, long: true } : { top: title.toLowerCase() || "time left", big: mmss(p.left), low: `this one ends at ${ends}` }; } else if (p.part === "over") board = { top: "this one’s over by", big: mmss(p.by), low: `it was meant to end at ${ends}`, tone: "red" }; else { fall = T - doneAt; board = p.back < 1 ? { top: "right", big: "on time", low: "nobody knows what to do", tone: "sun", long: true } : { top: "everybody gets", big: p.back === 1 ? "a minute" : `${p.back} minutes`, low: "back", tone: "sun", long: true }; }
   /* who's here. they come in from the right, except the one who was early */
@@ -24,7 +24,7 @@ function look() {
 }
 const open = () => { const p = m ? phase(m, Date.now()) : null; span = p?.part === "wait" ? Math.max(30, p.left) : 120; if (m) scrollTo(0, 0); };
 $("form").addEventListener("submit", (e) => { e.preventDefault(); const at = wait > 100 ? wait : Date.now() + wait * 6e4; location.hash = hashOf({ at: Math.round(at), mins, about: clean($("about").value) }); });
-$("another").addEventListener("click", ask); $("over").addEventListener("click", () => { done = Date.now(); doneAt = performance.now() / 1000; early(); });
+$("another").addEventListener("click", ask); $("more").addEventListener("click", () => { location.hash = hashOf(another(m, Date.now())); }); $("over").addEventListener("click", () => { done = Date.now(); doneAt = performance.now() / 1000; early(); });
 $("bell").addEventListener("click", () => { wake(!on); $("bell").textContent = on ? "Turn the bell off" : "Turn the bell on"; if (on) ding(); });
 const copy = async (text, yes) => { try { await navigator.clipboard.writeText(text); $("said").textContent = yes; } catch { $("said").textContent = text; } };
 $("link").addEventListener("click", () => copy(location.href, "Copied. Everybody who opens it gets the same clock.")); $("tell").addEventListener("click", () => { const n = phase(m, Date.now(), done).back; copy(`we finished ${n === 1 ? "a minute" : `${n} minutes`} early. you can have ${n === 1 ? "it" : "them"} back. https://officenoun.xyz/minute`, "Copied. Put it in the chat."); });

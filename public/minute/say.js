@@ -14,5 +14,8 @@ export const read = (hash) => { const q = new URLSearchParams(String(hash || "")
 export const phase = (m, now, done = null) => { const end = m.at + m.mins * 6e4; if (done !== null) return { part: "done", back: Math.max(0, Math.round((end - done) / 6e4)) }; if (now < m.at) return { part: "wait", left: Math.ceil((m.at - now) / 1000) }; if (now <= end) return { part: "on", left: Math.ceil((end - now) / 1000), since: (now - m.at) / 1000 }; return { part: "over", by: Math.floor((now - end) / 1000) }; };
 export const mmss = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 export const back = (n) => n <= 0 ? "Right on time. Nobody knows what to do." : n === 1 ? "You’ve all got a minute back." : `You’ve all got ${n} minutes back.`;
+/* somebody isn’t here, so it starts a minute from now instead */
+export const LATE = 180;
+export const another = (m, now) => ({ ...m, at: now + 6e4 });
 /* the next half hour, if it's close enough to be the one you mean */
 export const mark = (now) => { const d = new Date(now), n = new Date(d); n.setSeconds(0, 0); n.setMinutes(d.getMinutes() < 30 ? 30 : 60); const gap = n - d; return gap > 2e4 && gap <= 12 * 6e4 ? n.getTime() : null; };
