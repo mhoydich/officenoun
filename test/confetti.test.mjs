@@ -24,7 +24,7 @@ test("the next midnight comes from the office's own list", () => {
 
 test("the page", () => {
   const js = ["confetti.js", "coin.js", "street.js", "line.js", "sound.js", "tally.js", "hat.js"].map(text).join("\n"); assert.equal(page.match(/<h1/g).length, 1); assert.doesNotMatch(page + js, /—|<script>|style="|onclick|\bmouse\b/); for (const s of ["Toulouse-Lautrec", "1894", "334252", "187 New York sanitation workers", "say thanks", "not part of Nouns DAO"]) assert.ok(page.includes(s), s);
-  assert.match(text("confetti.css"), /overflow-x:clip/); assert.match(js, /prefers-reduced-motion/); assert.doesNotMatch(js, /innerHTML/); assert.deepEqual(readdirSync(dir).sort(), ["card.jpg", "coin.js", "confetti.css", "confetti.js", "crew", "dex", "fomo", "go.css", "go.js", "hat.js", "index.html", "line.js", "poster.webp", "pump", "sound.js", "street.js", "tally.js", "yours"]); assert.ok(statSync(new URL("poster.webp", dir)).size < 165000);
+  assert.match(text("confetti.css"), /overflow-x:clip/); assert.match(js, /prefers-reduced-motion/); assert.doesNotMatch(js, /innerHTML/); assert.deepEqual(readdirSync(dir).sort(), ["card.jpg", "coin.js", "confetti.css", "confetti.js", "crew", "dex", "fomo", "go.css", "go.js", "hat.js", "index.html", "line.js", "poster.webp", "pump", "sound.js", "street.js", "tally.js", "the-click.jpg", "the-click.mp4", "yours"]); assert.ok(statSync(new URL("poster.webp", dir)).size < 165000);
 });
 
 test("the coin only shows once it's real, and the money part isn't for everybody", () => {
@@ -37,4 +37,8 @@ test("the coin only shows once it's real, and the money part isn't for everybody
 test("his hat comes down as it fills up, and nobody's told to help", () => {
   assert.equal(far(0), 0); assert.equal(far(2500), .5); assert.equal(far(9e9), 1); assert.equal(far(NaN), 0); assert.equal(told(199.44), "$199 so far, out of about $5,000."); assert.equal(told(4800), "He’s there. The hat’s his to keep."); assert.ok(!done(4000));
   const how = page.slice(page.indexOf('<div id="how" hidden>'), page.indexOf("</section>")); for (const s of ["He’d like to graduate", "about 85 SOL", "Nobody has to help", "A hat doesn’t make a coin worth anything", "go to nothing anyway"]) assert.ok(how.includes(s), s); assert.ok(page.indexOf("We made it, we hold some") < page.indexOf("He’d like to graduate"));
+});
+
+test("the film we paid for says who made it, that it's paid, and what it's paid in", () => {
+  const i = page.indexOf('<video id="click"'), part = page.slice(i, page.indexOf("</p>", i)); assert.ok(i > 0); assert.match(part, /preload="none"/); assert.match(part, /@etherarchives/); assert.match(part, /It’s a paid job, and the pay is in Confetti, which is our own coin\./); assert.doesNotMatch(part, /\bbuy\b|\$\d|\d+ million/i);
 });
