@@ -1,0 +1,2239 @@
+{
+ "about": "Ping's rules as worked examples. The page (public/ping/core.js), the iPhone app and the Android app all have to give these answers. Made by scripts/ping-vectors.mjs.",
+ "version": "1",
+ "home": "https://officenoun.xyz/ping/",
+ "limits": {
+  "from": 14,
+  "say": 24,
+  "lamp": 12,
+  "unitMs": 240
+ },
+ "later": [
+  {
+   "key": "5",
+   "label": "in 5 minutes",
+   "minutes": 5
+  },
+  {
+   "key": "20",
+   "label": "in 20 minutes",
+   "minutes": 20
+  },
+  {
+   "key": "60",
+   "label": "in an hour",
+   "minutes": 60
+  },
+  {
+   "key": "9",
+   "label": "tomorrow at 9",
+   "minutes": 0
+  }
+ ],
+ "lines": [
+  "received.",
+  "noted.",
+  "it rang.",
+  "copy that.",
+  "the desk heard it.",
+  "logged. nobody panic.",
+  "that went out.",
+  "somebody looked up.",
+  "message is: ping.",
+  "we'll circle back."
+ ],
+ "clean": [
+  {
+   "in": "  a   b ",
+   "max": 24,
+   "out": "a b"
+  },
+  {
+   "in": "",
+   "max": 24,
+   "out": ""
+  },
+  {
+   "in": "<b>x</b>\n\ty",
+   "max": 24,
+   "out": "b x /b y"
+  },
+  {
+   "in": "a\u0000bc",
+   "max": 24,
+   "out": "a b c"
+  },
+  {
+   "in": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "max": 24,
+   "out": "xxxxxxxxxxxxxxxxxxxxxxxx"
+  },
+  {
+   "in": "abc def",
+   "max": 4,
+   "out": "abc"
+  },
+  {
+   "in": "José 🙂 ok",
+   "max": 6,
+   "out": "José 🙂"
+  },
+  {
+   "in": "  the   oven  ",
+   "max": 24,
+   "out": "the oven"
+  },
+  {
+   "in": "a,b;c\\d",
+   "max": 24,
+   "out": "a,b;c\\d"
+  },
+  {
+   "in": "\n\n",
+   "max": 24,
+   "out": ""
+  },
+  {
+   "in": "<script>",
+   "max": 14,
+   "out": "script"
+  },
+  {
+   "in": "👩‍👩‍👧 family",
+   "max": 4,
+   "out": "👩‍👩‍"
+  },
+  {
+   "in": "é accent",
+   "max": 2,
+   "out": "é"
+  },
+  {
+   "in": "   ",
+   "max": 5,
+   "out": ""
+  },
+  {
+   "in": "tab\there",
+   "max": 24,
+   "out": "tab here"
+  },
+  {
+   "in": "xxxxxxxxxxxxx y",
+   "max": 14,
+   "out": "xxxxxxxxxxxxx"
+  },
+  {
+   "in": "﻿bom",
+   "max": 24,
+   "out": "﻿bom"
+  }
+ ],
+ "lamp": [
+  {
+   "in": "sos",
+   "text": "SOS",
+   "run": [
+    [
+     1,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     0,
+     3
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     0,
+     3
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     1
+    ]
+   ],
+   "units": 27,
+   "dots": "... --- ..."
+  },
+  {
+   "in": "  hello,  world! ",
+   "text": "HELLO WORLD",
+   "run": [
+    [
+     1,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     0,
+     3
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     0,
+     3
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     0,
+     3
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     0,
+     3
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     0,
+     7
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     0,
+     3
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     0,
+     3
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     0,
+     3
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     0,
+     3
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     1
+    ]
+   ],
+   "units": 111,
+   "dots": ".... . .-.. .-.. --- / .-- --- .-. .-.. -.."
+  },
+  {
+   "in": "ça va 2027",
+   "text": "A VA 2027",
+   "run": [
+    [
+     1,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     0,
+     7
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     0,
+     3
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     0,
+     7
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     0,
+     3
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     0,
+     3
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     0,
+     3
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     1
+    ]
+   ],
+   "units": 107,
+   "dots": ".- / ...- .- / ..--- ----- ..--- --..."
+  },
+  {
+   "in": "🙂",
+   "text": "",
+   "run": [],
+   "units": 0,
+   "dots": ""
+  },
+  {
+   "in": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "text": "XXXXXXXXXXXX",
+   "run": [
+    [
+     1,
+     3
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     0,
+     3
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     0,
+     3
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     0,
+     3
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     0,
+     3
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     0,
+     3
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     0,
+     3
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     0,
+     3
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     0,
+     3
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     0,
+     3
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     0,
+     3
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     0,
+     3
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     3
+    ]
+   ],
+   "units": 165,
+   "dots": "-..- -..- -..- -..- -..- -..- -..- -..- -..- -..- -..- -..-"
+  },
+  {
+   "in": "Hi 5",
+   "text": "HI 5",
+   "run": [
+    [
+     1,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     0,
+     3
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     0,
+     7
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     1
+    ]
+   ],
+   "units": 29,
+   "dots": ".... .. / ....."
+  },
+  {
+   "in": "",
+   "text": "",
+   "run": [],
+   "units": 0,
+   "dots": ""
+  },
+  {
+   "in": "a-b_c",
+   "text": "ABC",
+   "run": [
+    [
+     1,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     0,
+     3
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     0,
+     3
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     1
+    ]
+   ],
+   "units": 31,
+   "dots": ".- -... -.-."
+  },
+  {
+   "in": "the quick 01",
+   "text": "THE QUICK 01",
+   "run": [
+    [
+     1,
+     3
+    ],
+    [
+     0,
+     3
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     0,
+     3
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     0,
+     7
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     0,
+     3
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     0,
+     3
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     0,
+     3
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     0,
+     3
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     0,
+     7
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     0,
+     3
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     3
+    ]
+   ],
+   "units": 125,
+   "dots": "- .... . / --.- ..- .. -.-. -.- / ----- .----"
+  },
+  {
+   "in": "  e  e  ",
+   "text": "E E",
+   "run": [
+    [
+     1,
+     1
+    ],
+    [
+     0,
+     7
+    ],
+    [
+     1,
+     1
+    ]
+   ],
+   "units": 9,
+   "dots": ". / ."
+  },
+  {
+   "in": "ÉCOLE",
+   "text": "COLE",
+   "run": [
+    [
+     1,
+     3
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     0,
+     3
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     0,
+     3
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     0,
+     3
+    ],
+    [
+     1,
+     1
+    ]
+   ],
+   "units": 41,
+   "dots": "-.-. --- .-.. ."
+  }
+ ],
+ "pack": [
+  {
+   "from": "Sam",
+   "say": "lunch?",
+   "packed": "1.U2Ft.bHVuY2g_",
+   "link": "https://officenoun.xyz/ping/#p=1.U2Ft.bHVuY2g_"
+  },
+  {
+   "from": "",
+   "say": "",
+   "packed": "1..",
+   "link": "https://officenoun.xyz/ping/#p=1.."
+  },
+  {
+   "from": "José",
+   "say": "té a las 5 🙂",
+   "packed": "1.Sm9zw6k.dMOpIGEgbGFzIDUg8J-Zgg",
+   "link": "https://officenoun.xyz/ping/#p=1.Sm9zw6k.dMOpIGEgbGFzIDUg8J-Zgg"
+  },
+  {
+   "from": "  Ana  ",
+   "say": "a,b;c\\d",
+   "packed": "1.QW5h.YSxiO2NcZA",
+   "link": "https://officenoun.xyz/ping/#p=1.QW5h.YSxiO2NcZA"
+  },
+  {
+   "from": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "say": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+   "packed": "1.eHh4eHh4eHh4eHh4eHg.eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5",
+   "link": "https://officenoun.xyz/ping/#p=1.eHh4eHh4eHh4eHh4eHg.eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5"
+  },
+  {
+   "from": "<script>",
+   "say": "\n\n",
+   "packed": "1.c2NyaXB0.",
+   "link": "https://officenoun.xyz/ping/#p=1.c2NyaXB0."
+  },
+  {
+   "from": "Mike",
+   "say": "",
+   "packed": "1.TWlrZQ.",
+   "link": "https://officenoun.xyz/ping/#p=1.TWlrZQ."
+  },
+  {
+   "from": "",
+   "say": "kettle's on",
+   "packed": "1..a2V0dGxlJ3Mgb24",
+   "link": "https://officenoun.xyz/ping/#p=1..a2V0dGxlJ3Mgb24"
+  }
+ ],
+ "unpack": [
+  {
+   "in": "#p=1.U2Ft.bHVuY2g_",
+   "out": {
+    "from": "Sam",
+    "say": "lunch?"
+   }
+  },
+  {
+   "in": "p=1.U2Ft.bHVuY2g_",
+   "out": {
+    "from": "Sam",
+    "say": "lunch?"
+   }
+  },
+  {
+   "in": "#p=1..",
+   "out": {
+    "from": "",
+    "say": ""
+   }
+  },
+  {
+   "in": "",
+   "out": null
+  },
+  {
+   "in": "#",
+   "out": null
+  },
+  {
+   "in": "#p=",
+   "out": null
+  },
+  {
+   "in": "#p=1",
+   "out": null
+  },
+  {
+   "in": "#p=1.a",
+   "out": null
+  },
+  {
+   "in": "#p=2.U2Ft.bHVuY2g_",
+   "out": null
+  },
+  {
+   "in": "#p=1.U2Ft.bHVuY2g_.x",
+   "out": null
+  },
+  {
+   "in": "#p=1.%%%.x",
+   "out": null
+  },
+  {
+   "in": "#p=1.U.x",
+   "out": null
+  },
+  {
+   "in": "#p=1./w.x",
+   "out": null
+  },
+  {
+   "in": "#x=1.U2Ft.bHVuY2g_",
+   "out": null
+  },
+  {
+   "in": "#p=1.U2Ft.bHVuY2g_ ",
+   "out": null
+  },
+  {
+   "in": "#p=1.U2Ft.",
+   "out": {
+    "from": "Sam",
+    "say": ""
+   }
+  },
+  {
+   "in": "#p=1..bHVuY2g_",
+   "out": {
+    "from": "",
+    "say": "lunch?"
+   }
+  },
+  {
+   "in": "#p=1.__4.b2s",
+   "out": null
+  },
+  {
+   "in": "#p=1.PGI-U2FtPC9iPgc.eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4",
+   "out": {
+    "from": "b Sam /b",
+    "say": "xxxxxxxxxxxxxxxxxxxxxxxx"
+   }
+  },
+  {
+   "in": "#p=1.Sm9zw6k.dMOpIGEgbGFzIDUg8J-Zgg",
+   "out": {
+    "from": "José",
+    "say": "té a las 5 🙂"
+   }
+  },
+  {
+   "in": "#p=1.wK8.b3Zlcmxvbmc",
+   "out": null
+  },
+  {
+   "in": "#p=1.7aCA.aGFsZiBhIHBhaXI",
+   "out": null
+  },
+  {
+   "in": "#p=1.4oI.Y3V0IHNob3J0",
+   "out": null
+  },
+  {
+   "in": "#p=1.U2F.bHVuY2g",
+   "out": {
+    "from": "Sa",
+    "say": "lunch"
+   }
+  },
+  {
+   "in": "#p=1.U2.bHVuY2g_",
+   "out": {
+    "from": "S",
+    "say": "lunch?"
+   }
+  },
+  {
+   "in": "#p=1.U2Ft.bHVuY2h",
+   "out": {
+    "from": "Sam",
+    "say": "lunch"
+   }
+  }
+ ],
+ "due": [
+  {
+   "key": "5",
+   "now": [
+    2027,
+    1,
+    4,
+    15,
+    30,
+    20
+   ],
+   "out": [
+    2027,
+    1,
+    4,
+    15,
+    35,
+    20
+   ]
+  },
+  {
+   "key": "20",
+   "now": [
+    2027,
+    1,
+    4,
+    15,
+    30,
+    20
+   ],
+   "out": [
+    2027,
+    1,
+    4,
+    15,
+    50,
+    20
+   ]
+  },
+  {
+   "key": "60",
+   "now": [
+    2027,
+    1,
+    4,
+    23,
+    30,
+    0
+   ],
+   "out": [
+    2027,
+    1,
+    5,
+    0,
+    30,
+    0
+   ]
+  },
+  {
+   "key": "9",
+   "now": [
+    2027,
+    1,
+    4,
+    15,
+    30,
+    20
+   ],
+   "out": [
+    2027,
+    1,
+    5,
+    9,
+    0,
+    0
+   ]
+  },
+  {
+   "key": "9",
+   "now": [
+    2027,
+    1,
+    31,
+    23,
+    59,
+    0
+   ],
+   "out": [
+    2027,
+    2,
+    1,
+    9,
+    0,
+    0
+   ]
+  },
+  {
+   "key": "9",
+   "now": [
+    2027,
+    1,
+    4,
+    2,
+    0,
+    0
+   ],
+   "out": [
+    2027,
+    1,
+    5,
+    9,
+    0,
+    0
+   ]
+  },
+  {
+   "key": "9",
+   "now": [
+    2027,
+    12,
+    31,
+    8,
+    0,
+    0
+   ],
+   "out": [
+    2028,
+    1,
+    1,
+    9,
+    0,
+    0
+   ]
+  },
+  {
+   "key": "9",
+   "now": [
+    2028,
+    2,
+    28,
+    12,
+    0,
+    0
+   ],
+   "out": [
+    2028,
+    2,
+    29,
+    9,
+    0,
+    0
+   ]
+  },
+  {
+   "key": "nope",
+   "now": [
+    2027,
+    1,
+    4,
+    15,
+    30,
+    20
+   ],
+   "out": null
+  }
+ ],
+ "ics": [
+  {
+   "atMs": 1799082000000,
+   "say": "call Sam",
+   "nowMs": 1799080800000,
+   "out": "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Office Noun//Ping 1//EN\r\nCALSCALE:GREGORIAN\r\nBEGIN:VEVENT\r\nUID:ping-1799082000000@officenoun.xyz\r\nDTSTAMP:20270104T164000Z\r\nDTSTART:20270104T170000Z\r\nDTEND:20270104T170100Z\r\nSUMMARY:Ping: call Sam\r\nTRANSP:TRANSPARENT\r\nBEGIN:VALARM\r\nACTION:DISPLAY\r\nDESCRIPTION:Ping: call Sam\r\nTRIGGER:PT0S\r\nEND:VALARM\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n"
+  },
+  {
+   "atMs": 1799139600000,
+   "say": "",
+   "nowMs": 1799080800000,
+   "out": "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Office Noun//Ping 1//EN\r\nCALSCALE:GREGORIAN\r\nBEGIN:VEVENT\r\nUID:ping-1799139600000@officenoun.xyz\r\nDTSTAMP:20270104T164000Z\r\nDTSTART:20270105T090000Z\r\nDTEND:20270105T090100Z\r\nSUMMARY:Ping\r\nTRANSP:TRANSPARENT\r\nBEGIN:VALARM\r\nACTION:DISPLAY\r\nDESCRIPTION:Ping\r\nTRIGGER:PT0S\r\nEND:VALARM\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n"
+  },
+  {
+   "atMs": 1814399940000,
+   "say": "a,b;c\\d",
+   "nowMs": 1814396400000,
+   "out": "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Office Noun//Ping 1//EN\r\nCALSCALE:GREGORIAN\r\nBEGIN:VEVENT\r\nUID:ping-1814399940000@officenoun.xyz\r\nDTSTAMP:20270630T230000Z\r\nDTSTART:20270630T235900Z\r\nDTEND:20270701T000000Z\r\nSUMMARY:Ping: a\\,b\\;c\\\\d\r\nTRANSP:TRANSPARENT\r\nBEGIN:VALARM\r\nACTION:DISPLAY\r\nDESCRIPTION:Ping: a\\,b\\;c\\\\d\r\nTRIGGER:PT0S\r\nEND:VALARM\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n"
+  },
+  {
+   "atMs": 1799082000000,
+   "say": "éééééééééééééééééééééééé",
+   "nowMs": 1799080800000,
+   "out": "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Office Noun//Ping 1//EN\r\nCALSCALE:GREGORIAN\r\nBEGIN:VEVENT\r\nUID:ping-1799082000000@officenoun.xyz\r\nDTSTAMP:20270104T164000Z\r\nDTSTART:20270104T170000Z\r\nDTEND:20270104T170100Z\r\nSUMMARY:Ping: éééééééééééééééééééééééé\r\nTRANSP:TRANSPARENT\r\nBEGIN:VALARM\r\nACTION:DISPLAY\r\nDESCRIPTION:Ping: éééééééééééééééééééééééé\r\nTRIGGER:PT0S\r\nEND:VALARM\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n"
+  },
+  {
+   "atMs": 1799082000000,
+   "say": "🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂",
+   "nowMs": 1799080800000,
+   "out": "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Office Noun//Ping 1//EN\r\nCALSCALE:GREGORIAN\r\nBEGIN:VEVENT\r\nUID:ping-1799082000000@officenoun.xyz\r\nDTSTAMP:20270104T164000Z\r\nDTSTART:20270104T170000Z\r\nDTEND:20270104T170100Z\r\nSUMMARY:Ping: 🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂\r\n 🙂🙂🙂🙂🙂🙂🙂🙂🙂\r\nTRANSP:TRANSPARENT\r\nBEGIN:VALARM\r\nACTION:DISPLAY\r\nDESCRIPTION:Ping: 🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂\r\n 🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂\r\nTRIGGER:PT0S\r\nEND:VALARM\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n"
+  },
+  {
+   "atMs": 1799082000000,
+   "say": "  the   oven  ",
+   "nowMs": 1799080800000,
+   "out": "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Office Noun//Ping 1//EN\r\nCALSCALE:GREGORIAN\r\nBEGIN:VEVENT\r\nUID:ping-1799082000000@officenoun.xyz\r\nDTSTAMP:20270104T164000Z\r\nDTSTART:20270104T170000Z\r\nDTEND:20270104T170100Z\r\nSUMMARY:Ping: the oven\r\nTRANSP:TRANSPARENT\r\nBEGIN:VALARM\r\nACTION:DISPLAY\r\nDESCRIPTION:Ping: the oven\r\nTRIGGER:PT0S\r\nEND:VALARM\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n"
+  }
+ ],
+ "fold": [
+  {
+   "in": "short",
+   "out": [
+    "short"
+   ]
+  },
+  {
+   "in": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "out": [
+    "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   ]
+  },
+  {
+   "in": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "out": [
+    "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    " x"
+   ]
+  },
+  {
+   "in": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "out": [
+    "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    " xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    " xxxxxxxxxxx"
+   ]
+  },
+  {
+   "in": "éééééééééééééééééééééééééééééééééééééééé",
+   "out": [
+    "ééééééééééééééééééééééééééééééééééééé",
+    " ééé"
+   ]
+  },
+  {
+   "in": "SUMMARY:🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂",
+   "out": [
+    "SUMMARY:🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂",
+    " 🙂🙂🙂🙂"
+   ]
+  }
+ ],
+ "line": [
+  {
+   "n": 0,
+   "out": "that's one."
+  },
+  {
+   "n": 1,
+   "out": "that's one."
+  },
+  {
+   "n": 2,
+   "out": "received."
+  },
+  {
+   "n": 3,
+   "out": "noted."
+  },
+  {
+   "n": 11,
+   "out": "we'll circle back."
+  },
+  {
+   "n": 12,
+   "out": "received."
+  },
+  {
+   "n": 13,
+   "out": "noted."
+  },
+  {
+   "n": 99,
+   "out": "somebody looked up."
+  },
+  {
+   "n": 100,
+   "out": "that's a hundred. are you alright."
+  },
+  {
+   "n": 101,
+   "out": "we'll circle back."
+  },
+  {
+   "n": 1000,
+   "out": "message is: ping."
+  }
+ ],
+ "bump": [
+  {
+   "tally": null,
+   "now": [
+    2027,
+    1,
+    4
+   ],
+   "out": {
+    "day": 20270104,
+    "n": 1
+   }
+  },
+  {
+   "tally": {
+    "day": 20270104,
+    "n": 3
+   },
+   "now": [
+    2027,
+    1,
+    4
+   ],
+   "out": {
+    "day": 20270104,
+    "n": 4
+   }
+  },
+  {
+   "tally": {
+    "day": 20270103,
+    "n": 9
+   },
+   "now": [
+    2027,
+    1,
+    4
+   ],
+   "out": {
+    "day": 20270104,
+    "n": 1
+   }
+  },
+  {
+   "tally": {
+    "day": 20270104,
+    "n": 0
+   },
+   "now": [
+    2027,
+    1,
+    4
+   ],
+   "out": {
+    "day": 20270104,
+    "n": 1
+   }
+  },
+  {
+   "tally": {
+    "day": 20270104,
+    "n": -2
+   },
+   "now": [
+    2027,
+    1,
+    4
+   ],
+   "out": {
+    "day": 20270104,
+    "n": 1
+   }
+  },
+  {
+   "tally": {
+    "day": 20261231,
+    "n": 40
+   },
+   "now": [
+    2027,
+    1,
+    1
+   ],
+   "out": {
+    "day": 20270101,
+    "n": 1
+   }
+  },
+  {
+   "tally": {
+    "day": 20271231,
+    "n": 999
+   },
+   "now": [
+    2027,
+    12,
+    31
+   ],
+   "out": {
+    "day": 20271231,
+    "n": 1000
+   }
+  }
+ ]
+}

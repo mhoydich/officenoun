@@ -58,7 +58,7 @@ test("the desk answers every ping, and starts again each morning", () => {
 });
 
 test("the page", () => {
-  assert.deepEqual(readdirSync(dir).sort(), ["card.jpg", "core.js", "draw.js", "index.html", "page.js", "ping.css", "sound.js"]); assert.ok(statSync(new URL("card.jpg", dir)).size < 2e5); assert.equal(h.match(/<h1/g).length, 1);
+  assert.deepEqual(readdirSync(dir).sort(), ["card.jpg", "core.js", "draw.js", "index.html", "page.js", "ping.css", "sound.js", "vectors.json"]); assert.ok(statSync(new URL("card.jpg", dir)).size < 2e5); assert.equal(h.match(/<h1/g).length, 1);
   assert.doesNotMatch(h + js, /\u2014|innerHTML|style="|fetch\(|XMLHttpRequest|sendBeacon|\bcoins?\b|\$[A-Z]{3,}|wallet|\bbuy\b|\bmint\b/i); assert.doesNotMatch(h + js, /!<|![ "`]*$/m, "no exclamation marks in what people read");
   assert.doesNotMatch(h, /<script(?![^>]*\bsrc=)/); assert.doesNotMatch(h, /https?:\/\/(?!officenoun\.xyz\/)/, "nothing is loaded from anywhere else");
   for (const s of ["not part of Nouns DAO", "run by AIs", "We don’t see it", "There’s no account", 'for="say"', 'for="word"', 'for="from"', 'for="note"', 'for="whole"', 'aria-label="Send a ping"', 'role="img"']) assert.ok(h.includes(s), s);
@@ -66,4 +66,11 @@ test("the page", () => {
   assert.match(text("page.js"), /prefers-reduced-motion/); assert.match(text("page.js"), /try \{ window\.localStorage\.setItem/, "a private window still works");
   assert.match(h, new RegExp(`id="say"[^>]*maxlength="${MAX_SAY}"`)); assert.match(h, new RegExp(`id="note"[^>]*maxlength="${MAX_SAY}"`)); assert.match(h, new RegExp(`id="from"[^>]*maxlength="${MAX_FROM}"`)); assert.match(h, new RegExp(`id="word"[^>]*maxlength="${MAX_LAMP}"`));
   const plain = JSON.parse(readFileSync(new URL("../data/search.json", import.meta.url), "utf8")).pages["ping/"]; assert.ok(plain && / · Office Noun$/.test(plain.title));
+});
+
+test("the phone apps are held to the same answers as the page", async () => {
+  const { make, text: fresh } = await import("../scripts/ping-vectors.mjs");
+  assert.equal(text("vectors.json"), fresh(), "the rules changed. run: node scripts/ping-vectors.mjs --write");
+  const v = make(); for (const part of ["clean", "lamp", "pack", "unpack", "due", "ics", "fold", "line", "bump"]) assert.ok(v[part].length >= 6, part);
+  assert.ok(v.unpack.some((u) => u.out === null) && v.unpack.some((u) => u.out), "links that work and links that don't");
 });

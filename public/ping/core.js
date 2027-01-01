@@ -1,5 +1,5 @@
 /* Ping's rules, with no page in them. The iPhone and Android apps follow the same ones, and
-   apps/ping/spec/vectors.json is how all three are checked against each other. */
+   vectors.json, beside this file, is how all three are checked against each other. */
 
 export const VERSION = "1", MAX_FROM = 14, MAX_SAY = 24, MAX_LAMP = 12, UNIT_MS = 240;
 export const HOME = "https://officenoun.xyz/ping/";
