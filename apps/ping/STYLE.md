@@ -1,0 +1,106 @@
+# Ping: the look, and the parts
+
+One page for anybody building a Ping, on the web, a phone, or anywhere else.
+
+The web page is the reference. Its look is in `public/ping/ping.css` and `public/ping/draw.js`. The iPhone app follows it in `apps/ping/ios/App/Look.swift` and `Poster.swift`. If this page and the code disagree, the code is right and this page needs fixing.
+
+## The idea
+
+A signal, printed in two inks.
+
+Cream paper with a little grain. Pink halftone dots for what travels. A teal line screen for what you press. Black for type. Cyan is a second voice, used a little.
+
+It should look like a cheap print that came back slightly out of register, and it should feel like one button.
+
+## Inks
+
+| Ink | Value | What it's for |
+| --- | --- | --- |
+| Paper | `#f1e9d8` | The ground, always |
+| Card | `#fbf6ea` | Boxes you type in, tickets, receipts |
+| Black | `#25242a` | Type, rules, the filled button |
+| Pink | `#e8246f` | The rings, the count, the mark sounding now |
+| Teal | `#1f7a78` | The circle you press, the lamp, "on" |
+| Cyan | `#1596d6` | A short bar, a focus ring, one outline |
+| Soft | `#5b5548` | Quiet reading text, small labels |
+| Rule | `#cfc5ae` | Hairlines, marks still waiting |
+
+How they're used:
+
+- The ground is always the paper. Never pure white, and no dark mode that loses the paper. The iPhone app is fixed to the light appearance for this reason.
+- Shapes are filled with halftone dots or parallel lines, not flat colour. Dots for what travels, lines for what you press. Flat colour is kept for type and the four small chips.
+- Where two inks cross they darken, the way overprinted ink does (`multiply`). Every second layer sits a point or two out of register.
+- Nothing glows. No gradient washes, no shadows, no rounded cards. Boxes have square corners and a 2 point black rule.
+
+Measured against the paper:
+
+| Ink on paper | Contrast | So |
+| --- | --- | --- |
+| Black | 12.7 to 1 | Any text |
+| Soft | 6.1 to 1 | Any text |
+| Teal | 4.2 to 1 | Large type and numerals only |
+| Pink | 3.5 to 1 | Large type and numerals only |
+| Cyan | 2.7 to 1 | Never type. Put black on a cyan block instead (4.7 to 1) |
+
+## The poster
+
+The first screen is a poster, drawn from these numbers on a sheet 1080 wide and 1350 tall:
+
+- Centre at 540, 640. The circle you press has a radius of 150.
+- Three rings of dots, from 214 to 268, 330 to 384 and 446 to 500, each fainter than the last (1, 0.8, 0.6).
+- Dots sit on a grid 15 apart, tilted 0.26 radians.
+- The line screen in the middle is turned 0.6 radians the other way, one line every 11.
+- A press sends one ring of dots outward, the lines thicken for a third of a second, and the count in the corner goes up by one. That is the whole animation.
+
+The word PING and the count are drawn as bent lines, not typeset, so they look the same everywhere.
+
+## Lettering
+
+- **Reading text** is Jost 500 and 700 on the web, served from `/lights/`, and the system's own face in the apps, so it grows with the size people have chosen. Never smaller than 15.
+- **Labels** are small, wide, letterspaced capitals, like a plate number in the corner of a print. In the apps that's the system face at its expanded width.
+- **Numerals** are very large and tight, one per plate: a count, a time, a plate number. In the apps that's the system face at its compressed width.
+- Fonts are never fetched from somebody else's server.
+
+On the design boards, Bebas Neue stands in for "compressed" and Michroma for "expanded". They are stand-ins. Nothing ships with them.
+
+## The ten parts
+
+1. **The button.** One circle. The whole ring is the target and it is never smaller than 44 points. Press for a ping, hold half a second for a long one.
+2. **The count.** Today's count, top right, and one line from the desk under the poster. Both start again each morning. No streaks and no scores.
+3. **The four inks.** Navigation is the printer's colour bar: four squares for four plates (Ping, Later, Lamp, Send), with a black rule under the one you're on. Swiping works too.
+4. **The ticket.** A ping asked for later: the time, huge, and a few words. It can be put in the calendar or taken off. The phone keeps it.
+5. **The tape.** Morse as punched tape. Marks already sent are black, the one sounding now is pink, the rest wait in the rule colour.
+6. **The channel switch.** One row for each way a ping can arrive. On is printed in lines, off is bare paper. Public is a word on the row, not a colour. (From Ping 2.)
+7. **The receipt.** What arrives from somebody else. It always says a name is only a name, and it never plays by itself.
+8. **Away from the app.** A countdown on the Lock Screen, today's count on the Home Screen, and one round button for Control Center, the Action button and the wrist. (After the first build.)
+9. **One press.** Anything the app does is one press from the first screen.
+10. **Three senses.** Every state has a light, a sound and a feel, and each works alone.
+
+## Sound and touch
+
+Sounds are plain sine tones made on the spot. No recordings.
+
+| Sound | Made of |
+| --- | --- |
+| A ping | 880 Hz for 0.34 s, with 1320 Hz over it for 0.2 s |
+| A long one | 660 Hz for 0.3 s, then 880 Hz for 0.6 s with 1320 Hz over it |
+| A lamp mark | 700 Hz for the length of the mark |
+
+The lamp's unit is 240 ms, so its fastest flash is about twice a second. The tests fail if it ever reaches three.
+
+On iPhone a ping is a medium tap, a long one is the "success" pattern, and lamp marks are light for a dot and heavy for a dash. Sound follows the silent switch.
+
+## Voice
+
+The desk answers in lower case, deadpan, with a full stop: "received." "that's one." "logged. nobody panic." The full list is in `public/ping/vectors.json` and every build uses the same lines.
+
+Plain and friendly everywhere else. No exclamation marks, no hype.
+
+## What every build holds to
+
+- Targets are at least 44 points.
+- Everything still works at the largest text size, and reads aloud in a sensible order.
+- Reduce Motion stills the rings. The count and the desk's line still change.
+- Nothing flashes faster than twice a second. The lamp lights only the circle unless somebody asks for the whole screen.
+- No sign-in, no ads, no trackers and nothing to buy in the first build.
+- No coin goes on Ping or next to it.
