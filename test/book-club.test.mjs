@@ -27,7 +27,7 @@ test("what should we read next: it goes on hold, whatever it is", () => {
   for (const [, l] of QUEUE) { assert.equal(l, l.toLowerCase()); assert.doesNotMatch(l, /'|\u2014|!/); } assert.deepEqual(queueFor("Dune"), queueFor(" dune ")); assert.ok(new Set(["Dune", "Neuromancer", "Kindred", "Solaris", "1984", "Ubik", "Contact", "Foundation", "Hyperion", "Blindsight"].map((t) => queueFor(t)[0])).size >= 3);
 });
 test("words go into as few lines as they'll fit, and none of them's dropped", () => {
-  const m = (s) => s.length * 10; for (const b of BOOKS) { const L = wrap(m, b.line, 300, 6); assert.ok(L && L.every((l) => m(l) <= 300), b.line); assert.equal(L.join(" "), b.line); } assert.equal(wrap(m, "abcdefghij", 50, 3), null); assert.deepEqual(wrap(m, "one two", 400, 3), ["one two"]);
+  const m = (s) => s.length * 10; for (const b of BOOKS) { const L = wrap(m, b.line, 300, 6); assert.ok(L && L.every((l) => m(l) <= 300), b.line); assert.equal(L.join(" "), b.line); } assert.equal(wrap(m, "abcdefghij", 50, 3), null); assert.deepEqual(wrap(m, "one two", 400, 3), ["one two"]); assert.deepEqual(wrap((t) => t.length * (t.startsWith("he") ? 11 : 10), "he made somebody, and then he left the room.", 200, 3), ["he made somebody,", "and then he", "left the room."]);
 });
 test("it's a page like the others", () => {
   assert.deepEqual(readdirSync(dir).sort(), ["art", "books.js", "card.jpg", "club.css", "index.html", "page.js", "scene.js"]); assert.ok(statSync(new URL("card.jpg", dir)).size < 2e5); assert.equal(h.match(/<h1/g).length, 1); assert.ok(h.match(/<title>(.*?)<\/title>/)[1].length <= 90);
