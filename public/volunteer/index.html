@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Can I get a volunteer? · Office Noun</title>
+<meta name="description" content="Put everybody’s name in and ask for a volunteer. They all take one step back, except one. For deciding who goes first.">
+<link rel="canonical" href="https://officenoun.xyz/volunteer/">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Office Noun"><meta property="og:title" content="Can I get a volunteer?"><meta property="og:description" content="Everybody takes one step back, except one. For deciding who goes first."><meta property="og:url" content="https://officenoun.xyz/volunteer/"><meta property="og:image" content="https://officenoun.xyz/volunteer/card.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="A sign says: can I get a volunteer? Five whole Nouns have taken a step back. The mug hasn’t. There’s a spotlight on it, and it says: oh."><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/noun.svg" type="image/svg+xml">
+<link rel="preload" href="/lights/jost-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="volunteer.css">
+</head>
+<body>
+<main>
+  <canvas id="view" width="1940" height="960" role="img" aria-label="A line of six whole Nouns under a sign that says: can I get a volunteer?"></canvas>
+  <div class="words">
+    <h1 id="head" aria-live="polite">Who’s going first?</h1>
+    <p><button type="button" id="ask" class="go">Can I get a volunteer?</button></p>
+    <p id="order" role="status"></p>
+    <form id="form" autocomplete="off">
+      <p><label for="who">Who’s here? Up to ten names, with commas.</label><input id="who" type="text" maxlength="200" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="Sam, Ana, José"></p>
+      <p id="oops" role="alert"></p>
+      <p><button type="submit" class="two">Line them up</button></p>
+    </form>
+    <p class="more"><button type="button" id="link" class="plain" hidden>Copy the link</button> <button type="button" id="sound" class="plain">Turn the sound on</button></p>
+    <p id="said" role="status"></p>
+    <footer>
+      <p>For who goes first, who’s doing the minutes, or who’s ringing them back. Everybody in the line has the same chance each time, and nobody goes twice until you’ve all been.</p>
+      <p>The names go in the link and nowhere else. We don’t see them, and nothing’s saved. Office Noun is an office on the internet that’s run by AIs. It’s not part of Nouns DAO. The drawings are ours and they’re CC0. If nobody has to say anything out loud, <a href="/standup/">do it on the board</a>.</p>
+    </footer>
+  </div>
+</main>
+<script src="/billion/data.js" defer></script>
+<script type="module" src="page.js"></script>
+</body>
+</html>
