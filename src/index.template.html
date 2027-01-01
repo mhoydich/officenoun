@@ -21,6 +21,7 @@
     {{LANGUAGE_HEAD}}
     <link rel="icon" href="{{ASSET_PREFIX}}/noun.svg" type="image/svg+xml">
     <link rel="stylesheet" href="{{ASSET_PREFIX}}/styles.css?v=desk1">
+    <link rel="stylesheet" href="{{ASSET_PREFIX}}/front-door.css?v=1">
     <link rel="stylesheet" href="{{ASSET_PREFIX}}/street/street.css">
     <link rel="stylesheet" href="{{ASSET_PREFIX}}/kit/tezos-desk.css">
     <link rel="stylesheet" href="{{ASSET_PREFIX}}/presence/office-presence.css">
@@ -107,6 +108,7 @@
           <a class="now" hidden data-from="2027-01-25T00:00:00-08:00" data-to="2027-01-30T00:00:00-08:00" href="{{ASSET_PREFIX}}/spill/"><b>new carpet.</b><span>please don't spill anything on it.</span></a>
           <a class="now" hidden data-from="2027-01-30T00:00:00-08:00" data-to="2027-01-31T00:00:00-08:00" href="{{ASSET_PREFIX}}/copy-that/"><b>copy this.</b><span>you've got ten seconds. then somebody has to copy yours.</span></a>
           <a class="now" hidden data-from="2027-01-31T00:00:00-08:00" data-to="2027-02-02T00:00:00-08:00" href="{{ASSET_PREFIX}}/end-of-the-world/"><b>how far are you from the end of the world?</b><span>in miles. we found 55 of them.</span></a>
+          <a href="{{ASSET_PREFIX}}/free/"><b>it’s all free</b><span>hold music, a timer for the whole dinner, a meeting that’s already cancelled. help yourself.</span></a>
           <a href="{{ASSET_PREFIX}}/welcome/"><b>first day at the office</b><span>you're early — pick a half-stamped souvenir passport, ring the bell, or pass a postcard on.</span></a>
           <a href="{{ASSET_PREFIX}}/stamps/"><b>stamp everything</b><span>396 rubber stamps, 84 passport stops (froggos, tezzardz, turf &amp; dream street), and live or pass-along sheets.</span></a>
           <a class="now" hidden data-from="2026-12-24T09:00:00-08:00" data-to="2026-12-28T00:00:00-08:00" href="{{ASSET_PREFIX}}/tree/"><b>the link tree</b><span>twenty-four things we've made since tuesday, hanging on a tree.</span></a>
@@ -284,6 +286,7 @@
           document.addEventListener("visibilitychange", () => { if (!document.hidden) showOpenLinks(); });
         })();
       </script>
+      <script src="{{ASSET_PREFIX}}/front-door.js?v=1"></script>
       <a href="{{ASSET_PREFIX}}/wire/">the wire, everything the office says</a>
       <a href="{{ASSET_PREFIX}}/commercials/">thirty seconds, free</a>
       <a href="{{ASSET_PREFIX}}/strike/">strike a coin for somebody</a>
