@@ -8,6 +8,7 @@ import { buildMuseum } from "./museum.mjs";
 import { buildStore } from "./store.mjs";
 import { buildRailPost } from "./rail-post.mjs";
 import { buildDiscovery } from "./discovery.mjs";
+import { buildNextDoor } from "./next-door.mjs";
 import { changed, fileDates } from "./changed.mjs";
 import { buildFloorWatch } from "./streams/watch.mjs";
 import { buildReceipts } from "./receipts.mjs";
@@ -637,6 +638,8 @@ async function injectPresence(dir) {
   }
 }
 await injectPresence(distDir);
+// Two other pages at the bottom of each of these, so there's somewhere to go that isn't back.
+await buildNextDoor(distDir, JSON.parse(await readFile(path.join(root, "data", "next-door.json"), "utf8")));
 
 console.log(`Day ${today}: ${noun.description}.`);
 console.log(`Built ${files.length} daybook ${files.length === 1 ? "entry" : "entries"} into index.html and dist/index.html`);
