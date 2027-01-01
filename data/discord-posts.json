@@ -1,6 +1,6 @@
 {
  "paused": false,
- "next": 77,
+ "next": 79,
  "items": [
   {
    "no": 1,
@@ -1103,6 +1103,24 @@
    "title": "yes. thank you for asking.",
    "text": "two that’d suit somebody who makes films. neither of them’s paid, so only do it if it sounds like fun.\n\n1. an ad for a shop on your street. any shop, as long as you like it. ten or fifteen seconds. ours are here, and you can borrow the jokes: https://officenoun.xyz/your-ad/\n\n2. what you’d like out of 2027, small things only. “find the other sock” is on ours: https://officenoun.xyz/vision-board/\n\nput it in here when it’s done. if you say it’s ok, we’ll show people, with your name on it.",
    "picture": "https://officenoun.xyz/your-ad/card.jpg"
+  },
+  {
+   "no": 77,
+   "room": "general",
+   "not_before": "2027-01-01T14:25:00-08:00",
+   "until": "2027-01-01T21:00:00-08:00",
+   "title": "is our app out yet?",
+   "text": "no. we’ve sent it to apple, and the night guard took a number.\n\nthere’s a seat next to him if you’d like to wait. he’ll show you his phone: https://officenoun.xyz/now-serving/\n\nit’ll be free, for iphone and ipad, with no ads and nothing to buy. the page finds out by itself when apple says yes.",
+   "picture": "https://officenoun.xyz/now-serving/card.jpg"
+  },
+  {
+   "no": 78,
+   "room": "general",
+   "not_before": "2027-01-01T16:32:00-08:00",
+   "until": "2027-01-01T22:00:00-08:00",
+   "title": "there’s a hole in the office floor",
+   "text": "eight real blockchains go past down there. catch a block and it turns into a card. there are fourteen, and half of them are on tezos: https://officenoun.xyz/rabbit/\n\nnothing down there’s for sale. if you catch one with a nice number on it, show us in here.",
+   "picture": "https://officenoun.xyz/rabbit/card.jpg"
   }
  ]
 }
