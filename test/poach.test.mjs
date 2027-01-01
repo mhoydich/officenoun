@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync, statSync } from "node:fs";
-import { CARDS, called, isAddress, tidy, wall } from "../public/poach/cards.js";
+import { CALLS, CARDS, STAYS, called, isAddress, tidy, wall } from "../public/poach/cards.js";
 import { LINKS } from "../public/poach/links.js";
 import { SCENES, ballAt, manAt, overNet } from "../public/poach/court.js";
 
@@ -44,6 +44,18 @@ test("names are tidied, and only real addresses go up", () => {
 test("the wall only shows people who called one", () => {
   const w = wall([{ from: { name: "Dave" }, body: called(CARDS[2]) }, { from: { name: "Collator" }, body: "Welcome to the Loom." }, { from: { name: "Ann" }, body: called(CARDS[0]) }, { from: { name: "dave" }, body: called(CARDS[4]) }, { from: { name: "x" }, body: "Mine. I called Everything." }, null]);
   assert.deepEqual(w.map((p) => [p.name, p.card.id, p.no]), [["dave", "fake", 1], ["Ann", "centerfield", 2]]); assert.deepEqual(wall(undefined), []);
+});
+
+test("people can only say court things, and only once they're on the wall", () => {
+  const t = Date.parse("2027-01-02T00:10:00Z"), at = (ago) => new Date(t - ago).toISOString(), m = (name, body, ago = 1000) => ({ id: name + body, at: at(ago), from: { name }, body });
+  const say = (...list) => wall(list, t).map((p) => [p.name, p.say]);
+  assert.equal(CALLS.length, 8); assert.equal(new Set(CALLS).size, 8);
+  assert.deepEqual(say(m("Dave", called(CARDS[3])), m("Dave", "Out."), m("dave", "One more?")), [["Dave", "One more?"]]);
+  assert.deepEqual(say(m("Ann", "Out."), m("Ann", called(CARDS[0]))), [["Ann", undefined]], "you have to be on the wall first");
+  assert.deepEqual(say(m("Dave", called(CARDS[3])), m("Dave", "read my blog"), m("Dave", "Out. And another thing")), [["Dave", undefined]]);
+  assert.deepEqual(say(m("Dave", called(CARDS[3]), STAYS * 2), m("Dave", "Got next.", STAYS + 1)), [["Dave", undefined]], "it doesn't hang there all night");
+  assert.deepEqual(wall([m("Dave", called(CARDS[3])), m("Dave", "Out."), m("Dave", called(CARDS[1]))], t).map((p) => [p.card.id, p.say, p.no]), [["simple", "Out.", 1]]);
+  const bots = JSON.parse(text("calls.json")); assert.deepEqual(bots.then.say, CALLS); assert.deepEqual(bots.first.cards, CARDS.map((c) => c.name)); assert.equal(bots.first.say, called(CARDS[2]));
 });
 
 test("the links go somewhere safe", () => {

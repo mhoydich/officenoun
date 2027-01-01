@@ -1,7 +1,7 @@
 /* The page: play the point, call it, put a name on the card, save it, and join the wall if you like.
    Nothing is kept about anybody except what they choose to put on the public board. CC0. */
 import { SCENES, draw, kit, setFace } from "./court.js";
-import { CARDS, ROOM, BOARD, tidy, isAddress, called, wall } from "./cards.js";
+import { CALLS, CARDS, ROOM, BOARD, tidy, isAddress, called, wall } from "./cards.js";
 import { LINKS } from "./links.js";
 const $ = (id) => document.getElementById(id), still = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const pic = (src) => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
@@ -57,18 +57,26 @@ async function post(name, body) {
   const r = await fetch(BOARD, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ action: "append", to: ROOM, from: { name, kind: "human" }, kind: "note", body }) }), j = await r.json().catch(() => ({}));
   if (r.status === 429) throw new Error("There’s a line. Give it a few minutes and try again."); if (!r.ok || !(j.message?.seq > 0)) throw new Error("That didn’t go up. Try again in a minute."); return j.message;
 }
-let board = [], own = null;
+let board = [], own = [], me = "", heard = null;
 async function look() {
   try { const r = await fetch(`${BOARD}?to=${encodeURIComponent(ROOM)}&limit=200`); board = (await r.json()).messages ?? []; } catch { /* show what we've got */ }
   hang();
 }
 function hang() {
-  const list = wall(own && !board.some((m) => m?.id && m.id === own.id) ? [...board, own] : board); if (!K) return; $("nobody").hidden = list.length > 0; $("wall").replaceChildren(...list.slice(-40).reverse().map((w) => { const li = document.createElement("li"), c = document.createElement("canvas"), s = document.createElement("span"); c.width = c.height = 34; c.style.setProperty("--c", TINT[w.card.id]); c.getContext("2d").drawImage(K[w.card.who].rim, 0, 1); s.textContent = w.card.name; li.append(c, w.name, s); return li; }));
+  const list = wall([...board, ...own.filter((o) => !board.some((m) => m?.id === o.id))]); if (!K) return; $("nobody").hidden = list.length > 0;
+  $("wall").replaceChildren(...list.slice(-40).reverse().map((w) => {
+    const li = document.createElement("li"), c = document.createElement("canvas"), s = document.createElement("span"); c.width = c.height = 34; c.style.setProperty("--c", TINT[w.card.id]); c.getContext("2d").drawImage(K[w.card.who].rim, 0, 1); s.textContent = w.card.name; li.append(c, w.name, s);
+    if (w.say) { const q = document.createElement("q"); q.textContent = w.say; if (heard && !heard.has(w.said)) q.className = "new"; li.prepend(q); } return li;
+  }));
+  const fresh = heard && list.some((w) => w.say && !heard.has(w.said)); heard = new Set([...(heard ?? []), ...list.map((w) => w.said).filter(Boolean)]); if (fresh && sound) pop(true);
 }
 $("up").addEventListener("click", async () => {
   const who = tidy($("who").value); if (!who) { $("upsaid").textContent = "Put a name on the card first. A nickname’s fine."; $("who").focus(); return; }
-  $("up").disabled = true; $("upsaid").textContent = "Going up."; try { own = await post(who, called(mine)); hang(); $("upsaid").textContent = "You’re up."; setTimeout(look, 12000); } catch (e) { $("upsaid").textContent = e.message; $("up").disabled = false; }
+  $("up").disabled = true; $("upsaid").textContent = "Going up."; try { own.push(await post(who, called(mine))); me = who; hang(); $("upsaid").textContent = "You’re up. Scroll down and say something."; $("talk").hidden = false; } catch (e) { $("upsaid").textContent = e.message; $("up").disabled = false; }
 });
+for (const say of CALLS) { const b = document.createElement("button"); b.type = "button"; b.textContent = say; b.addEventListener("click", async () => {
+  const all = [...$("calls").children]; all.forEach((x) => { x.disabled = true; }); try { own.push(await post(me, say)); hang(); $("talked").textContent = "Everybody on this page can see that."; } catch (e) { $("talked").textContent = e.message; } setTimeout(() => all.forEach((x) => { x.disabled = false; }), 1500);
+}); $("calls").append(b); }
 $("send").addEventListener("submit", async (e) => {
   e.preventDefault(); const a = $("tz").value.trim(), b = e.submitter ?? $("send").querySelector("button"); if (!isAddress(a)) { $("sent").textContent = "That doesn’t look like a Tezos address. It starts with tz and it’s 36 characters long."; return; }
   b.disabled = true; $("sent").textContent = "Sending it over."; try { await post("somebody at the court", `Please send ${(mine ?? CARDS[at]).name} to ${a}`); $("sent").textContent = `Got it. ${(mine ?? CARDS[at]).name} will turn up in that wallet, and we do these by hand, so give it a day.`; } catch (x) { $("sent").textContent = x.message; b.disabled = false; }
@@ -79,5 +87,5 @@ if (location.hostname.endsWith(".pages.dev")) { const c = $("code").querySelecto
 $("scan").addEventListener("click", () => $("code").showModal()); $("shut").addEventListener("click", () => $("code").close()); $("code").addEventListener("click", (e) => { if (e.target === $("code")) $("code").close(); });
 
 show(at); setFace("800 168px 'Barlow Condensed',sans-serif");
-pic("nouns.png").then((i) => { K = kit(i); look(); setInterval(() => { if (!document.hidden) look(); }, 20000); requestAnimationFrame(frame); });
+pic("nouns.png").then((i) => { K = kit(i); look(); let near = false, tick = 0; new IntersectionObserver((e) => { near = e[e.length - 1].isIntersecting; if (near) look(); }).observe($("people")); setInterval(() => { if (!document.hidden && (near || ++tick % 5 === 0)) look(); }, 6000); requestAnimationFrame(frame); });
 document.fonts.load("800 168px 'Barlow Condensed'", "1");

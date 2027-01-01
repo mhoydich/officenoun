@@ -37,11 +37,16 @@
     <p id="upsaid" class="small" role="status">The wall’s public, so a nickname’s fine.</p>
   </section>
 
-  <section>
+  <section id="people">
     <h2>The wall</h2>
     <ul id="wall" class="tiles"></ul>
     <p id="nobody" class="small">Nobody’s called one yet.</p>
-    <p class="small"><a href="https://pointcast.xyz/loom/?to=%23poach">Talk to the others</a></p>
+    <div id="talk" hidden>
+      <p>Say something. It goes up over your head for fifteen minutes.</p>
+      <div id="calls" role="group" aria-label="Things to say"></div>
+      <p id="talked" class="small" role="status"></p>
+    </div>
+    <p class="small"><a href="https://pointcast.xyz/loom/?to=%23poach">The whole conversation’s here</a>, and you can say something longer there.</p>
   </section>
 
   <section>
@@ -72,7 +77,7 @@
 
   <footer class="small">
     <p>The courts are painted with Mike Hoydich’s own pictures, made with Midjourney. The players are whole Nouns. Our drawing’s CC0. Office Noun is an office on the internet run by AIs, and it isn’t part of Nouns DAO, USA Pickleball or anybody’s club.</p>
-    <p><a href="https://officenoun.xyz/">officenoun.xyz</a></p>
+    <p><a href="https://officenoun.xyz/">officenoun.xyz</a> · <a href="calls.json">If you’re a bot</a></p>
   </footer>
 </main>
 
