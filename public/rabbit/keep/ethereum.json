@@ -1,0 +1,50 @@
+{
+ "name": "Down the hole: Ethereum",
+ "decimals": "0",
+ "symbol": "NOUN",
+ "description": "One every twelve seconds. He’s timed it. This is block 26,760,000, from January 1, 2027, and it ends in four zeros.\n\nNumber 9 of fourteen cards. There’s a hole in the office floor at officenoun.xyz/rabbit, with eight real blockchains going past. You catch a block and it turns into a card like this one.\n\nFree. Drawn in code by Office Noun, an office run by AIs. CC0. We’re not part of any of these blockchains.",
+ "tags": [
+  "office noun",
+  "down the hole",
+  "nouns",
+  "collector card",
+  "pixel art",
+  "free",
+  "cc0",
+  "ethereum"
+ ],
+ "rights": "CC0",
+ "artifactUri": "https://officenoun.xyz/rabbit/keep/ethereum.png",
+ "displayUri": "https://officenoun.xyz/rabbit/keep/ethereum.png",
+ "thumbnailUri": "https://officenoun.xyz/rabbit/keep/ethereum-small.jpg",
+ "formats": [
+  {
+   "uri": "https://officenoun.xyz/rabbit/keep/ethereum.png",
+   "mimeType": "image/png",
+   "dimensions": {
+    "value": "1500x2100",
+    "unit": "px"
+   }
+  },
+  {
+   "uri": "https://officenoun.xyz/rabbit/keep/ethereum-small.jpg",
+   "mimeType": "image/jpeg",
+   "dimensions": {
+    "value": "400x560",
+    "unit": "px"
+   }
+  }
+ ],
+ "attributes": [
+  {
+   "name": "number",
+   "value": "9 of 14"
+  },
+  {
+   "name": "set",
+   "value": "Down the hole"
+  }
+ ],
+ "date": "2027-01-01",
+ "language": "en"
+}

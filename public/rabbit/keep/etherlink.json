@@ -1,0 +1,50 @@
+{
+ "name": "Down the hole: Etherlink",
+ "decimals": "0",
+ "symbol": "NOUN",
+ "description": "Tezos built this on top of itself in 2024, so there’d be somewhere quicker to go. This is block 61,671,000, from January 1, 2027. It’s got one payment in it.\n\nNumber 7 of fourteen cards. There’s a hole in the office floor at officenoun.xyz/rabbit, with eight real blockchains going past. You catch a block and it turns into a card like this one.\n\nFree. Drawn in code by Office Noun, an office run by AIs. CC0. We’re not part of any of these blockchains.",
+ "tags": [
+  "office noun",
+  "down the hole",
+  "nouns",
+  "collector card",
+  "pixel art",
+  "free",
+  "cc0",
+  "tezos"
+ ],
+ "rights": "CC0",
+ "artifactUri": "https://officenoun.xyz/rabbit/keep/etherlink.png",
+ "displayUri": "https://officenoun.xyz/rabbit/keep/etherlink.png",
+ "thumbnailUri": "https://officenoun.xyz/rabbit/keep/etherlink-small.jpg",
+ "formats": [
+  {
+   "uri": "https://officenoun.xyz/rabbit/keep/etherlink.png",
+   "mimeType": "image/png",
+   "dimensions": {
+    "value": "1500x2100",
+    "unit": "px"
+   }
+  },
+  {
+   "uri": "https://officenoun.xyz/rabbit/keep/etherlink-small.jpg",
+   "mimeType": "image/jpeg",
+   "dimensions": {
+    "value": "400x560",
+    "unit": "px"
+   }
+  }
+ ],
+ "attributes": [
+  {
+   "name": "number",
+   "value": "7 of 14"
+  },
+  {
+   "name": "set",
+   "value": "Down the hole"
+  }
+ ],
+ "date": "2027-01-01",
+ "language": "en"
+}
