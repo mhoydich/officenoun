@@ -1,0 +1,18 @@
+There's no sign-in, no demo account and nothing to buy. The app makes no network connection at all.
+
+Ping is one signal sent four ways. The four coloured squares along the bottom are the four plates, and you can swipe between them.
+
+1. Ping (black). Press the big circle. A ring of dots travels out, it plays a short tone and a haptic, and a line of text appears under the drawing ("that's one.", "received."). The number at the top right is today's count. Hold the circle for half a second for a long one, with a different tone.
+2. Later (blue). Type a few words or none, then tap "in 5 minutes". iOS asks whether Ping may send notifications. That's the only permission the app asks for, and only here. The ping appears in a list with "Put it in my calendar" and "Take it off". Go to the Home Screen and the notification arrives by itself. The device schedules it. There's no server. "Put it in my calendar" opens Apple's own event page (EKEventEditViewController), so the app never reads or writes the calendar itself and asks for no calendar access.
+3. Lamp (green). Type SOS and tap "Flash it". The circle lights in Morse, with a beep and a haptic for each mark. "Light the whole screen" makes the background flash too. The fastest it flashes is about twice a second (a 240 ms unit), and with Reduce Motion on only the circle lights. Stop ends it.
+4. Send (pink). Type a name and a few words and tap "Send the link". That opens the share sheet with a link to https://officenoun.xyz/ping/ that carries the name and the words in the part after the #. Nothing is uploaded. To see one arrive: copy a link made here, then tap Paste under "Got one?". The first plate shows "A ping from …" with a "Hear it" button. The name is whatever the sender typed, and the card says so.
+
+Siri and Shortcuts: "Send a Ping" opens the app and sends one. "Ping Me Later" books a notification for a number of minutes from now.
+
+Sound follows the ring switch. With the phone on silent, a ping is seen and felt.
+
+Data: nothing is collected. Today's count and the last name typed are kept in the app's own settings on the device.
+
+Age range: where a law wants it, as in California, the app asks the device once for an age range (Declared Age Range) and drops the answer. Nothing in the app opens or closes by age. It's for a general audience and isn't aimed at children.
+
+The drawing, the sounds and the words are ours. Office Noun's characters come from Nouns artwork, which is CC0. The app doesn't mention, link to or trade any cryptocurrency.
