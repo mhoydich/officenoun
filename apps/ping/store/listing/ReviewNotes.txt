@@ -1,4 +1,4 @@
-There's no sign-in, no demo account and nothing to buy. The app makes no network connection at all.
+There's no sign-in, no demo account and nothing to buy. The app's own code makes no network connection. When a ping's link is shared, iOS may load a preview of that link from officenoun.xyz, as it does for any link.
 
 Ping is one signal sent four ways. The four coloured squares along the bottom are the four plates, and you can swipe between them.
 
