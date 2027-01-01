@@ -1,0 +1,12 @@
+@font-face{font-family:Jost;font-weight:700;font-display:swap;src:url(/lights/jost-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:Jost;font-weight:500;font-display:swap;src:url(/lights/jost-latin-500-normal.woff2) format("woff2")}
+*{box-sizing:border-box;min-width:0}html{-webkit-text-size-adjust:100%;color-scheme:light}
+body{margin:0;background:#13204d;color:#fff6dc;font:500 19px/1.4 Jost,Futura,"Trebuchet MS",sans-serif;overflow-x:clip}
+main{width:min(1120px,100%);margin:auto;padding:0 0 48px;display:grid;grid-template-columns:minmax(0,1fr)}
+#view{display:block;width:100%;height:auto;aspect-ratio:120/100;touch-action:pan-y;cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+.words{padding:14px 16px 0}h1{font-size:clamp(33px,9vw,60px);line-height:1;letter-spacing:-.02em;margin:0 0 10px;text-wrap:balance}h2{font-size:26px;line-height:1.1;margin:30px 0 8px;text-wrap:balance}p{margin:0 0 12px;text-wrap:pretty}
+#answer{min-height:82px;font-size:20px}#answer b{display:block;color:#ffd35c;font-size:22px;line-height:1.25}#next{color:#c3d0f7;min-height:27px}
+button{font:700 19px Jost,Futura,sans-serif;color:#13204d;background:#ffb81f;border:0;border-radius:0;min-height:52px;padding:10px 16px;cursor:pointer;touch-action:manipulation}button:hover{background:#ffcf5c}button:disabled{opacity:.45;cursor:default}.two{background:none;color:#fff6dc;box-shadow:inset 0 0 0 3px #8fb4ff}.two:hover{background:#22336e}.two[aria-pressed=true]{background:#c92c12;box-shadow:none}.go{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 12px}#twice,#today{grid-column:1/-1}
+#others{list-style:none;margin:0 0 20px;padding:0;background:#fffaf0;color:#13204d}#others li{border-bottom:2px solid #bcd0ee}#others button{display:grid;grid-template-columns:76px minmax(0,1fr);width:100%;text-align:left;background:none;color:inherit;padding:8px 12px;font-weight:500;line-height:1.25}#others button:hover{background:#ffeecb}#others b{grid-row:1/3;align-self:center;color:#c92c12;font-size:20px}#others .name{font-weight:700;font-size:20px}#others .name::first-letter{text-transform:uppercase}#others .who{font-size:17px;color:#33488f}
+a{color:#ffd35c}footer{margin-top:28px;font-size:17px;color:#a9bbf0}:focus-visible{outline:3px solid #ff9fb0;outline-offset:3px}[hidden]{display:none!important}
+@media(min-width:860px){main{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:40px;padding:40px 24px 48px;align-items:start}#view{position:sticky;top:40px}.words{padding:0}}
