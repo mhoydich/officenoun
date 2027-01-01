@@ -1,0 +1,39 @@
+/* new year's day, from the couch. the office watches what it made last night. 704 by 720, the right-hand side of the channel */
+import { grid } from "/returns/art.js";
+export const W = 704, H = 720, Z = 5;
+const sd = (n) => { const s = Math.sin(n * 127.1 + 11.7) * 43758.5453; return s - Math.floor(s); }, cl = (k) => Math.min(1, Math.max(0, k)), G = new Map(), N = (l) => { const k = Object.values(l).join(); if (!G.has(k)) G.set(k, grid(l)); return G.get(k); };
+const CAST = { C: { body: "blue sky", head: "couch", glasses: "square red" }, O: { body: "slimegreen", head: "owl", glasses: "square yellow saturated" }, M: { body: "orange", head: "mug", glasses: "square black" }, pan: { body: "orange yellow", head: "chefhat", glasses: "square red" }, craig: { body: "red", head: "stapler", glasses: "square blue" }, post: { body: "darkbrown", head: "mailbox", glasses: "square yellow saturated" } };
+const X = { C: 92, O: 286, M: 441, G: 596 }, SEAT = 592, FLOOR = 694;
+const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)), mix = (a, b, k) => "#" + hex(a).map((v, i) => Math.round(v + (hex(b)[i] - v) * cl(k)).toString(16).padStart(2, "0")).join("");
+/* the day goes by outside. hour, wall, stripe, three bands of sky */
+const DAY = [[8, "#8ed6c6", "#85cdbd", "#8fb4ff", "#bcd4ff", "#ffd9b0"], [10, "#7fd4c0", "#76cab6", "#6fb0ff", "#93c9ff", "#bfe0ff"], [15, "#7fd4c0", "#76cab6", "#6fb0ff", "#93c9ff", "#bfe0ff"], [16.6, "#e8a884", "#df9e7a", "#8f7bd8", "#ff9fb0", "#ffb56b"], [17.4, "#5c5a96", "#555390", "#2b2f77", "#7a4f9e", "#ff7f6b"], [18.3, "#26336f", "#223068", "#0b1533", "#13204d", "#1c2d66"], [24, "#26336f", "#223068", "#0b1533", "#13204d", "#1c2d66"]];
+const at = (h) => { let i = 0; while (i < DAY.length - 2 && h >= DAY[i + 1][0]) i++; const a = DAY[i], b = DAY[i + 1], k = (h - a[0]) / (b[0] - a[0]); return a.slice(1).map((v, j) => mix(v, b[j + 1], k)); };
+export function draw(c, s) {
+  const R = (x, y, w, h, col) => { c.fillStyle = col; c.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); }, h = s.h, dark = h >= 17.05, ink = dark ? "#ffeecb" : "#13204d", [wall, stripe, s1, s2, s3] = at(h);
+  const text = (t, x, y, z, col, al = "left", w = 700) => { c.font = `${w} ${z}px Jost`; c.textAlign = al; c.textBaseline = "alphabetic"; c.fillStyle = col; c.fillText(t, x, y); return c.measureText(t).width; };
+  const man = (l, cx, y, left) => N(l).forEach((r, j) => r.forEach((v, i) => { if (v) R(cx - 16 * Z + (left ? 31 - i : i) * Z, y + (j - 32) * Z, Z, Z, v); }));
+  R(0, 0, W, H, wall); for (let x = 24; x < W; x += 64) R(x, 0, 32, H, stripe);
+  /* carpet */
+  R(0, 640, W, 12, dark ? "#8fa0d8" : "#fffaf0"); R(0, 652, W, H, dark ? "#1b2658" : "#33488f"); for (let i = 0; i < 150; i++) R(sd(i * 2.3) * W, 658 + sd(i * 5.1) * 60, 5, 5, dark ? "#22306b" : "#3d55a3");
+  /* the window, and what time it is */
+  const wx = 534, wy = 292, ww = 142, wh = 118; R(wx - 10, wy - 10, ww + 20, wh + 20, "#fffaf0"); R(wx, wy, ww, wh, s1); R(wx, wy + wh * .4, ww, wh * .6, s2); R(wx, wy + wh * .7, ww, wh * .3, s3);
+  if (h > 17.9) for (let i = 0; i < 16; i++) R(wx + sd(i * 3.7) * (ww - 5), wy + sd(i * 9.1) * 60, 4, 4, "#ffeecb");
+  if (h > 9 && h < 16.2) { const k = ((h - 9) * 26) % 200 - 40; c.save(); c.beginPath(); c.rect(wx, wy, ww, wh); c.clip(); R(wx + k, wy + 24, 48, 10, "#fffaf0"); R(wx + k + 10, wy + 14, 26, 10, "#fffaf0"); c.restore(); }
+  for (let i = 0; i < 7; i++) { const b = 26 + sd(i * 4.9) * 34; R(wx + i * 21, wy + wh - b, 20, b, dark ? "#0b1533" : mix("#33488f", s2, .35)); if (dark) for (let q = 0; q < 6; q++) if (sd(i * 7 + q * 3.3) < .55) R(wx + i * 21 + 4 + (q % 2) * 8, wy + wh - b + 6 + Math.floor(q / 2) * 11, 4, 5, "#ffb81f"); }
+  R(wx + ww / 2 - 4, wy, 8, wh, "#fffaf0"); R(wx, wy + wh / 2 - 4, ww, 8, "#fffaf0"); R(wx - 16, wy + wh + 10, ww + 32, 8, "#ffeecb");
+  const kx = 462, ky = 352, r = 48; for (let j = -r; j < r; j += 4) for (let i = -r; i < r; i += 4) { const d = Math.hypot(i + 2, j + 2); if (d < r) R(kx + i, ky + j, 4, 4, d > r - 8 ? "#13204d" : "#fffaf0"); }
+  for (let i = 0; i < 12; i++) { const a = i / 12 * 6.283; R(kx + Math.sin(a) * 34 - 2, ky - Math.cos(a) * 34 - 2, 4, 4, "#13204d"); } const hand = (a, l, w, col) => { for (let q = 0; q < l; q += 2) R(kx + Math.sin(a) * q - w / 2, ky - Math.cos(a) * q - w / 2, w, w, col); }; hand((h % 12) / 12 * 6.283, 20, 7, "#13204d"); hand((h % 1) * 6.283, 32, 5, "#c92c12");
+  /* the couch */
+  const a = 200, b = 682; R(a - 6, 646, b - a + 12, 22, "rgba(11,21,51,.25)"); R(a + 14, 470, b - a - 28, 130, "#f0ab2e"); R(a + 14, 470, b - a - 28, 10, "#ffcf5c"); for (let i = 1; i < 3; i++) R(a + 14 + (b - a - 28) * i / 3 - 2, 480, 4, 112, "#d98f22"); R(a, SEAT, b - a, 52, "#d98f22"); R(a, SEAT, b - a, 8, "#ffc247"); for (let i = 1; i < 3; i++) R(a + 14 + (b - a - 28) * i / 3 - 2, SEAT + 8, 4, 30, "#b87416"); R(a - 14, 540, 28, 106, "#e49c27"); R(a - 14, 540, 28, 8, "#ffcf5c"); R(b - 14, 540, 28, 106, "#e49c27"); R(b - 14, 540, 28, 8, "#ffcf5c"); for (const x of [a - 4, b - 14]) R(x, 646, 16, 14, "#6b3f1d");
+  /* who's watching. everybody's whole */
+  const d = s.d || {}; man(CAST.O, X.O, SEAT, d.O !== "r"); man(CAST.M, X.M, SEAT, d.M !== "r"); if (s.guest) man(CAST[s.guest], X.G, SEAT - (s.hop || 0), d.G !== "r"); R(X.C - 64, FLOOR - 2, 128, 8, "rgba(11,21,51,.35)"); man(CAST.C, X.C, FLOOR, d.C !== "r");
+  /* popcorn, going down */
+  const px = 392, py = 706, n = Math.round(cl(s.pop ?? 1) * 34); for (let i = 0; i < n; i++) { const row = Math.floor(i / 9), q = i % 9; R(px + 10 + q * 9 + (row % 2) * 4 + row * 2, py - 50 - row * 8 + sd(i * 3.1) * 4, 9, 9, i % 3 ? "#fff3cf" : "#ffe08a"); } for (let j = 0; j < 8; j++) for (let i = 0; i < 17 - Math.floor(j / 2); i++) R(px + Math.floor(j / 4) * 6 + i * 6, py - 46 + j * 6, 6, 6, Math.floor((i + Math.floor(j / 4)) / 3) % 2 ? "#fffaf0" : "#c92c12");
+  /* what's on */
+  text("new year’s day, from the couch", 30, 44, 28, dark ? "#8fb4ff" : "#1f5f78", "left", 500); if (s.n) text(s.n, W - 28, 44, 28, dark ? "#8fb4ff" : "#1f5f78", "right", 500);
+  let z = 58, L; const wrap = () => { c.font = `700 ${z}px Jost`; const o = []; for (const w of s.title.split(" ")) { const t = o.length ? o.at(-1) + " " + w : w; if (o.length && c.measureText(t).width <= W - 60) o[o.length - 1] = t; else o.push(w); } return o; }; while ((L = wrap()).length > (s.page ? 3 : 3) || c.measureText(L.reduce((p, q) => (q.length > p.length ? q : p))).width > W - 60) z -= 2; L.forEach((t, i) => text(t, 28, 52 + z + i * z * 1.06, z, ink)); if (s.page) text("officenoun.xyz/" + s.page, 30, 52 + z + (L.length - 1) * z * 1.06 + 46, 34, dark ? "#ffb81f" : "#b3260d");
+  /* what they say */
+  for (const [w, t, lift = 0] of s.say || []) { c.font = "700 36px Jost"; const P = t.split("|"), bw = Math.ceil(Math.max(...P.map((v) => c.measureText(v).width))) + 36, bh = 26 + P.length * 39, cx = X[w], bx = Math.min(W - 16 - bw, Math.max(14, cx - bw / 2)), by = 420 - bh - lift, end = w === "C" ? 528 : 432; R(cx - 7, by + bh, 14, end - by - bh, "#13204d"); R(bx - 5, by - 5, bw + 10, bh + 10, "#13204d"); R(bx, by, bw, bh, "#fffaf0"); R(cx - 3, by + bh - 2, 6, end - by - bh, "#fffaf0"); P.forEach((v, i) => text(v, bx + bw / 2, by + 41 + i * 39, 36, "#13204d", "center")); }
+}
+/* the film's side, when there's no film on it */
+export function card(c, s) { const R = (x, y, w, h, col) => { c.fillStyle = col; c.fillRect(x, y, w, h); }; R(0, 0, 576, 720, "#13204d"); for (let i = 0; i < 60; i++) R(Math.floor(sd(i * 2.9) * 96) * 6, Math.floor(sd(i * 6.7) * 120) * 6, 6, 6, ["#1c2d66", "#33488f", "#1c2d66"][i % 3]); let y = 250; for (const [t, col, z] of s.lines) { c.font = `700 ${z}px Jost`; c.textAlign = "left"; c.fillStyle = col; c.fillText(t, 40, y); y += z * 1.12; } c.font = "700 26px Jost"; c.fillStyle = "#8fb4ff"; c.fillText("@officenoun", 40, 680); }
