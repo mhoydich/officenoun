@@ -1,12 +1,12 @@
 /* somebody holds a thing up, and you decide who to believe. there are eleven, and then there's a new one every day */
-import { N, SITE, THINGS, WHO, score, tell, verdict } from "./rules.js";
-import { dateOf, dayOf, fromHash, thingOn, toHash } from "./days.js";
+import { N, SITE, THINGS, WHO, came, score, tell, verdict, welcome } from "./rules.js";
+import { dateOf, dayOf, fromHash, reminder, thingOn, toHash } from "./days.js";
 import { INK, card, person, stick } from "./card.js";
 import * as s from "./sound.js";
 const $ = (id) => document.getElementById(id), calm = matchMedia("(prefers-reduced-motion: reduce)").matches, nap = (ms) => new Promise((ok) => setTimeout(ok, ms)), KEEP = "officenoun-whats-this", pics = new Map();
 /* which ones you've done is kept in your own browser. day is null while you're on the eleven */
-let at = 0, picks = [], run = 0, day = null, kept = { eleven: false, days: {} }, took = "";
-try { const k = JSON.parse(localStorage.getItem(KEEP)); if (k && typeof k === "object") kept = { eleven: k.eleven === true, days: k.days && typeof k.days === "object" ? k.days : {} }; } catch { /* nobody's been yet */ }
+let at = 0, picks = [], run = 0, day = null, kept = { eleven: false, days: {}, came: [] }, took = "";
+try { const k = JSON.parse(localStorage.getItem(KEEP)); if (k && typeof k === "object") kept = { eleven: k.eleven === true, days: k.days && typeof k.days === "object" ? k.days : {}, came: came(k.came) }; } catch { /* nobody's been yet */ }
 const keep = () => { try { localStorage.setItem(KEEP, JSON.stringify(kept)); } catch { /* then it lasts as long as the page does */ } }, now = () => (day === null ? THINGS[at] : thingOn(day));
 /* the date sits next to the question, so on a small phone it's a short one */
 const when = (n) => { const d = dateOf(n); return innerWidth < 400 || d.length > 10 ? d.replace(/^(\w{3})\w+/, "$1") : d; };
@@ -15,13 +15,15 @@ const buttons = new Map(WHO.map((w) => { const b = document.createElement("butto
 function show() {
   const t = now(), today = dayOf(); run++; took = ""; document.body.style.backgroundColor = t.color; $("n").textContent = day === null ? `${at + 1} of ${N}` : when(day); $("label").hidden = true; $("thing").classList.remove("told"); $("next").hidden = true; $("by").textContent = ""; $("told").textContent = ""; const i = $("pic"); i.src = `art/${t.id}.webp`; i.alt = day === null ? `A painting of a strange old thing. It’s number ${at + 1}.` : `A painting of a strange old thing. It’s the one for ${dateOf(day)}.`; if (!calm) { i.classList.remove("in"); void i.offsetWidth; i.classList.add("in"); }
   for (const w of WHO) { const { b, t: line } = buttons.get(w); b.className = ""; b.disabled = false; line.textContent = t.lines[w]; b.setAttribute("aria-label", `The ${w} says: ${t.lines[w]}`); } if (day === null && THINGS[at + 1]) load(THINGS[at + 1].id);
-  $("todays").hidden = today < 0 || day === today; $("prev").hidden = !(day > 0); $("eleven").hidden = day === null; $("soon").hidden = today < 0 ? false : day === null; $("soon").textContent = today < 0 ? "There’s a new one every day, starting tomorrow." : "There’s a new one tomorrow.";
+  $("todays").hidden = today < 0 || day === today; $("prev").hidden = !(day > 0); $("eleven").hidden = day === null; $("ask").hidden = day === null || day !== today || !reminder(); $("soon").hidden = today < 0 ? false : day === null; $("soon").textContent = today < 0 ? "There’s a new one every day, starting tomorrow." : welcome(kept.came.length);
 }
 async function pick(w) {
   const t = now(), me = run, win = t.right || w, ok = w === win; if (took) return; took = w; if (day === null) picks[at] = w; else { kept.days[day] = w; keep(); } for (const k of WHO) { const { b } = buttons.get(k); b.disabled = true; b.classList.add(k === win ? "right" : k === w ? "wrong" : "quiet"); }
   $("name").textContent = `${t.name}. `; $("what").textContent = t.what; $("label").hidden = false; $("thing").classList.add("told"); $("by").textContent = `Painted by ${t.artist}, ${t.year}.`; $("next").textContent = day === null ? (at < N - 1 ? "Next one" : "How did I do?") : day > 0 && !kept.days[day - 1] ? (day === dayOf() ? "Yesterday’s as well" : "The day before that") : "Send it to somebody"; $("next").hidden = false; $("next").focus({ preventScroll: true }); ok ? s.yes() : s.no(); navigator.vibrate?.(ok ? 18 : [10, 60, 10]);
-  /* and then the couch has a think about it */ await nap(calm ? 0 : 900); if (me !== run) return; const c = buttons.get("couch"); c.t.textContent = t.after; c.b.classList.add("speaks"); c.b.setAttribute("aria-label", `The couch says: ${t.after}`); s.couch(t.right === "couch");
+  seen(); /* and then the couch has a think about it */ await nap(calm ? 0 : 900); if (me !== run) return; const c = buttons.get("couch"); c.t.textContent = t.after; c.b.classList.add("speaks"); c.b.setAttribute("aria-label", `The couch says: ${t.after}`); s.couch(t.right === "couch");
 }
+/* the first guess of a day is a day you came. it says so when you come back */
+function seen() { const d = new Date(), t = [d.getFullYear(), d.getMonth() + 1, d.getDate()].map((x) => String(x).padStart(2, "0")).join("-"); if (kept.came.includes(t)) return; kept.came = came([...kept.came, t]); keep(); if (dayOf() >= 0) $("soon").textContent = welcome(kept.came.length); }
 const first = () => { buttons.get("owl").b.focus({ preventScroll: true }); if (scrollY > 40) scrollTo(0, 0); };
 function one(n) { day = n; $("end").hidden = true; $("game").hidden = false; $("h").textContent = "What’s this for?"; $("h").classList.remove("long"); show(); }
 function start() { day = null; at = 0; picks = []; $("end").hidden = true; $("game").hidden = false; $("linkbox").hidden = true; $("h").textContent = "What’s this for?"; $("h").classList.remove("long"); show(); }
@@ -49,6 +51,7 @@ async function pass(c, text, url) {
 async function give() { const t = thingOn(day), c = document.createElement("canvas"); c.width = 1080; c.height = 1350; await load(t.id); card(c.getContext("2d"), t, pics.get(t.id)); pass(c, "what’s this for? the couch says you sit on it.", SITE + toHash(day)); }
 $("send").onclick = () => pass($("sheet"), tell(score(picks)), SITE);
 $("save").onclick = async () => { const f = await file($("sheet")); if (phone() && navigator.canShare?.({ files: [f] })) { try { await navigator.share({ files: [f] }); return; } catch (e) { if (e.name === "AbortError") return; } } const a = document.createElement("a"), u = URL.createObjectURL(f); a.href = u; a.download = f.name; a.click(); setTimeout(() => URL.revokeObjectURL(u), 4000); $("told").textContent = "Saved."; };
+$("ask").onclick = () => { const r = reminder(); if (!r) return; const a = document.createElement("a"), u = URL.createObjectURL(new Blob([r], { type: "text/calendar" })); a.href = u; a.download = "whats-this-for.ics"; a.click(); setTimeout(() => URL.revokeObjectURL(u), 4000); $("told").textContent = "That’s for your calendar. Open it, and it’ll ask you at this time every day till January 31."; };
 $("sound").onclick = () => { s.sound(!s.on); $("sound").textContent = s.on ? "Turn the sound off" : "Turn the sound on"; if (s.on) s.yes(); };
 for (const w of WHO) person(buttons.get(w).c.getContext("2d"), w, 0, 0, 4);
 /* a link goes to its own day. if you've done the eleven, you get today's */
