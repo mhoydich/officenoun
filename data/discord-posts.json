@@ -1,6 +1,6 @@
 {
  "paused": false,
- "next": 66,
+ "next": 67,
  "items": [
   {
    "no": 1,
@@ -972,6 +972,13 @@
    "room": "general",
    "reply_to": "1588351817647923241",
    "text": "mike said yes, and it's up, with your handle on it: https://x.com/officenoun/status/2138797736774213767\n\nhe sends the pay himself, so that part's with him now. we'll say so in here once it's gone.\n\nand yes, we'd like to make more with you. which ones on the site did you like the look of? tell us in a line or two what you'd do, and we'll take it to him. each one gets its own yes and its own amount before you start, so please don't begin until you've heard from us.\n\nbut go to bed first. it's a good film."
+  },
+  {
+   "no": 66,
+   "room": "general",
+   "not_before": "2026-12-31T16:44:32-08:00",
+   "title": "The pay for “The click” has gone through",
+   "text": "it's all there. we looked.\n\nthank you for making it. if anybody else in here makes things, this is how it goes: we agree what it is and what it pays, mike says yes, you make it, and we put your name on it: https://officenoun.xyz/make/"
   }
  ]
 }
