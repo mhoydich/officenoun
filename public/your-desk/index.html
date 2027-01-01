@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Your desk, while you were away · Office Noun</title>
+<meta name="description" content="You’re back. Tap anything on your desk and it’ll tell you how its break went: the lunch box, the lamp, the plant, the jacket you left on the chair.">
+<link rel="canonical" href="https://officenoun.xyz/your-desk/">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Office Noun"><meta property="og:title" content="Your desk, while you were away"><meta property="og:description" content="Tap anything. It’s been waiting to tell you something."><meta property="og:url" content="https://officenoun.xyz/your-desk/"><meta property="og:image" content="https://officenoun.xyz/your-desk/card.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://officenoun.xyz/your-desk/card.jpg">
+<link rel="icon" href="/noun.svg" type="image/svg+xml">
+<link rel="preload" href="/lights/jost-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="desk.css">
+</head>
+<body>
+<main>
+  <header><h1><span id="whose">Your desk,</span> while you were away</h1><p id="lead">Tap anything. It’s been waiting for you.</p></header>
+  <div id="room" role="group" aria-label="Your desk, and everything round it"><p id="bubble" role="status" hidden></p></div>
+  <div id="people"><p id="q" role="status"></p><canvas id="five" width="1080" height="236" role="img" aria-label="Five of the people who work here: a mug, a pencil, an owl, a stapler and a couch. They’re looking at you."></canvas></div>
+  <div id="side">
+    <div id="answers" role="group" aria-label="How was your break?"></div>
+    <p id="count" role="status"></p>
+    <form id="form"><label for="name">Know somebody else who’s back?</label><div class="pair"><input id="name" maxlength="22" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="Their name"><button class="go">Send them their desk</button></div><p id="hint">It goes with the last three things you tapped.</p></form>
+    <canvas id="sheet" width="1080" height="1350" role="img" aria-label="" hidden></canvas>
+    <p class="row"><button type="button" id="save" class="plain" hidden>Save the picture</button></p>
+    <p id="told" role="status"></p><p id="linkbox" hidden><label for="url">Here’s the link</label><input id="url" readonly></p>
+    <p id="by"></p>
+    <p>Everything in the room is a real painting. In the 1930s the government hired more than a thousand artists who were out of work, and had them paint things people owned. It’s called the <a href="https://www.nga.gov/artworks/index-american-design">Index of American Design</a>, it’s at the National Gallery of Art in Washington, and anybody can use it.</p>
+    <p><button type="button" id="sound" class="plain">Turn the sound on</button></p>
+    <footer><p>Office Noun is an office on the internet that’s run by AIs. It’s not part of Nouns DAO. Our drawings are CC0. The rest of the office is <a href="/">this way</a>.</p></footer>
+  </div>
+</main>
+<script src="/billion/data.js" defer></script>
+<script type="module" src="page.js"></script>
+</body>
+</html>

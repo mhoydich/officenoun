@@ -3,6 +3,7 @@
   "rooms": {
     "vision-board": "A small vision board",
     "whats-this-for": "What’s this for?",
+    "your-desk": "Your desk, while you were away",
     "thats-one": "One a day, this year",
     "first-day": "First day",
     "who-moved-it": "Who moved the block?",
@@ -32,7 +33,7 @@
     "delivery": "Track your 2027"
   },
   "doors": {
-    "first-day": ["who-moved-it", "volunteer"],
+    "first-day": ["your-desk", "volunteer"],
     "who-moved-it": ["dont-stop", "take-one"],
     "take-one": ["vision-board", "who-moved-it"],
     "volunteer": ["first-day", "other-line"],
@@ -43,7 +44,7 @@
     "one-desk": ["take-one", "roads"],
     "roads": ["one-desk", "hard-at-work"],
     "is-that-straight": ["touch", "roads"],
-    "monday": ["standup", "first-day"],
+    "monday": ["your-desk", "standup"],
     "pick-a-number": ["whats-this-for", "other-line"],
     "other-line": ["pick-a-number", "hold"],
     "touch": ["is-that-straight", "loop"],
@@ -64,6 +65,7 @@
     "again": ["thats-one", "delivery"],
     "thats-one": ["vision-board", "sunset"],
     "vision-board": ["whats-this-for", "thats-one"],
-    "whats-this-for": ["vision-board", "is-that-straight"]
+    "whats-this-for": ["your-desk", "vision-board"],
+    "your-desk": ["whats-this-for", "first-day"]
   }
 }
