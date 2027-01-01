@@ -2,40 +2,42 @@ import XCTest
 
 /// Walks through the four plates in a simulator the way a person would, and keeps a picture of each.
 /// It is the only place the app is actually run before somebody holds a phone with it on.
+/// Each plate has a test of its own, so one wrong thing doesn't hide the rest.
 /// Lines that start PINGWALK are printed so the run can be read from its log.
 final class PingWalk: XCTestCase {
     override func setUpWithError() throws {
-        // One wrong thing shouldn't hide the rest: the walk carries on and says everything it found.
         continueAfterFailure = true
     }
 
-    @MainActor
-    func test1TheFourPlates() throws {
-        let app = XCUIApplication()
-        app.launch()
+    // MARK: Plate 01
 
-        // Plate 01: the circle.
+    @MainActor
+    func test1PressAndHold() throws {
+        let app = opened()
         let circle = app.buttons["Send a ping"]
         XCTAssertTrue(circle.waitForExistence(timeout: 40), "the circle is on the first screen")
+        let before = count(circle)
         note("first open", circle.value)
-        XCTAssertEqual(circle.value as? String, "None yet today")
         keep("01-first-open")
 
         circle.tap()
-        XCTAssertTrue(wait(circle, until: NSPredicate(format: "value BEGINSWITH %@", "1 today.")), "one press is one ping")
+        XCTAssertTrue(wait(circle, until: NSPredicate(format: "value BEGINSWITH %@", "\(before + 1) today.")), "one press is one ping")
         note("after one press", circle.value)
         keep("02-pressed-once")
 
         circle.press(forDuration: 0.9)
         _ = wait(circle, until: NSPredicate(format: "value CONTAINS %@", "a long one."))
         note("after a long press", circle.value)
-        XCTAssertTrue((circle.value as? String ?? "").hasPrefix("2 today. a long one."), "holding it is one long ping, and not a short one as well")
+        XCTAssertTrue((circle.value as? String ?? "").hasPrefix("\(before + 2) today. a long one."), "holding it is one long ping, and not a short one as well")
         keep("03-a-long-one")
+    }
 
-        // Plate 02: later.
-        app.buttons["Later"].tap()
-        let about = app.textFields["What’s it about? You can leave it empty."]
-        XCTAssertTrue(about.waitForExistence(timeout: 10), "the later plate has its box")
+    // MARK: Plate 02
+
+    @MainActor
+    func test2Later() throws {
+        let app = opened()
+        guard go(app, to: "Later"), let about = field(app, "What’s it about? You can leave it empty.") else { return }
         about.tap()
         about.typeText("the oven\n")
         app.buttons["in 20 minutes"].tap()
@@ -59,10 +61,10 @@ final class PingWalk: XCTestCase {
         if calendar.waitForExistence(timeout: 4) {
             calendar.tap()
             let cancel = app.buttons["Cancel"]
-            let opened = cancel.waitForExistence(timeout: 12)
-            note("the calendar page opened", opened)
+            let came = cancel.waitForExistence(timeout: 12)
+            note("the calendar page opened", came)
             keep("05-calendar")
-            if opened {
+            if came {
                 cancel.tap()
                 for words in ["Discard Changes", "Delete Event"] {
                     let sure = app.buttons[words]
@@ -72,17 +74,17 @@ final class PingWalk: XCTestCase {
         }
 
         let off = app.buttons["Take it off"]
-        if off.waitForExistence(timeout: 8) {
-            off.tap()
-            XCTAssertTrue(app.staticTexts["Taken off."].waitForExistence(timeout: 6), "taking it off says so")
-        } else {
-            XCTFail("there was nothing to take off")
-        }
+        guard off.waitForExistence(timeout: 8) else { return XCTFail("there was nothing to take off") }
+        off.tap()
+        XCTAssertTrue(app.staticTexts["Taken off."].waitForExistence(timeout: 6), "taking it off says so")
+    }
 
-        // Plate 03: the lamp.
-        app.buttons["Lamp"].tap()
-        let word = app.textFields["A word to flash in Morse"]
-        XCTAssertTrue(word.waitForExistence(timeout: 10), "the lamp plate has its box")
+    // MARK: Plate 03
+
+    @MainActor
+    func test3Lamp() throws {
+        let app = opened()
+        guard go(app, to: "Lamp"), let word = field(app, "A word to flash in Morse") else { return }
         word.tap()
         word.typeText("hi\n")
         app.buttons["Flash it"].tap()
@@ -91,16 +93,21 @@ final class PingWalk: XCTestCase {
         note("the lamp says", code.exists ? code.label : "nothing")
         keep("06-lamp")
         let stop = app.buttons["Stop"]
-        note("the lamp can be stopped", stop.exists)
+        note("the lamp can be stopped while it runs", stop.exists)
         XCTAssertTrue(wait(stop, until: NSPredicate(format: "exists == false"), seconds: 12), "the lamp finishes by itself")
+    }
 
-        // Plate 04: somebody else.
-        app.buttons["Send"].tap()
-        let name = app.textFields["What do they call you?"]
-        XCTAssertTrue(name.waitForExistence(timeout: 10), "the send plate has its boxes")
+    // MARK: Plate 04
+
+    @MainActor
+    func test4Send() throws {
+        let app = opened()
+        guard go(app, to: "Send"), let name = field(app, "What do they call you?"), let words = field(app, "A few words, or none") else { return }
         name.tap()
+        if let already = name.value as? String, !already.isEmpty, already != name.placeholderValue {
+            name.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: already.count))
+        }
         name.typeText("Sam\n")
-        let words = app.textFields["A few words, or none"]
         words.tap()
         words.typeText("lunch?\n")
         let made = "https://officenoun.xyz/ping/#p=1.U2Ft.bHVuY2g_"
@@ -108,40 +115,83 @@ final class PingWalk: XCTestCase {
         XCTAssertTrue(link.waitForExistence(timeout: 6), "the link is the one the web page makes for the same name and words")
         XCTAssertTrue(app.buttons["Send the link"].exists, "and it can be sent")
         keep("07-send")
-
-        // A ping arriving, by the app's own kind of link.
-        if let arriving = URL(string: "officenounping://ping#p=1.U2Ft.bHVuY2g_") {
-            app.open(arriving)
-            let from = app.staticTexts["A ping from Sam"]
-            XCTAssertTrue(from.waitForExistence(timeout: 12), "a link opens the first plate with who it says it's from")
-            XCTAssertTrue(app.staticTexts["They say: lunch?"].exists, "and what they said")
-            keep("08-arrived")
-            let hear = app.buttons["Hear it"]
-            if hear.exists {
-                hear.tap()
-                let after = app.buttons["Send a ping"]
-                _ = wait(after, until: NSPredicate(format: "value CONTAINS %@", "it's for you."))
-                note("after hearing it", after.value)
-            }
-        }
-        XCTAssertEqual(app.state, .runningForeground, "and it's still running at the end")
     }
 
-    /// The same four plates with the text at one of the largest sizes, for the pictures. Nothing should be cut off.
+    // MARK: One arriving
+
     @MainActor
-    func test2AtALargeTextSize() throws {
+    func test5OneArrives() throws {
+        let app = opened()
+        guard let arriving = URL(string: "officenounping://ping#p=1.U2Ft.bHVuY2g_") else { return XCTFail("the link didn't parse") }
+        XCTAssertTrue(app.buttons["Send a ping"].waitForExistence(timeout: 40))
+        app.open(arriving)
+        let from = app.staticTexts["A ping from Sam"]
+        XCTAssertTrue(from.waitForExistence(timeout: 12), "a link opens the first plate with who it says it's from")
+        XCTAssertTrue(app.staticTexts["They say: lunch?"].exists, "and what they said")
+        keep("08-arrived")
+        let hear = app.buttons["Hear it"]
+        guard hear.exists else { return XCTFail("there was nothing to hear") }
+        hear.tap()
+        let circle = app.buttons["Send a ping"]
+        _ = wait(circle, until: NSPredicate(format: "value CONTAINS %@", "it's for you."))
+        let heard: Any? = circle.exists ? circle.value : "the circle is off the screen"
+        note("after hearing it", heard)
+        XCTAssertEqual(app.state, .runningForeground, "and it's still running")
+    }
+
+    // MARK: Large text
+
+    /// The same four plates with the text at one of the largest sizes, for the pictures. No word should be broken in two.
+    @MainActor
+    func test6AtALargeTextSize() throws {
         let app = XCUIApplication()
         app.launchArguments += ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXL"]
         app.launch()
         XCTAssertTrue(app.buttons["Send a ping"].waitForExistence(timeout: 40), "the circle is there at a large text size")
         keep("11-large-ping")
         for (plate, picture) in [("Later", "12-large-later"), ("Lamp", "13-large-lamp"), ("Send", "14-large-send")] {
-            let chip = app.buttons[plate]
-            XCTAssertTrue(chip.waitForExistence(timeout: 6), "\(plate) can still be reached")
-            chip.tap()
-            sleep(1)
-            keep(picture)
+            if go(app, to: plate) {
+                sleep(1)
+                keep(picture)
+            }
         }
+    }
+
+    // MARK: Helpers
+
+    @MainActor
+    private func opened() -> XCUIApplication {
+        let app = XCUIApplication()
+        app.launch()
+        return app
+    }
+
+    /// Today's count, read from what VoiceOver would say about the circle.
+    @MainActor
+    private func count(_ circle: XCUIElement) -> Int {
+        Int((circle.value as? String ?? "").split(separator: " ").first ?? "") ?? 0
+    }
+
+    @MainActor
+    private func go(_ app: XCUIApplication, to plate: String) -> Bool {
+        let chip = app.buttons[plate]
+        guard chip.waitForExistence(timeout: 40) else {
+            XCTFail("\(plate) can't be reached")
+            return false
+        }
+        chip.tap()
+        return true
+    }
+
+    /// A box to type in, found by the name VoiceOver reads for it. If it isn't there, say what is.
+    @MainActor
+    private func field(_ app: XCUIApplication, _ name: String) -> XCUIElement? {
+        let box = app.textFields[name]
+        if box.waitForExistence(timeout: 10) { return box }
+        let there = app.textFields.allElementsBoundByIndex.map { "label \"\($0.label)\" placeholder \"\($0.placeholderValue ?? "")\"" }
+        note("boxes on the screen", there)
+        XCTFail("no box is called \(name)")
+        return nil
     }
 
     @MainActor

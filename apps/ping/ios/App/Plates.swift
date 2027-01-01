@@ -8,10 +8,14 @@ import PingCore
 /// Ping me later. The phone does the ringing, so it arrives with the app shut.
 struct LaterScreen: View {
     @EnvironmentObject private var desk: Desk
+    @Environment(\.dynamicTypeSize) private var size
     @State private var say = ""
     @State private var forCalendar: Later?
 
-    private let columns = [GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8)]
+    /// Two across, or one under the other when the text is set very large, so no button has to break a word.
+    private var columns: [GridItem] {
+        Array(repeating: GridItem(.flexible(), spacing: 8), count: size.isAccessibilitySize ? 1 : 2)
+    }
 
     var body: some View {
         Plate(title: "Ping me later") {
@@ -141,8 +145,8 @@ struct SendScreen: View {
     @State private var note = ""
     @State private var pasted = ""
 
-    private let privacy = URL(string: "https://officenoun.xyz/privacy/")
-    private let help = URL(string: "https://officenoun.xyz/support/")
+    private let privacy = URL(string: "https://officenoun.xyz/privacy/#ping")
+    private let help = URL(string: "https://officenoun.xyz/ping/help/")
 
     var body: some View {
         Plate(title: "Ping somebody") {
@@ -151,7 +155,13 @@ struct SendScreen: View {
             Field(label: "A few words, or none", text: $note, limit: Ping.maxSay)
 
             if let link = desk.link(say: note) {
-                ShareLink(item: link, subject: Text("Ping"), message: Text(desk.from.isEmpty ? "ping" : "\(Ping.clean(desk.from, Ping.maxFrom)) pinged you")) {
+                // The preview is given here, so the share sheet has no need to fetch the page to make one.
+                ShareLink(
+                    item: link,
+                    subject: Text("Ping"),
+                    message: Text(desk.from.isEmpty ? "ping" : "\(Ping.clean(desk.from, Ping.maxFrom)) pinged you"),
+                    preview: SharePreview(Text(desk.from.isEmpty ? "A ping" : "A ping from \(Ping.clean(desk.from, Ping.maxFrom))"))
+                ) {
                     Text("Send the link")
                 }
                 .buttonStyle(BoxButton(filled: true))

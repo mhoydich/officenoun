@@ -64,9 +64,11 @@ struct Field: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(label).font(Face.strong)
+            // The words over the box are for the eye. The box carries the same words for VoiceOver, so they're read once.
+            Text(label).font(Face.strong).accessibilityHidden(true)
             TextField(label, text: $text, prompt: Text(prompt).foregroundColor(Ink.soft.opacity(0.6)))
                 .labelsHidden()
+                .accessibilityLabel(label)
                 .font(Face.field)
                 .textInputAutocapitalization(capitals ? .characters : .never)
                 .autocorrectionDisabled(capitals)

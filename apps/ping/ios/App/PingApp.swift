@@ -48,6 +48,10 @@ struct RootView: View {
             }
             .font(Face.plate)
             .tracking(3)
+            .lineLimit(1)
+            .minimumScaleFactor(0.5)
+            // A corner label on a print. It's hidden from VoiceOver and doesn't need to grow with the reading text.
+            .dynamicTypeSize(...DynamicTypeSize.xxLarge)
             .foregroundStyle(Ink.soft)
             .padding(.horizontal, 16)
             .padding(.top, 6)
@@ -77,7 +81,7 @@ struct RootView: View {
                 } label: {
                     VStack(spacing: 5) {
                         Rectangle().fill(inks[i]).frame(width: 26, height: 26)
-                        Text(names[i].uppercased()).font(Face.plate).tracking(1.5)
+                        Text(names[i].uppercased()).font(Face.plate).tracking(1.5).lineLimit(1).minimumScaleFactor(0.6)
                         Rectangle().fill(desk.plate == i ? Ink.black : Color.clear).frame(width: 26, height: 3)
                     }
                     .frame(maxWidth: .infinity, minHeight: 58)
@@ -86,8 +90,16 @@ struct RootView: View {
                 .buttonStyle(.plain)
                 .accessibilityLabel(names[i])
                 .accessibilityAddTraits(desk.plate == i ? [.isSelected] : [])
+                // Like a tab bar, the four names stop growing and show large when held instead.
+                .accessibilityShowsLargeContentViewer {
+                    VStack(spacing: 8) {
+                        Rectangle().fill(inks[i]).frame(width: 44, height: 44)
+                        Text(names[i])
+                    }
+                }
             }
         }
+        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
         .padding(.horizontal, 8)
         .padding(.top, 6)
         .overlay(alignment: .top) { Rectangle().fill(Ink.rule).frame(height: 1) }
