@@ -162,3 +162,11 @@ test("new year's eve: every place comes on at its own midnight, once, with the s
   /* the coin and other people's pictures still never share an hour */
   for (let h = 0; h < 48; h++) { const hour = day.slice(h * 10, h * 10 + 10); assert.ok(!(hour.includes(9) && (hour.includes(124) || hour.includes(125))), "hour " + h); }
 });
+
+test("new year's day is the couch and the roll call until two, and the coin's show waits till then", () => {
+  const first = trip("2027-01-01", "06:00"), day = Array.from({ length: 140 }, (_, i) => onTrip(first + i, schedule, reels).reel.v);
+  day.forEach((v, i) => assert.equal(v, i < 80 ? [128, 129, 127][i % 3] : [124, 128, 125, 129][(i - 80) % 4], "trip " + i));
+  for (const date of ["2027-01-02", "2027-01-03"]) { assert.equal(on(date, "06:06", schedule), 128); assert.equal(on(date, "06:18", schedule), 129); assert.equal(on(date, "20:00", schedule), 9); }
+  for (const v of [128, 129]) { const c = reels[v].chapters; assert.equal(c[0].at, 0); assert.ok(c.every((x, i) => !i || x.at > c[i - 1].at)); assert.ok(c.at(-1).at < 360); assert.ok(c.every((x) => x.name && x.line)); }
+  assert.equal(reels[128].chapters.length + reels[129].chapters.length, 33); /* thirty films, two hellos and a goodnight */
+});
