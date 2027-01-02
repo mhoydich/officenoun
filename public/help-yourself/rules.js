@@ -1,5 +1,6 @@
 /* a table from about 1620, and what's been eaten off it. pure, nothing here touches the page */
 import { BODIES, HEADS, SPECS } from "../chairs/rules.js";
+import { tidy } from "../ate-it/words.js";
 export const PLACE = "https://officenoun.xyz/help-yourself/", API = "https://pointcast.xyz/api/loom", W = 1800, H = 1294;
 /* it's laid twice a day, at six and six pacific, and every sitting has a list of its own */
 export const FIRST = Date.UTC(2027, 0, 2, 2), LONG = 12 * 36e5; export const sitting = (now = Date.now()) => Math.max(1, Math.floor((now - FIRST) / LONG) + 1), starts = (k) => FIRST + (k - 1) * LONG, room = (k) => `https://officenoun.xyz/help-yourself?sitting=${k}`;
@@ -29,6 +30,9 @@ export function table(messages, k, now = Date.now()) {
 }
 export const ago = (ms) => { const m = Math.round(ms / 6e4); return m < 1 ? "just now" : m === 1 ? "a minute ago" : m < 60 ? `${m} minutes ago` : m < 90 ? "an hour ago" : `${Math.round(m / 60)} hours ago`; };
 export const name = (g) => g.crew ? g.who.name : "Somebody";
+/* somebody's saved you something: #for/kim/10. it's all in the link, and the board never hears the name */
+export const toHash = (who, id) => `#for/${encodeURIComponent(tidy(who).trim()).replace(/[!'()*]/g, (q) => `%${q.charCodeAt(0).toString(16).toUpperCase()}`)}/${id}`;
+export function fromHash(h) { const m = /^#for\/([^/]{1,200})\/(\d{1,2})$/.exec(String(h || "")); if (!m) return null; try { const who = tidy(decodeURIComponent(m[1])).trim(), id = Number(m[2]); return who && THINGS[id - 1] ? { who, id } : null; } catch { return null; } }
 /* what you've just pointed at, if it isn't food */
 const SPOTS = [[45, 120, 355, 500, "wine"], [555, 30, 820, 815, "wine"], [1040, 1080, 1180, 1245, "That’s a shell. It’s just for show."], [1376, 1072, 1684, 1238, "That one’s a shell too."], [1604, 540, 1800, 815, "That’s a box."], [1384, 405, 1704, 802, "That’s the lid."], [10, 700, 130, 772, "That’s a stalk."], [724, 734, 852, 782, "That’s a stalk too."], [836, 740, 1008, 938, "That’s the stand."], [30, 770, 892, 1222, "That’s just the shell. Somebody’s had that one."], [56, 484, 616, 760, "That’s the bowl."], [728, 574, 1140, 762, "That’s the dish."], [955, 426, 1452, 656, "That’s the bowl."], [986, 786, 1640, 1160, "That’s the bowl. It was full this morning."]];
 export const spot = (x, y, now = Date.now()) => { const s = SPOTS.find(([a, b, c, d]) => x >= a && x <= c && y >= b && y <= d)?.[4]; return s === "wine" ? new Date(now).getUTCMonth() === 0 ? "It’s dry January. Leave it." : "That’s wine. It’s been open since about 1620." : s || (y < 486 ? "That’s the wall." : "That’s the table."); };
