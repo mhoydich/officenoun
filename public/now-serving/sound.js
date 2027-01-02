@@ -1,0 +1,13 @@
+/* one small speaker in the ceiling. it plays the same eight bars all day */
+let ac, out, room, on = false, timer, t0 = 0, k = 0;
+export function wake() { try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch {} ac ||= new (window.AudioContext || window.webkitAudioContext)(); if (!out) { out = ac.createGain(); out.gain.value = .55; const d = ac.createDynamicsCompressor(); out.connect(d); d.connect(ac.destination); room = ac.createBiquadFilter(); room.type = "bandpass"; room.frequency.value = 1050; room.Q.value = .55; const g = ac.createGain(); g.gain.value = .9; room.connect(g); g.connect(out); } ac.resume(); }
+const live = () => ac && ac.state === "running", hz = (n) => 440 * 2 ** ((n - 69) / 12);
+function note(f, v, len, type, at, to = out) { const o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.value = f; g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(v, at + .008); g.gain.exponentialRampToValueAtTime(.0006, at + len); o.connect(g); g.connect(to); o.start(at); o.stop(at + len + .05); }
+export const dong = () => { if (!live()) return; const t = ac.currentTime; for (const [f, d] of [[784, 0], [622, .3]]) { note(f, .4, 1.5, "sine", t + d); note(f * 2.76, .08, .5, "sine", t + d); } };
+export const tick = (i) => { if (live()) note(420 + i * 24, .2, .07, "square", ac.currentTime); };
+export const pop = () => { if (live()) note(560, .2, .09, "sine", ac.currentTime); };
+/* bass, chord, tune. the tune's ours */
+const B = .27, CH = [[45, [60, 64, 67, 71]], [45, [60, 64, 67, 71]], [50, [60, 64, 66, 69]], [50, [60, 65, 66, 69]], [43, [59, 62, 66, 69]], [43, [59, 62, 66, 71]], [48, [59, 64, 67, 71]], [40, [56, 62, 64, 71]]], UP = [76, 0, 74, 72, 0, 71, 0, 72, 74, 0, 72, 69, 0, 0, 67, 0, 69, 0, 71, 74, 0, 71, 0, 69, 67, 0, 0, 71, 68, 0, 0, 0];
+function more() { if (!live()) return; while (t0 < ac.currentTime + .5) { const [root, ch] = CH[(k >> 3) % 8], s = k % 8; if (s === 0 || s === 3) note(hz(root + (s ? 7 : 0) + 12), .5, .5, "triangle", t0, room); if (s === 1 || s === 4 || s === 6) for (const n of ch) note(hz(n), .15, .34, "sine", t0, room); const n = UP[k % 32]; if (n) note(hz(n + 12), .26, .46, "triangle", t0, room); t0 += B; k++; } }
+export function music(go) { on = go; clearInterval(timer); if (go) { t0 = ac.currentTime + .12; timer = setInterval(more, 120); more(); } else if (room) { room.disconnect(); const g = ac.createGain(); g.gain.value = .9; room = ac.createBiquadFilter(); room.type = "bandpass"; room.frequency.value = 1050; room.Q.value = .55; room.connect(g); g.connect(out); } }
+export const playing = () => on;

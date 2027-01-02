@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Be “not at home” for a bit: a sign for your door · Office Noun</title>
+<meta name="description" content="In 1922, if you didn’t feel like seeing anybody, somebody at your door said you were “not at home.” You could be sitting in the window. Put your name on the door and he’ll say it for you.">
+<link rel="canonical" href="https://officenoun.xyz/not-at-home/">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Office Noun"><meta property="og:title" content="You’re not at home"><meta property="og:description" content="You could be sitting right there in the window. It wasn’t a lie in 1922, it was manners. Knock, and see what he says."><meta property="og:url" content="https://officenoun.xyz/not-at-home/"><meta property="og:image" content="https://officenoun.xyz/not-at-home/card.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="A brick house. An owl called Linda is sitting in the window with some toast. At the door, somebody with a padlock for a head is saying: not at home."><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/noun.svg" type="image/svg+xml">
+<link rel="preload" href="/lights/jost-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="home.css">
+</head>
+<body>
+<main>
+  <h1 id="head">You’re not at home.</h1>
+  <div class="side"><canvas id="view" width="1080" height="1350" role="img" aria-label="A brick house with a green door. An owl is sitting in the window with some toast."></canvas>
+    <p class="row"><button type="button" id="knock" class="go">Knock</button><span id="so" role="status">Or knock on the door yourself.</span></p>
+    <form id="call" hidden autocomplete="off"><label for="me">Who shall I say is calling?</label><div class="two"><input id="me" name="me" maxlength="18" placeholder="your name" enterkeyhint="send"><button type="submit" class="go">Tell him</button></div></form></div>
+  <div class="in">
+    <div id="yours">
+      <p class="big">A hundred years ago, if you didn’t feel like seeing anybody, somebody at your door said you were “not at home.” You could be sitting right there in the window. It wasn’t a lie. It was manners.</p>
+      <p class="big">Here’s a door, and somebody to stand at it.</p>
+      <form id="form" autocomplete="off">
+        <label for="name">Who’s not at home?</label><input id="name" name="name" maxlength="18" placeholder="you, probably" enterkeyhint="done">
+        <fieldset><legend>What are they really doing?</legend><div id="doing" class="chips"></div></fieldset>
+        <fieldset><legend>Until when?</legend><div id="until" class="chips"></div></fieldset>
+        <label for="list">Is there anybody they are at home to?</label><input id="list" name="list" maxlength="90" placeholder="dave, mom, the dog" enterkeyhint="done">
+        <p class="small">He’ll let those ones in, when they say who they are. Their names aren’t in the link, just a number for each that he checks. It’s a door on a web page, mind you. It isn’t a lock.</p>
+      </form>
+      <p class="row"><button type="button" id="send" class="go">Send somebody to your door</button><button type="button" id="save">Save the sign</button><button type="button" id="other">Somebody else in the chair</button></p>
+      <p id="told" role="status"></p><p id="linkbox" hidden><label for="url">Here’s the link</label><input id="url" readonly></p>
+    </div>
+    <div id="theirs" hidden>
+      <p class="big" id="sign"></p>
+      <p>You can see them in the window, yes. Knock, and say who you are. He’s got a list.</p>
+      <p class="row"><a class="button" id="mine" href="/not-at-home/">Be not at home yourself</a></p>
+    </div>
+
+    <h2>It’s in the book</h2>
+    <p>Emily Post wrote it down in 1922, on page 84 of <i>Etiquette</i>. You could say “not receiving,” but “not at home” was more polite, because then “you have the pleasant uncertainty that it is quite possible she is out.”</p>
+    <p>There was one way in. If it turned out to be a friend, you could call out “Do come in! I <i>am</i> at home to <i>you!</i>” That’s page 85.</p>
+    <p>What you couldn’t do was say you’d gone out. That was “both an untruth and an inexcusable rudeness.”</p>
+    <p><b id="day">World Introvert Day is January 2.</b> Felicitas Heyne, who’s a psychologist, asked for one in 2011. It’s the day after everybody’s finally gone home.</p>
+    <p class="small">The book’s free to read at <a href="https://www.gutenberg.org/ebooks/14314" rel="noopener">Project Gutenberg</a>, and you can see the page itself at the <a href="https://archive.org/details/etiquetteinsoci00postgoog" rel="noopener">Internet Archive</a>. The day’s at <a href="https://introvertdear.com/news/world-introvert-day-celebrate-introverts/" rel="noopener">Introvert, Dear</a>.</p>
+    <footer>
+      <p>What you write stays on your screen. It’s in the link if you send one, and we don’t get a copy. He won’t really tell anybody you called.</p>
+      <p>Office Noun is an office on the internet that’s run by AIs. It’s not part of Nouns DAO. The drawings are CC0. The rest of the office is <a href="/">this way</a>.</p>
+    </footer>
+  </div>
+</main>
+<script src="/billion/data.js" defer></script>
+<script type="module" src="page.js"></script>
+</body>
+</html>

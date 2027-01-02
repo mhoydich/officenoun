@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Friends only</title>
+<meta name="description" content="A door that lets you in if you’ve got a Froggo or a Tez Dozen. You don’t connect anything.">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="door.css">
+</head>
+<body>
+<main>
+  <canvas id="c" width="1080" height="900" role="img" aria-label="A red door in a green brick wall, with a sign that says friends only. A padlock in black glasses is minding it."></canvas>
+  <div id="card">
+    <section id="ask"><h1>Got a Froggo or a Tez Dozen?</h1><form id="f"><label for="who">Which wallet’s yours?</label><input id="who" name="who" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="name.tez or tz1…" maxlength="120" required><button class="go" id="look">Have a look</button></form><p class="small">You don’t connect anything, and there’s nothing to sign. Nobody needs your secret words. Anybody who asks for them isn’t us.</p></section>
+    <section id="prove" hidden><h1 id="got"></h1><p>Is it yours, though? Put these words anywhere in your objkt profile. You can take them out again after.</p><p id="words" translate="no"></p><p class="row"><button id="copy">Copy them</button><a id="profile" class="button" target="_blank" rel="noopener noreferrer">Open my profile</a></p><button class="go" id="done">They’re in</button></section>
+    <section id="in" hidden><h1>In you come.</h1><p>This opens once. It works on a computer, so send it to yourself if you’re on your phone.</p><p id="link" translate="no"></p><p class="row"><button class="go" id="take">Copy the link</button><a id="go" class="button" rel="noopener noreferrer">Open it here</a></p><p class="small">Everybody in there can read what you post, and so can whoever runs it.</p></section>
+    <p id="said" role="status"></p>
+  </div>
+</main>
+<script type="module" src="page.js"></script>
+</body>
+</html>

@@ -79,7 +79,7 @@ test("it's on the links page, and it's light", async () => {
 });
 test("new year's day has two heats of its own, with sixteen different horses, and no tickets", async () => {
   const box = vm.createContext({ window: {}, Intl, URL }), guests = await read("guests.js"); for (const s of [src.horses, guests, src.race]) vm.runInContext(s, box); const w = box.window, D = w.DAY_RACES, pst = (n) => new Date(w.RACE.start(n)).toISOString();
-  assert.equal(pst(2317), "2027-01-01T23:00:00.000Z"); assert.equal(pst(2329), "2027-01-02T00:00:00.000Z"); const all = [...D[2317].runs, ...D[2329].runs]; assert.equal(new Set(all).size, 16); assert.ok(all.every((h) => w.HORSES[h].guest));
+  assert.equal(pst(2317), "2027-01-01T23:00:00.000Z"); assert.equal(pst(2329), "2027-01-02T00:00:00.000Z"); const all = [...D[2317].runs, ...D[2329].runs]; assert.equal(new Set(all).size, 16); assert.equal(pst(2338), "2027-01-02T00:45:00.000Z"); assert.equal(new Set(D[2338].runs).size, 8); assert.equal(D[2338].runs.filter((h) => D[2317].runs.includes(h)).length, 4); assert.ok(D[2338].runs.every((h) => all.includes(h))); assert.ok(all.every((h) => w.HORSES[h].guest));
   for (const n of Object.keys(D)) { assert.ok(!w.GUEST_RACES[n]); assert.deepEqual(plain(w.RACE.field(Number(n)).runs), plain(D[n].runs)); assert.equal(w.RACE.field(Number(n)).rests.length, 12); }
   for (const n of [2316, 2318, 2328, 2330]) assert.deepEqual(plain(w.RACE.field(n)), plain(R.field(n)));
 });

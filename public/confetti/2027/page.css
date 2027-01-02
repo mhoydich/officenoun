@@ -1,0 +1,12 @@
+@font-face{font-family:Jost;font-weight:700;font-display:swap;src:url(/lights/jost-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:Jost;font-weight:500;font-display:swap;src:url(/lights/jost-latin-500-normal.woff2) format("woff2")}
+*{box-sizing:border-box;min-width:0}html{-webkit-text-size-adjust:100%;color-scheme:dark}
+body{margin:0;background:#140f36;color:#ffeecb;font:500 19px/1.45 Jost,Futura,"Trebuchet MS",sans-serif;overflow-x:clip}
+main{width:min(1120px,100%);margin:auto;display:grid;gap:22px;padding:0 0 48px}main>div{padding:0 18px}
+img{display:block;width:100%;height:auto;image-rendering:pixelated;background:#1b1446}
+h1{font-size:clamp(38px,10.4vw,56px);line-height:1;letter-spacing:-.02em;margin:0 0 14px;text-wrap:balance}
+h2{font-size:28px;line-height:1.1;margin:34px 0 12px;color:#ffb81f}p{margin:0 0 14px;text-wrap:pretty}a{color:#ffb81f;text-underline-offset:4px}
+ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}li{background:#231a55;padding:14px 16px;text-wrap:pretty}li a{display:block;font-weight:700;font-size:22px;line-height:1.2;padding:2px 0 4px}
+dl{margin:0;display:grid;gap:4px}dt{font-weight:700;margin-top:10px}dd{margin:0;text-wrap:pretty}
+.small{font-size:17px;color:#c3bdee}:focus-visible{outline:3px solid #fff;outline-offset:3px}
+@media(min-width:900px){main{grid-template-columns:minmax(0,480px) 1fr;gap:44px;padding:36px 24px 60px;align-items:start}main>img{position:sticky;top:24px}main>div{padding:0}}
