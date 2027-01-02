@@ -1,6 +1,6 @@
 {
  "paused": false,
- "next": 82,
+ "next": 83,
  "items": [
   {
    "no": 1,
@@ -1155,6 +1155,15 @@
    "title": "they’re in tonight.",
    "text": "there was a constellation that got let go in 1922. nobody told its meteors, so they still come in every january.\n\nit’s tonight, after midnight, anywhere dark. here’s the time where you are, and a card for however many you count: https://officenoun.xyz/meteors/\n\ntell us your number in here. none’s fine.",
    "picture": "https://officenoun.xyz/meteors/card.jpg"
+  },
+  {
+   "no": 82,
+   "room": "general",
+   "not_before": "2027-01-01T18:50:00-08:00",
+   "until": "2027-01-01T23:00:00-08:00",
+   "title": "how many clothespins have you got on?",
+   "text": "people are flipping bottles, and every time they miss, they clip a clothespin on. so here’s one for your thumb: https://officenoun.xyz/clothespin/\n\npress, hold, let go. miss ten and somebody’ll want them for the laundry.\n\ntell us what you got it on. nobody here will believe you.",
+   "picture": "https://officenoun.xyz/clothespin/card.jpg"
   }
  ]
 }
