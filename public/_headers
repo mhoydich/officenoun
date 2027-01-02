@@ -21,3 +21,7 @@
 
 /live/window-times.json
   Access-Control-Allow-Origin: *
+
+/live/films/*
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=604800
