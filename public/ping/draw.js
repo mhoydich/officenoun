@@ -5,6 +5,13 @@ export const W = 1080, H = 1350, CX = 540, CY = 640, CORE = 150, FAR = 510;
 export const INK = { paper: "#f1e9d8", black: "#25242a", pink: "#e8246f", teal: "#1f7a78", cyan: "#1596d6" };
 const BANDS = [[214, 268, 1], [330, 384, 0.8], [446, 500, 0.6]], PITCH = 15, TILT = 0.26;
 
+/* The Noun at the desk stands at the foot of the sheet, and the desk's line starts to its right. It's printed pale
+   until a ping goes out. Then it's in black with its noggles in pink, and afterwards it fades back. The letters are
+   the ones noun.js makes: "0" to "3" from light to dark, and "g", "w" and "k" for the frame and the two halves of a lens. */
+export const NOUN = { x: 81, y: 1234, cell: 3, line: 184 };
+export const PALE = { 0: "#e9dfca", 1: "#ddd3bd", 2: "#cfc5ae", 3: "#b9ae96", g: "#efbcc4", w: "#fbf6ea", k: "#b9ae96" };
+export const INKED = { 0: "#e2d8c3", 1: "#b5ab95", 2: "#5b5548", 3: INK.black, g: INK.pink, w: "#fbf6ea", k: INK.black };
+
 /* Letters drawn as one bent line each, on a box one wide and two tall. */
 const A = [0, 0], B = [1, 0], C = [0, 1], D = [1, 1], E = [0, 2], F = [1, 2], T = [0.5, 0];
 const GLYPH = {
@@ -69,6 +76,17 @@ function marks(ctx) {
   ctx.restore();
 }
 
+/** The whole Noun, one square for each letter. Squares that touch along a row go down as one. */
+export function desk(ctx, rows, inked = false) {
+  const inks = inked ? INKED : PALE, { x, y, cell } = NOUN;
+  rows.forEach((row, r) => {
+    for (let c = 0, end = 0; c < row.length; c = end) {
+      for (end = c + 1; end < row.length && row[end] === row[c]; end++);
+      if (inks[row[c]]) { ctx.fillStyle = inks[row[c]]; ctx.fillRect(x + c * cell, y + r * cell, (end - c) * cell, cell); }
+    }
+  });
+}
+
 /** The three pink rings, printed a little off from the middle. */
 export function rings(ctx) { for (const [a, b, k] of BANDS) screen(ctx, INK.pink, (r) => r >= a && r <= b, () => PITCH * 0.44 * k, -5, 4); }
 
@@ -86,8 +104,9 @@ export function paper(make) {
   return c;
 }
 
-/** One frame. `pulse` runs 0 to 1 as a ring travels out, `lit` is the lamp, `n` is today's count and `said` is the desk's line. */
-export function frame(ctx, base, { pulse = -1, lit = false, n = 0, said = "", font = "Jost, Futura, sans-serif" } = {}) {
+/** One frame. `pulse` runs 0 to 1 as a ring travels out, `lit` is the lamp, `n` is today's count and `said` is the desk's line.
+    `noun` is who's at the desk, as rows of letters, and `ink` is how far it's inked, from 0 to 1. Without a Noun the line starts at the margin. */
+export function frame(ctx, base, { pulse = -1, lit = false, n = 0, said = "", noun = null, ink = pulse >= 0 && pulse < 1 ? 1 : 0, font = "Jost, Futura, sans-serif" } = {}) {
   ctx.globalCompositeOperation = "source-over"; ctx.drawImage(base, 0, 0);
   ctx.globalCompositeOperation = "multiply";
   if (pulse >= 0 && pulse < 1) {
@@ -97,5 +116,7 @@ export function frame(ctx, base, { pulse = -1, lit = false, n = 0, said = "", fo
   core(ctx, pulse >= 0 && pulse < 0.35, lit);
   ctx.globalCompositeOperation = "source-over";
   if (n > 0) { const t = String(Math.min(n, 999)), h = 58, w = wordWidth(t, h); word(ctx, t, W - 96 - w, 101, h, INK.pink); }
-  if (said) { ctx.fillStyle = INK.black; ctx.font = `700 52px ${font}`; ctx.textBaseline = "alphabetic"; ctx.fillText(said, 96, 1300, W - 192); }
+  if (noun && ink < 1) desk(ctx, noun, false);
+  if (noun && ink > 0) { ctx.globalAlpha = Math.min(1, ink); desk(ctx, noun, true); ctx.globalAlpha = 1; }
+  if (said) { const x = noun ? NOUN.line : 96; ctx.fillStyle = INK.black; ctx.font = `700 52px ${font}`; ctx.textBaseline = "alphabetic"; ctx.fillText(said, x, 1300, W - 96 - x); }
 }

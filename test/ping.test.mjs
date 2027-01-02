@@ -2,7 +2,9 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { HOME, LATER, LINES, MAX_FROM, MAX_LAMP, MAX_SAY, UNIT_MS, bump, clean, dayOf, dots, due, fold, ics, lampText, line, link, morse, pack, units, unpack } from "../public/ping/core.js";
-const dir = new URL("../public/ping/", import.meta.url), text = (f) => readFileSync(new URL(f, dir), "utf8"), h = text("index.html"), js = ["page.js", "core.js", "draw.js", "sound.js"].map(text).join("\n");
+import { H, INKED, NOUN, PALE, W, desk, frame } from "../public/ping/draw.js";
+import { OFFICE, SIZE, SPECS, cells, deskNoun, light, officeDay, tone } from "../public/ping/noun.js";
+const dir = new URL("../public/ping/", import.meta.url), text = (f) => readFileSync(new URL(f, dir), "utf8"), h = text("index.html"), js = ["page.js", "core.js", "draw.js", "noun.js", "sound.js"].map(text).join("\n");
 
 test("what people type is tidied the same way every time", () => {
   assert.equal(clean("  a   b ", 24), "a b"); assert.equal(clean(undefined, 24), ""); assert.equal(clean(null, 24), ""); assert.equal(clean(7, 24), "7");
@@ -58,7 +60,7 @@ test("the desk answers every ping, and starts again each morning", () => {
 });
 
 test("the page", () => {
-  assert.deepEqual(readdirSync(dir).sort(), ["card.jpg", "core.js", "draw.js", "index.html", "page.js", "ping.css", "sound.js", "vectors.json"]); assert.ok(statSync(new URL("card.jpg", dir)).size < 2e5); assert.equal(h.match(/<h1/g).length, 1);
+  assert.deepEqual(readdirSync(dir).sort(), ["card.jpg", "core.js", "draw.js", "index.html", "noun.js", "page.js", "ping.css", "sound.js", "vectors.json"]); assert.ok(statSync(new URL("card.jpg", dir)).size < 2e5); assert.equal(h.match(/<h1/g).length, 1);
   assert.doesNotMatch(h + js, /\u2014|innerHTML|style="|fetch\(|XMLHttpRequest|sendBeacon|\bcoins?\b|\$[A-Z]{3,}|wallet|\bbuy\b|\bmint\b/i); assert.doesNotMatch(h + js, /!<|![ "`]*$/m, "no exclamation marks in what people read");
   assert.doesNotMatch(h, /<script(?![^>]*\bsrc=)/); assert.doesNotMatch(h, /https?:\/\/(?!officenoun\.xyz\/)/, "nothing is loaded from anywhere else");
   for (const s of ["not part of Nouns DAO", "run by AIs", "We don’t see it", "There’s no account", 'for="say"', 'for="word"', 'for="from"', 'for="note"', 'for="whole"', 'aria-label="Send a ping"', 'role="img"']) assert.ok(h.includes(s), s);
@@ -70,9 +72,67 @@ test("the page", () => {
   const promise = new RegExp(/const PROMISE = \/(.*?)\/i;/.exec(readFileSync(new URL("../scripts/build.mjs", import.meta.url), "utf8"))[1], "i"); assert.match(h, promise, "it says nothing's sent, in the words the build looks for");
 });
 
+/* A stand-in for a canvas that remembers what was painted where, so the drawing can be checked without a browser. */
+function sheet() {
+  const painted = [], ctx = { fillStyle: "", globalAlpha: 1, globalCompositeOperation: "source-over", font: "", textBaseline: "", fillRect(x, y, w, h) { painted.push({ x, y, w, h, ink: ctx.fillStyle, alpha: ctx.globalAlpha }); }, fillText(words, x, y, max) { painted.push({ words, x, y, max }); } };
+  for (const quiet of ["drawImage", "save", "restore", "beginPath", "arc", "clip", "translate", "rotate", "moveTo", "lineTo", "arcTo", "stroke", "fill"]) ctx[quiet] = () => {};
+  return { ctx, painted };
+}
+
+test("somebody's at the desk, and it's the Noun the front page has that day", () => {
+  const site = JSON.parse(readFileSync(new URL("../site.config.json", import.meta.url), "utf8")), office = globalThis.OfficeNoun;
+  assert.equal(OFFICE.start, site.startDate); assert.equal(OFFICE.zone, site.timeZone);
+  assert.equal(officeDay(new Date(Date.UTC(2027, 0, 2, 7, 59, 59))), 131, "a second to midnight in Los Angeles"); assert.equal(officeDay(new Date(Date.UTC(2027, 0, 2, 8))), 132, "and midnight"); assert.equal(officeDay(new Date(Date.UTC(2020, 0, 1))), 1);
+  assert.equal(officeDay(new Date(Date.UTC(2027, 0, 2, 7, 59, 59))), office.dayNumber(site.startDate, site.timeZone, new Date(Date.UTC(2027, 0, 2, 7, 59, 59))));
+  for (let day = 1; day <= 10; day++) assert.equal(deskNoun(day), null, "the first ten were drawn by hand");
+  const heads = new Set(); let bare = 0;
+  for (let day = 11; day <= 420; day++) {
+    const noun = deskNoun(day), theirs = office.forDay(day), all = noun.rows.join("");
+    assert.equal(noun.day, day); assert.equal(noun.rows.length, SIZE); for (const row of noun.rows) assert.match(row, /^[.0-3gwk]{32}$/);
+    const noggles = new Set(cells(theirs.parts.glasses).map(([x, y]) => `${x},${y}`));
+    theirs.grid.forEach((row, y) => row.forEach((hex, x) => assert.equal(noun.rows[y][x], hex === null ? "." : noggles.has(`${x},${y}`) ? noun.rows[y][x].replace(/[^gwk]/, "?") : tone(hex), `day ${day}, square ${x},${y}`)));
+    // It's the whole Noun, never a face or a pair of noggles on their own: a head above the noggles, both lenses, and a body down to the last row.
+    assert.match(noun.rows.slice(0, SPECS.top).join(""), /[0-3]/, `day ${day} has a head`); assert.match(noun.rows[SIZE - 1], /[0-3]{6}/, `day ${day} has a body`);
+    for (const [a, b] of SPECS.lenses) for (let y = SPECS.lensTop; y <= SPECS.lensBottom; y++) assert.match(noun.rows[y].slice(a, b + 1), /^[wk]{4}$/, `day ${day} has lenses`);
+    assert.ok(all.split("g").length - 1 >= 40, `day ${day} has frames`);
+    noun.rows.forEach((row, y) => Array.from(row).forEach((ch, x) => { if ("gwk".includes(ch)) assert.ok(x >= SPECS.left && x <= SPECS.right && y >= SPECS.top && y <= SPECS.bottom, `day ${day}, noggles at ${x},${y}`); }));
+    const parts = theirs.parts; assert.ok(noun.says.startsWith(`${parts.head.label}, ${parts.glasses.label}`)); assert.doesNotMatch(noun.says, /,$|no accessory|\ba [aeio]/);
+    if (parts.accessory.filename === "accessory-none") { bare += 1; assert.equal(noun.says, `${parts.head.label}, ${parts.glasses.label}`); } else assert.ok(noun.says.endsWith(`, ${parts.accessory.label}`));
+    heads.add(parts.head.label);
+  }
+  assert.equal(heads.size, 10); assert.ok(bare > 5); assert.equal(deskNoun(131).says, "calendar head, smoke noggles, red tie");
+  // Every pair of noggles the office has is the same size and in the same place. If that changes, the lenses have to be found again.
+  for (const pair of globalThis.OFFICE_TRAITS.glasses) { const xs = cells(pair).map(([x]) => x), ys = cells(pair).map(([, y]) => y); assert.deepEqual([Math.min(...ys), Math.max(...xs), Math.max(...ys), Math.min(...xs)], [SPECS.top, SPECS.right, SPECS.bottom, SPECS.left], pair.filename); }
+  assert.equal(light("#ffffff"), 255); assert.equal(light("#000000"), 0); assert.equal(light("#e8246f"), 103); assert.deepEqual(["#ffffff", "#d9d9d9", "#969696", "#505050", "#4f4f4f"].map(tone), ["0", "1", "1", "2", "3"]);
+});
+
+test("the Noun is printed small and pale at the foot, and inked while a ping is out", () => {
+  const rows = deskNoun(131).rows, squares = rows.join("").replace(/\./g, "").length;
+  for (const inks of [PALE, INKED]) { assert.deepEqual(Object.keys(inks).sort(), ["0", "1", "2", "3", "g", "k", "w"]); for (const ink of Object.values(inks)) assert.match(ink, /^#[0-9a-f]{6}$/); }
+  assert.ok(Object.values(PALE).every((ink) => light(ink) >= 170), "pale means pale: nothing at rest is darker than the rule under the poster");
+  assert.equal(INKED.g, "#e8246f", "the noggles are in the pink the rings are in"); assert.equal(INKED[3], "#25242a");
+  for (const inked of [false, true]) {
+    const { ctx, painted } = sheet(); desk(ctx, rows, inked);
+    assert.equal(painted.reduce((n, p) => n + (p.w * p.h) / NOUN.cell ** 2, 0), squares, "every square once, and nothing else");
+    for (const p of painted) { assert.ok(p.x >= NOUN.x && p.x + p.w <= NOUN.x + SIZE * NOUN.cell && p.y >= NOUN.y && p.y + p.h <= NOUN.y + SIZE * NOUN.cell); assert.ok(Object.values(inked ? INKED : PALE).includes(p.ink)); }
+    assert.ok(painted.every((p) => p.x + p.w < NOUN.line && p.y + p.h <= H - 16 && p.x >= 80 && p.x <= W), "it stays at the foot, clear of the line and the edge");
+  }
+  // The widest head the office has still clears the desk's line on one side and the register mark on the other.
+  let left = SIZE, right = 0; for (let day = 11; day <= 420; day++) for (const row of deskNoun(day).rows) { if (/[^.]/.test(row)) { left = Math.min(left, row.search(/[^.]/)); right = Math.max(right, row.replace(/\.+$/, "").length); } }
+  assert.ok(NOUN.x + right * NOUN.cell <= NOUN.line - 10, `the widest ends at ${NOUN.x + right * NOUN.cell}`); assert.ok(NOUN.x + left * NOUN.cell >= 46 + 20 + 10, `the widest starts at ${NOUN.x + left * NOUN.cell}`);
+  // The desk's line moves over to make room, and goes back to the margin when there's nobody to draw.
+  const line = (opts) => { const { ctx, painted } = sheet(); frame(ctx, {}, { said: "received.", ...opts }); return { painted, words: painted.find((p) => p.words) }; };
+  assert.deepEqual([line({ noun: rows }).words.x, line({ noun: rows }).words.max], [NOUN.line, W - 96 - NOUN.line]); assert.deepEqual([line({}).words.x, line({}).words.max], [96, W - 192]);
+  const inks = (opts) => new Set(line({ noun: rows, ...opts }).painted.filter((p) => p.ink && p.x < NOUN.line && p.y >= NOUN.y).map((p) => p.ink));
+  assert.ok(inks({}).has(PALE.g) && !inks({}).has(INKED.g), "pale at rest"); assert.ok(inks({ pulse: 0.4 }).has(INKED.g) && !inks({ pulse: 0.4 }).has(PALE.g), "inked while the ring travels");
+  assert.ok(inks({ ink: 0.5 }).has(PALE.g) && inks({ ink: 0.5 }).has(INKED.g), "and both, one over the other, while it fades back");
+  assert.match(text("page.js"), /aria-label/); assert.match(h, /today’s Office Noun/);
+});
+
 test("the phone apps are held to the same answers as the page", async () => {
   const { make, text: fresh } = await import("../scripts/ping-vectors.mjs");
   assert.equal(text("vectors.json"), fresh(), "the rules changed. run: node scripts/ping-vectors.mjs --write");
-  const v = make(); for (const part of ["clean", "lamp", "pack", "unpack", "due", "ics", "fold", "line", "bump"]) assert.ok(v[part].length >= 6, part);
+  const v = make(); for (const part of ["clean", "lamp", "pack", "unpack", "due", "ics", "fold", "line", "bump", "officeDay", "noun"]) assert.ok(v[part].length >= 6, part);
+  assert.ok(v.noun.some((n) => n.out === null) && v.noun.filter((n) => n.out).length >= 10, "days with a Noun at the desk and days without");
   assert.ok(v.unpack.some((u) => u.out === null) && v.unpack.some((u) => u.out), "links that work and links that don't");
 });
