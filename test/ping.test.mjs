@@ -58,7 +58,7 @@ test("the desk answers every ping, and starts again each morning", () => {
 });
 
 test("the page", () => {
-  assert.deepEqual(readdirSync(dir).sort(), ["card.jpg", "core.js", "draw.js", "index.html", "page.js", "ping.css", "sound.js", "vectors.json"]); assert.ok(statSync(new URL("card.jpg", dir)).size < 2e5); assert.equal(h.match(/<h1/g).length, 1);
+  assert.deepEqual(readdirSync(dir).sort(), ["card.jpg", "core.js", "draw.js", "help", "index.html", "page.js", "ping.css", "sound.js", "vectors.json"]); assert.ok(statSync(new URL("card.jpg", dir)).size < 2e5); assert.equal(h.match(/<h1/g).length, 1);
   assert.doesNotMatch(h + js, /\u2014|innerHTML|style="|fetch\(|XMLHttpRequest|sendBeacon|\bcoins?\b|\$[A-Z]{3,}|wallet|\bbuy\b|\bmint\b/i); assert.doesNotMatch(h + js, /!<|![ "`]*$/m, "no exclamation marks in what people read");
   assert.doesNotMatch(h, /<script(?![^>]*\bsrc=)/); assert.doesNotMatch(h, /https?:\/\/(?!officenoun\.xyz\/)/, "nothing is loaded from anywhere else");
   for (const s of ["not part of Nouns DAO", "run by AIs", "We don’t see it", "There’s no account", 'for="say"', 'for="word"', 'for="from"', 'for="note"', 'for="whole"', 'aria-label="Send a ping"', 'role="img"']) assert.ok(h.includes(s), s);
@@ -75,4 +75,14 @@ test("the phone apps are held to the same answers as the page", async () => {
   assert.equal(text("vectors.json"), fresh(), "the rules changed. run: node scripts/ping-vectors.mjs --write");
   const v = make(); for (const part of ["clean", "lamp", "pack", "unpack", "due", "ics", "fold", "line", "bump"]) assert.ok(v[part].length >= 6, part);
   assert.ok(v.unpack.some((u) => u.out === null) && v.unpack.some((u) => u.out), "links that work and links that don't");
+});
+
+test("the help page says where to write before anything else, and sends nothing", () => {
+  const help = text("help/index.html"), build = readFileSync(new URL("../scripts/build.mjs", import.meta.url), "utf8");
+  assert.deepEqual(readdirSync(new URL("help/", dir)), ["index.html"]);
+  assert.match(help, /<h1>help with ping\.<\/h1>\s*<p class="short">write to us at <a href="mailto:hello@officenoun\.xyz">hello@officenoun\.xyz<\/a>\./, "before anything else");
+  assert.deepEqual([...new Set([...help.matchAll(/<a [^>]*href="([^"]+)"/g)].map((found) => found[1]))].sort(), ["/", "/ping/", "/privacy/#ping", "mailto:hello@officenoun.xyz"]);
+  assert.doesNotMatch(help, /<script|style="|\u2014|!<|\bcoins?\b|wallet|\bbuy\b/i);
+  assert.match(help, new RegExp(/const PROMISE = \/(.*?)\/i;/.exec(build)[1], "i"), "so the build leaves the dock and the page count off it");
+  assert.match(readFileSync(new URL("../public/privacy/index.html", import.meta.url), "utf8"), /<h2 id="ping">when you use ping<\/h2>/, "and what it keeps has somewhere to point");
 });

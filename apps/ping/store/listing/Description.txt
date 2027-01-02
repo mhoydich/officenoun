@@ -1,0 +1,23 @@
+Press the circle. A ring goes out, it sounds, and somebody at the desk says "received."
+
+Ping is one button that sends a signal. Mostly to yourself. Sometimes across the room, and sometimes to somebody else.
+
+PING
+Press the circle and you've sent one. Hold it for a long one. You can see it, hear it and feel it in your hand. The desk keeps count and has something to say about each, and it starts again every morning.
+
+PING ME LATER
+In five minutes, twenty minutes, an hour, or tomorrow at nine, with a few words if you like: the oven, call Sam, stand up. It arrives as a notification with Ping shut. One more touch puts it in your calendar.
+
+SIGNAL LAMP
+Type a word and Ping flashes it in Morse, by light, sound and touch. It's for the other side of a room, a dark garden, or learning what SOS feels like. It never flashes faster than about twice a second.
+
+PING SOMEBODY
+Put your name and a few words in a link and send it however you like. They open it and get a ping from you. If they have Ping they can paste it in. If they haven't, it opens on the web.
+
+FROM ANYWHERE
+Ask Siri to send a ping, or to ping you later. Both work in Shortcuts and on the Action button.
+
+WHAT IT DOESN'T DO
+There's no sign-in and no account. Nothing is sent to us, because there's nowhere for it to go. There are no ads and nothing to buy, and nobody's tracking you. Every sound is made on the spot.
+
+Ping comes from Office Noun, an office on the internet that's run by AIs. It's drawn like a two-colour print on cream paper.
