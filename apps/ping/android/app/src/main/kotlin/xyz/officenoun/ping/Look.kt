@@ -124,9 +124,13 @@ fun BoxButton(text: String, modifier: Modifier = Modifier, filled: Boolean = fal
     }
 }
 
-/** A plain underlined button for small things, like taking a ping off the list. */
+/**
+ * A plain underlined button for small things, like taking a ping off the list.
+ * Where the same words are on the screen more than once, [says] is what a screen reader is given in their place,
+ * so "Take it off" says which one.
+ */
 @Composable
-fun PlainButton(text: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
+fun PlainButton(text: String, modifier: Modifier = Modifier, says: String? = null, onClick: () -> Unit) {
     val source = remember { MutableInteractionSource() }
     val pressed by source.collectIsPressedAsState()
     val focused by source.collectIsFocusedAsState()
@@ -134,7 +138,8 @@ fun PlainButton(text: String, modifier: Modifier = Modifier, onClick: () -> Unit
         modifier
             .heightIn(min = 48.dp)
             .background(if (focused) Ink.rule else Color.Transparent)
-            .clickable(interactionSource = source, indication = null, role = Role.Button, onClick = onClick),
+            .clickable(interactionSource = source, indication = null, role = Role.Button, onClick = onClick)
+            .then(if (says != null) Modifier.clearAndSetSemantics { contentDescription = says } else Modifier),
         contentAlignment = Alignment.CenterStart,
     ) {
         BasicText(text, style = Face.small.copy(color = if (pressed) Ink.teal else Ink.black, textDecoration = TextDecoration.Underline))
@@ -326,7 +331,8 @@ fun Ticket(item: Later, calendar: () -> Unit, off: () -> Unit) {
     val pieces = Desk.clock(context, item.at).map { if (it.isWhitespace()) ' ' else it }.joinToString("").split(" ").filter { it.isNotEmpty() }
     val big = pieces.firstOrNull { piece -> piece.any { it.isDigit() } } ?: pieces.joinToString(" ")
     val little = pieces.filter { it != big }.joinToString(" ")
-    val spoken = if (item.say.isEmpty()) Desk.whenText(context, item.at) else "${Desk.whenText(context, item.at)} · ${item.say}"
+    // What a screen reader says for the ticket, and after the name of each of its two buttons.
+    val spoken = if (item.say.isEmpty()) Desk.whenText(context, item.at) else "${Desk.whenText(context, item.at)}, ${item.say}"
     var tear by remember { mutableIntStateOf(0) }
 
     Row(
@@ -368,8 +374,8 @@ fun Ticket(item: Later, calendar: () -> Unit, off: () -> Unit) {
                 style = Face.strong,
             )
             Flow(gap = 18.dp, line = 0.dp) {
-                PlainButton("Put it in my calendar", onClick = calendar)
-                PlainButton("Take it off", onClick = off)
+                PlainButton("Put it in my calendar", says = "Put it in my calendar, $spoken", onClick = calendar)
+                PlainButton("Take it off", says = "Take it off, $spoken", onClick = off)
             }
         }
     }

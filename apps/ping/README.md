@@ -43,7 +43,9 @@ cd apps/ping/android
 Tools/wrapper.sh                 # makes gradlew, which isn't checked in. Android Studio doesn't need it.
 ./gradlew :core:test             # the rules, against vectors.json
 ./gradlew :app:assembleDebug     # app/build/outputs/apk/debug/app-debug.apk
-python3 Tools/walk.py pictures   # with an emulator running and the app installed
+Tools/emulator.sh emulator.log   # an emulated Pixel 6 on Android 14, with no window
+adb install -r app/build/outputs/apk/debug/app-debug.apk
+python3 Tools/walk.py pictures   # the whole walk, about half an hour. Add "quick" for the first two minutes of it.
 ```
 
 - `core` is the rules in plain Kotlin, with no Android in it. `app` is the screens, the sound, the touch and the later pings, in Jetpack Compose. There's nothing in it but AndroidX, and no Material: the look is Ping's own.
@@ -51,9 +53,9 @@ python3 Tools/walk.py pictures   # with an emulator running and the app installe
 - It asks the phone for three things: notifications, the motor, and to be told when the phone restarts, so later pings can be set again. There's no internet permission. `Tools/check-apk.sh` reads the finished app, where a library could have added one, and fails the build if it asks for anything else.
 - What it keeps is left out of Android's backups and out of phone-to-phone copies, so "kept on this phone" stays true.
 - **A later ping isn't exact on Android.** Ping doesn't ask for exact alarms. Android has two permissions for them: one is meant for alarm clocks and calendars, and the other has to be switched on by the person, under Alarms & reminders, and starts switched off on Android 14 and later. So each ping gets two ordinary alarms, and whichever comes first rings it: one with the shortest window Android allows, which is ten minutes at most, and one that's let through while the phone is resting, inside an hour. Neither is ever early, and battery saving can hold both back. While Ping is open it keeps time itself and rings on the second. Asking for exact alarms would close the gap, and that's a decision for Mike, because it changes what the app asks of people and of Google. The rules are Android's own, in [Schedule alarms](https://developer.android.com/training/scheduling/alarms) and [exact alarms are denied by default](https://developer.android.com/about/versions/14/changes/schedule-exact-alarms).
-- `Tools/walk.py` runs the app on an emulator the way a person would, over adb, and reads the screen the way TalkBack does. It presses and holds, asks for a later ping, flashes a word, makes a link and opens one. Then it shuts the app and waits for the later ping to arrive. It keeps a picture of each step.
+- `Tools/walk.py` runs the app on an emulator the way a person would, over adb, and reads the screen the way TalkBack does. It presses and holds, asks for a later ping, flashes a word, makes a link and opens one. Then it shuts the app and waits for the later ping to arrive, once with the screen off and once with the phone made to rest. Last, it restarts the phone and looks for the waiting ping's alarms. It keeps a picture of each step, and prints what a screen reader is given on each plate.
 - `gradlew` and its jar aren't checked in, so there's no binary here to take on trust. `Tools/wrapper.sh` makes them, and the Gradle that builds is the one pinned in `gradle/wrapper/gradle-wrapper.properties`.
-- [Ping for Android](../../.github/workflows/ping-android.yml) runs all of it on every push to a `ping/` branch.
+- [Ping for Android](../../.github/workflows/ping-android.yml) runs all of it on every push to a `ping/` branch. It also makes the build that would ship, which has everything it doesn't use taken out, and opens and presses that one on an emulator too. It's signed there with a key that's thrown away, and nothing in the workflow can sign for a store.
 - Android 8 or later. Portrait on phones, always on cream paper.
 
 ## From here to Google Play

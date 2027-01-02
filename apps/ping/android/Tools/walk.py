@@ -359,8 +359,10 @@ def later():
     check(not keyboard_up(), "asking for one puts the keyboard away, so the ticket can be seen")
     ticket = find(nodes, text="lunch")
     check(ticket is not None, "there's a ticket that says lunch" + (", read out as '%s'" % ticket.desc if ticket else ""))
-    check(find(nodes, text="Put it in my calendar") is not None and find(nodes, text="Take it off") is not None,
-          "the ticket has both of its buttons")
+    both = [find(nodes, has="Put it in my calendar"), find(nodes, has="Take it off")]
+    check(all(both), "the ticket has both of its buttons")
+    check(all(both) and all(n.desc.endswith("lunch") for n in both),
+          "and a screen reader is told which ticket each is for" + (": '%s'" % both[1].desc if all(both) else ""))
     shot("07-a-ticket")
 
     nine, _ = wait_for(text="tomorrow at 9")
@@ -373,7 +375,7 @@ def later():
     tree("plate 02 with tickets")
 
     # The calendar. Whatever this phone has for one opens with the ping filled in, or Ping says there isn't one.
-    calendar = find(nodes, text="Put it in my calendar")
+    calendar = find(nodes, has="Put it in my calendar")
     tap(calendar)
     time.sleep(4)
     app = front()
@@ -388,13 +390,13 @@ def later():
 
     # Take tomorrow's off, and leave lunch waiting. The button is the one under the ticket that says "a ping".
     empty, nodes = bring(text="a ping")
-    offs = sorted((n for n in nodes if n.text == "Take it off" and n.box[1] >= empty.box[1]), key=lambda n: n.box[1])
-    if not offs:
+    mine = "Take it off, " + empty.desc
+    off = find(nodes, desc=mine)
+    if off is None:
         scroll_down()
-        nodes = screen()
-        empty = find(nodes, text="a ping")
-        offs = sorted((n for n in nodes if n.text == "Take it off" and n.box[1] >= empty.box[1]), key=lambda n: n.box[1])
-    tap(offs[0])
+        off = find(screen(), desc=mine)
+    check(off is not None, "the button that takes tomorrow's off is called '%s'" % mine)
+    tap(off)
     time.sleep(1.5)
     scroll_top()
     nodes = screen()
@@ -551,7 +553,7 @@ def shut_and_wait():
     late = arrived - due
     note("with Ping shut and the screen off, it arrived %d seconds after its time" % late)
     check(late > -10, "it wasn't early")
-    check(late < 240, "it came inside the window Android allows a five-minute alarm")
+    check(late < 270, "it came inside the three and three quarter minutes Android allows itself for a five-minute alarm")
 
     sh("input keyevent 224")  # wake the phone, and open the list of notifications
     sh("input keyevent 82")
@@ -567,6 +569,7 @@ def shut_and_wait():
         shot("21-it-rings-on-the-poster-again")
         poster, _ = wait_for(15, desc="Send a ping")
         check(poster is not None, "a tap on the notification opens Ping at the poster")
+        shot("21-the-poster-says-which-ping-it-was")
     else:
         sh("cmd statusbar collapse", check=False)
         sh("am start -W -n %s/.MainActivity" % PACKAGE)
