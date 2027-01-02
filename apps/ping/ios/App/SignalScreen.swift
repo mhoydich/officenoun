@@ -26,15 +26,24 @@ struct SignalScreen: View {
     private func pulse(at now: Date) -> Double {
         guard let pulse = desk.pulse else { return -1 }
         if calm { return 0.01 }
-        let turns = now.timeIntervalSince(pulse.start) / 0.72
+        let turns = now.timeIntervalSince(pulse.start) / Desk.ringSeconds
         return turns < 0 || turns >= Double(pulse.times) ? -1 : turns.truncatingRemainder(dividingBy: 1)
+    }
+
+    /// How far the Noun at the desk is inked, from 0 to 1: all the way while a ring is out, and then it fades back.
+    /// With motion reduced it doesn't fade. It's inked until the pulse is over, and then it's pale.
+    private func wet(at now: Date) -> Double {
+        guard let pulse = desk.pulse else { return 0 }
+        if calm { return 1 }
+        let since = now.timeIntervalSince(pulse.start) - Desk.ringSeconds * Double(pulse.times)
+        return since <= 0 ? 1 : max(0, 1 - since / Desk.fadeSeconds)
     }
 
     private var poster: some View {
         ZStack {
             PosterPaper()
             TimelineView(.animation(minimumInterval: nil, paused: desk.pulse == nil)) { timeline in
-                PosterInk(pulse: pulse(at: timeline.date), lit: desk.lit, count: desk.today)
+                PosterInk(pulse: pulse(at: timeline.date), lit: desk.lit, count: desk.today, noun: desk.noun?.rows, wet: wet(at: timeline.date))
             }
             GeometryReader { sheet in
                 let scale = sheet.size.width / Poster.wide
@@ -52,12 +61,26 @@ struct SignalScreen: View {
                     .accessibilityAction { desk.ping(long: false) }
                     .accessibilityAction(named: "Send a long one") { desk.ping(long: true) }
 
+                // The Noun at the desk is printed on the sheet, so this is only there to tell VoiceOver who it is.
+                if let noun = desk.noun {
+                    let side = CGFloat(DeskNoun.size * DeskNoun.cell)
+                    Color.clear
+                        .frame(width: side * scale, height: side * scale)
+                        .position(x: (CGFloat(DeskNoun.x) + side / 2) * scale, y: (CGFloat(DeskNoun.y) + side / 2) * scale)
+                        .accessibilityElement()
+                        .accessibilityLabel("Today's Office Noun: \(noun.says)")
+                        .accessibilityAddTraits(.isImage)
+                }
+
+                // The desk's line starts beside the Noun when there is one, and at the margin when there isn't.
+                let left: CGFloat = desk.noun == nil ? 96 : CGFloat(DeskNoun.line)
+                let room = Poster.wide - 96 - left
                 Text(desk.said)
                     .font(.system(size: max(15, 46 * scale), weight: .bold))
                     .lineLimit(1)
                     .minimumScaleFactor(0.5)
-                    .frame(width: (Poster.wide - 192) * scale, alignment: .leading)
-                    .position(x: Poster.midX * scale, y: 1288 * scale)
+                    .frame(width: room * scale, alignment: .leading)
+                    .position(x: (left + room / 2) * scale, y: 1288 * scale)
                     .accessibilityHidden(true)
             }
         }

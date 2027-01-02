@@ -27,6 +27,7 @@ OUT = sys.argv[1] if len(sys.argv) > 1 else "pictures"
 QUICK = len(sys.argv) > 2 and sys.argv[2] == "quick"
 LINK = "https://officenoun.xyz/ping/#p=1.U2Ft.bHVuY2g_"
 wrong = []
+desk_noun = None  # where the Noun at the desk is on the screen, once the poster has been found
 
 try:
     from PIL import Image
@@ -284,6 +285,22 @@ def pink_share(path, box):
         return pink / max(total, 1)
 
 
+def noggles(path):
+    """The colour of the top bar of the Noun's left noggle. Every Noun has one in the same square: across 10, down 11, of 32."""
+    if Image is None or desk_noun is None:
+        return None
+    left, top, right, bottom = desk_noun
+    with Image.open(path) as picture:
+        return picture.convert("RGB").getpixel((int(left + (right - left) * 10.5 / 32), int(top + (bottom - top) * 11.5 / 32)))
+
+
+def near(colour, wanted, by=14):
+    return colour is not None and all(abs(a - b) <= by for a, b in zip(colour, wanted))
+
+
+PALE_PINK, PINK = (0xef, 0xbc, 0xc4), (0xe8, 0x24, 0x6f)
+
+
 def step(name, work):
     note("--- " + name)
     try:
@@ -308,8 +325,16 @@ def open_fresh():
         check(find(nodes, desc=chip) is not None, "there's a chip called " + chip)
     chip = control_of(nodes, find(nodes, desc="Ping"))
     check(chip is not None and chip.selected, "Ping is the chosen plate, and a screen reader is told so")
+    global desk_noun
+    noun = next((n for n in nodes if n.desc.startswith("Today's Office Noun: ")), None)
+    wearing = noun.desc.split(": ", 1)[1].split(", ") if noun else []
+    check(noun is not None and 2 <= len(wearing) <= 3 and wearing[0].endswith(" head") and "noggles" in wearing[1],
+          "TalkBack is told who's at the desk: %r" % (noun.desc if noun else None))
+    desk_noun = noun.box if noun else None
     tree("plate 01")
-    shot("01-poster")
+    rest = noggles(shot("01-poster"))
+    if rest is not None:
+        check(near(rest, PALE_PINK), "the Noun at the desk is printed pale: its noggles are %s" % (rest,))
 
 
 def press_and_hold():
@@ -317,17 +342,25 @@ def press_and_hold():
     before = os.path.join(OUT, "01-poster.png")
     none_yet = pink_share(before, (0.55, 0.12, 0.95, 0.22)) if os.path.exists(before) else None
     tap(poster)
-    shot("02-a-ring-going-out")
+    going = noggles(shot("02-a-ring-going-out"))
     time.sleep(2)
     after = shot("03-that-is-one")
+    if going is not None:
+        note("the Noun's noggles just after a press: %s, and two seconds later: %s" % (going, noggles(after)))
+        check(near(noggles(after), PALE_PINK), "two seconds after a press the Noun is pale again")
     count = pink_share(after, (0.55, 0.12, 0.95, 0.22))
     if count is not None and none_yet is not None:
         note("pink where the count goes: %.4f before, %.4f after one press" % (none_yet, count))
         check(count > none_yet + 0.002, "a count is printed in pink after the first press")
     hold(poster.middle)
-    shot("04-a-long-one")
+    long_one = noggles(shot("04-a-long-one"))
+    if long_one is not None:
+        # Two rings take about a second and a half, and the picture is taken while they're out.
+        check(long_one[1] < 150 and long_one[0] > 200, "while a long one is out the Noun is inked, and its noggles are pink: %s" % (long_one,))
     time.sleep(2.5)
-    shot("05-after-the-long-one")
+    settled = noggles(shot("05-after-the-long-one"))
+    if settled is not None:
+        check(near(settled, PALE_PINK), "and it's pale again afterwards: %s" % (settled,))
 
 
 booked = {}

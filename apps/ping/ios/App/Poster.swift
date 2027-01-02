@@ -1,4 +1,5 @@
 import SwiftUI
+import PingCore
 
 /// The poster: cream paper, a teal line screen in the middle and pink halftone rings going out from it.
 /// Two inks, a little out of register, the way a cheap print comes back. Drawn on a sheet 1080 wide and 1350 tall,
@@ -179,14 +180,50 @@ struct PosterPaper: View {
     }
 }
 
-/// What changes: the travelling ring, the middle, and today's count.
+private func inks(_ named: [Character: String]) -> [Character: Color] {
+    named.mapValues { hex in
+        let n = Int(hex.dropFirst(), radix: 16) ?? 0
+        return Color(red: Double((n >> 16) & 255) / 255, green: Double((n >> 8) & 255) / 255, blue: Double(n & 255) / 255)
+    }
+}
+
+/// The Noun at the desk is printed pale until a ping goes out. Then it's in black, with its noggles in the rings' pink.
+private let pale = inks(DeskNoun.pale)
+private let inked = inks(DeskNoun.inked)
+
+/// The whole Noun, one square for each letter, at the foot of the sheet. Squares that touch along a row go down as one.
+/// It's pixel art, so every edge goes on a whole pixel of the screen instead of being smoothed.
+/// `unit` is how many points one unit of the sheet is, and `pixels` is how many pixels there are to a point.
+private func nounAtDesk(_ context: GraphicsContext, rows: [String], colours: [Character: Color], alpha: Double, unit: CGFloat, pixels: CGFloat) {
+    func across(_ cell: Int) -> CGFloat { (CGFloat(DeskNoun.x + cell * DeskNoun.cell) * unit * pixels).rounded() / pixels }
+    func down(_ cell: Int) -> CGFloat { (CGFloat(DeskNoun.y + cell * DeskNoun.cell) * unit * pixels).rounded() / pixels }
+    for (r, row) in rows.enumerated() {
+        let letters = Array(row)
+        var c = 0
+        while c < letters.count {
+            var end = c + 1
+            while end < letters.count && letters[end] == letters[c] { end += 1 }
+            if let colour = colours[letters[c]] {
+                let square = CGRect(x: across(c), y: down(r), width: across(end) - across(c), height: down(r + 1) - down(r))
+                context.fill(Path(square), with: .color(colour.opacity(alpha)))
+            }
+            c = end
+        }
+    }
+}
+
+/// What changes: the travelling ring, the middle, today's count, and the Noun at the desk, which is inked as far as `wet` says, from 0 to 1.
 struct PosterInk: View {
     var pulse: Double
     var lit: Bool
     var count: Int
+    var noun: [String]?
+    var wet: Double = 0
+    @Environment(\.displayScale) private var pixels
 
     var body: some View {
         Canvas { context, size in
+            let flat = context
             let scale = size.width / Poster.wide
             context.scaleBy(x: scale, y: scale)
             context.blendMode = .multiply
@@ -207,6 +244,12 @@ struct PosterInk: View {
                 let digits = String(min(count, 999))
                 let width = Poster.width(of: digits, height: 58)
                 context.stroke(Poster.word(digits, x: Poster.wide - 96 - width, y: 101, height: 58), with: .color(Ink.pink), style: Poster.pen(58))
+            }
+
+            if let rows = noun {
+                let ink = min(1, max(0, wet))
+                if ink < 1 { nounAtDesk(flat, rows: rows, colours: pale, alpha: 1, unit: scale, pixels: pixels) }
+                if ink > 0 { nounAtDesk(flat, rows: rows, colours: inked, alpha: ink, unit: scale, pixels: pixels) }
             }
         }
         .accessibilityHidden(true)

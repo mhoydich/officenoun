@@ -24,8 +24,10 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import kotlin.math.ceil
 import kotlin.math.cos
+import kotlin.math.roundToInt
 import kotlin.math.sin
 import kotlin.math.sqrt
+import xyz.officenoun.ping.core.DeskNoun
 
 /**
  * The poster: cream paper, a teal line screen in the middle and pink halftone rings going out from it.
@@ -193,6 +195,34 @@ private fun DrawScope.middle(lit: Boolean, heavy: Boolean) {
     )
 }
 
+private fun inks(named: Map<Char, String>): Map<Char, Color> = named.mapValues { Color(0xFF000000 or it.value.removePrefix("#").toLong(16)) }
+
+/** The Noun at the desk is printed pale until a ping goes out. Then it's in black, with its noggles in the rings' pink. */
+private val pale = inks(DeskNoun.PALE)
+private val inked = inks(DeskNoun.INKED)
+
+/**
+ * The whole Noun, one square for each letter, at the foot of the sheet. Squares that touch along a row go down as one.
+ * It's pixel art, so every edge is moved to the nearest whole pixel of the screen instead of being smoothed.
+ * [unit] is how many pixels one unit of the sheet is.
+ */
+private fun DrawScope.nounAtDesk(rows: List<String>, colours: Map<Char, Color>, alpha: Float, unit: Float) {
+    fun across(cell: Int): Float = ((DeskNoun.X + cell * DeskNoun.CELL) * unit).roundToInt().toFloat()
+    fun down(cell: Int): Float = ((DeskNoun.Y + cell * DeskNoun.CELL) * unit).roundToInt().toFloat()
+    rows.forEachIndexed { r, row ->
+        var c = 0
+        while (c < row.length) {
+            var end = c + 1
+            while (end < row.length && row[end] == row[c]) end++
+            val colour = colours[row[c]]
+            if (colour != null) {
+                drawRect(colour, topLeft = Offset(across(c), down(r)), size = Size(across(end) - across(c), down(r + 1) - down(r)), alpha = alpha)
+            }
+            c = end
+        }
+    }
+}
+
 /** Everything that doesn't move. It's drawn once and kept as a picture, so a ring going out doesn't redraw it. */
 @Composable
 fun PosterPaper(modifier: Modifier = Modifier) {
@@ -246,11 +276,11 @@ fun PosterPaper(modifier: Modifier = Modifier) {
 }
 
 /**
- * What changes: the travelling ring, the middle, and today's count. The three are read while drawing,
- * so a change redraws this and nothing else.
+ * What changes: the travelling ring, the middle, today's count, and the Noun at the desk, which is inked as far
+ * as [wet] says, from 0 to 1. They're read while drawing, so a change redraws this and nothing else.
  */
 @Composable
-fun PosterInk(pulse: () -> Float, lit: () -> Boolean, count: () -> Int, modifier: Modifier = Modifier) {
+fun PosterInk(pulse: () -> Float, lit: () -> Boolean, count: () -> Int, noun: () -> List<String>?, wet: () -> Float, modifier: Modifier = Modifier) {
     Canvas(modifier.clearAndSetSemantics { }) {
         val out = pulse()
         val moving = out >= 0f && out < 1f
@@ -278,6 +308,14 @@ fun PosterInk(pulse: () -> Float, lit: () -> Boolean, count: () -> Int, modifier
                 val across = Poster.width(digits, 58f)
                 drawPath(Poster.word(digits, Poster.WIDE - 96f - across, 101f, 58f), Ink.pink, style = Poster.pen(58f))
             }
+        }
+
+        val rows = noun()
+        if (rows != null) {
+            val ink = wet().coerceIn(0f, 1f)
+            val unit = size.width / Poster.WIDE
+            if (ink < 1f) nounAtDesk(rows, pale, 1f, unit)
+            if (ink > 0f) nounAtDesk(rows, inked, ink, unit)
         }
     }
 }

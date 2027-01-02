@@ -14,6 +14,8 @@ Four plates, and the four inks along the bottom to get between them.
 | 03 Lamp | A word flashed in Morse. | Light, sound and touch together. |
 | 04 Send | A name and a few words packed into a link. | The share sheet. Paste a link somebody sent and it opens here. |
 
+The day's Office Noun stands at the foot of plate 01, small and pale, and it's inked while a ping is out. It's the same Noun the front page has that day. [STYLE.md](STYLE.md) says how it's printed.
+
 There's no account, no server and nothing to buy. The app's own code asks the internet for nothing, and the Android app has no permission to. Today's count and the name you last used are in the app's settings. Pings asked for later are the phone's own notifications.
 
 One thing does go out, and it's the phone's doing: when a ping's link is put in a message, iOS may load officenoun.xyz/ping to show a preview, and so may whatever app the link is sent with on either phone. The name and the words ride after the `#`, so they aren't part of what it asks for.

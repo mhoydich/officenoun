@@ -17,6 +17,7 @@ import java.time.LocalDate
 import java.time.ZoneId
 import java.time.ZonedDateTime
 import java.util.Date
+import xyz.officenoun.ping.core.DeskNoun
 import xyz.officenoun.ping.core.Ping
 
 /** Rings going out from the middle: when they started, and how many. */
@@ -56,6 +57,10 @@ class Desk private constructor(private val app: Context) {
     var said by mutableStateOf("")
         private set
     var pulse by mutableStateOf<Pulse?>(null)
+        private set
+
+    /** Who's at the desk: the Office Noun for the day. There's none for the office's first ten days. */
+    var noun by mutableStateOf<DeskNoun.Noun?>(null)
         private set
 
     var pending by mutableStateOf<List<Later>>(emptyList())
@@ -101,6 +106,7 @@ class Desk private constructor(private val app: Context) {
     // --- pressing it ---
 
     fun ping(long: Boolean) {
+        whoIsIn()
         val next = Ping.bump(tally, LocalDate.now())
         tally = next
         memory.edit {
@@ -162,7 +168,14 @@ class Desk private constructor(private val app: Context) {
     /** Called when Ping comes onto the screen. */
     fun look() {
         calm = Settings.Global.getFloat(app.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
+        whoIsIn()
         refresh()
+    }
+
+    /** The office's day turns over at midnight in Los Angeles, and there's a different Noun at the desk each day. */
+    private fun whoIsIn() {
+        val day = DeskNoun.officeDay(System.currentTimeMillis())
+        if (noun?.day != day) noun = DeskNoun.at(day)
     }
 
     /** While Ping is running it keeps time itself, so the next ping rings on the second. Android's alarms are for when it isn't. */
@@ -270,6 +283,9 @@ class Desk private constructor(private val app: Context) {
 
     companion object {
         const val RING_MS = 720L
+
+        /** How long the Noun at the desk takes to fade back to pale once the ring has gone. */
+        const val FADE_MS = 480L
 
         // What it holds is the application's context, which lasts as long as the app does.
         @SuppressLint("StaticFieldLeak")

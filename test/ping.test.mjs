@@ -129,6 +129,26 @@ test("the Noun is printed small and pale at the foot, and inked while a ping is 
   assert.match(text("page.js"), /aria-label/); assert.match(h, /today’s Office Noun/);
 });
 
+test("the phones carry the same Noun parts the page reads", async () => {
+  const { FILES, fresh, parts } = await import("../scripts/ping-nouns.mjs"), made = fresh(), all = parts();
+  for (const [name, url] of Object.entries(FILES)) assert.equal(readFileSync(url, "utf8"), made[name], `${name} is behind the page. run: node scripts/ping-nouns.mjs --write`);
+  const traits = globalThis.OFFICE_TRAITS, office = globalThis.OfficeNoun;
+  for (const pool of ["heads", "bodies", "accessories", "glasses"]) {
+    assert.equal(all[pool].length, traits[pool].length, pool);
+    for (const part of all[pool]) { for (const row of part.rows) assert.match(row, pool === "glasses" ? /^[.gwk]+$/ : /^[.0-3]+$/); assert.ok(part.left >= 0 && part.top >= 0 && part.top + part.rows.length <= SIZE && part.rows.every((row) => part.left + row.length <= SIZE)); }
+  }
+  assert.deepEqual(all.accessories.filter((part) => part.label === "").map((part) => part.rows.length), [0], "only the one that's nothing has no name, and it has no squares");
+  // Put back together the way a phone does it, body first and noggles last, every day's Noun is the one the page prints.
+  for (let day = 11; day <= 420; day++) {
+    const picked = office.forDay(day).parts, grid = Array.from({ length: SIZE }, () => new Array(SIZE).fill("."));
+    for (const [pool, trait] of [["bodies", picked.body], ["accessories", picked.accessory], ["heads", picked.head], ["glasses", picked.glasses]]) {
+      const part = all[pool][traits[pool].indexOf(trait)];
+      part.rows.forEach((row, r) => Array.from(row).forEach((letter, c) => { if (letter !== ".") grid[part.top + r][part.left + c] = letter; }));
+    }
+    assert.deepEqual(grid.map((row) => row.join("")), deskNoun(day).rows, `day ${day}`);
+  }
+});
+
 test("the phone apps are held to the same answers as the page", async () => {
   const { make, text: fresh } = await import("../scripts/ping-vectors.mjs");
   assert.equal(text("vectors.json"), fresh(), "the rules changed. run: node scripts/ping-vectors.mjs --write");

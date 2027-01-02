@@ -78,6 +78,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import kotlin.math.floor
 import kotlin.math.min
+import xyz.officenoun.ping.core.DeskNoun
 import xyz.officenoun.ping.core.Ping
 
 // --- the whole app: four plates, and the four inks along the bottom to get between them ---
@@ -206,13 +207,26 @@ private fun onCircle(at: Offset, size: IntSize): Boolean {
 private fun PosterSheet(desk: Desk) {
     // How far out the ring is, from 0 to 1, or -1 when nothing's moving.
     val out = remember { mutableFloatStateOf(-1f) }
+    // How far the Noun at the desk is inked, from 0 to 1. It's inked while a ring is out, and then it fades back.
+    val wet = remember { mutableFloatStateOf(0f) }
     val pulse = desk.pulse
     val calm = desk.calm
     LaunchedEffect(pulse, calm) {
         if (pulse == null) {
             out.floatValue = -1f
+            val from = wet.floatValue
+            if (from > 0f && !calm) {
+                val first = withFrameMillis { it }
+                while (true) {
+                    val gone = (withFrameMillis { it } - first) / Desk.FADE_MS.toFloat()
+                    if (gone >= 1f) break
+                    wet.floatValue = from * (1f - gone)
+                }
+            }
+            wet.floatValue = 0f
             return@LaunchedEffect
         }
+        wet.floatValue = 1f
         if (calm) {
             // With animations removed the ring is shown where it starts, and stays put until it's over.
             out.floatValue = 0.01f
@@ -229,12 +243,20 @@ private fun PosterSheet(desk: Desk) {
 
     val n = desk.today
     val said = desk.said
+    val noun = desk.noun
     BoxWithConstraints(Modifier.fillMaxWidth().aspectRatio(Poster.WIDE / Poster.TALL)) {
         // One unit of the poster's own sheet, which is 1080 across.
         val unit = maxWidth / Poster.WIDE
 
         PosterPaper(Modifier.fillMaxSize())
-        PosterInk(pulse = { out.floatValue }, lit = { desk.lit }, count = { desk.today }, modifier = Modifier.fillMaxSize())
+        PosterInk(
+            pulse = { out.floatValue },
+            lit = { desk.lit },
+            count = { desk.today },
+            noun = { desk.noun?.rows },
+            wet = { wet.floatValue },
+            modifier = Modifier.fillMaxSize(),
+        )
 
         Box(
             Modifier
@@ -261,13 +283,30 @@ private fun PosterSheet(desk: Desk) {
                 },
         )
 
+        // The Noun at the desk is printed on the sheet, so this is only there to tell TalkBack who it is.
+        if (noun != null) {
+            Box(
+                Modifier
+                    .offset(x = unit * DeskNoun.X.toFloat(), y = unit * DeskNoun.Y.toFloat())
+                    .size(unit * (DeskNoun.SIZE * DeskNoun.CELL).toFloat())
+                    .semantics {
+                        role = Role.Image
+                        contentDescription = "Today's Office Noun: ${noun.says}"
+                    },
+            )
+        }
+
         // The desk's line is part of the print, so it's sized with the sheet. TalkBack hears it from the button.
-        val fit = if (said.length > 32) 32f / said.length else 1f
+        // It starts beside the Noun when there is one, which leaves it a little less room.
+        val left = if (noun != null) DeskNoun.LINE.toFloat() else 96f
+        val room = Poster.WIDE - 96f - left
+        val most = (32f * room / 888f).toInt()
+        val fit = if (said.length > most) most.toFloat() / said.length else 1f
         val tall = with(LocalDensity.current) { (unit * 46f * fit).toSp() }
         Box(
             Modifier
-                .offset(x = unit * 96f, y = unit * 1248f)
-                .size(width = unit * 888f, height = unit * 80f)
+                .offset(x = unit * left, y = unit * 1248f)
+                .size(width = unit * room, height = unit * 80f)
                 .clearAndSetSemantics { },
             contentAlignment = Alignment.CenterStart,
         ) {
