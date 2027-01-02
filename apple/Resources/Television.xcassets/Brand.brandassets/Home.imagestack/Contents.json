@@ -1,0 +1,17 @@
+{
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
+  },
+  "layers" : [
+    {
+      "filename" : "Him.imagestacklayer"
+    },
+    {
+      "filename" : "Lamp.imagestacklayer"
+    },
+    {
+      "filename" : "Wall.imagestacklayer"
+    }
+  ]
+}

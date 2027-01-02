@@ -1,0 +1,102 @@
+name: Office Noun Apple builds
+
+on:
+  push:
+    branches: ["apple/**"]
+    paths:
+      - apple/**
+      - .github/workflows/office-noun-apple.yml
+  # By hand, to try the iPhone app on something else, or to go round the television's games with a remote.
+  workflow_dispatch:
+    inputs:
+      device:
+        description: What to try the iPhone app on. Television is the Apple TV app's own tests, Apple TV is its games with a remote, and Party is a television and two phones playing them together
+        default: iPad
+      mac:
+        description: Which of GitHub's Macs to use. The newest are often all busy. The Intel ones are slower, and usually free. Only xcode-27 has the tools Apple wants from April 2027.
+        type: choice
+        default: macos-26
+        options:
+          - macos-26
+          - macos-26-intel
+          - macos-15
+          - xcode-27
+      only:
+        description: Just these tests, such as OfficeNounHands/PhoneHands/testSomebodyGetsTheOwl. Empty is all of them.
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: office-noun-apple-test-${{ github.ref }}-${{ github.event_name }}-${{ inputs.device }}-${{ inputs.only }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: ${{ matrix.name }}
+    if: github.event_name == 'push'
+    # Apple's own chips, with the iPhone and Apple TV simulators. Four jobs side by side, because they don't need each other, and a fifth waits too long for a machine.
+    runs-on: ${{ matrix.mac || 'macos-26' }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: iPhone tests
+            run: apple/Tools/build-apple.sh ios --only-test
+          # These two can have an Intel Mac, and there's nearly always one of those free. It's only too slow for a test that taps its way through an app.
+          - name: iPhone builds and archives
+            mac: macos-26-intel
+            run: apple/Tools/build-apple.sh ios && apple/Tools/publish-apple.sh ios && OFFICE_COIN=1 apple/Tools/publish-apple.sh ios
+          - name: Apple TV
+            mac: macos-26-intel
+            run: apple/Tools/build-apple.sh tvos --test && apple/Tools/publish-apple.sh tvos
+          - name: Mac and the offline checks
+            run: apple/Tools/check.sh && apple/Tools/build-apple.sh macos && apple/Tools/publish-apple.sh macos
+    steps:
+      - name: Check out the native app only
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /apple/
+          fetch-depth: 1
+      - name: ${{ matrix.name }}
+        # When the whole job runs out of time GitHub throws away what it said. This stops it a bit sooner.
+        timeout-minutes: 57
+        env:
+          OFFICE_MINUTES: 52
+        run: ${{ matrix.run }}
+
+  elsewhere:
+    name: ${{ github.event_name == 'push' && 'By hand only' || inputs.device == 'Television' && 'The Apple TV app' || inputs.device == 'Apple TV' && 'The games with a remote' || inputs.device == 'Party' && 'A television and two phones' || format('iPhone app on {0}', inputs.device) }}
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ${{ inputs.mac || 'macos-26' }}
+    timeout-minutes: ${{ inputs.mac == 'macos-26-intel' && 90 || 45 }}
+    steps:
+      - name: Check out the native app only
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /apple/
+          fetch-depth: 1
+      - name: Tap through it
+        timeout-minutes: ${{ inputs.mac == 'macos-26-intel' && 87 || 42 }}
+        env:
+          OFFICE_DEVICE: ${{ inputs.device }}
+          OFFICE_ONLY: ${{ inputs.only }}
+          OFFICE_MINUTES: ${{ inputs.mac == 'macos-26-intel' && 82 || 38 }}
+          OFFICE_HANDS: ${{ inputs.device == 'Apple TV' && '1' || '' }}
+          OFFICE_PICTURES: ${{ (inputs.device == 'Apple TV' || inputs.device == 'Party') && format('{0}/pictures', runner.temp) || '' }}
+        run: ${{ inputs.device == 'Party' && 'apple/Tools/party.sh "$OFFICE_PICTURES"' || (inputs.device == 'Apple TV' || inputs.device == 'Television') && 'apple/Tools/build-apple.sh tvos --only-test' || 'apple/Tools/build-apple.sh ios --only-test' }}
+      # There's nobody's artwork in the television's games, only Nouns and the owl, so these can be looked at. The iPhone's walls are the artists', and they stay where they are.
+      - name: What it looked like
+        if: always() && (inputs.device == 'Apple TV' || inputs.device == 'Party')
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: pictures
+          path: ${{ runner.temp }}/pictures
+          retention-days: 3
+          if-no-files-found: ignore

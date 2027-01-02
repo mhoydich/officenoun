@@ -1,0 +1,133 @@
+name: Publish Office Noun Apple Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      platform:
+        description: Which app
+        type: choice
+        default: ios
+        options:
+          - ios
+          - tvos
+          - macos
+          - all
+      mode:
+        description: Practice the archive, or send a signed build to TestFlight
+        type: choice
+        default: verify-archive
+        options:
+          - verify-archive
+          - upload-testflight
+      coin:
+        description: Our own coin in the iPhone's gift shop. Apple keeps that build to our own testers.
+        type: boolean
+        default: false
+      untested:
+        description: Send it even if this exact version hasn't passed its tests on GitHub
+        type: boolean
+        default: false
+      mac:
+        description: Which of GitHub's Macs to use. The newest are often all busy. The Intel ones are slower, and usually free. From April 2027 Apple only takes what xcode-27 makes.
+        type: choice
+        default: macos-26
+        options:
+          - macos-26
+          - macos-26-intel
+          - macos-15
+          - xcode-27
+
+permissions:
+  contents: read
+
+jobs:
+  practice:
+    name: Practice ${{ matrix.platform }}
+    if: inputs.mode == 'verify-archive'
+    runs-on: ${{ inputs.mac || 'macos-26' }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        platform: ${{ fromJSON(inputs.platform == 'all' && '["ios","tvos","macos"]' || format('["{0}"]', inputs.platform)) }}
+    env:
+      PLATFORM: ${{ matrix.platform }}
+      OFFICE_COIN: ${{ inputs.coin && matrix.platform == 'ios' && '1' || '' }}
+    steps:
+      - name: Check out the native app only
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /apple/
+          fetch-depth: 1
+      - name: Archive without signing
+        run: BUILD_NUMBER=$((GITHUB_RUN_NUMBER * 100 + GITHUB_RUN_ATTEMPT)) apple/Tools/publish-apple.sh "$PLATFORM"
+
+  upload:
+    name: Upload ${{ matrix.platform }}
+    if: inputs.mode == 'upload-testflight'
+    runs-on: ${{ inputs.mac || 'macos-26' }}
+    timeout-minutes: 90
+    # The secrets live in this environment, which only the release branch can use.
+    environment: testflight
+    permissions:
+      contents: read
+      checks: read
+    strategy:
+      fail-fast: false
+      matrix:
+        platform: ${{ fromJSON(inputs.platform == 'all' && '["ios","tvos","macos"]' || format('["{0}"]', inputs.platform)) }}
+    concurrency:
+      group: office-noun-apple-upload-${{ matrix.platform }}
+      cancel-in-progress: false
+    env:
+      PLATFORM: ${{ matrix.platform }}
+      OFFICE_COIN: ${{ inputs.coin && matrix.platform == 'ios' && '1' || '' }}
+    steps:
+      - name: Check out the native app only
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /apple/
+          fetch-depth: 1
+      - name: Make sure this exact version has passed its tests
+        if: ${{ !inputs.untested }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CHECK: ${{ matrix.platform == 'ios' && 'iPhone tests' || matrix.platform == 'tvos' && 'Apple TV' || 'Mac and the offline checks' }}
+        run: |
+          for check in "$CHECK" "Mac and the offline checks"; do
+              passed=$(gh api --method GET "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/check-runs" \
+                  -f check_name="$check" -f filter=all --jq '[.check_runs[] | select(.conclusion == "success")] | length')
+              if [[ "$passed" -eq 0 ]]; then
+                  echo "::error::\"$check\" hasn't passed on this version. Wait for it or run it again. To send it anyway, add -f untested=true."
+                  exit 1
+              fi
+          done
+      - name: Ask Apple if the account is ready
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: node apple/Tools/connect.mjs status
+      # Otherwise they've passed already, and they're very slow on an Intel Mac.
+      - name: Verify models, offline resources and property lists
+        if: ${{ inputs.untested }}
+        run: apple/Tools/check.sh offline
+      - name: Choose a build number Apple hasn't seen
+        run: echo "BUILD_NUMBER=$((GITHUB_RUN_NUMBER * 100 + GITHUB_RUN_ATTEMPT))" >> "$GITHUB_ENV"
+      - name: Archive, sign and upload
+        env:
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: apple/Tools/publish-apple.sh "$PLATFORM" --upload
+      - name: Wait until testers can install it
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: node apple/Tools/connect.mjs finish "$PLATFORM" "$BUILD_NUMBER"

@@ -1,0 +1,7 @@
+# Local app bundles, rendered previews and handoff archives
+/Local/
+/.build/
+DerivedData/
+xcuserdata/
+*.xcuserstate
+.DS_Store

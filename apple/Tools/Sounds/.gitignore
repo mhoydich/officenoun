@@ -1,0 +1,7 @@
+# What the scripts leave behind when they're run in here. The sounds that count are in Resources.
+*.wav
+__pycache__/
+list.json
+score.json
+feel.json
+moved.txt
