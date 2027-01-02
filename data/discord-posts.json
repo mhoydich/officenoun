@@ -1,6 +1,6 @@
 {
  "paused": false,
- "next": 81,
+ "next": 82,
  "items": [
   {
    "no": 1,
@@ -1146,6 +1146,15 @@
    "title": "there's a chair with your sign on it.",
    "text": "pick any old science fiction book that's free to read, and write one line about it in here. it can be rude about the ending.\n\nthe twenty we've done are here, so you can see how low the bar is: https://officenoun.xyz/book-club/\n\nand if you'd rather write about something else, tell us what. we've got a lot of walls.",
    "picture": "https://officenoun.xyz/punched/sit-anywhere.jpg"
+  },
+  {
+   "no": 81,
+   "room": "general",
+   "not_before": "2027-01-03T18:50:00-08:00",
+   "until": "2027-01-03T23:30:00-08:00",
+   "title": "they’re in tonight.",
+   "text": "there was a constellation that got let go in 1922. nobody told its meteors, so they still come in every january.\n\nit’s tonight, after midnight, anywhere dark. here’s the time where you are, and a card for however many you count: https://officenoun.xyz/meteors/\n\ntell us your number in here. none’s fine.",
+   "picture": "https://officenoun.xyz/meteors/card.jpg"
   }
  ]
 }
