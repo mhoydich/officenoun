@@ -56,6 +56,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -88,8 +90,13 @@ fun Root(desk: Desk) {
     val flooded = desk.lit && desk.wholeScreen && !desk.calm
     val pager = rememberPagerState(initialPage = desk.plate) { NAMES.size }
 
-    // A chip, a link arriving or a ping ringing changes the plate, and the pages follow. The lamp goes dark when its plate is left.
+    // A chip, a link arriving or a ping ringing changes the plate, and the pages follow. The lamp goes dark when its plate
+    // is left, and the keyboard is put away with whatever box it was for.
+    val focus = LocalFocusManager.current
+    val keyboard = LocalSoftwareKeyboardController.current
     LaunchedEffect(desk.plate) {
+        focus.clearFocus(force = true)
+        keyboard?.hide()
         if (desk.plate != 2) desk.dark()
         if (pager.currentPage != desk.plate) pager.animateScrollToPage(desk.plate)
     }
@@ -319,6 +326,7 @@ private fun calendar(context: Context, desk: Desk, item: Later) {
 @Composable
 fun LaterPlate(desk: Desk) {
     val context = LocalContext.current
+    val focus = LocalFocusManager.current
     var say by rememberSaveable { mutableStateOf("") }
     // What was asked for, kept while Android's own question about notifications is on the screen.
     var heldKey by rememberSaveable { mutableStateOf("") }
@@ -332,6 +340,8 @@ fun LaterPlate(desk: Desk) {
     fun book(key: String) {
         val words = say
         say = ""
+        // The keyboard goes away, so the ticket can be seen.
+        focus.clearFocus()
         when {
             Laters.allowed(context) -> desk.askLater(key, words)
             // The first time, Android asks whether Ping may. Before Android 13 there's nothing to ask.
@@ -383,6 +393,7 @@ fun LaterPlate(desk: Desk) {
 /** A word in Morse, by light, sound and touch. It never flashes faster than about twice a second. */
 @Composable
 fun LampPlate(desk: Desk) {
+    val focus = LocalFocusManager.current
     var word by rememberSaveable { mutableStateOf("") }
 
     Plate("Signal lamp") {
@@ -394,7 +405,10 @@ fun LampPlate(desk: Desk) {
 
         Switch("Light the whole screen", desk.wholeScreen) { desk.wholeScreen = it }
 
-        BoxButton("Flash it", filled = true) { desk.flash(word.ifEmpty { "SOS" }) }
+        BoxButton("Flash it", filled = true) {
+            focus.clearFocus()
+            desk.flash(word.ifEmpty { "SOS" })
+        }
 
         if (desk.lampRunning) {
             PlainButton("Stop") { desk.dark() }
@@ -429,6 +443,7 @@ private fun browse(context: Context, address: String) {
 @Composable
 fun SendPlate(desk: Desk) {
     val context = LocalContext.current
+    val focus = LocalFocusManager.current
     var note by rememberSaveable { mutableStateOf("") }
     var pasted by rememberSaveable { mutableStateOf("") }
     val link = Ping.link(desk.from, note)
@@ -439,6 +454,7 @@ fun SendPlate(desk: Desk) {
         Field("A few words, or none", note, Ping.MAX_SAY) { note = it }
 
         BoxButton("Send the link", filled = true) {
+            focus.clearFocus()
             // Android's own share sheet. It's given the link as text and a title to show, and Ping doesn't learn where it went.
             val send = Intent(Intent.ACTION_SEND)
                 .setType("text/plain")

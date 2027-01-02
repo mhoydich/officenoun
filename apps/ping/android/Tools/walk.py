@@ -70,6 +70,7 @@ class Node:
         self.package = found.get("package", "")
         self.id = found.get("resource-id", "")
         self.checked = found.get("checked") == "true"
+        self.checkable = found.get("checkable") == "true"
         self.selected = found.get("selected") == "true"
         self.clickable = found.get("clickable") == "true"
         self.held = found.get("long-clickable") == "true"
@@ -140,7 +141,18 @@ def hold(spot, ms=900):
     sh("input swipe %d %d %d %d %d" % (spot[0], spot[1], spot[0], spot[1], ms))
 
 
-def type_in(node, words, clear=0):
+def keyboard_up():
+    return "mInputShown=true" in sh("dumpsys input_method", check=False)
+
+
+def keyboard_away():
+    """Back, while the keyboard is up, only puts the keyboard down. It's checked first, because otherwise Back leaves the app."""
+    if keyboard_up():
+        sh("input keyevent 4")
+        time.sleep(1)
+
+
+def type_in(node, words, clear=0, away=True):
     tap(node)
     time.sleep(1)
     if clear:
@@ -148,8 +160,8 @@ def type_in(node, words, clear=0):
         sh("input keyevent " + " ".join(["67"] * clear))
     sh("input text '%s'" % words.replace(" ", "%s").replace("'", ""))
     time.sleep(0.5)
-    sh("input keyevent 66")  # Enter, which is Done on these boxes, so the keyboard goes away.
-    time.sleep(1)
+    if away:
+        keyboard_away()
 
 
 def go(plate):
@@ -180,11 +192,55 @@ def come_back():
     return front() == PACKAGE
 
 
+def size():
+    found = re.findall(r"(\d+)x(\d+)", sh("wm size"))[-1]
+    return int(found[0]), int(found[1])
+
+
 def scroll_down():
-    size = re.findall(r"(\d+)x(\d+)", sh("wm size"))[-1]
-    w, h = int(size[0]), int(size[1])
-    sh("input swipe %d %d %d %d 300" % (w // 2, int(h * 0.7), w // 2, int(h * 0.3)))
+    keyboard_away()  # A swipe across a keyboard is typing, which the first walk found out.
+    w, h = size()
+    sh("input swipe %d %d %d %d 400" % (w // 2, int(h * 0.6), w // 2, int(h * 0.3)))
     time.sleep(1)
+
+
+def scroll_top():
+    keyboard_away()
+    w, h = size()
+    for _ in range(3):
+        sh("input swipe %d %d %d %d 200" % (w // 2, int(h * 0.3), w // 2, int(h * 0.75)))
+    time.sleep(1)
+
+
+def bring(swipes=6, **what):
+    """Scrolls down until something with that name is on the screen, the way somebody looking for it would."""
+    for _ in range(swipes):
+        nodes = screen()
+        node = find(nodes, **what)
+        if node:
+            return node, nodes
+        scroll_down()
+    nodes = screen()
+    return find(nodes, **what), nodes
+
+
+def button_of(nodes, node):
+    """The thing that takes the press: the smallest pressable box round a label."""
+    if node is None:
+        return None
+    x, y = node.middle
+    round_it = [n for n in nodes if n.clickable and n.box[0] <= x <= n.box[2] and n.box[1] <= y <= n.box[3]]
+    return min(round_it, key=lambda n: (n.box[2] - n.box[0]) * (n.box[3] - n.box[1])) if round_it else None
+
+
+def tree(label):
+    """What a screen reader is given on this screen, one line for each thing with a name or a use."""
+    for node in screen():
+        if node.package != PACKAGE or not (node.text or node.desc or node.clickable or node.checkable):
+            continue
+        marks = [name for name, on in (("press", node.clickable), ("hold", node.held), ("chosen", node.selected),
+                                       ("can be on or off", node.checkable), ("on", node.checked)) if on]
+        print("PINGTREE %s: %s text=%r name=%r %s" % (label, node.kind.split(".")[-1], node.text, node.desc, " ".join(marks)), flush=True)
 
 
 def pink_share(path, box):
@@ -227,6 +283,7 @@ def open_fresh():
     for chip in ("Ping", "Later", "Lamp", "Send"):
         check(find(nodes, desc=chip) is not None, "there's a chip called " + chip)
     check(find(nodes, desc="Ping") is not None and find(nodes, desc="Ping").selected, "Ping is the chosen plate")
+    tree("plate 01")
     shot("01-poster")
 
 
@@ -256,9 +313,11 @@ def later():
     box, nodes = wait_for(desc="What’s it about? You can leave it empty.")
     check(box is not None and "EditText" in box.kind, "the box on Later has its label as its name")
     check(find(nodes, text="Ping me later") is not None, "the plate is headed 'Ping me later'")
-    type_in(box, "lunch")
+    tree("plate 02")
+    type_in(box, "lunch", away=False)  # The keyboard is left up, to see that asking for a ping puts it away.
+    check(keyboard_up(), "the keyboard comes up for the box")
     five, nodes = wait_for(text="in 5 minutes")
-    check(five is not None and five.clickable, "there's a button for 'in 5 minutes'")
+    check(button_of(nodes, five) is not None, "there's a button for 'in 5 minutes'")
     tap(five)
     booked["asked"] = time.time()
     allow, nodes = wait_for(12, id="permission_allow_button")
@@ -271,6 +330,7 @@ def later():
         note("Android didn't ask about notifications")
     said, nodes = wait_for(12, has="It's set for")
     check(said is not None, "the desk says when it's set for" + (": " + said.text if said else ""))
+    check(not keyboard_up(), "asking for one puts the keyboard away, so the ticket can be seen")
     ticket = find(nodes, text="lunch")
     check(ticket is not None, "there's a ticket that says lunch" + (", read out as '%s'" % ticket.desc if ticket else ""))
     check(find(nodes, text="Put it in my calendar") is not None and find(nodes, text="Take it off") is not None,
@@ -281,12 +341,12 @@ def later():
     tap(nine)
     said, nodes = wait_for(12, has="tomorrow,")
     check(said is not None, "tomorrow at 9 is set" + (": " + said.text if said else ""))
-    check(find(nodes, text="a ping") is not None, "a ticket with no words says 'a ping'")
-    scroll_down()
+    empty, nodes = bring(text="a ping")
+    check(empty is not None, "a ticket with no words says 'a ping'" + (", read out as '%s'" % empty.desc if empty else ""))
     shot("08-two-tickets")
+    tree("plate 02 with tickets")
 
     # The calendar. Whatever this phone has for one opens with the ping filled in, or Ping says there isn't one.
-    nodes = screen()
     calendar = find(nodes, text="Put it in my calendar")
     tap(calendar)
     time.sleep(4)
@@ -300,16 +360,22 @@ def later():
     shot("09-the-calendar")
     check(come_back(), "back in Ping after the calendar")
 
-    # Take tomorrow's off, and leave lunch waiting.
-    nodes = screen()
-    offs = [n for n in nodes if n.text == "Take it off"]
-    if len(offs) < 2:
+    # Take tomorrow's off, and leave lunch waiting. The button is the one under the ticket that says "a ping".
+    empty, nodes = bring(text="a ping")
+    offs = sorted((n for n in nodes if n.text == "Take it off" and n.box[1] >= empty.box[1]), key=lambda n: n.box[1])
+    if not offs:
         scroll_down()
-        offs = [n for n in screen() if n.text == "Take it off"]
-    tap(offs[-1])
-    said, nodes = wait_for(10, text="Taken off.")
-    check(said is not None, "taking one off says 'Taken off.'")
+        nodes = screen()
+        empty = find(nodes, text="a ping")
+        offs = sorted((n for n in nodes if n.text == "Take it off" and n.box[1] >= empty.box[1]), key=lambda n: n.box[1])
+    tap(offs[0])
+    time.sleep(1.5)
+    scroll_top()
+    nodes = screen()
+    check(find(nodes, text="Taken off.") is not None, "taking one off says 'Taken off.'")
     check(find(nodes, text="a ping") is None and find(nodes, text="lunch") is not None, "tomorrow's is gone and lunch is still waiting")
+    waiting = sh("dumpsys alarm | grep -c 'Alarm{.*%s'" % PACKAGE, check=False).strip()
+    note("Android is holding %s alarms for Ping, two for each ping that's waiting" % waiting)
 
 
 def lamp():
@@ -318,30 +384,32 @@ def lamp():
     check(box is not None, "the lamp's box has its label as its name")
     switch = find(nodes, text="Light the whole screen")
     check(switch is not None and not switch.checked, "the whole-screen switch is there, and off")
+    tree("plate 03")
     type_in(box, "hi")
-    flash, _ = wait_for(text="Flash it")
+    flash, _ = bring(text="Flash it")
     tap(flash)
     time.sleep(0.15)
     shot("10-the-lamp-flashing")
     time.sleep(0.5)
     shot("11-the-lamp-flashing-again")
     time.sleep(4)
-    code, nodes = wait_for(10, has="....")
+    code, nodes = bring(has="....")
     check(code is not None and code.text == "HI   .... ..", "the word comes out as 'HI   .... ..'" + (" (it says %r)" % code.text if code else ""))
     check(find(nodes, text="Stop") is None, "Stop has gone once it's finished")
-    scroll_down()
     shot("12-the-tape")
 
     # The whole screen, which the switch asks for. Two long letters, so most of the time a mark is sounding.
-    sh("input swipe 500 600 500 1500 300")
-    time.sleep(1)
+    scroll_top()
     box, _ = wait_for(desc="A word to flash in Morse")
     type_in(box, "oo", clear=12)
-    switch, _ = wait_for(text="Light the whole screen")
+    switch, nodes = bring(text="Light the whole screen")
     tap(switch)
-    switch, _ = wait_for(text="Light the whole screen")
-    check(switch is not None and switch.checked, "the switch turns on")
-    flash, _ = wait_for(text="Flash it")
+    time.sleep(1)
+    nodes = screen()
+    switch = find(nodes, text="Light the whole screen")
+    on = [n for n in nodes if n.checkable and n.checked]
+    check(bool(on) or (switch is not None and switch.checked), "the switch turns on")
+    flash, _ = bring(text="Flash it")
     tap(flash)
     lit = 0.0
     for n in range(5):
@@ -366,6 +434,7 @@ def send():
     type_in(name, "Sam")
     words, _ = wait_for(desc="A few words, or none")
     type_in(words, "lunch?")
+    tree("plate 04")
     link, nodes = wait_for(10, has="#p=")
     check(link is not None and link.text == LINK, "the link is the one the page and the iPhone make: " + (link.text if link else "none"))
     shot("14-send")
@@ -376,16 +445,17 @@ def send():
     check(app != PACKAGE, "Android's own share sheet opens (%s)" % app)
     shot("15-the-share-sheet")
     check(come_back(), "back in Ping after the share sheet")
-    scroll_down()
-    paste, nodes = wait_for(text="Paste")
+    paste, nodes = bring(text="Paste")
     check(paste is not None, "there's a Paste button under 'Got one?'")
     if paste:
         tap(paste)
-        no, _ = wait_for(8, has="That isn’t a ping")
+        no, _ = bring(has="That isn’t a ping")
         check(no is not None, "pasting something that isn't a ping says so")
     shot("16-send-lower-down")
-    nodes = screen()
-    check(find(nodes, text="Privacy") is not None and find(nodes, text="Help") is not None, "Privacy and Help are at the foot")
+    foot, nodes = bring(text="Privacy")
+    check(foot is not None and find(nodes, text="Help") is not None, "Privacy and Help are at the foot")
+    shot("16-the-foot-of-send")
+    scroll_top()
 
 
 def one_arrives():
