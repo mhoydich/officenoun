@@ -10,3 +10,4 @@ captures/
 /gradlew
 /gradlew.bat
 /gradle/wrapper/gradle-wrapper.jar
+__pycache__/

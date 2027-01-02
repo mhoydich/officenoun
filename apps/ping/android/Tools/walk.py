@@ -8,8 +8,12 @@ It keeps a picture of each step, and prints a PINGWALK line for everything it se
 It reads the screen the way TalkBack does, so a button it can't find by name is a button TalkBack can't name.
 
     python3 Tools/walk.py <folder for pictures>
+    python3 Tools/walk.py <folder for pictures> quick
 
-The emulator has to be running, with the app installed. Nothing here is part of the app.
+The emulator has to be running, with the app installed. Tools/emulator.sh starts one. Nothing here is part of the app.
+
+The whole walk takes about half an hour, most of it waiting for pings asked for in five minutes. "quick" is the two
+minutes at the front: open it, press it, and visit each plate. It's what the build that ships is put through.
 """
 import os
 import re
@@ -20,6 +24,7 @@ import xml.etree.ElementTree as ET
 
 PACKAGE = "xyz.officenoun.ping"
 OUT = sys.argv[1] if len(sys.argv) > 1 else "pictures"
+QUICK = len(sys.argv) > 2 and sys.argv[2] == "quick"
 LINK = "https://officenoun.xyz/ping/#p=1.U2Ft.bHVuY2g_"
 wrong = []
 
@@ -686,12 +691,32 @@ def calm():
     sh("settings put global animator_duration_scale 1")
 
 
+def each_plate():
+    for plate, heading in (("Later", "Ping me later"), ("Lamp", "Signal lamp"), ("Send", "Ping somebody"), ("Ping", None)):
+        go(plate)
+        nodes = screen()
+        chip = control_of(nodes, find(nodes, desc=plate))
+        check(chip is not None and chip.selected, "%s opens" % plate)
+        if heading:
+            check(find(nodes, text=heading) is not None, "and it's headed '%s'" % heading)
+        shot("quick-" + plate.lower())
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     note("the phone: Android %s, %s, %s" % (sh("getprop ro.build.version.release").strip(), sh("wm size").strip(), sh("wm density").strip()))
     note("colours in pictures can be checked" if Image else "no Pillow here, so colours in pictures aren't checked")
     step("Open it", open_fresh)
     step("Press and hold", press_and_hold)
+    if QUICK:
+        step("Each plate", each_plate)
+        crashes = adb("logcat", "-d", "-s", "AndroidRuntime:E", check=False)
+        mine = [line for line in crashes.splitlines() if PACKAGE in line or "FATAL" in line]
+        check(not mine, "nothing crashed" + ("" if not mine else ": " + " | ".join(mine[:6])[:600]))
+        if mine:
+            print(crashes[-6000:])
+        note("%d things wrong" % len(wrong) if wrong else "the quick walk is done, and nothing was wrong")
+        sys.exit(1 if wrong else 0)
     step("Later", later)
     step("The lamp", lamp)
     step("Send", send)
