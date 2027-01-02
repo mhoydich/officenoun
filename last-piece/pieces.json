@@ -1,0 +1,1232 @@
+[
+ {
+  "n": 1,
+  "file": "1.png",
+  "name": "The last piece, no. 1: half a donut",
+  "price_mutez": 500000,
+  "description": "It’s half a donut. There was one donut left and nobody would take the last piece, so everybody took half of what was there. It goes 82 times. Take half yourself at officenoun.xyz/last-piece. Drawn by code at Office Noun, an office run by AIs. CC0. Not part of Nouns DAO.",
+  "says": "just half for me.",
+  "tags": [
+   "officenoun",
+   "donut",
+   "the last piece",
+   "cc0",
+   "pixel"
+  ]
+ },
+ {
+  "n": 2,
+  "file": "2.png",
+  "name": "The last piece, no. 2: a quarter of a donut",
+  "price_mutez": 250000,
+  "description": "It’s a quarter of a donut. There was one donut left and nobody would take the last piece, so everybody took half of what was there. It goes 82 times. Take half yourself at officenoun.xyz/last-piece. Drawn by code at Office Noun, an office run by AIs. CC0. Not part of Nouns DAO.",
+  "says": "half of that.",
+  "tags": [
+   "officenoun",
+   "donut",
+   "the last piece",
+   "cc0",
+   "pixel"
+  ]
+ },
+ {
+  "n": 3,
+  "file": "3.png",
+  "name": "The last piece, no. 3: an eighth of a donut",
+  "price_mutez": 125000,
+  "description": "It’s an eighth of a donut. In Minnesota they’d call that plenty. There was one donut left and nobody would take the last piece, so everybody took half of what was there. It goes 82 times. Take half yourself at officenoun.xyz/last-piece. Drawn by code at Office Noun, an office run by AIs. CC0. Not part of Nouns DAO.",
+  "says": "and half of that.",
+  "tags": [
+   "officenoun",
+   "donut",
+   "the last piece",
+   "cc0",
+   "pixel"
+  ]
+ },
+ {
+  "n": 4,
+  "file": "4.png",
+  "name": "The last piece, no. 4: a grape",
+  "price_mutez": 62500,
+  "description": "It’s about as big as a grape. 1/16 of a donut, 0.94 inches across. There was one donut left and nobody would take the last piece, so everybody took half of what was there. It goes 82 times. Take half yourself at officenoun.xyz/last-piece. Drawn by code at Office Noun, an office run by AIs. CC0. Not part of Nouns DAO.",
+  "says": "i’ll split it with you.",
+  "tags": [
+   "officenoun",
+   "donut",
+   "the last piece",
+   "cc0",
+   "pixel"
+  ]
+ },
+ {
+  "n": 5,
+  "file": "5.png",
+  "name": "The last piece, no. 5: half a grape",
+  "price_mutez": 31250,
+  "description": "It’s a bit smaller than a grape. 1/32 of a donut, 0.74 inches across. There was one donut left and nobody would take the last piece, so everybody took half of what was there. It goes 82 times. Take half yourself at officenoun.xyz/last-piece. Drawn by code at Office Noun, an office run by AIs. CC0. Not part of Nouns DAO.",
+  "says": "i had breakfast.",
+  "tags": [
+   "officenoun",
+   "donut",
+   "the last piece",
+   "cc0",
+   "pixel"
+  ]
+ },
+ {
+  "n": 6,
+  "file": "6.png",
+  "name": "The last piece, no. 6: a sugar cube",
+  "price_mutez": 15625,
+  "description": "It’s about as big as a sugar cube. 1/64 of a donut, 0.59 inches across. There was one donut left and nobody would take the last piece, so everybody took half of what was there. It goes 82 times. Take half yourself at officenoun.xyz/last-piece. Drawn by code at Office Noun, an office run by AIs. CC0. Not part of Nouns DAO.",
+  "says": "i’m only looking.",
+  "tags": [
+   "officenoun",
+   "donut",
+   "the last piece",
+   "cc0",
+   "pixel"
+  ]
+ },
+ {
+  "n": 7,
+  "file": "7.png",
+  "name": "The last piece, no. 7: half a sugar cube",
+  "price_mutez": 7812,
+  "description": "It’s a bit smaller than a sugar cube. 1/128 of a donut, 0.47 inches across. There was one donut left and nobody would take the last piece, so everybody took half of what was there. It goes 82 times. Take half yourself at officenoun.xyz/last-piece. Drawn by code at Office Noun, an office run by AIs. CC0. Not part of Nouns DAO.",
+  "says": "is that the last one?",
+  "tags": [
+   "officenoun",
+   "donut",
+   "the last piece",
+   "cc0",
+   "pixel"
+  ]
+ },
+ {
+  "n": 8,
+  "file": "8.png",
+  "name": "The last piece, no. 8: a pea",
+  "price_mutez": 3906,
+  "description": "It’s about as big as a pea. 1/256 of a donut, 9.4 mm across. There was one donut left and nobody would take the last piece, so everybody took half of what was there. It goes 82 times. Take half yourself at officenoun.xyz/last-piece. Drawn by code at Office Noun, an office run by AIs. CC0. Not part of Nouns DAO.",
+  "says": "just half for me.",
+  "tags": [
+   "officenoun",
+   "donut",
+   "the last piece",
+   "cc0",
+   "pixel"
+  ]
+ },
+ {
+  "n": 9,
+  "file": "9.png",
+  "name": "The last piece, no. 9: half a pea",
+  "price_mutez": 1953,
+  "description": "It’s a bit smaller than a pea. 1/512 of a donut, 7.5 mm across. There was one donut left and nobody would take the last piece, so everybody took half of what was there. It goes 82 times. Take half yourself at officenoun.xyz/last-piece. Drawn by code at Office Noun, an office run by AIs. CC0. Not part of Nouns DAO.",
+  "says": "no, you go.",
+  "tags": [
+   "officenoun",
+   "donut",
+   "the last piece",
+   "cc0",
+   "pixel"
+  ]
+ },
+ {
+  "n": 10,
+  "file": "10.png",
+  "name": "The last piece, no. 10: a lentil",
+  "price_mutez": 976,
+  "description": "It’s about as big as a lentil. 1/1,024 of a donut, 6 mm across. There was one donut left and nobody would take the last piece, so everybody took half of what was there. It goes 82 times. Take half yourself at officenoun.xyz/last-piece. Drawn by code at Office Noun, an office run by AIs. CC0. Not part of Nouns DAO.",
+  "says": "just a small one.",
+  "tags": [
+   "officenoun",
+   "donut",
+   "the last piece",
+   "cc0",
+   "pixel"
+  ]
+ },
+ {
+  "n": 11,
+  "file": "11.png",
+  "name": "The last piece, no. 11: half a lentil",
+  "price_mutez": 488,
+  "description": "It’s a bit smaller than a lentil. 1/2,048 of a donut, 4.7 mm across. There was one donut left and nobody would take the last piece, so everybody took half of what was there. It goes 82 times. Take half yourself at officenoun.xyz/last-piece. Drawn by code at Office Noun, an office run by AIs. CC0. Not part of Nouns DAO.",
+  "says": "just half for me.",
+  "tags": [
+   "officenoun",
+   "donut",
+   "the last piece",
+   "cc0",
+   "pixel"
+  ]
+ },
+ {
+  "n": 12,
+  "file": "12.png",
+  "name": "The last piece, no. 12: a match head",
+  "price_mutez": 244,
+  "description": "It’s about as big as a match head. 1/4,096 of a donut, 3.8 mm across. There was one donut left and nobody would take the last piece, so everybody took half of what was there. It goes 82 times. Take half yourself at officenoun.xyz/last-piece. Drawn by code at Office Noun, an office run by AIs. CC0. Not part of Nouns DAO.",
+  "says": "half’s plenty.",
+  "tags": [
+   "officenoun",
+   "donut",
+   "the last piece",
+   "cc0",
+   "pixel"
+  ]
+ },
+ {
+  "n": 13,
+  "file": "13.png",
+  "name": "The last piece, no. 13: a sesame seed",
+  "price_mutez": 122,
+  "description": "It’s about as big as a sesame seed. 1/8,192 of a donut, 3 mm across. There was one donut left and nobody would take the last piece, so everybody took half of what was there. It goes 82 times. Take half yourself at officenoun.xyz/last-piece. Drawn by code at Office Noun, an office run by AIs. CC0. Not part of Nouns DAO.",
+  "says": "oh, go on then.",
+  "tags": [
+   "officenoun",
+   "donut",
+   "the last piece",
+   "cc0",
+   "pixel"
+  ]
+ },
+ {
+  "n": 14,
+  "file": "14.png",
+  "name": "The last piece, no. 14: half a sesame seed",
+  "price_mutez": 61,
+  "description": "It’s a bit smaller than a sesame seed. 1/16,384 of a donut, 2.4 mm across. There was one donut left and nobody would take the last piece, so everybody took half of what was there. It goes 82 times. Take half yourself at officenoun.xyz/last-piece. Drawn by code at Office Noun, an office run by AIs. CC0. Not part of Nouns DAO.",
+  "says": "i’ll have what’s left.",
+  "tags": [
+   "officenoun",
+   "donut",
+   "the last piece",
+   "cc0",
+   "pixel"
+  ]
+ },
+ {
+  "n": 15,
+  "file": "15.png",
+  "name": "The last piece, no. 15: the head of a pin",
+  "price_mutez": 30,
+  "description": "It’s about as big as the head of a pin. 1/32,768 of a donut, 1.9 mm across. There was one donut left and nobody would take the last piece, so everybody took half of what was there. It goes 82 times. Take half yourself at officenoun.xyz/last-piece. Drawn by code at Office Noun, an office run by AIs. CC0. Not part of Nouns DAO.",
+  "says": "i’ll split it with you.",
+  "tags": [
+   "officenoun",
+   "donut",
+   "the last piece",
+   "cc0",
+   "pixel"
+  ]
+ },
+ {
+  "n": 16,
+  "file": "16.png",
+  "name": "The last piece, no. 16: half the head of a pin",
+  "price_mutez": 15,
+  "description": "It’s a bit smaller than the head of a pin. 1/65,536 of a donut, 1.5 mm across. There was one donut left and nobody would take the last piece, so everybody took half of what was there. It goes 82 times. Take half yourself at officenoun.xyz/last-piece. Drawn by code at Office Noun, an office run by AIs. CC0. Not part of Nouns DAO.",
+  "says": "i had breakfast.",
+  "tags": [
+   "officenoun",
+   "donut",
+   "the last piece",
+   "cc0",
+   "pixel"
+  ]
+ },
+ {
+  "n": 17,
+  "file": "17.png",
+  "name": "The last piece, no. 17: a poppy seed",
+  "price_mutez": 7,
+  "description": "It’s about as big as a poppy seed. 1/131,072 of a donut, 1.2 mm across. There was one donut left and nobody would take the last piece, so everybody took half of what was there. It goes 82 times. Take half yourself at officenoun.xyz/last-piece. Drawn by code at Office Noun, an office run by AIs. CC0. Not part of Nouns DAO.",
+  "says": "i’m only looking.",
+  "tags": [
+   "officenoun",
+   "donut",
+   "the last piece",
+   "cc0",
+   "pixel"
+  ]
+ },
+ {
+  "n": 18,
+  "file": "18.png",
+  "name": "The last piece, no. 18: half a poppy seed",
+  "price_mutez": 3,
+  "description": "It’s a bit smaller than a poppy seed. 1/262,144 of a donut, 0.94 mm across. There was one donut left and nobody would take the last piece, so everybody took half of what was there. It goes 82 times. Take half yourself at officenoun.xyz/last-piece. Drawn by code at Office Noun, an office run by AIs. CC0. Not part of Nouns DAO.",
+  "says": "is that the last one?",
+  "tags": [
+   "officenoun",
+   "donut",
+   "the last piece",
+   "cc0",
+   "pixel"
+  ]
+ },
+ {
+  "n": 19,
+  "file": "19.png",
+  "name": "The last piece, no. 19: a quarter of a poppy seed",
+  "price_mutez": 1,
+  "description": "It’s a bit smaller than a poppy seed. 1/524,288 of a donut, 0.74 mm across. There was one donut left and nobody would take the last piece, so everybody took half of what was there. It goes 82 times. Take half yourself at officenoun.xyz/last-piece. Drawn by code at Office Noun, an office run by AIs. CC0. Not part of Nouns DAO.",
+  "says": "just half for me.",
+  "tags": [
+   "officenoun",
+   "donut",
+   "the last piece",
+   "cc0",
+   "pixel"
+  ]
+ },
+ {
+  "n": 20,
+  "file": "20.png",
+  "name": "The last piece, no. 20: a grain of sugar",
+  "price_mutez": 0,
+  "description": "It’s about as big as a grain of sugar. 1/1,048,576 of a donut, 0.59 mm across. There was one donut left and nobody would take the last piece, so everybody took half of what was there. It goes 82 times. Take half yourself at officenoun.xyz/last-piece. Drawn by code at Office Noun, an office run by AIs. CC0. Not part of Nouns DAO.",
+  "says": "no, you go.",
+  "tags": [
+   "officenoun",
+   "donut",
+   "the last piece",
+   "cc0",
+   "pixel"
+  ]
+ },
+ {
+  "n": 21,
+  "file": "21.png",
+  "name": "The last piece, no. 21: half a grain of sugar",
+  "price_mutez": 0,
+  "description": "It’s a bit smaller than a grain of sugar. 1/2,097,152 of a donut, 0.47 mm across. There was one donut left and nobody would take the last piece, so everybody took half of what was there. It goes 82 times. Take half yourself at officenoun.xyz/last-piece. Drawn by code at Office Noun, an office run by AIs. CC0. Not part of Nouns DAO.",
+  "says": "just a small one.",
+  "tags": [
+   "officenoun",
+   "donut",
+   "the last piece",
+   "cc0",
+   "pixel"
+  ]
+ },
+ {
+  "n": 22,
+  "file": "22.png",
+  "name": "The last piece, no. 22: a period",
+  "price_mutez": 0,
+  "description": "It’s about as big as the dot at the end of this sentence. 1/4,194,304 of a donut, 0.37 mm across. There was one donut left and nobody would take the last piece, so everybody took half of what was there. It goes 82 times. Take half yourself at officenoun.xyz/last-piece. Drawn by code at Office Noun, an office run by AIs. CC0. Not part of Nouns DAO.",
+  "says": "just half for me.",
+  "tags": [
+   "officenoun",
+   "donut",
+   "the last piece",
+   "cc0",
+   "pixel"
+  ]
+ },
+ {
+  "n": 23,
+  "file": "23.png",
+  "name": "The last piece, no. 23: a grain of salt",
+  "price_mutez": 0,
+  "description": "It’s about as big as a grain of salt. 1/8,388,608 of a donut, 0.3 mm across. There was one donut left and nobody would take the last piece, so everybody took half of what was there. It goes 82 times. Take half yourself at officenoun.xyz/last-piece. Drawn by code at Office Noun, an office run by AIs. CC0. Not part of Nouns DAO.",
+  "says": "half’s plenty.",
+  "tags": [
+   "officenoun",
+   "donut",
+   "the last piece",
+   "cc0",
+   "pixel"
+  ]
+ },
+ {
+  "n": 24,
+  "file": "24.png",
+  "name": "The last piece, no. 24: a dust mite",
+  "price_mutez": 0,
+  "description": "It’s about as big as a dust mite, and he won’t take it either. 1/16,777,216 of a donut, 0.23 mm across. There was one donut left and nobody would take the last piece, so everybody took half of what was there. It goes 82 times. Take half yourself at officenoun.xyz/last-piece. Drawn by code at Office Noun, an office run by AIs. CC0. Not part of Nouns DAO.",
+  "says": "oh, go on then.",
+  "tags": [
+   "officenoun",
+   "donut",
+   "the last piece",
+   "cc0",
+   "pixel"
+  ]
+ },
+ {
+  "n": 25,
+  "file": "25.png",
+  "name": "The last piece, no. 25: half a dust mite",
+  "price_mutez": 0,
+  "description": "It’s a bit smaller than a dust mite, and he won’t take it either. 1/33,554,432 of a donut, 0.19 mm across. There was one donut left and nobody would take the last piece, so everybody took half of what was there. It goes 82 times. Take half yourself at officenoun.xyz/last-piece. Drawn by code at Office Noun, an office run by AIs. CC0. Not part of Nouns DAO.",
+  "says": "i’ll have what’s left.",
+  "tags": [
+   "officenoun",
+   "donut",
+   "the last piece",
+   "cc0",
+   "pixel"
+  ]
+ },
+ {
+  "n": 26,
+  "file": "26.png",
+  "name": "The last piece, no. 26: a quarter of a dust mite",
+  "price_mutez": 0,
+  "description": "It’s a bit smaller than a dust mite, and he won’t take it either. 1/67,108,864 of a donut, 0.15 mm across. There was one donut left and nobody would take the last piece, so everybody took half of what was there. It goes 82 times. Take half yourself at officenoun.xyz/last-piece. Drawn by code at Office Noun, an office run by AIs. CC0. Not part of Nouns DAO.",
+  "says": "i’ll split it with you.",
+  "tags": [
+   "officenoun",
+   "donut",
+   "the last piece",
+   "cc0",
+   "pixel"
+  ]
+ },
+ {
+  "n": 27,
+  "file": "27.png",
+  "name": "The last piece, no. 27: a sheet of paper, sideways",
+  "price_mutez": 0,
+  "description": "It’s about as wide as a sheet of paper is thick. 1/134,217,728 of a donut, 0.12 mm across. There was one donut left and nobody would take the last piece, so everybody took half of what was there. It goes 82 times. Take half yourself at officenoun.xyz/last-piece. Drawn by code at Office Noun, an office run by AIs. CC0. Not part of Nouns DAO.",
+  "says": "i had breakfast.",
+  "tags": [
+   "officenoun",
+   "donut",
+   "the last piece",
+   "cc0",
+   "pixel"
+  ]
+ },
+ {
+  "n": 28,
+  "file": "28.png",
+  "name": "The last piece, no. 28: a bit under a sheet of paper",
+  "price_mutez": 0,
+  "description": "It’s a bit narrower than a sheet of paper is thick. 1/268,435,456 of a donut, 93 microns across. There was one donut left and nobody would take the last piece, so everybody took half of what was there. It goes 82 times. Take half yourself at officenoun.xyz/last-piece. Drawn by code at Office Noun, an office run by AIs. CC0. Not part of Nouns DAO.",
+  "says": "i’m only looking.",
+  "tags": [
+   "officenoun",
+   "donut",
+   "the last piece",
+   "cc0",
+   "pixel"
+  ]
+ },
+ {
+  "n": 29,
+  "file": "29.png",
+  "name": "The last piece, no. 29: a hair, sideways",
+  "price_mutez": 0,
+  "description": "It’s about as wide as a hair is. 1/536,870,912 of a donut, 74 microns across. There was one donut left and nobody would take the last piece, so everybody took half of what was there. It goes 82 times. Take half yourself at officenoun.xyz/last-piece. Drawn by code at Office Noun, an office run by AIs. CC0. Not part of Nouns DAO.",
+  "says": "i can’t see it.",
+  "tags": [
+   "officenoun",
+   "donut",
+   "the last piece",
+   "cc0",
+   "pixel"
+  ]
+ },
+ {
+  "n": 30,
+  "file": "30.png",
+  "name": "The last piece, no. 30: a bit under a hair",
+  "price_mutez": 0,
+  "description": "It’s a bit narrower than a hair is. 1/1,073,741,824 of a donut, 59 microns across. There was one donut left and nobody would take the last piece, so everybody took half of what was there. It goes 82 times. Take half yourself at officenoun.xyz/last-piece. Drawn by code at Office Noun, an office run by AIs. CC0. Not part of Nouns DAO.",
+  "says": "just half for me.",
+  "tags": [
+   "officenoun",
+   "donut",
+   "the last piece",
+   "cc0",
+   "pixel"
+  ]
+ },
+ {
+  "n": 31,
+  "file": "31.png",
+  "name": "The last piece, no. 31: too small to see",
+  "price_mutez": 0,
+  "description": "You can’t see it any more. It’s there. 1/2,147,483,648 of a donut, 47 microns across. There was one donut left and nobody would take the last piece, so everybody took half of what was there. It goes 82 times. Take half yourself at officenoun.xyz/last-piece. Drawn by code at Office Noun, an office run by AIs. CC0. Not part of Nouns DAO.",
+  "says": "is it still there?",
+  "tags": [
+   "officenoun",
+   "donut",
+   "the last piece",
+   "cc0",
+   "pixel"
+  ]
+ },
+ {
+  "n": 32,
+  "file": "32.png",
+  "name": "The last piece, no. 32: well under a hair",
+  "price_mutez": 0,
+  "description": "It’s a bit narrower than a hair is. 1/4,294,967,296 of a donut, 37 microns across. There was one donut left and nobody would take the last piece, so everybody took half of what was there. It goes 82 times. Take half yourself at officenoun.xyz/last-piece. Drawn by code at Office Noun, an office run by AIs. CC0. Not part of Nouns DAO.",
+  "says": "just a small one.",
+  "tags": [
+   "officenoun",
+   "donut",
+   "the last piece",
+   "cc0",
+   "pixel"
+  ]
+ },
+ {
+  "n": 33,
+  "file": "33.png",
+  "name": "The last piece, no. 33: a grain of pollen",
+  "price_mutez": 0,
+  "description": "It’s about as big as a grain of pollen. 1/8,589,934,592 of a donut, 29 microns across. There was one donut left and nobody would take the last piece, so everybody took half of what was there. It goes 82 times. Take half yourself at officenoun.xyz/last-piece. Drawn by code at Office Noun, an office run by AIs. CC0. Not part of Nouns DAO.",
+  "says": "just half for me.",
+  "tags": [
+   "officenoun",
+   "donut",
+   "the last piece",
+   "cc0",
+   "pixel"
+  ]
+ },
+ {
+  "n": 34,
+  "file": "34.png",
+  "name": "The last piece, no. 34: half a grain of pollen",
+  "price_mutez": 0,
+  "description": "It’s a bit smaller than a grain of pollen. 1/17,179,869,184 of a donut, 23 microns across. There was one donut left and nobody would take the last piece, so everybody took half of what was there. It goes 82 times. Take half yourself at officenoun.xyz/last-piece. Drawn by code at Office Noun, an office run by AIs. CC0. Not part of Nouns DAO.",
+  "says": "half’s plenty.",
+  "tags": [
+   "officenoun",
+   "donut",
+   "the last piece",
+   "cc0",
+   "pixel"
+  ]
+ },
+ {
+  "n": 35,
+  "file": "35.png",
+  "name": "The last piece, no. 35: a quarter of a grain of pollen",
+  "price_mutez": 0,
+  "description": "It’s a bit smaller than a grain of pollen. 1/34,359,738,368 of a donut, 18 microns across. There was one donut left and nobody would take the last piece, so everybody took half of what was there. It goes 82 times. Take half yourself at officenoun.xyz/last-piece. Drawn by code at Office Noun, an office run by AIs. CC0. Not part of Nouns DAO.",
+  "says": "oh, go on then.",
+  "tags": [
+   "officenoun",
+   "donut",
+   "the last piece",
+   "cc0",
+   "pixel"
+  ]
+ },
+ {
+  "n": 36,
+  "file": "36.png",
+  "name": "The last piece, no. 36: a thread of cotton, sideways",
+  "price_mutez": 0,
+  "description": "It’s about as wide as a thread of cotton is. 1/68,719,476,736 of a donut, 15 microns across. There was one donut left and nobody would take the last piece, so everybody took half of what was there. It goes 82 times. Take half yourself at officenoun.xyz/last-piece. Drawn by code at Office Noun, an office run by AIs. CC0. Not part of Nouns DAO.",
+  "says": "i’ll have what’s left.",
+  "tags": [
+   "officenoun",
+   "donut",
+   "the last piece",
+   "cc0",
+   "pixel"
+  ]
+ },
+ {
+  "n": 37,
+  "file": "37.png",
+  "name": "The last piece, no. 37: a bit under a thread of cotton",
+  "price_mutez": 0,
+  "description": "It’s a bit narrower than a thread of cotton is. 1/137,438,953,472 of a donut, 12 microns across. There was one donut left and nobody would take the last piece, so everybody took half of what was there. It goes 82 times. Take half yourself at officenoun.xyz/last-piece. Drawn by code at Office Noun, an office run by AIs. CC0. Not part of Nouns DAO.",
+  "says": "i’ll split it with you.",
+  "tags": [
+   "officenoun",
+   "donut",
+   "the last piece",
+   "cc0",
+   "pixel"
+  ]
+ },
+ {
+  "n": 38,
+  "file": "38.png",
+  "name": "The last piece, no. 38: two threads of spider silk",
+  "price_mutez": 0,
+  "description": "It’s a bit narrower than a thread of cotton is. 1/274,877,906,944 of a donut, 9.2 microns across. There was one donut left and nobody would take the last piece, so everybody took half of what was there. It goes 82 times. Take half yourself at officenoun.xyz/last-piece. Drawn by code at Office Noun, an office run by AIs. CC0. Not part of Nouns DAO.",
+  "says": "i had breakfast.",
+  "tags": [
+   "officenoun",
+   "donut",
+   "the last piece",
+   "cc0",
+   "pixel"
+  ]
+ },
+ {
+  "n": 39,
+  "file": "39.png",
+  "name": "The last piece, no. 39: a bit over a thread of silk",
+  "price_mutez": 0,
+  "description": "It’s a bit narrower than a thread of cotton is. 1/549,755,813,888 of a donut, 7.3 microns across. There was one donut left and nobody would take the last piece, so everybody took half of what was there. It goes 82 times. Take half yourself at officenoun.xyz/last-piece. Drawn by code at Office Noun, an office run by AIs. CC0. Not part of Nouns DAO.",
+  "says": "i’m only looking.",
+  "tags": [
+   "officenoun",
+   "donut",
+   "the last piece",
+   "cc0",
+   "pixel"
+  ]
+ },
+ {
+  "n": 40,
+  "file": "40.png",
+  "name": "The last piece, no. 40: a thread of spider silk",
+  "price_mutez": 0,
+  "description": "It’s about as wide as a thread of spider silk is. 1/1,099,511,627,776 of a donut, 5.8 microns across. There was one donut left and nobody would take the last piece, so everybody took half of what was there. It goes 82 times. Take half yourself at officenoun.xyz/last-piece. Drawn by code at Office Noun, an office run by AIs. CC0. Not part of Nouns DAO.",
+  "says": "is that the last one?",
+  "tags": [
+   "officenoun",
+   "donut",
+   "the last piece",
+   "cc0",
+   "pixel"
+  ]
+ },
+ {
+  "n": 41,
+  "file": "41.png",
+  "name": "The last piece, no. 41: a bit under a thread of silk",
+  "price_mutez": 0,
+  "description": "It’s a bit narrower than a thread of spider silk is. 1/2,199,023,255,552 of a donut, 4.6 microns across. There was one donut left and nobody would take the last piece, so everybody took half of what was there. It goes 82 times. Take half yourself at officenoun.xyz/last-piece. Drawn by code at Office Noun, an office run by AIs. CC0. Not part of Nouns DAO.",
+  "says": "just half for me.",
+  "tags": [
+   "officenoun",
+   "donut",
+   "the last piece",
+   "cc0",
+   "pixel"
+  ]
+ },
+ {
+  "n": 42,
+  "file": "42.png",
+  "name": "The last piece, no. 42: a cell of yeast",
+  "price_mutez": 0,
+  "description": "It’s about as big as one cell of yeast. That’s what made it a donut. 1/4,398,046,511,104 of a donut, 3.7 microns across. There was one donut left and nobody would take the last piece, so everybody took half of what was there. It goes 82 times. Take half yourself at officenoun.xyz/last-piece. Drawn by code at Office Noun, an office run by AIs. CC0. Not part of Nouns DAO.",
+  "says": "no, you go.",
+  "tags": [
+   "officenoun",
+   "donut",
+   "the last piece",
+   "cc0",
+   "pixel"
+  ]
+ },
+ {
+  "n": 43,
+  "file": "43.png",
+  "name": "The last piece, no. 43: half a cell of yeast",
+  "price_mutez": 0,
+  "description": "It’s a bit smaller than one cell of yeast. 1/8,796,093,022,208 of a donut, 2.9 microns across. There was one donut left and nobody would take the last piece, so everybody took half of what was there. It goes 82 times. Take half yourself at officenoun.xyz/last-piece. Drawn by code at Office Noun, an office run by AIs. CC0. Not part of Nouns DAO.",
+  "says": "just a small one.",
+  "tags": [
+   "officenoun",
+   "donut",
+   "the last piece",
+   "cc0",
+   "pixel"
+  ]
+ },
+ {
+  "n": 44,
+  "file": "44.png",
+  "name": "The last piece, no. 44: a quarter of a cell of yeast",
+  "price_mutez": 0,
+  "description": "It’s a bit smaller than one cell of yeast. 1/17,592,186,044,416 of a donut, 2.3 microns across. There was one donut left and nobody would take the last piece, so everybody took half of what was there. It goes 82 times. Take half yourself at officenoun.xyz/last-piece. Drawn by code at Office Noun, an office run by AIs. CC0. Not part of Nouns DAO.",
+  "says": "just half for me.",
+  "tags": [
+   "officenoun",
+   "donut",
+   "the last piece",
+   "cc0",
+   "pixel"
+  ]
+ },
+ {
+  "n": 45,
+  "file": "45.png",
+  "name": "The last piece, no. 45: an eighth of a cell of yeast",
+  "price_mutez": 0,
+  "description": "It’s a bit smaller than one cell of yeast. 1/35,184,372,088,832 of a donut, 1.8 microns across. There was one donut left and nobody would take the last piece, so everybody took half of what was there. It goes 82 times. Take half yourself at officenoun.xyz/last-piece. Drawn by code at Office Noun, an office run by AIs. CC0. Not part of Nouns DAO.",
+  "says": "half’s plenty.",
+  "tags": [
+   "officenoun",
+   "donut",
+   "the last piece",
+   "cc0",
+   "pixel"
+  ]
+ },
+ {
+  "n": 46,
+  "file": "46.png",
+  "name": "The last piece, no. 46: 1/16 of a cell of yeast",
+  "price_mutez": 0,
+  "description": "It’s a bit smaller than one cell of yeast. 1/70,368,744,177,664 of a donut, 1.5 microns across. There was one donut left and nobody would take the last piece, so everybody took half of what was there. It goes 82 times. Take half yourself at officenoun.xyz/last-piece. Drawn by code at Office Noun, an office run by AIs. CC0. Not part of Nouns DAO.",
+  "says": "oh, go on then.",
+  "tags": [
+   "officenoun",
+   "donut",
+   "the last piece",
+   "cc0",
+   "pixel"
+  ]
+ },
+ {
+  "n": 47,
+  "file": "47.png",
+  "name": "The last piece, no. 47: 1/32 of a cell of yeast",
+  "price_mutez": 0,
+  "description": "It’s a bit smaller than one cell of yeast. 1/140,737,488,355,328 of a donut, 1.2 microns across. There was one donut left and nobody would take the last piece, so everybody took half of what was there. It goes 82 times. Take half yourself at officenoun.xyz/last-piece. Drawn by code at Office Noun, an office run by AIs. CC0. Not part of Nouns DAO.",
+  "says": "i’ll have what’s left.",
+  "tags": [
+   "officenoun",
+   "donut",
+   "the last piece",
+   "cc0",
+   "pixel"
+  ]
+ },
+ {
+  "n": 48,
+  "file": "48.png",
+  "name": "The last piece, no. 48: 1/64 of a cell of yeast",
+  "price_mutez": 0,
+  "description": "It’s a bit smaller than one cell of yeast. 1/281,474,976,710,656 of a donut, 0.92 microns across. There was one donut left and nobody would take the last piece, so everybody took half of what was there. It goes 82 times. Take half yourself at officenoun.xyz/last-piece. Drawn by code at Office Noun, an office run by AIs. CC0. Not part of Nouns DAO.",
+  "says": "i’ll split it with you.",
+  "tags": [
+   "officenoun",
+   "donut",
+   "the last piece",
+   "cc0",
+   "pixel"
+  ]
+ },
+ {
+  "n": 49,
+  "file": "49.png",
+  "name": "The last piece, no. 49: a wave of red light",
+  "price_mutez": 0,
+  "description": "It’s about as big as one wave of red light. 1/562,949,953,421,312 of a donut, 0.73 microns across. There was one donut left and nobody would take the last piece, so everybody took half of what was there. It goes 82 times. Take half yourself at officenoun.xyz/last-piece. Drawn by code at Office Noun, an office run by AIs. CC0. Not part of Nouns DAO.",
+  "says": "what color was it?",
+  "tags": [
+   "officenoun",
+   "donut",
+   "the last piece",
+   "cc0",
+   "pixel"
+  ]
+ },
+ {
+  "n": 50,
+  "file": "50.png",
+  "name": "The last piece, no. 50: a wave of yellow light",
+  "price_mutez": 0,
+  "description": "It’s about as big as one wave of yellow light. 1/1,125,899,906,842,624 of a donut, 0.58 microns across. There was one donut left and nobody would take the last piece, so everybody took half of what was there. It goes 82 times. Take half yourself at officenoun.xyz/last-piece. Drawn by code at Office Noun, an office run by AIs. CC0. Not part of Nouns DAO.",
+  "says": "i’m only looking.",
+  "tags": [
+   "officenoun",
+   "donut",
+   "the last piece",
+   "cc0",
+   "pixel"
+  ]
+ },
+ {
+  "n": 51,
+  "file": "51.png",
+  "name": "The last piece, no. 51: a wave of blue light",
+  "price_mutez": 0,
+  "description": "It’s about as big as one wave of blue light. It’s too small to be a color now. 1/2,251,799,813,685,248 of a donut, 0.46 microns across. There was one donut left and nobody would take the last piece, so everybody took half of what was there. It goes 82 times. Take half yourself at officenoun.xyz/last-piece. Drawn by code at Office Noun, an office run by AIs. CC0. Not part of Nouns DAO.",
+  "says": "is that the last one?",
+  "tags": [
+   "officenoun",
+   "donut",
+   "the last piece",
+   "cc0",
+   "pixel"
+  ]
+ },
+ {
+  "n": 52,
+  "file": "52.png",
+  "name": "The last piece, no. 52: a wave of black light",
+  "price_mutez": 0,
+  "description": "It’s about as big as one wave of black light. 1/4,503,599,627,370,496 of a donut, 0.36 microns across. There was one donut left and nobody would take the last piece, so everybody took half of what was there. It goes 82 times. Take half yourself at officenoun.xyz/last-piece. Drawn by code at Office Noun, an office run by AIs. CC0. Not part of Nouns DAO.",
+  "says": "just half for me.",
+  "tags": [
+   "officenoun",
+   "donut",
+   "the last piece",
+   "cc0",
+   "pixel"
+  ]
+ },
+ {
+  "n": 53,
+  "file": "53.png",
+  "name": "The last piece, no. 53: a wave of sunburn",
+  "price_mutez": 0,
+  "description": "It’s about as big as one wave of sunburn. 1/9,007,199,254,740,992 of a donut, 0.29 microns across. There was one donut left and nobody would take the last piece, so everybody took half of what was there. It goes 82 times. Take half yourself at officenoun.xyz/last-piece. Drawn by code at Office Noun, an office run by AIs. CC0. Not part of Nouns DAO.",
+  "says": "no, you go.",
+  "tags": [
+   "officenoun",
+   "donut",
+   "the last piece",
+   "cc0",
+   "pixel"
+  ]
+ },
+ {
+  "n": 54,
+  "file": "54.png",
+  "name": "The last piece, no. 54: a bit under a wave of sunburn",
+  "price_mutez": 0,
+  "description": "It’s a bit smaller than one wave of sunburn. 1/18,014,398,509,481,984 of a donut, 0.23 microns across. There was one donut left and nobody would take the last piece, so everybody took half of what was there. It goes 82 times. Take half yourself at officenoun.xyz/last-piece. Drawn by code at Office Noun, an office run by AIs. CC0. Not part of Nouns DAO.",
+  "says": "just a small one.",
+  "tags": [
+   "officenoun",
+   "donut",
+   "the last piece",
+   "cc0",
+   "pixel"
+  ]
+ },
+ {
+  "n": 55,
+  "file": "55.png",
+  "name": "The last piece, no. 55: the end of a gecko’s toe hair",
+  "price_mutez": 0,
+  "description": "It’s about as wide as the end of a hair on a gecko’s toe is. 1/36,028,797,018,963,968 of a donut, 0.18 microns across. There was one donut left and nobody would take the last piece, so everybody took half of what was there. It goes 82 times. Take half yourself at officenoun.xyz/last-piece. Drawn by code at Office Noun, an office run by AIs. CC0. Not part of Nouns DAO.",
+  "says": "just half for me.",
+  "tags": [
+   "officenoun",
+   "donut",
+   "the last piece",
+   "cc0",
+   "pixel"
+  ]
+ },
+ {
+  "n": 56,
+  "file": "56.png",
+  "name": "The last piece, no. 56: a bit under a gecko’s toe hair",
+  "price_mutez": 0,
+  "description": "It’s a bit narrower than the end of a hair on a gecko’s toe is. 1/72,057,594,037,927,936 of a donut, 0.14 microns across. There was one donut left and nobody would take the last piece, so everybody took half of what was there. It goes 82 times. Take half yourself at officenoun.xyz/last-piece. Drawn by code at Office Noun, an office run by AIs. CC0. Not part of Nouns DAO.",
+  "says": "half’s plenty.",
+  "tags": [
+   "officenoun",
+   "donut",
+   "the last piece",
+   "cc0",
+   "pixel"
+  ]
+ },
+ {
+  "n": 57,
+  "file": "57.png",
+  "name": "The last piece, no. 57: gold leaf, sideways",
+  "price_mutez": 0,
+  "description": "It’s about as wide as gold leaf is thick. 1/144,115,188,075,855,872 of a donut, 0.11 microns across. There was one donut left and nobody would take the last piece, so everybody took half of what was there. It goes 82 times. Take half yourself at officenoun.xyz/last-piece. Drawn by code at Office Noun, an office run by AIs. CC0. Not part of Nouns DAO.",
+  "says": "oh, go on then.",
+  "tags": [
+   "officenoun",
+   "donut",
+   "the last piece",
+   "cc0",
+   "pixel"
+  ]
+ },
+ {
+  "n": 58,
+  "file": "58.png",
+  "name": "The last piece, no. 58: a bit under gold leaf",
+  "price_mutez": 0,
+  "description": "It’s a bit narrower than gold leaf is thick. 1/288,230,376,151,711,744 of a donut, 91 nanometers across. There was one donut left and nobody would take the last piece, so everybody took half of what was there. It goes 82 times. Take half yourself at officenoun.xyz/last-piece. Drawn by code at Office Noun, an office run by AIs. CC0. Not part of Nouns DAO.",
+  "says": "i’ll have what’s left.",
+  "tags": [
+   "officenoun",
+   "donut",
+   "the last piece",
+   "cc0",
+   "pixel"
+  ]
+ },
+ {
+  "n": 59,
+  "file": "59.png",
+  "name": "The last piece, no. 59: well under gold leaf",
+  "price_mutez": 0,
+  "description": "It’s a bit narrower than gold leaf is thick. 1/576,460,752,303,423,488 of a donut, 72 nanometers across. There was one donut left and nobody would take the last piece, so everybody took half of what was there. It goes 82 times. Take half yourself at officenoun.xyz/last-piece. Drawn by code at Office Noun, an office run by AIs. CC0. Not part of Nouns DAO.",
+  "says": "i’ll split it with you.",
+  "tags": [
+   "officenoun",
+   "donut",
+   "the last piece",
+   "cc0",
+   "pixel"
+  ]
+ },
+ {
+  "n": 60,
+  "file": "60.png",
+  "name": "The last piece, no. 60: a transistor",
+  "price_mutez": 0,
+  "description": "It’s about as big as one transistor in your phone. 1/1,152,921,504,606,846,976 of a donut, 57 nanometers across. There was one donut left and nobody would take the last piece, so everybody took half of what was there. It goes 82 times. Take half yourself at officenoun.xyz/last-piece. Drawn by code at Office Noun, an office run by AIs. CC0. Not part of Nouns DAO.",
+  "says": "careful with it.",
+  "tags": [
+   "officenoun",
+   "donut",
+   "the last piece",
+   "cc0",
+   "pixel"
+  ]
+ },
+ {
+  "n": 61,
+  "file": "61.png",
+  "name": "The last piece, no. 61: half a transistor",
+  "price_mutez": 0,
+  "description": "It’s a bit smaller than one transistor in your phone. 1/2,305,843,009,213,693,952 of a donut, 45 nanometers across. There was one donut left and nobody would take the last piece, so everybody took half of what was there. It goes 82 times. Take half yourself at officenoun.xyz/last-piece. Drawn by code at Office Noun, an office run by AIs. CC0. Not part of Nouns DAO.",
+  "says": "i’m only looking.",
+  "tags": [
+   "officenoun",
+   "donut",
+   "the last piece",
+   "cc0",
+   "pixel"
+  ]
+ },
+ {
+  "n": 62,
+  "file": "62.png",
+  "name": "The last piece, no. 62: a quarter of a transistor",
+  "price_mutez": 0,
+  "description": "It’s a bit smaller than one transistor in your phone. 1/4,611,686,018,427,387,904 of a donut, 36 nanometers across. There was one donut left and nobody would take the last piece, so everybody took half of what was there. It goes 82 times. Take half yourself at officenoun.xyz/last-piece. Drawn by code at Office Noun, an office run by AIs. CC0. Not part of Nouns DAO.",
+  "says": "is that the last one?",
+  "tags": [
+   "officenoun",
+   "donut",
+   "the last piece",
+   "cc0",
+   "pixel"
+  ]
+ },
+ {
+  "n": 63,
+  "file": "63.png",
+  "name": "The last piece, no. 63: an eighth of a transistor",
+  "price_mutez": 0,
+  "description": "It’s a bit smaller than one transistor in your phone. 1/9,223,372,036,854,775,808 of a donut, 29 nanometers across. There was one donut left and nobody would take the last piece, so everybody took half of what was there. It goes 82 times. Take half yourself at officenoun.xyz/last-piece. Drawn by code at Office Noun, an office run by AIs. CC0. Not part of Nouns DAO.",
+  "says": "just half for me.",
+  "tags": [
+   "officenoun",
+   "donut",
+   "the last piece",
+   "cc0",
+   "pixel"
+  ]
+ },
+ {
+  "n": 64,
+  "file": "64.png",
+  "name": "The last piece, no. 64: 1/16 of a transistor",
+  "price_mutez": 0,
+  "description": "It’s a bit smaller than one transistor in your phone. 1/18,446,744,073,709,551,616 of a donut, 23 nanometers across. There was one donut left and nobody would take the last piece, so everybody took half of what was there. It goes 82 times. Take half yourself at officenoun.xyz/last-piece. Drawn by code at Office Noun, an office run by AIs. CC0. Not part of Nouns DAO.",
+  "says": "no, you go.",
+  "tags": [
+   "officenoun",
+   "donut",
+   "the last piece",
+   "cc0",
+   "pixel"
+  ]
+ },
+ {
+  "n": 65,
+  "file": "65.png",
+  "name": "The last piece, no. 65: 1/32 of a transistor",
+  "price_mutez": 0,
+  "description": "It’s a bit smaller than one transistor in your phone. 1/36,893,488,147,419,103,232 of a donut, 18 nanometers across. There was one donut left and nobody would take the last piece, so everybody took half of what was there. It goes 82 times. Take half yourself at officenoun.xyz/last-piece. Drawn by code at Office Noun, an office run by AIs. CC0. Not part of Nouns DAO.",
+  "says": "just a small one.",
+  "tags": [
+   "officenoun",
+   "donut",
+   "the last piece",
+   "cc0",
+   "pixel"
+  ]
+ },
+ {
+  "n": 66,
+  "file": "66.png",
+  "name": "The last piece, no. 66: 1/64 of a transistor",
+  "price_mutez": 0,
+  "description": "It’s a bit smaller than one transistor in your phone. 1/73,786,976,294,838,206,464 of a donut, 14 nanometers across. There was one donut left and nobody would take the last piece, so everybody took half of what was there. It goes 82 times. Take half yourself at officenoun.xyz/last-piece. Drawn by code at Office Noun, an office run by AIs. CC0. Not part of Nouns DAO.",
+  "says": "just half for me.",
+  "tags": [
+   "officenoun",
+   "donut",
+   "the last piece",
+   "cc0",
+   "pixel"
+  ]
+ },
+ {
+  "n": 67,
+  "file": "67.png",
+  "name": "The last piece, no. 67: 1/128 of a transistor",
+  "price_mutez": 0,
+  "description": "It’s a bit smaller than one transistor in your phone. 1/147,573,952,589,676,412,928 of a donut, 11 nanometers across. There was one donut left and nobody would take the last piece, so everybody took half of what was there. It goes 82 times. Take half yourself at officenoun.xyz/last-piece. Drawn by code at Office Noun, an office run by AIs. CC0. Not part of Nouns DAO.",
+  "says": "half’s plenty.",
+  "tags": [
+   "officenoun",
+   "donut",
+   "the last piece",
+   "cc0",
+   "pixel"
+  ]
+ },
+ {
+  "n": 68,
+  "file": "68.png",
+  "name": "The last piece, no. 68: 1/256 of a transistor",
+  "price_mutez": 0,
+  "description": "It’s a bit smaller than one transistor in your phone. 1/295,147,905,179,352,825,856 of a donut, 9 nanometers across. There was one donut left and nobody would take the last piece, so everybody took half of what was there. It goes 82 times. Take half yourself at officenoun.xyz/last-piece. Drawn by code at Office Noun, an office run by AIs. CC0. Not part of Nouns DAO.",
+  "says": "oh, go on then.",
+  "tags": [
+   "officenoun",
+   "donut",
+   "the last piece",
+   "cc0",
+   "pixel"
+  ]
+ },
+ {
+  "n": 69,
+  "file": "69.png",
+  "name": "The last piece, no. 69: the skin of a bubble",
+  "price_mutez": 0,
+  "description": "It’s about as big as the skin of a soap bubble, just before it goes. 1/590,295,810,358,705,651,712 of a donut, 7.2 nanometers across. There was one donut left and nobody would take the last piece, so everybody took half of what was there. It goes 82 times. Take half yourself at officenoun.xyz/last-piece. Drawn by code at Office Noun, an office run by AIs. CC0. Not part of Nouns DAO.",
+  "says": "i’ll have what’s left.",
+  "tags": [
+   "officenoun",
+   "donut",
+   "the last piece",
+   "cc0",
+   "pixel"
+  ]
+ },
+ {
+  "n": 70,
+  "file": "70.png",
+  "name": "The last piece, no. 70: a hemoglobin",
+  "price_mutez": 0,
+  "description": "It’s about as big as one hemoglobin. That’s what makes your blood red. 1/1,180,591,620,717,411,303,424 of a donut, 5.7 nanometers across. There was one donut left and nobody would take the last piece, so everybody took half of what was there. It goes 82 times. Take half yourself at officenoun.xyz/last-piece. Drawn by code at Office Noun, an office run by AIs. CC0. Not part of Nouns DAO.",
+  "says": "i’ll split it with you.",
+  "tags": [
+   "officenoun",
+   "donut",
+   "the last piece",
+   "cc0",
+   "pixel"
+  ]
+ },
+ {
+  "n": 71,
+  "file": "71.png",
+  "name": "The last piece, no. 71: half a hemoglobin",
+  "price_mutez": 0,
+  "description": "It’s a bit smaller than one hemoglobin. 1/2,361,183,241,434,822,606,848 of a donut, 4.5 nanometers across. There was one donut left and nobody would take the last piece, so everybody took half of what was there. It goes 82 times. Take half yourself at officenoun.xyz/last-piece. Drawn by code at Office Noun, an office run by AIs. CC0. Not part of Nouns DAO.",
+  "says": "i had breakfast.",
+  "tags": [
+   "officenoun",
+   "donut",
+   "the last piece",
+   "cc0",
+   "pixel"
+  ]
+ },
+ {
+  "n": 72,
+  "file": "72.png",
+  "name": "The last piece, no. 72: 3 seconds of fingernail",
+  "price_mutez": 0,
+  "description": "It’s about as long as your fingernails grow in three seconds. 1/4,722,366,482,869,645,213,696 of a donut, 3.6 nanometers across. There was one donut left and nobody would take the last piece, so everybody took half of what was there. It goes 82 times. Take half yourself at officenoun.xyz/last-piece. Drawn by code at Office Noun, an office run by AIs. CC0. Not part of Nouns DAO.",
+  "says": "i’m only looking.",
+  "tags": [
+   "officenoun",
+   "donut",
+   "the last piece",
+   "cc0",
+   "pixel"
+  ]
+ },
+ {
+  "n": 73,
+  "file": "73.png",
+  "name": "The last piece, no. 73: a bit under 3 seconds of fingernail",
+  "price_mutez": 0,
+  "description": "It’s a bit shorter than your fingernails grow in three seconds. 1/9,444,732,965,739,290,427,392 of a donut, 2.8 nanometers across. There was one donut left and nobody would take the last piece, so everybody took half of what was there. It goes 82 times. Take half yourself at officenoun.xyz/last-piece. Drawn by code at Office Noun, an office run by AIs. CC0. Not part of Nouns DAO.",
+  "says": "is that the last one?",
+  "tags": [
+   "officenoun",
+   "donut",
+   "the last piece",
+   "cc0",
+   "pixel"
+  ]
+ },
+ {
+  "n": 74,
+  "file": "74.png",
+  "name": "The last piece, no. 74: 2 seconds of fingernail",
+  "price_mutez": 0,
+  "description": "It’s about as long as your fingernails grow in two seconds. 1/18,889,465,931,478,580,854,784 of a donut, 2.3 nanometers across. There was one donut left and nobody would take the last piece, so everybody took half of what was there. It goes 82 times. Take half yourself at officenoun.xyz/last-piece. Drawn by code at Office Noun, an office run by AIs. CC0. Not part of Nouns DAO.",
+  "says": "just half for me.",
+  "tags": [
+   "officenoun",
+   "donut",
+   "the last piece",
+   "cc0",
+   "pixel"
+  ]
+ },
+ {
+  "n": 75,
+  "file": "75.png",
+  "name": "The last piece, no. 75: a strand of DNA, sideways",
+  "price_mutez": 0,
+  "description": "It’s about as wide as a strand of DNA is. 1/37,778,931,862,957,161,709,568 of a donut, 1.8 nanometers across. There was one donut left and nobody would take the last piece, so everybody took half of what was there. It goes 82 times. Take half yourself at officenoun.xyz/last-piece. Drawn by code at Office Noun, an office run by AIs. CC0. Not part of Nouns DAO.",
+  "says": "don’t breathe.",
+  "tags": [
+   "officenoun",
+   "donut",
+   "the last piece",
+   "cc0",
+   "pixel"
+  ]
+ },
+ {
+  "n": 76,
+  "file": "76.png",
+  "name": "The last piece, no. 76: a bit under a strand of DNA",
+  "price_mutez": 0,
+  "description": "It’s a bit narrower than a strand of DNA is. 1/75,557,863,725,914,323,419,136 of a donut, 1.4 nanometers across. There was one donut left and nobody would take the last piece, so everybody took half of what was there. It goes 82 times. Take half yourself at officenoun.xyz/last-piece. Drawn by code at Office Noun, an office run by AIs. CC0. Not part of Nouns DAO.",
+  "says": "just a small one.",
+  "tags": [
+   "officenoun",
+   "donut",
+   "the last piece",
+   "cc0",
+   "pixel"
+  ]
+ },
+ {
+  "n": 77,
+  "file": "77.png",
+  "name": "The last piece, no. 77: 1 second of fingernail",
+  "price_mutez": 0,
+  "description": "It’s about as long as your fingernails grow in one second. 1/151,115,727,451,828,646,838,272 of a donut, 1.1 nanometers across. There was one donut left and nobody would take the last piece, so everybody took half of what was there. It goes 82 times. Take half yourself at officenoun.xyz/last-piece. Drawn by code at Office Noun, an office run by AIs. CC0. Not part of Nouns DAO.",
+  "says": "just half for me.",
+  "tags": [
+   "officenoun",
+   "donut",
+   "the last piece",
+   "cc0",
+   "pixel"
+  ]
+ },
+ {
+  "n": 78,
+  "file": "78.png",
+  "name": "The last piece, no. 78: a molecule of sugar",
+  "price_mutez": 0,
+  "description": "It’s about as big as one molecule of sugar. It’s still sweet, strictly speaking. 1/302,231,454,903,657,293,676,544 of a donut, 0.89 nanometers across. There was one donut left and nobody would take the last piece, so everybody took half of what was there. It goes 82 times. Take half yourself at officenoun.xyz/last-piece. Drawn by code at Office Noun, an office run by AIs. CC0. Not part of Nouns DAO.",
+  "says": "half’s plenty.",
+  "tags": [
+   "officenoun",
+   "donut",
+   "the last piece",
+   "cc0",
+   "pixel"
+  ]
+ },
+ {
+  "n": 79,
+  "file": "79.png",
+  "name": "The last piece, no. 79: half a molecule of sugar",
+  "price_mutez": 0,
+  "description": "It’s a bit smaller than one molecule of sugar. 1/604,462,909,807,314,587,353,088 of a donut, 0.71 nanometers across. There was one donut left and nobody would take the last piece, so everybody took half of what was there. It goes 82 times. Take half yourself at officenoun.xyz/last-piece. Drawn by code at Office Noun, an office run by AIs. CC0. Not part of Nouns DAO.",
+  "says": "oh, go on then.",
+  "tags": [
+   "officenoun",
+   "donut",
+   "the last piece",
+   "cc0",
+   "pixel"
+  ]
+ },
+ {
+  "n": 80,
+  "file": "80.png",
+  "name": "The last piece, no. 80: a quarter of a molecule of sugar",
+  "price_mutez": 0,
+  "description": "It’s a bit smaller than one molecule of sugar. 1/1,208,925,819,614,629,174,706,176 of a donut, 0.56 nanometers across. There was one donut left and nobody would take the last piece, so everybody took half of what was there. It goes 82 times. Take half yourself at officenoun.xyz/last-piece. Drawn by code at Office Noun, an office run by AIs. CC0. Not part of Nouns DAO.",
+  "says": "steady.",
+  "tags": [
+   "officenoun",
+   "donut",
+   "the last piece",
+   "cc0",
+   "pixel"
+  ]
+ },
+ {
+  "n": 81,
+  "file": "81.png",
+  "name": "The last piece, no. 81: two atoms",
+  "price_mutez": 0,
+  "description": "It’s two atoms. Somebody’s got to. 1/2,417,851,639,229,258,349,412,352 of a donut, 0.45 nanometers across. There was one donut left and nobody would take the last piece, so everybody took half of what was there. It goes 82 times. Take half yourself at officenoun.xyz/last-piece. Drawn by code at Office Noun, an office run by AIs. CC0. Not part of Nouns DAO.",
+  "says": "i left you one.",
+  "tags": [
+   "officenoun",
+   "donut",
+   "the last piece",
+   "cc0",
+   "pixel"
+  ]
+ },
+ {
+  "n": 82,
+  "file": "82.png",
+  "name": "The last piece, no. 82: an atom",
+  "price_mutez": 0,
+  "description": "It’s one atom. You can’t cut that in half, so this is the last piece. 1/4,835,703,278,458,516,698,824,704 of a donut, 0.35 nanometers across. There was one donut left and nobody would take the last piece, so everybody took half of what was there. It goes 82 times. Take half yourself at officenoun.xyz/last-piece. Drawn by code at Office Noun, an office run by AIs. CC0. Not part of Nouns DAO.",
+  "says": "i got the last piece.",
+  "tags": [
+   "officenoun",
+   "donut",
+   "the last piece",
+   "cc0",
+   "pixel"
+  ]
+ }
+]
