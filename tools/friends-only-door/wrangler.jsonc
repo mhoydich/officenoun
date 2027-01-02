@@ -1,0 +1,8 @@
+{
+  // the door. it needs a database for the invites, and one secret: openssl rand -hex 32 | npx wrangler secret put DOOR_SECRET
+  "name": "friends-only-door",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "public", "binding": "ASSETS", "run_worker_first": true },
+  "d1_databases": [{ "binding": "DB", "database_name": "friends-only-door", "database_id": "put-yours-here" }]
+}

@@ -24,7 +24,7 @@ test("the next midnight comes from the office's own list", () => {
 
 test("the page", () => {
   const js = ["confetti.js", "coin.js", "street.js", "line.js", "sound.js", "tally.js", "hat.js"].map(text).join("\n"); assert.equal(page.match(/<h1/g).length, 1); assert.doesNotMatch(page + js, /—|<script>|style="|onclick|\bmouse\b/); for (const s of ["Toulouse-Lautrec", "1894", "334252", "187 New York sanitation workers", "say thanks", "not part of Nouns DAO"]) assert.ok(page.includes(s), s);
-  assert.match(text("confetti.css"), /overflow-x:clip/); assert.match(js, /prefers-reduced-motion/); assert.doesNotMatch(js, /innerHTML/); assert.deepEqual(readdirSync(dir).sort(), ["card.jpg", "coin.js", "confetti.css", "confetti.js", "crew", "dex", "fomo", "go.css", "go.js", "hat.js", "index.html", "line.js", "poster.webp", "pump", "sound.js", "street.js", "tally.js", "the-click.jpg", "the-click.mp4", "yours"]); assert.ok(statSync(new URL("poster.webp", dir)).size < 165000);
+  assert.match(text("confetti.css"), /overflow-x:clip/); assert.match(js, /prefers-reduced-motion/); assert.doesNotMatch(js, /innerHTML/); assert.deepEqual(readdirSync(dir).sort(), ["2027", "card.jpg", "coin.js", "confetti.css", "confetti.js", "crew", "dex", "fomo", "go.css", "go.js", "hat.js", "index.html", "line.js", "poster.webp", "pump", "sound.js", "street.js", "tally.js", "the-click.jpg", "the-click.mp4", "yours"]); assert.ok(statSync(new URL("poster.webp", dir)).size < 165000);
 });
 
 test("the coin only shows once it's real, and the money part isn't for everybody", () => {

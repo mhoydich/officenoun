@@ -2,6 +2,7 @@
 // here owns something they made, and where they started.
 //   node scripts/by.mjs
 // It reads data/by.json, data/pieces.json, data/art-notes.json and public/live/walls/art.json, and writes public/by/.
+// It writes public/going-once/people.json too, so whoever's on our wall gets a room when they hold an auction.
 import { access, mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
 import { day, esc, foot, head, said } from "./pieces.mjs";
@@ -15,6 +16,8 @@ const list = (a) => (a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " a
 /* who's in the photo. most of them are what they look like */
 const AKA = { owl: "the owl", unicorn: "a unicorn", "bigfoot-yeti": "a yeti", "baseball-gameball": "a baseball", "bubble-speech": "a speech bubble", bubblegum: "some bubblegum", "burger-dollarmenu": "a burger", "chart-bars": "a bar chart", chefhat: "a chef's hat", chips: "some chips", coffeebean: "a coffee bean", "console-handheld": "a game console", cordlessphone: "a cordless phone", "cotton-candy": "some cotton candy", cottonball: "a cotton ball", "crt-bsod": "an old monitor", "diamond-blue": "a diamond", dictionary: "a dictionary", dino: "a dinosaur", dna: "some dna", ducky: "a rubber duck", earth: "the earth", faberge: "a fabergé egg", "factory-dark": "a factory", "film-strip": "a strip of film", fir: "a fir tree", firehydrant: "a fire hydrant", garlic: "some garlic", "glasses-big": "a big pair of glasses", goldcoin: "a gold coin", hair: "somebody's hair", highheel: "a high heel", "horse-deepfried": "a horse, deep fried", hotdog: "a hot dog", jupiter: "jupiter", ketchup: "the ketchup", lint: "some lint", moon: "the moon", "mountain-snowcap": "a mountain", mustard: "the mustard", noodles: "some noodles", "pencil-tip": "a pencil", piggybank: "a piggy bank", pirateship: "a pirate ship", queencrown: "a queen's crown", rangefinder: "a camera", rgb: "red, green and blue", saguaro: "a cactus", "sand-castle": "a sandcastle", saturn: "saturn", "shrimp-tempura": "a tempura shrimp", "star-sparkles": "a star", sunset: "the sunset", "taco-classic": "a taco", thumbsup: "a thumb", "toiletpaper-full": "a toilet roll", "toothbrush-fresh": "a toothbrush", treasurechest: "a treasure chest", turing: "a turing machine", void: "the void", wallsafe: "a safe", washingmachine: "a washing machine", blackhole: "a black hole", cassettetape: "a cassette", "green-snake": "a snake", abstract: "something abstract", "lightning-bolt": "a lightning bolt" };
 export const called = (h) => AKA[h] ?? (/^[aeiou]/.test(h) ? "an " : "a ") + h.replaceAll("-", " ");
+/* whose auctions get a room at officenoun.xyz/going-once: everybody on our wall who sells on Tezos */
+export const sellers = (people) => JSON.stringify({ people: people.filter((p) => /^(tz[1-4]|KT1)[1-9A-HJ-NP-Za-km-z]{33}$/.test(p.wallet || "")).map((p) => ({ name: p.name, wallet: p.wallet })) }, null, 0).replaceAll("},{", "},\n{") + "\n";
 const copy = (c, t) => (c.slice(3, 11) + "-" + t.slice(0, 16)).toLowerCase() + ".webp";
 
 /** Everything the pages need, joined up. */
@@ -132,6 +135,6 @@ export async function write() {
   for (const e of await readdir(at("public/by/"), { withFileTypes: true })) if (e.isDirectory() && !keep.has(e.name)) await rm(at("public/by/" + e.name), { recursive: true });
   for (const p of all.people) { await access(at(`public/by/pics/${p.slug}.jpg`)); await mkdir(at(`public/by/${p.slug}/`), { recursive: true }); await writeFile(at(`public/by/${p.slug}/index.html`), sheet(p, all)); }
   for (const [from, to] of Object.entries(all.moved)) { await mkdir(at(`public/by/${from}/`), { recursive: true }); await writeFile(at(`public/by/${from}/index.html`), gone(to, all)); }
-  const web = await threads(all); await writeFile(at("public/by/ring.json"), JSON.stringify(web) + "\n"); await writeFile(at("public/by/index.html"), door(web, all)); return all.people.length;
+  const web = await threads(all); await writeFile(at("public/by/ring.json"), JSON.stringify(web) + "\n"); await writeFile(at("public/by/index.html"), door(web, all)); await writeFile(at("public/going-once/people.json"), sellers((await json("data/by.json")).people)); return all.people.length;
 }
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) console.log(await write(), "people");
