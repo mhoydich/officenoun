@@ -224,23 +224,42 @@ def bring(swipes=6, **what):
     return find(nodes, **what), nodes
 
 
-def button_of(nodes, node):
-    """The thing that takes the press: the smallest pressable box round a label."""
+def inside(inner, outer):
+    x, y = inner.middle
+    return inner is not outer and outer.box[0] <= x <= outer.box[2] and outer.box[1] <= y <= outer.box[3]
+
+
+def control_of(nodes, node):
+    """The thing a label belongs to: the smallest box round it that can be pressed, chosen, switched or typed in."""
     if node is None:
         return None
-    x, y = node.middle
-    round_it = [n for n in nodes if n.clickable and n.box[0] <= x <= n.box[2] and n.box[1] <= y <= n.box[3]]
+    round_it = [n for n in nodes if n.package == PACKAGE and (n.clickable or n.selected or n.checkable or "EditText" in n.kind)
+                and (n is node or inside(node, n))]
     return min(round_it, key=lambda n: (n.box[2] - n.box[0]) * (n.box[3] - n.box[1])) if round_it else None
 
 
 def tree(label):
-    """What a screen reader is given on this screen, one line for each thing with a name or a use."""
-    for node in screen():
-        if node.package != PACKAGE or not (node.text or node.desc or node.clickable or node.checkable):
-            continue
-        marks = [name for name, on in (("press", node.clickable), ("hold", node.held), ("chosen", node.selected),
-                                       ("can be on or off", node.checkable), ("on", node.checked)) if on]
-        print("PINGTREE %s: %s text=%r name=%r %s" % (label, node.kind.split(".")[-1], node.text, node.desc, " ".join(marks)), flush=True)
+    """What a screen reader is given on this screen.
+
+    Compose hands over a control and its label as two things, one inside the other, and TalkBack reads them as one.
+    So each control is printed with the names found inside it, and text that belongs to no control is printed by itself.
+    """
+    nodes = [n for n in screen() if n.package == PACKAGE]
+    controls = [n for n in nodes if n.clickable or n.selected or n.checkable or "EditText" in n.kind]
+    owned = set()
+    for control in controls:
+        names = [n.text or n.desc for n in nodes if (n is control or inside(n, control)) and (n.text or n.desc)
+                 and (n is control or n not in controls)]
+        for n in nodes:
+            if inside(n, control) and n not in controls:
+                owned.add(id(n))
+        what = [word for word, on in (("type here", "EditText" in control.kind), ("chosen", control.selected),
+                                      ("switch", control.checkable), ("on", control.checked),
+                                      ("press", control.clickable and "EditText" not in control.kind), ("hold", control.held and "EditText" not in control.kind)) if on]
+        print("PINGTREE %s: [%s] %s" % (label, ", ".join(what), " / ".join(names) if names else "NO NAME"), flush=True)
+    for n in nodes:
+        if n not in controls and id(n) not in owned and (n.text or n.desc):
+            print("PINGTREE %s: text: %s" % (label, (n.text or n.desc)[:90]), flush=True)
 
 
 def pink_share(path, box):
@@ -282,7 +301,8 @@ def open_fresh():
     check(node is not None and node.clickable and node.held, "it can be pressed and it can be held")
     for chip in ("Ping", "Later", "Lamp", "Send"):
         check(find(nodes, desc=chip) is not None, "there's a chip called " + chip)
-    check(find(nodes, desc="Ping") is not None and find(nodes, desc="Ping").selected, "Ping is the chosen plate")
+    chip = control_of(nodes, find(nodes, desc="Ping"))
+    check(chip is not None and chip.selected, "Ping is the chosen plate, and a screen reader is told so")
     tree("plate 01")
     shot("01-poster")
 
@@ -311,13 +331,14 @@ booked = {}
 def later():
     go("Later")
     box, nodes = wait_for(desc="What’s it about? You can leave it empty.")
-    check(box is not None and "EditText" in box.kind, "the box on Later has its label as its name")
+    field = control_of(nodes, box)
+    check(field is not None and "EditText" in field.kind, "the box on Later has its label as its name")
     check(find(nodes, text="Ping me later") is not None, "the plate is headed 'Ping me later'")
     tree("plate 02")
     type_in(box, "lunch", away=False)  # The keyboard is left up, to see that asking for a ping puts it away.
     check(keyboard_up(), "the keyboard comes up for the box")
     five, nodes = wait_for(text="in 5 minutes")
-    check(button_of(nodes, five) is not None, "there's a button for 'in 5 minutes'")
+    check(control_of(nodes, five) is not None and control_of(nodes, five).clickable, "there's a button for 'in 5 minutes'")
     tap(five)
     booked["asked"] = time.time()
     allow, nodes = wait_for(12, id="permission_allow_button")
@@ -500,6 +521,10 @@ def shut_and_wait():
             break
     running = sh("pidof " + PACKAGE, check=False).strip()
     check(not running, "Ping is shut: Android has no process for it" + (" (still %s)" % running if running else ""))
+    sh("input keyevent 223")  # and the screen is put to sleep, the way a phone in a pocket is
+    time.sleep(2)
+    check("mWakefulness=Asleep" in sh("dumpsys power", check=False) or "mWakefulness=Dozing" in sh("dumpsys power", check=False),
+          "the screen is off")
     note("the ping is due in %d seconds, and Android may take up to another 225" % max(0, due - time.time()))
 
     arrived = None
@@ -519,27 +544,119 @@ def shut_and_wait():
         note(sh("dumpsys alarm | grep -A 12 " + PACKAGE + " | head -60", check=False)[:1500])
         return
     late = arrived - due
-    note("it arrived %d seconds after its time" % late)
+    note("with Ping shut and the screen off, it arrived %d seconds after its time" % late)
     check(late > -10, "it wasn't early")
     check(late < 240, "it came inside the window Android allows a five-minute alarm")
 
+    sh("input keyevent 224")  # wake the phone, and open the list of notifications
+    sh("input keyevent 82")
+    time.sleep(1.5)
     sh("cmd statusbar expand-notifications", check=False)
-    time.sleep(2)
+    mine, _ = wait_for(12, text="lunch")
     shot("20-the-notification")
-    mine = find(screen(), text="lunch")
-    if mine:
+    if check(mine is not None, "the notification is in the list, and says lunch"):
         tap(mine)
+        time.sleep(1.0)
+        shot("21-it-rings-on-the-poster")
+        time.sleep(0.8)
+        shot("21-it-rings-on-the-poster-again")
+        poster, _ = wait_for(15, desc="Send a ping")
+        check(poster is not None, "a tap on the notification opens Ping at the poster")
     else:
         sh("cmd statusbar collapse", check=False)
-        sh("am start -W -n %s/.MainActivity -a %s.RANG --es say lunch" % (PACKAGE, PACKAGE))
-    time.sleep(0.8)
-    shot("21-it-rings-on-the-poster")
-    poster, _ = wait_for(15, desc="Send a ping")
-    check(poster is not None, "a tap on the notification opens Ping at the poster")
+        sh("am start -W -n %s/.MainActivity" % PACKAGE)
     time.sleep(3)
     go("Later")
     check(find(screen(), text="lunch") is None, "the ticket has gone now it's rung")
     shot("22-later-afterwards")
+
+
+def resting():
+    """The same again with the phone made to rest the way it does after lying still, which is when Android holds most alarms back."""
+    go("Later")
+    box, _ = wait_for(desc="What’s it about? You can leave it empty.")
+    type_in(box, "nap")
+    five, _ = wait_for(text="in 5 minutes")
+    tap(five)
+    asked = time.time()
+    said, _ = wait_for(12, has="It's set for")
+    check(said is not None, "another one is set" + (": " + said.text if said else ""))
+    due = asked + 300
+    sh("input keyevent 3")
+    time.sleep(3)
+    for _ in range(5):
+        sh("am kill " + PACKAGE, check=False)
+        time.sleep(2)
+        if not sh("pidof " + PACKAGE, check=False).strip():
+            break
+    check(not sh("pidof " + PACKAGE, check=False).strip(), "Ping is shut again")
+    sh("input keyevent 223")
+    sh("dumpsys battery unplug", check=False)
+    time.sleep(2)
+    note("Android says: " + sh("dumpsys deviceidle force-idle", check=False).strip()[:120])
+    state = sh("dumpsys deviceidle get deep", check=False).strip()
+    check(state == "IDLE", "the phone is resting, in the state Android calls deep idle (it says %s)" % state)
+    try:
+        arrived = None
+        while time.time() < due + 900:
+            if re.search(r"NotificationRecord\([^)]*pkg=%s" % re.escape(PACKAGE), sh("dumpsys notification --noredact", check=False)):
+                arrived = time.time()
+                break
+            time.sleep(3)
+        still = sh("dumpsys deviceidle get deep", check=False).strip()
+        if check(arrived is not None, "the later ping arrived with Ping shut and the phone resting"):
+            note("with the phone resting, it arrived %d seconds after its time (the phone was still %s)" % (arrived - due, still))
+            check(arrived - due > -10, "it wasn't early")
+        else:
+            note(sh("dumpsys alarm | grep -B 2 -A 6 'Alarm{.*%s' | head -40" % PACKAGE, check=False)[:1500])
+    finally:
+        sh("dumpsys deviceidle unforce", check=False)
+        sh("dumpsys battery reset", check=False)
+        sh("input keyevent 224")
+        sh("input keyevent 82")
+        time.sleep(2)
+    sh("cmd statusbar expand-notifications", check=False)
+    time.sleep(2)
+    shot("22-the-second-notification")
+    sh("cmd statusbar collapse", check=False)
+    sh("am start -W -n %s/.MainActivity" % PACKAGE)
+    time.sleep(2)
+
+
+def restart():
+    """Android forgets every alarm when the phone restarts. Ping is told when it's back up, and sets them again without being opened."""
+    sh("settings put global animator_duration_scale 1")
+    sh("am start -W -n %s/.MainActivity" % PACKAGE)
+    go("Later")
+    nine, _ = wait_for(text="tomorrow at 9")
+    tap(nine)
+    said, _ = wait_for(12, has="tomorrow,")
+    check(said is not None, "one is set for tomorrow at 9")
+    count = "dumpsys alarm | grep -c 'Alarm{.*%s}'" % PACKAGE
+    before = sh(count, check=False).strip()
+    note("before the restart Android holds %s alarms for Ping" % before)
+    adb("reboot", check=False)
+    time.sleep(15)
+    adb("wait-for-device", timeout=300)
+    until = time.time() + 400
+    while time.time() < until and sh("getprop sys.boot_completed", check=False).strip() != "1":
+        time.sleep(3)
+    check(sh("getprop sys.boot_completed", check=False).strip() == "1", "the phone came back up")
+    after = "0"
+    until = time.time() + 180
+    while time.time() < until:
+        after = sh(count, check=False).strip()
+        if after == before and after not in ("", "0"):
+            break
+        time.sleep(5)
+    note("after the restart, with Ping never opened, Android holds %s alarms for Ping" % after)
+    check(after == before and after not in ("", "0"), "the waiting ping's alarms were set again after the restart")
+    sh("input keyevent 224")
+    sh("input keyevent 82")
+    sh("am start -W -n %s/.MainActivity" % PACKAGE)
+    go("Later")
+    check(find(screen(), text="a ping") is not None, "and its ticket is still on the Later plate")
+    shot("28-after-a-restart")
 
 
 def large_text():
@@ -550,7 +667,8 @@ def large_text():
     for n, plate in enumerate(("Ping", "Later", "Lamp", "Send")):
         go(plate)
         nodes = screen()
-        check(find(nodes, desc=plate) is not None and find(nodes, desc=plate).selected, "at large text, %s opens" % plate)
+        chip = control_of(nodes, find(nodes, desc=plate))
+        check(chip is not None and chip.selected, "at large text, %s opens" % plate)
         shot("%d-large-text-%s" % (23 + n, plate.lower()))
     sh("settings put system font_scale 1.0")
     time.sleep(2)
@@ -579,8 +697,10 @@ def main():
     step("Send", send)
     step("One arrives", one_arrives)
     step("Shut it and wait for the later ping", shut_and_wait)
+    step("The same with the phone resting", resting)
     step("Large text", large_text)
     step("Animations removed", calm)
+    step("Restart the phone", restart)
     crashes = adb("logcat", "-d", "-s", "AndroidRuntime:E", check=False)
     mine = [line for line in crashes.splitlines() if PACKAGE in line or "FATAL" in line]
     check(not mine, "nothing crashed" + ("" if not mine else ": " + " | ".join(mine[:6])[:600]))

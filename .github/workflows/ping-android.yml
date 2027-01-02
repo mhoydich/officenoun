@@ -88,11 +88,13 @@ jobs:
           exit "${failed:-0}"
 
   # The app is run here, on an emulated phone: pressed, held, asked for a later ping, flashed and sent.
-  # Then it's shut, and the walk waits for the later ping to arrive as a notification. A picture of each step is kept.
+  # Then it's shut, and the walk waits for the later ping to arrive as a notification: once with the screen off,
+  # and once with the phone made to rest. Last, the phone is restarted. A picture of each step is kept.
+  # Most of the half hour this takes is waiting for pings that were asked for in five minutes.
   walk:
     name: Walk through it on an emulator
     runs-on: ubuntu-24.04
-    timeout-minutes: 50
+    timeout-minutes: 75
     steps:
       - name: Check out Ping only
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
@@ -139,6 +141,10 @@ jobs:
             || { echo "The phone appeared and never finished starting."; said; exit 1; }
           sleep 20
           adb shell input keyevent 82
+          # The screen stays on until the walk turns it off. Left alone it sleeps after a minute, and the touch that
+          # wakes it is thrown away, which cost the second walk its first press.
+          adb shell svc power stayon true
+          adb shell settings put system screen_off_timeout 1800000
           # The phone's own window animations are turned off so the walk doesn't have to wait for them.
           # The one Ping reads, for its ring, is left on.
           adb shell settings put global window_animation_scale 0
