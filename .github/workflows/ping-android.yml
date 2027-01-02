@@ -122,6 +122,9 @@ jobs:
           sudo udevadm trigger --name-match=kvm
           sdk="$ANDROID_HOME/cmdline-tools/latest/bin"
           image="system-images;android-34;google_apis;x86_64"
+          # The tool that makes the phone and the emulator that runs it look in different folders unless they're both told.
+          export ANDROID_AVD_HOME="$HOME/.android/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
           yes | "$sdk/sdkmanager" --install "$image" emulator platform-tools > "$RUNNER_TEMP/sdk.log" 2>&1 || { tail -30 "$RUNNER_TEMP/sdk.log"; exit 1; }
           echo no | "$sdk/avdmanager" create avd --force --name ping --package "$image" --device pixel_6
           ls -l /dev/kvm
@@ -151,7 +154,7 @@ jobs:
         if: failure()
         run: |
           tail -30 "$RUNNER_TEMP/emulator.log" || true
-          adb logcat -d -t 400 '*:W' | grep -iE "officenoun|AndroidRuntime|FATAL" | tail -80 || true
+          timeout 30 adb logcat -d -t 400 '*:W' | grep -iE "officenoun|AndroidRuntime|FATAL" | tail -80 || true
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
